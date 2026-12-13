@@ -15,7 +15,7 @@ in each positive degree. No global base point is needed.
 
 open scoped Topology unitInterval
 
-universe u v
+universe u v w
 
 namespace HigherToposTheory
 
@@ -107,6 +107,58 @@ theorem isWeakHomotopyEquivalence_id (X : Type u) [TopologicalSpace X] :
     rw [show ⇑(homotopyGroupMap (ContinuousMap.id X) x n) = id from
       funext (homotopyGroupMap_id x n)]
     exact Function.bijective_id
+
+
+variable {Z : Type w} [TopologicalSpace Z]
+
+/-- On path components, postcomposition uses the composite of the induced maps. -/
+theorem zerothHomotopyMap_comp (f : C(X, Y)) (g : C(Y, Z)) :
+    zerothHomotopyMap (g.comp f) = zerothHomotopyMap g ∘ zerothHomotopyMap f := by
+  funext a
+  induction a with | mk a => rfl
+
+/-- On based homotopy groups the induced homomorphism of a composite is the
+composite at the transported basepoint. -/
+theorem homotopyGroupMap_comp (f : C(X, Y)) (g : C(Y, Z)) (x : X) (n : ℕ) :
+    homotopyGroupMap (g.comp f) x n = (homotopyGroupMap g (f x) n).comp (homotopyGroupMap f x n) := by
+  apply MonoidHom.ext
+  intro a
+  obtain ⟨p⟩ := a
+  rfl
+
+/-- Weak homotopy equivalences compose. -/
+theorem IsWeakHomotopyEquivalence.comp {f : C(X, Y)} {g : C(Y, Z)}
+    (hg : IsWeakHomotopyEquivalence g) (hf : IsWeakHomotopyEquivalence f) :
+    IsWeakHomotopyEquivalence (g.comp f) := by
+  refine ⟨?_, fun x n => ?_⟩
+  · rw [zerothHomotopyMap_comp]
+    exact hg.1.comp hf.1
+  · rw [homotopyGroupMap_comp]
+    exact (hg.2 (f x) n).comp (hf.2 x n)
+
+/-- A weak homotopy equivalence composed after a map detects whether the map
+is a weak homotopy equivalence. -/
+theorem IsWeakHomotopyEquivalence.comp_left_iff {g : C(Y, Z)} (hg : IsWeakHomotopyEquivalence g)
+    (f : C(X, Y)) : IsWeakHomotopyEquivalence (g.comp f) ↔ IsWeakHomotopyEquivalence f := by
+  refine ⟨fun h => ⟨?_, fun x n => ?_⟩, hg.comp⟩
+  · exact (hg.1.of_comp_iff' _).mp (by rw [← zerothHomotopyMap_comp]; exact h.1)
+  · exact ((hg.2 (f x) n).of_comp_iff' _).mp (by
+      change Function.Bijective ⇑((homotopyGroupMap g (f x) n).comp (homotopyGroupMap f x n))
+      rw [← homotopyGroupMap_comp]
+      exact h.2 x n)
+
+/-- A surjective weak homotopy equivalence composed before a map detects
+whether the map is a weak homotopy equivalence. -/
+theorem IsWeakHomotopyEquivalence.comp_right_iff_of_surjective {f : C(X, Y)}
+    (hf : IsWeakHomotopyEquivalence f) (hs : Function.Surjective f) (g : C(Y, Z)) :
+    IsWeakHomotopyEquivalence (g.comp f) ↔ IsWeakHomotopyEquivalence g := by
+  refine ⟨fun h => ⟨?_, fun y n => ?_⟩, fun hg => hg.comp hf⟩
+  · exact (hf.1.of_comp_iff _).mp (by rw [← zerothHomotopyMap_comp]; exact h.1)
+  · obtain ⟨x, rfl⟩ := hs y
+    exact ((hf.2 x n).of_comp_iff _).mp (by
+      change Function.Bijective ⇑((homotopyGroupMap g (f x) n).comp (homotopyGroupMap f x n))
+      rw [← homotopyGroupMap_comp]
+      exact h.2 x n)
 
 end
 
