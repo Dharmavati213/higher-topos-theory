@@ -1,0 +1,42 @@
+name: Replay public join upgrade
+on:
+  push:
+    paths:
+      - .github/workflows/join-upgrade.yml
+      - ci/join_upgrade.py
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Join API (${{ matrix.endpoint }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - endpoint: before
+            book: 30469fb831bfb8f3c86cef67acfb0a5b70465509
+          - endpoint: after
+            book: dda0d2c93b927335cff6886ef9c6289bec81b6e6
+    steps:
+      - name: Check out the exact harness revision
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          path: harness
+          persist-credentials: false
+      - name: Check out the published Book revision
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          ref: ${{ matrix.book }}
+          path: book
+          persist-credentials: false
+      - name: Install the Lean toolchain manager
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y elan
+      - name: Verify locks, build the Book and exercise public joins
+        run: python3 harness/ci/join_upgrade.py "${{ matrix.endpoint }}" book
