@@ -114,8 +114,17 @@ example : (geometricComponentComparison Bool).map ((componentFunctor F).map forw
     (simplicialGeometricHomotopyFunctor F).forget.map ((geometricComponentComparison Bool).map forward) :=
   geometricComponentComparison_map F forward
 
-example : EnrichedEquivalence.IsEquivalence (simplicialGeometricHomotopyFunctor F) :=
+private theorem collapse_geometricEquivalence :
+    EnrichedEquivalence.IsEquivalence (simplicialGeometricHomotopyFunctor F) :=
   (SimplicialFunctor.isGeometricEquivalence_iff F).2 ⟨collapse_fullyFaithful, reach⟩
+
+example (G : EnrichedFunctor SSet.{0} Bool Bool) :
+    ((IsFullyFaithful (F.comp SSet.{0} G) ↔ IsFullyFaithful G) ∧
+      (IsEssentiallySurjective (F.comp SSet.{0} G) ↔ IsEssentiallySurjective G)) ∧
+    ((IsFullyFaithful (G.comp SSet.{0} F) ↔ IsFullyFaithful G) ∧
+      (IsEssentiallySurjective (G.comp SSet.{0} F) ↔ IsEssentiallySurjective G)) :=
+  ⟨precomp_geometricEquivalence_iff F G collapse_geometricEquivalence,
+    postcomp_geometricEquivalence_iff G F collapse_geometricEquivalence⟩
 
 #print axioms HigherToposTheory.localizedSimplexProduct_apply
 #print axioms HigherToposTheory.SimplicialFunctor.localizedHomEquiv_comp
