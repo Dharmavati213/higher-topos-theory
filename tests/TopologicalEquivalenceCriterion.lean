@@ -6,6 +6,7 @@ exchanges distinct arrows and preserves nontrivial composition. -/
 open CategoryTheory MonoidalCategory EnrichedCategory
 open HigherToposTheory TopologicalCategory
 open LeanFormalizations.Quasicategories
+open LeanFormalizations.Quasicategories.SimplicialComponents
 
 namespace TopologicalEquivalenceCriterionTests
 noncomputable section
@@ -51,25 +52,43 @@ private def arr (x y : pair) (a : square) : toHo x ⟶ toHo y :=
 
 private def firstObj : pair := (0 : Fin 2)
 
+private theorem swap_essSurj : TopologicalCategory.IsEssentiallySurjective F := by
+  constructor
+  intro y
+  exact ⟨toHo firstObj, ⟨{
+    hom := arr firstObj y ⊥
+    inv := arr y firstObj ⊥
+    hom_inv_id := by rfl
+    inv_hom_id := by rfl }⟩⟩
+
 example : EnrichedEquivalence.IsEquivalence (geometricHomotopyFunctor F) ∧
     ¬ Function.Surjective F.obj := by
-  refine ⟨(isGeometricEquivalence_iff F).2 ⟨?_, ?_⟩, ?_⟩
+  refine ⟨(isGeometricEquivalence_iff F).2 ⟨?_, swap_essSurj⟩, ?_⟩
   · apply (isFullyFaithful_iff F).2
     intro x y
     have : IsIso swap := ⟨swap, cgExt _ _ fun _ ↦ rfl, cgExt _ _ fun _ ↦ rfl⟩
     exact toGeometricHomotopyCategory.map_isIso swap
-  · constructor
-    intro y
-    exact ⟨toHo firstObj, ⟨{
-      hom := arr firstObj y ⊥
-      inv := arr y firstObj ⊥
-      hom_inv_id := by rfl
-      inv_hom_id := by rfl }⟩⟩
   · intro h
     obtain ⟨_, e⟩ := h (1 : Fin 2)
     exact (by decide : (0 : Fin 2) ≠ 1) e
 
 private def loop := arr firstObj firstObj
+
+private def singularLoop : of.{0} (show singularEnrichment pair from firstObj) ⟶
+    of.{0} (show singularEnrichment pair from firstObj) :=
+  homMk ((singularVertexEquiv M).symm (0, 1))
+
+example : (singularComponentComparison pair).map
+    ((componentFunctor (enrichedFunctorTransport cgSingular F)).map singularLoop) = loop (1, 0) := by
+  rw [singularComponentComparison_map]
+  have h : (singularComponentComparison pair).map singularLoop = loop (0, 1) :=
+    (singularComponentComparison_homMk _).trans
+      (congrArg (classOf (x := firstObj) (y := firstObj)) (Equiv.apply_symm_apply (singularVertexEquiv M) _))
+  rw [h]
+  rfl
+
+example : SimplicialFunctor.IsEssentiallySurjective (enrichedFunctorTransport cgSingular F) :=
+  (isEssentiallySurjective_iff_singular F).1 swap_essSurj
 
 example : (pathComponentFunctor F).map (loop (0, 1)) = loop (1, 0) ∧
     loop (0, 1) ≠ loop (1, 0) ∧ loop (0, 1) ≫ loop (1, 0) = loop (1, 1) := by
