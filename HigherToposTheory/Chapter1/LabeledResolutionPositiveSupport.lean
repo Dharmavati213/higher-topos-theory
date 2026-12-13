@@ -71,17 +71,12 @@ barycentric weights summed over equal labels. -/
 theorem labelWeights_realizationPoint {K : SSet.{u}} {n : ℕ} (x : (functor.obj K) _⦋n⦌)
     (w : StdSimplex ℝ (Fin (n + 1))) :
     labelWeights K (realizationPoint x w) = w.map x.1 := by
-  have h : sSetTopAdj.homEquiv _ _ (realizedWeightMap K) = singularLabelWeights K :=
-    (sSetTopAdj.homEquiv _ _).apply_symm_apply _
-  rw [Adjunction.homEquiv_unit] at h
-  have hx := ConcreteCategory.congr_hom (NatTrans.congr_app h (op ⦋n⦌)) x
-  have hw := congrArg (fun S => (TopCat.toSSetObjEquiv WeightSpace.{u} (op ⦋n⦌) S w).down) hx
-  change ((((sSetTopAdj.unit.app (functor.obj K)).app (op ⦋n⦌) x).down ≫ realizedWeightMap K)
-    (.up w)).down = w.map x.1 at hw
-  rw [sSetTopAdj_unit_app_app_down] at hw
-  unfold labelWeights realizationPoint
-  rw [toTopHomeo_symm_apply]
-  exact hw
+  change (realizedWeightMap K (realizationPoint x w)).down = _
+  rw [realizationPoint_homEquiv_apply, realizedWeightMap, Equiv.apply_symm_apply]
+  change (TopCat.toSSetObjEquiv WeightSpace.{u} (op ⦋n⦌)
+    ((TopCat.toSSetObjEquiv _ (op ⦋n⦌)).symm (simplexWeights x)) w).down = _
+  rw [Equiv.apply_symm_apply]
+  rfl
 
 /-- Applying a simplicial map changes the simplex carried by a labeled point
 and preserves its label weights. -/

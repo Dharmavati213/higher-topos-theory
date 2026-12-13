@@ -44,6 +44,20 @@ variable {X Y : SSet.{u}} {p q d r : ℕ}
 def realizationPoint (x : X _⦋d⦌) (w : StdSimplex ℝ (Fin (d + 1))) : |X| :=
   toTop.map (SSet.yonedaEquiv.symm x) (⦋d⦌.toTopHomeo.symm w)
 
+theorem continuous_realizationPoint (x : X _⦋d⦌) : Continuous (realizationPoint x) :=
+  (toTop.map (SSet.yonedaEquiv.symm x)).hom.continuous.comp ⦋d⦌.toTopHomeo.symm.continuous
+
+/-- The adjoint singular map evaluated at a simplex equals the continuous map
+on that simplex's actual realized point. -/
+theorem realizationPoint_homEquiv_apply {T : TopCat.{u}} (f : |X| ⟶ T) (x : X _⦋d⦌)
+    (w : StdSimplex ℝ (Fin (d + 1))) :
+    f (realizationPoint x w) = T.toSSetObjEquiv _ ((sSetTopAdj.homEquiv X T f).app _ x) w := by
+  rw [Adjunction.homEquiv_unit]
+  change f (realizationPoint x w) =
+    (((sSetTopAdj.unit.app X).app (op ⦋d⦌) x).down ≫ f) (.up w)
+  rw [sSetTopAdj_unit_app_app_down]
+  rfl
+
 theorem realizationPoint_naturality (f : X ⟶ Y) (x : X _⦋d⦌)
     (w : StdSimplex ℝ (Fin (d + 1))) :
     toTop.map f (realizationPoint x w) = realizationPoint (f.app _ x) w := by
