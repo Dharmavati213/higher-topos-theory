@@ -2,6 +2,7 @@ module
 
 public import HigherToposTheory.Chapter1.RealizedHomotopyExtension
 public import Mathlib.CategoryTheory.MorphismProperty.LiftingProperty
+public import Mathlib.Topology.Homotopy.Contractible
 import Mathlib.CategoryTheory.LiftingProperties.Adjunction
 import Mathlib.AlgebraicTopology.SimplicialSet.PushoutProduct
 
@@ -420,6 +421,65 @@ theorem realizedLiftingTests_iff_deformationRetract {A B : SSet.{u}} (i : A ⟶ 
     realizedLiftingTests.llp i ↔ Nonempty (RealizedDeformationRetract i) := by
   rw [realizedLiftingTests_iff]
   exact ⟨RealizedExtensionProperties.deformationRetract, fun ⟨r⟩ => r.extensionProperties⟩
+
+private theorem extendRealizedPrism_into_contractible {B : SSet.{u}} (A : B.Subcomplex)
+    (Y : TopCat.{u}) [ContractibleSpace Y] (f₀ f₁ : C(|B|, Y))
+    (h : C(I × |(A : SSet.{u})|, Y))
+    (h₀ : ∀ a, h (0, a) = f₀ (toTop.map A.ι a)) (h₁ : ∀ a, h (1, a) = f₁ (toTop.map A.ι a)) :
+    ∃ g : C(I × |B|, Y), (∀ b, g (0, b) = f₀ b) ∧ (∀ b, g (1, b) = f₁ b) ∧
+      ∀ (t : I) (a : |(A : SSet.{u})|), g (t, toTop.map A.ι a) = h (t, a) := by
+  obtain ⟨p, hpSide, hpEnds⟩ := realizedPrismBoundary_desc A f₀ f₁ h h₀ h₁
+  obtain ⟨F, hF⟩ := extend_into_contractible (prismBoundary A).ι Y
+    (id_nullhomotopic Y) p.hom
+  let g : C(I × |B|, Y) := F.comp (RealizedPrism.homeo B).symm
+  have gEnd (right : Bool) (z : |(Δ[0] : SSet.{u}) ⊗ B|) :
+      g (RealizedPrism.endpoint right, toTop.map (snd Δ[0] B) z) =
+        (if right then f₁ else f₀) (toTop.map (snd Δ[0] B) z) := by
+    rw [← RealizedPrism.homeo_endpointInclusion_whiskerRight right z]
+    change F ((RealizedPrism.homeo B).symm (RealizedPrism.homeo B (toTop.map
+      (RealizedPrism.endpointInclusion right ▷ B) z))) = _
+    rw [Homeomorph.symm_apply_apply, ← prismBoundary_end A right z, hF]
+    exact hpEnds right z
+  refine ⟨g, ?_, ?_, ?_⟩
+  · intro b
+    obtain ⟨z, hz⟩ := (bijective_prodComparison_toTop (Δ[0] : SSet.{u}) B).surjective (default, b)
+    have hz' : toTop.map (snd Δ[0] B) z = b := congrArg Prod.snd hz
+    simpa only [RealizedPrism.endpoint, Bool.false_eq_true, ↓reduceIte, hz'] using gEnd false z
+  · intro b
+    obtain ⟨z, hz⟩ := (bijective_prodComparison_toTop (Δ[0] : SSet.{u}) B).surjective (default, b)
+    have hz' : toTop.map (snd Δ[0] B) z = b := congrArg Prod.snd hz
+    simpa only [RealizedPrism.endpoint, ite_true, hz'] using gEnd true z
+  · intro t a
+    let z := (RealizedPrism.homeo A).symm (t, a)
+    have hz : RealizedPrism.homeo A z = (t, a) := Homeomorph.apply_symm_apply _ _
+    have hz' : RealizedPrism.homeo B (toTop.map (prismBoundary A).ι
+        (toTop.map (prismSide A) z)) = (t, toTop.map A.ι a) := by
+      rw [prismBoundary_side, ← id_tensorHom, RealizedPrism.homeo_naturality, hz]
+    change F ((RealizedPrism.homeo B).symm (t, toTop.map A.ι a)) = h (t, a)
+    rw [← hz', Homeomorph.symm_apply_apply, hF]
+    change p (toTop.map (prismSide A) z) = _
+    rw [hpSide, hz]
+
+private theorem subcomplex_llp_of_contractible {B : SSet.{u}} (A : B.Subcomplex)
+    [ContractibleSpace |(A : SSet.{u})|] [ContractibleSpace |B|] :
+    realizedLiftingTests.llp A.ι := by
+  obtain ⟨r, hr⟩ := extend_into_contractible A.ι |(A : SSet.{u})|
+    (id_nullhomotopic _) (ContinuousMap.id _)
+  let i := (toTop.map A.ι).hom
+  obtain ⟨g, h₀, h₁, hA⟩ := extendRealizedPrism_into_contractible A |B| (i.comp r)
+    (ContinuousMap.id |B|) (i.comp ContinuousMap.snd) (fun a => (congrArg i (hr a)).symm) (fun _ => rfl)
+  exact (realizedLiftingTests_iff_deformationRetract A.ι).mpr ⟨⟨r, hr, g, h₀, h₁, hA⟩⟩
+
+/-- A simplicial mono with contractible domain and codomain realizations passes
+the two realized lifting tests. -/
+theorem realizedLiftingTests_llp_of_contractible {A B : SSet.{u}} (i : A ⟶ B) [Mono i]
+    [ContractibleSpace |A|] [ContractibleSpace |B|] : realizedLiftingTests.llp i := by
+  let T := Subcomplex.range i
+  let e := TopCat.homeoOfIso (toTop.mapIso (asIso (Subcomplex.toRange i)))
+  let : ContractibleSpace |(T : SSet.{u})| := e.symm.contractibleSpace
+  rw [← Subcomplex.toRange_ι i]
+  exact MorphismProperty.comp_mem realizedLiftingTests.llp _ _
+    (realizedLiftingTests.llp_of_isIso (Subcomplex.toRange i)) (subcomplex_llp_of_contractible T)
 
 end
 end HigherToposTheory
