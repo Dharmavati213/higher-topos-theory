@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 The lean-formalizations contributors.
+SPDX-License-Identifier: Apache-2.0
+See LICENSES/lean-formalizations-Apache-2.0.txt.
+-/
 module
 
 public import LeanFormalizations.Quasicategories.MarkedEnrichedFunctor
