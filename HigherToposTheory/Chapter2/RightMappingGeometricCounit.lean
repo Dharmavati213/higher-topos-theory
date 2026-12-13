@@ -31,7 +31,9 @@ private abbrev qOrdinals :
     SSet.stdSimplex.{u} ⋙ coherentRealization.{u} ≅ CoherentWeight.ordinals.{u} :=
   coherentRealizationStdSimplexIso
 
-private theorem qPreserves : CoherentWeight.Preserves coherentRealization.{u} := by
+/-- The actual Book realization preserves the defining collapsed-cone pushout
+after evaluation at every simplicial degree. -/
+theorem coherentRightMapping_preserves : CoherentWeight.Preserves coherentRealization.{u} := by
   intro n d
   have h : CoherentWeight.degree.{u} d =
       degreewiseCategories.{u} ⋙ (evaluation SimplexCategoryᵒᵖ Cat.{u, u}).obj (op ⦋d⦌) := rfl
@@ -43,12 +45,12 @@ subdivision quotient. -/
 def coherentRightMappingWeightIso :
     rightMappingCoherentWeight coherentRealization.{u} coherentRealizationObjectsIso ≅
       subdivisionCollapseQuotient.{u} :=
-  rightMappingCoherentWeightIso coherentRealizationObjectsIso qOrdinals qPreserves
+  rightMappingCoherentWeightIso coherentRealizationObjectsIso qOrdinals coherentRightMapping_preserves
 
 /-- The actual projection from Book Q-realization to its argument. -/
 def coherentRightMappingProjection : rightMappingRealization.{u} ⟶ 𝟭 SSet.{u} :=
   LeanFormalizations.Quasicategories.rightMappingRealizationProjection
-    coherentRealizationObjectsIso qOrdinals qPreserves
+    coherentRealizationObjectsIso qOrdinals coherentRightMapping_preserves
 
 /-- On each subdivided generator the actual projection takes maxima and applies
 the indexing simplex. -/
@@ -58,14 +60,14 @@ theorem coherentRightMappingProjection_generator {d : SimplexCategory} {X : SSet
       (rightMappingRealizationStdSimplexIso coherentRealization coherentRealizationObjectsIso).inv.app d ≫
       rightMappingRealization.map a ≫ coherentRightMappingProjection.app X =
       subdivisionLastVertex.app d ≫ a := by
-  let p := rightMappingCoherentWeightProjection coherentRealizationObjectsIso qOrdinals qPreserves
+  let p := rightMappingCoherentWeightProjection coherentRealizationObjectsIso qOrdinals coherentRightMapping_preserves
   calc
     _ = subdivisionCollapseQuotientMap.app d ≫ coherentRightMappingWeightIso.inv.app d ≫ p.app d ≫ a :=
       congrArg (fun f => subdivisionCollapseQuotientMap.app d ≫ coherentRightMappingWeightIso.inv.app d ≫ f)
-        (rightMappingRealizationProjection_generator coherentRealizationObjectsIso qOrdinals qPreserves a)
+        (rightMappingRealizationProjection_generator coherentRealizationObjectsIso qOrdinals coherentRightMapping_preserves a)
     _ = _ := by
       have h := NatTrans.congr_app
-        (rightMappingCoherentWeightProjection_subdivision coherentRealizationObjectsIso qOrdinals qPreserves) d
+        (rightMappingCoherentWeightProjection_subdivision coherentRealizationObjectsIso qOrdinals coherentRightMapping_preserves) d
       simpa only [coherentRightMappingWeightIso, p, NatTrans.comp_app, Category.assoc] using
         congrArg (· ≫ a) h
 
@@ -74,7 +76,7 @@ weak equivalence on every simplicial set. -/
 theorem coherentRightMappingProjection_geometricWeakEquivalence (X : SSet.{u}) :
     simplicialGeometricWeakEquivalences (coherentRightMappingProjection.app X) :=
   simplicialGeometricWeakEquivalences_of_isIso_toKanHomotopyCategory_map _
-    (isIso_map_rightMappingRealizationProjection coherentRealizationObjectsIso qOrdinals qPreserves X)
+    (isIso_map_rightMappingRealizationProjection coherentRealizationObjectsIso qOrdinals coherentRightMapping_preserves X)
 
 /-- The Q-realization and Q-singular adjunction of the actual Book coherent
 right mapping weight. -/
@@ -95,7 +97,7 @@ on every Kan target. -/
 theorem coherentRightMappingCounit_geometricWeakEquivalence (X : SSet.{u}) [X.KanComplex] :
     simplicialGeometricWeakEquivalences (coherentRightMappingAdjunction.counit.app X) :=
   simplicialGeometricWeakEquivalences_of_isIso_toKanHomotopyCategory_map _
-    (isIso_map_rightMappingRealizationCounit coherentRealizationObjectsIso qOrdinals qPreserves X)
+    (isIso_map_rightMappingRealizationCounit coherentRealizationObjectsIso qOrdinals coherentRightMapping_preserves X)
 
 end
 end HigherToposTheory
