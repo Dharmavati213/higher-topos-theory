@@ -116,16 +116,7 @@ private theorem bijective_of_pointwise {α β : Type*} {f g : α → β}
 
 instance : cgWeakEquivalences.{u}.IsMultiplicative where
   id_mem X := isWeakHomotopyEquivalence_id X.obj
-  comp_mem f g hf hg := by
-    constructor
-    · apply bijective_of_pointwise (hg.1.comp hf.1)
-      intro a
-      induction a with | mk a => rfl
-    · intro x n
-      apply bijective_of_pointwise ((hg.2 (cgContinuousMap f x) n).comp (hf.2 x n))
-      intro a
-      obtain ⟨p⟩ := a
-      rfl
+  comp_mem _ _ hf hg := hg.comp hf
 
 /-- The tensor of geometric weak equivalences is again a weak equivalence. -/
 theorem cgWeakEquivalences_tensor {X' Y' : CompactlyGeneratedWeakHausdorff.{u}}
