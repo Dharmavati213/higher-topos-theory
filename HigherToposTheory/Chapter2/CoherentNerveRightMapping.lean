@@ -294,6 +294,15 @@ def coherentNerveRightMappingComposite : rightMappingRealization.obj (rightMappi
     (coherentNerveVertexEquiv C x ⟶[SSet.{u}] coherentNerveVertexEquiv C y) :=
   rightMappingComparison x y ≫ (coherentRealizationAdjunction.counit.app C).map (vertexOf x) (vertexOf y)
 
+/-- The composite uses the actual counit Hom map transported to the original nerve objects. -/
+theorem coherentNerveRightMappingComposite_eq_homMap :
+    coherentNerveRightMappingComposite x y = rightMappingComparison x y ≫
+      homMap (coherentRealizationAdjunction.counit.app C)
+        (coherentNerveVertexEquiv_apply x).symm (coherentNerveVertexEquiv_apply y).symm := by
+  let f := (coherentRealizationAdjunction.counit.app C).map (vertexOf x) (vertexOf y)
+  change rightMappingComparison x y ≫ f = rightMappingComparison x y ≫ (f ≫ 𝟙 _)
+  exact congrArg (rightMappingComparison x y ≫ ·) (Category.comp_id f).symm
+
 /-- The strict right mapping space of the nerve is the Q-singular complex of
 the corresponding original Hom. The two marks may coincide. -/
 def coherentNerveRightMappingIso :
