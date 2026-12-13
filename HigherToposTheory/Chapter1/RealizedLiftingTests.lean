@@ -1,10 +1,13 @@
 module
 
 public import HigherToposTheory.Chapter1.RealizedHomotopyExtension
+public import HigherToposTheory.Chapter1.SimplicialGeometricComponents
+public import Mathlib.AlgebraicTopology.SimplicialSet.AnodyneExtensions.Basic
 public import Mathlib.CategoryTheory.MorphismProperty.LiftingProperty
 public import Mathlib.Topology.Homotopy.Contractible
+import Mathlib.AlgebraicTopology.SimplicialSet.AnodyneExtensions.PushoutProduct
+import Mathlib.AlgebraicTopology.SimplicialSet.Monomorphisms
 import Mathlib.CategoryTheory.LiftingProperties.Adjunction
-import Mathlib.AlgebraicTopology.SimplicialSet.PushoutProduct
 
 /-!
 # Lifting tests for a realized deformation retract
@@ -12,13 +15,16 @@ import Mathlib.AlgebraicTopology.SimplicialSet.PushoutProduct
 For the geometric comparison behind [HTT Remark 1.2.10.2](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=61),
 the singular images of the terminal and path-endpoint maps test extension
 of maps and homotopies on actual realizations. The homotopy test prescribes
-both time endpoints and the entire side.
+both time endpoints and the entire side. Ordinary Kan anodyne extensions
+pass these tests and realize to weak homotopy equivalences.
 -/
 
 public section
 
 open CategoryTheory Limits MonoidalCategory CartesianMonoidalCategory SSet Simplicial
-open scoped unitInterval
+open scoped Topology unitInterval
+open HomotopicalAlgebra
+open SSet.modelCategoryQuillen
 
 universe u
 
@@ -422,15 +428,16 @@ theorem realizedLiftingTests_iff_deformationRetract {A B : SSet.{u}} (i : A ⟶ 
   rw [realizedLiftingTests_iff]
   exact ⟨RealizedExtensionProperties.deformationRetract, fun ⟨r⟩ => r.extensionProperties⟩
 
-private theorem extendRealizedPrism_into_contractible {B : SSet.{u}} (A : B.Subcomplex)
-    (Y : TopCat.{u}) [ContractibleSpace Y] (f₀ f₁ : C(|B|, Y))
+private theorem extendRealizedPrism {B : SSet.{u}} (A : B.Subcomplex) (Y : TopCat.{u})
+    (extend : ∀ a : C(|(prismBoundary A : SSet.{u})|, Y),
+      ∃ b : C(|(Δ[1] : SSet.{u}) ⊗ B|, Y), ∀ x, b (toTop.map (prismBoundary A).ι x) = a x)
+    (f₀ f₁ : C(|B|, Y))
     (h : C(I × |(A : SSet.{u})|, Y))
     (h₀ : ∀ a, h (0, a) = f₀ (toTop.map A.ι a)) (h₁ : ∀ a, h (1, a) = f₁ (toTop.map A.ι a)) :
     ∃ g : C(I × |B|, Y), (∀ b, g (0, b) = f₀ b) ∧ (∀ b, g (1, b) = f₁ b) ∧
       ∀ (t : I) (a : |(A : SSet.{u})|), g (t, toTop.map A.ι a) = h (t, a) := by
   obtain ⟨p, hpSide, hpEnds⟩ := realizedPrismBoundary_desc A f₀ f₁ h h₀ h₁
-  obtain ⟨F, hF⟩ := extend_into_contractible (prismBoundary A).ι Y
-    (id_nullhomotopic Y) p.hom
+  obtain ⟨F, hF⟩ := extend p.hom
   let g : C(I × |B|, Y) := F.comp (RealizedPrism.homeo B).symm
   have gEnd (right : Bool) (z : |(Δ[0] : SSet.{u}) ⊗ B|) :
       g (RealizedPrism.endpoint right, toTop.map (snd Δ[0] B) z) =
@@ -466,8 +473,10 @@ private theorem subcomplex_llp_of_contractible {B : SSet.{u}} (A : B.Subcomplex)
   obtain ⟨r, hr⟩ := extend_into_contractible A.ι |(A : SSet.{u})|
     (id_nullhomotopic _) (ContinuousMap.id _)
   let i := (toTop.map A.ι).hom
-  obtain ⟨g, h₀, h₁, hA⟩ := extendRealizedPrism_into_contractible A |B| (i.comp r)
-    (ContinuousMap.id |B|) (i.comp ContinuousMap.snd) (fun a => (congrArg i (hr a)).symm) (fun _ => rfl)
+  obtain ⟨g, h₀, h₁, hA⟩ := extendRealizedPrism A |B|
+    (extend_into_contractible (prismBoundary A).ι |B| (id_nullhomotopic |B|))
+    (i.comp r) (ContinuousMap.id |B|) (i.comp ContinuousMap.snd)
+    (fun a => (congrArg i (hr a)).symm) (fun _ => rfl)
   exact (realizedLiftingTests_iff_deformationRetract A.ι).mpr ⟨⟨r, hr, g, h₀, h₁, hA⟩⟩
 
 /-- A simplicial mono with contractible domain and codomain realizations passes
@@ -480,6 +489,99 @@ theorem realizedLiftingTests_llp_of_contractible {A B : SSet.{u}} (i : A ⟶ B) 
   rw [← Subcomplex.toRange_ι i]
   exact MorphismProperty.comp_mem realizedLiftingTests.llp _ _
     (realizedLiftingTests.llp_of_isIso (Subcomplex.toRange i)) (subcomplex_llp_of_contractible T)
+
+private theorem extendRealized_of_anodyne {A B : SSet.{u}} {i : A ⟶ B}
+    (hi : anodyneExtensions i) (Y : TopCat.{u}) (a : C(|A|, Y)) :
+    ∃ b : C(|B|, Y), ∀ x, b (toTop.map i x) = a x := by
+  have := singularSet_kanComplex Y
+  let p := terminal.from (TopCat.toSSet.obj Y)
+  have hp : Fibration p := by unfold p; infer_instance
+  have : HasLiftingProperty i p := hi p ((HomotopicalAlgebra.fibration_iff p).mp hp)
+  let adjoint := sSetTopAdj.homEquiv A Y (TopCat.ofHom a)
+  let sq : CommSq adjoint i p (terminal.from B) := ⟨terminalIsTerminal.hom_ext _ _⟩
+  let b := (sSetTopAdj.homEquiv B Y).symm sq.lift
+  have hb : toTop.map i ≫ b = TopCat.ofHom a := by
+    apply (sSetTopAdj.homEquiv A Y).injective
+    rw [Adjunction.homEquiv_naturality_left, Equiv.apply_symm_apply]
+    exact sq.fac_left
+  exact ⟨b.hom, fun x => ConcreteCategory.congr_hom hb x⟩
+
+/-- An ordinary Kan anodyne extension realizes to a strong deformation retract
+of its actual codomain onto its actual domain. -/
+theorem realizedDeformationRetract_of_anodyneExtensions {A B : SSet.{u}} {i : A ⟶ B}
+    (hi : anodyneExtensions i) : Nonempty (RealizedDeformationRetract i) := by
+  have hMono : anodyneExtensions.{u} ≤ MorphismProperty.monomorphisms SSet.{u} := by
+    rw [anodyneExtensions_eq_retracts_transfiniteCompositions, MorphismProperty.retracts_le_iff,
+      MorphismProperty.transfiniteCompositions_le_iff, MorphismProperty.pushouts_le_iff,
+      MorphismProperty.coproducts_le_iff]
+    exact J_le_monomorphisms
+  let : Mono i := hMono _ hi
+  let T := Subcomplex.range i
+  let e : Arrow.mk i ≅ Arrow.mk T.ι :=
+    Arrow.isoMk (asIso (Subcomplex.toRange i)) (Iso.refl B) (by simp [T])
+  have hT := (anodyneExtensions.arrow_mk_iso_iff e).mp hi
+  have hBoundary : anodyneExtensions (prismBoundary T).ι :=
+    anodyneExtensions_unionProd_ι (boundary 1) T hT
+  refine (realizedLiftingTests_iff_deformationRetract i).mp
+    ((realizedLiftingTests.llp.arrow_mk_iso_iff e).mpr ((realizedLiftingTests_iff T.ι).mpr ?_))
+  exact ⟨extendRealized_of_anodyne hT, fun Y => extendRealizedPrism T Y
+    (extendRealized_of_anodyne hBoundary Y)⟩
+
+/-- A realized strong deformation retract induces bijections on components and
+on the actual based homotopy groups at every source point. -/
+theorem RealizedDeformationRetract.isWeakHomotopyEquivalence {A B : SSet.{u}} {i : A ⟶ B}
+    (r : RealizedDeformationRetract i) : IsWeakHomotopyEquivalence (toTop.map i).hom := by
+  let f := (toTop.map i).hom
+  have hRet : r.retraction.comp f = ContinuousMap.id |A| :=
+    ContinuousMap.ext r.retraction_apply
+  have hComp : IsWeakHomotopyEquivalence (r.retraction.comp f) := by
+    rw [hRet]
+    exact isWeakHomotopyEquivalence_id _
+  constructor
+  · refine ⟨?_, ?_⟩
+    · have h := hComp.1.injective
+      rw [zerothHomotopyMap_comp] at h
+      exact h.of_comp
+    · intro a
+      induction a with
+      | mk b =>
+        refine ⟨ZerothHomotopy.mk (r.retraction b), ZerothHomotopy.sound ?_⟩
+        exact {
+          toFun := fun t => r.homotopy (t, b)
+          continuous_toFun := r.homotopy.continuous.comp (continuous_id.prodMk continuous_const)
+          source' := r.homotopy_zero b
+          target' := r.homotopy_one b }
+  · intro x n
+    refine ⟨?_, ?_⟩
+    · have h := (hComp.2 x n).injective
+      rw [homotopyGroupMap_comp, MonoidHom.coe_comp] at h
+      exact h.of_comp
+    · intro a
+      obtain ⟨q⟩ := a
+      let p : GenLoop (Fin (n + 1)) |A| x :=
+        ⟨r.retraction.comp q.val, fun t ht => by
+          change r.retraction (q t) = x
+          rw [GenLoop.boundary q t ht]
+          exact r.retraction_apply x⟩
+      refine ⟨⟦p⟧, ?_⟩
+      rw [homotopyGroupMap_mk]
+      exact Quotient.sound ⟨{
+        toFun := fun t => r.homotopy (t.1, q t.2)
+        continuous_toFun := r.homotopy.continuous.comp
+          (continuous_fst.prodMk (q.val.continuous.comp continuous_snd))
+        map_zero_left := fun t => r.homotopy_zero (q t)
+        map_one_left := fun t => r.homotopy_one (q t)
+        prop' := by
+          intro t z hz
+          change r.homotopy (t, q z) = f (r.retraction (q z))
+          rw [GenLoop.boundary q z hz]
+          exact (r.homotopy_fixed t x).trans (congrArg f (r.retraction_apply x)).symm }⟩
+
+/-- Ordinary Kan anodyne extensions are geometric weak equivalences. -/
+theorem simplicialGeometricWeakEquivalences_of_anodyneExtensions {A B : SSet.{u}} {i : A ⟶ B}
+    (hi : anodyneExtensions i) : simplicialGeometricWeakEquivalences i := by
+  obtain ⟨r⟩ := realizedDeformationRetract_of_anodyneExtensions hi
+  exact r.isWeakHomotopyEquivalence
 
 end
 end HigherToposTheory
