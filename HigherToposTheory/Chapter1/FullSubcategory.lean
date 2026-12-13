@@ -13,8 +13,15 @@ category by a pullback along the nerve of the corresponding ordinary full
 subcategory. The comparison with the subcomplex on those vertices is
 degreewise and applies to any simplicial set.
 
-The [shared final-vertex subcomplex](https://github.com/higher-category-formalization/lean-formalizations/blob/ef41125e018cd5ba13a5779955f73d09c939f747/LeanFormalizations/Quasicategories/FinalVertices.lean#L29-L51)
-is the special case of the final-vertex predicate, as checked in the regression.
+The restriction proof in `fullSubcategory` generalizes the [shared finalVertices argument](https://github.com/higher-category-formalization/lean-formalizations/blob/ef41125e018cd5ba13a5779955f73d09c939f747/LeanFormalizations/Quasicategories/FinalVertices.lean#L14-L35)
+adapted from [unaoya's fullSubcomplexOnVertices in SerrePositivity](https://github.com/unaoya/SerrePositivity/blob/d5ba1dd6c7b8fe902324105c69cf61dc4124e6ac/SerrePositivity/InfinityCategories/Kerodon/TheHomotopyTheoryOfInfinityCategories/TruncatedObjectsAndHigherHomotopyCategories/TerminalVertices.lean#L24-L33)
+at `d5ba1dd6c7b8fe902324105c69cf61dc4124e6ac`. This modified fragment
+uses an object predicate on the homotopy category and reverses the map
+rewrites. It is under Apache-2.0 as reproduced in
+`LICENSES/lean-formalizations-Apache-2.0.txt`.
+
+The regression checks that the shared final-vertex subcomplex is the
+special case of the final-vertex predicate.
 -/
 
 public section
