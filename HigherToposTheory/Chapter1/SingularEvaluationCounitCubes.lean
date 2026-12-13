@@ -1,7 +1,7 @@
 module
 
 public import HigherToposTheory.Chapter1.SingularEvaluationCounit
-public import HigherToposTheory.Chapter1.RealizationProductProbes
+public import HigherToposTheory.Chapter1.RealizedPrism
 
 /-!
 # Relative cube lifts for singular evaluation
@@ -26,6 +26,7 @@ open scoped unitInterval Topology Topology.Homotopy
 universe u
 
 namespace HigherToposTheory
+open RealizedPrism
 noncomputable section
 
 private abbrev simplicialCube (n : ℕ) : SSet.{u} :=
@@ -51,9 +52,6 @@ private def cubeCons (n : ℕ) : (Fin (n + 1) → I) ≃ₜ I × (Fin n → I) w
     · simpa only [Fin.cons_succ, Function.comp_def] using (continuous_apply j).comp
         (continuous_snd : Continuous (Prod.snd : I × (Fin n → I) → (Fin n → I)))
 
-private def intervalHomeo : |(Δ[1] : SSet.{u})| ≃ₜ I :=
-  (TopCat.homeoOfIso stdSimplex.toTopObjIsoI).trans Homeomorph.ulift
-
 private def simplicialCubeHomeo (n : ℕ) : |simplicialCube.{u} n| ≃ₜ (Fin n → I) :=
   match n with
   | 0 => by
@@ -63,49 +61,24 @@ private def simplicialCubeHomeo (n : ℕ) : |simplicialCube.{u} n| ≃ₜ (Fin n
             continuous_toFun := continuous_of_const fun _ _ => Subsingleton.elim _ _
             continuous_invFun := continuous_of_const fun _ _ => Subsingleton.elim _ _ }
   | n + 1 =>
-    haveI := isIso_prodComparison_stdSimplex_left 1 (simplicialCube.{u} n)
-    let productHomeo := TopCat.homeoOfIso (asIso (prodComparison toTop (Δ[1] : SSet.{u}) (simplicialCube n)))
-    productHomeo.trans ((intervalHomeo.prodCongr (simplicialCubeHomeo n)).trans (cubeCons n).symm)
+    (homeo (simplicialCube n)).trans
+      (((Homeomorph.refl I).prodCongr (simplicialCubeHomeo n)).trans (cubeCons n).symm)
 
 private theorem simplicialCubeHomeo_succ (n : ℕ) (t : |simplicialCube.{u} (n + 1)|) :
     simplicialCubeHomeo (n + 1) t =
-      Fin.cons (intervalHomeo (toTop.map (fst (Δ[1] : SSet.{u}) (simplicialCube n)) t))
-        (simplicialCubeHomeo n (toTop.map (snd (Δ[1] : SSet.{u}) (simplicialCube n)) t)) := by
-  rfl
-
-private def endpoint (right : Bool) : I := if right then 1 else 0
-
-private def endpointInclusion (right : Bool) : (Δ[0] : SSet.{u}) ⟶ Δ[1] :=
-  if right then stdSimplex.δ 0 else stdSimplex.δ 1
-
-private def endpointMap (right : Bool) {Y : SSet.{u}} : Y ⟶ Δ[1] :=
-  SSet.const (stdSimplex.obj₀Equiv.symm (0 : Fin 1)) ≫ endpointInclusion right
-
-private theorem intervalHomeo_endpointMap {Y : SSet.{u}} (right : Bool) (t : |Y|) :
-    intervalHomeo (toTop.map (endpointMap right) t) = endpoint right := by
-  have evalInclusion : toTop.map (endpointInclusion.{u} right) ≫ stdSimplex.toTopObjIsoI.hom =
-      TopCat.const (X := |(Δ[0] : SSet.{u})|) (ULift.up (endpoint right)) := by
-    apply (sSetTopAdj.homEquiv (Δ[0] : SSet.{u}) TopCat.I.{u}).injective
-    rw [Adjunction.homEquiv_naturality_left, sSetTopAdj_homEquiv_stdSimplex_zero]
-    change endpointInclusion right ≫ stdSimplex.toSSetObjI = _
-    cases right
-    · exact stdSimplex.δ_one_toSSetObjI.{u}
-    · exact stdSimplex.δ_zero_toSSetObjI.{u}
-  unfold endpointMap
-  rw [Functor.map_comp]
-  change ULift.down ((toTop.map _ ≫ stdSimplex.toTopObjIsoI.hom) (toTop.map _ t)) = _
-  rw [evalInclusion]
+      Fin.cons (homeo (simplicialCube n) t).1
+        (simplicialCubeHomeo n (homeo (simplicialCube n) t).2) := by
   rfl
 
 private def cubeFace (n : ℕ) (i : Fin (n + 1)) (right : Bool) :
     simplicialCube.{u} n ⟶ simplicialCube (n + 1) :=
   match n with
-  | 0 => lift (endpointMap right) (𝟙 _)
-  | n + 1 => Fin.cases (lift (endpointMap right) (𝟙 _))
+  | 0 => RealizedPrism.face _ right
+  | n + 1 => Fin.cases (RealizedPrism.face _ right)
       (fun j => 𝟙 (Δ[1] : SSet.{u}) ⊗ₘ cubeFace n j right) i
 
 private theorem cubeFace_zero (n : ℕ) (right : Bool) :
-    cubeFace.{u} n 0 right = lift (endpointMap right) (𝟙 _) := by
+    cubeFace.{u} n 0 right = RealizedPrism.face _ right := by
   cases n <;> rfl
 
 private theorem cubeFace_succ (n : ℕ) (i : Fin (n + 1)) (right : Bool) :
@@ -114,28 +87,15 @@ private theorem cubeFace_succ (n : ℕ) (i : Fin (n + 1)) (right : Bool) :
 private theorem simplicialCubeHomeo_face_zero (n : ℕ) (right : Bool) (t : |simplicialCube.{u} n|) :
     simplicialCubeHomeo (n + 1) (toTop.map (cubeFace n 0 right) t) =
       Fin.cons (endpoint right) (simplicialCubeHomeo n t) := by
-  rw [simplicialCubeHomeo_succ]
-  change Fin.cons (α := fun _ : Fin (n + 1) => I)
-    (intervalHomeo ((toTop.map (cubeFace n 0 right) ≫ toTop.map (fst _ _)) t))
-    (simplicialCubeHomeo n ((toTop.map (cubeFace n 0 right) ≫ toTop.map (snd _ _)) t)) = _
-  rw [← Functor.map_comp, ← Functor.map_comp, cubeFace_zero, lift_fst, lift_snd]
-  rw [show toTop.map (𝟙 (simplicialCube n)) = 𝟙 |simplicialCube n| from toTop.map_id _]
-  exact congrArg (fun z : I => Fin.cons (α := fun _ : Fin (n + 1) => I) z (simplicialCubeHomeo n t))
-    (intervalHomeo_endpointMap right t)
+  rw [simplicialCubeHomeo_succ, cubeFace_zero, homeo_face]
 
 private theorem simplicialCubeHomeo_face_succ (n : ℕ) (i : Fin (n + 1)) (right : Bool)
     (t : |simplicialCube.{u} (n + 1)|) :
     simplicialCubeHomeo (n + 2) (toTop.map (cubeFace (n + 1) i.succ right) t) =
-      Fin.cons (intervalHomeo (toTop.map (fst (Δ[1] : SSet.{u}) (simplicialCube n)) t))
+      Fin.cons (homeo (simplicialCube n) t).1
         (simplicialCubeHomeo (n + 1)
-          (toTop.map (cubeFace n i right) (toTop.map (snd (Δ[1] : SSet.{u}) (simplicialCube n)) t))) := by
-  rw [simplicialCubeHomeo_succ]
-  change Fin.cons (α := fun _ : Fin (n + 2) => I)
-    (intervalHomeo ((toTop.map (cubeFace (n + 1) i.succ right) ≫ toTop.map (fst _ _)) t))
-    (simplicialCubeHomeo (n + 1) ((toTop.map (cubeFace (n + 1) i.succ right) ≫ toTop.map (snd _ _)) t)) = _
-  rw [← Functor.map_comp, ← Functor.map_comp, cubeFace_succ, tensorHom_fst, tensorHom_snd,
-    Category.comp_id, Functor.map_comp]
-  rfl
+          (toTop.map (cubeFace n i right) (homeo (simplicialCube n) t).2)) := by
+  rw [simplicialCubeHomeo_succ, cubeFace_succ, homeo_naturality]
 
 private theorem simplicialCubeHomeo_face_boundary (n : ℕ) (i : Fin (n + 1)) (right : Bool)
     (t : |simplicialCube.{u} n|) :
@@ -259,40 +219,6 @@ theorem singularEvaluationCounit_homotopyGroupMap_surjective {X : TopCat.{u}}
   obtain ⟨q, hq⟩ := singularEvaluationCounit_genLoop_surjective v (n + 1) p
   exact ⟨⟦q⟧, by rw [homotopyGroupMap_mk, hq]; rfl⟩
 
-private def prismHomeo (T : SSet.{u}) : |(Δ[1] : SSet.{u}) ⊗ T| ≃ₜ I × |T| := by
-  haveI := isIso_prodComparison_stdSimplex_left 1 T
-  exact (TopCat.homeoOfIso (asIso (prodComparison toTop (Δ[1] : SSet.{u}) T))).trans
-    (intervalHomeo.prodCongr (Homeomorph.refl |T|))
-
-private theorem prismHomeo_apply {T : SSet.{u}} (t : |(Δ[1] : SSet.{u}) ⊗ T|) :
-    prismHomeo T t =
-      (intervalHomeo (toTop.map (fst (Δ[1] : SSet.{u}) T) t), toTop.map (snd (Δ[1] : SSet.{u}) T) t) :=
-  rfl
-
-private def prismEndpoint (T : SSet.{u}) (right : Bool) : T ⟶ Δ[1] ⊗ T :=
-  lift (endpointMap right) (𝟙 T)
-
-private theorem prismHomeo_endpoint {T : SSet.{u}} (right : Bool) (t : |T|) :
-    prismHomeo T (toTop.map (prismEndpoint T right) t) = (endpoint right, t) := by
-  rw [prismHomeo_apply]
-  change (intervalHomeo ((toTop.map (prismEndpoint T right) ≫ toTop.map (fst _ _)) t),
-    (toTop.map (prismEndpoint T right) ≫ toTop.map (snd _ _)) t) = _
-  rw [← Functor.map_comp, ← Functor.map_comp, prismEndpoint, lift_fst, lift_snd, toTop.map_id]
-  exact Prod.ext (intervalHomeo_endpointMap right t) rfl
-
-private theorem prismHomeo_naturality {T U : SSet.{u}} (f : T ⟶ U)
-    (t : |(Δ[1] : SSet.{u}) ⊗ T|) :
-    prismHomeo U (toTop.map (𝟙 (Δ[1] : SSet.{u}) ⊗ₘ f) t) =
-      ((prismHomeo T t).1, toTop.map f (prismHomeo T t).2) := by
-  rw [prismHomeo_apply, prismHomeo_apply]
-  let i := 𝟙 (Δ[1] : SSet.{u}) ⊗ₘ f
-  change (intervalHomeo ((toTop.map i ≫ toTop.map (fst _ _)) t),
-    (toTop.map i ≫ toTop.map (snd _ _)) t) = _
-  rw [← Functor.map_comp, ← Functor.map_comp]
-  dsimp only [i]
-  rw [tensorHom_fst, tensorHom_snd, Category.comp_id, Functor.map_comp]
-  rfl
-
 /-- A kernel class represented by a simplicial map on a realized cube is trivial.
 The subcomplex `B` realizes to the entire boundary under the homeomorphism `e`.
 The image nullhomotopy lifts to the prism with time faces given by the original
@@ -309,29 +235,29 @@ theorem singularEvaluationCounit_represented_kernel {X : TopCat.{u}}
   obtain ⟨H⟩ := (Quotient.exact h : GenLoop.Homotopic
     (postcomposeGenLoop (sSetTopAdj.counit.app X).hom q) GenLoop.const)
   let g : |(Δ[1] : SSet.{u}) ⊗ T| ⟶ X := TopCat.ofHom
-    (H.toContinuousMap.comp ((prismHomeo T).trans ((Homeomorph.refl I).prodCongr e)))
+    (H.toContinuousMap.comp ((homeo T).trans ((Homeomorph.refl I).prodCongr e)))
   let k : Δ[1] ⊗ T ⟶ TopCat.toSSet.obj X := sSetTopAdj.homEquiv _ _ g
   have hg (t : |(Δ[1] : SSet.{u}) ⊗ T|) :
-      g t = H ((prismHomeo T t).1, e (prismHomeo T t).2) := rfl
-  have hleft : prismEndpoint T false ≫ k = a := by
-    change prismEndpoint T false ≫ sSetTopAdj.homEquiv _ _ g = a
+      g t = H ((homeo T t).1, e (homeo T t).2) := rfl
+  have hleft : RealizedPrism.face T false ≫ k = a := by
+    change RealizedPrism.face T false ≫ sSetTopAdj.homEquiv _ _ g = a
     rw [← Adjunction.homEquiv_naturality_left]
     apply (sSetTopAdj.homEquiv T X).symm.injective
     rw [Equiv.symm_apply_apply, sSetTopAdj.homEquiv_counit T X a]
     ext t
-    change g (toTop.map (prismEndpoint T false) t) = (sSetTopAdj.counit.app X) (toTop.map a t)
-    rw [hg, prismHomeo_endpoint]
+    change g (toTop.map (RealizedPrism.face T false) t) = (sSetTopAdj.counit.app X) (toTop.map a t)
+    rw [hg, homeo_face]
     change H (0, e t) = _
     rw [H.apply_zero, ha]
     rfl
-  have hright : prismEndpoint T true ≫ k = SSet.const v := by
-    change prismEndpoint T true ≫ sSetTopAdj.homEquiv _ _ g = SSet.const v
+  have hright : RealizedPrism.face T true ≫ k = SSet.const v := by
+    change RealizedPrism.face T true ≫ sSetTopAdj.homEquiv _ _ g = SSet.const v
     rw [← Adjunction.homEquiv_naturality_left]
-    have hr : toTop.map (prismEndpoint T true) ≫ g =
+    have hr : toTop.map (RealizedPrism.face T true) ≫ g =
         TopCat.const ((sSetTopAdj.counit.app X) (realizedVertex v)) := by
       ext t
-      change g (toTop.map (prismEndpoint T true) t) = _
-      rw [hg, prismHomeo_endpoint]
+      change g (toTop.map (RealizedPrism.face T true) t) = _
+      rw [hg, homeo_face]
       change H (1, e t) = _
       exact H.apply_one _
     rw [hr, homEquiv_constEvaluation]
@@ -342,19 +268,19 @@ theorem singularEvaluationCounit_represented_kernel {X : TopCat.{u}}
     have hs : toTop.map i ≫ g = TopCat.const ((sSetTopAdj.counit.app X) (realizedVertex v)) := by
       ext t
       change g (toTop.map i t) = _
-      rw [hg, prismHomeo_naturality B.ι]
-      have ht : e (toTop.map B.ι (prismHomeo B t).2) ∈ Cube.boundary (Fin (n + 1)) := by
+      rw [hg, homeo_naturality B.ι]
+      have ht : e (toTop.map B.ι (homeo B t).2) ∈ Cube.boundary (Fin (n + 1)) := by
         rw [← Set.mem_preimage, ← hB]
         exact Set.mem_range_self _
       exact (H.eq_fst _ ht).trans (GenLoop.boundary (postcomposeGenLoop (sSetTopAdj.counit.app X).hom q) _ ht)
     rw [hs, homEquiv_constEvaluation]
   let K : C(I × (I^(Fin (n + 1))), |TopCat.toSSet.obj X|) :=
-    (toTop.map k).hom.comp ((Homeomorph.refl I).prodCongr e.symm |>.trans (prismHomeo T).symm)
+    (toTop.map k).hom.comp ((Homeomorph.refl I).prodCongr e.symm |>.trans (homeo T).symm)
   have hK (s : I) (t : I^(Fin (n + 1))) :
-      K (s, t) = toTop.map k ((prismHomeo T).symm (s, e.symm t)) := rfl
+      K (s, t) = toTop.map k ((homeo T).symm (s, e.symm t)) := rfl
   have hend (right : Bool) (t : I^(Fin (n + 1))) :
-      K (endpoint right, t) = toTop.map (prismEndpoint T right ≫ k) (e.symm t) := by
-    rw [hK, ← prismHomeo_endpoint right (e.symm t), Homeomorph.symm_apply_apply, Functor.map_comp]
+      K (endpoint right, t) = toTop.map (RealizedPrism.face T right ≫ k) (e.symm t) := by
+    rw [hK, ← homeo_face right (e.symm t), Homeomorph.symm_apply_apply, Functor.map_comp]
     rfl
   rw [HomotopyGroup.one_def]
   apply Quotient.sound
@@ -373,11 +299,11 @@ theorem singularEvaluationCounit_represented_kernel {X : TopCat.{u}}
       rw [hB, Set.mem_preimage, Homeomorph.apply_symm_apply]
       exact ht
     obtain ⟨w, hw⟩ := ht'
-    have hw' : toTop.map i ((prismHomeo B).symm (s, w)) = (prismHomeo T).symm (s, e.symm t) := by
-      apply (prismHomeo T).injective
-      rw [prismHomeo_naturality B.ι, Homeomorph.apply_symm_apply, Homeomorph.apply_symm_apply, hw]
+    have hw' : toTop.map i ((homeo B).symm (s, w)) = (homeo T).symm (s, e.symm t) := by
+      apply (homeo T).injective
+      rw [homeo_naturality B.ι, Homeomorph.apply_symm_apply, Homeomorph.apply_symm_apply, hw]
     rw [← hw']
-    change (toTop.map i ≫ toTop.map k) ((prismHomeo B).symm (s, w)) = _
+    change (toTop.map i ≫ toTop.map k) ((homeo B).symm (s, w)) = _
     rw [← Functor.map_comp, hside, toTop_const_apply]
 
 end
