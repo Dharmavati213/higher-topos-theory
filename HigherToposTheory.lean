@@ -81,6 +81,8 @@ public import HigherToposTheory.Chapter1.SingularOrdinaryComparison
 public import HigherToposTheory.Chapter1.SingularEvaluationCounit
 public import HigherToposTheory.Chapter1.SingularEvaluationCounitCubes
 public import HigherToposTheory.Chapter1.SingularEvaluationCounitBasepoints
+public import HigherToposTheory.Chapter1.LabeledResolutionApproximation
+public import HigherToposTheory.Chapter1.SingularEvaluationComparison
 public import HigherToposTheory.Chapter2.NerveInnerFibrations
 public import HigherToposTheory.Chapter2.NerveSourceLifts
 public import HigherToposTheory.Chapter2.NerveTriangleLifts
