@@ -86,6 +86,7 @@ public import HigherToposTheory.Chapter1.LabeledResolutionApproximation
 public import HigherToposTheory.Chapter1.SingularEvaluationComparison
 public import HigherToposTheory.Chapter1.SingularWeakEquivalences
 public import HigherToposTheory.Chapter1.RealizationCompactlyGenerated
+public import HigherToposTheory.Chapter1.CGGeometricRealization
 public import HigherToposTheory.Chapter2.NerveInnerFibrations
 public import HigherToposTheory.Chapter2.NerveSourceLifts
 public import HigherToposTheory.Chapter2.NerveTriangleLifts
