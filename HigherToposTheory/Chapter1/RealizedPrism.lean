@@ -62,9 +62,28 @@ private theorem homeo_apply {T : SSet.{u}} (t : |(Δ[1] : SSet.{u}) ⊗ T|) :
       (intervalHomeo (toTop.map (fst (Δ[1] : SSet.{u}) T) t), toTop.map (snd (Δ[1] : SSet.{u}) T) t) :=
   rfl
 
+/-- The second prism coordinate is the realization of the second projection. -/
+theorem homeo_snd {T : SSet.{u}} (t : |(Δ[1] : SSet.{u}) ⊗ T|) :
+    (homeo T t).2 = toTop.map (snd (Δ[1] : SSet.{u}) T) t := by
+  rfl
+
 /-- Insertion of the chosen endpoint with the identity in the second coordinate. -/
 def face (T : SSet.{u}) (right : Bool) : T ⟶ Δ[1] ⊗ T :=
   lift (endpointMap right) (𝟙 T)
+
+/-- Projection from an endpoint face recovers the second simplicial factor. -/
+@[reassoc (attr := simp)]
+theorem face_snd (T : SSet.{u}) (right : Bool) :
+    face T right ≫ snd (Δ[1] : SSet.{u}) T = 𝟙 T := by
+  rw [face, lift_snd]
+
+/-- Endpoint insertion commutes with a map of the second simplicial factor. -/
+@[reassoc]
+theorem face_naturality {T U : SSet.{u}} (right : Bool) (f : T ⟶ U) :
+    face T right ≫ ((Δ[1] : SSet.{u}) ◁ f) = f ≫ face U right := by
+  apply CartesianMonoidalCategory.hom_ext
+  · simp [face, endpointMap]
+  · simp [Category.assoc, whiskerLeft_snd]
 
 /-- The realized face inserts the corresponding topological endpoint. -/
 theorem homeo_face {T : SSet.{u}} (right : Bool) (t : |T|) :
