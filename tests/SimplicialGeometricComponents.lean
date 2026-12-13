@@ -28,6 +28,19 @@ example : ¬ Joined (realizedVertex (X := two) (0 : Fin 2)) (realizedVertex (X :
     (by rw [realizationComponentEquiv_mk, realizationComponentEquiv_mk]; exact Quotient.sound h)
   exact (by decide : (0 : Fin 2) ≠ 1) (congrArg label e)
 
+-- Evaluation distinguishes the realized singular vertices of distinct discrete points.
+private abbrev twoPoints : TopCat.{0} := TopCat.of (Fin 2)
+
+example : ¬ Joined (realizedVertex ((TopCat.toSSetObj₀Equiv (X := twoPoints)).symm (0 : Fin 2)))
+    (realizedVertex ((TopCat.toSSetObj₀Equiv (X := twoPoints)).symm (1 : Fin 2))) := by
+  intro h
+  have j := h.map (sSetTopAdj.counit.app twoPoints).hom.continuous
+  simp only [singularEvaluationCounit_realizedVertex, Equiv.apply_symm_apply] at j
+  let p : Path (0 : Fin 2) 1 := j.somePath
+  have e := p.continuous.isConst_of_preconnectedSpace 0 1
+  rw [p.source, p.target] at e
+  exact (by decide : (0 : Fin 2) ≠ 1) e
+
 -- The two endpoints of the non-Kan walking arrow do become joined.
 example : Joined (realizedVertex (stdSimplex.obj₀Equiv.{0}.symm (0 : Fin 2)))
     (realizedVertex (stdSimplex.obj₀Equiv.{0}.symm (1 : Fin 2))) := by
