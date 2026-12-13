@@ -11,10 +11,13 @@ import Mathlib.Topology.MetricSpace.Pseudo.Pi
 /-!
 # Natural basepoint change for the induced homotopy-group map
 
-Adapted from Tau Ceti's `Topology/Homotopy/Cube/{Radius,OpenBox}.lean` and
-`Topology/Homotopy/HomotopyGroup/{Collar,BasepointChange}.lean` at
-`c7c4564a2d2b8569c6b0b754ab2de02515355909`. A cube shrinks into its interior,
-with the path traced in the surrounding collar. Radial projection of the
+Adapted from `Topology/Homotopy/Cube/{Radius,OpenBox}.lean` and
+`Topology/Homotopy/HomotopyGroup/{Collar,BasepointChange}.lean` by the Tau Ceti
+contributors at `c7c4564a2d2b8569c6b0b754ab2de02515355909`.
+[Tau Ceti](https://github.com/TauCetiProject/TauCeti)
+
+A cube shrinks into its interior, with the path traced in the surrounding collar.
+Radial projection of the
 cylinder's top face gives a relative homotopy between the resulting cube
 and any endpoint of a homotopy tracing the same boundary path.
 -/
