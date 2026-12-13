@@ -85,6 +85,34 @@ theorem face_naturality {T U : SSet.{u}} (right : Bool) (f : T ⟶ U) :
   · simp [face, endpointMap]
   · simp [Category.assoc, whiskerLeft_snd]
 
+/-- The constant simplex at a chosen endpoint, in any degree. -/
+@[expose]
+def endpointSimplex (right : Bool) (m : SimplexCategoryᵒᵖ) :
+    (Δ[1] : SSet.{u}).obj m :=
+  stdSimplex.const 1 (if right then 1 else 0) m
+
+/-- The endpoint face inserts the constant endpoint in each simplicial degree. -/
+theorem face_app {T : SSet.{u}} (right : Bool) (m : SimplexCategoryᵒᵖ) (x : T.obj m) :
+    dsimp% (face T right).app m x = ⟨endpointSimplex right m, x⟩ := by
+  change ((endpointMap right).app m x, x) = _
+  refine Prod.ext ?_ rfl
+  cases right
+  · change (SSet.const _ ≫ stdSimplex.δ (n := 0) 1).app m x = _
+    rw [stdSimplex.δ_one_eq_const, SSet.comp_const]
+    rfl
+  · change (SSet.const _ ≫ stdSimplex.δ (n := 0) 0).app m x = _
+    rw [stdSimplex.δ_zero_eq_const, SSet.comp_const]
+    rfl
+
+/-- The lower and upper constant endpoint simplices are distinct in every degree. -/
+theorem endpointSimplex_ne (m : SimplexCategoryᵒᵖ) :
+    endpointSimplex.{u} false m ≠ endpointSimplex.{u} true m := by
+  intro h
+  have h' := congrArg (fun y : (Δ[1] : SSet.{u}).obj m =>
+    (stdSimplex.objEquiv y).toOrderHom 0) h
+  change (0 : Fin 2) = 1 at h'
+  exact Fin.zero_ne_one h'
+
 /-- The realized face inserts the corresponding topological endpoint. -/
 theorem homeo_face {T : SSet.{u}} (right : Bool) (t : |T|) :
     homeo T (toTop.map (face T right) t) = (endpoint right, t) := by
