@@ -69,6 +69,12 @@ theorem mappingCylinder_isPushout (K : SSet.{u}) :
 def mappingCylinderBottom : functor.{u} ⟶ mappingCylinder.{u} :=
   resolutionPrismFace false ≫ mappingCylinderPrism
 
+@[simp]
+theorem mappingCylinderBottom_app (K : SSet.{u}) :
+    mappingCylinderBottom.app K =
+      RealizedPrism.face (functor.obj K) false ≫ mappingCylinderPrism.app K := by
+  rfl
+
 /-- The retraction of the simplicial mapping cylinder to the original set. -/
 def mappingCylinderProjection : mappingCylinder.{u} ⟶ 𝟭 SSet.{u} :=
   pushout.desc (prismProjection ≫ counit) (𝟙 _) (by
