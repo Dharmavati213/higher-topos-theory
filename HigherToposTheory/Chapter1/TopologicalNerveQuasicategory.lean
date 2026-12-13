@@ -21,17 +21,20 @@ universe u v
 
 namespace HigherToposTheory
 
+/-- Every actual Hom in the singular enrichment is Kan. -/
+theorem singularEnrichmentHom_kanComplex (C : TopologicalCategory.{u, v})
+    (X Y : singularEnrichment C) : (X ⟶[SSet.{u}] Y).KanComplex := by
+  let i := singularEnrichmentHomIso C X Y
+  have targetKan := singularSet_kanComplex (cgForgetToTop.obj
+    ((show C from X) ⟶[CompactlyGeneratedWeakHausdorff.{u}] (show C from Y)))
+  have fibration : Fibration i.hom := (fibration_iff _).2 ((fibrations SSet.{u}).of_isIso _)
+  exact @isFibrant_of_fibration _ _ _ _ _ _ _ i.hom fibration targetKan
+
 /-- The topological nerve of any topological category is a quasicategory
 (HTT Corollary 1.1.5.12). -/
 theorem topologicalNerve_quasicategory (C : TopologicalCategory.{u, v}) :
-    (topologicalNerve C).Quasicategory := by
-  let D := ForgetEnrichment SSet.{u} (singularEnrichment C)
-  have homKan (X Y : D) : (X ⟶[SSet.{u}] Y).KanComplex := by
-    let i := singularEnrichmentHomIso C X Y
-    have targetKan := singularSet_kanComplex (cgForgetToTop.obj
-      ((show C from X) ⟶[CompactlyGeneratedWeakHausdorff.{u}] (show C from Y)))
-    have fibration : Fibration i.hom := (fibration_iff _).2 ((fibrations SSet.{u}).of_isIso _)
-    exact @isFibrant_of_fibration _ _ _ _ _ _ _ i.hom fibration targetKan
-  exact @CategoryTheory.SimplicialNerve.quasicategory D _ _ homKan
+    (topologicalNerve C).Quasicategory :=
+  @CategoryTheory.SimplicialNerve.quasicategory (ForgetEnrichment SSet.{u} (singularEnrichment C))
+    _ _ (singularEnrichmentHom_kanComplex C)
 
 end HigherToposTheory
