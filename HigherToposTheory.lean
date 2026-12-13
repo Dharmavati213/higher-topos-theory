@@ -62,6 +62,7 @@ public import HigherToposTheory.Chapter1.RealizedStandardProducts
 public import HigherToposTheory.Chapter1.RealizationProductProbes
 public import HigherToposTheory.Chapter1.RealizedHomotopyExtension
 public import HigherToposTheory.Chapter1.RealizedLiftingTests
+public import HigherToposTheory.Chapter1.RealizedKanComparison
 public import HigherToposTheory.Chapter1.LabeledSimplicialResolution
 public import HigherToposTheory.Chapter1.LabeledResolutionRepresentables
 public import HigherToposTheory.Chapter1.LabeledResolutionMappingCylinder
@@ -132,3 +133,4 @@ public import HigherToposTheory.Chapter2.QuasicategoryKanCriterion
 public import HigherToposTheory.Chapter2.OneSidedFibrationsKanBase
 public import HigherToposTheory.Chapter2.RightMappingSpaces
 public import HigherToposTheory.Chapter2.RightMappingComparison
+public import HigherToposTheory.Chapter2.RightMappingGeometricCounit
