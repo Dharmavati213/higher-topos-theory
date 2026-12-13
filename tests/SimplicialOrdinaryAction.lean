@@ -1,6 +1,7 @@
 import HigherToposTheory
 
 open CategoryTheory EnrichedCategory MonoidalCategory SSet Simplicial HigherToposTheory
+open LeanFormalizations.Quasicategories
 open LeanFormalizations.Quasicategories.SimplicialComponents
 
 namespace SimplicialOrdinaryActionTests
@@ -73,13 +74,14 @@ example (f : (false ⟶[SSet.{0}] true) _⦋0⦌) (g : (true ⟶[SSet.{0}] false
     congrArg stdSimplex.obj₀Equiv h
   exact (by decide : ∀ a b : Fin 2, (a ⊔ b) ⊔ 1 ≠ 0) _ _ z
 
+private theorem collapse_fullyFaithful : SimplicialFunctor.IsFullyFaithful F := by
+  intro x y
+  exact Localization.inverts _ simplicialGeometricWeakEquivalences _
+    (simplicialGeometricWeakEquivalences_stdSimplex (m := ⦋1⦌) (n := ⦋1⦌) (F.map x y))
+
 -- The collapse is a geometric equivalence on homs and misses the other object.
 example : (componentFunctor F).IsEquivalence ∧ ¬ Function.Surjective F.obj := by
-  have h : SimplicialFunctor.IsFullyFaithful F := by
-    intro x y
-    exact Localization.inverts _ simplicialGeometricWeakEquivalences _
-      (simplicialGeometricWeakEquivalences_stdSimplex (m := ⦋1⦌) (n := ⦋1⦌) (F.map x y))
-  refine ⟨(h.isEquivalence_iff F).2 reach, fun hs ↦ ?_⟩
+  refine ⟨(collapse_fullyFaithful.isEquivalence_iff F).2 reach, fun hs ↦ ?_⟩
   obtain ⟨x, hx⟩ := hs true
   exact Bool.false_ne_true hx
 
@@ -111,6 +113,9 @@ example : geometricHomEquiv false false (forward ≫ backward) = (λ_ (𝟙_ H))
 example : (geometricComponentComparison Bool).map ((componentFunctor F).map forward) =
     (simplicialGeometricHomotopyFunctor F).forget.map ((geometricComponentComparison Bool).map forward) :=
   geometricComponentComparison_map F forward
+
+example : EnrichedEquivalence.IsEquivalence (simplicialGeometricHomotopyFunctor F) :=
+  (SimplicialFunctor.isGeometricEquivalence_iff F).2 ⟨collapse_fullyFaithful, reach⟩
 
 #print axioms HigherToposTheory.localizedSimplexProduct_apply
 #print axioms HigherToposTheory.SimplicialFunctor.localizedHomEquiv_comp
