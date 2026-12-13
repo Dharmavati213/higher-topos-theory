@@ -140,6 +140,14 @@ def rightMappingComparison (x y : X _⦋0⦌) :
   rightMappingRealization.map (rightMappingSpaceIso x y).hom ≫
     Quasicategories.rightMappingComparison coherentRealization coherentRealizationObjectsIso x y
 
+/-- The strict Book comparison is the shared comparison after realization of
+the canonical strict right mapping-space isomorphism. -/
+theorem rightMappingComparison_eq_shared (x y : X _⦋0⦌) :
+    rightMappingComparison x y =
+      rightMappingRealization.map (rightMappingSpaceIso x y).hom ≫
+        Quasicategories.rightMappingComparison coherentRealization coherentRealizationObjectsIso x y := by
+  simp only [rightMappingComparison]
+
 /-- Each generator acts by the enriched functor induced by its marked map,
 transporting both endpoint labels along the Book vertex isomorphism. -/
 theorem rightMappingComparison_generator {d : SimplexCategory} (x y : X _⦋0⦌)
