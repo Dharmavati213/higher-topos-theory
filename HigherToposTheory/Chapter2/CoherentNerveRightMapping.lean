@@ -7,6 +7,7 @@ module
 
 public import HigherToposTheory.Chapter2.RightMappingGeometricCounit
 import HigherToposTheory.Chapter1.SimplicialGeometricEnrichment
+import HigherToposTheory.Chapter1.HomotopyGroupBasepointPaths
 import LeanFormalizations.Quasicategories.MarkedEnrichedFunctor
 import LeanFormalizations.Quasicategories.RightMappingTranspose
 import LeanFormalizations.Quasicategories.EnrichedOverNerve
@@ -372,6 +373,23 @@ theorem coherentNerveRightMappingComposite_geometricWeakEquivalence
   exact simplicialGeometricWeakEquivalences.comp_mem _ _
     (simplicialGeometricWeakEquivalences_of_isIso_toKanHomotopyCategory_map _ inferInstance)
     (coherentRightMappingCounit_geometricWeakEquivalence _)
+
+/-- For a Kan Hom of a coherent nerve in a common object and Hom universe,
+the actual counit map on that Hom is a geometric weak equivalence exactly
+when the actual strict right mapping comparison for the same vertices is. -/
+theorem coherentNerveCounit_geometricWeakEquivalence_iff_rightMappingComparison
+    [(coherentNerveVertexEquiv C x ⟶[SSet.{u}] coherentNerveVertexEquiv C y).KanComplex] :
+    simplicialGeometricWeakEquivalences
+        ((coherentRealizationAdjunction.counit.app C).map (vertexOf x) (vertexOf y)) ↔
+      simplicialGeometricWeakEquivalences (rightMappingComparison x y) := by
+  let f := rightMappingComparison x y
+  let g := (coherentRealizationAdjunction.counit.app C).map (vertexOf x) (vertexOf y)
+  have h := coherentNerveRightMappingComposite_geometricWeakEquivalence x y
+  change IsWeakHomotopyEquivalence (SSet.toTop.map (f ≫ g)).hom at h
+  rw [SSet.toTop.map_comp, TopCat.hom_comp] at h
+  change IsWeakHomotopyEquivalence (SSet.toTop.map g).hom ↔
+    IsWeakHomotopyEquivalence (SSet.toTop.map f).hom
+  exact ⟨fun hg => (hg.comp_left_iff _).mp h, fun hf => (hf.comp_right_iff _).mp h⟩
 
 end
 end HigherToposTheory
