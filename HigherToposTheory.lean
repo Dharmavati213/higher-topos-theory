@@ -64,6 +64,7 @@ public import HigherToposTheory.Chapter1.SimplicialGeometricOrdinaryAction
 public import HigherToposTheory.Chapter1.SimplicialGeometricEquivalenceCriterion
 public import HigherToposTheory.Chapter1.GeometricFunctorInvariance
 public import HigherToposTheory.Chapter1.SingularOrdinaryComparison
+public import HigherToposTheory.Chapter1.SingularEvaluationCounit
 public import HigherToposTheory.Chapter2.NerveInnerFibrations
 public import HigherToposTheory.Chapter2.NerveSourceLifts
 public import HigherToposTheory.Chapter2.NerveTriangleLifts
