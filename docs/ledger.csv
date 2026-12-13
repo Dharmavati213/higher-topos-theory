@@ -159,10 +159,10 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 2.2.2.4,Example,2.2.2,93,75,planned,,
 2.2.2.5,Example,2.2.2,93,75,planned,,
 2.2.2.6,Remark,2.2.2,94,76,planned,,
-2.2.2.7,Proposition,2.2.2,94,76,planned,,
+2.2.2.7,Proposition,2.2.2,94,76,proved,HigherToposTheory.coherentRightMappingProjection_geometricWeakEquivalence | HigherToposTheory.coherentRightMappingProjection_generator | HigherToposTheory.coherentRightMappingWeightIso,The actual maximum projection from Q-realization is a geometric weak equivalence for every simplicial set.
 2.2.2.8,Remark,2.2.2,95,77,planned,,
 2.2.2.9,Proposition,2.2.2,95,77,planned,,
-2.2.2.10,Corollary,2.2.2,95,77,planned,,
+2.2.2.10,Corollary,2.2.2,95,77,proved,HigherToposTheory.coherentRightMappingCounit_geometricWeakEquivalence | HigherToposTheory.coherentRightMappingCounit_generator | HigherToposTheory.coherentRightMappingAdjunction,The actual Q-counit evaluates each singular simplex on its weight and is a geometric weak equivalence for every Kan target.
 2.2.2.11,Remark,2.2.2,95,77,planned,,
 2.2.2.12,Remark,2.2.2,96,78,planned,,
 2.2.2.13,Proposition,2.2.2,96,78,planned,,

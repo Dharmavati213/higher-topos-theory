@@ -570,5 +570,66 @@ theorem homotopyGroupMap_injective_iff_of_path {Y : Type*} [TopologicalSpace Y] 
     funext (homotopyGroupMap_equivOfPath F γ n)
   rw [← Equiv.injective_comp (homotopyGroupEquivOfPath γ), h, Equiv.comp_injective]
 
+
+section HomotopyInverse
+
+variable {A B : Type*} [TopologicalSpace A] [TopologicalSpace B]
+
+private def homotopyPointPath {f g : C(A, B)} (H : f.Homotopy g) (x : A) :
+    Path (f x) (g x) where
+  toFun t := H (t, x)
+  continuous_toFun := H.continuous.comp (continuous_id.prodMk continuous_const)
+  source' := H.map_zero_left x
+  target' := H.map_one_left x
+
+private theorem homotopyGroupMap_homotopy {f g : C(A, B)} (H : f.Homotopy g)
+    (x : A) (n : ℕ) :
+    ⇑(homotopyGroupMap g x n) =
+      homotopyGroupEquivOfPath (homotopyPointPath H x) ∘ homotopyGroupMap f x n := by
+  funext a
+  obtain ⟨p⟩ := a
+  let K : GenLoop.HomotopyAlong (homotopyPointPath H x)
+      (postcomposeGenLoop f p) (postcomposeGenLoop g p) := {
+    toFun t := H (t.1, p t.2)
+    continuous_toFun := H.continuous.comp (continuous_fst.prodMk (p.val.continuous.comp continuous_snd))
+    map_zero_left z := H.map_zero_left (p z)
+    map_one_left z := H.map_one_left (p z)
+    map_boundary t z hz := by
+      change H (t, p z) = H (t, x)
+      rw [_root_.GenLoop.boundary p z hz] }
+  exact Quotient.sound K.homotopic_transport
+
+private theorem weakHomotopyEquivalence_iff_of_homotopy {f g : C(A, B)} (H : f.Homotopy g) :
+    IsWeakHomotopyEquivalence f ↔ IsWeakHomotopyEquivalence g := by
+  have h₀ : zerothHomotopyMap f = zerothHomotopyMap g := by
+    funext a
+    induction a with
+    | mk x => exact ZerothHomotopy.sound (homotopyPointPath H x)
+  refine and_congr (by rw [h₀]) (forall_congr' fun x => forall_congr' fun n => ?_)
+  rw [homotopyGroupMap_homotopy H x n]
+  exact ((homotopyGroupEquivOfPath (homotopyPointPath H x)).bijective.of_comp_iff' _).symm
+
+/-- A continuous map with a homotopy inverse is a weak homotopy equivalence.
+Surjectivity on based groups transports along the path traced by the first homotopy. -/
+theorem isWeakHomotopyEquivalence_of_homotopyInverse (f : C(A, B)) (g : C(B, A))
+    (H : (g.comp f).Homotopy (ContinuousMap.id A))
+    (K : (f.comp g).Homotopy (ContinuousMap.id B)) :
+    IsWeakHomotopyEquivalence f := by
+  have h := (weakHomotopyEquivalence_iff_of_homotopy H).mpr (isWeakHomotopyEquivalence_id A)
+  have k := (weakHomotopyEquivalence_iff_of_homotopy K).mpr (isWeakHomotopyEquivalence_id B)
+  constructor
+  · have hi := h.1.injective
+    have hs := k.1.surjective
+    rw [zerothHomotopyMap_comp] at hi hs
+    exact ⟨hi.of_comp, hs.of_comp⟩
+  · intro x n
+    have hi := (h.2 x n).injective
+    have hs := (k.2 (f x) n).surjective
+    rw [homotopyGroupMap_comp, MonoidHom.coe_comp] at hi hs
+    exact ⟨hi.of_comp,
+      (homotopyGroupMap_surjective_iff_of_path f (homotopyPointPath H x) n).mp hs.of_comp⟩
+
+end HomotopyInverse
+
 end
 end HigherToposTheory
