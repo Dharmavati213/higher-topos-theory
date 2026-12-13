@@ -107,18 +107,43 @@ theorem labels_subset_of_realizationPoint {K : SSet.{u}} {n : ℕ}
   obtain ⟨i, hi, _⟩ := (mem_positiveLabelLocus_realizationPoint x w k).mp hp
   exact (x.1.mem_labels k).mpr ⟨i, hi⟩
 
-/-- Adjoin one point to a discrete type, with the whole space as its only open neighborhood. -/
+/-- Adjoin a point to a space, making the whole space its only open neighborhood. -/
 @[instance_reducible]
-private def pointAdjoinedTopology (X : Type u) : TopologicalSpace (Option X) where
-  IsOpen U := none ∈ U → U = Set.univ
-  isOpen_univ _ := rfl
-  isOpen_inter U V hU hV h := by rw [hU h.1, hV h.2, Set.inter_self]
-  isOpen_sUnion Us hUs h := by
-    obtain ⟨U, hU, h⟩ := Set.mem_sUnion.mp h
-    exact Set.eq_univ_of_forall fun x => Set.mem_sUnion.mpr ⟨U, hU, (hUs U hU h).symm ▸ Set.mem_univ x⟩
+private def pointAdjoinedTopology (X : Type u) [TopologicalSpace X] : TopologicalSpace (Option X) where
+  IsOpen U := (none ∈ U → U = Set.univ) ∧ IsOpen (Option.some ⁻¹' U)
+  isOpen_univ := ⟨fun _ => rfl, by rw [Set.preimage_univ]; exact isOpen_univ⟩
+  isOpen_inter U V hU hV := ⟨fun h => by rw [hU.1 h.1, hV.1 h.2, Set.inter_self], hU.2.inter hV.2⟩
+  isOpen_sUnion Us hUs := by
+    refine ⟨?_, ?_⟩
+    · intro h
+      obtain ⟨U, hU, h⟩ := Set.mem_sUnion.mp h
+      exact Set.eq_univ_of_forall fun x => Set.mem_sUnion.mpr ⟨U, hU, ((hUs U hU).1 h).symm ▸ Set.mem_univ x⟩
+    · rw [Set.preimage_sUnion]
+      exact isOpen_biUnion fun U hU => (hUs U hU).2
+
+private theorem isOpen_some_image {Y : Type u} [TopologicalSpace Y] {U : Set Y} (hU : IsOpen U) :
+    @IsOpen (Option Y) (pointAdjoinedTopology Y) (Option.some '' U) := by
+  refine ⟨?_, ?_⟩
+  · rintro ⟨a, _, ha⟩
+    cases ha
+  · rw [Set.preimage_image_eq U (Option.some_injective Y)]
+    exact hU
+
+private theorem continuous_get_of_isSome {X : Type*} {Y : Type u} [TopologicalSpace X] [TopologicalSpace Y]
+    (f : X → Option Y) (hf : @Continuous X (Option Y) _ (pointAdjoinedTopology Y) f)
+    (h : ∀ x, (f x).isSome) : Continuous (fun x => (f x).get (h x)) := by
+  let : TopologicalSpace (Option Y) := pointAdjoinedTopology Y
+  apply continuous_def.mpr
+  intro U hU
+  have hpre := (isOpen_some_image hU).preimage hf
+  convert hpre using 1
+  ext x
+  change (f x).get (h x) ∈ U ↔ f x ∈ Option.some '' U
+  exact ⟨fun hx => ⟨_, hx, Option.some_get (h x)⟩,
+    fun ⟨a, ha, he⟩ => Option.some.inj (he.trans (Option.some_get (h x)).symm) ▸ ha⟩
 
 private def FaceTarget (K : SSet.{u}) (S : Finset ℕ) : TopCat.{u} :=
-  @TopCat.of (Option (K.obj (op (labelOrdinal S)))) (pointAdjoinedTopology _)
+  @TopCat.of (Option (K.obj (op (labelOrdinal S)))) (@pointAdjoinedTopology _ ⊥)
 
 private def chartFace {K : SSet.{u}} {S : Finset ℕ} (hS : S.Nonempty)
     {n : ℕ} (x : (functor.obj K) _⦋n⦌) (w : StdSimplex ℝ (Fin (n + 1))) : FaceTarget K S := by
@@ -144,9 +169,9 @@ private theorem continuous_chartFace {K : SSet.{u}} {S : Finset ℕ} (hS : S.Non
   classical
   rw [continuous_def]
   intro U hU
-  change none ∈ U → U = Set.univ at hU
+  have hNone : none ∈ U → U = Set.univ := hU.1
   by_cases hn : none ∈ U
-  · rw [hU hn, Set.preimage_univ]
+  · rw [hNone hn, Set.preimage_univ]
     exact isOpen_univ
   by_cases hL : S ⊆ x.1.labels
   · by_cases hF : some (K.map (labelSubsetMap hS hL).op x.2) ∈ U
@@ -251,21 +276,9 @@ of the underlying simplicial set, with the discrete topology. -/
 def positiveFaceRecord (K : SSet.{u}) {S : Finset ℕ} (hS : S.Nonempty) :
     C(positiveLabelIntersection K S, TopCat.discrete.obj (K.obj (op (labelOrdinal S)))) where
   toFun := positiveFaceValue K hS
-  continuous_toFun := by
-    apply continuous_def.mpr
-    intro U _
-    have hU : IsOpen (Option.some '' U : Set (FaceTarget K S)) := by
-      change none ∈ Option.some '' U → _
-      rintro ⟨a, _, ha⟩
-      cases ha
-    have h : IsOpen ((fun z : positiveLabelIntersection K S =>
-        realizedFaceRecord K hS z.val) ⁻¹' (Option.some '' U)) :=
-      hU.preimage ((realizedFaceRecord K hS).hom.continuous.comp continuous_subtype_val)
-    convert h using 1
-    ext z
-    change positiveFaceValue K hS z ∈ U ↔ realizedFaceRecord K hS z.val ∈ Option.some '' U
-    rw [← some_positiveFaceValue]
-    exact ⟨fun hz => ⟨_, hz, rfl⟩, fun ⟨a, ha, he⟩ => Option.some.inj he ▸ ha⟩
+  continuous_toFun :=
+    @continuous_get_of_isSome _ _ _ ⊥ (fun z : positiveLabelIntersection K S => realizedFaceRecord K hS z.val)
+      ((realizedFaceRecord K hS).hom.continuous.comp continuous_subtype_val) (realizedFaceRecord_isSome hS)
 
 /-- The actual simplex record on a characteristic simplex is its face on
 the ordered set of the specified labels. -/
