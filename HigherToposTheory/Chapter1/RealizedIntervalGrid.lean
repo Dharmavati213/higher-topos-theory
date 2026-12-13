@@ -52,6 +52,30 @@ instance (n : ℕ) : PartialOrder (IntervalNode n) where
     · exact h.symm
     rcases hab with hab | hab <;> omega
 
+/-- An even grid node has no strictly smaller incident node. -/
+theorem IntervalNode.eq_of_le_even {n : ℕ} {a b : IntervalNode n} (h : a ≤ b)
+    (hb : b.index.val % 2 = 0) : a = b := by
+  rcases h with h | ⟨ha, h | h⟩
+  · exact h
+  · omega
+  · omega
+
+/-- Every grid node has an even corner below it, including itself when it is a vertex. -/
+theorem IntervalNode.exists_even_le {n : ℕ} (a : IntervalNode n) :
+    ∃ b : IntervalNode n, b.index.val % 2 = 0 ∧ b ≤ a := by
+  by_cases ha : a.index.val % 2 = 0
+  · exact ⟨a, ha, le_rfl⟩
+  let b : IntervalNode n := ⟨⟨a.index.val - 1, by have := a.index.isLt; omega⟩⟩
+  have hb : b.index.val % 2 = 0 := by change (a.index.val - 1) % 2 = 0; omega
+  refine ⟨b, hb, Or.inr ⟨hb, Or.inl ?_⟩⟩
+  change a.index.val - 1 + 1 = a.index.val
+  omega
+
+/-- Incident nodes have indices at distance at most one. -/
+theorem IntervalNode.indices_close_of_le {n : ℕ} {a b : IntervalNode n} (h : a ≤ b) :
+    a.index.val ≤ b.index.val + 1 ∧ b.index.val ≤ a.index.val + 1 := by
+  rcases h with rfl | ⟨_, h | h⟩ <;> omega
+
 private def lowerNode {n : ℕ} (i : Fin (width n)) : IntervalNode n := ⟨i.castSucc⟩
 private def upperNode {n : ℕ} (i : Fin (width n)) : IntervalNode n := ⟨i.succ⟩
 
@@ -134,6 +158,30 @@ private theorem node_mono {n m : ℕ} (x : GridSimplex.{u} n m) : Monotone (fun 
   fun i j h => by
     have h' : x.obj i ≤ x.obj j := leOfHom (x.map (homOfLE h))
     exact h'
+
+/-- The grid node of an actual vertex of an interval simplex. -/
+abbrev intervalSimplexNode {n : ℕ} {m : SimplexCategory} (x : (intervalGrid.{u} n).obj (op m))
+    (j : Fin (m.len + 1)) : IntervalNode n := (x.obj j).down
+
+/-- The node list of a simplex is monotone for the incidence order. -/
+theorem intervalSimplexNode_mono {n : ℕ} {m : SimplexCategory} (x : (intervalGrid.{u} n).obj (op m)) :
+    Monotone (intervalSimplexNode x) :=
+  node_mono (show GridSimplex.{u} n m.len from x)
+
+/-- A simplex operator picks the corresponding nodes from the original list. -/
+theorem intervalSimplexNode_map {n : ℕ} {r m : SimplexCategory} (f : r ⟶ m)
+    (x : (intervalGrid.{u} n).obj (op m)) (j : Fin (r.len + 1)) :
+    intervalSimplexNode ((intervalGrid n).map f.op x) j = intervalSimplexNode x (f.toOrderHom j) := by
+  rfl
+
+/-- All the nodes of one simplex have indices at distance at most one. -/
+theorem intervalSimplexNode_indices_close {n : ℕ} {m : SimplexCategory} (x : (intervalGrid.{u} n).obj (op m))
+    (i j : Fin (m.len + 1)) :
+    (intervalSimplexNode x i).index.val ≤ (intervalSimplexNode x j).index.val + 1 ∧
+      (intervalSimplexNode x j).index.val ≤ (intervalSimplexNode x i).index.val + 1 := by
+  rcases le_total i j with h | h
+  · exact IntervalNode.indices_close_of_le (intervalSimplexNode_mono x h)
+  · exact And.symm (IntervalNode.indices_close_of_le (intervalSimplexNode_mono x h))
 
 private theorem simplex_in_chart {n m : ℕ} (x : GridSimplex.{u} n m) :
     ∃ i : Fin (width n), ∀ j, (x.obj j).down = chartSource i ∨ (x.obj j).down = chartTarget i := by
@@ -295,19 +343,29 @@ private theorem weights_sum (w : StdSimplex ℝ (Fin 2)) : w.weights 0 + w.weigh
   rw [← Fin.sum_univ_two, ← Finsupp.sum_fintype w.weights (fun _ r => r) (fun _ => rfl)]
   exact w.total
 
+/-- The coordinate of any actual characteristic point is the barycentric
+average of the simplex's node coordinates. -/
+theorem intervalCoordinate_realizationPoint_average {n m : ℕ} (x : (intervalGrid.{u} n) _⦋m⦌)
+    (w : StdSimplex ℝ (Fin (m + 1))) :
+    (intervalCoordinate n (realizationPoint x w) : ℝ) =
+      ∑ j, w.weights j * (nodeCoordinate (intervalSimplexNode x j) : ℝ) := by
+  rw [intervalCoordinate_realizationPoint]
+  let : Fintype (ULift.{u} (IntervalNode n)) := Fintype.ofFinite _
+  let c := fun (a : ULift.{u} (IntervalNode n)) (r : ℝ) => r * (nodeCoordinate a.down : ℝ)
+  change (∑ a, c a ((w.map x.obj).weights a)) = _
+  rw [← Finsupp.sum_fintype _ c (fun _ => zero_mul _)]
+  change (w.weights.mapDomain x.obj).sum c = _
+  rw [Finsupp.sum_mapDomain_index (fun _ => zero_mul _) (fun _ _ _ => add_mul _ _ _)]
+  rw [Finsupp.sum_fintype _ _ (fun _ => zero_mul _)]
+
 private theorem intervalCoordinate_chart_sum {n : ℕ} (i : Fin (width n))
     (w : StdSimplex ℝ (Fin 2)) :
     (intervalCoordinate n (realizationPoint (chartEdge.{u} i).edge w) : ℝ) =
       w.weights 0 * nodeCoordinate (chartSource i) + w.weights 1 * nodeCoordinate (chartTarget i) := by
-  rw [intervalCoordinate_realizationPoint]
-  let : Fintype (ULift.{u} (IntervalNode n)) := Fintype.ofFinite _
-  let c := fun (a : ULift.{u} (IntervalNode n)) (r : ℝ) => r * (nodeCoordinate a.down : ℝ)
-  change (∑ a, c a ((w.map (chartEdge.{u} i).edge.obj).weights a)) = _
-  rw [← Finsupp.sum_fintype _ c (fun _ => zero_mul _)]
-  change (w.weights.mapDomain (chartEdge.{u} i).edge.obj).sum c = _
-  rw [Finsupp.sum_mapDomain_index (fun _ => zero_mul _) (fun _ _ _ => add_mul _ _ _)]
-  rw [Finsupp.sum_fintype _ _ (fun _ => zero_mul _), Fin.sum_univ_two]
-  simp [c, chartEdge_node]
+  rw [intervalCoordinate_realizationPoint_average, Fin.sum_univ_two]
+  change w.weights 0 * nodeCoordinate ((chartEdge.{u} i).edge.obj 0).down +
+    w.weights 1 * nodeCoordinate ((chartEdge.{u} i).edge.obj 1).down = _
+  simp [chartEdge_node]
 
 /-- For an even half-interval, the actual coordinate increases linearly from
 its lower endpoint to its upper endpoint. -/
@@ -340,6 +398,12 @@ theorem intervalCoordinate_chart_odd {n : ℕ} (i : Fin (width n)) (hi : i.val %
 /-- The vertex of the simplicial interval grid associated to a node. -/
 def nodeVertex {n : ℕ} (a : IntervalNode n) : (intervalGrid.{u} n) _⦋0⦌ :=
   nerveEquiv.symm (ULift.up a)
+
+/-- Every node of a constant simplex at a grid vertex is that vertex's node. -/
+theorem intervalSimplexNode_const {A : SSet.{u}} {n : ℕ} {m : SimplexCategory}
+    (a : IntervalNode n) (x : A.obj (op m)) (j : Fin (m.len + 1)) :
+    intervalSimplexNode ((SSet.const (nodeVertex a)).app (op m) x) j = a := by
+  rfl
 
 /-- The point of the realization associated to the given node. -/
 def realizedNode {n : ℕ} (a : IntervalNode n) : |intervalGrid.{u} n| :=

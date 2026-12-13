@@ -113,7 +113,8 @@ private theorem cubicalHomeomorph_succ (n d : ℕ) (z : |cubicalGrid.{u} n (d + 
   unfold cubicalHomeomorph
   exact gridCoordinate_succ n d z
 
-private def endpointNode (n : ℕ) (b : Bool) : IntervalNode n :=
+/-- The first or last node, according to the selected endpoint. -/
+def endpointNode (n : ℕ) (b : Bool) : IntervalNode n :=
   match b with
   | false => ⟨0⟩
   | true => ⟨Fin.last (width n)⟩
@@ -124,6 +125,19 @@ private theorem intervalCoordinate_endpoint {n : ℕ} (b : Bool) :
   cases b
   · exact intervalHomeomorph_first n
   · exact intervalHomeomorph_last n
+
+/-- The endpoint nodes are even grid vertices. -/
+theorem endpointNode_even (n : ℕ) (b : Bool) : (endpointNode n b).index.val % 2 = 0 := by
+  cases b
+  · rfl
+  · change (2 * (n + 1)) % 2 = 0
+    omega
+
+/-- The node coordinate of the selected endpoint is the corresponding unit interval endpoint. -/
+theorem nodeCoordinate_endpoint (n : ℕ) (b : Bool) :
+    nodeCoordinate (endpointNode n b) = RealizedPrism.endpoint b := by
+  rw [← intervalCoordinate_node.{0}]
+  exact intervalCoordinate_endpoint b
 
 /-- The simplicial face insertion that fixes one coordinate to the selected endpoint. -/
 def gridFace (n d : ℕ) (i : Fin (d + 1)) (b : Bool) : cubicalGrid.{u} n d ⟶ cubicalGrid n (d + 1) :=
@@ -139,6 +153,19 @@ private theorem gridFace_first (n d : ℕ) (b : Bool) :
 private theorem gridFace_succ (n d : ℕ) (i : Fin (d + 1)) (b : Bool) :
     gridFace.{u} n (d + 1) i.succ b = 𝟙 (intervalGrid n) ⊗ₘ gridFace n d i b := by
   rfl
+
+/-- Projecting an inserted face onto its fixed coordinate gives the actual
+constant simplicial map to the selected endpoint node. -/
+@[reassoc]
+theorem gridFace_projection_self (n d : ℕ) (i : Fin (d + 1)) (b : Bool) :
+    gridFace.{u} n d i b ≫ gridProjection n (d + 1) i = SSet.const (nodeVertex (endpointNode n b)) := by
+  induction d with
+  | zero => rw [Fin.eq_zero i, gridFace_first, gridProjection_zero, lift_fst]
+  | succ d ih =>
+    refine Fin.cases ?_ (fun j => ?_) i
+    · rw [gridFace_first, gridProjection_zero, lift_fst]
+    · rw [gridFace_succ, gridProjection_succ, ← Category.assoc, tensorHom_snd,
+        Category.assoc, ih, SSet.comp_const]
 
 private theorem cubicalHomeomorph_face_first (n d : ℕ) (b : Bool) (z : |cubicalGrid.{u} n d|) :
     cubicalHomeomorph n (d + 1) (toTop.map (gridFace n d 0 b) z) =
@@ -165,6 +192,7 @@ theorem cubicalHomeomorph_face (n d : ℕ) (i : Fin (d + 1)) (b : Bool) (z : |cu
         cubicalHomeomorph_succ, Fin.insertNth_succ_cons]
 
 /-- The whole simplicial boundary of the product grid. -/
+@[expose]
 def gridBoundary (n d : ℕ) : (cubicalGrid.{u} n d).Subcomplex :=
   match d with
   | 0 => ⊥
