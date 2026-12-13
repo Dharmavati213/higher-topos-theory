@@ -92,6 +92,26 @@ example : ¬ SimplicialFunctor.IsEssentiallySurjective point := by
   exact (by decide : ¬ (1 : Fin 2) ≤ 0)
     (SimplicialThickening.Path.le (show SimplicialThickening.Path (1 : Fin 2) 0 from g.obj 0))
 
+open SimplicialFunctor
+
+local notation "H" => SimplicialGeometricHomotopyCategory
+local notation "B" => simplicialGeometricHomotopyEnrichment Bool
+
+private abbrev forward : of.{0} false ⟶ of.{0} true := homMk (v 1)
+private abbrev backward : of.{0} true ⟶ of.{0} false := homMk (v 0)
+
+example : geometricHomEquiv true true (𝟙 (of true)) = eId H (show B from true) :=
+  geometricHomEquiv_id true
+
+example : geometricHomEquiv false false (forward ≫ backward) = (λ_ (𝟙_ H)).inv ≫
+    (geometricHomEquiv false true forward ⊗ₘ geometricHomEquiv true false backward) ≫
+    eComp H (show B from false) true false :=
+  geometricHomEquiv_comp forward backward
+
+example : (geometricComponentComparison Bool).map ((componentFunctor F).map forward) =
+    (simplicialGeometricHomotopyFunctor F).forget.map ((geometricComponentComparison Bool).map forward) :=
+  geometricComponentComparison_map F forward
+
 #print axioms HigherToposTheory.localizedSimplexProduct_apply
 #print axioms HigherToposTheory.SimplicialFunctor.localizedHomEquiv_comp
 #print axioms HigherToposTheory.SimplicialFunctor.isEssentiallySurjective_iff
