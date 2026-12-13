@@ -14,7 +14,10 @@ import Mathlib.Topology.MetricSpace.Pseudo.Pi
 Adapted from `Topology/Homotopy/Cube/{Radius,OpenBox}.lean` and
 `Topology/Homotopy/HomotopyGroup/{Collar,BasepointChange}.lean` by the Tau Ceti
 contributors at `c7c4564a2d2b8569c6b0b754ab2de02515355909`.
-[Tau Ceti](https://github.com/TauCetiProject/TauCeti)
+[Tau Ceti](https://github.com/TauCetiProject/TauCeti).
+Right cancellation also adapts the same revision's
+[`WeakHomotopyEquivalence.lean`](https://github.com/TauCetiProject/TauCeti/blob/c7c4564a2d2b8569c6b0b754ab2de02515355909/TauCeti/Topology/Homotopy/HomotopyGroup/WeakHomotopyEquivalence.lean#L226-L251)
+to the Book's path-component quotient and separate positive group maps.
 
 A cube shrinks into its interior, with the path traced in the surrounding collar.
 Radial projection of the
@@ -570,6 +573,36 @@ theorem homotopyGroupMap_injective_iff_of_path {Y : Type*} [TopologicalSpace Y] 
     funext (homotopyGroupMap_equivOfPath F γ n)
   rw [← Equiv.injective_comp (homotopyGroupEquivOfPath γ), h, Equiv.comp_injective]
 
+
+section RightCancellation
+
+variable {A B D : Type*} [TopologicalSpace A] [TopologicalSpace B] [TopologicalSpace D]
+
+/-- Precomposition by a weak homotopy equivalence detects a weak homotopy
+equivalence. Each intermediate basepoint is connected by a path to a point in
+the image, so the induced group map is tested there by basepoint change. -/
+theorem IsWeakHomotopyEquivalence.comp_right_iff {f : C(A, B)}
+    (hf : IsWeakHomotopyEquivalence f) (g : C(B, D)) :
+    IsWeakHomotopyEquivalence (g.comp f) ↔ IsWeakHomotopyEquivalence g := by
+  refine ⟨fun h => ⟨?_, ?_⟩, fun h => h.comp hf⟩
+  · exact (hf.1.of_comp_iff _).mp (by rw [← zerothHomotopyMap_comp]; exact h.1)
+  · intro y n
+    obtain ⟨a, ha⟩ := hf.1.surjective (ZerothHomotopy.mk y)
+    revert ha
+    induction a with
+    | mk x =>
+      intro hxy
+      have hxy' := (zerothHomotopyMap_mk f x).symm.trans hxy
+      have hJoined : Joined (f x) y := Quotient.exact hxy'
+      let γ := hJoined.somePath
+      have hAtImage : Function.Bijective (homotopyGroupMap g (f x) n) :=
+        ((hf.2 x n).of_comp_iff _).mp (by
+          rw [← MonoidHom.coe_comp, ← homotopyGroupMap_comp]
+          exact h.2 x n)
+      exact ⟨(homotopyGroupMap_injective_iff_of_path g γ n).mp hAtImage.injective,
+        (homotopyGroupMap_surjective_iff_of_path g γ n).mp hAtImage.surjective⟩
+
+end RightCancellation
 
 section HomotopyInverse
 
