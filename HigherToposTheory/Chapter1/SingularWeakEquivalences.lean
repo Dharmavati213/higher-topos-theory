@@ -56,7 +56,8 @@ theorem singular_map_weakEquivalence_iff {X Y : TopCat.{u}} (f : X ⟶ Y) :
       (singularEvaluationCounit_isWeakHomotopyEquivalence X).comp_right_iff_of_surjective
         (singularEvaluationCounit_surjective X) f.hom
 
-private theorem isWeakHomotopyEquivalence_of_isIso {X Y : TopCat.{u}} (f : X ⟶ Y) [IsIso f] :
+/-- An isomorphism of ordinary spaces is a weak homotopy equivalence. -/
+theorem isWeakHomotopyEquivalence_of_isIso {X Y : TopCat.{u}} (f : X ⟶ Y) [IsIso f] :
     IsWeakHomotopyEquivalence f.hom := by
   let g := inv f
   have hgf : g.hom.comp f.hom = ContinuousMap.id X := congrArg TopCat.Hom.hom (IsIso.hom_inv_id f)

@@ -34,7 +34,8 @@ def cgForgetToTop : CompactlyGeneratedWeakHausdorff.{u} ⥤ TopCat.{u} :=
   (ObjectProperty.ι _ : CompactlyGeneratedWeakHausdorff.{u} ⥤
     CompactlyGenerated.{u, u}) ⋙ CompactlyGenerated.compactlyGeneratedToTop
 
-private def cgForgetToTopFullyFaithful : cgForgetToTop.{u}.FullyFaithful :=
+/-- The forgetful functor from CG to ordinary spaces is fully faithful. -/
+def cgForgetToTopFullyFaithful : cgForgetToTop.{u}.FullyFaithful :=
   (fullyFaithfulInducedFunctor _).comp CompactlyGenerated.fullyFaithfulCompactlyGeneratedToTop
 
 private def cgSimplex : SimplexCategory ⥤ CompactlyGeneratedWeakHausdorff.{u} where
