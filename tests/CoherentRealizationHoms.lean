@@ -62,12 +62,16 @@ private def readOrder : I.HomotopyCategory ⥤ ULift.{0} (Fin 2) :=
   SSet.Truncated.HomotopyCategory.descOfTruncation
     ((truncation 2).map (stdSimplex.isoNerve 1).hom)
 
-example : ¬ SimplicialMap.IsFullyFaithful collapse := by
+private theorem collapse_not_fullyFaithful : ¬ SimplicialMap.IsFullyFaithful collapse := by
   intro h
   obtain ⟨ff⟩ := h.ordinary
   let e := ff.preimage (X := HomotopyCategory.mk (t 1)) (Y := HomotopyCategory.mk (t 0))
     (𝟙 (HomotopyCategory.mk (t 0)))
   exact (by decide : ¬ (1 : Fin 2) ≤ 0) (leOfHom (readOrder.map e))
+
+example : ¬ LeanFormalizations.Quasicategories.EnrichedEquivalence.IsEquivalence
+    (simplicialGeometricHomotopyFunctor (coherentRealization.map collapse)) :=
+  fun h ↦ collapse_not_fullyFaithful ((SimplicialMap.isGeometricEquivalence_iff collapse).1 h).1
 
 #print axioms HigherToposTheory.SimplicialMap.isFullyFaithful_iff
 #print axioms HigherToposTheory.localizedCoherentHomEquiv_naturality
