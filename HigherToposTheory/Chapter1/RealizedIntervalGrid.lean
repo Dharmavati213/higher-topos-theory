@@ -345,6 +345,16 @@ def nodeVertex {n : ℕ} (a : IntervalNode n) : (intervalGrid.{u} n) _⦋0⦌ :=
 def realizedNode {n : ℕ} (a : IntervalNode n) : |intervalGrid.{u} n| :=
   realizationPoint (nodeVertex a) (.single 0)
 
+/-- The realization of the constant simplicial map at a grid node is constant
+at the characteristic point of that node. -/
+theorem realization_const_nodeVertex {A : SSet.{u}} {n : ℕ} (a : IntervalNode n) (z : |A|) :
+    toTop.map (SSet.const (nodeVertex a)) z = realizedNode a := by
+  obtain ⟨m, x, w, rfl⟩ := exists_realizationPoint z
+  rw [realizationPoint_naturality, realizedNode]
+  change realizationPoint ((intervalGrid n).map (⦋m⦌.const ⦋0⦌ 0).op (nodeVertex a)) w = _
+  rw [realizationPoint_map]
+  exact congrArg _ (Subsingleton.elim _ _)
+
 /-- The actual coordinate map takes each vertex to its grid coordinate. -/
 theorem intervalCoordinate_node {n : ℕ} (a : IntervalNode n) :
     intervalCoordinate n (realizedNode.{u} a) = nodeCoordinate a := by
