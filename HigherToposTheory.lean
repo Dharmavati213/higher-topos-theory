@@ -143,4 +143,5 @@ public import HigherToposTheory.Chapter2.CoherentPresheafCorrespondence
 public import HigherToposTheory.Chapter2.CoherentStraighteningAdjunction
 public import HigherToposTheory.Chapter2.CoherentFirstFiberComparison
 public import HigherToposTheory.Chapter2.CoherentUnstraighteningRightFibration
+public import HigherToposTheory.Chapter2.CoherentDiagramKanReplacement
 public import HigherToposTheory.Chapter2.TopologicalNerveCounit
