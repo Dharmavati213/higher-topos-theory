@@ -311,7 +311,7 @@ abbrev unstraighteningFiber (φ : coherentRealization.obj S ⟶ B) (s : S _⦋0�
 
 /-- The strict fiber is the Q-singular of the presheaf evaluated at the original vertex.
 This identification has no fibrancy hypothesis. -/
-def unstraighteningFiberIso (φ : coherentRealization.obj S ⟶ B) (s : S _⦋0⦌) :
+@[expose] def unstraighteningFiberIso (φ : coherentRealization.obj S ⟶ B) (s : S _⦋0⦌) :
     F.unstraighteningFiber φ s ≅
       (rightMappingSingular coherentRealizationObjectsIso).obj
         (F.value (coherentUnstraighteningLabel φ s)) :=

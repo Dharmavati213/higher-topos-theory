@@ -59,7 +59,9 @@ private theorem coherentTranspose_vertex (φ : coherentRealization.obj S ⟶ D) 
   rw [Equiv.symm_apply_apply] at h
   exact h.symm
 
-private theorem coherentTranspose_point (φ : coherentRealization.obj S ⟶ D) (s : S _⦋0⦌) :
+/-- The transpose sends the point at an original vertex to the nerve point
+of the original label. -/
+theorem coherentTranspose_point (φ : coherentRealization.obj S ⟶ D) (s : S _⦋0⦌) :
     (SSet.const s : (Δ[0] : SSet.{u}) ⟶ S) ≫ (coherentRealizationAdjunction.homEquiv S D) φ =
       coherentUnstraighteningNervePoint (coherentUnstraighteningLabel φ s) := by
   rw [SSet.const_comp, coherentTranspose_vertex]
@@ -112,6 +114,14 @@ def coherentUnstraighteningFiberIso (φ : coherentRealization.obj S ⟶ D) (a : 
       (rightMappingSingular coherentRealizationObjectsIso).obj (coherentUnstraighteningLabel φ s ⟶[SSet.{u}] a) :=
   coherentUnstraighteningFiberRightMappingIso φ a s ≪≫
     coherentNerveRightMappingIsoOfObjects (coherentUnstraighteningLabel φ s) a
+
+/-- The strict-fiber isomorphism first restricts to the right mapping space, then
+identifies that strict space with the actual Q-singular complex. -/
+theorem coherentUnstraighteningFiberIso_hom (φ : coherentRealization.obj S ⟶ D) (a : D) (s : S _⦋0⦌) :
+    (coherentUnstraighteningFiberIso φ a s).hom =
+      (coherentUnstraighteningFiberRightMappingIso φ a s).hom ≫
+        (coherentNerveRightMappingIsoOfObjects (coherentUnstraighteningLabel φ s) a).hom := by
+  rw [coherentUnstraighteningFiberIso, Iso.trans_hom]
 
 variable {X : SSet.{u}} {B : SmallSimplicialCategory.{u}}
 
@@ -274,7 +284,9 @@ theorem coherentRelativeConeMap_base {Y : SSet.{u}} {p : X ⟶ S} {q : Y ⟶ S}
   pushout.inr_desc _ _ _
 
 set_option backward.isDefEq.respectTransparency false in
-private theorem coherentUnstraighteningHomEquiv_coneLeg (p : X ⟶ S) (φ : coherentRealization.obj S ⟶ B)
+/-- On the original join leg, the slice-map classification is the transpose
+of the corresponding join extension. -/
+theorem coherentUnstraighteningHomEquiv_coneLeg (p : X ⟶ S) (φ : coherentRealization.obj S ⟶ B)
     (i : B ⟶ D) (a : D) (m : Over.mk p ⟶ coherentUnstraightening (φ ≫ i) a) :
     pushout.inl (coherentRealization.map (simplicialJoinInl X (Δ[0] : SSet.{u}))) (coherentRealization.map p ≫ φ) ≫
       (coherentUnstraighteningHomEquiv p φ i a m).val =
