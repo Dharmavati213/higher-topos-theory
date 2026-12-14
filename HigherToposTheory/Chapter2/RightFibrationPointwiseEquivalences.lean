@@ -1,13 +1,21 @@
+/-
+The relative endpoint construction builds on LeanFormalizations/Quasicategories/FiberwiseBasedLoops.lean
+and CylinderEndpointInnerFibration.lean at ef41125e018cd5ba13a5779955f73d09c939f747.
+Copyright (c) 2026 The lean-formalizations contributors.
+Used under Apache-2.0, see LICENSES/lean-formalizations-Apache-2.0.txt.
+-/
 module
 
 public import HigherToposTheory.Chapter2.RightFibrationSimplexFiber
 public import LeanFormalizations.Quasicategories.SectionSpacePostcomposition
 public import LeanFormalizations.Quasicategories.KanPullbackHomotopyEquivalence
 import LeanFormalizations.Quasicategories.RightAnodyneCylinderEndpoint
+import all LeanFormalizations.Quasicategories.EdgeTransportKanCriterion
 import all LeanFormalizations.Quasicategories.CylinderEndpointInnerFibration
 import LeanFormalizations.Quasicategories.TrivialVertexFiberCriterion
 import Mathlib.CategoryTheory.LiftingProperties.Adjunction
 import Mathlib.CategoryTheory.Monoidal.Closed.Braided
+import Mathlib.Tactic.TFAE
 
 /-!
 # Pointwise equivalences of right fibrations
@@ -76,11 +84,11 @@ private theorem rlp_monomorphisms_sectionSpacePostcompose {A X Y S : SSet.{u}}
 
 /-- Two maps in the simplicial slice are homotopic when their simplicial cylinder
 has the original constant base projection. -/
-def SimplicialHomotopicOver {S : SSet.{u}} {P Q : Over S} (f g : P ⟶ Q) : Prop :=
+@[expose] def SimplicialHomotopicOver {S : SSet.{u}} {P Q : Over S} (f g : P ⟶ Q) : Prop :=
   ∃ H : SSet.Homotopy f.left g.left, H.h ≫ Q.hom = fst P.left Δ[1] ≫ P.hom
 
 /-- A homotopy inverse in the simplicial slice reverses the original map over the same base. -/
-def HasSimplicialHomotopyInverseOver {S : SSet.{u}} {P Q : Over S} (f : P ⟶ Q) : Prop :=
+@[expose] def HasSimplicialHomotopyInverseOver {S : SSet.{u}} {P Q : Over S} (f : P ⟶ Q) : Prop :=
   ∃ r : Q ⟶ P, SimplicialHomotopicOver (f ≫ r) (𝟙 P) ∧
     SimplicialHomotopicOver (r ≫ f) (𝟙 Q)
 
@@ -418,8 +426,9 @@ private theorem strictFiberMap_isPullback {S : SSet.{u}} {P Q : Over S}
 
 /-- A pointwise equivalence in the sense of HTT Definition 2.2.3.2 has a simplicial
 homotopy inverse on every actual strict vertex fiber. -/
-def RightFibrationPointwiseEquivalence {S : SSet.{u}} {P Q : Over S} (f : P ⟶ Q) : Prop :=
-  ∀ v : (Δ[0] : SSet.{u}) ⟶ S, HasSimplicialHomotopyInverse (strictFiberMap f v)
+@[expose] def RightFibrationPointwiseEquivalence {S : SSet.{u}} {P Q : Over S} (f : P ⟶ Q) : Prop :=
+  ∀ v : (Δ[0] : SSet.{u}) ⟶ S,
+    HasSimplicialHomotopyInverse (vertexFiberMap P.hom Q.hom f.left f.w v)
 
 private theorem strictPathTarget_rlp_monos {S : SSet.{u}} {P Q : Over S} (f : P ⟶ Q)
     (hp : rightFibrations P.hom) (hq : rightFibrations Q.hom)
@@ -506,6 +515,217 @@ private theorem pathToTarget_rlp_monos {S : SSet.{u}} {P Q : Over S} (f : P ⟶ 
   rw [show terminal.from (pullback t v) = pullback.snd t v ≫ terminal.from _ from
     terminalIsTerminal.hom_ext _ _]
   exact (monomorphisms SSet.{u}).rlp.comp_mem _ _ hS (MorphismProperty.of_isIso _ _)
+
+
+private def homotopyOfSliceCylinder {X Y : SSet.{u}} {f g : X ⟶ Y}
+    (H : X ⊗ Δ[1] ⟶ Y) (h₀ : SSet.ι₀ ≫ H = f) (h₁ : SSet.ι₁ ≫ H = g) :
+    SSet.Homotopy f g where
+  h := H
+  h₀ := h₀
+  h₁ := h₁
+  rel := by
+    apply NatTrans.ext
+    funext d
+    apply ConcreteCategory.hom_ext
+    rintro ⟨x, _⟩
+    exact x.property.elim
+
+private theorem homotopicOver_whisker {S : SSet.{u}} {A B C D : Over S}
+    (a : A ⟶ B) (b : C ⟶ D) {f g : B ⟶ C} (h : SimplicialHomotopicOver f g) :
+    SimplicialHomotopicOver (a ≫ f ≫ b) (a ≫ g ≫ b) := by
+  obtain ⟨H, hBase⟩ := h
+  refine ⟨homotopyOfSliceCylinder (a.left ▷ Δ[1] ≫ H.h ≫ b.left) ?_ ?_, ?_⟩
+  · simp only [SSet.ι₀_comp_assoc, Over.comp_left]
+    rw [← Category.assoc SSet.ι₀, H.h₀]
+  · simp only [SSet.ι₁_comp_assoc, Over.comp_left]
+    rw [← Category.assoc SSet.ι₁, H.h₁]
+  · change (a.left ▷ Δ[1] ≫ H.h ≫ b.left) ≫ D.hom = _
+    rw [Category.assoc, Category.assoc, b.w, hBase,
+      CartesianMonoidalCategory.whiskerRight_fst_assoc, a.w]
+
+private theorem trivialMapOver_section {S : SSet.{u}} {P Q : Over S} (f : P ⟶ Q)
+    (h : (monomorphisms SSet.{u}).rlp f.left) : ∃ r : Q ⟶ P, r ≫ f = 𝟙 Q := by
+  let E : Q.left.Subcomplex := ⊥
+  let s : CommSq (Subcomplex.isInitialBot.to P.left) E.ι f.left (𝟙 Q.left) :=
+    ⟨Subcomplex.isInitialBot.hom_ext _ _⟩
+  have := h E.ι (monomorphisms.infer_property E.ι)
+  let r := s.lift
+  have hr : r ≫ f.left = 𝟙 Q.left := s.fac_right
+  refine ⟨Over.homMk r ?_, Over.OverMorphism.ext hr⟩
+  rw [← f.w, ← Category.assoc, hr, Category.id_comp]
+
+private theorem trivialMapOver_retraction_homotopy {S : SSet.{u}} {P Q : Over S} (f : P ⟶ Q)
+    (h : (monomorphisms SSet.{u}).rlp f.left) (r : Q ⟶ P) (hr : r ≫ f = 𝟙 Q) :
+    SimplicialHomotopicOver (f ≫ r) (𝟙 P) := by
+  have hr' : r.left ≫ f.left = 𝟙 Q.left := congrArg Over.Hom.left hr
+  obtain ⟨H, h₀, h₁, hBase⟩ := exists_coherentHomotopy_over_of_rlp_monomorphisms h
+    (show (f.left ≫ r.left) ≫ f.left = f.left by rw [Category.assoc, hr', Category.comp_id])
+    (Category.id_comp f.left)
+  let e : (Δ[1] : SSet.{u}) ⟶ coherentIso.{u} := yonedaEquiv.symm coherentIso.hom.edge
+  let K := homotopyOfCoherentCylinder H h₀ h₁
+  refine ⟨K, ?_⟩
+  change (P.left ◁ e ≫ H) ≫ P.hom = _
+  rw [Category.assoc, ← f.w, ← Category.assoc H f.left Q.hom, hBase]
+  simp only [Category.assoc, CartesianMonoidalCategory.whiskerLeft_fst_assoc]
+
+private theorem homotopicOver_strictFiber {S : SSet.{u}} {P Q : Over S} {f g : P ⟶ Q}
+    (h : SimplicialHomotopicOver f g) (v : (Δ[0] : SSet.{u}) ⟶ S) :
+    Nonempty (SSet.Homotopy (strictFiberMap f v) (strictFiberMap g v)) := by
+  obtain ⟨H, hBase⟩ := h
+  let L := pullback.fst P.hom v ▷ Δ[1] ≫ H.h
+  let R := fst (strictFiber P v) Δ[1] ≫ pullback.snd P.hom v
+  have hc : L ≫ Q.hom = R ≫ v := by
+    dsimp only [L, R]
+    rw [Category.assoc, hBase, CartesianMonoidalCategory.whiskerRight_fst_assoc,
+      Category.assoc, pullback.condition]
+  let K : strictFiber P v ⊗ Δ[1] ⟶ strictFiber Q v := pullback.lift L R hc
+  refine ⟨homotopyOfSliceCylinder K ?_ ?_⟩
+  · apply pullback.hom_ext
+    · rw [Category.assoc, show K ≫ pullback.fst Q.hom v = L from pullback.lift_fst _ _ _]
+      dsimp only [L]
+      rw [SSet.ι₀_comp_assoc, H.h₀]
+      exact (pullback.lift_fst _ _ _).symm
+    · rw [Category.assoc, show K ≫ pullback.snd Q.hom v = R from pullback.lift_snd _ _ _]
+      dsimp only [R]
+      rw [SSet.ι₀_fst_assoc]
+      exact (pullback.lift_snd _ _ _).symm
+  · apply pullback.hom_ext
+    · rw [Category.assoc, show K ≫ pullback.fst Q.hom v = L from pullback.lift_fst _ _ _]
+      dsimp only [L]
+      rw [SSet.ι₁_comp_assoc, H.h₁]
+      exact (pullback.lift_fst _ _ _).symm
+    · rw [Category.assoc, show K ≫ pullback.snd Q.hom v = R from pullback.lift_snd _ _ _]
+      dsimp only [R]
+      rw [SSet.ι₁_fst_assoc]
+      exact (pullback.lift_snd _ _ _).symm
+
+private theorem pointwise_of_slice_homotopyInverse {S : SSet.{u}} {P Q : Over S} {f : P ⟶ Q}
+    (h : HasSimplicialHomotopyInverseOver f) : RightFibrationPointwiseEquivalence f := by
+  obtain ⟨r, H, K⟩ := h
+  intro v
+  refine ⟨strictFiberMap r v, ?_, ?_⟩
+  · rw [strictFiberMap_comp, ← strictFiberMap_id P v]
+    exact homotopicOver_strictFiber H v
+  · rw [strictFiberMap_comp, ← strictFiberMap_id Q v]
+    exact homotopicOver_strictFiber K v
+
+private theorem slice_homotopyInverse_of_pointwise {S : SSet.{u}} {P Q : Over S} (f : P ⟶ Q)
+    (hp : rightFibrations P.hom) (hq : rightFibrations Q.hom) (hf : RightFibrationPointwiseEquivalence f) :
+    HasSimplicialHomotopyInverseOver f := by
+  let a := constantOver f
+  let r := mapToSource f
+  let t := mapToTarget f
+  have har : a ≫ r = 𝟙 P := constantOver_comp_toSource f
+  have hat : a ≫ t = f := constantOver_comp_toTarget f
+  have hr : (monomorphisms SSet.{u}).rlp r.left := pathToSource_rlp_monos f hq
+  have ht : (monomorphisms SSet.{u}).rlp t.left := pathToTarget_rlp_monos f hp hq hf
+  obtain ⟨b, hb⟩ := trivialMapOver_section t ht
+  refine ⟨b ≫ r, ?_, ?_⟩
+  · have H := homotopicOver_whisker a r (trivialMapOver_retraction_homotopy t ht b hb)
+    rw [Category.id_comp, har, Category.assoc t b r, ← Category.assoc a t (b ≫ r), hat] at H
+    exact H
+  · have K := homotopicOver_whisker b t (trivialMapOver_retraction_homotopy r hr a har)
+    rw [Category.id_comp, hb, Category.assoc r a t, hat, ← Category.assoc b r f] at K
+    exact K
+
+
+/-- Postcomposition is an equivalence on actual simplicial mapping spaces out of every slice object. -/
+@[expose] def RightFibrationSectionEquivalence {S : SSet.{u}} {P Q : Over S} (f : P ⟶ Q) : Prop :=
+  ∀ A : Over S, (sectionSpace P.hom A.hom).KanComplex ∧ (sectionSpace Q.hom A.hom).KanComplex ∧
+    HasSimplicialHomotopyInverse (sectionSpacePostcompose P.hom Q.hom f.left f.w A.hom)
+
+private theorem section_equivalence_of_pointwise {S : SSet.{u}} {P Q : Over S} (f : P ⟶ Q)
+    (hp : rightFibrations P.hom) (hq : rightFibrations Q.hom) (hf : RightFibrationPointwiseEquivalence f) :
+    RightFibrationSectionEquivalence f := by
+  intro A
+  let R := mappingPathOver f
+  have hR : rightFibrations R.hom := by
+    change rightFibrations (pathToSource f ≫ P.hom)
+    rw [← pathToTarget_w f]
+    exact rightFibrations.comp_mem _ _ (pathToTarget_rightFibration f hp hq) hq
+  have hP := sectionSpace_kanComplex_of_rightFibration P.hom hp A.hom
+  have hQ := sectionSpace_kanComplex_of_rightFibration Q.hom hq A.hom
+  let X : KanHomotopyCategory.{u} := ⟨mapSpace A P, hP⟩
+  let Y : KanHomotopyCategory.{u} := ⟨mapSpace A Q, hQ⟩
+  let M : KanHomotopyCategory.{u} := ⟨mapSpace A R, sectionSpace_kanComplex_of_rightFibration _ hR A.hom⟩
+  let r := mapSpacePostcompose A (mapToSource f)
+  let t := mapSpacePostcompose A (mapToTarget f)
+  let a := mapSpacePostcompose A (constantOver f)
+  let rc : M ⟶ X := KanHomotopyCategory.classOf r
+  let tc : M ⟶ Y := KanHomotopyCategory.classOf t
+  let ac : X ⟶ M := KanHomotopyCategory.classOf a
+  have hr : IsIso rc := (KanHomotopyCategory.isIso_classOf_iff_hasSimplicialHomotopyInverse
+    (X := M) (Y := X) r).2 (hasSimplicialHomotopyInverse_of_rlp_monomorphisms r
+      (mapSpacePostcompose_rlp_monos A _ (pathToSource_rlp_monos f hq)))
+  have ht : IsIso tc := (KanHomotopyCategory.isIso_classOf_iff_hasSimplicialHomotopyInverse
+    (X := M) (Y := Y) t).2 (hasSimplicialHomotopyInverse_of_rlp_monomorphisms t
+      (mapSpacePostcompose_rlp_monos A _ (pathToTarget_rlp_monos f hp hq hf)))
+  have har : ac ≫ rc = 𝟙 X := by
+    change KanHomotopyCategory.classOf (X := X) (Y := X) (a ≫ r) = 𝟙 X
+    dsimp only [a, r]
+    rw [mapSpacePostcompose_comp, constantOver_comp_toSource, mapSpacePostcompose_id]
+    rfl
+  have haComp : IsIso (ac ≫ rc) := har.symm ▸ inferInstanceAs (IsIso (𝟙 X))
+  have ha : IsIso ac := IsIso.of_isIso_comp_right ac rc
+  refine ⟨hP, hQ, (KanHomotopyCategory.isIso_classOf_iff_hasSimplicialHomotopyInverse
+    (X := X) (Y := Y) (mapSpacePostcompose A f)).1 ?_⟩
+  rw [← constantOver_comp_toTarget f, ← mapSpacePostcompose_comp]
+  change IsIso (ac ≫ tc)
+  infer_instance
+
+private theorem pointSectionSpaceIso_naturality {S : SSet.{u}} {P Q : Over S} (f : P ⟶ Q)
+    (v : (Δ[0] : SSet.{u}) ⟶ S) :
+    mapSpacePostcompose (Over.mk v) f ≫ (pointSectionSpaceIso Q.hom v).hom =
+      (pointSectionSpaceIso P.hom v).hom ≫ strictFiberMap f v := by
+  change sectionSpacePostcompose P.hom Q.hom f.left f.w v ≫ (pointSectionSpaceIso Q.hom v).hom = _
+  apply pullback.hom_ext
+  · simp only [Category.assoc, pointSectionSpaceIso_hom_fst, vertexFiberMap, pullback.lift_fst,
+      pointSectionSpaceIso_hom_fst_assoc]
+    have h := pointCotensorNatIso.hom.naturality f.left
+    change (ihom (Δ[0] : SSet.{u})).map f.left ≫ pointCotensorNatIso.hom.app Q.left =
+      pointCotensorNatIso.hom.app P.left ≫ f.left at h
+    rw [sectionSpacePostcompose, pullback.lift_fst_assoc, Category.assoc, h]
+  · simp only [Category.assoc, pointSectionSpaceIso_hom_snd, vertexFiberMap, pullback.lift_snd,
+      sectionSpacePostcompose]
+
+private theorem pointwise_of_section_equivalence {S : SSet.{u}} {P Q : Over S} (f : P ⟶ Q)
+    (hpR : rightFibrations P.hom) (hqR : rightFibrations Q.hom) (hf : RightFibrationSectionEquivalence f) : RightFibrationPointwiseEquivalence f := by
+  intro v
+  obtain ⟨hp, hq, ht⟩ := hf (Over.mk v)
+  let e := pointSectionSpaceIso P.hom v
+  let e' := pointSectionSpaceIso Q.hom v
+  let X : KanHomotopyCategory.{u} := ⟨sectionSpace P.hom v, hp⟩
+  let Y : KanHomotopyCategory.{u} := ⟨sectionSpace Q.hom v, hq⟩
+  have hΔ : (Δ[0] : SSet.{u}).KanComplex := kanComplex_standardPoint
+  let Xv : KanHomotopyCategory.{u} := ⟨strictFiber P v, kanComplex_pullback_of_rightFibrations _ hpR _⟩
+  let Yv : KanHomotopyCategory.{u} := ⟨strictFiber Q v, kanComplex_pullback_of_rightFibrations _ hqR _⟩
+  let m : X ⟶ Y := KanHomotopyCategory.classOf (mapSpacePostcompose (Over.mk v) f)
+  let a : X ⟶ Xv := KanHomotopyCategory.classOf e.hom
+  let b : Y ⟶ Yv := KanHomotopyCategory.classOf e'.hom
+  let vmap : Xv ⟶ Yv := KanHomotopyCategory.classOf (strictFiberMap f v)
+  have hm : IsIso m := (KanHomotopyCategory.isIso_classOf_iff_hasSimplicialHomotopyInverse
+    (X := X) (Y := Y) _).2 ht
+  have ha : IsIso a := (KanHomotopyCategory.isIso_classOf_iff_hasSimplicialHomotopyInverse
+    (X := X) (Y := Xv) _).2 (hasSimplicialHomotopyInverse_of_rlp_monomorphisms e.hom (MorphismProperty.of_isIso _ _))
+  have hb : IsIso b := (KanHomotopyCategory.isIso_classOf_iff_hasSimplicialHomotopyInverse
+    (X := Y) (Y := Yv) _).2 (hasSimplicialHomotopyInverse_of_rlp_monomorphisms e'.hom (MorphismProperty.of_isIso _ _))
+  have hc : a ≫ vmap = m ≫ b := congrArg (KanHomotopyCategory.classOf (X := X) (Y := Yv))
+    (pointSectionSpaceIso_naturality f v).symm
+  have hvComp : IsIso (a ≫ vmap) := hc.symm ▸ IsIso.comp_isIso
+  exact (KanHomotopyCategory.isIso_classOf_iff_hasSimplicialHomotopyInverse
+    (X := Xv) (Y := Yv) _).1 (IsIso.of_isIso_comp_left a vmap)
+
+/-- HTT Lemma 2.2.3.6. For a map of right fibrations over an arbitrary simplicial
+set, the pointwise, simplicial slice, and all-probe mapping-space criteria are equivalent. -/
+theorem rightFibrationPointwiseEquivalence_tfae {S : SSet.{u}} {P Q : Over S} (f : P ⟶ Q)
+    (hp : rightFibrations P.hom) (hq : rightFibrations Q.hom) :
+    List.TFAE [RightFibrationPointwiseEquivalence f, HasSimplicialHomotopyInverseOver f,
+      RightFibrationSectionEquivalence f] := by
+  tfae_have 1 → 2 := slice_homotopyInverse_of_pointwise f hp hq
+  tfae_have 2 → 1 := pointwise_of_slice_homotopyInverse
+  tfae_have 1 → 3 := section_equivalence_of_pointwise f hp hq
+  tfae_have 3 → 1 := pointwise_of_section_equivalence f hp hq
+  tfae_finish
 
 end
 
