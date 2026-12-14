@@ -66,6 +66,7 @@ public import HigherToposTheory.Chapter1.RealizedLiftingTests
 public import HigherToposTheory.Chapter1.RealizedKanComparison
 public import HigherToposTheory.Chapter1.CubicalBoundaryLifting
 public import HigherToposTheory.Chapter1.RelativeCubicalLifting
+public import HigherToposTheory.Chapter1.LabeledCubicalPrism
 public import HigherToposTheory.Chapter1.LabeledSimplicialResolution
 public import HigherToposTheory.Chapter1.LabeledResolutionRepresentables
 public import HigherToposTheory.Chapter1.LabeledResolutionMappingCylinder
