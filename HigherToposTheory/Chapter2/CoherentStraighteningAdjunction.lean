@@ -7,19 +7,24 @@ import LeanFormalizations.Quasicategories.EnrichedEquivalence
 import Mathlib.Logic.Equiv.Option
 
 /-!
-# The actual forward-Hom diagram of straightening
+# Coherent straightening and its right adjoint
 
-For the relative enriched cone the straightening value is the original
-forward Hom from each old object to the appended apex. The action is
-composition along the original inclusion of the old base.
-[IAS HTT §2.2.1, pp. 73–74](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=91).
+The straightening diagram uses the original forward Homs from the old base
+of the relative enriched cone to its apex. Its action is composition along
+the original old-base inclusion. Maps of diagrams are enriched natural
+transformations. The pulled-back coherent nerve slice exhibits the right
+adjoint of [HTT §2.2.1, pp. 73–74](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=91).
+
+The strict fiber and its canonical comparison give
+[Remark 2.2.2.11](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=95)
+in the common simplicial universe.
 -/
 
 public section
 
 open CategoryTheory BraidedCategory EnrichedCategory Limits MonoidalCategory Opposite SSet
 open CartesianMonoidalCategory (fst snd toUnit)
-open scoped Simplicial
+open scoped Simplicial CategoryTheory.Prod
 
 universe u
 
@@ -179,7 +184,8 @@ abbrev coherentStraighteningPresheaf (p : X ⟶ S) (φ : coherentRealization.obj
     SimplicialPresheaf B :=
   enrichedHomPresheaf (coherentRelativeConeBase p φ) (coherentRelativeConeApex p φ)
 
-open LeanFormalizations.Quasicategories (simplicialJoin simplicialJoinInl simplicialJoinInr)
+open LeanFormalizations.Quasicategories (simplicialJoin simplicialJoinInl simplicialJoinInr simplicialJoinBifunctor
+  simplicialJoinInr_naturality)
 open LeanFormalizations.Quasicategories.RightMappingComparison (vertex vertex_map)
 
 private abbrev realizedJoin (X : SSet.{u}) :=
@@ -751,6 +757,331 @@ def coherentStraighteningMarkedEquiv :
     apply SimplicialPresheaf.Transformation.ext_mapValue
     intro x
     exact (markedToTransformation_value p φ F _ x).trans (transformationToMarked_forward p φ F a x)
+
+
+namespace SimplicialPresheaf.Transformation
+
+variable {B : SmallSimplicialCategory.{u}} {P Q R : SimplicialPresheaf B}
+
+/-- The identity acts as the identity in every simplicial degree. -/
+def identity (P : SimplicialPresheaf B) : P.Transformation P :=
+  ofAction (fun _ ↦ 𝟙 _) (fun _ _ ↦ by simp only [Category.comp_id, whiskerLeft_id, Category.id_comp])
+
+/-- Composite enriched transformations compose their simplicial components. -/
+def compose (a : P.Transformation Q) (b : Q.Transformation R) : P.Transformation R :=
+  ofAction (fun x ↦ mapValue a x ≫ mapValue b x) fun x y ↦ by
+    rw [← Category.assoc, action_naturality a, Category.assoc, action_naturality b,
+      ← Category.assoc, whiskerLeft_comp]
+
+/-- The component of the identity is the identity map. -/
+@[simp] theorem mapValue_identity (P : SimplicialPresheaf B) (x : B) :
+    mapValue (identity P) x = 𝟙 _ := mapValue_ofAction _ _ x
+
+/-- The component of a composite is the composite of the components. -/
+@[simp] theorem mapValue_compose (a : P.Transformation Q) (b : Q.Transformation R) (x : B) :
+    mapValue (compose a b) x = mapValue a x ≫ mapValue b x := mapValue_ofAction _ _ x
+
+end SimplicialPresheaf.Transformation
+
+/-- Simplicial presheaves with unit-graded enriched transformations as morphisms. -/
+@[ext] structure SimplicialPresheafDiagram (B : SmallSimplicialCategory.{u}) where
+  /-- The underlying enriched presheaf. -/
+  presheaf : SimplicialPresheaf B
+
+open SimplicialPresheaf.Transformation (mapValue ext_mapValue)
+
+instance : Category (SimplicialPresheafDiagram B) where
+  Hom P Q := P.presheaf.Transformation Q.presheaf
+  id P := SimplicialPresheaf.Transformation.identity P.presheaf
+  comp := SimplicialPresheaf.Transformation.compose
+  id_comp a := ext_mapValue (fun x ↦ by simp)
+  comp_id a := ext_mapValue (fun x ↦ by simp)
+  assoc a b c := ext_mapValue (fun x ↦ by simp [Category.assoc])
+
+namespace SimplicialPresheafDiagram
+
+/-- Evaluate a diagram morphism at an old object as a simplicial map. -/
+abbrev component {P Q : SimplicialPresheafDiagram B} (a : P ⟶ Q) (x : B) :
+    P.presheaf.value x ⟶ Q.presheaf.value x := mapValue a x
+
+/-- Diagram morphisms are determined by their simplicial components. -/
+@[ext] theorem hom_ext {P Q : SimplicialPresheafDiagram B} {a b : P ⟶ Q}
+    (h : ∀ x : B, component a x = component b x) : a = b := ext_mapValue h
+
+/-- Taking a component preserves the identity. -/
+@[simp] theorem component_id (P : SimplicialPresheafDiagram B) (x : B) :
+    component (𝟙 P) x = 𝟙 _ := SimplicialPresheaf.Transformation.mapValue_identity _ x
+
+/-- Taking a component preserves composition. -/
+@[simp] theorem component_comp {P Q R : SimplicialPresheafDiagram B}
+    (a : P ⟶ Q) (b : Q ⟶ R) (x : B) :
+    component (a ≫ b) x = component a x ≫ component b x :=
+  SimplicialPresheaf.Transformation.mapValue_compose a b x
+
+end SimplicialPresheafDiagram
+
+section ProbeMaps
+
+variable {Y Z : SSet.{u}} {p : X ⟶ S} {q : Y ⟶ S} {r : Z ⟶ S}
+  (φ : coherentRealization.obj S ⟶ B)
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The map on the original relative cone preserves its chosen apex. -/
+theorem coherentRelativeConeMap_apex (f : X ⟶ Y) (h : f ≫ q = p) :
+    (coherentRelativeConeMap f h φ).obj (coherentRelativeConeApex p φ) = coherentRelativeConeApex q φ := by
+  let k := simplicialJoinBifunctor.map (f ×ₘ 𝟙 (Δ[0] : SSet.{u}))
+  have hVertex : (coherentRealization.map k).obj (coherentConeVertex X) = coherentConeVertex Y := by
+    refine (vertex_map coherentRealization coherentRealizationObjectsIso k _).trans (congrArg
+      (vertex coherentRealization coherentRealizationObjectsIso) ?_)
+    rw [← SSet.yonedaEquiv_comp]
+    exact congrArg SSet.yonedaEquiv
+      ((simplicialJoinInr_naturality f (𝟙 (Δ[0] : SSet.{u}))).trans (Category.id_comp _))
+  exact (congrArg (fun g : realizedJoin X ⟶ coherentRelativeCone q φ ↦ g.obj (coherentConeVertex X))
+    (coherentRelativeConeMap_coneLeg f h φ)).trans
+      (congrArg (pushout.inl _ _ : realizedJoin Y ⟶ coherentRelativeCone q φ).obj hVertex)
+
+set_option backward.isDefEq.respectTransparency false in
+/-- An identity probe induces the identity map of the original relative cone. -/
+theorem coherentRelativeConeMap_id (p : X ⟶ S) :
+    coherentRelativeConeMap (𝟙 X) (Category.id_comp p) φ = 𝟙 (coherentRelativeCone p φ) := by
+  apply pushout.hom_ext
+  · rw [coherentRelativeConeMap_coneLeg, ← prod_id, simplicialJoinBifunctor.map_id,
+      coherentRealization.map_id, Category.id_comp]
+    exact (Category.comp_id (pushout.inl _ _ : realizedJoin X ⟶ coherentRelativeCone p φ)).symm
+  · exact (coherentRelativeConeMap_base (𝟙 X) (Category.id_comp p) φ).trans
+      (Category.comp_id (coherentRelativeConeBase p φ)).symm
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The maps of original relative cones compose as the probes compose. -/
+theorem coherentRelativeConeMap_comp (f : X ⟶ Y) (g : Y ⟶ Z) (hf : f ≫ q = p) (hg : g ≫ r = q)
+    (hfg : (f ≫ g) ≫ r = p) :
+    coherentRelativeConeMap f hf φ ≫ coherentRelativeConeMap g hg φ =
+      coherentRelativeConeMap (f ≫ g) hfg φ := by
+  apply pushout.hom_ext
+  · rw [← Category.assoc, coherentRelativeConeMap_coneLeg, Category.assoc,
+      coherentRelativeConeMap_coneLeg, coherentRelativeConeMap_coneLeg, ← Category.assoc,
+      ← coherentRealization.map_comp, ← simplicialJoinBifunctor.map_comp]
+    congr 2
+  · rw [← Category.assoc]
+    change (coherentRelativeConeBase p φ ≫ coherentRelativeConeMap f hf φ) ≫
+      coherentRelativeConeMap g hg φ = coherentRelativeConeBase p φ ≫ coherentRelativeConeMap (f ≫ g) hfg φ
+    rw [coherentRelativeConeMap_base, coherentRelativeConeMap_base, coherentRelativeConeMap_base]
+
+end ProbeMaps
+
+
+section StraighteningFunctor
+
+variable {Y Z : SSet.{u}} {p : X ⟶ S} {q : Y ⟶ S} {r : Z ⟶ S}
+  (φ : coherentRealization.obj S ⟶ B)
+
+private theorem coneMap_old_obj (f : X ⟶ Y) (h : f ≫ q = p) (x : B) :
+    (coherentRelativeConeMap f h φ).obj ((coherentRelativeConeBase p φ).obj x) =
+      (coherentRelativeConeBase q φ).obj x :=
+  congrArg (fun k : B ⟶ coherentRelativeCone q φ ↦ k.obj x) (coherentRelativeConeMap_base f h φ)
+
+private abbrev straighteningMapComponent (f : X ⟶ Y) (h : f ≫ q = p) (x : B) :
+    (coherentStraighteningPresheaf p φ).value x ⟶ (coherentStraighteningPresheaf q φ).value x :=
+  homMap (coherentRelativeConeMap f h φ) (coneMap_old_obj φ f h x) (coherentRelativeConeMap_apex φ f h)
+
+/-- The actual forward-Hom transformation induced by a map of probes over the same base. -/
+def coherentStraighteningMap (f : X ⟶ Y) (h : f ≫ q = p) :
+    (coherentStraighteningPresheaf p φ).Transformation (coherentStraighteningPresheaf q φ) :=
+  SimplicialPresheaf.Transformation.ofAction (straighteningMapComponent φ f h) fun x y ↦ by
+    have hn := homPresheafComparison_action (𝟙 B) (coherentRelativeConeBase p φ) (coherentRelativeConeBase q φ)
+      (coherentRelativeConeMap f h φ) ((coherentRelativeConeMap_base f h φ).trans (Category.id_comp _).symm)
+      (coherentRelativeConeApex p φ) (coherentRelativeConeApex q φ) (coherentRelativeConeMap_apex φ f h) x y
+    change (coherentStraighteningPresheaf p φ).action x y ≫ straighteningMapComponent φ f h x =
+      (𝟙 (x ⟶[SSet.{u}] y) ⊗ₘ straighteningMapComponent φ f h y) ≫
+        (coherentStraighteningPresheaf q φ).action x y at hn
+    rw [id_tensorHom] at hn
+    exact hn
+
+private theorem straighteningMap_value (f : X ⟶ Y) (h : f ≫ q = p) (x : B) :
+    mapValue (coherentStraighteningMap φ f h) x = straighteningMapComponent φ f h x :=
+  SimplicialPresheaf.Transformation.mapValue_ofAction _ _ x
+
+set_option backward.isDefEq.respectTransparency false in
+/-- Actual HTT straightening on the slice, acting by original relative-cone maps on forward Homs. -/
+@[expose] def coherentStraighteningFunctor : Over S ⥤ SimplicialPresheafDiagram B where
+  obj P := ⟨coherentStraighteningPresheaf P.hom φ⟩
+  map m := coherentStraighteningMap φ m.left (Over.w m)
+  map_id P := by
+    apply SimplicialPresheafDiagram.hom_ext
+    intro x
+    rw [SimplicialPresheafDiagram.component_id]
+    change mapValue (coherentStraighteningMap φ (𝟙 P.left) (Category.id_comp P.hom)) x = 𝟙 _
+    rw [straighteningMap_value]
+    exact (homMap_congr_functor (coherentRelativeConeMap_id φ P.hom) _ _ rfl rfl).trans (Category.comp_id _)
+  map_comp {P Q R} f g := by
+    apply SimplicialPresheafDiagram.hom_ext
+    intro x
+    rw [SimplicialPresheafDiagram.component_comp]
+    change mapValue (coherentStraighteningMap φ (f.left ≫ g.left) (Over.w (f ≫ g))) x =
+      mapValue (coherentStraighteningMap φ f.left (Over.w f)) x ≫ mapValue (coherentStraighteningMap φ g.left (Over.w g)) x
+    rw [straighteningMap_value, straighteningMap_value, straighteningMap_value]
+    exact (homMap_comp (coherentRelativeConeMap_comp φ f.left g.left (Over.w f) (Over.w g) (Over.w (f ≫ g)))
+      (coneMap_old_obj φ f.left (Over.w f) x) (coherentRelativeConeMap_apex φ f.left (Over.w f))
+      (coneMap_old_obj φ g.left (Over.w g) x) (coherentRelativeConeMap_apex φ g.left (Over.w g))
+      (coneMap_old_obj φ (f.left ≫ g.left) (Over.w (f ≫ g)) x)
+      (coherentRelativeConeMap_apex φ (f.left ≫ g.left) (Over.w (f ≫ g)))).symm
+
+/-- The probe map on straightening is the actual enriched Hom map with the preserved endpoints. -/
+theorem coherentStraighteningFunctor_map_component {P Q : Over S} (m : P ⟶ Q) (x : B) :
+    SimplicialPresheafDiagram.component ((coherentStraighteningFunctor φ).map m) x =
+      homMap (coherentRelativeConeMap m.left (Over.w m) φ)
+        (congrArg (fun k : B ⟶ coherentRelativeCone Q.hom φ ↦ k.obj x)
+          (coherentRelativeConeMap_base m.left (Over.w m) φ))
+        (coherentRelativeConeMap_apex φ m.left (Over.w m)) :=
+  straighteningMap_value φ m.left (Over.w m) x
+
+end StraighteningFunctor
+
+
+section Adjunction
+
+variable (φ : coherentRealization.obj S ⟶ B)
+
+private def overMkHomEquiv (P R : Over S) : (P ⟶ R) ≃ (Over.mk P.hom ⟶ R) where
+  toFun m := Over.homMk m.left (Over.w m)
+  invFun m := Over.homMk m.left (Over.w m)
+  left_inv _ := Over.OverMorphism.ext rfl
+  right_inv _ := Over.OverMorphism.ext rfl
+
+/-- Maps over the base into the actual coherent slice correspond to genuine simplicial
+enriched transformations out of the actual straightening diagram. -/
+def coherentStraighteningHomEquiv (P : Over S) (F : SimplicialPresheafDiagram B) :
+    (P ⟶ F.presheaf.unstraightening φ) ≃ ((coherentStraighteningFunctor φ).obj P ⟶ F) :=
+  (overMkHomEquiv P _).trans
+    ((coherentUnstraighteningHomEquiv P.hom φ (inclusion F.presheaf) (apex F.presheaf)).trans
+      (coherentStraighteningMarkedEquiv P.hom φ F.presheaf))
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The classification is natural in the original slice probe, with precomposition by
+the original relative-cone map on the enriched side. -/
+theorem coherentStraighteningHomEquiv_naturality_probe {P Q : Over S} (F : SimplicialPresheafDiagram B)
+    (m : P ⟶ Q) (n : Q ⟶ F.presheaf.unstraightening φ) :
+    coherentStraighteningHomEquiv φ P F (m ≫ n) =
+      (coherentStraighteningFunctor φ).map m ≫ coherentStraighteningHomEquiv φ Q F n := by
+  let i := inclusion F.presheaf
+  let v := apex F.presheaf
+  let gP := coherentUnstraighteningHomEquiv P.hom φ i v (overMkHomEquiv P _ (m ≫ n))
+  let gQ := coherentUnstraighteningHomEquiv Q.hom φ i v (overMkHomEquiv Q _ n)
+  have hm : overMkHomEquiv P (coherentUnstraightening (φ ≫ i) v) (m ≫ n) =
+      (Over.homMk m.left (Over.w m) : Over.mk P.hom ⟶ Over.mk Q.hom) ≫ overMkHomEquiv Q _ n :=
+    Over.OverMorphism.ext rfl
+  have h : coherentRelativeConeMap m.left (Over.w m) φ ≫ gQ.val = gP.val := by
+    change _ = (coherentUnstraighteningHomEquiv P.hom φ i v _).val
+    exact (coherentUnstraighteningHomEquiv_naturality m.left (Over.w m) φ i v
+      (overMkHomEquiv Q _ n)).symm.trans
+        (congrArg (fun k ↦ (coherentUnstraighteningHomEquiv P.hom φ i v k).val) hm.symm)
+  apply SimplicialPresheafDiagram.hom_ext
+  intro x
+  rw [SimplicialPresheafDiagram.component_comp, coherentStraighteningFunctor_map_component]
+  change mapValue (coherentStraighteningMarkedToTransformation P.hom φ F.presheaf gP) x =
+    straighteningMapComponent φ m.left (Over.w m) x ≫
+      mapValue (coherentStraighteningMarkedToTransformation Q.hom φ F.presheaf gQ) x
+  rw [markedToTransformation_value, markedToTransformation_value]
+  exact (homMap_comp h (coneMap_old_obj φ m.left (Over.w m) x) (coherentRelativeConeMap_apex φ m.left (Over.w m))
+    (markedMap_old_obj Q.hom φ F.presheaf gQ x) gQ.property.2 (markedMap_old_obj P.hom φ F.presheaf gP x)
+    gP.property.2).symm
+
+
+/-- The map of coherent slice representers induced by an enriched transformation. It
+corresponds to postcomposition on the representing enriched transformations. -/
+def coherentUnstraighteningMap {F G : SimplicialPresheafDiagram B} (a : F ⟶ G) :
+    F.presheaf.unstraightening φ ⟶ G.presheaf.unstraightening φ :=
+  (coherentStraighteningHomEquiv φ (F.presheaf.unstraightening φ) G).symm
+    (coherentStraighteningHomEquiv φ (F.presheaf.unstraightening φ) F (𝟙 _) ≫ a)
+
+/-- The classification is natural in the target diagram, with postcomposition by the
+given enriched transformation. -/
+theorem coherentStraighteningHomEquiv_naturality_diagram (P : Over S)
+    {F G : SimplicialPresheafDiagram B} (m : P ⟶ F.presheaf.unstraightening φ) (a : F ⟶ G) :
+    coherentStraighteningHomEquiv φ P G (m ≫ coherentUnstraighteningMap φ a) =
+      coherentStraighteningHomEquiv φ P F m ≫ a := by
+  rw [coherentStraighteningHomEquiv_naturality_probe, coherentUnstraighteningMap, Equiv.apply_symm_apply,
+    ← Category.assoc, ← coherentStraighteningHomEquiv_naturality_probe, Category.comp_id]
+
+/-- Unstraightening has the actual coherent nerve slice as its value on each diagram. -/
+@[expose] def coherentUnstraighteningFunctor : SimplicialPresheafDiagram B ⥤ Over S where
+  obj F := F.presheaf.unstraightening φ
+  map a := coherentUnstraighteningMap φ a
+  map_id F := by
+    apply (coherentStraighteningHomEquiv φ (F.presheaf.unstraightening φ) F).injective
+    rw [coherentUnstraighteningMap, Equiv.apply_symm_apply, Category.comp_id]
+  map_comp {F G H} a b := by
+    apply (coherentStraighteningHomEquiv φ (F.presheaf.unstraightening φ) H).injective
+    have ha := coherentStraighteningHomEquiv_naturality_diagram φ (F.presheaf.unstraightening φ) (𝟙 _) a
+    have hab := coherentStraighteningHomEquiv_naturality_diagram φ (F.presheaf.unstraightening φ) (𝟙 _) (a ≫ b)
+    rw [Category.id_comp] at ha hab
+    rw [coherentStraighteningHomEquiv_naturality_diagram, ha, hab, Category.assoc]
+
+/-- HTT straightening, formed from the original relative pushout, is left adjoint to
+unstraightening, realized by the actual pulled-back coherent nerve slice. -/
+def coherentStraighteningAdjunction : coherentStraighteningFunctor φ ⊣ coherentUnstraighteningFunctor φ :=
+  Adjunction.mkOfHomEquiv {
+    homEquiv := fun P F ↦ (coherentStraighteningHomEquiv φ P F).symm
+    homEquiv_naturality_left_symm := coherentStraighteningHomEquiv_naturality_probe φ _
+    homEquiv_naturality_right := fun {P F G} m a ↦ by
+      apply (coherentStraighteningHomEquiv φ P G).injective
+      change coherentStraighteningHomEquiv φ P G ((coherentStraighteningHomEquiv φ P G).symm (m ≫ a)) =
+        coherentStraighteningHomEquiv φ P G
+          ((coherentStraighteningHomEquiv φ P F).symm m ≫ coherentUnstraighteningMap φ a)
+      rw [Equiv.apply_symm_apply, coherentStraighteningHomEquiv_naturality_diagram, Equiv.apply_symm_apply] }
+
+/-- The inverse adjunction Hom equivalence classifies each slice map by its actual mixed Hom maps. -/
+theorem coherentStraighteningAdjunction_homEquiv_symm (P : Over S) (F : SimplicialPresheafDiagram B)
+    (m : P ⟶ (coherentUnstraighteningFunctor φ).obj F) :
+    ((coherentStraighteningAdjunction φ).homEquiv P F).symm m =
+      coherentStraighteningHomEquiv φ P F m := by
+  simp only [coherentStraighteningAdjunction, Adjunction.mkOfHomEquiv_homEquiv]
+  exact congrArg (fun e : (P ⟶ F.presheaf.unstraightening φ) ≃
+    ((coherentStraighteningFunctor φ).obj P ⟶ F) ↦ e m)
+      (Equiv.symm_symm (coherentStraighteningHomEquiv φ P F))
+
+end Adjunction
+
+section StrictFiber
+
+open LeanFormalizations.Quasicategories (HasSimplicialHomotopyInverse rightMappingSingular)
+
+variable (φ : coherentRealization.obj S ⟶ B) (F : SimplicialPresheafDiagram B) (s : S _⦋0⦌)
+
+/-- The strict fiber of the actual right adjoint at the selected original vertex. -/
+abbrev coherentUnstraighteningFunctorFiber : SSet.{u} :=
+  pullback ((coherentUnstraighteningFunctor φ).obj F).hom (SSet.const s : Δ[0] ⟶ S)
+
+/-- Remark 2.2.2.11. The strict fiber of HTT unstraightening is the Q-singular complex
+of the original diagram value at the selected vertex. -/
+def coherentUnstraighteningFunctorFiberIso :
+    coherentUnstraighteningFunctorFiber φ F s ≅
+      (rightMappingSingular coherentRealizationObjectsIso).obj
+        (F.presheaf.value (coherentUnstraighteningLabel φ s)) :=
+  F.presheaf.unstraighteningFiberIso φ s
+
+/-- Remark 2.2.2.11. The canonical map from the original diagram value to the strict
+fiber of the actual right adjoint. -/
+def coherentUnstraighteningFunctorFiberComparison :
+    F.presheaf.value (coherentUnstraighteningLabel φ s) ⟶ coherentUnstraighteningFunctorFiber φ F s :=
+  F.presheaf.unstraighteningFiberComparison φ s
+
+/-- In the Q-singular identification, the canonical map is the mate of the original
+Q maximum projection. -/
+theorem coherentUnstraighteningFunctorFiberComparison_comp_iso :
+    coherentUnstraighteningFunctorFiberComparison φ F s ≫ (coherentUnstraighteningFunctorFiberIso φ F s).hom =
+      (coherentRightMappingAdjunction.homEquiv _ _) (coherentRightMappingProjection.app _) :=
+  F.presheaf.unstraighteningFiberComparison_comp_iso φ s
+
+/-- Remark 2.2.2.11. A Kan diagram value makes the canonical map to the strict fiber a
+simplicial homotopy equivalence. -/
+theorem coherentUnstraighteningFunctorFiberComparison_homotopyInverse
+    [(F.presheaf.value (coherentUnstraighteningLabel φ s)).KanComplex] :
+    HasSimplicialHomotopyInverse (coherentUnstraighteningFunctorFiberComparison φ F s) :=
+  F.presheaf.unstraighteningFiberComparison_homotopyInverse φ s
+
+end StrictFiber
+
 
 end
 end HigherToposTheory
