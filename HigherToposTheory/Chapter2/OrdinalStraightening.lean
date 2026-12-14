@@ -3,18 +3,28 @@ module
 public import HigherToposTheory.Chapter1.CoherentRealizationJoin
 public import HigherToposTheory.Chapter2.PointBaseStraightening
 public import HigherToposTheory.Chapter2.RightFibrationSimplexFiber
-import HigherToposTheory.Chapter2.SimplicialJoinSlice
+import HigherToposTheory.Chapter1.SingularWeakEquivalences
+import HigherToposTheory.Chapter2.OrdinalConeCollapse
+import all HigherToposTheory.Chapter2.SimplicialJoinSlice
 import LeanFormalizations.Quasicategories.EnrichedJoinExtension
+import LeanFormalizations.Quasicategories.EnrichedOverNerve
 import LeanFormalizations.Quasicategories.SimplicialJoinStdNaturality
 import Mathlib.CategoryTheory.Adjunction.Unique
 import all HigherToposTheory.Chapter1.CoherentRealization
+import all HigherToposTheory.Chapter1.CoherentRealizationJoin
+import all HigherToposTheory.Chapter2.PointBaseStraightening
 
 /-!
 # Straightening over an ordinal
 
 The ordinal on the right of the canonical augmentation in HTT Lemma 2.2.3.1
-has constant simplicial homs. The augmentation forgets the flag of subsets
-and keeps the unique ordinary arrow between its endpoints.
+has constant simplicial Homs. The augmentation forgets the flag of subsets
+and keeps the unique ordinary arrow between its endpoints. The actual ordinal
+straightening value at `r` is naturally isomorphic to Q applied to the literal
+final-face pullback. The isomorphism carries the Q-realized first-fiber
+inclusion to the original marked map. These are the assertions used in the
+proofs on [IAS pp. 79–80](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=97)
+and [p. 83](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=101).
 -/
 
 public section
@@ -1492,6 +1502,457 @@ theorem isIso_ordinalStraighteningCutMap {n : ℕ} {X : SSet.{u}} (p : X ⟶ Δ[
   rw [hEq] at hComp
   unfold ordinalStraighteningCutMap homMap
   infer_instance
+
+
+open LeanFormalizations.Quasicategories (rightMappingCone rightMappingConeSource rightMappingConeTarget)
+open LeanFormalizations.Quasicategories.RightMappingComparison (vertex vertex_map)
+
+private abbrev realizedPoint : coherentRealization.obj (Δ[0] : SSet.{u}) :=
+  coherentRealizationObjectsIso.inv.app _ (SSet.stdSimplex.obj₀Equiv.symm 0)
+
+private theorem realizedPoint_unique (x : coherentRealization.obj (Δ[0] : SSet.{u})) : x = realizedPoint := by
+  apply (Iso.toEquiv (coherentRealizationObjectsIso.app (Δ[0] : SSet.{u}))).injective
+  exact SSet.stdSimplex.objEquiv.injective (Subsingleton.elim _ _)
+
+private theorem realizedPointHom_unique (x y : coherentRealization.obj (Δ[0] : SSet.{u}))
+    (d : SimplexCategoryᵒᵖ) : Subsingleton ((x ⟶[SSet.{u}] y).obj d) :=
+  ⟨fun f g ↦ SSet.yonedaEquiv.symm.injective
+    (homsSubterminal_point x y (SSet.yonedaEquiv.symm f) (SSet.yonedaEquiv.symm g))⟩
+
+private theorem realizedPointMap_ext {A : SmallSimplicialCategory.{u}}
+    (f g : A ⟶ coherentRealization.obj (Δ[0] : SSet.{u})) : f = g := by
+  refine EnrichedFunctor.ext _ (fun x ↦ (realizedPoint_unique (f.obj x)).trans (realizedPoint_unique (g.obj x)).symm)
+    fun x y ↦ ?_
+  exact homsSubterminal_point (g.obj x) (g.obj y) _ _
+
+private abbrev ordinalPointFunctor (n : ℕ) : discreteOrdinal (ULift.{u} (Fin (n + 1))) ⟶
+    coherentRealization.obj (Δ[0] : SSet.{u}) :=
+  LeanFormalizations.Quasicategories.EnrichedOver.constant SSet.{u}
+    (discreteOrdinal (ULift.{u} (Fin (n + 1))) : Type u)
+    (C := ForgetEnrichment SSet.{u} (coherentRealization.obj (Δ[0] : SSet.{u}))) realizedPoint
+
+private theorem ordinalPointFunctor_base {n : ℕ} {X : SSet.{u}} (p : X ⟶ Δ[n]) :
+    ordinalBase p ≫ ordinalPointFunctor n = coherentRealization.map (SSet.stdSimplex.isTerminalObj₀.from X) :=
+  realizedPointMap_ext _ _
+
+private def ordinalPointCollapse {n : ℕ} {X : SSet.{u}} (p : X ⟶ Δ[n]) :
+    ordinalStraighteningCategory p ⟶ coherentRealization.obj (rightMappingCone X) := by
+  refine pushout.desc (coherentRealization.map (pushout.inl (coneBaseInclusion X) (SSet.stdSimplex.isTerminalObj₀.from X)))
+    (ordinalPointFunctor n ≫ coherentRealization.map (rightMappingConeSource X)) ?_
+  rw [← Category.assoc, ordinalPointFunctor_base, ← coherentRealization.map_comp, ← coherentRealization.map_comp,
+    pushout.condition]
+
+private theorem ordinalPointCollapse_inl {n : ℕ} {X : SSet.{u}} (p : X ⟶ Δ[n]) :
+    pushout.inl (coherentRealization.map (coneBaseInclusion X)) (ordinalBase p) ≫ ordinalPointCollapse p =
+      coherentRealization.map (pushout.inl (coneBaseInclusion X) (SSet.stdSimplex.isTerminalObj₀.from X)) :=
+  pushout.inl_desc _ _ _
+
+private theorem ordinalPointCollapse_inr {n : ℕ} {X : SSet.{u}} (p : X ⟶ Δ[n]) :
+    pushout.inr (coherentRealization.map (coneBaseInclusion X)) (ordinalBase p) ≫ ordinalPointCollapse p =
+      ordinalPointFunctor n ≫ coherentRealization.map (rightMappingConeSource X) :=
+  pushout.inr_desc _ _ _
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem realizedPoint_map {X : SSet.{u}} (g : (Δ[0] : SSet.{u}) ⟶ X) :
+    (coherentRealization.map g).obj realizedPoint =
+      vertex coherentRealization coherentRealizationObjectsIso (SSet.yonedaEquiv g) := by
+  have h : (SSet.yonedaEquiv (𝟙 (Δ[0] : SSet.{u}))) = SSet.stdSimplex.obj₀Equiv.symm 0 :=
+    SSet.stdSimplex.obj₀Equiv.injective (@Subsingleton.elim (Fin 1) inferInstance _ _)
+  calc
+    _ = (coherentRealization.map g).obj
+        (vertex coherentRealization coherentRealizationObjectsIso (SSet.yonedaEquiv (𝟙 _))) :=
+      congrArg (fun x ↦ (coherentRealization.map g).obj (vertex coherentRealization coherentRealizationObjectsIso x)) h.symm
+    _ = _ := by rw [vertex_map, ← SSet.yonedaEquiv_comp, Category.id_comp]
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem ordinalPointCollapse_vertex {n : ℕ} {X : SSet.{u}} (p : X ⟶ Δ[n]) (r : Fin (n + 1)) :
+    (ordinalPointCollapse p).obj (ordinalStraighteningVertex p r) =
+      vertex coherentRealization coherentRealizationObjectsIso (pointBaseSource X) := by
+  change (pushout.inr (coherentRealization.map (coneBaseInclusion X)) (ordinalBase p) ≫
+    ordinalPointCollapse p).obj (ULift.up r) = _
+  rw [ordinalPointCollapse_inr]
+  exact realizedPoint_map (rightMappingConeSource X)
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem ordinalPointCollapse_apex {n : ℕ} {X : SSet.{u}} (p : X ⟶ Δ[n]) :
+    (ordinalPointCollapse p).obj (ordinalStraighteningApex p) =
+      vertex coherentRealization coherentRealizationObjectsIso (pointBaseTarget X) := by
+  let g := LeanFormalizations.Quasicategories.simplicialJoinInr X (Δ[0] : SSet.{u})
+  change (coherentRealization.map g ≫ pushout.inl (coherentRealization.map (coneBaseInclusion X)) (ordinalBase p) ≫
+    ordinalPointCollapse p).obj realizedPoint = _
+  rw [ordinalPointCollapse_inl, ← coherentRealization.map_comp]
+  exact realizedPoint_map (rightMappingConeTarget X)
+
+private abbrev degreeEvaluation (d : SimplexCategoryᵒᵖ) :=
+  degreewiseCategories.{u} ⋙ (evaluation SimplexCategoryᵒᵖ Cat.{u, u}).obj d
+
+private theorem degreeJoinInl_injective (X : SSet.{u}) (d : SimplexCategoryᵒᵖ) :
+    Function.Injective ((degreeEvaluation d).map (coherentRealization.map (coneBaseInclusion X))).toFunctor.obj := by
+  intro x y h
+  exact Sum.inl.inj ((coherentRealizationJoinObjectEquiv X Δ[0]).injective h)
+
+private theorem degreeJoinInl_full (X : SSet.{u}) (d : SimplexCategoryᵒᵖ) :
+    ((degreeEvaluation d).map (coherentRealization.map (coneBaseInclusion X))).toFunctor.Full where
+  map_surjective {x y} := by
+    have h := (coherentRealizationJoinFull X (Δ[0] : SSet.{u})).1 x y
+    rw [NatTrans.isIso_iff_isIso_app] at h
+    exact ((isIso_iff_bijective _).mp (h d)).2
+
+private theorem degreeJoinInl_closed (X : SSet.{u}) (d : SimplexCategoryᵒᵖ)
+    {x y : degreeCat (coherentRealization.obj (nerveJoin X Δ[0])) d} (f : x ⟶ y)
+    (hy : y ∈ Set.range ((degreeEvaluation d).map (coherentRealization.map (coneBaseInclusion X))).toFunctor.obj) :
+    x ∈ Set.range ((degreeEvaluation d).map (coherentRealization.map (coneBaseInclusion X))).toFunctor.obj := by
+  obtain ⟨y, rfl⟩ := hy
+  obtain ⟨x | x, rfl⟩ := (coherentRealizationJoinObjectEquiv X (Δ[0] : SSet.{u})).surjective x
+  · exact ⟨x, rfl⟩
+  · let empty : SSet.{u} := (⊥ : (𝟙_ SSet.{u}).Subcomplex)
+    exact ((coherentRealizationJoinBackward X (Δ[0] : SSet.{u}) x y).to empty |>.app d f).property.elim
+
+private theorem degreeJoinApex_not_old (X : SSet.{u}) (d : SimplexCategoryᵒᵖ) :
+    (coherentRealization.map (LeanFormalizations.Quasicategories.simplicialJoinInr X (Δ[0] : SSet.{u}))).obj
+      realizedPoint ∉ Set.range ((degreeEvaluation d).map (coherentRealization.map (coneBaseInclusion X))).toFunctor.obj := by
+  rintro ⟨x, hx⟩
+  have he : Sum.inl x = Sum.inr realizedPoint := (coherentRealizationJoinObjectEquiv X Δ[0]).injective hx
+  cases he
+
+private def degreeOrdinalZero_initial (n : ℕ) (d : SimplexCategoryᵒᵖ) :
+    IsInitial (show degreeCat (discreteOrdinal (ULift.{u} (Fin (n + 1)))) d from ULift.up 0) := by
+  refine IsInitial.ofUniqueHom (fun j ↦ @homOfLE (ULift.{u} (Fin (n + 1))) _ _ _ (Fin.zero_le j.down)) ?_
+  intro j f
+  exact (discreteOrdinalHomSubsingleton (ULift.up 0) j d).elim _ _
+
+private theorem degreeFromPoint_constant (d : SimplexCategoryᵒᵖ) {C : Cat.{u, u}}
+    (F : degreeCat (coherentRealization.obj (Δ[0] : SSet.{u})) d ⥤ C) :
+    F = (CategoryTheory.Functor.const _).obj (F.obj realizedPoint) := by
+  refine CategoryTheory.Functor.ext (fun x ↦ congrArg F.obj (realizedPoint_unique x)) ?_
+  intro x y f
+  obtain rfl := realizedPoint_unique x
+  obtain rfl := realizedPoint_unique y
+  have e : f = 𝟙 (show degreeCat (coherentRealization.obj (Δ[0] : SSet.{u})) d from realizedPoint) :=
+    (realizedPointHom_unique realizedPoint realizedPoint d).elim _ _
+  rw [e, F.map_id]
+  simp only [CategoryTheory.Functor.const_obj_map, eqToHom_refl, Category.id_comp, Category.comp_id]
+
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem ordinalPointCollapse_degree_bijective {n : ℕ} {X : SSet.{u}} (p : X ⟶ Δ[n])
+    (d : SimplexCategoryᵒᵖ) :
+    Function.Bijective (((ordinalPointCollapse p).map (ordinalStraighteningVertex p 0) (ordinalStraighteningApex p)).app d) := by
+  let D := degreeEvaluation.{u} d
+  let f := coherentRealization.map (coneBaseInclusion X)
+  let g := ordinalBase p
+  let i := pushout.inl f g
+  let j := pushout.inr f g
+  let t := SSet.stdSimplex.isTerminalObj₀.from X
+  let b₀ := coherentRealization.map (pushout.inl (coneBaseInclusion X) t)
+  let t₀ := coherentRealization.map (rightMappingConeSource X)
+  let k := ordinalPointFunctor n
+  have hP := (IsPushout.of_hasPushout f g).map D
+  have hQ : IsPushout (D.map f) (D.map g ≫ D.map k) (D.map b₀) (D.map t₀) := by
+    rw [← D.map_comp, ordinalPointFunctor_base]
+    exact (IsPushout.of_hasPushout (coneBaseInclusion X) t).map (coherentRealization ⋙ D)
+  have hB : D.map i ≫ D.map (ordinalPointCollapse p) = D.map b₀ := by
+    rw [← D.map_comp]
+    exact congrArg D.map (ordinalPointCollapse_inl p)
+  have hE : D.map j ≫ D.map (ordinalPointCollapse p) = D.map k ≫ D.map t₀ := by
+    rw [← D.map_comp, ← D.map_comp]
+    exact congrArg D.map (ordinalPointCollapse_inr p)
+  exact OrdinalConeCollapse.initialCollapseBijective hP hQ hB hE realizedPoint
+    (degreeFromPoint_constant d (D.map t₀).toFunctor) (degreeJoinInl_injective X d) (degreeJoinInl_full X d)
+    (degreeJoinInl_closed X d) (degreeOrdinalZero_initial n d) _ (degreeJoinApex_not_old X d)
+
+private def ordinalPointCollapseValue {n : ℕ} {X : SSet.{u}} (p : X ⟶ Δ[n]) :
+    ordinalStraightening p 0 ⟶ pointBaseStraightening X :=
+  homMap (ordinalPointCollapse p) (ordinalPointCollapse_vertex p 0) (ordinalPointCollapse_apex p)
+
+private theorem isIso_ordinalPointCollapseValue {n : ℕ} {X : SSet.{u}} (p : X ⟶ Δ[n]) :
+    IsIso (ordinalPointCollapseValue p) := by
+  have h : IsIso ((ordinalPointCollapse p).map (ordinalStraighteningVertex p 0) (ordinalStraighteningApex p)) := by
+    rw [NatTrans.isIso_iff_isIso_app]
+    intro d
+    exact (isIso_iff_bijective _).mpr (ordinalPointCollapse_degree_bijective p d)
+  unfold ordinalPointCollapseValue homMap
+  infer_instance
+
+/-- For an arbitrary simplicial set over `Δ[n]`, the actual straightening value
+at `r` is the Q-realization of its literal pullback to the final face beginning
+at `r`. The opposite ordinal indexes the same value by `n-r`. -/
+def ordinalStraighteningEvaluationIso {n : ℕ} {X : SSet.{u}} (p : X ⟶ Δ[n]) (r : Fin (n + 1)) :
+    rightMappingRealization.obj (pullback p (ordinalFinalFace r)) ≅ ordinalStraightening p r := by
+  let := isIso_ordinalPointCollapseValue (ordinalUpperProjection p r)
+  let := isIso_ordinalStraighteningCutMap p r
+  exact pointBaseStraighteningIso _ ≪≫ (asIso (ordinalPointCollapseValue (ordinalUpperProjection p r))).symm ≪≫
+    asIso (ordinalStraighteningCutMap p r)
+
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem ordinalStraighteningInclusion_vertex {n m : ℕ} {X Y : SSet.{u}} {p : X ⟶ Δ[n]} {q : Y ⟶ Δ[m]}
+    (f : Y ⟶ X) (g : ⦋m⦌ ⟶ ⦋n⦌) (h : f ≫ p = q ≫ SSet.stdSimplex.map g) (r : Fin (m + 1)) :
+    (ordinalStraighteningInclusion f g h).obj (ordinalStraighteningVertex q r) =
+      ordinalStraighteningVertex p (g.toOrderHom r) := by
+  change (pushout.inr (coherentRealization.map (coneBaseInclusion Y)) (ordinalBase q) ≫
+    ordinalStraighteningInclusion f g h).obj (ULift.up r) = _
+  rw [ordinalStraighteningInclusion_inr]
+  exact congrArg (pushout.inr (coherentRealization.map (coneBaseInclusion X)) (ordinalBase p)).obj
+    (discreteOrdinalMap_obj g (ULift.up r))
+
+private def ordinalStraighteningMarkedMap {n m : ℕ} {X Y : SSet.{u}} {p : X ⟶ Δ[n]} {q : Y ⟶ Δ[m]}
+    (f : Y ⟶ X) (g : ⦋m⦌ ⟶ ⦋n⦌) (h : f ≫ p = q ≫ SSet.stdSimplex.map g) (r : Fin (m + 1)) :
+    ordinalStraightening q r ⟶ ordinalStraightening p (g.toOrderHom r) :=
+  homMap (ordinalStraighteningInclusion f g h) (ordinalStraighteningInclusion_vertex f g h r)
+    (ordinalStraighteningInclusion_apex f g h)
+
+private theorem discreteOrdinalMap_comp {a b c : SimplexCategory} (f : a ⟶ b) (g : b ⟶ c) :
+    discreteOrdinalMap.{u} (f ≫ g) = discreteOrdinalMap f ≫ discreteOrdinalMap g := by
+  apply discreteOrdinal_hom_ext (J := ULift.{u} (Fin (c.len + 1)))
+  intro x
+  change (discreteOrdinalMap (f ≫ g)).obj x = (discreteOrdinalMap g).obj ((discreteOrdinalMap f).obj x)
+  rw [discreteOrdinalMap_obj, discreteOrdinalMap_obj, discreteOrdinalMap_obj]
+  rfl
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem ordinalStraighteningInclusion_comp {n m k : ℕ} {X Y Z : SSet.{u}}
+    {p : X ⟶ Δ[n]} {q : Y ⟶ Δ[m]} {s : Z ⟶ Δ[k]}
+    (f : Z ⟶ Y) (g : Y ⟶ X) (a : ⦋k⦌ ⟶ ⦋m⦌) (b : ⦋m⦌ ⟶ ⦋n⦌)
+    (ha : f ≫ q = s ≫ SSet.stdSimplex.map a) (hb : g ≫ p = q ≫ SSet.stdSimplex.map b)
+    (hc : (f ≫ g) ≫ p = s ≫ SSet.stdSimplex.map (a ≫ b)) :
+    ordinalStraighteningInclusion f a ha ≫ ordinalStraighteningInclusion g b hb =
+      ordinalStraighteningInclusion (f ≫ g) (a ≫ b) hc := by
+  apply pushout.hom_ext
+  · rw [← Category.assoc, ordinalStraighteningInclusion_inl, Category.assoc, ordinalStraighteningInclusion_inl,
+      ordinalStraighteningInclusion_inl, ← Category.assoc, ← coherentRealization.map_comp, simplicialJoinMapLeft_comp]
+  · rw [← Category.assoc, ordinalStraighteningInclusion_inr, Category.assoc, ordinalStraighteningInclusion_inr,
+      ordinalStraighteningInclusion_inr, discreteOrdinalMap_comp, Category.assoc]
+
+private theorem ordinalStraighteningMarkedMap_comp {n m k : ℕ} {X Y Z : SSet.{u}}
+    {p : X ⟶ Δ[n]} {q : Y ⟶ Δ[m]} {s : Z ⟶ Δ[k]}
+    (f : Z ⟶ Y) (g : Y ⟶ X) (a : ⦋k⦌ ⟶ ⦋m⦌) (b : ⦋m⦌ ⟶ ⦋n⦌)
+    (ha : f ≫ q = s ≫ SSet.stdSimplex.map a) (hb : g ≫ p = q ≫ SSet.stdSimplex.map b)
+    (hc : (f ≫ g) ≫ p = s ≫ SSet.stdSimplex.map (a ≫ b)) (r : Fin (k + 1)) :
+    ordinalStraighteningMarkedMap f a ha r ≫ ordinalStraighteningMarkedMap g b hb (a.toOrderHom r) =
+      ordinalStraighteningMarkedMap (f ≫ g) (a ≫ b) hc r :=
+  homMap_comp (ordinalStraighteningInclusion_comp f g a b ha hb hc) _ _ _ _ _ _
+
+open LeanFormalizations.Quasicategories (rightMappingConeMap rightMappingCone_inl_map rightMappingConeSource_map)
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem ordinalPointCollapse_naturality {n m : ℕ} {X Y : SSet.{u}} {p : X ⟶ Δ[n]} {q : Y ⟶ Δ[m]}
+    (f : Y ⟶ X) (g : ⦋m⦌ ⟶ ⦋n⦌) (h : f ≫ p = q ≫ SSet.stdSimplex.map g) :
+    ordinalStraighteningInclusion f g h ≫ ordinalPointCollapse p =
+      ordinalPointCollapse q ≫ coherentRealization.map (rightMappingConeMap f) := by
+  apply pushout.hom_ext
+  · rw [← Category.assoc, ordinalStraighteningInclusion_inl, Category.assoc, ordinalPointCollapse_inl,
+      ← Category.assoc, ordinalPointCollapse_inl, ← coherentRealization.map_comp, ← coherentRealization.map_comp,
+      rightMappingCone_inl_map]
+  · rw [← Category.assoc, ordinalStraighteningInclusion_inr, Category.assoc, ordinalPointCollapse_inr,
+      ← Category.assoc (pushout.inr (coherentRealization.map (coneBaseInclusion Y)) (ordinalBase q)),
+      ordinalPointCollapse_inr, Category.assoc, ← coherentRealization.map_comp,
+      rightMappingConeSource_map, ← Category.assoc]
+    exact congrArg (fun F ↦ F ≫ coherentRealization.map (rightMappingConeSource X)) (realizedPointMap_ext _ _)
+
+
+private def ordinalInitialMap {n m : ℕ} {X Y : SSet.{u}} {p : X ⟶ Δ[n]} {q : Y ⟶ Δ[m]}
+    (f : Y ⟶ X) (g : ⦋m⦌ ⟶ ⦋n⦌) (h : f ≫ p = q ≫ SSet.stdSimplex.map g) (h₀ : g.toOrderHom 0 = 0) :
+    ordinalStraightening q 0 ⟶ ordinalStraightening p 0 :=
+  homMap (ordinalStraighteningInclusion f g h)
+    ((ordinalStraighteningInclusion_vertex f g h 0).trans (congrArg (ordinalStraighteningVertex p) h₀))
+    (ordinalStraighteningInclusion_apex f g h)
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem ordinalPointCollapseValue_naturality {n m : ℕ} {X Y : SSet.{u}} {p : X ⟶ Δ[n]} {q : Y ⟶ Δ[m]}
+    (f : Y ⟶ X) (g : ⦋m⦌ ⟶ ⦋n⦌) (h : f ≫ p = q ≫ SSet.stdSimplex.map g) (h₀ : g.toOrderHom 0 = 0) :
+    ordinalInitialMap f g h h₀ ≫ ordinalPointCollapseValue p =
+      ordinalPointCollapseValue q ≫ pointBaseStraighteningMap f := by
+  let R := coherentRealization.{u}
+  let v := coherentRealizationObjectsIso.{u}
+  have hx : (R.map (rightMappingConeMap f)).obj (vertex R v (pointBaseSource Y)) = vertex R v (pointBaseSource X) :=
+    (vertex_map R v _ _).trans (congrArg (vertex R v) (pointBaseConeMap_source f))
+  have hy : (R.map (rightMappingConeMap f)).obj (vertex R v (pointBaseTarget Y)) = vertex R v (pointBaseTarget X) :=
+    (vertex_map R v _ _).trans (congrArg (vertex R v) (pointBaseConeMap_target f))
+  let K := ordinalPointCollapse q ≫ R.map (rightMappingConeMap f)
+  have hx' : K.obj (ordinalStraighteningVertex q 0) = vertex R v (pointBaseSource X) :=
+    (congrArg (R.map (rightMappingConeMap f)).obj (ordinalPointCollapse_vertex q 0)).trans hx
+  have hy' : K.obj (ordinalStraighteningApex q) = vertex R v (pointBaseTarget X) :=
+    (congrArg (R.map (rightMappingConeMap f)).obj (ordinalPointCollapse_apex q)).trans hy
+  unfold ordinalInitialMap ordinalPointCollapseValue pointBaseStraighteningMap
+    LeanFormalizations.Quasicategories.RightMappingComparison.realizedHomMap
+  exact (homMap_comp (ordinalPointCollapse_naturality f g h) _ _ _ _ hx' hy').trans
+    (homMap_comp rfl _ _ hx hy hx' hy').symm
+
+private def ordinalInitialComparison {n : ℕ} {X : SSet.{u}} (p : X ⟶ Δ[n]) :
+    rightMappingRealization.obj X ≅ ordinalStraightening p 0 := by
+  let := isIso_ordinalPointCollapseValue p
+  exact pointBaseStraighteningIso X ≪≫ (asIso (ordinalPointCollapseValue p)).symm
+
+private theorem ordinalInitialComparison_naturality {n m : ℕ} {X Y : SSet.{u}} {p : X ⟶ Δ[n]} {q : Y ⟶ Δ[m]}
+    (f : Y ⟶ X) (g : ⦋m⦌ ⟶ ⦋n⦌) (h : f ≫ p = q ≫ SSet.stdSimplex.map g) (h₀ : g.toOrderHom 0 = 0) :
+    rightMappingRealization.map f ≫ (ordinalInitialComparison p).hom =
+      (ordinalInitialComparison q).hom ≫ ordinalInitialMap f g h h₀ := by
+  let := isIso_ordinalPointCollapseValue p
+  let := isIso_ordinalPointCollapseValue q
+  apply (cancel_mono (ordinalPointCollapseValue p)).mp
+  change (rightMappingRealization.map f ≫ pointBaseStraighteningComparison X ≫ inv (ordinalPointCollapseValue p)) ≫
+      ordinalPointCollapseValue p =
+    ((pointBaseStraighteningComparison Y ≫ inv (ordinalPointCollapseValue q)) ≫ ordinalInitialMap f g h h₀) ≫
+      ordinalPointCollapseValue p
+  simp only [Category.assoc, IsIso.inv_hom_id, Category.comp_id]
+  rw [ordinalPointCollapseValue_naturality, IsIso.inv_hom_id_assoc, pointBaseStraighteningComparison_naturality]
+
+/-- The map on the literal final-face pullbacks induced by a map over the ordinal. -/
+def ordinalFinalFaceTotalMap {n : ℕ} {X Y : SSet.{u}} {p : X ⟶ Δ[n]} {q : Y ⟶ Δ[n]}
+    (f : X ⟶ Y) (h : f ≫ q = p) (r : Fin (n + 1)) :
+    pullback p (ordinalFinalFace r) ⟶ pullback q (ordinalFinalFace r) :=
+  pullback.lift (pullback.fst p (ordinalFinalFace r) ≫ f) (ordinalUpperProjection p r)
+    (by rw [Category.assoc, h, pullback.condition])
+
+private theorem ordinalFinalFaceTotalMap_over {n : ℕ} {X Y : SSet.{u}} {p : X ⟶ Δ[n]} {q : Y ⟶ Δ[n]}
+    (f : X ⟶ Y) (h : f ≫ q = p) (r : Fin (n + 1)) :
+    ordinalFinalFaceTotalMap f h r ≫ ordinalUpperProjection q r =
+      ordinalUpperProjection p r ≫ SSet.stdSimplex.map (𝟙 ⦋n - r.val⦌) := by
+  rw [CategoryTheory.Functor.map_id, Category.comp_id]
+  exact pullback.lift_snd _ _ _
+
+private theorem ordinalOverMap_equation {n : ℕ} {X Y : SSet.{u}} {p : X ⟶ Δ[n]} {q : Y ⟶ Δ[n]}
+    (f : X ⟶ Y) (h : f ≫ q = p) : f ≫ q = p ≫ SSet.stdSimplex.map (𝟙 ⦋n⦌) := by
+  rwa [CategoryTheory.Functor.map_id, Category.comp_id]
+
+/-- The map on the actual straightening Hom induced by a map over the fixed ordinal. -/
+def ordinalStraighteningValueMap {n : ℕ} {X Y : SSet.{u}} {p : X ⟶ Δ[n]} {q : Y ⟶ Δ[n]}
+    (f : X ⟶ Y) (h : f ≫ q = p) (r : Fin (n + 1)) : ordinalStraightening p r ⟶ ordinalStraightening q r :=
+  ordinalStraighteningMarkedMap f (𝟙 ⦋n⦌) (ordinalOverMap_equation f h) r
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem ordinalStraighteningCutMap_naturality {n : ℕ} {X Y : SSet.{u}} {p : X ⟶ Δ[n]} {q : Y ⟶ Δ[n]}
+    (f : X ⟶ Y) (h : f ≫ q = p) (r : Fin (n + 1)) :
+    ordinalInitialMap (ordinalFinalFaceTotalMap f h r) (𝟙 ⦋n - r.val⦌) (ordinalFinalFaceTotalMap_over f h r) rfl ≫
+      ordinalStraighteningCutMap q r = ordinalStraighteningCutMap p r ≫ ordinalStraighteningValueMap f h r := by
+  let z := ordinalUpperProjection p r
+  let j := ordinalFinalFaceOperator r
+  let g := ordinalFinalFaceTotalMap f h r
+  let l := pullback.fst p (ordinalFinalFace r)
+  let m := pullback.fst q (ordinalFinalFace r)
+  have hl : g ≫ m = l ≫ f := pullback.lift_fst _ _ _
+  let a := ordinalStraighteningInclusion g (𝟙 ⦋n - r.val⦌) (ordinalFinalFaceTotalMap_over f h r)
+  let b := ordinalStraighteningInclusion f (𝟙 ⦋n⦌) (ordinalOverMap_equation f h)
+  let K := ordinalStraighteningCutInclusion p r ≫ b
+  have hk : a ≫ ordinalStraighteningCutInclusion q r = K := by
+    have hs : (l ≫ f) ≫ q = z ≫ SSet.stdSimplex.map j := by
+      rw [Category.assoc, h]
+      exact pullback.condition
+    have hs₁ : (g ≫ m) ≫ q = z ≫ SSet.stdSimplex.map (𝟙 ⦋n - r.val⦌ ≫ j) := by rw [hl, Category.id_comp]; exact hs
+    have hs₂ : (l ≫ f) ≫ q = z ≫ SSet.stdSimplex.map (j ≫ 𝟙 ⦋n⦌) := by rw [Category.comp_id]; exact hs
+    rw [show a ≫ ordinalStraighteningCutInclusion q r = _ from
+      ordinalStraighteningInclusion_comp g m _ j (ordinalFinalFaceTotalMap_over f h r) pullback.condition hs₁]
+    refine Eq.trans ?_ (ordinalStraighteningInclusion_comp l f j _ pullback.condition (ordinalOverMap_equation f h) hs₂).symm
+    congr 1
+  have hx : K.obj (ordinalStraighteningVertex z 0) = ordinalStraighteningVertex q r :=
+    (congrArg b.obj (ordinalStraighteningCutInclusion_vertex p r)).trans
+      (ordinalStraighteningInclusion_vertex f _ (ordinalOverMap_equation f h) r)
+  have hy : K.obj (ordinalStraighteningApex z) = ordinalStraighteningApex q :=
+    (congrArg b.obj (ordinalStraighteningInclusion_apex _ _ _)).trans (ordinalStraighteningInclusion_apex f _ _)
+  unfold ordinalInitialMap ordinalStraighteningCutMap ordinalStraighteningValueMap ordinalStraighteningMarkedMap
+  exact (homMap_comp hk _ _ _ _ hx hy).trans (homMap_comp rfl _ _ _ _ hx hy).symm
+
+/-- The ordinal evaluation isomorphism is natural on the actual maps over the base. -/
+theorem ordinalStraighteningEvaluationIso_naturality {n : ℕ} {X Y : SSet.{u}} {p : X ⟶ Δ[n]} {q : Y ⟶ Δ[n]}
+    (f : X ⟶ Y) (h : f ≫ q = p) (r : Fin (n + 1)) :
+    rightMappingRealization.map (ordinalFinalFaceTotalMap f h r) ≫ (ordinalStraighteningEvaluationIso q r).hom =
+      (ordinalStraighteningEvaluationIso p r).hom ≫ ordinalStraighteningValueMap f h r := by
+  let g := ordinalFinalFaceTotalMap f h r
+  let z := ordinalUpperProjection p r
+  let w := ordinalUpperProjection q r
+  change rightMappingRealization.map g ≫ (ordinalInitialComparison w).hom ≫ ordinalStraighteningCutMap q r =
+    ((ordinalInitialComparison z).hom ≫ ordinalStraighteningCutMap p r) ≫ ordinalStraighteningValueMap f h r
+  rw [← Category.assoc, ordinalInitialComparison_naturality g _ (ordinalFinalFaceTotalMap_over f h r) rfl,
+    Category.assoc, Category.assoc, ordinalStraighteningCutMap_naturality]
+
+
+private theorem stdSimplex_map_vertex {n : ℕ} (r : Fin (n + 1)) :
+    SSet.stdSimplex.{u}.map (SimplexCategory.const ⦋0⦌ ⦋n⦌ r) = SSet.const (SSet.stdSimplex.obj₀Equiv.symm r) := by
+  apply SSet.yonedaEquiv.injective
+  rw [SSet.yonedaEquiv_map, SSet.yonedaEquiv_const]
+  rfl
+
+private theorem ordinalFinalFaceOperator_first {n : ℕ} (r : Fin (n + 1)) :
+    SimplexCategory.const ⦋0⦌ ⦋n - r.val⦌ 0 ≫ ordinalFinalFaceOperator r =
+      SimplexCategory.const ⦋0⦌ ⦋n⦌ r := by
+  ext i : 3
+  apply Fin.ext
+  exact Nat.add_zero _
+
+/-- The first vertex of the specified final face is the original ordinal label `r`. -/
+theorem ordinalFinalFace_firstVertex {n : ℕ} (r : Fin (n + 1)) :
+    simplexFirstVertex (ordinalFinalFace.{u} r) = SSet.const (SSet.stdSimplex.obj₀Equiv.symm r) := by
+  unfold simplexFirstVertex ordinalFinalFace
+  rw [← stdSimplex_map_vertex, ← CategoryTheory.Functor.map_comp, ordinalFinalFaceOperator_first, stdSimplex_map_vertex]
+
+private abbrev ordinalFiber {n : ℕ} {X : SSet.{u}} (p : X ⟶ Δ[n]) (r : Fin (n + 1)) :=
+  pullback p (simplexFirstVertex (ordinalFinalFace r))
+
+private theorem ordinalFiberProjection_comm {n : ℕ} {X : SSet.{u}} (p : X ⟶ Δ[n]) (r : Fin (n + 1)) :
+    pullback.fst p (simplexFirstVertex (ordinalFinalFace r)) ≫ p =
+      pullback.snd p (simplexFirstVertex (ordinalFinalFace r)) ≫
+        SSet.stdSimplex.map (SimplexCategory.const ⦋0⦌ ⦋n⦌ r) := by
+  refine pullback.condition.trans ?_
+  exact congrArg (pullback.snd p (simplexFirstVertex (ordinalFinalFace r)) ≫ ·)
+    ((ordinalFinalFace_firstVertex r).trans (stdSimplex_map_vertex r).symm)
+
+/-- The original marked comparison from the actual fiber at `r`, using the map
+of relative cones from the point base to the original ordinal base. -/
+def ordinalFiberToStraightening {n : ℕ} {X : SSet.{u}} (p : X ⟶ Δ[n]) (r : Fin (n + 1)) :
+    rightMappingRealization.obj (pullback p (simplexFirstVertex (ordinalFinalFace r))) ⟶ ordinalStraightening p r :=
+  (ordinalInitialComparison (pullback.snd p (simplexFirstVertex (ordinalFinalFace r)))).hom ≫
+    ordinalStraighteningMarkedMap (pullback.fst p (simplexFirstVertex (ordinalFinalFace r)))
+      (SimplexCategory.const ⦋0⦌ ⦋n⦌ r) (ordinalFiberProjection_comm p r) 0
+
+private theorem ordinalFiberInclusion_over {n : ℕ} {X : SSet.{u}} (p : X ⟶ Δ[n]) (r : Fin (n + 1)) :
+    firstSimplexFiberInclusion p (ordinalFinalFace r) ≫ ordinalUpperProjection p r =
+      pullback.snd p (simplexFirstVertex (ordinalFinalFace r)) ≫
+        SSet.stdSimplex.map (SimplexCategory.const ⦋0⦌ ⦋n - r.val⦌ 0) := by
+  rw [stdSimplex_map_vertex]
+  exact pullback.lift_snd _ _ _
+
+/-- Under the evaluation isomorphism, the original marked map is Q applied to
+the actual first-fiber inclusion, as used in the proof on IAS pp. 80 and 83. -/
+theorem ordinalFiberToStraightening_eq {n : ℕ} {X : SSet.{u}} (p : X ⟶ Δ[n]) (r : Fin (n + 1)) :
+    rightMappingRealization.map (firstSimplexFiberInclusion p (ordinalFinalFace r)) ≫
+      (ordinalStraighteningEvaluationIso p r).hom = ordinalFiberToStraightening p r := by
+  let f := firstSimplexFiberInclusion p (ordinalFinalFace r)
+  let l := pullback.fst p (ordinalFinalFace r)
+  let z := pullback.snd p (simplexFirstVertex (ordinalFinalFace r))
+  let O := SimplexCategory.const ⦋0⦌ ⦋n - r.val⦌ 0
+  let J := ordinalFinalFaceOperator r
+  have h₁ : f ≫ l = pullback.fst p (simplexFirstVertex (ordinalFinalFace r)) := pullback.lift_fst _ _ _
+  have h₂ : (f ≫ l) ≫ p = z ≫ SSet.stdSimplex.map (O ≫ J) := by
+    rw [h₁, ordinalFinalFaceOperator_first]
+    exact ordinalFiberProjection_comm p r
+  change rightMappingRealization.map f ≫ (ordinalInitialComparison (ordinalUpperProjection p r)).hom ≫
+    ordinalStraighteningCutMap p r = _
+  rw [← Category.assoc, ordinalInitialComparison_naturality f O (ordinalFiberInclusion_over p r) rfl,
+    Category.assoc]
+  unfold ordinalFiberToStraightening
+  congr 1
+  have hcomp := ordinalStraighteningMarkedMap_comp f l O J (ordinalFiberInclusion_over p r)
+    (pullback.condition (f := p) (g := ordinalFinalFace r)) h₂ 0
+  change ordinalInitialMap f O (ordinalFiberInclusion_over p r) rfl ≫ ordinalStraighteningCutMap p r = _
+  have ho : O ≫ J = SimplexCategory.const ⦋0⦌ ⦋n⦌ r := ordinalFinalFaceOperator_first r
+  calc
+    _ = ordinalStraighteningMarkedMap (f ≫ l) (O ≫ J) h₂ 0 := hcomp
+    _ = _ := by
+      congr 1
+
+/-- For a right fibration over an ordinal, the original marked first-fiber
+comparison is a geometric weak equivalence. -/
+theorem ordinalFiberToStraightening_geometricWeakEquivalence {n : ℕ} {X : SSet.{u}} (p : X ⟶ Δ[n])
+    (hp : LeanFormalizations.Quasicategories.rightFibrations p) (r : Fin (n + 1)) :
+    simplicialGeometricWeakEquivalences (ordinalFiberToStraightening p r) := by
+  rw [← ordinalFiberToStraightening_eq]
+  have hf : IsWeakHomotopyEquivalence
+      (toTop.map (rightMappingRealization.map (firstSimplexFiberInclusion p (ordinalFinalFace r)))).hom :=
+    rightMappingRealization_map_firstSimplexFiberInclusion_geometricWeakEquivalence p hp (ordinalFinalFace r)
+  have hIso := isWeakHomotopyEquivalence_of_isIso (toTop.map (ordinalStraighteningEvaluationIso p r).hom)
+  simpa only [simplicialGeometricWeakEquivalences, CategoryTheory.Functor.map_comp, TopCat.hom_comp]
+    using hIso.comp hf
 
 end
 
