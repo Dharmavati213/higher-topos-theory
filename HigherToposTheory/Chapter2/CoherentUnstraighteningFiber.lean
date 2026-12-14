@@ -259,14 +259,16 @@ def coherentRelativeConeMap {Y : SSet.{u}} {p : X ⟶ S} {q : Y ⟶ S}
   rw [← Category.assoc, ← coherentRealization.map_comp, hJoin, coherentRealization.map_comp,
     Category.assoc, pushout.condition, ← Category.assoc, hmap]
 
-private theorem coherentRelativeConeMap_coneLeg {Y : SSet.{u}} {p : X ⟶ S} {q : Y ⟶ S}
+/-- On the free leg, the cone map is induced by the original join map. -/
+theorem coherentRelativeConeMap_coneLeg {Y : SSet.{u}} {p : X ⟶ S} {q : Y ⟶ S}
     (f : X ⟶ Y) (h : f ≫ q = p) (φ : coherentRealization.obj S ⟶ B) :
     pushout.inl (coherentRealization.map (simplicialJoinInl X (Δ[0] : SSet.{u}))) (coherentRealization.map p ≫ φ) ≫
       coherentRelativeConeMap f h φ =
       coherentRealization.map (simplicialJoinBifunctor.map (f ×ₘ 𝟙 (Δ[0] : SSet.{u}))) ≫ pushout.inl _ _ :=
   pushout.inl_desc _ _ _
 
-private theorem coherentRelativeConeMap_base {Y : SSet.{u}} {p : X ⟶ S} {q : Y ⟶ S}
+/-- The cone map preserves the chosen inclusion of the old base. -/
+theorem coherentRelativeConeMap_base {Y : SSet.{u}} {p : X ⟶ S} {q : Y ⟶ S}
     (f : X ⟶ Y) (h : f ≫ q = p) (φ : coherentRealization.obj S ⟶ B) :
     coherentRelativeConeBase p φ ≫ coherentRelativeConeMap f h φ = coherentRelativeConeBase q φ :=
   pushout.inr_desc _ _ _
