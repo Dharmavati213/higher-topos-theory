@@ -5,6 +5,7 @@ public import HigherToposTheory.Chapter2.PointBaseStraightening
 public import HigherToposTheory.Chapter2.RightFibrationSimplexFiber
 import HigherToposTheory.Chapter2.SimplicialJoinSlice
 import LeanFormalizations.Quasicategories.EnrichedJoinExtension
+import LeanFormalizations.Quasicategories.SimplicialJoinStdNaturality
 import Mathlib.CategoryTheory.Adjunction.Unique
 import all HigherToposTheory.Chapter1.CoherentRealization
 
@@ -74,12 +75,15 @@ def coherentRealizationOrdinalAugmentation (n : ℕ) :
       discreteSimplicialCategory (Cat.of (ULift.{u} (Fin (n + 1)))) :=
   (coherentRealizationStdSimplexIso.app ⦋n⦌).hom ≫ thickeningToOrdinal (ULift.{u} (Fin (n + 1)))
 
+private def ordinalFinalFaceOperator {n : ℕ} (r : Fin (n + 1)) : ⦋n - r.val⦌ ⟶ ⦋n⦌ :=
+  SimplexCategory.mkHom {
+    toFun i := ⟨r.val + i.val, by have := i.isLt; have := r.isLt; omega⟩
+    monotone' _ _ h := Nat.add_le_add_left h r.val }
+
 /-- The standard final face whose first vertex is `r`. Its degree is `n - r`. -/
 def ordinalFinalFace {n : ℕ} (r : Fin (n + 1)) :
     (Δ[n - r.val] : SSet.{u}) ⟶ Δ[n] :=
-  SSet.stdSimplex.map (SimplexCategory.mkHom {
-    toFun i := ⟨r.val + i.val, by have := i.isLt; have := r.isLt; omega⟩
-    monotone' _ _ h := Nat.add_le_add_left h r.val })
+  SSet.stdSimplex.map (ordinalFinalFaceOperator r)
 
 private abbrev coneBaseInclusion (X : SSet.{u}) :=
   LeanFormalizations.Quasicategories.simplicialJoinInl X (Δ[0] : SSet.{u})
@@ -859,6 +863,635 @@ private theorem ordinalAugmentation_mate (n : ℕ) :
     ((coherentRealizationAdjunction.homEquiv (Δ[n] : SSet.{u}) _ (coherentRealizationOrdinalAugmentation n)).app d z)).obj i = _
   rw [h]
   exact thickeningToOrdinal_obj _ _
+
+private abbrev ordinalIndex {n : ℕ} (r : Fin (n + 1)) : ULift.{u} (Fin (n + 1)) := ULift.up r
+
+private def upperOrdinalOrderIso {n : ℕ} (r : Fin (n + 1)) :
+    ULift.{u} (Fin (n - r.val + 1)) ≃o upperOrdinal (ordinalIndex.{u} r) where
+  toFun j := ⟨⟨⟨r.val + j.down.val, by have := j.down.isLt; have := r.isLt; omega⟩⟩,
+    Nat.le_add_right _ _⟩
+  invFun j := ⟨⟨j.val.down.val - r.val, by have := j.val.down.isLt; omega⟩⟩
+  left_inv j := by ext; simp
+  right_inv j := by
+    apply Subtype.ext
+    apply ULift.ext
+    apply Fin.ext
+    have hj : r.val ≤ j.val.down.val := j.property
+    dsimp
+    omega
+  map_rel_iff' := by
+    intro i j
+    change r.val + i.down.val ≤ r.val + j.down.val ↔ i.down.val ≤ j.down.val
+    omega
+
+private def orderIsoCat {J K : Type u} [LinearOrder J] [LinearOrder K] (e : J ≃o K) : Cat.of J ≅ Cat.of K :=
+  Cat.isoOfEquiv e.equivalence e.left_inv e.right_inv
+    (fun _ ↦ (Preorder.subsingleton_hom (α := J) _ _).elim _ _)
+    (fun _ ↦ (Preorder.subsingleton_hom (α := K) _ _).elim _ _)
+
+private def upperOrdinalStdIso {n : ℕ} (r : Fin (n + 1)) :
+    (Δ[n - r.val] : SSet.{u}) ≅ smallNerve.obj (discreteOrdinal (upperOrdinal (ordinalIndex.{u} r))) :=
+  let e := orderIsoCat (J := ULift.{u} (Fin (n - r.val + 1)))
+    (K := upperOrdinal (ordinalIndex.{u} r)) (upperOrdinalOrderIso r)
+  SSet.stdSimplex.isoNerve (n - r.val) ≪≫ nerveFunctor.mapIso e ≪≫
+    (discreteOrdinalNerveIso (upperOrdinal (ordinalIndex.{u} r))).symm
+
+private theorem upperOrdinalStdIso_comp_inclusion {n : ℕ} (r : Fin (n + 1)) :
+    (upperOrdinalStdIso.{u} r).hom ≫ smallNerve.map (upperOrdinalInclusion (ordinalIndex r)) =
+      ordinalFinalFace.{u} r ≫ (SSet.stdSimplex.isoNerve n).hom ≫ (discreteOrdinalNerveIso _).inv := by
+  let J := ULift.{u} (Fin (n + 1))
+  let U := upperOrdinal (ordinalIndex.{u} r)
+  let i : U ⥤ J := (show Monotone (fun t : U ↦ (t.val : J)) from fun _ _ h ↦ h).functor
+  let e : nerve (ULift.{u} (Fin (n - r.val + 1))) ⟶ nerve U :=
+    (nerveFunctor.mapIso (orderIsoCat (upperOrdinalOrderIso.{u} r))).hom
+  apply (cancel_mono (discreteOrdinalNerveIso J).hom).mp
+  have h := discreteOrdinalNerveIso_naturality i
+  change smallNerve.map (upperOrdinalInclusion (ordinalIndex r)) ≫ (discreteOrdinalNerveIso J).hom =
+    (discreteOrdinalNerveIso U).hom ≫ nerveMap i at h
+  rw [Category.assoc, h, ← Category.assoc]
+  change (((SSet.stdSimplex.isoNerve (n - r.val)).hom ≫ e ≫ (discreteOrdinalNerveIso U).inv) ≫
+      (discreteOrdinalNerveIso U).hom) ≫ nerveMap i =
+    (ordinalFinalFace r ≫ (SSet.stdSimplex.isoNerve n).hom ≫ (discreteOrdinalNerveIso J).inv) ≫
+      (discreteOrdinalNerveIso J).hom
+  simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id]
+  apply NatTrans.ext
+  funext d
+  apply ConcreteCategory.hom_ext
+  intro x
+  apply nerve.ext_of_isThin
+  rfl
+
+private theorem discreteOrdinal_hom_ext {A : SmallSimplicialCategory.{u}} {J : Type u} [LinearOrder J]
+    {f g : A ⟶ discreteOrdinal J} (h : ∀ x, f.obj x = g.obj x) : f = g := by
+  refine EnrichedFunctor.ext _ h fun x y ↦ ?_
+  ext d : 2
+  ext t
+  exact (discreteOrdinalHomSubsingleton (g.obj x) (g.obj y) d).elim _ _
+
+private abbrev discreteOrdinalMap {a b : SimplexCategory} (f : a ⟶ b) :
+    discreteOrdinal (ULift.{u} (Fin (a.len + 1))) ⟶ discreteOrdinal (ULift.{u} (Fin (b.len + 1))) :=
+  discreteSimplicialMap f.toOrderHom.uliftMap.monotone.functor.toCatHom
+
+private theorem discreteOrdinalMap_obj {a b : SimplexCategory} (f : a ⟶ b)
+    (x : discreteOrdinal (ULift.{u} (Fin (a.len + 1)))) : (discreteOrdinalMap f).obj x = f.toOrderHom.uliftMap x :=
+  discreteSimplicialMap_obj _ x
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem coherentRealizationOrdinalAugmentation_naturality {m n : ℕ} (f : ⦋m⦌ ⟶ ⦋n⦌) :
+    coherentRealization.{u}.map (SSet.stdSimplex.map f) ≫ coherentRealizationOrdinalAugmentation n =
+      coherentRealizationOrdinalAugmentation m ≫ discreteOrdinalMap f := by
+  have h := coherentRealizationStdSimplexIso.hom.naturality f
+  change coherentRealization.map (SSet.stdSimplex.map f) ≫ (coherentRealizationStdSimplexIso.app ⦋n⦌).hom =
+    (coherentRealizationStdSimplexIso.app ⦋m⦌).hom ≫ cosimplicialThickening.map f at h
+  rw [coherentRealizationOrdinalAugmentation, coherentRealizationOrdinalAugmentation, ← Category.assoc, h,
+    Category.assoc, Category.assoc]
+  congr 1
+  apply discreteOrdinal_hom_ext (J := ULift.{u} (Fin (n + 1)))
+  intro x
+  change (thickeningToOrdinal _).obj ((cosimplicialThickening.map f).obj x) =
+    (discreteOrdinalMap f).obj ((thickeningToOrdinal _).obj x)
+  rw [discreteOrdinalMap_obj, thickeningToOrdinal_obj, thickeningToOrdinal_obj]
+  rfl
+
+private abbrev ordinalOldInclusion (n : ℕ) := discreteOrdinalMap (inl' ⦋n⦌ ⦋0⦌)
+
+private def ordinalConeSimplex {n : ℕ} {X : SSet.{u}} (p : X ⟶ Δ[n]) :
+    nerveJoin X Δ[0] ⟶ Δ[n + 1] :=
+  simplicialJoinMapLeft Δ[0] p ≫ (LeanFormalizations.Quasicategories.simplicialJoinStdIso n 0).hom
+
+private def ordinalConeProjection {n : ℕ} {X : SSet.{u}} (p : X ⟶ Δ[n]) :=
+  coherentRealization.map (ordinalConeSimplex p) ≫ coherentRealizationOrdinalAugmentation (n + 1)
+
+private theorem ordinalConeProjection_inl {n : ℕ} {X : SSet.{u}} (p : X ⟶ Δ[n]) :
+    coherentRealization.map (coneBaseInclusion X) ≫ ordinalConeProjection p = ordinalBase p ≫ ordinalOldInclusion n := by
+  have h : coneBaseInclusion X ≫ ordinalConeSimplex p = p ≫ SSet.stdSimplex.map (inl' ⦋n⦌ ⦋0⦌) := by
+    rw [ordinalConeSimplex, ← Category.assoc, LeanFormalizations.Quasicategories.simplicialJoinInl_naturality,
+      Category.assoc, LeanFormalizations.Quasicategories.simplicialJoinStdIso_inl]
+  have haug : coherentRealization.map (SSet.stdSimplex.map (inl' ⦋n⦌ ⦋0⦌)) ≫
+      coherentRealizationOrdinalAugmentation (n + 1) =
+    coherentRealizationOrdinalAugmentation n ≫ ordinalOldInclusion n :=
+    coherentRealizationOrdinalAugmentation_naturality _
+  calc
+    _ = coherentRealization.map (coneBaseInclusion X ≫ ordinalConeSimplex p) ≫
+      coherentRealizationOrdinalAugmentation (n + 1) := by
+      rw [CategoryTheory.Functor.map_comp, Category.assoc]
+      rfl
+    _ = _ := by rw [h, CategoryTheory.Functor.map_comp, Category.assoc, haug, ← Category.assoc]
+
+private def ordinalRelativeProjection {n : ℕ} {X : SSet.{u}} (p : X ⟶ Δ[n]) :
+    ordinalStraighteningCategory p ⟶ discreteOrdinal (ULift.{u} (Fin (n + 2))) :=
+  pushout.desc (ordinalConeProjection p) (ordinalOldInclusion n) (ordinalConeProjection_inl p)
+
+
+private abbrev ordinalLower {n : ℕ} (r : Fin (n + 1)) := discreteOrdinal (lowerOrdinal (ordinalIndex.{u} r))
+
+private abbrev ordinalUpper {n : ℕ} (r : Fin (n + 1)) := discreteOrdinal (upperOrdinal (ordinalIndex.{u} r))
+
+private def ordinalSplitNerveIso {n : ℕ} (r : Fin (n + 1)) :
+    nerveJoin (smallNerve.obj (ordinalLower.{u} r)) (smallNerve.obj (ordinalUpper.{u} r)) ≅ (Δ[n] : SSet.{u}) :=
+  (bundledNerveJoinIso (ordinalLower r) (ordinalUpper r)).symm ≪≫
+    smallNerve.mapIso (ordinalBlocksIso (ordinalIndex r)) ≪≫
+    discreteOrdinalNerveIso _ ≪≫ (SSet.stdSimplex.isoNerve n).symm
+
+private theorem ordinalBlocksIso_right {J : Type u} [LinearOrder J] (r : J) :
+    simplicialCategoryJoinInr (discreteOrdinal (lowerOrdinal r)) (discreteOrdinal (upperOrdinal r)) ≫
+      (ordinalBlocksIso r).hom = upperOrdinalInclusion r := by
+  apply discreteOrdinal_hom_ext (J := J)
+  exact fun x ↦ (ordinalBlocksComparison_right r x).trans (upperOrdinalInclusion_obj r x).symm
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem ordinalSplitNerveIso_right {n : ℕ} (r : Fin (n + 1)) :
+    (upperOrdinalStdIso.{u} r).hom ≫ nerveJoinRightInclusion (ordinalLower r) (ordinalUpper r) ≫
+      (ordinalSplitNerveIso r).hom = ordinalFinalFace r := by
+  change _ ≫ _ ≫ (bundledNerveJoinIso _ _).inv ≫ smallNerve.map (ordinalBlocksIso _).hom ≫
+    (discreteOrdinalNerveIso _).hom ≫ (SSet.stdSimplex.isoNerve n).inv = _
+  rw [← Category.assoc (nerveJoinRightInclusion _ _) (bundledNerveJoinIso _ _).inv,
+    bundledNerveJoinIso_right, ← smallNerve.map_comp_assoc, ordinalBlocksIso_right, ← Category.assoc,
+    upperOrdinalStdIso_comp_inclusion]
+  simp only [Category.assoc, Iso.inv_hom_id_assoc, Iso.hom_inv_id, Category.comp_id]
+
+private abbrev ordinalSplitBase {n : ℕ} (r : Fin (n + 1)) {X : SSet.{u}} (p : X ⟶ Δ[n]) :=
+  Over.mk (p ≫ (ordinalSplitNerveIso r).inv)
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem ordinalRealizedJoinBase {n : ℕ} (r : Fin (n + 1)) {X : SSet.{u}} (p : X ⟶ Δ[n]) :
+    (realizedJoinBase (ordinalLower r) (ordinalUpper r) (ordinalSplitBase r p)).hom =
+      ordinalBase p ≫ (ordinalBlocksIso (ordinalIndex r)).inv := by
+  let B := ordinalBlocksIso (ordinalIndex.{u} r)
+  let e := (discreteOrdinalNerveIso (ULift.{u} (Fin (n + 1))))
+  let a := coherentRealizationOrdinalAugmentation.{u} n
+  have ha : (coherentRealizationAdjunction.homEquiv _ _ a) = (SSet.stdSimplex.isoNerve n).hom ≫ e.inv := by
+    rw [Iso.eq_comp_inv]
+    exact ordinalAugmentation_mate n
+  apply (coherentRealizationAdjunction.homEquiv X _).injective
+  rw [Adjunction.homEquiv_naturality_right coherentRealizationAdjunction (ordinalBase p) B.inv,
+    Adjunction.homEquiv_naturality_left coherentRealizationAdjunction p a, ha]
+  change coherentRealizationAdjunction.homEquiv X _
+    (coherentRealization.map ((p ≫ (ordinalSplitNerveIso r).inv) ≫ (bundledNerveJoinIso _ _).inv) ≫
+      coherentRealizationAdjunction.counit.app _) = _
+  let t := (p ≫ (ordinalSplitNerveIso r).inv) ≫ (bundledNerveJoinIso (ordinalLower r) (ordinalUpper r)).inv
+  have ht := (coherentRealizationAdjunction.homEquiv X _).apply_symm_apply t
+  rw [Adjunction.homEquiv_counit] at ht
+  change (coherentRealizationAdjunction.homEquiv X _)
+    (coherentRealization.map t ≫ coherentRealizationAdjunction.counit.app _) = _
+  refine ht.trans ?_
+  change (p ≫ ((SSet.stdSimplex.isoNerve n).hom ≫ e.inv ≫ smallNerve.map B.inv ≫
+    (bundledNerveJoinIso _ _).hom)) ≫ (bundledNerveJoinIso _ _).inv = _
+  simp only [Category.assoc, Iso.hom_inv_id, Category.comp_id]
+
+private def realizeOrdinalCut {n : ℕ} (r : Fin (n + 1)) {P X : SSet.{u}} {p : X ⟶ Δ[n]}
+    {l : P ⟶ X} {q : P ⟶ Δ[n - r.val]} (h : IsPullback l q p (ordinalFinalFace r)) :
+    coherentRealization.obj P ≅ rightBlock (realizedJoinBase (ordinalLower r) (ordinalUpper r)
+      (ordinalSplitBase r p)).hom := by
+  let L := ordinalLower.{u} r
+  let R := ordinalUpper.{u} r
+  have hp : IsPullback l (q ≫ (upperOrdinalStdIso r).hom)
+      (ordinalSplitBase r p).hom (nerveJoinRightInclusion L R) := by
+    refine h.of_iso (Iso.refl _) (Iso.refl _) (upperOrdinalStdIso r) (ordinalSplitNerveIso r).symm ?_ ?_ ?_ ?_
+    · simp only [Iso.refl_hom, Category.id_comp, Category.comp_id]
+    · exact (Category.id_comp _).symm
+    · exact (Category.id_comp _).symm
+    · change ordinalFinalFace r ≫ (ordinalSplitNerveIso r).inv = _
+      apply (cancel_mono (ordinalSplitNerveIso r).hom).mp
+      rw [Category.assoc, Iso.inv_hom_id, Category.comp_id, Category.assoc, ordinalSplitNerveIso_right]
+  exact coherentRealization.mapIso hp.isoPullback ≪≫
+    (Over.forget R).mapIso ((coherentRealizationRightBlockIso L R).app (ordinalSplitBase r p))
+
+
+private theorem realizeOrdinalCut_comp_inclusion {n : ℕ} (r : Fin (n + 1)) {P X : SSet.{u}}
+    {p : X ⟶ Δ[n]} {l : P ⟶ X} {q : P ⟶ Δ[n - r.val]} (h : IsPullback l q p (ordinalFinalFace r)) :
+    (realizeOrdinalCut r h).hom ≫ rightBlockInclusion
+      (realizedJoinBase (ordinalLower r) (ordinalUpper r) (ordinalSplitBase r p)).hom =
+      coherentRealization.map l := by
+  unfold realizeOrdinalCut
+  dsimp only [Iso.trans_hom, CategoryTheory.Functor.mapIso_hom]
+  change coherentRealization.map _ ≫
+    ((coherentRealizationRightBlockIso (ordinalLower r) (ordinalUpper r)).hom.app (ordinalSplitBase r p)).left ≫
+      rightBlockInclusion (realizedJoinBase (ordinalLower r) (ordinalUpper r) (ordinalSplitBase r p)).hom = _
+  rw [realizesRightBlockIso_comp_inclusion, ← CategoryTheory.Functor.map_comp,
+    IsPullback.isoPullback_hom_fst]
+
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem isPushout_rightBlock {L R A B C P : SmallSimplicialCategory.{u}}
+    (a : A ⟶ simplicialCategoryJoin L R) (b : B ⟶ simplicialCategoryJoin L R)
+    (c : C ⟶ simplicialCategoryJoin L R) (p : P ⟶ simplicialCategoryJoin L R)
+    {f : A ⟶ B} {g : A ⟶ C} {i : B ⟶ P} {j : C ⟶ P}
+    (hf : f ≫ b = a) (hg : g ≫ c = a) (hi : i ≫ p = b) (hj : j ≫ p = c)
+    (h : IsPushout f g i j) :
+    IsPushout (pullbackBlockMap (simplicialCategoryJoinInr L R) f hf)
+      (pullbackBlockMap (simplicialCategoryJoinInr L R) g hg)
+      (pullbackBlockMap (simplicialCategoryJoinInr L R) i hi)
+      (pullbackBlockMap (simplicialCategoryJoinInr L R) j hj) := by
+  let fa : Over.mk a ⟶ Over.mk b := Over.homMk f hf
+  let ga : Over.mk a ⟶ Over.mk c := Over.homMk g hg
+  let ia : Over.mk b ⟶ Over.mk p := Over.homMk i hi
+  let ja : Over.mk c ⟶ Over.mk p := Over.homMk j hj
+  have ho : IsPushout fa ga ia ja := IsPushout.of_map_of_faithful (Over.forget _) h
+  let := (rightBlockAdjunction L R).leftAdjoint_preservesColimits
+  exact (ho.map (rightBlockFunctor L R)).map (Over.forget R)
+
+
+private abbrev ordinalConeCut {n : ℕ} (r : Fin (n + 1)) : Fin (n + 2) := r.castSucc
+
+private theorem ordinalConeCutLength {n : ℕ} (r : Fin (n + 1)) :
+    n - r.val + 1 = n + 1 - (ordinalConeCut r).val := by
+  change n - r.val + 1 = n + 1 - r.val
+  have := r.isLt
+  omega
+
+private def ordinalConeCutStdIso {n : ℕ} (r : Fin (n + 1)) :
+    nerveJoin (Δ[n - r.val] : SSet.{u}) Δ[0] ≅ Δ[n + 1 - (ordinalConeCut r).val] :=
+  LeanFormalizations.Quasicategories.simplicialJoinStdIso (n - r.val) 0 ≪≫
+    SSet.stdSimplex.mapIso (eqToIso (congrArg SimplexCategory.mk (ordinalConeCutLength r)))
+
+private theorem ordinalConeCutOperator {n : ℕ} (r : Fin (n + 1)) :
+    tensorHomOf (ordinalFinalFaceOperator r) (𝟙 ⦋0⦌) =
+      eqToHom (congrArg SimplexCategory.mk (ordinalConeCutLength r)) ≫
+      ordinalFinalFaceOperator (ordinalConeCut r) := by
+  ext i : 3
+  apply Fin.ext
+  dsimp [tensorHomOf]
+  simp only [SimplexCategory.eqToHom_toOrderHom, SimplexCategory.len_mk, OrderHom.comp_coe, Function.comp_apply,
+    OrderEmbedding.toOrderHom_coe, OrderIso.coe_toOrderEmbedding, Fin.castOrderIso_apply]
+  change (Fin.addCases (motive := fun _ ↦ Fin (n + 1 + 1)) (fun j : Fin (n - r.val + 1) ↦ ((ordinalFinalFaceOperator r).toOrderHom j).castAdd 1)
+    (fun j : Fin 1 ↦ j.natAdd (n + 1)) i).val = r.val + i.val
+  cases i using Fin.addCases with
+  | left j => rw [Fin.addCases_left]; rfl
+  | right j =>
+    have hj : j.val = 0 := by omega
+    simp only [Fin.addCases_right, Fin.val_natAdd]
+    have hr := r.isLt
+    omega
+
+private theorem ordinalConeCutStdIso_comp_inclusion {n : ℕ} (r : Fin (n + 1)) :
+    (ordinalConeCutStdIso.{u} r).hom ≫ ordinalFinalFace (ordinalConeCut r) =
+      simplicialJoinMapLeft Δ[0] (ordinalFinalFace r) ≫
+        (LeanFormalizations.Quasicategories.simplicialJoinStdIso n 0).hom := by
+  let k := ordinalFinalFaceOperator r
+  have h := LeanFormalizations.Quasicategories.simplicialJoinStdIso_naturality.{u} k (𝟙 ⦋0⦌)
+  rw [CategoryTheory.Functor.map_id, ordinalConeCutOperator, CategoryTheory.Functor.map_comp] at h
+  exact (Category.assoc _ _ _).trans h.symm
+
+
+private theorem ordinalConeCut_isPullback {n : ℕ} (r : Fin (n + 1)) {P X : SSet.{u}}
+    {p : X ⟶ Δ[n]} {l : P ⟶ X} {q : P ⟶ Δ[n - r.val]} (h : IsPullback l q p (ordinalFinalFace r)) :
+    IsPullback (simplicialJoinMapLeft Δ[0] l) (simplicialJoinMapLeft Δ[0] q ≫ (ordinalConeCutStdIso r).hom)
+      (ordinalConeSimplex p) (ordinalFinalFace (ordinalConeCut r)) := by
+  refine (isPullback_simplicialJoinMapLeft (Δ[0] : SSet.{u}) h).of_iso (Iso.refl _) (Iso.refl _)
+    (ordinalConeCutStdIso r) (LeanFormalizations.Quasicategories.simplicialJoinStdIso n 0) ?_ ?_ ?_ ?_
+  · simp only [Iso.refl_hom, Category.id_comp, Category.comp_id]
+  · exact (Category.id_comp _).symm
+  · exact (Category.id_comp _).symm
+  · exact (ordinalConeCutStdIso_comp_inclusion r).symm
+
+private theorem mem_ordinalRightBlock {J : Type u} [LinearOrder J] (r : J)
+    {A : SmallSimplicialCategory.{u}} (a : A ⟶ discreteOrdinal J) (x : A) :
+    (a ≫ (ordinalBlocksIso r).inv).obj x ∈ Set.range
+      (simplicialCategoryJoinInr (discreteOrdinal (lowerOrdinal r)) (discreteOrdinal (upperOrdinal r))).obj ↔
+      r ≤ (show J from a.obj x) := by
+  have h (y : discreteOrdinal (upperOrdinal r)) :
+      (ordinalBlocksIso r).hom.obj (.right y) = y.val := ordinalBlocksComparison_right r y
+  have hr : (ordinalBlocksIso r).hom.obj ((ordinalBlocksIso r).inv.obj (a.obj x)) = a.obj x :=
+    congrArg (fun F : discreteOrdinal J ⟶ discreteOrdinal J ↦ F.obj (a.obj x)) (ordinalBlocksIso r).inv_hom_id
+  constructor
+  · rintro ⟨y, hy⟩
+    change EnrichedJoin.right y = (ordinalBlocksIso r).inv.obj (a.obj x) at hy
+    rw [← hy, h] at hr
+    exact hr ▸ y.property
+  · intro hx
+    refine ⟨⟨a.obj x, hx⟩, (ordinalBlocksComparison_bijective r).injective ?_⟩
+    change (ordinalBlocksIso r).hom.obj (.right ⟨a.obj x, hx⟩) = _
+    exact (h ⟨a.obj x, hx⟩).trans hr.symm
+
+private def fullSubcategoryIsoOfIff (A : SmallSimplicialCategory.{u}) {P Q : A → Prop}
+    (h : ∀ x, P x ↔ Q x) : fullSimplicialSubcategory A P ≅ fullSimplicialSubcategory A Q where
+  hom := {
+    obj x := ⟨x.val, (h x.val).mp x.property⟩
+    map _ _ := 𝟙 _
+    map_id x := (EnrichedFunctor.id SSet.{u} A).map_id x.val
+    map_comp x y z := (EnrichedFunctor.id SSet.{u} A).map_comp x.val y.val z.val }
+  inv := {
+    obj x := ⟨x.val, (h x.val).mpr x.property⟩
+    map _ _ := 𝟙 _
+    map_id x := (EnrichedFunctor.id SSet.{u} A).map_id x.val
+    map_comp x y z := (EnrichedFunctor.id SSet.{u} A).map_comp x.val y.val z.val }
+  hom_inv_id := by
+    refine EnrichedFunctor.ext _ (fun _ ↦ rfl) fun _ _ ↦ ?_
+    exact Category.id_comp _
+  inv_hom_id := by
+    refine EnrichedFunctor.ext _ (fun _ ↦ rfl) fun _ _ ↦ ?_
+    exact Category.id_comp _
+
+private theorem fullSubcategoryIsoOfIff_inclusion (A : SmallSimplicialCategory.{u}) {P Q : A → Prop}
+    (h : ∀ x, P x ↔ Q x) :
+    (fullSubcategoryIsoOfIff A h).hom ≫ fullSimplicialInclusion A Q = fullSimplicialInclusion A P := by
+  refine EnrichedFunctor.ext _ (fun _ ↦ rfl) fun _ _ ↦ ?_
+  exact Category.id_comp _
+
+
+private def fullSubcategoryIsoOfRange {A B : SmallSimplicialCategory.{u}} {P : A → Prop}
+    (f : B ⟶ A) (hf : Function.Injective f.obj) (hfull : ∀ x y, IsIso (f.map x y))
+    (hrange : ∀ x, P x ↔ x ∈ Set.range f.obj) : B ≅ fullSimplicialSubcategory A P := by
+  let i := fullSimplicialInclusion A P
+  have hi : Function.Injective i.obj := fun _ _ h ↦ Subtype.ext h
+  have hif : ∀ x y, IsIso (i.map x y) := fun _ _ ↦ inferInstanceAs (IsIso (𝟙 _))
+  let h₁ := existsUnique_enrichedFactor i hi hif f (fun x ↦ ⟨⟨_, (hrange _).mpr ⟨x, rfl⟩⟩, rfl⟩)
+  let h₂ := existsUnique_enrichedFactor f hf hfull i (fun x ↦ (hrange _).mp x.property)
+  let into := h₁.choose
+  let back := h₂.choose
+  have hto : into ≫ i = f := h₁.choose_spec.1
+  have hfrom : back ≫ f = i := h₂.choose_spec.1
+  refine ⟨into, back, ?_, ?_⟩
+  · apply (existsUnique_enrichedFactor f hf hfull f (fun x ↦ ⟨x, rfl⟩)).unique
+    · change (into ≫ back) ≫ f = f
+      rw [Category.assoc, hfrom, hto]
+    · change (𝟙 B) ≫ f = f
+      exact Category.id_comp _
+  · apply (existsUnique_enrichedFactor i hi hif i (fun x ↦ ⟨x, rfl⟩)).unique
+    · change (back ≫ into) ≫ i = i
+      rw [Category.assoc, hto, hfrom]
+    · change (𝟙 (fullSimplicialSubcategory A P)) ≫ i = i
+      exact Category.id_comp _
+
+private theorem fullSubcategoryIsoOfRange_inclusion {A B : SmallSimplicialCategory.{u}} {P : A → Prop}
+    (f : B ⟶ A) (hf : Function.Injective f.obj) (hfull : ∀ x y, IsIso (f.map x y))
+    (hrange : ∀ x, P x ↔ x ∈ Set.range f.obj) :
+    (fullSubcategoryIsoOfRange f hf hfull hrange).hom ≫ fullSimplicialInclusion A P = f :=
+  (existsUnique_enrichedFactor (fullSimplicialInclusion A P)
+    (fun _ _ h ↦ Subtype.ext h) (fun _ _ ↦ inferInstanceAs (IsIso (𝟙 _))) f
+    (fun x ↦ ⟨⟨_, (hrange _).mpr ⟨x, rfl⟩⟩, rfl⟩)).choose_spec.1
+
+private theorem ordinalOldInclusion_obj_val (n : ℕ)
+    (j : discreteOrdinal (ULift.{u} (Fin (n + 1)))) :
+    ((show ULift.{u} (Fin (n + 2)) from (ordinalOldInclusion n).obj j).down).val =
+      (show ULift.{u} (Fin (n + 1)) from j).down.val := by
+  rw [discreteOrdinalMap_obj]
+  rfl
+
+private theorem ordinalFinalFaceOperator_obj_val {n : ℕ} (r : Fin (n + 1))
+    (j : discreteOrdinal (ULift.{u} (Fin (n - r.val + 1)))) :
+    ((show ULift.{u} (Fin (n + 1)) from (discreteOrdinalMap (ordinalFinalFaceOperator r)).obj j).down).val =
+      r.val + (show ULift.{u} (Fin (n - r.val + 1)) from j).down.val := by
+  rw [discreteOrdinalMap_obj]
+  rfl
+
+private theorem discreteOrdinalFinalFace_range {n : ℕ} (r : Fin (n + 1))
+    (j : discreteOrdinal (ULift.{u} (Fin (n + 1)))) :
+    j ∈ Set.range (discreteOrdinalMap (ordinalFinalFaceOperator r)).obj ↔
+      ordinalIndex r ≤ (show ULift.{u} (Fin (n + 1)) from j) := by
+  constructor
+  · rintro ⟨k, rfl⟩
+    change r.val ≤ ((show ULift.{u} (Fin (n + 1)) from (discreteOrdinalMap (ordinalFinalFaceOperator r)).obj k).down).val
+    rw [ordinalFinalFaceOperator_obj_val]
+    omega
+  · intro h
+    let k := (upperOrdinalOrderIso.{u} r).symm ⟨j, h⟩
+    refine ⟨k, ULift.ext (Fin.ext ?_)⟩
+    refine (ordinalFinalFaceOperator_obj_val r k).trans ?_
+    exact congrArg (fun t : upperOrdinal (ordinalIndex.{u} r) ↦ t.val.down.val)
+      ((upperOrdinalOrderIso.{u} r).apply_symm_apply ⟨j, h⟩)
+
+private theorem ordinalFinalFaceOperator_strictMono {n : ℕ} (r : Fin (n + 1)) :
+    StrictMono (ordinalFinalFaceOperator r).toOrderHom.uliftMap := by
+  intro i j h
+  exact Nat.add_lt_add_left h r.val
+
+private abbrev ordinalExtendedSplit {n : ℕ} (r : Fin (n + 1)) :=
+  (ordinalBlocksIso (ordinalIndex.{u} (ordinalConeCut r))).inv
+
+private theorem mem_ordinalExtendedCut {n : ℕ} (r : Fin (n + 1)) {A : SmallSimplicialCategory.{u}}
+    (a : A ⟶ discreteOrdinal (ULift.{u} (Fin (n + 1)))) (x : A) :
+    ((a ≫ ordinalOldInclusion n) ≫ ordinalExtendedSplit r).obj x ∈ Set.range
+      (simplicialCategoryJoinInr (ordinalLower (ordinalConeCut r)) (ordinalUpper (ordinalConeCut r))).obj ↔
+      ordinalIndex r ≤ (show ULift.{u} (Fin (n + 1)) from a.obj x) := by
+  rw [mem_ordinalRightBlock]
+  change r.val ≤ ((show ULift.{u} (Fin (n + 2)) from (ordinalOldInclusion n).obj (a.obj x)).down).val ↔ _
+  rw [ordinalOldInclusion_obj_val]
+  rfl
+
+
+private abbrev ordinalUpperTotal {n : ℕ} {X : SSet.{u}} (p : X ⟶ Δ[n]) (r : Fin (n + 1)) :=
+  pullback p (ordinalFinalFace r)
+
+/-- The projection of the literal final-face pullback to the standard final face. -/
+abbrev ordinalUpperProjection {n : ℕ} {X : SSet.{u}} (p : X ⟶ Δ[n]) (r : Fin (n + 1)) :=
+  pullback.snd p (ordinalFinalFace r)
+
+set_option backward.isDefEq.respectTransparency false in
+private def ordinalStraighteningInclusion {n m : ℕ} {X Y : SSet.{u}} {p : X ⟶ Δ[n]} {q : Y ⟶ Δ[m]}
+    (f : Y ⟶ X) (g : ⦋m⦌ ⟶ ⦋n⦌) (h : f ≫ p = q ≫ SSet.stdSimplex.map g) :
+    ordinalStraighteningCategory q ⟶ ordinalStraighteningCategory p := by
+  refine pushout.desc (coherentRealization.map (simplicialJoinMapLeft Δ[0] f) ≫ pushout.inl _ _)
+    (discreteOrdinalMap g ≫ pushout.inr _ _) ?_
+  have hi : coneBaseInclusion Y ≫ simplicialJoinMapLeft Δ[0] f = f ≫ coneBaseInclusion X :=
+    LeanFormalizations.Quasicategories.simplicialJoinInl_naturality f (𝟙 (Δ[0] : SSet.{u}))
+  rw [← Category.assoc, ← CategoryTheory.Functor.map_comp, hi, CategoryTheory.Functor.map_comp,
+    Category.assoc, pushout.condition, ← Category.assoc (coherentRealization.map f),
+    ← Category.assoc (coherentRealization.map f), ← CategoryTheory.Functor.map_comp, h,
+    CategoryTheory.Functor.map_comp, Category.assoc (coherentRealization.map q), Category.assoc,
+    coherentRealizationOrdinalAugmentation_naturality]
+  simp only [Category.assoc]
+
+private theorem ordinalStraighteningInclusion_inl {n m : ℕ} {X Y : SSet.{u}} {p : X ⟶ Δ[n]} {q : Y ⟶ Δ[m]}
+    (f : Y ⟶ X) (g : ⦋m⦌ ⟶ ⦋n⦌) (h : f ≫ p = q ≫ SSet.stdSimplex.map g) :
+    pushout.inl (coherentRealization.map (coneBaseInclusion Y)) (ordinalBase q) ≫
+      ordinalStraighteningInclusion f g h = coherentRealization.map (simplicialJoinMapLeft Δ[0] f) ≫
+      pushout.inl (coherentRealization.map (coneBaseInclusion X)) (ordinalBase p) :=
+  pushout.inl_desc _ _ _
+
+private theorem ordinalStraighteningInclusion_inr {n m : ℕ} {X Y : SSet.{u}} {p : X ⟶ Δ[n]} {q : Y ⟶ Δ[m]}
+    (f : Y ⟶ X) (g : ⦋m⦌ ⟶ ⦋n⦌) (h : f ≫ p = q ≫ SSet.stdSimplex.map g) :
+    pushout.inr (coherentRealization.map (coneBaseInclusion Y)) (ordinalBase q) ≫
+      ordinalStraighteningInclusion f g h = discreteOrdinalMap g ≫
+      pushout.inr (coherentRealization.map (coneBaseInclusion X)) (ordinalBase p) :=
+  pushout.inr_desc _ _ _
+
+private abbrev ordinalStraighteningCutInclusion {n : ℕ} {X : SSet.{u}} (p : X ⟶ Δ[n]) (r : Fin (n + 1)) :=
+  ordinalStraighteningInclusion (pullback.fst p (ordinalFinalFace r)) (ordinalFinalFaceOperator r) pullback.condition
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem ordinalStraighteningCutInclusion_vertex {n : ℕ} {X : SSet.{u}} (p : X ⟶ Δ[n])
+    (r : Fin (n + 1)) :
+    (ordinalStraighteningCutInclusion p r).obj (ordinalStraighteningVertex (ordinalUpperProjection p r) 0) =
+      ordinalStraighteningVertex p r := by
+  let q := ordinalUpperProjection p r
+  change (pushout.inr (coherentRealization.map (coneBaseInclusion (ordinalUpperTotal p r))) (ordinalBase q) ≫
+    ordinalStraighteningCutInclusion p r).obj (ULift.up (0 : Fin (n - r.val + 1))) = _
+  rw [ordinalStraighteningInclusion_inr]
+  have h : (discreteOrdinalMap (ordinalFinalFaceOperator r)).obj (ULift.up 0) = ULift.up r := by
+    apply ULift.ext
+    apply Fin.ext
+    rw [ordinalFinalFaceOperator_obj_val]
+    exact Nat.add_zero _
+  change (pushout.inr (coherentRealization.map (coneBaseInclusion X)) (ordinalBase p)).obj
+    ((discreteOrdinalMap (ordinalFinalFaceOperator r)).obj (ULift.up 0)) = _
+  rw [h]
+  rfl
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem ordinalStraighteningInclusion_apex {n m : ℕ} {X Y : SSet.{u}} {p : X ⟶ Δ[n]} {q : Y ⟶ Δ[m]}
+    (f : Y ⟶ X) (g : ⦋m⦌ ⟶ ⦋n⦌) (h : f ≫ p = q ≫ SSet.stdSimplex.map g) :
+    (ordinalStraighteningInclusion f g h).obj (ordinalStraighteningApex q) = ordinalStraighteningApex p := by
+  let a := coherentRealizationObjectsIso.inv.app (Δ[0] : SSet.{u}) (SSet.stdSimplex.obj₀Equiv.symm 0)
+  let k (T : SSet.{u}) := LeanFormalizations.Quasicategories.simplicialJoinInr T (Δ[0] : SSet.{u})
+  have hh : k Y ≫ simplicialJoinMapLeft Δ[0] f = k X := by
+    rw [simplicialJoinMapLeft, LeanFormalizations.Quasicategories.simplicialJoinInr_naturality, Category.id_comp]
+  have H : coherentRealization.map (k Y) ≫ coherentRealization.map (simplicialJoinMapLeft Δ[0] f) =
+      coherentRealization.map (k X) := by rw [← CategoryTheory.Functor.map_comp, hh]
+  change (coherentRealization.map (k Y) ≫ pushout.inl _ _ ≫ ordinalStraighteningInclusion f g h).obj a =
+    (coherentRealization.map (k X) ≫ pushout.inl _ _).obj a
+  rw [ordinalStraighteningInclusion_inl, ← Category.assoc, H]
+
+
+private theorem cancel_fullSimplicialInclusion {A B : SmallSimplicialCategory.{u}} {P : B → Prop}
+    {f g : A ⟶ fullSimplicialSubcategory B P}
+    (h : f ≫ fullSimplicialInclusion B P = g ≫ fullSimplicialInclusion B P) : f = g :=
+  (existsUnique_enrichedFactor (fullSimplicialInclusion B P)
+    (fun _ _ w ↦ Subtype.ext w) (fun _ _ ↦ inferInstanceAs (IsIso (𝟙 _)))
+    (g ≫ fullSimplicialInclusion B P) (fun x ↦ ⟨g.obj x, rfl⟩)).unique h rfl
+
+private abbrev ordinalRelativeCutBase {n : ℕ} {X : SSet.{u}} (p : X ⟶ Δ[n]) (r : Fin (n + 1)) :=
+  ordinalRelativeProjection p ≫ ordinalExtendedSplit r
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem existsOrdinalCutFactor {n : ℕ} {X : SSet.{u}} (p : X ⟶ Δ[n]) (r : Fin (n + 1)) :
+    ∃ F : ordinalStraighteningCategory (ordinalUpperProjection p r) ⟶ rightBlock (ordinalRelativeCutBase p r),
+      IsIso F ∧ F ≫ rightBlockInclusion (ordinalRelativeCutBase p r) = ordinalStraighteningCutInclusion p r := by
+  let L := ordinalLower.{u} (ordinalConeCut r)
+  let R := ordinalUpper.{u} (ordinalConeCut r)
+  let f := coherentRealization.map (coneBaseInclusion X)
+  let g := ordinalBase p
+  let i := pushout.inl f g
+  let j := pushout.inr f g
+  let a := (g ≫ ordinalOldInclusion n) ≫ ordinalExtendedSplit r
+  let b := (realizedJoinBase L R (ordinalSplitBase (ordinalConeCut r) (ordinalConeSimplex p))).hom
+  let c := ordinalOldInclusion n ≫ ordinalExtendedSplit r
+  let t := ordinalRelativeCutBase p r
+  let q := ordinalUpperProjection p r
+  let l := pullback.fst p (ordinalFinalFace r)
+  let A := ordinalUpperTotal p r
+  let h : IsPullback l q p (ordinalFinalFace r) := IsPullback.of_hasPullback _ _
+  have hb : b = ordinalConeProjection p ≫ ordinalExtendedSplit r := ordinalRealizedJoinBase _ _
+  have hf : f ≫ b = a := by rw [hb, ← Category.assoc, ordinalConeProjection_inl]
+  have hg : g ≫ c = a := (Category.assoc _ _ _).symm
+  have hi : i ≫ t = b := by
+    change i ≫ pushout.desc (ordinalConeProjection p) (ordinalOldInclusion n) (ordinalConeProjection_inl p) ≫
+      ordinalExtendedSplit r = _
+    rw [← Category.assoc, show i ≫ pushout.desc (ordinalConeProjection p) (ordinalOldInclusion n)
+      (ordinalConeProjection_inl p) = _ from pushout.inl_desc _ _ _, hb]
+  have hj : j ≫ t = c := by
+    change j ≫ pushout.desc (ordinalConeProjection p) (ordinalOldInclusion n) (ordinalConeProjection_inl p) ≫
+      ordinalExtendedSplit r = _
+    rw [← Category.assoc, show j ≫ pushout.desc (ordinalConeProjection p) (ordinalOldInclusion n)
+      (ordinalConeProjection_inl p) = _ from pushout.inr_desc _ _ _]
+  have H := isPushout_rightBlock a b c t hf hg hi hj (IsPushout.of_hasPushout f g)
+  let a₀ := (realizedJoinBase (ordinalLower r) (ordinalUpper r) (ordinalSplitBase r p)).hom
+  have ha₀ : a₀ = g ≫ (ordinalBlocksIso (ordinalIndex r)).inv := ordinalRealizedJoinBase r p
+  have ha (x : coherentRealization.obj X) :
+      a₀.obj x ∈ Set.range (simplicialCategoryJoinInr (ordinalLower r) (ordinalUpper r)).obj ↔
+        a.obj x ∈ Set.range (simplicialCategoryJoinInr L R).obj := by
+    rw [ha₀, mem_ordinalRightBlock, mem_ordinalExtendedCut]
+  let eA : coherentRealization.obj A ≅ rightBlock a :=
+    realizeOrdinalCut r h ≪≫ fullSubcategoryIsoOfIff _ ha
+  have eA_spec : eA.hom ≫ rightBlockInclusion a = coherentRealization.map l := by
+    change (realizeOrdinalCut r h).hom ≫ (fullSubcategoryIsoOfIff _ ha).hom ≫ rightBlockInclusion a = _
+    rw [fullSubcategoryIsoOfIff_inclusion]
+    exact realizeOrdinalCut_comp_inclusion r h
+  let eB := realizeOrdinalCut (ordinalConeCut r) (ordinalConeCut_isPullback r h)
+  have eB_spec : eB.hom ≫ rightBlockInclusion b = coherentRealization.map (simplicialJoinMapLeft Δ[0] l) :=
+    realizeOrdinalCut_comp_inclusion _ _
+  let d := discreteOrdinalMap (ordinalFinalFaceOperator r)
+  have hd : Function.Injective d.obj := by
+    intro x y he
+    have w := congrArg (fun z : discreteOrdinal (ULift.{u} (Fin (n + 1))) ↦ z.down.val) he
+    apply ULift.ext
+    apply Fin.ext
+    exact Nat.add_left_cancel ((ordinalFinalFaceOperator_obj_val r x).symm.trans
+      (w.trans (ordinalFinalFaceOperator_obj_val r y)))
+  have hd' : ∀ x y, IsIso (d.map x y) :=
+    discreteOrdinalEmbedding_full (ordinalFinalFaceOperator_strictMono.{u} r)
+  have hc (x : discreteOrdinal (ULift.{u} (Fin (n + 1)))) : c.obj x ∈ Set.range
+      (simplicialCategoryJoinInr L R).obj ↔ x ∈ Set.range d.obj := by
+    change ((𝟙 _ ≫ ordinalOldInclusion n) ≫ ordinalExtendedSplit r).obj x ∈ _ ↔ _
+    rw [mem_ordinalExtendedCut, discreteOrdinalFinalFace_range]
+    rfl
+  let eC : discreteOrdinal (ULift.{u} (Fin (n - r.val + 1))) ≅ rightBlock c :=
+    fullSubcategoryIsoOfRange d hd hd' hc
+  have eC_spec : eC.hom ≫ rightBlockInclusion c = d := fullSubcategoryIsoOfRange_inclusion d hd hd' hc
+  let jB := pullbackBlockMap (simplicialCategoryJoinInr L R) i hi
+  let jC := pullbackBlockMap (simplicialCategoryJoinInr L R) j hj
+  have H' : IsPushout (coherentRealization.map (coneBaseInclusion A)) (ordinalBase q)
+      (eB.hom ≫ jB) (eC.hom ≫ jC) := by
+    apply H.of_iso' eA eB eC (Iso.refl _)
+    · apply cancel_fullSimplicialInclusion
+      rw [Category.assoc, pullbackBlockMap_comp_inclusion, ← Category.assoc, eA_spec,
+        Category.assoc, eB_spec, ← CategoryTheory.Functor.map_comp, ← CategoryTheory.Functor.map_comp]
+      exact congrArg coherentRealization.map
+        (LeanFormalizations.Quasicategories.simplicialJoinInl_naturality l (𝟙 (Δ[0] : SSet.{u}))).symm
+    · apply cancel_fullSimplicialInclusion
+      rw [Category.assoc, pullbackBlockMap_comp_inclusion, ← Category.assoc, eA_spec,
+        Category.assoc, eC_spec]
+      change coherentRealization.map l ≫ coherentRealization.map p ≫ coherentRealizationOrdinalAugmentation n =
+        (coherentRealization.map q ≫ coherentRealizationOrdinalAugmentation (n - r.val)) ≫ d
+      rw [← Category.assoc, ← CategoryTheory.Functor.map_comp, h.w, CategoryTheory.Functor.map_comp,
+        Category.assoc]
+      unfold ordinalFinalFace
+      rw [coherentRealizationOrdinalAugmentation_naturality, Category.assoc]
+    · exact (Category.comp_id _).symm
+    · exact (Category.comp_id _).symm
+  let F := H'.isoPushout.inv
+  have e₁ : pushout.inl (coherentRealization.map (coneBaseInclusion A)) (ordinalBase q) ≫ F = eB.hom ≫ jB :=
+    H'.inl_isoPushout_inv
+  have e₂ : pushout.inr (coherentRealization.map (coneBaseInclusion A)) (ordinalBase q) ≫ F = eC.hom ≫ jC :=
+    H'.inr_isoPushout_inv
+  refine ⟨F, inferInstance, ?_⟩
+  apply pushout.hom_ext
+  · rw [← Category.assoc, e₁, Category.assoc, pullbackBlockMap_comp_inclusion, ← Category.assoc]
+    change (eB.hom ≫ rightBlockInclusion b) ≫ i = _
+    rw [eB_spec]
+    exact (ordinalStraighteningInclusion_inl l (ordinalFinalFaceOperator r) h.w).symm
+  · rw [← Category.assoc, e₂, Category.assoc, pullbackBlockMap_comp_inclusion, ← Category.assoc]
+    change (eC.hom ≫ rightBlockInclusion c) ≫ j = _
+    rw [eC_spec]
+    exact (ordinalStraighteningInclusion_inr l (ordinalFinalFaceOperator r) h.w).symm
+
+
+open LeanFormalizations.Quasicategories.RightMappingComparison (homMap homMap_comp)
+
+private theorem enrichedIso_full {A B : SmallSimplicialCategory.{u}} (e : A ≅ B) (x y : A) :
+    IsIso (e.hom.map x y) := by
+  have hx : e.inv.obj (e.hom.obj x) = x :=
+    congrArg (fun F : A ⟶ A ↦ F.obj x) e.hom_inv_id
+  have hy : e.inv.obj (e.hom.obj y) = y :=
+    congrArg (fun F : A ⟶ A ↦ F.obj y) e.hom_inv_id
+  have h₁ := homMap_comp e.hom_inv_id (a := x) (b := y) rfl rfl hx hy rfl rfl
+  have h₂ := homMap_comp e.inv_hom_id (a := e.hom.obj x) (b := e.hom.obj y) hx hy rfl rfl rfl rfl
+  refine ⟨homMap e.inv hx hy, ?_, ?_⟩
+  · change (e.hom.map x y ≫ 𝟙 _) ≫ homMap e.inv hx hy = (𝟙 _ ≫ 𝟙 _) at h₁
+    simpa only [Category.comp_id] using h₁
+  · change homMap e.inv hx hy ≫ (e.hom.map x y ≫ 𝟙 _) = (𝟙 _ ≫ 𝟙 _) at h₂
+    simpa only [Category.comp_id] using h₂
+
+/-- Inclusion of the actual final-face pullback induces the indicated map on the marked Hom. -/
+def ordinalStraighteningCutMap {n : ℕ} {X : SSet.{u}} (p : X ⟶ Δ[n]) (r : Fin (n + 1)) :
+    ordinalStraightening (ordinalUpperProjection p r) 0 ⟶ ordinalStraightening p r :=
+  homMap (ordinalStraighteningCutInclusion p r) (ordinalStraighteningCutInclusion_vertex p r)
+    (ordinalStraighteningInclusion_apex _ _ _)
+
+/-- Restricting to the actual final face preserves the straightening Hom at its first label. -/
+theorem isIso_ordinalStraighteningCutMap {n : ℕ} {X : SSet.{u}} (p : X ⟶ Δ[n]) (r : Fin (n + 1)) :
+    IsIso (ordinalStraighteningCutMap p r) := by
+  obtain ⟨F, hF, hEq⟩ := existsOrdinalCutFactor p r
+  let x := ordinalStraighteningVertex (ordinalUpperProjection p r) 0
+  let y := ordinalStraighteningApex (ordinalUpperProjection p r)
+  have hIso : IsIso (F.map x y) := enrichedIso_full (asIso F) x y
+  have hComp : IsIso ((F ≫ rightBlockInclusion (ordinalRelativeCutBase p r)).map x y) := by
+    change IsIso (F.map x y ≫ 𝟙 _)
+    rwa [Category.comp_id]
+  rw [hEq] at hComp
+  unfold ordinalStraighteningCutMap homMap
+  infer_instance
 
 end
 
