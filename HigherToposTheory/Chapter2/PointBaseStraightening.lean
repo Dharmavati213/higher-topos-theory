@@ -1,6 +1,7 @@
 module
 
 public import HigherToposTheory.Chapter2.CoherentNerveRightMapping
+import all HigherToposTheory.Chapter2.CoherentNerveRightMapping
 public import HigherToposTheory.Chapter2.SimplicialWalkingArrow
 
 import LeanFormalizations.Quasicategories.RightMappingTranspose
@@ -144,11 +145,17 @@ private theorem coneLeg_eq_const {P Y : SSet.{u}} (p : (Δ[0] : SSet.{u}) ⟶ P)
   apply SSet.yonedaEquiv.injective
   rwa [SSet.yonedaEquiv_comp, SSet.yonedaEquiv_const]
 
-private theorem pointBaseComparison_post {X Z : SSet.{u}} (g : rightMappingCone X ⟶ Z)
+/-- Postcomposition of the original point-base comparison is the Q-realized
+marked probe of the resulting simplicial map. -/
+theorem pointBaseComparison_post {X Z : SSet.{u}} (g : rightMappingCone X ⟶ Z)
     {x y : Z _⦋0⦌} (hx : g.app (op ⦋0⦌) (pointBaseSource X) = x)
     (hy : g.app (op ⦋0⦌) (pointBaseTarget X) = y) :
     rightMappingRealization.map ((rightMappingSpaceConeEquiv X x y).symm
-        ⟨g, coneLeg_eq_const _ g hx, coneLeg_eq_const _ g hy⟩) ≫
+        ⟨g, by
+          apply SSet.yonedaEquiv.injective
+          rwa [SSet.yonedaEquiv_comp, SSet.yonedaEquiv_const], by
+          apply SSet.yonedaEquiv.injective
+          rwa [SSet.yonedaEquiv_comp, SSet.yonedaEquiv_const]⟩) ≫
       LeanFormalizations.Quasicategories.rightMappingComparison (R) v x y =
     pointBaseStraighteningComparison X ≫ realizedHomMap (R) v g hx hy := by
   subst x y
@@ -230,6 +237,57 @@ theorem pointBaseMarkedFunctorEquiv_apply (X : SSet.{u}) {C : SmallSimplicialCat
     (F : MarkedEnrichedFunctor (vertexOf (pointBaseSource X)) (vertexOf (pointBaseTarget X)) x y) :
     pointBaseMarkedFunctorEquiv X x y F = pointBaseStraighteningComparison X ≫ homMap F.val F.property.1 F.property.2 :=
   rfl
+
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The Q-adjunct of a strict right mapping probe is the actual point-base comparison
+followed by the enriched Hom map of the transposed collapsed-cone probe. -/
+theorem pointBaseStrictProbeAdjunct (X : SSet.{u}) {C : SmallSimplicialCategory.{u}} (a b : C)
+    (m : X ⟶ HigherToposTheory.rightMappingSpace ((coherentNerveVertexEquiv C).symm a)
+      ((coherentNerveVertexEquiv C).symm b))
+    (g : coherentRealization.obj (rightMappingCone X) ⟶ C)
+    (hg : (coherentRealizationAdjunction.homEquiv _ C).symm
+      (rightMappingSpaceConeEquiv X ((coherentNerveVertexEquiv C).symm a)
+        ((coherentNerveVertexEquiv C).symm b)
+        (m ≫ (rightMappingSpaceIso ((coherentNerveVertexEquiv C).symm a)
+          ((coherentNerveVertexEquiv C).symm b)).hom)).val = g)
+    (ha : g.obj (vertexOf (pointBaseSource X)) = a) (hb : g.obj (vertexOf (pointBaseTarget X)) = b) :
+    (coherentRightMappingAdjunction.homEquiv X (a ⟶[SSet.{u}] b)).symm
+        (m ≫ (coherentNerveRightMappingIsoOfObjects a b).hom) =
+      pointBaseStraighteningComparison X ≫ homMap g ha hb := by
+  let E := coherentNerveVertexEquiv C
+  let x := E.symm a
+  let y := E.symm b
+  let n := m ≫ (rightMappingSpaceIso x y).hom
+  let q := rightMappingSpaceConeEquiv X x y n
+  let F := markedConeAdjunction X x y q
+  have hF := pointBaseMarkedFunctorEquivAtVertices_hom X x y F
+  change (coherentRightMappingAdjunction.homEquiv X (E x ⟶[SSet.{u}] E y)).symm
+    (𝟙 X ≫ (rightMappingSpaceConeEquiv X x y).symm ((markedConeAdjunction X x y).symm F) ≫
+      (pointBaseNerveRightMappingIso x y).hom) =
+      pointBaseStraighteningComparison X ≫ homMap F.val F.property.1 F.property.2 at hF
+  rw [Category.id_comp, Equiv.symm_apply_apply] at hF
+  change (coherentRightMappingAdjunction.homEquiv X (E x ⟶[SSet.{u}] E y)).symm
+    ((rightMappingSpaceConeEquiv X x y).symm ((rightMappingSpaceConeEquiv X x y) n) ≫
+      (pointBaseNerveRightMappingIso x y).hom) = _ at hF
+  rw [Equiv.symm_apply_apply] at hF
+  have hm : n ≫ (pointBaseNerveRightMappingIso x y).hom = m ≫ (coherentNerveRightMappingIso x y).hom := by
+    change (m ≫ (rightMappingSpaceIso x y).hom) ≫
+      (rightMappingSpaceIso x y).inv ≫ (coherentNerveRightMappingIso x y).hom = _
+    rw [Category.assoc, Iso.hom_inv_id_assoc]
+  rw [hm] at hF
+  have ha' : E x = a := E.apply_symm_apply a
+  have hb' : E y = b := E.apply_symm_apply b
+  let e : (E x ⟶[SSet.{u}] E y) = (a ⟶[SSet.{u}] b) := by rw [ha', hb']
+  have hIso : (coherentNerveRightMappingIsoOfObjects a b).hom =
+      (coherentNerveRightMappingIso x y).hom ≫ (rightMappingSingular v).map (eqToHom e) := rfl
+  rw [hIso, ← Category.assoc, Adjunction.homEquiv_naturality_right_symm, hF, Category.assoc]
+  congr 1
+  change homMap ((coherentRealizationAdjunction.homEquiv _ C).symm q.val) F.property.1 F.property.2 ≫
+    eqToHom e = homMap g ha hb
+  subst g
+  unfold homMap
+  rw [Category.assoc, eqToHom_trans]
 
 /-- The actual comparison from Q-realization to point-base straightening is invertible. -/
 theorem isIso_pointBaseStraighteningComparison (X : SSet.{u}) : IsIso (pointBaseStraighteningComparison X) := by

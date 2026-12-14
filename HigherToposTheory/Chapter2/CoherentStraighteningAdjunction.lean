@@ -957,6 +957,21 @@ def coherentStraighteningHomEquiv (P : Over S) (F : SimplicialPresheafDiagram B)
       (coherentStraighteningMarkedEquiv P.hom φ F.presheaf))
 
 set_option backward.isDefEq.respectTransparency false in
+/-- At an old object, the adjoint transformation of a slice map is the actual marked
+forward Hom map of its classified relative-cone functor. -/
+theorem coherentStraighteningHomEquiv_mk_component (p : X ⟶ S) (F : SimplicialPresheafDiagram B)
+    (m : Over.mk p ⟶ F.presheaf.unstraightening φ) (x : B) :
+    let g := coherentUnstraighteningHomEquiv p φ (inclusion F.presheaf) (apex F.presheaf) m
+    SimplicialPresheafDiagram.component (coherentStraighteningHomEquiv φ (Over.mk p) F m) x =
+      homMap g.val (congrArg (fun k : B ⟶ asSCat F.presheaf ↦ k.obj x) g.property.1) g.property.2 := by
+  let g := coherentUnstraighteningHomEquiv p φ (inclusion F.presheaf) (apex F.presheaf)
+  have hm : overMkHomEquiv (Over.mk p) (F.presheaf.unstraightening φ) m = m := Over.OverMorphism.ext rfl
+  change mapValue (coherentStraighteningMarkedToTransformation p φ F.presheaf
+    (g (overMkHomEquiv (Over.mk p) (F.presheaf.unstraightening φ) m))) x = _
+  rw [hm]
+  exact markedToTransformation_value p φ F.presheaf (g m) x
+
+set_option backward.isDefEq.respectTransparency false in
 /-- The classification is natural in the original slice probe, with precomposition by
 the original relative-cone map on the enriched side. -/
 theorem coherentStraighteningHomEquiv_naturality_probe {P Q : Over S} (F : SimplicialPresheafDiagram B)
@@ -1054,7 +1069,7 @@ abbrev coherentUnstraighteningFunctorFiber : SSet.{u} :=
 
 /-- Remark 2.2.2.11. The strict fiber of HTT unstraightening is the Q-singular complex
 of the original diagram value at the selected vertex. -/
-def coherentUnstraighteningFunctorFiberIso :
+@[expose] def coherentUnstraighteningFunctorFiberIso :
     coherentUnstraighteningFunctorFiber φ F s ≅
       (rightMappingSingular coherentRealizationObjectsIso).obj
         (F.presheaf.value (coherentUnstraighteningLabel φ s)) :=
