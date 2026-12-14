@@ -1082,6 +1082,97 @@ theorem coherentUnstraighteningFunctorFiberComparison_homotopyInverse
 
 end StrictFiber
 
+section OppositeBase
+
+open LeanFormalizations.Quasicategories (HasSimplicialHomotopyInverse rightMappingSingular)
+
+variable {C : SmallSimplicialCategory.{u}}
+
+set_option backward.isDefEq.respectTransparency false in
+/-- Convert the printed functor out of the opposite of the coherent realization to the
+old-base inclusion convention of the relative cone. Its map on Homs is the given map. -/
+@[expose] def coherentBaseFromOpposite (ψ : EnrichedFunctor SSet.{u} (coherentRealization.obj S)ᵒᵖ C) :
+    coherentRealization.obj S ⟶ EnrichedCat.of SSet.{u} Cᵒᵖ where
+  obj x := op (ψ.obj (op x))
+  map x y := ψ.map (op y) (op x)
+  map_id x := ψ.map_id (op x)
+  map_comp x y z := by
+    change eComp SSet.{u} x y z ≫ ψ.map (op z) (op x) =
+      (ψ.map (op y) (op x) ⊗ₘ ψ.map (op z) (op y)) ≫
+        eComp SSet.{u} (op (ψ.obj (op x))) (op (ψ.obj (op y))) (op (ψ.obj (op z)))
+    rw [tensorHom_eComp_op_eq, ← ψ.map_comp, eComp_op_eq, Category.assoc]
+    exact (SymmetricCategory.symmetry_assoc (x ⟶[SSet.{u}] y) (y ⟶[SSet.{u}] z)
+      (eComp SSet.{u} x y z ≫ ψ.map (op z) (op x))).symm
+
+set_option backward.isDefEq.respectTransparency false in
+/-- Double opposition restores the original objects and acts by identity on each original Hom. -/
+@[expose] def doubleOppositeToOriginal (C : SmallSimplicialCategory.{u}) :
+    EnrichedFunctor SSet.{u} (Cᵒᵖ)ᵒᵖ C where
+  obj x := x.unop.unop
+  map _ _ := 𝟙 _
+  map_id x := Category.comp_id (eId SSet.{u} x.unop.unop)
+  map_comp x y z := by
+    change eComp SSet.{u} x y z ≫ 𝟙 _ = (𝟙 _ ⊗ₘ 𝟙 _) ≫
+      eComp SSet.{u} x.unop.unop y.unop.unop z.unop.unop
+    rw [Category.comp_id, tensorHom_id, id_whiskerRight, Category.id_comp, eComp_op_eq, eComp_op_eq]
+    exact SymmetricCategory.symmetry_assoc (x.unop.unop ⟶[SSet.{u}] y.unop.unop)
+      (y.unop.unop ⟶[SSet.{u}] z.unop.unop) (eComp SSet.{u} x.unop.unop y.unop.unop z.unop.unop)
+
+/-- The original covariant diagram is a presheaf on the opposite old base. -/
+@[expose] def SimplicialPresheafDiagram.ofCovariant (F : EnrichedFunctor SSet.{u} C SSet.{u}) :
+    SimplicialPresheafDiagram (EnrichedCat.of SSet.{u} Cᵒᵖ) :=
+  ⟨(doubleOppositeToOriginal C).comp SSet.{u} F⟩
+
+variable (ψ : EnrichedFunctor SSet.{u} (coherentRealization.obj S)ᵒᵖ C)
+  (F : EnrichedFunctor SSet.{u} C SSet.{u}) (s : S _⦋0⦌)
+
+/-- The right adjoint on the original covariant diagram in the printed orientation. -/
+abbrev coherentUnstraighteningFromOpposite : Over S :=
+  (coherentUnstraighteningFunctor (coherentBaseFromOpposite ψ)).obj (SimplicialPresheafDiagram.ofCovariant F)
+
+/-- The original strict pullback at the chosen vertex in the printed orientation. -/
+abbrev coherentUnstraighteningFromOppositeFiber : SSet.{u} :=
+  pullback (coherentUnstraighteningFromOpposite ψ F).hom (SSet.const s : Δ[0] ⟶ S)
+
+/-- The diagram value at the original label of the chosen vertex in the printed orientation. -/
+abbrev coherentUnstraighteningFromOppositeValue : SSet.{u} :=
+  F.obj (ψ.obj (op (vertex coherentRealization coherentRealizationObjectsIso s)))
+
+/-- Remark 2.2.2.11 in the printed orientation, with the original covariant diagram value
+and the strict fiber of the right adjoint. -/
+def coherentUnstraighteningFromOppositeFiberIso :
+    coherentUnstraighteningFromOppositeFiber ψ F s ≅
+      (rightMappingSingular coherentRealizationObjectsIso).obj (coherentUnstraighteningFromOppositeValue ψ F s) :=
+  coherentUnstraighteningFunctorFiberIso (coherentBaseFromOpposite ψ) (SimplicialPresheafDiagram.ofCovariant F) s
+
+/-- The canonical map of Remark 2.2.2.11 in the printed orientation. -/
+def coherentUnstraighteningFromOppositeFiberComparison :
+    coherentUnstraighteningFromOppositeValue ψ F s ⟶ coherentUnstraighteningFromOppositeFiber ψ F s :=
+  coherentUnstraighteningFunctorFiberComparison
+    (coherentBaseFromOpposite ψ) (SimplicialPresheafDiagram.ofCovariant F) s
+
+/-- The canonical map in the printed orientation is the mate of the original Q maximum projection. -/
+theorem coherentUnstraighteningFromOppositeFiberComparison_comp_iso :
+    coherentUnstraighteningFromOppositeFiberComparison ψ F s ≫
+      (coherentUnstraighteningFromOppositeFiberIso ψ F s).hom =
+        (coherentRightMappingAdjunction.homEquiv _ _) (coherentRightMappingProjection.app _) :=
+  coherentUnstraighteningFunctorFiberComparison_comp_iso
+    (coherentBaseFromOpposite ψ) (SimplicialPresheafDiagram.ofCovariant F) s
+
+/-- The canonical map in the printed orientation is a simplicial homotopy equivalence
+when the original selected diagram value is Kan. -/
+theorem coherentUnstraighteningFromOppositeFiberComparison_homotopyInverse
+    [(coherentUnstraighteningFromOppositeValue ψ F s).KanComplex] :
+    HasSimplicialHomotopyInverse (coherentUnstraighteningFromOppositeFiberComparison ψ F s) := by
+  let : ((SimplicialPresheafDiagram.ofCovariant F).presheaf.value
+    (coherentUnstraighteningLabel (coherentBaseFromOpposite ψ) s)).KanComplex :=
+    ‹(coherentUnstraighteningFromOppositeValue ψ F s).KanComplex›
+  exact coherentUnstraighteningFunctorFiberComparison_homotopyInverse
+    (coherentBaseFromOpposite ψ) (SimplicialPresheafDiagram.ofCovariant F) s
+
+end OppositeBase
+
+
 
 end
 end HigherToposTheory
