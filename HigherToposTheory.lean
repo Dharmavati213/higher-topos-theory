@@ -140,4 +140,5 @@ public import HigherToposTheory.Chapter2.PointBaseStraightening
 public import HigherToposTheory.Chapter2.OrdinalStraightening
 public import HigherToposTheory.Chapter2.CoherentUnstraighteningFiber
 public import HigherToposTheory.Chapter2.CoherentPresheafCorrespondence
+public import HigherToposTheory.Chapter2.CoherentStraighteningAdjunction
 public import HigherToposTheory.Chapter2.TopologicalNerveCounit
