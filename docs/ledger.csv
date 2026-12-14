@@ -33,7 +33,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 1.1.5.6,Remark,1.1.5,40,22,planned,,
 1.1.5.7,Warning,1.1.5,40,22,planned,,
 1.1.5.8,Example,1.1.5,40,22,planned,,
-1.1.5.9,Example,1.1.5,41,23,planned,,
+1.1.5.9,Example,1.1.5,41,23,planned,HigherToposTheory.EndpointChain.realizationIso | HigherToposTheory.EndpointChain.endpoint_vertex | HigherToposTheory.EndpointChain.homIso | HigherToposTheory.EndpointChain.homIso_hom_unit | HigherToposTheory.EndpointChain.homIso_hom_join | HigherToposTheory.EndpointChain.isInitial_of_not_le,The corrected finite-chain statement is proved for every small partial order: actual coherent realization homs are isomorphic to nerves of finite endpoint chains and respect singleton identities and union composition with empty homs at incomparable endpoints. The printed unrestricted-chain statement fails for infinite chains and remains outside proved coverage.
 1.1.5.10,Proposition,1.1.5,41,23,reused,CategoryTheory.SimplicialNerve.quasicategory,The shared TauCeti proof applies to the actual Mathlib nerve of every locally Kan simplicial category.
 1.1.5.11,Remark,1.1.5,42,24,reused,HigherToposTheory.simplicialNerveMap_innerFibration | CategoryTheory.SimplicialNerve.innerFibration_map,The actual Book nerve map has the same postcomposition as the shared nerve map and inherits its relative inner horn lifting theorem.
 1.1.5.12,Corollary,1.1.5,42,24,proved,HigherToposTheory.topologicalNerve_quasicategory,The singular hom comparison transports Kan fibrancy and the locally Kan nerve theorem applies.
