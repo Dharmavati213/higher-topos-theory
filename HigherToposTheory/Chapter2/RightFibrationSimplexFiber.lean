@@ -144,12 +144,11 @@ theorem exists_firstSimplexFiber_deformationRetraction {X B : SSet.{u}} {n : ℕ
     rw [← Category.assoc, SSet.ι₀_fst, Category.id_comp]
   · exact stdSimplex.isTerminalObj₀.hom_ext _ _
 
-/-- The original fiber inclusion is geometrically a weak equivalence. -/
-theorem firstSimplexFiberInclusion_geometricWeakEquivalence {X B : SSet.{u}} {n : ℕ}
+/-- The original fiber inclusion has a simplicial homotopy inverse. -/
+theorem firstSimplexFiberInclusion_hasSimplicialHomotopyInverse {X B : SSet.{u}} {n : ℕ}
     (p : X ⟶ B) (hp : rightFibrations p) (s : Δ[n] ⟶ B) :
-    simplicialGeometricWeakEquivalences (firstSimplexFiberInclusion p s) := by
+    HasSimplicialHomotopyInverse (firstSimplexFiberInclusion p s) := by
   obtain ⟨r, K, hr, h₀, h₁, _, _⟩ := exists_firstSimplexFiber_deformationRetraction p hp s
-  apply simplicialGeometricWeakEquivalences_of_homotopyInverse
   refine ⟨r, ?_, ⟨⟨K, h₀, h₁, ?_⟩⟩⟩
   · rw [hr]
     exact ⟨SSet.RelativeMorphism.Homotopy.refl _⟩
@@ -158,6 +157,13 @@ theorem firstSimplexFiberInclusion_geometricWeakEquivalence {X B : SSet.{u}} {n 
     apply ConcreteCategory.hom_ext
     rintro ⟨x, _⟩
     exact x.property.elim
+
+/-- The original fiber inclusion is geometrically a weak equivalence. -/
+theorem firstSimplexFiberInclusion_geometricWeakEquivalence {X B : SSet.{u}} {n : ℕ}
+    (p : X ⟶ B) (hp : rightFibrations p) (s : Δ[n] ⟶ B) :
+    simplicialGeometricWeakEquivalences (firstSimplexFiberInclusion p s) :=
+  simplicialGeometricWeakEquivalences_of_homotopyInverse
+    (firstSimplexFiberInclusion_hasSimplicialHomotopyInverse p hp s)
 
 /-- The Q-realization of the actual first-fiber inclusion is a geometric
 weak equivalence by naturality of the maximum projection. -/
