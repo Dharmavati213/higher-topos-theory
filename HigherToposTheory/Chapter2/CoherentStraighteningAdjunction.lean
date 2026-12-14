@@ -589,5 +589,168 @@ theorem coherentStraighteningSection_forward (p : X ⟶ S) (φ : coherentRealiza
   change homMap (coherentStraighteningSection p φ) hOld hApex ≫ 𝟙 _ = 𝟙 _ at h
   simpa only [Category.comp_id] using h
 
+namespace SimplicialPresheaf.Transformation
+
+variable {B : SmallSimplicialCategory.{u}} {P Q : SimplicialPresheaf B}
+
+/-- A family of maps commuting with the full simplicial action gives a
+unit-graded enriched transformation. -/
+def ofAction (m : ∀ x, P.value x ⟶ Q.value x)
+    (hm : ∀ x y, P.action x y ≫ m x = (x ⟶[SSet.{u}] y) ◁ m y ≫ Q.action x y) :
+    P.Transformation Q where
+  app x := MonoidalClosed.curry' (m x.unop)
+  naturality x y := by
+    apply MonoidalClosed.uncurry_injective
+    simp only [MonoidalClosed.enrichedCategorySelf_comp, MonoidalClosed.uncurry_natural_left,
+      MonoidalClosed.comp_eq, MonoidalClosed.uncurry_curry, MonoidalClosed.compTranspose]
+    apply NatTrans.ext
+    funext d
+    apply ConcreteCategory.hom_ext
+    rintro ⟨v, ⟨⟩, g⟩
+    change ((ihom.ev (P.value y.unop)).app (Q.value y.unop)).app d
+        ⟨(P.action y.unop x.unop).app d ⟨g, v⟩,
+          (MonoidalClosed.curry' (m y.unop)).app d PUnit.unit⟩ =
+      (Q.action y.unop x.unop).app d
+        ⟨g, ((ihom.ev (P.value x.unop)).app (Q.value x.unop)).app d
+          ⟨v, (MonoidalClosed.curry' (m x.unop)).app d PUnit.unit⟩⟩
+    simp only [MonoidalClosed.curry', evaluation_curry_app]
+    exact ConcreteCategory.congr_hom (NatTrans.congr_app (hm y.unop x.unop) d) ⟨g, v⟩
+
+/-- The value of a transformation constructed from its action equation is its original component. -/
+@[simp] theorem mapValue_ofAction (m : ∀ x, P.value x ⟶ Q.value x)
+    (hm : ∀ x y, P.action x y ≫ m x = (x ⟶[SSet.{u}] y) ◁ m y ≫ Q.action x y) (x : B) :
+    mapValue (ofAction m hm) x = m x := MonoidalClosed.uncurry'_curry' (m x)
+
+/-- Unit-graded enriched transformations are determined by their actual presheaf components. -/
+theorem ext_mapValue {a b : P.Transformation Q} (h : ∀ x : B, mapValue a x = mapValue b x) : a = b := by
+  apply GradedNatTrans.ext
+  funext x
+  exact MonoidalClosed.curryHomEquiv'.symm.injective (h x.unop)
+
+end SimplicialPresheaf.Transformation
+
+variable (p : X ⟶ S) (φ : coherentRealization.obj S ⟶ B) (F : SimplicialPresheaf B)
+
+/-- Enriched maps from the actual relative cone preserving the prescribed old base and apex. -/
+abbrev coherentStraighteningMarkedMaps :=
+  {g : coherentRelativeCone p φ ⟶ asSCat F //
+    coherentRelativeConeBase p φ ≫ g = inclusion F ∧
+      g.obj (coherentRelativeConeApex p φ) = apex F}
+
+private theorem markedMap_old_obj (g : coherentStraighteningMarkedMaps p φ F) (x : B) :
+    g.val.obj ((coherentRelativeConeBase p φ).obj x) = old F x :=
+  congrArg (fun k : B ⟶ asSCat F ↦ k.obj x) g.property.1
+
+private abbrev markedMap_forward (g : coherentStraighteningMarkedMaps p φ F) (x : B) :
+    (coherentStraighteningPresheaf p φ).value x ⟶ F.value x :=
+  homMap g.val (markedMap_old_obj p φ F g x) g.property.2
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem correspondenceHomPresheaf_action (x y : B) :
+    (enrichedHomPresheaf (inclusion F) (apex F)).action x y = F.action x y := by
+  calc
+    _ = 𝟙 (x ⟶[SSet.{u}] y) ▷ F.value y ≫ F.action x y :=
+      enrichedHomPresheaf_action (inclusion F) (apex F) x y
+    _ = _ := by rw [id_whiskerRight, Category.id_comp]
+
+/-- Read a marked map on the original forward Homs, with naturality on the whole Hom object. -/
+def coherentStraighteningMarkedToTransformation (g : coherentStraighteningMarkedMaps p φ F) :
+    (coherentStraighteningPresheaf p φ).Transformation F :=
+  SimplicialPresheaf.Transformation.ofAction (markedMap_forward p φ F g) fun x y ↦ by
+    have h := homPresheafComparison_action (𝟙 B) (coherentRelativeConeBase p φ) (inclusion F)
+      g.val (g.property.1.trans (Category.id_comp _).symm) (coherentRelativeConeApex p φ)
+      (apex F) g.property.2 x y
+    change (coherentStraighteningPresheaf p φ).action x y ≫ markedMap_forward p φ F g x =
+      (𝟙 (x ⟶[SSet.{u}] y) ⊗ₘ markedMap_forward p φ F g y) ≫
+        (enrichedHomPresheaf (inclusion F) (apex F)).action x y at h
+    rw [id_tensorHom, correspondenceHomPresheaf_action] at h
+    exact h
+
+private theorem markedToTransformation_value (g : coherentStraighteningMarkedMaps p φ F) (x : B) :
+    SimplicialPresheaf.Transformation.mapValue
+      (coherentStraighteningMarkedToTransformation p φ F g) x = markedMap_forward p φ F g x :=
+  SimplicialPresheaf.Transformation.mapValue_ofAction _ _ x
+
+/-- Recover the actual marked map from the section of the relative cone and the given transformation. -/
+def coherentStraighteningTransformationToMarked
+    (a : (coherentStraighteningPresheaf p φ).Transformation F) : coherentStraighteningMarkedMaps p φ F :=
+  ⟨coherentStraighteningSection p φ ≫ SimplicialPresheaf.Correspondence.map a, by
+    rw [← Category.assoc, coherentStraighteningSection_base, SimplicialPresheaf.Correspondence.inclusion_map], by
+    change (SimplicialPresheaf.Correspondence.map a).obj
+      ((coherentStraighteningSection p φ).obj (coherentRelativeConeApex p φ)) = _
+    rw [coherentStraighteningSection_apex, SimplicialPresheaf.Correspondence.map_apex]⟩
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem evaluation_markedMap_eq (g : coherentStraighteningMarkedMaps p φ F) :
+    coherentStraighteningEvaluation p φ ≫ g.val = SimplicialPresheaf.Correspondence.map
+      (coherentStraighteningMarkedToTransformation p φ F g) := by
+  let P := coherentStraighteningPresheaf p φ
+  let a := coherentStraighteningMarkedToTransformation p φ F g
+  let e (x : asSCat P) : (coherentStraighteningEvaluation p φ ≫ g.val).obj x =
+      (SimplicialPresheaf.Correspondence.map a).obj x :=
+    match x with
+    | .some x => markedMap_old_obj p φ F g x
+    | .none => g.property.2
+  refine EnrichedFunctor.ext SSet.{u} e ?_
+  intro x y
+  cases x <;> cases y
+  case some.some x y =>
+    have hc : inclusion P ≫ (coherentStraighteningEvaluation p φ ≫ g.val) = inclusion F := by
+      rw [← Category.assoc, enrichedHomPresheafEvaluation_inclusion, g.property.1]
+    have h := homMap_comp (F := inclusion P) (G := coherentStraighteningEvaluation p φ ≫ g.val)
+      (H := inclusion F) hc (a := x) (b := y) rfl rfl (e (old P x)) (e (old P y)) rfl rfl
+    change (𝟙 _ ≫ 𝟙 _) ≫ homMap (coherentStraighteningEvaluation p φ ≫ g.val)
+      (e (old P x)) (e (old P y)) = 𝟙 _ ≫ 𝟙 _ at h
+    change homMap (coherentStraighteningEvaluation p φ ≫ g.val) (e (old P x)) (e (old P y)) = 𝟙 _
+    simpa only [Category.id_comp, Category.comp_id] using h
+  case some.none x =>
+    change (𝟙 _ ≫ g.val.map (coherentRelativeConeBase p φ |>.obj x)
+      (coherentRelativeConeApex p φ)) ≫ eqToHom _ =
+        SimplicialPresheaf.Transformation.mapValue a x
+    rw [Category.id_comp, markedToTransformation_value]
+    rfl
+  case none.some y => exact (reverseHomIsInitial P y).hom_ext _ _
+  case none.none =>
+    change (eId SSet.{u} (coherentRelativeConeApex p φ) ≫
+      g.val.map (coherentRelativeConeApex p φ) (coherentRelativeConeApex p φ)) ≫ eqToHom _ = 𝟙 _
+    rw [Category.assoc]
+    exact homMap_eId g.val g.property.2
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem transformationToMarked_forward
+    (a : (coherentStraighteningPresheaf p φ).Transformation F) (x : B) :
+    markedMap_forward p φ F (coherentStraighteningTransformationToMarked p φ F a) x =
+      SimplicialPresheaf.Transformation.mapValue a x := by
+  let P := coherentStraighteningPresheaf p φ
+  let actual := coherentStraighteningTransformationToMarked p φ F a
+  let hOld := congrArg (fun k : B ⟶ asSCat P ↦ k.obj x) (coherentStraighteningSection_base p φ)
+  have h := homMap_comp (F := coherentStraighteningSection p φ)
+    (G := SimplicialPresheaf.Correspondence.map a) (H := actual.val) rfl
+    hOld (coherentStraighteningSection_apex p φ) rfl rfl (markedMap_old_obj p φ F actual x)
+    actual.property.2
+  rw [coherentStraighteningSection_forward] at h
+  change (𝟙 _ : P.value x ⟶ P.value x) ≫
+      ((SimplicialPresheaf.Correspondence.map a).map (old P x) (apex P) ≫ 𝟙 _) =
+    markedMap_forward p φ F actual x at h
+  rw [Category.comp_id, Category.id_comp, SimplicialPresheaf.Correspondence.map_forwardHom] at h
+  exact h.symm
+
+/-- The actual marked cone maps are classified by genuine enriched transformations
+from the original straightening Hom diagram. -/
+def coherentStraighteningMarkedEquiv :
+    coherentStraighteningMarkedMaps p φ F ≃ (coherentStraighteningPresheaf p φ).Transformation F where
+  toFun := coherentStraighteningMarkedToTransformation p φ F
+  invFun := coherentStraighteningTransformationToMarked p φ F
+  left_inv g := by
+    apply Subtype.ext
+    change coherentStraighteningSection p φ ≫ SimplicialPresheaf.Correspondence.map
+      (coherentStraighteningMarkedToTransformation p φ F g) = g.val
+    rw [← evaluation_markedMap_eq, ← Category.assoc, coherentStraighteningSection_evaluation,
+      Category.id_comp]
+  right_inv a := by
+    apply SimplicialPresheaf.Transformation.ext_mapValue
+    intro x
+    exact (markedToTransformation_value p φ F _ x).trans (transformationToMarked_forward p φ F a x)
+
 end
 end HigherToposTheory
