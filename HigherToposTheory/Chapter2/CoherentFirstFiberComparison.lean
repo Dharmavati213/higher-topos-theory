@@ -1,3 +1,10 @@
+/-
+Copyright (c) 2026 The lean-formalizations contributors.
+The relative-cone fiber-lift argument adapts Keima Akasaka's
+LeanFormalizations/Quasicategories/StraighteningFactor.lean at
+5121dc9519a4692d0391f4803fe184adc901a19d.
+Used under Apache-2.0, see LICENSES/lean-formalizations-Apache-2.0.txt.
+-/
 module
 
 public import HigherToposTheory.Chapter2.CoherentStraighteningAdjunction
@@ -13,6 +20,9 @@ The source of the comparison is the Q-realization of the literal fiber over
 the chosen vertex. The target is the forward Hom of the original enriched
 relative cone at the original label. This is the map preceding
 [HTT Proposition 2.2.3.15](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=105).
+Its composite with a diagram map is the Q-adjunct of the induced map on
+strict fibers. At the identity labeling functor it is the original marked
+first factor in [HTT Proposition 2.2.4.1](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=106).
 -/
 
 public section
@@ -22,7 +32,7 @@ open LeanFormalizations.Quasicategories
   (simplicialJoin simplicialJoinInl simplicialJoinInr simplicialJoinBifunctor
     simplicialJoinInl_naturality simplicialJoinInr_naturality rightMappingCone
     rightMappingConeSource rightMappingConeTarget rightMappingConeDescEquiv_inl rightMappingSpaceConeEquiv)
-open LeanFormalizations.Quasicategories.RightMappingComparison (vertex vertex_map homMap homMap_comp)
+open LeanFormalizations.Quasicategories.RightMappingComparison (vertex vertex_map homMap homMap_comp realizedHomMap)
 open scoped Simplicial CategoryTheory.Prod
 
 universe u
@@ -305,6 +315,231 @@ theorem coherentFirstFiberComparison_comp (F : SimplicialPresheafDiagram B)
 
 
 
+
+
+section IdentityBase
+
+local notation "identityBase" => 𝟙 (coherentRealization.obj S)
+
+/-- The simplicial cone attached along the original map, before coherent realization. -/
+abbrev simplicialRelativeRightCone :=
+  pushout (simplicialJoinInl X (Δ[0] : SSet.{u})) p
+
+/-- The free join leg of the original simplicial relative cone. -/
+abbrev simplicialRelativeJoinLeg :
+    simplicialJoin X (Δ[0] : SSet.{u}) ⟶ simplicialRelativeRightCone p := pushout.inl _ _
+
+/-- The original base vertex viewed in the attached simplicial cone. -/
+abbrev simplicialRelativeRightConeLabel : (simplicialRelativeRightCone p) _⦋0⦌ :=
+  (pushout.inr (simplicialJoinInl X (Δ[0] : SSet.{u})) p).app (op ⦋0⦌) s
+
+/-- The apex in the simplicial cone attached along the original map. -/
+abbrev simplicialRelativeRightConeApex : (simplicialRelativeRightCone p) _⦋0⦌ :=
+  SSet.yonedaEquiv (simplicialJoinInr X (Δ[0] : SSet.{u}) ≫ simplicialRelativeJoinLeg p)
+
+private abbrev relativeJoinInclusion : X ⟶ simplicialJoin X (Δ[0] : SSet.{u}) :=
+  simplicialJoinInl X (Δ[0] : SSet.{u})
+
+set_option backward.isDefEq.respectTransparency false in
+private def coherentRelativeConeIdentitySpan :
+    coherentRelativeCone p identityBase ≅
+      pushout (coherentRealization.map (relativeJoinInclusion (X := X))) (coherentRealization.map p) :=
+  pushout.congrHom rfl (Category.comp_id (coherentRealization.map p))
+
+/-- At the identity label functor the original enriched relative cone is the coherent
+realization of the original simplicial relative cone. -/
+def coherentRelativeConeIdentityIso :
+    coherentRelativeCone p identityBase ≅ coherentRealization.obj (simplicialRelativeRightCone p) :=
+  coherentRelativeConeIdentitySpan p ≪≫ PreservesPushout.iso coherentRealization (relativeJoinInclusion (X := X)) p
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem coherentRelativeConeIdentityIso_joinLeg :
+    joinLeg p identityBase ≫ (coherentRelativeConeIdentityIso p).hom =
+      coherentRealization.map (simplicialRelativeJoinLeg p) := by
+  have h : joinLeg p identityBase ≫ (coherentRelativeConeIdentitySpan p).hom =
+      pushout.inl (coherentRealization.map (relativeJoinInclusion (X := X))) (coherentRealization.map p) :=
+    pushout.inl_desc _ _ _
+  change joinLeg p identityBase ≫ ((coherentRelativeConeIdentitySpan p).hom ≫ _) = _
+  rw [← Category.assoc, h]
+  exact PreservesPushout.inl_iso_hom _ _ _
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem coherentRelativeConeIdentityIso_base :
+    coherentRelativeConeBase p identityBase ≫ (coherentRelativeConeIdentityIso p).hom =
+      coherentRealization.map (pushout.inr (relativeJoinInclusion (X := X)) p) := by
+  have h : coherentRelativeConeBase p identityBase ≫ (coherentRelativeConeIdentitySpan p).hom =
+      pushout.inr (coherentRealization.map (relativeJoinInclusion (X := X))) (coherentRealization.map p) :=
+    pushout.inr_desc _ _ _
+  change coherentRelativeConeBase p identityBase ≫ ((coherentRelativeConeIdentitySpan p).hom ≫ _) = _
+  rw [← Category.assoc, h]
+  exact PreservesPushout.inr_iso_hom _ _ _
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The identity-base comparison preserves the originally selected vertex. -/
+theorem coherentRelativeConeIdentityIso_label :
+    (coherentRelativeConeIdentityIso p).hom.obj
+      ((coherentRelativeConeBase p identityBase).obj (coherentUnstraighteningLabel identityBase s)) =
+      vertexOf (simplicialRelativeRightConeLabel p s) := by
+  change (coherentRelativeConeBase p identityBase ≫ (coherentRelativeConeIdentityIso p).hom).obj (vertexOf s) = _
+  rw [coherentRelativeConeIdentityIso_base]
+  exact vertex_map coherentRealization v _ s
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The identity-base comparison preserves the original cone apex. -/
+theorem coherentRelativeConeIdentityIso_apex :
+    (coherentRelativeConeIdentityIso p).hom.obj (coherentRelativeConeApex p identityBase) =
+      vertexOf (simplicialRelativeRightConeApex p) := by
+  change (joinLeg p identityBase ≫ (coherentRelativeConeIdentityIso p).hom).obj (coherentConeVertex X) = _
+  rw [coherentRelativeConeIdentityIso_joinLeg]
+  exact (vertex_map coherentRealization v (simplicialRelativeJoinLeg p) _).trans
+    (congrArg (fun x : (simplicialRelativeRightCone p) _⦋0⦌ ↦ vertexOf x)
+      (SSet.yonedaEquiv_comp (simplicialJoinInr X (Δ[0] : SSet.{u})) (simplicialRelativeJoinLeg p)).symm)
+
+set_option backward.isDefEq.respectTransparency false in
+/-- A probe of the strict vertex fiber gives the original marked join extension into the
+attached simplicial cone by its first pullback projection. -/
+def simplicialRelativeRightConeFiberLift :
+    pullback p (SSet.const s : (Δ[0] : SSet.{u}) ⟶ S) ⟶
+      rightMappingSpace (simplicialRelativeRightConeLabel p s) (simplicialRelativeRightConeApex p) := by
+  refine (rightMappingSpaceHomEquiv (fiber p s) (simplicialRelativeRightConeLabel p s)
+    (simplicialRelativeRightConeApex p)).symm ⟨fiberJoin p s ≫ simplicialRelativeJoinLeg p, ?_, ?_⟩
+  · rw [← Category.assoc, simplicialJoinInl_naturality, Category.assoc]
+    change pullback.fst p (SSet.const s) ≫
+      simplicialJoinInl X (Δ[0] : SSet.{u}) ≫ simplicialRelativeJoinLeg p = _
+    rw [pushout.condition, ← Category.assoc, pullback.condition, SSet.comp_const, SSet.const_comp]
+  · rw [← Category.assoc, simplicialJoinInr_naturality, Category.id_comp]
+    apply SSet.yonedaEquiv.injective
+    exact (SSet.yonedaEquiv_const _).symm
+
+/-- The join extension classifying the original lift is induced by the first
+projection of the literal fiber. -/
+theorem simplicialRelativeRightConeFiberLift_join :
+    (rightMappingSpaceHomEquiv (pullback p (SSet.const s : (Δ[0] : SSet.{u}) ⟶ S))
+      (simplicialRelativeRightConeLabel p s)
+      (simplicialRelativeRightConeApex p) (simplicialRelativeRightConeFiberLift p s)).val =
+        simplicialJoinBifunctor.map
+          (pullback.fst p (SSet.const s : (Δ[0] : SSet.{u}) ⟶ S) ×ₘ 𝟙 (Δ[0] : SSet.{u})) ≫
+          simplicialRelativeJoinLeg p := by
+  rw [simplicialRelativeRightConeFiberLift, Equiv.apply_symm_apply]
+
+private abbrev simplicialRelativeFiberProbe :=
+  rightMappingSpaceConeEquiv (fiber p s) (simplicialRelativeRightConeLabel p s) (simplicialRelativeRightConeApex p)
+    (simplicialRelativeRightConeFiberLift p s ≫
+      (rightMappingSpaceIso (simplicialRelativeRightConeLabel p s) (simplicialRelativeRightConeApex p)).hom)
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem simplicialRelativeFiberProbe_join :
+    pushout.inl (simplicialJoinInl (fiber p s) (Δ[0] : SSet.{u})) (fiberPoint p s) ≫
+      (simplicialRelativeFiberProbe p s).val = fiberJoin p s ≫ simplicialRelativeJoinLeg p := by
+  let T := fiber p s
+  let x := simplicialRelativeRightConeLabel p s
+  let y := simplicialRelativeRightConeApex p
+  refine (rightMappingConeDescEquiv_inl T x y _).trans
+    ((rightMappingSpaceIso_probe x y (simplicialRelativeRightConeFiberLift p s)).trans ?_)
+  exact simplicialRelativeRightConeFiberLift_join p s
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem simplicialRelativeFiberProbe_realization :
+    coherentFirstFiberConeMap p identityBase s ≫ (coherentRelativeConeIdentityIso p).hom =
+      coherentRealization.map (simplicialRelativeFiberProbe p s).val := by
+  let T := fiber p s
+  let P := simplicialRelativeFiberProbe p s
+  let I := (coherentRelativeConeIdentityIso p).hom
+  apply (cancel_epi (fiberConeRealizationIso p s).hom).1
+  apply pushout.hom_ext
+  · simp only [← Category.assoc, PreservesPushout.inl_iso_hom]
+    let j := pushout.inl (simplicialJoinInl T (Δ[0] : SSet.{u})) (fiberPoint p s)
+    change (coherentRealization.map j ≫ coherentFirstFiberConeMap p identityBase s) ≫ I =
+      coherentRealization.map j ≫ coherentRealization.map P.val
+    rw [firstFiberCone_free, Category.assoc, coherentRelativeConeIdentityIso_joinLeg,
+      ← coherentRealization.map_comp, ← coherentRealization.map_comp]
+    exact congrArg coherentRealization.map (simplicialRelativeFiberProbe_join p s).symm
+  · simp only [← Category.assoc, PreservesPushout.inr_iso_hom]
+    change (coherentRealization.map (rightMappingConeSource T) ≫ coherentFirstFiberConeMap p identityBase s) ≫ I =
+      coherentRealization.map (rightMappingConeSource T) ≫ coherentRealization.map P.val
+    rw [firstFiberCone_point, Category.id_comp, Category.assoc,
+      coherentRelativeConeIdentityIso_base, ← coherentRealization.map_comp, ← coherentRealization.map_comp,
+      P.property.1, SSet.const_comp]
+
+private theorem simplicialRelativeFiberProbe_source :
+    (simplicialRelativeFiberProbe p s).val.app (op ⦋0⦌) (pointBaseSource (fiber p s)) =
+      simplicialRelativeRightConeLabel p s := by
+  rw [show pointBaseSource (fiber p s) = SSet.yonedaEquiv (rightMappingConeSource (fiber p s)) from rfl,
+    ← SSet.yonedaEquiv_comp, (simplicialRelativeFiberProbe p s).property.1, SSet.yonedaEquiv_const]
+
+private theorem simplicialRelativeFiberProbe_target :
+    (simplicialRelativeFiberProbe p s).val.app (op ⦋0⦌) (pointBaseTarget (fiber p s)) =
+      simplicialRelativeRightConeApex p := by
+  rw [show pointBaseTarget (fiber p s) = SSet.yonedaEquiv (rightMappingConeTarget (fiber p s)) from rfl,
+    ← SSet.yonedaEquiv_comp, (simplicialRelativeFiberProbe p s).property.2, SSet.yonedaEquiv_const]
+
+set_option backward.isDefEq.respectTransparency false in
+/-- For the identity labeling functor the first-fiber map is the Q-realization of the
+original simplicial fiber lift followed by the marked right mapping comparison of
+the original attached cone. This identifies the actual first factor used in HTT
+Proposition 2.2.4.1 when the map is the overcategory projection. -/
+theorem coherentFirstFiberComparison_identity :
+    coherentFirstFiberComparison p identityBase s ≫
+      homMap (coherentRelativeConeIdentityIso p).hom
+        (coherentRelativeConeIdentityIso_label p s) (coherentRelativeConeIdentityIso_apex p) =
+      rightMappingRealization.map (simplicialRelativeRightConeFiberLift p s) ≫
+        rightMappingComparison (simplicialRelativeRightConeLabel p s) (simplicialRelativeRightConeApex p) := by
+  let T := fiber p s
+  let x := simplicialRelativeRightConeLabel p s
+  let y := simplicialRelativeRightConeApex p
+  let lift := simplicialRelativeRightConeFiberLift p s
+  let P := simplicialRelativeFiberProbe p s
+  let h₀ := simplicialRelativeFiberProbe_source p s
+  let h₁ := simplicialRelativeFiberProbe_target p s
+  have hcomp :
+      homMap (coherentFirstFiberConeMap p identityBase s) (firstFiberCone_source p identityBase s)
+        (firstFiberCone_target p identityBase s) ≫
+          homMap (coherentRelativeConeIdentityIso p).hom
+            (coherentRelativeConeIdentityIso_label p s) (coherentRelativeConeIdentityIso_apex p) =
+      realizedHomMap coherentRealization v P.val h₀ h₁ :=
+    homMap_comp (simplicialRelativeFiberProbe_realization p s) _ _ _ _ _ _
+  change (pointBaseStraighteningComparison T ≫
+    homMap (coherentFirstFiberConeMap p identityBase s) (firstFiberCone_source p identityBase s)
+      (firstFiberCone_target p identityBase s)) ≫ _ = _
+  rw [Category.assoc, hcomp, ← pointBaseComparison_post P.val h₀ h₁]
+  let e := rightMappingSpaceConeEquiv T x y
+  have hm : e.symm
+    ⟨P.val, P.property.1, P.property.2⟩ = lift ≫ (rightMappingSpaceIso x y).hom :=
+    e.symm_apply_apply _
+  change rightMappingRealization.map (e.symm ⟨P.val, P.property.1, P.property.2⟩) ≫
+    LeanFormalizations.Quasicategories.rightMappingComparison coherentRealization v x y = _
+  rw [hm, Functor.map_comp, Category.assoc, rightMappingComparison_eq_shared]
+
+
+/-- On each Q generator the transported first-fiber map is the realized marked
+map of the simplex lifted by the original first pullback projection. -/
+theorem coherentFirstFiberComparison_identity_generator {d : SimplexCategory}
+    (k : SSet.stdSimplex.obj d ⟶ pullback p (SSet.const s : (Δ[0] : SSet.{u}) ⟶ S)) :
+    let x := simplicialRelativeRightConeLabel p s
+    let y := simplicialRelativeRightConeApex p
+    let m := k ≫ simplicialRelativeRightConeFiberLift p s
+    (LeanFormalizations.Quasicategories.rightMappingRealizationStdSimplexIso coherentRealization v).inv.app d ≫
+      rightMappingRealization.map k ≫ coherentFirstFiberComparison p identityBase s ≫
+        homMap (coherentRelativeConeIdentityIso p).hom
+          (coherentRelativeConeIdentityIso_label p s) (coherentRelativeConeIdentityIso_apex p) =
+        realizedHomMap coherentRealization v (rightMappingMarkedMap x y m)
+          (rightMappingMarkedMap_source x y m) (rightMappingMarkedMap_target x y m) := by
+  dsimp only
+  rw [coherentFirstFiberComparison_identity, ← Functor.map_comp_assoc]
+  exact rightMappingComparison_generator _ _ _
+
+/-- In the original right slice at y, the source of the same first factor is
+Q of the literal right mapping space at x. -/
+theorem coherentFirstFiberComparison_slice (x y : S _⦋0⦌) :
+    let q := simplicialOvercategoryProjection (SSet.const y : (Δ[0] : SSet.{u}) ⟶ S)
+    coherentFirstFiberComparison q identityBase x ≫
+      homMap (coherentRelativeConeIdentityIso q).hom
+        (coherentRelativeConeIdentityIso_label q x) (coherentRelativeConeIdentityIso_apex q) =
+      rightMappingRealization.map (simplicialRelativeRightConeFiberLift q x) ≫
+        rightMappingComparison (simplicialRelativeRightConeLabel q x) (simplicialRelativeRightConeApex q) :=
+  coherentFirstFiberComparison_identity _ x
+
+end IdentityBase
 
 end
 end HigherToposTheory

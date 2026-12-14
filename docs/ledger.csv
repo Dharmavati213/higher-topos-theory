@@ -180,8 +180,8 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 2.2.3.12,Corollary,2.2.3,103,85,planned,,
 2.2.3.13,Corollary,2.2.3,104,86,planned,,
 2.2.3.14,Corollary,2.2.3,104,86,planned,,
-2.2.3.15,Proposition,2.2.3,105,87,planned,,
-2.2.4.1,Proposition,2.2.4,106,88,planned,,
+2.2.3.15,Proposition,2.2.3,105,87,planned,HigherToposTheory.coherentFirstFiberComparison | HigherToposTheory.coherentFirstFiberComparison_mate | HigherToposTheory.coherentFirstFiberComparison_comp,The original map from the Q-realization of the strict vertex fiber is defined and the map on strict fibers into actual unstraightening has the stated Q-adjunct. The geometric weak equivalence for an arbitrary right fibration remains open.
+2.2.4.1,Proposition,2.2.4,106,88,planned,HigherToposTheory.coherentFirstFiberComparison_identity | HigherToposTheory.coherentFirstFiberComparison_identity_generator | HigherToposTheory.coherentFirstFiberComparison_slice,The actual first factor is identified through the original attached simplicial cone and on every marked Q generator. The geometric weak equivalence of that factor over an arbitrary base and the second factor remain open.
 2.2.5.1,Theorem,2.2.5,107,89,planned,,
 2.2.5.2,Lemma,2.2.5,107,89,planned,,
 2.2.5.3,Remark,2.2.5,110,92,planned,,
