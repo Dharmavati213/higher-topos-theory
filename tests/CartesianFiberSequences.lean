@@ -35,13 +35,6 @@ local instance : coherentIso.{u}.KanComplex :=
   (isFibrant_iff _).2 ((SSet.modelCategoryQuillen.fibration_iff _).2
     (antitone_rlp SSet.modelCategoryQuillen.J_le_monomorphisms _ coherentIso.rlp_terminal_from))
 
-local instance : Quasicategory (Δ[1] : SSet.{u}) := by
-  let e := stdSimplex.isoNerve.{u} 1
-  constructor
-  intro n i f hi hn
-  obtain ⟨g, hg⟩ := Quasicategory.hornFilling hi hn (f ≫ e.hom)
-  exact ⟨g ≫ e.inv, by rw [← Category.assoc, ← hg]; simp⟩
-
 private abbrev toPoint (X : SSet.{u}) : X ⟶ Δ[0] := stdSimplex.isTerminalObj₀.from X
 
 local instance (X : SSet.{u}) [X.Quasicategory] : InnerFibration (toPoint X) :=

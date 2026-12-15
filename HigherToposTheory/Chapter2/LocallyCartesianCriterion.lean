@@ -66,10 +66,6 @@ namespace HigherToposTheory
 
 noncomputable section
 
-private theorem trivialKanFibrations_eq_rlp :
-    trivialKanFibrations.{u} = (monomorphisms SSet.{u}).rlp :=
-  SSet.rlp_monomorphisms.symm
-
 /-! ### Overcategory fibers of standard simplices -/
 
 section StdSimplexFibers
@@ -480,7 +476,7 @@ theorem trivialKanFibrations_cartesianEdgeFiberSquareTop_of_triangle {C : SSet.{
     rw [key]
     exact trivialKanFibrations.comp_mem _ _ hLong
       (trivialKanFibrations.comp_mem _ _ h₁ (trivialKanFibrations.of_isIso _))
-  rw [trivialKanFibrations_eq_rlp] at hcomp htot ⊢
+  rw [trivialKanFibrations_eq_rlp_monomorphisms] at hcomp htot ⊢
   exact rlp_monomorphisms_of_rlp_precomp _ _ hcomp htot
 
 end TargetRestriction
@@ -598,7 +594,7 @@ theorem isCartesianEdge_of_forall_long_of_first_stdSimplex {Y : SSet.{u}} {n : �
   refine (isPCartesianEdge_iff_hasSimplicialHomotopyInverse_cartesianEdgeFiberComparison q f).2
     fun z ↦ ?_
   suffices hz : trivialKanFibrations (cartesianEdgeFiberComparison q f z) by
-    rw [trivialKanFibrations_eq_rlp] at hz
+    rw [trivialKanFibrations_eq_rlp_monomorphisms] at hz
     exact LeanFormalizations.Quasicategories.hasSimplicialHomotopyInverse_of_rlp_monomorphisms _ hz
   rcases (Fin.le_last (SSet.yonedaEquiv (z ≫ q) 0)).lt_or_eq with hlt | heq
   · -- `z` lies over a vertex `j ≤ n + 1`

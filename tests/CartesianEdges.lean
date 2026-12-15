@@ -62,13 +62,6 @@ example {X S : SSet.{u}} (p : X ⟶ S) [IsIso p] (f : (Δ[1] : SSet.{u}) ⟶ X) 
 
 /-! Cartesian edges of `Δ[1] ⟶ Δ[0]` are the invertible edges. -/
 
-local instance : Quasicategory (Δ[1] : SSet.{u}) := by
-  let e := stdSimplex.isoNerve.{u} 1
-  constructor
-  intro n i f hi hn
-  obtain ⟨g, hg⟩ := Quasicategory.hornFilling hi hn (f ≫ e.hom)
-  exact ⟨g ≫ e.inv, by rw [← Category.assoc, ← hg]; simp⟩
-
 private abbrev toPoint : (Δ[1] : SSet.{u}) ⟶ Δ[0] := stdSimplex.isTerminalObj₀.from _
 
 local instance : InnerFibration toPoint.{u} :=

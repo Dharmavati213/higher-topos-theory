@@ -55,7 +55,9 @@ noncomputable section
 
 /-! ### Contractible vertex fibers -/
 
-private theorem trivialKanFibrations_eq_rlp_monomorphisms :
+/-- Trivial Kan fibrations are the maps with the right lifting property against all
+monomorphisms (`SSet.rlp_monomorphisms`). -/
+theorem trivialKanFibrations_eq_rlp_monomorphisms :
     trivialKanFibrations.{u} = (monomorphisms SSet.{u}).rlp :=
   SSet.rlp_monomorphisms.symm
 

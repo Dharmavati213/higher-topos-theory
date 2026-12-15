@@ -114,13 +114,6 @@ example : ¬ IsHomotopyCartesian emptyMap.{u} emptyMap (𝟙 _) (𝟙 _) := by
 
 /-! ### Proposition 2.4.4.3 in square form -/
 
-local instance : Quasicategory (Δ[1] : SSet.{u}) := by
-  let e := stdSimplex.isoNerve.{u} 1
-  constructor
-  intro n i f hi hn
-  obtain ⟨g, hg⟩ := Quasicategory.hornFilling hi hn (f ≫ e.hom)
-  exact ⟨g ≫ e.inv, by rw [← Category.assoc, ← hg]; simp⟩
-
 local instance (X : SSet.{u}) [X.Quasicategory] : InnerFibration (toPoint X) :=
   (quasicategory_iff_of_isTerminal _ stdSimplex.isTerminalObj₀).1 inferInstance
 
