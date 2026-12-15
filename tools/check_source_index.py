@@ -47,13 +47,27 @@ def source_rows(pdf):
     return rows
 
 
+def read_ledger(file):
+    reader = csv.reader(file)
+    header = next(reader, [])
+    ledger = []
+    for number, fields in enumerate(reader, start=2):
+        if len(fields) != len(header):
+            ref = fields[0] if fields else "<empty>"
+            raise SystemExit(
+                f"Ledger row {number} ({ref}): expected {len(header)} fields, got {len(fields)}."
+            )
+        ledger.append(dict(zip(header, fields)))
+    return ledger
+
+
 def main():
     if len(sys.argv) != 2:
         raise SystemExit("Usage: python3 tools/check_source_index.py <pdf filename or ->")
     pdf = sys.stdin.buffer.read() if sys.argv[1] == "-" else Path(sys.argv[1]).read_bytes()
     rows = source_rows(pdf)
     with LEDGER.open(newline="", encoding="utf-8") as file:
-        ledger = list(csv.DictReader(file))
+        ledger = read_ledger(file)
     metadata = [tuple(row[field] for field in SOURCE_FIELDS) for row in ledger]
     if metadata != rows:
         raise SystemExit("The extracted source metadata differs from docs/ledger.csv.")
