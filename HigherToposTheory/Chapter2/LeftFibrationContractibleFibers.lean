@@ -2,9 +2,9 @@
 The comparison through the point in `isIso_of_contractible` and the proof of
 `kanComplex_terminal` are adapted from `homotopyInverse_of_terminal_comparison` and the
 private `kanComplex_terminal` in LeanFormalizations/Quasicategories/BasedKanMappingLoops.lean.
-The prism lift in `hasLiftingProperty_boundary_of_fibration_of_trivial_vertexFibers` follows
-the private `rlp_monomorphisms_of_fibration_of_fiberwiseHomotopy` in
-LeanFormalizations/Quasicategories/KanHomotopyInverse.lean.
+The prism lift that ends `hasLiftingProperty_boundary_of_fibration_of_trivial_vertexFibers`
+is adapted from the private `rlp_monomorphisms_of_fibration_of_fiberwiseHomotopy`,
+lines 229-265 of LeanFormalizations/Quasicategories/KanHomotopyInverse.lean.
 Both files are at 8ee304188d38b22d3972836a7a7f75c9c4a04c41.
 Copyright (c) 2026 The lean-formalizations contributors.
 Used under Apache-2.0, see LICENSES/lean-formalizations-Apache-2.0.txt.
@@ -22,10 +22,10 @@ import all LeanFormalizations.Quasicategories.PullbackRelativeDeformation
 # Lemma 2.1.3.4 from the Kan criterion
 
 [HTT Remark 2.1.3.5](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=86)
-(April 9, 2017, printed p. 68, PDF p. 86), first sentence: Lemma 2.1.3.4 is an
-immediate consequence of Proposition 2.1.3.1, since any map between contractible
-Kan complexes is a homotopy equivalence. We formalize this deduction as a second
-proof of Lemma 2.1.3.4. It does not use the direct proof
+(April 9, 2017, printed p. 68, PDF p. 86), first sentence, derives Lemma 2.1.3.4
+from Proposition 2.1.3.1. Over contractible fibers each transport compares two Kan
+complexes equivalent to a point, so it is invertible up to homotopy. We formalize
+this deduction as a second proof of Lemma 2.1.3.4. It does not use the direct proof
 `trivialKanFibrations_of_isLeftFibration_of_contractibleFibers`.
 
 Let `p : S ⟶ T` be a left fibration whose strict fibers `S_t` over all vertices
@@ -36,11 +36,15 @@ are contractible.
    in `H`.
 2. By Proposition 2.1.3.1, `p` is a Kan fibration.
 3. A Kan fibration with contractible fibers is a trivial Kan fibration. The
-   source leaves this step implicit. Given a boundary square over a simplex
-   `g : Δ[n] ⟶ T`, contract `Δ[n]` to its initial vertex. A Kan lift moves the
-   boundary map into the fiber over that vertex. The fiber is contractible, so the
-   moved map extends over `Δ[n]` there. A second Kan lift carries the extension
-   back along the contraction.
+   source leaves this step implicit. It is Lemma 2.1.3.4 for Kan fibrations, which
+   are left fibrations by `kanFibrations_eq_left_inf_right`. So the deduction
+   reduces the one-sided case of Lemma 2.1.3.4 to the Kan case. We prove step 3 by
+   the contraction to the initial vertex from the source proof of Lemma 2.1.3.4,
+   with Kan lifts in place of its horn filling. Given a boundary square over a
+   simplex `g : Δ[n] ⟶ T`, contract `Δ[n]` to its initial vertex. A Kan lift moves
+   the boundary map into the fiber over that vertex. The fiber is contractible, so
+   the moved map extends over `Δ[n]` there. A second Kan lift carries the
+   extension back along the contraction.
 
 Step 3 only lifts against anodyne extensions and uses the fiber over a single
 vertex. It does not use the one-sided vertex-fiber criterion
@@ -198,8 +202,8 @@ private theorem trivialKanFibrations_of_fibration_of_trivial_vertexFibers
 /-! ### HTT Remark 2.1.3.5, first sentence -/
 
 /-- If the strict fibers of a left fibration over all vertices are contractible,
-then transport along every edge is an isomorphism in `H`. Any map between
-contractible Kan complexes is a homotopy equivalence. -/
+then transport along every edge is an isomorphism in `H`. Both fibers are
+isomorphic to the point in `H`. -/
 theorem isIso_leftFibrationTransport_map_homMk_of_contractibleFibers {X S : SSet.{u}}
     (p : X ⟶ S) (hp : IsLeftFibration p)
     (h : ∀ t : (Δ[0] : SSet.{u}) ⟶ S, HasSimplicialHomotopyInverse (terminal.from (pullback p t)))
@@ -233,8 +237,14 @@ theorem trivialKanFibrations_of_isLeftFibration_of_contractibleFibers_of_transpo
 of HTT Remark 2.1.3.5. A left fibration whose strict fibers over all vertices are
 contractible Kan complexes is a trivial Kan fibration. Every transport is an
 isomorphism in `H`, so the left fibration is a Kan fibration by Proposition
-2.1.3.1. A Kan fibration with contractible fibers is a trivial Kan fibration. This
-proof does not use `trivialKanFibrations_of_isLeftFibration_of_contractibleFibers`. -/
+2.1.3.1. A Kan fibration with contractible fibers is a trivial Kan fibration.
+
+This proof does not use the direct proof
+`trivialKanFibrations_of_isLeftFibration_of_contractibleFibers`, but it is independent
+of it only relative to Proposition 2.1.3.1. Through the Book's Proposition 2.1.3.1 it
+still reaches `rlp_monomorphisms_of_leftFibrations_of_trivial_vertexFibers`, the
+shared form of Lemma 2.1.3.4. Likewise, in the source the proof of Proposition 2.1.3.1
+cites Lemma 2.1.3.4. -/
 theorem trivialKanFibrations_of_isLeftFibration_of_contractibleFibers_viaTransport
     {S T : SSet.{u}} (p : S ⟶ T) (hp : IsLeftFibration p)
     (h : ∀ t : (Δ[0] : SSet.{u}) ⟶ T, HasSimplicialHomotopyInverse (terminal.from (pullback p t))) :
