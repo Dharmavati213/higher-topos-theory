@@ -2,7 +2,10 @@ import HigherToposTheory
 import LeanFormalizations.Quasicategories.CartesianTriangleCounterexample
 
 /-! Cartesian edges and Cartesian fibrations of HTT §§2.4.1–2.4.2 through the
-public import. -/
+public import.
+The shared counterexample module is not imported by the Book root. Build it first with
+`lake build LeanFormalizations.Quasicategories.CartesianTriangleCounterexample`, then run
+`lake env lean -DwarningAsError=true tests/CartesianFibrations.lean`. -/
 
 open CategoryTheory Limits MorphismProperty HigherToposTheory SSet
 open scoped Simplicial
@@ -183,5 +186,45 @@ example : ∃ (A B : SSet.{0}) (p : A ⟶ B), InnerFibration p ∧ ¬ B.Quasicat
 #print axioms isCartesianFibration_tfae
 
 end
+
+
+/-! Orientation regressions for Definition 2.4.2.1: with the source and target
+conventions swapped, each of these maps would be accepted. -/
+
+theorem delta_ne : (stdSimplex.δ (0 : Fin 2) : (Δ[0] : SSet.{u}) ⟶ Δ[1]) ≠ stdSimplex.δ 1 := by
+  intro h
+  have h' := congrArg (fun g => (yonedaEquiv g : (Δ[1] : SSet.{u}) _⦋0⦌) 0) h
+  simp at h'
+  revert h'
+  decide
+
+/-- No edge of the point maps onto the identity edge of Δ[1]. -/
+theorem no_section {e : (Δ[1] : SSet.{u}) ⟶ Δ[0]} (i : Fin 2)
+    (he : e ≫ stdSimplex.δ i = 𝟙 _) : False := by
+  have h0 : stdSimplex.δ (0 : Fin 2) ≫ e ≫ stdSimplex.δ i = stdSimplex.δ 0 := by
+    rw [he, Category.comp_id]
+  have h1 : stdSimplex.δ (1 : Fin 2) ≫ e ≫ stdSimplex.δ i = stdSimplex.δ 1 := by
+    rw [he, Category.comp_id]
+  have t : stdSimplex.δ (0 : Fin 2) ≫ e = stdSimplex.δ (1 : Fin 2) ≫ e :=
+    stdSimplex.isTerminalObj₀.hom_ext _ _
+  rw [← Category.assoc, t, Category.assoc, h1] at h0
+  exact delta_ne.{u} h0.symm
+
+/-- The inclusion of the target vertex {1} ⊆ Δ¹ is not a Cartesian fibration:
+the edge 0 → 1 has no lift ending at 1. -/
+theorem not_isCartesianFibration_δ0 :
+    ¬ IsCartesianFibration (stdSimplex.δ (0 : Fin 2) : (Δ[0] : SSet.{u}) ⟶ Δ[1]) := by
+  rintro ⟨-, h⟩
+  obtain ⟨f', -, hf, -⟩ := h (𝟙 _) (𝟙 _) (by simp)
+  exact no_section 0 hf
+
+/-- The inclusion of the source vertex {0} ⊆ Δ¹ is not a coCartesian fibration:
+the edge 0 → 1 has no lift starting at 0. -/
+theorem not_isCocartesianFibration_δ1 :
+    ¬ IsCocartesianFibration (stdSimplex.δ (1 : Fin 2) : (Δ[0] : SSet.{u}) ⟶ Δ[1]) := by
+  rw [isCocartesianFibration_iff_shared]
+  rintro ⟨-, h⟩
+  obtain ⟨e, -, he, -⟩ := h (𝟙 _) (𝟙 _) (by simp)
+  exact no_section 1 he
 
 end CartesianFibrationsTests
