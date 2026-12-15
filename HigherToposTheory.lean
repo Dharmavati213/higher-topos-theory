@@ -190,6 +190,7 @@ public import HigherToposTheory.Chapter3.MarkedSimplicialSets
 public import HigherToposTheory.Chapter3.MarkedAnodyne
 public import HigherToposTheory.Chapter3.MarkedCartesianFibrations
 public import HigherToposTheory.Chapter3.CountableKanGenerators
+public import HigherToposTheory.Chapter3.MarkedSmallObject
 public import HigherToposTheory.Chapter3.TransfiniteCoproducts
 public import HigherToposTheory.Chapter3.MarkedLimits
 public import HigherToposTheory.Chapter3.MarkedCofibrations

@@ -53,7 +53,9 @@ These generators form a `u`-small class of morphisms
 The remark ends by noting that the small object argument of §A.1.2 then applies. HTT
 Proposition A.1.2.5 needs `Set⁺_Δ` to be presentable. In Mathlib's form the conclusion is
 `HasSmallObjectArgument.{u} G` for the generating set `G`, which follows from
-`IsCardinalForSmallObjectArgument G ℵ₁`. Neither is formalized here (#1855).
+`IsCardinalForSmallObjectArgument G ℵ₁`. Both are proved in
+`HigherToposTheory.Chapter3.MarkedSmallObject`, which shows instead that the sources of the
+generators are `ℵ₁`-presentable.
 -/
 
 @[expose] public section
