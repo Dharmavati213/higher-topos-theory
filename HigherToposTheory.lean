@@ -186,5 +186,8 @@ public import HigherToposTheory.Chapter2.RightMappingSpaceFibrations
 public import HigherToposTheory.Chapter4.QuillenTheoremA
 public import HigherToposTheory.Chapter4.Idempotents
 public import HigherToposTheory.Chapter4.OrdinaryQuillenTheoremA
+public import HigherToposTheory.Chapter3.MarkedSimplicialSets
+public import HigherToposTheory.Chapter3.MarkedAnodyne
+public import HigherToposTheory.Chapter3.MarkedCartesianFibrations
 public import HigherToposTheory.Chapter5.Filtered
 public import HigherToposTheory.Chapter5.RightExact
