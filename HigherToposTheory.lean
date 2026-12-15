@@ -178,6 +178,7 @@ public import HigherToposTheory.Chapter2.LocallyCartesianCriterion
 public import HigherToposTheory.Chapter2.LocallyCartesianConsequences
 public import HigherToposTheory.Chapter4.Cofinality
 public import HigherToposTheory.Chapter4.CofinalComposition
+public import HigherToposTheory.Chapter4.CofinalUndercategories
 public import HigherToposTheory.Chapter2.RightMappingSpaceFibrations
 public import HigherToposTheory.Chapter4.QuillenTheoremA
 public import HigherToposTheory.Chapter4.Idempotents
