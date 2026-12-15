@@ -4,8 +4,8 @@ in `isCocartesianEdge_const` (LeanFormalizations/Quasicategories/CocartesianInve
 `nonempty_invStruct_δ₀` adapts the private two-out-of-three argument
 `Edge.CompStruct.invStruct_twoOutOfThree`
 (LeanFormalizations/Quasicategories/EquivalenceCoreInnerFibration.lean), the prism corner
-identifications in `exists_relative_triangle` and `exists_cylinder_extension` adapt
-`exists_extension_preserving_vertex_fillers`
+identifications in `InvertibleCylinder.exists_relative_triangle` and
+`InvertibleCylinder.exists_extension` adapt `exists_extension_preserving_vertex_fillers`
 (LeanFormalizations/Quasicategories/PointwiseFirstOuterHorn.lean), the restriction of a coherent
 cylinder in `naturallyEquivalent_of_functionSpaceIsoClass_eq` adapts `homotopyOfCoherentCylinder`
 (LeanFormalizations/Quasicategories/EdgeTransportKanCriterion.lean), and the vertex extraction in
@@ -41,7 +41,8 @@ Over a terminal base this is an equivalence of `X` (`isFiberEquivalence_iff_of_i
 over a standard simplex every equivalence of `X` already lies in a fiber
 (`isFiberEquivalence_iff_of_stdSimplex`). The description as an equivalence in the fiber of
 `X^B ⟶ X^A ×_{S^A} S^B` is not formalized or compared here. The relation is reflexive
-(`IsHomotopicRelOver.refl`).
+(`IsHomotopicRelOver.refl`), and over the point an invertible edge makes its endpoints homotopic
+relative to `∂Δ⁰ = ∅` (`isHomotopicRelOver_const_of_invStruct`).
 
 ## Definitions and remarks
 
@@ -59,8 +60,11 @@ invertible; into an ∞-category it is symmetric (`NaturallyEquivalent.symm`). L
 (`IsMinimalQuasicategory.mono_of_naturallyEquivalent`) and Lemma 2.3.3.6
 (`IsMinimalQuasicategory.isIso_of_naturallyEquivalent`) follow the inductions of the source. The
 horn extensions used there (Proposition 2.4.1.8 for equivalences) come from the shared first outer
-horn prisms: `exists_relative_triangle` fills `Λ²₀ × Δⁿ ∪ Δ² × ∂Δⁿ` and
-`exists_cylinder_extension` fills `{0} × Δⁿ ∪ Δ¹ × ∂Δⁿ`. The source works with a homotopy from
+horn prisms and are public in the namespace `InvertibleCylinder`, for cylinders `B ⊗ Δ¹ ⟶ C`
+into an ∞-category whose vertex edges are invertible: `InvertibleCylinder.exists_triangle` fills
+`Λ²₀ × B`, `InvertibleCylinder.exists_relative_triangle` fills `Λ²₀ × Δⁿ ∪ Δ² × ∂Δⁿ` and
+`InvertibleCylinder.exists_extension` fills `{0} × Δⁿ ∪ Δ¹ × ∂Δⁿ`. Their common step in a minimal
+∞-category is `IsMinimalQuasicategory.eq_of_common_source`. The source works with a homotopy from
 the identity and also fills `Λ²₂` and extends from the terminal end of a cylinder. We reverse the
 natural equivalence first (`NaturallyEquivalent.symm`), and in Lemma 2.3.3.6 also use a coherent
 triangle between it and its reverse, so only the first outer horn prisms are needed.
@@ -293,6 +297,27 @@ theorem isHomotopicRelOver_iff_of_isTerminal {A B : SSet.{u}} (p : X ⟶ S) (hS 
   exact ⟨fun ⟨F, h₀, h₁, _, hi, hF⟩ ↦ ⟨F, h₀, h₁, hi, hF⟩,
     fun ⟨F, h₀, h₁, hi, hF⟩ ↦ ⟨F, h₀, h₁, hS.hom_ext _ _, hi, hF⟩⟩
 
+/-- Maps out of `∂Δ⁰ ⊗ Y` are unique, `∂Δ⁰` being empty. -/
+theorem boundary_zero_tensor_hom_ext {Y Z : SSet.{u}}
+    (f g : (∂Δ[0] : SSet.{u}) ⊗ Y ⟶ Z) : f = g := by
+  ext _ ⟨⟨x, hx⟩, y⟩
+  simp at hx
+
+/-- An invertible edge `e : x ⟶ y` makes the vertices `x` and `y` homotopic relative to
+`∂Δ⁰ = ∅` over the point: the homotopy `Δ⁰ ⊗ Δ¹ ⟶ X` is `e` itself. -/
+theorem isHomotopicRelOver_const_of_invStruct {x y : X _⦋0⦌} {e : Edge x y} (I : e.InvStruct) :
+    IsHomotopicRelOver (terminal.from X) (boundary 0).ι ((boundary 0).ι ≫ SSet.const x)
+      (SSet.const x ≫ terminal.from X) (SSet.const x) (SSet.const y) := by
+  refine ⟨snd _ _ ≫ SSet.yonedaEquiv.symm e.edge, ?_, ?_, terminal.hom_ext _ _,
+    boundary_zero_tensor_hom_ext _ _, fun b ↦ ?_⟩
+  · rw [← Category.assoc, ι₀_snd, ← stdSimplex.δ_one_eq_const,
+      stdSimplex.δ_comp_yonedaEquiv_symm, e.src_eq, SSet.yonedaEquiv_symm_zero]
+  · rw [← Category.assoc, ι₁_snd, ← stdSimplex.δ_zero_eq_const,
+      stdSimplex.δ_comp_yonedaEquiv_symm, e.tgt_eq, SSet.yonedaEquiv_symm_zero]
+  · refine (isFiberEquivalence_iff_of_isTerminal _ terminalIsTerminal _).2 ⟨I.ofEq ?_⟩
+    rw [Edge.mk'_edge, cylinderEdge, ← Category.assoc, CartesianMonoidalCategory.lift_snd,
+      Category.id_comp, Equiv.apply_symm_apply]
+
 /-! ### Fibers over standard simplices -/
 
 /-- Maps into a standard simplex are determined by their values on vertices. -/
@@ -499,11 +524,12 @@ private theorem nonempty_invStruct_hornGlue_edge {B C : SSet.{u}} (H₁ H₂ : B
   rw [h]
   exact hinv
 
-/-- Two cylinders with a common source span a family of triangles when the first one has
-invertible vertex edges (the first outer horn `Λ²₀` with an invertible initial edge, over an
-arbitrary parameter). -/
-private theorem exists_triangle {B C : SSet.{u}} [C.Quasicategory] (H₁ H₂ : B ⊗ Δ[1] ⟶ C)
-    (h₀ : ι₀ ≫ H₁ = ι₀ ≫ H₂)
+/-- Two cylinders `H₁, H₂ : B ⊗ Δ¹ ⟶ C` into an ∞-category with a common source span a family of
+triangles `T : B ⊗ Δ² ⟶ C` with `d₂ T = H₁` and `d₁ T = H₂`, when `H₁` has invertible vertex
+edges. This fills the first outer horn `Λ²₀ × B` whose initial edges are invertible, over an
+arbitrary parameter `B`. -/
+theorem InvertibleCylinder.exists_triangle {B C : SSet.{u}} [C.Quasicategory]
+    (H₁ H₂ : B ⊗ Δ[1] ⟶ C) (h₀ : ι₀ ≫ H₁ = ι₀ ≫ H₂)
     (hinv : ∀ b, Nonempty (Edge.mk' (cylinderEdge H₁ b)).InvStruct) :
     ∃ T : B ⊗ Δ[2] ⟶ C, (B ◁ stdSimplex.δ 2) ≫ T = H₁ ∧ (B ◁ stdSimplex.δ 1) ≫ T = H₂ := by
   obtain ⟨g, hg⟩ := LeanFormalizations.Quasicategories.PointwiseFirstOuterHorn.exists_extension
@@ -519,16 +545,11 @@ private theorem exists_triangle {B C : SSet.{u}} [C.Quasicategory] (H₁ H₂ : 
   · have : stdSimplex.δ (1 : Fin 3) = horn₂₀.ι₀₂.{u} ≫ (horn 2 0).ι := by simp
     rw [this, key, whiskerLeft_ι₀₂_hornGlue]
 
-/-- Maps out of `∂Δ⁰ ⊗ Y` are unique, `∂Δ⁰` being empty. -/
-theorem boundary_zero_tensor_hom_ext {Y Z : SSet.{u}}
-    (f g : (∂Δ[0] : SSet.{u}) ⊗ Y ⟶ Z) : f = g := by
-  ext _ ⟨⟨x, hx⟩, y⟩
-  simp at hx
-
-/-- The relative form of `exists_triangle` over `∂Δⁿ ⊆ Δⁿ`: a family of triangles already given
-over the boundary extends, keeping the two prescribed cylinders. This is the special first outer
-horn filling used in the proofs of HTT Lemmas 2.3.3.5 and 2.3.3.6. -/
-private theorem exists_relative_triangle {C : SSet.{u}} [C.Quasicategory] (n : ℕ)
+/-- The relative form of `InvertibleCylinder.exists_triangle` over `∂Δⁿ ⊆ Δⁿ`: a family of
+triangles `K` already given over the boundary extends, keeping the two prescribed cylinders. This
+fills `Λ²₀ × Δⁿ ∪ Δ² × ∂Δⁿ` when the initial edges are invertible, the special first outer horn
+filling used in the proofs of HTT Lemmas 2.3.3.5 and 2.3.3.6. -/
+theorem InvertibleCylinder.exists_relative_triangle {C : SSet.{u}} [C.Quasicategory] (n : ℕ)
     (H₁ H₂ : Δ[n] ⊗ Δ[1] ⟶ C) (h₀ : ι₀ ≫ H₁ = ι₀ ≫ H₂)
     (K : (∂Δ[n] : SSet.{u}) ⊗ Δ[2] ⟶ C)
     (hK₂ : (_ ◁ stdSimplex.δ 2) ≫ K = ((boundary n).ι ▷ Δ[1]) ≫ H₁)
@@ -612,10 +633,11 @@ private theorem horn_one_zero_ι :
     generalize v 0 = a
     fin_cases a <;> decide
 
-/-- A cylinder over `∂Δⁿ` with invertible vertex edges whose initial end is the restriction of
-`σ : Δⁿ ⟶ C` extends to a cylinder over `Δⁿ` starting at `σ` (the case of HTT Proposition
-2.4.1.8 for equivalences in an ∞-category, via the first outer horn prism). -/
-private theorem exists_cylinder_extension {C : SSet.{u}} [C.Quasicategory] (n : ℕ)
+/-- A cylinder `K : ∂Δⁿ ⊗ Δ¹ ⟶ C` into an ∞-category with invertible vertex edges whose initial
+end is the restriction of `σ : Δⁿ ⟶ C` extends to a cylinder over `Δⁿ` starting at `σ`, again
+with invertible vertex edges. This fills `{0} × Δⁿ ∪ Δ¹ × ∂Δⁿ`, the case of HTT Proposition
+2.4.1.8 for equivalences in an ∞-category, via the first outer horn prism. -/
+theorem InvertibleCylinder.exists_extension {C : SSet.{u}} [C.Quasicategory] (n : ℕ)
     (σ : Δ[n] ⟶ C) (K : (∂Δ[n] : SSet.{u}) ⊗ Δ[1] ⟶ C) (hK : ι₀ ≫ K = (boundary n).ι ≫ σ)
     (hinv : ∀ b, Nonempty (Edge.mk' (cylinderEdge K b)).InvStruct) :
     ∃ G : Δ[n] ⊗ Δ[1] ⟶ C, ι₀ ≫ G = σ ∧ ((boundary n).ι ▷ Δ[1]) ≫ G = K ∧
@@ -745,7 +767,8 @@ private theorem exists_third_edge {C : SSet.{u}} [C.Quasicategory] (n : ℕ)
     ∃ G : Δ[n] ⊗ Δ[1] ⟶ C, ι₀ ≫ G = ι₁ ≫ H₁ ∧ ι₁ ≫ G = ι₁ ≫ H₂ ∧
       ((boundary n).ι ▷ Δ[1]) ≫ G = (_ ◁ stdSimplex.δ 0) ≫ K ∧
       ∀ b, Nonempty (Edge.mk' (cylinderEdge G b)).InvStruct := by
-  obtain ⟨T, hT₂, hT₁, hT⟩ := exists_relative_triangle n H₁ H₂ h₀ K hK₂ hK₁ hinv₁
+  obtain ⟨T, hT₂, hT₁, hT⟩ :=
+    InvertibleCylinder.exists_relative_triangle n H₁ H₂ h₀ K hK₂ hK₁ hinv₁
   refine ⟨(Δ[n] ◁ stdSimplex.δ 0) ≫ T, ?_, ?_, ?_, fun b ↦ ?_⟩
   · rw [← Category.assoc, ι₀_whiskerLeft_δ₀, Category.assoc, hT₂]
   · rw [← Category.assoc, ι₁_whiskerLeft_δ₀, Category.assoc, hT₁]
@@ -776,10 +799,11 @@ private theorem exists_relHomotopy_of_common_source {C : SSet.{u}} [C.Quasicateg
   dsimp only [L]
   rw [ι₁_comp_assoc]
 
-/-- A minimal ∞-category: two cylinders with invertible vertex edges, a common source and a
-common restriction to `∂Δⁿ` have the same target. This is the step shared by the proofs of
-HTT Lemmas 2.3.3.5 and 2.3.3.6. -/
-private theorem IsMinimalQuasicategory.eq_of_common_source {C : SSet.{u}}
+/-- In a minimal ∞-category, two cylinders `H₁, H₂ : Δⁿ ⊗ Δ¹ ⟶ C` with invertible vertex edges, a
+common source and a common restriction to `∂Δⁿ` have the same target, since their targets are
+homotopic relative to `∂Δⁿ`. This is the step shared by the proofs of HTT Lemmas 2.3.3.5 and
+2.3.3.6. -/
+theorem IsMinimalQuasicategory.eq_of_common_source {C : SSet.{u}}
     (hC : IsMinimalQuasicategory C) (n : ℕ)
     (H₁ H₂ : Δ[n] ⊗ Δ[1] ⟶ C) (h₀ : ι₀ ≫ H₁ = ι₀ ≫ H₂)
     (hbd : ((boundary n).ι ▷ Δ[1]) ≫ H₁ = ((boundary n).ι ▷ Δ[1]) ≫ H₂)
@@ -803,7 +827,8 @@ theorem NaturallyEquivalent.refl {C D : SSet.{u}} (f : C ⟶ D) : NaturallyEquiv
 theorem NaturallyEquivalent.symm {C D : SSet.{u}} [D.Quasicategory] {f g : C ⟶ D}
     (h : NaturallyEquivalent f g) : NaturallyEquivalent g f := by
   obtain ⟨h, h₀, h₁, hinv⟩ := h
-  obtain ⟨T, hT₂, hT₁⟩ := exists_triangle h (fst _ _ ≫ f) (by rw [h₀, ι₀_fst_assoc]) hinv
+  obtain ⟨T, hT₂, hT₁⟩ :=
+    InvertibleCylinder.exists_triangle h (fst _ _ ≫ f) (by rw [h₀, ι₀_fst_assoc]) hinv
   refine ⟨(C ◁ stdSimplex.δ 0) ≫ T, ?_, ?_, fun c ↦ ?_⟩
   · rw [← Category.assoc, ι₀_whiskerLeft_δ₀, Category.assoc, hT₂, h₁]
   · rw [← Category.assoc, ι₁_whiskerLeft_δ₀, Category.assoc, hT₁, ι₁_fst_assoc]
@@ -866,7 +891,8 @@ theorem IsMinimalQuasicategory.isIso_of_naturallyEquivalent {C : SSet.{u}}
   have : C.Quasicategory := (quasicategory_iff_innerFibration C).2 hC.1
   have : Mono f := hC.mono_of_naturallyEquivalent hf
   obtain ⟨h, h₀, h₁, hinv⟩ := hf.symm
-  obtain ⟨T₀, hT₀₂, hT₀₁⟩ := exists_triangle h (fst _ _ ≫ f) (by rw [h₀, ι₀_fst_assoc]) hinv
+  obtain ⟨T₀, hT₀₂, hT₀₁⟩ :=
+    InvertibleCylinder.exists_triangle h (fst _ _ ≫ f) (by rw [h₀, ι₀_fst_assoc]) hinv
   let k := (C ◁ stdSimplex.δ 0) ≫ T₀
   have k₀ : ι₀ ≫ k = 𝟙 C := by
     rw [← Category.assoc, ι₀_whiskerLeft_δ₀, Category.assoc, hT₀₂, h₁]
@@ -899,7 +925,7 @@ theorem IsMinimalQuasicategory.isIso_of_naturallyEquivalent {C : SSet.{u}}
         rw [IsIso.inv_comp_eq, Subcomplex.toRange_ι]
       dsimp only [σ₀]
       rw [Category.assoc, e, Subcomplex.lift_ι]
-    obtain ⟨G, hG₀, hG, hGinv⟩ := exists_cylinder_extension n s ((σ₀ ▷ Δ[1]) ≫ h)
+    obtain ⟨G, hG₀, hG, hGinv⟩ := InvertibleCylinder.exists_extension n s ((σ₀ ▷ Δ[1]) ≫ h)
       (by rw [ι₀_comp_assoc, h₀, hσ₀])
       (fun b ↦ by rw [cylinderEdge_whiskerRight]; exact hinv _)
     let s' := ι₁ ≫ G
@@ -1131,19 +1157,8 @@ theorem isHomotopicRelOver_coherentIso :
     IsHomotopicRelOver (terminal.from coherentIso.{u}) (boundary 0).ι
       ((boundary 0).ι ≫ SSet.const coherentIso.x₀)
       (SSet.const coherentIso.x₀ ≫ terminal.from _) (SSet.const coherentIso.x₀)
-      (SSet.const coherentIso.x₁) := by
-  refine ⟨snd _ _ ≫ SSet.yonedaEquiv.symm coherentIso.hom.edge, ?_, ?_,
-    terminal.hom_ext _ _, boundary_zero_tensor_hom_ext _ _, fun b ↦ ?_⟩
-  · rw [← Category.assoc, ι₀_snd, stdSimplex.δ_one_eq_const.symm,
-      stdSimplex.δ_comp_yonedaEquiv_symm, coherentIso.hom.src_eq]
-    rfl
-  · rw [← Category.assoc, ι₁_snd, stdSimplex.δ_zero_eq_const.symm,
-      stdSimplex.δ_comp_yonedaEquiv_symm, coherentIso.hom.tgt_eq]
-    rfl
-  · refine (isFiberEquivalence_iff_of_isTerminal _ terminalIsTerminal _).2
-      ⟨coherentIso.invStructHom.ofEq ?_⟩
-    rw [Edge.mk'_edge, cylinderEdge, ← Category.assoc, CartesianMonoidalCategory.lift_snd,
-      Category.id_comp, Equiv.apply_symm_apply]
+      (SSet.const coherentIso.x₁) :=
+  isHomotopicRelOver_const_of_invStruct coherentIso.invStructHom
 
 /-- The two vertices of the nerve of the walking isomorphism are distinct. -/
 theorem coherentIso_x₀_ne_x₁ : coherentIso.x₀.{u} ≠ coherentIso.x₁ := fun h ↦

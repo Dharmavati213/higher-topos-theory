@@ -40,6 +40,12 @@ example : IsHomotopicRelOver (terminal.from coherentIso.{u}) (boundary 0).ι
   isHomotopicRelOver_coherentIso
 example : ¬ IsMinimalQuasicategory coherentIso.{u} := not_isMinimalQuasicategory_coherentIso
 
+-- Any invertible edge makes its endpoints homotopic relative to `∂Δ⁰ = ∅` over the point.
+example {X : SSet.{u}} {x y : X _⦋0⦌} {e : Edge x y} (I : e.InvStruct) :
+    IsHomotopicRelOver (terminal.from X) (boundary 0).ι ((boundary 0).ι ≫ SSet.const x)
+      (SSet.const x ≫ terminal.from X) (SSet.const x) (SSet.const y) :=
+  isHomotopicRelOver_const_of_invStruct I
+
 /-! ### Remarks 2.3.3.3 and 2.3.3.4 -/
 
 -- Over `Δⁿ` the source is an ∞-category, and minimality is that of the source.
@@ -59,6 +65,41 @@ example {X S : SSet.{u}} (p : X ⟶ S) [InnerFibration p] :
     IsMinimalInnerFibration p ↔
       ∀ (n : ℕ) (σ : Δ[n] ⟶ S), IsMinimalInnerFibration (pullback.snd p σ) :=
   isMinimalInnerFibration_iff_forall_stdSimplex p
+
+/-! ### Cylinders with invertible vertex edges -/
+
+-- The first outer horn `Λ²₀ × B` with invertible initial edges fills.
+example {B C : SSet.{u}} [C.Quasicategory] (H₁ H₂ : B ⊗ Δ[1] ⟶ C) (h₀ : ι₀ ≫ H₁ = ι₀ ≫ H₂)
+    (hinv : ∀ b, Nonempty (Edge.mk' (cylinderEdge H₁ b)).InvStruct) :
+    ∃ T : B ⊗ Δ[2] ⟶ C, (B ◁ stdSimplex.δ 2) ≫ T = H₁ ∧ (B ◁ stdSimplex.δ 1) ≫ T = H₂ :=
+  InvertibleCylinder.exists_triangle H₁ H₂ h₀ hinv
+
+-- Relative to `∂Δⁿ ⊆ Δⁿ`, it fills `Λ²₀ × Δⁿ ∪ Δ² × ∂Δⁿ`.
+example {C : SSet.{u}} [C.Quasicategory] (n : ℕ) (H₁ H₂ : Δ[n] ⊗ Δ[1] ⟶ C)
+    (h₀ : ι₀ ≫ H₁ = ι₀ ≫ H₂) (K : (∂Δ[n] : SSet.{u}) ⊗ Δ[2] ⟶ C)
+    (hK₂ : (_ ◁ stdSimplex.δ 2) ≫ K = ((boundary n).ι ▷ Δ[1]) ≫ H₁)
+    (hK₁ : (_ ◁ stdSimplex.δ 1) ≫ K = ((boundary n).ι ▷ Δ[1]) ≫ H₂)
+    (hinv : ∀ b, Nonempty (Edge.mk' (cylinderEdge H₁ b)).InvStruct) :
+    ∃ T : Δ[n] ⊗ Δ[2] ⟶ C, (Δ[n] ◁ stdSimplex.δ 2) ≫ T = H₁ ∧
+      (Δ[n] ◁ stdSimplex.δ 1) ≫ T = H₂ ∧ ((boundary n).ι ▷ Δ[2]) ≫ T = K :=
+  InvertibleCylinder.exists_relative_triangle n H₁ H₂ h₀ K hK₂ hK₁ hinv
+
+-- A cylinder on `∂Δⁿ` with invertible vertex edges extends from `{0} × Δⁿ ∪ Δ¹ × ∂Δⁿ`.
+example {C : SSet.{u}} [C.Quasicategory] (n : ℕ) (σ : Δ[n] ⟶ C)
+    (K : (∂Δ[n] : SSet.{u}) ⊗ Δ[1] ⟶ C) (hK : ι₀ ≫ K = (boundary n).ι ≫ σ)
+    (hinv : ∀ b, Nonempty (Edge.mk' (cylinderEdge K b)).InvStruct) :
+    ∃ G : Δ[n] ⊗ Δ[1] ⟶ C, ι₀ ≫ G = σ ∧ ((boundary n).ι ▷ Δ[1]) ≫ G = K ∧
+      ∀ b, Nonempty (Edge.mk' (cylinderEdge G b)).InvStruct :=
+  InvertibleCylinder.exists_extension n σ K hK hinv
+
+-- In a minimal ∞-category, such cylinders with a common source and boundary share their target.
+example {C : SSet.{u}} (hC : IsMinimalQuasicategory C) (n : ℕ) (H₁ H₂ : Δ[n] ⊗ Δ[1] ⟶ C)
+    (h₀ : ι₀ ≫ H₁ = ι₀ ≫ H₂)
+    (hbd : ((boundary n).ι ▷ Δ[1]) ≫ H₁ = ((boundary n).ι ▷ Δ[1]) ≫ H₂)
+    (hinv₁ : ∀ b, Nonempty (Edge.mk' (cylinderEdge H₁ b)).InvStruct)
+    (hinv₂ : ∀ b, Nonempty (Edge.mk' (cylinderEdge H₂ b)).InvStruct) :
+    ι₁ ≫ H₁ = ι₁ ≫ H₂ :=
+  hC.eq_of_common_source n H₁ H₂ h₀ hbd hinv₁ hinv₂
 
 /-! ### Lemmas 2.3.3.5 and 2.3.3.6 and Proposition 2.3.3.7 -/
 
