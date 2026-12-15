@@ -126,6 +126,25 @@ example {X S : SSet.{u}} {p : X ⟶ S} (hp : IsCartesianFibration p) {f : (Δ[1]
     IsCartesianEdge p f :=
   hp.isCartesianEdge_of_forall_long_of_first h
 
+-- Proposition 2.4.2.8: (3) ⇒ (1), (1) ⇒ (2) and (3) ⇒ (2).
+example {X S : SSet.{u}} {p : X ⟶ S} (hp : IsLocallyCartesianFibration p)
+    (h3 : ∀ e : (Δ[1] : SSet.{u}) ⟶ X, IsLocallyCartesianEdge p e → IsCartesianEdge p e) :
+    IsCartesianFibration p :=
+  hp.isCartesianFibration h3
+
+example {X S : SSet.{u}} {p : X ⟶ S} (hp : IsCartesianFibration p) (σ : (Δ[2] : SSet.{u}) ⟶ X)
+    (h2 : IsLocallyCartesianEdge p (stdSimplex.δ 2 ≫ σ))
+    (h0 : IsLocallyCartesianEdge p (stdSimplex.δ 0 ≫ σ)) :
+    IsLocallyCartesianEdge p (stdSimplex.δ 1 ≫ σ) :=
+  hp.isLocallyCartesianEdge_long σ h2 h0
+
+example {X S : SSet.{u}} {p : X ⟶ S} (hp : IsLocallyCartesianFibration p)
+    (h3 : ∀ e : (Δ[1] : SSet.{u}) ⟶ X, IsLocallyCartesianEdge p e → IsCartesianEdge p e)
+    (σ : (Δ[2] : SSet.{u}) ⟶ X) (h2 : IsLocallyCartesianEdge p (stdSimplex.δ 2 ≫ σ))
+    (h0 : IsLocallyCartesianEdge p (stdSimplex.δ 0 ≫ σ)) :
+    IsLocallyCartesianEdge p (stdSimplex.δ 1 ≫ σ) :=
+  hp.isLocallyCartesianEdge_long h3 σ h2 h0
+
 end
 
 end LocallyCartesianFibrationsImportTests

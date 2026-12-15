@@ -737,6 +737,35 @@ theorem IsCartesianFibration.isCartesianEdge_of_forall_long_of_first {X S : SSet
   have : InnerFibration p := hp.innerFibration
   hp.isCartesianEdge_of_isLocallyCartesianEdge (isLocallyCartesianEdge_of_forall_long_of_first p h)
 
+/-- HTT Proposition 2.4.2.8, (1) ⇒ (2). In a Cartesian fibration a composite of locally
+Cartesian edges is locally Cartesian: for a 2-simplex `σ` whose edges `δ 2 ≫ σ` and `δ 0 ≫ σ`
+are locally Cartesian, the long edge `δ 1 ≫ σ` is locally Cartesian. -/
+theorem IsCartesianFibration.isLocallyCartesianEdge_long (hp : IsCartesianFibration p)
+    (σ : (Δ[2] : SSet.{u}) ⟶ X) (h2 : IsLocallyCartesianEdge p (stdSimplex.δ 2 ≫ σ))
+    (h0 : IsLocallyCartesianEdge p (stdSimplex.δ 0 ≫ σ)) :
+    IsLocallyCartesianEdge p (stdSimplex.δ 1 ≫ σ) :=
+  ((hp.isCartesianEdge_first_iff_long σ (hp.isCartesianEdge_of_isLocallyCartesianEdge h0)).1
+    (hp.isCartesianEdge_of_isLocallyCartesianEdge h2)).isLocallyCartesianEdge
+
+/-- HTT Proposition 2.4.2.8, (3) ⇒ (1). A locally Cartesian fibration in which every locally
+Cartesian edge is Cartesian is a Cartesian fibration. -/
+theorem IsLocallyCartesianFibration.isCartesianFibration (hp : IsLocallyCartesianFibration p)
+    (h3 : ∀ e : (Δ[1] : SSet.{u}) ⟶ X, IsLocallyCartesianEdge p e → IsCartesianEdge p e) :
+    IsCartesianFibration p := by
+  have := hp.innerFibration
+  refine ⟨this, fun f y hy ↦ ?_⟩
+  obtain ⟨e', h0, h1, he⟩ := (isLocallyCartesianFibration_iff p).1 hp f y hy
+  exact ⟨e', h0, h1, h3 _ he⟩
+
+/-- HTT Proposition 2.4.2.8, (3) ⇒ (2), through (1). -/
+theorem IsLocallyCartesianFibration.isLocallyCartesianEdge_long
+    (hp : IsLocallyCartesianFibration p)
+    (h3 : ∀ e : (Δ[1] : SSet.{u}) ⟶ X, IsLocallyCartesianEdge p e → IsCartesianEdge p e)
+    (σ : (Δ[2] : SSet.{u}) ⟶ X) (h2 : IsLocallyCartesianEdge p (stdSimplex.δ 2 ≫ σ))
+    (h0 : IsLocallyCartesianEdge p (stdSimplex.δ 0 ≫ σ)) :
+    IsLocallyCartesianEdge p (stdSimplex.δ 1 ≫ σ) :=
+  (hp.isCartesianFibration h3).isLocallyCartesianEdge_long σ h2 h0
+
 end
 
 end HigherToposTheory
