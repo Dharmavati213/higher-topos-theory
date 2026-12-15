@@ -39,11 +39,23 @@ example {K K' K'' : SSet.{u}} {f : K ⟶ K'} (hf : HigherToposTheory.IsCofinal f
   rw [← isCofinal_iff_isRightCofinal, ← isCofinal_iff_isRightCofinal]
   exact isCofinal_comp_iff hf g
 
--- Cancellation on a composite whose first factor is not right anodyne:
--- the collapse Δ[1] ⟶ Δ[0] is cofinal but not a monomorphism.
+-- Composition after a first factor that is not right anodyne: the collapse
+-- Δ[1] ⟶ Δ[0] is cofinal but not a monomorphism.
 example (c : (Δ[1] : SSet.{u}) ⟶ Δ[0]) :
     HigherToposTheory.IsCofinal (c ≫ point 1) :=
   (isCofinal_stdSimplexOne_toPoint c).comp isCofinal_point_one
+
+-- Cancellation along the same first factor: since {0} ⊆ Δ[1] is not cofinal,
+-- neither is the composite of the collapse with it.
+example (c : (Δ[1] : SSet.{u}) ⟶ Δ[0]) :
+    ¬ HigherToposTheory.IsCofinal (c ≫ stdSimplex.{u}.δ (1 : Fin 2)) := fun h ↦
+  not_isCofinal_initialEndpoint ((isCofinal_comp_iff (isCofinal_stdSimplexOne_toPoint c) _).1 h)
+
+-- Corollary 4.1.1.13 for the collapse, which is not a monomorphism, so that the
+-- trivial Kan fibration factor of 4.1.1.12 is not an isomorphism.
+example (K : SSet.{u}) (c : (Δ[1] : SSet.{u}) ⟶ Δ[0]) :
+    HigherToposTheory.IsCofinal (K ◁ c) :=
+  (isCofinal_stdSimplexOne_toPoint c).whiskerLeft K
 
 -- Corollary 4.1.1.13 on Δ[1] × {1} ⊆ Δ[1] × Δ[1], which is cofinal and not
 -- an isomorphism.
