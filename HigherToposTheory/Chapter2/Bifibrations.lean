@@ -131,12 +131,12 @@ theorem IsBifibration.innerFibration (hp : IsBifibration p) : InnerFibration p :
 /-! ### Auxiliary lemmas -/
 
 /-- A map out of `Δ[0]` is constant at its vertex. -/
-theorem eq_const_yonedaEquiv {Z : SSet.{u}} (v : (Δ[0] : SSet.{u}) ⟶ Z) :
+private theorem eq_const_yonedaEquiv {Z : SSet.{u}} (v : (Δ[0] : SSet.{u}) ⟶ Z) :
     v = SSet.const (yonedaEquiv v) := by
   rw [← yonedaEquiv_symm_zero, Equiv.symm_apply_apply]
 
 /-- The constant edge at `s` is the degenerate `1`-simplex `s₀(s)`. -/
-theorem yonedaEquiv_const_edge {Z : SSet.{u}} (s : Z _⦋0⦌) :
+private theorem yonedaEquiv_const_edge {Z : SSet.{u}} (s : Z _⦋0⦌) :
     yonedaEquiv (SSet.const s : (Δ[1] : SSet.{u}) ⟶ Z) = Z.σ 0 s := by
   rw [← SSet.comp_const (stdSimplex.σ (0 : Fin 1)), stdSimplex.yonedaEquiv_σ_comp,
     SSet.yonedaEquiv_const]
@@ -151,7 +151,7 @@ theorem nonempty_invStruct_of_isDegenerateEdge {Z : SSet.{u}} {e : (Δ[1] : SSet
 open SSet.HomotopyCategory (homMk) in
 /-- Two edges with the same underlying `1`-simplex are isomorphisms in the homotopy category
 together. -/
-theorem isIso_homMk_iff_of_edge_eq {Z : SSet.{u}} {x y x' y' : Z _⦋0⦌} (e : Edge x y)
+private theorem isIso_homMk_iff_of_edge_eq {Z : SSet.{u}} {x y x' y' : Z _⦋0⦌} (e : Edge x y)
     (e' : Edge x' y') (h : e.edge = e'.edge) :
     IsIso (homMk e) ↔ IsIso (homMk e') := by
   obtain rfl : x = x' := by rw [← e.src_eq, h, e'.src_eq]
@@ -208,7 +208,7 @@ private theorem stdSimplex_δ_two_comp_σ_zero' :
 Then there is a `2`-simplex `σ` with `δ 0 ≫ σ = c` and `δ 1 ≫ σ = e` over the degeneracy
 `s₀(q(e))`. This is the triangle of the proof of `cartesianFibrations_factors_edge` for a
 prescribed Cartesian edge. -/
-theorem exists_triangle_of_isCartesianEdge {X T : SSet.{u}} (q : X ⟶ T)
+private theorem exists_triangle_of_isCartesianEdge {X T : SSet.{u}} (q : X ⟶ T)
     {c e : (Δ[1] : SSet.{u}) ⟶ X} (hc : IsCartesianEdge q c)
     (h₀ : stdSimplex.δ (0 : Fin 2) ≫ c = stdSimplex.δ (0 : Fin 2) ≫ e) (h₁ : c ≫ q = e ≫ q) :
     ∃ σ : (Δ[2] : SSet.{u}) ⟶ X, stdSimplex.δ (0 : Fin 3) ≫ σ = c ∧
@@ -520,26 +520,26 @@ theorem isDegenerateEdge_of_snd (hS : IsTerminal S) (g : (Δ[1] : SSet.{u}) ⟶ 
   rw [ht, SSet.const_comp, ← SSet.yonedaEquiv_comp, lift_snd, SSet.yonedaEquiv_const]
 
 /-- A left fibration is an inner fibration. -/
-theorem innerFibration_of_isLeftFibration {Y Z : SSet.{u}} {f : Y ⟶ Z}
+private theorem innerFibration_of_isLeftFibration {Y Z : SSet.{u}} {f : Y ⟶ Z}
     (hf : IsLeftFibration f) : InnerFibration f := by
   rw [innerFibration_iff]
   rintro _ _ _ @⟨n, i, h0, hn⟩
   exact hf (n + 1) i hn
 
 /-- A right fibration is an inner fibration. -/
-theorem innerFibration_of_isRightFibration {Y Z : SSet.{u}} {f : Y ⟶ Z}
+private theorem innerFibration_of_isRightFibration {Y Z : SSet.{u}} {f : Y ⟶ Z}
     (hf : IsRightFibration f) : InnerFibration f := by
   rw [innerFibration_iff]
   rintro _ _ _ @⟨n, i, h0, hn⟩
   exact hf (n + 1) i h0
 
 /-- A product of ∞-categories is an ∞-category. -/
-theorem quasicategory_tensor (S T : SSet.{u}) [S.Quasicategory] [T.Quasicategory] :
+private theorem quasicategory_tensor (S T : SSet.{u}) [S.Quasicategory] [T.Quasicategory] :
     (S ⊗ T).Quasicategory :=
   quasicategory_of_innerFibration (snd S T)
 
 /-- A terminal simplicial set is an ∞-category. -/
-theorem quasicategory_of_isTerminal {Z : SSet.{u}} (hZ : IsTerminal Z) : Z.Quasicategory :=
+private theorem quasicategory_of_isTerminal {Z : SSet.{u}} (hZ : IsTerminal Z) : Z.Quasicategory :=
   (quasicategory_iff_of_isTerminal (𝟙 Z) hZ).2 ⟨innerFibrations.id_mem Z⟩
 
 /-- The edge `Δ^{0,1} ⊆ Δ¹` is the identity. -/
