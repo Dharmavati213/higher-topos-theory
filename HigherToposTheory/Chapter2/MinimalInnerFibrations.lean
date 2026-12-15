@@ -1,6 +1,6 @@
 /-
-`nonempty_invStruct_cylinderEdge_fst` adapts the degenerate-edge computation in
-`isCocartesianEdge_const` (LeanFormalizations/Quasicategories/CocartesianInverseEdges.lean),
+`cylinderEdge_fst` and `nonempty_invStruct_cylinderEdge_fst` adapt the degenerate-edge computation
+in `isCocartesianEdge_const` (LeanFormalizations/Quasicategories/CocartesianInverseEdges.lean),
 `nonempty_invStruct_δ₀` adapts the private two-out-of-three argument
 `Edge.CompStruct.invStruct_twoOutOfThree`
 (LeanFormalizations/Quasicategories/EquivalenceCoreInnerFibration.lean), the prism corner
@@ -20,12 +20,8 @@ module
 public import HigherToposTheory.Chapter2.LocallyCartesianFibrations
 public import LeanFormalizations.Quasicategories.CategoricalInverses
 import LeanFormalizations.Quasicategories.EquivalenceCoreCategoricalEquivalence
-import LeanFormalizations.Quasicategories.EquivalenceCoreInnerFibration
 import all LeanFormalizations.Quasicategories.FirstOuterHornPrismAttachment
 import LeanFormalizations.Quasicategories.PointwiseFirstOuterHorn
-import Mathlib.AlgebraicTopology.SimplicialSet.HornColimits
-import Mathlib.CategoryTheory.Adjunction.Limits
-import Mathlib.CategoryTheory.Monoidal.Closed.FunctorToTypes
 
 /-!
 # Minimal inner fibrations
@@ -270,16 +266,19 @@ theorem isFiberEquivalence_σ (p : X ⟶ S) (x : X _⦋0⦌) : IsFiberEquivalenc
   change X.map (SimplexCategory.const ⦋0⦌ ⦋0⦌ 0).op x = x
   rw [SimplexCategory.const_eq_id, op_id, X.map_id_apply]
 
+/-- The vertex edges of a constant cylinder are degenerate. -/
+private theorem cylinderEdge_fst {B : SSet.{u}} (σ : B ⟶ X) (b : B _⦋0⦌) :
+    cylinderEdge (fst B Δ[1] ≫ σ) b = X.σ 0 (σ.app _ b) := by
+  rw [cylinderEdge, ← Category.assoc, CartesianMonoidalCategory.lift_fst, SSet.const_comp,
+    ← SSet.comp_const (stdSimplex.σ (0 : Fin 1)), stdSimplex.yonedaEquiv_σ_comp,
+    SSet.yonedaEquiv_const]
+
 /-- The homotopy relation relative to `A` over `S` is reflexive on fillers of the square. -/
 theorem IsHomotopicRelOver.refl {A B : SSet.{u}} (p : X ⟶ S) (i : A ⟶ B) (f : B ⟶ X) :
     IsHomotopicRelOver p i (i ≫ f) (f ≫ p) f f := by
   refine ⟨fst _ _ ≫ f, ι₀_fst_assoc _ _, ι₁_fst_assoc _ _, rfl, ?_, fun b ↦ ?_⟩
   · rw [CartesianMonoidalCategory.whiskerRight_fst_assoc]
-  · have : cylinderEdge (fst B Δ[1] ≫ f) b = X.σ 0 (f.app _ b) := by
-      rw [cylinderEdge, ← Category.assoc, CartesianMonoidalCategory.lift_fst, SSet.const_comp,
-        ← SSet.comp_const (stdSimplex.σ (0 : Fin 1)), stdSimplex.yonedaEquiv_σ_comp,
-        SSet.yonedaEquiv_const]
-    rw [this]
+  · rw [cylinderEdge_fst]
     exact isFiberEquivalence_σ p _
 
 /-- Over a terminal simplicial set, a homotopy relative to `A` is a cylinder that is constant
@@ -292,7 +291,6 @@ theorem isHomotopicRelOver_iff_of_isTerminal {A B : SSet.{u}} (p : X ⟶ S) (hS 
   simp only [IsHomotopicRelOver, isFiberEquivalence_iff_of_isTerminal p hS]
   exact ⟨fun ⟨F, h₀, h₁, _, hi, hF⟩ ↦ ⟨F, h₀, h₁, hi, hF⟩,
     fun ⟨F, h₀, h₁, hi, hF⟩ ↦ ⟨F, h₀, h₁, hS.hom_ext _ _, hi, hF⟩⟩
-
 
 /-! ### Fibers over standard simplices -/
 
@@ -405,9 +403,7 @@ theorem cylinderEdge_tgt {B : SSet.{u}} (F : B ⊗ Δ[1] ⟶ X) (b : B _⦋0⦌)
 theorem nonempty_invStruct_cylinderEdge_fst {B : SSet.{u}} (σ : B ⟶ X) (b : B _⦋0⦌) :
     Nonempty (Edge.mk' (cylinderEdge (fst B Δ[1] ≫ σ) b)).InvStruct := by
   refine ⟨(Edge.InvStruct.invStructId (σ.app _ b)).ofEq ?_⟩
-  rw [cylinderEdge, ← Category.assoc, CartesianMonoidalCategory.lift_fst, SSet.const_comp,
-    Edge.mk'_edge, Edge.id_edge, ← SSet.comp_const (stdSimplex.σ (0 : Fin 1)),
-    stdSimplex.yonedaEquiv_σ_comp, SSet.yonedaEquiv_const]
+  rw [Edge.mk'_edge, Edge.id_edge, cylinderEdge_fst]
 
 /-- The triangle `T|{b} × Δ²` of a map `T : B ⊗ Δ² ⟶ X` at a vertex `b`. -/
 private def cylinderTriangle {B : SSet.{u}} (T : B ⊗ Δ[2] ⟶ X) (b : B _⦋0⦌) : X _⦋2⦌ :=
