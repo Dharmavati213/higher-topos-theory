@@ -97,9 +97,28 @@ example : ¬ SimplicialMap.IsHFinal (X := nerve WalkingParallelPair)
   exact left_ne_right (t.hom_ext _ _)
 
 -- Adding a final object to the walking parallel pair gives a strongly final vertex of a
--- nerve that is not the nerve of a poset. Its H-finality is the open converse.
+-- nerve that is not the nerve of a poset. It is H-final once Proposition 2.2.4.1 holds at
+-- the pairs (Y, X), or only its first factor `f′` does. Both premises are still open.
 example : IsFinal (nerve (WithTerminal WalkingParallelPair)) (nerveEquiv.symm .star) :=
   (isFinal_nerve_iff_nonempty_isTerminal _).2 ⟨WithTerminal.starTerminal⟩
+
+example (h : ∀ Y : (nerve (WithTerminal WalkingParallelPair)) _⦋0⦌,
+    simplicialGeometricWeakEquivalences (rightMappingComparison Y (nerveEquiv.symm .star))) :
+    SimplicialMap.IsHFinal (X := nerve (WithTerminal WalkingParallelPair))
+      (nerveEquiv.symm .star) :=
+  (SimplicialMap.isHFinal_nerve_iff_nonempty_isTerminal_of_rightMappingComparison _ h).2
+    ⟨WithTerminal.starTerminal⟩
+
+example (h : ∀ Y : (nerve (WithTerminal WalkingParallelPair)) _⦋0⦌,
+    simplicialGeometricWeakEquivalences
+      (LeanFormalizations.Quasicategories.Straightening.fiberToStraightening coherentRealization
+        coherentRealizationObjectsIso
+        (LeanFormalizations.Quasicategories.Straightening.sliceProjection
+          (nerveEquiv.symm WithTerminal.star)) Y)) :
+    SimplicialMap.IsHFinal (X := nerve (WithTerminal WalkingParallelPair))
+      (nerveEquiv.symm .star) :=
+  (SimplicialMap.isHFinal_nerve_iff_nonempty_isTerminal_of_fiberToStraightening _ h).2
+    ⟨WithTerminal.starTerminal⟩
 
 /-! ### Consistency with Δ[1] = N([1]) -/
 
@@ -151,6 +170,11 @@ example {C : Type u} [EnrichedCategory SSet.{u} C] (x : C) :
 
 /-! ### Remark 1.2.12.8 -/
 
+-- Every inner anodyne map is a categorical equivalence, for example `Λ[3, 2] ⟶ Δ[3]`.
+example : SimplicialMap.IsCategoricalEquivalence (Λ[3, 2].ι : (Λ[3, 2] : SSet.{u}) ⟶ Δ[3]) :=
+  SimplicialMap.isCategoricalEquivalence_of_innerAnodyneExtensions
+    (SSet.innerAnodyneExtensions.horn_ι (by decide) (by decide))
+
 example : SimplicialMap.IsCategoricalEquivalence (Λ[2, 1].ι : (Λ[2, 1] : SSet.{u}) ⟶ Δ[2]) :=
   SimplicialMap.isCategoricalEquivalence_horn_two_one
 
@@ -160,8 +184,23 @@ example : ¬ IsFinal (Λ[2, 1] : SSet.{u}) (innerHornTwoOneVertex 2) ∧
     ¬ (Λ[2, 1] : SSet.{u}).Quasicategory :=
   ⟨not_isFinal_horn_two_one_two, isFinal_stdSimplex_two_two, not_quasicategory_horn_two_one⟩
 
-example : ∃ (X Y : SSet.{u}) (f : X ⟶ Y) (x : X _⦋0⦌),
+-- Along a categorical equivalence from a simplicial set that is not an ∞-category.
+example : ∃ (X Y : SSet.{u}) (f : X ⟶ Y) (x : X _⦋0⦌), ¬ X.Quasicategory ∧ Y.Quasicategory ∧
     SimplicialMap.IsCategoricalEquivalence f ∧ ¬ IsFinal X x ∧ IsFinal Y (f.app _ x) :=
   exists_isCategoricalEquivalence_not_isFinal_isFinal
+
+-- Within one simplicial set: isomorphic vertices of the homotopy category, one strongly
+-- final and one not.
+example : ∃ (X : SSet.{u}) (x y : X _⦋0⦌), ¬ X.Quasicategory ∧
+    Nonempty (SSet.HomotopyCategory.mk x ≅ SSet.HomotopyCategory.mk y) ∧
+    IsFinal X x ∧ ¬ IsFinal X y :=
+  exists_not_quasicategory_iso_isFinal_not_isFinal
+
+-- In the nerve of a category strong finality is finality, so strongly final vertices are
+-- closed under isomorphism.
+example {C : Type u} [Category.{u} C] {X Y : C} (e : X ≅ Y)
+    (h : IsFinal (nerve C) (nerveEquiv.symm X)) : IsFinal (nerve C) (nerveEquiv.symm Y) := by
+  obtain ⟨t⟩ := (isFinal_nerve_iff_nonempty_isTerminal X).1 h
+  exact (isFinal_nerve_iff_nonempty_isTerminal Y).2 ⟨t.ofIso e⟩
 
 end InitialFinalObjectsTests

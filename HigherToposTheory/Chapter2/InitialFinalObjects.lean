@@ -4,16 +4,19 @@ public import HigherToposTheory.Chapter1.EnrichedFinality
 public import HigherToposTheory.Chapter1.GeometricKanComparison
 public import HigherToposTheory.Chapter1.RealizedLiftingTests
 public import HigherToposTheory.Chapter1.SimplicialGeometricEquivalenceCriterion
+public import HigherToposTheory.Chapter2.HFinalContractibility
 public import HigherToposTheory.Chapter2.LeftMappingSpaces
 public import HigherToposTheory.Chapter2.StrongFinality
 public import HigherToposTheory.Chapter2.UndercategoryFiberPushouts
 public import HigherToposTheory.Chapter2.UndercategoryLeftFibration
 public import LeanFormalizations.Quasicategories.InitialObjects
 public import Mathlib.CategoryTheory.Enriched.Opposite
+import HigherToposTheory.Chapter2.LocallyCartesianFibrations
 import LeanFormalizations.Quasicategories.CoherentInnerAnodyneHoms
 import LeanFormalizations.Quasicategories.CoherentRealizationInnerAnodyne
 import LeanFormalizations.Quasicategories.FibrationDuality
 import LeanFormalizations.Quasicategories.InitialVertexLeftAnodyne
+import LeanFormalizations.Quasicategories.InnerAnodyneVertices
 import LeanFormalizations.Quasicategories.MappingSpaceDuality
 import LeanFormalizations.Quasicategories.RightMappingSpaceFinal
 import LeanFormalizations.Quasicategories.RightMappingSpaceFinality
@@ -38,18 +41,28 @@ finality and strong initiality for every category. Every boundary of
 dimension at least three extends because the nerve is `2`-coskeletal. In
 dimensions one and two the extension problem asks for a morphism between two
 objects and for a commuting triangle with a final last vertex, or dually an
-initial first vertex. For the H-final notion of Definition
-1.2.12.1 we prove that an H-final vertex of the nerve of a small category is
-final, and the converse for the nerve of a partial order. There every
-coherent hom into a greatest element is the nerve of a poset of chains with a
-least element. The converse for an arbitrary category needs the weak
-contractibility of `C[N(C)](Y, X)` for a final object `X`, which is not
-available here.
+initial first vertex. For the H-final notion of Definition 1.2.12.1, an H-final
+vertex of the nerve of a small category is final. The converse holds for the
+nerve of a partial order, where every coherent hom into a greatest element is
+the nerve of a poset of chains with a least element. For an arbitrary small
+category the converse follows from the conditional form of Corollary 1.2.12.5.
+It holds once the map of Proposition 2.2.4.1 into the object is a geometric weak
+equivalence from every vertex, or once its first factor `f′` is. Both premises
+are still open.
 
-For Remark 1.2.12.8 the inner horn inclusion `Λ[2, 1] ⟶ Δ[2]` is a
-categorical equivalence in the sense of Definition 1.1.5.14. The vertex `2`
-is strongly final in `Δ[2]` but not in the simplicial set `Λ[2, 1]`, which is
-not an ∞-category.
+Remark 1.2.12.8 can be read in two ways, and we give a witness for each. In the
+first reading, strong finality is compared along a categorical equivalence of
+simplicial sets. Every inner anodyne map, in particular the inner horn inclusion
+`Λ[2, 1] ⟶ Δ[2]`, is a categorical equivalence in the sense of Definition
+1.1.5.14. The vertex `2` is strongly final in `Δ[2]` but not in `Λ[2, 1]`, which
+is not an ∞-category. In the second reading, the strongly final vertices of a
+single simplicial set are not closed under isomorphism in its homotopy category.
+Take the preorder on three objects `⋆`, `0` and `1` in which `0` and `1` are
+isomorphic and `⋆` lies below both. Keep the simplices of its nerve that do not
+have both `⋆` and `1` as vertices. In this simplicial set `0` is strongly final
+and isomorphic to `1` in the homotopy category, while `1` is not strongly final
+because no edge runs from `⋆` to `1`. The simplicial set is not an ∞-category:
+the inner horn `⋆ → 0 → 1` has no filler.
 -/
 
 public section
@@ -384,36 +397,38 @@ private theorem not_triangle {k : ℕ} (s : (∂Δ[2] : SSet.{w}) _⦋k⦌) :
   exacts [⟨i, h₀⟩, ⟨j, h₁⟩, ⟨l, h₂⟩]
 
 /-- The boundary of the `2`-simplex with edges `p`, `q` and `r`, which need not commute. -/
-def boundaryMap : (∂Δ[2] : SSet.{max u v}) ⟶ nerve C where
+private def boundaryMap : (∂Δ[2] : SSet.{max u v}) ⟶ nerve C where
   app _ := ↾fun s ↦ chain p q r (SSet.stdSimplex.asOrderHom s.1) (not_triangle s)
   naturality _ _ _ := by
     ext
     rfl
 
 /-- The face of `boundaryMap` opposite the vertex `2` is the edge `p`. -/
-theorem yonedaEquiv_ι_two : SSet.yonedaEquiv (SSet.boundary.ι 2 ≫ boundaryMap p q r) =
+private theorem yonedaEquiv_ι_two : SSet.yonedaEquiv (SSet.boundary.ι 2 ≫ boundaryMap p q r) =
     ComposableArrows.mk₁ p :=
   ComposableArrows.ext₁ rfl rfl
-    (by erw [eqToHom_refl, eqToHom_refl, Category.id_comp, Category.comp_id]; rfl)
+    ((Category.id_comp _).trans (Category.comp_id _)).symm
 
 /-- The face of `boundaryMap` opposite the vertex `0` is the edge `q`. -/
-theorem yonedaEquiv_ι_zero : SSet.yonedaEquiv (SSet.boundary.ι 0 ≫ boundaryMap p q r) =
+private theorem yonedaEquiv_ι_zero : SSet.yonedaEquiv (SSet.boundary.ι 0 ≫ boundaryMap p q r) =
     ComposableArrows.mk₁ q :=
   ComposableArrows.ext₁ rfl rfl
-    (by erw [eqToHom_refl, eqToHom_refl, Category.id_comp, Category.comp_id]; rfl)
+    ((Category.id_comp _).trans (Category.comp_id _)).symm
 
 /-- The face of `boundaryMap` opposite the vertex `1` is the edge `r`. -/
-theorem yonedaEquiv_ι_one : SSet.yonedaEquiv (SSet.boundary.ι 1 ≫ boundaryMap p q r) =
+private theorem yonedaEquiv_ι_one : SSet.yonedaEquiv (SSet.boundary.ι 1 ≫ boundaryMap p q r) =
     ComposableArrows.mk₁ r :=
   ComposableArrows.ext₁ rfl rfl
-    (by erw [eqToHom_refl, eqToHom_refl, Category.id_comp, Category.comp_id]; rfl)
+    ((Category.id_comp _).trans (Category.comp_id _)).symm
 
 /-- The last vertex of `boundaryMap` is `c`. -/
-theorem boundaryMap_last : (boundaryMap p q r).app _ (boundaryLastVertex 1) = nerveEquiv.symm c :=
+private theorem boundaryMap_last :
+    (boundaryMap p q r).app _ (boundaryLastVertex 1) = nerveEquiv.symm c :=
   ComposableArrows.ext₀ rfl
 
 /-- The first vertex of `boundaryMap` is `a`. -/
-theorem boundaryMap_first : (boundaryMap p q r).app _ (boundaryFirstVertex 1) = nerveEquiv.symm a :=
+private theorem boundaryMap_first :
+    (boundaryMap p q r).app _ (boundaryFirstVertex 1) = nerveEquiv.symm a :=
   ComposableArrows.ext₀ rfl
 
 end NerveTriangle
@@ -809,6 +824,36 @@ theorem SimplicialMap.isHInitial_nerve_iff_nonempty_isInitial (a : A) :
 
 end PosetNerve
 
+section NerveHConditional
+
+open LeanFormalizations.Quasicategories (Straightening.fiberToStraightening
+  Straightening.sliceProjection)
+
+variable {C : Type u} [Category.{u} C]
+
+/-- **HTT Example 1.2.12.7 for Definition 1.2.12.1, conditional on Proposition 2.2.4.1.**
+An object of a small category is an H-final vertex of the nerve exactly when it is final,
+provided the map of Proposition 2.2.4.1 into it is a geometric weak equivalence from every
+vertex. -/
+theorem SimplicialMap.isHFinal_nerve_iff_nonempty_isTerminal_of_rightMappingComparison (X : C)
+    (h : ∀ Y : (nerve C) _⦋0⦌,
+      simplicialGeometricWeakEquivalences (rightMappingComparison Y (nerveEquiv.symm X))) :
+    SimplicialMap.IsHFinal (X := nerve C) (nerveEquiv.symm X) ↔ Nonempty (IsTerminal X) :=
+  (SimplicialMap.isHFinal_iff_isFinal_of_rightMappingComparison _ h).trans
+    (isFinal_nerve_iff_nonempty_isTerminal X)
+
+/-- The previous result with the hypothesis placed on the first factor `f′` of Proposition
+2.2.4.1, Proposition 2.2.3.15 for the slice projection over the object. -/
+theorem SimplicialMap.isHFinal_nerve_iff_nonempty_isTerminal_of_fiberToStraightening (X : C)
+    (h : ∀ Y : (nerve C) _⦋0⦌, simplicialGeometricWeakEquivalences
+      (Straightening.fiberToStraightening coherentRealization coherentRealizationObjectsIso
+        (Straightening.sliceProjection (nerveEquiv.symm X)) Y)) :
+    SimplicialMap.IsHFinal (X := nerve C) (nerveEquiv.symm X) ↔ Nonempty (IsTerminal X) :=
+  (SimplicialMap.isHFinal_iff_isFinal_of_fiberToStraightening _ h).trans
+    (isFinal_nerve_iff_nonempty_isTerminal X)
+
+end NerveHConditional
+
 /-! ### The interval -/
 
 section Interval
@@ -838,6 +883,8 @@ end Interval
 
 /-! ## Remark 1.2.12.8 -/
 
+/-! ### Strong finality along a categorical equivalence -/
+
 section InnerHorn
 
 open SSet
@@ -858,21 +905,29 @@ private theorem no_edge_horn_two_one (e : (Λ[2, 1] : SSet.{u}) _⦋1⦌)
   · exact hj rfl
   · exact hr ⟨1, s₁⟩
 
-/-- The inner horn inclusion `Λ[2, 1] ⟶ Δ[2]` is a categorical equivalence in the sense of
-HTT Definition 1.1.5.14. -/
-theorem SimplicialMap.isCategoricalEquivalence_horn_two_one :
-    SimplicialMap.IsCategoricalEquivalence (Λ[2, 1].ι : (Λ[2, 1] : SSet.{u}) ⟶ Δ[2]) := by
-  have hf : innerAnodyneExtensions (Λ[2, 1].ι : (Λ[2, 1] : SSet.{u}) ⟶ Δ[2]) :=
-    innerAnodyneExtensions.horn_ι (by decide) (by decide)
+/-- An inner anodyne map is a categorical equivalence in the sense of HTT Definition
+1.1.5.14. It is bijective on vertices, and the shared inner-anodyne results make every
+induced map of coherent homs anodyne. -/
+theorem SimplicialMap.isCategoricalEquivalence_of_innerAnodyneExtensions {A B : SSet.{u}}
+    {i : A ⟶ B} (hi : innerAnodyneExtensions i) : SimplicialMap.IsCategoricalEquivalence i := by
   refine (SimplicialMap.isGeometricEquivalence_iff _).2 ⟨fun x y ↦ ?_, ?_⟩
   · exact Localization.inverts simplicialGeometricWeakEquivalences.Q
       simplicialGeometricWeakEquivalences _
       (simplicialGeometricWeakEquivalences_of_anodyneExtensions
         (LeanFormalizations.Quasicategories.CoherentWeight.anodyneExtensions_realizedInnerAnodyneHom
-          coherentRealizationStdSimplexIso coherentRealizationObjectsIso hf x y))
+          coherentRealizationStdSimplexIso coherentRealizationObjectsIso hi x y))
   · refine Functor.essSurj_of_surj fun d ↦ ?_
     induction d using SSet.HomotopyCategory.rec with
-    | mk y => exact ⟨SSet.HomotopyCategory.mk ⟨y, by simp⟩, rfl⟩
+    | mk y =>
+      obtain ⟨x, rfl⟩ := hi.bijective_app_zero.2 y
+      exact ⟨SSet.HomotopyCategory.mk x, rfl⟩
+
+/-- The inner horn inclusion `Λ[2, 1] ⟶ Δ[2]` is a categorical equivalence in the sense of
+HTT Definition 1.1.5.14. -/
+theorem SimplicialMap.isCategoricalEquivalence_horn_two_one :
+    SimplicialMap.IsCategoricalEquivalence (Λ[2, 1].ι : (Λ[2, 1] : SSet.{u}) ⟶ Δ[2]) :=
+  SimplicialMap.isCategoricalEquivalence_of_innerAnodyneExtensions
+    (innerAnodyneExtensions.horn_ι (by decide) (by decide))
 
 /-- The vertex `2` of Δ[2] is strongly final. -/
 theorem isFinal_stdSimplex_two_two :
@@ -891,16 +946,6 @@ theorem not_isFinal_horn_two_one_two :
   obtain ⟨e, h₁, h₀⟩ := h.exists_hom (innerHornTwoOneVertex 0)
   exact no_edge_horn_two_one e h₁ h₀
 
-/-- **HTT Remark 1.2.12.8.** Strongly final vertices of a simplicial set that is not an
-∞-category need not be stable under categorical equivalence. The inner horn inclusion
-`Λ[2, 1] ⟶ Δ[2]` is a categorical equivalence carrying the vertex `2`, which is not
-strongly final in `Λ[2, 1]`, to the strongly final vertex `2` of `Δ[2]`. -/
-theorem exists_isCategoricalEquivalence_not_isFinal_isFinal :
-    ∃ (X Y : SSet.{u}) (f : X ⟶ Y) (x : X _⦋0⦌), SimplicialMap.IsCategoricalEquivalence f ∧
-      ¬ IsFinal X x ∧ IsFinal Y (f.app _ x) :=
-  ⟨_, _, Λ[2, 1].ι, innerHornTwoOneVertex 2, SimplicialMap.isCategoricalEquivalence_horn_two_one,
-    not_isFinal_horn_two_one_two, isFinal_stdSimplex_two_two⟩
-
 /-- The inner horn Λ[2, 1] is not an ∞-category. -/
 theorem not_quasicategory_horn_two_one : ¬ (Λ[2, 1] : SSet.{u}).Quasicategory := by
   intro hq
@@ -916,7 +961,193 @@ theorem not_quasicategory_horn_two_one : ¬ (Λ[2, 1] : SSet.{u}).Quasicategory 
     rw [← stdSimplex.yonedaEquiv_δ_comp, ← Category.assoc, yonedaEquiv_comp, hi, hv]
   exact no_edge_horn_two_one _ (face 1 0 (by decide)) (face 0 2 (by decide))
 
+/-- **HTT Remark 1.2.12.8, along a categorical equivalence.** A categorical equivalence
+from a simplicial set that is not an ∞-category to an ∞-category can carry a vertex that is
+not strongly final to a strongly final one. The inner horn inclusion `Λ[2, 1] ⟶ Δ[2]` does
+this at the vertex `2`. -/
+theorem exists_isCategoricalEquivalence_not_isFinal_isFinal :
+    ∃ (X Y : SSet.{u}) (f : X ⟶ Y) (x : X _⦋0⦌), ¬ X.Quasicategory ∧ Y.Quasicategory ∧
+      SimplicialMap.IsCategoricalEquivalence f ∧ ¬ IsFinal X x ∧ IsFinal Y (f.app _ x) :=
+  ⟨_, _, Λ[2, 1].ι, innerHornTwoOneVertex 2, not_quasicategory_horn_two_one, inferInstance,
+    SimplicialMap.isCategoricalEquivalence_horn_two_one, not_isFinal_horn_two_one_two,
+    isFinal_stdSimplex_two_two⟩
+
 end InnerHorn
+
+/-! ### Strong finality of isomorphic vertices
+
+The preorder below has objects `star`, `zero` and `one`, with `zero` and `one` isomorphic and
+`star` below both. The simplicial set `IsoWitness.sub` keeps the simplices of its nerve that do
+not have both `star` and `one` as vertices. -/
+
+namespace IsoWitness
+
+open SSet
+
+/-- Three objects: `star` lies below the two isomorphic objects `zero` and `one`. -/
+private inductive Obj : Type u where
+  | star
+  | zero
+  | one
+  deriving DecidableEq
+
+private instance : Preorder Obj.{u} where
+  le a b := a = .star ∨ b ≠ .star
+  le_refl a := by cases a <;> simp
+  le_trans a b c hab hbc := by cases a <;> cases b <;> cases c <;> simp_all
+
+/-- The simplices of the nerve that do not have both `star` and `one` as vertices. -/
+private def sub : (nerve Obj.{u}).Subcomplex where
+  obj _ := {s | ∀ i j, s.obj i = .star → s.obj j ≠ .one}
+  map _ _ hs := fun _ _ ↦ hs _ _
+
+private theorem mem_sub_of_ne_star {n : SimplexCategoryᵒᵖ} {s : (nerve Obj.{u}).obj n}
+    (h : ∀ i, s.obj i ≠ .star) : s ∈ sub.obj n :=
+  fun i _ hi ↦ absurd hi (h i)
+
+/-- A simplex of `sub` is determined by its vertices, since the preorder is thin. -/
+private theorem sub_ext {n : ℕ} {s t : (sub.{u} : SSet.{u}) _⦋n⦌}
+    (h : ∀ k, s.1.obj k = t.1.obj k) : s = t :=
+  Subtype.ext (nerve.ext_of_isThin (funext h))
+
+/-- The vertex of `sub` at an object. -/
+private def vert (a : Obj.{u}) : (sub.{u} : SSet.{u}) _⦋0⦌ :=
+  ⟨nerveEquiv.symm a, fun i j hi hj ↦ by
+    fin_cases i; fin_cases j
+    exact absurd (hi.symm.trans hj) (by decide)⟩
+
+/-- `sub` has no edge from `star` to `one`. -/
+private theorem no_edge (e : (sub.{u} : SSet.{u}) _⦋1⦌)
+    (h₁ : (sub : SSet.{u}).δ 1 e = vert .star) (h₀ : (sub : SSet.{u}).δ 0 e = vert .one) :
+    False :=
+  e.2 0 1 (congrArg (fun z : (sub.{u} : SSet.{u}) _⦋0⦌ ↦ z.1.obj 0) h₁)
+    (congrArg (fun z : (sub.{u} : SSet.{u}) _⦋0⦌ ↦ z.1.obj 0) h₀)
+
+private theorem not_isFinal_one : ¬ IsFinal (sub.{u} : SSet.{u}) (vert .one) := fun h ↦ by
+  obtain ⟨e, h₁, h₀⟩ := h.exists_hom (vert .star)
+  exact no_edge e h₁ h₀
+
+private def isTerminalZero : IsTerminal (Obj.zero : Obj.{u}) :=
+  IsTerminal.ofUniqueHom (fun _ ↦ homOfLE (Or.inr (by decide))) fun _ _ ↦ Subsingleton.elim _ _
+
+/-- The vertex `zero` is strongly final in `sub`. A boundary in `sub` with last vertex `zero`
+has a filler in the nerve. In dimension at least two every pair of its vertices already lies
+in a face of the boundary, and in dimension one its last vertex is `zero`, so the filler lies
+in `sub`. -/
+private theorem isFinal_zero : IsFinal (sub.{u} : SSet.{u}) (vert .zero) := by
+  intro n f hf
+  have hN := (isFinal_nerve_iff_nonempty_isTerminal (Obj.zero : Obj.{u})).2 ⟨isTerminalZero⟩
+  obtain ⟨g, hg⟩ := hN n (f ≫ sub.ι) (congrArg Subtype.val hf)
+  have face (k : Fin (n + 2)) : (nerve Obj.{u}).δ k (yonedaEquiv g) ∈ sub.obj _ := by
+    rw [← stdSimplex.yonedaEquiv_δ_comp, ← boundary.ι_ι, Category.assoc, hg, ← Category.assoc,
+      yonedaEquiv_comp]
+    exact Subtype.property _
+  have mem : yonedaEquiv g ∈ sub.obj _ := by
+    intro i j hi hj
+    match n with
+    | 0 =>
+      have e : yonedaEquiv (boundary.ι.{u} (0 : Fin 2)) = boundaryLastVertex 0 :=
+        Subtype.ext (by decide)
+      have h1 : (yonedaEquiv g).obj 1 = .zero := by
+        change ((nerve Obj.{u}).δ 0 (yonedaEquiv g)).obj 0 = _
+        rw [← stdSimplex.yonedaEquiv_δ_comp, ← boundary.ι_ι, Category.assoc, hg,
+          ← Category.assoc, yonedaEquiv_comp, yonedaEquiv_comp, e, hf]
+        rfl
+      have hi1 : i ≠ 1 := by rintro rfl; exact absurd (h1.symm.trans hi) (by decide)
+      have hj1 : j ≠ 1 := by rintro rfl; exact absurd (h1.symm.trans hj) (by decide)
+      have key : ∀ a b : Fin 2, a ≠ 1 → b ≠ 1 → a = b := by decide
+      obtain rfl := key i j hi1 hj1
+      exact absurd (hi.symm.trans hj) (by decide)
+    | m + 1 =>
+      obtain ⟨k, hki, hkj⟩ : ∃ k : Fin (m + 3), i ≠ k ∧ j ≠ k := by
+        by_contra! h
+        have h0 := h ⟨0, by omega⟩
+        have h1 := h ⟨1, by omega⟩
+        have h2 := h ⟨2, by omega⟩
+        simp only [ne_eq, Fin.ext_iff] at h0 h1 h2
+        omega
+      obtain ⟨i', rfl⟩ := Fin.exists_succAbove_eq hki
+      obtain ⟨j', rfl⟩ := Fin.exists_succAbove_eq hkj
+      exact face k i' j' hi hj
+  refine ⟨Subcomplex.lift g ?_, ?_⟩
+  · rw [Subcomplex.range_eq_ofSimplex, Subcomplex.ofSimplex_le_iff]
+    exact mem
+  · rw [← cancel_mono sub.ι, Category.assoc, Subcomplex.lift_ι, hg]
+
+/-- The chain `star ≤ zero ≤ one`. -/
+private def chain : ComposableArrows Obj.{u} 2 :=
+  ComposableArrows.mk₂ (homOfLE (Or.inl rfl) : (Obj.star : Obj.{u}) ⟶ .zero)
+    (homOfLE (Or.inr (by decide)) : (Obj.zero : Obj.{u}) ⟶ .one)
+
+/-- The inner horn `Λ[2, 1]` sent to the edges `star → zero → one` of `sub`. -/
+private def hornMap : (Λ[2, 1] : SSet.{u}) ⟶ sub.{u} :=
+  Subcomplex.lift (Λ[2, 1].ι ≫ yonedaEquiv.symm chain) (by
+    rintro ⟨m⟩ _ ⟨x, rfl⟩ i j hi hj
+    induction m using SimplexCategory.rec with | _ m => ?_
+    obtain ⟨l, hl, hr⟩ := (mem_horn_iff_notMem_range x.1 1).1 x.2
+    have h0 : ∀ a : Fin 3, chain.{u}.obj a = .star → a = 0 := by decide
+    have h2 : ∀ a : Fin 3, chain.{u}.obj a = .one → a = 2 := by decide
+    fin_cases l
+    · exact hr ⟨i, h0 _ hi⟩
+    · exact hl rfl
+    · exact hr ⟨j, h2 _ hj⟩)
+
+/-- `sub` is not an ∞-category: the inner horn `star → zero → one` has no filler. -/
+private theorem not_quasicategory : ¬ (sub.{u} : SSet.{u}).Quasicategory := by
+  intro hq
+  obtain ⟨g, hg⟩ := SSet.Quasicategory.hornFilling (n := 2) (i := 1) (by decide) (by decide)
+    hornMap.{u}
+  have hv (i : Fin 3) : g.app _ (stdSimplex.obj₀Equiv.symm i) =
+      hornMap.app _ (innerHornTwoOneVertex i) :=
+    (ConcreteCategory.congr_hom (congr_app hg (op ⦋0⦌)) (innerHornTwoOneVertex i)).symm
+  have face (j : Fin 2) (i : Fin 3)
+      (hi : yonedaEquiv (stdSimplex.δ j ≫ stdSimplex.δ (1 : Fin 3)) =
+        stdSimplex.obj₀Equiv.symm i) :
+      (sub.{u} : SSet.{u}).δ j (yonedaEquiv (stdSimplex.δ (1 : Fin 3) ≫ g)) =
+        hornMap.app _ (innerHornTwoOneVertex i) := by
+    rw [← stdSimplex.yonedaEquiv_δ_comp, ← Category.assoc, yonedaEquiv_comp, hi, hv]
+  exact no_edge _ ((face 1 0 (by decide)).trans (sub_ext fun k ↦ by fin_cases k; rfl))
+    ((face 0 2 (by decide)).trans (sub_ext fun k ↦ by fin_cases k; rfl))
+
+/-- The vertices `zero` and `one` of `sub` are isomorphic in its homotopy category, through
+the edges `zero → one → zero` and the two 2-simplices `zero → one → zero` and
+`one → zero → one`. -/
+private theorem nonempty_iso : Nonempty (SSet.HomotopyCategory.mk (vert.{u} .zero) ≅
+    SSet.HomotopyCategory.mk (vert .one)) := by
+  let f : (Obj.zero : Obj.{u}) ⟶ .one := homOfLE (Or.inr (by decide))
+  let g : (Obj.one : Obj.{u}) ⟶ .zero := homOfLE (Or.inr (by decide))
+  let e₀₁ : Edge (vert.{u} .zero) (vert .one) :=
+    Edge.mk ⟨ComposableArrows.mk₁ f, mem_sub_of_ne_star fun i ↦ by fin_cases i <;> decide⟩
+      (sub_ext fun k ↦ by fin_cases k; rfl) (sub_ext fun k ↦ by fin_cases k; rfl)
+  let e₁₀ : Edge (vert.{u} .one) (vert .zero) :=
+    Edge.mk ⟨ComposableArrows.mk₁ g, mem_sub_of_ne_star fun i ↦ by fin_cases i <;> decide⟩
+      (sub_ext fun k ↦ by fin_cases k; rfl) (sub_ext fun k ↦ by fin_cases k; rfl)
+  let c₀ : Edge.CompStruct e₀₁ e₁₀ (.id _) :=
+    Edge.CompStruct.mk ⟨ComposableArrows.mk₂ f g,
+        mem_sub_of_ne_star fun i ↦ by fin_cases i <;> decide⟩
+      (sub_ext fun k ↦ by fin_cases k <;> rfl) (sub_ext fun k ↦ by fin_cases k <;> rfl)
+      (sub_ext fun k ↦ by fin_cases k <;> rfl)
+  let c₁ : Edge.CompStruct e₁₀ e₀₁ (.id _) :=
+    Edge.CompStruct.mk ⟨ComposableArrows.mk₂ g f,
+        mem_sub_of_ne_star fun i ↦ by fin_cases i <;> decide⟩
+      (sub_ext fun k ↦ by fin_cases k <;> rfl) (sub_ext fun k ↦ by fin_cases k <;> rfl)
+      (sub_ext fun k ↦ by fin_cases k <;> rfl)
+  exact ⟨⟨HomotopyCategory.homMk e₀₁, HomotopyCategory.homMk e₁₀,
+    (HomotopyCategory.homMk_comp_homMk c₀).trans (HomotopyCategory.homMk_id _),
+    (HomotopyCategory.homMk_comp_homMk c₁).trans (HomotopyCategory.homMk_id _)⟩⟩
+
+end IsoWitness
+
+/-- **HTT Remark 1.2.12.8, within one simplicial set.** The strongly final vertices of a
+simplicial set that is not an ∞-category need not be closed under isomorphism in its
+homotopy category. The witness keeps the simplices of the nerve of the preorder
+`⋆ ≤ 0 ≅ 1` that do not have both `⋆` and `1` as vertices. -/
+theorem exists_not_quasicategory_iso_isFinal_not_isFinal :
+    ∃ (X : SSet.{u}) (x y : X _⦋0⦌), ¬ X.Quasicategory ∧
+      Nonempty (SSet.HomotopyCategory.mk x ≅ SSet.HomotopyCategory.mk y) ∧
+      IsFinal X x ∧ ¬ IsFinal X y :=
+  ⟨_, _, _, IsoWitness.not_quasicategory, IsoWitness.nonempty_iso, IsoWitness.isFinal_zero,
+    IsoWitness.not_isFinal_one⟩
 
 end
 

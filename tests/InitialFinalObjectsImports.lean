@@ -82,17 +82,26 @@ example {C : Type u} [Category.{v} C] (f : (∂Δ[3] : SSet.{max u v}) ⟶ nerve
     ∃ g : Δ[3] ⟶ nerve C, ∂Δ[3].ι ≫ g = f :=
   exists_extension_boundary_nerve 2 le_rfl f
 
--- The non-commuting triangle boundary has the prescribed faces.
-example {C : Type u} [Category.{v} C] {a b c : C} (p : a ⟶ b) (q : b ⟶ c) (r : a ⟶ c) :
-    SSet.yonedaEquiv (SSet.boundary.ι 1 ≫ NerveTriangle.boundaryMap p q r) =
-      ComposableArrows.mk₁ r :=
-  NerveTriangle.yonedaEquiv_ι_one p q r
+example {C : Type u} [Category.{u} C] (X : C)
+    (h : ∀ Y : (nerve C) _⦋0⦌,
+      simplicialGeometricWeakEquivalences (rightMappingComparison Y (nerveEquiv.symm X))) :
+    SimplicialMap.IsHFinal (X := nerve C) (nerveEquiv.symm X) ↔ Nonempty (IsTerminal X) :=
+  SimplicialMap.isHFinal_nerve_iff_nonempty_isTerminal_of_rightMappingComparison X h
 
 /-! Remark 1.2.12.8. -/
 
-example : ∃ (X Y : SSet.{u}) (f : X ⟶ Y) (x : X _⦋0⦌),
+example {A B : SSet.{u}} {i : A ⟶ B} (hi : SSet.innerAnodyneExtensions i) :
+    SimplicialMap.IsCategoricalEquivalence i :=
+  SimplicialMap.isCategoricalEquivalence_of_innerAnodyneExtensions hi
+
+example : ∃ (X Y : SSet.{u}) (f : X ⟶ Y) (x : X _⦋0⦌), ¬ X.Quasicategory ∧ Y.Quasicategory ∧
     SimplicialMap.IsCategoricalEquivalence f ∧ ¬ IsFinal X x ∧ IsFinal Y (f.app _ x) :=
   exists_isCategoricalEquivalence_not_isFinal_isFinal
+
+example : ∃ (X : SSet.{u}) (x y : X _⦋0⦌), ¬ X.Quasicategory ∧
+    Nonempty (SSet.HomotopyCategory.mk x ≅ SSet.HomotopyCategory.mk y) ∧
+    IsFinal X x ∧ ¬ IsFinal X y :=
+  exists_not_quasicategory_iso_isFinal_not_isFinal
 
 example : ¬ (Λ[2, 1] : SSet.{u}).Quasicategory :=
   not_quasicategory_horn_two_one
