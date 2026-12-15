@@ -159,7 +159,7 @@ theorem not_isPCocartesianEdge_op_inl :
 
 -- Proposition 2.4.1.8, "if": some prism over `pᵒᵖ` carrying `{0} × Δ¹` to the opposite of `inl`
 -- has no filler.
-theorem exists_prism_not_hasLift_op_inl :
+theorem not_forall_hasLift_initialPrism_op_inl :
     ¬ ∀ (n : ℕ) {f : (initialPrism (n + 1) : SSet.{0}) ⟶ (nerve WalkingCospan).op}
         {g : Δ[n + 1] ⊗ Δ[1] ⟶ (nerve (Fin 2)).op}
         (sq : CommSq f (initialPrism (n + 1)).ι (opFunctor.map p) g),

@@ -32,6 +32,14 @@ defined by the relative undercategory comparison at the source of the edge, by
 statement for this predicate, since `IsCocartesianEdge p e` unfolds to
 `IsCartesianEdge (opFunctor.map p) (opEdgeMap e)`.
 
+As with `IsCartesianEdge` and its lemmas, the short names `IsCocartesianEdge`,
+`isCocartesianEdge_iff_hasLift_firstOuterHorn` and `isCartesianEdge_iff_isCocartesianEdge_op` are
+also declared in `LeanFormalizations.Quasicategories`. Inside `namespace HigherToposTheory` the
+Book declaration silently overrides an explicit
+`open LeanFormalizations.Quasicategories (IsCocartesianEdge)`. The Proposition 2.4.3.2 section of
+`Chapter2/CartesianOvercategories.lean` opens the shared names this way, so it should switch to
+fully qualified names if it ever imports this module.
+
 ## Proposition 2.4.1.8
 
 For an inner fibration `p : Y ⟶ S`, an edge `e` is `p`-coCartesian if and only if, for every
@@ -310,6 +318,14 @@ private theorem hasLift_initialPrism_of_isCocartesianEdge {Y S : SSet.{u}} (p : 
   · rw [Category.assoc, hh₀p, IsIso.inv_hom_id_assoc]
 
 /-! ### Proposition 2.4.1.8, the "if" direction -/
+
+/- The declarations from `hornZeroFold` to `range_horn_ι₁_le` copy `hornFold 0`,
+`hornPrismRetraction 0` and their lemmas from `Chapter2/LeftAnodynePrism.lean`, with `SSet.ι₁` in
+place of `hornPrismSection`. The originals are private, and the body of `leftHornPrismRetract`
+is not exposed, so the maps `j` and `r` cannot be read off that retract here. To merge, make
+`hornFoldAtZero`, `hornFold`, `hornPrismRetraction` and `hornPrismSection` public in
+`LeftAnodynePrism`, with `hornFold_apply` and their `_app` and `_mem` lemmas, then delete this
+copy. -/
 
 /-- The map `r` of the proof of HTT Proposition 2.1.2.6 for the horn `Λⁿ₀`, on vertices:
 `r(m, 0) = m` for `m ≠ 1`, `r(1, 0) = 0` and `r(m, 1) = m`. -/
