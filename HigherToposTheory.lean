@@ -182,6 +182,9 @@ public import HigherToposTheory.Chapter2.LocallyCartesianCriterion
 public import HigherToposTheory.Chapter3.MarkedSimplicialSets
 public import HigherToposTheory.Chapter3.MarkedAnodyne
 public import HigherToposTheory.Chapter3.MarkedCartesianFibrations
+public import HigherToposTheory.Chapter3.TransfiniteCoproducts
+public import HigherToposTheory.Chapter3.MarkedLimits
+public import HigherToposTheory.Chapter3.MarkedCofibrations
 public import HigherToposTheory.Chapter2.LocallyCartesianConsequences
 public import HigherToposTheory.Chapter4.Cofinality
 public import HigherToposTheory.Chapter4.CofinalComposition

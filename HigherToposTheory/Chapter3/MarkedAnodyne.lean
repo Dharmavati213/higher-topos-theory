@@ -22,9 +22,12 @@ retracts, and coproducts indexed by `Type w`. HTT Definition A.1.2.2 lists the f
 properties for a category with small colimits. Closure under coproducts follows from them in such
 a category, because a coproduct of maps is a transfinite composition of pushouts of the factors;
 the same four operations appear in Mathlib's small object argument
-(`MorphismProperty.llp_rlp_of_hasSmallObjectArgument`). We do not prove here that `Set⁺_Δ` has
-small colimits, so we include coproducts among the closure properties. For marked simplicial sets
-in `Type u` we take `w = u`.
+(`MorphismProperty.llp_rlp_of_hasSmallObjectArgument`). We include coproducts among the closure
+properties so that the definition needs no colimits. In a category with coproducts indexed by
+`Type w` the extra condition is redundant (`isWeaklySaturated_iff_of_hasCoproducts` in
+`HigherToposTheory.Chapter3.MarkedCofibrations`). `Set⁺_Δ` has small colimits
+(`HigherToposTheory.Chapter3.MarkedLimits`), so `markedAnodyne` is the class of the source
+(`MarkedSSet.markedAnodyne_iff`). For marked simplicial sets in `Type u` we take `w = u`.
 
 `weakSaturation.{w} G` is the intersection of all weakly saturated classes containing `G`, which
 is the smallest one (`weakSaturation_le`). For any class `T` the class `T.llp` is weakly
