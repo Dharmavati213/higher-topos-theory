@@ -1,8 +1,8 @@
 import HigherToposTheory
 import LeanFormalizations.Quasicategories.CartesianTriangleCounterexample
 
-/-! HTT Corollary 2.4.2.5, Definition 2.4.2.6 and Lemma 2.4.2.7 on concrete witnesses, through
-the public import. The shared counterexample module is not imported by the Book root. Build it
+/-! HTT Corollary 2.4.2.5, Definition 2.4.2.6, Lemma 2.4.2.7 and Proposition 2.4.2.8 on concrete
+witnesses, through the public import. The shared counterexample module is not imported by the Book root. Build it
 first with `lake build LeanFormalizations.Quasicategories.CartesianTriangleCounterexample`, then
 run `lake env lean -DwarningAsError=true tests/LocallyCartesianFibrations.lean`.
 
@@ -144,6 +144,82 @@ example : ∃ (A B : SSet.{0}) (p : A ⟶ B), InnerFibration p ∧ ¬ IsCartesia
   rw [← isCartesianEdge_iff_shared] at hg hh hn
   exact ⟨A, B, p, this, fun hp ↦ hn ((hp.isCartesianEdge_first_iff_long s hg).2 hh)⟩
 
+/-! ### Lemma 2.4.2.7 (3) ⇒ (1) and Proposition 2.4.2.8 for locally Cartesian fibrations -/
+
+private abbrev hpLoc : IsLocallyCartesianFibration toPoint.{u} :=
+  isCartesianFibration_toPoint.isLocallyCartesianFibration
+
+-- The nondegenerate edge of `Δ[1]` is not Cartesian, so by Lemma 2.4.2.7 condition (2) fails for
+-- it: some 2-simplex ending in it has exactly one of its first and long edges locally Cartesian.
+example : ∃ σ : (Δ[2] : SSet.{u}) ⟶ Δ[1], stdSimplex.δ 0 ≫ σ = 𝟙 _ ∧
+    ¬ (IsLocallyCartesianEdge toPoint (stdSimplex.δ 2 ≫ σ) ↔
+      IsLocallyCartesianEdge toPoint (stdSimplex.δ 1 ≫ σ)) := by
+  by_contra h
+  refine not_isCartesianEdge_toPoint_id
+    (((hpLoc.isCartesianEdge_tfae _).out 2 1).1 fun σ hσ ↦ ?_)
+  by_contra hn
+  exact h ⟨σ, hσ, hn⟩
+
+-- The same edge, through condition (3) and the locally Cartesian (3) ⇒ (1).
+example : ¬ ∀ σ : (Δ[2] : SSet.{u}) ⟶ Δ[1], stdSimplex.δ 0 ≫ σ = 𝟙 _ →
+    IsLocallyCartesianEdge toPoint (stdSimplex.δ 2 ≫ σ) →
+      IsLocallyCartesianEdge toPoint (stdSimplex.δ 1 ≫ σ) := fun h ↦
+  not_isCartesianEdge_toPoint_id (hpLoc.isCartesianEdge_of_forall_long_of_first h)
+
+-- Degenerate edges are Cartesian, so they satisfy conditions (2) and (3).
+example (x : (Δ[1] : SSet.{u}) _⦋0⦌) :
+    ∀ σ : (Δ[2] : SSet.{u}) ⟶ Δ[1], stdSimplex.δ 0 ≫ σ = SSet.const x →
+      (IsLocallyCartesianEdge toPoint (stdSimplex.δ 2 ≫ σ) ↔
+        IsLocallyCartesianEdge toPoint (stdSimplex.δ 1 ≫ σ)) :=
+  ((hpLoc.isCartesianEdge_tfae _).out 1 2).1 (isCartesianFibration_toPoint.isCartesianEdge_const x)
+
+-- Proposition 2.4.2.8: `Δ[1] ⟶ Δ[0]` is a Cartesian fibration, so composites of locally
+-- Cartesian edges are locally Cartesian, and every locally Cartesian edge is Cartesian.
+example : (∀ σ : (Δ[2] : SSet.{u}) ⟶ Δ[1], IsLocallyCartesianEdge toPoint (stdSimplex.δ 2 ≫ σ) →
+      IsLocallyCartesianEdge toPoint (stdSimplex.δ 0 ≫ σ) →
+        IsLocallyCartesianEdge toPoint (stdSimplex.δ 1 ≫ σ)) ∧
+    ∀ e : (Δ[1] : SSet.{u}) ⟶ Δ[1], IsLocallyCartesianEdge toPoint e → IsCartesianEdge toPoint e :=
+  ⟨(hpLoc.isCartesianFibration_tfae.out 1 2).1 isCartesianFibration_toPoint,
+    (hpLoc.isCartesianFibration_tfae.out 1 3).1 isCartesianFibration_toPoint⟩
+
+-- Base change: `Δ[1] × Δ[2] ⟶ Δ[2]` is a locally Cartesian fibration.
+example : IsLocallyCartesianFibration
+    (pullback.snd toPoint.{u} (stdSimplex.isTerminalObj₀.from (Δ[2] : SSet.{u}))) :=
+  hpLoc.of_isPullback (IsPullback.of_hasPullback _ _)
+
+/-! ### Strict overcategory fibers of `Δ[2]` -/
+
+-- Over the vertex `0`, the strict overcategory fiber of the edge `1 → 2` is terminal.
+example : Nonempty (IsTerminal (simplicialOvercategoryFiber
+    (stdSimplex.δ (0 : Fin 3) : (Δ[1] : SSet.{u}) ⟶ Δ[2])
+    (stdSimplex.δ (1 : Fin 2) ≫ stdSimplex.δ (2 : Fin 3)))) :=
+  ⟨isTerminalSimplicialOvercategoryFiberStdSimplex _ _ (by decide)⟩
+
+-- Over the vertex `2`, it is empty.
+example : IsEmpty ((simplicialOvercategoryFiber
+    (stdSimplex.δ (0 : Fin 3) : (Δ[1] : SSet.{u}) ⟶ Δ[2])
+    (stdSimplex.δ (0 : Fin 2) ≫ stdSimplex.δ (0 : Fin 3))) _⦋0⦌) :=
+  isEmpty_simplicialOvercategoryFiber_stdSimplex _ _ (by decide)
+
+-- In `Δ[2]` over itself every edge is Cartesian. Restriction to the target over the vertex `0`
+-- is a trivial Kan fibration for the edges `0 → 1` and `0 → 2` (base change to `Δ¹`), and hence
+-- for the edge `1 → 2` (the triangle argument of Lemma 2.4.2.7).
+example : trivialKanFibrations (cartesianEdgeFiberSquareTop
+    (stdSimplex.δ (0 : Fin 3) ≫ 𝟙 (Δ[2] : SSet.{u})) (stdSimplex.δ 1 ≫ stdSimplex.δ 2)) := by
+  have hloc (e : (Δ[1] : SSet.{u}) ⟶ Δ[2]) : IsLocallyCartesianEdge (𝟙 (Δ[2] : SSet.{u})) e :=
+    (isCartesianEdge_of_isIso _ _).isLocallyCartesianEdge
+  have h₁₂ : stdSimplex.δ.{u} (1 : Fin 2) ≫ stdSimplex.δ (2 : Fin 3) =
+      stdSimplex.δ (1 : Fin 2) ≫ stdSimplex.δ (1 : Fin 3) := by
+    simpa only [CosimplicialObject.δ, Functor.map_comp] using
+      congrArg stdSimplex.{u}.map (by decide :
+        SimplexCategory.δ (1 : Fin 2) ≫ SimplexCategory.δ (2 : Fin 3) =
+          SimplexCategory.δ (1 : Fin 2) ≫ SimplexCategory.δ (1 : Fin 3))
+  refine trivialKanFibrations_cartesianEdgeFiberSquareTop_of_triangle (𝟙 _) _ ?_ ?_
+  · exact trivialKanFibrations_cartesianEdgeFiberSquareTop_of_isLocallyCartesianEdge (𝟙 _)
+      (hloc _) _ (by simp)
+  · exact trivialKanFibrations_cartesianEdgeFiberSquareTop_of_isLocallyCartesianEdge (𝟙 _)
+      (hloc _) _ (by simp [h₁₂])
+
 #print axioms quasicategory_stdSimplex
 #print axioms isCartesianEdge_of_forall_lastOuterHorn_factor
 #print axioms isCartesianEdge_of_forall_stdSimplex
@@ -178,6 +254,27 @@ example : ∃ (A B : SSet.{0}) (p : A ⟶ B), InnerFibration p ∧ ¬ IsCartesia
 #print axioms isLocallyCartesianEdge_of_forall_long_of_first
 #print axioms IsCartesianFibration.isCartesianEdge_of_forall_long_of_first
 
+#print axioms subsingleton_simplicialOvercategoryFiber_stdSimplex
+#print axioms le_of_simplicialOvercategoryFiber_stdSimplex
+#print axioms isEmpty_simplicialOvercategoryFiber_stdSimplex
+#print axioms nonempty_simplicialOvercategoryFiber_stdSimplex
+#print axioms isTerminalSimplicialOvercategoryFiberStdSimplex
+#print axioms simplicialOvercategoryFiberHomEquiv_change_id
+#print axioms isPullback_simplicialOvercategoryFiberChange
+#print axioms simplicialOvercategoryFiberHomEquiv_restrict_self
+#print axioms cartesianEdgeFiberSquareTop_comp_simplicialOvercategoryFiberChange
+#print axioms trivialKanFibrations_cartesianEdgeFiberSquareTop_of_isPullback
+#print axioms trivialKanFibrations_cartesianEdgeFiberSquareTop_iff
+#print axioms trivialKanFibrations_simplicialOvercategoryFiberRestrict_of_leftAnodyne
+#print axioms trivialKanFibrations_cartesianEdgeFiberSquareTop_of_triangle
+#print axioms trivialKanFibrations_cartesianEdgeFiberSquareTop_of_isLocallyCartesianEdge
+#print axioms isCartesianEdge_of_forall_long_of_first_stdSimplex
+#print axioms IsLocallyCartesianFibration.of_isPullback
+#print axioms forall_long_of_first_of_isPullback
+#print axioms IsLocallyCartesianFibration.isCartesianEdge_of_forall_long_of_first
+#print axioms IsLocallyCartesianFibration.isCartesianEdge_tfae
+#print axioms IsLocallyCartesianFibration.isCartesianEdge_of_isLocallyCartesianEdge_of_forall_long
+#print axioms IsLocallyCartesianFibration.isCartesianFibration_tfae
 end
 
 end LocallyCartesianFibrationsTests
