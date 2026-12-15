@@ -1,3 +1,11 @@
+/-
+`finalVertex` and the proof of `isLeftFibration_finalVertex` are adapted from the private
+`terminalVertexInclusion` and the `example` that follows it in
+LeanFormalizations/Quasicategories/LeftRightFibrations.lean
+at 8ee304188d38b22d3972836a7a7f75c9c4a04c41.
+Copyright (c) 2026 The lean-formalizations contributors.
+Used under Apache-2.0, see LICENSES/lean-formalizations-Apache-2.0.txt.
+-/
 import HigherToposTheory
 
 /-!
@@ -9,7 +17,10 @@ after building the Book.
   fiber over `0` is empty and its fiber over `1` is a point, so transport along
   the nondegenerate edge `0 ⟶ 1` is not invertible in `H`. By Proposition 2.1.3.1
   `j` is not a Kan fibration. It misses the vertex `0`, so by Lemma 2.1.3.2 it has
-  no simplicial homotopy inverse.
+  no simplicial homotopy inverse. With `r : Δ[1] ⟶ Δ[0]` it still has `j ≫ r = 𝟙`
+  and a homotopy `𝟙 ⟶ r ≫ j` in the reversed direction, so the general form of
+  Lemma 2.1.3.2 depends on the direction `r ≫ j ⟶ 𝟙` required by
+  `HasSimplicialHomotopyInverse`.
 * The identity of `Δ[1]` is a Kan fibration. Proposition 2.1.3.1 makes every
   transport invertible, including the one along the nondegenerate edge.
 -/
@@ -56,7 +67,7 @@ theorem const_zero_ne_finalVertex :
   simp only [finalVertex, SSet.yonedaEquiv_const, Equiv.apply_symm_apply] at h'
   exact absurd h' (by decide)
 
--- Adapted from the shared example in `LeanFormalizations.Quasicategories.LeftRightFibrations`.
+/-- The inclusion `{1} ⊆ Δ[1]` is a left fibration. -/
 theorem isLeftFibration_finalVertex : IsLeftFibration finalVertex.{u} := by
   rw [isLeftFibration_iff_leftFibrations]
   rintro _ _ _ @⟨n, i, hi⟩
@@ -160,6 +171,40 @@ theorem not_surjective_finalVertex : ¬ Function.Surjective (finalVertex.{u}.app
 example : ¬ HasSimplicialHomotopyInverse finalVertex.{u} := fun h ↦
   not_surjective_finalVertex
     (surjective_of_isLeftFibration_of_hasSimplicialHomotopyInverse _ isLeftFibration_finalVertex h)
+
+/-- The cylinder `(a, t) ↦ max a t` on `Δ[1]`. -/
+def maxCylinder : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ Δ[1] where
+  app _ := TypeCat.ofHom fun x ↦ SSet.stdSimplex.objMk
+    ⟨fun i ↦ max (SSet.stdSimplex.asOrderHom x.1 i) (SSet.stdSimplex.asOrderHom x.2 i),
+      (SSet.stdSimplex.asOrderHom x.1).monotone.max (SSet.stdSimplex.asOrderHom x.2).monotone⟩
+
+theorem ι₀_maxCylinder : SSet.ι₀ ≫ maxCylinder.{u} = 𝟙 _ := by
+  apply SSet.hom_ext
+  rintro ⟨⟨d⟩⟩
+  apply ConcreteCategory.hom_ext
+  intro x
+  apply SSet.stdSimplex.ext
+  intro j
+  change max (x j) 0 = x j
+  exact max_eq_left (Fin.zero_le _)
+
+theorem ι₁_maxCylinder :
+    SSet.ι₁ ≫ maxCylinder.{u} = SSet.stdSimplex.isTerminalObj₀.from _ ≫ finalVertex := by
+  apply SSet.hom_ext
+  rintro ⟨⟨d⟩⟩
+  apply ConcreteCategory.hom_ext
+  intro x
+  apply SSet.stdSimplex.ext
+  intro j
+  change max (x j) 1 = 1
+  exact max_eq_right (Fin.le_last _)
+
+-- The direction of the homotopy matters in Lemma 2.1.3.2. With `r : Δ[1] ⟶ Δ[0]` we have
+-- `j ≫ r = 𝟙` and a homotopy `𝟙 ⟶ r ≫ j`. Since `j ≫ r = 𝟙`, the previous example rules out
+-- a homotopy `r ≫ j ⟶ 𝟙`, which `HasSimplicialHomotopyInverse` requires.
+example : ∃ (r : (Δ[1] : SSet.{u}) ⟶ Δ[0]) (H : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ Δ[1]),
+    finalVertex.{u} ≫ r = 𝟙 _ ∧ SSet.ι₀ ≫ H = 𝟙 _ ∧ SSet.ι₁ ≫ H = r ≫ finalVertex :=
+  ⟨_, maxCylinder, SSet.stdSimplex.isTerminalObj₀.hom_ext _ _, ι₀_maxCylinder, ι₁_maxCylinder⟩
 
 -- The transport functor of `j` still satisfies the identity and composition laws.
 example : (leftFibrationTransport finalVertex.{u} isLeftFibration_finalVertex).map

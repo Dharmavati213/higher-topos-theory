@@ -1,3 +1,4 @@
+import HigherToposTheory.Chapter1.HomotopyGroupoids
 import HigherToposTheory.Chapter2.LeftFibrationTransport
 
 /-!

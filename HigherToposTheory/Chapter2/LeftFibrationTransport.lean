@@ -1,9 +1,9 @@
 module
 
-public import HigherToposTheory.Chapter1.HomotopyGroupoids
 public import HigherToposTheory.Chapter2.OneSidedFibrationDuality
 public import LeanFormalizations.Quasicategories.KanReplacement
 public import LeanFormalizations.Quasicategories.LeftFibrationTransportFunctor
+import all LeanFormalizations.Quasicategories.EdgeTransportNaturality
 
 /-!
 # Edge transport for left fibrations
@@ -172,15 +172,6 @@ private theorem exists_family_of_section {X S K : SSet.{u}} (q : X ⟶ S) {x y :
   rw [Category.assoc, (sectionSpaceHomEquiv q _ K c).property,
     CartesianMonoidalCategory.braiding_hom_fst_assoc]
 
-/-- Source evaluation of a left fibration over an edge is a trivial Kan fibration. -/
-private theorem rlp_monomorphisms_edgeSourceEvaluation' {X S : SSet.{u}} (q : X ⟶ S)
-    (hq : leftFibrations q) {x y : S _⦋0⦌} (e : Edge x y) :
-    (monomorphisms SSet.{u}).rlp (edgeSourceEvaluation q e) := by
-  unfold edgeSourceEvaluation
-  exact ((monomorphisms SSet.{u}).rlp).comp_mem _ _
-    (rlp_monomorphisms_edgeSectionEvaluation_source q hq (yonedaEquiv.symm e.edge))
-    (rlp_of_isIso _ _)
-
 /-- HTT p. 58: the lifting problem defining `f_!` has a solution. There is a
 cylinder `P : X_s ⊗ Δ[1] ⟶ X` over the edge which is the inclusion of the fiber
 at `0`. Its restriction at `1` factors through the fiber over the target. -/
@@ -194,7 +185,7 @@ theorem exists_leftFibrationTransport_lift {X S : SSet.{u}} (q : X ⟶ S)
   have hq' := (isLeftFibration_iff_leftFibrations q).1 hq
   obtain ⟨c, _, hc, _, _, _⟩ :=
     SSet.exists_coherentSection_of_rlp_monomorphisms
-      (rlp_monomorphisms_edgeSourceEvaluation' q hq' e)
+      (rlp_monomorphisms_edgeSourceEvaluation q hq' e)
   obtain ⟨P, hP, h₀, h₁⟩ := exists_family_of_section q e c
   refine ⟨P, c ≫ edgeTargetEvaluation q e, hP, ?_, h₁⟩
   rw [← h₀, hc, Category.id_comp]
@@ -241,7 +232,7 @@ theorem homotopic_comp_transport_iff_exists_family {X S : SSet.{u}} (q : X ⟶ S
     (vertexFiber q hq' (yonedaEquiv.symm x)).isKan
   have Ex := equivalence_simplicialHomotopy K (pullback q (yonedaEquiv.symm x))
   have E := equivalence_simplicialHomotopy K (pullback q (yonedaEquiv.symm y))
-  have hr := rlp_monomorphisms_edgeSourceEvaluation' q hq' e
+  have hr := rlp_monomorphisms_edgeSourceEvaluation q hq' e
   obtain ⟨s, _, hs, _, _, _⟩ := SSet.exists_coherentSection_of_rlp_monomorphisms hr
   -- The chosen section represents `f_!`, so it is homotopic to `t`.
   have hst : Nonempty (SSet.Homotopy (s ≫ edgeTargetEvaluation q e) t) := by
