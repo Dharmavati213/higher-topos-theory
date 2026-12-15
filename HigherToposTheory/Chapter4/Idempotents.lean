@@ -546,6 +546,13 @@ theorem idemUndercategoryChange_projection :
       simplicialUndercategoryProjection _ ≫ idemToIdemPlus :=
   simplicialUndercategoryChange_projection _ _ _ _
 
+/-- On chains, `Idem_{X/} ⟶ Idem⁺_{X/}` composes with the inclusion `Idem ⊆ Idem⁺`. -/
+theorem nerveUndercategoryHomEquiv_idemUndercategoryChange (n : ℕ)
+    (x : (Δ[n] : SSet.{u}) ⟶ simplicialUndercategory (SSet.const idemVertex.{u})) :
+    (nerveUndercategoryHomEquiv X n (x ≫ idemUndercategoryChange)).val =
+      (nerveUndercategoryHomEquiv (SingleObj.star _) n x).val ⋙ idemInclusion :=
+  nerveUndercategoryHomEquiv_change idemInclusion _ n x
+
 /-- The comparison from `Idem_{X/}` to the comma object `Idem ×_{Idem⁺} Idem⁺_{X/}`. -/
 noncomputable def idemCommaComparison :
     simplicialUndercategory (SSet.const idemVertex.{u} : Δ[0] ⟶ Idem) ⟶
@@ -573,7 +580,7 @@ instance : IsIso idemCommaComparison.{u} := by
   let E' := nerveUndercategoryHomEquiv (C := WalkingRetract) X n
   have hchange (x : (Δ[n] : SSet.{u}) ⟶ simplicialUndercategory (SSet.const idemVertex.{u})) :
       (E' (x ≫ idemUndercategoryChange)).val = (E x).val ⋙ idemInclusion :=
-    nerveUndercategoryHomEquiv_change idemInclusion _ n x
+    nerveUndercategoryHomEquiv_idemUndercategoryChange n x
   constructor
   · intro x y hxy
     have h := congrArg (· ≫ pullback.snd _ _) hxy
