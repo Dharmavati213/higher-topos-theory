@@ -102,6 +102,7 @@ public import HigherToposTheory.Chapter1.GeometricHomotopyComparison
 public import HigherToposTheory.Chapter1.GeometricEnrichedComparison
 public import HigherToposTheory.Chapter1.EnrichedFinality
 public import HigherToposTheory.Chapter2.NerveInnerFibrations
+public import HigherToposTheory.Chapter2.NerveSimplices
 public import HigherToposTheory.Chapter2.NerveSourceLifts
 public import HigherToposTheory.Chapter2.NerveTriangleLifts
 public import HigherToposTheory.Chapter2.NerveLeftFibrations
