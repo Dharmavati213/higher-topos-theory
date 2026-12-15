@@ -1,3 +1,18 @@
+/-
+`subsingleton_simplicialOvercategoryFiber_stdSimplex` and
+`isTerminalSimplicialOvercategoryFiberStdSimplex` are adapted from
+`subsingleton_rightMappingSpace_stdSimplex` and `isTerminal_rightMappingSpace_stdSimplex` in
+LeanFormalizations/Quasicategories/RightMappingSpaceStdSimplex.lean.
+`isPullback_simplicialOvercategoryFiberChange` follows the proof of
+`isPullback_rightMappingSpaceMap` in
+LeanFormalizations/Quasicategories/RightMappingSpacePullbacks.lean. The private
+`stdSimplex_δ_one_comp_δ_zero`, `stdSimplex_δ_zero_comp_δ_zero` and
+`stdSimplex_δ_one_comp_δ_two` reuse the proof of the private `sharedEnd` in
+LeanFormalizations/Quasicategories/CartesianTriangleCancellation.lean.
+All three files are at 8ee304188d38b22d3972836a7a7f75c9c4a04c41.
+Copyright (c) 2026 The lean-formalizations contributors.
+Used under Apache-2.0, see LICENSES/lean-formalizations-Apache-2.0.txt.
+-/
 module
 
 public import HigherToposTheory.Chapter2.HomotopyCartesianSquares

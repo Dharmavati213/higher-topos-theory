@@ -1,3 +1,11 @@
+/-
+The proof of `hasSimplicialHomotopyInverse_terminal_from_pullback_of_trivialKanFibrations`
+follows the private `weak_fiber_of_trivial` in
+LeanFormalizations/Quasicategories/QuillenTheoremA.lean
+at 8ee304188d38b22d3972836a7a7f75c9c4a04c41.
+Copyright (c) 2026 The lean-formalizations contributors.
+Used under Apache-2.0, see LICENSES/lean-formalizations-Apache-2.0.txt.
+-/
 module
 
 public import HigherToposTheory.Chapter2.CartesianEdges

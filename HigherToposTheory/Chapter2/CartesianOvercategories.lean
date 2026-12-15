@@ -1,3 +1,13 @@
+/-
+The private `opStdSimplexMap_bijective'` and `opVertexMap_comp'` are adapted from the private
+`opStdSimplexMap_bijective` and `opVertexMap_comp` in
+LeanFormalizations/Quasicategories/CartesianFibrationOpposite.lean
+at 8ee304188d38b22d3972836a7a7f75c9c4a04c41. The passage to opposites in
+`IsCocartesianFibration.isCocartesianEdge_simplicialOvercategoryPostcomp_iff` follows the proof
+of `cocartesianFibrations_iff_op_cartesianFibrations` in the same file.
+Copyright (c) 2026 The lean-formalizations contributors.
+Used under Apache-2.0, see LICENSES/lean-formalizations-Apache-2.0.txt.
+-/
 module
 
 public import HigherToposTheory.Chapter2.LocallyCartesianFibrations
