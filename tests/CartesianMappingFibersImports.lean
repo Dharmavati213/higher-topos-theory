@@ -71,7 +71,7 @@ example {C D : SSet.{u}} (p : C ⟶ D) (f : (Δ[1] : SSet.{u}) ⟶ C) :
       pullback.fst _ _ ≫ simplicialOvercategoryProjection (stdSimplex.δ (0 : Fin 2) ≫ f) :=
   rfl
 
--- Condition (2) is HTT Definition 2.2.3.2's pointwise equivalence for `φ` over `C`.
+-- The reduced φ_X condition is HTT Definition 2.2.3.2's pointwise equivalence for `φ` over `C`.
 example {C D : SSet.{u}} (p : C ⟶ D) (f : (Δ[1] : SSet.{u}) ⟶ C) :
     (∀ x : (Δ[0] : SSet.{u}) ⟶ C,
       HasSimplicialHomotopyInverse (cartesianEdgeFiberComparison p f x)) ↔
