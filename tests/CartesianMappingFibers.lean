@@ -4,7 +4,7 @@ import LeanFormalizations.Quasicategories.CoherentCylinder
 import LeanFormalizations.Quasicategories.EdgeTransportKanCriterion
 import LeanFormalizations.Quasicategories.MappingSpaceCylinderOpposite
 
-/-! HTT Lemma 2.1.3.4 and Proposition 2.4.4.3 through the public import.
+/-! HTT Lemma 2.1.3.4, both of its proofs, and Proposition 2.4.4.3 through the public import.
 The shared modules providing the trivial fibration from the walking coherent isomorphism
 to the point and its explicit contraction are not imported by the Book root. Build them
 first with `lake build LeanFormalizations.Quasicategories.Isofibrations
@@ -93,6 +93,12 @@ example : trivialKanFibrations (terminal.from coherentIso.{u}) :=
 example : trivialKanFibrations (terminal.from coherentIso.{u}) :=
   trivialKanFibrations_of_isRightFibration_of_contractibleFibers _ coherentIso_isRightFibration
     coherentIso_fiber_contractible
+
+-- The second proof of Lemma 2.1.3.4, deduced from Proposition 2.1.3.1 as in the first
+-- sentence of Remark 2.1.3.5, gives the same conclusion.
+example : trivialKanFibrations (terminal.from coherentIso.{u}) :=
+  trivialKanFibrations_of_isLeftFibration_of_contractibleFibers_viaTransport _
+    coherentIso_isLeftFibration coherentIso_fiber_contractible
 
 -- For a Kan complex, contractibility is the trivial-fibration condition on the map to the point.
 example : HasSimplicialHomotopyInverse (terminal.from coherentIso.{u}) :=
