@@ -266,8 +266,9 @@ theorem isFiberEquivalence_σ (p : X ⟶ S) (x : X _⦋0⦌) : IsFiberEquivalenc
   change X.map (SimplexCategory.const ⦋0⦌ ⦋0⦌ 0).op x = x
   rw [SimplexCategory.const_eq_id, op_id, X.map_id_apply]
 
-/-- The vertex edges of a constant cylinder are degenerate. -/
-private theorem cylinderEdge_fst {B : SSet.{u}} (σ : B ⟶ X) (b : B _⦋0⦌) :
+/-- The vertex edges of the cylinder `B ⊗ Δ¹ ⟶ X` that is constant along `Δ¹` with value `σ` are
+degenerate: the edge at `b` is the degenerate edge on `σ(b)`. -/
+theorem cylinderEdge_fst {B : SSet.{u}} (σ : B ⟶ X) (b : B _⦋0⦌) :
     cylinderEdge (fst B Δ[1] ≫ σ) b = X.σ 0 (σ.app _ b) := by
   rw [cylinderEdge, ← Category.assoc, CartesianMonoidalCategory.lift_fst, SSet.const_comp,
     ← SSet.comp_const (stdSimplex.σ (0 : Fin 1)), stdSimplex.yonedaEquiv_σ_comp,
@@ -518,7 +519,8 @@ private theorem exists_triangle {B C : SSet.{u}} [C.Quasicategory] (H₁ H₂ : 
   · have : stdSimplex.δ (1 : Fin 3) = horn₂₀.ι₀₂.{u} ≫ (horn 2 0).ι := by simp
     rw [this, key, whiskerLeft_ι₀₂_hornGlue]
 
-private theorem boundary_zero_tensor_hom_ext {Y Z : SSet.{u}}
+/-- Maps out of `∂Δ⁰ ⊗ Y` are unique, `∂Δ⁰` being empty. -/
+theorem boundary_zero_tensor_hom_ext {Y Z : SSet.{u}}
     (f g : (∂Δ[0] : SSet.{u}) ⊗ Y ⟶ Z) : f = g := by
   ext _ ⟨⟨x, hx⟩, y⟩
   simp at hx

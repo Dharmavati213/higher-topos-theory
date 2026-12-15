@@ -1,9 +1,12 @@
 /-
 The vertex extraction in `nerve_hom_ext_of_isThin` and the map built in `toNerveOfUnique` adapt
-`exists_lift_nerveSubset` (LeanFormalizations/Quasicategories/PosetNerveSubsets.lean), and
+`exists_lift_nerveSubset` (LeanFormalizations/Quasicategories/PosetNerveSubsets.lean),
 `isEdgeHomotopic_of_compStruct` follows the gluing of two triangles into a square in the proof of
-`exists_edge_of_comparison_hom` (LeanFormalizations/Quasicategories/ArrowHomotopyFull.lean), both
-at 8ee304188d38b22d3972836a7a7f75c9c4a04c41.
+`exists_edge_of_comparison_hom` (LeanFormalizations/Quasicategories/ArrowHomotopyFull.lean), and
+`categoricalEquivalences_nerve_of_unique` follows the proof of `pointProjectionGroupoidSimplex`,
+contracting along the walking isomorphism as `contraction` does
+(LeanFormalizations/CompleteSegalSpaces/OrdinalGroupoidHorns.lean), all at
+8ee304188d38b22d3972836a7a7f75c9c4a04c41.
 Copyright (c) 2026 The lean-formalizations contributors.
 Used under Apache-2.0, see LICENSES/lean-formalizations-Apache-2.0.txt.
 -/
@@ -11,6 +14,7 @@ module
 
 public import HigherToposTheory.Chapter2.MinimalInnerFibrations
 public import Mathlib.AlgebraicTopology.SimplicialSet.NerveAdjunction
+import HigherToposTheory.Chapter1.FullSubcategory
 import LeanFormalizations.Quasicategories.ArrowHomotopyFull
 import LeanFormalizations.Quasicategories.HomotopyCategoryEdges
 import LeanFormalizations.Quasicategories.SimplicialSquareGluing
@@ -316,13 +320,6 @@ theorem IsNCategory.bijective_boundary_ι_comp (h : IsNCategory n C) {m : ℕ} (
 
 /-! ### Homotopies between edges relative to their endpoints -/
 
-/-- The vertex edges of a constant cylinder are degenerate. -/
-private theorem cylinderEdge_fst_comp {B X : SSet.{u}} (σ : B ⟶ X) (b : B _⦋0⦌) :
-    cylinderEdge (fst B Δ[1] ≫ σ) b = X.σ 0 (σ.app _ b) := by
-  rw [cylinderEdge, ← Category.assoc, CartesianMonoidalCategory.lift_fst, SSet.const_comp,
-    ← SSet.comp_const (stdSimplex.σ (0 : Fin 1)), stdSimplex.yonedaEquiv_σ_comp,
-    SSet.yonedaEquiv_const]
-
 /-- The vertex `i` of `Δ¹`, as a vertex of `∂Δ¹`. -/
 private def boundaryOneVertex (i : Fin 2) : (∂Δ[1] : SSet.{u}) _⦋0⦌ :=
   ⟨stdSimplex.obj₀Equiv.symm i, by simp [boundary_obj_eq_univ]⟩
@@ -374,7 +371,7 @@ private theorem exists_compStruct_of_isEdgeHomotopic {X : SSet.{u}} {x y : X _�
   have vertical (i : Fin 2) : SSet.yonedaEquiv (leftCylinderEndpoint i Δ[1] ≫ F) =
       X.σ 0 ((SSet.yonedaEquiv.symm e.edge).app _ (stdSimplex.obj₀Equiv.symm i)) := by
     change cylinderEdge F ((∂Δ[1]).ι.app _ (boundaryOneVertex i)) = _
-    rw [← cylinderEdge_whiskerRight, hi, cylinderEdge_fst_comp]
+    rw [← cylinderEdge_whiskerRight, hi, cylinderEdge_fst]
     rfl
   let s10 := SSet.yonedaEquiv t10
   let s01 := SSet.yonedaEquiv t01
@@ -459,7 +456,7 @@ private theorem isEdgeHomotopic_of_compStruct {X : SSet.{u}} {x y : X _⦋0⦌} 
   · have h₀ : X.δ 0 (X.σ 0 e'.edge) = e'.edge := SSet.δ_comp_σ_self_apply (0 : Fin 2) e'.edge
     rw [horizontal1_glue, stdSimplex.δ_comp_yonedaEquiv_symm, h₀]
   · have hb : b = (∂Δ[1]).ι.app _ ⟨b, by simp [boundary_obj_eq_univ]⟩ := rfl
-    rw [hb, ← cylinderEdge_whiskerRight, hi, cylinderEdge_fst_comp]
+    rw [hb, ← cylinderEdge_whiskerRight, hi, cylinderEdge_fst]
     exact isFiberEquivalence_σ _ _
 
 /-- A homotopy relative to `∂Δ¹` between two maps `Δ¹ ⟶ X` is a homotopy between two edges with
@@ -497,23 +494,13 @@ private theorem nerve_hom_ext_of_isThin {E : Type u} [Category.{v} E] [Quiver.Is
   exact (vertex φ).trans ((congrArg (fun t : (nerve E) _⦋0⦌ ↦ t.obj 0) (h _)).trans
     (vertex ψ).symm)
 
-/-- The spine of the simplex classified by `g : Δ[m] ⟶ X` is the image of the spine of `Δ[m]`. -/
-private theorem spine_yonedaEquiv {X : SSet.{u}} {m : ℕ} (g : Δ[m] ⟶ X) :
-    X.spine m (SSet.yonedaEquiv g) = (stdSimplex.spineId m).map g := by
-  apply SSet.Path.ext <;> funext j <;> exact (NatTrans.naturality_apply g _ _).symm
-
 /-- In a strict Segal simplicial set, such as a nerve, two simplices agreeing on an inner horn
-are equal: the spine lies in the horn. -/
+are equal, inner horn fillers being unique. -/
 private theorem eq_of_horn_ι_comp_eq {X : SSet.{u}} [X.IsStrictSegal] {k : ℕ} {i : Fin (k + 3)}
     (h₀ : 0 < i) (hₙ : i < Fin.last (k + 2)) {g g' : Δ[k + 2] ⟶ X}
-    (h : Λ[k + 2, i].ι ≫ g = Λ[k + 2, i].ι ≫ g') : g = g' := by
-  apply SSet.yonedaEquiv.injective
-  apply (StrictSegal.ofIsStrictSegal X).spineInjective
-  change X.spine _ _ = X.spine _ _
-  rw [spine_yonedaEquiv, spine_yonedaEquiv, ← horn.spineId_map_hornInclusion i h₀ hₙ]
-  change (horn.spineId i h₀ hₙ).map (Λ[k + 2, i].ι ≫ g) =
-    (horn.spineId i h₀ hₙ).map (Λ[k + 2, i].ι ≫ g')
-  rw [h]
+    (h : Λ[k + 2, i].ι ≫ g = Λ[k + 2, i].ι ≫ g') : g = g' :=
+  (strictSegal_existsUnique_innerHornFiller (StrictSegal.ofIsStrictSegal X) h₀ hₙ _).unique rfl
+    h.symm
 
 /-- In a strict Segal simplicial set, simplices of dimension at least two are determined by their
 boundaries. -/
@@ -554,25 +541,6 @@ theorem isNCategory_zero_nerve (P : Type u) [PartialOrder P] : IsNCategory 0 (ne
     exact ConcreteCategory.congr_hom (congr_app h _) ⟨v, hv⟩
 
 /-! ### The unit of the nerve adjunction in low degrees -/
-
-/-- At degree zero the unit of the nerve adjunction sends a vertex to its object in the homotopy
-category (the argument of `Chapter1/FullSubcategory`: naturality reduces it to `Δ⁰`). -/
-private theorem nerveAdjunction_unit_vertex {S : SSet.{u}} (x : S _⦋0⦌) :
-    nerveEquiv ((nerveAdjunction.unit.app S).app (op ⦋0⦌) x) = SSet.HomotopyCategory.mk x := by
-  let p : (Δ[0] : SSet.{u}) ⟶ S := SSet.yonedaEquiv.symm x
-  let v : (Δ[0] : SSet.{u}) _⦋0⦌ := SSet.stdSimplex.objEquiv.symm (𝟙 ⦋0⦌)
-  have hv : p.app (op ⦋0⦌) v = x := SSet.yonedaEquiv.apply_symm_apply x
-  have hp := congrArg
-    (fun f : (Δ[0] : SSet.{u}) ⟶ nerve S.HomotopyCategory ↦ nerveEquiv (f.app (op ⦋0⦌) v))
-    (nerveAdjunction.unit.naturality p)
-  calc
-    _ = nerveEquiv ((nerveAdjunction.unit.app S).app (op ⦋0⦌) (p.app (op ⦋0⦌) v)) :=
-      congrArg (fun t ↦ nerveEquiv ((nerveAdjunction.unit.app S).app (op ⦋0⦌) t)) hv.symm
-    _ = (SSet.mapHomotopyCategory p).obj (nerveEquiv
-        ((nerveAdjunction.unit.app (Δ[0] : SSet.{u})).app (op ⦋0⦌) v)) := hp
-    _ = (SSet.mapHomotopyCategory p).obj (SSet.HomotopyCategory.mk v) :=
-      congrArg (SSet.mapHomotopyCategory p).obj (Subsingleton.elim _ _)
-    _ = SSet.HomotopyCategory.mk x := congrArg SSet.HomotopyCategory.mk hv
 
 /-- The objects of the unit image of a simplex are the objects of its vertices. -/
 private theorem nerveAdjunction_unit_obj {S : SSet.{u}} {d : ℕ} (x : S _⦋d⦌) (i : Fin (d + 1)) :
@@ -750,12 +718,6 @@ theorem IsNCategory.edge_ext (h : IsNCategory 0 C) {x y : C _⦋0⦌} (e e' : Ed
   | 0 => rw [e.tgt_eq, e'.tgt_eq]
   | 1 => rw [e.src_eq, e'.src_eq]
 
-/-- Maps out of `∂Δ⁰ ⊗ Y` are unique, `∂Δ⁰` being empty. -/
-private theorem boundary_zero_tensor_hom_ext' {Y Z : SSet.{u}}
-    (f g : (∂Δ[0] : SSet.{u}) ⊗ Y ⟶ Z) : f = g := by
-  ext _ ⟨⟨x, hx⟩, y⟩
-  simp at hx
-
 /-- HTT Example 2.3.4.3. In a `0`-category, two vertices joined by edges in both directions are
 equal: the edges are mutually inverse, so condition (1) of Definition 2.3.4.1 applies to the two
 vertices. -/
@@ -774,7 +736,7 @@ theorem IsNCategory.eq_of_edge_of_edge (h : IsNCategory 0 C) {x y : C _⦋0⦌}
       ((boundary 0).ι ≫ SSet.const x) (SSet.const x ≫ terminal.from C) (SSet.const x)
       (SSet.const y) := by
     refine ⟨snd _ _ ≫ SSet.yonedaEquiv.symm e.edge, ?_, ?_, terminal.hom_ext _ _,
-      boundary_zero_tensor_hom_ext' _ _, fun b ↦ ?_⟩
+      boundary_zero_tensor_hom_ext _ _, fun b ↦ ?_⟩
     · rw [← Category.assoc, ι₀_snd, ← stdSimplex.δ_one_eq_const,
         stdSimplex.δ_comp_yonedaEquiv_symm, e.src_eq, SSet.yonedaEquiv_symm_zero]
     · rw [← Category.assoc, ι₁_snd, ← stdSimplex.δ_zero_eq_const,

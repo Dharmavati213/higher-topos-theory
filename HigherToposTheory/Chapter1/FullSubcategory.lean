@@ -79,7 +79,7 @@ noncomputable def fullSubcategoryPullback (C : SSet.{u})
 
 /-- At degree zero the actual adjunction unit sends each vertex to its object in the
 homotopy category. Naturality reduces the calculation to the representing point. -/
-private theorem nerveAdjunction_unit_vertex {C : SSet.{u}} (x : C _⦋0⦌) :
+theorem nerveAdjunction_unit_vertex {C : SSet.{u}} (x : C _⦋0⦌) :
     nerveEquiv ((nerveAdjunction.unit.app C).app (op ⦋0⦌) x) =
       SSet.HomotopyCategory.mk x := by
   let p : (Δ[0] : SSet.{u}) ⟶ C := SSet.yonedaEquiv.symm x
