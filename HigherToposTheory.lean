@@ -162,6 +162,7 @@ public import HigherToposTheory.Chapter2.OrdinalFirstFiberMate
 public import HigherToposTheory.Chapter2.TopologicalNerveCounit
 public import HigherToposTheory.Chapter2.CartesianEdges
 public import HigherToposTheory.Chapter2.CartesianFibrations
+public import HigherToposTheory.Chapter2.CartesianMappingFibers
 public import HigherToposTheory.Chapter4.Cofinality
 public import HigherToposTheory.Chapter2.RightMappingSpaceFibrations
 public import HigherToposTheory.Chapter5.Filtered
