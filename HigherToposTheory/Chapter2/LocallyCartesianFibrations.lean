@@ -155,26 +155,24 @@ private theorem stdSimplex_δ_one_comp_σ_zero :
   rw [← Functor.map_comp, show SimplexCategory.δ (1 : Fin 3) ≫ SimplexCategory.σ 0 = 𝟙 _ from
     SimplexCategory.δ_comp_σ_succ' rfl, CategoryTheory.Functor.map_id]
 
-/-- Over a quasicategory base, a locally Cartesian edge of a Cartesian fibration is Cartesian.
-Factor `e` as a Cartesian edge `c` after an edge `u` in the fiber
-(`cartesianFibrations_factors_edge`). In the base change along `p ∘ e`, both `c` and `e` are
-Cartesian, so `u` is Cartesian by Proposition 2.4.1.7 over `Δ[1]`. It lies over a degenerate
-edge, so it is an equivalence by Proposition 2.4.1.5, and so is its image in `X`. Hence `u` is
-`p`-Cartesian, and so is `e` by Proposition 2.4.1.7 over the quasicategory base. -/
-theorem isCartesianEdge_of_isLocallyCartesianEdge_of_quasicategory {X D : SSet.{u}}
-    [D.Quasicategory] {p : X ⟶ D} (hp : IsCartesianFibration p) {e : (Δ[1] : SSet.{u}) ⟶ X}
-    (he : IsLocallyCartesianEdge p e) : IsCartesianEdge p e := by
-  have : InnerFibration p := hp.innerFibration
-  obtain ⟨c, t, hc, ht₀, ht₁, htq⟩ :=
-    LeanFormalizations.Quasicategories.cartesianFibrations_factors_edge p
-      ((isCartesianFibration_iff_shared p).1 hp) e
-  rw [← isCartesianEdge_iff_shared] at hc
+/-- Over a quasicategory base, let `t` be a 2-simplex of `X` with `d₁t = e` and
+`p(t) = s₀(p(e))`, whose last edge `d₀t` is `p`-Cartesian. If `e` is locally `p`-Cartesian, then
+it is `p`-Cartesian. In the base change along `p(e)` the first edge `d₂t` is Cartesian by
+Proposition 2.4.1.7 and lies over a degenerate edge, so it is an equivalence by
+Proposition 2.4.1.5, and so is its image in `X`. Hence `d₂t` is `p`-Cartesian, and so is `e` by
+Proposition 2.4.1.7. This is the common step of Proposition 2.4.2.8 (1) ⇒ (3) and Remark
+2.4.2.13 over a quasicategory base. -/
+theorem isCartesianEdge_of_isLocallyCartesianEdge_of_triangle {X D : SSet.{u}} [D.Quasicategory]
+    (p : X ⟶ D) [InnerFibration p] {e : (Δ[1] : SSet.{u}) ⟶ X} (he : IsLocallyCartesianEdge p e)
+    (t : (Δ[2] : SSet.{u}) ⟶ X) (ht₀ : IsCartesianEdge p (stdSimplex.δ 0 ≫ t))
+    (ht₁ : stdSimplex.δ 1 ≫ t = e) (htq : t ≫ p = stdSimplex.σ 0 ≫ e ≫ p) :
+    IsCartesianEdge p e := by
   let q₁ := pullback.snd p (e ≫ p)
   let t₁ : (Δ[2] : SSet.{u}) ⟶ pullback p (e ≫ p) := pullback.lift t (stdSimplex.σ 0) htq
   have hg₁ : IsCartesianEdge q₁ (stdSimplex.δ 0 ≫ t₁) :=
     isCartesianEdge_of_isPullback (IsPullback.of_hasPullback p (e ≫ p)) _ (by
-      rw [Category.assoc, pullback.lift_fst, ht₀]
-      exact hc)
+      rw [Category.assoc, pullback.lift_fst]
+      exact ht₀)
   have hh₁ : IsCartesianEdge q₁ (stdSimplex.δ 1 ≫ t₁) := by
     have : stdSimplex.δ 1 ≫ t₁ = locallyCartesianEdgeLift p e := by
       apply pullback.hom_ext
@@ -201,7 +199,22 @@ theorem isCartesianEdge_of_isLocallyCartesianEdge_of_quasicategory {X D : SSet.{
     rw [Edge.map_edge, Edge.mk'_edge, Edge.mk'_edge, ← SSet.yonedaEquiv_comp, Category.assoc,
       pullback.lift_fst]
   rw [← ht₁]
-  exact (isPCartesianEdge_first_iff_long_of_isPCartesianEdge_last p t (by rw [ht₀]; exact hc)).1 hf
+  exact (isPCartesianEdge_first_iff_long_of_isPCartesianEdge_last p t ht₀).1 hf
+
+/-- Over a quasicategory base, a locally Cartesian edge of a Cartesian fibration is Cartesian.
+Factor `e` as a Cartesian edge `c` after an edge `u` in the fiber
+(`cartesianFibrations_factors_edge`), and apply
+`isCartesianEdge_of_isLocallyCartesianEdge_of_triangle`. -/
+theorem isCartesianEdge_of_isLocallyCartesianEdge_of_quasicategory {X D : SSet.{u}}
+    [D.Quasicategory] {p : X ⟶ D} (hp : IsCartesianFibration p) {e : (Δ[1] : SSet.{u}) ⟶ X}
+    (he : IsLocallyCartesianEdge p e) : IsCartesianEdge p e := by
+  have : InnerFibration p := hp.innerFibration
+  obtain ⟨c, t, hc, ht₀, ht₁, htq⟩ :=
+    LeanFormalizations.Quasicategories.cartesianFibrations_factors_edge p
+      ((isCartesianFibration_iff_shared p).1 hp) e
+  rw [← isCartesianEdge_iff_shared] at hc
+  exact isCartesianEdge_of_isLocallyCartesianEdge_of_triangle p he t (by rw [ht₀]; exact hc) ht₁
+    htq
 
 /-- Part of HTT Proposition 2.4.2.8, (1) ⇒ (3): every locally `p`-Cartesian edge of a Cartesian
 fibration `p` is `p`-Cartesian. By `isCartesianEdge_of_forall_stdSimplex`, it suffices to check
