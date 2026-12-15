@@ -41,5 +41,33 @@ example {n : ℕ} {X : SSet.{u}} (p : X ⟶ Δ[n]) (hp : rightFibrations p)
   ordinalAdjoint_pointwiseEquivalence_of_components_weakEquivalence p hp F α
     (fun b => simplicialGeometricWeakEquivalences_of_isIso_toKanHomotopyCategory_map _ (hα b))
 
+-- Non-vacuity: for every right fibration over Δ[n] the actual pointwise Kan replacement
+-- of the straightening and its unit satisfy all hypotheses, so the adjoint of the unit
+-- is a pointwise equivalence.
+example {n : ℕ} {X : SSet.{u}} (p : X ⟶ Δ[n]) (hp : rightFibrations p) :
+    let G := (coherentStraighteningFunctor (coherentRealizationOrdinalAugmentation n)).obj
+      (Over.mk p)
+    RightFibrationPointwiseEquivalence
+      ((coherentStraighteningAdjunction (coherentRealizationOrdinalAugmentation n)).homEquiv
+        (Over.mk p) G.kanReplacement G.kanReplacementUnit) := by
+  intro G
+  have : ∀ b, (G.kanReplacement.presheaf.value b).KanComplex :=
+    G.kanReplacement_value_kanComplex
+  exact ordinalAdjoint_pointwiseEquivalence_of_components_weakEquivalence p hp
+    G.kanReplacement G.kanReplacementUnit G.kanReplacementUnit_component_weakEquivalence
+
+-- Concrete instance: the identity right fibration over Δ[1] (a nonterminal ordinal).
+example : RightFibrationPointwiseEquivalence
+    ((coherentStraighteningAdjunction (coherentRealizationOrdinalAugmentation 1)).homEquiv
+      (Over.mk (𝟙 Δ[1])) ((coherentStraighteningFunctor
+        (coherentRealizationOrdinalAugmentation 1)).obj (Over.mk (𝟙 Δ[1]))).kanReplacement
+      ((coherentStraighteningFunctor
+        (coherentRealizationOrdinalAugmentation 1)).obj (Over.mk (𝟙 Δ[1]))).kanReplacementUnit) :=
+  have : ∀ b, (((coherentStraighteningFunctor
+        (coherentRealizationOrdinalAugmentation 1)).obj (Over.mk (𝟙 Δ[1]))).kanReplacement.presheaf.value b).KanComplex :=
+    fun b => SimplicialPresheafDiagram.kanReplacement_value_kanComplex _ b
+  ordinalAdjoint_pointwiseEquivalence_of_components_weakEquivalence _
+    (MorphismProperty.of_isIso _ _) _ _ (fun b => SimplicialPresheafDiagram.kanReplacementUnit_component_weakEquivalence _ b)
+
 end
 end OrdinalStraighteningEquivalenceTests
