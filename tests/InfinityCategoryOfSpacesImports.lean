@@ -44,8 +44,7 @@ example : spaces.{u} _⦋0⦌ := spaces.ofKan point
 example : spaces.vertexEquiv (spaces.ofKan point.{u}) = point := by simp
 
 -- The empty simplicial set is Kan, as in HTT's convention, and gives another vertex.
-private abbrev empty : KanCat.{u} :=
-  ⟨(SimplicialObject.const (Type u)).obj PEmpty, kanComplex_const _⟩
+private abbrev empty : KanCat.{u} := KanCat.of ((SimplicialObject.const (Type u)).obj PEmpty)
 
 example : spaces.ofKan point.{u} ≠ spaces.ofKan empty.{u} := by
   intro h
@@ -55,7 +54,7 @@ example : spaces.ofKan point.{u} ≠ spaces.ofKan empty.{u} := by
   exact hne.elim fun x ↦ x.elim
 
 -- A discrete simplicial set on a type, a path space and a Kan replacement are objects.
-example : KanCat.{0} := ⟨(SimplicialObject.const (Type 0)).obj Bool, kanComplex_const Bool⟩
+example : KanCat.{0} := KanCat.of ((SimplicialObject.const (Type 0)).obj Bool)
 example (X : KanCat.{u}) : KanCat.{u} :=
   have : X.obj.KanComplex := X.property
   KanCat.of ((ihom Δ[1]).obj X.obj)

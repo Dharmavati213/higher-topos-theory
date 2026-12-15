@@ -3,6 +3,10 @@ The proof of `enrichedFunctor_pointThickening_eq_constant` follows the
 `EnrichedFunctor.ext` argument of `EnrichedOver.constant_comp` in
 LeanFormalizations/Quasicategories/EnrichedOverNerve.lean
 at 8ee304188d38b22d3972836a7a7f75c9c4a04c41.
+The vertex equivalence `simplicialNerveVertexEquiv` follows the private
+`MarkedRealization.evalPoint` (with `point_eq`, here `thickeningPoint_eq`) in
+LeanFormalizations/Quasicategories/MarkedRealizationAdjunction.lean
+at 8ee304188d38b22d3972836a7a7f75c9c4a04c41.
 Copyright (c) 2026 The lean-formalizations contributors.
 Used under Apache-2.0, see LICENSES/lean-formalizations-Apache-2.0.txt.
 -/
@@ -41,10 +45,11 @@ spaces as the simplicial nerve of the simplicial category of Kan complexes.
   `spaces.{u} = N(KanCat.{u})` form a simplicial set in `SSet.{u + 1}`. It is
   small for the larger universe `Type (u + 1)`, which plays the part of U(κ′)
   for a second inaccessible κ′ > κ. Its vertices do not form a `u`-small type
-  (`not_small_spaces`), so it is a large ∞-category. The large spaces Ŝ are
-  `largeSpaces.{u} = spaces.{u + 1}` in `SSet.{u + 2}`, built from the Kan
-  complexes of `SSet.{u + 1}`. Its vertices are not even `(u + 1)`-small
-  (`not_small_largeSpaces`).
+  (`not_small_spaces`), so it is a large ∞-category: it is not isomorphic to the
+  lift of any simplicial set in `SSet.{u}` (`not_exists_iso_uliftFunctor_spaces`).
+  The large spaces Ŝ are `largeSpaces.{u} = spaces.{u + 1}` in `SSet.{u + 2}`,
+  built from the Kan complexes of `SSet.{u + 1}`. Its vertices are not even
+  `(u + 1)`-small (`not_small_largeSpaces`).
 
 Mathlib's Kan complexes include the empty simplicial set, matching HTT's
 convention (see `kanComplex_iff_hornFilling`). The vertices of the simplicial
@@ -114,7 +119,7 @@ noncomputable def simplicialNerveVertexEquiv : (SimplicialNerve C) _⦋0⦌ ≃ 
 end SimplicialNerveVertices
 
 /-- The constant simplicial set on a type is a Kan complex. -/
-theorem kanComplex_const (A : Type u) :
+instance kanComplex_const (A : Type u) :
     SSet.KanComplex ((SimplicialObject.const (Type u)).obj A) := by
   have hT : IsTerminal (C := SSet.{u}) ((SimplicialObject.const (Type u)).obj PUnit.{u + 1}) :=
     Functor.isTerminalConst _ Types.isTerminalPUnit
@@ -189,6 +194,13 @@ theorem not_small_spaces : ¬ Small.{u} (spaces.{u} _⦋0⦌) := by
   have hs : Function.Surjective fun x : spaces.{u} _⦋0⦌ ↦ (spaces.vertexEquiv x).obj _⦋0⦌ :=
     fun A ↦ ⟨spaces.ofKan ⟨(SimplicialObject.const (Type u)).obj A, kanComplex_const A⟩, rfl⟩
   exact not_small_type.{u, u} (small_of_surjective hs)
+
+/-- HTT Remark 1.2.16.4: `spaces.{u}` is not small up to isomorphism. It is not
+isomorphic to the lift to `SSet.{u + 1}` of any simplicial set in `SSet.{u}`. -/
+theorem not_exists_iso_uliftFunctor_spaces :
+    ¬ ∃ X : SSet.{u}, Nonempty (spaces.{u} ≅ (SSet.uliftFunctor.{u + 1, u}).obj X) := by
+  rintro ⟨X, ⟨e⟩⟩
+  exact not_small_spaces.{u} (Small.mk' ((e.app (op ⦋0⦌)).toEquiv.trans Equiv.ulift))
 
 /-- The ∞-category Ŝ of large spaces of HTT Remark 1.2.16.4: the simplicial
 nerve of the Kan complexes in `SSet.{u + 1}`. It lies in `SSet.{u + 2}`. -/
