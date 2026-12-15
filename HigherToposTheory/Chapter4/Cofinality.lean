@@ -20,9 +20,11 @@ They are equivalent to the shared predicates
 `LeanFormalizations.Quasicategories.smoothMaps`, whose theorems we reuse.
 
 All simplicial sets lie in `SSet.{u}`. Cofinality of a map in `SSet.{u}`
-tests the right fibrations whose total space also lies in `SSet.{u}`. This
-matches the convention of HTT §1.2.15 that the simplicial sets considered are
-small. The colimit criterion of Proposition 4.1.1.8, which quantifies over
+tests the right fibrations whose total space also lies in `SSet.{u}`. The
+universe `u` plays the role of the universe U(κ) fixed in HTT §1.2.15, whose
+members are called small. By Corollary 4.1.1.12 the test is expected to be
+insensitive to enlarging the universe, but that invariance is not formalized
+here. The colimit criterion of Proposition 4.1.1.8, which quantifies over
 large ∞-categories such as the ∞-category of spaces, is not treated here.
 
 We also record assertions (1) and (4) of Proposition 4.1.1.3 and the case of
