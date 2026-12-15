@@ -4,7 +4,7 @@ import HigherToposTheory
 Root-import regressions for limits and colimits in ∞-categories, HTT §1.2.13: Definition
 1.2.13.4, Remarks 1.2.13.5 and 1.2.13.7, and Proposition 1.2.13.8.
 
-The main examples are in the nerve of a partial order. There a cocone is a colimit exactly
+The main examples are in the nerve of a preorder. There a cocone is a colimit exactly
 when its apex lies below the apex of every other cocone, so the coproduct of two propositions
 is their disjunction. The helper lemmas describe the vertices and edges of a join and the maps
 from a join into the nerve of a preorder.
@@ -794,9 +794,10 @@ example {T C : SSet.{u}} [C.Quasicategory] (q : T ⟶ C) (v : (simplicialOvercat
 
 /-! ### Proposition 1.2.13.8 in the nerve of `Prop`
 
-Over the proposition `B ∨ A ∨ B`, the pair `A`, `B` with its two maps to that proposition is a
-diagram in an overcategory. Its colimits there are exactly the cocones whose image in `Prop`
-is a coproduct, that is, whose apex is implied by `A ∨ B`. -/
+Let `q : T ⟶ nerve Prop` and let `p` be a diagram in the overcategory of `q` whose image in
+`Prop` is the pair `A`, `B`. A cocone on `p` is a colimit exactly when its image in `Prop` is a
+colimit of the pair, that is, when the apex of that image implies `A ∨ B`. The concrete
+instance below takes for `q` the point `A ∨ B`. -/
 
 example (A B : Prop) (T : SSet.{0}) (q : T ⟶ nerve Prop)
     (p : Two ⟶ simplicialOvercategory q)
@@ -808,6 +809,37 @@ example (A B : Prop) (T : SSet.{0}) (q : T ⟶ nerve Prop)
   isInfinityColimit_iff_isInfinityColimit_postcomp q p (by
     rw [hp]
     exact ⟨_, isInfinityColimit_disjunctionCocone A B⟩) c
+
+/-- The point `A ∨ B` of the nerve of `Prop`. -/
+abbrev disjunctionPoint (A B : Prop) : (Δ[0] : SSet.{0}) ⟶ nerve Prop :=
+  SSet.const (ComposableArrows.mk₀ (A ∨ B))
+
+/-- The pair `A`, `B` as a diagram over the point `A ∨ B`. -/
+def pairOverDisjunction (A B : Prop) : Two ⟶ simplicialOvercategory (disjunctionPoint A B) :=
+  (simplicialOvercategoryHomEquiv _ Two).symm
+    ⟨joinToNerve (pairDiagram A B) (disjunctionPoint A B) fun k _ ↦ pairDiagram_le A B k,
+      joinToNerve_inr _ _ _⟩
+
+theorem pairOverDisjunction_projection (A B : Prop) :
+    pairOverDisjunction A B ≫ simplicialOvercategoryProjection _ = pairDiagram A B := by
+  rw [simplicialOvercategoryProjection_homEquiv, pairOverDisjunction, Equiv.apply_symm_apply]
+  exact joinToNerve_inl _ _ fun k _ ↦ pairDiagram_le A B k
+
+-- Over the point `A ∨ B`, a cocone on the pair is a colimit exactly when the apex of its image
+-- in `Prop` implies `A ∨ B`.
+example (A B : Prop) (c : (simplicialUndercategory (pairOverDisjunction A B)) _⦋0⦌) :
+    IsInfinityColimit (pairOverDisjunction A B) c ↔
+      (apex (pairOverDisjunction A B ≫ simplicialOvercategoryProjection _)
+        ((simplicialUndercategoryPostcomp _ (simplicialOvercategoryProjection _)).app
+          (op ⦋0⦌) c) → A ∨ B) := by
+  rw [isInfinityColimit_iff_isInfinityColimit_postcomp _ _ (by
+    rw [pairOverDisjunction_projection]
+    exact ⟨_, isInfinityColimit_disjunctionCocone A B⟩) c]
+  generalize (simplicialUndercategoryPostcomp _ (simplicialOvercategoryProjection _)).app
+    (op ⦋0⦌) c = c'
+  revert c'
+  rw [pairOverDisjunction_projection]
+  exact isInfinityColimit_pairDiagram_iff A B
 
 -- The commuting-slices isomorphism and its compatibility with both projections.
 example {K T C : SSet.{u}} (q : T ⟶ C) (p : K ⟶ simplicialOvercategory q) :

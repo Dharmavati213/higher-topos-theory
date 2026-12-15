@@ -1,6 +1,8 @@
 /-
-The private `fullSubcategory_initialObjects_boundaryFilling` and
-`fullSubcategory_initialObjects_contractibleKan` are adapted from `finalVertices_boundaryFilling`,
+The private `fullSubcategory_initialObjects_eq_bot_iff`, `range_le_fullSubcategory_of_boundary`,
+`fullSubcategory_initialObjects_boundaryFilling` and
+`fullSubcategory_initialObjects_contractibleKan` are adapted from `finalVertices_eq_bot_iff`, the
+range argument of `finalVertices_boundaryFilling`, `finalVertices_boundaryFilling`,
 `finalVertices_trivialFibration` and `finalVertices_kanComplex` in
 LeanFormalizations/Quasicategories/FinalVertices.lean, and the private `isInitial_map_iso` from
 `IsFinal.map_iso` in LeanFormalizations/Quasicategories/FinalObjects.lean, both at
@@ -44,11 +46,12 @@ The definitions make sense for every simplicial set. They agree with the shared
 simplicial sets of cocones and cones, and with the trivial Kan fibration form of
 Definition 1.2.12.3 for the point slices of `C_{p/}` and `C_{/p}`.
 
-The source calls such a vertex an initial object. For an ∞-category, initial objects in the
-sense dual to Definition 1.2.12.1 agree with strongly initial ones by Corollary 1.2.12.5 and
-Remark 1.2.12.6, and that corollary is not formalized. The definitions here use the strong
-notion, which Definition 1.2.12.3 takes from Joyal, to whom the source also credits
-Definition 1.2.13.4.
+The source calls such a vertex an initial object, and a limit a final object in the sense of
+Definition 1.2.12.1. To agree with the source for an ∞-category, the limit half needs
+Corollary 1.2.12.5, which identifies final objects with strongly final ones and is proved only
+conditionally. The colimit half needs the dual of Corollary 1.2.12.5 (Remark 1.2.12.6), which
+the 1.2.12.6 ledger row records as open. The definitions here use the strong notion, which
+Definition 1.2.12.3 takes from Joyal, to whom the source also credits Definition 1.2.13.4.
 
 The names avoid `IsColimit` and `IsLimit`. Those short names would be ambiguous with Mathlib's
 `CategoryTheory.Limits.IsColimit` and `CategoryTheory.Limits.IsLimit` wherever both
