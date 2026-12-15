@@ -321,96 +321,9 @@ private theorem hasLift_initialPrism_of_isCocartesianEdge {Y S : SSet.{u}} (p : 
 
 /-! ### Proposition 2.4.1.8, the "if" direction -/
 
-/- The declarations from `hornZeroFold` to `range_horn_ι₁_le` copy `hornFold 0`,
-`hornPrismRetraction 0` and their lemmas from `Chapter2/LeftAnodynePrism.lean`, with `SSet.ι₁` in
-place of `hornPrismSection`. The originals are private, and the body of `leftHornPrismRetract`
-is not exposed, so the maps `j` and `r` cannot be read off that retract here. To merge, make
-`hornFoldAtZero`, `hornFold`, `hornPrismRetraction` and `hornPrismSection` public in
-`LeftAnodynePrism`, with `hornFold_apply` and their `_app` and `_mem` lemmas, then delete this
-copy. -/
-
-/-- The map `r` of the proof of HTT Proposition 2.1.2.6 for the horn `Λⁿ₀`, on vertices:
-`r(m, 0) = m` for `m ≠ 1`, `r(1, 0) = 0` and `r(m, 1) = m`. -/
-private def hornZeroFold (N : ℕ) : Fin (N + 3) × Fin 2 →o Fin (N + 3) where
-  toFun a := if a.2 = 0 ∧ a.1 = 1 then 0 else a.1
-  monotone' a b hab := by
-    dsimp only
-    split_ifs with ha hb hb
-    · exact le_rfl
-    · exact Fin.zero_le _
-    · obtain ⟨hb₂, hb₁⟩ := hb
-      have ha₂ : a.2 = 0 := le_antisymm (hb₂ ▸ hab.2) (Fin.zero_le _)
-      have ha₁ : a.1 ≠ 1 := fun h ↦ ha ⟨ha₂, h⟩
-      have hle : a.1 ≤ 1 := hb₁ ▸ hab.1
-      rw [Fin.le_def] at hle ⊢
-      rw [Ne, Fin.ext_iff] at ha₁
-      simp only [Fin.val_one, Fin.val_zero] at hle ha₁ ⊢
-      omega
-    · exact hab.1
-
-private theorem hornZeroFold_apply (N : ℕ) (a : Fin (N + 3) × Fin 2) :
-    hornZeroFold N a = if a.2 = 0 ∧ a.1 = 1 then 0 else a.1 := rfl
-
-/-- The retraction `r : Δⁿ × Δ¹ ⟶ Δⁿ` of HTT Proposition 2.1.2.6 for the horn `Λⁿ₀`. -/
-private def hornZeroRetraction (N : ℕ) : (Δ[N + 2] ⊗ Δ[1] : SSet.{u}) ⟶ Δ[N + 2] where
-  app d := ↾fun x ↦
-    stdSimplex.objMk ((hornZeroFold N).comp (prodStdSimplex.objEquiv (n := d.unop.len) x))
-  naturality := by
-    rintro ⟨⟨a⟩⟩ ⟨⟨b⟩⟩ f
-    ext x j
-    rfl
-
-private theorem hornZeroRetraction_app {N d : ℕ} (x : (Δ[N + 2] ⊗ Δ[1] : SSet.{u}) _⦋d⦌)
-    (j : Fin (d + 1)) :
-    ((hornZeroRetraction N).app _ x) j = hornZeroFold N (x.1 j, x.2 j) := rfl
-
-/-- The section `j : Δⁿ ≅ Δⁿ × {1} ⊆ Δⁿ × Δ¹` is a section of `r`. -/
-private theorem ι₁_hornZeroRetraction (N : ℕ) :
-    SSet.ι₁ ≫ hornZeroRetraction.{u} N = 𝟙 _ := by
-  ext ⟨⟨d⟩⟩ : 1
-  apply ConcreteCategory.hom_ext
-  intro x
-  apply stdSimplex.ext
-  intro j
-  change hornZeroFold N (x j, 1) = x j
-  rw [hornZeroFold_apply]
-  exact ite_eq_right (by simp)
-
-/-- The map `r` carries `(Λⁿ₀ × Δ¹) ∪ (Δⁿ × {0})` into `Λⁿ₀`. -/
-private theorem range_hornZeroRetraction_le (N : ℕ) :
-    Subcomplex.range (((horn (N + 2) 0).unionProd initialEndpoint).ι ≫
-      hornZeroRetraction.{u} N) ≤ horn (N + 2) 0 := by
-  rintro ⟨⟨d⟩⟩ _ ⟨⟨x, hx⟩, rfl⟩
-  change (hornZeroRetraction N).app _ x ∈ (horn (N + 2) 0).obj _
-  rw [mem_horn_iff_notMem_range]
-  rcases (Subcomplex.mem_unionProd_iff _ _ x).1 hx with h₀ | hh
-  · refine ⟨1, by simp, ?_⟩
-    rintro ⟨j, hj⟩
-    rw [hornZeroRetraction_app] at hj
-    have hx₂ : x.2 j = 0 := by
-      have := (stdSimplex.mem_face_iff _ x.2).1 h₀ j
-      simpa using this
-    rw [hornZeroFold_apply] at hj
-    dsimp only at hj
-    split_ifs at hj with h
-    · exact absurd hj (by simp)
-    · exact h ⟨hx₂, hj⟩
-  · obtain ⟨k, hk, hmiss⟩ := (mem_horn_iff_notMem_range x.1 _).1 hh
-    refine ⟨k, hk, ?_⟩
-    rintro ⟨j, hj⟩
-    rw [hornZeroRetraction_app] at hj
-    rw [hornZeroFold_apply] at hj
-    dsimp only at hj
-    split_ifs at hj
-    · exact hk hj.symm
-    · exact hmiss ⟨j, hj⟩
-
-/-- The section `j` carries `Λⁿ₀` into `Λⁿ₀ × Δ¹`. -/
-private theorem range_horn_ι₁_le (N : ℕ) :
-    Subcomplex.range ((horn (N + 2) 0).ι ≫ SSet.ι₁) ≤
-      (horn.{u} (N + 2) 0).unionProd initialEndpoint := by
-  rintro ⟨⟨d⟩⟩ _ ⟨⟨x, hx⟩, rfl⟩
-  exact (Subcomplex.mem_unionProd_iff _ _ _).2 (Or.inr hx)
+/- The maps `j` and `r` of the proof of HTT Proposition 2.1.2.6 for the horn `Λⁿ₀` are
+`HornPrism.section_ (OrderHom.const _ 1)` and `HornPrism.retraction (HornPrism.leftHornFold 0)`,
+from `Chapter2/HornPrismRetracts.lean` and `Chapter2/LeftAnodynePrism.lean`. -/
 
 /-- The face `K = Δ^{1,…,n}` of the prism: `δ 0 × Δ¹ : Δⁿ⁻¹ × Δ¹ ⟶ Δⁿ × Δ¹`. -/
 private abbrev prismFace (N : ℕ) : (Δ[N + 1] ⊗ Δ[1] : SSet.{u}) ⟶ Δ[N + 2] ⊗ Δ[1] :=
@@ -527,18 +440,19 @@ private theorem isPushout_prismFace (N : ℕ) :
     rfl
 
 /-- The edge `{1} × Δ¹ ⊆ K × Δ¹` goes to the initial edge `Δ^{0,1}` of `Λⁿ₀` under `r`. -/
-private theorem prismVerticalEdge_prismFace_hornZeroRetraction (N : ℕ) :
-    prismVerticalEdge (N + 1) ≫ prismFace N ≫ hornZeroRetraction.{u} N =
+private theorem prismVerticalEdge_prismFace_retraction (N : ℕ) :
+    prismVerticalEdge (N + 1) ≫ prismFace N ≫
+        HornPrism.retraction.{u} (HornPrism.leftHornFold (0 : Fin (N + 2))) =
       stdSimplex.map (SimplexCategory.mkOfLe 0 1 (Fin.zero_le _)) := by
   apply hom_ext_stdSimplex
   intro j
   fin_cases j <;> rfl
 
 /-- The edge `{0} × Δ¹` goes to the degenerate edge at `0` under `r`. -/
-private theorem prismVerticalEdge_hornZeroRetraction (N : ℕ) :
+private theorem prismVerticalEdge_retraction (N : ℕ) :
     stdSimplex.σ (0 : Fin 1) ≫ stdSimplex.δ (1 : Fin 2) ≫ prismVerticalEdge (N + 2) ≫
-        hornZeroRetraction.{u} N =
-      prismVerticalEdge (N + 2) ≫ hornZeroRetraction N := by
+        HornPrism.retraction.{u} (HornPrism.leftHornFold (0 : Fin (N + 2))) =
+      prismVerticalEdge (N + 2) ≫ HornPrism.retraction (HornPrism.leftHornFold 0) := by
   apply hom_ext_stdSimplex
   intro j
   fin_cases j <;> rfl
@@ -571,13 +485,18 @@ private theorem hasLift_firstOuterHorn_of_hasLift_initialPrism {Y S : SSet.{u}} 
     (hd : ε ≫ d = e) : sq.HasLift := by
   let Λ₀ := horn.{u} (N + 2) 0
   let P := Λ₀.unionProd initialEndpoint
-  let r := hornZeroRetraction.{u} N
-  let rP : (P : SSet.{u}) ⟶ Λ₀ := Subcomplex.lift (P.ι ≫ r) (range_hornZeroRetraction_le N)
-  let sH : (Λ₀ : SSet.{u}) ⟶ P := Subcomplex.lift (Λ₀.ι ≫ SSet.ι₁) (range_horn_ι₁_le N)
+  let r : (Δ[N + 2] ⊗ Δ[1] : SSet.{u}) ⟶ Δ[N + 2] :=
+    HornPrism.retraction (HornPrism.leftHornFold (0 : Fin (N + 2)))
+  let s : (Δ[N + 2] : SSet.{u}) ⟶ Δ[N + 2] ⊗ Δ[1] :=
+    HornPrism.section_ (OrderHom.const (Fin (N + 3)) (1 : Fin 2))
+  have hsr₀ : s ≫ r = 𝟙 _ := HornPrism.section_retraction_leftHornFold 0
+  have hr : Subcomplex.range (P.ι ≫ r) ≤ Λ₀ := HornPrism.range_retraction_leftHornFold_le 0
+  let rP : (P : SSet.{u}) ⟶ Λ₀ := Subcomplex.lift (P.ι ≫ r) hr
+  let sH : (Λ₀ : SSet.{u}) ⟶ P :=
+    Subcomplex.lift (Λ₀.ι ≫ s) (HornPrism.range_le_unionProd _ _ (HornPrism.section_fst _))
   have hsr : sH ≫ rP = 𝟙 _ := by
     rw [← cancel_mono Λ₀.ι, Category.assoc, Subcomplex.lift_ι, ← Category.assoc,
-      Subcomplex.lift_ι, Category.assoc, ι₁_hornZeroRetraction, Category.comp_id,
-      Category.id_comp]
+      Subcomplex.lift_ι, Category.assoc, hsr₀, Category.comp_id, Category.id_comp]
   -- `F = f ∘ r` on `(Λⁿ₀ × Δ¹) ∪ (Δⁿ × {0})`, over `G = g ∘ r`.
   let F : (P : SSet.{u}) ⟶ Y := rP ≫ d
   have hF : F ≫ p = P.ι ≫ r ≫ c := by
@@ -594,7 +513,7 @@ private theorem hasLift_firstOuterHorn_of_hasLift_initialPrism {Y S : SSet.{u}} 
     have h : initialPrismVerticalEdge N ≫ φ ≫ rP = ε := by
       rw [← cancel_mono Λ₀.ι, hε, Category.assoc, Category.assoc, Subcomplex.lift_ι,
         ← Category.assoc φ, Subcomplex.lift_ι, Category.assoc, initialPrismVerticalEdge_ι_assoc,
-        prismVerticalEdge_prismFace_hornZeroRetraction]
+        prismVerticalEdge_prismFace_retraction]
     rw [← hd, ← h]
     simp only [F, Category.assoc]
   obtain ⟨⟨k, hkf, hkp⟩⟩ := H N sqK hK
@@ -630,11 +549,11 @@ private theorem hasLift_firstOuterHorn_of_hasLift_initialPrism {Y S : SSet.{u}} 
       have h : stdSimplex.σ (0 : Fin 1) ≫ stdSimplex.δ (1 : Fin 2) ≫ eP ≫ rP = eP ≫ rP := by
         rw [← cancel_mono Λ₀.ι]
         simp only [eP, rP, Category.assoc, Subcomplex.lift_ι, Subcomplex.lift_ι_assoc]
-        exact prismVerticalEdge_hornZeroRetraction N
+        exact prismVerticalEdge_retraction N
       change stdSimplex.σ (0 : Fin 1) ≫ stdSimplex.δ (1 : Fin 2) ≫ eP ≫ rP ≫ d = eP ≫ rP ≫ d
       rw [reassoc_of% h]
     · simp only [F'', Category.assoc, pullback.lift_snd, initialPrismVerticalEdge_ι_assoc]
-      exact prismVerticalEdge_hornZeroRetraction N
+      exact prismVerticalEdge_retraction N
   have hv : stdSimplex.δ (1 : Fin 2) ≫ initialPrismVerticalEdge (N + 1) ≫ F'' =
       SSet.const
         (yonedaEquiv (stdSimplex.δ (1 : Fin 2) ≫ initialPrismVerticalEdge (N + 1) ≫ F'')) := by
@@ -645,15 +564,15 @@ private theorem hasLift_firstOuterHorn_of_hasLift_initialPrism {Y S : SSet.{u}} 
     exact LeanFormalizations.Quasicategories.isCocartesianEdge_const _ _
   obtain ⟨⟨h', hh'F, hh'p⟩⟩ :=
     hasLift_initialPrism_of_isCocartesianEdge (pullback.snd p c) hcoc (N + 1) sq'' rfl
-  refine CommSq.HasLift.mk' ⟨SSet.ι₁ ≫ h' ≫ pullback.fst p c, ?_, ?_⟩
-  · have h₁ : (horn (N + 2) 0).ι ≫ SSet.ι₁ = sH ≫ Subcomplex.homOfLE
+  refine CommSq.HasLift.mk' ⟨s ≫ h' ≫ pullback.fst p c, ?_, ?_⟩
+  · have h₁ : (horn (N + 2) 0).ι ≫ s = sH ≫ Subcomplex.homOfLE
         ((le_sup_right).trans_eq (range_prismFace_sup.{u} N)) ≫ (initialPrism (N + 2)).ι := by
       rw [Subcomplex.homOfLE_ι, Subcomplex.lift_ι]
     rw [reassoc_of% h₁, reassoc_of% hh'F, hF''F', hF'F]
     change sH ≫ rP ≫ d = d
     rw [reassoc_of% hsr]
   · rw [Category.assoc, Category.assoc, pullback.condition, reassoc_of% hh'p,
-      reassoc_of% (ι₁_hornZeroRetraction.{u} N)]
+      reassoc_of% hsr₀]
 
 /-- HTT Proposition 2.4.1.8, the prism criterion for coCartesian edges. For an inner fibration
 `p : Y ⟶ S`, the predicate `IsPCocartesianEdge p e` on an edge `e : Δ¹ ⟶ Y` is equivalent to a
