@@ -49,10 +49,10 @@ all edges `Δ[1] ⟶ S` are Cartesian fibrations. `isLocallyCartesianFibration_i
 reformulation by locally Cartesian lifts.
 
 For Lemma 2.4.2.7 we prove (1) ⇒ (2) for every inner fibration
-(`isLocallyCartesianEdge_first_iff_long_of_isCartesianEdge_last`) and (2) ⇒ (3). For
-(3) ⇒ (1) we prove only that (3) makes the edge locally Cartesian, and the implication when `p`
-is a Cartesian fibration. The source's argument for a locally Cartesian fibration, through the
-contractible fibers of `X_{/f} → X_{/x} ×_{S_{/p(x)}} S_{/p(f)}`, is not formalized.
+(`isLocallyCartesianEdge_first_iff_long_of_isCartesianEdge_last`) and (2) ⇒ (3). Here we prove
+(3) ⇒ (1) only when `p` is a Cartesian fibration, and that (3) makes the edge locally Cartesian.
+The implication (3) ⇒ (1) for every locally Cartesian fibration, and the assembled Lemma 2.4.2.7
+and Proposition 2.4.2.8, are in `HigherToposTheory.Chapter2.LocallyCartesianCriterion`.
 -/
 
 @[expose] public section
