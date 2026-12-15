@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.CategoryTheory.ComposableArrows.Basic
+public import Mathlib.CategoryTheory.Limits.Constructions.EventuallyConstant
 public import Mathlib.CategoryTheory.Limits.FunctorCategory.Basic
 public import Mathlib.CategoryTheory.MorphismProperty.Limits
 public import Mathlib.CategoryTheory.MorphismProperty.TransfiniteComposition
@@ -24,8 +25,9 @@ in `W`. Choose a well-order on `J` and let `α` be `J` with a new least and a ne
 The stage `β : α` is the coproduct of the family that is `X₂ j` for `j < β` and `X₁ j` otherwise.
 At the successor of `j` only the summand `j` changes, so that step is a pushout of `τ.app j`
 (`isPushout_colimMap`). At a limit stage every summand is eventually constant, so the stages
-form a well-order-continuous functor (`isColimitOfEventuallyIsIso`). The map from the least to
-the greatest stage is the coproduct `colimMap τ`.
+form a well-order-continuous functor (Mathlib's
+`Functor.IsEventuallyConstantFrom.isColimitOfIsIso`). The map from the least to the greatest
+stage is the coproduct `colimMap τ`.
 
 The order-theoretic part is stated for any well-ordered `α` with greatest element and any
 injective map `J → α` avoiding the greatest element.
@@ -43,20 +45,14 @@ variable {C : Type u} [Category.{v} C]
 
 /-- A cocone over a diagram indexed by a linear order is a colimit if its components are
 isomorphisms from some index on. -/
-noncomputable def isColimitOfEventuallyIsIso {I : Type*} [LinearOrder I] {D : I ⥤ C}
+private noncomputable def isColimitOfEventuallyIsIso {I : Type*} [LinearOrder I] {D : I ⥤ C}
     (c : Cocone D) (i₀ : I) (h : ∀ i, i₀ ≤ i → IsIso (c.ι.app i)) : IsColimit c :=
+  have : Nonempty I := ⟨i₀⟩
   have := h i₀ le_rfl
-  { desc s := inv (c.ι.app i₀) ≫ s.ι.app i₀
-    fac s i := by
-      rcases le_total i i₀ with hi | hi
-      · rw [← c.w (homOfLE hi), Category.assoc, IsIso.hom_inv_id_assoc, s.w]
-      · have := h i hi
-        have e : inv (c.ι.app i₀) ≫ D.map (homOfLE hi) = inv (c.ι.app i) := by
-          rw [IsIso.inv_comp_eq, ← c.w (homOfLE hi), Category.assoc, IsIso.hom_inv_id,
-            Category.comp_id]
-        rw [← s.w (homOfLE hi), reassoc_of% e, IsIso.hom_inv_id_assoc]
-    uniq s m hm := by
-      rw [← hm i₀, IsIso.inv_hom_id_assoc] }
+  have hD : D.IsEventuallyConstantFrom i₀ := fun i f ↦
+    have := h i (leOfHom f)
+    IsIso.of_isIso_fac_right (c.w f)
+  hD.isColimitOfIsIso c
 
 /-- Let `τ : A ⟶ B` be a natural transformation of functors `Discrete J ⥤ C` whose components
 other than the one at `j₀` are isomorphisms. Then the coproduct of `τ` is the pushout of
@@ -104,26 +100,23 @@ variable {J : Type*} {α : Type*} [LinearOrder α] (s : J → α)
 
 /-- The position of the summand `j` at the stage `β`: `1` once it has been replaced, that is
 for `s j < β`, and `0` before. -/
-noncomputable def side (j : J) (β : α) : Fin 2 :=
-  by classical exact if s j < β then 1 else 0
+private def side (j : J) (β : α) : Fin 2 :=
+  if s j < β then 1 else 0
 
-theorem side_eq_one_iff (j : J) (β : α) : side s j β = 1 ↔ s j < β := by
-  classical
+private theorem side_eq_one_iff (j : J) (β : α) : side s j β = 1 ↔ s j < β := by
   unfold side
   split_ifs with h <;> simp [h]
 
-theorem side_eq_zero_iff (j : J) (β : α) : side s j β = 0 ↔ ¬ s j < β := by
-  classical
+private theorem side_eq_zero_iff (j : J) (β : α) : side s j β = 0 ↔ ¬ s j < β := by
   unfold side
   split_ifs with h <;> simp [h]
 
-theorem side_eq_side_iff (j : J) (β β' : α) : side s j β = side s j β' ↔ (s j < β ↔ s j < β') := by
-  classical
+private theorem side_eq_side_iff (j : J) (β β' : α) :
+    side s j β = side s j β' ↔ (s j < β ↔ s j < β') := by
   unfold side
   split_ifs with h h' h' <;> simp [h, h']
 
-theorem side_mono (j : J) : Monotone (side s j) := by
-  classical
+private theorem side_mono (j : J) : Monotone (side s j) := by
   intro β β' hβ
   unfold side
   split_ifs with h h'
@@ -137,11 +130,11 @@ variable {s}
 variable (s) in
 /-- The stages as a functor to diagrams indexed by `Discrete J`: at `β` the summand `j` is
 `X₂ j` if `s j < β` and `X₁ j` otherwise. -/
-noncomputable def diagram {X₁ X₂ : Discrete J ⥤ C} (τ : X₁ ⟶ X₂) : α ⥤ Discrete J ⥤ C :=
+private noncomputable def diagram {X₁ X₂ : Discrete J ⥤ C} (τ : X₁ ⟶ X₂) : α ⥤ Discrete J ⥤ C :=
   (Discrete.functor fun j ↦
     (side_mono s j).functor ⋙ ComposableArrows.mk₁ (τ.app ⟨j⟩)).flip
 
-theorem isIso_diagram_map_app {X₁ X₂ : Discrete J ⥤ C} (τ : X₁ ⟶ X₂) {β β' : α} (h : β ≤ β')
+private theorem isIso_diagram_map_app {X₁ X₂ : Discrete J ⥤ C} (τ : X₁ ⟶ X₂) {β β' : α} (h : β ≤ β')
     (j : Discrete J) (hj : side s j.as β = side s j.as β') :
     IsIso (((diagram s τ).map (homOfLE h)).app j) := by
   have := homOfLE_isIso_of_eq (side_mono s j.as h) hj
@@ -149,7 +142,7 @@ theorem isIso_diagram_map_app {X₁ X₂ : Discrete J ⥤ C} (τ : X₁ ⟶ X₂
 
 /-- The component of a step of the diagram at a summand that changes is `τ.app j`, so it is in
 any class `W` that contains `τ.app j` and respects isomorphisms. -/
-theorem diagram_map_app_mem {X₁ X₂ : Discrete J ⥤ C} (τ : X₁ ⟶ X₂) (W : MorphismProperty C)
+private theorem diagram_map_app_mem {X₁ X₂ : Discrete J ⥤ C} (τ : X₁ ⟶ X₂) (W : MorphismProperty C)
     [W.RespectsIso] {β β' : α} (h : β ≤ β') (j : Discrete J) (h₀ : side s j.as β = 0)
     (h₁ : side s j.as β' = 1) (hτ : W (τ.app j)) :
     W (((diagram s τ).map (homOfLE h)).app j) := by
@@ -161,7 +154,7 @@ theorem diagram_map_app_mem {X₁ X₂ : Discrete J ⥤ C} (τ : X₁ ⟶ X₂) 
   exact hτ
 
 /-- For `a = 0` and `b = 1`, the map `a ⟶ b` of `ComposableArrows.mk₁ f` is `f`. -/
-def arrowIsoMk₁ {X Y : C} (f : X ⟶ Y) {a b : Fin 2} (h : a ≤ b) (ha : a = 0) (hb : b = 1) :
+private def arrowIsoMk₁ {X Y : C} (f : X ⟶ Y) {a b : Fin 2} (h : a ≤ b) (ha : a = 0) (hb : b = 1) :
     Arrow.mk ((ComposableArrows.mk₁ f).map (homOfLE h)) ≅ Arrow.mk f := by
   subst ha hb
   exact Iso.refl _
@@ -169,30 +162,30 @@ def arrowIsoMk₁ {X Y : C} (f : X ⟶ Y) {a b : Fin 2} (h : a ≤ b) (ha : a = 
 section Order
 
 variable (s) in
-theorem side_bot [OrderBot α] (j : J) : side s j ⊥ = 0 :=
+private theorem side_bot [OrderBot α] (j : J) : side s j ⊥ = 0 :=
   (side_eq_zero_iff s j ⊥).2 not_lt_bot
 
-theorem side_top [OrderTop α] (hs : ∀ j, s j < ⊤) (j : J) : side s j ⊤ = 1 :=
+private theorem side_top [OrderTop α] (hs : ∀ j, s j < ⊤) (j : J) : side s j ⊤ = 1 :=
   (side_eq_one_iff s j ⊤).2 (hs j)
 
 variable (s) in
-theorem side_self (j : J) : side s j (s j) = 0 :=
+private theorem side_self (j : J) : side s j (s j) = 0 :=
   (side_eq_zero_iff s j _).2 (lt_irrefl _)
 
 variable [SuccOrder α]
 
 variable (s) in
-theorem side_succ {β : α} (hβ : ¬IsMax β) {j : J} (h : s j ≠ β) :
+private theorem side_succ {β : α} (hβ : ¬IsMax β) {j : J} (h : s j ≠ β) :
     side s j β = side s j (Order.succ β) := by
   rw [side_eq_side_iff, Order.lt_succ_iff_of_not_isMax hβ]
   exact ⟨le_of_lt, fun h' ↦ lt_of_le_of_ne h' h⟩
 
-theorem side_succ_self (hs : ∀ j, ¬IsMax (s j)) (j : J) : side s j (Order.succ (s j)) = 1 :=
+private theorem side_succ_self (hs : ∀ j, ¬IsMax (s j)) (j : J) : side s j (Order.succ (s j)) = 1 :=
   (side_eq_one_iff s j _).2 (Order.lt_succ_of_not_isMax (hs j))
 
 variable (s) in
 /-- Below a limit stage `m`, the position of each summand is eventually the one at `m`. -/
-theorem exists_side_eq [OrderBot α] {m : α} (hm : Order.IsSuccLimit m) (j : J) :
+private theorem exists_side_eq [OrderBot α] {m : α} (hm : Order.IsSuccLimit m) (j : J) :
     ∃ i₀ < m, ∀ i, i₀ ≤ i → i < m → side s j i = side s j m := by
   by_cases h : s j < m
   · refine ⟨Order.succ (s j), hm.succ_lt h, fun i hi _ ↦ ?_⟩
@@ -211,7 +204,7 @@ variable [HasColimitsOfShape (Discrete J) C] {X₁ X₂ : Discrete J ⥤ C} (τ 
 variable (s) in
 /-- The stages are well-order-continuous: at a limit stage each summand is eventually constant,
 and coproducts commute with colimits. -/
-theorem isWellOrderContinuous [OrderBot α] [SuccOrder α] :
+private theorem isWellOrderContinuous [OrderBot α] [SuccOrder α] :
     (diagram s τ ⋙ colim).IsWellOrderContinuous where
   nonempty_isColimit m hm := by
     have h : IsColimit ((Set.principalSegIio m).cocone (diagram s τ)) :=
@@ -223,7 +216,7 @@ theorem isWellOrderContinuous [OrderBot α] [SuccOrder α] :
 
 /-- Each step of the stages is in `W`: it is a pushout of a component of `τ`, or an
 isomorphism. -/
-theorem map_succ_mem [SuccOrder α] (hs : Function.Injective s) (hs' : ∀ j, ¬IsMax (s j))
+private theorem map_succ_mem [SuccOrder α] (hs : Function.Injective s) (hs' : ∀ j, ¬IsMax (s j))
     (W : MorphismProperty C) [W.IsStableUnderCobaseChange] [W.ContainsIdentities]
     (hτ : ∀ j, W (τ.app j)) (β : α) (hβ : ¬IsMax β) :
     W ((diagram s τ ⋙ colim).map (homOfLE (Order.le_succ β))) := by
@@ -244,7 +237,7 @@ theorem map_succ_mem [SuccOrder α] (hs : Function.Injective s) (hs' : ∀ j, ¬
 variable [OrderBot α] [OrderTop α] [SuccOrder α] [WellFoundedLT α]
 
 /-- The map from the first to the last stage is a transfinite composition of maps in `W`. -/
-noncomputable def transfiniteCompositionOfShape (hs : Function.Injective s)
+private noncomputable def transfiniteCompositionOfShape (hs : Function.Injective s)
     (hs' : ∀ j, ¬IsMax (s j)) (W : MorphismProperty C) [W.IsStableUnderCobaseChange]
     [W.ContainsIdentities] (hτ : ∀ j, W (τ.app j)) :
     W.TransfiniteCompositionOfShape α
@@ -261,7 +254,7 @@ noncomputable def transfiniteCompositionOfShape (hs : Function.Injective s)
   map_mem β hβ := map_succ_mem τ hs hs' W hτ β hβ
 
 /-- The map from the first to the last stage is the coproduct of `τ`, up to isomorphism. -/
-noncomputable def arrowIso (hs : ∀ j, s j < ⊤) :
+private noncomputable def arrowIso (hs : ∀ j, s j < ⊤) :
     Arrow.mk ((diagram s τ ⋙ colim).map (homOfLE bot_le : (⊥ : α) ⟶ ⊤)) ≅
       Arrow.mk (colim.map τ) :=
   let e (j : Discrete J) :=
@@ -276,7 +269,6 @@ noncomputable def arrowIso (hs : ∀ j, s j < ⊤) :
         exact (e j).hom.w))
 
 end Composition
-
 
 end TransfiniteCoproduct
 

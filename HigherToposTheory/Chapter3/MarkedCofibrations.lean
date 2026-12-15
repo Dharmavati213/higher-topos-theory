@@ -14,15 +14,23 @@ HTT Definition A.1.2.2 (April 9, 2017, printed p. 789,
 [PDF p. 807](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=807)) calls a class of morphisms
 in a category with small colimits weakly saturated if it is stable under pushouts, transfinite
 compositions and retracts. `IsWeaklySaturated` also asks for stability under coproducts. When
-coproducts indexed by `Type w` exist, this condition follows from the other three
-(`isStableUnderCoproducts_of_isStableUnderTransfiniteComposition`), so the two notions agree
-(`isWeaklySaturated_iff_of_hasCoproducts`) and generate the same classes
-(`weakSaturation_iff_of_hasCoproducts`).
+coproducts indexed by `Type w` exist, coproduct closure needs only pushouts and transfinite
+compositions (`isStableUnderCoproducts_of_isStableUnderTransfiniteComposition`). Weak saturation
+then means stability under pushouts, retracts and Mathlib's transfinite compositions
+(`isWeaklySaturated_iff_of_hasCoproducts`), and `weakSaturation` is the smallest such class
+containing the generators (`weakSaturation_iff_of_hasCoproducts`).
+
+Mathlib's transfinite compositions are well-order-continuous: each limit stage is the colimit of
+the earlier stages. A.1.2.2 (2) also allows systems whose map from that colimit to the limit stage
+only lies in the class. For classes containing the isomorphisms, which both versions require
+(A.1.2.3 (1)), the two closure conditions agree: insert the colimit of the earlier stages before
+each limit stage. This comparison is not formalized.
 
 `MarkedSSet.{u}` has small colimits (`HigherToposTheory.Chapter3.MarkedLimits`). The class
 `markedAnodyne` is therefore the smallest class of maps that contains the generators of HTT
-Definition 3.1.1.1 and is weakly saturated in the sense of A.1.2.2, with transfinite
-compositions indexed by well-ordered types in `Type u` (`markedAnodyne_iff`).
+Definition 3.1.1.1 and is stable under pushouts, retracts and Mathlib's transfinite compositions
+indexed by well-ordered types in `Type u` (`markedAnodyne_iff`). Up to the unformalized
+comparison above, this is weak saturation in the sense of A.1.2.2.
 
 ## Definition 3.1.2.2
 
@@ -51,8 +59,11 @@ section WeakSaturation
 variable {C : Type u'} [Category.{v'} C]
 
 /-- In a category with coproducts indexed by `Type w`, a class of morphisms is weakly saturated
-exactly when it is stable under pushouts, transfinite compositions and retracts, as in HTT
-Definition A.1.2.2. -/
+exactly when it is stable under pushouts, transfinite compositions and retracts. This is HTT
+Definition A.1.2.2 up to an unformalized comparison: Mathlib's transfinite compositions are
+well-order-continuous, while A.1.2.2 (2) only asks that the map from the colimit of the earlier
+stages to a limit stage lie in the class. The two conditions agree for classes containing the
+isomorphisms. -/
 theorem isWeaklySaturated_iff_of_hasCoproducts [HasCoproducts.{w} C] (W : MorphismProperty C) :
     IsWeaklySaturated.{w} W ↔ W.IsStableUnderCobaseChange ∧
       W.IsStableUnderTransfiniteComposition.{w} ∧ W.IsStableUnderRetracts := by
@@ -77,9 +88,10 @@ instance isWeaklySaturated_monomorphisms_sSet : IsWeaklySaturated.{u} (monomorph
 
 namespace MarkedSSet
 
-/-- HTT Definition 3.1.1.1, with weak saturation as in Definition A.1.2.2: a map is marked
-anodyne exactly when it belongs to every class that contains the four generating families and is
-stable under pushouts, transfinite compositions and retracts. -/
+/-- HTT Definition 3.1.1.1: a map is marked anodyne exactly when it belongs to every class that
+contains the four generating families and is stable under pushouts, retracts and Mathlib's
+well-order-continuous transfinite compositions. This is weak saturation as in Definition A.1.2.2
+up to the unformalized comparison of these transfinite compositions with those of A.1.2.2. -/
 theorem markedAnodyne_iff {X Y : MarkedSSet.{u}} (f : X ⟶ Y) :
     markedAnodyne f ↔ ∀ W : MorphismProperty MarkedSSet.{u}, W.IsStableUnderCobaseChange →
       W.IsStableUnderTransfiniteComposition.{u} → W.IsStableUnderRetracts →
