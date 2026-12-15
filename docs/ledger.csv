@@ -92,7 +92,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 1.2.12.6,Remark,1.2.12,63,45,planned,,
 1.2.12.7,Example,1.2.12,63,45,planned,,
 1.2.12.8,Remark,1.2.12,63,45,planned,,
-1.2.12.9,Proposition,1.2.12,64,46,planned,,
+1.2.12.9,Proposition,1.2.12,64,46,planned,HigherToposTheory.fullSubcategory_stronglyFinal_eq_bot_or_contractibleKan | HigherToposTheory.fullSubcategory_stronglyFinal_eq_bot_iff | HigherToposTheory.fullSubcategory_stronglyFinal_contractibleKan | HigherToposTheory.fullSubcategory_stronglyFinal | HigherToposTheory.stronglyFinal_iff_isFinal | HigherToposTheory.stronglyFinal,The strong-finality form is proved for every simplicial set and hence every quasicategory. The Book full subcategory on strongly final objects of the homotopy category equals the shared final-vertex subcomplex. It is empty exactly when no object is strongly final and is otherwise a Kan complex whose terminal map is a trivial Kan fibration. The source predicate is finality in hC (Definition 1.2.12.1). It agrees with strong finality only through Corollary 1.2.12.5. That corollary is still planned and its converse depends on the open Proposition 2.2.4.1. The printed statement is outside proved coverage.
 1.2.13.1,Example,1.2.13,64,46,planned,,
 1.2.13.2,Example,1.2.13,64,46,planned,,
 1.2.13.3,Remark,1.2.13,65,47,planned,,
