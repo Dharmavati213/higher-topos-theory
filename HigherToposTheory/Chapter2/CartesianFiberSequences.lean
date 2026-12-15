@@ -35,8 +35,8 @@ Lemma 2.4.4.1:
 
 * `F` is the strict fiber of `C_{/e} ×_C {X} → D_{/ē} ×_D {p(X)}` over the vertex
   `σ = s₀(ē)` (`cartesianFiberSequenceSpace`, `edgeDegenerateVertex`). HTT writes `s₁(ē)`.
-  The face of `s₁(ē)` opposite the cone point is degenerate, so only `s₀(ē)`, with vertices
-  `p(X), p(X), p(Y)`, lies in `D_{/ē}`.
+  The face of `s₁(ē)` opposite the cone point is the degenerate edge at `p(Y)`, so unless `ē`
+  is degenerate only `s₀(ē)`, with vertices `p(X), p(X), p(Y)`, lies in `D_{/ē}`.
 * Restriction to the target of `Δ¹` is a map `F ⟶ φ⁻¹(ē)` (`cartesianFiberSequenceFst`). It
   is a base change of the comparison of Definition 2.4.1.1, hence a trivial Kan fibration
   when `e` is `p`-Cartesian.
@@ -486,8 +486,8 @@ theorem joinPointEdgeCollapse_source :
 /-- HTT's vertex `σ` of `D_{/ē} ×_D {ē(0)}` for an edge `ē : Δ¹ ⟶ D` and its source
 `z = ē(0)`: the degenerate 2-simplex `s₀(ē)` with vertices `ē(0), ē(0), ē(1)`, regarded as
 the join extension `Δ⁰ ⋆ Δ¹ ⟶ Δ¹ ⟶ D` of `ē` with cone point `z`. HTT writes `s₁(ē)`, but
-the face of `s₁(ē)` opposite the cone point is degenerate, so only `s₀(ē)` lies in
-`D_{/ē}`. -/
+the face of `s₁(ē)` opposite the cone point is the degenerate edge at `ē(1)`, so unless `ē` is
+degenerate only `s₀(ē)` lies in `D_{/ē}`. -/
 def edgeDegenerateVertex {D : SSet.{u}} (g : (Δ[1] : SSet.{u}) ⟶ D)
     (z : (Δ[0] : SSet.{u}) ⟶ D) (hz : SSet.stdSimplex.δ (1 : Fin 2) ≫ g = z) :
     (Δ[0] : SSet.{u}) ⟶ simplicialOvercategoryFiber g z :=

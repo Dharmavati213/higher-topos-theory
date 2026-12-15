@@ -3,20 +3,21 @@ import LeanFormalizations.Quasicategories.Isofibrations
 import LeanFormalizations.Quasicategories.CoherentCylinder
 import LeanFormalizations.Quasicategories.EdgeTransportKanCriterion
 import LeanFormalizations.Quasicategories.MappingSpaceCylinderOpposite
+import LeanFormalizations.Quasicategories.CartesianTriangleCounterexample
 
 /-! HTT Definition 2.4.1.11 and Proposition 2.4.4.2 on concrete witnesses, through the public
 import. The shared modules providing the walking coherent isomorphism `J` are not imported by
 the Book root. Build them first with `lake build LeanFormalizations.Quasicategories.Isofibrations
 LeanFormalizations.Quasicategories.CoherentCylinder
 LeanFormalizations.Quasicategories.EdgeTransportKanCriterion
-LeanFormalizations.Quasicategories.MappingSpaceCylinderOpposite`, then run
+LeanFormalizations.Quasicategories.MappingSpaceCylinderOpposite
+LeanFormalizations.Quasicategories.CartesianTriangleCounterexample`, then run
 `lake env lean -DwarningAsError=true tests/CartesianFiberSequences.lean`.
 
-We do not test a locally Cartesian edge that is not Cartesian. The smallest example is a
-functor of ordinary categories over `[2]`, with an edge over `1 → 2` that is Cartesian over
-`Δ^{1,2}` but not over `Δ²`. Verifying that its base change is Cartesian would need a
-criterion for Cartesian edges of nerves over a non-terminal base, which the Book does not have
-yet. Over a point, locally Cartesian and Cartesian edges are both the equivalences. -/
+A locally Cartesian edge that is not Cartesian is exhibited below: every edge of a
+monomorphic inner fibration is locally Cartesian, and the shared triangle counterexample has a
+non-Cartesian edge. Its base is not a quasicategory, so Proposition 2.4.4.2 is not tested at
+a locally Cartesian edge that is not Cartesian over a quasicategory base. -/
 
 open CategoryTheory HomotopicalAlgebra Limits MorphismProperty Opposite HigherToposTheory SSet
 open LeanFormalizations.Quasicategories (HasSimplicialHomotopyInverse kanComplex_standardPoint)
@@ -144,6 +145,29 @@ example : IsLocallyCartesianEdge (pullback.snd (toPoint coherentIso.{u}) (toPoin
     (IsPullback.of_hasPullback (toPoint coherentIso.{u}) (toPoint coherentIso.{u})),
     pullback.lift_fst]
   exact forwardCartesian.isLocallyCartesianEdge
+
+-- Every edge of a monomorphism is locally Cartesian: the base change to `Δ[1]` is an
+-- isomorphism.
+theorem isLocallyCartesianEdge_of_mono {X S : SSet.{u}} (p : X ⟶ S) [Mono p]
+    (e : (Δ[1] : SSet.{u}) ⟶ X) : IsLocallyCartesianEdge p e := by
+  have : IsIso (pullback.snd p (e ≫ p)) := by
+    refine ⟨pullback.lift e (𝟙 _) (by simp), ?_, by simp⟩
+    apply pullback.hom_ext
+    · apply (cancel_mono p).1
+      simp [pullback.condition]
+    · simp
+  exact isCartesianEdge_of_isIso _ _
+
+-- Definition 2.4.1.11 is weaker than Definition 2.4.1.1: a locally Cartesian edge of an inner
+-- fibration that is not Cartesian.
+example : ∃ (A B : SSet.{0}) (p : A ⟶ B) (_ : InnerFibration p) (e : (Δ[1] : SSet.{0}) ⟶ A),
+    IsLocallyPCartesianEdge p e ∧ ¬ IsPCartesianEdge p e := by
+  obtain ⟨A, B, p, s, hm, hi, -, -, hn⟩ :=
+    LeanFormalizations.Quasicategories.exists_innerFibration_cartesian_triangle_cancellation_counterexample
+  have : InnerFibration p := ⟨hi⟩
+  refine ⟨A, B, p, this, stdSimplex.δ (2 : Fin 3) ≫ s, isLocallyCartesianEdge_of_mono p _, ?_⟩
+  intro h
+  exact hn ((isCartesianEdge_iff_shared p _).1 h)
 
 #print axioms isLocallyCartesianEdge_iff_of_isPullback
 #print axioms trivialKanFibrations_simplicialOvercategoryRelativeComparison_of_leftAnodyne
