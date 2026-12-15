@@ -33,6 +33,14 @@ The 2-simplex `σ` classifies `Y ⟶ X ⟶ Y`, and `Ret` is its image. Collapsin
 long edge `Δ^{0,2}` of `Δ²` to a point gives `Ret`: the square formed by `σ` and the
 vertex `Y` is a pushout, as asserted in the definition.
 
+For Remark 4.4.5.3, a simplex of `Idem` is degenerate exactly when one of the
+consecutive arrows of its chain is the identity. So the chain `e, e, …, e` is the only
+nondegenerate simplex of each dimension, and its faces are again such chains. Every
+simplicial set with these two properties is isomorphic to `Idem`: by the
+Eilenberg–Zilber lemma each simplex is a unique degeneracy of the nondegenerate simplex,
+and injective operators preserve the nondegenerate simplices. The isomorphism is unique
+because isomorphisms preserve nondegenerate simplices.
+
 Lemma 4.4.5.9 is the shared retraction of the right cone, stated with the Book
 right cone of Notation 1.2.8.4. For Lemma 4.4.5.10 we do not use the final
 object of `Idem▷` as HTT does. The inclusion of the cone point of any right cone
@@ -630,6 +638,186 @@ theorem idem_δ_mem_nonDegenerate {n : ℕ} (i : Fin (n + 2)) {s : (Idem : SSet.
   change (if i.succAbove k = i.succAbove l then (1 : ULift.{u} WalkingIdempotentEnd)
       else ⟨.idempotent⟩) = if k = l then 1 else ⟨.idempotent⟩
   simp only [Fin.succAbove_right_inj]
+
+/-- The nondegenerate simplices of `K` are closed under face maps. -/
+def NonDegenerateClosedUnderFaces (K : SSet.{u}) : Prop :=
+  ∀ (n : ℕ) (i : Fin (n + 2)) (x : K _⦋n + 1⦌), x ∈ K.nonDegenerate (n + 1) →
+    K.δ i x ∈ K.nonDegenerate n
+
+/-- If the nondegenerate simplices are closed under faces, they are closed under all
+injective simplicial operators. -/
+theorem NonDegenerateClosedUnderFaces.map_mono {K : SSet.{u}} (hK : NonDegenerateClosedUnderFaces K)
+    {m m' : ℕ} (i : ⦋m'⦌ ⟶ ⦋m⦌) [Mono i] {x : K _⦋m⦌} (hx : x ∈ K.nonDegenerate m) :
+    K.map i.op x ∈ K.nonDegenerate m' := by
+  induction m generalizing m' with
+  | zero =>
+    obtain rfl : m' = 0 := Nat.le_zero.1 (SimplexCategory.len_le_of_mono i)
+    rw [SimplexCategory.eq_id_of_mono i, op_id, Functor.map_id_apply]
+    exact hx
+  | succ m ih =>
+    by_cases hs : Function.Surjective i.toOrderHom
+    · have : Epi i := SimplexCategory.epi_iff_surjective.2 hs
+      obtain rfl : m' = m + 1 :=
+        le_antisymm (SimplexCategory.len_le_of_mono i) (SimplexCategory.len_le_of_epi i)
+      rw [SimplexCategory.eq_id_of_mono i, op_id, Functor.map_id_apply]
+      exact hx
+    · obtain ⟨j, θ, rfl⟩ := SimplexCategory.eq_comp_δ_of_not_surjective i hs
+      have : Mono θ := mono_of_mono θ (SimplexCategory.δ j)
+      rw [op_comp, Functor.map_comp_apply]
+      exact ih θ (hK m j x hx)
+
+/-- `K` has exactly one nondegenerate simplex in each dimension. -/
+def HasUniqueNonDegenerateSimplices (K : SSet.{u}) : Prop :=
+  ∀ n : ℕ, ∃! x : K _⦋n⦌, x ∈ K.nonDegenerate n
+
+namespace HasUniqueNonDegenerateSimplices
+
+variable {K L : SSet.{u}}
+
+/-- The nondegenerate simplex of dimension `n`. -/
+noncomputable def simplex (hK : HasUniqueNonDegenerateSimplices K) (n : ℕ) : K _⦋n⦌ :=
+  (hK n).exists.choose
+
+theorem simplex_mem (hK : HasUniqueNonDegenerateSimplices K) (n : ℕ) :
+    hK.simplex n ∈ K.nonDegenerate n :=
+  (hK n).exists.choose_spec
+
+theorem eq_simplex (hK : HasUniqueNonDegenerateSimplices K) {n : ℕ} {x : K _⦋n⦌}
+    (hx : x ∈ K.nonDegenerate n) : x = hK.simplex n :=
+  (hK n).unique hx (hK.simplex_mem n)
+
+/-- Every simplex is a degeneracy of the nondegenerate simplex of some dimension. -/
+theorem exists_eq_map_simplex (hK : HasUniqueNonDegenerateSimplices K) {n : ℕ} (y : K _⦋n⦌) :
+    ∃ (m : ℕ) (f : ⦋n⦌ ⟶ ⦋m⦌), Epi f ∧ y = K.map f.op (hK.simplex m) := by
+  obtain ⟨m, f, hf, ⟨z, hz⟩, rfl⟩ := K.exists_nonDegenerate y
+  exact ⟨m, f, hf, by rw [← hK.eq_simplex hz]⟩
+
+/-- An operator applied to the nondegenerate simplex only depends on the epimorphic part
+of its image factorization. -/
+theorem map_simplex_eq (hK : HasUniqueNonDegenerateSimplices K)
+    (hKf : NonDegenerateClosedUnderFaces K)
+    {n m : ℕ} (g : ⦋n⦌ ⟶ ⦋m⦌) :
+    K.map g.op (hK.simplex m) = K.map (factorThruImage g).op (hK.simplex (image g).len) := by
+  conv_lhs => rw [← image.fac g, op_comp, Functor.map_comp_apply]
+  congr 1
+  exact hK.eq_simplex (hKf.map_mono (m' := (image g).len) (image.ι g) (hK.simplex_mem m))
+
+theorem exists_comparisonValue (hK : HasUniqueNonDegenerateSimplices K)
+    (hL : HasUniqueNonDegenerateSimplices L)
+    {n : ℕ} (y : K _⦋n⦌) :
+    ∃ s : L _⦋n⦌, ∃ (m : ℕ) (f : ⦋n⦌ ⟶ ⦋m⦌),
+      Epi f ∧ y = K.map f.op (hK.simplex m) ∧ s = L.map f.op (hL.simplex m) := by
+  obtain ⟨m, f, hf, hy⟩ := hK.exists_eq_map_simplex y
+  exact ⟨_, m, f, hf, hy, rfl⟩
+
+/-- The value of the comparison on a simplex. -/
+noncomputable def comparisonValue (hK : HasUniqueNonDegenerateSimplices K)
+    (hL : HasUniqueNonDegenerateSimplices L)
+    {n : ℕ} (y : K _⦋n⦌) : L _⦋n⦌ :=
+  (exists_comparisonValue hK hL y).choose
+
+theorem comparisonValue_eq (hK : HasUniqueNonDegenerateSimplices K)
+    (hL : HasUniqueNonDegenerateSimplices L)
+    {n m : ℕ} (f : ⦋n⦌ ⟶ ⦋m⦌) [Epi f] :
+    comparisonValue hK hL (K.map f.op (hK.simplex m)) = L.map f.op (hL.simplex m) := by
+  obtain ⟨m₂, f₂, hf₂, hy₂, hs⟩ :=
+    (exists_comparisonValue hK hL (K.map f.op (hK.simplex m))).choose_spec
+  obtain rfl : m = m₂ := K.unique_nonDegenerate_dim _ f ⟨_, hK.simplex_mem m⟩ rfl f₂
+    ⟨_, hK.simplex_mem m₂⟩ hy₂
+  obtain rfl : f = f₂ := K.unique_nonDegenerate_map _ f ⟨_, hK.simplex_mem m⟩ rfl f₂
+    ⟨_, hK.simplex_mem m⟩ hy₂
+  exact hs
+
+/-- The comparison map between two simplicial sets with unique nondegenerate simplices
+closed under faces. -/
+noncomputable def hom (hK : HasUniqueNonDegenerateSimplices K)
+    (hKf : NonDegenerateClosedUnderFaces K)
+    (hL : HasUniqueNonDegenerateSimplices L) (hLf : NonDegenerateClosedUnderFaces L) : K ⟶ L where
+  app d := ↾fun y ↦ comparisonValue hK hL (n := d.unop.len) y
+  naturality := by
+    rintro ⟨⟨n⟩⟩ ⟨⟨n'⟩⟩ ⟨g⟩
+    ext y
+    obtain ⟨m, f, hf, hy, hs⟩ := (exists_comparisonValue hK hL (n := n) y).choose_spec
+    change comparisonValue hK hL (K.map g.op y) = L.map g.op (comparisonValue hK hL y)
+    change _ = L.map g.op (exists_comparisonValue hK hL (n := n) y).choose
+    rw [hs, hy, ← Functor.map_comp_apply, ← Functor.map_comp_apply, ← op_comp,
+      hK.map_simplex_eq hKf, hL.map_simplex_eq hLf]
+    exact comparisonValue_eq hK hL _
+
+theorem hom_app (hK : HasUniqueNonDegenerateSimplices K)
+    (hKf : NonDegenerateClosedUnderFaces K)
+    (hL : HasUniqueNonDegenerateSimplices L) (hLf : NonDegenerateClosedUnderFaces L) {n m : ℕ}
+    (f : ⦋n⦌ ⟶ ⦋m⦌) [Epi f] :
+    (hom hK hKf hL hLf).app (op ⦋n⦌) (K.map f.op (hK.simplex m)) = L.map f.op (hL.simplex m) :=
+  comparisonValue_eq hK hL f
+
+theorem hom_comp_hom (hK : HasUniqueNonDegenerateSimplices K)
+    (hKf : NonDegenerateClosedUnderFaces K)
+    (hL : HasUniqueNonDegenerateSimplices L) (hLf : NonDegenerateClosedUnderFaces L) :
+    hom hK hKf hL hLf ≫ hom hL hLf hK hKf = 𝟙 K := by
+  apply SSet.hom_ext
+  rintro ⟨⟨n⟩⟩
+  ext y
+  obtain ⟨m, f, hf, rfl⟩ := hK.exists_eq_map_simplex y
+  change (hom hL hLf hK hKf).app _ ((hom hK hKf hL hLf).app _ (K.map f.op (hK.simplex m))) = _
+  rw [hom_app, hom_app]
+  rfl
+
+/-- Two simplicial sets with exactly one nondegenerate simplex in each dimension and
+nondegenerate simplices closed under faces are isomorphic. -/
+noncomputable def iso (hK : HasUniqueNonDegenerateSimplices K)
+    (hKf : NonDegenerateClosedUnderFaces K)
+    (hL : HasUniqueNonDegenerateSimplices L) (hLf : NonDegenerateClosedUnderFaces L) : K ≅ L where
+  hom := hom hK hKf hL hLf
+  inv := hom hL hLf hK hKf
+  hom_inv_id := hom_comp_hom hK hKf hL hLf
+  inv_hom_id := hom_comp_hom hL hLf hK hKf
+
+/-- Maps out of `K` that send nondegenerate simplices to nondegenerate simplices of `L`
+agree. -/
+theorem hom_ext (hK : HasUniqueNonDegenerateSimplices K) (hL : HasUniqueNonDegenerateSimplices L)
+    {φ ψ : K ⟶ L} (hφ : ∀ n, φ.app (op ⦋n⦌) (hK.simplex n) ∈ L.nonDegenerate n)
+    (hψ : ∀ n, ψ.app (op ⦋n⦌) (hK.simplex n) ∈ L.nonDegenerate n) : φ = ψ := by
+  apply SSet.hom_ext
+  rintro ⟨⟨n⟩⟩
+  ext y
+  obtain ⟨m, f, hf, rfl⟩ := hK.exists_eq_map_simplex y
+  change φ.app _ (K.map f.op _) = ψ.app _ (K.map f.op _)
+  rw [NatTrans.naturality_apply φ, NatTrans.naturality_apply ψ, hL.eq_simplex (hφ m),
+    hL.eq_simplex (hψ m)]
+
+end HasUniqueNonDegenerateSimplices
+
+/-- `Idem` has exactly one nondegenerate simplex in each dimension. -/
+theorem idem_hasUniqueNonDegenerateSimplices :
+    HasUniqueNonDegenerateSimplices (Idem : SSet.{u}) :=
+  existsUnique_idem_nonDegenerate
+
+/-- The nondegenerate simplices of `Idem` are closed under faces. -/
+theorem idem_nonDegenerateClosedUnderFaces : NonDegenerateClosedUnderFaces (Idem : SSet.{u}) :=
+  fun _ i _ hx ↦ idem_δ_mem_nonDegenerate i hx
+
+/-- HTT Remark 4.4.5.3. A simplicial set with exactly one nondegenerate simplex in each
+dimension, whose nondegenerate simplices are closed under face maps, is isomorphic to
+`Idem`. -/
+noncomputable def isoIdem {K : SSet.{u}} (hK : HasUniqueNonDegenerateSimplices K)
+    (hKf : NonDegenerateClosedUnderFaces K) : K ≅ Idem :=
+  HasUniqueNonDegenerateSimplices.iso hK hKf idem_hasUniqueNonDegenerateSimplices
+    idem_nonDegenerateClosedUnderFaces
+
+/-- HTT Remark 4.4.5.3. The isomorphism with `Idem` is unique. -/
+theorem iso_idem_ext {K : SSet.{u}} (hK : HasUniqueNonDegenerateSimplices K)
+    (e₁ e₂ : K ≅ Idem) : e₁ = e₂ :=
+  Iso.ext (HasUniqueNonDegenerateSimplices.hom_ext hK idem_hasUniqueNonDegenerateSimplices
+    (fun n ↦ (SSet.nonDegenerate_iff_of_isIso e₁.hom _).2 (hK.simplex_mem n))
+    (fun n ↦ (SSet.nonDegenerate_iff_of_isIso e₂.hom _).2 (hK.simplex_mem n)))
+
+/-- HTT Remark 4.4.5.3. `Idem` is characterized up to unique isomorphism by having exactly
+one nondegenerate simplex in each dimension, closed under face maps. -/
+theorem nonempty_unique_iso_idem {K : SSet.{u}} (hK : HasUniqueNonDegenerateSimplices K)
+    (hKf : NonDegenerateClosedUnderFaces K) : Nonempty (Unique (K ≅ Idem)) :=
+  ⟨{ default := isoIdem hK hKf
+     uniq e := iso_idem_ext hK e _ }⟩
 
 /-! ### Lemma 4.4.5.9 -/
 

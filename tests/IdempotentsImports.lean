@@ -36,7 +36,7 @@ example : HigherToposTheory.IsWeaklyContractible (Δ[0] : SSet.{u}) :=
   IsWeaklyContractible.of_retract (SSet.const idemVertex) (SSet.stdSimplex.isTerminalObj₀.from _)
     (SSet.stdSimplex.isTerminalObj₀.hom_ext _ _) isWeaklyContractible_idem
 
--- Every right cone is weakly contractible, also on a simplicial set that is not.
+-- Every right cone is weakly contractible, for instance the cone on the boundary `∂Δ[2]`.
 example : HigherToposTheory.IsWeaklyContractible (simplicialRightCone (∂Δ[2] : SSet.{u})) :=
   isWeaklyContractible_simplicialRightCone _
 

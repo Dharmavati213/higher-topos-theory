@@ -95,6 +95,23 @@ example : ∃! s : (Idem : SSet.{u}) _⦋3⦌, s ∈ (Idem : SSet.{u}).nonDegene
 example (i : Fin 4) : (Idem : SSet.{u}).δ i (idemChainE 3) ∈ (Idem : SSet.{u}).nonDegenerate 2 :=
   idem_δ_mem_nonDegenerate i ((idem_mem_nonDegenerate_iff _).2 rfl)
 
+-- `Idem` is characterized up to unique isomorphism: every automorphism of `Idem` is the
+-- identity, and `Idem` is the unique simplicial set with these properties.
+example (e : (Idem : SSet.{u}) ≅ Idem) : e = Iso.refl _ :=
+  iso_idem_ext idem_hasUniqueNonDegenerateSimplices e _
+
+example {K : SSet.{u}} (hK : HasUniqueNonDegenerateSimplices K)
+    (hKf : NonDegenerateClosedUnderFaces K) : Nonempty (Unique (K ≅ Idem)) :=
+  nonempty_unique_iso_idem hK hKf
+
+-- `Δ[1]` has two nondegenerate vertices, so it is not of this form.
+example : ¬ HasUniqueNonDegenerateSimplices (Δ[1] : SSet.{u}) := by
+  intro h
+  obtain ⟨x, -, hx⟩ := h 0
+  have h0 := hx (SSet.stdSimplex.obj₀Equiv.symm 0) (by simp)
+  have h1 := hx (SSet.stdSimplex.obj₀Equiv.symm 1) (by simp)
+  exact absurd (SSet.stdSimplex.obj₀Equiv.symm.injective (h0.trans h1.symm)) (by decide)
+
 /-! ### Lemmas 4.4.5.9 and 4.4.5.10 -/
 
 -- `Idem` has a non-degenerate edge, so it is not a point. It is still weakly
