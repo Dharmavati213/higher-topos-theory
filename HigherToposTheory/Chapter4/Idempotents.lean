@@ -1,3 +1,12 @@
+/-
+`opJoinPointIso`, `opJoinPointIso_inr` and `isRightAnodyne_simplicialRightConePoint` are adapted
+from the private `opJoinPointIso`, `opJoinPointIso_inr` and
+`rightAnodyneExtensions_simplicialJoinInr_point` in
+LeanFormalizations/Quasicategories/TwistedArrowZeroSection.lean
+at 8ee304188d38b22d3972836a7a7f75c9c4a04c41.
+Copyright (c) 2026 The lean-formalizations contributors.
+Used under Apache-2.0, see LICENSES/lean-formalizations-Apache-2.0.txt.
+-/
 module
 
 public import HigherToposTheory.Chapter1.FullSubcategory
@@ -18,8 +27,11 @@ HTT Definition 4.4.5.2, Remark 4.4.5.3 and Lemmas 4.4.5.9–4.4.5.11
 
 The category `R` of Definition 4.4.5.2 is `WalkingRetract`. It has objects `X`
 and `Y`, the idempotent `e : X ⟶ X`, the retraction `r : X ⟶ Y` and the section
-`i : Y ⟶ X`. Its nerve is `IdemPlus`, written `Idem⁺` in HTT. The source calls
-the category `J` in the sentence defining `Idem⁺`. This is a misprint for `R`.
+`i : Y ⟶ X`. Its nerve is `IdemPlus`, written `Idem⁺` in HTT. The sentence of the
+source defining `Idem⁺` and `Idem` has two misprints. It calls the category `J`
+instead of `R`, and it defines `Idem` as a full subcategory of `Idem` instead of
+`Idem⁺`. The name `J` for `R` recurs in the proof of Proposition 4.4.5.6
+(PDF p. 324).
 
 The simplicial set `Idem` is the shared `LeanFormalizations.Quasicategories.Idem`,
 the nerve of the one-object category whose endomorphisms are `1` and `e` with
@@ -932,7 +944,10 @@ theorem isIso_of_bijective_comp {A B : SSet.{u}} (f : A ⟶ B)
   rw [e]
   exact SSet.yonedaEquiv.bijective.comp ((h d.len).comp SSet.yonedaEquiv.symm.bijective)
 
-/-! ### Undercategories of nerves -/
+/-! ### Undercategories of nerves
+
+The category `C` has objects in `Type` and morphisms in `Type u`, like `R` and the
+walking idempotent, so that its nerve is a simplicial set in universe `u`. -/
 
 section NerveUndercategory
 
@@ -1121,7 +1136,7 @@ theorem idemCommaComparison_snd :
 
 /-- The comma object `Idem ×_{Idem⁺} Idem⁺_{X/}` is the undercategory `Idem_{X/}`.
 A chain of `R` that starts at `X` and continues in `Idem` lies in `Idem`. -/
-instance : IsIso idemCommaComparison.{u} := by
+instance isIso_idemCommaComparison : IsIso idemCommaComparison.{u} := by
   apply isIso_of_bijective_comp
   intro n
   let E := nerveUndercategoryHomEquiv (C := WalkingIdempotent.{u}) (SingleObj.star _) n
