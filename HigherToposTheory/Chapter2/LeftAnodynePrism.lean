@@ -60,7 +60,8 @@ from `k` onward. The two vertices over `k` are consecutive. -/
         | exact (show (1 : Fin 2) ≤ 1 by decide)
         | omega
 
-private theorem prismWalk_apply {m : ℕ} (k : Fin (m + 1)) (a : Fin (m + 2)) :
+/-- The chain `prismWalk k` on vertices. -/
+theorem prismWalk_apply {m : ℕ} (k : Fin (m + 1)) (a : Fin (m + 2)) :
     prismWalk k a = if h : a.val ≤ k.val then (⟨a.val, by omega⟩, 0)
       else (⟨a.val - 1, by omega⟩, 1) := rfl
 
@@ -77,7 +78,9 @@ private theorem prismWalk_injective {m : ℕ} (k : Fin (m + 1)) :
   apply Fin.ext
   rw [← prismWalk_index k a, h, prismWalk_index]
 
-private theorem mem_range_prismWalk {m : ℕ} (k : Fin (m + 1))
+/-- A vertex `(a, t)` lies on the chain at `k` when it is on the lower row at or before `k`, or
+on the upper row at or after `k`. -/
+theorem mem_range_prismWalk {m : ℕ} (k : Fin (m + 1))
     (a : Fin (m + 1)) (t : Fin 2) :
     (a, t) ∈ Set.range (prismWalk k) ↔
       (t = 0 → a ≤ k) ∧ (t = 1 → k ≤ a) := by
@@ -116,7 +119,8 @@ theorem prismSimplex_app {m d : ℕ} (k : Fin (m + 1))
     (x : (Δ[m + 1] : SSet.{u}) _⦋d⦌) (j : Fin (d + 1)) :
     prodStdSimplex.objEquiv ((prismSimplex k).app _ x) j = prismWalk k (x j) := rfl
 
-private instance {m : ℕ} (k : Fin (m + 1)) : Mono (prismSimplex.{u} k) := by
+/-- The simplex at `k` is nondegenerate: it is a monomorphism. -/
+instance {m : ℕ} (k : Fin (m + 1)) : Mono (prismSimplex.{u} k) := by
   rw [NatTrans.mono_iff_mono_app]
   rintro ⟨⟨d⟩⟩
   apply (mono_iff_injective _).2
@@ -127,7 +131,9 @@ private instance {m : ℕ} (k : Fin (m + 1)) : Mono (prismSimplex.{u} k) := by
   rw [← prismSimplex_app k x j, ← prismSimplex_app k y j, h]
 
 set_option backward.isDefEq.respectTransparency false in
-private theorem mem_range_prismSimplex {m d : ℕ} (k : Fin (m + 1))
+/-- A simplex of `Δᵐ × Δ¹` lies in the simplex at `k` when all of its vertices lie on the chain at
+`k`. -/
+theorem mem_range_prismSimplex {m d : ℕ} (k : Fin (m + 1))
     (x : (Δ[m] ⊗ Δ[1] : SSet.{u}) _⦋d⦌) :
     x ∈ (Subcomplex.range (prismSimplex k)).obj (op ⦋d⦌) ↔
       ∀ j, prodStdSimplex.objEquiv x j ∈ Set.range (prismWalk k) := by
@@ -209,23 +215,29 @@ theorem prismStage_end (m : ℕ) : prismStage.{u} m 0 = ⊤ := by
         exact (by decide : ¬(1 : Fin 2) ≤ 0) ht))
     · exact Nat.zero_le _
 
-private theorem prismWalk_fst_of_le {m : ℕ} (k : Fin (m + 1)) (a : Fin (m + 2))
+/-- Up to position `k` the chain runs along the lower row. -/
+theorem prismWalk_fst_of_le {m : ℕ} (k : Fin (m + 1)) (a : Fin (m + 2))
     (h : a.val ≤ k.val) : (prismWalk k a).1.val = a.val := by
   simp [prismWalk_apply, h]
 
-private theorem prismWalk_fst_of_lt {m : ℕ} (k : Fin (m + 1)) (a : Fin (m + 2))
+/-- After position `k` the chain runs along the upper row, one step behind. -/
+theorem prismWalk_fst_of_lt {m : ℕ} (k : Fin (m + 1)) (a : Fin (m + 2))
     (h : k.val < a.val) : (prismWalk k a).1.val = a.val - 1 := by
   simp [prismWalk_apply, Nat.not_le_of_lt h]
 
-private theorem prismWalk_snd_of_le {m : ℕ} (k : Fin (m + 1)) (a : Fin (m + 2))
+/-- Up to position `k` the chain stays on the lower row. -/
+theorem prismWalk_snd_of_le {m : ℕ} (k : Fin (m + 1)) (a : Fin (m + 2))
     (h : a.val ≤ k.val) : (prismWalk k a).2 = 0 := by
   simp [prismWalk_apply, h]
 
-private theorem prismWalk_snd_of_lt {m : ℕ} (k : Fin (m + 1)) (a : Fin (m + 2))
+/-- After position `k` the chain stays on the upper row. -/
+theorem prismWalk_snd_of_lt {m : ℕ} (k : Fin (m + 1)) (a : Fin (m + 2))
     (h : k.val < a.val) : (prismWalk k a).2 = 1 := by
   simp [prismWalk_apply, Nat.not_le_of_lt h]
 
-private theorem prismWalk_unique_fst {m : ℕ} (k : Fin (m + 1))
+/-- Away from the two vertices over `k`, a vertex of the chain is determined by its first
+coordinate. -/
+theorem prismWalk_unique_fst {m : ℕ} (k : Fin (m + 1))
     {a b : Fin (m + 2)} (ha : a ≠ k.castSucc) (ha' : a ≠ k.succ)
     (h : (prismWalk k b).1 = (prismWalk k a).1) : b = a := by
   have ha₁ : a.val ≠ k.val := fun e => ha (Fin.ext e)
