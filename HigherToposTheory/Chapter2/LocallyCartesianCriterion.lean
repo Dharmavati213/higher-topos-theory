@@ -423,7 +423,7 @@ private theorem stdSimplex_δ_zero_comp_δ_zero :
       SimplexCategory.δ (0 : Fin 2) ≫ SimplexCategory.δ (0 : Fin 3) =
         SimplexCategory.δ (0 : Fin 2) ≫ SimplexCategory.δ (1 : Fin 3))
 
-/-- A two-out-of-three property for maps out of a fixed vertex `x` of a quasicategory. Let `σ`
+/-- A cancellation property for maps out of a fixed vertex `x` of a quasicategory. Let `σ`
 be a 2-simplex with edges `g = d₂σ`, `f = d₀σ` and `h = d₁σ`. If restriction to the target is
 a trivial Kan fibration on the strict fibers over `x` for `g` and `h`, then it is one for `f`.
 
