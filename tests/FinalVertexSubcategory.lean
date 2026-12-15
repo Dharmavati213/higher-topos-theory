@@ -31,6 +31,13 @@ example (C : SSet.{u}) [C.Quasicategory] :
         trivialKanFibrations (terminal.from (fullSubcategory C (stronglyFinal C) : SSet.{u}))) :=
   fullSubcategory_stronglyFinal_eq_bot_or_contractibleKan C
 
+-- The same dichotomy for the HTT §1.2.11 pullback object.
+example (C : SSet.{u}) [C.Quasicategory] :
+    IsEmpty ((fullSubcategoryPullback C (stronglyFinal C)) _⦋0⦌) ∨
+      (KanComplex (fullSubcategoryPullback C (stronglyFinal C)) ∧
+        trivialKanFibrations (terminal.from (fullSubcategoryPullback C (stronglyFinal C)))) :=
+  fullSubcategoryPullback_stronglyFinal_isEmpty_or_contractibleKan C
+
 /-! The nerve of the empty category: the empty case. -/
 
 private abbrev emptyNerve : SSet.{u} := nerve (Discrete PEmpty.{u + 1})
@@ -39,6 +46,11 @@ example : emptyNerve.{u}.Quasicategory := inferInstance
 
 example : fullSubcategory emptyNerve.{u} (stronglyFinal _) = ⊥ := by
   apply (fullSubcategory_stronglyFinal_eq_bot_iff _).2
+  rintro ⟨X, -⟩
+  exact (nerveEquiv (HomotopyCategory.objEquiv X)).as.elim
+
+example : IsEmpty ((fullSubcategoryPullback emptyNerve.{u} (stronglyFinal _)) _⦋0⦌) := by
+  apply (isEmpty_fullSubcategoryPullback_stronglyFinal_iff _).2
   rintro ⟨X, -⟩
   exact (nerveEquiv (HomotopyCategory.objEquiv X)).as.elim
 
@@ -77,10 +89,23 @@ example : KanComplex (fullSubcategory (Δ[1] : SSet.{u}) (stronglyFinal _) : SSe
       (terminal.from (fullSubcategory (Δ[1] : SSet.{u}) (stronglyFinal _) : SSet.{u})) :=
   fullSubcategory_stronglyFinal_contractibleKan ⟨_, stronglyFinal_one⟩
 
+-- The pullback object over Δ[1] has a vertex and is contractible Kan.
+example : Nonempty ((fullSubcategoryPullback (Δ[1] : SSet.{u}) (stronglyFinal _)) _⦋0⦌) :=
+  not_isEmpty_iff.1 fun h ↦
+    (isEmpty_fullSubcategoryPullback_stronglyFinal_iff _).1 h ⟨_, stronglyFinal_one⟩
+
+example : KanComplex (fullSubcategoryPullback (Δ[1] : SSet.{u}) (stronglyFinal _)) ∧
+    trivialKanFibrations
+      (terminal.from (fullSubcategoryPullback (Δ[1] : SSet.{u}) (stronglyFinal _))) :=
+  fullSubcategoryPullback_stronglyFinal_contractibleKan ⟨_, stronglyFinal_one⟩
+
 #print axioms HigherToposTheory.stronglyFinal_iff_isFinal
 #print axioms HigherToposTheory.fullSubcategory_stronglyFinal
 #print axioms HigherToposTheory.fullSubcategory_stronglyFinal_eq_bot_iff
 #print axioms HigherToposTheory.fullSubcategory_stronglyFinal_contractibleKan
 #print axioms HigherToposTheory.fullSubcategory_stronglyFinal_eq_bot_or_contractibleKan
+#print axioms HigherToposTheory.isEmpty_fullSubcategoryPullback_stronglyFinal_iff
+#print axioms HigherToposTheory.fullSubcategoryPullback_stronglyFinal_contractibleKan
+#print axioms HigherToposTheory.fullSubcategoryPullback_stronglyFinal_isEmpty_or_contractibleKan
 
 end FinalVertexSubcategoryTests

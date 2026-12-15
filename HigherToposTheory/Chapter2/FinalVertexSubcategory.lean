@@ -87,4 +87,50 @@ theorem fullSubcategory_stronglyFinal_eq_bot_or_contractibleKan (C : SSet.{u}) :
   rw [SSet.rlp_monomorphisms, ← fullSubcategory_stronglyFinal] at h
   exact h
 
+/-! ### The HTT §1.2.11 pullback
+
+The conclusions transfer to the pullback object along `fullSubcategoryPullbackIso`.
+For a quasicategory `quasicategoryFullSubcategoryPullbackIso` is the same isomorphism,
+and the statements below do not depend on the choice. -/
+
+/-- The pullback full subcategory of strongly final vertices has no vertices exactly
+when no object of the homotopy category is strongly final. -/
+theorem isEmpty_fullSubcategoryPullback_stronglyFinal_iff (C : SSet.{u}) :
+    IsEmpty ((fullSubcategoryPullback C (stronglyFinal C)) _⦋0⦌) ↔
+      ¬ ∃ X : C.HomotopyCategory, stronglyFinal C X := by
+  let e := (fullSubcategoryPullbackIso C (stronglyFinal C)).app (Opposite.op ⦋0⦌)
+  constructor
+  · rintro hE ⟨X, hX⟩
+    exact hE.false (e.hom ⟨SSet.HomotopyCategory.objEquiv X,
+      (mem_fullSubcategory_obj_zero (stronglyFinal C) _).2 hX⟩)
+  · intro h
+    refine ⟨fun v ↦ h ⟨SSet.HomotopyCategory.mk (e.inv v).1, ?_⟩⟩
+    exact (mem_fullSubcategory_obj_zero (stronglyFinal C) _).1 (e.inv v).2
+
+open SSet.modelCategoryQuillen in
+/-- If some object is strongly final, the pullback full subcategory of strongly final
+vertices is a Kan complex whose terminal map is a trivial Kan fibration. -/
+theorem fullSubcategoryPullback_stronglyFinal_contractibleKan {C : SSet.{u}}
+    (h : ∃ X : C.HomotopyCategory, stronglyFinal C X) :
+    SSet.KanComplex (fullSubcategoryPullback C (stronglyFinal C)) ∧
+      trivialKanFibrations (terminal.from (fullSubcategoryPullback C (stronglyFinal C))) := by
+  obtain ⟨hKan, hfib⟩ := fullSubcategory_stronglyFinal_contractibleKan h
+  let e := fullSubcategoryPullbackIso C (stronglyFinal C)
+  let a : Arrow.mk (terminal.from (fullSubcategoryPullback C (stronglyFinal C))) ≅
+      Arrow.mk (terminal.from (fullSubcategory C (stronglyFinal C) : SSet.{u})) :=
+    Arrow.isoMk e.symm (Iso.refl _) (terminal.hom_ext _ _)
+  exact ⟨HomotopicalAlgebra.isFibrant_of_fibration e.inv,
+    (trivialKanFibrations.arrow_mk_iso_iff a).2 hfib⟩
+
+/-- HTT Proposition 1.2.12.9 for strongly final vertices, stated for the HTT §1.2.11
+pullback. It has no vertices or is a Kan complex whose terminal map is a trivial Kan
+fibration. -/
+theorem fullSubcategoryPullback_stronglyFinal_isEmpty_or_contractibleKan (C : SSet.{u}) :
+    IsEmpty ((fullSubcategoryPullback C (stronglyFinal C)) _⦋0⦌) ∨
+      (SSet.KanComplex (fullSubcategoryPullback C (stronglyFinal C)) ∧
+        trivialKanFibrations (terminal.from (fullSubcategoryPullback C (stronglyFinal C)))) := by
+  by_cases h : ∃ X : C.HomotopyCategory, stronglyFinal C X
+  · exact Or.inr (fullSubcategoryPullback_stronglyFinal_contractibleKan h)
+  · exact Or.inl ((isEmpty_fullSubcategoryPullback_stronglyFinal_iff C).2 h)
+
 end HigherToposTheory
