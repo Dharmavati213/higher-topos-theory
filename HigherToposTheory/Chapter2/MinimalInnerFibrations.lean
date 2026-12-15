@@ -157,6 +157,7 @@ private theorem nonempty_invStruct_subcomplex_iff (A : X.Subcomplex) (e : X _⦋
         invHomId := (I.invHomId.toSubcomplex A h₃).ofEq rfl rfl rfl }
     exact ⟨I'.ofEq rfl⟩
 
+/-- A simplex lies in the fiber over `s` when its image is the degenerate simplex at `s`. -/
 theorem mem_vertexFiberSubcomplex_iff (p : X ⟶ S) (s : S _⦋0⦌) {k : ℕ} (x : X _⦋k⦌) :
     x ∈ (vertexFiberSubcomplex p s).obj (op ⦋k⦌) ↔
       p.app _ x = S.map (SimplexCategory.const ⦋k⦌ ⦋0⦌ 0).op s := by
@@ -365,15 +366,18 @@ theorem isFiberEquivalence_iff_of_stdSimplex {n : ℕ} (p : X ⟶ Δ[n]) (e : X 
 
 /-! ### Cylinder edges -/
 
+/-- Restricting a cylinder along `g : B' ⟶ B` restricts its vertex edges. -/
 theorem cylinderEdge_whiskerRight {B B' : SSet.{u}} (g : B' ⟶ B) (F : B ⊗ Δ[1] ⟶ X)
     (b : B' _⦋0⦌) : cylinderEdge ((g ▷ Δ[1]) ≫ F) b = cylinderEdge F (g.app _ b) := by
   simp only [cylinderEdge, ← Category.assoc, CartesianMonoidalCategory.lift_whiskerRight,
     SSet.const_comp]
 
+/-- Composing a cylinder with `q` applies `q` to its vertex edges. -/
 theorem cylinderEdge_comp {B Y : SSet.{u}} (F : B ⊗ Δ[1] ⟶ X) (q : X ⟶ Y) (b : B _⦋0⦌) :
     cylinderEdge (F ≫ q) b = q.app _ (cylinderEdge F b) := by
   simp only [cylinderEdge, ← Category.assoc, SSet.yonedaEquiv_comp]
 
+/-- The vertex edge of a cylinder starts at the value of its initial end. -/
 theorem cylinderEdge_src {B : SSet.{u}} (F : B ⊗ Δ[1] ⟶ X) (b : B _⦋0⦌) :
     X.δ 1 (cylinderEdge F b) = (ι₀ ≫ F).app _ b := by
   have h : stdSimplex.δ (1 : Fin 2) ≫ lift (SSet.const b) (𝟙 _) = SSet.const b ≫ ι₀ := by
@@ -385,6 +389,7 @@ theorem cylinderEdge_src {B : SSet.{u}} (F : B ⊗ Δ[1] ⟶ X) (b : B _⦋0⦌)
   rw [cylinderEdge, ← stdSimplex.yonedaEquiv_δ_comp, ← Category.assoc, h, Category.assoc,
     SSet.yonedaEquiv_comp, SSet.yonedaEquiv_const]
 
+/-- The vertex edge of a cylinder ends at the value of its final end. -/
 theorem cylinderEdge_tgt {B : SSet.{u}} (F : B ⊗ Δ[1] ⟶ X) (b : B _⦋0⦌) :
     X.δ 0 (cylinderEdge F b) = (ι₁ ≫ F).app _ b := by
   have h : stdSimplex.δ (0 : Fin 2) ≫ lift (SSet.const b) (𝟙 _) = SSet.const b ≫ ι₁ := by
@@ -791,6 +796,7 @@ private theorem IsMinimalQuasicategory.eq_of_common_source {C : SSet.{u}}
 
 /-! ### Natural equivalences -/
 
+/-- Every map is naturally equivalent to itself through the constant cylinder. -/
 theorem NaturallyEquivalent.refl {C D : SSet.{u}} (f : C ⟶ D) : NaturallyEquivalent f f :=
   ⟨fst _ _ ≫ f, ι₀_fst_assoc _ _, ι₁_fst_assoc _ _, nonempty_invStruct_cylinderEdge_fst f⟩
 
@@ -986,8 +992,9 @@ theorem IsFiberEquivalence.app_δ_one_eq {p : X ⟶ S} {e : X _⦋1⦌} (h : IsF
       ← op_comp, Subsingleton.elim (SimplexCategory.δ i ≫ _) (𝟙 _), op_id, S.map_id_apply]
   rw [key, key]
 
-/-- Over a standard simplex every homotopy relative to `A` between maps with the same image is
-compatible with the projection: the two forms of homotopy agree. -/
+/-- Over a standard simplex, a homotopy relative to `A` over the point is already a homotopy
+relative to `A` over `Δⁿ`: its vertex edges are invertible, so both ends of each lie over one
+vertex, and maps into `Δⁿ` are determined by their vertices. -/
 theorem isHomotopicRelOver_stdSimplex_iff {A B : SSet.{u}} {n : ℕ} (p : X ⟶ Δ[n])
     (i : A ⟶ B) (u : A ⟶ X) (f f' : B ⟶ X) :
     IsHomotopicRelOver p i u (f ≫ p) f f' ↔
