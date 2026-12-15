@@ -3,6 +3,7 @@ module
 public import HigherToposTheory.Chapter2.NerveInnerFibrations
 public import Mathlib.AlgebraicTopology.SimplicialSet.HornColimits
 
+import HigherToposTheory.Chapter2.NerveSimplices
 import Mathlib.AlgebraicTopology.SimplicialSet.Monoidal
 
 /-!
@@ -86,22 +87,16 @@ section Nerve
 
 variable {C D : Type u} [Category.{v} C] [Category.{v} D]
 
-private def nervePoint : C ≃ ((Δ[0] : SSet.{max u v}) ⟶ nerve C) :=
-  nerveEquiv.symm.trans (SSet.yonedaEquiv (X := nerve C) (n := ⦋0⦌)).symm
+open NerveSimplices
 
 private def nerveArrow : ComposableArrows C 1 ≃ ((Δ[1] : SSet.{max u v}) ⟶ nerve C) :=
   (SSet.yonedaEquiv (X := nerve C) (n := ⦋1⦌)).symm
 
 private theorem nerveArrow_source (s : ComposableArrows C 1) :
-    SSet.stdSimplex.δ (1 : Fin 2) ≫ nerveArrow s = nervePoint (s.obj 0) :=
+    SSet.stdSimplex.δ (1 : Fin 2) ≫ nerveArrow s = point (s.obj 0) :=
   (SSet.stdSimplex.δ_comp_yonedaEquiv_symm (X := nerve C) (n := 0) s 1).trans
     (congrArg (SSet.yonedaEquiv (X := nerve C) (n := ⦋0⦌)).symm
       (ComposableArrows.ext₀ rfl))
-
-private theorem nervePoint_map (F : C ⥤ D) (x : C) :
-    nervePoint x ≫ nerveMap F = nervePoint (F.obj x) :=
-  (SSet.yonedaEquiv_symm_comp (nerveEquiv.symm x) (nerveMap F)).trans
-    (congrArg (SSet.yonedaEquiv (X := nerve D) (n := ⦋0⦌)).symm (nerveMap_app_mk₀ F x))
 
 private theorem nerveArrow_map (F : C ⥤ D) (s : ComposableArrows C 1) :
     nerveArrow s ≫ nerveMap F = nerveArrow (s ⋙ F) :=
@@ -113,12 +108,12 @@ private theorem lifting_sourceCoface_iff (F : C ⥤ D) :
         ∃ t : ComposableArrows C 1, t.obj 0 = x ∧ t ⋙ F = s := by
   constructor
   · intro h x s hx
-    have sq : CommSq (nervePoint x) (SSet.stdSimplex.δ (1 : Fin 2)) (nerveMap F)
+    have sq : CommSq (point x) (SSet.stdSimplex.δ (1 : Fin 2)) (nerveMap F)
         (nerveArrow s) :=
-      ⟨by rw [nervePoint_map, nerveArrow_source, hx]⟩
+      ⟨by rw [point_map, nerveArrow_source, hx]⟩
     let t := nerveArrow.symm sq.lift
     have ht : nerveArrow t = sq.lift := nerveArrow.apply_symm_apply _
-    refine ⟨t, nervePoint.injective ?_, nerveArrow.injective ?_⟩
+    refine ⟨t, point_injective ?_, nerveArrow.injective ?_⟩
     · rw [← nerveArrow_source, ht]
       exact sq.fac_left
     · rw [← nerveArrow_map, ht]
@@ -126,12 +121,12 @@ private theorem lifting_sourceCoface_iff (F : C ⥤ D) :
   · intro h
     constructor
     intro top bottom sq
-    let x := nervePoint.symm top
+    let x := pointEquiv.symm top
     let s := nerveArrow.symm bottom
-    have hx : nervePoint x = top := nervePoint.apply_symm_apply _
+    have hx : point x = top := pointEquiv.apply_symm_apply _
     have hs : nerveArrow s = bottom := nerveArrow.apply_symm_apply _
-    have hsource : s.obj 0 = F.obj x := nervePoint.injective (by
-      rw [← nerveArrow_source, hs, ← nervePoint_map, hx]
+    have hsource : s.obj 0 = F.obj x := point_injective (by
+      rw [← nerveArrow_source, hs, ← point_map, hx]
       exact sq.w.symm)
     obtain ⟨t, htx, hts⟩ := h x s hsource
     exact CommSq.HasLift.mk' ⟨nerveArrow t,
