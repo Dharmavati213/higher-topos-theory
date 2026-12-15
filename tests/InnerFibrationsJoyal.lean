@@ -6,10 +6,10 @@ Witnesses for HTT Proposition 2.3.1.5, Proposition 2.3.2.1 and Corollaries
 `lake env lean -DwarningAsError=true tests/InnerFibrationsJoyal.lean`
 after building the Book.
 
-* Every map from a quasicategory into a nerve is an inner fibration. This
-  recovers the earlier theorem for nerves of functors.
+* Every map from a quasicategory into a nerve or into `Δ¹` is an inner
+  fibration. This recovers the earlier theorem for nerves of functors.
 * The middle horn `Λ²₁` is not a quasicategory. So no map from it into any
-  nerve is an inner fibration, and its restriction map
+  nerve or into `Δ¹` is an inner fibration, and its restriction map
   `Fun(Δ², Λ²₁) ⟶ Fun(Λ²₁, Λ²₁)` is not a trivial Kan fibration.
 * The restriction map of Corollary 2.3.2.2 for a nerve is a trivial Kan
   fibration, and Corollary 2.3.2.5 applies to the nerve of a functor.
@@ -59,6 +59,14 @@ theorem middleHorn_not_quasicategory : ¬ Quasicategory (Λ[2, 1] : SSet.{u}) :=
 example (C : Type u) [Category.{u} C] (p : (Λ[2, 1] : SSet.{u}) ⟶ nerve C) :
     ¬ InnerFibration p :=
   fun h => middleHorn_not_quasicategory ((innerFibration_nerve_iff_quasicategory p).1 h)
+
+-- Maps into `Δ[1]`, which Mathlib's `stdSimplex.isoNerve` identifies with a nerve.
+example (C : Type u) [Category.{u} C] (p : nerve C ⟶ Δ[1]) : InnerFibration p :=
+  (innerFibration_iff_quasicategory_of_iso_nerve (stdSimplex.isoNerve.{u} 1) p).2 inferInstance
+
+example (p : (Λ[2, 1] : SSet.{u}) ⟶ Δ[1]) : ¬ InnerFibration p := fun h =>
+  middleHorn_not_quasicategory
+    ((innerFibration_iff_quasicategory_of_iso_nerve (stdSimplex.isoNerve.{u} 1) p).1 h)
 
 /-! ### Proposition 2.3.2.1 -/
 

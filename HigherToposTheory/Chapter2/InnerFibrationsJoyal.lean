@@ -8,7 +8,6 @@ public import Mathlib.AlgebraicTopology.SimplicialSet.PushoutProduct
 
 import LeanFormalizations.Quasicategories.InnerAnodyneRestriction
 import Mathlib.AlgebraicTopology.SimplicialSet.CategoryWithFibrations
-import Mathlib.AlgebraicTopology.SimplicialSet.Presentable
 import Mathlib.CategoryTheory.LiftingProperties.PushoutProduct
 import Mathlib.CategoryTheory.Monoidal.Closed.Braided
 
@@ -70,6 +69,14 @@ theorem innerFibration_nerve_iff_quasicategory {C : Type u} [Category.{v} C]
       (existsUnique_innerHornFiller_of_iso_nerve (Iso.refl _) h₀ hₙ (top ≫ p)).unique
         (by rw [← Category.assoc, ← hg]) sq.w.symm
     exact CommSq.HasLift.mk' ⟨g, hg.symm, image⟩
+
+/-- The same criterion over any simplicial set isomorphic to the nerve of an
+ordinary category. -/
+theorem innerFibration_iff_quasicategory_of_iso_nerve {C : Type u} [Category.{v} C]
+    {X Y : SSet.{max u v}} (e : Y ≅ nerve C) (p : X ⟶ Y) :
+    InnerFibration p ↔ Quasicategory X := by
+  rw [← innerFibration_nerve_iff_quasicategory (p ≫ e.hom), innerFibration_iff,
+    innerFibration_iff, innerFibrations.cancel_right_of_respectsIso]
 
 /-! ### Proposition 2.3.2.1 -/
 
@@ -311,17 +318,12 @@ theorem innerFibrations_eq_rlp_relativeInnerPrismInclusions :
     exact (HasLiftingProperty.iff_of_arrow_iso_left e p).2
       (h _ ⟨(⟨B, F⟩ : Σ X : SSet.{u}, X.Subcomplex)⟩)
 
-attribute [local instance] Cardinal.fact_isRegular_aleph0 Cardinal.orderBotAleph0OrdToType
-
 private theorem hasSmallObjectArgument_innerPrismInclusions :
     HasSmallObjectArgument.{u} innerPrismInclusions.{u} := by
   have : IsSmall.{u} innerPrismInclusions.{u} := isSmall_ofHoms _
-  have presentableDomains :
-      IsCardinalForSmallObjectArgument innerPrismInclusions.{u} Cardinal.aleph0.{u} :=
-    { preservesColimit {A B X Y} f hf _ _ := by
-        obtain ⟨m⟩ := hf
-        infer_instance }
-  exact ⟨.aleph0, inferInstance, inferInstance, presentableDomains⟩
+  apply hasSmallObjectArgument_of_finite_domains
+  rintro _ _ _ ⟨m⟩
+  infer_instance
 
 /-- The inner prism inclusions generate the inner anodyne maps: these are the
 retracts of transfinite compositions of pushouts of coproducts of inner prism
