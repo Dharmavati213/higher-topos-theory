@@ -19,7 +19,8 @@ with a subcomplex `T ⊆ Δᵐ`. Proposition 2.1.2.6 takes `T = {0} ⊆ Δ¹` an
 Proposition 2.3.2.1 takes `T = Λ²₁ ⊆ Δ²`. In both cases the section and the
 retraction come from order-preserving maps `[n] → [n] × [m]` and
 `[n] × [m] → [n]`. This file builds them for an arbitrary `T` and turns a
-compatible pair into a `RetractArrow`.
+compatible pair into a `RetractArrow`. It also defines the vertex map
+`leftHornFold` of the retraction for the left horns in Proposition 2.1.2.6.
 
 Both propositions also compare lifting against the prisms
 `(∂Δᵏ × Y) ∪ (Δᵏ × T)` for all `k` with lifting against `f □ (T ⊆ Y)` for all
@@ -39,10 +40,10 @@ universe u
 
 namespace HigherToposTheory.HornPrism
 
-/-- The map `Δⁿ × Δᵐ ⟶ Δⁿ` induced by an order-preserving map
-`[n] × [m] → [n]` on vertices. -/
-@[expose] def retraction {n m : ℕ} (φ : Fin (n + 1) × Fin (m + 1) →o Fin (n + 1)) :
-    (Δ[n] ⊗ Δ[m] : SSet.{u}) ⟶ Δ[n] where
+/-- The map `Δⁿ × Δᵐ ⟶ Δᵏ` induced by an order-preserving map
+`[n] × [m] → [k]` on vertices. The horn retractions take `k = n`. -/
+@[expose] def retraction {n m k : ℕ} (φ : Fin (n + 1) × Fin (m + 1) →o Fin (k + 1)) :
+    (Δ[n] ⊗ Δ[m] : SSet.{u}) ⟶ Δ[k] where
   app d := ↾fun x =>
     stdSimplex.objMk (φ.comp (prodStdSimplex.objEquiv (n := d.unop.len) x))
   naturality := by
@@ -50,7 +51,7 @@ namespace HigherToposTheory.HornPrism
     ext x j
     rfl
 
-theorem retraction_app {n m d : ℕ} (φ : Fin (n + 1) × Fin (m + 1) →o Fin (n + 1))
+theorem retraction_app {n m k d : ℕ} (φ : Fin (n + 1) × Fin (m + 1) →o Fin (k + 1))
     (x : (Δ[n] ⊗ Δ[m] : SSet.{u}) _⦋d⦌) (j : Fin (d + 1)) :
     ((retraction φ).app _ x) j = φ (x.1 j, x.2 j) := rfl
 
@@ -86,6 +87,36 @@ theorem section_retraction {n m : ℕ} {φ : Fin (n + 1) × Fin (m + 1) →o Fin
   apply stdSimplex.ext
   intro j
   exact h (x j)
+
+/-- The vertex map of the retraction `Δⁿ⁺¹ × Δ¹ ⟶ Δⁿ⁺¹` for the left horn
+`Λⁿ⁺¹ᵢ` in the proof of HTT Proposition 2.1.2.6: it sends `(i + 1, 0)` to `i`
+and every other `(a, t)` to `a`. -/
+@[expose] def leftHornFold {n : ℕ} (i : Fin (n + 1)) : Fin (n + 2) × Fin 2 →o Fin (n + 2) where
+  toFun a := if a.2 = 0 ∧ a.1 = i.succ then i.castSucc else a.1
+  monotone' a b hab := by
+    dsimp only
+    split_ifs with ha hb hb
+    · exact le_rfl
+    · exact i.castSucc_le_succ.trans (by rw [← ha.2]; exact hab.1)
+    · obtain ⟨hb₂, hb₁⟩ := hb
+      have ha₂ : a.2 = 0 := le_antisymm (hb₂ ▸ hab.2) (Fin.zero_le _)
+      have ha₁ : a.1 ≠ i.succ := fun h => ha ⟨ha₂, h⟩
+      have hle : a.1 ≤ i.succ := hb₁ ▸ hab.1
+      rw [Fin.le_def] at hle ⊢
+      rw [Ne, Fin.ext_iff] at ha₁
+      simp only [Fin.val_succ, Fin.val_castSucc] at hle ha₁ ⊢
+      omega
+    · exact hab.1
+
+theorem leftHornFold_apply {n : ℕ} (i : Fin (n + 1)) (a : Fin (n + 2) × Fin 2) :
+    leftHornFold i a = if a.2 = 0 ∧ a.1 = i.succ then i.castSucc else a.1 := rfl
+
+/-- The section `Δⁿ⁺¹ ≅ Δⁿ⁺¹ × {1} ⊆ Δⁿ⁺¹ × Δ¹` at the terminal endpoint is a
+section of the retraction for `Λⁿ⁺¹ᵢ`. -/
+theorem section_retraction_leftHornFold {n : ℕ} (i : Fin (n + 1)) :
+    section_.{u} (OrderHom.const (Fin (n + 2)) (1 : Fin 2)) ≫
+      retraction (leftHornFold i) = 𝟙 _ :=
+  section_retraction fun a => by simp [leftHornFold_apply]
 
 /-- A map `X ⟶ X × Y` over `X` carries a subcomplex `A ⊆ X` into
 `(A × Y) ∪ (X × T)`. -/

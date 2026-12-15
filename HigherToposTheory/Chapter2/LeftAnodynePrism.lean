@@ -2,10 +2,7 @@ module
 
 public import HigherToposTheory.Chapter2.HornPrismRetracts
 public import HigherToposTheory.Chapter2.NerveLeftFibrations
-public import Mathlib.AlgebraicTopology.SimplicialSet.ProdStdSimplex
-public import Mathlib.AlgebraicTopology.SimplicialSet.PushoutProduct
 
-import Mathlib.AlgebraicTopology.SimplicialSet.SubcomplexColimits
 import Mathlib.CategoryTheory.LiftingProperties.Limits
 
 /-!
@@ -440,36 +437,6 @@ private theorem prism_lifts_of_isLeftFibration {X Y : SSet.{u}} {p : X ⟶ Y}
       le_sup_left) ≫ (prismStage m (m + 1 - (m + 1))).ι) p from inferInstance)
 
 namespace HornPrism
-
-/-- The vertex map of the retraction `Δⁿ⁺¹ × Δ¹ ⟶ Δⁿ⁺¹` for the left horn
-`Λⁿ⁺¹ᵢ` in the proof of HTT Proposition 2.1.2.6: it sends `(i + 1, 0)` to `i`
-and every other `(a, t)` to `a`. -/
-@[expose] def leftHornFold {n : ℕ} (i : Fin (n + 1)) : Fin (n + 2) × Fin 2 →o Fin (n + 2) where
-  toFun a := if a.2 = 0 ∧ a.1 = i.succ then i.castSucc else a.1
-  monotone' a b hab := by
-    dsimp only
-    split_ifs with ha hb hb
-    · exact le_rfl
-    · exact i.castSucc_le_succ.trans (by rw [← ha.2]; exact hab.1)
-    · obtain ⟨hb₂, hb₁⟩ := hb
-      have ha₂ : a.2 = 0 := le_antisymm (hb₂ ▸ hab.2) (Fin.zero_le _)
-      have ha₁ : a.1 ≠ i.succ := fun h => ha ⟨ha₂, h⟩
-      have hle : a.1 ≤ i.succ := hb₁ ▸ hab.1
-      rw [Fin.le_def] at hle ⊢
-      rw [Ne, Fin.ext_iff] at ha₁
-      simp only [Fin.val_succ, Fin.val_castSucc] at hle ha₁ ⊢
-      omega
-    · exact hab.1
-
-theorem leftHornFold_apply {n : ℕ} (i : Fin (n + 1)) (a : Fin (n + 2) × Fin 2) :
-    leftHornFold i a = if a.2 = 0 ∧ a.1 = i.succ then i.castSucc else a.1 := rfl
-
-/-- The section `Δⁿ⁺¹ ≅ Δⁿ⁺¹ × {1} ⊆ Δⁿ⁺¹ × Δ¹` at the terminal endpoint is a
-section of the retraction for `Λⁿ⁺¹ᵢ`. -/
-theorem section_retraction_leftHornFold {n : ℕ} (i : Fin (n + 1)) :
-    section_.{u} (OrderHom.const (Fin (n + 2)) (1 : Fin 2)) ≫
-      retraction (leftHornFold i) = 𝟙 _ :=
-  section_retraction fun a => by simp [leftHornFold_apply]
 
 /-- The retraction carries `(Λⁿ⁺¹ᵢ × Δ¹) ∪ (Δⁿ⁺¹ × {0})` into `Λⁿ⁺¹ᵢ`. -/
 theorem range_retraction_leftHornFold_le {n : ℕ} (i : Fin (n + 1)) :

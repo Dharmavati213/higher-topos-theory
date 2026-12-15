@@ -323,7 +323,7 @@ private theorem hasLift_initialPrism_of_isCocartesianEdge {Y S : SSet.{u}} (p : 
 
 /- The maps `j` and `r` of the proof of HTT Proposition 2.1.2.6 for the horn `Λⁿ₀` are
 `HornPrism.section_ (OrderHom.const _ 1)` and `HornPrism.retraction (HornPrism.leftHornFold 0)`,
-from `Chapter2/HornPrismRetracts.lean` and `Chapter2/LeftAnodynePrism.lean`. -/
+from `Chapter2/HornPrismRetracts.lean`. -/
 
 /-- The face `K = Δ^{1,…,n}` of the prism: `δ 0 × Δ¹ : Δⁿ⁻¹ × Δ¹ ⟶ Δⁿ × Δ¹`. -/
 private abbrev prismFace (N : ℕ) : (Δ[N + 1] ⊗ Δ[1] : SSet.{u}) ⟶ Δ[N + 2] ⊗ Δ[1] :=

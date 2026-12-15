@@ -8,9 +8,7 @@ public import Mathlib.AlgebraicTopology.SimplicialSet.PushoutProduct
 
 import HigherToposTheory.Chapter2.HornPrismRetracts
 import LeanFormalizations.Quasicategories.InnerAnodyneRestriction
-import Mathlib.AlgebraicTopology.SimplicialSet.CategoryWithFibrations
 import Mathlib.CategoryTheory.LiftingProperties.PushoutProduct
-import Mathlib.CategoryTheory.Monoidal.Closed.Braided
 
 /-!
 
