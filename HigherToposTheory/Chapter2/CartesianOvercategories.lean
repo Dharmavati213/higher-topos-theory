@@ -67,7 +67,10 @@ noncomputable section
 
 /-- The map `C_{/q} ⟶ C ×_D D_{/pq}` induced by the projection and by `p`. It is the
 overcategory comparison of the dual of HTT Proposition 2.1.2.1 for the empty subdiagram of `K`,
-with `C_{/∅}` and `D_{/∅}` identified with `C` and `D`. -/
+with `C_{/∅}` and `D_{/∅}` identified with `C` and `D`. It differs from
+`relativeSimplicialOvercategoryProjection` in `CartesianMappingFibers`, which projects the target
+of the general relative overcategory comparison to the ambient simplicial set: the map here is
+itself a comparison map, not a projection out of its target. -/
 def simplicialOvercategoryRelativeProjection {K C D : SSet.{u}} (q : K ⟶ C) (p : C ⟶ D) :
     simplicialOvercategory q ⟶ pullback p (simplicialOvercategoryProjection (q ≫ p)) :=
   pullback.lift (simplicialOvercategoryProjection q) (simplicialOvercategoryPostcomp q p)
@@ -134,22 +137,16 @@ theorem isRightFibration_simplicialOvercategoryRelativeProjection {K C D : SSet.
       (simplicialOvercategoryRelativeProjectionIsoShared q p)).2
       (LeanFormalizations.Quasicategories.rightFibrations_leftJoinExtensionsRelativeProjection q p))
 
-/-- A right fibration is an inner fibration. -/
-private theorem innerFibration_of_isRightFibration {X Y : SSet.{u}} {f : X ⟶ Y}
-    (hf : IsRightFibration f) : InnerFibration f :=
-  ⟨by
-    rintro _ _ _ @⟨n, i, hi, _⟩
-    exact hf (n + 1) i hi⟩
-
 /-- By the dual of HTT Proposition 2.1.2.1, for an inner fibration `p` the induced map
 `p' : C_{/q} ⟶ D_{/pq}` is an inner fibration. It is the right fibration
 `C_{/q} ⟶ C ×_D D_{/pq}` followed by a base change of `p`. -/
 instance innerFibration_simplicialOvercategoryPostcomp {K C D : SSet.{u}} (q : K ⟶ C)
     (p : C ⟶ D) [InnerFibration p] : InnerFibration (simplicialOvercategoryPostcomp q p) := by
-  have := innerFibration_of_isRightFibration
-    (isRightFibration_simplicialOvercategoryRelativeProjection q p)
   rw [← simplicialOvercategoryRelativeProjection_snd, innerFibration_iff]
-  exact innerFibrations.comp_mem _ _ ((innerFibration_iff _).1 this)
+  exact innerFibrations.comp_mem _ _
+    (LeanFormalizations.Quasicategories.rightFibrations_le_innerFibrations _
+      ((isRightFibration_iff_rightFibrations _).1
+        (isRightFibration_simplicialOvercategoryRelativeProjection q p)))
     ((innerFibration_iff _).1 inferInstance)
 
 /-! ### Cartesian edges detected by a map of Cartesian fibrations -/
