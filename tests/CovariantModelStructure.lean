@@ -1,4 +1,5 @@
 import HigherToposTheory
+import LeanFormalizations.Quasicategories.StraighteningFactor
 
 /-!
 Witnesses for HTT Definition 2.1.4.2, Remark 2.1.4.3, Example 2.1.4.4,
@@ -33,7 +34,7 @@ example {X S : SSet.{u}} (f : X ⟶ S) : Mono (simplicialRelativeLeftConeBase f)
 example {X S : SSet.{u}} (f : X ⟶ S) :
     ∃! v : (simplicialRelativeLeftCone f) _⦋0⦌,
       v ∉ Set.range ((simplicialRelativeLeftConeBase f).app (op ⦋0⦌)) :=
-  existsUnique_not_mem_range_simplicialRelativeLeftConeBase f
+  existsUnique_notMem_range_simplicialRelativeLeftConeBase f
 
 /-- Over a point the left cone of the identity has a vertex from the base and the
 cone point, and they differ. -/
@@ -41,7 +42,20 @@ theorem base_ne_apex :
     (simplicialRelativeLeftConeBase (𝟙 (Δ[0] : SSet.{u}))).app (op ⦋0⦌)
         (SSet.stdSimplex.obj₀Equiv.symm 0) ≠
       simplicialRelativeLeftConeApex (𝟙 (Δ[0] : SSet.{u})) :=
-  fun h ↦ simplicialRelativeLeftConeApex_not_mem_range _ ⟨_, h⟩
+  fun h ↦ simplicialRelativeLeftConeApex_notMem_range _ ⟨_, h⟩
+
+/-- Over a point every vertex of the left cone of the identity is the base vertex
+or the cone point. -/
+theorem eq_base_or_eq_apex (v : (simplicialRelativeLeftCone (𝟙 (Δ[0] : SSet.{u}))) _⦋0⦌) :
+    v = (simplicialRelativeLeftConeBase (𝟙 (Δ[0] : SSet.{u}))).app (op ⦋0⦌)
+        (SSet.stdSimplex.obj₀Equiv.symm 0) ∨
+      v = simplicialRelativeLeftConeApex (𝟙 (Δ[0] : SSet.{u})) := by
+  by_cases hv : v ∈ Set.range
+      ((simplicialRelativeLeftConeBase (𝟙 (Δ[0] : SSet.{u}))).app (op ⦋0⦌))
+  · obtain ⟨s, rfl⟩ := hv
+    exact Or.inl (congrArg _
+      (SSet.stdSimplex.obj₀Equiv.injective (Subsingleton.elim (α := Fin 1) _ _)))
+  · exact Or.inr (eq_simplicialRelativeLeftConeApex_of_notMem_range _ hv)
 
 /-! ### Example 2.1.4.4 -/
 
@@ -66,6 +80,10 @@ example (S : SSet.{u}) :
 example {X S : SSet.{u}} (p : X ⟶ S) :
     simplicialJoin X (Δ[0] : SSet.{u}) ⟶ simplicialRelativeRightCone p :=
   simplicialRelativeJoinLeg p
+
+example {X S : SSet.{u}} (p : X ⟶ S) :
+    simplicialRelativeRightCone p = LeanFormalizations.Quasicategories.relativeRightCone p :=
+  rfl
 
 /-! ### Definition 2.1.4.5 -/
 

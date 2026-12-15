@@ -39,12 +39,12 @@ example {X S : SSet.{u}} (f : X ⟶ S) : Mono (simplicialRelativeLeftConeBase f)
 example {X S : SSet.{u}} (f : X ⟶ S) :
     simplicialRelativeLeftConeApex f ∉
       Set.range ((simplicialRelativeLeftConeBase f).app (op ⦋0⦌)) :=
-  simplicialRelativeLeftConeApex_not_mem_range f
+  simplicialRelativeLeftConeApex_notMem_range f
 
 example {X S : SSet.{u}} (f : X ⟶ S) (v : (simplicialRelativeLeftCone f) _⦋0⦌)
     (hv : v ∉ Set.range ((simplicialRelativeLeftConeBase f).app (op ⦋0⦌))) :
     v = simplicialRelativeLeftConeApex f :=
-  eq_simplicialRelativeLeftConeApex_of_not_mem_range f hv
+  eq_simplicialRelativeLeftConeApex_of_notMem_range f hv
 
 /-! Example 2.1.4.4. -/
 

@@ -153,7 +153,8 @@ def covariantEquivalences (S : SSet.{u}) : MorphismProperty (Over S) :=
   SSet.categoricalEquivalences.inverseImage (simplicialRelativeLeftConeFunctor S)
 
 /-- Covariant fibrations over `S`: maps that lift on the right against all maps
-lying in both previous classes (HTT Definition 2.1.4.5 (F)). -/
+lying in both previous classes (HTT Definition 2.1.4.5 (F), inheriting from
+`covariantEquivalences` the shared test in place of HTT Definition 1.1.5.14 in (W)). -/
 def covariantFibrations (S : SSet.{u}) : MorphismProperty (Over S) :=
   (covariantCofibrations S ⊓ covariantEquivalences S).rlp
 

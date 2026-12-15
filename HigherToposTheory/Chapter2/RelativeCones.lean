@@ -1,6 +1,9 @@
 /-
-The map of relative left cones and its functoriality adapt the relative right
-cone map in LeanFormalizations/Quasicategories/StraighteningTriangle.lean at
+The map of relative left cones and its lemmas adapt the relative right cone map
+in LeanFormalizations/Quasicategories/StraighteningTriangle.lean at
+8ee304188d38b22d3972836a7a7f75c9c4a04c41. The relative cones, their legs and
+apex follow `relativeRightCone`, `base`, `cone` and `apex` in
+LeanFormalizations/Quasicategories/StraighteningFactor.lean at
 8ee304188d38b22d3972836a7a7f75c9c4a04c41.
 Copyright (c) 2026 The lean-formalizations contributors.
 Used under Apache-2.0, see LICENSES/lean-formalizations-Apache-2.0.txt.
@@ -110,7 +113,7 @@ instance mono_simplicialRelativeLeftConeBase (f : X ⟶ S) :
   (monomorphisms SSet.{u}).of_isPushout (IsPushout.of_hasPushout _ _).flip this
 
 /-- The cone point of `C◁(f)` is not a vertex of `S`. -/
-theorem simplicialRelativeLeftConeApex_not_mem_range (f : X ⟶ S) :
+theorem simplicialRelativeLeftConeApex_notMem_range (f : X ⟶ S) :
     simplicialRelativeLeftConeApex f ∉
       Set.range ((simplicialRelativeLeftConeBase f).app (op ⦋0⦌)) := by
   rintro ⟨s, hs⟩
@@ -125,7 +128,7 @@ theorem simplicialRelativeLeftConeApex_not_mem_range (f : X ⟶ S) :
   exact endpoints_ne 0 hc.symm
 
 /-- Every vertex of `C◁(f)` outside `S` is the cone point. -/
-theorem eq_simplicialRelativeLeftConeApex_of_not_mem_range (f : X ⟶ S)
+theorem eq_simplicialRelativeLeftConeApex_of_notMem_range (f : X ⟶ S)
     {v : (simplicialRelativeLeftCone f) _⦋0⦌}
     (hv : v ∉ Set.range ((simplicialRelativeLeftConeBase f).app (op ⦋0⦌))) :
     v = simplicialRelativeLeftConeApex f := by
@@ -147,11 +150,11 @@ theorem eq_simplicialRelativeLeftConeApex_of_not_mem_range (f : X ⟶ S)
   · exact absurd ⟨s, hs⟩ hv
 
 /-- The cone point is the unique vertex of `C◁(f)` outside `S` (HTT Remark 2.1.4.3). -/
-theorem existsUnique_not_mem_range_simplicialRelativeLeftConeBase (f : X ⟶ S) :
+theorem existsUnique_notMem_range_simplicialRelativeLeftConeBase (f : X ⟶ S) :
     ∃! v : (simplicialRelativeLeftCone f) _⦋0⦌,
       v ∉ Set.range ((simplicialRelativeLeftConeBase f).app (op ⦋0⦌)) :=
-  ⟨simplicialRelativeLeftConeApex f, simplicialRelativeLeftConeApex_not_mem_range f,
-    fun _ hv ↦ eq_simplicialRelativeLeftConeApex_of_not_mem_range f hv⟩
+  ⟨simplicialRelativeLeftConeApex f, simplicialRelativeLeftConeApex_notMem_range f,
+    fun _ hv ↦ eq_simplicialRelativeLeftConeApex_of_notMem_range f hv⟩
 
 end Vertices
 
