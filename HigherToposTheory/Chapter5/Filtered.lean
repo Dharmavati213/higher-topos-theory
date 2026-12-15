@@ -61,7 +61,10 @@ def IsKappaFiltered (C : SSet.{u}) (κ : Cardinal.{v}) : Prop :=
     ∀ ⦃K : SSet.{u}⦄, HasCardinalLT K.N κ → ∀ f : K ⟶ C,
       ∃ g : simplicialRightCone K ⟶ C, simplicialRightConeDiagram.app K ≫ g = f
 
-/-- An ∞-category is filtered if it is `ω`-filtered (HTT Definition 5.3.1.7). -/
+/-- An ∞-category is filtered if it is `ω`-filtered (HTT Definition 5.3.1.7).
+
+Inside `namespace HigherToposTheory` this name shadows `CategoryTheory.IsFiltered`;
+write `CategoryTheory.IsFiltered` for filtered ordinary categories. -/
 abbrev IsFiltered (C : SSet.{u}) : Prop :=
   IsKappaFiltered C Cardinal.aleph0.{u}
 

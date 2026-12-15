@@ -26,7 +26,8 @@ The cardinal `κ : Cardinal.{v}` and the `κ`-smallness of diagram shapes are
 as in `HigherToposTheory.Chapter5.Filtered`. For a functor in `SSet.{u}` the
 test right fibrations `B' ⟶ B` range over total spaces in the same universe
 `SSet.{u}`, and the pullbacks `A ×_B B'` are the chosen pullbacks there. The
-universe `u` plays the role of the universe U(κ) of HTT §1.2.15. By the
+universe `u` is the universe U of small sets of HTT §1.2.15, or a larger
+universe containing `A` and `B`. By the
 converse implication of Proposition 5.3.2.5 the test is expected to be
 insensitive to enlarging the universe, since that converse only uses the
 point overcategories `B_{/B}`, which lie in `SSet.{u}`; it is not formalized.
@@ -122,7 +123,7 @@ theorem isKappaRightExact_of_isIso {A B : SSet.{u}} [A.Quasicategory] [B.Quasica
     (LeanFormalizations.Quasicategories.isKappaRightExact_of_isIso hκ F)
 
 /-- The overcategory `B_{/B}` of an object of an ∞-category is `κ`-filtered for
-every regular cardinal `κ`, since the identity is final (proof of HTT
+every regular cardinal `κ`, since the identity is strongly final (proof of HTT
 Proposition 5.3.2.5). -/
 theorem isKappaFiltered_simplicialOvercategory_point {B : SSet.{u}} [B.Quasicategory]
     {κ : Cardinal.{v}} (hκ : κ.IsRegular) (y : B _⦋0⦌) :
