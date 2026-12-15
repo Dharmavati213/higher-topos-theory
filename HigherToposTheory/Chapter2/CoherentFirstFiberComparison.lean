@@ -9,6 +9,7 @@ module
 
 public import HigherToposTheory.Chapter2.CoherentStraighteningAdjunction
 public import HigherToposTheory.Chapter2.PointBaseStraightening
+public import HigherToposTheory.Chapter2.RelativeCones
 import all HigherToposTheory.Chapter2.RightMappingComparison
 import all HigherToposTheory.Chapter2.RightMappingSpaces
 import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Pullbacks
@@ -320,10 +321,6 @@ theorem coherentFirstFiberComparison_comp (F : SimplicialPresheafDiagram B)
 section IdentityBase
 
 local notation "identityBase" => 𝟙 (coherentRealization.obj S)
-
-/-- The simplicial cone attached along the original map, before coherent realization. -/
-abbrev simplicialRelativeRightCone :=
-  pushout (simplicialJoinInl X (Δ[0] : SSet.{u})) p
 
 /-- The free join leg of the original simplicial relative cone. -/
 abbrev simplicialRelativeJoinLeg :

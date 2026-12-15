@@ -151,6 +151,8 @@ public import HigherToposTheory.Chapter2.RightMappingComparison
 public import HigherToposTheory.Chapter2.RightMappingStraighteningWeakEquivalences
 public import HigherToposTheory.Chapter2.RightMappingGeometricCounit
 public import HigherToposTheory.Chapter2.HFinalContractibility
+public import HigherToposTheory.Chapter2.RelativeCones
+public import HigherToposTheory.Chapter2.CovariantModelStructure
 public import HigherToposTheory.Chapter2.RightFibrationSimplexFiber
 public import HigherToposTheory.Chapter2.CoherentNerveRightMapping
 public import HigherToposTheory.Chapter2.PointBaseStraightening
