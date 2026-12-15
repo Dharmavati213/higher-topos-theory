@@ -9,9 +9,14 @@ public import Mathlib.AlgebraicTopology.SimplicialSet.StdSimplex
 Maps from `Δ[n]` to the nerve of an ordinary category for `n ≤ 3`, written through an object,
 an arrow, or a composable pair or triple of arrows, together with their faces and their images
 under `nerveMap`. They serve the horn computations for ordinary nerves in HTT Proposition
-2.1.1.3 (`NerveTriangleLifts`) and Remark 2.4.2.2 (`NerveCartesianFibrations`).
+2.1.1.3 (`NerveSourceLifts`, `NerveTriangleLifts`) and Remark 2.4.2.2
+(`NerveCartesianFibrations`).
 
 The names are generic, so they live in the namespace `HigherToposTheory.NerveSimplices`.
+The vertex `point X` equals the public `HigherToposTheory.nervePoint X` of
+`Chapter1/SliceNerve.lean` by `rfl` at default transparency. This module depends only on
+Mathlib, so moving it to a chapter-neutral location would let Chapter 1 (`SliceNerve`,
+`NerveOuterHorns`) reuse it.
 -/
 
 @[expose] public section

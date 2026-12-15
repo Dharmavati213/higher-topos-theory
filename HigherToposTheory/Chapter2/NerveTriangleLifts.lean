@@ -57,26 +57,18 @@ private theorem hornOfEdges_second {x y z : C} (f : x ⟶ y) (g : x ⟶ z) :
 
 private theorem horn_exists (top : (Λ[2, 0] : SSet.{max u v}) ⟶ nerve C) :
     ∃ (x y z : C) (f : x ⟶ y) (g : x ⟶ z), hornOfEdges f g = top := by
-  obtain ⟨f, hf⟩ := edgeEquiv.surjective (ι₀₁ ≫ top)
-  obtain ⟨g, hg⟩ := edgeEquiv.surjective (ι₀₂ ≫ top)
-  cases f with
-  | mk x y f =>
-    cases g with
-    | mk x' z g =>
-      change x ⟶ y at f
-      change x' ⟶ z at g
-      change edge f = ι₀₁ ≫ top at hf
-      change edge g = ι₀₂ ≫ top at hg
-      have hsource : x = x' := point_injective (by
-        calc
-          point x = SSet.stdSimplex.δ (1 : Fin 2) ≫ (ι₀₁ ≫ top) := by
-            rw [← hf, edge_source]
-          _ = SSet.stdSimplex.δ (1 : Fin 2) ≫ (ι₀₂ ≫ top) := by
-            rw [← Category.assoc, ← Category.assoc, isPushout.w]
-          _ = point x' := by rw [← hg, edge_source])
-      subst x'
-      exact ⟨x, y, z, f, g, isPushout.hom_ext
-        ((hornOfEdges_first f g).trans hf) ((hornOfEdges_second f g).trans hg)⟩
+  obtain ⟨x, y, f, hf⟩ := edge_exists (ι₀₁ ≫ top)
+  obtain ⟨x', z, g, hg⟩ := edge_exists (ι₀₂ ≫ top)
+  have hsource : x = x' := point_injective (by
+    calc
+      point x = SSet.stdSimplex.δ (1 : Fin 2) ≫ (ι₀₁ ≫ top) := by
+        rw [← hf, edge_source]
+      _ = SSet.stdSimplex.δ (1 : Fin 2) ≫ (ι₀₂ ≫ top) := by
+        rw [← Category.assoc, ← Category.assoc, isPushout.w]
+      _ = point x' := by rw [← hg, edge_source])
+  subst x'
+  exact ⟨x, y, z, f, g, isPushout.hom_ext
+    ((hornOfEdges_first f g).trans hf) ((hornOfEdges_second f g).trans hg)⟩
 
 /-- The degree-two left horn test for an ordinary nerve map is the existence
 of an edge with prescribed composite and image (HTT Proposition 2.1.1.3). -/
@@ -93,12 +85,10 @@ theorem nerveMap_lifting_leftTwoHorn_iff (F : C ⥤ D) :
         (by simp only [← Category.assoc, hornOfEdges_second, horn_face02, edge_map,
           triangle_face02, hh])⟩
     obtain ⟨a, b, c, p, q, ht⟩ := triangle_exists sq.lift
-    have h01 : Arrow.mk p = Arrow.mk f := edgeEquiv.injective (by
-      change edge p = edge f
+    have h01 : Arrow.mk p = Arrow.mk f := arrow_eq_of_edge_eq (by
       rw [← triangle_face01 p q, ht, ← horn_face01, Category.assoc, sq.fac_left,
         hornOfEdges_first])
-    have h02 : Arrow.mk (p ≫ q) = Arrow.mk g := edgeEquiv.injective (by
-      change edge (p ≫ q) = edge g
+    have h02 : Arrow.mk (p ≫ q) = Arrow.mk g := arrow_eq_of_edge_eq (by
       rw [← triangle_face02 p q, ht, ← horn_face02, Category.assoc, sq.fac_left,
         hornOfEdges_second])
     have ha : a = x := congrArg Arrow.left h01
@@ -109,8 +99,7 @@ theorem nerveMap_lifting_leftTwoHorn_iff (F : C ⥤ D) :
     subst c
     have hp : p = f := (Arrow.mk_inj _ _).mp h01
     subst p
-    have h12 : Arrow.mk (F.map q) = Arrow.mk h := edgeEquiv.injective (by
-      change edge (F.map q) = edge h
+    have h12 : Arrow.mk (F.map q) = Arrow.mk h := arrow_eq_of_edge_eq (by
       rw [← triangle_face12 (F.map f) (F.map q), ← triangle_map F, ht, sq.fac_right,
         triangle_face12])
     exact ⟨q, (Arrow.mk_inj _ _).mp h02, (Arrow.mk_inj _ _).mp h12⟩
@@ -119,11 +108,11 @@ theorem nerveMap_lifting_leftTwoHorn_iff (F : C ⥤ D) :
     intro top bottom sq
     obtain ⟨x, y, z, f, g, rfl⟩ := horn_exists top
     obtain ⟨a, b, c, p, q, rfl⟩ := triangle_exists bottom
-    have h01 : Arrow.mk (F.map f) = Arrow.mk p := edgeEquiv.injective (by
+    have h01 : Arrow.mk (F.map f) = Arrow.mk p := arrow_eq_of_edge_eq (by
       have h := congrArg (ι₀₁ ≫ ·) sq.w
       simpa only [← Category.assoc, hornOfEdges_first, horn_face01, edge_map,
         triangle_face01] using h)
-    have h02 : Arrow.mk (F.map g) = Arrow.mk (p ≫ q) := edgeEquiv.injective (by
+    have h02 : Arrow.mk (F.map g) = Arrow.mk (p ≫ q) := arrow_eq_of_edge_eq (by
       have h := congrArg (ι₀₂ ≫ ·) sq.w
       simpa only [← Category.assoc, hornOfEdges_second, horn_face02, edge_map,
         triangle_face02] using h)
@@ -219,17 +208,17 @@ private theorem leftThreeHorn_faces (top : (Λ[3, 0] : SSet.{max u v}) ⟶ nerve
   obtain ⟨w', y', z, p, h, h023⟩ := triangle_exists (leftThreeFace 1 ≫ top)
   obtain ⟨w'', x', z', q, k, h013⟩ := triangle_exists (leftThreeFace 2 ≫ top)
   have compatible := horn.IsCompatible.of_hom (i := (0 : Fin 4)) top
-  have e02 : Arrow.mk p = Arrow.mk (f ≫ g) := edgeEquiv.injective (by
+  have e02 : Arrow.mk p = Arrow.mk (f ≫ g) := arrow_eq_of_edge_eq (by
     have e := compatible.δ_pred_comp 1 3 (by decide) (by decide) (by decide)
     change stdSimplex.δ (2 : Fin 3) ≫ (leftThreeFace 1 ≫ top) =
       stdSimplex.δ (1 : Fin 3) ≫ (leftThreeFace 3 ≫ top) at e
     simpa only [← h023, ← h012, triangle_face01, triangle_face02] using e)
-  have e01 : Arrow.mk q = Arrow.mk f := edgeEquiv.injective (by
+  have e01 : Arrow.mk q = Arrow.mk f := arrow_eq_of_edge_eq (by
     have e := compatible.δ_pred_comp 2 3 (by decide) (by decide) (by decide)
     change stdSimplex.δ (2 : Fin 3) ≫ (leftThreeFace 2 ≫ top) =
       stdSimplex.δ (2 : Fin 3) ≫ (leftThreeFace 3 ≫ top) at e
     simpa only [← h013, ← h012, triangle_face01] using e)
-  have e03 : Arrow.mk (p ≫ h) = Arrow.mk (q ≫ k) := edgeEquiv.injective (by
+  have e03 : Arrow.mk (p ≫ h) = Arrow.mk (q ≫ k) := arrow_eq_of_edge_eq (by
     have e := compatible.δ_pred_comp 1 2 (by decide) (by decide) (by decide)
     change stdSimplex.δ (1 : Fin 3) ≫ (leftThreeFace 1 ≫ top) =
       stdSimplex.δ (1 : Fin 3) ≫ (leftThreeFace 2 ≫ top) at e
