@@ -166,6 +166,7 @@ public import HigherToposTheory.Chapter2.CartesianEdges
 public import HigherToposTheory.Chapter2.CartesianFibrations
 public import HigherToposTheory.Chapter2.CartesianMappingFibers
 public import HigherToposTheory.Chapter2.HomotopyCartesianSquares
+public import HigherToposTheory.Chapter2.Bifibrations
 public import HigherToposTheory.Chapter2.CartesianFiberSequences
 public import HigherToposTheory.Chapter2.LocallyCartesianFibrations
 public import HigherToposTheory.Chapter2.LocallyCartesianCriterion
