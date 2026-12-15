@@ -165,6 +165,7 @@ public import HigherToposTheory.Chapter2.TopologicalNerveCounit
 public import HigherToposTheory.Chapter2.CartesianEdges
 public import HigherToposTheory.Chapter2.CartesianFibrations
 public import HigherToposTheory.Chapter2.CartesianMappingFibers
+public import HigherToposTheory.Chapter2.HomotopyCartesianSquares
 public import HigherToposTheory.Chapter4.Cofinality
 public import HigherToposTheory.Chapter4.CofinalComposition
 public import HigherToposTheory.Chapter2.RightMappingSpaceFibrations

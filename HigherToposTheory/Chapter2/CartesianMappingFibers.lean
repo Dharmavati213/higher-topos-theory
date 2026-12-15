@@ -36,8 +36,9 @@ HTT states condition (2) as a homotopy Cartesian square of mapping spaces.
 The proof makes it precise as a square of strict fibers
 `C_{/f} ×_C {X} → C_{/Z} ×_C {X}` over `D_{/p(f)} ×_D {p(X)} → D_{/p(Z)} ×_D {p(X)}`.
 Its right vertical map is a Kan fibration (Lemma 2.4.4.1), so the square is
-homotopy Cartesian exactly when `φ_X` is a homotopy equivalence. We state (2)
-in this last form. The square and homotopy pullbacks are not formalized.
+homotopy Cartesian exactly when `φ_X` is a homotopy equivalence. Here we state (2)
+in this last form. The square form is proved in
+`HigherToposTheory.Chapter2.HomotopyCartesianSquares`.
 -/
 
 public section
@@ -268,7 +269,8 @@ and makes it precise as the square of strict fibers
 `C_{/f} ×_C {X} → C_{/Z} ×_C {X}` over `D_{/p(f)} ×_D {p(X)} → D_{/p(Z)} ×_D {p(X)}`.
 Because the right vertical map is a Kan fibration (Lemma 2.4.4.1), the homotopy
 pullback of its cospan is the strict pullback `(C_{/Z} ×_{D_{/p(Z)}} D_{/p(f)}) ×_C {X}`,
-and (2) becomes the condition stated here. That reduction is not formalized. The
+and (2) becomes the condition stated here. That reduction and the square form are proved in
+`isPCartesianEdge_iff_isHomotopyCartesian_cartesianEdgeFiberSquare`. The
 source of `p` is a quasicategory because `p` is an inner fibration into a
 quasicategory, so we only assume that `D` is one. -/
 theorem isPCartesianEdge_iff_hasSimplicialHomotopyInverse_cartesianEdgeFiberComparison
