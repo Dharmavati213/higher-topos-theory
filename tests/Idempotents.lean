@@ -48,6 +48,28 @@ example : SSet.yonedaEquiv retractSimplex.{u} ∈ Ret.{u}.obj (op ⦋2⦌) ∧
     intro h
     exact X_ne_Y (h 0).symm
 
+-- `Ret` is the quotient of `Δ²` that collapses the long edge to the vertex `Y`.
+example : IsPushout (SSet.stdSimplex.isTerminalObj₀.from (Δ[1] : SSet.{u}))
+    (SSet.stdSimplex.δ (1 : Fin 3)) retVertexY retractSimplexToRet :=
+  isPushout_ret
+
+-- Hence a map out of `Ret` is determined by its composite with `σ`, even though the
+-- vertex `Y` is a separate leg of the pushout.
+example {Z : SSet.{u}} (f g : (Ret.{u} : SSet.{u}) ⟶ Z)
+    (h : retractSimplexToRet ≫ f = retractSimplexToRet ≫ g) : f = g := by
+  have hY : retVertexY.{u} =
+      SSet.stdSimplex.δ (1 : Fin 2) ≫ SSet.stdSimplex.δ (1 : Fin 3) ≫ retractSimplexToRet := by
+    rw [← retVertexY_w, ← Category.assoc,
+      SSet.stdSimplex.isTerminalObj₀.hom_ext (SSet.stdSimplex.δ 1 ≫ _) (𝟙 _), Category.id_comp]
+  apply isPushout_ret.hom_ext
+  · simp only [hY, Category.assoc, h]
+  · exact h
+
+-- `Idem` is the Book full subcategory of `Idem⁺` on `X` (HTT §1.2.11).
+example : SSet.Subcomplex.range idemToIdemPlus.{u} =
+    fullSubcategory IdemPlus.{u} (fun o ↦ o = SSet.HomotopyCategory.mk (nerveVertex X)) :=
+  range_idemToIdemPlus_eq_fullSubcategory
+
 /-! ### Lemmas 4.4.5.9 and 4.4.5.10 -/
 
 /-- The edge of `Idem` classifying `e`. -/

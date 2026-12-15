@@ -1,5 +1,6 @@
 module
 
+public import HigherToposTheory.Chapter1.FullSubcategory
 public import HigherToposTheory.Chapter1.SimplicialCones
 public import HigherToposTheory.Chapter4.QuillenTheoremA
 public import LeanFormalizations.Quasicategories.IdempotentNerveCone
@@ -24,8 +25,13 @@ The simplicial set `Idem` is the shared `LeanFormalizations.Quasicategories.Idem
 the nerve of the one-object category whose endomorphisms are `1` and `e` with
 `e * e = e`. It is the classifying space of Remark 4.4.5.3. The nerve of the
 inclusion of this category into `R` at `X` is injective, and its image consists
-of the simplices of `Idem⁺` all of whose vertices are `X`. So `Idem` is the full
+of the simplices of `Idem⁺` all of whose vertices are `X`. This image is the Book
+full subcategory of HTT §1.2.11 on the object `X`. So `Idem` is the full
 subcategory of `Idem⁺` spanned by `X`, as in Definition 4.4.5.2.
+
+The 2-simplex `σ` classifies `Y ⟶ X ⟶ Y`, and `Ret` is its image. Collapsing the
+long edge `Δ^{0,2}` of `Δ²` to a point gives `Ret`: the square formed by `σ` and the
+vertex `Y` is a pushout, as asserted in the definition.
 
 Lemma 4.4.5.9 is the shared retraction of the right cone, stated with the Book
 right cone of Notation 1.2.8.4. For Lemma 4.4.5.10 we do not use the final
@@ -199,6 +205,21 @@ open WalkingRetract
 -- so it is opened only after `WalkingRetract` is declared.
 open scoped Simplicial CategoryTheory.Prod
 
+section
+
+variable {C : Type} [Category.{u} C]
+
+/-- The vertex of the nerve `N(C)` at an object `c`. -/
+def nerveVertex (c : C) : (nerve C) _⦋0⦌ := nerveEquiv.symm c
+
+@[simp]
+theorem nerveEquiv_nerveVertex (c : C) : nerveEquiv (nerveVertex c) = c := rfl
+
+theorem nerveVertex_surjective : Function.Surjective (nerveVertex : C → (nerve C) _⦋0⦌) :=
+  nerveEquiv.symm.surjective
+
+end
+
 /-- The simplicial set `Idem⁺` of HTT Definition 4.4.5.2, the nerve of `R`. -/
 abbrev IdemPlus : SSet.{u} := nerve WalkingRetract
 
@@ -254,6 +275,26 @@ theorem mem_range_idemToIdemPlus_iff {n : ℕ} (s : IdemPlus.{u} _⦋n⦌) :
   · intro h
     exact ⟨idemChainOfX s h, (idemChainOfX_comp s h :)⟩
 
+/-- `Idem` is the full subcategory of `Idem⁺` spanned by `X` in the sense of HTT §1.2.11:
+the image of `Idem ⊆ Idem⁺` is the Book full subcategory on the object `X` of the
+homotopy category. -/
+theorem range_idemToIdemPlus_eq_fullSubcategory :
+    SSet.Subcomplex.range idemToIdemPlus.{u} =
+      fullSubcategory IdemPlus.{u} (fun o ↦ o = SSet.HomotopyCategory.mk (nerveVertex X)) := by
+  ext d s
+  induction d using Opposite.rec with
+  | op d =>
+  rw [mem_fullSubcategory_obj]
+  change s ∈ Set.range (idemToIdemPlus.app (op ⦋d.len⦌)) ↔ _
+  rw [mem_range_idemToIdemPlus_iff]
+  constructor
+  · intro h v
+    congr 1
+    exact nerveEquiv.injective (h _)
+  · intro h k
+    have hk := congrArg SSet.HomotopyCategory.objEquiv (h (SimplexCategory.const ⦋0⦌ d k))
+    exact congrArg (fun x : IdemPlus.{u} _⦋0⦌ ↦ nerveEquiv x) hk
+
 /-- The 2-simplex `σ : Δ² ⟶ Idem⁺` of Definition 4.4.5.2. It classifies the chain
 `Y ⟶ X ⟶ Y` of `i` and `r`, whose long edge is `r ∘ i = id_Y`. -/
 def retractSimplex : (Δ[2] : SSet.{u}) ⟶ IdemPlus.{u} :=
@@ -261,6 +302,154 @@ def retractSimplex : (Δ[2] : SSet.{u}) ⟶ IdemPlus.{u} :=
 
 /-- The simplicial subset `Ret ⊆ Idem⁺` of Definition 4.4.5.2, the image of `σ`. -/
 def Ret : IdemPlus.{u}.Subcomplex := SSet.Subcomplex.range retractSimplex
+
+/-- The objects `Y, X, Y` of the chain classified by `σ`. -/
+def retractObj : Fin 3 → WalkingRetract := ![Y, X, Y]
+
+/-- The chain `Y ⟶ X ⟶ Y` classified by `σ` has the objects `retractObj`. -/
+theorem retractChain_obj (j : Fin 3) : (ComposableArrows.mk₂ i.{u} r).obj j = retractObj j := by
+  fin_cases j <;> rfl
+
+/-- Two chains of `R` whose objects are all `Y` agree. -/
+theorem retractChain_eq_of_forall_obj_eq_Y {n : ℕ} {s t : ComposableArrows.{u, 0} WalkingRetract n}
+    (hs : ∀ k, s.obj k = Y) (ht : ∀ k, t.obj k = Y) : s = t :=
+  CategoryTheory.Functor.ext (fun k ↦ (hs k).trans (ht k).symm)
+    (fun k l f ↦ by
+      have : Subsingleton (s.obj k ⟶ s.obj l) := by rw [hs k]; infer_instance
+      exact Subsingleton.elim _ _)
+
+/-- The objects of a simplex of `Ret` are read off from the vertices of `Δ²`. -/
+theorem retractSimplex_app_obj {n : ℕ} (f : (Δ[2] : SSet.{u}) _⦋n⦌) (k : Fin (n + 1)) :
+    (retractSimplex.{u}.app (op ⦋n⦌) f).obj k = retractObj (f k) :=
+  retractChain_obj.{u} _
+
+/-- The vertex `Y` lies in `Ret`. -/
+theorem nerveVertex_Y_mem_ret : nerveVertex Y ∈ Ret.{u}.obj (op ⦋0⦌) :=
+  ⟨SSet.stdSimplex.objEquiv.symm (SimplexCategory.const ⦋0⦌ ⦋2⦌ 0),
+    ComposableArrows.ext₀ rfl⟩
+
+/-- The map `Δ² ⟶ Ret` given by `σ`. -/
+noncomputable def retractSimplexToRet : (Δ[2] : SSet.{u}) ⟶ Ret.{u} :=
+  SSet.Subcomplex.toRange retractSimplex
+
+/-- The vertex `Y` of `Ret`. -/
+def retVertexY : (Δ[0] : SSet.{u}) ⟶ Ret.{u} := SSet.const ⟨nerveVertex Y, nerveVertex_Y_mem_ret⟩
+
+/-- A simplex of `Δ²` lies on the long edge `Δ^{0,2}` exactly when it misses vertex `1`. -/
+theorem mem_range_stdSimplex_δ_one_iff {n : ℕ} (f : (Δ[2] : SSet.{u}) _⦋n⦌) :
+    f ∈ Set.range ((SSet.stdSimplex.δ (1 : Fin 3)).app (op ⦋n⦌)) ↔ ∀ k, f k ≠ 1 := by
+  constructor
+  · rintro ⟨g, rfl⟩ k
+    exact Fin.succAbove_ne _ _
+  · intro h
+    have hf : f ∈ (SSet.stdSimplex.face {(1 : Fin 3)}ᶜ).obj (op ⦋n⦌) := by
+      rw [SSet.stdSimplex.mem_face_iff]
+      intro k
+      simpa using h k
+    rw [SSet.stdSimplex.face_singleton_compl, SSet.Subcomplex.mem_ofSimplex_obj_iff] at hf
+    obtain ⟨g, rfl⟩ := hf
+    exact ⟨SSet.stdSimplex.objEquiv.symm g, rfl⟩
+
+/-- The vertex `j` of `σ` is `Y` exactly when `j` is an end of the long edge. -/
+theorem retractObj_eq_Y_iff (j : Fin 3) : retractObj j = Y ↔ j ≠ 1 := by
+  fin_cases j <;> simp [retractObj, X_ne_Y]
+
+/-- Two vertices of `σ` are the same object of `R` exactly when both or neither are `1`. -/
+theorem retractObj_eq_iff (a b : Fin 3) : retractObj a = retractObj b ↔ (a = 1 ↔ b = 1) := by
+  fin_cases a <;> fin_cases b <;> simp [retractObj, X_ne_Y, X_ne_Y.symm]
+
+private theorem stdSimplex_zero_ext {n : ℕ} (x y : (Δ[0] : SSet.{u}) _⦋n⦌) : x = y :=
+  SSet.stdSimplex.ext x y (fun _ ↦ Subsingleton.elim (α := Fin 1) _ _)
+
+/-- The long edge of `σ` is the degenerate edge at `Y`. -/
+theorem retVertexY_w :
+    SSet.stdSimplex.isTerminalObj₀.from (Δ[1] : SSet.{u}) ≫ retVertexY =
+      SSet.stdSimplex.δ (1 : Fin 3) ≫ retractSimplexToRet := by
+  apply SSet.hom_ext
+  rintro ⟨⟨n⟩⟩
+  apply ConcreteCategory.hom_ext
+  intro x
+  apply Subtype.ext
+  apply retractChain_eq_of_forall_obj_eq_Y
+  · intro k
+    rfl
+  · intro k
+    change (retractSimplex.app (op ⦋n⦌) ((SSet.stdSimplex.δ (1 : Fin 3)).app _ x)).obj k = Y
+    rw [retractSimplex_app_obj, retractObj_eq_Y_iff]
+    exact (mem_range_stdSimplex_δ_one_iff _).1 ⟨x, rfl⟩ k
+
+private theorem isPullback_ret_app (n : ℕ) :
+    IsPullback ((SSet.stdSimplex.isTerminalObj₀.from (Δ[1] : SSet.{u})).app (op ⦋n⦌))
+      ((SSet.stdSimplex.δ (1 : Fin 3)).app (op ⦋n⦌)) (retVertexY.{u}.app (op ⦋n⦌))
+      (retractSimplexToRet.app (op ⦋n⦌)) := by
+  rw [Types.isPullback_iff]
+  refine ⟨congr_app retVertexY_w (op ⦋n⦌), ?_, ?_⟩
+  · rintro x y ⟨-, h⟩
+    exact SSet.stdSimplex.ext _ _ fun k ↦
+      Fin.succAbove_right_injective (congrArg (fun z : (Δ[2] : SSet.{u}) _⦋n⦌ ↦ z k) h)
+  · intro x f h
+    have hf : ∀ k, f k ≠ 1 := by
+      intro k
+      have := congrArg (fun z : (Ret.{u} : SSet.{u}) _⦋n⦌ ↦ z.val.obj k) h
+      change Y = (retractSimplex.app (op ⦋n⦌) f).obj k at this
+      rw [retractSimplex_app_obj] at this
+      exact (retractObj_eq_Y_iff _).1 this.symm
+    obtain ⟨g, rfl⟩ := (mem_range_stdSimplex_δ_one_iff f).2 hf
+    exact ⟨g, stdSimplex_zero_ext _ _, rfl⟩
+
+private theorem range_ret_app (n : ℕ) :
+    Set.range (retVertexY.{u}.app (op ⦋n⦌)) ⊔ Set.range (retractSimplexToRet.app (op ⦋n⦌)) =
+      Set.univ := by
+  ext y
+  simp only [Set.mem_union, Set.mem_range, Set.mem_univ, iff_true]
+  right
+  obtain ⟨s, f, rfl⟩ := y
+  exact ⟨f, rfl⟩
+
+private theorem ret_app_injective {n : ℕ} (f g : (Δ[2] : SSet.{u}) _⦋n⦌)
+    (hf : f ∉ Set.range ((SSet.stdSimplex.δ (1 : Fin 3)).app (op ⦋n⦌)))
+    (_hg : g ∉ Set.range ((SSet.stdSimplex.δ (1 : Fin 3)).app (op ⦋n⦌)))
+    (h : retractSimplexToRet.app (op ⦋n⦌) f = retractSimplexToRet.app (op ⦋n⦌) g) : f = g := by
+  rw [mem_range_stdSimplex_δ_one_iff] at hf
+  push Not at hf
+  obtain ⟨j, hj⟩ := hf
+  have hobj : ∀ k, retractObj (f k) = retractObj (g k) := by
+    intro k
+    have := congrArg (fun z : (Ret.{u} : SSet.{u}) _⦋n⦌ ↦ z.val.obj k) h
+    change (retractSimplex.app (op ⦋n⦌) f).obj k = (retractSimplex.app (op ⦋n⦌) g).obj k at this
+    rwa [retractSimplex_app_obj, retractSimplex_app_obj] at this
+  have hgj : g j = 1 := ((retractObj_eq_iff _ _).1 (hobj j)).1 hj
+  have e1 : ∀ a : Fin 3, a = 1 ↔ a.val = 1 := by decide
+  apply SSet.stdSimplex.ext
+  intro k
+  have hk := (retractObj_eq_iff _ _).1 (hobj k)
+  rw [e1, e1] at hk
+  rw [e1] at hj hgj
+  rw [Fin.ext_iff]
+  have h3 := (f k).isLt
+  have h4 := (g k).isLt
+  rcases le_total k j with hkj | hjk
+  · have h1 : (f k).val ≤ (f j).val := SSet.stdSimplex.monotone_apply f hkj
+    have h2 : (g k).val ≤ (g j).val := SSet.stdSimplex.monotone_apply g hkj
+    omega
+  · have h1 : (f j).val ≤ (f k).val := SSet.stdSimplex.monotone_apply f hjk
+    have h2 : (g j).val ≤ (g k).val := SSet.stdSimplex.monotone_apply g hjk
+    omega
+
+/-- HTT Definition 4.4.5.2. `Ret` is the quotient of `Δ²` that collapses the long edge
+`Δ^{0,2}` to a point: the square formed by `σ` and the vertex `Y` is a pushout. -/
+theorem isPushout_ret :
+    IsPushout (SSet.stdSimplex.isTerminalObj₀.from (Δ[1] : SSet.{u}))
+      (SSet.stdSimplex.δ (1 : Fin 3)) retVertexY retractSimplexToRet where
+  w := retVertexY_w
+  isColimit' := ⟨evaluationJointlyReflectsColimits _ (fun ⟨⟨n⟩⟩ ↦ by
+    refine (isColimitMapCoconePushoutCoconeEquiv _ _).2 (IsPushout.isColimit ?_)
+    have : Mono (((evaluation SimplexCategoryᵒᵖ (Type u)).obj (op ⦋n⦌)).map retVertexY.{u}) := by
+      rw [mono_iff_injective]
+      intro x y _
+      exact stdSimplex_zero_ext x y
+    exact Types.isPushout_of_isPullback_of_mono' (isPullback_ret_app n) (range_ret_app n)
+      (fun f g hf hg h ↦ ret_app_injective f g hf hg h))⟩
 
 /-! ### Lemma 4.4.5.9 -/
 
@@ -380,15 +569,6 @@ theorem isIso_of_bijective_comp {A B : SSet.{u}} (f : A ⟶ B)
 section NerveUndercategory
 
 variable {C : Type} [Category.{u} C]
-
-/-- The vertex of the nerve `N(C)` at an object `c`. -/
-def nerveVertex (c : C) : (nerve C) _⦋0⦌ := nerveEquiv.symm c
-
-@[simp]
-theorem nerveEquiv_nerveVertex (c : C) : nerveEquiv (nerveVertex c) = c := rfl
-
-theorem nerveVertex_surjective : Function.Surjective (nerveVertex : C → (nerve C) _⦋0⦌) :=
-  nerveEquiv.symm.surjective
 
 /-- The join `Δ⁰ ⋆ Δⁿ` is `Δⁿ⁺¹`, with the point at vertex `0`. -/
 noncomputable def joinPointStdIso (n : ℕ) :
