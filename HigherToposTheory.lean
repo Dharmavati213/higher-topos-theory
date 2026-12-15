@@ -194,6 +194,9 @@ public import HigherToposTheory.Chapter3.MarkedSmallObject
 public import HigherToposTheory.Chapter3.TransfiniteCoproducts
 public import HigherToposTheory.Chapter3.MarkedLimits
 public import HigherToposTheory.Chapter3.MarkedCofibrations
+public import HigherToposTheory.Chapter3.MarkedPrisms
+public import HigherToposTheory.Chapter3.MarkedPrismFiltration
+public import HigherToposTheory.Chapter3.MarkedPrismGenerators
 public import HigherToposTheory.Chapter2.LocallyCartesianConsequences
 public import HigherToposTheory.Chapter2.MinimalInnerFibrations
 public import HigherToposTheory.Chapter2.NCategories
