@@ -495,8 +495,8 @@ theorem isCartesianEdge_nerveMap_iff_isStronglyCartesian (F : C ⥤ D) {a b : C}
       refine (hasLift_lastTwoHorn_iff F φ).2 (fun a' g φ' hg => ?_) sq (by
         rwa [LeanFormalizations.Quasicategories.lastOuterHornFinalEdge_zero_eq] at hd)
       have : F.IsHomLift (g ≫ F.map φ) φ' := hg ▸ IsHomLift.map F φ'
-      obtain ⟨χ, ⟨_, hχ⟩, _⟩ := Functor.IsStronglyCartesian.universal_property' (p := F) (f := F.map φ)
-        (φ := φ) g φ'
+      obtain ⟨χ, ⟨_, hχ⟩, _⟩ := Functor.IsStronglyCartesian.universal_property'
+        (p := F) (f := F.map φ) (φ := φ) g φ'
       exact ⟨χ, hχ, (IsHomLift.eq_of_isHomLift F g χ).symm⟩
     | 1 =>
       intro d c sq hd
