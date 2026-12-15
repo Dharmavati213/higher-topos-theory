@@ -1,3 +1,13 @@
+/-
+`quasicategory_stdSimplex` is adapted from the private `stdQuasicategory` in
+LeanFormalizations/Quasicategories/TrivialVertexFiberCriterion.lean, and
+`IsCartesianEdge.exists_triangle` and its specialization `exists_triangle_of_isCartesianEdge`
+are adapted from the proof of `cartesianFibrations_factors_edge` in
+LeanFormalizations/Quasicategories/CartesianFixedBaseTriangle.lean, both at
+8ee304188d38b22d3972836a7a7f75c9c4a04c41.
+Copyright (c) 2026 The lean-formalizations contributors.
+Used under Apache-2.0, see LICENSES/lean-formalizations-Apache-2.0.txt.
+-/
 module
 
 public import HigherToposTheory.Chapter2.CartesianFiberSequences
@@ -31,6 +41,13 @@ of a Cartesian fibration are Cartesian, and Proposition 2.4.1.7 holds for Cartes
 over every base (`IsCartesianFibration.isCartesianEdge_first_iff_long`). For an inner fibration
 over a base that is not a quasicategory, Proposition 2.4.1.7 can fail; see the shared
 `exists_innerFibration_cartesian_triangle_cancellation_counterexample`.
+
+## Triangles on Cartesian edges
+
+Remark 2.4.1.4 in dimension two says that a horn `Λ²₂` whose final edge `g` is `p`-Cartesian
+extends over every 2-simplex of the base (`IsCartesianEdge.exists_triangle`). Over the degenerate
+2-simplex `s₀(p(e))` this compares a Cartesian edge with an edge `e` of the same target and image
+(`exists_triangle_of_isCartesianEdge`).
 
 ## Corollary 2.4.2.5
 
@@ -140,20 +157,67 @@ theorem isCartesianEdge_of_isLocallyCartesianEdge_of_factor {X S : SSet.{u}} (p 
     exact ⟨_, e ≫ p, c', locallyCartesianEdgeLift p e, hc', pullback.lift_fst _ _ _,
       by rw [pullback.lift_snd, hl], he⟩
 
-/-! ### Locally Cartesian edges of Cartesian fibrations -/
+/-! ### Triangles on Cartesian edges -/
 
-private theorem stdSimplex_δ_two_comp_σ_zero :
+/-- The cosimplicial identity `δ 0 ≫ σ 0 = 𝟙` for the standard simplices `Δ[1] ⟶ Δ[2] ⟶ Δ[1]`. -/
+theorem stdSimplex_δ_zero_comp_σ_zero :
+    stdSimplex.δ.{u} (0 : Fin 3) ≫ stdSimplex.σ (0 : Fin 2) = 𝟙 _ :=
+  CosimplicialObject.δ_comp_σ_self' stdSimplex rfl
+
+/-- The cosimplicial identity `δ 1 ≫ σ 0 = 𝟙` for the standard simplices `Δ[1] ⟶ Δ[2] ⟶ Δ[1]`. -/
+theorem stdSimplex_δ_one_comp_σ_zero :
+    stdSimplex.δ.{u} (1 : Fin 3) ≫ stdSimplex.σ (0 : Fin 2) = 𝟙 _ :=
+  CosimplicialObject.δ_comp_σ_succ' stdSimplex rfl
+
+/-- The cosimplicial identity `δ 2 ≫ σ 0 = σ 0 ≫ δ 1` for the standard simplices: the first edge
+of the degenerate 2-simplex `s₀(e)` is the degenerate edge at the source of `e`. -/
+theorem stdSimplex_δ_two_comp_σ_zero :
     stdSimplex.δ.{u} (2 : Fin 3) ≫ stdSimplex.σ (0 : Fin 2) =
-      stdSimplex.σ (0 : Fin 1) ≫ stdSimplex.δ (1 : Fin 2) := by
-  change stdSimplex.map _ ≫ stdSimplex.map _ = stdSimplex.map _ ≫ stdSimplex.map _
-  rw [← Functor.map_comp, ← Functor.map_comp]
-  exact congrArg stdSimplex.map (SimplexCategory.δ_comp_σ_of_gt (i := 1) (j := 0) (by decide))
+      stdSimplex.σ (0 : Fin 1) ≫ stdSimplex.δ (1 : Fin 2) :=
+  CosimplicialObject.δ_comp_σ_of_gt stdSimplex (i := 1) (j := 0) (by decide)
 
-private theorem stdSimplex_δ_one_comp_σ_zero :
-    stdSimplex.δ.{u} (1 : Fin 3) ≫ stdSimplex.σ (0 : Fin 2) = 𝟙 _ := by
-  change stdSimplex.map _ ≫ stdSimplex.map _ = _
-  rw [← Functor.map_comp, show SimplexCategory.δ (1 : Fin 3) ≫ SimplexCategory.σ 0 = 𝟙 _ from
-    SimplexCategory.δ_comp_σ_succ' rfl, CategoryTheory.Functor.map_id]
+/-- HTT Remark 2.4.1.4 in dimension two. Let `g` be a `p`-Cartesian edge and `f` an edge with
+the same target. Every 2-simplex `c` of the base with `d₀c = p(g)` and `d₁c = p(f)` lifts to a
+2-simplex `σ` with `d₀σ = g` and `d₁σ = f`. -/
+theorem IsCartesianEdge.exists_triangle {X S : SSet.{u}} {p : X ⟶ S}
+    {g : (Δ[1] : SSet.{u}) ⟶ X} (hg : IsCartesianEdge p g) (f : (Δ[1] : SSet.{u}) ⟶ X)
+    (hfg : stdSimplex.δ 0 ≫ f = stdSimplex.δ 0 ≫ g) (c : (Δ[2] : SSet.{u}) ⟶ S)
+    (hc₀ : stdSimplex.δ 0 ≫ c = g ≫ p) (hc₁ : stdSimplex.δ 1 ≫ c = f ≫ p) :
+    ∃ σ : (Δ[2] : SSet.{u}) ⟶ X,
+      stdSimplex.δ 0 ≫ σ = g ∧ stdSimplex.δ 1 ≫ σ = f ∧ σ ≫ p = c := by
+  let H := horn₂₂.isPushout.{u}
+  let d := H.desc f g hfg
+  have hd₀ : horn₂₂.ι₁₂ ≫ d = g := H.inr_desc _ _ _
+  have hd₁ : horn₂₂.ι₀₂ ≫ d = f := H.inl_desc _ _ _
+  have sq : CommSq d (horn 2 2).ι p c := ⟨by
+    apply H.hom_ext
+    · rw [← Category.assoc, hd₁, ← Category.assoc, horn.ι_ι, hc₁]
+    · rw [← Category.assoc, hd₀, ← Category.assoc, horn.ι_ι, hc₀]⟩
+  have hm : LeanFormalizations.Quasicategories.lastOuterHornFinalEdge.{u} 0 ≫ d = g := by
+    rw [LeanFormalizations.Quasicategories.lastOuterHornFinalEdge_zero_eq]
+    exact hd₀
+  obtain ⟨l⟩ := ((isCartesianEdge_iff_hasLift_lastOuterHorn p g).1 hg 0 sq hm).exists_lift
+  have hl : (horn 2 (2 : Fin 3)).ι ≫ l.l = d := l.fac_left
+  refine ⟨l.l, ?_, ?_, l.fac_right⟩
+  · rw [← horn.ι_ι (2 : Fin 3) 0 (by decide), Category.assoc, hl]
+    exact hd₀
+  · rw [← horn.ι_ι (2 : Fin 3) 1 (by decide), Category.assoc, hl]
+    exact hd₁
+
+/-- Let `c` be a `p`-Cartesian edge with the same target and the same image as an edge `e`.
+Then there is a 2-simplex with last edge `c` and long edge `e` over the degenerate 2-simplex
+`s₀(p(e))`. Its first edge lies over a degenerate edge. This is
+`IsCartesianEdge.exists_triangle` over `s₀(p(e))`. -/
+theorem exists_triangle_of_isCartesianEdge {X S : SSet.{u}} (p : X ⟶ S)
+    {c e : (Δ[1] : SSet.{u}) ⟶ X} (hc : IsCartesianEdge p c)
+    (htgt : stdSimplex.δ (0 : Fin 2) ≫ c = stdSimplex.δ 0 ≫ e) (hbase : c ≫ p = e ≫ p) :
+    ∃ t : (Δ[2] : SSet.{u}) ⟶ X, stdSimplex.δ 0 ≫ t = c ∧ stdSimplex.δ 1 ≫ t = e ∧
+      t ≫ p = stdSimplex.σ 0 ≫ e ≫ p :=
+  hc.exists_triangle e htgt.symm _
+    (by rw [← Category.assoc, stdSimplex_δ_zero_comp_σ_zero, Category.id_comp, hbase])
+    (by rw [← Category.assoc, stdSimplex_δ_one_comp_σ_zero, Category.id_comp])
+
+/-! ### Locally Cartesian edges of Cartesian fibrations -/
 
 /-- Over a quasicategory base, let `t` be a 2-simplex of `X` with `d₁t = e` and
 `p(t) = s₀(p(e))`, whose last edge `d₀t` is `p`-Cartesian. If `e` is locally `p`-Cartesian, then
@@ -728,15 +792,12 @@ theorem isLocallyCartesianEdge_of_forall_long_of_first {X S : SSet.{u}} (p : X �
       IsLocallyCartesianEdge p (stdSimplex.δ 2 ≫ σ) →
         IsLocallyCartesianEdge p (stdSimplex.δ 1 ≫ σ)) :
     IsLocallyCartesianEdge p f := by
-  have h₀ : stdSimplex.δ (0 : Fin 3) ≫ stdSimplex.σ (0 : Fin 2) = 𝟙 (Δ[1] : SSet.{u}) := by
-    change stdSimplex.map _ ≫ stdSimplex.map _ = _
-    rw [← Functor.map_comp, show SimplexCategory.δ (0 : Fin 3) ≫ SimplexCategory.σ 0 = 𝟙 _ from
-      SimplexCategory.δ_comp_σ_self' rfl, CategoryTheory.Functor.map_id]
-  have := h (stdSimplex.σ 0 ≫ f) (by rw [← Category.assoc, h₀, Category.id_comp]) (by
-    rw [← Category.assoc, stdSimplex_δ_two_comp_σ_zero, Category.assoc,
-      ← Equiv.symm_apply_apply SSet.yonedaEquiv (stdSimplex.δ 1 ≫ f), SSet.yonedaEquiv_symm_zero,
-      SSet.comp_const]
-    exact isLocallyCartesianEdge_const p _)
+  have := h (stdSimplex.σ 0 ≫ f)
+    (by rw [← Category.assoc, stdSimplex_δ_zero_comp_σ_zero, Category.id_comp]) (by
+      rw [← Category.assoc, stdSimplex_δ_two_comp_σ_zero, Category.assoc,
+        ← Equiv.symm_apply_apply SSet.yonedaEquiv (stdSimplex.δ 1 ≫ f), SSet.yonedaEquiv_symm_zero,
+        SSet.comp_const]
+      exact isLocallyCartesianEdge_const p _)
   rwa [← Category.assoc, stdSimplex_δ_one_comp_σ_zero, Category.id_comp] at this
 
 /-- HTT Lemma 2.4.2.7, (3) ⇒ (1), when `p` is a Cartesian fibration: condition (3) makes `f`

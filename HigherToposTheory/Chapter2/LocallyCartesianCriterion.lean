@@ -1,3 +1,18 @@
+/-
+`subsingleton_simplicialOvercategoryFiber_stdSimplex` and
+`isTerminalSimplicialOvercategoryFiberStdSimplex` are adapted from
+`subsingleton_rightMappingSpace_stdSimplex` and `isTerminal_rightMappingSpace_stdSimplex` in
+LeanFormalizations/Quasicategories/RightMappingSpaceStdSimplex.lean.
+`isPullback_simplicialOvercategoryFiberChange` follows the proof of
+`isPullback_rightMappingSpaceMap` in
+LeanFormalizations/Quasicategories/RightMappingSpacePullbacks.lean. The private
+`stdSimplex_δ_one_comp_δ_zero`, `stdSimplex_δ_zero_comp_δ_zero` and
+`stdSimplex_δ_one_comp_δ_two` reuse the proof of the private `sharedEnd` in
+LeanFormalizations/Quasicategories/CartesianTriangleCancellation.lean.
+All three files are at 8ee304188d38b22d3972836a7a7f75c9c4a04c41.
+Copyright (c) 2026 The lean-formalizations contributors.
+Used under Apache-2.0, see LICENSES/lean-formalizations-Apache-2.0.txt.
+-/
 module
 
 public import HigherToposTheory.Chapter2.HomotopyCartesianSquares
@@ -65,10 +80,6 @@ universe u
 namespace HigherToposTheory
 
 noncomputable section
-
-private theorem trivialKanFibrations_eq_rlp :
-    trivialKanFibrations.{u} = (monomorphisms SSet.{u}).rlp :=
-  SSet.rlp_monomorphisms.symm
 
 /-! ### Overcategory fibers of standard simplices -/
 
@@ -480,7 +491,7 @@ theorem trivialKanFibrations_cartesianEdgeFiberSquareTop_of_triangle {C : SSet.{
     rw [key]
     exact trivialKanFibrations.comp_mem _ _ hLong
       (trivialKanFibrations.comp_mem _ _ h₁ (trivialKanFibrations.of_isIso _))
-  rw [trivialKanFibrations_eq_rlp] at hcomp htot ⊢
+  rw [trivialKanFibrations_eq_rlp_monomorphisms] at hcomp htot ⊢
   exact rlp_monomorphisms_of_rlp_precomp _ _ hcomp htot
 
 end TargetRestriction
@@ -598,7 +609,7 @@ theorem isCartesianEdge_of_forall_long_of_first_stdSimplex {Y : SSet.{u}} {n : �
   refine (isPCartesianEdge_iff_hasSimplicialHomotopyInverse_cartesianEdgeFiberComparison q f).2
     fun z ↦ ?_
   suffices hz : trivialKanFibrations (cartesianEdgeFiberComparison q f z) by
-    rw [trivialKanFibrations_eq_rlp] at hz
+    rw [trivialKanFibrations_eq_rlp_monomorphisms] at hz
     exact LeanFormalizations.Quasicategories.hasSimplicialHomotopyInverse_of_rlp_monomorphisms _ hz
   rcases (Fin.le_last (SSet.yonedaEquiv (z ≫ q) 0)).lt_or_eq with hlt | heq
   · -- `z` lies over a vertex `j ≤ n + 1`

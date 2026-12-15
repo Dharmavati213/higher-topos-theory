@@ -144,10 +144,12 @@ public import HigherToposTheory.Chapter2.RightFibrationEquivalences
 public import HigherToposTheory.Chapter2.FirstOuterHornEquivalences
 public import HigherToposTheory.Chapter2.QuasicategoryKanCriterion
 public import HigherToposTheory.Chapter2.OneSidedFibrationsKanBase
+public import HigherToposTheory.Chapter2.LeftFibrationTransport
 public import HigherToposTheory.Chapter2.RightMappingSpaces
 public import HigherToposTheory.Chapter2.RightMappingComparison
 public import HigherToposTheory.Chapter2.RightMappingStraighteningWeakEquivalences
 public import HigherToposTheory.Chapter2.RightMappingGeometricCounit
+public import HigherToposTheory.Chapter2.HFinalContractibility
 public import HigherToposTheory.Chapter2.RightFibrationSimplexFiber
 public import HigherToposTheory.Chapter2.CoherentNerveRightMapping
 public import HigherToposTheory.Chapter2.PointBaseStraightening
@@ -177,5 +179,6 @@ public import HigherToposTheory.Chapter4.Cofinality
 public import HigherToposTheory.Chapter4.CofinalComposition
 public import HigherToposTheory.Chapter2.RightMappingSpaceFibrations
 public import HigherToposTheory.Chapter4.QuillenTheoremA
+public import HigherToposTheory.Chapter4.Idempotents
 public import HigherToposTheory.Chapter5.Filtered
 public import HigherToposTheory.Chapter5.RightExact

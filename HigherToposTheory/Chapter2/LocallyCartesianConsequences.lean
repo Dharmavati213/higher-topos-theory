@@ -1,7 +1,6 @@
 module
 
 public import HigherToposTheory.Chapter2.LocallyCartesianCriterion
-import LeanFormalizations.Quasicategories.CartesianLastOuterHorn
 
 /-!
 # Consequences of the locally Cartesian criterion
@@ -13,9 +12,10 @@ HTT Corollary 2.4.2.10, Proposition 2.4.2.11 and Remarks 2.4.2.13 and 2.4.2.14
 ## Triangles on Cartesian and locally Cartesian edges
 
 Remark 2.4.1.4 in dimension two says that a horn `Λ²₂` whose final edge `g` is `p`-Cartesian
-extends over every 2-simplex of the base (`IsCartesianEdge.exists_triangle`). After base change
-along `p(g)`, a locally Cartesian edge `g` and an edge `f` with the same target and image span
-a 2-simplex over `s₀(p(g))` (`IsLocallyCartesianEdge.exists_triangle`).
+extends over every 2-simplex of the base (`IsCartesianEdge.exists_triangle`, in
+`HigherToposTheory.Chapter2.LocallyCartesianFibrations`). After base change along `p(g)`, a
+locally Cartesian edge `g` and an edge `f` with the same target and image span a 2-simplex over
+`s₀(p(g))` (`IsLocallyCartesianEdge.exists_triangle`).
 
 ## Corollary 2.4.2.10
 
@@ -79,25 +79,6 @@ noncomputable section
 
 /-! ### Simplicial identities -/
 
-private theorem stdSimplex_δ_zero_comp_σ_zero :
-    stdSimplex.δ.{u} (0 : Fin 3) ≫ stdSimplex.σ (0 : Fin 2) = 𝟙 _ := by
-  change stdSimplex.map _ ≫ stdSimplex.map _ = _
-  rw [← Functor.map_comp, show SimplexCategory.δ (0 : Fin 3) ≫ SimplexCategory.σ 0 = 𝟙 _ from
-    SimplexCategory.δ_comp_σ_self' rfl, CategoryTheory.Functor.map_id]
-
-private theorem stdSimplex_δ_one_comp_σ_zero :
-    stdSimplex.δ.{u} (1 : Fin 3) ≫ stdSimplex.σ (0 : Fin 2) = 𝟙 _ := by
-  change stdSimplex.map _ ≫ stdSimplex.map _ = _
-  rw [← Functor.map_comp, show SimplexCategory.δ (1 : Fin 3) ≫ SimplexCategory.σ 0 = 𝟙 _ from
-    SimplexCategory.δ_comp_σ_succ' rfl, CategoryTheory.Functor.map_id]
-
-private theorem stdSimplex_δ_two_comp_σ_zero :
-    stdSimplex.δ.{u} (2 : Fin 3) ≫ stdSimplex.σ (0 : Fin 2) =
-      stdSimplex.σ (0 : Fin 1) ≫ stdSimplex.δ (1 : Fin 2) := by
-  change stdSimplex.map _ ≫ stdSimplex.map _ = stdSimplex.map _ ≫ stdSimplex.map _
-  rw [← Functor.map_comp, ← Functor.map_comp]
-  exact congrArg stdSimplex.map (SimplexCategory.δ_comp_σ_of_gt (i := 1) (j := 0) (by decide))
-
 /-- The middle vertex of `Δ²`, as the target of `δ 2` and the source of `δ 0`. -/
 private theorem stdSimplex_δ_zero_comp_δ_two :
     stdSimplex.δ.{u} (0 : Fin 2) ≫ stdSimplex.δ (2 : Fin 3) =
@@ -115,34 +96,6 @@ private theorem stdSimplex_δ_zero_comp_δ_one :
   exact congrArg stdSimplex.map (by decide)
 
 /-! ### Triangles on Cartesian and locally Cartesian edges -/
-
-/-- HTT Remark 2.4.1.4 in dimension two. Let `g` be a `p`-Cartesian edge and `f` an edge with
-the same target. Every 2-simplex `c` of the base with `d₀c = p(g)` and `d₁c = p(f)` lifts to a
-2-simplex `σ` with `d₀σ = g` and `d₁σ = f`. -/
-theorem IsCartesianEdge.exists_triangle {X S : SSet.{u}} {p : X ⟶ S}
-    {g : (Δ[1] : SSet.{u}) ⟶ X} (hg : IsCartesianEdge p g) (f : (Δ[1] : SSet.{u}) ⟶ X)
-    (hfg : stdSimplex.δ 0 ≫ f = stdSimplex.δ 0 ≫ g) (c : (Δ[2] : SSet.{u}) ⟶ S)
-    (hc₀ : stdSimplex.δ 0 ≫ c = g ≫ p) (hc₁ : stdSimplex.δ 1 ≫ c = f ≫ p) :
-    ∃ σ : (Δ[2] : SSet.{u}) ⟶ X,
-      stdSimplex.δ 0 ≫ σ = g ∧ stdSimplex.δ 1 ≫ σ = f ∧ σ ≫ p = c := by
-  let H := horn₂₂.isPushout.{u}
-  let d := H.desc f g hfg
-  have hd₀ : horn₂₂.ι₁₂ ≫ d = g := H.inr_desc _ _ _
-  have hd₁ : horn₂₂.ι₀₂ ≫ d = f := H.inl_desc _ _ _
-  have sq : CommSq d (horn 2 2).ι p c := ⟨by
-    apply H.hom_ext
-    · rw [← Category.assoc, hd₁, ← Category.assoc, horn.ι_ι, hc₁]
-    · rw [← Category.assoc, hd₀, ← Category.assoc, horn.ι_ι, hc₀]⟩
-  have hm : LeanFormalizations.Quasicategories.lastOuterHornFinalEdge.{u} 0 ≫ d = g := by
-    rw [LeanFormalizations.Quasicategories.lastOuterHornFinalEdge_zero_eq]
-    exact hd₀
-  obtain ⟨l⟩ := ((isCartesianEdge_iff_hasLift_lastOuterHorn p g).1 hg 0 sq hm).exists_lift
-  have hl : (horn 2 (2 : Fin 3)).ι ≫ l.l = d := l.fac_left
-  refine ⟨l.l, ?_, ?_, l.fac_right⟩
-  · rw [← horn.ι_ι (2 : Fin 3) 0 (by decide), Category.assoc, hl]
-    exact hd₀
-  · rw [← horn.ι_ι (2 : Fin 3) 1 (by decide), Category.assoc, hl]
-    exact hd₁
 
 /-- A locally `p`-Cartesian edge `g` and an edge `f` with the same target and the same image
 span a 2-simplex `σ` with `d₀σ = g` and `d₁σ = f` over the degenerate 2-simplex `s₀(p(g))`.

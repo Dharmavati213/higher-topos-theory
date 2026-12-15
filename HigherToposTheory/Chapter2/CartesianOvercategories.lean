@@ -1,3 +1,13 @@
+/-
+The private `opStdSimplexMap_bijective'` and `opVertexMap_comp'` are adapted from the private
+`opStdSimplexMap_bijective` and `opVertexMap_comp` in
+LeanFormalizations/Quasicategories/CartesianFibrationOpposite.lean
+at 8ee304188d38b22d3972836a7a7f75c9c4a04c41. The passage to opposites in
+`IsCocartesianFibration.isCocartesianEdge_simplicialOvercategoryPostcomp_iff` follows the proof
+of `cocartesianFibrations_iff_op_cartesianFibrations` in the same file.
+Copyright (c) 2026 The lean-formalizations contributors.
+Used under Apache-2.0, see LICENSES/lean-formalizations-Apache-2.0.txt.
+-/
 module
 
 public import HigherToposTheory.Chapter2.LocallyCartesianFibrations
@@ -151,59 +161,6 @@ instance innerFibration_simplicialOvercategoryPostcomp {K C D : SSet.{u}} (q : K
 
 /-! ### Cartesian edges detected by a map of Cartesian fibrations -/
 
-private theorem stdSimplex_δ_zero_comp_σ_zero' :
-    stdSimplex.δ.{u} (0 : Fin 3) ≫ stdSimplex.σ (0 : Fin 2) = 𝟙 (Δ[1] : SSet.{u}) := by
-  change stdSimplex.map _ ≫ stdSimplex.map _ = _
-  rw [← Functor.map_comp, show SimplexCategory.δ (0 : Fin 3) ≫ SimplexCategory.σ 0 = 𝟙 _ from
-    SimplexCategory.δ_comp_σ_self' rfl, CategoryTheory.Functor.map_id]
-
-private theorem stdSimplex_δ_one_comp_σ_zero' :
-    stdSimplex.δ.{u} (1 : Fin 3) ≫ stdSimplex.σ (0 : Fin 2) = 𝟙 (Δ[1] : SSet.{u}) := by
-  change stdSimplex.map _ ≫ stdSimplex.map _ = _
-  rw [← Functor.map_comp, show SimplexCategory.δ (1 : Fin 3) ≫ SimplexCategory.σ 0 = 𝟙 _ from
-    SimplexCategory.δ_comp_σ_succ' rfl, CategoryTheory.Functor.map_id]
-
-private theorem stdSimplex_δ_two_comp_σ_zero' :
-    stdSimplex.δ.{u} (2 : Fin 3) ≫ stdSimplex.σ (0 : Fin 2) =
-      stdSimplex.σ (0 : Fin 1) ≫ stdSimplex.δ (1 : Fin 2) := by
-  change stdSimplex.map _ ≫ stdSimplex.map _ = stdSimplex.map _ ≫ stdSimplex.map _
-  rw [← Functor.map_comp, ← Functor.map_comp]
-  exact congrArg stdSimplex.map (SimplexCategory.δ_comp_σ_of_gt (i := 1) (j := 0) (by decide))
-
-/-- Let `c` be a `p`-Cartesian edge with the same target and the same image as an edge `e`.
-Then there is a 2-simplex with last edge `c` and long edge `e` over the degenerate 2-simplex
-`s₀(p(e))`. Its first edge lies over a degenerate edge. -/
-theorem exists_triangle_of_isCartesianEdge {X S : SSet.{u}} (p : X ⟶ S)
-    {c e : (Δ[1] : SSet.{u}) ⟶ X} (hc : IsCartesianEdge p c)
-    (htgt : stdSimplex.δ (0 : Fin 2) ≫ c = stdSimplex.δ 0 ≫ e) (hbase : c ≫ p = e ≫ p) :
-    ∃ t : (Δ[2] : SSet.{u}) ⟶ X, stdSimplex.δ 0 ≫ t = c ∧ stdSimplex.δ 1 ≫ t = e ∧
-      t ≫ p = stdSimplex.σ 0 ≫ e ≫ p := by
-  let H := horn₂₂.isPushout
-  let d := H.desc e c htgt.symm
-  let b := stdSimplex.σ (0 : Fin 2) ≫ e ≫ p
-  have hd₀ : horn₂₂.ι₁₂ ≫ d = c := H.inr_desc _ _ _
-  have hd₁ : horn₂₂.ι₀₂ ≫ d = e := H.inl_desc _ _ _
-  have sq : CommSq d (horn 2 2).ι p b := ⟨by
-    apply H.hom_ext
-    · rw [← Category.assoc, hd₁, ← Category.assoc, horn.ι_ι]
-      change e ≫ p = stdSimplex.δ (1 : Fin 3) ≫ stdSimplex.σ (0 : Fin 2) ≫ e ≫ p
-      rw [← Category.assoc (stdSimplex.δ (1 : Fin 3)), stdSimplex_δ_one_comp_σ_zero',
-        Category.id_comp]
-    · rw [← Category.assoc, hd₀, ← Category.assoc, horn.ι_ι, hbase]
-      change e ≫ p = stdSimplex.δ (0 : Fin 3) ≫ stdSimplex.σ (0 : Fin 2) ≫ e ≫ p
-      rw [← Category.assoc (stdSimplex.δ (0 : Fin 3)), stdSimplex_δ_zero_comp_σ_zero',
-        Category.id_comp]⟩
-  have hm : LeanFormalizations.Quasicategories.lastOuterHornFinalEdge.{u} 0 ≫ d = c := by
-    rw [LeanFormalizations.Quasicategories.lastOuterHornFinalEdge_zero_eq]
-    exact hd₀
-  obtain ⟨lift⟩ := ((isCartesianEdge_iff_hasLift_lastOuterHorn p c).1 hc 0 sq hm).exists_lift
-  have hl : (horn 2 (2 : Fin 3)).ι ≫ lift.l = d := lift.fac_left
-  refine ⟨lift.l, ?_, ?_, lift.fac_right⟩
-  · rw [← horn.ι_ι (2 : Fin 3) 0 (by decide), Category.assoc, hl]
-    exact hd₀
-  · rw [← horn.ι_ι (2 : Fin 3) 1 (by decide), Category.assoc, hl]
-    exact hd₁
-
 /-- Let `P : X ⟶ T` be an inner fibration and `p : C ⟶ D` a Cartesian fibration, related by a
 commutative square `F ≫ p = P ≫ G`. If `u` is a `P`-Cartesian edge over a degenerate edge of
 `T`, then `F(u)` is `p`-Cartesian. The edge `u` is Cartesian in its fiber, a quasicategory over
@@ -269,7 +226,7 @@ theorem IsCartesianFibration.isCartesianEdge_comp_of_forall_exists {X T C D : SS
     (hP.isCartesianEdge_first_iff_long t (by rw [ht₀]; exact hf₁)).2 (by rw [ht₁]; exact hf)
   have hut : (stdSimplex.δ 2 ≫ t) ≫ P =
       stdSimplex.σ 0 ≫ (stdSimplex.δ (1 : Fin 2) ≫ f ≫ P) := by
-    rw [Category.assoc, htP, ← Category.assoc, stdSimplex_δ_two_comp_σ_zero', Category.assoc]
+    rw [Category.assoc, htP, ← Category.assoc, stdSimplex_δ_two_comp_σ_zero, Category.assoc]
   have huF := hp.isCartesianEdge_comp_of_comp_eq_const w hu hut
   have h := (hp.isCartesianEdge_first_iff_long (t ≫ F)
     (by rw [← Category.assoc, ht₀]; exact hf₁F)).1

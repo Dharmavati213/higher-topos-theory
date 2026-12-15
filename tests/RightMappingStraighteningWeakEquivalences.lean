@@ -12,13 +12,6 @@ namespace RightMappingStraighteningWeakEquivalencesTest
 local notation "R" => coherentRealization
 local notation "vtx" => coherentRealizationObjectsIso
 
-private theorem simplexQuasicategory (n : ℕ) : (Δ[n] : SSet.{u}).Quasicategory := by
-  let e := stdSimplex.isoNerve.{u} n
-  refine ⟨fun _ _ σ h₀ hₙ => ?_⟩
-  obtain ⟨τ, hτ⟩ := Quasicategory.hornFilling h₀ hₙ (σ ≫ e.hom)
-  refine ⟨τ ≫ e.inv, ?_⟩
-  rw [← Category.assoc, ← hτ, Category.assoc, e.hom_inv_id, Category.comp_id]
-
 private def firstMark (n : ℕ) : (Δ[n] : SSet.{u}) _⦋0⦌ := stdSimplex.obj₀Equiv.symm 0
 
 private def lastMark (n : ℕ) : (Δ[n] : SSet.{u}) _⦋0⦌ :=
@@ -28,7 +21,6 @@ theorem pointedRaw :
     simplicialGeometricWeakEquivalences (pointToSliceStraightening R vtx (firstMark.{u} 0)
       (firstMark 0)) ∧
     simplicialGeometricWeakEquivalences (fromStraightening R vtx (firstMark.{u} 0) (firstMark 0)) := by
-  let : (Δ[0] : SSet.{u}).Quasicategory := simplexQuasicategory 0
   exact ⟨simplicialGeometricWeakEquivalences_pointToSliceStraightening _ _,
     simplicialGeometricWeakEquivalences_fromStraightening _ _⟩
 
@@ -37,7 +29,6 @@ theorem pointedLocalization :
       (pointToSliceStraightening R vtx (firstMark.{u} 0) (firstMark 0))) ∧
     IsIso (simplicialGeometricWeakEquivalences.Q.map
       (fromStraightening R vtx (firstMark.{u} 0) (firstMark 0))) := by
-  let : (Δ[0] : SSet.{u}).Quasicategory := simplexQuasicategory 0
   exact ⟨isIso_map_pointToSliceStraightening _ _ simplicialGeometricWeakEquivalences.Q,
     isIso_map_fromStraightening _ _ simplicialGeometricWeakEquivalences.Q⟩
 
@@ -63,7 +54,6 @@ theorem distinctConeMarks :
 
 theorem distinctRaw :
     simplicialGeometricWeakEquivalences g.{u} ∧ simplicialGeometricWeakEquivalences f.{u} := by
-  let : (Δ[2] : SSet.{u}).Quasicategory := simplexQuasicategory 2
   exact ⟨simplicialGeometricWeakEquivalences_pointToSliceStraightening x y,
     simplicialGeometricWeakEquivalences_fromStraightening x y⟩
 
@@ -83,7 +73,6 @@ theorem distinctGroups
 theorem distinctLocalization :
     IsIso (simplicialGeometricWeakEquivalences.Q.map g.{u}) ∧
     IsIso (simplicialGeometricWeakEquivalences.Q.map f.{u}) := by
-  let : (Δ[2] : SSet.{u}).Quasicategory := simplexQuasicategory 2
   exact ⟨isIso_map_pointToSliceStraightening x y simplicialGeometricWeakEquivalences.Q,
     isIso_map_fromStraightening x y simplicialGeometricWeakEquivalences.Q⟩
 

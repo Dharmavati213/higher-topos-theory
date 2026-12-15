@@ -1,3 +1,11 @@
+/-
+The proof of `exists_section_of_trivialKanFibrations` is adapted from the private
+`exists_section_of_rlp_mono` in
+LeanFormalizations/Quasicategories/TrivialFibrationIsoClasses.lean
+at 8ee304188d38b22d3972836a7a7f75c9c4a04c41.
+Copyright (c) 2026 The lean-formalizations contributors.
+Used under Apache-2.0, see LICENSES/lean-formalizations-Apache-2.0.txt.
+-/
 module
 
 public import HigherToposTheory.Chapter2.HomotopyCartesianSquares

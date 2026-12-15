@@ -1,3 +1,13 @@
+/-
+The private `Quasicategory (Δ[n])` instance is adapted from the private `stdQuasicategory` in
+LeanFormalizations/Quasicategories/TrivialVertexFiberCriterion.lean, and the private
+`joinPoints_inl` and `joinPoints_inr` are copied from the private lemmas of the same names in
+LeanFormalizations/Quasicategories/JoinExtensions.lean, both at
+8ee304188d38b22d3972836a7a7f75c9c4a04c41.
+Copyright (c) 2026 The lean-formalizations contributors.
+Used under Apache-2.0, see LICENSES/lean-formalizations-Apache-2.0.txt.
+-/
+
 import HigherToposTheory.Chapter4.QuillenTheoremA
 import HigherToposTheory.Chapter1.SimplicialLocalizedVertices
 import LeanFormalizations.Quasicategories.Isofibrations

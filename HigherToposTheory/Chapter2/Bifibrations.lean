@@ -185,56 +185,6 @@ theorem isIso_homMk_δ_two_iff_δ_one {Z : SSet.{u}} (τ : (Δ[2] : SSet.{u}) �
     isIso_homMk_iff_of_edge_eq (Edge.mk' (yonedaEquiv (stdSimplex.δ (1 : Fin 3) ≫ τ))) e₀₂
       h₀₂.symm, hcomp]
 
-private theorem stdSimplex_δ_one_comp_σ_zero' :
-    stdSimplex.δ.{u} (1 : Fin 3) ≫ stdSimplex.σ (0 : Fin 2) = 𝟙 _ := by
-  change stdSimplex.map _ ≫ stdSimplex.map _ = _
-  rw [← Functor.map_comp, show SimplexCategory.δ (1 : Fin 3) ≫ SimplexCategory.σ 0 = 𝟙 _ from
-    SimplexCategory.δ_comp_σ_succ' rfl, CategoryTheory.Functor.map_id]
-
-private theorem stdSimplex_δ_zero_comp_σ_zero' :
-    stdSimplex.δ.{u} (0 : Fin 3) ≫ stdSimplex.σ (0 : Fin 2) = 𝟙 _ := by
-  change stdSimplex.map _ ≫ stdSimplex.map _ = _
-  rw [← Functor.map_comp, show SimplexCategory.δ (0 : Fin 3) ≫ SimplexCategory.σ 0 = 𝟙 _ from
-    SimplexCategory.δ_comp_σ_self' rfl, CategoryTheory.Functor.map_id]
-
-private theorem stdSimplex_δ_two_comp_σ_zero' :
-    stdSimplex.δ.{u} (2 : Fin 3) ≫ stdSimplex.σ (0 : Fin 2) =
-      stdSimplex.σ (0 : Fin 1) ≫ stdSimplex.δ (1 : Fin 2) := by
-  change stdSimplex.map _ ≫ stdSimplex.map _ = stdSimplex.map _ ≫ stdSimplex.map _
-  rw [← Functor.map_comp, ← Functor.map_comp]
-  exact congrArg stdSimplex.map (SimplexCategory.δ_comp_σ_of_gt (i := 1) (j := 0) (by decide))
-
-/-- Let `c` be a `q`-Cartesian edge with the same target and the same image as an edge `e`.
-Then there is a `2`-simplex `σ` with `δ 0 ≫ σ = c` and `δ 1 ≫ σ = e` over the degeneracy
-`s₀(q(e))`. This is the triangle of the proof of `cartesianFibrations_factors_edge` for a
-prescribed Cartesian edge. -/
-private theorem exists_triangle_of_isCartesianEdge {X T : SSet.{u}} (q : X ⟶ T)
-    {c e : (Δ[1] : SSet.{u}) ⟶ X} (hc : IsCartesianEdge q c)
-    (h₀ : stdSimplex.δ (0 : Fin 2) ≫ c = stdSimplex.δ (0 : Fin 2) ≫ e) (h₁ : c ≫ q = e ≫ q) :
-    ∃ σ : (Δ[2] : SSet.{u}) ⟶ X, stdSimplex.δ (0 : Fin 3) ≫ σ = c ∧
-      stdSimplex.δ (1 : Fin 3) ≫ σ = e ∧ σ ≫ q = stdSimplex.σ (0 : Fin 2) ≫ e ≫ q := by
-  let H := horn₂₂.isPushout.{u}
-  let d := H.desc e c h₀.symm
-  have hd₀ : horn₂₂.ι₁₂ ≫ d = c := H.inr_desc _ _ _
-  have hd₁ : horn₂₂.ι₀₂ ≫ d = e := H.inl_desc _ _ _
-  let b := stdSimplex.σ (0 : Fin 2) ≫ e ≫ q
-  have sq : CommSq d (horn 2 2).ι q b := ⟨by
-    apply H.hom_ext
-    · rw [← Category.assoc, hd₁, ← Category.assoc, horn.ι_ι, ← Category.assoc,
-        stdSimplex_δ_one_comp_σ_zero', Category.id_comp]
-    · rw [← Category.assoc, hd₀, ← Category.assoc, horn.ι_ι, ← Category.assoc,
-        stdSimplex_δ_zero_comp_σ_zero', Category.id_comp, h₁]⟩
-  have hm : LeanFormalizations.Quasicategories.lastOuterHornFinalEdge.{u} 0 ≫ d = c := by
-    rw [LeanFormalizations.Quasicategories.lastOuterHornFinalEdge_zero_eq]
-    exact hd₀
-  obtain ⟨l⟩ := ((isCartesianEdge_iff_hasLift_lastOuterHorn q c).1 hc 0 sq hm).exists_lift
-  have hl : (horn 2 (2 : Fin 3)).ι ≫ l.l = d := l.fac_left
-  refine ⟨l.l, ?_, ?_, l.fac_right⟩
-  · rw [← horn.ι_ι (2 : Fin 3) 0 (by decide), Category.assoc, hl]
-    exact hd₀
-  · rw [← horn.ι_ι (2 : Fin 3) 1 (by decide), Category.assoc, hl]
-    exact hd₁
-
 /-! ### Lifting edges -/
 
 /-- The case `n = 1` of the second condition of Definition 2.4.7.2: an edge `g` of `S × T` whose
@@ -473,7 +423,7 @@ theorem IsBifibration.isCartesianEdge_snd_iff [S.Quasicategory] (hp : IsBifibrat
   obtain ⟨σ, hσ₀, hσ₁, hσq⟩ := exists_triangle_of_isCartesianEdge (p ≫ snd S T) hc hc₀ hc₁
   have hf : (stdSimplex.δ (2 : Fin 3) ≫ σ) ≫ p ≫ snd S T =
       SSet.const (yonedaEquiv (stdSimplex.δ (1 : Fin 2) ≫ e ≫ p ≫ snd S T)) := by
-    rw [Category.assoc, hσq, ← Category.assoc, stdSimplex_δ_two_comp_σ_zero', Category.assoc]
+    rw [Category.assoc, hσq, ← Category.assoc, stdSimplex_δ_two_comp_σ_zero, Category.assoc]
     exact (congrArg (stdSimplex.σ (0 : Fin 1) ≫ ·) (eq_const_yonedaEquiv _)).trans
       (SSet.comp_const _ _)
   rw [← hσ₁, ← hq.isCartesianEdge_first_iff_long σ (by rw [hσ₀]; exact hc),
@@ -518,20 +468,6 @@ theorem isDegenerateEdge_of_snd (hS : IsTerminal S) (g : (Δ[1] : SSet.{u}) ⟶ 
   refine ⟨yonedaEquiv (lift (hS.from Δ[0]) (SSet.const t : (Δ[0] : SSet.{u}) ⟶ T)),
     CartesianMonoidalCategory.hom_ext _ _ (hS.hom_ext _ _) ?_⟩
   rw [ht, SSet.const_comp, ← SSet.yonedaEquiv_comp, lift_snd, SSet.yonedaEquiv_const]
-
-/-- A left fibration is an inner fibration. -/
-private theorem innerFibration_of_isLeftFibration {Y Z : SSet.{u}} {f : Y ⟶ Z}
-    (hf : IsLeftFibration f) : InnerFibration f := by
-  rw [innerFibration_iff]
-  rintro _ _ _ @⟨n, i, h0, hn⟩
-  exact hf (n + 1) i hn
-
-/-- A right fibration is an inner fibration. -/
-private theorem innerFibration_of_isRightFibration {Y Z : SSet.{u}} {f : Y ⟶ Z}
-    (hf : IsRightFibration f) : InnerFibration f := by
-  rw [innerFibration_iff]
-  rintro _ _ _ @⟨n, i, h0, hn⟩
-  exact hf (n + 1) i h0
 
 /-- A product of ∞-categories is an ∞-category. -/
 private theorem quasicategory_tensor (S T : SSet.{u}) [S.Quasicategory] [T.Quasicategory] :
@@ -622,7 +558,9 @@ theorem hasLift_lastHorn_of_isLeftFibration {Y Z : SSet.{u}} [Y.Quasicategory] {
     (hq : IsLeftFibration q) {n : ℕ} {a : (Λ[n + 1, Fin.last (n + 1)] : SSet.{u}) ⟶ Z}
     {g : Δ[n + 1] ⟶ Y} (sq : CommSq a (horn (n + 1) (Fin.last (n + 1))).ι q g)
     (hg : IsDegenerateEdge (stdSimplexFinalEdge n ≫ g)) : sq.HasLift := by
-  have : InnerFibration q := innerFibration_of_isLeftFibration hq
+  have : InnerFibration q :=
+    ⟨LeanFormalizations.Quasicategories.leftFibrations_le_innerFibrations _
+      ((isLeftFibration_iff_leftFibrations q).1 hq)⟩
   have : Z.Quasicategory := quasicategory_of_innerFibration q
   rcases Nat.eq_zero_or_pos n with rfl | hn
   · rw [stdSimplexFinalEdge_zero, Category.id_comp] at hg
@@ -647,7 +585,9 @@ theorem hasLift_firstHorn_of_isRightFibration {Y Z : SSet.{u}} [Y.Quasicategory]
     (hq : IsRightFibration q) {n : ℕ} {a : (Λ[n + 1, 0] : SSet.{u}) ⟶ Z}
     {g : Δ[n + 1] ⟶ Y} (sq : CommSq a (horn (n + 1) 0).ι q g)
     (hg : IsDegenerateEdge (stdSimplexInitialEdge n ≫ g)) : sq.HasLift := by
-  have : InnerFibration q := innerFibration_of_isRightFibration hq
+  have : InnerFibration q :=
+    ⟨LeanFormalizations.Quasicategories.rightFibrations_le_innerFibrations _
+      ((isRightFibration_iff_rightFibrations q).1 hq)⟩
   have : Z.Quasicategory := quasicategory_of_innerFibration q
   rcases Nat.eq_zero_or_pos n with rfl | hn
   · rw [stdSimplexInitialEdge_zero, Category.id_comp] at hg
@@ -672,7 +612,8 @@ theorem isBifibration_of_isLeftFibration [S.Quasicategory] (hT : IsTerminal T)
     (hp : IsLeftFibration p) : IsBifibration p := by
   have : T.Quasicategory := quasicategory_of_isTerminal hT
   have : (S ⊗ T).Quasicategory := quasicategory_tensor S T
-  refine ⟨innerFibration_of_isLeftFibration hp,
+  refine ⟨⟨LeanFormalizations.Quasicategories.leftFibrations_le_innerFibrations _
+      ((isLeftFibration_iff_leftFibrations p).1 hp)⟩,
     fun n a f sq _ ↦ (hp n 0 Fin.last_pos').sq_hasLift sq, fun n a f sq hf ↦ ?_⟩
   exact hasLift_lastHorn_of_isLeftFibration hp sq
     (isDegenerateEdge_of_fst hT (stdSimplexFinalEdge n ≫ f) (by rw [Category.assoc]; exact hf))
@@ -683,7 +624,8 @@ theorem isBifibration_of_isRightFibration [T.Quasicategory] (hS : IsTerminal S)
     (hp : IsRightFibration p) : IsBifibration p := by
   have : S.Quasicategory := quasicategory_of_isTerminal hS
   have : (S ⊗ T).Quasicategory := quasicategory_tensor S T
-  refine ⟨innerFibration_of_isRightFibration hp, fun n a f sq hf ↦ ?_,
+  refine ⟨⟨LeanFormalizations.Quasicategories.rightFibrations_le_innerFibrations _
+      ((isRightFibration_iff_rightFibrations p).1 hp)⟩, fun n a f sq hf ↦ ?_,
     fun n a f sq _ ↦ (hp n (Fin.last (n + 1)) Fin.last_pos').sq_hasLift sq⟩
   exact hasLift_firstHorn_of_isRightFibration hp sq
     (isDegenerateEdge_of_snd hS (stdSimplexInitialEdge n ≫ f) (by rw [Category.assoc]; exact hf))

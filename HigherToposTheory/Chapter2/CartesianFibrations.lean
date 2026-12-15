@@ -1,3 +1,12 @@
+/-
+The proof of `isPCartesianEdge_const` dualizes that of `isCocartesianEdge_const` in
+LeanFormalizations/Quasicategories/CocartesianInverseEdges.lean, and the private
+`leftJoinExtensions_eqToHom_app_right` is adapted from the private lemma of the same name in
+LeanFormalizations/Quasicategories/RelativeSliceOpposite.lean, both at
+8ee304188d38b22d3972836a7a7f75c9c4a04c41.
+Copyright (c) 2026 The lean-formalizations contributors.
+Used under Apache-2.0, see LICENSES/lean-formalizations-Apache-2.0.txt.
+-/
 module
 
 public import HigherToposTheory.Chapter2.CartesianEdges
