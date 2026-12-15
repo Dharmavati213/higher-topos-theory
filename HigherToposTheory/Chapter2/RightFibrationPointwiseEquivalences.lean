@@ -45,7 +45,9 @@ private theorem rightAnodyne_whiskerLeft (A : SSet.{u}) {K L : SSet.{u}} {j : K 
   rightAnodyneExtensions_cartesianPushoutProduct hj
     (Functor.PushoutObjObj.ofIsInitialLeft (curriedTensor SSet) (initial.to A) j initialIsInitial)
 
-private theorem rightFibrations_ihom_map (A : SSet.{u}) {X S : SSet.{u}} {p : X ⟶ S}
+/-- Postcomposition with a right fibration is a right fibration of simplicial
+function spaces (HTT Remark 4.1.1.2). -/
+theorem rightFibrations_ihom_map (A : SSet.{u}) {X S : SSet.{u}} {p : X ⟶ S}
     (hp : rightFibrations p) : rightFibrations ((ihom A).map p) := by
   rintro _ _ _ @⟨n, k, hk⟩
   apply ((ihom.adjunction A).hasLiftingProperty_iff _ p).1

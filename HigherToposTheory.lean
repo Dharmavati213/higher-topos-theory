@@ -45,6 +45,7 @@ public import HigherToposTheory.Chapter1.CoherentRealizationJoin
 public import HigherToposTheory.Chapter1.TopologicalNerveQuasicategory
 public import HigherToposTheory.Chapter1.TopologicalStrongEquivalence
 public import HigherToposTheory.Chapter1.EdgeHomotopies
+public import HigherToposTheory.Chapter1.EquivalenceCore
 public import HigherToposTheory.Chapter1.OppositeEdgeHomotopies
 public import HigherToposTheory.Chapter1.EdgeHomotopyCategoryComparison
 public import HigherToposTheory.Chapter1.FullSubcategory
@@ -69,6 +70,8 @@ public import HigherToposTheory.Chapter1.CubicalBoundaryLifting
 public import HigherToposTheory.Chapter1.RelativeCubicalLifting
 public import HigherToposTheory.Chapter1.LabeledCubicalPrism
 public import HigherToposTheory.Chapter1.SimultaneousGridPrism
+public import HigherToposTheory.Chapter1.GridFaceKanComparison
+public import HigherToposTheory.Chapter1.GridPrismKanLift
 public import HigherToposTheory.Chapter1.LabeledSimplicialResolution
 public import HigherToposTheory.Chapter1.LabeledResolutionRepresentables
 public import HigherToposTheory.Chapter1.LabeledResolutionMappingCylinder
@@ -96,6 +99,7 @@ public import HigherToposTheory.Chapter1.RealizationCompactlyGenerated
 public import HigherToposTheory.Chapter1.CGGeometricRealization
 public import HigherToposTheory.Chapter1.GeometricHomotopyComparison
 public import HigherToposTheory.Chapter1.GeometricEnrichedComparison
+public import HigherToposTheory.Chapter1.EnrichedFinality
 public import HigherToposTheory.Chapter2.NerveInnerFibrations
 public import HigherToposTheory.Chapter2.NerveSourceLifts
 public import HigherToposTheory.Chapter2.NerveTriangleLifts
@@ -117,6 +121,7 @@ public import HigherToposTheory.Chapter2.JoinedAnodyneExtensions
 public import HigherToposTheory.Chapter2.RightHornJoinMonomorphism
 public import HigherToposTheory.Chapter2.OvercategoryRightFibration
 public import HigherToposTheory.Chapter2.StrongFinality
+public import HigherToposTheory.Chapter2.FinalVertexSubcategory
 public import HigherToposTheory.Chapter2.StrictSliceComparison
 public import HigherToposTheory.Chapter2.OvercategoryChange
 public import HigherToposTheory.Chapter2.OvercategoryFiberPushouts
@@ -155,3 +160,6 @@ public import HigherToposTheory.Chapter2.RightFibrationPointwiseEquivalences
 public import HigherToposTheory.Chapter2.SliceSectionRestriction
 public import HigherToposTheory.Chapter2.OrdinalFirstFiberMate
 public import HigherToposTheory.Chapter2.TopologicalNerveCounit
+public import HigherToposTheory.Chapter2.CartesianEdges
+public import HigherToposTheory.Chapter4.Cofinality
+public import HigherToposTheory.Chapter2.RightMappingSpaceFibrations

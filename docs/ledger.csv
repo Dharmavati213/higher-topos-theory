@@ -62,7 +62,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 1.2.4.3,Proposition,1.2.4,52,34,proved,HigherToposTheory.isIso_homMk_iff_fillsFirstOuterHorns | HigherToposTheory.firstOuterHornInitialEdge_ι,In any quasicategory a map from the standard edge is invertible in the homotopy category exactly when every first outer horn of dimension at least two with that initial edge extends. The converse constructs both inverse triangles using the first outer horns in dimensions two and three.
 1.2.5.1,Proposition,1.2.5,53,35,proved,HigherToposTheory.kanComplex_iff_quasicategory_and_homotopyGroupoid | HigherToposTheory.leftHornFilling_iff_kanComplex | HigherToposTheory.rightHornFilling_iff_kanComplex | HigherToposTheory.isLeftFibration_terminal_iff_kanComplex | HigherToposTheory.isRightFibration_terminal_iff_kanComplex | HigherToposTheory.quasicategory_and_homotopyGroupoid_of_leftHornFilling | HigherToposTheory.quasicategory_and_homotopyGroupoid_of_rightHornFilling | HigherToposTheory.homotopyCategory_isGroupoid_of_kanComplex | HigherToposTheory.leftTwoHornFilling_of_homotopyGroupoid | HigherToposTheory.rightTwoHornFilling_of_homotopyGroupoid,For an arbitrary simplicial set the Kan condition is equivalent to each of the two one-sided horn tests and to being a quasicategory with groupoid homotopy category. The terminal-projection formulations use the same tests. The converse uses the first outer horn extension and simplicial reversal in every dimension.
 1.2.5.2,Remark,1.2.5,53,35,planned,,
-1.2.5.3,Proposition,1.2.5,53,35,planned,,
+1.2.5.3,Proposition,1.2.5,53,35,reused,HigherToposTheory.isGreatest_equivalences_equivalenceCore | HigherToposTheory.equivalenceCore_kanComplex | HigherToposTheory.bijective_comp_equivalenceCore_ι,For a quasicategory the shared equivalence core is the greatest subcomplex whose edges all have invertible homotopy-category class and is a Kan complex. Postcomposition with the actual core inclusion is a bijection from maps of a Kan complex into the core to maps into the quasicategory.
 1.2.5.4,Remark,1.2.5,54,36,planned,,
 1.2.5.5,Remark,1.2.5,54,36,planned,,
 1.2.5.6,Remark,1.2.5,54,36,planned,,
@@ -84,15 +84,15 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 1.2.10.1,Definition,1.2.10,61,43,proved,HigherToposTheory.TopologicalCategory.isFullyFaithful_iff | HigherToposTheory.TopologicalCategory.isEssentiallySurjective_iff | HigherToposTheory.SimplicialFunctor.isFullyFaithful_iff_geometric | HigherToposTheory.SimplicialFunctor.isEssentiallySurjective_iff_geometric | HigherToposTheory.SimplicialMap.isFullyFaithful_iff | HigherToposTheory.SimplicialMap.isFullyFaithful_iff_geometric | HigherToposTheory.SimplicialMap.isEssentiallySurjective_iff_geometric,All three input forms use the induced ordinary homotopy functor for essential surjectivity and the actual hom maps in geometric H for full faithfulness. The simplicial-set form uses the coherent realization on the original vertices.
 1.2.10.2,Remark,1.2.10,61,43,planned,HigherToposTheory.GeometricFunctorInvariance.precomp_iff | HigherToposTheory.GeometricFunctorInvariance.postcomp_iff | HigherToposTheory.TopologicalCategory.precomp_geometricEquivalence_iff | HigherToposTheory.TopologicalCategory.postcomp_geometricEquivalence_iff | HigherToposTheory.SimplicialFunctor.precomp_geometricEquivalence_iff | HigherToposTheory.SimplicialFunctor.postcomp_geometricEquivalence_iff | HigherToposTheory.SimplicialMap.precomp_geometricEquivalence_iff | HigherToposTheory.SimplicialMap.postcomp_geometricEquivalence_iff | HigherToposTheory.TopologicalCategory.singularComponentComparison_map | HigherToposTheory.TopologicalCategory.isEssentiallySurjective_iff_singular | HigherToposTheory.TopologicalCategory.isFullyFaithful_iff_singular | HigherToposTheory.TopologicalCategory.isGeometricEquivalence_iff_singular | HigherToposTheory.SimplicialFunctor.cgRealizationEnrichedFunctor_iff | HigherToposTheory.SimplicialFunctor.isGeometricEquivalence_iff_realization | HigherToposTheory.geometricSingularComparison_naturality | HigherToposTheory.geometricRealizationComparison_naturality,Composition with a geometric enriched equivalence preserves and reflects both predicates in each presentation. The actual singular and geometric realization of enriched functors preserve and reflect both predicates with natural H-enriched comparisons. The coherent nerve comparison and the Rzk comparison remain open.
 1.2.11.1,Remark,1.2.11,62,44,planned,HigherToposTheory.quasicategoryFullSubcategoryPullbackIso | HigherToposTheory.fullSubcategoryPullbackIso_hom_fst | HigherToposTheory.mem_fullSubcategory_obj_zero,Partial evidence for the surrounding full case only. The nerve pullback agrees over C with the subcomplex on the selected vertices. The remark itself concerns terminology.
-1.2.12.1,Definition,1.2.12,62,44,planned,,
-1.2.12.2,Remark,1.2.12,63,45,planned,,
+1.2.12.1,Definition,1.2.12,62,44,proved,HigherToposTheory.IsEnrichedFinal | HigherToposTheory.TopologicalCategory.IsHFinal | HigherToposTheory.IsHFinal | HigherToposTheory.SimplicialMap.IsHFinal | HigherToposTheory.SimplicialMap.isHFinal_iff | HigherToposTheory.isHFinal_iff | HigherToposTheory.isEnrichedFinal_iff_nonempty_iso_unit | HigherToposTheory.isTerminalSimplicialGeometricUnit | HigherToposTheory.isTerminalGeometricUnit | HigherToposTheory.isTerminalLocalizedPoint | HigherToposTheory.isHFinal_of_weakEquivalence | HigherToposTheory.SimplicialMap.isHFinal_of_weakEquivalence | HigherToposTheory.TopologicalCategory.isHFinal_of_weakEquivalence | HigherToposTheory.IsHFinal.bijective_mapπ₀ | HigherToposTheory.SimplicialMap.IsHFinal.isTerminal_homotopyCategory | HigherToposTheory.isHFinal_stdSimplex_one | HigherToposTheory.not_isHFinal_stdSimplex_zero,All three input forms ask that each hom object of the actual H-enrichment into the object be final in the geometric H. The unit of H is final so this is the enriched condition. For the simplicial-category and simplicial-set forms it does not depend on the localization. Hom objects weakly equivalent to the point suffice. In the other direction only connectedness of each hom object is proved and only for the simplicial forms since full weak contractibility needs saturation of the geometric weak equivalences. Vertex 1 of Δ[1] is final and vertex 0 is not.
+1.2.12.2,Remark,1.2.12,63,45,planned,HigherToposTheory.SimplicialMap.isHFinal_iff_of_iso | HigherToposTheory.SimplicialMap.isHFinal_iff | HigherToposTheory.isHFinal_iff,Partial evidence only. Finality of a vertex is invariant under isomorphisms of simplicial sets and for the simplicial forms does not depend on the chosen localization at geometric weak equivalences. Invariance under categorical equivalence and the passage between models remain open.
 1.2.12.3,Definition,1.2.12,63,45,reused,HigherToposTheory.isFinal_iff_trivialKanFibrations_simplicialOvercategoryProjection,For every simplicial set and vertex the shared boundary-filling predicate is equivalent to trivial Kan lifting for the Book overcategory projection of the constant point. The comparison is over the original base and requires no quasicategory hypothesis.
 1.2.12.4,Proposition,1.2.12,63,45,reused,HigherToposTheory.trivialKanFibrations_simplicialOvercategoryProjection_iff_rightMappingSpace,For a quasicategory the Book point projection is a trivial Kan fibration iff every Book right mapping space into that vertex has trivial Kan terminal map. The strict fiber isomorphism transfers the shared criterion over the same terminal object.
 1.2.12.5,Corollary,1.2.12,63,45,planned,,
 1.2.12.6,Remark,1.2.12,63,45,planned,,
 1.2.12.7,Example,1.2.12,63,45,planned,,
 1.2.12.8,Remark,1.2.12,63,45,planned,,
-1.2.12.9,Proposition,1.2.12,64,46,planned,,
+1.2.12.9,Proposition,1.2.12,64,46,planned,HigherToposTheory.fullSubcategoryPullback_stronglyFinal_isEmpty_or_contractibleKan | HigherToposTheory.isEmpty_fullSubcategoryPullback_stronglyFinal_iff | HigherToposTheory.fullSubcategoryPullback_stronglyFinal_contractibleKan | HigherToposTheory.fullSubcategory_stronglyFinal_eq_bot_or_contractibleKan | HigherToposTheory.fullSubcategory_stronglyFinal_eq_bot_iff | HigherToposTheory.fullSubcategory_stronglyFinal_contractibleKan | HigherToposTheory.fullSubcategory_stronglyFinal | HigherToposTheory.stronglyFinal_iff_isFinal | HigherToposTheory.stronglyFinal,The strong-finality form is proved for every simplicial set and hence every quasicategory. The Book full subcategory on strongly final objects of the homotopy category equals the shared final-vertex subcomplex. It is empty exactly when no object is strongly final and is otherwise a Kan complex whose terminal map is a trivial Kan fibration. The HTT 1.2.11 pullback object has no vertices exactly in that case and otherwise has the same conclusion by transport along the pullback comparison. The source predicate is finality in hC (Definition 1.2.12.1). It agrees with strong finality only through Corollary 1.2.12.5. That corollary is still planned and its converse depends on the open Proposition 2.2.4.1. The printed statement is outside proved coverage.
 1.2.13.1,Example,1.2.13,64,46,planned,,
 1.2.13.2,Example,1.2.13,64,46,planned,,
 1.2.13.3,Remark,1.2.13,65,47,planned,,
@@ -231,7 +231,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 2.3.4.18,Proposition,2.3.4,130,112,planned,,
 2.3.4.19,Corollary,2.3.4,131,113,planned,,
 2.3.4.20,Corollary,2.3.4,132,114,planned,,
-2.4.1.1,Definition,2.4.1,133,115,planned,,
+2.4.1.1,Definition,2.4.1,133,115,reused,HigherToposTheory.IsPCartesianEdge | HigherToposTheory.IsCartesianEdge | HigherToposTheory.isPCartesianEdge_iff_shared | HigherToposTheory.isCartesianEdge_iff_shared | HigherToposTheory.simplicialOvercategoryRelativeComparisonIsoShared | LeanFormalizations.Quasicategories.IsCartesianEdge,"IsPCartesianEdge requires the inner-fibration hypothesis as an instance. It asks that the actual Book comparison X/f → X/y ×_{S/p(y)} S/p(f) restricting along δ 0, the target vertex of Δ¹, lifts against all boundary inclusions. IsCartesianEdge states the same condition for every map. For arbitrary diagram restrictions and ambient maps in one universe, the Book relative comparison is isomorphic as an arrow to the shared comparison. Lifting against monomorphisms in the shared predicate is the same class by SSet.rlp_monomorphisms."
 2.4.1.2,Remark,2.4.1,133,115,planned,,
 2.4.1.3,Proposition,2.4.1,133,115,planned,,
 2.4.1.4,Remark,2.4.1,134,116,planned,,
@@ -259,7 +259,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 2.4.2.14,Remark,2.4.2,144,126,planned,,
 2.4.3.1,Proposition,2.4.3,145,127,planned,,
 2.4.3.2,Proposition,2.4.3,146,128,planned,,
-2.4.4.1,Lemma,2.4.4,148,130,planned,,
+2.4.4.1,Lemma,2.4.4,148,130,reused,HigherToposTheory.rightMappingSpaceMapArrowIso | HigherToposTheory.isRightFibration_rightMappingSpaceMap | HigherToposTheory.fibration_rightMappingSpaceMap | LeanFormalizations.Quasicategories.rightFibrations_rightMappingSpaceMap | LeanFormalizations.Quasicategories.fibration_rightMappingSpaceMap,The shared proof for the shared right mapping spaces transfers along the natural Book comparison isomorphism; the right-fibration step needs only the inner fibration; Kan fibrancy assumes D is a quasicategory and then C is one by quasicategory_of_innerFibration.
 2.4.4.2,Proposition,2.4.4,149,131,planned,,
 2.4.4.3,Proposition,2.4.4,149,131,planned,,
 2.4.4.4,Corollary,2.4.4,150,132,planned,,
@@ -414,18 +414,18 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 3.3.4.4,Warning,3.3.4,237,219,planned,,
 3.3.4.5,Proposition,3.3.4,237,219,planned,,
 3.3.4.6,Corollary,3.3.4,239,221,planned,,
-4.1.1.1,Definition,4.1.1,241,223,planned,,
-4.1.1.2,Remark,4.1.1,241,223,planned,,
-4.1.1.3,Proposition,4.1.1,241,223,planned,,
-4.1.1.4,Warning,4.1.1,242,224,planned,,
+4.1.1.1,Definition,4.1.1,241,223,reused,HigherToposTheory.IsCofinal | HigherToposTheory.isCofinal_iff_isRightCofinal | LeanFormalizations.Quasicategories.IsRightCofinal,The Book predicate tests the actual restriction from sections over the identity to sections over the map for every Book right fibration. Homotopy equivalence means an inverse up to simplicial homotopy between these Kan section spaces. The predicate is equivalent to the shared right cofinality test. For a map in SSet.{u} the test ranges over right fibrations whose total space lies in the same universe; u plays the role of the universe U(κ) of HTT 1.2.15. By 4.1.1.12 the test is expected to be insensitive to enlarging the universe; this invariance is not formalized. Proposition 4.1.1.8 quantifies over large ∞-categories and is not credited here.
+4.1.1.2,Remark,4.1.1,241,223,reused,HigherToposTheory.isRightFibration_ihom_map | HigherToposTheory.rightFibrations_ihom_map | HigherToposTheory.kanComplex_sectionSpace_of_isRightFibration | LeanFormalizations.Quasicategories.sectionSpace | LeanFormalizations.Quasicategories.sectionSpaceHomEquiv,The section space is by definition the actual fiber of the function-space map over the vertex of the given diagram and its maps classify families of lifts. Postcomposition with a right fibration gives a right fibration of function spaces. The section spaces over the map and over the identity are therefore Kan complexes.
+4.1.1.3,Proposition,4.1.1,241,223,planned,HigherToposTheory.isCofinal_of_isIso | HigherToposTheory.isCofinal_iff_isRightAnodyne_of_mono | HigherToposTheory.isCofinal_comp_iff_of_isRightAnodyne,Assertions (1) and (4) are proved for the Book predicate. Assertion (2) is proved only when f is right anodyne. Assertion (3) on weak homotopy equivalences remains open.
+4.1.1.4,Warning,4.1.1,242,224,reused,HigherToposTheory.exists_isCofinal_comp_not_isCofinal | HigherToposTheory.isCofinal_stdSimplexOne_toPoint | HigherToposTheory.isCofinal_terminalEndpoint | HigherToposTheory.not_isCofinal_initialEndpoint,Take f to be the initial vertex of the standard edge and g the collapse of the edge to the point. Then g and the composite are cofinal and f is not. The collapse is a cofinal map that is not a monomorphism.
 4.1.1.5,Lemma,4.1.1,242,224,planned,,
 4.1.1.6,Remark,4.1.1,243,225,planned,,
 4.1.1.7,Proposition,4.1.1,244,226,planned,,
 4.1.1.8,Proposition,4.1.1,244,226,planned,,
 4.1.1.9,Corollary,4.1.1,245,227,planned,,
 4.1.1.10,Corollary,4.1.1,245,227,planned,,
-4.1.1.11,Corollary,4.1.1,245,227,planned,,
-4.1.1.12,Corollary,4.1.1,246,228,planned,,
+4.1.1.11,Corollary,4.1.1,245,227,reused,HigherToposTheory.isCofinal_and_isRightFibration_iff_trivialKanFibrations | HigherToposTheory.isCofinal_iff_trivialKanFibrations_of_isRightFibration,A map is a cofinal Book right fibration exactly when it is a trivial Kan fibration. The shared proof uses only the section test for the map itself and needs no fibrancy of the base.
+4.1.1.12,Corollary,4.1.1,246,228,reused,HigherToposTheory.isCofinal_iff_exists_isRightAnodyne_trivialKanFibrations | HigherToposTheory.isCofinal_comp_iff_of_isRightAnodyne,The intermediate simplicial set lies in the same universe. The forward direction detects cofinality on the right fibration factor of the small-object factorization.
 4.1.1.13,Corollary,4.1.1,246,228,planned,,
 4.1.2.1,Proposition,4.1.2,246,228,planned,,
 4.1.2.2,Corollary,4.1.2,247,229,planned,,
@@ -435,7 +435,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 4.1.2.6,Corollary,4.1.2,248,230,planned,,
 4.1.2.7,Corollary,4.1.2,248,230,planned,,
 4.1.2.8,Proposition,4.1.2,249,231,planned,,
-4.1.2.9,Definition,4.1.2,250,232,planned,,
+4.1.2.9,Definition,4.1.2,250,232,reused,HigherToposTheory.IsSmooth | HigherToposTheory.isSmooth_iff_smoothMaps | LeanFormalizations.Quasicategories.smoothMaps,Smoothness is defined by condition (1) of Proposition 4.1.2.8 and agrees with the shared predicate. The equivalence with conditions (2) and (3) belongs to row 4.1.2.8 and remains planned. The quantified right anodyne maps over Y lie in the same universe as p.
 4.1.2.10,Remark,4.1.2,250,232,planned,,
 4.1.2.11,Proposition,4.1.2,250,232,planned,,
 4.1.2.12,Remark,4.1.2,251,233,planned,,
@@ -445,7 +445,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 4.1.2.16,Proposition,4.1.2,252,234,planned,,
 4.1.2.17,Lemma,4.1.2,252,234,planned,,
 4.1.2.18,Proposition,4.1.2,253,235,planned,,
-4.1.3.1,Theorem,4.1.3,254,236,planned,,
+4.1.3.1,Theorem,4.1.3,254,236,planned,,The shared theorem LeanFormalizations.Quasicategories.isRightCofinal_iff_weaklyContractible proves the equivalence for weak contractibility defined through Kan replacement. The comparison with geometric weak contractibility and a Book statement remain open.
 4.1.3.2,Lemma,4.1.3,254,236,planned,,
 4.1.3.3,Corollary,4.1.3,256,238,planned,,
 4.2.1.1,Definition,4.2.1,257,239,planned,,
