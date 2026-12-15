@@ -18,12 +18,14 @@ Every localization sends a terminal object to a terminal object. So the point
 and the monoidal unit of H are final, and finality of each hom object agrees
 with the enriched condition that it be isomorphic to the unit. Hom objects
 weakly equivalent to the point are final, and the condition does not depend
-on the chosen localization. In the other direction we only obtain that each
-hom object into an H-final object is connected and that an H-final vertex is
-terminal in the ordinary homotopy category. Full weak contractibility needs
-the saturation of the geometric weak equivalences. The two vertices of Δ[1]
-show that the notion is not symmetric. The comparison with strong finality
-in Corollary 1.2.12.5 is not treated here.
+on the chosen localization. In the other direction this file only obtains that
+each hom object into an H-final object is connected and that an H-final vertex
+is terminal in the ordinary homotopy category. Full weak contractibility for the
+simplicial forms uses the identification of the geometric weak equivalences with
+the maps inverted by Kan replacement. It is proved in
+`HigherToposTheory.Chapter2.HFinalContractibility`, together with the comparison
+with strong finality in Corollary 1.2.12.5 conditional on Proposition 2.2.4.1.
+The two vertices of Δ[1] show that the notion is not symmetric.
 -/
 
 public section
