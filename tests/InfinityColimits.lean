@@ -778,6 +778,37 @@ example {K T C : SSet.{u}} (q : T ⟶ C)
     (hf : IsColimitDiagram (f ≫ simplicialOvercategoryProjection q)) : IsColimitDiagram f :=
   isColimitDiagram_of_isColimitDiagram_comp_projection q f hf
 
+-- Both halves of (2) for a one-vertex diagram in an overcategory of a quasicategory: a cocone
+-- is a colimit exactly when its image is a colimit of the image vertex.
+example {T C : SSet.{u}} [C.Quasicategory] (q : T ⟶ C) (v : (simplicialOvercategory q) _⦋0⦌)
+    (c : (simplicialUndercategory
+      (SSet.const v : (Δ[0] : SSet.{u}) ⟶ simplicialOvercategory q)) _⦋0⦌) :
+    IsInfinityColimit (SSet.const v : (Δ[0] : SSet.{u}) ⟶ simplicialOvercategory q) c ↔
+      IsInfinityColimit ((SSet.const v : (Δ[0] : SSet.{u}) ⟶ simplicialOvercategory q) ≫
+        simplicialOvercategoryProjection q)
+        ((simplicialUndercategoryPostcomp _ (simplicialOvercategoryProjection q)).app
+          (op ⦋0⦌) c) :=
+  isInfinityColimit_iff_isInfinityColimit_postcomp q _ (by
+    rw [SSet.const_comp]
+    exact ⟨_, LeanFormalizations.Quasicategories.isInitial_pointUndercategoryIdentity _⟩) c
+
+/-! ### Proposition 1.2.13.8 in the nerve of `Prop`
+
+Over the proposition `B ∨ A ∨ B`, the pair `A`, `B` with its two maps to that proposition is a
+diagram in an overcategory. Its colimits there are exactly the cocones whose image in `Prop`
+is a coproduct, that is, whose apex is implied by `A ∨ B`. -/
+
+example (A B : Prop) (T : SSet.{0}) (q : T ⟶ nerve Prop)
+    (p : Two ⟶ simplicialOvercategory q)
+    (hp : p ≫ simplicialOvercategoryProjection q = pairDiagram A B)
+    (c : (simplicialUndercategory p) _⦋0⦌) :
+    IsInfinityColimit p c ↔ IsInfinityColimit (p ≫ simplicialOvercategoryProjection q)
+      ((simplicialUndercategoryPostcomp p (simplicialOvercategoryProjection q)).app
+        (op ⦋0⦌) c) :=
+  isInfinityColimit_iff_isInfinityColimit_postcomp q p (by
+    rw [hp]
+    exact ⟨_, isInfinityColimit_disjunctionCocone A B⟩) c
+
 -- The commuting-slices isomorphism and its compatibility with both projections.
 example {K T C : SSet.{u}} (q : T ⟶ C) (p : K ⟶ simplicialOvercategory q) :
     (simplicialUndercategoryOvercategoryIso q p).hom ≫

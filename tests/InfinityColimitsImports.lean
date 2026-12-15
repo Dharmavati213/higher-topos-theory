@@ -93,6 +93,21 @@ example (q : T ⟶ C) (p : K ⟶ simplicialOvercategory q) (c : (simplicialUnder
     IsInfinityColimit p c :=
   isInfinityColimit_of_isInfinityColimit_postcomp q p c hc
 
+example [C.Quasicategory] (q : T ⟶ C) (p : K ⟶ simplicialOvercategory q)
+    (h : ∃ c₀, IsInfinityColimit (p ≫ simplicialOvercategoryProjection q) c₀)
+    (c : (simplicialUndercategory p) _⦋0⦌) :
+    IsInfinityColimit p c ↔ IsInfinityColimit (p ≫ simplicialOvercategoryProjection q)
+      ((simplicialUndercategoryPostcomp p (simplicialOvercategoryProjection q)).app
+        (op ⦋0⦌) c) :=
+  isInfinityColimit_iff_isInfinityColimit_postcomp q p h c
+
+example [C.Quasicategory] (q : T ⟶ C)
+    (f : simplicialJoin K (Δ[0] : SSet.{u}) ⟶ simplicialOvercategory q)
+    (h : ∃ c₀, IsInfinityColimit
+      ((simplicialJoinInl K Δ[0] ≫ f) ≫ simplicialOvercategoryProjection q) c₀) :
+    IsColimitDiagram f ↔ IsColimitDiagram (f ≫ simplicialOvercategoryProjection q) :=
+  isColimitDiagram_iff_isColimitDiagram_comp_projection q f h
+
 example (q : T ⟶ C) (p : K ⟶ simplicialOvercategory q)
     (h : ∃ c₀, IsInfinityColimit (p ≫ simplicialOvercategoryProjection q) c₀) :
     ∃ f : simplicialJoin K (Δ[0] : SSet.{u}) ⟶ simplicialOvercategory q,

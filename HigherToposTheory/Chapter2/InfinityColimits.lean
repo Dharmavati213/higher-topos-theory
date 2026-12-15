@@ -18,8 +18,12 @@ public import HigherToposTheory.Chapter2.UndercategoryFiberPushouts
 public import HigherToposTheory.Chapter2.UndercategoryLeftFibration
 public import HigherToposTheory.Chapter2.StrongFinality
 public import LeanFormalizations.Quasicategories.LimitCones
+import LeanFormalizations.Quasicategories.EquivalenceCoreInnerFibration
+import LeanFormalizations.Quasicategories.EquivalenceCoreUniversalProperty
 import LeanFormalizations.Quasicategories.FibrationDuality
+import LeanFormalizations.Quasicategories.FirstOuterHornFilling
 import LeanFormalizations.Quasicategories.MappingSpaceDuality
+import LeanFormalizations.Quasicategories.PrefixPointJoinHorn
 import LeanFormalizations.Quasicategories.RightMappingSpaceFinal
 import LeanFormalizations.Quasicategories.SimplicialJoinAssociativity
 import LeanFormalizations.Quasicategories.SimplicialJoinMonomorphisms
@@ -69,21 +73,26 @@ boundary fillers witnessing a colimit in `C` lie in `C⁰` as well.
 
 ## Proposition 1.2.13.8
 
-Let `q : T ⟶ C`, `p : K ⟶ C_{/q}` and `p₀ : K ⟶ C` the composite. We prove (1) and the
-"if" half of (2), for every simplicial set `C`. The route differs from the source, which solves
-one lifting problem against a reassociated join. Here a vertex and a simplex of either
-`(C_{/q})_{p/}` or `(C_{p₀/})_{/r}` are join extensions `K ⋆ Δⁿ ⋆ T ⟶ C`, bracketed in the
-two ways, where `r : T ⟶ C_{p₀/}` classifies the same extension `K ⋆ T ⟶ C` as `p`. This gives
+Let `q : T ⟶ C`, `p : K ⟶ C_{/q}` and `p₀ : K ⟶ C` the composite. Assertion (1) and the "if"
+half of (2) are proved for every simplicial set `C`, and the "only if" half of (2) for a
+quasicategory `C`. The route differs from the source, which solves one lifting problem against
+a reassociated join. Here a vertex and a simplex of either `(C_{/q})_{p/}` or `(C_{p₀/})_{/r}`
+are join extensions `K ⋆ Δⁿ ⋆ T ⟶ C`, bracketed in the two ways, where `r : T ⟶ C_{p₀/}`
+classifies the same extension `K ⋆ T ⟶ C` as `p`. This gives
 `simplicialUndercategoryOvercategoryIso`, which carries the map to `C_{p₀/}` to the
-overcategory projection. The proposition then reduces to the case `K = ∅` for `Y = C_{p₀/}`:
-a vertex `c` of `Y_{/r}` over a strongly initial vertex `y` of `Y` is strongly initial, and such
-a vertex exists. For the first claim the same isomorphism identifies the projection from the
+overcategory projection. The proposition then reduces to an overcategory `Y_{/r}` of
+`Y = C_{p₀/}`. Over a strongly initial vertex `y` of `Y` there is a vertex `c` of `Y_{/r}`, and
+every such `c` is strongly initial: the same isomorphism identifies the projection from the
 undercategory of `c` with the map `(Y_{y/})_{/r'} ⟶ Y_{/r}` induced by `Y_{y/} ⟶ Y`, which is a
 trivial Kan fibration because `y` is strongly initial.
 
-The "only if" half of (2) is not proved. The source deduces it from (1) because two colimits
-of `p` are equivalent, so one needs that strongly initial vertices of a quasicategory are
-closed under equivalence. Neither the Book nor the shared library provides that.
+For the "only if" half the source argues that two colimits of `p` are equivalent. Here the
+strongly initial vertices of `Y_{/r}` span a Kan complex, so two of them are joined by an edge
+with an inverse, and its image in `Y` is an invertible edge out of the colimit of `p₀`. When `C`
+is a quasicategory so is `Y`, and the target of an invertible edge out of a strongly initial
+vertex of a quasicategory is strongly initial. That last step cones a boundary off the
+initial vertex and fills the resulting first outer horn with the shared form of Joyal's
+theorem, `exists_firstOuterHornExtension_of_invStruct`.
 -/
 
 public section
@@ -1024,6 +1033,312 @@ theorem exists_isColimitDiagram_of_exists_isInfinityColimit_postcomp
   exact (isInfinityColimit_iff_isColimitDiagram _ _).1 hc₀
 
 end OvercategoryColimits
+
+/-! ### Strongly initial vertices are closed under equivalence -/
+
+section EquivalenceClosure
+
+open SSet
+
+/-- Maps from `Δ[1]` into a standard simplex are determined by the images of the two
+vertices. -/
+private theorem stdSimplexOne_hom_ext {k : ℕ} {f g : (Δ[1] : SSet.{u}) ⟶ Δ[k]}
+    (h : ∀ i : Fin 2, f.app _ (stdSimplex.obj₀Equiv.symm i) =
+      g.app _ (stdSimplex.obj₀Equiv.symm i)) : f = g := by
+  have key (σ : (Δ[1] : SSet.{u}) ⟶ Δ[k]) (i : Fin 2) :
+      stdSimplex.obj₀Equiv (σ.app _ (stdSimplex.obj₀Equiv.symm i)) =
+        stdSimplex.asOrderHom (SSet.yonedaEquiv σ) i := by
+    have hv : stdSimplex.obj₀Equiv.symm i = SSet.yonedaEquiv
+        (stdSimplex.map (SimplexCategory.const ⦋0⦌ ⦋1⦌ i) : (Δ[0] : SSet.{u}) ⟶ Δ[1]) := by
+      apply stdSimplex.obj₀Equiv.injective
+      rfl
+    rw [hv, ← SSet.yonedaEquiv_comp, ← Equiv.symm_apply_apply SSet.yonedaEquiv σ,
+      SSet.yonedaEquiv_symm_naturality_left, Equiv.apply_symm_apply, Equiv.apply_symm_apply]
+    rfl
+  apply SSet.yonedaEquiv.injective
+  apply stdSimplex.ext
+  intro i
+  exact (key f i).symm.trans ((congrArg stdSimplex.obj₀Equiv (h i)).trans (key g i))
+
+private theorem inl'_zero_eq_δ :
+    AugmentedSimplexCategory.inl' ⦋0⦌ ⦋0⦌ = SimplexCategory.δ (1 : Fin 2) := by
+  ext x
+  fin_cases x
+  rfl
+
+private theorem inr'_zero_eq_δ :
+    AugmentedSimplexCategory.inr' ⦋0⦌ ⦋0⦌ = SimplexCategory.δ (0 : Fin 2) := by
+  ext x
+  fin_cases x
+  rfl
+
+private abbrev ptVertex : (Δ[0] : SSet.{u}) _⦋0⦌ := SSet.yonedaEquiv (𝟙 _)
+
+private theorem pointJoinStdIso_inl :
+    (simplicialJoinStdIso.{u} 0 0).hom.app _
+      ((simplicialJoinInl (Δ[0] : SSet.{u}) Δ[0]).app _ ptVertex) =
+        stdSimplex.obj₀Equiv.symm 0 := by
+  refine (ConcreteCategory.congr_hom (congr_app (simplicialJoinStdIso_inl.{u} 0 0) (op ⦋0⦌))
+    ptVertex).trans ?_
+  apply stdSimplex.obj₀Equiv.injective
+  rw [Equiv.apply_symm_apply]
+  rfl
+
+private theorem pointJoinStdIso_inr :
+    (simplicialJoinStdIso.{u} 0 0).hom.app _
+      ((simplicialJoinInr (Δ[0] : SSet.{u}) Δ[0]).app _ ptVertex) =
+        stdSimplex.obj₀Equiv.symm 1 := by
+  refine (ConcreteCategory.congr_hom (congr_app (simplicialJoinStdIso_inr.{u} 0 0) (op ⦋0⦌))
+    ptVertex).trans ?_
+  apply stdSimplex.obj₀Equiv.injective
+  rw [Equiv.apply_symm_apply]
+  rfl
+
+private theorem iso_inv_app_eq {X Z : SSet.{u}} (e : X ≅ Z) {d : SimplexCategoryᵒᵖ}
+    {a : X.obj d} {b : Z.obj d} (h : e.hom.app d a = b) : e.inv.app d b = a := by
+  rw [← h]
+  change (e.hom ≫ e.inv).app d a = a
+  rw [e.hom_inv_id]
+  rfl
+
+/-- **Closure under equivalence.** In a quasicategory, the target of an edge with an inverse
+out of a strongly initial vertex is strongly initial. A boundary at the target is coned off from
+the initial vertex, which gives a first outer horn whose initial edge is the invertible edge;
+Joyal's filler for such horns then fills the boundary. -/
+private theorem isInitial_of_invStruct {Y : SSet.{u}} [Y.Quasicategory] {y₀ y : Y _⦋0⦌}
+    (hy₀ : IsInitial Y y₀) (e : SSet.Edge y₀ y) (he : Nonempty e.InvStruct) :
+    IsInitial Y y := by
+  have aux : ∀ (n d : ℕ), 0 + n = d → ∀ f : (∂Δ[d + 1] : SSet.{u}) ⟶ Y,
+      f.app (op ⦋0⦌) (boundaryFirstVertex d) = y →
+        ∃ g : (Δ[d + 1] : SSet.{u}) ⟶ Y, ∂Δ[d + 1].ι ≫ g = f := by
+    intro n d hd f hf
+    subst hd
+    let p₀ : (Δ[0] : SSet.{u}) ⟶ Y := SSet.const y₀
+    let ρ := simplicialUndercategoryProjection p₀
+    have hρ := (isInitial_iff_rlp_simplicialUndercategoryProjection y₀).1 hy₀
+    let ι₀ := simplicialJoinStdIso.{u} 0 0
+    let ê : (Δ[1] : SSet.{u}) ⟶ Y := SSet.yonedaEquiv.symm e.edge
+    have hinl : simplicialJoinInl (Δ[0] : SSet.{u}) Δ[0] ≫ ι₀.hom ≫ ê = p₀ := by
+      rw [reassoc_of% simplicialJoinStdIso_inl, SSet.yonedaEquiv_symm_naturality_left,
+        inl'_zero_eq_δ]
+      change SSet.yonedaEquiv.symm (Y.δ 1 e.edge) = _
+      rw [e.src_eq, SSet.yonedaEquiv_symm_zero]
+    let û : (Δ[0] : SSet.{u}) ⟶ simplicialUndercategory p₀ :=
+      (simplicialUndercategoryHomEquiv p₀ _).symm ⟨ι₀.hom ≫ ê, hinl⟩
+    have hû : (simplicialUndercategoryHomEquiv p₀ _ û).val = ι₀.hom ≫ ê := by
+      simp only [û, Equiv.apply_symm_apply]
+    have hûρ : û ≫ ρ = SSet.const y := by
+      rw [simplicialUndercategoryProjection_homEquiv, hû, reassoc_of% simplicialJoinStdIso_inr,
+        SSet.yonedaEquiv_symm_naturality_left, inr'_zero_eq_δ]
+      change SSet.yonedaEquiv.symm (Y.δ 0 e.edge) = _
+      rw [e.tgt_eq, SSet.yonedaEquiv_symm_zero]
+    let v₀ : (Δ[0] : SSet.{u}) ⟶ ∂Δ[0 + n + 1] :=
+      SSet.yonedaEquiv.symm (boundaryFirstVertex (0 + n))
+    have : Mono v₀ := stdSimplex.isTerminalObj₀.mono_from v₀
+    have sq : CommSq û v₀ ρ f := ⟨by
+      rw [hûρ, SSet.yonedaEquiv_symm_comp, hf, SSet.yonedaEquiv_symm_zero]⟩
+    obtain ⟨L⟩ := ((hρ v₀ (monomorphisms.infer_property _)).sq_hasLift sq).exists_lift
+    let F := (simplicialUndercategoryHomEquiv p₀ _ L.l).val
+    let P := LeanFormalizations.Quasicategories.prefixPointJoinBoundaryIso.{u} (0 + n + 1)
+    let S := LeanFormalizations.Quasicategories.prefixPointJoinStdIso.{u} (0 + n + 1)
+    let E : (Δ[1] : SSet.{u}) ⟶ simplicialJoin (Δ[0] : SSet.{u}) (∂Δ[0 + n + 1] : SSet.{u}) :=
+      ι₀.inv ≫ simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u}) ×ₘ v₀)
+    have hM : E ≫ simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u}) ×ₘ (∂Δ[0 + n + 1]).ι) ≫
+        S.hom =
+          stdSimplex.map (SimplexCategory.mkOfLe (0 : Fin (0 + n + 3)) 1 (Fin.zero_le _)) := by
+      have hinv0 : ι₀.inv.app _ (stdSimplex.obj₀Equiv.symm 0) =
+          (simplicialJoinInl (Δ[0] : SSet.{u}) Δ[0]).app _ ptVertex :=
+        iso_inv_app_eq ι₀ pointJoinStdIso_inl
+      have hinv1 : ι₀.inv.app _ (stdSimplex.obj₀Equiv.symm 1) =
+          (simplicialJoinInr (Δ[0] : SSet.{u}) Δ[0]).app _ ptVertex :=
+        iso_inv_app_eq ι₀ pointJoinStdIso_inr
+      apply stdSimplexOne_hom_ext
+      intro i
+      fin_cases i
+      · have e1 := ConcreteCategory.congr_hom (congr_app
+          ((simplicialJoinInl_naturality (𝟙 (Δ[0] : SSet.{u})) v₀).trans (Category.id_comp _))
+            (op ⦋0⦌)) ptVertex
+        have e2 := ConcreteCategory.congr_hom (congr_app
+          ((simplicialJoinInl_naturality (𝟙 (Δ[0] : SSet.{u})) (∂Δ[0 + n + 1]).ι).trans
+            (Category.id_comp _)) (op ⦋0⦌)) ptVertex
+        have e3 := ConcreteCategory.congr_hom (congr_app
+          (LeanFormalizations.Quasicategories.prefixPointJoinStdIso_point.{u} (0 + n + 1))
+            (op ⦋0⦌)) ptVertex
+        change S.hom.app _ ((simplicialJoinBifunctor.map
+          (𝟙 (Δ[0] : SSet.{u}) ×ₘ (∂Δ[0 + n + 1]).ι)).app _ ((simplicialJoinBifunctor.map
+            (𝟙 (Δ[0] : SSet.{u}) ×ₘ v₀)).app _ (ι₀.inv.app _ (stdSimplex.obj₀Equiv.symm 0)))) = _
+        rw [hinv0]
+        refine ((congrArg (S.hom.app _) ((congrArg _ e1).trans e2)).trans e3).trans ?_
+        apply stdSimplex.obj₀Equiv.injective
+        rfl
+      · have e1 := ConcreteCategory.congr_hom (congr_app
+          (simplicialJoinInr_naturality (𝟙 (Δ[0] : SSet.{u})) v₀) (op ⦋0⦌)) ptVertex
+        have e2 := ConcreteCategory.congr_hom (congr_app
+          (simplicialJoinInr_naturality (𝟙 (Δ[0] : SSet.{u})) (∂Δ[0 + n + 1]).ι) (op ⦋0⦌))
+            (v₀.app _ ptVertex)
+        have e3 := ConcreteCategory.congr_hom (congr_app
+          (LeanFormalizations.Quasicategories.prefixPointJoinStdIso_base.{u} (0 + n + 1))
+            (op ⦋0⦌)) ((∂Δ[0 + n + 1]).ι.app _ (v₀.app _ ptVertex))
+        change S.hom.app _ ((simplicialJoinBifunctor.map
+          (𝟙 (Δ[0] : SSet.{u}) ×ₘ (∂Δ[0 + n + 1]).ι)).app _ ((simplicialJoinBifunctor.map
+            (𝟙 (Δ[0] : SSet.{u}) ×ₘ v₀)).app _ (ι₀.inv.app _ (stdSimplex.obj₀Equiv.symm 1)))) = _
+        rw [hinv1]
+        refine ((congrArg (S.hom.app _) ((congrArg _ e1).trans e2)).trans e3).trans ?_
+        apply stdSimplex.obj₀Equiv.injective
+        rfl
+    have hPM : P.hom ≫ (horn (0 + n + 2) 0).ι =
+        simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u}) ×ₘ (∂Δ[0 + n + 1]).ι) ≫ S.hom :=
+      LeanFormalizations.Quasicategories.prefixPointJoinBoundaryIso_hom_ι (0 + n + 1)
+    have hEP : LeanFormalizations.Quasicategories.firstOuterHornInitialEdge n = E ≫ P.hom := by
+      apply (cancel_mono (horn (0 + n + 2) 0).ι).1
+      refine (LeanFormalizations.Quasicategories.firstOuterHornInitialEdge_ι n).trans ?_
+      exact hM.symm.trans ((congrArg (E ≫ ·) hPM).symm.trans (Category.assoc _ _ _).symm)
+    let h : (Λ[0 + n + 2, 0] : SSet.{u}) ⟶ Y := P.inv ≫ F
+    have hEF : E ≫ F = ê := by
+      change ι₀.inv ≫ simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u}) ×ₘ v₀) ≫ F = ê
+      rw [← simplicialUndercategoryHomEquiv_naturality, L.fac_left, hû, Iso.inv_hom_id_assoc]
+    have hedge : SSet.yonedaEquiv
+        (LeanFormalizations.Quasicategories.firstOuterHornInitialEdge n ≫ h) = e.edge := by
+      have hh : LeanFormalizations.Quasicategories.firstOuterHornInitialEdge n ≫ h = ê := by
+        change LeanFormalizations.Quasicategories.firstOuterHornInitialEdge n ≫ P.inv ≫ F = ê
+        rw [hEP]
+        exact (Category.assoc _ _ _).trans ((congrArg (E ≫ ·) (P.hom_inv_id_assoc F)).trans hEF)
+      rw [hh]
+      exact Equiv.apply_symm_apply _ _
+    obtain ⟨g, hg⟩ := LeanFormalizations.Quasicategories.exists_firstOuterHornExtension_of_invStruct
+      n h ⟨he.some.ofEq hedge.symm⟩
+    have hδ : (∂Δ[0 + n + 1]).ι ≫ stdSimplex.δ (0 : Fin (0 + n + 1 + 2)) =
+        simplicialJoinInr (Δ[0] : SSet.{u}) (∂Δ[0 + n + 1] : SSet.{u}) ≫ P.hom ≫
+          (horn (0 + n + 2) 0).ι := by
+      refine Eq.trans ?_ (congrArg (fun t ↦ simplicialJoinInr (Δ[0] : SSet.{u})
+        (∂Δ[0 + n + 1] : SSet.{u}) ≫ t) hPM).symm
+      rw [← LeanFormalizations.Quasicategories.prefixPointJoinStdIso_base]
+      exact ((reassoc_of% (simplicialJoinInr_naturality (𝟙 (Δ[0] : SSet.{u}))
+        (∂Δ[0 + n + 1]).ι)) S.hom).symm
+    refine ⟨stdSimplex.δ (0 : Fin (0 + n + 1 + 2)) ≫ g, ?_⟩
+    have h₁ : (∂Δ[0 + n + 1]).ι ≫ stdSimplex.δ (0 : Fin (0 + n + 1 + 2)) ≫ g =
+        simplicialJoinInr (Δ[0] : SSet.{u}) (∂Δ[0 + n + 1] : SSet.{u}) ≫ P.hom ≫
+          (horn (0 + n + 2) 0).ι ≫ g :=
+      (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ g) hδ).trans
+        ((Category.assoc _ _ _).trans (congrArg _ (Category.assoc _ _ _))))
+    have h₂ : simplicialJoinInr (Δ[0] : SSet.{u}) (∂Δ[0 + n + 1] : SSet.{u}) ≫ P.hom ≫
+        (horn (0 + n + 2) 0).ι ≫ g =
+          simplicialJoinInr (Δ[0] : SSet.{u}) (∂Δ[0 + n + 1] : SSet.{u}) ≫ F :=
+      (congrArg (fun t ↦ simplicialJoinInr (Δ[0] : SSet.{u}) (∂Δ[0 + n + 1] : SSet.{u}) ≫
+        P.hom ≫ t) hg).trans (congrArg _ (P.hom_inv_id_assoc F))
+    exact h₁.trans (h₂.trans ((simplicialUndercategoryProjection_homEquiv p₀ L.l).symm.trans
+      L.fac_right))
+  rw [isInitial_iff_boundary]
+  intro m f hf
+  exact aux m m (Nat.zero_add m) f hf
+
+/-- Two strongly initial vertices are joined by an edge with an inverse: the edge lies in the
+full subcategory of strongly initial vertices, which is a Kan complex. -/
+private theorem exists_edge_invStruct_of_isInitial {X : SSet.{u}} {x x' : X _⦋0⦌}
+    (hx : IsInitial X x) (hx' : IsInitial X x') :
+    ∃ e : X _⦋1⦌, X.δ 1 e = x ∧ X.δ 0 e = x' ∧ Nonempty (SSet.Edge.mk' e).InvStruct := by
+  obtain ⟨e, h₁, h₀⟩ := LeanFormalizations.Quasicategories.IsInitial.exists_hom hx x'
+  let I := fullSubcategory X (initialObjects X)
+  have hKan : SSet.KanComplex (I : SSet.{u}) :=
+    (fullSubcategory_initialObjects_contractibleKan ⟨x, hx⟩).1
+  have hmem : e ∈ I.obj (op ⦋1⦌) := by
+    intro v
+    have hv : v = SimplexCategory.δ (1 : Fin 2) ∨ v = SimplexCategory.δ (0 : Fin 2) := by
+      have hfin : ∀ a : Fin 2, a = 0 ∨ a = 1 := by decide
+      rcases hfin (v.toOrderHom 0) with h | h
+      · left
+        ext a
+        fin_cases a
+        exact congrArg Fin.val h
+      · right
+        ext a
+        fin_cases a
+        exact congrArg Fin.val h
+    change IsInitial X (X.map v.op e)
+    rcases hv with rfl | rfl
+    · change IsInitial X (X.δ 1 e)
+      rw [h₁]
+      exact hx
+    · change IsInitial X (X.δ 0 e)
+      rw [h₀]
+      exact hx'
+  have hcore := SSet.range_le_equivalenceCore_of_kanComplex I.ι
+    (op ⦋1⦌) ⟨⟨e, hmem⟩, rfl⟩
+  exact ⟨e, h₁, h₀, SSet.edge_mem_equivalenceCore_iff.mp hcore⟩
+
+end EquivalenceClosure
+
+/-- **HTT Proposition 1.2.13.8 (2)**, the "only if" direction, for a quasicategory `C`. If `p₀`
+has a colimit, then the image in `C_{p₀/}` of a colimit of `p` is a colimit of `p₀`. Under the
+commuting-slices isomorphism both this image and the colimit of `p₀` lie under strongly
+initial vertices of `(C_{p₀/})_{/r}`, which are joined by an invertible edge; its image is an
+invertible edge out of a colimit of `p₀`, and strongly initial vertices of the quasicategory
+`C_{p₀/}` are closed under such edges. -/
+theorem isInfinityColimit_postcomp_of_isInfinityColimit {K T C : SSet.{u}} [C.Quasicategory]
+    (q : T ⟶ C) (p : K ⟶ simplicialOvercategory q)
+    (h : ∃ c₀, IsInfinityColimit (p ≫ simplicialOvercategoryProjection q) c₀)
+    (c : (simplicialUndercategory p) _⦋0⦌) (hc : IsInfinityColimit p c) :
+    IsInfinityColimit (p ≫ simplicialOvercategoryProjection q)
+      ((simplicialUndercategoryPostcomp p (simplicialOvercategoryProjection q)).app
+        (op ⦋0⦌) c) := by
+  obtain ⟨c₀, hc₀⟩ := h
+  let r := overcategoryDiagramTranspose q p
+  let πr := simplicialOvercategoryProjection r
+  have : (simplicialUndercategory (p ≫ simplicialOvercategoryProjection q)).Quasicategory :=
+    quasicategory_simplicialUndercategory _
+  have hc' : IsInitial (simplicialOvercategory r)
+      ((simplicialUndercategoryOvercategoryIso q p).hom.app (op ⦋0⦌) c) :=
+    (isInitial_iff_of_iso (simplicialUndercategoryOvercategoryIso q p) c).1 hc
+  obtain ⟨c₁, hc₁⟩ := exists_simplicialOvercategory_vertex_of_isInitial r hc₀
+  have hc₁' : IsInitial (simplicialOvercategory r) c₁ :=
+    isInitial_simplicialOvercategory_of_isInitial_projection r c₁ (by rw [hc₁]; exact hc₀)
+  obtain ⟨e, h₁, h₀, he⟩ := exists_edge_invStruct_of_isInitial hc₁' hc'
+  have hproj : πr.app (op ⦋0⦌) ((simplicialUndercategoryOvercategoryIso q p).hom.app (op ⦋0⦌) c) =
+      (simplicialUndercategoryPostcomp p (simplicialOvercategoryProjection q)).app (op ⦋0⦌) c := by
+    rw [← simplicialUndercategoryOvercategoryIso_hom_projection q p]
+    rfl
+  have hδ (i : Fin 2) : (simplicialUndercategory (p ≫ simplicialOvercategoryProjection q)).δ i
+      (πr.app _ e) = πr.app _ ((simplicialOvercategory r).δ i e) :=
+    (ConcreteCategory.congr_hom (πr.naturality (SimplexCategory.δ i).op) e).symm
+  have hs : (simplicialUndercategory (p ≫ simplicialOvercategoryProjection q)).δ 1
+      (πr.app _ e) = c₀ := by
+    rw [hδ, h₁, hc₁]
+  have ht : (simplicialUndercategory (p ≫ simplicialOvercategoryProjection q)).δ 0
+      (πr.app _ e) =
+        (simplicialUndercategoryPostcomp p (simplicialOvercategoryProjection q)).app
+          (op ⦋0⦌) c := by
+    rw [hδ, h₀, hproj]
+  let e' := SSet.Edge.mk (πr.app _ e) hs ht
+  have he' : Nonempty e'.InvStruct := ⟨(he.some.map πr).ofEq rfl⟩
+  exact isInitial_of_invStruct hc₀ e' he'
+
+/-- **HTT Proposition 1.2.13.8 (2)** for a quasicategory `C`: if `p₀` has a colimit, a vertex
+of `(C_{/q})_{p/}` is a colimit of `p` exactly when its image in `C_{p₀/}` is a colimit of
+`p₀`. -/
+theorem isInfinityColimit_iff_isInfinityColimit_postcomp {K T C : SSet.{u}} [C.Quasicategory]
+    (q : T ⟶ C) (p : K ⟶ simplicialOvercategory q)
+    (h : ∃ c₀, IsInfinityColimit (p ≫ simplicialOvercategoryProjection q) c₀)
+    (c : (simplicialUndercategory p) _⦋0⦌) :
+    IsInfinityColimit p c ↔ IsInfinityColimit (p ≫ simplicialOvercategoryProjection q)
+      ((simplicialUndercategoryPostcomp p (simplicialOvercategoryProjection q)).app
+        (op ⦋0⦌) c) :=
+  ⟨isInfinityColimit_postcomp_of_isInfinityColimit q p h c,
+    isInfinityColimit_of_isInfinityColimit_postcomp q p c⟩
+
+/-- **HTT Proposition 1.2.13.8 (2)** for colimit diagrams in a quasicategory `C`: if the
+restriction of `f : K ⋆ Δ⁰ ⟶ C_{/q}` to `K`, composed to `C`, has a colimit, then `f` is a
+colimit diagram exactly when its composite with the projection to `C` is one. -/
+theorem isColimitDiagram_iff_isColimitDiagram_comp_projection {K T C : SSet.{u}}
+    [C.Quasicategory] (q : T ⟶ C)
+    (f : simplicialJoin K (Δ[0] : SSet.{u}) ⟶ simplicialOvercategory q)
+    (h : ∃ c₀, IsInfinityColimit
+      ((simplicialJoinInl K Δ[0] ≫ f) ≫ simplicialOvercategoryProjection q) c₀) :
+    IsColimitDiagram f ↔ IsColimitDiagram (f ≫ simplicialOvercategoryProjection q) := by
+  refine ⟨fun hf ↦ ?_, isColimitDiagram_of_isColimitDiagram_comp_projection q f⟩
+  have := isInfinityColimit_postcomp_of_isInfinityColimit q _ h _ hf
+  rw [isInfinityColimit_iff_isColimitDiagram, simplicialUndercategoryVertexEquiv_postcomp,
+    Equiv.apply_symm_apply] at this
+  exact this
 
 end
 
