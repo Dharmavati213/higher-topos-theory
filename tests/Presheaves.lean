@@ -20,7 +20,7 @@ example : Quasicategory (presheaves (Δ[1] : SSet.{u})) := inferInstance
 example : Quasicategory (presheaves (Δ[0] : SSet.{u})) := inferInstance
 example (S : SSet.{u}) : Quasicategory (presheaves S) := presheaves.quasicategory S
 
--- The constant presheaf at a Kan complex is the constant map at its vertex of `S`.
+-- The constant presheaf at a Kan complex is the constant map at its vertex of `spaces`.
 private abbrev point : KanCat.{u} := KanCat.of ((SimplicialObject.const (Type u)).obj PUnit)
 
 example : (presheaves (Δ[1] : SSet.{u})) _⦋0⦌ := presheaves.const _ point
@@ -28,11 +28,11 @@ example (S : SSet.{u}) (X : KanCat.{u}) :
     presheaves.vertexEquiv S (presheaves.const S X) = SSet.const (spaces.ofKan X) := by
   simp
 
--- Remark 5.1.0.2: presheaves are the `S`-valued presheaves.
+-- Remark 5.1.0.2: presheaves are the `spaces`-valued presheaves.
 example (S : SSet.{u}) : presheaves S = presheavesWith.{u + 1} spaces.{u} S :=
   presheaves_eq_presheavesWith S
 
--- `P(Δ⁰)` is isomorphic to `S`, compatibly with the constant presheaves.
+-- `P(Δ⁰)` is isomorphic to `spaces`, compatibly with the constant presheaves.
 example : presheaves (Δ[0] : SSet.{u}) ≅ spaces.{u} := presheaves.pointIso
 example (X : KanCat.{u}) :
     presheaves.pointIso.hom.app _ (presheaves.const Δ[0] X) = spaces.ofKan X := by

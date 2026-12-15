@@ -40,7 +40,10 @@ single universe. So `presheaves S` first transports the opposite of `S` to
 `SSet.{u + 1}` along `SSet.uliftFunctor.{u + 1, u}`, which wraps every set of
 simplices in `ULift` and keeps the faces and degeneracies. Lifting and passing
 to the opposite commute by definition. The result `presheaves S` lies in
-`SSet.{u + 1}`, the universe of `spaces.{u}`.
+`SSet.{u + 1}`, the universe of `spaces.{u}`. The universe of the values
+follows that of `S`: for `S : SSet.{u + 1}`, `presheaves S` takes values in
+`spaces.{u + 1} = largeSpaces.{u}`, which is P̂(S), while HTT's P(S) with
+small-space values is `presheavesWith.{u + 1, u + 1} spaces.{u} S`.
 
 More generally `presheavesWith C S` takes `S` in `SSet.{u}` and `C` in
 `SSet.{max u v}` and lifts the opposite of `S` along `SSet.uliftFunctor.{v, u}`.
@@ -76,7 +79,10 @@ namespace HigherToposTheory
 set `S`. It is the functor simplicial set from the opposite of `S` to the
 ∞-category `spaces.{u}` of small spaces. Since `spaces.{u}` lies in
 `SSet.{u + 1}`, the opposite of `S` is first lifted from `SSet.{u}` to
-`SSet.{u + 1}` along `SSet.uliftFunctor`. -/
+`SSet.{u + 1}` along `SSet.uliftFunctor`. The value universe follows the
+universe of `S`: for `S : SSet.{u + 1}`, `presheaves S` takes values in
+`spaces.{u + 1} = largeSpaces.{u}`, which is P̂(S), while HTT's P(S) with
+small-space values is `presheavesWith.{u + 1, u + 1} spaces.{u} S`. -/
 def presheaves (S : SSet.{u}) : SSet.{u + 1} :=
   functorSimplicialSet ((SSet.uliftFunctor.{u + 1, u}).obj S.op) spaces.{u}
 

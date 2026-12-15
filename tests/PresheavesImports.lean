@@ -16,7 +16,7 @@ noncomputable section
 
 /-! ### Definition 5.1.0.1 and universes -/
 
--- `P(S)` is the functor simplicial set from the lifted opposite of `S` to `S`.
+-- `P(S)` is the functor simplicial set from the lifted opposite of `S` to `spaces`.
 example (S : SSet.{u}) : SSet.{u + 1} := presheaves S
 example (S : SSet.{u}) :
     presheaves S = functorSimplicialSet ((SSet.uliftFunctor.{u + 1, u}).obj S.op) spaces.{u} :=
@@ -32,13 +32,18 @@ example (S : SSet.{u}) (n : ℕ) (i : Fin (n + 2)) (x : S.op _⦋n + 1⦌) :
     S.op.δ i x = SSet.opObjEquiv.symm (S.δ i.rev (SSet.opObjEquiv x)) :=
   SSet.op_δ S i x
 
+-- Likewise it reverses the degeneracies.
+example (S : SSet.{u}) (n : ℕ) (i : Fin (n + 1)) (x : S.op _⦋n⦌) :
+    S.op.σ i x = SSet.opObjEquiv.symm (S.σ i.rev (SSet.opObjEquiv x)) :=
+  SSet.op_σ S i x
+
 -- `P(S)` is a quasicategory, e.g. for `S = Δ[1]`, `Δ[0]`, a horn and a nerve.
 example : (presheaves (Δ[1] : SSet.{u})).Quasicategory := inferInstance
 example : (presheaves (Δ[0] : SSet.{u})).Quasicategory := inferInstance
 example : (presheaves (Λ[2, 1] : SSet.{u})).Quasicategory := inferInstance
 example : (presheaves (nerve (ULift.{u} (Fin 3)))).Quasicategory := inferInstance
 
--- Its vertices are maps from the lifted opposite of `S` to `S`.
+-- Its vertices are maps from the lifted opposite of `S` to `spaces`.
 example (S : SSet.{u}) :
     (presheaves S) _⦋0⦌ ≃ ((SSet.uliftFunctor.{u + 1, u}).obj S.op ⟶ spaces.{u}) :=
   presheaves.vertexEquiv S
@@ -62,7 +67,7 @@ example (S : SSet.{u}) : (presheavesWith (nerve (ULift.{u} (Fin 2))) S).Quasicat
   inferInstance
 example (S : SSet.{u}) : (presheavesWith.{u + 1} spaces.{u} S).Quasicategory := inferInstance
 
--- Presheaves are the `S`-valued presheaves.
+-- Presheaves are the `spaces`-valued presheaves.
 example (S : SSet.{u}) : presheaves S = presheavesWith.{u + 1} spaces.{u} S :=
   presheaves_eq_presheavesWith S
 
