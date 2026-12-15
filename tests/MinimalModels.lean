@@ -56,7 +56,9 @@ example {X S : SSet.{u}} (p : X ⟶ S) {n : ℕ} {σ σ' : Δ[n] ⟶ X}
 example {X S : SSet.{u}} (p : X ⟶ S) [InnerFibration p] :
     ∃ (X' : X.Subcomplex) (r : X ⟶ X'), X'.ι ≫ r = 𝟙 _ ∧
       IsMinimalInnerFibration (X'.ι ≫ p) ∧ r ≫ X'.ι ≫ p = p ∧
-      IsHomotopicRelOver p X'.ι X'.ι p (𝟙 X) (r ≫ X'.ι) :=
+      IsHomotopicRelOver p X'.ι X'.ι p (𝟙 X) (r ≫ X'.ι) ∧
+      ∀ {T} (g : T ⟶ S), categoricalEquivalences
+        (pullback.map (X'.ι ≫ p) g p g X'.ι (𝟙 T) (𝟙 S) (by simp) (by simp)) :=
   exists_minimalModel p
 
 example {X S T : SSet.{u}} (p : X ⟶ S) [InnerFibration p] (g : T ⟶ S) :

@@ -1,8 +1,9 @@
 /-
 `nonempty_invStruct_δ₁` follows the two-out-of-three argument of the private
 `Edge.CompStruct.invStruct_twoOutOfThree`
-(LeanFormalizations/Quasicategories/EquivalenceCoreInnerFibration.lean), `curry_app_vertex` adapts
-the endpoint computation in `functionSpaceIsoClass_eq_of_coherentCylinder`
+(LeanFormalizations/Quasicategories/EquivalenceCoreInnerFibration.lean),
+`functionSpaceIsoClass_eq_of_cylinder` and `curry_app_vertex` follow the curried-cylinder argument
+of `functionSpaceIsoClass_eq_of_coherentCylinder`
 (LeanFormalizations/Quasicategories/CategoricalEquivalenceCoproducts.lean), the evaluation and
 inverse steps of `functionSpaceIsoClass_eq_of_cylinder` follow the private `restrict_uncurry`
 (LeanFormalizations/Quasicategories/PointwiseIsomorphisms.lean) and
@@ -53,13 +54,14 @@ simplex lies in `X′` exactly when it is chosen and its boundary lies in `X′`
 ## The retraction
 
 The homotopy `h : X × Δ¹ ⟶ X` from the identity to the retraction `r` (`minimalModelHomotopy`,
-`minimalModelRetraction`) is built as in the source, one simplex at a time: a cylinder already
-built over `∂Δⁿ` is extended over `Δⁿ`, its end is moved to the chosen representative relative to
-`∂Δⁿ`, and the two are composed by filling `Λ²₁ × Δⁿ ∪ Δ² × ∂Δⁿ`, using the inner anodyne
-pushout-products of Mathlib. Instead of a transfinite sequence of subcomplexes, the step is the
-right lifting property against `∂Δⁿ ⊆ Δⁿ` of the evaluation at `0` on the simplicial subset of
-`Δ¹ ⟹ X` formed by the admissible cylinders. Mathlib extends it to every monomorphism, in
-particular to `X′ ⊆ X`.
+`minimalModelRetraction`) is extended over each simplex as in the source: a cylinder already built
+over `∂Δⁿ` is extended over `Δⁿ`, its end is moved to the chosen representative relative to `∂Δⁿ`,
+and the two are composed by filling `Λ²₁ × Δⁿ ∪ Δ² × ∂Δⁿ`, using the inner anodyne
+pushout-products of Mathlib. This step is the right lifting property against `∂Δⁿ ⊆ Δⁿ` of the
+evaluation at `0` on the simplicial subset of `Δ¹ ⟹ X` formed by the admissible cylinders. The
+induction is not a transfinite sequence of subcomplexes but Mathlib's `rlp_monomorphisms`, which
+proceeds cell by cell along the skeleta and extends the step to every monomorphism, in particular
+to `X′ ⊆ X`.
 
 ## Main results
 
@@ -77,7 +79,7 @@ particular to `X′ ⊆ X`.
   `T = Δⁿ` by Proposition 3.2.2.8 is not needed. The comparison of the shared test with
   Definition 1.1.5.14 is open (see the ledger row for 1.2.9.3).
 
-`exists_minimalModel` packages parts (1) to (3).
+`exists_minimalModel` packages parts (1) to (4) with a single witness `X′` and `r`.
 -/
 
 @[expose] public section
@@ -963,16 +965,6 @@ theorem isMinimalInnerFibration_minimalModel :
   rw [← cancel_mono (minimalModel p).ι]
   exact h'.eq_of_range_le_minimalModel (hr σ) (hr σ')
 
-/-- HTT Proposition 2.3.3.8, parts (1) to (3): an inner fibration `p : X ⟶ S` admits a retraction
-`r : X ⟶ X′` onto a simplicial subset such that `p|X′` is a minimal inner fibration, `p ∘ r = p`,
-and `r` is homotopic over `S` to the identity of `X` relative to `X′`. -/
-theorem exists_minimalModel : ∃ (X' : X.Subcomplex) (r : X ⟶ X'), X'.ι ≫ r = 𝟙 _ ∧
-    IsMinimalInnerFibration (X'.ι ≫ p) ∧ r ≫ X'.ι ≫ p = p ∧
-    IsHomotopicRelOver p X'.ι X'.ι p (𝟙 X) (r ≫ X'.ι) :=
-  ⟨minimalModel p, minimalModelRetraction p, ι_minimalModelRetraction p,
-    isMinimalInnerFibration_minimalModel p, minimalModelRetraction_comp p,
-    isHomotopicRelOver_minimalModelRetraction p⟩
-
 end Main
 
 /-! ### HTT Proposition 2.3.3.8, part (4), for the shared test -/
@@ -1108,6 +1100,21 @@ theorem categoricalEquivalences_minimalModel_pullback {T : SSet.{u}} (g : T ⟶ 
         CartesianMonoidalCategory.lift_fst_assoc, Equiv.symm_apply_apply, SSet.const_comp]
     · rw [← cylinderEdge_comp, pullback.lift_fst, cylinderEdge_whiskerRight]
       exact isFiberEquivalence_cylinderEdge_minimalModelHomotopy p _
+
+/-- HTT Proposition 2.3.3.8, parts (1) to (4) for one witness: an inner fibration `p : X ⟶ S`
+admits a retraction `r : X ⟶ X′` onto a simplicial subset such that `p|X′` is a minimal inner
+fibration, `p ∘ r = p`, `r` is homotopic over `S` to the identity of `X` relative to `X′`, and for
+every `g : T ⟶ S` the inclusion `X′ ×_S T ⟶ X ×_S T` lies in `SSet.categoricalEquivalences`.
+Part (4) is stated for the shared test, as in `categoricalEquivalences_minimalModel_pullback`. -/
+theorem exists_minimalModel : ∃ (X' : X.Subcomplex) (r : X ⟶ X'), X'.ι ≫ r = 𝟙 _ ∧
+    IsMinimalInnerFibration (X'.ι ≫ p) ∧ r ≫ X'.ι ≫ p = p ∧
+    IsHomotopicRelOver p X'.ι X'.ι p (𝟙 X) (r ≫ X'.ι) ∧
+    ∀ {T} (g : T ⟶ S), SSet.categoricalEquivalences
+      (pullback.map (X'.ι ≫ p) g p g X'.ι (𝟙 T) (𝟙 S) (by simp) (by simp)) :=
+  ⟨minimalModel p, minimalModelRetraction p, ι_minimalModelRetraction p,
+    isMinimalInnerFibration_minimalModel p, minimalModelRetraction_comp p,
+    isHomotopicRelOver_minimalModelRetraction p,
+    fun g ↦ categoricalEquivalences_minimalModel_pullback p g⟩
 
 end CategoricalEquivalence
 
