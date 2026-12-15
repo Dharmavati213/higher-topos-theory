@@ -28,8 +28,8 @@ example {C : SSet.{u}} [C.Quasicategory] (p : (Δ[1] : SSet.{u}) ⟶ C) (x : C _
 example {C : SSet.{u}} [C.Quasicategory] (c : (Δ[1] : SSet.{u}) ⟶ Δ[0]) (a x : C _⦋0⦌) :
     HasSimplicialHomotopyInverse
       (simplicialUndercategoryFiberRestrict (SSet.const a) c (SSet.const x)) :=
-  (isCofinal_stdSimplexOne_toPoint c).hasSimplicialHomotopyInverse_simplicialUndercategoryFiberRestrict
-    _ _
+  IsCofinal.hasSimplicialHomotopyInverse_simplicialUndercategoryFiberRestrict
+    (isCofinal_stdSimplexOne_toPoint c) _ _
 
 -- Proposition 4.1.1.8, (1) ⇒ (2), in the shared categorical-equivalence test.
 example {C : SSet.{u}} [C.Quasicategory] (p : (Δ[1] : SSet.{u}) ⟶ C) :
@@ -43,5 +43,17 @@ example {C : SSet.{u}} [C.Quasicategory] (p : (Δ[1] : SSet.{u}) ⟶ C)
     IsInitial (simplicialUndercategory (point 1 ≫ p))
       ((simplicialUndercategoryChange (r := point 1 ≫ p) p (point 1) (𝟙 C) (by simp)).app _ c) :=
   (isCofinal_point_one.isInitial_simplicialUndercategoryRestrict_iff p c).1 hc
+
+-- Restriction along a trivial Kan fibration, a public step of both proofs.
+example {Y K C : SSet.{u}} [C.Quasicategory] {g : Y ⟶ K} (hg : trivialKanFibrations g)
+    (p : K ⟶ C) (x : C _⦋0⦌) :
+    HasSimplicialHomotopyInverse (simplicialUndercategoryFiberRestrict p g (SSet.const x)) :=
+  hasSimplicialHomotopyInverse_simplicialUndercategoryFiberRestrict_of_trivialKanFibrations hg p _
+
+example {Y K C : SSet.{u}} [C.Quasicategory] {g : Y ⟶ K} (hg : trivialKanFibrations g)
+    (p : K ⟶ C) :
+    SSet.categoricalEquivalences
+      (simplicialUndercategoryChange (r := g ≫ p) p g (𝟙 C) (by simp)) :=
+  categoricalEquivalences_simplicialUndercategoryRestrict_of_trivialKanFibrations hg p
 
 end CofinalUndercategoriesImportTests

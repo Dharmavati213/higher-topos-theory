@@ -19,8 +19,8 @@ private theorem isCofinal_point_one : IsCofinal (point.{u} 1) := by
   rw [show point.{u} 1 = stdSimplex.δ 0 from stdSimplex.δ_zero_eq_const.symm]
   exact isCofinal_terminalEndpoint
 
--- The collapse of Δ[1] onto its final vertex is cofinal. It is neither a
--- monomorphism nor an epimorphism, so both factors of 4.1.1.12 are used.
+-- The collapse of Δ[1] onto its final vertex is cofinal. It is not a
+-- monomorphism, so 4.1.1.3(4) does not apply, and it is not an epimorphism.
 private theorem isCofinal_collapse (c : (Δ[1] : SSet.{u}) ⟶ Δ[0]) :
     IsCofinal (c ≫ point.{u} 1) :=
   (isCofinal_stdSimplexOne_toPoint c).comp isCofinal_point_one
@@ -51,8 +51,8 @@ example (i : Fin 2) :
 example {C : SSet.{u}} [C.Quasicategory] (c : (Δ[1] : SSet.{u}) ⟶ Δ[0]) (a x : C _⦋0⦌) :
     HasSimplicialHomotopyInverse
       (simplicialUndercategoryFiberRestrict (SSet.const a) c (SSet.const x)) :=
-  (isCofinal_stdSimplexOne_toPoint c).hasSimplicialHomotopyInverse_simplicialUndercategoryFiberRestrict
-    _ _
+  IsCofinal.hasSimplicialHomotopyInverse_simplicialUndercategoryFiberRestrict
+    (isCofinal_stdSimplexOne_toPoint c) _ _
 
 -- The collapse of Δ[1] onto its final vertex.
 example {C : SSet.{u}} [C.Quasicategory] (c : (Δ[1] : SSet.{u}) ⟶ Δ[0])

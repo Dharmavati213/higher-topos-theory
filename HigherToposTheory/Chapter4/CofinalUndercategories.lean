@@ -1,3 +1,18 @@
+/-
+The private `exists_isRightAnodyne_section` and the treatment of the trivial Kan fibration factor
+in `hasSimplicialHomotopyInverse_simplicialUndercategoryFiberRestrict_of_trivialKanFibrations`
+and `categoricalEquivalences_simplicialUndercategoryRestrict_of_trivialKanFibrations` follow the
+private `colimitOfTrivial`, and the factorization in
+`IsCofinal.hasSimplicialHomotopyInverse_simplicialUndercategoryFiberRestrict` and
+`IsCofinal.categoricalEquivalences_simplicialUndercategoryRestrict` follows the proof of
+`IsRightCofinal.isColimitCocone_iff`, both in
+LeanFormalizations/Quasicategories/CofinalRestriction.lean. The two-out-of-three arguments in the
+Kan homotopy category follow the private `inverse_comp_iff` in
+LeanFormalizations/Quasicategories/Cofinality.lean. Both files are at
+8ee304188d38b22d3972836a7a7f75c9c4a04c41.
+Copyright (c) 2026 The lean-formalizations contributors.
+Used under Apache-2.0, see LICENSES/lean-formalizations-Apache-2.0.txt.
+-/
 module
 
 public import HigherToposTheory.Chapter4.Cofinality
@@ -48,9 +63,15 @@ trivial Kan fibration `g` has a section `s`, and `s` is right anodyne. So
 restricting along `s` is again a trivial Kan fibration, and it undoes
 restricting along `g` because `s ≫ g` is the identity. A two-out-of-three
 argument, in the Kan homotopy category for fibers and in the shared test for
-undercategories, shows that restricting along `g` is an equivalence. The
-shared proof of `IsRightCofinal.isColimitCocone_iff` uses the same
-factorization, and we reuse that theorem for (1) ⇒ (3).
+undercategories, shows that restricting along `g` is an equivalence.
+
+This route is adapted from the shared
+`LeanFormalizations.Quasicategories.CofinalRestriction` (see the notice at the
+top of this file). The treatment of `g` follows its private
+`colimitOfTrivial`, and the factorization follows its proof of
+`IsRightCofinal.isColimitCocone_iff`, which we reuse for (1) ⇒ (3). The
+two-out-of-three arguments in the Kan homotopy category follow the private
+`inverse_comp_iff` of the shared `Cofinality`.
 
 Only the forward half of Corollary 4.1.1.12 is used, which produces the
 factorization from cofinality. Neither the source nor the Book uses
@@ -62,17 +83,22 @@ A colimit of `p` in the sense of Definition 1.2.13.4 is an initial vertex of
 `C_{p/}`. A vertex of `C_{p/}` is a map `K ⋆ Δ⁰ ⟶ C` extending `p`, and its
 image in `C_{pv/}` is its composite with `v ⋆ Δ⁰`. Here initial means
 strongly initial, the shared `LeanFormalizations.Quasicategories.IsInitial`,
-which is dual to Definition 1.2.12.3. In a quasicategory this agrees with
-the notion of Definition 1.2.12.1 by Corollary 1.2.12.5, which the Book has
-not yet formalized.
+which is dual to Definition 1.2.12.3. The printed notion is the dual of
+Definition 1.2.12.1 (Remark 1.2.12.6). In a quasicategory the two agree by
+the dual of Corollary 1.2.12.5. Corollary 1.2.12.5 has conditional partial
+evidence on Proposition 2.2.4.1, and its dual (Remark 1.2.12.6) is open.
+Whether the Book may read initial objects in the strong sense here is hub
+policy question #1824.
 
 ## What is missing
 
 * The comparison of `SSet.categoricalEquivalences` with Definition 1.1.5.14
   is open, so assertion (2) is stated in the shared test.
 * The converse implications test cofinality on the ∞-category of spaces.
-  They need the classification of right fibrations (Corollary 3.3.2.8) and
-  limits of spaces (Corollary 4.2.4.8), which are not available.
+  They need Lemma 4.1.1.5, the classification of right fibrations
+  (Corollary 3.3.2.8) and limits of spaces (Corollary 4.2.4.8), which are not
+  available. The ∞-category of spaces is large, so they also need `C` in a
+  universe above that of `K` and `K'`, which the statements here exclude.
 * Lemma 4.1.1.5 and Remark 4.1.1.6 are not formalized.
 
 All simplicial sets lie in one universe `u`, as in `HigherToposTheory.IsCofinal`.
@@ -134,9 +160,12 @@ private abbrev fiberObject {K C : SSet.{u}} [C.Quasicategory] (p : K ⟶ C)
     (x : (Δ[0] : SSet.{u}) ⟶ C) : KanHomotopyCategory.{u} :=
   ⟨simplicialUndercategoryFiber p x, kanComplex_simplicialUndercategoryFiber p x⟩
 
-/-- Restricting strict fibers along a trivial Kan fibration is a homotopy
-equivalence. Restriction along a right anodyne section is a left inverse. -/
-private theorem hasSimplicialHomotopyInverse_fiberRestrict_of_trivialKanFibrations
+/-- Let `g : Y ⟶ K` be a trivial Kan fibration and `p : K ⟶ C` a diagram in a
+quasicategory. Over every vertex `x` of `C`, restriction along `g` gives a
+simplicial homotopy equivalence from the strict fiber of `C_{p/}` to that of
+`C_{pg/}`. Restriction along a right anodyne section of `g` is a left inverse
+and is a trivial Kan fibration on fibers. -/
+theorem hasSimplicialHomotopyInverse_simplicialUndercategoryFiberRestrict_of_trivialKanFibrations
     {Y K C : SSet.{u}} [C.Quasicategory] {g : Y ⟶ K} (hg : trivialKanFibrations g)
     (p : K ⟶ C) (x : (Δ[0] : SSet.{u}) ⟶ C) :
     HasSimplicialHomotopyInverse (simplicialUndercategoryFiberRestrict p g x) := by
@@ -165,10 +194,12 @@ private theorem hasSimplicialHomotopyInverse_fiberRestrict_of_trivialKanFibratio
     infer_instance
   exact (KanHomotopyCategory.isIso_classOf_iff_hasSimplicialHomotopyInverse _).1 this
 
-/-- Restricting undercategories along a trivial Kan fibration passes the
-categorical-equivalence test. Restriction along a right anodyne section is a
-left inverse. -/
-private theorem categoricalEquivalences_restrict_of_trivialKanFibrations
+/-- Let `g : Y ⟶ K` be a trivial Kan fibration and `p : K ⟶ C` a diagram in a
+quasicategory. Restriction `C_{p/} ⟶ C_{pg/}` of Book undercategories along `g`
+passes the shared categorical-equivalence test `SSet.categoricalEquivalences`.
+Restriction along a right anodyne section of `g` is a left inverse and is a
+trivial Kan fibration. -/
+theorem categoricalEquivalences_simplicialUndercategoryRestrict_of_trivialKanFibrations
     {Y K C : SSet.{u}} [C.Quasicategory] {g : Y ⟶ K} (hg : trivialKanFibrations g)
     (p : K ⟶ C) :
     SSet.categoricalEquivalences
@@ -181,7 +212,8 @@ private theorem categoricalEquivalences_restrict_of_trivialKanFibrations
     rw [simplicialUndercategoryChange_comp]
     simp only [hs, Category.id_comp]
     exact simplicialUndercategoryChange_id p
-  refine SSet.categoricalEquivalences.of_postcomp _ b (categoricalEquivalences_restrictTo s hsa e) ?_
+  refine SSet.categoricalEquivalences.of_postcomp _ b
+    (categoricalEquivalences_restrictTo s hsa e) ?_
   rw [hab]
   exact SSet.categoricalEquivalences.id_mem _
 
@@ -210,7 +242,8 @@ theorem IsCofinal.hasSimplicialHomotopyInverse_simplicialUndercategoryFiberRestr
   let W := fiberObject ((i ≫ g) ≫ p) x
   have : IsIso (KanHomotopyCategory.classOf (X := X) (Y := Z) a) :=
     (KanHomotopyCategory.isIso_classOf_iff_hasSimplicialHomotopyInverse _).2
-      (hasSimplicialHomotopyInverse_fiberRestrict_of_trivialKanFibrations hg p x)
+      (hasSimplicialHomotopyInverse_simplicialUndercategoryFiberRestrict_of_trivialKanFibrations
+        hg p x)
   have : IsIso (KanHomotopyCategory.classOf (X := Z) (Y := W) b) :=
     (KanHomotopyCategory.isIso_classOf_iff_hasSimplicialHomotopyInverse _).2
       (hasSimplicialHomotopyInverse_fiberRestrictTo i hi (Category.assoc i g p).symm x)
@@ -238,7 +271,7 @@ theorem IsCofinal.categoricalEquivalences_simplicialUndercategoryRestrict
     simp only [Category.id_comp]
   rw [← h]
   exact SSet.categoricalEquivalences.comp_mem _ _
-    (categoricalEquivalences_restrict_of_trivialKanFibrations hg p)
+    (categoricalEquivalences_simplicialUndercategoryRestrict_of_trivialKanFibrations hg p)
     (categoricalEquivalences_restrictTo i hi (Category.assoc i g p).symm)
 
 /-- Same-ambient restriction of Book undercategories is the shared restriction
