@@ -174,8 +174,9 @@ ordinary categories. If for every object `d` of `D` the simplicial fiber product
 equivalence.
 
 HTT states the hypothesis for the nerve of the fiber product category
-`C ×_D D_{d/}`. The identification of that nerve with the simplicial fiber product
-is not formalized here. -/
+`C ×_D D_{d/}`. That nerve is identified with the simplicial fiber product by
+`nerveStructuredArrowIso` in `HigherToposTheory.Chapter4.OrdinaryQuillenTheoremA`,
+which also states the corollary in its printed form. -/
 theorem simplicialGeometricWeakEquivalences_nerveMap_of_isWeaklyContractible
     {C D : Type u} [Category.{u} C] [Category.{u} D] (F : C ⥤ D)
     (h : ∀ d : (nerve D) _⦋0⦌, IsWeaklyContractible
