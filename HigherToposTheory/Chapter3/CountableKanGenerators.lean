@@ -33,7 +33,8 @@ Then `K♭ ⟶ K♯` is the pushout of the coproduct of the maps `K_e♭ ⟶ K_e
 simplicial set does not change. The marked edges of the pushout are the images of the edges of the
 `K_e`, and these are all the edges of `K`. Weakly saturated classes are stable under coproducts and
 pushouts, so one pushout suffices and no transfinite composition over the edges is needed
-(`weakSaturation_markedAnodyneCountableGenerators`).
+(`weakSaturation_markedAnodyneCountableGenerators_flatToSharp`). Restricting (4) to countable Kan
+complexes therefore generates the same class (`weakSaturation_markedAnodyneCountableGenerators`).
 
 ## Smallness
 
@@ -49,8 +50,10 @@ representatives `K i` indexed by a type in `Type u`
 These generators form a `u`-small class of morphisms
 (`exists_isSmall_weakSaturation_eq_markedAnodyne`).
 
-The remark ends by noting that the small object argument of §A.1.2 then applies. That also needs
-the presentability of the domains of the generators, which is not formalized here.
+The remark ends by noting that the small object argument of §A.1.2 then applies. HTT
+Proposition A.1.2.5 needs `Set⁺_Δ` to be presentable. In Mathlib's form the conclusion is
+`HasSmallObjectArgument.{u} G` for the generating set `G`, which follows from
+`IsCardinalForSmallObjectArgument G ℵ₁`. Neither is formalized here (#1855).
 -/
 
 @[expose] public section
@@ -299,8 +302,8 @@ instance essentiallySmall_countableKanComplexes :
     ObjectProperty.EssentiallySmall.{u} countableKanComplexes.{u} :=
   ObjectProperty.EssentiallySmall.of_le (Q := countableSimplices.{u}) fun _ h ↦ h.2
 
-/-- A set of representatives of the isomorphism classes of Kan complexes with countably many
-simplices, indexed by a type in `Type u`. -/
+/-- A family of Kan complexes with countably many simplices, indexed by a type in `Type u`, that
+covers every isomorphism class of such Kan complexes. A class may occur more than once. -/
 theorem exists_countableKanComplexes_representatives :
     ∃ (ι : Type u) (K : ι → SSet.{u}), (∀ i, (K i).KanComplex ∧ Countable (K i).S) ∧
       ∀ (L : SSet.{u}) [L.KanComplex] [Countable L.S], ∃ i, Nonempty (K i ≅ L) := by

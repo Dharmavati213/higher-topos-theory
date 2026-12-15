@@ -51,7 +51,8 @@ The four families of Definition 3.1.1.1 are:
 Family (4) ranges over all Kan complexes in the universe `u` of the marked simplicial sets, so it
 is indexed by a type in `Type (u + 1)`. The intersection defining `markedAnodyne` needs no
 smallness. Remark 3.1.1.3 reduces (4) to countable Kan complexes and to a small set of generators
-(`HigherToposTheory.Chapter3.CountableKanGenerators`).
+(`HigherToposTheory.Chapter3.CountableKanGenerators`). The small object argument in `Set⁺_Δ` is
+not formalized (see #1855).
 
 ## Remark 3.1.1.4
 
