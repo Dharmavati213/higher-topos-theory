@@ -89,13 +89,6 @@ example {X Y Z : SSet.{u}} {p : X ⟶ Y} {q : Y ⟶ Z}
 
 /-! A Cartesian fibration that is not a right fibration: `Δ[1] ⟶ Δ[0]`. -/
 
-local instance : Quasicategory (Δ[1] : SSet.{u}) := by
-  let e := stdSimplex.isoNerve.{u} 1
-  constructor
-  intro n i f hi hn
-  obtain ⟨g, hg⟩ := Quasicategory.hornFilling hi hn (f ≫ e.hom)
-  exact ⟨g ≫ e.inv, by rw [← Category.assoc, ← hg]; simp⟩
-
 local instance : Quasicategory (Δ[0] : SSet.{u}) :=
   (quasicategory_iff_of_isTerminal (𝟙 _) stdSimplex.isTerminalObj₀).2
     ⟨innerFibrations.of_isIso _⟩

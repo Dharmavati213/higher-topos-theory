@@ -68,15 +68,6 @@ example {C : SSet.{u}} [C.Quasicategory] (y : C _⦋0⦌)
   (isFinal_iff_trivialKanFibrations_simplicialOvercategoryProjection y).mpr
     ((trivialKanFibrations_simplicialOvercategoryProjection_iff_rightMappingSpace y).mpr h)
 
--- Transfer horn fillers along the standard simplex / nerve isomorphism
--- as in LeanFormalizations.Quasicategories.RightMappingSpaceFinality.
-local instance : SSet.Quasicategory (Δ[1] : SSet.{u}) := by
-  let e := SSet.stdSimplex.isoNerve.{u} 1
-  constructor
-  intro n i f hi hn
-  obtain ⟨g, hg⟩ := SSet.Quasicategory.hornFilling hi hn (f ≫ e.hom)
-  exact ⟨g ≫ e.inv, by rw [← Category.assoc, ← hg]; simp⟩
-
 example (x : (Δ[1] : SSet.{u}) _⦋0⦌) :
     trivialKanFibrations (terminal.from (rightMappingSpace x (vertex 1))) :=
   (trivialKanFibrations_simplicialOvercategoryProjection_iff_rightMappingSpace _).mp

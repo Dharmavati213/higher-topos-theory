@@ -100,13 +100,6 @@ example : HasSimplicialHomotopyInverse (terminal.from coherentIso.{u}) :=
 
 /-! ### Proposition 2.4.4.3 -/
 
-local instance : Quasicategory (Δ[1] : SSet.{u}) := by
-  let e := stdSimplex.isoNerve.{u} 1
-  constructor
-  intro n i f hi hn
-  obtain ⟨g, hg⟩ := Quasicategory.hornFilling hi hn (f ≫ e.hom)
-  exact ⟨g ≫ e.inv, by rw [← Category.assoc, ← hg]; simp⟩
-
 local instance : (Δ[0] : SSet.{u}).KanComplex := kanComplex_standardPoint
 
 private abbrev toPoint (X : SSet.{u}) : X ⟶ Δ[0] := stdSimplex.isTerminalObj₀.from X
