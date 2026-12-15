@@ -269,13 +269,20 @@ is homotopy Cartesian if, after replacing `f` by a Kan fibration `f'` through a
 simplicial homotopy equivalence `A ⟶ A'`, the gap map `P ⟶ A' ×_S B` into the strict
 pullback has a simplicial homotopy inverse. The arguments follow `IsPullback`.
 
-This is the homotopy pullback of HTT Remark A.2.4.5 for squares of Kan complexes, with
-weak equivalences between Kan complexes expressed as simplicial homotopy equivalences.
-Every theorem below assumes that `P`, `A`, `B` and `S` are Kan complexes. For such squares
+This is the homotopy pullback of HTT Remark A.2.4.5 in the Kan–Quillen model structure,
+for squares of Kan complexes, with weak equivalences between Kan complexes expressed as
+simplicial homotopy equivalences. It is not the homotopy pullback for the Joyal model
+structure. Apart from `isHomotopyCartesian_iff_exists` and `isHomotopyCartesian_of_isPullback`,
+every theorem below assumes that `P`, `A`, `B` and `S` are Kan complexes. For such squares
 the choice of replacement does not matter (`isHomotopyCartesian_iff_forall`), the source's
 replacements of both legs give the same condition (`isHomotopyCartesian_iff_of_kanCospan`),
-and the condition is symmetric in the two legs (`isHomotopyCartesian_flip_iff`). For
-simplicial sets that are not Kan complexes this is not the homotopy invariant notion. -/
+and the condition is symmetric in the two legs (`isHomotopyCartesian_flip_iff`).
+
+For simplicial sets that are not Kan complexes the predicate is not homotopy invariant and
+can be strictly stronger than the Kan–Quillen notion. For example, with `N` the nerve of the
+walking cospan, the square of `N ⟶ Δ[0]` over the identity cospan of `Δ[0]` is a homotopy
+pullback in the Kan–Quillen model structure because `N` is weakly contractible, but it is
+not homotopy Cartesian here, since `N ⟶ Δ[0]` has no simplicial homotopy inverse. -/
 structure IsHomotopyCartesian {P A B S : SSet.{u}} (fst : P ⟶ A) (snd : P ⟶ B) (f : A ⟶ S)
     (g : B ⟶ S) : Prop extends CommSq fst snd f g where
   exists_replacement :
