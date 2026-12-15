@@ -70,7 +70,7 @@ example : SSet.Subcomplex.range idemToIdemPlus.{u} =
     fullSubcategory IdemPlus.{u} (fun o ↦ o = SSet.HomotopyCategory.mk (nerveVertex X)) :=
   range_idemToIdemPlus_eq_fullSubcategory
 
-/-! ### Lemmas 4.4.5.9 and 4.4.5.10 -/
+/-! ### Remark 4.4.5.3 -/
 
 /-- The edge of `Idem` classifying `e`. -/
 abbrev idempotentEdge : (Idem : SSet.{u}) _⦋1⦌ :=
@@ -80,6 +80,22 @@ abbrev idempotentEdge : (Idem : SSet.{u}) _⦋1⦌ :=
 /-- The degenerate edge of `Idem`. -/
 abbrev identityEdge : (Idem : SSet.{u}) _⦋1⦌ :=
   ComposableArrows.mk₁ (𝟙 (SingleObj.star (ULift.{u} WalkingIdempotentEnd)))
+
+-- The edge `e` is the nondegenerate edge of `Idem`, and the identity edge is degenerate.
+example : idempotentEdge.{u} ∈ (Idem : SSet.{u}).nonDegenerate 1 ∧
+    identityEdge.{u} ∈ (Idem : SSet.{u}).degenerate 1 := by
+  refine ⟨(idem_mem_nonDegenerate_iff _).2 (ComposableArrows.ext₁ rfl rfl rfl), ?_⟩
+  rw [idem_mem_degenerate_iff]
+  exact ⟨0, rfl⟩
+
+-- Exactly one nondegenerate simplex in dimension 3, and its faces are nondegenerate.
+example : ∃! s : (Idem : SSet.{u}) _⦋3⦌, s ∈ (Idem : SSet.{u}).nonDegenerate 3 :=
+  existsUnique_idem_nonDegenerate 3
+
+example (i : Fin 4) : (Idem : SSet.{u}).δ i (idemChainE 3) ∈ (Idem : SSet.{u}).nonDegenerate 2 :=
+  idem_δ_mem_nonDegenerate i ((idem_mem_nonDegenerate_iff _).2 rfl)
+
+/-! ### Lemmas 4.4.5.9 and 4.4.5.10 -/
 
 -- `Idem` has a non-degenerate edge, so it is not a point. It is still weakly
 -- contractible (Lemma 4.4.5.10).

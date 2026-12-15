@@ -451,6 +451,186 @@ theorem isPushout_ret :
     exact Types.isPushout_of_isPullback_of_mono' (isPullback_ret_app n) (range_ret_app n)
       (fun f g hf hg h ↦ ret_app_injective f g hf hg h))⟩
 
+/-! ### Remark 4.4.5.3 -/
+
+/-- The chain of `Idem` all of whose arrows `k ⟶ l` with `k < l` are `e`. -/
+def idemChainE (n : ℕ) : ComposableArrows WalkingIdempotent.{u} n where
+  obj _ := SingleObj.star _
+  map {k l} _ := if k = l then (1 : ULift.{u} WalkingIdempotentEnd) else ⟨.idempotent⟩
+  map_id k := by simp; rfl
+  map_comp {k l m} f g := by
+    have hkl := leOfHom f
+    have hlm := leOfHom g
+    change (if k = m then _ else _) =
+      (if l = m then (1 : ULift.{u} WalkingIdempotentEnd) else ⟨.idempotent⟩) *
+        (if k = l then (1 : ULift.{u} WalkingIdempotentEnd) else ⟨.idempotent⟩)
+    by_cases h₁ : k = l <;> by_cases h₂ : l = m
+    · subst h₁ h₂; simp
+    · subst h₁; simp [h₂]
+    · subst h₂; simp [h₁]
+    · have : k ≠ m := fun h ↦ h₁ (le_antisymm hkl (h ▸ hlm))
+      simp [h₁, h₂, this]
+      rfl
+
+/-- Arrows of a chain of `Idem` depend only on their endpoints. -/
+private theorem map_eq_of_eq {n : ℕ} (s : ComposableArrows WalkingIdempotent.{u} n)
+    {k l k' l' : Fin (n + 1)} (f : k ⟶ l) (f' : k' ⟶ l') (hk : k = k') (hl : l = l') :
+    s.map f = (s.map f' : ULift.{u} WalkingIdempotentEnd) := by
+  subst hk hl
+  rw [Subsingleton.elim f f']
+
+private theorem map_eq_one_of_eq {n : ℕ} (s : ComposableArrows WalkingIdempotent.{u} n)
+    {k l : Fin (n + 1)} (f : k ⟶ l) (h : k = l) :
+    s.map f = (1 : ULift.{u} WalkingIdempotentEnd) := by
+  subst h
+  rw [Subsingleton.elim f (𝟙 k), s.map_id]
+  rfl
+
+private theorem succAbove_predAbove_eq (i : Fin (n + 1)) (k : Fin (n + 2)) :
+    i.castSucc.succAbove (i.predAbove k) = if k = i.castSucc then i.succ else k := by
+  split_ifs with h
+  · subst h
+    simp
+  · exact Fin.succAbove_predAbove h
+
+/-- A simplicial operator of `Idem` restricts a chain along a monotone map. -/
+def idemRestrict {m n : ℕ} (g : ⦋n⦌ ⟶ ⦋m⦌) (t : ComposableArrows WalkingIdempotent.{u} m) :
+    ComposableArrows WalkingIdempotent.{u} n :=
+  (Idem : SSet.{u}).map g.op t
+
+theorem idemRestrict_map {m n : ℕ} (g : ⦋n⦌ ⟶ ⦋m⦌)
+    (t : ComposableArrows WalkingIdempotent.{u} m) {k l : Fin (n + 1)} (f : k ⟶ l) :
+    (idemRestrict g t).map f =
+      (t.map (homOfLE (g.toOrderHom.monotone (leOfHom f))) : ULift.{u} WalkingIdempotentEnd) :=
+  rfl
+
+/-- The arrow at position `i` of a degeneracy `σᵢ t` is the identity. -/
+theorem idem_σ_map_eq_one {n : ℕ} (t : ComposableArrows WalkingIdempotent.{u} n)
+    (i : Fin (n + 1)) :
+    (idemRestrict (SimplexCategory.σ i) t).map (homOfLE (Fin.castSucc_le_succ i)) =
+      (1 : ULift.{u} WalkingIdempotentEnd) := by
+  rw [idemRestrict_map]
+  exact map_eq_one_of_eq t _ (by
+    change i.predAbove i.castSucc = i.predAbove i.succ
+    simp)
+
+/-- A simplex of `Idem` is degenerate exactly when one of its consecutive arrows is the
+identity. -/
+theorem idem_mem_degenerate_iff {n : ℕ} (s : (Idem : SSet.{u}) _⦋n + 1⦌) :
+    s ∈ (Idem : SSet.{u}).degenerate (n + 1) ↔
+      ∃ i : Fin (n + 1), s.map (homOfLE (Fin.castSucc_le_succ i)) =
+        (1 : ULift.{u} WalkingIdempotentEnd) := by
+  rw [SSet.degenerate_eq_iUnion_range_σ, Set.mem_iUnion]
+  constructor
+  · rintro ⟨i, t, rfl⟩
+    exact ⟨i, idem_σ_map_eq_one t i⟩
+  · rintro ⟨i, h⟩
+    refine ⟨i, idemRestrict (SimplexCategory.δ i.castSucc) s, ?_⟩
+    let t : ComposableArrows WalkingIdempotent.{u} (n + 1) := s
+    change idemRestrict (SimplexCategory.σ i) (idemRestrict (SimplexCategory.δ i.castSucc) t) = t
+    replace h : t.map (homOfLE (Fin.castSucc_le_succ i)) =
+      (1 : ULift.{u} WalkingIdempotentEnd) := h
+    clear_value t
+    refine CategoryTheory.Functor.hext (fun _ ↦ Subsingleton.elim _ _) ?_
+    intro k l f
+    apply heq_of_eq
+    rw [idemRestrict_map, idemRestrict_map]
+    have hkl := leOfHom f
+    have hk : i.castSucc.succAbove (i.predAbove k) = if k = i.castSucc then i.succ else k :=
+      succAbove_predAbove_eq i k
+    have hl : i.castSucc.succAbove (i.predAbove l) = if l = i.castSucc then i.succ else l :=
+      succAbove_predAbove_eq i l
+    have h' : t.map (homOfLE (Fin.castSucc_le_succ i)) = 𝟙 _ := h
+    by_cases hk' : k = i.castSucc <;> by_cases hl' : l = i.castSucc
+    · subst hk' hl'
+      exact (map_eq_one_of_eq t _ rfl).trans (map_eq_one_of_eq t f rfl).symm
+    · simp only [hk', ↓reduceIte] at hk
+      simp only [hl', ↓reduceIte] at hl
+      subst hk'
+      have hsl : i.succ ≤ l := by
+        rw [← Fin.castSucc_lt_iff_succ_le]
+        exact lt_of_le_of_ne hkl (Ne.symm hl')
+      refine (map_eq_of_eq t _ (homOfLE hsl) hk hl).trans ?_
+      have hf : f = homOfLE (Fin.castSucc_le_succ i) ≫ homOfLE hsl := Subsingleton.elim _ _
+      rw [hf, t.map_comp, h', Category.id_comp]
+    · simp only [hk', ↓reduceIte] at hk
+      simp only [hl', ↓reduceIte] at hl
+      subst hl'
+      refine (map_eq_of_eq t _ (homOfLE (le_trans hkl (Fin.castSucc_le_succ i))) hk hl).trans ?_
+      have hf : homOfLE (le_trans hkl (Fin.castSucc_le_succ i)) =
+          f ≫ homOfLE (Fin.castSucc_le_succ i) := Subsingleton.elim _ _
+      rw [hf, t.map_comp, h', Category.comp_id]
+    · simp only [hk', ↓reduceIte] at hk
+      simp only [hl', ↓reduceIte] at hl
+      exact map_eq_of_eq t _ _ hk hl
+
+private theorem idemChainE_map {n : ℕ} {k l : Fin (n + 1)} (f : k ⟶ l) :
+    (idemChainE.{u} n).map f =
+      if k = l then (1 : ULift.{u} WalkingIdempotentEnd) else ⟨.idempotent⟩ :=
+  rfl
+
+/-- A chain of `Idem` whose consecutive arrows are all `e` is `idemChainE`. -/
+private theorem eq_idemChainE {n : ℕ} (t : ComposableArrows WalkingIdempotent.{u} n)
+    (h : ∀ i : Fin n, t.map (homOfLE (Fin.castSucc_le_succ i)) =
+      (⟨.idempotent⟩ : ULift.{u} WalkingIdempotentEnd)) : t = idemChainE n := by
+  refine CategoryTheory.Functor.hext (fun _ ↦ Subsingleton.elim _ _) ?_
+  intro k l f
+  apply heq_of_eq
+  rw [idemChainE_map]
+  split_ifs with hkl
+  · exact map_eq_one_of_eq t f hkl
+  · have hlt : k < l := lt_of_le_of_ne (leOfHom f) hkl
+    obtain ⟨l', rfl⟩ := Fin.eq_succ_of_ne_zero (Fin.ne_zero_of_lt hlt)
+    have hk : k ≤ l'.castSucc := Fin.le_castSucc_iff.2 hlt
+    have hf : f = homOfLE hk ≫ homOfLE (Fin.castSucc_le_succ l') := Subsingleton.elim _ _
+    rw [hf, t.map_comp, h l']
+    rfl
+
+/-- The simplices of `Idem` that are nondegenerate are exactly the chains `idemChainE`. -/
+theorem idem_mem_nonDegenerate_iff {n : ℕ} (s : (Idem : SSet.{u}) _⦋n⦌) :
+    s ∈ (Idem : SSet.{u}).nonDegenerate n ↔ s = idemChainE n := by
+  cases n with
+  | zero =>
+    simp only [SSet.nonDegenerate_zero, Set.mem_univ, true_iff]
+    exact ComposableArrows.ext₀ rfl
+  | succ n =>
+    change s ∉ (Idem : SSet.{u}).degenerate (n + 1) ↔ _
+    rw [idem_mem_degenerate_iff]
+    constructor
+    · intro h
+      apply eq_idemChainE
+      intro i
+      have hi : ¬ s.map (homOfLE (Fin.castSucc_le_succ i)) =
+          (1 : ULift.{u} WalkingIdempotentEnd) := fun h' ↦ h ⟨i, h'⟩
+      revert hi
+      generalize (s.map (homOfLE (Fin.castSucc_le_succ i)) : ULift.{u} WalkingIdempotentEnd) = x
+      rcases x with ⟨_ | _⟩
+      · exact fun hi ↦ (hi rfl).elim
+      · exact fun _ ↦ rfl
+    · rintro rfl ⟨i, hi⟩
+      rw [idemChainE_map, ite_eq_right (Fin.castSucc_lt_succ (i := i)).ne] at hi
+      exact WalkingIdempotentEnd.noConfusion (congrArg ULift.down hi)
+
+/-- HTT Remark 4.4.5.3. `Idem` has exactly one nondegenerate simplex in each dimension. -/
+theorem existsUnique_idem_nonDegenerate (n : ℕ) :
+    ∃! s : (Idem : SSet.{u}) _⦋n⦌, s ∈ (Idem : SSet.{u}).nonDegenerate n :=
+  ⟨idemChainE n, (idem_mem_nonDegenerate_iff _).2 rfl,
+    fun s hs ↦ (idem_mem_nonDegenerate_iff s).1 hs⟩
+
+/-- HTT Remark 4.4.5.3. The nondegenerate simplices of `Idem` are closed under face maps. -/
+theorem idem_δ_mem_nonDegenerate {n : ℕ} (i : Fin (n + 2)) {s : (Idem : SSet.{u}) _⦋n + 1⦌}
+    (hs : s ∈ (Idem : SSet.{u}).nonDegenerate (n + 1)) :
+    (Idem : SSet.{u}).δ i s ∈ (Idem : SSet.{u}).nonDegenerate n := by
+  rw [idem_mem_nonDegenerate_iff] at hs ⊢
+  subst hs
+  change idemRestrict (SimplexCategory.δ i) (idemChainE (n + 1)) = idemChainE n
+  refine CategoryTheory.Functor.hext (fun _ ↦ Subsingleton.elim _ _) ?_
+  intro k l f
+  apply heq_of_eq
+  change (if i.succAbove k = i.succAbove l then (1 : ULift.{u} WalkingIdempotentEnd)
+      else ⟨.idempotent⟩) = if k = l then 1 else ⟨.idempotent⟩
+  simp only [Fin.succAbove_right_inj]
+
 /-! ### Lemma 4.4.5.9 -/
 
 /-- The retraction `F : Idem▷ ⟶ Idem` of HTT Lemma 4.4.5.9 on the Book right cone.
