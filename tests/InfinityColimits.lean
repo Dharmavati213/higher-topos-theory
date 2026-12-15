@@ -45,46 +45,11 @@ private theorem augmented_mem_range_vertex {X : SSet.{0}}
 
 variable (K Y : SSet.{0})
 
-/-- Every vertex of a join comes from one of its two factors. -/
+/-- Every vertex of a join comes from one of its two factors (`simplicialJoin_vertex_mem_range`). -/
 theorem join_vertex_cases (z : (simplicialJoin K Y) _⦋0⦌) :
     (∃ k, (simplicialJoinInl K Y).app (op ⦋0⦌) k = z) ∨
-      ∃ y, (simplicialJoinInr K Y).app (op ⦋0⦌) y = z := by
-  obtain ⟨⟨c, w⟩, rfl⟩ :=
-    (LeanFormalizations.Quasicategories.simplicialJoinDegreeEquiv K Y (op ⦋0⦌)).surjective z
-  let E := ⊥_ SSet.{0}
-  fin_cases c
-  · right
-    obtain ⟨a, ha⟩ := (LeanFormalizations.Quasicategories.simplicialJoin_map_mem_range_iff
-      (initial.to K) (𝟙 Y) (op ⦋0⦌) 0 w).2
-      ⟨augmented_mem_range_star _
-          ((congrArg Prod.fst (LeanFormalizations.Quasicategories.joinCutObject_left _ _)).trans
-            rfl) w.1,
-        augmented_mem_range_id Y _ w.2⟩
-    let : IsIso (simplicialJoinInr E Y) :=
-      LeanFormalizations.Quasicategories.isIso_simplicialJoinInr_initial Y
-    refine ⟨(inv (simplicialJoinInr E Y)).app (op ⦋0⦌) a, ?_⟩
-    have h := simplicialJoinInr_naturality (initial.to K) (𝟙 Y)
-    rw [Category.id_comp] at h
-    have h' : inv (simplicialJoinInr E Y) ≫ simplicialJoinInr K Y =
-        simplicialJoinBifunctor.map (initial.to K ×ₘ 𝟙 Y) := by
-      rw [← h, IsIso.inv_hom_id_assoc]
-    exact (ConcreteCategory.congr_hom (congr_app h' (op ⦋0⦌)) a).trans ha
-  · left
-    obtain ⟨a, ha⟩ := (LeanFormalizations.Quasicategories.simplicialJoin_map_mem_range_iff
-      (𝟙 K) (initial.to Y) (op ⦋0⦌) 1 w).2
-      ⟨augmented_mem_range_id K _ w.1,
-        augmented_mem_range_star _
-          ((congrArg Prod.snd (LeanFormalizations.Quasicategories.joinCutObject_left _ _)).trans
-            rfl) w.2⟩
-    let : IsIso (simplicialJoinInl K E) :=
-      LeanFormalizations.Quasicategories.isIso_simplicialJoinInl_initial K
-    refine ⟨(inv (simplicialJoinInl K E)).app (op ⦋0⦌) a, ?_⟩
-    have h := simplicialJoinInl_naturality (𝟙 K) (initial.to Y)
-    rw [Category.id_comp] at h
-    have h' : inv (simplicialJoinInl K E) ≫ simplicialJoinInl K Y =
-        simplicialJoinBifunctor.map (𝟙 K ×ₘ initial.to Y) := by
-      rw [← h, IsIso.inv_hom_id_assoc]
-    exact (ConcreteCategory.congr_hom (congr_app h' (op ⦋0⦌)) a).trans ha
+      ∃ y, (simplicialJoinInr K Y).app (op ⦋0⦌) y = z :=
+  simplicialJoin_vertex_mem_range K Y z
 
 /-- An edge of a join comes from one of its factors or lies in the join of two vertices. -/
 theorem join_edge_cases (e : (simplicialJoin K Y) _⦋1⦌) :
