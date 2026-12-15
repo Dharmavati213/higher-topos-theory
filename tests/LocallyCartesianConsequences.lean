@@ -12,7 +12,8 @@ The witnesses are those of `tests/LocallyCartesianFibrations.lean`: the Cartesia
 `exists_innerFibration_cartesian_triangle_cancellation_counterexample` over a base that is not a
 quasicategory. For Proposition 2.4.2.11 we also take `r = p` over `q = 𝟙 S` for an arbitrary
 locally Cartesian fibration `p`. Its maps of fibers `r_s` have a target with a single map from
-each simplicial set, and every hypothesis of the proposition holds. -/
+each simplicial set, and every hypothesis of the proposition holds. We also take `r = 𝟙 X` over
+`q = p`, whose maps of fibers are identities. -/
 
 open CategoryTheory Limits MorphismProperty Opposite HigherToposTheory SSet
 open scoped Simplicial
@@ -131,6 +132,34 @@ example (hp : IsLocallyCartesianFibration p) :
   exact isLocallyCartesianFibration_and_isLocallyCartesianEdge_iff_of_fiberwise
     (Category.comp_id p) hp (fun _ _ ↦ isLocallyCartesianEdge_id _)
     isLocallyCartesianFibration_baseChangeMap_comp_id
+
+-- For `r = 𝟙 X` over `q = p`, each map of fibers `r_s : X_s ⟶ X_s` is the identity, an
+-- isomorphism, hence a locally Cartesian fibration (Proposition 2.4.2.3 (1)).
+theorem isLocallyCartesianFibration_baseChangeMap_id_comp (s : (Δ[0] : SSet.{u}) ⟶ S) :
+    IsLocallyCartesianFibration (baseChangeMap (Category.id_comp p) s) := by
+  have h : baseChangeMap (Category.id_comp p) s = 𝟙 _ :=
+    pullback.hom_ext (by simp) (by simp)
+  rw [h]
+  exact (isCartesianFibration_of_isIso _).isLocallyCartesianFibration
+
+-- Proposition 2.4.2.11 for `r = 𝟙 X` over `q = p`. Every hypothesis holds for a locally
+-- Cartesian fibration `p`, and here `q` is not the identity. Every edge is locally
+-- `𝟙 X`-Cartesian, so the characterization says that every edge `e` of `X` is the long edge of a
+-- 2-simplex over `s₀(p(e))` whose last edge is locally `p`-Cartesian and whose first edge lies in
+-- the fiber `X_{p(x)}`.
+example (hp : IsLocallyCartesianFibration p) :
+    IsLocallyCartesianFibration (𝟙 X) ∧ ∀ e : (Δ[1] : SSet.{u}) ⟶ X,
+      (IsLocallyCartesianEdge (𝟙 X) e ↔
+        ∃ σ : (Δ[2] : SSet.{u}) ⟶ X, stdSimplex.δ 1 ≫ σ = e ∧
+          σ ≫ p = stdSimplex.σ 0 ≫ e ≫ p ∧ IsLocallyCartesianEdge p (stdSimplex.δ 0 ≫ σ) ∧
+          ∃ e' : (Δ[1] : SSet.{u}) ⟶ pullback p (stdSimplex.δ 1 ≫ e ≫ p),
+            e' ≫ pullback.fst _ _ = stdSimplex.δ 2 ≫ σ ∧
+              IsLocallyCartesianEdge
+                (baseChangeMap (Category.id_comp p) (stdSimplex.δ 1 ≫ e ≫ p)) e') := by
+  have : InnerFibration (𝟙 X) := (isCartesianFibration_of_isIso (𝟙 X)).innerFibration
+  exact isLocallyCartesianFibration_and_isLocallyCartesianEdge_iff_of_fiberwise
+    (Category.id_comp p) hp (fun e he ↦ by rwa [Category.comp_id])
+    isLocallyCartesianFibration_baseChangeMap_id_comp
 
 end Fiberwise
 
