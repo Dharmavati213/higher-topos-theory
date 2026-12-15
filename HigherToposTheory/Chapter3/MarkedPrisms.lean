@@ -37,8 +37,10 @@ The source exhibits the inclusion `(Λⁿₙ, E ∩ (Λⁿₙ)₁) ⊆ (Δⁿ, E
 `(Λⁿₙ, E ∩ (Λⁿₙ)₁) ⊆ (Δⁿ, E)`. The section is `Δⁿ ≅ Δⁿ × {0}`, and the retraction
 `Δⁿ × Δ¹ ⟶ Δⁿ` sends `(n - 1, 1)` to `n` and every other vertex `(m, i)` to `m`
 (`lastHornFold`). Both are built with `HornPrism.section_` and `HornPrism.retraction`. The
-retraction carries the edge from `(n - 1, 0)` to `(n - 1, 1)` to the final edge, which is why the
-prism is formed in `(Δⁿ, E) × (Δ¹)♯` rather than `(Δⁿ)♭ × (Δ¹)♯`.
+section carries the final edge to the edge from `(n - 1, 0)` to `(n, 0)`, whose image in `Δⁿ` is
+not degenerate. So it is not a marked map into `(Δⁿ)♭ × (Δ¹)♯`, and the prism is formed in
+`(Δⁿ, E) × (Δ¹)♯`. The retraction carries the edge from `(n - 1, 0)` to `(n - 1, 1)` to the final
+edge, so it is a marked map.
 
 The source then calls this prism a pushout of the flat prism on `Λⁿₙ ⊆ Δⁿ`. That holds for
 `n ≥ 2`, where the final edge lies in `Λⁿₙ` (`isPushout_markedPrism_flat`), but not for `n = 1`:
