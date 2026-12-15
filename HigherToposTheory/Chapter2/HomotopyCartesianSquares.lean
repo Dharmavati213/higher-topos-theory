@@ -1,3 +1,14 @@
+/-
+The private `hasSimplicialHomotopyInverse_comp_iff_left` and
+`hasSimplicialHomotopyInverse_comp_iff_right` are adapted from the private `inverse_comp_iff` in
+LeanFormalizations/Quasicategories/Cofinality.lean, and the factorization in
+`KanFibrationReplacement.exists_anodyne` follows the proof of
+`hasSimplicialHomotopyInverse_pullback_snd_of_fibration` in
+LeanFormalizations/Quasicategories/KanPullbackHomotopyEquivalence.lean, both at
+8ee304188d38b22d3972836a7a7f75c9c4a04c41.
+Copyright (c) 2026 The lean-formalizations contributors.
+Used under Apache-2.0, see LICENSES/lean-formalizations-Apache-2.0.txt.
+-/
 module
 
 public import HigherToposTheory.Chapter2.CartesianMappingFibers

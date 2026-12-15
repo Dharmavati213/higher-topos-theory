@@ -1,3 +1,13 @@
+/-
+`quasicategory_stdSimplex` is adapted from the private `stdQuasicategory` in
+LeanFormalizations/Quasicategories/TrivialVertexFiberCriterion.lean, and
+`IsCartesianEdge.exists_triangle` and its specialization `exists_triangle_of_isCartesianEdge`
+are adapted from the proof of `cartesianFibrations_factors_edge` in
+LeanFormalizations/Quasicategories/CartesianFixedBaseTriangle.lean, both at
+8ee304188d38b22d3972836a7a7f75c9c4a04c41.
+Copyright (c) 2026 The lean-formalizations contributors.
+Used under Apache-2.0, see LICENSES/lean-formalizations-Apache-2.0.txt.
+-/
 module
 
 public import HigherToposTheory.Chapter2.CartesianFiberSequences
