@@ -417,14 +417,71 @@ private theorem strictFiberMap_id {S : SSet.{u}} (P : Over S) (v : (Δ[0] : SSet
     strictFiberMap (𝟙 P) v = 𝟙 (strictFiber P v) :=
   vertexFiberMap_id P.hom v
 
+/-- The map of strict vertex fibers induced by a map over a common base is the
+base change of that map along the inclusion of the fiber of its target. -/
+theorem isPullback_vertexFiberMap {X X' Y : SSet.{u}} (p : X ⟶ Y) (q : X' ⟶ Y)
+    (f : X ⟶ X') (hf : f ≫ q = p) (v : (Δ[0] : SSet.{u}) ⟶ Y) :
+    IsPullback (pullback.fst p v) (vertexFiberMap p q f hf v) f (pullback.fst q v) := by
+  apply IsPullback.of_bot _ (pullback.lift_fst _ _ _).symm (IsPullback.of_hasPullback _ _)
+  change IsPullback (pullback.fst p v) (vertexFiberMap p q f hf v ≫ pullback.snd q v) (f ≫ q) v
+  rw [vertexFiberMap, pullback.lift_snd, hf]
+  exact IsPullback.of_hasPullback _ _
+
+/-- A right fibration over a Kan complex that has a simplicial homotopy inverse
+lifts against every monomorphism. Its domain is then a Kan complex as well, and
+the right fibration is a Kan fibration (HTT Lemma 2.1.3.3). -/
+theorem rlp_monomorphisms_of_rightFibrations_of_hasSimplicialHomotopyInverse
+    {X Y : SSet.{u}} [Y.KanComplex] (q : X ⟶ Y) (hq : rightFibrations q)
+    (h : HasSimplicialHomotopyInverse q) : (monomorphisms SSet.{u}).rlp q := by
+  have hFib : Fibration q := fibration_of_rightFibrations_of_kanComplex q hq
+  have hX : X.KanComplex := isFibrant_of_fibration q
+  obtain ⟨t, ⟨H⟩, ⟨K⟩⟩ := h
+  exact rlp_monomorphisms_of_fibration_of_homotopyInverse q t H K
+
+/-- A right fibration between simplicial sets over a common base lifts against
+every monomorphism if each of its maps of strict vertex fibers does. The fiber
+of the right fibration over a vertex is a fiber of the map of strict fibers over
+the image of that vertex in the base. -/
+theorem rlp_monomorphisms_of_rightFibrations_of_rlp_vertexFiberMap {X X' Y : SSet.{u}}
+    (p : X ⟶ Y) (q : X' ⟶ Y) (t : X ⟶ X') (ht : t ≫ q = p) (hr : rightFibrations t)
+    (hv : ∀ w : (Δ[0] : SSet.{u}) ⟶ Y,
+      (monomorphisms SSet.{u}).rlp (vertexFiberMap p q t ht w)) :
+    (monomorphisms SSet.{u}).rlp t := by
+  apply rlp_monomorphisms_of_rightFibrations_of_trivial_vertexFibers _ hr
+  intro v
+  let w := v ≫ q
+  let k : (Δ[0] : SSet.{u}) ⟶ pullback q w :=
+    pullback.lift v (𝟙 _) (Category.id_comp _).symm
+  have hk : k ≫ pullback.fst q w = v := pullback.lift_fst _ _ _
+  have hkS : k ≫ pullback.snd q w = 𝟙 _ := pullback.lift_snd _ _ _
+  have hcond : pullback.fst t v ≫ p = pullback.snd t v ≫ w := by
+    rw [← ht, ← Category.assoc, pullback.condition, Category.assoc]
+  let l : pullback t v ⟶ pullback p w :=
+    pullback.lift (pullback.fst t v) (pullback.snd t v) hcond
+  have hl : l ≫ pullback.fst p w = pullback.fst t v := pullback.lift_fst _ _ _
+  have hlS : l ≫ pullback.snd p w = pullback.snd t v := pullback.lift_snd _ _ _
+  let j := vertexFiberMap p q t ht w
+  have hJ : j ≫ pullback.fst q w = pullback.fst p w ≫ t := pullback.lift_fst _ _ _
+  have hJS : j ≫ pullback.snd q w = pullback.snd p w := pullback.lift_snd _ _ _
+  have he : l ≫ j = pullback.snd t v ≫ k := by
+    apply pullback.hom_ext
+    · rw [Category.assoc, Category.assoc, hJ, hk, ← Category.assoc, hl, pullback.condition]
+    · rw [Category.assoc, Category.assoc, hJS, hkS, hlS, Category.comp_id]
+  have h : IsPullback l (pullback.snd t v) j k := by
+    apply IsPullback.of_right _ he (isPullback_vertexFiberMap p q t ht w)
+    rw [hl, hk]
+    exact IsPullback.of_hasPullback _ _
+  have hS := (monomorphisms SSet.{u}).rlp.of_isPullback h (hv w)
+  have hPointIso : IsIso (terminal.from (Δ[0] : SSet.{u})) :=
+    isIso_of_isTerminal SSet.stdSimplex.isTerminalObj₀ terminalIsTerminal _
+  rw [show terminal.from (pullback t v) = pullback.snd t v ≫ terminal.from _ from
+    terminalIsTerminal.hom_ext _ _]
+  exact (monomorphisms SSet.{u}).rlp.comp_mem _ _ hS (MorphismProperty.of_isIso _ _)
+
 private theorem strictFiberMap_isPullback {S : SSet.{u}} {P Q : Over S}
     (f : P ⟶ Q) (v : (Δ[0] : SSet.{u}) ⟶ S) :
-    IsPullback (pullback.fst P.hom v) (strictFiberMap f v) f.left (pullback.fst Q.hom v) := by
-  apply IsPullback.of_bot _ (pullback.lift_fst _ _ _).symm (IsPullback.of_hasPullback _ _)
-  change IsPullback (pullback.fst P.hom v)
-    (vertexFiberMap P.hom Q.hom f.left f.w v ≫ pullback.snd Q.hom v) (f.left ≫ Q.hom) v
-  rw [vertexFiberMap, pullback.lift_snd, f.w]
-  exact IsPullback.of_hasPullback _ _
+    IsPullback (pullback.fst P.hom v) (strictFiberMap f v) f.left (pullback.fst Q.hom v) :=
+  isPullback_vertexFiberMap P.hom Q.hom f.left f.w v
 
 /-- A pointwise equivalence in the sense of HTT Definition 2.2.3.2 has a simplicial
 homotopy inverse on every actual strict vertex fiber. -/
@@ -471,52 +528,17 @@ private theorem strictPathTarget_rlp_monos {S : SSet.{u}} {P Q : Over S} (f : P 
   have hc : IsIso (aa ≫ qa) := haQ.symm ▸
     (KanHomotopyCategory.isIso_classOf_iff_hasSimplicialHomotopyInverse (X := A) (Y := B) (strictFiberMap f v)).2 (hf v)
   have hqa : IsIso qa := IsIso.of_isIso_comp_left aa qa
-  obtain ⟨t, ⟨H⟩, ⟨K⟩⟩ := (KanHomotopyCategory.isIso_classOf_iff_hasSimplicialHomotopyInverse (X := D) (Y := B) q).1 hqa
-  have hDomain : (strictFiber R v).KanComplex := D.isKan
   have hCodomain : (strictFiber Q v).KanComplex := B.isKan
-  have hFib : Fibration q := fibration_of_rightFibrations_of_kanComplex q hQ
-  exact rlp_monomorphisms_of_fibration_of_homotopyInverse q t H K
+  exact rlp_monomorphisms_of_rightFibrations_of_hasSimplicialHomotopyInverse q hQ
+    ((KanHomotopyCategory.isIso_classOf_iff_hasSimplicialHomotopyInverse (X := D) (Y := B) q).1 hqa)
 
-
-
-set_option backward.isDefEq.respectTransparency false in
 private theorem pathToTarget_rlp_monos {S : SSet.{u}} {P Q : Over S} (f : P ⟶ Q)
     (hp : rightFibrations P.hom) (hq : rightFibrations Q.hom)
     (hf : RightFibrationPointwiseEquivalence f) :
-    (monomorphisms SSet.{u}).rlp (pathToTarget f) := by
-  apply rlp_monomorphisms_of_rightFibrations_of_trivial_vertexFibers _ (pathToTarget_rightFibration f hp hq)
-  intro v
-  let w := v ≫ Q.hom
-  let t := pathToTarget f
-  let R := mappingPathOver f
-  let k : (Δ[0] : SSet.{u}) ⟶ strictFiber Q w :=
-    pullback.lift v (𝟙 _) (Category.id_comp _).symm
-  have hk : k ≫ pullback.fst Q.hom w = v := pullback.lift_fst _ _ _
-  have hkS : k ≫ pullback.snd Q.hom w = 𝟙 _ := pullback.lift_snd _ _ _
-  have hcond : pullback.fst t v ≫ R.hom = pullback.snd t v ≫ w := by
-    change pullback.fst t v ≫ pathToSource f ≫ P.hom = _
-    rw [← pathToTarget_w f, ← Category.assoc, pullback.condition, Category.assoc]
-  let l : pullback t v ⟶ strictFiber R w :=
-    pullback.lift (pullback.fst t v) (pullback.snd t v) hcond
-  have hl : l ≫ pullback.fst R.hom w = pullback.fst t v := pullback.lift_fst _ _ _
-  have hlS : l ≫ pullback.snd R.hom w = pullback.snd t v := pullback.lift_snd _ _ _
-  let j := strictFiberMap (mapToTarget f) w
-  have hJ : j ≫ pullback.fst Q.hom w = pullback.fst R.hom w ≫ t := pullback.lift_fst _ _ _
-  have hJS : j ≫ pullback.snd Q.hom w = pullback.snd R.hom w := pullback.lift_snd _ _ _
-  have he : l ≫ j = pullback.snd t v ≫ k := by
-    apply pullback.hom_ext
-    · rw [Category.assoc, Category.assoc, hJ, hk, ← Category.assoc, hl, pullback.condition]
-    · rw [Category.assoc, Category.assoc, hJS, hkS, hlS, Category.comp_id]
-  have h : IsPullback l (pullback.snd t v) j k := by
-    apply IsPullback.of_right _ he (strictFiberMap_isPullback (mapToTarget f) w)
-    rw [hl, hk]
-    exact IsPullback.of_hasPullback _ _
-  have hS := (monomorphisms SSet.{u}).rlp.of_isPullback h (strictPathTarget_rlp_monos f hp hq hf w)
-  have hPointIso : IsIso (terminal.from (Δ[0] : SSet.{u})) :=
-    isIso_of_isTerminal SSet.stdSimplex.isTerminalObj₀ terminalIsTerminal _
-  rw [show terminal.from (pullback t v) = pullback.snd t v ≫ terminal.from _ from
-    terminalIsTerminal.hom_ext _ _]
-  exact (monomorphisms SSet.{u}).rlp.comp_mem _ _ hS (MorphismProperty.of_isIso _ _)
+    (monomorphisms SSet.{u}).rlp (pathToTarget f) :=
+  rlp_monomorphisms_of_rightFibrations_of_rlp_vertexFiberMap (mappingPathOver f).hom Q.hom
+    (pathToTarget f) (mapToTarget f).w (pathToTarget_rightFibration f hp hq)
+    (strictPathTarget_rlp_monos f hp hq hf)
 
 
 private def homotopyOfSliceCylinder {X Y : SSet.{u}} {f g : X ⟶ Y}
