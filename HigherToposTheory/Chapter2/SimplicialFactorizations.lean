@@ -48,8 +48,10 @@ theorem trivialKanFibrations_iff {X Y : SSet.{u}} (p : X ⟶ Y) :
 
 attribute [local instance] Cardinal.fact_isRegular_aleph0 Cardinal.orderBotAleph0OrdToType
 
-private theorem smallObjectForFiniteDomains (W : MorphismProperty SSet.{u}) [IsSmall.{u} W]
-    (finiteDomain : ∀ {A B : SSet.{u}} (f : A ⟶ B), W f → A.Finite) :
+/-- A small family of simplicial maps with finite domains admits the small-object
+argument at `ℵ₀`, following Joël Riou's Mathlib argument for the ordinary horns. -/
+theorem hasSmallObjectArgument_of_finite_domains (W : MorphismProperty SSet.{u})
+    [IsSmall.{u} W] (finiteDomain : ∀ {A B : SSet.{u}} (f : A ⟶ B), W f → A.Finite) :
     HasSmallObjectArgument.{u} W := by
   have presentableDomains : IsCardinalForSmallObjectArgument W Cardinal.aleph0.{u} :=
     { preservesColimit {A B X Y} f hf _ _ := by
@@ -60,7 +62,7 @@ private theorem smallObjectForFiniteDomains (W : MorphismProperty SSet.{u}) [IsS
 private theorem smallObjectForBoundaries :
     HasSmallObjectArgument.{u} SSet.modelCategoryQuillen.I.{u} := by
   have : IsSmall.{u} SSet.modelCategoryQuillen.I.{u} := isSmall_ofHoms _
-  apply smallObjectForFiniteDomains
+  apply hasSmallObjectArgument_of_finite_domains
   rintro _ _ _ ⟨n⟩
   infer_instance
 
@@ -104,7 +106,7 @@ private theorem selectedHorns_rlp_iff (P : ∀ n : ℕ, Fin (n + 2) → Prop)
 private theorem smallObjectForSelectedHorns (P : ∀ n : ℕ, Fin (n + 2) → Prop) :
     HasSmallObjectArgument.{u} (selectedHorns.{u} P) := by
   have : IsSmall.{u} (selectedHorns.{u} P) := isSmall_ofHoms _
-  apply smallObjectForFiniteDomains
+  apply hasSmallObjectArgument_of_finite_domains
   rintro _ _ _ ⟨⟨n, i, hi⟩⟩
   infer_instance
 
