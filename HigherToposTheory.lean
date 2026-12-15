@@ -157,3 +157,4 @@ public import HigherToposTheory.Chapter2.SliceSectionRestriction
 public import HigherToposTheory.Chapter2.OrdinalFirstFiberMate
 public import HigherToposTheory.Chapter2.TopologicalNerveCounit
 public import HigherToposTheory.Chapter2.CartesianEdges
+public import HigherToposTheory.Chapter4.Cofinality
