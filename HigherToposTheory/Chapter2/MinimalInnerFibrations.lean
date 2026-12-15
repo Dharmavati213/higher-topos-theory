@@ -63,8 +63,11 @@ horn extensions used there (Proposition 2.4.1.8 for equivalences) come from the 
 horn prisms and are public in the namespace `InvertibleCylinder`, for cylinders `B ⊗ Δ¹ ⟶ C`
 into an ∞-category whose vertex edges are invertible: `InvertibleCylinder.exists_triangle` fills
 `Λ²₀ × B`, `InvertibleCylinder.exists_relative_triangle` fills `Λ²₀ × Δⁿ ∪ Δ² × ∂Δⁿ` and
-`InvertibleCylinder.exists_extension` fills `{0} × Δⁿ ∪ Δ¹ × ∂Δⁿ`. Their common step in a minimal
-∞-category is `IsMinimalQuasicategory.eq_of_common_source`. The source works with a homotopy from
+`InvertibleCylinder.exists_extension` fills `{0} × Δⁿ ∪ Δ¹ × ∂Δⁿ`.
+`InvertibleCylinder.exists_relHomotopy_of_common_source` turns two such cylinders over `Δⁿ` with a
+common source and a common restriction to `∂Δⁿ` into a homotopy relative to `∂Δⁿ` between their
+ends, and in a minimal ∞-category `IsMinimalQuasicategory.eq_of_common_source` concludes that the
+ends are equal. The source works with a homotopy from
 the identity and also fills `Λ²₂` and extends from the terminal end of a cylinder. We reverse the
 natural equivalence first (`NaturallyEquivalent.symm`), and in Lemma 2.3.3.6 also use a coherent
 triangle between it and its reverse, so only the first outer horn prisms are needed.
@@ -775,10 +778,11 @@ private theorem exists_third_edge {C : SSet.{u}} [C.Quasicategory] (n : ℕ)
   · rw [← whisker_exchange_assoc, hT]
   · exact nonempty_invStruct_cylinderEdge_δ₀ T b (hT₂ ▸ hinv₁ b) (hT₁ ▸ hinv₂ b)
 
-/-- Two cylinders with invertible vertex edges, a common source and a common restriction to
-`∂Δⁿ` give a homotopy relative to `∂Δⁿ` between their targets. -/
-private theorem exists_relHomotopy_of_common_source {C : SSet.{u}} [C.Quasicategory] (n : ℕ)
-    (H₁ H₂ : Δ[n] ⊗ Δ[1] ⟶ C) (h₀ : ι₀ ≫ H₁ = ι₀ ≫ H₂)
+/-- Two cylinders `H₁, H₂ : Δⁿ ⊗ Δ¹ ⟶ C` into an ∞-category with invertible vertex edges, a
+common source and a common restriction to `∂Δⁿ` give a homotopy relative to `∂Δⁿ` between their
+targets, again with invertible vertex edges. -/
+theorem InvertibleCylinder.exists_relHomotopy_of_common_source {C : SSet.{u}} [C.Quasicategory]
+    (n : ℕ) (H₁ H₂ : Δ[n] ⊗ Δ[1] ⟶ C) (h₀ : ι₀ ≫ H₁ = ι₀ ≫ H₂)
     (hbd : ((boundary n).ι ▷ Δ[1]) ≫ H₁ = ((boundary n).ι ▷ Δ[1]) ≫ H₂)
     (hinv₁ : ∀ b, Nonempty (Edge.mk' (cylinderEdge H₁ b)).InvStruct)
     (hinv₂ : ∀ b, Nonempty (Edge.mk' (cylinderEdge H₂ b)).InvStruct) :
@@ -812,7 +816,7 @@ theorem IsMinimalQuasicategory.eq_of_common_source {C : SSet.{u}}
     ι₁ ≫ H₁ = ι₁ ≫ H₂ := by
   have : C.Quasicategory := (quasicategory_iff_innerFibration C).2 hC.1
   obtain ⟨G, hG₀, hG₁, hG, hGinv⟩ :=
-    exists_relHomotopy_of_common_source n H₁ H₂ h₀ hbd hinv₁ hinv₂
+    InvertibleCylinder.exists_relHomotopy_of_common_source n H₁ H₂ h₀ hbd hinv₁ hinv₂
   refine hC.2 n _ _ ⟨G, hG₀, hG₁, terminal.hom_ext _ _, hG, fun b ↦ ?_⟩
   exact (isFiberEquivalence_iff_of_isTerminal _ terminalIsTerminal _).2 (hGinv b)
 
