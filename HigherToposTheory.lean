@@ -183,6 +183,9 @@ public import HigherToposTheory.Chapter2.CartesianFiberSequences
 public import HigherToposTheory.Chapter2.CartesianOvercategories
 public import HigherToposTheory.Chapter2.LocallyCartesianFibrations
 public import HigherToposTheory.Chapter2.LocallyCartesianCriterion
+public import HigherToposTheory.Chapter3.MarkedSimplicialSets
+public import HigherToposTheory.Chapter3.MarkedAnodyne
+public import HigherToposTheory.Chapter3.MarkedCartesianFibrations
 public import HigherToposTheory.Chapter2.LocallyCartesianConsequences
 public import HigherToposTheory.Chapter2.MinimalInnerFibrations
 public import HigherToposTheory.Chapter2.NCategories
