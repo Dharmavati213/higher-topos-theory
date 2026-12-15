@@ -1,0 +1,183 @@
+import HigherToposTheory
+import LeanFormalizations.Quasicategories.CartesianTriangleCounterexample
+
+/-! HTT Corollary 2.4.2.5, Definition 2.4.2.6 and Lemma 2.4.2.7 on concrete witnesses, through
+the public import. The shared counterexample module is not imported by the Book root. Build it
+first with `lake build LeanFormalizations.Quasicategories.CartesianTriangleCounterexample`, then
+run `lake env lean -DwarningAsError=true tests/LocallyCartesianFibrations.lean`.
+
+The witnesses are the Cartesian fibration `Δ[1] ⟶ Δ[0]`, which is not a right fibration, and the
+shared inner fibration `exists_innerFibration_cartesian_triangle_cancellation_counterexample`
+over a base that is not a quasicategory. No locally Cartesian fibration that is not a Cartesian
+fibration is exhibited. A monomorphic inner fibration that is a locally Cartesian fibration
+contains every edge of the base ending in it and is then a Cartesian fibration, so the shared
+counterexample does not provide one. -/
+
+open CategoryTheory Limits MorphismProperty Opposite HigherToposTheory SSet
+open scoped Simplicial
+
+universe u
+
+namespace LocallyCartesianFibrationsTests
+
+noncomputable section
+
+private abbrev toPoint : (Δ[1] : SSet.{u}) ⟶ Δ[0] := stdSimplex.isTerminalObj₀.from _
+
+local instance : InnerFibration toPoint.{u} :=
+  (quasicategory_iff_of_isTerminal _ stdSimplex.isTerminalObj₀).1 inferInstance
+
+-- Each vertex has a Cartesian lift of the unique edge of the base: its degenerate edge.
+theorem isCartesianFibration_toPoint : IsCartesianFibration toPoint.{u} := by
+  refine ⟨inferInstance, fun f y _ ↦ ⟨SSet.const (yonedaEquiv y), ?_,
+    stdSimplex.isTerminalObj₀.hom_ext _ _, isPCartesianEdge_const toPoint _⟩⟩
+  rw [SSet.comp_const, ← yonedaEquiv_symm_zero, Equiv.symm_apply_apply]
+
+private theorem noDescendingEdge {a b : (Δ[1] : SSet.{u}) _⦋0⦌} (e : Edge a b)
+    (ha : a 0 = 1) (hb : b 0 = 0) : False := by
+  have hs : e.edge 0 = 1 := (congrArg (fun z : Δ[1] _⦋0⦌ ↦ z 0) e.src_eq).trans ha
+  have ht : e.edge 1 = 0 := (congrArg (fun z : Δ[1] _⦋0⦌ ↦ z 0) e.tgt_eq).trans hb
+  have le : e.edge 0 ≤ e.edge 1 := stdSimplex.monotone_apply e.edge (by decide : (0 : Fin 2) ≤ 1)
+  rw [hs, ht] at le
+  exact absurd le (by decide)
+
+-- The nondegenerate edge `0 ⟶ 1` is not an equivalence, so it is not Cartesian over the point
+-- (Remark 2.4.1.4 (∗)).
+theorem not_isCartesianEdge_toPoint_id : ¬ IsCartesianEdge toPoint.{u} (𝟙 (Δ[1] : SSet.{u})) := by
+  intro h
+  let f := Edge.mk' (yonedaEquiv (𝟙 (Δ[1] : SSet.{u})))
+  have hf : yonedaEquiv.symm f.edge = 𝟙 (Δ[1] : SSet.{u}) := Equiv.symm_apply_apply _ _
+  rw [← hf, isCartesianEdge_iff_isIso_homMk_of_isTerminal _ stdSimplex.isTerminalObj₀] at h
+  obtain ⟨I⟩ := (isIso_homMk_iff_nonempty_invStruct f).1 h
+  exact noDescendingEdge I.inv rfl rfl
+
+/-! ### Corollary 2.4.2.5 -/
+
+-- `p = Δ[1] ⟶ Δ[0]` is not a right fibration.
+theorem not_isRightFibration_toPoint : ¬ IsRightFibration toPoint.{u} := fun h ↦
+  not_isCartesianEdge_toPoint_id
+    (((isRightFibration_iff_isCartesianFibration_and_isCartesianEdge _).1 h).2 _)
+
+-- `X⁰ ≠ X`: the nondegenerate edge of `Δ[1]` does not lie in `X⁰`.
+theorem cartesianEdgeSubcomplex_toPoint_ne_top : cartesianEdgeSubcomplex toPoint.{u} ≠ ⊤ := by
+  intro h
+  have hmem : yonedaEquiv (𝟙 (Δ[1] : SSet.{u})) ∈
+      (cartesianEdgeSubcomplex toPoint.{u}).obj (op ⦋1⦌) := by
+    rw [h]
+    trivial
+  apply not_isCartesianEdge_toPoint_id
+  have := hmem (𝟙 _)
+  rwa [Category.id_comp, Equiv.symm_apply_apply] at this
+
+-- The vertices of `Δ[1]` lie in `X⁰`: their degenerate edges are Cartesian.
+example (x : (Δ[1] : SSet.{u}) _⦋0⦌) :
+    x ∈ (cartesianEdgeSubcomplex toPoint.{u}).obj (op ⦋0⦌) := by
+  rw [isCartesianFibration_toPoint.mem_cartesianEdgeSubcomplex_iff]
+  intro i j h
+  fin_cases i
+  fin_cases j
+  exact absurd h (lt_irrefl _)
+
+-- `p|X⁰` is a right fibration although `p` is not.
+example : IsRightFibration ((cartesianEdgeSubcomplex toPoint.{u}).ι ≫ toPoint) ∧
+    ¬ IsRightFibration toPoint.{u} ∧ cartesianEdgeSubcomplex toPoint.{u} ≠ ⊤ :=
+  ⟨isCartesianFibration_toPoint.isRightFibration_cartesianEdgeSubcomplex,
+    not_isRightFibration_toPoint, cartesianEdgeSubcomplex_toPoint_ne_top⟩
+
+-- For a right fibration, here the identity of `Δ[1]`, every simplex lies in `X⁰`.
+example : cartesianEdgeSubcomplex (𝟙 (Δ[1] : SSet.{u})) = ⊤ := by
+  ext n s
+  simp only [Subfunctor.top_obj, Set.mem_univ, iff_true]
+  intro a
+  exact isCartesianEdge_of_isIso _ _
+
+/-! ### Definition 2.4.2.6 -/
+
+example : IsLocallyCartesianFibration toPoint.{u} :=
+  isCartesianFibration_toPoint.isLocallyCartesianFibration
+
+-- The reformulation: a locally Cartesian lift of the edge of `Δ[0]` ending at each vertex.
+example (x : (Δ[0] : SSet.{u}) ⟶ Δ[1]) :
+    ∃ e' : (Δ[1] : SSet.{u}) ⟶ Δ[1],
+      stdSimplex.δ (0 : Fin 2) ≫ e' = x ∧ e' ≫ toPoint = toPoint ∧
+        IsLocallyPCartesianEdge toPoint e' :=
+  (isLocallyCartesianFibration_iff toPoint).1
+    isCartesianFibration_toPoint.isLocallyCartesianFibration toPoint x
+    (stdSimplex.isTerminalObj₀.hom_ext _ _)
+
+-- By Proposition 2.4.2.8 (1) ⇒ (3), the nondegenerate edge is not even locally Cartesian.
+example : ¬ IsLocallyCartesianEdge toPoint.{u} (𝟙 (Δ[1] : SSet.{u})) := fun h ↦
+  not_isCartesianEdge_toPoint_id
+    (isCartesianFibration_toPoint.isCartesianEdge_of_isLocallyCartesianEdge h)
+
+/-! ### Lemma 2.4.2.7 -/
+
+-- (3) fails for the nondegenerate edge, by the Cartesian fibration case of (3) ⇒ (1).
+example : ∃ σ : (Δ[2] : SSet.{u}) ⟶ Δ[1], stdSimplex.δ 0 ≫ σ = 𝟙 _ ∧
+    IsLocallyCartesianEdge toPoint (stdSimplex.δ 2 ≫ σ) ∧
+      ¬ IsLocallyCartesianEdge toPoint (stdSimplex.δ 1 ≫ σ) := by
+  by_contra h
+  refine not_isCartesianEdge_toPoint_id
+    (isCartesianFibration_toPoint.isCartesianEdge_of_forall_long_of_first fun σ hσ hg ↦ ?_)
+  by_contra hh
+  exact h ⟨σ, hσ, hg, hh⟩
+
+-- (1) ⇒ (2) over a base that is not a quasicategory. In the shared counterexample the last and
+-- long edges of the triangle are Cartesian and its first edge is not, so Proposition 2.4.1.7
+-- fails. The first edge is still locally Cartesian.
+example : ∃ (A B : SSet.{0}) (p : A ⟶ B) (_ : InnerFibration p) (e : (Δ[1] : SSet.{0}) ⟶ A),
+    IsLocallyCartesianEdge p e ∧ ¬ IsCartesianEdge p e := by
+  obtain ⟨A, B, p, s, -, hi, hg, hh, hn⟩ :=
+    LeanFormalizations.Quasicategories.exists_innerFibration_cartesian_triangle_cancellation_counterexample
+  have : InnerFibration p := ⟨hi⟩
+  rw [← isCartesianEdge_iff_shared] at hg hh hn
+  exact ⟨A, B, p, this, _,
+    (isLocallyCartesianEdge_first_iff_long_of_isCartesianEdge_last p s hg).2
+      hh.isLocallyCartesianEdge, hn⟩
+
+-- The same counterexample is not a Cartesian fibration, by Proposition 2.4.1.7 for Cartesian
+-- fibrations over an arbitrary base.
+example : ∃ (A B : SSet.{0}) (p : A ⟶ B), InnerFibration p ∧ ¬ IsCartesianFibration p := by
+  obtain ⟨A, B, p, s, -, hi, hg, hh, hn⟩ :=
+    LeanFormalizations.Quasicategories.exists_innerFibration_cartesian_triangle_cancellation_counterexample
+  have : InnerFibration p := ⟨hi⟩
+  rw [← isCartesianEdge_iff_shared] at hg hh hn
+  exact ⟨A, B, p, this, fun hp ↦ hn ((hp.isCartesianEdge_first_iff_long s hg).2 hh)⟩
+
+#print axioms quasicategory_stdSimplex
+#print axioms isCartesianEdge_of_forall_lastOuterHorn_factor
+#print axioms isCartesianEdge_of_forall_stdSimplex
+#print axioms isCartesianEdge_of_isLocallyCartesianEdge_of_factor
+#print axioms isCartesianEdge_of_isLocallyCartesianEdge_of_quasicategory
+#print axioms IsCartesianFibration.isCartesianEdge_of_isLocallyCartesianEdge
+#print axioms IsCartesianFibration.isLocallyCartesianEdge_iff
+#print axioms isLocallyCartesianEdge_const
+#print axioms IsCartesianFibration.isCartesianEdge_const
+#print axioms IsCartesianFibration.isCartesianEdge_first_iff_long
+#print axioms stdSimplex_edge_eq_mkOfLe
+#print axioms stdSimplex_edge_eq_of_apply_eq
+#print axioms stdSimplex_two_edge_cases
+#print axioms stdSimplex_one_edge_cases
+#print axioms IsCartesianFibration.isCartesianEdge_comp_of_apply_eq
+#print axioms cartesianEdgeSubcomplex
+#print axioms mem_cartesianEdgeSubcomplex_iff
+#print axioms IsCartesianFibration.mem_cartesianEdgeSubcomplex_iff
+#print axioms isCartesianEdge_comp_cartesianEdgeSubcomplex_ι
+#print axioms range_le_cartesianEdgeSubcomplex
+#print axioms IsCartesianFibration.isCartesianEdge_cartesianEdgeSubcomplex
+#print axioms IsCartesianFibration.innerFibration_cartesianEdgeSubcomplex
+#print axioms IsCartesianFibration.isRightFibration_cartesianEdgeSubcomplex
+#print axioms IsLocallyCartesianFibration
+#print axioms IsCartesianFibration.isLocallyCartesianFibration
+#print axioms isCartesianEdge_of_isLocallyCartesianEdge_of_comp_eq_id
+#print axioms isLocallyCartesianFibration_iff
+#print axioms isLocallyCartesianEdge_iff_isCartesianEdge_pullback
+#print axioms isLocallyCartesianEdge_first_iff_long_of_isCartesianEdge_last
+#print axioms IsCartesianEdge.isLocallyCartesianEdge_first_iff_long
+#print axioms isLocallyCartesianEdge_long_of_first_of_forall_iff
+#print axioms isLocallyCartesianEdge_of_forall_long_of_first
+#print axioms IsCartesianFibration.isCartesianEdge_of_forall_long_of_first
+
+end
+
+end LocallyCartesianFibrationsTests
