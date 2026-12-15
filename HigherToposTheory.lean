@@ -123,6 +123,7 @@ public import HigherToposTheory.Chapter2.RightHornJoinMonomorphism
 public import HigherToposTheory.Chapter2.OvercategoryRightFibration
 public import HigherToposTheory.Chapter2.StrongFinality
 public import HigherToposTheory.Chapter2.FinalVertexSubcategory
+public import HigherToposTheory.Chapter2.InitialFinalObjects
 public import HigherToposTheory.Chapter2.StrictSliceComparison
 public import HigherToposTheory.Chapter2.OvercategoryChange
 public import HigherToposTheory.Chapter2.OvercategoryFiberPushouts
