@@ -174,13 +174,17 @@ private theorem prismStage_step {m : ℕ} (k : Fin (m + 1)) :
       have hne : j.val.val ≠ k.val := fun e => h (Fin.ext e)
       exact le_sup_of_le_left (range_le_prismStage j.val (by omega))
 
-private theorem prismStage_start (m : ℕ) :
+/-- The filtration starts at the initial prism: `X(m + 1)` in the proof of HTT
+Proposition 2.1.2.6. -/
+theorem prismStage_start (m : ℕ) :
     prismStage.{u} m (m + 1) = initialPrism m := by
   have : IsEmpty {j : Fin (m + 1) // m + 1 ≤ j.val} :=
     ⟨fun j => (Nat.not_le_of_lt j.val.isLt) j.property⟩
   simp [prismStage]
 
-private theorem prismStage_end (m : ℕ) : prismStage.{u} m 0 = ⊤ := by
+/-- The filtration ends at the whole prism: `X(0) = Δᵐ × Δ¹` in the proof of HTT
+Proposition 2.1.2.6. -/
+theorem prismStage_end (m : ℕ) : prismStage.{u} m 0 = ⊤ := by
   apply top_unique
   rintro ⟨⟨d⟩⟩ x -
   let lower : Fin (d + 1) → ℕ := fun j => if x.2 j = 0 then (x.1 j).val else 0

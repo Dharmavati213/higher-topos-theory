@@ -114,6 +114,7 @@ public import HigherToposTheory.Chapter2.HomotopyExtensionLifting
 public import HigherToposTheory.Chapter2.SectionHomotopies
 public import HigherToposTheory.Chapter2.LeftAnodyneProducts
 public import HigherToposTheory.Chapter2.OrdinaryAnodyneProducts
+public import HigherToposTheory.Chapter2.InnerFibrationsJoyal
 public import HigherToposTheory.Chapter2.SimplicialJoinPushouts
 public import HigherToposTheory.Chapter2.StandardHornBoundaryJoin
 public import HigherToposTheory.Chapter2.RelativeUndercategories
@@ -123,6 +124,7 @@ public import HigherToposTheory.Chapter2.RightHornJoinMonomorphism
 public import HigherToposTheory.Chapter2.OvercategoryRightFibration
 public import HigherToposTheory.Chapter2.StrongFinality
 public import HigherToposTheory.Chapter2.FinalVertexSubcategory
+public import HigherToposTheory.Chapter2.InitialFinalObjects
 public import HigherToposTheory.Chapter2.StrictSliceComparison
 public import HigherToposTheory.Chapter2.OvercategoryChange
 public import HigherToposTheory.Chapter2.OvercategoryFiberPushouts
@@ -144,11 +146,14 @@ public import HigherToposTheory.Chapter2.FirstOuterHornEquivalences
 public import HigherToposTheory.Chapter2.QuasicategoryKanCriterion
 public import HigherToposTheory.Chapter2.OneSidedFibrationsKanBase
 public import HigherToposTheory.Chapter2.LeftFibrationTransport
+public import HigherToposTheory.Chapter2.LeftFibrationContractibleFibers
 public import HigherToposTheory.Chapter2.RightMappingSpaces
 public import HigherToposTheory.Chapter2.RightMappingComparison
 public import HigherToposTheory.Chapter2.RightMappingStraighteningWeakEquivalences
 public import HigherToposTheory.Chapter2.RightMappingGeometricCounit
 public import HigherToposTheory.Chapter2.HFinalContractibility
+public import HigherToposTheory.Chapter2.RelativeCones
+public import HigherToposTheory.Chapter2.CovariantModelStructure
 public import HigherToposTheory.Chapter2.RightFibrationSimplexFiber
 public import HigherToposTheory.Chapter2.CoherentNerveRightMapping
 public import HigherToposTheory.Chapter2.PointBaseStraightening
@@ -166,6 +171,7 @@ public import HigherToposTheory.Chapter2.OrdinalStraighteningEquivalence
 public import HigherToposTheory.Chapter2.TopologicalNerveCounit
 public import HigherToposTheory.Chapter2.CartesianEdges
 public import HigherToposTheory.Chapter2.CartesianFibrations
+public import HigherToposTheory.Chapter2.CocartesianEdges
 public import HigherToposTheory.Chapter2.CartesianMappingFibers
 public import HigherToposTheory.Chapter2.HomotopyCartesianSquares
 public import HigherToposTheory.Chapter2.Bifibrations
@@ -180,5 +186,6 @@ public import HigherToposTheory.Chapter4.CofinalComposition
 public import HigherToposTheory.Chapter2.RightMappingSpaceFibrations
 public import HigherToposTheory.Chapter4.QuillenTheoremA
 public import HigherToposTheory.Chapter4.Idempotents
+public import HigherToposTheory.Chapter4.OrdinaryQuillenTheoremA
 public import HigherToposTheory.Chapter5.Filtered
 public import HigherToposTheory.Chapter5.RightExact
