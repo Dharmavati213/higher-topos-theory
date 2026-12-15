@@ -259,7 +259,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 2.4.2.14,Remark,2.4.2,144,126,planned,,
 2.4.3.1,Proposition,2.4.3,145,127,planned,,
 2.4.3.2,Proposition,2.4.3,146,128,planned,,
-2.4.4.1,Lemma,2.4.4,148,130,planned,,
+2.4.4.1,Lemma,2.4.4,148,130,reused,HigherToposTheory.rightMappingSpaceMapArrowIso | HigherToposTheory.isRightFibration_rightMappingSpaceMap | HigherToposTheory.fibration_rightMappingSpaceMap | LeanFormalizations.Quasicategories.rightFibrations_rightMappingSpaceMap | LeanFormalizations.Quasicategories.fibration_rightMappingSpaceMap,The shared proof for the shared right mapping spaces transfers along the natural Book comparison isomorphism; the source quasicategory hypothesis follows from the inner fibration.
 2.4.4.2,Proposition,2.4.4,149,131,planned,,
 2.4.4.3,Proposition,2.4.4,149,131,planned,,
 2.4.4.4,Corollary,2.4.4,150,132,planned,,
