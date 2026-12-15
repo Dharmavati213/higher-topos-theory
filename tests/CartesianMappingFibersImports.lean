@@ -43,15 +43,15 @@ example {S T : SSet.{u}} (p : S ⟶ T) (hp : IsLeftFibration p) :
 example {C D : SSet.{u}} [D.Quasicategory] (p : C ⟶ D) [InnerFibration p]
     (f : (Δ[1] : SSet.{u}) ⟶ C) :
     IsPCartesianEdge p f ↔ ∀ x : (Δ[0] : SSet.{u}) ⟶ C,
-      HasSimplicialHomotopyInverse (cartesianEdgeComparisonFiber p f x) :=
-  isPCartesianEdge_iff_hasSimplicialHomotopyInverse_cartesianEdgeComparisonFiber p f
+      HasSimplicialHomotopyInverse (cartesianEdgeFiberComparison p f x) :=
+  isPCartesianEdge_iff_hasSimplicialHomotopyInverse_cartesianEdgeFiberComparison p f
 
 /-! Orientation of the fibers. -/
 
 -- `φ_X` has source the strict fiber `C_{/f} ×_C {X}` of the overcategory projection.
 example {C D : SSet.{u}} (p : C ⟶ D) (f : (Δ[1] : SSet.{u}) ⟶ C)
     (x : (Δ[0] : SSet.{u}) ⟶ C) :
-    cartesianEdgeComparisonFiber p f x =
+    cartesianEdgeFiberComparison p f x =
       vertexFiberMap (simplicialOvercategoryProjection f)
         (pullback.fst _ _ ≫ simplicialOvercategoryProjection (stdSimplex.δ (0 : Fin 2) ≫ f))
         (simplicialOvercategoryRelativeComparison (stdSimplex.δ (0 : Fin 2)) f p)
@@ -74,7 +74,7 @@ example {C D : SSet.{u}} (p : C ⟶ D) (f : (Δ[1] : SSet.{u}) ⟶ C) :
 -- Condition (2) is HTT Definition 2.2.3.2's pointwise equivalence for `φ` over `C`.
 example {C D : SSet.{u}} (p : C ⟶ D) (f : (Δ[1] : SSet.{u}) ⟶ C) :
     (∀ x : (Δ[0] : SSet.{u}) ⟶ C,
-      HasSimplicialHomotopyInverse (cartesianEdgeComparisonFiber p f x)) ↔
+      HasSimplicialHomotopyInverse (cartesianEdgeFiberComparison p f x)) ↔
     RightFibrationPointwiseEquivalence
       (Over.homMk (U := Over.mk (simplicialOvercategoryProjection f))
         (V := Over.mk (relativeSimplicialOvercategoryProjection (stdSimplex.δ (0 : Fin 2)) f p))

@@ -156,7 +156,7 @@ abbrev relativeSimplicialOvercategoryFiber {A B X S : SSet.{u}}
 /-- The relative overcategory comparison on strict fibers over a vertex `x` of `X`:
 `X_{/p} ×_X {x} → (X_{/k ≫ p} ×_{S_{/k ≫ p ≫ q}} S_{/p ≫ q}) ×_X {x}`. -/
 @[expose]
-def simplicialOvercategoryRelativeComparisonFiber {A B X S : SSet.{u}}
+def simplicialOvercategoryFiberRelativeComparison {A B X S : SSet.{u}}
     (k : A ⟶ B) (p : B ⟶ X) (q : X ⟶ S) (x : (Δ[0] : SSet.{u}) ⟶ X) :
     simplicialOvercategoryFiber p x ⟶ relativeSimplicialOvercategoryFiber k p q x :=
   vertexFiberMap (simplicialOvercategoryProjection p)
@@ -166,9 +166,9 @@ def simplicialOvercategoryRelativeComparisonFiber {A B X S : SSet.{u}}
 
 /-- On the overcategory legs, the map of fibers acts by the relative comparison. -/
 @[reassoc (attr := simp)]
-theorem simplicialOvercategoryRelativeComparisonFiber_fst {A B X S : SSet.{u}}
+theorem simplicialOvercategoryFiberRelativeComparison_fst {A B X S : SSet.{u}}
     (k : A ⟶ B) (p : B ⟶ X) (q : X ⟶ S) (x : (Δ[0] : SSet.{u}) ⟶ X) :
-    simplicialOvercategoryRelativeComparisonFiber k p q x ≫
+    simplicialOvercategoryFiberRelativeComparison k p q x ≫
         pullback.fst (relativeSimplicialOvercategoryProjection k p q) x =
       pullback.fst (simplicialOvercategoryProjection p) x ≫
         simplicialOvercategoryRelativeComparison k p q :=
@@ -176,32 +176,32 @@ theorem simplicialOvercategoryRelativeComparisonFiber_fst {A B X S : SSet.{u}}
 
 /-- The map of fibers preserves the point leg. -/
 @[reassoc (attr := simp)]
-theorem simplicialOvercategoryRelativeComparisonFiber_snd {A B X S : SSet.{u}}
+theorem simplicialOvercategoryFiberRelativeComparison_snd {A B X S : SSet.{u}}
     (k : A ⟶ B) (p : B ⟶ X) (q : X ⟶ S) (x : (Δ[0] : SSet.{u}) ⟶ X) :
-    simplicialOvercategoryRelativeComparisonFiber k p q x ≫
+    simplicialOvercategoryFiberRelativeComparison k p q x ≫
         pullback.snd (relativeSimplicialOvercategoryProjection k p q) x =
       pullback.snd (simplicialOvercategoryProjection p) x :=
   pullback.lift_snd _ _ _
 
 /-- The map of fibers over `x` is the base change of the relative comparison along
 the inclusion of the fiber of its target. -/
-theorem isPullback_simplicialOvercategoryRelativeComparisonFiber {A B X S : SSet.{u}}
+theorem isPullback_simplicialOvercategoryFiberRelativeComparison {A B X S : SSet.{u}}
     (k : A ⟶ B) (p : B ⟶ X) (q : X ⟶ S) (x : (Δ[0] : SSet.{u}) ⟶ X) :
     IsPullback (pullback.fst (simplicialOvercategoryProjection p) x)
-      (simplicialOvercategoryRelativeComparisonFiber k p q x)
+      (simplicialOvercategoryFiberRelativeComparison k p q x)
       (simplicialOvercategoryRelativeComparison k p q)
       (pullback.fst (relativeSimplicialOvercategoryProjection k p q) x) :=
   isPullback_vertexFiberMap _ _ _ _ x
 
 /-- If the relative overcategory comparison is a trivial Kan fibration, then so
 is its map of strict fibers over every vertex. -/
-theorem trivialKanFibrations_simplicialOvercategoryRelativeComparisonFiber
+theorem trivialKanFibrations_simplicialOvercategoryFiberRelativeComparison
     {A B X S : SSet.{u}} (k : A ⟶ B) (p : B ⟶ X) (q : X ⟶ S)
     (h : trivialKanFibrations (simplicialOvercategoryRelativeComparison k p q))
     (x : (Δ[0] : SSet.{u}) ⟶ X) :
-    trivialKanFibrations (simplicialOvercategoryRelativeComparisonFiber k p q x) :=
+    trivialKanFibrations (simplicialOvercategoryFiberRelativeComparison k p q x) :=
   trivialKanFibrations.of_isPullback
-    (isPullback_simplicialOvercategoryRelativeComparisonFiber k p q x) h
+    (isPullback_simplicialOvercategoryFiberRelativeComparison k p q x) h
 
 /-- The relative overcategory comparison over an inner fibration into a
 quasicategory is a trivial Kan fibration exactly when its maps of strict fibers
@@ -212,9 +212,9 @@ theorem trivialKanFibrations_simplicialOvercategoryRelativeComparison_iff
     [SSet.InnerFibration q] :
     trivialKanFibrations (simplicialOvercategoryRelativeComparison k p q) ↔
       ∀ x : (Δ[0] : SSet.{u}) ⟶ X,
-        HasSimplicialHomotopyInverse (simplicialOvercategoryRelativeComparisonFiber k p q x) := by
+        HasSimplicialHomotopyInverse (simplicialOvercategoryFiberRelativeComparison k p q x) := by
   refine ⟨fun h x ↦ ?_, fun h ↦ ?_⟩
-  · have hx := trivialKanFibrations_simplicialOvercategoryRelativeComparisonFiber k p q h x
+  · have hx := trivialKanFibrations_simplicialOvercategoryFiberRelativeComparison k p q h x
     rw [trivialKanFibrations_eq_rlp_monomorphisms] at hx
     exact hasSimplicialHomotopyInverse_of_rlp_monomorphisms _ hx
   · have : X.Quasicategory := SSet.quasicategory_of_innerFibration q
@@ -230,7 +230,7 @@ theorem trivialKanFibrations_simplicialOvercategoryRelativeComparison_iff
       kanComplex_pullback_of_rightFibrations _ hT x
     exact rlp_monomorphisms_of_rightFibrations_of_hasSimplicialHomotopyInverse _
       (rightFibrations.of_isPullback
-        (isPullback_simplicialOvercategoryRelativeComparisonFiber k p q x) hφ) (h x)
+        (isPullback_simplicialOvercategoryFiberRelativeComparison k p q x) hφ) (h x)
 
 /-! ### Cartesian edges -/
 
@@ -241,22 +241,24 @@ source fiber is that of the overcategory projection `C_{/f} → C`, and the targ
 fiber is that of the projection of `C_{/Z} ×_{D_{/p(Z)}} D_{/p(f)}` to `C`
 through `C_{/Z}`. The target vertex `Z` of `f` is its restriction along
 `δ 0 : Δ[0] ⟶ Δ[1]`. -/
-abbrev cartesianEdgeComparisonFiber {C D : SSet.{u}} (p : C ⟶ D)
+abbrev cartesianEdgeFiberComparison {C D : SSet.{u}} (p : C ⟶ D)
     (f : (Δ[1] : SSet.{u}) ⟶ C) (x : (Δ[0] : SSet.{u}) ⟶ C) :
     simplicialOvercategoryFiber f x ⟶
       relativeSimplicialOvercategoryFiber (SSet.stdSimplex.δ (0 : Fin 2)) f p x :=
-  simplicialOvercategoryRelativeComparisonFiber (SSet.stdSimplex.δ (0 : Fin 2)) f p x
+  simplicialOvercategoryFiberRelativeComparison (SSet.stdSimplex.δ (0 : Fin 2)) f p x
 
 /-- If `f` satisfies the Cartesian condition for any map `p`, then `φ_X` is a
 trivial Kan fibration for every vertex `X`. This direction of HTT Proposition
 2.4.4.3 needs no hypothesis on `p`. -/
-theorem trivialKanFibrations_cartesianEdgeComparisonFiber {C D : SSet.{u}} {p : C ⟶ D}
+theorem trivialKanFibrations_cartesianEdgeFiberComparison {C D : SSet.{u}} {p : C ⟶ D}
     {f : (Δ[1] : SSet.{u}) ⟶ C} (hf : IsCartesianEdge p f) (x : (Δ[0] : SSet.{u}) ⟶ C) :
-    trivialKanFibrations (cartesianEdgeComparisonFiber p f x) :=
-  trivialKanFibrations_simplicialOvercategoryRelativeComparisonFiber _ f p hf x
+    trivialKanFibrations (cartesianEdgeFiberComparison p f x) :=
+  trivialKanFibrations_simplicialOvercategoryFiberRelativeComparison _ f p hf x
 
-/-- HTT Proposition 2.4.4.3. Let `p : C ⟶ D` be an inner fibration of
-quasicategories and `f : Y → Z` an edge of `C`. Then `f` is `p`-Cartesian if and
+/-- HTT Proposition 2.4.4.3 in the reduced form reached in the source proof:
+condition (1) is equivalent to `φ_X` being a homotopy equivalence for every `X`.
+The printed condition (2) is not stated here, see below. Let `p : C ⟶ D` be an
+inner fibration of quasicategories and `f : Y → Z` an edge of `C`. Then `f` is `p`-Cartesian if and
 only if for every vertex `X` of `C` the map `φ_X : C_{/f} ×_C {X} →
 (C_{/Z} ×_{D_{/p(Z)}} D_{/p(f)}) ×_C {X}` of strict fibers is a homotopy
 equivalence, i.e. has a simplicial homotopy inverse. Both fibers are Kan complexes.
@@ -269,12 +271,12 @@ pullback of its cospan is the strict pullback `(C_{/Z} ×_{D_{/p(Z)}} D_{/p(f)})
 and (2) becomes the condition stated here. That reduction is not formalized. The
 source of `p` is a quasicategory because `p` is an inner fibration into a
 quasicategory, so we only assume that `D` is one. -/
-theorem isPCartesianEdge_iff_hasSimplicialHomotopyInverse_cartesianEdgeComparisonFiber
+theorem isPCartesianEdge_iff_hasSimplicialHomotopyInverse_cartesianEdgeFiberComparison
     {C D : SSet.{u}} [D.Quasicategory] (p : C ⟶ D) [SSet.InnerFibration p]
     (f : (Δ[1] : SSet.{u}) ⟶ C) :
     IsPCartesianEdge p f ↔
       ∀ x : (Δ[0] : SSet.{u}) ⟶ C,
-        HasSimplicialHomotopyInverse (cartesianEdgeComparisonFiber p f x) :=
+        HasSimplicialHomotopyInverse (cartesianEdgeFiberComparison p f x) :=
   trivialKanFibrations_simplicialOvercategoryRelativeComparison_iff _ f p
 
 end

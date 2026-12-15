@@ -1,10 +1,16 @@
 import HigherToposTheory
 import LeanFormalizations.Quasicategories.Isofibrations
+import LeanFormalizations.Quasicategories.CoherentCylinder
+import LeanFormalizations.Quasicategories.EdgeTransportKanCriterion
+import LeanFormalizations.Quasicategories.MappingSpaceCylinderOpposite
 
 /-! HTT Lemma 2.1.3.4 and Proposition 2.4.4.3 through the public import.
-The shared module providing the trivial fibration from the walking coherent isomorphism
-to the point is not imported by the Book root. Build it first with
-`lake build LeanFormalizations.Quasicategories.Isofibrations`, then run
+The shared modules providing the trivial fibration from the walking coherent isomorphism
+to the point and its explicit contraction are not imported by the Book root. Build them
+first with `lake build LeanFormalizations.Quasicategories.Isofibrations
+LeanFormalizations.Quasicategories.CoherentCylinder
+LeanFormalizations.Quasicategories.EdgeTransportKanCriterion
+LeanFormalizations.Quasicategories.MappingSpaceCylinderOpposite`, then run
 `lake env lean -DwarningAsError=true tests/CartesianMappingFibers.lean`. -/
 
 open CategoryTheory HomotopicalAlgebra Limits MorphismProperty HigherToposTheory SSet
@@ -46,8 +52,36 @@ private theorem coherentIso_isLeftFibration : IsLeftFibration (terminal.from coh
 private theorem coherentIso_isRightFibration : IsRightFibration (terminal.from coherentIso.{u}) :=
   (isRightFibration_terminal_iff_kanComplex _).2 inferInstance
 
--- Its strict vertex fiber is contractible.
+-- `J` is contractible by the explicit shared contraction onto its source vertex,
+-- without using that its map to the point is a trivial Kan fibration.
+private theorem coherentIso_contractible :
+    HasSimplicialHomotopyInverse (terminal.from coherentIso.{u}) := by
+  obtain ⟨h₀, h₁, -⟩ := coherentIso.sourceContraction_equations.{u}
+  refine ⟨SSet.const coherentIso.x₀,
+    ⟨homotopyOfCoherentCylinder coherentIso.sourceContraction ?_ h₁⟩, ⟨?_⟩⟩
+  · rw [h₀]; rfl
+  · rw [terminal.hom_ext (SSet.const coherentIso.x₀ ≫ terminal.from coherentIso.{u}) (𝟙 _)]
+    exact RelativeMorphism.Homotopy.refl _
+
+-- Its strict vertex fiber is isomorphic to `J`, hence contractible.
 private theorem coherentIso_fiber_contractible (t : (Δ[0] : SSet.{u}) ⟶ ⊤_ SSet.{u}) :
+    HasSimplicialHomotopyInverse (terminal.from (pullback (terminal.from coherentIso.{u}) t)) := by
+  have : (Δ[0] : SSet.{u}).KanComplex := kanComplex_standardPoint
+  have : IsIso t := isIso_of_isTerminal stdSimplex.isTerminalObj₀ terminalIsTerminal _
+  have : IsIso (pullback.fst (terminal.from coherentIso.{u}) t) := inferInstance
+  have hP : (pullback (terminal.from coherentIso.{u}) t).KanComplex :=
+    kanComplex_pullback_of_leftFibrations _
+      ((isLeftFibration_iff_leftFibrations _).1
+        ((isLeftFibration_terminal_iff_kanComplex _).2 inferInstance)) t
+  have : (⊤_ SSet.{u}).KanComplex :=
+    (isFibrant_iff_of_isTerminal (𝟙 (⊤_ SSet.{u})) terminalIsTerminal).2
+      ((SSet.modelCategoryQuillen.fibration_iff _).2 (MorphismProperty.of_isIso _ _))
+  exact hasSimplicialHomotopyInverse_of_iso_square (terminal.from coherentIso.{u}) _
+    (inv (pullback.fst (terminal.from coherentIso.{u}) t)) (𝟙 _) (terminalIsTerminal.hom_ext _ _)
+    coherentIso_contractible
+
+-- The converse lemma also gives contractible fibers from the trivial fibration.
+example (t : (Δ[0] : SSet.{u}) ⟶ ⊤_ SSet.{u}) :
     HasSimplicialHomotopyInverse (terminal.from (pullback (terminal.from coherentIso.{u}) t)) :=
   hasSimplicialHomotopyInverse_terminal_from_pullback_of_trivialKanFibrations coherentIso_trivial t
 
@@ -86,17 +120,17 @@ local instance : InnerFibration (𝟙 (Δ[1] : SSet.{u})) := ⟨innerFibrations.
 -- so every `φ_X` is a homotopy equivalence.
 example (x : (Δ[0] : SSet.{u}) ⟶ Δ[1]) :
     HasSimplicialHomotopyInverse
-      (cartesianEdgeComparisonFiber (𝟙 (Δ[1] : SSet.{u})) (𝟙 (Δ[1] : SSet.{u})) x) :=
-  (isPCartesianEdge_iff_hasSimplicialHomotopyInverse_cartesianEdgeComparisonFiber _ _).1
+      (cartesianEdgeFiberComparison (𝟙 (Δ[1] : SSet.{u})) (𝟙 (Δ[1] : SSet.{u})) x) :=
+  (isPCartesianEdge_iff_hasSimplicialHomotopyInverse_cartesianEdgeFiberComparison _ _).1
     (isCartesianEdge_of_isIso _ _) x
 
 -- The forward edge of `J` is invertible, hence Cartesian over the point, so every
 -- `φ_X` for it is a homotopy equivalence.
 example (x : (Δ[0] : SSet.{u}) ⟶ coherentIso.{u}) :
     HasSimplicialHomotopyInverse
-      (cartesianEdgeComparisonFiber (toPoint coherentIso.{u})
+      (cartesianEdgeFiberComparison (toPoint coherentIso.{u})
         (yonedaEquiv.symm coherentIso.hom.edge) x) :=
-  (isPCartesianEdge_iff_hasSimplicialHomotopyInverse_cartesianEdgeComparisonFiber _ _).1
+  (isPCartesianEdge_iff_hasSimplicialHomotopyInverse_cartesianEdgeFiberComparison _ _).1
     ((isCartesianEdge_iff_isIso_homMk_of_isTerminal _ stdSimplex.isTerminalObj₀ _).2
       ((isIso_homMk_iff_nonempty_invStruct _).2 ⟨coherentIso.invStructHom⟩)) x
 
@@ -111,9 +145,9 @@ private theorem noDescendingEdge {a b : (Δ[1] : SSet.{u}) _⦋0⦌} (e : Edge a
 -- The nondegenerate edge `0 → 1` of `Δ[1]` has no inverse, so it is not Cartesian
 -- over the point. By the converse direction some `φ_X` is not a homotopy equivalence.
 example : ∃ x : (Δ[0] : SSet.{u}) ⟶ Δ[1], ¬ HasSimplicialHomotopyInverse
-    (cartesianEdgeComparisonFiber (toPoint (Δ[1] : SSet.{u})) (𝟙 (Δ[1] : SSet.{u})) x) := by
+    (cartesianEdgeFiberComparison (toPoint (Δ[1] : SSet.{u})) (𝟙 (Δ[1] : SSet.{u})) x) := by
   refine not_forall.1 fun h ↦ ?_
-  have hc := (isPCartesianEdge_iff_hasSimplicialHomotopyInverse_cartesianEdgeComparisonFiber
+  have hc := (isPCartesianEdge_iff_hasSimplicialHomotopyInverse_cartesianEdgeFiberComparison
     (toPoint (Δ[1] : SSet.{u})) _).2 h
   let f := Edge.mk' (yonedaEquiv (𝟙 (Δ[1] : SSet.{u})))
   have hf : yonedaEquiv.symm f.edge = 𝟙 (Δ[1] : SSet.{u}) := Equiv.symm_apply_apply _ _
@@ -124,7 +158,7 @@ example : ∃ x : (Δ[0] : SSet.{u}) ⟶ Δ[1], ¬ HasSimplicialHomotopyInverse
 
 #print axioms trivialKanFibrations_of_isLeftFibration_of_contractibleFibers
 #print axioms trivialKanFibrations_of_isRightFibration_of_contractibleFibers
-#print axioms isPCartesianEdge_iff_hasSimplicialHomotopyInverse_cartesianEdgeComparisonFiber
+#print axioms isPCartesianEdge_iff_hasSimplicialHomotopyInverse_cartesianEdgeFiberComparison
 
 end
 
