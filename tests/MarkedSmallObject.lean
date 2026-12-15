@@ -112,6 +112,38 @@ example {A B X S : MarkedSSet.{u}} (j : A ⟶ B) (hj : markedAnodyne j) (p : X �
     (hp : CartesianConditions p) : HasLiftingProperty j p :=
   (markedAnodyne_iff_forall_cartesianConditions j).1 hj p hp
 
+/-! Non-vacuity: `markedAnodyne ≠ ⊤`, so `llp_rlp_markedAnodyne` and Corollary 3.1.1.7 are not
+vacuous. -/
+
+-- The edge `0 ⟶ 1` of `Δ¹` is not Cartesian over the point.
+theorem not_isCartesianEdge_toPoint_id :
+    ¬ IsCartesianEdge (stdSimplex.isTerminalObj₀.from (Δ[1] : SSet.{u})) (𝟙 (Δ[1] : SSet.{u})) := by
+  intro h
+  let f := Edge.mk' (SSet.yonedaEquiv (𝟙 (Δ[1] : SSet.{u})))
+  have hf : SSet.yonedaEquiv.symm f.edge = 𝟙 (Δ[1] : SSet.{u}) := Equiv.symm_apply_apply _ _
+  rw [← hf, isCartesianEdge_iff_isIso_homMk_of_isTerminal _ stdSimplex.isTerminalObj₀] at h
+  obtain ⟨I⟩ := (isIso_homMk_iff_nonempty_invStruct f).1 h
+  have hs : I.inv.edge 0 = 1 := congrArg (fun z : (Δ[1] : SSet.{u}) _⦋0⦌ ↦ z 0) I.inv.src_eq
+  have ht : I.inv.edge 1 = 0 := congrArg (fun z : (Δ[1] : SSet.{u}) _⦋0⦌ ↦ z 0) I.inv.tgt_eq
+  have le : I.inv.edge 0 ≤ I.inv.edge 1 :=
+    stdSimplex.monotone_apply I.inv.edge (by decide : (0 : Fin 2) ≤ 1)
+  rw [hs, ht] at le
+  exact absurd le (by decide)
+
+-- `(Δ¹)♭ ⟶ (Δ¹)♯` is not marked anodyne: a lift against `(Δ¹)♮ ⟶ (Δ⁰)♯` would mark the edge
+-- `0 ⟶ 1` of `(Δ¹)♮`.
+example : ¬ markedAnodyne.{u} (flatToSharp.app (Δ[1] : SSet.{u})) := by
+  intro h
+  have hp := isCartesianFibration_toPoint (Δ[1] : SSet.{u})
+  have := rlp_markedAnodyne_naturalHom hp _ h
+  have sq : CommSq ((flatHomEquiv (Δ[1] : SSet.{u}) (natural _ hp)).symm (𝟙 _))
+      (flatToSharp.app (Δ[1] : SSet.{u})) (naturalHom _ hp)
+      (sharp.map (stdSimplex.isTerminalObj₀.from (Δ[1] : SSet.{u}))) := ⟨rfl⟩
+  have hl : sq.lift.hom = 𝟙 _ := congrArg Hom.hom sq.fac_left
+  have hm := comp_mem sq.lift (mem_sharp_marked (Δ[1] : SSet.{u}) (𝟙 _))
+  rw [Category.id_comp, hl] at hm
+  exact not_isCartesianEdge_toPoint_id ((mem_natural_marked_iff hp _).1 hm)
+
 end
 
 end MarkedSmallObjectTests
