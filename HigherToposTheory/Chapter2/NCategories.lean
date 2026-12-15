@@ -732,20 +732,8 @@ theorem IsNCategory.eq_of_edge_of_edge (h : IsNCategory 0 C) {x y : C _⦋0⦌}
       invHomId := by
         rw [← h.edge_ext (f.comp e) (.id y)]
         exact Edge.compStruct f e }
-  have hh : IsHomotopicRelOver (terminal.from C) (boundary 0).ι
-      ((boundary 0).ι ≫ SSet.const x) (SSet.const x ≫ terminal.from C) (SSet.const x)
-      (SSet.const y) := by
-    refine ⟨snd _ _ ≫ SSet.yonedaEquiv.symm e.edge, ?_, ?_, terminal.hom_ext _ _,
-      boundary_zero_tensor_hom_ext _ _, fun b ↦ ?_⟩
-    · rw [← Category.assoc, ι₀_snd, ← stdSimplex.δ_one_eq_const,
-        stdSimplex.δ_comp_yonedaEquiv_symm, e.src_eq, SSet.yonedaEquiv_symm_zero]
-    · rw [← Category.assoc, ι₁_snd, ← stdSimplex.δ_zero_eq_const,
-        stdSimplex.δ_comp_yonedaEquiv_symm, e.tgt_eq, SSet.yonedaEquiv_symm_zero]
-    · refine (isFiberEquivalence_iff_of_isTerminal _ terminalIsTerminal _).2 ⟨I.ofEq ?_⟩
-      rw [Edge.mk'_edge, cylinderEdge, ← Category.assoc, CartesianMonoidalCategory.lift_snd,
-        Category.id_comp, Equiv.apply_symm_apply]
-  simpa only [SSet.yonedaEquiv_const] using
-    congrArg SSet.yonedaEquiv (h.eq_of_isHomotopicRelOver 0 rfl _ _ hh)
+  simpa only [SSet.yonedaEquiv_const] using congrArg SSet.yonedaEquiv
+    (h.eq_of_isHomotopicRelOver 0 rfl _ _ (isHomotopicRelOver_const_of_invStruct I))
 
 /-- HTT Example 2.3.4.3. The partial order on the vertices of a `0`-category: `x ≤ y` when there
 is an edge from `x` to `y`. It is antisymmetric by condition (1) of Definition 2.3.4.1. -/
