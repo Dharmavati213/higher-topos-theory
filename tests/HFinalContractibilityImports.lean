@@ -95,15 +95,15 @@ example {S : SSet.{u}} [S.Quasicategory] {y : S _⦋0⦌}
   isFinal_of_rightAnodyneExtensions_point h
 
 example {C : SSet.{u}} {y : C _⦋0⦌} (hy : IsFinal C y)
-    (h : ∀ (S : SSet.{u}) [S.Quasicategory] (x y : S _⦋0⦌),
-      simplicialGeometricWeakEquivalences (rightMappingComparison x y)) :
+    (h : ∀ (S : SSet.{u}) [S.Quasicategory] (a b : S _⦋0⦌),
+      simplicialGeometricWeakEquivalences (rightMappingComparison a b)) :
     SimplicialMap.IsHFinal y :=
   SimplicialMap.isHFinal_of_isFinal_of_rightMappingComparison hy h
 
 example {C : SSet.{u}} {y : C _⦋0⦌} (hy : IsFinal C y)
-    (h : ∀ (S : SSet.{u}) [S.Quasicategory] (x y : S _⦋0⦌),
+    (h : ∀ (S : SSet.{u}) [S.Quasicategory] (a b : S _⦋0⦌),
       simplicialGeometricWeakEquivalences (Straightening.fiberToStraightening coherentRealization
-        coherentRealizationObjectsIso (Straightening.sliceProjection y) x)) :
+        coherentRealizationObjectsIso (Straightening.sliceProjection b) a)) :
     SimplicialMap.IsHFinal y :=
   SimplicialMap.isHFinal_of_isFinal_of_fiberToStraightening hy h
 

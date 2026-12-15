@@ -6,8 +6,10 @@ through the public import. Run with
 `lake env lean -DwarningAsError=true tests/HFinalContractibility.lean` after building the Book.
 
 The witnesses are the two vertices of Δ[1]: vertex 1 is final in both senses and vertex 0 in
-neither, so the two notions agree there without any hypothesis on Proposition 2.2.4.1. The
-last vertex of every Δ[n] has a right anodyne inclusion, which recovers its strong finality. -/
+neither, so the two notions agree there without any hypothesis on Proposition 2.2.4.1. At
+vertex 1 the map of Proposition 2.2.4.1 is a geometric weak equivalence from every vertex,
+so (c) and its `f′` form are instantiated there with a proved hypothesis. The last vertex
+of every Δ[n] has a right anodyne inclusion, which recovers its strong finality. -/
 
 open CategoryTheory Limits Opposite HigherToposTheory SSet
 open LeanFormalizations.Quasicategories
@@ -84,10 +86,47 @@ example (x y : (Δ[1] : SSet.{u}) _⦋0⦌) :
         coherentRealizationObjectsIso (Straightening.sliceProjection y) x) :=
   simplicialGeometricWeakEquivalences_rightMappingComparison_iff x y
 
--- At vertex 1 the comparison only re-proves a known agreement.
-example (h : ∀ x, simplicialGeometricWeakEquivalences (rightMappingComparison x (v.{u} 1))) :
-    SimplicialMap.IsHFinal (v.{u} 1) :=
-  (SimplicialMap.isHFinal_iff_isFinal_of_rightMappingComparison _ h).2 isFinal_stdSimplexOne_one
+-- At a vertex of a quasicategory that is final in both senses, the map of Proposition 2.2.4.1
+-- into it is a geometric weak equivalence: Proposition 2.2.2.7 and 2-out-of-3 against the
+-- weakly contractible coherent Hom and right mapping space.
+theorem rightMappingComparison_of_isFinal_of_isHFinal {S : SSet.{u}} [S.Quasicategory]
+    {y : S _⦋0⦌} (hF : IsFinal S y) (hH : SimplicialMap.IsHFinal y) (x : S _⦋0⦌) :
+    simplicialGeometricWeakEquivalences (HigherToposTheory.rightMappingComparison x y) := by
+  have := HigherToposTheory.rightMappingSpace_kanComplex x y
+  have hK : simplicialGeometricWeakEquivalences
+      (stdSimplex.isTerminalObj₀.from (HigherToposTheory.rightMappingSpace x y)) :=
+    (simplicialGeometricWeakEquivalences_toPoint_iff_trivialKanFibrations _).2
+      (((isFinal_iff_trivialKanFibrations_simplicialOvercategoryProjection y).1 hF |>
+        (trivialKanFibrations_simplicialOvercategoryProjection_iff_rightMappingSpace y).1) x)
+  have hT := (SimplicialMap.isHFinal_iff_weakEquivalence y).1 hH x
+  have hp := coherentRightMappingProjection_geometricWeakEquivalence
+    (HigherToposTheory.rightMappingSpace x y)
+  rw [simplicialGeometricWeakEquivalences_iff_isIso_toKanHomotopyCategory_map] at hK hT hp ⊢
+  have e : coherentRightMappingProjection.app (HigherToposTheory.rightMappingSpace x y) ≫
+      stdSimplex.isTerminalObj₀.from _ =
+      HigherToposTheory.rightMappingComparison x y ≫ stdSimplex.isTerminalObj₀.from _ :=
+    stdSimplex.isTerminalObj₀.hom_ext _ _
+  have h2 : IsIso (toKanHomotopyCategory.map (HigherToposTheory.rightMappingComparison x y ≫
+      stdSimplex.isTerminalObj₀.from _)) := by
+    rw [← e, Functor.map_comp]; exact @IsIso.comp_isIso _ _ _ _ _ _ _ hp hK
+  rw [Functor.map_comp] at h2
+  exact IsIso.of_isIso_comp_right _ (toKanHomotopyCategory.map (stdSimplex.isTerminalObj₀.from _))
+
+-- So the hypothesis of (c) holds at vertex 1 of Δ[1], and (c) is not vacuous there.
+theorem rightMappingComparison_stdSimplexOne_one (x : (Δ[1] : SSet.{u}) _⦋0⦌) :
+    simplicialGeometricWeakEquivalences (rightMappingComparison x (v.{u} 1)) :=
+  rightMappingComparison_of_isFinal_of_isHFinal isFinal_stdSimplexOne_one isHFinal_stdSimplex_one x
+
+-- (c) at vertex 1, with that proved hypothesis.
+example : SimplicialMap.IsHFinal (v.{u} 1) ↔ IsFinal (Δ[1] : SSet.{u}) (v.{u} 1) :=
+  SimplicialMap.isHFinal_iff_isFinal_of_rightMappingComparison _
+    rightMappingComparison_stdSimplexOne_one
+
+-- Its `f′` form at vertex 1, with the hypothesis on the first factor derived through (b).
+example : SimplicialMap.IsHFinal (v.{u} 1) ↔ IsFinal (Δ[1] : SSet.{u}) (v.{u} 1) :=
+  SimplicialMap.isHFinal_iff_isFinal_of_fiberToStraightening _ fun x ↦
+    (simplicialGeometricWeakEquivalences_rightMappingComparison_iff x _).1
+      (rightMappingComparison_stdSimplexOne_one x)
 
 -- At vertex 0 the hypothesis on the first factor gives the expected failure of finality.
 example (h : ∀ x, simplicialGeometricWeakEquivalences

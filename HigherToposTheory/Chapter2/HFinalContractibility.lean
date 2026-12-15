@@ -219,8 +219,8 @@ and hence strongly final there. The previous comparison makes it final there, an
 replacement induces anodyne maps of coherent Homs. -/
 theorem SimplicialMap.isHFinal_of_isFinal_of_rightMappingComparison {C : SSet.{u}}
     {y : C _⦋0⦌} (hy : IsFinal C y)
-    (h : ∀ (S : SSet.{u}) [S.Quasicategory] (x y : S _⦋0⦌),
-      simplicialGeometricWeakEquivalences (rightMappingComparison x y)) :
+    (h : ∀ (S : SSet.{u}) [S.Quasicategory] (a b : S _⦋0⦌),
+      simplicialGeometricWeakEquivalences (rightMappingComparison a b)) :
     SimplicialMap.IsHFinal y := by
   let j := quasicategoryReplacementUnit.app C
   have hj : innerAnodyneExtensions j := innerAnodyneExtensions_quasicategoryReplacementUnit C
@@ -254,12 +254,12 @@ theorem SimplicialMap.isHFinal_of_isFinal_of_rightMappingComparison {C : SSet.{u
 Proposition 2.2.4.1 for every quasicategory. -/
 theorem SimplicialMap.isHFinal_of_isFinal_of_fiberToStraightening {C : SSet.{u}}
     {y : C _⦋0⦌} (hy : IsFinal C y)
-    (h : ∀ (S : SSet.{u}) [S.Quasicategory] (x y : S _⦋0⦌),
+    (h : ∀ (S : SSet.{u}) [S.Quasicategory] (a b : S _⦋0⦌),
       simplicialGeometricWeakEquivalences (Straightening.fiberToStraightening coherentRealization
-        coherentRealizationObjectsIso (Straightening.sliceProjection y) x)) :
+        coherentRealizationObjectsIso (Straightening.sliceProjection b) a)) :
     SimplicialMap.IsHFinal y :=
-  isHFinal_of_isFinal_of_rightMappingComparison hy fun S _ x y ↦
-    (simplicialGeometricWeakEquivalences_rightMappingComparison_iff x y).2 (h S x y)
+  isHFinal_of_isFinal_of_rightMappingComparison hy fun S _ a b ↦
+    (simplicialGeometricWeakEquivalences_rightMappingComparison_iff a b).2 (h S a b)
 
 end Replacement
 
