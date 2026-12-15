@@ -1,0 +1,164 @@
+import Lean.Util.FoldConsts
+import HigherToposTheory
+
+/-!
+Witnesses for the first sentence of HTT Remark 2.1.3.5, which deduces Lemma 2.1.3.4
+from Proposition 2.1.3.1. Run with
+`lake env lean -DwarningAsError=true tests/LeftFibrationContractibleFibers.lean`
+after building the Book. The example of the walking coherent isomorphism, whose
+contractibility comes from an explicit contraction, is in
+`tests/CartesianMappingFibers.lean`.
+
+* The second proof has the statement of the direct proof of Lemma 2.1.3.4. With
+  the converse for trivial Kan fibrations, a left fibration is a trivial Kan
+  fibration exactly when its strict vertex fibers are contractible.
+* The identity of `Δ[1]` is a left fibration with contractible fibers. Transport
+  along its nondegenerate edge is invertible, and the second proof makes it a
+  trivial Kan fibration.
+* The deduction with Proposition 2.1.3.1 as a hypothesis depends neither on the
+  direct proof nor on the shared vertex-fiber criterion behind it. The second proof
+  does not depend on the direct proof. It reaches the vertex-fiber criterion only
+  through the Book's Proposition 2.1.3.1, whose proof applies it to a cotensor
+  comparison. In the source, the proof of Proposition 2.1.3.1 also uses Lemma 2.1.3.4.
+-/
+
+open CategoryTheory HomotopicalAlgebra Limits MorphismProperty
+open HigherToposTheory
+open LeanFormalizations.Quasicategories
+open SSet (Edge yonedaEquiv)
+open SSet.HomotopyCategory (homMk)
+open scoped Simplicial SSet.modelCategoryQuillen
+
+universe u
+
+namespace LeftFibrationContractibleFibersTests
+
+noncomputable section
+
+/-! ### The statement of Lemma 2.1.3.4 -/
+
+-- The second proof has exactly the statement of the direct proof.
+example : type_of% @trivialKanFibrations_of_isLeftFibration_of_contractibleFibers_viaTransport.{u} =
+    type_of% @trivialKanFibrations_of_isLeftFibration_of_contractibleFibers.{u} :=
+  rfl
+
+-- The second proof is the deduction applied to Proposition 2.1.3.1.
+example {S T : SSet.{u}} (p : S ⟶ T) (hp : IsLeftFibration p)
+    (h : ∀ t : (Δ[0] : SSet.{u}) ⟶ T, HasSimplicialHomotopyInverse (terminal.from (pullback p t))) :
+    trivialKanFibrations p :=
+  trivialKanFibrations_of_isLeftFibration_of_contractibleFibers_of_transportCriterion p hp
+    (fibration_iff_isIso_leftFibrationTransport_map_homMk p hp).2 h
+
+-- With the converse, a left fibration is a trivial Kan fibration exactly when its
+-- strict vertex fibers are contractible.
+example {S T : SSet.{u}} (p : S ⟶ T) (hp : IsLeftFibration p) :
+    trivialKanFibrations p ↔
+      ∀ t : (Δ[0] : SSet.{u}) ⟶ T, HasSimplicialHomotopyInverse (terminal.from (pullback p t)) :=
+  ⟨fun h t ↦ hasSimplicialHomotopyInverse_terminal_from_pullback_of_trivialKanFibrations h t,
+    trivialKanFibrations_of_isLeftFibration_of_contractibleFibers_viaTransport p hp⟩
+
+/-! ### The identity of `Δ[1]` -/
+
+theorem isLeftFibration_id : IsLeftFibration (𝟙 (Δ[1] : SSet.{u})) :=
+  (isLeftFibration_iff_leftFibrations _).2 (leftFibrations.id_mem _)
+
+private theorem hasSimplicialHomotopyInverse_of_isIso {A B : SSet.{u}} (f : A ⟶ B) [IsIso f] :
+    HasSimplicialHomotopyInverse f :=
+  ⟨inv f, ⟨by rw [IsIso.hom_inv_id]; exact SSet.RelativeMorphism.Homotopy.refl _⟩,
+    ⟨by rw [IsIso.inv_hom_id]; exact SSet.RelativeMorphism.Homotopy.refl _⟩⟩
+
+-- Each strict fiber of the identity is a point, hence contractible. This does not use
+-- that the identity is a trivial Kan fibration.
+theorem contractibleFibers_id (t : (Δ[0] : SSet.{u}) ⟶ Δ[1]) :
+    HasSimplicialHomotopyInverse (terminal.from (pullback (𝟙 (Δ[1] : SSet.{u})) t)) := by
+  have : IsIso (terminal.from (Δ[0] : SSet.{u})) :=
+    isIso_of_isTerminal SSet.stdSimplex.isTerminalObj₀ terminalIsTerminal _
+  rw [show terminal.from (pullback (𝟙 (Δ[1] : SSet.{u})) t) =
+    pullback.snd (𝟙 _) t ≫ terminal.from (Δ[0] : SSet.{u}) from terminal.hom_ext _ _]
+  exact hasSimplicialHomotopyInverse_of_isIso _
+
+/-- The nondegenerate edge `0 ⟶ 1` of `Δ[1]`. -/
+def walkingEdge : Edge ((Δ[1] : SSet.{u}).δ 1 (yonedaEquiv (𝟙 Δ[1])))
+    ((Δ[1] : SSet.{u}).δ 0 (yonedaEquiv (𝟙 Δ[1]))) :=
+  Edge.mk' _
+
+-- Transport along `0 ⟶ 1` is invertible because both fibers are contractible.
+example : IsIso ((leftFibrationTransport (𝟙 (Δ[1] : SSet.{u})) isLeftFibration_id).map
+    (homMk walkingEdge)) :=
+  isIso_leftFibrationTransport_map_homMk_of_contractibleFibers _ isLeftFibration_id
+    contractibleFibers_id walkingEdge
+
+-- The second proof of Lemma 2.1.3.4 makes the identity a trivial Kan fibration.
+example : trivialKanFibrations (𝟙 (Δ[1] : SSet.{u})) :=
+  trivialKanFibrations_of_isLeftFibration_of_contractibleFibers_viaTransport _ isLeftFibration_id
+    contractibleFibers_id
+
+/-! ### Dependencies -/
+
+open Lean in
+/-- Whether the constant `root` depends on `target`. The search follows constants of the
+Book and of lean-formalizations only, since Mathlib and core depend on neither. -/
+private def dependsOn (env : Environment) (root target : Name) : Bool := Id.run do
+  let followed (n : Name) : Bool :=
+    match env.getModuleIdxFor? n with
+    | none => true
+    | some idx =>
+      let m := env.header.moduleNames[idx.toNat]!
+      (`HigherToposTheory).isPrefixOf m || (`LeanFormalizations).isPrefixOf m
+  let mut visited : NameSet := {}
+  let mut stack : Array Name := #[root]
+  while !stack.isEmpty do
+    let n := stack.back!
+    stack := stack.pop
+    if visited.contains n then continue
+    visited := visited.insert n
+    if n == target then return true
+    if let some ci := env.find? n then
+      for m in ci.getUsedConstantsAsSet.toList do
+        if !visited.contains m && followed m then stack := stack.push m
+  return false
+
+open Lean Elab Command in
+/-- Fail unless `root` depends on `target` exactly when `expected` holds. -/
+private def checkDependency (root target : Name) (expected : Bool) : CommandElabM Unit := do
+  let env ← getEnv
+  unless env.contains root && env.contains target do
+    throwError "unknown constant {root} or {target}"
+  let actual := dependsOn env root target
+  unless actual == expected do
+    throwError "{root} {if actual then "depends" else "does not depend"} on {target}"
+
+-- The vertex-fiber criteria are the shared form of the source proof of Lemma 2.1.3.4.
+run_cmd do
+  let deduction :=
+    ``trivialKanFibrations_of_isLeftFibration_of_contractibleFibers_of_transportCriterion
+  let secondProof := ``trivialKanFibrations_of_isLeftFibration_of_contractibleFibers_viaTransport
+  let directProof := ``trivialKanFibrations_of_isLeftFibration_of_contractibleFibers
+  let vertexCriteria := [``rlp_monomorphisms_of_leftFibrations_of_trivial_vertexFibers,
+    ``rlp_monomorphisms_of_rightFibrations_of_trivial_vertexFibers,
+    ``hasLift_positiveBoundary_of_trivial_initialFiber,
+    ``exists_initialPrismLift_of_rightFibrations]
+  -- The deduction from Proposition 2.1.3.1 uses neither the direct proof nor the
+  -- one-sided vertex-fiber criterion.
+  checkDependency deduction directProof false
+  checkDependency deduction ``trivialKanFibrations_of_isRightFibration_of_contractibleFibers false
+  for c in vertexCriteria do
+    checkDependency deduction c false
+  -- Nor does it use the proof of Proposition 2.1.3.1.
+  checkDependency deduction ``fibration_iff_isIso_leftFibrationTransport_map_homMk false
+  checkDependency deduction ``fibration_iff_edgeTransport_homotopyInverse false
+  -- The second proof applies Proposition 2.1.3.1 and does not use the direct proof.
+  checkDependency secondProof ``fibration_iff_isIso_leftFibrationTransport_map_homMk true
+  checkDependency secondProof directProof false
+  -- Like the source, the Book's Proposition 2.1.3.1 uses the vertex-fiber criterion.
+  checkDependency ``fibration_iff_isIso_leftFibrationTransport_map_homMk
+    ``rlp_monomorphisms_of_leftFibrations_of_trivial_vertexFibers true
+  checkDependency directProof ``rlp_monomorphisms_of_leftFibrations_of_trivial_vertexFibers true
+
+#print axioms isIso_leftFibrationTransport_map_homMk_of_contractibleFibers
+#print axioms trivialKanFibrations_of_isLeftFibration_of_contractibleFibers_of_transportCriterion
+#print axioms trivialKanFibrations_of_isLeftFibration_of_contractibleFibers_viaTransport
+
+end
+
+end LeftFibrationContractibleFibersTests
