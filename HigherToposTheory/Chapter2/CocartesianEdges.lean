@@ -17,8 +17,9 @@ p. 118, [PDF p. 136](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=136)).
 
 ## The definition
 
-Let `p : X ⟶ S` be an inner fibration and `e` an edge of `X`. HTT calls `e` `p`-coCartesian if it
-is Cartesian for `pᵒᵖ : Xᵒᵖ ⟶ Sᵒᵖ`. The Book predicate `IsCocartesianEdge p e` is exactly this:
+HTT defines coCartesian edges by duality. For an inner fibration `p : X ⟶ S`, the
+`p`-coCartesian edges of `X` are those that become `pᵒᵖ`-Cartesian in `Xᵒᵖ`, where
+`pᵒᵖ : Xᵒᵖ ⟶ Sᵒᵖ`. The Book predicate `IsCocartesianEdge p e` is exactly this:
 the Book Cartesian edge predicate `IsCartesianEdge` of HTT Definition 2.4.1.1 for
 `opFunctor.map p`, at the edge `opEdgeMap e` of `Xᵒᵖ`. The edge `opEdgeMap e` is the 1-simplex
 `e` read in `Xᵒᵖ`, so its source is the target of `e` and its target is the source of `e`
@@ -42,9 +43,10 @@ fully qualified names if it ever imports this module.
 
 ## Proposition 2.4.1.8
 
-For an inner fibration `p : Y ⟶ S`, an edge `e` is `p`-coCartesian if and only if, for every
-`n ≥ 1`, every map from `(Δⁿ × {0}) ⊔_{∂Δⁿ × {0}} (∂Δⁿ × Δ¹)` to `Y` that carries
-`{0} × Δ¹` to `e` extends to `Δⁿ × Δ¹` over each given map `Δⁿ × Δ¹ ⟶ S`. The domain is the
+The proposition characterizes the coCartesian edges `e` of an inner fibration `p : Y ⟶ S` by
+lifting against prisms. In each dimension `n ≥ 1`, a map to `Y` from
+`(Δⁿ × {0}) ⊔_{∂Δⁿ × {0}} (∂Δⁿ × Δ¹)` whose edge `{0} × Δ¹` is `e` must extend to all of
+`Δⁿ × Δ¹`, compatibly with any prescribed map `Δⁿ × Δ¹ ⟶ S` below it. The domain is the
 Book subcomplex `initialPrism n = ∂Δⁿ × Δ¹ ∪ Δⁿ × {0}` of HTT Proposition 2.1.2.6, which is
 this pushout by `Subcomplex.unionProd.isPushout`. The edge `{0} × Δ¹` is
 `initialPrismVerticalEdge`.
@@ -87,9 +89,9 @@ inner fibration, as in `IsPCocartesianEdge`. -/
 def IsCocartesianEdge {X S : SSet.{u}} (p : X ⟶ S) (e : (Δ[1] : SSet.{u}) ⟶ X) : Prop :=
   IsCartesianEdge (opFunctor.map p) (LeanFormalizations.Quasicategories.opEdgeMap e)
 
-/-- HTT, the definition before Proposition 2.4.1.8. Let `p : X ⟶ S` be an inner fibration and
-`e` an edge of `X`. Then `e` is `p`-coCartesian if it is Cartesian with respect to
-`pᵒᵖ : Xᵒᵖ ⟶ Sᵒᵖ`. The instance argument records the inner-fibration hypothesis. -/
+/-- HTT, the definition before Proposition 2.4.1.8: `IsCocartesianEdge` restricted to an inner
+fibration `p : X ⟶ S`, which is taken as an instance argument. An edge `e` of `X` satisfies it
+when its opposite is a `pᵒᵖ`-Cartesian edge of `Xᵒᵖ`, for `pᵒᵖ : Xᵒᵖ ⟶ Sᵒᵖ`. -/
 abbrev IsPCocartesianEdge {X S : SSet.{u}} (p : X ⟶ S) [InnerFibration p]
     (e : (Δ[1] : SSet.{u}) ⟶ X) : Prop :=
   IsCocartesianEdge p e
@@ -119,10 +121,10 @@ theorem isCartesianEdge_iff_isCocartesianEdge_op {X S : SSet.{u}} (p : X ⟶ S)
   rw [isCartesianEdge_iff_shared, isCocartesianEdge_iff_shared]
   exact LeanFormalizations.Quasicategories.isCartesianEdge_iff_isCocartesianEdge_op p e
 
-/-- The dual of HTT Remark 2.4.1.4. An edge `e` is `p`-coCartesian if and only if, for every
-`n ≥ 2`, every first outer horn `Λⁿ₀ ⟶ X` whose edge `Δ^{0,1}` is `e` extends to `Δⁿ` over every
-given `n`-simplex of `S`. Here the dimension is `0 + n + 2` for `n : ℕ`. This holds for every
-map `p`. -/
+/-- The dual of HTT Remark 2.4.1.4, valid for every map `p`. Being `p`-coCartesian is a filling
+condition on first outer horns: each `Λⁿ₀ ⟶ X` with `n ≥ 2` that restricts to `e` on `Δ^{0,1}`
+has a filler `Δⁿ ⟶ X` compatible with any given `n`-simplex of `S`. In Lean the dimension is
+`0 + n + 2` for `n : ℕ`. -/
 theorem isCocartesianEdge_iff_hasLift_firstOuterHorn {X S : SSet.{u}} (p : X ⟶ S)
     (e : (Δ[1] : SSet.{u}) ⟶ X) :
     IsCocartesianEdge p e ↔
@@ -653,11 +655,12 @@ private theorem hasLift_firstOuterHorn_of_hasLift_initialPrism {Y S : SSet.{u}} 
   · rw [Category.assoc, Category.assoc, pullback.condition, reassoc_of% hh'p,
       reassoc_of% (ι₁_hornZeroRetraction.{u} N)]
 
-/-- HTT Proposition 2.4.1.8. Let `p : Y ⟶ S` be an inner fibration and `e : Δ¹ ⟶ Y` an edge.
-Then `e` is `p`-coCartesian if and only if, for each `n ≥ 1`, every commutative square from the
-inclusion `(Δⁿ × {0}) ⊔_{∂Δⁿ × {0}} (∂Δⁿ × Δ¹) ⟶ Δⁿ × Δ¹` to `p`, whose top map carries
-`{0} × Δ¹` to `e`, has a diagonal filler. Here `n ≥ 1` is `n + 1` for `n : ℕ`, the domain is the
-subcomplex `initialPrism (n + 1) = ∂Δⁿ⁺¹ × Δ¹ ∪ Δⁿ⁺¹ × {0}`, and `{0} × Δ¹` is
+/-- HTT Proposition 2.4.1.8, the prism criterion for coCartesian edges. For an inner fibration
+`p : Y ⟶ S`, the predicate `IsPCocartesianEdge p e` on an edge `e : Δ¹ ⟶ Y` is equivalent to a
+lifting condition. In every dimension `n ≥ 1`, a commutative square from the inclusion
+`(Δⁿ × {0}) ⊔_{∂Δⁿ × {0}} (∂Δⁿ × Δ¹) ⟶ Δⁿ × Δ¹` to `p` must admit a diagonal filler as soon as
+its top map sends `{0} × Δ¹` to `e`. In Lean the dimension is `n + 1` for `n : ℕ`, the domain is
+the subcomplex `initialPrism (n + 1) = ∂Δⁿ⁺¹ × Δ¹ ∪ Δⁿ⁺¹ × {0}`, and `{0} × Δ¹` is
 `initialPrismVerticalEdge n`. -/
 theorem isPCocartesianEdge_iff_hasLift_initialPrism {Y S : SSet.{u}} (p : Y ⟶ S)
     [InnerFibration p] (e : (Δ[1] : SSet.{u}) ⟶ Y) :
