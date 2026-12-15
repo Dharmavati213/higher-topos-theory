@@ -1,11 +1,6 @@
 /-
-The private `fullSubcategory_initialObjects_eq_bot_iff`, `range_le_fullSubcategory_of_boundary`,
-`fullSubcategory_initialObjects_boundaryFilling` and
-`fullSubcategory_initialObjects_contractibleKan` are adapted from `finalVertices_eq_bot_iff`, the
-range argument of `finalVertices_boundaryFilling`, `finalVertices_boundaryFilling`,
-`finalVertices_trivialFibration` and `finalVertices_kanComplex` in
-LeanFormalizations/Quasicategories/FinalVertices.lean, and the private `isInitial_map_iso` from
-`IsFinal.map_iso` in LeanFormalizations/Quasicategories/FinalObjects.lean, both at
+The private `range_le_fullSubcategory_of_boundary` is adapted from the range argument of
+`finalVertices_boundaryFilling` in LeanFormalizations/Quasicategories/FinalVertices.lean at
 8ee304188d38b22d3972836a7a7f75c9c4a04c41.
 Copyright (c) 2026 The lean-formalizations contributors.
 Used under Apache-2.0, see LICENSES/lean-formalizations-Apache-2.0.txt.
@@ -20,13 +15,13 @@ public import HigherToposTheory.Chapter2.UndercategoryFiberPushouts
 public import HigherToposTheory.Chapter2.UndercategoryLeftFibration
 public import HigherToposTheory.Chapter2.StrongFinality
 public import LeanFormalizations.Quasicategories.LimitCones
+import HigherToposTheory.Chapter2.StrongInitiality
 import LeanFormalizations.Quasicategories.EquivalenceCoreInnerFibration
 import LeanFormalizations.Quasicategories.EquivalenceCoreUniversalProperty
 import LeanFormalizations.Quasicategories.FibrationDuality
+import LeanFormalizations.Quasicategories.FinalVertices
 import LeanFormalizations.Quasicategories.FirstOuterHornFilling
-import LeanFormalizations.Quasicategories.MappingSpaceDuality
 import LeanFormalizations.Quasicategories.PrefixPointJoinHorn
-import LeanFormalizations.Quasicategories.RightMappingSpaceFinal
 import LeanFormalizations.Quasicategories.SimplicialJoinAssociativity
 import LeanFormalizations.Quasicategories.SimplicialJoinMonomorphisms
 
@@ -63,8 +58,8 @@ A vertex of `C_{p/}` is an extension of `p` over `K ⋆ Δ⁰`
 (`simplicialUndercategoryVertexEquiv`), and `IsColimitDiagram f` says that `f : K ⋆ Δ⁰ ⟶ C`
 is a colimit of its restriction to `K`. Dually for `IsLimitDiagram`. The full subcategory of
 `C_{p/}` on the colimits of `p` (`infinityColimits p`) is empty or a Kan complex whose terminal
-map is a trivial Kan fibration. The proof is the boundary-filling argument of
-Proposition 1.2.12.9 applied to initial vertices of `C_{p/}`, and needs no horn fillers.
+map is a trivial Kan fibration. The proof applies the shared form of Proposition 1.2.12.9 to the
+final vertices of the simplicial opposite of `C_{p/}`, and needs no horn fillers.
 
 ## Remark 1.2.13.7
 
@@ -110,7 +105,8 @@ namespace HigherToposTheory
 noncomputable section
 
 open LeanFormalizations.Quasicategories (IsInitial IsFinal isInitial_iff_boundary
-  boundaryFirstVertex)
+  boundaryFirstVertex finalVertices finalVertices_eq_bot_iff
+  finalVertices_eq_bot_or_contractibleKan)
 
 /-! ### Definition 1.2.13.4 -/
 
@@ -129,18 +125,11 @@ def IsInfinityLimit {K C : SSet.{u}} (p : K ⟶ C) (c : (simplicialOvercategory 
     Prop :=
   IsFinal (simplicialOvercategory p) c
 
-/-- A simplicial isomorphism carries a strongly initial vertex to a strongly initial vertex. -/
+/-- A simplicial isomorphism carries a strongly initial vertex to a strongly initial vertex: this
+is the shared `IsFinal.map_iso` for the opposite isomorphism. -/
 private theorem isInitial_map_iso {X Y : SSet.{u}} {x : X _⦋0⦌} (hx : IsInitial X x)
-    (e : X ≅ Y) : IsInitial Y (e.hom.app (op ⦋0⦌) x) := by
-  rw [isInitial_iff_boundary] at hx ⊢
-  intro n f hf
-  have hinv := ConcreteCategory.congr_hom (congr_app e.hom_inv_id (op ⦋0⦌)) x
-  obtain ⟨g, hg⟩ := hx n (f ≫ e.inv) (by
-    change e.inv.app (op ⦋0⦌) (f.app (op ⦋0⦌) (boundaryFirstVertex n)) = x
-    rw [hf]
-    exact hinv)
-  exact ⟨g ≫ e.hom, by rw [← Category.assoc, hg, Category.assoc, e.inv_hom_id,
-    Category.comp_id]⟩
+    (e : X ≅ Y) : IsInitial Y (e.hom.app (op ⦋0⦌) x) :=
+  IsFinal.map_iso hx (SSet.opFunctor.mapIso e)
 
 private theorem iso_inv_hom_app_zero {X Y : SSet.{u}} (e : X ≅ Y) (x : X _⦋0⦌) :
     e.inv.app (op ⦋0⦌) (e.hom.app (op ⦋0⦌) x) = x := by
@@ -173,44 +162,14 @@ theorem isInfinityLimit_iff_isLimitCone {K C : SSet.{u}} (p : K ⟶ C)
   have h' := IsFinal.map_iso h (simplicialOvercategoryIsoShared p).symm
   rwa [Iso.symm_hom, iso_inv_hom_app_zero] at h'
 
-/-- A vertex `y` is strongly initial exactly when the Book undercategory projection of the
-point `y` lifts against all monomorphisms. This is the dual of Definition 1.2.12.3 used below;
-it is reached from the shared final criterion by passing to opposites. -/
-private theorem isInitial_iff_rlp_simplicialUndercategoryProjection {Y : SSet.{u}}
-    (y : Y _⦋0⦌) :
-    IsInitial Y y ↔ (monomorphisms SSet.{u}).rlp
-      (simplicialUndercategoryProjection (SSet.const y : (Δ[0] : SSet.{u}) ⟶ Y)) := by
-  let p := (SSet.const y : (Δ[0] : SSet.{u}) ⟶ Y)
-  let e : Arrow.mk (SSet.opFunctor.map
-        (LeanFormalizations.Quasicategories.joinExtensionsProjection p)) ≅
-      Arrow.mk (LeanFormalizations.Quasicategories.leftJoinExtensionsProjection
-        (SSet.const (SSet.opObjEquiv.symm y) : (Δ[0] : SSet.{u}) ⟶ Y.op)) :=
-    Arrow.isoMk (LeanFormalizations.Quasicategories.oppositePointUndercategoryIso y)
-      (Iso.refl _) (by
-        change _ = _ ≫ 𝟙 _
-        rw [Category.comp_id]
-        exact LeanFormalizations.Quasicategories.oppositePointUndercategoryIso_projection y)
-  let e' : Arrow.mk (simplicialUndercategoryProjection p) ≅
-      Arrow.mk (LeanFormalizations.Quasicategories.joinExtensionsProjection p) :=
-    Arrow.isoMk (simplicialUndercategoryIsoShared p) (Iso.refl Y) (by
-      change _ = _ ≫ 𝟙 _
-      rw [Category.comp_id]
-      exact simplicialUndercategoryIsoShared_projection p)
-  change IsFinal Y.op (SSet.opObjEquiv.symm y) ↔ _
-  rw [LeanFormalizations.Quasicategories.isFinal_iff_rlp_leftJoinExtensionsProjection,
-    ← (monomorphisms SSet.{u}).rlp.arrow_mk_iso_iff e,
-    LeanFormalizations.Quasicategories.rlp_monomorphisms_op_iff,
-    ← (monomorphisms SSet.{u}).rlp.arrow_mk_iso_iff e']
-
 /-- Definition 1.2.13.4 in the form of Definition 1.2.12.3: `c` is a colimit of `p` exactly
 when the Book undercategory projection of the point `c` of `C_{p/}` is a trivial Kan
 fibration. -/
 theorem isInfinityColimit_iff_trivialKanFibrations {K C : SSet.{u}} (p : K ⟶ C)
     (c : (simplicialUndercategory p) _⦋0⦌) :
     IsInfinityColimit p c ↔ trivialKanFibrations (simplicialUndercategoryProjection
-      (SSet.const c : (Δ[0] : SSet.{u}) ⟶ simplicialUndercategory p)) := by
-  rw [IsInfinityColimit, isInitial_iff_rlp_simplicialUndercategoryProjection,
-    SSet.rlp_monomorphisms]
+      (SSet.const c : (Δ[0] : SSet.{u}) ⟶ simplicialUndercategory p)) :=
+  isInitial_iff_trivialKanFibrations_simplicialUndercategoryProjection c
 
 /-- Definition 1.2.13.4 in the form of Definition 1.2.12.3: `c` is a limit of `p` exactly
 when the Book overcategory projection of the point `c` of `C_{/p}` is a trivial Kan
@@ -284,83 +243,51 @@ variable {X : SSet.{u}}
 private abbrev initialObjects (X : SSet.{u}) : ObjectProperty X.HomotopyCategory :=
   fun x ↦ IsInitial X (SSet.HomotopyCategory.objEquiv x)
 
+/-- In the simplicial opposite, the full subcategory on the strongly initial vertices is the
+shared subcomplex of final vertices. -/
+private theorem fullSubcategory_initialObjects_op :
+    (fullSubcategory X (initialObjects X)).op = finalVertices X.op := by
+  ext d x
+  constructor
+  · intro h v
+    exact h (SimplexCategory.rev.map v)
+  · intro h v
+    rw [← SimplexCategory.rev_map_rev_map v]
+    exact h (SimplexCategory.rev.map v)
+
+/-- The full subcategory on the strongly initial vertices is empty exactly when there are none,
+by the shared `finalVertices_eq_bot_iff` for the opposite. -/
 private theorem fullSubcategory_initialObjects_eq_bot_iff :
     fullSubcategory X (initialObjects X) = ⊥ ↔ ¬ ∃ x : X _⦋0⦌, IsInitial X x := by
-  constructor
-  · rintro h ⟨x, hx⟩
-    have hmem := (mem_fullSubcategory_obj_zero (initialObjects X) x).2 hx
-    rw [h] at hmem
-    exact hmem
-  · intro h
-    apply le_antisymm ?_ bot_le
-    intro d x hx
-    let v : ⦋0⦌ ⟶ d.unop := SimplexCategory.const _ _ 0
-    exact (h ⟨X.map v.op x, hx v⟩).elim
+  have h := finalVertices_eq_bot_iff X.op
+  rw [← fullSubcategory_initialObjects_op] at h
+  refine Iff.trans ⟨fun hA ↦ ?_, fun hA ↦ ?_⟩ h
+  · rw [hA]
+    rfl
+  · ext d x
+    exact Set.ext_iff.1 (congrArg (fun B : X.op.Subcomplex ↦ B.obj d) hA) x
 
-/-- A simplex of positive dimension lies in a Book full subcategory when the vertices of its
-boundary do, since every vertex of the simplex lies on its boundary. -/
-private theorem range_le_fullSubcategory_of_boundary {C : SSet.{u}}
-    (P : ObjectProperty C.HomotopyCategory) {n : ℕ} (g : Δ[n + 1] ⟶ C)
-    (h : ∀ t : (∂Δ[n + 1] : SSet.{u}) _⦋0⦌,
-      P (SSet.HomotopyCategory.mk (g.app (op ⦋0⦌) t.val))) :
-    SSet.Subcomplex.range g ≤ fullSubcategory C P := by
-  rintro d _ ⟨s, rfl⟩ v
-  let t : (∂Δ[n + 1] : SSet.{u}) _⦋0⦌ :=
-    ⟨Δ[n + 1].map v.op s, by
-      rw [SSet.boundary_obj_eq_univ 0 (n + 1) (Nat.succ_pos n)]
-      trivial⟩
-  have hnat := ConcreteCategory.congr_hom (g.naturality v.op) s
-  change g.app (op ⦋0⦌) (Δ[n + 1].map v.op s) = C.map v.op (g.app d s) at hnat
-  change P (SSet.HomotopyCategory.mk (C.map v.op (g.app d s)))
-  rw [← hnat]
-  exact h t
-
-/- Adapted from `finalVertices_boundaryFilling` in the shared `FinalVertices.lean`: the
-boundary is filled using initiality at its first vertex instead of finality at its last. -/
-private theorem fullSubcategory_initialObjects_boundaryFilling
-    (h : ∃ x : X _⦋0⦌, IsInitial X x) (n : ℕ)
-    (f : (∂Δ[n] : SSet.{u}) ⟶ (fullSubcategory X (initialObjects X) : SSet.{u})) :
-    ∃ g : Δ[n] ⟶ (fullSubcategory X (initialObjects X) : SSet.{u}), ∂Δ[n].ι ≫ g = f := by
-  cases n with
-  | zero =>
-    obtain ⟨x, hx⟩ := h
-    refine ⟨SSet.yonedaEquiv.symm ⟨x, (mem_fullSubcategory_obj_zero _ x).2 hx⟩, ?_⟩
-    exact SSet.boundary.hom_ext₀
-  | succ n =>
-    let A := fullSubcategory X (initialObjects X)
-    let x := f.app (op ⦋0⦌) (boundaryFirstVertex n)
-    have hx : IsInitial X x.val := (mem_fullSubcategory_obj_zero _ x.val).1 x.property
-    obtain ⟨g, hg⟩ := isInitial_iff_boundary.1 hx n (f ≫ A.ι) rfl
-    have hA : SSet.Subcomplex.range g ≤ A := by
-      refine range_le_fullSubcategory_of_boundary _ g fun t ↦ ?_
-      have ht := ConcreteCategory.congr_hom (congr_app hg (op ⦋0⦌)) t
-      change g.app (op ⦋0⦌) t.val = (f.app (op ⦋0⦌) t).val at ht
-      rw [ht]
-      exact (mem_fullSubcategory_obj_zero _ _).1 (f.app (op ⦋0⦌) t).property
-    refine ⟨SSet.Subcomplex.lift g hA, ?_⟩
-    apply (cancel_mono A.ι).1
-    rw [Category.assoc, SSet.Subcomplex.lift_ι, hg]
-
-/- Adapted from `finalVertices_trivialFibration` and `finalVertices_kanComplex` in the shared
-`FinalVertices.lean`. -/
 open SSet.modelCategoryQuillen in
+/-- HTT Proposition 1.2.12.9 for strongly initial vertices, from the shared
+`finalVertices_eq_bot_or_contractibleKan` for the opposite. The opposite of a Kan complex is a
+Kan complex, and a map lifts against all monomorphisms exactly when its opposite does. -/
 private theorem fullSubcategory_initialObjects_contractibleKan
     (h : ∃ x : X _⦋0⦌, IsInitial X x) :
     SSet.KanComplex (fullSubcategory X (initialObjects X) : SSet.{u}) ∧
       trivialKanFibrations (terminal.from (fullSubcategory X (initialObjects X) : SSet.{u})) := by
-  have hfib : (monomorphisms SSet.{u}).rlp
-      (terminal.from (fullSubcategory X (initialObjects X) : SSet.{u})) := by
-    rw [SSet.rlp_monomorphisms]
-    rintro _ _ _ ⟨n⟩
-    refine ⟨fun {f _} _ ↦ ?_⟩
-    obtain ⟨g, hg⟩ := fullSubcategory_initialObjects_boundaryFilling h n f
-    exact ⟨⟨⟨g, hg, by subsingleton⟩⟩⟩
-  have hKan : SSet.KanComplex (fullSubcategory X (initialObjects X) : SSet.{u}) := by
-    change HomotopicalAlgebra.Fibration (terminal.from _)
-    rw [SSet.modelCategoryQuillen.fibration_iff]
-    exact MorphismProperty.antitone_rlp J_le_monomorphisms _ hfib
-  rw [SSet.rlp_monomorphisms] at hfib
-  exact ⟨hKan, hfib⟩
+  let A := fullSubcategory X (initialObjects X)
+  obtain ⟨hKan, hfib⟩ := (finalVertices_eq_bot_or_contractibleKan X.op).resolve_left
+    fun h' ↦ (finalVertices_eq_bot_iff X.op).1 h' h
+  rw [← fullSubcategory_initialObjects_op] at hKan hfib
+  have : SSet.KanComplex (A : SSet.{u}).op := hKan
+  let e : Arrow.mk (SSet.opFunctor.map (terminal.from (A : SSet.{u}))) ≅
+      Arrow.mk (terminal.from (A.op : SSet.{u})) :=
+    Arrow.isoMk (Iso.refl _) ((terminalIsTerminal.isTerminalObj
+      SSet.opEquivalence.{u}.functor).uniqueUpToIso terminalIsTerminal) (terminal.hom_ext _ _)
+  rw [← (monomorphisms SSet.{u}).rlp.arrow_mk_iso_iff e,
+    LeanFormalizations.Quasicategories.rlp_monomorphisms_op_iff, SSet.rlp_monomorphisms] at hfib
+  exact ⟨HomotopicalAlgebra.isFibrant_of_fibration (Y := (A : SSet.{u}).op.op)
+    (SSet.opFunctorCompOpFunctorIso.app (A : SSet.{u})).inv, hfib⟩
 
 end InitialVertices
 
@@ -419,61 +346,23 @@ theorem fullSubcategoryPullback_infinityColimits_isEmpty_or_contractibleKan {K C
 
 section FullSubcategories
 
-private theorem terminalAugmentation_mem_range_id (Y : SSet.{u}) (a : AugmentedSimplexCategoryᵒᵖ)
-    (z : (LeanFormalizations.Quasicategories.terminalAugmentation.obj Y).obj a) :
-    z ∈ Set.range ((LeanFormalizations.Quasicategories.terminalAugmentation.map (𝟙 Y)).app a) :=
-  ⟨z, by rw [CategoryTheory.Functor.map_id]; rfl⟩
-
-private theorem terminalAugmentation_mem_range_of_eq_star {X X' : SSet.{u}} (f : X ⟶ X')
-    {a : AugmentedSimplexCategoryᵒᵖ} (ha : a = op WithInitial.star)
-    (z : (LeanFormalizations.Quasicategories.terminalAugmentation.obj X').obj a) :
-    z ∈ Set.range ((LeanFormalizations.Quasicategories.terminalAugmentation.map f).app a) := by
-  subst ha
-  exact ⟨PUnit.unit, @Subsingleton.elim PUnit inferInstance _ _⟩
-
-/-- Every vertex of a join comes from one of its two factors. -/
-private theorem simplicialJoin_vertex_mem_range (K Y : SSet.{u})
-    (z : (simplicialJoin K Y) _⦋0⦌) :
-    z ∈ Set.range ((simplicialJoinInl K Y).app (op ⦋0⦌)) ∨
-      z ∈ Set.range ((simplicialJoinInr K Y).app (op ⦋0⦌)) := by
-  obtain ⟨⟨c, w⟩, rfl⟩ :=
-    (LeanFormalizations.Quasicategories.simplicialJoinDegreeEquiv K Y (op ⦋0⦌)).surjective z
-  let E := ⊥_ SSet.{u}
-  fin_cases c
-  · right
-    have hmem := (LeanFormalizations.Quasicategories.simplicialJoin_map_mem_range_iff
-      (initial.to K) (𝟙 Y) (op ⦋0⦌) 0 w).2
-      ⟨terminalAugmentation_mem_range_of_eq_star _
-          ((congrArg Prod.fst (LeanFormalizations.Quasicategories.joinCutObject_left _ _)).trans
-            rfl) w.1,
-        terminalAugmentation_mem_range_id Y _ w.2⟩
-    obtain ⟨a, ha⟩ := hmem
-    let : IsIso (simplicialJoinInr E Y) :=
-      LeanFormalizations.Quasicategories.isIso_simplicialJoinInr_initial Y
-    refine ⟨(inv (simplicialJoinInr E Y)).app (op ⦋0⦌) a, ?_⟩
-    have h := simplicialJoinInr_naturality (initial.to K) (𝟙 Y)
-    rw [Category.id_comp] at h
-    have h' : inv (simplicialJoinInr E Y) ≫ simplicialJoinInr K Y =
-        simplicialJoinBifunctor.map (initial.to K ×ₘ 𝟙 Y) := by
-      rw [← h, IsIso.inv_hom_id_assoc]
-    exact (ConcreteCategory.congr_hom (congr_app h' (op ⦋0⦌)) a).trans ha
-  · left
-    have hmem := (LeanFormalizations.Quasicategories.simplicialJoin_map_mem_range_iff
-      (𝟙 K) (initial.to Y) (op ⦋0⦌) 1 w).2
-      ⟨terminalAugmentation_mem_range_id K _ w.1,
-        terminalAugmentation_mem_range_of_eq_star _
-          ((congrArg Prod.snd (LeanFormalizations.Quasicategories.joinCutObject_left _ _)).trans
-            rfl) w.2⟩
-    obtain ⟨a, ha⟩ := hmem
-    let : IsIso (simplicialJoinInl K E) :=
-      LeanFormalizations.Quasicategories.isIso_simplicialJoinInl_initial K
-    refine ⟨(inv (simplicialJoinInl K E)).app (op ⦋0⦌) a, ?_⟩
-    have h := simplicialJoinInl_naturality (𝟙 K) (initial.to Y)
-    rw [Category.id_comp] at h
-    have h' : inv (simplicialJoinInl K E) ≫ simplicialJoinInl K Y =
-        simplicialJoinBifunctor.map (𝟙 K ×ₘ initial.to Y) := by
-      rw [← h, IsIso.inv_hom_id_assoc]
-    exact (ConcreteCategory.congr_hom (congr_app h' (op ⦋0⦌)) a).trans ha
+/-- A simplex of positive dimension lies in a Book full subcategory when the vertices of its
+boundary do, since every vertex of the simplex lies on its boundary. -/
+private theorem range_le_fullSubcategory_of_boundary {C : SSet.{u}}
+    (P : ObjectProperty C.HomotopyCategory) {n : ℕ} (g : Δ[n + 1] ⟶ C)
+    (h : ∀ t : (∂Δ[n + 1] : SSet.{u}) _⦋0⦌,
+      P (SSet.HomotopyCategory.mk (g.app (op ⦋0⦌) t.val))) :
+    SSet.Subcomplex.range g ≤ fullSubcategory C P := by
+  rintro d _ ⟨s, rfl⟩ v
+  let t : (∂Δ[n + 1] : SSet.{u}) _⦋0⦌ :=
+    ⟨Δ[n + 1].map v.op s, by
+      rw [SSet.boundary_obj_eq_univ 0 (n + 1) (Nat.succ_pos n)]
+      trivial⟩
+  have hnat := ConcreteCategory.congr_hom (g.naturality v.op) s
+  change g.app (op ⦋0⦌) (Δ[n + 1].map v.op s) = C.map v.op (g.app d s) at hnat
+  change P (SSet.HomotopyCategory.mk (C.map v.op (g.app d s)))
+  rw [← hnat]
+  exact h t
 
 /-- A map out of a join lands in a Book full subcategory when its restrictions to both factors
 do. -/
@@ -943,8 +832,10 @@ private theorem isInitial_simplicialOvercategory_of_isInitial_projection {T Y : 
     (hc : IsInitial Y ((simplicialOvercategoryProjection r).app (op ⦋0⦌) c)) :
     IsInitial (simplicialOvercategory r) c := by
   let p : (Δ[0] : SSet.{u}) ⟶ simplicialOvercategory r := SSet.const c
-  rw [isInitial_iff_rlp_simplicialUndercategoryProjection]
-  rw [isInitial_iff_rlp_simplicialUndercategoryProjection, ← SSet.const_comp] at hc
+  rw [isInitial_iff_trivialKanFibrations_simplicialUndercategoryProjection, trivialKanFibrations,
+    ← SSet.rlp_monomorphisms]
+  rw [isInitial_iff_trivialKanFibrations_simplicialUndercategoryProjection, trivialKanFibrations,
+    ← SSet.rlp_monomorphisms, ← SSet.const_comp] at hc
   rw [← simplicialUndercategoryOvercategoryIso_hom_change r p]
   exact (monomorphisms SSet.{u}).rlp.comp_mem _ _
     (rlp_of_isIso (monomorphisms SSet.{u}) _) (rlp_simplicialOvercategoryChange _ _ _ hc)
@@ -956,7 +847,9 @@ private theorem exists_simplicialOvercategory_vertex_of_isInitial {T Y : SSet.{u
     ∃ c : (simplicialOvercategory r) _⦋0⦌,
       (simplicialOvercategoryProjection r).app (op ⦋0⦌) c = y := by
   let ρ := simplicialUndercategoryProjection (SSet.const y : (Δ[0] : SSet.{u}) ⟶ Y)
-  have hρ := (isInitial_iff_rlp_simplicialUndercategoryProjection y).1 hy
+  have hρ : (monomorphisms SSet.{u}).rlp ρ := by
+    rw [SSet.rlp_monomorphisms]
+    exact (isInitial_iff_trivialKanFibrations_simplicialUndercategoryProjection y).1 hy
   have : Mono (initial.to T) := inferInstanceAs (Mono (initial.to T))
   obtain ⟨ℓ⟩ := ((hρ (initial.to T) (monomorphisms.infer_property _)).sq_hasLift
     (⟨initialIsInitial.hom_ext _ _⟩ :
@@ -1118,7 +1011,9 @@ private theorem isInitial_of_invStruct {Y : SSet.{u}} [Y.Quasicategory] {y₀ y 
     subst hd
     let p₀ : (Δ[0] : SSet.{u}) ⟶ Y := SSet.const y₀
     let ρ := simplicialUndercategoryProjection p₀
-    have hρ := (isInitial_iff_rlp_simplicialUndercategoryProjection y₀).1 hy₀
+    have hρ : (monomorphisms SSet.{u}).rlp ρ := by
+      rw [SSet.rlp_monomorphisms]
+      exact (isInitial_iff_trivialKanFibrations_simplicialUndercategoryProjection y₀).1 hy₀
     let ι₀ := simplicialJoinStdIso.{u} 0 0
     let ê : (Δ[1] : SSet.{u}) ⟶ Y := SSet.yonedaEquiv.symm e.edge
     have hinl : simplicialJoinInl (Δ[0] : SSet.{u}) Δ[0] ≫ ι₀.hom ≫ ê = p₀ := by
