@@ -28,7 +28,8 @@ here. The colimit criterion of Proposition 4.1.1.8, which quantifies over
 large ∞-categories such as the ∞-category of spaces, is not treated here.
 
 We also record assertions (1) and (4) of Proposition 4.1.1.3 and the case of
-assertion (2) in which the first map is right anodyne.
+assertion (2) in which the first map is right anodyne. The general assertion
+(2) is in `HigherToposTheory.Chapter4.CofinalComposition`.
 -/
 
 @[expose] public section
