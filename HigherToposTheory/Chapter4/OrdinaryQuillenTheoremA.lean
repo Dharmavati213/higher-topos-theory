@@ -10,9 +10,9 @@ public import Mathlib.CategoryTheory.Comma.StructuredArrow.Basic
 HTT Corollary 4.1.3.3 (April 9, 2017, printed p. 238,
 [PDF p. 256](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=256)).
 
-Let `F : C ⥤ D` be a functor of ordinary categories and `d` an object of `D`. The
-fiber product category `C ×_D D_{d/}` has as objects the pairs of an object `c` of `C`
-and an arrow `d ⟶ F c`. It is the comma category `StructuredArrow d F`.
+Throughout, `F : C ⥤ D` is a functor of ordinary categories and `d` is an object of `D`.
+HTT's fiber product category `C ×_D D_{d/}` is taken to be the comma category
+`StructuredArrow d F`, whose objects pair an object `c` of `C` with an arrow `d ⟶ F c`.
 
 Its nerve is isomorphic to the simplicial fiber product `N(C) ×_{N(D)} N(D)_{d/}` of
 `N(F)` and the Book undercategory projection at the vertex `d`. An `n`-simplex of
@@ -32,9 +32,9 @@ With this comparison, Theorem 4.1.3.1 says that `N(F)` is cofinal exactly when e
 comma category has a weakly contractible nerve. Corollary 4.1.3.3 then follows from
 Proposition 4.1.1.3(3), as in the source.
 
-HTT works with categories that are small relative to a fixed universe. Here `C` and `D`
-have objects and morphisms in `Type u`, so their nerves and the comma categories lie in
-the same universe.
+Under HTT's universe convention (§1.2.15), every category is small relative to a large
+enough universe. Here `C` and `D` have objects and morphisms in a common `Type u`, for
+every `u`, so their nerves and the comma categories lie in that same universe.
 -/
 
 public section
@@ -42,7 +42,7 @@ public section
 open CategoryTheory Limits Opposite
 open scoped Simplicial CategoryTheory.Prod CategoryTheory.Join
 
-universe u
+universe u v
 
 namespace HigherToposTheory
 
@@ -290,15 +290,15 @@ abbrev nerveStructuredArrowIso : nerve (StructuredArrow d F) ≅ pullback (nerve
   asIso (nerveStructuredArrowToPullback F d)
 
 /-- The nerve of a category with an initial object is weakly contractible. -/
-theorem isWeaklyContractible_nerve_of_isInitial {A : Type u} [Category.{u} A] {c : A}
+theorem isWeaklyContractible_nerve_of_isInitial {A : Type v} [Category.{u} A] {c : A}
     (hc : IsInitial c) : IsWeaklyContractible (nerve A) := by
   have := isIso_simplicialUndercategoryProjection_nerve_of_isInitial hc
   exact (isWeaklyContractible_iff_of_iso (asIso (simplicialUndercategoryProjection _))).1
     (isWeaklyContractible_simplicialUndercategory_vertex (nerveVertex c))
 
-/-- HTT Theorem 4.1.3.1 for the nerve of a functor `F : C ⥤ D` of ordinary categories.
-`N(F)` is cofinal if and only if for every object `d` of `D` the fiber product category
-`C ×_D D_{d/}` has a weakly contractible nerve. -/
+/-- HTT Theorem 4.1.3.1 for the nerve of a functor `F : C ⥤ D` of ordinary categories:
+`N(F)` is cofinal exactly when each comma category `StructuredArrow d F`, which stands
+for `C ×_D D_{d/}`, has a weakly contractible nerve. -/
 theorem isCofinal_nerveMap_iff :
     IsCofinal (nerveMap F) ↔ ∀ d : D, IsWeaklyContractible (nerve (StructuredArrow d F)) := by
   rw [isCofinal_iff_isWeaklyContractible_pullback]
@@ -307,10 +307,10 @@ theorem isCofinal_nerveMap_iff :
   obtain ⟨d, rfl⟩ := nerveVertex_surjective d
   exact (isWeaklyContractible_iff_of_iso (nerveStructuredArrowIso F d)).1 (h d)
 
-/-- HTT Corollary 4.1.3.3 (Quillen's Theorem A). Let `F : C ⥤ D` be a functor between
-ordinary categories. If for every object `d` of `D` the fiber product category
-`C ×_D D_{d/}` has a weakly contractible nerve, then `N(F) : N(C) ⟶ N(D)` is a weak
-homotopy equivalence of simplicial sets. -/
+/-- HTT Corollary 4.1.3.3 (Quillen's Theorem A). For a functor `F : C ⥤ D` of ordinary
+categories, the nerve `N(F) : N(C) ⟶ N(D)` is a weak homotopy equivalence, that is, it lies
+in `simplicialGeometricWeakEquivalences`, as soon as every comma category
+`StructuredArrow d F`, which stands for `C ×_D D_{d/}`, has a weakly contractible nerve. -/
 theorem simplicialGeometricWeakEquivalences_nerveMap_of_isWeaklyContractible_nerve_structuredArrow
     (h : ∀ d : D, IsWeaklyContractible (nerve (StructuredArrow d F))) :
     simplicialGeometricWeakEquivalences (nerveMap F) :=

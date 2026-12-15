@@ -10,7 +10,7 @@ Every comma category of a right adjoint has an initial object, so its nerve is w
 contractible and Corollary 4.1.3.3 applies. This is checked on the inclusion of the
 top element of `Fin 3` and on the halving map `Fin 4 ⟶ Fin 2`. The inclusion of the
 bottom element of `Fin 2` has an empty comma category under `1`, so its nerve is not
-cofinal, while the comma category with the arrow pointing the other way is nonempty.
+cofinal.
 -/
 
 open CategoryTheory Limits SSet HigherToposTheory
@@ -63,6 +63,11 @@ example {C D : Type u} [Category.{u} C] [Category.{u} D] {L : D ⥤ C} {G : C �
     (adj : L ⊣ G) : IsCofinal (nerveMap G) :=
   (isCofinal_nerveMap_iff G).2 (isWeaklyContractible_nerve_structuredArrow_of_adjunction adj)
 
+-- The initial-object lemma allows objects in a larger universe than the morphisms: the
+-- nerve of `Type u`, with initial object `PEmpty`, is weakly contractible.
+example : HigherToposTheory.IsWeaklyContractible (nerve (Type u)) :=
+  isWeaklyContractible_nerve_of_isInitial Types.isInitialPEmpty
+
 /-! ### The inclusion of a top element -/
 
 /-- The top element `2` of `Fin 3`, with left adjoint the constant map. -/
@@ -106,8 +111,9 @@ example : simplicialGeometricWeakEquivalences (nerveMap halve) :=
 private theorem not_isWeaklyContractible_of_isEmpty {X : SSet.{u}} (h : IsEmpty (X _⦋0⦌)) :
     ¬ HigherToposTheory.IsWeaklyContractible X := by
   intro hX
-  have hb := bijective_mapπ₀_of_localized_isIso LeanFormalizations.Quasicategories.toKanHomotopyCategory
-    _ ((isWeaklyContractible_iff_isIso_toKanHomotopyCategory_map X).1 hX)
+  have hb := bijective_mapπ₀_of_localized_isIso
+    LeanFormalizations.Quasicategories.toKanHomotopyCategory _
+    ((isWeaklyContractible_iff_isIso_toKanHomotopyCategory_map X).1 hX)
   obtain ⟨a, -⟩ := hb.2 (π₀.mk (stdSimplex.obj₀Equiv.symm 0))
   induction a using π₀.rec with
   | mk x => exact h.false x
@@ -126,10 +132,6 @@ example : ¬ IsCofinal (nerveMap bottomInclusion) := by
   intro h
   refine not_isWeaklyContractible_of_isEmpty ⟨fun x ↦ ?_⟩ (h 1)
   exact isEmpty_structuredArrow_bottom.false (nerveEquiv x)
-
--- With the arrow pointing to `1` instead, the comma category is nonempty.
-example : Nonempty (CostructuredArrow bottomInclusion (1 : Fin 2)) :=
-  ⟨CostructuredArrow.mk (homOfLE (by decide) : bottomInclusion.obj 0 ⟶ 1)⟩
 
 end
 end OrdinaryQuillenTheoremATests
