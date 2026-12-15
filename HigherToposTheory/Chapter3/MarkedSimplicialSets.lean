@@ -134,12 +134,10 @@ abbrev sharp : SSet.{u} ⥤ MarkedSSet.{u} where
     { hom := f
       map_mem _ := trivial }
 
-@[simp]
 theorem mem_flat_marked_iff (K : SSet.{u}) (e : (Δ[1] : SSet.{u}) ⟶ K) :
     e ∈ (flat.obj K).marked ↔ ∃ x : K _⦋0⦌, SSet.const x = e :=
   Iff.rfl
 
-@[simp]
 theorem mem_sharp_marked (K : SSet.{u}) (e : (Δ[1] : SSet.{u}) ⟶ K) :
     e ∈ (sharp.obj K).marked :=
   trivial

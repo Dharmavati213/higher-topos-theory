@@ -48,12 +48,10 @@ generating families (`rlp_markedAnodyne`). As in the source:
   the fiber `X_{p(x)}`; the base change along `p(e)` serves the same purpose.
 
 For the converse, (3) and (4) hold because composites and edges in the image of a Kan complex
-are Cartesian. The source replaces `S` by `Δ²` and by `K`. An edge that is Cartesian for such a
-base change of `p` need not be `p`-Cartesian, and Proposition 2.4.1.7 can fail over a base that is
-not a quasicategory (the shared
-`exists_innerFibration_cartesian_triangle_cancellation_counterexample`). We use Remarks 2.4.2.13
-and 2.4.2.14 instead: a locally Cartesian edge is Cartesian once some Cartesian edge has the same
-target and image, and (C) supplies one.
+are Cartesian. The source replaces `S` by `Δ²` and by `K`, but an edge that is Cartesian after
+base change to `Δ²` or `K` need not be `p`-Cartesian. It is locally `p`-Cartesian, and we close
+the gap with (C) and Remark 2.4.2.13: a locally Cartesian edge is Cartesian once some Cartesian
+edge has the same target and image, and (C) supplies one.
 
 ## Corollary 3.1.1.7
 
@@ -242,7 +240,8 @@ theorem hasLiftingProperty_markSubcomplexToSharp_horn_two_iff (i : Fin 3) :
       ∀ σ : (Δ[2] : SSet.{u}) ⟶ X.obj, (∀ j : Fin 3, j ≠ i → stdSimplex.δ j ≫ σ ∈ X.marked) →
         (stdSimplex.δ i ≫ σ) ≫ p.hom ∈ S.marked → stdSimplex.δ i ≫ σ ∈ X.marked := by
   rw [hasLiftingProperty_markSubcomplexToSharp_iff]
-  have faces (σ : (Δ[2] : SSet.{u}) ⟶ X.obj) (hj : ∀ j : Fin 3, j ≠ i → stdSimplex.δ j ≫ σ ∈ X.marked)
+  have faces (σ : (Δ[2] : SSet.{u}) ⟶ X.obj)
+      (hj : ∀ j : Fin 3, j ≠ i → stdSimplex.δ j ≫ σ ∈ X.marked)
       (a : (Δ[1] : SSet.{u}) ⟶ Δ[2]) (ha : a ≠ stdSimplex.δ i) : a ≫ σ ∈ X.marked := by
     rcases stdSimplex_two_edge_cases a with h | rfl | rfl | rfl
     · exact comp_mem_of_apply_eq X a h σ
@@ -391,8 +390,8 @@ theorem rlp_markedAnodyne_iff (p : X ⟶ S) : markedAnodyne.rlp p ↔ CartesianC
       | zero => exact (hasLiftingProperty_lastHornInclusion_zero_iff p).2 hp.exists_marked_lift
       | succ k => exact (forall_hasLiftingProperty_lastHornInclusion_succ_iff p).2 hcart k
     · refine (hasLiftingProperty_markSubcomplexToSharp_horn_two_iff p 1).2 fun σ hj hpσ ↦ ?_
-      -- Remark 2.4.2.14 (b): the long edge of a 2-simplex with Cartesian last edge and locally
-      -- Cartesian first edge is locally Cartesian.
+      -- Lemma 2.4.2.7, then Remark 2.4.2.13 via `hloc`: the long edge of a 2-simplex with
+      -- Cartesian first and last edges is locally Cartesian, hence marked.
       exact hloc _ ((isLocallyCartesianEdge_first_iff_long_of_isCartesianEdge_last p.hom σ
         (hcart _ (hj 0 (by decide)))).1 (hcart _ (hj 2 (by decide))).isLocallyCartesianEdge) hpσ
     · refine (hasLiftingProperty_flatToSharp_iff p K).2 fun φ hφ k ↦ ?_
@@ -442,7 +441,8 @@ theorem CartesianConditions.hasLiftingProperty_markSubcomplexToSharp_horn_two_tw
 lifting property against all marked anodyne maps. -/
 theorem markedAnodyne_rlp_llp_markSubcomplexToSharp_horn_two_two :
     markedAnodyne.{u}.rlp.llp (markSubcomplexToSharp Λ[2, 2]) :=
-  fun _ _ _ hp ↦ ((rlp_markedAnodyne_iff _).1 hp).hasLiftingProperty_markSubcomplexToSharp_horn_two_two
+  fun _ _ _ hp ↦
+    ((rlp_markedAnodyne_iff _).1 hp).hasLiftingProperty_markSubcomplexToSharp_horn_two_two
 
 /-! ### Definition 3.1.1.8 and Remark 3.1.1.9 -/
 
@@ -494,9 +494,11 @@ private theorem not_isCartesianEdge_toPoint :
   rw [hs, ht] at le
   exact absurd le (by decide)
 
-private theorem isCartesianFibration_toPoint :
-    IsCartesianFibration (stdSimplex.isTerminalObj₀.from (Δ[1] : SSet.{u})) := by
-  have : InnerFibration (stdSimplex.isTerminalObj₀.from (Δ[1] : SSet.{u})) :=
+/-- The map from a quasicategory `C` to the point is a Cartesian fibration: degenerate edges are
+Cartesian lifts. -/
+theorem isCartesianFibration_toPoint (C : SSet.{u}) [C.Quasicategory] :
+    IsCartesianFibration (stdSimplex.isTerminalObj₀.from C) := by
+  have : InnerFibration (stdSimplex.isTerminalObj₀.from C) :=
     (quasicategory_iff_of_isTerminal _ stdSimplex.isTerminalObj₀).1 inferInstance
   refine ⟨inferInstance, fun f y _ ↦ ⟨SSet.const (SSet.yonedaEquiv y), ?_,
     stdSimplex.isTerminalObj₀.hom_ext _ _, isPCartesianEdge_const _ _⟩⟩
@@ -509,7 +511,7 @@ theorem natural_marked_ne :
     ∃ (hp : IsCartesianFibration (𝟙 (Δ[1] : SSet.{u})))
       (hq : IsCartesianFibration (stdSimplex.isTerminalObj₀.from (Δ[1] : SSet.{u}))),
       (natural _ hp).marked ≠ (natural _ hq).marked := by
-  refine ⟨isCartesianFibration_of_isIso (𝟙 (Δ[1] : SSet.{u})), isCartesianFibration_toPoint,
+  refine ⟨isCartesianFibration_of_isIso (𝟙 (Δ[1] : SSet.{u})), isCartesianFibration_toPoint _,
     fun h ↦ ?_⟩
   have h₁ : 𝟙 (Δ[1] : SSet.{u}) ∈
       (natural _ (isCartesianFibration_of_isIso (𝟙 (Δ[1] : SSet.{u})))).marked :=

@@ -120,14 +120,6 @@ example {X S : MarkedSSet.{u}} (p : X ⟶ S) : markedAnodyne.rlp p ↔ Cartesian
 /-- The map from a quasicategory to the point. -/
 abbrev toPoint (C : SSet.{u}) : C ⟶ Δ[0] := stdSimplex.isTerminalObj₀.from C
 
-theorem isCartesianFibration_toPoint (C : SSet.{u}) [C.Quasicategory] :
-    IsCartesianFibration (toPoint C) := by
-  have : InnerFibration (toPoint C) :=
-    (quasicategory_iff_of_isTerminal _ stdSimplex.isTerminalObj₀).1 inferInstance
-  refine ⟨inferInstance, fun f y _ ↦ ⟨SSet.const (SSet.yonedaEquiv y), ?_,
-    stdSimplex.isTerminalObj₀.hom_ext _ _, isPCartesianEdge_const _ _⟩⟩
-  rw [SSet.comp_const, ← SSet.yonedaEquiv_symm_zero, Equiv.symm_apply_apply]
-
 -- For a quasicategory `C`, `C♮` over the point marks exactly the equivalences, and
 -- `C♮ ⟶ (Δ⁰)♯` has the right lifting property against all marked anodyne maps.
 example (C : SSet.{u}) [C.Quasicategory] {x y : C _⦋0⦌} (f : Edge x y) :
