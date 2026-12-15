@@ -4,6 +4,7 @@ public import HigherToposTheory.Chapter2.UndercategoryLeftFibration
 public import HigherToposTheory.Chapter2.OneSidedFibrationsKanBase
 
 import HigherToposTheory.Chapter1.KanComplexes
+import HigherToposTheory.Chapter2.HornPrismRetracts
 import LeanFormalizations.Quasicategories.FinalVertexRightAnodyne
 import Mathlib.AlgebraicTopology.SimplicialSet.ProdStdSimplex
 import Mathlib.CategoryTheory.LiftingProperties.Limits
@@ -153,13 +154,8 @@ private def collapseToFinalOrdinal (n : ℕ) : Fin (n + 1) × Fin 2 →o Fin (n 
         exact hb (he.symm.trans ha)
       simpa only [ite_eq_right ha, ite_eq_right hb] using hab.1
 
-private def collapseToFinalVertex (n : ℕ) : (Δ[n] ⊗ Δ[1] : SSet.{u}) ⟶ Δ[n] where
-  app d := ↾fun x =>
-    stdSimplex.objMk ((collapseToFinalOrdinal n).comp (prodStdSimplex.objEquiv (n := d.unop.len) x))
-  naturality := by
-    rintro ⟨⟨a⟩⟩ ⟨⟨b⟩⟩ f
-    ext x j
-    rfl
+private def collapseToFinalVertex (n : ℕ) : (Δ[n] ⊗ Δ[1] : SSet.{u}) ⟶ Δ[n] :=
+  HornPrism.retraction (collapseToFinalOrdinal n)
 
 /-- The actual final vertex inclusion into every standard simplex is right anodyne. -/
 theorem isRightAnodyne_const_stdSimplex_last (n : ℕ) :

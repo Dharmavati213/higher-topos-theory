@@ -1,16 +1,9 @@
 module
 
+public import HigherToposTheory.Chapter2.HornPrismRetracts
 public import HigherToposTheory.Chapter2.NerveLeftFibrations
-public import Mathlib.AlgebraicTopology.SimplicialSet.ProdStdSimplex
-public import Mathlib.AlgebraicTopology.SimplicialSet.PushoutProduct
 
-import Mathlib.AlgebraicTopology.SimplicialSet.CategoryWithFibrations
-import Mathlib.AlgebraicTopology.SimplicialSet.SubcomplexColimits
 import Mathlib.CategoryTheory.LiftingProperties.Limits
-import Mathlib.CategoryTheory.LiftingProperties.ParametrizedAdjunction
-import Mathlib.CategoryTheory.Monoidal.Braided.PushoutObjObj
-import Mathlib.CategoryTheory.Monoidal.Closed.Braided
-import Mathlib.CategoryTheory.Monoidal.Closed.FunctorToTypes
 
 /-!
 
@@ -443,156 +436,31 @@ private theorem prism_lifts_of_isLeftFibration {X Y : SSet.{u}} {p : X ⟶ Y}
     (Subcomplex.homOfLE (show initialPrism m ≤ prismStage m (m + 1 - (m + 1)) from
       le_sup_left) ≫ (prismStage m (m + 1 - (m + 1))).ι) p from inferInstance)
 
-private theorem initialPushoutProduct_lifts_of_prism_lifting
-    {X Y : SSet.{u}} {p : X ⟶ Y}
-    (hp : ∀ m : ℕ, HasLiftingProperty (initialPrism m).ι p)
-    {A B : SSet.{u}} (f : A ⟶ B) [Mono f] :
-    HasLiftingProperty (f □ initialEndpoint.ι).hom p := by
-  let q := Functor.PullbackObjObj.ofHasPullback internalHom initialEndpoint.ι p
-  have hq : (MorphismProperty.monomorphisms SSet.{u}).rlp q.π := by
-    rw [SSet.rlp_monomorphisms]
-    rintro _ _ _ ⟨m⟩
-    let sq := Subcomplex.unionProd.pushoutObjObj (boundary.{u} m) initialEndpoint
-    have h := hp m
-    change HasLiftingProperty sq.ι p at h
-    have h' := (HasLiftingProperty.iff_of_arrow_iso_left
-      (show Arrow.mk sq.ι ≅ Arrow.mk sq.flipTensor.ι from
-        Arrow.isoMk (Iso.refl _) (β_ _ _)) p).1 h
-    exact (internalHomAdjunction₂.hasLiftingProperty_iff sq.flipTensor q).1 h'
-  let sq := Functor.PushoutObjObj.ofHasPushout (curriedTensor SSet.{u}) f initialEndpoint.ι
-  change HasLiftingProperty sq.ι p
-  apply (HasLiftingProperty.iff_of_arrow_iso_left
-    (show Arrow.mk sq.ι ≅ Arrow.mk sq.flipTensor.ι from
-      Arrow.isoMk (Iso.refl _) (β_ _ _)) p).2
-  exact (internalHomAdjunction₂.hasLiftingProperty_iff sq.flipTensor q).2
-    (hq f inferInstance)
+namespace HornPrism
 
-private def hornFoldAtZero {n : ℕ} (i : Fin (n + 1)) (a : Fin (n + 2)) :
-    Fin (n + 2) :=
-  if a = i.succ then i.castSucc else a
+/-- The retraction carries `(Λⁿ⁺¹ᵢ × Δ¹) ∪ (Δⁿ⁺¹ × {0})` into `Λⁿ⁺¹ᵢ`. -/
+theorem range_retraction_leftHornFold_le {n : ℕ} (i : Fin (n + 1)) :
+    Subcomplex.range (((horn (n + 1) i.castSucc).unionProd initialEndpoint).ι ≫
+      retraction.{u} (leftHornFold i)) ≤ horn (n + 1) i.castSucc := by
+  refine range_retraction_le _ (fun a => ?_) fun d y hy =>
+    ⟨i.succ, (Fin.castSucc_lt_succ (i := i)).ne', fun a j h => ?_⟩
+  · rw [leftHornFold_apply]
+    split_ifs <;> simp
+  · rw [leftHornFold_apply, (mem_initialEndpoint y).1 hy j] at h
+    split_ifs at h with h'
+    · exact (Fin.castSucc_lt_succ (i := i)).ne h
+    · exact h' ⟨rfl, h⟩
 
-private theorem hornFoldAtZero_le {n : ℕ} (i : Fin (n + 1)) (a : Fin (n + 2)) :
-    hornFoldAtZero i a ≤ a := by
-  unfold hornFoldAtZero
-  split_ifs with h
-  · subst a
-    exact i.castSucc_le_succ
-  · rfl
-
-private theorem hornFoldAtZero_monotone {n : ℕ} (i : Fin (n + 1)) :
-    Monotone (hornFoldAtZero i) := by
-  intro a b hab
-  by_cases hb : b = i.succ
-  · subst b
-    by_cases ha : a = i.succ
-    · subst a
-      rfl
-    · have hlt := lt_of_le_of_ne hab ha
-      simpa [hornFoldAtZero, ha] using
-        (show a ≤ i.castSucc from Fin.le_def.mpr (by
-          change a.val ≤ i.val
-          have h : a.val < i.val + 1 := hlt
-          omega))
-  · simpa [hornFoldAtZero, hb] using (hornFoldAtZero_le i a).trans hab
-
-private def hornFold {n : ℕ} (i : Fin (n + 1)) :
-    Fin (n + 2) × Fin 2 →o Fin (n + 2) where
-  toFun a := if a.2 = 0 then hornFoldAtZero i a.1 else a.1
-  monotone' a b hab := by
-    dsimp only
-    split_ifs with ha hb hb
-    · exact hornFoldAtZero_monotone i hab.1
-    · exact (hornFoldAtZero_le i a.1).trans hab.1
-    · exact (ha (le_antisymm (hb ▸ hab.2) (Fin.zero_le _))).elim
-    · exact hab.1
-
-private theorem hornFold_apply {n : ℕ} (i : Fin (n + 1)) (a : Fin (n + 2) × Fin 2) :
-    hornFold i a = if a.2 = 0 then hornFoldAtZero i a.1 else a.1 := rfl
-
-private def hornPrismRetraction {n : ℕ} (i : Fin (n + 1)) :
-    (Δ[n + 1] ⊗ Δ[1] : SSet.{u}) ⟶ Δ[n + 1] where
-  app d := ↾fun x =>
-    stdSimplex.objMk ((hornFold i).comp (prodStdSimplex.objEquiv (n := d.unop.len) x))
-  naturality := by
-    rintro ⟨⟨a⟩⟩ ⟨⟨b⟩⟩ f
-    ext x j
-    rfl
-
-private theorem hornPrismRetraction_app {n d : ℕ} (i : Fin (n + 1))
-    (x : (Δ[n + 1] ⊗ Δ[1] : SSet.{u}) _⦋d⦌) (j : Fin (d + 1)) :
-    ((hornPrismRetraction i).app _ x) j = hornFold i (x.1 j, x.2 j) := rfl
-
-private def hornPrismSection (n : ℕ) : (Δ[n + 1] : SSet.{u}) ⟶ Δ[n + 1] ⊗ Δ[1] :=
-  yonedaEquiv.symm
-    (prodStdSimplex.objEquiv.symm (OrderHom.prod .id (OrderHom.const _ 1)))
-
-private theorem hornPrismSection_app {n d : ℕ} (x : (Δ[n + 1] : SSet.{u}) _⦋d⦌)
-    (j : Fin (d + 1)) :
-    prodStdSimplex.objEquiv ((hornPrismSection n).app _ x) j = (x j, 1) := rfl
-
-private theorem hornPrismRetraction_mem {n d : ℕ} (i : Fin (n + 1))
-    (x : (Δ[n + 1] ⊗ Δ[1] : SSet.{u}) _⦋d⦌)
-    (hx : x ∈ ((horn (n + 1) i.castSucc).unionProd initialEndpoint).obj (op ⦋d⦌)) :
-    (hornPrismRetraction i).app _ x ∈ (horn (n + 1) i.castSucc).obj (op ⦋d⦌) := by
-  have hne : i.succ ≠ i.castSucc := fun e => by
-    have h : i.val + 1 = i.val := congrArg Fin.val e
-    omega
-  rw [mem_horn_iff_notMem_range]
-  rcases (Subcomplex.mem_unionProd_iff _ _ x).1 hx with h₀ | hh
-  · refine ⟨i.succ, hne, ?_⟩
-    rintro ⟨a, ha⟩
-    rw [hornPrismRetraction_app, hornFold_apply, (mem_initialEndpoint x.2).1 h₀ a, ite_eq_left rfl,
-      hornFoldAtZero] at ha
-    split_ifs at ha
-    · exact hne ha.symm
-    · contradiction
-  · obtain ⟨b, hb, hmiss⟩ := (mem_horn_iff_notMem_range x.1 _).1 hh
-    refine ⟨b, hb, ?_⟩
-    rintro ⟨a, ha⟩
-    rw [hornPrismRetraction_app, hornFold_apply, hornFoldAtZero] at ha
-    split_ifs at ha
-    · exact hb ha.symm
-    all_goals exact hmiss ⟨a, ha⟩
+end HornPrism
 
 /-- Every left horn inclusion is a retract of its pushout-product with the
 initial endpoint. The section is at the terminal endpoint. -/
 noncomputable def leftHornPrismRetract {n : ℕ} (i : Fin (n + 1)) :
     RetractArrow (horn (n + 1) i.castSucc).ι
-      ((horn (n + 1) i.castSucc).unionProd initialEndpoint.{u}).ι := by
-  let H := horn.{u} (n + 1) i.castSucc
-  let P := H.unionProd initialEndpoint
-  let s := hornPrismSection.{u} n
-  let r := hornPrismRetraction.{u} i
-  have hs : Subcomplex.range (H.ι ≫ s) ≤ P := by
-    rintro ⟨⟨d⟩⟩ _ ⟨x, rfl⟩
-    apply (Subcomplex.mem_unionProd_iff H initialEndpoint _).2
-    right
-    have h : (((H.ι ≫ s).app (op ⦋d⦌) x).1) = x.val := by
-      apply stdSimplex.ext
-      intro j
-      exact congrArg Prod.fst (hornPrismSection_app x.val j)
-    rw [h]
-    exact x.property
-  have hr : Subcomplex.range (P.ι ≫ r) ≤ H := by
-    rintro ⟨⟨d⟩⟩ _ ⟨x, rfl⟩
-    exact hornPrismRetraction_mem i x.val x.property
-  have hsr : s ≫ r = 𝟙 _ := by
-    ext ⟨⟨d⟩⟩ : 1
-    apply ConcreteCategory.hom_ext
-    intro x
-    apply stdSimplex.ext
-    intro j
-    change (r.app _ (s.app (op ⦋d⦌) x)) j = x j
-    rw [hornPrismRetraction_app, show ((s.app (op ⦋d⦌) x).1 j, (s.app (op ⦋d⦌) x).2 j) =
-      (x j, 1) from hornPrismSection_app x j, hornFold_apply]
-    exact ite_eq_right (show (1 : Fin 2) ≠ 0 by decide)
-  refine ⟨Arrow.homMk (P.lift (H.ι ≫ s) hs) s rfl,
-    Arrow.homMk (H.lift (P.ι ≫ r) hr) r rfl, ?_⟩
-  apply Arrow.hom_ext
-  · apply (cancel_mono H.ι).1
-    change (P.lift (H.ι ≫ s) hs ≫ H.lift (P.ι ≫ r) hr) ≫ H.ι = 𝟙 _ ≫ H.ι
-    simp [Category.assoc, hsr]
-  · exact hsr
+      ((horn (n + 1) i.castSucc).unionProd initialEndpoint.{u}).ι :=
+  HornPrism.retractArrowOfSection (HornPrism.section_retraction_leftHornFold i)
+    (HornPrism.range_le_unionProd _ _ (HornPrism.section_fst _))
+    (HornPrism.range_retraction_leftHornFold_le i)
 
 /-- The initial-endpoint pushout-products with all monomorphisms detect left
 fibrations (HTT Proposition 2.1.2.6). -/
@@ -602,7 +470,8 @@ theorem isLeftFibration_iff_initialEndpoint_pushoutProduct {X Y : SSet.{u}} (p :
         HasLiftingProperty (f □ initialEndpoint.ι).hom p := by
   constructor
   · intro hp A B f hf
-    exact initialPushoutProduct_lifts_of_prism_lifting (prism_lifts_of_isLeftFibration hp) f
+    exact HornPrism.pushoutProduct_hasLiftingProperty initialEndpoint
+      (prism_lifts_of_isLeftFibration hp) f
   · intro hp n i hi
     obtain ⟨j, rfl⟩ := Fin.eq_castSucc_of_ne_last (ne_of_lt hi)
     let H := horn.{u} (n + 1) j.castSucc
@@ -616,6 +485,6 @@ theorem isLeftFibration_iff_initialPrism {X Y : SSet.{u}} (p : X ⟶ Y) :
     IsLeftFibration p ↔ ∀ m : ℕ, HasLiftingProperty (initialPrism m).ι p :=
   ⟨prism_lifts_of_isLeftFibration, fun h =>
     (isLeftFibration_iff_initialEndpoint_pushoutProduct p).2
-      (fun f => initialPushoutProduct_lifts_of_prism_lifting h f)⟩
+      (fun f => HornPrism.pushoutProduct_hasLiftingProperty initialEndpoint h f)⟩
 
 end HigherToposTheory

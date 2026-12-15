@@ -6,10 +6,9 @@ public import Mathlib.AlgebraicTopology.SimplicialSet.AnodyneExtensions.Inner.Pu
 public import Mathlib.AlgebraicTopology.SimplicialSet.ProdStdSimplex
 public import Mathlib.AlgebraicTopology.SimplicialSet.PushoutProduct
 
+import HigherToposTheory.Chapter2.HornPrismRetracts
 import LeanFormalizations.Quasicategories.InnerAnodyneRestriction
-import Mathlib.AlgebraicTopology.SimplicialSet.CategoryWithFibrations
 import Mathlib.CategoryTheory.LiftingProperties.PushoutProduct
-import Mathlib.CategoryTheory.Monoidal.Closed.Braided
 
 /-!
 
@@ -132,127 +131,52 @@ private theorem innerHornFold_section {n : ℕ} (i j : Fin (n + 1)) :
   split_ifs <;> simp_all
   exact congrArg Fin.val (le_antisymm ‹i ≤ j› ‹j ≤ i›)
 
-private def innerHornPrismSection {n : ℕ} (i : Fin (n + 1)) :
-    (Δ[n] : SSet.{u}) ⟶ Δ[n] ⊗ Δ[2] :=
-  yonedaEquiv.symm (prodStdSimplex.objEquiv.symm (OrderHom.prod .id (innerSectionLevel i)))
+private theorem innerHornFold_eq_or {n : ℕ} (i : Fin (n + 1)) (a : Fin (n + 1) × Fin 3) :
+    innerHornFold i a = a.1 ∨ innerHornFold i a = i := by
+  rw [innerHornFold_apply]
+  split_ifs <;> simp
 
-private theorem innerHornPrismSection_app {n d : ℕ} (i : Fin (n + 1))
-    (x : (Δ[n] : SSet.{u}) _⦋d⦌) (j : Fin (d + 1)) :
-    prodStdSimplex.objEquiv ((innerHornPrismSection i).app _ x) j =
-      (x j, innerSectionLevel i (x j)) :=
-  rfl
-
-private def innerHornPrismRetraction {n : ℕ} (i : Fin (n + 1)) :
-    (Δ[n] ⊗ Δ[2] : SSet.{u}) ⟶ Δ[n] where
-  app d := ↾fun x =>
-    stdSimplex.objMk ((innerHornFold i).comp (prodStdSimplex.objEquiv (n := d.unop.len) x))
-  naturality := by
-    rintro ⟨⟨a⟩⟩ ⟨⟨b⟩⟩ f
-    ext x j
-    rfl
-
-private theorem innerHornPrismRetraction_app {n d : ℕ} (i : Fin (n + 1))
-    (x : (Δ[n] ⊗ Δ[2] : SSet.{u}) _⦋d⦌) (j : Fin (d + 1)) :
-    ((innerHornPrismRetraction i).app _ x) j = innerHornFold i (x.1 j, x.2 j) :=
-  rfl
-
-private theorem innerHornPrismRetraction_mem {n d : ℕ} {i : Fin (n + 1)}
-    (h₀ : 0 < i) (hₙ : i < Fin.last n) (x : (Δ[n] ⊗ Δ[2] : SSet.{u}) _⦋d⦌)
-    (hx : x ∈ ((horn n i).unionProd (horn 2 1)).obj (op ⦋d⦌)) :
-    (innerHornPrismRetraction i).app _ x ∈ (horn n i).obj (op ⦋d⦌) := by
+/-- A simplex of `Λ²₁` misses the vertex `0` or `2` of `Δ²`, so the retraction
+sends it to a simplex missing the vertex `0` or `n` of `Δⁿ`. -/
+private theorem exists_innerHornFold_ne {n : ℕ} {i : Fin (n + 1)} (h₀ : 0 < i)
+    (hₙ : i < Fin.last n) ⦃d : ℕ⦄ (y : (Δ[2] : SSet.{u}) _⦋d⦌)
+    (hy : y ∈ (horn 2 1).obj (op ⦋d⦌)) :
+    ∃ b ≠ i, ∀ a t, innerHornFold i (a, y t) ≠ b := by
   have h₀' : 0 < i.val := h₀
   have hₙ' : i.val < n := hₙ
-  rw [mem_horn_iff_notMem_range]
-  rcases (Subcomplex.mem_unionProd_iff _ _ x).1 hx with h₂ | h₁
-  · obtain ⟨k, hk, hmiss⟩ := (mem_horn_iff_notMem_range x.2 _).1 h₂
-    have hk' : k.val ≠ 1 := fun e => hk (Fin.ext e)
-    have hk₃ := k.isLt
-    have hmiss' (t : Fin (d + 1)) : (x.2 t).val ≠ k.val := fun e => hmiss ⟨t, Fin.ext e⟩
-    by_cases hk₀ : k.val = 0
-    · refine ⟨0, fun e => by have := congrArg Fin.val e; simp at this; omega, ?_⟩
-      rintro ⟨t, ht⟩
-      have ht' := congrArg Fin.val ht
-      have := hmiss' t
-      rw [innerHornPrismRetraction_app, innerHornFold_apply] at ht'
-      dsimp only at ht'
-      split_ifs at ht' <;> simp at ht' <;> omega
-    · refine ⟨Fin.last n, fun e => by have := congrArg Fin.val e; simp at this; omega, ?_⟩
-      rintro ⟨t, ht⟩
-      have ht' := congrArg Fin.val ht
-      have := hmiss' t
-      have := (x.1 t).isLt
-      rw [innerHornPrismRetraction_app, innerHornFold_apply] at ht'
-      dsimp only at ht'
-      split_ifs at ht' <;> simp at ht' <;> omega
-  · obtain ⟨b, hb, hmiss⟩ := (mem_horn_iff_notMem_range x.1 _).1 h₁
-    refine ⟨b, hb, ?_⟩
-    rintro ⟨t, ht⟩
-    rw [innerHornPrismRetraction_app, innerHornFold_apply] at ht
-    dsimp only at ht
-    split_ifs at ht
-    · exact hmiss ⟨t, ht⟩
-    · exact hmiss ⟨t, ht⟩
-    · exact hb ht.symm
+  obtain ⟨k, hk, hmiss⟩ := (mem_horn_iff_notMem_range y _).1 hy
+  have hk' : k.val ≠ 1 := fun e => hk (Fin.ext e)
+  have hk₃ := k.isLt
+  have hmiss' (t : Fin (d + 1)) : (y t).val ≠ k.val := fun e => hmiss ⟨t, Fin.ext e⟩
+  by_cases hk₀ : k.val = 0
+  · refine ⟨0, fun e => by have := congrArg Fin.val e; simp at this; omega, fun a t ht => ?_⟩
+    have ht' := congrArg Fin.val ht
+    have := hmiss' t
+    rw [innerHornFold_apply] at ht'
+    dsimp only at ht'
+    split_ifs at ht' <;> simp at ht' <;> omega
+  · refine ⟨Fin.last n, fun e => by have := congrArg Fin.val e; simp at this; omega,
+      fun a t ht => ?_⟩
+    have ht' := congrArg Fin.val ht
+    have := hmiss' t
+    have := a.isLt
+    rw [innerHornFold_apply] at ht'
+    dsimp only at ht'
+    split_ifs at ht' <;> simp at ht' <;> omega
 
 /-- Every inner horn inclusion `Λⁿᵢ ⊆ Δⁿ` is a retract of the relative inner
 prism inclusion `(Δⁿ × Λ²₁) ∪ (Λⁿᵢ × Δ²) ⊆ Δⁿ × Δ²`, as in the proof of HTT
 Proposition 2.3.2.1. -/
 noncomputable def innerHornPrismRetract {n : ℕ} {i : Fin (n + 1)}
     (h₀ : 0 < i) (hₙ : i < Fin.last n) :
-    RetractArrow (horn n i).ι ((horn n i).unionProd (horn.{u} 2 1)).ι := by
-  let H := horn.{u} n i
-  let P := H.unionProd (horn.{u} 2 1)
-  let s := innerHornPrismSection.{u} i
-  let r := innerHornPrismRetraction.{u} i
-  have hs : Subcomplex.range (H.ι ≫ s) ≤ P := by
-    rintro ⟨⟨d⟩⟩ _ ⟨x, rfl⟩
-    apply (Subcomplex.mem_unionProd_iff H (horn 2 1) _).2
-    right
-    have h : ((H.ι ≫ s).app (op ⦋d⦌) x).1 = x.val := by
-      apply stdSimplex.ext
-      intro j
-      exact congrArg Prod.fst (innerHornPrismSection_app i x.val j)
-    rw [h]
-    exact x.property
-  have hr : Subcomplex.range (P.ι ≫ r) ≤ H := by
-    rintro ⟨⟨d⟩⟩ _ ⟨x, rfl⟩
-    exact innerHornPrismRetraction_mem h₀ hₙ x.val x.property
-  have hsr : s ≫ r = 𝟙 _ := by
-    ext ⟨⟨d⟩⟩ : 1
-    apply ConcreteCategory.hom_ext
-    intro x
-    apply stdSimplex.ext
-    intro j
-    change (r.app _ (s.app (op ⦋d⦌) x)) j = x j
-    rw [innerHornPrismRetraction_app, show ((s.app (op ⦋d⦌) x).1 j, (s.app (op ⦋d⦌) x).2 j) =
-      (x j, innerSectionLevel i (x j)) from innerHornPrismSection_app i x j]
-    exact innerHornFold_section i (x j)
-  refine ⟨Arrow.homMk (P.lift (H.ι ≫ s) hs) s rfl,
-    Arrow.homMk (H.lift (P.ι ≫ r) hr) r rfl, ?_⟩
-  apply Arrow.hom_ext
-  · apply (cancel_mono H.ι).1
-    change (P.lift (H.ι ≫ s) hs ≫ H.lift (P.ι ≫ r) hr) ≫ H.ι = 𝟙 _ ≫ H.ι
-    simp [Category.assoc, hsr]
-  · exact hsr
+    RetractArrow (horn n i).ι ((horn n i).unionProd (horn.{u} 2 1)).ι :=
+  HornPrism.retractArrowOfSection (HornPrism.section_retraction (innerHornFold_section i))
+    (HornPrism.range_le_unionProd _ _ (HornPrism.section_fst _))
+    (HornPrism.range_retraction_le _ (innerHornFold_eq_or i) (exists_innerHornFold_ne h₀ hₙ))
 
 private theorem innerAnodyneExtensions_horn_two_one :
     innerAnodyneExtensions (horn.{u} 2 1).ι :=
   innerAnodyneExtensions.horn_ι (by decide) (by decide)
-
-/-- Lifting against all inner prisms gives lifting against all relative inner
-prisms, through the pullback-hom adjunction. -/
-private theorem pushoutProduct_lifts_of_innerPrism_lifts {X Y : SSet.{u}} {p : X ⟶ Y}
-    (hp : ∀ m : ℕ, HasLiftingProperty (innerPrism.{u} m).ι p)
-    {A B : SSet.{u}} (f : A ⟶ B) [Mono f] :
-    HasLiftingProperty (f □ (horn.{u} 2 1).ι).hom p := by
-  rw [Arrow.PushoutProduct.hasLiftingProperty_mk_iff']
-  have hq : (monomorphisms SSet.{u}).rlp ((op (Arrow.mk (horn.{u} 2 1).ι)) ⋔ Arrow.mk p).hom := by
-    rw [SSet.rlp_monomorphisms]
-    rintro _ _ _ ⟨m⟩
-    rw [← Arrow.PushoutProduct.hasLiftingProperty_mk_iff']
-    exact (HasLiftingProperty.iff_of_arrow_iso_left
-      (Subcomplex.unionProd.ιIso (boundary m) (horn 2 1)) p).1 (hp m)
-  exact hq f (monomorphisms.infer_property f)
 
 /-- The pushout-products of all monomorphisms with `Λ²₁ ⊆ Δ²` detect inner
 fibrations (HTT Proposition 2.3.2.1, classes `A₁` and `A₃`). -/
@@ -283,7 +207,7 @@ theorem innerFibration_iff_innerPrism {X Y : SSet.{u}} (p : X ⟶ Y) :
       innerAnodyneExtensions_horn_two_one p (mem_innerFibrations p)
   · intro hp
     exact (innerFibration_iff_innerHorn_pushoutProduct p).2
-      (fun f _ => pushoutProduct_lifts_of_innerPrism_lifts hp f)
+      (fun f _ => HornPrism.pushoutProduct_hasLiftingProperty (horn 2 1) hp f)
 
 /-- The inner fibrations are the right orthogonal of the inner prism
 inclusions (HTT Proposition 2.3.2.1). -/

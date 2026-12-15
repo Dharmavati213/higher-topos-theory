@@ -110,6 +110,7 @@ public import HigherToposTheory.Chapter2.OneSidedFibrationDuality
 public import HigherToposTheory.Chapter2.SimplicialFactorizations
 public import HigherToposTheory.Chapter2.GrothendieckGroupoids
 public import HigherToposTheory.Chapter2.LeftFibrationEquivalences
+public import HigherToposTheory.Chapter2.HornPrismRetracts
 public import HigherToposTheory.Chapter2.LeftAnodynePrism
 public import HigherToposTheory.Chapter2.HomotopyExtensionLifting
 public import HigherToposTheory.Chapter2.SectionHomotopies
