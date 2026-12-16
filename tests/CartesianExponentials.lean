@@ -1,0 +1,146 @@
+import HigherToposTheory
+
+/-! HTT Proposition 3.1.2.1 through the public import. Run with
+`lake env lean -DwarningAsError=true tests/CartesianExponentials.lean` after building the Book.
+
+Take `K = Δ¹` and the edge `η` of `(Δ¹)^{Δ¹}` transposed from the projection `Δ¹ × Δ¹ ⟶ Δ¹` onto
+the second factor, the natural transformation from the constant functor at `0` to the constant
+functor at `1`. Its value at each vertex is the nondegenerate edge of `Δ¹`. Over the identity of
+`Δ¹` that edge is Cartesian, so `η` is Cartesian for the exponential of the identity. Over the
+point `Δ¹ ⟶ Δ⁰` it is not, so `η` is not Cartesian for the exponential of `Δ¹ ⟶ Δ⁰`. The edge
+transposed from the first projection, the identity transformation of the identity functor, takes
+degenerate values and is Cartesian over the point. -/
+
+open CategoryTheory Limits MonoidalCategory CartesianMonoidalCategory MonoidalClosed
+  MorphismProperty HigherToposTheory HigherToposTheory.MarkedSSet SSet
+open scoped Simplicial
+
+universe u
+
+namespace CartesianExponentialsTests
+
+noncomputable section
+
+-- The nondegenerate edge of `Δ¹` is not Cartesian for `Δ¹ ⟶ Δ⁰`: it is not an equivalence. This
+-- repeats the private `not_isCartesianEdge_toPoint` of
+-- `HigherToposTheory.Chapter3.MarkedCartesianFibrations`.
+private theorem not_isCartesianEdge_id_toPoint :
+    ¬ IsCartesianEdge (stdSimplex.isTerminalObj₀.from (Δ[1] : SSet.{u})) (𝟙 (Δ[1] : SSet.{u})) := by
+  intro h
+  let f := Edge.mk' (SSet.yonedaEquiv (𝟙 (Δ[1] : SSet.{u})))
+  have hf : SSet.yonedaEquiv.symm f.edge = 𝟙 (Δ[1] : SSet.{u}) := Equiv.symm_apply_apply _ _
+  rw [← hf, isCartesianEdge_iff_isIso_homMk_of_isTerminal _ stdSimplex.isTerminalObj₀] at h
+  obtain ⟨I⟩ := (isIso_homMk_iff_nonempty_invStruct f).1 h
+  have hs : I.inv.edge 0 = 1 := congrArg (fun z : (Δ[1] : SSet.{u}) _⦋0⦌ ↦ z 0) I.inv.src_eq
+  have ht : I.inv.edge 1 = 0 := congrArg (fun z : (Δ[1] : SSet.{u}) _⦋0⦌ ↦ z 0) I.inv.tgt_eq
+  have le : I.inv.edge 0 ≤ I.inv.edge 1 :=
+    stdSimplex.monotone_apply I.inv.edge (by decide : (0 : Fin 2) ≤ 1)
+  rw [hs, ht] at le
+  exact absurd le (by decide)
+
+/-- The edge `η` of `(Δ¹)^{Δ¹}` from the constant functor at `0` to the constant functor at `1`. -/
+abbrev η : (Δ[1] : SSet.{u}) ⟶ (ihom (Δ[1] : SSet.{u})).obj Δ[1] :=
+  curry (snd _ _)
+
+/-- The identity transformation of the identity functor of `Δ¹`. -/
+abbrev ι₁ : (Δ[1] : SSet.{u}) ⟶ (ihom (Δ[1] : SSet.{u})).obj Δ[1] :=
+  curry (fst _ _)
+
+theorem η_evalAtVertex (k : (Δ[1] : SSet.{u}) _⦋0⦌) : η ≫ evalAtVertex k Δ[1] = 𝟙 _ := by
+  rw [comp_evalAtVertex, uncurry_curry, lift_snd]
+
+theorem ι₁_evalAtVertex (k : (Δ[1] : SSet.{u}) _⦋0⦌) :
+    ι₁ ≫ evalAtVertex k Δ[1] = SSet.const k := by
+  rw [comp_evalAtVertex, uncurry_curry, lift_fst]
+
+/-! ### Part (1) -/
+
+example {X S : SSet.{u}} {p : X ⟶ S} (hp : IsCartesianFibration p) (K : SSet.{u}) :
+    IsCartesianFibration ((ihom K).map p) :=
+  isCartesianFibration_ihom_map hp K
+
+-- The functor simplicial set of Notation 1.2.7.2 is the internal hom.
+example {X S : SSet.{u}} {p : X ⟶ S} (hp : IsCartesianFibration p) (K : SSet.{u}) :
+    IsCartesianFibration (X := functorSimplicialSet K X) (S := functorSimplicialSet K S)
+      ((ihom K).map p) :=
+  isCartesianFibration_ihom_map hp K
+
+-- `K = ∂Δ¹` and the Cartesian fibration `Δ¹ ⟶ Δ⁰`.
+example : IsCartesianFibration
+    ((ihom (∂Δ[1] : SSet.{u})).map (stdSimplex.isTerminalObj₀.from (Δ[1] : SSet.{u}))) :=
+  isCartesianFibration_ihom_map (isCartesianFibration_toPoint _) _
+
+-- `K = Δ¹` and the identity of `Δ¹`.
+example : IsCartesianFibration ((ihom (Δ[1] : SSet.{u})).map (𝟙 (Δ[1] : SSet.{u}))) :=
+  isCartesianFibration_ihom_map (isCartesianFibration_of_isIso _) _
+
+/-! ### Part (2) -/
+
+example {X S : SSet.{u}} {p : X ⟶ S} (hp : IsCartesianFibration p) (K : SSet.{u})
+    (e : (Δ[1] : SSet.{u}) ⟶ (ihom K).obj X) :
+    IsCartesianEdge ((ihom K).map p) e ↔ ∀ k : K _⦋0⦌, IsCartesianEdge p (e ≫ evalAtVertex k X) :=
+  isCartesianEdge_ihom_map_iff hp K e
+
+-- Positive: over the identity of `Δ¹`, the value of `η` at each vertex is Cartesian.
+example : IsCartesianEdge ((ihom (Δ[1] : SSet.{u})).map (𝟙 (Δ[1] : SSet.{u}))) η :=
+  (isCartesianEdge_ihom_map_iff (isCartesianFibration_of_isIso _) _ η).2 fun k ↦ by
+    rw [η_evalAtVertex]
+    exact isCartesianEdge_of_isIso _ _
+
+-- Negative: over the point, the value of `η` at a vertex is the nondegenerate edge of `Δ¹`,
+-- which is not Cartesian.
+example : ¬ IsCartesianEdge
+    ((ihom (Δ[1] : SSet.{u})).map (stdSimplex.isTerminalObj₀.from (Δ[1] : SSet.{u}))) η := by
+  rw [isCartesianEdge_ihom_map_iff (isCartesianFibration_toPoint _)]
+  intro h
+  have h₀ := h (stdSimplex.obj₀Equiv.symm 0)
+  rw [η_evalAtVertex] at h₀
+  exact not_isCartesianEdge_id_toPoint h₀
+
+-- Positive over the point: the values of `ι₁` are degenerate.
+example : IsCartesianEdge
+    ((ihom (Δ[1] : SSet.{u})).map (stdSimplex.isTerminalObj₀.from (Δ[1] : SSet.{u}))) ι₁ :=
+  (isCartesianEdge_ihom_map_iff (isCartesianFibration_toPoint _) _ ι₁).2 fun k ↦ by
+    rw [ι₁_evalAtVertex]
+    exact (isCartesianFibration_toPoint _).isCartesianEdge_const k
+
+/-! ### The marked simplicial sets -/
+
+-- `(X♮)^{K♭} = (Xᴷ)♮`.
+example {X S : SSet.{u}} {p : X ⟶ S} (hp : IsCartesianFibration p) (K : SSet.{u}) :
+    flatExp K (natural p hp) = natural ((ihom K).map p) (isCartesianFibration_ihom_map hp K) :=
+  flatExp_natural hp K
+
+-- The underlying simplicial set of `Y^{K♭}` is all of `Yᴷ`.
+example (K : SSet.{u}) (Y : MarkedSSet.{u}) : ihomSubcomplex (flat.obj K) Y = ⊤ :=
+  ihomSubcomplex_flat_eq_top K Y
+
+example (K : SSet.{u}) (Y : MarkedSSet.{u}) :
+    (ihom (flat.obj K)).obj Y ≅ flatExp K Y :=
+  ihomFlatIso K Y
+
+-- An edge of `(Δ¹)^{Δ¹}` is marked in `(Δ¹)♭^{(Δ¹)♭}` only when its values are degenerate:
+-- `η` is not marked.
+example : η ∉ (flatExp (Δ[1] : SSet.{u}) (flat.obj Δ[1])).marked := by
+  rw [mem_flatExp_marked_iff]
+  intro h
+  obtain ⟨x, hx⟩ := h (stdSimplex.obj₀Equiv.symm 0)
+  rw [η_evalAtVertex] at hx
+  have h₀ := congrArg (fun f : (Δ[1] : SSet.{u}) ⟶ Δ[1] ↦ SSet.yonedaEquiv f 0) hx
+  have h₁ := congrArg (fun f : (Δ[1] : SSet.{u}) ⟶ Δ[1] ↦ SSet.yonedaEquiv f 1) hx
+  have h₀₁ : SSet.yonedaEquiv (SSet.const x : (Δ[1] : SSet.{u}) ⟶ Δ[1]) 0 =
+      SSet.yonedaEquiv (SSet.const x : (Δ[1] : SSet.{u}) ⟶ Δ[1]) 1 := rfl
+  exact absurd (h₀.symm.trans (h₀₁.trans h₁)) (by decide)
+
+-- Exponentials preserve the right lifting property against marked anodyne maps.
+example (Z : MarkedSSet.{u}) {Y Y' : MarkedSSet.{u}} {q : Y ⟶ Y'} (hq : markedAnodyne.rlp q) :
+    markedAnodyne.rlp ((ihom Z).map q) :=
+  rlp_markedAnodyne_ihom_map Z hq
+
+-- `(S♯)^{K♭}` is `(Sᴷ)♯`.
+example (K S : SSet.{u}) : (flatExpSharpIso K S).hom.hom = 𝟙 _ :=
+  rfl
+
+end
+
+end CartesianExponentialsTests
