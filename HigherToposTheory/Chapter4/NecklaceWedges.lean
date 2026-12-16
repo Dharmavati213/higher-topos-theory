@@ -8,13 +8,14 @@ public import HigherToposTheory.Chapter4.Necklaces
 This module concatenates necklaces and builds the wedge functor on the categories of necklaces in
 a simplicial set. It is unit C (U2a) of the Dugger–Spivak route to HTT Proposition 2.2.4.1 (hub
 issue #1903, tracker hub issue #1871) and is not a statement of HTT. Dugger and Spivak,
-*Rigidification of quasi-categories* (arXiv:0910.0814), Corollary 4.4, describe the simplices of
-the mapping space `C[K](a, b)` of the rigidification of `K` by necklaces in `K` from `a` to `b`,
-up to an equivalence relation: a colimit over the necklaces in `K`. Composition in that
-description joins a necklace from `a` to `b` and a necklace from `b` to `c` at `b`, which is the
-wedge functor constructed here. Like `HigherToposTheory.Chapter4.Necklaces`, the module is
-Book-local and is a candidate for moving to lean-formalizations together with
-`DoublyPointedSSet`.
+*Rigidification of quasi-categories* (arXiv:0910.0814), build a simplicial category from the
+necklaces in `K`: its mapping space from `a` to `b` is a colimit over the necklaces in `K` from
+`a` to `b`, and its composition (their (4.2)) joins a necklace from `a` to `b` and a necklace
+from `b` to `c` at `b`. That join is the wedge functor constructed here. Their Proposition 4.3
+identifies this simplicial category with the rigidification `C[K]`, and their Corollary 4.4
+interprets the isomorphism as a description of the simplices of `C[K](a, b)` by necklaces in `K`.
+Like `HigherToposTheory.Chapter4.Necklaces`, the module is Book-local and is a candidate for
+moving to lean-formalizations together with `DoublyPointedSSet`.
 
 ## The necklace of a concatenation
 
@@ -39,11 +40,11 @@ their pushout (`NecklaceShape.isPushout_wedge`).
 
 The maps of simplicial sets in this module are stated between the simplicial sets
 `(necklaceShape T).toSSet`, which are the necklaces `necklace T` by definition. In this form they
-compose with the maps of doubly pointed necklaces. The simp lemmas `necklaceShape_toSSet`,
-`necklaceShape_src` and `necklaceShape_tgt` of `HigherToposTheory.Chapter4.Necklaces` would
-rewrite only some of these objects to `necklace T`, and the composites would then no longer match
-the lemmas here. This module erases them from the simp set, and files that use `simp` on such
-composites should do the same.
+compose with the maps of doubly pointed necklaces. The lemmas `necklaceShape_toSSet`,
+`necklaceShape_src` and `necklaceShape_tgt` of `HigherToposTheory.Chapter4.Necklaces`, which
+unfold these objects, are not simp lemmas, so `simp` keeps the composites in this form. Since
+`necklaceShape` is implicit-reducible, `simp` still matches these objects with `necklace T` in
+implicit arguments.
 
 ## The wedge of maps
 
@@ -58,10 +59,12 @@ determined by their restrictions (`NecklaceShape.wedge_ext`), and the wedge is n
 ## Units and associativity
 
 `NecklaceShape.nilPoint K a` is the empty necklace at the vertex `a`. The inclusions of `T` into
-`∅ ∨ T` and `T ∨ ∅` are cobase changes of the isomorphism of `Δ[0]` onto the empty necklace, so
-they are isomorphisms. Their inverses are the unitors `NecklaceShape.nilWedgeIso` and
+`nil ∨ T` and `T ∨ nil` are cobase changes of the isomorphism of `Δ[0]` onto the empty necklace
+`nil`, so they are isomorphisms. Their inverses are the unitors `NecklaceShape.nilWedgeIso` and
 `NecklaceShape.wedgeNilIso`. The associator `NecklaceShape.wedgeAssocIso` is the identity on each
-of the three parts. All three are natural and compatible with `wedgeDesc`.
+of the three parts. All three are natural and compatible with `wedgeDesc`, and they satisfy the
+triangle identity (`NecklaceShape.wedgeAssocIso_triangle`) and the pentagon identity
+(`NecklaceShape.wedgeAssocIso_pentagon`).
 
 ## The wedge functor
 
@@ -69,8 +72,11 @@ Write `Nec(K, a, b)` for the category `ShapedOver necklaceShape (K, a, b)` of ne
 from `a` to `b`. `necklaceWedgeFunctor K a b c : Nec(K, a, b) × Nec(K, b, c) ⥤ Nec(K, a, c)`
 wedges necklaces and maps of necklaces over `K`. With the unit `necklaceWedgeUnit K a`, it has
 the unitors `necklaceWedgeLeftUnitor` and `necklaceWedgeRightUnitor` and the associator
-`necklaceWedgeAssociator`, as natural isomorphisms. The triangle and pentagon identities are not
-proved here.
+`necklaceWedgeAssociator`, as natural isomorphisms. Their components are the unitors and the
+associator of shapes (`necklaceWedgeLeftUnitor_hom_app_hom_left` and its companions), so
+`ShapedOver.hom_ext` reduces their triangle and pentagon identities to those of shapes. A map
+`φ : K ⟶ K'` commutes with the wedge functors up to the isomorphism `necklaceWedgeFunctorMapIso`,
+whose components are identities of shapes.
 -/
 
 public section
@@ -207,7 +213,7 @@ theorem necklaceAppendInr_ι (L L' : List ℕ) :
 /-- The first part starts at the first vertex of the necklace of `L ++ L'`. -/
 @[simp]
 theorem necklaceAppendInl_app_src (L L' : List ℕ) :
-    (necklaceAppendInl.{u} L L').app (op ⦋0⦌) (necklaceSubcomplexSrc L) =
+    dsimp% (necklaceAppendInl.{u} L L').app (op ⦋0⦌) (necklaceSubcomplexSrc L) =
       necklaceSubcomplexSrc (L ++ L') := by
   apply Subtype.ext
   apply stdSimplex.obj₀Equiv.injective
@@ -216,7 +222,7 @@ theorem necklaceAppendInl_app_src (L L' : List ℕ) :
 /-- The second part ends at the last vertex of the necklace of `L ++ L'`. -/
 @[simp]
 theorem necklaceAppendInr_app_tgt (L L' : List ℕ) :
-    (necklaceAppendInr.{u} L L').app (op ⦋0⦌) (necklaceSubcomplexTgt L') =
+    dsimp% (necklaceAppendInr.{u} L L').app (op ⦋0⦌) (necklaceSubcomplexTgt L') =
       necklaceSubcomplexTgt (L ++ L') := by
   apply Subtype.ext
   change (stdSimplex.map (subinterval (n := (L ++ L').sum) L.sum L'.sum (by simp))).app (op ⦋0⦌)
@@ -230,7 +236,7 @@ theorem necklaceAppendInr_app_tgt (L L' : List ℕ) :
 the second part. -/
 @[simp]
 theorem necklaceAppendInl_app_tgt (L L' : List ℕ) :
-    (necklaceAppendInl.{u} L L').app (op ⦋0⦌) (necklaceSubcomplexTgt L) =
+    dsimp% (necklaceAppendInl.{u} L L').app (op ⦋0⦌) (necklaceSubcomplexTgt L) =
       (necklaceAppendInr L L').app (op ⦋0⦌) (necklaceSubcomplexSrc L') := by
   apply Subtype.ext
   change (stdSimplex.map (subinterval (n := (L ++ L').sum) 0 L.sum (by simp))).app (op ⦋0⦌)
@@ -241,20 +247,6 @@ theorem necklaceAppendInl_app_tgt (L L' : List ℕ) :
   congr 1
   ext
   simp
-
-@[reassoc]
-private theorem const_necklaceSubcomplexSrc_ι (L : List ℕ) :
-    (SSet.const (necklaceSubcomplexSrc L) : (Δ[0] : SSet.{u}) ⟶ _) ≫ (necklaceSubcomplex L).ι =
-      stdSimplex.map (subinterval (n := L.sum) 0 0 (by omega)) := by
-  rw [SSet.const_comp, stdSimplex_map_subinterval_zero]
-  rfl
-
-@[reassoc]
-private theorem const_necklaceSubcomplexTgt_ι (L : List ℕ) :
-    (SSet.const (necklaceSubcomplexTgt L) : (Δ[0] : SSet.{u}) ⟶ _) ≫ (necklaceSubcomplex L).ι =
-      stdSimplex.map (subinterval (n := L.sum) L.sum 0 (by omega)) := by
-  rw [SSet.const_comp, stdSimplex_map_subinterval_zero]
-  rfl
 
 /-- **Necklaces of concatenations are wedges** (HHR Definition 6.1). The necklace of `L ++ L'`
 is the pushout of the necklaces of `L` and `L'`, glued along the last vertex of the first and
@@ -340,10 +332,6 @@ theorem cons_eq_append (n : ℕ) (hn : 0 < n) (T : NecklaceShape.{u}) :
 The maps below are stated between the simplicial sets `(necklaceShape T).toSSet`, which are the
 necklaces `necklace T`, so that they compose with the maps of doubly pointed necklaces. -/
 
--- Maps of doubly pointed necklaces have the objects `(necklaceShape T).toSSet`. Rewriting them to
--- `necklace T` would separate composites from the lemmas below.
-attribute [-simp] necklaceShape_toSSet necklaceShape_src necklaceShape_tgt
-
 variable (T T' : NecklaceShape.{u})
 
 /-- The inclusion of the first part `T` into the wedge `T ∨ T'`. -/
@@ -377,10 +365,6 @@ theorem isPushout_wedge :
     IsPushout (SSet.const (necklaceShape T).tgt : (Δ[0] : SSet.{u}) ⟶ (necklaceShape T).toSSet)
       (SSet.const (necklaceShape T').src) (wedgeInl T T') (wedgeInr T T') :=
   isPushout_necklaceSubcomplex_append _ _
-
-private theorem comp_app_apply {X Y Z : SSet.{u}} (f : X ⟶ Y) (g : Y ⟶ Z) (x : X _⦋0⦌) :
-    (f ≫ g).app (op ⦋0⦌) x = g.app (op ⦋0⦌) (f.app (op ⦋0⦌) x) :=
-  rfl
 
 variable {T T'}
 
@@ -416,14 +400,14 @@ theorem wedgeDescHom_app_src {X : SSet.{u}} (f : (necklaceShape T).toSSet ⟶ X)
     (h : f.app (op ⦋0⦌) (necklaceShape T).tgt = g.app (op ⦋0⦌) (necklaceShape T').src) :
     (wedgeDescHom f g h).app (op ⦋0⦌) (necklaceShape (T.append T')).src =
       f.app (op ⦋0⦌) (necklaceShape T).src := by
-  rw [← wedgeInl_app_src, ← comp_app_apply, wedgeInl_wedgeDescHom]
+  rw [← wedgeInl_app_src, ← NatTrans.comp_app_apply, wedgeInl_wedgeDescHom]
 
 theorem wedgeDescHom_app_tgt {X : SSet.{u}} (f : (necklaceShape T).toSSet ⟶ X)
     (g : (necklaceShape T').toSSet ⟶ X)
     (h : f.app (op ⦋0⦌) (necklaceShape T).tgt = g.app (op ⦋0⦌) (necklaceShape T').src) :
     (wedgeDescHom f g h).app (op ⦋0⦌) (necklaceShape (T.append T')).tgt =
       g.app (op ⦋0⦌) (necklaceShape T').tgt := by
-  rw [← wedgeInr_app_tgt, ← comp_app_apply, wedgeInr_wedgeDescHom]
+  rw [← wedgeInr_app_tgt, ← NatTrans.comp_app_apply, wedgeInr_wedgeDescHom]
 
 /-! ### The wedge of doubly pointed maps -/
 
@@ -484,35 +468,29 @@ section Map
 
 variable {T₁ T₂ T₃ T₁' T₂' T₃' : NecklaceShape.{u}}
 
-/-- Maps of necklaces followed by the wedge inclusions agree on the joint. -/
-theorem wedgeInl_app_tgt_comp (u : necklaceShape T₁ ⟶ necklaceShape T₂)
-    (v : necklaceShape T₁' ⟶ necklaceShape T₂') :
-    (u.hom ≫ wedgeInl T₂ T₂').app (op ⦋0⦌) (necklaceShape T₁).tgt =
-      (v.hom ≫ wedgeInr T₂ T₂').app (op ⦋0⦌) (necklaceShape T₁').src := by
-  rw [comp_app_apply, comp_app_apply, u.map_tgt, v.map_src, wedgeInl_app_tgt]
-
 /-- **The wedge of maps of necklaces.** Doubly pointed maps `u : T₁ ⟶ T₂` and `v : T₁' ⟶ T₂'`
 induce `u ∨ v : T₁ ∨ T₁' ⟶ T₂ ∨ T₂'`, which is `u` on the first part and `v` on the second. -/
 @[expose] def wedgeMap (u : necklaceShape T₁ ⟶ necklaceShape T₂)
     (v : necklaceShape T₁' ⟶ necklaceShape T₂') :
     necklaceShape (T₁.append T₁') ⟶ necklaceShape (T₂.append T₂') :=
   DoublyPointedSSet.homMk
-    (wedgeDescHom (u.hom ≫ wedgeInl T₂ T₂') (v.hom ≫ wedgeInr T₂ T₂')
-      (wedgeInl_app_tgt_comp u v))
-    (by rw [wedgeDescHom_app_src, comp_app_apply, u.map_src, wedgeInl_app_src])
-    (by rw [wedgeDescHom_app_tgt, comp_app_apply, v.map_tgt, wedgeInr_app_tgt])
+    (wedgeDescHom (u.hom ≫ wedgeInl T₂ T₂') (v.hom ≫ wedgeInr T₂ T₂') (by
+      rw [NatTrans.comp_app_apply, NatTrans.comp_app_apply, u.map_tgt, v.map_src,
+        wedgeInl_app_tgt]))
+    (by rw [wedgeDescHom_app_src, NatTrans.comp_app_apply, u.map_src, wedgeInl_app_src])
+    (by rw [wedgeDescHom_app_tgt, NatTrans.comp_app_apply, v.map_tgt, wedgeInr_app_tgt])
 
 @[reassoc (attr := simp)]
 theorem wedgeInl_wedgeMap_hom (u : necklaceShape T₁ ⟶ necklaceShape T₂)
     (v : necklaceShape T₁' ⟶ necklaceShape T₂') :
-    wedgeInl T₁ T₁' ≫ (wedgeMap u v).hom = u.hom ≫ wedgeInl T₂ T₂' :=
-  wedgeInl_wedgeDescHom _ _ (wedgeInl_app_tgt_comp u v)
+    wedgeInl T₁ T₁' ≫ (wedgeMap u v).hom = u.hom ≫ wedgeInl T₂ T₂' := by
+  rw [wedgeMap, DoublyPointedSSet.homMk_hom, wedgeInl_wedgeDescHom]
 
 @[reassoc (attr := simp)]
 theorem wedgeInr_wedgeMap_hom (u : necklaceShape T₁ ⟶ necklaceShape T₂)
     (v : necklaceShape T₁' ⟶ necklaceShape T₂') :
-    wedgeInr T₁ T₁' ≫ (wedgeMap u v).hom = v.hom ≫ wedgeInr T₂ T₂' :=
-  wedgeInr_wedgeDescHom _ _ (wedgeInl_app_tgt_comp u v)
+    wedgeInr T₁ T₁' ≫ (wedgeMap u v).hom = v.hom ≫ wedgeInr T₂ T₂' := by
+  rw [wedgeMap, DoublyPointedSSet.homMk_hom, wedgeInr_wedgeDescHom]
 
 @[simp]
 theorem wedgeMap_id (T T' : NecklaceShape.{u}) :
@@ -603,6 +581,20 @@ theorem wedgeNilIso_inv_hom (T : NecklaceShape.{u}) : (wedgeNilIso T).inv.hom = 
   unfold wedgeNilIso
   rfl
 
+/-- The left unitor is the inverse of the inclusion of `T` into `nil ∨ T`. -/
+@[reassoc (attr := simp)]
+theorem wedgeInr_nilWedgeIso_hom (T : NecklaceShape.{u}) :
+    wedgeInr nil T ≫ (nilWedgeIso T).hom.hom = 𝟙 _ := by
+  rw [← nilWedgeIso_inv_hom, ← DoublyPointedSSet.comp_hom, Iso.inv_hom_id,
+    DoublyPointedSSet.id_hom]
+
+/-- The right unitor is the inverse of the inclusion of `T` into `T ∨ nil`. -/
+@[reassoc (attr := simp)]
+theorem wedgeInl_wedgeNilIso_hom (T : NecklaceShape.{u}) :
+    wedgeInl T nil ≫ (wedgeNilIso T).hom.hom = 𝟙 _ := by
+  rw [← wedgeNilIso_inv_hom, ← DoublyPointedSSet.comp_hom, Iso.inv_hom_id,
+    DoublyPointedSSet.id_hom]
+
 /-- The left unitor identifies `nilPoint K a ∨ f` with `f`. -/
 theorem nilWedgeIso_hom_comp {K : SSet.{u}} {a b : K _⦋0⦌} (f : necklaceShape T ⟶ ⟨K, a, b⟩) :
     (nilWedgeIso T).hom ≫ f = wedgeDesc (nilPoint K a) f := by
@@ -659,27 +651,29 @@ theorem wedge_hom_ext₃' {X : SSet.{u}}
 private def assocHomInner :
     (necklaceShape (T₁.append T₂)).toSSet ⟶ (necklaceShape (T₁.append (T₂.append T₃))).toSSet :=
   wedgeDescHom (wedgeInl T₁ (T₂.append T₃)) (wedgeInl T₂ T₃ ≫ wedgeInr T₁ (T₂.append T₃)) (by
-    rw [comp_app_apply, wedgeInl_app_src, wedgeInl_app_tgt])
+    rw [NatTrans.comp_app_apply, wedgeInl_app_src, wedgeInl_app_tgt])
 
 /-- The map `(T₁ ∨ T₂) ∨ T₃ ⟶ T₁ ∨ (T₂ ∨ T₃)` of simplicial sets. -/
 private def assocHom :
     (necklaceShape ((T₁.append T₂).append T₃)).toSSet ⟶
       (necklaceShape (T₁.append (T₂.append T₃))).toSSet :=
   wedgeDescHom (assocHomInner T₁ T₂ T₃) (wedgeInr T₂ T₃ ≫ wedgeInr T₁ (T₂.append T₃)) (by
-    rw [assocHomInner, wedgeDescHom_app_tgt, comp_app_apply, comp_app_apply, wedgeInl_app_tgt])
+    rw [assocHomInner, wedgeDescHom_app_tgt, NatTrans.comp_app_apply, NatTrans.comp_app_apply,
+      wedgeInl_app_tgt])
 
 /-- The inclusion of `T₂ ∨ T₃` into `(T₁ ∨ T₂) ∨ T₃`. -/
 private def assocInvInner :
     (necklaceShape (T₂.append T₃)).toSSet ⟶ (necklaceShape ((T₁.append T₂).append T₃)).toSSet :=
   wedgeDescHom (wedgeInr T₁ T₂ ≫ wedgeInl (T₁.append T₂) T₃) (wedgeInr (T₁.append T₂) T₃) (by
-    rw [comp_app_apply, wedgeInr_app_tgt, wedgeInl_app_tgt])
+    rw [NatTrans.comp_app_apply, wedgeInr_app_tgt, wedgeInl_app_tgt])
 
 /-- The map `T₁ ∨ (T₂ ∨ T₃) ⟶ (T₁ ∨ T₂) ∨ T₃` of simplicial sets. -/
 private def assocInv :
     (necklaceShape (T₁.append (T₂.append T₃))).toSSet ⟶
       (necklaceShape ((T₁.append T₂).append T₃)).toSSet :=
   wedgeDescHom (wedgeInl T₁ T₂ ≫ wedgeInl (T₁.append T₂) T₃) (assocInvInner T₁ T₂ T₃) (by
-    rw [assocInvInner, wedgeDescHom_app_src, comp_app_apply, comp_app_apply, wedgeInl_app_tgt])
+    rw [assocInvInner, wedgeDescHom_app_src, NatTrans.comp_app_apply, NatTrans.comp_app_apply,
+      wedgeInl_app_tgt])
 
 @[reassoc (attr := simp)]
 private theorem wedgeInl_wedgeInl_assocHom :
@@ -720,9 +714,11 @@ def wedgeAssocIso :
   hom := DoublyPointedSSet.homMk (assocHom T₁ T₂ T₃)
     (by rw [assocHom, wedgeDescHom_app_src, assocHomInner, wedgeDescHom_app_src,
       wedgeInl_app_src])
-    (by rw [assocHom, wedgeDescHom_app_tgt, comp_app_apply, wedgeInr_app_tgt, wedgeInr_app_tgt])
+    (by rw [assocHom, wedgeDescHom_app_tgt, NatTrans.comp_app_apply, wedgeInr_app_tgt,
+      wedgeInr_app_tgt])
   inv := DoublyPointedSSet.homMk (assocInv T₁ T₂ T₃)
-    (by rw [assocInv, wedgeDescHom_app_src, comp_app_apply, wedgeInl_app_src, wedgeInl_app_src])
+    (by rw [assocInv, wedgeDescHom_app_src, NatTrans.comp_app_apply, wedgeInl_app_src,
+      wedgeInl_app_src])
     (by rw [assocInv, wedgeDescHom_app_tgt, assocInvInner, wedgeDescHom_app_tgt,
       wedgeInr_app_tgt])
   hom_inv_id := DoublyPointedSSet.hom_ext (wedge_hom_ext₃ _ _ _ (by simp) (by simp) (by simp))
@@ -745,6 +741,49 @@ theorem wedgeInr_wedgeAssocIso_hom :
     wedgeInr _ T₃ ≫ (wedgeAssocIso T₁ T₂ T₃).hom.hom =
       wedgeInr T₂ T₃ ≫ wedgeInr T₁ (T₂.append T₃) :=
   wedgeInr_assocHom T₁ T₂ T₃
+
+@[reassoc (attr := simp)]
+theorem wedgeInl_wedgeAssocIso_inv :
+    wedgeInl T₁ _ ≫ (wedgeAssocIso T₁ T₂ T₃).inv.hom =
+      wedgeInl T₁ T₂ ≫ wedgeInl (T₁.append T₂) T₃ :=
+  wedgeInl_assocInv T₁ T₂ T₃
+
+@[reassoc (attr := simp)]
+theorem wedgeInl_wedgeInr_wedgeAssocIso_inv :
+    wedgeInl T₂ T₃ ≫ wedgeInr T₁ _ ≫ (wedgeAssocIso T₁ T₂ T₃).inv.hom =
+      wedgeInr T₁ T₂ ≫ wedgeInl (T₁.append T₂) T₃ :=
+  wedgeInl_wedgeInr_assocInv T₁ T₂ T₃
+
+@[reassoc (attr := simp)]
+theorem wedgeInr_wedgeInr_wedgeAssocIso_inv :
+    wedgeInr T₂ T₃ ≫ wedgeInr T₁ _ ≫ (wedgeAssocIso T₁ T₂ T₃).inv.hom =
+      wedgeInr (T₁.append T₂) T₃ :=
+  wedgeInr_wedgeInr_assocInv T₁ T₂ T₃
+
+/-- **The pentagon identity** for the wedge of necklaces: the two ways of reassociating
+`((T₁ ∨ T₂) ∨ T₃) ∨ T₄` to `T₁ ∨ (T₂ ∨ (T₃ ∨ T₄))` agree. -/
+theorem wedgeAssocIso_pentagon (T₄ : NecklaceShape.{u}) :
+    wedgeMap (wedgeAssocIso T₁ T₂ T₃).hom (𝟙 (necklaceShape T₄)) ≫
+        (wedgeAssocIso T₁ (T₂.append T₃) T₄).hom ≫
+          wedgeMap (𝟙 (necklaceShape T₁)) (wedgeAssocIso T₂ T₃ T₄).hom =
+      (wedgeAssocIso (T₁.append T₂) T₃ T₄).hom ≫ (wedgeAssocIso T₁ T₂ (T₃.append T₄)).hom := by
+  refine DoublyPointedSSet.hom_ext ?_
+  refine wedge_hom_ext (wedge_hom_ext (wedge_hom_ext ?_ ?_) ?_) ?_ <;> simp
+
+/-- **The triangle identity** for the wedge of necklaces: on `(T₁ ∨ nil) ∨ T₂`, the right unitor
+of `T₁` agrees with the associator followed by the left unitor of `T₂`. -/
+theorem wedgeAssocIso_triangle (T₁ T₂ : NecklaceShape.{u}) :
+    (wedgeAssocIso T₁ nil T₂).hom ≫ wedgeMap (𝟙 (necklaceShape T₁)) (nilWedgeIso T₂).hom =
+      wedgeMap (wedgeNilIso T₁).hom (𝟙 (necklaceShape T₂)) := by
+  -- Both sides are determined by their composites with the inverse of the right-hand side.
+  have hρ : wedgeMap (wedgeNilIso T₁).hom (𝟙 (necklaceShape T₂)) ≫
+      wedgeMap (wedgeNilIso T₁).inv (𝟙 (necklaceShape T₂)) = 𝟙 _ := by
+    rw [← wedgeMap_comp, Iso.hom_inv_id, Category.id_comp, wedgeMap_id]
+  have h : wedgeMap (wedgeNilIso T₁).inv (𝟙 (necklaceShape T₂)) ≫ (wedgeAssocIso T₁ nil T₂).hom ≫
+      wedgeMap (𝟙 (necklaceShape T₁)) (nilWedgeIso T₂).hom = 𝟙 _ :=
+    DoublyPointedSSet.hom_ext (wedge_hom_ext (by simp) (by simp))
+  rw [← Category.id_comp ((wedgeAssocIso T₁ nil T₂).hom ≫ _), ← hρ, Category.assoc, h,
+    Category.comp_id]
 
 variable {T₁ T₂ T₃}
 
@@ -770,8 +809,6 @@ end NecklaceShape
 /-! ### The necklace wedge functor -/
 
 section Functor
-
-attribute [-simp] necklaceShape_toSSet necklaceShape_src necklaceShape_tgt
 
 open NecklaceShape
 
@@ -880,6 +917,67 @@ theorem necklaceWedgeAssociator_hom_app_hom_left {a b c d : K _⦋0⦌}
       (wedgeAssocIso x.1.1.shape x.1.2.shape x.2.shape).hom := by
   unfold necklaceWedgeAssociator
   rfl
+
+@[simp]
+theorem necklaceWedgeLeftUnitor_inv_app_hom_left {a b : K _⦋0⦌}
+    (y : ShapedOver necklaceShape ⟨K, a, b⟩) :
+    ((necklaceWedgeLeftUnitor K a b).inv.app y).hom.left = (nilWedgeIso y.shape).inv := by
+  unfold necklaceWedgeLeftUnitor
+  rfl
+
+@[simp]
+theorem necklaceWedgeRightUnitor_inv_app_hom_left {a b : K _⦋0⦌}
+    (x : ShapedOver necklaceShape ⟨K, a, b⟩) :
+    ((necklaceWedgeRightUnitor K a b).inv.app x).hom.left = (wedgeNilIso x.shape).inv := by
+  unfold necklaceWedgeRightUnitor
+  rfl
+
+@[simp]
+theorem necklaceWedgeAssociator_inv_app_hom_left {a b c d : K _⦋0⦌}
+    (x : (ShapedOver necklaceShape ⟨K, a, b⟩ × ShapedOver necklaceShape ⟨K, b, c⟩) ×
+      ShapedOver necklaceShape ⟨K, c, d⟩) :
+    ((necklaceWedgeAssociator K a b c d).inv.app x).hom.left =
+      (wedgeAssocIso x.1.1.shape x.1.2.shape x.2.shape).inv := by
+  unfold necklaceWedgeAssociator
+  rfl
+
+section Naturality
+
+variable {K' : SSet.{u}} (φ : K ⟶ K') {a b c : K _⦋0⦌} {a' b' c' : K' _⦋0⦌}
+  (ha : φ.app _ a = a') (hb : φ.app _ b = b') (hc : φ.app _ c = c')
+
+/-- **The necklace wedge functor is natural in `K`.** A map `φ : K ⟶ K'` sending `a`, `b` and
+`c` to `a'`, `b'` and `c'` commutes with the wedge functors up to isomorphism, along the functors
+`ShapedOver.map` that compose necklaces in `K` with `φ`. The components are identities of
+shapes. -/
+def necklaceWedgeFunctorMapIso :
+    (ShapedOver.map necklaceShape (DoublyPointedSSet.homMk φ ha hb)).prod
+          (ShapedOver.map necklaceShape (DoublyPointedSSet.homMk φ hb hc)) ⋙
+        necklaceWedgeFunctor K' a' b' c' ≅
+      necklaceWedgeFunctor K a b c ⋙
+        ShapedOver.map necklaceShape (DoublyPointedSSet.homMk φ ha hc) :=
+  NatIso.ofComponents (fun x ↦ shapedOverIsoMk (Iso.refl _)
+      ((Category.id_comp _).trans (wedge_ext (T := x.1.shape) (T' := x.2.shape)
+        (by simp) (by simp))))
+    (fun _ ↦ ShapedOver.hom_ext (by
+      rw [ShapedOver.comp_hom_left, ShapedOver.comp_hom_left]
+      exact (Category.comp_id _).trans (Category.id_comp _).symm))
+
+@[simp]
+theorem necklaceWedgeFunctorMapIso_hom_app_hom_left
+    (x : ShapedOver necklaceShape ⟨K, a, b⟩ × ShapedOver necklaceShape ⟨K, b, c⟩) :
+    ((necklaceWedgeFunctorMapIso φ ha hb hc).hom.app x).hom.left = 𝟙 _ := by
+  unfold necklaceWedgeFunctorMapIso
+  rfl
+
+@[simp]
+theorem necklaceWedgeFunctorMapIso_inv_app_hom_left
+    (x : ShapedOver necklaceShape ⟨K, a, b⟩ × ShapedOver necklaceShape ⟨K, b, c⟩) :
+    ((necklaceWedgeFunctorMapIso φ ha hb hc).inv.app x).hom.left = 𝟙 _ := by
+  unfold necklaceWedgeFunctorMapIso
+  rfl
+
+end Naturality
 
 end Functor
 

@@ -9,13 +9,13 @@ The module alone supplies the concatenation of necklace shapes, the pushout squa
 the wedge of doubly pointed maps and of maps of necklaces, the unitors and the associator, and
 the wedge functor on the categories of necklaces in a simplicial set. This file is itself a
 module, so it sees only what the module exports. The examples are the uses planned downstream:
-composition in the necklace description of the coherent mapping spaces (Dugger–Spivak
-Corollary 4.4, units D1 and D2 of tracker #1871).
+composition in the necklace description of the coherent mapping spaces (Dugger–Spivak (4.2) and
+Proposition 4.3, units D1 and D2 of tracker #1871).
 -/
 
 open CategoryTheory Limits Opposite SSet HigherToposTheory HigherToposTheory.NecklaceShape
 open SimplexCategory (subinterval)
-open scoped Simplicial
+open scoped Simplicial CategoryTheory.Prod
 
 universe u
 
@@ -95,10 +95,6 @@ example (T : NecklaceShape.{u}) : IsIso (wedgeInl T nil) :=
 /-! ### The wedge of maps -/
 
 section Maps
-
--- As in the module, `simp` on composites with maps of doubly pointed necklaces needs the objects
--- `(necklaceShape T).toSSet` to stay as they are.
-attribute [-simp] necklaceShape_toSSet necklaceShape_src necklaceShape_tgt
 
 variable {K : SSet.{u}} {a b c : K _⦋0⦌} {T T' : NecklaceShape.{u}}
 
@@ -185,6 +181,104 @@ example {T₁ T₂ T₃ T₁' T₂' T₃' : NecklaceShape.{u}}
     wedgeMap (wedgeMap u v) w ≫ (wedgeAssocIso T₁' T₂' T₃').hom =
       (wedgeAssocIso T₁ T₂ T₃).hom ≫ wedgeMap u (wedgeMap v w) :=
   wedgeMap_wedgeAssocIso_hom u v w
+
+-- The unitors are inverse to the inclusions of `T` into `nil ∨ T` and `T ∨ nil`.
+example (T : NecklaceShape.{u}) : wedgeInr nil T ≫ (nilWedgeIso T).hom.hom = 𝟙 _ := by
+  simp
+
+example (T : NecklaceShape.{u}) : wedgeInl T nil ≫ (wedgeNilIso T).hom.hom = 𝟙 _ := by
+  simp
+
+-- The inverse of the associator on the three parts.
+example (T₁ T₂ T₃ : NecklaceShape.{u}) :
+    wedgeInl T₁ _ ≫ (wedgeAssocIso T₁ T₂ T₃).inv.hom =
+      wedgeInl T₁ T₂ ≫ wedgeInl (T₁.append T₂) T₃ := by
+  simp
+
+example (T₁ T₂ T₃ : NecklaceShape.{u}) :
+    wedgeInl T₂ T₃ ≫ wedgeInr T₁ _ ≫ (wedgeAssocIso T₁ T₂ T₃).inv.hom =
+      wedgeInr T₁ T₂ ≫ wedgeInl (T₁.append T₂) T₃ :=
+  wedgeInl_wedgeInr_wedgeAssocIso_inv T₁ T₂ T₃
+
+example (T₁ T₂ T₃ : NecklaceShape.{u}) :
+    wedgeInr T₂ T₃ ≫ wedgeInr T₁ _ ≫ (wedgeAssocIso T₁ T₂ T₃).inv.hom =
+      wedgeInr (T₁.append T₂) T₃ :=
+  wedgeInr_wedgeInr_wedgeAssocIso_inv T₁ T₂ T₃
+
+-- The triangle and pentagon identities of shapes.
+example (T₁ T₂ : NecklaceShape.{u}) :
+    (wedgeAssocIso T₁ nil T₂).hom ≫ wedgeMap (𝟙 (necklaceShape T₁)) (nilWedgeIso T₂).hom =
+      wedgeMap (wedgeNilIso T₁).hom (𝟙 (necklaceShape T₂)) :=
+  wedgeAssocIso_triangle T₁ T₂
+
+example (T₁ T₂ T₃ T₄ : NecklaceShape.{u}) :
+    wedgeMap (wedgeAssocIso T₁ T₂ T₃).hom (𝟙 (necklaceShape T₄)) ≫
+        (wedgeAssocIso T₁ (T₂.append T₃) T₄).hom ≫
+          wedgeMap (𝟙 (necklaceShape T₁)) (wedgeAssocIso T₂ T₃ T₄).hom =
+      (wedgeAssocIso (T₁.append T₂) T₃ T₄).hom ≫ (wedgeAssocIso T₁ T₂ (T₃.append T₄)).hom :=
+  wedgeAssocIso_pentagon T₁ T₂ T₃ T₄
+
+-- They give the triangle and pentagon identities of the wedge functor, componentwise.
+example (K : SSet.{u}) (a b c : K _⦋0⦌) (x : ShapedOver necklaceShape ⟨K, a, b⟩)
+    (y : ShapedOver necklaceShape ⟨K, b, c⟩) :
+    (necklaceWedgeAssociator K a b b c).hom.app ((x, necklaceWedgeUnit K b), y) ≫
+        (necklaceWedgeFunctor K a b c).map (𝟙 x ×ₘ (necklaceWedgeLeftUnitor K b c).hom.app y) =
+      (necklaceWedgeFunctor K a b c).map ((necklaceWedgeRightUnitor K a b).hom.app x ×ₘ 𝟙 y) := by
+  refine ShapedOver.hom_ext ?_
+  simp only [ShapedOver.comp_hom_left, necklaceWedgeAssociator_hom_app_hom_left,
+    necklaceWedgeFunctor_map_hom_left, necklaceWedgeLeftUnitor_hom_app_hom_left,
+    necklaceWedgeRightUnitor_hom_app_hom_left, ShapedOver.id_hom_left, Prod.mkHom]
+  exact wedgeAssocIso_triangle x.shape y.shape
+
+example (K : SSet.{u}) (a b c d e : K _⦋0⦌) (w : ShapedOver necklaceShape ⟨K, a, b⟩)
+    (x : ShapedOver necklaceShape ⟨K, b, c⟩) (y : ShapedOver necklaceShape ⟨K, c, d⟩)
+    (z : ShapedOver necklaceShape ⟨K, d, e⟩) :
+    (necklaceWedgeFunctor K a d e).map
+        ((necklaceWedgeAssociator K a b c d).hom.app ((w, x), y) ×ₘ 𝟙 z) ≫
+      (necklaceWedgeAssociator K a b d e).hom.app
+          ((w, (necklaceWedgeFunctor K b c d).obj (x, y)), z) ≫
+        (necklaceWedgeFunctor K a b e).map
+          (𝟙 w ×ₘ (necklaceWedgeAssociator K b c d e).hom.app ((x, y), z)) =
+    (necklaceWedgeAssociator K a c d e).hom.app
+        (((necklaceWedgeFunctor K a b c).obj (w, x), y), z) ≫
+      (necklaceWedgeAssociator K a b c e).hom.app
+        ((w, x), (necklaceWedgeFunctor K c d e).obj (y, z)) := by
+  refine ShapedOver.hom_ext ?_
+  simp only [ShapedOver.comp_hom_left, necklaceWedgeAssociator_hom_app_hom_left,
+    necklaceWedgeFunctor_map_hom_left, ShapedOver.id_hom_left, Prod.mkHom]
+  exact wedgeAssocIso_pentagon w.shape x.shape y.shape z.shape
+
+-- The inverses of the unitors and the associator of the wedge functor.
+example (K : SSet.{u}) (a b : K _⦋0⦌) (y : ShapedOver necklaceShape ⟨K, a, b⟩) :
+    ((necklaceWedgeLeftUnitor K a b).inv.app y).hom.left = (nilWedgeIso y.shape).inv :=
+  necklaceWedgeLeftUnitor_inv_app_hom_left y
+
+example (K : SSet.{u}) (a b : K _⦋0⦌) (x : ShapedOver necklaceShape ⟨K, a, b⟩) :
+    ((necklaceWedgeRightUnitor K a b).inv.app x).hom.left = (wedgeNilIso x.shape).inv :=
+  necklaceWedgeRightUnitor_inv_app_hom_left x
+
+example (K : SSet.{u}) (a b c d : K _⦋0⦌)
+    (x : (ShapedOver necklaceShape ⟨K, a, b⟩ × ShapedOver necklaceShape ⟨K, b, c⟩) ×
+      ShapedOver necklaceShape ⟨K, c, d⟩) :
+    ((necklaceWedgeAssociator K a b c d).inv.app x).hom.left =
+      (wedgeAssocIso x.1.1.shape x.1.2.shape x.2.shape).inv :=
+  necklaceWedgeAssociator_inv_app_hom_left x
+
+-- The wedge functor is natural in `K`, with identities of shapes as components.
+example {K K' : SSet.{u}} (φ : K ⟶ K') {a b c : K _⦋0⦌} {a' b' c' : K' _⦋0⦌}
+    (ha : φ.app _ a = a') (hb : φ.app _ b = b') (hc : φ.app _ c = c') :
+    (ShapedOver.map necklaceShape (DoublyPointedSSet.homMk φ ha hb)).prod
+          (ShapedOver.map necklaceShape (DoublyPointedSSet.homMk φ hb hc)) ⋙
+        necklaceWedgeFunctor K' a' b' c' ≅
+      necklaceWedgeFunctor K a b c ⋙
+        ShapedOver.map necklaceShape (DoublyPointedSSet.homMk φ ha hc) :=
+  necklaceWedgeFunctorMapIso φ ha hb hc
+
+example {K K' : SSet.{u}} (φ : K ⟶ K') {a b c : K _⦋0⦌} {a' b' c' : K' _⦋0⦌}
+    (ha : φ.app _ a = a') (hb : φ.app _ b = b') (hc : φ.app _ c = c')
+    (x : ShapedOver necklaceShape ⟨K, a, b⟩ × ShapedOver necklaceShape ⟨K, b, c⟩) :
+    ((necklaceWedgeFunctorMapIso φ ha hb hc).hom.app x).hom.left = 𝟙 _ := by
+  simp
 
 end
 
