@@ -241,6 +241,7 @@ public import HigherToposTheory.Chapter4.InitialObjectDuality
 public import HigherToposTheory.Chapter4.NerveFunctorInvariance
 public import HigherToposTheory.Chapter5.Filtered
 public import HigherToposTheory.Chapter5.RightExact
+public import HigherToposTheory.Chapter5.RightExactUniverse
 public import HigherToposTheory.Chapter5.Presheaves
 public import HigherToposTheory.Chapter3.MarkedOpposite
 public import HigherToposTheory.Chapter3.MarkedAnodyneOvercategories

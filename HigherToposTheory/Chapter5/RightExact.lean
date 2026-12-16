@@ -30,9 +30,9 @@ test right fibrations `B' ⟶ B` range over total spaces in the same universe
 `SSet.{u}`, and the pullbacks `A ×_B B'` are the chosen pullbacks there. The
 universe `u` is the universe U of small sets of HTT §1.2.15, or a larger
 universe containing `A` and `B`. Proposition 5.3.2.5 reduces the test in
-this universe to the point overcategories `B_{/B}`. Comparing those
-overcategory pullbacks along a universe lift is a separate step for
-invariance under enlargement of the test universe.
+this universe to the point overcategories `B_{/B}`. The comparison of those
+overcategory pullbacks in `HigherToposTheory.Chapter5.RightExactUniverse`
+establishes invariance under enlargement of the test universe.
 -/
 
 @[expose] public section
