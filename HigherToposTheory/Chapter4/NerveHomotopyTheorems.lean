@@ -1,7 +1,6 @@
 /-
-The opposite-arrow comparison and the horn-reversal lifting argument follow
-LeanFormalizations/Quasicategories/FibrationDuality.lean, and the boundary argument for
-`nerveNatTransHomotopy` follows LeanFormalizations/Quasicategories/EdgeTransportKanCriterion.lean,
+The lifting argument of `anodyneExtensions_opFunctor_map` follows
+LeanFormalizations/Quasicategories/FibrationDuality.lean
 at 8ee304188d38b22d3972836a7a7f75c9c4a04c41.
 Copyright (c) 2026 The lean-formalizations contributors.
 Used under Apache-2.0, see LICENSES/lean-formalizations-Apache-2.0.txt.
@@ -15,6 +14,8 @@ public import Mathlib.CategoryTheory.Adjunction.Comma
 public import Mathlib.CategoryTheory.Functor.Currying
 public import Mathlib.CategoryTheory.Grothendieck
 public import Mathlib.CategoryTheory.IsConnected
+import all LeanFormalizations.Quasicategories.FibrationDuality
+import all LeanFormalizations.Quasicategories.KanPullbackHomotopyEquivalence
 
 /-!
 # Homotopy theorems for nerves of ordinary categories
@@ -77,8 +78,9 @@ open CategoryTheory Limits MonoidalCategory CartesianMonoidalCategory Opposite S
 open scoped Simplicial
 open scoped SSet.modelCategoryQuillen
 open LeanFormalizations.Quasicategories
-  (toKanHomotopyCategory map_eq_of_homotopy_of_inverts_anodyneExtensions opHornIso
-   isIso_toKanHomotopyCategory_map_of_anodyneExtensions toKanHomotopyCategory_isLocalization)
+  (toKanHomotopyCategory map_eq_of_homotopy_of_inverts_anodyneExtensions
+   hasLiftingProperty_opHorn_iff isIso_toKanHomotopyCategory_map_of_anodyneExtensions
+   toKanHomotopyCategory_isLocalization simplicialHomotopyOfCylinder)
 
 universe u v w
 
@@ -92,6 +94,13 @@ def nerveProdComparison (C E : Type u) [Category.{u} C] [Category.{u} E] :
   app _ := ↾fun x ↦ x.1.prod' x.2
   naturality _ _ _ := rfl
 
+/-- On `n`-simplices the comparison pairs the two chains. -/
+@[simp]
+theorem nerveProdComparison_app (C E : Type u) [Category.{u} C] [Category.{u} E]
+    (n : SimplexCategoryᵒᵖ) (x : (nerve C ⊗ nerve E).obj n) :
+    (nerveProdComparison C E).app n x = x.1.prod' x.2 := by
+  rfl
+
 variable {C D : Type u} [Category.{u} C] [Category.{u} D]
 
 /-- The projection `[1] ⥤ Fin 2` from the lifted interval. -/
@@ -103,10 +112,29 @@ private abbrev intervalDown : ULift.{u} (Fin 2) ⥤ Fin 2 :=
 def natTransCylinderFunctor {F G : C ⥤ D} (α : F ⟶ G) : C × ULift.{u} (Fin 2) ⥤ D :=
   (𝟭 C).prod intervalDown ⋙ Functor.uncurry.obj (ComposableArrows.mk₁ α).flip
 
+/-- On `C × {0}` the functor of `α : F ⟶ G` is `F`. -/
+@[simp]
+theorem natTransCylinderFunctor_obj_zero {F G : C ⥤ D} (α : F ⟶ G) (c : C) :
+    (natTransCylinderFunctor α).obj (c, ULift.up 0) = F.obj c := by
+  rfl
+
+/-- On `C × {1}` the functor of `α : F ⟶ G` is `G`. -/
+@[simp]
+theorem natTransCylinderFunctor_obj_one {F G : C ⥤ D} (α : F ⟶ G) (c : C) :
+    (natTransCylinderFunctor α).obj (c, ULift.up 1) = G.obj c := by
+  rfl
+
 /-- The simplicial homotopy `N(C) ⊗ Δ[1] ⟶ N(D)` of a natural transformation. -/
 def nerveNatTransCylinder {F G : C ⥤ D} (α : F ⟶ G) : nerve C ⊗ Δ[1] ⟶ nerve D :=
   (nerve C ◁ (stdSimplex.isoNerve 1).hom) ≫ nerveProdComparison C _ ≫
     nerveMap (natTransCylinderFunctor α)
+
+/-- The cylinder of `α` is the nerve of its functor `C × [1] ⥤ D` after the product
+comparison. -/
+theorem nerveNatTransCylinder_eq {F G : C ⥤ D} (α : F ⟶ G) :
+    nerveNatTransCylinder α = (nerve C ◁ (stdSimplex.isoNerve 1).hom) ≫
+      nerveProdComparison C _ ≫ nerveMap (natTransCylinderFunctor α) := by
+  rfl
 
 private theorem ι₀_cylinderComparison :
     ι₀ ≫ (nerve C ◁ (stdSimplex.isoNerve.{u} 1).hom) ≫ nerveProdComparison C _ =
@@ -157,16 +185,15 @@ theorem ι₁_nerveNatTransCylinder {F G : C ⥤ D} (α : F ⟶ G) :
 /-- A natural transformation `α : F ⟶ G` gives a simplicial homotopy from `N(F)` to
 `N(G)`. It is the nerve of the functor `C × [1] ⥤ D` of `α`. -/
 def nerveNatTransHomotopy {F G : C ⥤ D} (α : F ⟶ G) :
-    SSet.Homotopy (nerveMap F) (nerveMap G) where
-  h := nerveNatTransCylinder α
-  h₀ := ι₀_nerveNatTransCylinder α
-  h₁ := ι₁_nerveNatTransCylinder α
-  rel := by
-    apply NatTrans.ext
-    funext d
-    apply ConcreteCategory.hom_ext
-    rintro ⟨x, _⟩
-    exact x.property.elim
+    SSet.Homotopy (nerveMap F) (nerveMap G) :=
+  simplicialHomotopyOfCylinder (nerveNatTransCylinder α) (ι₀_nerveNatTransCylinder α)
+    (ι₁_nerveNatTransCylinder α)
+
+/-- The homotopy of `α` is its cylinder `nerveNatTransCylinder α`. -/
+@[simp]
+theorem nerveNatTransHomotopy_h {F G : C ⥤ D} (α : F ⟶ G) :
+    (nerveNatTransHomotopy α).h = nerveNatTransCylinder α := by
+  rfl
 
 section Localization
 
@@ -316,6 +343,23 @@ def nerveOpIso : nerve Aᵒᵖ ≅ (nerve A).op :=
     ext x
     exact nerveOpObjEquiv_map A f x)
 
+/-- Vertex `i` of the reversed chain is vertex `i.rev` of the chain in `Aᵒᵖ`. -/
+@[simp]
+theorem nerveOpIso_hom_app_obj {n : ℕ} (x : ComposableArrows Aᵒᵖ n) (i : Fin (n + 1)) :
+    (opObjEquiv ((nerveOpIso A).hom.app (op ⦋n⦌) x)).obj i = (x.obj i.rev).unop := by
+  rfl
+
+/-- The arrow `i ⟶ j` of the reversed chain is the arrow `j.rev ⟶ i.rev` of the chain in
+`Aᵒᵖ`, read in `A`. -/
+theorem nerveOpIso_hom_app_map {n : ℕ} (x : ComposableArrows Aᵒᵖ n) {i j : Fin (n + 1)}
+    (f : i ⟶ j) :
+    (opObjEquiv ((nerveOpIso A).hom.app (op ⦋n⦌) x)).map f =
+      eqToHom (nerveOpIso_hom_app_obj A x i) ≫
+        (x.map (homOfLE (Fin.rev_le_rev.2 (leOfHom f)))).unop ≫
+          eqToHom (nerveOpIso_hom_app_obj A x j).symm := by
+  change _ = 𝟙 _ ≫ _ ≫ 𝟙 _
+  exact ((Category.id_comp _).trans (Category.comp_id _)).symm
+
 /-- The comparison is natural in the category. -/
 @[reassoc]
 theorem nerveMap_op_comp_nerveOpIso_hom {A B : Type v} [Category.{w} A] [Category.{w} B]
@@ -334,31 +378,18 @@ private theorem fibrations_opFunctor_map {X Y : SSet.{u}} {p : X ⟶ Y}
   intro _ _ j hj
   simp only [modelCategoryQuillen.J, MorphismProperty.iSup_iff] at hj
   obtain ⟨n, ⟨i⟩⟩ := hj
-  have e := opHornIso.{u} (n + 1) i.rev
-  rw [Fin.rev_rev] at e
-  exact (HasLiftingProperty.iff_of_arrow_iso_left e _).1
-    ((opEquivalence.functor.hasLiftingProperty_iff_of_isEquivalence _ _).2
-      (hp _ (modelCategoryQuillen.horn_ι_mem_J (n + 1) i.rev)))
-
-/-- Reversing simplices twice is the identity, as an isomorphism of arrows. -/
-private def opOpArrowIso {X Y : SSet.{u}} (p : X ⟶ Y) :
-    Arrow.mk (opFunctor.map (opFunctor.map p)) ≅ Arrow.mk p :=
-  Arrow.isoMk (opFunctorCompOpFunctorIso.app X) (opFunctorCompOpFunctorIso.app Y)
-    (opFunctorCompOpFunctorIso.hom.naturality p).symm
+  rw [← Fin.rev_rev i]
+  exact (hasLiftingProperty_opHorn_iff p (n + 1) i.rev).2
+    (hp _ (modelCategoryQuillen.horn_ι_mem_J (n + 1) i.rev))
 
 /-- Reversing simplices preserves anodyne extensions. -/
 theorem anodyneExtensions_opFunctor_map {A B : SSet.{u}} {i : A ⟶ B}
     (hi : anodyneExtensions i) : anodyneExtensions (opFunctor.map i) := by
   intro _ _ p hp
-  exact (HasLiftingProperty.iff_of_arrow_iso_right _ (opOpArrowIso p)).1
-    ((opEquivalence.functor.hasLiftingProperty_iff_of_isEquivalence i _).2
-      (hi _ (fibrations_opFunctor_map hp)))
-
-/-- Weak homotopy equivalences are stable under composition with isomorphisms. -/
-instance simplicialGeometricWeakEquivalences_respectsIso :
-    simplicialGeometricWeakEquivalences.{u}.RespectsIso := by
-  rw [simplicialGeometricWeakEquivalences_eq_inverseImage_isomorphisms]
-  infer_instance
+  exact (HasLiftingProperty.iff_of_arrow_iso_right _
+    (Arrow.isoOfNatIso opFunctorCompOpFunctorIso (Arrow.mk p))).1
+      ((opEquivalence.functor.hasLiftingProperty_iff_of_isEquivalence i _).2
+        (hi _ (fibrations_opFunctor_map hp)))
 
 /-- Reversing simplices preserves weak homotopy equivalences. Kan replacement inverts
 reversed anodyne extensions, so it factors through the localization at anodyne
@@ -382,8 +413,9 @@ opposite is one. -/
 theorem simplicialGeometricWeakEquivalences_opFunctor_map_iff {X Y : SSet.{u}} (f : X ⟶ Y) :
     simplicialGeometricWeakEquivalences (opFunctor.map f) ↔
       simplicialGeometricWeakEquivalences f :=
-  ⟨fun h ↦ (simplicialGeometricWeakEquivalences.arrow_mk_iso_iff (opOpArrowIso f)).1
-    (simplicialGeometricWeakEquivalences_opFunctor_map_of h),
+  ⟨fun h ↦ (simplicialGeometricWeakEquivalences.arrow_mk_iso_iff
+    (Arrow.isoOfNatIso opFunctorCompOpFunctorIso (Arrow.mk f))).1
+      (simplicialGeometricWeakEquivalences_opFunctor_map_of h),
     simplicialGeometricWeakEquivalences_opFunctor_map_of⟩
 
 /-- A simplicial set is weakly contractible exactly when its opposite is. -/
@@ -503,6 +535,7 @@ variable (j : J) (y : G.obj j)
 
 /-- The inclusion of the fibre comma category `F(j) ×_{G(j)} G(j)_{/y}` into the comma
 category `∫F ×_{∫G} (∫G)_{/(j, y)}`. -/
+@[expose, simps! obj_left obj_hom map_left]
 def grothendieckMapFiberCommaInclusion : CostructuredArrow (η.app j).toFunctor y ⥤
     CostructuredArrow (Grothendieck.map η) ((Grothendieck.ι G j).obj y) where
   obj Z := CostructuredArrow.mk (Y := (Grothendieck.ι F j).obj Z.left)
@@ -560,7 +593,6 @@ variable (A : StructuredArrow X (grothendieckMapFiberCommaInclusion η j y))
 /-- The map in `∫F` underlying `A`. -/
 private def descHom : X.left ⟶ (Grothendieck.ι F j).obj A.right.left := A.hom.left
 
-set_option backward.isDefEq.respectTransparency false in
 /-- The base of a map from `X` into the fibre comma category is the base of `X`. -/
 private theorem descHom_base : (descHom A).base = homBase X := by
   have h := congrArg Grothendieck.Hom.base (CostructuredArrow.w A.hom)

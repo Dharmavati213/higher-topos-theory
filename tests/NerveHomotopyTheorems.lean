@@ -8,11 +8,10 @@ constructions.
 Run with `lake env lean -DwarningAsError=true tests/NerveHomotopyTheorems.lean`
 after building the Book.
 
-The inclusion of the bottom element of `Fin 2` is not cofinal, since its comma category
-under `1` is empty, so Theorem A does not apply to it. It is left adjoint to the collapse
-`Fin 2 ⥤ Fin 1`, and every `CostructuredArrow` of it has a terminal object. Both the
-adjunction theorem and the dual of Theorem A show that its nerve is a weak homotopy
-equivalence.
+The structured arrow category at `1` of the inclusion of the bottom element of `Fin 2` is
+empty. The inclusion is left adjoint to the collapse `Fin 2 ⥤ Fin 1`, and every
+`CostructuredArrow` of it has a terminal object. Both the adjunction theorem and the dual of
+Theorem A show that its nerve is a weak homotopy equivalence.
 -/
 
 open CategoryTheory Limits SSet HigherToposTheory
@@ -39,8 +38,10 @@ def bottomToTop : bottom ⟶ top where
 
 -- The functor `Fin 1 × [1] ⥤ Fin 2` of the transformation is `bottom` at time `0` and
 -- `top` at time `1`.
-example : (natTransCylinderFunctor bottomToTop).obj (0, ⟨0⟩) = 0 := rfl
-example : (natTransCylinderFunctor bottomToTop).obj (0, ⟨1⟩) = 1 := rfl
+example : (natTransCylinderFunctor bottomToTop).obj (0, ⟨0⟩) = 0 :=
+  natTransCylinderFunctor_obj_zero bottomToTop 0
+example : (natTransCylinderFunctor bottomToTop).obj (0, ⟨1⟩) = 1 :=
+  natTransCylinderFunctor_obj_one bottomToTop 0
 
 -- The simplicial homotopy from `N(bottom)` to `N(top)` and its endpoints.
 example : SSet.Homotopy (nerveMap bottom) (nerveMap top) := nerveNatTransHomotopy bottomToTop
@@ -103,8 +104,7 @@ example : simplicialGeometricWeakEquivalences (nerveMap (𝟭 (Fin 3))) :=
 
 /-! ### The dual of Theorem A -/
 
--- The comma category under `1` of the bottom inclusion is empty, so Theorem A does not
--- apply and `N(bottom)` is not cofinal.
+-- The structured arrow category at `1` of the bottom inclusion is empty.
 example : IsEmpty (StructuredArrow (1 : Fin 2) bottom) :=
   ⟨fun X ↦ absurd (leOfHom X.hom : (1 : Fin 2) ≤ 0) (by decide)⟩
 
@@ -143,8 +143,8 @@ abbrev η : F₁ ⟶ F₂ := (Functor.const _).map bottom.toCatHom
 
 instance (j : Fin 2) : (η.app j).toFunctor.IsLeftAdjoint := gc_bottom.adjunction.isLeftAdjoint
 
--- Its components are not cofinal, but have right adjoints, so the induced functor of
--- Grothendieck constructions `Fin 2 × Fin 1 ⥤ Fin 2 × Fin 2` has a nerve that is a weak
+-- Each component is the bottom inclusion, which has a right adjoint, so the induced functor
+-- of Grothendieck constructions `Fin 2 × Fin 1 ⥤ Fin 2 × Fin 2` has a nerve that is a weak
 -- homotopy equivalence.
 example : simplicialGeometricWeakEquivalences (nerveMap (Grothendieck.map η)) :=
   simplicialGeometricWeakEquivalences_nerveMap_grothendieckMap_of_isLeftAdjoint η
