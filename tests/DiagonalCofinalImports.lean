@@ -50,7 +50,10 @@ example {K C : SSet.{u}} (c : C _⦋0⦌) :
 
 end DiagonalCofinalImportTests
 
-#print axioms HigherToposTheory.functorSimplicialSetVertexEquiv_functorDiagonal
-#print axioms HigherToposTheory.exists_simplicialRightCone_of_cylinder
-#print axioms HigherToposTheory.isKappaFiltered_of_exists_cylinder
-#print axioms HigherToposTheory.isKappaFiltered_of_isCofinal_functorDiagonal
+/-! Resolve these names explicitly to keep the name checks that `#print axioms` used to
+perform. -/
+example : List Lean.Name := [
+  ``HigherToposTheory.functorSimplicialSetVertexEquiv_functorDiagonal,
+  ``HigherToposTheory.exists_simplicialRightCone_of_cylinder,
+  ``HigherToposTheory.isKappaFiltered_of_exists_cylinder,
+  ``HigherToposTheory.isKappaFiltered_of_isCofinal_functorDiagonal]

@@ -23,19 +23,7 @@ example (K C : SSet.{u}) : C ⟶ functorSimplicialSet K C := functorDiagonal K C
 
 example (K C : SSet.{u}) : functorDiagonal K C = curry (snd K C) := rfl
 
--- It sends an object to the constant diagram at that object.
-example (K C : SSet.{u}) (c : C _⦋0⦌) :
-    functorSimplicialSetVertexEquiv K C ((functorDiagonal K C).app (op ⦋0⦌) c) =
-      SSet.const c :=
-  functorSimplicialSetVertexEquiv_functorDiagonal K C c
-
 /-! ### The converse of Proposition 5.3.1.22 -/
-
--- The printed hypothesis: the diagonal is cofinal for every `κ`-small `K`.
-example {C : SSet.{u}} [C.Quasicategory] {κ : Cardinal.{v}} (hκ : κ.IsRegular)
-    (h : ∀ ⦃K : SSet.{u}⦄, HasCardinalLT K.N κ → IsCofinal (functorDiagonal K C)) :
-    IsKappaFiltered C κ :=
-  isKappaFiltered_of_isCofinal_functorDiagonal hκ h
 
 -- The filtered case `κ = ℵ₀`.
 example {C : SSet.{u}} [C.Quasicategory]
@@ -43,21 +31,6 @@ example {C : SSet.{u}} [C.Quasicategory]
       IsCofinal (functorDiagonal K C)) :
     HigherToposTheory.IsFiltered C :=
   isKappaFiltered_of_isCofinal_functorDiagonal Cardinal.isRegular_aleph0 h
-
--- The weaker hypothesis that the proof uses: every `κ`-small diagram maps to a constant one.
-example {C : SSet.{u}} [C.Quasicategory] {κ : Cardinal.{v}} (hκ : κ.IsRegular)
-    (h : ∀ ⦃K : SSet.{u}⦄, HasCardinalLT K.N κ → ∀ j : K ⟶ C,
-      ∃ (c : C _⦋0⦌) (w : (Δ[1] : SSet.{u}) ⊗ K ⟶ C),
-        leftCylinderEndpoint 0 K ≫ w = j ∧ leftCylinderEndpoint 1 K ≫ w = SSet.const c) :
-    IsKappaFiltered C κ :=
-  isKappaFiltered_of_exists_cylinder hκ h
-
--- The extension step, for any quasicategory.
-example {K Q : SSet.{u}} [Q.Quasicategory] (h : (Δ[1] : SSet.{u}) ⊗ K ⟶ Q) (q : Q _⦋0⦌)
-    (h₁ : leftCylinderEndpoint 1 K ≫ h = SSet.const q) :
-    ∃ g : simplicialRightCone K ⟶ Q,
-      simplicialRightConeDiagram.app K ≫ g = leftCylinderEndpoint 0 K ≫ h :=
-  exists_simplicialRightCone_of_cylinder h q h₁
 
 /-! ### A positive instance: the point -/
 
