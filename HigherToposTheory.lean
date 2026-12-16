@@ -229,3 +229,4 @@ public import HigherToposTheory.Chapter3.MarkedAnodyneOvercategories
 public import HigherToposTheory.Chapter3.CartesianExponentials
 public import HigherToposTheory.Chapter3.MarkedMappingSpaces
 public import HigherToposTheory.Chapter4.Necklaces
+public import HigherToposTheory.Chapter4.NecklaceWedges
