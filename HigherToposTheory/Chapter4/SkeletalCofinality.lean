@@ -1,8 +1,9 @@
 /-
-`mono_map_sigmaMap` is the private lemma of the same name, `isRightCofinal_app_sigma` follows
-the private `kanTest_coproduct`, and the proof of `isRightCofinal_app_skeleton` follows the proof
-of the private `kanTest_skeleton`, all in
-LeanFormalizations/Quasicategories/KanSimplexTests.lean at
+`mono_map_sigmaMap` and `emptyInclusion` are the private declarations of the same names,
+`isRightCofinal_app_sigma` follows the private `kanTest_coproduct`, and the proofs of
+`isRightCofinal_app_skeleton` and `isRightCofinal_app_of_isRightCofinal_app_stdSimplex` follow
+those of the private `kanTest_skeleton` and of `isIso_toKanHomotopyCategory_map_iff_simplex_tests`,
+all in LeanFormalizations/Quasicategories/KanSimplexTests.lean at
 196e5d653bad65d020346d2adf1568ccaca0bd6b.
 Copyright (c) 2026 The lean-formalizations contributors.
 Used under Apache-2.0, see LICENSES/lean-formalizations-Apache-2.0.txt.
@@ -113,8 +114,8 @@ private abbrev emptyInclusion (X : SSet.{u}) : ((⊥ : X.Subcomplex) : SSet.{u})
 open SSet.relativeCellComplexOfMono in
 /-- The image under `F` of the inclusion of the `n`-skeleton into the `n + 1`-skeleton is a
 monomorphism. It is a pushout of the image of the coproduct of boundary inclusions. -/
-private theorem mono_map_r (hF : ∀ n, Mono (F.map (boundary n).ι)) (X : SSet.{u}) (n : ℕ) :
-    Mono (F.map (r (emptyInclusion X) n)) := by
+private theorem mono_map_skeletonInclusion (hF : ∀ n, Mono (F.map (boundary n).ι))
+    (X : SSet.{u}) (n : ℕ) : Mono (F.map (r (emptyInclusion X) n)) := by
   let k := emptyInclusion X
   have : Mono (F.map (l k n)) :=
     mono_map_sigmaMap F (fun _ : Cell k n ↦ (boundary n).ι) (fun _ ↦ hF n)
@@ -166,7 +167,7 @@ theorem isRightCofinal_app_of_isRightCofinal_app_stdSimplex
   let S := SSet.relativeCellComplex K
   exact isRightCofinal_of_isColimit_nat S.isColimit (isColimitOfPreserves F S.isColimit)
     (fun n ↦ inferInstanceAs (Mono (relativeCellComplexOfMono.r (emptyInclusion K) n)))
-    (fun n ↦ mono_map_r hF K n)
+    (fun n ↦ mono_map_skeletonInclusion hF K n)
     (Functor.whiskerLeft S.F η) (η.app K) (fun n ↦ η.naturality (S.incl.app n))
     (fun n ↦ isRightCofinal_app_skeleton hF η h n K)
 
