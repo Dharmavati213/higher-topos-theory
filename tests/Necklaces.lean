@@ -65,7 +65,7 @@ theorem necklaceSubcomplex_one_one :
   have h : (necklaceSubcomplex.{u} [1, 1] : (Δ[2] : SSet.{u}).Subcomplex) =
       segmentFace 0 1 2 ⊔ segmentFace 1 1 2 := by
     rw [necklaceSubcomplex_cons, necklaceSubcomplex_singleton, Subcomplex.image_top,
-      range_segmentHom]
+      range_subinterval]
     rfl
   rw [h]
   ext ⟨d⟩ x

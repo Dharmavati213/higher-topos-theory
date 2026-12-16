@@ -1,5 +1,7 @@
 /-
-The proof of `HigherToposTheory.NecklaceWedge.innerAnodyneExtensions_succ` follows the pattern of
+The proof of `HigherToposTheory.NecklaceWedge.innerAnodyneExtensions_segmentFace_sup_succ`
+(private; the case `b ≥ 1` of `HigherToposTheory.innerAnodyneExtensions_segmentFace_sup`) follows
+the pattern of
 `LeanFormalizations.Quasicategories.innerAnodyneExtensions_initialEdgeFaceComparison` in
 LeanFormalizations/Quasicategories/StandardSimplexInitialEdgeFace.lean at
 196e5d653bad65d020346d2adf1568ccaca0bd6b: a pushout square is transported along isomorphisms to
@@ -11,12 +13,12 @@ module
 
 public import HigherToposTheory.Chapter4.CategoricalIntervals
 public import HigherToposTheory.Chapter4.NecklaceRightMapping
-public import Mathlib.AlgebraicTopology.SimplicialSet.SubcomplexColimits
 import HigherToposTheory.Chapter2.OneSidedFibrationDuality
 import HigherToposTheory.Chapter2.UndercategoryFibers
 import LeanFormalizations.Quasicategories.JoinInnerAnodyneExtensions
 import LeanFormalizations.Quasicategories.SimplicialJoinMonoidal
 import LeanFormalizations.Quasicategories.SimplicialJoinStdNaturality
+import Mathlib.AlgebraicTopology.SimplicialSet.SubcomplexColimits
 
 /-!
 # Necklaces
@@ -41,13 +43,20 @@ list stands for the point `Δ[0]`, which HHR count as a necklace with a single b
 Definition 6.1 correspond exactly to the shapes. The type lies in `Type u`, so that
 `necklaceShape` can serve as the family `real` of `ShapedOver`.
 
+Dugger and Spivak, *Rigidification of quasi-categories* (arXiv:0910.0814), §3, also allow beads
+of dimension `0` anywhere in a necklace, and call a necklace *in preferred form* when it has a
+single bead or only beads of positive dimension. The shapes correspond exactly to the necklaces
+in preferred form, which are the necklaces of HHR. For an arbitrary list of natural numbers,
+zeros included, `necklaceSubcomplex` is the Dugger–Spivak inclusion `T ⊆ Δ[T]` of the necklace
+`T` into the simplex with the same ordered set of vertices.
+
 The necklace `Δ[n₀] ∨ ⋯ ∨ Δ[nₖ]` is built inside `Δ[N]`, `N = n₀ + ⋯ + nₖ`, as the subcomplex
-`necklaceSubcomplex` (defined for any list of natural numbers). The segment `[k, k + m]` of
-`Δ[n]` is the face `segmentFace k m n`; it is the range of the order embedding
-`segmentHom k m n`, `i ↦ k + i`, and is isomorphic to `Δ[m]` (`segmentFaceIso`). The necklace of
-`n :: L` is the union of the first bead `[0, n]` and the necklace of `L` translated to
-`[n, N]`. The necklace of the empty list is all of `Δ[0]`. The inclusion into `Δ[N]` is then the
-inclusion of a subcomplex.
+`necklaceSubcomplex` (defined for any list of natural numbers). The face `segmentFace k m n` of
+`Δ[n]` is spanned by the vertices `i` with `k ≤ i ≤ k + m`. When `k + m ≤ n` it is the segment
+`[k, k + m]`: the range of Mathlib's order embedding `SimplexCategory.subinterval k m`,
+`i ↦ i + k`, and isomorphic to `Δ[m]` (`segmentFaceIso`). The necklace of `n :: L` is the union
+of the first bead `[0, n]` and the necklace of `L` translated to `[n, N]`. The necklace of the
+empty list is all of `Δ[0]`. The inclusion into `Δ[N]` is then the inclusion of a subcomplex.
 
 HHR define a necklace as an iterated wedge, where the wedge `X ∨ Y` glues the target of `X` to
 the source of `Y`. `isPushout_necklaceSubcomplex_cons` shows that the subcomplex agrees with this
@@ -94,6 +103,7 @@ the categories of necklaces (units U2 and U4) are not part of this module.
 public section
 
 open CategoryTheory Limits MorphismProperty Opposite SSet LeanFormalizations
+open SimplexCategory (subinterval)
 open scoped Simplicial CategoryTheory.Prod
 
 universe u
@@ -102,33 +112,28 @@ namespace HigherToposTheory
 
 noncomputable section
 
-/-! ### Segments of standard simplices -/
+/-! ### Segments of standard simplices
 
-/-- The order embedding `⦋m⦌ ⟶ ⦋n⦌`, `i ↦ k + i`, onto the segment `[k, k + m]`. -/
-@[expose] def segmentHom (k m n : ℕ) (h : k + m ≤ n) : ⦋m⦌ ⟶ ⦋n⦌ :=
-  SimplexCategory.mkHom
-    { toFun i := ⟨k + i, by omega⟩
-      monotone' i j hij := by
-        simp only [Fin.le_def] at hij ⊢
-        omega }
+Mathlib's `SimplexCategory.subinterval k m : ⦋m⦌ ⟶ ⦋n⦌`, `i ↦ i + k`, is the order embedding
+onto the segment `[k, k + m]`. -/
 
 @[simp]
-theorem segmentHom_apply (k m n : ℕ) (h : k + m ≤ n) (i : Fin (m + 1)) :
-    ((segmentHom k m n h).toOrderHom i : ℕ) = k + i :=
-  rfl
+theorem subinterval_apply (k m n : ℕ) (h : k + m ≤ n) (i : Fin (m + 1)) :
+    ((subinterval k m h).toOrderHom i : ℕ) = k + i :=
+  Nat.add_comm _ _
 
-theorem stdSimplex_map_segmentHom_app_apply (k m n : ℕ) (h : k + m ≤ n) {d : ℕ}
+theorem stdSimplex_map_subinterval_app_apply (k m n : ℕ) (h : k + m ≤ n) {d : ℕ}
     (y : (Δ[m] : SSet.{u}) _⦋d⦌) (i : Fin (d + 1)) :
-    ((stdSimplex.map (segmentHom k m n h)).app _ y i : ℕ) = k + y i :=
-  rfl
+    ((stdSimplex.map (subinterval k m h)).app _ y i : ℕ) = k + y i :=
+  Nat.add_comm _ _
 
-theorem segmentHom_comp (j k m M N : ℕ) (h₁ : k + m ≤ M) (h₂ : j + M ≤ N) :
-    segmentHom k m M h₁ ≫ segmentHom j M N h₂ = segmentHom (j + k) m N (by omega) := by
+theorem subinterval_comp (j k m M N : ℕ) (h₁ : k + m ≤ M) (h₂ : j + M ≤ N) :
+    subinterval k m h₁ ≫ subinterval j M h₂ = subinterval (n := N) (j + k) m (by omega) := by
   ext i
   simp [Nat.add_assoc]
 
-instance mono_stdSimplex_map_segmentHom (k m n : ℕ) (h : k + m ≤ n) :
-    Mono (stdSimplex.{u}.map (segmentHom k m n h)) := by
+instance mono_stdSimplex_map_subinterval (k m n : ℕ) (h : k + m ≤ n) :
+    Mono (stdSimplex.{u}.map (subinterval k m h)) := by
   rw [NatTrans.mono_iff_mono_app]
   rintro ⟨d⟩
   induction d using SimplexCategory.rec with | _ d
@@ -138,20 +143,22 @@ instance mono_stdSimplex_map_segmentHom (k m n : ℕ) (h : k + m ≤ n) :
   intro i
   apply Fin.ext
   have := congrArg (fun w : (Δ[n] : SSet.{u}) _⦋d⦌ ↦ (w i : ℕ)) hyz
-  simp only [stdSimplex_map_segmentHom_app_apply] at this
+  simp only [stdSimplex_map_subinterval_app_apply] at this
   omega
 
-/-- A vertex of `Δ[n]`, as the map `segmentHom k 0 n` from `Δ[0]`. -/
-theorem stdSimplex_map_segmentHom_zero (k n : ℕ) (h : k + 0 ≤ n) :
-    stdSimplex.{u}.map (segmentHom k 0 n h) =
+/-- A vertex of `Δ[n]`, as the map `subinterval k 0` from `Δ[0]`. -/
+theorem stdSimplex_map_subinterval_zero (k n : ℕ) (h : k + 0 ≤ n) :
+    stdSimplex.{u}.map (subinterval k 0 h) =
       SSet.const (stdSimplex.obj₀Equiv.symm ⟨k, by omega⟩) := by
   apply SSet.yonedaEquiv.injective
   rw [SSet.yonedaEquiv_const, SSet.yonedaEquiv_map]
   apply stdSimplex.obj₀Equiv.injective
   apply Fin.ext
-  rfl
+  exact Nat.zero_add k
 
-/-- The face of `Δ[n]` spanned by the segment `[k, k + m]`. -/
+/-- The face of `Δ[n]` spanned by the vertices `i` with `k ≤ i ≤ k + m`. When `k + m ≤ n` it
+is the segment `[k, k + m]`, isomorphic to `Δ[m]` (`segmentFaceIso`); otherwise it is the
+segment `[k, n]`, or empty if `n < k`. -/
 @[expose] def segmentFace (k m n : ℕ) : (Δ[n] : SSet.{u}).Subcomplex :=
   stdSimplex.face (Finset.univ.filter fun i : Fin (n + 1) ↦ k ≤ i ∧ (i : ℕ) ≤ k + m)
 
@@ -183,16 +190,16 @@ theorem segmentFace_inf_segmentFace (a b n : ℕ) :
   simp only [Finset.mem_inter, Finset.mem_filter, Finset.mem_univ, true_and]
   omega
 
-/-- The segment `[k, k + m]` is the range of `segmentHom k m n`. -/
-theorem range_segmentHom (k m n : ℕ) (h : k + m ≤ n) :
-    Subcomplex.range (stdSimplex.{u}.map (segmentHom k m n h)) = segmentFace k m n := by
+/-- The segment `[k, k + m]` is the range of `subinterval k m`. -/
+theorem range_subinterval (k m n : ℕ) (h : k + m ≤ n) :
+    Subcomplex.range (stdSimplex.{u}.map (subinterval k m h)) = segmentFace k m n := by
   ext ⟨d⟩ x
   induction d using SimplexCategory.rec with | _ d
   rw [mem_segmentFace_iff]
   simp only [Subfunctor.range_obj, Set.mem_range]
   constructor
   · rintro ⟨y, rfl⟩ i
-    rw [stdSimplex_map_segmentHom_app_apply]
+    rw [stdSimplex_map_subinterval_app_apply]
     have := (y i).isLt
     omega
   · intro hx
@@ -206,28 +213,28 @@ theorem range_segmentHom (k m n : ℕ) (h : k + m ≤ n) :
     · apply stdSimplex.ext
       intro i
       apply Fin.ext
-      rw [stdSimplex_map_segmentHom_app_apply]
+      rw [stdSimplex_map_subinterval_app_apply]
       have := hx i
       change k + ((x i : ℕ) - k) = x i
       omega
 
 /-- Translating a segment of `Δ[M]` by `j` gives a segment of `Δ[N]`. -/
 theorem segmentFace_image (j k m M N : ℕ) (h₁ : k + m ≤ M) (h₂ : j + M ≤ N) :
-    (segmentFace.{u} k m M).image (stdSimplex.map (segmentHom j M N h₂)) =
+    (segmentFace.{u} k m M).image (stdSimplex.map (subinterval j M h₂)) =
       segmentFace (j + k) m N := by
-  rw [← range_segmentHom k m M h₁, ← Subcomplex.range_comp, ← Functor.map_comp, segmentHom_comp,
-    range_segmentHom]
+  rw [← range_subinterval k m M h₁, ← Subcomplex.range_comp, ← Functor.map_comp,
+    subinterval_comp, range_subinterval]
 
 /-- `Δ[m]` is isomorphic to the segment `[k, k + m]` of `Δ[n]`. -/
 @[expose] def segmentFaceIso (k m n : ℕ) (h : k + m ≤ n) :
     (Δ[m] : SSet.{u}) ≅ (segmentFace k m n : SSet.{u}) :=
-  asIso (Subcomplex.toRange (stdSimplex.map (segmentHom k m n h))) ≪≫
-    Subcomplex.eqToIso (range_segmentHom k m n h)
+  asIso (Subcomplex.toRange (stdSimplex.map (subinterval k m h))) ≪≫
+    Subcomplex.eqToIso (range_subinterval k m n h)
 
 @[reassoc (attr := simp)]
 theorem segmentFaceIso_hom_ι (k m n : ℕ) (h : k + m ≤ n) :
     (segmentFaceIso.{u} k m n h).hom ≫ (segmentFace k m n).ι =
-      stdSimplex.map (segmentHom k m n h) :=
+      stdSimplex.map (subinterval k m h) :=
   rfl
 
 /-! ### Necklaces as subcomplexes of simplices -/
@@ -239,7 +246,7 @@ remaining beads is translated to `[n₀, N]`. The empty list gives all of `Δ[0]
   match L with
   | [] => ⊤
   | n :: L => segmentFace 0 n (n + L.sum) ⊔
-      (necklaceSubcomplex L).image (stdSimplex.map (segmentHom n L.sum (n + L.sum) le_rfl))
+      (necklaceSubcomplex L).image (stdSimplex.map (subinterval n L.sum le_rfl))
 
 @[simp]
 theorem necklaceSubcomplex_nil : necklaceSubcomplex.{u} [] = ⊤ :=
@@ -247,7 +254,7 @@ theorem necklaceSubcomplex_nil : necklaceSubcomplex.{u} [] = ⊤ :=
 
 theorem necklaceSubcomplex_cons (n : ℕ) (L : List ℕ) :
     necklaceSubcomplex.{u} (n :: L) = segmentFace 0 n (n + L.sum) ⊔
-      (necklaceSubcomplex L).image (stdSimplex.map (segmentHom n L.sum (n + L.sum) le_rfl)) :=
+      (necklaceSubcomplex L).image (stdSimplex.map (subinterval n L.sum le_rfl)) :=
   rfl
 
 /-- The necklace with one bead `Δ[n]` is all of `Δ[n]`. -/
@@ -302,13 +309,13 @@ theorem obj₀Equiv_symm_last_mem_necklaceSubcomplex (L : List ℕ) :
 /-- The first bead and the translated necklace of the remaining beads meet in the joint `n`. -/
 theorem segmentFace_inf_image_necklaceSubcomplex (n : ℕ) (L : List ℕ) :
     segmentFace.{u} 0 n (n + L.sum) ⊓
-        (necklaceSubcomplex L).image (stdSimplex.map (segmentHom n L.sum (n + L.sum) le_rfl)) =
+        (necklaceSubcomplex L).image (stdSimplex.map (subinterval n L.sum le_rfl)) =
       segmentFace n 0 (n + L.sum) := by
   have h : segmentFace.{u} n 0 (n + L.sum) = (segmentFace 0 0 L.sum).image
-      (stdSimplex.map (segmentHom n L.sum (n + L.sum) le_rfl)) := by
+      (stdSimplex.map (subinterval n L.sum le_rfl)) := by
     rw [segmentFace_image n 0 0 L.sum (n + L.sum) (by omega) le_rfl, Nat.add_zero]
   apply le_antisymm
-  · rw [← segmentFace_inf_segmentFace n L.sum, ← range_segmentHom n L.sum (n + L.sum) le_rfl]
+  · rw [← segmentFace_inf_segmentFace n L.sum, ← range_subinterval n L.sum (n + L.sum) le_rfl]
     exact inf_le_inf_left _ (Subcomplex.image_le_range _ _)
   · refine le_inf ?_ ?_
     · rw [← segmentFace_inf_segmentFace n L.sum]
@@ -321,16 +328,16 @@ theorem segmentFace_inf_image_necklaceSubcomplex (n : ℕ) (L : List ℕ) :
 /-- The first bead `Δ[n]` of the necklace of `n :: L`. -/
 @[expose] def necklaceHead (n : ℕ) (L : List ℕ) :
     (Δ[n] : SSet.{u}) ⟶ (necklaceSubcomplex.{u} (n :: L) : SSet.{u}) :=
-  Subcomplex.lift (stdSimplex.map (segmentHom 0 n (n + L.sum) (by omega))) (by
+  Subcomplex.lift (stdSimplex.map (subinterval (n := n + L.sum) 0 n (by omega))) (by
     change _ ≤ segmentFace 0 n (n + L.sum) ⊔ _
-    rw [range_segmentHom]
+    rw [range_subinterval]
     exact le_sup_left)
 
 /-- The necklace of the remaining beads `L` inside the necklace of `n :: L`. -/
 @[expose] def necklaceTail (n : ℕ) (L : List ℕ) :
     (necklaceSubcomplex.{u} L : SSet.{u}) ⟶ (necklaceSubcomplex.{u} (n :: L) : SSet.{u}) :=
   Subcomplex.lift
-    ((necklaceSubcomplex L).ι ≫ stdSimplex.map (segmentHom n L.sum (n + L.sum) le_rfl)) (by
+    ((necklaceSubcomplex L).ι ≫ stdSimplex.map (subinterval n L.sum le_rfl)) (by
       change _ ≤ segmentFace 0 n (n + L.sum) ⊔ _
       rw [Subcomplex.range_comp]
       exact le_sup_of_le_right (Subcomplex.image_monotone _ (Subfunctor.range_ι _).le))
@@ -338,32 +345,46 @@ theorem segmentFace_inf_image_necklaceSubcomplex (n : ℕ) (L : List ℕ) :
 @[reassoc (attr := simp)]
 theorem necklaceHead_ι (n : ℕ) (L : List ℕ) :
     necklaceHead.{u} n L ≫ (necklaceSubcomplex (n :: L)).ι =
-      stdSimplex.map (segmentHom 0 n (n + L.sum) (by omega)) :=
+      stdSimplex.map (subinterval (n := n + L.sum) 0 n (by omega)) :=
   rfl
 
 @[reassoc (attr := simp)]
 theorem necklaceTail_ι (n : ℕ) (L : List ℕ) :
     necklaceTail.{u} n L ≫ (necklaceSubcomplex (n :: L)).ι =
-      (necklaceSubcomplex L).ι ≫ stdSimplex.map (segmentHom n L.sum (n + L.sum) le_rfl) :=
+      (necklaceSubcomplex L).ι ≫ stdSimplex.map (subinterval n L.sum le_rfl) :=
   rfl
 
-private theorem const_last_comp_segmentHom (n N : ℕ) (h : n ≤ N) :
+/-- The first bead starts at the first vertex of the necklace. -/
+theorem necklaceHead_app_obj₀Equiv_symm_zero (n : ℕ) (L : List ℕ) :
+    (necklaceHead.{u} n L).app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0) =
+      necklaceSubcomplexSrc (n :: L) := by
+  apply Subtype.ext
+  apply stdSimplex.obj₀Equiv.injective
+  rfl
+
+/-- The necklace of the remaining beads ends at the last vertex of the necklace. -/
+theorem necklaceTail_app_necklaceSubcomplexTgt (n : ℕ) (L : List ℕ) :
+    (necklaceTail.{u} n L).app (op ⦋0⦌) (necklaceSubcomplexTgt L) =
+      necklaceSubcomplexTgt (n :: L) := by
+  apply Subtype.ext
+  apply stdSimplex.obj₀Equiv.injective
+  exact Fin.ext (Nat.add_comm _ _)
+
+private theorem const_last_comp_subinterval (n N : ℕ) (h : n ≤ N) :
     (SSet.const (stdSimplex.obj₀Equiv.symm (Fin.last n)) : (Δ[0] : SSet.{u}) ⟶ Δ[n]) ≫
-        stdSimplex.map (segmentHom 0 n N (by omega)) =
-      stdSimplex.map (segmentHom n 0 N (by omega)) := by
+        stdSimplex.map (subinterval (n := N) 0 n (by omega)) =
+      stdSimplex.map (subinterval (n := N) n 0 (by omega)) := by
   have h : (SSet.const (stdSimplex.obj₀Equiv.symm (Fin.last n)) : (Δ[0] : SSet.{u}) ⟶ Δ[n]) =
-      stdSimplex.map (segmentHom n 0 n le_rfl) :=
-    (stdSimplex_map_segmentHom_zero n n le_rfl).symm
+      stdSimplex.map (subinterval n 0 le_rfl) :=
+    (stdSimplex_map_subinterval_zero n n le_rfl).symm
   rw [h, ← Functor.map_comp]
   congr 1
-  ext i
-  simp
 
 @[reassoc]
 private theorem const_src_comp_ι (L : List ℕ) :
     (SSet.const (necklaceSubcomplexSrc L) : (Δ[0] : SSet.{u}) ⟶ _) ≫ (necklaceSubcomplex L).ι =
-      stdSimplex.map (segmentHom 0 0 L.sum (by omega)) := by
-  rw [SSet.const_comp, stdSimplex_map_segmentHom_zero]
+      stdSimplex.map (subinterval (n := L.sum) 0 0 (by omega)) := by
+  rw [SSet.const_comp, stdSimplex_map_subinterval_zero]
   rfl
 
 /-- **Necklaces are wedges** (HHR Definition 6.1). The necklace of `n :: L` is the pushout of
@@ -372,7 +393,7 @@ first vertex of the necklace of `L`. -/
 theorem isPushout_necklaceSubcomplex_cons (n : ℕ) (L : List ℕ) :
     IsPushout (SSet.const (stdSimplex.obj₀Equiv.symm (Fin.last n)) : (Δ[0] : SSet.{u}) ⟶ Δ[n])
       (SSet.const (necklaceSubcomplexSrc L)) (necklaceHead n L) (necklaceTail n L) := by
-  let sh := stdSimplex.{u}.map (segmentHom n L.sum (n + L.sum) le_rfl)
+  let sh := stdSimplex.{u}.map (subinterval n L.sum le_rfl)
   let B := segmentFace.{u} 0 n (n + L.sum)
   let P := (necklaceSubcomplex.{u} L).image sh
   have hBP : B ⊓ P = segmentFace n 0 (n + L.sum) := segmentFace_inf_image_necklaceSubcomplex n L
@@ -388,14 +409,15 @@ theorem isPushout_necklaceSubcomplex_cons (n : ℕ) (L : List ℕ) :
     simp only [Iso.symm_hom, Iso.trans_hom, Category.assoc, Iso.inv_hom_id_assoc,
       Subcomplex.homOfLE_ι]
     rw [show (segmentFaceIso.{u} 0 n (n + L.sum) (by omega)).hom ≫ B.ι =
-        stdSimplex.map (segmentHom 0 n (n + L.sum) (by omega)) from segmentFaceIso_hom_ι _ _ _ _,
-      const_last_comp_segmentHom n (n + L.sum) (by omega), ← segmentFaceIso_hom_ι,
+        stdSimplex.map (subinterval (n := n + L.sum) 0 n (by omega)) from
+          segmentFaceIso_hom_ι _ _ _ _,
+      const_last_comp_subinterval n (n + L.sum) (by omega), ← segmentFaceIso_hom_ι,
       Iso.inv_hom_id_assoc, Subcomplex.eqToIso_hom, Subcomplex.homOfLE_ι]
   · apply (cancel_mono ((necklaceSubcomplex.{u} L).ι ≫ sh)).1
     simp only [Iso.symm_hom, Iso.trans_hom, Category.assoc, asIso_inv]
     rw [const_src_comp_ι_assoc, ← Functor.map_comp, ← Subcomplex.toImage_ι,
-      IsIso.inv_hom_id_assoc, Subcomplex.homOfLE_ι, segmentHom_comp]
-    change _ = _ ≫ _ ≫ stdSimplex.map (segmentHom n 0 (n + L.sum) (by omega))
+      IsIso.inv_hom_id_assoc, Subcomplex.homOfLE_ι, subinterval_comp]
+    change _ = _ ≫ _ ≫ stdSimplex.map (subinterval (n := n + L.sum) n 0 (by omega))
     rw [← segmentFaceIso_hom_ι, Iso.inv_hom_id_assoc, Subcomplex.eqToIso_hom,
       Subcomplex.homOfLE_ι]
   · apply (cancel_mono (necklaceSubcomplex.{u} (n :: L)).ι).1
@@ -420,11 +442,11 @@ local notation "ρ" => Quasicategories.simplicialJoinRightUnitor
 
 /-- The last vertex of `Δ[a]`. -/
 private abbrev last (a : ℕ) : (Δ[0] : SSet.{u}) ⟶ Δ[a] :=
-  stdSimplex.map (segmentHom a 0 a le_rfl)
+  stdSimplex.map (subinterval a 0 le_rfl)
 
 private theorem rightAnodyneExtensions_last (a : ℕ) :
     Quasicategories.rightAnodyneExtensions (last.{u} a) := by
-  rw [last, stdSimplex_map_segmentHom_zero]
+  rw [last, stdSimplex_map_subinterval_zero]
   exact (isRightAnodyne_iff_rightAnodyneExtensions _).1 (isRightAnodyne_const_stdSimplex_last a)
 
 /-- The map `Δ[0] ⋆ ∅ ⟶ Δ[a + q + 1]` onto the joint `a`. -/
@@ -443,7 +465,8 @@ private abbrev first (a q : ℕ) :
   (𝒥).map (𝟙 Δ[a] ×ₘ initial.to (Δ[q] : SSet.{u})) ≫ (stdIso a q).hom
 
 private theorem joint_eq (a q : ℕ) :
-    joint.{u} a q = (ρ Δ[0]).hom ≫ stdSimplex.map (segmentHom a 0 (a + q + 1) (by omega)) := by
+    joint.{u} a q =
+      (ρ Δ[0]).hom ≫ stdSimplex.map (subinterval (n := a + q + 1) a 0 (by omega)) := by
   have : IsIso (jInl (Δ[0] : SSet.{u}) (⊥_ SSet.{u})) :=
     Quasicategories.isIso_simplicialJoinInl_initial _
   apply (cancel_epi (jInl (Δ[0] : SSet.{u}) (⊥_ SSet.{u}))).1
@@ -455,7 +478,8 @@ private theorem joint_eq (a q : ℕ) :
   simp [inl'_eval]
 
 private theorem first_eq (a q : ℕ) :
-    first.{u} a q = (ρ Δ[a]).hom ≫ stdSimplex.map (segmentHom 0 a (a + q + 1) (by omega)) := by
+    first.{u} a q =
+      (ρ Δ[a]).hom ≫ stdSimplex.map (subinterval (n := a + q + 1) 0 a (by omega)) := by
   have : IsIso (jInl (Δ[a] : SSet.{u}) (⊥_ SSet.{u})) :=
     Quasicategories.isIso_simplicialJoinInl_initial _
   apply (cancel_epi (jInl (Δ[a] : SSet.{u}) (⊥_ SSet.{u}))).1
@@ -468,7 +492,8 @@ private theorem first_eq (a q : ℕ) :
 
 private theorem second_eq (a q : ℕ) :
     second.{u} a q =
-      (stdIso 0 q).hom ≫ stdSimplex.map (segmentHom a (0 + q + 1) (a + q + 1) (by omega)) := by
+      (stdIso 0 q).hom ≫
+        stdSimplex.map (subinterval (n := a + q + 1) a (0 + q + 1) (by omega)) := by
   apply Quasicategories.simplicialJoinStd_hom_ext
   · rw [second, ← Category.assoc, Quasicategories.simplicialJoinInl_naturality, Category.assoc,
       Quasicategories.simplicialJoinStdIso_inl, ← Category.assoc,
@@ -487,17 +512,17 @@ private theorem second_eq (a q : ℕ) :
 private theorem range_joint (a q : ℕ) :
     Subcomplex.range (joint.{u} a q) = segmentFace a 0 (a + q + 1) := by
   rw [joint_eq, Subcomplex.range_comp, Subcomplex.range_eq_top, Subcomplex.image_top,
-    range_segmentHom]
+    range_subinterval]
 
 private theorem range_first (a q : ℕ) :
     Subcomplex.range (first.{u} a q) = segmentFace 0 a (a + q + 1) := by
   rw [first_eq, Subcomplex.range_comp, Subcomplex.range_eq_top, Subcomplex.image_top,
-    range_segmentHom]
+    range_subinterval]
 
 private theorem range_second (a q : ℕ) :
     Subcomplex.range (second.{u} a q) = segmentFace a (q + 1) (a + q + 1) := by
   rw [second_eq, Subcomplex.range_comp, Subcomplex.range_eq_top, Subcomplex.image_top,
-    range_segmentHom, Nat.zero_add]
+    range_subinterval, Nat.zero_add]
 
 private instance (a q : ℕ) : Mono (joint.{u} a q) := by
   rw [joint_eq]
@@ -522,7 +547,7 @@ private theorem bicartSq (a q : ℕ) :
 
 /-- The two-bead case with a second bead of positive dimension `q + 1`: the union of the
 segments `[0, a]` and `[a, a + q + 1]` includes into `Δ[a + q + 1]` by an inner anodyne map. -/
-theorem innerAnodyneExtensions_succ (a q : ℕ) :
+private theorem innerAnodyneExtensions_segmentFace_sup_succ (a q : ℕ) :
     innerAnodyneExtensions
       (segmentFace.{u} 0 a (a + q + 1) ⊔ segmentFace a (q + 1) (a + q + 1)).ι := by
   have sq := bicartSq.{u} a q
@@ -566,7 +591,7 @@ theorem innerAnodyneExtensions_segmentFace_sup (a b : ℕ) :
   | zero =>
     rw [show segmentFace.{u} 0 a (a + 0) = ⊤ from segmentFace_zero_self a, top_sup_eq]
     exact innerAnodyneExtensions.of_isIso _
-  | succ q => exact NecklaceWedge.innerAnodyneExtensions_succ a q
+  | succ q => exact NecklaceWedge.innerAnodyneExtensions_segmentFace_sup_succ a q
 
 /-- **Necklaces are inner anodyne in their simplices** (the first step of HHR Lemma 6.11): the
 inclusion of `Δ[n₀] ∨ ⋯ ∨ Δ[nₖ]` into `Δ[n₀ + ⋯ + nₖ]` is inner anodyne. -/
@@ -577,12 +602,12 @@ theorem innerAnodyneExtensions_necklaceSubcomplex_ι (L : List ℕ) :
     change innerAnodyneExtensions (⊤ : (Δ[0] : SSet.{u}).Subcomplex).ι
     exact innerAnodyneExtensions.of_isIso _
   | cons n L ih =>
-    let sh := stdSimplex.{u}.map (segmentHom n L.sum (n + L.sum) le_rfl)
+    let sh := stdSimplex.{u}.map (subinterval n L.sum le_rfl)
     let B := segmentFace.{u} 0 n (n + L.sum)
     let P := (necklaceSubcomplex.{u} L).image sh
     let F := Subcomplex.range sh
     change innerAnodyneExtensions (B ⊔ P).ι
-    have hF : F = segmentFace n L.sum (n + L.sum) := range_segmentHom _ _ _ _
+    have hF : F = segmentFace n L.sum (n + L.sum) := range_subinterval _ _ _ _
     have hPF : P ≤ F := Subcomplex.image_le_range _ _
     have hBF : B ⊓ F ≤ P := by
       change segmentFace.{u} 0 n (n + L.sum) ⊓ F ≤ P

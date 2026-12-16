@@ -14,6 +14,7 @@ necklace bead by bead (the Dugger–Spivak comparison, U2 and U4).
 -/
 
 open CategoryTheory Limits MorphismProperty Opposite SSet HigherToposTheory
+open SimplexCategory (subinterval)
 open scoped Simplicial
 
 universe u
@@ -57,21 +58,26 @@ example (T : NecklaceShape.{u}) : (necklaceInclusion T).hom = (necklaceSubcomple
 
 /-! ### Segments and necklaces as subcomplexes -/
 
-example (k m n : ℕ) (h : k + m ≤ n) :
-    Subcomplex.range (stdSimplex.{u}.map (segmentHom k m n h)) = segmentFace k m n :=
-  range_segmentHom k m n h
+-- Segments are the ranges of Mathlib's `SimplexCategory.subinterval k m`, `i ↦ k + i`.
+example (k m n : ℕ) (h : k + m ≤ n) (i : Fin (m + 1)) :
+    ((subinterval k m h).toOrderHom i : ℕ) = k + i := by
+  simp
 
-example (k m n : ℕ) (h : k + m ≤ n) : Mono (stdSimplex.{u}.map (segmentHom k m n h)) :=
+example (k m n : ℕ) (h : k + m ≤ n) :
+    Subcomplex.range (stdSimplex.{u}.map (subinterval k m h)) = segmentFace k m n :=
+  range_subinterval k m n h
+
+example (k m n : ℕ) (h : k + m ≤ n) : Mono (stdSimplex.{u}.map (subinterval k m h)) :=
   inferInstance
 
 example (k m n : ℕ) (h : k + m ≤ n) :
     (segmentFaceIso.{u} k m n h).hom ≫ (segmentFace k m n).ι =
-      stdSimplex.map (segmentHom k m n h) :=
+      stdSimplex.map (subinterval k m h) :=
   segmentFaceIso_hom_ι k m n h
 
 example (n : ℕ) (L : List ℕ) :
     necklaceSubcomplex.{u} (n :: L) = segmentFace 0 n (n + L.sum) ⊔
-      (necklaceSubcomplex L).image (stdSimplex.map (segmentHom n L.sum (n + L.sum) le_rfl)) :=
+      (necklaceSubcomplex L).image (stdSimplex.map (subinterval n L.sum le_rfl)) :=
   necklaceSubcomplex_cons n L
 
 example (n : ℕ) : necklaceSubcomplex.{u} [n] = ⊤ :=
@@ -94,13 +100,24 @@ example (n : ℕ) (L : List ℕ) {X : SSet.{u}} (f : (Δ[n] : SSet.{u}) ⟶ X)
 
 example (n : ℕ) (L : List ℕ) :
     necklaceHead.{u} n L ≫ (necklaceSubcomplex (n :: L)).ι =
-      stdSimplex.map (segmentHom 0 n (n + L.sum) (by omega)) :=
+      stdSimplex.map (subinterval (n := n + L.sum) 0 n (by omega)) :=
   necklaceHead_ι n L
 
 example (n : ℕ) (L : List ℕ) :
     necklaceTail.{u} n L ≫ (necklaceSubcomplex (n :: L)).ι =
-      (necklaceSubcomplex L).ι ≫ stdSimplex.map (segmentHom n L.sum (n + L.sum) le_rfl) :=
+      (necklaceSubcomplex L).ι ≫ stdSimplex.map (subinterval n L.sum le_rfl) :=
   necklaceTail_ι n L
+
+-- The legs of the wedge meet the endpoints of the necklace.
+example (n : ℕ) (L : List ℕ) :
+    (necklaceHead.{u} n L).app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0) =
+      necklaceSubcomplexSrc (n :: L) :=
+  necklaceHead_app_obj₀Equiv_symm_zero n L
+
+example (n : ℕ) (L : List ℕ) :
+    (necklaceTail.{u} n L).app (op ⦋0⦌) (necklaceSubcomplexTgt L) =
+      necklaceSubcomplexTgt (n :: L) :=
+  necklaceTail_app_necklaceSubcomplexTgt n L
 
 /-! ### The inclusion and the interval property -/
 
