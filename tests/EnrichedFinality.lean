@@ -85,22 +85,25 @@ example : Nonempty (IsTerminal
     (HomotopyCategory.mk (stdSimplex.obj₀Equiv.{u}.symm 1 : (Δ[1] : SSet.{u}) _⦋0⦌))) :=
   isHFinal_stdSimplex_one.isTerminal_homotopyCategory
 
-#print axioms HigherToposTheory.isTerminalLocalizedObj
-#print axioms HigherToposTheory.nonempty_isTerminal_localized_iff
-#print axioms HigherToposTheory.isTerminalSimplicialGeometricUnit
-#print axioms HigherToposTheory.isTerminalGeometricUnit
-#print axioms HigherToposTheory.isEnrichedFinal_iff_nonempty_iso_unit
-#print axioms HigherToposTheory.TopologicalCategory.isHFinal_of_weakEquivalence
-#print axioms HigherToposTheory.isHFinal_iff
-#print axioms HigherToposTheory.isHFinal_of_weakEquivalence
-#print axioms HigherToposTheory.IsHFinal.bijective_mapπ₀
-#print axioms HigherToposTheory.SimplicialMap.isHFinal_iff
-#print axioms HigherToposTheory.SimplicialMap.isHFinal_of_weakEquivalence
-#print axioms HigherToposTheory.SimplicialMap.IsHFinal.isTerminal_homotopyCategory
-#print axioms HigherToposTheory.SimplicialMap.isHFinal_iff_of_iso
-#print axioms HigherToposTheory.isTerminalEndpointHom
-#print axioms HigherToposTheory.isHFinal_stdSimplex_one
-#print axioms HigherToposTheory.not_isHFinal_stdSimplex_zero
-
 end
 end EnrichedFinalityTests
+
+/-! Resolve these names explicitly to keep the name checks that `#print axioms` used to
+perform. -/
+example : List Lean.Name := [
+  ``HigherToposTheory.isTerminalLocalizedObj,
+  ``HigherToposTheory.nonempty_isTerminal_localized_iff,
+  ``HigherToposTheory.isTerminalSimplicialGeometricUnit,
+  ``HigherToposTheory.isTerminalGeometricUnit,
+  ``HigherToposTheory.isEnrichedFinal_iff_nonempty_iso_unit,
+  ``HigherToposTheory.TopologicalCategory.isHFinal_of_weakEquivalence,
+  ``HigherToposTheory.isHFinal_iff,
+  ``HigherToposTheory.isHFinal_of_weakEquivalence,
+  ``HigherToposTheory.IsHFinal.bijective_mapπ₀,
+  ``HigherToposTheory.SimplicialMap.isHFinal_iff,
+  ``HigherToposTheory.SimplicialMap.isHFinal_of_weakEquivalence,
+  ``HigherToposTheory.SimplicialMap.IsHFinal.isTerminal_homotopyCategory,
+  ``HigherToposTheory.SimplicialMap.isHFinal_iff_of_iso,
+  ``HigherToposTheory.isTerminalEndpointHom,
+  ``HigherToposTheory.isHFinal_stdSimplex_one,
+  ``HigherToposTheory.not_isHFinal_stdSimplex_zero]
