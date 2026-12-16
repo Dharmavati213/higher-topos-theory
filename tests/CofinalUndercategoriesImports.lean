@@ -37,6 +37,12 @@ example {C : SSet.{u}} [C.Quasicategory] (p : (Δ[1] : SSet.{u}) ⟶ C) :
       (simplicialUndercategoryChange (r := point 1 ≫ p) p (point 1) (𝟙 C) (by simp)) :=
   isCofinal_point_one.categoricalEquivalences_simplicialUndercategoryRestrict p
 
+-- Proposition 4.1.1.8, (1) ⇒ (2), for Definition 1.1.5.14.
+example {C : SSet.{u}} [C.Quasicategory] (p : (Δ[1] : SSet.{u}) ⟶ C) :
+    SimplicialMap.IsCategoricalEquivalence
+      (simplicialUndercategoryChange (r := point 1 ≫ p) p (point 1) (𝟙 C) (by simp)) :=
+  isCofinal_point_one.isCategoricalEquivalence_simplicialUndercategoryRestrict p
+
 -- Proposition 4.1.1.8, (1) ⇒ (3).
 example {C : SSet.{u}} [C.Quasicategory] (p : (Δ[1] : SSet.{u}) ⟶ C)
     (c : (simplicialUndercategory p) _⦋0⦌) (hc : IsInitial (simplicialUndercategory p) c) :
@@ -57,3 +63,7 @@ example {Y K C : SSet.{u}} [C.Quasicategory] {g : Y ⟶ K} (hg : trivialKanFibra
   categoricalEquivalences_simplicialUndercategoryRestrict_of_trivialKanFibrations hg p
 
 end CofinalUndercategoriesImportTests
+
+-- HTT Proposition 4.1.1.8, (1) ⇒ (2).
+#print axioms HigherToposTheory.IsCofinal.categoricalEquivalences_simplicialUndercategoryRestrict
+#print axioms HigherToposTheory.IsCofinal.isCategoricalEquivalence_simplicialUndercategoryRestrict

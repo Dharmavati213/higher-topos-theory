@@ -70,6 +70,11 @@ example {κ : Cardinal.{v}} (hκ : κ.IsRegular) :
     IsKappaFiltered (LeanFormalizations.Quasicategories.Idem : SSet.{u}) κ :=
   isKappaFiltered_idem hκ
 
+-- Remark 5.3.1.17, for a final object in the sense of Definition 1.2.12.1.
+example {C : SSet.{u}} [C.Quasicategory] {κ : Cardinal.{v}} (hκ : κ.IsRegular)
+    (y : C _⦋0⦌) (hy : SimplicialMap.IsHFinal y) : IsKappaFiltered C κ :=
+  isKappaFiltered_of_isHFinal hκ y hy
+
 -- Lemma 5.3.1.21 for a vertex of the nerve of ℕ.
 example (n : ℕ) :
     IsFiltered (simplicialUndercategory
@@ -97,3 +102,7 @@ example {A B : SSet.{u}} (G : A ⟶ B) (κ : Cardinal.{v}) :
   isKappaLeftExact_iff_op G κ
 
 end FilteredImportTests
+
+-- HTT Remark 5.3.1.17.
+#print axioms HigherToposTheory.isKappaFiltered_of_isFinal
+#print axioms HigherToposTheory.isKappaFiltered_of_isHFinal

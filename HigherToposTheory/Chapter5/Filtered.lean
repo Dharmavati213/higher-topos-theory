@@ -1,5 +1,6 @@
 module
 
+public import HigherToposTheory.Chapter1.EnrichedFinality
 public import HigherToposTheory.Chapter1.SimplicialCones
 public import HigherToposTheory.Chapter2.UndercategoryFiberPushouts
 public import LeanFormalizations.Quasicategories.CategoricallySmallDiagramCones
@@ -9,14 +10,19 @@ public import LeanFormalizations.Quasicategories.FilteredQuasicategoryColimits
 public import LeanFormalizations.Quasicategories.FilteredUndercategories
 public import LeanFormalizations.Quasicategories.FinalVertexFilteredness
 public import LeanFormalizations.Quasicategories.IdempotentNerveCone
+import HigherToposTheory.Chapter4.RightMappingComparisonConsequences
 
 /-!
 # Filtered ∞-categories
 
-HTT Definition 5.3.1.7, Examples 5.3.1.8 and 5.3.1.9 and Lemma 5.3.1.21
-(April 9, 2017, printed pp. 382–388,
+HTT Definition 5.3.1.7, Examples 5.3.1.8 and 5.3.1.9, Remark 5.3.1.17 and
+Lemma 5.3.1.21 (April 9, 2017, printed pp. 382–388,
 [PDF pp. 400–406](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=400)),
-with partial results towards Remarks 5.3.1.11 and 5.3.1.17 and Lemma 5.3.1.14.
+with partial results towards Remark 5.3.1.11 and Lemma 5.3.1.14.
+Remark 5.3.1.17 is first proved for a strongly final vertex
+(`isKappaFiltered_of_isFinal`). The printed form, for a final object in the
+sense of Definition 1.2.12.1 (`isKappaFiltered_of_isHFinal`), follows by
+Corollary 1.2.12.5 from `HigherToposTheory.Chapter4.RightMappingComparisonConsequences`.
 The Book predicate uses the Book right cone of HTT Notation 1.2.8.4 and the
 Book undercategory of HTT Remark 1.2.9.5. It is equivalent to the
 [shared predicate](https://github.com/higher-category-formalization/lean-formalizations/blob/df2ec519b7c4e00f5102a66cdfff5681f5431e63/LeanFormalizations/Quasicategories/FilteredDiagrams.lean)
@@ -170,12 +176,22 @@ theorem IsFiltered.extend_boundaryToLastHorn {C : SSet.{u}} (hC : IsFiltered C) 
 
 /-- An ∞-category with a strongly final vertex (HTT Definition 1.2.12.3) is
 `κ`-filtered for every regular cardinal `κ`. HTT Remark 5.3.1.17 assumes a
-final object in the sense of Definition 1.2.12.1. -/
+final object in the sense of Definition 1.2.12.1; that form is
+`isKappaFiltered_of_isHFinal`. -/
 theorem isKappaFiltered_of_isFinal {C : SSet.{u}} [C.Quasicategory] {κ : Cardinal.{v}}
     (hκ : κ.IsRegular) (y : C _⦋0⦌) (hy : LeanFormalizations.Quasicategories.IsFinal C y) :
     IsKappaFiltered C κ :=
   (isKappaFiltered_iff_shared C κ).2
     (LeanFormalizations.Quasicategories.isKappaFiltered_of_isFinal hκ y hy)
+
+/-- **HTT Remark 5.3.1.17.** An ∞-category with a final object in the sense of
+Definition 1.2.12.1 is `κ`-filtered for every regular cardinal `κ`. In a
+quasicategory such a vertex is strongly final by Corollary 1.2.12.5
+(`SimplicialMap.isHFinal_iff_isFinal`), so `isKappaFiltered_of_isFinal` applies. -/
+theorem isKappaFiltered_of_isHFinal {C : SSet.{u}} [C.Quasicategory] {κ : Cardinal.{v}}
+    (hκ : κ.IsRegular) (y : C _⦋0⦌) (hy : SimplicialMap.IsHFinal y) :
+    IsKappaFiltered C κ :=
+  isKappaFiltered_of_isFinal hκ y ((SimplicialMap.isHFinal_iff_isFinal y).1 hy)
 
 /-- HTT Lemma 5.3.1.21. If `C` is a `κ`-filtered ∞-category and `p : K ⟶ C`
 is a diagram indexed by a `κ`-small simplicial set, then the undercategory
