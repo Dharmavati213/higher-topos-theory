@@ -2,6 +2,7 @@ module
 
 public import HigherToposTheory.Chapter4.NecklaceHomCategory
 import HigherToposTheory.Chapter1.CoherentPosetHom
+import HigherToposTheory.Chapter4.NecklaceMaps
 import LeanFormalizations.Quasicategories.SimplicialThickeningJoin
 
 /-!
@@ -85,14 +86,13 @@ simplicial categories, and the two identities are equalities of maps.
 
 ## Implementation notes
 
-* The private lemmas on the vertices of a necklace in `Δ[n]` (`necklace_app_apply`,
-  `monotone_necklace_app`) restate `app_apply_eq_necklaceVertexFun` and
-  `necklaceVertexFun_monotone` of `HigherToposTheory.Chapter4.NecklaceMaps` (unit E1, on Book
-  main). That module is not in the base of this branch. Once it is, the private lemmas should be
-  replaced by it.
+* The vertices of a necklace in `Δ[n]` are handled by `app_apply_eq_necklaceVertexFun` and
+  `necklaceVertexFun_monotone` of `HigherToposTheory.Chapter4.NecklaceMaps` (unit E1).
 * The private lemmas `eId_comp_homMap` and `eComp_comp_homMap` restate the private lemmas
   `homMap_comp_eId` and `homMap_comp_eComp` of `HigherToposTheory.Chapter4.NecklaceHomCategory`
   for transports along `homMap`. The private lemma `ι_mk_eq` restates its `ι_mk_app_eq` for maps.
+  That module is unit D1, which is under review separately. Once both units have landed, these
+  restatements can be consolidated with the originals; hub issue #1898 tracks this.
 * Several proofs use `Eq.trans` with explicit terms instead of `rw`. The objects of the necklace
   diagrams agree with coherent homs only after unfolding exposed definitions, and `rw` then
   produces terms that are not type correct at reducible transparency.
@@ -428,75 +428,7 @@ section StdSimplex
 
 open NecklaceShape
 
-/-- Each edge `[k, k + 1]` of `Δ[N]`, `N = n₀ + ⋯ + nₖ`, lies in the necklace. -/
-private theorem segmentFace_one_le_necklaceSubcomplex (L : List ℕ) (k : ℕ) (hk : k + 1 ≤ L.sum) :
-    segmentFace.{u} k 1 L.sum ≤ necklaceSubcomplex L := by
-  induction L generalizing k with
-  | nil => simp at hk
-  | cons n L ih =>
-    rw [List.sum_cons] at hk
-    change segmentFace k 1 (n + L.sum) ≤ segmentFace 0 n (n + L.sum) ⊔ _
-    by_cases h : k + 1 ≤ n
-    · refine le_sup_of_le_left ?_
-      rw [segmentFace, segmentFace, stdSimplex.face_le_face_iff]
-      intro i
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-      omega
-    · refine le_sup_of_le_right ?_
-      obtain ⟨j, rfl⟩ : ∃ j, k = n + j := ⟨k - n, by omega⟩
-      rw [← segmentFace_image n j 1 L.sum (n + L.sum) (by omega) le_rfl]
-      exact Subcomplex.image_monotone _ (ih j (by omega))
-
-/-- Every vertex of `Δ[N]` lies in the necklace. -/
-private theorem vertex_mem_necklaceSubcomplex (L : List ℕ) (t : Fin (L.sum + 1)) :
-    stdSimplex.obj₀Equiv.symm t ∈ (necklaceSubcomplex.{u} L).obj (op ⦋0⦌) := by
-  by_cases h : (t : ℕ) + 1 ≤ L.sum
-  · exact segmentFace_one_le_necklaceSubcomplex L t h _
-      ((obj₀Equiv_symm_mem_segmentFace_iff _ _ _ _).2 ⟨le_rfl, by omega⟩)
-  · obtain rfl : t = Fin.last _ := Fin.ext (by have := t.isLt; simp only [Fin.val_last]; omega)
-    exact obj₀Equiv_symm_last_mem_necklaceSubcomplex L
-
-/-- The edge from `t` to `t + 1` lies in the necklace. -/
-private theorem edge_mem_necklaceSubcomplex (L : List ℕ) (t : Fin L.sum) :
-    stdSimplex.edge L.sum t.castSucc t.succ (Fin.castSucc_le_succ t) ∈
-      (necklaceSubcomplex.{u} L).obj (op ⦋1⦌) := by
-  refine segmentFace_one_le_necklaceSubcomplex L t (by omega) _ ?_
-  rw [mem_segmentFace_iff]
-  intro i
-  fin_cases i <;> simp [stdSimplex.edge]
-
 variable {T : NecklaceShape.{u}} {n : ℕ}
-
-/-- The vertex `t` of a necklace `T`, for a vertex `t` of `Δ[T.dim]`. -/
-private abbrev necklaceVertexAt (T : NecklaceShape.{u}) (t : Fin (T.dim + 1)) :
-    (necklaceShape T).toSSet _⦋0⦌ :=
-  ⟨stdSimplex.obj₀Equiv.symm t, vertex_mem_necklaceSubcomplex T.beads t⟩
-
-/-- The `k`-th vertex of the image of a simplex `y` of a necklace in `Δ[n]` is the image of the
-`k`-th vertex of `y`. -/
-private theorem necklace_app_apply (g : (necklaceShape T).toSSet ⟶ Δ[n]) {d : ℕ}
-    (y : (necklaceShape T).toSSet _⦋d⦌) (k : Fin (d + 1)) :
-    g.app _ y k = stdSimplex.obj₀Equiv (g.app _ (necklaceVertexAt T (y.1 k))) := by
-  have hy : (necklaceShape T).toSSet.map (SimplexCategory.const ⦋0⦌ ⦋d⦌ k).op y =
-      necklaceVertexAt T (y.1 k) := by
-    apply Subtype.ext
-    apply stdSimplex.obj₀Equiv.injective
-    rw [Equiv.apply_symm_apply]
-    rfl
-  rw [← hy, NatTrans.naturality_apply]
-  rfl
-
-/-- A map from a necklace to `Δ[n]` is monotone on vertices. -/
-private theorem monotone_necklace_app (g : (necklaceShape T).toSSet ⟶ Δ[n]) :
-    Monotone fun t ↦ stdSimplex.obj₀Equiv (g.app _ (necklaceVertexAt T t)) := by
-  rw [Fin.monotone_iff_le_succ]
-  intro t
-  let e : (necklaceShape T).toSSet _⦋1⦌ :=
-    ⟨stdSimplex.edge _ t.castSucc t.succ (Fin.castSucc_le_succ t),
-      edge_mem_necklaceSubcomplex T.beads t⟩
-  have := stdSimplex.monotone_apply (g.app _ e) (Fin.zero_le (1 : Fin 2))
-  dsimp only at this
-  rwa [necklace_app_apply, necklace_app_apply] at this
 
 /-- **The vertices of a necklace in `Δ[n]` lie between its endpoints**: every vertex of a simplex
 of `T` maps into the interval between the images of the first and last vertices. -/
@@ -504,8 +436,9 @@ private theorem necklace_app_apply_mem_Icc (g : (necklaceShape T).toSSet ⟶ Δ[
     (y : (necklaceShape T).toSSet _⦋d⦌) (k : Fin (d + 1)) :
     stdSimplex.obj₀Equiv (g.app _ (necklaceShape T).src) ≤ g.app _ y k ∧
       g.app _ y k ≤ stdSimplex.obj₀Equiv (g.app _ (necklaceShape T).tgt) := by
-  rw [necklace_app_apply]
-  exact ⟨monotone_necklace_app g (Fin.zero_le _), monotone_necklace_app g (Fin.le_last _)⟩
+  rw [app_apply_eq_necklaceVertexFun]
+  exact ⟨necklaceVertexFun_monotone g (Fin.zero_le _),
+    necklaceVertexFun_monotone g (Fin.le_last _)⟩
 
 /-- The necklace with a single bead `Δ[m]`, or the point `Δ[0]` if `m = 0`. -/
 @[expose] def simplexShape (m : ℕ) : NecklaceShape.{u} :=
@@ -660,9 +593,9 @@ theorem isEmpty_necklace_stdSimplex {i j : Fin (n + 1)} (h : j < i) :
       (⟨Δ[n], stdSimplex.obj₀Equiv.symm i, stdSimplex.obj₀Equiv.symm j⟩ :
         DoublyPointedSSet.{u})) := by
   refine ⟨fun x ↦ ?_⟩
-  have hb := (necklace_app_apply_mem_Icc x.arrow.hom (necklaceShape x.shape).tgt 0).1
-  change stdSimplex.obj₀Equiv (x.arrow.hom.app _ (necklaceShape x.shape).src) ≤
-    stdSimplex.obj₀Equiv (x.arrow.hom.app _ (necklaceShape x.shape).tgt) at hb
+  have hb : stdSimplex.obj₀Equiv (x.arrow.hom.app _ (necklaceShape x.shape).src) ≤
+      stdSimplex.obj₀Equiv (x.arrow.hom.app _ (necklaceShape x.shape).tgt) :=
+    necklaceVertexFun_monotone x.arrow.hom (Fin.zero_le (Fin.last _))
   rw [x.arrow.map_src, x.arrow.map_tgt, Equiv.apply_symm_apply, Equiv.apply_symm_apply] at hb
   exact absurd hb (not_le.2 h)
 
@@ -889,7 +822,8 @@ instance isIso_necklaceHomToRealized (a b : K _⦋0⦌) : IsIso (necklaceHomToRe
 
 /-- **Coherent homs are colimits over necklaces** (Dugger–Spivak Corollary 4.4). The coherent hom
 `C[K](a, b)` is the colimit of the coherent homs `C[T](α, ω)` over the necklaces
-`T ⟶ (K, a, b)`, with the legs induced by the necklaces. -/
+`T ⟶ (K, a, b)`, with the legs induced by the necklaces.
+(DS Cor 4.4; called `isColimit_necklaceHomCocone` in the plan) -/
 def isColimitNecklaceHomCocone (a b : K _⦋0⦌) : IsColimit (necklaceHomCocone K a b) :=
   have : IsIso ((colimit.isColimit (necklaceHomDiagram K a b)).desc (necklaceHomCocone K a b)) :=
     isIso_necklaceHomToRealized K a b
