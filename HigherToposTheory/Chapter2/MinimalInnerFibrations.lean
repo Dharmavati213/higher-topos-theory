@@ -75,8 +75,10 @@ triangle between it and its reverse, so only the first outer horn prisms are nee
 Proposition 2.3.3.7 is proved for maps with an inverse up to natural equivalence
 (`IsMinimalQuasicategory.isIso_of_naturallyEquivalent_comp`) and for the shared test
 `SSet.categoricalEquivalences` (`IsMinimalQuasicategory.isIso_of_categoricalEquivalences`). The
-printed hypothesis is a categorical equivalence in the sense of Definition 1.1.5.14, whose
-comparison with the shared test is open (see the ledger row for 1.2.9.3).
+printed hypothesis is a categorical equivalence in the sense of Definition 1.1.5.14. Every map in
+the shared test is one (`SimplicialMap.IsCategoricalEquivalence.of_categoricalEquivalences`), but
+the printed case needs the converse, from Definition 1.1.5.14 to the shared test, which is open
+(see the ledger row for 2.2.5.8).
 
 ## Examples
 
@@ -997,8 +999,10 @@ theorem naturallyEquivalent_of_functionSpaceIsoClass_eq {A B : SSet.{u}} [B.Quas
     rw [this, Category.assoc, SSet.yonedaEquiv_comp, Equiv.apply_symm_apply]
 
 /-- HTT Proposition 2.3.3.7 for the shared categorical-equivalence test: a map of minimal
-∞-categories in `SSet.categoricalEquivalences` is an isomorphism. The comparison of this test
-with Definition 1.1.5.14 is open (see the ledger row for 1.2.9.3). -/
+∞-categories in `SSet.categoricalEquivalences` is an isomorphism. The printed hypothesis is a
+categorical equivalence in the sense of Definition 1.1.5.14. Passing to it needs the direction of
+the comparison from Definition 1.1.5.14 to this test, which is open; the other direction is proved
+(see the ledger row for 2.2.5.8). -/
 theorem IsMinimalQuasicategory.isIso_of_categoricalEquivalences {C D : SSet.{u}}
     (hC : IsMinimalQuasicategory C) (hD : IsMinimalQuasicategory D) {f : C ⟶ D}
     (hf : SSet.categoricalEquivalences f) : IsIso f := by

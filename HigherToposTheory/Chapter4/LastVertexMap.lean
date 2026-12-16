@@ -66,8 +66,9 @@ The weak homotopy equivalence therefore also follows from cofinality by
 `simplicialGeometricWeakEquivalences_of_isCofinal`. Both proofs are kept. The one here does not
 depend on the section-space gluing behind the cofinality proof. Keeping only one of them is a
 consolidation candidate for Hub issue #1898.
+
 HTT Lemma 4.2.3.13 is a statement about `K_F` and its retraction `r`, neither of which is
-formalized, so its ledger row stays `planned`.
+formalized. Only the restriction of `r` to `N(I)` is matched with the map here, by inspection.
 
 The weak homotopy equivalence is unit U3(ii) of the Hebestreit–Heuts–Ruit §6 route to HTT
 Proposition 2.2.4.1, tracked in Hub issue #1871 of

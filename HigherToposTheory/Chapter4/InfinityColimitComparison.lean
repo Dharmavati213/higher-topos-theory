@@ -27,10 +27,11 @@ printed sense, by the first assertion of the dual of Corollary 1.2.12.5.
 
 The rest of the module restates the results of §1.2.13 for colimits in the printed sense.
 
-* Remark 1.2.13.5: a colimit diagram `K ⋆ Δ⁰ ⟶ C` in the Book sense is one in the printed sense
-  (`isColimitDiagram_iff_isHInitial`), and the full subcategory of `C_{p/}` spanned by the
-  colimits of `p` in the printed sense (`hInitial`) is empty or a Kan complex whose terminal map
-  is a trivial Kan fibration.
+* Remark 1.2.13.5, for a quasicategory `C`: a map `K ⋆ Δ⁰ ⟶ C` is a colimit diagram in the
+  Book sense if and only if it is one in the printed sense (`isColimitDiagram_iff_isHInitial`),
+  and likewise for limit diagrams `Δ⁰ ⋆ K ⟶ C` (`isLimitDiagram_iff_isHFinal`). The full
+  subcategory of `C_{p/}` spanned by the colimits of `p` in the printed sense (`hInitial`) is
+  empty or a Kan complex whose terminal map is a trivial Kan fibration.
 * Remark 1.2.13.7: a colimit in the printed sense that lies in a full subcategory `C⁰` is a
   colimit there (`isHInitial_of_fullSubcategory`, `exists_isHInitial_of_fullSubcategory`).
 * Proposition 1.2.13.8, both assertions, for colimits in the printed sense

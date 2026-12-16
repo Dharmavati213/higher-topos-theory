@@ -95,13 +95,15 @@ the dual of Corollary 1.2.12.5 (in Remark 1.2.12.6,
 
 ## What is missing
 
-* Of the comparison of `SSet.categoricalEquivalences` with Definition
-  1.1.5.14 only one direction is proved
+* The comparison of `SSet.categoricalEquivalences` with Definition 1.1.5.14
+  is proved in one direction only: every map in the shared test is a
+  categorical equivalence in the printed sense
   (`SimplicialMap.IsCategoricalEquivalence.of_categoricalEquivalences`, in
   `HigherToposTheory.Chapter4.RightMappingComparisonConsequences`). It
   carries assertion (2) from the shared test to Definition 1.1.5.14 in
   `HigherToposTheory.Chapter4.CofinalUndercategoryEquivalence`, which this
-  file does not import. The other direction is open.
+  file does not import. The converse, from Definition 1.1.5.14 to the shared
+  test, is open.
 * The converse implications test cofinality on the ∞-category of spaces.
   They need Lemma 4.1.1.5, the classification of right fibrations
   (Corollary 3.3.2.8) and limits of spaces (Corollary 4.2.4.8), which are not

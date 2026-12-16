@@ -16,7 +16,7 @@ public import LeanFormalizations.Quasicategories.IdempotentNerveCone
 HTT Definition 5.3.1.7, Examples 5.3.1.8 and 5.3.1.9 and Lemma 5.3.1.21
 (April 9, 2017, printed pp. 382–388,
 [PDF pp. 400–406](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=400)),
-with partial results towards Remarks 5.3.1.11 and 5.3.1.17 and Lemma 5.3.1.14.
+with partial results towards Remark 5.3.1.11 and Lemma 5.3.1.14.
 Remark 5.3.1.17 is proved here for a strongly final vertex
 (`isKappaFiltered_of_isFinal`). The printed form, for a final object in the
 sense of Definition 1.2.12.1 (`isKappaFiltered_of_isHFinal`), needs
