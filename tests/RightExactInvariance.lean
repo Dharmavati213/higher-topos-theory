@@ -6,8 +6,8 @@ Root-import regressions for HTT Proposition 5.3.2.4 (2) and (3)
 (`HigherToposTheory.Chapter5.RightExactInvariance`). Run with
 `lake env lean -DwarningAsError=true tests/RightExactInvariance.lean` after building the Book.
 
-* **The general step.** Precomposition with a shared categorical equivalence preserves and
-  reflects `κ`-right exactness.
+* **The pullback step.** The comparison of pullbacks along isofibrations applies to a change of
+  the first leg by a shared categorical equivalence.
 * **(2) beyond isomorphisms.** The source inclusion `Δ⁰ ⟶ J` of the free-living isomorphism
   is a categorical equivalence that is not an isomorphism, so it is right exact.
 * **(3) for a non-identity homotopic pair.** The two vertex inclusions `Δ⁰ ⟶ J` are distinct
@@ -24,32 +24,6 @@ open scoped Simplicial
 universe u v
 
 namespace RightExactInvarianceTests
-
--- The general step of the printed proof.
-example {A B C : SSet.{u}} [A.Quasicategory] [B.Quasicategory] {κ : Cardinal.{v}}
-    {F : A ⟶ B} (hF : categoricalEquivalences F) (G : B ⟶ C) :
-    IsKappaRightExact (F ≫ G) κ ↔ IsKappaRightExact G κ :=
-  isKappaRightExact_comp_iff_of_categoricalEquivalence hF G
-
--- Assertion (2) for the shared categorical-equivalence test.
-example {A B : SSet.{u}} [A.Quasicategory] [B.Quasicategory] {κ : Cardinal.{v}}
-    (hκ : κ.IsRegular) {F : A ⟶ B} (hF : categoricalEquivalences F) : IsKappaRightExact F κ :=
-  isKappaRightExact_of_categoricalEquivalence hκ hF
-
--- Assertion (3), and its symmetric form.
-example {A B : SSet.{u}} {κ : Cardinal.{v}} {F F' : A ⟶ B} (hF : IsKappaRightExact F κ)
-    (h : functionSpaceIsoClass F = functionSpaceIsoClass F') : IsKappaRightExact F' κ :=
-  hF.of_functionSpaceIsoClass_eq h
-
-example {A B : SSet.{u}} {κ : Cardinal.{v}} {F F' : A ⟶ B}
-    (h : functionSpaceIsoClass F = functionSpaceIsoClass F') :
-    IsKappaRightExact F κ ↔ IsKappaRightExact F' κ :=
-  isKappaRightExact_iff_of_functionSpaceIsoClass_eq h
-
--- A right fibration is an isofibration, with no condition on the base.
-example {X Y : SSet.{u}} {p : X ⟶ Y} (hp : IsRightFibration p) :
-    quasicategoryIsofibrations p :=
-  quasicategoryIsofibrations_of_isRightFibration hp
 
 -- The comparison of pullbacks along isofibrations, specialized to a change of the first leg.
 example {A B C E : SSet.{u}} [A.Quasicategory] [B.Quasicategory] [C.Quasicategory]

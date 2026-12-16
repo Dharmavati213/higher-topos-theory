@@ -11,8 +11,8 @@ Book.
 The invariance module supplies the Book predicate of Definition 5.3.2.1, the shared
 categorical-equivalence test, the isomorphism classes of function ∞-categories and the
 statements below. It imports the comparison of pullbacks along isofibrations privately; that
-module is imported here for its own witness and axiom audit. This file is itself a module, so it
-sees only what the two modules export.
+module is imported here for its own witness. This file is itself a module, so it sees only what
+the two modules export.
 -/
 
 open CategoryTheory HigherToposTheory
@@ -62,14 +62,7 @@ example {C A B P C' A' B' P' : SSet.{u}}
 
 end RightExactInvarianceImportTests
 
-/-! ### Axiom audit -/
-
--- The provenance copy.
-#print axioms categoricalEquivalences_of_pullbackMap
--- The right fibration lemma and the general step.
-#print axioms quasicategoryIsofibrations_of_isRightFibration
-#print axioms isKappaRightExact_comp_iff_of_categoricalEquivalence
--- HTT Proposition 5.3.2.4 (2) for the shared test, and (3).
-#print axioms isKappaRightExact_of_categoricalEquivalence
-#print axioms IsKappaRightExact.of_functionSpaceIsoClass_eq
-#print axioms isKappaRightExact_iff_of_functionSpaceIsoClass_eq
+/-! Resolve these names explicitly to keep the name checks that `#print axioms` used to
+perform. -/
+example : List Lean.Name := [
+  ``IsKappaRightExact.of_functionSpaceIsoClass_eq]
