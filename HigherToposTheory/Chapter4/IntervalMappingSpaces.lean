@@ -45,8 +45,9 @@ acting on `Hom^R` through `rightMappingSpaceMapOfEq`.
 
 ## Interval shapes
 
-For the family `intervalShape` of the intervals themselves, the shaped objects over a doubly
-pointed simplicial set `X` are the category of simplices of `Hom^R_X(0, 1)`:
+Every interval of the family `intervalShape` is a categorical interval at its two points
+(`isCategoricalInterval_intervalShape`). The shaped objects over a doubly pointed simplicial set
+`X` are the category of simplices of `Hom^R_X(0, 1)`:
 `intervalShapeEquivalence X : ShapedOver intervalShape X ≌ Δ/Hom^R_X(0, 1)`. This is the
 identification `I•/X_{0,1} = Δ/Hom^R_X(0, 1)` of HHR §6.2 for the family of intervals.
 Consequently `ShapedOver intervalShape X` has a weakly contractible nerve whenever
@@ -521,6 +522,13 @@ section Shapes
 /-- The intervals `Iⁿ` as a family of shapes, indexed by `ULift ℕ` to lie in `Type u`. -/
 abbrev intervalShape : ULift.{u} ℕ → DoublyPointedSSet.{u} :=
   fun n ↦ rightMappingInterval n.down
+
+/-- Every interval `Iⁿ` of the family `intervalShape` is a categorical interval at its two
+points (`isCategoricalInterval_rightMappingWeight`). This is the hypothesis on the shapes in the
+replacement proof of HHR Proposition 6.9, for the family of intervals. -/
+theorem isCategoricalInterval_intervalShape (n : ULift.{u} ℕ) :
+    IsCategoricalInterval (intervalShape n).toSSet (intervalShape n).src (intervalShape n).tgt :=
+  isCategoricalInterval_rightMappingWeight n.down
 
 /-- Over the interval `Iⁿ`, the identity is a terminal shaped object of the interval family, so
 the shaped objects over `Iⁿ` form a category with weakly contractible nerve. This is the
