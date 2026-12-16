@@ -17,7 +17,8 @@ category `El F`.
 ## Main results
 
 * `simplicialGeometricWeakEquivalences_nerveMap_diagramSimplicesForget`: if every `F(a)` is weakly
-  contractible, the projection `N(DiagramSimplices F) ⟶ N(𝒜)` is a weak homotopy equivalence.
+  contractible, the nerve `N(DiagramSimplices F) ⟶ N(𝒜)` of the projection
+  `diagramSimplicesForget F` is a weak homotopy equivalence.
 * `diagramSimplicesComparison ι`: a cocone `ι : F ⟶ const Z` induces the comparison functor
   `q : DiagramSimplices F ⥤ Δ/Z`, `(a, x) ↦ x ≫ ι_a`.
 * `simplicialGeometricWeakEquivalences_nerveMap_diagramSimplicesComparison`: if the strict fibre
@@ -33,10 +34,12 @@ category `El F`.
   `HigherToposTheory.Chapter4.LastVertexMap` (`diagramSimplicesLastVertex`).
   `diagramSimplicesZigzagIso` is the resulting isomorphism between `N(𝒜)` and `Z` in the homotopy
   category of Kan complexes.
-* The map to `Z` is natural in the cocone: in its vertex
-  (`diagramSimplicesLastVertex_comp_const_map`) and in the diagram
-  (`nerveMap_diagramSimplicesMap_comp_diagramSimplicesLastVertex`). The induced functors commute
-  with the projections to `𝒜` (`diagramSimplicesMap_comp_forget`).
+* The map to `Z` and the zigzag isomorphism are natural in the cocone: in its vertex
+  (`diagramSimplicesLastVertex_comp_const_map`,
+  `diagramSimplicesZigzagIso_hom_comp_toKanHomotopyCategory_map`) and in the diagram
+  (`nerveMap_diagramSimplicesMap_comp_diagramSimplicesLastVertex`,
+  `diagramSimplicesZigzagIso_comp`).
+  The induced functors commute with the projections to `𝒜` (`diagramSimplicesMap_comp_forget`).
 
 ## The proofs
 
@@ -53,11 +56,13 @@ strict fibre, and a map of `z/q` restricts to its map of indices
 adds the identity of `z` (`comparisonFiberAdjunction`). So the strict fibre is coreflective in
 `z/q`, and the two nerves are weakly equivalent. In other words, `q` has cartesian lifts given by
 precomposition. Lifts in the other direction, pushing a simplex forward along a map out of
-`q(a, x)`, need not exist, so the route uses the comma categories `z/q` and not `q/z`.
+`q(a, x)`, need not exist (the tests give a cocone without them), so the route uses the comma
+categories `z/q` and not `q/z`.
 
-The strict fibre is in general much smaller than `z/q`. For example, if `𝒜` is the point and
-`F = Z = Δ[0]`, then `q` is the identity of `Δ/Δ[0]` up to isomorphism. The degenerate edge of
-`Δ[0]` has three endomorphisms in `Δ/Δ[0]`, but only the identity in its strict fibre.
+The strict fibre is not the full subcategory of objects over `z`: its maps must have identity
+simplex component. For example, if `𝒜` is the point and `F = Z = Δ[0]`, then `q` is the identity
+of `Δ/Δ[0]` up to isomorphism. The degenerate edge of `Δ[0]` has three endomorphisms in
+`Δ/Δ[0]`, but only the identity in its strict fibre.
 
 ## Status and sources
 
@@ -67,8 +72,8 @@ HTT Proposition 2.2.4.1, tracked in Hub issues #1871 and #1911 of
 source text, so this is a **non-source route**. The comparison step is an instance of Quillen's
 observation that the fibres of a prefibred functor are coreflective in its comma categories
 (*Higher algebraic K-theory I*, §1). The design of that step, with restriction by precomposition
-as the right adjoint of the inclusion of the strict fibre, was suggested by a maintainer on Hub
-issue #1911. The results are generic: they use only the Book's Theorem A, its lemmas on nerves
+as the right adjoint of the inclusion of the strict fibre, follows a design note by ochachacha on
+Hub issue #1911. The results are generic: they use only the Book's Theorem A, its lemmas on nerves
 and the last-vertex map. So the module is a candidate for moving to lean-formalizations together
 with them (Hub issue #1898).
 
@@ -91,7 +96,7 @@ noncomputable section
 
 /-- An `eqToHom` between two simplices of the same dimension is the identity on standard
 simplices. -/
-theorem CategoryOfSimplices.eqToHom_hom_left_mk {K : SSet.{u}} {n : ℕ}
+theorem CategoryOfSimplices.eqToHom_mk_hom_left {K : SSet.{u}} {n : ℕ}
     {σ τ : (Δ[n] : SSet.{u}) ⟶ K} (h : CategoryOfSimplices.mk σ = CategoryOfSimplices.mk τ) :
     (eqToHom h).hom.left = 𝟙 _ := by
   obtain rfl : σ = τ := eq_of_heq (Sigma.mk.inj h).2
@@ -106,13 +111,20 @@ theorem CategoryOfSimplices.eqToHom_hom_left {K : SSet.{u}} {x y : CategoryOfSim
   rfl
 
 /-- The functor `K ↦ Δ/K` from simplicial sets to small categories. A map `f : K ⟶ L` acts by
-`CategoryOfSimplices.map f`, which composes simplices with `f`. -/
+`CategoryOfSimplices.map f`, which composes simplices with `f`. It lifts the functor
+`categoryOfSimplicesNerve : K ↦ N(Δ/K)` of `HigherToposTheory.Chapter4.LastVertexMap` along the
+nerve functor (`categoryOfSimplicesFunctor_comp_nerveFunctor`). -/
 @[expose, simps]
 def categoryOfSimplicesFunctor : SSet.{u} ⥤ Cat.{u, u} where
   obj K := Cat.of (CategoryOfSimplices K)
   map f := (CategoryOfSimplices.map f).toCatHom
   map_id _ := rfl
   map_comp _ _ := rfl
+
+/-- The nerve of `K ↦ Δ/K` is `categoryOfSimplicesNerve`, the functor `K ↦ N(Δ/K)`. -/
+theorem categoryOfSimplicesFunctor_comp_nerveFunctor :
+    categoryOfSimplicesFunctor.{u} ⋙ nerveFunctor = categoryOfSimplicesNerve :=
+  rfl
 
 variable {𝒜 : Type u} [Category.{u} 𝒜]
 
@@ -200,7 +212,7 @@ theorem homLeft_id (X : DiagramSimplices F) : homLeft (𝟙 X) = 𝟙 _ := by
   have hx : (CategoryOfSimplices.mk (X.simplex ≫ F.map (𝟙 X.base)) :
       CategoryOfSimplices (F.obj X.base)) = CategoryOfSimplices.mk X.simplex := by
     simp
-  exact CategoryOfSimplices.eqToHom_hom_left_mk hx
+  exact CategoryOfSimplices.eqToHom_mk_hom_left hx
 
 /-- Composition acts on standard simplices by composition. -/
 @[simp]
@@ -211,13 +223,17 @@ theorem homLeft_comp {X Y W : DiagramSimplices F} (g : X ⟶ Y) (h : Y ⟶ W) :
       CategoryOfSimplices.mk ((X.simplex ≫ F.map g.base) ≫ F.map h.base) := by
     simp
   exact (congrArg (· ≫ homLeft g ≫ homLeft h)
-    (CategoryOfSimplices.eqToHom_hom_left_mk hx)).trans (Category.id_comp _)
+    (CategoryOfSimplices.eqToHom_mk_hom_left hx)).trans (Category.id_comp _)
 
 end DiagramSimplices
 
 variable (F : 𝒜 ⥤ SSet.{u})
 
 /-! ### The forgetful functor -/
+
+/-- The projection `(a, x) ↦ a` of the category of simplices of `F` to `𝒜`. -/
+abbrev diagramSimplicesForget : DiagramSimplices F ⥤ 𝒜 :=
+  Grothendieck.forget (F ⋙ categoryOfSimplicesFunctor)
 
 /-- The fibres of the projection of the category of simplices of `F` are the categories of
 simplices `Δ/F(a)`. If every `F(a)` is weakly contractible, then so is every `N(Δ/F(a))` by the
@@ -226,7 +242,7 @@ equivalence. -/
 theorem simplicialGeometricWeakEquivalences_nerveMap_diagramSimplicesForget
     (hF : ∀ a, IsWeaklyContractible (F.obj a)) :
     simplicialGeometricWeakEquivalences
-      (nerveMap (Grothendieck.forget (F ⋙ categoryOfSimplicesFunctor))) :=
+      (nerveMap (diagramSimplicesForget F)) :=
   simplicialGeometricWeakEquivalences_nerveMap_grothendieckForget _ fun a ↦
     (isWeaklyContractible_iff_of_simplicialGeometricWeakEquivalences
       (simplicialGeometricWeakEquivalences_categoryOfSimplicesLastVertex (F.obj a))).2 (hF a)
@@ -487,14 +503,14 @@ def diagramSimplicesLastVertex : nerve (DiagramSimplices F) ⟶ Z :=
 theorem simplicialGeometricWeakEquivalences_diagramSimplicesLastVertex
     (h : ∀ (n : ℕ) (z : (Δ[n] : SSet.{u}) ⟶ Z),
       IsWeaklyContractible (nerve (ComparisonFiber ι z))) :
-    simplicialGeometricWeakEquivalences (diagramSimplicesLastVertex ι) :=
-  have h₁ := isIso_toKanHomotopyCategory_map_of_simplicialGeometricWeakEquivalences _
+    simplicialGeometricWeakEquivalences (diagramSimplicesLastVertex ι) := by
+  have := isIso_toKanHomotopyCategory_map_of_simplicialGeometricWeakEquivalences _
     (simplicialGeometricWeakEquivalences_nerveMap_diagramSimplicesComparison ι h)
-  have h₂ := isIso_toKanHomotopyCategory_map_of_simplicialGeometricWeakEquivalences _
+  have := isIso_toKanHomotopyCategory_map_of_simplicialGeometricWeakEquivalences _
     (simplicialGeometricWeakEquivalences_categoryOfSimplicesLastVertex Z)
-  (simplicialGeometricWeakEquivalences_iff_isIso_toKanHomotopyCategory_map _).2 (by
-    rw [diagramSimplicesLastVertex, Functor.map_comp]
-    exact @IsIso.comp_isIso _ _ _ _ _ _ _ h₁ h₂)
+  rw [simplicialGeometricWeakEquivalences_iff_isIso_toKanHomotopyCategory_map,
+    diagramSimplicesLastVertex, Functor.map_comp]
+  infer_instance
 
 /-- **The zigzag `N(𝒜) ⟵ N(DiagramSimplices F) ⟶ Z`.** Let `ι : F ⟶ const Z` be a cocone over a
 diagram of weakly contractible simplicial sets whose comparison functor has weakly contractible
@@ -504,8 +520,7 @@ theorem simplicialGeometricWeakEquivalences_diagramSimplices_zigzag
     (hF : ∀ a, IsWeaklyContractible (F.obj a))
     (h : ∀ (n : ℕ) (z : (Δ[n] : SSet.{u}) ⟶ Z),
       IsWeaklyContractible (nerve (ComparisonFiber ι z))) :
-    simplicialGeometricWeakEquivalences
-        (nerveMap (Grothendieck.forget (F ⋙ categoryOfSimplicesFunctor))) ∧
+    simplicialGeometricWeakEquivalences (nerveMap (diagramSimplicesForget F)) ∧
       simplicialGeometricWeakEquivalences (diagramSimplicesLastVertex ι) :=
   ⟨simplicialGeometricWeakEquivalences_nerveMap_diagramSimplicesForget F hF,
     simplicialGeometricWeakEquivalences_diagramSimplicesLastVertex ι h⟩
@@ -517,20 +532,19 @@ def diagramSimplicesZigzagIso (hF : ∀ a, IsWeaklyContractible (F.obj a))
     (h : ∀ (n : ℕ) (z : (Δ[n] : SSet.{u}) ⟶ Z),
       IsWeaklyContractible (nerve (ComparisonFiber ι z))) :
     toKanHomotopyCategory.obj (nerve 𝒜) ≅ toKanHomotopyCategory.obj Z :=
-  have h₁ := isIso_toKanHomotopyCategory_map_of_simplicialGeometricWeakEquivalences _
+  haveI := isIso_toKanHomotopyCategory_map_of_simplicialGeometricWeakEquivalences _
     (simplicialGeometricWeakEquivalences_nerveMap_diagramSimplicesForget F hF)
-  have h₂ := isIso_toKanHomotopyCategory_map_of_simplicialGeometricWeakEquivalences _
+  haveI := isIso_toKanHomotopyCategory_map_of_simplicialGeometricWeakEquivalences _
     (simplicialGeometricWeakEquivalences_diagramSimplicesLastVertex ι h)
-  (@asIso _ _ _ _ (toKanHomotopyCategory.map
-      (nerveMap (Grothendieck.forget (F ⋙ categoryOfSimplicesFunctor)))) h₁).symm ≪≫
-    @asIso _ _ _ _ (toKanHomotopyCategory.map (diagramSimplicesLastVertex ι)) h₂
+  (asIso (toKanHomotopyCategory.map (nerveMap (diagramSimplicesForget F)))).symm ≪≫
+    asIso (toKanHomotopyCategory.map (diagramSimplicesLastVertex ι))
 
 /-- The zigzag isomorphism is the inverse of the projection followed by the map to `Z`. -/
 theorem toKanHomotopyCategory_map_forget_comp_diagramSimplicesZigzagIso_hom
     (hF : ∀ a, IsWeaklyContractible (F.obj a))
     (h : ∀ (n : ℕ) (z : (Δ[n] : SSet.{u}) ⟶ Z),
       IsWeaklyContractible (nerve (ComparisonFiber ι z))) :
-    toKanHomotopyCategory.map (nerveMap (Grothendieck.forget (F ⋙ categoryOfSimplicesFunctor))) ≫
+    toKanHomotopyCategory.map (nerveMap (diagramSimplicesForget F)) ≫
         (diagramSimplicesZigzagIso ι hF h).hom =
       toKanHomotopyCategory.map (diagramSimplicesLastVertex ι) := by
   simp [diagramSimplicesZigzagIso]
@@ -559,6 +573,23 @@ theorem diagramSimplicesLastVertex_comp_const_map :
     diagramSimplicesLastVertex, Category.assoc, ← categoryOfSimplicesLastVertex_naturality]
   rfl
 
+/-- The zigzag isomorphism is natural in the vertex of the cocone: composing it with
+`g : Z ⟶ Z'` gives the zigzag isomorphism of the cocone `ι ≫ g`. -/
+theorem diagramSimplicesZigzagIso_hom_comp_toKanHomotopyCategory_map
+    (hF : ∀ a, IsWeaklyContractible (F.obj a))
+    (h : ∀ (n : ℕ) (z : (Δ[n] : SSet.{u}) ⟶ Z),
+      IsWeaklyContractible (nerve (ComparisonFiber ι z)))
+    (h' : ∀ (n : ℕ) (z : (Δ[n] : SSet.{u}) ⟶ Z'),
+      IsWeaklyContractible (nerve (ComparisonFiber (ι ≫ (Functor.const 𝒜).map g) z))) :
+    (diagramSimplicesZigzagIso ι hF h).hom ≫ toKanHomotopyCategory.map g =
+      (diagramSimplicesZigzagIso (ι ≫ (Functor.const 𝒜).map g) hF h').hom := by
+  have := isIso_toKanHomotopyCategory_map_of_simplicialGeometricWeakEquivalences _
+    (simplicialGeometricWeakEquivalences_nerveMap_diagramSimplicesForget F hF)
+  rw [← cancel_epi (toKanHomotopyCategory.map (nerveMap (diagramSimplicesForget F))),
+    reassoc_of% toKanHomotopyCategory_map_forget_comp_diagramSimplicesZigzagIso_hom ι hF h,
+    toKanHomotopyCategory_map_forget_comp_diagramSimplicesZigzagIso_hom,
+    diagramSimplicesLastVertex_comp_const_map, Functor.map_comp]
+
 end Naturality
 
 section DiagramMap
@@ -582,12 +613,11 @@ theorem homLeft_diagramSimplicesMap_map {X Y : DiagramSimplices F'} (g : X ⟶ Y
     g.base).symm).toNatTrans.app X.fiber ≫ _).hom.left = _
   rw [Cat.eqToHom_app]
   exact (congrArg (· ≫ DiagramSimplices.homLeft g)
-    (CategoryOfSimplices.eqToHom_hom_left_mk hx)).trans (Category.id_comp _)
+    (CategoryOfSimplices.eqToHom_mk_hom_left hx)).trans (Category.id_comp _)
 
 /-- The functor induced by a map of diagrams commutes with the projections to `𝒜`. -/
 theorem diagramSimplicesMap_comp_forget :
-    diagramSimplicesMap α ⋙ Grothendieck.forget (F ⋙ categoryOfSimplicesFunctor) =
-      Grothendieck.forget (F' ⋙ categoryOfSimplicesFunctor) :=
+    diagramSimplicesMap α ⋙ diagramSimplicesForget F = diagramSimplicesForget F' :=
   rfl
 
 /-- Restricting a cocone along `α : F' ⟶ F` precomposes the comparison functor with the induced
@@ -608,6 +638,28 @@ theorem nerveMap_diagramSimplicesMap_comp_diagramSimplicesLastVertex :
   rw [diagramSimplicesLastVertex, diagramSimplicesLastVertex,
     ← diagramSimplicesMap_comp_diagramSimplicesComparison]
   rfl
+
+/-- The zigzag isomorphism does not change when the cocone is restricted along a map of
+diagrams `α : F' ⟶ F`. -/
+theorem diagramSimplicesZigzagIso_comp
+    (hF : ∀ a, IsWeaklyContractible (F.obj a))
+    (h : ∀ (n : ℕ) (z : (Δ[n] : SSet.{u}) ⟶ Z),
+      IsWeaklyContractible (nerve (ComparisonFiber ι z)))
+    (hF' : ∀ a, IsWeaklyContractible (F'.obj a))
+    (h' : ∀ (n : ℕ) (z : (Δ[n] : SSet.{u}) ⟶ Z),
+      IsWeaklyContractible (nerve (ComparisonFiber (α ≫ ι) z))) :
+    diagramSimplicesZigzagIso (α ≫ ι) hF' h' = diagramSimplicesZigzagIso ι hF h := by
+  have := isIso_toKanHomotopyCategory_map_of_simplicialGeometricWeakEquivalences _
+    (simplicialGeometricWeakEquivalences_nerveMap_diagramSimplicesForget F' hF')
+  have hforget : nerveMap (diagramSimplicesForget F') =
+      nerveMap (diagramSimplicesMap α) ≫ nerveMap (diagramSimplicesForget F) :=
+    rfl
+  ext
+  rw [← cancel_epi (toKanHomotopyCategory.map (nerveMap (diagramSimplicesForget F'))),
+    toKanHomotopyCategory_map_forget_comp_diagramSimplicesZigzagIso_hom,
+    ← nerveMap_diagramSimplicesMap_comp_diagramSimplicesLastVertex ι α, hforget,
+    Functor.map_comp, Functor.map_comp, Category.assoc,
+    toKanHomotopyCategory_map_forget_comp_diagramSimplicesZigzagIso_hom]
 
 end DiagramMap
 
