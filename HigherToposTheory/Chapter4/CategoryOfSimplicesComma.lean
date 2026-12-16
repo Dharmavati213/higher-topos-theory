@@ -9,8 +9,10 @@ import HigherToposTheory.Chapter2.HFinalContractibility
 /-!
 # The category of simplices as a comma category
 
-Mathlib's model of the category of simplices of a simplicial set `K` is the comma category
-`CostructuredArrow SSet.stdSimplex K`. An object is an object `⦋n⦌` of the simplex category
+Mathlib's category of simplices of a simplicial set `K` is `K.Elementsᵒᵖ` (see
+`Mathlib/AlgebraicTopology/SimplicialSet/Simplices.lean`). Left Kan extensions along
+`SSet.stdSimplex` are indexed by the comma category `CostructuredArrow SSet.stdSimplex K`, and
+that is the model compared here. An object of it is an object `⦋n⦌` of the simplex category
 with a map `Δ[n] ⟶ K`, and a morphism is a map `⦋m⦌ ⟶ ⦋n⦌` of the simplex category over `K`.
 The Book's `CategoryOfSimplices K` of `HigherToposTheory.Chapter4.CategoryOfSimplices` has the
 same objects, indexed by `n : ℕ`, but its morphisms are the maps `Δ[m] ⟶ Δ[n]` of simplicial
@@ -25,15 +27,17 @@ categories are equivalent.
 * The morphisms of the comma category lie in `Type 0`. The homotopy theorems for nerves of
   small categories need them in `Type u`, so `CategoryOfSimplices.SmallComma K` lifts them with
   `ULiftHom`. Its nerve is weakly contractible exactly when that of `CategoryOfSimplices K` is.
-  For a trivially fibrant `K` this gives `isWeaklyContractible_nerve_smallComma_of_rlp`.
+  For a trivially fibrant `K` this gives
+  `CategoryOfSimplices.isWeaklyContractible_nerve_smallComma_of_rlp`.
 * A weakly contractible Kan complex is trivially fibrant. The right mapping space
   `Hom^R_X(s, t)` of a quasicategory `X` is a Kan complex, so if it is weakly contractible, then
   the nerves of both models of its category of simplices are weakly contractible.
 
 The comparison, its naturality, the lift of the morphisms and the application to right mapping
 spaces are adapted from the Lean check that hora-algebra posted in the review of Book PR #252
-(<https://github.com/higher-category-formalization/higher-topos-theory/pull/252>). The explicit
-inverse `fromComma`, its naturality and the statements for Kan complexes are additions.
+(<https://github.com/higher-category-formalization/higher-topos-theory/pull/252>). The
+statements for Kan complexes are steps of hora-algebra's proof for right mapping spaces, stated
+separately. The additions are the explicit inverse `fromComma` and its naturality.
 
 This is a prerequisite of unit U6 of the Hebestreit–Heuts–Ruit §6 route to HTT Proposition
 2.2.4.1. Since `toComma K` is final, colimits over `CostructuredArrow SSet.stdSimplex K`, such as
@@ -63,6 +67,7 @@ variable {K L : SSet.{u}}
 of the simplex category that induces it.
 
 Adapted from the comparison that hora-algebra posted in the review of Book PR #252. -/
+-- Simp lemmas need the implicit objects `(toComma K).obj x` to unfold across module boundaries.
 @[expose, implicit_reducible]
 def toComma (K : SSet.{u}) : CategoryOfSimplices K ⥤ CostructuredArrow SSet.stdSimplex.{u} K where
   obj x := CostructuredArrow.mk x.simplex
@@ -73,6 +78,7 @@ def toComma (K : SSet.{u}) : CategoryOfSimplices K ⥤ CostructuredArrow SSet.st
 /-- The functor from the comma category `CostructuredArrow SSet.stdSimplex K` to `Δ/K`. It sends
 `σ : Δ[n] ⟶ K` over `⦋n⦌` to itself, and a map `⦋m⦌ ⟶ ⦋n⦌` over `K` to the induced map
 `Δ[m] ⟶ Δ[n]`. -/
+-- Simp lemmas need the implicit objects `(fromComma K).obj x` to unfold across module boundaries.
 @[expose, implicit_reducible]
 def fromComma (K : SSet.{u}) :
     CostructuredArrow SSet.stdSimplex.{u} K ⥤ CategoryOfSimplices K where
@@ -219,10 +225,6 @@ Adapted from the comparison that hora-algebra posted in the review of Book PR #2
 def smallCommaEquivalence (K : SSet.{u}) : CategoryOfSimplices K ≌ SmallComma K :=
   (commaEquivalence K).trans ULiftHom.equiv
 
-end CategoryOfSimplices
-
-open CategoryOfSimplices
-
 /-! ### Weak contractibility -/
 
 /-- The nerve of the comma model `SmallComma K` is weakly contractible exactly when the nerve of
@@ -246,6 +248,8 @@ theorem isWeaklyContractible_nerve_smallComma_of_rlp (K : SSet.{u})
     IsWeaklyContractible (nerve (SmallComma K)) :=
   (isWeaklyContractible_nerve_smallComma_iff K).2
     (isWeaklyContractible_nerve_categoryOfSimplices_of_rlp K hK)
+
+end CategoryOfSimplices
 
 /-- A weakly contractible Kan complex is trivially fibrant: its map to the point has the right
 lifting property against all monomorphisms.
@@ -283,8 +287,9 @@ relates this to the categories of simplices used on p. 41 of Hebestreit, Heuts a
 proof of the straightening theorem* (arXiv:2111.00069v2).
 
 Adapted from the comparison that hora-algebra posted in the review of Book PR #252. -/
-theorem isWeaklyContractible_nerve_smallComma_rightMappingSpace {X : SSet.{u}}
-    [X.Quasicategory] (s t : X _⦋0⦌) (h : IsWeaklyContractible (rightMappingSpace s t)) :
+theorem CategoryOfSimplices.isWeaklyContractible_nerve_smallComma_rightMappingSpace
+    {X : SSet.{u}} [X.Quasicategory] (s t : X _⦋0⦌)
+    (h : IsWeaklyContractible (rightMappingSpace s t)) :
     IsWeaklyContractible (nerve (SmallComma (rightMappingSpace s t))) :=
   (isWeaklyContractible_nerve_smallComma_iff _).2
     (isWeaklyContractible_nerve_categoryOfSimplices_rightMappingSpace s t h)

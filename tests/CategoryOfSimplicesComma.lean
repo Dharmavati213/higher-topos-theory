@@ -84,6 +84,11 @@ example (F : CostructuredArrow stdSimplex.{u} K ⥤ SSet.{u}) :
     colimit (CategoryOfSimplices.toComma K ⋙ F) ≅ colimit F :=
   Functor.Final.colimitIso (CategoryOfSimplices.toComma K) F
 
+-- A diagram of small categories indexed by the comma category has a colimit, because `Cat` has
+-- colimits indexed by `Δ/K` and `toComma K` is final.
+example (G : CostructuredArrow stdSimplex.{u} K ⥤ Cat.{u, u}) : HasColimit G :=
+  Functor.Final.hasColimit_of_comp (CategoryOfSimplices.toComma K)
+
 end Instances
 
 /-! ### Naturality in the simplicial set -/
@@ -132,11 +137,11 @@ example (K : SSet.{u}) :
 example : IsWeaklyContractible (nerve (CategoryOfSimplices.SmallComma (Δ[0] : SSet.{u}))) := by
   have : IsIso (terminal.from (Δ[0] : SSet.{u})) :=
     isIso_of_isTerminal stdSimplex.isTerminalObj₀ terminalIsTerminal _
-  exact isWeaklyContractible_nerve_smallComma_of_rlp _ (rlp_of_isIso _ _)
+  exact CategoryOfSimplices.isWeaklyContractible_nerve_smallComma_of_rlp _ (rlp_of_isIso _ _)
 
 -- The walking coherent isomorphism lifts against every monomorphism over the point.
 example : IsWeaklyContractible (nerve (CategoryOfSimplices.SmallComma coherentIso.{u})) :=
-  isWeaklyContractible_nerve_smallComma_of_rlp _ coherentIso.rlp_terminal_from
+  CategoryOfSimplices.isWeaklyContractible_nerve_smallComma_of_rlp _ coherentIso.rlp_terminal_from
 
 -- The point is a weakly contractible Kan complex.
 example : IsWeaklyContractible (nerve (CategoryOfSimplices (Δ[0] : SSet.{u}))) :=
@@ -152,7 +157,7 @@ example : (monomorphisms SSet.{u}).rlp (terminal.from (Δ[0] : SSet.{u})) :=
 example (K : SSet.{u}) :
     IsWeaklyContractible (nerve (CategoryOfSimplices.SmallComma K)) ↔
       IsWeaklyContractible (nerve (CategoryOfSimplices K)) :=
-  isWeaklyContractible_nerve_smallComma_iff K
+  CategoryOfSimplices.isWeaklyContractible_nerve_smallComma_iff K
 
 /-! ### Right mapping spaces of quasicategories -/
 
@@ -167,7 +172,7 @@ example : IsWeaklyContractible (nerve (CategoryOfSimplices (rightMappingSpace s 
   isWeaklyContractible_nerve_categoryOfSimplices_rightMappingSpace s t h
 
 example : IsWeaklyContractible (nerve (CategoryOfSimplices.SmallComma (rightMappingSpace s t))) :=
-  isWeaklyContractible_nerve_smallComma_rightMappingSpace s t h
+  CategoryOfSimplices.isWeaklyContractible_nerve_smallComma_rightMappingSpace s t h
 
 end RightMapping
 

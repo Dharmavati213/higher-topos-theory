@@ -20,6 +20,7 @@ import HigherToposTheory.Chapter1.SimplicialNerve
 import HigherToposTheory.Chapter2.LocallyCartesianFibrations
 import HigherToposTheory.Chapter2.OneSidedFibrationDuality
 import HigherToposTheory.Chapter2.UndercategoryFibers
+import HigherToposTheory.Chapter4.CategoryOfSimplicesComma
 import HigherToposTheory.Chapter4.OrdinaryQuillenTheoremA
 import LeanFormalizations.Quasicategories.CategoricalBrownFactorization
 import LeanFormalizations.Quasicategories.CoherentInnerAnodyneHoms
@@ -65,8 +66,8 @@ for a single inner anodyne map into a quasicategory.
 * *Trivially fibrant instead of weakly contractible.* For a quasicategory `Y` the right
   mapping space is a Kan complex (`rightMappingSpace_kanComplex`, HTT Proposition 1.2.2.3).
   The Book shows that a weakly contractible Kan complex is trivially fibrant
-  (`rlp_monomorphisms_of_simplicialGeometricWeakEquivalences`, applied to its map to `Δ[0]`),
-  and `IsCategoricalInterval.mk_of_isWeaklyContractible` uses this step. The converse, that an
+  (`rlp_monomorphisms_terminal_from_of_isWeaklyContractible`), and
+  `IsCategoricalInterval.mk_of_isWeaklyContractible` uses this step. The converse, that an
   interval satisfies HHR's weakly contractible condition, is not needed downstream and is not
   stated here. The trivially fibrant form is the one consumed downstream:
   `isWeaklyContractible_nerve_categoryOfSimplices_of_rlp` turns it into the weak
@@ -359,31 +360,18 @@ theorem mk' {a b : X _⦋0⦌}
     IsCategoricalInterval X a b :=
   ⟨h, rlp_terminal_from_rightMappingSpace_of_innerAnodyneExtensions hw hW⟩
 
-open HomotopicalAlgebra in
-open scoped SSet.modelCategoryQuillen in
 /-- **HHR's condition for one replacement.** If `C[X](a, b)` is weakly contractible and, for
 some inner anodyne map `j : X ⟶ Y` into a quasicategory, `Hom^R_Y(j a, j b)` is weakly
 contractible, then `X` is a categorical interval at `a` and `b`. The right mapping space is a
 Kan complex (`rightMappingSpace_kanComplex`), and a weakly contractible Kan complex is
-trivially fibrant (`rlp_monomorphisms_of_simplicialGeometricWeakEquivalences`). -/
+trivially fibrant (`rlp_monomorphisms_terminal_from_of_isWeaklyContractible`). -/
 theorem mk_of_isWeaklyContractible {a b : X _⦋0⦌}
     (h : IsWeaklyContractible (realizedHom coherentRealization coherentRealizationObjectsIso a b))
     [Y.Quasicategory] {j : X ⟶ Y} (hj : innerAnodyneExtensions j)
     (hY : IsWeaklyContractible (rightMappingSpace (j.app (op ⦋0⦌) a) (j.app (op ⦋0⦌) b))) :
-    IsCategoricalInterval X a b := by
-  refine mk' h hj ?_
-  let H := rightMappingSpace (j.app (op ⦋0⦌) a) (j.app (op ⦋0⦌) b)
-  have : H.KanComplex := rightMappingSpace_kanComplex _ _
-  have : (Δ[0] : SSet.{u}).KanComplex := Quasicategories.kanComplex_standardPoint
-  let e : (Δ[0] : SSet.{u}) ≅ ⊤_ SSet.{u} :=
-    stdSimplex.isTerminalObj₀.uniqueUpToIso terminalIsTerminal
-  have : Fibration (stdSimplex.isTerminalObj₀.from H) := by
-    rw [stdSimplex.isTerminalObj₀.hom_ext (stdSimplex.isTerminalObj₀.from H)
-      (terminal.from H ≫ e.inv)]
-    infer_instance
-  rw [terminal.hom_ext (terminal.from H) (stdSimplex.isTerminalObj₀.from H ≫ e.hom)]
-  exact comp_mem _ _ _ (rlp_monomorphisms_of_simplicialGeometricWeakEquivalences _ hY)
-    (rlp_of_isIso _ _)
+    IsCategoricalInterval X a b :=
+  have := rightMappingSpace_kanComplex (j.app (op ⦋0⦌) a) (j.app (op ⦋0⦌) b)
+  mk' h hj (rlp_monomorphisms_terminal_from_of_isWeaklyContractible _ hY)
 
 /-- In a quasicategory, a categorical interval has a trivially fibrant right mapping space. -/
 theorem rlp_rightMappingSpace_self [X.Quasicategory] {a b : X _⦋0⦌}

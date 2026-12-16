@@ -48,6 +48,14 @@ example : (CategoryOfSimplices.commaEquivalence K).functor = CategoryOfSimplices
 example : (CategoryOfSimplices.commaEquivalence K).inverse = CategoryOfSimplices.fromComma K :=
   rfl
 
+-- The unit and the counit of the equivalence have identity components.
+example (x : CategoryOfSimplices K) : (CategoryOfSimplices.commaEquivalence K).unit.app x = 𝟙 x :=
+  rfl
+
+example (x : CostructuredArrow stdSimplex.{u} K) :
+    (CategoryOfSimplices.commaEquivalence K).counit.app x = 𝟙 x :=
+  rfl
+
 example : (CategoryOfSimplices.smallCommaEquivalence K).functor =
     CategoryOfSimplices.toComma K ⋙ ULiftHom.up :=
   rfl
@@ -109,11 +117,11 @@ example : (CategoryOfSimplices.fromComma K).IsEquivalence := inferInstance
 /-! ### Weak contractibility -/
 
 example : IsWeaklyContractible (nerve (CategoryOfSimplices.SmallComma coherentIso.{u})) :=
-  isWeaklyContractible_nerve_smallComma_of_rlp _ coherentIso.rlp_terminal_from
+  CategoryOfSimplices.isWeaklyContractible_nerve_smallComma_of_rlp _ coherentIso.rlp_terminal_from
 
 example : IsWeaklyContractible (nerve (CategoryOfSimplices.SmallComma K)) ↔
     IsWeaklyContractible (nerve (CategoryOfSimplices K)) :=
-  isWeaklyContractible_nerve_smallComma_iff K
+  CategoryOfSimplices.isWeaklyContractible_nerve_smallComma_iff K
 
 example [K.KanComplex] (h : IsWeaklyContractible K) :
     IsWeaklyContractible (nerve (CategoryOfSimplices K)) :=
@@ -122,7 +130,7 @@ example [K.KanComplex] (h : IsWeaklyContractible K) :
 example {X : SSet.{u}} [X.Quasicategory] (s t : X _⦋0⦌)
     (h : IsWeaklyContractible (rightMappingSpace s t)) :
     IsWeaklyContractible (nerve (CategoryOfSimplices.SmallComma (rightMappingSpace s t))) :=
-  isWeaklyContractible_nerve_smallComma_rightMappingSpace s t h
+  CategoryOfSimplices.isWeaklyContractible_nerve_smallComma_rightMappingSpace s t h
 
 end
 end CategoryOfSimplicesCommaImportTests
