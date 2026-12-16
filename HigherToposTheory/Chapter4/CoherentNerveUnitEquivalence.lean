@@ -19,7 +19,9 @@ topological categories up to equivalence. The two halves are:
 HTT calls the second half a formal consequence of the first, by Remark 1.1.5.17. This module
 carries out that deduction. By a triangle identity of the adjunction, the realization
 |C[S]| ⟶ |C[N|C[S]|]| of the unit followed by the counit at |C[S]| is the identity. The counit
-is an equivalence, so two-out-of-three makes the realized unit one as well. Remark 1.1.5.17
+is an equivalence, so two-out-of-three makes the realized unit one as well. That step is
+`TopologicalCategory.isGeometricEquivalence_of_comp_right`, from
+`HigherToposTheory.Chapter1.GeometricFunctorInvariance`. Remark 1.1.5.17
 (`SimplicialMap.isCategoricalEquivalence_iff_topological`) then says the unit is a categorical
 equivalence.
 
@@ -36,9 +38,6 @@ simplicial set, so every statement here is about `S : SSet.{u}` and the topologi
 
 ## Main statements
 
-* `GeometricFunctorInvariance.isEquivalence_of_comp_right`: two-out-of-three for equivalences of
-  enriched categories over any monoidal base. If `E` and `F.comp V E` are equivalences, then so
-  is `F`.
 * `topologicalCoherentRealizationUnit_isCategoricalEquivalence`: the unit S ⟶ N|C[S]| is a
   categorical equivalence.
 * `topologicalCoherentRealizationUnit_quasicategory_isCategoricalEquivalence` and
@@ -50,71 +49,11 @@ public section
 open CategoryTheory EnrichedCategory SSet
 open LeanFormalizations.Quasicategories
 
-universe u v u₁ u₂ u₃
+universe u
 
 namespace HigherToposTheory
 
 noncomputable section
-
-/-! ### Two-out-of-three for enriched equivalences -/
-
-namespace GeometricFunctorInvariance
-
-variable {V : Type u} [Category.{v} V] [MonoidalCategory V]
-
-/-- The identity enriched functor is an equivalence. -/
-theorem isEquivalence_id (A : Type u₁) [EnrichedCategory V A] :
-    EnrichedEquivalence.IsEquivalence (EnrichedFunctor.id V A) :=
-  (EnrichedEquivalence.isEquivalence_iff _).2
-    ⟨fun _ _ ↦ IsIso.id _, ⟨fun y ↦ ⟨y, ⟨Iso.refl _⟩⟩⟩⟩
-
-variable {A : Type u₁} {B : Type u₂} {C : Type u₃}
-  [EnrichedCategory V A] [EnrichedCategory V B] [EnrichedCategory V C]
-
-/-- Two-out-of-three for enriched equivalences: if `E` and `F.comp V E` are equivalences, then
-so is `F`. -/
-theorem isEquivalence_of_comp_right (F : EnrichedFunctor V A B) (E : EnrichedFunctor V B C)
-    (equivE : EnrichedEquivalence.IsEquivalence E)
-    (equivFE : EnrichedEquivalence.IsEquivalence (F.comp V E)) :
-    EnrichedEquivalence.IsEquivalence F := by
-  have h := postcomp_iff F E equivE
-  obtain ⟨ff, es⟩ := (EnrichedEquivalence.isEquivalence_iff _).1 equivFE
-  exact (EnrichedEquivalence.isEquivalence_iff F).2 ⟨h.1.1 ff, h.2.1 es⟩
-
-end GeometricFunctorInvariance
-
-namespace TopologicalCategory
-
-/-- The identity functor of a topological category is an equivalence in the sense of HTT
-Definition 1.1.3.6. -/
-theorem isGeometricEquivalence_id (A : TopologicalCategory.{u, u₁}) :
-    EnrichedEquivalence.IsEquivalence
-      (geometricHomotopyFunctor (EnrichedFunctor.id CompactlyGeneratedWeakHausdorff.{u} A)) := by
-  have hid : geometricHomotopyFunctor (EnrichedFunctor.id CompactlyGeneratedWeakHausdorff.{u} A) =
-      EnrichedFunctor.id _ _ :=
-    enrichedFunctorTransport_id _
-  rw [hid]
-  exact GeometricFunctorInvariance.isEquivalence_id _
-
-variable {A : TopologicalCategory.{u, u₁}} {B : TopologicalCategory.{u, u₂}}
-  {C : TopologicalCategory.{u, u₃}}
-
-/-- Two-out-of-three for topological functors: if `E` and `F.comp _ E` are equivalences in the
-sense of HTT Definition 1.1.3.6, then so is `F`. -/
-theorem isGeometricEquivalence_of_comp_right
-    (F : EnrichedFunctor CompactlyGeneratedWeakHausdorff.{u} A B)
-    (E : EnrichedFunctor CompactlyGeneratedWeakHausdorff.{u} B C)
-    (equivE : EnrichedEquivalence.IsEquivalence (geometricHomotopyFunctor E))
-    (equivFE : EnrichedEquivalence.IsEquivalence
-      (geometricHomotopyFunctor (F.comp CompactlyGeneratedWeakHausdorff.{u} E))) :
-    EnrichedEquivalence.IsEquivalence (geometricHomotopyFunctor F) := by
-  have hcomp : geometricHomotopyFunctor (F.comp CompactlyGeneratedWeakHausdorff.{u} E) =
-      (geometricHomotopyFunctor F).comp _ (geometricHomotopyFunctor E) :=
-    enrichedFunctorTransport_comp _ F E
-  rw [hcomp] at equivFE
-  exact GeometricFunctorInvariance.isEquivalence_of_comp_right _ _ equivE equivFE
-
-end TopologicalCategory
 
 /-! ### The unit -/
 

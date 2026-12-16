@@ -8,7 +8,9 @@ the Book.
 The inner horn Λ[2, 1] is not a quasicategory, but its unit Λ[2, 1] ⟶ N|C[Λ[2, 1]]| is a
 categorical equivalence to a quasicategory. The same holds for Δ[1]. Naturality of the unit and
 two-out-of-three then show that N|C[-]| carries the horn inclusion Λ[2, 1] ⟶ Δ[2] to a
-categorical equivalence. -/
+categorical equivalence. Finally, naturality of the counit and the topological two-out-of-three
+of `HigherToposTheory.Chapter1.GeometricFunctorInvariance` show that the topological nerve
+carries equivalences of topological categories to categorical equivalences. -/
 
 open CategoryTheory HigherToposTheory SSet
 open LeanFormalizations.Quasicategories
@@ -55,22 +57,35 @@ example : SimplicialMap.IsCategoricalEquivalence
   exact SimplicialMap.isCategoricalEquivalence_horn_two_one.comp
     (topologicalCoherentRealizationUnit_isCategoricalEquivalence _)
 
-/-! (d) The topological two-out-of-three on the triangle identity at Δ[1]. -/
+/-! (d) Two-out-of-three on the counit square: the topological nerve carries an equivalence
+G : A ⟶ B of topological categories to a categorical equivalence. By naturality of the counit,
+|C[N(G)]| followed by the counit at B is the counit at A followed by G. The counits are
+equivalences, so the composite is one, and two-out-of-three applies to |C[N(G)]|. -/
 
-example : EnrichedEquivalence.IsEquivalence (geometricHomotopyFunctor
-    (topologicalCoherentRealization.map
-      (topologicalCoherentRealizationAdjunction.unit.app (Δ[1] : SSet.{u})))) := by
-  let ε := topologicalCoherentRealizationAdjunction.counit.app
-    (topologicalCoherentRealization.obj (Δ[1] : SSet.{u}))
-  have triangle : EnrichedFunctor.comp CompactlyGeneratedWeakHausdorff.{u}
-      (topologicalCoherentRealization.map
-        (topologicalCoherentRealizationAdjunction.unit.app (Δ[1] : SSet.{u}))) ε =
-        EnrichedFunctor.id _ _ :=
-    topologicalCoherentRealizationAdjunction.left_triangle_components _
-  refine TopologicalCategory.isGeometricEquivalence_of_comp_right _ ε
-    (topologicalCoherentRealizationCounit_isGeometricEquivalence _) ?_
-  rw [triangle]
-  exact TopologicalCategory.isGeometricEquivalence_id _
+example {A B : TopologicalCategory.{u, u}} (G : A ⟶ B)
+    (hG : EnrichedEquivalence.IsEquivalence (geometricHomotopyFunctor G)) :
+    SimplicialMap.IsCategoricalEquivalence (topologicalNerveFunctor.map G) := by
+  let εA := topologicalCoherentRealizationAdjunction.counit.app A
+  let εB := topologicalCoherentRealizationAdjunction.counit.app B
+  have naturality : EnrichedFunctor.comp CompactlyGeneratedWeakHausdorff.{u}
+      (cgRealizationEnrichedFunctor (coherentRealization.map (topologicalNerveFunctor.map G))) εB =
+        EnrichedFunctor.comp CompactlyGeneratedWeakHausdorff.{u} εA G :=
+    topologicalCoherentRealizationAdjunction.counit.naturality G
+  have composite : EnrichedEquivalence.IsEquivalence (geometricHomotopyFunctor
+      (EnrichedFunctor.comp CompactlyGeneratedWeakHausdorff.{u} εA G)) := by
+    have hcomp : geometricHomotopyFunctor (EnrichedFunctor.comp CompactlyGeneratedWeakHausdorff.{u}
+        εA G) = (geometricHomotopyFunctor εA).comp _ (geometricHomotopyFunctor G) :=
+      enrichedFunctorTransport_comp _ εA G
+    rw [hcomp]
+    obtain ⟨ff, es⟩ := (EnrichedEquivalence.isEquivalence_iff _).1
+      (topologicalCoherentRealizationCounit_isGeometricEquivalence A)
+    have h := GeometricFunctorInvariance.postcomp_iff (geometricHomotopyFunctor εA) _ hG
+    exact (EnrichedEquivalence.isEquivalence_iff _).2 ⟨h.1.2 ff, h.2.2 es⟩
+  rw [SimplicialMap.isCategoricalEquivalence_iff_topological]
+  refine TopologicalCategory.isGeometricEquivalence_of_comp_right _ εB
+    (topologicalCoherentRealizationCounit_isGeometricEquivalence B) ?_
+  rw [naturality]
+  exact composite
 
 end
 

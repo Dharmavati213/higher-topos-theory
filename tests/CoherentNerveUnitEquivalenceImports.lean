@@ -1,12 +1,18 @@
 module
+import HigherToposTheory.Chapter1.GeometricFunctorInvariance
 import HigherToposTheory.Chapter4.CoherentNerveUnitEquivalence
 
 /-!
 Narrow-import API checks for the unit half of the paragraph after HTT Remark 1.1.5.17 and for
 Remark 1.1.5.18. Run with
 `lake env lean -DwarningAsError=true tests/CoherentNerveUnitEquivalenceImports.lean` after
-building the Book. This file is itself a module, so it sees only what
-`CoherentNerveUnitEquivalence` exports.
+building the Book. This file is itself a module, so it sees only what the two imported modules
+export.
+
+Section (a) checks the identity and two-out-of-three lemmas used by the unit proof. They live in
+`HigherToposTheory.Chapter1.GeometricFunctorInvariance`, imported here to name their home. The
+Chapter 4 module also re-exports them through its public imports. Section (b) checks the
+statements of `CoherentNerveUnitEquivalence` itself.
 -/
 
 open CategoryTheory HigherToposTheory SSet
@@ -18,7 +24,8 @@ namespace CoherentNerveUnitEquivalenceImportTests
 
 noncomputable section
 
-/-! (a) Two-out-of-three for enriched equivalences. -/
+/-! (a) Identity and two-out-of-three for enriched equivalences, from
+`HigherToposTheory.Chapter1.GeometricFunctorInvariance`. -/
 
 example {V : Type u} [Category.{v} V] [MonoidalCategory V] (A : Type u₁)
     [EnrichedCategory V A] : EnrichedEquivalence.IsEquivalence (EnrichedFunctor.id V A) :=
