@@ -480,6 +480,12 @@ def flankificationAdjunction : (flanked P r z).ι ⊣ flankificationFunctor P r 
             (liftOfIsFlanked Z.property f ≫ flankificationMap g) ≫ _
           simp)) }
 
+/-- The counit of the coreflection is the inclusion of the flankification. -/
+@[simp]
+theorem flankificationAdjunction_counit_app (X : FlaggedOver P r z) :
+    (flankificationAdjunction P r z).counit.app X = X.flankificationι :=
+  Category.id_comp _
+
 instance : Coreflective (flanked P r z).ι :=
   ⟨flankificationFunctor P r z, flankificationAdjunction P r z⟩
 

@@ -7,7 +7,88 @@ public import HigherToposTheory.Chapter4.NecklaceWedges
 /-!
 # Normal forms of flanked necklaces and contractible strict fibres
 
-DRAFT
+This module proves that the strict fibres of the canonical necklace cocone have weakly
+contractible nerves (`necklaceStrictFibersContractible`). This discharges the premise
+`NecklaceStrictFibersContractible` of `HigherToposTheory.Chapter4.RightMappingComparisonSquare`.
+So `rightMappingComparison s t` is a weak homotopy equivalence for every quasicategory
+(`simplicialGeometricWeakEquivalences_rightMappingComparison`). It is unit F2 of the
+Dugger–Spivak route to HTT Proposition 2.2.4.1 (hub issue #1933, tracker hub issue #1871). The
+route is HHR §6.2 together with Dugger and Spivak, *Rigidification of quasi-categories*
+(arXiv:0910.0814), §4. It is not the proof in HTT. The module is Book-local and does not change
+the ledger. The normalization follows the F1/F2 handoff by ochachacha on hub issue #1871.
+
+## Totally nondegenerate necklaces
+
+A map `q` out of a necklace is *totally nondegenerate* (`IsTotallyNondegenerate`) when it sends
+every bead to a nondegenerate simplex. Let `φ` be a vertex map that is surjective and sends joints
+to joints, as every morphism of flanked flags does
+(`FlaggedNecklace.surjective_vertexMap_of_isFlanked`,
+`FlaggedNecklace.isNecklaceJoint_vertexMap_of_isFlanked`). Then `φ` sends a bead `[a, a + m]`
+either to a joint or onto a bead of the target, by the epimorphism `i ↦ φ(a + i) - φ(a)`. The
+image of the bead under `q ∘ φ` is the corresponding degeneracy of the image of the target bead
+under `q` (`exists_epi_app_necklaceInterval`).
+
+* *Proposition 4.7(a)* (`NecklaceVertexMap.eq_of_isTotallyNondegenerate`). Two such vertex maps
+  `φ` and `ψ` with `q ∘ φ = q ∘ ψ` and `q` totally nondegenerate are equal. The proof runs over
+  the vertices from left to right. On each bead both maps start at the same joint. By the
+  uniqueness of the Eilenberg–Zilber decomposition (Mathlib's `unique_nonDegenerate_dim` and
+  `unique_nonDegenerate_map`), they collapse the bead together or map it onto the same bead by
+  the same epimorphism.
+* *Proposition 4.7(b)* (`NecklaceVertexMap.exists_comp_eq_of_isTotallyNondegenerate`). Let
+  `q₁ ∘ g = q₂ ∘ h` with `g` and `h` such vertex maps and `q₂` totally nondegenerate. Then `h`
+  factors as `l ∘ g` with `q₂ ∘ l = q₁`. The key step is the single-bead descent of the handoff
+  (`NecklaceVertexMap.apply_succ_eq_of_isTotallyNondegenerate`). On a bead, write the image
+  under `q₁` as `τ* y` with `y` nondegenerate. The two decompositions of the common image show
+  that the epimorphism of `h` is `τ` composed with the epimorphism of `g`. So `h` collapses every
+  edge that `g` collapses, and `l` is well defined on vertices. The equation `q₂ ∘ l = q₁` is
+  checked bead by bead (`necklace_hom_ext`): every bead of the target of `g` is the image of a
+  bead of its source (`NecklaceVertexMap.exists_bead_of_surjective`), and epimorphisms of
+  simplices induce injective maps of simplices.
+
+Both statements lift to flagged necklaces over `P` (`FlaggedOver.hom_ext_of_isTotallyNondegenerate`,
+`FlaggedOver.nonempty_hom_of_isTotallyNondegenerate`).
+
+## Collapsing degenerate beads
+
+Suppose `p : T ⟶ P` sends a bead `[c, c + n]` to a degenerate simplex `σ* y`, with
+`σ : ⦋n⦌ ⟶ ⦋m⦌` an epimorphism and `m < n`. The bead splits the list of bead dimensions, so that
+`T = T₁ ∨ Δ[n] ∨ T₂` (`exists_eq_append_cons_of_inNecklaceBead`). Unit C's wedges glue the
+restrictions of `p` to `T₁` and `T₂` with `y` into a map out of `T₁ ∨ Δ[m] ∨ T₂`, where `Δ[0]`
+is the point. Its composite with `id ∨ σ ∨ id` is `p` (`exists_comp_wedgeMap_eq`,
+`exists_comp_eq_of_degenerate`). With the image flag, this is a flagged necklace over `P`
+representing the same simplex, of smaller dimension
+(`FlaggedOver.exists_dim_lt_of_not_isTotallyNondegenerate`).
+
+## The terminal object
+
+Fix `P` and an `r`-simplex `z` of `C[P](0, 1)`. By
+`HigherToposTheory.Chapter4.NecklaceStrictFibers` the strict fibre over `z` is the category
+`FlaggedOver P r z`. It is connected, and its flanked part is coreflective. Let `t` be flanked
+and totally nondegenerate. The property "the flankification of `X` maps to `t`" holds at `t`. It
+is transported along every morphism, backwards by composition and forwards by
+Proposition 4.7(b). Since the category is connected, it holds everywhere
+(`FlaggedOver.nonempty_hom_of_isTotallyNondegenerate_of_isFlanked`). With Proposition 4.7(a), `t`
+is terminal in the flanked part (`FlaggedOver.isTerminalOfIsTotallyNondegenerate`). Such a `t`
+exists: a flanked object of smallest dimension is totally nondegenerate, since otherwise
+collapsing a degenerate bead and flankifying would give a smaller one
+(`FlaggedOver.exists_isTerminal_flanked`). This is Dugger–Spivak Corollary 4.8 and the proof of
+their Proposition 4.10, except that the normal form is reached by minimality rather than
+constructed bead by bead. A category with a terminal object has a weakly contractible nerve, and
+the coreflection and the equivalence with the strict fibre transport this to the strict fibre
+(`FlaggedOver.isWeaklyContractible_nerve`, `necklaceStrictFibersContractible`).
+
+As a control, take `P = Δ[2]` and the identity necklace with the single flag level `{0, 2}`. It
+represents the diagonal edge, and so does the edge `Δ[1] ⟶ Δ[2]` with the flag `{0, 1}`. The
+identity representative is not flanked and has no map to the edge over `Δ[2]`, since such a map
+would factor the identity through a subcomplex omitting the vertex `1`. The edge is flanked and
+totally nondegenerate, so it is the terminal object of the flanked part
+(`tests/NecklaceNormalForm.lean`).
+
+## Status
+
+`necklaceStrictFibersContractible` proves the premise of Book PR #268 with the standard axioms
+only. The promotion of HTT Proposition 2.2.4.1 and its consumers in the ledger is a separate
+assembly unit (U6 of tracker hub issue #1871).
 -/
 
 @[expose] public section
@@ -794,13 +875,38 @@ theorem exists_dim_lt_of_not_isTotallyNondegenerate (X : FlaggedOver P r z)
   rw [hκ]
   exact X.realizes
 
+/-- **Every flanked object maps to a totally nondegenerate flanked object** (Dugger–Spivak, proof
+of Corollary 4.8). Let `t` be flanked with a totally nondegenerate map to `P`. The property "the
+flankification of `X` maps to `t`" holds for `t`. It is transported backwards along each morphism
+by composition, and forwards by Proposition 4.7(b) applied to the flankifications. The category
+of flagged necklaces over `P` representing `z` is connected, so the property holds for every
+object. -/
+theorem nonempty_hom_of_isTotallyNondegenerate_of_isFlanked {t : FlaggedOver P r z}
+    (ht : t.flagged.IsFlanked) (hnd : IsTotallyNondegenerate t.arrow.hom) {Y : FlaggedOver P r z}
+    (hY : Y.flagged.IsFlanked) : Nonempty (Y ⟶ t) := by
+  have := FlaggedOver.isConnected P z
+  obtain ⟨u⟩ := isPreconnected_induction (fun X : FlaggedOver P r z ↦ X.flankification ⟶ t)
+    (fun f u ↦ Classical.choice (nonempty_hom_of_isTotallyNondegenerate
+      (isFlanked_flankification _) (isFlanked_flankification _) ht hnd (flankificationMap f) u))
+    (fun f v ↦ flankificationMap f ≫ v) (j₀ := t) t.flankificationι Y
+  exact ⟨liftOfIsFlanked hY (𝟙 Y) ≫ u⟩
+
+/-- **A totally nondegenerate flanked object is terminal in the flanked part** (Dugger–Spivak,
+Corollary 4.8 and the proof of Proposition 4.10). Maps to it exist by
+`nonempty_hom_of_isTotallyNondegenerate_of_isFlanked` and are unique by Proposition 4.7(a). -/
+def isTerminalOfIsTotallyNondegenerate {t : (flanked P r z).FullSubcategory}
+    (hnd : IsTotallyNondegenerate t.obj.arrow.hom) : IsTerminal t :=
+  IsTerminal.ofUniqueHom
+    (fun Y ↦ ObjectProperty.homMk (Classical.choice
+      (nonempty_hom_of_isTotallyNondegenerate_of_isFlanked t.property hnd Y.property)))
+    fun Y _ ↦ ObjectProperty.hom_ext _
+      (hom_ext_of_isTotallyNondegenerate Y.property t.property hnd _ _)
+
 variable (P r z) in
-/-- **The flanked part of the strict fibre has a terminal object** (Dugger–Spivak, Corollary 4.8
-and the proof of Proposition 4.10). Choose a flanked object `t` of smallest dimension. It is
-totally nondegenerate, since otherwise collapsing a degenerate bead and flankifying would give a
-smaller one. Every flanked object maps to `t`: the property holds for `t`, and it is transported
-along each morphism of the connected category of flagged necklaces over `P`, through the
-flankification and Proposition 4.7(b). The map is unique by Proposition 4.7(a). -/
+/-- **The flanked part of the strict fibre has a terminal object.** Choose a flanked object `t`
+of smallest dimension. It is totally nondegenerate, since otherwise collapsing a degenerate bead
+and flankifying would give a smaller one. So it is terminal by
+`isTerminalOfIsTotallyNondegenerate`. -/
 theorem exists_isTerminal_flanked :
     ∃ t : (flanked P r z).FullSubcategory, Nonempty (IsTerminal t) := by
   classical
@@ -818,18 +924,7 @@ theorem exists_isTerminal_flanked :
     have := X'.flagged.dim_flankification_le
     change X'.flagged.flankification.shape.dim < _
     omega
-  -- Every flankification maps to `t`.
-  have key (X : FlaggedOver P r z) : Nonempty (X.flankification ⟶ t) :=
-    isPreconnected_induction (fun X : FlaggedOver P r z ↦ X.flankification ⟶ t)
-      (fun f u ↦ Classical.choice (nonempty_hom_of_isTotallyNondegenerate
-        (isFlanked_flankification _) (isFlanked_flankification _) ht hnd
-        (flankificationMap f) u))
-      (fun f v ↦ flankificationMap f ≫ v) (j₀ := t) t.flankificationι X
-  let toT (Y : (flanked P r z).FullSubcategory) : Y.obj ⟶ t :=
-    liftOfIsFlanked Y.property (𝟙 Y.obj) ≫ Classical.choice (key Y.obj)
-  refine ⟨⟨t, ht⟩, ⟨IsTerminal.ofUniqueHom (fun Y ↦ ObjectProperty.homMk (toT Y))
-    fun Y f ↦ ObjectProperty.hom_ext _ ?_⟩⟩
-  exact hom_ext_of_isTotallyNondegenerate Y.property ht hnd _ _
+  exact ⟨⟨t, ht⟩, ⟨isTerminalOfIsTotallyNondegenerate (t := ⟨t, ht⟩) hnd⟩⟩
 
 variable (P r z) in
 /-- **The category of flagged necklaces over `P` representing `z` has a weakly contractible

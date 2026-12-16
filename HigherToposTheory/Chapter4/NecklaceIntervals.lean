@@ -5,7 +5,34 @@ public import HigherToposTheory.Chapter4.NecklaceMaps
 /-!
 # Simplices and intervals of necklaces
 
-DRAFT
+This module describes the simplices of a necklace by maps of simplices and shows that maps out of
+a necklace are determined by its beads. It supports unit F2 of the Dugger–Spivak route to HTT
+Proposition 2.2.4.1 (hub issue #1933, tracker hub issue #1871) and is not a statement of HTT.
+Like `HigherToposTheory.Chapter4.NecklaceMaps` it is Book-local.
+
+## Simplices
+
+A `k`-simplex of `Δ[N]` is a map `f : ⦋k⦌ ⟶ ⦋N⦌`. It lies in the necklace of `T` exactly when its
+first and last vertices lie in a common bead (`mem_necklaceSubcomplex_iff` of unit E1). The
+simplex of the necklace given by such an `f` is `necklaceSimplex T f`. Its faces and
+degeneracies are the simplices of the composites (`map_necklaceSimplex`), and a vertex map acts by
+composition (`toHom_app_necklaceSimplex`).
+
+## Intervals
+
+For vertices `a` and `a + m` in a common bead, `necklaceInterval T a m` is the `m`-simplex
+`[a, a + 1, …, a + m]`. For two consecutive joints it is a bead of `T`. A map `f : ⦋k⦌ ⟶ ⦋N⦌`
+with values in a segment `[c, c + m]` factors through `subinterval c m` by `toSegment f c m`,
+`i ↦ f(i) - c` (`toSegment_comp_subinterval`). So a simplex with values in the interval
+`[c, c + m]` is a face or degeneracy of that interval
+(`necklaceSimplex_eq_map_necklaceInterval`). In particular a vertex map sends an interval to a
+face or degeneracy of an interval of the target (`toHom_app_necklaceInterval`).
+
+Every simplex of a necklace lies in a bead (`exists_necklaceInterval`). Hence two maps out of a
+necklace agree as soon as they agree on the beads (`necklace_hom_ext`). This is the form in which
+Dugger and Spivak, *Rigidification of quasi-categories* (arXiv:0910.0814), compare maps of
+necklaces bead by bead in the proof of their Proposition 4.7. It is used in
+`HigherToposTheory.Chapter4.NecklaceNormalForm`.
 -/
 
 @[expose] public section
