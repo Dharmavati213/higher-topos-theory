@@ -49,6 +49,32 @@ example (C : SSet.{u}) (κ : Cardinal.{v}) :
         ∃ g : simplicialRightCone A ⟶ C, simplicialRightConeDiagram.app A ≫ g = A.ι :=
   isKappaFiltered_iff_subcomplex C κ
 
+-- The image of a κ-small diagram is κ-small.
+example {K C : SSet.{u}} {κ : Cardinal.{v}} (f : K ⟶ C) (hK : HasCardinalLT K.N κ) :
+    HasCardinalLT (Subcomplex.range f : SSet.{u}).N κ :=
+  hasCardinalLT_nonDegenerate_of_epi (Subcomplex.toRange f) hK
+
+theorem not_hasCardinalLT_nerve_nat :
+    ¬ HasCardinalLT (nerve (ULift.{u} ℕ)).N Cardinal.aleph0.{u} := by
+  rw [hasCardinalLT_aleph0_iff]
+  intro _
+  let φ : ULift.{u} ℕ → (nerve (ULift.{u} ℕ)).N := fun n ↦
+    SSet.N.mk (ComposableArrows.mk₀ n) (by rw [SSet.nonDegenerate_zero]; trivial)
+  have hφ : Function.Injective φ := fun a b h ↦ by
+    have h' : (ComposableArrows.mk₀ a : nerve (ULift.{u} ℕ) _⦋0⦌) = ComposableArrows.mk₀ b :=
+      (SSet.S.ext_iff _ _).1 ((SSet.N.ext_iff (φ a) (φ b)).1 h)
+    exact congrArg (fun F : ComposableArrows (ULift.{u} ℕ) 0 ↦ F.obj 0) h'
+  have := Finite.of_injective φ hφ
+  exact not_finite (ULift.{u} ℕ)
+
+-- The bound needs an epimorphism: a vertex of the nerve of `ℕ` is a finite
+-- diagram whose target is infinite.
+example : ¬ ∀ {X Y : SSet.{u}}, (X ⟶ Y) → HasCardinalLT X.N Cardinal.aleph0.{u} →
+    HasCardinalLT Y.N Cardinal.aleph0.{u} := fun h ↦
+  not_hasCardinalLT_nerve_nat
+    (h (SSet.const (ComposableArrows.mk₀ (ULift.up 0)) : (Δ[0] : SSet.{u}) ⟶ nerve _)
+      ((hasCardinalLT_aleph0_iff _).2 inferInstance))
+
 /-! The nerve of `ℕ` is filtered but not a Kan complex. -/
 
 theorem isFiltered_nerve_nat : IsFiltered (nerve (ULift.{u} ℕ)) := by
@@ -91,6 +117,14 @@ theorem not_isKappaFiltered_nerve_twoPoints {κ : Cardinal.{v}} (hκ : κ.IsRegu
   have h₁ := ULift.up_le.1 (hb ⟨.inl ()⟩ trivial)
   have h₂ := ULift.up_le.1 (hb ⟨.inr ()⟩ trivial)
   cases b <;> simp_all
+
+-- The subcomplex form of Definition 5.3.1.7 fails for it as well.
+example : ¬ ∀ A : (nerve TwoPoints.{u}).Subcomplex,
+    HasCardinalLT (A : SSet.{u}).N Cardinal.aleph0.{u} →
+      ∃ g : simplicialRightCone A ⟶ nerve TwoPoints.{u},
+        simplicialRightConeDiagram.app A ≫ g = A.ι := fun h ↦
+  not_isKappaFiltered_nerve_twoPoints Cardinal.isRegular_aleph0
+    ((isKappaFiltered_iff_subcomplex _ _).2 ⟨inferInstance, Cardinal.isRegular_aleph0, h⟩)
 
 example : (nerve TwoPoints.{u}).Quasicategory := inferInstance
 

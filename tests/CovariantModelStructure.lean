@@ -3,17 +3,24 @@ import LeanFormalizations.Quasicategories.StraighteningFactor
 
 /-!
 Witnesses for HTT Definition 2.1.4.2, Remark 2.1.4.3, Example 2.1.4.4,
-Definition 2.1.4.5 and Lemma 2.1.4.6. Run with
+Definition 2.1.4.5, Lemma 2.1.4.6 and Proposition 2.1.4.9. Run with
 `lake env lean -DwarningAsError=true tests/CovariantModelStructure.lean`
 after building the Book.
 
 * The horn inclusion `Λ[2, 0] ⊆ Δ[2]` over `Δ[2]` and over `Δ[0]` is a covariant
-  equivalence by Lemma 2.1.4.6. It is not an isomorphism over either base,
-  since the nondegenerate 2-simplex misses the horn.
+  equivalence by Lemma 2.1.4.6, both in the printed sense (`covariantHEquivalences`, with
+  the categorical equivalences of Definition 1.1.5.14) and with the shared test. It is not an
+  isomorphism over either base, since the nondegenerate 2-simplex misses the horn.
+* The printed covariant equivalences contain the identities and are closed under
+  composition, by the closure properties of Definition 1.1.5.14 on the maps of left cones.
 * For `𝟙 : Δ[0] ⟶ Δ[0]` the left cone has two vertices: the point of `S` and
   the cone point.
 * The relocated right cone is still the cone used by the straightening
   comparison.
+* Proposition 2.1.4.9: the horns `Λ[2, 0] ⊆ Δ[2]` and `Λ[3, 1] ⊆ Δ[3]`, placed over `S` through
+  an arbitrary simplex of `S`, lie in both (C) and (W). A covariant fibration fills left horns.
+  The walking coherent isomorphism over the point is covariantly fibrant without being
+  isomorphic to the point, and Proposition 2.1.4.9 (3) makes its structure map a left fibration.
 -/
 
 open CategoryTheory Limits MorphismProperty Opposite
@@ -88,6 +95,27 @@ example {X S : SSet.{u}} (p : X ⟶ S) :
 /-! ### Definition 2.1.4.5 -/
 
 example {S : SSet.{u}} {X Y : Over S} (f : X ⟶ Y) :
+    covariantHEquivalences S f ↔ SimplicialMap.IsCategoricalEquivalence
+      ((simplicialRelativeLeftConeFunctor S).map f) :=
+  Iff.rfl
+
+example {S : SSet.{u}} {X Y : Over S} (p : X ⟶ Y) :
+    covariantHFibrations S p ↔ (covariantCofibrations S ⊓ covariantHEquivalences S).rlp p :=
+  Iff.rfl
+
+example {S : SSet.{u}} (X : Over S) : covariantHEquivalences S (𝟙 X) := by
+  change SimplicialMap.IsCategoricalEquivalence ((simplicialRelativeLeftConeFunctor S).map _)
+  rw [CategoryTheory.Functor.map_id]
+  exact SimplicialMap.IsCategoricalEquivalence.id _
+
+example {S : SSet.{u}} {X Y Z : Over S} {f : X ⟶ Y} {g : Y ⟶ Z}
+    (hf : covariantHEquivalences S f) (hg : covariantHEquivalences S g) :
+    covariantHEquivalences S (f ≫ g) := by
+  change SimplicialMap.IsCategoricalEquivalence ((simplicialRelativeLeftConeFunctor S).map _)
+  rw [CategoryTheory.Functor.map_comp]
+  exact SimplicialMap.IsCategoricalEquivalence.comp hf hg
+
+example {S : SSet.{u}} {X Y : Over S} (f : X ⟶ Y) :
     covariantEquivalences S f ↔ SSet.categoricalEquivalences
       ((simplicialRelativeLeftConeFunctor S).map f) :=
   Iff.rfl
@@ -125,6 +153,20 @@ def hornOverPoint :
       Over.mk (SSet.stdSimplex.isTerminalObj₀.from (Δ[2] : SSet.{u})) :=
   Over.homMk (SSet.horn.{u} 2 0).ι (SSet.stdSimplex.isTerminalObj₀.hom_ext _ _)
 
+example : covariantHEquivalences (Δ[2] : SSet.{u}) hornOverSimplex :=
+  covariantHEquivalences_of_isLeftAnodyne _ isLeftAnodyne_horn_two_zero
+
+example : covariantHEquivalences (Δ[0] : SSet.{u}) hornOverPoint :=
+  covariantHEquivalences_of_isLeftAnodyne _ isLeftAnodyne_horn_two_zero
+
+-- The horn is a trivial cofibration for the printed classes, so every covariant fibration in
+-- the printed sense lifts against it.
+example {X Y : Over (Δ[2] : SSet.{u})} (p : X ⟶ Y)
+    (hp : covariantHFibrations (Δ[2] : SSet.{u}) p) : HasLiftingProperty hornOverSimplex p :=
+  (covariantHFibrations_iff p).1 hp hornOverSimplex
+    ((covariantCofibrations_iff _).2 (inferInstanceAs (Mono (SSet.horn.{u} 2 0).ι)))
+    (covariantHEquivalences_of_isLeftAnodyne _ isLeftAnodyne_horn_two_zero)
+
 example : covariantEquivalences (Δ[2] : SSet.{u}) hornOverSimplex :=
   covariantEquivalences_of_isLeftAnodyne _ isLeftAnodyne_horn_two_zero
 
@@ -146,6 +188,78 @@ example : SSet.innerAnodyneExtensions
 -- The horn is a covariant cofibration as well.
 example : covariantCofibrations (Δ[2] : SSet.{u}) hornOverSimplex :=
   (covariantCofibrations_iff _).2 (inferInstanceAs (Mono (SSet.horn.{u} 2 0).ι))
+
+/-! ### Proposition 2.1.4.9 -/
+
+/-- The horn `Λ[2, 0] ⊆ Δ[2]` over `S` through an arbitrary 2-simplex `σ` of `S`. -/
+def hornOver {S : SSet.{u}} (σ : (Δ[2] : SSet.{u}) ⟶ S) :
+    Over.mk ((SSet.horn.{u} 2 0).ι ≫ σ) ⟶ Over.mk σ :=
+  Over.homMk (SSet.horn.{u} 2 0).ι rfl
+
+example {S : SSet.{u}} (σ : (Δ[2] : SSet.{u}) ⟶ S) :
+    (covariantCofibrations S ⊓ covariantHEquivalences S) (hornOver σ) :=
+  covariantCofibrations_inf_covariantHEquivalences_of_isLeftAnodyne _ isLeftAnodyne_horn_two_zero
+
+example : (covariantCofibrations (Δ[2] : SSet.{u}) ⊓ covariantHEquivalences (Δ[2] : SSet.{u}))
+    hornOverSimplex :=
+  covariantCofibrations_inf_covariantHEquivalences_of_isLeftAnodyne _ isLeftAnodyne_horn_two_zero
+
+theorem isLeftAnodyne_horn_three_one : IsLeftAnodyne (SSet.horn.{u} 3 1).ι :=
+  fun _ _ _ hp ↦ hp 2 1 (by decide)
+
+example {S : SSet.{u}} (σ : (Δ[3] : SSet.{u}) ⟶ S) :
+    (covariantCofibrations S ⊓ covariantHEquivalences S)
+      (Over.homMk (SSet.horn.{u} 3 1).ι rfl :
+        Over.mk ((SSet.horn.{u} 3 1).ι ≫ σ) ⟶ Over.mk σ) :=
+  covariantCofibrations_inf_covariantHEquivalences_of_isLeftAnodyne _ isLeftAnodyne_horn_three_one
+
+-- A covariant fibration fills the left horns `Λ[3, 1]` and `Λ[2, 0]` of its total space.
+example {S : SSet.{u}} {X Y : Over S} (p : X ⟶ Y) (hp : covariantHFibrations S p) :
+    HasLiftingProperty (SSet.horn.{u} 3 1).ι p.left :=
+  isLeftFibration_of_covariantHFibrations hp 2 1 (by decide)
+
+example {S : SSet.{u}} {X Y : Over S} (p : X ⟶ Y) (hp : covariantHFibrations S p) :
+    HasLiftingProperty (SSet.horn.{u} 2 0).ι p.left :=
+  isLeftFibration_of_covariantHFibrations hp 1 0 (by decide)
+
+/-- A map over `S` whose underlying map lifts against all monomorphisms is a covariant
+fibration, since covariant cofibrations are monomorphisms. -/
+theorem covariantHFibrations_of_rlp_monomorphisms {S : SSet.{u}} {X Y : Over S} {p : X ⟶ Y}
+    (hp : (monomorphisms SSet.{u}).rlp p.left) : covariantHFibrations S p := by
+  refine (covariantHFibrations_iff p).2 fun _ _ i hi _ ↦ ?_
+  have := hp i.left ((covariantCofibrations_iff i).1 hi)
+  exact HasLiftingProperty.over i p
+
+/-- The walking coherent isomorphism over the point. -/
+abbrev coherentIsoOver : Over (⊤_ SSet.{u}) :=
+  Over.mk (terminal.from SSet.coherentIso.{u})
+
+/-- The map from `coherentIsoOver` to the terminal object of `Over (⊤_ SSet)`. -/
+def coherentIsoToTerminal : coherentIsoOver.{u} ⟶ Over.mk (𝟙 (⊤_ SSet.{u})) :=
+  Over.mkIdTerminal.from _
+
+example : IsTerminal (Over.mk (𝟙 (⊤_ SSet.{u}))) := Over.mkIdTerminal
+
+theorem covariantHFibrations_coherentIsoToTerminal :
+    covariantHFibrations (⊤_ SSet.{u}) coherentIsoToTerminal.{u} :=
+  covariantHFibrations_of_rlp_monomorphisms (by
+    rw [show coherentIsoToTerminal.{u}.left = terminal.from SSet.coherentIso.{u} from
+      terminal.hom_ext _ _]
+    exact SSet.coherentIso.rlp_terminal_from)
+
+/-- The walking coherent isomorphism has two different vertices, so it is not terminal. -/
+theorem not_isIso_terminal_from_coherentIso : ¬ IsIso (terminal.from SSet.coherentIso.{u}) := by
+  intro _
+  let v := (SSet.stdSimplex.obj₀Equiv.{u} (n := 0)).symm 0
+  let e := SSet.coherentIso.homEquivVertices.{u} (Δ[0] : SSet.{u})
+  have h : e.symm (fun _ ↦ WalkingIso.zero) = e.symm (fun _ ↦ WalkingIso.one) :=
+    (cancel_mono (terminal.from SSet.coherentIso.{u})).1 (terminal.hom_ext _ _)
+  have := congrFun (e.symm.injective h) v
+  cases this
+
+-- The fibrant object of 2.1.4.9 (3): the structure map of `coherentIsoOver` is a left fibration.
+example : IsLeftFibration coherentIsoOver.{u}.hom :=
+  isLeftFibration_hom_of_covariantHFibrations _ covariantHFibrations_coherentIsoToTerminal
 
 end
 

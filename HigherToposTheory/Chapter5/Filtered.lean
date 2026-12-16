@@ -21,6 +21,8 @@ The Book predicate uses the Book right cone of HTT Notation 1.2.8.4 and the
 Book undercategory of HTT Remark 1.2.9.5. It is equivalent to the
 [shared predicate](https://github.com/higher-category-formalization/lean-formalizations/blob/df2ec519b7c4e00f5102a66cdfff5681f5431e63/LeanFormalizations/Quasicategories/FilteredDiagrams.lean)
 `LeanFormalizations.Quasicategories.IsKappaFiltered`, whose theorems we reuse.
+The bound for epimorphic images, the subcomplex criterion and the change of
+the universe of `κ` below are the shared lemmas of the same names.
 
 ## Set-theoretic scope
 
@@ -84,8 +86,10 @@ theorem isFiltered_iff (C : SSet.{u}) :
 /-- `κ`-filteredness does not depend on the universe in which the cardinal
 `κ` is taken. -/
 theorem isKappaFiltered_lift_iff (C : SSet.{u}) (κ : Cardinal.{v}) :
-    IsKappaFiltered C (Cardinal.lift.{w} κ) ↔ IsKappaFiltered C κ := by
-  simp only [IsKappaFiltered, Cardinal.isRegular_lift_iff, hasCardinalLT_lift_iff]
+    IsKappaFiltered C (Cardinal.lift.{w} κ) ↔ IsKappaFiltered C κ :=
+  (isKappaFiltered_iff_shared C _).trans
+    ((LeanFormalizations.Quasicategories.isKappaFiltered_lift_iff C κ).trans
+      (isKappaFiltered_iff_shared C κ).symm)
 
 /-- Simplicial isomorphisms preserve and reflect `κ`-filteredness. -/
 theorem isKappaFiltered_iff_of_iso {C D : SSet.{u}} (e : C ≅ D) (κ : Cardinal.{v}) :
@@ -97,27 +101,8 @@ theorem isKappaFiltered_iff_of_iso {C D : SSet.{u}} (e : C ≅ D) (κ : Cardinal
 simplices: each nondegenerate simplex of the target is the image of a
 nondegenerate simplex of the same dimension. -/
 theorem hasCardinalLT_nonDegenerate_of_epi {X Y : SSet.{u}} (g : X ⟶ Y) [Epi g]
-    {κ : Cardinal.{v}} (hX : HasCardinalLT X.N κ) : HasCardinalLT Y.N κ := by
-  have key (y : Y.N) : ∃ x : X.N, SSet.S.map g x.toS = y.toS := by
-    obtain ⟨n, y, rfl⟩ := y.mk_surjective
-    have hg : Epi (g.app (op ⦋n⦌)) := (NatTrans.epi_iff_epi_app g).1 inferInstance _
-    obtain ⟨x, hx⟩ := (epi_iff_surjective _).1 hg y.1
-    obtain ⟨m, f, hf, z, rfl⟩ := X.exists_nonDegenerate x
-    have hx' : Y.map f.op (g.app _ z.1) = y.1 := by
-      rw [← hx]
-      exact (ConcreteCategory.congr_hom (CC := fun T : Type u ↦ T) (g.naturality f.op) z.1).symm
-    have hmn : ¬ m < n := fun hlt ↦
-      y.2 ((Y.mem_degenerate_iff _).2 ⟨m, hlt, f, hf, g.app _ z.1, hx'⟩)
-    obtain rfl : m = n := le_antisymm (SimplexCategory.le_of_epi f) (not_lt.1 hmn)
-    obtain rfl : f = 𝟙 _ := SimplexCategory.eq_id_of_epi f
-    refine ⟨SSet.N.mk z.1 z.2, ?_⟩
-    rw [op_id, Y.map_id] at hx'
-    change SSet.S.mk (g.app _ z.1) = SSet.S.mk y.1
-    rw [← hx']
-    rfl
-  choose φ hφ using key
-  refine HasCardinalLT.of_injective hX φ fun y₁ y₂ h ↦ ?_
-  rw [SSet.N.ext_iff, ← hφ y₁, ← hφ y₂, h]
+    {κ : Cardinal.{v}} (hX : HasCardinalLT X.N κ) : HasCardinalLT Y.N κ :=
+  LeanFormalizations.Quasicategories.hasCardinalLT_nonDegenerate_of_epi g hX
 
 /-- `κ`-filteredness only involves the `κ`-small simplicial subsets of `C`:
 every diagram factors through its image, which is again `κ`-small. In
@@ -126,14 +111,9 @@ particular, the quantification over shapes in one universe in
 theorem isKappaFiltered_iff_subcomplex (C : SSet.{u}) (κ : Cardinal.{v}) :
     IsKappaFiltered C κ ↔ C.Quasicategory ∧ κ.IsRegular ∧
       ∀ A : C.Subcomplex, HasCardinalLT (A : SSet.{u}).N κ →
-        ∃ g : simplicialRightCone A ⟶ C, simplicialRightConeDiagram.app A ≫ g = A.ι := by
-  refine ⟨fun ⟨hC, hκ, h⟩ ↦ ⟨hC, hκ, fun A hA ↦ h hA A.ι⟩, fun ⟨hC, hκ, h⟩ ↦ ⟨hC, hκ, ?_⟩⟩
-  intro K hK f
-  let r := SSet.Subcomplex.toRange f
-  obtain ⟨g, hg⟩ := h (SSet.Subcomplex.range f) (hasCardinalLT_nonDegenerate_of_epi r hK)
-  refine ⟨simplicialRightConeFunctor.map r ≫ g, ?_⟩
-  rw [← Category.assoc, ← simplicialRightConeDiagram.naturality r, Functor.id_map,
-    Category.assoc, hg, SSet.Subcomplex.toRange_ι]
+        ∃ g : simplicialRightCone A ⟶ C, simplicialRightConeDiagram.app A ≫ g = A.ι :=
+  (isKappaFiltered_iff_shared C κ).trans
+    (LeanFormalizations.Quasicategories.isKappaFiltered_iff_subcomplex C κ)
 
 /-- HTT Example 5.3.1.8. The nerve of a partially ordered set `A` is
 `κ`-filtered if and only if every `κ`-small subset of `A` has an upper bound. -/

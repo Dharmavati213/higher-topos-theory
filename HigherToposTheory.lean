@@ -101,6 +101,7 @@ public import HigherToposTheory.Chapter1.RealizationCompactlyGenerated
 public import HigherToposTheory.Chapter1.CGGeometricRealization
 public import HigherToposTheory.Chapter1.GeometricHomotopyComparison
 public import HigherToposTheory.Chapter1.GeometricEnrichedComparison
+public import HigherToposTheory.Chapter1.CategoricalEquivalenceClosure
 public import HigherToposTheory.Chapter1.EnrichedFinality
 public import HigherToposTheory.Chapter2.NerveInnerFibrations
 public import HigherToposTheory.Chapter2.NerveSimplices
@@ -158,9 +159,11 @@ public import HigherToposTheory.Chapter2.RightMappingComparison
 public import HigherToposTheory.Chapter2.RightMappingStraighteningWeakEquivalences
 public import HigherToposTheory.Chapter2.RightMappingGeometricCounit
 public import HigherToposTheory.Chapter2.HFinalContractibility
+public import HigherToposTheory.Chapter2.CategoricalEquivalenceComparison
 public import HigherToposTheory.Chapter2.RelativeCones
 public import HigherToposTheory.Chapter2.RelativeRightConeBaseChange
 public import HigherToposTheory.Chapter2.CovariantModelStructure
+public import HigherToposTheory.Chapter2.ContravariantModelStructure
 public import HigherToposTheory.Chapter2.RightFibrationSimplexFiber
 public import HigherToposTheory.Chapter2.CoherentNerveRightMapping
 public import HigherToposTheory.Chapter2.PointBaseStraightening
@@ -182,6 +185,7 @@ public import HigherToposTheory.Chapter2.CocartesianEdges
 public import HigherToposTheory.Chapter2.CartesianMappingFibers
 public import HigherToposTheory.Chapter2.HomotopyCartesianSquares
 public import HigherToposTheory.Chapter2.Bifibrations
+public import HigherToposTheory.Chapter2.ArrowBifibrations
 public import HigherToposTheory.Chapter2.CartesianFiberSequences
 public import HigherToposTheory.Chapter2.CartesianOvercategories
 public import HigherToposTheory.Chapter2.LocallyCartesianFibrations
@@ -202,14 +206,18 @@ public import HigherToposTheory.Chapter3.MarkedCofibrationGenerators
 public import HigherToposTheory.Chapter3.MarkedPushoutProducts
 public import HigherToposTheory.Chapter2.LocallyCartesianConsequences
 public import HigherToposTheory.Chapter2.MinimalInnerFibrations
+public import HigherToposTheory.Chapter2.MinimalModels
 public import HigherToposTheory.Chapter2.NCategories
 public import HigherToposTheory.Chapter4.Cofinality
 public import HigherToposTheory.Chapter4.CofinalComposition
 public import HigherToposTheory.Chapter4.CofinalUndercategories
 public import HigherToposTheory.Chapter2.RightMappingSpaceFibrations
+public import HigherToposTheory.Chapter2.NCategoryCharacterizations
 public import HigherToposTheory.Chapter4.QuillenTheoremA
 public import HigherToposTheory.Chapter4.Idempotents
 public import HigherToposTheory.Chapter4.OrdinaryQuillenTheoremA
+public import HigherToposTheory.Chapter4.NerveHomotopyTheorems
+public import HigherToposTheory.Chapter4.CategoryOfSimplices
 public import HigherToposTheory.Chapter5.Filtered
 public import HigherToposTheory.Chapter5.RightExact
 public import HigherToposTheory.Chapter5.Presheaves
