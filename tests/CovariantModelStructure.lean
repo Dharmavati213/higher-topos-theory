@@ -8,8 +8,11 @@ Definition 2.1.4.5 and Lemma 2.1.4.6. Run with
 after building the Book.
 
 * The horn inclusion `Λ[2, 0] ⊆ Δ[2]` over `Δ[2]` and over `Δ[0]` is a covariant
-  equivalence by Lemma 2.1.4.6. It is not an isomorphism over either base,
-  since the nondegenerate 2-simplex misses the horn.
+  equivalence by Lemma 2.1.4.6, both in the printed sense (`covariantHEquivalences`, with
+  the categorical equivalences of Definition 1.1.5.14) and with the shared test. It is not an
+  isomorphism over either base, since the nondegenerate 2-simplex misses the horn.
+* The printed covariant equivalences contain the identities and are closed under
+  composition, by the closure properties of Definition 1.1.5.14 on the maps of left cones.
 * For `𝟙 : Δ[0] ⟶ Δ[0]` the left cone has two vertices: the point of `S` and
   the cone point.
 * The relocated right cone is still the cone used by the straightening
@@ -88,6 +91,27 @@ example {X S : SSet.{u}} (p : X ⟶ S) :
 /-! ### Definition 2.1.4.5 -/
 
 example {S : SSet.{u}} {X Y : Over S} (f : X ⟶ Y) :
+    covariantHEquivalences S f ↔ SimplicialMap.IsCategoricalEquivalence
+      ((simplicialRelativeLeftConeFunctor S).map f) :=
+  Iff.rfl
+
+example {S : SSet.{u}} {X Y : Over S} (p : X ⟶ Y) :
+    covariantHFibrations S p ↔ (covariantCofibrations S ⊓ covariantHEquivalences S).rlp p :=
+  Iff.rfl
+
+example {S : SSet.{u}} (X : Over S) : covariantHEquivalences S (𝟙 X) := by
+  change SimplicialMap.IsCategoricalEquivalence ((simplicialRelativeLeftConeFunctor S).map _)
+  rw [CategoryTheory.Functor.map_id]
+  exact SimplicialMap.IsCategoricalEquivalence.id _
+
+example {S : SSet.{u}} {X Y Z : Over S} {f : X ⟶ Y} {g : Y ⟶ Z}
+    (hf : covariantHEquivalences S f) (hg : covariantHEquivalences S g) :
+    covariantHEquivalences S (f ≫ g) := by
+  change SimplicialMap.IsCategoricalEquivalence ((simplicialRelativeLeftConeFunctor S).map _)
+  rw [CategoryTheory.Functor.map_comp]
+  exact SimplicialMap.IsCategoricalEquivalence.comp hf hg
+
+example {S : SSet.{u}} {X Y : Over S} (f : X ⟶ Y) :
     covariantEquivalences S f ↔ SSet.categoricalEquivalences
       ((simplicialRelativeLeftConeFunctor S).map f) :=
   Iff.rfl
@@ -124,6 +148,20 @@ def hornOverPoint :
     Over.mk (SSet.stdSimplex.isTerminalObj₀.from (Λ[2, 0] : SSet.{u})) ⟶
       Over.mk (SSet.stdSimplex.isTerminalObj₀.from (Δ[2] : SSet.{u})) :=
   Over.homMk (SSet.horn.{u} 2 0).ι (SSet.stdSimplex.isTerminalObj₀.hom_ext _ _)
+
+example : covariantHEquivalences (Δ[2] : SSet.{u}) hornOverSimplex :=
+  covariantHEquivalences_of_isLeftAnodyne _ isLeftAnodyne_horn_two_zero
+
+example : covariantHEquivalences (Δ[0] : SSet.{u}) hornOverPoint :=
+  covariantHEquivalences_of_isLeftAnodyne _ isLeftAnodyne_horn_two_zero
+
+-- The horn is a trivial cofibration for the printed classes, so every covariant fibration in
+-- the printed sense lifts against it.
+example {X Y : Over (Δ[2] : SSet.{u})} (p : X ⟶ Y)
+    (hp : covariantHFibrations (Δ[2] : SSet.{u}) p) : HasLiftingProperty hornOverSimplex p :=
+  (covariantHFibrations_iff p).1 hp hornOverSimplex
+    ((covariantCofibrations_iff _).2 (inferInstanceAs (Mono (SSet.horn.{u} 2 0).ι)))
+    (covariantHEquivalences_of_isLeftAnodyne _ isLeftAnodyne_horn_two_zero)
 
 example : covariantEquivalences (Δ[2] : SSet.{u}) hornOverSimplex :=
   covariantEquivalences_of_isLeftAnodyne _ isLeftAnodyne_horn_two_zero

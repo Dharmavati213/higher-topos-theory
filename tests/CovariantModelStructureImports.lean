@@ -74,6 +74,16 @@ example {S : SSet.{u}} {X Y : Over S} (f : X ⟶ Y) :
   covariantCofibrations_iff f
 
 example {S : SSet.{u}} {X Y : Over S} (f : X ⟶ Y) :
+    covariantHEquivalences S f ↔
+      SimplicialMap.IsCategoricalEquivalence (simplicialRelativeLeftConeMap f.left (Over.w f)) :=
+  covariantHEquivalences_iff f
+
+example {S : SSet.{u}} {X Y : Over S} (p : X ⟶ Y) :
+    covariantHFibrations S p ↔ ∀ ⦃A B : Over S⦄ (i : A ⟶ B), covariantCofibrations S i →
+      covariantHEquivalences S i → HasLiftingProperty i p :=
+  covariantHFibrations_iff p
+
+example {S : SSet.{u}} {X Y : Over S} (f : X ⟶ Y) :
     covariantEquivalences S f ↔
       SSet.categoricalEquivalences (simplicialRelativeLeftConeMap f.left (Over.w f)) :=
   covariantEquivalences_iff f
@@ -84,6 +94,10 @@ example {S : SSet.{u}} {X Y : Over S} (p : X ⟶ Y) :
   covariantFibrations_iff p
 
 /-! Lemma 2.1.4.6. -/
+
+example {S : SSet.{u}} {X Y : Over S} (f : X ⟶ Y) (hf : IsLeftAnodyne f.left) :
+    covariantHEquivalences S f :=
+  covariantHEquivalences_of_isLeftAnodyne f hf
 
 example {S : SSet.{u}} {X Y : Over S} (f : X ⟶ Y) (hf : IsLeftAnodyne f.left) :
     covariantEquivalences S f :=
