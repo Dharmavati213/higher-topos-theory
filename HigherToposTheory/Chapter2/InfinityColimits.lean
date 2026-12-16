@@ -47,9 +47,10 @@ Corollary 1.2.12.5, which identifies final objects with strongly final ones and 
 (`SimplicialMap.isHFinal_iff_isFinal`). The colimit half agrees with the source through the
 dual of Corollary 1.2.12.5 (Remark 1.2.12.6), which is proved as well
 (`SimplicialMap.isHInitial_iff_isInitial`). The slices of an ∞-category are quasicategories,
-but neither comparison has been stated for `IsInfinityColimit` or `IsInfinityLimit`. The
-definitions here use the strong notion, which Definition 1.2.12.3 takes from Joyal, to whom the
-source also credits Definition 1.2.13.4.
+and the leaf module `HigherToposTheory.Chapter4.InfinityColimitComparison` states both
+comparisons for `IsInfinityColimit` and `IsInfinityLimit`, together with the results below for
+colimits in the printed sense. The definitions here use the strong notion, which
+Definition 1.2.12.3 takes from Joyal, to whom the source also credits Definition 1.2.13.4.
 
 The names avoid `IsColimit` and `IsLimit`. Those short names would be ambiguous with Mathlib's
 `CategoryTheory.Limits.IsColimit` and `CategoryTheory.Limits.IsLimit` wherever both

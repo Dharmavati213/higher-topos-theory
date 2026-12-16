@@ -13,7 +13,9 @@ public import LeanFormalizations.Quasicategories.RightExactInitialVertices
 
 HTT Definition 5.3.2.1 and Remark 5.3.2.2 (April 9, 2017, printed p. 389,
 [PDF p. 407](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=407)),
-with partial results towards Propositions 5.3.2.4 and 5.3.2.5 and Lemma 5.3.2.7.
+with partial results towards Propositions 5.3.2.4 and 5.3.2.5, and Lemma 5.3.2.7 for
+strongly initial vertices. The leaf module `HigherToposTheory.Chapter5.RightExactHInitial`
+deduces Lemma 5.3.2.7 for initial objects in the sense of the dual of Definition 1.2.12.1.
 The Book predicates use the Book right and left fibrations and the Book
 `κ`-filteredness of HTT Definition 5.3.1.7. They are equivalent to the
 [shared predicates](https://github.com/higher-category-formalization/lean-formalizations/blob/df2ec519b7c4e00f5102a66cdfff5681f5431e63/LeanFormalizations/Quasicategories/KappaRightExact.lean)
@@ -144,7 +146,9 @@ theorem IsKappaRightExact.isKappaFiltered_pullback_simplicialOvercategoryProject
 
 /-- A `κ`-right exact functor carries strongly initial vertices to strongly
 initial vertices. HTT Lemma 5.3.2.7 is stated for right exact functors and
-initial objects in the sense of the dual of Definition 1.2.12.1. -/
+initial objects in the sense of the dual of Definition 1.2.12.1; that form is
+`IsKappaRightExact.isHInitial_image` in
+`HigherToposTheory.Chapter5.RightExactHInitial`. -/
 theorem IsKappaRightExact.isInitial_image {A B : SSet.{u}} {κ : Cardinal.{v}} {F : A ⟶ B}
     (hF : IsKappaRightExact F κ) {x : A _⦋0⦌}
     (hx : LeanFormalizations.Quasicategories.IsInitial A x) :
