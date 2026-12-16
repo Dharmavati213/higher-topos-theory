@@ -62,7 +62,10 @@ fibre comma category, with a map to it from `(x, (b, φ))` that is initial among
 the fibre comma category. So Theorem A makes the inclusion a weak homotopy equivalence.
 The dual of Theorem A then shows that `N(Φ)` is a weak homotopy equivalence when every
 fibre comma category has a weakly contractible nerve, for example when each `η.app j` has
-a right adjoint.
+a right adjoint. For `G` constant at the point, the fibre comma category over the point is
+equivalent to the fibre `F j`, and `∫G` projects to `J` by an equivalence. So the projection
+`Grothendieck.forget F` is a weak homotopy equivalence on nerves if every fibre has a weakly
+contractible nerve (`simplicialGeometricWeakEquivalences_nerveMap_grothendieckForget`).
 
 The hypothesis cannot be weakened to "each `N(η.app j)` is a weak homotopy equivalence"
 by this route. Take `J = [1]`, `F` constant at the point, `G 0` the point, `G 1` the
@@ -697,6 +700,63 @@ theorem simplicialGeometricWeakEquivalences_nerveMap_grothendieckMap_of_isLeftAd
   simplicialGeometricWeakEquivalences_nerveMap_grothendieckMap η fun j y ↦
     isWeaklyContractible_nerve_of_isTerminal
       (mkTerminalOfRightAdjoint _ (Adjunction.ofIsLeftAdjoint (η.app j).toFunctor) y)
+
+section GrothendieckForget
+
+/-- The point, as a small category. -/
+private abbrev pointCat : Cat.{u, u} :=
+  Cat.of (Discrete PUnit.{u + 1})
+
+/-- The transformation from `F` to the constant functor at the point. -/
+private def grothendieckToPoint (F : J ⥤ Cat.{u, u}) : F ⟶ (Functor.const J).obj pointCat.{u} where
+  app j := Cat.Hom.ofFunctor ((Functor.const (F.obj j)).obj ⟨PUnit.unit⟩)
+  naturality _ _ _ := Cat.ext (Functor.punit_ext' _ _)
+
+/-- Over the point, the comma category of a functor is the source category. -/
+private theorem isEquivalence_costructuredArrowProj {C : Type u} [Category.{u} C]
+    (P : C ⥤ Discrete PUnit.{u + 1}) (y : Discrete PUnit.{u + 1}) :
+    (CostructuredArrow.proj P y).IsEquivalence where
+  full := ⟨fun g ↦ ⟨CostructuredArrow.homMk g (Subsingleton.elim _ _), rfl⟩⟩
+  essSurj := ⟨fun c ↦ ⟨CostructuredArrow.mk (Y := c) (Discrete.eqToHom rfl), ⟨Iso.refl _⟩⟩⟩
+
+/-- The projection of the Grothendieck construction of the constant functor at the point is an
+equivalence. -/
+private instance isEquivalence_forget_const_point :
+    (Grothendieck.forget ((Functor.const J).obj pointCat.{u})).IsEquivalence where
+  faithful := ⟨fun {_ _} _ _ h ↦ Grothendieck.ext _ _ h
+    (Subsingleton.elim (α := (⟨PUnit.unit⟩ : Discrete PUnit.{u + 1}) ⟶ ⟨PUnit.unit⟩) _ _)⟩
+  full := ⟨fun f ↦ ⟨⟨f, (Discrete.eqToHom rfl :
+    (⟨PUnit.unit⟩ : Discrete PUnit.{u + 1}) ⟶ ⟨PUnit.unit⟩)⟩, rfl⟩⟩
+  essSurj := ⟨fun j ↦ ⟨⟨j, ⟨PUnit.unit⟩⟩, ⟨Iso.refl _⟩⟩⟩
+
+/-- The projection of a Grothendieck construction whose fibres have weakly contractible nerves
+is a weak homotopy equivalence on nerves.
+
+This is the fibre-comma criterion `simplicialGeometricWeakEquivalences_nerveMap_grothendieckMap`
+for the transformation from `F` to the constant functor at the point: the fibre comma category
+over the point is equivalent to the fibre, and the Grothendieck construction of the point is
+equivalent to `J`. -/
+theorem simplicialGeometricWeakEquivalences_nerveMap_grothendieckForget (F : J ⥤ Cat.{u, u})
+    (h : ∀ j, IsWeaklyContractible (nerve (F.obj j))) :
+    simplicialGeometricWeakEquivalences (nerveMap (Grothendieck.forget F)) := by
+  have hmap :
+      simplicialGeometricWeakEquivalences (nerveMap (Grothendieck.map (grothendieckToPoint F))) :=
+    simplicialGeometricWeakEquivalences_nerveMap_grothendieckMap _ fun j y ↦
+      have := isEquivalence_costructuredArrowProj ((grothendieckToPoint F).app j).toFunctor y
+      (isWeaklyContractible_iff_of_simplicialGeometricWeakEquivalences
+        (simplicialGeometricWeakEquivalences_nerveMap_of_isEquivalence
+          (CostructuredArrow.proj ((grothendieckToPoint F).app j).toFunctor y))).2 (h j)
+  have hforget : simplicialGeometricWeakEquivalences
+      (nerveMap (Grothendieck.forget ((Functor.const J).obj pointCat.{u}))) :=
+    simplicialGeometricWeakEquivalences_nerveMap_of_isEquivalence _
+  rw [simplicialGeometricWeakEquivalences_iff_isIso_toKanHomotopyCategory_map] at hmap hforget ⊢
+  change IsIso (toKanHomotopyCategory.map
+    (nerveMap (Grothendieck.map (grothendieckToPoint F)) ≫
+      nerveMap (Grothendieck.forget ((Functor.const J).obj pointCat.{u}))))
+  rw [Functor.map_comp]
+  infer_instance
+
+end GrothendieckForget
 
 end
 

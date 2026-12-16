@@ -121,5 +121,11 @@ example (θ : Z ⟶ Z') : ((grothendieckMapFiberCommaInclusion η j y).map θ).l
 
 end Grothendieck
 
+-- The projection of a Grothendieck construction whose fibres have weakly contractible nerves.
+example {J : Type u} [Category.{u} J] (F : J ⥤ Cat.{u, u})
+    (h : ∀ j, IsWeaklyContractible (nerve (F.obj j))) :
+    simplicialGeometricWeakEquivalences (nerveMap (Grothendieck.forget F)) :=
+  simplicialGeometricWeakEquivalences_nerveMap_grothendieckForget F h
+
 end
 end NerveHomotopyTheoremsImportTests
