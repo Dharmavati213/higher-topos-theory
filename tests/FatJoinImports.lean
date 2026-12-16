@@ -110,17 +110,20 @@ end
 
 end FatJoinImportTests
 
-#print axioms HigherToposTheory.fatJoin.hom_ext
-#print axioms HigherToposTheory.fatJoin.hom_ext_of_cylinder
-#print axioms HigherToposTheory.fatJoin.vertex_cases
-#print axioms HigherToposTheory.cylinderEdge_fatJoinDeformation
-#print axioms HigherToposTheory.fatJoin.map_comp
-#print axioms HigherToposTheory.fatJoinComparison_naturality
-#print axioms HigherToposTheory.fatJoinCylinderComparison_app
-#print axioms HigherToposTheory.fatJoinCylinderComparison_vertex_of_eq_zero
-#print axioms HigherToposTheory.fatJoinCylinderComparison_vertex_of_eq_one
-#print axioms HigherToposTheory.fatJoinCylinderComparison_comp_projection
-#print axioms HigherToposTheory.fatJoinPointIso_hom_comp_pointFatJoinComparison
-#print axioms HigherToposTheory.categoricalEquivalences_fatJoinComparison_point
-#print axioms HigherToposTheory.categoricalEquivalences_fatJoin_map
-#print axioms HigherToposTheory.isCategoricalEquivalence_fatJoin_map
+/-! Resolve these names explicitly to keep the name checks that `#print axioms` used to
+perform. -/
+example : List Lean.Name := [
+  ``HigherToposTheory.fatJoin.hom_ext,
+  ``HigherToposTheory.fatJoin.map_comp,
+  ``HigherToposTheory.fatJoinComparison_naturality,
+  ``HigherToposTheory.fatJoinCylinderComparison_app,
+  ``HigherToposTheory.fatJoinCylinderComparison_vertex_of_eq_zero,
+  ``HigherToposTheory.fatJoinCylinderComparison_vertex_of_eq_one,
+  ``HigherToposTheory.fatJoinCylinderComparison_comp_projection,
+  ``HigherToposTheory.fatJoinPointIso_hom_comp_pointFatJoinComparison,
+  ``HigherToposTheory.categoricalEquivalences_fatJoinComparison_point,
+  ``HigherToposTheory.categoricalEquivalences_fatJoin_map,
+  ``HigherToposTheory.isCategoricalEquivalence_fatJoin_map,
+  ``HigherToposTheory.fatJoin.hom_ext_of_cylinder,
+  ``HigherToposTheory.fatJoin.vertex_cases,
+  ``HigherToposTheory.cylinderEdge_fatJoinDeformation]

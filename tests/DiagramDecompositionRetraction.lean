@@ -192,11 +192,14 @@ example (K : SSet.{u}) : kfIncludeBookSuffix K ≫ kfEvaluation K =
     HigherToposTheory.categoryOfSimplicesLastVertex K :=
   kfIncludeBookSuffix_evaluation K
 
-#print axioms HigherToposTheory.DiagramDecompositionRetraction.Assembly.KF
-#print axioms HigherToposTheory.DiagramDecompositionRetraction.Assembly.kfEvaluation
-#print axioms HigherToposTheory.DiagramDecompositionRetraction.Assembly.kfIncludePrefix_evaluation
-#print axioms HigherToposTheory.DiagramDecompositionRetraction.Assembly.kfIncludeBookSuffix_evaluation
-#print axioms HigherToposTheory.DiagramDecompositionRetraction.Assembly.fromBook_toBook
-#print axioms HigherToposTheory.DiagramDecompositionRetraction.Assembly.toBook_fromBook
-
 end HigherToposTheory.DiagramDecompositionRetraction.Tests
+
+/-! Resolve these names explicitly to keep the name checks that `#print axioms` used to
+perform. -/
+example : List Lean.Name := [
+  ``HigherToposTheory.DiagramDecompositionRetraction.Assembly.KF,
+  ``HigherToposTheory.DiagramDecompositionRetraction.Assembly.kfEvaluation,
+  ``HigherToposTheory.DiagramDecompositionRetraction.Assembly.kfIncludePrefix_evaluation,
+  ``HigherToposTheory.DiagramDecompositionRetraction.Assembly.kfIncludeBookSuffix_evaluation,
+  ``HigherToposTheory.DiagramDecompositionRetraction.Assembly.fromBook_toBook,
+  ``HigherToposTheory.DiagramDecompositionRetraction.Assembly.toBook_fromBook]

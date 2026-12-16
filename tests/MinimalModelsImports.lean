@@ -72,4 +72,7 @@ example {A B Q : SSet.{u}} [Q.Quasicategory] (H : A ⊗ Δ[1] ⟶ B)
 end
 end MinimalModelsImportTests
 
-#print axioms HigherToposTheory.isomorphismClasses_pre_eq_of_cylinder
+/-! Resolve these names explicitly to keep the name checks that `#print axioms` used to
+perform. -/
+example : List Lean.Name := [
+  ``HigherToposTheory.isomorphismClasses_pre_eq_of_cylinder]

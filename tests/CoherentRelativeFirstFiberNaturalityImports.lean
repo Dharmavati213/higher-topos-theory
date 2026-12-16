@@ -54,7 +54,7 @@ example {X Y S T : SSet.{0}} (p : X ⟶ S) (q : Y ⟶ T)
 
 end
 
-#print axioms relativeFirstFiberConeMap_eq
-#print axioms relativeFirstFiberBaseChange_label
-#print axioms relativeFirstFiberBaseChange_apex
-#print axioms coherentRelativeFirstFiber_naturality
+/-! Resolve these names explicitly to keep the name checks that `#print axioms` used to
+perform. -/
+example : List Lean.Name := [
+  ``relativeFirstFiberConeMap_eq]

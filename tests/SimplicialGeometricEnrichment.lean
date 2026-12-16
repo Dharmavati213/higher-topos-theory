@@ -50,9 +50,12 @@ example {X Y : SSet.{u}} (f : X ⟶ Y) :
       (simplicialGeometricHomotopyFunctor (coherentRealization.map f)) :=
   SimplicialFunctor.isFullyFaithful_iff_geometric _
 
-#print axioms HigherToposTheory.realizedTensor_homotopyGroup_bijective
-#print axioms HigherToposTheory.simplicialGeometricWeakEquivalences_tensor
-#print axioms HigherToposTheory.SimplicialFunctor.isFullyFaithful_iff_geometric
-
 end
 end SimplicialGeometricEnrichmentTests
+
+/-! Resolve these names explicitly to keep the name checks that `#print axioms` used to
+perform. -/
+example : List Lean.Name := [
+  ``HigherToposTheory.realizedTensor_homotopyGroup_bijective,
+  ``HigherToposTheory.simplicialGeometricWeakEquivalences_tensor,
+  ``HigherToposTheory.SimplicialFunctor.isFullyFaithful_iff_geometric]

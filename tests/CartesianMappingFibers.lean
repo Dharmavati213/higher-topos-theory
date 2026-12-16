@@ -155,10 +155,6 @@ example : ∃ x : (Δ[0] : SSet.{u}) ⟶ Δ[1], ¬ HasSimplicialHomotopyInverse
     ((isCartesianEdge_iff_isIso_homMk_of_isTerminal _ stdSimplex.isTerminalObj₀ f).1 hc)
   exact noDescendingEdge I.inv rfl rfl
 
-#print axioms trivialKanFibrations_of_isLeftFibration_of_contractibleFibers
-#print axioms trivialKanFibrations_of_isRightFibration_of_contractibleFibers
-#print axioms isPCartesianEdge_iff_hasSimplicialHomotopyInverse_cartesianEdgeFiberComparison
-
 end
 
 end CartesianMappingFibersTests

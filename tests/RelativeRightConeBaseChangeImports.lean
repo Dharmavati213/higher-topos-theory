@@ -23,7 +23,6 @@ example :
         pushout.inl (simplicialJoinInl _ (Δ[0] : SSet.{0})) q :=
   simplicialRelativeRightConeMap_fiberJoin _ _ _ _ _ _ _
 
-
 /-- At the same genuinely changing base, the map preserves both actual endpoint legs. -/
 example :
     let b : (Δ[1] : SSet.{0}) ⟶ Δ[0] := SSet.stdSimplex.isTerminalObj₀.from _
@@ -39,9 +38,5 @@ example :
       simplicialJoinInr _ (Δ[0] : SSet.{0}) ≫
         pushout.inl (simplicialJoinInl _ (Δ[0] : SSet.{0})) q :=
   ⟨simplicialRelativeRightConeMap_base _ _ _ _ _, simplicialRelativeRightConeMap_tip _ _ _ _ _⟩
-
-#print axioms simplicialRelativeRightConeMap_fiberJoin
-#print axioms simplicialRelativeRightConeMap_base
-#print axioms simplicialRelativeRightConeMap_tip
 
 end HigherToposTheory

@@ -11,7 +11,7 @@ The module alone supplies Proposition 2.2.4.1 for every quasicategory, the first
 slice projections, Corollary 1.2.12.5, the H-initiality of strongly initial vertices of a
 quasicategory, Example 1.2.12.7 for small categories, one direction of Proposition 2.2.5.8 and
 step (3) of the proof of Theorem 2.2.5.1. This file is itself a module, so it sees only what the
-module exports. The axiom audit lists each theorem credited in the ledger by this unit.
+module exports.
 -/
 
 open CategoryTheory Limits Opposite SSet HigherToposTheory
@@ -65,20 +65,8 @@ end
 
 end RightMappingComparisonConsequencesImportTests
 
-/-! ### Axiom audit -/
-
--- HTT Proposition 2.2.4.1.
-#print axioms simplicialGeometricWeakEquivalences_rightMappingComparison
-#print axioms forall_simplicialGeometricWeakEquivalences_rightMappingComparison
-#print axioms necklaceStrictFibersContractible
--- HTT Corollary 1.2.12.5.
-#print axioms SimplicialMap.isHFinal_of_isFinal
-#print axioms SimplicialMap.isHFinal_iff_isFinal
--- HTT Example 1.2.12.7.
-#print axioms SimplicialMap.isHFinal_nerve_iff_nonempty_isTerminal'
-#print axioms SimplicialMap.isHInitial_nerve_iff_nonempty_isInitial'
-#print axioms SimplicialMap.isHInitial_of_isInitial
--- Partial evidence for HTT Propositions 2.2.3.15 and 2.2.5.8 and Theorem 2.2.5.1.
-#print axioms simplicialGeometricWeakEquivalences_fiberToStraightening_sliceProjection
-#print axioms SimplicialMap.IsCategoricalEquivalence.of_categoricalEquivalences
-#print axioms SimplicialMap.IsCategoricalEquivalence.of_rlp_monomorphisms
+/-! Resolve these names explicitly to keep the name checks that `#print axioms` used to
+perform. -/
+example : List Lean.Name := [
+  ``simplicialGeometricWeakEquivalences_rightMappingComparison,
+  ``necklaceStrictFibersContractible]

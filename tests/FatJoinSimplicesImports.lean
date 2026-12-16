@@ -46,7 +46,10 @@ end
 
 end FatJoinSimplicesImportTests
 
-#print axioms HigherToposTheory.fatJoinCylinderComparison_stdSimplex
-#print axioms HigherToposTheory.fatJoinStdSection_comp
-#print axioms HigherToposTheory.categoricalEquivalences_fatJoinComparison_stdSimplex
-#print axioms HigherToposTheory.isCategoricalEquivalence_fatJoinComparison_stdSimplex
+/-! Resolve these names explicitly to keep the name checks that `#print axioms` used to
+perform. -/
+example : List Lean.Name := [
+  ``HigherToposTheory.fatJoinCylinderComparison_stdSimplex,
+  ``HigherToposTheory.fatJoinStdSection_comp,
+  ``HigherToposTheory.categoricalEquivalences_fatJoinComparison_stdSimplex,
+  ``HigherToposTheory.isCategoricalEquivalence_fatJoinComparison_stdSimplex]

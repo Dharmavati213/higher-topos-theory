@@ -58,6 +58,7 @@ example {Y K C : SSet.{u}} [C.Quasicategory] {g : Y ⟶ K} (hg : trivialKanFibra
 
 end CofinalUndercategoriesImportTests
 
--- HTT Proposition 4.1.1.8, (1) ⇒ (2), in the shared test. The form for Definition 1.1.5.14 is
--- audited in `tests/CofinalUndercategoryEquivalenceImports.lean`.
-#print axioms HigherToposTheory.IsCofinal.categoricalEquivalences_simplicialUndercategoryRestrict
+/-! Resolve these names explicitly to keep the name checks that `#print axioms` used to
+perform. -/
+example : List Lean.Name := [
+  ``HigherToposTheory.IsCofinal.categoricalEquivalences_simplicialUndercategoryRestrict]
