@@ -13,9 +13,16 @@ statement of HTT. Like `HigherToposTheory.Chapter4.NecklaceMaps` it is Book-loca
 
 The references are Dugger and Spivak, *Rigidification of quasi-categories* (arXiv:0910.0814),
 §3.6, Proposition 3.7 and Corollary 3.8, and Hebestreit, Heuts and Ruit, *A short proof of the
-straightening theorem* (arXiv:2111.00069), §6. HHR record, just before their Proposition 6.2, that
-the hom between two joints of a necklace is the product of the homs of the beads between them,
-and their Proposition 6.2 describes all coherent homs by flags in necklaces.
+straightening theorem* (arXiv:2111.00069), §6. HHR record, in the display just before their
+Proposition 6.2, that the hom between two joints of a necklace is the product of the homs of the
+beads between them. Their Proposition 6.2 writes every coherent hom as a colimit over necklaces,
+and item (i) of its unwinding describes the simplices of that hom by flags in necklaces.
+
+The code follows the Book's `HigherToposTheory.Chapter1.EndpointChainFlags` (`unit`, `join` and
+the enriched instance) and `HigherToposTheory.Chapter1.EndpointChainDescent` (`chart`,
+`chart_comp`, `vtx`, which is `vertex` there, and `chart_obj`). The proof of
+`necklaceThickeningIso` has the shape of the proof of `EndpointChain.realizationIso` in
+`HigherToposTheory.Chapter1.CoherentPosetHom`.
 
 ## The necklace thickening
 
@@ -24,7 +31,9 @@ Let `T` be a necklace with vertices `0, …, N` (`N = T.dim`). The *necklace thi
 the poset `NecklaceCubes.NecklacePath T a b` of the sets of vertices between `a` and `b` that
 contain `a`, `b` and every joint strictly between `a` and `b`, ordered by inclusion. Composition
 is union. This is the simplicial category written `N C_T` by Dugger and Spivak. It is a simplicial
-subcategory of the ordinal thickening of `[0, N]` (`necklaceThickeningInclusion`).
+subcategory of the ordinal thickening of `[0, N]`: the inclusion `necklaceThickeningInclusion` is
+the identity on vertices and injective on hom simplices
+(`necklaceThickeningInclusion_map_app_injective`).
 
 ## The cube model
 
@@ -37,9 +46,10 @@ does for the nerves of partial orders in `HigherToposTheory.Chapter1.CoherentPos
 endpoint-chain model itself does not apply, since a necklace with more than one bead is not the
 nerve of a partial order.
 
-* *The unit* (`NecklaceCubes.necklaceUnit`). A simplex of `T` lies in a single bead, so its image
-  of a path of its ordinal thickening contains no joint strictly inside. This gives a simplicial
-  functor from its ordinal thickening to the necklace thickening (`NecklaceCubes.fromBead`).
+* *The unit* (`NecklaceCubes.necklaceUnit`). A simplex of `T` lies in a single bead, so under it
+  the image of a path of its ordinal thickening contains no joint strictly inside. This gives a
+  simplicial functor from its ordinal thickening to the necklace thickening
+  (`NecklaceCubes.fromBead`).
 * *Descent* (`NecklaceCubes.descend`). Let `θ` be a map from `T` to the simplicial nerve of `D`.
   The hom from `a` to `b` is evaluated by recursion on `b - a` (`NecklaceCubes.valMap`). If no
   joint lies strictly between `a` and `b`, then `[a, b]` lies in a bead. The retraction of
@@ -73,16 +83,19 @@ Corollary 3.8. The decomposition into a product of copies of `Δ[1]` is not form
 Let `f : T ⟶ T'` be a map of necklaces with vertex map `φ = NecklaceVertexMap.ofHom f`. Taking
 images under `φ` gives `necklaceThickeningMap φ`. An image contains the joints of `T'`, because
 every joint of `T'` is the image of a joint of `T`
-(`NecklaceVertexMap.exists_isNecklaceJoint_apply_eq`). The isomorphisms of the cube model are
+(`NecklaceVertexMap.exists_isNecklaceJoint_apply_eq`). Taking images is functorial
+(`necklaceThickeningMap_id`, `necklaceThickeningMap_comp`). The isomorphisms of the cube model are
 natural (`necklaceThickeningIso_inv_naturality`), and so on coherent homs
-(`necklaceRealizedHomIso_naturality`). On joint sets the map of coherent homs is `S ↦ φ(S)`
+(`necklaceRealizedHomIso_naturality'`). On joint sets the map of coherent homs is `S ↦ φ(S)`
 (`jointSetsMap`, `necklaceJointSetsIso_naturality`).
 
 ## Contractibility
 
-The set of all vertices is the top joint set. So the nerve of `JointSets T`, and with it the
-coherent hom from the first to the last vertex, is weakly contractible
-(`isWeaklyContractible_realizedHom_necklace`). The same statement also follows from
+For `a ≤ b` the set of all vertices from `a` to `b` is the top path (`NecklacePath.top`). So the
+coherent hom from `a` to `b` is weakly contractible
+(`isWeaklyContractible_realizedHom_necklace_of_le`), as in the last sentence of Dugger and
+Spivak's Corollary 3.8. From the first to the last vertex this is
+`isWeaklyContractible_realizedHom_necklace`. That case also follows from
 `isCategoricalInterval_necklaceShape`, by inner anodyne invariance; the proof here goes through
 the cube.
 
@@ -275,6 +288,22 @@ theorem comp_assoc {a b c d : Index.{u} T.dim} (P : NecklacePath T a b) (Q : Nec
     (R : NecklacePath T c d) : (P.comp Q).comp R = P.comp (Q.comp R) :=
   NecklacePath.ext (Set.union_assoc _ _ _)
 
+/-- The path through every vertex from `a` to `b`, the largest path from `a` to `b`. -/
+def top {a b : Index.{u} T.dim} (h : a ≤ b) : NecklacePath T a b where
+  I := Set.Icc a b
+  left := ⟨le_rfl, h⟩
+  right := ⟨h, le_rfl⟩
+  left_le _ hx := hx.1
+  le_right _ hx := hx.2
+  joint_mem _ _ h₁ h₂ := ⟨h₁.le, h₂.le⟩
+
+theorem le_top {a b : Index.{u} T.dim} (h : a ≤ b) (P : NecklacePath T a b) : P ≤ top h :=
+  fun x hx ↦ ⟨P.left_le x hx, P.le_right x hx⟩
+
+/-- The path through every vertex is terminal among the paths from `a` to `b`. -/
+def isTerminalTop {a b : Index.{u} T.dim} (h : a ≤ b) : IsTerminal (top (T := T) h) :=
+  IsTerminal.ofUniqueHom (fun P ↦ homOfLE (le_top h P)) fun _ _ ↦ Subsingleton.elim _ _
+
 end NecklacePath
 
 /-- Simplices of the nerve of the paths of the simplicial thickening are determined by their
@@ -346,8 +375,8 @@ open NecklaceCubes
 whose objects are the vertices of `T` and whose hom from `a` to `b` is the nerve of the poset of
 sets of vertices from `a` to `b` that contain `a`, `b` and every joint between them, with union as
 composition. It is a simplicial subcategory of the ordinal thickening of the vertices
-(`necklaceThickeningInclusion`), and it is the coherent realization of `T`
-(`necklaceThickeningIso`). -/
+(`necklaceThickeningInclusion`, `necklaceThickeningInclusion_map_app_injective`), and it is the
+coherent realization of `T` (`necklaceThickeningIso`). -/
 abbrev necklaceThickening (T : NecklaceShape.{u}) : SmallSimplicialCategory.{u} :=
   EnrichedCat.of SSet.{u} (Vertex T)
 
@@ -368,6 +397,14 @@ def necklaceThickeningInclusion (T : NecklaceShape.{u}) :
     apply ConcreteCategory.hom_ext
     intro s
     exact pathNerve_ext fun _ ↦ rfl
+
+/-- The inclusion of the necklace thickening is injective on hom simplices, so the necklace
+thickening is a simplicial subcategory of the ordinal thickening. -/
+theorem necklaceThickeningInclusion_map_app_injective (T : NecklaceShape.{u})
+    (x y : necklaceThickening T) (k : SimplexCategoryᵒᵖ) :
+    Function.Injective (((necklaceThickeningInclusion T).map x y).app k) := fun _ _ h ↦
+  nerve.ext_of_isThin (funext fun i ↦ NecklacePath.ext
+    (congrArg (fun z : (nerve (SimplicialThickening.Path x.as y.as)).obj k ↦ (z.obj i).I) h))
 
 namespace NecklaceCubes
 
@@ -825,15 +862,18 @@ section Enriched
 
 variable {C : Type*} [EnrichedCategory SSet.{u} C] {k : SimplexCategoryᵒᵖ}
 
-theorem eComp_app_eId_left (X Y : C) (v : (X ⟶[SSet.{u}] Y).obj k) :
+-- These private laws duplicate `eComp_app_eId_app`, `eComp_app_app_eId` and `eComp_app_eComp_app`
+-- of `HigherToposTheory.Chapter4.NecklaceHomCategory` (Book PR #265). Use those once both land.
+
+private theorem eComp_app_eId_left (X Y : C) (v : (X ⟶[SSet.{u}] Y).obj k) :
     (eComp SSet.{u} X X Y).app k ((eId SSet.{u} X).app k PUnit.unit, v) = v :=
   ConcreteCategory.congr_hom (NatTrans.congr_app (e_id_comp SSet.{u} X Y) k) v
 
-theorem eComp_app_eId_right (X Y : C) (v : (X ⟶[SSet.{u}] Y).obj k) :
+private theorem eComp_app_eId_right (X Y : C) (v : (X ⟶[SSet.{u}] Y).obj k) :
     (eComp SSet.{u} X Y Y).app k (v, (eId SSet.{u} Y).app k PUnit.unit) = v :=
   ConcreteCategory.congr_hom (NatTrans.congr_app (e_comp_id SSet.{u} X Y) k) v
 
-theorem eComp_app_assoc (W X Y Z : C) (u : (W ⟶[SSet.{u}] X).obj k)
+private theorem eComp_app_assoc (W X Y Z : C) (u : (W ⟶[SSet.{u}] X).obj k)
     (v : (X ⟶[SSet.{u}] Y).obj k) (w : (Y ⟶[SSet.{u}] Z).obj k) :
     (eComp SSet.{u} W Y Z).app k ((eComp SSet.{u} W X Y).app k (u, v), w) =
       (eComp SSet.{u} W X Z).app k (u, (eComp SSet.{u} X Y Z).app k (v, w)) :=
@@ -1201,23 +1241,22 @@ def necklacePathEquiv (T : NecklaceShape.{u}) :
   right_inv _ := JointSets.ext rfl
   map_rel_iff' := ⟨fun h x hx ↦ h hx, fun h _ hi ↦ h hi⟩
 
-/-- The nerves of isomorphic partial orders are isomorphic. -/
+/-- The nerves of isomorphic partial orders are isomorphic: the nerve of the isomorphism of
+categories given by an order isomorphism. -/
 def nerveIsoOfOrderIso {α β : Type u} [Preorder α] [Preorder β] (e : α ≃o β) :
-    nerve α ≅ nerve β where
-  hom := nerveMap e.monotone.functor
-  inv := nerveMap e.symm.monotone.functor
-  hom_inv_id := by
-    apply NatTrans.ext
-    funext n
-    apply ConcreteCategory.hom_ext
-    intro x
-    exact nerve.ext_of_isThin (funext fun t ↦ e.symm_apply_apply (x.obj t))
-  inv_hom_id := by
-    apply NatTrans.ext
-    funext n
-    apply ConcreteCategory.hom_ext
-    intro x
-    exact nerve.ext_of_isThin (funext fun t ↦ e.apply_symm_apply (x.obj t))
+    nerve α ≅ nerve β :=
+  nerveFunctor.mapIso (Cat.isoOfEquiv (C := Cat.of α) (D := Cat.of β) e.equivalence
+    e.symm_apply_apply e.apply_symm_apply)
+
+@[simp]
+theorem nerveIsoOfOrderIso_hom {α β : Type u} [Preorder α] [Preorder β] (e : α ≃o β) :
+    (nerveIsoOfOrderIso e).hom = nerveMap e.monotone.functor :=
+  rfl
+
+@[simp]
+theorem nerveIsoOfOrderIso_inv {α β : Type u} [Preorder α] [Preorder β] (e : α ≃o β) :
+    (nerveIsoOfOrderIso e).inv = nerveMap e.symm.monotone.functor :=
+  rfl
 
 end NecklaceCubes
 
@@ -1234,20 +1273,33 @@ def necklaceRealizedHomIso (T : NecklaceShape.{u}) (a b : Fin (T.dim + 1)) :
     (necklaceThickeningIso_inv_obj ⟨b⟩)) (isIso_homMap_necklaceThickeningIso_inv a b)
 
 /-- **The cube model** (Dugger–Spivak, Proposition 3.7 and Corollary 3.8; Hebestreit–Heuts–Ruit,
-Proposition 6.2). The coherent hom of a necklace from its first to its last vertex is the nerve of
-its joint sets, a cube with one coordinate for each vertex that is not a joint. -/
+the display before Proposition 6.2 and item (i) after it). The coherent hom of a necklace from its
+first to its last vertex is the nerve of its joint sets, a cube with one coordinate for each vertex
+that is not a joint. HHR Proposition 6.2 itself is the colimit formula over necklaces, which is
+not formalized here. -/
 def necklaceJointSetsIso (T : NecklaceShape.{u}) :
     realizedHom coherentRealization coherentRealizationObjectsIso (necklaceShape T).src
         (necklaceShape T).tgt ≅ nerve (JointSets T) :=
   necklaceRealizedHomIso T 0 (Fin.last _) ≪≫ nerveIsoOfOrderIso (necklacePathEquiv T)
 
-/-- **Coherent homs of necklaces are weakly contractible**, because the joint sets have a top
-element. -/
+/-- **Coherent homs of necklaces are weakly contractible** (Dugger–Spivak, Corollary 3.8, last
+sentence). For vertices `a ≤ b` of a necklace, the coherent hom from `a` to `b` is weakly
+contractible, because the paths from `a` to `b` have a largest element (`NecklacePath.top`). -/
+theorem isWeaklyContractible_realizedHom_necklace_of_le (T : NecklaceShape.{u})
+    {a b : Fin (T.dim + 1)} (h : a ≤ b) :
+    IsWeaklyContractible (realizedHom coherentRealization coherentRealizationObjectsIso
+      (necklaceVertex.{u} T.beads a) (necklaceVertex.{u} T.beads b)) :=
+  (isWeaklyContractible_iff_of_iso (necklaceRealizedHomIso T a b)).2
+    (isWeaklyContractible_nerve_of_isTerminal (NecklacePath.isTerminalTop (T := T) (a := ⟨a⟩)
+      (b := ⟨b⟩) h))
+
+/-- **The coherent hom of a necklace from the first to the last vertex is weakly contractible**.
+This is the case `0 ≤ Fin.last _` of `isWeaklyContractible_realizedHom_necklace_of_le`. It also
+follows from `isCategoricalInterval_necklaceShape`. -/
 theorem isWeaklyContractible_realizedHom_necklace (T : NecklaceShape.{u}) :
     IsWeaklyContractible (realizedHom coherentRealization coherentRealizationObjectsIso
       (necklaceShape T).src (necklaceShape T).tgt) :=
-  (isWeaklyContractible_iff_of_iso (necklaceJointSetsIso T)).2
-    (isWeaklyContractible_nerve_of_isTerminal isTerminalTop)
+  isWeaklyContractible_realizedHom_necklace_of_le T (Fin.zero_le _)
 
 /-! ### Naturality in maps of necklaces -/
 
@@ -1314,6 +1366,42 @@ def necklaceThickeningMap {T T' : NecklaceShape.{u}} (φ : NecklaceVertexMap T T
     funext l
     apply NecklacePath.ext
     exact Set.image_union _ _ _
+
+@[simp]
+theorem necklaceThickeningMap_id (T : NecklaceShape.{u}) :
+    necklaceThickeningMap (NecklaceVertexMap.id T) = 𝟙 (necklaceThickening T) := by
+  refine EnrichedFunctor.ext _ (fun _ ↦ rfl) (fun x y ↦ ?_)
+  apply NatTrans.ext
+  funext n
+  apply ConcreteCategory.hom_ext
+  intro s
+  apply nerve.ext_of_isThin
+  funext l
+  apply NecklacePath.ext
+  exact Set.image_id _
+
+@[simp]
+theorem necklaceThickeningMap_comp {T T' T'' : NecklaceShape.{u}} (φ : NecklaceVertexMap T T')
+    (ψ : NecklaceVertexMap T' T'') :
+    necklaceThickeningMap (ψ.comp φ) = necklaceThickeningMap φ ≫ necklaceThickeningMap ψ := by
+  refine EnrichedFunctor.ext _ (fun _ ↦ rfl) (fun x y ↦ ?_)
+  apply NatTrans.ext
+  funext n
+  apply ConcreteCategory.hom_ext
+  intro s
+  apply nerve.ext_of_isThin
+  funext l
+  apply NecklacePath.ext
+  exact Set.image_comp (vmap ψ) (vmap φ) _
+
+/-- If a map of necklaces sends the vertex `a` to the vertex `s`, then its map of necklace
+thickenings sends the object `a` to the object `s`. -/
+theorem necklaceThickeningMap_ofHom_obj {T T' : NecklaceShape.{u}}
+    (f : necklaceShape T ⟶ necklaceShape T') {a : Fin (T.dim + 1)} {s : Fin (T'.dim + 1)}
+    (hx : f.hom.app (op ⦋0⦌) (necklaceVertex T.beads a) = necklaceVertex T'.beads s) :
+    (necklaceThickeningMap (NecklaceVertexMap.ofHom f)).obj (⟨⟨a⟩⟩ : Vertex T) = ⟨⟨s⟩⟩ :=
+  congrArg (fun i ↦ (⟨⟨i⟩⟩ : Vertex T'))
+    (necklaceVertex_injective _ ((NecklaceVertexMap.hom_app_necklaceVertex f a).symm.trans hx))
 
 namespace NecklaceCubes
 
@@ -1386,7 +1474,8 @@ theorem necklaceThickeningIso_inv_naturality {T T' : NecklaceShape.{u}}
 /-- **Naturality on coherent homs** (Dugger–Spivak, Proposition 3.7). For a map of necklaces
 `f : T ⟶ T'` with vertex map `φ`, the map of coherent homs from `a` to `b` corresponds to taking
 images of paths under `φ`, followed by the identification of the endpoints `φ a = s` and
-`φ b = t`. -/
+`φ b = t`. The hypotheses `h₁` and `h₂` follow from `hx` and `hy`
+(`necklaceThickeningMap_ofHom_obj`); `necklaceRealizedHomIso_naturality'` omits them. -/
 theorem necklaceRealizedHomIso_naturality {T T' : NecklaceShape.{u}}
     (f : necklaceShape T ⟶ necklaceShape T') {a b : Fin (T.dim + 1)} {s t : Fin (T'.dim + 1)}
     (hx : f.hom.app (op ⦋0⦌) (necklaceVertex T.beads a) = necklaceVertex T'.beads s)
@@ -1419,6 +1508,20 @@ theorem necklaceRealizedHomIso_naturality {T T' : NecklaceShape.{u}}
       hs ht
   exact hL.trans hR.symm
 
+/-- **Naturality on coherent homs** (Dugger–Spivak, Proposition 3.7), the form of
+`necklaceRealizedHomIso_naturality` whose identifications of the endpoints `φ a = s` and
+`φ b = t` are derived from `hx` and `hy`. -/
+theorem necklaceRealizedHomIso_naturality' {T T' : NecklaceShape.{u}}
+    (f : necklaceShape T ⟶ necklaceShape T') {a b : Fin (T.dim + 1)} {s t : Fin (T'.dim + 1)}
+    (hx : f.hom.app (op ⦋0⦌) (necklaceVertex T.beads a) = necklaceVertex T'.beads s)
+    (hy : f.hom.app (op ⦋0⦌) (necklaceVertex T.beads b) = necklaceVertex T'.beads t) :
+    realizedHomMap coherentRealization coherentRealizationObjectsIso f.hom hx hy ≫
+        (necklaceRealizedHomIso T' s t).hom =
+      (necklaceRealizedHomIso T a b).hom ≫
+        homMap (necklaceThickeningMap (NecklaceVertexMap.ofHom f))
+          (necklaceThickeningMap_ofHom_obj f hx) (necklaceThickeningMap_ofHom_obj f hy) :=
+  necklaceRealizedHomIso_naturality f hx hy _ _
+
 /-- A vertex map sends joint sets to joint sets, by taking images. Every joint of `T'` is the image
 of a joint of `T` (`NecklaceVertexMap.exists_isNecklaceJoint_apply_eq`). -/
 def jointSetsMap {T T' : NecklaceShape.{u}} (φ : NecklaceVertexMap T T') :
@@ -1432,6 +1535,17 @@ def jointSetsMap {T T' : NecklaceShape.{u}} (φ : NecklaceVertexMap T T') :
 theorem jointSetsMap_carrier {T T' : NecklaceShape.{u}} (φ : NecklaceVertexMap T T')
     (S : JointSets T) : (jointSetsMap φ S).carrier = φ '' S.carrier :=
   rfl
+
+@[simp]
+theorem jointSetsMap_id (T : NecklaceShape.{u}) :
+    jointSetsMap (NecklaceVertexMap.id T) = OrderHom.id :=
+  OrderHom.ext _ _ (funext fun _ ↦ JointSets.ext (Set.image_id _))
+
+@[simp]
+theorem jointSetsMap_comp {T T' T'' : NecklaceShape.{u}} (φ : NecklaceVertexMap T T')
+    (ψ : NecklaceVertexMap T' T'') :
+    jointSetsMap (ψ.comp φ) = (jointSetsMap ψ).comp (jointSetsMap φ) :=
+  OrderHom.ext _ _ (funext fun S ↦ JointSets.ext (Set.image_comp ψ φ S.carrier))
 
 namespace NecklaceCubes
 
@@ -1505,6 +1619,7 @@ theorem necklaceJointSetsIso_naturality {T T' : NecklaceShape.{u}}
   refine (Category.assoc _ _ _).trans ?_
   refine (congrArg ((necklaceRealizedHomIso T 0 (Fin.last _)).hom ≫ ·) sq).trans ?_
   exact (Category.assoc _ _ _).symm
+
 end
 
 end HigherToposTheory
