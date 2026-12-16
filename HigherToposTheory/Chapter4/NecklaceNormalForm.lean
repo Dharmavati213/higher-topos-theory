@@ -14,8 +14,8 @@ So `rightMappingComparison s t` is a weak homotopy equivalence for every quasica
 (`simplicialGeometricWeakEquivalences_rightMappingComparison`). It is unit F2 of the
 Dugger–Spivak route to HTT Proposition 2.2.4.1 (hub issue #1933, tracker hub issue #1871). The
 route is HHR §6.2 together with Dugger and Spivak, *Rigidification of quasi-categories*
-(arXiv:0910.0814), §4. It is not the proof in HTT. The module is Book-local and does not change
-the ledger. The normalization follows the F1/F2 handoff by ochachacha on hub issue #1871.
+(arXiv:0910.0814), §4. It is not the proof in HTT. The module is Book-local. The normalization
+follows the F1/F2 handoff by ochachacha on hub issue #1871.
 
 ## Totally nondegenerate necklaces
 
@@ -87,8 +87,9 @@ totally nondegenerate, so it is the terminal object of the flanked part
 ## Status
 
 `necklaceStrictFibersContractible` proves the premise of Book PR #268 with the standard axioms
-only. The promotion of HTT Proposition 2.2.4.1 and its consumers in the ledger is a separate
-assembly unit (U6 of tracker hub issue #1871).
+only. The consequences of HTT Proposition 2.2.4.1 are stated without the premise in
+`HigherToposTheory.Chapter4.RightMappingComparisonConsequences` (unit U6 of tracker hub issue
+#1871).
 -/
 
 @[expose] public section
