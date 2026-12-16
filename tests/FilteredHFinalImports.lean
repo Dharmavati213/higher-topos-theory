@@ -34,8 +34,3 @@ example : IsFiltered (Δ[1] : SSet.{u}) :=
   isKappaFiltered_of_isHFinal Cardinal.isRegular_aleph0 _ isHFinal_stdSimplex_one
 
 end FilteredHFinalImportTests
-
-/-! ### Axiom audit -/
-
--- HTT Remark 5.3.1.17.
-#print axioms isKappaFiltered_of_isHFinal

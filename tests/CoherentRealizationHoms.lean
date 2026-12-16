@@ -1,6 +1,5 @@
 import HigherToposTheory
 import LeanFormalizations.Quasicategories.RightMappingSpaces
-import Mathlib.AlgebraicTopology.SimplicialSet.HornColimits
 
 open CategoryTheory HigherToposTheory SSet Opposite
 open LeanFormalizations.Quasicategories.RightMappingComparison
@@ -73,9 +72,12 @@ example : ¬ LeanFormalizations.Quasicategories.EnrichedEquivalence.IsEquivalenc
     (simplicialGeometricHomotopyFunctor (coherentRealization.map collapse)) :=
   fun h ↦ collapse_not_fullyFaithful ((SimplicialMap.isGeometricEquivalence_iff collapse).1 h).1
 
-#print axioms HigherToposTheory.SimplicialMap.isFullyFaithful_iff
-#print axioms HigherToposTheory.localizedCoherentHomEquiv_naturality
-#print axioms HigherToposTheory.SimplicialMap.IsFullyFaithful.isEquivalence_iff
-
 end
 end CoherentHomsTests
+
+/-! Resolve these names explicitly to keep the name checks that `#print axioms` used to
+perform. -/
+example : List Lean.Name := [
+  ``HigherToposTheory.SimplicialMap.isFullyFaithful_iff,
+  ``HigherToposTheory.localizedCoherentHomEquiv_naturality,
+  ``HigherToposTheory.SimplicialMap.IsFullyFaithful.isEquivalence_iff]

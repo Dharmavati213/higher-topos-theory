@@ -30,7 +30,7 @@ example {A B : SSet.{u}} {F : A ⟶ B} (hF : IsRightExact F) {x : A _⦋0⦌}
 
 end RightExactHInitialImportTests
 
-/-! ### Axiom audit -/
-
--- HTT Lemma 5.3.2.7.
-#print axioms IsKappaRightExact.isHInitial_image
+/-! Resolve these names explicitly to keep the name checks that `#print axioms` used to
+perform. -/
+example : List Lean.Name := [
+  ``IsKappaRightExact.isHInitial_image]

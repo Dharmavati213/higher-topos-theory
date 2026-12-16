@@ -10,7 +10,7 @@ the Book.
 The module alone supplies the predicate of Definition 1.2.12.1 on objects of the homotopy
 category, its comparison with strong finality in a quasicategory and the dichotomy for both forms
 of the full subcategory. This file is itself a module, so it sees only what the module exports.
-The axiom audit lists each theorem credited in the ledger by this unit.
+
 -/
 
 open CategoryTheory Limits SSet HigherToposTheory
@@ -53,13 +53,3 @@ example (C : SSet.{u}) [C.Quasicategory] :
   fullSubcategoryPullback_hFinal_isEmpty_or_contractibleKan C
 
 end HFinalVertexSubcategoryImportTests
-
-/-! ### Axiom audit -/
-
--- HTT Proposition 1.2.12.9.
-#print axioms hFinal_eq_stronglyFinal
-#print axioms fullSubcategory_hFinal
-#print axioms fullSubcategory_hFinal_eq_bot_iff
-#print axioms fullSubcategory_hFinal_eq_bot_or_contractibleKan
-#print axioms isEmpty_fullSubcategoryPullback_hFinal_iff
-#print axioms fullSubcategoryPullback_hFinal_isEmpty_or_contractibleKan

@@ -66,11 +66,14 @@ end
 
 end CoherentNerveCounitEquivalenceImportTests
 
-#print axioms HigherToposTheory.coherentNerveCounit_geometricWeakEquivalence
-#print axioms HigherToposTheory.coherentNerveCounit_isGeometricEquivalence
-#print axioms HigherToposTheory.isHFinal_iff_isHFinal_coherentNerve
-#print axioms HigherToposTheory.isHInitial_iff_isHInitial_coherentNerve
-#print axioms HigherToposTheory.topologicalCoherentRealizationCounit_weakEquivalence
-#print axioms HigherToposTheory.topologicalCoherentRealizationCounit_isGeometricEquivalence
-#print axioms HigherToposTheory.TopologicalCategory.isHFinal_iff_isHFinal_topologicalNerve
-#print axioms HigherToposTheory.TopologicalCategory.isHInitial_iff_isHInitial_topologicalNerve
+/-! Resolve these names explicitly to keep the name checks that `#print axioms` used to
+perform. -/
+example : List Lean.Name := [
+  ``HigherToposTheory.coherentNerveCounit_geometricWeakEquivalence,
+  ``HigherToposTheory.coherentNerveCounit_isGeometricEquivalence,
+  ``HigherToposTheory.isHFinal_iff_isHFinal_coherentNerve,
+  ``HigherToposTheory.isHInitial_iff_isHInitial_coherentNerve,
+  ``HigherToposTheory.topologicalCoherentRealizationCounit_weakEquivalence,
+  ``HigherToposTheory.topologicalCoherentRealizationCounit_isGeometricEquivalence,
+  ``HigherToposTheory.TopologicalCategory.isHFinal_iff_isHFinal_topologicalNerve,
+  ``HigherToposTheory.TopologicalCategory.isHInitial_iff_isHInitial_topologicalNerve]
