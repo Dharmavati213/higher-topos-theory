@@ -11,6 +11,8 @@ Root-import regressions for cofinality of a natural transformation from its valu
   gives a cofinal map `Δ[n] ⊗ Δ[0] ⟶ Δ[n] ⊗ Δ[1]` whose composite with the projection is an
   isomorphism. So the projection is cofinal at `Δ[n]`, and the theorem makes it cofinal at every
   simplicial set.
+* The last-vertex maps `nerve (CategoryOfSimplices K) ⟶ K`, from the hypothesis that they are
+  cofinal at every standard simplex.
 -/
 
 open CategoryTheory Limits MonoidalCategory CartesianMonoidalCategory HigherToposTheory SSet
@@ -44,11 +46,19 @@ theorem isCofinal_projection_stdSimplex (n : ℕ) :
     whiskerLeft_fst _ _
   refine (isCofinal_comp_iff h _).1 ?_
   rw [e]
-  exact @isCofinal_of_isIso _ _ _ (isIso_fst_stdSimplex_zero _)
+  -- Instance search misses `IsIso (fst X Δ[0])`: Mathlib indexing quirk, two monoidal structures.
+  have := isIso_fst_stdSimplex_zero (Δ[n] : SSet.{u})
+  exact isCofinal_of_isIso _
 
 example (K : SSet.{u}) : IsCofinal (fst K (Δ[1] : SSet.{u})) :=
   isCofinal_app_of_isCofinal_app_stdSimplex (fun _ ↦ inferInstance) projection
     isCofinal_projection_stdSimplex K
+
+-- The last-vertex maps are cofinal at every simplicial set if they are at every standard simplex.
+example (hbase : ∀ n : ℕ, IsCofinal (categoryOfSimplicesLastVertexNatTrans.{u}.app Δ[n]))
+    (K : SSet.{u}) : IsCofinal (categoryOfSimplicesLastVertex K) :=
+  isCofinal_app_of_isCofinal_app_stdSimplex (F := categoryOfSimplicesNerve) (fun _ ↦ inferInstance)
+    categoryOfSimplicesLastVertexNatTrans hbase K
 
 end
 
