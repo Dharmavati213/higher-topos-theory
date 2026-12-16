@@ -67,10 +67,10 @@ monotone in `n` (`IsNCategory.of_le`).
 * Remark 2.3.4.6: the nerve of a category with two distinct objects is not a `(−1)`-category
   (`not_isNCategory_neg_one_nerve`). If any two objects are joined by exactly one morphism, the
   nerve and `Δ⁰` are related by maps in the shared test `SSet.categoricalEquivalences`
-  (`categoricalEquivalences_nerve_of_unique`). The printed notion of categorical equivalence is
-  Definition 1.1.5.14, whose comparison with that test is open (see the ledger row for 1.2.9.3).
-  The nerve of the walking isomorphism is a `1`-category but not a `0`-category
-  (`not_isNCategory_zero_coherentIso`).
+  (`categoricalEquivalences_nerve_of_unique`). They are then categorical equivalences in the
+  printed sense of Definition 1.1.5.14 (`isCategoricalEquivalence_nerve_of_unique` in
+  `HigherToposTheory.Chapter4.CategoricalEquivalenceApplications`). The nerve of the walking
+  isomorphism is a `1`-category but not a `0`-category (`not_isNCategory_zero_coherentIso`).
 -/
 
 @[expose] public section

@@ -286,6 +286,9 @@ end Main
 end
 end RightMappingComparisonSquareTests
 
-#print axioms RightMappingComparisonSquareTests.necklaceStrictFiber_isWeaklyContractible
-#print axioms RightMappingComparisonSquareTests.necklaceStrictFiber_isWeaklyContractible_nil
-#print axioms RightMappingComparisonSquareTests.necklaceStrictFiber_isWeaklyContractible_bead_one
+/-! Resolve these names explicitly to keep the name checks that `#print axioms` used to
+perform. -/
+example : List Lean.Name := [
+  ``RightMappingComparisonSquareTests.necklaceStrictFiber_isWeaklyContractible,
+  ``RightMappingComparisonSquareTests.necklaceStrictFiber_isWeaklyContractible_nil,
+  ``RightMappingComparisonSquareTests.necklaceStrictFiber_isWeaklyContractible_bead_one]

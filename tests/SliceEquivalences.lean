@@ -1,6 +1,5 @@
 import HigherToposTheory
 import LeanFormalizations.Quasicategories.EdgeSectionEvaluation
-import Mathlib.AlgebraicTopology.Quasicategory.Nerve
 
 /-! Ambient change on both actual Book slices, including a nonmonic diagram. -/
 

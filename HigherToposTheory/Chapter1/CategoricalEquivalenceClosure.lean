@@ -33,11 +33,20 @@ realization).
 * The shared functorial quasicategory replacement `SSet.quasicategoryReplacement` has inner
   anodyne units. With two-out-of-three, a map is a categorical equivalence exactly when the
   induced map of replacements is one.
+* Every arrow of the homotopy category of a standard simplex goes up in the vertex order
+  (`le_of_hom_homotopyCategory_stdSimplex`). Hence the inclusion of the vertex `0` into `Δ¹` is not
+  a categorical equivalence (`SimplicialMap.not_isCategoricalEquivalence_stdSimplex_δ_one`), and by
+  two-out-of-three neither is `Δ¹ ⟶ Δ⁰`
+  (`SimplicialMap.not_isCategoricalEquivalence_stdSimplex_one_toPoint`), a weak homotopy
+  equivalence. This illustrates
+  [HTT Remark 1.1.5.16](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=43), which prints no
+  example.
 -/
 
 public section
 
 open CategoryTheory SSet
+open scoped Simplicial
 
 universe u
 
@@ -128,6 +137,56 @@ theorem isCategoricalEquivalence_iff_quasicategoryReplacement_map (f : X ⟶ Y) 
     apply hY.of_postcomp
     rw [naturality]
     exact hX.comp hf
+
+end SimplicialMap
+
+/-! ### `Δ¹ ⟶ Δ⁰` is not a categorical equivalence -/
+
+/-- Every arrow of the homotopy category of `Δ[n]` goes up in the vertex order: an arrow from `a`
+to `b` forces `a ≤ b` as vertices of `Δ[n]`. -/
+theorem le_of_hom_homotopyCategory_stdSimplex {n : ℕ}
+    {a b : (Δ[n] : SSet.{u}).HomotopyCategory} (φ : a ⟶ b) :
+    SSet.HomotopyCategory.objEquiv a 0 ≤ SSet.HomotopyCategory.objEquiv b 0 := by
+  induction φ using SSet.HomotopyCategory.hom_rec with
+  | @homMk x y e =>
+    have h₀ : (Δ[n] : SSet.{u}).δ 1 e.edge 0 = e.edge 0 := rfl
+    have h₁ : (Δ[n] : SSet.{u}).δ 0 e.edge 0 = e.edge 1 := rfl
+    rw [e.src_eq] at h₀
+    rw [e.tgt_eq] at h₁
+    change x 0 ≤ y 0
+    rw [h₀, h₁]
+    exact stdSimplex.monotone_apply e.edge (Fin.zero_le 1)
+  | comp _ _ hf hg => exact hf.trans hg
+
+namespace SimplicialMap
+
+/-- The inclusion `Δ⁰ ⟶ Δ¹` of the vertex `0` is not a categorical equivalence in the sense of
+HTT Definition 1.1.5.14. In the homotopy category of `Δ¹` every arrow goes up in the vertex order
+(`le_of_hom_homotopyCategory_stdSimplex`), so the vertex `1` is not isomorphic to `0` and lies
+outside the essential image of the induced functor. -/
+theorem not_isCategoricalEquivalence_stdSimplex_δ_one :
+    ¬ IsCategoricalEquivalence (stdSimplex.{u}.δ (1 : Fin 2)) := by
+  intro h
+  have := h.isEquivalence_mapHomotopyCategory
+  obtain ⟨a, ⟨e⟩⟩ := Functor.EssSurj.mem_essImage
+    (mapHomotopyCategory (stdSimplex.{u}.δ (1 : Fin 2)))
+    (SSet.HomotopyCategory.mk (stdSimplex.obj₀Equiv.symm 1))
+  induction a using SSet.HomotopyCategory.rec with
+  | mk x =>
+    obtain rfl : x = stdSimplex.obj₀Equiv.symm 0 :=
+      stdSimplex.obj₀Equiv.injective (Subsingleton.elim (α := Fin 1) _ _)
+    exact absurd (le_of_hom_homotopyCategory_stdSimplex e.inv) (by decide)
+
+/-- **An illustration of HTT Remark 1.1.5.16, which prints no example.** `Δ¹ ⟶ Δ⁰` is not a
+categorical equivalence in the sense of HTT Definition 1.1.5.14, although it is a weak homotopy
+equivalence (`simplicialGeometricWeakEquivalences_stdSimplex`). Otherwise, by two-out-of-three,
+so would be the inclusion of the vertex `0`, which composes with it to the identity of `Δ⁰`
+(`not_isCategoricalEquivalence_stdSimplex_δ_one`). -/
+theorem not_isCategoricalEquivalence_stdSimplex_one_toPoint :
+    ¬ IsCategoricalEquivalence (stdSimplex.isTerminalObj₀.from (Δ[1] : SSet.{u})) := fun h ↦
+  not_isCategoricalEquivalence_stdSimplex_δ_one (h.of_postcomp (by
+    rw [stdSimplex.isTerminalObj₀.hom_ext (stdSimplex.δ 1 ≫ _) (𝟙 _)]
+    exact .id _))
 
 end SimplicialMap
 
