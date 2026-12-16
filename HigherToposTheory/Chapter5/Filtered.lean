@@ -17,6 +17,12 @@ HTT Definition 5.3.1.7, Examples 5.3.1.8 and 5.3.1.9 and Lemma 5.3.1.21
 (April 9, 2017, printed pp. 382–388,
 [PDF pp. 400–406](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=400)),
 with partial results towards Remarks 5.3.1.11 and 5.3.1.17 and Lemma 5.3.1.14.
+Remark 5.3.1.17 is proved here for a strongly final vertex
+(`isKappaFiltered_of_isFinal`). The printed form, for a final object in the
+sense of Definition 1.2.12.1 (`isKappaFiltered_of_isHFinal`), needs
+Corollary 1.2.12.5 and so Proposition 2.2.4.1. It is stated in the leaf module
+`HigherToposTheory.Chapter5.FilteredHFinal`, so that this file does not import
+the proof of Proposition 2.2.4.1.
 The Book predicate uses the Book right cone of HTT Notation 1.2.8.4 and the
 Book undercategory of HTT Remark 1.2.9.5. It is equivalent to the
 [shared predicate](https://github.com/higher-category-formalization/lean-formalizations/blob/df2ec519b7c4e00f5102a66cdfff5681f5431e63/LeanFormalizations/Quasicategories/FilteredDiagrams.lean)
@@ -170,7 +176,8 @@ theorem IsFiltered.extend_boundaryToLastHorn {C : SSet.{u}} (hC : IsFiltered C) 
 
 /-- An ∞-category with a strongly final vertex (HTT Definition 1.2.12.3) is
 `κ`-filtered for every regular cardinal `κ`. HTT Remark 5.3.1.17 assumes a
-final object in the sense of Definition 1.2.12.1. -/
+final object in the sense of Definition 1.2.12.1; that form is
+`isKappaFiltered_of_isHFinal` in `HigherToposTheory.Chapter5.FilteredHFinal`. -/
 theorem isKappaFiltered_of_isFinal {C : SSet.{u}} [C.Quasicategory] {κ : Cardinal.{v}}
     (hκ : κ.IsRegular) (y : C _⦋0⦌) (hy : LeanFormalizations.Quasicategories.IsFinal C y) :
     IsKappaFiltered C κ :=

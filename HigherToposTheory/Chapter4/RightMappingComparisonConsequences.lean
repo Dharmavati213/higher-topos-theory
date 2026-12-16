@@ -47,7 +47,8 @@ Corollary 2.2.3.12) is not formalized.
   (`LeanFormalizations.Quasicategories.rightMappingSpace_terminal_rlp_of_isInitial`).
   Proposition 2.2.2.7 and Proposition 2.2.4.1 then carry the contractibility to the coherent
   Homs. This is the dual of the *first* assertion of Corollary 1.2.12.5, for quasicategories.
-  That dual for an arbitrary simplicial set and the dual of the converse are not proved.
+  `HigherToposTheory.Chapter4.InitialObjectDuality` proves that dual for an arbitrary
+  simplicial set and the dual of the converse.
 * HTT Example 1.2.12.7 for every small category, final and initial halves:
   `SimplicialMap.isHFinal_nerve_iff_nonempty_isTerminal'` and
   `SimplicialMap.isHInitial_nerve_iff_nonempty_isInitial'`. The unprimed names are the earlier
