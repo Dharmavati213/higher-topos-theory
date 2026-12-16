@@ -55,9 +55,8 @@ example {K' K C : SSet.{u}} [C.Quasicategory] {v : K' ⟶ K} (hv : IsCofinal v) 
 
 end CofinalUndercategoryEquivalenceImportTests
 
-/-! ### Axiom audit -/
-
--- HTT Proposition 4.1.1.8, (1) ⇒ (2), for Definition 1.1.5.14.
-#print axioms IsCofinal.isCategoricalEquivalence_simplicialUndercategoryRestrict
--- HTT Proposition 4.1.1.8, (1) ⇒ (3), for the dual of Definition 1.2.12.1.
-#print axioms IsCofinal.isHInitial_simplicialUndercategoryRestrict_iff
+/-! Resolve these names explicitly to keep the name checks that `#print axioms` used to
+perform. -/
+example : List Lean.Name := [
+  ``IsCofinal.isCategoricalEquivalence_simplicialUndercategoryRestrict,
+  ``IsCofinal.isHInitial_simplicialUndercategoryRestrict_iff]

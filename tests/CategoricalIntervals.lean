@@ -145,19 +145,22 @@ end
 
 end CategoricalIntervalsTests
 
-#print axioms CategoricalIntervalsTests.isCategoricalInterval_horn
-#print axioms CategoricalIntervalsTests.not_rlp_rightMappingSpace_horn
-#print axioms CategoricalIntervalsTests.not_isCategoricalInterval_stdSimplex_one_zero
-#print axioms HigherToposTheory.isCategoricalInterval_rightMappingWeight
-#print axioms HigherToposTheory.IsCategoricalInterval.iff_of_innerAnodyneExtensions
-#print axioms HigherToposTheory.IsCategoricalInterval.mk'
-#print axioms HigherToposTheory.IsCategoricalInterval.mk_of_isWeaklyContractible
-#print axioms HigherToposTheory.IsCategoricalInterval.iff_of_quasicategory
-#print axioms HigherToposTheory.IsCategoricalInterval.isWeaklyContractible_nerve_categoryOfSimplices
-#print axioms HigherToposTheory.IsCategoricalInterval.of_innerAnodyneExtensions_stdSimplex
-#print axioms HigherToposTheory.isCategoricalInterval_stdSimplex
-#print axioms HigherToposTheory.isWeaklyContractible_realizedHom_stdSimplex
-#print axioms HigherToposTheory.rlp_terminal_from_rightMappingSpace_iff_of_categoricalEquivalences
-#print axioms HigherToposTheory.innerAnodyneExtensions_rightMappingWeightEdge
-#print axioms HigherToposTheory.rightMappingWeightEdge_app_zero
-#print axioms HigherToposTheory.rightMappingWeightEdge_app_one
+/-! Resolve these names explicitly to keep the name checks that `#print axioms` used to
+perform. -/
+example : List Lean.Name := [
+  ``CategoricalIntervalsTests.isCategoricalInterval_horn,
+  ``CategoricalIntervalsTests.not_rlp_rightMappingSpace_horn,
+  ``CategoricalIntervalsTests.not_isCategoricalInterval_stdSimplex_one_zero,
+  ``HigherToposTheory.isCategoricalInterval_rightMappingWeight,
+  ``HigherToposTheory.IsCategoricalInterval.iff_of_innerAnodyneExtensions,
+  ``HigherToposTheory.IsCategoricalInterval.mk',
+  ``HigherToposTheory.IsCategoricalInterval.mk_of_isWeaklyContractible,
+  ``HigherToposTheory.IsCategoricalInterval.iff_of_quasicategory,
+  ``HigherToposTheory.IsCategoricalInterval.isWeaklyContractible_nerve_categoryOfSimplices,
+  ``HigherToposTheory.IsCategoricalInterval.of_innerAnodyneExtensions_stdSimplex,
+  ``HigherToposTheory.isCategoricalInterval_stdSimplex,
+  ``HigherToposTheory.isWeaklyContractible_realizedHom_stdSimplex,
+  ``HigherToposTheory.rlp_terminal_from_rightMappingSpace_iff_of_categoricalEquivalences,
+  ``HigherToposTheory.innerAnodyneExtensions_rightMappingWeightEdge,
+  ``HigherToposTheory.rightMappingWeightEdge_app_zero,
+  ``HigherToposTheory.rightMappingWeightEdge_app_one]

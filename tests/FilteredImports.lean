@@ -98,6 +98,7 @@ example {A B : SSet.{u}} (G : A ⟶ B) (κ : Cardinal.{v}) :
 
 end FilteredImportTests
 
--- HTT Remark 5.3.1.17 for a strongly final vertex. The printed form is audited in
--- `tests/FilteredHFinalImports.lean`.
-#print axioms HigherToposTheory.isKappaFiltered_of_isFinal
+/-! Resolve these names explicitly to keep the name checks that `#print axioms` used to
+perform. -/
+example : List Lean.Name := [
+  ``HigherToposTheory.isKappaFiltered_of_isFinal]

@@ -1,6 +1,5 @@
 import HigherToposTheory
 import LeanFormalizations.Quasicategories.CartesianLastOuterHorn
-import Mathlib.AlgebraicTopology.SimplicialSet.HornColimits
 
 /-! Orientation regression for HTT Definition 2.4.1.1 (from the independent review of #1640): for the nerve of the functor σ₀ : [2] → [1]
 (0,1 ↦ 0, 2 ↦ 1), the edge 0 → 2 is classically coCartesian but not Cartesian.
@@ -95,7 +94,6 @@ theorem not_cartesian_e02 : ¬ IsCartesianEdge p.{u} e02 := by
   have := φ.toOrderHom.monotone (show (0 : Fin 3) ≤ 1 by decide)
   rw [a, b] at this
   exact absurd this (by decide)
-
 
 end
 

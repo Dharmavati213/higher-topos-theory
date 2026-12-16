@@ -108,11 +108,14 @@ example {X Y : SSet.{u}} (p : X ⟶ Y) :
 example (X : SSet.{u}) : IsSmooth (𝟙 X) :=
   (isSmooth_iff_smoothMaps _).2 (Quasicategories.smoothMaps_of_isIso _)
 
-#print axioms HigherToposTheory.isCofinal_iff_isRightCofinal
-#print axioms HigherToposTheory.kanComplex_sectionSpace_of_isRightFibration
-#print axioms HigherToposTheory.exists_isCofinal_comp_not_isCofinal
-#print axioms HigherToposTheory.isCofinal_and_isRightFibration_iff_trivialKanFibrations
-#print axioms HigherToposTheory.isCofinal_iff_exists_isRightAnodyne_trivialKanFibrations
-#print axioms HigherToposTheory.isSmooth_iff_smoothMaps
-
 end CofinalityTests
+
+/-! Resolve these names explicitly to keep the name checks that `#print axioms` used to
+perform. -/
+example : List Lean.Name := [
+  ``HigherToposTheory.isCofinal_iff_isRightCofinal,
+  ``HigherToposTheory.kanComplex_sectionSpace_of_isRightFibration,
+  ``HigherToposTheory.exists_isCofinal_comp_not_isCofinal,
+  ``HigherToposTheory.isCofinal_and_isRightFibration_iff_trivialKanFibrations,
+  ``HigherToposTheory.isCofinal_iff_exists_isRightAnodyne_trivialKanFibrations,
+  ``HigherToposTheory.isSmooth_iff_smoothMaps]

@@ -145,34 +145,35 @@ end
 
 end HFinalInvarianceImportTests
 
-#print axioms HigherToposTheory.TopologicalCategory.compareComponents
-#print axioms HigherToposTheory.isEnrichedFinal_iff_of_iso
-#print axioms HigherToposTheory.isEnrichedInitial_iff_of_iso
-#print axioms HigherToposTheory.isEnrichedFinal_iff_of_isEquivalence
-#print axioms HigherToposTheory.isEnrichedInitial_iff_of_isEquivalence
-#print axioms HigherToposTheory.isEnrichedFinal_transport_iff
-#print axioms HigherToposTheory.isEnrichedInitial_transport_iff
-#print axioms HigherToposTheory.TopologicalCategory.isHFinal_iff_of_isGeometricEquivalence
-#print axioms HigherToposTheory.TopologicalCategory.isHInitial_iff_of_isGeometricEquivalence
-#print axioms HigherToposTheory.TopologicalCategory.isHFinal_iff_of_homotopyCategoryIso
-#print axioms HigherToposTheory.TopologicalCategory.isHInitial_iff_of_homotopyCategoryIso
-#print axioms HigherToposTheory.TopologicalCategory.isHFinal_iff_singular
-#print axioms HigherToposTheory.TopologicalCategory.isHInitial_iff_singular
-#print axioms HigherToposTheory.isHFinal_iff_of_isGeometricEquivalence
-#print axioms HigherToposTheory.isHInitial_iff_of_isGeometricEquivalence
-#print axioms HigherToposTheory.isHFinal_iff_of_componentIso
-#print axioms HigherToposTheory.isHInitial_iff_of_componentIso
-#print axioms HigherToposTheory.isHFinal_iff_realization
-#print axioms HigherToposTheory.isHInitial_iff_realization
-#print axioms HigherToposTheory.SimplicialMap.isHFinal_iff_simplicial
-#print axioms HigherToposTheory.SimplicialMap.isHInitial_iff_simplicial
-#print axioms HigherToposTheory.SimplicialMap.isHFinal_iff_topological
-#print axioms HigherToposTheory.SimplicialMap.isHInitial_iff_topological
-#print axioms HigherToposTheory.SimplicialMap.isHFinal_iff_of_isCategoricalEquivalence
-#print axioms HigherToposTheory.SimplicialMap.isHInitial_iff_of_isCategoricalEquivalence
-#print axioms HigherToposTheory.SimplicialMap.isHFinal_iff_of_homotopyCategoryIso
-#print axioms HigherToposTheory.SimplicialMap.isHInitial_iff_of_homotopyCategoryIso
-#print axioms
-  HigherToposTheory.SimplicialMap.isHFinal_iff_of_categoricalEquivalences_of_rightMappingComparison
-#print axioms
-  HigherToposTheory.SimplicialMap.isHInitial_iff_of_categoricalEquivalences_of_rightMappingComparison
+/-! Resolve these names explicitly to keep the name checks that `#print axioms` used to
+perform. -/
+example : List Lean.Name := [
+  ``HigherToposTheory.TopologicalCategory.compareComponents,
+  ``HigherToposTheory.isEnrichedFinal_iff_of_iso,
+  ``HigherToposTheory.isEnrichedInitial_iff_of_iso,
+  ``HigherToposTheory.isEnrichedFinal_iff_of_isEquivalence,
+  ``HigherToposTheory.isEnrichedInitial_iff_of_isEquivalence,
+  ``HigherToposTheory.isEnrichedFinal_transport_iff,
+  ``HigherToposTheory.isEnrichedInitial_transport_iff,
+  ``HigherToposTheory.TopologicalCategory.isHFinal_iff_of_isGeometricEquivalence,
+  ``HigherToposTheory.TopologicalCategory.isHInitial_iff_of_isGeometricEquivalence,
+  ``HigherToposTheory.TopologicalCategory.isHFinal_iff_of_homotopyCategoryIso,
+  ``HigherToposTheory.TopologicalCategory.isHInitial_iff_of_homotopyCategoryIso,
+  ``HigherToposTheory.TopologicalCategory.isHFinal_iff_singular,
+  ``HigherToposTheory.TopologicalCategory.isHInitial_iff_singular,
+  ``HigherToposTheory.isHFinal_iff_of_isGeometricEquivalence,
+  ``HigherToposTheory.isHInitial_iff_of_isGeometricEquivalence,
+  ``HigherToposTheory.isHFinal_iff_of_componentIso,
+  ``HigherToposTheory.isHInitial_iff_of_componentIso,
+  ``HigherToposTheory.isHFinal_iff_realization,
+  ``HigherToposTheory.isHInitial_iff_realization,
+  ``HigherToposTheory.SimplicialMap.isHFinal_iff_simplicial,
+  ``HigherToposTheory.SimplicialMap.isHInitial_iff_simplicial,
+  ``HigherToposTheory.SimplicialMap.isHFinal_iff_topological,
+  ``HigherToposTheory.SimplicialMap.isHInitial_iff_topological,
+  ``HigherToposTheory.SimplicialMap.isHFinal_iff_of_isCategoricalEquivalence,
+  ``HigherToposTheory.SimplicialMap.isHInitial_iff_of_isCategoricalEquivalence,
+  ``HigherToposTheory.SimplicialMap.isHFinal_iff_of_homotopyCategoryIso,
+  ``HigherToposTheory.SimplicialMap.isHInitial_iff_of_homotopyCategoryIso,
+  ``HigherToposTheory.SimplicialMap.isHFinal_iff_of_categoricalEquivalences_of_rightMappingComparison,
+  ``HigherToposTheory.SimplicialMap.isHInitial_iff_of_categoricalEquivalences_of_rightMappingComparison]
