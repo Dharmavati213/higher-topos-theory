@@ -2,7 +2,7 @@ import HigherToposTheory.Chapter2.CovariantModelStructure
 
 /-!
 Narrow-import API checks for HTT Definition 2.1.4.2, Remark 2.1.4.3,
-Example 2.1.4.4, Definition 2.1.4.5 and Lemma 2.1.4.6. Run with
+Example 2.1.4.4, Definition 2.1.4.5, Lemma 2.1.4.6 and Proposition 2.1.4.9. Run with
 `lake env lean -DwarningAsError=true tests/CovariantModelStructureImports.lean`
 after building the Book.
 -/
@@ -106,6 +106,33 @@ example {S : SSet.{u}} {X Y : Over S} (f : X ⟶ Y) (hf : IsLeftAnodyne f.left) 
 example {X Y S : SSet.{u}} {f : X ⟶ S} {g : Y ⟶ S} (i : X ⟶ Y) (hi : i ≫ g = f)
     (h : IsLeftAnodyne i) : SSet.innerAnodyneExtensions (simplicialRelativeLeftConeMap i hi) :=
   innerAnodyneExtensions_simplicialRelativeLeftConeMap i hi h
+
+/-! Proposition 2.1.4.9. -/
+
+example {A B : SSet.{u}} {f : A ⟶ B} (hf : IsLeftAnodyne f) : Mono f :=
+  mono_of_isLeftAnodyne hf
+
+example {S A B : SSet.{u}} (i : A ⟶ B) {X Y : Over S} (p : X ⟶ Y)
+    (h : ∀ g : B ⟶ S, HasLiftingProperty (Over.homMk i rfl : Over.mk (i ≫ g) ⟶ Over.mk g) p) :
+    HasLiftingProperty i p.left :=
+  hasLiftingProperty_left_of_forall_over i p h
+
+example {S : SSet.{u}} {X Y : Over S} (p : X ⟶ Y)
+    (h : ∀ ⦃A B : Over S⦄ (i : A ⟶ B), IsLeftAnodyne i.left → HasLiftingProperty i p) :
+    IsLeftFibration p.left :=
+  isLeftFibration_left_of_forall_isLeftAnodyne p h
+
+example {S : SSet.{u}} {X Y : Over S} (f : X ⟶ Y) (hf : IsLeftAnodyne f.left) :
+    (covariantCofibrations S ⊓ covariantHEquivalences S) f :=
+  covariantCofibrations_inf_covariantHEquivalences_of_isLeftAnodyne f hf
+
+example {S : SSet.{u}} {X Y : Over S} {p : X ⟶ Y} (hp : covariantHFibrations S p) :
+    IsLeftFibration p.left :=
+  isLeftFibration_of_covariantHFibrations hp
+
+example {S : SSet.{u}} {X : Over S} (t : X ⟶ Over.mk (𝟙 S))
+    (ht : covariantHFibrations S t) : IsLeftFibration X.hom :=
+  isLeftFibration_hom_of_covariantHFibrations t ht
 
 end
 
