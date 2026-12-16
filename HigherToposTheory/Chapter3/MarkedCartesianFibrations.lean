@@ -58,9 +58,10 @@ edge has the same target and image, and (C) supplies one.
 We prove that `(Λ²₂)♯ ⊔_{(Λ²₂)♭} (Δ²)♭ ⟶ (Δ²)♯` has the left lifting property against every map
 satisfying (A)–(C), hence against every map with the right lifting property against marked
 anodyne maps (`markedAnodyne_rlp_llp_markSubcomplexToSharp_horn_two_two`). The source then
-concludes by the small object argument that the map is marked anodyne. That step needs a small
-generating set (Remark 3.1.1.3) and the small object argument in `Set⁺_Δ`, which are not
-formalized here.
+concludes by the small object argument that the map is marked anodyne. The small generating set
+of Remark 3.1.1.3 is `exists_isSmall_weakSaturation_eq_markedAnodyne`
+(`HigherToposTheory.Chapter3.CountableKanGenerators`). Only the small object argument in
+`Set⁺_Δ` is missing (#1855).
 
 ## Definition 3.1.1.8 and Remark 3.1.1.9
 
