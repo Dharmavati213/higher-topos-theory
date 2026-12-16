@@ -23,12 +23,14 @@ monotone map `⦋n⦌ ⟶ ⦋dim σₙ⦌` (`categoryOfSimplicesLastVertex`,
   pointwise left Kan extension of the weights `⦋n⦌ ↦ N(Δ/Δ[n])` along the standard simplices.
   A chain `c` of `Δ/K` whose last simplex is `σ : Δ[d] ⟶ K` lifts to the chain `overLast c`
   of `Δ/Δ[d]`, made of the maps of its objects to the last one, and composing with `σ`
-  recovers `c` (`overLast_comp_map`). This is the identification of `(Δ/K)/σ` with
-  `Δ/Δ[d]`. Hence `categoryOfSimplicesNerveIso` identifies `K ↦ N(Δ/K)` with the realization
-  of the weights, the functor is a left adjoint (`categoryOfSimplicesNerveAdjunction`), and it
-  preserves colimits and monomorphisms.
+  recovers `c` (`overLast_comp_map`). So `overLast` applies the identification of `(Δ/K)/σ`
+  with `Δ/Δ[d]` to each object of the chain. Hence `categoryOfSimplicesNerveIso` identifies
+  `K ↦ N(Δ/K)` with the realization of the weights, the functor is a left adjoint
+  (`categoryOfSimplicesNerveAdjunction`), and it preserves colimits and monomorphisms.
 * `simplicialGeometricWeakEquivalences_categoryOfSimplicesLastVertex`: the last-vertex map is
   a weak homotopy equivalence for every simplicial set `K`.
+* `isWeaklyContractible_nerve_categoryOfSimplices_iff`: consequently `N(Δ/K)` is weakly
+  contractible exactly when `K` is.
 
 ## The proof
 
@@ -41,13 +43,31 @@ simplex. It applies the shared simplex tests, which attach the cells of a simpli
 dimension at a time. On `Δ[n]` both sides are weakly contractible: `Δ/Δ[n]` has the terminal
 object `𝟙 Δ[n]`. The shared theorems are imported, not copied.
 
-HTT does not state this result. It is unit U3(ii) of the Hebestreit–Heuts–Ruit §6 route to
-HTT Proposition 2.2.4.1, tracked in Hub issue #1871 of
-`higher-category-formalization/synthetic-and-analytic-higher-categories`. The statement is
-classical, and Lurie's *Kerodon* proves it by another argument. The proof here follows no
-source and is a **non-source route**. Nothing in it depends on HTT, so it is a candidate for
-moving to lean-formalizations (Hub issue #1898).
-The variant for Grothendieck constructions `∫_{Δ/K} G` is not formalized here.
+## Source
+
+HTT does not print this statement as such, but the map is the map `f` in the proof of HTT
+Proposition 4.2.3.14 (April 9, 2017, printed p. 254, PDF p. 272). There `I` is the category of
+simplices of `K`, and `f` is the inclusion `N(I) ⊆ K_F` of HTT Notation 4.2.3.1 followed by the
+retraction `r : K_F ⟶ K` of HTT Lemma 4.2.3.13. On a chain `σ₀ ⟶ ⋯ ⟶ σₙ`, this composite sends
+vertex `j` to the image of the final vertex of `σⱼ` in `σₙ`, just as the map here does. HTT
+proves that `f` is cofinal, and HTT Proposition 4.1.1.3(3) then makes `f` a weak homotopy
+equivalence. The Book states 4.1.1.3(3) as `simplicialGeometricWeakEquivalences_of_isCofinal`.
+
+This module proves only the weak homotopy equivalence, and by a different argument from HTT:
+the realization of the weights and the shared projection theorem described above. The proof is
+a **non-source route**. Cofinality is not proved here, so the ledger rows for HTT Lemma 4.2.3.13
+and Proposition 4.2.3.14 stay `planned`. A later unit for Proposition 4.2.3.14 should reuse
+`categoryOfSimplicesLastVertex` as its map `f`.
+
+The result is unit U3(ii) of the Hebestreit–Heuts–Ruit §6 route to HTT Proposition 2.2.4.1,
+tracked in Hub issue #1871 of
+`higher-category-formalization/synthetic-and-analytic-higher-categories`. In *Kerodon*,
+Tag 02QS states that the last vertex map `λ_S⁺ : N(Δ_S) → S` of Construction Tag 01NA, which
+has the orientation used here, is a weak homotopy equivalence. Kerodon derives this from its
+localization theorem for `λ_S⁺` (Tag 01NC, in the retired Subsection Tag 01N8), since
+localizations are weak homotopy equivalences (Tag 01MU). Nothing in the proof here depends on
+HTT, so it is a candidate for moving to lean-formalizations (Hub issue #1898). The variant for
+Grothendieck constructions `∫_{Δ/K} G` is not formalized here.
 -/
 
 public section
@@ -147,7 +167,8 @@ theorem lastVertexSimplex_map (f : K ⟶ L) (c : ComposableArrows (CategoryOfSim
 
 /-- A chain `σ₀ ⟶ ⋯ ⟶ σₙ` of `Δ/K` as a chain of `Δ/Δ[d]`, where `σₙ : Δ[d] ⟶ K`: the `i`-th
 object is the map `Δ[dᵢ] ⟶ Δ[d]` underlying `σᵢ ⟶ σₙ`, and the morphisms are those of the chain.
-This is the identification of `(Δ/K)/σₙ` with `Δ/Δ[d]`. -/
+It applies the identification of `(Δ/K)/σₙ` with `Δ/Δ[d]` to each object of the chain; that
+identification is not itself stated as an equivalence of categories here. -/
 @[expose]
 def overLast (c : ComposableArrows (CategoryOfSimplices K) n) :
     ComposableArrows (CategoryOfSimplices (Δ[c.right.dim] : SSet.{u})) n where
@@ -347,9 +368,9 @@ theorem categoryOfSimplicesNerveIso_hom_comp_lastVertex :
     (stdSimplex.{u}.leftKanExtensionUnit categoryOfSimplicesWeights.{u})
   refine NatTrans.ext (funext fun d ↦ ?_)
   simp only [NatTrans.comp_app, Functor.whiskerLeft_app]
-  rw [leftKanExtensionUnit_comp_categoryOfSimplicesNerveIso_hom_assoc]
-  simp
-  rfl
+  rw [leftKanExtensionUnit_comp_categoryOfSimplicesNerveIso_hom_assoc,
+    LeanFormalizations.Quasicategories.simplicialWeightRealizationProjection_simplex,
+    categoryOfSimplicesLastVertexNatTrans_app, categoryOfSimplicesWeightsLastVertex_app]
 
 /-! ### The last-vertex map is a weak homotopy equivalence -/
 
@@ -357,16 +378,6 @@ theorem categoryOfSimplicesNerveIso_hom_comp_lastVertex :
 theorem isWeaklyContractible_nerve_categoryOfSimplices_stdSimplex (n : ℕ) :
     IsWeaklyContractible (nerve (CategoryOfSimplices (Δ[n] : SSet.{u}))) :=
   isWeaklyContractible_nerve_of_isTerminal (CategoryOfSimplices.isTerminalMkId n)
-
-/-- A map between weakly contractible simplicial sets is a weak homotopy equivalence. -/
-theorem simplicialGeometricWeakEquivalences_of_isWeaklyContractible {X Y : SSet.{u}}
-    (f : X ⟶ Y) (hX : IsWeaklyContractible X) (hY : IsWeaklyContractible Y) :
-    simplicialGeometricWeakEquivalences f := by
-  rw [isWeaklyContractible_iff_isIso_toKanHomotopyCategory_map] at hX hY
-  rw [simplicialGeometricWeakEquivalences_iff_isIso_toKanHomotopyCategory_map]
-  rw [show stdSimplex.isTerminalObj₀.from X = f ≫ stdSimplex.isTerminalObj₀.from Y from
-    stdSimplex.isTerminalObj₀.hom_ext _ _, Functor.map_comp] at hX
-  exact IsIso.of_isIso_comp_right _ (toKanHomotopyCategory.map (stdSimplex.isTerminalObj₀.from Y))
 
 /-- On a standard simplex, the last-vertex map `N(Δ/Δ[n]) ⟶ Δ[n]` is a weak homotopy
 equivalence, as a map between weakly contractible simplicial sets. -/
@@ -387,8 +398,15 @@ theorem simplicialGeometricWeakEquivalences_categoryOfSimplicesLastVertex (K : S
   rw [← categoryOfSimplicesNerveIso_hom_comp_lastVertex, NatTrans.comp_app, Functor.map_comp,
     categoryOfSimplicesLastVertexNatTrans_app] at h
   rw [simplicialGeometricWeakEquivalences_iff_isIso_toKanHomotopyCategory_map]
-  exact @IsIso.of_isIso_comp_left _ _ _ _ _
-    (toKanHomotopyCategory.map (categoryOfSimplicesNerveIso.hom.app K)) _ inferInstance h
+  exact (isIso_comp_left_iff
+    (toKanHomotopyCategory.map (categoryOfSimplicesNerveIso.hom.app K)) _).1 h
+
+/-- The nerve of the category of simplices `Δ/K` is weakly contractible exactly when `K` is,
+since the last-vertex map `N(Δ/K) ⟶ K` is a weak homotopy equivalence. -/
+theorem isWeaklyContractible_nerve_categoryOfSimplices_iff (K : SSet.{u}) :
+    IsWeaklyContractible (nerve (CategoryOfSimplices K)) ↔ IsWeaklyContractible K :=
+  isWeaklyContractible_iff_of_simplicialGeometricWeakEquivalences
+    (simplicialGeometricWeakEquivalences_categoryOfSimplicesLastVertex K)
 
 end
 

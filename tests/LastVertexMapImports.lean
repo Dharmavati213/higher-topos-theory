@@ -7,9 +7,9 @@ Run with `lake env lean -DwarningAsError=true tests/LastVertexMapImports.lean`
 after building the Book.
 
 The module alone supplies the last-vertex map, its naturality, the description of `N(Δ/K)` as
-the realization of `⦋n⦌ ↦ N(Δ/Δ[n])` with its colimit preservation, and the weak homotopy
-equivalence. This file is itself a module, so the checks by `rfl` use only what the module
-exports.
+the realization of `⦋n⦌ ↦ N(Δ/Δ[n])` with its colimit preservation, the weak homotopy
+equivalence, and the resulting criterion for `N(Δ/K)` to be weakly contractible. This file is
+itself a module, so the checks by `rfl` use only what the module exports.
 -/
 
 open CategoryTheory Limits Opposite SSet HigherToposTheory
@@ -113,6 +113,16 @@ example : IsWeaklyContractible (nerve (CategoryOfSimplices (Δ[n] : SSet.{u}))) 
 example (K : SSet.{u}) : simplicialGeometricWeakEquivalences (categoryOfSimplicesLastVertex K) :=
   simplicialGeometricWeakEquivalences_categoryOfSimplicesLastVertex K
 
+example (K : SSet.{u}) :
+    IsWeaklyContractible (nerve (CategoryOfSimplices K)) ↔ IsWeaklyContractible K :=
+  isWeaklyContractible_nerve_categoryOfSimplices_iff K
+
+-- A simplex `Δ[n]` is weakly contractible, so the nerve of `Δ/Δ[n]` is too, through the
+-- general criterion rather than the terminal object.
+example (n : ℕ) : IsWeaklyContractible (nerve (CategoryOfSimplices (Δ[n] : SSet.{u}))) :=
+  (isWeaklyContractible_nerve_categoryOfSimplices_iff _).2 (isWeaklyContractible_stdSimplex _)
+
+-- Stated in `HigherToposTheory.Chapter4.QuillenTheoremA`, which this module imports publicly.
 example {X Y : SSet.{u}} (f : X ⟶ Y) (hX : IsWeaklyContractible X)
     (hY : IsWeaklyContractible Y) : simplicialGeometricWeakEquivalences f :=
   simplicialGeometricWeakEquivalences_of_isWeaklyContractible f hX hY
