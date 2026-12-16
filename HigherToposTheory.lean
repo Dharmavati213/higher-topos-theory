@@ -242,3 +242,4 @@ public import HigherToposTheory.Chapter4.FlankedNecklaces
 public import HigherToposTheory.Chapter4.Necklaces
 public import HigherToposTheory.Chapter4.NecklaceWedges
 public import HigherToposTheory.Chapter4.NecklaceHomCategory
+public import HigherToposTheory.Chapter4.NecklaceColimit
