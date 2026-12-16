@@ -77,19 +77,20 @@ private theorem finite_sup {X : SSet.{u}} (A B : X.Subcomplex) [SSet.Finite A]
 private theorem finite_bot (X : SSet.{u}) : SSet.Finite (⊥ : X.Subcomplex) :=
   SSet.finite_of_hasDimensionLT _ 0 fun _ h ↦ absurd h (Nat.not_lt_zero _)
 
-/-- A weakly contractible simplicial set has exactly one simplicial component. -/
-private theorem IsWeaklyContractible.subsingleton_π₀ {W : SSet.{u}}
+/-- A weakly contractible simplicial set has at most one simplicial component. -/
+theorem IsWeaklyContractible.subsingleton_π₀ {W : SSet.{u}}
     (hW : IsWeaklyContractible W) : Subsingleton (π₀ W) := by
   have : Subsingleton (ZerothHomotopy |W|) := hW.1.injective.subsingleton
   exact (realizationComponentEquiv W).subsingleton
 
-private theorem IsWeaklyContractible.nonempty_π₀ {W : SSet.{u}}
+/-- A weakly contractible simplicial set has a simplicial component. -/
+theorem IsWeaklyContractible.nonempty_π₀ {W : SSet.{u}}
     (hW : IsWeaklyContractible W) : Nonempty (π₀ W) := by
   obtain ⟨c, -⟩ := hW.1.2 (Classical.arbitrary (ZerothHomotopy |(Δ[0] : SSet.{u})|))
   exact ⟨(realizationComponentEquiv W).symm c⟩
 
 /-- A weakly contractible simplicial set has a vertex. -/
-private theorem IsWeaklyContractible.nonempty {W : SSet.{u}} (hW : IsWeaklyContractible W) :
+theorem IsWeaklyContractible.nonempty {W : SSet.{u}} (hW : IsWeaklyContractible W) :
     Nonempty (W _⦋0⦌) := by
   obtain ⟨c⟩ := hW.nonempty_π₀
   obtain ⟨w, -⟩ := π₀.mk_surjective c
