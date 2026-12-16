@@ -232,6 +232,7 @@ public import HigherToposTheory.Chapter4.LastVertexMap
 public import HigherToposTheory.Chapter4.GrothendieckSimplices
 public import HigherToposTheory.Chapter4.RightMappingLeftColumn
 public import HigherToposTheory.Chapter4.RightMappingComparisonSquare
+public import HigherToposTheory.Chapter4.InitialObjectDuality
 public import HigherToposTheory.Chapter5.Filtered
 public import HigherToposTheory.Chapter5.RightExact
 public import HigherToposTheory.Chapter5.Presheaves
