@@ -61,10 +61,13 @@ cofibration, a lifting problem of `g` against `markedMapOverPrecomp f Y` is one 
 pushout-product of `f` and `g` against `Y ⟶ S♯`. That pushout-product is marked anodyne
 (Proposition 3.1.2.3), which gives `hasLiftingProperty_markedMapOverPrecomp`. Taking for `g` the
 maps `(∂Δⁿ)♭ ⊆ (Δⁿ)♭` shows that `flatMapOverPrecomp f Y` is a trivial Kan fibration
-(`trivialKanFibrations_flatMapOverPrecomp`). The remark's conclusion that `f` is a Cartesian
-equivalence needs Proposition 3.1.3.3 and the notion of categorical equivalence of
-Definition 1.1.5.14, and is not proved here. The map does pass the shared categorical-equivalence
-test `SSet.categoricalEquivalences` (`categoricalEquivalences_flatMapOverPrecomp`).
+(`trivialKanFibrations_flatMapOverPrecomp`). The map also passes the shared
+categorical-equivalence test `SSet.categoricalEquivalences`
+(`categoricalEquivalences_flatMapOverPrecomp`). The remark's conclusion, that `f` is a Cartesian
+equivalence, is `MarkedSSet.isCartesianEquivalence_of_markedAnodyne` in
+`HigherToposTheory.Chapter4.CategoricalEquivalenceApplications`. Cartesian equivalences are
+defined through condition (1) of Proposition 3.1.3.3 in
+`HigherToposTheory.Chapter3.CartesianEquivalences`.
 -/
 
 @[expose] public section
@@ -522,9 +525,9 @@ theorem trivialKanFibrations_flatMapOverPrecomp_natural {X X' : MarkedSSetOver S
   trivialKanFibrations_flatMapOverPrecomp f hf (rlp_markedAnodyne_naturalHom hp)
 
 /-- The map `Map♭_S(X', Z♮) ⟶ Map♭_S(X, Z♮)` of Remark 3.1.3.4 passes the shared
-categorical-equivalence test, since it lifts against every monomorphism. This is not the
-conclusion of the remark, which refers to Proposition 3.1.3.3 and to the categorical equivalences
-of Definition 1.1.5.14. -/
+categorical-equivalence test, since it lifts against every monomorphism. The remark's conclusion,
+for the categorical equivalences of Definition 1.1.5.14, is
+`MarkedSSet.isCartesianEquivalence_of_markedAnodyne`. -/
 theorem categoricalEquivalences_flatMapOverPrecomp {X X' : MarkedSSetOver S} (f : X ⟶ X')
     (hf : markedAnodyne f.left) {Z : SSet.{u}} {p : Z ⟶ S} (hp : IsCartesianFibration p) :
     SSet.categoricalEquivalences (flatMapOverPrecomp f (MarkedSSetOver.mk (natural p hp) p)) :=

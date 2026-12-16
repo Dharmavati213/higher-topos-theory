@@ -724,6 +724,34 @@ example (A B : Prop) :
       (fullSubcategory (nerve Prop) (belowDisjunction A B)).ι :=
   isPullback_simplicialUndercategory_fullSubcategory _ (pairDiagramBelow A B)
 
+/-! ### The coproduct in the printed sense
+
+The nerve of `Prop` is a quasicategory, so the colimits above are exactly the initial objects
+of the undercategory in the sense of the dual of Definition 1.2.12.1
+(`HigherToposTheory.Chapter4.InfinityColimitComparison`). -/
+
+example (A B : Prop) : SimplicialMap.IsHInitial (disjunctionCocone A B) :=
+  (isInfinityColimit_iff_isHInitial _ _).1 (isInfinityColimit_disjunctionCocone A B)
+
+-- The non-example in the printed sense.
+example : ¬ SimplicialMap.IsHInitial
+    (coconeAt (pairDiagram False False) True fun _ _ ↦ trivial) := by
+  rw [← isInfinityColimit_iff_isHInitial]
+  exact not_isInfinityColimit_true
+
+-- Remark 1.2.13.7 in the printed sense.
+example (A B : Prop) :
+    ∃ c₀ : (simplicialUndercategory (pairDiagramBelow A B)) _⦋0⦌,
+      (simplicialUndercategoryPostcomp (pairDiagramBelow A B)
+        (fullSubcategory (nerve Prop) (belowDisjunction A B)).ι).app (op ⦋0⦌) c₀ =
+          disjunctionCocone A B ∧
+        SimplicialMap.IsHInitial c₀ :=
+  exists_isHInitial_of_fullSubcategory _ (pairDiagramBelow A B) (disjunctionCocone A B)
+    ((isInfinityColimit_iff_isHInitial _ _).1 (isInfinityColimit_disjunctionCocone A B)) (by
+      change apex (pairDiagram A B) (disjunctionCocone A B) → A ∨ B
+      rw [disjunctionCocone, apex_coconeAt]
+      exact id)
+
 end Coproduct
 
 /-! ## Proposition 1.2.13.8 -/

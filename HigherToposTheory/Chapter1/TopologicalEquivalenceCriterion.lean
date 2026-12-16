@@ -70,7 +70,10 @@ private theorem localized_comp {A B T : CompactlyGeneratedWeakHausdorff.{u}}
   rw [← tensorHom_comp_tensorHom, Category.assoc, μ_natural_assoc, ε_tensorHom_comp_μ_assoc,
     leftUnitor_naturality_assoc, Iso.inv_hom_id_assoc, Functor.map_comp, Functor.map_comp]
 
-private def compareComponents (C : TopologicalCategory.{u, v}) :
+/-- Compare the path-component category with the underlying category of the actual geometric
+enrichment. It keeps the objects and sends a path component of a hom space to the corresponding
+map from the unit of H. -/
+@[expose] def compareComponents (C : TopologicalCategory.{u, v}) :
     HomotopyCategory C ⥤ ForgetEnrichment H (geometricHomotopyEnrichment C) where
   obj x := ForgetEnrichment.of H x
   map {x y} f := geometricUnitHomEquiv ((show C from x) ⟶[V] (show C from y)) f
