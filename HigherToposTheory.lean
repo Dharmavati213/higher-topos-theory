@@ -248,3 +248,6 @@ public import HigherToposTheory.Chapter4.NecklaceStrictFibers
 public import HigherToposTheory.Chapter4.NecklaceIntervals
 public import HigherToposTheory.Chapter4.NecklaceNormalForm
 public import HigherToposTheory.Chapter4.RightMappingComparisonConsequences
+public import HigherToposTheory.Chapter4.HFinalVertexSubcategory
+public import HigherToposTheory.Chapter4.CofinalUndercategoryEquivalence
+public import HigherToposTheory.Chapter5.FilteredHFinal

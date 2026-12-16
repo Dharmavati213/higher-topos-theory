@@ -72,6 +72,18 @@ example {C : SSet.{u}} [C.Quasicategory] (c : (Δ[1] : SSet.{u}) ⟶ Δ[0]) (a :
       (simplicialUndercategoryChange (r := c ≫ SSet.const a) (SSet.const a) c (𝟙 C) (by simp)) :=
   (isCofinal_stdSimplexOne_toPoint c).categoricalEquivalences_simplicialUndercategoryRestrict _
 
+/-! ### Proposition 4.1.1.8, (1) ⇒ (2) for Definition 1.1.5.14 -/
+
+example {C : SSet.{u}} [C.Quasicategory] (p : (Δ[1] : SSet.{u}) ⟶ C) :
+    SimplicialMap.IsCategoricalEquivalence
+      (simplicialUndercategoryChange (r := point 1 ≫ p) p (point 1) (𝟙 C) (by simp)) :=
+  isCofinal_point_one.isCategoricalEquivalence_simplicialUndercategoryRestrict p
+
+example {K' K C : SSet.{u}} [C.Quasicategory] {v : K' ⟶ K} (hv : IsCofinal v) (p : K ⟶ C) :
+    SimplicialMap.IsCategoricalEquivalence
+      (simplicialUndercategoryChange (r := v ≫ p) p v (𝟙 C) (by simp)) :=
+  hv.isCategoricalEquivalence_simplicialUndercategoryRestrict p
+
 /-! ### Proposition 4.1.1.8, (1) ⇒ (3) -/
 
 -- A cocone on an edge is a colimit exactly when its restriction to the final
@@ -102,5 +114,8 @@ example {K' K C : SSet.{u}} [C.Quasicategory] {v : K' ⟶ K} (hv : IsCofinal v) 
     (c : (simplicialUndercategory p) _⦋0⦌) :
     IsColimitCocone p c ↔ IsColimitCocone (v ≫ p) ((joinExtensionsRestrict v p).app _ c) :=
   ((isCofinal_iff_isRightCofinal v).1 hv).isColimitCocone_iff p c
+
+#print axioms HigherToposTheory.IsCofinal.categoricalEquivalences_simplicialUndercategoryRestrict
+#print axioms HigherToposTheory.IsCofinal.isCategoricalEquivalence_simplicialUndercategoryRestrict
 
 end CofinalUndercategoriesTests
