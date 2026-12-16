@@ -233,4 +233,5 @@ public import HigherToposTheory.Chapter3.CartesianExponentials
 public import HigherToposTheory.Chapter3.MarkedMappingSpaces
 public import HigherToposTheory.Chapter4.NecklaceMaps
 public import HigherToposTheory.Chapter4.NecklaceCubes
+public import HigherToposTheory.Chapter4.FlankedNecklaces
 public import HigherToposTheory.Chapter4.Necklaces
