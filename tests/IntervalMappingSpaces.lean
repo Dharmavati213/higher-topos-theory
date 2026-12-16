@@ -80,7 +80,7 @@ example :
 
 /-! ### Interval shapes -/
 
--- The library family agrees with the local definitions in the necklace tests.
+-- The family of intervals, indexed by `ULift ℕ`.
 example : intervalShape.{u} = fun n ↦ rightMappingInterval n.down := rfl
 
 -- The shaped objects over `X` for the interval family are the simplices of `Hom^R_X(0, 1)`.
@@ -132,13 +132,18 @@ end IntervalMappingSpacesTests
 #print axioms IntervalMappingSpacesTests.hNec_intervalShape
 #print axioms HigherToposTheory.eq_of_isPushout_of_notMem_range
 #print axioms HigherToposTheory.isPushout_rightMappingIntervalCollapse
+#print axioms HigherToposTheory.rightMappingIntervalCollapse_eq_coneLeg
 #print axioms HigherToposTheory.exists_eq_stdSimplex_map_comp_rightMappingIntervalCollapse
 #print axioms HigherToposTheory.eq_of_tensorHomOf_comp_rightMappingIntervalCollapse
 #print axioms HigherToposTheory.rightMappingIntervalMap_bijective
 #print axioms HigherToposTheory.rightMappingIntervalEquiv
+#print axioms HigherToposTheory.rightMappingIntervalEquiv_symm_rightMappingIntervalMap
 #print axioms HigherToposTheory.isIso_rightMappingIntervalSimplex
 #print axioms HigherToposTheory.rightMappingIntervalSpaceIso
 #print axioms HigherToposTheory.rightMappingIntervalSpaceIso_hom_naturality
+open HigherToposTheory in
+#print axioms isWeaklyContractible_nerve_shapedOver_intervalShape_rightMappingInterval
+#print axioms HigherToposTheory.intervalShapeToSimplex
 #print axioms HigherToposTheory.intervalShapeEquivalence
 #print axioms HigherToposTheory.isWeaklyContractible_nerve_shapedOver_intervalShape_of_rlp
 open HigherToposTheory in

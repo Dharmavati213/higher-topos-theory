@@ -8,8 +8,9 @@ after building the Book.
 
 The module alone supplies the collapse map `Δ[n + 1] ⟶ Iⁿ` and its pushout square, the
 bijection between maps `Δ[m] ⟶ Δ[n]` and doubly pointed maps `Iᵐ ⟶ Iⁿ`, the isomorphism
-`Hom^R_{Iⁿ}(0, 1) ≅ Δ[n]` with its naturality, the interval shape family, the equivalence
-`ShapedOver intervalShape X ≌ Δ/Hom^R_X(0, 1)` and its consequences for weak contractibility.
+`Hom^R_{Iⁿ}(0, 1) ≅ Δ[n]` with its naturality, the interval shape family, the explicit
+equivalence `ShapedOver intervalShape X ≌ Δ/Hom^R_X(0, 1)` and its consequences for weak
+contractibility.
 This file is itself a module, so the checks by `rfl` use only what the module exports.
 -/
 
@@ -38,6 +39,13 @@ example {m n : ℕ} (f : ⦋m⦌ ⟶ ⦋n⦌) :
     rightMappingIntervalCollapse.{u} m ≫ (rightMappingIntervalMap (stdSimplex.map f)).hom =
       stdSimplex.map (tensorHomOf f (𝟙 ⦋0⦌)) ≫ rightMappingIntervalCollapse n :=
   rightMappingIntervalCollapse_comp_rightMappingIntervalMap f
+
+-- The collapse is the shared cone leg for the identity realization.
+example (n : ℕ) :
+    rightMappingIntervalCollapse.{u} n =
+      LeanFormalizations.Quasicategories.RightMappingWeightPushout.coneLeg (R := 𝟭 SSet.{u})
+        (Functor.rightUnitor stdSimplex) n :=
+  rightMappingIntervalCollapse_eq_coneLeg n
 
 -- Every simplex of `Iⁿ` comes from `Δ[n + 1]`.
 example {k n : ℕ} (a : (Δ[k] : SSet.{u}) ⟶ (rightMappingInterval.{u} n).toSSet) :
@@ -73,6 +81,10 @@ example {m n : ℕ} (f : (Δ[m] : SSet.{u}) ⟶ Δ[n]) :
 
 example {m n : ℕ} (g : rightMappingInterval.{u} m ⟶ rightMappingInterval n) :
     rightMappingIntervalMap ((rightMappingIntervalEquiv m n).symm g) = g := by
+  simp
+
+example {m n : ℕ} (f : (Δ[m] : SSet.{u}) ⟶ Δ[n]) :
+    (rightMappingIntervalEquiv m n).symm (rightMappingIntervalMap f) = f := by
   simp
 
 /-! ### The right mapping space of `Iⁿ` -/
@@ -127,6 +139,11 @@ example (X : DoublyPointedSSet.{u}) : Type u := ShapedOver intervalShape X
 
 example (X : DoublyPointedSSet.{u}) (x y : ShapedOver intervalShape X) : Type u := x ⟶ y
 
+-- Over `Iⁿ`, the identity is a terminal shaped object.
+example (n : ℕ) :
+    IsWeaklyContractible (nerve (ShapedOver intervalShape (rightMappingInterval.{u} n))) :=
+  isWeaklyContractible_nerve_shapedOver_intervalShape_rightMappingInterval n
+
 variable (X : DoublyPointedSSet.{u})
 
 example (x : CategoryOfSimplices (rightMappingSpace X.src X.tgt)) :
@@ -145,7 +162,19 @@ example : (simplexToIntervalShape X).IsEquivalence := inferInstance
 example : ShapedOver intervalShape X ≌ CategoryOfSimplices (rightMappingSpace X.src X.tgt) :=
   intervalShapeEquivalence X
 
+example : (intervalShapeEquivalence X).functor = intervalShapeToSimplex X := rfl
+
 example : (intervalShapeEquivalence X).inverse = simplexToIntervalShape X := rfl
+
+-- The functor is explicit: a shaped object `Iⁿ ⟶ X` goes to an `n`-simplex.
+example (y : ShapedOver intervalShape X) :
+    ((intervalShapeEquivalence X).functor.obj y).dim = y.shape.down :=
+  rfl
+
+example (y : ShapedOver intervalShape X) :
+    ((intervalShapeEquivalence X).functor.obj y).simplex =
+      (rightMappingSimplexEquiv y.shape.down).symm y.arrow :=
+  rfl
 
 example (hX : (monomorphisms SSet.{u}).rlp (terminal.from (rightMappingSpace X.src X.tgt))) :
     IsWeaklyContractible (nerve (ShapedOver intervalShape X)) :=

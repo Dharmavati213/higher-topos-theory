@@ -1,13 +1,3 @@
-/-
-The proof of `HigherToposTheory.eq_of_isPushout_of_notMem_range` follows the Apache-2.0 proof of
-`CategoryTheory.Limits.Types.pushoutCocone_inl_eq_inr_iff_of_isColimit` in
-Mathlib/CategoryTheory/Limits/Types/Pushouts.lean (lines 223–231) of pinned Mathlib at
-fc4f59e577feb1a4956671bc04ac18aaaf8cd842: both transfer an equation to Mathlib's explicit
-pushout `Types.Pushout` and read it off from the relation `Types.Pushout.Rel'`. Here both
-elements come through `Types.Pushout.inl`, one of them outside the image of the top map.
-Copyright (c) 2025 Joël Riou. The bundled Apache-2.0 text in LICENSES/TauCeti-Apache-2.0.txt is
-identical to the Mathlib license at that revision.
--/
 module
 
 public import HigherToposTheory.Chapter4.CategoricalIntervals
@@ -79,22 +69,18 @@ noncomputable section
 
 /-! ### Pushouts of types -/
 
-/-- In a pushout square of types whose top map `t` is injective, the right map `r` is injective
-at every element outside the image of `t`. -/
+/-- In a pushout square of types, the right map `r` is injective at every element outside the
+image of the top map `t`: the predicates `z = x` on `X₂` and `False` on `X₃` glue to a
+predicate on `X₄`. This is a Mathlib candidate, next to `Types.eq_or_eq_of_isPushout'`. -/
 theorem eq_of_isPushout_of_notMem_range {X₁ X₂ X₃ X₄ : Type u} {t : X₁ ⟶ X₂} {l : X₁ ⟶ X₃}
-    {r : X₂ ⟶ X₄} {b : X₃ ⟶ X₄} (h : IsPushout t l r b) (ht : Function.Injective t)
-    {x y : X₂} (hx : x ∉ Set.range t) (hxy : r x = r y) : x = y := by
-  have : Mono t := (mono_iff_injective t).2 ht
-  let e := h.isColimit.coconePointUniqueUpToIso (Types.Pushout.isColimitCocone t l)
-  have hr : r ≫ e.hom = Types.Pushout.inl t l :=
-    h.isColimit.comp_coconePointUniqueUpToIso_hom _ WalkingSpan.left
-  have h' : Types.Pushout.inl t l x = Types.Pushout.inl t l y :=
-    (ConcreteCategory.congr_hom hr x).symm.trans
-      ((congrArg e.hom hxy).trans (ConcreteCategory.congr_hom hr y))
-  obtain hxy | ⟨x₀, y₀, -, rfl, rfl⟩ := (Types.Pushout.inl_rel'_inl_iff t l x y).1
-    ((Types.Pushout.quot_mk_eq_iff t l (Sum.inl x) (Sum.inl y)).1 h')
-  · exact hxy
-  · exact absurd ⟨x₀, rfl⟩ hx
+    {r : X₂ ⟶ X₄} {b : X₃ ⟶ X₄} (h : IsPushout t l r b) {x y : X₂} (hx : x ∉ Set.range t)
+    (hxy : r x = r y) : x = y := by
+  have w : t ≫ TypeCat.ofHom (fun z ↦ ULift.up.{u} (z = x)) =
+      l ≫ TypeCat.ofHom (fun _ ↦ ULift.up.{u} False) := by
+    ext s; exact ⟨fun hs ↦ hx ⟨s, hs⟩, False.elim⟩
+  have hr := ConcreteCategory.congr_hom (h.inl_desc _ _ w)
+  have := (hr x).symm.trans ((congrArg (h.desc _ _ w) hxy).trans (hr y))
+  exact ((congrArg ULift.down this).mp rfl).symm
 
 /-! ### Ordinal sums with a point -/
 
@@ -216,6 +202,14 @@ def rightMappingIntervalCollapse (n : ℕ) :
     pushout.inl (Quasicategories.simplicialJoinInl (Δ[n] : SSet.{u}) Δ[0])
       (stdSimplex.isTerminalObj₀.from (Δ[n] : SSet.{u}))
 
+/-- The collapse is the cone leg of the shared `RightMappingWeightPushout` for the identity
+realization, so the shared `coneLeg` lemmas apply to it. -/
+theorem rightMappingIntervalCollapse_eq_coneLeg (n : ℕ) :
+    rightMappingIntervalCollapse.{u} n =
+      Quasicategories.RightMappingWeightPushout.coneLeg (R := 𝟭 SSet.{u})
+        (CategoryTheory.Functor.rightUnitor SSet.stdSimplex) n :=
+  (Category.id_comp _).symm
+
 /-- The vertex `0` of `Iⁿ`, the collapsed base, as a map from `Δ[0]`. -/
 @[expose]
 def rightMappingIntervalSource (n : ℕ) : (Δ[0] : SSet.{u}) ⟶ (rightMappingInterval.{u} n).toSSet :=
@@ -298,10 +292,6 @@ theorem eq_of_tensorHomOf_comp_rightMappingIntervalCollapse {m n : ℕ} {f f' : 
       stdSimplex.map (tensorHomOf f' (𝟙 ⦋0⦌)) ≫ rightMappingIntervalCollapse n) : f = f' := by
   have hP := (isPushout_rightMappingIntervalCollapse.{u} n).map
     ((evaluation _ (Type u)).obj (op ⦋m + 1⦌))
-  have ht : Function.Injective
-      (((evaluation _ (Type u)).obj (op ⦋m + 1⦌)).map (stdSimplex.map (inl' ⦋n⦌ ⦋0⦌))) :=
-    fun y y' hyy ↦ stdSimplex.objEquiv.injective ((cancel_mono (inl' ⦋n⦌ ⦋0⦌)).1
-      (congrArg stdSimplex.objEquiv hyy))
   have hx : stdSimplex.objEquiv.symm (tensorHomOf f (𝟙 ⦋0⦌)) ∉ Set.range
       (((evaluation _ (Type u)).obj (op ⦋m + 1⦌)).map (stdSimplex.map (inl' ⦋n⦌ ⦋0⦌))) := by
     rintro ⟨y, hy⟩
@@ -313,7 +303,7 @@ theorem eq_of_tensorHomOf_comp_rightMappingIntervalCollapse {m n : ℕ} {f f' : 
     have := ((stdSimplex.objEquiv y).toOrderHom ((inr' ⦋m⦌ ⦋0⦌).toOrderHom 0)).isLt
     simp only [SimplexCategory.len_mk] at this
     omega
-  have hxy := eq_of_isPushout_of_notMem_range hP ht hx
+  have hxy := eq_of_isPushout_of_notMem_range hP hx
     (y := stdSimplex.objEquiv.symm (tensorHomOf f' (𝟙 ⦋0⦌))) (by
       have := congrArg yonedaEquiv h
       rw [yonedaEquiv_comp, yonedaEquiv_comp, SSet.yonedaEquiv_map, SSet.yonedaEquiv_map] at this
@@ -416,6 +406,13 @@ theorem rightMappingIntervalMap_rightMappingIntervalEquiv_symm {m n : ℕ}
     (g : rightMappingInterval.{u} m ⟶ rightMappingInterval n) :
     rightMappingIntervalMap ((rightMappingIntervalEquiv m n).symm g) = g :=
   (rightMappingIntervalEquiv m n).apply_symm_apply g
+
+/-- The inverse of the bijection sends an interval map to its map of standard simplices. -/
+@[simp]
+theorem rightMappingIntervalEquiv_symm_rightMappingIntervalMap {m n : ℕ}
+    (f : (Δ[m] : SSet.{u}) ⟶ Δ[n]) :
+    (rightMappingIntervalEquiv m n).symm (rightMappingIntervalMap f) = f :=
+  (rightMappingIntervalEquiv m n).symm_apply_apply f
 
 end Maps
 
@@ -525,6 +522,15 @@ section Shapes
 abbrev intervalShape : ULift.{u} ℕ → DoublyPointedSSet.{u} :=
   fun n ↦ rightMappingInterval n.down
 
+/-- Over the interval `Iⁿ`, the identity is a terminal shaped object of the interval family, so
+the shaped objects over `Iⁿ` form a category with weakly contractible nerve. This is the
+hypothesis of `simplicialGeometricWeakEquivalences_nerveMap_necklaceRightProjection` for the
+interval family. -/
+theorem isWeaklyContractible_nerve_shapedOver_intervalShape_rightMappingInterval (n : ℕ) :
+    IsWeaklyContractible (nerve (ShapedOver intervalShape (rightMappingInterval.{u} n))) :=
+  isWeaklyContractible_nerve_of_isTerminal
+    (ShapedOver.isTerminalMk (real := intervalShape) (a := ULift.up n) (𝟙 _))
+
 variable (X : DoublyPointedSSet.{u})
 
 /-- The functor `Δ/Hom^R_X(0, 1) ⥤ ShapedOver intervalShape X` sending a simplex
@@ -588,14 +594,69 @@ instance : (simplexToIntervalShape X).EssSurj where
 
 instance : (simplexToIntervalShape X).IsEquivalence where
 
+/-- The functor `ShapedOver intervalShape X ⥤ Δ/Hom^R_X(0, 1)` sending a doubly pointed map
+`Iⁿ ⟶ X` to its simplex `Δ[n] ⟶ Hom^R_X(0, 1)`, and a map of intervals over `X` to the unique
+map of standard simplices inducing it. -/
+@[expose]
+def intervalShapeToSimplex :
+    ShapedOver intervalShape X ⥤ CategoryOfSimplices (rightMappingSpace X.src X.tgt) where
+  obj y := CategoryOfSimplices.mk ((rightMappingSimplexEquiv y.shape.down).symm y.arrow)
+  map {x y} φ := CategoryOfSimplices.homMk ((rightMappingIntervalEquiv _ _).symm φ.hom.left)
+    ((rightMappingSimplexEquiv x.shape.down).injective
+      ((rightMappingIntervalMap_comp_rightMappingSimplexHom _ _).symm.trans
+        ((congrArg₂ (· ≫ ·) (rightMappingIntervalMap_rightMappingIntervalEquiv_symm φ.hom.left)
+          ((rightMappingSimplexEquiv _).apply_symm_apply y.arrow)).trans
+          ((ShapedOver.w φ).trans ((rightMappingSimplexEquiv _).apply_symm_apply x.arrow).symm))))
+  map_id x := CategoryOfSimplices.hom_ext (by
+    rw [CategoryOfSimplices.homMk_hom_left, CategoryOfSimplices.id_hom_left,
+      ShapedOver.id_hom_left, ← rightMappingIntervalMap_id,
+      rightMappingIntervalEquiv_symm_rightMappingIntervalMap])
+  map_comp f g := CategoryOfSimplices.hom_ext (by
+    rw [CategoryOfSimplices.homMk_hom_left, CategoryOfSimplices.comp_hom_left,
+      CategoryOfSimplices.homMk_hom_left, CategoryOfSimplices.homMk_hom_left,
+      ShapedOver.comp_hom_left, Equiv.symm_apply_eq, rightMappingIntervalEquiv_apply,
+      rightMappingIntervalMap_comp, rightMappingIntervalMap_rightMappingIntervalEquiv_symm,
+      rightMappingIntervalMap_rightMappingIntervalEquiv_symm])
+
 /-- For the family of intervals, the shaped objects over `X` are the simplices of the right
 mapping space: `ShapedOver intervalShape X ≌ Δ/Hom^R_X(0, 1)`. This is the identification
-`I•/X_{0,1} = Δ/Hom^R_X(0, 1)` of HHR §6.2. The inverse functor is
-`simplexToIntervalShape X`. -/
+`I•/X_{0,1} = Δ/Hom^R_X(0, 1)` of HHR §6.2. The functor is `intervalShapeToSimplex X` and the
+inverse functor is `simplexToIntervalShape X`. The unit and the counit are identities of
+intervals and of standard simplices. -/
 @[expose]
 def intervalShapeEquivalence :
-    ShapedOver intervalShape X ≌ CategoryOfSimplices (rightMappingSpace X.src X.tgt) :=
-  (simplexToIntervalShape X).asEquivalence.symm
+    ShapedOver intervalShape X ≌ CategoryOfSimplices (rightMappingSpace X.src X.tgt) where
+  functor := intervalShapeToSimplex X
+  inverse := simplexToIntervalShape X
+  unitIso := NatIso.ofComponents (fun y ↦
+    { hom := ShapedOver.homMk (𝟙 _)
+        ((Category.id_comp _).trans ((rightMappingSimplexEquiv _).apply_symm_apply y.arrow))
+      inv := ShapedOver.homMk (𝟙 _)
+        ((Category.id_comp _).trans ((rightMappingSimplexEquiv _).apply_symm_apply y.arrow).symm)
+      hom_inv_id := ShapedOver.hom_ext (Category.id_comp _)
+      inv_hom_id := ShapedOver.hom_ext (Category.id_comp _) })
+    fun φ ↦ ShapedOver.hom_ext ((Category.comp_id φ.hom.left).trans
+      ((rightMappingIntervalMap_rightMappingIntervalEquiv_symm φ.hom.left).symm.trans
+        (Category.id_comp _).symm))
+  counitIso := NatIso.ofComponents (fun x ↦
+    { hom := CategoryOfSimplices.homMk (𝟙 _)
+        ((Category.id_comp _).trans ((rightMappingSimplexEquiv _).symm_apply_apply x.simplex).symm)
+      inv := CategoryOfSimplices.homMk (𝟙 _)
+        ((Category.id_comp _).trans ((rightMappingSimplexEquiv _).symm_apply_apply x.simplex))
+      hom_inv_id := CategoryOfSimplices.hom_ext (Category.id_comp _)
+      inv_hom_id := CategoryOfSimplices.hom_ext (Category.id_comp _) })
+    fun f ↦ CategoryOfSimplices.hom_ext ((Category.comp_id _).trans
+      ((rightMappingIntervalEquiv_symm_rightMappingIntervalMap f.hom.left).trans
+        (Category.id_comp f.hom.left).symm))
+  functor_unitIso_comp y := CategoryOfSimplices.hom_ext ((Category.comp_id _).trans
+    ((congrArg _ (rightMappingIntervalMap_id y.shape.down).symm).trans
+      (rightMappingIntervalEquiv_symm_rightMappingIntervalMap _)))
+
+/-- The functor of `intervalShapeEquivalence X` is `intervalShapeToSimplex X`. -/
+@[simp]
+theorem intervalShapeEquivalence_functor :
+    (intervalShapeEquivalence X).functor = intervalShapeToSimplex X :=
+  rfl
 
 /-- The inverse functor of `intervalShapeEquivalence X` is `simplexToIntervalShape X`. -/
 @[simp]
