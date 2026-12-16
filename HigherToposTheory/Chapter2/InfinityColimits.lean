@@ -45,7 +45,7 @@ The source calls such a vertex an initial object, and a limit a final object in 
 Definition 1.2.12.1. For an ∞-category the limit half agrees with the source through
 Corollary 1.2.12.5, which identifies final objects with strongly final ones and is proved
 (`SimplicialMap.isHFinal_iff_isFinal`). The colimit half agrees with the source through the
-dual of Corollary 1.2.12.5 (Remark 1.2.12.6), which is proved as well
+dual of Corollary 1.2.12.5 (in Remark 1.2.12.6), which is proved as well
 (`SimplicialMap.isHInitial_iff_isInitial`). The slices of an ∞-category are quasicategories,
 and the leaf module `HigherToposTheory.Chapter4.InfinityColimitComparison` states both
 comparisons for `IsInfinityColimit` and `IsInfinityLimit`, together with the results below for
