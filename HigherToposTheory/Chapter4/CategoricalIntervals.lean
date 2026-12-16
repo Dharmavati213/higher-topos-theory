@@ -656,9 +656,10 @@ theorem rightMappingWeightEdge_app_one (n : ℕ) :
 /-- **The intervals `Iⁿ` are categorical intervals** (HHR Lemma 6.11). The collapsed cone
 `Iⁿ = rightMappingWeight.obj ⦋n⦌` is a categorical interval at its source and its target.
 
-Here the coherent-hom part follows by invariance from `Δ[1]`. The necklace PR #253, not yet
-merged, proves it by another route as `isWeaklyContractible_realizedHom_rightMappingInterval`,
-through the identification with `Qⁿ` and HTT Proposition 2.2.2.7. -/
+Here the coherent-hom part follows by invariance from `Δ[1]`. The module
+`HigherToposTheory/Chapter4/NecklaceRightMapping.lean` proves it by another route as
+`isWeaklyContractible_realizedHom_rightMappingInterval`, through the identification with `Qⁿ`
+and HTT Proposition 2.2.2.7. -/
 theorem isCategoricalInterval_rightMappingWeight (n : ℕ) :
     IsCategoricalInterval (Quasicategories.rightMappingWeight.{u}.obj ⦋n⦌) (source ⦋n⦌)
       (target ⦋n⦌) :=
