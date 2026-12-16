@@ -10,7 +10,6 @@ module
 
 public import HigherToposTheory.Chapter2.InitialFinalObjects
 public import HigherToposTheory.Chapter4.RightMappingComparisonConsequences
-import LeanFormalizations.Quasicategories.CoherentInnerAnodyneHoms
 import LeanFormalizations.Quasicategories.FibrationDuality
 import LeanFormalizations.Quasicategories.InnerAnodyneVertices
 import LeanFormalizations.Quasicategories.MappingSpacesKan
@@ -27,6 +26,14 @@ Definition 1.2.12.3 (the shared `IsInitial`) and the dual of Proposition 1.2.12.
 `HigherToposTheory.Chapter2.InitialFinalObjects`. This module proves the dual of
 Corollary 1.2.12.5 at both printed scopes and the comparison with the simplicial opposite.
 
+* `isHInitial_iff_weakEquivalence` and `SimplicialMap.isHInitial_iff_weakEquivalence`: an object
+  of a simplicial category is H-initial exactly when every hom object out of it is weakly
+  contractible, and a vertex of a simplicial set is H-initial exactly when every coherent Hom out
+  of it is weakly contractible.
+* `SimplicialMap.isHFinal_iff_of_innerAnodyneExtensions` and
+  `SimplicialMap.isHInitial_iff_of_innerAnodyneExtensions`: an inner anodyne map preserves and
+  reflects H-finality and H-initiality of a vertex. It is bijective on vertices and induces
+  anodyne maps of coherent Homs, which are weak equivalences.
 * `SimplicialMap.isHInitial_iff_isInitial`: in a quasicategory a vertex is H-initial exactly
   when it is strongly initial. One direction is `SimplicialMap.isHInitial_of_isInitial`. For the
   other, Proposition 2.2.2.7 and Proposition 2.2.4.1 make the shared right mapping spaces out of
@@ -37,44 +44,32 @@ Corollary 1.2.12.5 at both printed scopes and the comparison with the simplicial
 * `SimplicialMap.isHInitial_iff_isHFinal_op`: for every simplicial set `X`, a vertex is
   H-initial in `X` exactly when it is H-final in the simplicial opposite. We do not compare the
   coherent realization of `X.op` with the opposite of the coherent realization of `X`. Instead
-  we pass to the inner anodyne quasicategory replacement `X ⟶ Q`. An inner anodyne map is
-  bijective on vertices and induces anodyne maps of coherent Homs, so it preserves and
-  reflects both H-finality and H-initiality. Its opposite `X.op ⟶ Q.op` is again inner
-  anodyne. In the quasicategory `Q`, H-initiality is strong initiality, strong initiality is
-  by definition strong finality in `Q.op`, and Corollary 1.2.12.5 identifies strong finality
-  in `Q.op` with H-finality there.
+  we pass to the inner anodyne quasicategory replacement `X ⟶ Q`, which preserves and reflects
+  both H-finality and H-initiality by the invariance lemmas above. Its opposite `X.op ⟶ Q.op` is
+  again inner anodyne. In the quasicategory `Q`, H-initiality is strong initiality, strong
+  initiality is by definition strong finality in `Q.op`, and Corollary 1.2.12.5 identifies
+  strong finality in `Q.op` with H-finality there.
 * `SimplicialMap.IsHInitial.of_isInitial`: a strongly initial vertex of an arbitrary simplicial
   set is H-initial. This generalizes `SimplicialMap.isHInitial_of_isInitial`, which assumes a
   quasicategory. A strongly initial vertex of `X` is strongly final in `X.op`, hence H-final
   there by the first assertion of Corollary 1.2.12.5, hence H-initial in `X` by the comparison
   above.
 
-All of these depend on Proposition 2.2.4.1, which the Book proves by a non-source route (see
-`HigherToposTheory.Chapter4.RightMappingComparisonConsequences`).
+The last three results depend on Proposition 2.2.4.1, which the Book proves by a non-source
+route (see `HigherToposTheory.Chapter4.RightMappingComparisonConsequences`). The reformulations
+and the invariance lemmas do not.
 -/
 
 public section
 
 open CategoryTheory Limits MorphismProperty Opposite SSet LeanFormalizations
 open LeanFormalizations.Quasicategories (IsFinal IsInitial)
-open LeanFormalizations.Quasicategories.RightMappingComparison (realizedHom realizedHomMap homMap)
+open LeanFormalizations.Quasicategories.RightMappingComparison (realizedHom)
 open scoped Simplicial
 
 universe u v
 
 namespace HigherToposTheory
-
-/-- Weak contractibility is invariant under geometric weak equivalences. -/
-private theorem toPoint_iff_of_weakEquivalence {A B : SSet.{u}} {w : A ⟶ B}
-    (hw : simplicialGeometricWeakEquivalences w) :
-    simplicialGeometricWeakEquivalences (stdSimplex.isTerminalObj₀.from A) ↔
-      simplicialGeometricWeakEquivalences (stdSimplex.isTerminalObj₀.from B) := by
-  rw [simplicialGeometricWeakEquivalences_iff_isIso_toKanHomotopyCategory_map] at hw
-  rw [simplicialGeometricWeakEquivalences_iff_isIso_toKanHomotopyCategory_map,
-    simplicialGeometricWeakEquivalences_iff_isIso_toKanHomotopyCategory_map,
-    show stdSimplex.isTerminalObj₀.from A = w ≫ stdSimplex.isTerminalObj₀.from B from
-      stdSimplex.isTerminalObj₀.hom_ext _ _, Functor.map_comp]
-  exact isIso_comp_left_iff _ _
 
 /-- **The dual of Definition 1.2.12.1**, reformulated for a simplicial category. An object is
 H-initial exactly when every hom object out of it is weakly contractible. -/
@@ -96,42 +91,34 @@ theorem isHInitial_iff_weakEquivalence {X : SSet.{u}} (x : X _⦋0⦌) :
   rw [SimplicialMap.isHInitial_iff toSimplicialGeometricHomotopyCategory]
   exact forall_congr' fun y ↦ nonempty_isTerminal_toSimplicialGeometricHomotopyCategory_obj_iff _
 
-/-- An inner anodyne map induces geometric weak equivalences of coherent Homs. -/
-private theorem weakEquivalence_realizedHomMap {X Y : SSet.{u}} {f : X ⟶ Y}
-    (hf : innerAnodyneExtensions f) (x y : X _⦋0⦌) :
-    simplicialGeometricWeakEquivalences (realizedHomMap coherentRealization
-      coherentRealizationObjectsIso f (x := x) (y := y) rfl rfl) := by
-  apply simplicialGeometricWeakEquivalences_of_anodyneExtensions
-  unfold realizedHomMap homMap
-  exact anodyneExtensions.comp_mem _ _
-    (Quasicategories.CoherentWeight.anodyneExtensions_realizedInnerAnodyneHom
-      coherentRealizationStdSimplexIso coherentRealizationObjectsIso hf _ _)
-    (anodyneExtensions.of_isIso _)
-
 /-- An inner anodyne map preserves and reflects H-finality of a vertex. It is bijective on
 vertices and induces anodyne maps of coherent Homs. -/
 theorem isHFinal_iff_of_innerAnodyneExtensions {X Y : SSet.{u}} {f : X ⟶ Y}
     (hf : innerAnodyneExtensions f) (y : X _⦋0⦌) :
     SimplicialMap.IsHFinal (f.app (op ⦋0⦌) y) ↔ SimplicialMap.IsHFinal y := by
   rw [SimplicialMap.isHFinal_iff_weakEquivalence, SimplicialMap.isHFinal_iff_weakEquivalence]
+  have e x := isWeaklyContractible_iff_of_simplicialGeometricWeakEquivalences
+    (simplicialGeometricWeakEquivalences_realizedHomMap_of_innerAnodyneExtensions hf x y)
   constructor
   · intro h x
-    exact (toPoint_iff_of_weakEquivalence (weakEquivalence_realizedHomMap hf x y)).2 (h _)
+    exact (e x).2 (h _)
   · intro h x'
     obtain ⟨x, rfl⟩ := hf.bijective_app_zero.2 x'
-    exact (toPoint_iff_of_weakEquivalence (weakEquivalence_realizedHomMap hf x y)).1 (h x)
+    exact (e x).1 (h x)
 
 /-- An inner anodyne map preserves and reflects H-initiality of a vertex. -/
 theorem isHInitial_iff_of_innerAnodyneExtensions {X Y : SSet.{u}} {f : X ⟶ Y}
     (hf : innerAnodyneExtensions f) (x : X _⦋0⦌) :
     SimplicialMap.IsHInitial (f.app (op ⦋0⦌) x) ↔ SimplicialMap.IsHInitial x := by
   rw [isHInitial_iff_weakEquivalence, isHInitial_iff_weakEquivalence]
+  have e y := isWeaklyContractible_iff_of_simplicialGeometricWeakEquivalences
+    (simplicialGeometricWeakEquivalences_realizedHomMap_of_innerAnodyneExtensions hf x y)
   constructor
   · intro h y
-    exact (toPoint_iff_of_weakEquivalence (weakEquivalence_realizedHomMap hf x y)).2 (h _)
+    exact (e y).2 (h _)
   · intro h y'
     obtain ⟨y, rfl⟩ := hf.bijective_app_zero.2 y'
-    exact (toPoint_iff_of_weakEquivalence (weakEquivalence_realizedHomMap hf x y)).1 (h y)
+    exact (e y).1 (h y)
 
 /-- **The dual of HTT Corollary 1.2.12.5, the converse (Remark 1.2.12.6).** An H-initial vertex
 of a quasicategory is strongly initial. Proposition 2.2.2.7 and Proposition 2.2.4.1 make each
@@ -144,10 +131,12 @@ theorem isInitial_of_isHInitial {S : SSet.{u}} [S.Quasicategory] {x : S _⦋0⦌
   have := Quasicategories.rightMappingSpace_kanComplex x y
   have h := (isHInitial_iff_weakEquivalence x).1 hx y
   rw [simplicialGeometricWeakEquivalences_realizedHom_toPoint_iff
-    (simplicialGeometricWeakEquivalences_rightMappingComparison x y),
-    toPoint_iff_of_weakEquivalence (w := (rightMappingSpaceIso x y).hom)
-      (MorphismProperty.of_isIso _ _),
-    simplicialGeometricWeakEquivalences_toPoint_iff_trivialKanFibrations] at h
+    (simplicialGeometricWeakEquivalences_rightMappingComparison x y)] at h
+  have h' : IsWeaklyContractible _ :=
+    (isWeaklyContractible_iff_of_simplicialGeometricWeakEquivalences
+      (MorphismProperty.of_isIso _ (rightMappingSpaceIso x y).hom)).1 h
+  rw [IsWeaklyContractible, simplicialGeometricWeakEquivalences_toPoint_iff_trivialKanFibrations]
+    at h'
   rwa [SSet.rlp_monomorphisms]
 
 /-- **The dual of HTT Corollary 1.2.12.5 for a quasicategory (Remark 1.2.12.6).** A vertex of a
