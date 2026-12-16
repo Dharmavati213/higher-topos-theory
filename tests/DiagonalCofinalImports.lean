@@ -2,13 +2,13 @@ module
 import HigherToposTheory.Chapter5.DiagonalCofinal
 
 /-!
-Narrow-import witnesses for the converse of HTT Proposition 5.3.1.22.
+Narrow-import witnesses for HTT Proposition 5.3.1.22.
 Run with `lake env lean -DwarningAsError=true tests/DiagonalCofinalImports.lean`
 after building the Book.
 
 The module alone supplies the diagonal, its value on vertices, the extension of a
-transformation to a constant diagram over the right cone, the resulting criterion and
-the converse itself.
+transformation to a constant diagram over the right cone, the resulting criterion, the
+converse, the forward direction and the equivalence.
 -/
 
 open CategoryTheory MonoidalCategory MonoidalClosed Opposite HigherToposTheory SSet
@@ -48,9 +48,20 @@ example {K C : SSet.{u}} (c : C _⦋0⦌) :
         leftCylinderEndpoint 1 K ≫ w = SSet.const c' :=
   ⟨c, SSet.const c, SSet.comp_const _ _, SSet.comp_const _ _⟩
 
+example {C : SSet.{u}} {κ : Cardinal.{v}} (hC : IsKappaFiltered C κ) {K : SSet.{u}}
+    (hK : HasCardinalLT K.N κ) : IsCofinal (functorDiagonal K C) :=
+  isCofinal_functorDiagonal_of_isKappaFiltered hC hK
+
+example {C : SSet.{u}} [C.Quasicategory] {κ : Cardinal.{v}} (hκ : κ.IsRegular) :
+    IsKappaFiltered C κ ↔
+      ∀ ⦃K : SSet.{u}⦄, HasCardinalLT K.N κ → IsCofinal (functorDiagonal K C) :=
+  isKappaFiltered_iff_isCofinal_functorDiagonal hκ
+
 end DiagonalCofinalImportTests
 
 #print axioms HigherToposTheory.functorSimplicialSetVertexEquiv_functorDiagonal
 #print axioms HigherToposTheory.exists_simplicialRightCone_of_cylinder
 #print axioms HigherToposTheory.isKappaFiltered_of_exists_cylinder
 #print axioms HigherToposTheory.isKappaFiltered_of_isCofinal_functorDiagonal
+#print axioms HigherToposTheory.isCofinal_functorDiagonal_of_isKappaFiltered
+#print axioms HigherToposTheory.isKappaFiltered_iff_isCofinal_functorDiagonal

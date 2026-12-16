@@ -1,7 +1,7 @@
 import HigherToposTheory
 
 /-!
-Root-import regressions for the converse of HTT Proposition 5.3.1.22.
+Root-import regressions for HTT Proposition 5.3.1.22.
 Run with `lake env lean -DwarningAsError=true tests/DiagonalCofinal.lean`
 after building the Book.
 -/
@@ -59,6 +59,44 @@ example {K Q : SSet.{u}} [Q.Quasicategory] (h : (Δ[1] : SSet.{u}) ⊗ K ⟶ Q) 
       simplicialRightConeDiagram.app K ≫ g = leftCylinderEndpoint 0 K ≫ h :=
   exists_simplicialRightCone_of_cylinder h q h₁
 
+/-! ### The forward direction and the equivalence -/
+
+-- Every `κ`-small diagonal of a `κ`-filtered ∞-category is cofinal.
+example {C : SSet.{u}} {κ : Cardinal.{v}} (hC : IsKappaFiltered C κ) {K : SSet.{u}}
+    (hK : HasCardinalLT K.N κ) : IsCofinal (functorDiagonal K C) :=
+  isCofinal_functorDiagonal_of_isKappaFiltered hC hK
+
+-- The filtered case: every finite diagonal of a filtered ∞-category is cofinal.
+example {C : SSet.{u}} (hC : HigherToposTheory.IsFiltered C) {K : SSet.{u}} [K.Finite] :
+    IsCofinal (functorDiagonal K C) :=
+  isCofinal_functorDiagonal_of_isKappaFiltered hC (hasCardinalLT_of_finite _ _ le_rfl)
+
+-- The full statement of Proposition 5.3.1.22.
+example {C : SSet.{u}} [C.Quasicategory] {κ : Cardinal.{v}} (hκ : κ.IsRegular) :
+    IsKappaFiltered C κ ↔
+      ∀ ⦃K : SSet.{u}⦄, HasCardinalLT K.N κ → IsCofinal (functorDiagonal K C) :=
+  isKappaFiltered_iff_isCofinal_functorDiagonal hκ
+
+/-! ### A positive instance: the natural numbers -/
+
+-- Finite sets of natural numbers are bounded above, so the nerve of `ℕ` is filtered
+-- (HTT Example 5.3.1.8).
+theorem isFiltered_nerve_nat : HigherToposTheory.IsFiltered (nerve ℕ) := by
+  rw [HigherToposTheory.IsFiltered, isKappaFiltered_nerve_iff Cardinal.isRegular_aleph0]
+  intro S hS
+  have : Finite S := (hasCardinalLT_aleph0_iff _).1 hS
+  obtain ⟨b, hb⟩ := (Set.toFinite S).bddAbove
+  exact ⟨b, fun a ha ↦ hb ha⟩
+
+-- The diagonals of `N(ℕ)` along `Δ¹` and along `∂Δ¹` are cofinal.
+example : IsCofinal (functorDiagonal (Δ[1] : SSet.{0}) (nerve ℕ)) :=
+  isCofinal_functorDiagonal_of_isKappaFiltered isFiltered_nerve_nat
+    (hasCardinalLT_of_finite _ _ le_rfl)
+
+example : IsCofinal (functorDiagonal (∂Δ[1] : SSet.{0}) (nerve ℕ)) :=
+  isCofinal_functorDiagonal_of_isKappaFiltered isFiltered_nerve_nat
+    (hasCardinalLT_of_finite _ _ le_rfl)
+
 /-! ### A positive instance: the point -/
 
 -- `Fun(K, Δ⁰)` is terminal, so every diagonal of `Δ⁰` is an isomorphism, hence cofinal.
@@ -102,5 +140,11 @@ example : ∃ K : SSet.{u}, HasCardinalLT K.N Cardinal.aleph0.{u} ∧
   by_contra! h
   exact not_isFiltered_nerve_vee
     (isKappaFiltered_of_isCofinal_functorDiagonal Cardinal.isRegular_aleph0 h)
+
+-- The same conclusion through the equivalence.
+example : ¬ ∀ ⦃K : SSet.{u}⦄, HasCardinalLT K.N Cardinal.aleph0.{u} →
+    IsCofinal (functorDiagonal K (nerve Vee.{u})) := fun h ↦
+  not_isFiltered_nerve_vee
+    ((isKappaFiltered_iff_isCofinal_functorDiagonal Cardinal.isRegular_aleph0).2 h)
 
 end DiagonalCofinalTests
