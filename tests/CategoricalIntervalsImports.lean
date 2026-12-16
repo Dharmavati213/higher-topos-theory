@@ -43,11 +43,20 @@ example {X W : SSet.{u}} [W.Quasicategory] {a b : X _⦋0⦌}
     IsCategoricalInterval X a b :=
   IsCategoricalInterval.mk' h hw hW
 
+-- HHR's weakly contractible condition for one inner anodyne replacement.
+example {X W : SSet.{u}} [W.Quasicategory] {a b : X _⦋0⦌}
+    (h : IsWeaklyContractible (realizedHom coherentRealization coherentRealizationObjectsIso a b))
+    {w : X ⟶ W} (hw : innerAnodyneExtensions w)
+    (hW : IsWeaklyContractible (rightMappingSpace (w.app (op ⦋0⦌) a) (w.app (op ⦋0⦌) b))) :
+    IsCategoricalInterval X a b :=
+  IsCategoricalInterval.mk_of_isWeaklyContractible h hw hW
+
 /-! ### Invariance -/
 
--- The replacement step of HHR Lemma 6.14: an inner anodyne map from an interval into a
--- quasicategory lands in an interval whose right mapping space is trivially fibrant, so its
--- category of simplices `I•/R_{a,b}` is weakly contractible.
+-- This combines the replacement step of HHR Lemma 6.14 with the Theorem A input of HHR
+-- Proposition 6.13: an inner anodyne map from an interval into a quasicategory lands in an
+-- interval whose right mapping space is trivially fibrant, so its category of simplices
+-- `I•/R_{a,b}` is weakly contractible.
 example {X R : SSet.{u}} [R.Quasicategory] {a b : X _⦋0⦌} (h : IsCategoricalInterval X a b)
     (j : X ⟶ R) (hj : innerAnodyneExtensions j) :
     IsWeaklyContractible (nerve (CategoryOfSimplices

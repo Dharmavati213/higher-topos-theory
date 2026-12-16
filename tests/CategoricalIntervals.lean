@@ -43,7 +43,7 @@ example : IsCategoricalInterval (Δ[3] : SSet.{u}) (stdSimplex.obj₀Equiv.symm 
     (stdSimplex.obj₀Equiv.symm 2) :=
   isCategoricalInterval_stdSimplex (by decide)
 
--- The coherent hom `C[Δ[2]](0, 2)` is the nerve of a square, hence weakly contractible.
+-- The coherent hom `C[Δ[2]](0, 2)` is the nerve of `[1]`, an edge, hence weakly contractible.
 example : IsWeaklyContractible (realizedHom coherentRealization.{u}
     coherentRealizationObjectsIso (stdSimplex.obj₀Equiv.symm (0 : Fin 3))
       (stdSimplex.obj₀Equiv.symm 2)) :=
@@ -151,6 +151,7 @@ end CategoricalIntervalsTests
 #print axioms HigherToposTheory.isCategoricalInterval_rightMappingWeight
 #print axioms HigherToposTheory.IsCategoricalInterval.iff_of_innerAnodyneExtensions
 #print axioms HigherToposTheory.IsCategoricalInterval.mk'
+#print axioms HigherToposTheory.IsCategoricalInterval.mk_of_isWeaklyContractible
 #print axioms HigherToposTheory.IsCategoricalInterval.iff_of_quasicategory
 #print axioms HigherToposTheory.IsCategoricalInterval.isWeaklyContractible_nerve_categoryOfSimplices
 #print axioms HigherToposTheory.IsCategoricalInterval.of_innerAnodyneExtensions_stdSimplex
