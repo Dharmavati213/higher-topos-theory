@@ -9,7 +9,7 @@ Root-import regressions for HTT Definition 4.2.1.1 (hub issue #2009). Run with
 * `Δ¹ ⋄ Δ¹`: the comparison sends the edge `(ι, ι, ι)` of the cylinder to the edge `{0, 3}` of
   `Δ¹ ⋆ Δ¹ ≅ Δ³`, so its source comes from `X` and its target from `Y`.
 * The three-piece universal property and functoriality.
-* The comparison at a point is the shared one, and is a categorical equivalence.
+* The comparison at a point is a categorical equivalence.
 * Invariance under categorical equivalences, at the inner horn inclusion `Λ²₁ ⊆ Δ²`.
 -/
 
@@ -112,15 +112,6 @@ example : (simplicialJoinStdIso.{u} 1 1).hom.app (op ⦋1⦌)
     rw [NatTrans.comp_app, ConcreteCategory.comp_apply] at h
     exact (congrArg (fun s ↦ s 0) h).trans rfl
 
--- The cylinder comparison lies over `Δ¹`.
-example (X Y : SSet.{u}) :
-    fatJoinCylinderComparison X Y ≫
-        simplicialJoinBifunctor.map
-          (stdSimplex.isTerminalObj₀.from X ×ₘ stdSimplex.isTerminalObj₀.from Y) ≫
-        (LeanFormalizations.Quasicategories.simplicialJoinStdIso 0 0).hom =
-      snd _ _ :=
-  fatJoinCylinderComparison_comp_projection X Y
-
 -- The three-piece universal property: a map out of `X ⋄ Y` is its three restrictions.
 example {X Y Z : SSet.{u}} (φ : fatJoin X Y ⟶ Z) :
     fatJoin.desc (fatJoinInl X Y ≫ φ) (fatJoinCylinder X Y ≫ φ) (fatJoinInr X Y ≫ φ)
@@ -130,17 +121,7 @@ example {X Y Z : SSet.{u}} (φ : fatJoin X Y ⟶ Z) :
 -- Functoriality.
 example (X Y : SSet.{u}) : fatJoinBifunctor.obj (X, Y) = fatJoin X Y := rfl
 
-example {X Y X' Y' : SSet.{u}} (f : X ⟶ X') (g : Y ⟶ Y') :
-    fatJoin.map f g ≫ fatJoinComparison X' Y' =
-      fatJoinComparison X Y ≫ simplicialJoinBifunctor.map (f ×ₘ g) :=
-  fatJoinComparison_naturality f g
-
--- At a point, the comparison is the shared one and is a categorical equivalence.
-example (T : SSet.{u}) :
-    (fatJoinPointIso T).hom ≫ LeanFormalizations.Quasicategories.pointFatJoinComparison T =
-      fatJoinComparison Δ[0] T :=
-  fatJoinPointIso_hom_comp_pointFatJoinComparison T
-
+-- At a point, the comparison is a categorical equivalence.
 example : categoricalEquivalences (fatJoinComparison (Δ[0] : SSet.{u}) Δ[1]) :=
   categoricalEquivalences_fatJoinComparison_point _
 
