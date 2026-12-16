@@ -257,6 +257,7 @@ public import HigherToposTheory.Chapter4.FatJoin
 public import HigherToposTheory.Chapter4.FatJoinSimplices
 public import HigherToposTheory.Chapter4.FatJoinGeneral
 public import HigherToposTheory.Chapter4.FatUndercategory
+public import HigherToposTheory.Chapter4.FatUndercategoryEquivalence
 public import HigherToposTheory.Chapter4.NecklaceHomCategory
 public import HigherToposTheory.Chapter4.NecklaceColimit
 public import HigherToposTheory.Chapter4.NecklaceStrictFibers
