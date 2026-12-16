@@ -11,12 +11,14 @@ building the Book.
 * **Remark 2.3.4.6.** The nerve of the codiscrete category on `Bool` is categorically equivalent
   to `Δ⁰` in both directions and is not a `(−1)`-category. Categorical equivalences do not preserve
   being an `n`-category for `n = 0` and `n = -1`.
-* **Negative control for 2.3.4.6 and the example for Remark 1.1.5.16.** `Δ¹` is the nerve of
-  the order `0 < 1`, which has no arrow from `1` to `0`. Its map to `Δ⁰` is a weak homotopy
-  equivalence but not a categorical equivalence.
+* **Negative control for 2.3.4.6, and an illustration of Remark 1.1.5.16.** `Δ¹` is the nerve
+  of the order `0 < 1`, which has no arrow from `1` to `0`. Its map to `Δ⁰` is a weak homotopy
+  equivalence but not a categorical equivalence. Remark 1.1.5.16 prints no example.
 * **Remark 3.1.3.4.** The marked anodyne inclusion `(Λ²₁)♭ ⊆ (Δ²)♭` over `Δ⁰` is a Cartesian
-  equivalence. Unfolding the definition, `Fun(Δ², Q) ⟶ Fun(Λ²₁, Q)` is a categorical equivalence
-  for every ∞-category `Q`.
+  equivalence. Unfolding the definition, for every ∞-category `Q` the precomposition map
+  `Map♭_{Δ⁰}((Δ²)♭, Q♮) ⟶ Map♭_{Δ⁰}((Λ²₁)♭, Q♮)`, identified with `Fun(Δ², Q) ⟶ Fun(Λ²₁, Q)`,
+  is a categorical equivalence. Negative control: `∅♭ ⊆ (Δ⁰)♭` over `Δ⁰` is not a Cartesian
+  equivalence, as the test against `Z = ∅` fails.
 -/
 
 open CategoryTheory Limits MonoidalCategory SSet HigherToposTheory HigherToposTheory.MarkedSSet
@@ -88,7 +90,7 @@ example : ∃ (C D : SSet.{u}) (f : C ⟶ D), C.Quasicategory ∧
     SimplicialMap.IsCategoricalEquivalence f ∧ IsNCategory (-1) D ∧ ¬ IsNCategory (-1) C :=
   exists_isCategoricalEquivalence_not_isNCategory (by norm_num)
 
-/-! ### Negative control and Remark 1.1.5.16 -/
+/-! ### Negative control, and an illustration of Remark 1.1.5.16 -/
 
 -- `Δ¹ ⟶ Δ⁰` is a weak homotopy equivalence but not a categorical equivalence.
 example : simplicialGeometricWeakEquivalences (stdSimplex.isTerminalObj₀.from (Δ[1] : SSet.{u})) :=
@@ -124,11 +126,39 @@ def hornOverPoint :
 theorem isCartesianEquivalence_hornOverPoint : IsCartesianEquivalence hornOverPoint.{u} :=
   isCartesianEquivalence_of_markedAnodyne _ (markedAnodyne_flat_map_horn_ι (by decide) (by decide))
 
--- For every ∞-category `Q`, `Fun(Δ², Q) ⟶ Fun(Λ²₁, Q)` is a categorical equivalence.
+-- For every ∞-category `Q`, precomposition `Map♭_{Δ⁰}((Δ²)♭, Q♮) ⟶ Map♭_{Δ⁰}((Λ²₁)♭, Q♮)`,
+-- identified with `Fun(Δ², Q) ⟶ Fun(Λ²₁, Q)`, is a categorical equivalence.
 example (Q : SSet.{u}) [Q.Quasicategory] : SimplicialMap.IsCategoricalEquivalence
     (flatMapOverPrecomp hornOverPoint (MarkedSSetOver.mk
       (natural _ (isCartesianFibration_toPoint Q)) (stdSimplex.isTerminalObj₀.from Q))) :=
   isCartesianEquivalence_hornOverPoint _ (isCartesianFibration_toPoint Q)
+
+-- Negative control: the definition is not vacuous. `∅♭ ⊆ (Δ⁰)♭` over `Δ⁰` is not a Cartesian
+-- equivalence: for `Z = ∅`, `Map♭_{Δ⁰}((Δ⁰)♭, ∅♮)` has no vertex but `Map♭_{Δ⁰}(∅♭, ∅♮)` has one.
+
+/-- The empty simplicial set, as the nerve of the empty category. -/
+abbrev emptyNerve : SSet.{u} := nerve (Discrete PEmpty.{u + 1})
+
+/-- The inclusion `∅♭ ⊆ (Δ⁰)♭` over `Δ⁰`. -/
+def emptyOverPoint : flatOverPoint emptyNerve.{u} ⟶ flatOverPoint (Δ[0] : SSet.{u}) :=
+  Over.homMk (flat.map (stdSimplex.isTerminalObj₀.from _))
+    (hom_ext (stdSimplex.isTerminalObj₀.hom_ext _ _))
+
+example : ¬ IsCartesianEquivalence emptyOverPoint.{u} := fun h ↦ by
+  have hE := isCartesianFibration_toPoint emptyNerve.{u}
+  let Z := MarkedSSetOver.mk (natural _ hE) (stdSimplex.isTerminalObj₀.from emptyNerve)
+  have := (h _ hE).isEquivalence_mapHomotopyCategory
+  let v := (flatMapOverEquiv Δ[0] (flatOverPoint emptyNerve) Z).symm
+    ⟨CartesianMonoidalCategory.snd _ _ ≫ (flatHomEquiv emptyNerve (natural _ hE)).symm (𝟙 _),
+      hom_ext (stdSimplex.isTerminalObj₀.hom_ext _ _)⟩
+  obtain ⟨a, -⟩ := Functor.EssSurj.mem_essImage
+    (mapHomotopyCategory (flatMapOverPrecomp emptyOverPoint Z))
+    (SSet.HomotopyCategory.mk (yonedaEquiv v))
+  induction a using SSet.HomotopyCategory.rec with
+  | mk x =>
+    let φ : (Δ[0] : SSet.{u}) ⊗ Δ[0] ⟶ emptyNerve :=
+      (flatMapOverEquiv Δ[0] (flatOverPoint Δ[0]) Z (yonedaEquiv.symm x)).1.hom
+    exact (yonedaEquiv (CartesianMonoidalCategory.lift (𝟙 Δ[0]) (𝟙 Δ[0]) ≫ φ)).obj 0 |>.as.elim
 
 -- The definition, unfolded.
 example {S : SSet.{u}} {X Y : MarkedSSetOver S} (f : X ⟶ Y) :

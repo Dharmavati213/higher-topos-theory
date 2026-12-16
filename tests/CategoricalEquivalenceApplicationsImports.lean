@@ -8,12 +8,13 @@ with `lake env lean -DwarningAsError=true tests/CategoricalEquivalenceApplicatio
 after building the Book.
 
 The module alone supplies part (4) of HTT Proposition 2.3.3.8 and the whole proposition for one
-witness, the example of HTT Remark 2.3.4.6 and the failure of invariance for `n ≤ 0`, the
-definition of Cartesian equivalences after HTT Proposition 3.1.3.3, the conclusion of HTT
-Remark 3.1.3.4, and an example for HTT Remark 1.1.5.16, all for the categorical equivalences of
-HTT Definition 1.1.5.14. This file is itself a module, so it sees only what the module exports;
-in particular the definition of `MarkedSSet.IsCartesianEquivalence` unfolds here. The axiom audit
-lists each theorem credited in the ledger by this unit.
+witness, the example of HTT Remark 2.3.4.6 and the failure of invariance for `n ≤ 0`, and the
+conclusion of HTT Remark 3.1.3.4, all for the categorical equivalences of HTT
+Definition 1.1.5.14. It re-exports `HigherToposTheory.Chapter3.CartesianEquivalences`, which
+defines Cartesian equivalences after HTT Proposition 3.1.3.3. This file is itself a module, so it
+sees only what the module exports; in particular the definition of
+`MarkedSSet.IsCartesianEquivalence` unfolds here. The axiom audit lists each theorem credited in
+the ledger by this unit.
 -/
 
 open CategoryTheory Limits SSet HigherToposTheory HigherToposTheory.MarkedSSet
@@ -57,13 +58,6 @@ example {S : SSet.{u}} {X Y : MarkedSSetOver S} (f : X ⟶ Y) (hf : markedAnodyn
     IsCartesianEquivalence f :=
   isCartesianEquivalence_of_markedAnodyne f hf
 
-example : ¬ SimplicialMap.IsCategoricalEquivalence
-    (stdSimplex.isTerminalObj₀.from (Δ[1] : SSet.{u})) :=
-  SimplicialMap.not_isCategoricalEquivalence_stdSimplex_one_toPoint
-
-example : simplicialGeometricWeakEquivalences (stdSimplex.isTerminalObj₀.from (Δ[1] : SSet.{u})) :=
-  simplicialGeometricWeakEquivalences_stdSimplex _
-
 end
 
 end CategoricalEquivalenceApplicationsImportTests
@@ -76,8 +70,5 @@ end CategoricalEquivalenceApplicationsImportTests
 -- HTT Remark 2.3.4.6.
 #print axioms isCategoricalEquivalence_nerve_of_unique
 #print axioms exists_isCategoricalEquivalence_not_isNCategory
--- HTT §3.1.3, the definition after Proposition 3.1.3.3, and Remark 3.1.3.4.
+-- HTT Remark 3.1.3.4.
 #print axioms isCartesianEquivalence_of_markedAnodyne
--- HTT Remark 1.1.5.16.
-#print axioms SimplicialMap.not_isCategoricalEquivalence_stdSimplex_one_toPoint
-#print axioms simplicialGeometricWeakEquivalences_stdSimplex

@@ -2,7 +2,7 @@ module
 
 public import HigherToposTheory.Chapter2.MinimalModels
 public import HigherToposTheory.Chapter2.NCategories
-public import HigherToposTheory.Chapter3.MarkedMappingSpaces
+public import HigherToposTheory.Chapter3.CartesianEquivalences
 public import HigherToposTheory.Chapter4.RightMappingComparisonConsequences
 
 /-!
@@ -24,15 +24,12 @@ shared test. This module restates them with the printed notion (hub issue #1961)
   the walking isomorphism, which is such a nerve, categorical equivalences do not preserve the
   property of being an `n`-category for any `n ≤ 0`
   (`exists_isCategoricalEquivalence_not_isNCategory`). The case `n ≥ 1` is not treated here.
-* [HTT §3.1.3](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=173), the definition after
-  Proposition 3.1.3.3: `MarkedSSet.IsCartesianEquivalence`, through condition (1) of that
-  proposition. Remark 3.1.3.4, its conclusion: a map over `S` that is marked anodyne is a
-  Cartesian equivalence (`MarkedSSet.isCartesianEquivalence_of_markedAnodyne`). The equivalence of
-  conditions (1) and (2) of Proposition 3.1.3.3 is not proved.
-* [HTT Remark 1.1.5.16](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=43), an example
-  separating the two notions: `Δ¹ ⟶ Δ⁰` is a weak homotopy equivalence
-  (`simplicialGeometricWeakEquivalences_stdSimplex`) but not a categorical equivalence
-  (`SimplicialMap.not_isCategoricalEquivalence_stdSimplex_one_toPoint`).
+* [HTT Remark 3.1.3.4](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=173), its
+  conclusion: a map over `S` that is marked anodyne is a Cartesian equivalence
+  (`MarkedSSet.isCartesianEquivalence_of_markedAnodyne`). Cartesian equivalences are
+  `MarkedSSet.IsCartesianEquivalence` of `HigherToposTheory.Chapter3.CartesianEquivalences`,
+  defined through condition (1) of Proposition 3.1.3.3. The equivalence of conditions (1) and (2)
+  of that proposition is not proved.
 -/
 
 @[expose] public section
@@ -104,26 +101,11 @@ theorem exists_isCategoricalEquivalence_not_isNCategory {n : ℤ} (hn : n ≤ 0)
     (isCategoricalEquivalence_nerve_of_unique (E := WalkingIso.{u}) .zero).1,
     isNCategory_stdSimplex_zero n, fun h ↦ not_isNCategory_zero_coherentIso (h.of_le hn)⟩
 
-/-! ### HTT §3.1.3: Cartesian equivalences and Remark 3.1.3.4 -/
+/-! ### HTT Remark 3.1.3.4 -/
 
 namespace MarkedSSet
 
 variable {S : SSet.{u}}
-
-/-- **HTT §3.1.3, the definition after Proposition 3.1.3.3.** A map `f : X ⟶ Y` of marked
-simplicial sets over `S` is a *Cartesian equivalence* when, for every Cartesian fibration
-`p : Z ⟶ S` with `Z` in the universe of `S`, precomposition with `f`, from `Map♭_S(Y, Z♮)` to
-`Map♭_S(X, Z♮)`, is a categorical equivalence in the sense of HTT Definition 1.1.5.14. Both
-sides are ∞-categories (Remark 3.1.3.1), and the source uses "equivalence of ∞-categories" for a
-categorical equivalence between ∞-categories.
-
-This is condition (1) of Proposition 3.1.3.3. The source defines Cartesian equivalences by the
-equivalent conditions of that proposition; condition (2), on the largest Kan complexes
-`Map♯_S`, and the equivalence of the two conditions are not formalized here. -/
-def IsCartesianEquivalence {X Y : MarkedSSetOver S} (f : X ⟶ Y) : Prop :=
-  ∀ ⦃Z : SSet.{u}⦄ (p : Z ⟶ S) (hp : IsCartesianFibration p),
-    SimplicialMap.IsCategoricalEquivalence
-      (flatMapOverPrecomp f (MarkedSSetOver.mk (natural p hp) p))
 
 /-- **HTT Remark 3.1.3.4.** A map over `S` whose underlying map of marked simplicial sets is marked
 anodyne is a Cartesian equivalence. For every Cartesian fibration `Z ⟶ S`, precomposition with
@@ -137,49 +119,5 @@ theorem isCartesianEquivalence_of_markedAnodyne {X Y : MarkedSSetOver S} (f : X 
     exact trivialKanFibrations_flatMapOverPrecomp_natural f hf hp)
 
 end MarkedSSet
-
-/-! ### HTT Remark 1.1.5.16: an example -/
-
-namespace SimplicialMap
-
-/-- Every arrow of the homotopy category of `Δ[n]` goes up in the vertex order. This repeats
-`CategoricalEquivalenceClosureTests.le_of_hom` of `tests/CategoricalEquivalenceClosure.lean`. -/
-private theorem le_of_homotopyCategory_hom {n : ℕ} {a b : (Δ[n] : SSet.{u}).HomotopyCategory}
-    (φ : a ⟶ b) : HomotopyCategory.objEquiv a 0 ≤ HomotopyCategory.objEquiv b 0 := by
-  induction φ using HomotopyCategory.hom_rec with
-  | @homMk x y e =>
-    have h₀ : (Δ[n] : SSet.{u}).δ 1 e.edge 0 = e.edge 0 := rfl
-    have h₁ : (Δ[n] : SSet.{u}).δ 0 e.edge 0 = e.edge 1 := rfl
-    rw [e.src_eq] at h₀
-    rw [e.tgt_eq] at h₁
-    change x 0 ≤ y 0
-    rw [h₀, h₁]
-    exact stdSimplex.monotone_apply e.edge (Fin.zero_le 1)
-  | comp _ _ hf hg => exact hf.trans hg
-
-/-- **An example for HTT Remark 1.1.5.16.** `Δ¹ ⟶ Δ⁰` is not a categorical equivalence in the
-sense of HTT Definition 1.1.5.14, although it is a weak homotopy equivalence
-(`simplicialGeometricWeakEquivalences_stdSimplex`). Otherwise, by two-out-of-three, so would be
-the inclusion of the vertex `0`, which composes with it to the identity of `Δ⁰`. In the homotopy
-category of `Δ¹` every arrow goes up in the vertex order, so the vertex `1` is not isomorphic to
-`0` and lies outside the essential image of that inclusion. -/
-theorem not_isCategoricalEquivalence_stdSimplex_one_toPoint :
-    ¬ IsCategoricalEquivalence (stdSimplex.isTerminalObj₀.from (Δ[1] : SSet.{u})) := by
-  intro h
-  have h₀ : IsCategoricalEquivalence (stdSimplex.{u}.δ (1 : Fin 2)) :=
-    h.of_postcomp (by
-      rw [stdSimplex.isTerminalObj₀.hom_ext (stdSimplex.δ 1 ≫ _) (𝟙 _)]
-      exact .id _)
-  have := h₀.isEquivalence_mapHomotopyCategory
-  obtain ⟨a, ⟨e⟩⟩ := Functor.EssSurj.mem_essImage
-    (mapHomotopyCategory (stdSimplex.{u}.δ (1 : Fin 2)))
-    (HomotopyCategory.mk (stdSimplex.obj₀Equiv.symm 1))
-  induction a using HomotopyCategory.rec with
-  | mk x =>
-    obtain rfl : x = stdSimplex.obj₀Equiv.symm 0 :=
-      stdSimplex.obj₀Equiv.injective (Subsingleton.elim (α := Fin 1) _ _)
-    exact absurd (le_of_homotopyCategory_hom e.inv) (by decide)
-
-end SimplicialMap
 
 end HigherToposTheory

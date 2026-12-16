@@ -65,8 +65,9 @@ maps `(∂Δⁿ)♭ ⊆ (Δⁿ)♭` shows that `flatMapOverPrecomp f Y` is a tri
 categorical-equivalence test `SSet.categoricalEquivalences`
 (`categoricalEquivalences_flatMapOverPrecomp`). The remark's conclusion, that `f` is a Cartesian
 equivalence, is `MarkedSSet.isCartesianEquivalence_of_markedAnodyne` in
-`HigherToposTheory.Chapter4.CategoricalEquivalenceApplications`, which defines Cartesian
-equivalences through condition (1) of Proposition 3.1.3.3.
+`HigherToposTheory.Chapter4.CategoricalEquivalenceApplications`. Cartesian equivalences are
+defined through condition (1) of Proposition 3.1.3.3 in
+`HigherToposTheory.Chapter3.CartesianEquivalences`.
 -/
 
 @[expose] public section
