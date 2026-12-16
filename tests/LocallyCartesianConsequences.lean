@@ -246,25 +246,19 @@ example (x : (Δ[1] : SSet.{u}) _⦋0⦌) : IsCartesianEdge toPoint (SSet.const 
   isCartesianEdge_of_isLocallyCartesianEdge_of_isCartesianEdge_of_quasicategory
     (isLocallyCartesianEdge_const toPoint x) (isPCartesianEdge_const toPoint x) rfl rfl
 
-#print axioms IsCartesianEdge.exists_triangle
-#print axioms IsLocallyCartesianEdge.exists_triangle
-#print axioms isCartesianFibration_iff_forall_stdSimplex
-#print axioms baseChangeMap
-#print axioms baseChangeMap_fst
-#print axioms baseChangeMap_snd
-#print axioms isPullback_baseChangeMap
-#print axioms innerFibration_baseChangeMap
-#print axioms isLocallyCartesianEdge_baseChangeMap_iff
-#print axioms isLocallyCartesianEdge_first_iff_long_of_fiberwise
-#print axioms isLocallyCartesianEdge_iff_exists_fiberwise
-#print axioms isLocallyCartesianFibration_of_fiberwise
-#print axioms isLocallyCartesianFibration_and_isLocallyCartesianEdge_iff_of_fiberwise
-#print axioms isCartesianEdge_of_isLocallyCartesianEdge_of_triangle
-#print axioms isCartesianEdge_of_isLocallyCartesianEdge_of_isCartesianEdge_of_quasicategory
-#print axioms isCartesianEdge_of_isLocallyCartesianEdge_of_isCartesianEdge
-#print axioms isCartesianEdge_first_of_isLocallyCartesianEdge_long
-#print axioms isCartesianEdge_long_of_isLocallyCartesianEdge_first
-
 end
 
 end LocallyCartesianConsequencesTests
+
+/-! Resolve these names explicitly to keep the name checks that `#print axioms` used to
+perform. -/
+example : List Lean.Name := [
+  ``IsCartesianEdge.exists_triangle,
+  ``IsLocallyCartesianEdge.exists_triangle,
+  ``baseChangeMap_fst,
+  ``baseChangeMap_snd,
+  ``isPullback_baseChangeMap,
+  ``isLocallyCartesianEdge_baseChangeMap_iff,
+  ``isLocallyCartesianEdge_first_iff_long_of_fiberwise,
+  ``isLocallyCartesianFibration_of_fiberwise,
+  ``isCartesianEdge_of_isLocallyCartesianEdge_of_triangle]

@@ -1,8 +1,4 @@
 import HigherToposTheory.Chapter4.OrdinaryQuillenTheoremA
-import Mathlib.CategoryTheory.Adjunction.Comma
-import Mathlib.CategoryTheory.Category.GaloisConnection
-import Mathlib.CategoryTheory.Limits.Types.Coproducts
-import Mathlib.Order.ULift
 
 /-!
 Narrow-import witnesses for HTT Corollary 4.1.3.3.

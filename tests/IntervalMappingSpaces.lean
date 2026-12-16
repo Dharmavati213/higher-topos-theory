@@ -126,25 +126,26 @@ end
 
 end IntervalMappingSpacesTests
 
-#print axioms IntervalMappingSpacesTests.rightMappingIntervalMap_δ_zero_ne_δ_one
-#print axioms IntervalMappingSpacesTests.rightMappingSpaceIntervalOneIso
-#print axioms IntervalMappingSpacesTests.isWeaklyContractible_nerve_shapedOver_intervalShape_edge
-#print axioms IntervalMappingSpacesTests.hNec_intervalShape
-#print axioms HigherToposTheory.eq_of_isPushout_of_notMem_range
-#print axioms HigherToposTheory.isPushout_rightMappingIntervalCollapse
-#print axioms HigherToposTheory.rightMappingIntervalCollapse_eq_coneLeg
-#print axioms HigherToposTheory.exists_eq_stdSimplex_map_comp_rightMappingIntervalCollapse
-#print axioms HigherToposTheory.eq_of_tensorHomOf_comp_rightMappingIntervalCollapse
-#print axioms HigherToposTheory.rightMappingIntervalMap_bijective
-#print axioms HigherToposTheory.rightMappingIntervalEquiv
-#print axioms HigherToposTheory.rightMappingIntervalEquiv_symm_rightMappingIntervalMap
-#print axioms HigherToposTheory.isIso_rightMappingIntervalSimplex
-#print axioms HigherToposTheory.rightMappingIntervalSpaceIso
-#print axioms HigherToposTheory.rightMappingIntervalSpaceIso_hom_naturality
-open HigherToposTheory in
-#print axioms isWeaklyContractible_nerve_shapedOver_intervalShape_rightMappingInterval
-#print axioms HigherToposTheory.intervalShapeToSimplex
-#print axioms HigherToposTheory.intervalShapeEquivalence
-#print axioms HigherToposTheory.isWeaklyContractible_nerve_shapedOver_intervalShape_of_rlp
-open HigherToposTheory in
-#print axioms IsCategoricalInterval.isWeaklyContractible_nerve_shapedOver_intervalShape
+/-! Resolve these names explicitly to keep the name checks that `#print axioms` used to
+perform. -/
+example : List Lean.Name := [
+  ``IntervalMappingSpacesTests.rightMappingIntervalMap_δ_zero_ne_δ_one,
+  ``IntervalMappingSpacesTests.rightMappingSpaceIntervalOneIso,
+  ``IntervalMappingSpacesTests.isWeaklyContractible_nerve_shapedOver_intervalShape_edge,
+  ``IntervalMappingSpacesTests.hNec_intervalShape,
+  ``HigherToposTheory.eq_of_isPushout_of_notMem_range,
+  ``HigherToposTheory.isPushout_rightMappingIntervalCollapse,
+  ``HigherToposTheory.rightMappingIntervalCollapse_eq_coneLeg,
+  ``HigherToposTheory.exists_eq_stdSimplex_map_comp_rightMappingIntervalCollapse,
+  ``HigherToposTheory.eq_of_tensorHomOf_comp_rightMappingIntervalCollapse,
+  ``HigherToposTheory.rightMappingIntervalMap_bijective,
+  ``HigherToposTheory.rightMappingIntervalEquiv,
+  ``HigherToposTheory.rightMappingIntervalEquiv_symm_rightMappingIntervalMap,
+  ``HigherToposTheory.isIso_rightMappingIntervalSimplex,
+  ``HigherToposTheory.rightMappingIntervalSpaceIso,
+  ``HigherToposTheory.rightMappingIntervalSpaceIso_hom_naturality,
+  ``HigherToposTheory.isWeaklyContractible_nerve_shapedOver_intervalShape_rightMappingInterval,
+  ``HigherToposTheory.intervalShapeToSimplex,
+  ``HigherToposTheory.intervalShapeEquivalence,
+  ``HigherToposTheory.isWeaklyContractible_nerve_shapedOver_intervalShape_of_rlp,
+  ``HigherToposTheory.IsCategoricalInterval.isWeaklyContractible_nerve_shapedOver_intervalShape]

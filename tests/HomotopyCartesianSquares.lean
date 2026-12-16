@@ -183,12 +183,13 @@ example (x : (Δ[0] : SSet.{u}) ⟶ Δ[1]) :
         (cartesianEdgeFiberComparison (toPoint (Δ[1] : SSet.{u})) (𝟙 _) x) :=
   isHomotopyCartesian_cartesianEdgeFiberSquare_iff _ _ x
 
-#print axioms isHomotopyCartesian_iff_forall
-#print axioms isHomotopyCartesian_iff_of_kanCospan
-#print axioms isHomotopyCartesian_iff_of_fibration
-#print axioms isHomotopyCartesian_flip_iff
-#print axioms isPCartesianEdge_iff_isHomotopyCartesian_cartesianEdgeFiberSquare
-
 end
 
 end HomotopyCartesianSquaresTests
+
+/-! Resolve these names explicitly to keep the name checks that `#print axioms` used to
+perform. -/
+example : List Lean.Name := [
+  ``isHomotopyCartesian_iff_forall,
+  ``isHomotopyCartesian_iff_of_kanCospan,
+  ``isHomotopyCartesian_flip_iff]

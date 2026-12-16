@@ -75,11 +75,13 @@ end
 
 end CoherentNerveUnitEquivalenceImportTests
 
-#print axioms HigherToposTheory.GeometricFunctorInvariance.isEquivalence_id
-#print axioms HigherToposTheory.GeometricFunctorInvariance.isEquivalence_of_comp_right
-#print axioms HigherToposTheory.TopologicalCategory.isGeometricEquivalence_id
-#print axioms HigherToposTheory.TopologicalCategory.isGeometricEquivalence_of_comp_right
-#print axioms HigherToposTheory.topologicalCoherentRealizationUnit_isCategoricalEquivalence
-#print axioms
-  HigherToposTheory.topologicalCoherentRealizationUnit_quasicategory_isCategoricalEquivalence
-#print axioms HigherToposTheory.SimplicialMap.exists_isCategoricalEquivalence_quasicategory
+/-! Resolve these names explicitly to keep the name checks that `#print axioms` used to
+perform. -/
+example : List Lean.Name := [
+  ``HigherToposTheory.GeometricFunctorInvariance.isEquivalence_id,
+  ``HigherToposTheory.GeometricFunctorInvariance.isEquivalence_of_comp_right,
+  ``HigherToposTheory.TopologicalCategory.isGeometricEquivalence_id,
+  ``HigherToposTheory.TopologicalCategory.isGeometricEquivalence_of_comp_right,
+  ``HigherToposTheory.topologicalCoherentRealizationUnit_isCategoricalEquivalence,
+  ``HigherToposTheory.topologicalCoherentRealizationUnit_quasicategory_isCategoricalEquivalence,
+  ``HigherToposTheory.SimplicialMap.exists_isCategoricalEquivalence_quasicategory]
