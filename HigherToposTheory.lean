@@ -225,6 +225,7 @@ public import HigherToposTheory.Chapter2.NCategoryCharacterizations
 public import HigherToposTheory.Chapter2.TruncatedKanComplexes
 public import HigherToposTheory.Chapter4.QuillenTheoremA
 public import HigherToposTheory.Chapter4.Idempotents
+public import HigherToposTheory.Chapter5.FilteredContractible
 public import HigherToposTheory.Chapter4.IntervalMappingSpaces
 public import HigherToposTheory.Chapter4.IntervalNecklaceReplacement
 public import HigherToposTheory.Chapter4.CategoricalIntervals
