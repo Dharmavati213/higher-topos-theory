@@ -2,11 +2,10 @@
 The proof of `HigherToposTheory.rlp_monomorphisms_rightMappingSpaceMap` follows the proof of
 `rightFibrations_rightMappingSpaceMap` in
 LeanFormalizations/Quasicategories/RightMappingSpaceFibrations.lean at
-8ee304188d38b22d3972836a7a7f75c9c4a04c41, with boundary inclusions in place of horns. Its
-vertex case adapts the private `joinPoints_inr` of LeanFormalizations/Quasicategories/
-JoinExtensions.lean, and the section of a trivial fibration follows the proof of
+8ee304188d38b22d3972836a7a7f75c9c4a04c41, with boundary inclusions in place of horns. The
+section of a trivial fibration follows the proof of
 `hasSimplicialHomotopyInverse_of_rlp_monomorphisms` in
-LeanFormalizations/Quasicategories/KanPullbackHomotopyEquivalence.lean, both at the same revision.
+LeanFormalizations/Quasicategories/KanPullbackHomotopyEquivalence.lean at the same revision.
 Copyright (c) 2026 The lean-formalizations contributors.
 Used under Apache-2.0, see LICENSES/lean-formalizations-Apache-2.0.txt.
 -/
@@ -18,9 +17,12 @@ public import HigherToposTheory.Chapter2.RightMappingComparison
 public import LeanFormalizations.Quasicategories.CategoricalEquivalences
 import HigherToposTheory.Chapter1.GeometricKanComparison
 import HigherToposTheory.Chapter1.RealizedKanComparison
+import all HigherToposTheory.Chapter2.OneSidedFibrationsKanBase
 import HigherToposTheory.Chapter2.RightMappingGeometricCounit
+import LeanFormalizations.InfinityCosmos.QuasicategoryHomotopyTests
 import LeanFormalizations.Quasicategories.CategoricalBrownFactorization
 import LeanFormalizations.Quasicategories.CategoricalTrivialFibrations
+import all LeanFormalizations.Quasicategories.JoinExtensions
 import LeanFormalizations.Quasicategories.KanPullbackHomotopyEquivalence
 import LeanFormalizations.Quasicategories.QuasicategoryReplacement
 import LeanFormalizations.Quasicategories.SuffixPointJoinBoundaryPushout
@@ -81,47 +83,6 @@ namespace HigherToposTheory
 
 noncomputable section
 
-/-- A map from `∂Δ[1]` with prescribed vertices. This repeats the private helper of the same
-name in `HigherToposTheory/Chapter2/OneSidedFibrationsKanBase.lean`. -/
-private def boundaryOneDesc {Z : SSet.{u}} (v₀ v₁ : (Δ[0] : SSet.{u}) ⟶ Z) :
-    { f : (∂Δ[1] : SSet.{u}) ⟶ Z // boundary.ι (1 : Fin 2) ≫ f = v₀ ∧
-        boundary.ι (0 : Fin 2) ≫ f = v₁ } := by
-  let h : Subcomplex.BicartSq (⊥ : (Δ[1] : SSet.{u}).Subcomplex)
-      (stdSimplex.face {1}ᶜ) (stdSimplex.face {0}ᶜ) (boundary 1) := by
-    constructor
-    · rw [boundary_eq_iSup]
-      apply le_antisymm
-      · exact sup_le (le_iSup (fun i : Fin 2 ↦ stdSimplex.face {i}ᶜ) 1)
-          (le_iSup (fun i : Fin 2 ↦ stdSimplex.face {i}ᶜ) 0)
-      · exact iSup_le (Fin.forall_fin_two.2 ⟨le_sup_right, le_sup_left⟩)
-    · rw [stdSimplex.face_inter_face]
-      have h : ({(1 : Fin 2)}ᶜ ⊓ {(0 : Fin 2)}ᶜ : Finset (Fin 2)) = ∅ := by decide
-      rw [h, stdSimplex.face_empty]
-  let f₀ := (stdSimplex.faceSingletonComplIso (1 : Fin 2)).inv ≫ v₀
-  let f₁ := (stdSimplex.faceSingletonComplIso (0 : Fin 2)).inv ≫ v₁
-  let f := h.isPushout.desc f₀ f₁ (Subcomplex.isInitialBot.hom_ext _ _)
-  refine ⟨f, ?_, ?_⟩
-  · rw [← cancel_epi (stdSimplex.faceSingletonComplIso (1 : Fin 2)).inv, ← Category.assoc,
-      boundary.faceSingletonComplIso_inv_ι]
-    exact h.isPushout.inl_desc _ _ _
-  · rw [← cancel_epi (stdSimplex.faceSingletonComplIso (0 : Fin 2)).inv, ← Category.assoc,
-      boundary.faceSingletonComplIso_inv_ι]
-    exact h.isPushout.inr_desc _ _ _
-
-private theorem pointJoinStdIso_inl :
-    Quasicategories.simplicialJoinInl (Δ[0] : SSet.{u}) Δ[0] ≫
-        (Quasicategories.simplicialJoinStdIso 0 0).hom = stdSimplex.δ (1 : Fin 2) :=
-  Quasicategories.suffixPointJoinStdIso_base 0
-
-private theorem pointJoinStdIso_inr :
-    Quasicategories.simplicialJoinInr (Δ[0] : SSet.{u}) Δ[0] ≫
-        (Quasicategories.simplicialJoinStdIso 0 0).hom = stdSimplex.δ (0 : Fin 2) := by
-  rw [Quasicategories.simplicialJoinStdIso_inr]
-  congr 1
-  ext i
-  fin_cases i
-  rfl
-
 /-- The vertex case: an edge of the target with lifted endpoints lifts. -/
 private theorem rightMappingSpaceMap_vertexLift {X Y : SSet.{u}} {p : X ⟶ Y}
     (hp : (monomorphisms SSet.{u}).rlp p) (x y : X _⦋0⦌)
@@ -140,20 +101,22 @@ private theorem rightMappingSpaceMap_vertexLift {X Y : SSet.{u}} {p : X ⟶ Y}
     fin_cases i
     · change boundary.ι (0 : Fin 2) ≫ s ≫ p = boundary.ι (0 : Fin 2) ≫ (boundary 1).ι ≫ t
       rw [← Category.assoc, hs₀, SSet.const_comp, ← Category.assoc, boundary.ι_ι,
-        ← pointJoinStdIso_inr, Category.assoc, Iso.hom_inv_id_assoc]
+        ← Quasicategories.joinPoints_inr, Category.assoc, Iso.hom_inv_id_assoc]
       exact gJ.property.2.symm
     · change boundary.ι (1 : Fin 2) ≫ s ≫ p = boundary.ι (1 : Fin 2) ≫ (boundary 1).ι ≫ t
       rw [← Category.assoc, hs₁, SSet.const_comp, ← Category.assoc, boundary.ι_ι,
-        ← pointJoinStdIso_inl, Category.assoc, Iso.hom_inv_id_assoc]
+        ← Quasicategories.joinPoints_inl, Category.assoc, Iso.hom_inv_id_assoc]
       exact gJ.property.1.symm⟩
   obtain ⟨lift⟩ := ((hp _ (monomorphisms.infer_property _)).sq_hasLift rel).exists_lift
   let l := e.hom ≫ lift.l
   have hBase : Quasicategories.simplicialJoinInl P P ≫ l = SSet.const x := by
     change Quasicategories.simplicialJoinInl P P ≫ e.hom ≫ lift.l = _
-    rw [← Category.assoc, pointJoinStdIso_inl, ← boundary.ι_ι, Category.assoc, lift.fac_left, hs₁]
+    rw [← Category.assoc, Quasicategories.joinPoints_inl, ← boundary.ι_ι, Category.assoc,
+      lift.fac_left, hs₁]
   have hTarget : Quasicategories.simplicialJoinInr P P ≫ l = SSet.const y := by
     change Quasicategories.simplicialJoinInr P P ≫ e.hom ≫ lift.l = _
-    rw [← Category.assoc, pointJoinStdIso_inr, ← boundary.ι_ι, Category.assoc, lift.fac_left, hs₀]
+    rw [← Category.assoc, Quasicategories.joinPoints_inr, ← boundary.ι_ι, Category.assoc,
+      lift.fac_left, hs₀]
   have hDown : l ≫ p = gJ.val := by
     simp [l, lift.fac_right, t]
   let lJ : { m : Quasicategories.simplicialJoin P P ⟶ X //

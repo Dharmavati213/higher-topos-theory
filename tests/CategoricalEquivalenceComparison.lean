@@ -14,6 +14,9 @@ after building the Book.
   two, and to the trivial fibration `coherentIso ⟶ ⊤_ SSet`. The first two are also Book
   equivalences unconditionally by HTT Lemma 2.2.5.2. The point here is that the shared
   equivalence test feeds the comparison.
+* Under `H`, a map that induces equivalences of homotopy categories of functor quasicategories,
+  Joyal's definition as recalled before HTT Proposition 2.2.5.8, is a Book equivalence. The
+  shared `SSet.categoricalEquivalences_iff_isEquivalence_hoFunctor_pre` converts the hypothesis.
 -/
 
 open CategoryTheory Limits MorphismProperty Opposite HigherToposTheory SSet
@@ -73,6 +76,15 @@ example (H : Hyp.{u}) : SimplicialMap.IsCategoricalEquivalence
     ((categoricalEquivalences_quasicategoryReplacement_map_iff _).2
       (innerAnodyneExtensions.horn_ι (n := 2) (i := 1) (by decide)
         (by decide)).categoricalEquivalence)
+
+/-- Joyal's weak categorical equivalences, in the form recalled before HTT Proposition 2.2.5.8:
+restriction along `f` induces an equivalence of homotopy categories into every quasicategory. -/
+example (H : Hyp.{u}) {X Y : SSet.{u}} (f : X ⟶ Y)
+    (hf : ∀ (Q : SSet.{u}) [Q.Quasicategory],
+      (hoFunctor.map ((MonoidalClosed.pre f).app Q)).toFunctor.IsEquivalence) :
+    SimplicialMap.IsCategoricalEquivalence f :=
+  SimplicialMap.isCategoricalEquivalence_of_categoricalEquivalences H f
+    ((categoricalEquivalences_iff_isEquivalence_hoFunctor_pre f).2 hf)
 
 /-- A concrete trivial fibration: the walking coherent isomorphism over the point. -/
 example (H : Hyp.{u}) : SimplicialMap.IsCategoricalEquivalence (terminal.from coherentIso.{u}) :=
