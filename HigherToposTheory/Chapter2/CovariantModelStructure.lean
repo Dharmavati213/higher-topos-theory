@@ -35,8 +35,12 @@ The classes `covariantEquivalences S` and `covariantFibrations S` are the
 variants that test the map of left cones with the shared
 `SSet.categoricalEquivalences` instead. That test restricts along the map into
 every quasicategory of the same universe and compares isomorphism classes in
-the homotopy categories. Its comparison with Definition 1.1.5.14 remains open,
-so these variants are not identified with the printed classes.
+the homotopy categories. Every map in that test is a categorical equivalence in
+the sense of Definition 1.1.5.14
+(`SimplicialMap.IsCategoricalEquivalence.of_categoricalEquivalences`, in the
+later module `HigherToposTheory.Chapter4.RightMappingComparisonConsequences`).
+The converse, from Definition 1.1.5.14 to the shared test, remains open, so
+these variants are not identified with the printed classes.
 
 [HTT Lemma 2.1.4.6](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=87)
 (printed p. 69) says that left anodyne maps over `S` are covariant
