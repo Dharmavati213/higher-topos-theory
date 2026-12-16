@@ -22,8 +22,8 @@ of Definition 1.2.12.1 (`SimplicialMap.IsHFinal`), with `C` an ∞-category.
 For a quasicategory `C` both slices are quasicategories (`quasicategory_simplicialUndercategory`,
 `quasicategory_simplicialOvercategory`). So Corollary 1.2.12.5 and its dual identify the two
 notions there (`isInfinityColimit_iff_isHInitial`, `isInfinityLimit_iff_isHFinal`). For an
-arbitrary simplicial set `C` only one direction holds: a Book colimit is initial in the printed
-sense, by the first assertion of the dual of Corollary 1.2.12.5.
+arbitrary simplicial set `C` only one direction is proved: a Book colimit is initial in the
+printed sense, by the first assertion of the dual of Corollary 1.2.12.5.
 
 The rest of the module restates the results of §1.2.13 for colimits in the printed sense.
 
@@ -34,7 +34,8 @@ The rest of the module restates the results of §1.2.13 for colimits in the prin
 * Remark 1.2.13.7: a colimit in the printed sense that lies in a full subcategory `C⁰` is a
   colimit there (`isHInitial_of_fullSubcategory`, `exists_isHInitial_of_fullSubcategory`).
 * Proposition 1.2.13.8, both assertions, for colimits in the printed sense
-  (`exists_isHInitial_of_exists_isHInitial_postcomp`, `isHInitial_iff_isHInitial_postcomp`).
+  (`exists_isHInitial_of_exists_isHInitial_postcomp`, `isHInitial_iff_isHInitial_postcomp`),
+  and (2) for extensions over `K ⋆ Δ⁰` (`isHInitial_iff_isHInitial_comp_projection`).
 
 Each restatement rewrites along the comparison and applies the strong form. The comparisons for
 quasicategories rest on Proposition 2.2.4.1, which the Book proves by a non-source route (see
@@ -231,6 +232,28 @@ theorem isHInitial_iff_isHInitial_postcomp
   rw [← isInfinityColimit_iff_isHInitial, ← isInfinityColimit_iff_isHInitial]
   exact isInfinityColimit_iff_isInfinityColimit_postcomp q p
     ⟨c₀, (isInfinityColimit_iff_isHInitial _ c₀).2 hc₀⟩ c
+
+/-- **HTT Proposition 1.2.13.8 (2)**, in the printed extension form, for colimits in the printed
+sense. Let `C` be a quasicategory and `f : K ⋆ Δ⁰ ⟶ C_{/q}` an extension of its restriction to
+`K`, and suppose that the composite of that restriction with the projection to `C` has a colimit
+in the printed sense. Then `f` is a colimit of its restriction in the printed sense exactly when
+the composite `K ⋆ Δ⁰ ⟶ C_{/q} ⟶ C` is a colimit of the composite restriction in that sense. -/
+theorem isHInitial_iff_isHInitial_comp_projection
+    (f : simplicialJoin K (Δ[0] : SSet.{u}) ⟶ simplicialOvercategory q)
+    (h : ∃ c₀ : (simplicialUndercategory
+        ((simplicialJoinInl K Δ[0] ≫ f) ≫ simplicialOvercategoryProjection q)) _⦋0⦌,
+      SimplicialMap.IsHInitial c₀) :
+    SimplicialMap.IsHInitial
+        ((simplicialUndercategoryVertexEquiv (simplicialJoinInl K Δ[0] ≫ f)).symm ⟨f, rfl⟩) ↔
+      SimplicialMap.IsHInitial
+        ((simplicialUndercategoryVertexEquiv
+          (simplicialJoinInl K Δ[0] ≫ f ≫ simplicialOvercategoryProjection q)).symm
+            ⟨f ≫ simplicialOvercategoryProjection q, rfl⟩) := by
+  have := quasicategory_simplicialOvercategory q
+  obtain ⟨c₀, hc₀⟩ := h
+  rw [← isColimitDiagram_iff_isHInitial, ← isColimitDiagram_iff_isHInitial]
+  exact isColimitDiagram_iff_isColimitDiagram_comp_projection q f
+    ⟨c₀, (isInfinityColimit_iff_isHInitial _ c₀).2 hc₀⟩
 
 end OvercategoryColimits
 

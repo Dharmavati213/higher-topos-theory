@@ -12,7 +12,9 @@ Book.
 * **Remark 1.2.13.5.** For that diagram the full subcategory spanned by the colimits in the
   printed sense takes the contractible branch of the dichotomy.
 * **Proposition 1.2.13.8.** A one-vertex diagram in an overcategory of a quasicategory has a
-  colimit in the printed sense, preserved by the projection.
+  colimit in the printed sense, preserved by the projection. In the extension form of (2), an
+  extension `K ⋆ Δ⁰ ⟶ C_{/q}` whose composite to `C` is a colimit in the printed sense is one, the
+  composite itself witnessing the hypothesis.
 
 The coproduct in the nerve of `Prop`, with a non-example, is in `tests/InfinityColimits.lean`.
 -/
@@ -100,6 +102,19 @@ example {T C : SSet.{u}} [C.Quasicategory] (q : T ⟶ C) (v : (simplicialOvercat
   isHInitial_iff_isHInitial_postcomp q _ (by
     rw [SSet.const_comp]
     exact ⟨_, isHInitial_pointUndercategoryIdentity _⟩) c
+
+-- Assertion (2) in the extension form. When the composite `K ⋆ Δ⁰ ⟶ C_{/q} ⟶ C` is a colimit in
+-- the printed sense, it is a colimit of the composite restriction, so it discharges the
+-- hypothesis, and `f` is a colimit in the printed sense.
+example {K T C : SSet.{u}} [C.Quasicategory] (q : T ⟶ C)
+    (f : simplicialJoin K (Δ[0] : SSet.{u}) ⟶ simplicialOvercategory q)
+    (hf : SimplicialMap.IsHInitial
+      ((simplicialUndercategoryVertexEquiv
+        (simplicialJoinInl K Δ[0] ≫ f ≫ simplicialOvercategoryProjection q)).symm
+          ⟨f ≫ simplicialOvercategoryProjection q, rfl⟩)) :
+    SimplicialMap.IsHInitial
+      ((simplicialUndercategoryVertexEquiv (simplicialJoinInl K Δ[0] ≫ f)).symm ⟨f, rfl⟩) :=
+  (isHInitial_iff_isHInitial_comp_projection q f ⟨_, hf⟩).2 hf
 
 end
 

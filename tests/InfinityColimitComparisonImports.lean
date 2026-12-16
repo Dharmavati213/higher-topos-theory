@@ -118,6 +118,19 @@ example {K T C : SSet.{u}} [C.Quasicategory] (q : T ⟶ C) (p : K ⟶ simplicial
         (op ⦋0⦌) c) :=
   isHInitial_iff_isHInitial_postcomp q p h c
 
+example {K T C : SSet.{u}} [C.Quasicategory] (q : T ⟶ C)
+    (f : simplicialJoin K (Δ[0] : SSet.{u}) ⟶ simplicialOvercategory q)
+    (h : ∃ c₀ : (simplicialUndercategory
+        ((simplicialJoinInl K Δ[0] ≫ f) ≫ simplicialOvercategoryProjection q)) _⦋0⦌,
+      SimplicialMap.IsHInitial c₀) :
+    SimplicialMap.IsHInitial
+        ((simplicialUndercategoryVertexEquiv (simplicialJoinInl K Δ[0] ≫ f)).symm ⟨f, rfl⟩) ↔
+      SimplicialMap.IsHInitial
+        ((simplicialUndercategoryVertexEquiv
+          (simplicialJoinInl K Δ[0] ≫ f ≫ simplicialOvercategoryProjection q)).symm
+            ⟨f ≫ simplicialOvercategoryProjection q, rfl⟩) :=
+  isHInitial_iff_isHInitial_comp_projection q f h
+
 end InfinityColimitComparisonImportTests
 
 /-! ### Axiom audit -/
@@ -140,3 +153,4 @@ end InfinityColimitComparisonImportTests
 -- HTT Proposition 1.2.13.8.
 #print axioms exists_isHInitial_of_exists_isHInitial_postcomp
 #print axioms isHInitial_iff_isHInitial_postcomp
+#print axioms isHInitial_iff_isHInitial_comp_projection
