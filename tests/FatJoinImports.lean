@@ -123,7 +123,7 @@ example : List Lean.Name := [
   ``HigherToposTheory.fatJoinPointIso_hom_comp_pointFatJoinComparison,
   ``HigherToposTheory.categoricalEquivalences_fatJoinComparison_point,
   ``HigherToposTheory.categoricalEquivalences_fatJoin_map,
-  ``HigherToposTheory.isCategoricalEquivalence_fatJoin_map]
-#print axioms HigherToposTheory.fatJoin.hom_ext_of_cylinder
-#print axioms HigherToposTheory.fatJoin.vertex_cases
-#print axioms HigherToposTheory.cylinderEdge_fatJoinDeformation
+  ``HigherToposTheory.isCategoricalEquivalence_fatJoin_map,
+  ``HigherToposTheory.fatJoin.hom_ext_of_cylinder,
+  ``HigherToposTheory.fatJoin.vertex_cases,
+  ``HigherToposTheory.cylinderEdge_fatJoinDeformation]
