@@ -78,13 +78,13 @@ private theorem finite_bot (X : SSet.{u}) : SSet.Finite (⊥ : X.Subcomplex) :=
   SSet.finite_of_hasDimensionLT _ 0 fun _ h ↦ absurd h (Nat.not_lt_zero _)
 
 /-- A weakly contractible simplicial set has at most one simplicial component. -/
-theorem IsWeaklyContractible.subsingleton_π₀ {W : SSet.{u}}
+private theorem IsWeaklyContractible.subsingleton_π₀ {W : SSet.{u}}
     (hW : IsWeaklyContractible W) : Subsingleton (π₀ W) := by
   have : Subsingleton (ZerothHomotopy |W|) := hW.1.injective.subsingleton
   exact (realizationComponentEquiv W).subsingleton
 
 /-- A weakly contractible simplicial set has a simplicial component. -/
-theorem IsWeaklyContractible.nonempty_π₀ {W : SSet.{u}}
+private theorem IsWeaklyContractible.nonempty_π₀ {W : SSet.{u}}
     (hW : IsWeaklyContractible W) : Nonempty (π₀ W) := by
   obtain ⟨c, -⟩ := hW.1.2 (Classical.arbitrary (ZerothHomotopy |(Δ[0] : SSet.{u})|))
   exact ⟨(realizationComponentEquiv W).symm c⟩
@@ -211,7 +211,7 @@ theorem IsFiltered.isWeaklyContractible {C : SSet.{u}} (hC : IsFiltered C) :
   isWeaklyContractible_of_extend_simplicialRightCone ((isFiltered_iff C).1 hC).2
 
 /-- A `κ`-filtered ∞-category is weakly contractible for every regular cardinal `κ`:
-finite simplicial sets are `κ`-small. This is the form used in the proof of
+finite simplicial sets are `κ`-small. This is the form used in the printed proof of
 HTT Proposition 5.3.1.22. -/
 theorem IsKappaFiltered.isWeaklyContractible {C : SSet.{u}} {κ : Cardinal.{v}}
     (hC : IsKappaFiltered C κ) : IsWeaklyContractible C :=

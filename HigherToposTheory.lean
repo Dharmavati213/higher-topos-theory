@@ -254,11 +254,14 @@ public import HigherToposTheory.Chapter3.CartesianExponentials
 public import HigherToposTheory.Chapter3.MarkedMappingSpaces
 public import HigherToposTheory.Chapter3.CartesianEquivalences
 public import HigherToposTheory.Chapter4.CategoricalEquivalenceApplications
+public import HigherToposTheory.Chapter4.CategoricalEquivalenceConverse
 public import HigherToposTheory.Chapter4.NecklaceMaps
 public import HigherToposTheory.Chapter4.NecklaceCubes
 public import HigherToposTheory.Chapter4.FlankedNecklaces
 public import HigherToposTheory.Chapter4.Necklaces
 public import HigherToposTheory.Chapter4.NecklaceWedges
+public import HigherToposTheory.Chapter4.FatJoin
+public import HigherToposTheory.Chapter4.FatJoinSimplices
 public import HigherToposTheory.Chapter4.NecklaceHomCategory
 public import HigherToposTheory.Chapter4.NecklaceColimit
 public import HigherToposTheory.Chapter4.NecklaceStrictFibers
@@ -271,3 +274,5 @@ public import HigherToposTheory.Chapter5.FilteredHFinal
 public import HigherToposTheory.Chapter5.ConeCylinderComparison
 public import HigherToposTheory.Chapter4.InfinityColimitComparison
 public import HigherToposTheory.Chapter5.RightExactHInitial
+public import HigherToposTheory.Chapter2.PullbackCategoricalEquivalence
+public import HigherToposTheory.Chapter5.RightExactInvariance
