@@ -57,9 +57,9 @@ This module proves the weak homotopy equivalence directly, by a different argume
 the realization of the weights and the shared projection theorem described above. The proof is
 a **non-source route**. The later module `HigherToposTheory.Chapter4.CofinalNerve` proves that
 the map here is also cofinal (`isCofinal_categoryOfSimplicesLastVertex`) and deduces HTT
-Proposition 4.2.3.14 (`exists_isCofinal_nerve`). The map here is therefore the map `f` of the
-proof of HTT 4.2.3.14, with both properties used there (cofinal, and hence a weak homotopy
-equivalence). The cofinality proof is a non-source route as well: it checks cofinality on
+Proposition 4.2.3.14 (`exists_isCofinal_nerve`). So the map here, which is the map `f` of HTT's
+proof (see above), has the property proved there, cofinality, and hence by 4.1.1.3(3) is a weak
+homotopy equivalence. The cofinality proof is a non-source route as well: it checks cofinality on
 standard simplices and glues along skeleta.
 
 The weak homotopy equivalence therefore also follows from cofinality by
