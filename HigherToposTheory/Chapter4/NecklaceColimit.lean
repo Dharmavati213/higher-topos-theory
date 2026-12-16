@@ -36,11 +36,13 @@ necklace from `i` to `j` lands in the face and factors through it uniquely. The 
 necklace with one bead, or the point when `i = j`. The coherent realization of the inclusion
 `Δ[j - i] ⟶ Δ[n]` is an isomorphism on homs, because the ordinal thickening of a convex order
 embedding is (`isIso_simplicialThickening_map` of lean-formalizations). For `j < i` there are no
-necklaces from `i` to `j` (`isEmpty_necklace_stdSimplex`), and `C[Δ[n]](i, j)` is empty
-(`isEmpty_realizedHom_stdSimplex`). Hence `φ_{Δ[n]}` is an isomorphism on every hom. It is
+necklaces from `i` to `j` (`isEmpty_necklace_stdSimplex`), and `C[Δ[n]](i, j)` is initial, as
+is the hom of the ordinal thickening (`isInitialRealizedHomStdSimplex`). Every map into an initial
+simplicial set is an isomorphism. Hence `φ_{Δ[n]}` is an isomorphism on every hom. It is
 bijective on objects, so it is an isomorphism of simplicial categories
 (`isIso_necklaceHomToCoherent_stdSimplex`). This argument follows a design note by ochachacha
-on hub issue #1903; the pairs `(1, 2)` and `(2, 1)` in `Δ[2]` are its test cases.
+on hub issue #1903; the pairs `(1, 2)` and `(2, 1)` in `Δ[2]` are its test cases, and the tests
+add the pair `(1, 1)`.
 
 ## The inverse
 
@@ -57,9 +59,9 @@ Lean.
   (`coherentToNecklaceHomCategory_comp_necklaceHomCategoryToCoherent`). In adjunct form,
   `h_K` followed by `N(φ_K)` is the unit of `C ⊣ N`.
 * *`ψ ∘ φ = 𝟙`.* This is checked on homs and on generators
-  (`necklaceHomToRealized_comp_realizedToNecklaceHom`). By naturality of `φ` and `ψ`, the
-  generator of a necklace `x : T ⟶ K` is the image of the generator of the identity necklace of
-  `T`. The identity is terminal among the necklaces in `T` from `α` to `ω`
+  (`necklaceHomToRealized_comp_realizedToNecklaceHom`). Only the naturality of `ψ` and of `𝓗`
+  is used: the generator of a necklace `x : T ⟶ K` is the image under `𝓗_x` of the generator of
+  the identity necklace of `T`. The identity is terminal among the necklaces in `T` from `α` to `ω`
   (`isTerminalNecklaceId`, via `ShapedOver.isTerminalMk`). So the colimit leg at the identity
   is an isomorphism inverse to `φ_T`, and `ψ_T` agrees with it on `C[T](α, ω)`
   (`realizedToNecklaceHom_necklaceShape`).
@@ -69,30 +71,34 @@ Lean.
 ## The hom-level statement
 
 Each comparison of homs `necklaceHomToRealized K a b` is an isomorphism, so the canonical cocone is
-a colimit cocone (`isColimitNecklaceHomCocone`). This is the form used by units F1, G and H2 of
-tracker #1871.
+a colimit cocone (`isColimitNecklaceHomCocone`). Units F2, G and H2 of tracker #1871 consume this
+form: F2 and H2 use the canonical cocone, and G uses its colimit property.
 
 ## Comparison with Dugger and Spivak
 
 Dugger and Spivak start from necklaces, where the identity is a terminal necklace. They then map
 the colimit over the simplices of `S` of the necklace categories of the simplices to `E_S`. This
 map is injective because its composite with `E_S ⟶ C(S)` is an isomorphism. It is surjective by
-naturality applied to the identity necklaces. The route here is the same. Their colimit map is
-`ψ`; injectivity is `φ ∘ ψ = 𝟙` and surjectivity is `ψ ∘ φ = 𝟙`. Their first step is used for
-the standard simplices at all pairs of vertices. There the identity of `Δ[n]` is terminal only
-between `0` and `n`. For the other pairs, the interval face plays its role, as in the note on
-hub #1903. Here the colimit over simplices is the Book's Kan extension, not a colimit of
-simplicial categories, and the two identities are equalities of maps.
+naturality applied to the identity necklaces. The route here is the same. Up to the
+identification of `C(S)` with `colim E_{Δ^k}`, their colimit map is `ψ`; injectivity is
+`φ ∘ ψ = 𝟙` and surjectivity is `ψ ∘ φ = 𝟙`. Their first step, which they state "for all a and
+b", is used for the standard simplices at all pairs of vertices. There the identity of `Δ[n]` is
+terminal only between `0` and `n`. For the other pairs, the interval face plays its role, as in
+the note on hub #1903. In their paper these pairs rest on the description of `C(T)(a, b)` in
+Proposition 3.7 and Corollary 3.8. Here `C(S)` is the Book's left Kan extension, pointwise a
+colimit of simplicial categories; the proof uses its universal property rather than describing
+that colimit. The two identities are equalities of maps.
 
 ## Implementation notes
 
 * The vertices of a necklace in `Δ[n]` are handled by `app_apply_eq_necklaceVertexFun` and
   `necklaceVertexFun_monotone` of `HigherToposTheory.Chapter4.NecklaceMaps` (unit E1).
-* The private lemmas `eId_comp_homMap` and `eComp_comp_homMap` restate the private lemmas
-  `homMap_comp_eId` and `homMap_comp_eComp` of `HigherToposTheory.Chapter4.NecklaceHomCategory`
-  for transports along `homMap`. The private lemma `ι_mk_eq` restates its `ι_mk_app_eq` for maps.
-  That module is unit D1, which is under review separately. Once both units have landed, these
-  restatements can be consolidated with the originals; hub issue #1898 tracks this.
+* An enriched functor that is bijective on objects and an isomorphism on homs is inverted with
+  `existsUnique_enrichedFactor` of lean-formalizations, as in the Book's `ordinalBlocksIso`.
+* The private lemma `ι_mk_eq` is the only restatement of unit D1 here. It is the private lemma
+  `ι_mk_app_eq` of `HigherToposTheory.Chapter4.NecklaceHomCategory` stated for maps rather than
+  for simplices, with a verbatim copy of its proof. Once both units have landed, it can be
+  consolidated with the original; hub issue #1898 tracks this.
 * Several proofs use `Eq.trans` with explicit terms instead of `rw`. The objects of the necklace
   diagrams agree with coherent homs only after unfolding exposed definitions, and `rw` then
   produces terms that are not type correct at reducible transparency.
@@ -104,6 +110,7 @@ open CategoryTheory Limits Opposite SSet MonoidalCategory EnrichedCategory
 open LeanFormalizations.Quasicategories.RightMappingComparison
   (realizedHom realizedHomMap homMap homMap_comp vertex vertex_map realizedHomMap_id
     realizedHomMap_comp)
+open LeanFormalizations.Quasicategories (existsUnique_enrichedFactor)
 open SimplexCategory (subinterval)
 open scoped Simplicial
 
@@ -124,7 +131,10 @@ local notation "ρ" => realizedHomMap coherentRealization coherentRealizationVer
 
 section EnrichedFunctors
 
-variable {A B C : SmallSimplicialCategory.{u}}
+/-! Generic; upstream candidate (hub #1898). The lemmas of this section hold for any small
+simplicial categories and do not involve necklaces. -/
+
+variable {A B : SmallSimplicialCategory.{u}}
 
 /-- Equal enriched functors have the same maps on homs, after transport along the equality of
 the objects. -/
@@ -145,65 +155,18 @@ private theorem comp_eqToHom_comp_eqToHom {X Y Z : SSet.{u}} (f : X ⟶ Y) (h₁
   subst h₁
   simp
 
-/-- An enriched functor preserves identities after transport to a prescribed object. -/
-private theorem eId_comp_homMap (F : A ⟶ B) {a : A} {c : B} (ha : F.obj a = c) :
-    eId SSet.{u} a ≫ homMap F ha ha = eId SSet.{u} c := by
-  subst ha
-  simpa only [homMap, eqToHom_refl, Category.comp_id] using F.map_id a
-
-/-- An enriched functor commutes with composition after transport to prescribed objects. -/
-private theorem eComp_comp_homMap (F : A ⟶ B) {a b c : A} {a' b' c' : B} (ha : F.obj a = a')
-    (hb : F.obj b = b') (hc : F.obj c = c') :
-    eComp SSet.{u} a b c ≫ homMap F ha hc =
-      (homMap F ha hb ⊗ₘ homMap F hb hc) ≫ eComp SSet.{u} a' b' c' := by
-  subst ha hb hc
-  simpa only [homMap, eqToHom_refl, Category.comp_id] using F.map_comp a b c
-
-/-- **Lifting along an enriched functor that is an isomorphism on homs.** If `F : A ⟶ B` is an
-isomorphism on all homs, an enriched functor `G : C ⟶ B` lifts along `F` to any choice `o` of
-objects of `A` over the objects of `G`. -/
-@[expose] def liftOfIsIsoMap (F : A ⟶ B) [∀ a b, IsIso (F.map a b)] (G : C ⟶ B) (o : C → A)
-    (ho : ∀ c, F.obj (o c) = G.obj c) : C ⟶ A where
-  obj := o
-  map c d := homMap G (ho c).symm (ho d).symm ≫ inv (F.map (o c) (o d))
-  map_id c := by
-    rw [← cancel_mono (F.map (o c) (o c)), Category.assoc, Category.assoc, IsIso.inv_hom_id,
-      Category.comp_id, F.map_id]
-    exact eId_comp_homMap G _
-  map_comp c d e := by
-    rw [← cancel_mono (F.map (o c) (o e))]
-    simp only [Category.assoc, IsIso.inv_hom_id, Category.comp_id, EnrichedFunctor.map_comp,
-      tensorHom_comp_tensorHom_assoc]
-    exact eComp_comp_homMap G _ _ _
-
-theorem liftOfIsIsoMap_comp (F : A ⟶ B) [∀ a b, IsIso (F.map a b)] (G : C ⟶ B) (o : C → A)
-    (ho : ∀ c, F.obj (o c) = G.obj c) : liftOfIsIsoMap F G o ho ≫ F = G :=
-  EnrichedFunctor.ext _ ho fun c d ↦ by
-    change ((homMap G (ho c).symm (ho d).symm ≫ inv (F.map (o c) (o d))) ≫ F.map _ _) ≫ _ = _
-    rw [Category.assoc, IsIso.inv_hom_id, Category.comp_id, homMap]
-    exact comp_eqToHom_comp_eqToHom _ _ _
-
-/-- An enriched functor that is injective on objects and a monomorphism on homs is a
-monomorphism of small simplicial categories. -/
-theorem eq_of_comp_eq_comp_of_injective_obj (F : A ⟶ B) (hF : Function.Injective F.obj)
-    [∀ a b, Mono (F.map a b)] {G₁ G₂ : C ⟶ A} (h : G₁ ≫ F = G₂ ≫ F) : G₁ = G₂ := by
-  have hobj (c : C) : G₁.obj c = G₂.obj c := hF (congrArg (fun H : C ⟶ B ↦ H.obj c) h)
-  refine EnrichedFunctor.ext _ hobj fun c d ↦ ?_
-  change homMap G₁ (hobj c) (hobj d) = G₂.map c d
-  rw [← cancel_mono (F.map (G₂.obj c) (G₂.obj d))]
-  have e := homMap_comp (F := G₁) (G := F) (H := G₁ ≫ F) rfl (hobj c) (hobj d) rfl rfl
-    (congrArg F.obj (hobj c)) (congrArg F.obj (hobj d))
-  exact (congrArg (homMap G₁ (hobj c) (hobj d) ≫ ·) (Category.comp_id _).symm).trans
-    (e.trans (homMap_eq_map_of_eq h _ _))
-
 /-- **An enriched functor that is bijective on objects and an isomorphism on homs is an
-isomorphism** of small simplicial categories. -/
+isomorphism** of small simplicial categories. Both inverse laws come from the uniqueness of
+factorizations through `F` (`existsUnique_enrichedFactor`). -/
 theorem isIso_of_bijective_obj (F : A ⟶ B) (hF : Function.Bijective F.obj)
     [∀ a b, IsIso (F.map a b)] : IsIso F := by
-  let R := liftOfIsIsoMap F (𝟙 B) (Function.surjInv hF.2) (Function.surjInv_eq hF.2)
-  have hR : R ≫ F = 𝟙 B := liftOfIsIsoMap_comp _ _ _ _
-  refine ⟨R, eq_of_comp_eq_comp_of_injective_obj F hF.1 ?_, hR⟩
-  rw [Category.assoc, hR, Category.comp_id, Category.id_comp]
+  have full (a b : A) : IsIso (F.map a b) := inferInstance
+  obtain ⟨R, hR, -⟩ := existsUnique_enrichedFactor F hF.1 full (𝟙 B) fun b ↦ hF.2 b
+  refine ⟨R, (existsUnique_enrichedFactor F hF.1 full F fun a ↦ ⟨a, rfl⟩).unique ?_ ?_, hR⟩
+  · change (F ≫ R) ≫ F = F
+    rw [Category.assoc]
+    exact (congrArg (F ≫ ·) hR).trans (Category.comp_id F)
+  · exact Category.id_comp F
 
 /-- If `F ≫ E = E' ≫ G` with `E` and `E'` isomorphisms and `G` an isomorphism on homs, then `F`
 is an isomorphism on homs. -/
@@ -226,14 +189,6 @@ theorem isIso_map_of_comp_eq {A' B' : SmallSimplicialCategory.{u}} {F : A ⟶ B}
   exact IsIso.of_isIso_comp_right _ (E.map (F.obj a) (F.obj b))
 
 end EnrichedFunctors
-
-/-- A map of simplicial sets into one that is empty in each degree is an isomorphism. -/
-private theorem isIso_of_isEmpty_obj {X Y : SSet.{u}} (f : X ⟶ Y) (h : ∀ d, IsEmpty (Y.obj d)) :
-    IsIso f := by
-  rw [NatTrans.isIso_iff_isIso_app]
-  intro d
-  rw [isIso_iff_bijective]
-  exact ⟨fun x ↦ (h d).elim (f.app d x), fun y ↦ (h d).elim y⟩
 
 /-! ### Coherent homs -/
 
@@ -379,7 +334,7 @@ section Terminal
 /-- **Terminal shaped objects.** A shaped object over `B` whose map is a monomorphism, and whose
 range contains the range of every shaped object over `B`, is terminal: every shaped object
 factors uniquely through it. -/
-def isTerminalMkOfMono {Shape : Type u} {real : Shape → DoublyPointedSSet.{u}}
+def ShapedOver.isTerminalMkOfMono {Shape : Type u} {real : Shape → DoublyPointedSSet.{u}}
     {B : DoublyPointedSSet.{u}} {s : Shape} (e : real s ⟶ B) [Mono e.hom]
     (h : ∀ x : ShapedOver real B, Subcomplex.range x.arrow.hom ≤ Subcomplex.range e.hom) :
     IsTerminal (ShapedOver.mk (real := real) s e) := by
@@ -432,7 +387,7 @@ variable {T : NecklaceShape.{u}} {n : ℕ}
 
 /-- **The vertices of a necklace in `Δ[n]` lie between its endpoints**: every vertex of a simplex
 of `T` maps into the interval between the images of the first and last vertices. -/
-private theorem necklace_app_apply_mem_Icc (g : (necklaceShape T).toSSet ⟶ Δ[n]) {d : ℕ}
+private theorem necklace_app_apply_le_and_le (g : (necklaceShape T).toSSet ⟶ Δ[n]) {d : ℕ}
     (y : (necklaceShape T).toSSet _⦋d⦌) (k : Fin (d + 1)) :
     stdSimplex.obj₀Equiv (g.app _ (necklaceShape T).src) ≤ g.app _ y k ∧
       g.app _ y k ≤ stdSimplex.obj₀Equiv (g.app _ (necklaceShape T).tgt) := by
@@ -508,10 +463,10 @@ note by ochachacha on hub issue #1903): every vertex of a necklace from `i` to `
 `[i, j]`, so the necklace factors uniquely through the face. -/
 def isTerminalIntervalNecklace (i j : Fin (n + 1)) (h : i ≤ j) :
     IsTerminal (intervalNecklace.{u} i j h) := by
-  refine isTerminalMkOfMono (real := necklaceShape) _ fun x ↦ ?_
+  refine ShapedOver.isTerminalMkOfMono (real := necklaceShape) _ fun x ↦ ?_
   rintro ⟨d⟩ _ ⟨y, rfl⟩
   induction d using SimplexCategory.rec with | _ d
-  have hb := necklace_app_apply_mem_Icc x.arrow.hom y
+  have hb := necklace_app_apply_le_and_le x.arrow.hom y
   rw [x.arrow.map_src, x.arrow.map_tgt, Equiv.apply_symm_apply, Equiv.apply_symm_apply] at hb
   have hw : x.arrow.hom.app _ y ∈
       (Subcomplex.range (stdSimplex.map (subinterval i _ (add_dim_simplexShape_le.{u} h)))).obj
@@ -599,36 +554,43 @@ theorem isEmpty_necklace_stdSimplex {i j : Fin (n + 1)} (h : j < i) :
   rw [x.arrow.map_src, x.arrow.map_tgt, Equiv.apply_symm_apply, Equiv.apply_symm_apply] at hb
   exact absurd hb (not_le.2 h)
 
-/-- **The coherent hom from `i` to `j < i` in a standard simplex is empty**: so is the hom of
-its ordinal thickening. -/
+/-- **The coherent hom from `i` to `j < i` in a standard simplex is initial**: so is the hom of
+its ordinal thickening (`simplicialThickening_isInitial_of_lt`). -/
+def isInitialRealizedHomStdSimplex {i j : Fin (n + 1)} (h : j < i) :
+    IsInitial (𝓒 (stdSimplex.obj₀Equiv.symm i : (Δ[n] : SSet.{u}) _⦋0⦌)
+      (stdSimplex.obj₀Equiv.symm j)) := by
+  let E := coherentRealizationStdSimplexIso.{u}.app ⦋n⦌
+  let x : SimplicialThickening (ULift.{u} (Fin (n + 1))) :=
+    E.hom.obj (𝓥 (stdSimplex.obj₀Equiv.symm i))
+  let y : SimplicialThickening (ULift.{u} (Fin (n + 1))) :=
+    E.hom.obj (𝓥 (stdSimplex.obj₀Equiv.symm j))
+  have hyx : y.as < x.as := by
+    have hlt : ULift.up.{u} j < ULift.up i := h
+    rwa [← coherentRealizationStdSimplexIso_obj_vertex.{u} i,
+      ← coherentRealizationStdSimplexIso_obj_vertex.{u} j] at hlt
+  have := EndpointChain.homMap_isIso E (𝓥 (stdSimplex.obj₀Equiv.symm i))
+    (𝓥 (stdSimplex.obj₀Equiv.symm j))
+  exact IsInitial.ofIso (simplicialThickening_isInitial_of_lt x y hyx)
+    (asIso (E.hom.map (𝓥 (stdSimplex.obj₀Equiv.symm i)) (𝓥 (stdSimplex.obj₀Equiv.symm j)))).symm
+
+/-- **The coherent hom from `i` to `j < i` in a standard simplex is empty** in each degree. -/
 theorem isEmpty_realizedHom_stdSimplex {i j : Fin (n + 1)} (h : j < i) (d : SimplexCategoryᵒᵖ) :
     IsEmpty ((𝓒 (stdSimplex.obj₀Equiv.symm i : (Δ[n] : SSet.{u}) _⦋0⦌)
-      (stdSimplex.obj₀Equiv.symm j)).obj d) := by
-  refine ⟨fun p ↦ ?_⟩
-  induction d using Opposite.rec with | op d
-  let E := coherentRealizationStdSimplexIso.{u}.hom.app ⦋n⦌
-  let x : SimplicialThickening (ULift.{u} (Fin (n + 1))) := E.obj (𝓥 (stdSimplex.obj₀Equiv.symm i))
-  let y : SimplicialThickening (ULift.{u} (Fin (n + 1))) := E.obj (𝓥 (stdSimplex.obj₀Equiv.symm j))
-  let q : (nerve (x ⟶ y)).obj (op d) :=
-    (E.map (𝓥 (stdSimplex.obj₀Equiv.symm i)) (𝓥 (stdSimplex.obj₀Equiv.symm j))).app _ p
-  have hle := SimplicialThickening.Path.le (show SimplicialThickening.Path x.as y.as from q.obj 0)
-  have hi := coherentRealizationStdSimplexIso_obj_vertex.{u} i
-  have hj := coherentRealizationStdSimplexIso_obj_vertex.{u} j
-  have : ULift.up.{u} i ≤ ULift.up j := by
-    rw [← hi, ← hj]
-    exact hle
-  exact absurd this (not_le.2 h)
+      (stdSimplex.obj₀Equiv.symm j)).obj d) :=
+  (Types.initial_iff_empty _).1
+    ⟨(isInitialRealizedHomStdSimplex h).isInitialObj ((evaluation _ (Type u)).obj d)⟩
 
-/-- **The comparison of homs is an isomorphism for standard simplices** (Dugger–Spivak, proof of
-Proposition 4.3): for `i ≤ j` the interval face is a terminal necklace, and for `i > j` both
-homs are empty. -/
+/-- **The comparison of homs is an isomorphism for standard simplices.** For `i ≤ j` the interval
+face is a terminal necklace, and for `i > j` both homs are empty. This interval-face argument is
+from a design note by ochachacha on hub issue #1903. In the proof of Dugger–Spivak Proposition
+4.3 the identity of `Δ[n]` is the terminal necklace, which covers only the pair `(0, n)`. -/
 instance isIso_necklaceHomToRealized_stdSimplex (a b : (Δ[n] : SSet.{u}) _⦋0⦌) :
     IsIso (necklaceHomToRealized Δ[n] a b) := by
   obtain ⟨i, rfl⟩ := stdSimplex.obj₀Equiv.symm.surjective a
   obtain ⟨j, rfl⟩ := stdSimplex.obj₀Equiv.symm.surjective b
   rcases le_or_gt i j with h | h
   · exact isIso_necklaceHomToRealized_of_isTerminal (isTerminalIntervalNecklace.{u} i j h)
-  · exact isIso_of_isEmpty_obj _ (isEmpty_realizedHom_stdSimplex h)
+  · exact (isInitialRealizedHomStdSimplex h).isIso_to _
 
 /-- **The comparison functor is an isomorphism for standard simplices.** -/
 instance isIso_necklaceHomToCoherent_stdSimplex (m : SimplexCategory) :
@@ -816,14 +778,17 @@ instance : IsIso (necklaceHomToCoherent K) :=
   inferInstanceAs (IsIso (necklaceHomCategoryIso.app K).hom)
 
 /-- **Dugger–Spivak Corollary 4.4, hom form.** The comparison of homs
-`E_K(a, b) ⟶ C[K](a, b)` is an isomorphism. -/
+`E_K(a, b) ⟶ C[K](a, b)` is an isomorphism. Only this colimit (hom) form of the corollary is
+proved; its description of the simplices by necklaces with flags of vertex sets is not
+formalized here. -/
 instance isIso_necklaceHomToRealized (a b : K _⦋0⦌) : IsIso (necklaceHomToRealized K a b) :=
   EndpointChain.homMap_isIso (necklaceHomCategoryIso.app K) a b
 
-/-- **Coherent homs are colimits over necklaces** (Dugger–Spivak Corollary 4.4). The coherent hom
-`C[K](a, b)` is the colimit of the coherent homs `C[T](α, ω)` over the necklaces
-`T ⟶ (K, a, b)`, with the legs induced by the necklaces.
-(DS Cor 4.4; called `isColimit_necklaceHomCocone` in the plan) -/
+/-- **Coherent homs are colimits over necklaces**, the colimit (hom) form of Dugger–Spivak
+Corollary 4.4. The coherent hom `C[K](a, b)` is the colimit of the coherent homs `C[T](α, ω)`
+over the necklaces `T ⟶ (K, a, b)`, with the legs induced by the necklaces. The corollary's
+description of the simplices by necklaces with flags of vertex sets is not formalized here.
+(the plan's `isColimit_necklaceHomCocone`) -/
 def isColimitNecklaceHomCocone (a b : K _⦋0⦌) : IsColimit (necklaceHomCocone K a b) :=
   have : IsIso ((colimit.isColimit (necklaceHomDiagram K a b)).desc (necklaceHomCocone K a b)) :=
     isIso_necklaceHomToRealized K a b

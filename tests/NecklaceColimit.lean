@@ -12,7 +12,8 @@ building the Book.
   and it is terminal.
 * The controls in `Δ[2]` (a design note by ochachacha on hub issue #1903): from `1` to `2` the
   terminal necklace is the face `[1, 2]`; from `2` to `1` there are no necklaces and the coherent
-  hom is empty.
+  hom is initial and empty; from `1` to `1` the terminal necklace is the point `[1, 1]`. Each
+  case goes through `isIso_necklaceHomToRealized_stdSimplex`.
 * The comparison is a natural isomorphism `𝓗 ≅ C`, and its inverse is adjunct to `K ⟶ N(𝓗_K)`.
 -/
 
@@ -97,21 +98,38 @@ example : (intervalNecklace.{u} (0 : Fin 3) 2 (by decide)).shape = bead 2 two_po
 example : IsEmpty (ShapedOver necklaceShape (⟨Δ[2], v 2, v 1⟩ : DoublyPointedSSet.{u})) :=
   isEmpty_necklace_stdSimplex (by decide)
 
+example :
+    IsInitial (realizedHom coherentRealization coherentRealizationVerticesIso (v.{u} 2) (v 1)) :=
+  isInitialRealizedHomStdSimplex (by decide)
+
 example (d : SimplexCategoryᵒᵖ) :
     IsEmpty ((realizedHom coherentRealization coherentRealizationVerticesIso (v.{u} 2) (v 1)).obj
       d) :=
   isEmpty_realizedHom_stdSimplex (by decide) d
 
--- In both cases the comparison of homs is an isomorphism.
+-- From `1` to `1`, the terminal necklace is the point `[1, 1]`.
+example : (intervalNecklace.{u} (1 : Fin 3) 1 le_rfl).shape = nil :=
+  rfl
+
+example : IsTerminal (intervalNecklace.{u} (1 : Fin 3) 1 le_rfl) :=
+  isTerminalIntervalNecklace 1 1 le_rfl
+
+-- In all three cases the comparison of homs is an isomorphism.
 example : IsIso (necklaceHomToRealized (Δ[2] : SSet.{u}) (v 1) (v 2)) :=
-  inferInstance
+  isIso_necklaceHomToRealized_stdSimplex (v 1) (v 2)
 
 example : IsIso (necklaceHomToRealized (Δ[2] : SSet.{u}) (v 2) (v 1)) :=
-  inferInstance
+  isIso_necklaceHomToRealized_stdSimplex (v 2) (v 1)
+
+example : IsIso (necklaceHomToRealized (Δ[2] : SSet.{u}) (v 1) (v 1)) :=
+  isIso_necklaceHomToRealized_stdSimplex (v 1) (v 1)
+
+example : IsIso (necklaceHomToRealized (Δ[2] : SSet.{u}) (v 1) (v 1)) :=
+  isIso_necklaceHomToRealized_of_isTerminal (isTerminalIntervalNecklace 1 1 le_rfl)
 
 -- `φ_{Δ[2]}` is an isomorphism of simplicial categories.
 example : IsIso (necklaceHomToCoherent (Δ[2] : SSet.{u})) :=
-  inferInstance
+  isIso_necklaceHomToCoherent_stdSimplex ⦋2⦌
 
 /-! ### The natural isomorphism -/
 
@@ -166,5 +184,20 @@ example (K : SSet.{u}) (a b : K _⦋0⦌) :
   rfl
 
 end
+
+#print axioms isIso_of_bijective_obj
+#print axioms ShapedOver.isTerminalMkOfMono
+#print axioms isTerminalIntervalNecklace
+#print axioms isEmpty_necklace_stdSimplex
+#print axioms isInitialRealizedHomStdSimplex
+#print axioms isEmpty_realizedHom_stdSimplex
+#print axioms isIso_necklaceHomToRealized_stdSimplex
+#print axioms isIso_necklaceHomToCoherent_stdSimplex
+#print axioms coherentToNecklaceHomCategory_comp_necklaceHomCategoryToCoherent
+#print axioms necklaceHomToRealized_comp_realizedToNecklaceHom
+#print axioms necklaceHomCategoryIso
+#print axioms isIso_necklaceHomToRealized
+#print axioms isColimitNecklaceHomCocone
+#print axioms necklaceNerveMap_comp_map_necklaceHomToCoherent
 
 end NecklaceColimitTests
