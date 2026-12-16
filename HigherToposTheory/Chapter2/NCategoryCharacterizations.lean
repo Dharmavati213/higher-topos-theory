@@ -1,7 +1,5 @@
 /-
-`boundaryOne_vertex_eq`, `boundaryOneFamily`, `boundaryEndpointSimplex`, `boundaryOne_is_endpoint`
-and `boundaryOneFamily_app_endpoint` are copied from, and `exists_cylinderExtension_of_innerAnodyne`
-adapts `exists_cylinderExtension_of_anodyne` in,
+`exists_cylinderExtension_of_innerAnodyne` adapts `exists_cylinderExtension_of_anodyne` in
 LeanFormalizations/Quasicategories/CylinderMappingFiberKan.lean at
 8ee304188d38b22d3972836a7a7f75c9c4a04c41.
 Copyright (c) 2026 The lean-formalizations contributors.
@@ -16,6 +14,7 @@ public import Mathlib.AlgebraicTopology.SimplicialSet.Skeleton
 import all HigherToposTheory.Chapter1.AugmentedOrdinalCuts
 import HigherToposTheory.Chapter1.SimplicialJoinDegreewise
 import all HigherToposTheory.Chapter2.NCategories
+import all LeanFormalizations.Quasicategories.CylinderMappingFiberKan
 import Mathlib.AlgebraicTopology.SimplicialSet.AnodyneExtensions.Inner.PushoutProduct
 
 /-!
@@ -71,6 +70,8 @@ invertible in `C`.
 
 open CategoryTheory Limits MonoidalCategory MonoidalClosed Opposite SSet
 open CartesianMonoidalCategory (fst snd lift)
+open LeanFormalizations.Quasicategories (boundaryOneFamily boundaryEndpointSimplex
+  boundaryOne_is_endpoint boundaryOneFamily_app_endpoint)
 open scoped Simplicial CategoryTheory.Prod
 
 universe u
@@ -170,12 +171,6 @@ private theorem skeleton_le_horn {m e : ℕ} (he : e < m) (i : Fin (m + 1)) :
   skeleton_le_of_forall fun _ hd x ↦ mem_horn_of_lt (by omega) i x
 
 /-! ### Proposition 2.3.4.7 -/
-
-/-- Composing the map classifying a simplex classifies its image. -/
-private theorem yonedaEquiv_symm_comp {K X : SSet.{u}} {d : ℕ} (x : K _⦋d⦌) (g : K ⟶ X) :
-    SSet.yonedaEquiv.symm x ≫ g = SSet.yonedaEquiv.symm (g.app _ x) := by
-  apply SSet.yonedaEquiv.injective
-  rw [SSet.yonedaEquiv_comp, Equiv.apply_symm_apply, Equiv.apply_symm_apply]
 
 /-- Maps of simplicial sets agreeing on the maps classifying all simplices are equal. -/
 private theorem hom_ext_of_yonedaEquiv_symm {K X : SSet.{u}} {f f' : K ⟶ X}
@@ -380,60 +375,6 @@ theorem isNCategory_functorSimplicialSet (h : IsNCategory n C) (X : SSet.{u}) :
 
 /-! ### Maps agreeing on an inner anodyne subcomplex -/
 
-/-- A simplex of `∂Δ¹` is constant. -/
-private theorem boundaryOne_vertex_eq {d : SimplexCategoryᵒᵖ}
-    (s : (∂Δ[1] : SSet.{u}).obj d) (j : Fin (d.unop.len + 1)) :
-    stdSimplex.asOrderHom s.1 j = stdSimplex.asOrderHom s.1 0 := by
-  rcases d with ⟨⟨n⟩⟩
-  change s.1 j = s.1 0
-  obtain ⟨i, hi⟩ := (mem_boundary_iff_notMem_range s.1).1 s.property
-  have hj : s.1 j ≠ i := fun h ↦ hi ⟨j, h⟩
-  have h₀ : s.1 0 ≠ i := fun h ↦ hi ⟨0, h⟩
-  fin_cases i <;> omega
-
-/-- The map `T × ∂Δ¹ ⟶ X` given by `f` on `T × {0}` and `g` on `T × {1}`. -/
-private def boundaryOneFamily {T X : SSet.{u}} (f g : T ⟶ X) :
-    T ⊗ (∂Δ[1] : SSet.{u}) ⟶ X where
-  app d := ↾fun z ↦ if (stdSimplex.asOrderHom z.2.1) 0 = 0 then f.app d z.1 else g.app d z.1
-  naturality {d e} k := by
-    apply ConcreteCategory.hom_ext
-    rintro ⟨a, s⟩
-    have hs : (stdSimplex.asOrderHom (((∂Δ[1] : SSet.{u}).map k s).1)) 0 =
-        (stdSimplex.asOrderHom s.1) 0 := boundaryOne_vertex_eq s _
-    change (if (stdSimplex.asOrderHom (((∂Δ[1] : SSet.{u}).map k s).1)) 0 = 0 then _ else _) =
-      X.map k (if (stdSimplex.asOrderHom s.1) 0 = 0 then _ else _)
-    rw [hs]
-    split
-    · exact ConcreteCategory.congr_hom (f.naturality k) a
-    · exact ConcreteCategory.congr_hom (g.naturality k) a
-
-/-- The constant simplex of `∂Δ¹` at the vertex `i`. -/
-private def boundaryEndpointSimplex {d : SimplexCategoryᵒᵖ} (i : Fin 2) :
-    (∂Δ[1] : SSet.{u}).obj d :=
-  ⟨(SSet.const (X := (Δ[1] : SSet.{u})) (stdSimplex.obj₀Equiv.symm i)).app d
-      (stdSimplex.objMk (OrderHom.const _ i)), by
-    rcases d with ⟨⟨n⟩⟩
-    exact (mem_boundary_iff_notMem_range _).2
-      ⟨if i = 0 then 1 else 0, by
-        rintro ⟨j, hj⟩
-        change i = (if i = 0 then 1 else 0) at hj
-        fin_cases i <;> contradiction⟩⟩
-
-private theorem boundaryOne_is_endpoint {d : SimplexCategoryᵒᵖ}
-    (s : (∂Δ[1] : SSet.{u}).obj d) :
-    s = boundaryEndpointSimplex ((stdSimplex.asOrderHom s.1) 0) := by
-  rcases d with ⟨⟨n⟩⟩
-  apply Subtype.ext
-  apply stdSimplex.ext
-  intro j
-  exact boundaryOne_vertex_eq s j
-
-private theorem boundaryOneFamily_app_endpoint {T X : SSet.{u}} (f g : T ⟶ X)
-    (i : Fin 2) {d : SimplexCategoryᵒᵖ} (a : T.obj d) :
-    (boundaryOneFamily f g).app d (a, boundaryEndpointSimplex i) =
-      (if i = 0 then f else g).app d a := by
-  fin_cases i <;> rfl
-
 /-- A cylinder on the source of an inner anodyne map `i : A ⟶ B` extends into an ∞-category with
 prescribed ends on `B`: the pushout-product of `i` with `∂Δ¹ ⊆ Δ¹` is inner anodyne (HTT
 Corollary 2.3.2.4). -/
@@ -619,10 +560,10 @@ private theorem horn_ι_comp_eq_of_δ {k : ℕ} {i : Fin (k + 3)} {G G' : Δ[k +
 
 /-- HTT Proposition 2.3.4.9, converse, condition (1). If inner horns of dimension `k + 2` have
 unique fillers, `(k + 1)`-simplices homotopic relative to their boundary are equal. As in the
-source, the prism `Δ^{k+1} × Δ¹` is cut into the `(k + 2)`-simplices `σᵢ`, here `Σ i`. Writing
-`θ j` for the diagonal on which the vertices `< j` lie at `0`, the faces `i` and `i + 1` of `Σ i`
+source, the prism `Δ^{k+1} × Δ¹` is cut into the `(k + 2)`-simplices `σᵢ`, here `S i`. Writing
+`θ j` for the diagonal on which the vertices `< j` lie at `0`, the faces `i` and `i + 1` of `S i`
 are `θ i` and `θ (i + 1)`, and its other faces lie over `∂Δ^{k+1}`, where the homotopy is
-constant. Comparing `Σ i` with a degenerate simplex on the horn `Λ_{i+1}` (for `i ≤ k`) or `Λ_i`
+constant. Comparing `S i` with a degenerate simplex on the horn `Λ_{i+1}` (for `i ≤ k`) or `Λ_i`
 (for `i ≥ 1`) gives `θ i = θ (i + 1)`. -/
 private theorem eq_of_relBoundaryCylinder {k : ℕ}
     (H : ∀ (i : Fin (k + 3)), 0 < i → i < Fin.last (k + 2) → ∀ g g' : Δ[k + 2] ⟶ C,

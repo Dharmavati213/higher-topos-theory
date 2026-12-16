@@ -32,7 +32,11 @@ example : ¬ ∀ (K : SSet.{u}) (f f' : K ⟶ coherentIso.{u}), IsHomotopicRelSk
   fun H ↦ not_isNCategory_zero_coherentIso
     ((isNCategory_iff_forall_isHomotopicRelSkeleton (by norm_num)).2 H)
 
--- For `n = -1` the skeleta are empty, so in a `(−1)`-category any two maps are equal.
+-- For `n = -1` both skeleta in `IsHomotopicRelSkeleton (-1)` are empty.
+example (K : SSet.{u}) : K.skeleton ((-1 : ℤ) + 1).toNat = ⊥ := by simp
+example (K : SSet.{u}) : K.skeleton (-1 : ℤ).toNat = ⊥ := by simp
+
+-- In a `(−1)`-category any two maps are equal, as no simplex has dimension at most `-1`.
 example {C : SSet.{u}} (h : IsNCategory (-1) C) {K : SSet.{u}} (f f' : K ⟶ C) : f = f' :=
   h.hom_ext_of_le fun d hd ↦ absurd hd (by omega)
 
