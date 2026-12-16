@@ -31,10 +31,6 @@ noncomputable section
 abbrev edgeShape : PUnit.{u + 1} → DoublyPointedSSet.{u} :=
   fun _ ↦ ⟨Δ[1], stdSimplex.obj₀Equiv.symm 0, stdSimplex.obj₀Equiv.symm 1⟩
 
-/-- The intervals `Iⁿ` as a family of shapes. -/
-abbrev intervalShape : ULift.{u} ℕ → DoublyPointedSSet.{u} :=
-  fun n ↦ rightMappingInterval n.down
-
 -- The shaped categories are small.
 example (B : DoublyPointedSSet.{u}) : Type u := ShapedOver edgeShape B
 
@@ -70,11 +66,10 @@ example : IsWeaklyContractible (nerve (ShapedOver edgeShape.{u}
   isWeaklyContractible_nerve_of_isTerminal
     (ShapedOver.isTerminalMk (real := edgeShape) (a := PUnit.unit) (𝟙 _))
 
--- Over `Iⁿ`, the identity is a terminal shaped object of the interval family.
-theorem isWeaklyContractible_nerve_intervalShape (n : ℕ) :
+-- Over `Iⁿ`, the identity is a terminal shaped object of the library's interval family.
+example (n : ℕ) :
     IsWeaklyContractible (nerve (ShapedOver intervalShape.{u} (rightMappingInterval n))) :=
-  isWeaklyContractible_nerve_of_isTerminal
-    (ShapedOver.isTerminalMk (real := intervalShape) (a := ULift.up n) (𝟙 _))
+  isWeaklyContractible_nerve_shapedOver_intervalShape_rightMappingInterval n
 
 /-! ### Functoriality in the base -/
 
@@ -240,7 +235,7 @@ theorem simplicialGeometricWeakEquivalences_edge :
     simplicialGeometricWeakEquivalences
       (nerveMap (necklaceRightProjection intervalShape.{u} Δ[1] v₀ v₁)) :=
   simplicialGeometricWeakEquivalences_nerveMap_necklaceRightProjection _ _ _ _
-    isWeaklyContractible_nerve_intervalShape
+    isWeaklyContractible_nerve_shapedOver_intervalShape_rightMappingInterval
 
 -- The base is weakly contractible, so the Grothendieck model is weakly contractible.
 example : IsWeaklyContractible (nerve (NecklaceRightMapping intervalShape.{u} Δ[1] v₀ v₁)) :=
@@ -256,7 +251,7 @@ example (S : SSet.{u}) (s t : S _⦋0⦌) :
     simplicialGeometricWeakEquivalences
       (nerveMap (necklaceRightProjection intervalShape.{u} S s t)) :=
   simplicialGeometricWeakEquivalences_nerveMap_necklaceRightProjection _ _ _ _
-    isWeaklyContractible_nerve_intervalShape
+    isWeaklyContractible_nerve_shapedOver_intervalShape_rightMappingInterval
 
 /-! ### The contractibility of `Qⁿ` -/
 
