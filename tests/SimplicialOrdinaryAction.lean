@@ -126,10 +126,5 @@ example (G : EnrichedFunctor SSet.{0} Bool Bool) :
   ⟨precomp_geometricEquivalence_iff F G collapse_geometricEquivalence,
     postcomp_geometricEquivalence_iff G F collapse_geometricEquivalence⟩
 
-#print axioms HigherToposTheory.localizedSimplexProduct_apply
-#print axioms HigherToposTheory.SimplicialFunctor.localizedHomEquiv_comp
-#print axioms HigherToposTheory.SimplicialFunctor.isEssentiallySurjective_iff
-#print axioms HigherToposTheory.SimplicialFunctor.IsFullyFaithful.isEquivalence_iff
-
 end
 end SimplicialOrdinaryActionTests

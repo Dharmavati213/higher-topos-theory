@@ -81,15 +81,5 @@ example {X : SSet.{u}} (a b : X _⦋0⦌) (g : Δ[2] ⟶ rightMappingSpace a b) 
       Quasicategories.rightMappingWeight.map (SimplexCategory.δ 1) ≫ rightMappingMarkedMap a b g :=
   rightMappingMarkedMap_restrict a b (SimplexCategory.δ 1) g
 
-#print axioms rightMappingSpaceHomEquiv_naturality
-#print axioms rightMappingSpaceMap_homEquiv
-#print axioms rightMappingSpaceIso_probe
-#print axioms rightMappingSpaceIso_naturality
-#print axioms rightMappingMarkedMap_source
-#print axioms rightMappingMarkedMap_target
-#print axioms rightMappingMarkedMap_restrict
-#print axioms rightMappingComparison_generator
-#print axioms rightMappingComparison_naturality
-
 end RightMappingTests
 end

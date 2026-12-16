@@ -1,5 +1,4 @@
 import HigherToposTheory
-import Mathlib.Tactic.NormNum
 
 open Convexity HigherToposTheory.MonotoneCoupling
 
@@ -53,10 +52,6 @@ example (w : (Fin 3 × Fin 2) →₀ ℝ) (hw : 0 ≤ w)
   rw [(orderedCoupling_iff s t w).1 ⟨hw, hc, hs, ht⟩]
   norm_num [coupling_weights, weight, prefixSum, Finset.sum_filter, Fin.sum_univ_two,
     Fin.sum_univ_three, s, t, Finsupp.single_apply, min_def]
-
-#print axioms HigherToposTheory.MonotoneCoupling.rectangle_eq_min
-#print axioms HigherToposTheory.MonotoneCoupling.eq_coupling
-#print axioms HigherToposTheory.MonotoneCoupling.existsUnique_coupling
 
 end
 end MonotoneCouplingTests

@@ -235,7 +235,4 @@ example {A B : SSet.{u}} (G : A ⟶ B) (κ : Cardinal.{v}) :
         IsKappaFiltered (pullback G p).op κ :=
   Iff.rfl
 
-#print axioms HigherToposTheory.isKappaFiltered_of_isFinal
-#print axioms HigherToposTheory.isKappaFiltered_of_isHFinal
-
 end FilteredTests

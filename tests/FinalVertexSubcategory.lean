@@ -99,13 +99,4 @@ example : KanComplex (fullSubcategoryPullback (Δ[1] : SSet.{u}) (stronglyFinal 
       (terminal.from (fullSubcategoryPullback (Δ[1] : SSet.{u}) (stronglyFinal _))) :=
   fullSubcategoryPullback_stronglyFinal_contractibleKan ⟨_, stronglyFinal_one⟩
 
-#print axioms HigherToposTheory.stronglyFinal_iff_isFinal
-#print axioms HigherToposTheory.fullSubcategory_stronglyFinal
-#print axioms HigherToposTheory.fullSubcategory_stronglyFinal_eq_bot_iff
-#print axioms HigherToposTheory.fullSubcategory_stronglyFinal_contractibleKan
-#print axioms HigherToposTheory.fullSubcategory_stronglyFinal_eq_bot_or_contractibleKan
-#print axioms HigherToposTheory.isEmpty_fullSubcategoryPullback_stronglyFinal_iff
-#print axioms HigherToposTheory.fullSubcategoryPullback_stronglyFinal_contractibleKan
-#print axioms HigherToposTheory.fullSubcategoryPullback_stronglyFinal_isEmpty_or_contractibleKan
-
 end FinalVertexSubcategoryTests

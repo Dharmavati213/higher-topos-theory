@@ -1,6 +1,5 @@
 import HigherToposTheory
 import LeanFormalizations.Quasicategories.RightMappingSpaces
-import Mathlib.AlgebraicTopology.SimplicialSet.HornColimits
 
 open CategoryTheory HigherToposTheory SSet Opposite
 open LeanFormalizations.Quasicategories.RightMappingComparison
@@ -72,10 +71,6 @@ private theorem collapse_not_fullyFaithful : ¬ SimplicialMap.IsFullyFaithful co
 example : ¬ LeanFormalizations.Quasicategories.EnrichedEquivalence.IsEquivalence
     (simplicialGeometricHomotopyFunctor (coherentRealization.map collapse)) :=
   fun h ↦ collapse_not_fullyFaithful ((SimplicialMap.isGeometricEquivalence_iff collapse).1 h).1
-
-#print axioms HigherToposTheory.SimplicialMap.isFullyFaithful_iff
-#print axioms HigherToposTheory.localizedCoherentHomEquiv_naturality
-#print axioms HigherToposTheory.SimplicialMap.IsFullyFaithful.isEquivalence_iff
 
 end
 end CoherentHomsTests

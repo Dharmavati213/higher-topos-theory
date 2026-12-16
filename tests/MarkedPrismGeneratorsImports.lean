@@ -104,14 +104,3 @@ example : relativeMarkedPrismInclusions.{u} ≤ markedAnodyne :=
 end
 
 end MarkedPrismGeneratorsImportTests
-
-#print axioms HigherToposTheory.MarkedSSet.weakSaturation_relativeMarkedPrismInclusions
-#print axioms HigherToposTheory.MarkedSSet.weakSaturation_lastHornGenerators_le
-#print axioms
-  HigherToposTheory.MarkedSSet.weakSaturation_markedPrismInclusions_le_innerAndLastHornSaturation
-#print axioms
-  HigherToposTheory.MarkedSSet.relativeMarkedPrismInclusions_le_innerAndLastHornSaturation
-#print axioms HigherToposTheory.MarkedSSet.relativeMarkedPrismInclusions_le_markedAnodyne
-#print axioms HigherToposTheory.MarkedSSet.lastHornInclusionZeroRetract
-#print axioms HigherToposTheory.MarkedSSet.lastHornPrismRetract
-#print axioms HigherToposTheory.MarkedSSet.markedPrismInclusionIso

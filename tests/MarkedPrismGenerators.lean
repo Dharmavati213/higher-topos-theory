@@ -181,7 +181,3 @@ example {B : SSet.{u}} (A : B.Subcomplex) :
 end
 
 end MarkedPrismGeneratorsTests
-
-#print axioms MarkedPrismGeneratorsTests.finalEdge_one_mem_horn
-#print axioms MarkedPrismGeneratorsTests.not_isPushout_markedPrism_flat_zero
-#print axioms HigherToposTheory.MarkedSSet.markedPrismInclusions_le_markedAnodyne

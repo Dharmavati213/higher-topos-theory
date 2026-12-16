@@ -99,8 +99,5 @@ example : (pathComponentFunctor F).map (loop (0, 1)) = loop (1, 0) ∧
   rw [j.somePath.source, j.somePath.target] at e
   exact (by decide : ((0, 1) : square) ≠ (1, 0)) e
 
-#print axioms HigherToposTheory.TopologicalCategory.isGeometricEquivalence_iff
-#print axioms HigherToposTheory.TopologicalCategory.pathComponentFunctor_geometric_map
-
 end
 end TopologicalEquivalenceCriterionTests

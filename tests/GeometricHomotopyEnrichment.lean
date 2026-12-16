@@ -48,9 +48,4 @@ example (Y : CompactlyGeneratedWeakHausdorff.{0}) :
   induction z with
   | mk z => exact Fin.elim0 z.1
 
-#print axioms HigherToposTheory.cgTensor_components_bijective
-#print axioms HigherToposTheory.cgTensor_homotopyGroup_bijective
-#print axioms HigherToposTheory.cgWeakEquivalences_tensor
-#print axioms HigherToposTheory.isIso_geometricHomotopyFunctor_map
-
 end GeometricHomotopyEnrichmentTests

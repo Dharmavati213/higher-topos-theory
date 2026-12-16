@@ -53,8 +53,3 @@ example {X Y S T : SSet.{0}} (p : X ⟶ S) (q : Y ⟶ T)
   rfl
 
 end
-
-#print axioms relativeFirstFiberConeMap_eq
-#print axioms relativeFirstFiberBaseChange_label
-#print axioms relativeFirstFiberBaseChange_apex
-#print axioms coherentRelativeFirstFiber_naturality

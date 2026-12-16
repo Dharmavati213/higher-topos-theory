@@ -94,11 +94,4 @@ example : KanComplex (fullSubcategoryPullback (Δ[1] : SSet.{u}) (hFinal _)) ∧
   (fullSubcategoryPullback_hFinal_isEmpty_or_contractibleKan _).resolve_left
     fun h ↦ (isEmpty_fullSubcategoryPullback_hFinal_iff _).1 h ⟨_, hFinal_one⟩
 
-#print axioms HigherToposTheory.hFinal_eq_stronglyFinal
-#print axioms HigherToposTheory.fullSubcategory_hFinal
-#print axioms HigherToposTheory.fullSubcategory_hFinal_eq_bot_iff
-#print axioms HigherToposTheory.fullSubcategory_hFinal_eq_bot_or_contractibleKan
-#print axioms HigherToposTheory.isEmpty_fullSubcategoryPullback_hFinal_iff
-#print axioms HigherToposTheory.fullSubcategoryPullback_hFinal_isEmpty_or_contractibleKan
-
 end HFinalVertexSubcategoryTests

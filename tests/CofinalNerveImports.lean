@@ -32,7 +32,3 @@ example (K : SSet.{u}) : ∃ f : nerve (CategoryOfSimplices K) ⟶ K, IsCofinal 
   ⟨_, isCofinal_categoryOfSimplicesLastVertex K⟩
 
 end CofinalNerveImportTests
-
-#print axioms HigherToposTheory.isCofinal_categoryOfSimplicesLastVertex_stdSimplex
-#print axioms HigherToposTheory.isCofinal_categoryOfSimplicesLastVertex
-#print axioms HigherToposTheory.exists_isCofinal_nerve

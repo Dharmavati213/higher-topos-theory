@@ -54,10 +54,3 @@ example {K' K C : SSet.{u}} [C.Quasicategory] {v : K' ⟶ K} (hv : IsCofinal v) 
   hv.isHInitial_simplicialUndercategoryRestrict_iff p c
 
 end CofinalUndercategoryEquivalenceImportTests
-
-/-! ### Axiom audit -/
-
--- HTT Proposition 4.1.1.8, (1) ⇒ (2), for Definition 1.1.5.14.
-#print axioms IsCofinal.isCategoricalEquivalence_simplicialUndercategoryRestrict
--- HTT Proposition 4.1.1.8, (1) ⇒ (3), for the dual of Definition 1.2.12.1.
-#print axioms IsCofinal.isHInitial_simplicialUndercategoryRestrict_iff

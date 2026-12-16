@@ -88,7 +88,4 @@ example : ¬ ∀ x : (Δ[1] : SSet.{u}) _⦋0⦌,
   obtain ⟨l⟩ := (((trivialKanFibrations_iff _).mp (h (vertex 1)) 0).sq_hasLift sq).exists_lift
   exact noDescendingVertex (yonedaEquiv (l.l ≫ (rightMappingSpaceIso _ _).hom))
 
-#print axioms HigherToposTheory.trivialKanFibrations_simplicialOvercategoryProjection_iff_rightMappingSpace
-#print axioms HigherToposTheory.isFinal_iff_trivialKanFibrations_simplicialOvercategoryProjection
-
 end StrongFinalityTests

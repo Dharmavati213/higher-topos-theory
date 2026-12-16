@@ -78,9 +78,5 @@ example : ¬ SimplicialFunctor.IsFullyFaithful collapse := by
   exact (by decide : ¬ (1 : Fin 2) ≤ 0)
     (SimplicialThickening.Path.le (show SimplicialThickening.Path (1 : Fin 2) 0 from s.obj 0))
 
-#print axioms HigherToposTheory.realizationComponentEquiv
-#print axioms HigherToposTheory.SimplicialFunctor.isFullyFaithful_iff
-#print axioms HigherToposTheory.SimplicialFunctor.IsFullyFaithful.bijective_mapπ₀
-
 end
 end SimplicialGeometricComponentsTests

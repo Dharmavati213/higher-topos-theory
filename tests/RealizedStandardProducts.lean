@@ -1,5 +1,4 @@
 import HigherToposTheory
-import Mathlib.Tactic.NormNum
 
 open CategoryTheory MonoidalCategory SSet Simplicial Convexity HigherToposTheory
 open CartesianMonoidalCategory (prodComparison fst snd)
@@ -45,10 +44,6 @@ example (x : (Δ[1] ⊗ Δ[1] : SSet.{u}) _⦋2⦌)
   congr 1
   simp only [midpoint, StdSimplex.map_duple]
   rfl
-
-#print axioms HigherToposTheory.compactSpace_realization
-#print axioms HigherToposTheory.isIso_prodComparison_stdSimplex
-#print axioms HigherToposTheory.realizedStandardProductHomeo_apply
 
 end
 end RealizedStandardProductsTests

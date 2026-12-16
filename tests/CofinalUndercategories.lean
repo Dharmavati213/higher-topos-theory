@@ -115,7 +115,4 @@ example {K' K C : SSet.{u}} [C.Quasicategory] {v : K' ⟶ K} (hv : IsCofinal v) 
     IsColimitCocone p c ↔ IsColimitCocone (v ≫ p) ((joinExtensionsRestrict v p).app _ c) :=
   ((isCofinal_iff_isRightCofinal v).1 hv).isColimitCocone_iff p c
 
-#print axioms HigherToposTheory.IsCofinal.categoricalEquivalences_simplicialUndercategoryRestrict
-#print axioms HigherToposTheory.IsCofinal.isCategoricalEquivalence_simplicialUndercategoryRestrict
-
 end CofinalUndercategoriesTests

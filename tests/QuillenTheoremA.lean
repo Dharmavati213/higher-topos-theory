@@ -83,17 +83,5 @@ example {C D : Type u} [Category.{u} C] [Category.{u} D] (F : C ⥤ D)
     simplicialGeometricWeakEquivalences (nerveMap F) :=
   simplicialGeometricWeakEquivalences_nerveMap_of_isWeaklyContractible F h
 
-#print axioms HigherToposTheory.IsWeaklyContractible
-#print axioms HigherToposTheory.isWeaklyContractible_iff_isIso_toKanHomotopyCategory_map
-#print axioms HigherToposTheory.isWeaklyContractible_iff_shared
-#print axioms HigherToposTheory.isWeaklyContractible_iff_of_simplicialGeometricWeakEquivalences
-#print axioms HigherToposTheory.isWeaklyContractible_iff_of_iso
-#print axioms HigherToposTheory.isCofinal_iff_isWeaklyContractible_pullback
-#print axioms HigherToposTheory.isLeftCofinal_iff_isWeaklyContractible_pullback
-#print axioms HigherToposTheory.simplicialGeometricWeakEquivalences_of_trivialKanFibrations
-#print axioms HigherToposTheory.simplicialGeometricWeakEquivalences_of_isRightAnodyne
-#print axioms HigherToposTheory.simplicialGeometricWeakEquivalences_of_isCofinal
-#print axioms HigherToposTheory.simplicialGeometricWeakEquivalences_nerveMap_of_isWeaklyContractible
-
 end
 end QuillenTheoremATests

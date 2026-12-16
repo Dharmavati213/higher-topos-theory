@@ -285,7 +285,3 @@ end Main
 
 end
 end RightMappingComparisonSquareTests
-
-#print axioms RightMappingComparisonSquareTests.necklaceStrictFiber_isWeaklyContractible
-#print axioms RightMappingComparisonSquareTests.necklaceStrictFiber_isWeaklyContractible_nil
-#print axioms RightMappingComparisonSquareTests.necklaceStrictFiber_isWeaklyContractible_bead_one

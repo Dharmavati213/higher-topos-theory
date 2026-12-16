@@ -92,12 +92,5 @@ example : Function.Injective actualVia := by
     exact (mem_comp _ _ _).mpr (Or.inl (edge _).right)
   simpa [via, botN] using hm
 
-#print axioms HigherToposTheory.EndpointChain.realizationIso
-#print axioms HigherToposTheory.EndpointChain.endpoint_vertex
-#print axioms HigherToposTheory.EndpointChain.homIso
-#print axioms HigherToposTheory.EndpointChain.homIso_hom_unit
-#print axioms HigherToposTheory.EndpointChain.homIso_hom_join
-#print axioms HigherToposTheory.EndpointChain.isInitial_of_not_le
-
 end
 end CoherentPosetHomTests

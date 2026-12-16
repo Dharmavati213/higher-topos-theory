@@ -74,12 +74,3 @@ example (S : SSet.{u}) :
 end
 
 end CoherentNerveUnitEquivalenceImportTests
-
-#print axioms HigherToposTheory.GeometricFunctorInvariance.isEquivalence_id
-#print axioms HigherToposTheory.GeometricFunctorInvariance.isEquivalence_of_comp_right
-#print axioms HigherToposTheory.TopologicalCategory.isGeometricEquivalence_id
-#print axioms HigherToposTheory.TopologicalCategory.isGeometricEquivalence_of_comp_right
-#print axioms HigherToposTheory.topologicalCoherentRealizationUnit_isCategoricalEquivalence
-#print axioms
-  HigherToposTheory.topologicalCoherentRealizationUnit_quasicategory_isCategoricalEquivalence
-#print axioms HigherToposTheory.SimplicialMap.exists_isCategoricalEquivalence_quasicategory

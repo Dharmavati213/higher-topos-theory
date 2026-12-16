@@ -144,9 +144,3 @@ theorem not_isCategoricalEquivalence_boundary_one :
   exact absurd (eq_of_hom_boundary_one φ) (by decide)
 
 end CategoricalEquivalenceClosureTests
-
-/-! ### Axiom audit -/
-
-#print axioms HigherToposTheory.le_of_hom_homotopyCategory_stdSimplex
-#print axioms HigherToposTheory.SimplicialMap.not_isCategoricalEquivalence_stdSimplex_δ_one
-#print axioms HigherToposTheory.SimplicialMap.not_isCategoricalEquivalence_stdSimplex_one_toPoint

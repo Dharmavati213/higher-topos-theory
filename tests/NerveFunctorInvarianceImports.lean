@@ -87,13 +87,3 @@ example {C D : SmallSimplicialCategory.{u}} (F : C ⟶ D) :
 end
 
 end NerveFunctorInvarianceImportTests
-
-#print axioms HigherToposTheory.SimplicialMap.isFullyFaithful_iff_topological
-#print axioms HigherToposTheory.SimplicialMap.isEssentiallySurjective_iff_topological
-#print axioms HigherToposTheory.SimplicialFunctor.isFullyFaithful_iff_coherentNerve
-#print axioms HigherToposTheory.SimplicialFunctor.isEssentiallySurjective_iff_coherentNerve
-#print axioms HigherToposTheory.SimplicialFunctor.isGeometricEquivalence_iff_coherentNerve
-#print axioms HigherToposTheory.SimplicialMap.isCategoricalEquivalence_iff_coherentNerveAdjunct
-#print axioms HigherToposTheory.TopologicalCategory.isFullyFaithful_iff_topologicalNerve
-#print axioms HigherToposTheory.TopologicalCategory.isEssentiallySurjective_iff_topologicalNerve
-#print axioms HigherToposTheory.TopologicalCategory.isGeometricEquivalence_iff_topologicalNerve

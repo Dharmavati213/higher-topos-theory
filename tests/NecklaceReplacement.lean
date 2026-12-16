@@ -326,11 +326,3 @@ end Proposition
 end
 
 end NecklaceReplacementTests
-
-#print axioms HigherToposTheory.simplicialGeometricWeakEquivalences_nerveMap_necklaceRightForget
-#print axioms
-  HigherToposTheory.simplicialGeometricWeakEquivalences_nerveMap_necklaceRightForget_intervalShape
-#print axioms
-  HigherToposTheory.simplicialGeometricWeakEquivalences_nerveMap_necklaceRightForget_intervalShape'
-#print axioms
-  HigherToposTheory.simplicialGeometricWeakEquivalences_nerveMap_necklaceRightForget_necklaceShape

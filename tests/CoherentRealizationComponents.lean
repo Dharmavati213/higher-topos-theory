@@ -1,5 +1,4 @@
 import HigherToposTheory
-import Mathlib.CategoryTheory.CodiscreteCategory
 
 open CategoryTheory Limits HigherToposTheory Opposite SSet
 open LeanFormalizations.Quasicategories.SimplicialComponents
@@ -61,10 +60,6 @@ example (i : Fin 2) :
     (coherentRealizationComponentsIso.hom.app I).toFunctor.obj
       (of.{0} (coherentRealizationObjectsIso.inv.app I (v i))) = HomotopyCategory.mk (v i) :=
   coherentRealizationComponentsIso_vertex _
-
-#print axioms HigherToposTheory.componentCoforkIsColimit
-#print axioms HigherToposTheory.coherentRealizationComponentsIso
-#print axioms HigherToposTheory.coherentRealization_isEssentiallySurjective_iff
 
 end
 end CoherentComponentsTests

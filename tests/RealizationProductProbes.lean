@@ -41,9 +41,5 @@ example (p q : ℕ) (a : |(Δ[p] : SSet.{u})|) (b : |(Δ[q] : SSet.{u})|) :
   rw [realizationProductEquiv_apply, ← realizedStandardProductHomeo_apply,
     Homeomorph.apply_symm_apply]
 
-#print axioms HigherToposTheory.isIso_prodComparison_stdSimplex_left
-#print axioms HigherToposTheory.bijective_prodComparison_probe
-#print axioms HigherToposTheory.existsUnique_realizationProduct_probe
-
 end
 end RealizationProductProbesTests

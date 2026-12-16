@@ -185,19 +185,4 @@ example (K : SSet.{u}) (a b : K _⦋0⦌) :
 
 end
 
-#print axioms isIso_of_bijective_obj
-#print axioms ShapedOver.isTerminalMkOfMono
-#print axioms isTerminalIntervalNecklace
-#print axioms isEmpty_necklace_stdSimplex
-#print axioms isInitialRealizedHomStdSimplex
-#print axioms isEmpty_realizedHom_stdSimplex
-#print axioms isIso_necklaceHomToRealized_stdSimplex
-#print axioms isIso_necklaceHomToCoherent_stdSimplex
-#print axioms coherentToNecklaceHomCategory_comp_necklaceHomCategoryToCoherent
-#print axioms necklaceHomToRealized_comp_realizedToNecklaceHom
-#print axioms necklaceHomCategoryIso
-#print axioms isIso_necklaceHomToRealized
-#print axioms isColimitNecklaceHomCocone
-#print axioms necklaceNerveMap_comp_map_necklaceHomToCoherent
-
 end NecklaceColimitTests

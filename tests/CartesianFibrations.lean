@@ -171,31 +171,7 @@ example : ∃ (A B : SSet.{0}) (p : A ⟶ B), InnerFibration p ∧ ¬ B.Quasicat
   rw [← isPCartesianEdge_iff_shared] at hg hh ⊢
   exact (isPCartesianEdge_first_iff_long_of_isPCartesianEdge_last p s hg).2 hh
 
-#print axioms isCartesianEdge_of_isIso
-#print axioms isCartesianEdge_of_isPullback
-#print axioms isCartesianEdge_comp
-#print axioms isCartesianEdge_of_isCartesianEdge_comp
-#print axioms isPCartesianEdge_iff_isCartesianEdge_comp
-#print axioms isCartesianEdge_iff_hasLift_lastOuterHorn
-#print axioms isCartesianEdge_iff_isIso_homMk_of_isTerminal
-#print axioms isIso_homMk_iff_isPCartesianEdge_and_isIso_homMk_map
-#print axioms isPCartesianEdge_const
-#print axioms isPCartesianEdge_id
-#print axioms isPCartesianEdge_first_iff_long_of_isPCartesianEdge_last
-#print axioms IsCartesianFibration
-#print axioms IsCocartesianFibration
-#print axioms isCartesianFibration_iff_shared
-#print axioms isCocartesianFibration_iff_shared
-#print axioms IsCartesianFibration.innerFibration
-#print axioms isCartesianFibration_of_isIso
-#print axioms isCartesianFibration_of_isPullback
-#print axioms isCartesianFibration_comp
-#print axioms isRightFibration_iff_isCartesianFibration_and_isCartesianEdge
-#print axioms isRightFibration_iff_isCartesianFibration_and_kanComplex_fiber
-#print axioms isCartesianFibration_tfae
-
 end
-
 
 /-! Orientation regressions for Definition 2.4.2.1: with the source and target
 conventions swapped, each of these maps would be accepted. -/

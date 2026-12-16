@@ -156,18 +156,6 @@ example (n : ℕ) (h : ∀ (S : SSet.{u}) [S.Quasicategory] (x y : S _⦋0⦌),
     (isFinal_of_rightAnodyneExtensions_point
       ((isRightAnodyne_iff_rightAnodyneExtensions _).1 (isRightAnodyne_const_stdSimplex_last n))) h
 
-#print axioms nonempty_isTerminal_toSimplicialGeometricHomotopyCategory_obj_iff
-#print axioms isHFinal_iff_weakEquivalence
-#print axioms SimplicialMap.isHFinal_iff_weakEquivalence
-#print axioms simplicialGeometricWeakEquivalences_toPoint_iff_trivialKanFibrations
-#print axioms simplicialGeometricWeakEquivalences_realizedHom_toPoint_iff
-#print axioms simplicialGeometricWeakEquivalences_rightMappingComparison_iff
-#print axioms SimplicialMap.isHFinal_iff_isFinal_of_rightMappingComparison
-#print axioms SimplicialMap.isHFinal_iff_isFinal_of_fiberToStraightening
-#print axioms isFinal_of_rightAnodyneExtensions_point
-#print axioms SimplicialMap.isHFinal_of_isFinal_of_rightMappingComparison
-#print axioms SimplicialMap.isHFinal_of_isFinal_of_fiberToStraightening
-
 end
 
 end HFinalContractibilityTests

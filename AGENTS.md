@@ -52,12 +52,22 @@ for claims, independent review and integration.
 
 ## Verify reuse
 
-For dependency changes, test the actual imports in a clean checkout with
-pinned revisions and a committed Lake manifest. For API migrations, check
-representative callers through `import HigherToposTheory` before and after
-the change. Run the [Book checks](README.md#build) and audit axioms.
+For dependency changes, test the actual imports in a clean checkout with pinned
+revisions and a committed Lake manifest. For API migrations, check
+representative callers through `import HigherToposTheory` before and after the
+change. Run the [Book checks](README.md#build). The default build includes the
+tests and the axiom audit.
 
 In the PR, distinguish direct imports, proved comparisons, adapted code and
 mathematical references. Count a ledger item only when the full statement
 checks in the Book. Link shared blockers and completed migrations
 back to the tracker.
+
+## Write tests
+
+Put each test in `tests/<Name>.lean`. The default build picks it up as
+`tests.<Name>` and checks it with warnings fatal. Test what the library build
+does not already show: concrete instances showing that hypotheses can be met,
+counterexamples, and what a `module` import exposes. Do not restate a theorem's
+type as an `example` that only applies the theorem, and do not add `#print
+axioms`, because `tests/AxiomAudit.lean` checks axioms automatically.

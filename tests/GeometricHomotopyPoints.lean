@@ -46,9 +46,4 @@ example {X Y : CompactlyGeneratedWeakHausdorff.{u}} (f : X ⟶ Y)
       geometricUnitHomEquiv X c ≫ toGeometricHomotopyCategory.map f :=
   localizedPointEquiv_naturality _ f c
 
-#print axioms HigherToposTheory.localizedPoint_eq_iff
-#print axioms HigherToposTheory.localizedPointEquiv
-#print axioms HigherToposTheory.localizedPointEquiv_naturality
-#print axioms HigherToposTheory.geometricUnitHomEquiv_apply
-
 end GeometricHomotopyPointsTests

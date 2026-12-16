@@ -10,8 +10,7 @@ the Book.
 
 The module alone supplies the Book colimits and limits, the predicates of Definition 1.2.12.1 and
 its dual, the comparisons for a quasicategory and the restated results. This file is itself a
-module, so it sees only what the module exports. The axiom audit lists each theorem credited in
-the ledger by this unit.
+module, so it sees only what the module exports.
 -/
 
 open CategoryTheory Limits Opposite SSet HigherToposTheory
@@ -132,25 +131,3 @@ example {K T C : SSet.{u}} [C.Quasicategory] (q : T ⟶ C)
   isHInitial_iff_isHInitial_comp_projection q f h
 
 end InfinityColimitComparisonImportTests
-
-/-! ### Axiom audit -/
-
--- HTT Definition 1.2.13.4.
-#print axioms isInfinityColimit_iff_isHInitial
-#print axioms isInfinityLimit_iff_isHFinal
-#print axioms IsInfinityColimit.isHInitial
-#print axioms IsInfinityLimit.isHFinal
--- HTT Remark 1.2.13.5.
-#print axioms isColimitDiagram_iff_isHInitial
-#print axioms isLimitDiagram_iff_isHFinal
-#print axioms hInitial_simplicialUndercategory
-#print axioms fullSubcategory_hInitial_simplicialUndercategory_eq_bot_iff
-#print axioms fullSubcategory_hInitial_simplicialUndercategory_eq_bot_or_contractibleKan
-#print axioms fullSubcategoryPullback_hInitial_simplicialUndercategory_isEmpty_or_contractibleKan
--- HTT Remark 1.2.13.7.
-#print axioms isHInitial_of_fullSubcategory
-#print axioms exists_isHInitial_of_fullSubcategory
--- HTT Proposition 1.2.13.8.
-#print axioms exists_isHInitial_of_exists_isHInitial_postcomp
-#print axioms isHInitial_iff_isHInitial_postcomp
-#print axioms isHInitial_iff_isHInitial_comp_projection

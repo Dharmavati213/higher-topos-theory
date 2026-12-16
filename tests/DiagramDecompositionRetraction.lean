@@ -192,11 +192,4 @@ example (K : SSet.{u}) : kfIncludeBookSuffix K ≫ kfEvaluation K =
     HigherToposTheory.categoryOfSimplicesLastVertex K :=
   kfIncludeBookSuffix_evaluation K
 
-#print axioms HigherToposTheory.DiagramDecompositionRetraction.Assembly.KF
-#print axioms HigherToposTheory.DiagramDecompositionRetraction.Assembly.kfEvaluation
-#print axioms HigherToposTheory.DiagramDecompositionRetraction.Assembly.kfIncludePrefix_evaluation
-#print axioms HigherToposTheory.DiagramDecompositionRetraction.Assembly.kfIncludeBookSuffix_evaluation
-#print axioms HigherToposTheory.DiagramDecompositionRetraction.Assembly.fromBook_toBook
-#print axioms HigherToposTheory.DiagramDecompositionRetraction.Assembly.toBook_fromBook
-
 end HigherToposTheory.DiagramDecompositionRetraction.Tests
