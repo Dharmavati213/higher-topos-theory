@@ -4,12 +4,10 @@ SPDX-License-Identifier: Apache-2.0
 
 The following pieces follow Keima Akasaka's files in lean-formalizations at revision
 261fbe0d5ea05b761b6a225f94ef5c19ac00d99f.
-* `fatJoinStdCylinderOrdinal`, `sectionOrdinal`, `lowerMap` and `upperMap` build simplicial maps
-  from ordinal maps vertex by vertex, as `cylinderToOrdinalBlocks` and `prefixCylinderDeformation`
-  do in `LeanFormalizations/Quasicategories/StandardCylinderPointJoin.lean`.
-* `fatJoinDeformation` descends a cylinder homotopy through the pushouts tensored with `Δ¹`, as
-  `pointFatJoinStdDeformation` does in
-  `LeanFormalizations/Quasicategories/PointFatJoinDeformation.lean`.
+* `ordinalHom` builds simplicial maps from ordinal maps vertex by vertex, as
+  `cylinderToOrdinalBlocks` and `prefixCylinderDeformation` do in
+  `LeanFormalizations/Quasicategories/StandardCylinderPointJoin.lean`. It gives
+  `fatJoinStdCylinderOrdinal`, `sectionOrdinal`, `lowerMap` and `upperMap`.
 * The end of `categoricalEquivalences_fatJoinComparison_stdSimplex` is the bijectivity argument
   of `categoricalEquivalences_of_vertex_constant_deformation` in
   `LeanFormalizations/Quasicategories/StandardFatPointJoinEquivalence.lean`.
@@ -17,7 +15,6 @@ See LICENSES/lean-formalizations-Apache-2.0.txt.
 -/
 module
 
-public import HigherToposTheory.Chapter2.MinimalInnerFibrations
 public import HigherToposTheory.Chapter4.FatJoin
 import HigherToposTheory.Chapter2.MinimalModels
 import HigherToposTheory.Chapter4.RightMappingComparisonConsequences
@@ -39,16 +36,16 @@ Write `c = φ ≫ s` and let `r` be the identity on `t = 1` and `c` on `t = 0`. 
 cylinder `r ≤ 1` and `r ≤ c`, so there are ordinal homotopies from `r` to `1` and from `r` to
 `c`. The maps `c` and `1` themselves are not comparable: `c ≤ 1` at `t = 0` but `1 ≤ c` at
 `t = 1`. Both homotopies are stationary on `Δᵐ` and `Δⁿ`, so they descend to `Δᵐ ⋄ Δⁿ`
-(`fatJoinDeformation`), and their edge at each vertex is degenerate.
-`isomorphismClasses_pre_eq_of_cylinder` turns each of them into an equality on isomorphism
-classes of function ∞-categories, by `functionSpaceIsoClass_eq_of_cylinder`. Hence restriction
-along `φ` is a bijection on these classes, which is the shared test
+(`fatJoinDeformation`), and their edge at each vertex is degenerate
+(`cylinderEdge_fatJoinDeformation`), hence invertible. `isomorphismClasses_pre_eq_of_cylinder`
+turns each of them into an equality on isomorphism classes of function ∞-categories. Hence
+restriction along `φ` is a bijection on these classes, which is the shared test
 `SSet.categoricalEquivalences` (`categoricalEquivalences_fatJoinComparison_stdSimplex`).
 -/
 
 public section
 
-open CategoryTheory Limits MonoidalCategory MonoidalClosed Opposite SSet
+open CategoryTheory MonoidalCategory MonoidalClosed Opposite SSet
 open CartesianMonoidalCategory (fst snd lift)
 open scoped Simplicial
 
@@ -58,58 +55,9 @@ namespace HigherToposTheory
 
 noncomputable section
 
-/-- Restriction to function ∞-categories along the two ends of a cylinder `H : A × Δ¹ ⟶ B` is
-the same on isomorphism classes, when the edge of `H` at every vertex of `A` is degenerate. -/
-theorem isomorphismClasses_pre_eq_of_cylinder {A B : SSet.{u}} (H : A ⊗ Δ[1] ⟶ B)
-    (hH : ∀ a : A _⦋0⦌, ∃ b : B _⦋0⦌, cylinderEdge H a = B.σ 0 b)
-    (Q : SSet.{u}) [Q.Quasicategory] :
-    (hoFunctor ⋙ isomorphismClasses).map ((pre (SSet.ι₀ ≫ H)).app Q) =
-      (hoFunctor ⋙ isomorphismClasses).map ((pre (SSet.ι₁ ≫ H)).app Q) := by
-  apply ConcreteCategory.hom_ext
-  intro z
-  obtain ⟨k, rfl⟩ := functionSpaceIsoClass_surjective B Q z
-  rw [pre_functionSpaceIsoClass, pre_functionSpaceIsoClass, Category.assoc, Category.assoc]
-  refine functionSpaceIsoClass_eq_of_cylinder (H ≫ k) fun a ↦ ?_
-  obtain ⟨b, hb⟩ := hH a
-  exact ⟨((Edge.InvStruct.invStructId b).map k).ofEq (by
-    rw [Edge.map_edge, Edge.id_edge, Edge.mk'_edge, cylinderEdge_comp, hb])⟩
-
 section Cylinder
 
 variable {X Y : SSet.{u}}
-
-/-- When `X` and `Y` have vertices, a map out of `X ⋄ Y` is determined by its restriction to the
-cylinder: `X` and `Y` are its two ends. -/
-theorem fatJoin.hom_ext_of_cylinder (x₀ : X _⦋0⦌) (y₀ : Y _⦋0⦌) {Z : SSet.{u}}
-    {φ ψ : fatJoin X Y ⟶ Z} (h : fatJoinCylinder X Y ≫ φ = fatJoinCylinder X Y ≫ ψ) :
-    φ = ψ := by
-  have hl : fatJoinInl X Y = lift (𝟙 X) (SSet.const y₀) ≫ SSet.ι₀ ≫ fatJoinCylinder X Y := by
-    rw [ι₀_fatJoinCylinder, ← Category.assoc, CartesianMonoidalCategory.lift_fst,
-      Category.id_comp]
-  have hr : fatJoinInr X Y = lift (SSet.const x₀) (𝟙 Y) ≫ SSet.ι₁ ≫ fatJoinCylinder X Y := by
-    rw [ι₁_fatJoinCylinder, ← Category.assoc, CartesianMonoidalCategory.lift_snd,
-      Category.id_comp]
-  refine fatJoin.hom_ext ?_ h ?_ <;> [rw [hl]; rw [hr]] <;> simp only [Category.assoc, h]
-
-/-- Every vertex of `X ⋄ Y` comes from `X` or from `Y`, when both have vertices. -/
-theorem fatJoin.vertex_cases (x₀ : X _⦋0⦌) (y₀ : Y _⦋0⦌) (a : (fatJoin X Y) _⦋0⦌) :
-    (∃ x, (fatJoinInl X Y).app _ x = a) ∨ ∃ y, (fatJoinInr X Y).app _ y = a := by
-  have : Epi (fatJoinCylinder X Y) := ⟨fun _ _ h ↦ fatJoin.hom_ext_of_cylinder x₀ y₀ h⟩
-  obtain ⟨⟨⟨x, y⟩, t⟩, rfl⟩ :=
-    CategoryTheory.surjective_of_epi ((fatJoinCylinder X Y).app (op ⦋0⦌)) a
-  have hv (i : Fin 2) (hi : t 0 = i) : (fatJoinCylinder X Y).app _ ((x, y), t) =
-      (lift (𝟙 _) (SSet.const (stdSimplex.obj₀Equiv.symm i)) ≫ fatJoinCylinder X Y).app _
-        (show (X ⊗ Y) _⦋0⦌ from (x, y)) :=
-    congrArg ((fatJoinCylinder X Y).app _) (Prod.ext rfl (stdSimplex.ext _ _ fun j ↦ by
-      fin_cases j
-      exact hi))
-  obtain h | h : t 0 = 0 ∨ t 0 = 1 := by
-    generalize t 0 = k
-    fin_cases k <;> simp
-  · exact Or.inl ⟨x, ((hv 0 h).trans (ConcreteCategory.congr_hom
-      (NatTrans.congr_app (ι₀_fatJoinCylinder X Y) _) _)).symm⟩
-  · exact Or.inr ⟨y, ((hv 1 h).trans (ConcreteCategory.congr_hom
-      (NatTrans.congr_app (ι₁_fatJoinCylinder X Y) _) _)).symm⟩
 
 /-- A map into the cylinder that stays at time `0` ends in `X`. -/
 private theorem comp_fatJoinCylinder_of_zero {W : SSet.{u}} (g : W ⟶ (X ⊗ Y) ⊗ Δ[1])
@@ -133,70 +81,29 @@ private theorem comp_fatJoinCylinder_of_one {W : SSet.{u}} (g : W ⟶ (X ⊗ Y) 
   conv_lhs => rw [h, Category.assoc, ι₁_fatJoinCylinder]
   simp only [Category.assoc]
 
+/-- A cylinder whose vertex edges are degenerate has invertible vertex edges. -/
+private theorem nonempty_invStruct_of_degenerate {A B : SSet.{u}} {H : A ⊗ Δ[1] ⟶ B}
+    (hH : ∀ a, ∃ b, cylinderEdge H a = B.σ 0 b) (a : A _⦋0⦌) :
+    Nonempty (Edge.mk' (cylinderEdge H a)).InvStruct := by
+  obtain ⟨b, hb⟩ := hH a
+  exact ⟨(Edge.InvStruct.invStructId b).ofEq (by rw [Edge.id_edge, Edge.mk'_edge, hb])⟩
+
 end Cylinder
 
-section Deformation
-
-variable {X Y : SSet.{u}}
-
-private theorem fatJoinLower_whiskerRight_isPushout (X Y : SSet.{u}) :
-    IsPushout ((SSet.ι₀ : X ⊗ Y ⟶ _) ▷ Δ[1]) (fst X Y ▷ Δ[1])
-      (pushout.inl (SSet.ι₀ : X ⊗ Y ⟶ _) (fst X Y) ▷ Δ[1])
-      (pushout.inr (SSet.ι₀ : X ⊗ Y ⟶ _) (fst X Y) ▷ Δ[1]) :=
-  (tensorRight (Δ[1] : SSet.{u})).map_isPushout (IsPushout.of_hasPushout _ _)
-
-private theorem fatJoin_whiskerRight_isPushout (X Y : SSet.{u}) :
-    IsPushout (fatJoinUpperEnd X Y ▷ Δ[1]) (snd X Y ▷ Δ[1])
-      (pushout.inl (fatJoinUpperEnd X Y) (snd X Y) ▷ Δ[1])
-      (pushout.inr (fatJoinUpperEnd X Y) (snd X Y) ▷ Δ[1]) :=
-  (tensorRight (Δ[1] : SSet.{u})).map_isPushout (IsPushout.of_hasPushout _ _)
-
-variable (K : ((X ⊗ Y) ⊗ Δ[1]) ⊗ Δ[1] ⟶ fatJoin X Y)
-  (h₀ : (SSet.ι₀ ▷ Δ[1]) ≫ K = fst _ _ ≫ fst X Y ≫ fatJoinInl X Y)
-  (h₁ : (SSet.ι₁ ▷ Δ[1]) ≫ K = fst _ _ ≫ snd X Y ≫ fatJoinInr X Y)
-
-/-- A homotopy `(X ⋄ Y) × Δ¹ ⟶ X ⋄ Y` that is stationary on `X` and on `Y`, glued from a
-homotopy `K` of the cylinder whose two ends stay over `X` and `Y`. -/
-def fatJoinDeformation : fatJoin X Y ⊗ Δ[1] ⟶ fatJoin X Y :=
-  (fatJoin_whiskerRight_isPushout X Y).desc
-    ((fatJoinLower_whiskerRight_isPushout X Y).desc K (fst _ _ ≫ fatJoinInl X Y)
-      (by rw [h₀, CartesianMonoidalCategory.whiskerRight_fst_assoc]))
-    (fst _ _ ≫ fatJoinInr X Y)
-    (by rw [fatJoinUpperEnd, comp_whiskerRight, Category.assoc, IsPushout.inl_desc, h₁,
-      CartesianMonoidalCategory.whiskerRight_fst_assoc])
-
-/-- On the cylinder, the deformation is `K`. -/
-@[reassoc]
-theorem fatJoinCylinder_whiskerRight_fatJoinDeformation :
-    (fatJoinCylinder X Y ▷ Δ[1]) ≫ fatJoinDeformation K h₀ h₁ = K := by
-  rw [fatJoinCylinder, comp_whiskerRight, Category.assoc, fatJoinDeformation,
-    IsPushout.inl_desc, IsPushout.inl_desc]
-
-/-- On `X`, the deformation is constant in time. -/
-theorem fatJoinInl_whiskerRight_fatJoinDeformation :
-    (fatJoinInl X Y ▷ Δ[1]) ≫ fatJoinDeformation K h₀ h₁ = fst _ _ ≫ fatJoinInl X Y := by
-  rw [fatJoinInl, comp_whiskerRight, Category.assoc, fatJoinDeformation,
-    IsPushout.inl_desc, IsPushout.inr_desc]
-  rfl
-
-/-- On `Y`, the deformation is constant in time. -/
-theorem fatJoinInr_whiskerRight_fatJoinDeformation :
-    (fatJoinInr X Y ▷ Δ[1]) ≫ fatJoinDeformation K h₀ h₁ = fst _ _ ≫ fatJoinInr X Y :=
-  IsPushout.inr_desc _ _ _ _
-
-/-- The deformation is constant at each vertex, when `X` and `Y` have vertices. -/
-theorem cylinderEdge_fatJoinDeformation (x₀ : X _⦋0⦌) (y₀ : Y _⦋0⦌)
-    (a : (fatJoin X Y) _⦋0⦌) :
-    ∃ b, cylinderEdge (fatJoinDeformation K h₀ h₁) a = (fatJoin X Y).σ 0 b := by
-  rcases fatJoin.vertex_cases x₀ y₀ a with ⟨x, rfl⟩ | ⟨y, rfl⟩
-  · exact ⟨_, by rw [← cylinderEdge_whiskerRight, fatJoinInl_whiskerRight_fatJoinDeformation,
-      cylinderEdge_fst]⟩
-  · exact ⟨_, by rw [← cylinderEdge_whiskerRight, fatJoinInr_whiskerRight_fatJoinDeformation,
-      cylinderEdge_fst]⟩
-
-end Deformation
-
 section Simplices
+
+/-- The map to `Δ[N]` that sends a simplex `z` to the simplex with vertices `f z`, when `f`
+commutes with the simplicial operators. -/
+private def ordinalHom {W : SSet.{u}} {N : ℕ}
+    (f : ∀ d : SimplexCategoryᵒᵖ, W.obj d → Fin (d.unop.len + 1) →o Fin (N + 1))
+    (hf : ∀ (d e : SimplexCategoryᵒᵖ) (g : d ⟶ e) (z : W.obj d) (i : Fin (e.unop.len + 1)),
+      f e (W.map g z) i = f d z (g.unop.toOrderHom i)) :
+    W ⟶ Δ[N] where
+  app d := ↾fun z ↦ stdSimplex.objMk (f d z)
+  naturality d e g := by
+    apply ConcreteCategory.hom_ext
+    intro z
+    exact stdSimplex.ext _ _ (hf d e g z)
 
 /-- Maps into a standard simplex agree when they agree at every vertex of every simplex. -/
 private theorem stdSimplex_hom_ext_of_apply {W : SSet.{u}} {N : ℕ} {f g : W ⟶ Δ[N]}
@@ -219,16 +126,10 @@ private def cylinderBlocks : (Fin (m + 1) × Fin (n + 1)) × Fin 2 →o Fin (m +
 /-- **The comparison on the cylinder of two standard simplices**, as an ordinal map
 `Δᵐ × Δⁿ × Δ¹ ⟶ Δᵐ⁺ⁿ⁺¹`. A simplex `(a, b, t)` goes to the simplex whose vertex `i` is `a i`
 when `t i = 0` and `m + 1 + b i` when `t i = 1`. -/
-def fatJoinStdCylinderOrdinal : ((Δ[m] ⊗ Δ[n]) ⊗ Δ[1] : SSet.{u}) ⟶ Δ[m + n + 1] where
-  app d := ↾fun z ↦ stdSimplex.objMk ((cylinderBlocks m n).comp
+def fatJoinStdCylinderOrdinal : ((Δ[m] ⊗ Δ[n]) ⊗ Δ[1] : SSet.{u}) ⟶ Δ[m + n + 1] :=
+  ordinalHom (fun _ z ↦ (cylinderBlocks m n).comp
     (((stdSimplex.asOrderHom z.1.1).prod (stdSimplex.asOrderHom z.1.2)).prod
-      (stdSimplex.asOrderHom z.2)))
-  naturality d e f := by
-    apply ConcreteCategory.hom_ext
-    intro z
-    apply stdSimplex.ext
-    intro i
-    rfl
+      (stdSimplex.asOrderHom z.2))) fun _ _ _ _ _ ↦ rfl
 
 /-- Vertex `i` of the image of a simplex `(a, b, t)` under `fatJoinStdCylinderOrdinal`. -/
 theorem fatJoinStdCylinderOrdinal_apply {k : ℕ}
@@ -289,14 +190,12 @@ private def sectionTime : Fin (m + n + 2) →o Fin 2 where
 
 /-- The ordinal section `Δᵐ⁺ⁿ⁺¹ ⟶ Δᵐ × Δⁿ × Δ¹`: `i ↦ (i, 0, 0)` for `i ≤ m` and
 `m + 1 + j ↦ (m, j, 1)`. -/
-private def sectionOrdinal : (Δ[m + n + 1] : SSet.{u}) ⟶ (Δ[m] ⊗ Δ[n]) ⊗ Δ[1] where
-  app d := ↾fun z ↦ ((stdSimplex.objMk ((sectionFirst m n).comp (stdSimplex.asOrderHom z)),
-    stdSimplex.objMk ((sectionSecond m n).comp (stdSimplex.asOrderHom z))),
-    stdSimplex.objMk ((sectionTime m n).comp (stdSimplex.asOrderHom z)))
-  naturality d e f := by
-    apply ConcreteCategory.hom_ext
-    intro z
-    refine Prod.ext (Prod.ext ?_ ?_) ?_ <;> apply stdSimplex.ext <;> intro i <;> rfl
+private def sectionOrdinal : (Δ[m + n + 1] : SSet.{u}) ⟶ (Δ[m] ⊗ Δ[n]) ⊗ Δ[1] :=
+  lift (lift (ordinalHom (fun _ z ↦ (sectionFirst m n).comp (stdSimplex.asOrderHom z))
+      fun _ _ _ _ _ ↦ rfl)
+    (ordinalHom (fun _ z ↦ (sectionSecond m n).comp (stdSimplex.asOrderHom z))
+      fun _ _ _ _ _ ↦ rfl))
+    (ordinalHom (fun _ z ↦ (sectionTime m n).comp (stdSimplex.asOrderHom z)) fun _ _ _ _ _ ↦ rfl)
 
 private theorem sectionOrdinal_comp :
     sectionOrdinal.{u} m n ≫ fatJoinStdCylinderOrdinal m n = 𝟙 _ := by
@@ -351,28 +250,16 @@ private def upperOrd : ((Fin (m + 1) × Fin 2) × Fin 2) →o Fin (m + 1) where
     · exact ha
 
 /-- The `Δⁿ` coordinate of the homotopy from `r` to the identity. -/
-private def lowerMap : (((Δ[m] ⊗ Δ[n]) ⊗ Δ[1]) ⊗ Δ[1] : SSet.{u}) ⟶ Δ[n] where
-  app d := ↾fun z ↦ stdSimplex.objMk ((lowerOrd n).comp
+private def lowerMap : (((Δ[m] ⊗ Δ[n]) ⊗ Δ[1]) ⊗ Δ[1] : SSet.{u}) ⟶ Δ[n] :=
+  ordinalHom (fun _ z ↦ (lowerOrd n).comp
     (((stdSimplex.asOrderHom z.1.1.2).prod (stdSimplex.asOrderHom z.1.2)).prod
-      (stdSimplex.asOrderHom z.2)))
-  naturality d e f := by
-    apply ConcreteCategory.hom_ext
-    intro z
-    apply stdSimplex.ext
-    intro i
-    rfl
+      (stdSimplex.asOrderHom z.2))) fun _ _ _ _ _ ↦ rfl
 
 /-- The `Δᵐ` coordinate of the homotopy from `r` to `c`. -/
-private def upperMap : (((Δ[m] ⊗ Δ[n]) ⊗ Δ[1]) ⊗ Δ[1] : SSet.{u}) ⟶ Δ[m] where
-  app d := ↾fun z ↦ stdSimplex.objMk ((upperOrd m).comp
+private def upperMap : (((Δ[m] ⊗ Δ[n]) ⊗ Δ[1]) ⊗ Δ[1] : SSet.{u}) ⟶ Δ[m] :=
+  ordinalHom (fun _ z ↦ (upperOrd m).comp
     (((stdSimplex.asOrderHom z.1.1.1).prod (stdSimplex.asOrderHom z.1.2)).prod
-      (stdSimplex.asOrderHom z.2)))
-  naturality d e f := by
-    apply ConcreteCategory.hom_ext
-    intro z
-    apply stdSimplex.ext
-    intro i
-    rfl
+      (stdSimplex.asOrderHom z.2))) fun _ _ _ _ _ ↦ rfl
 
 @[reassoc (attr := simp)]
 private theorem ι₁_lowerMap : SSet.ι₁ ≫ lowerMap.{u} m n = fst _ _ ≫ snd _ _ := by
@@ -475,8 +362,8 @@ theorem categoricalEquivalences_fatJoinComparison_stdSimplex :
     SSet.categoricalEquivalences (fatJoinComparison (Δ[m] : SSet.{u}) Δ[n]) := by
   let x₀ : (Δ[m] : SSet.{u}) _⦋0⦌ := stdSimplex.obj₀Equiv.symm 0
   let y₀ : (Δ[n] : SSet.{u}) _⦋0⦌ := stdSimplex.obj₀Equiv.symm 0
-  let H₁ := fatJoinDeformation _ (lowerDeformation_zero.{u} m n) (lowerDeformation_one m n)
-  let H₂ := fatJoinDeformation _ (upperDeformation_zero.{u} m n) (upperDeformation_one m n)
+  let H₁ := fatJoinDeformation _ _ _ (lowerDeformation_zero.{u} m n) (lowerDeformation_one m n)
+  let H₂ := fatJoinDeformation _ _ _ (upperDeformation_zero.{u} m n) (upperDeformation_one m n)
   have start : SSet.ι₀ ≫ H₁ = SSet.ι₀ ≫ H₂ := by
     apply fatJoin.hom_ext_of_cylinder x₀ y₀
     rw [← SSet.ι₀_comp_assoc, ← SSet.ι₀_comp_assoc,
@@ -494,9 +381,9 @@ theorem categoricalEquivalences_fatJoinComparison_stdSimplex :
   intro Q _
   let F := hoFunctor ⋙ isomorphismClasses
   have e₁ := isomorphismClasses_pre_eq_of_cylinder H₁
-    (cylinderEdge_fatJoinDeformation _ _ _ x₀ y₀) Q
+    (nonempty_invStruct_of_degenerate (cylinderEdge_fatJoinDeformation _ _ _ _ _)) Q
   have e₂ := isomorphismClasses_pre_eq_of_cylinder H₂
-    (cylinderEdge_fatJoinDeformation _ _ _ x₀ y₀) Q
+    (nonempty_invStruct_of_degenerate (cylinderEdge_fatJoinDeformation _ _ _ _ _)) Q
   rw [start, end₁] at e₁
   rw [end₂] at e₂
   have left : F.map ((pre (fatJoinComparison _ _)).app Q) ≫

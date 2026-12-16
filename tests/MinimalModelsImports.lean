@@ -62,5 +62,14 @@ example {A Q : SSet.{u}} [Q.Quasicategory] (H : A ⊗ Δ[1] ⟶ Q)
     functionSpaceIsoClass (ι₀ ≫ H) = functionSpaceIsoClass (ι₁ ≫ H) :=
   functionSpaceIsoClass_eq_of_cylinder H hH
 
+-- Hence restriction along its two ends agrees on isomorphism classes, for any target `B`.
+example {A B Q : SSet.{u}} [Q.Quasicategory] (H : A ⊗ Δ[1] ⟶ B)
+    (hH : ∀ a, Nonempty (Edge.mk' (cylinderEdge H a)).InvStruct) :
+    (hoFunctor ⋙ isomorphismClasses).map ((MonoidalClosed.pre (ι₀ ≫ H)).app Q) =
+      (hoFunctor ⋙ isomorphismClasses).map ((MonoidalClosed.pre (ι₁ ≫ H)).app Q) :=
+  isomorphismClasses_pre_eq_of_cylinder H hH Q
+
 end
 end MinimalModelsImportTests
+
+#print axioms HigherToposTheory.isomorphismClasses_pre_eq_of_cylinder

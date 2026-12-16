@@ -13,12 +13,16 @@ the cylinder by a second copy of the simplex.
 * `fatJoinCylinderComparison_naturality`, from `cylinderToPrefixJoin_naturality`.
 * `simplexGenerator_naturality`, a verbatim copy of the private lemma of the same name.
 * `sharedJoin_map_comp`, which mirrors the private `pointJoinMap_comp`.
+`fatJoinDeformation` descends a cylinder homotopy through the pushouts tensored with `Δ¹`, as
+`pointFatJoinStdDeformation` does in Keima Akasaka's
+`LeanFormalizations/Quasicategories/PointFatJoinDeformation.lean` at the same revision.
 See LICENSES/lean-formalizations-Apache-2.0.txt.
 -/
 module
 
 public import HigherToposTheory.Chapter1.GeometricEnrichedComparison
 public import HigherToposTheory.Chapter1.SimplicialJoin
+public import HigherToposTheory.Chapter2.MinimalInnerFibrations
 public import LeanFormalizations.Quasicategories.CategoricalEquivalences
 public import LeanFormalizations.Quasicategories.PointFatJoinComparison
 import HigherToposTheory.Chapter4.RightMappingComparisonConsequences
@@ -37,6 +41,13 @@ glues the cylinder `X × Y × Δ¹` to `X` along its lower end and to `Y` along 
 `fatJoin X Y` performs the two gluings as two Mathlib pushouts. `fatJoin.desc` and
 `fatJoin.hom_ext` give the universal property of the three-piece pushout in the printed
 definition.
+
+Every vertex of `X ⋄ Y` comes from `X` or from `Y` (`fatJoin.vertex_cases`). When `X` and `Y`
+have vertices, a map out of `X ⋄ Y` is determined by its restriction to the cylinder
+(`fatJoin.hom_ext_of_cylinder`). A homotopy of the cylinder whose ends stay at given maps on
+`X` and on `Y` descends to a homotopy `(X ⋄ Y) × Δ¹ ⟶ Z` that is constant in time on `X` and on
+`Y` (`fatJoinDeformation`). Its edge at every vertex is degenerate
+(`cylinderEdge_fatJoinDeformation`).
 
 On the cylinder, `fatJoinComparison X Y : fatJoin X Y ⟶ simplicialJoin X Y` sends an
 `n`-simplex `(x, y, t)` to the join simplex that uses `x` on `t⁻¹(0)` and `y` on `t⁻¹(1)`.
@@ -224,6 +235,117 @@ def fatJoinBifunctor : SSet.{u} × SSet.{u} ⥤ SSet.{u} where
   map_comp φ ψ := fatJoin.map_comp φ.1 φ.2 ψ.1 ψ.2
 
 end Functoriality
+
+section Cylinder
+
+variable {X Y : SSet.{u}}
+
+/-- When `X` and `Y` have vertices, a map out of `X ⋄ Y` is determined by its restriction to the
+cylinder: `X` and `Y` are its two ends. -/
+theorem fatJoin.hom_ext_of_cylinder (x₀ : X _⦋0⦌) (y₀ : Y _⦋0⦌) {Z : SSet.{u}}
+    {φ ψ : fatJoin X Y ⟶ Z} (h : fatJoinCylinder X Y ≫ φ = fatJoinCylinder X Y ≫ ψ) :
+    φ = ψ := by
+  have hl : fatJoinInl X Y = lift (𝟙 X) (SSet.const y₀) ≫ SSet.ι₀ ≫ fatJoinCylinder X Y := by
+    rw [ι₀_fatJoinCylinder, ← Category.assoc, CartesianMonoidalCategory.lift_fst,
+      Category.id_comp]
+  have hr : fatJoinInr X Y = lift (SSet.const x₀) (𝟙 Y) ≫ SSet.ι₁ ≫ fatJoinCylinder X Y := by
+    rw [ι₁_fatJoinCylinder, ← Category.assoc, CartesianMonoidalCategory.lift_snd,
+      Category.id_comp]
+  refine fatJoin.hom_ext ?_ h ?_ <;> [rw [hl]; rw [hr]] <;> simp only [Category.assoc, h]
+
+/-- Every vertex of a pushout of simplicial sets comes from one of its two legs. -/
+private theorem vertex_cases_of_isPushout {A B C D : SSet.{u}} {f : A ⟶ B} {g : A ⟶ C}
+    {inl : B ⟶ D} {inr : C ⟶ D} (h : IsPushout f g inl inr) (d : D _⦋0⦌) :
+    (∃ b, inl.app _ b = d) ∨ ∃ c, inr.app _ c = d :=
+  Types.eq_or_eq_of_isPushout (h.map ((evaluation _ _).obj (op ⦋0⦌))) d
+
+/-- Every vertex of `X ⋄ Y` comes from `X` or from `Y`. A vertex of the cylinder lies over
+`t = 0` or `t = 1`, where it is glued to `X` or to `Y`. -/
+theorem fatJoin.vertex_cases (a : (fatJoin X Y) _⦋0⦌) :
+    (∃ x, (fatJoinInl X Y).app _ x = a) ∨ ∃ y, (fatJoinInr X Y).app _ y = a := by
+  obtain ⟨l, rfl⟩ | h := vertex_cases_of_isPushout (IsPushout.of_hasPushout _ _) a
+  · obtain ⟨⟨⟨x, y⟩, t⟩, rfl⟩ | ⟨x, rfl⟩ :=
+      vertex_cases_of_isPushout (IsPushout.of_hasPushout _ _) l
+    · obtain ht | ht : t 0 = 0 ∨ t 0 = 1 := by
+        generalize t 0 = k
+        fin_cases k <;> simp
+      · have hv : (((x, y), t) : ((X ⊗ Y) ⊗ Δ[1]) _⦋0⦌) = (SSet.ι₀ : X ⊗ Y ⟶ _).app _ (x, y) :=
+          Prod.ext rfl (SSet.stdSimplex.ext _ _ fun j ↦ by fin_cases j; exact ht)
+        refine Or.inl ⟨x, ?_⟩
+        rw [hv]
+        exact (ConcreteCategory.congr_hom
+          (NatTrans.congr_app (ι₀_fatJoinCylinder X Y) (op ⦋0⦌))
+          (show (X ⊗ Y) _⦋0⦌ from (x, y))).symm
+      · have hv : (((x, y), t) : ((X ⊗ Y) ⊗ Δ[1]) _⦋0⦌) = (SSet.ι₁ : X ⊗ Y ⟶ _).app _ (x, y) :=
+          Prod.ext rfl (SSet.stdSimplex.ext _ _ fun j ↦ by fin_cases j; exact ht)
+        refine Or.inr ⟨y, ?_⟩
+        rw [hv]
+        exact (ConcreteCategory.congr_hom
+          (NatTrans.congr_app (ι₁_fatJoinCylinder X Y) (op ⦋0⦌))
+          (show (X ⊗ Y) _⦋0⦌ from (x, y))).symm
+    · exact Or.inl ⟨x, rfl⟩
+  · exact Or.inr h
+
+end Cylinder
+
+section Deformation
+
+variable {X Y : SSet.{u}}
+
+private theorem fatJoinLower_whiskerRight_isPushout (X Y : SSet.{u}) :
+    IsPushout ((SSet.ι₀ : X ⊗ Y ⟶ _) ▷ Δ[1]) (fst X Y ▷ Δ[1])
+      (pushout.inl (SSet.ι₀ : X ⊗ Y ⟶ _) (fst X Y) ▷ Δ[1])
+      (pushout.inr (SSet.ι₀ : X ⊗ Y ⟶ _) (fst X Y) ▷ Δ[1]) :=
+  (tensorRight (Δ[1] : SSet.{u})).map_isPushout (IsPushout.of_hasPushout _ _)
+
+private theorem fatJoin_whiskerRight_isPushout (X Y : SSet.{u}) :
+    IsPushout (fatJoinUpperEnd X Y ▷ Δ[1]) (snd X Y ▷ Δ[1])
+      (pushout.inl (fatJoinUpperEnd X Y) (snd X Y) ▷ Δ[1])
+      (pushout.inr (fatJoinUpperEnd X Y) (snd X Y) ▷ Δ[1]) :=
+  (tensorRight (Δ[1] : SSet.{u})).map_isPushout (IsPushout.of_hasPushout _ _)
+
+variable {Z : SSet.{u}} (a : X ⟶ Z) (K : ((X ⊗ Y) ⊗ Δ[1]) ⊗ Δ[1] ⟶ Z) (b : Y ⟶ Z)
+  (h₀ : (SSet.ι₀ ▷ Δ[1]) ≫ K = fst _ _ ≫ fst X Y ≫ a)
+  (h₁ : (SSet.ι₁ ▷ Δ[1]) ≫ K = fst _ _ ≫ snd X Y ≫ b)
+
+/-- A homotopy `(X ⋄ Y) × Δ¹ ⟶ Z` that is constant in time on `X` and on `Y`, with values `a`
+and `b`. It is glued from a homotopy `K` of the cylinder whose two ends stay at `a` and `b`. -/
+def fatJoinDeformation : fatJoin X Y ⊗ Δ[1] ⟶ Z :=
+  (fatJoin_whiskerRight_isPushout X Y).desc
+    ((fatJoinLower_whiskerRight_isPushout X Y).desc K (fst _ _ ≫ a)
+      (by rw [h₀, CartesianMonoidalCategory.whiskerRight_fst_assoc]))
+    (fst _ _ ≫ b)
+    (by rw [fatJoinUpperEnd, comp_whiskerRight, Category.assoc, IsPushout.inl_desc, h₁,
+      CartesianMonoidalCategory.whiskerRight_fst_assoc])
+
+/-- On the cylinder, the deformation is `K`. -/
+@[reassoc]
+theorem fatJoinCylinder_whiskerRight_fatJoinDeformation :
+    (fatJoinCylinder X Y ▷ Δ[1]) ≫ fatJoinDeformation a K b h₀ h₁ = K := by
+  rw [fatJoinCylinder, comp_whiskerRight, Category.assoc, fatJoinDeformation,
+    IsPushout.inl_desc, IsPushout.inl_desc]
+
+/-- On `X`, the deformation is constant in time with value `a`. -/
+theorem fatJoinInl_whiskerRight_fatJoinDeformation :
+    (fatJoinInl X Y ▷ Δ[1]) ≫ fatJoinDeformation a K b h₀ h₁ = fst _ _ ≫ a := by
+  rw [fatJoinInl, comp_whiskerRight, Category.assoc, fatJoinDeformation,
+    IsPushout.inl_desc, IsPushout.inr_desc]
+
+/-- On `Y`, the deformation is constant in time with value `b`. -/
+theorem fatJoinInr_whiskerRight_fatJoinDeformation :
+    (fatJoinInr X Y ▷ Δ[1]) ≫ fatJoinDeformation a K b h₀ h₁ = fst _ _ ≫ b :=
+  IsPushout.inr_desc _ _ _ _
+
+/-- The deformation is constant at each vertex: every vertex comes from `X` or from `Y`. -/
+theorem cylinderEdge_fatJoinDeformation (v : (fatJoin X Y) _⦋0⦌) :
+    ∃ z, cylinderEdge (fatJoinDeformation a K b h₀ h₁) v = Z.σ 0 z := by
+  rcases fatJoin.vertex_cases v with ⟨x, rfl⟩ | ⟨y, rfl⟩
+  · exact ⟨_, by rw [← cylinderEdge_whiskerRight, fatJoinInl_whiskerRight_fatJoinDeformation,
+      cylinderEdge_fst]⟩
+  · exact ⟨_, by rw [← cylinderEdge_whiskerRight, fatJoinInr_whiskerRight_fatJoinDeformation,
+      cylinderEdge_fst]⟩
+
+end Deformation
 
 section Comparison
 

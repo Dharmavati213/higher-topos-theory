@@ -7,8 +7,9 @@ Narrow-import witnesses for HTT Definition 4.2.1.1. Run with
 `lake env lean -DwarningAsError=true tests/FatJoinImports.lean` after building the Book.
 
 The module alone supplies the fat join with its three-piece universal property, functoriality,
-the comparison with the join and its naturality, the identification with the shared point fat
-join, and invariance under categorical equivalences. This file is itself a module, so it sees
+its vertices and the descent of cylinder homotopies, the comparison with the join and its
+naturality, the identification with the shared point fat join, and invariance under categorical
+equivalences. This file is itself a module, so it sees
 only what the module exports.
 -/
 
@@ -75,6 +76,27 @@ example {X Y X' Y' : SSet.{u}} (f : X ⟶ X') (g : Y ⟶ Y') :
       fatJoinComparison X Y ≫ simplicialJoinBifunctor.map (f ×ₘ g) :=
   fatJoinComparison_naturality f g
 
+example {X Y Z : SSet.{u}} (x₀ : X _⦋0⦌) (y₀ : Y _⦋0⦌) {φ ψ : fatJoin X Y ⟶ Z}
+    (h : fatJoinCylinder X Y ≫ φ = fatJoinCylinder X Y ≫ ψ) : φ = ψ :=
+  fatJoin.hom_ext_of_cylinder x₀ y₀ h
+
+-- Every vertex comes from one of the two factors, with no hypothesis on them.
+example {X Y : SSet.{u}} (v : (fatJoin X Y) _⦋0⦌) :
+    (∃ x, (fatJoinInl X Y).app _ x = v) ∨ ∃ y, (fatJoinInr X Y).app _ y = v :=
+  fatJoin.vertex_cases v
+
+example {X Y Z : SSet.{u}} (a : X ⟶ Z) (K : ((X ⊗ Y) ⊗ Δ[1]) ⊗ Δ[1] ⟶ Z) (b : Y ⟶ Z)
+    (h₀ : (SSet.ι₀ ▷ Δ[1]) ≫ K = fst _ _ ≫ fst X Y ≫ a)
+    (h₁ : (SSet.ι₁ ▷ Δ[1]) ≫ K = fst _ _ ≫ snd X Y ≫ b) :
+    (fatJoinCylinder X Y ▷ Δ[1]) ≫ fatJoinDeformation a K b h₀ h₁ = K ∧
+      (fatJoinInl X Y ▷ Δ[1]) ≫ fatJoinDeformation a K b h₀ h₁ = fst _ _ ≫ a ∧
+      (fatJoinInr X Y ▷ Δ[1]) ≫ fatJoinDeformation a K b h₀ h₁ = fst _ _ ≫ b ∧
+      ∀ v, ∃ z, cylinderEdge (fatJoinDeformation a K b h₀ h₁) v = Z.σ 0 z :=
+  ⟨fatJoinCylinder_whiskerRight_fatJoinDeformation a K b h₀ h₁,
+    fatJoinInl_whiskerRight_fatJoinDeformation a K b h₀ h₁,
+    fatJoinInr_whiskerRight_fatJoinDeformation a K b h₀ h₁,
+    cylinderEdge_fatJoinDeformation a K b h₀ h₁⟩
+
 example (T : SSet.{u}) : categoricalEquivalences (fatJoinComparison Δ[0] T) :=
   categoricalEquivalences_fatJoinComparison_point T
 
@@ -89,6 +111,9 @@ end
 end FatJoinImportTests
 
 #print axioms HigherToposTheory.fatJoin.hom_ext
+#print axioms HigherToposTheory.fatJoin.hom_ext_of_cylinder
+#print axioms HigherToposTheory.fatJoin.vertex_cases
+#print axioms HigherToposTheory.cylinderEdge_fatJoinDeformation
 #print axioms HigherToposTheory.fatJoin.map_comp
 #print axioms HigherToposTheory.fatJoinComparison_naturality
 #print axioms HigherToposTheory.fatJoinCylinderComparison_app
