@@ -380,10 +380,19 @@ private theorem const_last_comp_subinterval (n N : ℕ) (h : n ≤ N) :
   rw [h, ← Functor.map_comp]
   congr 1
 
+/-- The first vertex of a necklace is the vertex `0` of its simplex, as a map from the point. -/
 @[reassoc]
-private theorem const_src_comp_ι (L : List ℕ) :
+theorem const_necklaceSubcomplexSrc_ι (L : List ℕ) :
     (SSet.const (necklaceSubcomplexSrc L) : (Δ[0] : SSet.{u}) ⟶ _) ≫ (necklaceSubcomplex L).ι =
       stdSimplex.map (subinterval (n := L.sum) 0 0 (by omega)) := by
+  rw [SSet.const_comp, stdSimplex_map_subinterval_zero]
+  rfl
+
+/-- The last vertex of a necklace is the last vertex of its simplex, as a map from the point. -/
+@[reassoc]
+theorem const_necklaceSubcomplexTgt_ι (L : List ℕ) :
+    (SSet.const (necklaceSubcomplexTgt L) : (Δ[0] : SSet.{u}) ⟶ _) ≫ (necklaceSubcomplex L).ι =
+      stdSimplex.map (subinterval (n := L.sum) L.sum 0 (by omega)) := by
   rw [SSet.const_comp, stdSimplex_map_subinterval_zero]
   rfl
 
@@ -415,7 +424,7 @@ theorem isPushout_necklaceSubcomplex_cons (n : ℕ) (L : List ℕ) :
       Iso.inv_hom_id_assoc, Subcomplex.eqToIso_hom, Subcomplex.homOfLE_ι]
   · apply (cancel_mono ((necklaceSubcomplex.{u} L).ι ≫ sh)).1
     simp only [Iso.symm_hom, Iso.trans_hom, Category.assoc, asIso_inv]
-    rw [const_src_comp_ι_assoc, ← Functor.map_comp, ← Subcomplex.toImage_ι,
+    rw [const_necklaceSubcomplexSrc_ι_assoc, ← Functor.map_comp, ← Subcomplex.toImage_ι,
       IsIso.inv_hom_id_assoc, Subcomplex.homOfLE_ι, subinterval_comp]
     change _ = _ ≫ _ ≫ stdSimplex.map (subinterval (n := n + L.sum) n 0 (by omega))
     rw [← segmentFaceIso_hom_ι, Iso.inv_hom_id_assoc, Subcomplex.eqToIso_hom,
@@ -700,21 +709,22 @@ abbrev necklace (T : NecklaceShape.{u}) : SSet.{u} :=
 /-- **Necklaces as doubly pointed simplicial sets** (HHR Definition 6.1): the necklace of a
 shape, pointed by its first vertex `0` and its last vertex `n₀ + ⋯ + nₖ`. This is the family
 of shapes for `ShapedOver`. -/
-@[expose] def necklaceShape (T : NecklaceShape.{u}) : DoublyPointedSSet.{u} where
+-- Implicit-reducible: the maps of doubly pointed necklaces have the objects
+-- `(necklaceShape T).toSSet`, which `simp` must match with `necklace T` at implicit transparency,
+-- since `necklaceShape_toSSet` is not a simp lemma.
+@[expose, implicit_reducible]
+def necklaceShape (T : NecklaceShape.{u}) : DoublyPointedSSet.{u} where
   toSSet := necklace T
   src := necklaceSubcomplexSrc T.beads
   tgt := necklaceSubcomplexTgt T.beads
 
-@[simp]
 theorem necklaceShape_toSSet (T : NecklaceShape.{u}) : (necklaceShape T).toSSet = necklace T :=
   rfl
 
-@[simp]
 theorem necklaceShape_src (T : NecklaceShape.{u}) :
     (necklaceShape T).src = necklaceSubcomplexSrc T.beads :=
   rfl
 
-@[simp]
 theorem necklaceShape_tgt (T : NecklaceShape.{u}) :
     (necklaceShape T).tgt = necklaceSubcomplexTgt T.beads :=
   rfl
