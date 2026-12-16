@@ -214,6 +214,8 @@ public import HigherToposTheory.Chapter2.NCategories
 public import HigherToposTheory.Chapter4.Cofinality
 public import HigherToposTheory.Chapter4.CofinalComposition
 public import HigherToposTheory.Chapter4.SectionSpaceGluing
+public import HigherToposTheory.Chapter4.SkeletalCofinality
+public import HigherToposTheory.Chapter4.CofinalNerve
 public import HigherToposTheory.Chapter4.CofinalUndercategories
 public import HigherToposTheory.Chapter2.RightMappingSpaceFibrations
 public import HigherToposTheory.Chapter2.NCategoryCharacterizations
@@ -251,3 +253,8 @@ public import HigherToposTheory.Chapter4.NecklaceStrictFibers
 public import HigherToposTheory.Chapter4.NecklaceIntervals
 public import HigherToposTheory.Chapter4.NecklaceNormalForm
 public import HigherToposTheory.Chapter4.RightMappingComparisonConsequences
+public import HigherToposTheory.Chapter4.HFinalVertexSubcategory
+public import HigherToposTheory.Chapter4.CofinalUndercategoryEquivalence
+public import HigherToposTheory.Chapter5.FilteredHFinal
+public import HigherToposTheory.Chapter4.InfinityColimitComparison
+public import HigherToposTheory.Chapter5.RightExactHInitial

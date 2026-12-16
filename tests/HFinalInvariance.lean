@@ -8,7 +8,7 @@ two-element chain. The vertex `2` of the inner horn Λ[2, 1] is final, because t
 inclusion is a categorical equivalence and `2` is final in Δ[2], although it is not strongly
 final (Remark 1.2.12.8). In the simplicial set of Remark 1.2.12.8 whose vertices `0` and `1`
 are isomorphic in the homotopy category, both are final although only `0` is strongly final.
-The last two witnesses use the Book's proof of Proposition 2.2.4.1. Finally the vertices of
+Sections (b), (c) and (d) use the Book's proof of Proposition 2.2.4.1. Finally the vertices of
 Δ[1] keep or lack finality in the coherent realization C[Δ[1]], in its geometric realization
 and in the singular complex of that. -/
 
@@ -153,9 +153,17 @@ example : IsHFinal (C := singularEnrichment T.{u}) (c 1) :=
   (TopologicalCategory.isHFinal_iff_singular _).1
     ((SimplicialMap.isHFinal_iff_topological _).1 isHFinal_stdSimplex_one)
 
+example : ¬ IsHFinal (C := singularEnrichment T.{u}) (c 0) :=
+  fun h ↦ not_isHFinal_stdSimplex_zero ((SimplicialMap.isHFinal_iff_topological _).2
+    ((TopologicalCategory.isHFinal_iff_singular _).2 h))
+
 example : IsHInitial (C := singularEnrichment T.{u}) (c 0) :=
   (TopologicalCategory.isHInitial_iff_singular _).1
     ((SimplicialMap.isHInitial_iff_topological _).1 isHInitial_stdSimplex_zero)
+
+example : ¬ IsHInitial (C := singularEnrichment T.{u}) (c 1) :=
+  fun h ↦ not_isHInitial_stdSimplex_one ((SimplicialMap.isHInitial_iff_topological _).2
+    ((TopologicalCategory.isHInitial_iff_singular _).2 h))
 
 -- The enriched unit C[Δ[1]] ⟶ Sing |C[Δ[1]]| is an equivalence of simplicial categories.
 example : IsHFinal ((cgEnrichmentUnit (coherentRealization.{u}.obj Δ[1])).obj (c 1)) :=
