@@ -73,8 +73,8 @@ private theorem edge_stdSimplex_one_cases (a : (Δ[1] : SSet.{u}) ⟶ Δ[1]) :
     · exact Fin.ext (by change (SSet.yonedaEquiv a 1).val = 1; omega)
 
 /-- The image of every edge of `Δ¹` under a marked edge is marked. -/
-theorem comp_mem_of_mem {Z : MarkedSSet.{u}} {e : (Δ[1] : SSet.{u}) ⟶ Z.obj} (he : e ∈ Z.marked)
-    (a : (Δ[1] : SSet.{u}) ⟶ Δ[1]) : a ≫ e ∈ Z.marked := by
+theorem stdSimplex_one_comp_mem {Z : MarkedSSet.{u}} {e : (Δ[1] : SSet.{u}) ⟶ Z.obj}
+    (he : e ∈ Z.marked) (a : (Δ[1] : SSet.{u}) ⟶ Δ[1]) : a ≫ e ∈ Z.marked := by
   rcases edge_stdSimplex_one_cases a with ⟨x, rfl⟩ | rfl
   · exact Z.const_comp_mem x e
   · rwa [Category.id_comp]
@@ -84,7 +84,7 @@ theorem comp_mem_of_mem {Z : MarkedSSet.{u}} {e : (Δ[1] : SSet.{u}) ⟶ Z.obj} 
 def sharpEdge {Z : MarkedSSet.{u}} (e : (Δ[1] : SSet.{u}) ⟶ Z.obj) (he : e ∈ Z.marked) :
     sharp.obj Δ[1] ⟶ Z where
   hom := e
-  map_mem {a} _ := comp_mem_of_mem he a
+  map_mem {a} _ := stdSimplex_one_comp_mem he a
 
 /-- A map `X.obj ⊗ K.obj ⟶ Y.obj` carries the marked edges of `X × K` to marked edges of `Y`. -/
 def IsMarkedTensorHom (X K Y : MarkedSSet.{u}) (f : X.obj ⊗ K.obj ⟶ Y.obj) : Prop :=
