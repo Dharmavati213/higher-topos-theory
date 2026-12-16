@@ -133,10 +133,10 @@ def ηTranspose : {φ : flat.obj Δ[1] ⊗ (flatOverPoint (Δ[0] : SSet.{u})).le
 def η : (Δ[1] : SSet.{u}) ⟶ (flatMapOver (flatOverPoint Δ[0]) (naturalOverPoint Δ[1]) : SSet.{u}) :=
   (flatMapOverEquiv Δ[1] _ _).symm ηTranspose
 
--- Negative: `η` does not lie in `Map♯_{Δ⁰}((Δ⁰)♭, (Δ¹)♮)`. A factorization through it would give
--- a marked map `(Δ¹)♯ × (Δ⁰)♭ ⟶ (Δ¹)♮` restricting to the projection, which would make the
--- nondegenerate edge of `Δ¹` Cartesian over the point.
-example : ¬ ∃ g : (Δ[1] : SSet.{u}) ⟶
+/-- Negative: `η` does not lie in `Map♯_{Δ⁰}((Δ⁰)♭, (Δ¹)♮)`. A factorization through it would give
+a marked map `(Δ¹)♯ × (Δ⁰)♭ ⟶ (Δ¹)♮` restricting to the projection, which would make the
+nondegenerate edge of `Δ¹` Cartesian over the point. -/
+private theorem not_sharp : ¬ ∃ g : (Δ[1] : SSet.{u}) ⟶
     (sharpMapOver (flatOverPoint Δ[0]) (naturalOverPoint Δ[1]) : SSet.{u}),
       g ≫ (sharpMapOver (flatOverPoint Δ[0]) (naturalOverPoint Δ[1])).ι = η := by
   rintro ⟨g, hg⟩
@@ -160,11 +160,22 @@ example : ¬ ∃ g : (Δ[1] : SSet.{u}) ⟶
   rw [he] at hc
   exact not_isCartesianEdge_id_toPoint hc
 
--- Positive: Remark 3.1.3.1 identifies the marked part with the core, so `η` is not an
--- equivalence of `Fun(Δ⁰, Δ¹)`.
+-- Positive: Remark 3.1.3.1 identifies the marked part with the equivalence core.
 example : sharpMapOver (flatOverPoint (Δ[0] : SSet.{u})) (naturalOverPoint Δ[1]) =
     equivalenceCore (flatMapOver (flatOverPoint Δ[0]) (naturalOverPoint Δ[1]) : SSet.{u}) :=
   sharpMapOver_natural_eq_equivalenceCore _ _
+
+-- With `not_sharp`, the edge `η` is not in the equivalence core of `Fun(Δ⁰, Δ¹)`: it is not an
+-- equivalence.
+example : SSet.yonedaEquiv (η.{u}) ∉
+    (equivalenceCore (flatMapOver (flatOverPoint (Δ[0] : SSet.{u})) (naturalOverPoint Δ[1]) :
+      SSet.{u})).obj (Opposite.op ⦋1⦌) := by
+  intro h
+  rw [← sharpMapOver_natural_eq_equivalenceCore] at h
+  refine not_sharp ⟨Subcomplex.lift η ?_, Subcomplex.lift_ι _ _⟩
+  rw [← Equiv.symm_apply_apply SSet.yonedaEquiv η, Subcomplex.range_eq_ofSimplex,
+    Subcomplex.ofSimplex_le_iff]
+  exact h
 
 /-! ### Remark 3.1.3.4 -/
 

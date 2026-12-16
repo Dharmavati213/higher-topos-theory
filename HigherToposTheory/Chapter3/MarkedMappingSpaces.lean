@@ -46,7 +46,7 @@ fibration (Proposition 3.1.1.6). A lifting problem of a marked anodyne map `i` a
 (Proposition 3.1.2.3). So `markedMapOver X Y ⟶ (Δ⁰)♯` lifts against marked anodyne maps
 (`rlp_markedAnodyne_markedMapOver`). By Remark 3.1.1.10, `Map♭_S(X, Y) ⟶ Δ⁰` is a Cartesian
 fibration, so `Map♭_S(X, Y)` is an ∞-category (`quasicategory_flatMapOver`), and its marked edges
-are its Cartesian edges over the point. These are its equivalences (Proposition 2.4.1.5, in the form
+are its Cartesian edges over the point. These are its equivalences (Remark 2.4.1.4 (∗), in the form
 `isCartesianEdge_iff_isIso_homMk_of_isTerminal`). Both `Map♯_S(X, Y)` and the shared equivalence
 core consist of the simplices all of whose edges have this property, so they agree
 (`sharpMapOver_eq_equivalenceCore`). The equivalence core of an ∞-category is its largest Kan
