@@ -8,8 +8,8 @@ coherent realization. Run with
 
 The module alone supplies the comparison `φ : 𝓗 ⟶ C`, its inverse `ψ`, the natural isomorphism
 and the colimit form of the coherent homs. This file is itself a module, so it sees only what the
-module exports. The examples are the uses planned downstream (units F1, G and H2 of tracker
-#1871): the canonical cocone, its colimit property, and the exposed definitions.
+module exports. The examples are the uses planned downstream (units F2, G and H2 of tracker
+#1871): the canonical cocone (F2 and H2), its colimit property (G), and the exposed definitions.
 -/
 
 open CategoryTheory Limits Opposite SSet EnrichedCategory
