@@ -92,3 +92,13 @@ example : ¬ HasLiftingProperty (oppositeFunctor.map (lastHornInclusion 0)) vert
 end
 
 end MarkedOppositeTests
+
+/-! `MarkedSSet.op` is protected, so a bare `op` inside the namespace is still `Opposite.op`. -/
+
+namespace HigherToposTheory.MarkedSSet
+
+open Opposite
+
+example (X : SSet.{u}) : X.obj (op ⦋1⦌) = X _⦋1⦌ := rfl
+
+end HigherToposTheory.MarkedSSet
