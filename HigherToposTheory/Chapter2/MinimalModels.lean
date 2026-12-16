@@ -9,8 +9,8 @@ inverse steps of `functionSpaceIsoClass_eq_of_cylinder` follow the private `rest
 (LeanFormalizations/Quasicategories/PointwiseIsomorphisms.lean) and
 `edge_mem_equivalenceCore_iff_isIso_homMk`
 (LeanFormalizations/Quasicategories/HomotopyPullbackConservativity.lean), and the inverse maps
-on isomorphism classes in `categoricalEquivalences_of_retraction` follow
-`categoricalEquivalences_iff_exists_inverse`
+on isomorphism classes in `categoricalEquivalences_of_retraction`, with its step
+`isomorphismClasses_pre_eq_of_cylinder`, follow `categoricalEquivalences_iff_exists_inverse`
 (LeanFormalizations/Quasicategories/CategoricalInverses.lean), all at
 8ee304188d38b22d3972836a7a7f75c9c4a04c41.
 Copyright (c) 2026 The lean-formalizations contributors.
@@ -1041,6 +1041,23 @@ theorem functionSpaceIsoClass_eq_of_cylinder {A Q : SSet.{u}} [Q.Quasicategory]
     ← curry_app_vertex, ← curry_app_vertex]
   exact ⟨asIso (homMk e)⟩
 
+/-- Restriction to function ∞-categories along the two ends of a cylinder `H : A ⊗ Δ¹ ⟶ B` is the
+same on isomorphism classes, when the edge of `H` at every vertex of `A` is invertible. Each
+vertex of `B ⟹ Q` is a map `k : B ⟶ Q`, and `H ≫ k` satisfies
+`functionSpaceIsoClass_eq_of_cylinder`. -/
+theorem isomorphismClasses_pre_eq_of_cylinder {A B : SSet.{u}} (H : A ⊗ Δ[1] ⟶ B)
+    (hH : ∀ a, Nonempty (Edge.mk' (cylinderEdge H a)).InvStruct) (Q : SSet.{u})
+    [Q.Quasicategory] :
+    (hoFunctor ⋙ isomorphismClasses).map ((MonoidalClosed.pre (ι₀ ≫ H)).app Q) =
+      (hoFunctor ⋙ isomorphismClasses).map ((MonoidalClosed.pre (ι₁ ≫ H)).app Q) := by
+  apply ConcreteCategory.hom_ext
+  intro z
+  obtain ⟨k, rfl⟩ := functionSpaceIsoClass_surjective B Q z
+  rw [pre_functionSpaceIsoClass, pre_functionSpaceIsoClass, Category.assoc, Category.assoc]
+  refine functionSpaceIsoClass_eq_of_cylinder (H ≫ k) fun a ↦ ?_
+  obtain ⟨I⟩ := hH a
+  exact ⟨(I.map k).ofEq (by rw [cylinderEdge_comp]; rfl)⟩
+
 variable (p : X ⟶ S) [InnerFibration p]
 
 /-- A map with a retraction `r`, and a homotopy from the identity of its target to `r` followed
@@ -1053,14 +1070,13 @@ private theorem categoricalEquivalences_of_retraction {A Y : SSet.{u}} (i : A �
   let F := hoFunctor ⋙ isomorphismClasses
   have hleft : Function.LeftInverse (F.map ((MonoidalClosed.pre r).app Q))
       (F.map ((MonoidalClosed.pre i).app Q)) := by
+    have e := isomorphismClasses_pre_eq_of_cylinder h hinv Q
+    rw [h₀, h₁, MonoidalClosed.pre_id, MonoidalClosed.pre_map, NatTrans.id_app,
+      NatTrans.comp_app, CategoryTheory.Functor.map_id, CategoryTheory.Functor.map_comp] at e
     intro z
-    obtain ⟨k, rfl⟩ := functionSpaceIsoClass_surjective Y Q z
-    rw [pre_functionSpaceIsoClass, pre_functionSpaceIsoClass]
-    have := functionSpaceIsoClass_eq_of_cylinder (h ≫ k) fun y ↦ by
-      obtain ⟨I⟩ := hinv y
-      exact ⟨(I.map k).ofEq (by rw [cylinderEdge_comp]; rfl)⟩
-    rw [reassoc_of% h₀, reassoc_of% h₁] at this
-    exact this.symm
+    have hz := ConcreteCategory.congr_hom e z
+    rw [ConcreteCategory.id_apply, ConcreteCategory.comp_apply] at hz
+    exact hz.symm
   have hright : Function.RightInverse (F.map ((MonoidalClosed.pre r).app Q))
       (F.map ((MonoidalClosed.pre i).app Q)) := by
     intro z
