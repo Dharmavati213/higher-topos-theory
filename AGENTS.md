@@ -66,8 +66,10 @@ back to the tracker.
 ## Write tests
 
 Put each test in `tests/<Name>.lean`. The default build picks it up as
-`tests.<Name>` and checks it with warnings fatal. Test what the library build
-does not already show: concrete instances showing that hypotheses can be met,
-counterexamples, and what a `module` import exposes. Do not restate a theorem's
-type as an `example` that only applies the theorem, and do not add `#print
-axioms`, because `tests/AxiomAudit.lean` checks axioms automatically.
+`tests.<Name>`, and `lake --wfail build` checks it with warnings fatal. Test
+what the library build does not already show: concrete instances showing that
+hypotheses can be met, counterexamples, and what a `module` import exposes. Do
+not restate a theorem's type as an `example` that only applies the theorem, and
+do not add `#print axioms`, because `tests/AxiomAudit.lean` checks axioms
+automatically. To check that a declaration stays available without using it,
+resolve its name, as in `example : List Lean.Name := [``foo]`.

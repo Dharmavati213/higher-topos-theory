@@ -193,3 +193,9 @@ example (K : SSet.{u}) : kfIncludeBookSuffix K ≫ kfEvaluation K =
   kfIncludeBookSuffix_evaluation K
 
 end HigherToposTheory.DiagramDecompositionRetraction.Tests
+
+/-! These declarations are not used above. Resolving their names checks that they stay
+available through this file's imports. -/
+example : List Lean.Name := [
+  ``HigherToposTheory.DiagramDecompositionRetraction.Assembly.fromBook_toBook,
+  ``HigherToposTheory.DiagramDecompositionRetraction.Assembly.toBook_fromBook]

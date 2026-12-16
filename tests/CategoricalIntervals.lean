@@ -144,3 +144,13 @@ theorem not_isCategoricalInterval_stdSimplex_one_zero :
 end
 
 end CategoricalIntervalsTests
+
+/-! These declarations are not used above. Resolving their names checks that they stay
+available through this file's imports. -/
+example : List Lean.Name := [
+  ``HigherToposTheory.IsCategoricalInterval.iff_of_innerAnodyneExtensions,
+  ``HigherToposTheory.IsCategoricalInterval.mk',
+  ``HigherToposTheory.IsCategoricalInterval.mk_of_isWeaklyContractible,
+  ``HigherToposTheory.IsCategoricalInterval.iff_of_quasicategory,
+  ``HigherToposTheory.isWeaklyContractible_realizedHom_stdSimplex,
+  ``HigherToposTheory.rlp_terminal_from_rightMappingSpace_iff_of_categoricalEquivalences]

@@ -43,3 +43,8 @@ example (p q : ℕ) (a : |(Δ[p] : SSet.{u})|) (b : |(Δ[q] : SSet.{u})|) :
 
 end
 end RealizationProductProbesTests
+
+/-! These declarations are not used above. Resolving their names checks that they stay
+available through this file's imports. -/
+example : List Lean.Name := [
+  ``HigherToposTheory.bijective_prodComparison_probe]

@@ -159,3 +159,9 @@ example (n : ℕ) (h : ∀ (S : SSet.{u}) [S.Quasicategory] (x y : S _⦋0⦌),
 end
 
 end HFinalContractibilityTests
+
+/-! These declarations are not used above. Resolving their names checks that they stay
+available through this file's imports. -/
+example : List Lean.Name := [
+  ``simplicialGeometricWeakEquivalences_realizedHom_toPoint_iff,
+  ``SimplicialMap.isHFinal_of_isFinal_of_fiberToStraightening]

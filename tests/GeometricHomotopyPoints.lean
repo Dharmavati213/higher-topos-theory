@@ -47,3 +47,8 @@ example {X Y : CompactlyGeneratedWeakHausdorff.{u}} (f : X ⟶ Y)
   localizedPointEquiv_naturality _ f c
 
 end GeometricHomotopyPointsTests
+
+/-! These declarations are not used above. Resolving their names checks that they stay
+available through this file's imports. -/
+example : List Lean.Name := [
+  ``HigherToposTheory.geometricUnitHomEquiv_apply]

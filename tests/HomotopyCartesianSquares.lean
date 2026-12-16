@@ -186,3 +186,10 @@ example (x : (Δ[0] : SSet.{u}) ⟶ Δ[1]) :
 end
 
 end HomotopyCartesianSquaresTests
+
+/-! These declarations are not used above. Resolving their names checks that they stay
+available through this file's imports. -/
+example : List Lean.Name := [
+  ``isHomotopyCartesian_iff_forall,
+  ``isHomotopyCartesian_iff_of_kanCospan,
+  ``isHomotopyCartesian_flip_iff]

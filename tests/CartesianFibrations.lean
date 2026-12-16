@@ -213,3 +213,12 @@ theorem not_isCocartesianFibration_δ1 :
   exact no_section 1 he
 
 end CartesianFibrationsTests
+
+/-! These declarations are not used above. Resolving their names checks that they stay
+available through this file's imports. -/
+example : List Lean.Name := [
+  ``isCartesianEdge_comp,
+  ``isCartesianEdge_of_isCartesianEdge_comp,
+  ``isCartesianFibration_iff_shared,
+  ``IsCartesianFibration.innerFibration,
+  ``isCartesianFibration_tfae]

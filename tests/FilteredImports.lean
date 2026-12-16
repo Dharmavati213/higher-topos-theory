@@ -97,3 +97,8 @@ example {A B : SSet.{u}} (G : A ⟶ B) (κ : Cardinal.{v}) :
   isKappaLeftExact_iff_op G κ
 
 end FilteredImportTests
+
+/-! These declarations are not used above. Resolving their names checks that they stay
+available through this file's imports. -/
+example : List Lean.Name := [
+  ``HigherToposTheory.isKappaFiltered_of_isFinal]

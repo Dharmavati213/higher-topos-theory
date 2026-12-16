@@ -87,3 +87,13 @@ example : Nonempty (IsTerminal
 
 end
 end EnrichedFinalityTests
+
+/-! These declarations are not used above. Resolving their names checks that they stay
+available through this file's imports. -/
+example : List Lean.Name := [
+  ``HigherToposTheory.isTerminalLocalizedObj,
+  ``HigherToposTheory.nonempty_isTerminal_localized_iff,
+  ``HigherToposTheory.isTerminalGeometricUnit,
+  ``HigherToposTheory.IsHFinal.bijective_mapπ₀,
+  ``HigherToposTheory.SimplicialMap.isHFinal_iff_of_iso,
+  ``HigherToposTheory.isTerminalEndpointHom]

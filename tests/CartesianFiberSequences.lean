@@ -165,3 +165,9 @@ example : ∃ (A B : SSet.{0}) (p : A ⟶ B) (_ : InnerFibration p) (e : (Δ[1] 
 end
 
 end CartesianFiberSequencesTests
+
+/-! These declarations are not used above. Resolving their names checks that they stay
+available through this file's imports. -/
+example : List Lean.Name := [
+  ``trivialKanFibrations_simplicialOvercategoryRelativeComparison_of_leftAnodyne,
+  ``isHomotopyCartesian_locallyCartesianFiberSequence]

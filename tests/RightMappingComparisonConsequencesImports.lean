@@ -64,3 +64,9 @@ example {X Y : SSet.{u}} {p : X ⟶ Y} (hp : (MorphismProperty.monomorphisms SSe
 end
 
 end RightMappingComparisonConsequencesImportTests
+
+/-! These declarations are not used above. Resolving their names checks that they stay
+available through this file's imports. -/
+example : List Lean.Name := [
+  ``simplicialGeometricWeakEquivalences_rightMappingComparison,
+  ``necklaceStrictFibersContractible]

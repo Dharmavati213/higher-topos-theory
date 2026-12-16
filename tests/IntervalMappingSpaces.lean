@@ -125,3 +125,17 @@ theorem hNec_intervalShape : ∀ X : DoublyPointedSSet.{u}, X.toSSet.Quasicatego
 end
 
 end IntervalMappingSpacesTests
+
+/-! These declarations are not used above. Resolving their names checks that they stay
+available through this file's imports. -/
+example : List Lean.Name := [
+  ``HigherToposTheory.eq_of_isPushout_of_notMem_range,
+  ``HigherToposTheory.isPushout_rightMappingIntervalCollapse,
+  ``HigherToposTheory.rightMappingIntervalCollapse_eq_coneLeg,
+  ``HigherToposTheory.exists_eq_stdSimplex_map_comp_rightMappingIntervalCollapse,
+  ``HigherToposTheory.eq_of_tensorHomOf_comp_rightMappingIntervalCollapse,
+  ``HigherToposTheory.rightMappingIntervalMap_bijective,
+  ``HigherToposTheory.rightMappingIntervalEquiv_symm_rightMappingIntervalMap,
+  ``HigherToposTheory.isIso_rightMappingIntervalSimplex,
+  ``HigherToposTheory.isWeaklyContractible_nerve_shapedOver_intervalShape_rightMappingInterval,
+  ``HigherToposTheory.intervalShapeToSimplex]

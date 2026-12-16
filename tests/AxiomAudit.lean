@@ -9,8 +9,9 @@ of the test library, so a custom axiom or a `sorry` anywhere in the Book fails t
 check replaces per-file `#print axioms` commands, whose output is informational and fails nothing.
 
 The traversal follows types, definition and proof bodies, and constructors, sharing one visited
-set across all roots. Keep this file a non-`module` file: only then are the bodies of imported
-theorems visible.
+set across all roots. The audit sees the modules that `HigherToposTheory` imports, so this file
+also checks that the root imports every module under `HigherToposTheory/`. Keep this file a
+non-`module` file: only then are the bodies of imported theorems visible.
 -/
 
 open Lean Elab Command
@@ -33,7 +34,9 @@ def reachableAxioms (env : Environment) (roots : Array Name) : NameSet := Id.run
     seen := seen.insert n
     let some ci := env.find? n | continue
     match ci with
-    | .axiomInfo _ => axioms := axioms.insert n
+    | .axiomInfo v =>
+      axioms := axioms.insert n
+      stack := push stack v.type
     | .defnInfo v => stack := push (push stack v.type) v.value
     | .thmInfo v => stack := push (push stack v.type) v.value
     | .opaqueInfo v => stack := push (push stack v.type) v.value
@@ -69,6 +72,26 @@ elab "#assert_standard_axioms " pfx:ident : command => do
     throwError "non-standard axioms {bad} are reachable from {pfx}, for example from \
       {culprits.toList}"
 
+/-- `#assert_imports_all_modules P` fails unless the current file imports every module whose source
+lies under the directory `P/`, found next to the directory of the current file. -/
+elab "#assert_imports_all_modules " pfx:ident : command => do
+  let pfx := pfx.getId
+  let base := ((System.FilePath.mk (← getFileName)).parent >>= (·.parent)).getD "."
+  let dir := pfx.components.foldl (fun p c => p / c.toString) base
+  unless ← dir.isDir do
+    throwError "source directory {dir} not found"
+  let imported := (← getEnv).header.moduleNames
+  let mut missing : Array Name := #[]
+  for file in ← dir.walkDir do
+    if file.extension == some "lean" then
+      let parts := (file.withExtension "").components.drop base.components.length
+      let mod := parts.foldl Name.str .anonymous
+      unless imported.contains mod do
+        missing := missing.push mod
+  unless missing.isEmpty do
+    throwError "the root does not import {missing.toList}"
+
 end HigherToposTheoryTests.AxiomAudit
 
+#assert_imports_all_modules HigherToposTheory
 #assert_standard_axioms HigherToposTheory

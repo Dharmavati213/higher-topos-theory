@@ -223,3 +223,42 @@ example : trivialKanFibrations (cartesianEdgeFiberSquareTop
 end
 
 end LocallyCartesianFibrationsTests
+
+/-! These declarations are not used above. Resolving their names checks that they stay
+available through this file's imports. -/
+example : List Lean.Name := [
+  ``quasicategory_stdSimplex,
+  ``isCartesianEdge_of_forall_lastOuterHorn_factor,
+  ``isCartesianEdge_of_forall_stdSimplex,
+  ``isCartesianEdge_of_isLocallyCartesianEdge_of_factor,
+  ``isCartesianEdge_of_isLocallyCartesianEdge_of_quasicategory,
+  ``IsCartesianFibration.isLocallyCartesianEdge_iff,
+  ``isLocallyCartesianEdge_const,
+  ``stdSimplex_edge_eq_mkOfLe,
+  ``stdSimplex_edge_eq_of_apply_eq,
+  ``stdSimplex_two_edge_cases,
+  ``stdSimplex_one_edge_cases,
+  ``IsCartesianFibration.isCartesianEdge_comp_of_apply_eq,
+  ``isCartesianEdge_comp_cartesianEdgeSubcomplex_ι,
+  ``range_le_cartesianEdgeSubcomplex,
+  ``IsCartesianFibration.isCartesianEdge_cartesianEdgeSubcomplex,
+  ``IsCartesianFibration.innerFibration_cartesianEdgeSubcomplex,
+  ``isCartesianEdge_of_isLocallyCartesianEdge_of_comp_eq_id,
+  ``isLocallyCartesianEdge_iff_isCartesianEdge_pullback,
+  ``IsCartesianEdge.isLocallyCartesianEdge_first_iff_long,
+  ``isLocallyCartesianEdge_long_of_first_of_forall_iff,
+  ``isLocallyCartesianEdge_of_forall_long_of_first,
+  ``subsingleton_simplicialOvercategoryFiber_stdSimplex,
+  ``le_of_simplicialOvercategoryFiber_stdSimplex,
+  ``nonempty_simplicialOvercategoryFiber_stdSimplex,
+  ``simplicialOvercategoryFiberHomEquiv_change_id,
+  ``isPullback_simplicialOvercategoryFiberChange,
+  ``simplicialOvercategoryFiberHomEquiv_restrict_self,
+  ``cartesianEdgeFiberSquareTop_comp_simplicialOvercategoryFiberChange,
+  ``trivialKanFibrations_cartesianEdgeFiberSquareTop_of_isPullback,
+  ``trivialKanFibrations_cartesianEdgeFiberSquareTop_iff,
+  ``trivialKanFibrations_simplicialOvercategoryFiberRestrict_of_leftAnodyne,
+  ``isCartesianEdge_of_forall_long_of_first_stdSimplex,
+  ``forall_long_of_first_of_isPullback,
+  ``IsLocallyCartesianFibration.isCartesianEdge_of_isLocallyCartesianEdge_of_forall_long,
+  ``IsLocallyCartesianFibration.isCartesianFibration_tfae]

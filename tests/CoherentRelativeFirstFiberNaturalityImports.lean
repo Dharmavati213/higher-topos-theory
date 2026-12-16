@@ -53,3 +53,8 @@ example {X Y S T : SSet.{0}} (p : X ⟶ S) (q : Y ⟶ T)
   rfl
 
 end
+
+/-! These declarations are not used above. Resolving their names checks that they stay
+available through this file's imports. -/
+example : List Lean.Name := [
+  ``relativeFirstFiberConeMap_eq]

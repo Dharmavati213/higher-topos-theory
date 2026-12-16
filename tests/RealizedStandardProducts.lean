@@ -47,3 +47,8 @@ example (x : (Δ[1] ⊗ Δ[1] : SSet.{u}) _⦋2⦌)
 
 end
 end RealizedStandardProductsTests
+
+/-! These declarations are not used above. Resolving their names checks that they stay
+available through this file's imports. -/
+example : List Lean.Name := [
+  ``HigherToposTheory.compactSpace_realization]

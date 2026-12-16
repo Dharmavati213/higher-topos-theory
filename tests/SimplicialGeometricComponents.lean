@@ -80,3 +80,8 @@ example : ¬ SimplicialFunctor.IsFullyFaithful collapse := by
 
 end
 end SimplicialGeometricComponentsTests
+
+/-! These declarations are not used above. Resolving their names checks that they stay
+available through this file's imports. -/
+example : List Lean.Name := [
+  ``HigherToposTheory.SimplicialFunctor.isFullyFaithful_iff]

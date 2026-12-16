@@ -186,3 +186,12 @@ example (K : SSet.{u}) (a b : K _⦋0⦌) :
 end
 
 end NecklaceColimitTests
+
+/-! These declarations are not used above. Resolving their names checks that they stay
+available through this file's imports. -/
+example : List Lean.Name := [
+  ``isIso_of_bijective_obj,
+  ``ShapedOver.isTerminalMkOfMono,
+  ``coherentToNecklaceHomCategory_comp_necklaceHomCategoryToCoherent,
+  ``necklaceHomCategoryIso,
+  ``isIso_necklaceHomToRealized]

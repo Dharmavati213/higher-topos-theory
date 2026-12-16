@@ -249,3 +249,16 @@ example (x : (Δ[1] : SSet.{u}) _⦋0⦌) : IsCartesianEdge toPoint (SSet.const 
 end
 
 end LocallyCartesianConsequencesTests
+
+/-! These declarations are not used above. Resolving their names checks that they stay
+available through this file's imports. -/
+example : List Lean.Name := [
+  ``IsCartesianEdge.exists_triangle,
+  ``IsLocallyCartesianEdge.exists_triangle,
+  ``baseChangeMap_fst,
+  ``baseChangeMap_snd,
+  ``isPullback_baseChangeMap,
+  ``isLocallyCartesianEdge_baseChangeMap_iff,
+  ``isLocallyCartesianEdge_first_iff_long_of_fiberwise,
+  ``isLocallyCartesianFibration_of_fiberwise,
+  ``isCartesianEdge_of_isLocallyCartesianEdge_of_triangle]

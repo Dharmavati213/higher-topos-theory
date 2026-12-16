@@ -49,3 +49,9 @@ example (Y : CompactlyGeneratedWeakHausdorff.{0}) :
   | mk z => exact Fin.elim0 z.1
 
 end GeometricHomotopyEnrichmentTests
+
+/-! These declarations are not used above. Resolving their names checks that they stay
+available through this file's imports. -/
+example : List Lean.Name := [
+  ``HigherToposTheory.cgTensor_components_bijective,
+  ``HigherToposTheory.cgTensor_homotopyGroup_bijective]

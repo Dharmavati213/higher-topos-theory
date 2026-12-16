@@ -128,3 +128,9 @@ example (G : EnrichedFunctor SSet.{0} Bool Bool) :
 
 end
 end SimplicialOrdinaryActionTests
+
+/-! These declarations are not used above. Resolving their names checks that they stay
+available through this file's imports. -/
+example : List Lean.Name := [
+  ``HigherToposTheory.localizedSimplexProduct_apply,
+  ``HigherToposTheory.SimplicialFunctor.localizedHomEquiv_comp]
