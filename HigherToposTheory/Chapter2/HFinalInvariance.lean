@@ -19,7 +19,9 @@ In each model, an equivalence is by definition a functor whose induced functor o
 homotopy categories is an enriched equivalence: Definition 1.1.3.6 for topological categories,
 Definition 1.1.4.4 for simplicial categories and Definition 1.1.5.14 for simplicial sets. So the
 invariance is a statement about enriched categories over an arbitrary monoidal base, proved
-first in that generality.
+first in that generality. The Book has no separate declaration for Definition 1.1.3.6; the
+topological statements read it as
+`EnrichedEquivalence.IsEquivalence (geometricHomotopyFunctor F)`.
 
 * An enriched equivalence preserves and reflects final objects, and so does an isomorphism of
   objects of the underlying ordinary category.
@@ -129,7 +131,7 @@ variable {V : Type v} [Category.{w} V] [MonoidalCategory V]
   {C : Type v₁} [EnrichedCategory V C]
 
 /-- Change of base along a lax monoidal functor that preserves and reflects final objects,
-for instance an equivalence, does not change the final objects. -/
+for instance a monoidal equivalence, does not change the final objects. -/
 theorem isEnrichedFinal_transport_iff (c : C) :
     IsEnrichedFinal W (C := TransportEnrichment Φ C) c ↔ IsEnrichedFinal V c :=
   forall_congr' fun _ ↦ ⟨fun ⟨t⟩ ↦ ⟨IsTerminal.isTerminalOfObj Φ _ t⟩,
@@ -151,7 +153,9 @@ namespace TopologicalCategory
 variable {C : TopologicalCategory.{u, v}} {D : TopologicalCategory.{u, w}}
 
 /-- **HTT Remark 1.2.12.2** for Definition 1.1.3.6: an equivalence of topological categories
-preserves and reflects final objects. -/
+preserves and reflects final objects. Definition 1.1.3.6 is read as
+`EnrichedEquivalence.IsEquivalence (geometricHomotopyFunctor F)`: the induced functor of
+H-enriched homotopy categories is an enriched equivalence. -/
 theorem isHFinal_iff_of_isGeometricEquivalence
     {F : EnrichedFunctor CompactlyGeneratedWeakHausdorff.{u} C D}
     (hF : EnrichedEquivalence.IsEquivalence (geometricHomotopyFunctor F)) (x : C) :
