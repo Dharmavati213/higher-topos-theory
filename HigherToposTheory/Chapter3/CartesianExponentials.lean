@@ -2,6 +2,7 @@ module
 
 public import HigherToposTheory.Chapter3.MarkedAnodyneOvercategories
 public import HigherToposTheory.Chapter3.MarkedPushoutProducts
+public import LeanFormalizations.Quasicategories.PointwiseIsomorphisms
 public import Mathlib.CategoryTheory.LiftingProperties.Adjunction
 
 /-!
@@ -13,7 +14,12 @@ fibration `p : X ⟶ S` and a simplicial set `K`, the map `pᴷ : Xᴷ ⟶ Sᴷ`
 (`isCartesianFibration_ihom_map`). An edge of `Xᴷ` is `pᴷ`-Cartesian exactly when its value at
 each vertex of `K` is `p`-Cartesian (`isCartesianEdge_ihom_map_iff`). Here `Xᴷ` is Mathlib's
 internal hom `(ihom K).obj X`, the functor simplicial set `functorSimplicialSet K X` of Notation
-1.2.7.2, and `evalAtVertex k X : Xᴷ ⟶ X` evaluates at the vertex `k`.
+1.2.7.2, and `evalAtVertex k X : Xᴷ ⟶ X` evaluates at the vertex `k`. It is the shared evaluation
+map `LeanFormalizations.Quasicategories.PointwiseIsomorphisms.evaluation`. For a quasicategory `X`
+and `S = Δ⁰`, the Cartesian edges over the point are the isomorphisms
+(`isCartesianEdge_iff_isIso_homMk_of_isTerminal`), and part (2) becomes the shared
+`isIso_homMk_iff` of that module: an edge of `Xᴷ` is an isomorphism exactly when its values at all
+vertices of `K` are.
 
 ## The argument
 
@@ -32,7 +38,8 @@ We follow the source.
   `(S♯)^{K♭}` is `(Sᴷ)♯` (`flatExpSharpIso`), and `(X♮)^{K♭}` is `Xᴷ` with the edges that are
   `p`-Cartesian at every vertex marked.
 * Remark 3.1.1.10 applied to `flatExp K X♮ ⟶ (Sᴷ)♯` gives both parts of the proposition. It also
-  identifies `(X♮)^{K♭}` with `(Xᴷ)♮` for the Cartesian fibration `pᴷ` (`flatExp_natural`).
+  shows `flatExp K X♮ = (Xᴷ)♮` for the Cartesian fibration `pᴷ` (`flatExp_natural`), so
+  `(X♮)^{K♭} ≅ (Xᴷ)♮` via `ihomFlatIso` (`ihomFlatNaturalIso`).
 -/
 
 @[expose] public section
@@ -47,23 +54,27 @@ namespace HigherToposTheory
 
 /-! ### Evaluation at a vertex -/
 
-/-- Evaluation `Xᴷ ⟶ X` at a vertex `k` of `K`. -/
+/-- Evaluation `Xᴷ ⟶ X` at a vertex `k` of `K`: the shared evaluation map
+`LeanFormalizations.Quasicategories.PointwiseIsomorphisms.evaluation`. -/
 noncomputable def evalAtVertex {K : SSet.{u}} (k : K _⦋0⦌) (X : SSet.{u}) :
     (ihom K).obj X ⟶ X :=
-  lift (SSet.const k) (𝟙 _) ≫ (ihom.ev K).app X
+  LeanFormalizations.Quasicategories.PointwiseIsomorphisms.evaluation K X k
 
 /-- Evaluating a family `Z ⟶ Xᴷ` at `k` restricts its transpose `K × Z ⟶ X` to `{k} × Z`. -/
 theorem comp_evalAtVertex {K X Z : SSet.{u}} (k : K _⦋0⦌) (e : Z ⟶ (ihom K).obj X) :
     e ≫ evalAtVertex k X = lift (SSet.const k) (𝟙 Z) ≫ uncurry e := by
   have h : e ≫ lift (SSet.const k) (𝟙 _) = lift (SSet.const k) (𝟙 Z) ≫ K ◁ e := by
     apply CartesianMonoidalCategory.hom_ext <;> simp [SSet.comp_const]
-  rw [uncurry_eq, evalAtVertex, ← Category.assoc, h, Category.assoc]
+  rw [uncurry_eq, evalAtVertex,
+    LeanFormalizations.Quasicategories.PointwiseIsomorphisms.evaluation, ← Category.assoc, h,
+    Category.assoc]
 
 /-- Evaluation at a vertex is natural in the target. -/
 theorem ihom_map_comp_evalAtVertex {K X S : SSet.{u}} (k : K _⦋0⦌) (p : X ⟶ S) :
     (ihom K).map p ≫ evalAtVertex k S = evalAtVertex k X ≫ p := by
   rw [comp_evalAtVertex, ← Category.id_comp ((ihom K).map p), uncurry_natural_right,
-    uncurry_id_eq_ev, evalAtVertex, Category.assoc]
+    uncurry_id_eq_ev, evalAtVertex,
+    LeanFormalizations.Quasicategories.PointwiseIsomorphisms.evaluation, Category.assoc]
 
 namespace MarkedSSet
 
@@ -233,5 +244,13 @@ theorem MarkedSSet.flatExp_natural {X S : SSet.{u}} {p : X ⟶ S} (hp : IsCartes
   obtain ⟨_, h⟩ := (MarkedSSet.rlp_markedAnodyne_toSharp_iff_eq_natural _ _).1
     (MarkedSSet.rlp_markedAnodyne_flatExp_natural hp K)
   exact h
+
+/-- `(X♮)^{K♭} ≅ (Xᴷ)♮` for a Cartesian fibration `p : X ⟶ S`: the internal hom is isomorphic to
+`flatExp K X♮` (`ihomFlatIso`), which is `(Xᴷ)♮` (`flatExp_natural`). -/
+noncomputable def MarkedSSet.ihomFlatNaturalIso {X S : SSet.{u}} {p : X ⟶ S}
+    (hp : IsCartesianFibration p) (K : SSet.{u}) :
+    (ihom (MarkedSSet.flat.obj K)).obj (MarkedSSet.natural p hp) ≅
+      MarkedSSet.natural ((ihom K).map p) (isCartesianFibration_ihom_map hp K) :=
+  MarkedSSet.ihomFlatIso K _ ≪≫ eqToIso (MarkedSSet.flatExp_natural hp K)
 
 end HigherToposTheory

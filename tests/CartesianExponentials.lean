@@ -106,10 +106,15 @@ example : IsCartesianEdge
 
 /-! ### The marked simplicial sets -/
 
--- `(X♮)^{K♭} = (Xᴷ)♮`.
+-- `flatExp K X♮ = (Xᴷ)♮`, so `(X♮)^{K♭} ≅ (Xᴷ)♮` via `ihomFlatIso`.
 example {X S : SSet.{u}} {p : X ⟶ S} (hp : IsCartesianFibration p) (K : SSet.{u}) :
     flatExp K (natural p hp) = natural ((ihom K).map p) (isCartesianFibration_ihom_map hp K) :=
   flatExp_natural hp K
+
+example {X S : SSet.{u}} {p : X ⟶ S} (hp : IsCartesianFibration p) (K : SSet.{u}) :
+    (ihom (flat.obj K)).obj (natural p hp) ≅
+      natural ((ihom K).map p) (isCartesianFibration_ihom_map hp K) :=
+  ihomFlatNaturalIso hp K
 
 -- The underlying simplicial set of `Y^{K♭}` is all of `Yᴷ`.
 example (K : SSet.{u}) (Y : MarkedSSet.{u}) : ihomSubcomplex (flat.obj K) Y = ⊤ :=
@@ -132,6 +137,11 @@ example : η ∉ (flatExp (Δ[1] : SSet.{u}) (flat.obj Δ[1])).marked := by
       SSet.yonedaEquiv (SSet.const x : (Δ[1] : SSet.{u}) ⟶ Δ[1]) 1 := rfl
   exact absurd (h₀.symm.trans (h₀₁.trans h₁)) (by decide)
 
+-- An edge whose values at all vertices are degenerate is marked in `(Δ¹)♭^{(Δ¹)♭}`: `ι₁` is marked.
+example : ι₁ ∈ (flatExp (Δ[1] : SSet.{u}) (flat.obj Δ[1])).marked := fun k ↦ by
+  rw [ι₁_evalAtVertex]
+  exact (flat.obj Δ[1]).const_mem k
+
 -- Exponentials preserve the right lifting property against marked anodyne maps.
 example (Z : MarkedSSet.{u}) {Y Y' : MarkedSSet.{u}} {q : Y ⟶ Y'} (hq : markedAnodyne.rlp q) :
     markedAnodyne.rlp ((ihom Z).map q) :=
@@ -139,6 +149,30 @@ example (Z : MarkedSSet.{u}) {Y Y' : MarkedSSet.{u}} {q : Y ⟶ Y'} (hq : marked
 
 -- `(S♯)^{K♭}` is `(Sᴷ)♯`.
 example (K S : SSet.{u}) : (flatExpSharpIso K S).hom.hom = 𝟙 _ :=
+  rfl
+
+/-! ### Comparison with the shared library -/
+
+open LeanFormalizations.Quasicategories in
+-- `evalAtVertex` is the shared evaluation map.
+example {K X : SSet.{u}} (k : K _⦋0⦌) : evalAtVertex k X = PointwiseIsomorphisms.evaluation K X k :=
+  rfl
+
+open LeanFormalizations.Quasicategories in
+-- Over the point, part (2) gives the statement of the shared `isIso_homMk_iff`: an edge of `Qᴷ` is
+-- an isomorphism exactly when its values at all vertices of `K` are.
+example {K Q : SSet.{u}} [Q.Quasicategory] {v w : ((ihom K).obj Q) _⦋0⦌}
+    (e : ((ihom K).obj Q).Edge v w) :
+    IsIso (HomotopyCategory.homMk e) ↔ ∀ k : K _⦋0⦌,
+      IsIso (HomotopyCategory.homMk (e.map (PointwiseIsomorphisms.evaluation K Q k))) := by
+  have hK : IsTerminal ((ihom K).obj (Δ[0] : SSet.{u})) :=
+    stdSimplex.isTerminalObj₀.isTerminalObj (ihom K) _
+  rw [← isCartesianEdge_iff_isIso_homMk_of_isTerminal
+      ((ihom K).map (stdSimplex.isTerminalObj₀.from Q)) hK,
+    isCartesianEdge_ihom_map_iff (isCartesianFibration_toPoint Q)]
+  refine forall_congr' fun k ↦ ?_
+  rw [← isCartesianEdge_iff_isIso_homMk_of_isTerminal (stdSimplex.isTerminalObj₀.from Q)
+      stdSimplex.isTerminalObj₀, Edge.map_edge, ← SSet.yonedaEquiv_symm_comp]
   rfl
 
 end
