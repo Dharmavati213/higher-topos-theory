@@ -40,6 +40,12 @@ example (n : ℕ) :
 
 example : ShapedSimplices real K = Grothendieck (shapedIntervalFunctor real K) := rfl
 
+example : shapedSimplicesForget real K = Grothendieck.forget (shapedIntervalFunctor real K) := rfl
+
+example {S : SSet.{u}} (s t : S _⦋0⦌) :
+    shapedSimplicesForget real (rightMappingSpace s t) = necklaceRightProjection real S s t :=
+  rfl
+
 example (X : ShapedSimplices real K) : (shapedSimplicesShape real K).obj X = real X.fiber.shape :=
   rfl
 
@@ -81,9 +87,8 @@ example {m n : ℕ} (f : (Δ[m] : SSet.{u}) ⟶ Δ[n]) :
 example :
     toKanHomotopyCategory.map (shapedSimplicesLastVertex real K) ≫
         toKanHomotopyCategory.map (coherentRightMappingProjection.app K) =
-      toKanHomotopyCategory.map (nerveMap
-          (Grothendieck.forget (shapedSimplicesHom real K ⋙ categoryOfSimplicesFunctor))) ≫
-        toKanHomotopyCategory.map (nerveMap (Grothendieck.forget (shapedIntervalFunctor real K)) ≫
+      toKanHomotopyCategory.map (nerveMap (diagramSimplicesForget (shapedSimplicesHom real K))) ≫
+        toKanHomotopyCategory.map (nerveMap (shapedSimplicesForget real K) ≫
           categoryOfSimplicesLastVertex K) :=
   toKanHomotopyCategory_map_shapedSimplicesLastVertex_comp_projection real K
 
@@ -91,7 +96,7 @@ example (hval : ∀ a, IsWeaklyContractible
       (realizedHom coherentRealization coherentRealizationObjectsIso (real a).src (real a).tgt))
     (hfib : ∀ n : ℕ, IsWeaklyContractible (nerve (ShapedOver real (rightMappingInterval.{u} n)))) :
     simplicialGeometricWeakEquivalences
-        (nerveMap (Grothendieck.forget (shapedSimplicesHom real K ⋙ categoryOfSimplicesFunctor))) ∧
+        (nerveMap (diagramSimplicesForget (shapedSimplicesHom real K))) ∧
       simplicialGeometricWeakEquivalences (shapedSimplicesLastVertex real K) :=
   simplicialGeometricWeakEquivalences_shapedSimplices_zigzag K hval hfib
 

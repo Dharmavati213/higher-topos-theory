@@ -64,8 +64,7 @@ example :
 example
     (hfib : ∀ n : ℕ, IsWeaklyContractible (nerve (ShapedOver real (rightMappingInterval.{u} n)))) :
     simplicialGeometricWeakEquivalences
-      (nerveMap (Grothendieck.forget (shapedIntervalFunctor real K)) ≫
-        categoryOfSimplicesLastVertex K) :=
+      (nerveMap (shapedSimplicesForget real K) ≫ categoryOfSimplicesLastVertex K) :=
   simplicialGeometricWeakEquivalences_shapedSimplicesForget_comp_lastVertex K hfib
 
 -- The categorical-interval hypothesis of Proposition 6.9 supplies `hval`.
@@ -78,8 +77,7 @@ example (hreal : ∀ a, IsCategoricalInterval (real a).toSSet (real a).src (real
 example (hval : ∀ a, IsWeaklyContractible
       (realizedHom coherentRealization coherentRealizationObjectsIso (real a).src (real a).tgt))
     (hfib : ∀ n : ℕ, IsWeaklyContractible (nerve (ShapedOver real (rightMappingInterval.{u} n)))) :
-    toKanHomotopyCategory.map (nerveMap
-        (Grothendieck.forget (shapedSimplicesHom real K ⋙ categoryOfSimplicesFunctor))) ≫
+    toKanHomotopyCategory.map (nerveMap (diagramSimplicesForget (shapedSimplicesHom real K))) ≫
         (shapedSimplicesZigzagIso K hval hfib).hom =
       toKanHomotopyCategory.map (shapedSimplicesLastVertex real K) :=
   toKanHomotopyCategory_map_forget_comp_shapedSimplicesZigzagIso_hom K hval hfib
