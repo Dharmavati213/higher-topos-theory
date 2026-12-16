@@ -159,6 +159,7 @@ public import HigherToposTheory.Chapter2.RightMappingComparison
 public import HigherToposTheory.Chapter2.RightMappingStraighteningWeakEquivalences
 public import HigherToposTheory.Chapter2.RightMappingGeometricCounit
 public import HigherToposTheory.Chapter2.HFinalContractibility
+public import HigherToposTheory.Chapter2.CategoricalEquivalenceComparison
 public import HigherToposTheory.Chapter2.RelativeCones
 public import HigherToposTheory.Chapter2.RelativeRightConeBaseChange
 public import HigherToposTheory.Chapter2.CovariantModelStructure
