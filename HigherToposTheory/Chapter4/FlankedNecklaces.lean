@@ -13,14 +13,17 @@ Lemma 4.5. It is unit F1 of the Dugger–Spivak route to HTT Proposition 2.2.4.1
 tracker hub issue #1871) and is not a statement of HTT. Like
 `HigherToposTheory.Chapter4.NecklaceCubes` it is Book-local. The route, enumerating the last
 level of a flag and lifting joints along a morphism of flags, is the F1/F2 handoff by ochachacha
-on hub issue #1871.
+on hub issue #1871. The same handoff identifies the arrows of the strict fibres with the
+morphisms of flags and proposes the `Δ[2]` control below.
 
 ## Flags
 
 A *flagged necklace* of length `r` (`FlaggedNecklace r`) is a necklace `T` with a monotone chain
 `S₀ ⊆ ⋯ ⊆ Sᵣ` of joint sets, `Fin (r + 1) →o JointSets T`. The chain is an `r`-simplex of the
-nerve of `JointSets T` (`FlaggedNecklace.toNerve`). Through the cube model `necklaceJointSetsIso`
-it is an `r`-simplex of the coherent hom `C[T](α, ω)` (`FlaggedNecklace.realizedSimplex`).
+nerve of `JointSets T` (`FlaggedNecklace.toNerve`), and every `r`-simplex of this nerve comes from
+exactly one flag on `T` (`toNerve_surjective`, `toNerve_injective`). Through the cube model
+`necklaceJointSetsIso` it is an `r`-simplex of the coherent hom `C[T](α, ω)`
+(`FlaggedNecklace.realizedSimplex`).
 
 A morphism `(T, S) ⟶ (T', S')` is a vertex map `φ` with `φ(Sᵢ) = S'ᵢ` for every level `i`. On
 nerves, `jointSetsMap φ` then takes one simplex to the other (`nerveMap_app_toNerve_eq_iff`). By
@@ -64,41 +67,60 @@ enumeration is a morphism `flankificationι : T^S ⟶ T` that retains exactly th
   `φ` factors through `flankificationι` (`liftOfIsFlanked`). The factorization is unique because
   `flankificationι` is injective on vertices (`existsUnique_comp_flankificationι`). Hence the
   flankification functor is right adjoint to the inclusion of the flanked flagged necklaces, with
-  counit `flankificationι`, and the inclusion is `Coreflective`.
+  counit `flankificationι`, and the inclusion is `Coreflective`. This follows the proof of
+  Dugger–Spivak Lemma 4.5 and Proposition 4.10; the adjunction is a strengthening.
 
 Dugger and Spivak use flankification in Lemma 4.5 and Remark 4.6 to replace every flagged
 necklace by a flanked one. They characterize the sub-necklace by its joints and its vertices.
 That uniqueness is not needed here.
 
-As a control, take the necklace `Δ[2]` with one bead and the flag of length zero whose only
-level is `{0, 1, 2}`. Its flankification retains every vertex and makes the vertex `1` a joint,
-so it splits the bead into the spine `Δ[1] ∨ Δ[1]` (`tests/FlankedNecklaces.lean`).
+As a control, from the same handoff, take the necklace `Δ[2]` with one bead and the flag of
+length zero whose only level is `{0, 1, 2}`. Its flankification retains every vertex and makes
+the vertex `1` a joint, so it splits the bead into the spine `Δ[1] ∨ Δ[1]`. If the only level is
+`{0, 2}` instead, the flankification drops the vertex `1`: it is `Δ[1]`, with `1 ↦ 2`. Both are
+checked in `tests/FlankedNecklaces.lean`.
 
 ## Strict fibres, after unit D2
 
-The strict-fibre form of the coreflection needs the canonical cocone of unit D2 (hub issue
-#1923), which this module does not import. The plan is as follows. Fix vertices `a` and `b` of a
-simplicial set `K`. Let `ι` be the cocone of D2 from the diagram `x ↦ C[T_x](α, ω)` of unit D1,
-indexed by the necklaces `x : T_x ⟶ (K, a, b)`, to `C[K](a, b)`. Let `z : Δ[r] ⟶ C[K](a, b)`.
-The strict fibre `ComparisonFiber ι z` of `HigherToposTheory.Chapter4.GrothendieckSimplices`
-(Book PR #264) has as objects the pairs `(x, s)` with `s : Δ[r] ⟶ C[T_x](α, ω)` and
-`s ≫ ι_x = z`. Its morphisms are the maps `g : x ⟶ x'` over `K` with `s ≫ C[g] = s'`.
+The strict-fibre form of the coreflection, item 4 of hub issue #1925, is carried out in unit F2
+(hub issue #1933). It needs the canonical cocone of unit D2 (hub issue #1923), which this module
+does not import. The plan is as follows. Fix vertices `a` and `b` of a simplicial set `K`. Let
+`ι` be the cocone of D2 from the diagram `x ↦ C[T_x](α, ω)` of unit D1, indexed by the necklaces
+`x : T_x ⟶ (K, a, b)`, to `C[K](a, b)`. Let `z : Δ[r] ⟶ C[K](a, b)`. The strict fibre
+`ComparisonFiber ι z` of `HigherToposTheory.Chapter4.GrothendieckSimplices` (Book PR #264) has as
+objects the pairs `(x, s)` with `s : Δ[r] ⟶ C[T_x](α, ω)` and `s ≫ ι_x = z`. Its morphisms are
+the maps `g : x ⟶ x'` over `K` with `s ≫ C[g] = s'`.
+
+The plan is compatible with the premise `NecklaceStrictFibersContractible` of Book PR #268 (unit
+H2, hub issue #1929), which concerns the cocone `shapedOverCocone necklaceShape P`. For
+`P = ⟨K, a, b⟩`, the diagram `necklaceHomDiagram K a b` of D2 is `shapedOverHom necklaceShape P`,
+and `ComparisonFiber (necklaceHomCocone K a b).ι z` is `ComparisonFiber (shapedOverCocone
+necklaceShape P) z`. The review of this unit checked both identities by `rfl`.
+
+The description of the strict fibre below uses only the legs of the cocone. The colimit property
+of D2 enters separately, to show that the fibre is nonempty and that any two representatives are
+connected (Dugger–Spivak, Corollary 4.8 and Proposition 4.10).
 
 1. By the Yoneda lemma and `necklaceJointSetsIso`, each `s` is the `realizedSimplex` of a unique
-   flag on `T_x`.
+   flag on `T_x`, since every `r`-simplex of the nerve of `JointSets T_x` is `toNerve` of exactly
+   one flag (`toNerve_surjective`, `toNerve_injective`).
 2. By `realizedHomMap_app_realizedSimplex_eq_iff`, a map `g` over `K` is a morphism of the strict
    fibre exactly when `NecklaceVertexMap.ofHom g` is a morphism of flagged necklaces. So the
    strict fibre is the category of elements of a presheaf on `FlaggedNecklace r`. It sends
    `(T, S)` to the doubly pointed maps `T ⟶ (K, a, b)` that take `realizedSimplex` to `z`.
-   Precomposition with a morphism of flagged necklaces preserves this condition by step 2 and
-   the cocone identities `C[g] ≫ ι_{x'} = ι_x`.
+   Precomposition with a morphism of flagged necklaces preserves this condition by
+   `realizedHomMap_app_realizedSimplex` and the cocone identities `C[g] ≫ ι_{x'} = ι_x`.
+   Here an arrow `(X, x) ⟶ (Y, y)` of the category of elements of a presheaf is a morphism
+   `φ : X ⟶ Y` with `y ∘ φ = x`. This is the form of `CostructuredArrow`, and its arrows point
+   the same way as those of the strict fibre. Mathlib's `Functor.Elements` reverses the arrows,
+   and there the flanked part would be reflective rather than coreflective.
 3. A coreflective subcategory lifts to the category of elements of any presheaf. The lift sends
    `(X, x)` to the flankification of `X` with `x ∘ flankificationι`, and its counit is
    `flankificationι`. Its universal property is `existsUnique_comp_flankificationι`, because a
    factorization of a map over `K` through `flankificationι` is again over `K`.
 
 So the flanked objects form a coreflective subcategory of the strict fibre, and the two nerves
-are homotopy equivalent. Unit F2 is to show that the flanked part has a terminal object.
+are homotopy equivalent. Unit F2 is also to show that the flanked part has a terminal object.
 -/
 
 @[expose] public section
@@ -339,10 +361,10 @@ theorem mem_bot_carrier (p : Fin (T.dim + 1)) :
     p ∈ (⊥ : JointSets T).carrier ↔ IsNecklaceJoint T.beads p :=
   Iff.rfl
 
-theorem zero_mem (S : JointSets T) : (0 : Fin (T.dim + 1)) ∈ S.carrier :=
+protected theorem zero_mem (S : JointSets T) : (0 : Fin (T.dim + 1)) ∈ S.carrier :=
   S.joint_mem 0 (by simpa using isNecklaceJoint_zero T.beads)
 
-theorem last_mem (S : JointSets T) : Fin.last T.dim ∈ S.carrier :=
+protected theorem last_mem (S : JointSets T) : Fin.last T.dim ∈ S.carrier :=
   S.joint_mem _ (isNecklaceJoint_sum T.beads)
 
 /-- The vertices of a joint set, as a finset. -/
@@ -534,6 +556,13 @@ def subnecklaceLift {Y : NecklaceShape.{u}} (g : NecklaceVertexMap Y T)
       Fin.lt_def.1 (lt_of_not_ge fun h' ↦ (hj.trans_le (g.monotone h')).false)⟩
 
 @[simp]
+theorem subnecklaceVertex_subnecklaceLift {Y : NecklaceShape.{u}}
+    (g : NecklaceVertexMap Y T) (hV : ∀ k, g k ∈ V.carrier)
+    (hJ : ∀ x ∈ J.carrier, ∃ p : Fin (Y.dim + 1), IsNecklaceJoint Y.beads p ∧ g p = x)
+    (k : Fin (Y.dim + 1)) :
+    subnecklaceVertex J V (subnecklaceLift g hV hJ k) = g k :=
+  subnecklaceVertex_retraction J V (hV k)
+
 theorem subnecklaceInclusion_subnecklaceLift {Y : NecklaceShape.{u}}
     (g : NecklaceVertexMap Y T) (hV : ∀ k, g k ∈ V.carrier)
     (hJ : ∀ x ∈ J.carrier, ∃ p : Fin (Y.dim + 1), IsNecklaceJoint Y.beads p ∧ g p = x)
@@ -610,10 +639,9 @@ structure Hom (X Y : FlaggedNecklace.{u} r) : Type u where
 
 instance : Category (FlaggedNecklace.{u} r) where
   Hom := Hom
-  id X := ⟨NecklaceVertexMap.id _, fun _ ↦ JointSets.ext (by ext; simp)⟩
+  id X := ⟨NecklaceVertexMap.id _, fun i ↦ by rw [jointSetsMap_id]; rfl⟩
   comp φ ψ := ⟨ψ.vertexMap.comp φ.vertexMap, fun i ↦ by
-    rw [← ψ.map_flag, ← φ.map_flag]
-    exact JointSets.ext (by simp only [jointSetsMap_carrier, Set.image_image]; rfl)⟩
+    rw [jointSetsMap_comp, OrderHom.comp_coe, Function.comp_apply, φ.map_flag, ψ.map_flag]⟩
 
 @[ext]
 theorem hom_ext {X Y : FlaggedNecklace.{u} r} {φ ψ : X ⟶ Y}
@@ -651,6 +679,19 @@ def toNerve (X : FlaggedNecklace.{u} r) : (nerve (JointSets X.shape)) _⦋r⦌ :
 theorem toNerve_obj (X : FlaggedNecklace.{u} r) (i : Fin (r + 1)) : X.toNerve.obj i = X.flag i :=
   rfl
 
+/-- **Every `r`-simplex of the nerve of the joint sets is a flag.** -/
+theorem toNerve_surjective (T : NecklaceShape.{u}) :
+    Function.Surjective (β := (nerve (JointSets T)) _⦋r⦌)
+      fun S : Fin (r + 1) →o JointSets T ↦ toNerve ⟨T, S⟩ :=
+  fun x ↦ ⟨⟨fun i ↦ x.obj i, fun _ _ h ↦ (x.map (homOfLE h)).le⟩, nerve.ext_of_isThin rfl⟩
+
+/-- A flag is determined by its simplex of the nerve of the joint sets. -/
+theorem toNerve_injective (T : NecklaceShape.{u}) :
+    Function.Injective (β := (nerve (JointSets T)) _⦋r⦌)
+      fun S : Fin (r + 1) →o JointSets T ↦ toNerve ⟨T, S⟩ :=
+  fun _ _ h ↦ OrderHom.ext _ _
+    (funext fun i ↦ congrArg (fun x : (nerve (JointSets T)) _⦋r⦌ ↦ x.obj i) h)
+
 /-- A vertex map is a morphism of flagged necklaces exactly when the map of nerves of joint
 sets takes one flag to the other. -/
 theorem nerveMap_app_toNerve_eq_iff {X Y : FlaggedNecklace.{u} r}
@@ -666,10 +707,6 @@ theorem nerveMap_app_toNerve {X Y : FlaggedNecklace.{u} r} (φ : X ⟶ Y) :
 
 open LeanFormalizations.Quasicategories.RightMappingComparison (realizedHom realizedHomMap)
 
-private theorem hom_app_inv_app {A B : SSet.{u}} (e : A ≅ B) (n : SimplexCategoryᵒᵖ)
-    (y : B.obj n) : e.hom.app n (e.inv.app n y) = y :=
-  Iso.inv_hom_id_apply (e.app n) y
-
 /-- **The simplex represented by a flagged necklace**: the `r`-simplex of the coherent hom
 `C[T](α, ω)` that corresponds to the flag under the cube model `necklaceJointSetsIso`. -/
 def realizedSimplex (X : FlaggedNecklace.{u} r) :
@@ -679,13 +716,13 @@ def realizedSimplex (X : FlaggedNecklace.{u} r) :
 
 theorem necklaceJointSetsIso_hom_app_realizedSimplex (X : FlaggedNecklace.{u} r) :
     (necklaceJointSetsIso X.shape).hom.app _ X.realizedSimplex = X.toNerve :=
-  hom_app_inv_app _ _ _
+  Iso.inv_hom_id_app_apply _ _ _
 
 /-- **Morphisms of flagged necklaces are the maps preserving the represented simplex.** A
 doubly pointed map of necklaces takes the simplex represented by one flag to the simplex
 represented by another exactly when its vertex map takes each level of the flag onto the
 corresponding level. This is the arrow condition of the strict fibres of Dugger–Spivak
-Corollary 4.4. -/
+Corollary 4.4. The identification is from the F1/F2 handoff by ochachacha on hub issue #1871. -/
 theorem realizedHomMap_app_realizedSimplex_eq_iff {X Y : FlaggedNecklace.{u} r}
     (f : necklaceShape X.shape ⟶ necklaceShape Y.shape) :
     (realizedHomMap coherentRealization coherentRealizationObjectsIso f.hom f.map_src
@@ -699,10 +736,12 @@ theorem realizedHomMap_app_realizedSimplex_eq_iff {X Y : FlaggedNecklace.{u} r}
     rw [← Category.assoc, ← necklaceJointSetsIso_naturality f, Category.assoc, Iso.hom_inv_id,
       Category.comp_id]
   rw [h]
-  simp only [realizedSimplex, NatTrans.comp_app, ConcreteCategory.comp_apply, hom_app_inv_app]
+  simp only [realizedSimplex, NatTrans.comp_app, ConcreteCategory.comp_apply,
+    Iso.inv_hom_id_app_apply]
   constructor
   · intro e
-    simpa only [hom_app_inv_app] using congrArg ((necklaceJointSetsIso Y.shape).hom.app _) e
+    simpa only [Iso.inv_hom_id_app_apply] using
+      congrArg ((necklaceJointSetsIso Y.shape).hom.app _) e
   · intro e
     rw [e]
 
@@ -738,7 +777,6 @@ def flankification (X : FlaggedNecklace.{u} r) : FlaggedNecklace.{u} r where
         (X.flag.monotone (Fin.zero_le i))
       monotone' _ _ h := Set.preimage_mono (X.flag.monotone h) }
 
-@[simp]
 theorem flankification_shape (X : FlaggedNecklace.{u} r) :
     X.flankification.shape = subnecklace (X.flag 0) (X.flag (Fin.last r)) :=
   rfl
@@ -767,7 +805,6 @@ def flankificationι (X : FlaggedNecklace.{u} r) : X.flankification ⟶ X where
   map_flag i := jointSetsMap_subnecklaceInclusion _ _ _ (X.flag.monotone (Fin.zero_le i))
     (X.flag.monotone (Fin.le_last i))
 
-@[simp]
 theorem flankificationι_vertexMap (X : FlaggedNecklace.{u} r) :
     X.flankificationι.vertexMap = subnecklaceInclusion (X.flag 0) (X.flag (Fin.last r)) :=
   rfl
@@ -884,9 +921,10 @@ def flankificationFunctor : FlaggedNecklace.{u} r ⥤ (flanked.{u} r).FullSubcat
   map_comp φ ψ := ObjectProperty.hom_ext _ (flankificationMap_comp φ ψ)
 
 variable (r) in
-/-- **Flanked flags are coreflective** (Dugger–Spivak, Lemma 4.5): the flankification functor is
-right adjoint to the inclusion of the flanked flagged necklaces. The counit is the inclusion
-`T^S ⟶ T` (`flankificationAdjunction_counit_app`). -/
+/-- **Flanked flags are coreflective**, after the proof of Dugger–Spivak Lemma 4.5 and
+Proposition 4.10; the adjunction is a strengthening. The flankification functor is right adjoint
+to the inclusion of the flanked flagged necklaces. The counit is the inclusion `T^S ⟶ T`
+(`flankificationAdjunction_counit_app`). -/
 def flankificationAdjunction : (flanked.{u} r).ι ⊣ flankificationFunctor r :=
   Adjunction.mkOfHomEquiv
     { homEquiv Z X :=
@@ -906,7 +944,6 @@ theorem flankificationAdjunction_counit_app (X : FlaggedNecklace.{u} r) :
 
 /-- The adjunct of an arrow out of a flanked flagged necklace is its factorization through the
 flankification. -/
-@[simp]
 theorem flankificationAdjunction_homEquiv_hom {Z : (flanked.{u} r).FullSubcategory}
     {X : FlaggedNecklace.{u} r} (φ : (flanked r).ι.obj Z ⟶ X) :
     ((flankificationAdjunction r).homEquiv Z X φ).hom = liftOfIsFlanked Z.property φ := by
