@@ -87,9 +87,9 @@ undercategory square. Taking `N = B` and `g` the bottom map of that square, whos
 The source notes that the conclusion holds whenever the underlying map of `f` is left anodyne.
 Here generator (1) uses that inner horn inclusions are left horn inclusions, and the identities in
 (3) and (4) need no lifting at all. We pull the marking back from `N` instead of marking `X` by its
-`p`-Cartesian edges: a marked simplicial set must mark its degenerate edges, and the Book proves
-that degenerate edges are `p`-Cartesian when the base is an ∞-category (Corollary 2.4.1.6) or `p`
-is a Cartesian fibration, not for every inner fibration.
+`p`-Cartesian edges: a marked simplicial set must mark its degenerate edges, and the Book does not
+yet prove that degenerate edges are Cartesian for every inner fibration. So far it proves this only
+when the base is an ∞-category (Corollary 2.4.1.6) or `p` is a Cartesian fibration.
 -/
 
 @[expose] public section

@@ -19,7 +19,8 @@ reverse direction, and we mark exactly the ones that are marked in `X` (`op`,
 The construction is a functor `oppositeFunctor`, and applying it twice gives back `X`
 (`oppositeFunctorCompIso`), so it is an autoequivalence `oppositeEquivalence` of `Set⁺_Δ`. In this
 sense the notion of a marked simplicial set is symmetric under reversal of simplices. The names
-avoid `opFunctor` and `opEquivalence`, which `SSet` already uses.
+avoid `opFunctor` and `opEquivalence`, which `SSet` already uses. As for `SSet.op`, `op` is
+protected, so that it does not hide `Opposite.op` where this namespace is open.
 
 ## Remark 3.1.1.2
 
@@ -87,7 +88,7 @@ theorem unopEdge_unopEdge {X : SSet.{u}} (e : (Δ[1] : SSet.{u}) ⟶ X.op.op) :
 
 /-- The opposite of a marked simplicial set: the opposite simplicial set, in which an edge is
 marked when the same `1`-simplex is marked in `X`. -/
-abbrev op (X : MarkedSSet.{u}) : MarkedSSet.{u} where
+protected abbrev op (X : MarkedSSet.{u}) : MarkedSSet.{u} where
   obj := X.obj.op
   marked := {e | unopEdge e ∈ X.marked}
   const_mem x := by
