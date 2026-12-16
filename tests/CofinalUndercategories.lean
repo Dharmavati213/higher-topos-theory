@@ -116,3 +116,9 @@ example {K' K C : SSet.{u}} [C.Quasicategory] {v : K' ⟶ K} (hv : IsCofinal v) 
   ((isCofinal_iff_isRightCofinal v).1 hv).isColimitCocone_iff p c
 
 end CofinalUndercategoriesTests
+
+/-! The tests above do not name these declarations directly. Resolving their names
+checks that they stay available through this file's imports. -/
+example : List Lean.Name := [
+  ``HigherToposTheory.IsCofinal.categoricalEquivalences_simplicialUndercategoryRestrict,
+  ``HigherToposTheory.IsCofinal.isCategoricalEquivalence_simplicialUndercategoryRestrict]

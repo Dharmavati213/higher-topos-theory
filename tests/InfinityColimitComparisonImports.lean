@@ -131,3 +131,9 @@ example {K T C : SSet.{u}} [C.Quasicategory] (q : T ⟶ C)
   isHInitial_iff_isHInitial_comp_projection q f h
 
 end InfinityColimitComparisonImportTests
+
+/-! The tests above do not name these declarations directly. Resolving their names
+checks that they stay available through this file's imports. -/
+example : List Lean.Name := [
+  ``IsInfinityColimit.isHInitial,
+  ``IsInfinityLimit.isHFinal]

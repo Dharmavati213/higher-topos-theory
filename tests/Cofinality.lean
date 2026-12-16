@@ -109,3 +109,13 @@ example (X : SSet.{u}) : IsSmooth (𝟙 X) :=
   (isSmooth_iff_smoothMaps _).2 (Quasicategories.smoothMaps_of_isIso _)
 
 end CofinalityTests
+
+/-! The tests above do not name these declarations directly. Resolving their names
+checks that they stay available through this file's imports. -/
+example : List Lean.Name := [
+  ``HigherToposTheory.isCofinal_iff_isRightCofinal,
+  ``HigherToposTheory.kanComplex_sectionSpace_of_isRightFibration,
+  ``HigherToposTheory.exists_isCofinal_comp_not_isCofinal,
+  ``HigherToposTheory.isCofinal_and_isRightFibration_iff_trivialKanFibrations,
+  ``HigherToposTheory.isCofinal_iff_exists_isRightAnodyne_trivialKanFibrations,
+  ``HigherToposTheory.isSmooth_iff_smoothMaps]

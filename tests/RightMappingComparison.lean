@@ -84,8 +84,8 @@ example {X : SSet.{u}} (a b : X _⦋0⦌) (g : Δ[2] ⟶ rightMappingSpace a b) 
 end RightMappingTests
 end
 
-/-! These declarations are not used above. Resolving their names checks that they stay
-available through this file's imports. -/
+/-! The tests above do not name these declarations directly. Resolving their names
+checks that they stay available through this file's imports. -/
 example : List Lean.Name := [
   ``rightMappingSpaceHomEquiv_naturality,
   ``rightMappingSpaceMap_homEquiv,

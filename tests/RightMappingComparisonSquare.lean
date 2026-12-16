@@ -285,3 +285,10 @@ end Main
 
 end
 end RightMappingComparisonSquareTests
+
+/-! The tests above do not name these declarations directly. Resolving their names
+checks that they stay available through this file's imports. -/
+example : List Lean.Name := [
+  ``RightMappingComparisonSquareTests.necklaceStrictFiber_isWeaklyContractible,
+  ``RightMappingComparisonSquareTests.necklaceStrictFiber_isWeaklyContractible_nil,
+  ``RightMappingComparisonSquareTests.necklaceStrictFiber_isWeaklyContractible_bead_one]

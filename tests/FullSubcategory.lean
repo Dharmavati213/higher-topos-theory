@@ -91,3 +91,11 @@ example (X : SSet.{u}) (x : X _⦋0⦌) :
     (LeanFormalizations.Quasicategories.mem_finalVertices_obj_zero x).symm
 
 end FullSubcategoryTests
+
+/-! The tests above do not name these declarations directly. Resolving their names
+checks that they stay available through this file's imports. -/
+example : List Lean.Name := [
+  ``HigherToposTheory.mem_fullSubcategory_obj_zero,
+  ``HigherToposTheory.fullSubcategoryPullbackIso,
+  ``HigherToposTheory.fullSubcategoryPullbackIso_hom_fst,
+  ``HigherToposTheory.quasicategoryFullSubcategoryPullbackIso]

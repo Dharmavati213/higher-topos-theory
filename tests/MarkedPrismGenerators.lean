@@ -181,3 +181,10 @@ example {B : SSet.{u}} (A : B.Subcomplex) :
 end
 
 end MarkedPrismGeneratorsTests
+
+/-! The tests above do not name these declarations directly. Resolving their names
+checks that they stay available through this file's imports. -/
+example : List Lean.Name := [
+  ``MarkedPrismGeneratorsTests.finalEdge_one_mem_horn,
+  ``MarkedPrismGeneratorsTests.not_isPushout_markedPrism_flat_zero,
+  ``HigherToposTheory.MarkedSSet.markedPrismInclusions_le_markedAnodyne]

@@ -104,3 +104,15 @@ example : relativeMarkedPrismInclusions.{u} ≤ markedAnodyne :=
 end
 
 end MarkedPrismGeneratorsImportTests
+
+/-! The tests above do not name these declarations directly. Resolving their names
+checks that they stay available through this file's imports. -/
+example : List Lean.Name := [
+  ``HigherToposTheory.MarkedSSet.weakSaturation_relativeMarkedPrismInclusions,
+  ``HigherToposTheory.MarkedSSet.weakSaturation_lastHornGenerators_le,
+  ``HigherToposTheory.MarkedSSet.weakSaturation_markedPrismInclusions_le_innerAndLastHornSaturation,
+  ``HigherToposTheory.MarkedSSet.relativeMarkedPrismInclusions_le_innerAndLastHornSaturation,
+  ``HigherToposTheory.MarkedSSet.relativeMarkedPrismInclusions_le_markedAnodyne,
+  ``HigherToposTheory.MarkedSSet.lastHornInclusionZeroRetract,
+  ``HigherToposTheory.MarkedSSet.lastHornPrismRetract,
+  ``HigherToposTheory.MarkedSSet.markedPrismInclusionIso]

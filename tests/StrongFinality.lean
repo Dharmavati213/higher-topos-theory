@@ -89,3 +89,9 @@ example : ¬ ∀ x : (Δ[1] : SSet.{u}) _⦋0⦌,
   exact noDescendingVertex (yonedaEquiv (l.l ≫ (rightMappingSpaceIso _ _).hom))
 
 end StrongFinalityTests
+
+/-! The tests above do not name these declarations directly. Resolving their names
+checks that they stay available through this file's imports. -/
+example : List Lean.Name := [
+  ``HigherToposTheory.trivialKanFibrations_simplicialOvercategoryProjection_iff_rightMappingSpace,
+  ``HigherToposTheory.isFinal_iff_trivialKanFibrations_simplicialOvercategoryProjection]

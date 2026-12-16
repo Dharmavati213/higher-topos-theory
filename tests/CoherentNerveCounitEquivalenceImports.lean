@@ -65,3 +65,15 @@ example (C : TopologicalCategory.{u, u}) (X : C) :
 end
 
 end CoherentNerveCounitEquivalenceImportTests
+
+/-! The tests above do not name these declarations directly. Resolving their names
+checks that they stay available through this file's imports. -/
+example : List Lean.Name := [
+  ``HigherToposTheory.coherentNerveCounit_geometricWeakEquivalence,
+  ``HigherToposTheory.coherentNerveCounit_isGeometricEquivalence,
+  ``HigherToposTheory.isHFinal_iff_isHFinal_coherentNerve,
+  ``HigherToposTheory.isHInitial_iff_isHInitial_coherentNerve,
+  ``HigherToposTheory.topologicalCoherentRealizationCounit_weakEquivalence,
+  ``HigherToposTheory.topologicalCoherentRealizationCounit_isGeometricEquivalence,
+  ``HigherToposTheory.TopologicalCategory.isHFinal_iff_isHFinal_topologicalNerve,
+  ``HigherToposTheory.TopologicalCategory.isHInitial_iff_isHInitial_topologicalNerve]

@@ -50,8 +50,10 @@ example (Y : CompactlyGeneratedWeakHausdorff.{0}) :
 
 end GeometricHomotopyEnrichmentTests
 
-/-! These declarations are not used above. Resolving their names checks that they stay
-available through this file's imports. -/
+/-! The tests above do not name these declarations directly. Resolving their names
+checks that they stay available through this file's imports. -/
 example : List Lean.Name := [
   ``HigherToposTheory.cgTensor_components_bijective,
-  ``HigherToposTheory.cgTensor_homotopyGroup_bijective]
+  ``HigherToposTheory.cgTensor_homotopyGroup_bijective,
+  ``HigherToposTheory.cgWeakEquivalences_tensor,
+  ``HigherToposTheory.isIso_geometricHomotopyFunctor_map]

@@ -100,3 +100,15 @@ example : KanComplex (fullSubcategoryPullback (Δ[1] : SSet.{u}) (stronglyFinal 
   fullSubcategoryPullback_stronglyFinal_contractibleKan ⟨_, stronglyFinal_one⟩
 
 end FinalVertexSubcategoryTests
+
+/-! The tests above do not name these declarations directly. Resolving their names
+checks that they stay available through this file's imports. -/
+example : List Lean.Name := [
+  ``HigherToposTheory.stronglyFinal_iff_isFinal,
+  ``HigherToposTheory.fullSubcategory_stronglyFinal,
+  ``HigherToposTheory.fullSubcategory_stronglyFinal_eq_bot_iff,
+  ``HigherToposTheory.fullSubcategory_stronglyFinal_contractibleKan,
+  ``HigherToposTheory.fullSubcategory_stronglyFinal_eq_bot_or_contractibleKan,
+  ``HigherToposTheory.isEmpty_fullSubcategoryPullback_stronglyFinal_iff,
+  ``HigherToposTheory.fullSubcategoryPullback_stronglyFinal_contractibleKan,
+  ``HigherToposTheory.fullSubcategoryPullback_stronglyFinal_isEmpty_or_contractibleKan]

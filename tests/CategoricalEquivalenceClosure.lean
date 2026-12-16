@@ -144,3 +144,10 @@ theorem not_isCategoricalEquivalence_boundary_one :
   exact absurd (eq_of_hom_boundary_one φ) (by decide)
 
 end CategoricalEquivalenceClosureTests
+
+/-! The tests above do not name these declarations directly. Resolving their names
+checks that they stay available through this file's imports. -/
+example : List Lean.Name := [
+  ``HigherToposTheory.le_of_hom_homotopyCategory_stdSimplex,
+  ``HigherToposTheory.SimplicialMap.not_isCategoricalEquivalence_stdSimplex_δ_one,
+  ``HigherToposTheory.SimplicialMap.not_isCategoricalEquivalence_stdSimplex_one_toPoint]

@@ -44,7 +44,9 @@ example (p q : ℕ) (a : |(Δ[p] : SSet.{u})|) (b : |(Δ[q] : SSet.{u})|) :
 end
 end RealizationProductProbesTests
 
-/-! These declarations are not used above. Resolving their names checks that they stay
-available through this file's imports. -/
+/-! The tests above do not name these declarations directly. Resolving their names
+checks that they stay available through this file's imports. -/
 example : List Lean.Name := [
-  ``HigherToposTheory.bijective_prodComparison_probe]
+  ``HigherToposTheory.isIso_prodComparison_stdSimplex_left,
+  ``HigherToposTheory.bijective_prodComparison_probe,
+  ``HigherToposTheory.existsUnique_realizationProduct_probe]

@@ -74,3 +74,14 @@ example (S : SSet.{u}) :
 end
 
 end CoherentNerveUnitEquivalenceImportTests
+
+/-! The tests above do not name these declarations directly. Resolving their names
+checks that they stay available through this file's imports. -/
+example : List Lean.Name := [
+  ``HigherToposTheory.GeometricFunctorInvariance.isEquivalence_id,
+  ``HigherToposTheory.GeometricFunctorInvariance.isEquivalence_of_comp_right,
+  ``HigherToposTheory.TopologicalCategory.isGeometricEquivalence_id,
+  ``HigherToposTheory.TopologicalCategory.isGeometricEquivalence_of_comp_right,
+  ``HigherToposTheory.topologicalCoherentRealizationUnit_isCategoricalEquivalence,
+  ``HigherToposTheory.topologicalCoherentRealizationUnit_quasicategory_isCategoricalEquivalence,
+  ``HigherToposTheory.SimplicialMap.exists_isCategoricalEquivalence_quasicategory]

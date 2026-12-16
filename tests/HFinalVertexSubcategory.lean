@@ -95,3 +95,13 @@ example : KanComplex (fullSubcategoryPullback (Δ[1] : SSet.{u}) (hFinal _)) ∧
     fun h ↦ (isEmpty_fullSubcategoryPullback_hFinal_iff _).1 h ⟨_, hFinal_one⟩
 
 end HFinalVertexSubcategoryTests
+
+/-! The tests above do not name these declarations directly. Resolving their names
+checks that they stay available through this file's imports. -/
+example : List Lean.Name := [
+  ``HigherToposTheory.hFinal_eq_stronglyFinal,
+  ``HigherToposTheory.fullSubcategory_hFinal,
+  ``HigherToposTheory.fullSubcategory_hFinal_eq_bot_iff,
+  ``HigherToposTheory.fullSubcategory_hFinal_eq_bot_or_contractibleKan,
+  ``HigherToposTheory.isEmpty_fullSubcategoryPullback_hFinal_iff,
+  ``HigherToposTheory.fullSubcategoryPullback_hFinal_isEmpty_or_contractibleKan]

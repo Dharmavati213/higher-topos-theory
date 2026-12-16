@@ -87,3 +87,16 @@ example {C D : SmallSimplicialCategory.{u}} (F : C ⟶ D) :
 end
 
 end NerveFunctorInvarianceImportTests
+
+/-! The tests above do not name these declarations directly. Resolving their names
+checks that they stay available through this file's imports. -/
+example : List Lean.Name := [
+  ``HigherToposTheory.SimplicialMap.isFullyFaithful_iff_topological,
+  ``HigherToposTheory.SimplicialMap.isEssentiallySurjective_iff_topological,
+  ``HigherToposTheory.SimplicialFunctor.isFullyFaithful_iff_coherentNerve,
+  ``HigherToposTheory.SimplicialFunctor.isEssentiallySurjective_iff_coherentNerve,
+  ``HigherToposTheory.SimplicialFunctor.isGeometricEquivalence_iff_coherentNerve,
+  ``HigherToposTheory.SimplicialMap.isCategoricalEquivalence_iff_coherentNerveAdjunct,
+  ``HigherToposTheory.TopologicalCategory.isFullyFaithful_iff_topologicalNerve,
+  ``HigherToposTheory.TopologicalCategory.isEssentiallySurjective_iff_topologicalNerve,
+  ``HigherToposTheory.TopologicalCategory.isGeometricEquivalence_iff_topologicalNerve]

@@ -68,3 +68,10 @@ example : Q.map (SSet.const (X := Δ[3]) (Y := two) false) ≠
 
 end
 end SimplicialLocalizedVerticesTests
+
+/-! The tests above do not name these declarations directly. Resolving their names
+checks that they stay available through this file's imports. -/
+example : List Lean.Name := [
+  ``HigherToposTheory.simplicialGeometricWeakEquivalences_stdSimplex,
+  ``HigherToposTheory.localizedSimplexEquiv,
+  ``HigherToposTheory.localizedSimplexEquiv_map]

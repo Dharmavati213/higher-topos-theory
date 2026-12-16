@@ -98,7 +98,7 @@ example {A B : SSet.{u}} (G : A ⟶ B) (κ : Cardinal.{v}) :
 
 end FilteredImportTests
 
-/-! These declarations are not used above. Resolving their names checks that they stay
-available through this file's imports. -/
+/-! The tests above do not name these declarations directly. Resolving their names
+checks that they stay available through this file's imports. -/
 example : List Lean.Name := [
   ``HigherToposTheory.isKappaFiltered_of_isFinal]

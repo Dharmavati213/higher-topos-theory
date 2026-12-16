@@ -126,16 +126,26 @@ end
 
 end IntervalMappingSpacesTests
 
-/-! These declarations are not used above. Resolving their names checks that they stay
-available through this file's imports. -/
+/-! The tests above do not name these declarations directly. Resolving their names
+checks that they stay available through this file's imports. -/
 example : List Lean.Name := [
+  ``IntervalMappingSpacesTests.rightMappingIntervalMap_δ_zero_ne_δ_one,
+  ``IntervalMappingSpacesTests.rightMappingSpaceIntervalOneIso,
+  ``IntervalMappingSpacesTests.isWeaklyContractible_nerve_shapedOver_intervalShape_edge,
+  ``IntervalMappingSpacesTests.hNec_intervalShape,
   ``HigherToposTheory.eq_of_isPushout_of_notMem_range,
   ``HigherToposTheory.isPushout_rightMappingIntervalCollapse,
   ``HigherToposTheory.rightMappingIntervalCollapse_eq_coneLeg,
   ``HigherToposTheory.exists_eq_stdSimplex_map_comp_rightMappingIntervalCollapse,
   ``HigherToposTheory.eq_of_tensorHomOf_comp_rightMappingIntervalCollapse,
   ``HigherToposTheory.rightMappingIntervalMap_bijective,
+  ``HigherToposTheory.rightMappingIntervalEquiv,
   ``HigherToposTheory.rightMappingIntervalEquiv_symm_rightMappingIntervalMap,
   ``HigherToposTheory.isIso_rightMappingIntervalSimplex,
+  ``HigherToposTheory.rightMappingIntervalSpaceIso,
+  ``HigherToposTheory.rightMappingIntervalSpaceIso_hom_naturality,
   ``HigherToposTheory.isWeaklyContractible_nerve_shapedOver_intervalShape_rightMappingInterval,
-  ``HigherToposTheory.intervalShapeToSimplex]
+  ``HigherToposTheory.intervalShapeToSimplex,
+  ``HigherToposTheory.intervalShapeEquivalence,
+  ``HigherToposTheory.isWeaklyContractible_nerve_shapedOver_intervalShape_of_rlp,
+  ``HigherToposTheory.IsCategoricalInterval.isWeaklyContractible_nerve_shapedOver_intervalShape]

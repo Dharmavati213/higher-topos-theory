@@ -32,3 +32,10 @@ example (K : SSet.{u}) : ∃ f : nerve (CategoryOfSimplices K) ⟶ K, IsCofinal 
   ⟨_, isCofinal_categoryOfSimplicesLastVertex K⟩
 
 end CofinalNerveImportTests
+
+/-! The tests above do not name these declarations directly. Resolving their names
+checks that they stay available through this file's imports. -/
+example : List Lean.Name := [
+  ``HigherToposTheory.isCofinal_categoryOfSimplicesLastVertex_stdSimplex,
+  ``HigherToposTheory.isCofinal_categoryOfSimplicesLastVertex,
+  ``HigherToposTheory.exists_isCofinal_nerve]

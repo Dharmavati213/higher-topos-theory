@@ -145,12 +145,22 @@ end
 
 end CategoricalIntervalsTests
 
-/-! These declarations are not used above. Resolving their names checks that they stay
-available through this file's imports. -/
+/-! The tests above do not name these declarations directly. Resolving their names
+checks that they stay available through this file's imports. -/
 example : List Lean.Name := [
+  ``CategoricalIntervalsTests.isCategoricalInterval_horn,
+  ``CategoricalIntervalsTests.not_rlp_rightMappingSpace_horn,
+  ``CategoricalIntervalsTests.not_isCategoricalInterval_stdSimplex_one_zero,
+  ``HigherToposTheory.isCategoricalInterval_rightMappingWeight,
   ``HigherToposTheory.IsCategoricalInterval.iff_of_innerAnodyneExtensions,
   ``HigherToposTheory.IsCategoricalInterval.mk',
   ``HigherToposTheory.IsCategoricalInterval.mk_of_isWeaklyContractible,
   ``HigherToposTheory.IsCategoricalInterval.iff_of_quasicategory,
+  ``HigherToposTheory.IsCategoricalInterval.isWeaklyContractible_nerve_categoryOfSimplices,
+  ``HigherToposTheory.IsCategoricalInterval.of_innerAnodyneExtensions_stdSimplex,
+  ``HigherToposTheory.isCategoricalInterval_stdSimplex,
   ``HigherToposTheory.isWeaklyContractible_realizedHom_stdSimplex,
-  ``HigherToposTheory.rlp_terminal_from_rightMappingSpace_iff_of_categoricalEquivalences]
+  ``HigherToposTheory.rlp_terminal_from_rightMappingSpace_iff_of_categoricalEquivalences,
+  ``HigherToposTheory.innerAnodyneExtensions_rightMappingWeightEdge,
+  ``HigherToposTheory.rightMappingWeightEdge_app_zero,
+  ``HigherToposTheory.rightMappingWeightEdge_app_one]

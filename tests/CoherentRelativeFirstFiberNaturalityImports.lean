@@ -54,7 +54,7 @@ example {X Y S T : SSet.{0}} (p : X ⟶ S) (q : Y ⟶ T)
 
 end
 
-/-! These declarations are not used above. Resolving their names checks that they stay
-available through this file's imports. -/
+/-! The tests above do not name these declarations directly. Resolving their names
+checks that they stay available through this file's imports. -/
 example : List Lean.Name := [
   ``relativeFirstFiberConeMap_eq]

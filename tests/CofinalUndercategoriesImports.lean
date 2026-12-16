@@ -57,3 +57,8 @@ example {Y K C : SSet.{u}} [C.Quasicategory] {g : Y ⟶ K} (hg : trivialKanFibra
   categoricalEquivalences_simplicialUndercategoryRestrict_of_trivialKanFibrations hg p
 
 end CofinalUndercategoriesImportTests
+
+/-! The tests above do not name these declarations directly. Resolving their names
+checks that they stay available through this file's imports. -/
+example : List Lean.Name := [
+  ``HigherToposTheory.IsCofinal.categoricalEquivalences_simplicialUndercategoryRestrict]

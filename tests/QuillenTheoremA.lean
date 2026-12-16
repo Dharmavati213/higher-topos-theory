@@ -86,10 +86,16 @@ example {C D : Type u} [Category.{u} C] [Category.{u} D] (F : C ⥤ D)
 end
 end QuillenTheoremATests
 
-/-! These declarations are not used above. Resolving their names checks that they stay
-available through this file's imports. -/
+/-! The tests above do not name these declarations directly. Resolving their names
+checks that they stay available through this file's imports. -/
 example : List Lean.Name := [
   ``HigherToposTheory.isWeaklyContractible_iff_isIso_toKanHomotopyCategory_map,
+  ``HigherToposTheory.isWeaklyContractible_iff_shared,
+  ``HigherToposTheory.isWeaklyContractible_iff_of_simplicialGeometricWeakEquivalences,
   ``HigherToposTheory.isWeaklyContractible_iff_of_iso,
+  ``HigherToposTheory.isCofinal_iff_isWeaklyContractible_pullback,
+  ``HigherToposTheory.isLeftCofinal_iff_isWeaklyContractible_pullback,
   ``HigherToposTheory.simplicialGeometricWeakEquivalences_of_trivialKanFibrations,
-  ``HigherToposTheory.simplicialGeometricWeakEquivalences_of_isRightAnodyne]
+  ``HigherToposTheory.simplicialGeometricWeakEquivalences_of_isRightAnodyne,
+  ``HigherToposTheory.simplicialGeometricWeakEquivalences_of_isCofinal,
+  ``HigherToposTheory.simplicialGeometricWeakEquivalences_nerveMap_of_isWeaklyContractible]

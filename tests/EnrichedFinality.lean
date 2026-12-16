@@ -88,12 +88,22 @@ example : Nonempty (IsTerminal
 end
 end EnrichedFinalityTests
 
-/-! These declarations are not used above. Resolving their names checks that they stay
-available through this file's imports. -/
+/-! The tests above do not name these declarations directly. Resolving their names
+checks that they stay available through this file's imports. -/
 example : List Lean.Name := [
   ``HigherToposTheory.isTerminalLocalizedObj,
   ``HigherToposTheory.nonempty_isTerminal_localized_iff,
+  ``HigherToposTheory.isTerminalSimplicialGeometricUnit,
   ``HigherToposTheory.isTerminalGeometricUnit,
+  ``HigherToposTheory.isEnrichedFinal_iff_nonempty_iso_unit,
+  ``HigherToposTheory.TopologicalCategory.isHFinal_of_weakEquivalence,
+  ``HigherToposTheory.isHFinal_iff,
+  ``HigherToposTheory.isHFinal_of_weakEquivalence,
   ``HigherToposTheory.IsHFinal.bijective_mapπ₀,
+  ``HigherToposTheory.SimplicialMap.isHFinal_iff,
+  ``HigherToposTheory.SimplicialMap.isHFinal_of_weakEquivalence,
+  ``HigherToposTheory.SimplicialMap.IsHFinal.isTerminal_homotopyCategory,
   ``HigherToposTheory.SimplicialMap.isHFinal_iff_of_iso,
-  ``HigherToposTheory.isTerminalEndpointHom]
+  ``HigherToposTheory.isTerminalEndpointHom,
+  ``HigherToposTheory.isHFinal_stdSimplex_one,
+  ``HigherToposTheory.not_isHFinal_stdSimplex_zero]

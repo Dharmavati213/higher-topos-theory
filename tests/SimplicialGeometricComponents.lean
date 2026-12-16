@@ -81,7 +81,9 @@ example : ¬ SimplicialFunctor.IsFullyFaithful collapse := by
 end
 end SimplicialGeometricComponentsTests
 
-/-! These declarations are not used above. Resolving their names checks that they stay
-available through this file's imports. -/
+/-! The tests above do not name these declarations directly. Resolving their names
+checks that they stay available through this file's imports. -/
 example : List Lean.Name := [
-  ``HigherToposTheory.SimplicialFunctor.isFullyFaithful_iff]
+  ``HigherToposTheory.realizationComponentEquiv,
+  ``HigherToposTheory.SimplicialFunctor.isFullyFaithful_iff,
+  ``HigherToposTheory.SimplicialFunctor.IsFullyFaithful.bijective_mapπ₀]

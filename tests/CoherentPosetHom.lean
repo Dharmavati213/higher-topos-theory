@@ -95,8 +95,12 @@ example : Function.Injective actualVia := by
 end
 end CoherentPosetHomTests
 
-/-! These declarations are not used above. Resolving their names checks that they stay
-available through this file's imports. -/
+/-! The tests above do not name these declarations directly. Resolving their names
+checks that they stay available through this file's imports. -/
 example : List Lean.Name := [
   ``HigherToposTheory.EndpointChain.realizationIso,
-  ``HigherToposTheory.EndpointChain.homIso_hom_unit]
+  ``HigherToposTheory.EndpointChain.endpoint_vertex,
+  ``HigherToposTheory.EndpointChain.homIso,
+  ``HigherToposTheory.EndpointChain.homIso_hom_unit,
+  ``HigherToposTheory.EndpointChain.homIso_hom_join,
+  ``HigherToposTheory.EndpointChain.isInitial_of_not_le]

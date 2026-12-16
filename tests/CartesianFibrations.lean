@@ -214,8 +214,8 @@ theorem not_isCocartesianFibration_δ1 :
 
 end CartesianFibrationsTests
 
-/-! These declarations are not used above. Resolving their names checks that they stay
-available through this file's imports. -/
+/-! The tests above do not name these declarations directly. Resolving their names
+checks that they stay available through this file's imports. -/
 example : List Lean.Name := [
   ``isCartesianEdge_comp,
   ``isCartesianEdge_of_isCartesianEdge_comp,

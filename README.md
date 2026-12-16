@@ -32,15 +32,16 @@ library holds every file in `tests/` as a module `tests.<Name>`. Lake caches
 both, so a rebuild rechecks only the tests that a change can affect.
 `tests/AxiomAudit.lean` fails the build if any Book declaration depends on an
 axiom other than `propext`, `Classical.choice` and `Quot.sound`, or if the root
-module does not import some module under `HigherToposTheory/`. Tests therefore
-need no `#print axioms`. A single test can still be checked with `lake env lean
+module does not import some module under `HigherToposTheory/`. Lake reruns the
+audit only when the root or a module it imports changes, so after adding a
+module also run `lake env lean tests/AxiomAudit.lean`. Tests therefore need no
+`#print axioms`. A single test can still be checked with `lake env lean
 -DwarningAsError=true tests/<Name>.lean`.
 
-By default Lake runs as many Lean processes at once as the machine has hardware
-threads, and most tests load the whole Book. On a machine with little memory,
-limit Lean's worker pool, for example `LEAN_NUM_THREADS=4 lake --wfail build`.
-Out-of-memory failures show up as `failed to read file ... .olean` or
-`std::bad_alloc`.
+Lake builds modules in parallel, and most tests load the whole Book. On a
+machine with little memory, limit Lean's worker pool, for example
+`LEAN_NUM_THREADS=4 lake --wfail build`. Out-of-memory failures show up as
+`failed to read file ... .olean` or `std::bad_alloc`.
 
 Run the Python checks only when their inputs change. Run the source ledger check
 below when `docs/ledger.csv` changes, and `python3 -m unittest

@@ -224,30 +224,38 @@ end
 
 end LocallyCartesianFibrationsTests
 
-/-! These declarations are not used above. Resolving their names checks that they stay
-available through this file's imports. -/
+/-! The tests above do not name these declarations directly. Resolving their names
+checks that they stay available through this file's imports. -/
 example : List Lean.Name := [
   ``quasicategory_stdSimplex,
   ``isCartesianEdge_of_forall_lastOuterHorn_factor,
   ``isCartesianEdge_of_forall_stdSimplex,
   ``isCartesianEdge_of_isLocallyCartesianEdge_of_factor,
   ``isCartesianEdge_of_isLocallyCartesianEdge_of_quasicategory,
+  ``IsCartesianFibration.isCartesianEdge_of_isLocallyCartesianEdge,
   ``IsCartesianFibration.isLocallyCartesianEdge_iff,
   ``isLocallyCartesianEdge_const,
+  ``IsCartesianFibration.isCartesianEdge_const,
+  ``IsCartesianFibration.isCartesianEdge_first_iff_long,
   ``stdSimplex_edge_eq_mkOfLe,
   ``stdSimplex_edge_eq_of_apply_eq,
   ``stdSimplex_two_edge_cases,
   ``stdSimplex_one_edge_cases,
   ``IsCartesianFibration.isCartesianEdge_comp_of_apply_eq,
+  ``mem_cartesianEdgeSubcomplex_iff,
+  ``IsCartesianFibration.mem_cartesianEdgeSubcomplex_iff,
   ``isCartesianEdge_comp_cartesianEdgeSubcomplex_ι,
   ``range_le_cartesianEdgeSubcomplex,
   ``IsCartesianFibration.isCartesianEdge_cartesianEdgeSubcomplex,
   ``IsCartesianFibration.innerFibration_cartesianEdgeSubcomplex,
+  ``IsCartesianFibration.isRightFibration_cartesianEdgeSubcomplex,
+  ``IsCartesianFibration.isLocallyCartesianFibration,
   ``isCartesianEdge_of_isLocallyCartesianEdge_of_comp_eq_id,
   ``isLocallyCartesianEdge_iff_isCartesianEdge_pullback,
   ``IsCartesianEdge.isLocallyCartesianEdge_first_iff_long,
   ``isLocallyCartesianEdge_long_of_first_of_forall_iff,
   ``isLocallyCartesianEdge_of_forall_long_of_first,
+  ``IsCartesianFibration.isCartesianEdge_of_forall_long_of_first,
   ``subsingleton_simplicialOvercategoryFiber_stdSimplex,
   ``le_of_simplicialOvercategoryFiber_stdSimplex,
   ``nonempty_simplicialOvercategoryFiber_stdSimplex,
@@ -259,6 +267,9 @@ example : List Lean.Name := [
   ``trivialKanFibrations_cartesianEdgeFiberSquareTop_iff,
   ``trivialKanFibrations_simplicialOvercategoryFiberRestrict_of_leftAnodyne,
   ``isCartesianEdge_of_forall_long_of_first_stdSimplex,
+  ``IsLocallyCartesianFibration.of_isPullback,
   ``forall_long_of_first_of_isPullback,
+  ``IsLocallyCartesianFibration.isCartesianEdge_of_forall_long_of_first,
+  ``IsLocallyCartesianFibration.isCartesianEdge_tfae,
   ``IsLocallyCartesianFibration.isCartesianEdge_of_isLocallyCartesianEdge_of_forall_long,
   ``IsLocallyCartesianFibration.isCartesianFibration_tfae]
