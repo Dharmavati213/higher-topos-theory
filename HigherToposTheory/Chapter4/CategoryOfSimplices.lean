@@ -14,7 +14,8 @@ objects and the maps of simplicial sets over `K` between them as morphisms. Here
 full subcategory of `Over K` on the standard simplices, indexed by pairs `(n, σ)`. Its
 objects and morphisms lie in `Type u`, so the homotopy theorems for nerves of small
 categories in `HigherToposTheory.Chapter4.NerveHomotopyTheorems` apply to it. By the Yoneda
-lemma its morphisms `Δ[m] ⟶ Δ[n]` are the maps `⦋m⦌ ⟶ ⦋n⦌` of the simplex category.
+lemma its morphisms `Δ[m] ⟶ Δ[n]` are the maps `⦋m⦌ ⟶ ⦋n⦌` of the simplex category. A map
+`f : K ⟶ L` induces the functor `map f : Δ/K ⥤ Δ/L` that composes simplices with `f`.
 
 ## The cone argument
 
@@ -27,7 +28,8 @@ vertex `apex h` of `K` to the cone simplex. These maps are natural, so the ident
 of `Δ/K` is joined to the constant functor at `apex h` by a zigzag of natural
 transformations. The nerve of such a category is weakly contractible, because the nerve of
 a natural transformation is a simplicial homotopy (Quillen, *Higher algebraic K-theory I*,
-§1, Proposition 2).
+§1, Proposition 2). This is `isWeaklyContractible_nerve_of_zigzag_const` in
+`HigherToposTheory.Chapter4.NerveHomotopyTheorems`.
 
 If `K ⟶ Δ[0]` has the right lifting property against all monomorphisms, then such a
 retraction exists: the inclusion of `K` into its right cone is a monomorphism, and `h` is a
@@ -44,39 +46,12 @@ public section
 
 open CategoryTheory Limits MorphismProperty
 open scoped Simplicial CategoryTheory.Prod
-open LeanFormalizations.Quasicategories (toKanHomotopyCategory)
 
 universe u
 
 namespace HigherToposTheory
 
 noncomputable section
-
-/-- A small category whose identity functor is joined to a constant functor by a zigzag of
-natural transformations has a weakly contractible nerve. The zigzag identifies the identity of
-`N(C)` with a map that factors through the point in the homotopy category of Kan
-complexes. -/
-theorem isWeaklyContractible_nerve_of_zigzag_const {C : Type u} [Category.{u} C] (c : C)
-    (h : Zigzag (𝟭 C) ((Functor.const C).obj c)) : IsWeaklyContractible (nerve C) := by
-  let P := Discrete PUnit.{u + 1}
-  let p : C ⥤ P := (Functor.const C).obj ⟨PUnit.unit⟩
-  let s : P ⥤ C := (Functor.const P).obj c
-  have hps : toKanHomotopyCategory.map (nerveMap p) ≫ toKanHomotopyCategory.map (nerveMap s) =
-      𝟙 _ := by
-    rw [← Functor.map_comp]
-    exact (toKanHomotopyCategory_map_nerveMap_eq_of_zigzag h).symm.trans
-      (CategoryTheory.Functor.map_id _ _)
-  have hsp : toKanHomotopyCategory.map (nerveMap s) ≫ toKanHomotopyCategory.map (nerveMap p) =
-      𝟙 _ := by
-    rw [← Functor.map_comp]
-    exact (congrArg (fun F ↦ toKanHomotopyCategory.map (nerveMap F))
-      (Functor.punit_ext' (s ⋙ p) (𝟭 P))).trans (CategoryTheory.Functor.map_id _ _)
-  have hp : simplicialGeometricWeakEquivalences (nerveMap p) :=
-    (simplicialGeometricWeakEquivalences_iff_isIso_toKanHomotopyCategory_map _).2 ⟨_, hps, hsp⟩
-  refine (isWeaklyContractible_iff_of_simplicialGeometricWeakEquivalences hp).2 ?_
-  exact isWeaklyContractible_nerve_of_isTerminal (c := (⟨PUnit.unit⟩ : P))
-    (IsTerminal.ofUniqueHom (fun _ ↦ Discrete.eqToHom (Subsingleton.elim _ _))
-      fun _ _ ↦ Subsingleton.elim _ _)
 
 /-- The category of simplices `Δ/K` of a simplicial set `K`. An object is a pair `(n, σ)`
 of a natural number `n` and a map `σ : Δ[n] ⟶ K`, and a morphism is a map of simplicial sets
@@ -100,6 +75,16 @@ abbrev dim (x : CategoryOfSimplices K) : ℕ :=
 /-- The map `Δ[n] ⟶ K` of an object of `Δ/K`. -/
 abbrev simplex (x : CategoryOfSimplices K) : (Δ[x.dim] : SSet.{u}) ⟶ K :=
   x.2
+
+/-- The dimension of `mk σ` is that of the source of `σ`. -/
+@[simp]
+theorem mk_dim {n : ℕ} (σ : (Δ[n] : SSet.{u}) ⟶ K) : (mk σ).dim = n :=
+  rfl
+
+/-- The map of `mk σ` is `σ`. -/
+@[simp]
+theorem mk_simplex {n : ℕ} (σ : (Δ[n] : SSet.{u}) ⟶ K) : (mk σ).simplex = σ :=
+  rfl
 
 /-- A morphism of `Δ/K` from a map of standard simplices over `K`. -/
 abbrev homMk {x y : CategoryOfSimplices K} (f : (Δ[x.dim] : SSet.{u}) ⟶ Δ[y.dim])
@@ -134,6 +119,39 @@ theorem comp_hom_left {x y z : CategoryOfSimplices K} (f : x ⟶ y) (g : y ⟶ z
     (f ≫ g).hom.left = f.hom.left ≫ g.hom.left :=
   rfl
 
+section Map
+
+variable {L M : SSet.{u}}
+
+/-- The functor `Δ/K ⥤ Δ/L` of a map `f : K ⟶ L`. It sends `σ : Δ[n] ⟶ K` to `σ ≫ f`, and a
+map of standard simplices over `K` to the same map over `L`. -/
+-- Reducible: simp lemmas about `Δ[x.dim]` must see `((map f).obj x).dim` as `x.dim`.
+@[expose, reducible]
+def map (f : K ⟶ L) : CategoryOfSimplices K ⥤ CategoryOfSimplices L where
+  obj x := mk (x.simplex ≫ f)
+  map g := homMk g.hom.left (by simp)
+
+/-- The functor of `f : K ⟶ L` sends `σ` to `σ ≫ f`. -/
+theorem map_obj (f : K ⟶ L) (x : CategoryOfSimplices K) :
+    (map f).obj x = mk (x.simplex ≫ f) :=
+  rfl
+
+/-- The functor of `f : K ⟶ L` keeps the maps of standard simplices. -/
+@[simp]
+theorem map_map_hom_left (f : K ⟶ L) {x y : CategoryOfSimplices K} (g : x ⟶ y) :
+    ((map f).map g).hom.left = g.hom.left :=
+  rfl
+
+/-- The functor of the identity of `K` is the identity of `Δ/K`. -/
+theorem map_id : map (𝟙 K) = 𝟭 (CategoryOfSimplices K) :=
+  rfl
+
+/-- The functor of a composite is the composite of the functors. -/
+theorem map_comp (f : K ⟶ L) (g : L ⟶ M) : map (f ≫ g) = map f ⋙ map g :=
+  rfl
+
+end Map
+
 section Cone
 
 variable (h : simplicialJoin K (Δ[0] : SSet.{u}) ⟶ K)
@@ -159,10 +177,12 @@ theorem coneMap_coneSimplex {m n : ℕ} (f : (Δ[m] : SSet.{u}) ⟶ Δ[n])
   rw [← Functor.map_comp_assoc, prod_comp, Category.comp_id]
 
 /-- The cone of the identity is the identity. -/
+@[simp]
 theorem coneMap_id (n : ℕ) : coneMap (𝟙 (Δ[n] : SSet.{u})) = 𝟙 _ := by
   rw [coneMap, ← prod_id, CategoryTheory.Functor.map_id, Category.id_comp, Iso.inv_hom_id]
 
 /-- The cone of a composite is the composite of the cones. -/
+@[simp]
 theorem coneMap_comp {m n p : ℕ} (f : (Δ[m] : SSet.{u}) ⟶ Δ[n]) (g : (Δ[n] : SSet.{u}) ⟶ Δ[p]) :
     coneMap (f ≫ g) = coneMap f ≫ coneMap g := by
   simp only [coneMap, Category.assoc, Iso.hom_inv_id_assoc]
@@ -170,12 +190,11 @@ theorem coneMap_comp {m n p : ℕ} (f : (Δ[m] : SSet.{u}) ⟶ Δ[n]) (g : (Δ[n
 
 /-- The cone functor `Δ/K ⥤ Δ/K` of a map `h : K ⋆ Δ[0] ⟶ K`. It sends `σ : Δ[n] ⟶ K` to its
 cone simplex `Δ[n + 1] ≅ Δ[n] ⋆ Δ[0] ⟶ K ⋆ Δ[0] ⟶ K`. -/
+-- Reducible: simp lemmas about `Δ[n + 1]` must see `((cone h).obj x).dim` as `x.dim + 1`.
 @[expose, reducible]
 def cone : CategoryOfSimplices K ⥤ CategoryOfSimplices K where
   obj x := mk (coneSimplex h x.simplex)
-  map f := homMk (coneMap f.hom.left) (by
-    change coneMap f.hom.left ≫ coneSimplex h _ = coneSimplex h _
-    rw [coneMap_coneSimplex, w])
+  map f := homMk (coneMap f.hom.left) (by simp [coneMap_coneSimplex])
   map_id x := hom_ext (coneMap_id x.dim)
   map_comp f g := hom_ext (coneMap_comp f.hom.left g.hom.left)
 

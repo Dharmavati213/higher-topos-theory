@@ -34,9 +34,11 @@ Composing its nerve with `N(C) ⊗ Δ[1] ≅ N(C) ⊗ N([1]) ⟶ N(C × [1])` gi
 homotopy `nerveNatTransHomotopy α` from `N(F)` to `N(G)` (Quillen, *Higher algebraic
 K-theory I*, §1, Proposition 2). Any functor that inverts the weak homotopy equivalences,
 such as Kan replacement into the homotopy category of Kan complexes, therefore identifies
-the nerves of functors joined by a zigzag of natural transformations. For an adjunction
-`L ⊣ R` the unit and counit make `N(L)` and `N(R)` mutually inverse there, so both are weak
-homotopy equivalences, and so is the nerve of an equivalence of categories.
+the nerves of functors joined by a zigzag of natural transformations. In particular, a
+category whose identity functor is joined to a constant functor has a weakly contractible
+nerve. For an adjunction `L ⊣ R` the unit and counit make `N(L)` and `N(R)` mutually
+inverse there, so both are weak homotopy equivalences, and so is the nerve of an
+equivalence of categories.
 
 ## The dual of Theorem A
 
@@ -240,6 +242,32 @@ theorem simplicialGeometricWeakEquivalences_nerveMap_iff_of_zigzag {F G : C ⥤ 
   rw [simplicialGeometricWeakEquivalences_iff_isIso_toKanHomotopyCategory_map,
     simplicialGeometricWeakEquivalences_iff_isIso_toKanHomotopyCategory_map,
     toKanHomotopyCategory_map_nerveMap_eq_of_zigzag h]
+
+/-- A small category whose identity functor is joined to a constant functor by a zigzag of
+natural transformations has a weakly contractible nerve. The zigzag identifies the identity of
+`N(C)` with a map that factors through the point in the homotopy category of Kan
+complexes. -/
+theorem isWeaklyContractible_nerve_of_zigzag_const (c : C)
+    (h : Zigzag (𝟭 C) ((Functor.const C).obj c)) : IsWeaklyContractible (nerve C) := by
+  let P := Discrete PUnit.{u + 1}
+  let p : C ⥤ P := (Functor.const C).obj ⟨PUnit.unit⟩
+  let s : P ⥤ C := (Functor.const P).obj c
+  have hps : toKanHomotopyCategory.map (nerveMap p) ≫ toKanHomotopyCategory.map (nerveMap s) =
+      𝟙 _ := by
+    rw [← Functor.map_comp]
+    exact (toKanHomotopyCategory_map_nerveMap_eq_of_zigzag h).symm.trans
+      (CategoryTheory.Functor.map_id _ _)
+  have hsp : toKanHomotopyCategory.map (nerveMap s) ≫ toKanHomotopyCategory.map (nerveMap p) =
+      𝟙 _ := by
+    rw [← Functor.map_comp]
+    exact (congrArg (fun F ↦ toKanHomotopyCategory.map (nerveMap F))
+      (Functor.punit_ext' (s ⋙ p) (𝟭 P))).trans (CategoryTheory.Functor.map_id _ _)
+  have hp : simplicialGeometricWeakEquivalences (nerveMap p) :=
+    (simplicialGeometricWeakEquivalences_iff_isIso_toKanHomotopyCategory_map _).2 ⟨_, hps, hsp⟩
+  refine (isWeaklyContractible_iff_of_simplicialGeometricWeakEquivalences hp).2 ?_
+  exact isWeaklyContractible_nerve_of_isInitial (c := (⟨PUnit.unit⟩ : P))
+    (IsInitial.ofUniqueHom (fun _ ↦ Discrete.eqToHom (Subsingleton.elim _ _))
+      fun _ _ ↦ Subsingleton.elim _ _)
 
 /-- The unit of an adjunction joins `L ⋙ R` to the identity. -/
 private theorem toKanHomotopyCategory_map_nerveMap_unit {L : C ⥤ D} {R : D ⥤ C} (adj : L ⊣ R) :

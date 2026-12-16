@@ -133,7 +133,51 @@ example {x y : CategoryOfSimplices K} (f : x ⟶ y) :
   ext : 1
   simp
 
+-- The cone functor preserves identities and composites, by the simp lemmas `coneMap_id` and
+-- `coneMap_comp` on the maps of standard simplices.
+example (x : CategoryOfSimplices K) : (CategoryOfSimplices.cone h).map (𝟙 x) = 𝟙 _ := by
+  ext : 1
+  simp
+
+example {x y z : CategoryOfSimplices K} (f : x ⟶ y) (g : y ⟶ z) :
+    (CategoryOfSimplices.cone h).map (f ≫ g) =
+      (CategoryOfSimplices.cone h).map f ≫ (CategoryOfSimplices.cone h).map g := by
+  ext : 1
+  simp
+
 end Cone
+
+/-! ### Functoriality in the simplicial set -/
+
+section Map
+
+variable {K L M : SSet.{u}} (f : K ⟶ L) (g : L ⟶ M)
+
+-- A map `f : K ⟶ L` sends `σ : Δ[n] ⟶ K` to `σ ≫ f` and keeps the maps of standard simplices.
+example {n : ℕ} (σ : (Δ[n] : SSet.{u}) ⟶ K) :
+    (CategoryOfSimplices.map f).obj (CategoryOfSimplices.mk σ) =
+      CategoryOfSimplices.mk (σ ≫ f) := by
+  simp
+
+example (x : CategoryOfSimplices K) : ((CategoryOfSimplices.map f).obj x).dim = x.dim := by
+  simp
+
+example (x : CategoryOfSimplices K) :
+    ((CategoryOfSimplices.map f).obj x).simplex = x.simplex ≫ f := by
+  simp
+
+example {x y : CategoryOfSimplices K} (φ : x ⟶ y) :
+    ((CategoryOfSimplices.map f).map φ).hom.left = φ.hom.left := by
+  simp
+
+-- The construction is functorial on the nose.
+example : CategoryOfSimplices.map (𝟙 K) = 𝟭 _ :=
+  CategoryOfSimplices.map_id
+
+example : CategoryOfSimplices.map (f ≫ g) = CategoryOfSimplices.map f ⋙ CategoryOfSimplices.map g :=
+  CategoryOfSimplices.map_comp f g
+
+end Map
 
 /-! ### The zigzag criterion -/
 
