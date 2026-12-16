@@ -197,6 +197,7 @@ public import HigherToposTheory.Chapter3.MarkedPrismFiltration
 public import HigherToposTheory.Chapter3.MarkedPrismGenerators
 public import HigherToposTheory.Chapter2.LocallyCartesianConsequences
 public import HigherToposTheory.Chapter2.MinimalInnerFibrations
+public import HigherToposTheory.Chapter2.MinimalModels
 public import HigherToposTheory.Chapter2.NCategories
 public import HigherToposTheory.Chapter4.Cofinality
 public import HigherToposTheory.Chapter4.CofinalComposition
