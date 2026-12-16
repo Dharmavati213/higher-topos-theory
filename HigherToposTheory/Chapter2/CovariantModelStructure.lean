@@ -7,6 +7,7 @@ Used under Apache-2.0, see LICENSES/lean-formalizations-Apache-2.0.txt.
 -/
 module
 
+public import HigherToposTheory.Chapter1.CategoricalEquivalenceClosure
 public import HigherToposTheory.Chapter2.OneSidedFibrationDuality
 public import HigherToposTheory.Chapter2.RelativeCones
 public import LeanFormalizations.Quasicategories.CategoricalEquivalences
@@ -22,14 +23,18 @@ category of simplicial sets over `S`. Here they are morphism properties of
 `Over S`.
 
 * `covariantCofibrations S`: the underlying simplicial map is a monomorphism.
-* `covariantEquivalences S`: the induced map of left cones
-  `C◁(X ⟶ S) ⟶ C◁(Y ⟶ S)` passes the shared test `SSet.categoricalEquivalences`.
-  That test restricts along the map into every quasicategory of the same
-  universe and compares isomorphism classes in the homotopy categories. The
-  comparison of this test with the categorical equivalences of HTT
-  Definition 1.1.5.14 (`SimplicialMap.IsCategoricalEquivalence`) remains open.
-* `covariantFibrations S`: the right lifting property against the maps that
-  lie in both previous classes.
+* `covariantHEquivalences S`: the induced map of left cones
+  `C◁(X ⟶ S) ⟶ C◁(Y ⟶ S)` is a categorical equivalence in the sense of HTT
+  Definition 1.1.5.14 (`SimplicialMap.IsCategoricalEquivalence`), as printed.
+* `covariantHFibrations S`: the right lifting property against the maps that
+  lie in both previous classes, as printed.
+
+The classes `covariantEquivalences S` and `covariantFibrations S` are the
+variants that test the map of left cones with the shared
+`SSet.categoricalEquivalences` instead. That test restricts along the map into
+every quasicategory of the same universe and compares isomorphism classes in
+the homotopy categories. Its comparison with Definition 1.1.5.14 remains open,
+so these variants are not identified with the printed classes.
 
 [HTT Lemma 2.1.4.6](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=87)
 (printed p. 69) says that left anodyne maps over `S` are covariant
@@ -38,7 +43,9 @@ cones with a pushout of an inner horn. We use the saturated form of this
 observation instead, HTT Lemma 2.1.2.3 for the empty inclusion `∅ ⟶ Δ[0]`.
 For a left anodyne `i : X ⟶ Y` it makes the comparison `X◁ ⊔_X Y ⟶ Y◁`
 inner anodyne. The map of left cones over `S` is a cobase change of that
-comparison, so it is itself inner anodyne.
+comparison, so it is itself inner anodyne. Inner anodyne maps are categorical
+equivalences in both senses: for Definition 1.1.5.14 this is HTT Lemma 2.2.5.2
+(`SimplicialMap.isCategoricalEquivalence_of_innerAnodyneExtensions`).
 -/
 
 public section
@@ -146,15 +153,29 @@ monomorphism (HTT Definition 2.1.4.5 (C)). -/
 def covariantCofibrations (S : SSet.{u}) : MorphismProperty (Over S) :=
   (monomorphisms SSet.{u}).inverseImage (Over.forget S)
 
+/-- Covariant equivalences over `S` as printed in HTT Definition 2.1.4.5 (W): maps whose
+induced map of left cones is a categorical equivalence in the sense of HTT Definition 1.1.5.14.
+-/
+def covariantHEquivalences (S : SSet.{u}) : MorphismProperty (Over S) :=
+  fun _ _ f ↦ SimplicialMap.IsCategoricalEquivalence ((simplicialRelativeLeftConeFunctor S).map f)
+
+/-- Covariant fibrations over `S` as printed in HTT Definition 2.1.4.5 (F): maps that lift on
+the right against every covariant cofibration that is a covariant equivalence in the sense of
+`covariantHEquivalences`. -/
+def covariantHFibrations (S : SSet.{u}) : MorphismProperty (Over S) :=
+  (covariantCofibrations S ⊓ covariantHEquivalences S).rlp
+
 /-- Covariant equivalences over `S`: maps whose induced map of left cones passes
 the shared categorical-equivalence test (HTT Definition 2.1.4.5 (W), with the
-shared test in place of HTT Definition 1.1.5.14). -/
+shared test in place of HTT Definition 1.1.5.14). The printed class is
+`covariantHEquivalences`. -/
 def covariantEquivalences (S : SSet.{u}) : MorphismProperty (Over S) :=
   SSet.categoricalEquivalences.inverseImage (simplicialRelativeLeftConeFunctor S)
 
 /-- Covariant fibrations over `S`: maps that lift on the right against all maps
 lying in both previous classes (HTT Definition 2.1.4.5 (F), inheriting from
-`covariantEquivalences` the shared test in place of HTT Definition 1.1.5.14 in (W)). -/
+`covariantEquivalences` the shared test in place of HTT Definition 1.1.5.14 in (W)). The printed
+class is `covariantHFibrations`. -/
 def covariantFibrations (S : SSet.{u}) : MorphismProperty (Over S) :=
   (covariantCofibrations S ⊓ covariantEquivalences S).rlp
 
@@ -171,6 +192,24 @@ theorem covariantFibrations_iff {X Y : Over S} (p : X ⟶ Y) :
     covariantFibrations S p ↔ ∀ ⦃A B : Over S⦄ (i : A ⟶ B), covariantCofibrations S i →
       covariantEquivalences S i → HasLiftingProperty i p :=
   ⟨fun h _ _ i hc he ↦ h i ⟨hc, he⟩, fun h _ _ i hi ↦ h i hi.1 hi.2⟩
+
+theorem covariantHEquivalences_iff {X Y : Over S} (f : X ⟶ Y) :
+    covariantHEquivalences S f ↔
+      SimplicialMap.IsCategoricalEquivalence (simplicialRelativeLeftConeMap f.left (Over.w f)) :=
+  Iff.rfl
+
+theorem covariantHFibrations_iff {X Y : Over S} (p : X ⟶ Y) :
+    covariantHFibrations S p ↔ ∀ ⦃A B : Over S⦄ (i : A ⟶ B), covariantCofibrations S i →
+      covariantHEquivalences S i → HasLiftingProperty i p :=
+  ⟨fun h _ _ i hc he ↦ h i ⟨hc, he⟩, fun h _ _ i hi ↦ h i hi.1 hi.2⟩
+
+/-- **HTT Lemma 2.1.4.6.** Every left anodyne map over `S` is a covariant equivalence in the
+printed sense: its map of left cones is inner anodyne, hence a categorical equivalence by HTT
+Lemma 2.2.5.2. -/
+theorem covariantHEquivalences_of_isLeftAnodyne {X Y : Over S} (f : X ⟶ Y)
+    (hf : IsLeftAnodyne f.left) : covariantHEquivalences S f :=
+  SimplicialMap.isCategoricalEquivalence_of_innerAnodyneExtensions
+    (innerAnodyneExtensions_simplicialRelativeLeftConeMap f.left (Over.w f) hf)
 
 /-- Every left anodyne map over `S` is a covariant equivalence (HTT Lemma 2.1.4.6,
 with the shared categorical-equivalence test). -/
