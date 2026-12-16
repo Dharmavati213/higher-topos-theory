@@ -106,7 +106,8 @@ replaces HHR's appeal to Joyal equivalences in Lemma 6.11.
 * `IsCategoricalInterval.of_innerAnodyneExtensions_stdSimplex`: a simplicial set with an inner
   anodyne map to `Δ[N]` sending `a ↦ i` and `b ↦ j`, where `i ≤ j`. This is the interface
   for the necklaces of HHR Lemma 6.11, whose inclusion `Δ[n₀] ∨ ⋯ ∨ Δ[nₖ] ⟶ Δ[n₀ + ⋯ + nₖ]`
-  is inner anodyne. That inclusion is not constructed here.
+  is inner anodyne. That inclusion is not constructed here; `HigherToposTheory.Chapter4.Necklaces`
+  constructs it and applies this interface (`isCategoricalInterval_necklaceShape`).
 * `isCategoricalInterval_rightMappingWeight`: the interval `Iⁿ = (Δ[n] ⋆ Δ[0]) / Δ[n]`, the
   shared collapsed cone `rightMappingWeight.obj ⦋n⦌`, at its source and target. As in HHR
   Lemma 6.11, the edge `Δ[1] ⟶ Iⁿ` (`rightMappingWeightEdge`) is inner anodyne. The wedge

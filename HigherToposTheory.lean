@@ -216,6 +216,7 @@ public import HigherToposTheory.Chapter2.RightMappingSpaceFibrations
 public import HigherToposTheory.Chapter2.NCategoryCharacterizations
 public import HigherToposTheory.Chapter4.QuillenTheoremA
 public import HigherToposTheory.Chapter4.Idempotents
+public import HigherToposTheory.Chapter4.IntervalMappingSpaces
 public import HigherToposTheory.Chapter4.CategoricalIntervals
 public import HigherToposTheory.Chapter4.OrdinaryQuillenTheoremA
 public import HigherToposTheory.Chapter4.NerveHomotopyTheorems
@@ -231,3 +232,4 @@ public import HigherToposTheory.Chapter3.MarkedOpposite
 public import HigherToposTheory.Chapter3.MarkedAnodyneOvercategories
 public import HigherToposTheory.Chapter3.CartesianExponentials
 public import HigherToposTheory.Chapter3.MarkedMappingSpaces
+public import HigherToposTheory.Chapter4.Necklaces
