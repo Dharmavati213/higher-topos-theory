@@ -53,6 +53,14 @@ example (n : ℕ) (hn : 0 < n) : (NecklaceShape.bead.{u} n hn).beads = [n] :=
 example (T : NecklaceShape.{u}) : (necklaceShape T).toSSet = necklace T :=
   rfl
 
+-- The unfolding lemmas are plain theorems, not simp lemmas: `simp` keeps the objects
+-- `(necklaceShape T).toSSet` of the maps of doubly pointed necklaces.
+example (T : NecklaceShape.{u}) : (necklaceShape T).src = necklaceSubcomplexSrc T.beads :=
+  necklaceShape_src T
+
+example (T : NecklaceShape.{u}) : (necklaceShape T).tgt = necklaceSubcomplexTgt T.beads :=
+  necklaceShape_tgt T
+
 example (T : NecklaceShape.{u}) : (necklaceInclusion T).hom = (necklaceSubcomplex T.beads).ι :=
   rfl
 
@@ -118,6 +126,17 @@ example (n : ℕ) (L : List ℕ) :
     (necklaceTail.{u} n L).app (op ⦋0⦌) (necklaceSubcomplexTgt L) =
       necklaceSubcomplexTgt (n :: L) :=
   necklaceTail_app_necklaceSubcomplexTgt n L
+
+-- The endpoints of a necklace, as maps from the point, are the endpoints of its simplex.
+example (L : List ℕ) :
+    (SSet.const (necklaceSubcomplexSrc L) : (Δ[0] : SSet.{u}) ⟶ _) ≫ (necklaceSubcomplex L).ι =
+      stdSimplex.map (subinterval (n := L.sum) 0 0 (by omega)) :=
+  const_necklaceSubcomplexSrc_ι L
+
+example (L : List ℕ) :
+    (SSet.const (necklaceSubcomplexTgt L) : (Δ[0] : SSet.{u}) ⟶ _) ≫ (necklaceSubcomplex L).ι =
+      stdSimplex.map (subinterval (n := L.sum) L.sum 0 (by omega)) :=
+  const_necklaceSubcomplexTgt_ι L
 
 /-! ### The inclusion and the interval property -/
 

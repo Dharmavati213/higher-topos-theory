@@ -9,7 +9,8 @@ Root-import regressions for necklace wedges and the wedge functor on the categor
 * The wedge of the edges `0 → 1` and `1 → 2` of `Δ[2]` is the inclusion of `Δ[1] ∨ Δ[1]` into
   `Δ[2]`.
 * The empty necklace is a unit for the wedge, on shapes, on maps and for the wedge functor.
-* Three necklaces wedge associatively.
+* Three necklaces wedge associatively, and the unitors and the associator satisfy the triangle
+  and pentagon identities.
 -/
 
 open CategoryTheory Limits SSet Opposite
@@ -155,6 +156,23 @@ example (K : SSet.{u}) (a b c d : K _⦋0⦌) :
       prod.associator _ _ _ ⋙ (𝟭 _).prod (necklaceWedgeFunctor K b c d) ⋙
         necklaceWedgeFunctor K a b d :=
   necklaceWedgeAssociator K a b c d
+
+-- The triangle and pentagon identities for the edge.
+example : (wedgeAssocIso I₁.{u} nil I₁).hom ≫ wedgeMap (𝟙 _) (nilWedgeIso I₁).hom =
+    wedgeMap (wedgeNilIso I₁).hom (𝟙 _) :=
+  wedgeAssocIso_triangle I₁ I₁
+
+example : wedgeMap (wedgeAssocIso I₁.{u} I₁ I₁).hom (𝟙 _) ≫
+      (wedgeAssocIso I₁ (I₁.append I₁) I₁).hom ≫ wedgeMap (𝟙 _) (wedgeAssocIso I₁ I₁ I₁).hom =
+    (wedgeAssocIso (I₁.append I₁) I₁ I₁).hom ≫ (wedgeAssocIso I₁ I₁ (I₁.append I₁)).hom :=
+  wedgeAssocIso_pentagon I₁ I₁ I₁ I₁
+
+/-! ### Naturality in the simplicial set -/
+
+-- The identity of `Δ[2]` commutes with the wedge functor, up to identities of shapes.
+example : ((necklaceWedgeFunctorMapIso (𝟙 (Δ[2] : SSet.{u})) (a := v 0) (b := v 1) (c := v 2)
+    rfl rfl rfl).hom.app (edgeNec, ShapedOver.mk I₁ (edge 1))).hom.left = 𝟙 _ :=
+  necklaceWedgeFunctorMapIso_hom_app_hom_left _ _ _ _ _
 
 end
 
