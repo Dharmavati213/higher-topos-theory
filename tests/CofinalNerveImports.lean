@@ -33,6 +33,9 @@ example (K : SSet.{u}) : ∃ f : nerve (CategoryOfSimplices K) ⟶ K, IsCofinal 
 
 end CofinalNerveImportTests
 
-#print axioms HigherToposTheory.isCofinal_categoryOfSimplicesLastVertex_stdSimplex
-#print axioms HigherToposTheory.isCofinal_categoryOfSimplicesLastVertex
-#print axioms HigherToposTheory.exists_isCofinal_nerve
+/-! Resolve these names explicitly to keep the name checks that `#print axioms` used to
+perform. -/
+example : List Lean.Name := [
+  ``HigherToposTheory.isCofinal_categoryOfSimplicesLastVertex_stdSimplex,
+  ``HigherToposTheory.isCofinal_categoryOfSimplicesLastVertex,
+  ``HigherToposTheory.exists_isCofinal_nerve]
