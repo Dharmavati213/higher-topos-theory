@@ -1,7 +1,8 @@
 module
 
+public import HigherToposTheory.Chapter1.EnrichedFinality
 public import HigherToposTheory.Chapter2.FinalVertexSubcategory
-public import HigherToposTheory.Chapter4.RightMappingComparisonConsequences
+import HigherToposTheory.Chapter4.RightMappingComparisonConsequences
 
 /-!
 # The full subcategory of final objects
@@ -20,8 +21,13 @@ holds both for the subcomplex `fullSubcategory` and for the HTT §1.2.11 pullbac
 `fullSubcategoryPullback`.
 
 "Contractible Kan complex" is stated as a Kan complex whose map to the point is a trivial Kan
-fibration, as in the strongly final form. The restatement needs `C` to be a quasicategory, as
-in the source, because the converse half of Corollary 1.2.12.5 does.
+fibration, as in the strongly final form. For a Kan complex this is the Book's contractibility,
+a simplicial homotopy inverse to the map to the point
+(`trivialKanFibrations_terminal_from_iff_hasSimplicialHomotopyInverse`). The predicate `hFinal`
+is defined for every simplicial set. The restatement needs `C` to be a quasicategory, as in the
+source, because the converse half of Corollary 1.2.12.5 does. That corollary rests on
+Proposition 2.2.4.1 and is imported privately from
+`HigherToposTheory.Chapter4.RightMappingComparisonConsequences`.
 -/
 
 public section
