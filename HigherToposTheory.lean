@@ -131,6 +131,7 @@ public import HigherToposTheory.Chapter2.StrongFinality
 public import HigherToposTheory.Chapter2.StrongInitiality
 public import HigherToposTheory.Chapter2.FinalVertexSubcategory
 public import HigherToposTheory.Chapter2.InitialFinalObjects
+public import HigherToposTheory.Chapter2.HFinalInvariance
 public import HigherToposTheory.Chapter2.StrictSliceComparison
 public import HigherToposTheory.Chapter2.OvercategoryChange
 public import HigherToposTheory.Chapter2.OvercategoryFiberPushouts
