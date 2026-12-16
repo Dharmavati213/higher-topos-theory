@@ -71,8 +71,10 @@ Lean.
 ## The hom-level statement
 
 Each comparison of homs `necklaceHomToRealized K a b` is an isomorphism, so the canonical cocone is
-a colimit cocone (`isColimitNecklaceHomCocone`). Units F2, G and H2 of tracker #1871 consume this
-form: F2 and H2 use the canonical cocone, and G uses its colimit property.
+a colimit cocone (`isColimitNecklaceHomCocone`). Units F2, G and H2 of tracker #1871 consume the
+cocone and its colimit property. In unit F2, `HigherToposTheory.Chapter4.NecklaceStrictFibers`
+uses them to show that the strict fibres of the cocone are connected
+(`isColimitShapedOverCocone`, `FlaggedOver.isConnected`).
 
 ## Comparison with Dugger and Spivak
 
