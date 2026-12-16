@@ -134,6 +134,7 @@ section Segments
 
 variable {T T' : NecklaceShape.{u}}
 
+/-- The vertex `i` of the image of the interval `[a, a + m]` under a vertex map is `φ(a + i)`. -/
 theorem subinterval_comp_mkHom_apply (φ : NecklaceVertexMap T T') (a m : ℕ) (h : a + m ≤ T.dim)
     (i : Fin (m + 1)) :
     (subinterval a m h ≫ SimplexCategory.mkHom φ.toOrderHom).toOrderHom i =
@@ -175,7 +176,7 @@ theorem exists_epi_app_necklaceInterval {K : SSet.{u}} (φ : NecklaceVertexMap T
     have hw' : (φ w : ℕ) = v := congrArg Fin.val hw
     by_cases hwa : (w : ℕ) < a
     · refine ⟨0, ?_⟩
-      have := φ.monotone (show w ≤ ⟨a, by omega⟩ from Fin.mk_le_mk.2 hwa.le |>.trans' le_rfl)
+      have := φ.monotone (show w ≤ ⟨a, by omega⟩ from Fin.le_def.2 hwa.le)
       rw [Fin.le_def] at this
       rw [subinterval_comp_mkHom_apply]
       simp only [Fin.val_zero, Nat.add_zero]
@@ -183,7 +184,7 @@ theorem exists_epi_app_necklaceInterval {K : SSet.{u}} (φ : NecklaceVertexMap T
     by_cases hwb : a + m < (w : ℕ)
     · refine ⟨Fin.last m, ?_⟩
       have := φ.monotone (show (⟨a + m, by omega⟩ : Fin (T.dim + 1)) ≤ w from
-        Fin.mk_le_mk.2 hwb.le |>.trans' le_rfl)
+        Fin.le_def.2 hwb.le)
       rw [Fin.le_def] at this
       rw [subinterval_comp_mkHom_apply]
       simp only [Fin.val_last]
