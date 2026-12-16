@@ -211,6 +211,7 @@ public import HigherToposTheory.Chapter2.MinimalModels
 public import HigherToposTheory.Chapter2.NCategories
 public import HigherToposTheory.Chapter4.Cofinality
 public import HigherToposTheory.Chapter4.CofinalComposition
+public import HigherToposTheory.Chapter4.SectionSpaceGluing
 public import HigherToposTheory.Chapter4.CofinalUndercategories
 public import HigherToposTheory.Chapter2.RightMappingSpaceFibrations
 public import HigherToposTheory.Chapter2.NCategoryCharacterizations
@@ -228,6 +229,7 @@ public import HigherToposTheory.Chapter4.NecklaceReplacement
 public import HigherToposTheory.Chapter4.LastVertexMap
 public import HigherToposTheory.Chapter4.GrothendieckSimplices
 public import HigherToposTheory.Chapter4.RightMappingLeftColumn
+public import HigherToposTheory.Chapter4.RightMappingComparisonSquare
 public import HigherToposTheory.Chapter5.Filtered
 public import HigherToposTheory.Chapter5.RightExact
 public import HigherToposTheory.Chapter5.Presheaves
@@ -237,6 +239,11 @@ public import HigherToposTheory.Chapter3.CartesianExponentials
 public import HigherToposTheory.Chapter3.MarkedMappingSpaces
 public import HigherToposTheory.Chapter4.NecklaceMaps
 public import HigherToposTheory.Chapter4.NecklaceCubes
+public import HigherToposTheory.Chapter4.FlankedNecklaces
 public import HigherToposTheory.Chapter4.Necklaces
 public import HigherToposTheory.Chapter4.NecklaceWedges
 public import HigherToposTheory.Chapter4.NecklaceHomCategory
+public import HigherToposTheory.Chapter4.NecklaceColimit
+public import HigherToposTheory.Chapter4.NecklaceStrictFibers
+public import HigherToposTheory.Chapter4.NecklaceIntervals
+public import HigherToposTheory.Chapter4.NecklaceNormalForm
