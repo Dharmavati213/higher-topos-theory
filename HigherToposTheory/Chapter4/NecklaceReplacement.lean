@@ -11,7 +11,6 @@ module
 
 public import HigherToposTheory.Chapter4.CategoricalIntervals
 public import HigherToposTheory.Chapter4.NecklaceRightMapping
-public import Mathlib.CategoryTheory.Comma.StructuredArrow.Functor
 public import LeanFormalizations.Quasicategories.QuasicategoryReplacement
 
 /-!
@@ -94,19 +93,27 @@ the homotopy category of Kan complexes finish the proof.
 
 ## Hypotheses on the shapes
 
-* `hreal`: every shape is a categorical interval. For necklaces this is the first half of HHR
-  Lemma 6.11 (`IsCategoricalInterval.of_innerAnodyneExtensions_stdSimplex`). It is needed
-  because `Δ/Hom^R` must be contractible over the replaced shapes, which lie in `𝒢`.
+* `hreal`: every shape is a categorical interval. It is needed because `Δ/Hom^R` must be
+  contractible over the replaced shapes, which lie in `𝒢`.
 * `hNec`: the shaped objects over every quasicategory that is a categorical interval have a
   weakly contractible nerve. It is needed over the codes of `𝒢`, which are such quasicategories.
 * `hfib`: the shaped objects over each `Iⁿ` have a weakly contractible nerve, the hypothesis of
-  Lemma 6.12(b). It is kept separate from `hNec`, which covers `Iⁿ` only if `Iⁿ` is a
-  quasicategory; that is not checked here.
+  Lemma 6.12(b). For `n ≥ 1` the interval `Iⁿ` is not a quasicategory: its `Hom^R(0, 1)` is
+  `Δ[n]`, which is not a Kan complex. So `hNec` says nothing about `Iⁿ`, and `hfib` is a
+  hypothesis independent of `hNec`.
 
-For necklaces both contractibility hypotheses follow from the Dugger–Spivak comparison of
-`N(Nec/X_{a,b})` with `C[X](a, b)` (HHR Remark 6.8, unit U4 of the tracker), which is not proved
-here. `simplicialGeometricWeakEquivalences_nerveMap_necklaceRightForget_of_realizedHom` takes
-that input in the form of U4's corollary instead.
+## Open inputs for necklaces
+
+For the family of genuine necklaces, Proposition 6.9 is not proved here. Two inputs are open.
+
+* `hreal` needs unit U1 of the tracker: the necklace family itself, and the inner anodyne
+  inclusion `Δ[n₀] ∨ ⋯ ∨ Δ[nₖ] ⟶ Δ[n₀ + ⋯ + nₖ]`, which no library has yet. Given that
+  inclusion, `IsCategoricalInterval.of_innerAnodyneExtensions_stdSimplex` yields `hreal`; this
+  is the first half of HHR Lemma 6.11.
+* `hNec` and `hfib` need unit U4, the Dugger–Spivak comparison of `N(Nec/X_{a,b})` with
+  `C[X](a, b)` (HHR Remark 6.8). It is not proved here either.
+  `simplicialGeometricWeakEquivalences_nerveMap_necklaceRightForget_of_realizedHom` takes that
+  input in the form of U4's corollary and derives both hypotheses from it.
 -/
 
 public section
@@ -121,27 +128,6 @@ universe u
 namespace HigherToposTheory
 
 noncomputable section
-
-/-! ### Comma categories over a functor into costructured arrows -/
-
-/-- The projection `Comma I G ⥤ J` is a weak homotopy equivalence on nerves if every
-costructured arrow category `CostructuredArrow I (G j)` has a weakly contractible nerve. The
-comma category is Mathlib's model of the Grothendieck construction of
-`j ↦ CostructuredArrow I (G j)`, and its projection is the projection of that construction. -/
-theorem simplicialGeometricWeakEquivalences_nerveMap_commaSnd {𝒟 : Type*} [Category.{u} 𝒟]
-    {C J : Type u} [Category.{u} C] [Category.{u} J] (I : C ⥤ 𝒟) (G : J ⥤ 𝒟)
-    (h : ∀ j, IsWeaklyContractible (nerve (CostructuredArrow I (G.obj j)))) :
-    simplicialGeometricWeakEquivalences (nerveMap (Comma.snd I G)) := by
-  have hforget := simplicialGeometricWeakEquivalences_nerveMap_grothendieckForget
-    (G ⋙ CostructuredArrow.functor I) h
-  have hinv := simplicialGeometricWeakEquivalences_nerveMap_of_isEquivalence
-    (CostructuredArrow.grothendieckPrecompFunctorEquivalence I G).inverse
-  rw [simplicialGeometricWeakEquivalences_iff_isIso_toKanHomotopyCategory_map] at hforget hinv ⊢
-  change IsIso (toKanHomotopyCategory.map
-    (nerveMap (CostructuredArrow.grothendieckPrecompFunctorEquivalence I G).inverse ≫
-      nerveMap (Grothendieck.forget (G ⋙ CostructuredArrow.functor I))))
-  rw [Functor.map_comp]
-  infer_instance
 
 /-! ### Iterated replacement codes -/
 
@@ -200,11 +186,6 @@ section Generic
 variable {𝒟 : Type*} [Category.{u} 𝒟] {B : 𝒟} (R : Over B ⥤ Over B) (η : 𝟭 (Over B) ⟶ R)
   {Code : Type u} (base : Code → Over B) {C : Type u} [Category.{u} C] (I : C ⥤ 𝒟)
   (code : CostructuredArrow I B → Code) (e : ∀ z, base (code z) ≅ Over.mk z.hom)
-
-/-- The inverse of an isomorphism over `B`, followed by the isomorphism, on underlying maps. -/
-@[reassoc (attr := simp)]
-private theorem over_inv_hom_left {X Y : Over B} (f : X ≅ Y) : f.inv.left ≫ f.hom.left = 𝟙 _ := by
-  rw [← Over.comp_left, Iso.inv_hom_id, Over.id_left]
 
 /-- The naturality of a transformation into `R`, on underlying maps. -/
 @[reassoc]
@@ -337,8 +318,10 @@ def replacementShiftUnit : 𝟭 (ReplacementTotal R base I) ⟶ replacementShift
       rw [Category.comp_id, Category.id_comp])
     (InducedCategory.hom_ext (η.naturality f.right.hom))
 
-/-- The map `R(base (code z)) ⟶ R(X)` underlying the component of `s ∘ π₂ ⟶ Ψ` at `X`: `R`
-applied to the identification `e` followed by the map of `X` over `B`. -/
+/-- The map `e ≫ x : base (code z) ⟶ X.right.obj` over `B`, for an object `X` of `∫_𝒢 F` with
+map `x : I c ⟶ X.right.obj` and `z = π₂ X`: the identification `e z`, followed by `x` as a map
+over `B`. It does not involve `R`; its image under `R` is the component of `s ∘ π₂ ⟶ Ψ` at
+`X`. -/
 @[expose]
 def replacementTotalCodeHom (X : ReplacementTotal R base I) :
     base (code ((replacementTotalProj R base I).obj X)) ⟶ X.right.obj :=
@@ -368,7 +351,7 @@ def replacementSectionToShift :
       ext
       have hw : I.map f.left ≫ Y.hom = X.hom ≫ f.right.hom.left := f.w
       simp only [Over.comp_left, replacementCodeHom_left, replacementTotalCodeHom,
-        Category.assoc, over_inv_hom_left_assoc]
+        Category.assoc, Over.inv_left_hom_left_assoc]
       exact congrArg ((e _).hom.left ≫ ·) hw))
 
 /-- In the homotopy category of Kan complexes, the nerve of the section `s` is inverse to the
@@ -416,6 +399,8 @@ theorem simplicialGeometricWeakEquivalences_nerveMap_replacementTotalSnd
   simplicialGeometricWeakEquivalences_nerveMap_commaSnd I _ h
 
 -- `η` does not occur in the statement, but the statement is false without it.
+-- For `𝒟 = Type`, `I` a point, `B = {1, 2}` and `R` constant at `{1}`, `𝒢` and the fibres are
+-- contractible, but `CostructuredArrow I B` is two points.
 include η in
 /-- **The generic replacement lemma.** Let `R` be an endofunctor of `Over B` with a natural
 transformation `η : 𝟭 ⟶ R`, and let `I : C ⥤ 𝒟` be a functor from a small category. Suppose that
@@ -871,11 +856,17 @@ quasicategory `S` with vertices `s` and `t`, the forgetful functor
 `Nec/I•/S_{s,t} ⥤ Nec/S_{s,t}`, `(NL ⟶ Iⁿ ⟶ S) ↦ (NL ⟶ S)`, is a weak homotopy equivalence
 on nerves. The shapes enter through an arbitrary family `real` subject to:
 
-* `hreal`: every shape is a categorical interval (HHR Lemma 6.11 for necklaces);
+* `hreal`: every shape is a categorical interval;
 * `hNec`: the shaped objects over every quasicategory that is a categorical interval have a
-  weakly contractible nerve (for necklaces: Dugger–Spivak via HHR Remark 6.8, unit U4);
+  weakly contractible nerve;
 * `hfib`: the shaped objects over each interval `Iⁿ` have a weakly contractible nerve, the
   hypothesis of HHR Lemma 6.12(b).
+
+For genuine necklaces two inputs are open, so the proposition is not proved for them. `hreal`
+needs unit U1: the necklace family and the inner anodyne inclusion
+`Δ[n₀] ∨ ⋯ ∨ Δ[nₖ] ⟶ Δ[n₀ + ⋯ + nₖ]` (the first half of HHR Lemma 6.11), which no library has
+yet. `hNec` and `hfib` need unit U4, the Dugger–Spivak comparison of HHR Remark 6.8, through
+`simplicialGeometricWeakEquivalences_nerveMap_necklaceRightForget_of_realizedHom`.
 
 The proof does not follow HHR, who use Lemma 6.12(a), Proposition 6.13 and Lemma 6.14. The
 code category of inner replacements receives `necklaceReplacement` and `intervalReplacement`,
@@ -910,7 +901,8 @@ theorem simplicialGeometricWeakEquivalences_nerveMap_necklaceRightForget [S.Quas
 shaped objects over every doubly pointed `X` whose coherent hom `C[X](0, 1)` is weakly
 contractible have a weakly contractible nerve, then both `hNec` and `hfib` hold: categorical
 intervals have contractible coherent homs by definition, and `C[Iⁿ](0, 1) = Qⁿ` is contractible
-(`isWeaklyContractible_realizedHom_rightMappingInterval`). -/
+(`isWeaklyContractible_realizedHom_rightMappingInterval`). For necklaces `hU4` is the open unit
+U4, and `hreal` is still the open unit U1. -/
 theorem simplicialGeometricWeakEquivalences_nerveMap_necklaceRightForget_of_realizedHom
     [S.Quasicategory]
     (hreal : ∀ a, IsCategoricalInterval (real a).toSSet (real a).src (real a).tgt)

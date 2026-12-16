@@ -188,7 +188,9 @@ example (X : NecklaceRightMapping real S s t) :
         (NecklaceRightMapping.fiberObj real S s t X).arrow rfl) :=
   rfl
 
--- Proposition 6.9 and its form with U4's corollary.
+-- Proposition 6.9 and its form with U4's corollary. These only check that the statements
+-- elaborate for a generic family. `hU4` is false for the edge `Δ[1]` and for the intervals
+-- `Iⁿ` as shapes: `Λ²₁` at `(0, 2)` has a point as coherent hom but no edge from `0` to `2`.
 example [S.Quasicategory]
     (hreal : ∀ a, IsCategoricalInterval (real a).toSSet (real a).src (real a).tgt)
     (hNec : ∀ X : DoublyPointedSSet.{u}, X.toSSet.Quasicategory →

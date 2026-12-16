@@ -65,7 +65,10 @@ fibre comma category has a weakly contractible nerve, for example when each `η.
 a right adjoint. For `G` constant at the point, the fibre comma category over the point is
 equivalent to the fibre `F j`, and `∫G` projects to `J` by an equivalence. So the projection
 `Grothendieck.forget F` is a weak homotopy equivalence on nerves if every fibre has a weakly
-contractible nerve (`simplicialGeometricWeakEquivalences_nerveMap_grothendieckForget`).
+contractible nerve (`simplicialGeometricWeakEquivalences_nerveMap_grothendieckForget`). The
+same holds for the projection `Comma I G ⥤ J`, Mathlib's model of the Grothendieck
+construction of `j ↦ CostructuredArrow I (G j)`
+(`simplicialGeometricWeakEquivalences_nerveMap_commaSnd`).
 
 The hypothesis cannot be weakened to "each `N(η.app j)` is a weak homotopy equivalence"
 by this route. Take `J = [1]`, `F` constant at the point, `G 0` the point, `G 1` the
@@ -753,6 +756,25 @@ theorem simplicialGeometricWeakEquivalences_nerveMap_grothendieckForget (F : J �
   change IsIso (toKanHomotopyCategory.map
     (nerveMap (Grothendieck.map (grothendieckToPoint F)) ≫
       nerveMap (Grothendieck.forget ((Functor.const J).obj pointCat.{u}))))
+  rw [Functor.map_comp]
+  infer_instance
+
+/-- The projection `Comma I G ⥤ J` is a weak homotopy equivalence on nerves if every
+costructured arrow category `CostructuredArrow I (G j)` has a weakly contractible nerve. The
+comma category is Mathlib's model of the Grothendieck construction of
+`j ↦ CostructuredArrow I (G j)`, and its projection is the projection of that construction. -/
+theorem simplicialGeometricWeakEquivalences_nerveMap_commaSnd {𝒟 : Type*} [Category.{u} 𝒟]
+    {C J : Type u} [Category.{u} C] [Category.{u} J] (I : C ⥤ 𝒟) (G : J ⥤ 𝒟)
+    (h : ∀ j, IsWeaklyContractible (nerve (CostructuredArrow I (G.obj j)))) :
+    simplicialGeometricWeakEquivalences (nerveMap (Comma.snd I G)) := by
+  have hforget := simplicialGeometricWeakEquivalences_nerveMap_grothendieckForget
+    (G ⋙ CostructuredArrow.functor I) h
+  have hinv := simplicialGeometricWeakEquivalences_nerveMap_of_isEquivalence
+    (CostructuredArrow.grothendieckPrecompFunctorEquivalence I G).inverse
+  rw [simplicialGeometricWeakEquivalences_iff_isIso_toKanHomotopyCategory_map] at hforget hinv ⊢
+  change IsIso (toKanHomotopyCategory.map
+    (nerveMap (CostructuredArrow.grothendieckPrecompFunctorEquivalence I G).inverse ≫
+      nerveMap (Grothendieck.forget (G ⋙ CostructuredArrow.functor I))))
   rw [Functor.map_comp]
   infer_instance
 

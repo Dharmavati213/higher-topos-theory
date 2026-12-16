@@ -14,8 +14,17 @@ and the intervals `Iⁿ`. Both are categorical intervals (U5b), so the interval 
 `Φ_Δ : Δ/Hom^R_S(s, t) ⥤ 𝒢` is a weak homotopy equivalence for every quasicategory `S`, with
 all hypotheses discharged; this is checked for `S = Δ[1]`. For the intervals, the hypothesis of
 Lemma 6.12(b) holds because the identity of `Iⁿ` is terminal, so Proposition 6.9 for the
-interval family reduces to the necklace hypothesis `hNec` alone. That hypothesis is the U4 input
-and is not discharged here.
+interval family reduces to `hNec`. For this family `hNec` is a true statement about intervals,
+not a necklace statement and not the U4 input: `ShapedOver intervalShape X` is `Δ/Hom^R_X(0, 1)`,
+since the doubly pointed maps `Iᵐ ⟶ Iⁿ` are the monotone maps `[m] ⟶ [n]`. That category is
+weakly contractible for every quasicategory `X` that is a categorical interval (U5b,
+`IsCategoricalInterval.isWeaklyContractible_nerve_categoryOfSimplices`). The identification of
+the maps `Iᵐ ⟶ Iⁿ` is not proved in the Book, so `hNec` is still a hypothesis here.
+
+The example of the form with U4's corollary only checks that the corollary elaborates. Its
+hypothesis `hU4` is false for the edge family, and also for the interval family: `Λ²₁` at
+`(0, 2)` has a point as coherent hom, but no edge from `0` to `2`, so it receives no doubly
+pointed map from `Δ[1]` or from any `Iⁿ`.
 -/
 
 open CategoryTheory Limits MorphismProperty SSet Opposite LeanFormalizations
@@ -265,7 +274,8 @@ section Proposition
 
 variable (S : SSet.{u}) [S.Quasicategory] (s t : S _⦋0⦌)
 
--- For the interval family only the necklace hypothesis `hNec` remains.
+-- For the interval family only `hNec` remains. Here it is a true statement about intervals,
+-- since `ShapedOver intervalShape X` is `Δ/Hom^R_X(0, 1)`, and not a necklace statement.
 example (hNec : ∀ X : DoublyPointedSSet.{u}, X.toSSet.Quasicategory →
       IsCategoricalInterval X.toSSet X.src X.tgt →
         IsWeaklyContractible (nerve (ShapedOver intervalShape X))) :
@@ -281,7 +291,9 @@ example (hNec : ∀ X : DoublyPointedSSet.{u}, X.toSSet.Quasicategory →
   simplicialGeometricWeakEquivalences_nerveMap_necklaceReplacement _ S s t
     isCategoricalInterval_intervalShape hNec
 
--- The form with U4's corollary as the hypothesis.
+-- The form with U4's corollary as the hypothesis. This only checks that the corollary
+-- elaborates: `hU4` is false for the edge, since `Λ²₁` at `(0, 2)` has a point as coherent hom
+-- but no edge from `0` to `2`.
 example (hU4 : ∀ X : DoublyPointedSSet.{u}, IsWeaklyContractible
       (realizedHom coherentRealization coherentRealizationObjectsIso X.src X.tgt) →
         IsWeaklyContractible (nerve (ShapedOver edgeShape X))) :
