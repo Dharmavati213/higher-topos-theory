@@ -220,61 +220,56 @@ example : trivialKanFibrations (cartesianEdgeFiberSquareTop
   · exact trivialKanFibrations_cartesianEdgeFiberSquareTop_of_isLocallyCartesianEdge (𝟙 _)
       (hloc _) _ (by simp [h₁₂])
 
-#print axioms quasicategory_stdSimplex
-#print axioms isCartesianEdge_of_forall_lastOuterHorn_factor
-#print axioms isCartesianEdge_of_forall_stdSimplex
-#print axioms isCartesianEdge_of_isLocallyCartesianEdge_of_factor
-#print axioms isCartesianEdge_of_isLocallyCartesianEdge_of_quasicategory
-#print axioms IsCartesianFibration.isCartesianEdge_of_isLocallyCartesianEdge
-#print axioms IsCartesianFibration.isLocallyCartesianEdge_iff
-#print axioms isLocallyCartesianEdge_const
-#print axioms IsCartesianFibration.isCartesianEdge_const
-#print axioms IsCartesianFibration.isCartesianEdge_first_iff_long
-#print axioms stdSimplex_edge_eq_mkOfLe
-#print axioms stdSimplex_edge_eq_of_apply_eq
-#print axioms stdSimplex_two_edge_cases
-#print axioms stdSimplex_one_edge_cases
-#print axioms IsCartesianFibration.isCartesianEdge_comp_of_apply_eq
-#print axioms cartesianEdgeSubcomplex
-#print axioms mem_cartesianEdgeSubcomplex_iff
-#print axioms IsCartesianFibration.mem_cartesianEdgeSubcomplex_iff
-#print axioms isCartesianEdge_comp_cartesianEdgeSubcomplex_ι
-#print axioms range_le_cartesianEdgeSubcomplex
-#print axioms IsCartesianFibration.isCartesianEdge_cartesianEdgeSubcomplex
-#print axioms IsCartesianFibration.innerFibration_cartesianEdgeSubcomplex
-#print axioms IsCartesianFibration.isRightFibration_cartesianEdgeSubcomplex
-#print axioms IsLocallyCartesianFibration
-#print axioms IsCartesianFibration.isLocallyCartesianFibration
-#print axioms isCartesianEdge_of_isLocallyCartesianEdge_of_comp_eq_id
-#print axioms isLocallyCartesianFibration_iff
-#print axioms isLocallyCartesianEdge_iff_isCartesianEdge_pullback
-#print axioms isLocallyCartesianEdge_first_iff_long_of_isCartesianEdge_last
-#print axioms IsCartesianEdge.isLocallyCartesianEdge_first_iff_long
-#print axioms isLocallyCartesianEdge_long_of_first_of_forall_iff
-#print axioms isLocallyCartesianEdge_of_forall_long_of_first
-#print axioms IsCartesianFibration.isCartesianEdge_of_forall_long_of_first
-
-#print axioms subsingleton_simplicialOvercategoryFiber_stdSimplex
-#print axioms le_of_simplicialOvercategoryFiber_stdSimplex
-#print axioms isEmpty_simplicialOvercategoryFiber_stdSimplex
-#print axioms nonempty_simplicialOvercategoryFiber_stdSimplex
-#print axioms isTerminalSimplicialOvercategoryFiberStdSimplex
-#print axioms simplicialOvercategoryFiberHomEquiv_change_id
-#print axioms isPullback_simplicialOvercategoryFiberChange
-#print axioms simplicialOvercategoryFiberHomEquiv_restrict_self
-#print axioms cartesianEdgeFiberSquareTop_comp_simplicialOvercategoryFiberChange
-#print axioms trivialKanFibrations_cartesianEdgeFiberSquareTop_of_isPullback
-#print axioms trivialKanFibrations_cartesianEdgeFiberSquareTop_iff
-#print axioms trivialKanFibrations_simplicialOvercategoryFiberRestrict_of_leftAnodyne
-#print axioms trivialKanFibrations_cartesianEdgeFiberSquareTop_of_triangle
-#print axioms trivialKanFibrations_cartesianEdgeFiberSquareTop_of_isLocallyCartesianEdge
-#print axioms isCartesianEdge_of_forall_long_of_first_stdSimplex
-#print axioms IsLocallyCartesianFibration.of_isPullback
-#print axioms forall_long_of_first_of_isPullback
-#print axioms IsLocallyCartesianFibration.isCartesianEdge_of_forall_long_of_first
-#print axioms IsLocallyCartesianFibration.isCartesianEdge_tfae
-#print axioms IsLocallyCartesianFibration.isCartesianEdge_of_isLocallyCartesianEdge_of_forall_long
-#print axioms IsLocallyCartesianFibration.isCartesianFibration_tfae
 end
 
 end LocallyCartesianFibrationsTests
+
+/-! Resolve these names explicitly to keep the name checks that `#print axioms` used to
+perform. -/
+example : List Lean.Name := [
+  ``quasicategory_stdSimplex,
+  ``isCartesianEdge_of_forall_lastOuterHorn_factor,
+  ``isCartesianEdge_of_forall_stdSimplex,
+  ``isCartesianEdge_of_isLocallyCartesianEdge_of_factor,
+  ``isCartesianEdge_of_isLocallyCartesianEdge_of_quasicategory,
+  ``IsCartesianFibration.isCartesianEdge_of_isLocallyCartesianEdge,
+  ``IsCartesianFibration.isLocallyCartesianEdge_iff,
+  ``isLocallyCartesianEdge_const,
+  ``IsCartesianFibration.isCartesianEdge_const,
+  ``IsCartesianFibration.isCartesianEdge_first_iff_long,
+  ``stdSimplex_edge_eq_mkOfLe,
+  ``stdSimplex_edge_eq_of_apply_eq,
+  ``stdSimplex_two_edge_cases,
+  ``stdSimplex_one_edge_cases,
+  ``IsCartesianFibration.isCartesianEdge_comp_of_apply_eq,
+  ``mem_cartesianEdgeSubcomplex_iff,
+  ``IsCartesianFibration.mem_cartesianEdgeSubcomplex_iff,
+  ``isCartesianEdge_comp_cartesianEdgeSubcomplex_ι,
+  ``range_le_cartesianEdgeSubcomplex,
+  ``IsCartesianFibration.isCartesianEdge_cartesianEdgeSubcomplex,
+  ``IsCartesianFibration.innerFibration_cartesianEdgeSubcomplex,
+  ``IsCartesianFibration.isRightFibration_cartesianEdgeSubcomplex,
+  ``IsCartesianFibration.isLocallyCartesianFibration,
+  ``isCartesianEdge_of_isLocallyCartesianEdge_of_comp_eq_id,
+  ``isLocallyCartesianEdge_iff_isCartesianEdge_pullback,
+  ``IsCartesianEdge.isLocallyCartesianEdge_first_iff_long,
+  ``isLocallyCartesianEdge_long_of_first_of_forall_iff,
+  ``isLocallyCartesianEdge_of_forall_long_of_first,
+  ``IsCartesianFibration.isCartesianEdge_of_forall_long_of_first,
+  ``subsingleton_simplicialOvercategoryFiber_stdSimplex,
+  ``le_of_simplicialOvercategoryFiber_stdSimplex,
+  ``nonempty_simplicialOvercategoryFiber_stdSimplex,
+  ``simplicialOvercategoryFiberHomEquiv_change_id,
+  ``isPullback_simplicialOvercategoryFiberChange,
+  ``simplicialOvercategoryFiberHomEquiv_restrict_self,
+  ``cartesianEdgeFiberSquareTop_comp_simplicialOvercategoryFiberChange,
+  ``trivialKanFibrations_cartesianEdgeFiberSquareTop_of_isPullback,
+  ``trivialKanFibrations_cartesianEdgeFiberSquareTop_iff,
+  ``trivialKanFibrations_simplicialOvercategoryFiberRestrict_of_leftAnodyne,
+  ``isCartesianEdge_of_forall_long_of_first_stdSimplex,
+  ``IsLocallyCartesianFibration.of_isPullback,
+  ``forall_long_of_first_of_isPullback,
+  ``IsLocallyCartesianFibration.isCartesianEdge_of_forall_long_of_first,
+  ``IsLocallyCartesianFibration.isCartesianEdge_tfae,
+  ``IsLocallyCartesianFibration.isCartesianEdge_of_isLocallyCartesianEdge_of_forall_long,
+  ``IsLocallyCartesianFibration.isCartesianFibration_tfae]

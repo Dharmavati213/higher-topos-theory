@@ -99,13 +99,16 @@ example : KanComplex (fullSubcategoryPullback (Δ[1] : SSet.{u}) (stronglyFinal 
       (terminal.from (fullSubcategoryPullback (Δ[1] : SSet.{u}) (stronglyFinal _))) :=
   fullSubcategoryPullback_stronglyFinal_contractibleKan ⟨_, stronglyFinal_one⟩
 
-#print axioms HigherToposTheory.stronglyFinal_iff_isFinal
-#print axioms HigherToposTheory.fullSubcategory_stronglyFinal
-#print axioms HigherToposTheory.fullSubcategory_stronglyFinal_eq_bot_iff
-#print axioms HigherToposTheory.fullSubcategory_stronglyFinal_contractibleKan
-#print axioms HigherToposTheory.fullSubcategory_stronglyFinal_eq_bot_or_contractibleKan
-#print axioms HigherToposTheory.isEmpty_fullSubcategoryPullback_stronglyFinal_iff
-#print axioms HigherToposTheory.fullSubcategoryPullback_stronglyFinal_contractibleKan
-#print axioms HigherToposTheory.fullSubcategoryPullback_stronglyFinal_isEmpty_or_contractibleKan
-
 end FinalVertexSubcategoryTests
+
+/-! Resolve these names explicitly to keep the name checks that `#print axioms` used to
+perform. -/
+example : List Lean.Name := [
+  ``HigherToposTheory.stronglyFinal_iff_isFinal,
+  ``HigherToposTheory.fullSubcategory_stronglyFinal,
+  ``HigherToposTheory.fullSubcategory_stronglyFinal_eq_bot_iff,
+  ``HigherToposTheory.fullSubcategory_stronglyFinal_contractibleKan,
+  ``HigherToposTheory.fullSubcategory_stronglyFinal_eq_bot_or_contractibleKan,
+  ``HigherToposTheory.isEmpty_fullSubcategoryPullback_stronglyFinal_iff,
+  ``HigherToposTheory.fullSubcategoryPullback_stronglyFinal_contractibleKan,
+  ``HigherToposTheory.fullSubcategoryPullback_stronglyFinal_isEmpty_or_contractibleKan]

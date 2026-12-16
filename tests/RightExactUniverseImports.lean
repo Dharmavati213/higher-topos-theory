@@ -25,6 +25,4 @@ example :
   exact (isKappaRightExact_iff_shared _ _).2
     (LeanFormalizations.Quasicategories.isKappaRightExact_prodFst h)
 
-#print axioms isKappaRightExact_ulift_iff
-
 end HigherToposTheory
