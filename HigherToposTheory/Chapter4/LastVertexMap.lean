@@ -56,14 +56,16 @@ equivalence. The Book states 4.1.1.3(3) as `simplicialGeometricWeakEquivalences_
 This module proves the weak homotopy equivalence directly, by a different argument from HTT:
 the realization of the weights and the shared projection theorem described above. The proof is
 a **non-source route**. The later module `HigherToposTheory.Chapter4.CofinalNerve` proves that
-the map here is also cofinal (`isCofinal_categoryOfSimplicesLastVertex`), so it is HTT's `f` in
-full, and deduces HTT Proposition 4.2.3.14 (`exists_isCofinal_nerve`). That proof is a
-non-source route as well: it checks cofinality on standard simplices and glues along skeleta.
+the map here is also cofinal (`isCofinal_categoryOfSimplicesLastVertex`) and deduces HTT
+Proposition 4.2.3.14 (`exists_isCofinal_nerve`). The map here is therefore the map `f` of the
+proof of HTT 4.2.3.14, with both properties used there (cofinal, and hence a weak homotopy
+equivalence). The cofinality proof is a non-source route as well: it checks cofinality on
+standard simplices and glues along skeleta.
 
 The weak homotopy equivalence therefore also follows from cofinality by
 `simplicialGeometricWeakEquivalences_of_isCofinal`. Both proofs are kept. The one here does not
-depend on the section-space gluing behind the cofinality proof, and it is available to modules
-that import this one. Keeping only one of them is a consolidation candidate for Hub issue #1898.
+depend on the section-space gluing behind the cofinality proof. Keeping only one of them is a
+consolidation candidate for Hub issue #1898.
 HTT Lemma 4.2.3.13 is a statement about `K_F` and its retraction `r`, neither of which is
 formalized, so its ledger row stays `planned`.
 

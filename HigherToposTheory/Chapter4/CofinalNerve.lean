@@ -4,7 +4,6 @@ public import HigherToposTheory.Chapter4.Cofinality
 public import HigherToposTheory.Chapter4.LastVertexMap
 import HigherToposTheory.Chapter2.InitialFinalObjects
 import HigherToposTheory.Chapter2.UndercategoryFibers
-import HigherToposTheory.Chapter4.CofinalComposition
 import HigherToposTheory.Chapter4.SkeletalCofinality
 import LeanFormalizations.Quasicategories.FinalVertexRightAnodyne
 
@@ -25,10 +24,11 @@ category (`exists_isCofinal_nerve`). This is
   (`CategoryOfSimplices.isTerminalMkId`), so the corresponding vertex of `N(Δ/Δ[n])` is
   strongly final in the sense of HTT Definition 1.2.12.3 (`isFinal_nerve_iff_nonempty_isTerminal`).
   The inclusion of such a vertex is right anodyne
-  (`LeanFormalizations.Quasicategories.IsFinal.rightAnodyneExtensions_point`), hence cofinal.
+  (`LeanFormalizations.Quasicategories.IsFinal.rightAnodyneExtensions_point`).
   The last vertex of `𝟙 Δ[n]` is the vertex `n` of `Δ[n]`, and the inclusion of that vertex is
-  right anodyne as well (`isRightAnodyne_const_stdSimplex_last`). Cancelling the first cofinal
-  factor (`isCofinal_comp_iff`, HTT Proposition 4.1.1.3(2)) shows that the last-vertex map of
+  right anodyne as well (`isRightAnodyne_const_stdSimplex_last`), hence cofinal. Cancelling the
+  right anodyne first factor (`isCofinal_comp_iff_of_isRightAnodyne`, the case of HTT
+  Proposition 4.1.1.3(2) with a right anodyne first factor) shows that the last-vertex map of
   `Δ[n]` is cofinal (`isCofinal_categoryOfSimplicesLastVertex_stdSimplex`).
 * **All simplicial sets.** The functor `K ↦ N(Δ/K)` preserves colimits and monomorphisms, and the
   last-vertex maps form a natural transformation to the identity. Cofinality at every standard
@@ -47,8 +47,7 @@ Proposition 4.2.3.8 or the implication (2)⇒(1) of Proposition 4.1.1.8 is forma
 cofinality is checked on standard simplices and glued along skeleta. This is unit G-U3 of Hub
 tracker #1940 of `higher-category-formalization/synthetic-and-analytic-higher-categories`.
 
-HTT allows any category `I`. Here `I` is a small category in the universe `u` of `K`, as in
-`tfae_isIso_nerveAdjunction_unit` (HTT Proposition 2.3.4.5).
+The statement here is stronger: `I` is small in the universe `u` of `K` (convention of 2.3.4.5).
 -/
 
 public section
@@ -73,10 +72,9 @@ theorem isCofinal_categoryOfSimplicesLastVertex_stdSimplex (n : ℕ) :
   have hfin : LeanFormalizations.Quasicategories.IsFinal
       (nerve (CategoryOfSimplices (Δ[n] : SSet.{u}))) v :=
     (isFinal_nerve_iff_nonempty_isTerminal x).2 ⟨isTerminalMkId n⟩
-  have ha : IsCofinal a :=
-    isCofinal_of_isRightAnodyne ((isRightAnodyne_iff_rightAnodyneExtensions a).2
-      hfin.rightAnodyneExtensions_point)
-  refine (isCofinal_comp_iff ha _).1 ?_
+  have ha : IsRightAnodyne a :=
+    (isRightAnodyne_iff_rightAnodyneExtensions a).2 hfin.rightAnodyneExtensions_point
+  refine (isCofinal_comp_iff_of_isRightAnodyne ha _).1 ?_
   have e : a ≫ categoryOfSimplicesLastVertex _ =
       SSet.const (stdSimplex.obj₀Equiv.symm (Fin.last n)) := by
     refine (SSet.const_comp v _).trans ?_

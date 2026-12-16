@@ -27,7 +27,7 @@ example (K : SSet.{u}) : IsCofinal (categoryOfSimplicesLastVertex K) :=
 example (K : SSet.{u}) : ∃ (I : Type u) (_ : SmallCategory I) (f : nerve I ⟶ K), IsCofinal f :=
   exists_isCofinal_nerve K
 
--- The witness of the existence statement is the category of simplices.
+-- The category of simplices is a witness.
 example (K : SSet.{u}) : ∃ f : nerve (CategoryOfSimplices K) ⟶ K, IsCofinal f :=
   ⟨_, isCofinal_categoryOfSimplicesLastVertex K⟩
 

@@ -4,7 +4,8 @@ import HigherToposTheory
 Root-import regressions for HTT Proposition 4.2.3.14 (unit G-U3 of hub tracker #1940). Run with
 `lake env lean -DwarningAsError=true tests/CofinalNerve.lean` after building the Book.
 
-* The base case at `Δ[0]` and `Δ[2]`.
+* The base case at `Δ[0]` and `Δ[2]`, with the negative control that the first-vertex inclusion
+  `Δ[0] ⟶ Δ[1]` is not cofinal.
 * The horn `Λ[2, 1]` and the boundary `∂Δ[2]`, which are not standard simplices, through the
   general theorem and through the existence statement.
 * The weak homotopy equivalence of `HigherToposTheory.Chapter4.LastVertexMap` recovered from
@@ -24,6 +25,11 @@ example : IsCofinal (categoryOfSimplicesLastVertex (Δ[0] : SSet.{u})) :=
 
 example : IsCofinal (categoryOfSimplicesLastVertex (Δ[2] : SSet.{u})) :=
   isCofinal_categoryOfSimplicesLastVertex_stdSimplex 2
+
+-- Negative control: the first-vertex inclusion `Δ[0] ⟶ Δ[1]` is not cofinal, so the base case
+-- depends on using the last vertex.
+example : ¬ IsCofinal (stdSimplex.{u}.δ (1 : Fin 2)) :=
+  not_isCofinal_initialEndpoint
 
 -- The general theorem at a horn and at a boundary.
 example : IsCofinal (categoryOfSimplicesLastVertex (Λ[2, 1] : SSet.{u})) :=
