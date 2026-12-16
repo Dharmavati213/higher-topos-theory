@@ -13,7 +13,10 @@ bead (Dugger and Spivak, *Rigidification of quasi-categories*, §3). Run with
   hit, and the edge `[0, 2]` of `Δ[2]` does not lie in a bead of `Δ[1] ∨ Δ[1]`. There is no
   doubly pointed map `Δ[1] → Δ[1] ∨ Δ[1]` either.
 * Maps into a single bead: the two maps `Δ[1] ∨ Δ[1] → Δ[1]` collapse one bead each.
-* The vertex functor and the naturality of the necklace inclusions.
+* The vertex functor and the naturality of the necklace inclusions, packaged as a natural
+  transformation.
+* `simp` computes the images of vertices, including the first and last vertices, under maps of
+  necklaces, and `decide` decides whether a vertex is a joint.
 -/
 
 open CategoryTheory Limits SSet Opposite HigherToposTheory
@@ -47,6 +50,14 @@ theorem isNecklaceJoint_spine_one : IsNecklaceJoint [1, 1] 1 :=
 
 example : IsNecklaceJoint [1, 1] 0 ∧ IsNecklaceJoint [1, 1] 1 ∧ IsNecklaceJoint [1, 1] 2 :=
   ⟨isNecklaceJoint_zero _, isNecklaceJoint_spine_one, isNecklaceJoint_sum [1, 1]⟩
+
+-- Being a joint is decidable.
+example : IsNecklaceJoint [1, 1] 1 ∧ ¬ IsNecklaceJoint [2] 1 := by
+  decide
+
+example : IsNecklaceJoint [3, 2, 4] 5 ∧ IsNecklaceJoint [3, 2, 4] 9 ∧
+    ¬ IsNecklaceJoint [3, 2, 4] 4 ∧ ¬ IsNecklaceJoint [3, 2, 4] 10 := by
+  decide
 
 -- The joints of `Δ[2]` are its first and last vertices only.
 theorem isNecklaceJoint_simplex_iff (p : ℕ) : IsNecklaceJoint [2] p ↔ p = 0 ∨ p = 2 := by
@@ -221,6 +232,76 @@ example (T : NecklaceShape.{u}) : necklaceVertexHom (necklaceInclusion T).hom = 
 example (L : List ℕ) (N : ℕ) (g : (necklaceSubcomplex.{u} L : SSet.{u}) ⟶ Δ[N]) :
     (necklaceSubcomplex L).ι ≫ stdSimplex.map (SimplexCategory.mkHom (necklaceVertexHom g)) = g :=
   ι_comp_stdSimplex_map_necklaceVertexHom g
+
+-- The inclusions form a natural transformation.
+example : necklaceFunctor.{u} ⟶ necklaceVertexFunctor ⋙ stdSimplex :=
+  necklaceInclusionNatTrans
+
+example (T : InducedCategory DoublyPointedSSet.{u} necklaceShape) :
+    necklaceInclusionNatTrans.app T = (necklaceInclusion T).hom :=
+  rfl
+
+example (T : InducedCategory DoublyPointedSSet.{u} necklaceShape) :
+    necklaceFunctor.obj T = necklace T :=
+  rfl
+
+example {T T' : InducedCategory DoublyPointedSSet.{u} necklaceShape} (f : T ⟶ T') :
+    f.hom.hom ≫ (necklaceInclusion T').hom =
+      (necklaceInclusion T).hom ≫ stdSimplex.map (necklaceVertexFunctor.map f) :=
+  necklaceInclusionNatTrans.naturality f
+
+/-! ### `simp` normal forms -/
+
+-- `simp` computes the image of a vertex under a map of necklaces.
+example {T T' : NecklaceShape.{u}} (f : necklaceShape T ⟶ necklaceShape T') (i : Fin (T.dim + 1)) :
+    f.hom.app _ (necklaceVertex T.beads i) =
+      necklaceVertex T'.beads (NecklaceVertexMap.ofHom f i) := by
+  simp
+
+example {T T' : NecklaceShape.{u}} (φ : NecklaceVertexMap T T') (i : Fin (T.dim + 1)) :
+    (NecklaceVertexMap.toHom φ).hom.app _ (necklaceVertex T.beads i) =
+      necklaceVertex T'.beads (φ i) := by
+  simp
+
+-- The first and last vertices go to the first and last vertices.
+example {T T' : NecklaceShape.{u}} (f : necklaceShape T ⟶ necklaceShape T') :
+    f.hom.app _ (necklaceVertex T.beads 0) = necklaceVertex T'.beads 0 := by
+  simp
+
+example {T T' : NecklaceShape.{u}} (f : necklaceShape T ⟶ necklaceShape T') :
+    f.hom.app _ (necklaceVertex T.beads (Fin.last _)) = necklaceVertex T'.beads (Fin.last _) := by
+  simp
+
+example {T T' : NecklaceShape.{u}} (f : necklaceShape T ⟶ necklaceShape T') :
+    f.hom.app _ (necklaceSubcomplexSrc T.beads) = necklaceSubcomplexSrc T'.beads := by
+  simp
+
+example {T T' : NecklaceShape.{u}} (f : necklaceShape T ⟶ necklaceShape T') :
+    f.hom.app _ (necklaceSubcomplexTgt T.beads) = necklaceSubcomplexTgt T'.beads := by
+  simp
+
+-- `simp` computes the map on vertices of the restriction of a map of simplices.
+example (L : List ℕ) (N : ℕ) (φ : Fin (L.sum + 1) →o Fin (N + 1)) :
+    necklaceVertexHom ((necklaceSubcomplex.{u} L).ι ≫ stdSimplex.map (SimplexCategory.mkHom φ)) =
+      φ := by
+  simp
+
+-- The classification unfolds by `simp`.
+example {T T' : NecklaceShape.{u}} (f : necklaceShape T ⟶ necklaceShape T') :
+    necklaceShapeHomEquiv T T' f = NecklaceVertexMap.ofHom f := by
+  simp
+
+example {T T' : NecklaceShape.{u}} (φ : NecklaceVertexMap T T') :
+    (necklaceShapeHomEquiv T T').symm φ = NecklaceVertexMap.toHom φ := by
+  simp
+
+-- Vertex maps are order homomorphisms.
+example {T T' : NecklaceShape.{u}} (φ : NecklaceVertexMap T T') : Monotone φ :=
+  OrderHomClass.mono φ
+
+example {T T' : NecklaceShape.{u}} (φ : NecklaceVertexMap T T') (i : Fin (T.dim + 1)) :
+    (φ : Fin (T.dim + 1) →o Fin (T'.dim + 1)) i = φ i :=
+  rfl
 
 end
 

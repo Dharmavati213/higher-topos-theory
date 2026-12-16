@@ -15,10 +15,10 @@ depends only on Mathlib, the shared library and that module.
 
 Let `L = [n₀, …, nₖ]` be a list of bead dimensions and `N = n₀ + ⋯ + nₖ`. The necklace of `L`
 (`necklaceSubcomplex L ⊆ Δ[N]`) has as vertices all the vertices of `Δ[N]` (`necklaceVertex`).
-Its *joints* (`IsNecklaceJoint L`) are the partial sums `0, n₀, n₀ + n₁, …, N`: the first and
-last vertices, and the vertices where consecutive beads are glued. Consecutive joints bound the
-beads. The vertices `i ≤ j` lie in a common bead exactly when no joint lies strictly between
-them (`InNecklaceBead L i j`).
+Its *joints* (`IsNecklaceJoint L`, a decidable predicate) are the partial sums
+`0, n₀, n₀ + n₁, …, N`: the first and last vertices, and the vertices where consecutive beads are
+glued. Consecutive joints bound the beads. The vertices `i ≤ j` lie in a common bead exactly when
+no joint lies strictly between them (`InNecklaceBead L i j`).
 
 A simplex of `Δ[N]` lies in the necklace if and only if its first and last vertices lie in a
 common bead (`mem_necklaceSubcomplex_iff`): every simplex of a necklace lies in a single bead.
@@ -49,7 +49,9 @@ necklaces. The identification is compatible with identities and composition
 faithful functor `necklaceVertexFunctor` from the necklaces to the simplex category. It sends a
 necklace `T` to the simplex `Δ[T]` with the same vertices, as in Dugger–Spivak §3.
 The inclusions of necklaces into their simplices are natural with respect to it
-(`necklaceInclusion_hom_naturality`), and their maps on vertices are identities
+(`necklaceInclusion_hom_naturality`): they form a natural transformation
+`necklaceInclusionNatTrans` from the underlying simplicial sets of the necklaces
+(`necklaceFunctor`). Their maps on vertices are identities
 (`necklaceVertexHom_necklaceInclusion`). If `T` has positive dimension, the inclusion factors
 through the necklace with the single bead `Δ[T.dim]` by the doubly pointed map
 `necklaceToBead T`, whose map on vertices is the identity. Every monotone map of vertices that
@@ -112,6 +114,14 @@ theorem isNecklaceJoint_cons (n : ℕ) (L : List ℕ) (p : ℕ) :
     IsNecklaceJoint (n :: L) p ↔ p = 0 ∨ (n ≤ p ∧ IsNecklaceJoint L (p - n)) :=
   Iff.rfl
 
+/-- Whether a vertex is a joint is decidable, by recursion on the list of bead dimensions. -/
+instance decidablePredIsNecklaceJoint (L : List ℕ) : DecidablePred (IsNecklaceJoint L) := fun p ↦
+  match L with
+  | [] => decidable_of_iff (p = 0) (isNecklaceJoint_nil p).symm
+  | n :: L =>
+    haveI := decidablePredIsNecklaceJoint L
+    decidable_of_iff (p = 0 ∨ (n ≤ p ∧ IsNecklaceJoint L (p - n))) (isNecklaceJoint_cons n L p).symm
+
 /-- The first vertex is a joint. -/
 theorem isNecklaceJoint_zero (L : List ℕ) : IsNecklaceJoint L 0 := by
   cases L with
@@ -143,7 +153,8 @@ theorem IsNecklaceJoint.le_sum {L : List ℕ} {p : ℕ} (h : IsNecklaceJoint L p
 
 /-- The vertices from `i` to `j` lie in a common bead of the necklace of `L`: no joint lies
 strictly between `i` and `j`. For `i ≤ j ≤ n₀ + ⋯ + nₖ` this says that the segment `[i, j]` lies in
-one of the beads, the segments between consecutive joints. -/
+one of the beads, the segments between consecutive joints. For `i > j` it holds vacuously, which
+is why `NecklaceVertexMap.map_bead` assumes `i ≤ j`. -/
 @[expose] def InNecklaceBead (L : List ℕ) (i j : ℕ) : Prop :=
   ∀ p, IsNecklaceJoint L p → ¬ (i < p ∧ p < j)
 
@@ -357,7 +368,8 @@ theorem necklaceVertexHom_apply (g : (necklaceSubcomplex.{u} L : SSet.{u}) ⟶ �
 
 /-- **Maps from necklaces to simplices are restrictions of maps of simplices.** A map from the
 necklace of `L` to `Δ[N]` is the restriction of the map of simplices given by its map on
-vertices (Dugger–Spivak Lemma 3.5(4) for necklaces). -/
+vertices. This is a consequence of Dugger–Spivak Lemma 3.5(4), together with monotonicity of the
+vertex map. -/
 theorem ι_comp_stdSimplex_map_necklaceVertexHom
     (g : (necklaceSubcomplex.{u} L : SSet.{u}) ⟶ Δ[N]) :
     (necklaceSubcomplex L).ι ≫ stdSimplex.map (SimplexCategory.mkHom (necklaceVertexHom g)) =
@@ -377,8 +389,8 @@ theorem necklaceVertexHom_injective :
 /-- The map on vertices of the restriction of a map of simplices. -/
 @[simp]
 theorem necklaceVertexHom_ι_comp_stdSimplex_map (φ : Fin (L.sum + 1) →o Fin (N + 1)) :
-    necklaceVertexHom ((necklaceSubcomplex.{u} L).ι ≫ stdSimplex.map (SimplexCategory.mkHom φ)) =
-      φ :=
+    dsimp% necklaceVertexHom
+      ((necklaceSubcomplex.{u} L).ι ≫ stdSimplex.map (SimplexCategory.mkHom φ)) = φ :=
   rfl
 
 /-- The map on vertices of the inclusion of a necklace into its simplex is the identity. -/
@@ -436,6 +448,9 @@ theorem coe_toOrderHom (φ : NecklaceVertexMap T T') : ⇑φ.toOrderHom = φ :=
 
 theorem monotone (φ : NecklaceVertexMap T T') : Monotone φ :=
   φ.toOrderHom.monotone
+
+instance : OrderHomClass (NecklaceVertexMap T T') (Fin (T.dim + 1)) (Fin (T'.dim + 1)) where
+  map_rel φ _ _ h := φ.monotone h
 
 @[simp]
 theorem apply_zero (φ : NecklaceVertexMap T T') : φ 0 = 0 :=
@@ -575,9 +590,23 @@ theorem ofHom_apply (f : necklaceShape T ⟶ necklaceShape T') (i : Fin (T.dim +
 map. -/
 @[simp]
 theorem hom_app_necklaceVertex (f : necklaceShape T ⟶ necklaceShape T') (i : Fin (T.dim + 1)) :
-    f.hom.app _ (necklaceVertex T.beads i) = necklaceVertex T'.beads (ofHom f i) := by
+    dsimp% f.hom.app _ (necklaceVertex T.beads i) = necklaceVertex T'.beads (ofHom f i) := by
   apply Subtype.ext
   exact (stdSimplex.obj₀Equiv.symm_apply_apply _).symm
+
+/-- A doubly pointed map of necklaces sends the first vertex to the first vertex. This is the
+case `i = 0` of `hom_app_necklaceVertex` in the form that `simp` reaches. -/
+@[simp]
+theorem hom_app_necklaceSubcomplexSrc (f : necklaceShape T ⟶ necklaceShape T') :
+    dsimp% f.hom.app _ (necklaceSubcomplexSrc T.beads) = necklaceSubcomplexSrc T'.beads :=
+  f.map_src
+
+/-- A doubly pointed map of necklaces sends the last vertex to the last vertex. This is the case
+`i = Fin.last _` of `hom_app_necklaceVertex` in the form that `simp` reaches. -/
+@[simp]
+theorem hom_app_necklaceSubcomplexTgt (f : necklaceShape T ⟶ necklaceShape T') :
+    dsimp% f.hom.app _ (necklaceSubcomplexTgt T.beads) = necklaceSubcomplexTgt T'.beads :=
+  f.map_tgt
 
 /-- **Naturality of the necklace inclusions.** A doubly pointed map of necklaces is the
 restriction of the map of simplices given by its vertex map. -/
@@ -610,12 +639,9 @@ theorem ofHom_id (T : NecklaceShape.{u}) : ofHom (𝟙 (necklaceShape T)) = Neck
 theorem ofHom_comp (f : necklaceShape T ⟶ necklaceShape T')
     (g : necklaceShape T' ⟶ necklaceShape T'') : ofHom (f ≫ g) = (ofHom g).comp (ofHom f) := by
   ext i : 1
-  have h : (f ≫ g).hom.app _ (necklaceVertex T.beads i) =
-      g.hom.app _ (f.hom.app _ (necklaceVertex T.beads i)) :=
-    rfl
-  simp only [hom_app_necklaceVertex] at h
-  rw [comp_apply]
-  exact necklaceVertex_injective _ h
+  apply necklaceVertex_injective T''.beads
+  rw [comp_apply, ← hom_app_necklaceVertex, ← hom_app_necklaceVertex, ← hom_app_necklaceVertex]
+  rfl
 
 theorem toHom_id (T : NecklaceShape.{u}) : toHom (NecklaceVertexMap.id T) = 𝟙 _ := by
   rw [← ofHom_id, toHom_ofHom]
@@ -669,7 +695,8 @@ end NecklaceVertexMap
 /-- **Classification of maps of necklaces.** The doubly pointed maps between necklaces are the
 vertex maps: the monotone maps on vertices that preserve the first and last vertices and send
 each bead into a single bead. -/
-@[expose] def necklaceShapeHomEquiv (T T' : NecklaceShape.{u}) :
+@[expose, simps]
+def necklaceShapeHomEquiv (T T' : NecklaceShape.{u}) :
     (necklaceShape T ⟶ necklaceShape T') ≃ NecklaceVertexMap T T' where
   toFun := NecklaceVertexMap.ofHom
   invFun := NecklaceVertexMap.toHom
@@ -726,15 +753,31 @@ instance : necklaceVertexFunctor.{u}.Faithful where
     ext i : 1
     exact congrArg (fun k : ⦋NecklaceShape.dim T⦌ ⟶ ⦋NecklaceShape.dim T'⦌ ↦ k.toOrderHom i) h
 
-/-- **The necklace inclusions are natural.** The inclusions `T ⊆ Δ[T]` form a natural
-transformation from the underlying simplicial sets of the necklaces to the simplices of the
-vertex functor. -/
+/-- **The necklace inclusions are natural.** The naturality square, for a doubly pointed map of
+necklaces, of the inclusions `T ⊆ Δ[T]` from the underlying simplicial sets of the necklaces to
+the simplices of the vertex functor. The inclusions form the natural transformation
+`necklaceInclusionNatTrans`. -/
 theorem necklaceInclusion_hom_naturality {T T' : NecklaceShape.{u}}
     (f : necklaceShape T ⟶ necklaceShape T') :
     f.hom ≫ (necklaceInclusion T').hom =
       (necklaceInclusion T).hom ≫
         stdSimplex.map (SimplexCategory.mkHom (NecklaceVertexMap.ofHom f).toOrderHom) :=
   NecklaceVertexMap.hom_ι f
+
+/-- The functor sending a necklace, with the doubly pointed maps, to its underlying simplicial
+set. -/
+@[expose, simps]
+def necklaceFunctor : InducedCategory DoublyPointedSSet.{u} necklaceShape ⥤ SSet.{u} where
+  obj T := necklace T
+  map f := f.hom.hom
+
+/-- **The necklace inclusions form a natural transformation** from the underlying simplicial sets
+of the necklaces to the simplices of the vertex functor. -/
+@[expose, simps]
+def necklaceInclusionNatTrans :
+    necklaceFunctor.{u} ⟶ necklaceVertexFunctor ⋙ stdSimplex where
+  app T := (necklaceInclusion T).hom
+  naturality _ _ f := necklaceInclusion_hom_naturality f.hom
 
 /-- The map on vertices of the inclusion of a necklace into its simplex is the identity. -/
 @[simp]
