@@ -47,8 +47,9 @@ nerve of a partial order, where every coherent hom into a greatest element is
 the nerve of a poset of chains with a least element. For an arbitrary small
 category the converse follows from the conditional form of Corollary 1.2.12.5.
 It holds once the map of Proposition 2.2.4.1 into the object is a geometric weak
-equivalence from every vertex, or once its first factor `f′` is. Both premises
-are still open.
+equivalence from every vertex, or once its first factor `f′` is. Both premises are
+proved downstream, and `HigherToposTheory.Chapter4.RightMappingComparisonConsequences`
+states the final and the initial case for every small category without them.
 
 Remark 1.2.12.8 can be read in two ways, and we give a witness for each. In the
 first reading, strong finality is compared along a categorical equivalence of
