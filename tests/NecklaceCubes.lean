@@ -110,6 +110,11 @@ def simplexJointSetsEquiv : JointSets simplex.{u} ≃o ULift.{u} (Fin 2) where
       · simp [h₁, h h₁]
       · simp [h₁]
 
+-- The isomorphism of nerves induced by an order isomorphism is the nerve of the functor.
+example : (NecklaceCubes.nerveIsoOfOrderIso simplexJointSetsEquiv.{u}).hom =
+    nerveMap simplexJointSetsEquiv.{u}.monotone.functor :=
+  rfl
+
 -- The coherent hom of `Δ[2]` from its first to its last vertex is `Δ[1]`.
 example : realizedHom coherentRealization.{u} coherentRealizationObjectsIso
     (necklaceShape simplex.{u}).src (necklaceShape simplex.{u}).tgt ≅ Δ[1] :=
@@ -147,6 +152,12 @@ example (T : NecklaceShape.{u}) :
     IsWeaklyContractible (realizedHom coherentRealization coherentRealizationObjectsIso
       (necklaceShape T).src (necklaceShape T).tgt) :=
   isWeaklyContractible_realizedHom_necklace T
+
+-- The coherent hom of `Δ[1] ∨ Δ[1]` from its first vertex to its middle joint is weakly
+-- contractible.
+example : IsWeaklyContractible (realizedHom coherentRealization coherentRealizationObjectsIso
+    (necklaceVertex.{u} spine.{u}.beads 0) (necklaceVertex.{u} spine.{u}.beads 1)) :=
+  isWeaklyContractible_realizedHom_necklace_of_le spine (Fin.zero_le _)
 
 -- The top joint set is the set of all vertices.
 example (T : NecklaceShape.{u}) : (⊤ : JointSets T).carrier = Set.univ :=
