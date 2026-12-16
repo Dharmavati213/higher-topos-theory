@@ -30,9 +30,12 @@ the comparison functor of this cocone, unit B's `ComparisonFiber`
 required for all `P`, `r` and `z`.
 
 This premise is the only open input of the route. Later units of the plan are meant to
-discharge it. Unit D2 (Hub issue #1923) is to show that `C[P](0, 1)` is the colimit of the
-cocone, following Dugger and Spivak, *Rigidification of quasi-categories* (arXiv:0910.0814),
-Corollary 4.4. Units F1 and F2 (Hub issue #1925) are to describe the strict fibres by flagged
+discharge it. It is a result of Dugger and Spivak, *Rigidification of quasi-categories*
+(arXiv:0910.0814): their Proposition 4.3 together with their Proposition 4.10. Proposition 4.3
+says that `C[P](0, 1)` is the colimit of the cocone, so every strict fibre is non-empty and
+connected. Proposition 4.10 then gives that the strict fibres are contractible. Unit D2 (Hub
+issue #1923) is to show the colimit statement, following Proposition 4.3 / Corollary 4.4. Units
+F1 (Hub issue #1925) and F2 (Hub issue #1933) are to describe the strict fibres by flagged
 necklaces and their flanked representatives, following §4 of the same paper, and to conclude
 that they are weakly contractible.
 
@@ -80,9 +83,10 @@ follows.
   `isCategoricalInterval_necklaceShape`). The map to `C[S](s, t)` is one by the premise at
   `(S, s, t)`.
 
-The premise at an arbitrary `P` makes both maps of the zigzag
-`N(Nec/P) ⟵ N(El F_P) ⟶ C[P](0, 1)` weak homotopy equivalences. Then `N(Nec/P)` is weakly
-contractible exactly when `C[P](0, 1)` is
+The same holds for the zigzag `N(Nec/P) ⟵ N(El F_P) ⟶ C[P](0, 1)` at an arbitrary `P`. Its
+projection is a weak homotopy equivalence by HHR Lemma 6.11 (`hval`, supplied by
+`isCategoricalInterval_necklaceShape`), not by the premise. Only the map to `C[P](0, 1)` uses the
+premise, at `P`. Then `N(Nec/P)` is weakly contractible exactly when `C[P](0, 1)` is
 (`NecklaceStrictFibersContractible.isWeaklyContractible_nerve_shapedOver_iff`). This gives the
 hypothesis of Proposition 6.9. Since `C[Iⁿ](0, 1) = Qⁿ` is weakly contractible, it also gives
 `hfib`. This is the form of HHR Remark 6.8 that the route needs.
@@ -138,7 +142,10 @@ open DoublyPointedSSet (realizedHomFunctor)
 
 noncomputable section
 
-/-! ### Change of index category -/
+/-! ### Change of index category
+
+The change of index category `diagramSimplicesReindex` follows the H2 handoff by ochachacha on
+hub issue #1871. -/
 
 section Reindex
 
@@ -248,8 +255,9 @@ def shapedOverCocone :
     rw [Category.comp_id, ← Functor.map_comp, ShapedOver.w]
 
 /-- **The zigzag `N(ShapedOver real P) ⟵ N(El F) ⟶ C[P](0, 1)`.** If the coherent Homs of the
-shapes are weakly contractible and the strict fibres of the comparison functor of the canonical
-cocone have weakly contractible nerves, then both maps are weak homotopy equivalences. -/
+shapes are weakly contractible (`hval`), the projection is a weak homotopy equivalence. If the
+strict fibres of the comparison functor of the canonical cocone have weakly contractible nerves
+(`hι`), so is the map to `C[P](0, 1)`. -/
 theorem simplicialGeometricWeakEquivalences_shapedOver_zigzag
     (hval : ∀ a, IsWeaklyContractible
       (realizedHom coherentRealization coherentRealizationObjectsIso (real a).src (real a).tgt))
@@ -372,8 +380,10 @@ simplicial set `P`, every `r` and every simplex `z : Δ[r] ⟶ C[P](0, 1)`, the 
 `z` of the comparison functor of the canonical necklace cocone `shapedOverCocone necklaceShape P`
 has a weakly contractible nerve.
 
-This is not proved in the Book. It is the target of units D2 (Hub issue #1923) and F1/F2 (Hub
-issue #1925). Every theorem that assumes it is conditional. -/
+This is not proved in the Book. It is Dugger–Spivak Proposition 4.3 together with their
+Proposition 4.10: the first gives that the strict fibres are non-empty and connected, the second
+that they are contractible. It is the target of units D2 (Hub issue #1923), F1 (Hub issue #1925)
+and F2 (Hub issue #1933). Every theorem that assumes it is conditional. -/
 @[expose]
 def NecklaceStrictFibersContractible : Prop :=
   ∀ (P : DoublyPointedSSet.{u}) (r : ℕ) (z : (Δ[r] : SSet.{u}) ⟶ realizedHomFunctor.obj P),
@@ -385,7 +395,8 @@ variable (h : NecklaceStrictFibersContractible.{u})
 include h
 
 /-- **The right zigzag, conditional on the premise.** For every doubly pointed `P`, both maps
-of `N(Nec/P) ⟵ N(El F_P) ⟶ C[P](0, 1)` are weak homotopy equivalences. -/
+of `N(Nec/P) ⟵ N(El F_P) ⟶ C[P](0, 1)` are weak homotopy equivalences. Only the map to
+`C[P](0, 1)` uses the premise. The projection is one by HHR Lemma 6.11. -/
 theorem simplicialGeometricWeakEquivalences_shapedOver_zigzag (P : DoublyPointedSSet.{u}) :
     simplicialGeometricWeakEquivalences
         (nerveMap (diagramSimplicesForget (shapedOverHom necklaceShape P))) ∧

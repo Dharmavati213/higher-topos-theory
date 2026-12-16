@@ -3,7 +3,8 @@ import HigherToposTheory
 /-!
 Root-import regressions for the HHR §6.2 square of the printed comparison
 `rightMappingComparison s t`, conditional on the canonical strict-fibre premise
-`NecklaceStrictFibersContractible`. Run with
+`NecklaceStrictFibersContractible`, with a check that the premise's conclusion holds whenever
+`P` is a necklace. Run with
 `lake env lean -DwarningAsError=true tests/RightMappingComparisonSquare.lean` after building the
 Book.
 -/
@@ -116,6 +117,63 @@ example (h : NecklaceStrictFibersContractible.{u}) (K : SSet.{u}) (a b : K _⦋0
 
 end Premise
 
+/-! ### The premise at necklaces
+
+A sanity check on the premise: its conclusion is provable whenever `P` is itself a necklace `T`.
+Over a simplex `z` of `C[T](α, ω)`, the identity of `T` together with `z` is an object of the
+strict fibre, and every other object `(T', p, y)` maps to it uniquely, through `p` itself. A
+category with a terminal object has a weakly contractible nerve. The two instances below are the
+empty necklace `Δ[0]`, whose source and target coincide, and the one-bead necklace `Δ[1]`. -/
+
+section PremiseAtNecklaces
+
+open DoublyPointedSSet (realizedHomFunctor)
+
+variable (T : NecklaceShape.{u}) {r : ℕ} (z : (Δ[r] : SSet.{u}) ⟶ realizedHomFunctor.obj
+  (necklaceShape T))
+
+/-- The object of the strict fibre over `z` given by the identity of `T` and `z` itself. -/
+def necklaceFiberSelf : ComparisonFiber (shapedOverCocone necklaceShape (necklaceShape T)) z :=
+  (comparisonFiberFunctor (shapedOverCocone necklaceShape (necklaceShape T)) z).elementsMk
+    (ShapedOver.mk T (𝟙 _)) ⟨z, by
+      change z ≫ realizedHomFunctor.map (𝟙 _) = z
+      rw [CategoryTheory.Functor.map_id, Category.comp_id]⟩
+
+/-- The object `necklaceFiberSelf T z` is terminal: the map from `(T', p, y)` is `p`. -/
+def necklaceFiberSelfIsTerminal : IsTerminal (necklaceFiberSelf T z) :=
+  IsTerminal.ofUniqueHom
+    (fun e ↦ ⟨ShapedOver.homMk e.obj.arrow (Category.comp_id _), Subtype.ext e.val.2⟩)
+    (fun e g ↦ by
+      apply Functor.Elements.Hom.ext
+      apply ShapedOver.hom_ext
+      have hg := ShapedOver.w g.hom
+      simp only [necklaceFiberSelf] at hg
+      exact hg)
+
+/-- The conclusion of `NecklaceStrictFibersContractible` at every necklace `P = T`. -/
+theorem necklaceStrictFiber_isWeaklyContractible :
+    IsWeaklyContractible
+      (nerve (ComparisonFiber (shapedOverCocone necklaceShape (necklaceShape T)) z)) :=
+  isWeaklyContractible_nerve_of_isTerminal (necklaceFiberSelfIsTerminal T z)
+
+end PremiseAtNecklaces
+
+/-- The conclusion of the premise at the empty necklace `Δ[0]`, where source and target agree. -/
+theorem necklaceStrictFiber_isWeaklyContractible_nil {r : ℕ}
+    (z : (Δ[r] : SSet.{u}) ⟶
+      DoublyPointedSSet.realizedHomFunctor.obj (necklaceShape NecklaceShape.nil)) :
+    IsWeaklyContractible (nerve (ComparisonFiber
+      (shapedOverCocone necklaceShape (necklaceShape NecklaceShape.nil)) z)) :=
+  necklaceStrictFiber_isWeaklyContractible _ z
+
+/-- The conclusion of the premise at `Δ[1]`, the necklace with one bead of dimension `1`. -/
+theorem necklaceStrictFiber_isWeaklyContractible_bead_one {r : ℕ}
+    (z : (Δ[r] : SSet.{u}) ⟶
+      DoublyPointedSSet.realizedHomFunctor.obj (necklaceShape (NecklaceShape.bead 1 Nat.one_pos))) :
+    IsWeaklyContractible (nerve (ComparisonFiber
+      (shapedOverCocone necklaceShape (necklaceShape (NecklaceShape.bead 1 Nat.one_pos))) z)) :=
+  necklaceStrictFiber_isWeaklyContractible _ z
+
 /-! ### The square -/
 
 section Square
@@ -227,3 +285,7 @@ end Main
 
 end
 end RightMappingComparisonSquareTests
+
+#print axioms RightMappingComparisonSquareTests.necklaceStrictFiber_isWeaklyContractible
+#print axioms RightMappingComparisonSquareTests.necklaceStrictFiber_isWeaklyContractible_nil
+#print axioms RightMappingComparisonSquareTests.necklaceStrictFiber_isWeaklyContractible_bead_one
