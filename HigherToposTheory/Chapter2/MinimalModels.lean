@@ -76,8 +76,10 @@ to `X′ ⊆ X`.
   `X′ ×_S T ⟶ X ×_S T` passes the shared test `SSet.categoricalEquivalences`. The base changes of
   `r` and `h` make `r` an inverse up to isomorphism in each function ∞-category, by the pointwise
   criterion for isomorphisms (`functionSpaceIsoClass_eq_of_cylinder`), so the reduction to
-  `T = Δⁿ` by Proposition 3.2.2.8 is not needed. The comparison of the shared test with
-  Definition 1.1.5.14 is open (see the ledger row for 1.2.9.3).
+  `T = Δⁿ` by Proposition 3.2.2.8 is not needed. Maps in the shared test are categorical
+  equivalences in the sense of Definition 1.1.5.14, which gives the printed form
+  (`isCategoricalEquivalence_minimalModel_pullback` in
+  `HigherToposTheory.Chapter4.CategoricalEquivalenceApplications`).
 
 `exists_minimalModel` packages parts (1) to (4) with a single witness `X′` and `r`.
 -/
@@ -1071,9 +1073,9 @@ private theorem categoricalEquivalences_of_retraction {A Y : SSet.{u}} (i : A �
 `SSet.categoricalEquivalences`. The retraction `r` and the homotopy `h` base change along `g`; the
 base change of `h` has invertible vertex edges, so the base change of `r` is an inverse up to
 isomorphism in every function ∞-category. The source reduces to `T = Δⁿ` by Proposition 3.2.2.8
-and uses that `X ×_S Δⁿ` is an ∞-category; this argument needs neither. The printed conclusion is a
-categorical equivalence in the sense of Definition 1.1.5.14, whose comparison with the shared test
-is open (see the ledger row for 1.2.9.3). -/
+and uses that `X ×_S Δⁿ` is an ∞-category; this argument needs neither. The printed conclusion, a
+categorical equivalence in the sense of Definition 1.1.5.14, follows in
+`isCategoricalEquivalence_minimalModel_pullback`. -/
 theorem categoricalEquivalences_minimalModel_pullback {T : SSet.{u}} (g : T ⟶ S) :
     SSet.categoricalEquivalences (pullback.map ((minimalModel p).ι ≫ p) g p g
       (minimalModel p).ι (𝟙 T) (𝟙 S) (by simp) (by simp)) := by
@@ -1105,7 +1107,8 @@ theorem categoricalEquivalences_minimalModel_pullback {T : SSet.{u}} (g : T ⟶ 
 admits a retraction `r : X ⟶ X′` onto a simplicial subset such that `p|X′` is a minimal inner
 fibration, `p ∘ r = p`, `r` is homotopic over `S` to the identity of `X` relative to `X′`, and for
 every `g : T ⟶ S` the inclusion `X′ ×_S T ⟶ X ×_S T` lies in `SSet.categoricalEquivalences`.
-Part (4) is stated for the shared test, as in `categoricalEquivalences_minimalModel_pullback`. -/
+Part (4) is stated for the shared test, as in `categoricalEquivalences_minimalModel_pullback`;
+`exists_minimalModel_isCategoricalEquivalence` states it for Definition 1.1.5.14. -/
 theorem exists_minimalModel : ∃ (X' : X.Subcomplex) (r : X ⟶ X'), X'.ι ≫ r = 𝟙 _ ∧
     IsMinimalInnerFibration (X'.ι ≫ p) ∧ r ≫ X'.ι ≫ p = p ∧
     IsHomotopicRelOver p X'.ι X'.ι p (𝟙 X) (r ≫ X'.ι) ∧
