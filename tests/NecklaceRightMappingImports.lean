@@ -83,6 +83,9 @@ example (S : SSet.{u}) (s t : S _⦋0⦌) : (ShapedOver.toPtdOver real S s t).Fa
   inferInstance
 
 -- The intervals and their maps.
+example {m n : ℕ} (f : (Δ[m] : SSet.{u}) ⟶ Δ[n]) : ∃ k : ⦋m⦌ ⟶ ⦋n⦌, stdSimplex.map k = f :=
+  exists_stdSimplex_map f
+
 example (n : ℕ) :
     (rightMappingInterval.{u} n).toSSet = Quasicategories.rightMappingWeight.obj ⦋n⦌ :=
   rfl
@@ -133,6 +136,30 @@ section Model
 variable (S : SSet.{u}) (s t : S _⦋0⦌)
 
 example : necklaceRightProjection real S s t = Grothendieck.forget _ := rfl
+
+-- The Grothendieck model is the category of shaped simplices over `Hom^R_S(s, t)`.
+example : ShapedSimplices real (rightMappingSpace s t) = NecklaceRightMapping real S s t := rfl
+
+example (K : SSet.{u}) : ShapedSimplices real K = Grothendieck (shapedIntervalFunctor real K) :=
+  rfl
+
+example {X Y : NecklaceRightMapping real S s t} (f : X ⟶ Y) :
+    NecklaceRightMapping.fiberHom real S s t f = ShapedSimplices.fiberHom f :=
+  rfl
+
+example (K : SSet.{u}) {X Y : ShapedSimplices real K} (f : X ⟶ Y) :
+    (ShapedSimplices.fiberHom f).hom.left ≫ Y.fiber.arrow =
+      X.fiber.arrow ≫ rightMappingIntervalMap f.base.hom.left :=
+  ShapedSimplices.fiberHom_w f
+
+example (K : SSet.{u}) (X : ShapedSimplices real K) :
+    (ShapedSimplices.fiberHom (𝟙 X)).hom.left = 𝟙 (real X.fiber.shape) :=
+  ShapedSimplices.fiberHom_id_hom_left X
+
+example (K : SSet.{u}) {X Y Z : ShapedSimplices real K} (f : X ⟶ Y) (g : Y ⟶ Z) :
+    (ShapedSimplices.fiberHom (f ≫ g)).hom.left =
+      (ShapedSimplices.fiberHom f).hom.left ≫ (ShapedSimplices.fiberHom g).hom.left :=
+  ShapedSimplices.fiberHom_comp_hom_left f g
 
 example (X : NecklaceRightMapping real S s t) :
     (necklaceRightForget real S s t).obj X =

@@ -45,10 +45,13 @@ simplices `Δ/Hom^R_S(s, t)` is the category `I•/S_{s,t}` of HHR §6.2.
 
 `shapedIntervalFunctor real K` sends a simplex `σ : Δ[n] ⟶ K` of any simplicial set `K` to
 `ShapedOver real Iⁿ` and a map of simplices to postcomposition with the induced map of
-intervals. For `K = Hom^R_S(s, t)` its covariant Grothendieck construction is
-`NecklaceRightMapping real S s t`, the category `Nec/I•/S_{s,t}` of HHR §6.2 when the shapes
-are the necklaces. It projects to `Δ/Hom^R_S(s, t)` by `necklaceRightProjection`, and it maps
-to `ShapedOver real (S, s, t)` by `necklaceRightForget`, which composes `NL ⟶ Iⁿ` with `σ`.
+intervals. Its covariant Grothendieck construction is the category of shaped simplices
+`ShapedSimplices real K`. For `K = Hom^R_S(s, t)` it is `NecklaceRightMapping real S s t`, the
+category `Nec/I•/S_{s,t}` of HHR §6.2 when the shapes are the necklaces. It projects to
+`Δ/Hom^R_S(s, t)` by `necklaceRightProjection`, and it maps to `ShapedOver real (S, s, t)` by
+`necklaceRightForget`, which composes `NL ⟶ Iⁿ` with `σ`. The lemmas on maps of shapes, such
+as `ShapedSimplices.fiberHom_comp_hom_left`, are stated for every `K`. The
+`NecklaceRightMapping` versions are their cases `K = Hom^R_S(s, t)`.
 
 The projection of a Grothendieck construction whose fibres have weakly contractible nerves is
 a weak homotopy equivalence on nerves, by
@@ -330,7 +333,7 @@ theorem rightMappingIntervalMap_stdSimplex_map {m n : ℕ} (k : ⦋m⦌ ⟶ ⦋n
   rfl
 
 /-- Every map of standard simplices is the image of a map of `SimplexCategory`. -/
-private theorem exists_stdSimplex_map {m n : ℕ} (f : (Δ[m] : SSet.{u}) ⟶ Δ[n]) :
+theorem exists_stdSimplex_map {m n : ℕ} (f : (Δ[m] : SSet.{u}) ⟶ Δ[n]) :
     ∃ k : ⦋m⦌ ⟶ ⦋n⦌, stdSimplex.map k = f :=
   ⟨_, stdSimplex.fullyFaithful.map_preimage f⟩
 
@@ -484,6 +487,57 @@ theorem shapedIntervalFunctor_map (K : SSet.{u}) {x y : CategoryOfSimplices K} (
       ShapedOver.map real (rightMappingIntervalMap f.hom.left) :=
   rfl
 
+/-- The category of shaped simplices over `K`: the Grothendieck construction of
+`σ ↦ ShapedOver real Iⁿ` over the category of simplices `Δ/K`. An object is a simplex
+`σ : Δ[n] ⟶ K` with a shaped object `real a ⟶ Iⁿ`. For `K = Hom^R_S(s, t)` it is
+`NecklaceRightMapping real S s t`, the category `Nec/I•/S_{s,t}` of HHR §6.2. -/
+abbrev ShapedSimplices (K : SSet.{u}) : Type u :=
+  Grothendieck (shapedIntervalFunctor real K)
+
+section ShapedSimplices
+
+variable {real} {K : SSet.{u}}
+
+/-- The map of shaped objects over the interval of a morphism of shaped simplices, after
+postcomposition with the interval map of its map of simplices. -/
+abbrev ShapedSimplices.fiberHom {X Y : ShapedSimplices real K} (f : X ⟶ Y) :
+    ShapedOver.mk (real := real) X.fiber.shape
+        (X.fiber.arrow ≫ rightMappingIntervalMap f.base.hom.left) ⟶ Y.fiber :=
+  f.fiber
+
+/-- The map of shapes of a morphism of shaped simplices lies over the interval map of its map of
+simplices. -/
+theorem ShapedSimplices.fiberHom_w {X Y : ShapedSimplices real K} (f : X ⟶ Y) :
+    (fiberHom f).hom.left ≫ Y.fiber.arrow =
+      X.fiber.arrow ≫ rightMappingIntervalMap f.base.hom.left :=
+  ShapedOver.w _
+
+/-- The map of shapes of an identity of shaped simplices is the identity. -/
+theorem ShapedSimplices.fiberHom_id_hom_left (X : ShapedSimplices real K) :
+    (fiberHom (𝟙 X)).hom.left = 𝟙 (real X.fiber.shape) := by
+  dsimp only [fiberHom]
+  rw [Grothendieck.id_fiber]
+  have h : X.fiber.arrow ≫ rightMappingIntervalMap (𝟙 X.base : X.base ⟶ X.base).hom.left =
+      X.fiber.arrow := by
+    rw [CategoryOfSimplices.id_hom_left, rightMappingIntervalMap_id, Category.comp_id]
+  exact ShapedOver.eqToHom_mk_hom_left h
+
+/-- The map of shapes of a composite of shaped simplices is the composite of the maps of
+shapes. -/
+theorem ShapedSimplices.fiberHom_comp_hom_left {X Y Z : ShapedSimplices real K} (f : X ⟶ Y)
+    (g : Y ⟶ Z) :
+    (fiberHom (f ≫ g)).hom.left = (fiberHom f).hom.left ≫ (fiberHom g).hom.left := by
+  dsimp only [fiberHom]
+  rw [Grothendieck.comp_fiber]
+  have h : X.fiber.arrow ≫ rightMappingIntervalMap (f.base ≫ g.base).hom.left =
+      (X.fiber.arrow ≫ rightMappingIntervalMap f.base.hom.left) ≫
+        rightMappingIntervalMap g.base.hom.left := by
+    rw [CategoryOfSimplices.comp_hom_left, rightMappingIntervalMap_comp, Category.assoc]
+  exact (congrArg (· ≫ (fiberHom f).hom.left ≫ (fiberHom g).hom.left)
+    (ShapedOver.eqToHom_mk_hom_left h)).trans (Category.id_comp _)
+
+end ShapedSimplices
+
 /-- The Grothendieck model of the necklaces over the right mapping space. An object is a simplex
 `σ : Δ[n] ⟶ Hom^R_S(s, t)` together with a shaped object `real a ⟶ Iⁿ` over the interval. A
 morphism is a map `f` of simplices and a doubly pointed map of shapes over `Iⁿ` after
@@ -506,42 +560,28 @@ abbrev NecklaceRightMapping.fiberObj (X : NecklaceRightMapping real S s t) :
   X.fiber
 
 /-- The doubly pointed map of shapes over the interval of a morphism of the Grothendieck
-model. -/
+model. It is `ShapedSimplices.fiberHom` for `K = Hom^R_S(s, t)`. -/
 abbrev NecklaceRightMapping.fiberHom {X Y : NecklaceRightMapping real S s t} (f : X ⟶ Y) :
     ShapedOver.mk (real := real) (NecklaceRightMapping.fiberObj real S s t X).shape
         ((NecklaceRightMapping.fiberObj real S s t X).arrow ≫
           rightMappingIntervalMap f.base.hom.left) ⟶
       NecklaceRightMapping.fiberObj real S s t Y :=
-  f.fiber
+  ShapedSimplices.fiberHom f
 
-/-- The map of shapes of an identity of the Grothendieck model is the identity. -/
+/-- The map of shapes of an identity of the Grothendieck model is the identity. It is
+`ShapedSimplices.fiberHom_id_hom_left` for `K = Hom^R_S(s, t)`. -/
 theorem NecklaceRightMapping.fiberHom_id_hom_left (X : NecklaceRightMapping real S s t) :
-    (NecklaceRightMapping.fiberHom real S s t (𝟙 X)).hom.left = 𝟙 _ := by
-  dsimp only [NecklaceRightMapping.fiberHom]
-  rw [Grothendieck.id_fiber]
-  have h : (NecklaceRightMapping.fiberObj real S s t X).arrow ≫
-      rightMappingIntervalMap (𝟙 X.base : X.base ⟶ X.base).hom.left =
-        (NecklaceRightMapping.fiberObj real S s t X).arrow := by
-    rw [CategoryOfSimplices.id_hom_left, rightMappingIntervalMap_id, Category.comp_id]
-  exact ShapedOver.eqToHom_mk_hom_left h
+    (NecklaceRightMapping.fiberHom real S s t (𝟙 X)).hom.left = 𝟙 _ :=
+  ShapedSimplices.fiberHom_id_hom_left X
 
 /-- The map of shapes of a composite in the Grothendieck model is the composite of the maps of
-shapes. -/
+shapes. It is `ShapedSimplices.fiberHom_comp_hom_left` for `K = Hom^R_S(s, t)`. -/
 theorem NecklaceRightMapping.fiberHom_comp_hom_left {X Y Z : NecklaceRightMapping real S s t}
     (f : X ⟶ Y) (g : Y ⟶ Z) :
     (NecklaceRightMapping.fiberHom real S s t (f ≫ g)).hom.left =
       (NecklaceRightMapping.fiberHom real S s t f).hom.left ≫
-        (NecklaceRightMapping.fiberHom real S s t g).hom.left := by
-  dsimp only [NecklaceRightMapping.fiberHom]
-  rw [Grothendieck.comp_fiber]
-  have h : (NecklaceRightMapping.fiberObj real S s t X).arrow ≫
-      rightMappingIntervalMap (f.base ≫ g.base).hom.left =
-        ((NecklaceRightMapping.fiberObj real S s t X).arrow ≫
-          rightMappingIntervalMap f.base.hom.left) ≫ rightMappingIntervalMap g.base.hom.left := by
-    rw [CategoryOfSimplices.comp_hom_left, rightMappingIntervalMap_comp, Category.assoc]
-  exact (congrArg (· ≫ (NecklaceRightMapping.fiberHom real S s t f).hom.left ≫
-    (NecklaceRightMapping.fiberHom real S s t g).hom.left)
-      (ShapedOver.eqToHom_mk_hom_left h)).trans (Category.id_comp _)
+        (NecklaceRightMapping.fiberHom real S s t g).hom.left :=
+  ShapedSimplices.fiberHom_comp_hom_left f g
 
 /-- The forgetful functor from the Grothendieck model to the shaped objects over `(S, s, t)`.
 It sends `real a ⟶ Iⁿ` over `σ` to the composite `real a ⟶ Iⁿ ⟶ (S, s, t)` with the doubly

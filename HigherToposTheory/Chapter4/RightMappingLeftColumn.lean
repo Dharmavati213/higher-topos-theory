@@ -20,10 +20,11 @@ statement of HTT.
 
 Fix a family of shapes `real : Shape → DoublyPointedSSet` and a simplicial set `K`.
 
-* `ShapedSimplices real K` is the category of shaped simplices over `K`: the Grothendieck
-  construction of `σ ↦ ShapedOver real Iⁿ` over `Δ/K`, that is `shapedIntervalFunctor real K`.
-  For `K = Hom^R_S(s, t)` it is `NecklaceRightMapping real S s t`, which is `Nec/I•/S_{s,t}`
-  when the shapes are the necklaces.
+* `ShapedSimplices real K`, from `HigherToposTheory.Chapter4.NecklaceRightMapping`, is the
+  category of shaped simplices over `K`: the Grothendieck construction of
+  `σ ↦ ShapedOver real Iⁿ` over `Δ/K`, that is `shapedIntervalFunctor real K`. For
+  `K = Hom^R_S(s, t)` it is `NecklaceRightMapping real S s t`, which is `Nec/I•/S_{s,t}` when the
+  shapes are the necklaces. It projects to `Δ/K` by `shapedSimplicesForget real K`.
 * `shapedSimplicesHom real K` sends `(σ, p : real a ⟶ Iⁿ)` to the coherent Hom
   `C[real a](0, 1)`, through the functor `DoublyPointedSSet.realizedHomFunctor`.
 * `shapedSimplicesCocone real K` is a cocone of these Homs with vertex
@@ -31,8 +32,8 @@ Fix a family of shapes `real : Shape → DoublyPointedSSet` and a simplicial set
   `C[Iⁿ](0, 1) = Qⁿ`, then the generator `Qⁿ ⟶ |Δ[n]|_Q`, then the realization of `σ`.
 * The left column is the zigzag `N(ShapedSimplices real K) ⟵ N(El F) ⟶ |K|_Q` of unit B
   (`HigherToposTheory.Chapter4.GrothendieckSimplices`) for this cocone. Its first map is the
-  projection `Grothendieck.forget`; its second is `shapedSimplicesLastVertex real K`, which is
-  `diagramSimplicesLastVertex` of the cocone.
+  projection `diagramSimplicesForget (shapedSimplicesHom real K)`; its second is
+  `shapedSimplicesLastVertex real K`, which is `diagramSimplicesLastVertex` of the cocone.
 
 `simplicialGeometricWeakEquivalences_shapedSimplicesLastVertex` and
 `simplicialGeometricWeakEquivalences_shapedSimplices_zigzag` prove that both maps are weak
@@ -103,7 +104,10 @@ The square is used for one `K`, so naturality of the left column in `K` is not s
 HHR build their left column from Bousfield–Kan homotopy colimits. They compare the homotopy
 colimit of the contractible values `C[NL](0, 1)` with the strict colimit by Dugger and Spivak's
 Theorem 5.3 for each `Iⁿ`, and use that Q-realization preserves weak equivalences because `Q` is
-Reedy cofibrant. The Book has none of these tools, and the proof here takes a different route.
+Reedy cofibrant. Of these, the Book has only the preservation of weak equivalences by
+Q-realization, as the shared `Quasicategories.isIso_map_rightMappingRealization_iff`. It has no
+Bousfield–Kan homotopy colimits, no Dugger–Spivak Theorem 5.3 and no Reedy cofibrancy of `Q`, so
+the proof here takes a different route.
 
 * `N(El F) ⟶ N(ShapedSimplices real K)` is a weak homotopy equivalence by unit B, given `hval`.
 * `N(ShapedSimplices real K) ⟶ N(Δ/K)` is one by the fibre criterion for Grothendieck
@@ -121,20 +125,17 @@ functors `El F ⥤ Δ/K`. These are related by the natural transformation
 finishes the proof. The plan and the design note proposed instead to show that both sides preserve
 colimits and monomorphisms in `K`, and to reduce to `K = Δ[n]` by the shared simplex tests. That
 is not needed: the reduction to standard simplices already happens inside unit A and Proposition
-2.2.2.7. The two maps to `K` are homotopic but not equal. Take `σ = 𝟙 Δ[1]` and a vertex of
-`Q¹` in the image of the face `Q⁰ ⟶ Q¹` at `0`. It projects to the vertex `0` of `Δ[1]`, while
-the last vertex of `σ` is `1`. So the natural transformation is not an identity.
+2.2.2.7. The two maps to `K` are homotopic but not equal. Take `σ = 𝟙 Δ[1]` and the vertex of
+`Q¹` induced by the vertex `0 : Δ[0] ⟶ Δ[1]` (the coface δ¹). It projects to the vertex `0` of
+`Δ[1]`, while the last vertex of `σ` is `1`. So the natural transformation is not an identity.
+This example is the first-vertex test of the same design note (ochachacha, Hub issue #1919).
 
 ## Status and sources
 
 HTT does not state these results, and the proof follows no source text, so this is a
 **non-source route**. The module is Book-local. It uses only the Book's coherent realization,
 its Q-realization and the generic units A and B, so it is a candidate for moving to
-lean-formalizations together with them (Hub issue #1898). The lemmas
-`ShapedSimplices.fiberHom_id_hom_left` and `ShapedSimplices.fiberHom_comp_hom_left` are the
-versions for an arbitrary `K` of `NecklaceRightMapping.fiberHom_id_hom_left` and
-`NecklaceRightMapping.fiberHom_comp_hom_left`, with the same proofs; the latter are their cases
-`K = Hom^R_S(s, t)`.
+lean-formalizations together with them (Hub issue #1898).
 -/
 
 public section
@@ -188,8 +189,7 @@ theorem realizedHomFunctor_map_rightMappingIntervalMap_comp_generator {m n : ℕ
     (f : (Δ[m] : SSet.{u}) ⟶ Δ[n]) :
     realizedHomFunctor.map (rightMappingIntervalMap f) ≫ rightMappingIntervalGenerator n =
       rightMappingIntervalGenerator m ≫ rightMappingRealization.map f := by
-  obtain ⟨k, rfl⟩ : ∃ k : ⦋m⦌ ⟶ ⦋n⦌, stdSimplex.map k = f :=
-    ⟨_, stdSimplex.fullyFaithful.map_preimage f⟩
+  obtain ⟨k, rfl⟩ := exists_stdSimplex_map f
   exact (Quasicategories.rightMappingRealizationStdSimplexIso coherentRealization.{u}
     coherentRealizationObjectsIso).inv.naturality k
 
@@ -217,54 +217,11 @@ section ShapedSimplices
 
 variable {Shape : Type u} (real : Shape → DoublyPointedSSet.{u}) (K : SSet.{u})
 
-/-- The category of shaped simplices over `K`: the Grothendieck construction of
-`σ ↦ ShapedOver real Iⁿ` over the category of simplices `Δ/K`. An object is a simplex
-`σ : Δ[n] ⟶ K` with a shaped object `real a ⟶ Iⁿ`. For `K = Hom^R_S(s, t)` it is
-`NecklaceRightMapping real S s t`, the category `Nec/I•/S_{s,t}` of HHR §6.2. -/
-abbrev ShapedSimplices : Type u :=
-  Grothendieck (shapedIntervalFunctor real K)
-
-variable {real K}
-
-/-- The map of shaped objects over the interval of a morphism of shaped simplices, after
-postcomposition with the interval map of its map of simplices. -/
-abbrev ShapedSimplices.fiberHom {X Y : ShapedSimplices real K} (f : X ⟶ Y) :
-    ShapedOver.mk (real := real) X.fiber.shape
-        (X.fiber.arrow ≫ rightMappingIntervalMap f.base.hom.left) ⟶ Y.fiber :=
-  f.fiber
-
-/-- The map of shapes of a morphism of shaped simplices lies over the interval map of its map of
-simplices. -/
-theorem ShapedSimplices.fiberHom_w {X Y : ShapedSimplices real K} (f : X ⟶ Y) :
-    (fiberHom f).hom.left ≫ Y.fiber.arrow =
-      X.fiber.arrow ≫ rightMappingIntervalMap f.base.hom.left :=
-  ShapedOver.w _
-
-/-- The map of shapes of an identity of shaped simplices is the identity. -/
-theorem ShapedSimplices.fiberHom_id_hom_left (X : ShapedSimplices real K) :
-    (fiberHom (𝟙 X)).hom.left = 𝟙 (real X.fiber.shape) := by
-  dsimp only [fiberHom]
-  rw [Grothendieck.id_fiber]
-  have h : X.fiber.arrow ≫ rightMappingIntervalMap (𝟙 X.base : X.base ⟶ X.base).hom.left =
-      X.fiber.arrow := by
-    rw [CategoryOfSimplices.id_hom_left, rightMappingIntervalMap_id, Category.comp_id]
-  exact ShapedOver.eqToHom_mk_hom_left h
-
-/-- The map of shapes of a composite of shaped simplices is the composite of the maps of
-shapes. -/
-theorem ShapedSimplices.fiberHom_comp_hom_left {X Y Z : ShapedSimplices real K} (f : X ⟶ Y)
-    (g : Y ⟶ Z) :
-    (fiberHom (f ≫ g)).hom.left = (fiberHom f).hom.left ≫ (fiberHom g).hom.left := by
-  dsimp only [fiberHom]
-  rw [Grothendieck.comp_fiber]
-  have h : X.fiber.arrow ≫ rightMappingIntervalMap (f.base ≫ g.base).hom.left =
-      (X.fiber.arrow ≫ rightMappingIntervalMap f.base.hom.left) ≫
-        rightMappingIntervalMap g.base.hom.left := by
-    rw [CategoryOfSimplices.comp_hom_left, rightMappingIntervalMap_comp, Category.assoc]
-  exact (congrArg (· ≫ (fiberHom f).hom.left ≫ (fiberHom g).hom.left)
-    (ShapedOver.eqToHom_mk_hom_left h)).trans (Category.id_comp _)
-
-variable (real K)
+/-- The projection `(σ, real a ⟶ Iⁿ) ↦ σ` of the shaped simplices to the category of simplices
+`Δ/K`, which forgets the shaped objects. For `K = Hom^R_S(s, t)` it is
+`necklaceRightProjection real S s t`. -/
+abbrev shapedSimplicesForget : ShapedSimplices real K ⥤ CategoryOfSimplices K :=
+  Grothendieck.forget (shapedIntervalFunctor real K)
 
 /-- The shape of a shaped simplex `(σ, real a ⟶ Iⁿ)`, the doubly pointed simplicial set
 `real a`. A morphism acts by its map of shapes. -/
@@ -322,8 +279,7 @@ projection `|K|_Q ⟶ K` of HTT Proposition 2.2.2.7, to the projection of `El F`
 def shapedSimplicesProjectionTrans :
     diagramSimplicesComparison (shapedSimplicesCocone real K ≫
         (Functor.const _).map (coherentRightMappingProjection.app K)) ⟶
-      Grothendieck.forget (shapedSimplicesHom real K ⋙ categoryOfSimplicesFunctor) ⋙
-        Grothendieck.forget (shapedIntervalFunctor real K) where
+      diagramSimplicesForget (shapedSimplicesHom real K) ⋙ shapedSimplicesForget real K where
   app E := CategoryOfSimplices.homMk
     (E.simplex ≫ realizedHomFunctor.map E.base.fiber.arrow ≫
       rightMappingIntervalProjection E.base.base.dim) (by
@@ -353,9 +309,8 @@ forgetful functor to `Δ/K` and the last-vertex map. The two maps to `N(Δ/K)` a
 theorem toKanHomotopyCategory_map_shapedSimplicesLastVertex_comp_projection :
     toKanHomotopyCategory.map (shapedSimplicesLastVertex real K) ≫
         toKanHomotopyCategory.map (coherentRightMappingProjection.app K) =
-      toKanHomotopyCategory.map (nerveMap
-          (Grothendieck.forget (shapedSimplicesHom real K ⋙ categoryOfSimplicesFunctor))) ≫
-        toKanHomotopyCategory.map (nerveMap (Grothendieck.forget (shapedIntervalFunctor real K)) ≫
+      toKanHomotopyCategory.map (nerveMap (diagramSimplicesForget (shapedSimplicesHom real K))) ≫
+        toKanHomotopyCategory.map (nerveMap (shapedSimplicesForget real K) ≫
           categoryOfSimplicesLastVertex K) := by
   rw [← Functor.map_comp, shapedSimplicesLastVertex, ← diagramSimplicesLastVertex_comp_const_map,
     diagramSimplicesLastVertex, Functor.map_comp,
@@ -373,8 +328,7 @@ Lemma 6.12(b) for an arbitrary `K`, and the second by the last-vertex theorem. -
 theorem simplicialGeometricWeakEquivalences_shapedSimplicesForget_comp_lastVertex
     (hfib : ∀ n : ℕ, IsWeaklyContractible (nerve (ShapedOver real (rightMappingInterval.{u} n)))) :
     simplicialGeometricWeakEquivalences
-      (nerveMap (Grothendieck.forget (shapedIntervalFunctor real K)) ≫
-        categoryOfSimplicesLastVertex K) := by
+      (nerveMap (shapedSimplicesForget real K) ≫ categoryOfSimplicesLastVertex K) := by
   have := isIso_toKanHomotopyCategory_map_of_simplicialGeometricWeakEquivalences _
     (simplicialGeometricWeakEquivalences_nerveMap_grothendieckForget
       (shapedIntervalFunctor real K) fun x ↦ hfib x.dim)
@@ -418,7 +372,7 @@ theorem simplicialGeometricWeakEquivalences_shapedSimplices_zigzag
       (realizedHom coherentRealization coherentRealizationObjectsIso (real a).src (real a).tgt))
     (hfib : ∀ n : ℕ, IsWeaklyContractible (nerve (ShapedOver real (rightMappingInterval.{u} n)))) :
     simplicialGeometricWeakEquivalences
-        (nerveMap (Grothendieck.forget (shapedSimplicesHom real K ⋙ categoryOfSimplicesFunctor))) ∧
+        (nerveMap (diagramSimplicesForget (shapedSimplicesHom real K))) ∧
       simplicialGeometricWeakEquivalences (shapedSimplicesLastVertex real K) :=
   ⟨simplicialGeometricWeakEquivalences_nerveMap_diagramSimplicesForget _ fun X ↦ hval X.fiber.shape,
     simplicialGeometricWeakEquivalences_shapedSimplicesLastVertex K hval hfib⟩
@@ -434,14 +388,13 @@ def shapedSimplicesZigzagIso
     (hfib : ∀ n : ℕ, IsWeaklyContractible (nerve (ShapedOver real (rightMappingInterval.{u} n)))) :
     toKanHomotopyCategory.obj (nerve (ShapedSimplices real K)) ≅
       toKanHomotopyCategory.obj (rightMappingRealization.obj K) :=
-  have h₁ := isIso_toKanHomotopyCategory_map_of_simplicialGeometricWeakEquivalences _
+  haveI := isIso_toKanHomotopyCategory_map_of_simplicialGeometricWeakEquivalences _
     (simplicialGeometricWeakEquivalences_shapedSimplices_zigzag K hval hfib).1
-  have h₂ := isIso_toKanHomotopyCategory_map_of_simplicialGeometricWeakEquivalences _
+  haveI := isIso_toKanHomotopyCategory_map_of_simplicialGeometricWeakEquivalences _
     (simplicialGeometricWeakEquivalences_shapedSimplices_zigzag K hval hfib).2
-  (@asIso _ _ _ _ (toKanHomotopyCategory.map
-      (nerveMap (Grothendieck.forget (shapedSimplicesHom real K ⋙ categoryOfSimplicesFunctor))))
-      h₁).symm ≪≫
-    @asIso _ _ _ _ (toKanHomotopyCategory.map (shapedSimplicesLastVertex real K)) h₂
+  (asIso (toKanHomotopyCategory.map
+      (nerveMap (diagramSimplicesForget (shapedSimplicesHom real K))))).symm ≪≫
+    asIso (toKanHomotopyCategory.map (shapedSimplicesLastVertex real K))
 
 variable {real} in
 /-- The zigzag isomorphism is the inverse of the projection followed by the left column. -/
@@ -449,8 +402,7 @@ theorem toKanHomotopyCategory_map_forget_comp_shapedSimplicesZigzagIso_hom
     (hval : ∀ a, IsWeaklyContractible
       (realizedHom coherentRealization coherentRealizationObjectsIso (real a).src (real a).tgt))
     (hfib : ∀ n : ℕ, IsWeaklyContractible (nerve (ShapedOver real (rightMappingInterval.{u} n)))) :
-    toKanHomotopyCategory.map
-        (nerveMap (Grothendieck.forget (shapedSimplicesHom real K ⋙ categoryOfSimplicesFunctor))) ≫
+    toKanHomotopyCategory.map (nerveMap (diagramSimplicesForget (shapedSimplicesHom real K))) ≫
         (shapedSimplicesZigzagIso K hval hfib).hom =
       toKanHomotopyCategory.map (shapedSimplicesLastVertex real K) := by
   simp [shapedSimplicesZigzagIso]
@@ -467,8 +419,8 @@ zigzag `N(Nec/I•/K) ⟵ N(El F) ⟶ |K|_Q` are weak homotopy equivalences, for
 theorem simplicialGeometricWeakEquivalences_shapedSimplices_zigzag_necklaceShape (K : SSet.{u})
     (hfib : ∀ n : ℕ,
       IsWeaklyContractible (nerve (ShapedOver necklaceShape (rightMappingInterval.{u} n)))) :
-    simplicialGeometricWeakEquivalences (nerveMap
-        (Grothendieck.forget (shapedSimplicesHom necklaceShape K ⋙ categoryOfSimplicesFunctor))) ∧
+    simplicialGeometricWeakEquivalences
+        (nerveMap (diagramSimplicesForget (shapedSimplicesHom necklaceShape K))) ∧
       simplicialGeometricWeakEquivalences (shapedSimplicesLastVertex necklaceShape K) :=
   simplicialGeometricWeakEquivalences_shapedSimplices_zigzag K
     (fun T ↦ (isCategoricalInterval_necklaceShape T).isWeaklyContractible_realizedHom) hfib
