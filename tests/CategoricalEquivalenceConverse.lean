@@ -2,20 +2,23 @@ import HigherToposTheory
 
 /-!
 Root-import regressions for `HigherToposTheory.Chapter4.CategoricalEquivalenceConverse`, the
-converse of HTT Proposition 2.2.5.8 from the premise `IsofibrationKernel` (hub #1864). Run with
-`lake env lean -DwarningAsError=true tests/CategoricalEquivalenceConverse.lean` after building
-the Book.
+remaining direction of HTT Proposition 2.2.5.8 from the premise `IsofibrationKernel` (hub #1864).
+Run with `lake env lean -DwarningAsError=true tests/CategoricalEquivalenceConverse.lean` after
+building the Book.
 
 * **The premise.** It is stated with the shared predicates. A lemma in the form of ochachacha's
   probe on hub #1864, with essential surjectivity written through `hoFunctor`, discharges it by
-  one application.
+  one application. So does the plain form of Joyal's criterion, which concludes only a weak
+  categorical equivalence, through `IsofibrationKernel.of_categoricalEquivalences`; conversely,
+  the premise implies the plain form.
 * **Full faithfulness through right mapping spaces.** The map from the nerve of the codiscrete
   category on `Bool` to `Δ⁰` is fully faithful but not an isomorphism, and its maps of right
-  mapping spaces have homotopy inverses. Negative control: `Δ¹ ⟶ Δ⁰` is essentially surjective
-  but not a categorical equivalence, so some map of right mapping spaces has no homotopy inverse.
+  mapping spaces have homotopy inverses, also on the shared right mapping spaces. Negative
+  control: `Δ¹ ⟶ Δ⁰` is essentially surjective but not a categorical equivalence, so some map of
+  right mapping spaces has no homotopy inverse.
 * **The converse.** Under the premise, the identity, an isomorphism, and both maps between `Δ⁰`
   and the nerve of the codiscrete category on `Bool` are weak categorical equivalences. The map
-  from `Δ⁰` misses a vertex, so it is not a trivial fibration.
+  from `Δ⁰` is checked not to be a trivial fibration.
 -/
 
 open CategoryTheory Limits MorphismProperty Opposite SSet HigherToposTheory
@@ -46,6 +49,24 @@ example (h : ∀ {X Y : SSet.{u}} [Y.Quasicategory] {p : X ⟶ Y}, quasicategory
     IsofibrationKernel.{u} :=
   fun _ _ _ _ hp hes hff ↦ h hp hes hff
 
+-- The plain form of Joyal's criterion, concluding a weak categorical equivalence, discharges the
+-- premise.
+example (h : ∀ ⦃X Y : SSet.{u}⦄ [Y.Quasicategory] (p : X ⟶ Y), quasicategoryIsofibrations p →
+      (hoFunctor.map p).toFunctor.EssSurj →
+      (∀ x y : X _⦋0⦌, HasSimplicialHomotopyInverse
+        (LeanFormalizations.Quasicategories.rightMappingSpaceMap p x y)) →
+      categoricalEquivalences p) :
+    IsofibrationKernel.{u} :=
+  IsofibrationKernel.of_categoricalEquivalences h
+
+-- Conversely, the premise implies the plain form.
+example (hK : IsofibrationKernel.{u}) {X Y : SSet.{u}} [Y.Quasicategory] (p : X ⟶ Y)
+    (hp : quasicategoryIsofibrations p) (hes : (hoFunctor.map p).toFunctor.EssSurj)
+    (hff : ∀ x y : X _⦋0⦌, HasSimplicialHomotopyInverse
+      (LeanFormalizations.Quasicategories.rightMappingSpaceMap p x y)) :
+    categoricalEquivalences p :=
+  categoricalEquivalence_of_rlp_monomorphisms (hK p hp hes hff)
+
 /-! ### Full faithfulness through right mapping spaces -/
 
 /-- The nerve of the codiscrete category on `Bool`. -/
@@ -68,8 +89,14 @@ example (x y : B.{u} _⦋0⦌) : HasSimplicialHomotopyInverse (rightMappingSpace
   (SimplicialMap.isFullyFaithful_iff_hasSimplicialHomotopyInverse_rightMappingSpaceMap q).1
     ((SimplicialMap.isGeometricEquivalence_iff q).1 isCategoricalEquivalence_q).1 x y
 
--- `q` is not an isomorphism: `B` has two vertices.
-example : ¬ IsIso q.{u} := fun hq ↦ by
+-- The same on the shared right mapping spaces.
+example (x y : B.{u} _⦋0⦌) : HasSimplicialHomotopyInverse
+    (LeanFormalizations.Quasicategories.rightMappingSpaceMap q x y) :=
+  (SimplicialMap.isFullyFaithful_iff_hasSimplicialHomotopyInverse_sharedRightMappingSpaceMap
+    q).1 ((SimplicialMap.isGeometricEquivalence_iff q).1 isCategoricalEquivalence_q).1 x y
+
+/-- `q` is not an isomorphism: `B` has two vertices. -/
+theorem not_isIso_q : ¬ IsIso q.{u} := fun hq ↦ by
   have hinj := (mono_iff_injective (q.{u}.app (op ⦋0⦌))).1
     ((NatTrans.mono_iff_mono_app q.{u}).1 (IsIso.mono_of_iso q.{u}) (op ⦋0⦌))
   have h := hinj (a₁ := nerveEquiv.symm (Codiscrete.mk (ULift.up true)))
@@ -96,6 +123,16 @@ example : ¬ ∀ x y : (Δ[1] : SSet.{u}) _⦋0⦌, HasSimplicialHomotopyInverse
 
 /-! ### The converse, under the premise -/
 
+-- `v` is not a trivial fibration. It is a monomorphism, so a trivial fibration would lift
+-- against itself and be an isomorphism, and then `q`, the only map back, would be one too.
+example : ¬ (monomorphisms SSet.{u}).rlp v.{u} := fun hv ↦ by
+  have hvq : v.{u} ≫ q = 𝟙 _ := stdSimplex.isTerminalObj₀.hom_ext _ _
+  have : Mono v.{u} := mono_of_mono_fac hvq
+  have := hv v.{u} (monomorphisms.infer_property _)
+  have sq : CommSq (𝟙 _) v.{u} v (𝟙 _) := ⟨by simp⟩
+  have hl : q.{u} = sq.lift := stdSimplex.isTerminalObj₀.hom_ext _ _
+  exact not_isIso_q ⟨⟨v, by rw [hl, sq.fac_right], hvq⟩⟩
+
 section Converse
 
 variable (hK : IsofibrationKernel.{u})
@@ -112,7 +149,6 @@ example : categoricalEquivalences (stdSimplex.isoNerve.{u} 1).hom :=
 example : categoricalEquivalences q.{u} :=
   hK.categoricalEquivalences_of_isCategoricalEquivalence _ isCategoricalEquivalence_q
 
--- `v` misses the vertex `true`, so it is not a trivial fibration.
 example : categoricalEquivalences v.{u} :=
   hK.categoricalEquivalences_of_isCategoricalEquivalence _ isCategoricalEquivalence_v
 
