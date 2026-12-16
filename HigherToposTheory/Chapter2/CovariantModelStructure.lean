@@ -50,9 +50,9 @@ equivalences in both senses: for Definition 1.1.5.14 this is HTT Lemma 2.2.5.2
 (`SimplicialMap.isCategoricalEquivalence_of_innerAnodyneExtensions`).
 
 [HTT Proposition 2.1.4.9](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=88)
-(printed pp. 70–71) is stated for the covariant model structure, whose trivial cofibrations,
-fibrations and fibrant objects are given by the printed classes. We state it with these classes,
-so the model structure of HTT Proposition 2.1.4.7 is not needed.
+(printed pp. 70–71) is phrased in terms of the covariant model structure. We state it for the
+classes that the model structure claimed by HTT Proposition 2.1.4.7 (not formalized) would have
+as its trivial cofibrations, fibrations and fibrant objects; that claim is not used.
 
 * Left anodyne maps are monomorphisms, so with Lemma 2.1.4.6 they lie in both (C) and (W)
   (`covariantCofibrations_inf_covariantHEquivalences_of_isLeftAnodyne`).
