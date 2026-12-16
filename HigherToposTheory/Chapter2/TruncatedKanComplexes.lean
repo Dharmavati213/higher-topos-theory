@@ -1,8 +1,8 @@
 module
 
 public import HigherToposTheory.Chapter1.SimplicialGeometricComponents
+public import HigherToposTheory.Chapter1.WeakContractibility
 public import LeanFormalizations.Quasicategories.EdgeTransportKanCriterion
-import HigherToposTheory.Chapter1.GeometricKanComparison
 import HigherToposTheory.Chapter1.HomotopyGroupBasepointPaths
 import LeanFormalizations.Quasicategories.EdgeSectionEvaluation
 
@@ -33,7 +33,7 @@ by path components if `k = -1`. At `k = -2` this means weak contractibility,
 which is contractibility for Kan complexes. We use that convention for
 lower indices as well. -/
 @[expose] def IsHomotopyTruncated (k : ℤ) (X : SSet.{u}) : Prop :=
-  if k ≤ -2 then simplicialGeometricWeakEquivalences (stdSimplex.isTerminalObj₀.from X)
+  if k ≤ -2 then IsWeaklyContractible X
   else
     (k < 0 → Subsingleton (ZerothHomotopy (toTop.obj X))) ∧
       ∀ (d : ℕ), k < (d : ℤ) + 1 → ∀ (x : toTop.obj X),
@@ -46,8 +46,7 @@ theorem isHomotopyTruncated_neg_two_iff {X : SSet.{u}} [X.KanComplex] :
       HasSimplicialHomotopyInverse (stdSimplex.isTerminalObj₀.from X) := by
   let : (Δ[0] : SSet.{u}).KanComplex := kanComplex_standardPoint
   simpa only [IsHomotopyTruncated, le_refl, ite_eq_left] using
-    (simplicialGeometricWeakEquivalences_iff_isIso_toKanHomotopyCategory_map
-      (stdSimplex.isTerminalObj₀.from X)).trans
+    (isWeaklyContractible_iff_isIso_toKanHomotopyCategory_map X).trans
         (isIso_toKanHomotopyCategory_map_iff_of_kan (stdSimplex.isTerminalObj₀.from X))
 
 /-- Truncation depends only on the weak homotopy type. -/
@@ -55,15 +54,8 @@ theorem isHomotopyTruncated_iff_of_geometricWeakEquivalence {X Y : SSet.{u}} {f 
     (hf : simplicialGeometricWeakEquivalences f) (k : ℤ) :
     IsHomotopyTruncated k X ↔ IsHomotopyTruncated k Y := by
   by_cases hk : k ≤ -2
-  · have triangle : stdSimplex.isTerminalObj₀.from X = f ≫ stdSimplex.isTerminalObj₀.from Y :=
-      stdSimplex.isTerminalObj₀.hom_ext _ _
-    have : IsIso (toKanHomotopyCategory.map f) :=
-      (simplicialGeometricWeakEquivalences_iff_isIso_toKanHomotopyCategory_map f).1 hf
-    simp only [IsHomotopyTruncated, ite_eq_left hk,
-      simplicialGeometricWeakEquivalences_iff_isIso_toKanHomotopyCategory_map, triangle,
-      Functor.map_comp]
-    exact ⟨fun _ ↦ IsIso.of_isIso_comp_left (toKanHomotopyCategory.map f) _,
-      fun _ ↦ inferInstance⟩
+  · simpa only [IsHomotopyTruncated, ite_eq_left hk] using
+      isWeaklyContractible_iff_of_simplicialGeometricWeakEquivalences hf
   · let F := (toTop.map f).hom
     have hF : IsWeakHomotopyEquivalence F := hf
     let comp := Equiv.ofBijective (zerothHomotopyMap F) hF.1
