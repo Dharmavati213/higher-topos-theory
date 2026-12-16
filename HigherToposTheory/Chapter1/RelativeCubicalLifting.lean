@@ -12,6 +12,10 @@ Extend the bottom and sides, contract the extension and correct the top
 by injectivity on homotopy classes. Surjectivity then solves a based
 problem. Extension on a cube one dimension higher transports the solution
 and its relative homotopy back to the prescribed boundary.
+
+For the map to a point, the same argument only needs the homotopy group in
+the boundary dimension to be trivial. This is the topological extension
+step in [HTT Proposition 2.3.4.18](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=131).
 -/
 
 public section
@@ -209,10 +213,16 @@ private theorem bottom (z : D n) : (Fin.cons 0 z : D (n + 1)) ∈ B (n + 1) :=
 private theorem top (z : D n) : (Fin.cons 1 z : D (n + 1)) ∈ B (n + 1) :=
   ⟨0, .inr (Fin.cons_zero ..)⟩
 
-private theorem normalized (hf : IsWeakHomotopyEquivalence f) (x : X)
+private theorem normalized (x : X)
     (a : C(↥(B (n + 1)), X)) (b : C(D (n + 1), Y))
     (comm : ∀ z : B (n + 1), b z = f (a z))
-    (box : ∀ z : B (n + 1), z.val 0 = 0 ∨ Fin.tail z.val ∈ B n → a z = x) :
+    (box : ∀ z : B (n + 1), z.val 0 = 0 ∨ Fin.tail z.val ∈ B n → a z = x)
+    (reflectNull : ∀ (v : C(D n, X)), (∀ z ∈ B n, v z = x) →
+      (f.comp v).HomotopicRel (ContinuousMap.const _ (f x)) (B n) →
+      v.HomotopicRel (ContinuousMap.const _ x) (B n))
+    (liftBased : ∀ (b' : C(D (n + 1), Y)), (∀ z ∈ B (n + 1), b' z = f x) →
+      ∃ c : C(D (n + 1), X), (∀ z ∈ B (n + 1), c z = x) ∧
+        (f.comp c).HomotopicRel b' (B (n + 1))) :
     Solves f a b := by
   let v : C(D n, X) := ⟨fun z => a ⟨Fin.cons 1 z, top z⟩,
     a.continuous.comp ((cons_cont continuous_const continuous_id).subtype_mk _)⟩
@@ -226,7 +236,7 @@ private theorem normalized (hf : IsWeakHomotopyEquivalence f) (x : X)
               map_zero_left := fun z => hb ⟨_, bottom z⟩ (.inl (by simp))
               map_one_left := fun z => comm ⟨_, top z⟩
               prop' := fun s z hz => hb ⟨_, side hz s⟩ (.inr (by simpa using hz)) }⟩
-  obtain ⟨K⟩ := reflect hf x v hv null.symm
+  obtain ⟨K⟩ := reflectNull v hv null.symm
   obtain ⟨A, At, Ab⟩ := glue (ContinuousMap.const _ x) K.toContinuousMap
     (fun s z hz => (K.eq_fst s hz).trans (hv z hz))
   have start (z : B (n + 1)) : A (0, z) = a z := by
@@ -241,7 +251,7 @@ private theorem normalized (hf : IsWeakHomotopyEquivalence f) (x : X)
     · exact Ab 1 z hb'
   refine deform a b comm A start ?_
   intro b' hb'
-  obtain ⟨c, ci, hc⟩ := based hf x b' (fun z hz =>
+  obtain ⟨c, ci, hc⟩ := liftBased b' (fun z hz =>
     (hb' ⟨z, hz⟩).trans (congrArg f (finish ⟨z, hz⟩)))
   exact ⟨c, fun z => (ci z z.prop).trans (finish z).symm, hc⟩
 
@@ -327,6 +337,31 @@ theorem IsWeakHomotopyEquivalence.lift_cube {f : C(X, Y)} (hf : IsWeakHomotopyEq
   | zero => exact point hf a b
   | succ n =>
     obtain ⟨A, x, start, finish⟩ := normalize a
-    exact deform a b comm A start (fun b' hb' => normalized hf x (A.curry 1) b' hb' finish)
+    exact deform a b comm A start (fun b' hb' =>
+      normalized x (A.curry 1) b' hb' finish (reflect hf x) (based hf x))
+
+open RelativeCube in
+/-- When the homotopy group in degree `n` is trivial at every basepoint, every
+continuous map from the boundary of the `(n + 1)`-cube extends over the cube.
+For `n = 0` the hypothesis is the subsingleton condition on path components. -/
+theorem exists_cube_extension_of_subsingleton_homotopyGroup
+    (h : ∀ x : X, Subsingleton (π_ n X x))
+    (a : C(↥(Cube.boundary (Fin (n + 1))), X)) :
+    ∃ c : C(Fin (n + 1) → I, X), ∀ z : Cube.boundary (Fin (n + 1)), c z = a z := by
+  let f : C(X, Unit) := ContinuousMap.const _ ()
+  let b : C(Fin (n + 1) → I, Unit) := ContinuousMap.const _ ()
+  obtain ⟨A, x, start, finish⟩ := normalize a
+  obtain ⟨c, hc, -⟩ := deform (f := f) a b (fun _ => rfl) A start (fun b' hb' => by
+    refine normalized x (A.curry 1) b' hb' finish ?_ ?_
+    · intro v hv _
+      let w : GenLoop (Fin n) X x := ⟨v, hv⟩
+      exact Quotient.exact ((h x).allEq (⟦w⟧ : π_ n X x) ⟦GenLoop.const⟧)
+    · intro b'' _
+      let c := ContinuousMap.const (Fin (n + 1) → I) x
+      have hcomp : f.comp c = b'' := ContinuousMap.ext fun _ => Subsingleton.elim _ _
+      refine ⟨c, fun _ _ => rfl, ?_⟩
+      rw [hcomp]
+      exact ContinuousMap.HomotopicRel.refl _)
+  exact ⟨c, hc⟩
 
 end HigherToposTheory

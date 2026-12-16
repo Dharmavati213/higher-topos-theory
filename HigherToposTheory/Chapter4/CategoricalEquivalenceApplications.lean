@@ -23,7 +23,9 @@ shared test. This module restates them with the printed notion (hub issue #1961)
   equivalent in both directions (`isCategoricalEquivalence_nerve_of_unique`). With the nerve `J` of
   the walking isomorphism, which is such a nerve, categorical equivalences do not preserve the
   property of being an `n`-category for any `n ≤ 0`
-  (`exists_isCategoricalEquivalence_not_isNCategory`). The case `n ≥ 1` is not treated here.
+  (`exists_isCategoricalEquivalence_not_isNCategory`). Every integer `n` is treated, with another
+  witness, in `HigherToposTheory.Chapter2.NCategoryNoninvariance`
+  (`exists_categoricalEquivalence_point_not_isNCategory`).
 * [HTT Remark 3.1.3.4](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=173), its
   conclusion: a map over `S` that is marked anodyne is a Cartesian equivalence
   (`MarkedSSet.isCartesianEquivalence_of_markedAnodyne`). Cartesian equivalences are
