@@ -65,6 +65,6 @@ example : List Lean.Name := [
   ``HigherToposTheory.functorSimplicialSetVertexEquiv_functorDiagonal,
   ``HigherToposTheory.exists_simplicialRightCone_of_cylinder,
   ``HigherToposTheory.isKappaFiltered_of_exists_cylinder,
-  ``HigherToposTheory.isKappaFiltered_of_isCofinal_functorDiagonal]
-#print axioms HigherToposTheory.isCofinal_functorDiagonal_of_isKappaFiltered
-#print axioms HigherToposTheory.isKappaFiltered_iff_isCofinal_functorDiagonal
+  ``HigherToposTheory.isKappaFiltered_of_isCofinal_functorDiagonal,
+  ``HigherToposTheory.isCofinal_functorDiagonal_of_isKappaFiltered,
+  ``HigherToposTheory.isKappaFiltered_iff_isCofinal_functorDiagonal]

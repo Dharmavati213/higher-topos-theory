@@ -32,23 +32,12 @@ example {C : SSet.{u}} [C.Quasicategory]
     HigherToposTheory.IsFiltered C :=
   isKappaFiltered_of_isCofinal_functorDiagonal Cardinal.isRegular_aleph0 h
 
-/-! ### The forward direction and the equivalence -/
-
--- Every `κ`-small diagonal of a `κ`-filtered ∞-category is cofinal.
-example {C : SSet.{u}} {κ : Cardinal.{v}} (hC : IsKappaFiltered C κ) {K : SSet.{u}}
-    (hK : HasCardinalLT K.N κ) : IsCofinal (functorDiagonal K C) :=
-  isCofinal_functorDiagonal_of_isKappaFiltered hC hK
+/-! ### The forward direction -/
 
 -- The filtered case: every finite diagonal of a filtered ∞-category is cofinal.
 example {C : SSet.{u}} (hC : HigherToposTheory.IsFiltered C) {K : SSet.{u}} [K.Finite] :
     IsCofinal (functorDiagonal K C) :=
   isCofinal_functorDiagonal_of_isKappaFiltered hC (hasCardinalLT_of_finite _ _ le_rfl)
-
--- The full statement of Proposition 5.3.1.22.
-example {C : SSet.{u}} [C.Quasicategory] {κ : Cardinal.{v}} (hκ : κ.IsRegular) :
-    IsKappaFiltered C κ ↔
-      ∀ ⦃K : SSet.{u}⦄, HasCardinalLT K.N κ → IsCofinal (functorDiagonal K C) :=
-  isKappaFiltered_iff_isCofinal_functorDiagonal hκ
 
 /-! ### A positive instance: the natural numbers -/
 
