@@ -1,9 +1,6 @@
 /-
-`hornOneZeroIso`, `hornOneZeroIso_hom_ι` and `isIso_joinInr_boundaryZero` follow the private
-declarations `hornOneZeroIso`, `hornOneZeroIso_hom_ι` and `isIso_simplicialJoinInl_boundaryZero`
-in LeanFormalizations/Quasicategories/FirstOuterHornFilling.lean. `joinPoints_inl` and
-`joinPoints_inr` are the private lemmas of the same names in
-LeanFormalizations/Quasicategories/JoinExtensions.lean. Both files are taken at
+`joinPoints_inl` and `joinPoints_inr` are the private lemmas of the same names in
+LeanFormalizations/Quasicategories/JoinExtensions.lean at
 261fbe0d5ea05b761b6a225f94ef5c19ac00d99f.
 Copyright (c) 2026 The lean-formalizations contributors.
 Used under Apache-2.0, see LICENSES/lean-formalizations-Apache-2.0.txt.
@@ -11,12 +8,15 @@ Used under Apache-2.0, see LICENSES/lean-formalizations-Apache-2.0.txt.
 module
 
 public import HigherToposTheory.Chapter5.Filtered
+import LeanFormalizations.CompleteSegalSpaces.Reedy
 import LeanFormalizations.Quasicategories.CoconeFibersPushouts
+import LeanFormalizations.Quasicategories.EdgeSectionEvaluation
 import LeanFormalizations.Quasicategories.FinalObjects
 import LeanFormalizations.Quasicategories.LeftAnodyneOvercategoryRestriction
 import LeanFormalizations.Quasicategories.PartialCellAttachments
 import LeanFormalizations.Quasicategories.SimplicialJoinAssociativity
 import LeanFormalizations.Quasicategories.UndercategoryLeftFibration
+import LeanFormalizations.Quasicategories.ZeroBoundaryHornJoinPushout
 import Mathlib.AlgebraicTopology.SimplicialSet.HornColimits
 import Mathlib.AlgebraicTopology.SimplicialSet.Skeleton
 
@@ -49,15 +49,15 @@ vertices are the right cones on `p`.
   glue to a map from `∂Δⁿ⁺¹` (`suffixPointJoinBoundary_isPushout` when `n ≥ 1`). A right
   cone on it gives a cone `c` on `f|Δⁿ` and an edge `E` of `C / f|∂Δⁿ` from `q ∘ t` to
   `c|∂Δⁿ`. This is the printed argument so far.
-* The printed proof now extends the cone along a joined pushout, using HTT Lemma 2.1.2.3.
-  That lemma needs the attaching map `t` to be a monomorphism. In general it is not, for
-  instance for the circle `Δ¹/∂Δ¹`. Instead we lift in left fibrations (HTT Corollary 2.1.2.2
-  and Proposition 2.1.2.1). Lift the image of `E` in `C` to an edge `q ⟶ q'` of `C / f|A`.
-  Fill a horn `Λ²₀` of `C / f|∂Δⁿ` over a degenerate triangle. This gives an edge from
-  `c|∂Δⁿ` to `q' ∘ t` over an identity. Lift it along the left fibration
-  `C / f|Δⁿ ⟶ C / f|∂Δⁿ` to an edge `c ⟶ c'` with `c'|∂Δⁿ = q' ∘ t`. The cones `q'` and
-  `c'` glue to a cone on `f`, because undercategories turn pushouts of shapes into
-  pullbacks (`isPullback_joinExtensionsRestrictTo_of_isPushout`).
+* The printed proof now applies HTT Lemma 2.1.2.3 to `∂Δⁿ ⋆ {x} ⟶ A ⋆ {x}`, the attaching
+  map `t` joined with the cone point, as if it were an inclusion. It is one only when `t` is a
+  monomorphism, which fails for instance for the circle `Δ¹/∂Δ¹` (hub issue #1974). Instead
+  we lift in left fibrations (HTT Corollary 2.1.2.2 and Proposition 2.1.2.1). Lift the image
+  of `E` in `C` to an edge `q ⟶ q'` of `C / f|A`. Fill a horn `Λ²₀` of `C / f|∂Δⁿ` over a
+  degenerate triangle. This gives an edge from `c|∂Δⁿ` to `q' ∘ t` over an identity. Lift it
+  along the left fibration `C / f|Δⁿ ⟶ C / f|∂Δⁿ` to an edge `c ⟶ c'` with
+  `c'|∂Δⁿ = q' ∘ t`. The cones `q'` and `c'` glue to a cone on `f`, because undercategories
+  turn pushouts of shapes into pullbacks (`isPullback_joinExtensionsRestrictTo_of_isPushout`).
 
 ## Scope
 
@@ -67,27 +67,28 @@ predicate. By `isFiltered_iff` this asks for right cones on all finite simplicia
 universe of `C` lose no diagrams.
 
 The cell induction for right cones does not depend on HTT beyond §2.1.2. It could move to
-lean-formalizations together with the left fibration lifting lemmas.
+lean-formalizations together with the lifting lemma for horns `Λ²₀` in left fibrations.
 -/
 
 public section
 
 open CategoryTheory Limits Opposite SSet
+open LeanFormalizations.CompleteSegalSpaces (initialBoundaryZero)
 open LeanFormalizations.Quasicategories (joinExtensions joinExtensionsProjection
   joinExtensionsRestrictTo joinExtensionsRestrictTo_app_right joinExtensionsRestrictTo_projection
-  leftFibrations leftFibrations_joinExtensionsProjection
+  leftFibrations leftFibrations_joinExtensionsProjection leftAnodyneExtensions_initialEndpoint
   leftFibrations_joinExtensionsRestrict_of_mono isPullback_joinExtensionsRestrictTo_of_isPushout
   simplicialJoinInl_comp_associator simplicialJoinMapInl_comp_associator
-  isIso_simplicialJoinInr_initial boundaryOneOfVertices boundaryOneOfVertices_face
+  isIso_simplicialJoinInr_boundary_zero boundaryOneOfVertices boundaryOneOfVertices_face
   boundaryToLastHorn boundaryToLastHorn_comp_ι suffixPointJoinBoundaryIso
   suffixPointJoinBoundaryIso_hom_ι suffixPointJoinBoundary_isPushout suffixPointJoinStdIso_base)
+-- The Book's `HigherToposTheory.simplicialJoin*` shadow the shared names, so we rename them.
 open LeanFormalizations.Quasicategories renaming simplicialJoin → join,
   simplicialJoinBifunctor → joinFunctor, simplicialJoinInl → joinInl,
   simplicialJoinInr → joinInr, simplicialJoinStdIso → joinStdIso,
   simplicialJoinStdIso_inl → joinStdIso_inl, simplicialJoinStdIso_inr → joinStdIso_inr,
   simplicialJoinAssociator → joinAssociator,
-  simplicialJoinInl_naturality → joinInl_naturality,
-  simplicialJoinInr_naturality → joinInr_naturality
+  simplicialJoinInl_naturality → joinInl_naturality
 open scoped Simplicial CategoryTheory.Prod
 
 universe u
@@ -133,34 +134,13 @@ end JoinMaps
 
 /-! ### Lifting in left fibrations -/
 
-private def hornOneZeroIso : (Δ[0] : SSet.{u}) ≅ (Λ[1, 0] : SSet.{u}) := by
-  have h : horn.{u} 1 (0 : Fin 2) = stdSimplex.face {(1 : Fin 2)}ᶜ := by
-    apply le_antisymm _ (face_le_horn 1 0 (by decide))
-    rw [horn_eq_iSup]
-    apply iSup_le
-    rintro ⟨k, hk⟩
-    fin_cases k
-    · exact (hk rfl).elim
-    · exact le_rfl
-  exact stdSimplex.faceSingletonComplIso 1 ≪≫ Subcomplex.eqToIso h.symm
-
-private theorem hornOneZeroIso_hom_ι :
-    hornOneZeroIso.{u}.hom ≫ Λ[1, 0].ι = stdSimplex.δ (1 : Fin 2) := by
-  dsimp only [hornOneZeroIso]
-  rw [Iso.trans_hom, Category.assoc, Subcomplex.eqToIso_hom, Subcomplex.homOfLE_ι,
-    stdSimplex.faceSingletonComplIso_hom_ι]
-
 /-- A left fibration lifts an edge of the base starting at the image of a vertex. -/
 private theorem exists_edge_lift {E B : SSet.{u}} {π : E ⟶ B} (hπ : leftFibrations π)
     (e : Δ[0] ⟶ E) (b : Δ[1] ⟶ B) (hb : stdSimplex.δ 1 ≫ b = e ≫ π) :
-    ∃ l : Δ[1] ⟶ E, stdSimplex.δ 1 ≫ l = e ∧ l ≫ π = b := by
-  have := hπ _ (LeanFormalizations.Quasicategories.leftHornInclusions.intro (n := 0) 0
-    (by decide))
-  have sq : CommSq (hornOneZeroIso.inv ≫ e) Λ[1, 0].ι π b := ⟨by
-    rw [← cancel_epi hornOneZeroIso.hom, Category.assoc, Iso.hom_inv_id_assoc,
-      reassoc_of% hornOneZeroIso_hom_ι, hb]⟩
-  refine ⟨sq.lift, ?_, sq.fac_right⟩
-  rw [← hornOneZeroIso_hom_ι, Category.assoc, sq.fac_left, Iso.hom_inv_id_assoc]
+    ∃ l : Δ[1] ⟶ E, stdSimplex.δ 1 ≫ l = e ∧ l ≫ π = b :=
+  have := leftAnodyneExtensions_initialEndpoint _ hπ
+  have sq : CommSq e (stdSimplex.δ 1) π b := ⟨hb.symm⟩
+  ⟨sq.lift, sq.fac_left, sq.fac_right⟩
 
 /-- A left fibration fills a horn `Λ[2, 0]` over a `2`-simplex of the base. -/
 private theorem exists_hornTwoZero_lift {E B : SSet.{u}} {π : E ⟶ B} (hπ : leftFibrations π)
@@ -179,32 +159,6 @@ private theorem exists_hornTwoZero_lift {E B : SSet.{u}} {π : E ⟶ B} (hπ : l
     exact hp.inl_desc _ _ _
   · rw [← horn.ι_ι 0 1 (by decide), Category.assoc, sq.fac_left]
     exact hp.inr_desc _ _ _
-
-private theorem δ_one_δ_zero :
-    stdSimplex.δ (1 : Fin 2) ≫ stdSimplex.δ (0 : Fin 3) =
-      stdSimplex.{u}.δ (0 : Fin 2) ≫ stdSimplex.δ (2 : Fin 3) := by
-  change stdSimplex.map _ ≫ stdSimplex.map _ = stdSimplex.map _ ≫ stdSimplex.map _
-  rw [← Functor.map_comp, ← Functor.map_comp]
-  congr 1
-  ext i
-  fin_cases i
-  rfl
-
-private theorem δ_zero_δ_zero :
-    stdSimplex.δ (0 : Fin 2) ≫ stdSimplex.δ (0 : Fin 3) =
-      stdSimplex.{u}.δ (0 : Fin 2) ≫ stdSimplex.δ (1 : Fin 3) := by
-  change stdSimplex.map _ ≫ stdSimplex.map _ = stdSimplex.map _ ≫ stdSimplex.map _
-  rw [← Functor.map_comp, ← Functor.map_comp]
-  congr 1
-
-private theorem δ_σ_one (j : Fin 3) (hj : j = 1 ∨ j = 2) :
-    stdSimplex.δ j ≫ stdSimplex.map (SimplexCategory.σ (1 : Fin 2)) = 𝟙 (Δ[1] : SSet.{u}) := by
-  rcases hj with rfl | rfl <;>
-  · change stdSimplex.map _ ≫ stdSimplex.map _ = _
-    rw [← Functor.map_comp, ← stdSimplex.map_id]
-    congr 1
-    ext i
-    fin_cases i <;> rfl
 
 /-! ### Attaching one cell -/
 
@@ -256,15 +210,17 @@ private theorem hasCones_of_isPushout {C A B : SSet.{u}} [C.Quasicategory] {n : 
   -- Compare the two edges out of `q ∘ t` over the same edge of `C`.
   obtain ⟨τ, hτ₂, hτ₁, -⟩ := exists_hornTwoZero_lift
     (leftFibrations_joinExtensionsProjection fb) E (Q ≫ T) (by rw [hE₁, reassoc_of% hQ₁])
-    (stdSimplex.map (SimplexCategory.σ 1) ≫ E ≫ πY)
-    (by rw [← Category.assoc, δ_σ_one 2 (.inr rfl), Category.id_comp])
-    (by rw [← Category.assoc, δ_σ_one 1 (.inl rfl), Category.id_comp, Category.assoc, hT, hQ])
+    (stdSimplex.σ 1 ≫ E ≫ πY) (CosimplicialObject.δ_comp_σ_succ_assoc stdSimplex (i := 1) _)
+    (by
+      rw [Category.assoc, hT, hQ]
+      exact CosimplicialObject.δ_comp_σ_self_assoc stdSimplex (i := 1) _)
   -- Move `c` so that it agrees with the moved cone on the boundary.
-  obtain ⟨Γ, -, hΓ⟩ := exists_edge_lift hI c (stdSimplex.δ 0 ≫ τ) (by
-    rw [← Category.assoc, δ_one_δ_zero, Category.assoc, hτ₂, hE₀])
+  obtain ⟨Γ, -, hΓ⟩ := exists_edge_lift hI c (stdSimplex.δ 0 ≫ τ)
+    ((CosimplicialObject.δ_comp_δ_assoc stdSimplex (i := 0) (j := 1) (by decide) τ).symm.trans
+      ((congrArg (stdSimplex.δ 0 ≫ ·) hτ₂).trans hE₀))
   have key : (stdSimplex.δ 0 ≫ Q) ≫ T = (stdSimplex.δ 0 ≫ Γ) ≫ I := by
-    simp only [Category.assoc, hΓ]
-    rw [← Category.assoc (stdSimplex.δ 0) (stdSimplex.δ 0), δ_zero_δ_zero, Category.assoc, hτ₁]
+    simp only [Category.assoc, hΓ, ← hτ₁]
+    exact (CosimplicialObject.δ_comp_δ_self_assoc stdSimplex (i := 0) τ).symm
   -- Glue the two cones.
   have hpb := isPullback_joinExtensionsRestrictTo_of_isPushout sq hfA hfσ hw hb
   let w := hpb.lift (stdSimplex.δ 0 ≫ Q) (stdSimplex.δ 0 ≫ Γ) key
@@ -306,10 +262,10 @@ private theorem boundaryMove_of_isPushout {C P : SSet.{u}} {n : ℕ}
   -- Reassociate `(∂Δⁿ ⋆ Δ⁰) ⋆ Δ⁰ ≅ ∂Δⁿ ⋆ Δ¹` to read the cone on the cone as an edge.
   let e₀ := joinStdIso.{u} 0 0
   let α := joinAssociator (∂Δ[n] : SSet.{u}) Δ[0] Δ[0]
-  have he₁ : stdSimplex.δ 1 ≫ e₀.inv = joinInl Δ[0] Δ[0] := by
-    rw [← joinPoints_inl, Category.assoc, Iso.hom_inv_id, Category.comp_id]
-  have he₀ : stdSimplex.δ 0 ≫ e₀.inv = joinInr Δ[0] Δ[0] := by
-    rw [← joinPoints_inr, Category.assoc, Iso.hom_inv_id, Category.comp_id]
+  have he₁ : stdSimplex.map (SimplexCategory.δ 1) ≫ e₀.inv = joinInl Δ[0] Δ[0] :=
+    (Iso.comp_inv_eq e₀).2 joinPoints_inl.symm
+  have he₀ : stdSimplex.map (SimplexCategory.δ 0) ≫ e₀.inv = joinInr Δ[0] Δ[0] :=
+    (Iso.comp_inv_eq e₀).2 joinPoints_inr.symm
   have hα₁ : joinFunctor.map (𝟙 _ ×ₘ joinInl Δ[0] Δ[0]) ≫ α.inv = joinInl _ Δ[0] := by
     rw [← simplicialJoinInl_comp_associator, Category.assoc, Iso.hom_inv_id, Category.comp_id]
   have hα₀ : joinFunctor.map (𝟙 _ ×ₘ joinInr Δ[0] Δ[0]) ≫ α.inv =
@@ -329,30 +285,13 @@ private theorem boundaryMove_of_isPushout {C P : SSet.{u}} {n : ℕ}
   · change joinMap (stdSimplex.map _ ≫ E) = _
     rw [joinMap_precomp, hE']
     simp only [Emap, ← Functor.map_comp_assoc, prod_comp, Category.id_comp]
-    erw [he₁]
-    rw [reassoc_of% hα₁, hva]
+    rw [he₁, reassoc_of% hα₁, hva]
   · change joinMap (stdSimplex.map _ ≫ E) = _
     rw [joinMap_precomp, hE', joinMap_restrictTo, hc']
     simp only [Emap, ← Functor.map_comp_assoc, prod_comp, Category.id_comp]
-    erw [he₀]
-    rw [reassoc_of% hα₀, ← Functor.map_comp_assoc, prod_comp, Category.id_comp, sq.w]
+    rw [he₀, reassoc_of% hα₀, ← Functor.map_comp_assoc, prod_comp, Category.id_comp, sq.w]
 
-private noncomputable def isInitial_boundaryZero : IsInitial (∂Δ[0] : SSet.{u}) := by
-  rw [boundary_zero]
-  exact Subcomplex.isInitialBot
-
-private instance isIso_joinInr_boundaryZero (X : SSet.{u}) :
-    IsIso (joinInr (∂Δ[0] : SSet.{u}) X) := by
-  let e := isInitial_boundaryZero.{u}.uniqueUpToIso initialIsInitial
-  have key : joinInr (∂Δ[0] : SSet.{u}) X ≫ joinFunctor.map (e.hom ×ₘ 𝟙 X) =
-      joinInr (⊥_ SSet.{u}) X := by
-    rw [joinInr_naturality, Category.id_comp]
-  have : IsIso (joinFunctor.map (e.hom ×ₘ 𝟙 X)) :=
-    (joinFunctor.mapIso (e.prod (Iso.refl X))).isIso_hom
-  have : IsIso (joinInr (∂Δ[0] : SSet.{u}) X ≫ joinFunctor.map (e.hom ×ₘ 𝟙 X)) := by
-    rw [key]
-    exact isIso_simplicialJoinInr_initial X
-  exact IsIso.of_isIso_comp_right _ (joinFunctor.map (e.hom ×ₘ 𝟙 X))
+attribute [local instance] isIso_simplicialJoinInr_boundary_zero
 
 /-- `∂Δ¹` is the right cone on the empty boundary `∂Δ⁰` with a vertex attached. This is the
 case missing from `suffixPointJoinBoundary_isPushout`, which starts at `∂Δ²`. -/
@@ -403,22 +342,6 @@ private theorem hasCones_boundary {C : SSet.{u}}
 
 /-! ### Induction over the cells of a finite simplicial set -/
 
-/-- The nondegenerate `d`-simplices of `K` attached at once to its `d`-skeleton, as in
-Mathlib's `relativeCellComplexOfMono`. -/
-private noncomputable def skeletalCells (K : SSet.{u}) (d : ℕ) :
-    HomotopicalAlgebra.AttachCells.{u} (fun (_ : Unit) ↦ (boundary.{u} d).ι)
-      (relativeCellComplexOfMono.r (⊥ : K.Subcomplex).ι d) where
-  ι := relativeCellComplexOfMono.Cell (⊥ : K.Subcomplex).ι d
-  π _ := ()
-  cofan₁ := _
-  cofan₂ := _
-  isColimit₁ := coproductIsCoproduct _
-  isColimit₂ := coproductIsCoproduct _
-  m := relativeCellComplexOfMono.l _ d
-  g₁ := relativeCellComplexOfMono.t _ d
-  g₂ := relativeCellComplexOfMono.b _ d
-  isPushout := relativeCellComplexOfMono.isPushout _ d
-
 /-- Attach finitely many cells of one dimension, one at a time. -/
 private theorem HasCones.of_attachCells {C X Y : SSet.{u}} [C.Quasicategory] {d : ℕ}
     (hmove : BoundaryMove C d) {f : X ⟶ Y}
@@ -449,13 +372,15 @@ private theorem hasCones_of_finite {C K : SSet.{u}} [C.Quasicategory] [K.Finite]
       have h0 : skeletonOfMono i 0 = ⊥ := by
         rw [skeletonOfMono_zero]
         exact Subfunctor.range_ι _
-      exact (h 0).of_iso ((Subcomplex.isInitialBot.uniqueUpToIso isInitial_boundaryZero).symm ≪≫
+      exact (h 0).of_iso ((Subcomplex.isInitialBot.uniqueUpToIso initialBoundaryZero).symm ≪≫
         Subcomplex.eqToIso h0.symm)
     | succ d ih =>
-      have : Finite (skeletalCells K d).ι :=
+      -- Mathlib attaches the nondegenerate `d`-simplices to the `d`-skeleton at once.
+      let c := (relativeCellComplexOfMono i).attachCells d (not_isMax d)
+      have : Finite c.ι :=
         Finite.of_injective (fun c : relativeCellComplexOfMono.Cell i d ↦ c.simplex)
           (fun _ _ ↦ relativeCellComplexOfMono.Cell.ext)
-      exact HasCones.of_attachCells (boundaryMove_of_hasCones h d) (skeletalCells K d) ih
+      exact HasCones.of_attachCells (boundaryMove_of_hasCones h d) c ih
   obtain ⟨N, _⟩ := hasDimensionLT_of_finite K
   have htop : skeletonOfMono i N = ⊤ := by
     rw [Subcomplex.eq_top_iff_of_hasDimensionLT _ N]
