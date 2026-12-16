@@ -54,6 +54,15 @@ example :
     SimplicialFunctor.IsGeometricEquivalence (coherentRealizationAdjunction.counit.app K.{u}) :=
   coherentNerveCounit_isGeometricEquivalence K
 
+-- Theorem 1.1.5.13 for `T` on the hom space from `0` to `1`, which is nonempty.
+example : cgWeakEquivalences
+    ((topologicalCoherentRealizationAdjunction.counit.app T.{u}).map
+      (vertex coherentRealization coherentRealizationObjectsIso
+        ((topologicalNerveVertexEquiv T).symm (c 0)))
+      (vertex coherentRealization coherentRealizationObjectsIso
+        ((topologicalNerveVertexEquiv T).symm (c 1)))) :=
+  topologicalCoherentRealizationCounit_weakEquivalence T (c 0) (c 1)
+
 -- Theorem 1.1.5.13 for `T` on the hom space from `1` to `0`, which is empty.
 example : cgWeakEquivalences
     ((topologicalCoherentRealizationAdjunction.counit.app T.{u}).map

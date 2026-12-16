@@ -23,14 +23,19 @@ quasicategory. The criterion
 on a hom object is a weak equivalence exactly when the map of Proposition 2.2.4.1 for the
 corresponding vertices is one. This is the reduction made at the start of HTT §2.2.4. The
 topological form uses the analogous criterion
-`topologicalCoherentRealizationCounit_weakEquivalence_iff_rightMappingComparison`. The proof of
-Proposition 2.2.4.1 itself is not the one in HTT: it follows Hebestreit, Heuts and Ruit, §6,
-together with the necklaces of Dugger and Spivak (see
+`topologicalCoherentRealizationCounit_weakEquivalence_iff_rightMappingComparison`, which first
+passes to the simplicial counit of the singular enrichment of C, the step taken at the start of
+HTT §2.2. The proof of Proposition 2.2.4.1 itself is not the one in HTT: it follows Hebestreit,
+Heuts and Ruit, §6.2, together with Dugger and Spivak, §4 (see
 `HigherToposTheory.Chapter4.NecklaceNormalForm`).
 
-The nerve functors are those of the Book: the coherent nerve of a `SmallSimplicialCategory.{u}`
-and the topological nerve of a `TopologicalCategory.{u, u}`. In both cases objects and hom
-simplices or points lie in one universe `u`.
+Both counits come from adjunctions whose left adjoints keep objects and homs in the universe of
+the simplicial set. In `coherentRealizationAdjunction` the left adjoint is
+`coherentRealization : SSet.{u} ⥤ SmallSimplicialCategory.{u}`, and in
+`topologicalCoherentRealizationAdjunction` it is
+`topologicalCoherentRealization : SSet.{u} ⥤ TopologicalCategory.{u, u}`. The topological nerve
+alone accepts every `TopologicalCategory.{u, v}`, but the counit, and with it every statement
+below, exists only when objects and hom simplices or points lie in one universe `u`.
 
 As a consequence, final and initial objects (Definition 1.2.12.1 and Remark 1.2.12.6) do not
 change when one passes from a locally Kan simplicial category to its coherent nerve, or from a
@@ -70,13 +75,6 @@ local notation "vertexOf" =>
     (coherentRealizationObjectsIso :
       coherentRealization ⋙ RightMappingComparison.objects ≅ RightMappingComparison.vertices)
 
-/-- Every object of the coherent realization of a simplicial set is a vertex. This repeats the
-private lemma of the same name in `HigherToposTheory.Chapter1.EnrichedFinality`. -/
-private theorem vertex_surjective (X : SSet.{u}) :
-    Function.Surjective (vertex coherentRealization coherentRealizationObjectsIso (X := X)) :=
-  fun a ↦ ⟨coherentRealizationObjectsIso.hom.app X a,
-    ConcreteCategory.congr_hom (coherentRealizationObjectsIso.hom_inv_id_app X) a⟩
-
 /-! ### Simplicial categories -/
 
 section Simplicial
@@ -110,8 +108,8 @@ theorem coherentNerveCounit_isGeometricEquivalence :
   rw [SimplicialFunctor.IsGeometricEquivalence, SimplicialFunctor.isGeometricEquivalence_iff,
     SimplicialFunctor.isFullyFaithful_iff toSimplicialGeometricHomotopyCategory]
   refine ⟨fun a b ↦ ?_, ⟨fun c ↦ ?_⟩⟩
-  · obtain ⟨x, rfl⟩ := vertex_surjective _ a
-    obtain ⟨y, rfl⟩ := vertex_surjective _ b
+  · obtain ⟨x, rfl⟩ := coherentRealization_vertex_surjective _ a
+    obtain ⟨y, rfl⟩ := coherentRealization_vertex_surjective _ b
     exact Localization.inverts toSimplicialGeometricHomotopyCategory
       simplicialGeometricWeakEquivalences _
       (coherentNerveCounit_geometricWeakEquivalence_vertex C x y)
@@ -173,8 +171,8 @@ theorem topologicalCoherentRealizationCounit_isGeometricEquivalence :
       (geometricHomotopyFunctor (topologicalCoherentRealizationAdjunction.counit.app C)) := by
   rw [TopologicalCategory.isGeometricEquivalence_iff, TopologicalCategory.isFullyFaithful_iff]
   refine ⟨fun a b ↦ ?_, ⟨fun c ↦ ?_⟩⟩
-  · obtain ⟨x, rfl⟩ := vertex_surjective _ a
-    obtain ⟨y, rfl⟩ := vertex_surjective _ b
+  · obtain ⟨x, rfl⟩ := coherentRealization_vertex_surjective _ a
+    obtain ⟨y, rfl⟩ := coherentRealization_vertex_surjective _ b
     obtain ⟨X, rfl⟩ := (topologicalNerveVertexEquiv C).symm.surjective x
     obtain ⟨Y, rfl⟩ := (topologicalNerveVertexEquiv C).symm.surjective y
     exact Localization.inverts toGeometricHomotopyCategory cgWeakEquivalences _
