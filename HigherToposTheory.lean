@@ -227,6 +227,7 @@ public import HigherToposTheory.Chapter4.NecklaceRightMapping
 public import HigherToposTheory.Chapter4.NecklaceReplacement
 public import HigherToposTheory.Chapter4.LastVertexMap
 public import HigherToposTheory.Chapter4.GrothendieckSimplices
+public import HigherToposTheory.Chapter4.RightMappingLeftColumn
 public import HigherToposTheory.Chapter5.Filtered
 public import HigherToposTheory.Chapter5.RightExact
 public import HigherToposTheory.Chapter5.Presheaves
