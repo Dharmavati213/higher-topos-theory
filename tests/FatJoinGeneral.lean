@@ -7,13 +7,15 @@ HTT Corollary 4.2.1.3 (hub issue #2017). Run with
 
 * Neither factor need be a standard simplex: `∂Δ¹ ⋄ Λ²₁ ⟶ ∂Δ¹ ⋆ Δ²` is a categorical equivalence,
   by the comparison at `(∂Δ¹, Λ²₁)` and Corollary 4.2.1.3 at the inner horn inclusion.
-* With an empty factor the comparison is an isomorphism.
+* The comparison lies over `Δ¹`: at `Δ⁰ ⋄ Δ⁰` this sends the cylinder edge to the nondegenerate
+  edge of `Δ⁰ ⋆ Δ⁰ ≅ Δ¹`.
+* The boundary `∂Δ⁰` is empty, so the comparison with it on either side is an isomorphism.
 * The fat join with `Δ¹` sends the pushout `Λ²₁ = Δ¹ ⨿_{Δ⁰} Δ¹` to a pushout, on either side.
 * Fat joins of boundary and horn inclusions are monomorphisms, by instance search.
-* The hypotheses of the induction principle hold for the comparison with `Δ¹` fixed on the right.
 -/
 
 open CategoryTheory Limits MonoidalCategory SSet HigherToposTheory
+open CartesianMonoidalCategory (lift)
 open scoped Simplicial CategoryTheory.Prod
 
 universe u
@@ -40,12 +42,34 @@ example : SimplicialMap.IsCategoricalEquivalence
   isCategoricalEquivalence_simplicialJoin_map categoricalEquivalences_horn_ι
     (categoricalEquivalences.id_mem _)
 
--- With an empty factor the comparison is an isomorphism.
-example : IsIso (fatJoinComparison (⊥_ SSet.{u}) Δ[1]) :=
-  isIso_fatJoinComparison_of_isInitial_left (initialIsInitial (C := SSet.{u})) _
+-- The comparison lies over `Δ¹`. At `Δ⁰ ⋄ Δ⁰` the projection to `Δ⁰ ⋆ Δ⁰` is the identity, so
+-- the comparison sends the cylinder edge to the nondegenerate edge of `Δ⁰ ⋆ Δ⁰ ≅ Δ¹`.
+example : lift (lift (stdSimplex.isTerminalObj₀.from _) (stdSimplex.isTerminalObj₀.from _))
+      (𝟙 (Δ[1] : SSet.{u})) ≫ fatJoinCylinder Δ[0] Δ[0] ≫ fatJoinComparison Δ[0] Δ[0] ≫
+      (LeanFormalizations.Quasicategories.simplicialJoinStdIso 0 0).hom = 𝟙 Δ[1] := by
+  have hid : simplicialJoinBifunctor.{u}.map (stdSimplex.isTerminalObj₀.from (Δ[0] : SSet.{u}) ×ₘ
+      stdSimplex.isTerminalObj₀.from (Δ[0] : SSet.{u})) = 𝟙 _ := by
+    rw [show stdSimplex.isTerminalObj₀.from (Δ[0] : SSet.{u}) = 𝟙 _ from
+      stdSimplex.isTerminalObj₀.hom_ext _ _]
+    exact simplicialJoinBifunctor.map_id _
+  let e := (LeanFormalizations.Quasicategories.simplicialJoinStdIso.{u} 0 0).hom
+  have h : fatJoinComparison Δ[0] Δ[0] ≫ e = fatJoinProjection Δ[0] Δ[0] :=
+    (congrArg (fatJoinComparison Δ[0] Δ[0] ≫ ·) (Category.id_comp e).symm).trans
+      ((congrArg (fatJoinComparison Δ[0] Δ[0] ≫ · ≫ e) hid).symm.trans
+        (fatJoinComparison_comp_projection Δ[0] Δ[0]))
+  rw [h, fatJoinCylinder_projection, CartesianMonoidalCategory.lift_snd]
 
-example : IsIso (fatJoinComparison (Δ[1] : SSet.{u}) (⊥_ SSet.{u})) :=
-  isIso_fatJoinComparison_of_isInitial_right (initialIsInitial (C := SSet.{u})) _
+/-- The boundary `∂Δ⁰` has no simplices. -/
+def boundaryZeroIsInitial : IsInitial (∂Δ[0] : SSet.{u}) := by
+  rw [boundary_zero]
+  exact Subcomplex.isInitialBot
+
+-- With the empty `∂Δ⁰` as either factor the comparison is an isomorphism.
+example : IsIso (fatJoinComparison (∂Δ[0] : SSet.{u}) Λ[2, 1]) :=
+  isIso_fatJoinComparison_of_isInitial_left boundaryZeroIsInitial _
+
+example : IsIso (fatJoinComparison (Λ[2, 1] : SSet.{u}) ∂Δ[0]) :=
+  isIso_fatJoinComparison_of_isInitial_right boundaryZeroIsInitial _
 
 -- `Λ²₁` is glued from two edges at the vertex `1`; the fat join with `Δ¹` keeps the pushout.
 example : IsPushout (fatJoin.map (stdSimplex.{u}.δ (0 : Fin 2)) (𝟙 (Δ[1] : SSet.{u})))
@@ -62,19 +86,6 @@ example : IsPushout (fatJoin.map (𝟙 (Δ[1] : SSet.{u})) (stdSimplex.{u}.δ (0
 example : Mono (fatJoin.map (boundary.{u} 1).ι (boundary.{u} 2).ι) := inferInstance
 
 example : Mono (fatJoin.map (horn.{u} 2 1).ι (𝟙 (Δ[0] : SSet.{u}))) := inferInstance
-
--- The hypotheses of the induction principle hold for the comparison with `Δ¹` fixed on the right.
-example (X : SSet.{u}) : categoricalEquivalences (fatJoinComparison X Δ[1]) :=
-  let := simplicialJoinFixedRight_preservesConnectedColimits WalkingSpan (Δ[1] : SSet.{u})
-  let := simplicialJoinFixedRight_preservesConnectedColimits ℕ (Δ[1] : SSet.{u})
-  let (I : Type u) :=
-    simplicialJoinFixedRight_preservesConnectedColimits (WidePushoutShape I) (Δ[1] : SSet.{u})
-  categoricalEquivalences_app_of_stdSimplex (fatJoinComparisonFixedRight Δ[1])
-    (fun k ↦ mono_fatJoin_map (boundary.{u} k).ι (𝟙 _))
-    (fun k ↦ LeanFormalizations.Quasicategories.simplicialJoin_map_mono (boundary.{u} k).ι (𝟙 _))
-    (fun _ hE ↦ have := isIso_fatJoinComparison_of_isInitial_left hE Δ[1]
-      MorphismProperty.of_isIso _ (fatJoinComparison _ _))
-    (fun m ↦ categoricalEquivalences_fatJoinComparison_stdSimplex m 1) X
 
 end
 

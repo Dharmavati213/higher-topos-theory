@@ -17,11 +17,11 @@ See LICENSES/lean-formalizations-Apache-2.0.txt.
 module
 
 public import HigherToposTheory.Chapter4.FatJoinSimplices
+import HigherToposTheory.Chapter1.SimplicialJoinMonomorphisms
 import HigherToposTheory.Chapter4.RightMappingComparisonConsequences
 import LeanFormalizations.Quasicategories.CategoricalEquivalenceCoproducts
 import LeanFormalizations.Quasicategories.CategoricalEquivalenceSequential
 import LeanFormalizations.Quasicategories.CategoricalPushoutSpanEquivalences
-import LeanFormalizations.Quasicategories.SimplicialJoinMonomorphisms
 import Mathlib.AlgebraicTopology.SimplicialSet.Monomorphisms
 import Mathlib.AlgebraicTopology.SimplicialSet.Skeleton
 import Mathlib.CategoryTheory.Limits.Connected
@@ -565,7 +565,7 @@ theorem categoricalEquivalences_fatJoinComparison (X Y : SSet.{u}) :
       (Δ[n] : SSet.{u})
     exact categoricalEquivalences_app_of_stdSimplex (fatJoinComparisonFixedRight Δ[n])
       (fun k ↦ mono_fatJoin_map ∂Δ[k].ι (𝟙 _))
-      (fun k ↦ LeanFormalizations.Quasicategories.simplicialJoin_map_mono ∂Δ[k].ι (𝟙 _))
+      (fun k ↦ simplicialJoin_map_mono ∂Δ[k].ι (𝟙 _))
       (fun _ hE ↦ have := isIso_fatJoinComparison_of_isInitial_left hE Δ[n]
         MorphismProperty.of_isIso _ (fatJoinComparison _ _))
       (fun m ↦ categoricalEquivalences_fatJoinComparison_stdSimplex m n) X
@@ -574,7 +574,7 @@ theorem categoricalEquivalences_fatJoinComparison (X Y : SSet.{u}) :
   let (I : Type u) := simplicialJoinFixedLeft_preservesConnectedColimits (WidePushoutShape I) X
   exact categoricalEquivalences_app_of_stdSimplex (fatJoinComparisonFixedLeft X)
     (fun k ↦ mono_fatJoin_map (𝟙 _) ∂Δ[k].ι)
-    (fun k ↦ LeanFormalizations.Quasicategories.simplicialJoin_map_mono (𝟙 _) ∂Δ[k].ι)
+    (fun k ↦ simplicialJoin_map_mono (𝟙 _) ∂Δ[k].ι)
     (fun _ hE ↦ have := isIso_fatJoinComparison_of_isInitial_right hE X
       MorphismProperty.of_isIso _ (fatJoinComparison _ _))
     (fun n ↦ hR n X) Y
