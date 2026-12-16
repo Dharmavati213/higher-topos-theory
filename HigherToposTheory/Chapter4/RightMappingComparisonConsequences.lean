@@ -20,7 +20,8 @@ applying it to `necklaceStrictFibersContractible`. It is unit U6 of the plan on 
 The proof of Proposition 2.2.4.1 is a **non-source route**: Hebestreit, Heuts and Ruit,
 *A short proof of the straightening theorem* (arXiv:2111.00069), §6.2 and their Theorem 6.5,
 with the necklaces of Dugger and Spivak, *Rigidification of quasi-categories* (arXiv:0910.0814),
-§4. HTT derives the proposition from Proposition 2.2.3.15 instead.
+§4. HTT's proof via Proposition 2.2.3.15 (resting on Proposition 2.2.3.11 and
+Corollary 2.2.3.12) is not formalized.
 
 ## What is proved, and the scope of each statement
 
@@ -28,11 +29,15 @@ with the necklaces of Dugger and Spivak, *Rigidification of quasi-categories* (a
   form "for every quasicategory and every pair of vertices", which several earlier hypotheses
   take. It is written `H` in Book PR #247.
 * `simplicialGeometricWeakEquivalences_fiberToStraightening_sliceProjection`: the first factor
-  `f′` of the shared factorization `f = f″ ∘ f′` of the printed map. This is Proposition 2.2.3.15
-  for **one** right fibration only, the shared slice projection `S_{/t} → S` of a quasicategory
-  at a vertex `s`. It is deduced from Proposition 2.2.4.1, the reverse of the order in HTT.
-  Proposition 2.2.3.15 for an arbitrary right fibration over an arbitrary simplicial set is not
-  proved here (hub issue #1791).
+  `f′`, for a quasicategory `S` with vertices `s` and `t`. The printed map
+  `rightMappingComparison s t` is the Q-realization of the isomorphism `rightMappingSpaceIso s t`
+  followed by the shared composite `f″ ∘ f′`. Here `f′` is the shared form of the map `φ` of
+  Proposition 2.2.3.15 (`Straightening.fiberToStraightening`) for the shared slice projection
+  `S_{/t} → S` at `s`. The statement is deduced from Proposition 2.2.4.1, the reverse of the
+  order in HTT. It covers **one** right fibration only, and only the *shared* form of `φ`, which
+  has not yet been compared with the Book's `coherentFirstFiberComparison`. So the 2.2.3.15
+  ledger row stays `planned`. Proposition 2.2.3.15 for an arbitrary right fibration over an
+  arbitrary simplicial set is not proved here (hub issue #1791).
 * HTT Corollary 1.2.12.5 at both printed scopes. `SimplicialMap.isHFinal_of_isFinal`: a strongly
   final vertex of an arbitrary simplicial set is final in the sense of Definition 1.2.12.1.
   `SimplicialMap.isHFinal_iff_isFinal`: for a quasicategory the converse holds as well.
@@ -41,13 +46,14 @@ with the necklaces of Dugger and Spivak, *Rigidification of quasi-categories* (a
   that the right mapping spaces out of such a vertex lift against all boundary inclusions
   (`LeanFormalizations.Quasicategories.rightMappingSpace_terminal_rlp_of_isInitial`).
   Proposition 2.2.2.7 and Proposition 2.2.4.1 then carry the contractibility to the coherent
-  Homs. Only this half of the dual of Corollary 1.2.12.5 is proved.
+  Homs. This is the dual of the *first* assertion of Corollary 1.2.12.5, for quasicategories.
+  That dual for an arbitrary simplicial set and the dual of the converse are not proved.
 * HTT Example 1.2.12.7 for every small category, final and initial halves:
-  `SimplicialMap.isHFinal_nerve_iff_nonempty_isTerminal_of_category` and
-  `SimplicialMap.isHInitial_nerve_iff_nonempty_isInitial_of_category`. The unsuffixed names are
-  the earlier statements for partial orders, which do not use Proposition 2.2.4.1. In both
-  halves the implication from the Definition 1.2.12.1 notion to the ordinary one goes through the
-  homotopy category of the nerve. For the converse, a terminal (initial) object is strongly final
+  `SimplicialMap.isHFinal_nerve_iff_nonempty_isTerminal'` and
+  `SimplicialMap.isHInitial_nerve_iff_nonempty_isInitial'`. The unprimed names are the earlier
+  statements for partial orders, which do not use Proposition 2.2.4.1. In both halves the
+  implication from the Definition 1.2.12.1 notion to the ordinary one goes through the homotopy
+  category of the nerve. For the converse, a terminal (initial) object is strongly final
   (strongly initial) in the nerve, which is a quasicategory.
 * `SimplicialMap.IsCategoricalEquivalence.of_categoricalEquivalences`: every map in the shared
   `SSet.categoricalEquivalences` is a categorical equivalence in the sense of HTT Definition
@@ -82,9 +88,13 @@ theorem forall_simplicialGeometricWeakEquivalences_rightMappingComparison :
 /-- **The first factor `f′` of HTT Proposition 2.2.4.1 is a weak homotopy equivalence.** For a
 quasicategory `S` with vertices `s` and `t`, the shared comparison
 `Straightening.fiberToStraightening` for the shared slice projection `S_{/t} → S` at `s` is a weak
-homotopy equivalence. This is HTT Proposition 2.2.3.15 for that right fibration only. It follows
-from Proposition 2.2.4.1, since the second factor `f″` is a weak homotopy equivalence
-(`simplicialGeometricWeakEquivalences_rightMappingComparison_iff`). -/
+homotopy equivalence. The printed map `f` of Proposition 2.2.4.1 is the Q-realization of
+`rightMappingSpaceIso s t` followed by `f″ ∘ f′`, and the second factor `f″` is a weak homotopy
+equivalence, so this follows from Proposition 2.2.4.1
+(`simplicialGeometricWeakEquivalences_rightMappingComparison_iff`). It is HTT
+Proposition 2.2.3.15 for that right fibration only, and for the shared form of the map `φ`. That
+form has not yet been compared with the Book's `coherentFirstFiberComparison`, so the 2.2.3.15
+ledger row stays `planned`. -/
 theorem simplicialGeometricWeakEquivalences_fiberToStraightening_sliceProjection {S : SSet.{u}}
     [S.Quasicategory] (s t : S _⦋0⦌) :
     simplicialGeometricWeakEquivalences (Quasicategories.Straightening.fiberToStraightening
@@ -107,10 +117,11 @@ theorem isHFinal_of_isFinal {C : SSet.{u}} {y : C _⦋0⦌} (hy : IsFinal C y) :
     SimplicialMap.IsHFinal y :=
   necklaceStrictFibersContractible.isHFinal_of_isFinal hy
 
-/-- **A strongly initial vertex of a quasicategory is H-initial** (one half of the dual of HTT
-Corollary 1.2.12.5, Remark 1.2.12.6). The shared right mapping spaces out of a strongly initial
-vertex have terminal maps that lift against all boundary inclusions. By Proposition 2.2.2.7 and
-Proposition 2.2.4.1 the coherent Homs out of the vertex are then weakly contractible. -/
+/-- **A strongly initial vertex of a quasicategory is H-initial.** This is the dual of the *first*
+assertion of HTT Corollary 1.2.12.5 (Remark 1.2.12.6), for quasicategories. The shared right
+mapping spaces out of a strongly initial vertex have terminal maps that lift against all boundary
+inclusions. By Proposition 2.2.2.7 and Proposition 2.2.4.1 the coherent Homs out of the vertex
+are then weakly contractible. -/
 theorem isHInitial_of_isInitial {S : SSet.{u}} [S.Quasicategory] {x : S _⦋0⦌}
     (hx : Quasicategories.IsInitial S x) : SimplicialMap.IsHInitial x := by
   refine isHInitial_of_weakEquivalence fun y ↦ ⟨stdSimplex.isTerminalObj₀.from _, ?_⟩
@@ -135,7 +146,7 @@ variable {C : Type u} [Category.{u} C]
 /-- **HTT Example 1.2.12.7, final objects.** An object of a small category is final in its
 nerve in the sense of Definition 1.2.12.1 exactly when it is terminal. For partial orders this
 is `SimplicialMap.isHFinal_nerve_iff_nonempty_isTerminal`, proved without Proposition 2.2.4.1. -/
-theorem isHFinal_nerve_iff_nonempty_isTerminal_of_category (X : C) :
+theorem isHFinal_nerve_iff_nonempty_isTerminal' (X : C) :
     SimplicialMap.IsHFinal (X := nerve C) (nerveEquiv.symm X) ↔ Nonempty (IsTerminal X) :=
   necklaceStrictFibersContractible.isHFinal_nerve_iff_nonempty_isTerminal X
 
@@ -144,7 +155,7 @@ nerve in the sense dual to Definition 1.2.12.1 exactly when it is initial. An in
 strongly initial in the nerve, hence H-initial by `isHInitial_of_isInitial`. For partial orders
 this is `SimplicialMap.isHInitial_nerve_iff_nonempty_isInitial`, proved without
 Proposition 2.2.4.1. -/
-theorem isHInitial_nerve_iff_nonempty_isInitial_of_category (X : C) :
+theorem isHInitial_nerve_iff_nonempty_isInitial' (X : C) :
     SimplicialMap.IsHInitial (X := nerve C) (nerveEquiv.symm X) ↔ Nonempty (IsInitial X) :=
   ⟨IsHInitial.nonempty_isInitial_nerve,
     fun h ↦ isHInitial_of_isInitial ((isInitial_nerve_iff_nonempty_isInitial X).2 h)⟩

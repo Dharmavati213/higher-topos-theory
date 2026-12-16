@@ -42,11 +42,12 @@ simplicial sets of cocones and cones, and with the trivial Kan fibration form of
 Definition 1.2.12.3 for the point slices of `C_{p/}` and `C_{/p}`.
 
 The source calls such a vertex an initial object, and a limit a final object in the sense of
-Definition 1.2.12.1. To agree with the source for an ∞-category, the limit half needs
-Corollary 1.2.12.5, which identifies final objects with strongly final ones and is proved only
-conditionally. The colimit half needs the dual of Corollary 1.2.12.5 (Remark 1.2.12.6), which
-the 1.2.12.6 ledger row records as open. The definitions here use the strong notion, which
-Definition 1.2.12.3 takes from Joyal, to whom the source also credits Definition 1.2.13.4.
+Definition 1.2.12.1. For an ∞-category the limit half agrees with the source through
+Corollary 1.2.12.5, which identifies final objects with strongly final ones and is proved
+(`SimplicialMap.isHFinal_iff_isFinal`). The colimit half needs the dual of Corollary 1.2.12.5
+(Remark 1.2.12.6), which the 1.2.12.6 ledger row records as only partly proved. The definitions
+here use the strong notion, which Definition 1.2.12.3 takes from Joyal, to whom the source also
+credits Definition 1.2.13.4.
 
 The names avoid `IsColimit` and `IsLimit`. Those short names would be ambiguous with Mathlib's
 `CategoryTheory.Limits.IsColimit` and `CategoryTheory.Limits.IsLimit` wherever both

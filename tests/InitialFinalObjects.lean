@@ -98,7 +98,9 @@ example : ¬ SimplicialMap.IsHFinal (X := nerve WalkingParallelPair)
 
 -- Adding a final object to the walking parallel pair gives a strongly final vertex of a
 -- nerve that is not the nerve of a poset. It is H-final once Proposition 2.2.4.1 holds at
--- the pairs (Y, X), or only its first factor `f′` does. Both premises are still open.
+-- the pairs (Y, X), or only its first factor `f′` does. Both premises are proved in
+-- `HigherToposTheory.Chapter4.RightMappingComparisonConsequences`, which also states the
+-- unconditional `SimplicialMap.isHFinal_nerve_iff_nonempty_isTerminal'`.
 example : IsFinal (nerve (WithTerminal WalkingParallelPair)) (nerveEquiv.symm .star) :=
   (isFinal_nerve_iff_nonempty_isTerminal _).2 ⟨WithTerminal.starTerminal⟩
 

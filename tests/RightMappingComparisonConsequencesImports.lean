@@ -47,11 +47,11 @@ example {S : SSet.{u}} [S.Quasicategory] {x : S _⦋0⦌}
 
 example {C : Type u} [Category.{u} C] (X : C) :
     SimplicialMap.IsHFinal (X := nerve C) (nerveEquiv.symm X) ↔ Nonempty (IsTerminal X) :=
-  SimplicialMap.isHFinal_nerve_iff_nonempty_isTerminal_of_category X
+  SimplicialMap.isHFinal_nerve_iff_nonempty_isTerminal' X
 
 example {C : Type u} [Category.{u} C] (X : C) :
     SimplicialMap.IsHInitial (X := nerve C) (nerveEquiv.symm X) ↔ Nonempty (IsInitial X) :=
-  SimplicialMap.isHInitial_nerve_iff_nonempty_isInitial_of_category X
+  SimplicialMap.isHInitial_nerve_iff_nonempty_isInitial' X
 
 example {X Y : SSet.{u}} (f : X ⟶ Y) (hf : categoricalEquivalences f) :
     SimplicialMap.IsCategoricalEquivalence f :=
@@ -75,8 +75,8 @@ end RightMappingComparisonConsequencesImportTests
 #print axioms SimplicialMap.isHFinal_of_isFinal
 #print axioms SimplicialMap.isHFinal_iff_isFinal
 -- HTT Example 1.2.12.7.
-#print axioms SimplicialMap.isHFinal_nerve_iff_nonempty_isTerminal_of_category
-#print axioms SimplicialMap.isHInitial_nerve_iff_nonempty_isInitial_of_category
+#print axioms SimplicialMap.isHFinal_nerve_iff_nonempty_isTerminal'
+#print axioms SimplicialMap.isHInitial_nerve_iff_nonempty_isInitial'
 #print axioms SimplicialMap.isHInitial_of_isInitial
 -- Partial evidence for HTT Propositions 2.2.3.15 and 2.2.5.8 and Theorem 2.2.5.1.
 #print axioms simplicialGeometricWeakEquivalences_fiberToStraightening_sliceProjection

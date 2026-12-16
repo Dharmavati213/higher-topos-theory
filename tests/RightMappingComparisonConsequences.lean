@@ -55,11 +55,11 @@ example {S : SSet.{u}} [S.Quasicategory] {x : S _⦋0⦌}
 
 example {C : Type u} [Category.{u} C] (X : C) :
     SimplicialMap.IsHFinal (X := nerve C) (nerveEquiv.symm X) ↔ Nonempty (IsTerminal X) :=
-  SimplicialMap.isHFinal_nerve_iff_nonempty_isTerminal_of_category X
+  SimplicialMap.isHFinal_nerve_iff_nonempty_isTerminal' X
 
 example {C : Type u} [Category.{u} C] (X : C) :
     SimplicialMap.IsHInitial (X := nerve C) (nerveEquiv.symm X) ↔ Nonempty (IsInitial X) :=
-  SimplicialMap.isHInitial_nerve_iff_nonempty_isInitial_of_category X
+  SimplicialMap.isHInitial_nerve_iff_nonempty_isInitial' X
 
 example {X Y : SSet.{u}} (f : X ⟶ Y) (hf : categoricalEquivalences f) :
     SimplicialMap.IsCategoricalEquivalence f :=
@@ -74,19 +74,19 @@ example {X Y : SSet.{u}} {p : X ⟶ Y} (hp : (MorphismProperty.monomorphisms SSe
 -- A terminal object adjoined to the walking parallel pair is final in the nerve.
 example : SimplicialMap.IsHFinal (X := nerve (WithTerminal WalkingParallelPair))
     (nerveEquiv.symm WithTerminal.star) :=
-  (SimplicialMap.isHFinal_nerve_iff_nonempty_isTerminal_of_category _).2
+  (SimplicialMap.isHFinal_nerve_iff_nonempty_isTerminal' _).2
     ⟨WithTerminal.starTerminal⟩
 
 -- An initial object adjoined to the walking parallel pair is initial in the nerve.
 example : SimplicialMap.IsHInitial (X := nerve (WithInitial WalkingParallelPair))
     (nerveEquiv.symm WithInitial.star) :=
-  (SimplicialMap.isHInitial_nerve_iff_nonempty_isInitial_of_category _).2
+  (SimplicialMap.isHInitial_nerve_iff_nonempty_isInitial' _).2
     ⟨WithInitial.starInitial⟩
 
 -- The target of the two parallel arrows is not final in the nerve.
 example : ¬ SimplicialMap.IsHFinal (X := nerve WalkingParallelPair)
     (nerveEquiv.symm WalkingParallelPair.one) := by
-  rw [SimplicialMap.isHFinal_nerve_iff_nonempty_isTerminal_of_category]
+  rw [SimplicialMap.isHFinal_nerve_iff_nonempty_isTerminal']
   rintro ⟨h⟩
   have := h.hom_ext (WalkingParallelPairHom.left : WalkingParallelPair.zero ⟶ _)
     WalkingParallelPairHom.right
@@ -95,7 +95,7 @@ example : ¬ SimplicialMap.IsHFinal (X := nerve WalkingParallelPair)
 -- The source of the two parallel arrows is not initial in the nerve.
 example : ¬ SimplicialMap.IsHInitial (X := nerve WalkingParallelPair)
     (nerveEquiv.symm WalkingParallelPair.zero) := by
-  rw [SimplicialMap.isHInitial_nerve_iff_nonempty_isInitial_of_category]
+  rw [SimplicialMap.isHInitial_nerve_iff_nonempty_isInitial']
   rintro ⟨h⟩
   have := h.hom_ext (WalkingParallelPairHom.left : _ ⟶ WalkingParallelPair.one)
     WalkingParallelPairHom.right

@@ -20,10 +20,11 @@ boundary-filling argument needs no horn fillers, so the statements hold for
 every simplicial set.
 
 Proposition 1.2.12.9 refers to finality in the homotopy category
-(Definition 1.2.12.1). Corollary 1.2.12.5 identifies it with strong finality
-for ∞-categories. That corollary is not yet formalized and its converse
-depends on Proposition 2.2.4.1, so these statements do not yet cover the
-source predicate.
+(Definition 1.2.12.1). In a quasicategory that notion agrees with strong
+finality by Corollary 1.2.12.5, which is proved
+(`SimplicialMap.isHFinal_iff_isFinal`). These statements have not yet been
+restated for the full subcategory spanned by the H-final vertices, so they do
+not yet cover the source predicate.
 -/
 
 public section
