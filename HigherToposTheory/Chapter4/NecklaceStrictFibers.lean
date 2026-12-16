@@ -68,9 +68,6 @@ of the proof of Dugger–Spivak Proposition 4.10.
 * Several proofs use `Eq.trans` with explicit terms instead of `rw`. As in unit D2, the coherent
   homs of necklaces agree with `realizedHomFunctor.obj` only after unfolding definitions, and
   `rw` then produces terms that are not type correct at reducible transparency.
-* `FlaggedNecklace.ofNerveSimplex` reads a flag off an `r`-simplex of the nerve of joint sets.
-  Unit F1 may later export the same surjectivity of `toNerve`; the two can then be
-  consolidated.
 * `isConnected_comparisonFiber_of_isColimit` is generic in the diagram. It belongs with unit B
   and is a candidate for `HigherToposTheory.Chapter4.GrothendieckSimplices` (hub issue #1898).
 -/
@@ -95,15 +92,15 @@ namespace FlaggedNecklace
 
 variable {r : ℕ}
 
-/-- The flag of an `r`-simplex of the nerve of the joint sets of `T`. -/
+/-- The flag of an `r`-simplex of the nerve of the joint sets of `T`, chosen by unit F1's
+`toNerve_surjective`. -/
 abbrev ofNerveSimplex {T : NecklaceShape.{u}} (x : (nerve (JointSets T)) _⦋r⦌) :
-    FlaggedNecklace.{u} r where
-  shape := T
-  flag := ⟨x.obj, fun _ _ h ↦ leOfHom (x.map (homOfLE h))⟩
+    FlaggedNecklace.{u} r :=
+  ⟨T, (toNerve_surjective T x).choose⟩
 
 theorem toNerve_ofNerveSimplex {T : NecklaceShape.{u}} (x : (nerve (JointSets T)) _⦋r⦌) :
     (ofNerveSimplex x).toNerve = x :=
-  nerve.ext_of_isThin (funext fun _ ↦ rfl)
+  (toNerve_surjective T x).choose_spec
 
 theorem realizedSimplex_ofNerveSimplex {T : NecklaceShape.{u}}
     (x : (nerve (JointSets T)) _⦋r⦌) :
