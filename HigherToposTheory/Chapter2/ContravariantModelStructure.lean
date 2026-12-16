@@ -1,6 +1,8 @@
 module
 
 public import HigherToposTheory.Chapter2.CovariantModelStructure
+import HigherToposTheory.Chapter2.SimplicialFactorizations
+import LeanFormalizations.Quasicategories.KanAndOneSidedFibrations
 
 /-!
 # The contravariant classes over a simplicial set
@@ -96,6 +98,13 @@ contravariant equivalence in the printed sense: its reversal is left anodyne ove
 theorem contravariantHEquivalences_of_isRightAnodyne {X Y : Over S} (f : X ⟶ Y)
     (hf : IsRightAnodyne f.left) : contravariantHEquivalences S f :=
   covariantHEquivalences_of_isLeftAnodyne _ (isLeftAnodyne_op_of_isRightAnodyne hf)
+
+/-- Right anodyne maps are monomorphisms, since they are anodyne. -/
+theorem mono_of_isRightAnodyne {A B : SSet.{u}} {f : A ⟶ B} (hf : IsRightAnodyne f) :
+    Mono f :=
+  anodyneExtensions_le_monomorphisms _
+    (LeanFormalizations.Quasicategories.rightAnodyneExtensions_le_anodyneExtensions _
+      ((isRightAnodyne_iff_rightAnodyneExtensions f).1 hf))
 
 /-- Dual of HTT Proposition 2.1.4.9 (1) (HTT Remark 2.1.4.12). Every right anodyne map over `S`
 is a contravariant cofibration and a contravariant equivalence in the printed sense. -/

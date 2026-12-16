@@ -112,9 +112,6 @@ example {X Y S : SSet.{u}} {f : X ⟶ S} {g : Y ⟶ S} (i : X ⟶ Y) (hi : i ≫
 example {A B : SSet.{u}} {f : A ⟶ B} (hf : IsLeftAnodyne f) : Mono f :=
   mono_of_isLeftAnodyne hf
 
-example {A B : SSet.{u}} {f : A ⟶ B} (hf : IsRightAnodyne f) : Mono f :=
-  mono_of_isRightAnodyne hf
-
 example {S A B : SSet.{u}} (i : A ⟶ B) {X Y : Over S} (p : X ⟶ Y)
     (h : ∀ g : B ⟶ S, HasLiftingProperty (Over.homMk i rfl : Over.mk (i ≫ g) ⟶ Over.mk g) p) :
     HasLiftingProperty i p.left :=

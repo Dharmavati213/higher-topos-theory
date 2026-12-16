@@ -13,9 +13,8 @@ public import HigherToposTheory.Chapter2.RelativeCones
 public import LeanFormalizations.Quasicategories.CategoricalEquivalences
 public import Mathlib.CategoryTheory.MorphismProperty.LiftingProperty
 import HigherToposTheory.Chapter2.JoinedAnodyneExtensions
+import HigherToposTheory.Chapter2.SimplicialFactorizations
 import LeanFormalizations.Quasicategories.KanAndOneSidedFibrations
-import Mathlib.AlgebraicTopology.SimplicialSet.AnodyneExtensions.Basic
-import Mathlib.AlgebraicTopology.SimplicialSet.Monomorphisms
 
 /-!
 # The covariant classes over a simplicial set
@@ -59,9 +58,9 @@ so the model structure of HTT Proposition 2.1.4.7 is not needed.
   (`covariantCofibrations_inf_covariantHEquivalences_of_isLeftAnodyne`).
 * A covariant fibration `p` is a left fibration on underlying simplicial sets
   (`isLeftFibration_of_covariantHFibrations`). A lifting problem for a left horn against
-  `p.left` has a simplex `σ` of `Y.left` along its bottom edge. Placing the horn inclusion over
-  `S` through `σ` followed by `Y.hom` gives a left anodyne map over `S`, and its lift in
-  `Over S` solves the original problem.
+  `p.left` has a simplex `σ` of `Y.left` as the bottom map of its square. Placing the horn
+  inclusion over `S` through `σ` followed by `Y.hom` gives a left anodyne map over `S`, and its
+  lift in `Over S` solves the original problem.
 * If the map from `X` to the terminal object `Over.mk (𝟙 S)` is a covariant fibration, then the
   structure map of `X` is a left fibration (`isLeftFibration_hom_of_covariantHFibrations`).
 -/
@@ -237,28 +236,11 @@ theorem covariantEquivalences_of_isLeftAnodyne {X Y : Over S} (f : X ⟶ Y)
 
 section Fibrations
 
-/-- Anodyne maps are monomorphisms: they are retracts of transfinite composites of cobase
-changes of coproducts of horn inclusions. -/
-private theorem mono_of_anodyneExtensions {A B : SSet.{u}} {f : A ⟶ B}
-    (hf : SSet.anodyneExtensions f) : Mono f := by
-  have h : SSet.anodyneExtensions.{u} ≤ monomorphisms SSet.{u} := by
-    rw [SSet.anodyneExtensions_eq_retracts_transfiniteCompositions, retracts_le_iff,
-      transfiniteCompositions_le_iff, pushouts_le_iff, coproducts_le_iff]
-    exact SSet.modelCategoryQuillen.J_le_monomorphisms
-  exact h _ hf
-
-/-- Left anodyne maps are monomorphisms. -/
+/-- Left anodyne maps are monomorphisms, since they are anodyne. -/
 theorem mono_of_isLeftAnodyne {A B : SSet.{u}} {f : A ⟶ B} (hf : IsLeftAnodyne f) : Mono f :=
-  mono_of_anodyneExtensions
+  anodyneExtensions_le_monomorphisms _
     (LeanFormalizations.Quasicategories.leftAnodyneExtensions_le_anodyneExtensions _
       ((isLeftAnodyne_iff_leftAnodyneExtensions f).1 hf))
-
-/-- Right anodyne maps are monomorphisms. -/
-theorem mono_of_isRightAnodyne {A B : SSet.{u}} {f : A ⟶ B} (hf : IsRightAnodyne f) :
-    Mono f :=
-  mono_of_anodyneExtensions
-    (LeanFormalizations.Quasicategories.rightAnodyneExtensions_le_anodyneExtensions _
-      ((isRightAnodyne_iff_rightAnodyneExtensions f).1 hf))
 
 /-- A map `p` over `S` lifts against a simplicial map `i : A ⟶ B` on underlying simplicial sets
 as soon as it lifts against `i` regarded as a map over `S` through each `g : B ⟶ S`. -/

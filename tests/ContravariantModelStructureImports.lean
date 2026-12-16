@@ -46,6 +46,9 @@ example {S : SSet.{u}} {X Y : Over S} (f : X ⟶ Y) (hf : IsRightAnodyne f.left)
     contravariantHEquivalences S f :=
   contravariantHEquivalences_of_isRightAnodyne f hf
 
+example {A B : SSet.{u}} {f : A ⟶ B} (hf : IsRightAnodyne f) : Mono f :=
+  mono_of_isRightAnodyne hf
+
 example {S : SSet.{u}} {X Y : Over S} (f : X ⟶ Y) (hf : IsRightAnodyne f.left) :
     (contravariantCofibrations S ⊓ contravariantHEquivalences S) f :=
   contravariantCofibrations_inf_contravariantHEquivalences_of_isRightAnodyne f hf
