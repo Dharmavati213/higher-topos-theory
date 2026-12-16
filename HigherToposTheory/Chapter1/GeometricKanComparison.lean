@@ -109,6 +109,12 @@ theorem simplicialGeometricWeakEquivalences_eq_inverseImage_isomorphisms :
   ext A B f
   exact simplicialGeometricWeakEquivalences_iff_isIso_toKanHomotopyCategory_map f
 
+/-- Weak homotopy equivalences are stable under composition with isomorphisms. -/
+instance simplicialGeometricWeakEquivalences_respectsIso :
+    simplicialGeometricWeakEquivalences.{u}.RespectsIso := by
+  rw [simplicialGeometricWeakEquivalences_eq_inverseImage_isomorphisms]
+  infer_instance
+
 /-- Kan replacement into the simplicial homotopy category of Kan complexes is a
 localization of simplicial sets at the geometric weak equivalences. -/
 instance toKanHomotopyCategory_isLocalization_simplicialGeometricWeakEquivalences :
