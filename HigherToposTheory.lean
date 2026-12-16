@@ -272,3 +272,5 @@ public import HigherToposTheory.Chapter5.FilteredHFinal
 public import HigherToposTheory.Chapter5.ConeCylinderComparison
 public import HigherToposTheory.Chapter4.InfinityColimitComparison
 public import HigherToposTheory.Chapter5.RightExactHInitial
+public import HigherToposTheory.Chapter2.PullbackCategoricalEquivalence
+public import HigherToposTheory.Chapter5.RightExactInvariance
