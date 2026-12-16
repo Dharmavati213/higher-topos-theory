@@ -55,7 +55,8 @@ source. We order the argument as follows.
     `(Δ¹)♭ ⟶ (Δ¹)♯` with itself is marked anodyne. It marks the diagonal of the square and is a
     pushout of the generator (3) (`markedAnodyne_pushoutProduct_flatToSharp_flatToSharp`). The
     source treats (C2) as a pushout of (3) directly and (D2) as a transfinite composition of
-    pushouts of (3). Neither argument uses that `K` is a Kan complex.
+    pushouts of (3). The source's argument for (D2) does not use that `K` is a Kan complex, and
+    neither does this one.
 
 The squares `Δ¹ × Δ¹` that occur are described by the vertices of their edges
 (`squareVertex`, `squareMarked`), and each step that marks more edges is a pushout of a
@@ -211,8 +212,8 @@ theorem markedAnodyne_pushoutProduct_flatToSharp_flat_map {K L : SSet.{u}} (j : 
 
 /-! ### The minimal marking and pushout-products -/
 
-/-- An edge of `K♭ × L♭` is degenerate, so every map out of `K ⊗ L` carries it to a marked
-edge. -/
+/-- A marked edge of `K♭ × L♭` is degenerate, so every map out of `K ⊗ L` carries it to a
+marked edge. -/
 theorem flat_tensor_comp_mem {K L : SSet.{u}} {P : MarkedSSet.{u}} (g : K ⊗ L ⟶ P.obj)
     {c : (Δ[1] : SSet.{u}) ⟶ K ⊗ L} (hc : c ∈ (flat.obj K ⊗ flat.obj L).marked) :
     c ≫ g ∈ P.marked := by
@@ -429,7 +430,8 @@ def squareUpper : Fin 3 →o Fin 2 × Fin 2 :=
 def squareSides (x y : Fin 2 × Fin 2) : Prop :=
   x.1 = y.1 ∨ x.2 = y.2
 
-instance : DecidableRel squareSides := fun _ _ ↦ inferInstanceAs (Decidable (_ ∨ _))
+instance decidableRelSquareSides : DecidableRel squareSides :=
+  fun _ _ ↦ inferInstanceAs (Decidable (_ ∨ _))
 
 /-- The pushout-product of `(Δ¹)♭ ⟶ (Δ¹)♯` with itself: the square in which the edges with a
 degenerate component are marked. -/
@@ -487,14 +489,14 @@ theorem markedAnodyne_pushoutProduct_flatToSharp_flatToSharp :
 def squareTerminalSides (x y : Fin 2 × Fin 2) : Prop :=
   x.2 = y.2 ∨ (x.1 = 1 ∧ y.1 = 1)
 
-instance : DecidableRel squareTerminalSides :=
+instance decidableRelSquareTerminalSides : DecidableRel squareTerminalSides :=
   fun _ _ ↦ inferInstanceAs (Decidable (_ ∨ _))
 
 /-- The marking `squareTerminalSides` together with the diagonal. -/
 def squareTerminalSidesDiagonal (x y : Fin 2 × Fin 2) : Prop :=
   squareTerminalSides x y ∨ (x = (0, 0) ∧ y = (1, 1))
 
-instance : DecidableRel squareTerminalSidesDiagonal :=
+instance decidableRelSquareTerminalSidesDiagonal : DecidableRel squareTerminalSidesDiagonal :=
   fun _ _ ↦ inferInstanceAs (Decidable (_ ∨ _))
 
 /-- An edge of `Δ¹ × Δ¹` whose first component has both vertices `1` comes from `{1} × Δ¹`. -/
