@@ -29,15 +29,20 @@ the comparison functor of this cocone, unit B's `ComparisonFiber`
 (`HigherToposTheory.Chapter4.GrothendieckSimplices`), have a weakly contractible nerve. It is
 required for all `P`, `r` and `z`.
 
-This premise is the only open input of the route. Later units of the plan are meant to
-discharge it. It is a result of Dugger and Spivak, *Rigidification of quasi-categories*
-(arXiv:0910.0814): their Proposition 4.3 together with their Proposition 4.10. Proposition 4.3
-says that `C[P](0, 1)` is the colimit of the cocone, so every strict fibre is non-empty and
-connected. Proposition 4.10 then gives that the strict fibres are contractible. Unit D2 (Hub
-issue #1923) is to show the colimit statement, following Proposition 4.3 / Corollary 4.4. Units
-F1 (Hub issue #1925) and F2 (Hub issue #1933) are to describe the strict fibres by flagged
-necklaces and their flanked representatives, following §4 of the same paper, and to conclude
-that they are weakly contractible.
+This premise is the only input of the route that this module does not prove. It is a result of
+Dugger and Spivak, *Rigidification of quasi-categories* (arXiv:0910.0814): their Proposition 4.3
+together with their Proposition 4.10. Proposition 4.3 says that `C[P](0, 1)` is the colimit of
+the cocone, so every strict fibre is non-empty and connected. Proposition 4.10 then gives that
+the strict fibres are contractible.
+
+The premise is discharged downstream by `necklaceStrictFibersContractible` in
+`HigherToposTheory.Chapter4.NecklaceNormalForm` (unit F2, Hub issue #1933). That proof uses the
+colimit statement of unit D2 (Hub issue #1923, Proposition 4.3 / Corollary 4.4) and the flagged
+necklaces and flanked representatives of unit F1 (Hub issue #1925, §4 of the same paper). It
+remains a named premise here so that this module does not have to import F2. The unconditional
+theorem is `HigherToposTheory.simplicialGeometricWeakEquivalences_rightMappingComparison`, in
+that module. The promotion of HTT Proposition 2.2.4.1 and its consumers in the ledger is unit U6
+of the plan on Hub issue #1871.
 
 ## The square
 
@@ -375,15 +380,19 @@ end Square
 
 /-! ### The strict-fibre premise for necklaces -/
 
-/-- **The canonical strict-fibre premise for necklaces (open).** For every doubly pointed
-simplicial set `P`, every `r` and every simplex `z : Δ[r] ⟶ C[P](0, 1)`, the strict fibre over
-`z` of the comparison functor of the canonical necklace cocone `shapedOverCocone necklaceShape P`
-has a weakly contractible nerve.
+/-- **The canonical strict-fibre premise for necklaces.** For every doubly pointed simplicial
+set `P`, every `r` and every simplex `z : Δ[r] ⟶ C[P](0, 1)`, the strict fibre over `z` of the
+comparison functor of the canonical necklace cocone `shapedOverCocone necklaceShape P` has a
+weakly contractible nerve.
 
-This is not proved in the Book. It is Dugger–Spivak Proposition 4.3 together with their
-Proposition 4.10: the first gives that the strict fibres are non-empty and connected, the second
-that they are contractible. It is the target of units D2 (Hub issue #1923), F1 (Hub issue #1925)
-and F2 (Hub issue #1933). Every theorem that assumes it is conditional. -/
+It is Dugger–Spivak Proposition 4.3 together with their Proposition 4.10: the first gives that
+the strict fibres are non-empty and connected, the second that they are contractible. This
+module does not prove it. It is discharged downstream by `necklaceStrictFibersContractible` in
+`HigherToposTheory.Chapter4.NecklaceNormalForm` (unit F2, Hub issue #1933), which builds on
+units D2 (Hub issue #1923) and F1 (Hub issue #1925). It remains a named premise here so that
+this module does not have to import F2. The theorems of this module that assume it are
+conditional. The unconditional form of the main one is
+`HigherToposTheory.simplicialGeometricWeakEquivalences_rightMappingComparison`. -/
 @[expose]
 def NecklaceStrictFibersContractible : Prop :=
   ∀ (P : DoublyPointedSSet.{u}) (r : ℕ) (z : (Δ[r] : SSet.{u}) ⟶ realizedHomFunctor.obj P),
@@ -460,8 +469,11 @@ theorem simplicialGeometricWeakEquivalences_shapedSimplices_zigzag (K : SSet.{u}
 /-- **The printed map of HTT Proposition 2.2.4.1 is a weak homotopy equivalence, conditional on
 the premise.** For a quasicategory `S` with vertices `s` and `t`, if
 `NecklaceStrictFibersContractible` holds, then `rightMappingComparison s t` is a weak homotopy
-equivalence. The proof is the HHR §6.2 square, a non-source route. HTT Proposition 2.2.4.1 itself
-is not proved, since the premise is open. -/
+equivalence. The proof is the HHR §6.2 square, a non-source route. The premise is discharged by
+`necklaceStrictFibersContractible` in `HigherToposTheory.Chapter4.NecklaceNormalForm` (unit F2),
+and the unconditional theorem is
+`HigherToposTheory.simplicialGeometricWeakEquivalences_rightMappingComparison`. The promotion of
+HTT Proposition 2.2.4.1 and its consumers in the ledger is unit U6 of the plan. -/
 theorem simplicialGeometricWeakEquivalences_rightMappingComparison {S : SSet.{u}}
     [S.Quasicategory] (s t : S _⦋0⦌) :
     simplicialGeometricWeakEquivalences (rightMappingComparison s t) :=

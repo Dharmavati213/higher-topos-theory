@@ -42,7 +42,7 @@ under `q` (`exists_epi_app_necklaceInterval`).
   that the epimorphism of `h` is `τ` composed with the epimorphism of `g`. So `h` collapses every
   edge that `g` collapses, and `l` is well defined on vertices. The equation `q₂ ∘ l = q₁` is
   checked bead by bead (`necklace_hom_ext`): every bead of the target of `g` is the image of a
-  bead of its source (`NecklaceVertexMap.exists_bead_of_surjective`), and epimorphisms of
+  bead of its source (`NecklaceVertexMap.exists_inNecklaceBead_apply_eq`), and epimorphisms of
   simplices induce injective maps of simplices.
 
 Both statements lift to flagged necklaces over `P` (`FlaggedOver.hom_ext_of_isTotallyNondegenerate`,
@@ -430,11 +430,12 @@ theorem NecklaceVertexMap.apply_eq_of_isTotallyNondegenerate (g : NecklaceVertex
       (by omega) e₁, e₂]
     exact h.apply_congr _ _ (by omega)
 
-/-- **The beads of a surjection.** Let `g : T₀ ⟶ T₁` be surjective on vertices and send joints to
-joints. Every bead `[c, c + m]` of `T₁`, or joint when `m = 0`, is the image of a bead or joint
+/-- **Every bead is hit by a bead.** Let `g : T₀ ⟶ T₁` be a vertex map that sends joints to
+joints. For every bead `[c, c + m]` of `T₁`, or joint when `m = 0`, there is a bead or joint
 `[a, a + m₀]` of `T₀` with `g a = c` and `g (a + m₀) = c + m`. Take for `a` the last joint of
-`T₀` over `c`, and for `a + m₀` the next joint of `T₀`. -/
-theorem NecklaceVertexMap.exists_bead_of_surjective (g : NecklaceVertexMap T₀ T₁)
+`T₀` over `c`, and for `a + m₀` the next joint of `T₀`. No surjectivity is needed: every joint of
+`T₁` is the image of a joint of `T₀` (`NecklaceVertexMap.exists_isNecklaceJoint_apply_eq`). -/
+theorem NecklaceVertexMap.exists_inNecklaceBead_apply_eq (g : NecklaceVertexMap T₀ T₁)
     (hgj : ∀ p : Fin (T₀.dim + 1), IsNecklaceJoint T₀.beads p → IsNecklaceJoint T₁.beads (g p))
     (c m : ℕ) (hm : c + m ≤ T₁.dim) (hb : InNecklaceBead T₁.beads c (c + m))
     (hc : IsNecklaceJoint T₁.beads c) (hd : IsNecklaceJoint T₁.beads (c + m)) :
@@ -548,7 +549,7 @@ theorem NecklaceVertexMap.exists_comp_eq_of_isTotallyNondegenerate (g : Necklace
     rw [hcomm, ← Category.assoc, ← DoublyPointedSSet.comp_hom, ← NecklaceVertexMap.toHom_comp,
       hlg]
   refine necklace_hom_ext fun c m hm hb hc hd _ ↦ ?_
-  obtain ⟨a, m₀, ham, hab, hga, hgd⟩ := g.exists_bead_of_surjective hgj c m hm hb hc hd
+  obtain ⟨a, m₀, ham, hab, hga, hgd⟩ := g.exists_inNecklaceBead_apply_eq hgj c m hm hb hc hd
   obtain ⟨_, _, θ, hθ, hθv, e⟩ := exists_epi_app_necklaceInterval g hg
     ((NecklaceVertexMap.toHom l).hom ≫ q₂) a m₀ ham hab c m hga hgd
   obtain ⟨_, _, θ', _, hθ'v, e'⟩ := exists_epi_app_necklaceInterval g hg q₁ a m₀ ham hab c m
@@ -929,16 +930,16 @@ theorem exists_isTerminal_flanked :
 
 variable (P r z) in
 /-- **The category of flagged necklaces over `P` representing `z` has a weakly contractible
-nerve** (Dugger–Spivak, Proposition 4.10). -/
+nerve** (the component form of Dugger–Spivak Proposition 4.10). -/
 theorem isWeaklyContractible_nerve : IsWeaklyContractible (nerve (FlaggedOver P r z)) := by
   obtain ⟨t, ⟨ht⟩⟩ := exists_isTerminal_flanked P r z
   exact isWeaklyContractible_nerve_of_flanked (isWeaklyContractible_nerve_of_isTerminal ht)
 
 end FlaggedOver
 
-/-- **The strict fibres of the necklace cocone are weakly contractible** (Dugger–Spivak,
-Proposition 4.10). This discharges the premise `NecklaceStrictFibersContractible` of the HHR §6.2
-square. -/
+/-- **The strict fibres of the necklace cocone are weakly contractible** (the component form of
+Dugger–Spivak Proposition 4.10). This discharges the premise `NecklaceStrictFibersContractible`
+of the HHR §6.2 square. -/
 theorem necklaceStrictFibersContractible : NecklaceStrictFibersContractible.{u} :=
   fun P _ z ↦ (FlaggedOver.isWeaklyContractible_nerve_comparisonFiber_iff z).2
     (FlaggedOver.isWeaklyContractible_nerve P _ _)

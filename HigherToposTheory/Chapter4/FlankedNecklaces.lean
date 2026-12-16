@@ -83,23 +83,26 @@ checked in `tests/FlankedNecklaces.lean`.
 ## Strict fibres, after unit D2
 
 The strict-fibre form of the coreflection, item 4 of hub issue #1925, is carried out in unit F2
-(hub issue #1933). It needs the canonical cocone of unit D2 (hub issue #1923), which this module
-does not import. The plan is as follows. Fix vertices `a` and `b` of a simplicial set `K`. Let
-`ι` be the cocone of D2 from the diagram `x ↦ C[T_x](α, ω)` of unit D1, indexed by the necklaces
-`x : T_x ⟶ (K, a, b)`, to `C[K](a, b)`. Let `z : Δ[r] ⟶ C[K](a, b)`. The strict fibre
+(hub issue #1933), in `HigherToposTheory.Chapter4.NecklaceStrictFibers`. It needs the canonical
+cocone of unit D2 (hub issue #1923), which this module does not import. The argument is as
+follows. Fix vertices `a` and `b` of a simplicial set `K`. Let `ι` be the cocone of D2 from the
+diagram `x ↦ C[T_x](α, ω)` of unit D1, indexed by the necklaces `x : T_x ⟶ (K, a, b)`, to
+`C[K](a, b)`. Let `z : Δ[r] ⟶ C[K](a, b)`. The strict fibre
 `ComparisonFiber ι z` of `HigherToposTheory.Chapter4.GrothendieckSimplices` (Book PR #264) has as
 objects the pairs `(x, s)` with `s : Δ[r] ⟶ C[T_x](α, ω)` and `s ≫ ι_x = z`. Its morphisms are
 the maps `g : x ⟶ x'` over `K` with `s ≫ C[g] = s'`.
 
-The plan is compatible with the premise `NecklaceStrictFibersContractible` of Book PR #268 (unit
+This is compatible with the premise `NecklaceStrictFibersContractible` of Book PR #268 (unit
 H2, hub issue #1929), which concerns the cocone `shapedOverCocone necklaceShape P`. For
 `P = ⟨K, a, b⟩`, the diagram `necklaceHomDiagram K a b` of D2 is `shapedOverHom necklaceShape P`,
 and `ComparisonFiber (necklaceHomCocone K a b).ι z` is `ComparisonFiber (shapedOverCocone
-necklaceShape P) z`. The review of this unit checked both identities by `rfl`.
+necklaceShape P) z`. Both identities hold by `rfl` (`shapedOverHom_necklaceShape` and
+`cocone_shapedOverCocone_necklaceShape` in unit F2).
 
 The description of the strict fibre below uses only the legs of the cocone. The colimit property
 of D2 enters separately, to show that the fibre is nonempty and that any two representatives are
-connected (Dugger–Spivak, Corollary 4.8 and Proposition 4.10).
+connected (Dugger–Spivak, Corollary 4.8 and Proposition 4.10). In unit F2 this is
+`FlaggedOver.isConnected`.
 
 1. By the Yoneda lemma and `necklaceJointSetsIso`, each `s` is the `realizedSimplex` of a unique
    flag on `T_x`, since every `r`-simplex of the nerve of `JointSets T_x` is `toNerve` of exactly
@@ -120,7 +123,11 @@ connected (Dugger–Spivak, Corollary 4.8 and Proposition 4.10).
    factorization of a map over `K` through `flankificationι` is again over `K`.
 
 So the flanked objects form a coreflective subcategory of the strict fibre, and the two nerves
-are homotopy equivalent. Unit F2 is also to show that the flanked part has a terminal object.
+are homotopy equivalent. In unit F2 the strict fibre is `FlaggedOver P r z`
+(`FlaggedOver.toComparisonFiber`), the coreflection is `FlaggedOver.flankificationAdjunction`,
+and the comparison of nerves is `FlaggedOver.isWeaklyContractible_nerve_of_flanked`. Unit F2 also
+shows that the flanked part has a terminal object (`FlaggedOver.exists_isTerminal_flanked` in
+`HigherToposTheory.Chapter4.NecklaceNormalForm`).
 -/
 
 @[expose] public section

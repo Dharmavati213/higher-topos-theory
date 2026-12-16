@@ -94,7 +94,6 @@ theorem epi_toSegment {k N : ℕ} (f : ⦋k⦌ ⟶ ⦋N⦌) (c m : ℕ)
   obtain ⟨i, hi⟩ := hsurj (c + j) (Nat.le_add_right _ _) (by omega)
   exact ⟨i, Fin.ext (by rw [toSegment_apply, hi]; omega)⟩
 
-
 /-! ### Simplices of necklaces -/
 
 variable (T : NecklaceShape.{u})

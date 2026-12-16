@@ -11,7 +11,10 @@ Proposition 4.7, Corollary 4.8 and Proposition 4.10). Run with
   `Δ[1] ⟶ Δ[2]` onto `{0, 2}` with the flag `{0, 1}`. The identity representative is not
   flanked, and it has no map to the edge over `Δ[2]`: such a map would factor the identity
   through a subcomplex omitting the vertex `1`. The edge maps to the identity representative, and
-  it is flanked and totally nondegenerate, so it is the terminal object of the flanked part.
+  it is flanked and totally nondegenerate, so it is the terminal object of the flanked part. This
+  control is from the F1/F2 handoff by ochachacha on hub issue #1871.
+* **Negative control.** The degenerate bead `Δ[2] ⟶ Δ[1]` with `0, 1, 2 ↦ 0, 1, 1` is not totally
+  nondegenerate: it sends the bead to a degenerate simplex.
 * **A small fibre.** The fibre of the diagonal edge is connected and has a weakly contractible
   nerve, by the main theorem.
 * The premise of the HHR §6.2 square holds, and the printed comparison is a weak homotopy
@@ -168,6 +171,27 @@ example :
 example : Nonempty (identityRep.{u}.flankification ⟶ edgeRep) :=
   FlaggedOver.nonempty_hom_of_isTotallyNondegenerate_of_isFlanked isFlanked_edgeRep
     isTotallyNondegenerate_edgeRep identityRep.isFlanked_flankification
+
+/-! ### Negative control: a degenerate bead -/
+
+/-- The degeneracy `Δ[2] ⟶ Δ[1]` with `0, 1, 2 ↦ 0, 1, 1`, as a vertex map. -/
+def collapse : NecklaceVertexMap simplex.{u} edge.{u} :=
+  NecklaceVertexMap.toBead 1 one_pos
+    ⟨fun i ↦ ⟨min i 1, by omega⟩, fun i j h ↦ by rw [Fin.le_def] at h ⊢; simp only; omega⟩ rfl rfl
+
+-- The bead of `Δ[2]` goes to a degenerate simplex, so the map is not totally nondegenerate.
+example : ¬ IsTotallyNondegenerate (NecklaceVertexMap.toHom collapse.{u}).hom := by
+  intro h
+  have h₂ := (nonDegenerate_iff_of_mono (necklaceSubcomplex edge.{u}.beads).ι _).2
+    (h 0 2 le_rfl (inNecklaceBead_singleton 2 0 2 le_rfl) two_pos
+      ((isNecklaceJoint_simplex 0).2 (.inl rfl)) ((isNecklaceJoint_simplex 2).2 (.inr rfl)))
+  change stdSimplex.objEquiv.symm
+    (subinterval 0 2 le_rfl ≫ SimplexCategory.mkHom collapse.toOrderHom) ∈ _ at h₂
+  rw [stdSimplex.objEquiv_symm_mem_nonDegenerate_iff_mono,
+    SimplexCategory.mono_iff_injective] at h₂
+  -- The vertices `1` and `2` of the bead both go to `1`.
+  have := congrArg Fin.val (@h₂ 1 2 (Fin.ext rfl))
+  exact absurd this (by decide)
 
 /-! ### A small fibre -/
 

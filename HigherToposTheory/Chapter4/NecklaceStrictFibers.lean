@@ -389,7 +389,6 @@ theorem isConnected_comparisonFiber_of_isColimit (hÎ¹ : IsColimit (Cocone.mk Z Î
 
 end Connected
 
-
 /-! ### The flanked part of the strict fibre -/
 
 namespace FlaggedOver

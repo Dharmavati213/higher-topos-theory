@@ -14,7 +14,8 @@ building the Book.
 * The flanked part is coreflective, with counit the inclusion of the flankification.
 * **Control.** On the necklace `Δ[2]` over itself, the flag of length zero with the single level
   `{0, 1, 2}` represents a vertex of `C[Δ[2]](0, 2)`. Its flankification over `Δ[2]` is the spine
-  with the restriction of the identity, which represents the same vertex.
+  `Δ[1] ∨ Δ[1]` (beads `[1, 1]`) with the restriction of the identity, which represents the same
+  vertex.
 -/
 
 open CategoryTheory Limits Opposite SSet HigherToposTheory
@@ -142,6 +143,22 @@ example : topRep.{u}.flankification.flagged.IsFlanked :=
 
 example : topRep.{u}.flankification ⟶ topRep.{u} :=
   topRep.flankificationι
+
+-- The flankification keeps the three vertices and makes each of them a joint: it is the spine.
+example : topRep.{u}.flankification.flagged.shape.beads = [1, 1] := by
+  change (topFlag simplex.{u}).flankification.shape.beads = [1, 1]
+  have hdim : (topFlag simplex.{u}).flankification.shape.dim = 2 :=
+    (dim_subnecklace _ _).trans JointSets.subdim_top
+  refine congrArg NecklaceShape.beads (NecklaceShape.ext_of_isNecklaceJoint
+    (T' := NecklaceShape.cons 1 one_pos (NecklaceShape.bead 1 one_pos)) hdim fun p ↦ ?_)
+  change _ ↔ IsNecklaceJoint [1, 1] p
+  simp only [isNecklaceJoint_cons, isNecklaceJoint_nil]
+  by_cases hp : p < 3
+  · exact iff_of_true (((topFlag simplex.{u}).isNecklaceJoint_flankification_iff
+      ⟨p, by omega⟩).2 (Set.mem_univ _)) (by omega)
+  · refine iff_of_false (fun h ↦ hp ?_) (by omega)
+    have : p ≤ (topFlag simplex.{u}).flankification.shape.dim := h.le_sum
+    omega
 
 end
 
