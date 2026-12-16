@@ -97,6 +97,18 @@ example : IsCofinal (functorDiagonal (∂Δ[1] : SSet.{0}) (nerve ℕ)) :=
   isCofinal_functorDiagonal_of_isKappaFiltered isFiltered_nerve_nat
     (hasCardinalLT_of_finite _ _ le_rfl)
 
+/-! ### The empty shape -/
+
+-- `∂Δ[0]` has no simplices, so `Fun(∂Δ[0], C)` is a point.
+example (n : SimplexCategoryᵒᵖ) : IsEmpty ((∂Δ[0] : SSet.{0}).obj n) :=
+  ⟨fun z ↦ by simpa [boundary_zero] using z.2⟩
+
+-- The forward direction for `K = ∅`: the map from `N(ℕ)` to the point is cofinal. Here the
+-- cone in the proof sits on the image of `σ` alone.
+example : IsCofinal (functorDiagonal (∂Δ[0] : SSet.{0}) (nerve ℕ)) :=
+  isCofinal_functorDiagonal_of_isKappaFiltered isFiltered_nerve_nat
+    (hasCardinalLT_of_finite _ _ le_rfl)
+
 /-! ### A positive instance: the point -/
 
 -- `Fun(K, Δ⁰)` is terminal, so every diagonal of `Δ⁰` is an isomorphism, hence cofinal.

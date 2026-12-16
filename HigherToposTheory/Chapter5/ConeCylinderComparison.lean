@@ -14,10 +14,12 @@ simplicial sets and `⋆` is the Book join of HTT Definition 1.2.8.1.
 
 This is infrastructure for a Book proof of the forward direction of HTT
 Proposition 5.3.1.22 (April 9, 2017, printed p. 388,
-[PDF p. 406](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=406)). Composing
-the comparison for `B = Δ⁰ ⋆ L` with `w ⋆ Δ⁰` and a cone on the image of `w`
-extends a map `w : K ⊗ (Δ⁰ ⋆ L) ⟶ C` over `K ⊗ ((Δ⁰ ⋆ L) ⋆ Δ⁰)`. The printed
-proof instead identifies the relevant fiber product with an undercategory.
+[PDF p. 406](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=406)). Let
+`w : K ⊗ (Δ⁰ ⋆ L) ⟶ C` restrict on `K ⊗ L` to `σ : L ⟶ C` composed with the
+projection. Composing the comparison for `B = Δ⁰ ⋆ L` with `w ⋆ Δ⁰` and a cone on
+the images of `w` and `σ` extends `w` over `K ⊗ ((Δ⁰ ⋆ L) ⋆ Δ⁰)`. The image of
+`σ` is included so that the case `K = ∅` is covered. The printed proof instead
+identifies the relevant fiber product with an undercategory.
 
 The construction has two steps.
 

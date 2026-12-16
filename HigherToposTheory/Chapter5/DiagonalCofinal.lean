@@ -63,19 +63,22 @@ The argument is the printed one. Let `j : K ⟶ C` be a `κ`-small diagram.
 
 ## The forward direction
 
-The printed proof identifies the comma object `C ×_{Fun(K, C)} Fun(K, C)_{x/}` with the
-undercategory `C_{x/}`, which is `κ`-filtered by HTT Lemma 5.3.1.21, and concludes with HTT
-Lemma 5.3.1.20. We do not use that identification. By the Book form of Theorem 4.1.3.1 it is
-enough that each comma object is weakly contractible, and by the criterion behind Lemma
-5.3.1.20 (`isWeaklyContractible_of_extend_simplicialRightCone`) it is enough that each of its
-finite diagrams extends over the right cone. We build these cones directly.
+The printed proof asserts, without citation, a natural equivalence of the comma object
+`C ×_{Fun(K, C)} Fun(K, C)_{x/}` with the undercategory `C_{x/}` (a proof would pass through
+the fat undercategory `C^{x/}` and HTT Proposition 4.2.1.5). That undercategory is
+`κ`-filtered by HTT Lemma 5.3.1.21, and the proof concludes with HTT Lemma 5.3.1.20. We do not
+use that equivalence. By the Book form of Theorem 4.1.3.1 it is enough that each comma object
+is weakly contractible, and by the criterion behind Lemma 5.3.1.20
+(`isWeaklyContractible_of_extend_simplicialRightCone`) it is enough that each of its finite
+diagrams extends over the right cone. We build these cones directly.
 
 A map from a finite `L` to the comma object is a map `σ : L ⟶ C` together with a map
 `w : K × (Δ⁰ ⋆ L) ⟶ C` that is `x` on `K × Δ⁰` and `σ` composed with the projection on
 `K × L`. The simplicial subset `I ⊆ C` covered by the images of `w` and `σ` is `κ`-small, so
-its inclusion extends to `G : I ⋆ Δ⁰ ⟶ C`. The new map on `L ⋆ Δ⁰` is `(σ ⋆ Δ⁰) ≫ G` together
+its inclusion extends to `G : I ⋆ Δ⁰ ⟶ C`. Write `σ_I : L ⟶ I` and `w_I : K × (Δ⁰ ⋆ L) ⟶ I`
+for the corestrictions of `σ` and `w`. The new map on `L ⋆ Δ⁰` is `(σ_I ⋆ Δ⁰) ≫ G` together
 with the composite of the reassociation `Δ⁰ ⋆ (L ⋆ Δ⁰) ≅ (Δ⁰ ⋆ L) ⋆ Δ⁰`, the comparison
-`coneCylinderComparison K (Δ⁰ ⋆ L)` into `(K × (Δ⁰ ⋆ L)) ⋆ Δ⁰`, the map `w ⋆ Δ⁰` and `G`.
+`coneCylinderComparison K (Δ⁰ ⋆ L)` into `(K × (Δ⁰ ⋆ L)) ⋆ Δ⁰`, the map `w_I ⋆ Δ⁰` and `G`.
 
 The smallness of `I` uses a count of nondegenerate simplices: a product of two `κ`-small
 simplicial sets is `κ`-small, as is a join, and so is a simplicial set covered by fewer than
@@ -85,11 +88,14 @@ simplicial sets is `κ`-small, as is a join, and so is a simplicial set covered 
 
 The regular cardinal `κ` and the shapes `K` follow `IsKappaFiltered`: `K` ranges over
 `SSet.{u}`, the universe of `C`, and is `κ`-small when it has fewer than `κ` nondegenerate
-simplices (see `HigherToposTheory.Chapter5.Filtered`). This is the printed hypothesis under
-the universe conventions of ledger rows 4.1.1.1 and 5.3.1.7. For each `K` the converse uses
-cofinality only to obtain a vertex of each comma object, and
+simplices (see `HigherToposTheory.Chapter5.Filtered`). Under the universe conventions of
+ledger rows 4.1.1.1 and 5.3.1.7 this is the printed statement with `K` in the universe of `C`.
+In the forward direction the restriction narrows the conclusion only when `κ` is at least the
+size of the universe `u`; below it, every `κ`-small `K` is isomorphic to one in `SSet.{u}`.
+For each `K` the converse uses cofinality only to obtain a vertex of each comma object, and
 `isKappaFiltered_of_exists_cylinder` assumes only the resulting cylinders. The forward
-direction uses only the cone extensions of the finite diagrams of each comma object.
+direction uses `κ`-filteredness of `C` only through right cones on `κ`-small simplicial
+subsets of `C`.
 -/
 
 public section
@@ -394,8 +400,8 @@ section Smallness
 /-- A simplicial set is `κ`-small when it is covered by fewer than `κ` maps out of `κ`-small
 simplicial sets: each nondegenerate simplex is the image of a nondegenerate simplex of one of
 them. -/
-private theorem hasCardinalLT_nonDegenerate_of_cover {Z : SSet.{u}} {ι : Type*}
-    {Y : ι → SSet.{u}} (f : ∀ i, Y i ⟶ Z) {κ : Cardinal.{v}} (hκ : κ.IsRegular)
+private theorem diagonalCofinal_hasCardinalLT_nonDegenerate_of_cover {Z : SSet.{u}}
+    {ι : Type*} {Y : ι → SSet.{u}} (f : ∀ i, Y i ⟶ Z) {κ : Cardinal.{v}} (hκ : κ.IsRegular)
     (hι : HasCardinalLT ι κ) (hY : ∀ i, HasCardinalLT (Y i).N κ)
     (hf : ∀ (n : ℕ) (z : Z _⦋n⦌), ∃ i y, (f i).app _ y = z) : HasCardinalLT Z.N κ := by
   have : Fact κ.IsRegular := ⟨hκ⟩
@@ -412,10 +418,10 @@ private theorem hasCardinalLT_nonDegenerate_of_cover {Z : SSet.{u}} {ι : Type*}
 /-- The product of two `κ`-small simplicial sets is `κ`-small. It is covered by the images of
 the products of standard simplices `Δ[p] ⊗ Δ[q]`, one for each pair of nondegenerate
 simplices. -/
-private theorem hasCardinalLT_nonDegenerate_tensor {X Y : SSet.{u}} {κ : Cardinal.{v}}
-    (hκ : κ.IsRegular) (hX : HasCardinalLT X.N κ) (hY : HasCardinalLT Y.N κ) :
+private theorem diagonalCofinal_hasCardinalLT_nonDegenerate_tensor {X Y : SSet.{u}}
+    {κ : Cardinal.{v}} (hκ : κ.IsRegular) (hX : HasCardinalLT X.N κ) (hY : HasCardinalLT Y.N κ) :
     HasCardinalLT (X ⊗ Y).N κ := by
-  refine hasCardinalLT_nonDegenerate_of_cover (Y := fun p : X.N × Y.N ↦
+  refine diagonalCofinal_hasCardinalLT_nonDegenerate_of_cover (Y := fun p : X.N × Y.N ↦
       (Δ[p.1.dim] : SSet.{u}) ⊗ Δ[p.2.dim])
     (fun p ↦ SSet.yonedaEquiv.symm p.1.simplex ⊗ₘ SSet.yonedaEquiv.symm p.2.simplex) hκ
     (hasCardinalLT_prod hκ.aleph0_le hX hY)
@@ -486,12 +492,13 @@ private theorem diagonalComma_extend_simplicialRightCone {K C L : SSet.{u}}
     LeanFormalizations.Quasicategories.IsKappaSmall.join hκ.aleph0_le
       (hasCardinalLT_of_finite _ κ hκ.aleph0_le) (hasCardinalLT_of_finite _ κ hκ.aleph0_le)
   have hI : HasCardinalLT (I : SSet.{u}).N κ := by
-    refine hasCardinalLT_nonDegenerate_of_cover (Y := fun b : Bool ↦ cond b (K ⊗ B) L)
+    refine diagonalCofinal_hasCardinalLT_nonDegenerate_of_cover
+      (Y := fun b : Bool ↦ cond b (K ⊗ B) L)
       (fun b ↦ Bool.rec (motive := fun b ↦ cond b (K ⊗ B) L ⟶ I) σI wI b) hκ
       (hasCardinalLT_of_finite _ κ hκ.aleph0_le) (fun b ↦ ?_) ?_
     · cases b
       · exact hasCardinalLT_of_finite L.N κ hκ.aleph0_le
-      · exact hasCardinalLT_nonDegenerate_tensor hκ hK hB
+      · exact diagonalCofinal_hasCardinalLT_nonDegenerate_tensor hκ hK hB
     · rintro n ⟨z, (⟨y, hy⟩ | ⟨y, hy⟩)⟩
       · exact ⟨true, y, Subtype.ext hy⟩
       · exact ⟨false, y, Subtype.ext hy⟩
