@@ -6,7 +6,10 @@ space and HHR Lemma 6.12(b). Run with
 `lake env lean -DwarningAsError=true tests/NecklaceRightMapping.lean` after building the Book.
 
 The examples use two shape families. The single shape `Δ[1]`, pointed by its endpoints, is the
-simplest necklace. The intervals `Iⁿ` themselves form the second family. Over `Iⁿ` the
+simplest necklace. It does not satisfy the hypothesis of Lemma 6.12(b): for `n ≥ 1` the
+interval `Iⁿ` has `n + 1` edges from `0` to `1`, so the shaped objects over `Iⁿ` form a
+discrete category with `n + 1` objects. This is not checked here, and the edge shape is only
+used for the API. The intervals `Iⁿ` themselves form the second family. Over `Iⁿ` the
 identity is then a terminal shaped object, so the hypothesis of Lemma 6.12(b) holds, and the
 lemma gives a weak homotopy equivalence `I•/I•/S_{s,t} ⥤ I•/S_{s,t}` for every `S`. For
 `S = Δ[1]` with `s = 0` and `t = 1`, the right mapping space is terminal, and the Grothendieck
@@ -43,12 +46,23 @@ example (S : SSet.{u}) (s t : S _⦋0⦌) : Type (u + 1) := PtdOver S s t
 
 example (S : SSet.{u}) (s t : S _⦋0⦌) :
     ShapedOver edgeShape (DoublyPointedSSet.mk S s t) ⥤ PtdOver S s t :=
-  inducedFunctor _
+  ShapedOver.toPtdOver edgeShape S s t
 
+example (S : SSet.{u}) (s t : S _⦋0⦌) : (ShapedOver.toPtdOver edgeShape S s t).FullyFaithful :=
+  ShapedOver.fullyFaithfulToPtdOver edgeShape S s t
+
+example (S : SSet.{u}) (s t : S _⦋0⦌) : (ShapedOver.toPtdOver edgeShape S s t).Full :=
+  inferInstance
+
+example (S : SSet.{u}) (s t : S _⦋0⦌) : (ShapedOver.toPtdOver edgeShape S s t).Faithful :=
+  inferInstance
+
+-- It is Mathlib's `inducedFunctor`.
 example (S : SSet.{u}) (s t : S _⦋0⦌) :
-    (inducedFunctor (fun x : Σ a : PUnit.{u + 1}, edgeShape a ⟶ DoublyPointedSSet.mk S s t ↦
-      Over.mk x.2) : ShapedOver edgeShape _ ⥤ PtdOver S s t).FullyFaithful :=
-  fullyFaithfulInducedFunctor _
+    ShapedOver.toPtdOver edgeShape S s t =
+      inducedFunctor (fun x : Σ a : PUnit.{u + 1}, edgeShape a ⟶ DoublyPointedSSet.mk S s t ↦
+        Over.mk x.2) :=
+  rfl
 
 -- Over the edge `(Δ[1], 0, 1)`, the identity is a terminal shaped object.
 example : IsWeaklyContractible (nerve (ShapedOver edgeShape.{u}
@@ -127,6 +141,29 @@ example {n : ℕ} (σ : (Δ[n] : SSet.{u}) ⟶ rightMappingSpace s t) :
     (rightMappingSimplexHom σ).hom = rightMappingMarkedMap s t σ := by
   simp
 
+-- Mapping into a new ambient simplicial set postcomposes the doubly pointed map
+-- (contributed by hora-algebra in the review of PR #253).
+example {X Y : SSet.{u}} (f : X ⟶ Y) (x y : X _⦋0⦌) {n : ℕ}
+    (σ : (Δ[n] : SSet.{u}) ⟶ rightMappingSpace x y) :
+    rightMappingSimplexHom (σ ≫ rightMappingSpaceMap f x y) =
+      rightMappingSimplexHom σ ≫ DoublyPointedSSet.homMk f rfl rfl :=
+  rightMappingSimplexHom_postcomp f x y σ
+
+-- On marked maps it is postcomposition with `f`.
+example {X Y : SSet.{u}} (f : X ⟶ Y) (x y : X _⦋0⦌) {n : ℕ}
+    (σ : (Δ[n] : SSet.{u}) ⟶ rightMappingSpace x y) :
+    rightMappingMarkedMap (f.app (op ⦋0⦌) x) (f.app (op ⦋0⦌) y)
+        (σ ≫ rightMappingSpaceMap f x y) = rightMappingMarkedMap x y σ ≫ f :=
+  congrArg DoublyPointedSSet.Hom.hom (rightMappingSimplexHom_postcomp f x y σ)
+
+-- Together with naturality in the simplex: restricting along `g : Δ[m] ⟶ Δ[n]` and mapping
+-- into `Y` precomposes with the interval map and postcomposes with `f`.
+example {X Y : SSet.{u}} (f : X ⟶ Y) (x y : X _⦋0⦌) {m n : ℕ} (g : (Δ[m] : SSet.{u}) ⟶ Δ[n])
+    (σ : (Δ[n] : SSet.{u}) ⟶ rightMappingSpace x y) :
+    rightMappingSimplexHom ((g ≫ σ) ≫ rightMappingSpaceMap f x y) =
+      rightMappingIntervalMap g ≫ rightMappingSimplexHom σ ≫ DoublyPointedSSet.homMk f rfl rfl := by
+  rw [rightMappingSimplexHom_postcomp, rightMappingIntervalMap_comp_rightMappingSimplexHom_assoc]
+
 end Simplices
 
 /-! ### The Grothendieck model over `Hom^R_{Δ[1]}(0, 1)` -/
@@ -177,18 +214,19 @@ example {X Y Z : NecklaceRightMapping intervalShape.{u} Δ[1] v₀ v₁} (f : X 
   rw [ShapedOver.comp_hom_left, necklaceRightForget_map_hom_left, necklaceRightForget_map_hom_left,
     necklaceRightForget_map_hom_left, NecklaceRightMapping.fiberHom_comp_hom_left]
 
--- After `ext : 1`, `simp` also computes the maps of shapes.
+-- After `ext : 1`, `simp` with `ShapedOver.eqToHom_mk_hom_left` also computes the maps of
+-- shapes.
 example {X Y Z : NecklaceRightMapping intervalShape.{u} Δ[1] v₀ v₁} (f : X ⟶ Y) (g : Y ⟶ Z) :
     (necklaceRightForget intervalShape Δ[1] v₀ v₁).map (f ≫ g) =
       (necklaceRightForget intervalShape Δ[1] v₀ v₁).map f ≫
         (necklaceRightForget intervalShape Δ[1] v₀ v₁).map g := by
   ext : 1
-  simp
+  simp [ShapedOver.eqToHom_mk_hom_left]
 
 example (X : NecklaceRightMapping intervalShape.{u} Δ[1] v₀ v₁) :
     (necklaceRightForget intervalShape Δ[1] v₀ v₁).map (𝟙 X) = 𝟙 _ := by
   ext : 1
-  simp
+  simp [ShapedOver.eqToHom_mk_hom_left]
 
 /-- `Hom^R_{Δ[1]}(0, 1) ⟶ Δ[0]` lifts against all monomorphisms. -/
 theorem rlp_terminal_from_edge :
@@ -210,13 +248,6 @@ example : IsWeaklyContractible (nerve (NecklaceRightMapping intervalShape.{u} Δ
     simplicialGeometricWeakEquivalences_edge).2
     (isWeaklyContractible_nerve_categoryOfSimplices_of_rlp _ rlp_terminal_from_edge)
 
--- For the edge shape, Lemma 6.12(b) holds once the hypothesis is supplied.
-example (h : ∀ n : ℕ, IsWeaklyContractible (nerve (ShapedOver edgeShape.{u}
-      (rightMappingInterval n)))) :
-    simplicialGeometricWeakEquivalences
-      (nerveMap (necklaceRightProjection edgeShape.{u} Δ[1] v₀ v₁)) :=
-  simplicialGeometricWeakEquivalences_nerveMap_necklaceRightProjection _ _ _ _ h
-
 end Edge
 
 /-! ### Lemma 6.12(b) for the interval shapes over any base -/
@@ -226,17 +257,6 @@ example (S : SSet.{u}) (s t : S _⦋0⦌) :
       (nerveMap (necklaceRightProjection intervalShape.{u} S s t)) :=
   simplicialGeometricWeakEquivalences_nerveMap_necklaceRightProjection _ _ _ _
     isWeaklyContractible_nerve_intervalShape
-
-/-! ### Projections of Grothendieck constructions -/
-
--- The constant functor at a weakly contractible category: the projection `J × [1] ⥤ J`.
-example (J : Type u) [Category.{u} J] :
-    simplicialGeometricWeakEquivalences (nerveMap (Grothendieck.forget
-      ((Functor.const J).obj (Cat.of (ULift.{u} (Fin 2)))))) := by
-  have h : IsWeaklyContractible (nerve (ULift.{u} (Fin 2))) :=
-    isWeaklyContractible_nerve_of_zigzag_const ⟨1⟩
-      (Zigzag.of_hom { app := fun x ↦ homOfLE (ULift.up_le.mpr (Fin.le_last x.down)) })
-  exact simplicialGeometricWeakEquivalences_nerveMap_grothendieckForget _ fun _ ↦ h
 
 /-! ### The contractibility of `Qⁿ` -/
 

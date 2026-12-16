@@ -4,7 +4,7 @@ import HigherToposTheory
 Root-import regressions for the homotopy theorems on nerves of small categories: natural
 transformations as simplicial homotopies, adjunctions, the dual of Quillen's Theorem A
 (the dual of HTT Corollary 4.1.3.3), and the fibre criterion for Grothendieck
-constructions.
+constructions with its form for projections.
 Run with `lake env lean -DwarningAsError=true tests/NerveHomotopyTheorems.lean`
 after building the Book.
 
@@ -158,6 +158,15 @@ example : simplicialGeometricWeakEquivalences (nerveMap (Grothendieck.map η)) :
 example : simplicialGeometricWeakEquivalences
     (nerveMap (grothendieckMapFiberCommaInclusion η 1 (1 : Fin 2))) :=
   simplicialGeometricWeakEquivalences_nerveMap_grothendieckMapFiberCommaInclusion η 1 _
+
+-- The constant functor at a weakly contractible category: the projection `J × [1] ⥤ J`.
+example (J : Type u) [Category.{u} J] :
+    simplicialGeometricWeakEquivalences (nerveMap (Grothendieck.forget
+      ((Functor.const J).obj (Cat.of (ULift.{u} (Fin 2)))))) := by
+  have h : HigherToposTheory.IsWeaklyContractible (nerve (ULift.{u} (Fin 2))) :=
+    isWeaklyContractible_nerve_of_zigzag_const ⟨1⟩
+      (Zigzag.of_hom { app := fun x ↦ homOfLE (ULift.up_le.mpr (Fin.le_last x.down)) })
+  exact simplicialGeometricWeakEquivalences_nerveMap_grothendieckForget _ fun _ ↦ h
 
 end
 end NerveHomotopyTheoremsTests

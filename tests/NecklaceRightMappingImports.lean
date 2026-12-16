@@ -6,11 +6,11 @@ Narrow-import witnesses for the Grothendieck model of shaped objects over the ri
 space. Run with `lake env lean -DwarningAsError=true tests/NecklaceRightMappingImports.lean`
 after building the Book.
 
-The module alone supplies doubly pointed simplicial sets, shaped objects, the intervals `Iⁿ`,
-the identification of simplices of `Hom^R_S(s, t)` with doubly pointed maps from intervals, the
-Grothendieck model with its projection and forgetful functor, HHR Lemma 6.12(b) and the
-contractibility of `Qⁿ`. This file is itself a module, so the checks by `rfl` use only what the
-module exports.
+The module alone supplies doubly pointed simplicial sets, shaped objects and their fully
+faithful inclusion into `PtdOver S s t`, the intervals `Iⁿ`, the identification of simplices of
+`Hom^R_S(s, t)` with doubly pointed maps from intervals, the Grothendieck model with its
+projection and forgetful functor, HHR Lemma 6.12(b) and the contractibility of `Qⁿ`. This file
+is itself a module, so the checks by `rfl` use only what the module exports.
 -/
 
 open CategoryTheory Limits Opposite SSet HigherToposTheory LeanFormalizations
@@ -65,6 +65,23 @@ example {a : Shape} (e : real a ⟶ B) [IsIso e] :
     IsTerminal (ShapedOver.mk (real := real) a e) :=
   ShapedOver.isTerminalMk e
 
+-- The inclusion of shaped objects over `(S, s, t)` into `PtdOver S s t`.
+example (S : SSet.{u}) (s t : S _⦋0⦌) (x : ShapedOver real (DoublyPointedSSet.mk S s t)) :
+    (ShapedOver.toPtdOver real S s t).obj x = Over.mk x.arrow :=
+  rfl
+
+example (S : SSet.{u}) (s t : S _⦋0⦌) {x y : ShapedOver real (DoublyPointedSSet.mk S s t)}
+    (f : x ⟶ y) : (ShapedOver.toPtdOver real S s t).map f = f.hom :=
+  rfl
+
+example (S : SSet.{u}) (s t : S _⦋0⦌) : (ShapedOver.toPtdOver real S s t).FullyFaithful :=
+  ShapedOver.fullyFaithfulToPtdOver real S s t
+
+example (S : SSet.{u}) (s t : S _⦋0⦌) : (ShapedOver.toPtdOver real S s t).Full := inferInstance
+
+example (S : SSet.{u}) (s t : S _⦋0⦌) : (ShapedOver.toPtdOver real S s t).Faithful :=
+  inferInstance
+
 -- The intervals and their maps.
 example (n : ℕ) :
     (rightMappingInterval.{u} n).toSSet = Quasicategories.rightMappingWeight.obj ⦋n⦌ :=
@@ -90,6 +107,12 @@ example {S : SSet.{u}} {s t : S _⦋0⦌} {m n : ℕ} (f : (Δ[m] : SSet.{u}) �
     (σ : (Δ[n] : SSet.{u}) ⟶ rightMappingSpace s t) :
     rightMappingIntervalMap f ≫ rightMappingSimplexHom σ = rightMappingSimplexHom (f ≫ σ) := by
   simp
+
+example {X Y : SSet.{u}} (f : X ⟶ Y) (x y : X _⦋0⦌) {n : ℕ}
+    (σ : (Δ[n] : SSet.{u}) ⟶ rightMappingSpace x y) :
+    rightMappingSimplexHom (σ ≫ rightMappingSpaceMap f x y) =
+      rightMappingSimplexHom σ ≫ DoublyPointedSSet.homMk f rfl rfl :=
+  rightMappingSimplexHom_postcomp f x y σ
 
 -- The fibre functor.
 example (K : SSet.{u}) (x : CategoryOfSimplices K) :
@@ -127,7 +150,7 @@ example {X Y Z : NecklaceRightMapping real S s t} (f : X ⟶ Y) (g : Y ⟶ Z) :
     (necklaceRightForget real S s t).map (f ≫ g) =
       (necklaceRightForget real S s t).map f ≫ (necklaceRightForget real S s t).map g := by
   ext : 1
-  simp
+  simp [ShapedOver.eqToHom_mk_hom_left]
 
 -- HHR Lemma 6.12(b), with the necklace input as a hypothesis.
 example (h : ∀ n : ℕ, IsWeaklyContractible (nerve (ShapedOver real (rightMappingInterval.{u} n)))) :
@@ -135,12 +158,6 @@ example (h : ∀ n : ℕ, IsWeaklyContractible (nerve (ShapedOver real (rightMap
   simplicialGeometricWeakEquivalences_nerveMap_necklaceRightProjection real S s t h
 
 end Model
-
--- The forget-form of the Grothendieck criterion.
-example {J : Type u} [Category.{u} J] (F : J ⥤ Cat.{u, u})
-    (h : ∀ j, IsWeaklyContractible (nerve (F.obj j))) :
-    simplicialGeometricWeakEquivalences (nerveMap (Grothendieck.forget F)) :=
-  simplicialGeometricWeakEquivalences_nerveMap_grothendieckForget F h
 
 -- `Qⁿ = C[Iⁿ](0, 1)` is weakly contractible.
 example (n : ℕ) :

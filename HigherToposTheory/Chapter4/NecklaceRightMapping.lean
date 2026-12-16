@@ -26,9 +26,10 @@ A family of shapes `real : Shape → DoublyPointedSSet` with `Shape : Type u` cu
 subcategory `ShapedOver real B` of `Over B` on the doubly pointed maps from shapes. Its
 objects and morphisms lie in `Type u`, so the homotopy theorems for nerves of small categories
 apply. For the necklaces of HHR Definition 6.1, `ShapedOver real (S, s, t)` is the category
-`Nec/S_{s,t}`. Postcomposition with a doubly pointed map `g : B ⟶ B'` is the functor
-`ShapedOver.map real g`, and it is functorial on the nose. If some shape maps isomorphically
-to `B`, that object is terminal in `ShapedOver real B`.
+`Nec/S_{s,t}`. Its inclusion into `PtdOver S s t` is the fully faithful functor
+`ShapedOver.toPtdOver real S s t`. Postcomposition with a doubly pointed map `g : B ⟶ B'` is
+the functor `ShapedOver.map real g`, and it is functorial on the nose. If some shape maps
+isomorphically to `B`, that object is terminal in `ShapedOver real B`.
 
 ## The intervals
 
@@ -51,15 +52,14 @@ to `ShapedOver real (S, s, t)` by `necklaceRightForget`, which composes `NL ⟶ 
 
 The projection of a Grothendieck construction whose fibres have weakly contractible nerves is
 a weak homotopy equivalence on nerves, by
-`simplicialGeometricWeakEquivalences_nerveMap_grothendieckForget`. This is the fibre-comma
-criterion `simplicialGeometricWeakEquivalences_nerveMap_grothendieckMap` for the transformation
-to the constant functor at the point. There the fibre comma category over the point is
-equivalent to the fibre itself, so the comma hypothesis reduces to the contractibility of the
-fibres, and the Grothendieck construction of the point projects to the base by an equivalence.
-Applied to the Grothendieck model, this gives the second statement of HHR Lemma 6.12, called
-6.12(b) here: `necklaceRightProjection` is a weak homotopy equivalence on nerves if every
-`ShapedOver real Iⁿ` has a weakly contractible nerve. HHR prove it with Quillen's Theorem A;
-the fibre-comma criterion is Theorem A for Grothendieck constructions.
+`simplicialGeometricWeakEquivalences_nerveMap_grothendieckForget` of
+`HigherToposTheory.Chapter4.NerveHomotopyTheorems`. It is the fibre-comma criterion
+`simplicialGeometricWeakEquivalences_nerveMap_grothendieckMap` for the transformation to the
+constant functor at the point. Applied to the Grothendieck model, this gives the second
+statement of HHR Lemma 6.12, called 6.12(b) here: `necklaceRightProjection` is a weak homotopy
+equivalence on nerves if every `ShapedOver real Iⁿ` has a weakly contractible nerve. HHR prove
+it with Quillen's Theorem A; the fibre-comma criterion is Theorem A for Grothendieck
+constructions.
 
 For necklaces this hypothesis is the remaining input. HHR deduce it from the contractibility
 of `C[Iⁿ](0, 1) = Qⁿ` and the Dugger–Spivak comparison of `N(Nec/X_{a,b})` with `C[X](a, b)`
@@ -211,7 +211,6 @@ theorem eqToHom_hom_left {x y : ShapedOver real B} (h : x = y) :
   rfl
 
 /-- An `eqToHom` between two objects with the same shape is the identity on that shape. -/
-@[simp]
 theorem eqToHom_mk_hom_left {a : Shape} {p q : real a ⟶ B} (h : p = q) :
     (eqToHom (congrArg (mk a) h)).hom.left = 𝟙 (real a) := by
   subst h
@@ -223,6 +222,28 @@ def isTerminalMk {a : Shape} (e : real a ⟶ B) [IsIso e] : IsTerminal (mk (real
   IsTerminal.ofUniqueHom (fun x ↦ homMk (x.arrow ≫ inv e) (by simp)) fun x m ↦
     hom_ext (by rw [homMk_hom_left, ← cancel_mono e, Category.assoc, IsIso.inv_hom_id,
       Category.comp_id]; exact w m)
+
+section PtdOver
+
+variable (real) (S : SSet.{u}) (s t : S _⦋0⦌)
+
+/-- The inclusion of the shaped objects over `(S, s, t)` into the doubly pointed simplicial
+sets over `(S, s, t)`. It is Mathlib's `inducedFunctor`. -/
+@[expose]
+def toPtdOver : ShapedOver real (DoublyPointedSSet.mk S s t) ⥤ PtdOver S s t :=
+  inducedFunctor _
+
+/-- The inclusion of the shaped objects over `(S, s, t)` is fully faithful. -/
+def fullyFaithfulToPtdOver : (toPtdOver real S s t).FullyFaithful :=
+  fullyFaithfulInducedFunctor _
+
+instance : (toPtdOver real S s t).Full :=
+  (fullyFaithfulToPtdOver real S s t).full
+
+instance : (toPtdOver real S s t).Faithful :=
+  (fullyFaithfulToPtdOver real S s t).faithful
+
+end PtdOver
 
 section Map
 
@@ -413,6 +434,23 @@ theorem rightMappingSimplexEquiv_apply {n : ℕ} (σ : (Δ[n] : SSet.{u}) ⟶ ri
     rightMappingSimplexEquiv n σ = rightMappingSimplexHom σ :=
   rfl
 
+/-- Mapping a simplex into a new ambient simplicial set postcomposes its pointed map: the
+doubly pointed map of `σ ≫ rightMappingSpaceMap f x y` is that of `σ` followed by `f`.
+Contributed by hora-algebra in the review of PR #253. The proof transports along
+`rightMappingSpaceIso_naturality` and applies the shared
+`Quasicategories.rightMappingSpaceConeEquiv_post`. -/
+theorem rightMappingSimplexHom_postcomp {X Y : SSet.{u}} (f : X ⟶ Y) (x y : X _⦋0⦌)
+    {n : ℕ} (σ : (Δ[n] : SSet.{u}) ⟶ rightMappingSpace x y) :
+    rightMappingSimplexHom (σ ≫ rightMappingSpaceMap f x y) =
+      rightMappingSimplexHom σ ≫ DoublyPointedSSet.homMk f rfl rfl := by
+  apply DoublyPointedSSet.hom_ext
+  change (Quasicategories.rightMappingSpaceConeEquiv _ _ _
+    ((σ ≫ rightMappingSpaceMap f x y) ≫ _)).val =
+      (Quasicategories.rightMappingSpaceConeEquiv _ x y (σ ≫ (rightMappingSpaceIso x y).hom)).val ≫
+        f
+  rw [Category.assoc, rightMappingSpaceIso_naturality, ← Category.assoc]
+  exact Quasicategories.rightMappingSpaceConeEquiv_post f x y _
+
 end Simplices
 
 /-! ### The Grothendieck model -/
@@ -547,62 +585,6 @@ theorem necklaceRightForget_map_hom_left {X Y : NecklaceRightMapping real S s t}
   rfl
 
 end Grothendieck
-
-/-! ### Projections of Grothendieck constructions -/
-
-section GrothendieckForget
-
-variable {J : Type u} [Category.{u} J]
-
-/-- The point, as a small category. -/
-private abbrev pointCat : Cat.{u, u} :=
-  Cat.of (Discrete PUnit.{u + 1})
-
-/-- The transformation from `F` to the constant functor at the point. -/
-private def grothendieckToPoint (F : J ⥤ Cat.{u, u}) : F ⟶ (Functor.const J).obj pointCat.{u} where
-  app j := Cat.Hom.ofFunctor ((Functor.const (F.obj j)).obj ⟨PUnit.unit⟩)
-  naturality _ _ _ := Cat.ext (Functor.punit_ext' _ _)
-
-/-- Over the point, the comma category of a functor is the source category. -/
-private theorem isEquivalence_costructuredArrowProj {C : Type u} [Category.{u} C]
-    (P : C ⥤ Discrete PUnit.{u + 1}) (y : Discrete PUnit.{u + 1}) :
-    (CostructuredArrow.proj P y).IsEquivalence where
-  full := ⟨fun g ↦ ⟨CostructuredArrow.homMk g (Subsingleton.elim _ _), rfl⟩⟩
-  essSurj := ⟨fun c ↦ ⟨CostructuredArrow.mk (Y := c) (Discrete.eqToHom rfl), ⟨Iso.refl _⟩⟩⟩
-
-/-- The projection of the Grothendieck construction of the constant functor at the point is an
-equivalence. -/
-private instance isEquivalence_forget_const_point :
-    (Grothendieck.forget ((Functor.const J).obj pointCat.{u})).IsEquivalence where
-  faithful := ⟨fun {_ _} _ _ h ↦ Grothendieck.ext _ _ h
-    (Subsingleton.elim (α := (⟨PUnit.unit⟩ : Discrete PUnit.{u + 1}) ⟶ ⟨PUnit.unit⟩) _ _)⟩
-  full := ⟨fun f ↦ ⟨⟨f, (Discrete.eqToHom rfl :
-    (⟨PUnit.unit⟩ : Discrete PUnit.{u + 1}) ⟶ ⟨PUnit.unit⟩)⟩, rfl⟩⟩
-  essSurj := ⟨fun j ↦ ⟨⟨j, ⟨PUnit.unit⟩⟩, ⟨Iso.refl _⟩⟩⟩
-
-/-- The projection of a Grothendieck construction whose fibres have weakly contractible nerves
-is a weak homotopy equivalence on nerves.
-
-This is the fibre-comma criterion `simplicialGeometricWeakEquivalences_nerveMap_grothendieckMap`
-for the transformation from `F` to the constant functor at the point: the fibre comma category
-over the point is equivalent to the fibre, and the Grothendieck construction of the point is
-equivalent to `J`. -/
-theorem simplicialGeometricWeakEquivalences_nerveMap_grothendieckForget (F : J ⥤ Cat.{u, u})
-    (h : ∀ j, IsWeaklyContractible (nerve (F.obj j))) :
-    simplicialGeometricWeakEquivalences (nerveMap (Grothendieck.forget F)) := by
-  have hmap :
-      simplicialGeometricWeakEquivalences (nerveMap (Grothendieck.map (grothendieckToPoint F))) :=
-    simplicialGeometricWeakEquivalences_nerveMap_grothendieckMap _ fun j y ↦
-      have := isEquivalence_costructuredArrowProj ((grothendieckToPoint F).app j).toFunctor y
-      (isWeaklyContractible_iff_of_simplicialGeometricWeakEquivalences
-        (simplicialGeometricWeakEquivalences_nerveMap_of_isEquivalence
-          (CostructuredArrow.proj ((grothendieckToPoint F).app j).toFunctor y))).2 (h j)
-  have hforget : simplicialGeometricWeakEquivalences
-      (nerveMap (Grothendieck.forget ((Functor.const J).obj pointCat.{u}))) :=
-    simplicialGeometricWeakEquivalences_nerveMap_of_isEquivalence _
-  exact MorphismProperty.comp_mem _ _ _ hmap hforget
-
-end GrothendieckForget
 
 /-! ### HHR Lemma 6.12(b) -/
 
