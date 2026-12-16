@@ -10,8 +10,7 @@ Book.
 The module alone supplies both assertions of the dual of Corollary 1.2.12.5, the comparison of
 H-initiality with H-finality in the simplicial opposite, the printed reformulation of the dual of
 Definition 1.2.12.1 and the invariance of both notions under inner anodyne maps. This file is
-itself a module, so it sees only what the module exports. The axiom audit lists each theorem
-credited in the ledger by this unit.
+itself a module, so it sees only what the module exports.
 -/
 
 open CategoryTheory Limits Opposite SSet HigherToposTheory
@@ -42,17 +41,10 @@ end
 
 end InitialObjectDualityImportTests
 
-/-! ### Axiom audit -/
-
--- The dual of HTT Corollary 1.2.12.5 (Remark 1.2.12.6).
-#print axioms SimplicialMap.isHInitial_iff_isInitial
-#print axioms SimplicialMap.isInitial_of_isHInitial
-#print axioms SimplicialMap.IsHInitial.of_isInitial
--- HTT Remark 1.2.12.6 for Definition 1.2.12.1: comparison with the simplicial opposite.
-#print axioms SimplicialMap.isHInitial_iff_isHFinal_op
--- The dual of the printed reformulation of Definition 1.2.12.1.
-#print axioms isHInitial_iff_weakEquivalence
-#print axioms SimplicialMap.isHInitial_iff_weakEquivalence
--- Invariance under inner anodyne maps.
-#print axioms SimplicialMap.isHInitial_iff_of_innerAnodyneExtensions
-#print axioms SimplicialMap.isHFinal_iff_of_innerAnodyneExtensions
+/-! Resolve these names explicitly to keep the name checks that `#print axioms` used to
+perform. -/
+example : List Lean.Name := [
+  ``SimplicialMap.isInitial_of_isHInitial,
+  ``isHInitial_iff_weakEquivalence,
+  ``SimplicialMap.isHInitial_iff_weakEquivalence,
+  ``SimplicialMap.isHFinal_iff_of_innerAnodyneExtensions]

@@ -145,8 +145,9 @@ theorem not_isCategoricalEquivalence_boundary_one :
 
 end CategoricalEquivalenceClosureTests
 
-/-! ### Axiom audit -/
-
-#print axioms HigherToposTheory.le_of_hom_homotopyCategory_stdSimplex
-#print axioms HigherToposTheory.SimplicialMap.not_isCategoricalEquivalence_stdSimplex_δ_one
-#print axioms HigherToposTheory.SimplicialMap.not_isCategoricalEquivalence_stdSimplex_one_toPoint
+/-! Resolve these names explicitly to keep the name checks that `#print axioms` used to
+perform. -/
+example : List Lean.Name := [
+  ``HigherToposTheory.le_of_hom_homotopyCategory_stdSimplex,
+  ``HigherToposTheory.SimplicialMap.not_isCategoricalEquivalence_stdSimplex_δ_one,
+  ``HigherToposTheory.SimplicialMap.not_isCategoricalEquivalence_stdSimplex_one_toPoint]

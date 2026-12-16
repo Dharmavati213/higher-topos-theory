@@ -1,3 +1,5 @@
+module
+
 /-
 `nonempty_invStruct_codiscrete` adapts the private `nonempty_invStruct_codiscrete`
 (LeanFormalizations/CompleteSegalSpaces/OrdinalGroupoidCore.lean)
