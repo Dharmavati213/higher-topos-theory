@@ -338,7 +338,7 @@ theorem hasLiftingProperty_markSubcomplexToSharp_iff {X' : SSet.{u}} (A : X'.Sub
     · exact (congrArg Hom.hom sq.w).trans (Category.id_comp _)
 
 /-- An edge of a simplicial subset whose image is degenerate is degenerate. -/
-private theorem eq_const_of_comp_eq_const {A B : SSet.{u}} (i : A ⟶ B) [Mono i]
+theorem eq_const_of_comp_eq_const {A B : SSet.{u}} (i : A ⟶ B) [Mono i]
     {e : (Δ[1] : SSet.{u}) ⟶ A} {b : B _⦋0⦌} (h : e ≫ i = SSet.const b) :
     e = SSet.const (SSet.yonedaEquiv (SSet.stdSimplex.δ 0 ≫ e)) := by
   rw [← cancel_mono i, h, SSet.const_comp, ← SSet.yonedaEquiv_comp, Category.assoc, h,
