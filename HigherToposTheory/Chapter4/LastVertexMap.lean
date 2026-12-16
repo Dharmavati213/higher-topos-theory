@@ -53,14 +53,22 @@ vertex `j` to the image of the final vertex of `σⱼ` in `σₙ`, just as the m
 proves that `f` is cofinal, and HTT Proposition 4.1.1.3(3) then makes `f` a weak homotopy
 equivalence. The Book states 4.1.1.3(3) as `simplicialGeometricWeakEquivalences_of_isCofinal`.
 
-This module proves only the weak homotopy equivalence, and by a different argument from HTT:
+This module proves the weak homotopy equivalence directly, by a different argument from HTT:
 the realization of the weights and the shared projection theorem described above. The proof is
-a **non-source route**. Cofinality is not proved here, so the ledger rows for HTT Lemma 4.2.3.13
-and Proposition 4.2.3.14 stay `planned`. A later unit for Proposition 4.2.3.14 should reuse
-`categoryOfSimplicesLastVertex` as its map `f`.
+a **non-source route**. The later module `HigherToposTheory.Chapter4.CofinalNerve` proves that
+the map here is also cofinal (`isCofinal_categoryOfSimplicesLastVertex`), so it is HTT's `f` in
+full, and deduces HTT Proposition 4.2.3.14 (`exists_isCofinal_nerve`). That proof is a
+non-source route as well: it checks cofinality on standard simplices and glues along skeleta.
 
-The result is unit U3(ii) of the Hebestreit–Heuts–Ruit §6 route to HTT Proposition 2.2.4.1,
-tracked in Hub issue #1871 of
+The weak homotopy equivalence therefore also follows from cofinality by
+`simplicialGeometricWeakEquivalences_of_isCofinal`. Both proofs are kept. The one here does not
+depend on the section-space gluing behind the cofinality proof, and it is available to modules
+that import this one. Keeping only one of them is a consolidation candidate for Hub issue #1898.
+HTT Lemma 4.2.3.13 is a statement about `K_F` and its retraction `r`, neither of which is
+formalized, so its ledger row stays `planned`.
+
+The weak homotopy equivalence is unit U3(ii) of the Hebestreit–Heuts–Ruit §6 route to HTT
+Proposition 2.2.4.1, tracked in Hub issue #1871 of
 `higher-category-formalization/synthetic-and-analytic-higher-categories`. In *Kerodon*,
 Tag 02QS states that the last vertex map `λ_S⁺ : N(Δ_S) → S` of Construction Tag 01NA, which
 has the orientation used here, is a weak homotopy equivalence. Kerodon derives this from its
