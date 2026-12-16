@@ -76,16 +76,4 @@ theorem distinctLocalization :
   exact ⟨isIso_map_pointToSliceStraightening x y simplicialGeometricWeakEquivalences.Q,
     isIso_map_fromStraightening x y simplicialGeometricWeakEquivalences.Q⟩
 
-#print axioms simplicialGeometricWeakEquivalences_pointToSliceStraightening
-#print axioms simplicialGeometricWeakEquivalences_fromStraightening
-#print axioms isIso_map_pointToSliceStraightening
-#print axioms isIso_map_fromStraightening
-#print axioms pointedRaw
-#print axioms pointedLocalization
-#print axioms distinctConeMarks
-#print axioms distinctRaw
-#print axioms distinctComponents
-#print axioms distinctGroups
-#print axioms distinctLocalization
-
 end RightMappingStraighteningWeakEquivalencesTest

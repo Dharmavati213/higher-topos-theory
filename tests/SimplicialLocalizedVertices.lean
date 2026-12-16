@@ -66,9 +66,12 @@ example : Q.map (SSet.const (X := Δ[3]) (Y := two) false) ≠
     exact Eq.trans e.src_eq.symm e.tgt_eq
   exact Bool.false_ne_true (congrArg label eq)
 
-#print axioms HigherToposTheory.simplicialGeometricWeakEquivalences_stdSimplex
-#print axioms HigherToposTheory.localizedSimplexEquiv
-#print axioms HigherToposTheory.localizedSimplexEquiv_map
-
 end
 end SimplicialLocalizedVerticesTests
+
+/-! Resolve these names explicitly to keep the name checks that `#print axioms` used to
+perform. -/
+example : List Lean.Name := [
+  ``HigherToposTheory.simplicialGeometricWeakEquivalences_stdSimplex,
+  ``HigherToposTheory.localizedSimplexEquiv,
+  ``HigherToposTheory.localizedSimplexEquiv_map]

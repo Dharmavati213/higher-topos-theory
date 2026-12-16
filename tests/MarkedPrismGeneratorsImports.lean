@@ -105,13 +105,14 @@ end
 
 end MarkedPrismGeneratorsImportTests
 
-#print axioms HigherToposTheory.MarkedSSet.weakSaturation_relativeMarkedPrismInclusions
-#print axioms HigherToposTheory.MarkedSSet.weakSaturation_lastHornGenerators_le
-#print axioms
-  HigherToposTheory.MarkedSSet.weakSaturation_markedPrismInclusions_le_innerAndLastHornSaturation
-#print axioms
-  HigherToposTheory.MarkedSSet.relativeMarkedPrismInclusions_le_innerAndLastHornSaturation
-#print axioms HigherToposTheory.MarkedSSet.relativeMarkedPrismInclusions_le_markedAnodyne
-#print axioms HigherToposTheory.MarkedSSet.lastHornInclusionZeroRetract
-#print axioms HigherToposTheory.MarkedSSet.lastHornPrismRetract
-#print axioms HigherToposTheory.MarkedSSet.markedPrismInclusionIso
+/-! Resolve these names explicitly to keep the name checks that `#print axioms` used to
+perform. -/
+example : List Lean.Name := [
+  ``HigherToposTheory.MarkedSSet.weakSaturation_relativeMarkedPrismInclusions,
+  ``HigherToposTheory.MarkedSSet.weakSaturation_lastHornGenerators_le,
+  ``HigherToposTheory.MarkedSSet.weakSaturation_markedPrismInclusions_le_innerAndLastHornSaturation,
+  ``HigherToposTheory.MarkedSSet.relativeMarkedPrismInclusions_le_innerAndLastHornSaturation,
+  ``HigherToposTheory.MarkedSSet.relativeMarkedPrismInclusions_le_markedAnodyne,
+  ``HigherToposTheory.MarkedSSet.lastHornInclusionZeroRetract,
+  ``HigherToposTheory.MarkedSSet.lastHornPrismRetract,
+  ``HigherToposTheory.MarkedSSet.markedPrismInclusionIso]

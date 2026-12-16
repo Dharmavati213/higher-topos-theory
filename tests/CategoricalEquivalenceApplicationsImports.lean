@@ -13,8 +13,7 @@ conclusion of HTT Remark 3.1.3.4, all for the categorical equivalences of HTT
 Definition 1.1.5.14. It re-exports `HigherToposTheory.Chapter3.CartesianEquivalences`, which
 defines Cartesian equivalences after HTT Proposition 3.1.3.3. This file is itself a module, so it
 sees only what the module exports; in particular the definition of
-`MarkedSSet.IsCartesianEquivalence` unfolds here. The axiom audit lists each theorem credited in
-the ledger by this unit.
+`MarkedSSet.IsCartesianEquivalence` unfolds here.
 -/
 
 open CategoryTheory Limits SSet HigherToposTheory HigherToposTheory.MarkedSSet
@@ -61,14 +60,3 @@ example {S : SSet.{u}} {X Y : MarkedSSetOver S} (f : X ⟶ Y) (hf : markedAnodyn
 end
 
 end CategoricalEquivalenceApplicationsImportTests
-
-/-! ### Axiom audit -/
-
--- HTT Proposition 2.3.3.8.
-#print axioms isCategoricalEquivalence_minimalModel_pullback
-#print axioms exists_minimalModel_isCategoricalEquivalence
--- HTT Remark 2.3.4.6.
-#print axioms isCategoricalEquivalence_nerve_of_unique
-#print axioms exists_isCategoricalEquivalence_not_isNCategory
--- HTT Remark 3.1.3.4.
-#print axioms isCartesianEquivalence_of_markedAnodyne

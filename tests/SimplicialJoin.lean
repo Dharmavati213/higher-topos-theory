@@ -118,13 +118,6 @@ private theorem underRestriction :
     simplicialJoinInr_naturality, Category.assoc, rightBlock, ← Functor.map_comp]
   rfl
 
-#print axioms leftBlock
-#print axioms rightBlock
-#print axioms leftNaturality
-#print axioms rightNaturality
-#print axioms degreeOneCuts
-#print axioms underRestriction
-
 end
 
 end SimplicialJoinWitness

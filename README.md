@@ -27,6 +27,26 @@ cache. With the fixed toolchain available, run:
 lake --wfail build
 ```
 
+This builds the library and the test library `HigherToposTheoryTests`. The test
+library holds every file in `tests/` as a module `tests.<Name>`. Lake caches
+both, so a rebuild rechecks only the tests that a change can affect.
+`tests/AxiomAudit.lean` fails the build if any Book declaration depends on an
+axiom other than `propext`, `Classical.choice` and `Quot.sound`, or if the root
+module does not import some module under `HigherToposTheory/`. Lake does not
+rerun the audit when a new source file appears that no module imports, so after
+adding a module also run `lake env lean tests/AxiomAudit.lean`. Tests therefore
+need no `#print axioms`. A single test can still be checked with `lake env lean
+-DwarningAsError=true tests/<Name>.lean`.
+
+Lake builds modules in parallel, and most tests load the whole Book. On a
+machine with little memory, limit Lean's worker pool, for example
+`LEAN_NUM_THREADS=4 lake --wfail build`. Out-of-memory failures show up as
+`failed to read file ... .olean` or `std::bad_alloc`.
+
+Run the Python checks only when their inputs change. Run the source ledger check
+below when `docs/ledger.csv` changes, and `python3 -m unittest
+tests.test_source_index` when `tools/` changes.
+
 On a fresh checkout, `lake exe cache get` can populate Mathlib's compiled cache
 before building. To reproduce the source ledger check, use Python 3 and
 Poppler's `pdftotext`. The check validates the source checksum and reads its PDF
