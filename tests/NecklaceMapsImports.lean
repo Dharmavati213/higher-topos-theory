@@ -34,6 +34,10 @@ example (L : List ℕ) : IsNecklaceJoint L 0 ∧ IsNecklaceJoint L L.sum :=
 example (L : List ℕ) (p : ℕ) (h : IsNecklaceJoint L p) : p ≤ L.sum :=
   h.le_sum
 
+-- Being a joint is decidable by evaluation outside the module.
+example : IsNecklaceJoint [3, 2, 4] 5 ∧ ¬ IsNecklaceJoint [3, 2, 4] 4 := by
+  decide
+
 -- The exposed definitions unfold outside the module.
 example (L : List ℕ) (i j : ℕ) :
     InNecklaceBead L i j ↔ ∀ p, IsNecklaceJoint L p → ¬ (i < p ∧ p < j) :=
@@ -96,6 +100,12 @@ example {T T' : NecklaceShape.{u}} (f : necklaceShape T ⟶ necklaceShape T')
       necklaceVertex T'.beads (NecklaceVertexMap.ofHom f i) :=
   NecklaceVertexMap.hom_app_necklaceVertex f i
 
+example {T T' : NecklaceShape.{u}} (f : necklaceShape T ⟶ necklaceShape T') :
+    f.hom.app _ (necklaceSubcomplexSrc T.beads) = necklaceSubcomplexSrc T'.beads ∧
+      f.hom.app _ (necklaceSubcomplexTgt T.beads) = necklaceSubcomplexTgt T'.beads :=
+  ⟨NecklaceVertexMap.hom_app_necklaceSubcomplexSrc f,
+    NecklaceVertexMap.hom_app_necklaceSubcomplexTgt f⟩
+
 -- Joints are hit.
 example {T T' : NecklaceShape.{u}} (f : necklaceShape T ⟶ necklaceShape T')
     {p' : Fin (T'.dim + 1)} (hp' : IsNecklaceJoint T'.beads p') :
@@ -124,6 +134,9 @@ example : InducedCategory DoublyPointedSSet.{u} necklaceShape ⥤ SimplexCategor
 
 example : necklaceVertexFunctor.{u}.Faithful :=
   inferInstance
+
+example : necklaceFunctor.{u} ⟶ necklaceVertexFunctor ⋙ stdSimplex :=
+  necklaceInclusionNatTrans
 
 example (T : NecklaceShape.{u}) (h : 0 < T.dim) :
     (necklaceToBead T h).hom ≫ (necklaceInclusion (NecklaceShape.bead T.dim h)).hom =
