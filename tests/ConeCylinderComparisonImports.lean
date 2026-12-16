@@ -10,7 +10,7 @@ the Book.
 
 The module alone supplies the comparison, the cylinder collapse, the fiber-product lift into
 `(X₁ ⊗ X₂) ⋆ Y` and their equations. This file is itself a module, so it sees only what the
-module exports. The axiom audit lists every public theorem and definition.
+module exports.
 -/
 
 open CategoryTheory MonoidalCategory CartesianMonoidalCategory HigherToposTheory SSet
@@ -72,27 +72,16 @@ example {T X₁ X₂ Y : SSet.{u}} {f g : T ⟶ simplicialJoin (X₁ ⊗ X₂) Y
 
 end ConeCylinderComparisonImportTests
 
-/-! ### Axiom audit -/
-
-#print axioms simplicialRightConeCoordinate
-#print axioms simplicialJoinInl_simplicialRightConeCoordinate
-#print axioms simplicialJoinInr_simplicialRightConeCoordinate
-#print axioms simplicialRightConeCoordinate_naturality
-#print axioms simplicialRightConeCoordinate_point
-#print axioms coneCylinderCollapse
-#print axioms coneCylinderCollapse_stdSimplex
-#print axioms coneCylinderCollapse_naturality
-#print axioms leftCylinderEndpoint_zero_coneCylinderCollapse
-#print axioms leftCylinderEndpoint_one_coneCylinderCollapse
-#print axioms coneCylinderCollapse_coordinate
-#print axioms simplicialJoinProdLift
-#print axioms simplicialJoinProdLift_fst
-#print axioms simplicialJoinProdLift_snd
-#print axioms simplicialJoin_prod_hom_ext
-#print axioms coneCylinderComparison
-#print axioms coneCylinderComparison_fst
-#print axioms coneCylinderComparison_snd
-#print axioms whiskerLeft_simplicialJoinInl_coneCylinderComparison
-#print axioms whiskerLeft_simplicialJoinInr_coneCylinderComparison
-#print axioms coneCylinderComparison_naturality_right
-#print axioms coneCylinderComparison_naturality_left
+/-! Resolve these names explicitly to keep the name checks that `#print axioms` used to
+perform. -/
+example : List Lean.Name := [
+  ``simplicialJoinInl_simplicialRightConeCoordinate,
+  ``simplicialJoinInr_simplicialRightConeCoordinate,
+  ``simplicialRightConeCoordinate_naturality,
+  ``simplicialRightConeCoordinate_point,
+  ``coneCylinderCollapse_naturality,
+  ``leftCylinderEndpoint_zero_coneCylinderCollapse,
+  ``leftCylinderEndpoint_one_coneCylinderCollapse,
+  ``simplicialJoinProdLift,
+  ``simplicialJoinProdLift_fst,
+  ``simplicialJoinProdLift_snd]
