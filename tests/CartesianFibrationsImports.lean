@@ -45,6 +45,18 @@ example {X Y Z : SSet.{u}} (p : X ⟶ Y) [InnerFibration p] (q : Y ⟶ Z) [Inner
     IsPCartesianEdge p f ↔ IsCartesianEdge (p ≫ q) f :=
   isPCartesianEdge_iff_isCartesianEdge_comp p q f hq
 
+-- The converse and the equivalence of Proposition 2.4.1.3 (3) for an arbitrary
+-- second map `q`, whose Cartesian edges need not be `IsPCartesianEdge`.
+example {X Y Z : SSet.{u}} (p : X ⟶ Y) [InnerFibration p] (q : Y ⟶ Z)
+    (f : (Δ[1] : SSet.{u}) ⟶ X) (hq : IsCartesianEdge q (f ≫ p))
+    (hpq : IsCartesianEdge (p ≫ q) f) : IsPCartesianEdge p f :=
+  isCartesianEdge_of_isCartesianEdge_comp p q f hq hpq
+
+example {X Y Z : SSet.{u}} (p : X ⟶ Y) [InnerFibration p] (q : Y ⟶ Z)
+    (f : (Δ[1] : SSet.{u}) ⟶ X) (hq : IsCartesianEdge q (f ≫ p)) :
+    IsPCartesianEdge p f ↔ IsCartesianEdge (p ≫ q) f :=
+  isPCartesianEdge_iff_isCartesianEdge_comp p q f hq
+
 -- Proposition 2.4.1.7 with the source's hypotheses on both ∞-categories.
 example {C D : SSet.{u}} [C.Quasicategory] [D.Quasicategory] (p : C ⟶ D) [InnerFibration p]
     (σ : (Δ[2] : SSet.{u}) ⟶ C) (hg : IsPCartesianEdge p (stdSimplex.δ (0 : Fin 3) ≫ σ)) :
