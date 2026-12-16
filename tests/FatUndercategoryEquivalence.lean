@@ -11,7 +11,7 @@ Book.
   the corresponding statement for its own model of the undercategory of a vertex
   (`categoricalEquivalences_pointUndercategoryToFixedSourceArrows` in
   `LeanFormalizations.Quasicategories`).
-* Downstream use: the comparison induces an equivalence of homotopy categories.
+* Downstream use: the comparison reflects isomorphisms of vertices in the homotopy category.
 * The colimit clause: a colimit of `p` in the printed sense goes to an initial vertex of `C^{p/}`.
 -/
 
@@ -35,10 +35,14 @@ example {C : SSet.{u}} [C.Quasicategory] (p : (Δ[0] : SSet.{u}) ⟶ C) :
     by rw [Category.assoc, fatUndercategoryPointIso_hom_target,
       fatUndercategoryComparison_projection]⟩
 
--- The comparison induces an equivalence of the homotopy categories of `C_{p/}` and `C^{p/}`.
-example {K C : SSet.{u}} [C.Quasicategory] (p : K ⟶ C) :
-    (mapHomotopyCategory (fatUndercategoryComparison p)).IsEquivalence :=
-  (isCategoricalEquivalence_fatUndercategoryComparison p).isEquivalence_mapHomotopyCategory
+-- Two vertices of `C_{p/}` whose images in `C^{p/}` are isomorphic in the homotopy category
+-- are already isomorphic there: the comparison is fully faithful on homotopy categories.
+example {K C : SSet.{u}} [C.Quasicategory] (p : K ⟶ C) (x y : (simplicialUndercategory p) _⦋0⦌)
+    (e : HomotopyCategory.mk ((fatUndercategoryComparison p).app (op ⦋0⦌) x) ≅
+      HomotopyCategory.mk ((fatUndercategoryComparison p).app (op ⦋0⦌) y)) :
+    Nonempty (HomotopyCategory.mk x ≅ HomotopyCategory.mk y) :=
+  have := (isCategoricalEquivalence_fatUndercategoryComparison p).isEquivalence_mapHomotopyCategory
+  ⟨(mapHomotopyCategory (fatUndercategoryComparison p)).preimageIso e⟩
 
 -- A colimit of `p` in the Book's strong sense goes to an initial vertex of `C^{p/}`, through
 -- the comparison of Definition 1.2.13.4 with the Book's `IsInfinityColimit`.
