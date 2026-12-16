@@ -1,0 +1,229 @@
+import HigherToposTheory
+
+/-!
+Root-import regressions for the HHR §6.2 square of the printed comparison
+`rightMappingComparison s t`, conditional on the canonical strict-fibre premise
+`NecklaceStrictFibersContractible`. Run with
+`lake env lean -DwarningAsError=true tests/RightMappingComparisonSquare.lean` after building the
+Book.
+-/
+
+open CategoryTheory Limits Opposite SSet HigherToposTheory
+open LeanFormalizations.Quasicategories (toKanHomotopyCategory IsFinal)
+open LeanFormalizations.Quasicategories.RightMappingComparison (realizedHom realizedHomMap)
+open scoped Simplicial
+
+universe u
+
+namespace RightMappingComparisonSquareTests
+noncomputable section
+
+/-! ### Change of index category -/
+
+section Reindex
+
+variable {𝒜 ℬ : Type u} [Category.{u} 𝒜] [Category.{u} ℬ] (G : 𝒜 ⥤ ℬ) (D : ℬ ⥤ SSet.{u})
+  {Z : SSet.{u}} (ι : D ⟶ (Functor.const ℬ).obj Z)
+
+-- The change of index category keeps the simplex and applies `G` to the index.
+example (X : DiagramSimplices (G ⋙ D)) :
+    (diagramSimplicesReindex G D).obj X = DiagramSimplices.mk (G.obj X.base) X.simplex :=
+  rfl
+
+-- Both squares of the handoff hold by `rfl`.
+example :
+    diagramSimplicesReindex G D ⋙ Grothendieck.forget (D ⋙ categoryOfSimplicesFunctor) =
+      Grothendieck.forget ((G ⋙ D) ⋙ categoryOfSimplicesFunctor) ⋙ G :=
+  rfl
+
+example :
+    diagramSimplicesReindex G D ⋙ diagramSimplicesComparison ι =
+      diagramSimplicesComparison (Functor.whiskerLeft G ι) :=
+  rfl
+
+example :
+    nerveMap (diagramSimplicesReindex G D) ≫ diagramSimplicesLastVertex ι =
+      diagramSimplicesLastVertex (Functor.whiskerLeft G ι) :=
+  nerveMap_diagramSimplicesReindex_comp_diagramSimplicesLastVertex G ι
+
+-- The two-out-of-three statement can be instantiated, here along the identity functor.
+example (hD : ∀ b, IsWeaklyContractible (D.obj b))
+    (hι : ∀ (n : ℕ) (z : (Δ[n] : SSet.{u}) ⟶ Z),
+      IsWeaklyContractible (nerve (ComparisonFiber ι z))) :
+    simplicialGeometricWeakEquivalences (𝟙 Z) :=
+  simplicialGeometricWeakEquivalences_of_diagramSimplicesReindex (𝟭 ℬ) ι ι (𝟙 Z)
+    (by ext; simp) (simplicialGeometricWeakEquivalences_nerveMap_of_isEquivalence (𝟭 ℬ)) hD hι
+    (simplicialGeometricWeakEquivalences_diagramSimplicesLastVertex ι hι)
+
+end Reindex
+
+/-! ### The canonical cocone and the premise -/
+
+section Premise
+
+variable {Shape : Type u} (real : Shape → DoublyPointedSSet.{u}) (P : DoublyPointedSSet.{u})
+
+-- The value at `p : real a ⟶ P` is the coherent Hom `C[real a](0, 1)`.
+example (x : ShapedOver real P) :
+    (shapedOverHom real P).obj x =
+      realizedHom coherentRealization coherentRealizationObjectsIso (real x.shape).src
+        (real x.shape).tgt :=
+  rfl
+
+-- The leg at `p` is the coherent realization of `p`, as in the cocone of unit D2.
+example (x : ShapedOver real P) :
+    (shapedOverCocone real P).app x =
+      realizedHomMap coherentRealization coherentRealizationObjectsIso x.arrow.hom
+        x.arrow.map_src x.arrow.map_tgt :=
+  rfl
+
+-- The vertex is `C[P](0, 1)`.
+example :
+    DoublyPointedSSet.realizedHomFunctor.obj P =
+      realizedHom coherentRealization coherentRealizationObjectsIso P.src P.tgt :=
+  rfl
+
+-- An object of a strict fibre is a necklace `T ⟶ P` with a simplex of `C[T](α, ω)` over `z`.
+example {r : ℕ} (z : (Δ[r] : SSet.{u}) ⟶ DoublyPointedSSet.realizedHomFunctor.obj P)
+    (e : ComparisonFiber (shapedOverCocone necklaceShape P) z) :
+    e.val.1 ≫ DoublyPointedSSet.realizedHomFunctor.map e.obj.arrow = z :=
+  e.val.2
+
+-- The premise unfolds to the strict-fibre statement for every `P`, `r` and `z`.
+example :
+    NecklaceStrictFibersContractible.{u} ↔
+      ∀ (P : DoublyPointedSSet.{u}) (r : ℕ)
+        (z : (Δ[r] : SSet.{u}) ⟶
+          realizedHom coherentRealization coherentRealizationObjectsIso P.src P.tgt),
+        IsWeaklyContractible (nerve (ComparisonFiber (shapedOverCocone necklaceShape P) z)) :=
+  Iff.rfl
+
+-- The statement planned for unit F2, for every simplicial set `K` and vertices `a`, `b`, is the
+-- premise: a doubly pointed simplicial set is a triple `(K, a, b)`.
+example (hF2 : ∀ (K : SSet.{u}) (a b : K _⦋0⦌) (r : ℕ)
+      (z : (Δ[r] : SSet.{u}) ⟶ realizedHom coherentRealization coherentRealizationObjectsIso a b),
+      IsWeaklyContractible
+        (nerve (ComparisonFiber (shapedOverCocone necklaceShape ⟨K, a, b⟩) z))) :
+    NecklaceStrictFibersContractible.{u} :=
+  fun P ↦ hF2 P.toSSet P.src P.tgt
+
+-- Conversely, the premise gives that statement.
+example (h : NecklaceStrictFibersContractible.{u}) (K : SSet.{u}) (a b : K _⦋0⦌) (r : ℕ)
+    (z : (Δ[r] : SSet.{u}) ⟶ realizedHom coherentRealization coherentRealizationObjectsIso a b) :
+    IsWeaklyContractible
+      (nerve (ComparisonFiber (shapedOverCocone necklaceShape ⟨K, a, b⟩) z)) :=
+  h ⟨K, a, b⟩ r z
+
+end Premise
+
+/-! ### The square -/
+
+section Square
+
+variable {Shape : Type u} (real : Shape → DoublyPointedSSet.{u}) {S : SSet.{u}} (s t : S _⦋0⦌)
+
+-- Unit H1's diagram is the restriction of the canonical diagram along `necklaceRightForget`.
+example :
+    necklaceRightForget real S s t ⋙ shapedOverHom real (DoublyPointedSSet.mk S s t) =
+      shapedSimplicesHom real (rightMappingSpace s t) :=
+  rfl
+
+-- The lower square commutes strictly, with the printed comparison as its bottom edge.
+example :
+    shapedSimplicesLastVertex real (rightMappingSpace s t) ≫ rightMappingComparison s t =
+      nerveMap (diagramSimplicesReindex (necklaceRightForget real S s t)
+          (shapedOverHom real (DoublyPointedSSet.mk S s t))) ≫
+        diagramSimplicesLastVertex (shapedOverCocone real (DoublyPointedSSet.mk S s t)) :=
+  shapedSimplicesLastVertex_comp_rightMappingComparison real s t
+
+-- The upper square commutes strictly.
+example :
+    nerveMap (diagramSimplicesReindex (necklaceRightForget real S s t)
+          (shapedOverHom real (DoublyPointedSSet.mk S s t))) ≫
+        nerveMap (diagramSimplicesForget (shapedOverHom real (DoublyPointedSSet.mk S s t))) =
+      nerveMap (diagramSimplicesForget (shapedSimplicesHom real (rightMappingSpace s t))) ≫
+        nerveMap (necklaceRightForget real S s t) :=
+  rfl
+
+end Square
+
+/-! ### The main theorem, conditionally -/
+
+section Main
+
+variable (h : NecklaceStrictFibersContractible.{u})
+
+example {S : SSet.{u}} [S.Quasicategory] (s t : S _⦋0⦌) :
+    simplicialGeometricWeakEquivalences (rightMappingComparison s t) :=
+  h.simplicialGeometricWeakEquivalences_rightMappingComparison s t
+
+-- An instance: the nerve of a small category.
+example {C : Type u} [Category.{u} C] (X Y : C) :
+    simplicialGeometricWeakEquivalences
+      (rightMappingComparison (X := nerve C) (nerveEquiv.symm X) (nerveEquiv.symm Y)) :=
+  h.simplicialGeometricWeakEquivalences_rightMappingComparison _ _
+
+-- The intermediate consequences of the premise.
+example (P : DoublyPointedSSet.{u}) :
+    IsWeaklyContractible (nerve (ShapedOver necklaceShape P)) ↔
+      IsWeaklyContractible
+        (realizedHom coherentRealization coherentRealizationObjectsIso P.src P.tgt) :=
+  h.isWeaklyContractible_nerve_shapedOver_iff P
+
+example (n : ℕ) :
+    IsWeaklyContractible (nerve (ShapedOver necklaceShape (rightMappingInterval.{u} n))) :=
+  h.isWeaklyContractible_nerve_shapedOver_rightMappingInterval n
+
+example (S : SSet.{u}) [S.Quasicategory] (s t : S _⦋0⦌) :
+    simplicialGeometricWeakEquivalences (nerveMap (necklaceRightForget necklaceShape S s t)) :=
+  h.simplicialGeometricWeakEquivalences_nerveMap_necklaceRightForget S s t
+
+example (K : SSet.{u}) :
+    simplicialGeometricWeakEquivalences (shapedSimplicesLastVertex necklaceShape K) :=
+  (h.simplicialGeometricWeakEquivalences_shapedSimplices_zigzag K).2
+
+example (P : DoublyPointedSSet.{u}) :
+    toKanHomotopyCategory.obj (nerve (ShapedOver necklaceShape P)) ≅
+      toKanHomotopyCategory.obj
+        (realizedHom coherentRealization coherentRealizationObjectsIso P.src P.tgt) :=
+  h.shapedOverZigzagIso P
+
+-- The hypothesis `H` of `HFinalContractibility`, in the exact form its consumers take.
+example :
+    ∀ (S : SSet.{u}) [S.Quasicategory] (a b : S _⦋0⦌),
+      simplicialGeometricWeakEquivalences (rightMappingComparison a b) :=
+  h.forall_simplicialGeometricWeakEquivalences_rightMappingComparison
+
+example {C : SSet.{u}} {y : C _⦋0⦌} (hy : IsFinal C y) : SimplicialMap.IsHFinal y :=
+  SimplicialMap.isHFinal_of_isFinal_of_rightMappingComparison hy
+    h.forall_simplicialGeometricWeakEquivalences_rightMappingComparison
+
+-- The first factor `f′`.
+example {S : SSet.{u}} [S.Quasicategory] (s t : S _⦋0⦌) :
+    simplicialGeometricWeakEquivalences
+      (LeanFormalizations.Quasicategories.Straightening.fiberToStraightening coherentRealization
+        coherentRealizationObjectsIso
+        (LeanFormalizations.Quasicategories.Straightening.sliceProjection t) s) :=
+  h.simplicialGeometricWeakEquivalences_fiberToStraightening s t
+
+-- The conditional consumers.
+example {S : SSet.{u}} [S.Quasicategory] (y : S _⦋0⦌) :
+    SimplicialMap.IsHFinal y ↔ IsFinal S y :=
+  h.isHFinal_iff_isFinal y
+
+example {C : Type u} [Category.{u} C] (X : C) :
+    SimplicialMap.IsHFinal (X := nerve C) (nerveEquiv.symm X) ↔ Nonempty (IsTerminal X) :=
+  h.isHFinal_nerve_iff_nonempty_isTerminal X
+
+example {X Y : SSet.{u}} (f : X ⟶ Y) (hf : categoricalEquivalences f) :
+    SimplicialMap.IsCategoricalEquivalence f :=
+  h.isCategoricalEquivalence_of_categoricalEquivalences f hf
+
+example {X Y : SSet.{u}} {p : X ⟶ Y} (hp : (MorphismProperty.monomorphisms SSet.{u}).rlp p) :
+    SimplicialMap.IsCategoricalEquivalence p :=
+  h.isCategoricalEquivalence_of_rlp_monomorphisms hp
+
+end Main
+
+end
+end RightMappingComparisonSquareTests
