@@ -3,14 +3,15 @@ module
 import HigherToposTheory.Chapter4.CofinalUndercategoryEquivalence
 
 /-!
-Narrow-import witnesses for the implication from (1) to (2) of HTT Proposition 4.1.1.8, with (2)
-in the sense of Definition 1.1.5.14. Run with
+Narrow-import witnesses for the implications from (1) to (2) and from (1) to (3) of HTT
+Proposition 4.1.1.8, with (2) in the sense of Definition 1.1.5.14 and (3) for initial objects in
+the sense of the dual of Definition 1.2.12.1. Run with
 `lake env lean -DwarningAsError=true tests/CofinalUndercategoryEquivalenceImports.lean` after
 building the Book.
 
-The module alone supplies cofinality, the Book undercategories, their restriction and the
-predicate of Definition 1.1.5.14. This file is itself a module, so it sees only what the module
-exports.
+The module alone supplies cofinality, the Book undercategories, their restriction, the predicate
+of Definition 1.1.5.14 and that of the dual of Definition 1.2.12.1. This file is itself a module,
+so it sees only what the module exports.
 -/
 
 open CategoryTheory HigherToposTheory SSet
@@ -38,9 +39,25 @@ example {K' K C : SSet.{u}} [C.Quasicategory] {v : K' ⟶ K} (hv : IsCofinal v) 
       (simplicialUndercategoryChange (r := v ≫ p) p v (𝟙 C) (by simp)) :=
   hv.isCategoricalEquivalence_simplicialUndercategoryRestrict p
 
+-- (1) ⇒ (3) for the endpoint {1} ⊆ Δ[1]: a cocone on an edge of a quasicategory is initial in
+-- the printed sense exactly when its restriction to the target is.
+example {C : SSet.{u}} [C.Quasicategory] (p : (Δ[1] : SSet.{u}) ⟶ C)
+    (c : (simplicialUndercategory p) _⦋0⦌) :
+    SimplicialMap.IsHInitial c ↔ SimplicialMap.IsHInitial
+      ((simplicialUndercategoryChange (r := point 1 ≫ p) p (point 1) (𝟙 C) (by simp)).app _ c) :=
+  isCofinal_point_one.isHInitial_simplicialUndercategoryRestrict_iff p c
+
+example {K' K C : SSet.{u}} [C.Quasicategory] {v : K' ⟶ K} (hv : IsCofinal v) (p : K ⟶ C)
+    (c : (simplicialUndercategory p) _⦋0⦌) :
+    SimplicialMap.IsHInitial c ↔ SimplicialMap.IsHInitial
+      ((simplicialUndercategoryChange (r := v ≫ p) p v (𝟙 C) (by simp)).app _ c) :=
+  hv.isHInitial_simplicialUndercategoryRestrict_iff p c
+
 end CofinalUndercategoryEquivalenceImportTests
 
 /-! ### Axiom audit -/
 
 -- HTT Proposition 4.1.1.8, (1) ⇒ (2), for Definition 1.1.5.14.
 #print axioms IsCofinal.isCategoricalEquivalence_simplicialUndercategoryRestrict
+-- HTT Proposition 4.1.1.8, (1) ⇒ (3), for the dual of Definition 1.2.12.1.
+#print axioms IsCofinal.isHInitial_simplicialUndercategoryRestrict_iff

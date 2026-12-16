@@ -11,6 +11,11 @@ asserts invariance of full faithfulness and essential surjectivity under equival
 In a fixed monoidal enrichment, the hom condition follows by cancellation and
 conjugation along isomorphisms. The ordinary condition follows by transferring
 isomorphisms that exhibit membership in the essential image.
+
+The postcomposition case also gives two-out-of-three: if `E` and the composite of `F` with `E`
+are equivalences, then so is `F` (`GeometricFunctorInvariance.isEquivalence_of_comp_right`, and
+`TopologicalCategory.isGeometricEquivalence_of_comp_right` for the H-enrichment of topological
+functors).
 -/
 
 public section
@@ -26,7 +31,14 @@ noncomputable section
 namespace GeometricFunctorInvariance
 
 variable {V : Type u} [Category.{v} V] [MonoidalCategory V]
-  {A : Type u₁} {B : Type u₂} {C : Type u₃}
+
+/-- The identity enriched functor is an equivalence. -/
+theorem isEquivalence_id (A : Type u₁) [EnrichedCategory V A] :
+    EnrichedEquivalence.IsEquivalence (EnrichedFunctor.id V A) :=
+  (EnrichedEquivalence.isEquivalence_iff _).2
+    ⟨fun _ _ ↦ IsIso.id _, ⟨fun y ↦ ⟨y, ⟨Iso.refl _⟩⟩⟩⟩
+
+variable {A : Type u₁} {B : Type u₂} {C : Type u₃}
   [EnrichedCategory V A] [EnrichedCategory V B] [EnrichedCategory V C]
 
 /-- Precomposition by an enriched equivalence preserves and reflects both predicates. -/
@@ -97,6 +109,16 @@ theorem postcomp_iff (F : EnrichedFunctor V A B) (E : EnrichedFunctor V B C)
       obtain ⟨x, ⟨j⟩⟩ := h.mem_essImage b
       exact ⟨x, ⟨E.forget.mapIso j ≪≫ i⟩⟩
 
+/-- Two-out-of-three for enriched equivalences: if `E` and `F.comp V E` are equivalences, then
+so is `F`. -/
+theorem isEquivalence_of_comp_right (F : EnrichedFunctor V A B) (E : EnrichedFunctor V B C)
+    (equivE : EnrichedEquivalence.IsEquivalence E)
+    (equivFE : EnrichedEquivalence.IsEquivalence (F.comp V E)) :
+    EnrichedEquivalence.IsEquivalence F := by
+  have h := postcomp_iff F E equivE
+  obtain ⟨ff, es⟩ := (EnrichedEquivalence.isEquivalence_iff _).1 equivFE
+  exact (EnrichedEquivalence.isEquivalence_iff F).2 ⟨h.1.1 ff, h.2.1 es⟩
+
 end GeometricFunctorInvariance
 
 namespace SimplicialFunctor
@@ -132,6 +154,17 @@ end SimplicialFunctor
 
 namespace TopologicalCategory
 
+/-- The identity functor of a topological category is an equivalence in the sense of HTT
+Definition 1.1.3.6. -/
+theorem isGeometricEquivalence_id (A : TopologicalCategory.{u, u₁}) :
+    EnrichedEquivalence.IsEquivalence
+      (geometricHomotopyFunctor (EnrichedFunctor.id CompactlyGeneratedWeakHausdorff.{u} A)) := by
+  have hid : geometricHomotopyFunctor (EnrichedFunctor.id CompactlyGeneratedWeakHausdorff.{u} A) =
+      EnrichedFunctor.id _ _ :=
+    enrichedFunctorTransport_id _
+  rw [hid]
+  exact GeometricFunctorInvariance.isEquivalence_id _
+
 variable {A : TopologicalCategory.{u, u₁}} {B : TopologicalCategory.{u, u₂}}
   {C : TopologicalCategory.{u, u₃}}
 
@@ -158,6 +191,21 @@ theorem postcomp_geometricEquivalence_iff (F : EnrichedFunctor CompactlyGenerate
     enrichedFunctorTransport_comp _ F E
   simpa only [IsFullyFaithful, isEssentiallySurjective_iff, hcomp] using
     GeometricFunctorInvariance.postcomp_iff _ _ equivE
+
+/-- Two-out-of-three for topological functors: if `E` and `F.comp _ E` are equivalences in the
+sense of HTT Definition 1.1.3.6, then so is `F`. -/
+theorem isGeometricEquivalence_of_comp_right
+    (F : EnrichedFunctor CompactlyGeneratedWeakHausdorff.{u} A B)
+    (E : EnrichedFunctor CompactlyGeneratedWeakHausdorff.{u} B C)
+    (equivE : EnrichedEquivalence.IsEquivalence (geometricHomotopyFunctor E))
+    (equivFE : EnrichedEquivalence.IsEquivalence
+      (geometricHomotopyFunctor (F.comp CompactlyGeneratedWeakHausdorff.{u} E))) :
+    EnrichedEquivalence.IsEquivalence (geometricHomotopyFunctor F) := by
+  have hcomp : geometricHomotopyFunctor (F.comp CompactlyGeneratedWeakHausdorff.{u} E) =
+      (geometricHomotopyFunctor F).comp _ (geometricHomotopyFunctor E) :=
+    enrichedFunctorTransport_comp _ F E
+  rw [hcomp] at equivFE
+  exact GeometricFunctorInvariance.isEquivalence_of_comp_right _ _ equivE equivFE
 
 end TopologicalCategory
 

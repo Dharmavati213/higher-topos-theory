@@ -87,12 +87,11 @@ image in `C_{pv/}` is its composite with `v ⋆ Δ⁰`. Here initial means
 strongly initial, the shared `LeanFormalizations.Quasicategories.IsInitial`,
 which is dual to Definition 1.2.12.3. The printed notion is the dual of
 Definition 1.2.12.1 (Remark 1.2.12.6). In a quasicategory the two agree by
-the dual of Corollary 1.2.12.5. Corollary 1.2.12.5 is proved
-(`SimplicialMap.isHFinal_iff_isFinal`). Its dual (Remark 1.2.12.6) is proved as
-well (`SimplicialMap.isHInitial_iff_isInitial`), but (3) has not been restated
-for initial objects in the printed sense.
-Whether the Book may read initial objects in the strong sense here is hub
-policy question #1824.
+the dual of Corollary 1.2.12.5 (in Remark 1.2.12.6,
+`SimplicialMap.isHInitial_iff_isInitial`). The leaf module
+`HigherToposTheory.Chapter4.CofinalUndercategoryEquivalence` uses it to restate
+(1) ⇒ (3) for initial objects in the printed sense
+(`IsCofinal.isHInitial_simplicialUndercategoryRestrict_iff`).
 
 ## What is missing
 
