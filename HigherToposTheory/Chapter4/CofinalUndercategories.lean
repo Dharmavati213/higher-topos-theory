@@ -43,7 +43,9 @@ Restricting join extensions along `v` is a map of Book undercategories
   (Proposition 4.1.1.7).
 * It passes the shared categorical-equivalence test
   `SSet.categoricalEquivalences` (the implication from (1) to (2) in
-  Proposition 4.1.1.8).
+  Proposition 4.1.1.8). The leaf module
+  `HigherToposTheory.Chapter4.CofinalUndercategoryEquivalence` deduces that it
+  is a categorical equivalence in the sense of Definition 1.1.5.14.
 * A vertex of `C_{p/}` is strongly initial exactly when its image in
   `C_{pv/}` is (the implication from (1) to (3), together with its converse
   for a fixed cocone).
@@ -94,8 +96,13 @@ policy question #1824.
 
 ## What is missing
 
-* The comparison of `SSet.categoricalEquivalences` with Definition 1.1.5.14
-  is open, so assertion (2) is stated in the shared test.
+* Of the comparison of `SSet.categoricalEquivalences` with Definition
+  1.1.5.14 only one direction is proved
+  (`SimplicialMap.IsCategoricalEquivalence.of_categoricalEquivalences`, in
+  `HigherToposTheory.Chapter4.RightMappingComparisonConsequences`). It
+  carries assertion (2) from the shared test to Definition 1.1.5.14 in
+  `HigherToposTheory.Chapter4.CofinalUndercategoryEquivalence`, which this
+  file does not import. The other direction is open.
 * The converse implications test cofinality on the ∞-category of spaces.
   They need Lemma 4.1.1.5, the classification of right fibrations
   (Corollary 3.3.2.8) and limits of spaces (Corollary 4.2.4.8), which are not
@@ -258,8 +265,9 @@ theorem IsCofinal.hasSimplicialHomotopyInverse_simplicialUndercategoryFiberRestr
 /-- **HTT Proposition 4.1.1.8, (1) ⇒ (2)**, in the shared categorical-equivalence
 test. If `v : K' ⟶ K` is cofinal, then for every diagram `p : K ⟶ C` in a
 quasicategory, restriction `C_{p/} ⟶ C_{pv/}` of Book undercategories passes
-`SSet.categoricalEquivalences`. The comparison of this test with Definition
-1.1.5.14 is open. -/
+`SSet.categoricalEquivalences`. The form for Definition 1.1.5.14 is
+`IsCofinal.isCategoricalEquivalence_simplicialUndercategoryRestrict` in
+`HigherToposTheory.Chapter4.CofinalUndercategoryEquivalence`. -/
 theorem IsCofinal.categoricalEquivalences_simplicialUndercategoryRestrict
     {K' K C : SSet.{u}} [C.Quasicategory] {v : K' ⟶ K} (hv : IsCofinal v) (p : K ⟶ C) :
     SSet.categoricalEquivalences
