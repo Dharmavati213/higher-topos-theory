@@ -237,3 +237,4 @@ public import HigherToposTheory.Chapter3.MarkedMappingSpaces
 public import HigherToposTheory.Chapter4.NecklaceMaps
 public import HigherToposTheory.Chapter4.Necklaces
 public import HigherToposTheory.Chapter4.NecklaceWedges
+public import HigherToposTheory.Chapter4.NecklaceHomCategory
