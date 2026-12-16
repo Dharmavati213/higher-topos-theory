@@ -1,5 +1,4 @@
 import HigherToposTheory
-import Mathlib.Tactic.NormNum
 
 open CategoryTheory MonoidalCategory SSet Simplicial Convexity HigherToposTheory
 open CartesianMonoidalCategory (prodComparison fst snd)
@@ -46,9 +45,12 @@ example (x : (Δ[1] ⊗ Δ[1] : SSet.{u}) _⦋2⦌)
   simp only [midpoint, StdSimplex.map_duple]
   rfl
 
-#print axioms HigherToposTheory.compactSpace_realization
-#print axioms HigherToposTheory.isIso_prodComparison_stdSimplex
-#print axioms HigherToposTheory.realizedStandardProductHomeo_apply
-
 end
 end RealizedStandardProductsTests
+
+/-! Resolve these names explicitly to keep the name checks that `#print axioms` used to
+perform. -/
+example : List Lean.Name := [
+  ``HigherToposTheory.compactSpace_realization,
+  ``HigherToposTheory.isIso_prodComparison_stdSimplex,
+  ``HigherToposTheory.realizedStandardProductHomeo_apply]

@@ -90,9 +90,12 @@ example (X : SSet.{u}) (x : X _⦋0⦌) :
   (mem_fullSubcategory_obj_zero (finalPredicate X) x).trans
     (LeanFormalizations.Quasicategories.mem_finalVertices_obj_zero x).symm
 
-#print axioms HigherToposTheory.mem_fullSubcategory_obj_zero
-#print axioms HigherToposTheory.fullSubcategoryPullbackIso
-#print axioms HigherToposTheory.fullSubcategoryPullbackIso_hom_fst
-#print axioms HigherToposTheory.quasicategoryFullSubcategoryPullbackIso
-
 end FullSubcategoryTests
+
+/-! Resolve these names explicitly to keep the name checks that `#print axioms` used to
+perform. -/
+example : List Lean.Name := [
+  ``HigherToposTheory.mem_fullSubcategory_obj_zero,
+  ``HigherToposTheory.fullSubcategoryPullbackIso,
+  ``HigherToposTheory.fullSubcategoryPullbackIso_hom_fst,
+  ``HigherToposTheory.quasicategoryFullSubcategoryPullbackIso]

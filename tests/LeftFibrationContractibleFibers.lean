@@ -179,10 +179,6 @@ run_cmd do
     ``rlp_monomorphisms_of_leftFibrations_of_trivial_vertexFibers true
   checkDependency directProof ``rlp_monomorphisms_of_leftFibrations_of_trivial_vertexFibers true
 
-#print axioms isIso_leftFibrationTransport_map_homMk_of_contractibleFibers
-#print axioms trivialKanFibrations_of_isLeftFibration_of_contractibleFibers_of_transportCriterion
-#print axioms trivialKanFibrations_of_isLeftFibration_of_contractibleFibers_viaTransport
-
 end
 
 end LeftFibrationContractibleFibersTests
