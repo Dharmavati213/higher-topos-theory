@@ -13,6 +13,9 @@ public import HigherToposTheory.Chapter2.RelativeCones
 public import LeanFormalizations.Quasicategories.CategoricalEquivalences
 public import Mathlib.CategoryTheory.MorphismProperty.LiftingProperty
 import HigherToposTheory.Chapter2.JoinedAnodyneExtensions
+import LeanFormalizations.Quasicategories.KanAndOneSidedFibrations
+import Mathlib.AlgebraicTopology.SimplicialSet.AnodyneExtensions.Basic
+import Mathlib.AlgebraicTopology.SimplicialSet.Monomorphisms
 
 /-!
 # The covariant classes over a simplicial set
@@ -46,6 +49,21 @@ inner anodyne. The map of left cones over `S` is a cobase change of that
 comparison, so it is itself inner anodyne. Inner anodyne maps are categorical
 equivalences in both senses: for Definition 1.1.5.14 this is HTT Lemma 2.2.5.2
 (`SimplicialMap.isCategoricalEquivalence_of_innerAnodyneExtensions`).
+
+[HTT Proposition 2.1.4.9](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=88)
+(printed pp. 70–71) is stated for the covariant model structure, whose trivial cofibrations,
+fibrations and fibrant objects are given by the printed classes. We state it with these classes,
+so the model structure of HTT Proposition 2.1.4.7 is not needed.
+
+* Left anodyne maps are monomorphisms, so with Lemma 2.1.4.6 they lie in both (C) and (W)
+  (`covariantCofibrations_inf_covariantHEquivalences_of_isLeftAnodyne`).
+* A covariant fibration `p` is a left fibration on underlying simplicial sets
+  (`isLeftFibration_of_covariantHFibrations`). A lifting problem for a left horn against
+  `p.left` has a simplex `σ` of `Y.left` along its bottom edge. Placing the horn inclusion over
+  `S` through `σ` followed by `Y.hom` gives a left anodyne map over `S`, and its lift in
+  `Over S` solves the original problem.
+* If the map from `X` to the terminal object `Over.mk (𝟙 S)` is a covariant fibration, then the
+  structure map of `X` is a left fibration (`isLeftFibration_hom_of_covariantHFibrations`).
 -/
 
 public section
@@ -216,6 +234,82 @@ with the shared categorical-equivalence test). -/
 theorem covariantEquivalences_of_isLeftAnodyne {X Y : Over S} (f : X ⟶ Y)
     (hf : IsLeftAnodyne f.left) : covariantEquivalences S f :=
   (innerAnodyneExtensions_simplicialRelativeLeftConeMap f.left (Over.w f) hf).categoricalEquivalence
+
+section Fibrations
+
+/-- Anodyne maps are monomorphisms: they are retracts of transfinite composites of cobase
+changes of coproducts of horn inclusions. -/
+private theorem mono_of_anodyneExtensions {A B : SSet.{u}} {f : A ⟶ B}
+    (hf : SSet.anodyneExtensions f) : Mono f := by
+  have h : SSet.anodyneExtensions.{u} ≤ monomorphisms SSet.{u} := by
+    rw [SSet.anodyneExtensions_eq_retracts_transfiniteCompositions, retracts_le_iff,
+      transfiniteCompositions_le_iff, pushouts_le_iff, coproducts_le_iff]
+    exact SSet.modelCategoryQuillen.J_le_monomorphisms
+  exact h _ hf
+
+/-- Left anodyne maps are monomorphisms. -/
+theorem mono_of_isLeftAnodyne {A B : SSet.{u}} {f : A ⟶ B} (hf : IsLeftAnodyne f) : Mono f :=
+  mono_of_anodyneExtensions
+    (LeanFormalizations.Quasicategories.leftAnodyneExtensions_le_anodyneExtensions _
+      ((isLeftAnodyne_iff_leftAnodyneExtensions f).1 hf))
+
+/-- Right anodyne maps are monomorphisms. -/
+theorem mono_of_isRightAnodyne {A B : SSet.{u}} {f : A ⟶ B} (hf : IsRightAnodyne f) :
+    Mono f :=
+  mono_of_anodyneExtensions
+    (LeanFormalizations.Quasicategories.rightAnodyneExtensions_le_anodyneExtensions _
+      ((isRightAnodyne_iff_rightAnodyneExtensions f).1 hf))
+
+/-- A map `p` over `S` lifts against a simplicial map `i : A ⟶ B` on underlying simplicial sets
+as soon as it lifts against `i` regarded as a map over `S` through each `g : B ⟶ S`. -/
+theorem hasLiftingProperty_left_of_forall_over {A B : SSet.{u}} (i : A ⟶ B) {X Y : Over S}
+    (p : X ⟶ Y)
+    (h : ∀ g : B ⟶ S, HasLiftingProperty (Over.homMk i rfl : Over.mk (i ≫ g) ⟶ Over.mk g) p) :
+    HasLiftingProperty i p.left := by
+  refine ⟨fun {a b} sq ↦ ?_⟩
+  have ha : a ≫ X.hom = i ≫ b ≫ Y.hom := by
+    rw [← Over.w p, reassoc_of% sq.w]
+  have := h (b ≫ Y.hom)
+  have sq' : CommSq (Over.homMk a ha : Over.mk (i ≫ b ≫ Y.hom) ⟶ X)
+      (Over.homMk i rfl : Over.mk (i ≫ b ≫ Y.hom) ⟶ Over.mk (b ≫ Y.hom)) p
+      (Over.homMk b rfl : Over.mk (b ≫ Y.hom) ⟶ Y) :=
+    ⟨Over.OverMorphism.ext sq.w⟩
+  exact ⟨⟨{ l := sq'.lift.left
+            fac_left := congrArg CommaMorphism.left sq'.fac_left
+            fac_right := congrArg CommaMorphism.left sq'.fac_right }⟩⟩
+
+/-- A map over `S` that lifts against every map over `S` with left anodyne underlying map is a
+left fibration of the underlying simplicial sets. Each left horn inclusion, placed over `S`
+through an arbitrary simplex of `S`, is such a map. -/
+theorem isLeftFibration_left_of_forall_isLeftAnodyne {X Y : Over S} (p : X ⟶ Y)
+    (h : ∀ ⦃A B : Over S⦄ (i : A ⟶ B), IsLeftAnodyne i.left → HasLiftingProperty i p) :
+    IsLeftFibration p.left := fun n j hj ↦
+  hasLiftingProperty_left_of_forall_over _ p fun _ ↦ h _ fun _ _ _ hq ↦ hq n j hj
+
+/-- **HTT Proposition 2.1.4.9 (1).** Every left anodyne map over `S` is a covariant cofibration
+and a covariant equivalence in the printed sense of HTT Definition 2.1.4.5, that is, a trivial
+cofibration for the covariant classes. It is a monomorphism, and HTT Lemma 2.1.4.6 applies. -/
+theorem covariantCofibrations_inf_covariantHEquivalences_of_isLeftAnodyne {X Y : Over S}
+    (f : X ⟶ Y) (hf : IsLeftAnodyne f.left) :
+    (covariantCofibrations S ⊓ covariantHEquivalences S) f :=
+  ⟨mono_of_isLeftAnodyne hf, covariantHEquivalences_of_isLeftAnodyne f hf⟩
+
+/-- **HTT Proposition 2.1.4.9 (2).** Every covariant fibration over `S` in the printed sense is a
+left fibration of the underlying simplicial sets. -/
+theorem isLeftFibration_of_covariantHFibrations {X Y : Over S} {p : X ⟶ Y}
+    (hp : covariantHFibrations S p) : IsLeftFibration p.left :=
+  isLeftFibration_left_of_forall_isLeftAnodyne p fun _ _ i hi ↦
+    hp i (covariantCofibrations_inf_covariantHEquivalences_of_isLeftAnodyne i hi)
+
+/-- **HTT Proposition 2.1.4.9 (3).** If the map from `X` to `Over.mk (𝟙 S)`, the terminal object
+of `Over S` (`Over.mkIdTerminal`), is a covariant fibration in the printed sense, then the
+structure map `X ⟶ S` is a left fibration. -/
+theorem isLeftFibration_hom_of_covariantHFibrations {X : Over S} (t : X ⟶ Over.mk (𝟙 S))
+    (ht : covariantHFibrations S t) : IsLeftFibration X.hom := by
+  have h : t.left = X.hom := by simpa using Over.w t
+  exact h ▸ isLeftFibration_of_covariantHFibrations ht
+
+end Fibrations
 
 end
 
