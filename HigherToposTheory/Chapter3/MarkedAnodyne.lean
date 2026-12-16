@@ -50,8 +50,11 @@ The four families of Definition 3.1.1.1 are:
 
 Family (4) ranges over all Kan complexes in the universe `u` of the marked simplicial sets, so it
 is indexed by a type in `Type (u + 1)`. The intersection defining `markedAnodyne` needs no
-smallness. Remark 3.1.1.3, which reduces (4) to countable Kan complexes so that the small object
-argument applies, is not formalized.
+smallness. Remark 3.1.1.3 reduces (4) to countable Kan complexes and to a small set of generators
+(`HigherToposTheory.Chapter3.CountableKanGenerators`). The small object argument applies to that
+set, so the marked anodyne maps are the maps with the left lifting property against every map with
+the right lifting property against these generators
+(`HigherToposTheory.Chapter3.MarkedSmallObject`).
 
 ## Remark 3.1.1.4
 
@@ -338,7 +341,7 @@ theorem hasLiftingProperty_markSubcomplexToSharp_iff {X' : SSet.{u}} (A : X'.Sub
     · exact (congrArg Hom.hom sq.w).trans (Category.id_comp _)
 
 /-- An edge of a simplicial subset whose image is degenerate is degenerate. -/
-private theorem eq_const_of_comp_eq_const {A B : SSet.{u}} (i : A ⟶ B) [Mono i]
+theorem eq_const_of_comp_eq_const {A B : SSet.{u}} (i : A ⟶ B) [Mono i]
     {e : (Δ[1] : SSet.{u}) ⟶ A} {b : B _⦋0⦌} (h : e ≫ i = SSet.const b) :
     e = SSet.const (SSet.yonedaEquiv (SSet.stdSimplex.δ 0 ≫ e)) := by
   rw [← cancel_mono i, h, SSet.const_comp, ← SSet.yonedaEquiv_comp, Category.assoc, h,

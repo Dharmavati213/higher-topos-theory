@@ -58,9 +58,10 @@ edge has the same target and image, and (C) supplies one.
 We prove that `(Λ²₂)♯ ⊔_{(Λ²₂)♭} (Δ²)♭ ⟶ (Δ²)♯` has the left lifting property against every map
 satisfying (A)–(C), hence against every map with the right lifting property against marked
 anodyne maps (`markedAnodyne_rlp_llp_markSubcomplexToSharp_horn_two_two`). The source then
-concludes by the small object argument that the map is marked anodyne. That step needs a small
-generating set (Remark 3.1.1.3) and the small object argument in `Set⁺_Δ`, which are not
-formalized here.
+concludes by the small object argument that the map is marked anodyne. That step is
+`MarkedSSet.markedAnodyne_markSubcomplexToSharp_horn_two_two` in
+`HigherToposTheory.Chapter3.MarkedSmallObject`, which applies the small object argument to the
+small generating set of Remark 3.1.1.3.
 
 ## Definition 3.1.1.8 and Remark 3.1.1.9
 
@@ -438,7 +439,8 @@ theorem CartesianConditions.hasLiftingProperty_markSubcomplexToSharp_horn_two_tw
 
 /-- HTT Corollary 3.1.1.7, up to the small object argument: the map
 `(Λ²₂)♯ ⊔_{(Λ²₂)♭} (Δ²)♭ ⟶ (Δ²)♯` has the left lifting property against every map with the right
-lifting property against all marked anodyne maps. -/
+lifting property against all marked anodyne maps. The corollary itself is
+`markedAnodyne_markSubcomplexToSharp_horn_two_two`. -/
 theorem markedAnodyne_rlp_llp_markSubcomplexToSharp_horn_two_two :
     markedAnodyne.{u}.rlp.llp (markSubcomplexToSharp Λ[2, 2]) :=
   fun _ _ _ hp ↦

@@ -130,6 +130,22 @@ theorem not_isRightFibration_toPoint : ¬ IsRightFibration toPoint.{u} := fun h 
 example : IsCartesianFibration toPoint.{u} ∧ ¬ IsRightFibration toPoint.{u} :=
   ⟨isCartesianFibration_toPoint, not_isRightFibration_toPoint⟩
 
+-- Proposition 2.4.1.3 (3) needs `p(f)` to be `q`-Cartesian: for `p = 𝟙` and
+-- `q = toPoint` the edge `0 ⟶ 1` is `p`-Cartesian but not `(q ∘ p)`-Cartesian.
+example : ¬ ∀ {X Y Z : SSet.{u}} (p : X ⟶ Y) [InnerFibration p] (q : Y ⟶ Z)
+    (f : (Δ[1] : SSet.{u}) ⟶ X), IsPCartesianEdge p f ↔ IsCartesianEdge (p ≫ q) f := by
+  intro h
+  let : InnerFibration (𝟙 (Δ[1] : SSet.{u})) := ⟨innerFibrations.of_isIso _⟩
+  have hpq := (h (𝟙 (Δ[1] : SSet.{u})) toPoint (𝟙 _)).1 (isCartesianEdge_of_isIso _ _)
+  rw [Category.id_comp] at hpq
+  exact not_isCartesianEdge_toPoint_id hpq
+
+-- The hypothesis fails there: the image of the edge under `p = 𝟙` is not
+-- `toPoint`-Cartesian.
+example : ¬ IsCartesianEdge toPoint.{u} (𝟙 (Δ[1] : SSet.{u}) ≫ 𝟙 _) := by
+  rw [Category.comp_id]
+  exact not_isCartesianEdge_toPoint_id
+
 -- By Proposition 2.4.2.4 (2) ⇔ (3), some fiber of this Cartesian fibration is not Kan.
 example : ¬ ∀ s : (Δ[0] : SSet.{u}) _⦋0⦌,
     (pullback toPoint.{u} (SSet.const s : (Δ[0] : SSet.{u}) ⟶ Δ[0])).KanComplex := fun h ↦
