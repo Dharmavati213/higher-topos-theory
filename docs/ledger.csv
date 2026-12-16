@@ -476,8 +476,8 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 4.2.3.10,Corollary,4.2.3,271,253,planned,,
 4.2.3.11,Corollary,4.2.3,271,253,planned,,
 4.2.3.12,Corollary,4.2.3,271,253,planned,,
-4.2.3.13,Lemma,4.2.3,272,254,planned,,
-4.2.3.14,Proposition,4.2.3,272,254,planned,,
+4.2.3.13,Lemma,4.2.3,272,254,planned,,"Not formalized. The printed statement asserts a retraction r : K_F → K fixing K, where K_F is the simplicial set of Notation 4.2.3.1, which is not formalized. By inspection of the r constructed in HTT's proof (comparison not formalized), its restriction to N(I) ⊆ K_F is the last-vertex map HigherToposTheory.categoryOfSimplicesLastVertex, which is proved cofinal (HigherToposTheory.isCofinal_categoryOfSimplicesLastVertex; see 4.2.3.14)."
+4.2.3.14,Proposition,4.2.3,272,254,proved,HigherToposTheory.exists_isCofinal_nerve | HigherToposTheory.isCofinal_categoryOfSimplicesLastVertex,"Non-source route (unit G-U3 of tracker #1940). Cofinality of the last-vertex map is checked on standard simplices and glued along skeleta. The cofinal map is the map f of HTT's proof (by inspection, see 4.2.3.13), the last-vertex map N(Δ/K) → K with I = Δ/K. HTT's route through K_F (4.2.3.1), 4.2.3.4, 4.2.3.8, 4.2.3.13 and 4.1.1.8 (2)⇒(1) is not formalized. The Lean statement takes I to be a SmallCategory in the universe of K, following the convention of 2.3.4.5."
 4.2.3.15,Variant,4.2.3,273,255,planned,,
 4.2.3.16,Variant,4.2.3,274,256,planned,,
 4.2.4.1,Theorem,4.2.4,275,257,planned,,

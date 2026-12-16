@@ -57,9 +57,9 @@ Book #272.
 ## Source
 
 HTT does not state this result. It is unit G-U2 of hub tracker #1940, which proves HTT
-Proposition 4.2.3.14 by a **non-source route**. Unit G-U3 is to apply the statement here to the
-last-vertex maps `categoryOfSimplicesLastVertexNatTrans` of the functor
-`categoryOfSimplicesNerve`, which preserves colimits and monomorphisms. HTT's own proof of
+Proposition 4.2.3.14 by a **non-source route**. `HigherToposTheory.Chapter4.CofinalNerve` (G-U3)
+applies the statement here to the last-vertex maps `categoryOfSimplicesLastVertexNatTrans` of the
+functor `categoryOfSimplicesNerve`, which preserves colimits and monomorphisms. HTT's own proof of
 Proposition 4.2.3.14 goes through Lemma 4.2.3.13 instead. Nothing here depends on HTT beyond
 Definition 4.1.1.1, so the module is a candidate for upstreaming to lean-formalizations (hub
 #1898), together with `HigherToposTheory.Chapter4.SectionSpaceGluing`.
