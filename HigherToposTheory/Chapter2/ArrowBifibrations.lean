@@ -6,17 +6,21 @@ gluing of a cylinder with its two ends follows the proof of
 exists_cylinder_firstHornExtension_fixedSource in
 LeanFormalizations/Quasicategories/CylinderMappingFiberKan.lean. All three are at
 8ee304188d38b22d3972836a7a7f75c9c4a04c41. The shared reversal argument in turn follows Brendan
-Murphy's Apache-2.0 atoms-formal development, as recorded in LastOuterHornFilling.lean.
+Murphy's Apache-2.0 atoms-formal development (github.com/Shamrock-Frost/atoms-formal,
+Atoms/ForMathlib/AlgebraicTopology/Quasicategory/Op.lean) at commit
+`e37fd87c8cbf74b8447e5bdc11080afe75447019`, as recorded in LastOuterHornFilling.lean.
 Copyright (c) 2026 The lean-formalizations contributors.
 Used under Apache-2.0, see LICENSES/lean-formalizations-Apache-2.0.txt.
 -/
 module
 
 public import HigherToposTheory.Chapter2.Bifibrations
+public import LeanFormalizations.Quasicategories.EdgeSectionEvaluation
 public import LeanFormalizations.Quasicategories.FirstOuterHornPrism
 public import LeanFormalizations.Quasicategories.SectionSpaceRestriction
 import all LeanFormalizations.Quasicategories.CylinderMappingFiberKan
 import all LeanFormalizations.Quasicategories.LastOuterHornFilling
+import LeanFormalizations.Quasicategories.EdgeTransport
 import Mathlib.AlgebraicTopology.SimplicialSet.AnodyneExtensions.Inner.PushoutProduct
 
 /-!
@@ -58,7 +62,7 @@ contravariant in the source, so it is a bifibration over `D × C`. Over `C × D`
 fails already for the arrows of `Δ¹` (Corollary 2.4.7.11 with `C = Δ¹`): the edge `0 ⟶ 1` in the
 source factor, paired with the identity of `0` in the target factor, does not lift from the
 constant arrow at `0`. Corollary 2.4.7.12 and its use of Lemma 2.4.7.5 agree with the order
-`D × C`.
+`D × C`. This correction is hub issue #1869.
 
 ## Corollary 2.4.7.11
 
@@ -94,10 +98,12 @@ namespace HigherToposTheory
 noncomputable section
 
 open LeanFormalizations.Quasicategories (arrowEndpoint boundaryEndpointSimplex
-  boundaryOneFamily boundaryOneFamily_app_endpoint boundaryOne_is_endpoint curry_arrowEndpoint
-  firstOuterHornPrismCorner firstOuterHornPrismCorner_val hasLift_firstOuterHornPrism_of_invStruct
-  hasLift_of_reindexed_op_iff innerFibrations_iff_op_innerFibrations leftCylinderEndpoint
-  nonempty_invStruct_op quasicategory_op sectionSpace sectionSpaceHomEquiv yonedaEquiv_opEdgeMap)
+  boundaryOneFamily boundaryOneFamily_app_endpoint boundaryOne_is_endpoint edgeSectionEvaluation
+  edgeSectionEvaluation_fst_eq_family firstOuterHornPrismCorner firstOuterHornPrismCorner_val
+  hasLift_firstOuterHornPrism_of_invStruct hasLift_of_reindexed_op_iff
+  innerFibrations_iff_op_innerFibrations leftCylinderEndpoint nonempty_invStruct_op
+  pullback_fst_after_point_cast quasicategory_op sectionSpace sectionSpaceHomEquiv
+  yonedaEquiv_opEdgeMap)
 
 /-! ### The last outer horn prism -/
 
@@ -483,28 +489,34 @@ theorem sectionsCylinder_sectionsOfCylinder {K : SSet.{u}} (P : K ⊗ Δ[1] ⟶ 
   rw [sectionsCylinder, sectionsOfCylinder, Equiv.apply_symm_apply,
     SymmetricCategory.symmetry_assoc]
 
-/-- Evaluation of a family of sections at the vertex `i` is the restriction of its cylinder. -/
-private theorem comp_arrowEndpoint {K : SSet.{u}} (a : K ⟶ correspondenceSections q) (i : Fin 2) :
-    a ≫ pullback.fst _ _ ≫ arrowEndpoint M i =
-      lift (𝟙 K) (SSet.const (stdSimplex.obj₀Equiv.symm i)) ≫ sectionsCylinder a := by
-  have h := curry_arrowEndpoint i (sectionSpaceHomEquiv q (𝟙 _) K a).val
-  change MonoidalClosed.curry (MonoidalClosed.uncurry (a ≫ pullback.fst _ _)) ≫ _ = _ at h
-  rw [MonoidalClosed.curry_uncurry] at h
-  rw [← Category.assoc, h, sectionsCylinder, ← Category.assoc]
-  rfl
+/-- The coface `δ i.rev : Δ⁰ ⟶ Δ¹` is the vertex `i`. -/
+theorem stdSimplex_δ_rev (i : Fin 2) :
+    stdSimplex.δ i.rev = (SSet.const (stdSimplex.obj₀Equiv.symm i) : (Δ[0] : SSet.{u}) ⟶ Δ[1]) := by
+  fin_cases i
+  · exact stdSimplex.δ_one_eq_const
+  · exact stdSimplex.δ_zero_eq_const
 
 variable (q) in
-/-- Evaluation `Map_{Δ¹}(Δ¹, M) ⟶ q⁻¹{i}` at the vertex `i` of `Δ¹`. -/
+/-- Evaluation `Map_{Δ¹}(Δ¹, M) ⟶ q⁻¹{i}` at the vertex `i` of `Δ¹`. This is the shared
+`edgeSectionEvaluation q (𝟙 Δ¹) i.rev`, whose target is the pullback along the coface `δ i.rev`,
+followed by the identification of that coface with the vertex `i`. -/
 def correspondenceEvaluation (i : Fin 2) : correspondenceSections q ⟶ correspondenceFiber q i :=
-  pullback.lift (pullback.fst _ _ ≫ arrowEndpoint M i) (stdSimplex.isTerminalObj₀.from _) (by
-    rw [← Category.id_comp (pullback.fst _ _ ≫ _), comp_arrowEndpoint, Category.assoc,
-      sectionsCylinder_comp, lift_snd, SSet.comp_const])
+  edgeSectionEvaluation q (𝟙 Δ[1]) i.rev ≫
+    eqToHom (congrArg (fun v : (Δ[0] : SSet.{u}) ⟶ Δ[1] ↦ pullback q v)
+      ((Category.comp_id _).trans (stdSimplex_δ_rev i)))
 
 theorem comp_correspondenceEvaluation_fst {K : SSet.{u}} (a : K ⟶ correspondenceSections q)
     (i : Fin 2) :
     a ≫ correspondenceEvaluation q i ≫ pullback.fst _ _ =
       lift (𝟙 K) (SSet.const (stdSimplex.obj₀Equiv.symm i)) ≫ sectionsCylinder a := by
-  rw [correspondenceEvaluation, pullback.lift_fst, comp_arrowEndpoint]
+  rw [correspondenceEvaluation, Category.assoc,
+    pullback_fst_after_point_cast q ((Category.comp_id _).trans (stdSimplex_δ_rev i)),
+    edgeSectionEvaluation_fst_eq_family, sectionsCylinder, ← Category.assoc, ← Category.assoc]
+  congr 1
+  apply CartesianMonoidalCategory.hom_ext
+  · rw [Category.assoc, whiskerRight_fst, lift_fst_assoc, Category.assoc, braiding_hom_fst,
+      lift_snd, stdSimplex_δ_rev, SSet.comp_const]
+  · rw [Category.assoc, whiskerRight_snd, lift_snd, Category.assoc, braiding_hom_snd, lift_fst]
 
 variable (q) in
 /-- HTT Proposition 2.4.7.10. The map `p : Map_{Δ¹}(Δ¹, M) ⟶ D × C`, evaluation at the target and
@@ -581,7 +593,7 @@ first and last outer horn prisms with an equivalence at the corner.
 
 The source writes the codomain as `C × D` and requires the degenerate edge of the first condition
 in `π_S`. Under Definition 2.4.7.2 as stated, which is covariant in the first factor, the
-evaluation map is a bifibration over `D × C`. -/
+evaluation map is a bifibration over `D × C` (hub issue #1869). -/
 theorem isBifibration_correspondenceEndpoints [InnerFibration q] :
     IsBifibration (correspondenceEndpoints q) := by
   refine ⟨?_, fun n a g sq hg ↦ ?_, fun n a g sq hg ↦ ?_⟩
