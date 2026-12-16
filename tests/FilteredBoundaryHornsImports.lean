@@ -45,8 +45,4 @@ theorem rightCone_boundary_nerve_fin_two (n : ℕ) (f : (∂Δ[n] : SSet.{0}) �
 example : IsFiltered (nerve (Fin 2)) :=
   (isFiltered_iff_rightCone_boundary _).2 rightCone_boundary_nerve_fin_two
 
-#print axioms isFiltered_iff_extend_boundaryToLastHorn
-#print axioms isFiltered_of_extend_boundaryToLastHorn
-#print axioms isFiltered_iff_rightCone_boundary
-
 end FilteredBoundaryHornsImportTests

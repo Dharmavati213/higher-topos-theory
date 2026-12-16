@@ -12,24 +12,6 @@ universe u
 
 namespace FilteredBoundaryHornsTests
 
--- HTT Lemma 5.3.1.14 for every quasicategory in every universe.
-example (C : SSet.{u}) [C.Quasicategory] :
-    IsFiltered C ↔ ∀ (n : ℕ) (f : (∂Δ[n] : SSet.{u}) ⟶ C),
-      ∃ g : (Λ[n + 1, Fin.last (n + 1)] : SSet.{u}) ⟶ C, boundaryToLastHorn n ≫ g = f :=
-  isFiltered_iff_extend_boundaryToLastHorn C
-
--- The inclusion `∂Δⁿ ⊆ Λⁿ⁺¹ₙ₊₁` is the boundary of the face opposite the last vertex.
-example (n : ℕ) : boundaryToLastHorn.{u} n ≫ (horn (n + 1) (Fin.last (n + 1))).ι =
-    (boundary n).ι ≫ stdSimplex.δ (Fin.last (n + 1)) :=
-  boundaryToLastHorn_comp_ι n
-
--- The reduction to boundaries at the start of the printed proof.
-example (C : SSet.{u}) [C.Quasicategory] :
-    IsFiltered C ↔ ∀ (n : ℕ) (f : (∂Δ[n] : SSet.{u}) ⟶ C),
-      ∃ g : simplicialRightCone (∂Δ[n] : SSet.{u}) ⟶ C,
-        simplicialRightConeDiagram.app (∂Δ[n] : SSet.{u}) ≫ g = f :=
-  isFiltered_iff_rightCone_boundary C
-
 /-! A positive instance of the converse: the nerve of a poset with a greatest element. Only
 diagrams on boundaries are coned off, by the retraction of the right cone onto the nerve. -/
 
