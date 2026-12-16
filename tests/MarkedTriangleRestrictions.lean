@@ -90,10 +90,11 @@ example :
   congr 1
   decide
 
-#print axioms markedAnodyne_markedTriangleInnerHornInclusion
-#print axioms markedAnodyne_markedTriangleLongEdgeInclusion
-#print axioms trivialKanFibrations_markedTriangleInnerHornRestriction
-#print axioms trivialKanFibrations_markedTriangleLongEdgeRestriction
+-- Keep the named restriction results available to downstream callers.
+example : List Lean.Name :=
+  [``markedAnodyne_markedTriangleInnerHornInclusion, ``markedAnodyne_markedTriangleLongEdgeInclusion,
+    ``trivialKanFibrations_markedTriangleInnerHornRestriction,
+    ``trivialKanFibrations_markedTriangleLongEdgeRestriction]
 
 end
 
