@@ -231,3 +231,4 @@ public import HigherToposTheory.Chapter3.MarkedOpposite
 public import HigherToposTheory.Chapter3.MarkedAnodyneOvercategories
 public import HigherToposTheory.Chapter3.CartesianExponentials
 public import HigherToposTheory.Chapter3.MarkedMappingSpaces
+public import HigherToposTheory.Chapter4.Necklaces
