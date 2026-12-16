@@ -6,8 +6,9 @@ Narrow-import witnesses for HTT Lemma 5.3.1.20.
 Run with `lake env lean -DwarningAsError=true tests/FilteredContractibleImports.lean`
 after building the Book.
 
-The module alone supplies the lemma, its form for every regular cardinal and the
-general criterion through weakly contractible factors of finite simplicial subsets.
+The module alone supplies the lemma, its form for every regular cardinal, the
+general criterion through weakly contractible factors of finite simplicial subsets
+and its form for right cone extensions.
 -/
 
 open CategoryTheory HigherToposTheory SSet
@@ -32,10 +33,11 @@ example (A : Type u) [PartialOrder A] [IsDirectedOrder A] [Nonempty A] :
       have : Finite S := (hasCardinalLT_aleph0_iff S).1 hS
       S.toFinite.bddAbove
 
--- A right cone is its own witness: its finite simplicial subsets factor through it.
-example (K : SSet.{u}) : IsWeaklyContractible (simplicialRightCone K) :=
-  isWeaklyContractible_of_finite_factorization fun A _ ↦
-    ⟨_, A.ι, 𝟙 _, isWeaklyContractible_simplicialRightCone K, Category.comp_id _⟩
+-- The cone criterion applied to the point: every diagram in `Δ[0]` extends over its
+-- right cone by the map to the terminal object.
+example : IsWeaklyContractible (Δ[0] : SSet.{u}) :=
+  isWeaklyContractible_of_extend_simplicialRightCone fun _ _ _ ↦
+    ⟨stdSimplex.isTerminalObj₀.from _, stdSimplex.isTerminalObj₀.hom_ext _ _⟩
 
 end FilteredContractibleImportTests
 

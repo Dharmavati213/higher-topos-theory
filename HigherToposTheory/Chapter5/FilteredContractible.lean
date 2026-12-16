@@ -1,10 +1,11 @@
 module
 
-public import HigherToposTheory.Chapter4.Idempotents
+public import HigherToposTheory.Chapter4.QuillenTheoremA
 public import HigherToposTheory.Chapter5.Filtered
 import HigherToposTheory.Chapter1.HomotopyGroupBasepointPaths
 import HigherToposTheory.Chapter1.LabeledResolutionApproximation
 import HigherToposTheory.Chapter1.RealizedBooleanCube
+import HigherToposTheory.Chapter4.Idempotents
 
 /-!
 # Filtered ∞-categories are weakly contractible
@@ -12,8 +13,9 @@ import HigherToposTheory.Chapter1.RealizedBooleanCube
 HTT Lemma 5.3.1.20 (April 9, 2017, printed p. 388,
 [PDF p. 406](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=406)).
 
-Weak contractibility is the Book notion of HTT p. 19: the realization of the map
-to the point is a weak homotopy equivalence of spaces (HTT Definition 1.1.3.4).
+Weak contractibility is the notion of HTT p. 19 (Book `IsWeaklyContractible`, see
+HTT Theorem 4.1.3.1): the realization of the map to the point is a weak homotopy
+equivalence of spaces (HTT Definition 1.1.3.4).
 The argument follows the printed proof. Every based cube in the realization is
 homotopic, relative to its boundary, to the realization of a simplicial map from a
 finite cubical grid. Its image lies in a finite simplicial subset, whose inclusion
@@ -35,7 +37,8 @@ approximation `RealizedGrid.exists_simplicialRepresentative`, injectivity of the
 realization of a monomorphism `RealizedBooleanCube.injective_realization`, the
 basepoint change `homotopyGroupEquivOfPath`, the comparison of components
 `realizationComponentEquiv` and weak contractibility of right cones
-`isWeaklyContractible_simplicialRightCone` (HTT Lemma 4.4.5.10).
+`isWeaklyContractible_simplicialRightCone`, a Book lemma from the proof of HTT
+Lemma 4.4.5.10 (the cone point inclusion is right anodyne).
 -/
 
 public section
