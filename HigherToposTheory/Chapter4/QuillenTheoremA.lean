@@ -95,6 +95,16 @@ theorem isWeaklyContractible_iff_of_simplicialGeometricWeakEquivalences {X Y : S
       stdSimplex.isTerminalObj₀.hom_ext _ _, Functor.map_comp]
   exact ⟨fun _ ↦ IsIso.of_isIso_comp_left (toKanHomotopyCategory.map f) _, fun _ ↦ inferInstance⟩
 
+/-- A map between weakly contractible simplicial sets is a weak homotopy equivalence. -/
+theorem simplicialGeometricWeakEquivalences_of_isWeaklyContractible {X Y : SSet.{u}}
+    (f : X ⟶ Y) (hX : IsWeaklyContractible X) (hY : IsWeaklyContractible Y) :
+    simplicialGeometricWeakEquivalences f := by
+  rw [isWeaklyContractible_iff_isIso_toKanHomotopyCategory_map] at hX hY
+  rw [simplicialGeometricWeakEquivalences_iff_isIso_toKanHomotopyCategory_map]
+  rw [show stdSimplex.isTerminalObj₀.from X = f ≫ stdSimplex.isTerminalObj₀.from Y from
+    stdSimplex.isTerminalObj₀.hom_ext _ _, Functor.map_comp] at hX
+  exact IsIso.of_isIso_comp_right _ (toKanHomotopyCategory.map (stdSimplex.isTerminalObj₀.from Y))
+
 /-- Weak contractibility is invariant under isomorphisms. -/
 theorem isWeaklyContractible_iff_of_iso {X Y : SSet.{u}} (e : X ≅ Y) :
     IsWeaklyContractible X ↔ IsWeaklyContractible Y :=
