@@ -112,11 +112,14 @@ the homotopy category of Kan complexes finish the proof.
   `HigherToposTheory.Chapter4.IntervalMappingSpaces` identifies the doubly pointed maps
   `Iᵐ ⟶ Iⁿ` with the maps `Δ[m] ⟶ Δ[n]`, hence `ShapedOver intervalShape X` with
   `Δ/Hom^R_X(0, 1)`; this gives `hNec`. Over `Iⁿ` the identity is a terminal shaped object,
-  which gives `hfib`.
+  which gives `hfib`. For the intervals the conclusion is elementary and holds for every
+  simplicial set
+  (`simplicialGeometricWeakEquivalences_nerveMap_necklaceRightForget_intervalShape'`), so this
+  case only shows that the three hypotheses can all be met.
 * For the family `necklaceShape` of genuine necklaces, `hreal` holds:
   `HigherToposTheory.Chapter4.Necklaces` proves that the inclusion
-  `Δ[n₀] ∨ ⋯ ∨ Δ[nₖ] ⟶ Δ[n₀ + ⋯ + nₖ]` is inner anodyne, the first half of HHR Lemma 6.11, so
-  every necklace is a categorical interval (`isCategoricalInterval_necklaceShape`).
+  `Δ[n₀] ∨ ⋯ ∨ Δ[nₖ] ⟶ Δ[n₀ + ⋯ + nₖ]` is inner anodyne, the first half of the proof of HHR
+  Lemma 6.11, so every necklace is a categorical interval (`isCategoricalInterval_necklaceShape`).
   `simplicialGeometricWeakEquivalences_nerveMap_necklaceRightForget_necklaceShape` keeps `hNec`
   and `hfib` as hypotheses. Both need unit U4, the Dugger–Spivak comparison of `N(Nec/X_{a,b})`
   with `C[X](a, b)` (HHR Remark 6.8), which is not proved here.
@@ -868,7 +871,9 @@ on nerves. The shapes enter through an arbitrary family `real` subject to:
 * `hNec`: the shaped objects over every quasicategory that is a categorical interval have a
   weakly contractible nerve;
 * `hfib`: the shaped objects over each interval `Iⁿ` have a weakly contractible nerve, the
-  hypothesis of HHR Lemma 6.12(b).
+  hypothesis of the Book's Lemma 6.12(b)
+  (`simplicialGeometricWeakEquivalences_nerveMap_necklaceRightProjection`); for necklaces, HHR
+  derive it in their proof from Remark 6.8.
 
 For the intervals `Iⁿ` all three hypotheses hold
 (`simplicialGeometricWeakEquivalences_nerveMap_necklaceRightForget_intervalShape`). For genuine

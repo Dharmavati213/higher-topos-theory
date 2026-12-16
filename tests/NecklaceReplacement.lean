@@ -9,10 +9,14 @@ The generic replacement lemma is checked without hypotheses left over: for the i
 so the replacement functor `Over B ⥤ 𝒢` is a weak homotopy equivalence for every endofunctor `R`
 of `Over B` with a transformation `𝟭 ⟶ R`.
 
-Two shape families are used, as in `tests/NecklaceRightMapping.lean`: the single edge `Δ[1]`
-and the intervals `Iⁿ` (the library family `intervalShape`). Both are categorical intervals
-(U5b), so the interval replacement `Φ_Δ : Δ/Hom^R_S(s, t) ⥤ 𝒢` is a weak homotopy equivalence
-for every quasicategory `S`, with all hypotheses discharged; this is checked for `S = Δ[1]`.
+Three shape families are used: the single edge `Δ[1]` and the intervals `Iⁿ` (the library
+family `intervalShape`), as in `tests/NecklaceRightMapping.lean`, and the necklaces (the library
+family `necklaceShape`), only for the specialization of Proposition 6.9 below. The edge and the
+intervals are categorical intervals (U5b; `isCategoricalInterval_intervalShape` for the
+intervals), so the interval replacement `Φ_Δ : Δ/Hom^R_S(s, t) ⥤ 𝒢` is a weak homotopy
+equivalence for every quasicategory `S`, with all hypotheses discharged; this is checked for
+`S = Δ[1]`.
+
 For the intervals, the hypothesis of Lemma 6.12(b) holds because the identity of `Iⁿ` is
 terminal (`isWeaklyContractible_nerve_shapedOver_intervalShape_rightMappingInterval`). For this
 family `hNec` is a true statement about intervals, not a necklace statement and not the U4
@@ -21,7 +25,10 @@ input: `ShapedOver intervalShape X` is `Δ/Hom^R_X(0, 1)`, since the doubly poin
 That category is weakly contractible for every quasicategory `X` that is a categorical interval
 (`IsCategoricalInterval.isWeaklyContractible_nerve_shapedOver_intervalShape`). So Proposition 6.9
 for the interval family holds unconditionally
-(`simplicialGeometricWeakEquivalences_nerveMap_necklaceRightForget_intervalShape`).
+(`simplicialGeometricWeakEquivalences_nerveMap_necklaceRightForget_intervalShape`). Its
+conclusion is elementary and holds for every simplicial set `S`
+(`simplicialGeometricWeakEquivalences_nerveMap_necklaceRightForget_intervalShape'`), so the
+interval case only shows that the three hypotheses can all be met.
 
 For the necklace family `necklaceShape`, `hreal` holds by `isCategoricalInterval_necklaceShape`
 of `HigherToposTheory.Chapter4.Necklaces`. The specialization
@@ -167,11 +174,6 @@ theorem isCategoricalInterval_edgeShape (a : PUnit.{u + 1}) :
     IsCategoricalInterval (edgeShape a).toSSet (edgeShape a).src (edgeShape a).tgt :=
   isCategoricalInterval_stdSimplex_endpoints 1
 
-/-- The intervals are categorical intervals. -/
-theorem isCategoricalInterval_intervalShape (n : ULift.{u} ℕ) :
-    IsCategoricalInterval (intervalShape n).toSSet (intervalShape n).src (intervalShape n).tgt :=
-  isCategoricalInterval_rightMappingWeight n.down
-
 /-! ### Comparisons and fibres -/
 
 section Comparisons
@@ -276,6 +278,12 @@ example :
     simplicialGeometricWeakEquivalences (nerveMap (necklaceRightForget intervalShape S s t)) :=
   simplicialGeometricWeakEquivalences_nerveMap_necklaceRightForget_intervalShape S s t
 
+-- For the interval family the conclusion holds for every simplicial set, here the horn `Λ[2, 1]`,
+-- which is not a quasicategory.
+example (a b : (Λ[2, 1] : SSet.{u}) _⦋0⦌) : simplicialGeometricWeakEquivalences
+    (nerveMap (necklaceRightForget intervalShape (Λ[2, 1] : SSet.{u}) a b)) :=
+  simplicialGeometricWeakEquivalences_nerveMap_necklaceRightForget_intervalShape' _ a b
+
 -- The generic form, with the three hypotheses discharged by the library for the intervals.
 -- Here `hNec` is a true statement about intervals, since `ShapedOver intervalShape X` is
 -- `Δ/Hom^R_X(0, 1)`, and not a necklace statement.
@@ -322,5 +330,7 @@ end NecklaceReplacementTests
 #print axioms HigherToposTheory.simplicialGeometricWeakEquivalences_nerveMap_necklaceRightForget
 #print axioms
   HigherToposTheory.simplicialGeometricWeakEquivalences_nerveMap_necklaceRightForget_intervalShape
+#print axioms
+  HigherToposTheory.simplicialGeometricWeakEquivalences_nerveMap_necklaceRightForget_intervalShape'
 #print axioms
   HigherToposTheory.simplicialGeometricWeakEquivalences_nerveMap_necklaceRightForget_necklaceShape
