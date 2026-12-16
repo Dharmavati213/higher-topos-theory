@@ -217,6 +217,7 @@ public import HigherToposTheory.Chapter2.NCategoryCharacterizations
 public import HigherToposTheory.Chapter4.QuillenTheoremA
 public import HigherToposTheory.Chapter4.Idempotents
 public import HigherToposTheory.Chapter4.IntervalMappingSpaces
+public import HigherToposTheory.Chapter4.IntervalNecklaceReplacement
 public import HigherToposTheory.Chapter4.CategoricalIntervals
 public import HigherToposTheory.Chapter4.OrdinaryQuillenTheoremA
 public import HigherToposTheory.Chapter4.NerveHomotopyTheorems
@@ -224,6 +225,8 @@ public import HigherToposTheory.Chapter4.CategoryOfSimplices
 public import HigherToposTheory.Chapter4.CategoryOfSimplicesComma
 public import HigherToposTheory.Chapter4.NecklaceRightMapping
 public import HigherToposTheory.Chapter4.NecklaceReplacement
+public import HigherToposTheory.Chapter4.LastVertexMap
+public import HigherToposTheory.Chapter4.GrothendieckSimplices
 public import HigherToposTheory.Chapter5.Filtered
 public import HigherToposTheory.Chapter5.RightExact
 public import HigherToposTheory.Chapter5.Presheaves
@@ -231,6 +234,7 @@ public import HigherToposTheory.Chapter3.MarkedOpposite
 public import HigherToposTheory.Chapter3.MarkedAnodyneOvercategories
 public import HigherToposTheory.Chapter3.CartesianExponentials
 public import HigherToposTheory.Chapter3.MarkedMappingSpaces
+public import HigherToposTheory.Chapter4.NecklaceMaps
 public import HigherToposTheory.Chapter4.Necklaces
 public import HigherToposTheory.Chapter4.NecklaceWedges
 public import HigherToposTheory.Chapter4.NecklaceHomCategory
