@@ -16,8 +16,10 @@ each condition to the topological nerve of |C[f]| and to the coherent nerve of S
   nor essentially surjective. The same holds for both nerves, and neither nerve map is a
   categorical equivalence.
 * The adjoint criterion: the identity of a coherent nerve is a categorical equivalence, and its
-  adjoint is the counit, which is an equivalence. The nerve of the negative control is not a
-  categorical equivalence, and neither is its adjoint. -/
+  adjoint is the counit, which is an equivalence. The horn inclusion followed by the unit
+  Δ[2] ⟶ N(Sing |C[Δ[2]]|) has as adjoint an equivalence that is not a counit, so it is a
+  categorical equivalence. The nerve of the negative control is not a categorical equivalence,
+  and neither is its adjoint. -/
 
 open CategoryTheory EnrichedCategory HigherToposTheory SSet
 open LeanFormalizations.Quasicategories
@@ -171,6 +173,36 @@ example :
     (𝟙 (simplicialNerveFunctor.obj K.{u}))).1
     (SimplicialMap.IsCategoricalEquivalence.of_isIso _)
   rwa [Adjunction.homEquiv_counit, CategoryTheory.Functor.map_id, Category.id_comp] at h
+
+/-- The locally Kan simplicial category Sing |C[Δ[2]]|. -/
+private abbrev K₂ : SmallSimplicialCategory.{u} :=
+  cgSingularEnrichmentFunctor.obj (topologicalCoherentRealization.obj Δ[2])
+
+/-- The unit Δ[2] ⟶ N(Sing |C[Δ[2]]|) of the topological nerve adjunction. -/
+private abbrev unit₂ : (Δ[2] : SSet.{u}) ⟶ simplicialNerveFunctor.obj K₂.{u} :=
+  topologicalCoherentRealizationAdjunction.unit.app Δ[2]
+
+/-- The equivalence C[Δ[2]] ⟶ Sing |C[Δ[2]]|. -/
+private abbrev η₂ : coherentRealization.obj (Δ[2] : SSet.{u}) ⟶ K₂.{u} :=
+  cgEnrichmentAdjunction.unit.app (coherentRealization.obj Δ[2])
+
+/-- The unit Δ[2] ⟶ N(Sing |C[Δ[2]]|) is adjoint to C[Δ[2]] ⟶ Sing |C[Δ[2]]|. -/
+private theorem unit₂_eq : unit₂.{u} = coherentRealizationAdjunction.homEquiv _ _ η₂.{u} := by
+  rw [Adjunction.homEquiv_unit]
+  exact Adjunction.comp_unit_app coherentRealizationAdjunction cgEnrichmentAdjunction _
+
+-- A positive example that is not an identity: Λ[2, 1] ⟶ Δ[2] ⟶ N(Sing |C[Δ[2]]|). Its adjoint
+-- is C[Λ[2, 1] ⟶ Δ[2]] followed by the equivalence C[Δ[2]] ⟶ Sing |C[Δ[2]]|, so the criterion,
+-- read from right to left, makes the composite a categorical equivalence.
+example : SimplicialMap.IsCategoricalEquivalence (horn.{u} ≫ unit₂.{u}) := by
+  refine (SimplicialMap.isCategoricalEquivalence_iff_coherentNerveAdjunct _).2 ?_
+  rw [Adjunction.homEquiv_naturality_left_symm, unit₂_eq, Equiv.symm_apply_apply]
+  have h := (SimplicialFunctor.isGeometricEquivalence_iff _).1
+    SimplicialMap.isCategoricalEquivalence_horn_two_one
+  have post := SimplicialFunctor.postcomp_geometricEquivalence_iff
+    (coherentRealization.map horn.{u}) η₂.{u} (cgEnrichmentUnit_isGeometricEquivalence _)
+  rw [SimplicialFunctor.IsGeometricEquivalence, SimplicialFunctor.isGeometricEquivalence_iff]
+  exact ⟨post.1.2 h.1, post.2.2 h.2⟩
 
 -- The nerve of the negative control is not a categorical equivalence, and neither is its adjoint
 -- C[N(Sing |C[Δ[1]]|)] ⟶ Sing |C[Δ[1]]|.

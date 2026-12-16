@@ -8,13 +8,16 @@ public import HigherToposTheory.Chapter4.CoherentNerveCounitEquivalence
 [HTT Remark 1.2.10.2, printed p. 43](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=61)
 (April 9, 2017) notes that the two conditions of Definition 1.2.10.1 depend only on homotopy
 categories. They therefore survive equivalences, and they survive each passage between the
-three models: topological categories, simplicial categories and simplicial sets. The Book
-already proves the passages by singular complexes and by geometric realization of hom objects
-(`HigherToposTheory.Chapter1.GeometricEnrichedComparison`). For a simplicial set S the
-conditions are defined on its coherent realization C[S]. This module adds the remaining
-passages.
+three models: topological categories, simplicial categories and simplicial sets. For a
+simplicial set S the conditions are defined on its coherent realization C[S]. The Book already
+proves the other passages. Singular complexes of hom spaces are handled in
+`HigherToposTheory.Chapter1.GeometricEnrichedComparison` for full faithfulness and in
+`HigherToposTheory.Chapter1.SingularOrdinaryComparison` for essential surjectivity. Geometric
+realization of hom objects is handled in `HigherToposTheory.Chapter1.GeometricEnrichedComparison`,
+and the passage from S to the topological category |C[S]| in
+`HigherToposTheory.Chapter2.TopologicalNerveCounit`. This module adds the two nerve passages, at
+the common-universe scope described below.
 
-* From a simplicial set S to the topological category |C[S]|.
 * From a simplicial category C whose hom objects are Kan complexes to its coherent nerve N(C).
 * From a topological category C to its topological nerve N(C).
 
@@ -28,29 +31,30 @@ The coherent counit also gives the last step of HTT's proof of
 [Theorem 2.2.5.1, printed p. 89](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=107).
 Let S be a simplicial set and C a locally Kan simplicial category. Under the adjunction, the
 categorical equivalences S ⟶ N(C) correspond exactly to the equivalences C[S] ⟶ C of
-simplicial categories, because the adjoint of `v : S ⟶ N(C)` is C[v] followed by the counit.
+simplicial categories, because the adjoint of `u : S ⟶ N(C)` is C[u] followed by the counit.
 
 ## Scope
 
-The nerve statements inherit the universe of the counits. `coherentRealizationAdjunction` and
-`topologicalCoherentRealizationAdjunction` keep objects and hom simplices or points of C[S] in
-the universe of S. So the statements are made for `SmallSimplicialCategory.{u}` and
-`TopologicalCategory.{u, u}`. The counit theorems rest on Proposition 2.2.4.1, which the Book
-proves by a route that is not HTT's (see
-`HigherToposTheory.Chapter4.CoherentNerveCounitEquivalence`).
-The simplicial-set statement at the start makes no use of them.
+The nerve statements are proved at the common-universe scope: objects and hom simplices or
+points lie in one universe u, the only case in which the Book's adjunction counits exist.
+`coherentRealizationAdjunction` and `topologicalCoherentRealizationAdjunction` keep objects and
+hom simplices or points of C[S] in the universe of S, so the statements are made for
+`SmallSimplicialCategory.{u}` and `TopologicalCategory.{u, u}`. Categories whose objects lie in
+a larger universe than their homs would need a mixed-universe counit comparison, which is not
+formalized. The counit theorems rest on Proposition 2.2.4.1, which the Book proves by a route
+that is not HTT's (see `HigherToposTheory.Chapter4.CoherentNerveCounitEquivalence`).
 
-The coherent nerve statements assume Kan hom objects, as HTT does when it compares simplicial
-categories with the other models (Remark 1.1.4.3 and Theorem 2.2.0.1). A simplicial category C
-without that property still reaches a nerve: the topological nerve of its realization |C| is
-the coherent nerve of Sing |C|. So `SimplicialFunctor.cgRealizationEnrichedFunctor_iff`
-followed by the topological nerve statements applies to every functor of
-`SmallSimplicialCategory.{u}`.
+The coherent nerve statements assume Kan hom objects. This is the scope at which HTT compares
+the models through N: Theorem 2.2.0.1 assumes fibrant simplicial categories, those with Kan hom
+objects, and N is the right Quillen functor of the Quillen equivalence of Theorem 2.2.5.1, whose
+derived functor is computed on fibrant objects. A simplicial category C without Kan hom objects
+still reaches a nerve, through its realization |C|. The map C ⟶ Sing |C| is an equivalence, the
+hom objects of Sing |C| are Kan complexes, and the topological nerve of |C| is the coherent nerve
+of Sing |C|. So `SimplicialFunctor.cgRealizationEnrichedFunctor_iff` followed by the topological
+nerve statements applies to every functor of `SmallSimplicialCategory.{u}`.
 
 ## Main statements
 
-* `SimplicialMap.isFullyFaithful_iff_topological` and
-  `SimplicialMap.isEssentiallySurjective_iff_topological`: the passage from S to |C[S]|.
 * `SimplicialFunctor.isFullyFaithful_iff_coherentNerve`,
   `SimplicialFunctor.isEssentiallySurjective_iff_coherentNerve` and
   `SimplicialFunctor.isGeometricEquivalence_iff_coherentNerve`: the coherent nerve.
@@ -70,29 +74,6 @@ universe u
 namespace HigherToposTheory
 
 noncomputable section
-
-/-! ### From a simplicial set to its realized coherent realization -/
-
-namespace SimplicialMap
-
-variable {X Y : SSet.{u}} (f : X ⟶ Y)
-
-/-- A map of simplicial sets is fully faithful exactly when its realized coherent realization
-|C[f]| is fully faithful as a functor of topological categories. -/
-theorem isFullyFaithful_iff_topological :
-    IsFullyFaithful f ↔
-      TopologicalCategory.IsFullyFaithful (topologicalCoherentRealization.map f) :=
-  (SimplicialFunctor.cgRealizationEnrichedFunctor_iff (coherentRealization.map f)).1
-
-/-- A map of simplicial sets is essentially surjective exactly when its realized coherent
-realization |C[f]| is essentially surjective as a functor of topological categories. -/
-theorem isEssentiallySurjective_iff_topological :
-    IsEssentiallySurjective f ↔
-      TopologicalCategory.IsEssentiallySurjective (topologicalCoherentRealization.map f) :=
-  (isEssentiallySurjective_iff f).trans
-    (SimplicialFunctor.cgRealizationEnrichedFunctor_iff (coherentRealization.map f)).2
-
-end SimplicialMap
 
 /-! ### The coherent nerve -/
 
@@ -156,11 +137,11 @@ whose hom objects are Kan complexes and `S` a simplicial set. Under the adjuncti
 categorical equivalences S ⟶ N(C) correspond exactly to the equivalences of simplicial
 categories C[S] ⟶ C. -/
 theorem SimplicialMap.isCategoricalEquivalence_iff_coherentNerveAdjunct {S : SSet.{u}}
-    (v : S ⟶ simplicialNerveFunctor.obj C) :
-    SimplicialMap.IsCategoricalEquivalence v ↔
+    (u : S ⟶ simplicialNerveFunctor.obj C) :
+    SimplicialMap.IsCategoricalEquivalence u ↔
       SimplicialFunctor.IsGeometricEquivalence
-        ((coherentRealizationAdjunction.homEquiv S C).symm v) := by
-  have post := SimplicialFunctor.postcomp_geometricEquivalence_iff (coherentRealization.map v)
+        ((coherentRealizationAdjunction.homEquiv S C).symm u) := by
+  have post := SimplicialFunctor.postcomp_geometricEquivalence_iff (coherentRealization.map u)
     (coherentRealizationAdjunction.counit.app C) (coherentNerveCounit_isGeometricEquivalence C)
   rw [SimplicialMap.isCategoricalEquivalence_iff_simplicial, Adjunction.homEquiv_counit,
     SimplicialFunctor.IsGeometricEquivalence, SimplicialFunctor.isGeometricEquivalence_iff,

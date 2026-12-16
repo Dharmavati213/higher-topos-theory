@@ -49,12 +49,12 @@ example (F : C ⟶ D) :
       SimplicialMap.IsCategoricalEquivalence (simplicialNerveFunctor.map F) :=
   SimplicialFunctor.isGeometricEquivalence_iff_coherentNerve F
 
--- Only `C` needs Kan hom objects, and `S` is arbitrary. The adjoint is C[v] followed by the counit.
-example {S : SSet.{u}} (v : S ⟶ simplicialNerveFunctor.obj C) :
-    SimplicialMap.IsCategoricalEquivalence v ↔
+-- Only `C` needs Kan hom objects, and `S` is arbitrary. The adjoint is C[u] followed by the counit.
+example {S : SSet.{u}} (u : S ⟶ simplicialNerveFunctor.obj C) :
+    SimplicialMap.IsCategoricalEquivalence u ↔
       SimplicialFunctor.IsGeometricEquivalence
-        (coherentRealization.map v ≫ coherentRealizationAdjunction.counit.app C) :=
-  SimplicialMap.isCategoricalEquivalence_iff_coherentNerveAdjunct v
+        (coherentRealization.map u ≫ coherentRealizationAdjunction.counit.app C) :=
+  SimplicialMap.isCategoricalEquivalence_iff_coherentNerveAdjunct u
 
 end Simplicial
 
