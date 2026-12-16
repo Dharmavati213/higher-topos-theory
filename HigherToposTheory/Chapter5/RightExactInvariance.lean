@@ -7,7 +7,7 @@ public import LeanFormalizations.Quasicategories.Isofibrations
 import HigherToposTheory.Chapter2.Bifibrations
 import HigherToposTheory.Chapter2.PullbackCategoricalEquivalence
 import LeanFormalizations.InfinityCosmos.QuasicategoryPullbacks
-import LeanFormalizations.Quasicategories.CategoricalProducts
+import LeanFormalizations.Quasicategories.CoherentCylinder
 import LeanFormalizations.Quasicategories.CoherentSourceLeftAnodyne
 import LeanFormalizations.Quasicategories.EquivalenceCoreCategoricalEquivalence
 import LeanFormalizations.Quasicategories.KanAndOneSidedFibrations
@@ -26,14 +26,15 @@ categorical equivalence `F : A ⟶ B` neither creates nor destroys `κ`-right ex
 `C' ⟶ C`, the comparison `A ×_C C' ⟶ B ×_C C'` is a categorical equivalence, and
 `κ`-filteredness is invariant under categorical equivalences of quasicategories.
 The printed argument gets the comparison from Proposition 3.3.1.3. Here a right fibration
-over a quasicategory is an isofibration (`quasicategoryIsofibrations_of_isRightFibration`),
-and the comparison of pullbacks along isofibrations
-(`HigherToposTheory.Chapter2.PullbackCategoricalEquivalence`) applies.
+is an isofibration (`quasicategoryIsofibrations_of_isRightFibration`), and the comparison
+of pullbacks along isofibrations (`HigherToposTheory.Chapter2.PullbackCategoricalEquivalence`)
+applies.
 
 Assertion (2) follows by taking `G` to be the identity. Assertion (3) applies the
 general statement twice to a homotopy `A × J ⟶ B` between the two functors, where `J`
 is the nerve of the free-living isomorphism, a contractible Kan complex. Both end
-inclusions `A ⟶ A × J` are categorical equivalences.
+inclusions `A ⟶ A × J` are categorical equivalences
+(`SSet.coherentIso.categoricalEquivalence_cylinder_endpoint`).
 
 ## Which equivalences
 
@@ -42,8 +43,10 @@ Every such map is a categorical equivalence in the sense of HTT Definition 1.1.5
 (`SimplicialMap.IsCategoricalEquivalence.of_categoricalEquivalences`); the converse is open
 (see the ledger row for 2.2.5.8). So (2) is proved here for the shared test only. HTT calls
 two functors homotopic when they are equivalent as objects of `Fun(A, B)` (paragraph before
-Proposition 2.2.5.7). This is equality of `SSet.functionSpaceIsoClass`, and (3) is proved
-in that form without any comparison of equivalences.
+Proposition 2.2.5.7). This is equality of `SSet.functionSpaceIsoClass`, the isomorphism
+class of a vertex in Mathlib's homotopy category of `Fun(A, B)`. That homotopy category is
+the one of Definition 1.1.5.14 by `HigherToposTheory.coherentRealizationComponentsIso`.
+(3) is proved in this form without any comparison of equivalences.
 -/
 
 public section
@@ -57,12 +60,13 @@ namespace HigherToposTheory
 
 open LeanFormalizations.Quasicategories
 
-/-- A right fibration over an ∞-category is an isofibration of quasicategories: it is an
-inner fibration and lifts against the source inclusion of the free-living isomorphism.
-Pulled back to the free-living isomorphism, which is a Kan complex, it is a Kan
-fibration, and the source inclusion is anodyne. -/
-theorem quasicategoryIsofibrations_of_isRightFibration {X Y : SSet.{u}} [Y.Quasicategory]
-    {p : X ⟶ Y} (hp : IsRightFibration p) : SSet.quasicategoryIsofibrations p := by
+/-- A right fibration is an isofibration (in the shared sense: an inner fibration lifting
+against `sourceInclusion`). Pulled back to the free-living isomorphism, which is a Kan
+complex, it is a Kan fibration, and the source inclusion is anodyne. The shared library
+proves the dual for left fibrations as the private `isofibration_of_leftFibration` in
+`LeanFormalizations.Quasicategories.KanFiberEquivalence`. -/
+theorem quasicategoryIsofibrations_of_isRightFibration {X Y : SSet.{u}} {p : X ⟶ Y}
+    (hp : IsRightFibration p) : SSet.quasicategoryIsofibrations p := by
   rw [isRightFibration_iff_rightFibrations] at hp
   rw [SSet.quasicategoryIsofibrations_iff]
   refine ⟨(SSet.innerFibration_iff p).2 (rightFibrations_le_innerFibrations _ hp),
@@ -131,34 +135,6 @@ private theorem quasicategory_tensor (S T : SSet.{u}) [S.Quasicategory] [T.Quasi
     (S ⊗ T).Quasicategory :=
   SSet.quasicategory_of_innerFibration (snd S T)
 
-/-- The inclusion of `A` at the source end of the coherent cylinder `A × J` is a
-categorical equivalence. -/
-private theorem categoricalEquivalences_cylinderSource (A : SSet.{u}) :
-    SSet.categoricalEquivalences (lift (𝟙 A) (SSet.const SSet.coherentIso.x₀)) := by
-  let j : A ⟶ A ⊗ (Δ[0] : SSet.{u}) := lift (𝟙 A) (SSet.const (SSet.stdSimplex.obj₀Equiv.symm 0))
-  have : IsIso j := ⟨fst _ _, by simp [j], by
-    apply CartesianMonoidalCategory.hom_ext
-    · simp [j]
-    · exact SSet.stdSimplex.isTerminalObj₀.hom_ext _ _⟩
-  have h : j ≫ (A ◁ SSet.coherentIso.sourceInclusion) =
-      lift (𝟙 A) (SSet.const SSet.coherentIso.x₀) := by
-    apply CartesianMonoidalCategory.hom_ext
-    · simp [j]
-    · simp [j, SSet.coherentIso.sourceInclusion_eq_const, SSet.comp_const]
-  rw [← h]
-  exact MorphismProperty.comp_mem _ _ _ (MorphismProperty.of_isIso _ _)
-    (SSet.coherentIso.categoricalEquivalence_sourceInclusion.whiskerLeft A)
-
-/-- The inclusion of `A` at the target end of the coherent cylinder `A × J` is a
-categorical equivalence, by two-out-of-three through the projection to `A`. -/
-private theorem categoricalEquivalences_cylinderTarget (A : SSet.{u}) :
-    SSet.categoricalEquivalences (lift (𝟙 A) (SSet.const SSet.coherentIso.x₁)) := by
-  have hfst : SSet.categoricalEquivalences (fst A SSet.coherentIso.{u}) :=
-    MorphismProperty.of_precomp _ _ _ (categoricalEquivalences_cylinderSource A)
-      (by rw [lift_fst]; exact MorphismProperty.id_mem _ _)
-  exact MorphismProperty.of_postcomp _ _ _ hfst
-    (by rw [lift_fst]; exact MorphismProperty.id_mem _ _)
-
 /-- HTT Proposition 5.3.2.4(3). Let `F : A ⟶ B` be `κ`-right exact and let `F'` be
 homotopic to `F`, that is, equivalent to it as an object of the ∞-category `Fun(A, B)`.
 Then `F'` is `κ`-right exact. -/
@@ -173,9 +149,9 @@ theorem IsKappaRightExact.of_functionSpaceIsoClass_eq {A B : SSet.{u}} {κ : Car
   rw [← h₀] at hF
   rw [← h₁]
   exact (isKappaRightExact_comp_iff_of_categoricalEquivalence
-    (categoricalEquivalences_cylinderTarget A) H).2
+    (SSet.coherentIso.categoricalEquivalence_cylinder_endpoint A _) H).2
     ((isKappaRightExact_comp_iff_of_categoricalEquivalence
-      (categoricalEquivalences_cylinderSource A) H).1 hF)
+      (SSet.coherentIso.categoricalEquivalence_cylinder_endpoint A _) H).1 hF)
 
 /-- HTT Proposition 5.3.2.4(3) as an equivalence: homotopic functors are `κ`-right exact
 together. -/

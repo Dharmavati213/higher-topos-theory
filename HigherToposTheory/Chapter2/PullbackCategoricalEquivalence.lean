@@ -45,7 +45,7 @@ bijection on isomorphism classes required by the postcomposition test.
 ## Provenance and debt
 
 This module copies the first part of
-[`PullbackInvariance.lean`](https://github.com/higher-category-formalization/lean-formalizations/blob/261fbe0d5ea05b761b6a225f94ef5c19ac00d99f/LeanFormalizations/InfinityCosmos/PullbackInvariance.lean#L85-L201)
+[`PullbackInvariance.lean`](https://github.com/higher-category-formalization/lean-formalizations/blob/261fbe0d5ea05b761b6a225f94ef5c19ac00d99f/LeanFormalizations/InfinityCosmos/PullbackInvariance.lean#L85-L204)
 by Keima Akasaka, at the Book's dependency pin, under the Apache-2.0 option of its license.
 That module publicly imports the Complete Segal Spaces library for its ∞-cosmos corollary.
 The Book would otherwise build about 94 further shared modules to use the quasicategory
@@ -112,6 +112,7 @@ private theorem map_comparison_square {D E : Type*} [Category* D] [Category* E]
     F.map a ≫ F.map b = F.map c ≫ F.map d := by
   simpa only [Functor.map_comp] using congrArg F.map h
 
+-- Retained from the original for fidelity; this copy also compiles without it.
 set_option backward.isDefEq.respectTransparency false in
 private theorem isofibration_ihom_map (L : SSet.{u})
     {X Y : SSet.{u}} [Y.Quasicategory] {f : X ⟶ Y} (hf : quasicategoryIsofibrations f) :

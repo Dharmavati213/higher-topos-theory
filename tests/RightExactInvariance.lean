@@ -46,8 +46,8 @@ example {A B : SSet.{u}} {κ : Cardinal.{v}} {F F' : A ⟶ B}
     IsKappaRightExact F κ ↔ IsKappaRightExact F' κ :=
   isKappaRightExact_iff_of_functionSpaceIsoClass_eq h
 
--- A right fibration over an ∞-category is an isofibration.
-example {X Y : SSet.{u}} [Y.Quasicategory] {p : X ⟶ Y} (hp : IsRightFibration p) :
+-- A right fibration is an isofibration, with no condition on the base.
+example {X Y : SSet.{u}} {p : X ⟶ Y} (hp : IsRightFibration p) :
     quasicategoryIsofibrations p :=
   quasicategoryIsofibrations_of_isRightFibration hp
 
