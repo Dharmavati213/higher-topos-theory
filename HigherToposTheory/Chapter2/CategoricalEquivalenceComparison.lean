@@ -42,7 +42,8 @@ explicit hypothesis: the map of
 [HTT Proposition 2.2.4.1, printed p. 88](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=106)
 is a geometric weak equivalence for every pair of vertices of every quasicategory. The
 hypothesis has the form used in `SimplicialMap.isHFinal_of_isFinal_of_rightMappingComparison`.
-The converse is not treated here.
+It is discharged in `HigherToposTheory.Chapter4.RightMappingComparisonConsequences`. The
+converse is not treated here.
 
 The case of a trivial fibration between quasicategories follows the end of step (3) in the
 proof of
@@ -338,7 +339,7 @@ theorem isCategoricalEquivalence_of_rlp_monomorphisms
   rw [← categoricalFibrations_inf_categoricalEquivalences] at hp
   exact isCategoricalEquivalence_of_categoricalEquivalences H p hp.2
 
-/-- The comparison with the hypothesis placed on the open first factor `f′` of Proposition
+/-- The comparison with the hypothesis placed on the first factor `f′` of Proposition
 2.2.4.1, that is, Proposition 2.2.3.15 for `S_{/y} → S` at each vertex of each quasicategory. -/
 theorem isCategoricalEquivalence_of_categoricalEquivalences_of_fiberToStraightening
     (H : ∀ (S : SSet.{u}) [S.Quasicategory] (a b : S _⦋0⦌),

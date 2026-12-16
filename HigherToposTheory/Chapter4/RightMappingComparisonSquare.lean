@@ -14,8 +14,8 @@ equivalences whose bottom edge is the comparison `|Hom^R_S(s, t)|_Q ⟶ C[S](s, 
 builds that square in the Book for the printed map `rightMappingComparison s t`. It shows that
 the map is a weak homotopy equivalence for every quasicategory `S`, **assuming one premise that
 is not proved here**. Every theorem below that mentions the premise is **conditional**. None of
-them proves HTT Proposition 2.2.4.1, whose ledger row stays `planned`. This is unit H2 of the
-plan on Hub issue #1871 (Hub issue #1929).
+them proves HTT Proposition 2.2.4.1 on its own. This is unit H2 of the plan on Hub issue #1871
+(Hub issue #1929).
 
 ## The premise
 
@@ -41,8 +41,9 @@ colimit statement of unit D2 (Hub issue #1923, Proposition 4.3 / Corollary 4.4) 
 necklaces and flanked representatives of unit F1 (Hub issue #1925, §4 of the same paper). It
 remains a named premise here so that this module does not have to import F2. The unconditional
 theorem is `HigherToposTheory.simplicialGeometricWeakEquivalences_rightMappingComparison`, in
-that module. The promotion of HTT Proposition 2.2.4.1 and its consumers in the ledger is unit U6
-of the plan on Hub issue #1871.
+that module. The consequences below are stated without the premise in
+`HigherToposTheory.Chapter4.RightMappingComparisonConsequences` (unit U6 of the plan on Hub issue
+#1871, Hub issue #1942).
 
 ## The square
 
@@ -472,8 +473,9 @@ the premise.** For a quasicategory `S` with vertices `s` and `t`, if
 equivalence. The proof is the HHR §6.2 square, a non-source route. The premise is discharged by
 `necklaceStrictFibersContractible` in `HigherToposTheory.Chapter4.NecklaceNormalForm` (unit F2),
 and the unconditional theorem is
-`HigherToposTheory.simplicialGeometricWeakEquivalences_rightMappingComparison`. The promotion of
-HTT Proposition 2.2.4.1 and its consumers in the ledger is unit U6 of the plan. -/
+`HigherToposTheory.simplicialGeometricWeakEquivalences_rightMappingComparison`. Its consequences
+are stated without the premise in `HigherToposTheory.Chapter4.RightMappingComparisonConsequences`.
+-/
 theorem simplicialGeometricWeakEquivalences_rightMappingComparison {S : SSet.{u}}
     [S.Quasicategory] (s t : S _⦋0⦌) :
     simplicialGeometricWeakEquivalences (rightMappingComparison s t) :=

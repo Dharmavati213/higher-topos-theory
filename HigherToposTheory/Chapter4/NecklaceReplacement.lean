@@ -879,8 +879,10 @@ For the intervals `Iⁿ` all three hypotheses hold
 (`simplicialGeometricWeakEquivalences_nerveMap_necklaceRightForget_intervalShape`). For genuine
 necklaces `hreal` holds by `isCategoricalInterval_necklaceShape`
 (`simplicialGeometricWeakEquivalences_nerveMap_necklaceRightForget_necklaceShape`), but `hNec`
-and `hfib` are open: they need unit U4, the Dugger–Spivak comparison of HHR Remark 6.8, through
-`simplicialGeometricWeakEquivalences_nerveMap_necklaceRightForget_of_realizedHom`.
+and `hfib` need the Dugger–Spivak comparison of HHR Remark 6.8, through
+`simplicialGeometricWeakEquivalences_nerveMap_necklaceRightForget_of_realizedHom`. Both follow
+from the strict-fibre premise of `HigherToposTheory.Chapter4.RightMappingComparisonSquare`, which
+`necklaceStrictFibersContractible` proves.
 
 The proof does not follow HHR, who use Lemma 6.12(a), Proposition 6.13 and Lemma 6.14. The
 code category of inner replacements receives `necklaceReplacement` and `intervalReplacement`,
