@@ -30,6 +30,12 @@ example {K L : SSet.{u}} (f : K ⟶ L) :
     (categoryOfSimplicesFunctor.map f).toFunctor = CategoryOfSimplices.map f :=
   rfl
 
+example : categoryOfSimplicesFunctor.{u} ⋙ nerveFunctor = categoryOfSimplicesNerve :=
+  rfl
+
+example : diagramSimplicesForget F = Grothendieck.forget (F ⋙ categoryOfSimplicesFunctor) :=
+  rfl
+
 example (a : 𝒜) (x : (Δ[n] : SSet.{u}) ⟶ F.obj a) :
     (DiagramSimplices.mk a x).simplex = x :=
   rfl
@@ -128,6 +134,25 @@ example {Z' : SSet.{u}} (g : Z ⟶ Z') :
     diagramSimplicesComparison (ι ≫ (Functor.const 𝒜).map g) =
       diagramSimplicesComparison ι ⋙ CategoryOfSimplices.map g :=
   diagramSimplicesComparison_comp_const_map ι g
+
+example (hF : ∀ a, IsWeaklyContractible (F.obj a))
+    (h : ∀ (n : ℕ) (z : (Δ[n] : SSet.{u}) ⟶ Z),
+      IsWeaklyContractible (nerve (ComparisonFiber ι z)))
+    {Z' : SSet.{u}} (g : Z ⟶ Z')
+    (h' : ∀ (n : ℕ) (z : (Δ[n] : SSet.{u}) ⟶ Z'),
+      IsWeaklyContractible (nerve (ComparisonFiber (ι ≫ (Functor.const 𝒜).map g) z))) :
+    (diagramSimplicesZigzagIso ι hF h).hom ≫ toKanHomotopyCategory.map g =
+      (diagramSimplicesZigzagIso (ι ≫ (Functor.const 𝒜).map g) hF h').hom :=
+  diagramSimplicesZigzagIso_hom_comp_toKanHomotopyCategory_map ι g hF h h'
+
+example (hF : ∀ a, IsWeaklyContractible (F.obj a))
+    (h : ∀ (n : ℕ) (z : (Δ[n] : SSet.{u}) ⟶ Z),
+      IsWeaklyContractible (nerve (ComparisonFiber ι z)))
+    {F' : 𝒜 ⥤ SSet.{u}} (α : F' ⟶ F) (hF' : ∀ a, IsWeaklyContractible (F'.obj a))
+    (h' : ∀ (n : ℕ) (z : (Δ[n] : SSet.{u}) ⟶ Z),
+      IsWeaklyContractible (nerve (ComparisonFiber (α ≫ ι) z))) :
+    diagramSimplicesZigzagIso (α ≫ ι) hF' h' = diagramSimplicesZigzagIso ι hF h :=
+  diagramSimplicesZigzagIso_comp ι α hF h hF' h'
 
 example {F' : 𝒜 ⥤ SSet.{u}} (α : F' ⟶ F) :
     diagramSimplicesMap α ⋙ diagramSimplicesComparison ι = diagramSimplicesComparison (α ≫ ι) :=
