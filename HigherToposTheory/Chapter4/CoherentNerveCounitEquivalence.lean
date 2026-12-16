@@ -40,8 +40,9 @@ below, exists only when objects and hom simplices or points lie in one universe 
 As a consequence, final and initial objects (Definition 1.2.12.1 and Remark 1.2.12.6) do not
 change when one passes from a locally Kan simplicial category to its coherent nerve, or from a
 topological category to its topological nerve. Together with
-`HigherToposTheory.Chapter2.HFinalInvariance` this completes the passage between models in
-[HTT Remark 1.2.12.2, printed p. 45](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=63).
+`HigherToposTheory.Chapter2.HFinalInvariance` this proves the passage between models in
+[HTT Remark 1.2.12.2, printed p. 45](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=63)
+at the common-universe scope.
 
 ## Main statements
 
