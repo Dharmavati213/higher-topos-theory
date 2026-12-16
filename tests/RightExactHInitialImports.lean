@@ -30,7 +30,7 @@ example {A B : SSet.{u}} {F : A ⟶ B} (hF : IsRightExact F) {x : A _⦋0⦌}
 
 end RightExactHInitialImportTests
 
-/-! The tests above do not name these declarations directly. Resolving their names
-checks that they stay available through this file's imports. -/
+/-! Resolve these names explicitly to keep the name checks that `#print axioms` used to
+perform. -/
 example : List Lean.Name := [
   ``IsKappaRightExact.isHInitial_image]

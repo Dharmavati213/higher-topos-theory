@@ -86,8 +86,8 @@ example {C D : Type u} [Category.{u} C] [Category.{u} D] (F : C ⥤ D)
 end
 end QuillenTheoremATests
 
-/-! The tests above do not name these declarations directly. Resolving their names
-checks that they stay available through this file's imports. -/
+/-! Resolve these names explicitly to keep the name checks that `#print axioms` used to
+perform. -/
 example : List Lean.Name := [
   ``HigherToposTheory.isWeaklyContractible_iff_isIso_toKanHomotopyCategory_map,
   ``HigherToposTheory.isWeaklyContractible_iff_shared,

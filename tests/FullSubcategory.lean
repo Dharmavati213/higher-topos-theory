@@ -92,8 +92,8 @@ example (X : SSet.{u}) (x : X _⦋0⦌) :
 
 end FullSubcategoryTests
 
-/-! The tests above do not name these declarations directly. Resolving their names
-checks that they stay available through this file's imports. -/
+/-! Resolve these names explicitly to keep the name checks that `#print axioms` used to
+perform. -/
 example : List Lean.Name := [
   ``HigherToposTheory.mem_fullSubcategory_obj_zero,
   ``HigherToposTheory.fullSubcategoryPullbackIso,

@@ -101,8 +101,8 @@ example : KanComplex (fullSubcategoryPullback (Δ[1] : SSet.{u}) (stronglyFinal 
 
 end FinalVertexSubcategoryTests
 
-/-! The tests above do not name these declarations directly. Resolving their names
-checks that they stay available through this file's imports. -/
+/-! Resolve these names explicitly to keep the name checks that `#print axioms` used to
+perform. -/
 example : List Lean.Name := [
   ``HigherToposTheory.stronglyFinal_iff_isFinal,
   ``HigherToposTheory.fullSubcategory_stronglyFinal,

@@ -90,8 +90,8 @@ example : ¬ ∀ x : (Δ[1] : SSet.{u}) _⦋0⦌,
 
 end StrongFinalityTests
 
-/-! The tests above do not name these declarations directly. Resolving their names
-checks that they stay available through this file's imports. -/
+/-! Resolve these names explicitly to keep the name checks that `#print axioms` used to
+perform. -/
 example : List Lean.Name := [
   ``HigherToposTheory.trivialKanFibrations_simplicialOvercategoryProjection_iff_rightMappingSpace,
   ``HigherToposTheory.isFinal_iff_trivialKanFibrations_simplicialOvercategoryProjection]

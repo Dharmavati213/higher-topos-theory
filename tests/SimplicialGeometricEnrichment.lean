@@ -53,8 +53,8 @@ example {X Y : SSet.{u}} (f : X ⟶ Y) :
 end
 end SimplicialGeometricEnrichmentTests
 
-/-! The tests above do not name these declarations directly. Resolving their names
-checks that they stay available through this file's imports. -/
+/-! Resolve these names explicitly to keep the name checks that `#print axioms` used to
+perform. -/
 example : List Lean.Name := [
   ``HigherToposTheory.realizedTensor_homotopyGroup_bijective,
   ``HigherToposTheory.simplicialGeometricWeakEquivalences_tensor,

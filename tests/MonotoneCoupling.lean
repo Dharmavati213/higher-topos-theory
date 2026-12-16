@@ -56,8 +56,8 @@ example (w : (Fin 3 × Fin 2) →₀ ℝ) (hw : 0 ≤ w)
 end
 end MonotoneCouplingTests
 
-/-! The tests above do not name these declarations directly. Resolving their names
-checks that they stay available through this file's imports. -/
+/-! Resolve these names explicitly to keep the name checks that `#print axioms` used to
+perform. -/
 example : List Lean.Name := [
   ``HigherToposTheory.MonotoneCoupling.rectangle_eq_min,
   ``HigherToposTheory.MonotoneCoupling.eq_coupling,

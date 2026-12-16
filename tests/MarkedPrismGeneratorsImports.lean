@@ -105,8 +105,8 @@ end
 
 end MarkedPrismGeneratorsImportTests
 
-/-! The tests above do not name these declarations directly. Resolving their names
-checks that they stay available through this file's imports. -/
+/-! Resolve these names explicitly to keep the name checks that `#print axioms` used to
+perform. -/
 example : List Lean.Name := [
   ``HigherToposTheory.MarkedSSet.weakSaturation_relativeMarkedPrismInclusions,
   ``HigherToposTheory.MarkedSSet.weakSaturation_lastHornGenerators_le,
