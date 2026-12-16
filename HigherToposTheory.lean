@@ -203,6 +203,7 @@ public import HigherToposTheory.Chapter4.QuillenTheoremA
 public import HigherToposTheory.Chapter4.Idempotents
 public import HigherToposTheory.Chapter4.OrdinaryQuillenTheoremA
 public import HigherToposTheory.Chapter4.NerveHomotopyTheorems
+public import HigherToposTheory.Chapter4.CategoryOfSimplices
 public import HigherToposTheory.Chapter5.Filtered
 public import HigherToposTheory.Chapter5.RightExact
 public import HigherToposTheory.Chapter5.Presheaves
