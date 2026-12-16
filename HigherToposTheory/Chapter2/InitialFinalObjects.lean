@@ -1,5 +1,6 @@
 module
 
+public import HigherToposTheory.Chapter1.CategoricalEquivalenceClosure
 public import HigherToposTheory.Chapter1.EnrichedFinality
 public import HigherToposTheory.Chapter1.GeometricKanComparison
 public import HigherToposTheory.Chapter1.RealizedLiftingTests
@@ -13,11 +14,9 @@ public import HigherToposTheory.Chapter2.UndercategoryLeftFibration
 public import LeanFormalizations.Quasicategories.InitialObjects
 public import Mathlib.CategoryTheory.Enriched.Opposite
 import HigherToposTheory.Chapter2.LocallyCartesianFibrations
-import LeanFormalizations.Quasicategories.CoherentInnerAnodyneHoms
 import LeanFormalizations.Quasicategories.CoherentRealizationInnerAnodyne
 import LeanFormalizations.Quasicategories.FibrationDuality
 import LeanFormalizations.Quasicategories.InitialVertexLeftAnodyne
-import LeanFormalizations.Quasicategories.InnerAnodyneVertices
 import LeanFormalizations.Quasicategories.MappingSpaceDuality
 import LeanFormalizations.Quasicategories.RightMappingSpaceFinal
 import LeanFormalizations.Quasicategories.RightMappingSpaceFinality
@@ -55,8 +54,9 @@ Remark 1.2.12.8 can be read in two ways, and we give a witness for each. In the
 first reading, strong finality is compared along a categorical equivalence of
 simplicial sets. Every inner anodyne map, in particular the inner horn inclusion
 `Λ[2, 1] ⟶ Δ[2]`, is a categorical equivalence in the sense of Definition
-1.1.5.14. The vertex `2` is strongly final in `Δ[2]` but not in `Λ[2, 1]`, which
-is not an ∞-category. In the second reading, the strongly final vertices of a
+1.1.5.14 (Lemma 2.2.5.2, imported from `Chapter1.CategoricalEquivalenceClosure`).
+The vertex `2` is strongly final in `Δ[2]` but not in `Λ[2, 1]`, which is not an
+∞-category. In the second reading, the strongly final vertices of a
 single simplicial set are not closed under isomorphism in its homotopy category.
 Take the preorder on three objects `⋆`, `0` and `1` in which `0` and `1` are
 isomorphic and `⋆` lies below both. Keep the simplices of its nerve that do not
@@ -876,23 +876,6 @@ private theorem no_edge_horn_two_one (e : (Λ[2, 1] : SSet.{u}) _⦋1⦌)
   · exact hr ⟨0, s₀⟩
   · exact hj rfl
   · exact hr ⟨1, s₁⟩
-
-/-- An inner anodyne map is a categorical equivalence in the sense of HTT Definition
-1.1.5.14. It is bijective on vertices, and the shared inner-anodyne results make every
-induced map of coherent homs anodyne. -/
-theorem SimplicialMap.isCategoricalEquivalence_of_innerAnodyneExtensions {A B : SSet.{u}}
-    {i : A ⟶ B} (hi : innerAnodyneExtensions i) : SimplicialMap.IsCategoricalEquivalence i := by
-  refine (SimplicialMap.isGeometricEquivalence_iff _).2 ⟨fun x y ↦ ?_, ?_⟩
-  · exact Localization.inverts simplicialGeometricWeakEquivalences.Q
-      simplicialGeometricWeakEquivalences _
-      (simplicialGeometricWeakEquivalences_of_anodyneExtensions
-        (LeanFormalizations.Quasicategories.CoherentWeight.anodyneExtensions_realizedInnerAnodyneHom
-          coherentRealizationStdSimplexIso coherentRealizationObjectsIso hi x y))
-  · refine Functor.essSurj_of_surj fun d ↦ ?_
-    induction d using SSet.HomotopyCategory.rec with
-    | mk y =>
-      obtain ⟨x, rfl⟩ := hi.bijective_app_zero.2 y
-      exact ⟨SSet.HomotopyCategory.mk x, rfl⟩
 
 /-- The inner horn inclusion `Λ[2, 1] ⟶ Δ[2]` is a categorical equivalence in the sense of
 HTT Definition 1.1.5.14. -/

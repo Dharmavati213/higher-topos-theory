@@ -1,8 +1,6 @@
 /-
 The proof of `isPCartesianEdge_const` dualizes that of `isCocartesianEdge_const` in
-LeanFormalizations/Quasicategories/CocartesianInverseEdges.lean, and the private
-`leftJoinExtensions_eqToHom_app_right` is adapted from the private lemma of the same name in
-LeanFormalizations/Quasicategories/RelativeSliceOpposite.lean, both at
+LeanFormalizations/Quasicategories/CocartesianInverseEdges.lean at
 8ee304188d38b22d3972836a7a7f75c9c4a04c41.
 Copyright (c) 2026 The lean-formalizations contributors.
 Used under Apache-2.0, see LICENSES/lean-formalizations-Apache-2.0.txt.
@@ -20,9 +18,7 @@ import LeanFormalizations.Quasicategories.CartesianFibrationOpposite
 import LeanFormalizations.Quasicategories.CartesianInverseEdges
 import LeanFormalizations.Quasicategories.CartesianKanFiberCriterion
 import LeanFormalizations.Quasicategories.CartesianTriangleCancellation
-import LeanFormalizations.Quasicategories.OvercategoryRelativeRightFibration
 import LeanFormalizations.Quasicategories.RightFibrationCartesianCriterion
-import LeanFormalizations.Quasicategories.RightFibrationTrivialLiftingCancellation
 
 /-!
 # Cartesian edges and Cartesian fibrations
@@ -40,11 +36,10 @@ by `isCartesianEdge_iff_shared`. The Book Cartesian fibrations agree with the
 [shared Cartesian fibrations](https://github.com/higher-category-formalization/lean-formalizations/blob/df2ec519b7c4e00f5102a66cdfff5681f5431e63/LeanFormalizations/Quasicategories/CartesianFibrations.lean),
 whose theorems we reuse.
 
-The shared library proves only the forward direction of Proposition
-2.4.1.3 (3). We prove the converse here with the shared relative
-overcategory comparisons, following the source: the comparison for `q ∘ p`
-factors through the comparison for `p`, which is a right fibration, followed
-by a base change of the comparison for `q`.
+Both directions of Proposition 2.4.1.3 (3) reuse the shared composition
+law, its converse and the combined equivalence in
+`LeanFormalizations.Quasicategories.CartesianComposition`. The shared converse
+(lean-formalizations PR 690) replaces the proof that this file used to give.
 
 In Propositions 2.4.1.5 and 2.4.1.7 and Corollary 2.4.1.6 the source assumes
 an inner fibration `p : C ⟶ D` between ∞-categories. We assume that `p` is an
@@ -63,8 +58,6 @@ universe u
 namespace HigherToposTheory
 
 noncomputable section
-
-local notation "SharedCartesianEdge" => LeanFormalizations.Quasicategories.IsCartesianEdge
 
 /-! ### Proposition 2.4.1.3 -/
 
@@ -96,156 +89,6 @@ theorem isCartesianEdge_comp {X Y Z : SSet.{u}} (p : X ⟶ Y) (q : Y ⟶ Z)
     (LeanFormalizations.Quasicategories.isCartesianEdge_comp p q f
       ((isCartesianEdge_iff_shared p f).1 hp) ((isCartesianEdge_iff_shared q (f ≫ p)).1 hq))
 
-section CompositionConverse
-
-open LeanFormalizations.Quasicategories
-  (leftJoinExtensions leftJoinExtensionsPostcomp leftJoinExtensionsRestrict
-   leftJoinExtensionsAssocIso leftJoinExtensionsRelativeComparison)
-
-variable {C : Type*} [Category C] [HasPullbacks C]
-
-/-- The map from `Ek ×_Fk F` to `Ek ×_Gk G` induced by a second
-restriction square `rF ≫ bk = b ≫ rG`. -/
-private def pullbackComparisonMap {Ek F Fk G Gk : C} (rF : F ⟶ Fk) (rG : G ⟶ Gk)
-    (ak : Ek ⟶ Fk) (b : F ⟶ G) (bk : Fk ⟶ Gk) (hb : rF ≫ bk = b ≫ rG) :
-    pullback ak rF ⟶ pullback (ak ≫ bk) rG :=
-  pullback.lift (pullback.fst ak rF) (pullback.snd ak rF ≫ b) (by
-    rw [← Category.assoc, pullback.condition, Category.assoc, hb, Category.assoc])
-
-private theorem pullbackComparisonMap_fst {Ek F Fk G Gk : C} (rF : F ⟶ Fk) (rG : G ⟶ Gk)
-    (ak : Ek ⟶ Fk) (b : F ⟶ G) (bk : Fk ⟶ Gk) (hb : rF ≫ bk = b ≫ rG) :
-    pullbackComparisonMap rF rG ak b bk hb ≫ pullback.fst _ _ = pullback.fst ak rF :=
-  pullback.lift_fst _ _ _
-
-private theorem pullbackComparisonMap_snd {Ek F Fk G Gk : C} (rF : F ⟶ Fk) (rG : G ⟶ Gk)
-    (ak : Ek ⟶ Fk) (b : F ⟶ G) (bk : Fk ⟶ Gk) (hb : rF ≫ bk = b ≫ rG) :
-    pullbackComparisonMap rF rG ak b bk hb ≫ pullback.snd _ _ = pullback.snd ak rF ≫ b :=
-  pullback.lift_snd _ _ _
-
-/-- The map `Ek ×_Fk F ⟶ Ek ×_Gk G` is a base change of the comparison
-`F ⟶ Fk ×_Gk G`. -/
-private theorem isPullback_pullbackComparisonMap {Ek F Fk G Gk : C}
-    (rF : F ⟶ Fk) (rG : G ⟶ Gk) (ak : Ek ⟶ Fk) (b : F ⟶ G) (bk : Fk ⟶ Gk)
-    (hb : rF ≫ bk = b ≫ rG) :
-    IsPullback (pullback.snd ak rF) (pullbackComparisonMap rF rG ak b bk hb)
-      (pullback.lift rF b hb)
-      (pullback.lift (pullback.fst (ak ≫ bk) rG ≫ ak) (pullback.snd (ak ≫ bk) rG) (by
-        rw [Category.assoc, pullback.condition])) := by
-  have bot : IsPullback
-      (pullback.lift (pullback.fst (ak ≫ bk) rG ≫ ak) (pullback.snd (ak ≫ bk) rG) (by
-        rw [Category.assoc, pullback.condition]) : pullback (ak ≫ bk) rG ⟶ pullback bk rG)
-      (pullback.fst (ak ≫ bk) rG) (pullback.fst bk rG) ak := by
-    refine IsPullback.of_right (h₁₂ := pullback.snd bk rG) (h₂₂ := bk) (v₁₃ := rG) ?_
-      (pullback.lift_fst _ _ _) (IsPullback.of_hasPullback bk rG).flip
-    rw [pullback.lift_snd]
-    exact (IsPullback.of_hasPullback (ak ≫ bk) rG).flip
-  refine IsPullback.of_bot ?_ ?_ bot
-  · rw [pullbackComparisonMap, pullback.lift_fst, pullback.lift_fst]
-    exact (IsPullback.of_hasPullback ak rF).flip
-  · rw [pullbackComparisonMap]
-    apply pullback.hom_ext
-    · rw [Category.assoc, Category.assoc, pullback.lift_fst, pullback.lift_fst,
-        pullback.lift_fst_assoc, pullback.condition]
-    · rw [Category.assoc, Category.assoc, pullback.lift_snd, pullback.lift_snd,
-        pullback.lift_snd]
-
-private theorem leftJoinExtensions_eqToHom_app_right {K X : SSet.{u}} {r r' : K ⟶ X}
-    (h : r = r') (d : SimplexCategoryᵒᵖ) (t : (leftJoinExtensions r).obj d) :
-    ((eqToHom (congrArg leftJoinExtensions h)).app d t).right = t.right := by
-  subst h
-  rfl
-
-/-- Postcomposition of overcategories is functorial up to reassociation. -/
-private theorem leftJoinExtensionsPostcomp_comp {K X Y Z : SSet.{u}} (s : K ⟶ X)
-    (p : X ⟶ Y) (q : Y ⟶ Z) :
-    leftJoinExtensionsPostcomp s p ≫ leftJoinExtensionsPostcomp (s ≫ p) q =
-      leftJoinExtensionsPostcomp s (p ≫ q) ≫
-        eqToHom (congrArg leftJoinExtensions (Category.assoc s p q).symm) := by
-  apply SSet.hom_ext
-  intro d
-  apply ConcreteCategory.hom_ext
-  intro a
-  apply Under.UnderMorphism.ext
-  change ((leftJoinExtensionsPostcomp (s ≫ p) q).app d
-      ((leftJoinExtensionsPostcomp s p).app d a)).right =
-    ((eqToHom (congrArg leftJoinExtensions (Category.assoc s p q).symm)).app d
-      ((leftJoinExtensionsPostcomp s (p ≫ q)).app d a)).right
-  rw [leftJoinExtensions_eqToHom_app_right (Category.assoc s p q).symm]
-  exact Category.assoc _ _ _
-
-/-- The converse of the shared composition law for an inner fibration `p`,
-following the source proof. The comparison `ψ` for `q ∘ p` factors as the
-comparison `ψ'` for `p` followed by a base change `ψ''` of the comparison for
-`q` at `p(f)`. Then `ψ''` lifts against monomorphisms, and `ψ'` is a right
-fibration because `p` is an inner fibration, so `ψ'` lifts against
-monomorphisms. -/
-private theorem sharedCartesianEdge_of_comp {X Y Z : SSet.{u}} (p : X ⟶ Y)
-    [InnerFibration p] (q : Y ⟶ Z) (e : (Δ[1] : SSet.{u}) ⟶ X)
-    (hq : SharedCartesianEdge q (e ≫ p)) (hpq : SharedCartesianEdge (p ≫ q) e) :
-    SharedCartesianEdge p e := by
-  let k := stdSimplex.δ.{u} (0 : Fin 2)
-  let rF := leftJoinExtensionsRestrict k (e ≫ p)
-  let rG := leftJoinExtensionsRestrict k ((e ≫ p) ≫ q)
-  let ak := leftJoinExtensionsPostcomp (k ≫ e) p ≫ (leftJoinExtensionsAssocIso k e p).hom
-  let b := leftJoinExtensionsPostcomp (e ≫ p) q
-  let bk := leftJoinExtensionsPostcomp (k ≫ e ≫ p) q ≫
-    (leftJoinExtensionsAssocIso k (e ≫ p) q).hom
-  have hb : rF ≫ bk = b ≫ rG :=
-    LeanFormalizations.Quasicategories.leftJoinExtensionsRestrict_postcomp k (e ≫ p) q
-  let ψ := pullbackComparisonMap rF rG ak b bk hb
-  have hψ : (monomorphisms SSet.{u}).rlp ψ :=
-    (monomorphisms SSet.{u}).rlp.of_isPullback
-      (isPullback_pullbackComparisonMap rF rG ak b bk hb) hq
-  have h₁ : e ≫ p ≫ q = (e ≫ p) ≫ q := (Category.assoc e p q).symm
-  have h₂ : k ≫ e ≫ p ≫ q = k ≫ (e ≫ p) ≫ q := congrArg (k ≫ ·) h₁
-  let αpq := leftJoinExtensionsPostcomp (k ≫ e) (p ≫ q) ≫
-    (leftJoinExtensionsAssocIso k e (p ≫ q)).hom
-  let rGpq := leftJoinExtensionsRestrict k (e ≫ p ≫ q)
-  have pb : IsPullback (pullback.fst αpq rGpq)
-      (pullback.snd αpq rGpq ≫ eqToHom (congrArg leftJoinExtensions h₁)) (ak ≫ bk) rG := by
-    refine (IsPullback.of_hasPullback αpq rGpq).of_iso (Iso.refl _) (Iso.refl _)
-      (eqToIso (congrArg leftJoinExtensions h₁)) (eqToIso (congrArg leftJoinExtensions h₂))
-      (by simp) (by simp) ?_ ?_
-    · simp only [αpq, ak, bk, Iso.refl_hom, Category.id_comp, eqToIso.hom,
-        LeanFormalizations.Quasicategories.leftJoinExtensionsAssocIso_hom_eqToHom,
-        Category.assoc]
-      rw [← Category.assoc (eqToHom _) (leftJoinExtensionsPostcomp (k ≫ e ≫ p) q),
-        LeanFormalizations.Quasicategories.leftJoinExtensionsPostcomp_eqToHom
-          (Category.assoc k e p) q]
-      simp only [Category.assoc]
-      rw [← Category.assoc (leftJoinExtensionsPostcomp (k ≫ e) p)
-        (leftJoinExtensionsPostcomp ((k ≫ e) ≫ p) q), leftJoinExtensionsPostcomp_comp]
-      simp only [Category.assoc, eqToHom_trans]
-    · simp only [rGpq, eqToIso.hom]
-      exact (LeanFormalizations.Quasicategories.leftJoinExtensionsRestrict_eqToHom k h₁).symm
-  have w : 𝟙 _ ≫ (leftJoinExtensionsRelativeComparison k e p ≫ ψ) =
-      leftJoinExtensionsRelativeComparison k e (p ≫ q) ≫ pb.isoPullback.hom := by
-    apply pullback.hom_ext
-    · simp only [Category.id_comp, Category.assoc, ψ, pullbackComparisonMap_fst,
-        IsPullback.isoPullback_hom_fst]
-      exact (LeanFormalizations.Quasicategories.leftJoinExtensionsRelativeComparison_fst
-        k e p).trans
-          (LeanFormalizations.Quasicategories.leftJoinExtensionsRelativeComparison_fst
-            k e (p ≫ q)).symm
-    · simp only [Category.id_comp, Category.assoc, ψ, pullbackComparisonMap_snd,
-        IsPullback.isoPullback_hom_snd]
-      rw [← Category.assoc,
-        LeanFormalizations.Quasicategories.leftJoinExtensionsRelativeComparison_snd,
-        ← Category.assoc,
-        LeanFormalizations.Quasicategories.leftJoinExtensionsRelativeComparison_snd]
-      exact leftJoinExtensionsPostcomp_comp e p q
-  have hcomp : (monomorphisms SSet.{u}).rlp
-      (leftJoinExtensionsRelativeComparison k e p ≫ ψ) :=
-    ((monomorphisms SSet.{u}).rlp.arrow_mk_iso_iff
-      (Arrow.isoMk (f := Arrow.mk (leftJoinExtensionsRelativeComparison k e (p ≫ q)))
-        (g := Arrow.mk (leftJoinExtensionsRelativeComparison k e p ≫ ψ))
-        (Iso.refl _) pb.isoPullback w)).1 hpq
-  exact LeanFormalizations.Quasicategories.rlp_monomorphisms_of_rightFibrations_of_rlp_comp
-    _ ψ (LeanFormalizations.Quasicategories.rightFibrations_leftJoinExtensionsRelativeComparison
-      k e p) hψ hcomp
-
-end CompositionConverse
-
 /-- The "if" direction of HTT Proposition 2.4.1.3 (3): for an inner fibration
 `p`, if `p(f)` is `q`-Cartesian and `f` is `(q ∘ p)`-Cartesian, then `f` is
 `p`-Cartesian. The map `q` may be arbitrary. -/
@@ -254,7 +97,8 @@ theorem isCartesianEdge_of_isCartesianEdge_comp {X Y Z : SSet.{u}} (p : X ⟶ Y)
     (hq : IsCartesianEdge q (f ≫ p)) (hpq : IsCartesianEdge (p ≫ q) f) :
     IsPCartesianEdge p f :=
   (isPCartesianEdge_iff_shared p f).2
-    (sharedCartesianEdge_of_comp p q f ((isCartesianEdge_iff_shared q (f ≫ p)).1 hq)
+    (LeanFormalizations.Quasicategories.isCartesianEdge_of_isCartesianEdge_comp p q f
+      ((isCartesianEdge_iff_shared q (f ≫ p)).1 hq)
       ((isCartesianEdge_iff_shared (p ≫ q) f).1 hpq))
 
 /-- HTT Proposition 2.4.1.3 (3). Let `p : X ⟶ Y` be an inner fibration and
@@ -265,8 +109,10 @@ theorem isPCartesianEdge_iff_isCartesianEdge_comp {X Y Z : SSet.{u}} (p : X ⟶ 
     [InnerFibration p] (q : Y ⟶ Z) (f : (Δ[1] : SSet.{u}) ⟶ X)
     (hq : IsCartesianEdge q (f ≫ p)) :
     IsPCartesianEdge p f ↔ IsCartesianEdge (p ≫ q) f :=
-  ⟨fun hp ↦ isCartesianEdge_comp p q f hp hq,
-    isCartesianEdge_of_isCartesianEdge_comp p q f hq⟩
+  (isPCartesianEdge_iff_shared p f).trans
+    ((LeanFormalizations.Quasicategories.isCartesianEdge_comp_iff p q f
+      ((isCartesianEdge_iff_shared q (f ≫ p)).1 hq)).symm.trans
+        (isCartesianEdge_iff_shared (p ≫ q) f).symm)
 
 /-! ### Remark 2.4.1.4 -/
 
