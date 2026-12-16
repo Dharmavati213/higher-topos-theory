@@ -39,9 +39,9 @@ of their route to HTT Proposition 2.2.4.1 and is not a statement of HTT. The def
 ## The definition
 
 HHR call a doubly pointed simplicial set `(X, 0, 1)` a categorical interval if the coherent
-hom `C[X](0, 1)` and the right mapping space `Hom^R_{X_f}(0, 1)` are weakly contractible,
-where `X_f` is any fibrant replacement of `X` in the Joyal model structure on doubly pointed
-simplicial sets. Here `IsCategoricalInterval X a b` asks for:
+hom `C[X](0, 1)` and the right mapping space `Hom^R_{X_f}(0, 1)` are weakly contractible for
+some (equivalently every) Joyal-fibrant replacement `X_f` of `X` under `∂Δ¹`. Here
+`IsCategoricalInterval X a b` asks for:
 
 1. *(the coherent hom)* the hom from `a` to `b` in the Book's coherent realization,
    `realizedHom coherentRealization coherentRealizationObjectsIso a b`, is weakly
@@ -51,19 +51,24 @@ simplicial sets. Here `IsCategoricalInterval X a b` asks for:
    Book's right mapping space `rightMappingSpace` has the right lifting property against all
    monomorphisms.
 
-The second condition differs from HHR's in three ways. Granting the Joyal and Quillen model
-structures, which the Book does not have, none of them changes which simplicial sets are
-intervals. Those comparisons are not proved here; what is proved is that a single inner
-anodyne map into a quasicategory suffices.
+The definition differs from HHR's in three ways. The first two concern the right mapping
+space condition; the third concerns the whole predicate. Granting the Joyal model structure,
+which the Book does not have, none of them changes which simplicial sets are intervals. What
+is proved here is the comparison for inner anodyne replacements in one direction:
+`IsCategoricalInterval.mk_of_isWeaklyContractible` derives the predicate from HHR's condition
+for a single inner anodyne map into a quasicategory.
 
 * *Inner anodyne maps instead of Joyal fibrant replacements.* The Joyal model structure is not
   available in the Book. An inner anodyne map into a quasicategory is a Joyal fibrant
   replacement. By `IsCategoricalInterval.mk'`, the condition for one such map implies the
   condition for all of them, so quantifying over all of them agrees with asking for one.
 * *Trivially fibrant instead of weakly contractible.* For a quasicategory `Y` the right
-  mapping space is a Kan complex (`rightMappingSpace_kanComplex`, HTT Proposition 1.2.2.3),
-  and for Kan complexes the two notions agree by the Quillen model structure. That comparison
-  is not proved or used here. The trivially fibrant form is the one consumed downstream:
+  mapping space is a Kan complex (`rightMappingSpace_kanComplex`, HTT Proposition 1.2.2.3).
+  The Book shows that a weakly contractible Kan complex is trivially fibrant
+  (`rlp_monomorphisms_of_simplicialGeometricWeakEquivalences`, applied to its map to `Δ[0]`),
+  and `IsCategoricalInterval.mk_of_isWeaklyContractible` uses this step. The converse, that an
+  interval satisfies HHR's weakly contractible condition, is not needed downstream and is not
+  stated here. The trivially fibrant form is the one consumed downstream:
   `isWeaklyContractible_nerve_categoryOfSimplices_of_rlp` turns it into the weak
   contractibility of the category of simplices `I•/X_{a,b}` of HHR §6.2.
 * *No doubly pointed category.* The two vertices are explicit arguments, so the predicate
@@ -181,8 +186,8 @@ theorem rlp_terminal_from_rightMappingSpace_congr {a a' b b' : X _⦋0⦌} (ha :
   subst ha hb
   rfl
 
-/-- If `X` is a retract of `P`, the right mapping spaces of `X` are retracts of those of
-`P`. -/
+/-- If `X` is a retract of `P` through `s` and `r`, then `Hom^R_X(a, b)` is a retract of
+`Hom^R_P(s a, s b)`, so trivial fibrancy of `Hom^R_P(s a, s b)` passes to `Hom^R_X(a, b)`. -/
 theorem rlp_terminal_from_rightMappingSpace_of_retract {P : SSet.{u}} (s : X ⟶ P)
     (r : P ⟶ X) (hsr : s ≫ r = 𝟙 X) (a b : X _⦋0⦌)
     (h : (monomorphisms SSet.{u}).rlp
@@ -329,7 +334,8 @@ theorem isWeaklyContractible_realizedHom_stdSimplex {N : ℕ} {i j : Fin (N + 1)
 HHR ask instead that `Hom^R_{X_f}(0, 1)` be weakly contractible for a Joyal fibrant
 replacement `X_f`. The module docstring explains the differences. By
 `IsCategoricalInterval.mk'` the second condition may be checked on a single inner anodyne
-map into a quasicategory. -/
+map into a quasicategory, and by `IsCategoricalInterval.mk_of_isWeaklyContractible` HHR's
+weakly contractible condition for one such map implies the predicate. -/
 structure IsCategoricalInterval (X : SSet.{u}) (a b : X _⦋0⦌) : Prop where
   /-- The coherent hom `C[X](a, b)` is weakly contractible. -/
   isWeaklyContractible_realizedHom :
@@ -352,6 +358,32 @@ theorem mk' {a b : X _⦋0⦌}
       (terminal.from (rightMappingSpace (w.app (op ⦋0⦌) a) (w.app (op ⦋0⦌) b)))) :
     IsCategoricalInterval X a b :=
   ⟨h, rlp_terminal_from_rightMappingSpace_of_innerAnodyneExtensions hw hW⟩
+
+open HomotopicalAlgebra in
+open scoped SSet.modelCategoryQuillen in
+/-- **HHR's condition for one replacement.** If `C[X](a, b)` is weakly contractible and, for
+some inner anodyne map `j : X ⟶ Y` into a quasicategory, `Hom^R_Y(j a, j b)` is weakly
+contractible, then `X` is a categorical interval at `a` and `b`. The right mapping space is a
+Kan complex (`rightMappingSpace_kanComplex`), and a weakly contractible Kan complex is
+trivially fibrant (`rlp_monomorphisms_of_simplicialGeometricWeakEquivalences`). -/
+theorem mk_of_isWeaklyContractible {a b : X _⦋0⦌}
+    (h : IsWeaklyContractible (realizedHom coherentRealization coherentRealizationObjectsIso a b))
+    [Y.Quasicategory] {j : X ⟶ Y} (hj : innerAnodyneExtensions j)
+    (hY : IsWeaklyContractible (rightMappingSpace (j.app (op ⦋0⦌) a) (j.app (op ⦋0⦌) b))) :
+    IsCategoricalInterval X a b := by
+  refine mk' h hj ?_
+  let H := rightMappingSpace (j.app (op ⦋0⦌) a) (j.app (op ⦋0⦌) b)
+  have : H.KanComplex := rightMappingSpace_kanComplex _ _
+  have : (Δ[0] : SSet.{u}).KanComplex := Quasicategories.kanComplex_standardPoint
+  let e : (Δ[0] : SSet.{u}) ≅ ⊤_ SSet.{u} :=
+    stdSimplex.isTerminalObj₀.uniqueUpToIso terminalIsTerminal
+  have : Fibration (stdSimplex.isTerminalObj₀.from H) := by
+    rw [stdSimplex.isTerminalObj₀.hom_ext (stdSimplex.isTerminalObj₀.from H)
+      (terminal.from H ≫ e.inv)]
+    infer_instance
+  rw [terminal.hom_ext (terminal.from H) (stdSimplex.isTerminalObj₀.from H ≫ e.hom)]
+  exact comp_mem _ _ _ (rlp_monomorphisms_of_simplicialGeometricWeakEquivalences _ hY)
+    (rlp_of_isIso _ _)
 
 /-- In a quasicategory, a categorical interval has a trivially fibrant right mapping space. -/
 theorem rlp_rightMappingSpace_self [X.Quasicategory] {a b : X _⦋0⦌}
@@ -622,7 +654,11 @@ theorem rightMappingWeightEdge_app_one (n : ℕ) :
   stdEdge_app_one n
 
 /-- **The intervals `Iⁿ` are categorical intervals** (HHR Lemma 6.11). The collapsed cone
-`Iⁿ = rightMappingWeight.obj ⦋n⦌` is a categorical interval at its source and its target. -/
+`Iⁿ = rightMappingWeight.obj ⦋n⦌` is a categorical interval at its source and its target.
+
+Here the coherent-hom part follows by invariance from `Δ[1]`. The necklace PR #253, not yet
+merged, proves it by another route as `isWeaklyContractible_realizedHom_rightMappingInterval`,
+through the identification with `Qⁿ` and HTT Proposition 2.2.2.7. -/
 theorem isCategoricalInterval_rightMappingWeight (n : ℕ) :
     IsCategoricalInterval (Quasicategories.rightMappingWeight.{u}.obj ⦋n⦌) (source ⦋n⦌)
       (target ⦋n⦌) :=
