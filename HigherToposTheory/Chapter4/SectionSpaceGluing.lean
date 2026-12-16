@@ -24,7 +24,7 @@ import Mathlib.CategoryTheory.Monoidal.Closed.Braided
 
 For `p : X ⟶ Y` and a shape `g : T ⟶ Y` over `Y`, the simplicial set of sections
 `Map_Y(T, X)` is the actual fiber `sectionSpace p g` of `X^T ⟶ Y^T` over `g`, as in
-[HTT Definition 4.1.1.1](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=241)
+[HTT Remark 4.1.1.2](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=241)
 (April 9, 2017, printed p. 223, PDF p. 241). Restriction along a map `k : A ⟶ T` of shapes is
 `sectionSpaceRestriction k p g`. We record that `Map_Y(-, X)` turns colimits of shapes over `Y`
 into limits, and that for a right fibration `p` the comparison of two such limits is a homotopy
@@ -46,10 +46,10 @@ equivalence when it is one on the pieces.
   `hasSimplicialHomotopyInverse_piMap`: products preserve maps with simplicial homotopy inverses.
   The homotopies are taken componentwise, so no Kan condition is needed.
 * Gluing comparisons. Let `α` be a map of shape diagrams with a compatible map `φ` of their
-  colimits, and let `p` be a right fibration. If restriction of sections along each component of
-  `α` has a simplicial homotopy inverse, then so does restriction along `φ`. This is proved for
-  diagrams on a discrete category
-  (`hasSimplicialHomotopyInverse_sectionSpaceRestriction_of_isDiscrete`), for pushouts along
+  colimits. If restriction of sections along each component of `α` has a simplicial homotopy
+  inverse, then so does restriction along `φ`. This is proved for diagrams on a discrete category
+  (`hasSimplicialHomotopyInverse_sectionSpaceRestriction_of_isDiscrete`), with no fibration
+  hypothesis on `p`. For a right fibration `p` it is also proved for pushouts along
   monomorphisms (`hasSimplicialHomotopyInverse_sectionSpaceRestriction_of_isPushout`, from
   `hasSimplicialHomotopyInverse_pullbackMap_of_kanCospans`) and for sequential colimits of
   monomorphisms (`hasSimplicialHomotopyInverse_sectionSpaceRestriction_of_isColimit_nat`, from
@@ -63,8 +63,11 @@ monomorphisms and along sequential colimits of monomorphisms
 
 This is unit G-U1 of hub tracker #1940, which proves HTT Proposition 4.2.3.14 by a route that is
 not the source's. Cofinality of the last-vertex map is checked on standard simplices and glued
-along skeleta, using the three gluing statements above. The module is a candidate for
-upstreaming to lean-formalizations (hub #1898).
+along skeleta, using the three gluing statements above. Shared `main` already has the
+colimit-to-limit statement and the product statement (see the docstrings of
+`isLimitSectionSpaceCone` and `hasSimplicialHomotopyInverse_piMap`). The parts still to upstream
+to lean-formalizations (hub #1898) are the cast-free `sectionSpaceRestrictTo` API and the gluing
+comparisons, with `hasSimplicialHomotopyInverse_of_isLimit_of_isDiscrete`.
 
 The private `hasSimplicialHomotopyInverse_of_arrowIso` and
 `hasSimplicialHomotopyInverse_of_isPullback_of_kanCospans` follow the Book's private
@@ -74,6 +77,15 @@ The private `hasSimplicialHomotopyInverse_of_arrowIso` and
 `HigherToposTheory.Chapter2.UndercategoryFiberPushoutHomotopy`. Unlike the shared
 `hasSimplicialHomotopyInverse_of_iso_square`, the first does not ask for Kan complexes, and the
 second uses it to transfer along the pullback isomorphisms.
+
+Two private lemmas in `HigherToposTheory.Chapter2.UndercategoryFiberLimitHomotopy` nearly
+duplicate code here, and this module leaves them unchanged. There,
+`hasSimplicialHomotopyInverse_of_discreteLimitComparison` is the special case of
+`hasSimplicialHomotopyInverse_of_isLimit_of_isDiscrete` for diagrams on `(Discrete J)ᵒᵖ`, and
+`hasSimplicialHomotopyInverse_of_coneCompare` transfers a simplicial homotopy inverse of `limMap`
+along the isomorphisms of limit points, for cone points that are Kan complexes. The proof of
+`hasSimplicialHomotopyInverse_sectionSpaceRestriction_of_isColimit_nat` repeats that transfer.
+Both overlaps are debt in hub #1898.
 -/
 
 public section
@@ -287,7 +299,13 @@ private theorem glue_hom_ext {c : Cocone D} (hc : IsColimit c) {L Z : SSet.{u}}
   (isColimitOfPreserves (tensorRight L) hc).hom_ext h
 
 /-- The section spaces of a colimit of shapes form the limit of the section spaces over the
-legs: `Map_Y(colim D, X) ≅ lim Map_Y(D j, X)`. -/
+legs: `Map_Y(colim D, X) ≅ lim Map_Y(D j, X)`.
+
+Shared `main` now has `LeanFormalizations.Quasicategories.sectionSpaceFunctor` and
+`LeanFormalizations.Quasicategories.isLimit_sectionSpaceFunctor` (lean-formalizations PR #715),
+which state this for a colimit in `Over Y`, with `eqToHom` casts in the transition maps. This
+cast-free form, built from `sectionSpaceRestrictTo`, should be reconciled with them at the next
+pin bump (hub #1898). -/
 def isLimitSectionSpaceCone {c : Cocone D} (hc : IsColimit c) (p : X ⟶ Y) (g : c.pt ⟶ Y) :
     IsLimit (sectionSpaceCone c p g) := by
   let fam (s : Cone (sectionSpaceDiagram c p g)) (j : J) : D.obj j ⊗ s.pt ⟶ X :=
@@ -465,7 +483,11 @@ theorem hasSimplicialHomotopyInverse_of_isLimit_of_isDiscrete {K : Type v} [Cate
   · refine hG.hom_ext fun k ↦ ?_
     rw [Category.assoc, hK₂, SSet.ι₁_comp_assoc, (H₂ k).h₁, Category.comp_id, Category.id_comp]
 
-/-- A product of maps with simplicial homotopy inverses has a simplicial homotopy inverse. -/
+/-- A product of maps with simplicial homotopy inverses has a simplicial homotopy inverse.
+
+Shared `main` now has `LeanFormalizations.Quasicategories.hasSimplicialHomotopyInverse_piMap`
+with the same signature (lean-formalizations PR #712). This Book copy is to be deleted at the
+next pin bump (hub #1898). -/
 theorem hasSimplicialHomotopyInverse_piMap {I : Type u} {A B : I → SSet.{u}}
     (f : ∀ i, A i ⟶ B i) (hf : ∀ i, HasSimplicialHomotopyInverse (f i)) :
     HasSimplicialHomotopyInverse (Limits.Pi.map f) :=
@@ -613,7 +635,11 @@ private theorem hasSimplicialHomotopyInverse_of_isPullback_of_kanCospans
 variable {A B T T' A' B' S S' X Y : SSet.{u}}
 
 /-- Restriction of sections of a right fibration along a map of pushouts of monomorphisms has a
-simplicial homotopy inverse if it has one on the two pieces and on their intersection. -/
+simplicial homotopy inverse if it has one on the two pieces and on their intersection.
+
+The monomorphism is the second leg `i` of `IsPushout a i j b` (and `i'` of the other square). This
+matches Mathlib's `SSet.relativeCellComplexOfMono.isPushout` without flipping. Some shared and
+Book lemmas take the monomorphism as the first leg instead. -/
 theorem hasSimplicialHomotopyInverse_sectionSpaceRestriction_of_isPushout
     {a : A ⟶ T} {i : A ⟶ B} {j : T ⟶ T'} {b : B ⟶ T'} (h : IsPushout a i j b) [Mono i]
     {a' : A' ⟶ S} {i' : A' ⟶ B'} {j' : S ⟶ S'} {b' : B' ⟶ S'} (h' : IsPushout a' i' j' b')
@@ -677,7 +703,11 @@ theorem isRightCofinal_of_isColimit_nat {D D' : ℕ ⥤ SSet.{u}} {c : Cocone D}
   hasSimplicialHomotopyInverse_sectionSpaceRestriction_of_isColimit_nat hc hc' hD hD' α φ hφ hp
     (𝟙 _) fun n ↦ (h n).hasSimplicialHomotopyInverse_restriction hp _
 
-/-- Right cofinal maps glue along pushouts of monomorphisms. -/
+/-- Right cofinal maps glue along pushouts of monomorphisms.
+
+The monomorphism is the second leg `i` of `IsPushout a i j b` (and `i'` of the other square). This
+matches Mathlib's `SSet.relativeCellComplexOfMono.isPushout` without flipping. Some shared and
+Book lemmas take the monomorphism as the first leg instead. -/
 theorem isRightCofinal_of_isPushout {A B T T' A' B' S S' : SSet.{u}}
     {a : A ⟶ T} {i : A ⟶ B} {j : T ⟶ T'} {b : B ⟶ T'} (h : IsPushout a i j b) [Mono i]
     {a' : A' ⟶ S} {i' : A' ⟶ B'} {j' : S ⟶ S'} {b' : B' ⟶ S'} (h' : IsPushout a' i' j' b')
