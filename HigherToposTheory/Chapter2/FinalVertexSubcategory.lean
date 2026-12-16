@@ -21,10 +21,12 @@ every simplicial set.
 
 Proposition 1.2.12.9 refers to finality in the homotopy category
 (Definition 1.2.12.1). In a quasicategory that notion agrees with strong
-finality by Corollary 1.2.12.5, which is proved
-(`SimplicialMap.isHFinal_iff_isFinal`). These statements have not yet been
-restated for the full subcategory spanned by the H-final vertices, so they do
-not yet cover the source predicate.
+finality by Corollary 1.2.12.5 (`SimplicialMap.isHFinal_iff_isFinal`), which
+needs Chapter 4 input. The printed form, for the full subcategory spanned by
+the H-final vertices of a quasicategory, is therefore stated in
+`HigherToposTheory.Chapter4.HFinalVertexSubcategory`
+(`fullSubcategory_hFinal_eq_bot_or_contractibleKan` and
+`fullSubcategoryPullback_hFinal_isEmpty_or_contractibleKan`).
 -/
 
 public section

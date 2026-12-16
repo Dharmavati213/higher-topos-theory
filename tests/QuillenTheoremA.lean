@@ -83,17 +83,19 @@ example {C D : Type u} [Category.{u} C] [Category.{u} D] (F : C ⥤ D)
     simplicialGeometricWeakEquivalences (nerveMap F) :=
   simplicialGeometricWeakEquivalences_nerveMap_of_isWeaklyContractible F h
 
-#print axioms HigherToposTheory.IsWeaklyContractible
-#print axioms HigherToposTheory.isWeaklyContractible_iff_isIso_toKanHomotopyCategory_map
-#print axioms HigherToposTheory.isWeaklyContractible_iff_shared
-#print axioms HigherToposTheory.isWeaklyContractible_iff_of_simplicialGeometricWeakEquivalences
-#print axioms HigherToposTheory.isWeaklyContractible_iff_of_iso
-#print axioms HigherToposTheory.isCofinal_iff_isWeaklyContractible_pullback
-#print axioms HigherToposTheory.isLeftCofinal_iff_isWeaklyContractible_pullback
-#print axioms HigherToposTheory.simplicialGeometricWeakEquivalences_of_trivialKanFibrations
-#print axioms HigherToposTheory.simplicialGeometricWeakEquivalences_of_isRightAnodyne
-#print axioms HigherToposTheory.simplicialGeometricWeakEquivalences_of_isCofinal
-#print axioms HigherToposTheory.simplicialGeometricWeakEquivalences_nerveMap_of_isWeaklyContractible
-
 end
 end QuillenTheoremATests
+
+/-! Resolve these names explicitly to keep the name checks that `#print axioms` used to
+perform. -/
+example : List Lean.Name := [
+  ``HigherToposTheory.isWeaklyContractible_iff_isIso_toKanHomotopyCategory_map,
+  ``HigherToposTheory.isWeaklyContractible_iff_shared,
+  ``HigherToposTheory.isWeaklyContractible_iff_of_simplicialGeometricWeakEquivalences,
+  ``HigherToposTheory.isWeaklyContractible_iff_of_iso,
+  ``HigherToposTheory.isCofinal_iff_isWeaklyContractible_pullback,
+  ``HigherToposTheory.isLeftCofinal_iff_isWeaklyContractible_pullback,
+  ``HigherToposTheory.simplicialGeometricWeakEquivalences_of_trivialKanFibrations,
+  ``HigherToposTheory.simplicialGeometricWeakEquivalences_of_isRightAnodyne,
+  ``HigherToposTheory.simplicialGeometricWeakEquivalences_of_isCofinal,
+  ``HigherToposTheory.simplicialGeometricWeakEquivalences_nerveMap_of_isWeaklyContractible]

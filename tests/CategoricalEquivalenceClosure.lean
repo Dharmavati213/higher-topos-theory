@@ -13,6 +13,7 @@ after building the Book.
 * Negative example: the inclusion of the vertex `0` into `Δ[1]` is not a categorical
   equivalence. Every arrow of the homotopy category of a standard simplex goes up in the
   vertex order, so `1` is not isomorphic to `0` there and lies outside the essential image.
+  By two-out-of-three, `Δ[1] ⟶ Δ[0]` is not a categorical equivalence either.
 * The example of HTT Remark 2.2.5.3: the inner horn inclusion `Λ[2, 1] ⟶ Δ[2]` is a
   categorical equivalence, its preimage along the edge `{0, 2}` of `Δ[2]` is `∂Δ[1]`, and the
   inclusion `∂Δ[1] ⟶ Δ[1]` is not a categorical equivalence. Every arrow of the homotopy
@@ -64,33 +65,19 @@ example : SimplicialMap.IsCategoricalEquivalence
 
 /-! ### A map that is not a categorical equivalence -/
 
-/-- Every arrow of the homotopy category of `Δ[n]` goes up in the vertex order. -/
-theorem le_of_hom {n : ℕ} {a b : (Δ[n] : SSet.{u}).HomotopyCategory} (φ : a ⟶ b) :
-    SSet.HomotopyCategory.objEquiv a 0 ≤ SSet.HomotopyCategory.objEquiv b 0 := by
-  induction φ using SSet.HomotopyCategory.hom_rec with
-  | @homMk x y e =>
-    have h₀ : (Δ[n] : SSet.{u}).δ 1 e.edge 0 = e.edge 0 := rfl
-    have h₁ : (Δ[n] : SSet.{u}).δ 0 e.edge 0 = e.edge 1 := rfl
-    rw [e.src_eq] at h₀
-    rw [e.tgt_eq] at h₁
-    change x 0 ≤ y 0
-    rw [h₀, h₁]
-    exact SSet.stdSimplex.monotone_apply e.edge (Fin.zero_le 1)
-  | comp _ _ hf hg => exact hf.trans hg
+-- Every arrow of the homotopy category of `Δ[n]` goes up in the vertex order.
+example {n : ℕ} {a b : (Δ[n] : SSet.{u}).HomotopyCategory} (φ : a ⟶ b) :
+    SSet.HomotopyCategory.objEquiv a 0 ≤ SSet.HomotopyCategory.objEquiv b 0 :=
+  le_of_hom_homotopyCategory_stdSimplex φ
 
-/-- The inclusion of the vertex `0` into `Δ[1]` is not a categorical equivalence. -/
-theorem not_isCategoricalEquivalence_vertex_zero :
-    ¬ SimplicialMap.IsCategoricalEquivalence (SSet.stdSimplex.{u}.δ (1 : Fin 2)) := by
-  intro h
-  have := h.isEquivalence_mapHomotopyCategory
-  obtain ⟨a, ⟨e⟩⟩ := Functor.EssSurj.mem_essImage
-    (SSet.mapHomotopyCategory (SSet.stdSimplex.{u}.δ (1 : Fin 2)))
-    (SSet.HomotopyCategory.mk (SSet.stdSimplex.obj₀Equiv.symm 1))
-  induction a using SSet.HomotopyCategory.rec with
-  | mk x =>
-    obtain rfl : x = SSet.stdSimplex.obj₀Equiv.symm 0 :=
-      SSet.stdSimplex.obj₀Equiv.injective (Subsingleton.elim (α := Fin 1) _ _)
-    exact absurd (le_of_hom e.inv) (by decide)
+-- The inclusion of the vertex `0` into `Δ[1]` is not a categorical equivalence.
+example : ¬ SimplicialMap.IsCategoricalEquivalence (SSet.stdSimplex.{u}.δ (1 : Fin 2)) :=
+  SimplicialMap.not_isCategoricalEquivalence_stdSimplex_δ_one
+
+-- Nor is `Δ[1] ⟶ Δ[0]`, by two-out-of-three.
+example : ¬ SimplicialMap.IsCategoricalEquivalence
+    (SSet.stdSimplex.isTerminalObj₀.from (Δ[1] : SSet.{u})) :=
+  SimplicialMap.not_isCategoricalEquivalence_stdSimplex_one_toPoint
 
 /-! ### The example of Remark 2.2.5.3 -/
 
@@ -157,3 +144,10 @@ theorem not_isCategoricalEquivalence_boundary_one :
   exact absurd (eq_of_hom_boundary_one φ) (by decide)
 
 end CategoricalEquivalenceClosureTests
+
+/-! Resolve these names explicitly to keep the name checks that `#print axioms` used to
+perform. -/
+example : List Lean.Name := [
+  ``HigherToposTheory.le_of_hom_homotopyCategory_stdSimplex,
+  ``HigherToposTheory.SimplicialMap.not_isCategoricalEquivalence_stdSimplex_δ_one,
+  ``HigherToposTheory.SimplicialMap.not_isCategoricalEquivalence_stdSimplex_one_toPoint]

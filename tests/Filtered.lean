@@ -157,6 +157,20 @@ example {C : SSet.{u}} [C.Quasicategory] {κ : Cardinal.{v}} (hκ : κ.IsRegular
     IsKappaFiltered C κ :=
   isKappaFiltered_of_retraction hκ r hr
 
+/-! Remark 5.3.1.17, for a final object in the sense of Definition 1.2.12.1. -/
+
+example {C : SSet.{u}} [C.Quasicategory] {κ : Cardinal.{v}} (hκ : κ.IsRegular)
+    (y : C _⦋0⦌) (hy : SimplicialMap.IsHFinal y) : IsKappaFiltered C κ :=
+  isKappaFiltered_of_isHFinal hκ y hy
+
+-- Vertex 1 of the walking arrow is final in that sense, so `Δ[1]` is κ-filtered for every
+-- regular κ, in particular filtered.
+example {κ : Cardinal.{v}} (hκ : κ.IsRegular) : IsKappaFiltered (Δ[1] : SSet.{u}) κ :=
+  isKappaFiltered_of_isHFinal hκ _ isHFinal_stdSimplex_one
+
+example : IsFiltered (Δ[1] : SSet.{u}) :=
+  isKappaFiltered_of_isHFinal Cardinal.isRegular_aleph0 _ isHFinal_stdSimplex_one
+
 -- The undercategory of a vertex of the nerve of ℕ is filtered.
 example (n : ℕ) :
     IsFiltered (simplicialUndercategory
@@ -222,3 +236,9 @@ example {A B : SSet.{u}} (G : A ⟶ B) (κ : Cardinal.{v}) :
   Iff.rfl
 
 end FilteredTests
+
+/-! Resolve these names explicitly to keep the name checks that `#print axioms` used to
+perform. -/
+example : List Lean.Name := [
+  ``HigherToposTheory.isKappaFiltered_of_isFinal,
+  ``HigherToposTheory.isKappaFiltered_of_isHFinal]

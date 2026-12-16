@@ -97,3 +97,8 @@ example {A B : SSet.{u}} (G : A ⟶ B) (κ : Cardinal.{v}) :
   isKappaLeftExact_iff_op G κ
 
 end FilteredImportTests
+
+/-! Resolve these names explicitly to keep the name checks that `#print axioms` used to
+perform. -/
+example : List Lean.Name := [
+  ``HigherToposTheory.isKappaFiltered_of_isFinal]
