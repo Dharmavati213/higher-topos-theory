@@ -10,16 +10,23 @@ so the replacement functor `Over B ⥤ 𝒢` is a weak homotopy equivalence for 
 of `Over B` with a transformation `𝟭 ⟶ R`.
 
 Two shape families are used, as in `tests/NecklaceRightMapping.lean`: the single edge `Δ[1]`
-and the intervals `Iⁿ`. Both are categorical intervals (U5b), so the interval replacement
-`Φ_Δ : Δ/Hom^R_S(s, t) ⥤ 𝒢` is a weak homotopy equivalence for every quasicategory `S`, with
-all hypotheses discharged; this is checked for `S = Δ[1]`. For the intervals, the hypothesis of
-Lemma 6.12(b) holds because the identity of `Iⁿ` is terminal, so Proposition 6.9 for the
-interval family reduces to `hNec`. For this family `hNec` is a true statement about intervals,
-not a necklace statement and not the U4 input: `ShapedOver intervalShape X` is `Δ/Hom^R_X(0, 1)`,
-since the doubly pointed maps `Iᵐ ⟶ Iⁿ` are the monotone maps `[m] ⟶ [n]`. That category is
-weakly contractible for every quasicategory `X` that is a categorical interval (U5b,
-`IsCategoricalInterval.isWeaklyContractible_nerve_categoryOfSimplices`). The identification of
-the maps `Iᵐ ⟶ Iⁿ` is not proved in the Book, so `hNec` is still a hypothesis here.
+and the intervals `Iⁿ` (the library family `intervalShape`). Both are categorical intervals
+(U5b), so the interval replacement `Φ_Δ : Δ/Hom^R_S(s, t) ⥤ 𝒢` is a weak homotopy equivalence
+for every quasicategory `S`, with all hypotheses discharged; this is checked for `S = Δ[1]`.
+For the intervals, the hypothesis of Lemma 6.12(b) holds because the identity of `Iⁿ` is
+terminal (`isWeaklyContractible_nerve_shapedOver_intervalShape_rightMappingInterval`). For this
+family `hNec` is a true statement about intervals, not a necklace statement and not the U4
+input: `ShapedOver intervalShape X` is `Δ/Hom^R_X(0, 1)`, since the doubly pointed maps
+`Iᵐ ⟶ Iⁿ` are the monotone maps `[m] ⟶ [n]` (`HigherToposTheory.Chapter4.IntervalMappingSpaces`).
+That category is weakly contractible for every quasicategory `X` that is a categorical interval
+(`IsCategoricalInterval.isWeaklyContractible_nerve_shapedOver_intervalShape`). So Proposition 6.9
+for the interval family holds unconditionally
+(`simplicialGeometricWeakEquivalences_nerveMap_necklaceRightForget_intervalShape`).
+
+For the necklace family `necklaceShape`, `hreal` holds by `isCategoricalInterval_necklaceShape`
+of `HigherToposTheory.Chapter4.Necklaces`. The specialization
+`simplicialGeometricWeakEquivalences_nerveMap_necklaceRightForget_necklaceShape` keeps `hNec` and
+`hfib`, which need the open unit U4; it is only checked to elaborate.
 
 The example of the form with U4's corollary only checks that the corollary elaborates. Its
 hypothesis `hU4` is false for the edge family, and also for the interval family: `Λ²₁` at
@@ -155,10 +162,6 @@ end Inner
 abbrev edgeShape : PUnit.{u + 1} → DoublyPointedSSet.{u} :=
   fun _ ↦ ⟨Δ[1], stdSimplex.obj₀Equiv.symm 0, stdSimplex.obj₀Equiv.symm 1⟩
 
-/-- The intervals `Iⁿ` as a family of shapes. -/
-abbrev intervalShape : ULift.{u} ℕ → DoublyPointedSSet.{u} :=
-  fun n ↦ rightMappingInterval n.down
-
 /-- The edge is a categorical interval. -/
 theorem isCategoricalInterval_edgeShape (a : PUnit.{u + 1}) :
     IsCategoricalInterval (edgeShape a).toSSet (edgeShape a).src (edgeShape a).tgt :=
@@ -168,12 +171,6 @@ theorem isCategoricalInterval_edgeShape (a : PUnit.{u + 1}) :
 theorem isCategoricalInterval_intervalShape (n : ULift.{u} ℕ) :
     IsCategoricalInterval (intervalShape n).toSSet (intervalShape n).src (intervalShape n).tgt :=
   isCategoricalInterval_rightMappingWeight n.down
-
-/-- Over `Iⁿ`, the identity is a terminal shaped object of the interval family. -/
-theorem isWeaklyContractible_nerve_intervalShape (n : ℕ) :
-    IsWeaklyContractible (nerve (ShapedOver intervalShape.{u} (rightMappingInterval n))) :=
-  isWeaklyContractible_nerve_of_isTerminal
-    (ShapedOver.isTerminalMk (real := intervalShape) (a := ULift.up n) (𝟙 _))
 
 /-! ### Comparisons and fibres -/
 
@@ -274,22 +271,37 @@ section Proposition
 
 variable (S : SSet.{u}) [S.Quasicategory] (s t : S _⦋0⦌)
 
--- For the interval family only `hNec` remains. Here it is a true statement about intervals,
--- since `ShapedOver intervalShape X` is `Δ/Hom^R_X(0, 1)`, and not a necklace statement.
-example (hNec : ∀ X : DoublyPointedSSet.{u}, X.toSSet.Quasicategory →
-      IsCategoricalInterval X.toSSet X.src X.tgt →
-        IsWeaklyContractible (nerve (ShapedOver intervalShape X))) :
+-- For the interval family the proposition holds unconditionally.
+example :
+    simplicialGeometricWeakEquivalences (nerveMap (necklaceRightForget intervalShape S s t)) :=
+  simplicialGeometricWeakEquivalences_nerveMap_necklaceRightForget_intervalShape S s t
+
+-- The generic form, with the three hypotheses discharged by the library for the intervals.
+-- Here `hNec` is a true statement about intervals, since `ShapedOver intervalShape X` is
+-- `Δ/Hom^R_X(0, 1)`, and not a necklace statement.
+example :
     simplicialGeometricWeakEquivalences (nerveMap (necklaceRightForget intervalShape S s t)) :=
   simplicialGeometricWeakEquivalences_nerveMap_necklaceRightForget _ S s t
-    isCategoricalInterval_intervalShape hNec isWeaklyContractible_nerve_intervalShape
+    isCategoricalInterval_intervalShape
+    (fun _ _ h ↦ h.isWeaklyContractible_nerve_shapedOver_intervalShape)
+    isWeaklyContractible_nerve_shapedOver_intervalShape_rightMappingInterval
 
--- Under `hNec`, `Φ_Nec` is a weak homotopy equivalence as well.
-example (hNec : ∀ X : DoublyPointedSSet.{u}, X.toSSet.Quasicategory →
-      IsCategoricalInterval X.toSSet X.src X.tgt →
-        IsWeaklyContractible (nerve (ShapedOver intervalShape X))) :
+-- `Φ_Nec` is a weak homotopy equivalence for the interval family as well.
+example :
     simplicialGeometricWeakEquivalences (nerveMap (necklaceReplacement intervalShape S s t)) :=
   simplicialGeometricWeakEquivalences_nerveMap_necklaceReplacement _ S s t
-    isCategoricalInterval_intervalShape hNec
+    isCategoricalInterval_intervalShape
+    (fun _ _ h ↦ h.isWeaklyContractible_nerve_shapedOver_intervalShape)
+
+-- For necklaces `hreal` is discharged, and `hNec` and `hfib` remain. This only checks that the
+-- specialization elaborates: both hypotheses need the open unit U4.
+example (hNec : ∀ X : DoublyPointedSSet.{u}, X.toSSet.Quasicategory →
+      IsCategoricalInterval X.toSSet X.src X.tgt →
+        IsWeaklyContractible (nerve (ShapedOver necklaceShape X)))
+    (hfib : ∀ n : ℕ,
+      IsWeaklyContractible (nerve (ShapedOver necklaceShape (rightMappingInterval.{u} n)))) :
+    simplicialGeometricWeakEquivalences (nerveMap (necklaceRightForget necklaceShape S s t)) :=
+  simplicialGeometricWeakEquivalences_nerveMap_necklaceRightForget_necklaceShape S s t hNec hfib
 
 -- The form with U4's corollary as the hypothesis. This only checks that the corollary
 -- elaborates: `hU4` is false for the edge, since `Λ²₁` at `(0, 2)` has a point as coherent hom
@@ -306,3 +318,9 @@ end Proposition
 end
 
 end NecklaceReplacementTests
+
+#print axioms HigherToposTheory.simplicialGeometricWeakEquivalences_nerveMap_necklaceRightForget
+#print axioms
+  HigherToposTheory.simplicialGeometricWeakEquivalences_nerveMap_necklaceRightForget_intervalShape
+#print axioms
+  HigherToposTheory.simplicialGeometricWeakEquivalences_nerveMap_necklaceRightForget_necklaceShape

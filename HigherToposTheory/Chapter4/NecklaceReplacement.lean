@@ -102,16 +102,24 @@ the homotopy category of Kan complexes finish the proof.
   `Δ[n]`, which is not a Kan complex. So `hNec` says nothing about `Iⁿ`, and `hfib` is a
   hypothesis independent of `hNec`.
 
-## Open inputs for necklaces
+## The two shape families
 
-For the family of genuine necklaces, Proposition 6.9 is not proved here. Two inputs are open.
+`HigherToposTheory.Chapter4.IntervalNecklaceReplacement` specializes the proposition.
 
-* `hreal` needs unit U1 of the tracker: the necklace family itself, and the inner anodyne
-  inclusion `Δ[n₀] ∨ ⋯ ∨ Δ[nₖ] ⟶ Δ[n₀ + ⋯ + nₖ]`, which no library has yet. Given that
-  inclusion, `IsCategoricalInterval.of_innerAnodyneExtensions_stdSimplex` yields `hreal`; this
-  is the first half of HHR Lemma 6.11.
-* `hNec` and `hfib` need unit U4, the Dugger–Spivak comparison of `N(Nec/X_{a,b})` with
-  `C[X](a, b)` (HHR Remark 6.8). It is not proved here either.
+* For the family `intervalShape` of the intervals `Iⁿ` all three hypotheses hold, so the
+  proposition holds unconditionally
+  (`simplicialGeometricWeakEquivalences_nerveMap_necklaceRightForget_intervalShape`).
+  `HigherToposTheory.Chapter4.IntervalMappingSpaces` identifies the doubly pointed maps
+  `Iᵐ ⟶ Iⁿ` with the maps `Δ[m] ⟶ Δ[n]`, hence `ShapedOver intervalShape X` with
+  `Δ/Hom^R_X(0, 1)`; this gives `hNec`. Over `Iⁿ` the identity is a terminal shaped object,
+  which gives `hfib`.
+* For the family `necklaceShape` of genuine necklaces, `hreal` holds:
+  `HigherToposTheory.Chapter4.Necklaces` proves that the inclusion
+  `Δ[n₀] ∨ ⋯ ∨ Δ[nₖ] ⟶ Δ[n₀ + ⋯ + nₖ]` is inner anodyne, the first half of HHR Lemma 6.11, so
+  every necklace is a categorical interval (`isCategoricalInterval_necklaceShape`).
+  `simplicialGeometricWeakEquivalences_nerveMap_necklaceRightForget_necklaceShape` keeps `hNec`
+  and `hfib` as hypotheses. Both need unit U4, the Dugger–Spivak comparison of `N(Nec/X_{a,b})`
+  with `C[X](a, b)` (HHR Remark 6.8), which is not proved here.
   `simplicialGeometricWeakEquivalences_nerveMap_necklaceRightForget_of_realizedHom` takes that
   input in the form of U4's corollary and derives both hypotheses from it.
 -/
@@ -862,10 +870,11 @@ on nerves. The shapes enter through an arbitrary family `real` subject to:
 * `hfib`: the shaped objects over each interval `Iⁿ` have a weakly contractible nerve, the
   hypothesis of HHR Lemma 6.12(b).
 
-For genuine necklaces two inputs are open, so the proposition is not proved for them. `hreal`
-needs unit U1: the necklace family and the inner anodyne inclusion
-`Δ[n₀] ∨ ⋯ ∨ Δ[nₖ] ⟶ Δ[n₀ + ⋯ + nₖ]` (the first half of HHR Lemma 6.11), which no library has
-yet. `hNec` and `hfib` need unit U4, the Dugger–Spivak comparison of HHR Remark 6.8, through
+For the intervals `Iⁿ` all three hypotheses hold
+(`simplicialGeometricWeakEquivalences_nerveMap_necklaceRightForget_intervalShape`). For genuine
+necklaces `hreal` holds by `isCategoricalInterval_necklaceShape`
+(`simplicialGeometricWeakEquivalences_nerveMap_necklaceRightForget_necklaceShape`), but `hNec`
+and `hfib` are open: they need unit U4, the Dugger–Spivak comparison of HHR Remark 6.8, through
 `simplicialGeometricWeakEquivalences_nerveMap_necklaceRightForget_of_realizedHom`.
 
 The proof does not follow HHR, who use Lemma 6.12(a), Proposition 6.13 and Lemma 6.14. The
@@ -902,7 +911,7 @@ shaped objects over every doubly pointed `X` whose coherent hom `C[X](0, 1)` is 
 contractible have a weakly contractible nerve, then both `hNec` and `hfib` hold: categorical
 intervals have contractible coherent homs by definition, and `C[Iⁿ](0, 1) = Qⁿ` is contractible
 (`isWeaklyContractible_realizedHom_rightMappingInterval`). For necklaces `hU4` is the open unit
-U4, and `hreal` is still the open unit U1. -/
+U4, while `hreal` holds by `isCategoricalInterval_necklaceShape`. -/
 theorem simplicialGeometricWeakEquivalences_nerveMap_necklaceRightForget_of_realizedHom
     [S.Quasicategory]
     (hreal : ∀ a, IsCategoricalInterval (real a).toSSet (real a).src (real a).tgt)
