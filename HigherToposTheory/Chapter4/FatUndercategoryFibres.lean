@@ -52,10 +52,11 @@ of `C`.
 All three are Kan complexes. In the printed remark, the inclusions come from retracting the
 cylinder `Δⁿ × Δ¹` onto a maximal simplex. On an `n`-simplex of `Hom^R_C(x, y)` the inclusion
 `rightMappingSpaceCylinderInclusion` precomposes with the shared collapse
-`cylinderToSuffixPointJoin`, which sends `(0, i)` to `i` and `(1, i)` to the appended vertex
+`cylinderToSuffixPointJoin`, which sends `(i, 0)` to `i` and `(i, 1)` to the appended vertex
 (`rightMappingSpaceCylinderInclusion_computation`). On an `n`-simplex of `Hom^L_C(x, y)` the shared
-`leftMappingSpaceToCylinderFiber` precomposes with `cylinderToPrefixPointJoin`, which sends `(0, i)`
-to the prepended vertex and `(1, i)` to `i` (`leftMappingSpaceToCylinderFiber_computation`). Both
+`leftMappingSpaceToCylinderFiber` precomposes with `cylinderToPrefixPointJoin`, which sends `(i, 0)`
+to the prepended vertex and `(i, 1)` to `i` (`leftMappingSpaceToCylinderFiber_computation`). The
+shared library writes the cylinder as `Δ¹ ⊗ Δⁿ`, with the two coordinates swapped. Both
 maps are monomorphisms. The two homotopy equivalences are Keima Akasaka's shared theorems
 `hasSimplicialHomotopyInverse_rightMappingSpaceToCylinderFiber` and
 `hasSimplicialHomotopyInverse_leftMappingSpaceToCylinderFiber`. The left one is the vertex case of
@@ -65,9 +66,10 @@ the fibrewise criterion above, as in the printed proof. The right one is its dua
 public section
 
 open CategoryTheory Limits SSet
-open LeanFormalizations.Quasicategories (HasSimplicialHomotopyInverse KanHomotopyCategory
-  kanPullbackMapOver cylinderMappingFiber cylinderMappingFiberHomEquiv cylinderToSuffixPointJoin
-  leftMappingSpace leftMappingSpaceToCylinderFiber rightMappingSpaceToCylinderFiber
+open LeanFormalizations.Quasicategories (HasSimplicialHomotopyInverse
+  hasSimplicialHomotopyInverse_of_iso_square kanPullbackMapOver cylinderMappingFiber
+  cylinderMappingFiberHomEquiv cylinderToSuffixPointJoin leftMappingSpace
+  leftMappingSpaceToCylinderFiber rightMappingSpaceToCylinderFiber
   cylinderMappingFiber_kanComplex hasSimplicialHomotopyInverse_leftMappingSpaceToCylinderFiber
   hasSimplicialHomotopyInverse_rightMappingSpaceToCylinderFiber)
 open scoped Simplicial
@@ -121,8 +123,6 @@ fibres are Kan complexes (`kanComplex_simplicialUndercategoryFiber`,
 theorem hasSimplicialHomotopyInverse_fatUndercategoryFiberComparison [C.Quasicategory]
     (p : K ⟶ C) (x : (Δ[0] : SSet.{u}) ⟶ C) :
     HasSimplicialHomotopyInverse (fatUndercategoryFiberComparison p x) :=
-  -- Keima Akasaka's private fibre criterion (`KanFiberEquivalence.lean`, lean-formalizations
-  -- 261fbe0), reached through `import all`.
   LeanFormalizations.Quasicategories.core_fiber_comparison_homotopyEquivalence
     ((isLeftFibration_iff_leftFibrations _).1 (isLeftFibration_simplicialUndercategoryProjection p))
     ((isLeftFibration_iff_leftFibrations _).1 (isLeftFibration_fatUndercategoryProjection p))
@@ -142,7 +142,8 @@ def rightMappingSpaceCylinderInclusion (x y : C _⦋0⦌) :
   (rightMappingSpaceIso x y).hom ≫ rightMappingSpaceToCylinderFiber x y
 
 /-- On an `n`-simplex of `Hom^R_C(x, y)`, the inclusion precomposes with the collapse of the
-cylinder `Δ¹ × Δⁿ` that sends its upper side to the appended vertex. -/
+cylinder `Δⁿ × Δ¹` that sends its upper side to the appended vertex. The shared library writes
+the cylinder as `Δ¹ ⊗ Δⁿ`. -/
 theorem rightMappingSpaceCylinderInclusion_computation (x y : C _⦋0⦌) {n : ℕ}
     (f : (Δ[n] : SSet.{u}) ⟶ rightMappingSpace x y) :
     (cylinderMappingFiberHomEquiv x y (f ≫ rightMappingSpaceCylinderInclusion x y)).val =
@@ -161,19 +162,12 @@ instance mono_rightMappingSpaceCylinderInclusion (x y : C _⦋0⦌) :
 inverse. -/
 theorem hasSimplicialHomotopyInverse_rightMappingSpaceCylinderInclusion [C.Quasicategory]
     (x y : C _⦋0⦌) : HasSimplicialHomotopyInverse (rightMappingSpaceCylinderInclusion x y) := by
-  let A : KanHomotopyCategory.{u} := ⟨rightMappingSpace x y, rightMappingSpace_kanComplex x y⟩
-  let B : KanHomotopyCategory.{u} := ⟨LeanFormalizations.Quasicategories.rightMappingSpace x y,
-    LeanFormalizations.Quasicategories.rightMappingSpace_kanComplex x y⟩
-  let D : KanHomotopyCategory.{u} := ⟨cylinderMappingFiber x y, cylinderMappingFiber_kanComplex x y⟩
-  have : IsIso (KanHomotopyCategory.classOf (X := A) (Y := B) (rightMappingSpaceIso x y).hom) :=
-    LeanFormalizations.Quasicategories.isIso_kanHomotopyClass_of_isIso _
-  have : IsIso (KanHomotopyCategory.classOf (X := B) (Y := D)
-      (rightMappingSpaceToCylinderFiber x y)) :=
-    (KanHomotopyCategory.isIso_classOf_iff_hasSimplicialHomotopyInverse _).2
-      (hasSimplicialHomotopyInverse_rightMappingSpaceToCylinderFiber x y)
-  apply (KanHomotopyCategory.isIso_classOf_iff_hasSimplicialHomotopyInverse (X := A) (Y := D) _).1
-  rw [rightMappingSpaceCylinderInclusion, KanHomotopyCategory.classOf_comp (Y := B)]
-  infer_instance
+  have := rightMappingSpace_kanComplex x y
+  have := LeanFormalizations.Quasicategories.rightMappingSpace_kanComplex x y
+  have := cylinderMappingFiber_kanComplex x y
+  exact hasSimplicialHomotopyInverse_of_iso_square _ _ (rightMappingSpaceIso x y).inv (𝟙 _)
+    (by simp [rightMappingSpaceCylinderInclusion])
+    (hasSimplicialHomotopyInverse_rightMappingSpaceToCylinderFiber x y)
 
 /-- **HTT Corollary 4.2.1.8.** For vertices `x` and `y` of an ∞-category `C`, the inclusions
 `Hom^R_C(x, y) ⟶ Hom_C(x, y) ⟵ Hom^L_C(x, y)` have simplicial homotopy inverses. The three
