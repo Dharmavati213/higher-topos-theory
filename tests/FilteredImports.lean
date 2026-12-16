@@ -11,7 +11,7 @@ that a witness is not a Kan complex.
 open CategoryTheory Limits Opposite HigherToposTheory SSet
 open scoped Simplicial
 
-universe u v
+universe u v w
 
 namespace FilteredImportTests
 
@@ -41,6 +41,29 @@ theorem not_isKappaFiltered_twoPoints {κ : Cardinal.{v}} (hκ : κ.IsRegular) :
   have h₁ := ULift.up_le.1 (hb ⟨.inl ()⟩ trivial)
   have h₂ := ULift.up_le.1 (hb ⟨.inr ()⟩ trivial)
   cases b <;> simp_all
+
+-- The epi bound, the subcomplex criterion and the change of the universe of κ.
+example {X Y : SSet.{u}} (g : X ⟶ Y) [Epi g] {κ : Cardinal.{v}} (hX : HasCardinalLT X.N κ) :
+    HasCardinalLT Y.N κ :=
+  hasCardinalLT_nonDegenerate_of_epi g hX
+
+example (C : SSet.{u}) (κ : Cardinal.{v}) :
+    IsKappaFiltered C κ ↔ C.Quasicategory ∧ κ.IsRegular ∧
+      ∀ A : C.Subcomplex, HasCardinalLT (A : SSet.{u}).N κ →
+        ∃ g : simplicialRightCone A ⟶ C, simplicialRightConeDiagram.app A ≫ g = A.ι :=
+  isKappaFiltered_iff_subcomplex C κ
+
+example (C : SSet.{u}) (κ : Cardinal.{v}) :
+    IsKappaFiltered C (Cardinal.lift.{w} κ) ↔ IsKappaFiltered C κ :=
+  isKappaFiltered_lift_iff C κ
+
+-- The two-point nerve fails the subcomplex test.
+example : ¬ ∀ A : (nerve (ULift.{u} (Unit ⊕ Unit))).Subcomplex,
+    HasCardinalLT (A : SSet.{u}).N Cardinal.aleph0.{u} →
+      ∃ g : simplicialRightCone A ⟶ nerve (ULift.{u} (Unit ⊕ Unit)),
+        simplicialRightConeDiagram.app A ≫ g = A.ι := fun h ↦
+  not_isKappaFiltered_twoPoints Cardinal.isRegular_aleph0
+    ((isKappaFiltered_iff_subcomplex _ _).2 ⟨inferInstance, Cardinal.isRegular_aleph0, h⟩)
 
 -- `Idem` is κ-filtered for every regular κ (Example 5.3.1.9).
 example {κ : Cardinal.{v}} (hκ : κ.IsRegular) :

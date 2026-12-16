@@ -13,7 +13,9 @@ import Mathlib.AlgebraicTopology.SimplicialSet.Presentable
 HTT Example 2.0.0.2 tests trivial Kan fibrations with standard boundaries.
 The left orthogonal of these maps is the class of simplicial
 monomorphisms. Remark 2.0.0.6 gives the resulting factorization and the
-four factorizations associated to the different horn families.
+four factorizations associated to the different horn families. The same
+closure argument for the horn inclusions shows that anodyne extensions
+are monomorphisms (`anodyneExtensions_le_monomorphisms`).
 
 We use Mathlib's small-object argument and its finite-presentability
 theorem for finite simplicial sets. The passage from finite domains to
@@ -79,6 +81,14 @@ theorem trivialKanFibrations_llp_eq_monomorphisms :
   · change monomorphisms _ ≤ SSet.modelCategoryQuillen.I.rlp.llp
     rw [← SSet.rlp_monomorphisms]
     exact le_llp_rlp _
+
+/-- Anodyne extensions are monomorphisms: they are retracts of transfinite composites of cobase
+changes of coproducts of horn inclusions. -/
+theorem anodyneExtensions_le_monomorphisms :
+    SSet.anodyneExtensions.{u} ≤ monomorphisms SSet.{u} := by
+  rw [SSet.anodyneExtensions_eq_retracts_transfiniteCompositions, retracts_le_iff,
+    transfiniteCompositions_le_iff, pushouts_le_iff, coproducts_le_iff]
+  exact SSet.modelCategoryQuillen.J_le_monomorphisms
 
 /-- Cofibration followed by trivial Kan fibration, functorially in the map. -/
 instance hasFunctorialFactorization_mono_trivialKanFibration :
