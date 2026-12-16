@@ -6,12 +6,14 @@ Root-import regressions for HTT Definition 4.2.1.1 (hub issue #2009). Run with
 
 * `Δ⁰ ⋄ Δ⁰`: its two vertices, the cylinder edge between them, and the comparison, which sends
   that edge to the nondegenerate edge of `Δ⁰ ⋆ Δ⁰ ≅ Δ¹`.
+* `Δ¹ ⋄ Δ¹`: the comparison sends the edge `(ι, ι, ι)` of the cylinder to the edge `{0, 3}` of
+  `Δ¹ ⋆ Δ¹ ≅ Δ³`, so its source comes from `X` and its target from `Y`.
 * The three-piece universal property and functoriality.
 * The comparison at a point is the shared one, and is a categorical equivalence.
 * Invariance under categorical equivalences, at the inner horn inclusion `Λ²₁ ⊆ Δ²`.
 -/
 
-open CategoryTheory MonoidalCategory SSet HigherToposTheory
+open CategoryTheory MonoidalCategory SSet HigherToposTheory Opposite
 open CartesianMonoidalCategory (fst snd lift)
 open scoped Simplicial CategoryTheory.Prod
 
@@ -79,6 +81,46 @@ example : cylinderEdge.{u} ≫ fatJoinComparison Δ[0] Δ[0] ≫
     ((congrArg (· ≫ (LeanFormalizations.Quasicategories.simplicialJoinStdIso 0 0).hom)
       (h₁.trans h₂.symm)).trans h₃)
 
+/-- The nondegenerate edge of `Δ¹`. -/
+abbrev edge01 : (Δ[1] : SSet.{u}) _⦋1⦌ := stdSimplex.edge 1 0 1 (by decide)
+
+/-- Vertex `i` of an edge of `Δ³`, read off after restricting the edge to that vertex. -/
+theorem stdSimplex_three_vertex (s : (Δ[3] : SSet.{u}) _⦋1⦌) (i : Fin 2) :
+    s i = ((Δ[3] : SSet.{u}).map (SimplexCategory.const ⦋0⦌ ⦋1⦌ i).op s) 0 := rfl
+
+-- A case with `X` not a point. On `Δ¹ ⋄ Δ¹`, the comparison sends the cylinder edge
+-- `(ι, ι, ι)` to the edge `{0, 3}` of `Δ¹ ⋆ Δ¹ ≅ Δ³`. Its source is vertex `0` of the copy of
+-- `X`, where `t = 0`, and its target is vertex `1` of the copy of `Y`, where `t = 1`.
+example : (simplicialJoinStdIso.{u} 1 1).hom.app (op ⦋1⦌)
+      ((fatJoinCylinderComparison (Δ[1] : SSet.{u}) Δ[1]).app (op ⦋1⦌)
+        ((edge01, edge01), edge01)) =
+    stdSimplex.edge 3 0 3 (by decide) := by
+  apply stdSimplex.ext
+  intro i
+  rw [stdSimplex_three_vertex, ← NatTrans.naturality_apply]
+  fin_cases i
+  · rw [fatJoinCylinderComparison_vertex_of_eq_zero _ _ _ _ rfl]
+    have h := ConcreteCategory.congr_hom
+      (NatTrans.congr_app (simplicialJoinStdIso_inl.{u} 1 1) (op ⦋0⦌))
+      ((Δ[1] : SSet.{u}).map (SimplexCategory.const ⦋0⦌ ⦋1⦌ 0).op edge01)
+    rw [NatTrans.comp_app, ConcreteCategory.comp_apply] at h
+    exact (congrArg (fun s ↦ s 0) h).trans rfl
+  · rw [fatJoinCylinderComparison_vertex_of_eq_one _ _ _ _ rfl]
+    have h := ConcreteCategory.congr_hom
+      (NatTrans.congr_app (simplicialJoinStdIso_inr.{u} 1 1) (op ⦋0⦌))
+      ((Δ[1] : SSet.{u}).map (SimplexCategory.const ⦋0⦌ ⦋1⦌ 1).op edge01)
+    rw [NatTrans.comp_app, ConcreteCategory.comp_apply] at h
+    exact (congrArg (fun s ↦ s 0) h).trans rfl
+
+-- The cylinder comparison lies over `Δ¹`.
+example (X Y : SSet.{u}) :
+    fatJoinCylinderComparison X Y ≫
+        simplicialJoinBifunctor.map
+          (stdSimplex.isTerminalObj₀.from X ×ₘ stdSimplex.isTerminalObj₀.from Y) ≫
+        (LeanFormalizations.Quasicategories.simplicialJoinStdIso 0 0).hom =
+      snd _ _ :=
+  fatJoinCylinderComparison_comp_projection X Y
+
 -- The three-piece universal property: a map out of `X ⋄ Y` is its three restrictions.
 example {X Y Z : SSet.{u}} (φ : fatJoin X Y ⟶ Z) :
     fatJoin.desc (fatJoinInl X Y ≫ φ) (fatJoinCylinder X Y ≫ φ) (fatJoinInr X Y ≫ φ)
@@ -101,6 +143,11 @@ example (T : SSet.{u}) :
 
 example : categoricalEquivalences (fatJoinComparison (Δ[0] : SSet.{u}) Δ[1]) :=
   categoricalEquivalences_fatJoinComparison_point _
+
+-- The point case has no hypotheses, so it also holds in the sense of Definition 1.1.5.14.
+example (T : SSet.{u}) : SimplicialMap.IsCategoricalEquivalence (fatJoinComparison Δ[0] T) :=
+  SimplicialMap.IsCategoricalEquivalence.of_categoricalEquivalences _
+    (categoricalEquivalences_fatJoinComparison_point T)
 
 -- Invariance: the inner horn inclusion `Λ²₁ ⊆ Δ²` is a categorical equivalence, so it induces
 -- one on fat joins with `Δ¹`, on either side.

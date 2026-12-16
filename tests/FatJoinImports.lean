@@ -41,6 +41,29 @@ example {X Y X' Y' X'' Y'' : SSet.{u}} (f : X ⟶ X') (g : Y ⟶ Y') (f' : X' �
     fatJoin.map (f ≫ f') (g ≫ g') = fatJoin.map f g ≫ fatJoin.map f' g' :=
   fatJoin.map_comp f g f' g'
 
+example {X Y : SSet.{u}} {n : ℕ} (x : X _⦋n⦌) (y : Y _⦋n⦌) (t : (Δ[1] : SSet.{u}) _⦋n⦌) :
+    (fatJoinCylinderComparison X Y).app (Opposite.op ⦋n⦌) ((x, y), t) =
+      (LeanFormalizations.Quasicategories.cylinderToJoinBlocks (𝟙 ⦋n⦌) (𝟙 ⦋n⦌) ≫
+        LeanFormalizations.Quasicategories.simplicialJoinBifunctor.map
+          (yonedaEquiv.symm x ×ₘ yonedaEquiv.symm y)).app _ (t, yonedaEquiv (𝟙 Δ[n])) :=
+  fatJoinCylinderComparison_app x y t
+
+example {X Y : SSet.{u}} {n : ℕ} (x : X _⦋n⦌) (y : Y _⦋n⦌) (t : (Δ[1] : SSet.{u}) _⦋n⦌)
+    (i : Fin (n + 1)) (ht : t i = 0) :
+    (simplicialJoin X Y).map (SimplexCategory.const ⦋0⦌ ⦋n⦌ i).op
+        ((fatJoinCylinderComparison X Y).app (Opposite.op ⦋n⦌) ((x, y), t)) =
+      (simplicialJoinInl X Y).app (Opposite.op ⦋0⦌)
+        (X.map (SimplexCategory.const ⦋0⦌ ⦋n⦌ i).op x) :=
+  fatJoinCylinderComparison_vertex_of_eq_zero x y t i ht
+
+example {X Y : SSet.{u}} {n : ℕ} (x : X _⦋n⦌) (y : Y _⦋n⦌) (t : (Δ[1] : SSet.{u}) _⦋n⦌)
+    (i : Fin (n + 1)) (ht : t i = 1) :
+    (simplicialJoin X Y).map (SimplexCategory.const ⦋0⦌ ⦋n⦌ i).op
+        ((fatJoinCylinderComparison X Y).app (Opposite.op ⦋n⦌) ((x, y), t)) =
+      (simplicialJoinInr X Y).app (Opposite.op ⦋0⦌)
+        (Y.map (SimplexCategory.const ⦋0⦌ ⦋n⦌ i).op y) :=
+  fatJoinCylinderComparison_vertex_of_eq_one x y t i ht
+
 example (X Y : SSet.{u}) : fatJoinInl X Y ≫ fatJoinComparison X Y = simplicialJoinInl X Y :=
   fatJoinInl_comparison X Y
 
@@ -68,6 +91,10 @@ end FatJoinImportTests
 #print axioms HigherToposTheory.fatJoin.hom_ext
 #print axioms HigherToposTheory.fatJoin.map_comp
 #print axioms HigherToposTheory.fatJoinComparison_naturality
+#print axioms HigherToposTheory.fatJoinCylinderComparison_app
+#print axioms HigherToposTheory.fatJoinCylinderComparison_vertex_of_eq_zero
+#print axioms HigherToposTheory.fatJoinCylinderComparison_vertex_of_eq_one
+#print axioms HigherToposTheory.fatJoinCylinderComparison_comp_projection
 #print axioms HigherToposTheory.fatJoinPointIso_hom_comp_pointFatJoinComparison
 #print axioms HigherToposTheory.categoricalEquivalences_fatJoinComparison_point
 #print axioms HigherToposTheory.categoricalEquivalences_fatJoin_map

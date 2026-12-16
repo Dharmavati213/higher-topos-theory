@@ -2,10 +2,17 @@
 Copyright (c) 2026 The lean-formalizations contributors.
 SPDX-License-Identifier: Apache-2.0
 
-`fatJoinCylinderComparison` and its simplicial naturality proof are adapted from Keima Akasaka's
-`cylinderToPrefixJoin` in `LeanFormalizations/Quasicategories/PointFatJoinComparison.lean`
-in lean-formalizations at revision 261fbe0d5ea05b761b6a225f94ef5c19ac00d99f. The adaptation
-replaces the point block of the cylinder by a second copy of the simplex.
+The following pieces are adapted from Keima Akasaka's
+`LeanFormalizations/Quasicategories/PointFatJoinComparison.lean` in lean-formalizations at
+revision 261fbe0d5ea05b761b6a225f94ef5c19ac00d99f. The adaptation replaces the point block of
+the cylinder by a second copy of the simplex.
+* `fatJoinCylinderComparison` and its simplicial naturality proof, from `cylinderToPrefixJoin`.
+* `ι₀_fatJoinCylinderComparison` and `ι₁_fatJoinCylinderComparison`, from
+  `leftCylinderEndpoint_zero_cylinderToPrefixJoin` and
+  `leftCylinderEndpoint_one_cylinderToPrefixJoin`.
+* `fatJoinCylinderComparison_naturality`, from `cylinderToPrefixJoin_naturality`.
+* `simplexGenerator_naturality`, a verbatim copy of the private lemma of the same name.
+* `sharedJoin_map_comp`, which mirrors the private `pointJoinMap_comp`.
 See LICENSES/lean-formalizations-Apache-2.0.txt.
 -/
 module
@@ -18,7 +25,8 @@ import HigherToposTheory.Chapter4.RightMappingComparisonConsequences
 import LeanFormalizations.Quasicategories.CategoricalProducts
 import LeanFormalizations.Quasicategories.CategoricalPushoutSpanEquivalences
 import LeanFormalizations.Quasicategories.GeneralFatPointJoinEquivalence
-import all LeanFormalizations.Quasicategories.SimplicialJoinQuasicategory
+import LeanFormalizations.Quasicategories.SimplicialJoinMonomorphisms
+import LeanFormalizations.Quasicategories.SimplicialJoinUnit
 import all LeanFormalizations.Quasicategories.StandardCylinderPointJoin
 
 /-!
@@ -32,8 +40,11 @@ definition.
 
 On the cylinder, `fatJoinComparison X Y : fatJoin X Y ⟶ simplicialJoin X Y` sends an
 `n`-simplex `(x, y, t)` to the join simplex that uses `x` on `t⁻¹(0)` and `y` on `t⁻¹(1)`.
-It is the identity on `X` and on `Y`. For `X = Δ⁰`, `fatJoinPointIso` identifies the fat join
-with the shared `pointFatJoin`, and under this identification the comparison is the shared
+Its value is `fatJoinCylinderComparison_app`, and the vertex description is
+`fatJoinCylinderComparison_vertex_of_eq_zero` and `fatJoinCylinderComparison_vertex_of_eq_one`.
+It lies over `Δ¹` (`fatJoinCylinderComparison_comp_projection`). The comparison is the identity
+on `X` and on `Y`. For `X = Δ⁰`, `fatJoinPointIso` identifies the fat join with the shared
+`pointFatJoin`, and under this identification the comparison is the shared
 `pointFatJoinComparison`. The shared proof of HTT Proposition 4.2.1.2 for a point therefore
 applies (`categoricalEquivalences_fatJoinComparison_point`).
 
@@ -138,7 +149,10 @@ theorem fatJoin.inr_desc : fatJoinInr X Y ≫ fatJoin.desc a c b h₀ h₁ = b :
 
 end Desc
 
-/-- Maps out of `X ⋄ Y` are determined by their restrictions to the three pieces. -/
+/-- Maps out of `X ⋄ Y` are determined by their restrictions to the three pieces.
+
+Since `fatJoin` is an `abbrev`, the `ext` tactic picks `pushout.hom_ext` and produces nested
+pushout goals. Apply `fatJoin.hom_ext` explicitly instead. -/
 theorem fatJoin.hom_ext {Z : SSet.{u}} {φ ψ : fatJoin X Y ⟶ Z}
     (hl : fatJoinInl X Y ≫ φ = fatJoinInl X Y ≫ ψ)
     (hc : fatJoinCylinder X Y ≫ φ = fatJoinCylinder X Y ≫ ψ)
@@ -234,10 +248,6 @@ private theorem simplexGenerator_naturality {n m : ℕ} (f : ⦋m⦌ ⟶ ⦋n⦌
       (SSet.stdSimplex.map f).app _ (SSet.yonedaEquiv (𝟙 (Δ[m] : SSet.{u}))) := by
   rw [SSet.yonedaEquiv_naturality, Category.comp_id, ← SSet.yonedaEquiv_comp, Category.id_comp]
 
-private theorem yonedaEquiv_symm_app_generator {X : SSet.{u}} {n : ℕ} (x : X _⦋n⦌) :
-    (SSet.yonedaEquiv.symm x).app _ (SSet.yonedaEquiv (𝟙 (Δ[n] : SSet.{u}))) = x := by
-  rw [← SSet.yonedaEquiv_comp, Category.id_comp, Equiv.apply_symm_apply]
-
 /-- The value of the cylinder comparison on an `n`-simplex `(x, y, t)`. -/
 private abbrev cylinderComparisonValue (X Y : SSet.{u}) (n : ℕ) (x : X _⦋n⦌) (y : Y _⦋n⦌)
     (t : (Δ[1] : SSet.{u}) _⦋n⦌) :
@@ -285,6 +295,17 @@ def fatJoinCylinderComparison (X Y : SSet.{u}) : (X ⊗ Y) ⊗ Δ[1] ⟶ simplic
     rw [ConcreteCategory.comp_apply, ConcreteCategory.comp_apply] at hn
     exact hn
 
+/-- The value of the cylinder comparison on an `n`-simplex `(x, y, t)`: the block map
+`Δ¹ × Δⁿ ⟶ Δⁿ ⋆ Δⁿ` at `(t, ι)`, followed by the join of the maps `Δⁿ ⟶ X` and `Δⁿ ⟶ Y` that
+classify `x` and `y`. -/
+theorem fatJoinCylinderComparison_app {X Y : SSet.{u}} {n : ℕ} (x : X _⦋n⦌) (y : Y _⦋n⦌)
+    (t : (Δ[1] : SSet.{u}) _⦋n⦌) :
+    (fatJoinCylinderComparison X Y).app (op ⦋n⦌) ((x, y), t) =
+      (cylinderToJoinBlocks (𝟙 ⦋n⦌) (𝟙 ⦋n⦌) ≫
+        (sharedJoin).map (SSet.yonedaEquiv.symm x ×ₘ SSet.yonedaEquiv.symm y)).app _
+          (t, SSet.yonedaEquiv (𝟙 (Δ[n] : SSet.{u}))) := by
+  rfl
+
 variable (X Y : SSet.{u})
 
 /-- On the lower end, the cylinder comparison is the left join inclusion. -/
@@ -305,7 +326,7 @@ theorem ι₀_fatJoinCylinderComparison :
   have he := ConcreteCategory.congr_hom (NatTrans.congr_app h (op ⦋n⦌)) top
   change _ = (LeanFormalizations.Quasicategories.simplicialJoinInl X Y).app _
     ((SSet.yonedaEquiv.symm x).app _ top) at he
-  rw [yonedaEquiv_symm_app_generator] at he
+  rw [SSet.yonedaEquiv_symm_app_id] at he
   exact he
 
 /-- On the upper end, the cylinder comparison is the right join inclusion. -/
@@ -326,11 +347,53 @@ theorem ι₁_fatJoinCylinderComparison :
   have he := ConcreteCategory.congr_hom (NatTrans.congr_app h (op ⦋n⦌)) top
   change _ = (LeanFormalizations.Quasicategories.simplicialJoinInr X Y).app _
     ((SSet.yonedaEquiv.symm y).app _ top) at he
-  rw [yonedaEquiv_symm_app_generator] at he
+  rw [SSet.yonedaEquiv_symm_app_id] at he
   exact he
 
-variable {X Y} in
+variable {X Y}
+
+/-- **Vertices of the cylinder comparison, lower side.** If `t(i) = 0`, the comparison sends
+vertex `i` of an `n`-simplex `(x, y, t)` to vertex `i` of `x`, in the left factor of the join. -/
+theorem fatJoinCylinderComparison_vertex_of_eq_zero {n : ℕ} (x : X _⦋n⦌) (y : Y _⦋n⦌)
+    (t : (Δ[1] : SSet.{u}) _⦋n⦌) (i : Fin (n + 1)) (ht : t i = 0) :
+    (simplicialJoin X Y).map (SimplexCategory.const ⦋0⦌ ⦋n⦌ i).op
+        ((fatJoinCylinderComparison X Y).app (op ⦋n⦌) ((x, y), t)) =
+      (simplicialJoinInl X Y).app (op ⦋0⦌) (X.map (SimplexCategory.const ⦋0⦌ ⦋n⦌ i).op x) := by
+  let v := (SimplexCategory.const ⦋0⦌ ⦋n⦌ i).op
+  let a : ((X ⊗ Y) ⊗ Δ[1]) _⦋n⦌ := ((x, y), t)
+  let p : (X ⊗ Y) _⦋0⦌ := (X.map v x, Y.map v y)
+  have h₁ := NatTrans.naturality_apply (fatJoinCylinderComparison X Y) v a
+  have h₂ := ConcreteCategory.congr_hom
+    (NatTrans.congr_app (ι₀_fatJoinCylinderComparison X Y) (op ⦋0⦌)) p
+  have hv : ((X ⊗ Y) ⊗ Δ[1]).map v a = (SSet.ι₀ : X ⊗ Y ⟶ _).app (op ⦋0⦌) p := by
+    refine Prod.ext rfl (SSet.stdSimplex.ext _ _ fun j ↦ ?_)
+    fin_cases j
+    exact ht
+  rw [hv] at h₁
+  exact h₁.symm.trans h₂
+
+/-- **Vertices of the cylinder comparison, upper side.** If `t(i) = 1`, the comparison sends
+vertex `i` of an `n`-simplex `(x, y, t)` to vertex `i` of `y`, in the right factor of the join. -/
+theorem fatJoinCylinderComparison_vertex_of_eq_one {n : ℕ} (x : X _⦋n⦌) (y : Y _⦋n⦌)
+    (t : (Δ[1] : SSet.{u}) _⦋n⦌) (i : Fin (n + 1)) (ht : t i = 1) :
+    (simplicialJoin X Y).map (SimplexCategory.const ⦋0⦌ ⦋n⦌ i).op
+        ((fatJoinCylinderComparison X Y).app (op ⦋n⦌) ((x, y), t)) =
+      (simplicialJoinInr X Y).app (op ⦋0⦌) (Y.map (SimplexCategory.const ⦋0⦌ ⦋n⦌ i).op y) := by
+  let v := (SimplexCategory.const ⦋0⦌ ⦋n⦌ i).op
+  let a : ((X ⊗ Y) ⊗ Δ[1]) _⦋n⦌ := ((x, y), t)
+  let p : (X ⊗ Y) _⦋0⦌ := (X.map v x, Y.map v y)
+  have h₁ := NatTrans.naturality_apply (fatJoinCylinderComparison X Y) v a
+  have h₂ := ConcreteCategory.congr_hom
+    (NatTrans.congr_app (ι₁_fatJoinCylinderComparison X Y) (op ⦋0⦌)) p
+  have hv : ((X ⊗ Y) ⊗ Δ[1]).map v a = (SSet.ι₁ : X ⊗ Y ⟶ _).app (op ⦋0⦌) p := by
+    refine Prod.ext rfl (SSet.stdSimplex.ext _ _ fun j ↦ ?_)
+    fin_cases j
+    exact ht
+  rw [hv] at h₁
+  exact h₁.symm.trans h₂
+
 /-- The cylinder comparison is natural in both factors. -/
+@[reassoc]
 theorem fatJoinCylinderComparison_naturality {X' Y' : SSet.{u}} (f : X ⟶ X') (g : Y ⟶ Y') :
     ((f ⊗ₘ g) ▷ Δ[1]) ≫ fatJoinCylinderComparison X' Y' =
       fatJoinCylinderComparison X Y ≫ simplicialJoinBifunctor.map (f ×ₘ g) := by
@@ -349,6 +412,8 @@ theorem fatJoinCylinderComparison_naturality {X' Y' : SSet.{u}} (f : X ⟶ X') (
       (SSet.yonedaEquiv.symm x ×ₘ SSet.yonedaEquiv.symm y)) ≫ (sharedJoin).map (f ×ₘ g)).app _
       (τ, SSet.yonedaEquiv (𝟙 (Δ[n] : SSet.{u})))
   rw [hx, hy, sharedJoin_map_comp, Category.assoc]
+
+variable (X Y)
 
 /-- **The comparison `X ⋄ Y ⟶ X ⋆ Y`** of HTT §4.2.1: the identity on `X` and on `Y`, and
 `fatJoinCylinderComparison` on the cylinder. -/
@@ -371,6 +436,7 @@ theorem fatJoinInr_comparison : fatJoinInr X Y ≫ fatJoinComparison X Y = simpl
 
 variable {X Y} in
 /-- The comparison `X ⋄ Y ⟶ X ⋆ Y` is natural in both factors. -/
+@[reassoc]
 theorem fatJoinComparison_naturality {X' Y' : SSet.{u}} (f : X ⟶ X') (g : Y ⟶ Y') :
     fatJoin.map f g ≫ fatJoinComparison X' Y' =
       fatJoinComparison X Y ≫ simplicialJoinBifunctor.map (f ×ₘ g) := by
@@ -555,8 +621,33 @@ theorem pointCylinderSwap_cylinderToPrefixJoin :
         (sharedJoin).map (SSet.yonedaEquiv.symm p ×ₘ SSet.yonedaEquiv.symm y)).app _
         (τ, SSet.yonedaEquiv (𝟙 (Δ[n] : SSet.{u}))) :=
     ConcreteCategory.congr_hom (NatTrans.congr_app (hnat.trans hmap) (op ⦋n⦌)) pr
-  rw [yonedaEquiv_symm_app_generator] at he
+  rw [SSet.yonedaEquiv_symm_app_id] at he
   exact he
+
+/-- **The cylinder comparison lies over `Δ¹`.** Followed by the projection
+`X ⋆ Y ⟶ Δ⁰ ⋆ Δ⁰ ≅ Δ¹`, it is the projection of the cylinder `X × Y × Δ¹` to `Δ¹`. -/
+theorem fatJoinCylinderComparison_comp_projection (X Y : SSet.{u}) :
+    fatJoinCylinderComparison X Y ≫
+        simplicialJoinBifunctor.map
+          (SSet.stdSimplex.isTerminalObj₀.from X ×ₘ SSet.stdSimplex.isTerminalObj₀.from Y) ≫
+        (LeanFormalizations.Quasicategories.simplicialJoinStdIso 0 0).hom =
+      snd _ _ := by
+  let e := (LeanFormalizations.Quasicategories.simplicialJoinStdIso.{u} 0 0).hom
+  let w := (SSet.stdSimplex.isTerminalObj₀.from X ⊗ₘ SSet.stdSimplex.isTerminalObj₀.from Y) ▷ Δ[1]
+  have h₁ := fatJoinCylinderComparison_naturality (SSet.stdSimplex.isTerminalObj₀.from X)
+    (SSet.stdSimplex.isTerminalObj₀.from Y)
+  have h₂ := pointCylinderSwap_cylinderToPrefixJoin (Δ[0] : SSet.{u})
+  rw [LeanFormalizations.Quasicategories.cylinderToPrefixJoin_stdSimplex] at h₂
+  have h₃ : w ≫ lift (snd _ _) (fst _ _ ≫ snd _ _) ≫ fst (Δ[1] : SSet.{u}) Δ[0] = snd _ _ := by
+    simp [w]
+  calc _ = (w ≫ fatJoinCylinderComparison Δ[0] Δ[0]) ≫ e :=
+        (Category.assoc _ _ _).symm.trans (congrArg (· ≫ e) h₁.symm)
+    _ = w ≫ lift (snd _ _) (fst _ _ ≫ snd _ _) ≫
+          LeanFormalizations.Quasicategories.cylinderToPrefixPointJoin 0 ≫ e :=
+        (congrArg (fun z ↦ (w ≫ z) ≫ e) h₂.symm).trans (by simp only [Category.assoc])
+    _ = _ := by
+      rw [LeanFormalizations.Quasicategories.cylinderToPrefixPointJoin_zero_comp_std]
+      exact h₃
 
 /-- **The comparison at a point.** Under `fatJoinPointIso`, the comparison `Δ⁰ ⋄ T ⟶ Δ⁰ ⋆ T`
 is the shared `pointFatJoinComparison`. -/
@@ -634,8 +725,14 @@ private theorem fatJoinUpperEnd_toCone (X Y : SSet.{u}) :
 /-- The upper end of the cylinder stays a monomorphism after the first gluing. This makes the
 second gluing of HTT Definition 4.2.1.1 a pushout along a monomorphism. -/
 instance mono_fatJoinUpperEnd (X Y : SSet.{u}) : Mono (fatJoinUpperEnd X Y) := by
-  have : Mono (LeanFormalizations.Quasicategories.simplicialJoinInr (Δ[0] : SSet.{u}) Y) :=
-    LeanFormalizations.Quasicategories.mono_inr _ _
+  have : Mono (LeanFormalizations.Quasicategories.simplicialJoinInr (Δ[0] : SSet.{u}) Y) := by
+    let i := initial.to (Δ[0] : SSet.{u})
+    have := LeanFormalizations.Quasicategories.isIso_simplicialJoinInr_initial Y
+    have := LeanFormalizations.Quasicategories.simplicialJoin_map_mono i (𝟙 Y)
+    have h := LeanFormalizations.Quasicategories.simplicialJoinInr_naturality i (𝟙 Y)
+    rw [Category.id_comp] at h
+    rw [← h]
+    infer_instance
   have : Mono (lift (fst X Y)
       (snd X Y ≫ LeanFormalizations.Quasicategories.simplicialJoinInr Δ[0] Y)) := ⟨fun a b h ↦ by
     apply CartesianMonoidalCategory.hom_ext
@@ -657,8 +754,8 @@ theorem categoricalEquivalences_fatJoinLower_map {f : X ⟶ X'} {g : Y ⟶ Y'}
 
 /-- **The remark after HTT Definition 4.2.1.1**, for the shared `SSet.categoricalEquivalences`:
 categorical equivalences `X ⟶ X'` and `Y ⟶ Y'` induce a categorical equivalence
-`X ⋄ Y ⟶ X' ⋄ Y'`. Both gluings are homotopy pushouts by left properness, since the ends of the
-cylinder are monomorphisms. -/
+`X ⋄ Y ⟶ X' ⋄ Y'`. Both gluings are pushouts along monomorphisms, the ends of the cylinder, so
+left properness applies. -/
 theorem categoricalEquivalences_fatJoin_map {f : X ⟶ X'} {g : Y ⟶ Y'}
     (hf : SSet.categoricalEquivalences f) (hg : SSet.categoricalEquivalences g) :
     SSet.categoricalEquivalences (fatJoin.map f g) :=
