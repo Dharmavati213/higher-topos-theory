@@ -8,8 +8,7 @@ The following pieces are adapted from Keima Akasaka's files in lean-formalizatio
   `LeanFormalizations/Quasicategories/UndercategoryRelativeLifting.lean`, through its Book
   adaptation `relativeUndercategory_lift_of_join` in
   `HigherToposTheory/Chapter2/RelativeUndercategoryLifting.lean`.
-* `mono_fatJoinPushoutMap`, from `mono_of_isPushout_join`, and the statement of
-  `fatJoin_range_inf`, from `simplicialJoin_range_inf`, both in
+* `mono_fatJoinPushoutMap`, from `mono_of_isPushout_join` in
   `LeanFormalizations/Quasicategories/SimplicialJoinSubcomplexPushout.lean`.
 See LICENSES/lean-formalizations-Apache-2.0.txt.
 -/
@@ -17,9 +16,11 @@ module
 
 public import HigherToposTheory.Chapter2.UndercategoryLeftFibration
 public import HigherToposTheory.Chapter4.FatJoinGeneral
+public import LeanFormalizations.Quasicategories.PointFatJoinAdjunction
 import all HigherToposTheory.Chapter1.SimplicialOvercategories
-import all HigherToposTheory.Chapter4.FatJoinGeneral
+import HigherToposTheory.Chapter4.RightMappingComparisonConsequences
 import LeanFormalizations.Quasicategories.CategoricalAnodyneRestriction
+import LeanFormalizations.Quasicategories.CategoricalPushoutSpanEquivalences
 import LeanFormalizations.Quasicategories.JoinInnerAnodyneExtensions
 import LeanFormalizations.Quasicategories.SubcomplexRangePushout
 
@@ -36,7 +37,7 @@ preserves colimits (`fatJoinUnderLeft_preservesColimitsOfShape`), so the density
 for `simplicialUndercategory` gives the bijection for every `Y` (`fatUndercategoryHomEquiv`),
 naturally in `Y` (`fatUndercategoryHomEquiv_naturality`). That argument is reused here: the
 private `sliceHomEquiv` of `HigherToposTheory.Chapter1.SimplicialOvercategories` is reached
-through `import all`, as are the normal forms of fat join simplices in `FatJoinGeneral`.
+through `import all`.
 
 The projection `fatUndercategoryProjection p : C^{p/} ⟶ C` restricts an extension to the free
 factor. The comparison `fatUndercategoryComparison p : C_{p/} ⟶ C^{p/}` of Proposition 4.2.1.5
@@ -65,9 +66,18 @@ printed sense lifts against more maps, because the shared test implies HTT Defin
 The printed hypothesis is therefore covered too
 (`isLeftFibration_fatUndercategoryRelativeComparison_of_hasLiftingProperty`).
 
-The printed proof lists the factors of both pushouts in the other order, so that the left
-anodyne map sits in the first factor. Unwinding the universal property above puts it in the
-second factor. That is the case of Lemma 2.1.2.3 stated for left anodyne maps.
+The printed proof lists the factors of both pushouts in the wrong order, with the left anodyne
+map in the first factor (hub issue #2024). Unwinding the universal property above puts it in
+the second factor. That is the case of Lemma 2.1.2.3 stated for left anodyne maps.
+
+## The vertex case
+
+For a vertex `p : Δ⁰ ⟶ C`, `fatUndercategoryPointIso` identifies `C^{p/}` with Keima Akasaka's
+shared `LeanFormalizations.Quasicategories.fixedSourceArrows`, the arrows of `C` with source
+`p`, and the projection with the shared target evaluation
+(`fatUndercategoryPointIso_hom_target`).
+
+## The projection
 
 For `K₀` empty and `S` a point the comparison is the projection, up to isomorphism, and
 `C ⟶ Δ⁰` is a categorical fibration for a quasicategory `C`
@@ -158,6 +168,25 @@ theorem fatUndercategorySimplexEquiv_naturality {K C : SSet.{u}} (p : K ⟶ C)
     {m n : SimplexCategory} (f : m ⟶ n) (x : (fatUndercategory p).obj (op n)) :
     (fatUndercategorySimplexEquiv p m ((fatUndercategory p).map f.op x)).val =
       fatJoin.map (𝟙 K) (SSet.stdSimplex.map f) ≫ (fatUndercategorySimplexEquiv p n x).val := by
+  rfl
+
+/-- The map `K ⋄ Δⁿ ⟶ C` of a simplex is its component under `K`. -/
+@[simp]
+theorem fatUndercategorySimplexEquiv_apply {K C : SSet.{u}} (p : K ⟶ C) (n : SimplexCategory)
+    (x : (fatUndercategory p).obj (op n)) :
+    (fatUndercategorySimplexEquiv p n x).val =
+      Under.Hom.right (f := (fatJoinUnderLeft K).obj (SSet.stdSimplex.obj n)) (g := Under.mk p)
+        x := by
+  rfl
+
+/-- The simplex given by a map `K ⋄ Δⁿ ⟶ C` that restricts to `p` is that map under `K`. -/
+@[simp]
+theorem fatUndercategorySimplexEquiv_symm_apply {K C : SSet.{u}} (p : K ⟶ C)
+    (n : SimplexCategory) (f : { f : fatJoin K (SSet.stdSimplex.obj n) ⟶ C //
+      fatJoinInl K (SSet.stdSimplex.obj n) ≫ f = p }) :
+    (fatUndercategorySimplexEquiv p n).symm f =
+      Under.homMk (U := (fatJoinUnderLeft K).obj (SSet.stdSimplex.obj n)) (V := Under.mk p)
+        f.val f.property := by
   rfl
 
 /-- **The universal property of `C^{p/}`** (HTT §4.2.1, before Proposition 4.2.1.5): maps
@@ -401,60 +430,10 @@ end Lifting
 
 section PushoutMap
 
-/-- The two fat joins of a pair of maps with identities commute. -/
-@[reassoc]
-theorem fatJoin_map_comm {K₀ K A B : SSet.{u}} (i : K₀ ⟶ K) (j : A ⟶ B) :
-    fatJoin.map i (𝟙 A) ≫ fatJoin.map (𝟙 K) j = fatJoin.map (𝟙 K₀) j ≫ fatJoin.map i (𝟙 B) := by
-  rw [← fatJoin.map_comp, ← fatJoin.map_comp, Category.comp_id, Category.id_comp,
-    Category.id_comp, Category.comp_id]
-
-/-- The images of `X ⋄ B` and `A ⋄ Y` in `X ⋄ Y` meet in the image of `A ⋄ B`. -/
-theorem fatJoin_range_inf {A B X Y : SSet.{u}} (k : A ⟶ X) (j : B ⟶ Y) :
-    Subcomplex.range (fatJoin.map k (𝟙 Y)) ⊓ Subcomplex.range (fatJoin.map (𝟙 X) j) =
-      Subcomplex.range (fatJoin.map k j) := by
-  apply le_antisymm
-  · rintro n z ⟨⟨a, rfl⟩, ⟨b, hb⟩⟩
-    have h := congrArg (code X Y n) hb
-    rw [code_map, code_map] at h
-    obtain ⟨ca, hca⟩ : ∃ ca, code A Y n a = ca := ⟨_, rfl⟩
-    obtain ⟨cb, hcb⟩ : ∃ cb, code X B n b = cb := ⟨_, rfl⟩
-    have ha := decode_code a
-    rw [hca] at ha h
-    rw [hcb] at h
-    subst ha
-    rcases ca with x | y | c
-    · exact ⟨(fatJoinInl A B).app n x, (app_apply_of_eq (fatJoin.inl_map k j) x).trans
-        (app_apply_of_eq (fatJoin.inl_map k (𝟙 Y)) x).symm⟩
-    · rcases cb with x' | y' | c'
-      · cases h
-      · have hy : (𝟙 Y : Y ⟶ Y).app n y = j.app n y' := by
-          simpa only [Sum.map_inr, Sum.map_inl, Sum.inr.injEq, Sum.inl.injEq] using h.symm
-        exact ⟨(fatJoinInr A B).app n y', (app_apply_of_eq (fatJoin.inr_map k j) y').trans
-          (hy ▸ (app_apply_of_eq (fatJoin.inr_map k (𝟙 Y)) y).symm)⟩
-      · cases h
-    · rcases cb with x' | y' | c'
-      · cases h
-      · cases h
-      · have hc : ((k ⊗ₘ 𝟙 Y) ▷ Δ[1]).app n c = ((𝟙 X ⊗ₘ j) ▷ Δ[1]).app n c' := by
-          simpa only [Sum.map_inr, Sum.inr.injEq] using h.symm
-        refine ⟨(fatJoinCylinder A B).app n ((c.1.1, c'.1.2), c.2),
-          (app_apply_of_eq (fatJoin.cylinder_map k j) _).trans
-            (Eq.trans ?_ (app_apply_of_eq (fatJoin.cylinder_map k (𝟙 Y)) c).symm)⟩
-        have h₂ := congrArg (fun w : ((X ⊗ Y) ⊗ Δ[1] : SSet.{u}).obj n ↦ w.1.2) hc
-        change (fatJoinCylinder X Y).app n ((k.app n c.1.1, j.app n c'.1.2), c.2) =
-          (fatJoinCylinder X Y).app n ((k.app n c.1.1, (𝟙 Y : Y ⟶ Y).app n c.1.2), c.2)
-        rw [show (𝟙 Y : Y ⟶ Y).app n c.1.2 = j.app n c'.1.2 from h₂]
-  · rintro n z ⟨w, rfl⟩
-    refine ⟨⟨(fatJoin.map (𝟙 A) j).app n w, ?_⟩, ⟨(fatJoin.map k (𝟙 B)).app n w, ?_⟩⟩
-    · exact app_apply_of_eq (show fatJoin.map (𝟙 A) j ≫ fatJoin.map k (𝟙 Y) =
-        𝟙 _ ≫ fatJoin.map k j by rw [← fatJoin.map_comp]; simp) w
-    · exact app_apply_of_eq (show fatJoin.map k (𝟙 B) ≫ fatJoin.map (𝟙 X) j =
-        𝟙 _ ≫ fatJoin.map k j by rw [← fatJoin.map_comp]; simp) w
-
 /-- The map `(K ⋄ A) ⨿_{K₀ ⋄ A} (K₀ ⋄ B) ⟶ K ⋄ B` in the proof of HTT Proposition 4.2.1.6. -/
 abbrev fatJoinPushoutMap {K₀ K A B : SSet.{u}} (i : K₀ ⟶ K) (j : A ⟶ B) :
     pushout (fatJoin.map i (𝟙 A)) (fatJoin.map (𝟙 K₀) j) ⟶ fatJoin K B :=
-  pushout.desc (fatJoin.map (𝟙 K) j) (fatJoin.map i (𝟙 B)) (fatJoin_map_comm i j)
+  pushout.desc (fatJoin.map (𝟙 K) j) (fatJoin.map i (𝟙 B)) (fatJoin.map_comm i j)
 
 /-- For monomorphisms `i` and `j`, the map out of the fat joined pushout is a monomorphism. -/
 instance mono_fatJoinPushoutMap {K₀ K A B : SSet.{u}} (i : K₀ ⟶ K) [Mono i] (j : A ⟶ B)
@@ -468,7 +447,7 @@ instance mono_fatJoinPushoutMap {K₀ K A B : SSet.{u}} (i : K₀ ⟶ K) [Mono i
     simp only [f, a, ← fatJoin.map_comp, Category.comp_id, Category.id_comp]
   have : Mono (f ≫ a) := by rw [hfa]; infer_instance
   have hp : IsPushout f g (W.lift a le_sup_left) (W.lift b le_sup_right) :=
-    Subcomplex.isPushout_of_range_sup_inf ⟨fatJoin_map_comm i j⟩ rfl (by
+    Subcomplex.isPushout_of_range_sup_inf ⟨fatJoin.map_comm i j⟩ rfl (by
       rw [hfa, inf_comm]
       exact fatJoin_range_inf i j)
   let e := (IsPushout.of_hasPushout f g).isoIsPushout _ _ hp
@@ -545,7 +524,6 @@ theorem isLeftFibration_fatUndercategoryRelativeComparison_of_hasLiftingProperty
   isLeftFibration_fatUndercategoryRelativeComparison i p q fun _ _ v hv ↦
     have : Mono v := hv.1
     hq v (SimplicialMap.IsCategoricalEquivalence.of_categoricalEquivalences v hv.2)
-
 
 /-- With an initial diagram shape, the projection `C^{p/} ⟶ C` is an isomorphism. -/
 theorem isIso_fatUndercategoryProjection_of_isInitial {K C : SSet.{u}} (hK : IsInitial K)
@@ -626,6 +604,85 @@ theorem quasicategory_fatUndercategory {K C : SSet.{u}} [C.Quasicategory] (p : K
   exact SSet.quasicategory_of_innerFibration (fatUndercategoryProjection p)
 
 end Fibration
+
+section Point
+
+open LeanFormalizations.Quasicategories (fixedSourceArrows fixedSourceArrowsTarget
+  fixedSourceArrowsHomEquiv_target pointFatJoinPoint pointFatJoinMap pointFatJoinUnderLeft
+  pointFatJoinUnderAdjunction pointFatJoinUnderAdjunction_homEquiv
+  pointFatJoinUnderHomEquiv_onCylinder leftCylinderEndpoint)
+
+variable {C : SSet.{u}} (p : (Δ[0] : SSet.{u}) ⟶ C)
+
+/-- Fat join extensions of a vertex are maps under the shared fat point join. -/
+private def pointExtensionEquiv (Y : SSet.{u}) :
+    { f : fatJoin Δ[0] Y ⟶ C // fatJoinInl Δ[0] Y ≫ f = p } ≃
+      (pointFatJoinUnderLeft.obj Y ⟶ Under.mk p) where
+  toFun f := Under.homMk ((fatJoinPointIso Y).inv ≫ f.val) (by
+    change pointFatJoinPoint Y ≫ (fatJoinPointIso Y).inv ≫ f.val = p
+    rw [← fatJoinInl_fatJoinPointIso_hom, Category.assoc, Iso.hom_inv_id_assoc]
+    exact f.property)
+  invFun g := ⟨(fatJoinPointIso Y).hom ≫ g.right, by
+    rw [fatJoinInl_fatJoinPointIso_hom_assoc]
+    exact Under.w g⟩
+  left_inv f := Subtype.ext (Iso.hom_inv_id_assoc _ _)
+  right_inv g := Under.UnderMorphism.ext (Iso.inv_hom_id_assoc _ _)
+
+/-- For a vertex `p`, maps into `C^{p/}` are maps into Keima Akasaka's shared simplicial set
+`fixedSourceArrows` of arrows with source `p`, through `fatJoinPointIso` and the shared fat point
+join adjunction. -/
+def fatUndercategoryPointHomEquiv (Y : SSet.{u}) :
+    (Y ⟶ fatUndercategory p) ≃ (Y ⟶ fixedSourceArrows (yonedaEquiv p)) :=
+  ((fatUndercategoryHomEquiv p Y).trans (pointExtensionEquiv p Y)).trans
+    (pointFatJoinUnderAdjunction.homEquiv Y (Under.mk p))
+
+/-- The vertex-case equivalence is natural in the test object. -/
+theorem fatUndercategoryPointHomEquiv_naturality {Y Z : SSet.{u}} (f : Y ⟶ Z)
+    (x : Z ⟶ fatUndercategory p) :
+    fatUndercategoryPointHomEquiv p Y (f ≫ x) = f ≫ fatUndercategoryPointHomEquiv p Z x := by
+  have h : pointExtensionEquiv p Y (fatUndercategoryHomEquiv p Y (f ≫ x)) =
+      pointFatJoinUnderLeft.map f ≫ pointExtensionEquiv p Z (fatUndercategoryHomEquiv p Z x) := by
+    apply Under.UnderMorphism.ext
+    change (fatJoinPointIso Y).inv ≫ (fatUndercategoryHomEquiv p Y (f ≫ x)).val =
+      pointFatJoinMap f ≫ (fatJoinPointIso Z).inv ≫ (fatUndercategoryHomEquiv p Z x).val
+    rw [fatUndercategoryHomEquiv_naturality, ← Category.assoc, ← Category.assoc]
+    congr 1
+    rw [Iso.inv_comp_eq, ← Category.assoc, ← fatJoinPointIso_naturality, Category.assoc,
+      Iso.hom_inv_id, Category.comp_id]
+  change pointFatJoinUnderAdjunction.homEquiv Y (Under.mk p) _ = _
+  rw [Equiv.trans_apply, h, Adjunction.homEquiv_naturality_left]
+  rfl
+
+/-- **The vertex case of `C^{p/}`.** For a vertex `p : Δ⁰ ⟶ C`, the fat undercategory is the
+shared simplicial set of arrows with source `p`. -/
+def fatUndercategoryPointIso : fatUndercategory p ≅ fixedSourceArrows (yonedaEquiv p) :=
+  Yoneda.fullyFaithful.preimageIso
+    (NatIso.ofComponents (fun Y ↦ (fatUndercategoryPointHomEquiv p Y.unop).toIso) (fun g ↦ by
+      ext x
+      exact fatUndercategoryPointHomEquiv_naturality p g.unop x))
+
+/-- On a probe, the vertex-case isomorphism is the vertex-case equivalence. -/
+theorem comp_fatUndercategoryPointIso_hom {Y : SSet.{u}} (f : Y ⟶ fatUndercategory p) :
+    f ≫ (fatUndercategoryPointIso p).hom = fatUndercategoryPointHomEquiv p Y f := by
+  change f ≫ fatUndercategoryPointHomEquiv p _ (𝟙 _) = _
+  rw [← fatUndercategoryPointHomEquiv_naturality, Category.comp_id]
+
+/-- Under the vertex-case isomorphism, the projection to `C` is the shared target evaluation. -/
+@[reassoc (attr := simp)]
+theorem fatUndercategoryPointIso_hom_target :
+    (fatUndercategoryPointIso p).hom ≫ fixedSourceArrowsTarget (yonedaEquiv p) =
+      fatUndercategoryProjection p := by
+  change fatUndercategoryPointHomEquiv p _ (𝟙 _) ≫ _ = _
+  rw [← fixedSourceArrowsHomEquiv_target, fatUndercategoryPointHomEquiv, Equiv.trans_apply,
+    pointFatJoinUnderAdjunction_homEquiv]
+  refine (congrArg (leftCylinderEndpoint 1 _ ≫ ·)
+    (pointFatJoinUnderHomEquiv_onCylinder (X := Under.mk p) _)).trans ?_
+  rw [← fatJoinInr_fatJoinPointIso_hom_assoc]
+  change fatJoinInr _ _ ≫ (fatJoinPointIso _).hom ≫ (fatJoinPointIso _).inv ≫ _ = _
+  rw [Iso.hom_inv_id_assoc, ← Category.id_comp (fatUndercategoryProjection p),
+    fatUndercategoryProjection_homEquiv]
+
+end Point
 
 end
 

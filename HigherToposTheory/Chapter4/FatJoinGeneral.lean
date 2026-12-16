@@ -12,6 +12,9 @@ a point by an arbitrary natural transformation `η : F ⟶ G`.
 * The comparison of `η` with the map of pushouts in `categoricalEquivalences_app_of_isPushout`,
   from `categoricalEquivalences_pointFatJoinComparison_of_isPushout` in
   `LeanFormalizations/Quasicategories/PointFatJoinAttachment.lean`.
+The statement of `fatJoin_range_inf` follows `simplicialJoin_range_inf` in
+`LeanFormalizations/Quasicategories/SimplicialJoinSubcomplexPushout.lean` at the same revision,
+with the fat join in place of the join. Its proof uses the normal forms of this file.
 See LICENSES/lean-formalizations-Apache-2.0.txt.
 -/
 module
@@ -62,7 +65,9 @@ Both `X ↦ X ⋄ Y` and `Y ↦ X ⋄ Y` preserve connected colimits
 the cylinder `X × Y × Δ¹` and the glued ends do, and the fixed factor is a constant diagram.
 `fatJoin.map f g` is a monomorphism when `f` and `g` are (`mono_fatJoin_map`). The proof sorts
 the simplices of `X ⋄ Y` into normal forms: a simplex of `X`, a simplex of `Y`, or a cylinder
-simplex whose time coordinate is not constant. With an initial factor the comparison is an
+simplex whose time coordinate is not constant. The same normal forms show that the images of
+`fatJoin.map k (𝟙 Y)` and `fatJoin.map (𝟙 X) j` meet in the image of `fatJoin.map k j`
+(`fatJoin_range_inf`). With an initial factor the comparison is an
 isomorphism (`isIso_fatJoinComparison_of_isInitial_left`,
 `isIso_fatJoinComparison_of_isInitial_right`). The joins satisfy the same hypotheses by the
 shared library.
@@ -497,6 +502,49 @@ instance mono_fatJoin_map (f : X ⟶ X') (g : Y ⟶ Y') [Mono f] [Mono g] :
   have h' := congrArg (code X' Y' n) h
   rw [code_map, code_map] at h'
   rw [← decode_code p, ← decode_code q, hf.sumMap (hg.sumMap hc) h']
+
+/-- The images of `A ⋄ Y` and `X ⋄ B` in `X ⋄ Y` meet in the image of `A ⋄ B`. -/
+theorem fatJoin_range_inf {A B X Y : SSet.{u}} (k : A ⟶ X) (j : B ⟶ Y) :
+    Subcomplex.range (fatJoin.map k (𝟙 Y)) ⊓ Subcomplex.range (fatJoin.map (𝟙 X) j) =
+      Subcomplex.range (fatJoin.map k j) := by
+  apply le_antisymm
+  · rintro n z ⟨⟨a, rfl⟩, ⟨b, hb⟩⟩
+    have h := congrArg (code X Y n) hb
+    rw [code_map, code_map] at h
+    obtain ⟨ca, hca⟩ : ∃ ca, code A Y n a = ca := ⟨_, rfl⟩
+    obtain ⟨cb, hcb⟩ : ∃ cb, code X B n b = cb := ⟨_, rfl⟩
+    have ha := decode_code a
+    rw [hca] at ha h
+    rw [hcb] at h
+    subst ha
+    rcases ca with x | y | c
+    · exact ⟨(fatJoinInl A B).app n x, (app_apply_of_eq (fatJoin.inl_map k j) x).trans
+        (app_apply_of_eq (fatJoin.inl_map k (𝟙 Y)) x).symm⟩
+    · rcases cb with x' | y' | c'
+      · cases h
+      · have hy : (𝟙 Y : Y ⟶ Y).app n y = j.app n y' := by
+          simpa only [Sum.map_inr, Sum.map_inl, Sum.inr.injEq, Sum.inl.injEq] using h.symm
+        exact ⟨(fatJoinInr A B).app n y', (app_apply_of_eq (fatJoin.inr_map k j) y').trans
+          (hy ▸ (app_apply_of_eq (fatJoin.inr_map k (𝟙 Y)) y).symm)⟩
+      · cases h
+    · rcases cb with x' | y' | c'
+      · cases h
+      · cases h
+      · have hc : ((k ⊗ₘ 𝟙 Y) ▷ Δ[1]).app n c = ((𝟙 X ⊗ₘ j) ▷ Δ[1]).app n c' := by
+          simpa only [Sum.map_inr, Sum.inr.injEq] using h.symm
+        refine ⟨(fatJoinCylinder A B).app n ((c.1.1, c'.1.2), c.2),
+          (app_apply_of_eq (fatJoin.cylinder_map k j) _).trans
+            (Eq.trans ?_ (app_apply_of_eq (fatJoin.cylinder_map k (𝟙 Y)) c).symm)⟩
+        have h₂ := congrArg (fun w : ((X ⊗ Y) ⊗ Δ[1] : SSet.{u}).obj n ↦ w.1.2) hc
+        change (fatJoinCylinder X Y).app n ((k.app n c.1.1, j.app n c'.1.2), c.2) =
+          (fatJoinCylinder X Y).app n ((k.app n c.1.1, (𝟙 Y : Y ⟶ Y).app n c.1.2), c.2)
+        rw [show (𝟙 Y : Y ⟶ Y).app n c.1.2 = j.app n c'.1.2 from h₂]
+  · rintro n z ⟨w, rfl⟩
+    refine ⟨⟨(fatJoin.map (𝟙 A) j).app n w, ?_⟩, ⟨(fatJoin.map k (𝟙 B)).app n w, ?_⟩⟩
+    · exact app_apply_of_eq (show fatJoin.map (𝟙 A) j ≫ fatJoin.map k (𝟙 Y) =
+        𝟙 _ ≫ fatJoin.map k j by rw [← fatJoin.map_comp]; simp) w
+    · exact app_apply_of_eq (show fatJoin.map k (𝟙 B) ≫ fatJoin.map (𝟙 X) j =
+        𝟙 _ ≫ fatJoin.map k j by rw [← fatJoin.map_comp]; simp) w
 
 end Mono
 
