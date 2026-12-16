@@ -5,13 +5,12 @@ SPDX-License-Identifier: Apache-2.0
 The proof generalizes Keima Akasaka's vertex case
 `LeanFormalizations.Quasicategories.categoricalEquivalences_pointUndercategoryToFixedSourceArrows`
 in `LeanFormalizations/Quasicategories/PointUndercategoryEquivalence.lean` at revision
-261fbe0d5ea05b761b6a225f94ef5c19ac00d99f from a vertex to an arbitrary diagram. Adapted pieces:
-* `exists_extension_relative`, from `extends_across_categoricalEquivalence_relative`;
-* `coherentEnd`, `attachEnds`, `const_coherent_ends_ne` and `mono_attachEnds`, from the private
-  declarations of the same names;
-* `exists_coherentCylinder_lift`, from `compare_coherent_cylinders`;
-* `exists_coherentCylinder_to_comparison`, from `approximate_fat_test`;
-* `mono_simplicialJoinInl`, from the private `mono_inl` of Keima Akasaka's
+261fbe0d5ea05b761b6a225f94ef5c19ac00d99f from a vertex to an arbitrary diagram.
+* Adapted: `exists_coherentCylinder_lift` from `compare_coherent_cylinders`, and
+  `exists_coherentCylinder_to_comparison` from `approximate_fat_test`.
+* Imported through `import all` and used unchanged: the private helpers
+  `extends_across_categoricalEquivalence_relative`, `coherentEnd`, `attachEnds` and
+  `mono_attachEnds` of that file, and the private `mono_inl` of Keima Akasaka's
   `LeanFormalizations/Quasicategories/SimplicialJoinQuasicategory.lean` at the same revision.
 See LICENSES/lean-formalizations-Apache-2.0.txt.
 -/
@@ -21,13 +20,8 @@ public import HigherToposTheory.Chapter2.InitialFinalObjects
 public import HigherToposTheory.Chapter4.FatUndercategory
 import HigherToposTheory.Chapter2.HFinalInvariance
 import HigherToposTheory.Chapter4.RightMappingComparisonConsequences
-import LeanFormalizations.Quasicategories.BoundaryFactorization
-import LeanFormalizations.Quasicategories.CategoricalAnodyneRestriction
-import LeanFormalizations.Quasicategories.CategoricalEquivalenceCoproducts
-import LeanFormalizations.Quasicategories.CategoricalGluing
-import LeanFormalizations.Quasicategories.CategoricalInverses
-import LeanFormalizations.Quasicategories.EquivalenceCoreCategoricalEquivalence
-import Mathlib.CategoryTheory.Limits.Types.Coproducts
+import all LeanFormalizations.Quasicategories.PointUndercategoryEquivalence
+import all LeanFormalizations.Quasicategories.SimplicialJoinQuasicategory
 
 /-!
 # The two undercategories are equivalent
@@ -49,8 +43,9 @@ on `T ⊗ J`, where `J` is the coherent isomorphism. The universal properties tu
 * Injectivity (`exists_coherentCylinder_lift`): an isomorphism `K ⋄ (T ⊗ J) ⟶ C` between the
   images of two maps `K ⋆ T ⟶ C` is glued, along `K ⋄ (T ⨿ T)`, to the two maps joined on
   `K ⋆ (T ⨿ T)`. The gluing maps to `K ⋆ (T ⊗ J)` by a categorical equivalence, and its part
-  `K ⋆ (T ⨿ T)` maps by a monomorphism. Extending relative to that part
-  (`exists_extension_relative`) gives an isomorphism between the two maps into `C_{p/}`.
+  `K ⋆ (T ⨿ T)` maps by a monomorphism. Extending relative to that part (Keima Akasaka's
+  `extends_across_categoricalEquivalence_relative`) gives an isomorphism between the two maps
+  into `C_{p/}`.
 * Surjectivity (`exists_coherentCylinder_to_comparison`): the comparison `K ⋄ T ⟶ K ⋆ T` is
   not a monomorphism in general, so factor it as a monomorphism followed by a trivial
   fibration. Extend the given map `K ⋄ T ⟶ C` along the monomorphism, and choose a section of
@@ -79,7 +74,8 @@ public section
 open CategoryTheory Limits MonoidalCategory MorphismProperty Opposite SSet
 open CartesianMonoidalCategory (lift fst)
 open LeanFormalizations.Quasicategories (extends_of_mono_categoricalEquivalence
-  exists_coherentCylinder_of_functionSpaceIsoClass_eq functionSpaceIsoClass_eq_of_coherentCylinder)
+  exists_coherentCylinder_of_functionSpaceIsoClass_eq functionSpaceIsoClass_eq_of_coherentCylinder
+  extends_across_categoricalEquivalence_relative coherentEnd attachEnds mono_attachEnds mono_inl)
 open scoped Simplicial CategoryTheory.Prod
 
 universe u
@@ -87,88 +83,6 @@ universe u
 namespace HigherToposTheory
 
 noncomputable section
-
-/-- Extension along a categorical equivalence `f : A ⟶ B` relative to `l : L ⟶ A`, where `l ≫ f`
-is a monomorphism: some map `B ⟶ Q` into a quasicategory agrees on `L` with a given `A ⟶ Q`. -/
-private theorem exists_extension_relative {L A B Q : SSet.{u}} [Q.Quasicategory] (f : A ⟶ B)
-    (l : L ⟶ A) [Mono (l ≫ f)] (hf : categoricalEquivalences f) (a : A ⟶ Q) :
-    ∃ b : B ⟶ Q, (l ≫ f) ≫ b = l ≫ a := by
-  let d := factorizationData (monomorphisms SSet.{u}) (monomorphisms SSet.{u}).rlp f
-  let : Mono d.i := d.hi
-  have hi : categoricalEquivalences d.i := by
-    apply categoricalEquivalences.of_postcomp _ d.p
-      (categoricalEquivalence_of_rlp_monomorphisms d.hp)
-    rw [d.fac]
-    exact hf
-  obtain ⟨c, hc⟩ := extends_of_mono_categoricalEquivalence d.i hi a
-  have sq : CommSq (l ≫ d.i) (l ≫ f) d.p (𝟙 B) :=
-    ⟨by rw [Category.assoc, d.fac, Category.comp_id]⟩
-  let := d.hp (l ≫ f) (monomorphisms.infer_property _)
-  exact ⟨sq.lift ≫ c, by rw [← Category.assoc, sq.fac_left, Category.assoc, hc]⟩
-
-/-- The inclusion of the left factor of a join is a monomorphism. -/
-private theorem mono_simplicialJoinInl (K T : SSet.{u}) : Mono (simplicialJoinInl K T) := by
-  let i := initial.to T
-  have : IsIso (simplicialJoinInl K (⊥_ SSet.{u})) :=
-    LeanFormalizations.Quasicategories.isIso_simplicialJoinInl_initial K
-  have : Mono (simplicialJoinBifunctor.map (𝟙 K ×ₘ i)) := simplicialJoin_map_mono (𝟙 K) i
-  have h := simplicialJoinInl_naturality (𝟙 K) i
-  rw [Category.id_comp] at h
-  rw [← h]
-  infer_instance
-
-/-- The end of the coherent cylinder at `x₀` (for `false`) or `x₁` (for `true`). -/
-private abbrev coherentEnd (T : SSet.{u}) (b : Bool) : T ⟶ T ⊗ coherentIso.{u} :=
-  lift (𝟙 T) (SSet.const (if b then coherentIso.x₁ else coherentIso.x₀))
-
-/-- Both ends of the coherent cylinder. -/
-private abbrev attachEnds (T : SSet.{u}) : T ⨿ T ⟶ T ⊗ coherentIso.{u} :=
-  coprod.desc (coherentEnd T false) (coherentEnd T true)
-
-/-- The two constant ends of the coherent cylinder never meet. -/
-private theorem const_coherent_ends_ne {T : SSet.{u}} (d : SimplexCategoryᵒᵖ) (a b : T.obj d) :
-    (SSet.const coherentIso.x₀).app d a ≠ (SSet.const coherentIso.x₁).app d b := by
-  intro h
-  let v : d ⟶ op ⦋0⦌ := (SimplexCategory.const ⦋0⦌ d.unop 0).op
-  have h₀ := ConcreteCategory.congr_hom ((SSet.const (X := T) coherentIso.x₀).naturality v) a
-  have h₁ := ConcreteCategory.congr_hom ((SSet.const (X := T) coherentIso.x₁).naturality v) b
-  have hv := h₀.trans ((congrArg (coherentIso.map v) h).trans h₁.symm)
-  have hvertex : coherentIso.x₀.{u} = coherentIso.x₁ := by
-    simpa [SSet.const] using hv
-  exact Bool.false_ne_true (congrArg (fun z : coherentIso.{u} _⦋0⦌ ↦
-    WalkingIso.equivBool (z.obj 0)) hvertex)
-
-/-- The two ends of the coherent cylinder form a monomorphism out of `T ⨿ T`. -/
-private theorem mono_attachEnds (T : SSet.{u}) : Mono (attachEnds T) := by
-  apply (NatTrans.mono_iff_mono_app _).2
-  intro d
-  apply (mono_iff_injective _).2
-  let V := (evaluation _ (Type u)).obj d
-  let c := mapIsColimitOfPreservesOfIsColimit V _ _ (coprodIsCoprod T T)
-  obtain ⟨-, -, hc⟩ := (Types.binaryCofan_isColimit_iff _).1 ⟨c⟩
-  have exhaust (x : (T ⨿ T).obj d) :
-      (∃ a, (coprod.inl : T ⟶ T ⨿ T).app d a = x) ∨
-        (∃ a, (coprod.inr : T ⟶ T ⨿ T).app d a = x) := by
-    have hu : Set.range ((coprod.inl : T ⟶ T ⨿ T).app d) ∪
-        Set.range ((coprod.inr : T ⟶ T ⨿ T).app d) = Set.univ := hc.sup_eq_top
-    exact (Set.mem_union _ _ _).1 (by rw [hu]; trivial)
-  have onLeft (x : T.obj d) : (attachEnds T).app d ((coprod.inl : T ⟶ T ⨿ T).app d x) =
-      (x, (SSet.const coherentIso.x₀).app d x) :=
-    ConcreteCategory.congr_hom (NatTrans.congr_app (coprod.inl_desc (coherentEnd T false) _) d) x
-  have onRight (x : T.obj d) : (attachEnds T).app d ((coprod.inr : T ⟶ T ⨿ T).app d x) =
-      (x, (SSet.const coherentIso.x₁).app d x) :=
-    ConcreteCategory.congr_hom (NatTrans.congr_app (coprod.inr_desc _ (coherentEnd T true)) d) x
-  intro a b h
-  rcases exhaust a with ⟨x, rfl⟩ | ⟨x, rfl⟩ <;>
-    rcases exhaust b with ⟨y, rfl⟩ | ⟨y, rfl⟩
-  · rw [onLeft, onLeft] at h
-    exact congrArg ((coprod.inl : T ⟶ T ⨿ T).app d) (Prod.ext_iff.1 h).1
-  · rw [onLeft, onRight] at h
-    exact (const_coherent_ends_ne d x y (Prod.ext_iff.1 h).2).elim
-  · rw [onRight, onLeft] at h
-    exact (const_coherent_ends_ne d y x (Prod.ext_iff.1 h.symm).2).elim
-  · rw [onRight, onRight] at h
-    exact congrArg ((coprod.inr : T ⟶ T ⨿ T).app d) (Prod.ext_iff.1 h).1
 
 /-- The fat join with the identity of `K` preserves composition in the free factor. -/
 private theorem fatJoin_map_id_comp (K : SSet.{u}) {A B D : SSet.{u}} (f : A ⟶ B) (g : B ⟶ D) :
@@ -210,7 +124,7 @@ private theorem exists_coherentCylinder_lift {K C T : SSet.{u}} [C.Quasicategory
       coherentEnd T false ≫ H' = f ∧ coherentEnd T true ≫ H' = g := by
   let Z := T ⊗ coherentIso.{u}
   let e := attachEnds T
-  let : Mono e := mono_attachEnds T
+  have : Mono e := mono_attachEnds T
   let D := coprod.desc f g
   let D' := simplicialUndercategoryHomEquiv p (T ⨿ T) D
   have hD : e ≫ H = D ≫ fatUndercategoryComparison p := by
@@ -236,7 +150,7 @@ private theorem exists_coherentCylinder_lift {K C T : SSet.{u}} [C.Quasicategory
         (categoricalEquivalences_fatJoinComparison K (T ⨿ T)))
     rw [pushout.inl_desc]
     exact categoricalEquivalences_fatJoinComparison K Z
-  obtain ⟨k, hk⟩ := exists_extension_relative m l hm (pushout.desc _ _ agree)
+  obtain ⟨k, hk⟩ := extends_across_categoricalEquivalence_relative m l hm (pushout.desc _ _ agree)
   have hv : simplicialJoinBifunctor.map (𝟙 K ×ₘ e) ≫ k = D'.val := by
     rw [← hl, hk]
     exact pushout.inr_desc _ _ _
@@ -264,7 +178,7 @@ private theorem exists_coherentCylinder_to_comparison {K C T : SSet.{u}} [C.Quas
   let φ := fatJoinComparison K T
   let a' := fatUndercategoryHomEquiv p T a
   let d := factorizationData (monomorphisms SSet.{u}) (monomorphisms SSet.{u}).rlp φ
-  let : Mono d.i := d.hi
+  have : Mono d.i := d.hi
   have hi : categoricalEquivalences d.i := by
     apply categoricalEquivalences.of_postcomp _ d.p
       (categoricalEquivalence_of_rlp_monomorphisms d.hp)
@@ -277,8 +191,8 @@ private theorem exists_coherentCylinder_to_comparison {K C T : SSet.{u}} [C.Quas
     exact a'.property
   have secSq : CommSq q (simplicialJoinInl K T) d.p (𝟙 _) :=
     ⟨by rw [Category.assoc, d.fac, fatJoinInl_comparison, Category.comp_id]⟩
-  have : Mono (simplicialJoinInl K T) := mono_simplicialJoinInl K T
-  let := d.hp _ (monomorphisms.infer_property (simplicialJoinInl K T))
+  have : Mono (simplicialJoinInl K T) := mono_inl K T
+  have := d.hp _ (monomorphisms.infer_property (simplicialJoinInl K T))
   let s := secSq.lift
   let b := (simplicialUndercategoryHomEquiv p T).symm
     ⟨s ≫ c, by rw [← Category.assoc, secSq.fac_left, hq]⟩
@@ -292,7 +206,7 @@ private theorem exists_coherentCylinder_to_comparison {K C T : SSet.{u}} [C.Quas
     rw [← fatUndercategoryHomEquiv_naturality, coprod.inr_desc, Equiv.apply_symm_apply]
   let Z := T ⊗ coherentIso.{u}
   let e := attachEnds T
-  let : Mono e := mono_attachEnds T
+  have : Mono e := mono_attachEnds T
   let step := fatJoin.map (𝟙 K) e
   let proj := fatJoin.map (𝟙 K) (fst T coherentIso.{u}) ≫ φ
   have collapse (i : T ⟶ T ⨿ T) (t : Bool) (hi : i ≫ e = coherentEnd T t) :
@@ -304,8 +218,8 @@ private theorem exists_coherentCylinder_to_comparison {K C T : SSet.{u}} [C.Quas
     · rw [reassoc_of% end₀, collapse _ false (coprod.inl_desc _ _), secSq.fac_right,
         Category.comp_id]
     · rw [reassoc_of% end₁, collapse _ true (coprod.inr_desc _ _), d.fac]⟩
-  let : Mono step := mono_fatJoin_map (𝟙 K) e
-  let := d.hp step (monomorphisms.infer_property step)
+  have : Mono step := mono_fatJoin_map (𝟙 K) e
+  have := d.hp step (monomorphisms.infer_property step)
   let L := liftSq.lift
   have hL : fatJoinInl K Z ≫ L ≫ c = p := by
     have hinl : fatJoinInl K (T ⨿ T) ≫ step = fatJoinInl K Z := by
