@@ -5,15 +5,20 @@ Root-import regressions for flagged necklaces and their flanked representatives 
 Spivak, *Rigidification of quasi-categories*, Lemma 4.5). Run with
 `lake env lean -DwarningAsError=true tests/FlankedNecklaces.lean` after building the Book.
 
-* **Control.** On the necklace `Δ[2]` with one bead, the flag of length zero whose only level is
-  `{0, 1, 2}` is not flanked. Its flankification retains every vertex and makes the middle vertex
-  a joint, so it is the spine `Δ[1] ∨ Δ[1]`.
+* **Control**, from the F1/F2 handoff by ochachacha on hub issue #1871. On the necklace `Δ[2]`
+  with one bead, the flag of length zero whose only level is `{0, 1, 2}` is not flanked. Its
+  flankification retains every vertex and makes the middle vertex a joint, so it is the spine
+  `Δ[1] ∨ Δ[1]`.
+* **A dropped vertex.** On `Δ[2]`, the flag of length zero whose only level is `{0, 2}` is not
+  flanked either. Its flankification drops the middle vertex: it is `Δ[1]`, with `1 ↦ 2`.
 * The flag `{0, 2} ⊆ {0, 1, 2}` on `Δ[2]` is already flanked, and its flankification is `Δ[2]`.
 * On `Δ[3]`, the flankification of the flag `{0, 1, 3} ⊆ {0, 1, 2, 3}` is `Δ[1] ∨ Δ[2]`.
 * **A flag arrow.** The spine inclusion `Δ[1] ∨ Δ[1] → Δ[2]` takes the only flag of length zero
   on the spine to the flag `{0, 1, 2}`. The source is flanked, so the arrow factors uniquely
   through the flankification of the target. It preserves the simplices of the coherent homs
   that the flags represent.
+* **`simp` normal forms.** `simp` evaluates the inclusion of a flankification at the first and
+  last vertices.
 -/
 
 open CategoryTheory HigherToposTheory
@@ -24,6 +29,10 @@ universe u
 
 namespace FlankedNecklacesTests
 noncomputable section
+
+/-- The necklace `Δ[1]`. -/
+abbrev edge : NecklaceShape.{u} :=
+  NecklaceShape.bead 1 one_pos
 
 /-- The necklace `Δ[1] ∨ Δ[1]`. -/
 abbrev spine : NecklaceShape.{u} :=
@@ -61,6 +70,10 @@ theorem subnecklace_top_eq {T S : NecklaceShape.{u}} (J : JointSets T) (hdim : T
 /-- The flag of length zero whose only level is the set of all vertices. -/
 def topFlag (T : NecklaceShape.{u}) : FlaggedNecklace.{u} 0 :=
   ⟨T, ⟨fun _ ↦ ⊤, fun _ _ _ ↦ le_rfl⟩⟩
+
+/-- The flag of length zero whose only level is the set of joints. -/
+def botFlag (T : NecklaceShape.{u}) : FlaggedNecklace.{u} 0 :=
+  ⟨T, ⟨fun _ ↦ ⊥, fun _ _ _ ↦ le_rfl⟩⟩
 
 /-- The flag `J ⊆ {0, …, n}` of length one. -/
 def twoStepFlag (T : NecklaceShape.{u}) (J : JointSets T) : FlaggedNecklace.{u} 1 :=
@@ -118,6 +131,58 @@ theorem flankification_topFlag_simplex : (topFlag simplex.{u}).flankification.sh
   change IsNecklaceJoint [1, 1] k
   simp only [isNecklaceJoint_cons, isNecklaceJoint_nil]
   omega
+
+/-! ### A dropped vertex: `Δ[2]` with the single level `{0, 2}` -/
+
+-- The joints of `Δ[2]` are `0` and `2`.
+theorem vertices_bot_simplex : (⊥ : JointSets simplex.{u}).vertices = {0, 2} := by
+  ext x
+  rw [JointSets.mem_vertices, JointSets.mem_bot_carrier, Finset.mem_insert,
+    Finset.mem_singleton, Fin.ext_iff, Fin.ext_iff]
+  have hx : (x : ℕ) < 3 := x.isLt
+  change IsNecklaceJoint [2] x ↔ (x : ℕ) = 0 ∨ (x : ℕ) = 2
+  simp only [isNecklaceJoint_cons, isNecklaceJoint_nil]
+  omega
+
+-- The flag is not flanked, since its last level misses the vertex `1`.
+example : ¬ (botFlag simplex.{u}).IsFlanked := by
+  rintro ⟨-, h⟩
+  have h₁ : (1 : Fin 3) ∈ ((botFlag simplex.{u}).flag (Fin.last 0)).carrier := by
+    rw [h]
+    exact Set.mem_univ _
+  exact not_isNecklaceJoint_simplex_one h₁
+
+-- The flankification drops the vertex `1`.
+example : 1 ∉ Set.range (botFlag simplex.{u}).flankificationι.vertexMap := by
+  rw [FlaggedNecklace.range_flankificationι]
+  exact not_isNecklaceJoint_simplex_one
+
+-- It is `Δ[1]`.
+theorem flankification_botFlag_simplex : (botFlag simplex.{u}).flankification.shape = edge := by
+  have hdim : (botFlag simplex.{u}).flankification.shape.dim = 1 := by
+    rw [FlaggedNecklace.flankification_shape, dim_subnecklace]
+    change JointSets.subdim (⊥ : JointSets simplex.{u}) = 1
+    rw [JointSets.subdim, vertices_bot_simplex]
+    rfl
+  refine shape_eq (hdim.trans rfl) fun k ↦ iff_of_true
+    (((botFlag simplex.{u}).isNecklaceJoint_flankification_iff k).2
+      (subnecklaceVertex_mem _ _ k)) ?_
+  have hk : (k : ℕ) < 2 := by
+    have := k.isLt
+    omega
+  change IsNecklaceJoint [1] k
+  simp only [isNecklaceJoint_cons, isNecklaceJoint_nil]
+  omega
+
+-- Its vertex `1` goes to the vertex `2` of `Δ[2]`.
+example : (botFlag simplex.{u}).flankificationι.vertexMap 1 = 2 := by
+  have hdim : (botFlag simplex.{u}).flankification.shape.dim = 1 := by
+    rw [flankification_botFlag_simplex]
+    rfl
+  have h₁ : (1 : Fin ((botFlag simplex.{u}).flankification.shape.dim + 1)) = Fin.last _ :=
+    Fin.ext (by simp [hdim])
+  rw [h₁, NecklaceVertexMap.apply_last]
+  rfl
 
 /-! ### Flags of length one -/
 
@@ -191,6 +256,17 @@ example : (realizedHomMap coherentRealization coherentRealizationObjectsIso
     (NecklaceVertexMap.toHom spineInclusion).map_tgt).app _ (topFlag spine).realizedSimplex =
       (topFlag simplex).realizedSimplex :=
   FlaggedNecklace.realizedHomMap_app_realizedSimplex spineArrow
+
+/-! ### `simp` normal forms -/
+
+-- `simp` evaluates the inclusion of a flankification at the first vertex.
+example {r : ℕ} (X : FlaggedNecklace.{u} r) : X.flankificationι.vertexMap 0 = 0 := by
+  simp
+
+-- And at the last vertex.
+example {r : ℕ} (X : FlaggedNecklace.{u} r) :
+    X.flankificationι.vertexMap (Fin.last _) = Fin.last _ := by
+  simp
 
 end
 

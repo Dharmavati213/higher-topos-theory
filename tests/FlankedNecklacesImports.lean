@@ -70,6 +70,13 @@ example {r : ℕ} {X Y : FlaggedNecklace.{u} r} (φ : X ⟶ Y) :
     (nerveMap (jointSetsMap φ.vertexMap).monotone.functor).app _ X.toNerve = Y.toNerve :=
   FlaggedNecklace.nerveMap_app_toNerve φ
 
+-- Every simplex of the nerve of the joint sets is the simplex of exactly one flag.
+open scoped Simplicial in
+example {r : ℕ} (T : NecklaceShape.{u}) :
+    Function.Bijective (β := (nerve (JointSets T)) _⦋r⦌)
+      fun S : Fin (r + 1) →o JointSets T ↦ FlaggedNecklace.toNerve ⟨T, S⟩ :=
+  ⟨FlaggedNecklace.toNerve_injective T, FlaggedNecklace.toNerve_surjective T⟩
+
 -- The arrow condition of the strict fibres.
 example {r : ℕ} {X Y : FlaggedNecklace.{u} r}
     (f : necklaceShape X.shape ⟶ necklaceShape Y.shape) :
