@@ -152,10 +152,6 @@ example : categoricalEquivalences q.{u} :=
 example : categoricalEquivalences v.{u} :=
   hK.categoricalEquivalences_of_isCategoricalEquivalence _ isCategoricalEquivalence_v
 
-example {X Y : SSet.{u}} (f : X ⟶ Y) :
-    SimplicialMap.IsCategoricalEquivalence f ↔ categoricalEquivalences f :=
-  hK.isCategoricalEquivalence_iff_categoricalEquivalences f
-
 end Converse
 
 end

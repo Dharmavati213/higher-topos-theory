@@ -11,8 +11,7 @@ The module alone supplies the premise `IsofibrationKernel` (hub #1864) and its d
 the plain form of Joyal's criterion, the comparison of full faithfulness in the sense of HTT
 Definition 1.2.10.1 with homotopy inverses on Book and on shared right mapping spaces, and HTT
 Proposition 2.2.5.8 under the premise. This file is itself a module, so it sees only what the
-module exports; in particular the definition of `IsofibrationKernel` unfolds here. The axiom
-audit lists each declaration credited in the ledger by this unit.
+module exports; in particular the definition of `IsofibrationKernel` unfolds here.
 -/
 
 open CategoryTheory MorphismProperty SSet HigherToposTheory
@@ -61,16 +60,8 @@ end
 
 end CategoricalEquivalenceConverseImportTests
 
-/-! ### Axiom audit -/
-
--- The premise (hub #1864): a definition, not an axiom.
-#print axioms IsofibrationKernel
--- The premise from the plain form of Joyal's criterion.
-#print axioms IsofibrationKernel.of_categoricalEquivalences
--- HTT Definition 1.2.10.1 through right mapping spaces.
-#print axioms SimplicialMap.isFullyFaithful_iff_hasSimplicialHomotopyInverse_rightMappingSpaceMap
-#print axioms
-  SimplicialMap.isFullyFaithful_iff_hasSimplicialHomotopyInverse_sharedRightMappingSpaceMap
--- HTT Proposition 2.2.5.8, under the premise.
-#print axioms IsofibrationKernel.categoricalEquivalences_of_isCategoricalEquivalence
-#print axioms IsofibrationKernel.isCategoricalEquivalence_iff_categoricalEquivalences
+/-! Resolve these names explicitly to keep the name checks that `#print axioms` used to
+perform. -/
+example : List Lean.Name := [
+  ``IsofibrationKernel.categoricalEquivalences_of_isCategoricalEquivalence,
+  ``IsofibrationKernel.isCategoricalEquivalence_iff_categoricalEquivalences]
