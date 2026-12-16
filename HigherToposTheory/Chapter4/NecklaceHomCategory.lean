@@ -12,9 +12,10 @@ necklaces in a simplicial set `K`. It is unit D1 of the Dugger–Spivak route to
 Spivak, *Rigidification of quasi-categories* (arXiv:0910.0814), §4, introduce this simplicial
 category as `E_S` in (4.1) and (4.2). Their Proposition 4.3 identifies it with the coherent
 realization `C[S]`, and Corollary 4.4 reads off the simplices of `C[S](a, b)` from it. This
-module is the first half of that corollary. The comparison with `coherentRealization` (unit D2)
-is not part of it. The route, a colimit description of the composition checked on generators
-with the associator and unitors of the wedge, was suggested by a maintainer on hub #1903.
+module formalizes Dugger–Spivak (4.1)–(4.2), together with their assertions that `E_S` is a
+simplicial category functorial in `S`. Proposition 4.3 and Corollary 4.4 are unit D2. The route,
+a colimit description of the composition checked on generators with the associator and unitors
+of the wedge, follows a design note by ochachacha on hub #1903.
 
 ## The homs
 
@@ -62,7 +63,7 @@ statements about generators.
   two others) identify the three incoming coherent homs, and associativity in the coherent
   realization of `T₁ ∨ (T₂ ∨ T₃)` finishes the proof
   (`NecklaceShape.realizedHomMap_wedgeAssocIso_app_wedgeHomComp_app`).
-* *Units* (`necklaceHom_id_comp`, `necklaceHom_comp_id`). The left unitor `∅ ∨ T ≅ T` is the
+* *Units* (`necklaceHom_id_comp`, `necklaceHom_comp_id`). The left unitor `nil ∨ T ≅ T` is the
   identity on `T` and sends the empty necklace to the first vertex. The identity of the empty
   necklace therefore maps to an identity of `C[T]`, and the unit law of `C[T]` applies. The
   right unit is symmetric.
@@ -73,8 +74,9 @@ The triangle and pentagon identities of the wedge are not needed.
 
 `necklaceHomCategory K` is the small simplicial category `SmallSimplicialCategory` on the
 vertices `K _⦋0⦌` with these homs, compositions and identities, built with `EnrichedCat.of`
-like `simplicialCategoryOfFixedObjects`. It has the same form as `coherentRealization.obj K`,
-so that unit D2 can compare the two.
+like `simplicialCategoryOfFixedObjects`. Like `coherentRealization.obj K`, it is an object of
+`SmallSimplicialCategory`, whose morphisms under the Book's `Category` instance are simplicial
+functors, so that unit D2 can compare the two in that category.
 
 A map `φ : K ⟶ K'` sends a necklace `T ⟶ (K, a, b)` to its composite with `φ`
 (`necklacePushforward`, which is `ShapedOver.map`). This induces `necklaceHomMap φ a b`, which
@@ -85,11 +87,13 @@ SmallSimplicialCategory` is the resulting functor `K ↦ 𝓗_K`.
 
 ## Implementation notes
 
-* The type of the Book's `coherentRealizationObjectsIso` agrees with the type that
-  `realizedHom` expects only after unfolding. Terms built from it are then not type correct at
-  reducible transparency, and `rw` fails on them. The abbreviation
-  `coherentRealizationVerticesIso` restates it with the expected type; it unfolds to
-  `coherentRealizationObjectsIso`.
+* The abbreviation `coherentRealizationVerticesIso` restates the Book's
+  `coherentRealizationObjectsIso` with the type that `realizedHom` expects. It is reducible, so
+  it is definitionally equal to the Book's term, and this module would also compile with the
+  Book's term in its place. It is used for readability and so that rewriting stays stable in
+  the units built on this one: the review of Book PR #266 observed that rewriting with
+  `Iso.comp_inv_eq` can fail when the iso is spelled `coherentRealizationObjectsIso`.
+  Consolidating the two spellings is tracked in hub #1898.
 * The private lemmas `homMap_comp_eComp` and `homMap_comp_eId` restate the private lemmas
   `homMap_eComp` and `homMap_eId` of `HigherToposTheory.Chapter2.CoherentStraighteningAdjunction`.
   Making those public would remove the duplication.
@@ -110,10 +114,11 @@ namespace HigherToposTheory
 
 noncomputable section
 
-/-- The Book's identification of the objects of the coherent realization with the vertices, with
-the type that `realizedHom` expects. The two types agree only after unfolding, and terms built
-from `coherentRealizationObjectsIso` itself are then not type correct at reducible transparency,
-which defeats `rw`. -/
+/-- The Book's identification `coherentRealizationObjectsIso` of the objects of the coherent
+realization with the vertices, restated with the type that `realizedHom` expects. It is
+reducible, so it is definitionally equal to the Book's term. It is used for readability and for
+stable rewriting downstream: the review of Book PR #266 observed that `Iso.comp_inv_eq` rewrites
+can fail with the original spelling. Consolidation is tracked in hub #1898. -/
 abbrev coherentRealizationVerticesIso :
     coherentRealization.{u} ⋙ LeanFormalizations.Quasicategories.RightMappingComparison.objects ≅
       LeanFormalizations.Quasicategories.RightMappingComparison.vertices :=
@@ -129,6 +134,9 @@ local notation "ρ" => realizedHomMap coherentRealization coherentRealizationVer
 /-! ### Coherent homs and enriched composition -/
 
 section Realized
+
+/-! Generic; upstream candidate (hub #1898). The lemmas of this section hold for any simplicial
+sets and do not involve necklaces. -/
 
 /-- An enriched functor commutes with composition after transport to prescribed objects. -/
 private theorem homMap_comp_eComp {A B : SmallSimplicialCategory.{u}}
@@ -198,6 +206,9 @@ end Realized
 
 section Enriched
 
+/-! Generic; upstream candidate (hub #1898). The laws of any simplicially enriched category, on
+simplices. -/
+
 variable {C : Type u} [EnrichedCategory SSet.{u} C] {n : SimplexCategoryᵒᵖ}
 
 /-- Associativity of a simplicially enriched category on simplices. -/
@@ -222,6 +233,8 @@ end Enriched
 /-! ### Tensor products of colimits of simplicial sets -/
 
 section TensorColimit
+
+/-! Generic; upstream candidate (hub #1898). Tensor products of cocones of simplicial sets. -/
 
 variable {J₁ J₂ J₃ : Type u} [SmallCategory J₁] [SmallCategory J₂] [SmallCategory J₃]
   {F₁ : J₁ ⥤ SSet.{u}} {F₂ : J₂ ⥤ SSet.{u}} {F₃ : J₃ ⥤ SSet.{u}}
@@ -372,37 +385,33 @@ theorem realizedHomMap_app_nilHomId_app {Y : SSet.{u}} (f : (necklaceShape nil.{
 variable (T : NecklaceShape.{u})
 
 /-- **Left unit on generators.** Composing with the identity of the empty necklace on the left
-and applying the left unitor `∅ ∨ T ≅ T` is the identity. -/
+and applying the left unitor `nil ∨ T ≅ T` is the identity. -/
 theorem realizedHomMap_nilWedgeIso_app_wedgeHomComp_app {n : SimplexCategoryᵒᵖ}
     (p : (𝓒 (necklaceShape T).src (necklaceShape T).tgt).obj n) :
     (ρ (nilWedgeIso T).hom.hom (nilWedgeIso T).hom.map_src (nilWedgeIso T).hom.map_tgt).app n
         ((wedgeHomComp nil T).app n (nilHomId.app n PUnit.unit, p)) = p := by
-  have hr : wedgeInr nil T ≫ (nilWedgeIso T).hom.hom = 𝟙 _ := by
-    rw [← nilWedgeIso_inv_hom, ← DoublyPointedSSet.comp_hom, Iso.inv_hom_id,
-      DoublyPointedSSet.id_hom]
   have hm : (nilWedgeIso T).hom.hom.app (op ⦋0⦌)
       ((wedgeInl nil T).app (op ⦋0⦌) (necklaceShape nil).tgt) = (necklaceShape T).src := by
     rw [wedgeInl_app_tgt]
-    exact congrArg (fun φ ↦ φ.app (op ⦋0⦌) (necklaceShape T).src) hr
+    exact congrArg (fun φ ↦ φ.app (op ⦋0⦌) (necklaceShape T).src) (wedgeInr_nilWedgeIso_hom T)
   rw [realizedHomMap_app_wedgeHomComp_app nil T _ _ hm _,
-    realizedHomMap_id coherentRealization coherentRealizationVerticesIso hr,
+    realizedHomMap_id coherentRealization coherentRealizationVerticesIso
+      (wedgeInr_nilWedgeIso_hom T),
     realizedHomMap_app_nilHomId_app]
   exact eComp_app_eId_app p
 
 /-- **Right unit on generators.** Composing with the identity of the empty necklace on the right
-and applying the right unitor `T ∨ ∅ ≅ T` is the identity. -/
+and applying the right unitor `T ∨ nil ≅ T` is the identity. -/
 theorem realizedHomMap_wedgeNilIso_app_wedgeHomComp_app {n : SimplexCategoryᵒᵖ}
     (p : (𝓒 (necklaceShape T).src (necklaceShape T).tgt).obj n) :
     (ρ (wedgeNilIso T).hom.hom (wedgeNilIso T).hom.map_src (wedgeNilIso T).hom.map_tgt).app n
         ((wedgeHomComp T nil).app n (p, nilHomId.app n PUnit.unit)) = p := by
-  have hl : wedgeInl T nil ≫ (wedgeNilIso T).hom.hom = 𝟙 _ := by
-    rw [← wedgeNilIso_inv_hom, ← DoublyPointedSSet.comp_hom, Iso.inv_hom_id,
-      DoublyPointedSSet.id_hom]
   have hm : (wedgeNilIso T).hom.hom.app (op ⦋0⦌)
       ((wedgeInl T nil).app (op ⦋0⦌) (necklaceShape T).tgt) = (necklaceShape T).tgt :=
-    congrArg (fun φ ↦ φ.app (op ⦋0⦌) (necklaceShape T).tgt) hl
+    congrArg (fun φ ↦ φ.app (op ⦋0⦌) (necklaceShape T).tgt) (wedgeInl_wedgeNilIso_hom T)
   rw [realizedHomMap_app_wedgeHomComp_app T nil _ _ hm _,
-    realizedHomMap_id coherentRealization coherentRealizationVerticesIso hl,
+    realizedHomMap_id coherentRealization coherentRealizationVerticesIso
+      (wedgeInl_wedgeNilIso_hom T),
     realizedHomMap_app_nilHomId_app]
   exact eComp_app_app_eId p
 
@@ -632,7 +641,8 @@ def necklaceHomEnrichment : EnrichedCategory SSet.{u} (K _⦋0⦌) where
 
 /-- **The necklace simplicial category** `𝓗_K` (Dugger–Spivak §4, the simplicial category `E_K`
 before Proposition 4.3): the small simplicial category on the vertices of `K` with the necklace
-homs. It has the same form as the coherent realization `coherentRealization.obj K`. -/
+homs. Like the coherent realization `coherentRealization.obj K`, it is an object of
+`SmallSimplicialCategory` under the Book's `Category` instance. -/
 @[expose]
 def necklaceHomCategory : SmallSimplicialCategory.{u} :=
   letI := necklaceHomEnrichment K
@@ -777,8 +787,9 @@ theorem necklaceHomCategoryMap_comp (ψ : K' ⟶ K'') :
 
 variable (K K')
 
-/-- **The necklace simplicial category as a functor** `sSet ⥤ sCat`: `K ↦ 𝓗_K`. It has the same
-form as the coherent realization `coherentRealization`. -/
+/-- **The necklace simplicial category as a functor** `sSet ⥤ sCat`: `K ↦ 𝓗_K`. Like the coherent
+realization `coherentRealization`, it takes values in `SmallSimplicialCategory` under the Book's
+`Category` instance. -/
 @[expose] def necklaceHomCategoryFunctor : SSet.{u} ⥤ SmallSimplicialCategory.{u} where
   obj K := necklaceHomCategory K
   map φ := necklaceHomCategoryMap φ
