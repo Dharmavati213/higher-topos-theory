@@ -236,6 +236,7 @@ public import HigherToposTheory.Chapter5.Filtered
 public import HigherToposTheory.Chapter5.RightExact
 public import HigherToposTheory.Chapter5.Presheaves
 public import HigherToposTheory.Chapter3.MarkedOpposite
+public import HigherToposTheory.Chapter3.MarkedTriangleRestrictions
 public import HigherToposTheory.Chapter3.MarkedAnodyneOvercategories
 public import HigherToposTheory.Chapter3.CartesianExponentials
 public import HigherToposTheory.Chapter3.MarkedMappingSpaces
