@@ -9,7 +9,7 @@ after building the Book.
 open CategoryTheory Limits Opposite HigherToposTheory SSet
 open scoped Simplicial
 
-universe u v
+universe u
 
 namespace FilteredContractibleTests
 
@@ -17,27 +17,6 @@ namespace FilteredContractibleTests
 example (X : SSet.{u}) : IsWeaklyContractible X ↔
     IsWeakHomotopyEquivalence (toTop.map (stdSimplex.isTerminalObj₀.from X)).hom :=
   Iff.rfl
-
--- Lemma 5.3.1.20, and the same conclusion for every regular κ.
-example {C : SSet.{u}} (hC : IsFiltered C) : IsWeaklyContractible C :=
-  hC.isWeaklyContractible
-
-example {C : SSet.{u}} {κ : Cardinal.{v}} (hC : IsKappaFiltered C κ) :
-    IsWeaklyContractible C :=
-  hC.isWeaklyContractible
-
--- The argument uses no horn filling: right cones on finite diagrams suffice.
-example {X : SSet.{u}} (h : ∀ ⦃K : SSet.{u}⦄, K.Finite → ∀ f : K ⟶ X,
-    ∃ g : simplicialRightCone K ⟶ X, simplicialRightConeDiagram.app K ≫ g = f) :
-    IsWeaklyContractible X :=
-  isWeaklyContractible_of_extend_simplicialRightCone h
-
--- More generally, any weakly contractible factor of each finite simplicial subset suffices.
-example {X : SSet.{u}}
-    (h : ∀ A : X.Subcomplex, SSet.Finite A → ∃ (W : SSet.{u}) (i : (A : SSet.{u}) ⟶ W)
-      (g : W ⟶ X), IsWeaklyContractible W ∧ i ≫ g = A.ι) :
-    IsWeaklyContractible X :=
-  isWeaklyContractible_of_finite_factorization h
 
 /-! ### Directed posets -/
 

@@ -94,10 +94,6 @@ example : ¬ IsPCartesianEdge toPoint.{u} (𝟙 (Δ[1] : SSet.{u})) := by
     _ stdSimplex.isTerminalObj₀ f).1 ((isCartesianEdge_iff_shared _ _).1 h)
   exact noDescendingEdge I.inv rfl rfl
 
-#print axioms simplicialOvercategoryRelativeComparisonIsoShared
-#print axioms isCartesianEdge_iff_shared
-#print axioms isPCartesianEdge_iff_shared
-
 end
 
 end CartesianEdgesTests

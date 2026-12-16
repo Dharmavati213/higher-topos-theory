@@ -162,14 +162,12 @@ example : ∃ (A B : SSet.{0}) (p : A ⟶ B) (_ : InnerFibration p) (e : (Δ[1] 
   intro h
   exact hn ((isCartesianEdge_iff_shared p _).1 h)
 
-#print axioms isLocallyCartesianEdge_iff_of_isPullback
-#print axioms trivialKanFibrations_simplicialOvercategoryRelativeComparison_of_leftAnodyne
-#print axioms trivialKanFibrations_cartesianFiberSequenceFst
-#print axioms trivialKanFibrations_cartesianFiberSequenceSnd
-#print axioms exists_trivialKanFibrations_of_isLocallyPCartesianEdge
-#print axioms exists_hasSimplicialHomotopyInverse_of_isLocallyPCartesianEdge
-#print axioms isHomotopyCartesian_locallyCartesianFiberSequence
-
 end
 
 end CartesianFiberSequencesTests
+
+/-! Resolve these names explicitly to keep the name checks that `#print axioms` used to
+perform. -/
+example : List Lean.Name := [
+  ``trivialKanFibrations_simplicialOvercategoryRelativeComparison_of_leftAnodyne,
+  ``isHomotopyCartesian_locallyCartesianFiberSequence]

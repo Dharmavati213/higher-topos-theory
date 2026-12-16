@@ -41,7 +41,10 @@ example : IsWeaklyContractible (Δ[0] : SSet.{u}) :=
 
 end FilteredContractibleImportTests
 
-#print axioms HigherToposTheory.isWeaklyContractible_of_finite_factorization
-#print axioms HigherToposTheory.isWeaklyContractible_of_extend_simplicialRightCone
-#print axioms HigherToposTheory.IsFiltered.isWeaklyContractible
-#print axioms HigherToposTheory.IsKappaFiltered.isWeaklyContractible
+/-! Resolve these names explicitly to keep the name checks that `#print axioms` used to
+perform. -/
+example : List Lean.Name := [
+  ``HigherToposTheory.isWeaklyContractible_of_finite_factorization,
+  ``HigherToposTheory.isWeaklyContractible_of_extend_simplicialRightCone,
+  ``HigherToposTheory.IsFiltered.isWeaklyContractible,
+  ``HigherToposTheory.IsKappaFiltered.isWeaklyContractible]

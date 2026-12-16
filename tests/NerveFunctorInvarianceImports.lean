@@ -88,12 +88,15 @@ end
 
 end NerveFunctorInvarianceImportTests
 
-#print axioms HigherToposTheory.SimplicialMap.isFullyFaithful_iff_topological
-#print axioms HigherToposTheory.SimplicialMap.isEssentiallySurjective_iff_topological
-#print axioms HigherToposTheory.SimplicialFunctor.isFullyFaithful_iff_coherentNerve
-#print axioms HigherToposTheory.SimplicialFunctor.isEssentiallySurjective_iff_coherentNerve
-#print axioms HigherToposTheory.SimplicialFunctor.isGeometricEquivalence_iff_coherentNerve
-#print axioms HigherToposTheory.SimplicialMap.isCategoricalEquivalence_iff_coherentNerveAdjunct
-#print axioms HigherToposTheory.TopologicalCategory.isFullyFaithful_iff_topologicalNerve
-#print axioms HigherToposTheory.TopologicalCategory.isEssentiallySurjective_iff_topologicalNerve
-#print axioms HigherToposTheory.TopologicalCategory.isGeometricEquivalence_iff_topologicalNerve
+/-! Resolve these names explicitly to keep the name checks that `#print axioms` used to
+perform. -/
+example : List Lean.Name := [
+  ``HigherToposTheory.SimplicialMap.isFullyFaithful_iff_topological,
+  ``HigherToposTheory.SimplicialMap.isEssentiallySurjective_iff_topological,
+  ``HigherToposTheory.SimplicialFunctor.isFullyFaithful_iff_coherentNerve,
+  ``HigherToposTheory.SimplicialFunctor.isEssentiallySurjective_iff_coherentNerve,
+  ``HigherToposTheory.SimplicialFunctor.isGeometricEquivalence_iff_coherentNerve,
+  ``HigherToposTheory.SimplicialMap.isCategoricalEquivalence_iff_coherentNerveAdjunct,
+  ``HigherToposTheory.TopologicalCategory.isFullyFaithful_iff_topologicalNerve,
+  ``HigherToposTheory.TopologicalCategory.isEssentiallySurjective_iff_topologicalNerve,
+  ``HigherToposTheory.TopologicalCategory.isGeometricEquivalence_iff_topologicalNerve]

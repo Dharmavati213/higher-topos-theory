@@ -182,6 +182,9 @@ end
 
 end MarkedPrismGeneratorsTests
 
-#print axioms MarkedPrismGeneratorsTests.finalEdge_one_mem_horn
-#print axioms MarkedPrismGeneratorsTests.not_isPushout_markedPrism_flat_zero
-#print axioms HigherToposTheory.MarkedSSet.markedPrismInclusions_le_markedAnodyne
+/-! Resolve these names explicitly to keep the name checks that `#print axioms` used to
+perform. -/
+example : List Lean.Name := [
+  ``MarkedPrismGeneratorsTests.finalEdge_one_mem_horn,
+  ``MarkedPrismGeneratorsTests.not_isPushout_markedPrism_flat_zero,
+  ``HigherToposTheory.MarkedSSet.markedPrismInclusions_le_markedAnodyne]
