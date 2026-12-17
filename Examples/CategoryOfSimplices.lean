@@ -35,7 +35,7 @@ example : IsWeaklyContractible (nerve (CategoryOfSimplices coherentIso.{u})) :=
 /-! ### Standard simplices -/
 
 /-- The standard 1-simplex is not a Kan complex: its nondegenerate edge has no inverse. This
-repeats the proof of `not_kanComplex_stdSimplex_one` in `tests/GeometricKanComparison.lean`. -/
+repeats the proof of `not_kanComplex_stdSimplex_one` in `Examples/GeometricKanComparison.lean`. -/
 theorem not_kanComplex_stdSimplex_one : ¬ (Δ[1] : SSet.{u}).KanComplex := by
   intro h
   let Q := nerve (ULift.{u} (Fin 2))
