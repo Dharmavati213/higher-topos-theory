@@ -18,8 +18,10 @@ A lifting problem for `∂Δ[m] ⊆ Δ[m]` against `C_{q/} → C_{p/}` is an ext
 `(K_F ⋆ ∂Δ[m]) ∪ (K ⋆ Δ[m]) ⊆ K_F ⋆ Δ[m]`. The join `K_F ⋆ Δ[m]` is the decomposition simplicial set
 of the diagram `F′ = joinDiagram m F` on `I ⋆ [m]`, equal to `F` on `I` and to `K` over itself on
 `[m]`. Under this identification the subset is `K′_{X₀}` for `X₀ = joinBoundary I m`, the chains
-of `I ⋆ [m]` that lie in `[m]` or miss a vertex of `[m]`. Under `N(I ⋆ [m]) ≅ N(I) ⋆ Δ[m]`, which is
-not formalized here, `X₀` corresponds to `(N(I) ⋆ ∂Δ[m]) ∪ Δ[m]`.
+of `I ⋆ [m]` that lie in `[m]` or miss a vertex of `[m]`. Under `N(I ⋆ [m]) ≅ N(I) ⋆ Δ[m]`
+(`nerveJoinIso` composed with the join of `SSet.stdSimplex.isoNerve m`), `X₀` corresponds to
+`(N(I) ⋆ ∂Δ[m]) ∪ Δ[m]`. That correspondence of subsets is not formalized; the route does not
+need it.
 
 Here we prove the extension step (`exists_joinDiagram_extension`). Every vertex of `I ⋆ [m]` lies
 in `X₀` (`mk₀_mem_joinBoundary`), and every chain outside `X₀` starts at an object of `I`
