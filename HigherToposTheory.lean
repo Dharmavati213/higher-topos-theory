@@ -259,6 +259,7 @@ public import HigherToposTheory.Chapter5.RightExact
 public import HigherToposTheory.Chapter5.RightExactUniverse
 public import HigherToposTheory.Chapter5.FilteredBoundaryHorns
 public import HigherToposTheory.Chapter5.Presheaves
+public import HigherToposTheory.Chapter3.MarkedOppositeFamily
 public import HigherToposTheory.Chapter3.MarkedOpposite
 public import HigherToposTheory.Chapter3.MarkedTriangleRestrictions
 public import HigherToposTheory.Chapter3.MarkedAnodyneOvercategories
