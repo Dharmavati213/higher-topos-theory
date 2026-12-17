@@ -65,6 +65,11 @@ back to the tracker.
 
 ## Write tests
 
+Put mathematical witnesses, non-examples and counterexamples in
+`Examples/<Name>.lean`. Import the individual modules needed by the proof.
+Keep public name checks and import regressions in `tests/`. Both directories
+are part of the default build. Do not import them into the Book.
+
 Put each test in `tests/<Name>.lean`. The default build picks it up as
 `tests.<Name>`, and `lake --wfail build` checks it with warnings fatal. Test
 what the library build does not already show: concrete instances showing that
