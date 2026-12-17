@@ -4,48 +4,27 @@ public import HigherToposTheory.Chapter4.RightMappingComparisonConsequences
 import LeanFormalizations.Quasicategories.CategoricalBrownFactorization
 import LeanFormalizations.Quasicategories.CategoricalTrivialFibrations
 import LeanFormalizations.Quasicategories.IsofibrationCategoricalFibration
+import LeanFormalizations.Quasicategories.IsofibrationEquivalenceCriterion
 import LeanFormalizations.Quasicategories.MappingSpaceCylinderOpposite
 
 /-!
-# The remaining direction of HTT Proposition 2.2.5.8, from the isofibration kernel
+# Categorical and weak categorical equivalences
 
 [HTT Proposition 2.2.5.8, printed p. 94](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=112)
-says that the categorical equivalences of
-[HTT Definition 1.1.5.14](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=43)
-(`SimplicialMap.IsCategoricalEquivalence`) are exactly Joyal's weak categorical equivalences,
-here the shared `SSet.categoricalEquivalences`. The inclusion of the shared class in the Book's
-is `SimplicialMap.IsCategoricalEquivalence.of_categoricalEquivalences`. This module proves the
-other inclusion, and so the whole proposition, **from one explicit premise**,
-`IsofibrationKernel`. The premise is not proved in the Book or in the shared library at the
-Book's pin (hub issue #1864). The theorems that take it live in the namespace
-`IsofibrationKernel`, so that their unconditional forms can take the plain names once the premise
-is discharged.
-
-## The premise
-
-`IsofibrationKernel` is the isofibration case of Joyal's criterion for equivalences of
-quasicategories, cited on hub #1864 as Cisinski, *Higher categories and homotopical algebra*,
-[Theorem
-3.9.7](https://people.math.rochester.edu/faculty/doug/otherpapers/cisinski-HCHA.pdf#page=149),
-in a strengthened form: it concludes that the isofibration is a trivial fibration, not only an
-equivalence. Its statement is that of ochachacha's probe on hub #1864 (2026-12-16, 10:32Z), which
-proves it outside the shared library. Let `p : X ⟶ Y` be a quasicategory isofibration whose
-target `Y` is a quasicategory. Suppose that `p` is essentially surjective on homotopy categories,
-and that every induced map of shared right mapping spaces has a simplicial homotopy inverse. Then
-`p` has the right lifting property against every monomorphism. The predicates are the shared
-`SSet.quasicategoryIsofibrations`, `Quasicategories.HasSimplicialHomotopyInverse` and
-`Quasicategories.rightMappingSpaceMap`, together with Mathlib's `SSet.mapHomotopyCategory`, so
-that a shared proof of this statement discharges the premise by a single application.
-
-The plain form of the criterion, which concludes only that `p` lies in
-`SSet.categoricalEquivalences`, discharges the premise as well, through
-`IsofibrationKernel.of_categoricalEquivalences`. An isofibration onto a quasicategory is a
-categorical fibration, and a categorical fibration is a weak categorical equivalence exactly when
-it lifts against all monomorphisms. Conversely, the premise implies the plain form.
+identifies categorical equivalences in
+[HTT Definition 1.1.5.14, printed p. 25](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=43)
+with Joyal's weak categorical equivalences. The Book predicate is
+`SimplicialMap.IsCategoricalEquivalence` and the weak test is `SSet.categoricalEquivalences`.
+The inclusion of the weak class in the Book's class comes from
+`SimplicialMap.IsCategoricalEquivalence.of_categoricalEquivalences`.
+For the converse, `isofibrationKernel` imports the shared isofibration criterion
+from [Hub #2012](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/2012).
+The two directions give `SimplicialMap.isCategoricalEquivalence_iff_categoricalEquivalences`
+for arbitrary maps of simplicial sets.
 
 ## The route
 
-The source deduces this direction from
+For the converse, the source uses
 [HTT Proposition 1.2.7.3, printed p. 39](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=57),
 whose proof uses
 [HTT Theorem 2.4.6.1, printed p. 136](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=154)
@@ -88,20 +67,12 @@ universe u
 
 namespace HigherToposTheory
 
-/-- **The isofibration kernel of Joyal's criterion, an open premise (hub #1864).** Let
-`p : X ⟶ Y` be a shared quasicategory isofibration whose target `Y` is a quasicategory, so that
-`X` is one as well. If `p` is essentially surjective on homotopy categories and every induced
-map `Quasicategories.rightMappingSpaceMap p x y` of shared right mapping spaces has a simplicial
-homotopy inverse, then `p` has the right lifting property against all monomorphisms.
-
-This is the isofibration case of Joyal's criterion (hub #1864 cites Cisinski, Theorem 3.9.7),
-strengthened to conclude that `p` is a trivial fibration rather than only an equivalence;
-`IsofibrationKernel.of_categoricalEquivalences` derives it from the plain form. It is stated as in
-ochachacha's probe on hub #1864. The probe has not been moved into the shared library, and the
-statement is **not proved** in the Book or in the shared library at the Book's pin. It is a
-named `Prop`, not an axiom: the theorems in the namespace `IsofibrationKernel` take it as an
-explicit argument. The essential surjectivity is written with `mapHomotopyCategory p`, which is
-definitionally `(hoFunctor.map p).toFunctor`. -/
+/-- The isofibration case of Joyal's criterion in lifting-property form.
+A quasicategory isofibration onto a quasicategory lifts against all monomorphisms
+if it is essentially surjective on homotopy categories and its maps of shared
+right mapping spaces have simplicial homotopy inverses. The Book's reduction
+to this criterion is available parametrically in the namespace `IsofibrationKernel`.
+-/
 @[expose]
 def IsofibrationKernel : Prop :=
   ∀ ⦃X Y : SSet.{u}⦄ [Y.Quasicategory] (p : X ⟶ Y), quasicategoryIsofibrations p →
@@ -123,6 +94,11 @@ theorem IsofibrationKernel.of_categoricalEquivalences
     IsofibrationKernel.{u} := fun _ _ _ p hp hES hH ↦ by
   rw [← categoricalFibrations_inf_categoricalEquivalences]
   exact ⟨categoricalFibrations_of_quasicategoryIsofibrations hp, h p hp hES hH⟩
+
+/-- The Book's kernel is the shared isofibration criterion on the actual right mapping spaces. -/
+theorem isofibrationKernel : IsofibrationKernel.{u} :=
+  fun _ _ _ p hp hES hH ↦
+    Quasicategories.rlp_monomorphisms_of_isofibration_of_fullyFaithful_of_essSurj p hp hES hH
 
 namespace SimplicialMap
 
@@ -222,5 +198,21 @@ theorem isCategoricalEquivalence_iff_categoricalEquivalences {X Y : SSet.{u}} (f
     SimplicialMap.IsCategoricalEquivalence.of_categoricalEquivalences f⟩
 
 end IsofibrationKernel
+
+namespace SimplicialMap
+
+/-- HTT Proposition 2.2.5.8. The categorical equivalences defined using coherent
+realization are exactly the weak categorical equivalences. -/
+theorem isCategoricalEquivalence_iff_categoricalEquivalences {X Y : SSet.{u}} (f : X ⟶ Y) :
+    IsCategoricalEquivalence f ↔ SSet.categoricalEquivalences f :=
+  isofibrationKernel.isCategoricalEquivalence_iff_categoricalEquivalences f
+
+/-- A categorical equivalence in the sense of HTT Definition 1.1.5.14 satisfies
+Joyal's weak categorical equivalence test. -/
+theorem IsCategoricalEquivalence.categoricalEquivalences {X Y : SSet.{u}} {f : X ⟶ Y}
+    (hf : IsCategoricalEquivalence f) : SSet.categoricalEquivalences f :=
+  (isCategoricalEquivalence_iff_categoricalEquivalences f).1 hf
+
+end SimplicialMap
 
 end HigherToposTheory

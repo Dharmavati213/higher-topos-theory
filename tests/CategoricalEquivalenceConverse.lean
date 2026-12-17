@@ -2,7 +2,7 @@ import HigherToposTheory
 
 /-!
 Root-import regressions for `HigherToposTheory.Chapter4.CategoricalEquivalenceConverse`, the
-remaining direction of HTT Proposition 2.2.5.8 from the premise `IsofibrationKernel` (hub #1864).
+categorical equivalence comparison of HTT Proposition 2.2.5.8.
 Run with `lake env lean -DwarningAsError=true tests/CategoricalEquivalenceConverse.lean` after
 building the Book.
 
@@ -16,9 +16,10 @@ building the Book.
   mapping spaces have homotopy inverses, also on the shared right mapping spaces. Negative
   control: `Δ¹ ⟶ Δ⁰` is essentially surjective but not a categorical equivalence, so some map of
   right mapping spaces has no homotopy inverse.
-* **The converse.** Under the premise, the identity, an isomorphism, and both maps between `Δ⁰`
-  and the nerve of the codiscrete category on `Bool` are weak categorical equivalences. The map
-  from `Δ⁰` is checked not to be a trivial fibration.
+* **The unconditional comparison.** The projection from the codiscrete nerve and the inclusion
+  of its vertex are weak categorical equivalences. The vertex inclusion fails the trivial-fibration
+  test. Both directions of the comparison also apply to the inner horn inclusion `Λ²₁ ⟶ Δ²`,
+  whose domain fails the quasicategory condition.
 -/
 
 open CategoryTheory Limits MorphismProperty Opposite SSet HigherToposTheory
@@ -121,7 +122,7 @@ example : ¬ ∀ x y : (Δ[1] : SSet.{u}) _⦋0⦌, HasSimplicialHomotopyInverse
       exact ⟨SSet.HomotopyCategory.mk (stdSimplex.obj₀Equiv.symm 0),
         congrArg SSet.HomotopyCategory.mk hy⟩
 
-/-! ### The converse, under the premise -/
+/-! ### The unconditional comparison -/
 
 -- `v` is not a trivial fibration. It is a monomorphism, so a trivial fibration would lift
 -- against itself and be an isomorphism, and then `q`, the only map back, would be one too.
@@ -133,26 +134,20 @@ example : ¬ (monomorphisms SSet.{u}).rlp v.{u} := fun hv ↦ by
   have hl : q.{u} = sq.lift := stdSimplex.isTerminalObj₀.hom_ext _ _
   exact not_isIso_q ⟨⟨v, by rw [hl, sq.fac_right], hvq⟩⟩
 
-section Converse
-
-variable (hK : IsofibrationKernel.{u})
-include hK
-
-example (X : SSet.{u}) : categoricalEquivalences (𝟙 X) :=
-  hK.categoricalEquivalences_of_isCategoricalEquivalence _
-    (SimplicialMap.IsCategoricalEquivalence.id X)
-
-example : categoricalEquivalences (stdSimplex.isoNerve.{u} 1).hom :=
-  hK.categoricalEquivalences_of_isCategoricalEquivalence _
-    (SimplicialMap.IsCategoricalEquivalence.of_isIso _)
-
 example : categoricalEquivalences q.{u} :=
-  hK.categoricalEquivalences_of_isCategoricalEquivalence _ isCategoricalEquivalence_q
+  isCategoricalEquivalence_q.categoricalEquivalences
 
 example : categoricalEquivalences v.{u} :=
-  hK.categoricalEquivalences_of_isCategoricalEquivalence _ isCategoricalEquivalence_v
+  isCategoricalEquivalence_v.categoricalEquivalences
 
-end Converse
+example : ¬ (Λ[2, 1] : SSet.{u}).Quasicategory ∧
+    categoricalEquivalences (horn.{u} 2 1).ι :=
+  ⟨not_quasicategory_horn_two_one,
+    SimplicialMap.isCategoricalEquivalence_horn_two_one.categoricalEquivalences⟩
+
+example : SimplicialMap.IsCategoricalEquivalence (horn.{u} 2 1).ι :=
+  (SimplicialMap.isCategoricalEquivalence_iff_categoricalEquivalences _).2
+    (innerAnodyneExtensions.horn_ι (n := 2) (i := 1) (by decide) (by decide)).categoricalEquivalence
 
 end
 

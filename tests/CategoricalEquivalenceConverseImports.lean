@@ -7,10 +7,9 @@ Narrow-import witnesses for `HigherToposTheory.Chapter4.CategoricalEquivalenceCo
 `lake env lean -DwarningAsError=true tests/CategoricalEquivalenceConverseImports.lean` after
 building the Book.
 
-The module alone supplies the premise `IsofibrationKernel` (hub #1864) and its derivation from
-the plain form of Joyal's criterion, the comparison of full faithfulness in the sense of HTT
-Definition 1.2.10.1 with homotopy inverses on Book and on shared right mapping spaces, and HTT
-Proposition 2.2.5.8 under the premise. This file is itself a module, so it sees only what the
+The module alone supplies the isofibration criterion, the comparison of full faithfulness in the
+sense of HTT Definition 1.2.10.1 with homotopy inverses on Book and shared right mapping spaces,
+and the conditional and unconditional forms of HTT Proposition 2.2.5.8. This file is itself a module, so it sees only what the
 module exports; in particular the definition of `IsofibrationKernel` unfolds here.
 -/
 
@@ -64,4 +63,7 @@ end CategoricalEquivalenceConverseImportTests
 perform. -/
 example : List Lean.Name := [
   ``IsofibrationKernel.categoricalEquivalences_of_isCategoricalEquivalence,
-  ``IsofibrationKernel.isCategoricalEquivalence_iff_categoricalEquivalences]
+  ``IsofibrationKernel.isCategoricalEquivalence_iff_categoricalEquivalences,
+  ``isofibrationKernel,
+  ``SimplicialMap.isCategoricalEquivalence_iff_categoricalEquivalences,
+  ``SimplicialMap.IsCategoricalEquivalence.categoricalEquivalences]
