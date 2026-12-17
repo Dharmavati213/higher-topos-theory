@@ -360,7 +360,7 @@ section FullSubcategories
 
 /-- A simplex of positive dimension lies in a Book full subcategory when the vertices of its
 boundary do, since every vertex of the simplex lies on its boundary. -/
-private theorem range_le_fullSubcategory_of_boundary {C : SSet.{u}}
+theorem range_le_fullSubcategory_of_boundary {C : SSet.{u}}
     (P : ObjectProperty C.HomotopyCategory) {n : ℕ} (g : Δ[n + 1] ⟶ C)
     (h : ∀ t : (∂Δ[n + 1] : SSet.{u}) _⦋0⦌,
       P (SSet.HomotopyCategory.mk (g.app (op ⦋0⦌) t.val))) :
