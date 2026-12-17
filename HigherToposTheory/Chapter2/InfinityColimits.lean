@@ -193,6 +193,14 @@ def simplicialUndercategoryVertexEquiv {K C : SSet.{u}} (p : K ⟶ C) :
       { f : simplicialJoin K (Δ[0] : SSet.{u}) ⟶ C // simplicialJoinInl K Δ[0] ≫ f = p } :=
   SSet.yonedaEquiv.symm.trans (simplicialUndercategoryHomEquiv p Δ[0])
 
+/-- The vertex of `C_{p/}` given by an extension over `K ⋆ Δ⁰` is the vertex of the
+corresponding map `Δ⁰ ⟶ C_{p/}`. -/
+theorem simplicialUndercategoryVertexEquiv_symm_apply {K C : SSet.{u}} (p : K ⟶ C)
+    (f : { f : simplicialJoin K (Δ[0] : SSet.{u}) ⟶ C // simplicialJoinInl K Δ[0] ≫ f = p }) :
+    (simplicialUndercategoryVertexEquiv p).symm f =
+      SSet.yonedaEquiv ((simplicialUndercategoryHomEquiv p Δ[0]).symm f) := by
+  simp only [simplicialUndercategoryVertexEquiv, Equiv.symm_trans_apply, Equiv.symm_symm]
+
 /-- A vertex of the Book overcategory `C_{/p}` is an extension of `p` over the left cone
 `Δ⁰ ⋆ K`. -/
 def simplicialOvercategoryVertexEquiv {K C : SSet.{u}} (p : K ⟶ C) :
