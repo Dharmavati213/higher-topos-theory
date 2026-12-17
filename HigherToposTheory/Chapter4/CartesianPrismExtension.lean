@@ -32,12 +32,15 @@ generator `(Λⁿₙ, E) ⊆ (Δⁿ, E)` with `∂Δ¹ ⊆ Δ¹` would not do: i
 Write `σₖ` for the simplex `prismSimplex k` of Proposition 2.1.2.6, which runs along `Δⁿ × {0}` up
 to `(k, 0)` and then along `Δⁿ × {1}` from `(k, 1)`. The source attaches `σₙ, …, σ₁` to `B` along
 inner horns and then `σ₀` along `Λⁿ⁺¹ₙ₊₁`. For `n ≥ 2` the inner steps are not pushouts of horns as
-stated. For `0 < k < n` the face of `σₖ` without its last vertex `(n, 1)` lies over the face of
-`Δⁿ` opposite `n`, which is not in `Λⁿₙ`, and no earlier simplex contains it. For `n = 2` and
-`k = 1` this face is the triangle `(0, 0), (1, 0), (1, 1)`.
+stated (hub issue #2033). For `0 < k < n` the face of `σₖ` without its last vertex `(n, 1)` lies
+over the face of `Δⁿ` opposite `n`, which is not in `Λⁿₙ`, and no earlier simplex contains it. For
+`n = 2` and `k = 1` this face is the triangle `(0, 0), (1, 0), (1, 1)`, so `σ₁` does not meet
+`B ∪ σ₂` in `Λ³₁`.
 
 We attach these faces first: they are the simplices at positions `k ≥ 1` of the prism
-`Δⁿ⁻¹ × Δ¹` over that face (`faceStage`). Then `σₙ, …, σ₁` attach along inner horns
+`Δⁿ⁻¹ × Δ¹` over that face (`faceStage`). The simplex at position `0` of that prism is left out: it
+is the face of `σ₀` without `(n, 1)`, the face missing from the final horn `Λⁿ⁺¹ₙ₊₁`, and it is
+attached together with `σ₀`. Then `σₙ, …, σ₁` attach along inner horns
 (`innerStage`). Both steps compare each preimage with the filtration of Proposition 2.1.2.6
 (`attachStage_preimage`, from `prismStage_preimage`). For the last step, the map
 `Δⁿ × Δ¹ ⟶ Δⁿ⁺¹` that identifies `(a, 0)` with `(a, 1)` for `a > 0` (`collapseMap`) has `σ₀` as a
@@ -106,12 +109,9 @@ theorem attachStage_of_le {k : ℕ} (hk : m + 1 ≤ k) : attachStage g T k = T :
   simp [attachStage]
 
 /-- For a monomorphism `g`, the preimage under `g` of the range of `f ≫ g` is the range of `f`. -/
-theorem preimage_range_comp_of_mono {W : SSet.{u}} (f : W ⟶ Δ[m] ⊗ Δ[1]) [Mono g] :
+private theorem preimage_range_comp_of_mono {W : SSet.{u}} (f : W ⟶ Δ[m] ⊗ Δ[1]) [Mono g] :
     (Subcomplex.range (f ≫ g)).preimage g = Subcomplex.range f := by
-  ext d y
-  have hg : Function.Injective (g.app d) := (mono_iff_injective _).1 inferInstance
-  change (∃ x, g.app d (f.app d x) = g.app d y) ↔ ∃ x, f.app d x = y
-  exact ⟨fun ⟨x, hx⟩ ↦ ⟨x, hg hx⟩, fun ⟨x, hx⟩ ↦ ⟨x, by rw [hx]⟩⟩
+  rw [Subcomplex.range_comp, Subcomplex.preimage_image]
 
 variable [Mono g]
 
@@ -128,7 +128,7 @@ theorem attachStage_preimage {k : Fin (m + 1)}
   simp only [preimage_range_comp_of_mono]
 
 /-- Stage `k + 1` is included in stage `k` by a pushout of the inner horn `Λᵐ⁺¹ₖ ⊆ Δᵐ⁺¹`. -/
-theorem innerAnodyne_attachStage_step {k : Fin (m + 1)} (hk : 0 < k.val)
+private theorem innerAnodyne_attachStage_step {k : Fin (m + 1)} (hk : 0 < k.val)
     (hT : (T.preimage g).preimage (prismSimplex k) =
       (initialPrism m).preimage (prismSimplex k)) :
     innerAnodyneExtensions (Subcomplex.homOfLE (attachStage_succ_le g T k)) := by
@@ -169,7 +169,6 @@ theorem innerAnodyne_attachStage
 
 end Attach
 
-
 /-! ### The face opposite the last vertex -/
 
 section Face
@@ -192,7 +191,7 @@ instance : Mono (lastFacePrism.{u} m) := by
   exact Fin.succAbove_right_injective this
 
 /-- The chain at `k` of `Δᵐ⁺¹ × Δ¹` restricts to the chain at `k` of `Δᵐ × Δ¹`. -/
-theorem prismWalk_castSucc (k : Fin (m + 1)) (a : Fin (m + 2)) :
+private theorem prismWalk_castSucc (k : Fin (m + 1)) (a : Fin (m + 2)) :
     prismWalk k.castSucc a.castSucc = ((prismWalk k a).1.castSucc, (prismWalk k a).2) := by
   rw [prismWalk_apply, prismWalk_apply]
   by_cases h : a.val ≤ k.val
@@ -222,12 +221,12 @@ section Membership
 variable {m : ℕ}
 
 /-- The two vertices of `Δ¹`. -/
-theorem fin_two_cases (t : Fin 2) : t = 0 ∨ t = 1 := by
-  fin_cases t <;> simp
+private theorem fin_two_cases (t : Fin 2) : t = 0 ∨ t = 1 := by
+  omega
 
 /-- A simplex lies in `(Δᵐ × {0}) ∪ (∂Δᵐ × Δ¹)` when it lies in the lower row or misses a
 column. -/
-theorem mem_initialPrism_iff {d : ℕ} (y : (Δ[m] ⊗ Δ[1] : SSet.{u}) _⦋d⦌) :
+private theorem mem_initialPrism_iff {d : ℕ} (y : (Δ[m] ⊗ Δ[1] : SSet.{u}) _⦋d⦌) :
     y ∈ (initialPrism m).obj _ ↔ (∀ j, y.2 j = 0) ∨ ∃ a, a ∉ Set.range y.1 := by
   refine (Subcomplex.mem_unionProd_iff _ _ y).trans
     (or_congr ?_ (mem_boundary_iff_notMem_range _))
@@ -241,8 +240,24 @@ theorem mem_lastHornBoundaryPrism_iff {d : ℕ} (y : (Δ[m + 1] ⊗ Δ[1] : SSet
   (Subcomplex.mem_unionProd_iff _ _ y).trans
     (or_congr (mem_boundary_iff_notMem_range _) (mem_horn_iff_notMem_range _ _))
 
+/-- A vertex of `Δⁿ⁺¹ × Δ¹` lies in `B`. -/
+theorem mem_lastHornBoundaryPrism_of_vertex {n : ℕ} (x : (Δ[n + 1] ⊗ Δ[1] : SSet.{u}) _⦋0⦌) :
+    x ∈ (lastHornBoundaryPrism (n + 1)).obj _ := by
+  refine (mem_lastHornBoundaryPrism_iff x).2 (Or.inl ?_)
+  rcases fin_two_cases (x.2 0) with h | h
+  · refine ⟨1, ?_⟩
+    rintro ⟨j, hj⟩
+    obtain rfl : j = 0 := Fin.ext (by have := j.isLt; omega)
+    rw [h] at hj
+    exact absurd hj (by decide)
+  · refine ⟨0, ?_⟩
+    rintro ⟨j, hj⟩
+    obtain rfl : j = 0 := Fin.ext (by have := j.isLt; omega)
+    rw [h] at hj
+    exact absurd hj (by decide)
+
 /-- On the simplex at `k > 0`, the vertices on the upper row avoid the column `0`. -/
-theorem prismWalk_fst_ne_zero {k : Fin (m + 1)} (hk : 0 < k.val) (a : Fin (m + 2))
+private theorem prismWalk_fst_ne_zero {k : Fin (m + 1)} (hk : 0 < k.val) (a : Fin (m + 2))
     (h : (prismWalk k a).2 = 1) : (prismWalk k a).1 ≠ 0 := by
   have hle := ((mem_range_prismWalk k (prismWalk k a).1 (prismWalk k a).2).1 ⟨a, rfl⟩).2 h
   intro h₀
@@ -252,7 +267,7 @@ theorem prismWalk_fst_ne_zero {k : Fin (m + 1)} (hk : 0 < k.val) (a : Fin (m + 2
 
 /-- On the simplex at `k > 0`, a simplex that misses one of the rows `Δᵐ × {0}` and `Δᵐ × {1}`
 lies in the initial prism `(Δᵐ × {0}) ∪ (∂Δᵐ × Δ¹)`. -/
-theorem mem_initialPrism_of_notMem_range_snd {k : Fin (m + 1)} (hk : 0 < k.val) {d : ℕ}
+private theorem mem_initialPrism_of_notMem_range_snd {k : Fin (m + 1)} (hk : 0 < k.val) {d : ℕ}
     (x : (Δ[m + 1] : SSet.{u}) _⦋d⦌) {e : Fin 2}
     (he : e ∉ Set.range ((prismSimplex k).app _ x).2) :
     (∀ j, ((prismSimplex k).app _ x).2 j = 0) ∨
@@ -290,11 +305,7 @@ def collapse (m : ℕ) : Fin (m + 2) × Fin 2 →o Fin (m + 3) where
     dsimp only
     split_ifs <;> omega
 
-theorem collapse_val (a : Fin (m + 2) × Fin 2) :
-    (collapse m a).val = if a.1.val = 0 then a.2.val else a.1.val + 1 :=
-  rfl
-
-theorem collapse_mk_val (a : Fin (m + 2)) (t : Fin 2) :
+private theorem collapse_mk_val (a : Fin (m + 2)) (t : Fin 2) :
     (collapse m (a, t)).val = if a.val = 0 then t.val else a.val + 1 :=
   rfl
 
@@ -311,24 +322,24 @@ theorem prismSimplex_zero_comp_collapseMap :
   intro j
   change collapse m (prismWalk 0 j) = j
   apply Fin.ext
-  rw [collapse_val, prismWalk_apply]
+  rw [← Prod.eta (prismWalk 0 j), collapse_mk_val, prismWalk_apply]
   split_ifs with h h' h' <;> simp only [Fin.val_zero, Fin.val_one] at h h' ⊢ <;> omega
 
 /-- Only `(0, 0)` collapses to `0`. -/
-theorem collapse_eq_zero_iff (a : Fin (m + 2)) (t : Fin 2) :
+private theorem collapse_eq_zero_iff (a : Fin (m + 2)) (t : Fin 2) :
     collapse m (a, t) = 0 ↔ a = 0 ∧ t = 0 := by
   simp only [Fin.ext_iff, collapse_mk_val, Fin.val_zero]
   split_ifs with h <;> simp [h]
 
 /-- Only `(0, 1)` collapses to `1`. -/
-theorem collapse_eq_one_iff (a : Fin (m + 2)) (t : Fin 2) :
+private theorem collapse_eq_one_iff (a : Fin (m + 2)) (t : Fin 2) :
     collapse m (a, t) = 1 ↔ a = 0 ∧ t = 1 := by
   have := t.isLt
   simp only [Fin.ext_iff, collapse_mk_val, Fin.val_zero, Fin.val_one]
   split_ifs <;> omega
 
 /-- For `b > 0`, exactly the column `b` collapses to `b + 1`. -/
-theorem collapse_eq_succ_iff (a : Fin (m + 2)) (t : Fin 2) {b : Fin (m + 2)} (hb : b ≠ 0) :
+private theorem collapse_eq_succ_iff (a : Fin (m + 2)) (t : Fin 2) {b : Fin (m + 2)} (hb : b ≠ 0) :
     collapse m (a, t) = b.succ ↔ a = b := by
   have := t.isLt
   have hb' : b.val ≠ 0 := fun h ↦ hb (Fin.ext h)
@@ -357,7 +368,7 @@ abbrev collapseHorn : (Δ[m + 1] ⊗ Δ[1] : SSet.{u}).Subcomplex :=
 
 /-- On the simplices at `k ≥ 1` of the face `Δᵐ × Δ¹`, the preimage of `B` agrees with the initial
 prism. -/
-theorem faceStage_condition (k : Fin (m + 1)) (hk : 0 < k.val) :
+private theorem faceStage_condition (k : Fin (m + 1)) (hk : 0 < k.val) :
     ((lastHornBoundaryPrism (m + 1)).preimage (lastFacePrism m)).preimage (prismSimplex k) =
       (initialPrism m).preimage (prismSimplex.{u} k) := by
   ext ⟨⟨d⟩⟩ x
@@ -385,7 +396,7 @@ theorem faceStage_condition (k : Fin (m + 1)) (hk : 0 < k.val) :
       exact hb ⟨j, Fin.castSucc_injective _ hj⟩
 
 /-- On the simplices at `k ≥ 1` of `Δᵐ⁺¹ × Δ¹`, the face stage agrees with the initial prism. -/
-theorem innerStage_condition (k : Fin (m + 2)) (hk : 0 < k.val) :
+private theorem innerStage_condition (k : Fin (m + 2)) (hk : 0 < k.val) :
     ((faceStage m).preimage (𝟙 _)).preimage (prismSimplex k) =
       (initialPrism (m + 1)).preimage (prismSimplex.{u} k) := by
   rw [Subcomplex.preimage_id]
@@ -441,7 +452,7 @@ theorem innerStage_condition (k : Fin (m + 2)) (hk : 0 < k.val) :
       · exact toB ((mem_lastHornBoundaryPrism_iff y).2 (Or.inr ⟨a, ha', ha⟩))
 
 /-- For `k ≥ 1` the simplex at `k` avoids `(0, 1)`, the only vertex over `1`. -/
-theorem range_prismSimplex_le_collapseHorn (k : Fin (m + 2)) (hk : 0 < k.val) :
+private theorem range_prismSimplex_le_collapseHorn (k : Fin (m + 2)) (hk : 0 < k.val) :
     Subcomplex.range (prismSimplex.{u} k) ≤ collapseHorn m := by
   rintro ⟨⟨d⟩⟩ _ ⟨x, rfl⟩
   change (collapseMap m).app _ ((prismSimplex k).app _ x) ∈ (horn _ _).obj _
@@ -452,7 +463,7 @@ theorem range_prismSimplex_le_collapseHorn (k : Fin (m + 2)) (hk : 0 < k.val) :
   exact prismWalk_fst_ne_zero hk (x j) h₂ h₁
 
 /-- The collapse carries `B` into `Λᵐ⁺²ₘ₊₂`. -/
-theorem lastHornBoundaryPrism_le_collapseHorn :
+private theorem lastHornBoundaryPrism_le_collapseHorn :
     lastHornBoundaryPrism.{u} (m + 1) ≤ collapseHorn m := by
   rintro ⟨⟨d⟩⟩ y hy
   change (collapseMap m).app _ y ∈ (horn _ _).obj _
@@ -625,24 +636,9 @@ theorem finalEdge_comp_prismSimplex_zero (n : ℕ) :
     · change (prismWalk (0 : Fin (n + 2)) (Fin.last (n + 2))).2 = 1
       exact prismWalk_snd_of_lt _ _ (by simp)
 
-/-- A vertex of `Δⁿ⁺¹ × Δ¹` lies in `B`. -/
-theorem mem_lastHornBoundaryPrism_of_vertex {n : ℕ} (x : (Δ[n + 1] ⊗ Δ[1] : SSet.{u}) _⦋0⦌) :
-    x ∈ (lastHornBoundaryPrism (n + 1)).obj _ := by
-  refine (mem_lastHornBoundaryPrism_iff x).2 (Or.inl ?_)
-  rcases fin_two_cases (x.2 0) with h | h
-  · refine ⟨1, ?_⟩
-    rintro ⟨j, hj⟩
-    obtain rfl : j = 0 := Fin.ext (by have := j.isLt; omega)
-    rw [h] at hj
-    exact absurd hj (by decide)
-  · refine ⟨0, ?_⟩
-    rintro ⟨j, hj⟩
-    obtain rfl : j = 0 := Fin.ext (by have := j.isLt; omega)
-    rw [h] at hj
-    exact absurd hj (by decide)
-
 /-- A degenerate edge of `Δⁿ⁺¹ × Δ¹` lies in `B`. -/
-theorem range_const_le_lastHornBoundaryPrism {n : ℕ} (x : (Δ[n + 1] ⊗ Δ[1] : SSet.{u}) _⦋0⦌) :
+private theorem range_const_le_lastHornBoundaryPrism {n : ℕ}
+    (x : (Δ[n + 1] ⊗ Δ[1] : SSet.{u}) _⦋0⦌) :
     Subcomplex.range (SSet.const x : (Δ[1] : SSet.{u}) ⟶ _) ≤ lastHornBoundaryPrism (n + 1) := by
   rw [← SSet.comp_const (stdSimplex.isTerminalObj₀.from (Δ[1] : SSet.{u})) x,
     ← SSet.yonedaEquiv_symm_zero]
@@ -678,8 +674,8 @@ abbrev lastHornPrismMarked (n : ℕ) : MarkedSSet.{u} :=
   ofEdges (Δ[n + 1] ⊗ Δ[1]) {lastHornPrismEdge n}
 
 /-- Every marked edge of `(Δⁿ⁺¹ × Δ¹, E)` lies in `B`. -/
-theorem range_le_of_mem_lastHornPrismMarked {n : ℕ} {e : (Δ[1] : SSet.{u}) ⟶ Δ[n + 1] ⊗ Δ[1]}
-    (he : e ∈ (lastHornPrismMarked n).marked) :
+private theorem range_le_of_mem_lastHornPrismMarked {n : ℕ}
+    {e : (Δ[1] : SSet.{u}) ⟶ Δ[n + 1] ⊗ Δ[1]} (he : e ∈ (lastHornPrismMarked n).marked) :
     Subcomplex.range e ≤ lastHornBoundaryPrism (n + 1) := by
   rcases he with rfl | ⟨x, rfl⟩
   · exact range_lastHornPrismEdge_le n
@@ -705,8 +701,8 @@ theorem markedAnodyne_comapHomOfLE {X : MarkedSSet.{u}} {S S' : X.obj.Subcomplex
 
 /-- The simplex at `0` is a marked map `(Δⁿ⁺², E') ⟶ (Δⁿ⁺¹ × Δ¹, E)`, where `E'` marks the final
 edge. -/
-theorem comp_prismSimplex_zero_mem {n : ℕ} {a : (Δ[1] : SSet.{u}) ⟶ Δ[n + 1 + 1]}
-    (ha : a ∈ (stdSimplexFinalEdgeMarked (n + 1)).marked) :
+theorem comp_prismSimplex_zero_mem_lastHornPrismMarked {n : ℕ}
+    {a : (Δ[1] : SSet.{u}) ⟶ Δ[n + 1 + 1]} (ha : a ∈ (stdSimplexFinalEdgeMarked (n + 1)).marked) :
     a ≫ prismSimplex (0 : Fin (n + 2)) ∈ (lastHornPrismMarked n).marked := by
   rcases ha with rfl | ⟨x, rfl⟩
   · exact Or.inl (finalEdge_comp_prismSimplex_zero n)
@@ -728,13 +724,13 @@ theorem markedAnodyne_collapseHorn_le_top (n : ℕ) :
       map_mem := fun {e} he ↦ by
         change e ≫ (collapseHorn n).lift _ h₁ ≫ (collapseHorn n).ι ∈ X.marked
         rw [Subcomplex.lift_ι, ← Category.assoc]
-        exact comp_prismSimplex_zero_mem he }
+        exact comp_prismSimplex_zero_mem_lastHornPrismMarked he }
   let simplex : stdSimplexFinalEdgeMarked (n + 1) ⟶ X.comap (⊤ : X.obj.Subcomplex).ι :=
     { hom := (⊤ : X.obj.Subcomplex).lift (prismSimplex 0) le_top
       map_mem := fun {e} he ↦ by
         change e ≫ (⊤ : X.obj.Subcomplex).lift _ le_top ≫ (⊤ : X.obj.Subcomplex).ι ∈ X.marked
         rw [Subcomplex.lift_ι]
-        exact comp_prismSimplex_zero_mem he }
+        exact comp_prismSimplex_zero_mem_lastHornPrismMarked he }
   have sq : IsPushout (lastHornInclusion (n + 1)) attach simplex
       (X.comapHomOfLE (le_top : collapseHorn n ≤ ⊤)) := by
     refine isPushout_of_isPushout_hom (isPushout_attachSimplex (prismSimplex 0)

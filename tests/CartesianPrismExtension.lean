@@ -9,8 +9,9 @@ Witnesses for HTT Lemma 4.2.2.3 through the public import. Run with
 * For `n = 1` the marked edge `Δ^{0,1} × {1}` runs from `(0, 1)` to `(1, 1)`.
 * The edge `Δ^{0,1} × {0}` is not marked in `(Δ¹ × Δ¹, E)`. So `E` is not the marking of the
   pushout-product of the generator `(Λ¹₁, E) ⊆ (Δ¹, E)` with `∂Δ¹ ⊆ Δ¹`, which marks it.
-* For `n = 2` the face `(0, 0), (1, 0), (1, 1)` of `σ₁` lies neither in `B` nor in `σ₂`. So `σ₁`
-  does not meet `B ∪ σ₂` in the horn `Λ³₁`, contrary to the printed filtration.
+* For `n = 2` the face `(0, 0), (1, 0), (1, 1)` of `σ₁` lies neither in `B` nor in `σ₂`. So the
+  preimage of `B ∪ σ₂` under `σ₁` is not the horn `Λ³₁`, contrary to the printed filtration
+  (hub issue #2033).
 -/
 
 open CategoryTheory Limits MonoidalCategory CartesianMonoidalCategory SSet HigherToposTheory
@@ -80,6 +81,19 @@ theorem δ_last_prismSimplex_one_notMem :
         (SSet.yonedaEquiv (prismSimplex.{u} (1 : Fin 2) ≫ lastFacePrism 1)) 2 =
         ((1 : Fin 3), (1 : Fin 2)) from rfl, mem_range_prismWalk] at this
     exact absurd (this.2 rfl) (by decide)
+
+/-- Hence `σ₁` does not meet `B ∪ σ₂` in the inner horn `Λ³₁`: the step of the printed filtration
+that attaches `σ₁` is not a pushout of `Λ³₁ ⊆ Δ³`. -/
+theorem preimage_prismSimplex_one_ne_horn :
+    (lastHornBoundaryPrism (1 + 1) ⊔ Subcomplex.range (prismSimplex (2 : Fin 3))).preimage
+      (prismSimplex.{u} (1 : Fin 3)) ≠ Λ[3, 1] := by
+  intro h
+  have hx : SSet.yonedaEquiv (stdSimplex.δ (Fin.last 3)) ∈
+      (Λ[3, 1] : (Δ[3] : SSet.{u}).Subcomplex).obj _ :=
+    face_le_horn (Fin.last 3) 1 (by decide) _
+      (by rw [← stdSimplex.ofSimplex_yonedaEquiv_δ]; exact Subcomplex.mem_ofSimplex_obj _)
+  rw [← h] at hx
+  exact δ_last_prismSimplex_one_notMem (by rw [SSet.yonedaEquiv_comp]; exact hx)
 
 /-! Resolve these names explicitly. -/
 example : List Lean.Name := [

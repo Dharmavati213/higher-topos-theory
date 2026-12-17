@@ -49,16 +49,8 @@ example (n : ℕ) (A : SSet.{u}) : markedAnodyne.{u}
 
 /-! ### The steps of the filtration -/
 
-example (m : ℕ) : innerAnodyneExtensions.{u}
-    (Subcomplex.homOfLE (lastHornBoundaryPrism_le_innerStage m)) :=
-  innerAnodyne_innerStage m
-
 example (m : ℕ) : (innerStage.{u} m).preimage (prismSimplex 0) = Λ[m + 2, Fin.last (m + 2)] := by
   rw [innerStage_eq_collapseHorn, collapseHorn_preimage]
-
-example (n : ℕ) :
-    MarkedSSet.finalEdge (n + 1) ≫ prismSimplex.{u} (0 : Fin (n + 2)) = lastHornPrismEdge n :=
-  finalEdge_comp_prismSimplex_zero n
 
 example : List Lean.Name := [
   ``HigherToposTheory.exists_lift_lastHornBoundaryPrism,
@@ -68,7 +60,9 @@ example : List Lean.Name := [
   ``HigherToposTheory.LastHornPrism.innerAnodyne_attachStage,
   ``HigherToposTheory.LastHornPrism.attachStage_preimage,
   ``HigherToposTheory.LastHornPrism.innerStage_eq_collapseHorn,
-  ``HigherToposTheory.LastHornPrism.collapseHorn_sup_range]
+  ``HigherToposTheory.LastHornPrism.collapseHorn_sup_range,
+  ``HigherToposTheory.LastHornPrism.innerAnodyne_innerStage,
+  ``HigherToposTheory.finalEdge_comp_prismSimplex_zero]
 
 end
 
