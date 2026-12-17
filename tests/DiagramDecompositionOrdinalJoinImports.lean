@@ -37,12 +37,12 @@ example {n : ℕ} (c : ComposableArrows I n) :
     (joinDiagramHom m F).map.app (op ⦋n⦌) ((nerveInclusion F).app (op ⦋n⦌) c) =
       (nerveInclusion (joinDiagram m F)).app (op ⦋n⦌) (c ⋙ Join.inclLeft _ _) := rfl
 
--- The face of a mixed simplex of the concrete join spanned by its prefix.
+-- The prefix-face operator acts on the concrete join by the left factor.
 example (L Y : SSet.{u}) (x : L _⦋0⦌) (y : Y _⦋0⦌) :
-    (⟨.mixed 0 0, rfl, (x, y)⟩ : (joinFamily L Y).Simplex 1).restrict
-      (AugmentedSimplexCategory.inl' ⦋0⦌ ⦋0⦌).toOrderHom =
-        ⟨.leftOnly 0, rfl, L.map (𝟙 ⦋0⦌).op x⟩ :=
-  CutFamily.Simplex.restrict_inl_mixed (D := joinFamily L Y) (p := 0) (q := 0) _ rfl
+    (joinFamily L Y).act (CutFamily.inlOperator 0 0) (x, y) = L.map (𝟙 ⦋0⦌).op x := rfl
+
+example (L Y : SSet.{u}) (x : L _⦋0⦌) (y : Y _⦋0⦌) :
+    (joinFamily L Y).act (CutFamily.inrOperator 0 0) (x, y) = Y.map (𝟙 ⦋0⦌).op y := rfl
 
 end
 

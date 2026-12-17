@@ -16,16 +16,17 @@ problems directly with the construction of the first assertion, and does not use
 
 A lifting problem for `∂Δ[m] ⊆ Δ[m]` against `C_{q/} → C_{p/}` is an extension problem along
 `(K_F ⋆ ∂Δ[m]) ∪ (K ⋆ Δ[m]) ⊆ K_F ⋆ Δ[m]`. The join `K_F ⋆ Δ[m]` is the decomposition simplicial set
-of the diagram `F′ = joinDiagram F m` on `I ⋆ [m]`, equal to `F` on `I` and to `K` over itself on
+of the diagram `F′ = joinDiagram m F` on `I ⋆ [m]`, equal to `F` on `I` and to `K` over itself on
 `[m]`. Under this identification the subset is `K′_{X₀}` for `X₀ = joinBoundary I m`, the chains
-of `I ⋆ [m]` that lie in `[m]` or miss a vertex of `[m]`.
+of `I ⋆ [m]` that lie in `[m]` or miss a vertex of `[m]`. Under `N(I ⋆ [m]) ≅ N(I) ⋆ Δ[m]`, which is
+not formalized here, `X₀` corresponds to `(N(I) ⋆ ∂Δ[m]) ∪ Δ[m]`.
 
 Here we prove the extension step (`exists_joinDiagram_extension`). Every vertex of `I ⋆ [m]` lies
 in `X₀` (`mk₀_mem_joinBoundary`), and every chain outside `X₀` starts at an object of `I`
 (`exists_obj_zero_eq_left`). The inclusion of `F` into `F′` (`joinDiagramHom`) carries `K_F` into
 `K′_{X₀}` and the cell of an object of `I` to its cell in `K_F` (`cellMap_joinDiagram_left`). So a
 map `K′_{X₀} → C` extends over `K_{F′}` as soon as its restriction to `K_F` restricts to a colimit
-diagram along `π′_I` for each object `I` of `I`. The colimit hypothesis cannot be asked at the
+diagram along `π′_I` for each object `I` of `I`. The colimit hypothesis need not hold at the
 objects `j` of `[m]`: there `F′(j) = K`, and the restriction along `π′_j` need not be a colimit
 diagram.
 
@@ -49,8 +50,8 @@ variable {K : SSet.{u}} (I : Type u) [SmallCategory I] (m : ℕ)
 /-- The category `I ⋆ [m]`, with `[m]` lifted to the universe of `I`. -/
 abbrev JoinOrdinal : Type u := Join I (ULift.{u} (Fin (m + 1)))
 
-/-- The simplicial subset `(N(I) ⋆ ∂Δ[m]) ∪ Δ[m]` of `N(I ⋆ [m])`: the chains that lie in `[m]` or
-miss a vertex of `[m]`. -/
+/-- The simplicial subset `X₀` of `N(I ⋆ [m])`: the chains that lie in `[m]` or miss a vertex of
+`[m]`. It corresponds to `(N(I) ⋆ ∂Δ[m]) ∪ Δ[m]` under `N(I ⋆ [m]) ≅ N(I) ⋆ Δ[m]`. -/
 def joinBoundary : (nerve (JoinOrdinal I m)).Subcomplex where
   obj n := {c | (∀ k, ∃ j, c.obj k = .right j) ∨ ∃ j, ∀ k, c.obj k ≠ .right j}
   map _ c hc := by

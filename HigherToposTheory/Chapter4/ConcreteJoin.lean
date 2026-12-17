@@ -8,9 +8,9 @@ public import HigherToposTheory.Chapter4.DiagramDecomposition
 [HTT Definition 1.2.8.1](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=58), printed p. 40
 (April 9, 2017). An `n`-simplex of the join `L ⋆ Y` is a cut of `[n]` together with a simplex of
 `L` on the vertices before the cut and a simplex of `Y` on the vertices after it, either of which
-may be empty. We build this model as a cut family (`joinFamily`, `concreteJoin`). The cut family
-of a diagram (`HigherToposTheory.DiagramDecomposition.cutFamily`) supplies the operators and the
-map to `Δ¹`.
+may be empty. We build this model as a cut family (`joinFamily`, `concreteJoin`). The structure
+`CutFamily` supplies the simplicial operators (`CutFamily.toSSet`) and the map to `Δ¹`
+(`CutFamily.projection`).
 
 `isIso_concreteJoinComparison` identifies the model with the Book join `simplicialJoin L Y`. It
 uses the recognition criterion for joins in lean-formalizations: the inclusions of `L` and `Y` are

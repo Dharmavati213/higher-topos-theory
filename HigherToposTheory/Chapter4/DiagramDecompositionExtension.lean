@@ -777,7 +777,7 @@ end PartialExtension
 
 variable (F) in
 /-- The construction of HTT Proposition 4.2.3.4 started from a map `g₀ : K_{X₀} → C`. Suppose
-that `q_I : K_I^▷ → C` extends `p_I = π_I ∘ g₀|_K` for every object `I`, that `g₀` restricts to
+that `q_I : K_I^▷ → C` extends `p_I = g₀|_K ∘ π_I` for every object `I`, that `g₀` restricts to
 `q_I` along `π'_I` when `X_I ∈ X₀`, and that `q_{I₀}` is a colimit diagram for the first vertex
 `I₀` of every nondegenerate simplex of positive dimension outside `X₀`. Then `g₀` extends to some
 `q : K_F → C` with `q ∘ π'_I = q_I` for every `I`. -/
