@@ -41,10 +41,8 @@ end DiagramDecompositionSimplexJoinImportTests
 
 example : List Lean.Name := [
   ``HigherToposTheory.DiagramDecomposition.CutFamily.Simplex.shape_eq_mixed,
-  ``HigherToposTheory.DiagramDecomposition.CutFamily.Simplex.lt_frontCount_iff_of_restrict,
   ``HigherToposTheory.DiagramDecomposition.CutFamily.Simplex.restrict_inl_splitSuffix,
   ``HigherToposTheory.DiagramDecomposition.CutFamily.Simplex.restrict_inr_splitSuffix,
-  ``HigherToposTheory.DiagramDecomposition.chainMap_app_heq,
   ``HigherToposTheory.DiagramDecomposition.ordinalULift,
   ``HigherToposTheory.DiagramDecomposition.ordinalChain,
   ``HigherToposTheory.DiagramDecomposition.joinLabel,

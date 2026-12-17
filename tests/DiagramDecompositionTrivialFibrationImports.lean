@@ -39,10 +39,7 @@ end
 end DiagramDecompositionTrivialFibrationImportTests
 
 example : List Lean.Name := [
-  ``HigherToposTheory.hasLiftingProperty_restrict_of_extend,
-  ``HigherToposTheory.DiagramDecomposition.concreteJoinInr_comp_inv,
-  ``HigherToposTheory.DiagramDecomposition.app_mixed_restrict_inl,
-  ``HigherToposTheory.DiagramDecomposition.app_mixed_restrict_inr,
+  ``HigherToposTheory.hasLiftingProperty_simplicialUndercategoryChange_of_extend,
   ``HigherToposTheory.DiagramDecomposition.concreteJoinComparisonJoin,
   ``HigherToposTheory.DiagramDecomposition.concreteJoinInl_comparisonJoin,
   ``HigherToposTheory.DiagramDecomposition.concreteJoinInr_comparisonJoin,
@@ -52,6 +49,7 @@ example : List Lean.Name := [
   ``HigherToposTheory.DiagramDecomposition.concreteJoinComparisonJoin_mixed,
   ``HigherToposTheory.DiagramDecomposition.range_simplexJoinBoundary_le,
   ``HigherToposTheory.DiagramDecomposition.range_joinBoundary_le,
+  ``HigherToposTheory.DiagramDecomposition.image_simplexJoinBoundary,
   ``HigherToposTheory.DiagramDecomposition.hasLiftingProperty_decompositionRestrict,
   ``HigherToposTheory.DiagramDecomposition.trivialKanFibrations_decompositionRestrict,
   ``HigherToposTheory.DiagramDecomposition.trivialKanFibrations_decompositionRestrict_of_isHInitial,

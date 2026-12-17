@@ -2,11 +2,11 @@
 Copyright (c) 2026 The lean-formalizations contributors.
 SPDX-License-Identifier: Apache-2.0
 
-`hasLiftingProperty_restrict_of_extend` adapts Keima Akasaka's lifting argument in
-`LeanFormalizations/Quasicategories/UndercategoryRelativeLifting.lean` in lean-formalizations at
-revision 261fbe0d5ea05b761b6a225f94ef5c19ac00d99f, through the Book's adaptation in
-`HigherToposTheory.Chapter2.RelativeUndercategoryLifting`. Here the ambient map is fixed and
-only diagrams whose first vertex is initial are extended.
+`hasLiftingProperty_simplicialUndercategoryChange_of_extend` adapts Keima Akasaka's lifting
+argument in `LeanFormalizations/Quasicategories/UndercategoryRelativeLifting.lean` in
+lean-formalizations at revision 261fbe0d5ea05b761b6a225f94ef5c19ac00d99f, through the Book's
+adaptation in `HigherToposTheory.Chapter2.RelativeUndercategoryLifting`. Here the ambient map is
+fixed and only diagrams whose first vertex is initial are extended.
 See LICENSES/lean-formalizations-Apache-2.0.txt.
 -/
 module
@@ -62,7 +62,7 @@ namespace HigherToposTheory
 
 /-- The restriction of undercategories along `k` lifts against `j` as soon as every map out of
 the joined pushout that restricts to `p` extends over the join. -/
-theorem hasLiftingProperty_restrict_of_extend
+theorem hasLiftingProperty_simplicialUndercategoryChange_of_extend
     {A B K L C Q : SSet.{u}} (j : A ⟶ B) (k : K ⟶ L) (p : L ⟶ C)
     {s : simplicialJoin L A ⟶ Q} {t : simplicialJoin K B ⟶ Q}
     (po : IsPushout (simplicialJoinBifunctor.map (k ×ₘ 𝟙 A))
@@ -117,8 +117,8 @@ private theorem hasLiftingProperty_boundaryRestrict {C : SSet.{u}} {a : ℕ}
   let W := Subcomplex.range (simplicialJoinBifunctor.map (k ×ₘ 𝟙 (Δ[m] : SSet.{u}))) ⊔
     Subcomplex.range (simplicialJoinBifunctor.map (𝟙 (Δ[a + 1] : SSet.{u}) ×ₘ j))
   have po := simplicialJoin_isPushout k j (Q := W) rfl
-  refine hasLiftingProperty_restrict_of_extend j k σ po.flip (Subcomplex.lift_ι _ _)
-    (Subcomplex.lift_ι _ _) fun d hd ↦ ?_
+  refine hasLiftingProperty_simplicialUndercategoryChange_of_extend j k σ po.flip
+    (Subcomplex.lift_ι _ _) (Subcomplex.lift_ι _ _) fun d hd ↦ ?_
   let S := standardHornBoundaryJoinIso.{u} a m
   let e := standardBoundaryJoinArrowIso po (Subcomplex.lift_ι _ _) (Subcomplex.lift_ι _ _)
   have hφ : e.val.hom.left ≫ (boundary (a + m + 2)).ι = W.ι ≫ S.hom := by

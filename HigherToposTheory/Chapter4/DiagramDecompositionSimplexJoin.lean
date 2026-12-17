@@ -8,7 +8,7 @@ public import LeanFormalizations.Quasicategories.NerveJoin
 # The join of the decomposition simplicial set with a simplex
 
 [HTT Proposition 4.2.3.4](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=267), printed
-pp. 249–250 (April 9, 2017). The Book's variant route for the second assertion turns a lifting
+pp. 249–251 (April 9, 2017). The Book's variant route for the second assertion turns a lifting
 problem against `C_{q/} → C_{p/}` into an extension problem on `K_F ⋆ Δ[m]`, and identifies this
 join with the decomposition simplicial set `K_{F′}` of the diagram `F′ = joinDiagram m F` on
 `I ⋆ [m]` of `HigherToposTheory.Chapter4.DiagramDecompositionOrdinalJoin`. This module proves the
@@ -493,6 +493,8 @@ private theorem chainMap_restrict_heq {a b q : ℕ}
     change ((joinDiagram m F).obj (σ.obj 0)).left.map (𝟙 ⦋a⦌).op e = e
     rw [op_id, Functor.map_id_apply]))
 
+/-- The face of the splice of `x` and `y` on its first `p + 1` vertices is `x`, included in
+`K_{F′}`. -/
 theorem splice_restrict_inl {p q : ℕ} (x : (cutFamily F).Simplex p)
     (y : Fin (q + 1) →o Fin (m + 1)) :
     (splice x y).restrict (inl' ⦋p⦌ ⦋q⦌).toOrderHom = (joinDiagramHom m F).map.app (op ⦋p⦌) x := by
@@ -513,6 +515,8 @@ theorem splice_restrict_inl {p q : ℕ} (x : (cutFamily F).Simplex p)
       (congrArg (CutFamily.Simplex.mk _ _) (MixedData.ext_of_heq _ (reindex_inl'_joinChain c _)
         ((chainMap_restrict_heq _ _).trans (cast_heq _ _))))
 
+/-- The face of the splice of `x` and `y` on its last `q + 1` vertices is `y`, read as the
+chain `0 → ⋯ → m` reindexed along `y`. -/
 theorem splice_restrict_inr {p q : ℕ} (x : (cutFamily F).Simplex p)
     (y : Fin (q + 1) →o Fin (m + 1)) :
     (splice x y).restrict (inr' ⦋p⦌ ⦋q⦌).toOrderHom =

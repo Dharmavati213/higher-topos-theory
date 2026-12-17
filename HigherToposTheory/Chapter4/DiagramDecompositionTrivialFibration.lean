@@ -6,7 +6,7 @@ public import HigherToposTheory.Chapter4.DiagramDecompositionSimplexJoin
 # The second assertion of HTT Proposition 4.2.3.4
 
 [HTT Proposition 4.2.3.4](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=267), printed
-pp. 249–250 (April 9, 2017). Let `q : K_F → C` restrict to `p` on `K` and to a colimit diagram
+pp. 249–251 (April 9, 2017). Let `q : K_F → C` restrict to `p` on `K` and to a colimit diagram
 along each `π′_I : K_I^▷ → K_F`. Then the restriction `C_{q/} → C_{p/}` is a trivial Kan
 fibration. `trivialKanFibrations_decompositionRestrict` proves this for every simplicial set `C`
 and colimit diagrams in the Book's sense. `trivialKanFibrations_decompositionRestrict_of_isHInitial`
@@ -23,13 +23,15 @@ construction of the first assertion, filling cells through an isomorphism.
 
 * A lifting problem for `∂Δ[m] ⊆ Δ[m]` is an extension problem along
   `W = (K ⋆ Δ[m]) ∪ (K_F ⋆ ∂Δ[m]) ⊆ K_F ⋆ Δ[m]` (`simplexJoinBoundary`), by
-  `hasLiftingProperty_restrict_of_extend` and the pushout `simplicialJoin_isPushout`.
+  `hasLiftingProperty_simplicialUndercategoryChange_of_extend` and the pushout
+  `simplicialJoin_isPushout`.
 * The isomorphism `K_F ⋆ Δ[m] ≅ K_{F′}` of
   `HigherToposTheory.Chapter4.DiagramDecompositionSimplexJoin` carries `W` onto `K′_{X₀}`
-  (`range_simplexJoinBoundary_le`, `range_joinBoundary_le`). The simplices of the join are
-  sorted through the concrete join: the pure ones lie in `K_F` or in `Δ[m]`, and a mixed one goes
-  to a splice. A splice lies in `K′_{X₀}` exactly when its simplex
-  of `K_F` lies in `K` or its simplex of `Δ[m]` lies in `∂Δ[m]`.
+  (`image_simplexJoinBoundary`, from `range_simplexJoinBoundary_le` and
+  `range_joinBoundary_le`). The simplices of the join are sorted through the concrete join: the
+  pure ones lie in `K_F` or in `Δ[m]`, and a mixed one goes to a splice. A splice lies in
+  `K′_{X₀}` exactly when its simplex of `K_F` lies in `K` or its simplex of `Δ[m]` lies in
+  `∂Δ[m]`.
 * The induced map on `K′_{X₀}` restricts to `q` on `K_F`, so its restrictions along the `π′_I`
   are colimit diagrams, and it extends over `K_{F′}` (`exists_joinDiagram_extension`). Composing
   with the isomorphism solves the extension problem (`hasLiftingProperty_decompositionRestrict`).
@@ -39,51 +41,14 @@ construction of the first assertion, filling cells through an isomorphism.
 
 universe u
 
-open CategoryTheory Opposite SimplexCategory Limits
+open CategoryTheory Opposite SimplexCategory
 open scoped Simplicial CategoryTheory.Prod
-open HigherToposTheory.DiagramDecompositionRetraction.Assembly (Shape BlockOperator reindex)
-open LeanFormalizations.Quasicategories (UniqueMixedSimplices)
+open HigherToposTheory.DiagramDecompositionRetraction.Assembly (Shape reindex)
 open AugmentedSimplexCategory (inl' inr')
 
 namespace HigherToposTheory.DiagramDecomposition
 
 noncomputable section
-
-/-! ### Faces of the mixed simplices of a concrete join -/
-
-section ConcreteFaces
-
-variable {L Y : SSet.{u}} {D : CutFamily.{u}}
-
-theorem concreteJoinInr_comp_inv :
-    concreteJoinInr ≫ inv (concreteJoinComparison L Y) = simplicialJoinInr L Y := by
-  rw [IsIso.comp_inv_eq, simplicialJoinInr_concreteJoinComparison]
-
-/-- A map out of a concrete join sends the face of a mixed simplex spanned by its prefix to the
-image of the simplex of `L`. -/
-theorem app_mixed_restrict_inl (G : concreteJoin L Y ⟶ D.toSSet) {p q : ℕ} (x : L _⦋p⦌)
-    (y : Y _⦋q⦌) (h : (Shape.mixed p q).total = p + q + 1 + 1) :
-    (G.app (op ⦋p + q + 1⦌) (⟨.mixed p q, h, (x, y)⟩ : (joinFamily L Y).Simplex _)).restrict
-      (inl' ⦋p⦌ ⦋q⦌).toOrderHom = G.app _ (concreteJoinInl.app (op ⦋p⦌) x) := by
-  refine (NatTrans.naturality_apply G (inl' ⦋p⦌ ⦋q⦌).op _).symm.trans (congrArg (G.app _) ?_)
-  refine (CutFamily.Simplex.restrict_inl_mixed (D := joinFamily L Y) (x, y) h).trans ?_
-  change (⟨.leftOnly p, rfl, L.map (𝟙 ⦋p⦌).op x⟩ : (joinFamily L Y).Simplex p) = _
-  rw [op_id, Functor.map_id_apply]
-  rfl
-
-/-- A map out of a concrete join sends the face of a mixed simplex spanned by its suffix to the
-image of the simplex of `Y`. -/
-theorem app_mixed_restrict_inr (G : concreteJoin L Y ⟶ D.toSSet) {p q : ℕ} (x : L _⦋p⦌)
-    (y : Y _⦋q⦌) (h : (Shape.mixed p q).total = p + q + 1 + 1) :
-    (G.app (op ⦋p + q + 1⦌) (⟨.mixed p q, h, (x, y)⟩ : (joinFamily L Y).Simplex _)).restrict
-      (inr' ⦋p⦌ ⦋q⦌).toOrderHom = G.app _ (concreteJoinInr.app (op ⦋q⦌) y) := by
-  refine (NatTrans.naturality_apply G (inr' ⦋p⦌ ⦋q⦌).op _).symm.trans (congrArg (G.app _) ?_)
-  refine (CutFamily.Simplex.restrict_inr_mixed (D := joinFamily L Y) (x, y) h).trans ?_
-  change (⟨.rightOnly q, _, Y.map (𝟙 ⦋q⦌).op y⟩ : (joinFamily L Y).Simplex q) = _
-  rw [op_id, Functor.map_id_apply]
-  rfl
-
-end ConcreteFaces
 
 /-! ### The subset `(K ⋆ Δ[m]) ∪ (K_F ⋆ ∂Δ[m])` and `K′_{X₀}` -/
 
@@ -124,16 +89,6 @@ end Subset
 section Identification
 
 variable {K : SSet.{u}} {I : Type u} [SmallCategory I] (m : ℕ) (F : I ⥤ Over K)
-
-private theorem inv_app_app {X Y : SSet.{u}} (f : X ⟶ Y) [IsIso f] {n : SimplexCategoryᵒᵖ}
-    (x : X.obj n) :
-    (inv f).app n (f.app n x) = x :=
-  congrArg (fun g : X ⟶ X ↦ g.app n x) (IsIso.hom_inv_id f)
-
-private theorem app_inv_app {X Y : SSet.{u}} (f : X ⟶ Y) [IsIso f] {n : SimplexCategoryᵒᵖ}
-    (y : Y.obj n) :
-    f.app n ((inv f).app n y) = y :=
-  congrArg (fun g : Y ⟶ Y ↦ g.app n y) (IsIso.inv_hom_id f)
 
 /-- The simplicial subset `(K ⋆ Δ[m]) ∪ (K_F ⋆ ∂Δ[m])` of `K_F ⋆ Δ[m]`. -/
 abbrev simplexJoinBoundary : (simplicialJoin (decompositionSSet F) Δ[m]).Subcomplex :=
@@ -209,11 +164,11 @@ theorem range_joinBoundary_le :
     ⟨(concreteJoinComparison _ _).app _ ((inv (joinComparison m F)).app _ t), by
       change (joinComparison m F).app _ ((inv (concreteJoinComparison _ _)).app _
         ((concreteJoinComparison _ _).app _ _)) = t
-      rw [inv_app_app]
-      exact app_inv_app (joinComparison m F) t⟩
+      rw [NatIso.isIso_inv_app (concreteJoinComparison _ _), IsIso.hom_inv_id_apply,
+        NatIso.isIso_inv_app, IsIso.inv_hom_id_apply]⟩
   change (inv (joinComparison m F)).app _ ((joinComparison m F).app _
     ((inv (concreteJoinComparison _ _)).app _ s)) ∈ _
-  rw [inv_app_app]
+  rw [NatIso.isIso_inv_app (joinComparison m F), IsIso.hom_inv_id_apply]
   obtain ⟨sh, hsh, d⟩ := s
   cases sh with
   | leftOnly k =>
@@ -248,16 +203,19 @@ theorem range_joinBoundary_le :
           (concreteJoinComparisonJoin m F).app _ ⟨.mixed p q, hsh, (⟨.leftOnly p, hsx, e⟩, y)⟩ :=
         (eq_splice _ _ _ (app_mixed_restrict_inl _ e y hsh)
           (app_mixed_restrict_inr _ e y hsh)).trans (eq_splice _ _ _ h₁ h₂).symm
+      have hs' : (concreteJoinComparison K Δ[m]).app _
+          ((inv (concreteJoinComparison K Δ[m])).app _ s') = s' := by
+        rw [NatIso.isIso_inv_app, IsIso.inv_hom_id_apply]
       have he := congrArg ((inv (joinComparison m F)).app _)
         ((congrArg (fun f ↦ f.app _ ((inv (concreteJoinComparison K Δ[m])).app _ s'))
           (map_prefixInclusion_joinComparison m F)).trans
-            ((congrArg ((cellMap (joinDiagram m F) (ordinalChain m)).app _)
-              (app_inv_app (concreteJoinComparison K Δ[m]) s')).trans hcell))
+            ((congrArg ((cellMap (joinDiagram m F) (ordinalChain m)).app _) hs').trans hcell))
       change (inv (joinComparison m F)).app _ ((joinComparison m F).app _
         ((simplicialJoinBifunctor.map (prefixInclusion F ×ₘ 𝟙 (Δ[m] : SSet.{u}))).app _
           ((inv (concreteJoinComparison K Δ[m])).app _ s'))) =
         (inv (joinComparison m F)).app _ ((joinComparison m F).app _ _) at he
-      rw [inv_app_app, inv_app_app] at he
+      rw [NatIso.isIso_inv_app (joinComparison m F), IsIso.hom_inv_id_apply,
+        IsIso.hom_inv_id_apply] at he
       exact Or.inl ⟨_, he⟩
     · have nat : concreteJoinMapRight (SSet.boundary m).ι ≫ inv (concreteJoinComparison _ _) =
           inv (concreteJoinComparison _ _) ≫ simplicialJoinBifunctor.map
@@ -268,6 +226,17 @@ theorem range_joinBoundary_le :
         (⟨.mixed p q, hsh, (x, ⟨y, hy⟩)⟩ : (joinFamily _ (∂Δ[m] : SSet.{u})).Simplex _),
         (congrArg (fun f ↦ f.app _ (⟨.mixed p q, hsh, (x, ⟨y, hy⟩)⟩ :
           (joinFamily _ (∂Δ[m] : SSet.{u})).Simplex _)) nat).symm⟩
+
+/-- The comparison carries `(K ⋆ Δ[m]) ∪ (K_F ⋆ ∂Δ[m])` onto `K′_{X₀}`. -/
+theorem image_simplexJoinBoundary :
+    (simplexJoinBoundary m F).image (joinComparison m F) =
+      decompositionSubcomplex (joinDiagram m F) (joinBoundary I m) := by
+  refine le_antisymm ((SSet.Subcomplex.image_eq_range _ _).trans_le
+    (range_simplexJoinBoundary_le m F)) ?_
+  have h := SSet.Subcomplex.image_monotone (joinComparison m F) (range_joinBoundary_le m F)
+  simp only [← SSet.Subcomplex.range_comp, Category.assoc, IsIso.inv_hom_id, Category.comp_id,
+    Subfunctor.range_ι] at h
+  exact h
 
 end Identification
 
@@ -285,8 +254,9 @@ theorem hasLiftingProperty_decompositionRestrict (m : ℕ) (q : decompositionSSe
   let W := simplexJoinBoundary m F
   let V := decompositionSubcomplex (joinDiagram m F) (joinBoundary I m)
   have po := simplicialJoin_isPushout (prefixInclusion F) (SSet.boundary m).ι (Q := W) rfl
-  refine hasLiftingProperty_restrict_of_extend (SSet.boundary m).ι (prefixInclusion F) q po.flip
-    (SSet.Subcomplex.lift_ι _ _) (SSet.Subcomplex.lift_ι _ _) fun d hd ↦ ?_
+  refine hasLiftingProperty_simplicialUndercategoryChange_of_extend (SSet.boundary m).ι
+    (prefixInclusion F) q po.flip (SSet.Subcomplex.lift_ι _ _) (SSet.Subcomplex.lift_ι _ _)
+    fun d hd ↦ ?_
   let u : (W : SSet.{u}) ⟶ V :=
     SSet.Subcomplex.lift (W.ι ≫ joinComparison m F) (range_simplexJoinBoundary_le m F)
   let u' : (V : SSet.{u}) ⟶ W :=

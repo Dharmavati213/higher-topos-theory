@@ -52,6 +52,8 @@ example : List Lean.Name := [
   ``HigherToposTheory.DiagramDecomposition.CutFamily.projection,
   ``HigherToposTheory.DiagramDecomposition.CutFamily.Simplex.restrict_of_operator,
   ``HigherToposTheory.DiagramDecomposition.CutFamily.Simplex.lt_frontCount_restrict,
+  ``HigherToposTheory.DiagramDecomposition.CutFamily.Simplex.lt_frontCount_iff_of_restrict,
+  ``HigherToposTheory.DiagramDecomposition.chainMap_app_heq,
   ``HigherToposTheory.DiagramDecomposition.MixedData,
   ``HigherToposTheory.DiagramDecomposition.cutFamily,
   ``HigherToposTheory.DiagramDecomposition.decompositionSSet,
@@ -82,4 +84,5 @@ example : List Lean.Name := [
   ``HigherToposTheory.DiagramDecomposition.isIso_coneComparison,
   ``HigherToposTheory.DiagramDecomposition.coneMap,
   ``HigherToposTheory.DiagramDecomposition.simplicialRightConeDiagram_coneMap,
-  ``HigherToposTheory.DiagramDecomposition.coneMap_vertex]
+  ``HigherToposTheory.DiagramDecomposition.coneMap_vertex,
+  ``HigherToposTheory.DiagramDecomposition.coneMap_pointDiagram]

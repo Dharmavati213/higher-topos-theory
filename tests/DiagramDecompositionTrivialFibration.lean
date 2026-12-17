@@ -24,26 +24,6 @@ noncomputable section
 
 /-! ### Terminal index category -/
 
-/-- For `K` over itself, indexed by the terminal category, `π′` is the comparison `K^▷ → K_F`. -/
-theorem coneMap_pointDiagram (K : SSet.{u}) :
-    coneMap (pointDiagram K) ⟨⟨⟩⟩ = coneComparison K := by
-  have e : (pointHom (pointDiagram K) ⟨⟨⟩⟩).map = 𝟙 (decompositionSSet (pointDiagram K)) := by
-    apply NatTrans.ext
-    funext n
-    apply ConcreteCategory.hom_ext
-    rintro ⟨s, hs, d⟩
-    cases s with
-    | leftOnly _ => rfl
-    | rightOnly _ =>
-      exact congrArg (CutFamily.Simplex.mk (D := cutFamily (pointDiagram K)) _ hs)
-        (Functor.punit_ext' _ _)
-    | mixed _ _ =>
-      exact congrArg (CutFamily.Simplex.mk (D := cutFamily (pointDiagram K)) _ hs)
-        (MixedData.ext_of_heq _ (Functor.punit_ext' _ _) HEq.rfl)
-  change coneComparison K ≫ _ = _
-  rw [e]
-  exact Category.comp_id _
-
 /-- On `K ⊆ K_F ≅ K^▷` the inverse comparison is the inclusion of `K` into `K^▷`. -/
 theorem prefixInclusion_inv_coneComparison (K : SSet.{u}) :
     prefixInclusion (pointDiagram K) ≫ inv (coneComparison K) = simplicialRightConeDiagram.app K :=

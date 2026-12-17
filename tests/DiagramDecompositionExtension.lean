@@ -38,34 +38,14 @@ example {K : SSet.{u}} {I : Type u} [SmallCategory I] (F : I ⥤ Over K) (i : I)
 
 /-! ### Terminal index category -/
 
-/-- For the one-object diagram, the map of diagrams to itself at the object is the identity. -/
-theorem pointHom_map_eq_id (K : SSet.{u}) :
-    (pointHom (pointDiagram K) ⟨⟨⟩⟩).map = 𝟙 (decompositionSSet (pointDiagram K)) := by
-  apply NatTrans.ext
-  funext n
-  apply ConcreteCategory.hom_ext
-  rintro ⟨s, hs, d⟩
-  cases s with
-  | leftOnly _ => rfl
-  | rightOnly _ =>
-    exact congrArg (CutFamily.Simplex.mk (D := cutFamily (pointDiagram K)) _ hs)
-      (Functor.punit_ext' _ _)
-  | mixed _ _ =>
-    exact congrArg (CutFamily.Simplex.mk (D := cutFamily (pointDiagram K)) _ hs)
-      (MixedData.ext_of_heq _ (Functor.punit_ext' _ _) HEq.rfl)
-
 /-- A colimit diagram `K^▷ → C` extends uniquely over `K_F` for the one-object diagram. -/
 example {K C : SSet.{u}} (q : simplicialRightCone K ⟶ C) (hc : IsColimitDiagram q) :
     ∃! r : decompositionSSet (pointDiagram K) ⟶ C, coneMap (pointDiagram K) ⟨⟨⟩⟩ ≫ r = q := by
   obtain ⟨r, -, hr⟩ := exists_decomposition_extension (pointDiagram K)
     (simplicialRightConeDiagram.app K ≫ q) (fun _ ↦ q) (fun _ ↦ (Category.id_comp _).symm)
     (fun _ ↦ hc)
-  have e : coneMap (pointDiagram K) ⟨⟨⟩⟩ = coneComparison K := by
-    change coneComparison K ≫ _ = _
-    rw [pointHom_map_eq_id]
-    exact Category.comp_id _
   have : IsIso (coneMap (pointDiagram K) ⟨⟨⟩⟩) := by
-    rw [e]
+    rw [coneMap_pointDiagram]
     infer_instance
   exact ⟨r, hr _, fun r' hr' ↦ (cancel_epi (coneMap (pointDiagram K) ⟨⟨⟩⟩)).1
     (hr'.trans (hr _).symm)⟩

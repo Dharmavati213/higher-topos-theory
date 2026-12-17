@@ -970,6 +970,25 @@ theorem coneMap_vertex (i : I) :
   rw [coneMap, ← Category.assoc, h, SSet.const_comp, SSet.yonedaEquiv_const]
   exact (pointHom F i).map_vertex _
 
+variable (K) in
+/-- For `K` over itself, indexed by the terminal category, `π'` is the comparison `K^▷ → K_F`. -/
+theorem coneMap_pointDiagram : coneMap (pointDiagram K) ⟨⟨⟩⟩ = coneComparison K := by
+  have e : (pointHom (pointDiagram K) ⟨⟨⟩⟩).map = 𝟙 (decompositionSSet (pointDiagram K)) := by
+    apply NatTrans.ext
+    funext n
+    apply ConcreteCategory.hom_ext
+    rintro ⟨s, hs, d⟩
+    cases s with
+    | leftOnly _ => rfl
+    | rightOnly _ =>
+      exact congrArg (CutFamily.Simplex.mk (D := cutFamily (pointDiagram K)) _ hs)
+        (Functor.punit_ext' _ _)
+    | mixed _ _ =>
+      exact congrArg (fun c ↦ (⟨.mixed _ _, hs, ⟨c, d.lift⟩⟩ : (cutFamily _).Simplex _))
+        (Functor.punit_ext' _ _)
+  rw [coneMap, e]
+  exact Category.comp_id _
+
 end ConeMap
 
 end
