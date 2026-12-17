@@ -36,6 +36,7 @@ public import HigherToposTheory.Chapter1.SimplicialNerve
 public import HigherToposTheory.Chapter1.SimplicialNerveFibrations
 public import HigherToposTheory.Chapter1.SimplicialCategoryDegreewise
 public import HigherToposTheory.Chapter1.CoherentRealization
+public import HigherToposTheory.Chapter1.CoherentRealizationOpposite
 public import HigherToposTheory.Chapter1.EndpointChain
 public import HigherToposTheory.Chapter1.CoherentPosetHom
 public import HigherToposTheory.Chapter1.TopologicalNerve
