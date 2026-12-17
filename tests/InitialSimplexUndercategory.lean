@@ -45,27 +45,13 @@ example : trivialKanFibrations (simplicialUndercategoryChange
   trivialKanFibrations_simplicialUndercategoryBoundaryRestrict_of_isHInitial _
     (by rw [point_app]; exact isHInitial_stdSimplex_zero)
 
-/-- At the vertex `1` the restriction to the empty boundary is not a trivial Kan fibration:
-composing with the inverse of the projection of the empty diagram would make the projection
-from `Δ[1]_{1/}` one, and vertex `1` would be initial. -/
+/-- At the vertex `1`, which is not initial, the restriction to the empty boundary is not a
+trivial Kan fibration. -/
 example : ¬ trivialKanFibrations (simplicialUndercategoryChange
     (r := (boundary 0).ι ≫ point.{u} 1) (point 1) (boundary 0).ι (𝟙 _) (by simp)) := by
-  intro h
-  have hK : Limits.IsInitial (∂Δ[0] : SSet.{u}) := by
-    rw [boundary_zero]
-    exact Subcomplex.isInitialBot
-  have : IsIso (simplicialUndercategoryProjection ((boundary 0).ι ≫ point.{u} 1)) :=
-    isIso_simplicialUndercategoryProjection_of_isInitial hK _
-  have hc := simplicialUndercategoryChange_projection (point.{u} 1) (boundary 0).ι (𝟙 _)
-    (r := (boundary 0).ι ≫ point 1) (by simp)
-  rw [Category.comp_id (simplicialUndercategoryProjection _)] at hc
-  have hp : trivialKanFibrations (simplicialUndercategoryProjection (point.{u} 1)) := by
-    rw [← hc]
-    refine (trivialKanFibrations_iff _).2 fun m ↦ ?_
-    have := (trivialKanFibrations_iff _).1 h m
-    infer_instance
-  exact not_isHInitial_stdSimplex_one ((SimplicialMap.isHInitial_iff_isInitial _).2
-    ((isInitial_iff_trivialKanFibrations_simplicialUndercategoryProjection _).2 hp))
+  rw [trivialKanFibrations_simplicialUndercategoryBoundaryRestrict_zero_iff, point_app,
+    ← SimplicialMap.isHInitial_iff_isInitial]
+  exact not_isHInitial_stdSimplex_one
 
 /-! ### Nerves -/
 

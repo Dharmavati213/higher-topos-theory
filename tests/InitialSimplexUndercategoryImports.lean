@@ -8,9 +8,9 @@ Narrow-import witnesses for HTT Lemma 4.2.3.3. Run with
 building the Book.
 
 The module alone supplies the Book undercategories and their restriction, the trivial Kan
-fibration predicate, strong initiality, the initiality of Remark 1.2.12.6 and the
-identification of joined boundaries with a boundary. This file is itself a module, so it sees
-only what the module exports.
+fibration predicate, strong initiality, the initiality of Remark 1.2.12.6 and, through
+`HigherToposTheory.Chapter2.StandardHornBoundaryJoin`, the identification of joined boundaries
+with a boundary. This file is itself a module, so it sees only what the module exports.
 -/
 
 open CategoryTheory Opposite SSet HigherToposTheory
@@ -51,4 +51,7 @@ perform. -/
 example : List Lean.Name := [
   ``trivialKanFibrations_simplicialUndercategoryBoundaryRestrict_of_isInitial,
   ``trivialKanFibrations_simplicialUndercategoryBoundaryRestrict_of_isHInitial,
-  ``standardBoundaryJoin_range_sup]
+  ``trivialKanFibrations_simplicialUndercategoryBoundaryRestrict_zero_iff,
+  ``standardBoundaryJoin_range_sup,
+  ``standardBoundaryJoinArrowIso,
+  ``standardHornBoundaryJoinIso_inl_zero]
