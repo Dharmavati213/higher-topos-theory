@@ -111,6 +111,13 @@ theorem Simplex.lt_frontCount_restrict {m n : ℕ} (x : D.Simplex n)
   rw [p.realizes] at h
   exact h
 
+/-- The number of vertices before the cut of a simplex, read through a face. -/
+theorem Simplex.lt_frontCount_iff_of_restrict {n l : ℕ} {t : D.Simplex n}
+    {α : Fin (l + 1) →o Fin (n + 1)} {s : Shape} {hs : s.total = l + 1} {d : D.Data s}
+    (h : t.restrict α = ⟨s, hs, d⟩) (i : Fin (l + 1)) :
+    i.val < s.frontCount ↔ (α i).val < t.shape.frontCount := by
+  rw [← t.lt_frontCount_restrict α i, h]
+
 theorem Simplex.restrict_id {n : ℕ} (x : D.Simplex n) : x.restrict OrderHom.id = x :=
   (x.restrict_of_operator (BlockOperator.id x.shape) x.size _ fun i ↦ by
     rw [BlockOperator.toOrderHom_id]; rfl).trans (by rw [D.act_id])
@@ -359,6 +366,14 @@ variable {F}
 theorem chainMap_self {l : ℕ} (c : ComposableArrows I l) (j : Fin (l + 1)) :
     chainMap F c (le_refl j) = 𝟙 _ := by
   rw [chainMap, show homOfLE (le_refl j) = 𝟙 j from rfl, c.map_id, F.map_id, Over.id_left]
+
+/-- Transport along a chain to a vertex equal to `0` does not change a lift. -/
+theorem chainMap_app_heq {l : ℕ} (c : ComposableArrows I l) {j : Fin (l + 1)} (hj : j = 0)
+    {d : SimplexCategoryᵒᵖ} (y : (F.obj (c.obj 0)).left.obj d) :
+    HEq ((chainMap F c (Fin.zero_le j)).app d y) y := by
+  subst hj
+  rw [chainMap_self]
+  rfl
 
 theorem chainMap_comp {l : ℕ} (c : ComposableArrows I l) {i j k : Fin (l + 1)} (h₁ : i ≤ j)
     (h₂ : j ≤ k) : chainMap F c h₁ ≫ chainMap F c h₂ = chainMap F c (h₁.trans h₂) := by
@@ -954,6 +969,25 @@ theorem coneMap_vertex (i : I) :
   change SSet.yonedaEquiv (simplicialRightConePoint.app _ ≫ coneMap F i) = _
   rw [coneMap, ← Category.assoc, h, SSet.const_comp, SSet.yonedaEquiv_const]
   exact (pointHom F i).map_vertex _
+
+variable (K) in
+/-- For `K` over itself, indexed by the terminal category, `π'` is the comparison `K^▷ → K_F`. -/
+theorem coneMap_pointDiagram : coneMap (pointDiagram K) ⟨⟨⟩⟩ = coneComparison K := by
+  have e : (pointHom (pointDiagram K) ⟨⟨⟩⟩).map = 𝟙 (decompositionSSet (pointDiagram K)) := by
+    apply NatTrans.ext
+    funext n
+    apply ConcreteCategory.hom_ext
+    rintro ⟨s, hs, d⟩
+    cases s with
+    | leftOnly _ => rfl
+    | rightOnly _ =>
+      exact congrArg (CutFamily.Simplex.mk (D := cutFamily (pointDiagram K)) _ hs)
+        (Functor.punit_ext' _ _)
+    | mixed _ _ =>
+      exact congrArg (fun c ↦ (⟨.mixed _ _, hs, ⟨c, d.lift⟩⟩ : (cutFamily _).Simplex _))
+        (Functor.punit_ext' _ _)
+  rw [coneMap, e]
+  exact Category.comp_id _
 
 end ConeMap
 

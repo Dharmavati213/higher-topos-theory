@@ -269,6 +269,40 @@ theorem concreteJoinInl_comp_inv :
     concreteJoinInl ≫ inv (concreteJoinComparison L Y) = simplicialJoinInl L Y := by
   rw [IsIso.comp_inv_eq, simplicialJoinInl_concreteJoinComparison]
 
+theorem concreteJoinInr_comp_inv :
+    concreteJoinInr ≫ inv (concreteJoinComparison L Y) = simplicialJoinInr L Y := by
+  rw [IsIso.comp_inv_eq, simplicialJoinInr_concreteJoinComparison]
+
+/-! ### Faces of the mixed simplices -/
+
+/-- A map out of a concrete join sends the face of a mixed simplex spanned by its prefix to the
+image of the simplex of `L`. -/
+theorem app_mixed_restrict_inl {D : CutFamily.{u}} (G : concreteJoin L Y ⟶ D.toSSet) {p q : ℕ}
+    (x : L _⦋p⦌) (y : Y _⦋q⦌) (h : (Shape.mixed p q).total = p + q + 1 + 1) :
+    (G.app (op ⦋p + q + 1⦌) (⟨.mixed p q, h, (x, y)⟩ : (joinFamily L Y).Simplex _)).restrict
+      (AugmentedSimplexCategory.inl' ⦋p⦌ ⦋q⦌).toOrderHom =
+        G.app _ (concreteJoinInl.app (op ⦋p⦌) x) := by
+  refine (NatTrans.naturality_apply G (AugmentedSimplexCategory.inl' ⦋p⦌ ⦋q⦌).op _).symm.trans
+    (congrArg (G.app _) ?_)
+  refine (CutFamily.Simplex.restrict_inl_mixed (D := joinFamily L Y) (x, y) h).trans ?_
+  change (⟨.leftOnly p, rfl, L.map (𝟙 ⦋p⦌).op x⟩ : (joinFamily L Y).Simplex p) = _
+  rw [op_id, Functor.map_id_apply]
+  rfl
+
+/-- A map out of a concrete join sends the face of a mixed simplex spanned by its suffix to the
+image of the simplex of `Y`. -/
+theorem app_mixed_restrict_inr {D : CutFamily.{u}} (G : concreteJoin L Y ⟶ D.toSSet) {p q : ℕ}
+    (x : L _⦋p⦌) (y : Y _⦋q⦌) (h : (Shape.mixed p q).total = p + q + 1 + 1) :
+    (G.app (op ⦋p + q + 1⦌) (⟨.mixed p q, h, (x, y)⟩ : (joinFamily L Y).Simplex _)).restrict
+      (AugmentedSimplexCategory.inr' ⦋p⦌ ⦋q⦌).toOrderHom =
+        G.app _ (concreteJoinInr.app (op ⦋q⦌) y) := by
+  refine (NatTrans.naturality_apply G (AugmentedSimplexCategory.inr' ⦋p⦌ ⦋q⦌).op _).symm.trans
+    (congrArg (G.app _) ?_)
+  refine (CutFamily.Simplex.restrict_inr_mixed (D := joinFamily L Y) (x, y) h).trans ?_
+  change (⟨.rightOnly q, _, Y.map (𝟙 ⦋q⦌).op y⟩ : (joinFamily L Y).Simplex q) = _
+  rw [op_id, Functor.map_id_apply]
+  rfl
+
 /-! ### Simplices over a simplicial subset of the right factor -/
 
 /-- A simplex of the concrete join `L ⋆ Y` lies over `Y' ⊆ Y` when its part in `Y`, if any, is a

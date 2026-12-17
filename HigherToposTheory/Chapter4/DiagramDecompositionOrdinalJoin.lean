@@ -33,8 +33,8 @@ objects `j` of `[m]`: there `F′(j) = K`, and the restriction along `π′_j` n
 diagram.
 
 The identification of `K_F ⋆ Δ[m]` with `K_{F′}` is in
-`HigherToposTheory.Chapter4.DiagramDecompositionSimplexJoin`. That it carries the subset onto
-`K′_{X₀}`, the reduction of the lifting problem and the conclusion are not formalized.
+`HigherToposTheory.Chapter4.DiagramDecompositionSimplexJoin`, and the rest of the proof of the
+second assertion in `HigherToposTheory.Chapter4.DiagramDecompositionTrivialFibration`.
 -/
 
 @[expose] public section

@@ -8,7 +8,7 @@ public import LeanFormalizations.Quasicategories.NerveJoin
 # The join of the decomposition simplicial set with a simplex
 
 [HTT Proposition 4.2.3.4](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=267), printed
-pp. 249–250 (April 9, 2017). The Book's variant route for the second assertion turns a lifting
+pp. 249–251 (April 9, 2017). The Book's variant route for the second assertion turns a lifting
 problem against `C_{q/} → C_{p/}` into an extension problem on `K_F ⋆ Δ[m]`, and identifies this
 join with the decomposition simplicial set `K_{F′}` of the diagram `F′ = joinDiagram m F` on
 `I ⋆ [m]` of `HigherToposTheory.Chapter4.DiagramDecompositionOrdinalJoin`. This module proves the
@@ -25,16 +25,18 @@ The proof uses the recognition criterion for joins in lean-formalizations.
 * A simplex of `K_F` and a simplex of `Δ[m]` extend uniquely to a simplex of `K_{F′}` across the
   ordered sum (`existsUnique_splice`, `uniqueMixedSimplices_joinDiagram`). The faces of a mixed
   simplex along a block of its suffix are computed for every cut family
-  (`CutFamily.Simplex.restrict_mixed_inl'`, `CutFamily.Simplex.restrict_mixed_inr'`).
+  (`CutFamily.Simplex.restrict_inl_splitSuffix`, `CutFamily.Simplex.restrict_inr_splitSuffix`).
 * The coordinate `joinCoordinate m F : K_{F′} → Δ¹` sends `K` and `N(I)` to `0` and `N([m])` to
-  `1`. It is read off the vertices (`vertexAt`, `vertexLabel`), and differs from the projection
-  of `K_{F′}`, which sends `N(I)` to `1`. Its fibres are `K_F` and `Δ[m]`
+  `1`. It is read off the vertices (`joinVertex`, `joinVertexLabel`), and differs from the
+  projection of `K_{F′}`, which sends `N(I)` to `1`. Its fibres are `K_F` and `Δ[m]`
   (`exists_eq_comp_joinDiagramHom_map`, `exists_eq_comp_ordinalInclusion`), and both inclusions
   are monomorphisms (`mono_joinDiagramHom_map`, `mono_ordinalInclusion`).
 
-The second assertion itself is not proved here. It remains to show that the isomorphism carries
-`(K_F ⋆ ∂Δ[m]) ∪ (K ⋆ Δ[m])` onto `K′_{X₀}`, to reduce the lifting problem to the extension
-problem, and to conclude with `exists_joinDiagram_extension`.
+The splice of a simplex `x` of `K_F` and a simplex `y` of `Δ[m]` (`splice`) is the chain of `x`
+followed by `y`. It lies in `K′_{X₀}` exactly when `x` lies in `K` or `y` misses a vertex of `[m]`
+(`splice_mem_joinBoundary_iff`). On `K ⋆ Δ[m]` the comparison is the cell of `0 → ⋯ → m`
+(`map_prefixInclusion_joinComparison`). The second assertion is proved from these facts in
+`HigherToposTheory.Chapter4.DiagramDecompositionTrivialFibration`.
 -/
 
 @[expose] public section
@@ -57,22 +59,23 @@ section Chains
 
 variable {I : Type u} [SmallCategory I] (m : ℕ)
 
-theorem inl'_val {a b : ℕ} (i : Fin (a + 1)) : ((inl' ⦋a⦌ ⦋b⦌).toOrderHom i).val = i.val := by
+private theorem inl'_val {a b : ℕ} (i : Fin (a + 1)) :
+    ((inl' ⦋a⦌ ⦋b⦌).toOrderHom i).val = i.val := by
   rw [inl'_eval]
   rfl
 
-theorem inr'_val {a b : ℕ} (j : Fin (b + 1)) :
+private theorem inr'_val {a b : ℕ} (j : Fin (b + 1)) :
     ((inr' ⦋a⦌ ⦋b⦌).toOrderHom j).val = a + 1 + j.val := by
   rw [inr'_eval]
   rfl
 
 /-- `[m]` lifted to the universe of `I`. -/
-abbrev ulUp : Fin (m + 1) ⥤ ULift.{u} (Fin (m + 1)) :=
+abbrev ordinalULift : Fin (m + 1) ⥤ ULift.{u} (Fin (m + 1)) :=
   Monotone.functor (f := ULift.up) (fun _ _ h ↦ h)
 
 /-- The chain `0 → 1 → ⋯ → m` of `[m] ⊆ I ⋆ [m]`. -/
 def ordinalChain : ComposableArrows (JoinOrdinal I m) m :=
-  ulUp m ⋙ Join.inclRight _ _
+  ordinalULift m ⋙ Join.inclRight _ _
 
 /-- The coordinate of `I ⋆ [m]` in `[1]`: `0` on `I` and `1` on `[m]`. -/
 def joinLabel (x : JoinOrdinal I m) : Fin 2 :=
@@ -125,6 +128,13 @@ theorem exists_reindex_ordinalChain {n : ℕ} (σ : ComposableArrows (JoinOrdina
   exact ⟨⟨o, mono⟩, CategoryTheory.Functor.ext ho fun _ _ _ ↦
     Subsingleton.elim (α := ULift (_ ⟶ _)) _ _⟩
 
+/-- A face of a simplex `t : Δ[n] → X` agrees with `z ≫ g` exactly when the simplices do. -/
+private theorem face_eq_iff {X Y : SSet.{u}} {n b : ℕ}
+    (t : (Δ[n] : SSet.{u}) ⟶ X) (f : ⦋b⦌ ⟶ ⦋n⦌) (g : Y ⟶ X) (z : (Δ[b] : SSet.{u}) ⟶ Y) :
+    SSet.stdSimplex.map f ≫ t = z ≫ g ↔
+      X.map f.op (SSet.yonedaEquiv t) = g.app _ (SSet.yonedaEquiv z) := by
+  rw [← SSet.yonedaEquiv.apply_eq_iff_eq, ← SSet.yonedaEquiv_naturality, SSet.yonedaEquiv_comp]
+
 variable (m) in
 /-- Two chains of `I` and `[m]` concatenate uniquely to a chain of `I ⋆ [m]`. -/
 theorem existsUnique_joinChain {a q : ℕ} (c : ComposableArrows I a)
@@ -134,18 +144,11 @@ theorem existsUnique_joinChain {a q : ℕ} (c : ComposableArrows I a)
         reindex σ (inr' ⦋a⦌ ⦋q⦌).toOrderHom = d ⋙ Join.inclRight _ _ := by
   obtain ⟨t, ⟨h₁, h₂⟩, hu⟩ := uniqueMixedSimplices_nerveJoin I (ULift.{u} (Fin (m + 1)))
     (SSet.yonedaEquiv.symm c) (SSet.yonedaEquiv.symm d)
-  have key : ∀ (t : (Δ[a + q + 1] : SSet.{u}) ⟶ nerve (JoinOrdinal I m)) {b : ℕ}
-      (f : ⦋b⦌ ⟶ ⦋a + q + 1⦌) {C : Type u} [SmallCategory C] (G : C ⥤ JoinOrdinal I m)
-      (x : (nerve C) _⦋b⦌),
-      SSet.stdSimplex.map f ≫ t = SSet.yonedaEquiv.symm x ≫ nerveMap G ↔
-        reindex (SSet.yonedaEquiv t) f.toOrderHom = x ⋙ G := fun t b f C _ G x ↦ by
-    rw [← SSet.yonedaEquiv.apply_eq_iff_eq, ← SSet.yonedaEquiv_naturality, SSet.yonedaEquiv_comp,
-      Equiv.apply_symm_apply]
-    rfl
-  refine ⟨SSet.yonedaEquiv t, ⟨(key _ _ _ _).1 h₁, (key _ _ _ _).1 h₂⟩, fun σ ⟨h₁', h₂'⟩ ↦ ?_⟩
+  refine ⟨SSet.yonedaEquiv t, ⟨(face_eq_iff _ _ _ _).1 h₁, (face_eq_iff _ _ _ _).1 h₂⟩,
+    fun σ ⟨h₁', h₂'⟩ ↦ ?_⟩
   obtain ⟨τ, rfl⟩ :=
     (SSet.yonedaEquiv (X := nerve (JoinOrdinal I m)) (n := ⦋a + q + 1⦌)).surjective σ
-  rw [hu τ ⟨(key _ _ _ _).2 h₁', (key _ _ _ _).2 h₂'⟩]
+  rw [hu τ ⟨(face_eq_iff _ _ _ _).2 h₁', (face_eq_iff _ _ _ _).2 h₂'⟩]
 
 variable (m) in
 /-- The concatenation of a chain of `I` and a chain of `[m]`. -/
@@ -186,7 +189,7 @@ namespace CutFamily
 variable {D : CutFamily.{u}}
 
 /-- The face of a mixed simplex along `inl'`, when the cut lies before the end of `inl'`. -/
-theorem Simplex.restrict_mixed_inl' {a b q : ℕ} (x : D.Data (.mixed a (b + q + 1)))
+theorem Simplex.restrict_inl_splitSuffix {a b q : ℕ} (x : D.Data (.mixed a (b + q + 1)))
     (h : (Shape.mixed a (b + q + 1)).total = a + b + 1 + q + 1 + 1) :
     (⟨.mixed a (b + q + 1), h, x⟩ : D.Simplex (a + b + 1 + q + 1)).restrict
       (inl' ⦋a + b + 1⦌ ⦋q⦌).toOrderHom =
@@ -207,7 +210,7 @@ theorem Simplex.restrict_mixed_inl' {a b q : ℕ} (x : D.Data (.mixed a (b + q +
         simp only [Fin.val_cast, Fin.val_natAdd]
 
 /-- The face of a mixed simplex along `inr'`, when the cut lies before the start of `inr'`. -/
-theorem Simplex.restrict_mixed_inr' {a b q : ℕ} (x : D.Data (.mixed a (b + q + 1)))
+theorem Simplex.restrict_inr_splitSuffix {a b q : ℕ} (x : D.Data (.mixed a (b + q + 1)))
     (h : (Shape.mixed a (b + q + 1)).total = a + b + 1 + q + 1 + 1) :
     (⟨.mixed a (b + q + 1), h, x⟩ : D.Simplex (a + b + 1 + q + 1)).restrict
       (inr' ⦋a + b + 1⦌ ⦋q⦌).toOrderHom = ⟨.rightOnly q, Nat.zero_add _,
@@ -237,39 +240,39 @@ def ordinalInclusion : (Δ[m] : SSet.{u}) ⟶ decompositionSSet (joinDiagram m F
   concreteJoinInr ≫ cellMap (joinDiagram m F) (ordinalChain m)
 
 /-- The vertex `v` of a simplex of `K_{F′}`. -/
-abbrev vertexAt {n : ℕ} (t : (decompositionSSet (joinDiagram m F)) _⦋n⦌) (v : Fin (n + 1)) :
+abbrev joinVertex {n : ℕ} (t : (decompositionSSet (joinDiagram m F)) _⦋n⦌) (v : Fin (n + 1)) :
     (decompositionSSet (joinDiagram m F)) _⦋0⦌ :=
   (decompositionSSet (joinDiagram m F)).map (SimplexCategory.const ⦋0⦌ ⦋n⦌ v).op t
 
 /-- The coordinate in `[1]` of a vertex of `K_{F′}`: `0` on `K` and on `I`, `1` on `[m]`. -/
-def vertexLabel (z : (decompositionSSet (joinDiagram m F)) _⦋0⦌) : Fin 2 :=
+def joinVertexLabel (z : (decompositionSSet (joinDiagram m F)) _⦋0⦌) : Fin 2 :=
   match z with
   | ⟨.rightOnly _, _, c⟩ => joinLabel m ((c : ComposableArrows (JoinOrdinal I m) _).obj 0)
   | _ => 0
 
 variable {m F}
 
-theorem vertexAt_map {n n' : ℕ} (t : (decompositionSSet (joinDiagram m F)) _⦋n⦌)
+theorem joinVertex_map {n n' : ℕ} (t : (decompositionSSet (joinDiagram m F)) _⦋n⦌)
     (f : ⦋n'⦌ ⟶ ⦋n⦌) (v : Fin (n' + 1)) :
-    vertexAt m F ((decompositionSSet (joinDiagram m F)).map f.op t) v =
-      vertexAt m F t (f.toOrderHom v) := by
+    joinVertex m F ((decompositionSSet (joinDiagram m F)).map f.op t) v =
+      joinVertex m F t (f.toOrderHom v) := by
   change (decompositionSSet _).map _ ((decompositionSSet _).map _ t) =
     (decompositionSSet _).map _ t
   rw [← Functor.map_comp_apply, ← op_comp, SimplexCategory.const_comp]
 
-theorem vertexAt_rightOnly {n : ℕ} (σ : (cutFamily (joinDiagram m F)).Data (.rightOnly n))
+theorem joinVertex_rightOnly {n : ℕ} (σ : (cutFamily (joinDiagram m F)).Data (.rightOnly n))
     (v : Fin (n + 1)) :
-    vertexAt m F ⟨.rightOnly n, Nat.zero_add _, σ⟩ v =
+    joinVertex m F ⟨.rightOnly n, Nat.zero_add _, σ⟩ v =
       vertex (joinDiagram m F) ((σ : ComposableArrows (JoinOrdinal I m) n).obj v) :=
   (CutFamily.Simplex.restrict_rightOnly (D := cutFamily (joinDiagram m F)) σ _).trans
     (congrArg (CutFamily.Simplex.mk _ _) (ComposableArrows.ext₀ rfl))
 
-theorem vertexLabel_vertex (x : JoinOrdinal I m) :
-    vertexLabel m F (vertex (joinDiagram m F) x) = joinLabel m x := rfl
+theorem joinVertexLabel_vertex (x : JoinOrdinal I m) :
+    joinVertexLabel m F (vertex (joinDiagram m F) x) = joinLabel m x := rfl
 
-theorem vertexLabel_vertexAt_leftOnly {n : ℕ} (e : (cutFamily (joinDiagram m F)).Data (.leftOnly n))
-    (v : Fin (n + 1)) : vertexLabel m F (vertexAt m F ⟨.leftOnly n, rfl, e⟩ v) = 0 :=
-  congrArg (vertexLabel m F) (CutFamily.Simplex.restrict_leftOnly (D := cutFamily _) e _)
+theorem joinVertexLabel_leftOnly {n : ℕ} (e : (cutFamily (joinDiagram m F)).Data (.leftOnly n))
+    (v : Fin (n + 1)) : joinVertexLabel m F (joinVertex m F ⟨.leftOnly n, rfl, e⟩ v) = 0 :=
+  congrArg (joinVertexLabel m F) (CutFamily.Simplex.restrict_leftOnly (D := cutFamily _) e _)
 
 /-- Every vertex of `[a] ⋆ [b]` lies in one of the two blocks. -/
 theorem exists_inl'_or_inr' {a b : ℕ} (v : Fin (a + b + 1 + 1)) :
@@ -281,46 +284,46 @@ theorem exists_inl'_or_inr' {a b : ℕ} (v : Fin (a + b + 1 + 1)) :
     change a + 1 + (v.val - (a + 1)) = v.val
     omega
 
-theorem vertexLabel_vertexAt_mixed_inl {a b : ℕ}
+theorem joinVertexLabel_mixed_inl {a b : ℕ}
     (x : (cutFamily (joinDiagram m F)).Data (.mixed a b))
     (h : (Shape.mixed a b).total = a + b + 1 + 1) (i : Fin (a + 1)) :
-    vertexLabel m F (vertexAt m F ⟨.mixed a b, h, x⟩ ((inl' ⦋a⦌ ⦋b⦌).toOrderHom i)) = 0 :=
-  (congrArg (vertexLabel m F) (vertexAt_map _ (inl' ⦋a⦌ ⦋b⦌) i)).symm.trans
-    ((congrArg (fun z ↦ vertexLabel m F (vertexAt m F z i))
-      (restrict_inl_mixed (joinDiagram m F) x h)).trans (vertexLabel_vertexAt_leftOnly _ _))
+    joinVertexLabel m F (joinVertex m F ⟨.mixed a b, h, x⟩ ((inl' ⦋a⦌ ⦋b⦌).toOrderHom i)) = 0 :=
+  (congrArg (joinVertexLabel m F) (joinVertex_map _ (inl' ⦋a⦌ ⦋b⦌) i)).symm.trans
+    ((congrArg (fun z ↦ joinVertexLabel m F (joinVertex m F z i))
+      (restrict_inl_mixed (joinDiagram m F) x h)).trans (joinVertexLabel_leftOnly _ _))
 
-theorem vertexAt_mixed_inr {a b : ℕ} (x : (cutFamily (joinDiagram m F)).Data (.mixed a b))
+theorem joinVertex_mixed_inr {a b : ℕ} (x : (cutFamily (joinDiagram m F)).Data (.mixed a b))
     (h : (Shape.mixed a b).total = a + b + 1 + 1) (j : Fin (b + 1)) :
-    vertexAt m F ⟨.mixed a b, h, x⟩ ((inr' ⦋a⦌ ⦋b⦌).toOrderHom j) =
+    joinVertex m F ⟨.mixed a b, h, x⟩ ((inr' ⦋a⦌ ⦋b⦌).toOrderHom j) =
       vertex (joinDiagram m F) ((x : MixedData (joinDiagram m F) a b).chain.obj j) :=
-  (vertexAt_map _ (inr' ⦋a⦌ ⦋b⦌) j).symm.trans
-    ((congrArg (fun z ↦ vertexAt m F z j) (restrict_inr_mixed (joinDiagram m F) x h)).trans
-      (vertexAt_rightOnly _ j))
+  (joinVertex_map _ (inr' ⦋a⦌ ⦋b⦌) j).symm.trans
+    ((congrArg (fun z ↦ joinVertex m F z j) (restrict_inr_mixed (joinDiagram m F) x h)).trans
+      (joinVertex_rightOnly _ j))
 
-theorem vertexLabel_mono {n : ℕ} (t : (decompositionSSet (joinDiagram m F)) _⦋n⦌)
+theorem joinVertexLabel_mono {n : ℕ} (t : (decompositionSSet (joinDiagram m F)) _⦋n⦌)
     {v w : Fin (n + 1)} (hvw : v ≤ w) :
-    vertexLabel m F (vertexAt m F t v) ≤ vertexLabel m F (vertexAt m F t w) := by
+    joinVertexLabel m F (joinVertex m F t v) ≤ joinVertexLabel m F (joinVertex m F t w) := by
   obtain ⟨s, hs, d⟩ := t
   cases s with
   | leftOnly k =>
     obtain rfl : n = k := by simp only [Shape.total, Shape.frontCount, Shape.backCount] at hs; omega
-    rw [vertexLabel_vertexAt_leftOnly]
+    rw [joinVertexLabel_leftOnly]
     exact Fin.zero_le _
   | rightOnly k =>
     obtain rfl : n = k := by simp only [Shape.total, Shape.frontCount, Shape.backCount] at hs; omega
-    rw [vertexAt_rightOnly, vertexAt_rightOnly]
+    rw [joinVertex_rightOnly, joinVertex_rightOnly]
     exact joinLabel_mono ((d : ComposableArrows (JoinOrdinal I m) n).map (homOfLE hvw))
   | mixed a b =>
     obtain rfl : n = a + b + 1 := by
       simp only [Shape.total, Shape.frontCount, Shape.backCount] at hs; omega
     rcases exists_inl'_or_inr' v with ⟨i, rfl⟩ | ⟨j, rfl⟩
-    · rw [vertexLabel_vertexAt_mixed_inl]
+    · rw [joinVertexLabel_mixed_inl]
       exact Fin.zero_le _
     rcases exists_inl'_or_inr' w with ⟨i', rfl⟩ | ⟨j', rfl⟩
     · have := Fin.le_def.1 hvw
       rw [inl'_val, inr'_val] at this
       omega
-    · rw [vertexAt_mixed_inr, vertexAt_mixed_inr]
+    · rw [joinVertex_mixed_inr, joinVertex_mixed_inr]
       refine joinLabel_mono ((d : MixedData (joinDiagram m F) a b).chain.map (homOfLE ?_))
       have := Fin.le_def.1 hvw
       rw [inr'_val, inr'_val] at this
@@ -331,14 +334,14 @@ variable (m F) in
 vertex `1`. It differs from the projection of `K_{F′}`, which sends `N(I)` to `1`. -/
 def joinCoordinate : decompositionSSet (joinDiagram m F) ⟶ (Δ[1] : SSet.{u}) where
   app _ := TypeCat.ofHom fun t ↦ SSet.stdSimplex.objEquiv.symm (SimplexCategory.mkHom
-    ⟨fun v ↦ vertexLabel m F (vertexAt m F t v), fun _ _ h ↦ vertexLabel_mono t h⟩)
+    ⟨fun v ↦ joinVertexLabel m F (joinVertex m F t v), fun _ _ h ↦ joinVertexLabel_mono t h⟩)
   naturality _ _ f := ConcreteCategory.hom_ext _ _ fun t ↦ SSet.stdSimplex.ext _ _ fun v ↦
-    congrArg (vertexLabel m F) (vertexAt_map t f.unop v)
+    congrArg (joinVertexLabel m F) (joinVertex_map t f.unop v)
 
-theorem vertexLabel_of_comp_joinCoordinate {n : ℕ}
+theorem joinVertexLabel_of_comp_joinCoordinate {n : ℕ}
     (w : (Δ[n] : SSet.{u}) ⟶ decompositionSSet (joinDiagram m F)) {i : Fin 2}
     (hw : w ≫ joinCoordinate m F = SSet.const (SSet.stdSimplex.obj₀Equiv.symm i))
-    (v : Fin (n + 1)) : vertexLabel m F (vertexAt m F (SSet.yonedaEquiv w) v) = i :=
+    (v : Fin (n + 1)) : joinVertexLabel m F (joinVertex m F (SSet.yonedaEquiv w) v) = i :=
   congrArg (fun z : (Δ[1] : SSet.{u}) _⦋n⦌ ↦ z v) (congrArg SSet.yonedaEquiv hw)
 
 theorem joinDiagramHom_map_comp_joinCoordinate :
@@ -346,7 +349,7 @@ theorem joinDiagramHom_map_comp_joinCoordinate :
       SSet.const (SSet.stdSimplex.obj₀Equiv.symm 0) := by
   refine NatTrans.ext (funext fun n ↦ ConcreteCategory.hom_ext _ _ fun x ↦
     SSet.stdSimplex.ext _ _ fun v ↦ ?_)
-  change vertexLabel m F ((decompositionSSet (joinDiagram m F)).map _
+  change joinVertexLabel m F ((decompositionSSet (joinDiagram m F)).map _
     ((joinDiagramHom m F).map.app _ x)) = 0
   rw [← NatTrans.naturality_apply]
   generalize (decompositionSSet F).map _ x = z
@@ -359,10 +362,11 @@ theorem joinDiagramHom_map_comp_joinCoordinate :
 theorem ordinalInclusion_comp_joinCoordinate :
     ordinalInclusion m F ≫ joinCoordinate m F = SSet.const (SSet.stdSimplex.obj₀Equiv.symm 1) :=
   NatTrans.ext (funext fun _ ↦ ConcreteCategory.hom_ext _ _ fun _ ↦
-    SSet.stdSimplex.ext _ _ fun v ↦ congrArg (vertexLabel m F) (vertexAt_rightOnly _ v))
+    SSet.stdSimplex.ext _ _ fun v ↦ congrArg (joinVertexLabel m F) (joinVertex_rightOnly _ v))
 
 /-- A map `Δⁿ → Y` factors through `f : X → Y` when its simplex is in the image of `f`. -/
-theorem exists_eq_comp_of_app {X Y : SSet.{u}} (f : X ⟶ Y) {n : ℕ} (w : (Δ[n] : SSet.{u}) ⟶ Y)
+private theorem exists_eq_comp_of_app {X Y : SSet.{u}} (f : X ⟶ Y) {n : ℕ}
+    (w : (Δ[n] : SSet.{u}) ⟶ Y)
     (h : ∃ x, f.app _ x = SSet.yonedaEquiv w) : ∃ x, w = x ≫ f := by
   obtain ⟨x, hx⟩ := h
   exact ⟨SSet.yonedaEquiv.symm x, SSet.yonedaEquiv.injective (by
@@ -373,7 +377,7 @@ theorem exists_eq_comp_joinDiagramHom_map {n : ℕ}
     (w : (Δ[n] : SSet.{u}) ⟶ decompositionSSet (joinDiagram m F))
     (hw : w ≫ joinCoordinate m F = SSet.const (SSet.stdSimplex.obj₀Equiv.symm 0)) :
     ∃ x, w = x ≫ (joinDiagramHom m F).map := by
-  have hv := vertexLabel_of_comp_joinCoordinate w hw
+  have hv := joinVertexLabel_of_comp_joinCoordinate w hw
   refine exists_eq_comp_of_app _ w ?_
   generalize SSet.yonedaEquiv w = t at hv
   obtain ⟨s, hs, d⟩ := t
@@ -384,14 +388,14 @@ theorem exists_eq_comp_joinDiagramHom_map {n : ℕ}
   | rightOnly k =>
     obtain rfl : n = k := by simp only [Shape.total, Shape.frontCount, Shape.backCount] at hs; omega
     obtain ⟨c, rfl⟩ := exists_comp_inclLeft d fun v ↦ by
-      rw [← hv v, vertexAt_rightOnly]
+      rw [← hv v, joinVertex_rightOnly]
       rfl
     exact ⟨⟨.rightOnly n, hs, c⟩, rfl⟩
   | mixed a b =>
     obtain rfl : n = a + b + 1 := by
       simp only [Shape.total, Shape.frontCount, Shape.backCount] at hs; omega
     obtain ⟨c, hc⟩ := exists_comp_inclLeft (d : MixedData (joinDiagram m F) a b).chain fun j ↦ by
-      rw [← hv ((inr' ⦋a⦌ ⦋b⦌).toOrderHom j), vertexAt_mixed_inr]
+      rw [← hv ((inr' ⦋a⦌ ⦋b⦌).toOrderHom j), joinVertex_mixed_inr]
       rfl
     obtain ⟨σ, e⟩ := d
     change c ⋙ _ = σ at hc
@@ -403,24 +407,24 @@ theorem exists_eq_comp_ordinalInclusion {n : ℕ}
     (w : (Δ[n] : SSet.{u}) ⟶ decompositionSSet (joinDiagram m F))
     (hw : w ≫ joinCoordinate m F = SSet.const (SSet.stdSimplex.obj₀Equiv.symm 1)) :
     ∃ y, w = y ≫ ordinalInclusion m F := by
-  have hv := vertexLabel_of_comp_joinCoordinate w hw
+  have hv := joinVertexLabel_of_comp_joinCoordinate w hw
   refine exists_eq_comp_of_app _ w ?_
   generalize SSet.yonedaEquiv w = t at hv
   obtain ⟨s, hs, d⟩ := t
   cases s with
   | leftOnly k =>
     obtain rfl : n = k := by simp only [Shape.total, Shape.frontCount, Shape.backCount] at hs; omega
-    exact absurd ((vertexLabel_vertexAt_leftOnly d 0).symm.trans (hv 0)) (by decide)
+    exact absurd ((joinVertexLabel_leftOnly d 0).symm.trans (hv 0)) (by decide)
   | rightOnly k =>
     obtain rfl : n = k := by simp only [Shape.total, Shape.frontCount, Shape.backCount] at hs; omega
     obtain ⟨α, rfl⟩ := exists_reindex_ordinalChain d fun v ↦ by
-      rw [← hv v, vertexAt_rightOnly]
+      rw [← hv v, joinVertex_rightOnly]
       rfl
     exact ⟨SSet.stdSimplex.objEquiv.symm (SimplexCategory.mkHom α), rfl⟩
   | mixed a b =>
     obtain rfl : n = a + b + 1 := by
       simp only [Shape.total, Shape.frontCount, Shape.backCount] at hs; omega
-    exact absurd ((vertexLabel_vertexAt_mixed_inl d hs 0).symm.trans (hv _)) (by decide)
+    exact absurd ((joinVertexLabel_mixed_inl d hs 0).symm.trans (hv _)) (by decide)
 
 theorem comp_inclLeft_injective {n : ℕ} {c c' : ComposableArrows I n}
     (h : c ⋙ Join.inclLeft I (ULift.{u} (Fin (m + 1))) = c' ⋙ Join.inclLeft _ _) : c = c' := by
@@ -460,39 +464,91 @@ section Splice
 
 variable {K : SSet.{u}} {I : Type u} [SmallCategory I] {m : ℕ} {F : I ⥤ Over K}
 
-/-- Transport along a chain to a vertex equal to `0` does not change a lift. -/
-theorem chainMap_app_heq {J : Type u} [SmallCategory J] (G : J ⥤ Over K) {l : ℕ}
-    (c : ComposableArrows J l) {j : Fin (l + 1)} (hj : j = 0) (h : 0 ≤ j) {d : SimplexCategoryᵒᵖ}
-    (y : (G.obj (c.obj 0)).left.obj d) : HEq ((chainMap G c h).app d y) y := by
-  subst hj
-  rw [chainMap_self]
-  rfl
+/-- The splice of a simplex `x` of `K_F` and a simplex `y` of `Δ[m]`: the simplex of `K_{F′}`
+across their ordered sum. Its chain is the chain of `x`, if any, followed by `y`. -/
+def splice {p q : ℕ} (x : (cutFamily F).Simplex p) (y : Fin (q + 1) →o Fin (m + 1)) :
+    (cutFamily (joinDiagram m F)).Simplex (p + q + 1) :=
+  match x with
+  | ⟨.leftOnly k, h, e⟩ =>
+    ⟨.mixed k q, by simp only [Shape.total, Shape.frontCount, Shape.backCount] at h ⊢; omega,
+      (⟨reindex (ordinalChain m) y, e⟩ : MixedData (joinDiagram m F) k q)⟩
+  | ⟨.rightOnly k, h, c⟩ =>
+    ⟨.rightOnly (k + q + 1), by
+      simp only [Shape.total, Shape.frontCount, Shape.backCount] at h ⊢; omega,
+      joinChain m c (y.monotone.functor ⋙ ordinalULift m)⟩
+  | ⟨.mixed a b, h, ⟨c, e⟩⟩ =>
+    ⟨.mixed a (b + q + 1), by
+      simp only [Shape.total, Shape.frontCount, Shape.backCount] at h ⊢; omega,
+      ⟨joinChain m c (y.monotone.functor ⋙ ordinalULift m),
+        cast (congrArg (fun z ↦ ((joinDiagram m F).obj z).left _⦋a⦌)
+          (joinChain_obj_zero c (y.monotone.functor ⋙ ordinalULift m)).symm) e⟩⟩
 
-/-- The number of vertices before the cut of a simplex, read through a face. -/
-theorem lt_frontCount_iff_of_restrict {D : CutFamily.{u}} {n l : ℕ} {t : D.Simplex n}
-    {α : Fin (l + 1) →o Fin (n + 1)} {s : Shape} {hs : s.total = l + 1} {d : D.Data s}
-    (h : t.restrict α = ⟨s, hs, d⟩) (i : Fin (l + 1)) :
-    i.val < s.frontCount ↔ (α i).val < t.shape.frontCount := by
-  rw [← t.lt_frontCount_restrict α i, h]
+/-- Restricting a lift along the prefix block of a split suffix does not change it. -/
+private theorem chainMap_restrict_heq {a b q : ℕ}
+    (σ : ComposableArrows (JoinOrdinal I m) (b + q + 1))
+    (e : ((joinDiagram m F).obj (σ.obj 0)).left _⦋a⦌) :
+    HEq ((chainMap (joinDiagram m F) σ (Fin.zero_le ((inl' ⦋b⦌ ⦋q⦌).toOrderHom 0))).app _
+      (((joinDiagram m F).obj (σ.obj 0)).left.map (mkHom OrderHom.id).op e)) e :=
+  (chainMap_app_heq σ (Fin.ext (inl'_val 0)) _).trans (heq_of_eq (by
+    change ((joinDiagram m F).obj (σ.obj 0)).left.map (𝟙 ⦋a⦌).op e = e
+    rw [op_id, Functor.map_id_apply]))
 
-variable (m F) in
-/-- A simplex of `K_F` and a simplex of `Δ[m]` extend uniquely to a simplex of `K_{F′}` across
-the ordered sum. -/
-theorem existsUnique_splice {p q : ℕ} (x : (cutFamily F).Simplex p)
+/-- The face of the splice of `x` and `y` on its first `p + 1` vertices is `x`, included in
+`K_{F′}`. -/
+theorem splice_restrict_inl {p q : ℕ} (x : (cutFamily F).Simplex p)
     (y : Fin (q + 1) →o Fin (m + 1)) :
-    ∃! t : (cutFamily (joinDiagram m F)).Simplex (p + q + 1),
-      t.restrict (inl' ⦋p⦌ ⦋q⦌).toOrderHom = (joinDiagramHom m F).map.app (op ⦋p⦌) x ∧
-        t.restrict (inr' ⦋p⦌ ⦋q⦌).toOrderHom =
-          ⟨.rightOnly q, Nat.zero_add _, reindex (ordinalChain m) y⟩ := by
-  let d : ComposableArrows (ULift.{u} (Fin (m + 1))) q := y.monotone.functor ⋙ ulUp m
+    (splice x y).restrict (inl' ⦋p⦌ ⦋q⦌).toOrderHom = (joinDiagramHom m F).map.app (op ⦋p⦌) x := by
   obtain ⟨s, hs, dat⟩ := x
   cases s with
   | leftOnly k =>
     obtain rfl : p = k := by simp only [Shape.total, Shape.frontCount, Shape.backCount] at hs; omega
-    refine ⟨⟨.mixed p q, by simp only [Shape.total, Shape.frontCount, Shape.backCount]; omega,
-      (⟨reindex (ordinalChain m) y, dat⟩ : MixedData (joinDiagram m F) p q)⟩,
-      ⟨restrict_inl_mixed _ _ _, restrict_inr_mixed _ _ _⟩, ?_⟩
-    rintro ⟨s', hs', dat'⟩ ⟨h₁, h₂⟩
+    exact restrict_inl_mixed _ _ _
+  | rightOnly k =>
+    obtain rfl : p = k := by simp only [Shape.total, Shape.frontCount, Shape.backCount] at hs; omega
+    exact (CutFamily.Simplex.restrict_rightOnly (D := cutFamily _) _ _).trans
+      (congrArg (CutFamily.Simplex.mk _ _) (reindex_inl'_joinChain dat _))
+  | mixed a b =>
+    obtain rfl : p = a + b + 1 := by
+      simp only [Shape.total, Shape.frontCount, Shape.backCount] at hs; omega
+    obtain ⟨c, e⟩ := dat
+    exact (CutFamily.Simplex.restrict_inl_splitSuffix (D := cutFamily (joinDiagram m F)) _ _).trans
+      (congrArg (CutFamily.Simplex.mk _ _) (MixedData.ext_of_heq _ (reindex_inl'_joinChain c _)
+        ((chainMap_restrict_heq _ _).trans (cast_heq _ _))))
+
+/-- The face of the splice of `x` and `y` on its last `q + 1` vertices is `y`, read as the
+chain `0 → ⋯ → m` reindexed along `y`. -/
+theorem splice_restrict_inr {p q : ℕ} (x : (cutFamily F).Simplex p)
+    (y : Fin (q + 1) →o Fin (m + 1)) :
+    (splice x y).restrict (inr' ⦋p⦌ ⦋q⦌).toOrderHom =
+      ⟨.rightOnly q, Nat.zero_add _, reindex (ordinalChain m) y⟩ := by
+  obtain ⟨s, hs, dat⟩ := x
+  cases s with
+  | leftOnly k =>
+    obtain rfl : p = k := by simp only [Shape.total, Shape.frontCount, Shape.backCount] at hs; omega
+    exact restrict_inr_mixed _ _ _
+  | rightOnly k =>
+    obtain rfl : p = k := by simp only [Shape.total, Shape.frontCount, Shape.backCount] at hs; omega
+    exact (CutFamily.Simplex.restrict_rightOnly (D := cutFamily _) _ _).trans
+      (congrArg (CutFamily.Simplex.mk _ _) (reindex_inr'_joinChain dat _))
+  | mixed a b =>
+    obtain rfl : p = a + b + 1 := by
+      simp only [Shape.total, Shape.frontCount, Shape.backCount] at hs; omega
+    obtain ⟨c, e⟩ := dat
+    exact (CutFamily.Simplex.restrict_inr_splitSuffix (D := cutFamily (joinDiagram m F)) _ _).trans
+      (congrArg (CutFamily.Simplex.mk _ _) (reindex_inr'_joinChain c _))
+
+/-- A simplex of `K_{F′}` with the two faces of a splice is the splice. -/
+theorem eq_splice {p q : ℕ} (x : (cutFamily F).Simplex p) (y : Fin (q + 1) →o Fin (m + 1))
+    (t : (cutFamily (joinDiagram m F)).Simplex (p + q + 1))
+    (h₁ : t.restrict (inl' ⦋p⦌ ⦋q⦌).toOrderHom = (joinDiagramHom m F).map.app (op ⦋p⦌) x)
+    (h₂ : t.restrict (inr' ⦋p⦌ ⦋q⦌).toOrderHom =
+      ⟨.rightOnly q, Nat.zero_add _, reindex (ordinalChain m) y⟩) : t = splice x y := by
+  let d : ComposableArrows (ULift.{u} (Fin (m + 1))) q := y.monotone.functor ⋙ ordinalULift m
+  obtain ⟨s, hs, dat⟩ := x
+  obtain ⟨s', hs', dat'⟩ := t
+  cases s with
+  | leftOnly k =>
+    obtain rfl : p = k := by simp only [Shape.total, Shape.frontCount, Shape.backCount] at hs; omega
     obtain rfl : s' = .mixed p q := CutFamily.Simplex.shape_eq_mixed _
       (congrArg CutFamily.Simplex.shape h₁) (congrArg CutFamily.Simplex.shape h₂)
     rw [CutFamily.Simplex.restrict_inr_mixed] at h₂
@@ -506,13 +562,7 @@ theorem existsUnique_splice {p q : ℕ} (x : (cutFamily F).Simplex p)
     rfl
   | rightOnly k =>
     obtain rfl : p = k := by simp only [Shape.total, Shape.frontCount, Shape.backCount] at hs; omega
-    refine ⟨⟨.rightOnly (p + q + 1), Nat.zero_add _, joinChain m dat d⟩,
-      ⟨(CutFamily.Simplex.restrict_rightOnly (D := cutFamily _) _ _).trans
-        (congrArg (CutFamily.Simplex.mk _ _) (reindex_inl'_joinChain dat d)),
-      (CutFamily.Simplex.restrict_rightOnly (D := cutFamily _) _ _).trans
-        (congrArg (CutFamily.Simplex.mk _ _) (reindex_inr'_joinChain dat d))⟩, ?_⟩
-    rintro ⟨s', hs', σ'⟩ ⟨h₁, h₂⟩
-    have h0 := mt (lt_frontCount_iff_of_restrict h₁ 0).2 (Nat.lt_irrefl 0)
+    have h0 := mt (CutFamily.Simplex.lt_frontCount_iff_of_restrict h₁ 0).2 (Nat.lt_irrefl 0)
     rw [inl'_val, Fin.val_zero] at h0
     dsimp only at h0
     obtain rfl : s' = .rightOnly (p + q + 1) := Shape.eq_of_counts (show s'.frontCount = 0 by omega)
@@ -524,44 +574,80 @@ theorem existsUnique_splice {p q : ℕ} (x : (cutFamily F).Simplex p)
     obtain rfl : p = a + b + 1 := by
       simp only [Shape.total, Shape.frontCount, Shape.backCount] at hs; omega
     obtain ⟨c, e⟩ := dat
-    have h0 := joinChain_obj_zero (m := m) c d
-    let e₁ : ((joinDiagram m F).obj ((joinChain m c d).obj 0)).left _⦋a⦌ :=
-      cast (congrArg (fun z ↦ ((joinDiagram m F).obj z).left _⦋a⦌) h0.symm) e
-    have lift_heq : ∀ (σ : ComposableArrows (JoinOrdinal I m) (b + q + 1))
-        (e' : ((joinDiagram m F).obj (σ.obj 0)).left _⦋a⦌),
-        HEq ((chainMap (joinDiagram m F) σ (Fin.zero_le ((inl' ⦋b⦌ ⦋q⦌).toOrderHom 0))).app _
-          (((joinDiagram m F).obj (σ.obj 0)).left.map (mkHom OrderHom.id).op e')) e' :=
-      fun σ e' ↦ (chainMap_app_heq _ σ (Fin.ext (inl'_val 0)) _ _).trans
-        (heq_of_eq (by
-          change ((joinDiagram m F).obj (σ.obj 0)).left.map (𝟙 ⦋a⦌).op e' = e'
-          rw [op_id, Functor.map_id_apply]))
-    refine ⟨⟨.mixed a (b + q + 1),
-      by simp only [Shape.total, Shape.frontCount, Shape.backCount]; omega,
-      (⟨joinChain m c d, e₁⟩ : MixedData (joinDiagram m F) a (b + q + 1))⟩, ⟨?_, ?_⟩, ?_⟩
-    · refine (CutFamily.Simplex.restrict_mixed_inl' (D := cutFamily (joinDiagram m F)) _ _).trans
-        (congrArg (CutFamily.Simplex.mk _ _) (MixedData.ext_of_heq _ (reindex_inl'_joinChain c d)
-          ((lift_heq _ e₁).trans (cast_heq _ _))))
-    · exact (CutFamily.Simplex.restrict_mixed_inr' (D := cutFamily (joinDiagram m F)) _ _).trans
-        (congrArg (CutFamily.Simplex.mk _ _) (reindex_inr'_joinChain c d))
-    rintro ⟨s', hs', dat'⟩ ⟨h₁, h₂⟩
-    have ha := (lt_frontCount_iff_of_restrict h₁ ⟨a, by change a < a + b + 1 + 1; omega⟩).1
-      (Nat.lt_succ_self a)
-    have hb := mt (lt_frontCount_iff_of_restrict h₁
+    have ha := (CutFamily.Simplex.lt_frontCount_iff_of_restrict h₁
+      ⟨a, by change a < a + b + 1 + 1; omega⟩).1 (Nat.lt_succ_self a)
+    have hb := mt (CutFamily.Simplex.lt_frontCount_iff_of_restrict h₁
       ⟨a + 1, by change a + 1 < a + b + 1 + 1; omega⟩).2 (Nat.lt_irrefl _)
     rw [inl'_val] at ha hb
     dsimp only at ha hb
     obtain rfl : s' = .mixed a (b + q + 1) := Shape.eq_of_counts
       (show s'.frontCount = a + 1 by omega)
       (show s'.backCount = b + q + 1 + 1 by simp only [Shape.total] at hs'; omega)
-    rw [CutFamily.Simplex.restrict_mixed_inl'] at h₁
-    rw [CutFamily.Simplex.restrict_mixed_inr'] at h₂
+    rw [CutFamily.Simplex.restrict_inl_splitSuffix] at h₁
+    rw [CutFamily.Simplex.restrict_inr_splitSuffix] at h₂
     obtain ⟨σ', e'⟩ := dat'
     obtain ⟨hc, he⟩ := MixedData.mk.inj (eq_of_heq (CutFamily.Simplex.mk.inj h₁).2)
     have hσ : σ' = joinChain m c d :=
       eq_joinChain (c := c) (d := d) σ' hc (eq_of_heq (CutFamily.Simplex.mk.inj h₂).2)
     subst hσ
     exact congrArg (CutFamily.Simplex.mk _ _) (congrArg (MixedData.mk _)
-      (eq_of_heq (((lift_heq _ e').symm.trans he).trans (cast_heq _ _).symm)))
+      (eq_of_heq (((chainMap_restrict_heq _ e').symm.trans he).trans (cast_heq _ _).symm)))
+
+variable (m F) in
+/-- A simplex of `K_F` and a simplex of `Δ[m]` extend uniquely across the ordered sum to a
+simplex of `K_{F′}`, their splice. -/
+theorem existsUnique_splice {p q : ℕ} (x : (cutFamily F).Simplex p)
+    (y : Fin (q + 1) →o Fin (m + 1)) :
+    ∃! t : (cutFamily (joinDiagram m F)).Simplex (p + q + 1),
+      t.restrict (inl' ⦋p⦌ ⦋q⦌).toOrderHom = (joinDiagramHom m F).map.app (op ⦋p⦌) x ∧
+        t.restrict (inr' ⦋p⦌ ⦋q⦌).toOrderHom =
+          ⟨.rightOnly q, Nat.zero_add _, reindex (ordinalChain m) y⟩ :=
+  ⟨splice x y, ⟨splice_restrict_inl x y, splice_restrict_inr x y⟩,
+    fun t ⟨h₁, h₂⟩ ↦ eq_splice x y t h₁ h₂⟩
+
+/-- The concatenation of a chain of `I` with a chain `y` of `[m]` lies in `X₀` exactly when `y`
+misses a vertex of `[m]`. -/
+theorem joinChain_mem_joinBoundary_iff {a q : ℕ} (c : ComposableArrows I a)
+    (y : Fin (q + 1) →o Fin (m + 1)) :
+    joinChain m c (y.monotone.functor ⋙ ordinalULift m) ∈
+      (joinBoundary I m).obj (op ⦋a + q + 1⦌) ↔ ¬ Function.Surjective y := by
+  have hl := Functor.congr_obj (reindex_inl'_joinChain c (y.monotone.functor ⋙ ordinalULift m))
+  have hr := Functor.congr_obj (reindex_inr'_joinChain c (y.monotone.functor ⋙ ordinalULift m))
+  constructor
+  · rintro (h | ⟨j, h⟩) hs
+    · obtain ⟨j, hj⟩ := h ((inl' ⦋a⦌ ⦋q⦌).toOrderHom 0)
+      exact absurd ((hl 0).symm.trans hj) (by simp)
+    · obtain ⟨k, hk⟩ := hs j.down
+      exact h _ ((hr k).trans (congrArg (fun z ↦ Join.right (ULift.up z)) hk))
+  · intro hs
+    obtain ⟨j, hj⟩ : ∃ j, ∀ k, y k ≠ j := by
+      by_contra h
+      push Not at h
+      exact hs h
+    refine Or.inr ⟨⟨j⟩, fun v hv ↦ ?_⟩
+    rcases exists_inl'_or_inr' v with ⟨i, rfl⟩ | ⟨k, rfl⟩
+    · exact absurd ((hl i).symm.trans hv) (by simp)
+    · exact hj k (congrArg ULift.down (Join.right.inj ((hr k).symm.trans hv)))
+
+/-- The splice of `x` and `y` lies in `K′_{X₀}` exactly when `x` lies in `K` or `y` misses a
+vertex of `[m]`. -/
+theorem splice_mem_joinBoundary_iff {p q : ℕ} (x : (cutFamily F).Simplex p)
+    (y : Fin (q + 1) →o Fin (m + 1)) :
+    splice x y ∈ (decompositionSubcomplex (joinDiagram m F) (joinBoundary I m)).obj
+      (op ⦋p + q + 1⦌) ↔ x.shape = .leftOnly p ∨ ¬ Function.Surjective y := by
+  obtain ⟨s, hs, dat⟩ := x
+  cases s with
+  | leftOnly k =>
+    obtain rfl : p = k := by simp only [Shape.total, Shape.frontCount, Shape.backCount] at hs; omega
+    exact iff_of_true (Or.inl fun _ ↦ ⟨_, rfl⟩) (Or.inl rfl)
+  | rightOnly k =>
+    obtain rfl : p = k := by simp only [Shape.total, Shape.frontCount, Shape.backCount] at hs; omega
+    exact (joinChain_mem_joinBoundary_iff (dat : ComposableArrows I p) y).trans (by simp)
+  | mixed a b =>
+    obtain rfl : p = a + b + 1 := by
+      simp only [Shape.total, Shape.frontCount, Shape.backCount] at hs; omega
+    obtain ⟨c, e⟩ := dat
+    exact (joinChain_mem_joinBoundary_iff c y).trans (by simp)
 
 end Splice
 
@@ -578,17 +664,10 @@ theorem uniqueMixedSimplices_joinDiagram :
   intro p q x y
   obtain ⟨t, ⟨h₁, h₂⟩, hu⟩ := existsUnique_splice m F (SSet.yonedaEquiv x)
     (SSet.stdSimplex.asOrderHom (SSet.yonedaEquiv y))
-  have key : ∀ (t : (Δ[p + q + 1] : SSet.{u}) ⟶ decompositionSSet (joinDiagram m F)) {b : ℕ}
-      (f : ⦋b⦌ ⟶ ⦋p + q + 1⦌) {X : SSet.{u}} (g : X ⟶ decompositionSSet (joinDiagram m F))
-      (z : (Δ[b] : SSet.{u}) ⟶ X),
-      SSet.stdSimplex.map f ≫ t = z ≫ g ↔
-        (SSet.yonedaEquiv t).restrict f.toOrderHom = g.app _ (SSet.yonedaEquiv z) :=
-    fun t b f X g z ↦ by
-      rw [← SSet.yonedaEquiv.apply_eq_iff_eq, ← SSet.yonedaEquiv_naturality, SSet.yonedaEquiv_comp]
-      rfl
   let e := SSet.yonedaEquiv (X := decompositionSSet (joinDiagram m F)) (n := ⦋p + q + 1⦌)
   have ht : e (e.symm t) = t := e.apply_symm_apply t
-  refine ⟨e.symm t, ⟨(key _ _ _ _).2 ?_, (key _ _ _ _).2 ?_⟩, fun t' ⟨h₁', h₂'⟩ ↦ e.injective ?_⟩
+  refine ⟨e.symm t, ⟨(face_eq_iff _ _ _ _).2 ?_, (face_eq_iff _ _ _ _).2 ?_⟩,
+    fun t' ⟨h₁', h₂'⟩ ↦ e.injective ?_⟩
   · change (e (e.symm t)).restrict _ = _
     rw [ht]
     exact h₁
@@ -596,7 +675,7 @@ theorem uniqueMixedSimplices_joinDiagram :
     rw [ht]
     exact h₂
   · rw [ht]
-    exact hu _ ⟨(key _ _ _ _).1 h₁', (key _ _ _ _).1 h₂'⟩
+    exact hu _ ⟨(face_eq_iff _ _ _ _).1 h₁', (face_eq_iff _ _ _ _).1 h₂'⟩
 
 /-- The comparison `K_F ⋆ Δ[m] → K_{F′}`, extending the inclusions of `K_F` and of `Δ[m]`. -/
 def joinComparison :
@@ -623,6 +702,28 @@ instance isIso_joinComparison : IsIso (joinComparison m F) :=
 def simplexJoinIso :
     simplicialJoin (decompositionSSet F) Δ[m] ≅ decompositionSSet (joinDiagram m F) :=
   asIso (joinComparison m F)
+
+/-- On `K ⋆ Δ[m]` the comparison is the cell of the chain `0 → ⋯ → m` of `I ⋆ [m]`. -/
+theorem map_prefixInclusion_joinComparison :
+    simplicialJoinBifunctor.map (prefixInclusion F ×ₘ 𝟙 (Δ[m] : SSet.{u})) ≫ joinComparison m F =
+      concreteJoinComparison K Δ[m] ≫ cellMap (joinDiagram m F) (ordinalChain m) := by
+  have hu : UniqueMixedSimplices (prefixInclusion F ≫ (joinDiagramHom m F).map)
+      (ordinalInclusion m F) := fun _ _ x y ↦ by
+    simpa only [Category.assoc] using uniqueMixedSimplices_joinDiagram m F (x ≫ prefixInclusion F) y
+  have h₁ : simplicialJoinInl K Δ[m] ≫ simplicialJoinBifunctor.map
+      (prefixInclusion F ×ₘ 𝟙 (Δ[m] : SSet.{u})) ≫ joinComparison m F =
+        prefixInclusion F ≫ (joinDiagramHom m F).map := by
+    rw [← Category.assoc, simplicialJoinInl_naturality, Category.assoc,
+      simplicialJoinInl_joinComparison]
+  have h₂ : simplicialJoinInr K Δ[m] ≫ simplicialJoinBifunctor.map
+      (prefixInclusion F ×ₘ 𝟙 (Δ[m] : SSet.{u})) ≫ joinComparison m F = ordinalInclusion m F := by
+    rw [← Category.assoc, simplicialJoinInr_naturality, Category.id_comp,
+      simplicialJoinInr_joinComparison]
+  exact hu.existsUnique.unique ⟨h₁, h₂⟩
+    ⟨(congrArg (· ≫ cellMap (joinDiagram m F) (ordinalChain m))
+      (simplicialJoinInl_concreteJoinComparison (L := K) (Y := Δ[m]))).trans rfl,
+    congrArg (· ≫ cellMap (joinDiagram m F) (ordinalChain m))
+      (simplicialJoinInr_concreteJoinComparison (L := K) (Y := Δ[m]))⟩
 
 end Iso
 

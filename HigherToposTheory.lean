@@ -243,6 +243,7 @@ public import HigherToposTheory.Chapter4.ConcreteJoin
 public import HigherToposTheory.Chapter4.DiagramDecompositionExtension
 public import HigherToposTheory.Chapter4.DiagramDecompositionOrdinalJoin
 public import HigherToposTheory.Chapter4.DiagramDecompositionSimplexJoin
+public import HigherToposTheory.Chapter4.DiagramDecompositionTrivialFibration
 public import HigherToposTheory.Chapter4.GrothendieckSimplices
 public import HigherToposTheory.Chapter4.RightMappingLeftColumn
 public import HigherToposTheory.Chapter4.RightMappingComparisonSquare
