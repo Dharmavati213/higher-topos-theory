@@ -22,11 +22,12 @@ After Remark 4.2.3.2 the text makes three further assertions, all proved here.
 * `projection F : K_F ⟶ Δ[1]` has fibre `K` over `0` and fibre `N(I)` over `1`
   (`projection_app_eq_const_zero_iff`, `projection_app_eq_const_one_iff`). The inclusions
   `prefixInclusion F` and `nerveInclusion F` are monomorphisms.
-* `vertex F I` is the vertex `X_I` of `N(I) ⊆ K_F`.
-* `coneMap F I : K_I^▷ ⟶ K_F` makes the square with `π_I : K_I → K` commute and sends the
+* `vertex F i` is the vertex `X_I` of `N(I) ⊆ K_F` for an object `i` of `I`.
+* `coneMap F i : K_I^▷ ⟶ K_F` makes the square with `π_I : K_I → K` commute and sends the
   cone point to `X_I`.
 
-To build `coneMap` we make `K_F` functorial in maps of diagrams (`DiagramHom.map`). We also show
+To build `coneMap` we make `K_F` functorial in maps of diagrams (`DiagramHom.map`, with
+`DiagramHom.map_id` and `DiagramHom.map_comp`). We also show
 that for `K` over itself, indexed by the terminal category, `K_F` is the right cone `K^▷`
 (`isIso_coneComparison`), using the recognition criterion for joins in lean-formalizations.
 
@@ -162,23 +163,31 @@ def projection : D.toSSet ⟶ (Δ[1] : SSet.{u}) where
 theorem Simplex.cut_eq_last_iff {n : ℕ} (x : D.Simplex n) :
     x.cut = Fin.last (n + 1) ↔ x.shape = .leftOnly n := by
   obtain ⟨s, h, d⟩ := x
-  cases s <;> simp [Simplex.cut, Fin.ext_iff, Shape.total, Shape.frontCount, Shape.backCount] at h ⊢
-  omega
+  have h' : s.frontCount + s.backCount = n + 1 := h
+  rw [Fin.ext_iff, Fin.val_last]
+  change s.frontCount = n + 1 ↔ _
+  refine ⟨fun hf ↦ Shape.eq_of_counts hf (show s.backCount = 0 by omega), ?_⟩
+  rintro (rfl : s = _)
+  rfl
 
 theorem Simplex.cut_eq_zero_iff {n : ℕ} (x : D.Simplex n) :
     x.cut = 0 ↔ x.shape = .rightOnly n := by
   obtain ⟨s, h, d⟩ := x
-  cases s <;> simp [Simplex.cut, Fin.ext_iff, Shape.total, Shape.frontCount, Shape.backCount] at h ⊢
-  omega
+  have h' : s.frontCount + s.backCount = n + 1 := h
+  rw [Fin.ext_iff, Fin.val_zero]
+  change s.frontCount = 0 ↔ _
+  refine ⟨fun hf ↦ Shape.eq_of_counts hf (show s.backCount = n + 1 by omega), ?_⟩
+  rintro (rfl : s = _)
+  rfl
 
-theorem objMk₁_last_eq_const (n : ℕ) :
+private theorem objMk₁_last_eq_const (n : ℕ) :
     SSet.stdSimplex.objMk₁.{u} (Fin.last (n + 1)) = SSet.stdSimplex.const 1 0 (op ⦋n⦌) := by
   apply SSet.stdSimplex.ext
   intro j
   rw [SSet.stdSimplex.objMk₁_of_castSucc_lt _ _ (Fin.castSucc_lt_last j)]
   rfl
 
-theorem objMk₁_zero_eq_const (n : ℕ) :
+private theorem objMk₁_zero_eq_const (n : ℕ) :
     SSet.stdSimplex.objMk₁.{u} (0 : Fin (n + 2)) = SSet.stdSimplex.const 1 1 (op ⦋n⦌) := by
   apply SSet.stdSimplex.ext
   intro j
@@ -252,7 +261,7 @@ theorem chainMap_hom_app {l : ℕ} (c : ComposableArrows I l) {j j' : Fin (l + 1
   rw [← chainMap_hom c h]
   rfl
 
-theorem map_mkHom_map_mkHom (X : SSet.{u}) {m n p : ℕ} (a : Fin (m + 1) →o Fin (n + 1))
+private theorem map_mkHom_map_mkHom (X : SSet.{u}) {m n p : ℕ} (a : Fin (m + 1) →o Fin (n + 1))
     (b : Fin (n + 1) →o Fin (p + 1)) (x : X _⦋p⦌) :
     X.map (mkHom a).op (X.map (mkHom b).op x) = X.map (mkHom (b.comp a)).op x :=
   (Functor.map_comp_apply X _ _ x).symm
@@ -527,7 +536,7 @@ section Faces
 variable {K : SSet.{u}} {I : Type u} [SmallCategory I] (F : I ⥤ Over K)
 
 /-- The order map out of the empty ordinal. -/
-def emptyOrderHom (α : Type*) [Preorder α] : Fin 0 →o α :=
+private def emptyOrderHom (α : Type*) [Preorder α] : Fin 0 →o α :=
   ⟨Fin.elim0, fun a ↦ a.elim0⟩
 
 /-- The face of a mixed simplex spanned by its prefix is `e₋`. -/
@@ -672,6 +681,29 @@ def cutHom : (cutFamily F').Hom (cutFamily F) where
 /-- The induced map `K'_{F'} → K_F`. -/
 def map : decompositionSSet F' ⟶ decompositionSSet F := h.cutHom.toSSetHom
 
+variable (F) in
+/-- The identity map of a diagram. -/
+def id : DiagramHom F F where
+  base := 𝟙 K
+  index := 𝟭 I
+  lift _ := 𝟙 _
+  lift_hom _ := by simp
+  lift_naturality _ := by simp
+
+/-- The composite of two maps of diagrams. -/
+def comp {K'' : SSet.{u}} {L : Type u} [SmallCategory L] {F'' : L ⥤ Over K''}
+    (h' : DiagramHom F'' F') : DiagramHom F'' F where
+  base := h'.base ≫ h.base
+  index := h'.index ⋙ h.index
+  lift j := h'.lift j ≫ h.lift (h'.index.obj j)
+  lift_hom j := by
+    change h'.lift j ≫ h.lift (h'.index.obj j) ≫ (F.obj (h.index.obj (h'.index.obj j))).hom = _
+    rw [h.lift_hom, ← Category.assoc, h'.lift_hom, Category.assoc]
+  lift_naturality {j j'} g := by
+    change (F''.map g).left ≫ h'.lift j' ≫ h.lift (h'.index.obj j') =
+      (h'.lift j ≫ h.lift (h'.index.obj j)) ≫ (F.map (h.index.map (h'.index.map g))).left
+    rw [← Category.assoc, h'.lift_naturality, Category.assoc, h.lift_naturality, Category.assoc]
+
 theorem prefixInclusion_comp_map : prefixInclusion F' ≫ h.map = h.base ≫ prefixInclusion F :=
   rfl
 
@@ -681,6 +713,28 @@ theorem nerveInclusion_comp_map :
 
 theorem map_comp_projection : h.map ≫ projection F = projection F' :=
   rfl
+
+variable (F) in
+theorem map_id : (DiagramHom.id F).map = 𝟙 (decompositionSSet F) := by
+  have e : ∀ s d, (DiagramHom.id F).cutHom.app s d = d := by
+    intro s
+    cases s <;> exact fun _ ↦ rfl
+  apply NatTrans.ext
+  funext n
+  apply ConcreteCategory.hom_ext
+  rintro ⟨s, hs, d⟩
+  exact congrArg (CutFamily.Simplex.mk (D := cutFamily F) s hs) (e s d)
+
+theorem map_comp {K'' : SSet.{u}} {L : Type u} [SmallCategory L] {F'' : L ⥤ Over K''}
+    (h' : DiagramHom F'' F') : (h.comp h').map = h'.map ≫ h.map := by
+  have e : ∀ s d, (h.comp h').cutHom.app s d = h.cutHom.app s (h'.cutHom.app s d) := by
+    intro s
+    cases s <;> exact fun _ ↦ rfl
+  apply NatTrans.ext
+  funext n
+  apply ConcreteCategory.hom_ext
+  rintro ⟨s, hs, d⟩
+  exact congrArg (CutFamily.Simplex.mk (D := cutFamily F) s hs) (e s d)
 
 theorem map_vertex (j : J) : h.map.app _ (vertex F' j) = vertex F (h.index.obj j) := by
   exact congrArg (CutFamily.Simplex.mk (D := cutFamily F) (.rightOnly 0) (Nat.zero_add _))

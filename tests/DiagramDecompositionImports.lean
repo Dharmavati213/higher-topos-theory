@@ -3,9 +3,7 @@ module
 import HigherToposTheory.Chapter4.DiagramDecomposition
 
 /-!
-Narrow-import witnesses for HTT Notation 4.2.3.1 and Remark 4.2.3.2. Run with
-`lake env lean -DwarningAsError=true tests/DiagramDecompositionImports.lean` after building the
-Book.
+Narrow-import witnesses for HTT Notation 4.2.3.1 and Remark 4.2.3.2.
 
 The module alone supplies `K_F` with its simplices, the projection to `Δ¹` and its two fibres,
 the vertices `X_I`, the maps `π'_I` and the comparison with the right cone. This file is itself a
@@ -74,6 +72,8 @@ example : List Lean.Name := [
   ``HigherToposTheory.DiagramDecomposition.restrict_inl_mixed,
   ``HigherToposTheory.DiagramDecomposition.restrict_inr_mixed,
   ``HigherToposTheory.DiagramDecomposition.DiagramHom.map,
+  ``HigherToposTheory.DiagramDecomposition.DiagramHom.map_id,
+  ``HigherToposTheory.DiagramDecomposition.DiagramHom.map_comp,
   ``HigherToposTheory.DiagramDecomposition.DiagramHom.prefixInclusion_comp_map,
   ``HigherToposTheory.DiagramDecomposition.DiagramHom.nerveInclusion_comp_map,
   ``HigherToposTheory.DiagramDecomposition.DiagramHom.map_vertex,

@@ -32,10 +32,6 @@ private theorem δ_zero_eq_inr' : (δ 0 : ⦋0⦌ ⟶ ⦋1⦌) = AugmentedSimple
   rw [Fin.fin_one_eq_zero i, AugmentedSimplexCategory.inr'_eval]
   rfl
 
-/-- For `K` over itself and the terminal category, `K_F` is the right cone `K^▷`. -/
-example (K : SSet.{u}) : simplicialRightCone K ≅ decompositionSSet (pointDiagram K) :=
-  asIso (coneComparison K)
-
 /-- In the cone, the edge from a vertex `v` of `K` to the cone vertex has `v` and the cone vertex
 as its faces. -/
 example (K : SSet.{u}) (v : K _⦋0⦌) :
