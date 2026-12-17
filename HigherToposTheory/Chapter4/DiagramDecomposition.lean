@@ -35,6 +35,11 @@ This generalizes ochachacha's canonical construction in
 `HigherToposTheory.DiagramDecompositionRetraction`, which treats the category-of-simplices
 diagram. We reuse its cut shapes, block operators and pulled-back cuts, and our restriction
 follows its `CutSimplex.restrict`.
+
+The restrictions of simplices with one empty block, the two faces of a mixed simplex
+(`CutFamily.Simplex.restrict_inl_mixed`, `CutFamily.Simplex.restrict_inr_mixed`) and the fibres
+of the projection to `Δ¹` are stated once for every cut family. The join with explicit simplices
+in `HigherToposTheory.Chapter4.ConcreteJoin` uses them as well.
 -/
 
 @[expose] public section
@@ -118,6 +123,70 @@ theorem Simplex.restrict_comp {l m n : ℕ} (x : D.Simplex n) (f : Fin (m + 1) �
   change Simplex.mk q.shape q.total (D.act q.operator (D.act p.operator x.data)) = _
   rw [D.act_comp]
   rfl
+
+/-- A simplex with empty suffix restricts within its prefix block. -/
+theorem Simplex.restrict_leftOnly {m n : ℕ} (x : D.Data (.leftOnly n))
+    (α : Fin (m + 1) →o Fin (n + 1)) :
+    (⟨.leftOnly n, rfl, x⟩ : D.Simplex n).restrict α =
+      ⟨.leftOnly m, rfl, D.act (⟨α, OrderHom.id⟩ : BlockOperator (.leftOnly m) (.leftOnly n)) x⟩ :=
+  Simplex.restrict_of_operator (⟨.leftOnly n, rfl, x⟩ : D.Simplex n) (new := .leftOnly m)
+    ⟨α, OrderHom.id⟩ rfl _ fun i ↦ by
+      induction i using Fin.addCases with
+      | left i => rw [BlockOperator.toOrderHom_front]; rfl
+      | right i => exact i.elim0
+
+/-- A simplex with empty prefix restricts within its suffix block. -/
+theorem Simplex.restrict_rightOnly {m n : ℕ} (x : D.Data (.rightOnly n))
+    (α : Fin (m + 1) →o Fin (n + 1)) :
+    (⟨.rightOnly n, Nat.zero_add _, x⟩ : D.Simplex n).restrict α =
+      ⟨.rightOnly m, Nat.zero_add _,
+        D.act (⟨OrderHom.id, α⟩ : BlockOperator (.rightOnly m) (.rightOnly n)) x⟩ :=
+  Simplex.restrict_of_operator (⟨.rightOnly n, Nat.zero_add _, x⟩ : D.Simplex n)
+    (new := .rightOnly m) ⟨OrderHom.id, α⟩ (Nat.zero_add _) _ fun i ↦ by
+      induction i using Fin.addCases with
+      | left i => exact i.elim0
+      | right i =>
+        rw [BlockOperator.toOrderHom_back]
+        change 0 + (α i).val = (α (Fin.cast _ (Fin.natAdd 0 i))).val
+        rw [Nat.zero_add]
+        exact congrArg (fun j ↦ (α j).val) (Fin.ext (Nat.zero_add _).symm)
+
+/-- The block operator of the prefix face of a mixed shape. -/
+def inlOperator (p q : ℕ) : BlockOperator (.leftOnly p) (.mixed p q) :=
+  ⟨OrderHom.id, ⟨Fin.elim0, fun a ↦ a.elim0⟩⟩
+
+/-- The block operator of the suffix face of a mixed shape. -/
+def inrOperator (p q : ℕ) : BlockOperator (.rightOnly q) (.mixed p q) :=
+  ⟨⟨Fin.elim0, fun a ↦ a.elim0⟩, OrderHom.id⟩
+
+/-- The face of a mixed simplex spanned by its prefix. -/
+theorem Simplex.restrict_inl_mixed {p q : ℕ} (x : D.Data (.mixed p q))
+    (h : (Shape.mixed p q).total = p + q + 2) :
+    (⟨.mixed p q, h, x⟩ : D.Simplex (p + q + 1)).restrict
+      (AugmentedSimplexCategory.inl' ⦋p⦌ ⦋q⦌).toOrderHom =
+        ⟨.leftOnly p, rfl, D.act (inlOperator p q) x⟩ :=
+  Simplex.restrict_of_operator (⟨.mixed p q, h, x⟩ : D.Simplex _) (new := .leftOnly p)
+    (inlOperator p q) rfl _ fun i ↦ by
+      induction i using Fin.addCases with
+      | left i =>
+        rw [BlockOperator.toOrderHom_front, AugmentedSimplexCategory.inl'_eval]
+        rfl
+      | right i => exact i.elim0
+
+/-- The face of a mixed simplex spanned by its suffix. -/
+theorem Simplex.restrict_inr_mixed {p q : ℕ} (x : D.Data (.mixed p q))
+    (h : (Shape.mixed p q).total = p + q + 2) :
+    (⟨.mixed p q, h, x⟩ : D.Simplex (p + q + 1)).restrict
+      (AugmentedSimplexCategory.inr' ⦋p⦌ ⦋q⦌).toOrderHom =
+        ⟨.rightOnly q, Nat.zero_add _, D.act (inrOperator p q) x⟩ :=
+  Simplex.restrict_of_operator (⟨.mixed p q, h, x⟩ : D.Simplex _) (new := .rightOnly q)
+    (inrOperator p q) (Nat.zero_add _) _ fun i ↦ by
+      induction i using Fin.addCases with
+      | left i => exact i.elim0
+      | right i =>
+        rw [BlockOperator.toOrderHom_back, AugmentedSimplexCategory.inr'_eval]
+        change (p + 1) + i.val = (p + 1) + (0 + i.val)
+        rw [Nat.zero_add]
 
 /-- The simplicial set of a cut family. -/
 def toSSet (D : CutFamily.{u}) : SSet.{u} where
@@ -207,6 +276,41 @@ theorem projection_app_eq_const_one_iff {n : ℕ} (x : D.Simplex n) :
       x.shape = .rightOnly n := by
   rw [← x.cut_eq_zero_iff, ← objMk₁_zero_eq_const]
   exact SSet.stdSimplex.objMk₁_bijective.injective.eq_iff
+
+/-- A simplex with empty suffix lies over the vertex `0` of `Δ¹`. -/
+theorem projection_app_leftOnly {n : ℕ} (x : D.Data (.leftOnly n)) :
+    D.projection.app (op ⦋n⦌) ⟨.leftOnly n, rfl, x⟩ = SSet.stdSimplex.const 1 0 (op ⦋n⦌) :=
+  (projection_app_eq_const_zero_iff _).2 rfl
+
+/-- A simplex with empty prefix lies over the vertex `1` of `Δ¹`. -/
+theorem projection_app_rightOnly {n : ℕ} (x : D.Data (.rightOnly n)) :
+    D.projection.app (op ⦋n⦌) ⟨.rightOnly n, Nat.zero_add _, x⟩ =
+      SSet.stdSimplex.const 1 1 (op ⦋n⦌) :=
+  (projection_app_eq_const_one_iff _).2 rfl
+
+/-- A simplex `Δⁿ → D.toSSet` over the vertex `0` of `Δ¹` has an empty suffix. -/
+theorem exists_leftOnly_of_comp_projection {n : ℕ} (w : Δ[n] ⟶ D.toSSet)
+    (hw : w ≫ D.projection = SSet.const (SSet.stdSimplex.obj₀Equiv.symm 0)) :
+    ∃ x : D.Data (.leftOnly n), SSet.yonedaEquiv w = ⟨.leftOnly n, rfl, x⟩ := by
+  have h := (projection_app_eq_const_zero_iff (SSet.yonedaEquiv w)).1
+    (congrArg SSet.yonedaEquiv hw)
+  generalize SSet.yonedaEquiv w = y at h ⊢
+  obtain ⟨s, hs, x⟩ := y
+  change s = _ at h
+  subst h
+  exact ⟨x, rfl⟩
+
+/-- A simplex `Δⁿ → D.toSSet` over the vertex `1` of `Δ¹` has an empty prefix. -/
+theorem exists_rightOnly_of_comp_projection {n : ℕ} (w : Δ[n] ⟶ D.toSSet)
+    (hw : w ≫ D.projection = SSet.const (SSet.stdSimplex.obj₀Equiv.symm 1)) :
+    ∃ x : D.Data (.rightOnly n), SSet.yonedaEquiv w = ⟨.rightOnly n, Nat.zero_add _, x⟩ := by
+  have h := (projection_app_eq_const_one_iff (SSet.yonedaEquiv w)).1
+    (congrArg SSet.yonedaEquiv hw)
+  generalize SSet.yonedaEquiv w = y at h ⊢
+  obtain ⟨s, hs, x⟩ := y
+  change s = _ at h
+  subst h
+  exact ⟨x, rfl⟩
 
 /-- A shapewise map of cut families commuting with every block operator. -/
 structure Hom (D E : CutFamily.{u}) where
@@ -462,36 +566,15 @@ abbrev projection : decompositionSSet F ⟶ (Δ[1] : SSet.{u}) := (cutFamily F).
 /-- The inclusion `K ⊆ K_F` of the simplices with empty suffix. -/
 def prefixInclusion : K ⟶ decompositionSSet F where
   app n := TypeCat.ofHom fun x ↦ (⟨.leftOnly n.unop.len, rfl, x⟩ : (cutFamily F).Simplex _)
-  naturality m n f := by
-    apply ConcreteCategory.hom_ext
-    intro x
-    refine Eq.symm (CutFamily.Simplex.restrict_of_operator
-      (D := cutFamily F) ⟨.leftOnly _, rfl, x⟩ (new := .leftOnly _)
-      ⟨f.unop.toOrderHom, OrderHom.id⟩ rfl _ ?_)
-    intro i
-    induction i using Fin.addCases with
-    | left i => rw [BlockOperator.toOrderHom_front]; rfl
-    | right i => exact i.elim0
+  naturality _ _ f := ConcreteCategory.hom_ext _ _ fun x ↦
+    (CutFamily.Simplex.restrict_leftOnly (D := cutFamily F) x f.unop.toOrderHom).symm
 
 /-- The inclusion `N(I) ⊆ K_F` of the simplices with empty prefix. -/
 def nerveInclusion : nerve I ⟶ decompositionSSet F where
   app n := TypeCat.ofHom fun c ↦
     (⟨.rightOnly n.unop.len, Nat.zero_add _, c⟩ : (cutFamily F).Simplex _)
-  naturality m n f := by
-    apply ConcreteCategory.hom_ext
-    intro c
-    refine Eq.symm (CutFamily.Simplex.restrict_of_operator
-      (D := cutFamily F) ⟨.rightOnly _, Nat.zero_add _, c⟩ (new := .rightOnly n.unop.len)
-      ⟨OrderHom.id, f.unop.toOrderHom⟩
-      (Nat.zero_add _) _ ?_)
-    intro i
-    induction i using Fin.addCases with
-    | left i => exact i.elim0
-    | right i =>
-      rw [BlockOperator.toOrderHom_back]
-      change 0 + _ = _
-      rw [Nat.zero_add]
-      exact congrArg (fun j ↦ (f.unop.toOrderHom j).val) (Fin.ext (Nat.zero_add _).symm)
+  naturality _ _ f := ConcreteCategory.hom_ext _ _ fun c ↦
+    (CutFamily.Simplex.restrict_rightOnly (D := cutFamily F) c f.unop.toOrderHom).symm
 
 /-- The vertex `X_I` of `N(I) ⊆ K_F`. -/
 def vertex (i : I) : (decompositionSSet F) _⦋0⦌ :=
@@ -535,24 +618,14 @@ section Faces
 
 variable {K : SSet.{u}} {I : Type u} [SmallCategory I] (F : I ⥤ Over K)
 
-/-- The order map out of the empty ordinal. -/
-private def emptyOrderHom (α : Type*) [Preorder α] : Fin 0 →o α :=
-  ⟨Fin.elim0, fun a ↦ a.elim0⟩
-
 /-- The face of a mixed simplex spanned by its prefix is `e₋`. -/
 theorem restrict_inl_mixed {p q : ℕ} (x : MixedData F p q)
     (h : (Shape.mixed p q).total = p + q + 2) :
     (⟨.mixed p q, h, x⟩ : (cutFamily F).Simplex (p + q + 1)).restrict
       (AugmentedSimplexCategory.inl' ⦋p⦌ ⦋q⦌).toOrderHom = ⟨.leftOnly p, rfl, x.base⟩ := by
-  refine (CutFamily.Simplex.restrict_of_operator (⟨.mixed p q, h, x⟩ : (cutFamily F).Simplex _)
-    (new := .leftOnly p) ⟨OrderHom.id, emptyOrderHom _⟩ rfl _ fun i ↦ ?_).trans ?_
-  · induction i using Fin.addCases with
-    | left i =>
-      rw [BlockOperator.toOrderHom_front, AugmentedSimplexCategory.inl'_eval]
-      rfl
-    | right i => exact i.elim0
-  · change (⟨.leftOnly p, rfl, K.map (𝟙 ⦋p⦌).op x.base⟩ : (cutFamily F).Simplex p) = _
-    rw [op_id, Functor.map_id_apply]
+  refine (CutFamily.Simplex.restrict_inl_mixed (D := cutFamily F) x h).trans ?_
+  change (⟨.leftOnly p, rfl, K.map (𝟙 ⦋p⦌).op x.base⟩ : (cutFamily F).Simplex p) = _
+  rw [op_id, Functor.map_id_apply]
 
 /-- The face of a mixed simplex spanned by its suffix is its chain. -/
 theorem restrict_inr_mixed {p q : ℕ} (x : MixedData F p q)
@@ -560,44 +633,23 @@ theorem restrict_inr_mixed {p q : ℕ} (x : MixedData F p q)
     (⟨.mixed p q, h, x⟩ : (cutFamily F).Simplex (p + q + 1)).restrict
       (AugmentedSimplexCategory.inr' ⦋p⦌ ⦋q⦌).toOrderHom =
         ⟨.rightOnly q, Nat.zero_add _, x.chain⟩ :=
-  CutFamily.Simplex.restrict_of_operator (⟨.mixed p q, h, x⟩ : (cutFamily F).Simplex _)
-    (new := .rightOnly q) ⟨emptyOrderHom _, OrderHom.id⟩ (Nat.zero_add _) _ fun i ↦ by
-      induction i using Fin.addCases with
-      | left i => exact i.elim0
-      | right i =>
-        rw [BlockOperator.toOrderHom_back, AugmentedSimplexCategory.inr'_eval]
-        change (p + 1) + i.val = (p + 1) + (0 + i.val)
-        rw [Nat.zero_add]
+  CutFamily.Simplex.restrict_inr_mixed (D := cutFamily F) x h
 
 /-- Every restriction of a vertex `X_I` keeps the empty prefix. -/
 theorem vertex_restrict (i : I) {n : ℕ} (α : Fin (n + 1) →o Fin 1) :
     (vertex F i).restrict α =
       ⟨.rightOnly n, Nat.zero_add _, reindex (ComposableArrows.mk₀ i) α⟩ :=
-  CutFamily.Simplex.restrict_of_operator (D := cutFamily F) (vertex F i) (new := .rightOnly n)
-    ⟨OrderHom.id, α⟩ (Nat.zero_add _) _ fun j ↦ by
-      induction j using Fin.addCases with
-      | left j => exact j.elim0
-      | right j =>
-        rw [BlockOperator.toOrderHom_back]
-        change 0 + (α j).val = (α (Fin.cast _ (Fin.natAdd 0 j))).val
-        rw [Nat.zero_add]
-        exact congrArg (fun k ↦ (α k).val) (Fin.ext (Nat.zero_add _).symm)
+  CutFamily.Simplex.restrict_rightOnly (D := cutFamily F) _ α
 
 theorem prefixInclusion_comp_projection :
-    prefixInclusion F ≫ projection F = SSet.const (SSet.stdSimplex.obj₀Equiv.symm 0) := by
-  apply NatTrans.ext
-  funext n
-  apply ConcreteCategory.hom_ext
-  intro x
-  exact CutFamily.objMk₁_last_eq_const n.unop.len
+    prefixInclusion F ≫ projection F = SSet.const (SSet.stdSimplex.obj₀Equiv.symm 0) :=
+  NatTrans.ext (funext fun _ ↦ ConcreteCategory.hom_ext _ _ fun x ↦
+    CutFamily.projection_app_leftOnly (D := cutFamily F) x)
 
 theorem nerveInclusion_comp_projection :
-    nerveInclusion F ≫ projection F = SSet.const (SSet.stdSimplex.obj₀Equiv.symm 1) := by
-  apply NatTrans.ext
-  funext n
-  apply ConcreteCategory.hom_ext
-  intro x
-  exact CutFamily.objMk₁_zero_eq_const n.unop.len
+    nerveInclusion F ≫ projection F = SSet.const (SSet.stdSimplex.obj₀Equiv.symm 1) :=
+  NatTrans.ext (funext fun _ ↦ ConcreteCategory.hom_ext _ _ fun c ↦
+    CutFamily.projection_app_rightOnly (D := cutFamily F) c)
 
 /-- A simplex `Δⁿ → K_F` over the vertex `0` of `Δ¹` factors through `K`. -/
 theorem exists_eq_comp_prefixInclusion {n : ℕ} (w : Δ[n] ⟶ decompositionSSet F)
