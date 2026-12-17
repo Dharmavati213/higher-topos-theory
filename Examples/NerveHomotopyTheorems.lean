@@ -1,4 +1,6 @@
-import HigherToposTheory.Chapter4.NerveHomotopyTheorems
+module
+
+import all HigherToposTheory.Chapter4.NerveHomotopyTheorems
 import Mathlib.CategoryTheory.Category.GaloisConnection
 import Mathlib.Order.ULift
 

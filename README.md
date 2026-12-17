@@ -42,7 +42,7 @@ adding a module also run `lake env lean tests/AxiomAudit.lean`. Tests therefore
 need no `#print axioms`. A single test can still be checked with `lake env lean
 -DwarningAsError=true tests/<Name>.lean`.
 
-Lake builds modules in parallel, and most tests load the whole Book. On a
+Lake builds modules in parallel, and some tests load the whole Book. On a
 machine with little memory, limit Lean's worker pool, for example
 `LEAN_NUM_THREADS=4 lake --wfail build`. Out-of-memory failures show up as
 `failed to read file ... .olean` or `std::bad_alloc`.

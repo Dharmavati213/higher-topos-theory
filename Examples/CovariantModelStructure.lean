@@ -1,5 +1,7 @@
+module
+
 import HigherToposTheory.Chapter2.CoherentFirstFiberComparison
-import HigherToposTheory.Chapter2.CovariantModelStructure
+import all HigherToposTheory.Chapter2.CovariantModelStructure
 import LeanFormalizations.Quasicategories.StraighteningFactor
 import Mathlib.CategoryTheory.LiftingProperties.Over
 
