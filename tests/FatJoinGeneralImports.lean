@@ -63,4 +63,5 @@ example : List Lean.Name := [
   ``HigherToposTheory.isIso_fatJoinInr_of_isInitial,
   ``HigherToposTheory.isIso_fatJoinInl_of_isInitial,
   ``HigherToposTheory.isIso_fatJoinComparison_of_isInitial_left,
-  ``HigherToposTheory.isIso_fatJoinComparison_of_isInitial_right]
+  ``HigherToposTheory.isIso_fatJoinComparison_of_isInitial_right,
+  ``HigherToposTheory.fatJoin_range_inf]

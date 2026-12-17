@@ -115,6 +115,8 @@ perform. -/
 example : List Lean.Name := [
   ``HigherToposTheory.fatJoin.hom_ext,
   ``HigherToposTheory.fatJoin.map_comp,
+  ``HigherToposTheory.fatJoin.map_comm,
+  ``HigherToposTheory.fatJoinPointIso_naturality,
   ``HigherToposTheory.fatJoinComparison_naturality,
   ``HigherToposTheory.fatJoinCylinderComparison_app,
   ``HigherToposTheory.fatJoinCylinderComparison_vertex_of_eq_zero,
