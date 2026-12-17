@@ -57,7 +57,7 @@ theorem pointHom_map_eq_id (K : SSet.{u}) :
 /-- A colimit diagram `K^▷ → C` extends uniquely over `K_F` for the one-object diagram. -/
 example {K C : SSet.{u}} (q : simplicialRightCone K ⟶ C) (hc : IsColimitDiagram q) :
     ∃! r : decompositionSSet (pointDiagram K) ⟶ C, coneMap (pointDiagram K) ⟨⟨⟩⟩ ≫ r = q := by
-  obtain ⟨r, -, hr⟩ := exists_decomposition_extension (F := pointDiagram K)
+  obtain ⟨r, -, hr⟩ := exists_decomposition_extension (pointDiagram K)
     (simplicialRightConeDiagram.app K ≫ q) (fun _ ↦ q) (fun _ ↦ (Category.id_comp _).symm)
     (fun _ ↦ hc)
   have e : coneMap (pointDiagram K) ⟨⟨⟩⟩ = coneComparison K := by

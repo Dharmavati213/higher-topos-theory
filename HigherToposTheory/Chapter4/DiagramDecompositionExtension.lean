@@ -5,7 +5,6 @@ public import HigherToposTheory.Chapter2.InfinityColimits
 public import HigherToposTheory.Chapter4.InfinityColimitComparison
 public import Mathlib.AlgebraicTopology.SimplicialSet.Boundary
 public import Mathlib.AlgebraicTopology.SimplicialSet.Degenerate
-import all HigherToposTheory.Chapter2.InfinityColimits
 import all HigherToposTheory.Chapter4.DiagramDecomposition
 
 /-!
@@ -18,8 +17,9 @@ diagram extending `p ∘ π_I`. The first assertion of the proposition gives `q 
 `q|_K = p` and `q ∘ π'_I = q_I` for every `I`. This module proves that assertion
 (`exists_decomposition_extension`), for every simplicial set `C` when the `q_I` are colimit
 diagrams in the Book's sense (`IsColimitDiagram`), and for an ∞-category `C` with colimits in
-the printed sense of Remark 1.2.12.6 (`exists_decomposition_extension_of_isHInitial`). The
-second assertion, that `C_{q/} → C_{p/}` is a trivial Kan fibration, is not proved here.
+the printed sense of Definition 1.2.13.4 (initial in the sense of Remark 1.2.12.6)
+(`exists_decomposition_extension_of_isHInitial`). The second assertion, that `C_{q/} → C_{p/}`
+is a trivial Kan fibration, is not proved here.
 
 ## The proof
 
@@ -57,9 +57,8 @@ universe u
 
 open CategoryTheory Opposite SimplexCategory Limits
 open scoped Simplicial CategoryTheory.Prod
-open HigherToposTheory.DiagramDecompositionRetraction.Assembly
-  (Shape BlockOperator PulledCut castOrdinal reindex)
-open LeanFormalizations.Quasicategories (UniqueMixedSimplices IsInitial isInitial_iff_boundary
+open HigherToposTheory.DiagramDecompositionRetraction.Assembly (Shape BlockOperator reindex)
+open LeanFormalizations.Quasicategories (UniqueMixedSimplices isInitial_iff_boundary
   boundaryFirstVertex)
 
 namespace HigherToposTheory.DiagramDecomposition
@@ -598,7 +597,7 @@ variable {K : SSet.{u}} {I : Type u} [SmallCategory I] (F : I ⥤ Over K)
 
 /-- A surjective simplex operator out of a chain can be undone, so a subcomplex containing the
 operator applied to `σ` contains `σ`. -/
-theorem mem_of_map_epi {X : (nerve I).Subcomplex} {m n : ℕ} {σ : ComposableArrows I n}
+private theorem mem_of_map_epi {X : (nerve I).Subcomplex} {m n : ℕ} {σ : ComposableArrows I n}
     (f : ⦋m⦌ ⟶ ⦋n⦌) [Epi f] (h : (nerve I).map f.op σ ∈ X.obj (op ⦋m⦌)) :
     σ ∈ X.obj (op ⦋n⦌) := by
   obtain ⟨⟨hf⟩⟩ := isSplitEpi_of_epi f
@@ -611,13 +610,13 @@ theorem mem_of_map_epi {X : (nerve I).Subcomplex} {m n : ℕ} {σ : ComposableAr
   rwa [e] at h'
 
 /-- A surjective monotone map of ordinals sends `0` to `0`. -/
-theorem apply_zero_of_surjective {m n : ℕ} (f : Fin (m + 1) →o Fin (n + 1))
+private theorem apply_zero_of_surjective {m n : ℕ} (f : Fin (m + 1) →o Fin (n + 1))
     (hf : Function.Surjective f) : f 0 = 0 := by
   obtain ⟨j, hj⟩ := hf 0
   exact le_antisymm (hj ▸ f.monotone (Fin.zero_le j)) (Fin.zero_le _)
 
 /-- Transport along a chain to a vertex equal to `0` is a bijection. -/
-theorem chainMap_app_bijective {l : ℕ} (c : ComposableArrows I l) {j : Fin (l + 1)}
+private theorem chainMap_app_bijective {l : ℕ} (c : ComposableArrows I l) {j : Fin (l + 1)}
     (hj : j = 0) (h : 0 ≤ j) (d : SimplexCategoryᵒᵖ) :
     Function.Bijective ((chainMap F c h).app d) := by
   subst hj
@@ -765,11 +764,13 @@ theorem concreteJoinInl_comp_inv :
     concreteJoinInl ≫ inv (concreteJoinComparison L Y) = simplicialJoinInl L Y := by
   rw [IsIso.comp_inv_eq, simplicialJoinInl_concreteJoinComparison]
 
-/-- A cell of dimension `0`: the colimit diagram `c` itself extends the map on `L ⋆ ∂Δ[0] = L`. -/
-theorem concreteJoinMapRight_boundary_zero (c : simplicialJoin L Δ[0] ⟶ C)
+/-- A cell of dimension `0`: a map on `L ⋆ ∂Δ[0] = L` that agrees there with a diagram
+`c : L ⋆ Δ⁰ → C` extends over `L ⋆ Δ[0]` by `c` itself. -/
+theorem exists_concreteJoin_extension_zero (c : simplicialJoin L Δ[0] ⟶ C)
     (b : concreteJoin L (∂Δ[0] : SSet.{u}) ⟶ C)
     (hl : concreteJoinInl ≫ b = simplicialJoinInl L Δ[0] ≫ c) :
-    concreteJoinMapRight (SSet.boundary 0).ι ≫ inv (concreteJoinComparison L Δ[0]) ≫ c = b := by
+    ∃ h : concreteJoin L Δ[0] ⟶ C, concreteJoinMapRight (SSet.boundary 0).ι ≫ h = b ∧
+      concreteJoinComparison L Δ[0] ≫ h = c := by
   have : Epi (concreteJoinInl (L := L) (Y := (∂Δ[0] : SSet.{u}))) := by
     refine (NatTrans.epi_iff_epi_app _).2 fun m ↦ (CategoryTheory.epi_iff_surjective _).2 ?_
     have empty : ∀ {k} (y : (∂Δ[0] : SSet.{u}) _⦋k⦌), False := fun y ↦
@@ -784,6 +785,7 @@ theorem concreteJoinMapRight_boundary_zero (c : simplicialJoin L Δ[0] ⟶ C)
       exact ⟨d, rfl⟩
     | rightOnly _ => exact (empty d).elim
     | mixed _ _ => exact (empty d.2).elim
+  refine ⟨inv (concreteJoinComparison L Δ[0]) ≫ c, ?_, IsIso.hom_inv_id_assoc _ _⟩
   rw [← cancel_epi concreteJoinInl, ← Category.assoc, concreteJoinInl_mapRight,
     ← Category.assoc, concreteJoinInl_comp_inv, hl]
 
@@ -803,8 +805,8 @@ theorem exists_concreteJoin_extension (m : ℕ) (c : simplicialJoin L Δ[0] ⟶ 
     simp only [β, Equiv.apply_symm_apply]
   have hv' : β.app (op ⦋0⦌) (boundaryFirstVertex m) =
       (simplicialUndercategoryVertexEquiv p).symm ⟨c, rfl⟩ := by
-    change _ = SSet.yonedaEquiv ((simplicialUndercategoryHomEquiv p Δ[0]).symm ⟨c, rfl⟩)
-    rw [← Equiv.symm_apply_eq, ← SSet.yonedaEquiv_symm_comp, Equiv.eq_symm_apply]
+    rw [simplicialUndercategoryVertexEquiv_symm_apply, ← Equiv.symm_apply_eq,
+      ← SSet.yonedaEquiv_symm_comp, Equiv.eq_symm_apply]
     apply Subtype.ext
     rw [simplicialUndercategoryHomEquiv_naturality, hβ, ← Category.assoc,
       concreteJoinComparison_naturality, Category.assoc, hv]
@@ -1009,8 +1011,8 @@ theorem exists_le_mem (E : PartialExtension F p q)
               g' = q i := by
     cases n with
     | zero =>
-      refine ⟨inv (concreteJoinComparison _ Δ[0]) ≫ q (σ.obj 0),
-        concreteJoinMapRight_boundary_zero _ _ hl, fun i hi hiX g' hg' ↦ ?_⟩
+      obtain ⟨h, hh, hhc⟩ := exists_concreteJoin_extension_zero (q (σ.obj 0)) b hl
+      refine ⟨h, hh, fun i hi hiX g' hg' ↦ ?_⟩
       have hσi : σ = ComposableArrows.mk₀ i := by
         obtain hi | hi := hi
         · exact (hiX hi).elim
@@ -1025,7 +1027,7 @@ theorem exists_le_mem (E : PartialExtension F p q)
       subst hσi
       change concreteJoinComparison _ Δ[0] ≫ cellLift F (ComposableArrows.mk₀ i) ≫ g' = q i
       rw [hg']
-      exact IsIso.hom_inv_id_assoc _ _
+      exact hhc
     | succ m =>
       have hns : ∀ f : ⦋0⦌ ⟶ ⦋m + 1⦌, ¬ Function.Surjective f.toOrderHom := fun f hs ↦ by
         obtain ⟨a, ha⟩ := hs 0
@@ -1092,6 +1094,7 @@ theorem X_eq_top (E : PartialExtension F p q) (hE : IsMax E)
 
 end PartialExtension
 
+variable (F) in
 /-- **HTT Proposition 4.2.3.4**, first assertion. Let `p : K → C` be a diagram, `F` a diagram
 of simplicial sets over `K` indexed by `I`, and `q_I : K_I^▷ → C` a colimit diagram extending
 `p ∘ π_I` for each object `I`. Then some `q : K_F → C` extends `p` and restricts to `q_I` along
@@ -1113,15 +1116,18 @@ theorem exists_decomposition_extension (p : K ⟶ C)
   rw [← concreteJoinComparison_cellMap]
   exact E.vertex_g i (by rw [hX]; trivial)
 
-/-- **HTT Proposition 4.2.3.4**, first assertion, with colimits in the printed sense: `C` is an
-∞-category and each `q_I` is initial in `C_{p_I/}` in the sense of Remark 1.2.12.6. -/
+variable (F) in
+/-- **HTT Proposition 4.2.3.4**, first assertion, with colimits in the printed sense of
+Definition 1.2.13.4: `C` is an ∞-category and each `q_I` is initial in `C_{p_I/}` in the sense of
+Remark 1.2.12.6. -/
 theorem exists_decomposition_extension_of_isHInitial [C.Quasicategory] (p : K ⟶ C)
     (q : ∀ i, simplicialRightCone (F.obj i).left ⟶ C)
     (hq : ∀ i, simplicialRightConeDiagram.app (F.obj i).left ≫ q i = (F.obj i).hom ≫ p)
     (hc : ∀ i, SimplicialMap.IsHInitial
-      ((simplicialUndercategoryVertexEquiv (simplicialJoinInl _ Δ[0] ≫ q i)).symm ⟨q i, rfl⟩)) :
+      ((simplicialUndercategoryVertexEquiv (simplicialJoinInl (F.obj i).left Δ[0] ≫ q i)).symm
+        ⟨q i, rfl⟩)) :
     ∃ r : decompositionSSet F ⟶ C, prefixInclusion F ≫ r = p ∧ ∀ i, coneMap F i ≫ r = q i :=
-  exists_decomposition_extension p q hq fun i ↦ (isColimitDiagram_iff_isHInitial _).2 (hc i)
+  exists_decomposition_extension F p q hq fun i ↦ (isColimitDiagram_iff_isHInitial _).2 (hc i)
 
 end Assembly
 

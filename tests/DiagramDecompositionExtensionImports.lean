@@ -67,7 +67,7 @@ example : List Lean.Name := [
   ``HigherToposTheory.DiagramDecomposition.cellBoundaryLift,
   ``HigherToposTheory.DiagramDecomposition.cellLift,
   ``HigherToposTheory.DiagramDecomposition.isPushout_cell,
-  ``HigherToposTheory.DiagramDecomposition.concreteJoinMapRight_boundary_zero,
+  ``HigherToposTheory.DiagramDecomposition.exists_concreteJoin_extension_zero,
   ``HigherToposTheory.DiagramDecomposition.exists_concreteJoin_extension,
   ``HigherToposTheory.DiagramDecomposition.exists_iSup_desc,
   ``HigherToposTheory.DiagramDecomposition.PartialExtension,
