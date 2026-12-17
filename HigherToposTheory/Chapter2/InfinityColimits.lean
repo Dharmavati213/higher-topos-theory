@@ -193,6 +193,14 @@ def simplicialUndercategoryVertexEquiv {K C : SSet.{u}} (p : K ⟶ C) :
       { f : simplicialJoin K (Δ[0] : SSet.{u}) ⟶ C // simplicialJoinInl K Δ[0] ≫ f = p } :=
   SSet.yonedaEquiv.symm.trans (simplicialUndercategoryHomEquiv p Δ[0])
 
+/-- The vertex of `C_{p/}` given by an extension over `K ⋆ Δ⁰` is the vertex of the
+corresponding map `Δ⁰ ⟶ C_{p/}`. -/
+theorem simplicialUndercategoryVertexEquiv_symm_apply {K C : SSet.{u}} (p : K ⟶ C)
+    (f : { f : simplicialJoin K (Δ[0] : SSet.{u}) ⟶ C // simplicialJoinInl K Δ[0] ≫ f = p }) :
+    (simplicialUndercategoryVertexEquiv p).symm f =
+      SSet.yonedaEquiv ((simplicialUndercategoryHomEquiv p Δ[0]).symm f) := by
+  simp only [simplicialUndercategoryVertexEquiv, Equiv.symm_trans_apply, Equiv.symm_symm]
+
 /-- A vertex of the Book overcategory `C_{/p}` is an extension of `p` over the left cone
 `Δ⁰ ⋆ K`. -/
 def simplicialOvercategoryVertexEquiv {K C : SSet.{u}} (p : K ⟶ C) :
@@ -352,7 +360,7 @@ section FullSubcategories
 
 /-- A simplex of positive dimension lies in a Book full subcategory when the vertices of its
 boundary do, since every vertex of the simplex lies on its boundary. -/
-private theorem range_le_fullSubcategory_of_boundary {C : SSet.{u}}
+theorem range_le_fullSubcategory_of_boundary {C : SSet.{u}}
     (P : ObjectProperty C.HomotopyCategory) {n : ℕ} (g : Δ[n + 1] ⟶ C)
     (h : ∀ t : (∂Δ[n + 1] : SSet.{u}) _⦋0⦌,
       P (SSet.HomotopyCategory.mk (g.app (op ⦋0⦌) t.val))) :
@@ -1168,6 +1176,18 @@ private theorem exists_edge_invStruct_of_isInitial {X : SSet.{u}} {x x' : X _⦋
     (op ⦋1⦌) ⟨⟨e, hmem⟩, rfl⟩
   exact ⟨e, h₁, h₀, SSet.edge_mem_equivalenceCore_iff.mp hcore⟩
 
+/-- Under a map to a quasicategory, the images of two strongly initial vertices are initial
+together. -/
+theorem isInitial_app_iff_of_isInitial {X Y : SSet.{u}} [Y.Quasicategory] (f : X ⟶ Y)
+    {a b : X _⦋0⦌} (ha : IsInitial X a) (hb : IsInitial X b) :
+    IsInitial Y (f.app (op ⦋0⦌) a) ↔ IsInitial Y (f.app (op ⦋0⦌) b) := by
+  have transport {x y : X _⦋0⦌} (hx : IsInitial X x) (hy : IsInitial X y)
+      (h : IsInitial Y (f.app (op ⦋0⦌) x)) : IsInitial Y (f.app (op ⦋0⦌) y) := by
+    obtain ⟨e, hs, ht, ⟨inv⟩⟩ := exists_edge_invStruct_of_isInitial hx hy
+    let edge := SSet.Edge.mk e hs ht
+    exact isInitial_of_invStruct h (edge.map f) ⟨(inv.map f).ofEq rfl⟩
+  exact ⟨transport ha hb, transport hb ha⟩
+
 end EquivalenceClosure
 
 /-- **HTT Proposition 1.2.13.8 (2)**, the "only if" direction, for a quasicategory `C`. If `p₀`
@@ -1194,25 +1214,15 @@ theorem isInfinityColimit_postcomp_of_isInfinityColimit {K T C : SSet.{u}} [C.Qu
   obtain ⟨c₁, hc₁⟩ := exists_simplicialOvercategory_vertex_of_isInitial r hc₀
   have hc₁' : IsInitial (simplicialOvercategory r) c₁ :=
     isInitial_simplicialOvercategory_of_isInitial_projection r c₁ (by rw [hc₁]; exact hc₀)
-  obtain ⟨e, h₁, h₀, he⟩ := exists_edge_invStruct_of_isInitial hc₁' hc'
   have hproj : πr.app (op ⦋0⦌) ((simplicialUndercategoryOvercategoryIso q p).hom.app (op ⦋0⦌) c) =
-      (simplicialUndercategoryPostcomp p (simplicialOvercategoryProjection q)).app (op ⦋0⦌) c := by
+      (simplicialUndercategoryPostcomp p (simplicialOvercategoryProjection q)).app
+        (op ⦋0⦌) c := by
     rw [← simplicialUndercategoryOvercategoryIso_hom_projection q p]
     rfl
-  have hδ (i : Fin 2) : (simplicialUndercategory (p ≫ simplicialOvercategoryProjection q)).δ i
-      (πr.app _ e) = πr.app _ ((simplicialOvercategory r).δ i e) :=
-    (ConcreteCategory.congr_hom (πr.naturality (SimplexCategory.δ i).op) e).symm
-  have hs : (simplicialUndercategory (p ≫ simplicialOvercategoryProjection q)).δ 1
-      (πr.app _ e) = c₀ := by
-    rw [hδ, h₁, hc₁]
-  have ht : (simplicialUndercategory (p ≫ simplicialOvercategoryProjection q)).δ 0
-      (πr.app _ e) =
-        (simplicialUndercategoryPostcomp p (simplicialOvercategoryProjection q)).app
-          (op ⦋0⦌) c := by
-    rw [hδ, h₀, hproj]
-  let e' := SSet.Edge.mk (πr.app _ e) hs ht
-  have he' : Nonempty e'.InvStruct := ⟨(he.some.map πr).ofEq rfl⟩
-  exact isInitial_of_invStruct hc₀ e' he'
+  have hInitial : IsInitial _ (πr.app (op ⦋0⦌) c₁) := by
+    rw [hc₁]
+    exact hc₀
+  exact hproj ▸ (isInitial_app_iff_of_isInitial πr hc₁' hc').1 hInitial
 
 /-- **HTT Proposition 1.2.13.8 (2)** for a quasicategory `C`: if `p₀` has a colimit, a vertex
 of `(C_{/q})_{p/}` is a colimit of `p` exactly when its image in `C_{p₀/}` is a colimit of

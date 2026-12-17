@@ -43,10 +43,13 @@ used here (see the module docstring of `HigherToposTheory.Chapter4.LastVertexMap
 map here is therefore the map `f` of HTT's proof (by inspection; not formalized), but the argument
 is a **non-source route**. HTT shows that
 `N(I) ⊆ K_F` is right anodyne by Proposition 4.2.3.8 and that `r` is cofinal by
-Proposition 4.1.1.8 (2)⇒(1) together with Proposition 4.2.3.4. None of `K_F`, `r`,
-Proposition 4.2.3.8 or the implication (2)⇒(1) of Proposition 4.1.1.8 is formalized. Instead,
-cofinality is checked on standard simplices and glued along skeleta. This is unit G-U3 of Hub
-tracker #1940 of `higher-category-formalization/synthetic-and-analytic-higher-categories`.
+Proposition 4.1.1.8 (2)⇒(1) together with Proposition 4.2.3.4. `K_F` is constructed
+(`HigherToposTheory.DiagramDecomposition.decompositionSSet`, Notation 4.2.3.1) and
+Proposition 4.2.3.4 is proved, but the rest of HTT's route through `K_F` is not formalized:
+Proposition 4.2.3.8, Lemma 4.2.3.13 for this `K_F`, and the implication (2)⇒(1) of
+Proposition 4.1.1.8. Instead, cofinality is checked on standard simplices and glued along
+skeleta. This is unit G-U3 of Hub tracker #1940 of
+`higher-category-formalization/synthetic-and-analytic-higher-categories`.
 
 The statement here is stronger: `I` is small in the universe `u` of `K` (the convention recorded in
 the ledger row for 2.3.4.5).

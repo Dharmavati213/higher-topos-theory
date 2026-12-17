@@ -1,13 +1,8 @@
 import HigherToposTheory.Chapter2.MinimalModels
 
 /-!
-Narrow-import witnesses for HTT Proposition 2.3.3.8.
-Run with `lake env lean -DwarningAsError=true tests/MinimalModelsImports.lean`
-after building the Book.
-
-The relation `σ ∼ σ'` is an equivalence relation for an inner fibration, the chosen
-representatives are related to the original simplices, and the four parts of the proposition
-are available from the module alone.
+Import checks for HTT Proposition 2.3.3.8.
+See `Examples/MinimalModelAtPoint.lean` for witnesses.
 -/
 
 open CategoryTheory Limits MonoidalCategory SSet HigherToposTheory
@@ -48,13 +43,6 @@ example {X S : SSet.{u}} (p : X ⟶ S) [InnerFibration p] :
     IsHomotopicRelOver p (minimalModel p).ι (minimalModel p).ι p (𝟙 X)
       (minimalModelRetraction p ≫ (minimalModel p).ι) :=
   isHomotopicRelOver_minimalModelRetraction p
-
--- Part (4) on `Δ⁰`: the minimal model of an ∞-category is included by a map passing the shared
--- categorical-equivalence test.
-example {X : SSet.{u}} (p : X ⟶ Δ[0]) [InnerFibration p] :
-    categoricalEquivalences (pullback.map ((minimalModel p).ι ≫ p) (𝟙 Δ[0]) p (𝟙 Δ[0])
-      (minimalModel p).ι (𝟙 Δ[0]) (𝟙 Δ[0]) (by simp) (by simp)) :=
-  categoricalEquivalences_minimalModel_pullback p (𝟙 _)
 
 -- An invertible cylinder identifies its ends in the function ∞-category.
 example {A Q : SSet.{u}} [Q.Quasicategory] (H : A ⊗ Δ[1] ⟶ Q)

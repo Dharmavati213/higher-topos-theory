@@ -54,10 +54,13 @@ On the cylinder, `fatJoinComparison X Y : fatJoin X Y ⟶ simplicialJoin X Y` se
 Its value is `fatJoinCylinderComparison_app`, and the vertex description is
 `fatJoinCylinderComparison_vertex_of_eq_zero` and `fatJoinCylinderComparison_vertex_of_eq_one`.
 It lies over `Δ¹` (`fatJoinCylinderComparison_comp_projection`). The comparison is the identity
-on `X` and on `Y`. For `X = Δ⁰`, `fatJoinPointIso` identifies the fat join with the shared
-`pointFatJoin`, and under this identification the comparison is the shared
-`pointFatJoinComparison`. The shared proof of HTT Proposition 4.2.1.2 for a point therefore
-applies (`categoricalEquivalences_fatJoinComparison_point`).
+on `X` and on `Y`. The projection `p : X ⋄ Y ⟶ Δ¹` of the paragraph before HTT Proposition
+4.2.1.2 is `fatJoinProjection`, and the whole comparison lies over `Δ¹`
+(`fatJoinComparison_comp_projection`). For `X = Δ⁰`, `fatJoinPointIso` identifies the fat join
+with the shared `pointFatJoin`, naturally in `Y` (`fatJoinPointIso_naturality`), and under this
+identification the comparison is the shared `pointFatJoinComparison`. The shared proof of HTT
+Proposition 4.2.1.2 for a point therefore applies
+(`categoricalEquivalences_fatJoinComparison_point`).
 
 The remark after the definition observes that the defining pushouts are homotopy pushouts,
 because the ends of the cylinder are monomorphisms. `categoricalEquivalences_fatJoin_map`
@@ -83,7 +86,7 @@ open LeanFormalizations.Quasicategories (cylinderToJoinBlocks cylinderToJoinBloc
   cylinderToJoinBlocks_postcomp leftCylinderEndpoint
   leftCylinderEndpoint_zero_cylinderToJoinBlocks leftCylinderEndpoint_one_cylinderToJoinBlocks
   pointFatJoin pointFatJoinCylinder pointFatJoinPoint pointFatJoinComparison
-  cylinderToPrefixJoin)
+  pointFatJoinMap pointFatJoinMap_onCylinder pointFatJoinMap_onPoint cylinderToPrefixJoin)
 
 /-- The shared join functor. The Book `simplicialJoinBifunctor` unfolds to it; the shared
 lemmas about cylinders are stated with it. -/
@@ -225,6 +228,13 @@ theorem fatJoin.map_comp (f : X ⟶ X') (g : Y ⟶ Y') (f' : X' ⟶ X'') (g' : Y
   · rw [fatJoin.cylinder_map, fatJoin.cylinder_map_assoc, fatJoin.cylinder_map,
       ← comp_whiskerRight_assoc, tensorHom_comp_tensorHom]
   · simp
+
+/-- The fat joins of a pair of maps with identities commute. -/
+@[reassoc]
+theorem fatJoin.map_comm (f : X ⟶ X') (g : Y ⟶ Y') :
+    fatJoin.map f (𝟙 Y) ≫ fatJoin.map (𝟙 X') g = fatJoin.map (𝟙 X) g ≫ fatJoin.map f (𝟙 Y') := by
+  rw [← fatJoin.map_comp, ← fatJoin.map_comp, Category.comp_id, Category.id_comp,
+    Category.id_comp, Category.comp_id]
 
 /-- The fat join as a functor of both factors. -/
 @[expose, simps]
@@ -714,6 +724,23 @@ theorem fatJoinInr_fatJoinPointIso_hom :
       leftCylinderEndpoint 1 T ≫ pointFatJoinCylinder T :=
   fatJoinInr_pointHom T
 
+variable {T} in
+/-- The identification `Δ⁰ ⋄ T ≅ pointFatJoin T` is natural in `T`. -/
+@[reassoc]
+theorem fatJoinPointIso_naturality {U : SSet.{u}} (f : T ⟶ U) :
+    fatJoin.map (𝟙 Δ[0]) f ≫ (fatJoinPointIso U).hom =
+      (fatJoinPointIso T).hom ≫ pointFatJoinMap f := by
+  apply fatJoin.hom_ext
+  · simp [pointFatJoinMap_onPoint]
+  · rw [fatJoin.cylinder_map_assoc, fatJoinCylinder_fatJoinPointIso_hom,
+      fatJoinCylinder_fatJoinPointIso_hom_assoc, pointFatJoinMap_onCylinder,
+      ← Category.assoc, ← Category.assoc]
+    congr 1
+  · rw [fatJoin.inr_map_assoc, fatJoinInr_fatJoinPointIso_hom,
+      fatJoinInr_fatJoinPointIso_hom_assoc, pointFatJoinMap_onCylinder, ← Category.assoc,
+      ← Category.assoc]
+    congr 1
+
 /-- On the point cylinder, the general cylinder comparison is the shared prefix collapse. -/
 theorem pointCylinderSwap_cylinderToPrefixJoin :
     lift (snd _ _) (fst _ _ ≫ snd _ _) ≫ cylinderToPrefixJoin T =
@@ -770,6 +797,64 @@ theorem fatJoinCylinderComparison_comp_projection (X Y : SSet.{u}) :
     _ = _ := by
       rw [LeanFormalizations.Quasicategories.cylinderToPrefixPointJoin_zero_comp_std]
       exact h₃
+
+/-- **The projection `p : X ⋄ Y ⟶ Δ¹`** of HTT p. 240: constant at the vertex `0` on `X`,
+constant at the vertex `1` on `Y`, and the projection to `Δ¹` on the cylinder `X × Y × Δ¹`. -/
+def fatJoinProjection (X Y : SSet.{u}) : fatJoin X Y ⟶ Δ[1] :=
+  fatJoin.desc (SSet.const (SSet.stdSimplex.obj₀Equiv.{u}.symm 0)) (snd _ _)
+    (SSet.const (SSet.stdSimplex.obj₀Equiv.{u}.symm 1)) (by simp) (by simp)
+
+@[reassoc (attr := simp)]
+theorem fatJoinInl_projection (X Y : SSet.{u}) :
+    fatJoinInl X Y ≫ fatJoinProjection X Y = SSet.const (SSet.stdSimplex.obj₀Equiv.{u}.symm 0) :=
+  fatJoin.inl_desc _ _ _ _ _
+
+@[reassoc (attr := simp)]
+theorem fatJoinCylinder_projection (X Y : SSet.{u}) :
+    fatJoinCylinder X Y ≫ fatJoinProjection X Y = snd _ _ :=
+  fatJoin.cylinder_desc _ _ _ _ _
+
+@[reassoc (attr := simp)]
+theorem fatJoinInr_projection (X Y : SSet.{u}) :
+    fatJoinInr X Y ≫ fatJoinProjection X Y = SSet.const (SSet.stdSimplex.obj₀Equiv.{u}.symm 1) :=
+  fatJoin.inr_desc _ _ _ _ _
+
+/-- **The comparison lies over `Δ¹`.** Followed by the projection `X ⋆ Y ⟶ Δ⁰ ⋆ Δ⁰ ≅ Δ¹`, the
+comparison `X ⋄ Y ⟶ X ⋆ Y` is the projection `fatJoinProjection`. -/
+theorem fatJoinComparison_comp_projection (X Y : SSet.{u}) :
+    fatJoinComparison X Y ≫
+        simplicialJoinBifunctor.map
+          (SSet.stdSimplex.isTerminalObj₀.from X ×ₘ SSet.stdSimplex.isTerminalObj₀.from Y) ≫
+        (LeanFormalizations.Quasicategories.simplicialJoinStdIso 0 0).hom =
+      fatJoinProjection X Y := by
+  let e := (LeanFormalizations.Quasicategories.simplicialJoinStdIso.{u} 0 0).hom
+  have hl : simplicialJoinInl (Δ[0] : SSet.{u}) Δ[0] ≫ e =
+      SSet.const (SSet.stdSimplex.obj₀Equiv.{u}.symm 0) := by
+    refine (LeanFormalizations.Quasicategories.simplicialJoinStdIso_inl.{u} 0 0).trans ?_
+    apply SSet.yonedaEquiv.injective
+    ext i
+    fin_cases i
+    rfl
+  have hr : simplicialJoinInr (Δ[0] : SSet.{u}) Δ[0] ≫ e =
+      SSet.const (SSet.stdSimplex.obj₀Equiv.{u}.symm 1) := by
+    refine (LeanFormalizations.Quasicategories.simplicialJoinStdIso_inr.{u} 0 0).trans ?_
+    apply SSet.yonedaEquiv.injective
+    ext i
+    fin_cases i
+    rfl
+  apply fatJoin.hom_ext
+  · rw [fatJoinInl_comparison_assoc, fatJoinInl_projection]
+    have h := simplicialJoinInl_naturality (SSet.stdSimplex.isTerminalObj₀.from X)
+      (SSet.stdSimplex.isTerminalObj₀.from Y) =≫ e
+    exact (Category.assoc _ _ _).symm.trans
+      (h.trans ((Category.assoc _ _ _).trans ((congrArg (_ ≫ ·) hl).trans rfl)))
+  · rw [fatJoinCylinder_comparison_assoc, fatJoinCylinder_projection]
+    exact fatJoinCylinderComparison_comp_projection X Y
+  · rw [fatJoinInr_comparison_assoc, fatJoinInr_projection]
+    have h := simplicialJoinInr_naturality (SSet.stdSimplex.isTerminalObj₀.from X)
+      (SSet.stdSimplex.isTerminalObj₀.from Y) =≫ e
+    exact (Category.assoc _ _ _).symm.trans
+      (h.trans ((Category.assoc _ _ _).trans ((congrArg (_ ≫ ·) hr).trans rfl)))
 
 /-- **The comparison at a point.** Under `fatJoinPointIso`, the comparison `Δ⁰ ⋄ T ⟶ Δ⁰ ⋆ T`
 is the shared `pointFatJoinComparison`. -/

@@ -1,9 +1,8 @@
 import HigherToposTheory.Chapter3.MarkedPrismGenerators
 
 /-!
-Narrow-import regressions for HTT Proposition 3.1.1.5. Run with
-`lake env lean -DwarningAsError=true tests/MarkedPrismGeneratorsImports.lean` after building the
-Book.
+Import checks for HTT Proposition 3.1.1.5.
+See `Examples/MarkedPrismGenerators.lean` for witnesses.
 -/
 
 open CategoryTheory Limits MonoidalCategory MorphismProperty SSet HigherToposTheory
@@ -69,16 +68,6 @@ example (n : ℕ) :
     RetractArrow (lastHornInclusion.{u} n)
       (markedPrismInclusion (stdSimplexFinalEdgeMarked n) Λ[n + 1, Fin.last (n + 1)]) :=
   lastHornPrismRetract n
-
--- The first last horn `{1} ⊆ (Δ¹)♯` is a retract of a map of type (2″).
-example :
-    RetractArrow (lastHornInclusion.{u} 0)
-      (markedPrismInclusion (flat.obj Δ[0 + 1]) Λ[0 + 1, Fin.last (0 + 1)]) :=
-  lastHornInclusionZeroRetract
-
-example : relativeMarkedPrismInclusions.{u}
-    (markedPrismInclusion (flat.obj Δ[0 + 1]) Λ[0 + 1, Fin.last (0 + 1)]) :=
-  markedPrismInclusion_mem_relativeMarkedPrismInclusions _ _
 
 /-! ### Proposition 3.1.1.5 -/
 
