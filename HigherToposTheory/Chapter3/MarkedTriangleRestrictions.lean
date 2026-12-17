@@ -62,7 +62,8 @@ theorem markedAnodyne_markedTriangleInnerHornInclusion :
   exact markedAnodyne.of_isPushout sq.flip
     (markedAnodyne_flat_map_horn_ι (i := (1 : Fin 3)) (by decide) (by decide))
 
-private theorem markedAnodyne_terminalVertexToSharpEdge :
+/-- The terminal vertex inclusion into the fully marked edge is marked anodyne. -/
+theorem markedAnodyne_terminalVertexToSharpEdge :
     markedAnodyne ((flatHomEquiv (Δ[0] : SSet.{u}) (sharp.obj Δ[1])).symm (stdSimplex.δ 0)) := by
   apply (markedAnodyne_iff_llp_rlp _).2
   intro X Y p hp
