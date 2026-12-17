@@ -1,0 +1,10 @@
+module
+
+import HigherToposTheory.Chapter2.FiberInitialSubcomplex
+
+open HigherToposTheory
+
+example : List Lean.Name :=
+  [``fiberInitialSubcomplex, ``mem_fiberInitialSubcomplex_zero,
+   ``hasLiftingProperty_boundary_zero_fiberInitialProjection,
+   ``exists_fiberInitialBoundaryLift_of_ambient]
