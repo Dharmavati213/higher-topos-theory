@@ -4,6 +4,11 @@ import HigherToposTheory
 
 open CategoryTheory HigherToposTheory SSet
 
+-- LeftMappingSpaceFullFaithfulness
+example : List Lean.Name := [
+  ``leftMappingSpacePostcomp_eq_leftMappingSpaceMap,
+  ``SimplicialMap.isFullyFaithful_iff_hasSimplicialHomotopyInverse_leftMappingSpacePostcomp]
+
 -- CartesianFiberSequences
 example : List Lean.Name := [
   ``trivialKanFibrations_simplicialOvercategoryRelativeComparison_of_leftAnodyne,
