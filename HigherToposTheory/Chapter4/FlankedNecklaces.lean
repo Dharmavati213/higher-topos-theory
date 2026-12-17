@@ -78,7 +78,7 @@ As a control, from the same handoff, take the necklace `Δ[2]` with one bead and
 length zero whose only level is `{0, 1, 2}`. Its flankification retains every vertex and makes
 the vertex `1` a joint, so it splits the bead into the spine `Δ[1] ∨ Δ[1]`. If the only level is
 `{0, 2}` instead, the flankification drops the vertex `1`: it is `Δ[1]`, with `1 ↦ 2`. Both are
-checked in `tests/FlankedNecklaces.lean`.
+checked in `Examples/FlankedNecklaces.lean`.
 
 ## Strict fibres, after unit D2
 

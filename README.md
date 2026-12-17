@@ -27,9 +27,13 @@ cache. With the fixed toolchain available, run:
 lake --wfail build
 ```
 
-This builds the library and the test library `HigherToposTheoryTests`. The test
-library holds every file in `tests/` as a module `tests.<Name>`. Lake caches
-both, so a rebuild rechecks only the tests that a change can affect.
+The default build checks the Book, `HigherToposTheoryExamples` and
+`HigherToposTheoryTests`. The witnesses and counterexamples in `Examples/`
+import individual modules so unrelated changes to the Book root do not
+invalidate their Lake cache. Run `lake --wfail build Examples.ArrowBifibrations`
+to check one example. The Book never imports examples or tests.
+
+The tests in `tests/` check public names, individual imports and regressions.
 `tests/AxiomAudit.lean` fails the build if any Book declaration depends on an
 axiom other than `propext`, `Classical.choice` and `Quot.sound`, or if the root
 module does not import some module under `HigherToposTheory/`. Lake does not
@@ -38,7 +42,7 @@ adding a module also run `lake env lean tests/AxiomAudit.lean`. Tests therefore
 need no `#print axioms`. A single test can still be checked with `lake env lean
 -DwarningAsError=true tests/<Name>.lean`.
 
-Lake builds modules in parallel, and most tests load the whole Book. On a
+Lake builds modules in parallel, and some tests load the whole Book. On a
 machine with little memory, limit Lean's worker pool, for example
 `LEAN_NUM_THREADS=4 lake --wfail build`. Out-of-memory failures show up as
 `failed to read file ... .olean` or `std::bad_alloc`.
