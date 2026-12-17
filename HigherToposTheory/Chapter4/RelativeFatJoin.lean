@@ -135,6 +135,7 @@ abbrev obj : Over S := Over.mk (projection X Y)
 abbrev cylinderOver : Over S := Over.mk (cylinderProjection X Y)
 
 /-- The left inclusion over the base. -/
+@[expose]
 def inlOver : X ⟶ obj X Y := Over.homMk (inl X Y) (inl_projection X Y)
 
 /-- The cylinder inclusion over the base. -/
@@ -145,7 +146,14 @@ def middleOver : cylinderOver X Y ⟶ obj X Y := Over.homMk (middle X Y) (middle
 theorem middleOver_left : (middleOver X Y).left = middle X Y := rfl
 
 /-- The right inclusion over the base. -/
+@[expose]
 def inrOver : Y ⟶ obj X Y := Over.homMk (inr X Y) (inr_projection X Y)
+
+@[simp]
+theorem inlOver_left : (inlOver X Y).left = inl X Y := rfl
+
+@[simp]
+theorem inrOver_left : (inrOver X Y).left = inr X Y := rfl
 
 /-- Assemble compatible maps of the three pieces over the base. -/
 def descOver {W : Over S} (a : X ⟶ W) (c : cylinderOver X Y ⟶ W) (b : Y ⟶ W)
@@ -182,7 +190,62 @@ theorem hom_ext_over {W : Over S} {a b : obj X Y ⟶ W}
   Over.OverMorphism.ext
     (hom_ext (congrArg (·.left) hl) (congrArg (·.left) hc) (congrArg (·.left) hr))
 
+section RightMap
+
+variable {Y' : Over S}
+
+/-- A map of the right inputs induces a map on their pairs with the fixed left input. -/
+def pairsMapRight (f : Y ⟶ Y') : pairs X Y ⟶ pairs X Y' :=
+  pullback.lift (first X Y) (second X Y ≫ f.left) (by
+    rw [Category.assoc, Over.w f]
+    exact pullback.condition)
+
+@[reassoc (attr := simp)]
+theorem pairsMapRight_first (f : Y ⟶ Y') : pairsMapRight X Y f ≫ first X Y' = first X Y :=
+  pullback.lift_fst _ _ _
+
+@[reassoc (attr := simp)]
+theorem pairsMapRight_second (f : Y ⟶ Y') :
+    pairsMapRight X Y f ≫ second X Y' = second X Y ≫ f.left :=
+  pullback.lift_snd _ _ _
+
+/-- The map on relative join cylinders induced by a map of the right inputs. -/
+@[expose]
+def cylinderMapRight (f : Y ⟶ Y') : cylinderOver X Y ⟶ cylinderOver X Y' :=
+  Over.homMk (pairsMapRight X Y f ▷ Δ[1]) (by
+    change (pairsMapRight X Y f ▷ Δ[1]) ≫ fst _ _ ≫ first X Y' ≫ X.hom =
+      fst _ _ ≫ first X Y ≫ X.hom
+    simp)
+
+@[simp]
+theorem cylinderMapRight_left (f : Y ⟶ Y') :
+    (cylinderMapRight X Y f).left = pairsMapRight X Y f ▷ Δ[1] := rfl
+
+/-- The map of relative fat joins with the left input fixed. -/
+def mapRight (f : Y ⟶ Y') : obj X Y ⟶ obj X Y' :=
+  descOver X Y (inlOver X Y') (cylinderMapRight X Y f ≫ middleOver X Y') (f ≫ inrOver X Y')
+    (by simp [SSet.ι₀_comp_assoc, ι₀_middle]) (by simp [SSet.ι₁_comp_assoc, ι₁_middle])
+
+@[reassoc (attr := simp)]
+theorem inlOver_mapRight (f : Y ⟶ Y') : inlOver X Y ≫ mapRight X Y f = inlOver X Y' := by
+  unfold mapRight
+  exact inlOver_descOver X Y _ _ _ _ _
+
+@[reassoc (attr := simp)]
+theorem middleOver_mapRight (f : Y ⟶ Y') :
+    middleOver X Y ≫ mapRight X Y f = cylinderMapRight X Y f ≫ middleOver X Y' := by
+  unfold mapRight
+  exact middleOver_descOver X Y _ _ _ _ _
+
+@[reassoc (attr := simp)]
+theorem inrOver_mapRight (f : Y ⟶ Y') : inrOver X Y ≫ mapRight X Y f = f ≫ inrOver X Y' := by
+  unfold mapRight
+  exact inrOver_descOver X Y _ _ _ _ _
+
+end RightMap
+
 /-- The comparison of the relative pairs with the ordinary product. -/
+@[expose]
 def pairsToProduct : pairs X Y ⟶ X.left ⊗ Y.left := lift (first X Y) (second X Y)
 
 private theorem mono_pairsToProduct : Mono (pairsToProduct X Y) := by
@@ -349,6 +412,38 @@ theorem cylinderBaseChangeIso_snd :
     (pullbackTensorIso g (pairsOver X Y).hom Δ[1]).hom ≫ _ = _
   simp [pullbackTensorIso]
 
+@[reassoc (attr := simp)]
+theorem pairsBaseChangeIso_fst_first :
+    (pairsBaseChangeIso X Y g).hom ≫ pullback.fst (pairsOver X Y).hom g ≫ first X Y =
+      first ((Over.pullback g).obj X) ((Over.pullback g).obj Y) ≫ pullback.fst X.hom g := by
+  simp [pairsBaseChangeIso, pairsComparison, first]
+
+@[reassoc (attr := simp)]
+theorem pairsBaseChangeIso_fst_second :
+    (pairsBaseChangeIso X Y g).hom ≫ pullback.fst (pairsOver X Y).hom g ≫ second X Y =
+      second ((Over.pullback g).obj X) ((Over.pullback g).obj Y) ≫ pullback.fst Y.hom g := by
+  simp [pairsBaseChangeIso, pairsComparison, second]
+
+@[reassoc (attr := simp)]
+theorem pairsBaseChangeIso_snd :
+    (pairsBaseChangeIso X Y g).hom ≫ pullback.snd (pairsOver X Y).hom g =
+      first ((Over.pullback g).obj X) ((Over.pullback g).obj Y) ≫ ((Over.pullback g).obj X).hom := by
+  simp [pairsBaseChangeIso]
+
+/-- The relative cylinder comparison as an isomorphism over the new base. -/
+@[expose]
+def cylinderOverBaseChangeIso :
+    cylinderOver ((Over.pullback g).obj X) ((Over.pullback g).obj Y) ≅
+      (Over.pullback g).obj (cylinderOver X Y) :=
+  Over.isoMk (cylinderBaseChangeIso X Y g) (by
+    change (cylinderBaseChangeIso X Y g).hom ≫ pullback.snd (cylinderOver X Y).hom g = _
+    rw [cylinderBaseChangeIso_snd]
+    simp [pairsBaseChangeIso, cylinderProjection])
+
+@[simp]
+theorem cylinderOverBaseChangeIso_hom_left :
+    (cylinderOverBaseChangeIso X Y g).hom.left = (cylinderBaseChangeIso X Y g).hom := rfl
+
 private theorem zero_cylinderBaseChangeIso :
     SSet.ι₀ ≫ (cylinderBaseChangeIso X Y g).hom =
       (pairsBaseChangeIso X Y g).hom ≫ ((Over.pullback g).map (zeroOver X Y)).left := by
@@ -492,6 +587,7 @@ theorem inr_baseChangeIso :
 end BaseChange
 
 /-- Over a terminal base, the relative pairs are the ordinary product. -/
+@[expose]
 def pairsTerminalIso (hS : IsTerminal S) : pairs X Y ≅ X.left ⊗ Y.left where
   hom := pairsToProduct X Y
   inv := pullback.lift (fst _ _) (snd _ _) (hS.hom_ext _ _)
