@@ -62,7 +62,7 @@ namespace HigherToposTheory
 
 /-- The restriction of undercategories along `k` lifts against `j` as soon as every map out of
 the joined pushout that restricts to `p` extends over the join. -/
-private theorem hasLiftingProperty_restrict_of_extend
+theorem hasLiftingProperty_restrict_of_extend
     {A B K L C Q : SSet.{u}} (j : A ⟶ B) (k : K ⟶ L) (p : L ⟶ C)
     {s : simplicialJoin L A ⟶ Q} {t : simplicialJoin K B ⟶ Q}
     (po : IsPushout (simplicialJoinBifunctor.map (k ×ₘ 𝟙 A))
