@@ -78,3 +78,39 @@ example : ∃ l : A ⟶ (fiberInitialSubcomplex p : SSet.{0}),
   · rw [SSet.comp_const, SSet.const_comp]
     rfl
   · exact stdSimplex.isTerminalObj₀.hom_ext _ _
+
+private theorem initialInIdentityFiber (s : A _⦋0⦌)
+    (a : (pullback (𝟙 A) (SSet.const s : B ⟶ A)) _⦋0⦌) : IsInitial _ a := by
+  let e := asIso (pullback.snd (𝟙 A) (SSet.const s : B ⟶ A))
+  let terminalFiber := stdSimplex.isTerminalObj₀.ofIso e.symm
+  refine LeanFormalizations.Quasicategories.isInitial_iff_boundary.2 ?_
+  intro n f hf
+  exact ⟨terminalFiber.from _, terminalFiber.hom_ext _ _⟩
+
+private theorem boundaryInIdentityFiberInitial :
+    SSet.Subcomplex.range (SSet.boundary.{0} 1).ι ≤ fiberInitialSubcomplex (𝟙 A) := by
+  rintro d _ ⟨t, rfl⟩ φ
+  exact initialInIdentityFiber _ _
+
+-- Both ends of the boundary lift over the nondegenerate edge of the base.
+example :
+    ∃ l : A ⟶ (fiberInitialSubcomplex (𝟙 A) : SSet.{0}),
+      (SSet.boundary 1).ι ≫ l =
+        SSet.Subcomplex.lift (SSet.boundary 1).ι boundaryInIdentityFiberInitial ∧
+      l ≫ fiberInitialProjection (𝟙 A) = 𝟙 A := by
+  let idCart := isCartesianFibration_of_isIso (𝟙 A)
+  have hTrivial := idCart.trivialKanFibrations_fiberInitialProjection (fun s ↦ by
+    let a := strictFiberVertex (𝟙 A) s rfl
+    let : InnerFibration (pullback.snd (𝟙 A) (SSet.const s : B ⟶ A)) :=
+      (isCartesianFibration_of_isIso _).innerFibration
+    let : (pullback (𝟙 A) (SSet.const s : B ⟶ A)).Quasicategory :=
+      SSet.quasicategory_of_innerFibration (pullback.snd (𝟙 A) (SSet.const s : B ⟶ A))
+    exact ⟨a, (SimplicialMap.isHInitial_iff_isInitial
+      (S := pullback (𝟙 A) (SSet.const s : B ⟶ A)) a).2 (initialInIdentityFiber s a)⟩)
+  let f := SSet.Subcomplex.lift (SSet.boundary 1).ι boundaryInIdentityFiberInitial
+  let sq : CommSq f (SSet.boundary 1).ι (fiberInitialProjection (𝟙 A)) (𝟙 A) :=
+    ⟨by
+      simpa only [fiberInitialProjection, Category.comp_id] using
+        (SSet.Subcomplex.lift_ι (SSet.boundary 1).ι boundaryInIdentityFiberInitial)⟩
+  obtain ⟨l⟩ := ((trivialKanFibrations_iff _).1 hTrivial 1).sq_hasLift sq |>.exists_lift
+  exact ⟨l.l, l.fac_left, l.fac_right⟩
