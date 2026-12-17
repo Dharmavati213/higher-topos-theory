@@ -1,5 +1,5 @@
 name = "HigherToposTheory"
-defaultTargets = ["HigherToposTheory", "HigherToposTheoryTests"]
+defaultTargets = ["HigherToposTheory", "HigherToposTheoryExamples", "HigherToposTheoryTests"]
 fixedToolchain = true
 
 [[require]]
@@ -16,8 +16,10 @@ rev = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
 [[lean_lib]]
 name = "HigherToposTheory"
 
-# Each `tests/*.lean` file is a module `tests.<Name>`. The default build checks them with the
-# library, and Lake caches them, so only tests affected by a change are rechecked.
+[[lean_lib]]
+name = "HigherToposTheoryExamples"
+globs = ["Examples.+"]
+
 [[lean_lib]]
 name = "HigherToposTheoryTests"
 globs = ["tests.+"]

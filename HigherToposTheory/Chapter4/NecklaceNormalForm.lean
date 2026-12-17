@@ -82,7 +82,7 @@ represents the diagonal edge, and so does the edge `Δ[1] ⟶ Δ[2]` with the fl
 identity representative is not flanked and has no map to the edge over `Δ[2]`, since such a map
 would factor the identity through a subcomplex omitting the vertex `1`. The edge is flanked and
 totally nondegenerate, so it is the terminal object of the flanked part
-(`tests/NecklaceNormalForm.lean`).
+(`Examples/NecklaceNormalForm.lean`).
 
 ## Status
 
