@@ -10,6 +10,10 @@ namespace MarkedPushoutProductsImportTests
 
 noncomputable section
 
+-- A monomorphism of simplicial sets with the minimal markings.
+example : weakSaturation.{u} flatBoundaryGenerators.{u} (flat.map Λ[3, 0].ι) :=
+  weakSaturation_flatBoundaryGenerators_flat_map _
+
 -- (A2): the pushout-product of `(Δ¹)♭ ⟶ (Δ¹)♯` with an inner horn is an isomorphism.
 example : (edgeMarkingPushoutObjObj.{u} Λ[3, 1].ι (exists_horn_ι_app_eq 1)).ι = 𝟙 _ :=
   rfl

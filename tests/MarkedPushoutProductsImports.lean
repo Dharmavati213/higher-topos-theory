@@ -55,9 +55,7 @@ example (T : MorphismProperty MarkedSSet.{u}) (f : Arrow MarkedSSet.{u}) :
 example : weakSaturation.{u} cofibrationGenerators.{u} = cofibrations :=
   weakSaturation_cofibrationGenerators
 
--- A monomorphism of simplicial sets with the minimal markings.
-example : weakSaturation.{u} flatBoundaryGenerators.{u} (flat.map Λ[3, 0].ι) :=
-  weakSaturation_flatBoundaryGenerators_flat_map _
+example : List Lean.Name := [``weakSaturation_flatBoundaryGenerators_flat_map]
 
 -- A map that only marks edges.
 example (K : SSet.{u}) : weakSaturation.{u} edgeMarkingGenerator.{u} (flatToSharp.app K) :=
