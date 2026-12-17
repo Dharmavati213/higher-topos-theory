@@ -193,6 +193,7 @@ public import HigherToposTheory.Chapter2.HomotopyCartesianSquares
 public import HigherToposTheory.Chapter2.Bifibrations
 public import HigherToposTheory.Chapter2.ArrowBifibrations
 public import HigherToposTheory.Chapter2.CartesianFiberSequences
+public import HigherToposTheory.Chapter2.CartesianBaseChangeEquivalence
 public import HigherToposTheory.Chapter2.CartesianInitialObjects
 public import HigherToposTheory.Chapter2.CartesianOvercategories
 public import HigherToposTheory.Chapter2.LocallyCartesianFibrations
