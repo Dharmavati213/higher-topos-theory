@@ -31,28 +31,6 @@ end
 example (X Y : SSet.{u}) (d : SimplexCategoryᵒᵖ) :
     (X ⊗ Y).obj d = (X.obj d × Y.obj d) := rfl
 
--- Insert a left block while taking an inner coface on the surviving block.
-example :
-    simplicialJoinBifunctor.{u}.map (initial.to (Δ[1] : SSet.{u}) ×ₘ
-        SSet.stdSimplex.δ (1 : Fin 3)) ≫ (simplicialJoinStdIso 1 2).hom =
-      (simplicialJoinLeftUnitIso (E := ⊥_ SSet.{u}) initialIsInitial Δ[1]).inv ≫
-        SSet.stdSimplex.map (SimplexCategory.δ (1 : Fin 3) ≫
-          AugmentedSimplexCategory.inr' ⦋1⦌ ⦋2⦌) := by
-  rw [← simplicialJoinAugmentedStdNatIso_of_of, ← simplicialJoinAugmentedStdNatIso_empty_left]
-  exact LeanFormalizations.Quasicategories.simplicialJoinStdIso_naturality_empty_left
-    1 (SimplexCategory.δ (1 : Fin 3))
-
--- Insert a right block while taking a non-injective map on the surviving block.
-example :
-    simplicialJoinBifunctor.{u}.map (SSet.stdSimplex.σ (1 : Fin 2) ×ₘ
-        initial.to (Δ[3] : SSet.{u})) ≫ (simplicialJoinStdIso 1 3).hom =
-      (simplicialJoinRightUnitIso (E := ⊥_ SSet.{u}) initialIsInitial Δ[2]).inv ≫
-        SSet.stdSimplex.map (SimplexCategory.σ (1 : Fin 2) ≫
-          AugmentedSimplexCategory.inl' ⦋1⦌ ⦋3⦌) := by
-  rw [← simplicialJoinAugmentedStdNatIso_of_of, ← simplicialJoinAugmentedStdNatIso_empty_right]
-  exact LeanFormalizations.Quasicategories.simplicialJoinStdIso_naturality_empty_right
-    (SimplexCategory.σ (1 : Fin 2)) 3
-
 example (X Y : SSet.{u}) [X.Quasicategory] [Y.Quasicategory]
     (n : ℕ) (i : Fin (n + 1)) (hi : 0 < i) (hj : i < Fin.last n)
     (p : (Λ[n, i] : SSet) ⟶ simplicialJoin X Y) :

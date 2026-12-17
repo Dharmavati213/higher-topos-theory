@@ -216,3 +216,109 @@ example : List Lean.Name := [
   ``rightMappingSpaceMap_homEquiv,
   ``rightMappingSpaceIso_probe,
   ``rightMappingSpaceIso_naturality]
+
+-- CoherentRealizationComponents
+example : List Lean.Name := [
+  ``HigherToposTheory.componentCoforkIsColimit,
+  ``HigherToposTheory.coherentRealizationComponentsIso,
+  ``HigherToposTheory.coherentRealization_isEssentiallySurjective_iff]
+
+-- CoherentRealizationHoms
+example : List Lean.Name := [
+  ``HigherToposTheory.SimplicialMap.isFullyFaithful_iff,
+  ``HigherToposTheory.localizedCoherentHomEquiv_naturality,
+  ``HigherToposTheory.SimplicialMap.IsFullyFaithful.isEquivalence_iff]
+
+-- DiagramDecompositionRetraction
+example : List Lean.Name := [
+  ``HigherToposTheory.DiagramDecompositionRetraction.Assembly.KF,
+  ``HigherToposTheory.DiagramDecompositionRetraction.Assembly.kfEvaluation,
+  ``HigherToposTheory.DiagramDecompositionRetraction.Assembly.kfIncludePrefix_evaluation,
+  ``HigherToposTheory.DiagramDecompositionRetraction.Assembly.kfIncludeBookSuffix_evaluation,
+  ``HigherToposTheory.DiagramDecompositionRetraction.Assembly.fromBook_toBook,
+  ``HigherToposTheory.DiagramDecompositionRetraction.Assembly.toBook_fromBook]
+
+-- FinalVertexSubcategory
+example : List Lean.Name := [
+  ``HigherToposTheory.stronglyFinal_iff_isFinal,
+  ``HigherToposTheory.fullSubcategory_stronglyFinal,
+  ``HigherToposTheory.fullSubcategory_stronglyFinal_eq_bot_iff,
+  ``HigherToposTheory.fullSubcategory_stronglyFinal_contractibleKan,
+  ``HigherToposTheory.fullSubcategory_stronglyFinal_eq_bot_or_contractibleKan,
+  ``HigherToposTheory.isEmpty_fullSubcategoryPullback_stronglyFinal_iff,
+  ``HigherToposTheory.fullSubcategoryPullback_stronglyFinal_contractibleKan,
+  ``HigherToposTheory.fullSubcategoryPullback_stronglyFinal_isEmpty_or_contractibleKan]
+
+-- FullSubcategory
+example : List Lean.Name := [
+  ``HigherToposTheory.mem_fullSubcategory_obj_zero,
+  ``HigherToposTheory.fullSubcategoryPullbackIso,
+  ``HigherToposTheory.fullSubcategoryPullbackIso_hom_fst,
+  ``HigherToposTheory.quasicategoryFullSubcategoryPullbackIso]
+
+-- GeometricHomotopyEnrichment
+example : List Lean.Name := [
+  ``HigherToposTheory.cgTensor_components_bijective,
+  ``HigherToposTheory.cgTensor_homotopyGroup_bijective,
+  ``HigherToposTheory.cgWeakEquivalences_tensor,
+  ``HigherToposTheory.isIso_geometricHomotopyFunctor_map]
+
+-- GeometricHomotopyPoints
+example : List Lean.Name := [
+  ``HigherToposTheory.localizedPoint_eq_iff,
+  ``HigherToposTheory.localizedPointEquiv,
+  ``HigherToposTheory.localizedPointEquiv_naturality,
+  ``HigherToposTheory.geometricUnitHomEquiv_apply]
+
+-- MonotoneCoupling
+example : List Lean.Name := [
+  ``HigherToposTheory.MonotoneCoupling.rectangle_eq_min,
+  ``HigherToposTheory.MonotoneCoupling.eq_coupling,
+  ``HigherToposTheory.MonotoneCoupling.existsUnique_coupling]
+
+-- RealizationProductProbes
+example : List Lean.Name := [
+  ``HigherToposTheory.isIso_prodComparison_stdSimplex_left,
+  ``HigherToposTheory.bijective_prodComparison_probe,
+  ``HigherToposTheory.existsUnique_realizationProduct_probe]
+
+-- RealizedStandardProducts
+example : List Lean.Name := [
+  ``HigherToposTheory.compactSpace_realization,
+  ``HigherToposTheory.isIso_prodComparison_stdSimplex,
+  ``HigherToposTheory.realizedStandardProductHomeo_apply]
+
+-- SimplicialGeometricComponents
+example : List Lean.Name := [
+  ``HigherToposTheory.realizationComponentEquiv,
+  ``HigherToposTheory.SimplicialFunctor.isFullyFaithful_iff,
+  ``HigherToposTheory.SimplicialFunctor.IsFullyFaithful.bijective_mapπ₀]
+
+-- SimplicialGeometricEnrichment
+example : List Lean.Name := [
+  ``HigherToposTheory.realizedTensor_homotopyGroup_bijective,
+  ``HigherToposTheory.simplicialGeometricWeakEquivalences_tensor,
+  ``HigherToposTheory.SimplicialFunctor.isFullyFaithful_iff_geometric]
+
+-- SimplicialLocalizedVertices
+example : List Lean.Name := [
+  ``HigherToposTheory.simplicialGeometricWeakEquivalences_stdSimplex,
+  ``HigherToposTheory.localizedSimplexEquiv,
+  ``HigherToposTheory.localizedSimplexEquiv_map]
+
+-- SimplicialOrdinaryAction
+example : List Lean.Name := [
+  ``HigherToposTheory.localizedSimplexProduct_apply,
+  ``HigherToposTheory.SimplicialFunctor.localizedHomEquiv_comp,
+  ``HigherToposTheory.SimplicialFunctor.isEssentiallySurjective_iff,
+  ``HigherToposTheory.SimplicialFunctor.IsFullyFaithful.isEquivalence_iff]
+
+-- StrongFinality
+example : List Lean.Name := [
+  ``HigherToposTheory.trivialKanFibrations_simplicialOvercategoryProjection_iff_rightMappingSpace,
+  ``HigherToposTheory.isFinal_iff_trivialKanFibrations_simplicialOvercategoryProjection]
+
+-- TopologicalEquivalenceCriterion
+example : List Lean.Name := [
+  ``HigherToposTheory.TopologicalCategory.isGeometricEquivalence_iff,
+  ``HigherToposTheory.TopologicalCategory.pathComponentFunctor_geometric_map]
