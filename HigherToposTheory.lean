@@ -239,6 +239,7 @@ public import HigherToposTheory.Chapter4.NecklaceReplacement
 public import HigherToposTheory.Chapter4.LastVertexMap
 public import HigherToposTheory.Chapter4.DiagramDecompositionRetraction
 public import HigherToposTheory.Chapter4.DiagramDecomposition
+public import HigherToposTheory.Chapter4.DiagramDecompositionExtension
 public import HigherToposTheory.Chapter4.GrothendieckSimplices
 public import HigherToposTheory.Chapter4.RightMappingLeftColumn
 public import HigherToposTheory.Chapter4.RightMappingComparisonSquare
