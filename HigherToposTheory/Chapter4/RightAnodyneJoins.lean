@@ -10,12 +10,15 @@ Used under Apache-2.0, see LICENSES/lean-formalizations-Apache-2.0.txt.
 -/
 module
 
+public import HigherToposTheory.Chapter1.WeakContractibility
+public import HigherToposTheory.Chapter2.OneSidedFibrationDuality
 public import HigherToposTheory.Chapter2.RelativeUndercategoryLifting
-public import HigherToposTheory.Chapter4.CofinalComposition
-public import HigherToposTheory.Chapter4.Idempotents
 public import Mathlib.AlgebraicTopology.SimplicialSet.AnodyneExtensions.Basic
+import HigherToposTheory.Chapter1.RealizedLiftingTests
+import HigherToposTheory.Chapter1.SimplicialJoinMonomorphisms
+import HigherToposTheory.Chapter4.CofinalComposition
+import HigherToposTheory.Chapter4.Idempotents
 import LeanFormalizations.Quasicategories.JoinHornAnodyneExtensions
-import LeanFormalizations.Quasicategories.SimplicialJoinMonomorphisms
 
 /-!
 # Right anodyne maps from joins with an anodyne factor
@@ -41,6 +44,8 @@ is Kan anodyne. That fact is not formalized; it is tracked as hub #2053.
 * `isRightAnodyne_simplicialJoin_map_of_anodyne_vertex`: Lemma 4.2.3.6 when some vertex
   inclusion `{b} ⊆ B` is anodyne. As in HTT, combine a cobase change of the point case with
   Lemma 4.2.3.5 for `{b} ⊆ B`.
+* `isWeaklyContractible_of_anodyne_vertex`: a simplicial set with an anodyne vertex inclusion
+  is weakly contractible, so the previous item covers a special case of HTT's hypothesis.
 
 The undercategory arguments mirror Keima Akasaka's pinned overcategory results
 [`fibration_leftJoinExtensionsRelativeComparison` and
@@ -98,7 +103,7 @@ theorem isRightAnodyne_of_isPushout_join_anodyne {A₀ A B₀ B Q : SSet.{u}}
 theorem isRightAnodyne_simplicialJoin_map_point {A₀ A : SSet.{u}} (f : A₀ ⟶ A) [Mono f] :
     IsRightAnodyne (simplicialJoinBifunctor.map (f ×ₘ 𝟙 (Δ[0] : SSet.{u}))) := by
   have : Mono (simplicialJoinBifunctor.map (f ×ₘ 𝟙 (Δ[0] : SSet.{u}))) :=
-    LeanFormalizations.Quasicategories.simplicialJoin_map_mono f _
+    simplicialJoin_map_mono f _
   refine isRightAnodyne_of_comp (isRightAnodyne_simplicialRightConePoint A₀) ?_
   change IsRightAnodyne (simplicialJoinInr A₀ Δ[0] ≫ _)
   rw [simplicialJoinInr_naturality, Category.id_comp]
@@ -123,6 +128,15 @@ theorem isRightAnodyne_simplicialJoin_map_of_anodyne_vertex {A₀ A B : SSet.{u}
       ((isRightAnodyne_iff_rightAnodyneExtensions l).1 (isRightAnodyne_simplicialJoin_map_point f))
   rw [← pushout.inr_desc _ _ w, isRightAnodyne_iff_rightAnodyneExtensions]
   exact rightFibrations.llp.comp_mem _ _ hr ((isRightAnodyne_iff_rightAnodyneExtensions _).1 hv)
+
+/-- A simplicial set with an anodyne vertex inclusion `b : Δ⁰ ⟶ B` is weakly contractible. So the
+hypothesis of `isRightAnodyne_simplicialJoin_map_of_anodyne_vertex` is a special case of the
+weak contractibility assumed in HTT Lemma 4.2.3.6. -/
+theorem isWeaklyContractible_of_anodyne_vertex {B : SSet.{u}} (b : (Δ[0] : SSet.{u}) ⟶ B)
+    (hb : SSet.anodyneExtensions b) : IsWeaklyContractible B :=
+  (isWeaklyContractible_iff_of_simplicialGeometricWeakEquivalences
+    (simplicialGeometricWeakEquivalences_of_anodyneExtensions hb)).1
+    (isWeaklyContractible_stdSimplex ⦋0⦌)
 
 end
 
