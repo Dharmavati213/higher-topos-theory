@@ -1,11 +1,10 @@
 module
 
-public import HigherToposTheory.Chapter4.DiagramDecomposition
+public import HigherToposTheory.Chapter4.ConcreteJoin
 public import HigherToposTheory.Chapter2.InfinityColimits
 public import HigherToposTheory.Chapter4.InfinityColimitComparison
 public import Mathlib.AlgebraicTopology.SimplicialSet.Boundary
 public import Mathlib.AlgebraicTopology.SimplicialSet.Degenerate
-import all HigherToposTheory.Chapter4.DiagramDecomposition
 
 /-!
 # Extending a diagram over the decomposition simplicial set
@@ -19,19 +18,19 @@ diagram extending `p ∘ π_I`. The first assertion of the proposition gives `q 
 diagrams in the Book's sense (`IsColimitDiagram`), and for an ∞-category `C` with colimits in
 the printed sense of Definition 1.2.13.4 (initial in the sense of Remark 1.2.12.6)
 (`exists_decomposition_extension_of_isHInitial`). The second assertion, that `C_{q/} → C_{p/}`
-is a trivial Kan fibration, is not proved here.
+is a trivial Kan fibration, is not proved. The module
+`HigherToposTheory.Chapter4.DiagramDecompositionOrdinalJoin` prepares it.
 
 ## The proof
 
 We follow the source and adjoin the nondegenerate simplices of `N(I)` one at a time.
 
 * For `X ⊆ N(I)`, `decompositionSubcomplex F X` is the simplicial subset `K_X` of `K_F` whose
-  simplices have their chain in `X`. It contains `K`, and `K_{N(I)} = K_F`.
-* The join `L ⋆ Y` has a model with explicit simplices (`concreteJoin`), the cut family of HTT
-  Definition 1.2.8.1. It is isomorphic to the Book join by the recognition criterion for joins
-  in lean-formalizations (`isIso_concreteJoinComparison`).
-* A chain `σ = (I₀ → ⋯ → I_n)` gives a cell `cellMap F σ : K_{I₀} ⋆ Δ[n] → K_F`. For a vertex
-  `σ = I` this is `π'_I` (`concreteJoinComparison_cellMap`).
+  simplices have their chain in `X`. It contains `K`, `K_∅ = K` (`decompositionSubcomplex_bot`)
+  and `K_{N(I)} = K_F` (`decompositionSubcomplex_top`).
+* A chain `σ = (I₀ → ⋯ → I_n)` gives a cell `cellMap F σ : K_{I₀} ⋆ Δ[n] → K_F`, from the join
+  with explicit simplices of `HigherToposTheory.Chapter4.ConcreteJoin`. For a vertex `σ = I` this
+  is `π'_I` (`concreteJoinComparison_cellMap`).
 * If `σ ∉ X` is nondegenerate and its faces lie in `X`, then `K_X ⊆ K_{X ∪ σ}` is a pushout of
   `K_{I₀} ⋆ ∂Δ[n] ⊆ K_{I₀} ⋆ Δ[n]` (`isPushout_cell`). This is the identification asserted in
   the source.
@@ -45,10 +44,15 @@ We follow the source and adjoin the nondegenerate simplices of `N(I)` one at a t
   dimension would be nondegenerate with its faces in `X`, and adjoining it would give a larger
   stage (`PartialExtension.exists_le_mem`).
 
-The proofs of `concreteJoinInl`, `concreteJoinInr` and `uniqueMixedSimplices_concreteJoin`
-adapt those of `prefixInclusion`, `nerveInclusion` and `uniqueMixedSimplices_pointDiagram` in
-`HigherToposTheory.Chapter4.DiagramDecomposition`. The proof of `isPushout_cell` follows the
-proof of `SSet.relativeCellComplexOfMono.isPushout` in Mathlib.
+The stages start from an arbitrary `X₀ ⊆ N(I)` and map `g₀ : K_{X₀} → C`
+(`exists_decompositionSubcomplex_extension`). Colimit diagrams are needed only at the first
+vertices of the nondegenerate simplices of positive dimension outside `X₀`. The first assertion
+is the case `X₀ = ∅`, where `g₀` is `p`. When `X₀` contains every vertex the `q_I` are the
+restrictions of `g₀` (`exists_decompositionSubcomplex_extension_of_vertices`). This is the case
+used for the second assertion.
+
+The proof of `isPushout_cell` follows the proof of `SSet.relativeCellComplexOfMono.isPushout` in
+Mathlib.
 -/
 
 @[expose] public section
@@ -64,321 +68,6 @@ open LeanFormalizations.Quasicategories (UniqueMixedSimplices isInitial_iff_boun
 namespace HigherToposTheory.DiagramDecomposition
 
 noncomputable section
-
-/-! ### A concrete model of the join -/
-
-section ConcreteJoin
-
-variable (L Y : SSet.{u})
-
-/-- The simplices of the join `L ⋆ Y` of HTT Definition 1.2.8.1 with a given cut shape. -/
-abbrev JoinData (s : Shape) : Type u :=
-  match s with
-  | .leftOnly k => L _⦋k⦌
-  | .rightOnly l => Y _⦋l⦌
-  | .mixed k l => L _⦋k⦌ × Y _⦋l⦌
-
-variable {L Y}
-
-/-- Restriction of join data along a cut-preserving operator, factor by factor. -/
-def joinAct {new old : Shape} (f : BlockOperator new old) (x : JoinData L Y old) :
-    JoinData L Y new :=
-  match new, old with
-  | .leftOnly _, .leftOnly _ => L.map (mkHom f.front).op x
-  | .rightOnly _, .rightOnly _ => Y.map (mkHom f.back).op x
-  | .leftOnly _, .mixed _ _ => L.map (mkHom f.front).op x.1
-  | .rightOnly _, .mixed _ _ => Y.map (mkHom f.back).op x.2
-  | .mixed _ _, .mixed _ _ => (L.map (mkHom f.front).op x.1, Y.map (mkHom f.back).op x.2)
-  | .leftOnly _, .rightOnly _ => Fin.elim0 (f.front 0)
-  | .mixed _ _, .rightOnly _ => Fin.elim0 (f.front 0)
-  | .rightOnly _, .leftOnly _ => Fin.elim0 (f.back 0)
-  | .mixed _ _, .leftOnly _ => Fin.elim0 (f.back 0)
-
-theorem joinAct_id {s : Shape} (x : JoinData L Y s) : joinAct (BlockOperator.id s) x = x := by
-  cases s with
-  | leftOnly n =>
-    change L.map (𝟙 ⦋n⦌).op x = x
-    rw [op_id, Functor.map_id_apply]
-  | rightOnly n =>
-    change Y.map (𝟙 ⦋n⦌).op x = x
-    rw [op_id, Functor.map_id_apply]
-  | mixed k l =>
-    change (L.map (𝟙 ⦋k⦌).op x.1, Y.map (𝟙 ⦋l⦌).op x.2) = x
-    rw [op_id, op_id, Functor.map_id_apply, Functor.map_id_apply]
-
-theorem joinAct_comp {a b c : Shape} (f : BlockOperator a b) (g : BlockOperator b c)
-    (x : JoinData L Y c) : joinAct f (joinAct g x) = joinAct (f.comp g) x := by
-  cases a <;> cases b <;> cases c
-  all_goals
-    first
-    | exact Fin.elim0 (f.front 0)
-    | exact Fin.elim0 (f.back 0)
-    | exact Fin.elim0 (g.front 0)
-    | exact Fin.elim0 (g.back 0)
-    | exact (Functor.map_comp_apply _ _ _ _).symm
-    | exact Prod.ext (Functor.map_comp_apply _ _ _ _).symm (Functor.map_comp_apply _ _ _ _).symm
-
-variable (L Y) in
-/-- The cut family of the join `L ⋆ Y`. -/
-def joinFamily : CutFamily.{u} where
-  Data := JoinData L Y
-  act := joinAct
-  act_id := joinAct_id
-  act_comp := joinAct_comp
-
-variable (L Y) in
-/-- The join `L ⋆ Y` with explicit simplices, as in HTT Definition 1.2.8.1. -/
-abbrev concreteJoin : SSet.{u} := (joinFamily L Y).toSSet
-
-/-- The inclusion of the left factor of the concrete join. -/
-def concreteJoinInl : L ⟶ concreteJoin L Y where
-  app n := TypeCat.ofHom fun x ↦ (⟨.leftOnly n.unop.len, rfl, x⟩ : (joinFamily L Y).Simplex _)
-  naturality m n f := by
-    apply ConcreteCategory.hom_ext
-    intro x
-    refine Eq.symm (CutFamily.Simplex.restrict_of_operator
-      (D := joinFamily L Y) ⟨.leftOnly _, rfl, x⟩ (new := .leftOnly _)
-      ⟨f.unop.toOrderHom, OrderHom.id⟩ rfl _ ?_)
-    intro i
-    induction i using Fin.addCases with
-    | left i => rw [BlockOperator.toOrderHom_front]; rfl
-    | right i => exact i.elim0
-
-/-- The inclusion of the right factor of the concrete join. -/
-def concreteJoinInr : Y ⟶ concreteJoin L Y where
-  app n := TypeCat.ofHom fun y ↦
-    (⟨.rightOnly n.unop.len, Nat.zero_add _, y⟩ : (joinFamily L Y).Simplex _)
-  naturality m n f := by
-    apply ConcreteCategory.hom_ext
-    intro y
-    refine Eq.symm (CutFamily.Simplex.restrict_of_operator
-      (D := joinFamily L Y) ⟨.rightOnly _, Nat.zero_add _, y⟩ (new := .rightOnly n.unop.len)
-      ⟨OrderHom.id, f.unop.toOrderHom⟩ (Nat.zero_add _) _ ?_)
-    intro i
-    induction i using Fin.addCases with
-    | left i => exact i.elim0
-    | right i =>
-      rw [BlockOperator.toOrderHom_back]
-      change 0 + _ = _
-      rw [Nat.zero_add]
-      exact congrArg (fun j ↦ (f.unop.toOrderHom j).val) (Fin.ext (Nat.zero_add _).symm)
-
-instance mono_concreteJoinInl : Mono (concreteJoinInl (L := L) (Y := Y)) :=
-  (NatTrans.mono_iff_mono_app _).2 fun _ ↦ (CategoryTheory.mono_iff_injective _).2
-    fun _ _ h ↦ eq_of_heq (CutFamily.Simplex.mk.inj h).2
-
-instance mono_concreteJoinInr : Mono (concreteJoinInr (L := L) (Y := Y)) :=
-  (NatTrans.mono_iff_mono_app _).2 fun _ ↦ (CategoryTheory.mono_iff_injective _).2
-    fun _ _ h ↦ eq_of_heq (CutFamily.Simplex.mk.inj h).2
-
-/-- The map of concrete joins induced by a map of right factors. -/
-def concreteJoinMapRight {Y' : SSet.{u}} (g : Y ⟶ Y') : concreteJoin L Y ⟶ concreteJoin L Y' :=
-  CutFamily.Hom.toSSetHom (D := joinFamily L Y) (E := joinFamily L Y')
-    { app s := match s with
-        | .leftOnly _ => fun x ↦ x
-        | .rightOnly _ => fun y ↦ g.app _ y
-        | .mixed _ _ => fun x ↦ (x.1, g.app _ x.2)
-      comm {a b} f x := by
-        cases a <;> cases b
-        all_goals
-          first
-          | exact Fin.elim0 (f.front 0)
-          | exact Fin.elim0 (f.back 0)
-          | rfl
-          | exact NatTrans.naturality_apply g _ _
-          | exact Prod.ext rfl (NatTrans.naturality_apply g _ _) }
-
-theorem concreteJoinMapRight_comp {Y' Y'' : SSet.{u}} (g : Y ⟶ Y') (g' : Y' ⟶ Y'') :
-    concreteJoinMapRight (L := L) (g ≫ g') = concreteJoinMapRight g ≫ concreteJoinMapRight g' := by
-  apply NatTrans.ext
-  funext n
-  apply ConcreteCategory.hom_ext
-  rintro ⟨s, hs, d⟩
-  cases s <;> rfl
-
-theorem concreteJoinInl_mapRight {Y' : SSet.{u}} (g : Y ⟶ Y') :
-    concreteJoinInl ≫ concreteJoinMapRight (L := L) g = concreteJoinInl :=
-  rfl
-
-theorem concreteJoinInr_mapRight {Y' : SSet.{u}} (g : Y ⟶ Y') :
-    concreteJoinInr ≫ concreteJoinMapRight (L := L) g = g ≫ concreteJoinInr :=
-  rfl
-
-/-- The face of a mixed simplex spanned by its prefix, in any cut family. -/
-private theorem restrict_inl_mixed' (D : CutFamily.{u}) {p q : ℕ} (x : D.Data (.mixed p q))
-    (h : (Shape.mixed p q).total = p + q + 2) :
-    (⟨.mixed p q, h, x⟩ : D.Simplex (p + q + 1)).restrict
-      (AugmentedSimplexCategory.inl' ⦋p⦌ ⦋q⦌).toOrderHom =
-        ⟨.leftOnly p, rfl,
-          @CutFamily.act D (.leftOnly p) (.mixed p q) ⟨OrderHom.id, emptyOrderHom _⟩ x⟩ :=
-  CutFamily.Simplex.restrict_of_operator (⟨.mixed p q, h, x⟩ : D.Simplex _)
-    (new := .leftOnly p) ⟨OrderHom.id, emptyOrderHom _⟩ rfl _ fun i ↦ by
-      induction i using Fin.addCases with
-      | left i =>
-        rw [BlockOperator.toOrderHom_front, AugmentedSimplexCategory.inl'_eval]
-        rfl
-      | right i => exact i.elim0
-
-/-- The face of a mixed simplex spanned by its suffix, in any cut family. -/
-private theorem restrict_inr_mixed' (D : CutFamily.{u}) {p q : ℕ} (x : D.Data (.mixed p q))
-    (h : (Shape.mixed p q).total = p + q + 2) :
-    (⟨.mixed p q, h, x⟩ : D.Simplex (p + q + 1)).restrict
-      (AugmentedSimplexCategory.inr' ⦋p⦌ ⦋q⦌).toOrderHom =
-        ⟨.rightOnly q, Nat.zero_add _,
-          @CutFamily.act D (.rightOnly q) (.mixed p q) ⟨emptyOrderHom _, OrderHom.id⟩ x⟩ :=
-  CutFamily.Simplex.restrict_of_operator (⟨.mixed p q, h, x⟩ : D.Simplex _)
-    (new := .rightOnly q) ⟨emptyOrderHom _, OrderHom.id⟩ (Nat.zero_add _) _ fun i ↦ by
-      induction i using Fin.addCases with
-      | left i => exact i.elim0
-      | right i =>
-        rw [BlockOperator.toOrderHom_back, AugmentedSimplexCategory.inr'_eval]
-        change (p + 1) + i.val = (p + 1) + (0 + i.val)
-        rw [Nat.zero_add]
-
-/-- Pairs of simplices of `L` and `Y` extend uniquely to mixed simplices of the concrete join. -/
-theorem uniqueMixedSimplices_concreteJoin :
-    UniqueMixedSimplices (concreteJoinInl (L := L) (Y := Y)) concreteJoinInr := by
-  intro p q x y
-  have size : (Shape.mixed p q).total = p + q + 1 + 1 := by
-    simp only [Shape.total, Shape.frontCount, Shape.backCount]
-    omega
-  let s : (concreteJoin L Y) _⦋p + q + 1⦌ :=
-    ⟨.mixed p q, size, (SSet.yonedaEquiv x, SSet.yonedaEquiv y)⟩
-  have hl : (concreteJoin L Y).map (AugmentedSimplexCategory.inl' ⦋p⦌ ⦋q⦌).op s =
-      concreteJoinInl.app _ (SSet.yonedaEquiv x) := by
-    refine (restrict_inl_mixed' (joinFamily L Y) _ size).trans ?_
-    change (⟨.leftOnly p, rfl, L.map (𝟙 ⦋p⦌).op (SSet.yonedaEquiv x)⟩ :
-      (joinFamily L Y).Simplex p) = _
-    rw [op_id, Functor.map_id_apply]
-    rfl
-  have hr : (concreteJoin L Y).map (AugmentedSimplexCategory.inr' ⦋p⦌ ⦋q⦌).op s =
-      concreteJoinInr.app _ (SSet.yonedaEquiv y) := by
-    refine (restrict_inr_mixed' (joinFamily L Y) _ size).trans ?_
-    change (⟨.rightOnly q, _, Y.map (𝟙 ⦋q⦌).op (SSet.yonedaEquiv y)⟩ :
-      (joinFamily L Y).Simplex q) = _
-    rw [op_id, Functor.map_id_apply]
-    rfl
-  refine ⟨SSet.yonedaEquiv.symm s, ⟨?_, ?_⟩, fun t ⟨ht₁, ht₂⟩ ↦ ?_⟩
-  · rw [SSet.yonedaEquiv_symm_naturality_left, hl, ← SSet.yonedaEquiv_symm_comp,
-      Equiv.symm_apply_apply]
-  · rw [SSet.yonedaEquiv_symm_naturality_left, hr, ← SSet.yonedaEquiv_symm_comp,
-      Equiv.symm_apply_apply]
-  · rw [Equiv.eq_symm_apply]
-    have h₁ := congrArg SSet.yonedaEquiv ht₁
-    have h₂ := congrArg SSet.yonedaEquiv ht₂
-    rw [← SSet.yonedaEquiv_naturality, SSet.yonedaEquiv_comp] at h₁ h₂
-    generalize SSet.yonedaEquiv t = σ at h₁ h₂
-    obtain ⟨sh, hs, d⟩ := σ
-    let σ : (joinFamily L Y).Simplex (p + q + 1) := ⟨sh, hs, d⟩
-    have h₁' : σ.restrict (AugmentedSimplexCategory.inl' ⦋p⦌ ⦋q⦌).toOrderHom =
-        ⟨.leftOnly p, rfl, SSet.yonedaEquiv x⟩ := h₁
-    have h₂' : σ.restrict (AugmentedSimplexCategory.inr' ⦋p⦌ ⦋q⦌).toOrderHom =
-        ⟨.rightOnly q, Nat.zero_add _, SSet.yonedaEquiv y⟩ := h₂
-    have hp := (σ.lt_frontCount_restrict _ (Fin.last p)).1 (by
-      rw [h₁']
-      exact Nat.lt_succ_self p)
-    have hq := mt (σ.lt_frontCount_restrict _ 0).2 (by
-      rw [h₂']
-      exact Nat.lt_irrefl 0)
-    rw [AugmentedSimplexCategory.inl'_eval] at hp
-    rw [AugmentedSimplexCategory.inr'_eval] at hq
-    change p < sh.frontCount at hp
-    change ¬ p + 1 + 0 < sh.frontCount at hq
-    have hsz : sh.frontCount + sh.backCount = p + q + 2 := hs
-    obtain rfl : sh = .mixed p q :=
-      Shape.eq_of_counts (show sh.frontCount = p + 1 by omega)
-        (show sh.backCount = q + 1 by omega)
-    obtain ⟨e₁, e₂⟩ := d
-    have h₁'' := (restrict_inl_mixed' (joinFamily L Y) (e₁, e₂) hs).symm.trans h₁'
-    have h₂'' := (restrict_inr_mixed' (joinFamily L Y) (e₁, e₂) hs).symm.trans h₂'
-    have he₁ : L.map (𝟙 ⦋p⦌).op e₁ = SSet.yonedaEquiv x :=
-      eq_of_heq (CutFamily.Simplex.mk.inj h₁'').2
-    have he₂ : Y.map (𝟙 ⦋q⦌).op e₂ = SSet.yonedaEquiv y :=
-      eq_of_heq (CutFamily.Simplex.mk.inj h₂'').2
-    rw [op_id, Functor.map_id_apply] at he₁ he₂
-    subst he₁ he₂
-    rfl
-
-variable (L Y) in
-/-- The comparison from the Book join `L ⋆ Y` to the concrete join. -/
-def concreteJoinComparison : simplicialJoin L Y ⟶ concreteJoin L Y :=
-  Classical.choose uniqueMixedSimplices_concreteJoin.existsUnique.exists
-
-theorem simplicialJoinInl_concreteJoinComparison :
-    simplicialJoinInl L Y ≫ concreteJoinComparison L Y = concreteJoinInl :=
-  (Classical.choose_spec uniqueMixedSimplices_concreteJoin.existsUnique.exists).1
-
-theorem simplicialJoinInr_concreteJoinComparison :
-    simplicialJoinInr L Y ≫ concreteJoinComparison L Y = concreteJoinInr :=
-  (Classical.choose_spec uniqueMixedSimplices_concreteJoin.existsUnique.exists).2
-
-variable (L Y) in
-/-- The concrete join is the join of HTT Definition 1.2.8.1. -/
-instance isIso_concreteJoinComparison : IsIso (concreteJoinComparison L Y) := by
-  refine uniqueMixedSimplices_concreteJoin.isIso (joinFamily L Y).projection ?_ ?_ ?_ ?_ _
-    simplicialJoinInl_concreteJoinComparison simplicialJoinInr_concreteJoinComparison
-  · apply NatTrans.ext
-    funext n
-    apply ConcreteCategory.hom_ext
-    intro x
-    exact CutFamily.objMk₁_last_eq_const n.unop.len
-  · apply NatTrans.ext
-    funext n
-    apply ConcreteCategory.hom_ext
-    intro x
-    exact CutFamily.objMk₁_zero_eq_const n.unop.len
-  · intro n w hw
-    obtain ⟨⟨s, hs, d⟩, hy⟩ : ∃ y, y = SSet.yonedaEquiv w := ⟨_, rfl⟩
-    have h := (CutFamily.projection_app_eq_const_zero_iff (D := joinFamily L Y)
-      (SSet.yonedaEquiv w)).1 (congrArg SSet.yonedaEquiv hw)
-    rw [← hy] at h
-    change s = _ at h
-    subst h
-    refine ⟨SSet.yonedaEquiv.symm d, SSet.yonedaEquiv.injective ?_⟩
-    rw [SSet.yonedaEquiv_comp, ← hy]
-    exact (congrArg (fun z ↦ (concreteJoinInl (L := L) (Y := Y)).app (op ⦋n⦌) z)
-      (Equiv.apply_symm_apply SSet.yonedaEquiv (d : L _⦋n⦌))).symm
-  · intro n w hw
-    obtain ⟨⟨s, hs, d⟩, hy⟩ : ∃ y, y = SSet.yonedaEquiv w := ⟨_, rfl⟩
-    have h := (CutFamily.projection_app_eq_const_one_iff (D := joinFamily L Y)
-      (SSet.yonedaEquiv w)).1 (congrArg SSet.yonedaEquiv hw)
-    rw [← hy] at h
-    change s = _ at h
-    subst h
-    refine ⟨SSet.yonedaEquiv.symm d, SSet.yonedaEquiv.injective ?_⟩
-    rw [SSet.yonedaEquiv_comp, ← hy]
-    exact (congrArg (fun z ↦ (concreteJoinInr (L := L) (Y := Y)).app (op ⦋n⦌) z)
-      (Equiv.apply_symm_apply SSet.yonedaEquiv (d : Y _⦋n⦌))).symm
-
-variable (L Y) in
-/-- The Book join `L ⋆ Y` is isomorphic to the concrete join. -/
-def concreteJoinIso : simplicialJoin L Y ≅ concreteJoin L Y :=
-  asIso (concreteJoinComparison L Y)
-
-/-- The comparison is natural in the right factor. -/
-theorem concreteJoinComparison_naturality {Y' : SSet.{u}} (g : Y ⟶ Y') :
-    simplicialJoinBifunctor.map (𝟙 L ×ₘ g) ≫ concreteJoinComparison L Y' =
-      concreteJoinComparison L Y ≫ concreteJoinMapRight g := by
-  have hl : simplicialJoinInl L Y ≫ simplicialJoinBifunctor.map (𝟙 L ×ₘ g) ≫
-      concreteJoinComparison L Y' = concreteJoinInl := by
-    rw [← Category.assoc, simplicialJoinInl_naturality, Category.id_comp,
-      simplicialJoinInl_concreteJoinComparison]
-  have hr : simplicialJoinInr L Y ≫ simplicialJoinBifunctor.map (𝟙 L ×ₘ g) ≫
-      concreteJoinComparison L Y' = g ≫ concreteJoinInr := by
-    rw [← Category.assoc, simplicialJoinInr_naturality, Category.assoc,
-      simplicialJoinInr_concreteJoinComparison]
-  have hl' : simplicialJoinInl L Y ≫ concreteJoinComparison L Y ≫ concreteJoinMapRight g =
-      concreteJoinInl := by
-    rw [← Category.assoc, simplicialJoinInl_concreteJoinComparison, concreteJoinInl_mapRight]
-  have hr' : simplicialJoinInr L Y ≫ concreteJoinComparison L Y ≫ concreteJoinMapRight g =
-      g ≫ concreteJoinInr := by
-    rw [← Category.assoc, simplicialJoinInr_concreteJoinComparison, concreteJoinInr_mapRight]
-  have hu : UniqueMixedSimplices (concreteJoinInl (L := L) (Y := Y'))
-      (g ≫ concreteJoinInr) := fun _ _ x y ↦ by
-    simpa only [Category.assoc] using uniqueMixedSimplices_concreteJoin x (y ≫ g)
-  exact hu.existsUnique.unique ⟨hl, hr⟩ ⟨hl', hr'⟩
-
-end ConcreteJoin
 
 /-! ### The simplicial subsets `K_X` and the cells of `K_F` -/
 
@@ -428,6 +117,21 @@ theorem range_prefixInclusion_le (X : (nerve I).Subcomplex) :
     SSet.Subcomplex.range (prefixInclusion F) ≤ decompositionSubcomplex F X := by
   rintro n _ ⟨x, rfl⟩
   trivial
+
+/-- `K_∅ = K`. -/
+theorem decompositionSubcomplex_bot :
+    decompositionSubcomplex F ⊥ = SSet.Subcomplex.range (prefixInclusion F) := by
+  refine le_antisymm ?_ (range_prefixInclusion_le F ⊥)
+  rintro n ⟨s, hs, d⟩ hx
+  cases s with
+  | leftOnly a =>
+    have ha : a = n.unop.len := by
+      simp only [Shape.total, Shape.frontCount, Shape.backCount] at hs
+      omega
+    subst ha
+    exact ⟨d, rfl⟩
+  | rightOnly _ => exact (hx : False).elim
+  | mixed _ _ => exact (hx : False).elim
 
 /-- The cell `K_{I₀} ⋆ Δ[n] → K_F` of a chain `σ = (I₀ → ⋯ → I_n)`, on simplices. -/
 def cellHom {n : ℕ} (σ : ComposableArrows I n) :
@@ -555,43 +259,6 @@ end Cells
 /-! ### Adjoining one simplex of `N(I)` -/
 
 section Pushout
-
-variable {L Y : SSet.{u}}
-
-/-- A simplex of the concrete join `L ⋆ Y` lies over `Y' ⊆ Y` when its part in `Y`, if any, is a
-simplex of `Y'`. -/
-def RightIn (Y' : Y.Subcomplex) (s : Shape) (x : JoinData L Y s) : Prop :=
-  match s, x with
-  | .leftOnly _, _ => True
-  | .rightOnly l, y => y ∈ Y'.obj (op ⦋l⦌)
-  | .mixed _ l, x => x.2 ∈ Y'.obj (op ⦋l⦌)
-
-theorem exists_concreteJoinMapRight_eq {Y' : Y.Subcomplex} {m : ℕ}
-    (x : (concreteJoin L Y) _⦋m⦌) (hx : RightIn Y' x.shape x.data) :
-    ∃ x₁, (concreteJoinMapRight Y'.ι).app _ x₁ = x := by
-  obtain ⟨s, hs, d⟩ := x
-  cases s with
-  | leftOnly _ => exact ⟨⟨_, hs, (d : L _⦋_⦌)⟩, rfl⟩
-  | rightOnly _ => exact ⟨⟨_, hs, (⟨d, hx⟩ : Y'.toSSet _⦋_⦌)⟩, rfl⟩
-  | mixed _ _ => exact ⟨⟨_, hs, ((d.1, ⟨d.2, hx⟩) : JoinData L Y'.toSSet (.mixed _ _))⟩, rfl⟩
-
-instance mono_concreteJoinMapRight {Y' : SSet.{u}} (g : Y ⟶ Y') [Mono g] :
-    Mono (concreteJoinMapRight (L := L) g) := by
-  refine (NatTrans.mono_iff_mono_app _).2 fun m ↦ (CategoryTheory.mono_iff_injective _).2 ?_
-  have hg : ∀ k, Function.Injective (g.app (op ⦋k⦌)) := fun k ↦
-    (CategoryTheory.mono_iff_injective (g.app (op ⦋k⦌))).1 inferInstance
-  rintro ⟨s, hs, d⟩ ⟨s', hs', d'⟩ h
-  obtain ⟨rfl, hd⟩ := CutFamily.Simplex.mk.inj h
-  have hd := eq_of_heq hd
-  refine congrArg (CutFamily.Simplex.mk (D := joinFamily L Y) s hs) ?_
-  cases s with
-  | leftOnly _ => exact hd
-  | rightOnly l => exact hg l (show g.app _ (d : Y _⦋l⦌) = g.app _ d' from hd)
-  | mixed k l =>
-    have hd' : ((d : L _⦋k⦌ × Y _⦋l⦌).1, g.app _ d.2) = (d'.1, g.app _ d'.2) := hd
-    have h₁ := congrArg Prod.fst hd'
-    have h₂ := congrArg Prod.snd hd'
-    exact Prod.ext h₁ (hg l h₂)
 
 variable {K : SSet.{u}} {I : Type u} [SmallCategory I] (F : I ⥤ Over K)
 
@@ -760,10 +427,6 @@ theorem boundaryVertexZero_ι (m : ℕ) :
   rw [SSet.yonedaEquiv_comp, Equiv.apply_symm_apply, SSet.yonedaEquiv_map]
   exact SSet.stdSimplex.ext _ _ fun _ ↦ rfl
 
-theorem concreteJoinInl_comp_inv :
-    concreteJoinInl ≫ inv (concreteJoinComparison L Y) = simplicialJoinInl L Y := by
-  rw [IsIso.comp_inv_eq, simplicialJoinInl_concreteJoinComparison]
-
 /-- A cell of dimension `0`: a map on `L ⋆ ∂Δ[0] = L` that agrees there with a diagram
 `c : L ⋆ Δ⁰ → C` extends over `L ⋆ Δ[0]` by `c` itself. -/
 theorem exists_concreteJoin_extension_zero (c : simplicialJoin L Δ[0] ⟶ C)
@@ -860,25 +523,53 @@ theorem exists_iSup_desc {Z W : SSet.{u}} {ι : Type*} (A : ι → Z.Subcomplex)
 section Assembly
 
 variable {K : SSet.{u}} {I : Type u} [SmallCategory I] {F : I ⥤ Over K} {C : SSet.{u}}
-  {p : K ⟶ C} {q : ∀ i, simplicialRightCone (F.obj i).left ⟶ C}
 
-variable (F p q) in
-/-- A stage of the source's construction: a map `q_X : K_X → C` restricting to `p` on `K` and
-to `q_I` on `K_I^▷` for each object `I` with `X_I ∈ X`. -/
+variable (F) in
+/-- The restriction of a map `g : K_X → C` along `π'_I : K_I^▷ → K_F`, for an object `I` with
+`X_I ∈ X`. -/
+def vertexDiagram {X : (nerve I).Subcomplex} (g : (decompositionSubcomplex F X : SSet.{u}) ⟶ C)
+    (i : I) (hi : ComposableArrows.mk₀ i ∈ X.obj (op ⦋0⦌)) :
+    simplicialRightCone (F.obj i).left ⟶ C :=
+  concreteJoinComparison (F.obj i).left Δ[0] ≫
+    SSet.Subcomplex.lift (cellMap F (ComposableArrows.mk₀ i)) (range_cellMap_le F hi) ≫ g
+
+/-- Extending `g` to a larger `K_{X'}` keeps its restriction along `π'_I`. -/
+theorem vertexDiagram_homOfLE {X X' : (nerve I).Subcomplex} (h : X ≤ X')
+    {g : (decompositionSubcomplex F X : SSet.{u}) ⟶ C}
+    {g' : (decompositionSubcomplex F X' : SSet.{u}) ⟶ C}
+    (hg : SSet.Subcomplex.homOfLE (decompositionSubcomplex_mono h) ≫ g' = g) (i : I)
+    (hi : ComposableArrows.mk₀ i ∈ X.obj (op ⦋0⦌)) :
+    vertexDiagram F g' i (h _ hi) = vertexDiagram F g i hi := by
+  rw [← hg]
+  rfl
+
+variable {X₀ : (nerve I).Subcomplex} {g₀ : (decompositionSubcomplex F X₀ : SSet.{u}) ⟶ C}
+  {q : ∀ i, simplicialRightCone (F.obj i).left ⟶ C}
+
+variable (F X₀ g₀ q) in
+/-- A stage of the source's construction, started from a map `g₀ : K_{X₀} → C`: a map
+`q_X : K_X → C` for some `X ⊇ X₀`, restricting to `g₀` on `K_{X₀}` and to `q_I` on `K_I^▷` for
+each object `I` with `X_I ∈ X`. The source starts from `X₀ = ∅`, where `g₀` is `p`. -/
 structure PartialExtension where
   /-- The simplicial subset `X ⊆ N(I)`. -/
   X : (nerve I).Subcomplex
+  le_X : X₀ ≤ X
   /-- The map `q_X : K_X → C`. -/
   g : (decompositionSubcomplex F X : SSet.{u}) ⟶ C
-  prefix_g : SSet.Subcomplex.lift (prefixInclusion F) (range_prefixInclusion_le F X) ≫ g = p
-  vertex_g : ∀ i (hi : ComposableArrows.mk₀ i ∈ X.obj (op ⦋0⦌)),
-    concreteJoinComparison (F.obj i).left Δ[0] ≫
-      SSet.Subcomplex.lift (cellMap F (ComposableArrows.mk₀ i)) (range_cellMap_le F hi) ≫ g = q i
+  restrict_g : SSet.Subcomplex.homOfLE (decompositionSubcomplex_mono le_X) ≫ g = g₀
+  vertex_g : ∀ i hi, vertexDiagram F g i hi = q i
 
 namespace PartialExtension
 
+/-- On `K` every stage is the restriction of `g₀`. -/
+theorem prefix_g (E : PartialExtension F X₀ g₀ q) :
+    SSet.Subcomplex.lift (prefixInclusion F) (range_prefixInclusion_le F E.X) ≫ E.g =
+      SSet.Subcomplex.lift (prefixInclusion F) (range_prefixInclusion_le F X₀) ≫ g₀ :=
+  congrArg (SSet.Subcomplex.lift (prefixInclusion F) (range_prefixInclusion_le F X₀) ≫ ·)
+    E.restrict_g
+
 /-- Stages are ordered by extension. -/
-instance : Preorder (PartialExtension F p q) where
+instance : Preorder (PartialExtension F X₀ g₀ q) where
   le E E' := ∃ h : E.X ≤ E'.X,
     SSet.Subcomplex.homOfLE (decompositionSubcomplex_mono (F := F) h) ≫ E'.g = E.g
   le_refl E := ⟨le_rfl, Category.id_comp _⟩
@@ -886,34 +577,28 @@ instance : Preorder (PartialExtension F p q) where
     rw [← hg, ← hg', ← Category.assoc, SSet.Subcomplex.homOfLE_comp]⟩
 
 /-- A larger stage, given a map on a larger `K_{X'}` that agrees with `q_I` on the new objects. -/
-def extend (E : PartialExtension F p q) {X' : (nerve I).Subcomplex} (hX : E.X ≤ X')
+def extend (E : PartialExtension F X₀ g₀ q) {X' : (nerve I).Subcomplex} (hX : E.X ≤ X')
     (g' : (decompositionSubcomplex F X' : SSet.{u}) ⟶ C)
     (hg' : SSet.Subcomplex.homOfLE (decompositionSubcomplex_mono (F := F) hX) ≫ g' = E.g)
-    (hv : ∀ i (hi : ComposableArrows.mk₀ i ∈ X'.obj (op ⦋0⦌)),
-      ComposableArrows.mk₀ i ∉ E.X.obj (op ⦋0⦌) → concreteJoinComparison (F.obj i).left Δ[0] ≫
-        SSet.Subcomplex.lift (cellMap F (ComposableArrows.mk₀ i)) (range_cellMap_le F hi) ≫ g' =
-          q i) :
-    PartialExtension F p q where
+    (hv : ∀ i hi, ComposableArrows.mk₀ i ∉ E.X.obj (op ⦋0⦌) → vertexDiagram F g' i hi = q i) :
+    PartialExtension F X₀ g₀ q where
   X := X'
+  le_X := E.le_X.trans hX
   g := g'
-  prefix_g := by
-    refine Eq.trans ?_ E.prefix_g
-    rw [← hg']
-    rfl
+  restrict_g := (congrArg (SSet.Subcomplex.homOfLE (decompositionSubcomplex_mono E.le_X) ≫ ·)
+    hg').trans E.restrict_g
   vertex_g i hi := by
     by_cases hiX : ComposableArrows.mk₀ i ∈ E.X.obj (op ⦋0⦌)
-    · refine Eq.trans ?_ (E.vertex_g i hiX)
-      rw [← hg']
-      rfl
+    · exact (vertexDiagram_homOfLE hX hg' i hiX).trans (E.vertex_g i hiX)
     · exact hv i hi hiX
 
-theorem le_extend (E : PartialExtension F p q) {X' : (nerve I).Subcomplex} (hX : E.X ≤ X')
+theorem le_extend (E : PartialExtension F X₀ g₀ q) {X' : (nerve I).Subcomplex} (hX : E.X ≤ X')
     (g' : (decompositionSubcomplex F X' : SSet.{u}) ⟶ C) (hg') (hv) :
     E ≤ E.extend hX g' hg' hv :=
   ⟨hX, hg'⟩
 
 /-- A nonempty chain of stages has an upper bound: glue along the union. -/
-theorem bddAbove (c : Set (PartialExtension F p q)) (hc : IsChain (· ≤ ·) c)
+theorem bddAbove (c : Set (PartialExtension F X₀ g₀ q)) (hc : IsChain (· ≤ ·) c)
     (hne : c.Nonempty) : BddAbove c := by
   obtain ⟨E₀, hE₀⟩ := hne
   have hdir : ∀ E E' : c, ∃ E'' : c, ∃ (h : decompositionSubcomplex F E.1.X ≤
@@ -952,11 +637,12 @@ theorem bddAbove (c : Set (PartialExtension F p q)) (hc : IsChain (· ≤ ·) c)
       E.1.g := fun E ↦ by
     rw [← Category.assoc, SSet.Subcomplex.homOfLE_comp]
     exact hg E
-  let E' : PartialExtension F p q :=
+  let E' : PartialExtension F X₀ g₀ q :=
     { X := X'
+      le_X := E₀.le_X.trans (le_iSup (fun E : c ↦ E.1.X) ⟨E₀, hE₀⟩)
       g := SSet.Subcomplex.homOfLE hle ≫ g
-      prefix_g := by
-        refine Eq.trans ?_ E₀.prefix_g
+      restrict_g := by
+        refine Eq.trans ?_ E₀.restrict_g
         rw [← hcomp ⟨E₀, hE₀⟩]
         rfl
       vertex_g := fun i hi ↦ by
@@ -968,33 +654,27 @@ theorem bddAbove (c : Set (PartialExtension F p q)) (hc : IsChain (· ≤ ·) c)
         rfl }
   exact ⟨E', fun E hE ↦ ⟨le_iSup (fun E : c ↦ E.1.X) ⟨E, hE⟩, hcomp ⟨E, hE⟩⟩⟩
 
-/-- The first stage: `K_∅ = K` with the map `p`. -/
-def initial : PartialExtension F p q where
-  X := ⊥
-  g := SSet.Subcomplex.homOfLE (show decompositionSubcomplex F ⊥ ≤
-      SSet.Subcomplex.range (prefixInclusion F) by
-        rintro n ⟨s, hs, d⟩ hx
-        cases s with
-        | leftOnly a =>
-          have ha : a = n.unop.len := by
-            simp only [Shape.total, Shape.frontCount, Shape.backCount] at hs
-            omega
-          subst ha
-          exact ⟨d, rfl⟩
-        | rightOnly _ => exact (hx : False).elim
-        | mixed _ _ => exact (hx : False).elim) ≫
-    inv (SSet.Subcomplex.toRange (prefixInclusion F)) ≫ p
-  prefix_g := IsIso.hom_inv_id_assoc (SSet.Subcomplex.toRange (prefixInclusion F)) p
-  vertex_g _ hi := (hi : False).elim
+variable (q) in
+/-- The first stage: `K_{X₀}` with the map `g₀`. -/
+def initial (h₀ : ∀ i hi, vertexDiagram F g₀ i hi = q i) : PartialExtension F X₀ g₀ q where
+  X := X₀
+  le_X := le_rfl
+  g := g₀
+  restrict_g := Category.id_comp g₀
+  vertex_g := h₀
 
 /-- The successor step of the source's construction: adjoin a nondegenerate simplex `σ ∉ X` of
 `N(I)` whose faces lie in `X`. For a vertex the new map is `q_I`; otherwise the colimit `q_{I₀}`
-extends the map on the boundary of the cell. -/
-theorem exists_le_mem (E : PartialExtension F p q)
-    (hq : ∀ i, simplicialRightConeDiagram.app (F.obj i).left ≫ q i = (F.obj i).hom ≫ p)
-    (hc : ∀ i, IsColimitDiagram (q i)) {n : ℕ} (σ : ComposableArrows I n)
-    (hσ : σ ∉ E.X.obj (op ⦋n⦌)) (hnd : σ ∈ (nerve I).nonDegenerate n) (hf : FacesIn E.X σ) :
-    ∃ E' : PartialExtension F p q, E ≤ E' ∧ σ ∈ E'.X.obj (op ⦋n⦌) := by
+extends the map on the boundary of the cell. Colimits are needed only at the first vertices of
+the simplices of positive dimension outside `X₀`. -/
+theorem exists_le_mem (E : PartialExtension F X₀ g₀ q)
+    (hq : ∀ i, simplicialRightConeDiagram.app (F.obj i).left ≫ q i = (F.obj i).hom ≫
+      SSet.Subcomplex.lift (prefixInclusion F) (range_prefixInclusion_le F X₀) ≫ g₀)
+    (hc : ∀ {n} (σ : ComposableArrows I (n + 1)), σ ∉ X₀.obj (op ⦋n + 1⦌) →
+      σ ∈ (nerve I).nonDegenerate (n + 1) → IsColimitDiagram (q (σ.obj 0)))
+    {n : ℕ} (σ : ComposableArrows I n) (hσ : σ ∉ E.X.obj (op ⦋n⦌))
+    (hnd : σ ∈ (nerve I).nonDegenerate n) (hf : FacesIn E.X σ) :
+    ∃ E' : PartialExtension F X₀ g₀ q, E ≤ E' ∧ σ ∈ E'.X.obj (op ⦋n⦌) := by
   let b := cellBoundaryLift F σ hf ≫ E.g
   have hl : concreteJoinInl ≫ b = simplicialJoinInl _ Δ[0] ≫ q (σ.obj 0) := by
     have h : concreteJoinInl ≫ cellBoundaryLift F σ hf = (F.obj (σ.obj 0)).hom ≫
@@ -1006,9 +686,7 @@ theorem exists_le_mem (E : PartialExtension F p q)
       ∀ i (hi : ComposableArrows.mk₀ i ∈ (E.X ⊔ SSet.Subcomplex.ofSimplex σ).obj (op ⦋0⦌)),
         ComposableArrows.mk₀ i ∉ E.X.obj (op ⦋0⦌) →
         ∀ g' : (decompositionSubcomplex F (E.X ⊔ SSet.Subcomplex.ofSimplex σ) : SSet.{u}) ⟶ C,
-          cellLift F σ ≫ g' = h → concreteJoinComparison (F.obj i).left Δ[0] ≫
-            SSet.Subcomplex.lift (cellMap F (ComposableArrows.mk₀ i)) (range_cellMap_le F hi) ≫
-              g' = q i := by
+          cellLift F σ ≫ g' = h → vertexDiagram F g' i hi = q i := by
     cases n with
     | zero =>
       obtain ⟨h, hh, hhc⟩ := exists_concreteJoin_extension_zero (q (σ.obj 0)) b hl
@@ -1048,7 +726,8 @@ theorem exists_le_mem (E : PartialExtension F p q)
         rw [← Category.assoc, ← concreteJoinMapRight_comp, boundaryVertexZero_ι,
           concreteJoinMapRight_vertexZero_cellMap]
         rfl
-      obtain ⟨h, hh⟩ := exists_concreteJoin_extension m (q (σ.obj 0)) (hc _) b hl (by
+      obtain ⟨h, hh⟩ := exists_concreteJoin_extension m (q (σ.obj 0))
+          (hc σ (fun h ↦ hσ (E.le_X _ h)) hnd) b hl (by
         rw [← Category.assoc (concreteJoinMapRight _), hb0]
         exact E.vertex_g _ h0)
       refine ⟨h, hh, fun i hi hiX _ _ ↦ ?_⟩
@@ -1061,9 +740,11 @@ theorem exists_le_mem (E : PartialExtension F p q)
     E.le_extend _ _ _ _, Or.inr (SSet.Subcomplex.mem_ofSimplex_obj (X := nerve I) σ)⟩
 
 /-- A maximal stage is defined on all of `K_F`. -/
-theorem X_eq_top (E : PartialExtension F p q) (hE : IsMax E)
-    (hq : ∀ i, simplicialRightConeDiagram.app (F.obj i).left ≫ q i = (F.obj i).hom ≫ p)
-    (hc : ∀ i, IsColimitDiagram (q i)) : E.X = ⊤ := by
+theorem X_eq_top (E : PartialExtension F X₀ g₀ q) (hE : IsMax E)
+    (hq : ∀ i, simplicialRightConeDiagram.app (F.obj i).left ≫ q i = (F.obj i).hom ≫
+      SSet.Subcomplex.lift (prefixInclusion F) (range_prefixInclusion_le F X₀) ≫ g₀)
+    (hc : ∀ {n} (σ : ComposableArrows I (n + 1)), σ ∉ X₀.obj (op ⦋n + 1⦌) →
+      σ ∈ (nerve I).nonDegenerate (n + 1) → IsColimitDiagram (q (σ.obj 0))) : E.X = ⊤ := by
   classical
   by_contra hne
   have hex : ∃ n, ∃ σ : ComposableArrows I n, σ ∉ E.X.obj (op ⦋n⦌) := by
@@ -1095,6 +776,52 @@ theorem X_eq_top (E : PartialExtension F p q) (hE : IsMax E)
 end PartialExtension
 
 variable (F) in
+/-- The construction of HTT Proposition 4.2.3.4 started from a map `g₀ : K_{X₀} → C`. Suppose
+that `q_I : K_I^▷ → C` extends `p_I = g₀|_K ∘ π_I` for every object `I`, that `g₀` restricts to
+`q_I` along `π'_I` when `X_I ∈ X₀`, and that `q_{I₀}` is a colimit diagram for the first vertex
+`I₀` of every nondegenerate simplex of positive dimension outside `X₀`. Then `g₀` extends to some
+`q : K_F → C` with `q ∘ π'_I = q_I` for every `I`. -/
+theorem exists_decompositionSubcomplex_extension (X₀ : (nerve I).Subcomplex)
+    (g₀ : (decompositionSubcomplex F X₀ : SSet.{u}) ⟶ C)
+    (q : ∀ i, simplicialRightCone (F.obj i).left ⟶ C)
+    (h₀ : ∀ i hi, vertexDiagram F g₀ i hi = q i)
+    (hq : ∀ i, simplicialRightConeDiagram.app (F.obj i).left ≫ q i = (F.obj i).hom ≫
+      SSet.Subcomplex.lift (prefixInclusion F) (range_prefixInclusion_le F X₀) ≫ g₀)
+    (hc : ∀ {n} (σ : ComposableArrows I (n + 1)), σ ∉ X₀.obj (op ⦋n + 1⦌) →
+      σ ∈ (nerve I).nonDegenerate (n + 1) → IsColimitDiagram (q (σ.obj 0))) :
+    ∃ r : decompositionSSet F ⟶ C, (decompositionSubcomplex F X₀).ι ≫ r = g₀ ∧
+      ∀ i, coneMap F i ≫ r = q i := by
+  have : Nonempty (PartialExtension F X₀ g₀ q) := ⟨PartialExtension.initial q h₀⟩
+  obtain ⟨E, hE⟩ := zorn_le_nonempty (α := PartialExtension F X₀ g₀ q) fun c hc hne ↦
+    PartialExtension.bddAbove c hc hne
+  have hX := E.X_eq_top hE hq hc
+  have hle : SSet.Subcomplex.range (𝟙 (decompositionSSet F)) ≤
+      decompositionSubcomplex F E.X := by
+    rw [hX, decompositionSubcomplex_top]
+    exact le_top
+  refine ⟨SSet.Subcomplex.lift (𝟙 _) hle ≫ E.g, E.restrict_g, fun i ↦ ?_⟩
+  rw [← concreteJoinComparison_cellMap]
+  exact E.vertex_g i (by rw [hX]; trivial)
+
+variable (F) in
+/-- When `X₀` contains every vertex, the maps `q_I` are those of `g₀`, and `g₀` extends over `K_F`
+as soon as it restricts to a colimit diagram at the first vertex `I₀` of every nondegenerate
+simplex of positive dimension outside `X₀`. -/
+theorem exists_decompositionSubcomplex_extension_of_vertices (X₀ : (nerve I).Subcomplex)
+    (g₀ : (decompositionSubcomplex F X₀ : SSet.{u}) ⟶ C)
+    (hX₀ : ∀ i, ComposableArrows.mk₀ i ∈ X₀.obj (op ⦋0⦌))
+    (hc : ∀ {n} (σ : ComposableArrows I (n + 1)), σ ∉ X₀.obj (op ⦋n + 1⦌) →
+      σ ∈ (nerve I).nonDegenerate (n + 1) →
+        IsColimitDiagram (vertexDiagram F g₀ _ (hX₀ (σ.obj 0)))) :
+    ∃ r : decompositionSSet F ⟶ C, (decompositionSubcomplex F X₀).ι ≫ r = g₀ := by
+  obtain ⟨r, hr, -⟩ := exists_decompositionSubcomplex_extension F X₀ g₀
+    (fun i ↦ vertexDiagram F g₀ i (hX₀ i)) (fun _ _ ↦ rfl) (fun i ↦ by
+      change simplicialJoinInl _ Δ[0] ≫ concreteJoinComparison _ Δ[0] ≫ _ ≫ g₀ = _
+      rw [← Category.assoc, simplicialJoinInl_concreteJoinComparison]
+      rfl) hc
+  exact ⟨r, hr⟩
+
+variable (F) in
 /-- **HTT Proposition 4.2.3.4**, first assertion. Let `p : K → C` be a diagram, `F` a diagram
 of simplicial sets over `K` indexed by `I`, and `q_I : K_I^▷ → C` a colimit diagram extending
 `p ∘ π_I` for each object `I`. Then some `q : K_F → C` extends `p` and restricts to `q_I` along
@@ -1104,17 +831,15 @@ theorem exists_decomposition_extension (p : K ⟶ C)
     (hq : ∀ i, simplicialRightConeDiagram.app (F.obj i).left ≫ q i = (F.obj i).hom ≫ p)
     (hc : ∀ i, IsColimitDiagram (q i)) :
     ∃ r : decompositionSSet F ⟶ C, prefixInclusion F ≫ r = p ∧ ∀ i, coneMap F i ≫ r = q i := by
-  have : Nonempty (PartialExtension F p q) := ⟨PartialExtension.initial⟩
-  obtain ⟨E, hE⟩ := zorn_le_nonempty (α := PartialExtension F p q) fun c hc hne ↦
-    PartialExtension.bddAbove c hc hne
-  have hX := E.X_eq_top hE hq hc
-  have hle : SSet.Subcomplex.range (𝟙 (decompositionSSet F)) ≤
-      decompositionSubcomplex F E.X := by
-    rw [hX, decompositionSubcomplex_top]
-    exact le_top
-  refine ⟨SSet.Subcomplex.lift (𝟙 _) hle ≫ E.g, E.prefix_g, fun i ↦ ?_⟩
-  rw [← concreteJoinComparison_cellMap]
-  exact E.vertex_g i (by rw [hX]; trivial)
+  let g₀ : (decompositionSubcomplex F ⊥ : SSet.{u}) ⟶ C :=
+    SSet.Subcomplex.homOfLE (decompositionSubcomplex_bot F).le ≫
+      inv (SSet.Subcomplex.toRange (prefixInclusion F)) ≫ p
+  have hp : SSet.Subcomplex.lift (prefixInclusion F) (range_prefixInclusion_le F ⊥) ≫ g₀ = p :=
+    IsIso.hom_inv_id_assoc (SSet.Subcomplex.toRange (prefixInclusion F)) p
+  obtain ⟨r, hr, hrq⟩ := exists_decompositionSubcomplex_extension F ⊥ g₀ q
+    (fun _ hi ↦ (hi : False).elim) (fun i ↦ (hq i).trans (by rw [hp])) (fun σ _ _ ↦ hc _)
+  exact ⟨r, (congrArg (SSet.Subcomplex.lift (prefixInclusion F) (range_prefixInclusion_le F ⊥) ≫ ·)
+    hr).trans hp, hrq⟩
 
 variable (F) in
 /-- **HTT Proposition 4.2.3.4**, first assertion, with colimits in the printed sense of

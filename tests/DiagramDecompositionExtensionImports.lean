@@ -7,10 +7,10 @@ Narrow-import witnesses for the first assertion of HTT Proposition 4.2.3.4. Run 
 `lake env lean -DwarningAsError=true tests/DiagramDecompositionExtensionImports.lean` after
 building the Book.
 
-The module alone supplies the concrete join and its comparison with the Book join, the simplicial
-subsets `K_X`, the cells of `K_F` and the extension. This file is itself a module, so it sees only
-what the module exports. The examples check that the cells and the inclusions of the concrete
-join still compute across the module boundary.
+The module, with the concrete join it imports, supplies the comparison with the Book join, the
+simplicial subsets `K_X`, the cells of `K_F` and the extension. This file is itself a module, so
+it sees only what the module exports. The examples check that the cells and the inclusions of
+the concrete join still compute across the module boundary.
 -/
 
 open CategoryTheory Opposite HigherToposTheory HigherToposTheory.DiagramDecomposition
