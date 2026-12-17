@@ -205,3 +205,12 @@ example {C : Type u} [Category.{u} C] {X Y : C} (e : X ≅ Y)
   exact (isFinal_nerve_iff_nonempty_isTerminal Y).2 ⟨t.ofIso e⟩
 
 end InitialFinalObjectsTests
+
+universe v
+
+namespace InitialFinalObjectsImportTests
+
+example : ¬ (Λ[2, 1] : SSet.{u}).Quasicategory :=
+  not_quasicategory_horn_two_one
+
+end InitialFinalObjectsImportTests

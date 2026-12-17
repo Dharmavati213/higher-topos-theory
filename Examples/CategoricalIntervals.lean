@@ -33,10 +33,6 @@ example : IsCategoricalInterval (Δ[1] : SSet.{u}) (stdSimplex.obj₀Equiv.symm 
     (stdSimplex.obj₀Equiv.symm 1) :=
   isCategoricalInterval_stdSimplex_endpoints 1
 
-example : IsCategoricalInterval (Δ[2] : SSet.{u}) (stdSimplex.obj₀Equiv.symm 0)
-    (stdSimplex.obj₀Equiv.symm 2) :=
-  isCategoricalInterval_stdSimplex_endpoints 2
-
 -- An inner pair of vertices.
 example : IsCategoricalInterval (Δ[3] : SSet.{u}) (stdSimplex.obj₀Equiv.symm 1)
     (stdSimplex.obj₀Equiv.symm 2) :=

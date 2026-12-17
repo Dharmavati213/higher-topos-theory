@@ -1,13 +1,9 @@
 import HigherToposTheory.Chapter2.MinimalInnerFibrations
 
 /-!
-Narrow-import witnesses for the homotopy relation before HTT Definition 2.3.3.1,
+Import checks for the homotopy relation before HTT Definition 2.3.3.1,
 Remark 2.3.3.3 and Lemma 2.3.3.6.
-Run with `lake env lean -DwarningAsError=true tests/MinimalInnerFibrationsImports.lean`
-after building the Book.
-
-Over the point, a fiber equivalence is an equivalence of the total simplicial set. Over a
-standard simplex, the fiber condition and the projection condition of a homotopy are automatic.
+See `Examples/MinimalInnerFibrations.lean` for witnesses.
 -/
 
 open CategoryTheory Limits MonoidalCategory SSet HigherToposTheory
@@ -37,10 +33,6 @@ example {X A B : SSet.{u}} {n : ℕ} (p : X ⟶ Δ[n]) (i : A ⟶ B) (u : A ⟶ 
 -- A degenerate edge is a fiber equivalence for every map.
 example {X S : SSet.{u}} (p : X ⟶ S) (x : X _⦋0⦌) : IsFiberEquivalence p (X.σ 0 x) :=
   isFiberEquivalence_σ p x
-
--- Lemma 2.3.3.6 on `Δ¹`: a functor naturally equivalent to the identity is an isomorphism.
-example {f : (Δ[1] : SSet.{u}) ⟶ Δ[1]} (hf : NaturallyEquivalent (𝟙 _) f) : IsIso f :=
-  (isMinimalQuasicategory_stdSimplex 1).isIso_of_naturallyEquivalent hf
 
 end
 end MinimalInnerFibrationsImportTests

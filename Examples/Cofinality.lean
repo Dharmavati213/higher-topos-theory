@@ -109,3 +109,29 @@ example (X : SSet.{u}) : IsSmooth (𝟙 X) :=
   (isSmooth_iff_smoothMaps _).2 (Quasicategories.smoothMaps_of_isIso _)
 
 end CofinalityTests
+
+open CategoryTheory HigherToposTheory SSet
+
+namespace CofinalityImportTests
+
+-- The vertex 1 of Δ[1] is cofinal and the vertex 0 is not.
+example : HigherToposTheory.IsCofinal
+    (SSet.const (stdSimplex.obj₀Equiv.symm 1) : (Δ[0] : SSet.{u}) ⟶ Δ[1]) := by
+  rw [← stdSimplex.δ_zero_eq_const]
+  exact isCofinal_terminalEndpoint
+
+example : ¬ HigherToposTheory.IsCofinal
+    (SSet.const (stdSimplex.obj₀Equiv.symm 0) : (Δ[0] : SSet.{u}) ⟶ Δ[1]) := by
+  rw [← stdSimplex.δ_one_eq_const]
+  exact not_isCofinal_initialEndpoint
+
+-- A cofinal map which is not a monomorphism.
+example : HigherToposTheory.IsCofinal (stdSimplex.isTerminalObj₀.{u}.from Δ[1]) ∧
+    ¬ Mono (stdSimplex.isTerminalObj₀.{u}.from Δ[1]) := by
+  refine ⟨isCofinal_stdSimplexOne_toPoint _, fun _ ↦ ?_⟩
+  have h : stdSimplex.δ (0 : Fin 2) = stdSimplex.δ 1 :=
+    (cancel_mono (stdSimplex.isTerminalObj₀.{u}.from Δ[1])).1
+      (stdSimplex.isTerminalObj₀.hom_ext _ _)
+  exact not_isCofinal_initialEndpoint (h ▸ isCofinal_terminalEndpoint)
+
+end CofinalityImportTests

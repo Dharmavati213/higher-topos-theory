@@ -101,3 +101,22 @@ open Opposite
 example (X : SSet.{u}) : X.obj (op ⦋1⦌) = X _⦋1⦌ := rfl
 
 end HigherToposTheory.MarkedSSet
+
+open CategoryTheory Limits MorphismProperty HigherToposTheory HigherToposTheory.MarkedSSet
+
+namespace MarkedOppositeImportTests
+
+noncomputable section
+
+/-! Remark 3.1.1.2. -/
+
+example : CartesianConditions vertexZeroToSharp.{u} := cartesianConditions_vertexZeroToSharp
+
+example : ∃ (A B : MarkedSSet.{u}) (f : A ⟶ B),
+    markedAnodyne f ∧ ¬ markedAnodyne (oppositeFunctor.map f) :=
+  ⟨_, _, lastHornInclusion 0, markedAnodyne_lastHornInclusion 0,
+    not_markedAnodyne_oppositeFunctor_map_lastHornInclusion_zero⟩
+
+end
+
+end MarkedOppositeImportTests

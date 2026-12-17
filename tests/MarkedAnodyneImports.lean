@@ -1,9 +1,9 @@
 import HigherToposTheory.Chapter3.MarkedAnodyne
 
 /-!
-Narrow-import regressions for HTT Definition 3.1.0.1, Notation 3.1.0.2, Definition 3.1.1.1 and
-Remark 3.1.1.4. These need no Cartesian edge theory. Run with
-`lake env lean -DwarningAsError=true tests/MarkedAnodyneImports.lean` after building the Book.
+Import checks for HTT Definition 3.1.0.1, Notation 3.1.0.2, Definition 3.1.1.1 and
+Remark 3.1.1.4.
+See `Examples/MarkedAnodyne.lean` for witnesses.
 -/
 
 open CategoryTheory Limits MorphismProperty HigherToposTheory HigherToposTheory.MarkedSSet SSet
@@ -64,9 +64,6 @@ example (n : ℕ) (e : (Δ[1] : SSet.{u}) ⟶ (Λ[n + 1, Fin.last (n + 1)] : SSe
   Iff.rfl
 
 example (n : ℕ) : markedAnodyne.{u} (lastHornInclusion n) := markedAnodyne_lastHornInclusion n
-
-example : markedAnodyne.{u} (markSubcomplexToSharp Λ[2, 1]) :=
-  markedAnodyne_markSubcomplexToSharp_horn_two_one
 
 example (K : SSet.{u}) [K.KanComplex] : markedAnodyne.{u} (flatToSharp.app K) :=
   markedAnodyne_flatToSharp K

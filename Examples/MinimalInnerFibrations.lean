@@ -127,3 +127,13 @@ example {C D : SSet.{u}} (hC : IsMinimalQuasicategory C) (hD : IsMinimalQuasicat
 
 end
 end MinimalInnerFibrationsTests
+
+namespace MinimalInnerFibrationsImportTests
+noncomputable section
+
+-- Lemma 2.3.3.6 on `Δ¹`: a functor naturally equivalent to the identity is an isomorphism.
+example {f : (Δ[1] : SSet.{u}) ⟶ Δ[1]} (hf : NaturallyEquivalent (𝟙 _) f) : IsIso f :=
+  (isMinimalQuasicategory_stdSimplex 1).isIso_of_naturallyEquivalent hf
+
+end
+end MinimalInnerFibrationsImportTests

@@ -1,8 +1,8 @@
 import HigherToposTheory.Chapter3.MarkedOpposite
 
 /-!
-Narrow-import regressions for HTT Remark 3.1.1.2. Run with
-`lake env lean -DwarningAsError=true tests/MarkedOppositeImports.lean` after building the Book.
+Import checks for HTT Remark 3.1.1.2.
+See `Examples/MarkedOpposite.lean` for witnesses.
 -/
 
 open CategoryTheory Limits MorphismProperty HigherToposTheory HigherToposTheory.MarkedSSet
@@ -35,18 +35,6 @@ example (X : MarkedSSet.{u}) : X.op.op ≅ X := opOpIso X
 example : MarkedSSet.{u} ≌ MarkedSSet.{u} := oppositeEquivalence
 
 example : oppositeEquivalence.{u}.inverse = oppositeFunctor := rfl
-
-/-! Remark 3.1.1.2. -/
-
-example : CartesianConditions vertexZeroToSharp.{u} := cartesianConditions_vertexZeroToSharp
-
-example : ¬ markedAnodyne.{u} (oppositeFunctor.map (lastHornInclusion 0)) :=
-  not_markedAnodyne_oppositeFunctor_map_lastHornInclusion_zero
-
-example : ∃ (A B : MarkedSSet.{u}) (f : A ⟶ B),
-    markedAnodyne f ∧ ¬ markedAnodyne (oppositeFunctor.map f) :=
-  ⟨_, _, lastHornInclusion 0, markedAnodyne_lastHornInclusion 0,
-    not_markedAnodyne_oppositeFunctor_map_lastHornInclusion_zero⟩
 
 end
 

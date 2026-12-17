@@ -81,3 +81,14 @@ example : SSet.categoricalEquivalences
 
 end
 end NCategoriesTests
+
+namespace NCategoriesImportTests
+noncomputable section
+
+-- Example 2.3.4.3: `PartOrd` is equivalent to the full subcategory of `0`-categories.
+example : (ObjectProperty.lift (IsNCategory.{u} 0) PartOrd.nerveFunctor
+    fun P ↦ isNCategory_zero_nerve P).IsEquivalence :=
+  isEquivalence_lift_partOrdNerveFunctor
+
+end
+end NCategoriesImportTests

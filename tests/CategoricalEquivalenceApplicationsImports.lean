@@ -3,17 +3,10 @@ module
 import HigherToposTheory.Chapter4.CategoricalEquivalenceApplications
 
 /-!
-Narrow-import witnesses for `HigherToposTheory.Chapter4.CategoricalEquivalenceApplications`. Run
+Import checks for `HigherToposTheory.Chapter4.CategoricalEquivalenceApplications`. Run
 with `lake env lean -DwarningAsError=true tests/CategoricalEquivalenceApplicationsImports.lean`
 after building the Book.
-
-The module alone supplies part (4) of HTT Proposition 2.3.3.8 and the whole proposition for one
-witness, the example of HTT Remark 2.3.4.6 and the failure of invariance for `n ≤ 0`, and the
-conclusion of HTT Remark 3.1.3.4, all for the categorical equivalences of HTT
-Definition 1.1.5.14. It re-exports `HigherToposTheory.Chapter3.CartesianEquivalences`, which
-defines Cartesian equivalences after HTT Proposition 3.1.3.3. This file is itself a module, so it
-sees only what the module exports; in particular the definition of
-`MarkedSSet.IsCartesianEquivalence` unfolds here.
+See `Examples/NCategoryCounterexamples.lean` for witnesses.
 -/
 
 open CategoryTheory Limits SSet HigherToposTheory HigherToposTheory.MarkedSSet
@@ -41,11 +34,6 @@ example {E : Type u} [Category.{v} E] [∀ a b : E, Unique (a ⟶ b)] (x : E) :
     SimplicialMap.IsCategoricalEquivalence (stdSimplex.isTerminalObj₀.from (nerve E)) ∧
       SimplicialMap.IsCategoricalEquivalence (SSet.const (nerveEquiv.symm x) : Δ[0] ⟶ nerve E) :=
   isCategoricalEquivalence_nerve_of_unique x
-
-example {n : ℤ} (hn : n ≤ 0) :
-    ∃ (C D : SSet.{u}) (f : C ⟶ D), C.Quasicategory ∧ SimplicialMap.IsCategoricalEquivalence f ∧
-      IsNCategory n D ∧ ¬ IsNCategory n C :=
-  exists_isCategoricalEquivalence_not_isNCategory hn
 
 example {S : SSet.{u}} {X Y : MarkedSSetOver S} (f : X ⟶ Y) :
     IsCartesianEquivalence f ↔ ∀ ⦃Z : SSet.{u}⦄ (p : Z ⟶ S) (hp : IsCartesianFibration p),

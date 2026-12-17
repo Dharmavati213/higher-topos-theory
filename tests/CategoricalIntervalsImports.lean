@@ -2,16 +2,8 @@ module
 import HigherToposTheory.Chapter4.CategoricalIntervals
 
 /-!
-Narrow-import witnesses for categorical intervals. Run with
-`lake env lean -DwarningAsError=true tests/CategoricalIntervalsImports.lean`
-after building the Book.
-
-The module alone supplies the predicate, its invariance under inner anodyne maps, the instances
-`Δ[N]` and `Iⁿ`, the shape interface and the consequence for categories of simplices of right
-mapping spaces. This file is itself a module, so it sees only what the module exports. The
-examples are the uses planned for HHR Proposition 6.9: a functorial inner anodyne factorization
-over a quasicategory keeps intervals intervals, and on quasicategories the right mapping space
-condition feeds `isWeaklyContractible_nerve_categoryOfSimplices_of_rlp`.
+Import checks for categorical intervals.
+See `Examples/TriangleInterval.lean` for witnesses.
 -/
 
 open CategoryTheory Limits MorphismProperty Opposite SSet HigherToposTheory
@@ -77,10 +69,6 @@ example {X Y : SSet.{u}} [X.Quasicategory] [Y.Quasicategory] {q : X ⟶ Y}
   rlp_terminal_from_rightMappingSpace_iff_of_categoricalEquivalences hq a b
 
 /-! ### Instances -/
-
-example : IsCategoricalInterval (Δ[2] : SSet.{u}) (stdSimplex.obj₀Equiv.symm 0)
-    (stdSimplex.obj₀Equiv.symm 2) :=
-  isCategoricalInterval_stdSimplex_endpoints 2
 
 -- The doubly pointed interval `Iⁿ` of U5a is the collapsed cone at its source and target.
 example (n : ℕ) : IsCategoricalInterval
