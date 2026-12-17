@@ -188,20 +188,8 @@ theorem uniqueMixedSimplices_concreteJoin :
         ⟨.leftOnly p, rfl, SSet.yonedaEquiv x⟩ := h₁
     have h₂' : σ.restrict (AugmentedSimplexCategory.inr' ⦋p⦌ ⦋q⦌).toOrderHom =
         ⟨.rightOnly q, Nat.zero_add _, SSet.yonedaEquiv y⟩ := h₂
-    have hp := (σ.lt_frontCount_restrict _ (Fin.last p)).1 (by
-      rw [h₁']
-      exact Nat.lt_succ_self p)
-    have hq := mt (σ.lt_frontCount_restrict _ 0).2 (by
-      rw [h₂']
-      exact Nat.lt_irrefl 0)
-    rw [AugmentedSimplexCategory.inl'_eval] at hp
-    rw [AugmentedSimplexCategory.inr'_eval] at hq
-    change p < sh.frontCount at hp
-    change ¬ p + 1 + 0 < sh.frontCount at hq
-    have hsz : sh.frontCount + sh.backCount = p + q + 2 := hs
-    obtain rfl : sh = .mixed p q :=
-      Shape.eq_of_counts (show sh.frontCount = p + 1 by omega)
-        (show sh.backCount = q + 1 by omega)
+    obtain rfl : sh = .mixed p q := σ.shape_eq_mixed (congrArg CutFamily.Simplex.shape h₁')
+      (congrArg CutFamily.Simplex.shape h₂')
     obtain ⟨e₁, e₂⟩ := d
     have h₁'' :=
       (CutFamily.Simplex.restrict_inl_mixed (D := joinFamily L Y) (e₁, e₂) hs).symm.trans h₁'

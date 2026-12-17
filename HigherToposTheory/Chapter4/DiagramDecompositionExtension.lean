@@ -18,8 +18,9 @@ diagram extending `p ∘ π_I`. The first assertion of the proposition gives `q 
 diagrams in the Book's sense (`IsColimitDiagram`), and for an ∞-category `C` with colimits in
 the printed sense of Definition 1.2.13.4 (initial in the sense of Remark 1.2.12.6)
 (`exists_decomposition_extension_of_isHInitial`). The second assertion, that `C_{q/} → C_{p/}`
-is a trivial Kan fibration, is not proved. The module
-`HigherToposTheory.Chapter4.DiagramDecompositionOrdinalJoin` prepares it.
+is a trivial Kan fibration, is not proved. The modules
+`HigherToposTheory.Chapter4.DiagramDecompositionOrdinalJoin` and
+`HigherToposTheory.Chapter4.DiagramDecompositionSimplexJoin` prepare it.
 
 ## The proof
 

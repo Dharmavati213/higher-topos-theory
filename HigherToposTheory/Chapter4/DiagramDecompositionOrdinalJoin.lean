@@ -30,8 +30,9 @@ diagram along `π′_I` for each object `I` of `I`. The colimit hypothesis need 
 objects `j` of `[m]`: there `F′(j) = K`, and the restriction along `π′_j` need not be a colimit
 diagram.
 
-The identification of `K_F ⋆ Δ[m]` with `K_{F′}`, the reduction of the lifting problem and the
-conclusion are not formalized here.
+The identification of `K_F ⋆ Δ[m]` with `K_{F′}` is in
+`HigherToposTheory.Chapter4.DiagramDecompositionSimplexJoin`. That it carries the subset onto
+`K′_{X₀}`, the reduction of the lifting problem and the conclusion are not formalized.
 -/
 
 @[expose] public section

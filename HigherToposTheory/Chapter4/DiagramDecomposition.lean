@@ -188,6 +188,22 @@ theorem Simplex.restrict_inr_mixed {p q : ℕ} (x : D.Data (.mixed p q))
         change (p + 1) + i.val = (p + 1) + (0 + i.val)
         rw [Nat.zero_add]
 
+/-- A simplex whose face along `inl'` has an empty suffix and whose face along `inr'` has an empty
+prefix is mixed, with its cut between the two blocks. -/
+theorem Simplex.shape_eq_mixed {p q : ℕ} (t : D.Simplex (p + q + 1))
+    (h₁ : (t.restrict (AugmentedSimplexCategory.inl' ⦋p⦌ ⦋q⦌).toOrderHom).shape = .leftOnly p)
+    (h₂ : (t.restrict (AugmentedSimplexCategory.inr' ⦋p⦌ ⦋q⦌).toOrderHom).shape = .rightOnly q) :
+    t.shape = .mixed p q := by
+  have hp := (t.lt_frontCount_restrict _ (Fin.last p)).1 (by rw [h₁]; exact Nat.lt_succ_self p)
+  have hq := mt (t.lt_frontCount_restrict _ 0).2 (by rw [h₂]; exact Nat.lt_irrefl 0)
+  rw [AugmentedSimplexCategory.inl'_eval] at hp
+  rw [AugmentedSimplexCategory.inr'_eval] at hq
+  change p < t.shape.frontCount at hp
+  change ¬ p + 1 + 0 < t.shape.frontCount at hq
+  have hsz : t.shape.frontCount + t.shape.backCount = p + q + 2 := t.size
+  exact Shape.eq_of_counts (show t.shape.frontCount = p + 1 by omega)
+    (show t.shape.backCount = q + 1 by omega)
+
 /-- The simplicial set of a cut family. -/
 def toSSet (D : CutFamily.{u}) : SSet.{u} where
   obj n := D.Simplex n.unop.len
@@ -864,20 +880,7 @@ theorem uniqueMixedSimplices_pointDiagram :
         ⟨.leftOnly p, rfl, SSet.yonedaEquiv x⟩ := h₁
     have h₂' : (σ.restrict (AugmentedSimplexCategory.inr' ⦋p⦌ ⦋q⦌).toOrderHom).shape =
         .rightOnly q := h₂
-    have hp := (σ.lt_frontCount_restrict _ (Fin.last p)).1 (by
-      rw [h₁']
-      exact Nat.lt_succ_self p)
-    have hq := mt (σ.lt_frontCount_restrict _ 0).2 (by
-      rw [h₂']
-      exact Nat.lt_irrefl 0)
-    rw [AugmentedSimplexCategory.inl'_eval] at hp
-    rw [AugmentedSimplexCategory.inr'_eval] at hq
-    change p < sh.frontCount at hp
-    change ¬ p + 1 + 0 < sh.frontCount at hq
-    have hsz : sh.frontCount + sh.backCount = p + q + 2 := hs
-    obtain rfl : sh = .mixed p q :=
-      Shape.eq_of_counts (show sh.frontCount = p + 1 by omega)
-        (show sh.backCount = q + 1 by omega)
+    obtain rfl : sh = .mixed p q := σ.shape_eq_mixed (congrArg CutFamily.Simplex.shape h₁') h₂'
     obtain ⟨c, e⟩ := d
     rw [restrict_inl_mixed] at h₁'
     have he : e = SSet.yonedaEquiv x := eq_of_heq (CutFamily.Simplex.mk.inj h₁').2
