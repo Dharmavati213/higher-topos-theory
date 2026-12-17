@@ -2,9 +2,13 @@ module
 
 public import HigherToposTheory.Chapter1.FullSubcategory
 public import HigherToposTheory.Chapter2.CartesianFiberSequences
+public import HigherToposTheory.Chapter2.CartesianFibrations
+public import HigherToposTheory.Chapter4.InitialObjectDuality
 public import LeanFormalizations.Quasicategories.InitialObjects
 
+import HigherToposTheory.Chapter2.CartesianBoundaryLifting
 import HigherToposTheory.Chapter2.InfinityColimits
+import HigherToposTheory.Chapter2.SimplicialFactorizations
 
 /-!
 # The full subcomplex of fiber-initial vertices
@@ -19,8 +23,8 @@ subcomplex since the boundary contains all its vertices.
 public section
 
 open CategoryTheory Limits Opposite SSet
-open LeanFormalizations.Quasicategories (IsInitial)
-open scoped Simplicial
+open LeanFormalizations.Quasicategories (IsInitial boundaryFirstVertex)
+open scoped Simplicial SSet.modelCategoryQuillen
 
 universe u
 
@@ -124,5 +128,49 @@ theorem exists_fiberInitialBoundaryLift_of_ambient {X S : SSet.{u}} (p : X ⟶ S
   have hproj : l' ≫ F.ι = l := SSet.Subcomplex.lift_ι l hr
   exact ⟨l', (cancel_mono F.ι).1 (by rw [Category.assoc, hproj, h₁]),
     by rw [fiberInitialProjection, ← Category.assoc, hproj, h₂], hproj⟩
+
+/-- For a Cartesian fibration, the selected vertices are exactly those
+that are H-initial in their strict fibers. -/
+theorem IsCartesianFibration.mem_fiberInitialSubcomplex_zero_iff_isHInitial
+    {X S : SSet.{u}} {p : X ⟶ S} (hp : IsCartesianFibration p) (x : X _⦋0⦌) :
+    x ∈ (fiberInitialSubcomplex p).obj (op ⦋0⦌) ↔
+      SimplicialMap.IsHInitial (strictFiberVertex p x rfl) := by
+  let := hp.innerFibration
+  let := SSet.quasicategory_of_innerFibration
+    (pullback.snd p (SSet.const (p.app (op ⦋0⦌) x) : (Δ[0] : SSet.{u}) ⟶ S))
+  exact (mem_fiberInitialSubcomplex_zero p x).trans
+    (SimplicialMap.isHInitial_iff_isInitial (strictFiberVertex p x rfl)).symm
+
+/-- HTT Proposition 2.4.4.9(1). If each strict vertex fiber of a Cartesian
+fibration has an initial vertex, the projection restricted to the full
+subcomplex of fiber-initial vertices is a trivial Kan fibration. -/
+theorem IsCartesianFibration.trivialKanFibrations_fiberInitialProjection
+    {X S : SSet.{u}} {p : X ⟶ S} (hp : IsCartesianFibration p)
+    (h : ∀ s : S _⦋0⦌, ∃ a : (pullback p (SSet.const s : (Δ[0] : SSet.{u}) ⟶ S)) _⦋0⦌,
+      SimplicialMap.IsHInitial a) :
+    trivialKanFibrations (fiberInitialProjection p) := by
+  apply (trivialKanFibrations_iff _).2
+  intro n
+  cases n with
+  | zero =>
+    apply hasLiftingProperty_boundary_zero_fiberInitialProjection
+    intro s
+    obtain ⟨a, ha⟩ := h s
+    let := hp.innerFibration
+    let := SSet.quasicategory_of_innerFibration
+      (pullback.snd p (SSet.const s : (Δ[0] : SSet.{u}) ⟶ S))
+    exact ⟨a, (SimplicialMap.isHInitial_iff_isInitial a).1 ha⟩
+  | succ n =>
+    constructor
+    intro f g sq
+    let j := (fiberInitialSubcomplex p).ι
+    let v := f.app (op ⦋0⦌) (boundaryFirstVertex n)
+    have hv : IsFiberInitial p v.val := (mem_fiberInitialSubcomplex_zero p v.val).1 v.property
+    let ambient : CommSq (f ≫ j) (SSet.boundary (n + 1)).ι p g :=
+      ⟨(Category.assoc _ _ _).trans sq.w⟩
+    obtain ⟨l⟩ := (hp.hasLift_boundary_of_isInitial_strictFiber ambient hv).exists_lift
+    obtain ⟨fill, hBoundary, hBase, _⟩ :=
+      exists_fiberInitialBoundaryLift_of_ambient p f l.l l.fac_left l.fac_right
+    exact CommSq.HasLift.mk' ⟨fill, hBoundary, hBase⟩
 
 end HigherToposTheory
