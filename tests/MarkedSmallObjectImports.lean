@@ -1,9 +1,9 @@
 import HigherToposTheory.Chapter3.MarkedSmallObject
 
 /-!
-Narrow-import regressions for the small object argument for marked anodyne maps (HTT Remark
-3.1.1.3, last clause) and Corollary 3.1.1.7. Run with
-`lake env lean -DwarningAsError=true tests/MarkedSmallObjectImports.lean` after building the Book.
+Import checks for the small object argument for marked anodyne maps (HTT Remark
+3.1.1.3, last clause) and Corollary 3.1.1.7.
+See `Examples/MarkedSmallObject.lean` for witnesses.
 -/
 
 open CategoryTheory Limits MorphismProperty HigherToposTheory HigherToposTheory.MarkedSSet SSet
@@ -81,9 +81,6 @@ example {A B : MarkedSSet.{u}} (j : A ⟶ B) :
     markedAnodyne j ↔
       ∀ ⦃X S : MarkedSSet.{u}⦄ (p : X ⟶ S), CartesianConditions p → HasLiftingProperty j p :=
   markedAnodyne_iff_forall_cartesianConditions j
-
-example : markedAnodyne.{u} (markSubcomplexToSharp Λ[2, 2]) :=
-  markedAnodyne_markSubcomplexToSharp_horn_two_two
 
 end
 

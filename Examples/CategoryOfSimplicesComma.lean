@@ -1,5 +1,4 @@
 import HigherToposTheory.Chapter4.CategoryOfSimplicesComma
-import LeanFormalizations.Quasicategories.Isofibrations
 
 /-!
 Examples for the comparison of the category of simplices `Δ/K` with Mathlib's
@@ -137,10 +136,6 @@ example : IsWeaklyContractible (nerve (CategoryOfSimplices.SmallComma (Δ[0] : S
   have : IsIso (terminal.from (Δ[0] : SSet.{u})) :=
     isIso_of_isTerminal stdSimplex.isTerminalObj₀ terminalIsTerminal _
   exact CategoryOfSimplices.isWeaklyContractible_nerve_smallComma_of_rlp _ (rlp_of_isIso _ _)
-
--- The walking coherent isomorphism lifts against every monomorphism over the point.
-example : IsWeaklyContractible (nerve (CategoryOfSimplices.SmallComma coherentIso.{u})) :=
-  CategoryOfSimplices.isWeaklyContractible_nerve_smallComma_of_rlp _ coherentIso.rlp_terminal_from
 
 -- The point is a weakly contractible Kan complex.
 example : IsWeaklyContractible (nerve (CategoryOfSimplices (Δ[0] : SSet.{u}))) :=

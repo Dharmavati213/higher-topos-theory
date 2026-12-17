@@ -1,15 +1,9 @@
 module
 import HigherToposTheory.Chapter4.CategoryOfSimplices
-import LeanFormalizations.Quasicategories.Isofibrations
 
 /-!
-Narrow-import witnesses for categories of simplices.
-Run with `lake env lean -DwarningAsError=true tests/CategoryOfSimplicesImports.lean`
-after building the Book.
-
-The module alone supplies the category of simplices `Δ/K`, its functoriality in `K`, the
-cone construction and the weak contractibility theorems. This file is itself a module, so
-the checks by `rfl` at the end use only what the module exports.
+Import checks for categories of simplices.
+See `Examples/CoherentIsoSimplices.lean` for witnesses.
 -/
 
 open CategoryTheory Limits MorphismProperty SSet HigherToposTheory
@@ -19,10 +13,6 @@ universe u
 
 namespace CategoryOfSimplicesImportTests
 noncomputable section
-
--- The walking coherent isomorphism lifts against every monomorphism over the point.
-example : IsWeaklyContractible (nerve (CategoryOfSimplices coherentIso.{u})) :=
-  isWeaklyContractible_nerve_categoryOfSimplices_of_rlp _ coherentIso.rlp_terminal_from
 
 -- The category of simplices is small in universe `u`.
 example (K : SSet.{u}) : Type u := CategoryOfSimplices K

@@ -1,5 +1,4 @@
 import HigherToposTheory.Chapter4.CategoryOfSimplices
-import LeanFormalizations.Quasicategories.Isofibrations
 
 /-!
 Examples for categories of simplices. If `K ⟶ Δ[0]` lifts against every
@@ -26,11 +25,6 @@ example : IsWeaklyContractible (nerve (CategoryOfSimplices (Δ[0] : SSet.{u}))) 
   have : IsIso (terminal.from (Δ[0] : SSet.{u})) :=
     isIso_of_isTerminal stdSimplex.isTerminalObj₀ terminalIsTerminal _
   exact isWeaklyContractible_nerve_categoryOfSimplices_of_rlp _ (rlp_of_isIso _ _)
-
--- The walking coherent isomorphism is a contractible Kan complex that lifts against every
--- monomorphism over the point.
-example : IsWeaklyContractible (nerve (CategoryOfSimplices coherentIso.{u})) :=
-  isWeaklyContractible_nerve_categoryOfSimplices_of_rlp _ coherentIso.rlp_terminal_from
 
 /-! ### Standard simplices -/
 

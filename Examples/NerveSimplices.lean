@@ -1,10 +1,9 @@
 import HigherToposTheory.Chapter2.NerveSimplices
 
 /-!
-Narrow-import regressions for the low-dimensional simplices of ordinary nerves, which serve
+Examples for the low-dimensional simplices of ordinary nerves, which serve
 HTT Proposition 2.1.1.3 and Remark 2.4.2.2. The 3-simplices are those of the nerve of the poset
-`Fin 4`. Run with `lake env lean -DwarningAsError=true tests/NerveSimplicesImports.lean`
-after building the Book.
+`Fin 4`.
 -/
 
 open CategoryTheory HigherToposTheory NerveSimplices

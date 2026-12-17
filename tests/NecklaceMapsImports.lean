@@ -3,15 +3,9 @@ module
 import HigherToposTheory.Chapter4.NecklaceMaps
 
 /-!
-Narrow-import witnesses for maps between necklaces. Run with
-`lake env lean -DwarningAsError=true tests/NecklaceMapsImports.lean` after building the Book.
-
-The module alone supplies the joints and beads of a necklace, the description of its simplices,
-the maps on vertices of maps from necklaces to simplices, and the classification of doubly
-pointed maps of necklaces by vertex maps. This file is itself a module, so it sees only what the
-module exports. The examples are the uses planned downstream: the cube model of the coherent
-mapping spaces of necklaces (unit E2 of tracker hub issue #1871) works with necklace maps through
-their vertex maps and needs that joints are hit.
+Import checks for maps between necklaces.
+The cube model in unit E2 of Hub #1871 needs the result that necklace maps hit all joints.
+See `Examples/ThreeBeadJoints.lean` for witnesses.
 -/
 
 open CategoryTheory Limits Opposite SSet HigherToposTheory
@@ -33,10 +27,6 @@ example (L : List ℕ) : IsNecklaceJoint L 0 ∧ IsNecklaceJoint L L.sum :=
 
 example (L : List ℕ) (p : ℕ) (h : IsNecklaceJoint L p) : p ≤ L.sum :=
   h.le_sum
-
--- Being a joint is decidable by evaluation outside the module.
-example : IsNecklaceJoint [3, 2, 4] 5 ∧ ¬ IsNecklaceJoint [3, 2, 4] 4 := by
-  decide
 
 -- The exposed definitions unfold outside the module.
 example (L : List ℕ) (i j : ℕ) :

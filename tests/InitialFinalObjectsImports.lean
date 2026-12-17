@@ -1,8 +1,8 @@
 import HigherToposTheory.Chapter2.InitialFinalObjects
 
 /-!
-Narrow-import regressions for HTT Remark 1.2.12.6, Example 1.2.12.7 and Remark 1.2.12.8. Run with
-`lake env lean -DwarningAsError=true tests/InitialFinalObjectsImports.lean` after building the Book.
+Import checks for HTT Remark 1.2.12.6, Example 1.2.12.7 and Remark 1.2.12.8.
+See `Examples/InitialFinalObjects.lean` for witnesses.
 -/
 
 open CategoryTheory Limits Opposite HigherToposTheory
@@ -93,17 +93,5 @@ example {C : Type u} [Category.{u} C] (X : C)
 example {A B : SSet.{u}} {i : A ⟶ B} (hi : SSet.innerAnodyneExtensions i) :
     SimplicialMap.IsCategoricalEquivalence i :=
   SimplicialMap.isCategoricalEquivalence_of_innerAnodyneExtensions hi
-
-example : ∃ (X Y : SSet.{u}) (f : X ⟶ Y) (x : X _⦋0⦌), ¬ X.Quasicategory ∧ Y.Quasicategory ∧
-    SimplicialMap.IsCategoricalEquivalence f ∧ ¬ IsFinal X x ∧ IsFinal Y (f.app _ x) :=
-  exists_isCategoricalEquivalence_not_isFinal_isFinal
-
-example : ∃ (X : SSet.{u}) (x y : X _⦋0⦌), ¬ X.Quasicategory ∧
-    Nonempty (SSet.HomotopyCategory.mk x ≅ SSet.HomotopyCategory.mk y) ∧
-    IsFinal X x ∧ ¬ IsFinal X y :=
-  exists_not_quasicategory_iso_isFinal_not_isFinal
-
-example : ¬ (Λ[2, 1] : SSet.{u}).Quasicategory :=
-  not_quasicategory_horn_two_one
 
 end InitialFinalObjectsImportTests

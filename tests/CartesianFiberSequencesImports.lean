@@ -1,9 +1,9 @@
 import HigherToposTheory.Chapter2.CartesianFiberSequences
 
 /-!
-Narrow-import regressions for HTT Definition 2.4.1.11, Remark 2.4.1.12 and Proposition
-2.4.4.2. Run with `lake env lean -DwarningAsError=true tests/CartesianFiberSequencesImports.lean`
-after building the Book.
+Import checks for HTT Definition 2.4.1.11, Remark 2.4.1.12 and Proposition
+2.4.4.2.
+See `Examples/FiberSequenceEndpoints.lean` for witnesses.
 -/
 
 open CategoryTheory HomotopicalAlgebra Limits Opposite HigherToposTheory SSet
@@ -41,9 +41,6 @@ example {A B X S : SSet.{u}} (k : A ⟶ B) (hk : IsLeftAnodyne k) (p : B ⟶ X) 
     trivialKanFibrations (simplicialOvercategoryRelativeComparison k p q) :=
   trivialKanFibrations_simplicialOvercategoryRelativeComparison_of_leftAnodyne k hk p q
 
-example : IsLeftAnodyne (stdSimplex.δ (1 : Fin 2) : (Δ[0] : SSet.{u}) ⟶ Δ[1]) :=
-  isLeftAnodyne_stdSimplex_δ_one
-
 /-! The square of fibers for the target vertex is the square of HTT 2.4.4.3. -/
 
 example {C D : SSet.{u}} (p : C ⟶ D) (f : (Δ[1] : SSet.{u}) ⟶ C) (x : (Δ[0] : SSet.{u}) ⟶ C) :
@@ -66,12 +63,6 @@ example {D : SSet.{u}} (g : (Δ[1] : SSet.{u}) ⟶ D) (z : (Δ[0] : SSet.{u}) �
     (simplicialOvercategoryFiberHomEquiv g z Δ[0] (edgeDegenerateVertex g z hz)).val =
       joinPointEdgeCollapse ≫ g :=
   simplicialOvercategoryFiberHomEquiv_edgeDegenerateVertex g z hz
-
-example : simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u}) ×ₘ stdSimplex.δ (0 : Fin 2)) ≫
-      joinPointEdgeCollapse = (simplicialJoinStdIso 0 0).hom ∧
-    simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u}) ×ₘ stdSimplex.δ (1 : Fin 2)) ≫
-      joinPointEdgeCollapse = stdSimplex.isTerminalObj₀.from _ ≫ stdSimplex.δ (1 : Fin 2) :=
-  ⟨joinPointEdgeCollapse_target, joinPointEdgeCollapse_source⟩
 
 /-! The Cartesian case: both restriction maps out of `F` are trivial Kan fibrations, and
 they are the restrictions to the target and to the source of `Δ¹`. -/

@@ -1,17 +1,11 @@
 module
 import HigherToposTheory.Chapter4.CategoryOfSimplicesComma
-import LeanFormalizations.Quasicategories.Isofibrations
 
 /-!
-Narrow-import witnesses for the comparison of the category of simplices `Δ/K` with Mathlib's
+Import checks for the comparison of the category of simplices `Δ/K` with Mathlib's
 comma category `CostructuredArrow SSet.stdSimplex K`, adapted from the Lean check that
 hora-algebra posted in the review of Book PR #252.
-Run with `lake env lean -DwarningAsError=true tests/CategoryOfSimplicesCommaImports.lean`
-after building the Book.
-
-The module alone supplies the comparison functors, the equivalence, its naturality in `K`, the
-comma model with morphisms in `Type u` and the weak contractibility statements. This file is
-itself a module, so the checks by `rfl` use only what the module exports.
+See `Examples/CoherentIsoComma.lean` for witnesses.
 -/
 
 open CategoryTheory Limits MorphismProperty SSet HigherToposTheory
@@ -115,9 +109,6 @@ example : (CategoryOfSimplices.toComma K).Final := inferInstance
 example : (CategoryOfSimplices.fromComma K).IsEquivalence := inferInstance
 
 /-! ### Weak contractibility -/
-
-example : IsWeaklyContractible (nerve (CategoryOfSimplices.SmallComma coherentIso.{u})) :=
-  CategoryOfSimplices.isWeaklyContractible_nerve_smallComma_of_rlp _ coherentIso.rlp_terminal_from
 
 example : IsWeaklyContractible (nerve (CategoryOfSimplices.SmallComma K)) ↔
     IsWeaklyContractible (nerve (CategoryOfSimplices K)) :=

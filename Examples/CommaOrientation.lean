@@ -10,13 +10,9 @@ Used under Apache-2.0, see LICENSES/lean-formalizations-Apache-2.0.txt.
 
 import HigherToposTheory.Chapter4.QuillenTheoremA
 import HigherToposTheory.Chapter1.SimplicialLocalizedVertices
-import LeanFormalizations.Quasicategories.Isofibrations
 
 /-!
-Narrow-import witnesses for HTT Theorem 4.1.3.1 and Proposition 4.1.1.3(3).
-Run with `lake env lean -DwarningAsError=true tests/QuillenTheoremAImports.lean`
-after building the Book and
-`lake build LeanFormalizations.Quasicategories.Isofibrations`.
+Examples for HTT Theorem 4.1.3.1 and Proposition 4.1.1.3(3).
 
 The collapse `Δ[1] ⟶ Δ[0]` is shown cofinal through Theorem 4.1.3.1 by computing
 its comma object, and it is not right anodyne. The initial vertex of `Δ[1]` is
