@@ -175,6 +175,7 @@ public import HigherToposTheory.Chapter2.LeftFibrationTransport
 public import HigherToposTheory.Chapter2.LeftFibrationContractibleFibers
 public import HigherToposTheory.Chapter2.RightMappingSpaces
 public import HigherToposTheory.Chapter2.RightMappingComparison
+public import HigherToposTheory.Chapter2.PathSpaceTruncation
 public import HigherToposTheory.Chapter2.RightMappingStraighteningWeakEquivalences
 public import HigherToposTheory.Chapter2.RightMappingGeometricCounit
 public import HigherToposTheory.Chapter2.HFinalContractibility
