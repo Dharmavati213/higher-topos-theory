@@ -51,6 +51,7 @@ public import HigherToposTheory.Chapter1.EquivalenceCore
 public import HigherToposTheory.Chapter1.OppositeEdgeHomotopies
 public import HigherToposTheory.Chapter1.EdgeHomotopyCategoryComparison
 public import HigherToposTheory.Chapter1.FullSubcategory
+public import HigherToposTheory.Chapter2.FullSubcategoryBoundarySections
 public import HigherToposTheory.Chapter1.HomotopyGroupoids
 public import HigherToposTheory.Chapter1.FundamentalGroupoidComparison
 public import HigherToposTheory.Chapter1.WeakHomotopyEquivalences

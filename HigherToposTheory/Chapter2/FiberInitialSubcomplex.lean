@@ -7,8 +7,7 @@ public import HigherToposTheory.Chapter4.InitialObjectDuality
 public import LeanFormalizations.Quasicategories.InitialObjects
 
 import HigherToposTheory.Chapter2.CartesianBoundaryLifting
-import HigherToposTheory.Chapter2.InfinityColimits
-import HigherToposTheory.Chapter2.SimplicialFactorizations
+import HigherToposTheory.Chapter2.FullSubcategoryBoundarySections
 
 /-!
 # The full subcomplex of fiber-initial vertices
@@ -93,17 +92,10 @@ theorem hasLiftingProperty_boundary_zero_fiberInitialProjection {X S : SSet.{u}}
     (h : ∀ s : S _⦋0⦌, ∃ a : (pullback p (SSet.const s : (Δ[0] : SSet.{u}) ⟶ S)) _⦋0⦌,
       IsInitial _ a) :
     HasLiftingProperty (SSet.boundary 0).ι (fiberInitialProjection p) := by
-  constructor
-  intro f g sq
-  let s := SSet.yonedaEquiv g
+  apply hasLiftingProperty_boundary_zero_of_surjective_vertices
+  intro s
   obtain ⟨a, ha⟩ := h s
-  obtain ⟨x, hx⟩ := exists_fiberInitialVertex_over p s a ha
-  have hEmpty : Limits.IsInitial (∂Δ[0] : SSet.{u}) := by
-    rw [SSet.boundary_zero]
-    exact Subcomplex.isInitialBot
-  refine CommSq.HasLift.mk' ⟨SSet.yonedaEquiv.symm x, hEmpty.hom_ext _ _, ?_⟩
-  apply SSet.yonedaEquiv.injective
-  simpa only [SSet.yonedaEquiv_comp, Equiv.apply_symm_apply] using hx
+  exact exists_fiberInitialVertex_over p s a ha
 
 /-- An ambient extension of a positive-dimensional boundary in the full
 subcomplex factors through it and retains both lift triangles. -/
@@ -114,20 +106,9 @@ theorem exists_fiberInitialBoundaryLift_of_ambient {X S : SSet.{u}} (p : X ⟶ S
     (h₂ : l ≫ p = g) :
     ∃ l' : (Δ[n + 1] : SSet.{u}) ⟶ (fiberInitialSubcomplex p : SSet.{u}),
       (SSet.boundary (n + 1)).ι ≫ l' = f ∧ l' ≫ fiberInitialProjection p = g ∧
-        l' ≫ (fiberInitialSubcomplex p).ι = l := by
-  let F := fiberInitialSubcomplex p
-  have hr : SSet.Subcomplex.range l ≤ F := by
-    apply range_le_fullSubcategory_of_boundary
-    intro t
-    have ht : l.app (op ⦋0⦌) t.val = (f.app (op ⦋0⦌) t).val :=
-      ConcreteCategory.congr_hom (congr_app h₁ (op ⦋0⦌)) t
-    change IsFiberInitial p (l.app (op ⦋0⦌) t.val)
-    rw [ht]
-    exact (mem_fiberInitialSubcomplex_zero p _).1 (f.app (op ⦋0⦌) t).property
-  let l' := SSet.Subcomplex.lift l hr
-  have hproj : l' ≫ F.ι = l := SSet.Subcomplex.lift_ι l hr
-  exact ⟨l', (cancel_mono F.ι).1 (by rw [Category.assoc, hproj, h₁]),
-    by rw [fiberInitialProjection, ← Category.assoc, hproj, h₂], hproj⟩
+        l' ≫ (fiberInitialSubcomplex p).ι = l :=
+  exists_fullSubcategoryBoundaryLift_of_ambient p
+    (fun x ↦ IsFiberInitial p (SSet.HomotopyCategory.objEquiv x)) f l h₁ h₂
 
 /-- For a Cartesian fibration, the selected vertices are exactly those
 that are H-initial in their strict fibers. -/
@@ -149,28 +130,17 @@ theorem IsCartesianFibration.trivialKanFibrations_fiberInitialProjection
     (h : ∀ s : S _⦋0⦌, ∃ a : (pullback p (SSet.const s : (Δ[0] : SSet.{u}) ⟶ S)) _⦋0⦌,
       SimplicialMap.IsHInitial a) :
     trivialKanFibrations (fiberInitialProjection p) := by
-  apply (trivialKanFibrations_iff _).2
-  intro n
-  cases n with
-  | zero =>
-    apply hasLiftingProperty_boundary_zero_fiberInitialProjection
-    intro s
+  apply trivialKanFibrations_fullSubcategoryProjection p
+    (fun x ↦ IsFiberInitial p (SSet.HomotopyCategory.objEquiv x))
+  · intro s
     obtain ⟨a, ha⟩ := h s
     let := hp.innerFibration
     let := SSet.quasicategory_of_innerFibration
       (pullback.snd p (SSet.const s : (Δ[0] : SSet.{u}) ⟶ S))
-    exact ⟨a, (SimplicialMap.isHInitial_iff_isInitial a).1 ha⟩
-  | succ n =>
-    constructor
-    intro f g sq
-    let j := (fiberInitialSubcomplex p).ι
+    exact exists_fiberInitialVertex_over p s a ((SimplicialMap.isHInitial_iff_isInitial a).1 ha)
+  · intro n f g sq
     let v := f.app (op ⦋0⦌) (boundaryFirstVertex n)
     have hv : IsFiberInitial p v.val := (mem_fiberInitialSubcomplex_zero p v.val).1 v.property
-    let ambient : CommSq (f ≫ j) (SSet.boundary (n + 1)).ι p g :=
-      ⟨(Category.assoc _ _ _).trans sq.w⟩
-    obtain ⟨l⟩ := (hp.hasLift_boundary_of_isInitial_strictFiber ambient hv).exists_lift
-    obtain ⟨fill, hBoundary, hBase, _⟩ :=
-      exists_fiberInitialBoundaryLift_of_ambient p f l.l l.fac_left l.fac_right
-    exact CommSq.HasLift.mk' ⟨fill, hBoundary, hBase⟩
+    exact hp.hasLift_boundary_of_isInitial_strictFiber sq hv
 
 end HigherToposTheory
