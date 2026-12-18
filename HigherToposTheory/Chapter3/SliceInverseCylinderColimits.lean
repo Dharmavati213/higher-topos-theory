@@ -1,5 +1,6 @@
 module
 
+public import HigherToposTheory.Chapter2.CartesianEdges
 public import LeanFormalizations.Quasicategories.SimplicialPullbackComparisonGluing
 import LeanFormalizations.Quasicategories.SimplicialDependentProduct
 import Mathlib.CategoryTheory.Monoidal.Closed.Braided
@@ -164,6 +165,60 @@ theorem exists_of_isColimit {I : Type v} [Category.{w} I]
       F.map (c.ι.app i) ≫ pullback.snd c.pt.hom p
     rw [← Category.assoc, endpoint_naturality, Category.assoc, hH i]
     exact (data i).finish.trans (hSnd i).symm
+
+/-- The inverse and cylinder on the identity base test give actual maps on the
+original total spaces by the canonical sections of the pullback projections.
+The original endpoint equations and the Cartesian condition survive, as needed
+in HTT Proposition 3.1.3.5. -/
+theorem exists_cartesianCylinder_of_identityTest {f : X ⟶ Y} {hf : f ≫ q = p}
+    {a b : J _⦋0⦌} (e : (Δ[1] : SSet.{u}) ⟶ J)
+    (d : SliceLeftInverseCylinder f hf a b (Over.mk (𝟙 S)))
+    (hCart : ∀ x : (pullback (𝟙 S) p) _⦋0⦌,
+      IsCartesianEdge p (lift (SSet.const x) e ≫ d.cylinder)) :
+    ∃ (r : Y ⟶ X) (H : X ⊗ J ⟶ X),
+      r = pullback.lift q (𝟙 Y) (by simp) ≫ d.inverse ∧
+      H = (pullback.lift p (𝟙 X) (by simp) ▷ J) ≫ d.cylinder ∧
+      r ≫ p = q ∧ H ≫ p = fst _ _ ≫ p ∧
+      lift (𝟙 X) (SSet.const a) ≫ H = f ≫ r ∧
+      lift (𝟙 X) (SSet.const b) ≫ H = 𝟙 X ∧
+      ∀ x : X _⦋0⦌, IsCartesianEdge p (lift (SSet.const x) e ≫ H) := by
+  let sP : X ⟶ pullback (𝟙 S) p := pullback.lift p (𝟙 X) (by simp)
+  let sQ : Y ⟶ pullback (𝟙 S) q := pullback.lift q (𝟙 Y) (by simp)
+  let T := Over.mk (𝟙 S)
+  let cmp : pullback (𝟙 S) p ⟶ pullback (𝟙 S) q :=
+    (simplicialPullbackComparisonNatTrans f hf).app T
+  have hPFst : sP ≫ pullback.fst (𝟙 S) p = p := pullback.lift_fst _ _ _
+  have hPSnd : sP ≫ pullback.snd (𝟙 S) p = 𝟙 X := pullback.lift_snd _ _ _
+  have hQFst : sQ ≫ pullback.fst (𝟙 S) q = q := pullback.lift_fst _ _ _
+  have hQSnd : sQ ≫ pullback.snd (𝟙 S) q = 𝟙 Y := pullback.lift_snd _ _ _
+  have hComp : sP ≫ cmp = f ≫ sQ := by
+    have hFst : cmp ≫ pullback.fst (𝟙 S) q = pullback.fst (𝟙 S) p :=
+      simplicialPullbackComparisonNatTrans_app_fst f hf T
+    have hSnd : cmp ≫ pullback.snd (𝟙 S) q = pullback.snd (𝟙 S) p ≫ f :=
+      simplicialPullbackComparisonNatTrans_app_snd f hf T
+    apply pullback.hom_ext
+    · rw [Category.assoc, hFst, hPFst, Category.assoc, hQFst, hf]
+    · rw [Category.assoc, hSnd, ← Category.assoc sP, hPSnd, Category.id_comp,
+        Category.assoc, hQSnd, Category.comp_id]
+  have hInverse : d.inverse ≫ p = pullback.snd (𝟙 S) q ≫ q := d.inverse_over
+  have hCylinder : d.cylinder ≫ p = fst _ _ ≫ pullback.snd (𝟙 S) p ≫ p := d.cylinder_over
+  have hStart : lift (𝟙 (pullback (𝟙 S) p)) (SSet.const a) ≫ d.cylinder = cmp ≫ d.inverse :=
+    d.start
+  have hFinish : lift (𝟙 (pullback (𝟙 S) p)) (SSet.const b) ≫ d.cylinder = pullback.snd (𝟙 S) p :=
+    d.finish
+  refine ⟨sQ ≫ d.inverse, (sP ▷ J) ≫ d.cylinder, rfl, rfl, ?_, ?_, ?_, ?_, ?_⟩
+  · rw [Category.assoc, hInverse, ← Category.assoc, hQSnd, Category.id_comp]
+  · rw [Category.assoc, hCylinder, CartesianMonoidalCategory.whiskerRight_fst_assoc,
+      ← Category.assoc sP, hPSnd, Category.id_comp]
+  · rw [← Category.assoc, ← endpoint_naturality, Category.assoc, hStart, ← Category.assoc,
+      hComp, Category.assoc]
+  · rw [← Category.assoc, ← endpoint_naturality, Category.assoc, hFinish, hPSnd]
+  · intro x
+    have h : lift (SSet.const x) e ≫ (sP ▷ J) =
+        lift (SSet.const (sP.app (Opposite.op ⦋0⦌) x)) e := by
+      apply CartesianMonoidalCategory.hom_ext <;> simp [SSet.const_comp]
+    rw [← Category.assoc, h]
+    exact hCart _
 
 end SliceLeftInverseCylinder
 end HigherToposTheory
