@@ -3,6 +3,7 @@ module
 public import HigherToposTheory.Chapter2.CartesianFibrations
 public import HigherToposTheory.Chapter2.CategoricalEquivalenceComparison
 public import LeanFormalizations.Quasicategories.CoherentCylinder
+import HigherToposTheory.Chapter1.CategoricalEquivalenceClosure
 import HigherToposTheory.Chapter4.RightMappingComparisonConsequences
 import LeanFormalizations.Quasicategories.CategoricalEquivalenceCoproducts
 import LeanFormalizations.Quasicategories.EdgeSectionEvaluation
@@ -79,6 +80,19 @@ theorem baseChange_endpoint (t : T ⟶ S) (H : P.left ⊗ J ⟶ Q.left)
     rw [CartesianMonoidalCategory.lift_fst_assoc, Category.id_comp]
     exact (pullback.lift_snd _ _ _).symm
 
+private theorem functionSpaceIsoClass_pullback_comp_eq_id (t : T ⟶ S)
+    [((Over.pullback t).obj P).left.Quasicategory] (f : P ⟶ Q) (r : Q ⟶ P)
+    (H : P.left ⊗ coherentIso.{u} ⟶ P.left) (hH : H ≫ P.hom = fst _ _ ≫ P.hom)
+    (h₀ : lift (𝟙 P.left) (SSet.const coherentIso.x₀) ≫ H = (f ≫ r).left)
+    (h₁ : lift (𝟙 P.left) (SSet.const coherentIso.x₁) ≫ H = 𝟙 P.left) :
+    functionSpaceIsoClass (((Over.pullback t).map f).left ≫ ((Over.pullback t).map r).left) =
+      functionSpaceIsoClass (𝟙 _) := by
+  apply functionSpaceIsoClass_eq_of_coherentCylinder (baseChange t H hH)
+  · simpa only [Functor.map_comp, Over.comp_left] using
+      baseChange_endpoint t H hH coherentIso.x₀ (f ≫ r) h₀
+  · exact (baseChange_endpoint t H hH coherentIso.x₁ (𝟙 P) h₁).trans
+      (congrArg Over.Hom.left ((Over.pullback t).map_id P))
+
 /-- A comparison of Cartesian fibrations with a coherent inverse over the
 base induces a categorical equivalence on its actual pullback to a
 quasicategory. -/
@@ -102,17 +116,30 @@ theorem isCategoricalEquivalence_pullback_of_coherentInverse [T.Quasicategory]
     quasicategory_of_innerFibration (pullback.snd Q.hom t)
   apply SimplicialMap.IsCategoricalEquivalence.of_categoricalEquivalences
   apply (categoricalEquivalences_iff_exists_inverse _).2
-  refine ⟨((Over.pullback t).map r).left, ?_, ?_⟩
-  · apply functionSpaceIsoClass_eq_of_coherentCylinder (baseChange t HP hHP)
-    · simpa only [Functor.map_comp, Over.comp_left] using
-        baseChange_endpoint t HP hHP coherentIso.x₀ (f ≫ r) hP₀
-    · exact (baseChange_endpoint t HP hHP coherentIso.x₁ (𝟙 P) hP₁).trans
-        (congrArg Over.Hom.left ((Over.pullback t).map_id P))
-  · apply functionSpaceIsoClass_eq_of_coherentCylinder (baseChange t HQ hHQ)
-    · simpa only [Functor.map_comp, Over.comp_left] using
-        baseChange_endpoint t HQ hHQ coherentIso.x₀ (r ≫ f) hQ₀
-    · exact (baseChange_endpoint t HQ hHQ coherentIso.x₁ (𝟙 Q) hQ₁).trans
-        (congrArg Over.Hom.left ((Over.pullback t).map_id Q))
+  exact ⟨((Over.pullback t).map r).left,
+    functionSpaceIsoClass_pullback_comp_eq_id t f r HP hHP hP₀ hP₁,
+    functionSpaceIsoClass_pullback_comp_eq_id t r f HQ hHQ hQ₀ hQ₁⟩
+
+/-- If the pulled-back comparison is a categorical equivalence, then so is
+the actual pullback of a chosen coherent left inverse over the base. -/
+theorem isCategoricalEquivalence_pullback_inverse_of_coherentLeftInverse [T.Quasicategory]
+    (t : T ⟶ S) (hP : IsCartesianFibration P.hom)
+    (f : P ⟶ Q) (r : Q ⟶ P)
+    (H : P.left ⊗ coherentIso.{u} ⟶ P.left) (hH : H ≫ P.hom = fst _ _ ≫ P.hom)
+    (h₀ : lift (𝟙 P.left) (SSet.const coherentIso.x₀) ≫ H = (f ≫ r).left)
+    (h₁ : lift (𝟙 P.left) (SSet.const coherentIso.x₁) ≫ H = 𝟙 P.left)
+    (hf : SimplicialMap.IsCategoricalEquivalence (((Over.pullback t).map f).left)) :
+    SimplicialMap.IsCategoricalEquivalence (((Over.pullback t).map r).left) := by
+  let : InnerFibration (pullback.snd P.hom t) :=
+    (isCartesianFibration_of_isPullback (IsPullback.of_hasPullback P.hom t) hP).1
+  let : ((Over.pullback t).obj P).left.Quasicategory :=
+    quasicategory_of_innerFibration (pullback.snd P.hom t)
+  apply hf.of_precomp
+  apply SimplicialMap.IsCategoricalEquivalence.of_categoricalEquivalences
+  apply (categoricalEquivalences_iff_exists_inverse _).2
+  have hClass := functionSpaceIsoClass_pullback_comp_eq_id t f r H hH h₀ h₁
+  exact ⟨𝟙 _, by simpa only [Category.comp_id] using hClass,
+    by simpa only [Category.id_comp] using hClass⟩
 
 /-- In particular the actual comparison on each strict vertex fiber is a
 categorical equivalence. -/
