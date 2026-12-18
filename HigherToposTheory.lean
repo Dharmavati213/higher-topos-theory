@@ -262,6 +262,7 @@ public import HigherToposTheory.Chapter2.ProductSimplexTests
 public import HigherToposTheory.Chapter2.CartesianCriterionCounterexample
 public import HigherToposTheory.Chapter2.MinimalInnerFibrations
 public import HigherToposTheory.Chapter2.EquivalenceCylinderBoundaryReduction
+public import HigherToposTheory.Chapter2.SkeletalCellGluing
 public import HigherToposTheory.Chapter2.MinimalModels
 public import HigherToposTheory.Chapter2.NCategories
 public import HigherToposTheory.Chapter2.NCategoryMappingBoundaries
