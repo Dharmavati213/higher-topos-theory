@@ -269,9 +269,9 @@ public import HigherToposTheory.Chapter4.SkeletalCofinality
 public import HigherToposTheory.Chapter4.CofinalNerve
 public import HigherToposTheory.Chapter4.CofinalUndercategories
 public import HigherToposTheory.Chapter2.RightMappingSpaceFibrations
+public import HigherToposTheory.Chapter2.LowKanTruncation
 public import HigherToposTheory.Chapter2.NCategoryCharacterizations
 public import HigherToposTheory.Chapter2.TruncatedKanComplexes
-public import HigherToposTheory.Chapter2.LowKanTruncation
 public import HigherToposTheory.Chapter4.QuillenTheoremA
 public import HigherToposTheory.Chapter4.Idempotents
 public import HigherToposTheory.Chapter4.RightAnodyneJoins
