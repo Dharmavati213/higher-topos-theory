@@ -221,6 +221,7 @@ public import HigherToposTheory.Chapter3.MarkedPrismFiltration
 public import HigherToposTheory.Chapter3.MarkedPrismGenerators
 public import HigherToposTheory.Chapter3.MarkedMappingSimplexGluing
 public import HigherToposTheory.Chapter3.MarkedInternalHom
+public import HigherToposTheory.Chapter3.MarkedMappingComposition
 public import HigherToposTheory.Chapter3.MarkedCofibrationGenerators
 public import HigherToposTheory.Chapter3.MarkedPushoutProducts
 public import HigherToposTheory.Chapter2.LocallyCartesianConsequences
