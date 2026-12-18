@@ -3,7 +3,7 @@ module
 public import HigherToposTheory.Chapter3.CartesianEquivalences
 public import HigherToposTheory.Chapter4.CategoricalEquivalenceConverse
 public import LeanFormalizations.Quasicategories.EquivalenceCoreCategoricalEquivalence
-import LeanFormalizations.InfinityCosmos.QuasicategoryRepresentableEquivalences
+import HigherToposTheory.Chapter4.FunctorSimplicialSetEquivalences
 import LeanFormalizations.Quasicategories.CategoricalGluing
 import LeanFormalizations.Quasicategories.EquivalenceCoreIsoClasses
 import LeanFormalizations.Quasicategories.MappingSpaceCylinderOpposite
@@ -43,8 +43,7 @@ theorem categoricalEquivalence_functorSpaces_tfae
        ∀ K : SSet.{u}, SimplicialMap.IsCategoricalEquivalence ((ihom K).map f),
        ∀ K : SSet.{u}, HasSimplicialHomotopyInverse (equivalenceCoreMap ((ihom K).map f))] := by
   tfae_have 1 → 2
-  | h, K => (SimplicialMap.isCategoricalEquivalence_iff_categoricalEquivalences _).2
-      (((SimplicialMap.isCategoricalEquivalence_iff_categoricalEquivalences _).1 h).ihom_map K)
+  | h, K => h.functorSimplicialSet_postcomp K
   tfae_have 2 → 3
   | h, K => hasSimplicialHomotopyInverse_equivalenceCoreMap_of_categoricalEquivalences
       ((SimplicialMap.isCategoricalEquivalence_iff_categoricalEquivalences _).1 (h K))
