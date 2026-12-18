@@ -7,6 +7,7 @@ import HigherToposTheory.Chapter3.MarkedCartesianMaps
 import HigherToposTheory.Chapter3.StrongInverseStrictFibers
 import LeanFormalizations.Quasicategories.CoherentCylinder
 import HigherToposTheory.Chapter4.RightMappingComparisonConsequences
+import HigherToposTheory.Chapter3.CartesianEquivalenceCharacterization
 
 open CategoryTheory Limits MonoidalCategory MorphismProperty SSet
 open CartesianMonoidalCategory
@@ -101,15 +102,20 @@ private theorem strong_right : StronglyHomotopic (r ≫ f) (𝟙 B) := by
   let : (flatMapOver B B : SSet.{0}).Quasicategory := quasicategory_flatMapOver_natural B identity_cartesian
   exact (stronglyHomotopic_iff_isomorphic_vertices _ _).2 ⟨Iso.refl _⟩
 
--- The marked projection over the interval admits a strong left inverse starting
--- from the lifting property of its actual strict fiber maps.
-example : ∃ s : B ⟶ A, StronglyHomotopic (f ≫ s) (𝟙 A) := by
-  apply exists_strongLeftInverse_of_vertexFibers projection_cartesian identity_cartesian f
-  intro vertex
+private theorem projection_vertexFibers (vertex : point ⟶ base) :
+    SimplicialMap.IsCategoricalEquivalence
+      (baseChangeMap (r := f.left.hom) (congrArg MarkedSSet.Hom.hom (Over.w f)) vertex) := by
   apply SimplicialMap.IsCategoricalEquivalence.of_rlp_monomorphisms
   exact (monomorphisms SSet.{0}).rlp.of_isPullback
     (isPullback_baseChangeMap (r := f.left.hom) (congrArg MarkedSSet.Hom.hom (Over.w f)) vertex)
     (coherentIso.rlp_cylinder_fst base)
+
+-- The actual strict fiber maps of the projection over the interval suffice
+-- for the global Cartesian equivalence and the two strong homotopies.
+example : IsCartesianEquivalence f ∧
+    ∃ s : B ⟶ A, StronglyHomotopic (f ≫ s) (𝟙 A) ∧ StronglyHomotopic (s ≫ f) (𝟙 B) := by
+  have h := cartesianEquivalence_tfae projection_cartesian identity_cartesian f
+  exact ⟨(h.out 3 1).1 projection_vertexFibers, (h.out 3 2).1 projection_vertexFibers⟩
 
 -- The marked projection over the interval is a Cartesian equivalence and admits a strong inverse.
 example : IsCartesianEquivalence f ∧
