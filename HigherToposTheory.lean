@@ -175,6 +175,7 @@ public import HigherToposTheory.Chapter2.CoherentRelativeFirstFiberNaturality
 public import HigherToposTheory.Chapter2.CovariantModelStructure
 public import HigherToposTheory.Chapter2.ContravariantModelStructure
 public import HigherToposTheory.Chapter2.RightFibrationSimplexFiber
+public import HigherToposTheory.Chapter2.SimplicialSliceMappingCylinder
 public import HigherToposTheory.Chapter2.CoherentNerveRightMapping
 public import HigherToposTheory.Chapter2.PointBaseStraightening
 public import HigherToposTheory.Chapter2.OrdinalStraightening
