@@ -295,6 +295,16 @@ example : List Lean.Name := [
   ``HigherToposTheory.isIso_prodComparison_stdSimplex,
   ``HigherToposTheory.realizedStandardProductHomeo_apply]
 
+-- RealizedCWComplexes
+example : List Lean.Name := [
+  ``RealizedSimplex.range_boundary,
+  ``RealizedSimplex.boundaryArrowIso,
+  ``realizationCW,
+  ``realizationCW_filtration,
+  ``realizationCWCellsEquiv,
+  ``realizationCWCellsEquiv_dim,
+  ``finite_realizationCWCells]
+
 -- SimplicialGeometricComponents
 example : List Lean.Name := [
   ``HigherToposTheory.realizationComponentEquiv,
