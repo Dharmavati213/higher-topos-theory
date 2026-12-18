@@ -56,6 +56,48 @@ private theorem pullback_map_snd {Z : SSet.{u}} (t : Z ⟶ S) {A B : Over S} (k 
     ((Over.pullback t).map k).left ≫ pullback.snd B.hom t = pullback.snd A.hom t :=
   pullback.lift_snd _ _ _
 
+variable {f : X ⟶ Y} {hf : f ≫ q = p} {a b : J _⦋0⦌} {T U V : Over S}
+
+@[ext]
+theorem ext {d₁ d₂ : SliceLeftInverseCylinder f hf a b T}
+    (hInverse : d₁.inverse = d₂.inverse) (hCylinder : d₁.cylinder = d₂.cylinder) :
+    d₁ = d₂ := by
+  cases d₁
+  cases d₂
+  cases hInverse
+  cases hCylinder
+  rfl
+
+/-- Restrict the two actual maps along a morphism of base tests. -/
+noncomputable def restrict (d : SliceLeftInverseCylinder f hf a b U) (k : T ⟶ U) :
+    SliceLeftInverseCylinder f hf a b T := by
+  let m : pullback T.hom p ⟶ pullback U.hom p := ((Over.pullback p).map k).left
+  let n : pullback T.hom q ⟶ pullback U.hom q := ((Over.pullback q).map k).left
+  let η := simplicialPullbackComparisonNatTrans f hf
+  have hm : m ≫ pullback.snd U.hom p = pullback.snd T.hom p := pullback.lift_snd _ _ _
+  have hn : n ≫ pullback.snd U.hom q = pullback.snd T.hom q := pullback.lift_snd _ _ _
+  have hEndpoint (j : J _⦋0⦌) :
+      m ≫ lift (𝟙 (pullback U.hom p)) (SSet.const j) =
+        lift (𝟙 (pullback T.hom p)) (SSet.const j) ≫ (m ▷ J) := by
+    apply CartesianMonoidalCategory.hom_ext <;> simp [SSet.comp_const]
+  refine ⟨n ≫ d.inverse, (m ▷ J) ≫ d.cylinder, ?_, ?_, ?_, ?_⟩
+  · rw [Category.assoc, d.inverse_over, ← Category.assoc, hn]
+  · rw [Category.assoc, d.cylinder_over, CartesianMonoidalCategory.whiskerRight_fst_assoc,
+      ← Category.assoc m, hm]
+  · have hNat : m ≫ η.app U = η.app T ≫ n := η.naturality k
+    rw [← Category.assoc, ← hEndpoint a, Category.assoc, d.start,
+      ← Category.assoc, hNat, Category.assoc]
+  · rw [← Category.assoc, ← hEndpoint b, Category.assoc, d.finish, hm]
+
+@[simp]
+theorem restrict_id (d : SliceLeftInverseCylinder f hf a b T) :
+    d.restrict (𝟙 T) = d := by
+  apply ext <;> simp [restrict]
+
+theorem restrict_comp (d : SliceLeftInverseCylinder f hf a b V) (k : T ⟶ U) (l : U ⟶ V) :
+    d.restrict (k ≫ l) = (d.restrict l).restrict k := by
+  apply ext <;> simp [restrict, Category.assoc]
+
 /-- Compatible left inverses and their cylinders descend along a colimit of
 base tests, with strict restriction equations for each cocone leg. -/
 theorem exists_of_isColimit {I : Type v} [Category.{w} I]
