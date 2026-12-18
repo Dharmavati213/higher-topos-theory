@@ -1,9 +1,11 @@
 module
 
+import HigherToposTheory.Chapter3.CartesianStrongLeftInverse
 import HigherToposTheory.Chapter3.CartesianStrongInverse
 import HigherToposTheory.Chapter3.MarkedCartesianMaps
 import HigherToposTheory.Chapter3.StrongInverseStrictFibers
 import LeanFormalizations.Quasicategories.CoherentCylinder
+import HigherToposTheory.Chapter4.RightMappingComparisonConsequences
 
 open CategoryTheory Limits MonoidalCategory MorphismProperty SSet
 open CartesianMonoidalCategory
@@ -97,6 +99,16 @@ private theorem strong_right : StronglyHomotopic (r ≫ f) (𝟙 B) := by
   rw [h]
   let : (flatMapOver B B : SSet.{0}).Quasicategory := quasicategory_flatMapOver_natural B identity_cartesian
   exact (stronglyHomotopic_iff_isomorphic_vertices _ _).2 ⟨Iso.refl _⟩
+
+-- The marked projection over the interval admits a strong left inverse starting
+-- from the lifting property of its actual strict fiber maps.
+example : ∃ s : B ⟶ A, StronglyHomotopic (f ≫ s) (𝟙 A) := by
+  apply exists_strongLeftInverse_of_vertexFibers projection_cartesian identity_cartesian f
+  intro vertex
+  apply SimplicialMap.IsCategoricalEquivalence.of_rlp_monomorphisms
+  exact (monomorphisms SSet.{0}).rlp.of_isPullback
+    (isPullback_baseChangeMap (r := f.left.hom) (congrArg MarkedSSet.Hom.hom (Over.w f)) vertex)
+    (coherentIso.rlp_cylinder_fst base)
 
 -- The marked projection over the interval is a Cartesian equivalence and admits a strong inverse.
 example : IsCartesianEquivalence f ∧

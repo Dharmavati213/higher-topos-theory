@@ -52,6 +52,12 @@ noncomputable def restrict (d : CartesianLeftInverseCylinder f hf a b e U) (k : 
   rw [← Category.assoc, h]
   exact d.property _
 
+/-- Forgetting the Cartesian edge condition commutes with restriction. -/
+theorem restrict_val (d : CartesianLeftInverseCylinder f hf a b e U) (k : T ⟶ U) :
+    (d.restrict k).val = d.val.restrict k := by
+  unfold restrict
+  rfl
+
 @[simp]
 theorem restrict_id (d : CartesianLeftInverseCylinder f hf a b e T) :
     d.restrict (𝟙 T) = d :=
