@@ -164,7 +164,7 @@ private theorem isEmpty_obj_of_isEmpty_zero (h : IsEmpty (C _⦋0⦌)) (m : ℕ)
   ⟨fun x ↦ h.false (C.map (SimplexCategory.const ⦋0⦌ ⦋m⦌ 0).op x)⟩
 
 /-- A simplicial set is initial exactly when it has no vertices. -/
-private theorem nonempty_isInitial_iff_isEmpty : Nonempty (IsInitial C) ↔ IsEmpty (C _⦋0⦌) := by
+theorem nonempty_isInitial_iff_isEmpty : Nonempty (IsInitial C) ↔ IsEmpty (C _⦋0⦌) := by
   constructor
   · rintro ⟨hC⟩
     refine ⟨fun x ↦ ?_⟩
