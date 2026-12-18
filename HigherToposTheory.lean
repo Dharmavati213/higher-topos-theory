@@ -38,6 +38,7 @@ public import HigherToposTheory.Chapter1.SimplicialNerveFibrations
 public import HigherToposTheory.Chapter1.SimplicialCategoryDegreewise
 public import HigherToposTheory.Chapter1.CoherentRealization
 public import HigherToposTheory.Chapter1.CoherentBoundaryImage
+public import HigherToposTheory.Chapter1.CoherentRealizationOpposite
 public import HigherToposTheory.Chapter1.EndpointChain
 public import HigherToposTheory.Chapter1.CoherentPosetHom
 public import HigherToposTheory.Chapter1.TopologicalNerve
@@ -166,6 +167,7 @@ public import HigherToposTheory.Chapter2.LeftMappingSpaces
 public import HigherToposTheory.Chapter2.RightFibrationEquivalences
 public import HigherToposTheory.Chapter2.FirstOuterHornEquivalences
 public import HigherToposTheory.Chapter3.SharpMappingCoherentExtensions
+public import HigherToposTheory.Chapter3.CartesianCylinderStrongHomotopy
 public import HigherToposTheory.Chapter2.OvercategoryOuterHornExtension
 public import HigherToposTheory.Chapter2.OuterHornCategoricalEquivalence
 public import HigherToposTheory.Chapter2.QuasicategoryKanCriterion
@@ -174,6 +176,7 @@ public import HigherToposTheory.Chapter2.LeftFibrationTransport
 public import HigherToposTheory.Chapter2.LeftFibrationContractibleFibers
 public import HigherToposTheory.Chapter2.RightMappingSpaces
 public import HigherToposTheory.Chapter2.RightMappingComparison
+public import HigherToposTheory.Chapter2.PathSpaceTruncation
 public import HigherToposTheory.Chapter2.RightMappingStraighteningWeakEquivalences
 public import HigherToposTheory.Chapter2.RightMappingGeometricCounit
 public import HigherToposTheory.Chapter2.HFinalContractibility
@@ -209,6 +212,7 @@ public import HigherToposTheory.Chapter2.EquivalencePrismStages
 public import HigherToposTheory.Chapter3.CartesianCylinderEndpoint
 public import HigherToposTheory.Chapter2.CartesianMappingFibers
 public import HigherToposTheory.Chapter3.SliceInverseCylinderColimits
+public import HigherToposTheory.Chapter3.CartesianInverseSkeleton
 public import HigherToposTheory.Chapter2.HomotopyCartesianSquares
 public import HigherToposTheory.Chapter2.Bifibrations
 public import HigherToposTheory.Chapter2.BifibrationBaseChangeEquivalence
@@ -265,10 +269,12 @@ public import HigherToposTheory.Chapter2.CartesianCriterionCounterexample
 public import HigherToposTheory.Chapter2.MinimalInnerFibrations
 public import HigherToposTheory.Chapter2.MinimalBoundaryUniqueness
 public import HigherToposTheory.Chapter2.EquivalenceCylinderBoundaryReduction
+public import HigherToposTheory.Chapter2.SkeletalCellGluing
 public import HigherToposTheory.Chapter2.MinimalModels
 public import HigherToposTheory.Chapter2.NCategories
 public import HigherToposTheory.Chapter2.NCategoryMappingBoundaries
 public import HigherToposTheory.Chapter2.NCategoryNoninvariance
+public import HigherToposTheory.Chapter2.ExtendibleSkeletalDiagrams
 public import HigherToposTheory.Chapter4.Cofinality
 public import HigherToposTheory.Chapter4.CofinalComposition
 public import HigherToposTheory.Chapter4.SectionSpaceGluing
@@ -278,6 +284,7 @@ public import HigherToposTheory.Chapter4.CofinalUndercategories
 public import HigherToposTheory.Chapter2.RightMappingSpaceFibrations
 public import HigherToposTheory.Chapter2.LowKanTruncation
 public import HigherToposTheory.Chapter2.NCategoryCharacterizations
+public import HigherToposTheory.Chapter2.NonpositiveCategoryReflection
 public import HigherToposTheory.Chapter2.TruncatedKanComplexes
 public import HigherToposTheory.Chapter2.TruncatedKanCubeExtensions
 public import HigherToposTheory.Chapter2.TruncatedKanSimplexExtensions
@@ -327,6 +334,7 @@ public import HigherToposTheory.Chapter3.SharpMappingRightFibration
 public import HigherToposTheory.Chapter5.Presheaves
 public import HigherToposTheory.Chapter3.MarkedOppositeFamily
 public import HigherToposTheory.Chapter3.CartesianInverseComparisonTriangles
+public import HigherToposTheory.Chapter3.CartesianInversePreservation
 public import HigherToposTheory.Chapter3.MarkedOpposite
 public import HigherToposTheory.Chapter3.CartesianCategoricalFibrations
 public import HigherToposTheory.Chapter3.MarkedTriangleRestrictions
@@ -337,6 +345,7 @@ public import HigherToposTheory.Chapter3.MarkedAnodyneOvercategories
 public import HigherToposTheory.Chapter3.CartesianExponentials
 public import HigherToposTheory.Chapter3.CartesianReplacementPrism
 public import HigherToposTheory.Chapter3.CartesianBoundaryInverseExtension
+public import HigherToposTheory.Chapter3.CartesianInverseSimplexTests
 public import HigherToposTheory.Chapter3.MarkedMappingSpaces
 public import HigherToposTheory.Chapter3.SharpRightAnodyne
 public import HigherToposTheory.Chapter3.MarkingEquivalenceEdges

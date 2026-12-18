@@ -1,5 +1,6 @@
 module
 
+public import HigherToposTheory.Chapter2.CartesianEdges
 public import LeanFormalizations.Quasicategories.SimplicialPullbackComparisonGluing
 import LeanFormalizations.Quasicategories.SimplicialDependentProduct
 import Mathlib.CategoryTheory.Monoidal.Closed.Braided
@@ -55,6 +56,48 @@ private theorem endpoint_naturality {A B : SSet.{u}} (k : A ⟶ B) (j : J _⦋0�
 private theorem pullback_map_snd {Z : SSet.{u}} (t : Z ⟶ S) {A B : Over S} (k : A ⟶ B) :
     ((Over.pullback t).map k).left ≫ pullback.snd B.hom t = pullback.snd A.hom t :=
   pullback.lift_snd _ _ _
+
+variable {f : X ⟶ Y} {hf : f ≫ q = p} {a b : J _⦋0⦌} {T U V : Over S}
+
+@[ext]
+theorem ext {d₁ d₂ : SliceLeftInverseCylinder f hf a b T}
+    (hInverse : d₁.inverse = d₂.inverse) (hCylinder : d₁.cylinder = d₂.cylinder) :
+    d₁ = d₂ := by
+  cases d₁
+  cases d₂
+  cases hInverse
+  cases hCylinder
+  rfl
+
+/-- Restrict the two actual maps along a morphism of base tests. -/
+noncomputable def restrict (d : SliceLeftInverseCylinder f hf a b U) (k : T ⟶ U) :
+    SliceLeftInverseCylinder f hf a b T := by
+  let m : pullback T.hom p ⟶ pullback U.hom p := ((Over.pullback p).map k).left
+  let n : pullback T.hom q ⟶ pullback U.hom q := ((Over.pullback q).map k).left
+  let η := simplicialPullbackComparisonNatTrans f hf
+  have hm : m ≫ pullback.snd U.hom p = pullback.snd T.hom p := pullback.lift_snd _ _ _
+  have hn : n ≫ pullback.snd U.hom q = pullback.snd T.hom q := pullback.lift_snd _ _ _
+  have hEndpoint (j : J _⦋0⦌) :
+      m ≫ lift (𝟙 (pullback U.hom p)) (SSet.const j) =
+        lift (𝟙 (pullback T.hom p)) (SSet.const j) ≫ (m ▷ J) := by
+    apply CartesianMonoidalCategory.hom_ext <;> simp [SSet.comp_const]
+  refine ⟨n ≫ d.inverse, (m ▷ J) ≫ d.cylinder, ?_, ?_, ?_, ?_⟩
+  · rw [Category.assoc, d.inverse_over, ← Category.assoc, hn]
+  · rw [Category.assoc, d.cylinder_over, CartesianMonoidalCategory.whiskerRight_fst_assoc,
+      ← Category.assoc m, hm]
+  · have hNat : m ≫ η.app U = η.app T ≫ n := η.naturality k
+    rw [← Category.assoc, ← hEndpoint a, Category.assoc, d.start,
+      ← Category.assoc, hNat, Category.assoc]
+  · rw [← Category.assoc, ← hEndpoint b, Category.assoc, d.finish, hm]
+
+@[simp]
+theorem restrict_id (d : SliceLeftInverseCylinder f hf a b T) :
+    d.restrict (𝟙 T) = d := by
+  apply ext <;> simp [restrict]
+
+theorem restrict_comp (d : SliceLeftInverseCylinder f hf a b V) (k : T ⟶ U) (l : U ⟶ V) :
+    d.restrict (k ≫ l) = (d.restrict l).restrict k := by
+  apply ext <;> simp [restrict, Category.assoc]
 
 /-- Compatible left inverses and their cylinders descend along a colimit of
 base tests, with strict restriction equations for each cocone leg. -/
@@ -122,6 +165,60 @@ theorem exists_of_isColimit {I : Type v} [Category.{w} I]
       F.map (c.ι.app i) ≫ pullback.snd c.pt.hom p
     rw [← Category.assoc, endpoint_naturality, Category.assoc, hH i]
     exact (data i).finish.trans (hSnd i).symm
+
+/-- The inverse and cylinder on the identity base test give actual maps on the
+original total spaces by the canonical sections of the pullback projections.
+The original endpoint equations and the Cartesian condition survive, as needed
+in HTT Proposition 3.1.3.5. -/
+theorem exists_cartesianCylinder_of_identityTest {f : X ⟶ Y} {hf : f ≫ q = p}
+    {a b : J _⦋0⦌} (e : (Δ[1] : SSet.{u}) ⟶ J)
+    (d : SliceLeftInverseCylinder f hf a b (Over.mk (𝟙 S)))
+    (hCart : ∀ x : (pullback (𝟙 S) p) _⦋0⦌,
+      IsCartesianEdge p (lift (SSet.const x) e ≫ d.cylinder)) :
+    ∃ (r : Y ⟶ X) (H : X ⊗ J ⟶ X),
+      r = pullback.lift q (𝟙 Y) (by simp) ≫ d.inverse ∧
+      H = (pullback.lift p (𝟙 X) (by simp) ▷ J) ≫ d.cylinder ∧
+      r ≫ p = q ∧ H ≫ p = fst _ _ ≫ p ∧
+      lift (𝟙 X) (SSet.const a) ≫ H = f ≫ r ∧
+      lift (𝟙 X) (SSet.const b) ≫ H = 𝟙 X ∧
+      ∀ x : X _⦋0⦌, IsCartesianEdge p (lift (SSet.const x) e ≫ H) := by
+  let sP : X ⟶ pullback (𝟙 S) p := pullback.lift p (𝟙 X) (by simp)
+  let sQ : Y ⟶ pullback (𝟙 S) q := pullback.lift q (𝟙 Y) (by simp)
+  let T := Over.mk (𝟙 S)
+  let cmp : pullback (𝟙 S) p ⟶ pullback (𝟙 S) q :=
+    (simplicialPullbackComparisonNatTrans f hf).app T
+  have hPFst : sP ≫ pullback.fst (𝟙 S) p = p := pullback.lift_fst _ _ _
+  have hPSnd : sP ≫ pullback.snd (𝟙 S) p = 𝟙 X := pullback.lift_snd _ _ _
+  have hQFst : sQ ≫ pullback.fst (𝟙 S) q = q := pullback.lift_fst _ _ _
+  have hQSnd : sQ ≫ pullback.snd (𝟙 S) q = 𝟙 Y := pullback.lift_snd _ _ _
+  have hComp : sP ≫ cmp = f ≫ sQ := by
+    have hFst : cmp ≫ pullback.fst (𝟙 S) q = pullback.fst (𝟙 S) p :=
+      simplicialPullbackComparisonNatTrans_app_fst f hf T
+    have hSnd : cmp ≫ pullback.snd (𝟙 S) q = pullback.snd (𝟙 S) p ≫ f :=
+      simplicialPullbackComparisonNatTrans_app_snd f hf T
+    apply pullback.hom_ext
+    · rw [Category.assoc, hFst, hPFst, Category.assoc, hQFst, hf]
+    · rw [Category.assoc, hSnd, ← Category.assoc sP, hPSnd, Category.id_comp,
+        Category.assoc, hQSnd, Category.comp_id]
+  have hInverse : d.inverse ≫ p = pullback.snd (𝟙 S) q ≫ q := d.inverse_over
+  have hCylinder : d.cylinder ≫ p = fst _ _ ≫ pullback.snd (𝟙 S) p ≫ p := d.cylinder_over
+  have hStart : lift (𝟙 (pullback (𝟙 S) p)) (SSet.const a) ≫ d.cylinder = cmp ≫ d.inverse :=
+    d.start
+  have hFinish : lift (𝟙 (pullback (𝟙 S) p)) (SSet.const b) ≫ d.cylinder = pullback.snd (𝟙 S) p :=
+    d.finish
+  refine ⟨sQ ≫ d.inverse, (sP ▷ J) ≫ d.cylinder, rfl, rfl, ?_, ?_, ?_, ?_, ?_⟩
+  · rw [Category.assoc, hInverse, ← Category.assoc, hQSnd, Category.id_comp]
+  · rw [Category.assoc, hCylinder, CartesianMonoidalCategory.whiskerRight_fst_assoc,
+      ← Category.assoc sP, hPSnd, Category.id_comp]
+  · rw [← Category.assoc, ← endpoint_naturality, Category.assoc, hStart, ← Category.assoc,
+      hComp, Category.assoc]
+  · rw [← Category.assoc, ← endpoint_naturality, Category.assoc, hFinish, hPSnd]
+  · intro x
+    have h : lift (SSet.const x) e ≫ (sP ▷ J) =
+        lift (SSet.const (sP.app (Opposite.op ⦋0⦌) x)) e := by
+      apply CartesianMonoidalCategory.hom_ext <;> simp [SSet.const_comp]
+    rw [← Category.assoc, h]
+    exact hCart _
 
 end SliceLeftInverseCylinder
 end HigherToposTheory
