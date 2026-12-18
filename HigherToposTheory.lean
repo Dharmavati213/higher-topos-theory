@@ -240,6 +240,7 @@ public import HigherToposTheory.Chapter3.MarkedMappingComposition
 public import HigherToposTheory.Chapter3.MarkedCofibrationGenerators
 public import HigherToposTheory.Chapter3.CartesianTrivialFibrations
 public import HigherToposTheory.Chapter3.MarkedPushoutProducts
+public import HigherToposTheory.Chapter3.MarkedInducedPrism
 public import HigherToposTheory.Chapter2.LocallyCartesianConsequences
 public import HigherToposTheory.Chapter2.ProductSimplexTests
 public import HigherToposTheory.Chapter2.CartesianCriterionCounterexample
