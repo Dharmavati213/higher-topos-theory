@@ -468,13 +468,10 @@ theorem flatMapOverEquiv_comp_precomp {X X' : MarkedSSetOver S} (f : X ⟶ X')
   rw [markedMapOverEquiv_comp_precomp, Category.assoc,
     ← BraidedCategory.braiding_inv_naturality_right_assoc]
 
-/-- If `f : X ⟶ X'` over `S` is marked anodyne and `Y ⟶ S♯` lifts against every marked anodyne
-map, then precomposition with `f` lifts against every cofibration `g`: a lifting problem of `g`
-against it is one of the pushout-product of `f` and `g` against `Y ⟶ S♯`, and that pushout-product
-is marked anodyne (Proposition 3.1.2.3). -/
-theorem hasLiftingProperty_markedMapOverPrecomp {X X' : MarkedSSetOver S} (f : X ⟶ X')
-    (hf : markedAnodyne f.left) {Y : MarkedSSetOver S} (hY : markedAnodyne.rlp Y.hom)
-    {A B : MarkedSSet.{u}} (g : A ⟶ B) (hg : cofibrations g) :
+private theorem hasLiftingProperty_markedMapOverPrecomp_of_pushoutProduct
+    {X X' : MarkedSSetOver S} (f : X ⟶ X') {Y : MarkedSSetOver S}
+    (hY : markedAnodyne.rlp Y.hom) {A B : MarkedSSet.{u}} (g : A ⟶ B)
+    (hfg : markedAnodyne (Arrow.mk f.left □ Arrow.mk g).hom) :
     HasLiftingProperty g (markedMapOverPrecomp f Y) := by
   refine ⟨fun {t b} sq ↦ ?_⟩
   let P := Functor.PushoutObjObj.ofHasPushout (curriedTensor MarkedSSet.{u}) f.left g
@@ -489,7 +486,7 @@ theorem hasLiftingProperty_markedMapOverPrecomp {X X' : MarkedSSetOver S} (f : X
     · rw [P.isPushout.inr_desc_assoc, β.2, P.inr_ι_assoc]
       change _ = f.left ▷ B ≫ _
       rw [whiskerRight_fst_assoc, Over.w f]
-  have := hY _ (markedAnodyne_pushoutObjObj_ι hf hg P)
+  have := hY _ ((markedAnodyne_pushoutProduct_iff P).1 hfg)
   refine ⟨⟨⟨(markedMapOverEquiv X' Y B).symm ⟨sq'.lift, sq'.fac_right⟩, ?_, ?_⟩⟩⟩
   · apply (markedMapOverEquiv X' Y A).injective
     apply Subtype.ext
@@ -503,6 +500,28 @@ theorem hasLiftingProperty_markedMapOverPrecomp {X X' : MarkedSSetOver S} (f : X
     dsimp only
     rw [show f.left ▷ B = P.inr ≫ P.ι from P.inr_ι.symm, Category.assoc, sq'.fac_left,
       P.isPushout.inr_desc]
+
+/-- If `f : X ⟶ X'` over `S` is marked anodyne and `Y ⟶ S♯` lifts against every marked anodyne
+map, then precomposition with `f` lifts against every cofibration `g`: a lifting problem of `g`
+against it is one of the pushout-product of `f` and `g` against `Y ⟶ S♯`, and that pushout-product
+is marked anodyne (Proposition 3.1.2.3). -/
+theorem hasLiftingProperty_markedMapOverPrecomp {X X' : MarkedSSetOver S} (f : X ⟶ X')
+    (hf : markedAnodyne f.left) {Y : MarkedSSetOver S} (hY : markedAnodyne.rlp Y.hom)
+    {A B : MarkedSSet.{u}} (g : A ⟶ B) (hg : cofibrations g) :
+    HasLiftingProperty g (markedMapOverPrecomp f Y) :=
+  hasLiftingProperty_markedMapOverPrecomp_of_pushoutProduct f hY g
+    (markedAnodyne_pushoutProduct hf hg)
+
+/-- If `f` is a cofibration over `S` and the marked target lifts against every marked anodyne
+map over `S♯`, then precomposition with `f` lifts against every marked anodyne map.
+This is the marked lifting comparison used in
+[HTT Lemma 3.1.3.6](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=175)
+(April 9, 2017, printed p. 157). -/
+theorem rlp_markedAnodyne_markedMapOverPrecomp {X X' : MarkedSSetOver S} (f : X ⟶ X')
+    (hf : cofibrations f.left) {Y : MarkedSSetOver S} (hY : markedAnodyne.rlp Y.hom) :
+    markedAnodyne.rlp (markedMapOverPrecomp f Y) :=
+  fun _ _ g hg ↦ hasLiftingProperty_markedMapOverPrecomp_of_pushoutProduct f hY g
+    (markedAnodyne_pushoutProduct_comm.2 (markedAnodyne_pushoutProduct hg hf))
 
 /-- If `f : X ⟶ X'` over `S` is marked anodyne and `Y ⟶ S♯` lifts against every marked anodyne
 map, then `Map♭_S(X', Y) ⟶ Map♭_S(X, Y)` is a trivial Kan fibration. -/

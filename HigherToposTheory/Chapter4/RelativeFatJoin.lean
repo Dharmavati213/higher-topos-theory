@@ -9,7 +9,7 @@ construction in HigherToposTheory/Chapter4/FatJoin.lean.
 module
 
 public import HigherToposTheory.Chapter4.FatJoin
-import Mathlib.CategoryTheory.Adhesive.Basic
+import HigherToposTheory.Chapter2.SimplicialSliceBaseChange
 import Mathlib.CategoryTheory.Comma.Over.Pullback
 
 /-!
@@ -33,6 +33,8 @@ namespace HigherToposTheory
 noncomputable section
 
 namespace RelativeFatJoin
+
+open SimplicialSliceBaseChange (pullbackTensorIso isPushout_pullback_map_of_mono)
 
 variable {S : SSet.{u}} (X Y : Over S)
 
@@ -309,52 +311,12 @@ def pairsBaseChangeIso :
     · apply pullback.hom_ext <;> simp [pairsComparison, first, second]
     · simp [pairsComparison, first, second]
 
-private def pullbackTensorIso {P : SSet.{u}} (p : P ⟶ S) (I : SSet.{u}) :
-    pullback p g ⊗ I ≅ pullback (fst P I ≫ p) g where
-  hom := pullback.lift
-    (pullback.fst p g ▷ I) (fst _ _ ≫ pullback.snd p g)
-    (by rw [← Category.assoc, CartesianMonoidalCategory.whiskerRight_fst,
-      Category.assoc, Category.assoc, pullback.condition (f := p) (g := g)])
-  inv := lift (pullback.lift (pullback.fst _ _ ≫ fst P I) (pullback.snd _ _)
-    (by simpa [Category.assoc] using pullback.condition (f := fst P I ≫ p) (g := g)))
-      (pullback.fst _ _ ≫ snd P I)
-  hom_inv_id := by
-    apply CartesianMonoidalCategory.hom_ext
-    · apply pullback.hom_ext <;> simp
-    · simp
-  inv_hom_id := by
-    apply pullback.hom_ext
-    · apply CartesianMonoidalCategory.hom_ext <;> simp
-    · simp
-
 /-- Pullback commutes with the cylinder on the relative pairs. -/
 def cylinderBaseChangeIso :
     cylinder ((Over.pullback g).obj X) ((Over.pullback g).obj Y) ≅
       ((Over.pullback g).obj (cylinderOver X Y)).left :=
   whiskerRightIso (pairsBaseChangeIso X Y g) Δ[1] ≪≫
     pullbackTensorIso g (first X Y ≫ X.hom) Δ[1]
-
-private theorem baseChangeMap_pullback {A B : Over S} (f : A ⟶ B) :
-    IsPullback ((Over.pullback g).map f).left (pullback.fst A.hom g) (pullback.fst B.hom g) f.left := by
-  apply IsPullback.of_right (h₁₂ := pullback.snd B.hom g) (v₁₃ := g) (h₂₂ := B.hom)
-  · simpa only [Over.pullback_map_left, pullback.lift_snd, Over.w] using
-      (IsPullback.of_hasPullback A.hom g).flip
-  · simp only [Over.pullback_map_left, pullback.lift_fst]
-  · exact (IsPullback.of_hasPullback B.hom g).flip
-
-private theorem baseChangePushout {A B C D : Over S} {f : A ⟶ B} {k : A ⟶ C}
-    {l : B ⟶ D} {r : C ⟶ D} [Mono f.left] (h : IsPushout f.left k.left l.left r.left) :
-    IsPushout ((Over.pullback g).map f).left ((Over.pullback g).map k).left
-      ((Over.pullback g).map l).left ((Over.pullback g).map r).left := by
-  have hf := baseChangeMap_pullback g f
-  have hk := baseChangeMap_pullback g k
-  have hl := baseChangeMap_pullback g l
-  have hr := baseChangeMap_pullback g r
-  have eq : f ≫ l = k ≫ r := Over.OverMorphism.ext h.w
-  have top : CommSq ((Over.pullback g).map f).left ((Over.pullback g).map k).left
-      ((Over.pullback g).map l).left ((Over.pullback g).map r).left :=
-    ⟨by rw [← Over.comp_left, ← Over.comp_left, ← Functor.map_comp, ← Functor.map_comp, eq]⟩
-  exact (Adhesive.van_kampen h _ _ _ _ _ _ _ _ hf hk hl.toCommSq hr.toCommSq top).2 ⟨hl, hr⟩
 
 private def firstOver : pairsOver X Y ⟶ X := Over.homMk (first X Y) rfl
 
@@ -471,7 +433,7 @@ private theorem lowerBaseChangePushout :
     change Mono (SSet.ι₀ : pairs X Y ⟶ cylinder X Y)
     let : Mono (𝟙 (pairs X Y)) := inferInstance
     exact mono_of_mono_fac (SSet.ι₀_fst (pairs X Y))
-  have h := baseChangePushout (g := g) (f := zeroOver X Y) (k := firstOver X Y)
+  have h := isPushout_pullback_map_of_mono (g := g) (f := zeroOver X Y) (k := firstOver X Y)
     (l := lowerCylOver X Y) (r := lowerInlOver X Y)
     (IsPushout.of_hasPushout (zeroOver X Y).left (firstOver X Y).left)
   exact h.of_iso' (pairsBaseChangeIso X Y g) (cylinderBaseChangeIso X Y g) (.refl _) (.refl _)
@@ -508,7 +470,7 @@ private theorem carrierBaseChangePushout :
       ((lowerBaseChangeIso X Y g).hom ≫ ((Over.pullback g).map (lowerIntoJoinOver X Y)).left)
       ((Over.pullback g).map (inrOver X Y)).left := by
   let : Mono (upperEndOver X Y).left := mono_upperEnd X Y
-  have h := baseChangePushout (g := g) (f := upperEndOver X Y) (k := secondOver X Y)
+  have h := isPushout_pullback_map_of_mono (g := g) (f := upperEndOver X Y) (k := secondOver X Y)
     (l := lowerIntoJoinOver X Y) (r := inrOver X Y)
     (IsPushout.of_hasPushout (upperEndOver X Y).left (secondOver X Y).left)
   exact h.of_iso' (pairsBaseChangeIso X Y g) (lowerBaseChangeIso X Y g) (.refl _) (.refl _)

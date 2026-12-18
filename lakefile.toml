@@ -5,7 +5,7 @@ fixedToolchain = true
 [[require]]
 name = "lean-formalizations"
 git = "https://github.com/higher-category-formalization/lean-formalizations.git"
-rev = "a12f0e914e482be8ea74399f5ca5cc02ed7850eb"
+rev = "add9228c0df77a23adcc9653d123929c556bdde1"
 
 # Lake resolves locked transitive dependencies from later requirements first.
 [[require]]
