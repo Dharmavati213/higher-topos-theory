@@ -393,8 +393,8 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 3.3.1.4,Corollary,3.3.1,224,206,planned,,
 3.3.1.5,Proposition,3.3.1,225,207,planned,,
 3.3.1.6,Corollary,3.3.1,226,208,planned,,
-3.3.1.7,Proposition,3.3.1,227,209,planned,,
-3.3.1.8,Proposition,3.3.1,228,210,planned,,
+3.3.1.7,Proposition,3.3.1,227,209,planned,HigherToposTheory.IsCartesianFibration.hasLiftingProperty_coherentSource_cartesianEdgeSubcomplex | HigherToposTheory.IsCartesianFibration.quasicategoryIsofibrations | HigherToposTheory.IsCartesianFibration.categoricalFibrations,"A Cartesian fibration over any simplicial set lifts coherent isomorphisms through its Cartesian-edge right subfibration. Over a quasicategory this gives the stated categorical fibration. The arbitrary-base categorical lifting claim remains planned."
+3.3.1.8,Proposition,3.3.1,228,210,planned,HigherToposTheory.isCartesianFibration_iff_categoricalFibrations_of_kanComplex,"Clauses (1) and (3) are equivalent. The core of a categorical fibration over a Kan base is a Kan fibration over the equivalence core of the base. Its lifts at prescribed target vertices are equivalences and hence Cartesian. The coCartesian clause remains planned."
 3.3.2.1,Remark,3.3.2,229,211,planned,,
 3.3.2.2,Definition,3.3.2,229,211,planned,,
 3.3.2.3,Remark,3.3.2,229,211,planned,,
