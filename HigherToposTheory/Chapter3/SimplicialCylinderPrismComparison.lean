@@ -53,6 +53,19 @@ private theorem terminalFactor_hom_time (B : SSet.{u}) :
       SSet.const (stdSimplex.obj₀Equiv.symm 1)
     rw [hv, Category.assoc, hδ, stdSimplex.δ_zero_eq_const, SSet.comp_const]
 
+/-- The time-one map of a cylinder is its restriction along the terminal face,
+identified with the parameter by the first projection. -/
+theorem timeOne_eq_iff_terminalFace {B X : SSet.{u}} {H : B ⊗ Δ[1] ⟶ X} {t : B ⟶ X} :
+    SSet.ι₁ ≫ H = t ↔ (B ◁ terminalEndpoint.ι) ≫ H = fst _ _ ≫ t := by
+  constructor
+  · intro h
+    apply (cancel_epi (terminalFactor B).hom).1
+    rw [← Category.assoc, terminalFactor_hom_time, h, ← Category.assoc]
+    exact ((terminalFactor B).hom_inv_id_assoc t).symm
+  · intro h
+    rw [← terminalFactor_hom_time B, Category.assoc, h, ← Category.assoc]
+    exact (terminalFactor B).hom_inv_id_assoc t
+
 /-- The full time-one face in the actual union of that face and the side cylinder. -/
 noncomputable def terminalIn {B : SSet.{u}} (A : B.Subcomplex) :
     B ⟶ (A.unionProd terminalEndpoint : SSet.{u}) :=
