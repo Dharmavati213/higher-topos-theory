@@ -300,6 +300,7 @@ public import HigherToposTheory.Chapter3.MarkingEquivalenceEdges
 public import HigherToposTheory.Chapter3.CartesianEquivalences
 public import HigherToposTheory.Chapter3.MarkedMappingCoreCriterion
 public import HigherToposTheory.Chapter3.FiniteEquivalenceDetector
+public import HigherToposTheory.Chapter3.CartesianFiberwiseCounterexample
 public import HigherToposTheory.Chapter4.CategoricalEquivalenceApplications
 public import HigherToposTheory.Chapter4.CategoricalEquivalenceConverse
 public import HigherToposTheory.Chapter2.JoyalFibrancy
