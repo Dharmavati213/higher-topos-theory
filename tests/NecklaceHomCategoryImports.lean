@@ -70,8 +70,6 @@ example (T T' : NecklaceShape.{u}) {n : SimplexCategoryᵒᵖ}
             (wedgeInl_app_tgt T T').symm (wedgeInr_app_tgt T T')).app n q) :=
   rfl
 
-/-! ### Composition of necklace homs and the laws -/
-
 /-! ### The simplicial category -/
 
 example : SmallSimplicialCategory.{u} :=

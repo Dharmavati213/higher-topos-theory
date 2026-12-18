@@ -40,8 +40,6 @@ example (Z : MarkedSSet.{u}) (e : (Δ[1] : SSet.{u}) ⟶ Z.obj) (he : e ∈ Z.ma
     (sharpEdge e he).hom = e :=
   rfl
 
-/-! ### Two-variable weak saturation -/
-
 /-! ### The cofibrations -/
 
 example : List Lean.Name := [``weakSaturation_flatBoundaryGenerators_flat_map]

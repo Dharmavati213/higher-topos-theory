@@ -59,8 +59,6 @@ example (X : FlaggedOver P r (yonedaEquiv z)) :
 example : (FlaggedOver.toComparisonFiber P r z).IsEquivalence :=
   inferInstance
 
-/-! ### Connectedness -/
-
 end Fibre
 
 /-! ### The flanked part -/

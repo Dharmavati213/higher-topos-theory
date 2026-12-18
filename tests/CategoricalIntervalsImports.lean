@@ -14,8 +14,6 @@ universe u
 
 namespace CategoricalIntervalsImportTests
 
-/-! ### The predicate and its two conditions -/
-
 /-! ### Invariance -/
 
 -- This combines the replacement step of HHR Lemma 6.14 with the Theorem A input of HHR
@@ -36,8 +34,6 @@ example {K : SSet.{u}} {N : ℕ} {f : K ⟶ Δ[N]} (hf : innerAnodyneExtensions 
     (hb : f.app (op ⦋0⦌) b = stdSimplex.obj₀Equiv.symm (Fin.last N)) :
     IsCategoricalInterval K a b :=
   IsCategoricalInterval.of_innerAnodyneExtensions_stdSimplex hf (Fin.zero_le _) ha hb
-
-/-! ### Right mapping spaces with prescribed endpoints -/
 
 end CategoricalIntervalsImportTests
 

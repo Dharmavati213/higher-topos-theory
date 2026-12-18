@@ -56,10 +56,6 @@ example {X S : SSet.{u}} (q : X ⟶ S) (hq : IsLeftFibration q) {x y : S _⦋0�
     ((leftFibrationTransport_map_homMk_eq_classOf q hq e P hP h₀ b hb).symm.trans
       (leftFibrationTransport_map_homMk_eq_classOf q hq e P' hP' h₀' b' hb'))
 
-/-! ### Proposition 2.1.3.1 -/
-
-/-! ### Lemma 2.1.3.2 -/
-
 /-! ### Remark 2.1.3.5 -/
 
 -- Lemma 2.1.3.3 recovered from Proposition 2.1.3.1.

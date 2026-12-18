@@ -22,8 +22,6 @@ universe u
 namespace FlankedNecklacesImportTests
 noncomputable section
 
-/-! ### Necklaces with prescribed joints -/
-
 /-! ### Sub-necklaces -/
 
 example (T : NecklaceShape.{u}) :

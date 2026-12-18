@@ -17,8 +17,6 @@ universe u
 
 namespace LeftFibrationContractibleFibersImportTests
 
-/-! ### First sentence: Lemma 2.1.3.4 from Proposition 2.1.3.1 -/
-
 /-! ### Second sentence: Lemma 2.1.3.3 from Proposition 2.1.3.1 -/
 
 example {X S : SSet.{u}} [S.KanComplex] (p : X ⟶ S) (hp : IsLeftFibration p) : Fibration p :=

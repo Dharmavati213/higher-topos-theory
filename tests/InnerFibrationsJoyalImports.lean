@@ -15,8 +15,6 @@ universe u v
 
 namespace InnerFibrationsJoyalImportTests
 
-/-! ### Proposition 2.3.1.5 -/
-
 /-! ### Proposition 2.3.2.1 -/
 
 -- The class `A₂` consists of the inclusions `(Δᵐ × Λ²₁) ∪ (∂Δᵐ × Δ²) ⊆ Δᵐ × Δ²`.
@@ -45,10 +43,6 @@ example {X Y : SSet.{u}} (p : X ⟶ Y) :
 -- The restriction is a map `Fun(Δ², C) ⟶ Fun(Λ²₁, C)`.
 example (C : SSet.{u}) : (ihom Δ[2]).obj C ⟶ (ihom (Λ[2, 1] : SSet.{u})).obj C :=
   (MonoidalClosed.pre (horn.{u} 2 1).ι).app C
-
-/-! ### Corollary 2.3.2.4 -/
-
-/-! ### Corollary 2.3.2.5 -/
 
 end InnerFibrationsJoyalImportTests
 

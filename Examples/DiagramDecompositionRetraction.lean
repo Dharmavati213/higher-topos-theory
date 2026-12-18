@@ -183,8 +183,4 @@ example :
         (σ (2 : Fin 5)).toOrderHom) (Nat.zero_lt_succ 5)) = _
   exact congrArg (CutSimplex.fromOperator demoGlobal.{u}.data) (PulledCut.unique _ p)
 
-/-- Apply the named canonical retraction to the concrete diagram. -/
-
-/-- Test the exact pre-existing Book suffix endpoint, not merely equivalence on vertices. -/
-
 end HigherToposTheory.DiagramDecompositionRetraction.Tests

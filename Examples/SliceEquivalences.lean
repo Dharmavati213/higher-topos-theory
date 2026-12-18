@@ -44,18 +44,18 @@ example :
     let p := (initial.to (Δ[0] : SSet.{0}))
     let q := coherentIso.sourceInclusion.{0}
     categoricalEquivalences
-      (simplicialOvercategoryChange (r := p ≫ q) p (𝟙 K) q (Category.id_comp _)) ∧
+      (simplicialOvercategoryChange (r := p ≫ q) p (𝟙 _) q (Category.id_comp _)) ∧
     categoricalEquivalences
-      (simplicialUndercategoryChange (r := p ≫ q) p (𝟙 K) q (Category.id_comp _)) :=
+      (simplicialUndercategoryChange (r := p ≫ q) p (𝟙 _) q (Category.id_comp _)) :=
   bothAtSource (initial.to (Δ[0] : SSet.{0}))
 
 example :
     let p := (stdSimplex.isTerminalObj₀.from (Λ[2, 1] : SSet.{0}))
     let q := coherentIso.sourceInclusion.{0}
     categoricalEquivalences
-      (simplicialOvercategoryChange (r := p ≫ q) p (𝟙 K) q (Category.id_comp _)) ∧
+      (simplicialOvercategoryChange (r := p ≫ q) p (𝟙 _) q (Category.id_comp _)) ∧
     categoricalEquivalences
-      (simplicialUndercategoryChange (r := p ≫ q) p (𝟙 K) q (Category.id_comp _)) :=
+      (simplicialUndercategoryChange (r := p ≫ q) p (𝟙 _) q (Category.id_comp _)) :=
   bothAtSource (stdSimplex.isTerminalObj₀.from (Λ[2, 1] : SSet.{0}))
 
 

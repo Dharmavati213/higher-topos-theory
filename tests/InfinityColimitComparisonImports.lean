@@ -20,17 +20,11 @@ universe u
 
 namespace InfinityColimitComparisonImportTests
 
-/-! ### Definition 1.2.13.4 -/
-
 /-! ### Remark 1.2.13.5 -/
 
 example (X : SSet.{u}) (x : X.HomotopyCategory) :
     hInitial X x ↔ SimplicialMap.IsHInitial (HomotopyCategory.objEquiv x) :=
   Iff.rfl
-
-/-! ### Remark 1.2.13.7 -/
-
-/-! ### Proposition 1.2.13.8 -/
 
 end InfinityColimitComparisonImportTests
 
