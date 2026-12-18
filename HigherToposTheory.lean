@@ -221,6 +221,7 @@ public import HigherToposTheory.Chapter2.BifibrationStrictFibers
 public import HigherToposTheory.Chapter2.BifibrationOpposite
 public import HigherToposTheory.Chapter2.ArrowBifibrations
 public import HigherToposTheory.Chapter2.CartesianFiberSequences
+public import HigherToposTheory.Chapter2.CartesianRightMappingSquare
 public import HigherToposTheory.Chapter2.CartesianBaseChangeEquivalence
 public import HigherToposTheory.Chapter2.CartesianFibrationEquivalence
 public import HigherToposTheory.Chapter2.CartesianInitialObjects
