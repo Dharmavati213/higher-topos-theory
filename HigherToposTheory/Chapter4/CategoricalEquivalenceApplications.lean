@@ -30,8 +30,8 @@ shared test. This module restates them with the printed notion (hub issue #1961)
   conclusion: a map over `S` that is marked anodyne is a Cartesian equivalence
   (`MarkedSSet.isCartesianEquivalence_of_markedAnodyne`). Cartesian equivalences are
   `MarkedSSet.IsCartesianEquivalence` of `HigherToposTheory.Chapter3.CartesianEquivalences`,
-  defined through condition (1) of Proposition 3.1.3.3. The equivalence of conditions (1) and (2)
-  of that proposition is not proved.
+  defined through condition (1) of Proposition 3.1.3.3. The equivalence of conditions (1) and (2) of that proposition is proved in
+  `HigherToposTheory.Chapter3.MarkedMappingCoreCriterion`.
 -/
 
 @[expose] public section
