@@ -1,0 +1,127 @@
+module
+
+public import LeanFormalizations.Quasicategories.SimplicialPullbackComparisonGluing
+import LeanFormalizations.Quasicategories.SimplicialDependentProduct
+import Mathlib.CategoryTheory.Monoidal.Closed.Braided
+
+/-!
+# Gluing inverse cylinders over base tests
+
+The inverse construction in
+[HTT Proposition 3.1.3.5, printed p. 156](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=174)
+glues compatible inverse maps and homotopies on the restrictions of a
+comparison to the base. The chosen pullbacks and their products with a
+fixed simplicial set preserve the colimit in the base test. This lets both
+maps descend with their exact endpoint identities.
+-/
+
+@[expose] public section
+
+open CategoryTheory Limits MonoidalCategory SSet
+open CartesianMonoidalCategory (fst lift)
+open LeanFormalizations.Quasicategories
+open scoped Simplicial
+
+universe u v w
+
+namespace HigherToposTheory
+
+variable {S X Y J : SSet.{u}} {p : X ⟶ S} {q : Y ⟶ S}
+
+/-- Ordinary left inverse data on the restriction of a comparison to a
+simplicial base test. The maps land in the original source over the base. -/
+structure SliceLeftInverseCylinder (f : X ⟶ Y) (hf : f ≫ q = p) (a b : J _⦋0⦌)
+    (T : Over S) where
+  /-- The inverse from the restricted target. -/
+  inverse : pullback T.hom q ⟶ X
+  /-- The homotopy on the restricted source. -/
+  cylinder : pullback T.hom p ⊗ J ⟶ X
+  /-- The inverse is over the original base. -/
+  inverse_over : inverse ≫ p = pullback.snd T.hom q ≫ q
+  /-- The cylinder is over the original base. -/
+  cylinder_over : cylinder ≫ p = fst _ _ ≫ pullback.snd T.hom p ≫ p
+  /-- The first endpoint is the composite with the actual pullback comparison. -/
+  start : lift (𝟙 _) (SSet.const a) ≫ cylinder =
+    (simplicialPullbackComparisonNatTrans f hf).app T ≫ inverse
+  /-- The last endpoint is the projection to the original source. -/
+  finish : lift (𝟙 _) (SSet.const b) ≫ cylinder = pullback.snd T.hom p
+
+namespace SliceLeftInverseCylinder
+
+private theorem endpoint_naturality {A B : SSet.{u}} (k : A ⟶ B) (j : J _⦋0⦌) :
+    k ≫ lift (𝟙 B) (SSet.const j) = lift (𝟙 A) (SSet.const j) ≫ (k ▷ J) := by
+  apply CartesianMonoidalCategory.hom_ext <;> simp [SSet.comp_const]
+
+private theorem pullback_map_snd {Z : SSet.{u}} (t : Z ⟶ S) {A B : Over S} (k : A ⟶ B) :
+    ((Over.pullback t).map k).left ≫ pullback.snd B.hom t = pullback.snd A.hom t :=
+  pullback.lift_snd _ _ _
+
+/-- Compatible left inverses and their cylinders descend along a colimit of
+base tests, with strict restriction equations for each cocone leg. -/
+theorem exists_of_isColimit {I : Type v} [Category.{w} I]
+    {D : I ⥤ Over S} {c : Cocone D} (hc : IsColimit c)
+    {f : X ⟶ Y} {hf : f ≫ q = p} {a b : J _⦋0⦌}
+    (data : ∀ i, SliceLeftInverseCylinder f hf a b (D.obj i))
+    (hInverse : ∀ ⦃i j⦄ (k : i ⟶ j),
+      ((Over.pullback q).map (D.map k)).left ≫ (data j).inverse = (data i).inverse)
+    (hCylinder : ∀ ⦃i j⦄ (k : i ⟶ j),
+      (((Over.pullback p).map (D.map k)).left ▷ J) ≫ (data j).cylinder = (data i).cylinder) :
+    ∃ glued : SliceLeftInverseCylinder f hf a b c.pt,
+      (∀ i, ((Over.pullback q).map (c.ι.app i)).left ≫ glued.inverse = (data i).inverse) ∧
+      (∀ i, (((Over.pullback p).map (c.ι.app i)).left ▷ J) ≫ glued.cylinder = (data i).cylinder) := by
+  let F := Over.pullback p ⋙ Over.forget X
+  let G := Over.pullback q ⋙ Over.forget Y
+  let η := simplicialPullbackComparisonNatTrans f hf
+  let : (Over.pullback p).IsLeftAdjoint := simplicialSlicePullback_isLeftAdjoint p
+  let : (Over.pullback q).IsLeftAdjoint := simplicialSlicePullback_isLeftAdjoint q
+  let hF := isColimitOfPreserves F hc
+  let hG := isColimitOfPreserves G hc
+  let hTensor := isColimitOfPreserves (F ⋙ tensorRight J) hc
+  let inverseCocone : Cocone (D ⋙ G) :=
+    ⟨X, { app i := (data i).inverse
+          naturality _ _ k := (hInverse k).trans (Category.comp_id _).symm }⟩
+  let cylinderCocone : Cocone (D ⋙ (F ⋙ tensorRight J)) :=
+    ⟨X, { app i := (data i).cylinder
+          naturality _ _ k := (hCylinder k).trans (Category.comp_id _).symm }⟩
+  let r := hG.desc inverseCocone
+  let H := hTensor.desc cylinderCocone
+  have hr (i : I) : G.map (c.ι.app i) ≫ r = (data i).inverse :=
+    hG.fac inverseCocone i
+  have hH (i : I) : (F.map (c.ι.app i) ▷ J) ≫ H = (data i).cylinder :=
+    hTensor.fac cylinderCocone i
+  have hSnd (i : I) :
+      F.map (c.ι.app i) ≫ pullback.snd c.pt.hom p = pullback.snd (D.obj i).hom p :=
+    pullback_map_snd p (c.ι.app i)
+  refine ⟨⟨r, H, ?_, ?_, ?_, ?_⟩, hr, hH⟩
+  · apply hG.hom_ext
+    intro i
+    change G.map (c.ι.app i) ≫ r ≫ p = G.map (c.ι.app i) ≫ pullback.snd c.pt.hom q ≫ q
+    rw [← Category.assoc, hr i, (data i).inverse_over]
+    exact ((Category.assoc _ _ _).symm.trans
+      (congrArg (· ≫ q) (pullback_map_snd q (c.ι.app i)))).symm
+  · apply hTensor.hom_ext
+    intro i
+    change (F.map (c.ι.app i) ▷ J) ≫ H ≫ p =
+      (F.map (c.ι.app i) ▷ J) ≫ fst _ _ ≫ pullback.snd c.pt.hom p ≫ p
+    rw [← Category.assoc, hH i, (data i).cylinder_over,
+      CartesianMonoidalCategory.whiskerRight_fst_assoc]
+    rw [← Category.assoc (F.map (c.ι.app i)) (pullback.snd c.pt.hom p), hSnd i]
+    rfl
+  · apply hF.hom_ext
+    intro i
+    change F.map (c.ι.app i) ≫ lift (𝟙 _) (SSet.const a) ≫ H =
+      F.map (c.ι.app i) ≫ η.app c.pt ≫ r
+    rw [← Category.assoc, endpoint_naturality, Category.assoc, hH i]
+    refine (data i).start.trans ?_
+    have hNaturality : F.map (c.ι.app i) ≫ η.app c.pt = η.app (D.obj i) ≫ G.map (c.ι.app i) :=
+      η.naturality (c.ι.app i)
+    rw [← Category.assoc, hNaturality, Category.assoc, hr i]
+  · apply hF.hom_ext
+    intro i
+    change F.map (c.ι.app i) ≫ lift (𝟙 _) (SSet.const b) ≫ H =
+      F.map (c.ι.app i) ≫ pullback.snd c.pt.hom p
+    rw [← Category.assoc, endpoint_naturality, Category.assoc, hH i]
+    exact (data i).finish.trans (hSnd i).symm
+
+end SliceLeftInverseCylinder
+end HigherToposTheory
