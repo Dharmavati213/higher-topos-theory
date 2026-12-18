@@ -320,6 +320,7 @@ public import HigherToposTheory.Chapter3.MarkedOpposite
 public import HigherToposTheory.Chapter3.CartesianCategoricalFibrations
 public import HigherToposTheory.Chapter3.MarkedTriangleRestrictions
 public import HigherToposTheory.Chapter3.MarkedStrongHomotopy
+public import HigherToposTheory.Chapter3.CartesianStrongInverse
 public import HigherToposTheory.Chapter3.MarkedFinalFiberExtension
 public import HigherToposTheory.Chapter3.MarkedAnodyneOvercategories
 public import HigherToposTheory.Chapter3.CartesianExponentials
