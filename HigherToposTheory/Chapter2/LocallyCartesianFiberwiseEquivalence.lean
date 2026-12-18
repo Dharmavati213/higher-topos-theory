@@ -1,6 +1,6 @@
 module
 
-public import HigherToposTheory.Chapter2.LocallyCartesianFibrations
+public import HigherToposTheory.Chapter2.LocallyCartesianConsequences
 public import HigherToposTheory.Chapter1.GeometricEnrichedComparison
 
 import HigherToposTheory.Chapter2.LocallyCartesianCriterion
@@ -443,20 +443,401 @@ private theorem isCartesianEdge_pullbackLift {X S : SSet.{u}} (p : X ⟶ S)
   apply (isLocallyCartesianEdge_iff_of_isPullback (IsPullback.of_hasPullback p β) η).2
   rwa [show η ≫ pullback.fst p β = e from pullback.lift_fst _ _ _]
 
+private noncomputable def fiberOverEdge {X S : SSet.{u}} (p : X ⟶ S) (β : (Δ[1] : SSet.{u}) ⟶ S)
+    (i : (Δ[0] : SSet.{u}) ⟶ (Δ[1] : SSet.{u})) {z : (Δ[0] : SSet.{u}) ⟶ S} (hz : i ≫ β = z) :
+    pullback p z ⟶ pullback p β :=
+  pullback.lift (pullback.fst p z) (pullback.snd p z ≫ i)
+    (by rw [Category.assoc, hz, pullback.condition])
+
 private theorem isPullback_fiberOverEdge {X S : SSet.{u}} (p : X ⟶ S)
     (β : (Δ[1] : SSet.{u}) ⟶ S) (i : (Δ[0] : SSet.{u}) ⟶ (Δ[1] : SSet.{u}))
     (z : (Δ[0] : SSet.{u}) ⟶ S) (hz : i ≫ β = z) :
-    IsPullback
-      (pullback.lift (pullback.fst p z) (pullback.snd p z ≫ i)
-        (by rw [Category.assoc, hz, pullback.condition]))
-      (pullback.snd p z) (pullback.snd p β) i := by
-  let a := pullback.lift (pullback.fst p z) (pullback.snd p z ≫ i)
-    (by rw [Category.assoc, hz, pullback.condition])
+    IsPullback (fiberOverEdge p β i hz) (toPoint _) (pullback.snd p β) i := by
+  let a := fiberOverEdge p β i hz
   have ha : a ≫ pullback.fst p β = pullback.fst p z := pullback.lift_fst _ _ _
-  exact IsPullback.of_right
-    (by
-      rw [ha, hz]
-      exact IsPullback.of_hasPullback p z)
-    (pullback.lift_snd _ _ _) (IsPullback.of_hasPullback p β)
+  have hs : pullback.snd p z = toPoint _ := stdSimplex.isTerminalObj₀.hom_ext _ _
+  refine IsPullback.of_right ?_ ?_ (IsPullback.of_hasPullback p β)
+  · rw [ha, hz, ← hs]
+    exact IsPullback.of_hasPullback p z
+  · rw [← hs]
+    exact pullback.lift_snd _ _ _
+
+private theorem trivialKanFibrations_cartesianFiberSequence_toRightMappingSpace
+    {X : SSet.{u}} (r : X ⟶ (Δ[1] : SSet.{u})) (e : (Δ[1] : SSet.{u}) ⟶ X)
+    {x y : X _⦋0⦌} (hx : (e ≫ r).app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0) =
+      r.app (op ⦋0⦌) x) (hy : e.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 1) = y)
+    (he : IsCartesianEdge r e) (h : e ≫ r = 𝟙 _) :
+    trivialKanFibrations (cartesianFiberSequenceFst r e hx hy ≫ pullback.fst _ _) := by
+  have hx₀ : r.app (op ⦋0⦌) x = stdSimplex.obj₀Equiv.symm 0 := by
+    rw [← hx, h]
+    rfl
+  have hy₁ : r.app (op ⦋0⦌) y = stdSimplex.obj₀Equiv.symm 1 := by
+    rw [← hy]
+    change (e ≫ r).app _ _ = _
+    rw [h]
+    rfl
+  let v := cartesianFiberSequenceBaseVertex r e hx hy
+  have hi : IsIso (SSet.const v : (Δ[0] : SSet.{u}) ⟶ _) :=
+    isIso_const_rightMappingSpace_stdSimplex_one hx₀ hy₁ v
+  have : IsIso (pullback.fst (rightMappingSpaceMap r x y) (SSet.const v)) :=
+    (IsPullback.of_hasPullback _ _).isIso_fst_of_isIso hi
+  exact trivialKanFibrations.comp_mem _ _
+    (trivialKanFibrations_cartesianFiberSequenceFst r e hx hy he)
+    (trivialKanFibrations.of_isIso _)
+
+private theorem hasSimplicialHomotopyInverse_rightMappingSpaceMap_over_edge
+    {A B C D : SSet.{u}} [A.Quasicategory] [B.Quasicategory] [C.Quasicategory] [D.Quasicategory]
+    (p : C ⟶ D) (q : D ⟶ (Δ[1] : SSet.{u})) [InnerFibration q] [InnerFibration (p ≫ q)]
+    (e : (Δ[1] : SSet.{u}) ⟶ C) (he : e ≫ (p ≫ q) = 𝟙 _)
+    (hC : IsCartesianEdge (p ≫ q) e) (hD : IsCartesianEdge q (e ≫ p))
+    {a : A ⟶ C} {b : B ⟶ D} (m : A ⟶ B) (hm : m ≫ b = a ≫ p)
+    (ha : IsPullback a (toPoint A) (p ≫ q) (stdSimplex.δ (1 : Fin 2)))
+    (hb : IsPullback b (toPoint B) q (stdSimplex.δ (1 : Fin 2)))
+    (u v : A _⦋0⦌) (hv : SSet.const (a.app (op ⦋0⦌) v) = stdSimplex.δ (1 : Fin 2) ≫ e)
+    (hFiber : SimplicialMap.IsCategoricalEquivalence m) :
+    HasSimplicialHomotopyInverse (rightMappingSpaceMap p (a.app (op ⦋0⦌) u)
+      (e.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 1))) := by
+  let x := a.app (op ⦋0⦌) u
+  let y := e.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 1)
+  let u' := m.app (op ⦋0⦌) u
+  let v' := m.app (op ⦋0⦌) v
+  have hq : (e ≫ p) ≫ q = 𝟙 _ := by rwa [Category.assoc]
+  have hs : stdSimplex.δ (1 : Fin 2) ≫ e ≫ (p ≫ q) = stdSimplex.δ (1 : Fin 2) := by
+    rw [he, Category.comp_id]
+  have hs' : stdSimplex.δ (1 : Fin 2) ≫ (e ≫ p) ≫ q = stdSimplex.δ (1 : Fin 2) := by
+    rw [hq, Category.comp_id]
+  have hx₀ : (p ≫ q).app (op ⦋0⦌) x = stdSimplex.obj₀Equiv.symm 0 := by
+    change (a ≫ (p ≫ q)).app (op ⦋0⦌) u = _
+    rw [ha.w, stdSimplex.δ_one_eq_const, SSet.comp_const]
+    rfl
+  have hx : (e ≫ (p ≫ q)).app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0) =
+      (p ≫ q).app (op ⦋0⦌) x := by
+    rw [he, hx₀]
+    rfl
+  have hx' : ((e ≫ p) ≫ q).app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0) =
+      q.app (op ⦋0⦌) (p.app (op ⦋0⦌) x) := by
+    rw [Category.assoc]
+    exact hx
+  have hbu : SSet.const (b.app (op ⦋0⦌) u') = SSet.const (p.app (op ⦋0⦌) x) :=
+    congrArg (fun z ↦ (SSet.const z : (Δ[0] : SSet.{u}) ⟶ D))
+      (congrArg (fun k : A ⟶ D ↦ k.app (op ⦋0⦌) u) hm)
+  have hbv : SSet.const (b.app (op ⦋0⦌) v') = stdSimplex.δ (1 : Fin 2) ≫ e ≫ p := by
+    have h := congrArg (fun k : A ⟶ D ↦ (SSet.const (k.app (op ⦋0⦌) v) : (Δ[0] : SSet.{u}) ⟶ D)) hm
+    change SSet.const (b.app (op ⦋0⦌) v') = SSet.const (p.app (op ⦋0⦌) (a.app (op ⦋0⦌) v)) at h
+    rw [h, ← SSet.const_comp, hv, Category.assoc]
+  let f := cartesianFiberSequencePostcomp p q e (SSet.const x) (cartesianFiberSequence_source_eq hx) ≫
+    (cartesianFiberSequencePointIso q (e ≫ p) (SSet.const_comp x p) _
+      (cartesianFiberSequence_source_eq hx')).hom
+  let : (rightMappingSpace x y).KanComplex := rightMappingSpace_kanComplex _ _
+  let : (rightMappingSpace (p.app (op ⦋0⦌) x) (p.app (op ⦋0⦌) y)).KanComplex :=
+    rightMappingSpace_kanComplex _ _
+  let : (rightMappingSpace u v).KanComplex := rightMappingSpace_kanComplex _ _
+  let : (rightMappingSpace u' v').KanComplex := rightMappingSpace_kanComplex _ _
+  let : Mono b := hb.mono_fst_of_mono (by infer_instance)
+  have hMap : HasSimplicialHomotopyInverse (rightMappingSpaceMapOfEq m
+      (x := u) (y := v) (x' := u') (y' := v') rfl rfl) := by
+    rw [rightMappingSpaceMapOfEq_rfl]
+    exact (SimplicialMap.isFullyFaithful_iff_hasSimplicialHomotopyInverse_rightMappingSpaceMap
+      m).1 ((SimplicialMap.isFullyFaithful_iff_hasSimplicialHomotopyInverse_sharedRightMappingSpaceMap
+        m).2 ((categoricalEquivalences_iff_essSurj_and_hasSimplicialHomotopyInverse m).1
+          hFiber.categoricalEquivalences).2) u v
+  exact hasSimplicialHomotopyInverse_of_span_comparison
+    (trivialKanFibrations_cartesianFiberSequence_toRightMappingSpace (p ≫ q) e hx rfl hC he)
+    (trivialKanFibrations_cartesianFiberSequence_toRightMappingSpace q (e ≫ p)
+      (y := p.app (op ⦋0⦌) y) hx' rfl hD hq)
+    (trivialKanFibrations_cartesianFiberSequenceSndOf (p ≫ q) e hx ha hs u v rfl hv)
+    (trivialKanFibrations_cartesianFiberSequenceSndOf q (e ≫ p) hx' hb hs' u' v' hbu hbv)
+    (f := f)
+    (by simpa only [f, Category.assoc] using cartesianFiberSequencePostcomp_target p q e hx rfl hx' rfl)
+    (cartesianFiberSequencePostcomp_source p q e hx hx' hm ha hb hs u v u' v'
+      rfl rfl rfl hv hbu hbv) hMap
+
+local notation "sharedRightMappingSpace" => LeanFormalizations.Quasicategories.rightMappingSpace
+local notation "sharedRightMappingSpaceMap" => LeanFormalizations.Quasicategories.rightMappingSpaceMap
+local notation "sharedRightMappingSpaceHomEquiv" =>
+  LeanFormalizations.Quasicategories.rightMappingSpaceHomEquiv
+
+private theorem sharedRightMappingSpaceMapTo_comp {A B C D : SSet.{u}}
+    {a : A ⟶ C} {b : B ⟶ D} {m : A ⟶ B} {p : C ⟶ D} (hm : m ≫ b = a ≫ p)
+    (s t : A _⦋0⦌) {x y : C _⦋0⦌} (hx : a.app (op ⦋0⦌) s = x) (hy : a.app (op ⦋0⦌) t = y)
+    (hx' : b.app (op ⦋0⦌) (m.app (op ⦋0⦌) s) = p.app (op ⦋0⦌) x)
+    (hy' : b.app (op ⦋0⦌) (m.app (op ⦋0⦌) t) = p.app (op ⦋0⦌) y) :
+    sharedRightMappingSpaceMap m s t ≫ rightMappingSpaceMapTo b _ _ hx' hy' =
+      rightMappingSpaceMapTo a s t hx hy ≫ sharedRightMappingSpaceMap p x y := by
+  apply (sharedRightMappingSpaceHomEquiv _ _ _).injective
+  apply Subtype.ext
+  rw [rightMappingSpaceMapTo_homEquiv, LeanFormalizations.Quasicategories.rightMappingSpaceMap_homEquiv,
+    ← Category.id_comp (sharedRightMappingSpaceMap m s t),
+    LeanFormalizations.Quasicategories.rightMappingSpaceMap_homEquiv,
+    ← Category.id_comp (rightMappingSpaceMapTo a s t hx hy), rightMappingSpaceMapTo_homEquiv,
+    Category.assoc, hm, Category.assoc]
+
+private theorem isPullback_sharedRightMappingSpaceMapTo_of_edge {P X Y : SSet.{u}}
+    {a : P ⟶ X} {b : P ⟶ (Δ[1] : SSet.{u})} {p : X ⟶ Y} {β : (Δ[1] : SSet.{u}) ⟶ Y}
+    (h : IsPullback a b p β) (s t : P _⦋0⦌)
+    (hs : b.app (op ⦋0⦌) s = stdSimplex.obj₀Equiv.symm 0)
+    (ht : b.app (op ⦋0⦌) t = stdSimplex.obj₀Equiv.symm 1)
+    {x y : X _⦋0⦌} (hx : a.app (op ⦋0⦌) s = x) (hy : a.app (op ⦋0⦌) t = y)
+    (hβ₀ : β.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0) = p.app (op ⦋0⦌) x)
+    (hβ₁ : β.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 1) = p.app (op ⦋0⦌) y) :
+    IsPullback (rightMappingSpaceMapTo a s t hx hy) (toPoint _)
+      (sharedRightMappingSpaceMap p x y) (SSet.const (rightMappingSpaceEdgePoint β hβ₀ hβ₁)) := by
+  subst x y
+  have hMap : rightMappingSpaceMapTo a s t rfl rfl = sharedRightMappingSpaceMap a s t := by
+    apply (sharedRightMappingSpaceHomEquiv _ _ _).injective
+    apply Subtype.ext
+    rw [← Category.id_comp (rightMappingSpaceMapTo a s t rfl rfl), rightMappingSpaceMapTo_homEquiv,
+      ← Category.id_comp (sharedRightMappingSpaceMap a s t),
+      LeanFormalizations.Quasicategories.rightMappingSpaceMap_homEquiv]
+  rw [hMap]
+  exact LeanFormalizations.Quasicategories.isPullback_rightMappingSpaceMap_of_edge h s t hs ht
+
+private theorem exists_rightMappingSpaceEdgePoint {Y : SSet.{u}} (x y : Y _⦋0⦌)
+    (v : (Δ[0] : SSet.{u}) ⟶ sharedRightMappingSpace x y) :
+    ∃ (β : (Δ[1] : SSet.{u}) ⟶ Y)
+      (hx : β.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0) = x)
+      (hy : β.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 1) = y),
+      SSet.const (rightMappingSpaceEdgePoint β hx hy) = v := by
+  let edge := rightMappingSpaceVertexEquiv x y (SSet.yonedaEquiv v)
+  let β := SSet.yonedaEquiv.symm edge.edge
+  have hβ : SSet.yonedaEquiv β = edge.edge := Equiv.apply_symm_apply _ _
+  have hx : β.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0) = x := by
+    have h : SSet.yonedaEquiv (stdSimplex.δ (1 : Fin 2) ≫ β) = x := by
+      rw [stdSimplex.yonedaEquiv_δ_comp, hβ]
+      exact edge.src_eq
+    rwa [stdSimplex.δ_one_eq_const, SSet.const_comp, SSet.yonedaEquiv_const] at h
+  have hy : β.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 1) = y := by
+    have h : SSet.yonedaEquiv (stdSimplex.δ (0 : Fin 2) ≫ β) = y := by
+      rw [stdSimplex.yonedaEquiv_δ_comp, hβ]
+      exact edge.tgt_eq
+    rwa [stdSimplex.δ_zero_eq_const, SSet.const_comp, SSet.yonedaEquiv_const] at h
+  refine ⟨β, hx, hy, SSet.yonedaEquiv.injective ?_⟩
+  rw [SSet.yonedaEquiv_const]
+  apply (rightMappingSpaceVertexEquiv x y).injective
+  apply SSet.Edge.ext
+  exact (rightMappingSpaceEdgePoint_edge β hx hy).trans hβ
+
+private theorem hasSimplicialHomotopyInverse_sharedRightMappingFiberMap
+    {C D E P Q : SSet.{u}} [E.Quasicategory] [P.Quasicategory] [Q.Quasicategory]
+    (p : C ⟶ D) (q : D ⟶ E) [InnerFibration q] [InnerFibration (p ≫ q)]
+    {a : P ⟶ C} {b : Q ⟶ D} (m : P ⟶ Q) (hm : m ≫ b = a ≫ p)
+    (s t : P _⦋0⦌) {x y : C _⦋0⦌} (hx : a.app (op ⦋0⦌) s = x) (hy : a.app (op ⦋0⦌) t = y)
+    (hx' : b.app (op ⦋0⦌) (m.app (op ⦋0⦌) s) = p.app (op ⦋0⦌) x)
+    (hy' : b.app (op ⦋0⦌) (m.app (op ⦋0⦌) t) = p.app (op ⦋0⦌) y)
+    (v : (Δ[0] : SSet.{u}) ⟶ sharedRightMappingSpace ((p ≫ q).app (op ⦋0⦌) x)
+      ((p ≫ q).app (op ⦋0⦌) y))
+    (hP : IsPullback (rightMappingSpaceMapTo a s t hx hy) (toPoint _)
+      (sharedRightMappingSpaceMap (p ≫ q) x y) v)
+    (hQ : IsPullback (rightMappingSpaceMapTo b _ _ hx' hy') (toPoint _)
+      (sharedRightMappingSpaceMap q (p.app (op ⦋0⦌) x) (p.app (op ⦋0⦌) y)) v)
+    (hMap : HasSimplicialHomotopyInverse (sharedRightMappingSpaceMap m s t)) :
+    HasSimplicialHomotopyInverse (kanPullbackMapOver (sharedRightMappingSpaceMap p x y)
+      (LeanFormalizations.Quasicategories.rightMappingSpaceMap_comp p q x y).symm v) := by
+  let f := sharedRightMappingSpaceMap (p ≫ q) x y
+  let g := sharedRightMappingSpaceMap q (p.app (op ⦋0⦌) x) (p.app (op ⦋0⦌) y)
+  let k := kanPullbackMapOver (sharedRightMappingSpaceMap p x y)
+    (LeanFormalizations.Quasicategories.rightMappingSpaceMap_comp p q x y).symm v
+  let : (sharedRightMappingSpace s t).KanComplex :=
+    LeanFormalizations.Quasicategories.rightMappingSpace_kanComplex _ _
+  let : (sharedRightMappingSpace (m.app (op ⦋0⦌) s) (m.app (op ⦋0⦌) t)).KanComplex :=
+    LeanFormalizations.Quasicategories.rightMappingSpace_kanComplex _ _
+  let : (Δ[0] : SSet.{u}).KanComplex := kanComplex_standardPoint
+  let : Fibration f := LeanFormalizations.Quasicategories.fibration_rightMappingSpaceMap (p ≫ q) x y
+  let : Fibration g := LeanFormalizations.Quasicategories.fibration_rightMappingSpaceMap q _ _
+  let : Fibration (pullback.snd f v) := kanFibration_pullback_snd f v
+  let : Fibration (pullback.snd g v) := kanFibration_pullback_snd g v
+  let : (pullback f v).KanComplex := isFibrant_of_fibration (pullback.snd f v)
+  let : (pullback g v).KanComplex := isFibrant_of_fibration (pullback.snd g v)
+  apply hasSimplicialHomotopyInverse_of_iso_square _ k hP.isoPullback.hom hQ.isoPullback.hom _ hMap
+  apply pullback.hom_ext
+  · rw [Category.assoc, IsPullback.isoPullback_hom_fst, Category.assoc]
+    rw [show k ≫ pullback.fst g v = pullback.fst f v ≫ sharedRightMappingSpaceMap p x y from
+      pullback.lift_fst _ _ _, IsPullback.isoPullback_hom_fst_assoc]
+    exact sharedRightMappingSpaceMapTo_comp hm s t hx hy hx' hy'
+  · exact stdSimplex.isTerminalObj₀.hom_ext _ _
+
+private theorem fiberOverEdge_const {X S : SSet.{u}} (p : X ⟶ S)
+    (β : (Δ[1] : SSet.{u}) ⟶ S) (i : (Δ[0] : SSet.{u}) ⟶ (Δ[1] : SSet.{u}))
+    {z : S _⦋0⦌} (hz : i ≫ β = SSet.const z) {x : X _⦋0⦌} (hx : p.app (op ⦋0⦌) x = z)
+    (w : (Δ[0] : SSet.{u}) ⟶ pullback p β)
+    (hX : w ≫ pullback.fst p β = SSet.const x)
+    (hΔ : w ≫ pullback.snd p β = i) :
+    SSet.const ((fiberOverEdge p β i hz).app (op ⦋0⦌) (strictFiberVertex p x hx)) = w := by
+  let a := fiberOverEdge p β i hz
+  let x₀ := strictFiberVertex p x hx
+  have haFst : a ≫ pullback.fst p β = pullback.fst p (SSet.const z) := pullback.lift_fst _ _ _
+  have haSnd : a ≫ pullback.snd p β = pullback.snd p (SSet.const z) ≫ i := pullback.lift_snd _ _ _
+  change SSet.const (a.app (op ⦋0⦌) x₀) = w
+  apply pullback.hom_ext
+  · rw [SSet.const_comp, hX]
+    apply congrArg (fun v ↦ (SSet.const v : (Δ[0] : SSet.{u}) ⟶ X))
+    change (a ≫ pullback.fst p β).app (op ⦋0⦌) x₀ = x
+    rw [haFst, strictFiberVertex_fst]
+  · rw [← SSet.const_comp x₀ a, Category.assoc, haSnd, hΔ, ← Category.assoc,
+      stdSimplex.isTerminalObj₀.hom_ext (_ ≫ pullback.snd p (SSet.const z)) (𝟙 _), Category.id_comp]
+
+private theorem hasSimplicialHomotopyInverse_sharedRightMappingFiberMap_of_lift
+    {C D E : SSet.{u}} [E.Quasicategory] (p : C ⟶ D) (q : D ⟶ E)
+    [InnerFibration q] [InnerFibration (p ≫ q)]
+    (x y : C _⦋0⦌) (β : (Δ[1] : SSet.{u}) ⟶ E)
+    (hβ₀ : β.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0) = (p ≫ q).app (op ⦋0⦌) x)
+    (hβ₁ : β.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 1) = (p ≫ q).app (op ⦋0⦌) y)
+    (e : (Δ[1] : SSet.{u}) ⟶ C) (heβ : e ≫ (p ≫ q) = β)
+    (hey : stdSimplex.δ (0 : Fin 2) ≫ e = SSet.const y)
+    (he : IsLocallyCartesianEdge (p ≫ q) e) (he' : IsLocallyCartesianEdge q (e ≫ p))
+    (hFiber : SimplicialMap.IsCategoricalEquivalence
+      (kanPullbackMapOver (q := q) p rfl
+        (SSet.const ((p ≫ q).app (op ⦋0⦌) x) : (Δ[0] : SSet.{u}) ⟶ E))) :
+    HasSimplicialHomotopyInverse (kanPullbackMapOver (sharedRightMappingSpaceMap p x y)
+      (LeanFormalizations.Quasicategories.rightMappingSpaceMap_comp p q x y).symm
+      (SSet.const (rightMappingSpaceEdgePoint β hβ₀ hβ₁) : (Δ[0] : SSet.{u}) ⟶ _)) := by
+  let r := p ≫ q
+  let i := stdSimplex.δ.{u} (1 : Fin 2)
+  let z : (Δ[0] : SSet.{u}) ⟶ E := SSet.const (r.app (op ⦋0⦌) x)
+  let a₀ := pullback.fst r β
+  let b₀ := pullback.fst q β
+  let qβ := pullback.snd q β
+  let pβ := kanPullbackMapOver (q := q) p rfl β
+  let pz := kanPullbackMapOver (q := q) p rfl z
+  have hOver : pβ ≫ qβ = pullback.snd r β := pullback.lift_snd _ _ _
+  have hz : i ≫ β = z := by
+    change stdSimplex.δ (1 : Fin 2) ≫ β = z
+    rw [stdSimplex.δ_one_eq_const, SSet.const_comp, hβ₀]
+  let a := fiberOverEdge r β i hz
+  let b := fiberOverEdge q β i hz
+  have ha : IsPullback a (toPoint _) (pβ ≫ qβ) i := by
+    rw [hOver]
+    exact isPullback_fiberOverEdge r β i z hz
+  have hb : IsPullback b (toPoint _) qβ i := isPullback_fiberOverEdge q β i z hz
+  have hsq : pβ ≫ b₀ = a₀ ≫ p := pullback.lift_fst _ _ _
+  have haFst : a ≫ a₀ = pullback.fst r z := pullback.lift_fst _ _ _
+  have haSnd : a ≫ pullback.snd r β = pullback.snd r z ≫ i := pullback.lift_snd _ _ _
+  have hbFst : b ≫ b₀ = pullback.fst q z := pullback.lift_fst _ _ _
+  have hbSnd : b ≫ qβ = pullback.snd q z ≫ i := pullback.lift_snd _ _ _
+  have hab : pz ≫ b = a ≫ pβ := by
+    apply pullback.hom_ext
+    · change (pz ≫ b) ≫ b₀ = (a ≫ pβ) ≫ b₀
+      rw [Category.assoc, hbFst, Category.assoc, hsq, ← Category.assoc, haFst]
+      exact pullback.lift_fst _ _ _
+    · change (pz ≫ b) ≫ qβ = (a ≫ pβ) ≫ qβ
+      rw [Category.assoc, hbSnd, Category.assoc, hOver, haSnd, ← Category.assoc,
+        show pz ≫ pullback.snd q z = pullback.snd r z from pullback.lift_snd _ _ _]
+  let η := pullback.lift e (𝟙 (Δ[1] : SSet.{u})) (by rw [heβ, Category.id_comp])
+  have hη₀ : η ≫ pullback.snd r β = 𝟙 _ := pullback.lift_snd _ _ _
+  have hη : η ≫ (pβ ≫ qβ) = 𝟙 _ := by rw [hOver]; exact hη₀
+  have hηfst : η ≫ a₀ = e := pullback.lift_fst _ _ _
+  have hC : IsCartesianEdge (pβ ≫ qβ) η := by
+    rw [hOver]
+    exact isCartesianEdge_pullbackLift r heβ he
+  have heβ' : (e ≫ p) ≫ q = β := by rwa [Category.assoc]
+  have hηD : η ≫ pβ =
+      pullback.lift (e ≫ p) (𝟙 (Δ[1] : SSet.{u})) (by rw [heβ', Category.id_comp]) := by
+    apply pullback.hom_ext
+    · simp only [pβ, kanPullbackMapOver, Category.assoc, pullback.lift_fst]
+      rw [← Category.assoc, hηfst]
+    · change (η ≫ pβ) ≫ qβ = _
+      rw [Category.assoc, hOver, hη₀, pullback.lift_snd]
+  have hD : IsCartesianEdge qβ (η ≫ pβ) := by
+    rw [hηD]
+    exact isCartesianEdge_pullbackLift q heβ' he'
+  let u := strictFiberVertex r x rfl
+  let x' := e.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0)
+  have hx' : r.app (op ⦋0⦌) x' = r.app (op ⦋0⦌) x := by
+    change (e ≫ r).app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0) = _
+    rw [heβ]
+    exact hβ₀
+  let w := strictFiberVertex r x' hx'
+  have hw : SSet.const (a.app (op ⦋0⦌) w) = i ≫ η :=
+    fiberOverEdge_const r β i hz hx' (i ≫ η)
+      (by rw [Category.assoc, hηfst]; exact stdSimplex_δ_one_comp_eq_const e rfl)
+      (by rw [Category.assoc, hη₀, Category.comp_id])
+  let s := a.app (op ⦋0⦌) u
+  let t := η.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 1)
+  have hs : (pullback.snd r β).app (op ⦋0⦌) s = stdSimplex.obj₀Equiv.symm 0 := by
+    change (a ≫ pullback.snd r β).app (op ⦋0⦌) u = _
+    rw [haSnd]
+    change (pullback.snd r z ≫ stdSimplex.δ (1 : Fin 2)).app (op ⦋0⦌) u = _
+    rw [stdSimplex.δ_one_eq_const, SSet.comp_const]
+    rfl
+  have ht : (pullback.snd r β).app (op ⦋0⦌) t = stdSimplex.obj₀Equiv.symm 1 := by
+    change (η ≫ pullback.snd r β).app (op ⦋0⦌) _ = _
+    rw [hη₀]
+    rfl
+  have hsX : a₀.app (op ⦋0⦌) s = x := by
+    change (a ≫ a₀).app (op ⦋0⦌) u = _
+    rw [haFst, strictFiberVertex_fst]
+  have htX : a₀.app (op ⦋0⦌) t = y := by
+    change (η ≫ a₀).app (op ⦋0⦌) _ = _
+    rw [hηfst]
+    apply SSet.yonedaEquiv.symm.injective
+    rw [SSet.yonedaEquiv_symm_zero, SSet.yonedaEquiv_symm_zero,
+      ← stdSimplex_δ_zero_comp_eq_const e rfl, hey]
+  have hsD : b₀.app (op ⦋0⦌) (pβ.app (op ⦋0⦌) s) = p.app (op ⦋0⦌) x := by
+    change (pβ ≫ b₀).app (op ⦋0⦌) s = _
+    rw [hsq]
+    change p.app (op ⦋0⦌) (a₀.app (op ⦋0⦌) s) = _
+    rw [hsX]
+  have htD : b₀.app (op ⦋0⦌) (pβ.app (op ⦋0⦌) t) = p.app (op ⦋0⦌) y := by
+    change (pβ ≫ b₀).app (op ⦋0⦌) t = _
+    rw [hsq]
+    change p.app (op ⦋0⦌) (a₀.app (op ⦋0⦌) t) = _
+    rw [htX]
+  let : (Δ[0] : SSet.{u}).KanComplex := kanComplex_standardPoint
+  let : (pullback r β).Quasicategory := quasicategory_of_innerFibration (pullback.snd r β)
+  let : (pullback q β).Quasicategory := quasicategory_of_innerFibration qβ
+  let : (pullback r z).Quasicategory := quasicategory_of_innerFibration (pullback.snd r z)
+  let : (pullback q z).Quasicategory := quasicategory_of_innerFibration (pullback.snd q z)
+  let : InnerFibration (pβ ≫ qβ) := by rw [hOver]; infer_instance
+  have hMap := hasSimplicialHomotopyInverse_rightMappingSpaceMap_over_edge
+    pβ qβ η hη hC hD pz hab ha hb u w hw hFiber
+  let : (rightMappingSpace s t).KanComplex := rightMappingSpace_kanComplex _ _
+  let : (rightMappingSpace (pβ.app (op ⦋0⦌) s) (pβ.app (op ⦋0⦌) t)).KanComplex :=
+    rightMappingSpace_kanComplex _ _
+  let : (sharedRightMappingSpace s t).KanComplex :=
+    LeanFormalizations.Quasicategories.rightMappingSpace_kanComplex _ _
+  let : (sharedRightMappingSpace (pβ.app (op ⦋0⦌) s) (pβ.app (op ⦋0⦌) t)).KanComplex :=
+    LeanFormalizations.Quasicategories.rightMappingSpace_kanComplex _ _
+  exact hasSimplicialHomotopyInverse_sharedRightMappingFiberMap p q pβ hsq s t hsX htX hsD htD _
+    (isPullback_sharedRightMappingSpaceMapTo_of_edge (IsPullback.of_hasPullback r β) s t hs ht
+      hsX htX hβ₀ hβ₁)
+    (isPullback_sharedRightMappingSpaceMapTo_of_edge (IsPullback.of_hasPullback q β) _ _
+      (by change (pβ ≫ qβ).app _ s = _; rw [hOver]; exact hs)
+      (by change (pβ ≫ qβ).app _ t = _; rw [hOver]; exact ht) hsD htD hβ₀ hβ₁)
+    (hasSimplicialHomotopyInverse_of_iso_square _ _ _ _ (rightMappingSpaceIso_naturality pβ s t) hMap)
+
+/-- HTT Corollary 2.4.4.4. A map over a common base that preserves locally Cartesian edges
+and is a categorical equivalence on each strict vertex fiber is a categorical equivalence,
+provided both structure maps are locally Cartesian fibrations. -/
+theorem categoricalEquivalence_of_locallyCartesianFibration_vertexFibers
+    {C D E : SSet.{u}} [E.Quasicategory] (p : C ⟶ D) (q : D ⟶ E)
+    (hC : IsLocallyCartesianFibration (p ≫ q)) (hD : IsLocallyCartesianFibration q)
+    (hPreserves : ∀ e : (Δ[1] : SSet.{u}) ⟶ C,
+      IsLocallyCartesianEdge (p ≫ q) e → IsLocallyCartesianEdge q (e ≫ p))
+    (hFiber : ∀ z : E _⦋0⦌, SimplicialMap.IsCategoricalEquivalence
+      (baseChangeMap (r := p) (q := q) (p := p ≫ q) rfl
+        (SSet.const z : (Δ[0] : SSet.{u}) ⟶ E))) :
+    SimplicialMap.IsCategoricalEquivalence p := by
+  let : InnerFibration (p ≫ q) := hC.innerFibration
+  let : InnerFibration q := hD.innerFibration
+  let : C.Quasicategory := quasicategory_of_innerFibration (p ≫ q)
+  let : D.Quasicategory := quasicategory_of_innerFibration q
+  have hVertex (z : E _⦋0⦌) : SimplicialMap.IsCategoricalEquivalence
+      (kanPullbackMapOver (q := q) p rfl (SSet.const z : (Δ[0] : SSet.{u}) ⟶ E)) := by
+    let point : (Δ[0] : SSet.{u}) ⟶ E := SSet.const z
+    have h : kanPullbackMapOver p rfl point = baseChangeMap (p := p ≫ q) rfl point := by
+      apply pullback.hom_ext
+      · rw [baseChangeMap_fst]
+        exact pullback.lift_fst _ _ _
+      · rw [baseChangeMap_snd]
+        exact pullback.lift_snd _ _ _
+    rw [h]
+    exact hFiber z
+  apply categoricalEquivalence_of_rightMappingFiberComparisons p q hVertex
+  intro x y v
+  obtain ⟨β, hβ₀, hβ₁, rfl⟩ := exists_rightMappingSpaceEdgePoint _ _ v
+  obtain ⟨e, hey, heβ, he⟩ := (isLocallyCartesianFibration_iff (p ≫ q)).1 hC β (SSet.const y) (by
+    rw [stdSimplex_δ_zero_comp_eq_const β hβ₁, SSet.const_comp])
+  exact hasSimplicialHomotopyInverse_sharedRightMappingFiberMap_of_lift p q x y β hβ₀ hβ₁
+    e heβ hey he (hPreserves e he) (hVertex _)
 
 end HigherToposTheory
