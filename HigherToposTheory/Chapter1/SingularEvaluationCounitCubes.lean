@@ -148,20 +148,6 @@ private theorem simplicialCubeHomeo_boundary_covered (n : ℕ) (t : Fin (n + 1) 
       rw [simplicialCubeHomeo_face_succ, hfirst, (simplicialCubeHomeo n).injective htail, hq,
         Fin.cons_self_tail]
 
-private theorem toTop_const_apply {A B : SSet.{u}} (v : B _⦋0⦌) (p : |A|) :
-    toTop.map (SSet.const v) p = realizedVertex v := by
-  let z := stdSimplex.obj₀Equiv.{u}.symm (0 : Fin 1)
-  let k : (Δ[0] : SSet.{u}) ⟶ B := SSet.yonedaEquiv.symm v
-  have hk : k = SSet.const v := SSet.yonedaEquiv_symm_zero v
-  have h : (SSet.const z : A ⟶ Δ[0]) ≫ k = SSet.const v := by
-    rw [hk, SSet.comp_const]
-  rw [← h, Functor.map_comp]
-  change toTop.map k (toTop.map (SSet.const z) p) = _
-  rw [Subsingleton.elim (toTop.map (SSet.const z) p) (realizedVertex z), realizedVertex_naturality, hk]
-  congr 1
-  change B.map (⦋0⦌.const ⦋0⦌ 0).op v = v
-  simp [SimplexCategory.const_eq_id]
-
 private theorem homEquiv_constEvaluation {X : TopCat.{u}} (v : (TopCat.toSSet.obj X) _⦋0⦌)
     (A : SSet.{u}) :
     sSetTopAdj.homEquiv A X (TopCat.const ((sSetTopAdj.counit.app X) (realizedVertex v))) =

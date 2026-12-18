@@ -82,6 +82,23 @@ universe u
 
 namespace HigherToposTheory
 
+/-- Postcomposing with a categorical equivalence of quasicategories preserves and reflects
+existence of an extension along a monomorphism. The extension in the source has the given
+restriction as a literal equality. This is the lifting transfer used on printed p. 113 of the
+April 2017 edition of HTT. -/
+theorem exists_extension_iff_of_categoricalEquivalence
+    {A B K L : SSet.{u}} [K.Quasicategory] [L.Quasicategory]
+    (i : A ⟶ B) [Mono i] {q : K ⟶ L} (hq : categoricalEquivalences q) (a : A ⟶ K) :
+    (∃ b : B ⟶ K, i ≫ b = a) ↔ ∃ b : B ⟶ L, i ≫ b = a ≫ q := by
+  constructor
+  · rintro ⟨b, hb⟩
+    exact ⟨b ≫ q, by rw [← Category.assoc, hb]⟩
+  · rintro ⟨b, hb⟩
+    obtain ⟨P, _, s, r, t, hsr, hst, _, ht⟩ := hq.exists_brownFactorization
+    have square : CommSq (a ≫ s) i t b := ⟨by rw [Category.assoc, hst, hb]⟩
+    obtain ⟨l⟩ := ((ht i (monomorphisms.infer_property _)).sq_hasLift square).exists_lift
+    exact ⟨l.l ≫ r, by rw [← Category.assoc, l.fac_left, Category.assoc, hsr, Category.comp_id]⟩
+
 noncomputable section
 
 /-- The vertex case: an edge of the target with lifted endpoints lifts. -/
