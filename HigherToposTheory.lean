@@ -198,6 +198,7 @@ public import HigherToposTheory.Chapter2.EquivalencePrismStages
 public import HigherToposTheory.Chapter2.CartesianMappingFibers
 public import HigherToposTheory.Chapter2.HomotopyCartesianSquares
 public import HigherToposTheory.Chapter2.Bifibrations
+public import HigherToposTheory.Chapter2.BifibrationOpposite
 public import HigherToposTheory.Chapter2.ArrowBifibrations
 public import HigherToposTheory.Chapter2.CartesianFiberSequences
 public import HigherToposTheory.Chapter2.CartesianBaseChangeEquivalence
