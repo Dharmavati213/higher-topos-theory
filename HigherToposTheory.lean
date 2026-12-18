@@ -364,6 +364,7 @@ public import HigherToposTheory.Chapter3.FiniteEquivalenceDetector
 public import HigherToposTheory.Chapter3.CartesianFiberwiseCounterexample
 public import HigherToposTheory.Chapter4.CategoricalEquivalenceApplications
 public import HigherToposTheory.Chapter4.CategoricalEquivalenceConverse
+public import HigherToposTheory.Chapter4.FunctorSimplicialSetEquivalences
 public import HigherToposTheory.Chapter2.JoyalFibrancy
 public import HigherToposTheory.Chapter2.LeftMappingSpaceFullFaithfulness
 public import HigherToposTheory.Chapter4.CoherentRealizationProducts
