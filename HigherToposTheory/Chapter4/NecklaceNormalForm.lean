@@ -95,6 +95,7 @@ only. The consequences of HTT Proposition 2.2.4.1 are stated without the premise
 @[expose] public section
 
 open CategoryTheory Limits Opposite SSet
+open LeanFormalizations.Quasicategories.RightMappingComparison (realizedHomMap)
 open SimplexCategory (subinterval)
 open scoped Simplicial
 
@@ -906,12 +907,11 @@ def isTerminalOfIsTotallyNondegenerate {t : (flanked P r z).FullSubcategory}
       (hom_ext_of_isTotallyNondegenerate Y.property t.property hnd _ _)
 
 variable (P r z) in
-/-- **The flanked part of the strict fibre has a terminal object.** Choose a flanked object `t`
-of smallest dimension. It is totally nondegenerate, since otherwise collapsing a degenerate bead
-and flankifying would give a smaller one. So it is terminal by
-`isTerminalOfIsTotallyNondegenerate`. -/
-theorem exists_isTerminal_flanked :
-    ∃ t : (flanked P r z).FullSubcategory, Nonempty (IsTerminal t) := by
+/-- Every represented simplex has a flanked representative whose beads all
+map to nondegenerate simplices. A flanked representative of smallest
+dimension has this property by the bead collapse theorem. -/
+theorem exists_isFlanked_isTotallyNondegenerate :
+    ∃ t : FlaggedOver P r z, t.flagged.IsFlanked ∧ IsTotallyNondegenerate t.arrow.hom := by
   classical
   have := FlaggedOver.isConnected P z
   obtain ⟨X₀⟩ : Nonempty (FlaggedOver P r z) := IsConnected.is_nonempty
@@ -927,6 +927,14 @@ theorem exists_isTerminal_flanked :
     have := X'.flagged.dim_flankification_le
     change X'.flagged.flankification.shape.dim < _
     omega
+  exact ⟨t, ht, hnd⟩
+
+variable (P r z) in
+/-- The flanked part of the strict fibre has a terminal object, given by a
+totally nondegenerate flanked representative. -/
+theorem exists_isTerminal_flanked :
+    ∃ t : (flanked P r z).FullSubcategory, Nonempty (IsTerminal t) := by
+  obtain ⟨t, ht, hnd⟩ := exists_isFlanked_isTotallyNondegenerate P r z
   exact ⟨⟨t, ht⟩, ⟨isTerminalOfIsTotallyNondegenerate (t := ⟨t, ht⟩) hnd⟩⟩
 
 variable (P r z) in
@@ -937,6 +945,62 @@ theorem isWeaklyContractible_nerve : IsWeaklyContractible (nerve (FlaggedOver P 
   exact isWeaklyContractible_nerve_of_flanked (isWeaklyContractible_nerve_of_isTerminal ht)
 
 end FlaggedOver
+
+private theorem totallyNondegenerate_comp_mono {T : NecklaceShape.{u}} {K L : SSet.{u}}
+    {a : (necklaceShape T).toSSet ⟶ K} (ha : IsTotallyNondegenerate a) (f : K ⟶ L) [Mono f] :
+    IsTotallyNondegenerate (a ≫ f) := by
+  intro c m hm hb hp hl hr
+  exact (nonDegenerate_iff_of_mono f _).2 (ha c m hm hb hp hl hr)
+
+/-- Postcomposition with a monomorphism of doubly pointed simplicial sets is
+injective on the simplices of the coherent Hom at the given endpoint pair.
+Using the normal forms of Dugger–Spivak, Corollary 4.8, compare the flanked,
+totally nondegenerate representatives of two simplices with the same image
+in the common target strict fibre. The monomorphism cancels on the
+underlying necklace maps. -/
+theorem DoublyPointedSSet.mono_realizedHomFunctor_map {P Q : DoublyPointedSSet.{u}}
+    (f : P ⟶ Q) [Mono f.hom] : Mono (realizedHomFunctor.map f) := by
+  apply (NatTrans.mono_iff_mono_app _).2
+  rintro ⟨⟨r⟩⟩
+  apply (mono_iff_injective _).2
+  intro x y e
+  obtain ⟨X, hX, _⟩ := FlaggedOver.exists_isFlanked_isTotallyNondegenerate P r x
+  obtain ⟨Y, hY, hndY⟩ := FlaggedOver.exists_isFlanked_isTotallyNondegenerate P r y
+  let X' : FlaggedOver Q r ((realizedHomFunctor.map f).app _ x) :=
+    ⟨X.flagged, X.arrow ≫ f, (realizedHomFunctor_map_comp_app_apply _ _ _).trans
+      (congrArg ((realizedHomFunctor.map f).app _) X.realizes)⟩
+  let Y' : FlaggedOver Q r ((realizedHomFunctor.map f).app _ x) :=
+    ⟨Y.flagged, Y.arrow ≫ f, (realizedHomFunctor_map_comp_app_apply _ _ _).trans
+      ((congrArg ((realizedHomFunctor.map f).app _) Y.realizes).trans e.symm)⟩
+  have hndY' : IsTotallyNondegenerate Y'.arrow.hom := totallyNondegenerate_comp_mono hndY f.hom
+  obtain ⟨g⟩ := FlaggedOver.nonempty_hom_of_isTotallyNondegenerate_of_isFlanked
+    (t := Y') hY hndY' (Y := X') hX
+  let φ := NecklaceVertexMap.toHom g.hom.vertexMap
+  have hφ : φ ≫ Y.arrow = X.arrow := by
+    apply DoublyPointedSSet.hom_ext
+    apply (cancel_mono f.hom).1
+    rw [DoublyPointedSSet.comp_hom, Category.assoc]
+    exact FlaggedOver.toHom_hom_comp_arrow_hom g
+  have hFlag : (realizedHomFunctor.map φ).app _ X.flagged.realizedSimplex =
+      Y.flagged.realizedSimplex :=
+    FlaggedNecklace.realizedHomFunctor_map_app_realizedSimplex g.hom
+  calc
+    x = (realizedHomFunctor.map X.arrow).app _ X.flagged.realizedSimplex := X.realizes.symm
+    _ = (realizedHomFunctor.map (φ ≫ Y.arrow)).app _ X.flagged.realizedSimplex := by rw [hφ]
+    _ = (realizedHomFunctor.map Y.arrow).app _ Y.flagged.realizedSimplex :=
+      (realizedHomFunctor_map_comp_app_apply φ Y.arrow X.flagged.realizedSimplex).trans
+        (congrArg ((realizedHomFunctor.map Y.arrow).app _) hFlag)
+    _ = y := Y.realizes
+
+/-- A simplicial monomorphism induces a monomorphism on the Book's actual
+coherent Hom, evaluated at the indicated pair of vertices. -/
+theorem mono_realizedHomMap_of_mono {K L : SSet.{u}} (f : K ⟶ L) [Mono f]
+    (x y : K _⦋0⦌) :
+    Mono (realizedHomMap coherentRealization coherentRealizationObjectsIso f
+      (x := x) (y := y) rfl rfl) :=
+  DoublyPointedSSet.mono_realizedHomFunctor_map
+    (DoublyPointedSSet.homMk (X := ⟨K, x, y⟩)
+      (Y := ⟨L, f.app _ x, f.app _ y⟩) f rfl rfl)
 
 /-- **The strict fibres of the necklace cocone are weakly contractible** (the component form of
 Dugger–Spivak Proposition 4.10). This discharges the premise `NecklaceStrictFibersContractible`
