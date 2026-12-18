@@ -36,6 +36,9 @@ noncomputable section
 def boundaryPoints (n : ℕ) : Set (StdSimplex ℝ (Fin (n + 1))) :=
   {w | ∃ j, w.weights j = 0}
 
+theorem mem_boundaryPoints {n : ℕ} (w : StdSimplex ℝ (Fin (n + 1))) :
+    w ∈ boundaryPoints n ↔ ∃ j, w.weights j = 0 := by rfl
+
 private theorem exists_face_weights {n : ℕ} (w : StdSimplex ℝ (Fin (n + 2)))
     (j : Fin (n + 2)) (hj : w.weights j = 0) :
     ∃ v : StdSimplex ℝ (Fin (n + 1)), v.map j.succAbove = w := by
