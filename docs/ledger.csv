@@ -64,7 +64,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 1.2.5.2,Remark,1.2.5,53,35,planned,,
 1.2.5.3,Proposition,1.2.5,53,35,reused,HigherToposTheory.isGreatest_equivalences_equivalenceCore | HigherToposTheory.equivalenceCore_kanComplex | HigherToposTheory.bijective_comp_equivalenceCore_ι,For a quasicategory the shared equivalence core is the greatest subcomplex whose edges all have invertible homotopy-category class and is a Kan complex. Postcomposition with the actual core inclusion is a bijection from maps of a Kan complex into the core to maps into the quasicategory.
 1.2.5.4,Remark,1.2.5,54,36,planned,,
-1.2.5.5,Remark,1.2.5,54,36,planned,,
+1.2.5.5,Remark,1.2.5,54,36,proved,HigherToposTheory.kanInclusion_hasNoLeftAdjoint | HigherToposTheory.hasSimplicialHomotopyInverse_pre_of_geometricWeakEquivalence | HigherToposTheory.simplicialGeometricWeakEquivalences_iff_pre_kanHomotopyEquivalence | HigherToposTheory.hasSimplicialHomotopyInverse_pre_singularRealizationUnit | HigherToposTheory.simplicialGeometricWeakEquivalences_unit | HigherToposTheory.isCategoricalEquivalence_singularRealizationUnit_iff,The relative construction is Corollary 2.4.2.5. The ordinary inclusion of Kan complexes into quasicategories has no left adjoint. The higher groupoid completion is characterized on actual mapping spaces into all Kan complexes. Any weak equivalence into a Kan complex induces a simplicial homotopy equivalence on those spaces. In particular the actual realization–singular unit is a geometric weak equivalence and for a quasicategory is categorical exactly when its source is Kan.
 1.2.5.6,Remark,1.2.5,54,36,planned,,
 1.2.6.1,Remark,1.2.6,56,38,planned,,
 1.2.6.2,Remark,1.2.6,56,38,planned,,

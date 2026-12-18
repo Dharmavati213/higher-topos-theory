@@ -310,6 +310,7 @@ public import HigherToposTheory.Chapter4.CategoryOfSimplicesComma
 public import HigherToposTheory.Chapter4.NecklaceRightMapping
 public import HigherToposTheory.Chapter4.NecklaceReplacement
 public import HigherToposTheory.Chapter4.LastVertexMap
+public import HigherToposTheory.Chapter4.SingularGroupoidCompletion
 public import HigherToposTheory.Chapter4.DiagramDecompositionRetraction
 public import HigherToposTheory.Chapter4.DiagramDecomposition
 public import HigherToposTheory.Chapter4.DiagramDecompositionSimplexLifts
