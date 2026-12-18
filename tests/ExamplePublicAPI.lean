@@ -283,6 +283,15 @@ example : List Lean.Name := [
   ``HigherToposTheory.MonotoneCoupling.eq_coupling,
   ``HigherToposTheory.MonotoneCoupling.existsUnique_coupling]
 
+-- ParameterizedTopologicalMappingSpaces
+example : List Lean.Name := [
+  ``cgParameterizedMappingSpace,
+  ``cgRealizedMappingSimplexEquiv_apply,
+  ``cgRealizedMappingSimplexEquiv_naturality,
+  ``cgRealizedMappingSpaceIso_hom_app,
+  ``cgRealizedMappingSpaceIso_natural,
+  ``cgRealizedMappingSpace_kanComplex]
+
 -- RealizationProductProbes
 example : List Lean.Name := [
   ``HigherToposTheory.isIso_prodComparison_stdSimplex_left,
