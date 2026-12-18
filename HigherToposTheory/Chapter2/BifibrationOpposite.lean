@@ -10,8 +10,9 @@ import LeanFormalizations.Quasicategories.FibrationDuality
 April 9, 2017, printed p. 140. Taking opposites and swapping the base factors
 exchanges the two outer horn lifting conditions of a bifibration.
 
-The ordinal comparison adapts Keima Akasaka’s initial-edge calculation in
-[Shared Lean at `6e96c78`](https://github.com/higher-category-formalization/lean-formalizations/blob/6e96c78fe982b6fe0a0d54042403859fd87e27f4/LeanFormalizations/Quasicategories/LastOuterHornFilling.lean#L101-L112)
+The edge reversal calculations and the comparison of horns with reversed indices
+adapt Keima Akasaka’s work in
+[Shared Lean at `6e96c78`](https://github.com/higher-category-formalization/lean-formalizations/blob/6e96c78fe982b6fe0a0d54042403859fd87e27f4/LeanFormalizations/Quasicategories/LastOuterHornFilling.lean#L87-L116)
 under Apache-2.0, reproduced in `LICENSES/lean-formalizations-Apache-2.0.txt`.
 -/
 
