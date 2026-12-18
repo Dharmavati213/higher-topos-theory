@@ -225,6 +225,7 @@ public import HigherToposTheory.Chapter3.TransfiniteCoproducts
 public import HigherToposTheory.Chapter3.MarkedLimits
 public import HigherToposTheory.Chapter3.MarkedCartesianBaseChange
 public import HigherToposTheory.Chapter3.MarkedCofibrations
+public import HigherToposTheory.Chapter3.MarkedMappingBaseChange
 public import HigherToposTheory.Chapter3.MarkedPrisms
 public import HigherToposTheory.Chapter3.MarkedPrismFiltration
 public import HigherToposTheory.Chapter3.MarkedPrismGenerators
