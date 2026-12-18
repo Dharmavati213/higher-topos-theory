@@ -225,6 +225,7 @@ public import HigherToposTheory.Chapter2.CartesianOvercategories
 public import HigherToposTheory.Chapter3.SliceCylinderCartesianEdges
 public import HigherToposTheory.Chapter2.LocallyCartesianFibrations
 public import HigherToposTheory.Chapter3.CoherentSliceBaseChange
+public import HigherToposTheory.Chapter3.StrongInverseStrictFibers
 public import HigherToposTheory.Chapter2.LocallyCartesianCriterion
 public import HigherToposTheory.Chapter2.LocallyCartesianFiberwiseEquivalence
 public import HigherToposTheory.Chapter2.FiberInitialSubcomplex
