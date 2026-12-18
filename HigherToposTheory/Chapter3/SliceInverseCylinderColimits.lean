@@ -90,6 +90,14 @@ noncomputable def restrict (d : SliceLeftInverseCylinder f hf a b U) (k : T ⟶ 
       ← Category.assoc, hNat, Category.assoc]
   · rw [← Category.assoc, ← hEndpoint b, Category.assoc, d.finish, hm]
 
+/-- The two restricted maps determine equality with prescribed inverse data. -/
+theorem restrict_eq_of_maps (d : SliceLeftInverseCylinder f hf a b U) (k : T ⟶ U)
+    (d₀ : SliceLeftInverseCylinder f hf a b T)
+    (hInverse : ((Over.pullback q).map k).left ≫ d.inverse = d₀.inverse)
+    (hCylinder : (((Over.pullback p).map k).left ▷ J) ≫ d.cylinder = d₀.cylinder) :
+    d.restrict k = d₀ :=
+  ext hInverse hCylinder
+
 @[simp]
 theorem restrict_id (d : SliceLeftInverseCylinder f hf a b T) :
     d.restrict (𝟙 T) = d := by
