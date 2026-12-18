@@ -75,7 +75,7 @@ def realizationAdjointHomotopy {A : SSet.{u}} {Y : TopCat.{u}} {f g : A ⟶ TopC
       ((sSetTopAdj.homEquiv A Y).symm g).hom := by
   rw [Adjunction.homEquiv_counit, Adjunction.homEquiv_counit, TopCat.hom_comp, TopCat.hom_comp]
   exact (ContinuousMap.Homotopy.refl (sSetTopAdj.counit.app Y).hom).comp
-    (realizeSimplicialHomotopy H)
+    (realizeHomotopy H)
 
 /-- Continuous homotopies out of a realization correspond to ordinary
 simplicial cylinder homotopies between the adjoint maps. -/

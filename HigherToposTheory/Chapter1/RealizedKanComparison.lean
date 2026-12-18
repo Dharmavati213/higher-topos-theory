@@ -47,7 +47,7 @@ theorem RealizedPrism.face_comp_braiding_inv (A : SSet.{u}) (right : Bool) :
 
 /-- Geometric realization carries the ordinary simplicial cylinder homotopy
 to a continuous homotopy with the corresponding endpoints. -/
-def realizeSimplicialHomotopy {A B : SSet.{u}} {f g : A ⟶ B} (H : SSet.Homotopy f g) :
+def realizeHomotopy {A B : SSet.{u}} {f g : A ⟶ B} (H : SSet.Homotopy f g) :
     (toTop.map f).hom.Homotopy (toTop.map g).hom := by
   let h := (β_ A (Δ[1] : SSet.{u})).inv ≫ H.h
   let F : C(I × |A|, |B|) := (toTop.map h).hom.comp (RealizedPrism.homeo A).symm
@@ -68,10 +68,10 @@ theorem simplicialGeometricWeakEquivalences_of_homotopyInverse {A B : SSet.{u}} 
     (hf : HasSimplicialHomotopyInverse f) : simplicialGeometricWeakEquivalences f := by
   obtain ⟨g, ⟨H⟩, ⟨K⟩⟩ := hf
   apply isWeakHomotopyEquivalence_of_homotopyInverse (toTop.map f).hom (toTop.map g).hom
-  · have h := realizeSimplicialHomotopy H
+  · have h := realizeHomotopy H
     rw [toTop.map_comp, toTop.map_id] at h
     exact h
-  · have h := realizeSimplicialHomotopy K
+  · have h := realizeHomotopy K
     rw [toTop.map_comp, toTop.map_id] at h
     exact h
 
