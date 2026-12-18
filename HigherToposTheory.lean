@@ -216,6 +216,7 @@ public import HigherToposTheory.Chapter2.CartesianBaseChangeEquivalence
 public import HigherToposTheory.Chapter2.CartesianFibrationEquivalence
 public import HigherToposTheory.Chapter2.CartesianInitialObjects
 public import HigherToposTheory.Chapter2.CartesianBoundaryLifting
+public import HigherToposTheory.Chapter2.CartesianVerticalCancellation
 public import HigherToposTheory.Chapter2.CartesianOvercategories
 public import HigherToposTheory.Chapter3.SliceCylinderCartesianEdges
 public import HigherToposTheory.Chapter2.LocallyCartesianFibrations
