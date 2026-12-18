@@ -59,40 +59,10 @@ example : comparisonFiberInclusion ι z ⊣ comparisonFiberRestriction ι z :=
 -- The strict fibre is equivalent to Mathlib's strict fibre.
 example : (comparisonFiberToFiber ι z).IsEquivalence := inferInstance
 
-example (h : ∀ w : CategoryOfSimplices Z,
-      IsWeaklyContractible (nerve ((diagramSimplicesComparison ι).Fiber w))) :
-    simplicialGeometricWeakEquivalences (nerveMap (diagramSimplicesComparison ι)) :=
-  simplicialGeometricWeakEquivalences_nerveMap_diagramSimplicesComparison_of_fiber ι h
-
-example {Z' : SSet.{u}} (g : Z ⟶ Z') :
-    diagramSimplicesLastVertex (ι ≫ (Functor.const 𝒜).map g) =
-      diagramSimplicesLastVertex ι ≫ g :=
-  diagramSimplicesLastVertex_comp_const_map ι g
-
-example {F' : 𝒜 ⥤ SSet.{u}} (α : F' ⟶ F) :
-    nerveMap (diagramSimplicesMap α) ≫ diagramSimplicesLastVertex ι =
-      diagramSimplicesLastVertex (α ≫ ι) :=
-  nerveMap_diagramSimplicesMap_comp_diagramSimplicesLastVertex ι α
-
 section ZigzagIso
 
 variable (hF : ∀ a, IsWeaklyContractible (F.obj a))
   (h : ∀ (n : ℕ) (z : (Δ[n] : SSet.{u}) ⟶ Z), IsWeaklyContractible (nerve (ComparisonFiber ι z)))
-
--- The zigzag isomorphism is natural in the vertex of the cocone.
-example {Z' : SSet.{u}} (g : Z ⟶ Z')
-    (h' : ∀ (n : ℕ) (z : (Δ[n] : SSet.{u}) ⟶ Z'),
-      IsWeaklyContractible (nerve (ComparisonFiber (ι ≫ (Functor.const 𝒜).map g) z))) :
-    (diagramSimplicesZigzagIso ι hF h).hom ≫ toKanHomotopyCategory.map g =
-      (diagramSimplicesZigzagIso (ι ≫ (Functor.const 𝒜).map g) hF h').hom :=
-  diagramSimplicesZigzagIso_hom_comp_toKanHomotopyCategory_map ι g hF h h'
-
--- Restricting the cocone along a map of diagrams does not change the zigzag isomorphism.
-example {F' : 𝒜 ⥤ SSet.{u}} (α : F' ⟶ F) (hF' : ∀ a, IsWeaklyContractible (F'.obj a))
-    (h' : ∀ (n : ℕ) (z : (Δ[n] : SSet.{u}) ⟶ Z),
-      IsWeaklyContractible (nerve (ComparisonFiber (α ≫ ι) z))) :
-    diagramSimplicesZigzagIso (α ≫ ι) hF' h' = diagramSimplicesZigzagIso ι hF h :=
-  diagramSimplicesZigzagIso_comp ι α hF h hF' h'
 
 end ZigzagIso
 

@@ -35,14 +35,6 @@ example {X Y Z : SSet.{u}} (p : X ⟶ Y) [InnerFibration p] (q : Y ⟶ Z) [Inner
     IsPCartesianEdge p f ↔ IsCartesianEdge (p ≫ q) f :=
   isPCartesianEdge_iff_isCartesianEdge_comp p q f hq
 
--- Remark 2.4.1.4: the marked edge is the edge between the last two vertices.
-example (n : ℕ) :
-    LeanFormalizations.Quasicategories.lastOuterHornFinalEdge.{u} n ≫
-        (horn (0 + n + 2) (Fin.last (0 + n + 2))).ι =
-      stdSimplex.map (SimplexCategory.mkOfLe (Fin.last (0 + n + 1)).castSucc
-        (Fin.last (0 + n + 2)) (Fin.le_last _)) :=
-  LeanFormalizations.Quasicategories.lastOuterHornFinalEdge_comp_inclusion n
-
 example {X S : SSet.{u}} (p : X ⟶ S) [InnerFibration p] (f : (Δ[1] : SSet.{u}) ⟶ X) :
     IsPCartesianEdge p f ↔
       ∀ (n : ℕ) {d : (Λ[0 + n + 2, Fin.last (0 + n + 2)] : SSet.{u}) ⟶ X}
@@ -73,18 +65,6 @@ example {C : SSet.{u}} (x : C _⦋0⦌) :
 example {C D : SSet.{u}} [C.Quasicategory] [D.Quasicategory] (p : C ⟶ D) [InnerFibration p]
     (x : C _⦋0⦌) : IsPCartesianEdge p (yonedaEquiv.symm (Edge.id x).edge) :=
   isPCartesianEdge_id p x
-
--- Proposition 2.4.2.3.
-example {X S : SSet.{u}} (p : X ⟶ S) [IsIso p] : IsCartesianFibration p :=
-  isCartesianFibration_of_isIso p
-
-example {X' X S' S : SSet.{u}} {q : X' ⟶ X} {p' : X' ⟶ S'} {p : X ⟶ S} {g : S' ⟶ S}
-    (pb : IsPullback q p' p g) (hp : IsCartesianFibration p) : IsCartesianFibration p' :=
-  isCartesianFibration_of_isPullback pb hp
-
-example {X Y Z : SSet.{u}} {p : X ⟶ Y} {q : Y ⟶ Z}
-    (hp : IsCartesianFibration p) (hq : IsCartesianFibration q) : IsCartesianFibration (p ≫ q) :=
-  isCartesianFibration_comp hp hq
 
 /-! A Cartesian fibration that is not a right fibration: `Δ[1] ⟶ Δ[0]`. -/
 

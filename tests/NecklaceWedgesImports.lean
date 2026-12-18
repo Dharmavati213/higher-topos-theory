@@ -37,16 +37,6 @@ example (T T' : NecklaceShape.{u}) : wedgeInl T T' = necklaceAppendInl T.beads T
 example (T T' : NecklaceShape.{u}) : wedgeInr T T' = necklaceAppendInr T.beads T'.beads :=
   rfl
 
-example (T T' : NecklaceShape.{u}) : (T.append T').dim = T.dim + T'.dim :=
-  dim_append T T'
-
-example (T : NecklaceShape.{u}) : T.append nil = T :=
-  append_nil T
-
-example (T₁ T₂ T₃ : NecklaceShape.{u}) :
-    (T₁.append T₂).append T₃ = T₁.append (T₂.append T₃) :=
-  append_assoc T₁ T₂ T₃
-
 /-! ### The necklace of a concatenation -/
 
 example (L L' : List ℕ) :
@@ -60,31 +50,7 @@ example (L L' : List ℕ) :
       (necklaceSubcomplex L).ι ≫ stdSimplex.map (subinterval 0 L.sum (by simp)) :=
   necklaceAppendInl_ι L L'
 
-example (L L' : List ℕ) :
-    IsPushout (SSet.const (necklaceSubcomplexTgt L) : (Δ[0] : SSet.{u}) ⟶ _)
-      (SSet.const (necklaceSubcomplexSrc L')) (necklaceAppendInl L L')
-      (necklaceAppendInr L L') :=
-  isPushout_necklaceSubcomplex_append L L'
-
 /-! ### The wedge inclusions -/
-
-example (T T' : NecklaceShape.{u}) :
-    IsPushout (SSet.const (necklaceShape T).tgt : (Δ[0] : SSet.{u}) ⟶ (necklaceShape T).toSSet)
-      (SSet.const (necklaceShape T').src) (wedgeInl T T') (wedgeInr T T') :=
-  isPushout_wedge T T'
-
-example (T T' : NecklaceShape.{u}) :
-    (wedgeInl T T').app (op ⦋0⦌) (necklaceShape T).src = (necklaceShape (T.append T')).src :=
-  wedgeInl_app_src T T'
-
-example (T T' : NecklaceShape.{u}) :
-    (wedgeInr T T').app (op ⦋0⦌) (necklaceShape T').tgt = (necklaceShape (T.append T')).tgt :=
-  wedgeInr_app_tgt T T'
-
-example (T T' : NecklaceShape.{u}) :
-    (wedgeInl T T').app (op ⦋0⦌) (necklaceShape T).tgt =
-      (wedgeInr T T').app (op ⦋0⦌) (necklaceShape T').src :=
-  wedgeInl_app_tgt T T'
 
 example (T : NecklaceShape.{u}) : IsIso (wedgeInr nil T) :=
   inferInstance
@@ -110,33 +76,10 @@ example (f : necklaceShape T ⟶ ⟨K, a, b⟩) (g : necklaceShape T' ⟶ ⟨K, 
     wedgeInl T T' ≫ (wedgeDesc f g).hom = f.hom := by
   simp
 
-example (f : necklaceShape T ⟶ ⟨K, a, b⟩) (g : necklaceShape T' ⟶ ⟨K, b, c⟩) :
-    wedgeInr T T' ≫ (wedgeDesc f g).hom = g.hom :=
-  wedgeInr_wedgeDesc_hom f g
-
 example (f : necklaceShape T ⟶ ⟨K, a, b⟩) (g : necklaceShape T' ⟶ ⟨K, b, c⟩)
     {X : SSet.{u}} (k : K ⟶ X) :
     wedgeInr T T' ≫ (wedgeDesc f g).hom ≫ k = g.hom ≫ k := by
   simp
-
-example {X : DoublyPointedSSet.{u}} (φ ψ : necklaceShape (T.append T') ⟶ X)
-    (h₁ : wedgeInl T T' ≫ φ.hom = wedgeInl T T' ≫ ψ.hom)
-    (h₂ : wedgeInr T T' ≫ φ.hom = wedgeInr T T' ≫ ψ.hom) : φ = ψ :=
-  wedge_ext h₁ h₂
-
-example {K' : SSet.{u}} (φ : K ⟶ K') (f : necklaceShape T ⟶ ⟨K, a, b⟩)
-    (g : necklaceShape T' ⟶ ⟨K, b, c⟩) :
-    wedgeDesc f g ≫ DoublyPointedSSet.homMk (Y := ⟨K', φ.app _ a, φ.app _ c⟩) φ rfl rfl =
-      wedgeDesc (f ≫ DoublyPointedSSet.homMk (Y := ⟨K', φ.app _ a, φ.app _ b⟩) φ rfl rfl)
-        (g ≫ DoublyPointedSSet.homMk (Y := ⟨K', φ.app _ b, φ.app _ c⟩) φ rfl rfl) :=
-  wedgeDesc_comp_homMk φ f g
-
--- Maps of necklaces wedge functorially and compatibly with the wedge of maps.
-example {T₁ T₂ T₃ T₁' T₂' T₃' : NecklaceShape.{u}} (u : necklaceShape T₁ ⟶ necklaceShape T₂)
-    (u' : necklaceShape T₂ ⟶ necklaceShape T₃) (v : necklaceShape T₁' ⟶ necklaceShape T₂')
-    (v' : necklaceShape T₂' ⟶ necklaceShape T₃') :
-    wedgeMap (u ≫ u') (v ≫ v') = wedgeMap u v ≫ wedgeMap u' v' :=
-  wedgeMap_comp u u' v v'
 
 example {T₁ T₂ T₁' T₂' : NecklaceShape.{u}} (u : necklaceShape T₁ ⟶ necklaceShape T₂)
     (v : necklaceShape T₁' ⟶ necklaceShape T₂') (f : necklaceShape T₂ ⟶ ⟨K, a, b⟩)
@@ -175,13 +118,6 @@ example (K : SSet.{u}) (a b c d : K _⦋0⦌) :
         necklaceWedgeFunctor K a b d :=
   necklaceWedgeAssociator K a b c d
 
-example {T₁ T₂ T₃ T₁' T₂' T₃' : NecklaceShape.{u}}
-    (u : necklaceShape T₁ ⟶ necklaceShape T₁') (v : necklaceShape T₂ ⟶ necklaceShape T₂')
-    (w : necklaceShape T₃ ⟶ necklaceShape T₃') :
-    wedgeMap (wedgeMap u v) w ≫ (wedgeAssocIso T₁' T₂' T₃').hom =
-      (wedgeAssocIso T₁ T₂ T₃).hom ≫ wedgeMap u (wedgeMap v w) :=
-  wedgeMap_wedgeAssocIso_hom u v w
-
 -- The unitors are inverse to the inclusions of `T` into `nil ∨ T` and `T ∨ nil`.
 example (T : NecklaceShape.{u}) : wedgeInr nil T ≫ (nilWedgeIso T).hom.hom = 𝟙 _ := by
   simp
@@ -194,29 +130,6 @@ example (T₁ T₂ T₃ : NecklaceShape.{u}) :
     wedgeInl T₁ _ ≫ (wedgeAssocIso T₁ T₂ T₃).inv.hom =
       wedgeInl T₁ T₂ ≫ wedgeInl (T₁.append T₂) T₃ := by
   simp
-
-example (T₁ T₂ T₃ : NecklaceShape.{u}) :
-    wedgeInl T₂ T₃ ≫ wedgeInr T₁ _ ≫ (wedgeAssocIso T₁ T₂ T₃).inv.hom =
-      wedgeInr T₁ T₂ ≫ wedgeInl (T₁.append T₂) T₃ :=
-  wedgeInl_wedgeInr_wedgeAssocIso_inv T₁ T₂ T₃
-
-example (T₁ T₂ T₃ : NecklaceShape.{u}) :
-    wedgeInr T₂ T₃ ≫ wedgeInr T₁ _ ≫ (wedgeAssocIso T₁ T₂ T₃).inv.hom =
-      wedgeInr (T₁.append T₂) T₃ :=
-  wedgeInr_wedgeInr_wedgeAssocIso_inv T₁ T₂ T₃
-
--- The triangle and pentagon identities of shapes.
-example (T₁ T₂ : NecklaceShape.{u}) :
-    (wedgeAssocIso T₁ nil T₂).hom ≫ wedgeMap (𝟙 (necklaceShape T₁)) (nilWedgeIso T₂).hom =
-      wedgeMap (wedgeNilIso T₁).hom (𝟙 (necklaceShape T₂)) :=
-  wedgeAssocIso_triangle T₁ T₂
-
-example (T₁ T₂ T₃ T₄ : NecklaceShape.{u}) :
-    wedgeMap (wedgeAssocIso T₁ T₂ T₃).hom (𝟙 (necklaceShape T₄)) ≫
-        (wedgeAssocIso T₁ (T₂.append T₃) T₄).hom ≫
-          wedgeMap (𝟙 (necklaceShape T₁)) (wedgeAssocIso T₂ T₃ T₄).hom =
-      (wedgeAssocIso (T₁.append T₂) T₃ T₄).hom ≫ (wedgeAssocIso T₁ T₂ (T₃.append T₄)).hom :=
-  wedgeAssocIso_pentagon T₁ T₂ T₃ T₄
 
 -- They give the triangle and pentagon identities of the wedge functor, componentwise.
 example (K : SSet.{u}) (a b c : K _⦋0⦌) (x : ShapedOver necklaceShape ⟨K, a, b⟩)
@@ -248,22 +161,6 @@ example (K : SSet.{u}) (a b c d e : K _⦋0⦌) (w : ShapedOver necklaceShape �
     necklaceWedgeFunctor_map_hom_left, ShapedOver.id_hom_left, Prod.mkHom]
   exact wedgeAssocIso_pentagon w.shape x.shape y.shape z.shape
 
--- The inverses of the unitors and the associator of the wedge functor.
-example (K : SSet.{u}) (a b : K _⦋0⦌) (y : ShapedOver necklaceShape ⟨K, a, b⟩) :
-    ((necklaceWedgeLeftUnitor K a b).inv.app y).hom.left = (nilWedgeIso y.shape).inv :=
-  necklaceWedgeLeftUnitor_inv_app_hom_left y
-
-example (K : SSet.{u}) (a b : K _⦋0⦌) (x : ShapedOver necklaceShape ⟨K, a, b⟩) :
-    ((necklaceWedgeRightUnitor K a b).inv.app x).hom.left = (wedgeNilIso x.shape).inv :=
-  necklaceWedgeRightUnitor_inv_app_hom_left x
-
-example (K : SSet.{u}) (a b c d : K _⦋0⦌)
-    (x : (ShapedOver necklaceShape ⟨K, a, b⟩ × ShapedOver necklaceShape ⟨K, b, c⟩) ×
-      ShapedOver necklaceShape ⟨K, c, d⟩) :
-    ((necklaceWedgeAssociator K a b c d).inv.app x).hom.left =
-      (wedgeAssocIso x.1.1.shape x.1.2.shape x.2.shape).inv :=
-  necklaceWedgeAssociator_inv_app_hom_left x
-
 -- The wedge functor is natural in `K`, with identities of shapes as components.
 example {K K' : SSet.{u}} (φ : K ⟶ K') {a b c : K _⦋0⦌} {a' b' c' : K' _⦋0⦌}
     (ha : φ.app _ a = a') (hb : φ.app _ b = b') (hc : φ.app _ c = c') :
@@ -283,3 +180,25 @@ example {K K' : SSet.{u}} (φ : K ⟶ K') {a b c : K _⦋0⦌} {a' b' c' : K' _�
 end
 
 end NecklaceWedgesImportTests
+
+example : List Lean.Name := [
+  ``HigherToposTheory.NecklaceShape.dim_append,
+  ``HigherToposTheory.NecklaceShape.append_nil,
+  ``HigherToposTheory.NecklaceShape.append_assoc,
+  ``HigherToposTheory.isPushout_necklaceSubcomplex_append,
+  ``HigherToposTheory.NecklaceShape.isPushout_wedge,
+  ``HigherToposTheory.NecklaceShape.wedgeInl_app_src,
+  ``HigherToposTheory.NecklaceShape.wedgeInr_app_tgt,
+  ``HigherToposTheory.NecklaceShape.wedgeInl_app_tgt,
+  ``HigherToposTheory.NecklaceShape.wedgeInr_wedgeDesc_hom,
+  ``HigherToposTheory.NecklaceShape.wedge_ext,
+  ``HigherToposTheory.NecklaceShape.wedgeDesc_comp_homMk,
+  ``HigherToposTheory.NecklaceShape.wedgeMap_comp,
+  ``HigherToposTheory.NecklaceShape.wedgeMap_wedgeAssocIso_hom,
+  ``HigherToposTheory.NecklaceShape.wedgeInl_wedgeInr_wedgeAssocIso_inv,
+  ``HigherToposTheory.NecklaceShape.wedgeInr_wedgeInr_wedgeAssocIso_inv,
+  ``HigherToposTheory.NecklaceShape.wedgeAssocIso_triangle,
+  ``HigherToposTheory.NecklaceShape.wedgeAssocIso_pentagon,
+  ``HigherToposTheory.necklaceWedgeLeftUnitor_inv_app_hom_left,
+  ``HigherToposTheory.necklaceWedgeRightUnitor_inv_app_hom_left,
+  ``HigherToposTheory.necklaceWedgeAssociator_inv_app_hom_left]

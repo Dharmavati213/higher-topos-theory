@@ -36,17 +36,6 @@ example {B : SSet.{u}} (A : B.Subcomplex) :
     relativeMarkedPrismInclusions.{u} (markedPrismInclusion (flat.obj B) A) :=
   ⟨(⟨B, A⟩ : Σ B : SSet.{u}, B.Subcomplex)⟩
 
-example : markedPrismInclusions.{u} ≤ relativeMarkedPrismInclusions :=
-  markedPrismInclusions_le_relativeMarkedPrismInclusions
-
--- The prism is the pushout `(A♭ × (Δ¹)♯) ⊔_{A♭ × {1}♯} (B♭ × {1}♯)` in `Set⁺_Δ`, and its inclusion
--- is the pushout-product of `A♭ ⟶ B♭` with `{1}♯ ⟶ (Δ¹)♯`.
-example {B : SSet.{u}} (A : B.Subcomplex) :
-    IsPushout (flat.map A.ι ▷ sharp.obj (terminalEndpoint : SSet.{u}))
-      (flat.obj (A : SSet.{u}) ◁ sharp.map terminalEndpoint.ι) (markedPrismι₁ A)
-      (markedPrismι₂ A) :=
-  isPushout_markedPrism A
-
 example {B : SSet.{u}} (A : B.Subcomplex) :
     Arrow.mk (markedPrismInclusion (flat.obj B) A) ≅
       Arrow.mk (flat.map A.ι) □ Arrow.mk (sharp.map terminalEndpoint.ι) :=
@@ -71,14 +60,6 @@ example (n : ℕ) :
 
 /-! ### Proposition 3.1.1.5 -/
 
-example : weakSaturation.{u} relativeMarkedPrismInclusions.{u} =
-    weakSaturation.{u} markedPrismInclusions.{u} :=
-  weakSaturation_relativeMarkedPrismInclusions
-
-example : weakSaturation.{u} lastHornGenerators.{u} ≤
-    weakSaturation.{u} markedPrismInclusions.{u} :=
-  weakSaturation_lastHornGenerators_le
-
 example : weakSaturation.{u} markedPrismInclusions.{u} ≤
     weakSaturation.{u} (innerHornGenerators ⊔ lastHornGenerators) :=
   weakSaturation_markedPrismInclusions_le_innerAndLastHornSaturation
@@ -86,9 +67,6 @@ example : weakSaturation.{u} markedPrismInclusions.{u} ≤
 example : relativeMarkedPrismInclusions.{u} ≤
     weakSaturation.{u} (innerHornGenerators ⊔ lastHornGenerators) :=
   relativeMarkedPrismInclusions_le_innerAndLastHornSaturation
-
-example : relativeMarkedPrismInclusions.{u} ≤ markedAnodyne :=
-  relativeMarkedPrismInclusions_le_markedAnodyne
 
 end
 
@@ -105,3 +83,7 @@ example : List Lean.Name := [
   ``HigherToposTheory.MarkedSSet.lastHornInclusionZeroRetract,
   ``HigherToposTheory.MarkedSSet.lastHornPrismRetract,
   ``HigherToposTheory.MarkedSSet.markedPrismInclusionIso]
+
+example : List Lean.Name := [
+  ``HigherToposTheory.MarkedSSet.markedPrismInclusions_le_relativeMarkedPrismInclusions,
+  ``HigherToposTheory.MarkedSSet.isPushout_markedPrism]

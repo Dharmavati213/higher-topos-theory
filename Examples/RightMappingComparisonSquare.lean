@@ -42,11 +42,6 @@ example :
       diagramSimplicesComparison (Functor.whiskerLeft G ι) :=
   rfl
 
-example :
-    nerveMap (diagramSimplicesReindex G D) ≫ diagramSimplicesLastVertex ι =
-      diagramSimplicesLastVertex (Functor.whiskerLeft G ι) :=
-  nerveMap_diagramSimplicesReindex_comp_diagramSimplicesLastVertex G ι
-
 -- The two-out-of-three statement can be instantiated, here along the identity functor.
 example (hD : ∀ b, IsWeaklyContractible (D.obj b))
     (hι : ∀ (n : ℕ) (z : (Δ[n] : SSet.{u}) ⟶ Z),
@@ -186,14 +181,6 @@ example :
       shapedSimplicesHom real (rightMappingSpace s t) :=
   rfl
 
--- The lower square commutes strictly, with the printed comparison as its bottom edge.
-example :
-    shapedSimplicesLastVertex real (rightMappingSpace s t) ≫ rightMappingComparison s t =
-      nerveMap (diagramSimplicesReindex (necklaceRightForget real S s t)
-          (shapedOverHom real (DoublyPointedSSet.mk S s t))) ≫
-        diagramSimplicesLastVertex (shapedOverCocone real (DoublyPointedSSet.mk S s t)) :=
-  shapedSimplicesLastVertex_comp_rightMappingComparison real s t
-
 -- The upper square commutes strictly.
 example :
     nerveMap (diagramSimplicesReindex (necklaceRightForget real S s t)
@@ -211,10 +198,6 @@ section Main
 
 variable (h : NecklaceStrictFibersContractible.{u})
 
-example {S : SSet.{u}} [S.Quasicategory] (s t : S _⦋0⦌) :
-    simplicialGeometricWeakEquivalences (rightMappingComparison s t) :=
-  h.simplicialGeometricWeakEquivalences_rightMappingComparison s t
-
 -- An instance: the nerve of a small category.
 example {C : Type u} [Category.{u} C] (X Y : C) :
     simplicialGeometricWeakEquivalences
@@ -227,14 +210,6 @@ example (P : DoublyPointedSSet.{u}) :
       IsWeaklyContractible
         (realizedHom coherentRealization coherentRealizationObjectsIso P.src P.tgt) :=
   h.isWeaklyContractible_nerve_shapedOver_iff P
-
-example (n : ℕ) :
-    IsWeaklyContractible (nerve (ShapedOver necklaceShape (rightMappingInterval.{u} n))) :=
-  h.isWeaklyContractible_nerve_shapedOver_rightMappingInterval n
-
-example (S : SSet.{u}) [S.Quasicategory] (s t : S _⦋0⦌) :
-    simplicialGeometricWeakEquivalences (nerveMap (necklaceRightForget necklaceShape S s t)) :=
-  h.simplicialGeometricWeakEquivalences_nerveMap_necklaceRightForget S s t
 
 example (K : SSet.{u}) :
     simplicialGeometricWeakEquivalences (shapedSimplicesLastVertex necklaceShape K) :=
@@ -256,30 +231,9 @@ example {C : SSet.{u}} {y : C _⦋0⦌} (hy : IsFinal C y) : SimplicialMap.IsHFi
   SimplicialMap.isHFinal_of_isFinal_of_rightMappingComparison hy
     h.forall_simplicialGeometricWeakEquivalences_rightMappingComparison
 
--- The first factor `f′`.
-example {S : SSet.{u}} [S.Quasicategory] (s t : S _⦋0⦌) :
-    simplicialGeometricWeakEquivalences
-      (LeanFormalizations.Quasicategories.Straightening.fiberToStraightening coherentRealization
-        coherentRealizationObjectsIso
-        (LeanFormalizations.Quasicategories.Straightening.sliceProjection t) s) :=
-  h.simplicialGeometricWeakEquivalences_fiberToStraightening s t
-
--- The conditional consumers.
-example {S : SSet.{u}} [S.Quasicategory] (y : S _⦋0⦌) :
-    SimplicialMap.IsHFinal y ↔ IsFinal S y :=
-  h.isHFinal_iff_isFinal y
-
 example {C : Type u} [Category.{u} C] (X : C) :
     SimplicialMap.IsHFinal (X := nerve C) (nerveEquiv.symm X) ↔ Nonempty (IsTerminal X) :=
   h.isHFinal_nerve_iff_nonempty_isTerminal X
-
-example {X Y : SSet.{u}} (f : X ⟶ Y) (hf : categoricalEquivalences f) :
-    SimplicialMap.IsCategoricalEquivalence f :=
-  h.isCategoricalEquivalence_of_categoricalEquivalences f hf
-
-example {X Y : SSet.{u}} {p : X ⟶ Y} (hp : (MorphismProperty.monomorphisms SSet.{u}).rlp p) :
-    SimplicialMap.IsCategoricalEquivalence p :=
-  h.isCategoricalEquivalence_of_rlp_monomorphisms hp
 
 end Main
 

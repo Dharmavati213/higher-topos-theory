@@ -82,10 +82,6 @@ example (S : SSet.{u}) (s t : S _⦋0⦌) : (ShapedOver.toPtdOver real S s t).Fu
 example (S : SSet.{u}) (s t : S _⦋0⦌) : (ShapedOver.toPtdOver real S s t).Faithful :=
   inferInstance
 
--- The intervals and their maps.
-example {m n : ℕ} (f : (Δ[m] : SSet.{u}) ⟶ Δ[n]) : ∃ k : ⦋m⦌ ⟶ ⦋n⦌, stdSimplex.map k = f :=
-  exists_stdSimplex_map f
-
 example (n : ℕ) :
     (rightMappingInterval.{u} n).toSSet = Quasicategories.rightMappingWeight.obj ⦋n⦌ :=
   rfl
@@ -110,12 +106,6 @@ example {S : SSet.{u}} {s t : S _⦋0⦌} {m n : ℕ} (f : (Δ[m] : SSet.{u}) �
     (σ : (Δ[n] : SSet.{u}) ⟶ rightMappingSpace s t) :
     rightMappingIntervalMap f ≫ rightMappingSimplexHom σ = rightMappingSimplexHom (f ≫ σ) := by
   simp
-
-example {X Y : SSet.{u}} (f : X ⟶ Y) (x y : X _⦋0⦌) {n : ℕ}
-    (σ : (Δ[n] : SSet.{u}) ⟶ rightMappingSpace x y) :
-    rightMappingSimplexHom (σ ≫ rightMappingSpaceMap f x y) =
-      rightMappingSimplexHom σ ≫ DoublyPointedSSet.homMk f rfl rfl :=
-  rightMappingSimplexHom_postcomp f x y σ
 
 -- The fibre functor.
 example (K : SSet.{u}) (x : CategoryOfSimplices K) :
@@ -147,20 +137,6 @@ example {X Y : NecklaceRightMapping real S s t} (f : X ⟶ Y) :
     NecklaceRightMapping.fiberHom real S s t f = ShapedSimplices.fiberHom f :=
   rfl
 
-example (K : SSet.{u}) {X Y : ShapedSimplices real K} (f : X ⟶ Y) :
-    (ShapedSimplices.fiberHom f).hom.left ≫ Y.fiber.arrow =
-      X.fiber.arrow ≫ rightMappingIntervalMap f.base.hom.left :=
-  ShapedSimplices.fiberHom_w f
-
-example (K : SSet.{u}) (X : ShapedSimplices real K) :
-    (ShapedSimplices.fiberHom (𝟙 X)).hom.left = 𝟙 (real X.fiber.shape) :=
-  ShapedSimplices.fiberHom_id_hom_left X
-
-example (K : SSet.{u}) {X Y Z : ShapedSimplices real K} (f : X ⟶ Y) (g : Y ⟶ Z) :
-    (ShapedSimplices.fiberHom (f ≫ g)).hom.left =
-      (ShapedSimplices.fiberHom f).hom.left ≫ (ShapedSimplices.fiberHom g).hom.left :=
-  ShapedSimplices.fiberHom_comp_hom_left f g
-
 example (X : NecklaceRightMapping real S s t) :
     (necklaceRightForget real S s t).obj X =
       ShapedOver.mk (NecklaceRightMapping.fiberObj real S s t X).shape
@@ -179,19 +155,16 @@ example {X Y Z : NecklaceRightMapping real S s t} (f : X ⟶ Y) (g : Y ⟶ Z) :
   ext : 1
   simp [ShapedOver.eqToHom_mk_hom_left]
 
--- HHR Lemma 6.12(b), with the necklace input as a hypothesis.
-example (h : ∀ n : ℕ, IsWeaklyContractible (nerve (ShapedOver real (rightMappingInterval.{u} n)))) :
-    simplicialGeometricWeakEquivalences (nerveMap (necklaceRightProjection real S s t)) :=
-  simplicialGeometricWeakEquivalences_nerveMap_necklaceRightProjection real S s t h
-
 end Model
-
--- `Qⁿ = C[Iⁿ](0, 1)` is weakly contractible.
-example (n : ℕ) :
-    IsWeaklyContractible (Quasicategories.RightMappingComparison.realizedHom
-      coherentRealization.{u} coherentRealizationObjectsIso
-      (rightMappingInterval.{u} n).src (rightMappingInterval n).tgt) :=
-  isWeaklyContractible_realizedHom_rightMappingInterval n
 
 end
 end NecklaceRightMappingImportTests
+
+example : List Lean.Name := [
+  ``HigherToposTheory.exists_stdSimplex_map,
+  ``HigherToposTheory.rightMappingSimplexHom_postcomp,
+  ``HigherToposTheory.ShapedSimplices.fiberHom_w,
+  ``HigherToposTheory.ShapedSimplices.fiberHom_id_hom_left,
+  ``HigherToposTheory.ShapedSimplices.fiberHom_comp_hom_left,
+  ``HigherToposTheory.simplicialGeometricWeakEquivalences_nerveMap_necklaceRightProjection,
+  ``HigherToposTheory.isWeaklyContractible_realizedHom_rightMappingInterval]

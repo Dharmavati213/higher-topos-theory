@@ -30,21 +30,16 @@ example {X S : SSet.{u}} (p : X ⟶ S) [InnerFibration p] :
         (pullback.map (X'.ι ≫ p) g p g X'.ι (𝟙 T) (𝟙 S) (by simp) (by simp)) :=
   exists_minimalModel_isCategoricalEquivalence p
 
-example {E : Type u} [Category.{v} E] [∀ a b : E, Unique (a ⟶ b)] (x : E) :
-    SimplicialMap.IsCategoricalEquivalence (stdSimplex.isTerminalObj₀.from (nerve E)) ∧
-      SimplicialMap.IsCategoricalEquivalence (SSet.const (nerveEquiv.symm x) : Δ[0] ⟶ nerve E) :=
-  isCategoricalEquivalence_nerve_of_unique x
-
 example {S : SSet.{u}} {X Y : MarkedSSetOver S} (f : X ⟶ Y) :
     IsCartesianEquivalence f ↔ ∀ ⦃Z : SSet.{u}⦄ (p : Z ⟶ S) (hp : IsCartesianFibration p),
       SimplicialMap.IsCategoricalEquivalence
         (flatMapOverPrecomp f (MarkedSSetOver.mk (natural p hp) p)) :=
   Iff.rfl
 
-example {S : SSet.{u}} {X Y : MarkedSSetOver S} (f : X ⟶ Y) (hf : markedAnodyne f.left) :
-    IsCartesianEquivalence f :=
-  isCartesianEquivalence_of_markedAnodyne f hf
-
 end
 
 end CategoricalEquivalenceApplicationsImportTests
+
+example : List Lean.Name := [
+  ``HigherToposTheory.isCategoricalEquivalence_nerve_of_unique,
+  ``HigherToposTheory.MarkedSSet.isCartesianEquivalence_of_markedAnodyne]

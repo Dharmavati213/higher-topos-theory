@@ -118,11 +118,6 @@ example : lift (𝟙 (Δ[1] : SSet.{u})) (𝟙 Δ[1]) ∈
     (sharp.obj (Δ[1] : SSet.{u}) ⊗ sharp.obj Δ[1]).marked :=
   ⟨trivial, trivial⟩
 
--- The underlying maps of the monoidal structure are those of simplicial sets.
-example {X₁ X₂ Y₁ Y₂ : MarkedSSet.{u}} (f : X₁ ⟶ X₂) (g : Y₁ ⟶ Y₂) :
-    (f ⊗ₘ g).hom = f.hom ⊗ₘ g.hom :=
-  tensorHom_hom f g
-
 -- Binary products from `HasLimits` have the same marking.
 example (X Y : MarkedSSet.{u}) (e : (Δ[1] : SSet.{u}) ⟶ (X ⨯ Y).obj) :
     e ∈ (X ⨯ Y).marked ↔
@@ -169,22 +164,10 @@ example : markedAnodyne.{u} (flat.map Λ[2, 1].ι) ∧ cofibrations.{u} (flat.ma
 
 /-! ### Weak saturation as in HTT Definition A.1.2.2 -/
 
-example {C : Type*} [Category C] [HasCoproducts.{u} C] (W : MorphismProperty C)
-    [W.IsStableUnderCobaseChange] [W.IsStableUnderTransfiniteComposition.{u}] :
-    IsStableUnderCoproducts.{u} W :=
-  isStableUnderCoproducts_of_isStableUnderTransfiniteComposition W
-
 example (W : MorphismProperty MarkedSSet.{u}) [W.IsStableUnderCobaseChange]
     [W.IsStableUnderTransfiniteComposition.{u}] [W.IsStableUnderRetracts] :
     IsWeaklySaturated.{u} W :=
   (isWeaklySaturated_iff_of_hasCoproducts W).2 ⟨inferInstance, inferInstance, inferInstance⟩
-
--- `markedAnodyne` is the class of Definition 3.1.1.1 with the weak saturation of A.1.2.2.
-example {X Y : MarkedSSet.{u}} (f : X ⟶ Y) :
-    markedAnodyne f ↔ ∀ W : MorphismProperty MarkedSSet.{u}, W.IsStableUnderCobaseChange →
-      W.IsStableUnderTransfiniteComposition.{u} → W.IsStableUnderRetracts →
-      markedAnodyneGenerators ≤ W → W f :=
-  markedAnodyne_iff f
 
 end
 

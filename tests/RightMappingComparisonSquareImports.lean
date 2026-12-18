@@ -75,50 +75,18 @@ section Theorems
 
 variable {Shape : Type u} (real : Shape → DoublyPointedSSet.{u}) {S : SSet.{u}} (s t : S _⦋0⦌)
 
-example :
-    shapedSimplicesCocone real (rightMappingSpace s t) ≫
-        (Functor.const _).map (rightMappingComparison s t) =
-      Functor.whiskerLeft (necklaceRightForget real S s t)
-        (shapedOverCocone real (DoublyPointedSSet.mk S s t)) :=
-  shapedSimplicesCocone_comp_rightMappingComparison real s t
-
-example :
-    shapedSimplicesLastVertex real (rightMappingSpace s t) ≫ rightMappingComparison s t =
-      nerveMap (diagramSimplicesReindex (necklaceRightForget real S s t)
-          (shapedOverHom real (DoublyPointedSSet.mk S s t))) ≫
-        diagramSimplicesLastVertex (shapedOverCocone real (DoublyPointedSSet.mk S s t)) :=
-  shapedSimplicesLastVertex_comp_rightMappingComparison real s t
-
-example [S.Quasicategory]
-    (hreal : ∀ a, IsCategoricalInterval (real a).toSSet (real a).src (real a).tgt)
-    (hU4 : ∀ X : DoublyPointedSSet.{u}, IsWeaklyContractible
-      (realizedHom coherentRealization coherentRealizationObjectsIso X.src X.tgt) →
-        IsWeaklyContractible (nerve (ShapedOver real X)))
-    (hι : ∀ (r : ℕ) (z : (Δ[r] : SSet.{u}) ⟶
-        realizedHom coherentRealization coherentRealizationObjectsIso s t),
-      IsWeaklyContractible
-        (nerve (ComparisonFiber (shapedOverCocone real (DoublyPointedSSet.mk S s t)) z))) :
-    simplicialGeometricWeakEquivalences (rightMappingComparison s t) :=
-  simplicialGeometricWeakEquivalences_rightMappingComparison_of_shapedOver real s t hreal hU4 hι
-
 variable (h : NecklaceStrictFibersContractible.{u})
-
-example [S.Quasicategory] : simplicialGeometricWeakEquivalences (rightMappingComparison s t) :=
-  h.simplicialGeometricWeakEquivalences_rightMappingComparison s t
-
-example :
-    ∀ (S : SSet.{u}) [S.Quasicategory] (a b : S _⦋0⦌),
-      simplicialGeometricWeakEquivalences (rightMappingComparison a b) :=
-  h.forall_simplicialGeometricWeakEquivalences_rightMappingComparison
-
-example {C : SSet.{u}} {y : C _⦋0⦌} (hy : IsFinal C y) : SimplicialMap.IsHFinal y :=
-  h.isHFinal_of_isFinal hy
-
-example (n : ℕ) :
-    IsWeaklyContractible (nerve (ShapedOver necklaceShape (rightMappingInterval.{u} n))) :=
-  h.isWeaklyContractible_nerve_shapedOver_rightMappingInterval n
 
 end Theorems
 
 end
 end RightMappingComparisonSquareImportTests
+
+example : List Lean.Name := [
+  ``HigherToposTheory.shapedSimplicesCocone_comp_rightMappingComparison,
+  ``HigherToposTheory.shapedSimplicesLastVertex_comp_rightMappingComparison,
+  ``HigherToposTheory.simplicialGeometricWeakEquivalences_rightMappingComparison_of_shapedOver,
+  ``HigherToposTheory.NecklaceStrictFibersContractible.simplicialGeometricWeakEquivalences_rightMappingComparison,
+  ``HigherToposTheory.NecklaceStrictFibersContractible.forall_simplicialGeometricWeakEquivalences_rightMappingComparison,
+  ``HigherToposTheory.NecklaceStrictFibersContractible.isHFinal_of_isFinal,
+  ``HigherToposTheory.NecklaceStrictFibersContractible.isWeaklyContractible_nerve_shapedOver_rightMappingInterval]

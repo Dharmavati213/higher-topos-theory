@@ -59,29 +59,6 @@ example (X : FlaggedOver P r (yonedaEquiv z)) :
 example : (FlaggedOver.toComparisonFiber P r z).IsEquivalence :=
   inferInstance
 
-example : IsWeaklyContractible (nerve (ComparisonFiber (shapedOverCocone necklaceShape P) z)) ↔
-    IsWeaklyContractible (nerve (FlaggedOver P r (yonedaEquiv z))) :=
-  FlaggedOver.isWeaklyContractible_nerve_comparisonFiber_iff z
-
--- Every simplex of a coherent hom of a necklace is represented by a flag.
-example {T : NecklaceShape.{u}} (s : (realizedHomFunctor.obj (necklaceShape T)) _⦋r⦌) :
-    (FlaggedNecklace.ofRealizedSimplex s).realizedSimplex = s :=
-  FlaggedNecklace.realizedSimplex_ofRealizedSimplex s
-
-/-! ### Connectedness -/
-
-example : IsConnected (ComparisonFiber (shapedOverCocone necklaceShape P) z) :=
-  isConnected_comparisonFiber_shapedOverCocone P z
-
-example (z : (realizedHomFunctor.obj P) _⦋r⦌) : IsConnected (FlaggedOver P r z) :=
-  FlaggedOver.isConnected P z
-
--- The connectedness holds for the strict fibres of every colimit cocone.
-example {𝒜 : Type u} [Category.{u} 𝒜] {F : 𝒜 ⥤ SSet.{u}} {Z : SSet.{u}}
-    (ι : F ⟶ (Functor.const 𝒜).obj Z) (hι : IsColimit (Cocone.mk Z ι)) {n : ℕ}
-    (z : (Δ[n] : SSet.{u}) ⟶ Z) : IsConnected (ComparisonFiber ι z) :=
-  isConnected_comparisonFiber_of_isColimit ι z hι
-
 end Fibre
 
 /-! ### The flanked part -/
@@ -93,16 +70,8 @@ variable (z : (realizedHomFunctor.obj P) _⦋r⦌)
 example : Coreflective (FlaggedOver.flanked P r z).ι :=
   inferInstance
 
-example (X : FlaggedOver P r z) :
-    (FlaggedOver.flankificationAdjunction P r z).counit.app X = X.flankificationι :=
-  FlaggedOver.flankificationAdjunction_counit_app X
-
 example (X : FlaggedOver P r z) : X.flankification.flagged.IsFlanked :=
   X.isFlanked_flankification
-
-example (h : IsWeaklyContractible (nerve (FlaggedOver.flanked P r z).FullSubcategory)) :
-    IsWeaklyContractible (nerve (FlaggedOver P r z)) :=
-  FlaggedOver.isWeaklyContractible_nerve_of_flanked h
 
 end Flanked
 

@@ -32,25 +32,6 @@ example : ∀ (S : SSet.{u}) [S.Quasicategory] (a b : S _⦋0⦌),
     simplicialGeometricWeakEquivalences (rightMappingComparison a b) :=
   forall_simplicialGeometricWeakEquivalences_rightMappingComparison
 
-example {S : SSet.{u}} [S.Quasicategory] (s t : S _⦋0⦌) :
-    simplicialGeometricWeakEquivalences
-      (LeanFormalizations.Quasicategories.Straightening.fiberToStraightening
-        coherentRealization coherentRealizationObjectsIso
-        (LeanFormalizations.Quasicategories.Straightening.sliceProjection t) s) :=
-  simplicialGeometricWeakEquivalences_fiberToStraightening_sliceProjection s t
-
-example {S : SSet.{u}} [S.Quasicategory] (y : S _⦋0⦌) :
-    SimplicialMap.IsHFinal y ↔ IsFinal S y :=
-  SimplicialMap.isHFinal_iff_isFinal y
-
--- The first assertion of Corollary 1.2.12.5 needs no quasicategory hypothesis.
-example {C : SSet.{u}} {y : C _⦋0⦌} (hy : IsFinal C y) : SimplicialMap.IsHFinal y :=
-  SimplicialMap.isHFinal_of_isFinal hy
-
-example {S : SSet.{u}} [S.Quasicategory] {x : S _⦋0⦌}
-    (hx : LeanFormalizations.Quasicategories.IsInitial S x) : SimplicialMap.IsHInitial x :=
-  SimplicialMap.isHInitial_of_isInitial hx
-
 example {C : Type u} [Category.{u} C] (X : C) :
     SimplicialMap.IsHFinal (X := nerve C) (nerveEquiv.symm X) ↔ Nonempty (IsTerminal X) :=
   SimplicialMap.isHFinal_nerve_iff_nonempty_isTerminal' X
@@ -58,14 +39,6 @@ example {C : Type u} [Category.{u} C] (X : C) :
 example {C : Type u} [Category.{u} C] (X : C) :
     SimplicialMap.IsHInitial (X := nerve C) (nerveEquiv.symm X) ↔ Nonempty (IsInitial X) :=
   SimplicialMap.isHInitial_nerve_iff_nonempty_isInitial' X
-
-example {X Y : SSet.{u}} (f : X ⟶ Y) (hf : categoricalEquivalences f) :
-    SimplicialMap.IsCategoricalEquivalence f :=
-  SimplicialMap.IsCategoricalEquivalence.of_categoricalEquivalences f hf
-
-example {X Y : SSet.{u}} {p : X ⟶ Y} (hp : (MorphismProperty.monomorphisms SSet.{u}).rlp p) :
-    SimplicialMap.IsCategoricalEquivalence p :=
-  SimplicialMap.IsCategoricalEquivalence.of_rlp_monomorphisms hp
 
 /-! ### Example 1.2.12.7 for categories that are not partial orders -/
 

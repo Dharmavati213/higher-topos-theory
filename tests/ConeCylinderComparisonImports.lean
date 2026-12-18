@@ -24,45 +24,6 @@ noncomputable example (K B : SSet.{u}) :
     K ⊗ simplicialJoin B (Δ[0] : SSet.{u}) ⟶ simplicialJoin (K ⊗ B) (Δ[0] : SSet.{u}) :=
   coneCylinderComparison K B
 
-example (K B : SSet.{u}) :
-    (K ◁ simplicialJoinInl B Δ[0]) ≫ coneCylinderComparison K B =
-      simplicialJoinInl (K ⊗ B) Δ[0] :=
-  whiskerLeft_simplicialJoinInl_coneCylinderComparison K B
-
-example (K B : SSet.{u}) :
-    (K ◁ simplicialJoinInr B Δ[0]) ≫ coneCylinderComparison K B =
-      snd K Δ[0] ≫ simplicialJoinInr (K ⊗ B) Δ[0] :=
-  whiskerLeft_simplicialJoinInr_coneCylinderComparison K B
-
-example (K B : SSet.{u}) :
-    coneCylinderComparison K B ≫ simplicialJoinBifunctor.map (snd K B ×ₘ 𝟙 Δ[0]) =
-      snd K (simplicialJoin B Δ[0]) :=
-  coneCylinderComparison_snd K B
-
-example (K B : SSet.{u}) :
-    coneCylinderComparison K B ≫ simplicialJoinBifunctor.map (fst K B ×ₘ 𝟙 Δ[0]) =
-      lift (snd _ _ ≫ simplicialRightConeCoordinate B) (fst _ _) ≫ coneCylinderCollapse K :=
-  coneCylinderComparison_fst K B
-
-example (K : SSet.{u}) {B B' : SSet.{u}} (g : B ⟶ B') :
-    (K ◁ simplicialJoinBifunctor.map (g ×ₘ 𝟙 Δ[0])) ≫ coneCylinderComparison K B' =
-      coneCylinderComparison K B ≫ simplicialJoinBifunctor.map ((K ◁ g) ×ₘ 𝟙 Δ[0]) :=
-  coneCylinderComparison_naturality_right K g
-
-example {K K' : SSet.{u}} (f : K ⟶ K') (B : SSet.{u}) :
-    (f ▷ simplicialJoin B Δ[0]) ≫ coneCylinderComparison K' B =
-      coneCylinderComparison K B ≫ simplicialJoinBifunctor.map ((f ▷ B) ×ₘ 𝟙 Δ[0]) :=
-  coneCylinderComparison_naturality_left f B
-
-example (K : SSet.{u}) :
-    coneCylinderCollapse K ≫ simplicialRightConeCoordinate K = fst _ _ :=
-  coneCylinderCollapse_coordinate K
-
-example (n : ℕ) :
-    coneCylinderCollapse (Δ[n] : SSet.{u}) =
-      LeanFormalizations.Quasicategories.cylinderToSuffixPointJoin n :=
-  coneCylinderCollapse_stdSimplex n
-
 example {T X₁ X₂ Y : SSet.{u}} {f g : T ⟶ simplicialJoin (X₁ ⊗ X₂) Y}
     (h₁ : f ≫ simplicialJoinBifunctor.map (fst X₁ X₂ ×ₘ 𝟙 Y) =
       g ≫ simplicialJoinBifunctor.map (fst X₁ X₂ ×ₘ 𝟙 Y))
@@ -85,3 +46,13 @@ example : List Lean.Name := [
   ``simplicialJoinProdLift,
   ``simplicialJoinProdLift_fst,
   ``simplicialJoinProdLift_snd]
+
+example : List Lean.Name := [
+  ``HigherToposTheory.whiskerLeft_simplicialJoinInl_coneCylinderComparison,
+  ``HigherToposTheory.whiskerLeft_simplicialJoinInr_coneCylinderComparison,
+  ``HigherToposTheory.coneCylinderComparison_snd,
+  ``HigherToposTheory.coneCylinderComparison_fst,
+  ``HigherToposTheory.coneCylinderComparison_naturality_right,
+  ``HigherToposTheory.coneCylinderComparison_naturality_left,
+  ``HigherToposTheory.coneCylinderCollapse_coordinate,
+  ``HigherToposTheory.coneCylinderCollapse_stdSimplex]

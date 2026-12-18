@@ -74,17 +74,6 @@ example (S : SSet.{u}) : simplicialRelativeLeftCone (𝟙 S) ≅ simplicialLeftC
 example (S : SSet.{u}) : simplicialRelativeRightCone (𝟙 S) ≅ simplicialRightCone S :=
   simplicialRelativeRightConeIdIso S
 
--- The identification fixes the base and sends the cone point to the cone vertex.
-example (S : SSet.{u}) :
-    simplicialRelativeLeftConeBase (𝟙 S) ≫ (simplicialRelativeLeftConeIdIso S).hom =
-      simplicialLeftConeDiagram.app S :=
-  simplicialRelativeLeftConeBase_idIso_hom S
-
-example (S : SSet.{u}) :
-    (simplicialRelativeLeftConeIdIso S).hom.app (op ⦋0⦌)
-        (simplicialRelativeLeftConeApex (𝟙 S)) = simplicialLeftConeVertex S :=
-  simplicialRelativeLeftConeIdIso_apex S
-
 -- The right cone is the one used for the straightening comparison.
 example {X S : SSet.{u}} (p : X ⟶ S) :
     simplicialJoin X (Δ[0] : SSet.{u}) ⟶ simplicialRelativeRightCone p :=

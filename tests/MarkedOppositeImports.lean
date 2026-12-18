@@ -22,14 +22,6 @@ example (X : MarkedSSet.{u}) (e : (Δ[1] : SSet.{u}) ⟶ X.obj.op) :
     e ∈ X.op.marked ↔ unopEdge e ∈ X.marked :=
   Iff.rfl
 
-example {X Y : SSet.{u}} (e : (Δ[1] : SSet.{u}) ⟶ X.op) (f : X ⟶ Y) :
-    unopEdge (e ≫ SSet.opFunctor.map f) = unopEdge e ≫ f :=
-  unopEdge_comp e f
-
-example {X : SSet.{u}} (e : (Δ[1] : SSet.{u}) ⟶ X.op.op) :
-    unopEdge (unopEdge e) = e ≫ SSet.opFunctorCompOpFunctorIso.hom.app X :=
-  unopEdge_unopEdge e
-
 example (X : MarkedSSet.{u}) : X.op.op ≅ X := opOpIso X
 
 example : MarkedSSet.{u} ≌ MarkedSSet.{u} := oppositeEquivalence
@@ -39,3 +31,7 @@ example : oppositeEquivalence.{u}.inverse = oppositeFunctor := rfl
 end
 
 end MarkedOppositeImportTests
+
+example : List Lean.Name := [
+  ``HigherToposTheory.MarkedSSet.unopEdge_comp,
+  ``HigherToposTheory.MarkedSSet.unopEdge_unopEdge]

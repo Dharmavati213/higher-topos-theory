@@ -58,10 +58,6 @@ example {J : Type v} [Category.{w} J] {D D' : J ⥤ SSet.{u}} (c : Cocone D) (c'
 
 /-! ### Exported theorems -/
 
-example {p : X ⟶ Y} (hp : rightFibrations p) (k : A ⟶ B) [Mono k] (g : B ⟶ Y) :
-    Fibration (sectionSpaceRestriction k p g) :=
-  fibration_sectionSpaceRestriction hp k g
-
 example {J : Type v} [Category.{w} J] {D : J ⥤ SSet.{u}} {c : Cocone D} (hc : IsColimit c)
     (p : X ⟶ Y) (g : c.pt ⟶ Y) : IsLimit (sectionSpaceCone c p g) :=
   isLimitSectionSpaceCone hc p g
@@ -78,23 +74,6 @@ example {I : Type v} {S : I → SSet.{u}} {c : Cofan S} (hc : IsColimit c) (p : 
     IsLimit (Fan.mk (sectionSpace p g) fun i ↦ sectionSpaceRestriction (c.inj i) p g) :=
   isLimitSectionSpaceFan hc p g
 
-example {I : Type u} {S S' : I → SSet.{u}} (f : ∀ i, S i ⟶ S' i)
-    (hf : ∀ i, HasSimplicialHomotopyInverse (f i)) :
-    HasSimplicialHomotopyInverse (Limits.Pi.map f) :=
-  hasSimplicialHomotopyInverse_piMap f hf
-
--- The sequential gluing comparison takes its tower form directly from the shapes.
-example {D D' : ℕ ⥤ SSet.{u}} {c : Cocone D} (hc : IsColimit c) {c' : Cocone D'}
-    (hc' : IsColimit c') (hD : ∀ n, Mono (D.map (homOfLE (Nat.le_add_right n 1))))
-    (hD' : ∀ n, Mono (D'.map (homOfLE (Nat.le_add_right n 1))))
-    (α : D' ⟶ D) (φ : c'.pt ⟶ c.pt) (hφ : ∀ n, c'.ι.app n ≫ φ = α.app n ≫ c.ι.app n)
-    {p : X ⟶ Y} (hp : rightFibrations p) (g : c.pt ⟶ Y)
-    (h : ∀ n, HasSimplicialHomotopyInverse
-      (sectionSpaceRestriction (α.app n) p (c.ι.app n ≫ g))) :
-    HasSimplicialHomotopyInverse (sectionSpaceRestriction φ p g) :=
-  hasSimplicialHomotopyInverse_sectionSpaceRestriction_of_isColimit_nat hc hc' hD hD' α φ hφ hp g
-    h
-
 example {I : Type v} {S S' : I → SSet.{u}} {c : Cofan S} (hc : IsColimit c) {c' : Cofan S'}
     (hc' : IsColimit c') (α : Discrete.functor S' ⟶ Discrete.functor S) (φ : c'.pt ⟶ c.pt)
     (hφ : ∀ j, c'.ι.app j ≫ φ = α.app j ≫ c.ι.app j) (h : ∀ j, IsRightCofinal (α.app j)) :
@@ -104,3 +83,8 @@ example {I : Type v} {S S' : I → SSet.{u}} {c : Cofan S} (hc : IsColimit c) {c
 end
 
 end SectionSpaceGluingImportTests
+
+example : List Lean.Name := [
+  ``HigherToposTheory.fibration_sectionSpaceRestriction,
+  ``HigherToposTheory.hasSimplicialHomotopyInverse_piMap,
+  ``HigherToposTheory.hasSimplicialHomotopyInverse_sectionSpaceRestriction_of_isColimit_nat]

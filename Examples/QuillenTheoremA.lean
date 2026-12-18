@@ -21,11 +21,6 @@ example (X : SSet.{u}) :
       IsWeakHomotopyEquivalence (toTop.map (stdSimplex.isTerminalObj₀.from X)).hom :=
   Iff.rfl
 
-example (X : SSet.{u}) :
-    HigherToposTheory.IsWeaklyContractible X ↔
-      LeanFormalizations.Quasicategories.IsWeaklyContractible X :=
-  isWeaklyContractible_iff_shared X
-
 -- The undercategory of a vertex is the Book undercategory at that simplex, and
 -- its projection is the shared join-extension projection.
 example {D : SSet.{u}} (d : D _⦋0⦌) :

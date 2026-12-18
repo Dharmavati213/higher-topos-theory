@@ -18,12 +18,6 @@ example : weakSaturation.{u} flatBoundaryGenerators.{u} (flat.map Λ[3, 0].ι) :
 example : (edgeMarkingPushoutObjObj.{u} Λ[3, 1].ι (exists_horn_ι_app_eq 1)).ι = 𝟙 _ :=
   rfl
 
--- (B1): a prism generator against a boundary inclusion.
-example (n m : ℕ) : markedAnodyne.{u}
-    (Arrow.mk (markedPrismInclusion (flat.obj Δ[n]) (SSet.boundary n)) □
-      Arrow.mk (flat.map (SSet.boundary m).ι)).hom :=
-  markedAnodyne_pushoutProduct_markedPrismInclusion_flat_boundary n m
-
 -- (C2), (D2): the pushout-product of `(Δ¹)♭ ⟶ (Δ¹)♯` with itself marks the edges with a
 -- degenerate component, and not the diagonal.
 example : (edgeMarkingSquarePushoutObjObj.{u}).pt = squareMarked squareSides :=

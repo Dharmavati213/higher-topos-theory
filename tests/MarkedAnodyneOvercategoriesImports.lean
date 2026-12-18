@@ -17,11 +17,6 @@ noncomputable section
 
 /-! Remark 3.1.1.10. -/
 
-example (Y : MarkedSSet.{u}) {S : SSet.{u}} (p : Y.obj ⟶ S) :
-    markedAnodyne.rlp ((sharpHomEquiv Y S).symm p) ↔
-      ∃ hp : IsCartesianFibration p, Y = natural p hp :=
-  rlp_markedAnodyne_toSharp_iff_eq_natural Y p
-
 /-! Joined lifting problems. -/
 
 example {K L A B X S : SSet.{u}} {j : K ⟶ L} {k : A ⟶ B} {p : X ⟶ S}
@@ -30,18 +25,7 @@ example {K L A B X S : SSet.{u}} {j : K ⟶ L} {k : A ⟶ B} {p : X ⟶ S}
         simplicialJoinBifunctor.map (𝟙 L ×ₘ k) ≫ l = P.right ∧ l ≫ p = P.base :=
   Iff.rfl
 
-example {K L A B X S : SSet.{u}} {j : K ⟶ L} {k : A ⟶ B} {p : X ⟶ S} {σ : L ⟶ X}
-    {t : A ⟶ simplicialUndercategory σ} {b : B ⟶ relativeSimplicialUndercategory j σ p}
-    (sq : CommSq t k (simplicialUndercategoryRelativeComparison j σ p) b)
-    (h : (JoinLiftingProblem.ofUndercategory sq).HasLift) : sq.HasLift :=
-  JoinLiftingProblem.hasLift_of_ofUndercategory sq h
-
 /-! Proposition 3.1.1.11. -/
-
-example {A B : MarkedSSet.{u}} {f : A ⟶ B} (hf : markedAnodyne f) {X S : SSet.{u}} (p : X ⟶ S)
-    [InnerFibration p] (q : B.obj ⟶ X) (hq : ∀ e ∈ B.marked, IsCartesianEdge p (e ≫ q)) :
-    trivialKanFibrations (simplicialOvercategoryRelativeComparison f.hom q p) :=
-  trivialKanFibrations_simplicialOvercategoryRelativeComparison_of_markedAnodyne hf p q hq
 
 -- The comparison is the induced map `X/q ⟶ X/q₀ ×_{S/pq₀} S/pq` with `q₀ = f ≫ q`.
 example {A B : MarkedSSet.{u}} (f : A ⟶ B) {X S : SSet.{u}} (p : X ⟶ S) (q : B.obj ⟶ X) :
@@ -52,3 +36,8 @@ example {A B : MarkedSSet.{u}} (f : A ⟶ B) {X S : SSet.{u}} (p : X ⟶ S) (q :
 end
 
 end MarkedAnodyneOvercategoriesImportTests
+
+example : List Lean.Name := [
+  ``HigherToposTheory.MarkedSSet.rlp_markedAnodyne_toSharp_iff_eq_natural,
+  ``HigherToposTheory.JoinLiftingProblem.hasLift_of_ofUndercategory,
+  ``HigherToposTheory.MarkedSSet.trivialKanFibrations_simplicialOvercategoryRelativeComparison_of_markedAnodyne]

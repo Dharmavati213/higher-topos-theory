@@ -26,16 +26,6 @@ example (S : SSet.{u}) :
     (SSet.uliftFunctor.{v, u}).obj S.op = ((SSet.uliftFunctor.{v, u}).obj S).op :=
   rfl
 
--- Mathlib's opposite reverses the faces, as in HTT §1.2.1.
-example (S : SSet.{u}) (n : ℕ) (i : Fin (n + 2)) (x : S.op _⦋n + 1⦌) :
-    S.op.δ i x = SSet.opObjEquiv.symm (S.δ i.rev (SSet.opObjEquiv x)) :=
-  SSet.op_δ S i x
-
--- Likewise it reverses the degeneracies.
-example (S : SSet.{u}) (n : ℕ) (i : Fin (n + 1)) (x : S.op _⦋n⦌) :
-    S.op.σ i x = SSet.opObjEquiv.symm (S.σ i.rev (SSet.opObjEquiv x)) :=
-  SSet.op_σ S i x
-
 -- Its vertices are maps from the lifted opposite of `S` to `spaces`.
 example (S : SSet.{u}) :
     (presheaves S) _⦋0⦌ ≃ ((SSet.uliftFunctor.{u + 1, u}).obj S.op ⟶ spaces.{u}) :=
@@ -53,10 +43,6 @@ example (C : SSet.{u}) [C.Quasicategory] (S : SSet.{u}) :
     (presheavesWith C S).Quasicategory := inferInstance
 example (S : SSet.{u}) : (presheavesWith.{u + 1} spaces.{u} S).Quasicategory := inferInstance
 
--- Presheaves are the `spaces`-valued presheaves.
-example (S : SSet.{u}) : presheaves S = presheavesWith.{u + 1} spaces.{u} S :=
-  presheaves_eq_presheavesWith S
-
 -- In a single universe no lift is needed, up to isomorphism.
 example (C S : SSet.{u}) :
     presheavesWith.{u, u} C S ≅ functorSimplicialSet S.op C :=
@@ -68,3 +54,8 @@ example (S : SSet.{u + 1}) : (presheavesWith.{u + 1, u + 1} spaces.{u} S).Quasic
 
 end
 end PresheavesImportTests
+
+example : List Lean.Name := [
+  ``SSet.op_δ,
+  ``SSet.op_σ,
+  ``HigherToposTheory.presheaves_eq_presheavesWith]

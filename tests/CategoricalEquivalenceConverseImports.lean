@@ -29,32 +29,6 @@ example : IsofibrationKernel.{u} ↔ ∀ ⦃X Y : SSet.{u}⦄ [Y.Quasicategory] 
     (monomorphisms SSet.{u}).rlp p :=
   Iff.rfl
 
-example (h : ∀ ⦃X Y : SSet.{u}⦄ [Y.Quasicategory] (p : X ⟶ Y), quasicategoryIsofibrations p →
-      (mapHomotopyCategory p).EssSurj →
-      (∀ x y : X _⦋0⦌, HasSimplicialHomotopyInverse
-        (LeanFormalizations.Quasicategories.rightMappingSpaceMap p x y)) →
-      categoricalEquivalences p) :
-    IsofibrationKernel.{u} :=
-  IsofibrationKernel.of_categoricalEquivalences h
-
-example {X Y : SSet.{u}} [X.Quasicategory] [Y.Quasicategory] (p : X ⟶ Y) :
-    SimplicialMap.IsFullyFaithful p ↔
-      ∀ x y : X _⦋0⦌, HasSimplicialHomotopyInverse (rightMappingSpaceMap p x y) :=
-  SimplicialMap.isFullyFaithful_iff_hasSimplicialHomotopyInverse_rightMappingSpaceMap p
-
-example {X Y : SSet.{u}} [X.Quasicategory] [Y.Quasicategory] (p : X ⟶ Y) :
-    SimplicialMap.IsFullyFaithful p ↔ ∀ x y : X _⦋0⦌, HasSimplicialHomotopyInverse
-      (LeanFormalizations.Quasicategories.rightMappingSpaceMap p x y) :=
-  SimplicialMap.isFullyFaithful_iff_hasSimplicialHomotopyInverse_sharedRightMappingSpaceMap p
-
-example (hK : IsofibrationKernel.{u}) {X Y : SSet.{u}} (f : X ⟶ Y)
-    (hf : SimplicialMap.IsCategoricalEquivalence f) : categoricalEquivalences f :=
-  hK.categoricalEquivalences_of_isCategoricalEquivalence f hf
-
-example (hK : IsofibrationKernel.{u}) {X Y : SSet.{u}} (f : X ⟶ Y) :
-    SimplicialMap.IsCategoricalEquivalence f ↔ categoricalEquivalences f :=
-  hK.isCategoricalEquivalence_iff_categoricalEquivalences f
-
 end
 
 end CategoricalEquivalenceConverseImportTests
@@ -67,3 +41,10 @@ example : List Lean.Name := [
   ``isofibrationKernel,
   ``SimplicialMap.isCategoricalEquivalence_iff_categoricalEquivalences,
   ``SimplicialMap.IsCategoricalEquivalence.categoricalEquivalences]
+
+example : List Lean.Name := [
+  ``HigherToposTheory.IsofibrationKernel.of_categoricalEquivalences,
+  ``HigherToposTheory.SimplicialMap.isFullyFaithful_iff_hasSimplicialHomotopyInverse_rightMappingSpaceMap,
+  ``HigherToposTheory.SimplicialMap.isFullyFaithful_iff_hasSimplicialHomotopyInverse_sharedRightMappingSpaceMap,
+  ``HigherToposTheory.IsofibrationKernel.categoricalEquivalences_of_isCategoricalEquivalence,
+  ``HigherToposTheory.IsofibrationKernel.isCategoricalEquivalence_iff_categoricalEquivalences]

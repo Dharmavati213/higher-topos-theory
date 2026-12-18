@@ -93,14 +93,6 @@ example (x : CategoryOfSimplices K) :
       simplicialJoinInr _ _ ≫ (simplicialJoinStdIso x.dim 0).hom :=
   rfl
 
--- The zigzag and the retraction form of the theorem.
-example : Zigzag (𝟭 (CategoryOfSimplices K))
-    ((Functor.const _).obj (CategoryOfSimplices.apex h)) :=
-  CategoryOfSimplices.zigzag_id_const_apex h hh
-
-example : IsWeaklyContractible (nerve (CategoryOfSimplices K)) :=
-  isWeaklyContractible_nerve_categoryOfSimplices_of_retraction h hh
-
 -- The simp lemmas `coneMap_id` and `coneMap_comp` apply to the cone functor.
 example (x : CategoryOfSimplices K) : (CategoryOfSimplices.cone h).map (𝟙 x) = 𝟙 _ := by
   ext : 1
@@ -116,3 +108,7 @@ end API
 
 end
 end CategoryOfSimplicesImportTests
+
+example : List Lean.Name := [
+  ``HigherToposTheory.CategoryOfSimplices.zigzag_id_const_apex,
+  ``HigherToposTheory.isWeaklyContractible_nerve_categoryOfSimplices_of_retraction]

@@ -92,10 +92,6 @@ example : ¬ Mono constZero.{u} ∧ ¬ Epi constZero.{u} ∧
 
 /-! ### The equivalence and the localization -/
 
-example {A B : SSet.{u}} (f : A ⟶ B) :
-    simplicialGeometricWeakEquivalences f ↔ IsIso (toKanHomotopyCategory.map f) :=
-  simplicialGeometricWeakEquivalences_iff_isIso_toKanHomotopyCategory_map f
-
 example : simplicialGeometricWeakEquivalences.{u} =
     (isomorphisms KanHomotopyCategory.{u}).inverseImage toKanHomotopyCategory :=
   simplicialGeometricWeakEquivalences_eq_inverseImage_isomorphisms

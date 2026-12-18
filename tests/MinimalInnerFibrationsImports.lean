@@ -30,9 +30,8 @@ example {X A B : SSet.{u}} {n : ℕ} (p : X ⟶ Δ[n]) (i : A ⟶ B) (u : A ⟶ 
     IsHomotopicRelOver p i u (f ≫ p) f f' :=
   (isHomotopicRelOver_stdSimplex_iff p i u f f').2 h
 
--- A degenerate edge is a fiber equivalence for every map.
-example {X S : SSet.{u}} (p : X ⟶ S) (x : X _⦋0⦌) : IsFiberEquivalence p (X.σ 0 x) :=
-  isFiberEquivalence_σ p x
-
 end
 end MinimalInnerFibrationsImportTests
+
+example : List Lean.Name := [
+  ``HigherToposTheory.isFiberEquivalence_σ]

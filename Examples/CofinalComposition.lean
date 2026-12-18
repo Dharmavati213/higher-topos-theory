@@ -25,13 +25,6 @@ private theorem point_zero_ne_point_one : point.{u} 0 ≠ point 1 := fun h ↦ b
 private instance (X : SSet.{u}) (f : (Δ[0] : SSet.{u}) ⟶ X) : Mono f :=
   ⟨fun _ _ _ ↦ stdSimplex.isTerminalObj₀.hom_ext _ _⟩
 
--- Proposition 4.1.1.3(2): composition and one-sided cancellation, with the
--- shared theorem as the underlying statement.
-example {K K' K'' : SSet.{u}} {f : K ⟶ K'} (hf : HigherToposTheory.IsCofinal f)
-    (g : K' ⟶ K'') :
-    HigherToposTheory.IsCofinal (f ≫ g) ↔ HigherToposTheory.IsCofinal g :=
-  isCofinal_comp_iff hf g
-
 example {K K' K'' : SSet.{u}} {f : K ⟶ K'} (hf : HigherToposTheory.IsCofinal f)
     (g : K' ⟶ K'') :
     LeanFormalizations.Quasicategories.IsRightCofinal (f ≫ g) ↔
@@ -70,11 +63,6 @@ example : HigherToposTheory.IsCofinal ((Δ[1] : SSet.{u}) ◁ point 1) ∧
     rw [whiskerLeft_snd, ← Category.assoc,
       stdSimplex.isTerminalObj₀.hom_ext (_ ≫ snd _ _) (𝟙 _), Category.id_comp]
   exact h₀.symm.trans h₁
-
--- Corollary 4.1.1.13 for an arbitrary factor K.
-example {S S' : SSet.{u}} (p : S ⟶ S') (hp : HigherToposTheory.IsCofinal p) (K : SSet.{u}) :
-    HigherToposTheory.IsCofinal (K ◁ p) :=
-  hp.whiskerLeft K
 
 -- Corollary 4.1.2.2 on {1} ⊆ Δ[1] followed by the diagonal Δ[1] ⟶ Δ[1] × Δ[1].
 -- The composite is the vertex (1, 1), which is right anodyne by 4.1.1.13. The

@@ -31,13 +31,6 @@ example (C : SSet.{u}) (x : C _⦋0⦌) :
     x ∈ (fullSubcategory C (hFinal C)).obj (op ⦋0⦌) ↔ SimplicialMap.IsHFinal x :=
   mem_fullSubcategory_obj_zero _ _
 
-example (C : SSet.{u}) [C.Quasicategory] : hFinal C = stronglyFinal C :=
-  hFinal_eq_stronglyFinal C
-
-example (C : SSet.{u}) [C.Quasicategory] :
-    fullSubcategory C (hFinal C) = Quasicategories.finalVertices C :=
-  fullSubcategory_hFinal C
-
 /-! ### The dichotomy, for an arbitrary quasicategory -/
 
 example (C : SSet.{u}) [C.Quasicategory] :

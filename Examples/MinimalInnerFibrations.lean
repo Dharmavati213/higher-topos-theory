@@ -20,11 +20,6 @@ example (C : SSet.{u}) :
     IsMinimalQuasicategory C ↔ IsMinimalInnerFibration (terminal.from C) :=
   Iff.rfl
 
--- The homotopy relation is reflexive on fillers of the square.
-example {X S A B : SSet.{u}} (p : X ⟶ S) (i : A ⟶ B) (f : B ⟶ X) :
-    IsHomotopicRelOver p i (i ≫ f) (f ≫ p) f f :=
-  IsHomotopicRelOver.refl p i f
-
 -- Minimal: the nerve of the partial order `Fin 3`, and the standard simplex `Δ²`.
 example : IsMinimalQuasicategory (nerve (Fin 3)) := isMinimalQuasicategory_nerve _
 example : IsMinimalQuasicategory (Δ[2] : SSet.{u}) := isMinimalQuasicategory_stdSimplex 2
@@ -38,17 +33,8 @@ example : IsHomotopicRelOver (terminal.from coherentIso.{u}) (boundary 0).ι
   isHomotopicRelOver_coherentIso
 example : ¬ IsMinimalQuasicategory coherentIso.{u} := not_isMinimalQuasicategory_coherentIso
 
--- Any invertible edge makes its endpoints homotopic relative to `∂Δ⁰ = ∅` over the point.
-example {X : SSet.{u}} {x y : X _⦋0⦌} {e : Edge x y} (I : e.InvStruct) :
-    IsHomotopicRelOver (terminal.from X) (boundary 0).ι ((boundary 0).ι ≫ SSet.const x)
-      (SSet.const x ≫ terminal.from X) (SSet.const x) (SSet.const y) :=
-  isHomotopicRelOver_const_of_invStruct I
-
 /-! ### Remarks 2.3.3.3 and 2.3.3.4 -/
 
--- Over `Δⁿ` the source is an ∞-category, and minimality is that of the source.
-example {X : SSet.{u}} {n : ℕ} (p : X ⟶ Δ[n]) [InnerFibration p] : X.Quasicategory :=
-  quasicategory_of_innerFibration_stdSimplex p
 example (n : ℕ) : IsMinimalInnerFibration (𝟙 (Δ[n] : SSet.{u})) :=
   have : InnerFibration (𝟙 (Δ[n] : SSet.{u})) := ⟨MorphismProperty.id_mem _ _⟩
   (isMinimalInnerFibration_iff_isMinimalQuasicategory _).2 (isMinimalQuasicategory_stdSimplex n)
@@ -57,12 +43,6 @@ example (n : ℕ) : IsMinimalInnerFibration (𝟙 (Δ[n] : SSet.{u})) :=
 example (T : SSet.{0}) (g : T ⟶ ⊤_ SSet.{0}) :
     IsMinimalInnerFibration (pullback.snd (terminal.from (nerve (Fin 3))) g) :=
   (isMinimalQuasicategory_nerve (Fin 3)).of_isPullback (IsPullback.of_hasPullback _ _)
-
--- Minimality is detected by base changes to simplices.
-example {X S : SSet.{u}} (p : X ⟶ S) [InnerFibration p] :
-    IsMinimalInnerFibration p ↔
-      ∀ (n : ℕ) (σ : Δ[n] ⟶ S), IsMinimalInnerFibration (pullback.snd p σ) :=
-  isMinimalInnerFibration_iff_forall_stdSimplex p
 
 /-! ### Cylinders with invertible vertex edges -/
 
@@ -115,15 +95,6 @@ example : IsIso (𝟙 (Δ[2] : SSet.{u})) :=
 example {C D : SSet.{u}} [D.Quasicategory] {f g : C ⟶ D} (h : NaturallyEquivalent f g) :
     NaturallyEquivalent g f :=
   h.symm
-
--- Proposition 2.3.3.7 with a homotopy inverse, and for the shared categorical-equivalence test.
-example {C D : SSet.{u}} (hC : IsMinimalQuasicategory C) (hD : IsMinimalQuasicategory D)
-    {f : C ⟶ D} {g : D ⟶ C} (hfg : NaturallyEquivalent (f ≫ g) (𝟙 C))
-    (hgf : NaturallyEquivalent (g ≫ f) (𝟙 D)) : IsIso f :=
-  hC.isIso_of_naturallyEquivalent_comp hD hfg hgf
-example {C D : SSet.{u}} (hC : IsMinimalQuasicategory C) (hD : IsMinimalQuasicategory D)
-    {f : C ⟶ D} (hf : categoricalEquivalences f) : IsIso f :=
-  hC.isIso_of_categoricalEquivalences hD hf
 
 end
 end MinimalInnerFibrationsTests

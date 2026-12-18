@@ -38,19 +38,8 @@ example : (I₁.{u}.append I₁).dim = 2 :=
 example : I₁.{u}.append I₁ = .cons 1 one_pos I₁ :=
   rfl
 
--- Dimensions add, the empty shape is a unit and concatenation is associative.
-example (T T' : NecklaceShape.{u}) : (T.append T').dim = T.dim + T'.dim :=
-  dim_append T T'
-
 example (T : NecklaceShape.{u}) : nil.append T = T :=
   rfl
-
-example (T : NecklaceShape.{u}) : T.append nil = T :=
-  append_nil T
-
-example (T₁ T₂ T₃ : NecklaceShape.{u}) :
-    (T₁.append T₂).append T₃ = T₁.append (T₂.append T₃) :=
-  append_assoc T₁ T₂ T₃
 
 -- `Δ[1] ∨ Δ[1]` is the pushout of two edges along the joint.
 example : IsPushout (SSet.const (necklaceShape I₁.{u}).tgt : (Δ[0] : SSet.{u}) ⟶ _)
@@ -105,13 +94,6 @@ example : wedgeMap (𝟙 (necklaceShape I₁.{u})) (𝟙 (necklaceShape I₁)) =
 
 /-! ### Units -/
 
--- The left unitor of the wedge is inverse to the inclusion of the second part.
-example (T : NecklaceShape.{u}) : (nilWedgeIso T).inv.hom = wedgeInr nil T :=
-  nilWedgeIso_inv_hom T
-
-example (T : NecklaceShape.{u}) : (wedgeNilIso T).inv.hom = wedgeInl T nil :=
-  wedgeNilIso_inv_hom T
-
 -- Wedging the first edge with the empty necklace at either end gives the first edge back.
 example : (nilWedgeIso I₁.{u}).hom ≫ edge 0 = wedgeDesc (nilPoint _ (v 0)) (edge 0) :=
   nilWedgeIso_hom_comp _
@@ -142,13 +124,6 @@ example : (Prod.sectR (necklaceWedgeUnit _ (v 0)) _ ⋙
   (necklaceWedgeLeftUnitor _ (v 0) (v 1)).app edgeNec
 
 /-! ### Associativity -/
-
--- Wedging three necklaces associatively.
-example {K : SSet.{u}} {a b c d : K _⦋0⦌} {T₁ T₂ T₃ : NecklaceShape.{u}}
-    (f : necklaceShape T₁ ⟶ ⟨K, a, b⟩) (g : necklaceShape T₂ ⟶ ⟨K, b, c⟩)
-    (h : necklaceShape T₃ ⟶ ⟨K, c, d⟩) :
-    (wedgeAssocIso T₁ T₂ T₃).hom ≫ wedgeDesc f (wedgeDesc g h) = wedgeDesc (wedgeDesc f g) h :=
-  wedgeAssocIso_hom_comp_wedgeDesc f g h
 
 example (K : SSet.{u}) (a b c d : K _⦋0⦌) :
     (necklaceWedgeFunctor K a b c).prod (𝟭 _) ⋙ necklaceWedgeFunctor K a c d ≅

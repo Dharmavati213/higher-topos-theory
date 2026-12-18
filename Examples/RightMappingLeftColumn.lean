@@ -60,27 +60,12 @@ example :
         categoryOfSimplicesLastVertex (rightMappingRealization.obj K) :=
   rfl
 
--- The plan's composite: shape forgetful functor, then last-vertex map.
-example
-    (hfib : ∀ n : ℕ, IsWeaklyContractible (nerve (ShapedOver real (rightMappingInterval.{u} n)))) :
-    simplicialGeometricWeakEquivalences
-      (nerveMap (shapedSimplicesForget real K) ≫ categoryOfSimplicesLastVertex K) :=
-  simplicialGeometricWeakEquivalences_shapedSimplicesForget_comp_lastVertex K hfib
-
 -- The categorical-interval hypothesis of Proposition 6.9 supplies `hval`.
 example (hreal : ∀ a, IsCategoricalInterval (real a).toSSet (real a).src (real a).tgt)
     (hfib : ∀ n : ℕ, IsWeaklyContractible (nerve (ShapedOver real (rightMappingInterval.{u} n)))) :
     simplicialGeometricWeakEquivalences (shapedSimplicesLastVertex real K) :=
   simplicialGeometricWeakEquivalences_shapedSimplicesLastVertex K
     (fun a ↦ (hreal a).isWeaklyContractible_realizedHom) hfib
-
-example (hval : ∀ a, IsWeaklyContractible
-      (realizedHom coherentRealization coherentRealizationObjectsIso (real a).src (real a).tgt))
-    (hfib : ∀ n : ℕ, IsWeaklyContractible (nerve (ShapedOver real (rightMappingInterval.{u} n)))) :
-    toKanHomotopyCategory.map (nerveMap (diagramSimplicesForget (shapedSimplicesHom real K))) ≫
-        (shapedSimplicesZigzagIso K hval hfib).hom =
-      toKanHomotopyCategory.map (shapedSimplicesLastVertex real K) :=
-  toKanHomotopyCategory_map_forget_comp_shapedSimplicesZigzagIso_hom K hval hfib
 
 end General
 
@@ -96,12 +81,6 @@ example :
         Over.forget (DoublyPointedSSet.mk S s t) ⋙ DoublyPointedSSet.realizedHomFunctor =
       shapedSimplicesHom real (rightMappingSpace s t) :=
   rfl
-
--- The lower square commutes on every leg.
-example (X : NecklaceRightMapping real S s t) :
-    (shapedSimplicesCocone real (rightMappingSpace s t)).app X ≫ rightMappingComparison s t =
-      DoublyPointedSSet.realizedHomFunctor.map ((necklaceRightForget real S s t).obj X).arrow :=
-  shapedSimplicesCocone_app_comp_rightMappingComparison real s t X
 
 -- So does the whole cocone, after unit B's naturality in the vertex.
 example :

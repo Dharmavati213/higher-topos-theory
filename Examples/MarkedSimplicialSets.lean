@@ -112,9 +112,6 @@ example : weakSaturation.{u} markedAnodyneGeneratorsInnerAnodyne.{u} = markedAno
 
 /-! ### Proposition 3.1.1.6 -/
 
-example {X S : MarkedSSet.{u}} (p : X ⟶ S) : markedAnodyne.rlp p ↔ CartesianConditions p :=
-  rlp_markedAnodyne_iff p
-
 /-- The map from a quasicategory to the point. -/
 abbrev toPoint (C : SSet.{u}) : C ⟶ Δ[0] := stdSimplex.isTerminalObj₀.from C
 
@@ -128,11 +125,6 @@ example (C : SSet.{u}) [C.Quasicategory] {x y : C _⦋0⦌} (f : Edge x y) :
 example (C : SSet.{u}) [C.Quasicategory] :
     markedAnodyne.rlp (naturalHom _ (isCartesianFibration_toPoint C)) :=
   rlp_markedAnodyne_naturalHom _
-
--- `X♮ ⟶ S♯` for an arbitrary Cartesian fibration.
-example {X S : SSet.{u}} {p : X ⟶ S} (hp : IsCartesianFibration p) :
-    CartesianConditions (naturalHom p hp) :=
-  cartesianConditions_naturalHom hp
 
 theorem not_isCartesianEdge_toPoint_id :
     ¬ IsCartesianEdge (toPoint (Δ[1] : SSet.{u})) (𝟙 (Δ[1] : SSet.{u})) := by

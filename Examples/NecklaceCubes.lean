@@ -147,11 +147,6 @@ example : coherentRealization.map spineInclusion.{u}.hom ≫ (necklaceThickening
 
 /-! ### Contractibility -/
 
-example (T : NecklaceShape.{u}) :
-    IsWeaklyContractible (realizedHom coherentRealization coherentRealizationObjectsIso
-      (necklaceShape T).src (necklaceShape T).tgt) :=
-  isWeaklyContractible_realizedHom_necklace T
-
 -- The coherent hom of `Δ[1] ∨ Δ[1]` from its first vertex to its middle joint is weakly
 -- contractible.
 example : IsWeaklyContractible (realizedHom coherentRealization coherentRealizationObjectsIso

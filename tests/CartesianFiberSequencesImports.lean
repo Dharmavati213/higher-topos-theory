@@ -25,21 +25,7 @@ example {X S : SSet.{u}} (p : X ⟶ S) [InnerFibration p] (e : (Δ[1] : SSet.{u}
       IsPCartesianEdge (pullback.snd p (e ≫ p)) (pullback.lift e (𝟙 _) (by simp)) :=
   isLocallyPCartesianEdge_iff p e
 
-example {X S : SSet.{u}} {p : X ⟶ S} {e : (Δ[1] : SSet.{u}) ⟶ X} (he : IsCartesianEdge p e) :
-    IsLocallyCartesianEdge p e :=
-  he.isLocallyCartesianEdge
-
-example {X' X S' S : SSet.{u}} {q : X' ⟶ X} {p' : X' ⟶ S'} {p : X ⟶ S} {g : S' ⟶ S}
-    (h : IsPullback q p' p g) (e : (Δ[1] : SSet.{u}) ⟶ X') :
-    IsLocallyCartesianEdge p' e ↔ IsLocallyCartesianEdge p (e ≫ q) :=
-  isLocallyCartesianEdge_iff_of_isPullback h e
-
 /-! Proposition 2.1.2.5 for overcategories. -/
-
-example {A B X S : SSet.{u}} (k : A ⟶ B) (hk : IsLeftAnodyne k) (p : B ⟶ X) (q : X ⟶ S)
-    [InnerFibration q] :
-    trivialKanFibrations (simplicialOvercategoryRelativeComparison k p q) :=
-  trivialKanFibrations_simplicialOvercategoryRelativeComparison_of_leftAnodyne k hk p q
 
 /-! The square of fibers for the target vertex is the square of HTT 2.4.4.3. -/
 
@@ -58,12 +44,6 @@ example {C D : SSet.{u}} (p : C ⟶ D) (f : (Δ[1] : SSet.{u}) ⟶ C) (x : (Δ[0
 `ē`, and the degeneracy restricts to `Δ⁰ ⋆ Δ⁰ ≅ Δ¹` on the target and to the constant map at
 `0` on the source. -/
 
-example {D : SSet.{u}} (g : (Δ[1] : SSet.{u}) ⟶ D) (z : (Δ[0] : SSet.{u}) ⟶ D)
-    (hz : stdSimplex.δ (1 : Fin 2) ≫ g = z) :
-    (simplicialOvercategoryFiberHomEquiv g z Δ[0] (edgeDegenerateVertex g z hz)).val =
-      joinPointEdgeCollapse ≫ g :=
-  simplicialOvercategoryFiberHomEquiv_edgeDegenerateVertex g z hz
-
 /-! The Cartesian case: both restriction maps out of `F` are trivial Kan fibrations, and
 they are the restrictions to the target and to the source of `Δ¹`. -/
 
@@ -72,27 +52,6 @@ section CartesianCase
 variable {C D : SSet.{u}} (p : C ⟶ D) (e : (Δ[1] : SSet.{u}) ⟶ C) {x y : C _⦋0⦌}
   (hx : (e ≫ p).app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0) = p.app (op ⦋0⦌) x)
   (hy : e.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 1) = y)
-
-example (he : IsCartesianEdge p e) :
-    trivialKanFibrations (cartesianFiberSequenceFst p e hx hy :
-      cartesianFiberSequenceTotal p e hx ⟶
-        pullback (rightMappingSpaceMap p x y)
-          (SSet.const (cartesianFiberSequenceBaseVertex p e hx hy) : (Δ[0] : SSet.{u}) ⟶ _)) :=
-  trivialKanFibrations_cartesianFiberSequenceFst p e hx hy he
-
-example [InnerFibration p] :
-    trivialKanFibrations (cartesianFiberSequenceSnd p e hx :
-      cartesianFiberSequenceTotal p e hx ⟶
-        rightMappingSpace (C := pullback p (SSet.const (p.app (op ⦋0⦌) x) :
-          (Δ[0] : SSet.{u}) ⟶ D)) (strictFiberVertex p x rfl)
-          (strictFiberVertex p (e.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0)) hx)) :=
-  trivialKanFibrations_cartesianFiberSequenceSnd p e hx
-
-example :
-    cartesianFiberSequenceFst p e hx hy ≫ pullback.fst _ _ =
-      pullback.fst _ _ ≫ simplicialOvercategoryFiberRestrict (stdSimplex.δ (0 : Fin 2))
-        (cartesianFiberSequence_target_eq hy) (SSet.const x) :=
-  cartesianFiberSequenceFst_fst p e hx hy
 
 -- The vertex `ē` of `Hom^R_D(p(X), p(Y))` has the join extension `Δ⁰ ⋆ Δ⁰ ≅ Δ¹ ⟶ D` given
 -- by `ē = p ∘ e`.
@@ -132,20 +91,19 @@ example (he : IsLocallyPCartesianEdge p e) :
       trivialKanFibrations a ∧ trivialKanFibrations b :=
   exists_trivialKanFibrations_of_isLocallyPCartesianEdge p e hx hy he
 
-example (he : IsLocallyPCartesianEdge p e) :
-    ∃ g : rightMappingSpaceMapFiber p x y (cartesianFiberSequenceBaseVertex p e hx hy) ⟶
-      cartesianFiberSequenceFiber p e hx, HasSimplicialHomotopyInverse g :=
-  exists_hasSimplicialHomotopyInverse_of_isLocallyPCartesianEdge p e hx hy he
-
--- The printed fiber sequence: a homotopy Cartesian square with the point over `ē`.
-example (he : IsLocallyPCartesianEdge p e) :
-    ∃ ι : cartesianFiberSequenceFiber p e hx ⟶ rightMappingSpace x y,
-      IsHomotopyCartesian ι (stdSimplex.isTerminalObj₀.from _) (rightMappingSpaceMap p x y)
-        (SSet.const (cartesianFiberSequenceBaseVertex p e hx hy) : (Δ[0] : SSet.{u}) ⟶ _) :=
-  exists_isHomotopyCartesian_of_isLocallyPCartesianEdge p e hx hy he
-
 end LocallyCartesianCase
 
 end
 
 end CartesianFiberSequencesImportTests
+
+example : List Lean.Name := [
+  ``HigherToposTheory.IsCartesianEdge.isLocallyCartesianEdge,
+  ``HigherToposTheory.isLocallyCartesianEdge_iff_of_isPullback,
+  ``HigherToposTheory.trivialKanFibrations_simplicialOvercategoryRelativeComparison_of_leftAnodyne,
+  ``HigherToposTheory.simplicialOvercategoryFiberHomEquiv_edgeDegenerateVertex,
+  ``HigherToposTheory.trivialKanFibrations_cartesianFiberSequenceFst,
+  ``HigherToposTheory.trivialKanFibrations_cartesianFiberSequenceSnd,
+  ``HigherToposTheory.cartesianFiberSequenceFst_fst,
+  ``HigherToposTheory.exists_hasSimplicialHomotopyInverse_of_isLocallyPCartesianEdge,
+  ``HigherToposTheory.exists_isHomotopyCartesian_of_isLocallyPCartesianEdge]

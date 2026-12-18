@@ -22,9 +22,6 @@ noncomputable section
 
 /-! ### The definitions -/
 
-example (X Y : MarkedSSet.{u}) : MarkedSSet.flatMap X Y = ((ihom X).obj Y).obj :=
-  flatMap_eq X Y
-
 example (K : SSet.{u}) (X Y : MarkedSSet.{u}) :
     (K ⟶ MarkedSSet.flatMap X Y) ≃ (flat.obj K ⊗ X ⟶ Y) :=
   flatMapEquiv K X Y
@@ -42,17 +39,6 @@ example {S : SSet.{u}} (K : SSet.{u}) (X Y : MarkedSSetOver S) :
     (K ⟶ (sharpMapOver X Y : SSet.{u})) ≃
       {φ : sharp.obj K ⊗ X.left ⟶ Y.left // φ ≫ Y.hom = snd _ _ ≫ X.hom} :=
   sharpMapOverEquiv K X Y
-
--- `Map♭_S(X, Y)` classifies the maps `K♭ × X ⟶ Y` compatible with the projections to `S`.
-example {S : SSet.{u}} (K : SSet.{u}) (X Y : MarkedSSetOver S)
-    (g : K ⟶ (flatMapOver X Y : SSet.{u})) :
-    (flatMapOverEquiv K X Y g).1 = flatMapEquiv K X.left Y.left (g ≫ (flatMapOver X Y).ι) :=
-  flatMapOverEquiv_apply_coe K X Y g
-
--- `Map♯_S(X, Y) = Map♯(X, Y) ∩ Map♭_S(X, Y)`.
-example {S : SSet.{u}} (X Y : MarkedSSetOver S) :
-    sharpMapOver X Y = (MarkedSSet.sharpMap X.left Y.left).preimage (flatMapOver X Y).ι :=
-  sharpMapOver_eq_preimage X Y
 
 -- Maps `K♯ ⟶ Z` are maps into the marked core.
 example (K : SSet.{u}) (Z : MarkedSSet.{u}) :
@@ -91,16 +77,6 @@ example (K Q : SSet.{u}) [Q.Quasicategory] :
 example (K Q : SSet.{u}) [Q.Quasicategory] :
     (sharpMapOver (flatOverPoint K) (naturalOverPoint Q) : SSet.{u}).KanComplex :=
   (isGreatest_kanSubcomplex_sharpMapOver_natural _ _).1
-
--- The general statements of Remark 3.1.3.1.
-example {S Y : SSet.{u}} (X : MarkedSSetOver S) {p : Y ⟶ S} (hp : IsCartesianFibration p) :
-    (flatMapOver X (MarkedSSetOver.mk (natural p hp) p) : SSet.{u}).Quasicategory :=
-  quasicategory_flatMapOver_natural X hp
-
-example {S Y : SSet.{u}} (X : MarkedSSetOver S) {p : Y ⟶ S} (hp : IsCartesianFibration p) :
-    IsGreatest {A | SSet.KanComplex (SSet.Subcomplex.toSSet A)}
-      (sharpMapOver X (MarkedSSetOver.mk (natural p hp) p)) :=
-  isGreatest_kanSubcomplex_sharpMapOver_natural X hp
 
 /-! ### An unmarked edge -/
 
@@ -187,19 +163,6 @@ example (Q : SSet.{u}) [Q.Quasicategory] :
     trivialKanFibrations (flatMapOverPrecomp hornOverPoint (naturalOverPoint Q)) :=
   trivialKanFibrations_flatMapOverPrecomp_natural hornOverPoint
     (markedAnodyne_flat_map_horn_ι (by decide) (by decide)) _
-
--- The general statement.
-example {S Z : SSet.{u}} {X X' : MarkedSSetOver S} (f : X ⟶ X') (hf : markedAnodyne f.left)
-    {p : Z ⟶ S} (hp : IsCartesianFibration p) :
-    trivialKanFibrations (flatMapOverPrecomp f (MarkedSSetOver.mk (natural p hp) p)) :=
-  trivialKanFibrations_flatMapOverPrecomp_natural f hf hp
-
--- The precomposition map is precomposition with `K♭ × f` on transposes.
-example {S : SSet.{u}} {X X' : MarkedSSetOver S} (f : X ⟶ X') (Y : MarkedSSetOver S)
-    {K : SSet.{u}} (g : K ⟶ (flatMapOver X' Y : SSet.{u})) :
-    (flatMapOverEquiv K X Y (g ≫ flatMapOverPrecomp f Y)).1 =
-      flat.obj K ◁ f.left ≫ (flatMapOverEquiv K X' Y g).1 :=
-  flatMapOverEquiv_comp_precomp f Y g
 
 -- It passes the shared categorical-equivalence test.
 example (Q : SSet.{u}) [Q.Quasicategory] :

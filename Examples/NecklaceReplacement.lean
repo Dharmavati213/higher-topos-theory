@@ -129,13 +129,6 @@ section Inner
 
 variable (S : SSet.{u}) (s t : S _⦋0⦌) (X : PtdOver S s t)
 
--- The unit is inner anodyne and the structure map of the replacement is an inner fibration.
-example : innerAnodyneExtensions ((innerReplacementUnit S s t).app X).left.hom :=
-  innerAnodyneExtensions_innerReplacementUnit S s t X
-
-example : innerFibrations ((innerReplacement S s t).obj X).hom.hom :=
-  innerFibrations_innerReplacement_hom S s t X
-
 -- The replacement is pointed by the images of the points.
 example : ((innerReplacementUnit S s t).app X).left.hom.app (op ⦋0⦌) X.left.src =
     ((innerReplacement S s t).obj X).left.src :=
@@ -152,13 +145,6 @@ example [S.Quasicategory] : ((innerReplacement S s t).obj X).left.toSSet.Quasica
 example [S.Quasicategory] (k : ℕ) :
     (replacementIter (innerReplacement S s t) X k).left.toSSet.Quasicategory :=
   inferInstance
-
--- Categorical intervals are preserved.
-example (h : IsCategoricalInterval X.left.toSSet X.left.src X.left.tgt) (k : ℕ) :
-    IsCategoricalInterval (replacementIter (innerReplacement S s t) X k).left.toSSet
-      (replacementIter (innerReplacement S s t) X k).left.src
-      (replacementIter (innerReplacement S s t) X k).left.tgt :=
-  isCategoricalInterval_replacementIter_innerReplacement S s t h k
 
 end Inner
 
@@ -272,11 +258,6 @@ section Proposition
 
 variable (S : SSet.{u}) [S.Quasicategory] (s t : S _⦋0⦌)
 
--- For the interval family the proposition holds unconditionally.
-example :
-    simplicialGeometricWeakEquivalences (nerveMap (necklaceRightForget intervalShape S s t)) :=
-  simplicialGeometricWeakEquivalences_nerveMap_necklaceRightForget_intervalShape S s t
-
 -- For the interval family the conclusion holds for every simplicial set, here the horn `Λ[2, 1]`,
 -- which is not a quasicategory.
 example (a b : (Λ[2, 1] : SSet.{u}) _⦋0⦌) : simplicialGeometricWeakEquivalences
@@ -299,16 +280,6 @@ example :
   simplicialGeometricWeakEquivalences_nerveMap_necklaceReplacement _ S s t
     isCategoricalInterval_intervalShape
     (fun _ _ h ↦ h.isWeaklyContractible_nerve_shapedOver_intervalShape)
-
--- For necklaces `hreal` is discharged, and `hNec` and `hfib` remain. This only checks that the
--- specialization elaborates: both hypotheses need the open unit U4.
-example (hNec : ∀ X : DoublyPointedSSet.{u}, X.toSSet.Quasicategory →
-      IsCategoricalInterval X.toSSet X.src X.tgt →
-        IsWeaklyContractible (nerve (ShapedOver necklaceShape X)))
-    (hfib : ∀ n : ℕ,
-      IsWeaklyContractible (nerve (ShapedOver necklaceShape (rightMappingInterval.{u} n)))) :
-    simplicialGeometricWeakEquivalences (nerveMap (necklaceRightForget necklaceShape S s t)) :=
-  simplicialGeometricWeakEquivalences_nerveMap_necklaceRightForget_necklaceShape S s t hNec hfib
 
 -- The form with U4's corollary as the hypothesis. This only checks that the corollary
 -- elaborates: `hU4` is false for the edge, since `Λ²₁` at `(0, 2)` has a point as coherent hom

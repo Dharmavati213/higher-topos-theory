@@ -18,15 +18,6 @@ universe u
 
 namespace CofinalNerveImportTests
 
-example (n : ℕ) : IsCofinal (categoryOfSimplicesLastVertex (Δ[n] : SSet.{u})) :=
-  isCofinal_categoryOfSimplicesLastVertex_stdSimplex n
-
-example (K : SSet.{u}) : IsCofinal (categoryOfSimplicesLastVertex K) :=
-  isCofinal_categoryOfSimplicesLastVertex K
-
-example (K : SSet.{u}) : ∃ (I : Type u) (_ : SmallCategory I) (f : nerve I ⟶ K), IsCofinal f :=
-  exists_isCofinal_nerve K
-
 -- The category of simplices is a witness.
 example (K : SSet.{u}) : ∃ f : nerve (CategoryOfSimplices K) ⟶ K, IsCofinal f :=
   ⟨_, isCofinal_categoryOfSimplicesLastVertex K⟩

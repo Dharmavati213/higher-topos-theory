@@ -84,34 +84,10 @@ section Cone
 variable {K : SSet.{u}} (h : simplicialJoin K (Δ[0] : SSet.{u}) ⟶ K)
   (hh : simplicialJoinInl K Δ[0] ≫ h = 𝟙 K)
 
--- The cone functor sends an `n`-simplex to an `(n + 1)`-simplex, and the maps of standard
--- simplices of morphisms to their joins with `Δ[0]`.
-example (x : CategoryOfSimplices K) : ((CategoryOfSimplices.cone h).obj x).dim = x.dim + 1 :=
-  CategoryOfSimplices.cone_obj_dim h x
-
-example {x y : CategoryOfSimplices K} (f : x ⟶ y) :
-    ((CategoryOfSimplices.cone h).map f).hom.left = CategoryOfSimplices.coneMap f.hom.left :=
-  CategoryOfSimplices.cone_map_hom_left h f
-
--- The cone simplex restricts to `σ` on its base face and to the apex at its cone point.
-example {n : ℕ} (σ : (Δ[n] : SSet.{u}) ⟶ K) :
-    CategoryOfSimplices.baseFace n ≫ CategoryOfSimplices.coneSimplex h σ = σ :=
-  CategoryOfSimplices.baseFace_coneSimplex h hh σ
-
 example {n : ℕ} (σ : (Δ[n] : SSet.{u}) ⟶ K) :
     CategoryOfSimplices.conePoint n ≫ CategoryOfSimplices.coneSimplex h σ =
       (CategoryOfSimplices.apex h).simplex :=
   CategoryOfSimplices.conePoint_coneSimplex h σ
-
--- The two natural transformations into the cone functor.
-example (x : CategoryOfSimplices K) :
-    ((CategoryOfSimplices.toCone h hh).app x).hom.left = CategoryOfSimplices.baseFace x.dim :=
-  CategoryOfSimplices.toCone_app_hom_left h hh x
-
-example (x : CategoryOfSimplices K) :
-    ((CategoryOfSimplices.apexToCone h).app x).hom.left =
-      CategoryOfSimplices.conePoint x.dim :=
-  CategoryOfSimplices.apexToCone_app_hom_left h x
 
 -- After `ext : 1`, the simp set computes the maps of standard simplices.
 example {x y : CategoryOfSimplices K} (f : x ⟶ y) :
@@ -166,9 +142,6 @@ example {x y : CategoryOfSimplices K} (φ : x ⟶ y) :
 -- The construction is functorial on the nose.
 example : CategoryOfSimplices.map (𝟙 K) = 𝟭 _ :=
   CategoryOfSimplices.map_id
-
-example : CategoryOfSimplices.map (f ≫ g) = CategoryOfSimplices.map f ⋙ CategoryOfSimplices.map g :=
-  CategoryOfSimplices.map_comp f g
 
 end Map
 

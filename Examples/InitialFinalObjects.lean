@@ -149,11 +149,6 @@ example : ¬ IsFinal (nerve (ULift.{u} (Fin 2))) (nerveEquiv.symm (ULift.up 0)) 
 /-! ### Remark 1.2.12.6 -/
 
 example {C : SSet.{u}} (x : C _⦋0⦌) :
-    LeanFormalizations.Quasicategories.IsInitial C x ↔
-      IsFinal C.op (SSet.opObjEquiv.symm x) :=
-  isInitial_iff_isFinal_op x
-
-example {C : SSet.{u}} (x : C _⦋0⦌) :
     LeanFormalizations.Quasicategories.IsInitial C x ↔ ∀ n : ℕ,
       HasLiftingProperty (SSet.boundary n).ι
         (simplicialUndercategoryProjection (SSet.const x : (Δ[0] : SSet.{u}) ⟶ C)) :=

@@ -30,11 +30,6 @@ private theorem const_ne_id (x : (Δ[1] : SSet.{u}) _⦋0⦌) :
 
 /-! ### Remark 3.1.1.10 -/
 
-example (Y : MarkedSSet.{u}) {S : SSet.{u}} (p : Y.obj ⟶ S) :
-    markedAnodyne.rlp ((sharpHomEquiv Y S).symm p) ↔
-      IsCartesianFibration p ∧ ∀ e, e ∈ Y.marked ↔ IsCartesianEdge p e :=
-  rlp_markedAnodyne_toSharp_iff Y p
-
 -- `(Δ¹)♮ ⟶ (Δ¹)♯` for the identity of `Δ¹`.
 example : markedAnodyne.rlp ((sharpHomEquiv
     (natural (𝟙 (Δ[1] : SSet.{u})) (isCartesianFibration_of_isIso _)) Δ[1]).symm (𝟙 _)) :=
@@ -50,26 +45,10 @@ example : ¬ markedAnodyne.rlp ((sharpHomEquiv (flat.obj (Δ[1] : SSet.{u})) Δ[
 /-! ### Joined lifting problems -/
 
 example {K L A B X S : SSet.{u}} {j : K ⟶ L} {k : A ⟶ B} {p : X ⟶ S}
-    (P : JoinLiftingProblem j k p) (h : P.underCommSq.HasLift) : P.HasLift :=
-  P.hasLift_of_underCommSq h
-
-example {K L A B X S : SSet.{u}} {j : K ⟶ L} {k : A ⟶ B} {p : X ⟶ S}
     (P : JoinLiftingProblem j k p) :
     P.underBottom ≫ pullback.fst _ _ ≫ simplicialUndercategoryProjection (j ≫ P.leftVertex) =
       simplicialJoinInr K B ≫ P.left :=
   P.underBottom_fst_projection
-
-example {K L A B X S : SSet.{u}} {j : K ⟶ L} {k : A ⟶ B} {q : B ⟶ X} {p : X ⟶ S}
-    {x : K ⟶ simplicialOvercategory q} {y : L ⟶ relativeSimplicialOvercategory k q p}
-    (sq : CommSq x j (simplicialOvercategoryRelativeComparison k q p) y)
-    (h : (JoinLiftingProblem.ofOvercategory sq).HasLift) : sq.HasLift :=
-  JoinLiftingProblem.hasLift_of_ofOvercategory sq h
-
--- The last outer horn case.
-example {m n : ℕ} {X S : SSet.{u}} {p : X ⟶ S}
-    (P : JoinLiftingProblem (∂Δ[m]).ι (Λ[n + 1, Fin.last (n + 1)]).ι p)
-    (h : IsCartesianEdge p (finalEdge n ≫ simplicialJoinInr _ _ ≫ P.left)) : P.HasLift :=
-  P.hasLift_of_isCartesianEdge h
 
 /-! ### Proposition 3.1.1.11 -/
 

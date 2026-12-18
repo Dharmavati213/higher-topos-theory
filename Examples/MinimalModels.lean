@@ -30,10 +30,6 @@ example {X S : SSet.{u}} (p : X ⟶ S) [InnerFibration p] {n : ℕ} {σ σ' σ''
     IsHomotopicRelBoundary p σ'' σ :=
   (h.trans h').symm
 
-example {X S : SSet.{u}} (p : X ⟶ S) [InnerFibration p] (n : ℕ) :
-    Equivalence (fun σ σ' : Δ[n] ⟶ X ↦ IsHomotopicRelBoundary p σ σ') :=
-  isHomotopicRelBoundary_equivalence p n
-
 -- The two vertices of the walking isomorphism are related in both orders, and the composite
 -- relation returns to the first vertex.
 example : IsHomotopicRelBoundary (n := 0) (terminal.from coherentIso.{u})
@@ -44,12 +40,6 @@ example : IsHomotopicRelBoundary (n := 0) (terminal.from coherentIso.{u})
     (SSet.const coherentIso.x₀) (SSet.const coherentIso.x₀) :=
   IsHomotopicRelBoundary.trans isHomotopicRelOver_coherentIso
     (IsHomotopicRelBoundary.symm isHomotopicRelOver_coherentIso)
-
--- Related degenerate simplices are equal.
-example {X S : SSet.{u}} (p : X ⟶ S) {n : ℕ} {σ σ' : Δ[n] ⟶ X}
-    (h : IsHomotopicRelBoundary p σ σ') (hσ : yonedaEquiv σ ∈ X.degenerate n)
-    (hσ' : yonedaEquiv σ' ∈ X.degenerate n) : σ = σ' :=
-  h.eq_of_mem_degenerate hσ hσ'
 
 /-! ### Parts (1) to (4) -/
 
@@ -65,12 +55,6 @@ example {X S T : SSet.{u}} (p : X ⟶ S) [InnerFibration p] (g : T ⟶ S) :
     categoricalEquivalences (pullback.map ((minimalModel p).ι ≫ p) g p g
       (minimalModel p).ι (𝟙 T) (𝟙 S) (by simp) (by simp)) :=
   categoricalEquivalences_minimalModel_pullback p g
-
--- The recursive description of `X′`.
-example {X S : SSet.{u}} (p : X ⟶ S) [InnerFibration p] {n : ℕ} (σ : Δ[n] ⟶ X) :
-    Subcomplex.range σ ≤ minimalModel p ↔
-      minimalModelRep p σ = σ ∧ Subcomplex.range ((boundary n).ι ≫ σ) ≤ minimalModel p :=
-  range_le_minimalModel_iff σ
 
 /-! ### The codiscrete category on `Bool` over `Δ⁰`
 

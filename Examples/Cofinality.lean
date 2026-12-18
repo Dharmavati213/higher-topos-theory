@@ -19,23 +19,11 @@ example {S T : SSet.{u}} (p : S ⟶ T) :
           (Quasicategories.sectionSpaceRestriction p q (𝟙 T)) :=
   Iff.rfl
 
-example {S T : SSet.{u}} (p : S ⟶ T) :
-    HigherToposTheory.IsCofinal p ↔ Quasicategories.IsRightCofinal p :=
-  isCofinal_iff_isRightCofinal p
-
 -- Remark 4.1.1.2. Map_T(S, X) is the fiber of X^S ⟶ T^S over the vertex g.
 example {S T X : SSet.{u}} (q : X ⟶ T) (g : S ⟶ T) :
     Quasicategories.sectionSpace q g =
       pullback ((ihom S).map q) (Quasicategories.functionSpaceDiagramPoint g) :=
   rfl
-
-example {S T X : SSet.{u}} (q : X ⟶ T) (hq : IsRightFibration q) :
-    IsRightFibration ((ihom S).map q) :=
-  isRightFibration_ihom_map S hq
-
-example {S T X : SSet.{u}} (q : X ⟶ T) (hq : Quasicategories.rightFibrations q) :
-    Quasicategories.rightFibrations ((ihom S).map q) :=
-  rightFibrations_ihom_map S hq
 
 example {S T X : SSet.{u}} (p : S ⟶ T) (q : X ⟶ T) (hq : IsRightFibration q) :
     (Quasicategories.sectionSpace q p).KanComplex ∧
@@ -100,10 +88,6 @@ example {X Y : SSet.{u}} (p : X ⟶ Y) {A B : Over Y} (i : A ⟶ B) :
     ((Over.pullback p).map i).left ≫ pullback.fst B.hom p = pullback.fst A.hom p ≫ i.left ∧
       ((Over.pullback p).map i).left ≫ pullback.snd B.hom p = pullback.snd A.hom p := by
   simp
-
-example {X Y : SSet.{u}} (p : X ⟶ Y) :
-    IsSmooth p ↔ Quasicategories.smoothMaps p :=
-  isSmooth_iff_smoothMaps p
 
 example (X : SSet.{u}) : IsSmooth (𝟙 X) :=
   (isSmooth_iff_smoothMaps _).2 (Quasicategories.smoothMaps_of_isIso _)

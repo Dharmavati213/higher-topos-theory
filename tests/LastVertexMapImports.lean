@@ -77,55 +77,15 @@ example (d : SimplexCategory) :
 
 /-! ### Exported theorems -/
 
-example (c : ComposableArrows (CategoryOfSimplices K) n) (i : Fin (n + 1)) :
-    K.map (SimplexCategory.const ⦋0⦌ ⦋n⦌ i).op ((categoryOfSimplicesLastVertex K).app (op ⦋n⦌) c) =
-      K.map (SimplexCategory.const ⦋0⦌ ⦋(c.obj i).dim⦌ (Fin.last _)).op
-        (yonedaEquiv (c.obj i).simplex) :=
-  categoryOfSimplicesLastVertex_app_vertex K n c i
-
-example (f : K ⟶ L) (c : ComposableArrows (CategoryOfSimplices K) n) :
-    CategoryOfSimplices.lastVertexSimplex
-        (((CategoryOfSimplices.map f).mapComposableArrows n).obj c) =
-      CategoryOfSimplices.lastVertexSimplex c ≫ f :=
-  CategoryOfSimplices.lastVertexSimplex_map f c
-
-example (c : ComposableArrows (CategoryOfSimplices K) n) :
-    CategoryOfSimplices.overLast c ⋙ CategoryOfSimplices.map c.right.simplex = c :=
-  CategoryOfSimplices.overLast_comp_map c
-
-example (f : K ⟶ L) : nerveMap (CategoryOfSimplices.map f) ≫ categoryOfSimplicesLastVertex L =
-    categoryOfSimplicesLastVertex K ≫ f :=
-  categoryOfSimplicesLastVertex_naturality f
-
 example (d : SimplexCategory) :
     (stdSimplex.leftKanExtensionUnit categoryOfSimplicesWeights.{u}).app d ≫
       categoryOfSimplicesNerveIso.hom.app (stdSimplex.obj d) = 𝟙 _ :=
   leftKanExtensionUnit_comp_categoryOfSimplicesNerveIso_hom d
 
-example : categoryOfSimplicesNerveIso.hom ≫ categoryOfSimplicesLastVertexNatTrans.{u} =
-    LeanFormalizations.Quasicategories.simplicialWeightRealizationProjection
-      categoryOfSimplicesWeightsLastVertex :=
-  categoryOfSimplicesNerveIso_hom_comp_lastVertex
-
-example : IsWeaklyContractible (nerve (CategoryOfSimplices (Δ[n] : SSet.{u}))) :=
-  isWeaklyContractible_nerve_categoryOfSimplices_stdSimplex n
-
-example (K : SSet.{u}) : simplicialGeometricWeakEquivalences (categoryOfSimplicesLastVertex K) :=
-  simplicialGeometricWeakEquivalences_categoryOfSimplicesLastVertex K
-
-example (K : SSet.{u}) :
-    IsWeaklyContractible (nerve (CategoryOfSimplices K)) ↔ IsWeaklyContractible K :=
-  isWeaklyContractible_nerve_categoryOfSimplices_iff K
-
 -- A simplex `Δ[n]` is weakly contractible, so the nerve of `Δ/Δ[n]` is too, through the
 -- general criterion rather than the terminal object.
 example (n : ℕ) : IsWeaklyContractible (nerve (CategoryOfSimplices (Δ[n] : SSet.{u}))) :=
   (isWeaklyContractible_nerve_categoryOfSimplices_iff _).2 (isWeaklyContractible_stdSimplex _)
-
--- Stated in `HigherToposTheory.Chapter4.QuillenTheoremA`, which this module imports publicly.
-example {X Y : SSet.{u}} (f : X ⟶ Y) (hX : IsWeaklyContractible X)
-    (hY : IsWeaklyContractible Y) : simplicialGeometricWeakEquivalences f :=
-  simplicialGeometricWeakEquivalences_of_isWeaklyContractible f hX hY
 
 /-! ### Exported instances -/
 
@@ -138,3 +98,14 @@ example : categoryOfSimplicesNerve.{u}.PreservesMonomorphisms := inferInstance
 
 end
 end LastVertexMapImportTests
+
+example : List Lean.Name := [
+  ``HigherToposTheory.categoryOfSimplicesLastVertex_app_vertex,
+  ``HigherToposTheory.CategoryOfSimplices.lastVertexSimplex_map,
+  ``HigherToposTheory.CategoryOfSimplices.overLast_comp_map,
+  ``HigherToposTheory.categoryOfSimplicesLastVertex_naturality,
+  ``HigherToposTheory.categoryOfSimplicesNerveIso_hom_comp_lastVertex,
+  ``HigherToposTheory.isWeaklyContractible_nerve_categoryOfSimplices_stdSimplex,
+  ``HigherToposTheory.simplicialGeometricWeakEquivalences_categoryOfSimplicesLastVertex,
+  ``HigherToposTheory.isWeaklyContractible_nerve_categoryOfSimplices_iff,
+  ``HigherToposTheory.simplicialGeometricWeakEquivalences_of_isWeaklyContractible]

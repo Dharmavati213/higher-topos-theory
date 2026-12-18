@@ -40,8 +40,24 @@ private theorem bothAtSource {K : SSet.{u}} (p : K ⟶ (Δ[0] : SSet.{u})) :
    categoricalEquivalences_simplicialUndercategoryChange p _
      coherentIso.categoricalEquivalence_sourceInclusion⟩
 
-#check bothAtSource (initial.to (Δ[0] : SSet.{0}))
-#check bothAtSource (stdSimplex.isTerminalObj₀.from (Λ[2, 1] : SSet.{0}))
+example :
+    let p := (initial.to (Δ[0] : SSet.{0}))
+    let q := coherentIso.sourceInclusion.{0}
+    categoricalEquivalences
+      (simplicialOvercategoryChange (r := p ≫ q) p (𝟙 _) q (Category.id_comp _)) ∧
+    categoricalEquivalences
+      (simplicialUndercategoryChange (r := p ≫ q) p (𝟙 _) q (Category.id_comp _)) :=
+  bothAtSource (initial.to (Δ[0] : SSet.{0}))
+
+example :
+    let p := (stdSimplex.isTerminalObj₀.from (Λ[2, 1] : SSet.{0}))
+    let q := coherentIso.sourceInclusion.{0}
+    categoricalEquivalences
+      (simplicialOvercategoryChange (r := p ≫ q) p (𝟙 _) q (Category.id_comp _)) ∧
+    categoricalEquivalences
+      (simplicialUndercategoryChange (r := p ≫ q) p (𝟙 _) q (Category.id_comp _)) :=
+  bothAtSource (stdSimplex.isTerminalObj₀.from (Λ[2, 1] : SSet.{0}))
+
 
 private theorem distinctEnds :
     (coherentIso.sourceInclusion.{u} : (Δ[0] : SSet.{u}) ⟶ coherentIso.{u}) ≠ SSet.const coherentIso.x₁ := by

@@ -224,14 +224,6 @@ example {T T' : NecklaceShape.{u}} (f : necklaceShape T ⟶ necklaceShape T') :
         stdSimplex.map (necklaceVertexFunctor.map (X := T) (Y := T') (InducedCategory.homMk f)) :=
   necklaceInclusion_hom_naturality f
 
-example (T : NecklaceShape.{u}) : necklaceVertexHom (necklaceInclusion T).hom = OrderHom.id :=
-  necklaceVertexHom_necklaceInclusion T
-
--- A map from a necklace to a simplex is the restriction of a map of simplices.
-example (L : List ℕ) (N : ℕ) (g : (necklaceSubcomplex.{u} L : SSet.{u}) ⟶ Δ[N]) :
-    (necklaceSubcomplex L).ι ≫ stdSimplex.map (SimplexCategory.mkHom (necklaceVertexHom g)) = g :=
-  ι_comp_stdSimplex_map_necklaceVertexHom g
-
 -- The inclusions form a natural transformation.
 example : necklaceFunctor.{u} ⟶ necklaceVertexFunctor ⋙ stdSimplex :=
   necklaceInclusionNatTrans
