@@ -303,6 +303,7 @@ public import HigherToposTheory.Chapter4.InitialObjectDuality
 public import HigherToposTheory.Chapter4.InitialSimplexUndercategory
 public import HigherToposTheory.Chapter4.NerveFunctorInvariance
 public import HigherToposTheory.Chapter2.CartesianBaseChangePreservation
+public import HigherToposTheory.Chapter2.CartesianFiberwiseEquivalence
 public import HigherToposTheory.Chapter4.CartesianPrismExtension
 public import HigherToposTheory.Chapter3.CartesianInverseTargetEdge
 public import HigherToposTheory.Chapter5.Filtered

@@ -4,6 +4,7 @@ public import HigherToposTheory.Chapter2.LocallyCartesianConsequences
 public import HigherToposTheory.Chapter4.CategoricalEquivalenceConverse
 
 import HigherToposTheory.Chapter1.CategoricalEquivalenceClosure
+import HigherToposTheory.Chapter2.SimplicialBaseChangeComposition
 import LeanFormalizations.Quasicategories.SimplicialPullbackComparisonSimplexTests
 
 /-!
@@ -51,7 +52,9 @@ private theorem categoricalEquivalence_baseChangeMap_iff_shared {X Y Z W : SSet.
     simp only [Category.assoc, hc₂, pullbackSymmetry_hom_comp_snd,
       pullbackSymmetry_hom_comp_snd_assoc, hf₁]
 
-private theorem categoricalEquivalence_of_baseChangeMap_simplex_tests {X Y Z : SSet.{u}}
+/-- A comparison over a simplicial set is a categorical equivalence whenever all of its
+actual base changes along standard simplices are categorical equivalences. -/
+theorem categoricalEquivalence_of_baseChangeMap_simplex_tests {X Y Z : SSet.{u}}
     (r : X ⟶ Y) (q : Y ⟶ Z)
     (h : ∀ (n : ℕ) (v : (Δ[n] : SSet.{u}) ⟶ Z),
       SimplicialMap.IsCategoricalEquivalence (baseChangeMap (r := r) (p := r ≫ q) rfl v)) :
@@ -100,25 +103,16 @@ private theorem categoricalEquivalence_baseChangeMap_iff_of_projection_pullback
   exact categoricalEquivalence_iff_baseChangeMap_of_isPullback r (q ≫ p) b _ hX' hY
     (baseChangeMap_fst rfl a) (by rw [baseChangeMap_snd_assoc])
 
-private theorem categoricalEquivalence_iteratedBaseChange_iff {X Y Z V W : SSet.{u}}
+/-- Iterated base change, with a separate name for the first source projection.
+This form also applies when that projection is written as a composite. -/
+theorem categoricalEquivalence_iteratedBaseChange_iff {X Y Z V W : SSet.{u}}
     (r : X ⟶ Y) (q : Y ⟶ Z) (a : V ⟶ Z) (b : W ⟶ V)
     {pX : pullback (r ≫ q) a ⟶ V} (hXeq : pX = pullback.snd (r ≫ q) a) :
     SimplicialMap.IsCategoricalEquivalence (baseChangeMap
       ((baseChangeMap_snd (r := r) (q := q) (p := r ≫ q) rfl a).trans hXeq.symm) b) ↔
       SimplicialMap.IsCategoricalEquivalence (baseChangeMap (r := r) (p := r ≫ q) rfl (b ≫ a)) := by
   subst pX
-  let pX := pullback.snd (r ≫ q) a
-  let pY := pullback.snd q a
-  let f := baseChangeMap (r := r) (p := r ≫ q) rfl a
-  have w : f ≫ pY = pX := baseChangeMap_snd rfl a
-  have hX := (IsPullback.of_hasPullback pX b).paste_horiz (IsPullback.of_hasPullback (r ≫ q) a)
-  have hY := (IsPullback.of_hasPullback pY b).paste_horiz (IsPullback.of_hasPullback q a)
-  change SimplicialMap.IsCategoricalEquivalence (baseChangeMap w b) ↔ _
-  apply categoricalEquivalence_iff_baseChangeMap_of_isPullback r q (b ≫ a) _ hX hY
-  · rw [baseChangeMap_fst_assoc]
-    have hf : f ≫ pullback.fst q a = pullback.fst (r ≫ q) a ≫ r := baseChangeMap_fst rfl a
-    rw [hf, Category.assoc]
-  · exact baseChangeMap_snd w b
+  exact isCategoricalEquivalence_baseChangeMap_iterated_iff (f := r) (q := q) rfl a b
 
 private theorem isPullback_whiskerRight_fst {S A T : SSet.{u}} (a : A ⟶ S) :
     IsPullback (a ▷ T) (fst A T) (fst S T) a := by
