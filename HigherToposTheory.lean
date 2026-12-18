@@ -158,6 +158,7 @@ public import HigherToposTheory.Chapter2.LeftMappingSpaces
 public import HigherToposTheory.Chapter2.RightFibrationEquivalences
 public import HigherToposTheory.Chapter2.FirstOuterHornEquivalences
 public import HigherToposTheory.Chapter2.OvercategoryOuterHornExtension
+public import HigherToposTheory.Chapter2.OuterHornCategoricalEquivalence
 public import HigherToposTheory.Chapter2.QuasicategoryKanCriterion
 public import HigherToposTheory.Chapter2.OneSidedFibrationsKanBase
 public import HigherToposTheory.Chapter2.LeftFibrationTransport
