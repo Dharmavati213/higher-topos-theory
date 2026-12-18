@@ -202,6 +202,7 @@ public import HigherToposTheory.Chapter2.BifibrationOpposite
 public import HigherToposTheory.Chapter2.ArrowBifibrations
 public import HigherToposTheory.Chapter2.CartesianFiberSequences
 public import HigherToposTheory.Chapter2.CartesianBaseChangeEquivalence
+public import HigherToposTheory.Chapter2.CartesianFibrationEquivalence
 public import HigherToposTheory.Chapter2.CartesianInitialObjects
 public import HigherToposTheory.Chapter2.CartesianBoundaryLifting
 public import HigherToposTheory.Chapter2.CartesianOvercategories
