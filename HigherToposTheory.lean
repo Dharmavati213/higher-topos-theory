@@ -304,6 +304,7 @@ public import HigherToposTheory.Chapter3.MarkedStrongHomotopy
 public import HigherToposTheory.Chapter3.MarkedFinalFiberExtension
 public import HigherToposTheory.Chapter3.MarkedAnodyneOvercategories
 public import HigherToposTheory.Chapter3.CartesianExponentials
+public import HigherToposTheory.Chapter3.CartesianReplacementPrism
 public import HigherToposTheory.Chapter3.MarkedMappingSpaces
 public import HigherToposTheory.Chapter3.SharpRightAnodyne
 public import HigherToposTheory.Chapter3.MarkingEquivalenceEdges
