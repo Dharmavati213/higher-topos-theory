@@ -2,6 +2,7 @@ module
 
 import HigherToposTheory.Chapter3.CartesianStrongInverse
 import HigherToposTheory.Chapter3.MarkedCartesianMaps
+import HigherToposTheory.Chapter3.StrongInverseStrictFibers
 import LeanFormalizations.Quasicategories.CoherentCylinder
 
 open CategoryTheory Limits MonoidalCategory MorphismProperty SSet
@@ -114,6 +115,18 @@ example : f ≫ r ≠ 𝟙 A := by
   have hv := congrArg (fun k : base ⟶ walk ↦
     WalkingIso.equivBool ((k.app (Opposite.op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0)).obj 0)) hh
   exact Bool.false_ne_true hv
+
+-- On the strict fiber over the first vertex, a chosen section is a
+-- categorical equivalence by the contraction of its composite with the projection.
+example :
+    SimplicialMap.IsCategoricalEquivalence
+      (baseChangeMap (r := r.left.hom) (congrArg MarkedSSet.Hom.hom (Over.w r))
+        (stdSimplex.δ (1 : Fin 2) : point ⟶ base)) := by
+  let vertex : point ⟶ base := stdSimplex.δ (1 : Fin 2)
+  have hForward := isCategoricalEquivalence_vertexFiber_of_strongInverse
+    vertex f r strong_left strong_right
+  exact isCategoricalEquivalence_inverseVertexFiber_of_strongLeftInverse
+    vertex f r strong_left hForward
 
 end
 

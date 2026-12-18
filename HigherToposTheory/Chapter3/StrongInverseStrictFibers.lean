@@ -95,4 +95,36 @@ theorem isCategoricalEquivalence_vertexFiber_of_strongInverse
   let : (Δ[0] : SSet.{u}).KanComplex := kanComplex_standardPoint
   exact isCategoricalEquivalence_baseChangeMap_of_strongInverse s f r hX hY
 
+/-- If the actual pullback of the comparison is a categorical equivalence,
+then so is the actual pullback of its chosen strong left inverse. -/
+theorem isCategoricalEquivalence_inverseBaseChange_of_strongLeftInverse [T.Quasicategory]
+    (t : T ⟶ S)
+    (f : MarkedSSetOver.mk (natural p hp) p ⟶ MarkedSSetOver.mk (natural q hq) q)
+    (r : MarkedSSetOver.mk (natural q hq) q ⟶ MarkedSSetOver.mk (natural p hp) p)
+    (hX : StronglyHomotopic (f ≫ r) (𝟙 _))
+    (hf : SimplicialMap.IsCategoricalEquivalence
+      (baseChangeMap (r := f.left.hom) (congrArg Hom.hom (Over.w f)) t)) :
+    SimplicialMap.IsCategoricalEquivalence
+      (baseChangeMap (r := r.left.hom) (congrArg Hom.hom (Over.w r)) t) := by
+  let F := forgetOver S
+  obtain ⟨H, hBase, h₀, h₁⟩ := exists_coherentCylinder_forgetOver hX
+  exact SimplicialSliceCylinder.isCategoricalEquivalence_pullback_inverse_of_coherentLeftInverse
+    t hp (F.map f) (F.map r) H hBase
+    (by simpa only [Functor.map_comp] using h₀)
+    (h₁.trans (congrArg Over.Hom.left (F.map_id _))) hf
+
+/-- The chosen strong left inverse induces categorical equivalences on the
+strict vertex fibers where the original comparison does. -/
+theorem isCategoricalEquivalence_inverseVertexFiber_of_strongLeftInverse
+    (s : (Δ[0] : SSet.{u}) ⟶ S)
+    (f : MarkedSSetOver.mk (natural p hp) p ⟶ MarkedSSetOver.mk (natural q hq) q)
+    (r : MarkedSSetOver.mk (natural q hq) q ⟶ MarkedSSetOver.mk (natural p hp) p)
+    (hX : StronglyHomotopic (f ≫ r) (𝟙 _))
+    (hf : SimplicialMap.IsCategoricalEquivalence
+      (baseChangeMap (r := f.left.hom) (congrArg Hom.hom (Over.w f)) s)) :
+    SimplicialMap.IsCategoricalEquivalence
+      (baseChangeMap (r := r.left.hom) (congrArg Hom.hom (Over.w r)) s) := by
+  let : (Δ[0] : SSet.{u}).KanComplex := kanComplex_standardPoint
+  exact isCategoricalEquivalence_inverseBaseChange_of_strongLeftInverse s f r hX hf
+
 end HigherToposTheory.MarkedSSet
