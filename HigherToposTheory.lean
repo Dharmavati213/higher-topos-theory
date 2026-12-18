@@ -198,6 +198,7 @@ public import HigherToposTheory.Chapter4.CoherentNerveCounitEquivalence
 public import HigherToposTheory.Chapter4.CoherentNerveUnitEquivalence
 public import HigherToposTheory.Chapter2.CartesianEdges
 public import HigherToposTheory.Chapter2.CartesianFibrations
+public import HigherToposTheory.Chapter3.CartesianIntervalMarkedEdge
 public import HigherToposTheory.Chapter2.CocartesianEdges
 public import HigherToposTheory.Chapter2.EquivalencePrismStages
 public import HigherToposTheory.Chapter2.CartesianMappingFibers
