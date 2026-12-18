@@ -331,6 +331,7 @@ public import HigherToposTheory.Chapter3.MarkedAnodyneOvercategories
 public import HigherToposTheory.Chapter3.CartesianExponentials
 public import HigherToposTheory.Chapter3.CartesianReplacementPrism
 public import HigherToposTheory.Chapter3.CartesianBoundaryInverseExtension
+public import HigherToposTheory.Chapter3.CartesianInverseSimplexTests
 public import HigherToposTheory.Chapter3.MarkedMappingSpaces
 public import HigherToposTheory.Chapter3.SharpRightAnodyne
 public import HigherToposTheory.Chapter3.MarkingEquivalenceEdges
