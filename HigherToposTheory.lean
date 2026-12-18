@@ -235,6 +235,7 @@ public import HigherToposTheory.Chapter3.MarkedMappingFunctoriality
 public import HigherToposTheory.Chapter3.MarkedPrismFiltration
 public import HigherToposTheory.Chapter3.ForgetMarkedBaseChange
 public import HigherToposTheory.Chapter3.MarkedPrismGenerators
+public import HigherToposTheory.Chapter3.SimplicialCylinderPrismComparison
 public import HigherToposTheory.Chapter3.MarkedMappingSimplexGluing
 public import HigherToposTheory.Chapter3.MarkedMappingPushouts
 public import HigherToposTheory.Chapter3.MarkedInternalHom
