@@ -6,7 +6,11 @@ import LeanFormalizations.Quasicategories.IsofibrationCategoricalFibration
 import Mathlib.AlgebraicTopology.Quasicategory.Nerve
 
 /-! A projection onto the walking isomorphism lifts its forward edge from either chosen
-vertex in the walking-arrow factor. The projection is not a monomorphism. -/
+vertex in the walking-arrow factor. The projection is not a monomorphism.
+
+The projection witness is adapted from [the Shared example](https://github.com/higher-category-formalization/lean-formalizations/blob/a12f0e914e482be8ea74399f5ca5cc02ed7850eb/LeanFormalizations/Quasicategories/IsofibrationCategoricalFibration.lean#L147)
+under Apache-2.0, reproduced in `LICENSES/lean-formalizations-Apache-2.0.txt`.
+-/
 
 open CategoryTheory Limits SSet
 open HigherToposTheory (isIso_homMk_iff_nonempty_invStruct
