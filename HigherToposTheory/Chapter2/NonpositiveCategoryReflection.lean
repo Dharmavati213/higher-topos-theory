@@ -3,7 +3,6 @@ module
 public import HigherToposTheory.Chapter2.NCategoryCharacterizations
 import HigherToposTheory.Chapter1.FullSubcategory
 import Mathlib.Order.Antisymmetrization
-import HigherToposTheory.Chapter1.FullSubcategory
 
 /-!
 # Reflections into nonpositive categories
