@@ -1,8 +1,7 @@
 module
 
 public import HigherToposTheory.Chapter2.LocallyCartesianConsequences
-import HigherToposTheory.Chapter2.NerveCartesianFibrations
-import Mathlib.CategoryTheory.Limits.Types.Pullbacks
+public import HigherToposTheory.Chapter2.PosetNerveFibers
 
 /-!
 # A finite counterexample to the Cartesian criterion
@@ -20,43 +19,6 @@ open CategoryTheory.Functor
 open scoped Simplicial
 
 namespace HigherToposTheory
-
-private theorem stronglyCartesian_iff_greatest {A B : Type} [PartialOrder A] [PartialOrder B]
-    (f : A →o B) {a b : A} (hab : a ≤ b) :
-    f.monotone.functor.IsStronglyCartesian (f.monotone.functor.map (homOfLE hab))
-      (homOfLE hab) ↔ ∀ x, x ≤ b → f x ≤ f a → x ≤ a := by
-  let F := f.monotone.functor
-  constructor
-  · intro hf x hxb hxa
-    let g : F.obj x ⟶ F.obj a := homOfLE hxa
-    let φ : x ⟶ b := homOfLE hxb
-    have hl : F.IsHomLift (g ≫ F.map (homOfLE hab)) φ := by
-      have e : g ≫ F.map (homOfLE hab) = F.map φ := Subsingleton.elim _ _
-      rw [e]
-      exact IsHomLift.map F φ
-    obtain ⟨χ, _, _⟩ := hf.universal_property' g φ
-    exact leOfHom χ
-  · intro h
-    refine { toIsHomLift := IsHomLift.map F _, universal_property' := ?_ }
-    intro x g φ _
-    let χ : x ⟶ a := homOfLE (h x (leOfHom φ) (leOfHom g))
-    refine ⟨χ, ⟨?_, Subsingleton.elim _ _⟩, fun χ' _ ↦ Subsingleton.elim _ _⟩
-    have e : g = F.map χ := Subsingleton.elim _ _
-    rw [e]
-    exact IsHomLift.map F χ
-
-private theorem fibered_of_greatest {A B : Type} [PartialOrder A] [PartialOrder B]
-    (f : A →o B) (h : ∀ (b : A) (k : B), k ≤ f b →
-      ∃ a : A, ∃ _ : a ≤ b, f a = k ∧ ∀ x, x ≤ b → f x ≤ f a → x ≤ a) :
-    f.monotone.functor.IsFibered := by
-  apply IsFibered.of_exists_isStronglyCartesian
-  intro b k g
-  obtain ⟨a, hab, ha, hgreatest⟩ := h b k (leOfHom g)
-  subst k
-  refine ⟨a, homOfLE hab, ?_⟩
-  have e : g = f.monotone.functor.map (homOfLE hab) := Subsingleton.elim _ _
-  rw [e]
-  exact (stronglyCartesian_iff_greatest f hab).2 hgreatest
 
 namespace CartesianCriterionCounterexample
 
@@ -88,7 +50,7 @@ private def q : Target →o I := ⟨Prod.fst, fun _ _ h ↦ h.1⟩
 private abbrev r := forgetMiddle
 
 private theorem projection_fibered : p.monotone.functor.IsFibered := by
-  apply fibered_of_greatest
+  apply isFibered_orderHom_of_exists_greatest
   intro b k hk
   change k ≤ b.val.1 at hk
   by_cases he : k = b.val.1
@@ -104,7 +66,7 @@ private theorem projection_fibered : p.monotone.functor.IsFibered := by
     exact ⟨hs, hx.2⟩
 
 private theorem targetProjection_fibered : q.monotone.functor.IsFibered := by
-  apply fibered_of_greatest
+  apply isFibered_orderHom_of_exists_greatest
   intro b k hk
   exact ⟨(k, b.2), ⟨hk, le_rfl⟩, rfl, fun _ hx hs ↦ ⟨hs, hx.2⟩⟩
 
@@ -114,13 +76,13 @@ private theorem preserves_cartesian {a b : Source} (h : a ≤ b)
     q.monotone.functor.IsStronglyCartesian
       (q.monotone.functor.map (r.monotone.functor.map (homOfLE h)))
       (r.monotone.functor.map (homOfLE h)) := by
-  have hgreatest := (stronglyCartesian_iff_greatest p h).1 hc
+  have hgreatest := (isStronglyCartesian_orderHom_iff p h).1 hc
   have hx : bottom b.val.2.1 b.val.2.2 ≤ b := ⟨Fin.zero_le _, le_rfl, le_rfl⟩
   have hlast : b.val.2.2 ≤ a.val.2.2 :=
     (hgreatest _ hx (Fin.zero_le a.val.1)).2.2
   have hm : r.monotone.functor.map (homOfLE h) = homOfLE (r.monotone h) := Subsingleton.elim _ _
   rw [hm]
-  apply (stronglyCartesian_iff_greatest q (r.monotone h)).2
+  apply (isStronglyCartesian_orderHom_iff q (r.monotone h)).2
   intro x hxb hxa
   exact ⟨hxa, hxb.2.trans hlast⟩
 
@@ -142,31 +104,28 @@ private theorem not_fibered : ¬ r.monotone.functor.IsFibered := by
     have hmap : F.map φ = g := Subsingleton.elim _ _
     rw [hEq, hmap]
     exact hφ'
-  have hh := (stronglyCartesian_iff_greatest r hle).1 hp (bottom 1 0)
+  have hh := (isStronglyCartesian_orderHom_iff r hle).1 hp (bottom 1 0)
     (by decide : bottom 1 0 ≤ top 1)
     (show ((0, 0) : Target) ≤ r (top 0) from ⟨Fin.zero_le _, Fin.zero_le _⟩)
   have invalid := hh.2.1
   change (1 : I) ≤ 0 at invalid
   exact (by decide : ¬ (1 : I) ≤ 0) invalid
 
-private abbrev Fiber {A B : Type} [PartialOrder A] [PartialOrder B] (f : A →o B) (s : B) :=
-  {x : A // f x = s}
-
-private def fiberMap (s : I) : Fiber p s →o Fiber q s :=
+private def fiberMap (s : I) : OrderHomFiber p s →o OrderHomFiber q s :=
   ⟨fun x ↦ ⟨r x.val, x.property⟩, fun _ _ h ↦ r.monotone h⟩
 
 private theorem fiberMap_fibered (s : I) : (fiberMap s).monotone.functor.IsFibered := by
-  apply fibered_of_greatest
+  apply isFibered_orderHom_of_exists_greatest
   intro b k hk
   have hkj : k.val.2 ≤ b.val.val.2.2 := hk.2
   fin_cases s
-  · let a : Fiber p 0 := ⟨bottom b.val.val.2.1 k.val.2, rfl⟩
+  · let a : OrderHomFiber p 0 := ⟨bottom b.val.val.2.1 k.val.2, rfl⟩
     refine ⟨a, ⟨Fin.zero_le _, le_rfl, hkj⟩, ?_, ?_⟩
     · apply Subtype.ext
       exact Prod.ext k.property.symm rfl
     · intro x hx hg
       exact ⟨x.property.le, hx.2.1, hg.2⟩
-  · let a : Fiber p 1 := ⟨top k.val.2, rfl⟩
+  · let a : OrderHomFiber p 1 := ⟨top k.val.2, rfl⟩
     have hdiag : b.val.val.2.1 = b.val.val.2.2 :=
       b.val.property.resolve_left (by change b.val.val.1 ≠ 0; rw [show b.val.val.1 = 1 from b.property]; decide)
     refine ⟨a, ⟨le_of_eq b.property.symm, hdiag ▸ hkj, hkj⟩, ?_, ?_⟩
@@ -179,37 +138,6 @@ private theorem fiberMap_fibered (s : I) : (fiberMap s).monotone.functor.IsFiber
 
 private abbrev nerveOf {A B : Type} [PartialOrder A] [PartialOrder B] (f : A →o B) :=
   nerveMap f.monotone.functor
-
-private def fiberInclusion {A B : Type} [PartialOrder A] [PartialOrder B] (f : A →o B) (s : B) :
-    Fiber f s →o A := ⟨Subtype.val, fun _ _ h ↦ h⟩
-
-private abbrev nervePoint {B : Type} [PartialOrder B] (s : B) : (Δ[0] : SSet.{0}) ⟶ nerve B :=
-  SSet.const (ComposableArrows.mk₀ s)
-
-private theorem fiber_isPullback {A B : Type} [PartialOrder A] [PartialOrder B] (f : A →o B) (s : B) :
-    IsPullback (nerveOf (fiberInclusion f s)) (stdSimplex.isTerminalObj₀.from _)
-      (nerveOf f) (nervePoint s) := by
-  apply IsPullback.of_forall_isPullback_app
-  intro d
-  rw [Types.isPullback_iff]
-  refine ⟨?_, ?_, ?_⟩
-  · apply ConcreteCategory.hom_ext
-    intro x
-    exact ComposableArrows.ext (fun i ↦ (x.obj i).property) (fun _ _ ↦ Subsingleton.elim _ _)
-  · intro x y h
-    exact ComposableArrows.ext (fun i ↦ Subtype.ext
-      (congrArg (fun z : (nerve A).obj d ↦ z.obj i) h.1)) (fun _ _ ↦ Subsingleton.elim _ _)
-  · intro x t h
-    let y : (nerve (Fiber f s)).obj d :=
-      (show Monotone (fun i ↦ (⟨x.obj i,
-          congrArg (fun z : (nerve B).obj d ↦ z.obj i) h⟩ : Fiber f s)) from
-        fun _ _ h' ↦ leOfHom (x.map (homOfLE h'))).functor
-    refine ⟨y, ComposableArrows.ext (fun _ ↦ rfl) (fun _ _ ↦ Subsingleton.elim _ _), ?_⟩
-    apply stdSimplex.objEquiv.injective
-    apply SimplexCategory.Hom.ext'
-    apply OrderHom.ext
-    funext i
-    exact Subsingleton.elim (α := Fin 1) _ _
 
 private abbrev pn := nerveOf p
 private abbrev qn := nerveOf q
@@ -231,15 +159,11 @@ private theorem cartesian_targetProjection : IsCartesianFibration qn :=
 private theorem fiberCartesian (s : (Δ[0] : SSet.{0}) ⟶ nerve I) :
     IsCartesianFibration (baseChangeMap nerve_square s) := by
   let b : I := (SSet.yonedaEquiv s).obj 0
-  have hs : nervePoint b = s := by
-    apply SSet.yonedaEquiv.injective
-    have hb : (ComposableArrows.mk₀ b : ComposableArrows I 0) = SSet.yonedaEquiv s :=
-      ComposableArrows.ext (fun i ↦ by fin_cases i; rfl) (fun _ _ ↦ Subsingleton.elim _ _)
-    exact (SSet.yonedaEquiv_const (X := nerve I) (ComposableArrows.mk₀ b)).trans hb
+  have hs : posetNerveVertex b = s := posetNerveVertex_yonedaEquiv_obj s
   rw [← hs]
-  let ep := (fiber_isPullback p b).isoPullback
-  let eq := (fiber_isPullback q b).isoPullback
-  have hm : ep.hom ≫ baseChangeMap nerve_square (nervePoint b) =
+  let ep := (posetNerveFiber_isPullback p b).isoPullback
+  let eq := (posetNerveFiber_isPullback q b).isoPullback
+  have hm : ep.hom ≫ baseChangeMap nerve_square (posetNerveVertex b) =
       nerveOf (fiberMap b) ≫ eq.hom := by
     apply pullback.hom_ext
     · simp only [Category.assoc, baseChangeMap_fst, ep, eq, IsPullback.isoPullback_hom_fst_assoc,
@@ -250,7 +174,7 @@ private theorem fiberCartesian (s : (Δ[0] : SSet.{0}) ⟶ nerve I) :
       intro x
       exact ComposableArrows.ext (fun _ ↦ rfl) (fun _ _ ↦ Subsingleton.elim _ _)
     · exact stdSimplex.isTerminalObj₀.hom_ext _ _
-  have h : baseChangeMap nerve_square (nervePoint b) = ep.inv ≫ nerveOf (fiberMap b) ≫ eq.hom := by
+  have h : baseChangeMap nerve_square (posetNerveVertex b) = ep.inv ≫ nerveOf (fiberMap b) ≫ eq.hom := by
     rw [← hm, Iso.inv_hom_id_assoc]
   rw [h]
   exact isCartesianFibration_comp (isCartesianFibration_of_isIso _)
