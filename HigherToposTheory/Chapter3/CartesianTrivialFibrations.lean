@@ -1,7 +1,7 @@
 module
 
 public import HigherToposTheory.Chapter3.CartesianEquivalences
-import HigherToposTheory.Chapter4.CategoricalEquivalenceConverse
+import HigherToposTheory.Chapter4.RightMappingComparisonConsequences
 import LeanFormalizations.Quasicategories.TrivialFibrationIsoClasses
 import LeanFormalizations.Quasicategories.CategoricalEquivalenceCoproducts
 
