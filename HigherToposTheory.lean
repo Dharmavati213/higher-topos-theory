@@ -272,6 +272,7 @@ public import HigherToposTheory.Chapter2.MinimalModels
 public import HigherToposTheory.Chapter2.NCategories
 public import HigherToposTheory.Chapter2.NCategoryMappingBoundaries
 public import HigherToposTheory.Chapter2.NCategoryNoninvariance
+public import HigherToposTheory.Chapter2.ExtendibleSkeletalDiagrams
 public import HigherToposTheory.Chapter4.Cofinality
 public import HigherToposTheory.Chapter4.CofinalComposition
 public import HigherToposTheory.Chapter4.SectionSpaceGluing
