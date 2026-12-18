@@ -1,10 +1,11 @@
 module
 
 import HigherToposTheory.Chapter3.SliceInverseCylinderColimits
+import HigherToposTheory.Chapter2.CartesianFibrations
 import LeanFormalizations.Quasicategories.CoherentCylinder
 import Mathlib.CategoryTheory.Limits.Over
 
-open CategoryTheory Limits MonoidalCategory SSet
+open CategoryTheory Limits MonoidalCategory MorphismProperty SSet
 open CartesianMonoidalCategory (fst snd lift)
 open HigherToposTheory LeanFormalizations.Quasicategories
 open scoped Simplicial
@@ -134,5 +135,46 @@ example :
   exact local_endpoints_ne T endOfLeft
     ((restrictEndpoint coherentIso.x₀).symm.trans
       ((congrArg (m ≫ ·) h).trans (restrictEndpoint coherentIso.x₁)))
+
+private theorem projection_has_no_strict_leftInverse (r : base ⟶ total) :
+    p ≫ r ≠ 𝟙 total := by
+  intro h
+  let v : point ⟶ base := stdSimplex.δ (1 : Fin 2) ≫ pushout.inl endOfLeft startOfRight
+  let sectionAt (x : parameter _⦋0⦌) : point ⟶ total := lift v (SSet.const x)
+  have hSection (x : parameter _⦋0⦌) : sectionAt x = v ≫ r := by
+    calc
+      sectionAt x = sectionAt x ≫ p ≫ r := by rw [h, Category.comp_id]
+      _ = v ≫ r := by
+        change lift v (SSet.const x) ≫ fst _ _ ≫ r = v ≫ r
+        rw [CartesianMonoidalCategory.lift_fst_assoc]
+  have hc := congrArg (fun m : point ⟶ total ↦ m ≫ snd base parameter)
+    ((hSection coherentIso.x₀).trans (hSection coherentIso.x₁).symm)
+  change SSet.const coherentIso.x₀ = SSet.const coherentIso.x₁ at hc
+  have hv := congrArg (fun m : point ⟶ parameter ↦
+    WalkingIso.equivBool ((SSet.yonedaEquiv m).obj 0)) hc
+  simp only [SSet.yonedaEquiv_const] at hv
+  exact Bool.false_ne_true hv
+
+-- Over the original pushout of two standard intervals, the inverse is the
+-- chosen section and the resulting cylinder has distinct endpoint maps.
+example : ∃ (r : base ⟶ total) (H : total ⊗ parameter ⟶ total),
+    r = sectionMap ∧ lift (𝟙 total) (SSet.const coherentIso.x₀) ≫ H = p ≫ r ∧
+    lift (𝟙 total) (SSet.const coherentIso.x₁) ≫ H = 𝟙 total ∧
+    lift (𝟙 total) (SSet.const coherentIso.x₀) ≫ H ≠
+      lift (𝟙 total) (SSet.const coherentIso.x₁) ≫ H := by
+  have right : IsRightFibration p := by
+    intro n i hi
+    exact coherentIso.rlp_cylinder_fst base _ (monomorphisms.infer_property _)
+  have allCartesian := ((isRightFibration_iff_isCartesianFibration_and_isCartesianEdge _).1 right).2
+  let e : (Δ[1] : SSet.{0}) ⟶ parameter := SSet.yonedaEquiv.symm coherentIso.hom.edge
+  obtain ⟨r, H, hR, _, _, _, h₀, h₁, _⟩ :=
+    SliceLeftInverseCylinder.exists_cartesianCylinder_of_identityTest
+      e (dataOn (Over.mk (𝟙 base))) (fun _ ↦ allCartesian _)
+  have hSection : r = sectionMap := by
+    rw [hR]
+    change (pullback.lift (𝟙 base) (𝟙 base) _ ≫ pullback.snd (𝟙 base) (𝟙 base)) ≫
+      sectionMap = sectionMap
+    rw [pullback.lift_snd, Category.id_comp]
+  exact ⟨r, H, hSection, h₀, h₁, fun h ↦ projection_has_no_strict_leftInverse r (h₀.symm.trans (h.trans h₁))⟩
 
 end SliceInverseCylinderColimitExamples
