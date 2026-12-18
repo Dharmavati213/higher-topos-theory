@@ -1062,7 +1062,7 @@ variable (p : X ⟶ S) [InnerFibration p]
 
 /-- A map with a retraction `r`, and a homotopy from the identity of its target to `r` followed
 by the map whose vertex edges are invertible, passes the shared categorical-equivalence test. -/
-private theorem categoricalEquivalences_of_retraction {A Y : SSet.{u}} (i : A ⟶ Y) (r : Y ⟶ A)
+theorem categoricalEquivalences_of_retraction {A Y : SSet.{u}} (i : A ⟶ Y) (r : Y ⟶ A)
     (hri : i ≫ r = 𝟙 A) (h : Y ⊗ Δ[1] ⟶ Y) (h₀ : ι₀ ≫ h = 𝟙 Y) (h₁ : ι₁ ≫ h = r ≫ i)
     (hinv : ∀ y, Nonempty (Edge.mk' (cylinderEdge h y)).InvStruct) :
     SSet.categoricalEquivalences i := by

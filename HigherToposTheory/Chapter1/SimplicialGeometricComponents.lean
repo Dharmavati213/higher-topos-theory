@@ -48,6 +48,21 @@ theorem realizedVertex_naturality (f : X ⟶ Y) (x : X _⦋0⦌) :
   have h := ConcreteCategory.congr_hom (NatTrans.congr_app (sSetTopAdj.unit.naturality f) _) x
   exact congrArg TopCat.toSSetObj₀Equiv h.symm
 
+/-- Realization sends a constant simplicial map to the constant map at the realized vertex. -/
+theorem toTop_const_apply (v : Y _⦋0⦌) (p : |X|) :
+    toTop.map (SSet.const v) p = realizedVertex v := by
+  let z := stdSimplex.obj₀Equiv.{u}.symm (0 : Fin 1)
+  let k : (Δ[0] : SSet.{u}) ⟶ Y := SSet.yonedaEquiv.symm v
+  have hk : k = SSet.const v := SSet.yonedaEquiv_symm_zero v
+  have h : (SSet.const z : X ⟶ Δ[0]) ≫ k = SSet.const v := by
+    rw [hk, SSet.comp_const]
+  rw [← h, Functor.map_comp]
+  change toTop.map k (toTop.map (SSet.const z) p) = _
+  rw [Subsingleton.elim (toTop.map (SSet.const z) p) (realizedVertex z), realizedVertex_naturality, hk]
+  congr 1
+  change Y.map (⦋0⦌.const ⦋0⦌ 0).op v = v
+  simp [SimplexCategory.const_eq_id]
+
 private theorem sameComponent (n : ℕ) (a b : (Δ[n] : SSet.{u}) _⦋0⦌) :
     π₀.mk a = π₀.mk b := by
   suffices h : ∀ i : Fin (n + 1), π₀.mk (stdSimplex.obj₀Equiv.{u}.symm 0) =
