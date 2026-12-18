@@ -208,6 +208,7 @@ public import HigherToposTheory.Chapter2.CartesianBoundaryLifting
 public import HigherToposTheory.Chapter2.CartesianOvercategories
 public import HigherToposTheory.Chapter2.LocallyCartesianFibrations
 public import HigherToposTheory.Chapter2.LocallyCartesianCriterion
+public import HigherToposTheory.Chapter2.LocallyCartesianFiberwiseEquivalence
 public import HigherToposTheory.Chapter2.FiberInitialSubcomplex
 public import HigherToposTheory.Chapter2.FiberInitialSections
 public import HigherToposTheory.Chapter3.MarkedSimplicialSets
