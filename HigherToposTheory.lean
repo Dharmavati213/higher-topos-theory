@@ -301,6 +301,7 @@ public import HigherToposTheory.Chapter4.InitialObjectDuality
 public import HigherToposTheory.Chapter4.InitialSimplexUndercategory
 public import HigherToposTheory.Chapter4.NerveFunctorInvariance
 public import HigherToposTheory.Chapter4.CartesianPrismExtension
+public import HigherToposTheory.Chapter3.CartesianInverseTargetEdge
 public import HigherToposTheory.Chapter5.Filtered
 public import HigherToposTheory.Chapter5.RightExact
 public import HigherToposTheory.Chapter5.RightExactColimits
