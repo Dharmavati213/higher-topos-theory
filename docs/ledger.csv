@@ -324,10 +324,10 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 3.1.4.6,Remark,3.1.4,180,162,planned,,
 3.1.5.1,Theorem,3.1.5,181,163,planned,,
 3.1.5.2,Proposition,3.1.5,182,164,planned,,
-3.1.5.3,Proposition,3.1.5,183,165,planned,,
+3.1.5.3,Proposition,3.1.5,183,165,planned,HigherToposTheory.MarkedSSet.flatOverAdjunction | HigherToposTheory.MarkedSSet.cofibrations_flatOver_map,"The ordinary minimal-marking and forgetful adjunction is proved over every simplicial set. Minimal marking preserves cofibrations. Preservation of trivial cofibrations and the Quillen equivalence over a Kan complex remain planned."
 3.1.5.4,Proposition,3.1.5,184,166,planned,,
 3.1.5.5,Remark,3.1.5,185,167,planned,,
-3.1.5.6,Proposition,3.1.5,185,167,planned,,
+3.1.5.6,Proposition,3.1.5,185,167,planned,HigherToposTheory.MarkedSSet.sharpOverAdjunction | HigherToposTheory.MarkedSSet.isIso_sharpOverAdjunction_counit_app | HigherToposTheory.MarkedSSet.mono_forgetOver_map,"The ordinary forgetful and maximal-marking adjunction is proved over every simplicial set. The forgetful functor preserves cofibrations and the counit is an isomorphism at every object. The comparison of weak equivalences and the Quillen equivalence remain planned."
 3.1.5.7,Proposition,3.1.5,186,168,planned,,
 3.2.0.1,Theorem,3.2.0,187,169,planned,,
 3.2.1.1,Notation,3.2.1,188,170,planned,,
