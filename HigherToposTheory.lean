@@ -266,6 +266,7 @@ public import HigherToposTheory.Chapter4.DiagramDecompositionTrivialFibration
 public import HigherToposTheory.Chapter4.GrothendieckSimplices
 public import HigherToposTheory.Chapter4.RightMappingLeftColumn
 public import HigherToposTheory.Chapter4.RightMappingComparisonSquare
+public import HigherToposTheory.Chapter2.SimplicialBaseChangeComposition
 public import HigherToposTheory.Chapter4.InitialObjectDuality
 public import HigherToposTheory.Chapter4.InitialSimplexUndercategory
 public import HigherToposTheory.Chapter4.NerveFunctorInvariance
