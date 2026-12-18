@@ -67,6 +67,34 @@ private theorem stronglyHomotopic_postcomp {f g : X ⟶ Y} (h : StronglyHomotopi
       by rw [← Category.assoc, hx, flatMapOverVertexEquiv_postcomp],
       by rw [← Category.assoc, hy, flatMapOverVertexEquiv_postcomp]⟩
 
+private theorem stronglyHomotopic_precomp (k : X ⟶ Y) {f g : Y ⟶ Z} (h : StronglyHomotopic f g) :
+    StronglyHomotopic (k ≫ f) (k ≫ g) := by
+  obtain ⟨a, hx, hy⟩ := (stronglyHomotopic_iff_coherentIso _ _).1 h
+  exact (stronglyHomotopic_iff_coherentIso _ _).2
+    ⟨a ≫ flatMapOverPrecomp k Z,
+      by rw [← Category.assoc, hx, flatMapOverVertexEquiv_precomp],
+      by rw [← Category.assoc, hy, flatMapOverVertexEquiv_precomp]⟩
+
+/-- If a chosen strong left inverse itself has a strong left inverse, then
+the first chosen inverse also gives the other strong homotopy. The target
+flat mapping object is a quasicategory for a naturally marked Cartesian
+fibration. This is the final composition step in HTT Proposition 3.1.3.5. -/
+theorem stronglyHomotopic_right_of_successive_leftInverses
+    [(flatMapOver Y Y : SSet.{u}).Quasicategory]
+    {f : X ⟶ Y} {r : Y ⟶ X} {s : X ⟶ Y}
+    (hLeft : StronglyHomotopic (f ≫ r) (𝟙 X))
+    (hNext : StronglyHomotopic (r ≫ s) (𝟙 Y)) :
+    StronglyHomotopic (r ≫ f) (𝟙 Y) := by
+  have hToComposite : StronglyHomotopic ((r ≫ f) ≫ (r ≫ s)) (r ≫ f) := by
+    simpa only [Category.comp_id] using stronglyHomotopic_precomp (r ≫ f) hNext
+  have hToNext : StronglyHomotopic ((r ≫ f) ≫ (r ≫ s)) (r ≫ s) := by
+    simpa only [Category.assoc, Category.id_comp] using
+      stronglyHomotopic_postcomp (stronglyHomotopic_precomp r hLeft) s
+  obtain ⟨eToComposite⟩ := (stronglyHomotopic_iff_isomorphic_vertices _ _).1 hToComposite
+  obtain ⟨eToNext⟩ := (stronglyHomotopic_iff_isomorphic_vertices _ _).1 hToNext
+  obtain ⟨eToId⟩ := (stronglyHomotopic_iff_isomorphic_vertices _ _).1 hNext
+  exact (stronglyHomotopic_iff_isomorphic_vertices _ _).2 ⟨eToComposite.symm ≪≫ eToNext ≪≫ eToId⟩
+
 private noncomputable abbrev vertexObject (f : X ⟶ Y) : (flatMapOver X Y : SSet.{u}).HomotopyCategory :=
   HomotopyCategory.mk (SSet.yonedaEquiv (flatMapOverVertexEquiv X Y f))
 
