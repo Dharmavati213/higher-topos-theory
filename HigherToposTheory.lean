@@ -360,6 +360,7 @@ public import HigherToposTheory.Chapter3.SharpRightAnodyne
 public import HigherToposTheory.Chapter3.MarkingEquivalenceEdges
 public import HigherToposTheory.Chapter3.CartesianEquivalences
 public import HigherToposTheory.Chapter3.CartesianEquivalenceClosure
+public import HigherToposTheory.Chapter3.CartesianEquivalenceBaseIso
 public import HigherToposTheory.Chapter3.MarkedMappingCoreCriterion
 public import HigherToposTheory.Chapter3.FiniteEquivalenceDetector
 public import HigherToposTheory.Chapter3.CartesianFiberwiseCounterexample
