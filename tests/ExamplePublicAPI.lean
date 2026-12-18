@@ -635,3 +635,12 @@ example : List Lean.Name := [
   ``HigherToposTheory.simplicialGeometricWeakEquivalences_shapedSimplicesForget_comp_lastVertex,
   ``HigherToposTheory.toKanHomotopyCategory_map_forget_comp_shapedSimplicesZigzagIso_hom,
   ``HigherToposTheory.shapedSimplicesCocone_app_comp_rightMappingComparison]
+
+-- FreeEndomorphismPresentation
+example : List Lean.Name := [
+  ``FreeEndomorphism.generator_nondegenerate,
+  ``FreeEndomorphism.generator_only_nondegenerate_edge,
+  ``FreeEndomorphism.presentation_dimension_le_one,
+  ``FreeEndomorphism.presentation_innerAnodyne,
+  ``FreeEndomorphism.presentation_categoricalEquivalence,
+  ``FreeEndomorphism.rightMappingSpaceIsoNat]
