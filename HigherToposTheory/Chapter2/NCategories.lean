@@ -114,7 +114,7 @@ private theorem quasicategory_of_iso [C.Quasicategory] (e : C ≅ D) : D.Quasica
       Category.comp_id]⟩
 
 /-- A homotopy relative to `A` in `C` is carried by any map `C ⟶ D`. -/
-private theorem isHomotopicRelOver_map {A B : SSet.{u}} {i : A ⟶ B} {f f' : B ⟶ C}
+theorem isHomotopicRelOver_map {A B : SSet.{u}} {i : A ⟶ B} {f f' : B ⟶ C}
     (h : IsHomotopicRelOver (terminal.from C) i (i ≫ f) (f ≫ terminal.from C) f f')
     (g : C ⟶ D) :
     IsHomotopicRelOver (terminal.from D) i (i ≫ f ≫ g) (f ≫ g ≫ terminal.from D)
