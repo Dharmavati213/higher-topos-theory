@@ -290,6 +290,7 @@ public import HigherToposTheory.Chapter3.MarkedFinalFiberExtension
 public import HigherToposTheory.Chapter3.MarkedAnodyneOvercategories
 public import HigherToposTheory.Chapter3.CartesianExponentials
 public import HigherToposTheory.Chapter3.MarkedMappingSpaces
+public import HigherToposTheory.Chapter3.SharpRightAnodyne
 public import HigherToposTheory.Chapter3.CartesianEquivalences
 public import HigherToposTheory.Chapter3.MarkedMappingCoreCriterion
 public import HigherToposTheory.Chapter4.CategoricalEquivalenceApplications
