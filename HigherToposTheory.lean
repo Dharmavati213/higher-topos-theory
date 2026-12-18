@@ -222,6 +222,7 @@ public import HigherToposTheory.Chapter3.MarkedPrismGenerators
 public import HigherToposTheory.Chapter3.MarkedMappingSimplexGluing
 public import HigherToposTheory.Chapter3.MarkedInternalHom
 public import HigherToposTheory.Chapter3.MarkedCofibrationGenerators
+public import HigherToposTheory.Chapter3.CartesianTrivialFibrations
 public import HigherToposTheory.Chapter3.MarkedPushoutProducts
 public import HigherToposTheory.Chapter2.LocallyCartesianConsequences
 public import HigherToposTheory.Chapter2.CartesianCriterionCounterexample
