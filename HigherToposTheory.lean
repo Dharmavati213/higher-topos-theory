@@ -209,6 +209,7 @@ public import HigherToposTheory.Chapter2.LocallyCartesianFibrations
 public import HigherToposTheory.Chapter2.LocallyCartesianCriterion
 public import HigherToposTheory.Chapter2.FiberInitialSubcomplex
 public import HigherToposTheory.Chapter3.MarkedSimplicialSets
+public import HigherToposTheory.Chapter3.MarkedSliceAdjunctions
 public import HigherToposTheory.Chapter3.MarkedAnodyne
 public import HigherToposTheory.Chapter3.MarkedCartesianFibrations
 public import HigherToposTheory.Chapter3.CountableKanGenerators
