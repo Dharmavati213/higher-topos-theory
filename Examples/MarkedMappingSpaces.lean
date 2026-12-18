@@ -170,6 +170,47 @@ example (Q : SSet.{u}) [Q.Quasicategory] :
   categoricalEquivalences_flatMapOverPrecomp hornOverPoint
     (markedAnodyne_flat_map_horn_ι (by decide) (by decide)) _
 
+/-! ### Precomposition along a proper cofibration over the standard edge -/
+
+private abbrev I : SSet.{0} := Δ[1]
+
+private def boundaryOverEdge :
+    MarkedSSetOver.mk (flat.obj (∂Δ[1] : SSet.{0})) (boundary 1).ι ⟶
+      MarkedSSetOver.mk (flat.obj I) (𝟙 I) :=
+  Over.homMk (flat.map (boundary 1).ι) (MarkedSSet.hom_ext (Category.comp_id _))
+
+-- A section would put the nondegenerate edge in the boundary.
+example : ¬ ∃ r : I ⟶ (∂Δ[1] : SSet.{0}), r ≫ (boundary 1).ι = 𝟙 I := by
+  rintro ⟨r, hr⟩
+  let edge : I _⦋1⦌ := stdSimplex.objMk .id
+  have he := ConcreteCategory.congr_hom (NatTrans.congr_app hr (Opposite.op ⦋1⦌)) edge
+  change (r.app (Opposite.op ⦋1⦌) edge).val = edge at he
+  apply stdSimplex.notMem_boundary 1
+  change edge ∈ (boundary 1).obj (Opposite.op ⦋1⦌)
+  rw [← he]
+  exact (r.app (Opposite.op ⦋1⦌) edge).property
+
+private abbrev edgeProjection : I ⨯ coherentIso.{0} ⟶ I := Limits.prod.fst
+
+open LeanFormalizations.Quasicategories in
+private theorem edgeProjectionCartesian : IsCartesianFibration edgeProjection := by
+  have hJ : rightFibrations (terminal.from coherentIso.{0}) := by
+    rintro _ _ _ ⟨_, _⟩
+    exact coherentIso.rlp_terminal_from _ inferInstance
+  have hp : rightFibrations edgeProjection :=
+    rightFibrations.of_isPullback (IsPullback.of_hasBinaryProduct' I coherentIso.{0}).flip hJ
+  exact (isCartesianFibration_iff_shared _).2 (cartesianFibrations_of_rightFibrations _ hp)
+
+-- In particular, precomposition lifts the marked last horn in dimension one.
+example : HasLiftingProperty (lastHornInclusion 0)
+    (markedMapOverPrecomp boundaryOverEdge
+      (MarkedSSetOver.mk (natural edgeProjection edgeProjectionCartesian) edgeProjection)) := by
+  have hcof : cofibrations boundaryOverEdge.left :=
+    (cofibrations_iff _).2 (inferInstanceAs (Mono (boundary 1).ι))
+  exact rlp_markedAnodyne_markedMapOverPrecomp boundaryOverEdge hcof
+    (rlp_markedAnodyne_naturalHom edgeProjectionCartesian) _
+    (markedAnodyne_lastHornInclusion 0)
+
 end
 
 end MarkedMappingSpacesTests
