@@ -13,6 +13,7 @@ public import HigherToposTheory.Chapter1.WeakHausdorffProducts
 public import HigherToposTheory.Chapter1.CompactlyGeneratedProducts
 public import HigherToposTheory.Chapter1.TopologicalCategories
 public import HigherToposTheory.Chapter1.TopologicalHomotopyCategory
+public import HigherToposTheory.Chapter2.TopologicalHomotopyFiberProducts
 public import HigherToposTheory.Chapter1.KanComplexes
 public import HigherToposTheory.Chapter1.SingularKanComplex
 public import HigherToposTheory.Chapter1.NerveHornFillers
