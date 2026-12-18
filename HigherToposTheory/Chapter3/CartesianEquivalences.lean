@@ -14,8 +14,8 @@ A map of marked simplicial sets over `S` is a Cartesian equivalence
 equivalence, in the sense of
 [HTT Definition 1.1.5.14](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=43), between the
 mapping ∞-categories `Map♭_S(−, Z♮)` for every Cartesian fibration `Z ⟶ S`. This is condition (1)
-of Proposition 3.1.3.3. Condition (2), on the largest Kan complexes `Map♯_S(−, Z♮)`, is not stated,
-and the equivalence of the two conditions is not proved.
+of Proposition 3.1.3.3. The equivalence with condition (2), on the largest Kan complexes
+`Map♯_S(−, Z♮)`, is proved in `HigherToposTheory.Chapter3.MarkedMappingCoreCriterion`.
 
 The conclusion of Remark 3.1.3.4, that a map over `S` which is marked anodyne is a Cartesian
 equivalence, is `MarkedSSet.isCartesianEquivalence_of_markedAnodyne` in
