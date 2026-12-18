@@ -1,6 +1,7 @@
 import HigherToposTheory.Chapter3.CartesianIntervalMarkedEdge
 import HigherToposTheory.Chapter3.CartesianCylinderStrongHomotopy
 import HigherToposTheory.Chapter3.MarkedCartesianMaps
+import HigherToposTheory.Chapter3.MarkedExteriorProductHomotopy
 import LeanFormalizations.Quasicategories.CoherentCylinder
 
 open CategoryTheory Limits MonoidalCategory MorphismProperty Opposite SSet
@@ -84,6 +85,12 @@ private noncomputable def markedEndpoint (a : I ⟶ I ⊗ I) (ha : a ≫ fst I I
       rw [Category.assoc, cylinder_over, ← Category.assoc, ha, Category.id_comp]),
       fun _ _ ↦ projection_cartesian.2 _⟩
 
+private theorem markedEndpoints_homotopic :
+    StronglyHomotopic (markedEndpoint SSet.ι₀ (SSet.ι₀_fst I))
+      (markedEndpoint SSet.ι₁ (SSet.ι₁_fst I)) :=
+  stronglyHomotopic_of_cartesianCylinder identity_cartesian projection_cartesian.1
+    _ _ cylinder cylinder_over rfl rfl (fun _ ↦ projection_cartesian.2 _)
+
 -- The two sections over the interval are distinct and are the exact marked
 -- endpoints of the strong homotopy supplied by the Cartesian cylinder.
 example :
@@ -93,7 +100,29 @@ example :
   let f := markedEndpoint SSet.ι₀ (SSet.ι₀_fst I)
   let g := markedEndpoint SSet.ι₁ (SSet.ι₁_fst I)
   refine ⟨fun h ↦ cylinder_endpoints_distinct (congrArg (fun k ↦ k.left.hom) h), ?_⟩
-  exact stronglyHomotopic_of_cartesianCylinder identity_cartesian projection_cartesian.1
-    f g cylinder cylinder_over rfl rfl (fun _ ↦ projection_cartesian.2 _)
+  exact markedEndpoints_homotopic
+
+-- The two distinct sections remain strongly homotopic after product with
+-- the maximally marked 2-simplex over itself.
+example :
+    let Z := MarkedSSetOver.mk (sharp.obj (Δ[2] : SSet.{0})) (𝟙 _)
+    let F := exteriorProduct (S := I) Z
+    let f := F.map (markedEndpoint SSet.ι₀ (SSet.ι₀_fst I))
+    let g := F.map (markedEndpoint SSet.ι₁ (SSet.ι₁_fst I))
+    f ≠ g ∧ StronglyHomotopic f g := by
+  let B := (Δ[2] : SSet.{0})
+  let Z := MarkedSSetOver.mk (sharp.obj B) (𝟙 B)
+  refine ⟨?_, stronglyHomotopic_exteriorProduct Z markedEndpoints_homotopic⟩
+  intro h
+  have hMap := congrArg (fun k ↦ k.left.hom) h
+  change ((markedEndpoint SSet.ι₀ (SSet.ι₀_fst I)).left ▷ Z.left).hom =
+    ((markedEndpoint SSet.ι₁ (SSet.ι₁_fst I)).left ▷ Z.left).hom at hMap
+  rw [whiskerRight_hom, whiskerRight_hom] at hMap
+  change ((SSet.ι₀ : I ⟶ I ⊗ I) ≫ cylinder) ▷ B = (SSet.ι₁ ≫ cylinder) ▷ B at hMap
+  let v : I ⟶ B := SSet.const (stdSimplex.obj₀Equiv.symm (0 : Fin 3))
+  have hAt := congrArg (fun k : I ⊗ B ⟶ E ⊗ B ↦ lift (𝟙 I) v ≫ k ≫ fst E B) hMap
+  apply cylinder_endpoints_distinct
+  simpa only [Category.assoc, CartesianMonoidalCategory.whiskerRight_fst,
+    CartesianMonoidalCategory.lift_fst_assoc, Category.id_comp] using hAt
 
 end CartesianIntervalMarkedEdgeExamples

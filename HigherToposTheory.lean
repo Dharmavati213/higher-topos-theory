@@ -342,6 +342,7 @@ public import HigherToposTheory.Chapter3.MarkedOpposite
 public import HigherToposTheory.Chapter3.CartesianCategoricalFibrations
 public import HigherToposTheory.Chapter3.MarkedTriangleRestrictions
 public import HigherToposTheory.Chapter3.MarkedStrongHomotopy
+public import HigherToposTheory.Chapter3.MarkedExteriorProductHomotopy
 public import HigherToposTheory.Chapter3.CartesianStrongInverse
 public import HigherToposTheory.Chapter3.CartesianStrongLeftInverse
 public import HigherToposTheory.Chapter3.MarkedFinalFiberExtension
