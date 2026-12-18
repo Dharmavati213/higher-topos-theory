@@ -124,6 +124,27 @@ private theorem cellSimplex_eq {X : SSet.{u}} {d : ℕ} (c : Cell X d) :
     rfl
   rw [skeletalCell, h]
 
+/-- Compatible maps on the attached cells and the lower skeleton extend together,
+with the prescribed maps recovered on every cell. -/
+theorem exists_skeletal_extension_with_cells {X C : SSet.{u}} {d : ℕ}
+    (f : (X.skeleton d : SSet.{u}) ⟶ C) (g : ∀ _ : X.nonDegenerate d, (Δ[d] : SSet.{u}) ⟶ C)
+    (hg : ∀ x, (boundary d).ι ≫ g x = skeletalCellBoundary x ≫ f) :
+    ∃ F : (X.skeleton (d + 1) : SSet.{u}) ⟶ C,
+      Subcomplex.homOfLE (X.skeleton.monotone (Nat.le_succ d)) ≫ F = f ∧
+      ∀ x, skeletalCell x ≫ F = g x := by
+  let b := Limits.Sigma.desc (fun c : Cell X d ↦ g ⟨c.simplex, c.nonDegenerate⟩)
+  have w : attachBoundary X d ≫ f = relativeCellComplexOfMono.l (emptyInclusion X) d ≫ b := by
+    ext c : 1
+    change c.ιSigmaBoundary ≫ attachBoundary X d ≫ f =
+      c.ιSigmaBoundary ≫ relativeCellComplexOfMono.l (emptyInclusion X) d ≫ b
+    rw [relativeCellComplexOfMono.Cell.ι_l_assoc, ← Category.assoc c.ιSigmaBoundary,
+      ← cellBoundary_eq c, Limits.Sigma.ι_comp_desc]
+    exact (hg _).symm
+  let P := skeletalCellPushout X d
+  refine ⟨P.desc f b w, P.inl_desc _ _ _, fun x ↦ ?_⟩
+  rw [skeletalCell, Category.assoc, P.inr_desc, Limits.Sigma.ι_comp_desc]
+  rfl
+
 /-- A map on a skeleton extends strictly across the next skeleton exactly when
 its restriction to the boundary of each attached simplex extends. -/
 theorem exists_skeletal_extension_iff {X C : SSet.{u}} {d : ℕ} (f : (X.skeleton d : SSet.{u}) ⟶ C) :
@@ -137,16 +158,8 @@ theorem exists_skeletal_extension_iff {X C : SSet.{u}} {d : ℕ} (f : (X.skeleto
   · intro h
     classical
     choose g hg using h
-    let b := Limits.Sigma.desc (fun c : Cell X d ↦ g ⟨c.simplex, c.nonDegenerate⟩)
-    have hw : attachBoundary X d ≫ f = relativeCellComplexOfMono.l (emptyInclusion X) d ≫ b := by
-      ext c : 1
-      change c.ιSigmaBoundary ≫ attachBoundary X d ≫ f =
-        c.ιSigmaBoundary ≫ relativeCellComplexOfMono.l (emptyInclusion X) d ≫ b
-      rw [relativeCellComplexOfMono.Cell.ι_l_assoc, ← Category.assoc c.ιSigmaBoundary,
-        ← cellBoundary_eq c]
-      rw [Limits.Sigma.ι_comp_desc]
-      exact (hg _).symm
-    exact ⟨(skeletalCellPushout X d).desc f b hw, (skeletalCellPushout X d).inl_desc _ _ _⟩
+    obtain ⟨F, hF, _⟩ := exists_skeletal_extension_with_cells f g hg
+    exact ⟨F, hF⟩
 
 /-- For positive cell dimension, a relative homotopy across a skeleton is equivalent to
 agreement on the lower skeleton and relative homotopies on the attached cells.

@@ -255,6 +255,7 @@ abbrev SkeletalDiagramClasses (n : ℕ) (K C : SSet.{u}) [C.Quasicategory] :=
   Quotient (extendibleSkeletalDiagramSetoid n K C)
 
 /-- Send an extendible diagram to its class under relative homotopy. -/
+@[expose]
 def ExtendibleSkeletalDiagram.classOf {n : ℕ} {K C : SSet.{u}} [C.Quasicategory]
     (f : ExtendibleSkeletalDiagram n K C) : SkeletalDiagramClasses n K C :=
   Quotient.mk _ f
@@ -264,18 +265,19 @@ theorem ExtendibleSkeletalDiagram.classOf_eq_iff {n : ℕ} {K C : SSet.{u}} [C.Q
     (f g : ExtendibleSkeletalDiagram n K C) : f.classOf = g.classOf ↔ f.Rel g :=
   Quotient.eq
 
-private def mapSkeleton {K L : SSet.{u}} (a : K ⟶ L) (j : ℕ) :
+/-- The map of skeleta induced by a simplicial map. -/
+def mapSkeleton {K L : SSet.{u}} (a : K ⟶ L) (j : ℕ) :
     (K.skeleton j : SSet.{u}) ⟶ L.skeleton j :=
   Subcomplex.lift ((K.skeleton j).ι ≫ a) (by
     rintro q _ ⟨x, rfl⟩
     exact (skeleton_le_preimage_skeleton a j) q x.prop)
 
 @[reassoc]
-private theorem mapSkeleton_ι {K L : SSet.{u}} (a : K ⟶ L) (j : ℕ) :
+theorem mapSkeleton_ι {K L : SSet.{u}} (a : K ⟶ L) (j : ℕ) :
     mapSkeleton a j ≫ (L.skeleton j).ι = (K.skeleton j).ι ≫ a :=
   Subcomplex.lift_ι _ _
 
-private theorem mapSkeleton_comm {K L : SSet.{u}} (a : K ⟶ L) (j : ℕ) :
+theorem mapSkeleton_comm {K L : SSet.{u}} (a : K ⟶ L) (j : ℕ) :
     skeletonInclusion K j ≫ mapSkeleton a (j + 1) = mapSkeleton a j ≫ skeletonInclusion L j := by
   apply (cancel_mono (L.skeleton (j + 1)).ι).1
   simp only [Category.assoc, mapSkeleton_ι, Subcomplex.homOfLE_ι, Subcomplex.homOfLE_ι_assoc]
@@ -290,6 +292,13 @@ private theorem mapSkeleton_comp {K L M : SSet.{u}} (a : K ⟶ L) (b : L ⟶ M) 
   apply (cancel_mono (M.skeleton j).ι).1
   rw [mapSkeleton_ι, Category.assoc, mapSkeleton_ι, mapSkeleton_ι_assoc]
 
+@[simp]
+theorem mapSkeleton_app {K L : SSet.{u}} (a : K ⟶ L) (j : ℕ)
+    (p : SimplexCategoryᵒᵖ) (x : (K.skeleton j : SSet.{u}).obj p) :
+    ((mapSkeleton a j).app p x).val = a.app p x.val := by
+  unfold mapSkeleton
+  rfl
+
 /-- An extendible diagram restricts along any map of simplicial shapes. -/
 def ExtendibleSkeletalDiagram.restrict {n : ℕ} {K L C : SSet.{u}} (a : K ⟶ L)
     (f : ExtendibleSkeletalDiagram n L C) : ExtendibleSkeletalDiagram n K C := by
@@ -297,6 +306,13 @@ def ExtendibleSkeletalDiagram.restrict {n : ℕ} {K L C : SSet.{u}} (a : K ⟶ L
   obtain ⟨g, hg⟩ := f.prop
   refine ⟨mapSkeleton a (n + 2) ≫ g, ?_⟩
   rw [← Category.assoc, mapSkeleton_comm, Category.assoc, hg]
+
+@[simp]
+theorem ExtendibleSkeletalDiagram.restrict_val {n : ℕ} {K L C : SSet.{u}} (a : K ⟶ L)
+    (f : ExtendibleSkeletalDiagram n L C) :
+    (f.restrict a).val = mapSkeleton a (n + 1) ≫ f.val := by
+  unfold ExtendibleSkeletalDiagram.restrict
+  rfl
 
 private theorem ExtendibleSkeletalDiagram.Rel.restrict {n : ℕ} {K L C : SSet.{u}}
     {f g : ExtendibleSkeletalDiagram n L C} (h : ExtendibleSkeletalDiagram.Rel f g)
@@ -314,6 +330,13 @@ def restrictSkeletalDiagramClasses {n : ℕ} {K L C : SSet.{u}} [C.Quasicategory
     SkeletalDiagramClasses n L C → SkeletalDiagramClasses n K C :=
   Quotient.map (ExtendibleSkeletalDiagram.restrict a) (fun _ _ h ↦
     ExtendibleSkeletalDiagram.Rel.restrict h a)
+
+@[simp]
+theorem restrictSkeletalDiagramClasses_classOf {n : ℕ} {K L C : SSet.{u}} [C.Quasicategory]
+    (a : K ⟶ L) (f : ExtendibleSkeletalDiagram n L C) :
+    restrictSkeletalDiagramClasses a f.classOf = (f.restrict a).classOf := by
+  unfold restrictSkeletalDiagramClasses
+  rfl
 
 @[simp]
 theorem restrictSkeletalDiagramClasses_id {n : ℕ} {K C : SSet.{u}} [C.Quasicategory]

@@ -166,7 +166,7 @@ private theorem mem_horn_of_lt {m d : ℕ} (hd : d + 1 < m) (i : Fin (m + 1))
   omega
 
 /-- The source's `(n - 1)`-skeleton of `Δ[m]` lies in every horn when `n < m`. -/
-private theorem skeleton_le_horn {m e : ℕ} (he : e < m) (i : Fin (m + 1)) :
+theorem skeleton_le_horn {m e : ℕ} (he : e < m) (i : Fin (m + 1)) :
     (Δ[m] : SSet.{u}).skeleton e ≤ Λ[m, i] :=
   skeleton_le_of_forall fun _ hd x ↦ mem_horn_of_lt (by omega) i x
 
