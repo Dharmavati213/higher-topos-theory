@@ -23,19 +23,6 @@ example (K : SSet.{u}) (κ : Cardinal.{v}) :
     LeanFormalizations.Quasicategories.IsKappaSmall K κ ↔ HasCardinalLT K.N κ :=
   Iff.rfl
 
-example (C : SSet.{u}) (κ : Cardinal.{v}) :
-    IsKappaFiltered C κ ↔ LeanFormalizations.Quasicategories.IsKappaFiltered C κ :=
-  isKappaFiltered_iff_shared C κ
-
--- The universe of the cardinal is irrelevant.
-example (C : SSet.{u}) (κ : Cardinal.{v}) :
-    IsKappaFiltered C (Cardinal.lift.{w} κ) ↔ IsKappaFiltered C κ :=
-  isKappaFiltered_lift_iff C κ
-
-example {A B : SSet.{u}} (F : A ⟶ B) (κ : Cardinal.{v}) :
-    IsKappaRightExact F (Cardinal.lift.{w} κ) ↔ IsKappaRightExact F κ :=
-  isKappaRightExact_lift_iff F κ
-
 -- Filtered means ℵ₀-filtered, and ℵ₀-small shapes are the finite ones.
 example (C : SSet.{u}) : IsFiltered C ↔ IsKappaFiltered C Cardinal.aleph0.{u} := Iff.rfl
 
@@ -150,20 +137,7 @@ example {A : Type u} [PartialOrder A] [OrderTop A] {κ : Cardinal.{v}} (hκ : κ
     IsKappaFiltered (nerve A) κ :=
   (isKappaFiltered_nerve_iff hκ).2 fun _ _ ↦ ⟨⊤, fun _ _ ↦ le_top⟩
 
-example {κ : Cardinal.{v}} (hκ : κ.IsRegular) :
-    IsKappaFiltered (LeanFormalizations.Quasicategories.Idem : SSet.{u}) κ :=
-  isKappaFiltered_idem hκ
-
-example {C : SSet.{u}} [C.Quasicategory] {κ : Cardinal.{v}} (hκ : κ.IsRegular)
-    (r : simplicialRightCone C ⟶ C) (hr : simplicialRightConeDiagram.app C ≫ r = 𝟙 C) :
-    IsKappaFiltered C κ :=
-  isKappaFiltered_of_retraction hκ r hr
-
 /-! Remark 5.3.1.17, for a final object in the sense of Definition 1.2.12.1. -/
-
-example {C : SSet.{u}} [C.Quasicategory] {κ : Cardinal.{v}} (hκ : κ.IsRegular)
-    (y : C _⦋0⦌) (hy : SimplicialMap.IsHFinal y) : IsKappaFiltered C κ :=
-  isKappaFiltered_of_isHFinal hκ y hy
 
 -- Vertex 1 of the walking arrow is final in that sense, so `Δ[1]` is κ-filtered for every
 -- regular κ, in particular filtered.
@@ -194,10 +168,6 @@ example {A B : SSet.{u}} (F : A ⟶ B) (κ : Cardinal.{v}) :
         IsKappaFiltered (pullback F p) κ :=
   Iff.rfl
 
-example {A B : SSet.{u}} (F : A ⟶ B) (κ : Cardinal.{v}) :
-    IsKappaRightExact F κ ↔ LeanFormalizations.Quasicategories.IsKappaRightExact F κ :=
-  isKappaRightExact_iff_shared F κ
-
 private abbrev Nat' := nerve (ULift.{u} ℕ)
 
 -- Projection away from a filtered factor is right exact.
@@ -225,11 +195,6 @@ example {A B : SSet.{u}} {F : A ⟶ B} {κ : Cardinal.{v}} (hF : IsKappaRightExa
     IsKappaFiltered
       (pullback F (simplicialOvercategoryProjection (SSet.const y : (Δ[0] : SSet.{u}) ⟶ B))) κ :=
   hF.isKappaFiltered_pullback_simplicialOvercategoryProjection y
-
--- Remark 5.3.2.2: left exactness is right exactness of the opposite.
-example {A B : SSet.{u}} (G : A ⟶ B) (κ : Cardinal.{v}) :
-    IsKappaLeftExact G κ ↔ IsKappaRightExact (SSet.opFunctor.map G) κ :=
-  isKappaLeftExact_iff_op G κ
 
 example {A B : SSet.{u}} (G : A ⟶ B) (κ : Cardinal.{v}) :
     IsKappaLeftExact G κ ↔ A.Quasicategory ∧ B.Quasicategory ∧ κ.IsRegular ∧

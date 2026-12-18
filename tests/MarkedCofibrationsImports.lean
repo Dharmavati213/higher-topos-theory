@@ -19,16 +19,6 @@ noncomputable section
 
 /-! Coproducts of morphisms. -/
 
-example {C : Type*} [Category C] (W : MorphismProperty C) [W.IsStableUnderCobaseChange]
-    [W.IsStableUnderTransfiniteComposition.{u}] (J : Type u) [HasCoproductsOfShape J C] :
-    W.IsStableUnderCoproductsOfShape J :=
-  isStableUnderCoproductsOfShape_of_isStableUnderTransfiniteComposition W J
-
-example {C : Type*} [Category C] {J : Type*} {A B : Discrete J ⥤ C} [HasColimit A]
-    [HasColimit B] (τ : A ⟶ B) (j₀ : Discrete J) (hτ : ∀ j, j ≠ j₀ → IsIso (τ.app j)) :
-    IsPushout (τ.app j₀) (colimit.ι A j₀) (colimit.ι B j₀) (colimMap τ) :=
-  isPushout_colimMap τ j₀ hτ
-
 /-! Colimits. -/
 
 example : HasColimitsOfSize.{u, u} MarkedSSet.{u} := inferInstance
@@ -75,35 +65,21 @@ example (X Y : MarkedSSet.{u}) (e : (Δ[1] : SSet.{u}) ⟶ (X ⊗ Y).obj) :
 
 example : (𝟙_ MarkedSSet.{u}).obj = 𝟙_ SSet.{u} := rfl
 
-example (X : MarkedSSet.{u}) {Y₁ Y₂ : MarkedSSet.{u}} (g : Y₁ ⟶ Y₂) :
-    (X ◁ g).hom = X.obj ◁ g.hom :=
-  whiskerLeft_hom X g
-
-example {X₁ X₂ : MarkedSSet.{u}} (f : X₁ ⟶ X₂) (Y : MarkedSSet.{u}) :
-    (f ▷ Y).hom = f.hom ▷ Y.obj :=
-  whiskerRight_hom f Y
-
 /-! Weak saturation and Definition 3.1.2.2. -/
 
-example {C : Type*} [Category C] [HasCoproducts.{u} C] (W : MorphismProperty C) :
-    IsWeaklySaturated.{u} W ↔ W.IsStableUnderCobaseChange ∧
-      W.IsStableUnderTransfiniteComposition.{u} ∧ W.IsStableUnderRetracts :=
-  isWeaklySaturated_iff_of_hasCoproducts W
-
-example {X Y : MarkedSSet.{u}} (f : X ⟶ Y) :
-    markedAnodyne f ↔ ∀ W : MorphismProperty MarkedSSet.{u}, W.IsStableUnderCobaseChange →
-      W.IsStableUnderTransfiniteComposition.{u} → W.IsStableUnderRetracts →
-      markedAnodyneGenerators ≤ W → W f :=
-  markedAnodyne_iff f
-
-example {X Y : MarkedSSet.{u}} (f : X ⟶ Y) : cofibrations f ↔ Mono f.hom := cofibrations_iff f
-
-example : cofibrations.{u} = monomorphisms MarkedSSet.{u} := cofibrations_eq_monomorphisms
-
 example : IsWeaklySaturated.{u} cofibrations.{u} := inferInstance
-
-example : markedAnodyne.{u} ≤ cofibrations := markedAnodyne_le_cofibrations
 
 end
 
 end MarkedCofibrationsImportTests
+
+example : List Lean.Name := [
+  ``HigherToposTheory.isStableUnderCoproductsOfShape_of_isStableUnderTransfiniteComposition,
+  ``HigherToposTheory.isPushout_colimMap,
+  ``HigherToposTheory.MarkedSSet.whiskerLeft_hom,
+  ``HigherToposTheory.MarkedSSet.whiskerRight_hom,
+  ``HigherToposTheory.isWeaklySaturated_iff_of_hasCoproducts,
+  ``HigherToposTheory.MarkedSSet.markedAnodyne_iff,
+  ``HigherToposTheory.MarkedSSet.cofibrations_iff,
+  ``HigherToposTheory.MarkedSSet.cofibrations_eq_monomorphisms,
+  ``HigherToposTheory.MarkedSSet.markedAnodyne_le_cofibrations]

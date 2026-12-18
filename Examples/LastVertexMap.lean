@@ -54,10 +54,6 @@ section Chains
 
 variable {K : SSet.{u}} {n : ℕ} (c : ComposableArrows (CategoryOfSimplices K) n)
 
--- A chain is recovered from its last simplex and the chain over it.
-example : CategoryOfSimplices.overLast c ⋙ CategoryOfSimplices.map c.right.simplex = c :=
-  CategoryOfSimplices.overLast_comp_map c
-
 -- The last-vertex map on `n`-simplices.
 example : (categoryOfSimplicesLastVertex K).app (op ⦋n⦌) c =
     yonedaEquiv (stdSimplex.map (SimplexCategory.mkHom (CategoryOfSimplices.chainLastVertices c)) ≫
@@ -71,10 +67,6 @@ end Chains
 section Functor
 
 variable {K L : SSet.{u}} (f : K ⟶ L)
-
-example : nerveMap (CategoryOfSimplices.map f) ≫ categoryOfSimplicesLastVertex L =
-    categoryOfSimplicesLastVertex K ≫ f :=
-  categoryOfSimplicesLastVertex_naturality f
 
 example : categoryOfSimplicesNerve.{u}.obj K = nerve (CategoryOfSimplices K) := rfl
 
@@ -113,9 +105,6 @@ example (n : ℕ) : Mono (nerveMap (CategoryOfSimplices.map (boundary.{u} n).ι)
   categoryOfSimplicesNerve.map_mono (boundary.{u} n).ι
 
 /-! ### The weak homotopy equivalence -/
-
-example (K : SSet.{u}) : simplicialGeometricWeakEquivalences (categoryOfSimplicesLastVertex K) :=
-  simplicialGeometricWeakEquivalences_categoryOfSimplicesLastVertex K
 
 example (K : SSet.{u}) : IsIso (toKanHomotopyCategory.map (categoryOfSimplicesLastVertex K)) :=
   (simplicialGeometricWeakEquivalences_iff_isIso_toKanHomotopyCategory_map _).1

@@ -62,17 +62,6 @@ example : necklaceHomCategoryIso.{u}.hom = necklaceHomCategoryToCoherent :=
 example : necklaceHomCategoryIso.{u}.inv = coherentToNecklaceHomCategory :=
   rfl
 
-example : coherentToNecklaceHomCategory.{u} ≫ necklaceHomCategoryToCoherent = 𝟙 _ :=
-  coherentToNecklaceHomCategory_comp_necklaceHomCategoryToCoherent
-
-example : necklaceHomToCoherent K ≫ coherentToNecklaceHomCategory.app K = 𝟙 _ :=
-  necklaceHomToCoherent_comp_coherentToNecklaceHomCategory_app
-
-example (a : K _⦋0⦌) :
-    (coherentToNecklaceHomCategory.app K).obj
-      (vertex coherentRealization coherentRealizationVerticesIso a) = a :=
-  coherentToNecklaceHomCategory_app_obj a
-
 /-! ### Standard simplices -/
 
 example (n : ℕ) (i j : Fin (n + 1)) (h : i ≤ j) :
@@ -82,12 +71,15 @@ example (n : ℕ) (i j : Fin (n + 1)) (h : i ≤ j) :
 example (n : ℕ) (i j : Fin (n + 1)) (h : i ≤ j) : IsTerminal (intervalNecklace.{u} i j h) :=
   isTerminalIntervalNecklace i j h
 
-example (m : ℕ) : (simplexShape.{u} m).dim = m :=
-  dim_simplexShape m
-
 example (n : SimplexCategory) : IsIso (necklaceHomToCoherent (stdSimplex.{u}.obj n)) :=
   inferInstance
 
 end
 
 end NecklaceColimitImportTests
+
+example : List Lean.Name := [
+  ``HigherToposTheory.coherentToNecklaceHomCategory_comp_necklaceHomCategoryToCoherent,
+  ``HigherToposTheory.necklaceHomToCoherent_comp_coherentToNecklaceHomCategory_app,
+  ``HigherToposTheory.coherentToNecklaceHomCategory_app_obj,
+  ``HigherToposTheory.dim_simplexShape]

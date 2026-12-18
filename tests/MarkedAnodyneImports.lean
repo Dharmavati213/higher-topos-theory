@@ -17,10 +17,6 @@ noncomputable section
 
 /-! Definition 3.1.0.1 and Notation 3.1.0.2. -/
 
-example (X : MarkedSSet.{u}) (x : X.obj _⦋0⦌) :
-    (SSet.const x : (Δ[1] : SSet.{u}) ⟶ X.obj) ∈ X.marked :=
-  X.const_mem x
-
 example {X Y : MarkedSSet.{u}} (f g : X ⟶ Y) (h : f.hom = g.hom) : f = g := hom_ext h
 
 example : flat.{u} ⊣ forget.{u} := flatAdjunction
@@ -29,19 +25,10 @@ example : forget.{u} ⊣ sharp.{u} := sharpAdjunction
 
 example (S : SSet.{u}) : MarkedSSetOver S = Over (sharp.obj S) := rfl
 
-example {X : SSet.{u}} (A : X.Subcomplex) :
-    IsPushout (flatToSharp.app (A : SSet.{u})) (flat.map A.ι) (markSubcomplexInl A)
-      (markSubcomplexInr A) :=
-  isPushout_markSubcomplex A
-
 /-! Weak saturation. -/
 
 example {C : Type*} [Category C] (T : MorphismProperty C) : IsWeaklySaturated.{u} T.llp :=
   inferInstance
-
-example {C : Type*} [Category C] (G : MorphismProperty C) :
-    (weakSaturation.{u} G).rlp = G.rlp :=
-  rlp_weakSaturation G
 
 /-! Definition 3.1.1.1. -/
 
@@ -49,10 +36,6 @@ example : markedAnodyne.{u} =
     weakSaturation.{u} (innerHornGenerators ⊔ lastHornGenerators ⊔ compositionGenerators ⊔
       kanGenerators) :=
   rfl
-
-example (n : ℕ) (i : Fin (n + 1)) (h₀ : 0 < i) (hn : i < Fin.last n) :
-    markedAnodyne.{u} (flat.map Λ[n, i].ι) :=
-  markedAnodyne_flat_map_horn_ι h₀ hn
 
 -- Generator (2): the final edge is marked in the target, and the horn carries the induced
 -- marking.
@@ -63,19 +46,7 @@ example (n : ℕ) (e : (Δ[1] : SSet.{u}) ⟶ (Λ[n + 1, Fin.last (n + 1)] : SSe
       e ≫ Λ[n + 1, Fin.last (n + 1)].ι ∈ (stdSimplexFinalEdgeMarked n).marked :=
   Iff.rfl
 
-example (n : ℕ) : markedAnodyne.{u} (lastHornInclusion n) := markedAnodyne_lastHornInclusion n
-
-example (K : SSet.{u}) [K.KanComplex] : markedAnodyne.{u} (flatToSharp.app K) :=
-  markedAnodyne_flatToSharp K
-
 /-! Remark 3.1.1.4. -/
-
-example {A B : SSet.{u}} {f : A ⟶ B} (hf : innerAnodyneExtensions f) :
-    markedAnodyne.{u} (flat.map f) :=
-  markedAnodyne_flat_map hf
-
-example : weakSaturation.{u} markedAnodyneGeneratorsInnerAnodyne.{u} = markedAnodyne :=
-  weakSaturation_markedAnodyneGeneratorsInnerAnodyne
 
 /-! Lifting against the generators. -/
 
@@ -92,3 +63,13 @@ example {X S : MarkedSSet.{u}} (p : X ⟶ S) (K : SSet.{u}) :
 end
 
 end MarkedAnodyneImportTests
+
+example : List Lean.Name := [
+  ``HigherToposTheory.MarkedSSet.const_mem,
+  ``HigherToposTheory.MarkedSSet.isPushout_markSubcomplex,
+  ``HigherToposTheory.rlp_weakSaturation,
+  ``HigherToposTheory.MarkedSSet.markedAnodyne_flat_map_horn_ι,
+  ``HigherToposTheory.MarkedSSet.markedAnodyne_lastHornInclusion,
+  ``HigherToposTheory.MarkedSSet.markedAnodyne_flatToSharp,
+  ``HigherToposTheory.MarkedSSet.markedAnodyne_flat_map,
+  ``HigherToposTheory.MarkedSSet.weakSaturation_markedAnodyneGeneratorsInnerAnodyne]

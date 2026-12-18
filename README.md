@@ -33,7 +33,13 @@ import individual modules so unrelated changes to the Book root do not
 invalidate their Lake cache. Run `lake --wfail build Examples.ArrowBifibrations`
 to check one example. The Book never imports examples or tests.
 
-The tests in `tests/` check public names, individual imports and regressions.
+Use `tests/ExamplePublicAPI.lean` for names exported by the Book root and
+`tests/Chapter<N>Imports.lean` for names exported by a group of chapter modules.
+A grouped check only verifies availability across the combined imports. Keep
+a separate narrow test when a particular import must suffice for elaboration,
+instance search or definitional equality. This also keeps unrelated changes
+out of the dependencies of those tests and the mathematical examples.
+
 `tests/AxiomAudit.lean` fails the build if any Book declaration depends on an
 axiom other than `propext`, `Classical.choice` and `Quot.sound`, or if the root
 module does not import some module under `HigherToposTheory/`. Lake does not

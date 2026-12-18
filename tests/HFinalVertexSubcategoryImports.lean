@@ -24,32 +24,12 @@ example (C : SSet.{u}) (X : C.HomotopyCategory) :
     hFinal C X ↔ SimplicialMap.IsHFinal (HomotopyCategory.objEquiv X) :=
   Iff.rfl
 
-example (C : SSet.{u}) [C.Quasicategory] : hFinal C = stronglyFinal C :=
-  hFinal_eq_stronglyFinal C
-
-example (C : SSet.{u}) [C.Quasicategory] :
-    fullSubcategory C (hFinal C) = LeanFormalizations.Quasicategories.finalVertices C :=
-  fullSubcategory_hFinal C
-
-example (C : SSet.{u}) [C.Quasicategory] :
-    fullSubcategory C (hFinal C) = ⊥ ↔ ¬ ∃ X : C.HomotopyCategory, hFinal C X :=
-  fullSubcategory_hFinal_eq_bot_iff C
-
-example (C : SSet.{u}) [C.Quasicategory] :
-    fullSubcategory C (hFinal C) = ⊥ ∨
-      (KanComplex (fullSubcategory C (hFinal C) : SSet.{u}) ∧
-        trivialKanFibrations (terminal.from (fullSubcategory C (hFinal C) : SSet.{u}))) :=
-  fullSubcategory_hFinal_eq_bot_or_contractibleKan C
-
-example (C : SSet.{u}) [C.Quasicategory] :
-    IsEmpty ((fullSubcategoryPullback C (hFinal C)) _⦋0⦌) ↔
-      ¬ ∃ X : C.HomotopyCategory, hFinal C X :=
-  isEmpty_fullSubcategoryPullback_hFinal_iff C
-
-example (C : SSet.{u}) [C.Quasicategory] :
-    IsEmpty ((fullSubcategoryPullback C (hFinal C)) _⦋0⦌) ∨
-      (KanComplex (fullSubcategoryPullback C (hFinal C)) ∧
-        trivialKanFibrations (terminal.from (fullSubcategoryPullback C (hFinal C)))) :=
-  fullSubcategoryPullback_hFinal_isEmpty_or_contractibleKan C
-
 end HFinalVertexSubcategoryImportTests
+
+example : List Lean.Name := [
+  ``HigherToposTheory.hFinal_eq_stronglyFinal,
+  ``HigherToposTheory.fullSubcategory_hFinal,
+  ``HigherToposTheory.fullSubcategory_hFinal_eq_bot_iff,
+  ``HigherToposTheory.fullSubcategory_hFinal_eq_bot_or_contractibleKan,
+  ``HigherToposTheory.isEmpty_fullSubcategoryPullback_hFinal_iff,
+  ``HigherToposTheory.fullSubcategoryPullback_hFinal_isEmpty_or_contractibleKan]

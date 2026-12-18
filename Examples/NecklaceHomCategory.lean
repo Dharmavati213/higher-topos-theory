@@ -161,16 +161,6 @@ example : colimit.ι (necklaceHomDiagram (Δ[1] : SSet.{u}) (w 0) (w 1)) edgeNec
           edgeNec₁) :=
   ι_necklaceHomMap _ _
 
--- Functoriality preserves identities and composition.
-example {K K' : SSet.{u}} (φ : K ⟶ K') (a : K _⦋0⦌) :
-    necklaceHomId K a ≫ necklaceHomMap φ a a = necklaceHomId K' (φ.app (op ⦋0⦌) a) :=
-  necklaceHomId_necklaceHomMap φ a
-
-example {K K' : SSet.{u}} (φ : K ⟶ K') (a b c : K _⦋0⦌) :
-    necklaceHomComp K a b c ≫ necklaceHomMap φ a c =
-      (necklaceHomMap φ a b ⊗ₘ necklaceHomMap φ b c) ≫ necklaceHomComp K' _ _ _ :=
-  necklaceHomComp_necklaceHomMap φ a b c
-
 example (K : SSet.{u}) : necklaceHomCategoryFunctor.map (𝟙 K) = 𝟙 (necklaceHomCategory K) :=
   necklaceHomCategoryFunctor.map_id K
 

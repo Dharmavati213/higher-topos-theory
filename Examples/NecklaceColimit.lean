@@ -150,28 +150,6 @@ example (K : SSet.{u}) (a b : K _⦋0⦌) :
     (necklaceHomToCoherent K).map a b = necklaceHomToRealized K a b :=
   rfl
 
--- The generators map by the canonical legs.
-example (K : SSet.{u}) (a b : K _⦋0⦌) (x : ShapedOver necklaceShape ⟨K, a, b⟩) :
-    colimit.ι (necklaceHomDiagram K a b) x ≫ necklaceHomToRealized K a b =
-      realizedHomMap coherentRealization coherentRealizationVerticesIso x.arrow.hom
-        x.arrow.map_src x.arrow.map_tgt :=
-  ι_necklaceHomToRealized x
-
--- The inverse on homs, in both orders.
-example (K : SSet.{u}) (a b : K _⦋0⦌) :
-    necklaceHomToRealized K a b ≫ realizedToNecklaceHom K a b = 𝟙 _ :=
-  necklaceHomToRealized_comp_realizedToNecklaceHom a b
-
-example (K : SSet.{u}) (a b : K _⦋0⦌) :
-    realizedToNecklaceHom K a b ≫ necklaceHomToRealized K a b = 𝟙 _ :=
-  realizedToNecklaceHom_comp_necklaceHomToRealized a b
-
--- The adjunct `h_K : K ⟶ N(𝓗_K)` of `ψ_K`, followed by `N(φ_K)`, is the unit of `C ⊣ N`.
-example (K : SSet.{u}) :
-    necklaceNerveMap K ≫ simplicialNerveFunctor.map (necklaceHomToCoherent K) =
-      coherentRealizationAdjunction.unit.app K :=
-  necklaceNerveMap_comp_map_necklaceHomToCoherent K
-
 /-! ### Coherent homs are colimits over necklaces -/
 
 example (K : SSet.{u}) (a b : K _⦋0⦌) : IsColimit (necklaceHomCocone K a b) :=

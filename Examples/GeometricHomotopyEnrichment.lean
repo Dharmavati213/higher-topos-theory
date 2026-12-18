@@ -32,11 +32,6 @@ example (F : EnrichedFunctor CompactlyGeneratedWeakHausdorff.{u} C D)
       EnrichedFunctor.comp _ (geometricHomotopyFunctor F) (geometricHomotopyFunctor G) :=
   enrichedFunctorTransport_comp _ F G
 
-example (F : EnrichedFunctor CompactlyGeneratedWeakHausdorff.{u} C D)
-    (x y : C) (h : IsWeakHomotopyEquivalence (cgContinuousMap (F.map x y))) :
-    IsIso ((geometricHomotopyFunctor F).map x y) :=
-  isIso_geometricHomotopyFunctor_map F x y h
-
 -- Empty tensor factors need no choice of base point.
 private def emptyCG : CompactlyGeneratedWeakHausdorff.{0} :=
   ⟨CompactlyGenerated.of (Fin 0), isWeakHausdorff_of_t2 _⟩

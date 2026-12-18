@@ -25,12 +25,6 @@ example {n m k : ℕ} (φ : Fin (n + 1) × Fin (m + 1) →o Fin (k + 1)) :
     (Δ[n] ⊗ Δ[m] : SSet.{u}) ⟶ Δ[k] :=
   retraction φ
 
--- The left-horn fold and its section at the terminal endpoint.
-example {n : ℕ} (i : Fin (n + 1)) :
-    section_.{u} (OrderHom.const (Fin (n + 2)) (1 : Fin 2)) ≫ retraction (leftHornFold i) =
-      𝟙 _ :=
-  section_retraction_leftHornFold i
-
 example {n : ℕ} (i : Fin (n + 1)) :
     section_.{u} (OrderHom.const (Fin (n + 2)) (1 : Fin 2)) ≫ retraction (leftHornFold i) =
       𝟙 _ :=
@@ -46,10 +40,8 @@ noncomputable example {n m : ℕ} {i : Fin (n + 1)} (T : (Δ[m] : SSet.{u}).Subc
   retractArrowOfSection (section_retraction h) (range_le_unionProd _ _ (section_fst g))
     (range_retraction_le T hφ hT)
 
--- Lifting against the prisms gives lifting against every pushout-product with `T ⊆ Y`.
-example {Y : SSet.{u}} (T : Y.Subcomplex) {X Z : SSet.{u}} {p : X ⟶ Z}
-    (hp : ∀ k : ℕ, HasLiftingProperty ((boundary k).unionProd T).ι p) {A B : SSet.{u}}
-    (f : A ⟶ B) [Mono f] : HasLiftingProperty (f □ T.ι).hom p :=
-  pushoutProduct_hasLiftingProperty T hp f
-
 end HornPrismRetractsImportTests
+
+example : List Lean.Name := [
+  ``HigherToposTheory.HornPrism.section_retraction_leftHornFold,
+  ``HigherToposTheory.HornPrism.pushoutProduct_hasLiftingProperty]

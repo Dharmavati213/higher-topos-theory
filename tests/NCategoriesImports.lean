@@ -27,9 +27,8 @@ example {C : SSet.{u}} (h : IsNCategory 1 C) (σ σ' : Δ[2] ⟶ C)
 -- Isomorphism invariance.
 example {C D : SSet.{u}} (h : IsNCategory 1 C) (e : C ≅ D) : IsNCategory 1 D := h.of_iso e
 
--- Proposition 2.3.4.5, (3) ⇒ (1).
-example {S : SSet.{u}} (h : IsNCategory 1 S) : IsIso (nerveAdjunction.unit.app S) :=
-  h.isIso_nerveAdjunction_unit
-
 end
 end NCategoriesImportTests
+
+example : List Lean.Name := [
+  ``HigherToposTheory.IsNCategory.isIso_nerveAdjunction_unit]

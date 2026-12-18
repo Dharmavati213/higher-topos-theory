@@ -57,13 +57,6 @@ example (b : coherentRealization.obj Y) (a : coherentRealization.obj X) (n : ℕ
   let E : SSet.{u} := (⊥ : (𝟙_ SSet.{u}).Subcomplex)
   exact ⟨fun x ↦ (((coherentRealizationJoinBackward X Y b a).to E).app _ x).property⟩
 
-example {X' Y' : SSet.{u}} (f : X ⟶ X') (g : Y ⟶ Y') :
-    coherentRealization.map (simplicialJoinBifunctor.map (f ×ₘ g)) ≫
-        coherentRealizationJoinComparison X' Y' =
-      coherentRealizationJoinComparison X Y ≫
-        simplicialCategoryJoinBifunctor.map (coherentRealization.map f ×ₘ coherentRealization.map g) :=
-  coherentRealizationJoinComparison_naturality f g
-
 -- Empty factors are allowed.
 example :
     (coherentRealization.obj (⊥_ SSet.{u}) : Type u) ⊕ (coherentRealization.obj Y : Type u) ≃

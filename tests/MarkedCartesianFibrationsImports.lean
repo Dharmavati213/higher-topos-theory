@@ -28,20 +28,6 @@ example {X S : MarkedSSet.{u}} (p : X ⟶ S) :
           ∃ e' ∈ X.marked, stdSimplex.δ 0 ≫ e' = y ∧ e' ≫ p.hom = e) :=
   ⟨fun h ↦ ⟨h.1, h.2, h.3⟩, fun h ↦ ⟨h.1, h.2.1, h.2.2⟩⟩
 
-example {X S : MarkedSSet.{u}} (p : X ⟶ S) : markedAnodyne.rlp p ↔ CartesianConditions p :=
-  rlp_markedAnodyne_iff p
-
--- The analysis of each generating family.
-example {X S : MarkedSSet.{u}} (p : X ⟶ S) :
-    InnerFibration p.hom ↔ ∀ (n : ℕ) (i : Fin (n + 1)), 0 < i → i < Fin.last n →
-      HasLiftingProperty (flat.map Λ[n, i].ι) p :=
-  innerFibration_iff_hasLiftingProperty_innerHorn p
-
-example {X S : MarkedSSet.{u}} (p : X ⟶ S) :
-    (∀ k : ℕ, HasLiftingProperty (lastHornInclusion (k + 1)) p) ↔
-      ∀ e ∈ X.marked, IsCartesianEdge p.hom e :=
-  forall_hasLiftingProperty_lastHornInclusion_succ_iff p
-
 example {X S : MarkedSSet.{u}} (p : X ⟶ S) :
     HasLiftingProperty (markSubcomplexToSharp Λ[2, 1]) p ↔
       ∀ σ : (Δ[2] : SSet.{u}) ⟶ X.obj, (∀ j : Fin 3, j ≠ 1 → stdSimplex.δ j ≫ σ ∈ X.marked) →
@@ -50,20 +36,19 @@ example {X S : MarkedSSet.{u}} (p : X ⟶ S) :
 
 /-! Corollary 3.1.1.7. -/
 
-example {X S : MarkedSSet.{u}} {p : X ⟶ S} (hp : CartesianConditions p) :
-    HasLiftingProperty (markSubcomplexToSharp Λ[2, 2]) p :=
-  hp.hasLiftingProperty_markSubcomplexToSharp_horn_two_two
-
 /-! Definition 3.1.1.8 and Remark 3.1.1.9. -/
 
 example {X S : SSet.{u}} {p : X ⟶ S} (hp : IsCartesianFibration p) :
     (natural p hp).obj = X :=
   rfl
 
-example {X S : SSet.{u}} {p : X ⟶ S} (hp : IsCartesianFibration p) :
-    markedAnodyne.rlp (naturalHom p hp) :=
-  rlp_markedAnodyne_naturalHom hp
-
 end
 
 end MarkedCartesianFibrationsImportTests
+
+example : List Lean.Name := [
+  ``HigherToposTheory.MarkedSSet.rlp_markedAnodyne_iff,
+  ``HigherToposTheory.MarkedSSet.innerFibration_iff_hasLiftingProperty_innerHorn,
+  ``HigherToposTheory.MarkedSSet.forall_hasLiftingProperty_lastHornInclusion_succ_iff,
+  ``HigherToposTheory.MarkedSSet.CartesianConditions.hasLiftingProperty_markSubcomplexToSharp_horn_two_two,
+  ``HigherToposTheory.MarkedSSet.rlp_markedAnodyne_naturalHom]

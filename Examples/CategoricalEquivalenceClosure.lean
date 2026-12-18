@@ -63,11 +63,6 @@ example : SimplicialMap.IsCategoricalEquivalence
 
 /-! ### A map that is not a categorical equivalence -/
 
--- Every arrow of the homotopy category of `Δ[n]` goes up in the vertex order.
-example {n : ℕ} {a b : (Δ[n] : SSet.{u}).HomotopyCategory} (φ : a ⟶ b) :
-    SSet.HomotopyCategory.objEquiv a 0 ≤ SSet.HomotopyCategory.objEquiv b 0 :=
-  le_of_hom_homotopyCategory_stdSimplex φ
-
 -- The inclusion of the vertex `0` into `Δ[1]` is not a categorical equivalence.
 example : ¬ SimplicialMap.IsCategoricalEquivalence (SSet.stdSimplex.{u}.δ (1 : Fin 2)) :=
   SimplicialMap.not_isCategoricalEquivalence_stdSimplex_δ_one

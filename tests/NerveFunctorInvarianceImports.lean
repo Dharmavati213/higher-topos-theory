@@ -34,21 +34,6 @@ section Simplicial
 variable {C D : SmallSimplicialCategory.{u}}
   [∀ a b : C, (a ⟶[SSet.{u}] b).KanComplex] [∀ a b : D, (a ⟶[SSet.{u}] b).KanComplex]
 
-example (F : C ⟶ D) :
-    SimplicialFunctor.IsFullyFaithful F ↔
-      SimplicialMap.IsFullyFaithful (simplicialNerveFunctor.map F) :=
-  SimplicialFunctor.isFullyFaithful_iff_coherentNerve F
-
-example (F : C ⟶ D) :
-    SimplicialFunctor.IsEssentiallySurjective F ↔
-      SimplicialMap.IsEssentiallySurjective (simplicialNerveFunctor.map F) :=
-  SimplicialFunctor.isEssentiallySurjective_iff_coherentNerve F
-
-example (F : C ⟶ D) :
-    SimplicialFunctor.IsGeometricEquivalence F ↔
-      SimplicialMap.IsCategoricalEquivalence (simplicialNerveFunctor.map F) :=
-  SimplicialFunctor.isGeometricEquivalence_iff_coherentNerve F
-
 -- Only `C` needs Kan hom objects, and `S` is arbitrary. The adjoint is C[u] followed by the counit.
 example {S : SSet.{u}} (u : S ⟶ simplicialNerveFunctor.obj C) :
     SimplicialMap.IsCategoricalEquivalence u ↔

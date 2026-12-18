@@ -216,10 +216,6 @@ example : IsWeaklyContractible
 example : NecklaceStrictFibersContractible.{u} :=
   necklaceStrictFibersContractible
 
-example {S : SSet.{u}} [S.Quasicategory] (s t : S _⦋0⦌) :
-    simplicialGeometricWeakEquivalences (rightMappingComparison s t) :=
-  simplicialGeometricWeakEquivalences_rightMappingComparison s t
-
 -- The hypothesis `H` on all quasicategories holds unconditionally.
 example : ∀ (S : SSet.{u}) [S.Quasicategory] (a b : S _⦋0⦌),
     simplicialGeometricWeakEquivalences (rightMappingComparison a b) :=

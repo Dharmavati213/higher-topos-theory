@@ -108,12 +108,6 @@ theorem isWeaklyContractible_nerve_shapedOver_intervalShape_edge :
     IsWeaklyContractible (nerve (ShapedOver intervalShape edge.{u})) :=
   (isCategoricalInterval_stdSimplex_endpoints 1).isWeaklyContractible_nerve_shapedOver_intervalShape
 
--- The trivially fibrant form, with the right mapping space condition as the hypothesis.
-example (X : DoublyPointedSSet.{u})
-    (hX : (monomorphisms SSet.{u}).rlp (terminal.from (rightMappingSpace X.src X.tgt))) :
-    IsWeaklyContractible (nerve (ShapedOver intervalShape X)) :=
-  isWeaklyContractible_nerve_shapedOver_intervalShape_of_rlp X hX
-
 /-- The hypothesis on shaped objects over categorical intervals in the replacement proof of HHR
 Proposition 6.9 holds for the family of intervals. -/
 theorem hNec_intervalShape : ∀ X : DoublyPointedSSet.{u}, X.toSSet.Quasicategory →

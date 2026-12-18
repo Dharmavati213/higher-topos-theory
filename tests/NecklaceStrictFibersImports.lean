@@ -32,19 +32,11 @@ example (z : (Δ[r] : SSet.{u}) ⟶ realizedHomFunctor.obj P) :
     (FlaggedOver.toComparisonFiber P r z).IsEquivalence :=
   inferInstance
 
-example (z : (Δ[r] : SSet.{u}) ⟶ realizedHomFunctor.obj P) :
-    IsConnected (ComparisonFiber (shapedOverCocone necklaceShape P) z) :=
-  isConnected_comparisonFiber_shapedOverCocone P z
-
-example (z : (realizedHomFunctor.obj P) _⦋r⦌) (X : FlaggedOver P r z) :
-    (FlaggedOver.flankificationAdjunction P r z).counit.app X = X.flankificationι :=
-  FlaggedOver.flankificationAdjunction_counit_app X
-
-example (z : (realizedHomFunctor.obj P) _⦋r⦌)
-    (h : IsWeaklyContractible (nerve (FlaggedOver.flanked P r z).FullSubcategory)) :
-    IsWeaklyContractible (nerve (FlaggedOver P r z)) :=
-  FlaggedOver.isWeaklyContractible_nerve_of_flanked h
-
 end
 
 end NecklaceStrictFibersImportTests
+
+example : List Lean.Name := [
+  ``HigherToposTheory.isConnected_comparisonFiber_shapedOverCocone,
+  ``HigherToposTheory.FlaggedOver.flankificationAdjunction_counit_app,
+  ``HigherToposTheory.FlaggedOver.isWeaklyContractible_nerve_of_flanked]

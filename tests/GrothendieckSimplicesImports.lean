@@ -77,10 +77,6 @@ example : diagramSimplicesLastVertex ι =
 
 /-! ### Exported theorems -/
 
-example {X Y W : DiagramSimplices F} (g : X ⟶ Y) (h : Y ⟶ W) :
-    DiagramSimplices.homLeft (g ≫ h) = DiagramSimplices.homLeft g ≫ DiagramSimplices.homLeft h :=
-  DiagramSimplices.homLeft_comp g h
-
 example (hF : ∀ a, IsWeaklyContractible (F.obj a)) :
     simplicialGeometricWeakEquivalences
       (nerveMap (Grothendieck.forget (F ⋙ categoryOfSimplicesFunctor))) :=
@@ -88,31 +84,6 @@ example (hF : ∀ a, IsWeaklyContractible (F.obj a)) :
 
 example : comparisonFiberInclusion ι z ⊣ comparisonFiberRestriction ι z :=
   comparisonFiberAdjunction ι z
-
-example : simplicialGeometricWeakEquivalences (nerveMap (comparisonFiberInclusion ι z)) :=
-  simplicialGeometricWeakEquivalences_nerveMap_comparisonFiberInclusion ι z
-
-example :
-    IsWeaklyContractible
-        (nerve (StructuredArrow (CategoryOfSimplices.mk z) (diagramSimplicesComparison ι))) ↔
-      IsWeaklyContractible (nerve (ComparisonFiber ι z)) :=
-  isWeaklyContractible_nerve_structuredArrow_diagramSimplicesComparison_iff ι z
-
-example :
-    IsWeaklyContractible
-        (nerve ((diagramSimplicesComparison ι).Fiber (CategoryOfSimplices.mk z))) ↔
-      IsWeaklyContractible (nerve (ComparisonFiber ι z)) :=
-  isWeaklyContractible_nerve_fiber_diagramSimplicesComparison_iff ι z
-
-example (h : ∀ (n : ℕ) (z : (Δ[n] : SSet.{u}) ⟶ Z),
-      IsWeaklyContractible (nerve (ComparisonFiber ι z))) :
-    simplicialGeometricWeakEquivalences (nerveMap (diagramSimplicesComparison ι)) :=
-  simplicialGeometricWeakEquivalences_nerveMap_diagramSimplicesComparison ι h
-
-example (h : ∀ w : CategoryOfSimplices Z,
-      IsWeaklyContractible (nerve ((diagramSimplicesComparison ι).Fiber w))) :
-    simplicialGeometricWeakEquivalences (nerveMap (diagramSimplicesComparison ι)) :=
-  simplicialGeometricWeakEquivalences_nerveMap_diagramSimplicesComparison_of_fiber ι h
 
 example (hF : ∀ a, IsWeaklyContractible (F.obj a))
     (h : ∀ (n : ℕ) (z : (Δ[n] : SSet.{u}) ⟶ Z),
@@ -130,34 +101,6 @@ example (hF : ∀ a, IsWeaklyContractible (F.obj a))
       toKanHomotopyCategory.map (diagramSimplicesLastVertex ι) :=
   toKanHomotopyCategory_map_forget_comp_diagramSimplicesZigzagIso_hom ι hF h
 
-example {Z' : SSet.{u}} (g : Z ⟶ Z') :
-    diagramSimplicesComparison (ι ≫ (Functor.const 𝒜).map g) =
-      diagramSimplicesComparison ι ⋙ CategoryOfSimplices.map g :=
-  diagramSimplicesComparison_comp_const_map ι g
-
-example (hF : ∀ a, IsWeaklyContractible (F.obj a))
-    (h : ∀ (n : ℕ) (z : (Δ[n] : SSet.{u}) ⟶ Z),
-      IsWeaklyContractible (nerve (ComparisonFiber ι z)))
-    {Z' : SSet.{u}} (g : Z ⟶ Z')
-    (h' : ∀ (n : ℕ) (z : (Δ[n] : SSet.{u}) ⟶ Z'),
-      IsWeaklyContractible (nerve (ComparisonFiber (ι ≫ (Functor.const 𝒜).map g) z))) :
-    (diagramSimplicesZigzagIso ι hF h).hom ≫ toKanHomotopyCategory.map g =
-      (diagramSimplicesZigzagIso (ι ≫ (Functor.const 𝒜).map g) hF h').hom :=
-  diagramSimplicesZigzagIso_hom_comp_toKanHomotopyCategory_map ι g hF h h'
-
-example (hF : ∀ a, IsWeaklyContractible (F.obj a))
-    (h : ∀ (n : ℕ) (z : (Δ[n] : SSet.{u}) ⟶ Z),
-      IsWeaklyContractible (nerve (ComparisonFiber ι z)))
-    {F' : 𝒜 ⥤ SSet.{u}} (α : F' ⟶ F) (hF' : ∀ a, IsWeaklyContractible (F'.obj a))
-    (h' : ∀ (n : ℕ) (z : (Δ[n] : SSet.{u}) ⟶ Z),
-      IsWeaklyContractible (nerve (ComparisonFiber (α ≫ ι) z))) :
-    diagramSimplicesZigzagIso (α ≫ ι) hF' h' = diagramSimplicesZigzagIso ι hF h :=
-  diagramSimplicesZigzagIso_comp ι α hF h hF' h'
-
-example {F' : 𝒜 ⥤ SSet.{u}} (α : F' ⟶ F) :
-    diagramSimplicesMap α ⋙ diagramSimplicesComparison ι = diagramSimplicesComparison (α ≫ ι) :=
-  diagramSimplicesMap_comp_diagramSimplicesComparison ι α
-
 example {F' : 𝒜 ⥤ SSet.{u}} (α : F' ⟶ F) :
     diagramSimplicesMap α ⋙ Grothendieck.forget (F ⋙ categoryOfSimplicesFunctor) =
       Grothendieck.forget (F' ⋙ categoryOfSimplicesFunctor) :=
@@ -169,3 +112,15 @@ example : (comparisonFiberToFiber ι z).IsEquivalence := inferInstance
 
 end
 end GrothendieckSimplicesImportTests
+
+example : List Lean.Name := [
+  ``HigherToposTheory.DiagramSimplices.homLeft_comp,
+  ``HigherToposTheory.simplicialGeometricWeakEquivalences_nerveMap_comparisonFiberInclusion,
+  ``HigherToposTheory.isWeaklyContractible_nerve_structuredArrow_diagramSimplicesComparison_iff,
+  ``HigherToposTheory.isWeaklyContractible_nerve_fiber_diagramSimplicesComparison_iff,
+  ``HigherToposTheory.simplicialGeometricWeakEquivalences_nerveMap_diagramSimplicesComparison,
+  ``HigherToposTheory.simplicialGeometricWeakEquivalences_nerveMap_diagramSimplicesComparison_of_fiber,
+  ``HigherToposTheory.diagramSimplicesComparison_comp_const_map,
+  ``HigherToposTheory.diagramSimplicesZigzagIso_hom_comp_toKanHomotopyCategory_map,
+  ``HigherToposTheory.diagramSimplicesZigzagIso_comp,
+  ``HigherToposTheory.diagramSimplicesMap_comp_diagramSimplicesComparison]

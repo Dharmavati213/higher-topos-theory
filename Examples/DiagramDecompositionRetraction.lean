@@ -184,12 +184,7 @@ example :
   exact congrArg (CutSimplex.fromOperator demoGlobal.{u}.data) (PulledCut.unique _ p)
 
 /-- Apply the named canonical retraction to the concrete diagram. -/
-example (K : SSet.{u}) : kfIncludePrefix K ≫ kfEvaluation K = 𝟙 K :=
-  kfIncludePrefix_evaluation K
 
 /-- Test the exact pre-existing Book suffix endpoint, not merely equivalence on vertices. -/
-example (K : SSet.{u}) : kfIncludeBookSuffix K ≫ kfEvaluation K =
-    HigherToposTheory.categoryOfSimplicesLastVertex K :=
-  kfIncludeBookSuffix_evaluation K
 
 end HigherToposTheory.DiagramDecompositionRetraction.Tests

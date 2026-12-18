@@ -110,18 +110,10 @@ example : (CategoryOfSimplices.fromComma K).IsEquivalence := inferInstance
 
 /-! ### Weak contractibility -/
 
-example : IsWeaklyContractible (nerve (CategoryOfSimplices.SmallComma K)) ↔
-    IsWeaklyContractible (nerve (CategoryOfSimplices K)) :=
-  CategoryOfSimplices.isWeaklyContractible_nerve_smallComma_iff K
-
-example [K.KanComplex] (h : IsWeaklyContractible K) :
-    IsWeaklyContractible (nerve (CategoryOfSimplices K)) :=
-  isWeaklyContractible_nerve_categoryOfSimplices_of_kanComplex K h
-
-example {X : SSet.{u}} [X.Quasicategory] (s t : X _⦋0⦌)
-    (h : IsWeaklyContractible (rightMappingSpace s t)) :
-    IsWeaklyContractible (nerve (CategoryOfSimplices.SmallComma (rightMappingSpace s t))) :=
-  CategoryOfSimplices.isWeaklyContractible_nerve_smallComma_rightMappingSpace s t h
-
 end
 end CategoryOfSimplicesCommaImportTests
+
+example : List Lean.Name := [
+  ``HigherToposTheory.CategoryOfSimplices.isWeaklyContractible_nerve_smallComma_iff,
+  ``HigherToposTheory.isWeaklyContractible_nerve_categoryOfSimplices_of_kanComplex,
+  ``HigherToposTheory.CategoryOfSimplices.isWeaklyContractible_nerve_smallComma_rightMappingSpace]

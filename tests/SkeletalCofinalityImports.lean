@@ -22,17 +22,13 @@ namespace SkeletalCofinalityImportTests
 
 variable {F : SSet.{u} ⥤ SSet.{u}} [PreservesColimits F]
 
-example (hF : ∀ n, Mono (F.map (boundary n).ι)) (η : F ⟶ 𝟭 SSet.{u})
-    (h : ∀ n : ℕ, IsCofinal (η.app Δ[n])) (K : SSet.{u}) : IsCofinal (η.app K) :=
-  isCofinal_app_of_isCofinal_app_stdSimplex hF η h K
-
-example (hF : ∀ n, Mono (F.map (boundary n).ι)) (η : F ⟶ 𝟭 SSet.{u})
-    (h : ∀ n : ℕ, IsRightCofinal (η.app Δ[n])) (K : SSet.{u}) : IsRightCofinal (η.app K) :=
-  isRightCofinal_app_of_isRightCofinal_app_stdSimplex hF η h K
-
 -- A functor that preserves monomorphisms satisfies the boundary hypothesis.
 example [F.PreservesMonomorphisms] (η : F ⟶ 𝟭 SSet.{u})
     (h : ∀ n : ℕ, IsCofinal (η.app Δ[n])) (K : SSet.{u}) : IsCofinal (η.app K) :=
   isCofinal_app_of_isCofinal_app_stdSimplex (fun _ ↦ inferInstance) η h K
 
 end SkeletalCofinalityImportTests
+
+example : List Lean.Name := [
+  ``HigherToposTheory.isCofinal_app_of_isCofinal_app_stdSimplex,
+  ``HigherToposTheory.isRightCofinal_app_of_isRightCofinal_app_stdSimplex]

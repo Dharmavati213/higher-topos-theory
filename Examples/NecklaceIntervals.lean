@@ -45,36 +45,12 @@ example : ¬ InNecklaceBead spine.{u}.beads 0 2 := fun h ↦
 
 /-! ### Maps into a segment -/
 
-example {k N : ℕ} (f : ⦋k⦌ ⟶ ⦋N⦌) (c m : ℕ) (hlo : c ≤ (f.toOrderHom 0 : ℕ))
-    (hhi : (f.toOrderHom (Fin.last k) : ℕ) ≤ c + m) (h : c + m ≤ N) :
-    toSegment f c m hhi ≫ subinterval c m h = f :=
-  toSegment_comp_subinterval f c m hlo hhi h
-
 example {k N : ℕ} (f : ⦋k⦌ ⟶ ⦋N⦌) (c m : ℕ) (hhi : (f.toOrderHom (Fin.last k) : ℕ) ≤ c + m)
     (hsurj : ∀ v : ℕ, c ≤ v → v ≤ c + m → ∃ i, (f.toOrderHom i : ℕ) = v) :
     Epi (toSegment f c m hhi) :=
   epi_toSegment f c m hhi hsurj
 
 /-! ### Maps out of necklaces -/
-
-example {T : NecklaceShape.{u}} {K : SSet.{u}} {q₁ q₂ : (necklaceShape T).toSSet ⟶ K}
-    (h : ∀ (c m : ℕ) (hm : c + m ≤ T.dim) (hb : InNecklaceBead T.beads c (c + m)),
-      IsNecklaceJoint T.beads c → IsNecklaceJoint T.beads (c + m) → (0 < T.dim → 0 < m) →
-        q₁.app _ (necklaceInterval T c m hm hb) = q₂.app _ (necklaceInterval T c m hm hb)) :
-    q₁ = q₂ :=
-  necklace_hom_ext h
-
-example {T T' : NecklaceShape.{u}} (φ : NecklaceVertexMap T T') (a m : ℕ) (h : a + m ≤ T.dim)
-    (hb : InNecklaceBead T.beads a (a + m)) (c m' : ℕ) (h' : c + m' ≤ T'.dim)
-    (hb' : InNecklaceBead T'.beads c (c + m'))
-    (hlo : c ≤ ((subinterval a m h ≫ SimplexCategory.mkHom φ.toOrderHom).toOrderHom 0 : ℕ))
-    (hhi : ((subinterval a m h ≫ SimplexCategory.mkHom φ.toOrderHom).toOrderHom (Fin.last m) :
-      ℕ) ≤ c + m') :
-    (NecklaceVertexMap.toHom φ).hom.app _ (necklaceInterval T a m h hb) =
-      (necklaceShape T').toSSet.map
-        (toSegment (subinterval a m h ≫ SimplexCategory.mkHom φ.toOrderHom) c m' hhi).op
-        (necklaceInterval T' c m' h' hb') :=
-  toHom_app_necklaceInterval φ a m h hb c m' h' hb' hlo hhi
 
 end
 

@@ -23,10 +23,6 @@ example (X : MarkedSSet.{u}) (e : (Δ[1] : SSet.{u}) ⟶ X.obj.op) :
 
 example (X : MarkedSSet.{u}) : oppositeFunctor.obj X = X.op := rfl
 
-example {X Y : MarkedSSet.{u}} (f : X ⟶ Y) :
-    (oppositeFunctor.map f).hom = SSet.opFunctor.map f.hom :=
-  oppositeFunctor_map_hom f
-
 -- The opposite is an involution, through the identification of the underlying simplicial sets.
 example (X : MarkedSSet.{u}) :
     (opOpIso X).hom.hom = SSet.opFunctorCompOpFunctorIso.hom.app X.obj :=
@@ -35,10 +31,6 @@ example (X : MarkedSSet.{u}) :
 example : oppositeFunctor.{u} ⋙ oppositeFunctor ≅ 𝟭 MarkedSSet.{u} := oppositeFunctorCompIso
 
 example : oppositeEquivalence.{u}.functor = oppositeFunctor := rfl
-
-example {A B X Y : MarkedSSet.{u}} (i : A ⟶ B) (p : X ⟶ Y) :
-    HasLiftingProperty (oppositeFunctor.map i) p ↔ HasLiftingProperty i (oppositeFunctor.map p) :=
-  hasLiftingProperty_oppositeFunctor_map_iff i p
 
 -- The reversed edge of `Δ¹`, as an edge of the opposite of `Δ¹`.
 private abbrev reversedEdge : (Δ[1] : SSet.{u}) ⟶ (Δ[1] : SSet.{u}).op :=

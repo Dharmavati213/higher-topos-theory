@@ -1,3 +1,5 @@
+module
+
 import HigherToposTheory
 
 /-! Public declarations used by the mathematical examples. -/
@@ -327,3 +329,309 @@ example : List Lean.Name := [
 example : List Lean.Name := [
   ``HigherToposTheory.TopologicalCategory.isGeometricEquivalence_iff,
   ``HigherToposTheory.TopologicalCategory.pathComponentFunctor_geometric_map]
+
+-- CartesianBaseChangeEquivalenceImports
+example : List Lean.Name := [
+  ``HigherToposTheory.isCategoricalEquivalence_pullback_fst_of_isCartesianFibration]
+
+-- CategoricalEquivalenceClosureImports
+example : List Lean.Name := [
+  ``HigherToposTheory.SimplicialMap.IsCategoricalEquivalence.of_isIso,
+  ``HigherToposTheory.SimplicialMap.IsCategoricalEquivalence.id,
+  ``HigherToposTheory.SimplicialMap.IsCategoricalEquivalence.comp,
+  ``HigherToposTheory.SimplicialMap.IsCategoricalEquivalence.of_precomp,
+  ``HigherToposTheory.SimplicialMap.IsCategoricalEquivalence.of_postcomp,
+  ``HigherToposTheory.SimplicialMap.IsCategoricalEquivalence.isEquivalence_mapHomotopyCategory,
+  ``HigherToposTheory.SimplicialMap.isCategoricalEquivalence_of_innerAnodyneExtensions,
+  ``HigherToposTheory.SimplicialMap.isCategoricalEquivalence_quasicategoryReplacementUnit,
+  ``HigherToposTheory.SimplicialMap.isCategoricalEquivalence_iff_quasicategoryReplacement_map]
+
+-- CategoricalEquivalenceComparisonImports
+example : List Lean.Name := [
+  ``HigherToposTheory.rlp_monomorphisms_rightMappingSpaceMap,
+  ``HigherToposTheory.SimplicialMap.isEssentiallySurjective_of_rlp_monomorphisms,
+  ``HigherToposTheory.SimplicialMap.isFullyFaithful_of_rlp_monomorphisms_of_rightMappingComparison,
+  ``HigherToposTheory.SimplicialMap.isCategoricalEquivalence_of_rlp_monomorphisms_of_rightMappingComparison,
+  ``HigherToposTheory.SimplicialMap.isCategoricalEquivalence_of_categoricalEquivalences,
+  ``HigherToposTheory.SimplicialMap.isCategoricalEquivalence_of_rlp_monomorphisms,
+  ``HigherToposTheory.SimplicialMap.isCategoricalEquivalence_of_categoricalEquivalences_of_fiberToStraightening]
+
+-- CofinalityImports
+example : List Lean.Name := [
+  ``HigherToposTheory.isCofinal_iff_trivialKanFibrations_of_isRightFibration]
+
+-- FilteredImports
+example : List Lean.Name := [
+  ``HigherToposTheory.hasCardinalLT_nonDegenerate_of_epi,
+  ``HigherToposTheory.isKappaFiltered_iff_subcomplex,
+  ``HigherToposTheory.isKappaFiltered_lift_iff,
+  ``HigherToposTheory.isKappaLeftExact_iff_op]
+
+-- SimplicialJoin
+example : List Lean.Name := [
+  ``simplicialJoinStdIso_inl,
+  ``simplicialJoinStdIso_inr,
+  ``simplicialJoinInl_naturality,
+  ``simplicialJoinInr_naturality,
+  ``simplicialUndercategoryHomEquiv,
+  ``simplicialUndercategoryHomEquiv_naturality]
+
+-- StrongInitialityImports
+example : List Lean.Name := [
+  ``HigherToposTheory.isInitial_iff_isFinal_op,
+  ``HigherToposTheory.isInitial_iff_trivialKanFibrations_simplicialUndercategoryProjection]
+
+-- CartesianExponentials
+example : List Lean.Name := [
+  ``HigherToposTheory.isCartesianFibration_ihom_map,
+  ``HigherToposTheory.MarkedSSet.flatExp_natural,
+  ``HigherToposTheory.MarkedSSet.rlp_markedAnodyne_ihom_map]
+
+-- CartesianFibrations
+example : List Lean.Name := [
+  ``LeanFormalizations.Quasicategories.lastOuterHornFinalEdge_comp_inclusion,
+  ``HigherToposTheory.isCartesianFibration_of_isIso,
+  ``HigherToposTheory.isCartesianFibration_of_isPullback,
+  ``HigherToposTheory.isCartesianFibration_comp]
+
+-- CategoricalEquivalenceConverse
+example : List Lean.Name := [
+  ``HigherToposTheory.IsofibrationKernel.of_categoricalEquivalences]
+
+-- CategoryOfSimplices
+example : List Lean.Name := [
+  ``HigherToposTheory.CategoryOfSimplices.cone_obj_dim,
+  ``HigherToposTheory.CategoryOfSimplices.cone_map_hom_left,
+  ``HigherToposTheory.CategoryOfSimplices.baseFace_coneSimplex,
+  ``HigherToposTheory.CategoryOfSimplices.toCone_app_hom_left,
+  ``HigherToposTheory.CategoryOfSimplices.apexToCone_app_hom_left,
+  ``HigherToposTheory.CategoryOfSimplices.map_comp]
+
+-- CategoryOfSimplicesComma
+example : List Lean.Name := [
+  ``HigherToposTheory.CategoryOfSimplices.toComma_comp_costructuredArrowMap,
+  ``HigherToposTheory.CategoryOfSimplices.fromComma_comp_map,
+  ``HigherToposTheory.CategoryOfSimplices.isWeaklyContractible_nerve_smallComma_iff,
+  ``HigherToposTheory.isWeaklyContractible_nerve_categoryOfSimplices_rightMappingSpace,
+  ``HigherToposTheory.CategoryOfSimplices.isWeaklyContractible_nerve_smallComma_rightMappingSpace]
+
+-- CofinalComposition
+example : List Lean.Name := [
+  ``HigherToposTheory.isCofinal_comp_iff,
+  ``HigherToposTheory.IsCofinal.whiskerLeft]
+
+-- Cofinality
+example : List Lean.Name := [
+  ``HigherToposTheory.isRightFibration_ihom_map,
+  ``HigherToposTheory.rightFibrations_ihom_map]
+
+-- CoherentRealizationJoin
+example : List Lean.Name := [
+  ``HigherToposTheory.coherentRealizationJoinComparison_naturality]
+
+-- CovariantModelStructure
+example : List Lean.Name := [
+  ``HigherToposTheory.simplicialRelativeLeftConeBase_idIso_hom,
+  ``HigherToposTheory.simplicialRelativeLeftConeIdIso_apex]
+
+-- EquivalenceCore
+example : List Lean.Name := [
+  ``HigherToposTheory.isGreatest_equivalences_equivalenceCore,
+  ``HigherToposTheory.equivalenceCore_kanComplex,
+  ``HigherToposTheory.bijective_comp_equivalenceCore_ι]
+
+-- Filtered
+example : List Lean.Name := [
+  ``HigherToposTheory.isKappaFiltered_iff_shared,
+  ``HigherToposTheory.isKappaRightExact_lift_iff,
+  ``HigherToposTheory.isKappaFiltered_idem,
+  ``HigherToposTheory.isKappaFiltered_of_retraction,
+  ``HigherToposTheory.isKappaRightExact_iff_shared]
+
+-- GeometricKanComparison
+example : List Lean.Name := [
+  ``HigherToposTheory.simplicialGeometricWeakEquivalences_iff_isIso_toKanHomotopyCategory_map]
+
+-- GrothendieckSimplices
+example : List Lean.Name := [
+  ``HigherToposTheory.simplicialGeometricWeakEquivalences_nerveMap_diagramSimplicesComparison_of_fiber,
+  ``HigherToposTheory.diagramSimplicesLastVertex_comp_const_map,
+  ``HigherToposTheory.nerveMap_diagramSimplicesMap_comp_diagramSimplicesLastVertex,
+  ``HigherToposTheory.diagramSimplicesZigzagIso_hom_comp_toKanHomotopyCategory_map,
+  ``HigherToposTheory.diagramSimplicesZigzagIso_comp]
+
+-- InfinityColimits
+example : List Lean.Name := [
+  ``HigherToposTheory.isInfinityColimit_iff_isColimitCocone,
+  ``HigherToposTheory.isInfinityLimit_iff_isLimitCone,
+  ``HigherToposTheory.simplicialUndercategoryOvercategoryIso_hom_projection]
+
+-- InitialObjectDuality
+example : List Lean.Name := [
+  ``HigherToposTheory.SimplicialMap.isHInitial_iff_isInitial,
+  ``HigherToposTheory.SimplicialMap.isInitial_of_isHInitial,
+  ``HigherToposTheory.SimplicialMap.IsHInitial.of_isInitial,
+  ``HigherToposTheory.SimplicialMap.isHInitial_iff_isHFinal_op,
+  ``HigherToposTheory.SimplicialMap.isHInitial_iff_weakEquivalence,
+  ``HigherToposTheory.SimplicialMap.isHInitial_iff_of_innerAnodyneExtensions,
+  ``HigherToposTheory.SimplicialMap.isHFinal_iff_of_innerAnodyneExtensions]
+
+-- LastVertexMap
+example : List Lean.Name := [
+  ``HigherToposTheory.CategoryOfSimplices.overLast_comp_map,
+  ``HigherToposTheory.categoryOfSimplicesLastVertex_naturality,
+  ``HigherToposTheory.simplicialGeometricWeakEquivalences_categoryOfSimplicesLastVertex]
+
+-- MarkedAnodyneOvercategories
+example : List Lean.Name := [
+  ``HigherToposTheory.MarkedSSet.rlp_markedAnodyne_toSharp_iff,
+  ``HigherToposTheory.JoinLiftingProblem.hasLift_of_underCommSq,
+  ``HigherToposTheory.JoinLiftingProblem.hasLift_of_ofOvercategory,
+  ``HigherToposTheory.JoinLiftingProblem.hasLift_of_isCartesianEdge]
+
+-- MarkedLimits
+example : List Lean.Name := [
+  ``HigherToposTheory.MarkedSSet.tensorHom_hom,
+  ``HigherToposTheory.isStableUnderCoproducts_of_isStableUnderTransfiniteComposition,
+  ``HigherToposTheory.MarkedSSet.markedAnodyne_iff]
+
+-- MarkedMappingSpaces
+example : List Lean.Name := [
+  ``HigherToposTheory.MarkedSSet.flatMap_eq,
+  ``HigherToposTheory.MarkedSSet.flatMapOverEquiv_apply_coe,
+  ``HigherToposTheory.MarkedSSet.sharpMapOver_eq_preimage,
+  ``HigherToposTheory.MarkedSSet.quasicategory_flatMapOver_natural,
+  ``HigherToposTheory.MarkedSSet.isGreatest_kanSubcomplex_sharpMapOver_natural,
+  ``HigherToposTheory.MarkedSSet.trivialKanFibrations_flatMapOverPrecomp_natural,
+  ``HigherToposTheory.MarkedSSet.flatMapOverEquiv_comp_precomp]
+
+-- MarkedOpposite
+example : List Lean.Name := [
+  ``HigherToposTheory.MarkedSSet.oppositeFunctor_map_hom,
+  ``HigherToposTheory.MarkedSSet.hasLiftingProperty_oppositeFunctor_map_iff]
+
+-- MarkedPushoutProducts
+example : List Lean.Name := [
+  ``HigherToposTheory.MarkedSSet.markedAnodyne_pushoutObjObj_ι]
+
+-- MarkedSimplicialSets
+example : List Lean.Name := [
+  ``HigherToposTheory.MarkedSSet.rlp_markedAnodyne_iff,
+  ``HigherToposTheory.MarkedSSet.cartesianConditions_naturalHom]
+
+-- MarkingSquare
+example : List Lean.Name := [
+  ``HigherToposTheory.MarkedSSet.markedAnodyne_pushoutProduct_markedPrismInclusion_flat_boundary]
+
+-- MinimalInnerFibrations
+example : List Lean.Name := [
+  ``HigherToposTheory.IsHomotopicRelOver.refl,
+  ``HigherToposTheory.isHomotopicRelOver_const_of_invStruct,
+  ``HigherToposTheory.quasicategory_of_innerFibration_stdSimplex,
+  ``HigherToposTheory.isMinimalInnerFibration_iff_forall_stdSimplex,
+  ``HigherToposTheory.IsMinimalQuasicategory.isIso_of_naturallyEquivalent_comp,
+  ``HigherToposTheory.IsMinimalQuasicategory.isIso_of_categoricalEquivalences]
+
+-- MinimalModels
+example : List Lean.Name := [
+  ``HigherToposTheory.isHomotopicRelBoundary_equivalence,
+  ``HigherToposTheory.IsHomotopicRelBoundary.eq_of_mem_degenerate,
+  ``HigherToposTheory.range_le_minimalModel_iff]
+
+-- NecklaceColimit
+example : List Lean.Name := [
+  ``HigherToposTheory.ι_necklaceHomToRealized,
+  ``HigherToposTheory.necklaceHomToRealized_comp_realizedToNecklaceHom,
+  ``HigherToposTheory.realizedToNecklaceHom_comp_necklaceHomToRealized,
+  ``HigherToposTheory.necklaceNerveMap_comp_map_necklaceHomToCoherent]
+
+-- NecklaceCubes
+example : List Lean.Name := [
+  ``HigherToposTheory.isWeaklyContractible_realizedHom_necklace]
+
+-- NecklaceHomCategory
+example : List Lean.Name := [
+  ``HigherToposTheory.necklaceHomId_necklaceHomMap,
+  ``HigherToposTheory.necklaceHomComp_necklaceHomMap]
+
+-- NecklaceIntervals
+example : List Lean.Name := [
+  ``HigherToposTheory.toSegment_comp_subinterval,
+  ``HigherToposTheory.necklace_hom_ext,
+  ``HigherToposTheory.toHom_app_necklaceInterval]
+
+-- NecklaceMaps
+example : List Lean.Name := [
+  ``HigherToposTheory.necklaceVertexHom_necklaceInclusion,
+  ``HigherToposTheory.ι_comp_stdSimplex_map_necklaceVertexHom]
+
+-- NecklaceNormalForm
+example : List Lean.Name := [
+  ``HigherToposTheory.simplicialGeometricWeakEquivalences_rightMappingComparison]
+
+-- NecklaceReplacement
+example : List Lean.Name := [
+  ``HigherToposTheory.innerAnodyneExtensions_innerReplacementUnit,
+  ``HigherToposTheory.innerFibrations_innerReplacement_hom,
+  ``HigherToposTheory.isCategoricalInterval_replacementIter_innerReplacement]
+
+-- NecklaceRightMapping
+example : List Lean.Name := [
+  ``HigherToposTheory.rightMappingIntervalMap_stdSimplex_map,
+  ``HigherToposTheory.rightMappingSimplexHom_postcomp,
+  ``HigherToposTheory.isWeaklyContractible_realizedHom_rightMappingInterval]
+
+-- NecklaceStrictFibers
+example : List Lean.Name := [
+  ``HigherToposTheory.FlaggedOver.isWeaklyContractible_nerve_comparisonFiber_iff,
+  ``HigherToposTheory.FlaggedNecklace.realizedSimplex_ofRealizedSimplex,
+  ``HigherToposTheory.isConnected_comparisonFiber_shapedOverCocone,
+  ``HigherToposTheory.FlaggedOver.isConnected,
+  ``HigherToposTheory.isConnected_comparisonFiber_of_isColimit,
+  ``HigherToposTheory.FlaggedOver.flankificationAdjunction_counit_app,
+  ``HigherToposTheory.FlaggedOver.isWeaklyContractible_nerve_of_flanked]
+
+-- NecklaceWedges
+example : List Lean.Name := [
+  ``HigherToposTheory.NecklaceShape.dim_append,
+  ``HigherToposTheory.NecklaceShape.append_nil,
+  ``HigherToposTheory.NecklaceShape.append_assoc,
+  ``HigherToposTheory.NecklaceShape.nilWedgeIso_inv_hom,
+  ``HigherToposTheory.NecklaceShape.wedgeNilIso_inv_hom,
+  ``HigherToposTheory.NecklaceShape.wedgeAssocIso_hom_comp_wedgeDesc]
+
+-- Presheaves
+example : List Lean.Name := [
+  ``HigherToposTheory.presheaves.quasicategory,
+  ``HigherToposTheory.presheaves_eq_presheavesWith]
+
+-- RightExactHInitial
+example : List Lean.Name := [
+  ``HigherToposTheory.IsKappaRightExact.isHInitial_image]
+
+-- RightMappingComparisonConsequences
+example : List Lean.Name := [
+  ``HigherToposTheory.simplicialGeometricWeakEquivalences_fiberToStraightening_sliceProjection,
+  ``HigherToposTheory.SimplicialMap.isHFinal_iff_isFinal,
+  ``HigherToposTheory.SimplicialMap.isHFinal_of_isFinal,
+  ``HigherToposTheory.SimplicialMap.isHInitial_of_isInitial,
+  ``HigherToposTheory.SimplicialMap.IsCategoricalEquivalence.of_categoricalEquivalences,
+  ``HigherToposTheory.SimplicialMap.IsCategoricalEquivalence.of_rlp_monomorphisms]
+
+-- RightMappingComparisonSquare
+example : List Lean.Name := [
+  ``HigherToposTheory.nerveMap_diagramSimplicesReindex_comp_diagramSimplicesLastVertex,
+  ``HigherToposTheory.shapedSimplicesLastVertex_comp_rightMappingComparison,
+  ``HigherToposTheory.NecklaceStrictFibersContractible.simplicialGeometricWeakEquivalences_rightMappingComparison,
+  ``HigherToposTheory.NecklaceStrictFibersContractible.isWeaklyContractible_nerve_shapedOver_rightMappingInterval,
+  ``HigherToposTheory.NecklaceStrictFibersContractible.simplicialGeometricWeakEquivalences_nerveMap_necklaceRightForget,
+  ``HigherToposTheory.NecklaceStrictFibersContractible.simplicialGeometricWeakEquivalences_fiberToStraightening,
+  ``HigherToposTheory.NecklaceStrictFibersContractible.isHFinal_iff_isFinal,
+  ``HigherToposTheory.NecklaceStrictFibersContractible.isCategoricalEquivalence_of_categoricalEquivalences,
+  ``HigherToposTheory.NecklaceStrictFibersContractible.isCategoricalEquivalence_of_rlp_monomorphisms]
+
+-- RightMappingLeftColumn
+example : List Lean.Name := [
+  ``HigherToposTheory.simplicialGeometricWeakEquivalences_shapedSimplicesForget_comp_lastVertex,
+  ``HigherToposTheory.toKanHomotopyCategory_map_forget_comp_shapedSimplicesZigzagIso_hom,
+  ``HigherToposTheory.shapedSimplicesCocone_app_comp_rightMappingComparison]

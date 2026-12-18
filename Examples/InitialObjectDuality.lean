@@ -26,41 +26,10 @@ noncomputable section
 
 /-! ### Signatures -/
 
-example {S : SSet.{u}} [S.Quasicategory] (x : S _⦋0⦌) :
-    SimplicialMap.IsHInitial x ↔ IsInitial S x :=
-  SimplicialMap.isHInitial_iff_isInitial x
-
-example {S : SSet.{u}} [S.Quasicategory] {x : S _⦋0⦌} (hx : SimplicialMap.IsHInitial x) :
-    IsInitial S x :=
-  SimplicialMap.isInitial_of_isHInitial hx
-
--- The first assertion of the dual needs no quasicategory hypothesis.
-example {C : SSet.{u}} {x : C _⦋0⦌} (hx : IsInitial C x) : SimplicialMap.IsHInitial x :=
-  SimplicialMap.IsHInitial.of_isInitial hx
-
-example {X : SSet.{u}} (x : X _⦋0⦌) :
-    SimplicialMap.IsHInitial x ↔ SimplicialMap.IsHFinal (X := X.op) (opObjEquiv.symm x) :=
-  SimplicialMap.isHInitial_iff_isHFinal_op x
-
-example {X : SSet.{u}} (x : X _⦋0⦌) :
-    SimplicialMap.IsHInitial x ↔ ∀ y : X _⦋0⦌, simplicialGeometricWeakEquivalences
-      (stdSimplex.isTerminalObj₀.from
-        (LeanFormalizations.Quasicategories.RightMappingComparison.realizedHom
-          coherentRealization coherentRealizationObjectsIso x y)) :=
-  SimplicialMap.isHInitial_iff_weakEquivalence x
-
 example {C : Type u} [EnrichedCategory SSet.{u} C] (x : C) :
     IsHInitial x ↔ ∀ d : C,
       simplicialGeometricWeakEquivalences (stdSimplex.isTerminalObj₀.from (x ⟶[SSet.{u}] d)) :=
   isHInitial_iff_weakEquivalence x
-
-example {X Y : SSet.{u}} {f : X ⟶ Y} (hf : innerAnodyneExtensions f) (x : X _⦋0⦌) :
-    SimplicialMap.IsHInitial (f.app (op ⦋0⦌) x) ↔ SimplicialMap.IsHInitial x :=
-  SimplicialMap.isHInitial_iff_of_innerAnodyneExtensions hf x
-
-example {X Y : SSet.{u}} {f : X ⟶ Y} (hf : innerAnodyneExtensions f) (y : X _⦋0⦌) :
-    SimplicialMap.IsHFinal (f.app (op ⦋0⦌) y) ↔ SimplicialMap.IsHFinal y :=
-  SimplicialMap.isHFinal_iff_of_innerAnodyneExtensions hf y
 
 /-! ### Duality on `Δ[1]` -/
 

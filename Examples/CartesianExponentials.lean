@@ -55,10 +55,6 @@ theorem ι₁_evalAtVertex (k : (Δ[1] : SSet.{u}) _⦋0⦌) :
 
 /-! ### Part (1) -/
 
-example {X S : SSet.{u}} {p : X ⟶ S} (hp : IsCartesianFibration p) (K : SSet.{u}) :
-    IsCartesianFibration ((ihom K).map p) :=
-  isCartesianFibration_ihom_map hp K
-
 -- The functor simplicial set of Notation 1.2.7.2 is the internal hom.
 example {X S : SSet.{u}} {p : X ⟶ S} (hp : IsCartesianFibration p) (K : SSet.{u}) :
     IsCartesianFibration (X := functorSimplicialSet K X) (S := functorSimplicialSet K S)
@@ -106,11 +102,6 @@ example : IsCartesianEdge
 
 /-! ### The marked simplicial sets -/
 
--- `flatExp K X♮ = (Xᴷ)♮`, so `(X♮)^{K♭} ≅ (Xᴷ)♮` via `ihomFlatIso`.
-example {X S : SSet.{u}} {p : X ⟶ S} (hp : IsCartesianFibration p) (K : SSet.{u}) :
-    flatExp K (natural p hp) = natural ((ihom K).map p) (isCartesianFibration_ihom_map hp K) :=
-  flatExp_natural hp K
-
 example {X S : SSet.{u}} {p : X ⟶ S} (hp : IsCartesianFibration p) (K : SSet.{u}) :
     (ihom (flat.obj K)).obj (natural p hp) ≅
       natural ((ihom K).map p) (isCartesianFibration_ihom_map hp K) :=
@@ -141,11 +132,6 @@ example : η ∉ (flatExp (Δ[1] : SSet.{u}) (flat.obj Δ[1])).marked := by
 example : ι₁ ∈ (flatExp (Δ[1] : SSet.{u}) (flat.obj Δ[1])).marked := fun k ↦ by
   rw [ι₁_evalAtVertex]
   exact (flat.obj Δ[1]).const_mem k
-
--- Exponentials preserve the right lifting property against marked anodyne maps.
-example (Z : MarkedSSet.{u}) {Y Y' : MarkedSSet.{u}} {q : Y ⟶ Y'} (hq : markedAnodyne.rlp q) :
-    markedAnodyne.rlp ((ihom Z).map q) :=
-  rlp_markedAnodyne_ihom_map Z hq
 
 -- `(S♯)^{K♭}` is `(Sᴷ)♯`.
 example (K S : SSet.{u}) : (flatExpSharpIso K S).hom.hom = 𝟙 _ :=

@@ -583,16 +583,6 @@ end PosetColimits
 
 /-! ## Definition 1.2.13.4 and the shared cones and cocones -/
 
-example {K C : SSet.{u}} (p : K ⟶ C) (c : (simplicialUndercategory p) _⦋0⦌) :
-    IsInfinityColimit p c ↔ LeanFormalizations.Quasicategories.IsColimitCocone p
-      ((simplicialUndercategoryIsoShared p).hom.app (op ⦋0⦌) c) :=
-  isInfinityColimit_iff_isColimitCocone p c
-
-example {K C : SSet.{u}} (p : K ⟶ C) (c : (simplicialOvercategory p) _⦋0⦌) :
-    IsInfinityLimit p c ↔ LeanFormalizations.Quasicategories.IsLimitCone p
-      ((simplicialOvercategoryIsoShared p).hom.app (op ⦋0⦌) c) :=
-  isInfinityLimit_iff_isLimitCone p c
-
 -- The trivial Kan fibration form of Definition 1.2.12.3 for the point undercategory of `c`.
 example {K C : SSet.{u}} (p : K ⟶ C) (c : (simplicialUndercategory p) _⦋0⦌) :
     IsInfinityColimit p c ↔ trivialKanFibrations (simplicialUndercategoryProjection
@@ -833,13 +823,6 @@ example (A B : Prop) (c : (simplicialUndercategory (pairOverDisjunction A B)) _�
   revert c'
   rw [pairOverDisjunction_projection]
   exact isInfinityColimit_pairDiagram_iff A B
-
--- The commuting-slices isomorphism and its compatibility with both projections.
-example {K T C : SSet.{u}} (q : T ⟶ C) (p : K ⟶ simplicialOvercategory q) :
-    (simplicialUndercategoryOvercategoryIso q p).hom ≫
-        simplicialOvercategoryProjection (overcategoryDiagramTranspose q p) =
-      simplicialUndercategoryPostcomp p (simplicialOvercategoryProjection q) :=
-  simplicialUndercategoryOvercategoryIso_hom_projection q p
 
 end
 

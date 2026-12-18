@@ -105,15 +105,6 @@ example (X : ReplacementTotal R base I) :
     ((replacementShiftUnit R η base I).app X).right.hom = η.app X.right.obj :=
   rfl
 
--- The statements.
-example (h : ∀ g : ReplacementCodes R base,
-      IsWeaklyContractible (nerve (CostructuredArrow I g.obj.left))) :
-    simplicialGeometricWeakEquivalences (nerveMap (replacementFunctor R base I code e)) :=
-  simplicialGeometricWeakEquivalences_nerveMap_replacementFunctor R η base I code e h
-
-example : simplicialGeometricWeakEquivalences (nerveMap (replacementTotalProj R base I)) :=
-  simplicialGeometricWeakEquivalences_nerveMap_replacementTotalProj R η base I code e
-
 end Generic
 
 section Necklace
@@ -175,10 +166,6 @@ example (x : CategoryOfSimplices (rightMappingSpace s t)) :
       (0, Sum.inr ⟨x.dim, rightMappingSimplexHom x.simplex⟩) :=
   rfl
 
-example {x y : ShapedOver real (DoublyPointedSSet.mk S s t)} (f : x ⟶ y) :
-    ((necklaceReplacement real S s t).map f).hom = (innerReplacement S s t).map f.hom :=
-  necklaceReplacement_map_hom real S s t f
-
 example (X : NecklaceRightMapping real S s t) :
     ((necklaceReplacementSquare real S s t).app X).hom =
       (innerReplacement S s t).map (Over.homMk
@@ -188,29 +175,15 @@ example (X : NecklaceRightMapping real S s t) :
         (NecklaceRightMapping.fiberObj real S s t X).arrow rfl) :=
   rfl
 
--- Proposition 6.9 and its form with U4's corollary. These only check that the statements
--- elaborate for a generic family. `hU4` is false for the edge `Δ[1]` and for the intervals
--- `Iⁿ` as shapes: `Λ²₁` at `(0, 2)` has a point as coherent hom but no edge from `0` to `2`.
-example [S.Quasicategory]
-    (hreal : ∀ a, IsCategoricalInterval (real a).toSSet (real a).src (real a).tgt)
-    (hNec : ∀ X : DoublyPointedSSet.{u}, X.toSSet.Quasicategory →
-      IsCategoricalInterval X.toSSet X.src X.tgt →
-        IsWeaklyContractible (nerve (ShapedOver real X)))
-    (hfib : ∀ n : ℕ, IsWeaklyContractible (nerve (ShapedOver real (rightMappingInterval.{u} n)))) :
-    simplicialGeometricWeakEquivalences (nerveMap (necklaceRightForget real S s t)) :=
-  simplicialGeometricWeakEquivalences_nerveMap_necklaceRightForget real S s t hreal hNec hfib
-
-example [S.Quasicategory]
-    (hreal : ∀ a, IsCategoricalInterval (real a).toSSet (real a).src (real a).tgt)
-    (hU4 : ∀ X : DoublyPointedSSet.{u}, IsWeaklyContractible
-      (realizedHom coherentRealization coherentRealizationObjectsIso X.src X.tgt) →
-        IsWeaklyContractible (nerve (ShapedOver real X))) :
-    simplicialGeometricWeakEquivalences (nerveMap (necklaceRightForget real S s t)) :=
-  simplicialGeometricWeakEquivalences_nerveMap_necklaceRightForget_of_realizedHom real S s t
-    hreal hU4
-
 end Necklace
 
 end
 
 end NecklaceReplacementImportTests
+
+example : List Lean.Name := [
+  ``HigherToposTheory.simplicialGeometricWeakEquivalences_nerveMap_replacementFunctor,
+  ``HigherToposTheory.simplicialGeometricWeakEquivalences_nerveMap_replacementTotalProj,
+  ``HigherToposTheory.necklaceReplacement_map_hom,
+  ``HigherToposTheory.simplicialGeometricWeakEquivalences_nerveMap_necklaceRightForget,
+  ``HigherToposTheory.simplicialGeometricWeakEquivalences_nerveMap_necklaceRightForget_of_realizedHom]

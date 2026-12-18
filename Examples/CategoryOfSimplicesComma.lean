@@ -95,14 +95,6 @@ section Naturality
 
 variable {K L : SSet.{u}} (f : K ⟶ L)
 
-example : CategoryOfSimplices.toComma K ⋙ CostructuredArrow.map f =
-    CategoryOfSimplices.map f ⋙ CategoryOfSimplices.toComma L :=
-  CategoryOfSimplices.toComma_comp_costructuredArrowMap f
-
-example : CategoryOfSimplices.fromComma K ⋙ CategoryOfSimplices.map f =
-    CostructuredArrow.map f ⋙ CategoryOfSimplices.fromComma L :=
-  CategoryOfSimplices.fromComma_comp_map f
-
 -- For the inclusion of the face `d⁰ : Δ[1] ⟶ Δ[2]`, the comparisons commute with postcomposition.
 example : CategoryOfSimplices.toComma (Δ[1] : SSet.{u}) ⋙
     CostructuredArrow.map (stdSimplex.map (SimplexCategory.δ (0 : Fin 3))) =
@@ -147,12 +139,6 @@ example : (monomorphisms SSet.{u}).rlp (terminal.from (Δ[0] : SSet.{u})) :=
   have : (Δ[0] : SSet.{u}).KanComplex := LeanFormalizations.Quasicategories.kanComplex_standardPoint
   rlp_monomorphisms_terminal_from_of_isWeaklyContractible _ (isWeaklyContractible_stdSimplex _)
 
--- The two nerves are weakly contractible together.
-example (K : SSet.{u}) :
-    IsWeaklyContractible (nerve (CategoryOfSimplices.SmallComma K)) ↔
-      IsWeaklyContractible (nerve (CategoryOfSimplices K)) :=
-  CategoryOfSimplices.isWeaklyContractible_nerve_smallComma_iff K
-
 /-! ### Right mapping spaces of quasicategories -/
 
 section RightMapping
@@ -161,12 +147,6 @@ variable {X : SSet.{u}} [X.Quasicategory] (s t : X _⦋0⦌)
   (h : IsWeaklyContractible (rightMappingSpace s t))
 
 include h
-
-example : IsWeaklyContractible (nerve (CategoryOfSimplices (rightMappingSpace s t))) :=
-  isWeaklyContractible_nerve_categoryOfSimplices_rightMappingSpace s t h
-
-example : IsWeaklyContractible (nerve (CategoryOfSimplices.SmallComma (rightMappingSpace s t))) :=
-  CategoryOfSimplices.isWeaklyContractible_nerve_smallComma_rightMappingSpace s t h
 
 end RightMapping
 

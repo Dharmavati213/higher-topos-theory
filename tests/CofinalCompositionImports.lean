@@ -13,13 +13,6 @@ universe u
 
 namespace CofinalCompositionImportTests
 
--- Proposition 4.1.1.3(2): composition and one-sided cancellation, with the
--- shared theorem as the underlying statement.
-example {K K' K'' : SSet.{u}} {f : K ⟶ K'} (hf : HigherToposTheory.IsCofinal f)
-    (g : K' ⟶ K'') :
-    HigherToposTheory.IsCofinal (f ≫ g) ↔ HigherToposTheory.IsCofinal g :=
-  isCofinal_comp_iff hf g
-
 example {K K' K'' : SSet.{u}} {f : K ⟶ K'} (hf : HigherToposTheory.IsCofinal f)
     (g : K' ⟶ K'') :
     LeanFormalizations.Quasicategories.IsRightCofinal (f ≫ g) ↔
@@ -27,9 +20,8 @@ example {K K' K'' : SSet.{u}} {f : K ⟶ K'} (hf : HigherToposTheory.IsCofinal f
   rw [← isCofinal_iff_isRightCofinal, ← isCofinal_iff_isRightCofinal]
   exact isCofinal_comp_iff hf g
 
--- Corollary 4.1.1.13 for an arbitrary factor K.
-example {S S' : SSet.{u}} (p : S ⟶ S') (hp : HigherToposTheory.IsCofinal p) (K : SSet.{u}) :
-    HigherToposTheory.IsCofinal (K ◁ p) :=
-  hp.whiskerLeft K
-
 end CofinalCompositionImportTests
+
+example : List Lean.Name := [
+  ``HigherToposTheory.isCofinal_comp_iff,
+  ``HigherToposTheory.IsCofinal.whiskerLeft]

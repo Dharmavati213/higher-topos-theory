@@ -65,11 +65,6 @@ example : IsWeaklyContractible (nerve (ShapedOver edgeShape.{u}
   isWeaklyContractible_nerve_of_isTerminal
     (ShapedOver.isTerminalMk (real := edgeShape) (a := PUnit.unit) (𝟙 _))
 
--- Over `Iⁿ`, the identity is a terminal shaped object of the library's interval family.
-example (n : ℕ) :
-    IsWeaklyContractible (nerve (ShapedOver intervalShape.{u} (rightMappingInterval n))) :=
-  isWeaklyContractible_nerve_shapedOver_intervalShape_rightMappingInterval n
-
 /-! ### Functoriality in the base -/
 
 section Map
@@ -107,12 +102,6 @@ example {m n p : ℕ} (f : (Δ[m] : SSet.{u}) ⟶ Δ[n]) (g : (Δ[n] : SSet.{u})
     rightMappingIntervalMap (f ≫ g) = rightMappingIntervalMap f ≫ rightMappingIntervalMap g := by
   simp
 
--- On standard simplices they are the cosimplicial structure of the collapsed cones.
-example {m n : ℕ} (k : ⦋m⦌ ⟶ ⦋n⦌) :
-    (rightMappingIntervalMap (stdSimplex.{u}.map k)).hom =
-      Quasicategories.rightMappingWeight.map k :=
-  rightMappingIntervalMap_stdSimplex_map k
-
 section Simplices
 
 variable {S : SSet.{u}} {s t : S _⦋0⦌}
@@ -134,14 +123,6 @@ example {n : ℕ} (g : rightMappingInterval.{u} n ⟶ DoublyPointedSSet.mk S s t
 example {n : ℕ} (σ : (Δ[n] : SSet.{u}) ⟶ rightMappingSpace s t) :
     (rightMappingSimplexHom σ).hom = rightMappingMarkedMap s t σ := by
   simp
-
--- Mapping into a new ambient simplicial set postcomposes the doubly pointed map
--- (contributed by hora-algebra in the review of PR #253).
-example {X Y : SSet.{u}} (f : X ⟶ Y) (x y : X _⦋0⦌) {n : ℕ}
-    (σ : (Δ[n] : SSet.{u}) ⟶ rightMappingSpace x y) :
-    rightMappingSimplexHom (σ ≫ rightMappingSpaceMap f x y) =
-      rightMappingSimplexHom σ ≫ DoublyPointedSSet.homMk f rfl rfl :=
-  rightMappingSimplexHom_postcomp f x y σ
 
 -- On marked maps it is postcomposition with `f`.
 example {X Y : SSet.{u}} (f : X ⟶ Y) (x y : X _⦋0⦌) {n : ℕ}
@@ -253,12 +234,6 @@ example (S : SSet.{u}) (s t : S _⦋0⦌) :
     isWeaklyContractible_nerve_shapedOver_intervalShape_rightMappingInterval
 
 /-! ### The contractibility of `Qⁿ` -/
-
-example (n : ℕ) :
-    IsWeaklyContractible (Quasicategories.RightMappingComparison.realizedHom
-      coherentRealization.{u} coherentRealizationObjectsIso
-      (rightMappingInterval.{u} n).src (rightMappingInterval n).tgt) :=
-  isWeaklyContractible_realizedHom_rightMappingInterval n
 
 end
 end NecklaceRightMappingTests

@@ -22,37 +22,12 @@ noncomputable section
 
 /-! (a) Simplicial categories whose hom objects are Kan complexes. -/
 
-example (C : SmallSimplicialCategory.{u}) [∀ a b : C, (a ⟶[SSet.{u}] b).KanComplex] (X Y : C) :
-    simplicialGeometricWeakEquivalences ((coherentRealizationAdjunction.counit.app C).map
-      (vertex coherentRealization coherentRealizationObjectsIso
-        ((coherentNerveVertexEquiv C).symm X))
-      (vertex coherentRealization coherentRealizationObjectsIso
-        ((coherentNerveVertexEquiv C).symm Y))) :=
-  coherentNerveCounit_geometricWeakEquivalence C X Y
-
-example (C : SmallSimplicialCategory.{u}) [∀ a b : C, (a ⟶[SSet.{u}] b).KanComplex] :
-    SimplicialFunctor.IsGeometricEquivalence (coherentRealizationAdjunction.counit.app C) :=
-  coherentNerveCounit_isGeometricEquivalence C
-
 example (C : SmallSimplicialCategory.{u}) [∀ a b : C, (a ⟶[SSet.{u}] b).KanComplex] (X : C) :
     (IsHFinal X ↔ SimplicialMap.IsHFinal ((coherentNerveVertexEquiv C).symm X)) ∧
       (IsHInitial X ↔ SimplicialMap.IsHInitial ((coherentNerveVertexEquiv C).symm X)) :=
   ⟨isHFinal_iff_isHFinal_coherentNerve C X, isHInitial_iff_isHInitial_coherentNerve C X⟩
 
 /-! (b) Topological categories. -/
-
-example (C : TopologicalCategory.{u, u}) (X Y : C) :
-    cgWeakEquivalences ((topologicalCoherentRealizationAdjunction.counit.app C).map
-      (vertex coherentRealization coherentRealizationObjectsIso
-        ((topologicalNerveVertexEquiv C).symm X))
-      (vertex coherentRealization coherentRealizationObjectsIso
-        ((topologicalNerveVertexEquiv C).symm Y))) :=
-  topologicalCoherentRealizationCounit_weakEquivalence C X Y
-
-example (C : TopologicalCategory.{u, u}) :
-    EnrichedEquivalence.IsEquivalence
-      (geometricHomotopyFunctor (topologicalCoherentRealizationAdjunction.counit.app C)) :=
-  topologicalCoherentRealizationCounit_isGeometricEquivalence C
 
 example (C : TopologicalCategory.{u, u}) (X : C) :
     (TopologicalCategory.IsHFinal X ↔

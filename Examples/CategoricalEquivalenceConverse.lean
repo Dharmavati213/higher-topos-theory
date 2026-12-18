@@ -49,16 +49,6 @@ example (h : ∀ {X Y : SSet.{u}} [Y.Quasicategory] {p : X ⟶ Y}, quasicategory
     IsofibrationKernel.{u} :=
   fun _ _ _ _ hp hes hff ↦ h hp hes hff
 
--- The plain form of Joyal's criterion, concluding a weak categorical equivalence, discharges the
--- premise.
-example (h : ∀ ⦃X Y : SSet.{u}⦄ [Y.Quasicategory] (p : X ⟶ Y), quasicategoryIsofibrations p →
-      (hoFunctor.map p).toFunctor.EssSurj →
-      (∀ x y : X _⦋0⦌, HasSimplicialHomotopyInverse
-        (LeanFormalizations.Quasicategories.rightMappingSpaceMap p x y)) →
-      categoricalEquivalences p) :
-    IsofibrationKernel.{u} :=
-  IsofibrationKernel.of_categoricalEquivalences h
-
 -- Conversely, the premise implies the plain form.
 example (hK : IsofibrationKernel.{u}) {X Y : SSet.{u}} [Y.Quasicategory] (p : X ⟶ Y)
     (hp : quasicategoryIsofibrations p) (hes : (hoFunctor.map p).toFunctor.EssSurj)

@@ -42,18 +42,7 @@ example (Z : MarkedSSet.{u}) (e : (Δ[1] : SSet.{u}) ⟶ Z.obj) (he : e ∈ Z.ma
 
 /-! ### Two-variable weak saturation -/
 
-example (T : MorphismProperty MarkedSSet.{u}) (g : Arrow MarkedSSet.{u}) :
-    IsWeaklySaturated.{u} (fun _ _ f ↦ T.llp (Arrow.mk f □ g).hom) :=
-  isWeaklySaturated_pushoutProduct_left T g
-
-example (T : MorphismProperty MarkedSSet.{u}) (f : Arrow MarkedSSet.{u}) :
-    IsWeaklySaturated.{u} (fun _ _ g ↦ T.llp (f □ Arrow.mk g).hom) :=
-  isWeaklySaturated_pushoutProduct_right T f
-
 /-! ### The cofibrations -/
-
-example : weakSaturation.{u} cofibrationGenerators.{u} = cofibrations :=
-  weakSaturation_cofibrationGenerators
 
 example : List Lean.Name := [``weakSaturation_flatBoundaryGenerators_flat_map]
 
@@ -64,22 +53,15 @@ example (K : SSet.{u}) : weakSaturation.{u} edgeMarkingGenerator.{u} (flatToShar
 
 /-! ### Proposition 3.1.2.3 -/
 
-example : weakSaturation.{u} markedAnodynePrismGenerators.{u} = markedAnodyne :=
-  weakSaturation_markedAnodynePrismGenerators
-
-example {A B C D : MarkedSSet.{u}} {f : A ⟶ B} (hf : markedAnodyne f) {g : C ⟶ D}
-    (hg : cofibrations g) : markedAnodyne.{u} (Arrow.mk f □ Arrow.mk g).hom :=
-  markedAnodyne_pushoutProduct hf hg
-
--- The cases for the generators of the cofibrations.
-example {A B : MarkedSSet.{u}} {f : A ⟶ B} (hf : markedAnodyne f) (m : ℕ) :
-    markedAnodyne.{u} (Arrow.mk f □ Arrow.mk (flat.map (SSet.boundary m).ι)).hom :=
-  markedAnodyne_pushoutProduct_flat_boundary hf m
-
-example {A B : MarkedSSet.{u}} {f : A ⟶ B} (hf : markedAnodyne f) :
-    markedAnodyne.{u} (Arrow.mk f □ Arrow.mk (flatToSharp.app Δ[1])).hom :=
-  markedAnodyne_pushoutProduct_flatToSharp hf
-
 end
 
 end MarkedPushoutProductsImportTests
+
+example : List Lean.Name := [
+  ``HigherToposTheory.MarkedSSet.isWeaklySaturated_pushoutProduct_left,
+  ``HigherToposTheory.MarkedSSet.isWeaklySaturated_pushoutProduct_right,
+  ``HigherToposTheory.MarkedSSet.weakSaturation_cofibrationGenerators,
+  ``HigherToposTheory.MarkedSSet.weakSaturation_markedAnodynePrismGenerators,
+  ``HigherToposTheory.MarkedSSet.markedAnodyne_pushoutProduct,
+  ``HigherToposTheory.MarkedSSet.markedAnodyne_pushoutProduct_flat_boundary,
+  ``HigherToposTheory.MarkedSSet.markedAnodyne_pushoutProduct_flatToSharp]

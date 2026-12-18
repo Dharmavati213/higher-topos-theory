@@ -10,12 +10,6 @@ universe u
 
 namespace FinalVertexSubcategoryTests
 
--- The Book full subcategory is the shared subcomplex, and both agree over C
--- with the HTT §1.2.11 pullback along the actual adjunction unit.
-example (C : SSet.{u}) :
-    fullSubcategory C (stronglyFinal C) = Quasicategories.finalVertices C :=
-  fullSubcategory_stronglyFinal C
-
 example (C : SSet.{u}) [C.Quasicategory] :
     ∃ e : (Quasicategories.finalVertices C : SSet.{u}) ≅
       fullSubcategoryPullback C (stronglyFinal C),

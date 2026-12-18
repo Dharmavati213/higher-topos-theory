@@ -70,47 +70,7 @@ example (T T' : NecklaceShape.{u}) {n : SimplexCategoryᵒᵖ}
             (wedgeInl_app_tgt T T').symm (wedgeInr_app_tgt T T')).app n q) :=
   rfl
 
-example {T₁ T₂ T₁' T₂' : NecklaceShape.{u}} (u : necklaceShape T₁ ⟶ necklaceShape T₂)
-    (v : necklaceShape T₁' ⟶ necklaceShape T₂') :
-    (realizedHomMap coherentRealization coherentRealizationVerticesIso u.hom u.map_src u.map_tgt ⊗ₘ
-        realizedHomMap coherentRealization coherentRealizationVerticesIso v.hom v.map_src
-          v.map_tgt) ≫ wedgeHomComp T₂ T₂' =
-      wedgeHomComp T₁ T₁' ≫ realizedHomMap coherentRealization coherentRealizationVerticesIso
-        (wedgeMap u v).hom (wedgeMap u v).map_src (wedgeMap u v).map_tgt :=
-  wedgeHomComp_naturality u v
-
 /-! ### Composition of necklace homs and the laws -/
-
-example {a b c : K _⦋0⦌} (x : ShapedOver necklaceShape ⟨K, a, b⟩)
-    (y : ShapedOver necklaceShape ⟨K, b, c⟩) :
-    (colimit.ι (necklaceHomDiagram K a b) x ⊗ₘ colimit.ι (necklaceHomDiagram K b c) y) ≫
-        necklaceHomComp K a b c =
-      necklaceWedgeHomComp x y ≫
-        colimit.ι (necklaceHomDiagram K a c) ((necklaceWedgeFunctor K a b c).obj (x, y)) :=
-  ι_tensorHom_ι_necklaceHomComp x y
-
-example {a b c : K _⦋0⦌} {Z : SSet.{u}} {φ ψ : necklaceHom K a b ⊗ necklaceHom K b c ⟶ Z}
-    (h : ∀ x y, (colimit.ι (necklaceHomDiagram K a b) x ⊗ₘ
-        colimit.ι (necklaceHomDiagram K b c) y) ≫ φ =
-      (colimit.ι (necklaceHomDiagram K a b) x ⊗ₘ colimit.ι (necklaceHomDiagram K b c) y) ≫ ψ) :
-    φ = ψ :=
-  necklaceHom_tensor_hom_ext h
-
-example (a b : K _⦋0⦌) :
-    (λ_ (necklaceHom K a b)).inv ≫ necklaceHomId K a ▷ necklaceHom K a b ≫
-      necklaceHomComp K a a b = 𝟙 _ :=
-  necklaceHom_id_comp a b
-
-example (a b : K _⦋0⦌) :
-    (ρ_ (necklaceHom K a b)).inv ≫ necklaceHom K a b ◁ necklaceHomId K b ≫
-      necklaceHomComp K a b b = 𝟙 _ :=
-  necklaceHom_comp_id a b
-
-example (a b c d : K _⦋0⦌) :
-    (α_ (necklaceHom K a b) (necklaceHom K b c) (necklaceHom K c d)).inv ≫
-        necklaceHomComp K a b c ▷ necklaceHom K c d ≫ necklaceHomComp K a c d =
-      necklaceHom K a b ◁ necklaceHomComp K b c d ≫ necklaceHomComp K a b d :=
-  necklaceHom_assoc a b c d
 
 /-! ### The simplicial category -/
 
@@ -131,11 +91,6 @@ example (a b c : necklaceHomCategory K) : eComp SSet.{u} a b c = necklaceHomComp
 
 /-! ### Functoriality -/
 
-example {K' : SSet.{u}} (φ : K ⟶ K') (a b : K _⦋0⦌) (x : ShapedOver necklaceShape ⟨K, a, b⟩) :
-    colimit.ι (necklaceHomDiagram K a b) x ≫ necklaceHomMap φ a b =
-      colimit.ι (necklaceHomDiagram K' _ _) ((necklacePushforward φ a b).obj x) :=
-  ι_necklaceHomMap φ x
-
 example {K' : SSet.{u}} (φ : K ⟶ K') :
     (necklaceHomCategoryMap φ).obj = φ.app (op ⦋0⦌) :=
   rfl
@@ -151,3 +106,12 @@ example {K' K'' : SSet.{u}} (φ : K ⟶ K') (ψ : K' ⟶ K'') :
 end
 
 end NecklaceHomCategoryImportTests
+
+example : List Lean.Name := [
+  ``HigherToposTheory.NecklaceShape.wedgeHomComp_naturality,
+  ``HigherToposTheory.ι_tensorHom_ι_necklaceHomComp,
+  ``HigherToposTheory.necklaceHom_tensor_hom_ext,
+  ``HigherToposTheory.necklaceHom_id_comp,
+  ``HigherToposTheory.necklaceHom_comp_id,
+  ``HigherToposTheory.necklaceHom_assoc,
+  ``HigherToposTheory.ι_necklaceHomMap]

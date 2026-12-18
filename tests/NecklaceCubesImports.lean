@@ -26,10 +26,6 @@ noncomputable section
 
 /-! ### Joint sets -/
 
-example (T : NecklaceShape.{u}) (S : JointSets T) (p : Fin (T.dim + 1))
-    (hp : IsNecklaceJoint T.beads p) : p ∈ S.carrier :=
-  S.joint_mem p hp
-
 example (T : NecklaceShape.{u}) (S S' : JointSets T) : S ≤ S' ↔ S.carrier ⊆ S'.carrier :=
   Iff.rfl
 
@@ -57,11 +53,6 @@ example (T : NecklaceShape.{u}) :
     necklaceThickening T ≅ coherentRealization.obj (necklace T) :=
   necklaceThickeningIso T
 
-example (T : NecklaceShape.{u}) (a : ULift.{u} (Fin (T.dim + 1))) :
-    (necklaceThickeningIso T).hom.obj (⟨a⟩ : NecklaceCubes.Vertex T) =
-      coherentRealizationObjectsIso.inv.app (necklace T) (necklaceVertex T.beads a.down) :=
-  NecklaceCubes.necklaceThickeningIso_hom_obj a
-
 example (T : NecklaceShape.{u}) (a b : Fin (T.dim + 1)) :
     realizedHom coherentRealization coherentRealizationObjectsIso (necklaceVertex T.beads a)
         (necklaceVertex T.beads b) ≅
@@ -73,37 +64,7 @@ example (T : NecklaceShape.{u}) :
         (necklaceShape T).tgt ≅ nerve (JointSets T) :=
   necklaceJointSetsIso T
 
--- Simplicial functors out of the necklace thickening are determined by the unit.
-example (T : NecklaceShape.{u}) {D : SmallSimplicialCategory.{u}}
-    {F G : necklaceThickening T ⟶ D}
-    (h : NecklaceCubes.necklaceUnit T ≫ simplicialNerveFunctor.map F =
-      NecklaceCubes.necklaceUnit T ≫ simplicialNerveFunctor.map G) : F = G :=
-  NecklaceCubes.necklaceThickening_hom_ext h
-
--- Every map from the necklace to a simplicial nerve descends.
-example (T : NecklaceShape.{u}) {D : SmallSimplicialCategory.{u}}
-    (θ : necklace T ⟶ simplicialNerveFunctor.obj D) :
-    NecklaceCubes.necklaceUnit T ≫ simplicialNerveFunctor.map (NecklaceCubes.descend θ) = θ :=
-  NecklaceCubes.necklaceUnit_comp_descend θ
-
 /-! ### Naturality -/
-
-example {T T' : NecklaceShape.{u}} (f : necklaceShape T ⟶ necklaceShape T') :
-    coherentRealization.map f.hom ≫ (necklaceThickeningIso T').inv =
-      (necklaceThickeningIso T).inv ≫ necklaceThickeningMap (NecklaceVertexMap.ofHom f) :=
-  necklaceThickeningIso_inv_naturality f
-
--- The endpoints of the map of coherent homs are determined by the map of necklaces.
-example {T T' : NecklaceShape.{u}} (f : necklaceShape T ⟶ necklaceShape T')
-    {a b : Fin (T.dim + 1)} {s t : Fin (T'.dim + 1)}
-    (hx : f.hom.app (op ⦋0⦌) (necklaceVertex T.beads a) = necklaceVertex T'.beads s)
-    (hy : f.hom.app (op ⦋0⦌) (necklaceVertex T.beads b) = necklaceVertex T'.beads t) :
-    realizedHomMap coherentRealization coherentRealizationObjectsIso f.hom hx hy ≫
-        (necklaceRealizedHomIso T' s t).hom =
-      (necklaceRealizedHomIso T a b).hom ≫
-        homMap (necklaceThickeningMap (NecklaceVertexMap.ofHom f))
-          (necklaceThickeningMap_ofHom_obj f hx) (necklaceThickeningMap_ofHom_obj f hy) :=
-  necklaceRealizedHomIso_naturality' f hx hy
 
 -- Taking images is functorial.
 example {T T' T'' : NecklaceShape.{u}} (φ : NecklaceVertexMap T T')
@@ -122,25 +83,19 @@ example {T T' T'' : NecklaceShape.{u}} (φ : NecklaceVertexMap T T')
       jointSetsMap (NecklaceVertexMap.id T) = OrderHom.id := by
   simp
 
-example {T T' : NecklaceShape.{u}} (f : necklaceShape T ⟶ necklaceShape T') :
-    realizedHomMap coherentRealization coherentRealizationObjectsIso f.hom f.map_src f.map_tgt ≫
-        (necklaceJointSetsIso T').hom =
-      (necklaceJointSetsIso T).hom ≫
-        nerveMap (jointSetsMap (NecklaceVertexMap.ofHom f)).monotone.functor :=
-  necklaceJointSetsIso_naturality f
-
 /-! ### Contractibility -/
-
-example (T : NecklaceShape.{u}) {a b : Fin (T.dim + 1)} (h : a ≤ b) :
-    IsWeaklyContractible (realizedHom coherentRealization coherentRealizationObjectsIso
-      (necklaceVertex.{u} T.beads a) (necklaceVertex.{u} T.beads b)) :=
-  isWeaklyContractible_realizedHom_necklace_of_le T h
-
-example (T : NecklaceShape.{u}) :
-    IsWeaklyContractible (realizedHom coherentRealization coherentRealizationObjectsIso
-      (necklaceShape T).src (necklaceShape T).tgt) :=
-  isWeaklyContractible_realizedHom_necklace T
 
 end
 
 end NecklaceCubesImportTests
+
+example : List Lean.Name := [
+  ``HigherToposTheory.JointSets.joint_mem,
+  ``HigherToposTheory.NecklaceCubes.necklaceThickeningIso_hom_obj,
+  ``HigherToposTheory.NecklaceCubes.necklaceThickening_hom_ext,
+  ``HigherToposTheory.NecklaceCubes.necklaceUnit_comp_descend,
+  ``HigherToposTheory.necklaceThickeningIso_inv_naturality,
+  ``HigherToposTheory.necklaceRealizedHomIso_naturality',
+  ``HigherToposTheory.necklaceJointSetsIso_naturality,
+  ``HigherToposTheory.isWeaklyContractible_realizedHom_necklace_of_le,
+  ``HigherToposTheory.isWeaklyContractible_realizedHom_necklace]

@@ -19,11 +19,6 @@ universe u v
 
 namespace RightExactHInitialImportTests
 
-example {A B : SSet.{u}} {κ : Cardinal.{v}} {F : A ⟶ B} (hF : IsKappaRightExact F κ)
-    {x : A _⦋0⦌} (hx : SimplicialMap.IsHInitial x) :
-    SimplicialMap.IsHInitial (F.app (op ⦋0⦌) x) :=
-  hF.isHInitial_image hx
-
 example {A B : SSet.{u}} {F : A ⟶ B} (hF : IsRightExact F) {x : A _⦋0⦌}
     (hx : SimplicialMap.IsHInitial x) : SimplicialMap.IsHInitial (F.app (op ⦋0⦌) x) :=
   hF.isHInitial_image hx
@@ -34,3 +29,6 @@ end RightExactHInitialImportTests
 perform. -/
 example : List Lean.Name := [
   ``IsKappaRightExact.isHInitial_image]
+
+example : List Lean.Name := [
+  ``HigherToposTheory.IsKappaRightExact.isHInitial_image]

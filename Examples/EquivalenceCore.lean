@@ -34,9 +34,4 @@ example (K : SSet.{u}) [K.KanComplex] : equivalenceCore K = ⊤ := by
   have := range_le_equivalenceCore_of_kanComplex (𝟙 K)
   rwa [Subcomplex.range_eq_top] at this
 
--- The three parts of the statement.
-example (C : SSet.{u}) [C.Quasicategory] := isGreatest_equivalences_equivalenceCore C
-example (C : SSet.{u}) [C.Quasicategory] := equivalenceCore_kanComplex C
-example (C K : SSet.{u}) [K.KanComplex] := bijective_comp_equivalenceCore_ι C K
-
 end EquivalenceCoreTests

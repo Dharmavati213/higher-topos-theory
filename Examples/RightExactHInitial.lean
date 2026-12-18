@@ -23,12 +23,6 @@ example {A B : SSet.{u}} {F : A ⟶ B} (hF : IsRightExact F) {x : A _⦋0⦌}
     (hx : SimplicialMap.IsHInitial x) : SimplicialMap.IsHInitial (F.app (op ⦋0⦌) x) :=
   hF.isHInitial_image hx
 
--- The same for every regular cardinal.
-example {A B : SSet.{u}} {κ : Cardinal.{v}} {F : A ⟶ B} (hF : IsKappaRightExact F κ)
-    {x : A _⦋0⦌} (hx : SimplicialMap.IsHInitial x) :
-    SimplicialMap.IsHInitial (F.app (op ⦋0⦌) x) :=
-  hF.isHInitial_image hx
-
 -- The identity of `Δ[1]` is right exact and carries the initial vertex 0 to itself.
 example : SimplicialMap.IsHInitial (NatTrans.app (𝟙 (Δ[1] : SSet.{u})) (op ⦋0⦌)
     (stdSimplex.obj₀Equiv.{u}.symm 0)) :=

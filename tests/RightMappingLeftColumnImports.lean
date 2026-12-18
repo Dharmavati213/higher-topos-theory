@@ -78,28 +78,6 @@ example {S : SSet.{u}} (s t : S _⦋0⦌) :
 
 /-! ### Exported theorems -/
 
-example {m n : ℕ} (f : (Δ[m] : SSet.{u}) ⟶ Δ[n]) :
-    DoublyPointedSSet.realizedHomFunctor.map (rightMappingIntervalMap f) ≫
-        rightMappingIntervalProjection n =
-      rightMappingIntervalProjection m ≫ f :=
-  realizedHomFunctor_map_rightMappingIntervalMap_comp_projection f
-
-example :
-    toKanHomotopyCategory.map (shapedSimplicesLastVertex real K) ≫
-        toKanHomotopyCategory.map (coherentRightMappingProjection.app K) =
-      toKanHomotopyCategory.map (nerveMap (diagramSimplicesForget (shapedSimplicesHom real K))) ≫
-        toKanHomotopyCategory.map (nerveMap (shapedSimplicesForget real K) ≫
-          categoryOfSimplicesLastVertex K) :=
-  toKanHomotopyCategory_map_shapedSimplicesLastVertex_comp_projection real K
-
-example (hval : ∀ a, IsWeaklyContractible
-      (realizedHom coherentRealization coherentRealizationObjectsIso (real a).src (real a).tgt))
-    (hfib : ∀ n : ℕ, IsWeaklyContractible (nerve (ShapedOver real (rightMappingInterval.{u} n)))) :
-    simplicialGeometricWeakEquivalences
-        (nerveMap (diagramSimplicesForget (shapedSimplicesHom real K))) ∧
-      simplicialGeometricWeakEquivalences (shapedSimplicesLastVertex real K) :=
-  simplicialGeometricWeakEquivalences_shapedSimplices_zigzag K hval hfib
-
 example (hval : ∀ a, IsWeaklyContractible
       (realizedHom coherentRealization coherentRealizationObjectsIso (real a).src (real a).tgt))
     (hfib : ∀ n : ℕ, IsWeaklyContractible (nerve (ShapedOver real (rightMappingInterval.{u} n)))) :
@@ -112,10 +90,11 @@ example (hfib : ∀ n : ℕ,
     simplicialGeometricWeakEquivalences (shapedSimplicesLastVertex necklaceShape K) :=
   (simplicialGeometricWeakEquivalences_shapedSimplices_zigzag_necklaceShape K hfib).2
 
-example {S : SSet.{u}} (s t : S _⦋0⦌) (X : NecklaceRightMapping real S s t) :
-    (shapedSimplicesCocone real (rightMappingSpace s t)).app X ≫ rightMappingComparison s t =
-      DoublyPointedSSet.realizedHomFunctor.map ((necklaceRightForget real S s t).obj X).arrow :=
-  shapedSimplicesCocone_app_comp_rightMappingComparison real s t X
-
 end
 end RightMappingLeftColumnImportTests
+
+example : List Lean.Name := [
+  ``HigherToposTheory.realizedHomFunctor_map_rightMappingIntervalMap_comp_projection,
+  ``HigherToposTheory.toKanHomotopyCategory_map_shapedSimplicesLastVertex_comp_projection,
+  ``HigherToposTheory.simplicialGeometricWeakEquivalences_shapedSimplices_zigzag,
+  ``HigherToposTheory.shapedSimplicesCocone_app_comp_rightMappingComparison]

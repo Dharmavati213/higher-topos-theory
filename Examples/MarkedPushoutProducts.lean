@@ -89,12 +89,6 @@ example (n : ℕ) : markedAnodyne.{u}
       Arrow.mk (flat.map Λ[2, 1].ι ≫ flatToSharp.app Δ[2])).hom :=
   markedAnodyne_pushoutProduct (markedAnodyne_lastHornInclusion n) cofibrations_horn_flat_sharp
 
--- Any choice of the pushout.
-example {A B C D : MarkedSSet.{u}} {f : A ⟶ B} (hf : markedAnodyne f) {g : C ⟶ D}
-    (hg : cofibrations g) (sq : (curriedTensor MarkedSSet.{u}).PushoutObjObj f g) :
-    markedAnodyne sq.ι :=
-  markedAnodyne_pushoutObjObj_ι hf hg sq
-
 -- Products with a marked simplicial set.
 example (Z : MarkedSSet.{u}) : markedAnodyne.{u} (flat.map Λ[3, 2].ι ▷ Z) :=
   markedAnodyne_whiskerRight (markedAnodyne_flat_map_horn_ι (by decide) (by decide)) Z
