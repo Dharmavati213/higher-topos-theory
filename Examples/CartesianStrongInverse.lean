@@ -1,6 +1,7 @@
 module
 
 import HigherToposTheory.Chapter3.CartesianStrongInverse
+import HigherToposTheory.Chapter3.CartesianEquivalenceClosure
 import HigherToposTheory.Chapter3.MarkedCartesianMaps
 import LeanFormalizations.Quasicategories.CoherentCylinder
 
@@ -116,5 +117,15 @@ example : f ≫ r ≠ 𝟙 A := by
   exact Bool.false_ne_true hv
 
 end
+
+-- Cancel the marked projection from the section's composite over the interval.
+example : IsCartesianEquivalence r := by
+  let W := cartesianEquivalences base
+  have hProjection : W f :=
+    (isCartesianEquivalence_iff_exists_strongInverse projection_cartesian identity_cartesian f).2
+      ⟨r, strong_left, strong_right⟩
+  have hComp : r ≫ f = 𝟙 B := Over.OverMorphism.ext (hom_ext (lift_fst _ _))
+  have hComposite : W (r ≫ f) := hComp.symm ▸ W.id_mem B
+  exact W.of_postcomp r f hProjection hComposite
 
 end CartesianStrongInverseExamples
