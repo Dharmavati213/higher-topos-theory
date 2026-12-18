@@ -325,6 +325,16 @@ example : List Lean.Name := [
   ``HigherToposTheory.trivialKanFibrations_simplicialOvercategoryProjection_iff_rightMappingSpace,
   ``HigherToposTheory.isFinal_iff_trivialKanFibrations_simplicialOvercategoryProjection]
 
+-- RealizedWhitehead
+example : List Lean.Name := [
+  ``singularAdjointHomotopy,
+  ``realizationAdjointHomotopy,
+  ``homotopic_iff_singularAdjoint,
+  ``realizedHomotopic_postcomp_surjective,
+  ``realizedHomotopic_postcomp_injective,
+  ``realizedWhitehead_toFun,
+  ``realizedSingularCounitHomotopyEquiv_toFun]
+
 -- TopologicalEquivalenceCriterion
 example : List Lean.Name := [
   ``HigherToposTheory.TopologicalCategory.isGeometricEquivalence_iff,

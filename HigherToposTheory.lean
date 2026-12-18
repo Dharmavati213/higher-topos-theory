@@ -105,6 +105,7 @@ public import HigherToposTheory.Chapter1.SingularEvaluationCounitBasepoints
 public import HigherToposTheory.Chapter1.LabeledResolutionApproximation
 public import HigherToposTheory.Chapter1.SingularEvaluationComparison
 public import HigherToposTheory.Chapter1.SingularWeakEquivalences
+public import HigherToposTheory.Chapter1.RealizedWhitehead
 public import HigherToposTheory.Chapter1.RealizationCompactlyGenerated
 public import HigherToposTheory.Chapter1.CGGeometricRealization
 public import HigherToposTheory.Chapter1.GeometricHomotopyComparison
