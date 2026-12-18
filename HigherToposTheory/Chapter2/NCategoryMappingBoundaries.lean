@@ -1,3 +1,13 @@
+/-
+The positive-dimensional boundary construction adapts the Book's
+`rlp_monomorphisms_sharedRightMappingSpaceMap` in
+`Chapter2/CategoricalEquivalenceComparison.lean`. That proof in turn adapts
+`rightFibrations_rightMappingSpaceMap` in
+`LeanFormalizations/Quasicategories/RightMappingSpaceFibrations.lean`,
+revision 8ee304188d38b22d3972836a7a7f75c9c4a04c41.
+Copyright (c) 2026 The lean-formalizations contributors.
+Used under Apache-2.0, see LICENSES/lean-formalizations-Apache-2.0.txt.
+-/
 module
 
 public import HigherToposTheory.Chapter2.NCategories
@@ -12,9 +22,6 @@ In the forward direction of HTT Proposition 2.3.4.18, Lurie uses that an
 `m ≥ n` (April 2017 edition, printed pp. 112–113). The extra simplex vertex
 is the target, and the opposite face is constant at the source. We also
 show that any such boundary extends when `m > n`.
-
-The positive-dimensional argument uses the joined-boundary decomposition
-used for boundary lifts in `Chapter2/CategoricalEquivalenceComparison.lean`.
 -/
 
 public section
