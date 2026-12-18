@@ -117,6 +117,13 @@ example : IsCartesianEquivalence f ∧
   have h := criterion.2 ⟨r, strong_left, strong_right⟩
   exact ⟨h, criterion.1 h⟩
 
+-- The section followed by the projection has a strong left homotopy.
+-- Applying the composition argument gives the nonstrict homotopy on the total space.
+example : StronglyHomotopic (f ≫ r) (𝟙 A) := by
+  let : (flatMapOver A A : SSet.{0}).Quasicategory :=
+    quasicategory_flatMapOver_natural A projection_cartesian
+  exact stronglyHomotopic_right_of_successive_leftInverses strong_right strong_left
+
 -- The chosen section gives a genuinely homotopic composite in the source fiber.
 example : f ≫ r ≠ 𝟙 A := by
   intro h
