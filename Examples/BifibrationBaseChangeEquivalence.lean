@@ -2,6 +2,7 @@ module
 
 import HigherToposTheory.Chapter2.BifibrationBaseChangeEquivalence
 import HigherToposTheory.Chapter2.LocallyCartesianFibrations
+import HigherToposTheory.Chapter2.MinimalInnerFibrations
 import HigherToposTheory.Chapter4.RightMappingComparisonConsequences
 import LeanFormalizations.Quasicategories.CoherentCylinder
 
@@ -65,3 +66,30 @@ example : SimplicialMap.IsCategoricalEquivalence (pullback.fst projection change
   simp only [SSet.yonedaEquiv_const] at hEndpoints
   exact Bool.false_ne_true (congrArg (fun x : coherentIso.{0} _⦋0⦌ ↦
     WalkingIso.equivBool (x.obj 0)) hEndpoints)
+
+-- Both base maps are categorical equivalences omitting a vertex. The
+-- bifibration is a product projection with the walking isomorphism as fiber.
+example : ¬ IsIso coherentIso.sourceInclusion.{0} ∧
+    SimplicialMap.IsCategoricalEquivalence
+      (pullback.fst (fst (coherentIso.{0} ⊗ coherentIso.{0}) coherentIso.{0})
+        (coherentIso.sourceInclusion.{0} ⊗ₘ coherentIso.sourceInclusion.{0})) := by
+  let : coherentIso.{0}.Quasicategory := inferInstanceAs (Quasicategory (nerve WalkingIso))
+  let : (Δ[0] : SSet.{0}).KanComplex := kanComplex_standardPoint
+  let B := coherentIso.{0} ⊗ coherentIso.{0}
+  let p := fst B coherentIso.{0}
+  have hLift := coherentIso.rlp_cylinder_fst B
+  have hp : IsBifibration p := by
+    refine ⟨⟨fun _ _ i hi ↦ hLift i (innerHornInclusions_le_monomorphisms i hi)⟩,
+      fun n a b sq _ ↦ ?_, fun n a b sq _ ↦ ?_⟩
+    · have := hLift (horn (n + 1) 0).ι (monomorphisms.infer_property _)
+      infer_instance
+    · have := hLift (horn (n + 1) (Fin.last (n + 1))).ι (monomorphisms.infer_property _)
+      infer_instance
+  have hEq : SimplicialMap.IsCategoricalEquivalence coherentIso.sourceInclusion.{0} :=
+    .of_categoricalEquivalences _ coherentIso.categoricalEquivalence_sourceInclusion
+  refine ⟨fun hIso ↦ ?_, hp.isCategoricalEquivalence_pullback_fst hEq hEq⟩
+  let := hIso
+  have hSurj := (isIso_iff_bijective (coherentIso.sourceInclusion.{0}.app (op ⦋0⦌))).1 inferInstance
+  obtain ⟨v, hv⟩ := hSurj.surjective coherentIso.x₁
+  rw [coherentIso.sourceInclusion_eq_const] at hv
+  exact coherentIso_x₀_ne_x₁ hv
