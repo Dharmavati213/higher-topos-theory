@@ -2,6 +2,7 @@ module
 
 public import HigherToposTheory.Chapter2.UndercategoryFiberHomotopy
 public import LeanFormalizations.Quasicategories.MappingSpacesKan
+public import LeanFormalizations.Quasicategories.MappingSpaceTransport
 
 /-!
 # Point undercategory fibers and left mapping spaces
@@ -13,8 +14,9 @@ and transports homotopy invertibility in both directions.
 
 We use Keima Akasaka's [pinned shared left mapping space](https://github.com/higher-category-formalization/lean-formalizations/blob/ba4c83f032682e94d5f26aae3cd195a5cb1fcdc8/LeanFormalizations/Quasicategories/RepresentableColimitCocones.lean)
 and its [Kan theorem](https://github.com/higher-category-formalization/lean-formalizations/blob/ba4c83f032682e94d5f26aae3cd195a5cb1fcdc8/LeanFormalizations/Quasicategories/MappingSpacesKan.lean).
-The comparison with the coherent mapping objects in Definition 1.2.10.1
-is a separate step.
+The induced map agrees with the shared map by postcomposition of the
+representing join maps. The full-faithfulness test uses this equality in
+`HigherToposTheory.Chapter2.LeftMappingSpaceFullFaithfulness`.
 -/
 
 public section
@@ -28,7 +30,8 @@ namespace HigherToposTheory
 
 noncomputable section
 
-open LeanFormalizations.Quasicategories (leftMappingSpace)
+open LeanFormalizations.Quasicategories (leftMappingSpace leftMappingSpaceMap leftMappingSpaceHomEquiv
+  leftMappingSpaceMap_homEquiv leftMappingSpaceHomEquiv_standard_val)
 
 /-- The strict cocone fiber of a single vertex is the shared left mapping space. -/
 def simplicialUndercategoryPointFiberIsoLeftMappingSpace {C : SSet.{u}} (a x : C _⦋0⦌) :
@@ -42,6 +45,25 @@ def leftMappingSpacePostcomp {C D : SSet.{u}} (q : C ⟶ D) (a x : C _⦋0⦌) :
     leftMappingSpace a x ⟶ leftMappingSpace (q.app (op ⦋0⦌) a) (q.app (op ⦋0⦌) x) :=
   sharedUndercategoryFiberPostcompTo (SSet.const (X := Δ[0]) a) q (SSet.const x)
     (SSet.const_comp a q) (SSet.const_comp x q)
+
+/-- The strict-fiber comparison is the shared map induced on the actual left mapping spaces. -/
+theorem leftMappingSpacePostcomp_eq_leftMappingSpaceMap {C D : SSet.{u}}
+    (q : C ⟶ D) (a x : C _⦋0⦌) :
+    leftMappingSpacePostcomp q a x = leftMappingSpaceMap q a x := by
+  apply SSet.hom_ext
+  rintro ⟨⟨n⟩⟩
+  apply ConcreteCategory.hom_ext
+  intro z
+  let g : (Δ[n] : SSet.{u}) ⟶ leftMappingSpace a x := SSet.yonedaEquiv.symm z
+  have h : g ≫ leftMappingSpacePostcomp q a x = g ≫ leftMappingSpaceMap q a x := by
+    apply (leftMappingSpaceHomEquiv Δ[n] _ _).injective
+    apply Subtype.ext
+    rw [leftMappingSpaceMap_homEquiv, leftMappingSpaceHomEquiv_standard_val,
+      leftMappingSpaceHomEquiv_standard_val]
+    exact sharedUndercategoryFiberPostcompTo_joinMap (SSet.const a) q (SSet.const x)
+      (SSet.const_comp a q) (SSet.const_comp x q) g
+  simpa only [g, SSet.yonedaEquiv_comp, Equiv.apply_symm_apply] using
+    congrArg SSet.yonedaEquiv h
 
 /-- The point-fiber comparison commutes with the induced ambient maps. -/
 theorem simplicialUndercategoryPointFiberIsoLeftMappingSpace_postcomp {C D : SSet.{u}}
