@@ -31,6 +31,7 @@ namespace HigherToposTheory
 noncomputable section
 
 /-- The actual coherent boundary inclusion, with target expressed as an ordinal thickening. -/
+@[expose]
 def coherentBoundaryToThickening (m : ℕ) :
     coherentRealization.obj (∂Δ[m + 1] : SSet.{u}) ⟶ cosimplicialThickening.obj ⦋m + 1⦌ :=
   coherentRealization.map (boundary (m + 1)).ι ≫
