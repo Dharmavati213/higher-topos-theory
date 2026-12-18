@@ -53,8 +53,8 @@ source proof.
   a Cartesian fibration (Proposition 2.4.2.8). Proposition 2.4.1.7 for `σ` and the image of `σ`
   in the homotopy category of `S` conclude.
 
-Remark 2.4.7.3, the duality `p ↦ pᵒᵖ : Xᵒᵖ ⟶ Tᵒᵖ × Sᵒᵖ`, is not formalized. Propositions 2.4.7.6
-and 2.4.7.7 need HTT Corollaries 2.4.4.4 and 2.4.4.5, which are not formalized.
+The duality of Remark 2.4.7.3 is proved in `HigherToposTheory.Chapter2.BifibrationOpposite`.
+Propositions 2.4.7.6 and 2.4.7.7 use the categorical equivalence results in §2.4.4.
 -/
 
 @[expose] public section

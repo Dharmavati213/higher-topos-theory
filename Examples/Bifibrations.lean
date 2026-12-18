@@ -1,4 +1,5 @@
 import HigherToposTheory.Chapter2.Bifibrations
+import HigherToposTheory.Chapter2.BifibrationOpposite
 
 /-! HTT Definition 2.4.7.2, Remark 2.4.7.4 and Lemma 2.4.7.5 on concrete witnesses.
 
@@ -146,6 +147,63 @@ theorem not_isBifibration_vertexZero : ¬ IsBifibration vertexZero.{u} := by
     simpa only [← Category.assoc, h₂, Category.id_comp, Category.comp_id] using this
   have h₄ := congrArg (fun v : (Δ[0] : SSet.{u}) ⟶ Δ[1] ↦ yonedaEquiv v 0) h₃
   exact absurd h₄ (by decide)
+
+/-! ### Opposite orientation -/
+
+private abbrev reversedEdge : (Δ[1] : SSet.{0}) ⟶ (Δ[0] : SSet.{0}).op ⊗ (Δ[1] : SSet.{0}).op :=
+  (stdSimplex.opIso ⦋1⦌).inv ≫ bifibrationOp edgeOneZero
+
+private theorem reversedEdge_snd :
+    reversedEdge ≫ snd _ _ = (stdSimplex.opIso ⦋1⦌).inv := by
+  rw [reversedEdge, Category.assoc, bifibrationOp_snd, edgeOneZero, lift_fst]
+  change _ ≫ 𝟙 _ = _
+  exact Category.comp_id _
+
+private def pointOpTerminal : IsTerminal (Δ[0] : SSet.{0}).op :=
+  stdSimplex.isTerminalObj₀.ofIso (stdSimplex.opIso ⦋0⦌).symm
+
+private theorem reversedEdge_target :
+    (stdSimplex.opIso ⦋0⦌).inv ≫ bifibrationOp vertexZero =
+      stdSimplex.δ (0 : Fin 2) ≫ reversedEdge := by
+  have hVertex : (stdSimplex.opIso ⦋0⦌).inv ≫ SSet.opFunctor.map (stdSimplex.δ (1 : Fin 2)) =
+      stdSimplex.δ (0 : Fin 2) ≫ (stdSimplex.opIso ⦋1⦌).inv := by
+    apply SSet.yonedaEquiv.injective
+    rw [SSet.yonedaEquiv_comp, SSet.yonedaEquiv_comp]
+    apply SSet.opObjEquiv.injective
+    apply stdSimplex.ext
+    intro i
+    fin_cases i
+    rfl
+  apply CartesianMonoidalCategory.hom_ext
+  · exact pointOpTerminal.hom_ext _ _
+  · rw [Category.assoc, Category.assoc, reversedEdge_snd, bifibrationOp_snd, vertexZero, lift_fst]
+    exact hVertex
+
+example :
+    ¬ IsBifibration (bifibrationOp vertexZero.{0}) ∧
+      IsDegenerateEdge (reversedEdge ≫ fst _ _) ∧
+      ¬ ∃ e : (Δ[1] : SSet.{0}) ⟶ (Δ[0] : SSet.{0}).op,
+        e ≫ bifibrationOp vertexZero = reversedEdge := by
+  refine ⟨fun hp ↦ not_isBifibration_vertexZero ((isBifibration_iff_bifibrationOp _).2 hp),
+    isDegenerateEdge_of_isTerminal pointOpTerminal _, ?_⟩
+  rintro ⟨e, he⟩
+  have h : e ≫ bifibrationOp vertexZero ≫ snd _ _ ≫ (stdSimplex.opIso ⦋1⦌).hom = 𝟙 _ := by
+    rw [← Category.assoc e, he, ← Category.assoc, reversedEdge_snd, Iso.inv_hom_id]
+  have hFaces : stdSimplex.δ.{0} (0 : Fin 2) = stdSimplex.δ 1 := by
+    have hPoint : stdSimplex.δ (0 : Fin 2) ≫ e = stdSimplex.δ 1 ≫ e :=
+      pointOpTerminal.hom_ext _ _
+    have h' := congrArg (· ≫ bifibrationOp vertexZero ≫ snd _ _ ≫ (stdSimplex.opIso ⦋1⦌).hom) hPoint
+    simpa only [Category.assoc, h, Category.comp_id] using h'
+  exact (by decide : (1 : Fin 2) ≠ 0)
+    (congrArg (fun v : (Δ[0] : SSet.{0}) ⟶ Δ[1] ↦ SSet.yonedaEquiv v 0) hFaces)
+
+-- The missing edge is prescribed by the last outer horn, with its target fixed.
+example (hp : IsBifibration (bifibrationOp vertexZero.{0})) :
+    ∃ e : (Δ[1] : SSet.{0}) ⟶ (Δ[0] : SSet.{0}).op,
+      stdSimplex.δ (0 : Fin 2) ≫ e = (stdSimplex.opIso ⦋0⦌).inv ∧
+      e ≫ bifibrationOp vertexZero = reversedEdge :=
+  hp.exists_lift_of_target reversedEdge _ reversedEdge_target
+    (isDegenerateEdge_of_isTerminal pointOpTerminal _)
 
 end
 
