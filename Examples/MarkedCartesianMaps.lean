@@ -1,9 +1,10 @@
 module
 
 import HigherToposTheory.Chapter3.MarkedCartesianMaps
+import HigherToposTheory.Chapter3.StrongInverseStrictFibers
 import LeanFormalizations.Quasicategories.CoherentCylinder
 
-open CategoryTheory MonoidalCategory MorphismProperty SSet
+open CategoryTheory Limits MonoidalCategory MorphismProperty SSet
 open CartesianMonoidalCategory (fst lift snd)
 open HigherToposTheory HigherToposTheory.MarkedSSet
 open scoped Simplicial
@@ -50,5 +51,32 @@ example :
   change sourceEdge ≫ (β_ base walk).hom ≫ targetMap = _
   rw [CartesianMonoidalCategory.braiding_hom_snd]
   exact CartesianMonoidalCategory.lift_fst _ _
+
+private abbrev firstVertex : (Δ[0] : SSet.{0}) ⟶ base :=
+  stdSimplex.δ (1 : Fin 2) ≫ stdSimplex.δ (2 : Fin 3)
+
+-- On the fiber over vertex zero, the strict comparison exchanges the original
+-- product coordinates and keeps the vertex coordinate.
+example :
+    let i := naturalOverIso sourceCartesian targetCartesian exchange
+    let m := baseChangeMap (r := i.hom.left.hom) (congrArg MarkedSSet.Hom.hom (Over.w i.hom))
+      firstVertex
+    SimplicialMap.IsCategoricalEquivalence m ∧
+      m ≫ pullback.fst targetMap firstVertex =
+        pullback.fst sourceMap firstVertex ≫ (β_ base walk).hom ∧
+      m ≫ pullback.snd targetMap firstVertex = pullback.snd sourceMap firstVertex := by
+  let i := naturalOverIso sourceCartesian targetCartesian exchange
+  have hX : StronglyHomotopic (i.hom ≫ i.inv) (𝟙 _) := by
+    rw [i.hom_inv_id]
+    have := quasicategory_flatMapOver_natural
+      (MarkedSSetOver.mk (natural sourceMap sourceCartesian) sourceMap) sourceCartesian
+    exact (stronglyHomotopic_iff_isomorphic_vertices _ _).2 ⟨Iso.refl _⟩
+  have hY : StronglyHomotopic (i.inv ≫ i.hom) (𝟙 _) := by
+    rw [i.inv_hom_id]
+    have := quasicategory_flatMapOver_natural
+      (MarkedSSetOver.mk (natural targetMap targetCartesian) targetMap) targetCartesian
+    exact (stronglyHomotopic_iff_isomorphic_vertices _ _).2 ⟨Iso.refl _⟩
+  exact ⟨isCategoricalEquivalence_vertexFiber_of_strongInverse firstVertex i.hom i.inv hX hY,
+    baseChangeMap_fst _ _, baseChangeMap_snd _ _⟩
 
 end MarkedCartesianMapsExamples
