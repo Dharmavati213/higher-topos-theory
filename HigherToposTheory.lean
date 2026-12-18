@@ -195,6 +195,7 @@ public import HigherToposTheory.Chapter2.CartesianEdges
 public import HigherToposTheory.Chapter2.CartesianFibrations
 public import HigherToposTheory.Chapter2.CocartesianEdges
 public import HigherToposTheory.Chapter2.EquivalencePrismStages
+public import HigherToposTheory.Chapter3.CartesianCylinderEndpoint
 public import HigherToposTheory.Chapter2.CartesianMappingFibers
 public import HigherToposTheory.Chapter2.HomotopyCartesianSquares
 public import HigherToposTheory.Chapter2.Bifibrations
