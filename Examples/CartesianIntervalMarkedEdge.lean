@@ -1,4 +1,6 @@
 import HigherToposTheory.Chapter3.CartesianIntervalMarkedEdge
+import HigherToposTheory.Chapter3.CartesianCylinderStrongHomotopy
+import HigherToposTheory.Chapter3.MarkedCartesianMaps
 import LeanFormalizations.Quasicategories.CoherentCylinder
 
 open CategoryTheory Limits MonoidalCategory MorphismProperty Opposite SSet
@@ -24,6 +26,9 @@ private theorem projection_cartesian :
 private theorem identity_cartesian : IsCartesianFibration (𝟙 I) :=
   isCartesianFibration_of_isIso _
 
+private theorem cylinder_over : cylinder ≫ projection = fst _ _ ≫ 𝟙 I := by
+  rw [CartesianMonoidalCategory.whiskerLeft_fst, Category.comp_id]
+
 private theorem marked_cylinder :
     IsMarkedTensorHom (natural (𝟙 I) identity_cartesian) (sharp.obj Δ[1])
       (natural projection projection_cartesian.1) cylinder :=
@@ -41,7 +46,7 @@ example :
     IsCartesianEdge projection (lift (𝟙 I) (𝟙 I) ≫ cylinder) := by
   constructor
   · apply exists_sharpMapOverEdge_of_markedInterval identity_cartesian projection_cartesian.1
-    · rw [CartesianMonoidalCategory.whiskerLeft_fst, Category.comp_id]
+    · exact cylinder_over
     · exact marked_cylinder
   · apply marked_cylinder (c := lift (𝟙 I) (𝟙 I)) ?_ trivial
     change IsCartesianEdge (𝟙 I) (lift (𝟙 I) (𝟙 I) ≫ fst I I)
@@ -50,7 +55,8 @@ example :
 
 -- Evaluating the two endpoint maps on a source vertex separates their
 -- coherent-interval coordinates.
-example : (SSet.ι₀ : I ⟶ I ⊗ I) ≫ cylinder ≠ SSet.ι₁ ≫ cylinder := by
+private theorem cylinder_endpoints_distinct :
+    (SSet.ι₀ : I ⟶ I ⊗ I) ≫ cylinder ≠ SSet.ι₁ ≫ cylinder := by
   intro h
   have coords := congrArg (fun g : I ⟶ E ↦
     stdSimplex.δ (1 : Fin 2) ≫ g ≫ snd I coherentIso) h
@@ -68,5 +74,26 @@ example : (SSet.ι₀ : I ⟶ I ⊗ I) ≫ cylinder ≠ SSet.ι₁ ≫ cylinder 
     stdSimplex.δ_comp_yonedaEquiv_symm, coherentIso.hom.tgt_eq] at coords
   exact Bool.false_ne_true (congrArg (fun v : coherentIso.{0} _⦋0⦌ ↦
     WalkingIso.equivBool (v.obj 0)) (SSet.yonedaEquiv.symm.injective coords))
+
+private noncomputable def markedEndpoint (a : I ⟶ I ⊗ I) (ha : a ≫ fst I I = 𝟙 I) :
+    MarkedSSetOver.mk (natural (𝟙 I) identity_cartesian) (𝟙 I) ⟶
+      MarkedSSetOver.mk (natural projection projection_cartesian.1) projection :=
+  (naturalOverHomEquiv identity_cartesian projection_cartesian.1).symm
+    ⟨Over.homMk (a ≫ cylinder) (by
+      change (a ≫ cylinder) ≫ projection = 𝟙 I
+      rw [Category.assoc, cylinder_over, ← Category.assoc, ha, Category.id_comp]),
+      fun _ _ ↦ projection_cartesian.2 _⟩
+
+-- The two sections over the interval are distinct and are the exact marked
+-- endpoints of the strong homotopy supplied by the Cartesian cylinder.
+example :
+    let f := markedEndpoint SSet.ι₀ (SSet.ι₀_fst I)
+    let g := markedEndpoint SSet.ι₁ (SSet.ι₁_fst I)
+    f ≠ g ∧ StronglyHomotopic f g := by
+  let f := markedEndpoint SSet.ι₀ (SSet.ι₀_fst I)
+  let g := markedEndpoint SSet.ι₁ (SSet.ι₁_fst I)
+  refine ⟨fun h ↦ cylinder_endpoints_distinct (congrArg (fun k ↦ k.left.hom) h), ?_⟩
+  exact stronglyHomotopic_of_cartesianCylinder identity_cartesian projection_cartesian.1
+    f g cylinder cylinder_over rfl rfl (fun _ ↦ projection_cartesian.2 _)
 
 end CartesianIntervalMarkedEdgeExamples
