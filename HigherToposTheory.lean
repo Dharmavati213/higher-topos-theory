@@ -223,6 +223,7 @@ public import HigherToposTheory.Chapter3.MarkedPushoutProducts
 public import HigherToposTheory.Chapter2.LocallyCartesianConsequences
 public import HigherToposTheory.Chapter2.CartesianCriterionCounterexample
 public import HigherToposTheory.Chapter2.MinimalInnerFibrations
+public import HigherToposTheory.Chapter2.EquivalenceCylinderBoundaryReduction
 public import HigherToposTheory.Chapter2.MinimalModels
 public import HigherToposTheory.Chapter2.NCategories
 public import HigherToposTheory.Chapter2.NCategoryNoninvariance
