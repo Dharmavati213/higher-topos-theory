@@ -4,8 +4,8 @@ public import Mathlib.CategoryTheory.SingleObj
 public import Mathlib.AlgebraicTopology.SimplicialSet.Finite
 public import Mathlib.AlgebraicTopology.SimplicialSet.AnodyneExtensions.Inner.Basic
 public import Mathlib.AlgebraicTopology.Quasicategory.Nerve
+public import HigherToposTheory.Chapter1.CategoricalEquivalenceClosure
 public import HigherToposTheory.Chapter2.RightMappingSpaces
-public import LeanFormalizations.Quasicategories.CategoricalEquivalences
 
 import Mathlib.Order.Fin.Tuple
 import Mathlib.AlgebraicTopology.SimplicialSet.AnodyneExtensions.PairingCore
@@ -468,8 +468,9 @@ theorem presentation_innerAnodyne : SSet.innerAnodyneExtensions presentation.ι 
   pairingCore.pairing.innerAnodyneExtensions
 
 /-- The generator subcomplex presents the quasicategorical nerve. -/
-theorem presentation_categoricalEquivalence : SSet.categoricalEquivalences presentation.ι :=
-  presentation_innerAnodyne.categoricalEquivalence
+theorem presentation_categoricalEquivalence :
+    SimplicialMap.IsCategoricalEquivalence presentation.ι :=
+  SimplicialMap.isCategoricalEquivalence_of_innerAnodyneExtensions presentation_innerAnodyne
 
 /-- The sole vertex of the free endomorphism nerve. -/
 def vertex : Nerve _⦋0⦌ := ComposableArrows.mk₀ star
