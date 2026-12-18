@@ -281,6 +281,7 @@ public import HigherToposTheory.Chapter3.MarkedMappingSpaces
 public import HigherToposTheory.Chapter3.CartesianEquivalences
 public import HigherToposTheory.Chapter4.CategoricalEquivalenceApplications
 public import HigherToposTheory.Chapter4.CategoricalEquivalenceConverse
+public import HigherToposTheory.Chapter2.JoyalFibrancy
 public import HigherToposTheory.Chapter2.LeftMappingSpaceFullFaithfulness
 public import HigherToposTheory.Chapter4.CoherentRealizationProducts
 public import HigherToposTheory.Chapter4.NecklaceMaps
