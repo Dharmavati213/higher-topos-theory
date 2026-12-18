@@ -1,7 +1,6 @@
 module
 
 public import HigherToposTheory.Chapter1.GeometricKanComparison
-public import LeanFormalizations.Quasicategories.WeakContractibility
 
 /-!
 # Weak contractibility
@@ -12,7 +11,7 @@ The geometric weak contractibility convention from
 
 public section
 
-open CategoryTheory Limits SSet
+open CategoryTheory SSet
 open LeanFormalizations.Quasicategories (toKanHomotopyCategory)
 open scoped Simplicial
 
@@ -33,17 +32,6 @@ theorem isWeaklyContractible_iff_isIso_toKanHomotopyCategory_map (X : SSet.{u}) 
     IsWeaklyContractible X ↔
       IsIso (toKanHomotopyCategory.map (stdSimplex.isTerminalObj₀.from X)) :=
   simplicialGeometricWeakEquivalences_iff_isIso_toKanHomotopyCategory_map _
-
-/-- Weak contractibility agrees with the shared notion, which uses Kan
-replacement and the terminal object of the category of simplicial sets. -/
-theorem isWeaklyContractible_iff_shared (X : SSet.{u}) :
-    IsWeaklyContractible X ↔ LeanFormalizations.Quasicategories.IsWeaklyContractible X := by
-  let e : (Δ[0] : SSet.{u}) ≅ ⊤_ SSet.{u} :=
-    stdSimplex.isTerminalObj₀.uniqueUpToIso terminalIsTerminal
-  have h : terminal.from X = stdSimplex.isTerminalObj₀.from X ≫ e.hom := terminal.hom_ext _ _
-  rw [isWeaklyContractible_iff_isIso_toKanHomotopyCategory_map,
-    LeanFormalizations.Quasicategories.IsWeaklyContractible, h, Functor.map_comp]
-  exact ⟨fun _ ↦ inferInstance, fun _ ↦ IsIso.of_isIso_comp_right _ (toKanHomotopyCategory.map e.hom)⟩
 
 /-- Weak contractibility is invariant under weak homotopy equivalences. -/
 theorem isWeaklyContractible_iff_of_simplicialGeometricWeakEquivalences {X Y : SSet.{u}}

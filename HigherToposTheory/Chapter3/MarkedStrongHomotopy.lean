@@ -4,6 +4,7 @@ public import HigherToposTheory.Chapter3.MarkedMappingSpaces
 public import HigherToposTheory.Chapter1.WeakContractibility
 public import LeanFormalizations.Quasicategories.Isofibrations
 import HigherToposTheory.Chapter2.SimplicialFactorizations
+import HigherToposTheory.Chapter4.QuillenTheoremA
 import LeanFormalizations.Quasicategories.CoherentIsomorphismExtensions
 import LeanFormalizations.Quasicategories.FinalObjects
 import LeanFormalizations.Quasicategories.FilteredCategoricalEquivalence
