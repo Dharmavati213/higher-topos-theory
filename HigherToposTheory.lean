@@ -390,6 +390,8 @@ public import HigherToposTheory.Chapter4.ParametrizedFatUndercategoryFiber
 public import HigherToposTheory.Chapter4.FatUndercategory
 public import HigherToposTheory.Chapter4.FatUndercategoryEquivalence
 public import HigherToposTheory.Chapter4.FatUndercategoryFibres
+public import HigherToposTheory.Chapter4.JoinRealizationEquivalence
+public import HigherToposTheory.Chapter4.FatOvercategory
 public import HigherToposTheory.Chapter4.NecklaceHomCategory
 public import HigherToposTheory.Chapter4.NecklaceColimit
 public import HigherToposTheory.Chapter4.NecklaceStrictFibers
