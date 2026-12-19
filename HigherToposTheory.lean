@@ -226,6 +226,7 @@ public import HigherToposTheory.Chapter2.OvercategoryEssentialImage
 public import HigherToposTheory.Chapter2.PointEquivalenceCylinder
 public import HigherToposTheory.Chapter3.TerminalCartesianHomotopyInverse
 public import HigherToposTheory.Chapter3.SharpMarkingOverPoint
+public import HigherToposTheory.Chapter3.LeftFibrationsOverRightCones
 public import HigherToposTheory.Chapter2.UndercategoryFiberHomotopy
 public import HigherToposTheory.Chapter2.UndercategoryFiberPushoutHomotopy
 public import HigherToposTheory.Chapter2.UndercategoryFiberLimits
