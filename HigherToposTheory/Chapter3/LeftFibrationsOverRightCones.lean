@@ -8,7 +8,7 @@ Used under Apache-2.0, see LICENSES/lean-formalizations-Apache-2.0.txt.
 module
 
 public import HigherToposTheory.Chapter1.SimplicialCones
-public import HigherToposTheory.Chapter2.CovariantModelStructure
+public import HigherToposTheory.Chapter2.CovariantGeometricEquivalence
 public import HigherToposTheory.Chapter4.QuillenTheoremA
 import HigherToposTheory.Chapter1.SimplicialJoinMonomorphisms
 import LeanFormalizations.Quasicategories.LeftFibrationSmooth
@@ -272,6 +272,16 @@ theorem covariantHEquivalences_rightConeBaseInclusion_of_geometric {K E : SSet.{
       ((Over.mapPullbackAdj (simplicialRightConeDiagram.app K)).counit.app (Over.mk p)) :=
   covariantHEquivalences_of_isLeftAnodyne _ ((isLeftAnodyne_iff_leftAnodyneExtensions _).2
     (leftAnodyneExtensions_rightConeBaseInclusion_of_geometric p hp h))
+
+/-- Conditions (2) and (3) of HTT Proposition 3.3.4.5 are equivalent for
+the actual restriction of a left fibration to the base of any right cone. -/
+theorem covariantHEquivalences_rightConeBaseInclusion_iff_geometric {K E : SSet.{u}}
+    (p : E ⟶ simplicialRightCone K) (hp : leftFibrations p) :
+    covariantHEquivalences (simplicialRightCone K)
+      ((Over.mapPullbackAdj (simplicialRightConeDiagram.app K)).counit.app (Over.mk p)) ↔
+      simplicialGeometricWeakEquivalences (pullback.fst p (simplicialRightConeDiagram.app K)) :=
+  ⟨fun h ↦ simplicialGeometricWeakEquivalences_of_covariantHEquivalences_of_leftFibration _ hp h,
+    covariantHEquivalences_rightConeBaseInclusion_of_geometric p hp⟩
 
 /-- The actual apex fiber of a left fibration over a right cone represents
 its total space in the Kan homotopy category. -/
