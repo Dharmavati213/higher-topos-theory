@@ -1,6 +1,6 @@
 module
 
-import HigherToposTheory.Chapter4.ClassifiedLeftFibrationColimits
+import HigherToposTheory.Chapter4.ColimitSpaceTotalHomotopyType
 import LeanFormalizations.Quasicategories.CoherentCylinder
 import LeanFormalizations.Quasicategories.KanAndOneSidedFibrations
 import all Examples.StrictFilteredRightCones
@@ -91,6 +91,16 @@ example : covariantHEquivalences (simplicialRightCone K)
         (covariantHEquivalences_of_rlp_monomorphisms f hf))
   exact ((classifiedLeftFibrationColimitConditions_tfae coneNerve enlargedConeProjection hp
     hclass).out 1 2).1 coneNerve_isColimit
+
+-- Over the original index, enlarge the classifier by the coherent interval.
+-- Its total space still has the homotopy type of the colimit apex.
+example : toKanHomotopyCategory.obj (liftedColimitApex coneNerve) ≅
+    toKanHomotopyCategory.obj
+      (pullback pointedSpacesProjection (i ≫ coneNerve) ⊗ SSet.coherentIso) := by
+  let p := pointedColimitDiagramProjection coneNerve
+  let f : Over.mk (fst _ SSet.coherentIso ≫ p) ⟶ Over.mk p := Over.homMk (fst _ _) rfl
+  exact classifiedColimitApexTotalIso coneNerve coneNerve_isColimit f
+    (covariantHEquivalences_of_rlp_monomorphisms f (coherentIso.rlp_cylinder_fst _))
 
 private abbrev emptyConeNerve := strictKanCoconeNerve emptyToPoint
   (fun _ ↦ kanComplex_const Empty) (kanComplex_const PUnit)

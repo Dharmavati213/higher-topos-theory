@@ -78,6 +78,25 @@ theorem LeftFibrationCovariantZigzag.geometric_restriction_iff {S T : SSet.{u}}
   | symm _ _ _ ih => exact ih.symm
   | trans _ _ _ _ _ ih₁ ih₂ => exact ih₁.trans ih₂
 
+/-- A chain of covariant equivalences of left fibrations represents an
+isomorphism of total spaces in the Kan homotopy category. -/
+theorem LeftFibrationCovariantZigzag.nonempty_totalIso {S : SSet.{u}} {P Q : Over S}
+    (h : LeftFibrationCovariantZigzag P Q) :
+    Nonempty (toKanHomotopyCategory.obj P.left ≅ toKanHomotopyCategory.obj Q.left) := by
+  induction h with
+  | rel _ _ hfg =>
+    obtain ⟨_, hq, f, hf⟩ := hfg
+    have : IsIso (toKanHomotopyCategory.map f.left) :=
+      isIso_toKanHomotopyCategory_map_of_simplicialGeometricWeakEquivalences _
+        (simplicialGeometricWeakEquivalences_of_covariantHEquivalences_of_leftFibration f hq hf)
+    exact ⟨asIso (toKanHomotopyCategory.map f.left)⟩
+  | refl => exact ⟨Iso.refl _⟩
+  | symm _ _ _ ih => exact ih.map Iso.symm
+  | trans _ _ _ _ _ ih₁ ih₂ =>
+    obtain ⟨e₁⟩ := ih₁
+    obtain ⟨e₂⟩ := ih₂
+    exact ⟨e₁ ≪≫ e₂⟩
+
 set_option backward.isDefEq.respectTransparency false in
 /-- HTT Proposition 3.3.4.5 for any left fibration classified by the given
 small cone, with the comparison to its canonical pullback supplied by a
