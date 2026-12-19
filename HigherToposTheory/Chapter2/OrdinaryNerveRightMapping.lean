@@ -33,14 +33,6 @@ private abbrev ordinalFunctor {m n : ℕ} (f : ⦋m⦌ ⟶ ⦋n⦌) :
     Fin (m + 1) ⥤ Fin (n + 1) :=
   (SimplexCategory.toCat.map f).toFunctor
 
-private lemma joinPointMap_comp {l m n : ℕ} (f : ⦋l⦌ ⟶ ⦋m⦌) (g : ⦋m⦌ ⟶ ⦋n⦌) :
-    joinPointMap f ≫ joinPointMap g = joinPointMap (f ≫ g) := by
-  have h := tensorHom_comp_tensorHom (x₁ := .of ⦋l⦌) (y₁ := .of ⦋m⦌) (z₁ := .of ⦋n⦌)
-    (x₂ := .of ⦋0⦌) (y₂ := .of ⦋0⦌) (z₂ := .of ⦋0⦌) f (𝟙 ⦋0⦌) g (𝟙 ⦋0⦌)
-  change joinPointMap f ≫ joinPointMap g =
-    tensorHomOf (f ≫ g) (𝟙 ⦋0⦌ ≫ 𝟙 ⦋0⦌) at h
-  simpa only [Category.id_comp] using h
-
 private lemma inl_point_apply (n : ℕ) (i : Fin (n + 1)) :
     (inl' ⦋n⦌ ⦋0⦌).toOrderHom i = i.castSucc := by
   rw [inl'_eval]
