@@ -413,6 +413,7 @@ public import HigherToposTheory.Chapter5.FilteredCategoricalEquivalences
 public import HigherToposTheory.Chapter5.FilteredCofinalPoset.StagePointComma
 public import HigherToposTheory.Chapter5.FilteredInitialFiber
 public import HigherToposTheory.Chapter5.FilteredSimplicialSets
+public import HigherToposTheory.Chapter5.FilteredColimitQuasicategoryReplacement
 public import HigherToposTheory.Chapter5.DiagonalCofinal
 public import HigherToposTheory.Chapter5.KanHomotopyProducts
 public import HigherToposTheory.Chapter5.FilteredPosetTestConverse
