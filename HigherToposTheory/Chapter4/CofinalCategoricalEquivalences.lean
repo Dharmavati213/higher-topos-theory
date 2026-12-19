@@ -2,6 +2,7 @@ module
 
 public import HigherToposTheory.Chapter4.CategoricalEquivalenceConverse
 public import HigherToposTheory.Chapter4.CofinalComposition
+public import LeanFormalizations.Quasicategories.CategoricalInverses
 import HigherToposTheory.Chapter3.CartesianCategoricalFibrationsArbitraryBase
 import LeanFormalizations.Quasicategories.CoherentCylinder
 import LeanFormalizations.Quasicategories.EquivalenceCoreCategoricalEquivalence
@@ -70,7 +71,9 @@ private theorem isCofinal_of_comp_innerAnodyne {X Y Z : SSet.{u}} {p : X ⟶ Y} 
   exact (isCofinal_iff_exists_isRightAnodyne_trivialKanFibrations p).2
     ⟨F.Z, F.i, F.p, hFirst, hTriv, F.fac⟩
 
-private theorem isCofinal_iff_of_functionSpaceIsoClass_eq {X Y : SSet.{u}} [Y.Quasicategory]
+/-- Maps representing isomorphic vertices in the function quasicategory
+have equivalent cofinality conditions. -/
+theorem isCofinal_iff_of_functionSpaceIsoClass_eq {X Y : SSet.{u}} [Y.Quasicategory]
     {f g : X ⟶ Y} (h : functionSpaceIsoClass f = functionSpaceIsoClass g) :
     IsCofinal f ↔ IsCofinal g := by
   obtain ⟨H, h₀, h₁⟩ := exists_coherentCylinder_of_functionSpaceIsoClass_eq h
