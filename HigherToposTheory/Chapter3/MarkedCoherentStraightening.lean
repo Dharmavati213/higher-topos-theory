@@ -516,7 +516,7 @@ theorem precomp_translateSimplex {m n : ℕ} {x y : B}
 end SimplicialPresheaf
 
 /-- The edges specified by the translate formula of HTT Definition 3.2.1.2. -/
-def straighteningTranslatedEdges (X : MarkedSSet.{u}) (p : X.obj ⟶ S)
+@[expose] def straighteningTranslatedEdges (X : MarkedSSet.{u}) (p : X.obj ⟶ S)
     (φ : coherentRealization.obj S ⟶ B) (x : B) :
     Set ((Δ[1] : SSet.{u}) ⟶ (coherentStraighteningPresheaf p φ).value x) :=
   { a | ∃ f : (Δ[1] : SSet.{u}) ⟶ X.obj, f ∈ X.marked ∧
@@ -1029,16 +1029,21 @@ structure MarkedSimplicialPresheafDiagram (B : SmallSimplicialCategory.{u}) wher
 namespace MarkedSimplicialPresheafDiagram
 
 /-- Each value is the original simplicial set with the specified markings. -/
-def value (F : MarkedSimplicialPresheafDiagram B) (x : B) : MarkedSSet.{u} :=
+@[expose] def value (F : MarkedSimplicialPresheafDiagram B) (x : B) : MarkedSSet.{u} :=
   ⟨F.diagram.presheaf.value x, F.marked x, F.const_mem x⟩
 
 /-- The actual enriched action on marked values. -/
-def action (F : MarkedSimplicialPresheafDiagram B) (x y : B) :
+@[expose] def action (F : MarkedSimplicialPresheafDiagram B) (x y : B) :
     MarkedSSet.sharp.obj (x ⟶[SSet.{u}] y) ⊗ F.value y ⟶ F.value x :=
-  MarkedSSet.tensorHomOfIsMarked _ (fun {a} _ ha ↦ by
+  MarkedSSet.tensorHomOfIsMarked (F.diagram.presheaf.action x y) (fun {a} _ ha ↦ by
     have h := F.action_mem (a ≫ fst _ _) ha
     change lift (a ≫ fst _ _) (a ≫ snd _ _) ≫ F.diagram.presheaf.action x y ∈ F.marked x at h
     rwa [← comp_lift, lift_fst_snd, Category.comp_id] at h)
+
+/-- Forgetting the marked action gives the original enriched action. -/
+@[simp] theorem action_hom (F : MarkedSimplicialPresheafDiagram B) (x y : B) :
+    (F.action x y).hom = F.diagram.presheaf.action x y :=
+  rfl
 
 /-- A simplicial enriched transformation whose components preserve the markings. -/
 @[ext]
@@ -1071,7 +1076,7 @@ end MarkedSimplicialPresheafDiagram
 
 /-- HTT Definition 3.2.1.2. Give each actual straightened value exactly the translated
 marks specified by the joined triangles of marked input edges. -/
-def coherentMarkedStraightening (M : MarkedSSet.{u}) (p : M.obj ⟶ S)
+@[expose] def coherentMarkedStraightening (M : MarkedSSet.{u}) (p : M.obj ⟶ S)
     (φ : coherentRealization.obj S ⟶ B) : MarkedSimplicialPresheafDiagram B where
   diagram := ⟨coherentStraighteningPresheaf p φ⟩
   marked := straighteningTranslatedEdges M p φ
@@ -1094,7 +1099,7 @@ def coherentMarkedStraighteningMap {M N : MarkedSSet.{u}} {p : M.obj ⟶ S} {q :
     fun _ _ h ↦ straighteningTranslatedEdges_map p q φ m hm h⟩
 
 /-- Marked straightening is functorial over the maximally marked base. -/
-def coherentMarkedStraighteningFunctor (φ : coherentRealization.obj S ⟶ B) :
+@[expose] def coherentMarkedStraighteningFunctor (φ : coherentRealization.obj S ⟶ B) :
     Over (MarkedSSet.sharp.obj S) ⥤ MarkedSimplicialPresheafDiagram B where
   obj M := coherentMarkedStraightening M.left M.hom.hom φ
   map m := coherentMarkedStraighteningMap φ m.left
@@ -1109,6 +1114,13 @@ def coherentMarkedStraighteningFunctor (φ : coherentRealization.obj S ⟶ B) :
         Over.mk M.hom.hom ⟶ Over.mk N.hom.hom)
       (Over.homMk n.left.hom (congrArg MarkedSSet.Hom.hom (Over.w n)) :
         Over.mk N.hom.hom ⟶ Over.mk P.hom.hom)
+
+/-- The marked straightening functor takes a probe to its marked straightening diagram. -/
+@[simp] theorem coherentMarkedStraighteningFunctor_obj (φ : coherentRealization.obj S ⟶ B)
+    (M : Over (MarkedSSet.sharp.obj S)) :
+    (coherentMarkedStraighteningFunctor φ).obj M =
+      coherentMarkedStraightening M.left M.hom.hom φ :=
+  rfl
 
 set_option backward.isDefEq.respectTransparency false in
 /-- Forgetting the markings recovers the actual unmarked straightening functor. -/
