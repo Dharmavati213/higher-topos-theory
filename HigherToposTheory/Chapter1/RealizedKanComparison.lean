@@ -3,7 +3,7 @@ module
 public import HigherToposTheory.Chapter1.RealizedLiftingTests
 public import LeanFormalizations.Quasicategories.KanReplacement
 import HigherToposTheory.Chapter1.HomotopyGroupBasepointPaths
-import LeanFormalizations.Quasicategories.CylinderMappingFiber
+import HigherToposTheory.Chapter1.RealizedSimplicialCylinder
 
 /-!
 # Geometric weak equivalences from the ordinary Kan homotopy category
@@ -25,36 +25,15 @@ universe u
 namespace HigherToposTheory
 noncomputable section
 
-private theorem face_comp_braiding (A : SSet.{u}) (right : Bool) :
-    RealizedPrism.face A right ≫ (β_ A (Δ[1] : SSet.{u})).inv =
-      if right then SSet.ι₁ else SSet.ι₀ := by
-  have h : RealizedPrism.face A right = leftCylinderEndpoint (if right then 1 else 0) A := by
-    apply NatTrans.ext
-    funext d
-    apply ConcreteCategory.hom_ext
-    intro x
-    exact (RealizedPrism.face_app (T := A) right d x).trans (by cases right <;> rfl)
-  cases right
-  · change _ = SSet.ι₀
-    rw [h]
-    change leftCylinderEndpoint 0 A ≫ _ = _
-    rw [← ι₀_braiding_eq_leftCylinderEndpoint A, Category.assoc, Iso.hom_inv_id, Category.comp_id]
-  · change _ = SSet.ι₁
-    rw [h]
-    change leftCylinderEndpoint 1 A ≫ _ = _
-    rw [← ι₁_braiding_eq_leftCylinderEndpoint A, Category.assoc, Iso.hom_inv_id, Category.comp_id]
-
 private def realizeHomotopy {A B : SSet.{u}} {f g : A ⟶ B} (H : SSet.Homotopy f g) :
     (toTop.map f).hom.Homotopy (toTop.map g).hom := by
-  let h := (β_ A (Δ[1] : SSet.{u})).inv ≫ H.h
-  let F : C(I × |A|, |B|) := (toTop.map h).hom.comp (RealizedPrism.homeo A).symm
+  let F : C(I × |A|, |B|) := (toTop.map H.h).hom.comp (RealizedPrism.cylinderHomeo A).symm
   have he (right : Bool) (x : |A|) :
       F (RealizedPrism.endpoint right, x) = (if right then toTop.map g else toTop.map f) x := by
-    rw [← RealizedPrism.homeo_face right x]
-    change (toTop.map h) ((RealizedPrism.homeo A).symm
-      (RealizedPrism.homeo A (toTop.map (RealizedPrism.face A right) x))) = _
+    rw [← RealizedPrism.cylinderHomeo_endpoint right x]
+    change (toTop.map H.h) ((RealizedPrism.cylinderHomeo A).symm
+      (RealizedPrism.cylinderHomeo A (toTop.map (if right then SSet.ι₁ else SSet.ι₀) x))) = _
     rw [Homeomorph.symm_apply_apply, ← toTop.map_comp_apply]
-    simp only [h, ← Category.assoc, face_comp_braiding]
     cases right
     · simp only [Bool.false_eq_true, ↓reduceIte, H.h₀]
     · simp only [ite_true, H.h₁]
