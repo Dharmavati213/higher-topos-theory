@@ -68,6 +68,7 @@ public import HigherToposTheory.Chapter1.StrictOvercategory
 public import HigherToposTheory.Chapter1.CoherentRealizationJoin
 public import HigherToposTheory.Chapter1.TopologicalNerveQuasicategory
 public import HigherToposTheory.Chapter1.InfinityCategoryOfSpaces
+public import HigherToposTheory.Chapter1.DiscreteSpaces
 public import HigherToposTheory.Chapter1.TopologicalStrongEquivalence
 public import HigherToposTheory.Chapter1.EdgeHomotopies
 public import HigherToposTheory.Chapter1.EquivalenceCore
