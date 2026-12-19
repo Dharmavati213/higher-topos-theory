@@ -413,6 +413,7 @@ public import HigherToposTheory.Chapter5.FilteredInitialFiber
 public import HigherToposTheory.Chapter5.FilteredSimplicialSets
 public import HigherToposTheory.Chapter5.DiagonalCofinal
 public import HigherToposTheory.Chapter5.KanHomotopyProducts
+public import HigherToposTheory.Chapter5.FilteredPosetTestConverse
 public import HigherToposTheory.Chapter4.IntervalMappingSpaces
 public import HigherToposTheory.Chapter4.IntervalNecklaceReplacement
 public import HigherToposTheory.Chapter4.CategoricalIntervals
@@ -474,6 +475,7 @@ public import HigherToposTheory.Chapter5.CompactSets
 public import HigherToposTheory.Chapter5.FilteredFibrationalPullbacks
 public import HigherToposTheory.Chapter5.CardinalFilteredColimitLimits
 public import HigherToposTheory.Chapter5.KanEnrichedProducts
+public import HigherToposTheory.Chapter5.SmallPosetNerve
 public import HigherToposTheory.Chapter5.FilteredBoundaryHorns
 public import HigherToposTheory.Chapter5.LastHornCoherentPathLifts
 public import HigherToposTheory.Chapter5.LastHornCoherentPathImage
