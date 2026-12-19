@@ -1,6 +1,7 @@
 module
 
 public import HigherToposTheory.Chapter3.CartesianEquivalences
+public import HigherToposTheory.Chapter3.SharpRightAnodyne
 public import HigherToposTheory.Chapter4.CategoricalEquivalenceConverse
 public import LeanFormalizations.Quasicategories.EquivalenceCoreCategoricalEquivalence
 import HigherToposTheory.Chapter4.FunctorSimplicialSetEquivalences
@@ -78,15 +79,20 @@ variable {S : SSet.{u}}
 /-- The marked-map restriction induces precomposition on the actual sharp mapping spaces. -/
 noncomputable def sharpMapOverPrecomp {X Y : MarkedSSetOver S} (f : X ⟶ Y)
     (Z : MarkedSSetOver S) : (sharpMapOver Y Z : SSet.{u}) ⟶ (sharpMapOver X Z : SSet.{u}) :=
-  sharpHomEquivMarkedCore _ _
-    ((sharpHomEquivMarkedCore _ (markedMapOver Y Z)).symm (𝟙 _) ≫ markedMapOverPrecomp f Z)
+  markedCoreMap (markedMapOverPrecomp f Z)
+
+/-- Sharp restriction is the marked-core map of restriction on marked mapping objects. -/
+theorem sharpMapOverPrecomp_eq_markedCoreMap {X Y : MarkedSSetOver S} (f : X ⟶ Y)
+    (Z : MarkedSSetOver S) :
+    sharpMapOverPrecomp f Z = markedCoreMap (markedMapOverPrecomp f Z) := by
+  unfold sharpMapOverPrecomp
+  rfl
 
 @[reassoc]
 theorem sharpMapOverPrecomp_ι {X Y : MarkedSSetOver S} (f : X ⟶ Y) (Z : MarkedSSetOver S) :
     sharpMapOverPrecomp f Z ≫ (sharpMapOver X Z).ι =
       (sharpMapOver Y Z).ι ≫ flatMapOverPrecomp f Z := by
-  rw [sharpMapOverPrecomp]
-  rfl
+  exact markedCoreMap_ι _
 
 private noncomputable def sharpMapOverCoreIso (X : MarkedSSetOver S) {Z : MarkedSSetOver S}
     (hZ : markedAnodyne.rlp Z.hom) :

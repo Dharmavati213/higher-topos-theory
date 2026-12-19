@@ -25,7 +25,8 @@ universe u
 namespace HigherToposTheory
 noncomputable section
 
-private theorem face_comp_braiding (A : SSet.{u}) (right : Bool) :
+/-- Swapping the factors of the left prism gives the ordinary right-cylinder endpoint. -/
+theorem RealizedPrism.face_comp_braiding_inv (A : SSet.{u}) (right : Bool) :
     RealizedPrism.face A right ≫ (β_ A (Δ[1] : SSet.{u})).inv =
       if right then SSet.ι₁ else SSet.ι₀ := by
   have h : RealizedPrism.face A right = leftCylinderEndpoint (if right then 1 else 0) A := by
@@ -44,7 +45,9 @@ private theorem face_comp_braiding (A : SSet.{u}) (right : Bool) :
     change leftCylinderEndpoint 1 A ≫ _ = _
     rw [← ι₁_braiding_eq_leftCylinderEndpoint A, Category.assoc, Iso.hom_inv_id, Category.comp_id]
 
-private def realizeHomotopy {A B : SSet.{u}} {f g : A ⟶ B} (H : SSet.Homotopy f g) :
+/-- Geometric realization carries the ordinary simplicial cylinder homotopy
+to a continuous homotopy with the corresponding endpoints. -/
+def realizeHomotopy {A B : SSet.{u}} {f g : A ⟶ B} (H : SSet.Homotopy f g) :
     (toTop.map f).hom.Homotopy (toTop.map g).hom := by
   let h := (β_ A (Δ[1] : SSet.{u})).inv ≫ H.h
   let F : C(I × |A|, |B|) := (toTop.map h).hom.comp (RealizedPrism.homeo A).symm
@@ -54,7 +57,7 @@ private def realizeHomotopy {A B : SSet.{u}} {f g : A ⟶ B} (H : SSet.Homotopy 
     change (toTop.map h) ((RealizedPrism.homeo A).symm
       (RealizedPrism.homeo A (toTop.map (RealizedPrism.face A right) x))) = _
     rw [Homeomorph.symm_apply_apply, ← toTop.map_comp_apply]
-    simp only [h, ← Category.assoc, face_comp_braiding]
+    simp only [h, ← Category.assoc, RealizedPrism.face_comp_braiding_inv]
     cases right
     · simp only [Bool.false_eq_true, ↓reduceIte, H.h₀]
     · simp only [ite_true, H.h₁]
