@@ -7,7 +7,7 @@ Used under Apache-2.0, see LICENSES/lean-formalizations-Apache-2.0.txt.
 -/
 module
 
-public import LeanFormalizations.Quasicategories.SectionSpaceRestriction
+public import LeanFormalizations.Quasicategories.SectionSpacePostcomposition
 public import LeanFormalizations.Quasicategories.LeftRightFibrations
 import LeanFormalizations.Quasicategories.LeftAnodyneCartesianProduct
 import LeanFormalizations.Quasicategories.TriangleSectionFamilies
@@ -19,8 +19,9 @@ import Mathlib.CategoryTheory.Monoidal.Closed.Braided
 The cotensor of a left fibration by a simplicial set has fibres of maps
 into the original fibres. Taking sections of this cotensor gives the
 internal hom into the actual section space of the original fibration.
-The identification commutes with variation of the test object and with
-restriction of the indexing diagram.
+The identification commutes with variation of the test object,
+precomposition in the cotensor parameter, and restriction of the indexing
+diagram.
 -/
 
 public section
@@ -70,6 +71,28 @@ private abbrev cotensorFst (p : E ⟶ S) (A : SSet.{u}) :
     leftFibrationCotensor p A ⟶ (ihom A).obj E :=
   pullback.fst ((ihom A).map p) (curry (snd A S))
 
+/-- A map of cotensor parameters acts on the actual cotensors by
+precomposition in the fibres. -/
+def leftFibrationCotensorMap (p : E ⟶ S) {A A' : SSet.{u}} (a : A' ⟶ A) :
+    leftFibrationCotensor p A ⟶ leftFibrationCotensor p A' :=
+  pullback.lift (cotensorFst p A ≫ (pre a).app E) (leftFibrationCotensorProjection p A) (by
+    rw [Category.assoc, ← (pre a).naturality p, ← Category.assoc,
+      show cotensorFst p A ≫ (ihom A).map p =
+        leftFibrationCotensorProjection p A ≫ curry (snd A S) from pullback.condition,
+      Category.assoc, curry_pre_app, CartesianMonoidalCategory.whiskerRight_snd])
+
+/-- Changing the cotensor parameter preserves the projection to the base. -/
+@[reassoc (attr := simp)]
+theorem leftFibrationCotensorMap_projection (p : E ⟶ S) {A A' : SSet.{u}} (a : A' ⟶ A) :
+    leftFibrationCotensorMap p a ≫ leftFibrationCotensorProjection p A' =
+      leftFibrationCotensorProjection p A :=
+  pullback.lift_snd _ _ _
+
+@[reassoc (attr := simp)]
+private theorem leftFibrationCotensorMap_fst (p : E ⟶ S) {A A' : SSet.{u}} (a : A' ⟶ A) :
+    leftFibrationCotensorMap p a ≫ cotensorFst p A' = cotensorFst p A ≫ (pre a).app E :=
+  pullback.lift_fst _ _ _
+
 set_option backward.isDefEq.respectTransparency false in
 private def cotensorProbeEquiv (p : E ⟶ S) (A : SSet.{u}) (b : B ⟶ S) :
     { f : B ⟶ leftFibrationCotensor p A // f ≫ leftFibrationCotensorProjection p A = b } ≃
@@ -109,6 +132,17 @@ private theorem sectionParameterSwap_inv_naturality (A : SSet.{u}) {T U : SSet.{
     (i : B' ⟶ B) (k : T ⟶ U) :
     (i ⊗ₘ (A ◁ k)) ≫ (sectionParameterSwap A B U).inv =
       (sectionParameterSwap A B' T).inv ≫ (A ◁ (i ⊗ₘ k)) := by
+  apply SSet.hom_ext
+  intro d
+  apply ConcreteCategory.hom_ext
+  rintro ⟨b, a, t⟩
+  rfl
+
+@[reassoc]
+private theorem sectionParameterSwap_inv_cotensor {A A' : SSet.{u}} (a : A' ⟶ A)
+    (B T : SSet.{u}) :
+    (B ◁ (a ▷ T)) ≫ (sectionParameterSwap A B T).inv =
+      (sectionParameterSwap A' B T).inv ≫ (a ▷ (B ⊗ T)) := by
   apply SSet.hom_ext
   intro d
   apply ConcreteCategory.hom_ext
@@ -169,6 +203,19 @@ private theorem cotensorSectionFamilyEquiv_restriction (p : E ⟶ S) (b : B ⟶ 
     (sectionParameterSwap_inv_naturality_assoc A i (𝟙 T)
       (uncurry ((sectionSpaceHomEquiv _ b T f).val ≫ cotensorFst p A))).symm
 
+private theorem cotensorSectionFamilyEquiv_cotensorMap (p : E ⟶ S) (b : B ⟶ S)
+    {A A' T : SSet.{u}} (a : A' ⟶ A) (f : T ⟶ sectionSpace (leftFibrationCotensorProjection p A) b) :
+    cotensorSectionFamilyEquiv p b A' T
+      (f ≫ sectionSpacePostcompose _ _ (leftFibrationCotensorMap p a)
+        (leftFibrationCotensorMap_projection p a) b) =
+      (a ▷ T) ≫ cotensorSectionFamilyEquiv p b A T f := by
+  apply (sectionSpaceHomEquiv p b (A' ⊗ T)).injective
+  apply Subtype.ext
+  rw [cotensorSectionFamilyEquiv_val, sectionSpaceHomEquiv_comp_postcompose,
+    sectionSpaceHomEquiv_comp_parameter, cotensorSectionFamilyEquiv_val,
+    Category.assoc, leftFibrationCotensorMap_fst, ← Category.assoc _ (cotensorFst p A),
+    uncurry_pre_app, sectionParameterSwap_inv_cotensor_assoc]
+
 private abbrev cotensorSectionTests (p : E ⟶ S) (b : B ⟶ S) (A T : SSet.{u}) :=
   (cotensorSectionFamilyEquiv p b A T).trans ((ihom.adjunction A).homEquiv T (sectionSpace p b))
 
@@ -210,6 +257,21 @@ theorem leftFibrationCotensorSectionsIso_restriction (p : E ⟶ S) (b : B ⟶ S)
   change curry (cotensorSectionFamilyEquiv p (i ≫ b) A _ _) = _
   rw [← Category.id_comp (sectionSpaceRestriction i (leftFibrationCotensorProjection p A) b),
     cotensorSectionFamilyEquiv_restriction]
+
+/-- Changing the cotensor parameter induces precomposition in the internal
+hom on sections. -/
+theorem leftFibrationCotensorSectionsIso_cotensorMap (p : E ⟶ S) (b : B ⟶ S)
+    {A A' : SSet.{u}} (a : A' ⟶ A) :
+    sectionSpacePostcompose _ _ (leftFibrationCotensorMap p a)
+        (leftFibrationCotensorMap_projection p a) b ≫ (leftFibrationCotensorSectionsIso p b A').hom =
+      (leftFibrationCotensorSectionsIso p b A).hom ≫ (pre a).app (sectionSpace p b) := by
+  change _ ≫ cotensorSectionTests p b A' _ (𝟙 _) =
+    curry (cotensorSectionFamilyEquiv p b A _ (𝟙 _)) ≫ _
+  rw [← cotensorSectionTests_parameter, Category.comp_id, curry_pre_app]
+  change curry (cotensorSectionFamilyEquiv p b A' _ _) = _
+  rw [← Category.id_comp (sectionSpacePostcompose _ _ (leftFibrationCotensorMap p a)
+      (leftFibrationCotensorMap_projection p a) b),
+    cotensorSectionFamilyEquiv_cotensorMap]
 
 end
 

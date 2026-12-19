@@ -35,6 +35,7 @@ example : List Lean.Name :=
     ``exists_colimitDiagram_spaces,
     ``leftFibrations_cotensor,
     ``leftFibrationCotensorSectionsIso_restriction,
+    ``leftFibrationCotensorSectionsIso_cotensorMap,
     ``small_pointedSectionSpace,
     ``pointedSectionKanIso,
     ``pointedSectionKanHomEquiv_parameter]

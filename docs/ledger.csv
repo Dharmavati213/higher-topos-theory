@@ -405,7 +405,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 3.3.2.8,Corollary,3.3.2,231,213,planned,,
 3.3.3.1,Proposition,3.3.3,232,214,planned,,
 3.3.3.2,Corollary,3.3.3,234,216,planned,,
-3.3.3.3,Corollary,3.3.3,234,216,planned,HigherToposTheory.pointedSectionKanIso | HigherToposTheory.pointedSectionKanHomEquiv | HigherToposTheory.leftFibrationCotensorSectionsIso_restriction,"For a small diagram of spaces the actual pointed section space has a small Kan model. A cotensor of a left fibration is a left fibration. Its sections are the internal hom into the original section space, compatibly with actual restriction. The equivalence between the section test and the limit property remains open."
+3.3.3.3,Corollary,3.3.3,234,216,planned,HigherToposTheory.pointedSectionKanIso | HigherToposTheory.pointedSectionKanHomEquiv | HigherToposTheory.leftFibrationCotensorSectionsIso_restriction | HigherToposTheory.leftFibrationCotensorSectionsIso_cotensorMap,"For a small diagram of spaces the actual pointed section space has a small Kan model. A cotensor of a left fibration is a left fibration. Its sections are the internal hom into the original section space, compatibly with actual diagram restriction and precomposition in the cotensor parameter. The equivalence between the section test and the limit property remains open."
 3.3.3.4,Corollary,3.3.3,234,216,planned,,
 3.3.3.5,Remark,3.3.3,234,216,planned,,
 3.3.4.1,Lemma,3.3.4,235,217,planned,,

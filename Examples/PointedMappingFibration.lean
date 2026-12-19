@@ -121,6 +121,18 @@ example :
   leftFibrationCotensorSectionsIso pointedSpacesProjection (strictKanDiagramNerve stages stages_kan) _ ≪≫
     (CategoryTheory.ihom (Δ[1] : SSet.{1})).mapIso (pointedSectionKanIso _).symm
 
+-- Evaluation at the initial point of the interval agrees with
+-- precomposition in the internal hom for this diagram.
+example :
+    let p := pointedSpacesProjection.{0}
+    let b := strictKanDiagramNerve stages stages_kan
+    let a := (SSet.ι₀ : (Δ[0] : SSet.{1}) ⟶ Δ[1])
+    sectionSpacePostcompose _ _ (leftFibrationCotensorMap p a)
+        (leftFibrationCotensorMap_projection p a) b ≫ (leftFibrationCotensorSectionsIso p b Δ[0]).hom =
+      (leftFibrationCotensorSectionsIso p b Δ[1]).hom ≫
+        (MonoidalClosed.pre a).app (sectionSpace p b) :=
+  leftFibrationCotensorSectionsIso_cotensorMap _ _ _
+
 private abbrev emptyConeNerve := strictKanCoconeNerve emptyToPoint
   (fun _ ↦ kanComplex_const Empty) (kanComplex_const PUnit)
 
