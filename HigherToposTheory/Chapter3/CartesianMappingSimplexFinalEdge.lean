@@ -128,6 +128,12 @@ def edgePostcomp {X : SSet.{u}} (e : (Δ[1] : SSet.{u}) ⟶ X) (x : X _⦋0⦌) 
     ℌ x (edgeVertex e 0) ⟶ ℌ x (edgeVertex e 1) :=
   (ρ_ _).inv ≫ (_ ◁ realizedEdge e) ≫ eComp SSet.{u} _ _ _
 
+/-- The postcomposition map is the literal enriched composite with the realized edge. -/
+theorem edgePostcomp_eq {X : SSet.{u}} (e : (Δ[1] : SSet.{u}) ⟶ X) (x : X _⦋0⦌) :
+    edgePostcomp e x = (ρ_ _).inv ≫ (_ ◁ realizedEdge e) ≫ eComp SSet.{u} _ _ _ := by
+  unfold edgePostcomp
+  rfl
+
 open NativeCoherentOpposite
 
 private abbrev realizeOpposite (X : SSet.{u}) : C[X.op] ⟶ NativeCoherentOpposite.O (C[X]) :=
