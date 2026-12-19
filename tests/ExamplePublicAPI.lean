@@ -6,6 +6,13 @@ import HigherToposTheory
 
 open CategoryTheory HigherToposTheory SSet
 
+-- ClassicalCWSkeleta
+example : List Lean.Name := [
+  ``classicalCWSkeletonDiagram,
+  ``classicalCWSkeletonCocone,
+  ``classicalCW_isClosed_iff_skeleton,
+  ``classicalCWSkeletonIsColimit]
+
 -- LeftMappingSpaceFullFaithfulness
 example : List Lean.Name := [
   ``leftMappingSpacePostcomp_eq_leftMappingSpaceMap,
