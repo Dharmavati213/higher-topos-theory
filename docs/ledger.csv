@@ -1526,7 +1526,7 @@ A.1.4.1,Example,A.1.4,814,796,planned,,
 A.1.4.2,Example,A.1.4,815,797,planned,,
 A.1.4.3,Remark,A.1.4,815,797,planned,,
 A.1.4.4,Remark,A.1.4,815,797,planned,,
-A.1.4.5,Example,A.1.4,817,799,planned,,
+A.1.4.5,Example,A.1.4,817,799,proved,HigherToposTheory.closedMonoidalOppositeOfRightClosure | HigherToposTheory.selfEnrichmentTensorIso | HigherToposTheory.selfEnrichmentCotensorPresheafIso | HigherToposTheory.selfEnrichment_cotensored_iff | HigherToposTheory.selfEnrichmentCotensorIso,Uses the monoidal opposite convention to identify the tensor comparison and the adjunction criterion for cotensors without braiding.
 A.1.5.1,Definition,A.1.5,817,799,planned,,
 A.1.5.2,Notation,A.1.5,818,800,planned,,
 A.1.5.3,Remark,A.1.5,818,800,planned,,
