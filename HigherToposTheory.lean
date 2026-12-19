@@ -340,6 +340,7 @@ public import HigherToposTheory.Chapter4.CartesianPrismExtension
 public import HigherToposTheory.Chapter3.CartesianInverseTargetEdge
 public import HigherToposTheory.Chapter5.Filtered
 public import HigherToposTheory.Chapter5.FilteredTopologicalCategories
+public import HigherToposTheory.Chapter5.SingularRealizationFilteredness
 public import HigherToposTheory.Chapter5.RightExact
 public import HigherToposTheory.Chapter5.RightExactColimits
 public import HigherToposTheory.Chapter5.FilteredTopologicalHomotopyCategory
