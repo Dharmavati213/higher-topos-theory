@@ -240,6 +240,7 @@ public import HigherToposTheory.Chapter2.CoherentDiagramKanReplacement
 public import HigherToposTheory.Chapter3.SimplicialPresheafSimplexAction
 public import HigherToposTheory.Chapter2.RightFibrationPointwiseEquivalences
 public import HigherToposTheory.Chapter2.SliceSectionRestriction
+public import HigherToposTheory.Chapter2.RealizedRightMappingWeight
 public import HigherToposTheory.Chapter2.OrdinalFirstFiberMate
 public import HigherToposTheory.Chapter2.OrdinalStraighteningEquivalence
 public import HigherToposTheory.Chapter2.TopologicalNerveCounit
@@ -443,6 +444,7 @@ public import HigherToposTheory.Chapter4.CoherentRealizationProducts
 public import HigherToposTheory.Chapter4.FullSubcategoryFactorization
 public import HigherToposTheory.Chapter4.NecklaceMaps
 public import HigherToposTheory.Chapter4.NecklaceCubes
+public import HigherToposTheory.Chapter5.CollapsedPrefixCubeQuotient
 public import HigherToposTheory.Chapter4.FlankedNecklaces
 public import HigherToposTheory.Chapter4.Necklaces
 public import HigherToposTheory.Chapter4.NecklaceWedges
