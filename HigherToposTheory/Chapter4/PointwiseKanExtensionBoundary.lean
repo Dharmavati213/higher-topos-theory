@@ -301,6 +301,13 @@ def sectionSpaceParameterFamily (p : D ⟶ E) (G : B ⟶ E)
     (f : K ⟶ sectionSpace p G) : K ⊗ B ⟶ D :=
   (β_ K B).hom ≫ (sectionSpaceHomEquiv p G K f).val
 
+/-- The parameter-first family is the ordinary section-space transpose after
+swapping the two product factors. -/
+theorem sectionSpaceParameterFamily_eq (p : D ⟶ E) (G : B ⟶ E)
+    (f : K ⟶ sectionSpace p G) :
+    sectionSpaceParameterFamily p G f = (β_ K B).hom ≫ (sectionSpaceHomEquiv p G K f).val := by
+  rw [sectionSpaceParameterFamily]
+
 @[reassoc]
 theorem sectionSpaceParameterFamily_base (p : D ⟶ E) (G : B ⟶ E)
     (f : K ⟶ sectionSpace p G) :
