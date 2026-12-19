@@ -37,6 +37,14 @@ def simplicialUndercategoryIsoShared {K C : SSet.{u}} (p : K ⟶ C) :
     simplicialUndercategory p ≅ LeanFormalizations.Quasicategories.joinExtensions p :=
   Iso.refl _
 
+/-- On each simplex the comparison keeps the underlying join extension. -/
+theorem simplicialUndercategoryIsoShared_hom_app_right
+    {K C : SSet.{u}} (p : K ⟶ C) (d : SimplexCategoryᵒᵖ)
+    (f : (simplicialUndercategory p).obj d) :
+    ((simplicialUndercategoryIsoShared p).hom.app d f).right = f.right := by
+  unfold simplicialUndercategoryIsoShared
+  rfl
+
 /-- The comparison commutes with the target projection to the ambient simplicial set. -/
 theorem simplicialUndercategoryIsoShared_projection
     {K C : SSet.{u}} (p : K ⟶ C) :

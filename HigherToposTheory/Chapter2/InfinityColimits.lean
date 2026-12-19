@@ -193,6 +193,14 @@ def simplicialUndercategoryVertexEquiv {K C : SSet.{u}} (p : K ⟶ C) :
       { f : simplicialJoin K (Δ[0] : SSet.{u}) ⟶ C // simplicialJoinInl K Δ[0] ≫ f = p } :=
   SSet.yonedaEquiv.symm.trans (simplicialUndercategoryHomEquiv p Δ[0])
 
+/-- The join extension of a cocone vertex is the extension of its representing point map. -/
+theorem simplicialUndercategoryVertexEquiv_apply_val {K C : SSet.{u}} (p : K ⟶ C)
+    (c : (simplicialUndercategory p) _⦋0⦌) :
+    (simplicialUndercategoryVertexEquiv p c).val =
+      (simplicialUndercategoryHomEquiv p Δ[0] (SSet.yonedaEquiv.symm c)).val := by
+  unfold simplicialUndercategoryVertexEquiv
+  rfl
+
 /-- The vertex of `C_{p/}` given by an extension over `K ⋆ Δ⁰` is the vertex of the
 corresponding map `Δ⁰ ⟶ C_{p/}`. -/
 theorem simplicialUndercategoryVertexEquiv_symm_apply {K C : SSet.{u}} (p : K ⟶ C)
@@ -207,6 +215,14 @@ def simplicialOvercategoryVertexEquiv {K C : SSet.{u}} (p : K ⟶ C) :
     (simplicialOvercategory p) _⦋0⦌ ≃
       { f : simplicialJoin (Δ[0] : SSet.{u}) K ⟶ C // simplicialJoinInr Δ[0] K ≫ f = p } :=
   SSet.yonedaEquiv.symm.trans (simplicialOvercategoryHomEquiv p Δ[0])
+
+/-- The join extension of a cone vertex is the extension of its representing point map. -/
+theorem simplicialOvercategoryVertexEquiv_apply_val {K C : SSet.{u}} (p : K ⟶ C)
+    (c : (simplicialOvercategory p) _⦋0⦌) :
+    (simplicialOvercategoryVertexEquiv p c).val =
+      (simplicialOvercategoryHomEquiv p Δ[0] (SSet.yonedaEquiv.symm c)).val := by
+  unfold simplicialOvercategoryVertexEquiv
+  rfl
 
 /-- **HTT Remark 1.2.13.5.** A map `f : K ⋆ Δ⁰ ⟶ C` is a colimit diagram when, as a vertex of
 the undercategory of its restriction to `K`, it is a colimit of that restriction. -/
