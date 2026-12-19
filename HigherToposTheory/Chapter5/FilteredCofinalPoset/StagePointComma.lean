@@ -17,6 +17,12 @@ encountered by that diagram fit in one small stage with a strongly
 final vertex. A relative cone extension inside that stage preserves
 the diagram strictly, including its maps to the nerve and the point
 undercategory.
+
+The proof of `mono_joinInr` adapts the private `mono_inr` proof by the
+lean-formalizations contributors. [Pinned source](https://github.com/higher-category-formalization/lean-formalizations/blob/add9228c0df77a23adcc9653d123929c556bdde1/LeanFormalizations/Quasicategories/SimplicialJoinQuasicategory.lean#L74-L82)
+
+Copyright (c) 2026 The lean-formalizations contributors.
+The adaptation uses Apache-2.0. See `LICENSES/lean-formalizations-Apache-2.0.txt`.
 -/
 
 public section
@@ -40,7 +46,7 @@ local notation "P" => Δ[0]
 abbrev stagePointComma {K N : SSet.{u}} (j : N ⟶ K) (x : P ⟶ K) :=
   pullback j (simplicialUndercategoryProjection x)
 
--- The shared join's private proof uses this same factorization through the left unit.
+/-- The right join inclusion factors through the left unit. -/
 private theorem mono_joinInr (L R : SSet.{u}) : Mono (simplicialJoinInr L R) := by
   let i : (⊥_ SSet.{u}) ⟶ L := initial.to L
   have : Mono i := inferInstanceAs (Mono (initial.to L))
