@@ -13,9 +13,11 @@ import LeanFormalizations.Quasicategories.OneSidedFibrationsKanBase
 /-!
 # Cartesian and coCartesian edges over Kan bases
 
-Over a Kan complex, Cartesian fibrations and coCartesian fibrations agree.
+Over a Kan complex, Cartesian fibrations and coCartesian fibrations are both
+characterized by the categorical fibration condition
+([HTT Proposition 3.3.1.8, printed p. 210](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=228)).
 Both classes of distinguished edges consist of the equivalences in the total
-quasicategory. These are the fibration and marking assertions of
+quasicategory, as used for the markings in
 [HTT Remark 3.1.4.6, printed p. 162](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=180).
 -/
 
@@ -45,13 +47,20 @@ private theorem categoricalFibrations_op_iff (p : X ⟶ S) :
     exact (opEquivalence.toAdjunction.hasLiftingProperty_iff i p).1
       (hp _ (categoricalAnodyneExtensions_op hi))
 
+/-- **HTT Proposition 3.3.1.8(2)–(3).** Over a Kan complex, a coCartesian
+fibration is precisely a categorical fibration. -/
+theorem isCocartesianFibration_iff_categoricalFibrations_of_kanComplex [S.KanComplex] :
+    IsCocartesianFibration p ↔ categoricalFibrations p := by
+  change IsCartesianFibration (opFunctor.map p) ↔ categoricalFibrations p
+  exact isCartesianFibration_iff_categoricalFibrations_of_kanComplex.trans
+    (categoricalFibrations_op_iff p)
+
 /-- Over a Kan complex, the Cartesian and coCartesian fibration conditions
 coincide on the same simplicial map. -/
 theorem isCartesianFibration_iff_isCocartesianFibration_of_kanComplex [S.KanComplex] :
     IsCartesianFibration p ↔ IsCocartesianFibration p :=
   isCartesianFibration_iff_categoricalFibrations_of_kanComplex.trans
-    ((categoricalFibrations_op_iff p).symm.trans
-      isCartesianFibration_iff_categoricalFibrations_of_kanComplex.symm)
+    isCocartesianFibration_iff_categoricalFibrations_of_kanComplex.symm
 
 /-- Over a Kan base, an edge of an inner fibration is Cartesian exactly when
 it is an equivalence in the total quasicategory. -/
