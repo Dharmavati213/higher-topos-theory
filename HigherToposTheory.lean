@@ -437,6 +437,7 @@ public import HigherToposTheory.Chapter4.InjectiveSimplexPullback
 public import HigherToposTheory.Chapter4.NecklaceRightMapping
 public import HigherToposTheory.Chapter4.NecklaceReplacement
 public import HigherToposTheory.Chapter4.LastVertexMap
+public import HigherToposTheory.Chapter4.CofinalFirstVertex
 public import HigherToposTheory.Chapter4.SingularGroupoidCompletion
 public import HigherToposTheory.Chapter4.DiagramDecompositionRetraction
 public import HigherToposTheory.Chapter4.DiagramDecomposition
