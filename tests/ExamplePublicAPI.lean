@@ -75,6 +75,15 @@ example : List Lean.Name := [
   ``HigherToposTheory.isKappaFiltered_of_isFinal,
   ``HigherToposTheory.isKappaFiltered_of_isHFinal]
 
+-- FreeEndomorphismPresentation
+example : List Lean.Name := [
+  ``FreeEndomorphism.generator_nondegenerate,
+  ``FreeEndomorphism.generator_only_nondegenerate_edge,
+  ``FreeEndomorphism.presentation_dimension_le_one,
+  ``FreeEndomorphism.presentation_innerAnodyne,
+  ``FreeEndomorphism.presentation_categoricalEquivalence,
+  ``FreeEndomorphism.rightMappingSpaceIsoNat]
+
 -- HFinalContractibility
 example : List Lean.Name := [
   ``simplicialGeometricWeakEquivalences_realizedHom_toPoint_iff,
