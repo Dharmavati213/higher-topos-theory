@@ -468,6 +468,7 @@ public import HigherToposTheory.Chapter4.PointedMappingFiberComparison
 public import HigherToposTheory.Chapter4.PointedYonedaTransport
 public import HigherToposTheory.Chapter4.PointedYonedaTriangles
 public import HigherToposTheory.Chapter4.PointedEvaluationTriangles
+public import HigherToposTheory.Chapter4.PointedColimitSectionCriterion
 public import HigherToposTheory.Chapter4.FilteredGeometricColimits
 public import HigherToposTheory.Chapter4.RightMappingLeftColumn
 public import HigherToposTheory.Chapter4.RightMappingComparisonSquare
@@ -563,6 +564,7 @@ public import HigherToposTheory.Chapter4.FatUndercategoryFibres
 public import HigherToposTheory.Chapter4.JoinRealizationEquivalence
 public import HigherToposTheory.Chapter4.FatOvercategory
 public import HigherToposTheory.Chapter4.ColimitMappingSpaceCriterion
+public import HigherToposTheory.Chapter4.ColimitSectionCriterion
 public import HigherToposTheory.Chapter4.NecklaceHomCategory
 public import HigherToposTheory.Chapter4.NecklaceColimit
 public import HigherToposTheory.Chapter4.NecklaceStrictFibers

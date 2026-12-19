@@ -1,6 +1,6 @@
 module
 
-import HigherToposTheory.Chapter4.PointedMappingFibration
+import HigherToposTheory.Chapter4.PointedColimitSectionCriterion
 import all Examples.StrictFilteredRightCones
 import LeanFormalizations.Quasicategories.FilteredColimitKanHomotopyEquivalences
 
@@ -37,6 +37,14 @@ example :
     (monomorphisms SSet.{1}).rlp
       (sectionSpaceRestriction i (mappingRightFibration pointedSpacesProjection TwoLarge).hom coneNerve) := by
   apply rlp_monomorphisms_mappingRightSectionRestriction_strictKanCocone cocone stages_kan colimitKan
+  have h : colimit.desc stages cocone = 𝟙 _ :=
+    colimit.hom_ext (fun j ↦ (colimit.ι_desc _ _).trans (Category.comp_id _).symm)
+  rw [h]
+  exact simplicialGeometricWeakEquivalences.of_isIso _
+
+-- The colimit of the same nonconstant diagram gives a colimiting cone in spaces.
+example : IsColimitDiagram coneNerve := by
+  apply isColimitDiagram_strictKanCoconeNerve_of_geometric cocone stages_kan colimitKan
   have h : colimit.desc stages cocone = 𝟙 _ :=
     colimit.hom_ext (fun j ↦ (colimit.ι_desc _ _).trans (Category.comp_id _).symm)
   rw [h]

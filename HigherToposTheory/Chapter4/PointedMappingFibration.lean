@@ -160,6 +160,36 @@ private theorem isPullback_fiberRestriction {A B E S : SSet.{u}} (p : E ⟶ S)
   exact IsPullback.of_hasPullback (i ≫ b) p
 
 set_option backward.isDefEq.respectTransparency false in
+/-- A geometric weak equivalence on the pulled-back total spaces of a cone
+makes section restriction into its mapping right fibration a trivial Kan fibration. -/
+theorem rlp_monomorphisms_mappingRightSectionRestriction_rightCone_of_geometric
+    {E S K Y : SSet.{u}} [Y.KanComplex] (p : E ⟶ S) (hp : leftFibrations p)
+    (b : simplicialRightCone K ⟶ S)
+    (h : simplicialGeometricWeakEquivalences
+      (pullback.fst (pullback.snd p b) (simplicialRightConeDiagram.app K))) :
+    (monomorphisms SSet.{u}).rlp
+      (sectionSpaceRestriction (simplicialRightConeDiagram.app K) (mappingRightFibration p Y).hom b) := by
+  let q := pullback.snd p b
+  let i := simplicialRightConeDiagram.app K
+  have hq : leftFibrations q := leftFibrations.of_isPullback (IsPullback.of_hasPullback p b) hp
+  have hi := leftAnodyneExtensions_rightConeBaseInclusion_of_geometric q hq h
+  let t : Over.mk (i ≫ b) ⟶ Over.mk b := Over.homMk i rfl
+  let j := ((Over.pullback p).map t).left
+  let e := pullbackSymmetry b p
+  have sq : IsPullback (j ≫ e.hom) (pullback.fst (i ≫ b) p) q i := by
+    apply (isPullback_fiberRestriction p b i).of_iso (Iso.refl _) e (Iso.refl _) (Iso.refl _)
+    · exact (Category.id_comp _).symm
+    · simp
+    · exact (Category.comp_id _).trans (pullbackSymmetry_hom_comp_snd b p).symm
+    · simp
+  apply rlp_monomorphisms_mappingRightSectionRestriction
+  change anodyneExtensions j
+  apply (MorphismProperty.cancel_right_of_respectsIso anodyneExtensions j e.hom).1
+  rw [← sq.isoPullback_hom_fst]
+  exact anodyneExtensions.comp_mem _ _ (anodyneExtensions.of_isIso _)
+    (leftAnodyneExtensions_le_anodyneExtensions _ hi)
+
+set_option backward.isDefEq.respectTransparency false in
 /-- For the actual strict filtered pointed-spaces pullback, the ordinary
 colimit comparison implies the lifting criterion on the restriction of
 sections into the mapping right fibration. -/
@@ -171,27 +201,9 @@ theorem rlp_monomorphisms_mappingRightSectionRestriction_strictKanCocone
       (sectionSpaceRestriction
         (simplicialRightConeDiagram.app ((SSet.uliftFunctor.{u + 1, u}).obj (nerve C)))
         (mappingRightFibration pointedSpacesProjection Y).hom (strictKanCoconeNerve c hF hc)) := by
-  let q := strictKanCoconePointedProjection c hF hc
-  let i := simplicialRightConeDiagram.app ((SSet.uliftFunctor.{u + 1, u}).obj (nerve C))
-  let b := strictKanCoconeNerve c hF hc
-  have hi := leftAnodyneExtensions_rightConeBaseInclusion_of_geometric q
-    (leftFibrations_strictKanCoconePointedProjection c hF hc)
+  exact rlp_monomorphisms_mappingRightSectionRestriction_rightCone_of_geometric
+    pointedSpacesProjection leftFibrations_pointedSpacesProjection (strictKanCoconeNerve c hF hc)
     ((simplicialGeometricWeakEquivalences_strictKanCoconePointedBase_iff_colimit_desc c hF hc).2 h)
-  let t : Over.mk (i ≫ b) ⟶ Over.mk b := Over.homMk i rfl
-  let j := ((Over.pullback pointedSpacesProjection).map t).left
-  let e := pullbackSymmetry b pointedSpacesProjection
-  have sq : IsPullback (j ≫ e.hom) (pullback.fst (i ≫ b) pointedSpacesProjection) q i := by
-    apply (isPullback_fiberRestriction pointedSpacesProjection b i).of_iso (Iso.refl _) e (Iso.refl _) (Iso.refl _)
-    · exact (Category.id_comp _).symm
-    · simp
-    · exact (Category.comp_id _).trans (pullbackSymmetry_hom_comp_snd b pointedSpacesProjection).symm
-    · simp
-  apply rlp_monomorphisms_mappingRightSectionRestriction
-  change anodyneExtensions j
-  apply (MorphismProperty.cancel_right_of_respectsIso anodyneExtensions j e.hom).1
-  rw [← sq.isoPullback_hom_fst]
-  exact anodyneExtensions.comp_mem _ _ (anodyneExtensions.of_isIso _)
-    (leftAnodyneExtensions_le_anodyneExtensions _ hi)
 
 end
 
