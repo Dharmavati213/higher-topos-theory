@@ -1,6 +1,7 @@
 module
 
 public import HigherToposTheory.Chapter3.MarkedAnodyne
+public import HigherToposTheory.Chapter1.SmallLowerSets
 public import Mathlib.CategoryTheory.Limits.Constructions.Over.Connected
 public import Mathlib.CategoryTheory.WithTerminal.Cone
 public import Mathlib.Order.Extension.Well
@@ -12,13 +13,15 @@ For HTT Lemma A.1.5.6 (April 9, 2017, printed pp. 800–801,
 [PDF pp. 818–819](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=818)), colimits
 of the restricted tree are computed under its root. Extending the order on the difference
 of two lower sets to a well-order gives a transfinite filtration of the canonical inclusion.
+For HTT Lemma A.1.5.8 (printed pp. 802–803), directed covers of the tree give colimit
+cocones with the same canonical inclusion maps, in particular the cover by its small lower sets.
 -/
 
 @[expose] public section
 
 open CategoryTheory Limits MorphismProperty
 
-universe w v u
+universe w v u z i j
 
 namespace HigherToposTheory
 namespace CellTree
@@ -191,15 +194,18 @@ end AdjoinVertex
 section Union
 
 variable {D : Type u} [Category.{v} D] [HasColimitsOfSize.{w,w} D] (F : A ⥤ D)
-  {J : Type w} [PartialOrder J] (stage : J → Set A) (hstage : Monotone stage)
+  {J : Type j} [PartialOrder J] (stage : J → Set A) (hstage : Monotone stage)
 
-private noncomputable def stageDiagram : J ⥤ D where
+/-- The diagram of restricted colimits along a monotone family of sets of vertices. -/
+noncomputable def stageDiagram : J ⥤ D where
   obj j := colimit (restrict F (stage j))
   map f := inclusion F (hstage (leOfHom f))
   map_id j := inclusion_refl F (stage j)
   map_comp f g := (inclusion_comp F (hstage (leOfHom f)) (hstage (leOfHom g))).symm
 
-private noncomputable abbrev stageCocone {B : Set A} (h : ∀ j, stage j ⊆ B) :
+/-- The cocone at the restricted colimit of a set containing every stage. Its legs are
+the maps induced by inclusion of the stages. -/
+noncomputable abbrev stageCocone {B : Set A} (h : ∀ j, stage j ⊆ B) :
     Cocone (stageDiagram F stage hstage) where
   pt := colimit (restrict F B)
   ι := {
@@ -210,7 +216,8 @@ private noncomputable abbrev stageCocone {B : Set A} (h : ∀ j, stage j ⊆ B) 
       simp
   }
 
-private noncomputable def isColimit_stageCocone [IsDirectedOrder J] {B : Set A}
+/-- A directed family covering `B` computes the restricted colimit at `B`. -/
+noncomputable def isColimit_stageCocone [IsDirectedOrder J] {B : Set A}
     (h : ∀ j, stage j ⊆ B) (cover : ∀ b : B, ∃ j, b.val ∈ stage j) :
     IsColimit (stageCocone F stage hstage h) := by
   classical
@@ -262,6 +269,52 @@ private noncomputable def isColimit_stageCocone [IsDirectedOrder J] {B : Set A}
     dsimp only [leg]
     exact (ι_inclusion_assoc F (h (index b)) ⟨b.val, mem_index b⟩ f).symm.trans
       (congrArg (colimit.ι (restrict F (stage (index b))) ⟨b.val, mem_index b⟩ ≫ ·) hb)
+
+omit [WellFoundedLT A] in
+/-- Reindexing the stages reindexes the diagram of restricted colimits. -/
+theorem stageDiagram_comp {I : Type i} [PartialOrder I] (u : I ⥤ J) :
+    stageDiagram F (fun i ↦ stage (u.obj i))
+      (fun _ _ h ↦ hstage (leOfHom (u.map (homOfLE h)))) =
+      u ⋙ stageDiagram F stage hstage := by
+  rfl
+
+/-- The restricted colimit over a directed union is the colimit of the stages,
+including when the stages form the sequence in the proof of HTT A.1.5.8. -/
+noncomputable def isColimit_stageUnionCocone [IsDirectedOrder J] :
+    IsColimit (stageCocone F stage hstage (Set.subset_iUnion stage)) :=
+  isColimit_stageCocone F stage hstage (Set.subset_iUnion stage)
+    (fun b ↦ Set.mem_iUnion.mp b.property)
+
+section SmallLowerSet
+
+variable (κ : Cardinal.{z})
+
+/-- The diagram of restricted colimits over the small lower sets, ordered by inclusion. -/
+noncomputable abbrev smallLowerSetDiagram : SmallLowerSet A κ ⥤ D :=
+  stageDiagram F (fun B : SmallLowerSet A κ ↦ (B.val : Set A)) (fun _ _ h ↦ h)
+
+/-- The cocone at the colimit of the whole diagram, with the actual inclusion legs. -/
+noncomputable abbrev smallLowerSetCocone : Cocone (smallLowerSetDiagram F κ) :=
+  stageCocone F (fun B : SmallLowerSet A κ ↦ (B.val : Set A)) (fun _ _ h ↦ h)
+    (fun _ ↦ Set.subset_univ _)
+
+/-- When strict predecessor sets are small, the small lower sets cover the entire
+diagram and the canonical cocone is colimiting. Applied to a cell tree, this is the
+colimit under the root used to factor the endomorphism in HTT A.1.5.8. -/
+noncomputable def isColimit_smallLowerSetCocone [Fact κ.IsRegular]
+    (hPred : ∀ a : A, HasCardinalLT (Set.Iio a) κ) :
+    IsColimit (smallLowerSetCocone F κ) := by
+  letI : IsCardinalFiltered (SmallLowerSet A κ) κ := isCardinalFiltered_smallLowerSet
+  letI : IsFiltered (SmallLowerSet A κ) := isFiltered_of_isCardinalFiltered _ κ
+  letI : IsDirectedOrder (SmallLowerSet A κ) := IsFiltered.isDirectedOrder _
+  refine isColimit_stageCocone F (fun B : SmallLowerSet A κ ↦ (B.val : Set A))
+    (fun _ _ h ↦ h) (fun _ ↦ Set.subset_univ _) ?_
+  intro b
+  apply Set.mem_iUnion.mp
+  rw [iUnion_smallLowerSet hPred]
+  exact b.property
+
+end SmallLowerSet
 
 end Union
 
