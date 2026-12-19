@@ -5,6 +5,14 @@ public import Mathlib.Topology.Category.TopCat.ULift
 
 /-!
 # Geometric realization and universe lift
+
+The private density lemma adapts the converse of Mathlib's
+[`isLeftKanExtension_along_shrinkYoneda_iff`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Functor/KanExtension/RestrictedYoneda.lean#L221-L232)
+to the lifted Yoneda embedding and a target category with larger hom types.
+
+For the adapted portion: Copyright (c) 2026 Joël Riou. All rights reserved.
+Authors: Joël Riou, Bhavik Mehta.
+Released under Apache 2.0 as described in `LICENSES/Mathlib-Apache-2.0.txt`.
 -/
 
 public section
