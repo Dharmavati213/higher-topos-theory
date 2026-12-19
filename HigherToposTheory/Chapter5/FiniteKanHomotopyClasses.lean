@@ -84,7 +84,7 @@ abbrev simplicialMapClasses (K : SSet.{u}) : SSet.{u} ⥤ Type u :=
   ihom K ⋙ π₀Functor
 
 /-- The class of an actual simplicial map. -/
-noncomputable def simplicialMapClass {K X : SSet.{u}} (f : K ⟶ X) :
+@[expose] noncomputable def simplicialMapClass {K X : SSet.{u}} (f : K ⟶ X) :
     (simplicialMapClasses K).obj X :=
   π₀.mk (functionSpaceVertexEquiv K X f)
 
@@ -202,7 +202,8 @@ theorem finiteSimplicialMapClasses_jointly_surjective (K : SSet.{u}) [K.Finite]
   exact Types.FilteredColimit.jointly_surjective_of_isColimit_of_hasCardinalLT τ
     (isColimit_finiteSimplicialMapClasses K (J := J) (F := F) (c := c) hc) hI x
 
-private theorem hasCardinalLT_finiteSimplicialHom {K X : SSet.{u}} [K.Finite]
+/-- Maps from a finite simplicial set into a κ-small simplicial set form a κ-small type. -/
+theorem hasCardinalLT_finiteSimplicialHom {K X : SSet.{u}} [K.Finite]
     {κ : Cardinal.{q}} [Fact κ.IsRegular] (hκ : Cardinal.aleph0 < κ)
     (hX : IsKappaSmall X κ) : HasCardinalLT (K ⟶ X) κ := by
   classical
@@ -251,6 +252,28 @@ theorem hasCardinalLT_finiteSimplicialMapClasses_of_model {K X M : SSet.{u}} [K.
   simpa only [Category.assoc, Category.comp_id] using
     KanHomotopyCategory.homotopy_precomp f h
 
+/-- A `τ`-filtered colimit of `κ`-small types remains `κ`-small for `κ < τ`.
+Any counterexample supplies a `κ`-sized family with distinct images, which
+must be represented at one stage. -/
+theorem hasCardinalLT_isCardinalFiltered_colimit {J : Type v} [Category.{w} J]
+    {κ τ : Cardinal.{q}} [Fact τ.IsRegular] [IsCardinalFiltered J τ]
+    (hκτ : κ < τ) {F : J ⥤ Type u} {c : Cocone F} (hc : IsColimit c)
+    (hstage : ∀ j, HasCardinalLT (F.obj j) κ) : HasCardinalLT c.pt κ := by
+  by_contra h
+  rw [HasCardinalLT, not_lt, ← Cardinal.mk_out κ, Cardinal.lift_mk_le'] at h
+  obtain ⟨x⟩ := h
+  have hI : HasCardinalLT κ.out τ := by
+    rwa [hasCardinalLT_iff_cardinal_mk_lt, Cardinal.mk_out]
+  obtain ⟨j, y, hy⟩ :=
+    Types.FilteredColimit.jointly_surjective_of_isColimit_of_hasCardinalLT τ hc hI x
+  have hyinj : Function.Injective y := by
+    intro i i' e
+    apply x.injective
+    rw [← hy i, ← hy i', e]
+  have hlt := (hstage j).of_injective y hyinj
+  rw [hasCardinalLT_iff_cardinal_mk_lt, Cardinal.mk_out] at hlt
+  exact (lt_irrefl κ) hlt
+
 /-- The first cardinality claim in the proof of HTT 5.4.3.1. A
 `κ`-sized collection of distinct classes would lift to one stage, contradicting
 the bound given by that stage's small Kan model. -/
@@ -263,22 +286,13 @@ theorem hasCardinalLT_finiteSimplicialMapClasses_filteredColimit (K : SSet.{u}) 
     (hModel : ∀ j, ∃ M : SSet.{u}, M.KanComplex ∧ IsKappaSmall M κ ∧
       ∃ a : M ⟶ F.obj j, HasSimplicialHomotopyInverse a) :
     HasCardinalLT ((simplicialMapClasses K).obj c.pt) κ := by
-  by_contra h
-  rw [HasCardinalLT, not_lt, ← Cardinal.mk_out κ, Cardinal.lift_mk_le'] at h
-  obtain ⟨x⟩ := h
-  have hI : HasCardinalLT κ.out τ := by
-    rwa [hasCardinalLT_iff_cardinal_mk_lt, Cardinal.mk_out]
-  obtain ⟨j, y, hy⟩ := finiteSimplicialMapClasses_jointly_surjective K hc hI x
-  have hyinj : Function.Injective y := by
-    intro i i' e
-    apply x.injective
-    rw [← hy i, ← hy i', e]
+  let : IsFiltered J := isFiltered_of_isCardinalFiltered J τ
+  refine hasCardinalLT_isCardinalFiltered_colimit hκτ
+    (isColimit_finiteSimplicialMapClasses K (F := F) (c := c) hc) ?_
+  intro j
   let : (F.obj j).KanComplex := hKan j
   obtain ⟨M, _, hM, a, ha⟩ := hModel j
-  have hlt := (hasCardinalLT_finiteSimplicialMapClasses_of_model (K := K)
-    hκ hM a ha).of_injective y hyinj
-  rw [hasCardinalLT_iff_cardinal_mk_lt, Cardinal.mk_out] at hlt
-  exact (lt_irrefl κ) hlt
+  exact hasCardinalLT_finiteSimplicialMapClasses_of_model hκ hM a ha
 
 end
 
