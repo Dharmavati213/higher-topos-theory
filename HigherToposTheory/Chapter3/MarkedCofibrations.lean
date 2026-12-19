@@ -16,8 +16,8 @@ HTT Definition A.1.2.2 (April 9, 2017, printed p. 789,
 in a category with small colimits weakly saturated if it is stable under pushouts, transfinite
 compositions and retracts. `IsWeaklySaturated` also asks for stability under coproducts. When
 coproducts indexed by `Type w` exist, coproduct closure needs only pushouts and transfinite
-compositions (`isStableUnderCoproducts_of_isStableUnderTransfiniteComposition`). Weak saturation
-then means stability under pushouts, retracts and Mathlib's transfinite compositions require continuity at limit stages. A.1.2.2 (2)
+compositions (`isStableUnderCoproducts_of_isStableUnderTransfiniteComposition`).
+Mathlib's transfinite compositions require continuity at limit stages. A.1.2.2 (2)
 allows a noninvertible comparison from the earlier colimit to the stage.
 `isStableUnderSourceTransfiniteComposition_iff` proves that the two closure conditions agree
 in the same index universe. The class `markedAnodyne` is consequently the smallest class
