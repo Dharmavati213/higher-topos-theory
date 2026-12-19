@@ -94,6 +94,13 @@ example : List Lean.Name := [
   ``HigherToposTheory.IsCofinal.categoricalEquivalences_simplicialUndercategoryRestrict,
   ``HigherToposTheory.IsCofinal.isCategoricalEquivalence_simplicialUndercategoryRestrict]
 
+-- JoinParameterComparison
+example : List Lean.Name := [
+  ``HigherToposTheory.joinLeftMappingHomEquiv,
+  ``HigherToposTheory.joinRightMappingHomEquiv,
+  ``HigherToposTheory.joinMappingComparisonTargetHomEquiv,
+  ``HigherToposTheory.joinParameterMappingComparison]
+
 -- Filtered
 example : List Lean.Name := [
   ``HigherToposTheory.isKappaFiltered_of_isFinal,

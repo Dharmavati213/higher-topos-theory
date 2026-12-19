@@ -27,9 +27,8 @@ properties so that the definition needs no colimits. In a category with coproduc
 `Type w` the extra condition is redundant (`isWeaklySaturated_iff_of_hasCoproducts` in
 `HigherToposTheory.Chapter3.MarkedCofibrations`). `Set⁺_Δ` has small colimits
 (`HigherToposTheory.Chapter3.MarkedLimits`), so `markedAnodyne` is the class of the source
-(`MarkedSSet.markedAnodyne_iff`), up to the unformalized comparison of Mathlib's continuous
-transfinite compositions with those of A.1.2.2. For marked simplicial sets in `Type u` we take
-`w = u`.
+(`MarkedSSet.markedAnodyne_iff_sourceWeaklySaturated`). For marked simplicial sets in
+`Type u` we take `w = u`.
 
 `weakSaturation.{w} G` is the intersection of all weakly saturated classes containing `G`, which
 is the smallest one (`weakSaturation_le`). For any class `T` the class `T.llp` is weakly
