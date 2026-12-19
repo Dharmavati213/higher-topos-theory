@@ -332,6 +332,7 @@ public import HigherToposTheory.Chapter3.RelativeNerve
 public import HigherToposTheory.Chapter3.RelativeNerveMixedHoms
 public import HigherToposTheory.Chapter3.RelativeNerveUnstraightening
 public import HigherToposTheory.Chapter3.RelativeNerveFiberEquivalence
+public import HigherToposTheory.Chapter3.RelativeNerveIndexRestriction
 public import HigherToposTheory.Chapter3.MarkedCartesianRecognition
 public import HigherToposTheory.Chapter3.CountableKanGenerators
 public import HigherToposTheory.Chapter3.MarkedMappingOverPoint
