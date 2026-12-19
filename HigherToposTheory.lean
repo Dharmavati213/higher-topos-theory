@@ -265,6 +265,7 @@ public import HigherToposTheory.Chapter2.RightFibrationPointwiseEquivalences
 public import HigherToposTheory.Chapter2.SliceSectionRestriction
 public import HigherToposTheory.Chapter2.RealizedRightMappingWeight
 public import HigherToposTheory.Chapter2.OrdinalFirstFiberMate
+public import HigherToposTheory.Chapter2.CoherentStraighteningChangeOfBase
 public import HigherToposTheory.Chapter2.OrdinalStraighteningEquivalence
 public import HigherToposTheory.Chapter2.TopologicalNerveCounit
 public import HigherToposTheory.Chapter4.CoherentNerveCounitEquivalence
