@@ -17,4 +17,8 @@ example : List Lean.Name :=
     ``simplicialRelativeLeftConeFunctor_baseIso,
     ``simplicialGeometricWeakEquivalences_of_covariantHEquivalences_of_leftFibration,
     ``covariantHEquivalences_rightConeBaseInclusion_iff_geometric,
-    ``pointedColimitConditions_tfae]
+    ``pointedColimitConditions_tfae,
+    ``covariantHEquivalences_iff_geometric_vertexFibres,
+    ``simplicialGeometricWeakEquivalences_pullback_of_covariantHEquivalences,
+    ``LeftFibrationCovariantZigzag.of_vertexFibres,
+    ``classifiedLeftFibrationColimitConditions_tfae]

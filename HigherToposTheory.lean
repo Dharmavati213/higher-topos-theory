@@ -494,6 +494,7 @@ public import HigherToposTheory.Chapter4.PointedEvaluationTriangles
 public import HigherToposTheory.Chapter4.PointedColimitSectionCriterion
 public import HigherToposTheory.Chapter4.PointedSpacesSmallPullback
 public import HigherToposTheory.Chapter4.PointedColimitGeometricConverse
+public import HigherToposTheory.Chapter4.ClassifiedLeftFibrationColimits
 public import HigherToposTheory.Chapter4.FilteredGeometricColimits
 public import HigherToposTheory.Chapter4.RightMappingLeftColumn
 public import HigherToposTheory.Chapter4.RightMappingComparisonSquare
