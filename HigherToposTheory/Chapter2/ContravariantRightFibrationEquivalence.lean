@@ -11,8 +11,9 @@ import all LeanFormalizations.Quasicategories.OneSidedFibrationFiberwiseEquivale
 # Contravariant equivalences of right fibrations
 
 [HTT Corollary 2.2.3.13](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=104)
-(April 9, 2017, printed p. 86). Pointwise equivalence is tested on the strict
-pullback fibers of the original maps over an arbitrary simplicial base.
+(April 9, 2017, printed p. 86). A map of right fibrations over an arbitrary
+simplicial base is a contravariant equivalence if it is an equivalence on
+the strict pullback fibers of the original maps.
 -/
 
 public section
