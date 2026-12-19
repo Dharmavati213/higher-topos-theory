@@ -1,4 +1,5 @@
 import HigherToposTheory.Chapter5.SiftedSimplexCategory
+import HigherToposTheory.Chapter6.OrdinarySimplicialObjects
 
 /-!
 Examples for HTT Lemma 5.5.8.4 and the criterion `isSifted_nerve_iff` for nerves.
@@ -17,17 +18,11 @@ namespace SiftedSimplexCategoryTests
 example : IsWeaklyContractible (nerve SimplexCategory).op :=
   isSifted_op_nerve_simplexCategory.isWeaklyContractible
 
-/-! ### Categories with a terminal object -/
+-- The same holds in every universe for the Chapter 6 model `simplexCategoryNerve` of `N(Δ)`.
+example : IsWeaklyContractible (simplexCategoryNerve.{u}).op :=
+  isSifted_op_nerve_asSmall_simplexCategory.isWeaklyContractible
 
--- A terminal object `t` of `C`, with its unique maps, is terminal in each comma category of the
--- diagonal of `C`. By the criterion, `N(C)` is sifted.
-theorem isSifted_nerve_of_isTerminal {C : Type u} [Category.{u} C] {t : C}
-    (ht : IsTerminal t) : HigherToposTheory.IsSifted (nerve C) :=
-  (isSifted_nerve_iff C).2 ⟨⟨t⟩, fun d ↦ isWeaklyContractible_nerve_of_isTerminal
-    (c := StructuredArrow.mk (Y := t) (⟨ht.from d.1, ht.from d.2⟩ : d ⟶ (t, t)))
-    (IsTerminal.ofUniqueHom (fun x ↦ StructuredArrow.homMk (ht.from x.right)
-      (Prod.hom_ext (ht.hom_ext _ _) (ht.hom_ext _ _)))
-      (fun _ _ ↦ StructuredArrow.hom_ext _ _ (ht.hom_ext _ _)))⟩
+/-! ### Categories with a terminal object -/
 
 -- `⦋0⦌` is terminal in `Δ`, so `N(Δ)` is sifted as well as `N(Δ)ᵒᵖ`.
 example : HigherToposTheory.IsSifted (nerve SimplexCategory) :=

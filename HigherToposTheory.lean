@@ -639,3 +639,4 @@ public import HigherToposTheory.Chapter4.RelativeColimitInvariance
 public import HigherToposTheory.Chapter4.PushoutPasting
 public import HigherToposTheory.Chapter5.SiftedSimplicialSets
 public import HigherToposTheory.Chapter5.SiftedSimplexCategory
+public import HigherToposTheory.Chapter4.NerveProductComparison
