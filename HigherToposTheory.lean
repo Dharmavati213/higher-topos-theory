@@ -273,6 +273,7 @@ public import HigherToposTheory.Chapter2.LocallyCartesianConsequences
 public import HigherToposTheory.Chapter2.ProductSimplexTests
 public import HigherToposTheory.Chapter2.CartesianCriterionCounterexample
 public import HigherToposTheory.Chapter2.MinimalInnerFibrations
+public import HigherToposTheory.Chapter2.MinimalKanFibrations
 public import HigherToposTheory.Chapter2.MinimalBoundaryUniqueness
 public import HigherToposTheory.Chapter2.EquivalenceCylinderBoundaryReduction
 public import HigherToposTheory.Chapter2.SkeletalCellGluing
