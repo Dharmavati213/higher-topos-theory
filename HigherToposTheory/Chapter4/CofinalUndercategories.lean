@@ -105,11 +105,11 @@ the dual of Corollary 1.2.12.5 (in Remark 1.2.12.6,
   file does not import. The converse, from Definition 1.1.5.14 to the shared
   test, is open.
 * The converse implications test cofinality on the ∞-category of spaces.
-  They need Lemma 4.1.1.5, the classification of right fibrations
-  (Corollary 3.3.2.8) and limits of spaces (Corollary 4.2.4.8), which are not
-  available. The ∞-category of spaces is large, so they also need `C` in a
-  universe above that of `K` and `K'`, which the statements here exclude.
-* Lemma 4.1.1.5 and Remark 4.1.1.6 are not formalized.
+  Lemma 4.1.1.5 is available in `JoinParameterComparison`. The classification
+  of right fibrations (Corollary 3.3.2.8) and limits of spaces (Corollary 4.2.4.8)
+  remain open. The ∞-category of spaces is large, so the converses also need `C`
+  in a universe above that of `K` and `K'`, which the statements here exclude.
+* The specific chain of Remark 4.1.1.6 remains open.
 
 All simplicial sets lie in one universe `u`, as in `HigherToposTheory.IsCofinal`.
 In particular the ambient quasicategory lies in the same universe as the
