@@ -252,6 +252,7 @@ public import HigherToposTheory.Chapter3.RelativeNerveIndexRestriction
 public import HigherToposTheory.Chapter3.CoherentUnstraighteningPullback
 public import HigherToposTheory.Chapter3.PointedSpacesClassifier
 public import HigherToposTheory.Chapter3.PointedSpacesComparisonIso
+public import HigherToposTheory.Chapter3.MappingRightFibration
 public import HigherToposTheory.Chapter3.MarkedCartesianRecognition
 public import HigherToposTheory.Chapter3.CountableKanGenerators
 public import HigherToposTheory.Chapter3.MarkedMappingOverPoint
@@ -341,6 +342,7 @@ public import HigherToposTheory.Chapter4.StrictFilteredRightCones
 public import HigherToposTheory.Chapter4.CoherentFilteredRightCones
 public import HigherToposTheory.Chapter4.GeometricUniverseLift
 public import HigherToposTheory.Chapter4.FilteredPointedRightCones
+public import HigherToposTheory.Chapter4.PointedMappingFibration
 public import HigherToposTheory.Chapter4.FilteredGeometricColimits
 public import HigherToposTheory.Chapter4.RightMappingLeftColumn
 public import HigherToposTheory.Chapter4.RightMappingComparisonSquare
