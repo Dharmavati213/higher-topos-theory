@@ -36,6 +36,7 @@ public import HigherToposTheory.Chapter1.SimplicialJoinDetermination
 public import HigherToposTheory.Chapter1.SliceNerve
 public import HigherToposTheory.Chapter1.NerveReconstruction
 public import HigherToposTheory.Chapter1.SimplicialNerve
+public import HigherToposTheory.Chapter1.EnrichedOrdinalTail
 public import HigherToposTheory.Chapter1.SimplicialCategoryProducts
 public import HigherToposTheory.Chapter1.SimplicialNerveFibrations
 public import HigherToposTheory.Chapter1.OrdinalThickeningUniverseTransport
