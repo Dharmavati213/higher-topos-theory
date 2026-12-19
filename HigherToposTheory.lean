@@ -268,6 +268,7 @@ public import HigherToposTheory.Chapter2.RelativeCones
 public import HigherToposTheory.Chapter2.RelativeRightConeBaseChange
 public import HigherToposTheory.Chapter2.CoherentRelativeFirstFiberNaturality
 public import HigherToposTheory.Chapter2.CovariantModelStructure
+public import HigherToposTheory.Chapter2.CovariantEquivalencePushouts
 public import HigherToposTheory.Chapter2.ContravariantModelStructure
 public import HigherToposTheory.Chapter2.RightFibrationSimplexFiber
 public import HigherToposTheory.Chapter2.SimplicialSliceMappingCylinder
