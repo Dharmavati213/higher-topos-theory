@@ -518,7 +518,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 4.3.2.12,Lemma,4.3.2,297,279,proved,HigherToposTheory.PointwiseKanExtension.hasLift_sectionSpaceRestriction | HigherToposTheory.PointwiseKanExtension.exists_boundaryFamilyExtension,The actual fixed-base section-space square fills in every positive parameter dimension from pointwise relative left Kan extension at its first vertex. The relative comma colimit on each outside cell yields the strict product boundary lift and the suffix filtration assembles it.
 4.3.2.13,Lemma,4.3.2,300,282,proved,HigherToposTheory.PointwiseKanExtension.exists_pointwiseRelativeLeftKanExtension_iff | HigherToposTheory.PointwiseKanExtension.IsPointwiseRelativeLeftKanExtension | HigherToposTheory.PointwiseKanExtension.HasRelativeCommaColimits,For the full subcategory selected by an object property and a categorical fibration over a quasicategory the theorem proves both directions using the actual comma simplicial sets and strict commutative triangles. The proof assembles the actual suffix stages by Zorn and proves the included comma condition using the identity point.
 4.3.2.14,Corollary,4.3.2,301,283,planned,,
-4.3.2.15,Proposition,4.3.2,302,284,planned,,
+4.3.2.15,Proposition,4.3.2,302,284,proved,HigherToposTheory.PointwiseKanExtension.trivialKanFibrations_pointwiseRestriction,The restriction between the actual full subcategories of the fixed-base section spaces is a trivial Kan fibration. Relative comma colimits supply lifts in degree zero and the first boundary vertex gives strict lifts in every positive degree.
 4.3.2.16,Corollary,4.3.2,302,284,planned,,
 4.3.2.17,Proposition,4.3.2,302,284,planned,,
 4.3.2.18,Remark,4.3.2,303,285,planned,,
