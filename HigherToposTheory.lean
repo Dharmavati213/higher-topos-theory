@@ -399,6 +399,7 @@ public import HigherToposTheory.Chapter4.RightMappingComparisonConsequences
 public import HigherToposTheory.Chapter4.HFinalVertexSubcategory
 public import HigherToposTheory.Chapter4.CofinalUndercategoryEquivalence
 public import HigherToposTheory.Chapter5.FilteredHFinal
+public import HigherToposTheory.Chapter5.FilteredStageUnion
 public import HigherToposTheory.Chapter5.ConeCylinderComparison
 public import HigherToposTheory.Chapter4.InfinityColimitComparison
 public import HigherToposTheory.Chapter5.RightExactHInitial
