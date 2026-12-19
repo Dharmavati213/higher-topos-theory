@@ -3,6 +3,7 @@ module
 public import HigherToposTheory.Chapter2.HomotopyCartesianSquares
 public import LeanFormalizations.Quasicategories.FilteredColimitKanHomotopyEquivalences
 import LeanFormalizations.Quasicategories.FilteredColimitMonoLifting
+import LeanFormalizations.Quasicategories.KanPullbackCospans
 import Mathlib.CategoryTheory.Limits.FilteredColimitCommutesFiniteLimit
 import Mathlib.CategoryTheory.Limits.Preserves.FunctorCategory
 
@@ -19,7 +20,7 @@ The comparison uses the actual strict pullback of the two colimit maps.
 public section
 
 open CategoryTheory HomotopicalAlgebra Limits Opposite SSet
-open LeanFormalizations.Quasicategories
+open LeanFormalizations.Quasicategories KanHomotopyCategory
 open scoped Simplicial SSet.modelCategoryQuillen
 
 universe u
@@ -38,6 +39,21 @@ theorem isPullback_colimMap_of_filtered {P A B S : J ⥤ SSet.{u}}
     let E := (evaluation SimplexCategoryᵒᵖ (Type u)).obj n
     exact preservesLimitsOfShape_of_natIso (preservesColimitNatIso (J := J) E).symm
   exact pb.map C
+
+private theorem hasSimplicialHomotopyInverse_compIso_iff
+    {P X Y : SSet.{u}} [P.KanComplex] [X.KanComplex] [Y.KanComplex]
+    (f : P ⟶ X) (e : X ≅ Y) :
+    HasSimplicialHomotopyInverse (f ≫ e.hom) ↔ HasSimplicialHomotopyInverse f := by
+  let P' : KanHomotopyCategory.{u} := ⟨P, inferInstance⟩
+  let X' : KanHomotopyCategory.{u} := ⟨X, inferInstance⟩
+  let Y' : KanHomotopyCategory.{u} := ⟨Y, inferInstance⟩
+  have : IsIso (classOf (X := X') (Y := Y') e.hom) :=
+    (isIso_classOf_iff_hasSimplicialHomotopyInverse _).2
+      (hasSimplicialHomotopyInverse_of_isIso e.hom)
+  rw [← isIso_classOf_iff_hasSimplicialHomotopyInverse (X := P') (Y := Y'),
+    ← isIso_classOf_iff_hasSimplicialHomotopyInverse (X := P') (Y := X'),
+    classOf_comp (Y := X')]
+  exact isIso_comp_right_iff _ _
 
 /-- A filtered colimit of homotopy Cartesian squares of Kan complexes is
 homotopy Cartesian when the right leg of every stage is a Kan fibration. -/
@@ -69,6 +85,10 @@ theorem isHomotopyCartesian_colimMap_of_filtered_of_fibration
     let := hB j
     let := hS j
     let := hf j
+    let := hQ j
+    let : Fibration (pullback.snd (f.app j) (g.app j)) := kanFibration_pullback_snd _ _
+    let : (pullback (f.app j) (g.app j)).KanComplex :=
+      isFibrant_of_fibration (pullback.snd (f.app j) (g.app j))
     let e := (stage j).isoPullback
     let sqj : CommSq (a.app j) (b.app j) (f.app j) (g.app j) :=
       sq.map ((evaluation J SSet.{u}).obj j)
@@ -78,7 +98,7 @@ theorem isHomotopyCartesian_colimMap_of_filtered_of_fibration
         exact (congr_app hLeft j).trans (pullback.lift_fst _ _ _).symm
       · rw [Category.assoc, IsPullback.isoPullback_hom_snd]
         exact (congr_app hRight j).trans (pullback.lift_snd _ _ _).symm
-    apply (hasSimplicialHomotopyInverse_comp_isIso_iff (gap.app j) e.hom).1
+    apply (hasSimplicialHomotopyInverse_compIso_iff (gap.app j) e).1
     rw [comparison]
     exact (isHomotopyCartesian_iff_of_fibration sqj).1 (hSq j)
   have hGap := hasSimplicialHomotopyInverse_colimMap_of_filtered gap hP hQ hGapStage
@@ -100,9 +120,13 @@ theorem isHomotopyCartesian_colimMap_of_filtered_of_fibration
   let := kanComplex_colimit_of_filtered A hA
   let := kanComplex_colimit_of_filtered B hB
   let := kanComplex_colimit_of_filtered S hS
+  let := kanComplex_colimit_of_filtered Q hQ
   let := SSet.fibration_colimMap_of_filtered f hf
+  let : Fibration (pullback.snd (colimMap f) (colimMap g)) := kanFibration_pullback_snd _ _
+  let : (pullback (colimMap f) (colimMap g)).KanComplex :=
+    isFibrant_of_fibration (pullback.snd (colimMap f) (colimMap g))
   apply (isHomotopyCartesian_iff_of_fibration colimSq).2
   rw [← comparison]
-  exact (hasSimplicialHomotopyInverse_comp_isIso_iff (colimMap gap) pullbackIso.hom).2 hGap
+  exact (hasSimplicialHomotopyInverse_compIso_iff (colimMap gap) pullbackIso).2 hGap
 
 end HigherToposTheory
