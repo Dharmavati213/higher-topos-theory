@@ -625,6 +625,7 @@ public import HigherToposTheory.Chapter4.RelativeColimitCocartesianHomotopy
 public import HigherToposTheory.Chapter5.RightExactInvariance
 public import HigherToposTheory.Chapter4.SmoothMaps
 public import HigherToposTheory.Chapter4.SmoothFilteredColimits
+public import HigherToposTheory.Chapter4.BifibrationProjectionSmooth
 public import HigherToposTheory.Chapter5.TruncatedObjects
 public import HigherToposTheory.Chapter7.ParacompactOpenBasis
 public import HigherToposTheory.Chapter4.CoproductColimits
