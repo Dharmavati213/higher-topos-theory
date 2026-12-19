@@ -49,6 +49,7 @@ public import HigherToposTheory.Chapter1.CoherentBoundaryImage
 public import HigherToposTheory.Chapter1.CoherentHornFactorization
 public import HigherToposTheory.Chapter1.CoherentRealizationOpposite
 public import HigherToposTheory.Chapter1.EnrichedPrecompositionEquivalence
+public import HigherToposTheory.Chapter1.EnrichedNaturalTransformations
 public import HigherToposTheory.Chapter1.EndpointChain
 public import HigherToposTheory.Chapter1.CoherentPosetHom
 public import HigherToposTheory.Chapter1.TopologicalNerve
