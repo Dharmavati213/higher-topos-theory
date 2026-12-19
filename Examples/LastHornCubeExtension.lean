@@ -3,7 +3,9 @@ module
 import HigherToposTheory.Chapter5.LastHornCubeExtension
 import Mathlib.Tactic.NormNum
 
-open HigherToposTheory.LastHornCubeExtension
+open SSet Simplicial HigherToposTheory.LastHornCubeExtension
+open HigherToposTheory.RealizedBooleanCube (boundaryCylinderHomeo boundaryCylinderWithLowerFace
+  boundaryCylinderWithLowerFaceHomeo)
 open scoped Topology unitInterval
 
 namespace LastHornCubeExtensionExamples
@@ -42,6 +44,30 @@ example :
       (extend 1 coordinate).comp (cylinderInclusion 1) =
         (coordinate.comp (ContinuousMap.subtypeVal _)).comp (cylinderProjection 1) :=
   ⟨extend_lowerFace coordinate _, upperMidpoint_notMem, extend_comp_cylinderInclusion rfl⟩
+
+private def sidePoint (t : I) (ht : t = 0 ∨ t = 1) : boundaryCylinder 1 :=
+  ⟨Fin.snoc (fun _ : Fin 1 ↦ t) midpoint, ⟨0, by simpa only [Fin.init_snoc] using ht⟩⟩
+
+-- The realized map restricts along the actual cylinder inclusion and takes different
+-- values at the two realized side midpoints.
+example :
+    ∃ (G : C(|(boundaryCylinderWithLowerFace.{0} 1 : SSet)|, I))
+      (left right : |(HigherToposTheory.RealizedBooleanCube.boundaryCylinder.{0} 1 : SSet)|),
+      G.comp (realizedCylinderInclusion 1) =
+        realizedBoundaryMap 1 (coordinate.comp (ContinuousMap.subtypeVal _)) ∧
+      G (realizedCylinderInclusion 1 left) = 0 ∧ G (realizedCylinderInclusion 1 right) = 1 := by
+  let e : |(HigherToposTheory.RealizedBooleanCube.boundaryCylinder.{0} 1 : SSet)| ≃ₜ
+      boundaryCylinder 1 := boundaryCylinderHomeo 1
+  have h (t : I) (ht : t = 0 ∨ t = 1) :
+      realizedExtend 1 coordinate (realizedCylinderInclusion 1 (e.symm (sidePoint t ht))) = t := by
+    rw [realizedExtend_apply]
+    rw [realizedCylinderInclusion_coordinates]
+    change coordinate (Fin.init (cylinderInclusion 1 (e (e.symm (sidePoint t ht)))).val) = t
+    rw [cylinderInclusion_val, e.apply_symm_apply]
+    simp [sidePoint, coordinate, Fin.init_snoc]
+  exact ⟨realizedExtend 1 coordinate, e.symm (sidePoint 0 (Or.inl rfl)),
+    e.symm (sidePoint 1 (Or.inr rfl)), realizedExtend_comp_realizedCylinderInclusion rfl,
+    h 0 (Or.inl rfl), h 1 (Or.inr rfl)⟩
 
 end
 

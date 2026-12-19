@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.Topology.Homotopy.HomotopyGroup
+public import HigherToposTheory.Chapter1.RealizedSelectedCubeFaces
 
 /-!
 # The lower face extension in the last-horn cube
@@ -14,14 +15,16 @@ coordinate zero.
 A boundary map pulled back to the cylinder extends over the union with
 that face exactly when it extends over the earlier cube. The extension
 on the union is given by the same projection of coordinates as the
-original cylinder map.
+original cylinder map. The realized face charts transport this criterion
+to the actual inclusion of the two realized subcomplexes. See the
+[coordinate correction](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/2379).
 -/
 
 public section
 
 open scoped Topology unitInterval
 
-universe v
+universe u v
 
 namespace HigherToposTheory.LastHornCubeExtension
 
@@ -38,6 +41,12 @@ def cylinderWithLowerFace (d : ℕ) : Set (I^(Fin (d + 1))) :=
 /-- The actual inclusion of the boundary cylinder into the union. -/
 def cylinderInclusion (d : ℕ) : C(boundaryCylinder d, cylinderWithLowerFace d) :=
   ContinuousMap.inclusion Set.subset_union_left
+
+@[simp]
+theorem cylinderInclusion_val {d : ℕ} (x : boundaryCylinder d) :
+    (cylinderInclusion d x).val = x.val := by
+  unfold cylinderInclusion
+  rfl
 
 /-- Projection of the cylinder to the boundary in the earlier coordinates. -/
 def cylinderProjection (d : ℕ) : C(boundaryCylinder d, Cube.boundary (Fin d)) :=
@@ -132,5 +141,91 @@ theorem exists_extension_iff {d : ℕ} (f : C(Cube.boundary (Fin d), Y)) :
     simpa only [cylinderInclusion_lowerBoundary, cylinderProjection_lowerBoundary] using h
   · rintro ⟨F, hF⟩
     exact ⟨extend d F, extend_comp_cylinderInclusion hF⟩
+
+open CategoryTheory SSet Simplicial
+open RealizedBooleanCube (boundaryCylinderHomeo boundaryCylinderWithLowerFace
+  boundaryCylinderWithLowerFaceHomeo boundaryCylinder_le_boundaryCylinderWithLowerFace
+  boundaryCylinderWithLowerFaceHomeo_on_cylinder)
+
+noncomputable section
+
+private abbrev cylinderChart (d : ℕ) :
+    |(RealizedBooleanCube.boundaryCylinder.{u} d : SSet)| ≃ₜ boundaryCylinder d :=
+  boundaryCylinderHomeo d
+
+private abbrev enlargedCylinderChart (d : ℕ) :
+    |(boundaryCylinderWithLowerFace.{u} d : SSet)| ≃ₜ cylinderWithLowerFace d :=
+  boundaryCylinderWithLowerFaceHomeo d
+
+/-- The realized inclusion of the earlier-coordinate boundary cylinder into the enlarged union. -/
+abbrev realizedCylinderInclusion (d : ℕ) :
+    C(|(RealizedBooleanCube.boundaryCylinder.{u} d : SSet)|,
+      |(boundaryCylinderWithLowerFace.{u} d : SSet)|) :=
+  (toTop.map (Subcomplex.homOfLE (boundaryCylinder_le_boundaryCylinderWithLowerFace d))).hom
+
+/-- The two realization charts identify the actual realized inclusion with the coordinate
+inclusion. -/
+theorem realizedCylinderInclusion_coordinates (d : ℕ)
+    (y : |(RealizedBooleanCube.boundaryCylinder.{u} d : SSet)|) :
+    (boundaryCylinderWithLowerFaceHomeo d (realizedCylinderInclusion d y) :
+        cylinderWithLowerFace d) =
+      cylinderInclusion d (boundaryCylinderHomeo d y) :=
+  Subtype.ext (boundaryCylinderWithLowerFaceHomeo_on_cylinder d y)
+
+/-- The boundary map on the realized cylinder, pulled back through the earlier coordinates. -/
+def realizedBoundaryMap (d : ℕ) (f : C(Cube.boundary (Fin d), Y)) :
+    C(|(RealizedBooleanCube.boundaryCylinder.{u} d : SSet)|, Y) :=
+  (f.comp (cylinderProjection d)).comp (cylinderChart d)
+
+/-- The map on the realized enlarged union obtained from a map on the earlier cube. -/
+def realizedExtend (d : ℕ) (F : C(I^(Fin d), Y)) :
+    C(|(boundaryCylinderWithLowerFace.{u} d : SSet)|, Y) :=
+  (extend d F).comp (enlargedCylinderChart d)
+
+/-- The realized extension reads the earlier coordinates of the point in the enlarged union. -/
+theorem realizedExtend_apply {d : ℕ} (F : C(I^(Fin d), Y))
+    (z : |(boundaryCylinderWithLowerFace.{u} d : SSet)|) :
+    realizedExtend d F z = F (Fin.init (boundaryCylinderWithLowerFaceHomeo d z).val) :=
+  extend_apply F _
+
+/-- The realized map from the earlier cube restricts to the prescribed map along the
+actual realized inclusion. -/
+theorem realizedExtend_comp_realizedCylinderInclusion {d : ℕ}
+    {f : C(Cube.boundary (Fin d), Y)} {F : C(I^(Fin d), Y)}
+    (hF : F.comp (ContinuousMap.subtypeVal _) = f) :
+    (realizedExtend.{u} d F).comp (realizedCylinderInclusion d) = realizedBoundaryMap d f := by
+  apply ContinuousMap.ext
+  intro y
+  change extend d F (boundaryCylinderWithLowerFaceHomeo d (realizedCylinderInclusion d y)) =
+    f (cylinderProjection d (boundaryCylinderHomeo d y))
+  rw [realizedCylinderInclusion_coordinates]
+  exact DFunLike.congr_fun (extend_comp_cylinderInclusion hF) (boundaryCylinderHomeo d y)
+
+/-- The map on the realized boundary cylinder extends over the actual realized union
+exactly when the boundary map extends over the earlier cube. -/
+theorem exists_realized_extension_iff {d : ℕ} (f : C(Cube.boundary (Fin d), Y)) :
+    (∃ G : C(|(boundaryCylinderWithLowerFace.{u} d : SSet)|, Y),
+      G.comp (realizedCylinderInclusion d) = realizedBoundaryMap d f) ↔
+    (∃ F : C(I^(Fin d), Y), F.comp (ContinuousMap.subtypeVal _) = f) := by
+  constructor
+  · rintro ⟨G, hG⟩
+    apply (exists_extension_iff f).1
+    let e := cylinderChart.{u} d
+    let E := enlargedCylinderChart.{u} d
+    refine ⟨G.comp E.symm, ?_⟩
+    apply ContinuousMap.ext
+    intro x
+    change G (E.symm (cylinderInclusion d x)) = f (cylinderProjection d x)
+    have hx : E (realizedCylinderInclusion d (e.symm x)) = cylinderInclusion d (e (e.symm x)) :=
+      realizedCylinderInclusion_coordinates d (e.symm x)
+    rw [e.apply_symm_apply] at hx
+    rw [← hx, E.symm_apply_apply]
+    have h := DFunLike.congr_fun hG (e.symm x)
+    change G (realizedCylinderInclusion d (e.symm x)) = f (cylinderProjection d (e (e.symm x))) at h
+    simpa only [e.apply_symm_apply] using h
+  · rintro ⟨F, hF⟩
+    exact ⟨realizedExtend d F, realizedExtend_comp_realizedCylinderInclusion hF⟩
+
+end
 
 end HigherToposTheory.LastHornCubeExtension
