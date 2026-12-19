@@ -512,7 +512,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 4.3.2.6,Lemma,4.3.2,291,273,planned,,
 4.3.2.7,Lemma,4.3.2,292,274,planned,,
 4.3.2.8,Proposition,4.3.2,295,277,planned,,
-4.3.2.9,Proposition,4.3.2,295,277,planned,,
+4.3.2.9,Proposition,4.3.2,295,277,proved,HigherToposTheory.PointwiseKanExtension.isPointwiseRelativeLeftKanExtension_product_iff,Compares pointwise relative left Kan extension from the actual full product subcategory with the restriction to every parameter fiber. The proof identifies the true product comma shape and its cofinal inclusion from the identity in the parameter slice.
 4.3.2.10,Lemma,4.3.2,296,278,proved,HigherToposTheory.hasLift_productBoundary_of_isRelativeInitialVertex | HigherToposTheory.isRelativeInitialVertex_iff_boundary | HigherToposTheory.productBoundary_isPushout,"The actual product boundary is the pushout of its two boundary products. Every missing simplex has positive dimension and begins at the original (0,0) vertex. Relative initiality of that vertex supplies the requisite boundary lifts over the prescribed base."
 4.3.2.11,Lemma,4.3.2,296,278,proved,HigherToposTheory.ParametrizedFatUndercategory.innerFibration_postcomp_constantShape | HigherToposTheory.ParametrizedFatUndercategory.extend_postcomp,An inner fibration over S induces an inner fibration between the actual parametrized fat undercategories for the fixed shape K times S. In a horn lifting problem the free right leg lifts first. The cylinder lift uses the inner-anodyne pushout product and retains both prescribed endpoint maps and the original fixed prefix.
 4.3.2.12,Lemma,4.3.2,297,279,planned,,
