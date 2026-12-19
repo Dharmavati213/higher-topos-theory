@@ -220,6 +220,7 @@ public import HigherToposTheory.Chapter2.Bifibrations
 public import HigherToposTheory.Chapter2.BifibrationBaseChangeEquivalence
 public import HigherToposTheory.Chapter2.BifibrationStrictFibers
 public import HigherToposTheory.Chapter2.BifibrationOpposite
+public import HigherToposTheory.Chapter2.BifibrationTerminalFactors
 public import HigherToposTheory.Chapter2.ArrowBifibrations
 public import HigherToposTheory.Chapter2.CartesianFiberSequences
 public import HigherToposTheory.Chapter2.CartesianBaseChangeEquivalence
