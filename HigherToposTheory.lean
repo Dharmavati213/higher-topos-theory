@@ -484,6 +484,7 @@ public import HigherToposTheory.Chapter4.CofinalUndercategoryEquivalence
 public import HigherToposTheory.Chapter5.SmallFunctorCoreColimits
 public import HigherToposTheory.Chapter5.FilteredHFinal
 public import HigherToposTheory.Chapter5.CompatibleKanFibrationReplacement
+public import HigherToposTheory.Chapter5.EnrichedFilteredness
 public import HigherToposTheory.Chapter5.ConeCylinderComparison
 public import HigherToposTheory.Chapter5.NonsingularRealizationComparison
 public import HigherToposTheory.Chapter4.InfinityColimitComparison
