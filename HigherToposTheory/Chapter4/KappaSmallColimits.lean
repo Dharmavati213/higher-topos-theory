@@ -26,20 +26,26 @@ coproduct of shapes to a coproduct of colimits. The shapes `∂Δ[d]` and `Δ[d]
 empty coproduct is an initial object, so Corollaries 4.4.2.4 and 4.4.2.5 supply their colimits
 and their preservation.
 
-* `exists_isColimitDiagram_of_admitsKappaSmallCoproducts`: if `C` admits pushouts and
-  `κ`-small coproducts, every diagram indexed by a `κ`-small simplicial set of finite
-  dimension has a colimit.
-* `isColimitDiagram_postcomp_of_preservesKappaSmallCoproducts`: under the same hypotheses
-  on `C`, a functor preserving pushouts and `κ`-small coproducts preserves these colimits.
+* `exists_isColimitDiagram_of_admitsKappaSmallCoproducts_of_hasDimensionLT`: if `C` admits
+  pushouts and `κ`-small coproducts, every diagram indexed by a `κ`-small simplicial set of
+  finite dimension has a colimit.
+* `isColimitDiagram_postcomp_of_preservesKappaSmallCoproducts_of_hasDimensionLT`: under the
+  same hypotheses on `C`, a functor preserving pushouts and `κ`-small coproducts preserves
+  these colimits.
 * `isKappaClosed_aleph0_of_admitsKappaSmallCoproducts`: for `κ = ω` every `κ`-small shape is
-  finite, hence of finite dimension, which gives Proposition 4.4.2.6 in this case.
+  finite, so Corollary 4.4.2.4 gives Proposition 4.4.2.6 in this case.
+* `exists_isColimitDiagram_sigma_of_admitsKappaSmallCoproducts` and
+  `isColimitDiagram_postcomp_sigma_of_preservesKappaSmallCoproducts`: the existence and the
+  preservation of colimits over a coproduct of fewer than `κ` shapes, from Proposition 4.4.1.1.
 
-For an infinite-dimensional shape the printed proof compares the colimit with a sequential
-colimit along the skeleta by Corollary 4.2.3.10, which is not yet available.
+The unqualified names are left for the full propositions. For an infinite-dimensional shape the
+printed proof compares the colimit with a sequential colimit along the skeleta by
+Corollary 4.2.3.10, which is not yet available.
 
-`κ`-small means having fewer than `κ` nondegenerate simplices (`HasCardinalLT K.N κ`), as in
-`HigherToposTheory.Chapter5.Filtered`. A `κ`-small coproduct is indexed by a type in the universe
-of the simplicial sets with fewer than `κ` elements.
+`κ`-small means having fewer than `κ` nondegenerate simplices (`HasCardinalLT K.N κ`), the
+unfolding of the shared `LeanFormalizations.Quasicategories.IsKappaSmall` used by
+`IsKappaClosed`. A `κ`-small coproduct is indexed by a type in the universe of the simplicial
+sets with fewer than `κ` elements.
 -/
 
 @[expose] public section
@@ -79,18 +85,30 @@ def isInitialNerveDiscretePEmpty : Limits.IsInitial (nerve (Discrete PEmpty.{u +
         naturality := fun _ _ _ ↦ ConcreteCategory.hom_ext _ _ fun x ↦ (x.obj 0).as.elim })
     (fun _ _ ↦ SSet.hom_ext fun _ ↦ ConcreteCategory.hom_ext _ _ fun x ↦ (x.obj 0).as.elim)
 
-/-- An initial object is a coproduct of the empty family. -/
+/-- The empty type is `κ`-small exactly when `κ > 0`. -/
+private theorem hasCardinalLT_pEmpty {κ : Cardinal.{v}} (hκ : 0 < κ) :
+    HasCardinalLT PEmpty.{u + 1} κ := by
+  simpa [HasCardinalLT] using hκ
+
+/-- A `κ`-small type witnesses `κ > 0`. -/
+private theorem pos_of_hasCardinalLT {X : Type u} {κ : Cardinal.{v}} (h : HasCardinalLT X κ) :
+    0 < κ :=
+  by simpa using lt_of_le_of_lt zero_le h
+
+/-- `κ`-small coproducts with `κ > 0` give an initial object, the coproduct of the empty
+family. -/
 theorem hasInitialObject_of_admitsKappaSmallCoproducts {C : SSet.{u}} {κ : Cardinal.{v}}
-    (hC : AdmitsKappaSmallCoproducts C κ) (h0 : HasCardinalLT PEmpty.{u + 1} κ) :
-    HasInitialObject C := by
-  obtain ⟨c, hc⟩ := hC PEmpty h0 PEmpty.elim
+    (hC : AdmitsKappaSmallCoproducts C κ) (hκ : 0 < κ) : HasInitialObject C := by
+  obtain ⟨c, hc⟩ := hC PEmpty (hasCardinalLT_pEmpty hκ) PEmpty.elim
   exact (exists_isInfinityColimit_iff_exists_isInitial_of_isInitial
     isInitialNerveDiscretePEmpty _).1 ⟨c, hc⟩
 
-/-- A map preserving the empty coproduct preserves initial objects. -/
+/-- A map preserving `κ`-small coproducts with `κ > 0` preserves the empty coproduct, so it
+preserves initial objects. -/
 theorem preservesInitialObjects_of_preservesKappaSmallCoproducts {C D : SSet.{u}}
-    {κ : Cardinal.{v}} {f : C ⟶ D} (hf : PreservesKappaSmallCoproducts f κ)
-    (h0 : HasCardinalLT PEmpty.{u + 1} κ) : PreservesInitialObjects f := by
+    {κ : Cardinal.{v}} {f : C ⟶ D} (hf : PreservesKappaSmallCoproducts f κ) (hκ : 0 < κ) :
+    PreservesInitialObjects f := by
+  have h0 := hasCardinalLT_pEmpty.{u} hκ
   intro x hx
   let hE := isInitialNerveDiscretePEmpty.{u}
   let g : simplicialJoin (nerve (Discrete PEmpty.{u + 1})) (Δ[0] : SSet.{u}) ⟶ C :=
@@ -104,23 +122,20 @@ theorem preservesInitialObjects_of_preservesKappaSmallCoproducts {C D : SSet.{u}
   have h := (isColimitDiagram_iff_isInitial_of_isInitial hE (g ≫ f)).1 (hf PEmpty h0 g hgc)
   rwa [← Category.assoc, hg, SSet.yonedaEquiv_comp, Equiv.apply_symm_apply] at h
 
-private theorem hasCardinalLT_pEmpty {X : Type u} {κ : Cardinal.{v}} (h : HasCardinalLT X κ) :
-    HasCardinalLT PEmpty.{u + 1} κ :=
-  h.of_injective PEmpty.elim fun a ↦ a.elim
-
 /-- With pushouts and the empty coproduct, `C` has all finite colimits (Corollary 4.4.2.4). -/
 theorem admitsFiniteColimits_of_admitsKappaSmallCoproducts {C : SSet.{u}} [C.Quasicategory]
     {κ : Cardinal.{v}} (hPush : AdmitsPushouts C) (hC : AdmitsKappaSmallCoproducts C κ)
-    (h0 : HasCardinalLT PEmpty.{u + 1} κ) : AdmitsFiniteColimits C :=
+    (hκ : 0 < κ) : AdmitsFiniteColimits C :=
   (admitsFiniteColimits_iff_hasInitialObject_and_admitsPushouts C).2
-    ⟨hasInitialObject_of_admitsKappaSmallCoproducts hC h0, hPush⟩
+    ⟨hasInitialObject_of_admitsKappaSmallCoproducts hC hκ, hPush⟩
 
 /-! ### Colimits over coproducts of shapes (Proposition 4.4.1.1) -/
 
-/-- If each summand of `∐ K` admits colimits and `C` admits `κ`-small coproducts, then every
-diagram on a coproduct of fewer than `κ` shapes has a colimit. -/
-private theorem exists_isColimitDiagram_sigmaShape {C : SSet.{u}} [C.Quasicategory]
-    {κ : Cardinal.{v}} (hC : AdmitsKappaSmallCoproducts C κ) {A : Type u}
+/-- Existence half of Proposition 4.4.1.1 for `κ`-small coproducts. If each summand of `∐ K`
+admits colimits and `C` admits `κ`-small coproducts, then every diagram on a coproduct of fewer
+than `κ` shapes has a colimit. -/
+theorem exists_isColimitDiagram_sigma_of_admitsKappaSmallCoproducts {C : SSet.{u}}
+    [C.Quasicategory] {κ : Cardinal.{v}} (hC : AdmitsKappaSmallCoproducts C κ) {A : Type u}
     (hA : HasCardinalLT A κ) {K : A → SSet.{u}}
     (hK : ∀ α (q : K α ⟶ C), ∃ qBar : simplicialJoin (K α) (Δ[0] : SSet.{u}) ⟶ C,
       simplicialJoinInl (K α) Δ[0] ≫ qBar = q ∧ IsColimitDiagram qBar)
@@ -135,10 +150,12 @@ private theorem exists_isColimitDiagram_sigmaShape {C : SSet.{u}} [C.Quasicatego
     (simplicialUndercategoryVertexEquiv _ e).property.trans hp,
     (isInfinityColimit_iff_isColimitDiagram _ e).1 he⟩
 
-/-- If `f` preserves `κ`-small coproducts and the colimits of each summand, then `f` preserves
-colimit diagrams on a coproduct of fewer than `κ` shapes. -/
-private theorem isColimitDiagram_postcomp_sigmaShape {C D : SSet.{u}} [C.Quasicategory]
-    [D.Quasicategory] {κ : Cardinal.{v}} {f : C ⟶ D} (hf : PreservesKappaSmallCoproducts f κ)
+/-- Preservation half of Proposition 4.4.1.1 for `κ`-small coproducts. If `f` preserves
+`κ`-small coproducts and the colimits of each summand, then `f` preserves colimit diagrams on a
+coproduct of fewer than `κ` shapes. -/
+theorem isColimitDiagram_postcomp_sigma_of_preservesKappaSmallCoproducts {C D : SSet.{u}}
+    [C.Quasicategory] [D.Quasicategory] {κ : Cardinal.{v}} {f : C ⟶ D}
+    (hf : PreservesKappaSmallCoproducts f κ)
     {A : Type u} (hA : HasCardinalLT A κ) {K : A → SSet.{u}}
     (hK : ∀ α (q : K α ⟶ C), ∃ qBar : simplicialJoin (K α) (Δ[0] : SSet.{u}) ⟶ C,
       simplicialJoinInl (K α) Δ[0] ≫ qBar = q ∧ IsColimitDiagram qBar ∧
@@ -241,8 +258,9 @@ private theorem exists_isColimitDiagram_skel {C : SSet.{u}} [C.Quasicategory]
     have hA := hasCardinalLT_cell hK d
     refine exists_isColimitDiagram_of_isPushout
       (relativeCellComplexOfMono.isPushout (⊥ : K.Subcomplex).ι d).flip q ?_ (ih _) ?_ hFin'.2
-    · exact exists_isColimitDiagram_sigmaShape hC hA (fun _ q ↦ hFin (∂Δ[d] : SSet.{u}) q) _
-    · exact exists_isColimitDiagram_sigmaShape hC hA
+    · exact exists_isColimitDiagram_sigma_of_admitsKappaSmallCoproducts hC hA
+        (fun _ q ↦ hFin (∂Δ[d] : SSet.{u}) q) _
+    · exact exists_isColimitDiagram_sigma_of_admitsKappaSmallCoproducts hC hA
         (fun _ q ↦ exists_isColimitDiagram_stdSimplex d q) _
 
 /-- Colimit diagrams on the `d`-skeleton of a `κ`-small `K` are preserved. -/
@@ -265,17 +283,18 @@ private theorem isColimitDiagram_postcomp_skel {C D : SSet.{u}} [C.Quasicategory
     refine isColimitDiagram_postcomp_of_isPushout f
       (relativeCellComplexOfMono.isPushout (⊥ : K.Subcomplex).ι d).flip qBar hqBar ?_ ?_ ?_
       hfPush
-    · obtain ⟨qMid, h₁, h₂⟩ := exists_isColimitDiagram_sigmaShape hC hA
+    · obtain ⟨qMid, h₁, h₂⟩ := exists_isColimitDiagram_sigma_of_admitsKappaSmallCoproducts hC hA
         (fun _ q ↦ hFin (∂Δ[d] : SSet.{u}) q) _
-      refine ⟨qMid, h₁, h₂, isColimitDiagram_postcomp_sigmaShape hfC hA (fun _ q ↦ ?_) qMid h₂⟩
+      refine ⟨qMid, h₁, h₂, isColimitDiagram_postcomp_sigma_of_preservesKappaSmallCoproducts
+        hfC hA (fun _ q ↦ ?_) qMid h₂⟩
       obtain ⟨r, hr, hrc⟩ := hFin (∂Δ[d] : SSet.{u}) q
       exact ⟨r, hr, hrc, hfFin _ r hrc⟩
     · obtain ⟨qLeft, h₁, h₂⟩ := exists_isColimitDiagram_skel hFin hC hK d _
       exact ⟨qLeft, h₁, h₂, ih qLeft h₂⟩
-    · obtain ⟨qRight, h₁, h₂⟩ := exists_isColimitDiagram_sigmaShape hC hA
+    · obtain ⟨qRight, h₁, h₂⟩ := exists_isColimitDiagram_sigma_of_admitsKappaSmallCoproducts hC hA
         (fun _ q ↦ exists_isColimitDiagram_stdSimplex d q) _
-      refine ⟨qRight, h₁, h₂,
-        isColimitDiagram_postcomp_sigmaShape hfC hA (fun _ q ↦ ?_) qRight h₂⟩
+      refine ⟨qRight, h₁, h₂, isColimitDiagram_postcomp_sigma_of_preservesKappaSmallCoproducts
+        hfC hA (fun _ q ↦ ?_) qRight h₂⟩
       obtain ⟨r, hr, hrc⟩ := exists_isColimitDiagram_stdSimplex d q
       exact ⟨r, hr, hrc, isColimitDiagram_postcomp_stdSimplex f d r hrc⟩
 
@@ -284,12 +303,14 @@ private theorem isColimitDiagram_postcomp_skel {C D : SSet.{u}} [C.Quasicategory
 /-- **HTT Proposition 4.4.2.6**, for shapes of finite dimension. If an ∞-category `C` admits
 pushouts and `κ`-small coproducts, every diagram indexed by a `κ`-small simplicial set of
 finite dimension has a colimit. -/
-theorem exists_isColimitDiagram_of_admitsKappaSmallCoproducts {C : SSet.{u}} [C.Quasicategory]
-    {κ : Cardinal.{v}} (hPush : AdmitsPushouts C) (hC : AdmitsKappaSmallCoproducts C κ)
-    {K : SSet.{u}} (hK : HasCardinalLT K.N κ) (d : ℕ) [K.HasDimensionLT d] (p : K ⟶ C) :
+theorem exists_isColimitDiagram_of_admitsKappaSmallCoproducts_of_hasDimensionLT {C : SSet.{u}}
+    [C.Quasicategory] {κ : Cardinal.{v}} (hPush : AdmitsPushouts C)
+    (hC : AdmitsKappaSmallCoproducts C κ) {K : SSet.{u}} (hK : HasCardinalLT K.N κ) (d : ℕ)
+    [K.HasDimensionLT d] (p : K ⟶ C) :
     ∃ pBar : simplicialJoin K (Δ[0] : SSet.{u}) ⟶ C,
       simplicialJoinInl K Δ[0] ≫ pBar = p ∧ IsColimitDiagram pBar := by
-  have hFin := admitsFiniteColimits_of_admitsKappaSmallCoproducts hPush hC (hasCardinalLT_pEmpty hK)
+  have hFin :=
+    admitsFiniteColimits_of_admitsKappaSmallCoproducts hPush hC (pos_of_hasCardinalLT hK)
   let e : (skel K d : SSet.{u}) ≅ K := Subcomplex.eqToIso (skel_eq_top K d) ≪≫ Subcomplex.topIso K
   obtain ⟨qBar, hq, hc⟩ := exists_isColimitDiagram_skel hFin hC hK d (e.hom ≫ p)
   refine ⟨joinMapLeft (Y := (Δ[0] : SSet.{u})) e.inv ≫ qBar, ?_,
@@ -300,13 +321,14 @@ theorem exists_isColimitDiagram_of_admitsKappaSmallCoproducts {C : SSet.{u}} [C.
 admit pushouts and `κ`-small coproducts. A functor `f : C ⟶ D` of ∞-categories preserving
 pushouts and `κ`-small coproducts preserves every colimit diagram indexed by a `κ`-small
 simplicial set of finite dimension. -/
-theorem isColimitDiagram_postcomp_of_preservesKappaSmallCoproducts {C D : SSet.{u}}
-    [C.Quasicategory] [D.Quasicategory] {κ : Cardinal.{v}} (hPush : AdmitsPushouts C)
-    (hC : AdmitsKappaSmallCoproducts C κ) {f : C ⟶ D} (hfPush : PreservesPushouts f)
-    (hfC : PreservesKappaSmallCoproducts f κ) {K : SSet.{u}} (hK : HasCardinalLT K.N κ) (d : ℕ)
-    [K.HasDimensionLT d] (pBar : simplicialJoin K (Δ[0] : SSet.{u}) ⟶ C)
-    (hpBar : IsColimitDiagram pBar) : IsColimitDiagram (pBar ≫ f) := by
-  have h0 := hasCardinalLT_pEmpty hK
+theorem isColimitDiagram_postcomp_of_preservesKappaSmallCoproducts_of_hasDimensionLT
+    {C D : SSet.{u}} [C.Quasicategory] [D.Quasicategory] {κ : Cardinal.{v}}
+    (hPush : AdmitsPushouts C) (hC : AdmitsKappaSmallCoproducts C κ) {f : C ⟶ D}
+    (hfPush : PreservesPushouts f) (hfC : PreservesKappaSmallCoproducts f κ) {K : SSet.{u}}
+    (hK : HasCardinalLT K.N κ) (d : ℕ) [K.HasDimensionLT d]
+    (pBar : simplicialJoin K (Δ[0] : SSet.{u}) ⟶ C) (hpBar : IsColimitDiagram pBar) :
+    IsColimitDiagram (pBar ≫ f) := by
+  have h0 := pos_of_hasCardinalLT hK
   have hFin := admitsFiniteColimits_of_admitsKappaSmallCoproducts hPush hC h0
   have hfInit := preservesInitialObjects_of_preservesKappaSmallCoproducts hfC h0
   have hfFin := (preservesFiniteColimits_iff_preservesInitialObjects_and_preservesPushouts
@@ -322,7 +344,8 @@ theorem isColimitDiagram_postcomp_of_preservesKappaSmallCoproducts {C D : SSet.{
   exact (isColimitDiagram_iff_of_iso e.symm _).1 hq
 
 /-- **HTT Proposition 4.4.2.6** for `κ = ω`. An ∞-category with pushouts and finite coproducts
-admits all colimits of finite diagrams, in the form of `κ`-closedness at `ℵ₀`. -/
+admits all colimits of finite diagrams, in the form of `κ`-closedness at `ℵ₀`. As in the printed
+proof, this is Corollary 4.4.2.4: the empty coproduct is an initial object. -/
 theorem isKappaClosed_aleph0_of_admitsKappaSmallCoproducts {C : SSet.{u}} [C.Quasicategory]
     (hPush : AdmitsPushouts C) (hC : AdmitsKappaSmallCoproducts C Cardinal.aleph0.{v}) :
     IsKappaClosed C Cardinal.aleph0.{v} where
@@ -330,8 +353,8 @@ theorem isKappaClosed_aleph0_of_admitsKappaSmallCoproducts {C : SSet.{u}} [C.Qua
   isRegular := Cardinal.isRegular_aleph0
   exists_colimit {K} hK p := by
     have : K.Finite := (LeanFormalizations.Quasicategories.isKappaSmall_aleph0_iff K).1 hK
-    obtain ⟨d, _⟩ := K.hasDimensionLT_of_finite
-    obtain ⟨pBar, hp, hc⟩ := exists_isColimitDiagram_of_admitsKappaSmallCoproducts hPush hC hK d p
+    obtain ⟨pBar, hp, hc⟩ := admitsFiniteColimits_of_admitsKappaSmallCoproducts hPush hC
+      Cardinal.aleph0_pos K p
     refine ⟨(simplicialUndercategoryVertexEquiv p).symm ⟨pBar, hp⟩, ?_⟩
     rw [isInfinityColimit_iff_isColimitDiagram, Equiv.apply_symm_apply]
     exact hc

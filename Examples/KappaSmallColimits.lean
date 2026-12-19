@@ -1,5 +1,6 @@
 module
 
+-- `LocallyCartesianFibrations` supplies the instance `quasicategory_stdSimplex` for `Δ[0]`.
 import HigherToposTheory.Chapter2.LocallyCartesianFibrations
 import HigherToposTheory.Chapter4.KappaSmallColimits
 
@@ -10,8 +11,9 @@ Witnesses for the hypotheses of HTT Propositions 4.4.2.6 and 4.4.2.7
 1. Every cocone in the terminal ∞-category `Δ[0]` is a colimit cocone, so `Δ[0]` admits pushouts
    and `κ`-small coproducts for every cardinal `κ`, and every map into `Δ[0]` preserves both.
 2. At `κ = ω` the finite-dimensional case therefore makes `Δ[0]` `ω`-closed.
-3. An ∞-category with no objects admits no `κ`-small coproducts for `κ > 0`: the empty family
-   would have a coproduct, which is an initial object.
+3. The empty simplicial set admits pushouts, since `Λ[2, 0]` has a vertex, but no `κ`-small
+   coproducts for `κ > 0`: the coproduct of the empty family would be an initial object. So the
+   coproduct hypothesis does not follow from the pushout hypothesis.
 -/
 
 open CategoryTheory Limits Opposite HigherToposTheory
@@ -54,11 +56,14 @@ example : IsKappaClosed (Δ[0] : SSet.{u}) Cardinal.aleph0.{v} :=
   isKappaClosed_aleph0_of_admitsKappaSmallCoproducts admitsPushouts_deltaZero
     (admitsKappaSmallCoproducts_deltaZero _)
 
-/-- The empty simplicial set admits no `κ`-small coproducts once `κ > 0`. -/
-example (κ : Cardinal.{v}) (hκ : HasCardinalLT PEmpty.{u + 1} κ) :
-    ¬ AdmitsKappaSmallCoproducts ((⊥ : (Δ[0] : SSet.{u}).Subcomplex) : SSet.{u}) κ := by
-  intro h
-  obtain ⟨x, _⟩ := hasInitialObject_of_admitsKappaSmallCoproducts h hκ
-  exact x.property
+/-- The empty simplicial set admits pushouts but no `κ`-small coproducts once `κ > 0`. -/
+example (κ : Cardinal.{v}) (hκ : 0 < κ) :
+    AdmitsPushouts ((⊥ : (Δ[0] : SSet.{u}).Subcomplex) : SSet.{u}) ∧
+      ¬ AdmitsKappaSmallCoproducts ((⊥ : (Δ[0] : SSet.{u}).Subcomplex) : SSet.{u}) κ := by
+  refine ⟨fun p ↦ ?_, fun h ↦ ?_⟩
+  · let v := nerveSpanIsoHorn20.{u}.hom.app (op ⦋0⦌) (ComposableArrows.mk₀ SpanIdx.mid)
+    exact False.elim (p.app (op ⦋0⦌) v).property
+  · obtain ⟨x, _⟩ := hasInitialObject_of_admitsKappaSmallCoproducts h hκ
+    exact x.property
 
 end KappaSmallColimitsExamples
