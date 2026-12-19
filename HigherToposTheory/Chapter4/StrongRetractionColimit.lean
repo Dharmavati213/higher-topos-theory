@@ -3,8 +3,12 @@ module
 public import HigherToposTheory.Chapter4.Idempotents
 public import HigherToposTheory.Chapter2.InfinityColimits
 public import HigherToposTheory.Chapter1.SliceNerve
+import all HigherToposTheory.Chapter2.InfinityColimits
+import all HigherToposTheory.Chapter1.SliceNerve
 import all HigherToposTheory.Chapter2.InitialFinalObjects
 import all HigherToposTheory.Chapter2.UndercategoryFiberPushouts
+import HigherToposTheory.Chapter2.OvercategoryChange
+import HigherToposTheory.Chapter4.CofinalComposition
 import HigherToposTheory.Chapter4.CofinalUndercategories
 import LeanFormalizations.Quasicategories.FinalVertexRightAnodyne
 import all LeanFormalizations.Quasicategories.PointUndercategoryInitial
@@ -12,9 +16,9 @@ import all LeanFormalizations.Quasicategories.JoinExtensions
 import Mathlib.CategoryTheory.Limits.Shapes.Pullback.Iso
 
 /-!
-# The colimit of a strong retraction diagram
+# The left Kan extension of a strong retraction diagram
 
-The pointwise colimit at the retract vertex in HTT Proposition 4.4.5.12
+The pointwise colimits of HTT Proposition 4.4.5.12
 (April 9, 2017, printed p. 307,
 [PDF p. 325](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=325)).
 
@@ -24,12 +28,16 @@ isomorphisms since `Y` is terminal in the walking retract. The canonical cone
 restricts to the identity edge at that terminal point, so cofinality of the
 terminal point shows that every image of the cone is colimiting. Cofinality of
 `Idem ⟶ Idem⁺` then gives the corresponding colimit on the relative slice.
+At `X`, the relative slice is the overcategory of the unique object of
+`Idem`. Restricting its evaluation cone along the terminal identity arrow
+gives the constant cone at `X`. Together these evaluation cones give the left
+Kan extension in the sense of Definition 4.3.2.2.
 -/
 
 public section
 
 open CategoryTheory Limits Opposite SSet
-open LeanFormalizations.Quasicategories (Idem WalkingIdempotentEnd)
+open LeanFormalizations.Quasicategories (Idem WalkingIdempotent WalkingIdempotentEnd)
 open scoped CategoryTheory.Prod Simplicial
 
 universe u v
@@ -324,11 +332,34 @@ theorem strongRetractionConeLeg_comp :
   subst a b
   exact ht.trans (congrArg ComposableArrows.mk₁ (WalkingRetract.hom_X_Y f))
 
-/-- The overcategory `Idem / Y` in the strong retraction diagram, formed over
-the actual projection `Idem⁺ / Y ⟶ Idem⁺`. -/
-abbrev strongRetractionSliceY : SSet.{u} :=
+/-- The relative overcategory `Idem / v` in the walking retract, formed over
+the actual overcategory projection into `Idem⁺`. -/
+abbrev strongRetractionSlice (v : WalkingRetract) : SSet.{u} :=
   pullback idemToIdemPlus.{u} (simplicialOvercategoryProjection
-    (nervePoint WalkingRetract.Y : (Δ[0] : SSet.{u}) ⟶ IdemPlus.{u}))
+    (nervePoint v : (Δ[0] : SSet.{u}) ⟶ IdemPlus.{u}))
+
+/-- The evaluation cone on the actual relative overcategory at `v`. -/
+def strongRetractionSliceCone (v : WalkingRetract) :
+    simplicialJoin (strongRetractionSlice.{u} v) (Δ[0] : SSet.{u}) ⟶ IdemPlus.{u} :=
+  (simplicialOvercategoryHomEquiv (nervePoint v) _ (pullback.snd _ _)).val
+
+/-- The base of the evaluation cone projects to `Idem` and then includes into `Idem⁺`. -/
+@[reassoc (attr := simp)]
+theorem strongRetractionSliceCone_inl (v : WalkingRetract) :
+    simplicialJoinInl (strongRetractionSlice.{u} v) Δ[0] ≫ strongRetractionSliceCone v =
+      pullback.fst idemToIdemPlus.{u} (simplicialOvercategoryProjection (nervePoint v)) ≫
+        idemToIdemPlus.{u} := by
+  rw [strongRetractionSliceCone, ← simplicialOvercategoryProjection_homEquiv, pullback.condition]
+
+/-- The apex of the evaluation cone is the specified vertex of the walking retract. -/
+@[reassoc (attr := simp)]
+theorem strongRetractionSliceCone_inr (v : WalkingRetract) :
+    simplicialJoinInr (strongRetractionSlice.{u} v) Δ[0] ≫ strongRetractionSliceCone v =
+      nervePoint v :=
+  (simplicialOvercategoryHomEquiv _ _ _).property
+
+/-- The overcategory `Idem / Y` in the strong retraction diagram. -/
+abbrev strongRetractionSliceY : SSet.{u} := strongRetractionSlice WalkingRetract.Y
 
 /-- The relative overcategory projects isomorphically to `Idem`. -/
 def strongRetractionSliceYIso : (Idem : SSet.{u}) ≅ strongRetractionSliceY.{u} :=
@@ -352,7 +383,7 @@ theorem strongRetractionSliceYIso_hom_snd_projection :
 idempotent at the retract vertex. -/
 def strongRetractionSliceYCone :
     simplicialJoin strongRetractionSliceY.{u} (Δ[0] : SSet.{u}) ⟶ IdemPlus.{u} :=
-  (simplicialOvercategoryHomEquiv (nervePoint WalkingRetract.Y) _ (pullback.snd _ _)).val
+  strongRetractionSliceCone WalkingRetract.Y
 
 /-- The relative overcategory evaluation cone gives the canonical colimit cone
 on `Idem` under the two projection isomorphisms. -/
@@ -367,7 +398,7 @@ theorem strongRetractionSliceYCone_restrict :
     apply (cancel_mono π).1
     rw [Category.assoc, strongRetractionSliceYIso_hom_snd_projection,
       Category.assoc, IsIso.inv_hom_id, Category.comp_id]
-  rw [strongRetractionSliceYCone, ← simplicialOvercategoryHomEquiv_naturality,
+  rw [strongRetractionSliceYCone, strongRetractionSliceCone, ← simplicialOvercategoryHomEquiv_naturality,
     h, simplicialOvercategoryHomEquiv_naturality]
   rfl
 
@@ -378,6 +409,185 @@ theorem isColimitDiagram_strongRetractionSliceYCone {C : SSet.{u}} [C.Quasicateg
   apply (isColimitDiagram_restrict_iff (isCofinal_of_isIso strongRetractionSliceYIso.{u}.hom) _).2
   rw [← Category.assoc, strongRetractionSliceYCone_restrict]
   exact isColimitDiagram_strongRetractionCone F
+
+private abbrev idemObj : WalkingIdempotent.{u} := SingleObj.star _
+
+private theorem idemPoint_comp :
+    (nervePoint idemObj : (Δ[0] : SSet.{u}) ⟶ Idem) ≫ idemToIdemPlus =
+      nervePoint WalkingRetract.X := by
+  simpa only [nervePoint_eq_const, Category.id_comp] using const_idemVertex_comp.{u}
+
+private def idemOvercategoryChange :
+    simplicialOvercategory (nervePoint idemObj : (Δ[0] : SSet.{u}) ⟶ Idem) ⟶
+      simplicialOvercategory (nervePoint WalkingRetract.X) :=
+  simplicialOvercategoryChange (nervePoint idemObj) (𝟙 _) idemToIdemPlus
+    (by rw [Category.id_comp, idemPoint_comp])
+
+private theorem idemOvercategoryChange_projection :
+    idemOvercategoryChange.{u} ≫ simplicialOvercategoryProjection (nervePoint WalkingRetract.X) =
+      simplicialOvercategoryProjection (nervePoint idemObj) ≫ idemToIdemPlus :=
+  simplicialOvercategoryChange_projection _ _ _ _
+
+private theorem idemOvercategoryChange_evaluation {A : SSet.{u}}
+    (f : A ⟶ simplicialOvercategory (nervePoint idemObj)) :
+    (simplicialOvercategoryHomEquiv (nervePoint WalkingRetract.X) A (f ≫ idemOvercategoryChange)).val =
+      (simplicialOvercategoryHomEquiv (nervePoint idemObj) A f).val ≫ idemToIdemPlus := by
+  rw [idemOvercategoryChange, simplicialOvercategoryHomEquiv_change, ← prod_id,
+    CategoryTheory.Functor.map_id, Category.id_comp]
+
+/-- The overcategory of `Idem` at its point maps to the relative overcategory of `Idem`
+inside `Idem⁺` at `X`. -/
+def strongRetractionSliceXComparison :
+    simplicialOvercategory (nervePoint (SingleObj.star (ULift.{u} WalkingIdempotentEnd)) :
+      (Δ[0] : SSet.{u}) ⟶ Idem) ⟶
+      strongRetractionSlice WalkingRetract.X :=
+  pullback.lift (simplicialOvercategoryProjection (nervePoint idemObj)) idemOvercategoryChange
+    idemOvercategoryChange_projection.symm
+
+private theorem strongRetractionSliceXComparison_snd :
+    strongRetractionSliceXComparison.{u} ≫ pullback.snd _ _ = idemOvercategoryChange :=
+  pullback.lift_snd _ _ _
+
+private theorem strongRetractionSliceXComparison_fst :
+    strongRetractionSliceXComparison.{u} ≫ pullback.fst _ _ =
+      simplicialOvercategoryProjection (nervePoint idemObj) :=
+  pullback.lift_fst _ _ _
+
+/-- Since `Idem` is full on `X`, a relative cone at `X` already takes values in `Idem`. -/
+instance isIso_strongRetractionSliceXComparison : IsIso strongRetractionSliceXComparison.{u} := by
+  apply isIso_of_bijective_comp
+  intro n
+  let p : (Δ[0] : SSet.{u}) ⟶ Idem := nervePoint idemObj
+  let q : (Δ[0] : SSet.{u}) ⟶ IdemPlus := nervePoint WalkingRetract.X
+  let e := simplicialOvercategoryHomEquiv p (Δ[n] : SSet.{u})
+  let e' := simplicialOvercategoryHomEquiv q (Δ[n] : SSet.{u})
+  constructor
+  · intro a b h
+    apply e.injective
+    apply Subtype.ext
+    apply (cancel_mono idemToIdemPlus).1
+    rw [← idemOvercategoryChange_evaluation, ← idemOvercategoryChange_evaluation]
+    have hs := congrArg (· ≫ pullback.snd _ _) h
+    simp only [Category.assoc, strongRetractionSliceXComparison_snd] at hs
+    exact congrArg (fun z ↦ (e' z).val) hs
+  · intro z
+    let a := z ≫ pullback.fst idemToIdemPlus (simplicialOvercategoryProjection q)
+    let b := z ≫ pullback.snd idemToIdemPlus (simplicialOvercategoryProjection q)
+    let g := (e' b).val
+    have hbase : simplicialJoinInl (Δ[n] : SSet.{u}) Δ[0] ≫ g = a ≫ idemToIdemPlus := by
+      rw [← simplicialOvercategoryProjection_homEquiv]
+      simp only [a, b, Category.assoc, pullback.condition]
+    have hapex : simplicialJoinInr (Δ[n] : SSet.{u}) Δ[0] ≫ g = q := (e' b).property
+    have hrange : SSet.Subcomplex.range g ≤ SSet.Subcomplex.range idemToIdemPlus.{u} := by
+      rw [range_idemToIdemPlus_eq_fullSubcategory]
+      apply simplicialJoin_range_le_fullSubcategory
+      · rw [hbase, ← range_idemToIdemPlus_eq_fullSubcategory, SSet.Subcomplex.range_comp]
+        exact SSet.Subcomplex.image_le_range _ _
+      · rw [hapex, ← range_idemToIdemPlus_eq_fullSubcategory, show q = p ≫ idemToIdemPlus from
+          idemPoint_comp.symm,
+          SSet.Subcomplex.range_comp]
+        exact SSet.Subcomplex.image_le_range _ _
+    let g₀ := (SSet.Subcomplex.range idemToIdemPlus).lift g hrange ≫
+      inv (SSet.Subcomplex.toRange idemToIdemPlus)
+    have hg₀ : g₀ ≫ idemToIdemPlus = g := by
+      change _ ≫ inv (SSet.Subcomplex.toRange idemToIdemPlus) ≫
+        SSet.Subcomplex.toRange idemToIdemPlus ≫ (SSet.Subcomplex.range idemToIdemPlus).ι = _
+      rw [IsIso.inv_hom_id_assoc, SSet.Subcomplex.lift_ι]
+    have hg₀_apex : simplicialJoinInr (Δ[n] : SSet.{u}) Δ[0] ≫ g₀ = p := by
+      apply (cancel_mono idemToIdemPlus).1
+      rw [Category.assoc, hg₀, hapex, idemPoint_comp]
+    let w := e.symm ⟨g₀, hg₀_apex⟩
+    refine ⟨w, pullback.hom_ext ?_ ?_⟩
+    · simp only [Category.assoc, strongRetractionSliceXComparison_fst]
+      apply (cancel_mono idemToIdemPlus).1
+      rw [simplicialOvercategoryProjection_homEquiv]
+      change (_ ≫ (e (e.symm ⟨g₀, hg₀_apex⟩)).val) ≫ idemToIdemPlus = _
+      rw [Equiv.apply_symm_apply, Category.assoc, hg₀, hbase]
+    · simp only [Category.assoc, strongRetractionSliceXComparison_snd]
+      apply e'.injective
+      apply Subtype.ext
+      rw [idemOvercategoryChange_evaluation]
+      change (e (e.symm ⟨g₀, hg₀_apex⟩)).val ≫ idemToIdemPlus = g
+      rw [Equiv.apply_symm_apply, hg₀]
+
+private def overIdentityPoint {D : Type u} [Category.{v} D] (x : D) :
+    (Δ[0] : SSet.{max u v}) ⟶ simplicialOvercategory (nervePoint x) :=
+  (simplicialOvercategoryHomEquiv (nervePoint x) _).symm
+    ⟨SSet.const (nerveVertex x), (SSet.comp_const _ _).trans (nervePoint_eq_const x).symm⟩
+
+private theorem overIdentityPoint_nerveOvercategoryIso {D : Type u} [Category.{v} D] (x : D) :
+    overIdentityPoint x ≫ (nerveOvercategoryIso D x).hom = nervePoint (Over.mk (𝟙 x)) := by
+  let g : {f : simplicialJoin (Δ[0] : SSet.{max u v}) Δ[0] ⟶ nerve D //
+      simplicialJoinInr Δ[0] Δ[0] ≫ f = nervePoint x} :=
+    ⟨SSet.const (nerveVertex x), (SSet.comp_const _ _).trans (nervePoint_eq_const x).symm⟩
+  have hg : simplicialOvercategorySimplexEquiv (nervePoint x) ⦋0⦌
+      (SSet.yonedaEquiv (overIdentityPoint x)) = g := by
+    change simplicialOvercategoryStdHomEquiv (nervePoint x) ⦋0⦌ (overIdentityPoint x) = g
+    rw [← simplicialOvercategoryHomEquiv_stdSimplex, overIdentityPoint, Equiv.apply_symm_apply]
+  apply SSet.yonedaEquiv.injective
+  rw [SSet.yonedaEquiv_comp, show SSet.yonedaEquiv (nervePoint (Over.mk (𝟙 x))) =
+    nerveEquiv.symm (Over.mk (𝟙 x)) from SSet.yonedaEquiv.apply_symm_apply _]
+  apply nerveEquiv.injective
+  change (nerveSliceSimplexEquiv x 0 (SSet.yonedaEquiv (overIdentityPoint x))).obj 0 = _
+  simp only [nerveSliceSimplexEquiv, Equiv.trans_apply]
+  rw [hg]
+  have hchain : joinedArrowsEquiv D 0 g.val = (Functor.const (Fin 2)).obj x := by
+    change SSet.yonedaEquiv ((simplicialJoinStdIso 0 0).inv ≫ SSet.const (nerveVertex x)) = _
+    rw [SSet.comp_const]
+    refine ComposableArrows.ext₁ rfl rfl ?_
+    change 𝟙 x = 𝟙 x ≫ 𝟙 x ≫ 𝟙 x
+    simp
+  have hsub : ((joinedArrowsEquiv D 0).subtypeEquiv (joinedArrowsEquiv_restriction x 0)) g =
+      (⟨(Functor.const (Fin 2)).obj x, rfl⟩ : { F : ComposableArrows D 1 // F.right = x }) :=
+    Subtype.ext hchain
+  rw [hsub]
+  change Over.mk ((𝟙 x) ≫ 𝟙 x) = _
+  simp
+
+private theorem isCofinal_overIdentityPoint {D : Type u} [Category.{v} D] (x : D) :
+    IsCofinal (overIdentityPoint x) := by
+  have hterminal : IsTerminal (Over.mk (𝟙 x)) := Over.mkIdTerminal
+  have h : IsCofinal (nervePoint (Over.mk (𝟙 x))) := by
+    rw [nervePoint_eq_const]
+    exact isCofinal_of_isRightAnodyne ((isRightAnodyne_iff_rightAnodyneExtensions _).2
+      ((isFinal_nerve_iff_nonempty_isTerminal _).2 ⟨hterminal⟩).rightAnodyneExtensions_point)
+  have e : overIdentityPoint x = nervePoint (Over.mk (𝟙 x)) ≫ (nerveOvercategoryIso D x).inv := by
+    rw [← overIdentityPoint_nerveOvercategoryIso, Category.assoc, Iso.hom_inv_id, Category.comp_id]
+  rw [e]
+  exact h.comp (isCofinal_of_isIso _)
+
+/-- The vertex of the relative slice at `X` represented by the actual identity of `X`. -/
+def strongRetractionSliceXIdentity : (Δ[0] : SSet.{u}) ⟶ strongRetractionSlice WalkingRetract.X :=
+  overIdentityPoint idemObj ≫ strongRetractionSliceXComparison
+
+/-- Restriction of the actual evaluation cone at `X` to the identity vertex is the
+constant cone, whose leg is the identity. -/
+theorem strongRetractionSliceCone_restrict_identity :
+    simplicialJoinBifunctor.map (strongRetractionSliceXIdentity.{u} ×ₘ 𝟙 (Δ[0] : SSet.{u})) ≫
+      strongRetractionSliceCone WalkingRetract.X = SSet.const (nerveVertex WalkingRetract.X) := by
+  rw [strongRetractionSliceCone, ← simplicialOvercategoryHomEquiv_naturality,
+    strongRetractionSliceXIdentity, Category.assoc, strongRetractionSliceXComparison_snd,
+    idemOvercategoryChange_evaluation, overIdentityPoint, Equiv.apply_symm_apply, SSet.const_comp]
+  rfl
+
+/-- The relative evaluation cone of a strong retraction diagram at `X` is a colimit. -/
+theorem isColimitDiagram_strongRetractionSliceXCone {C : SSet.{u}} [C.Quasicategory]
+    (F : IdemPlus.{u} ⟶ C) : IsColimitDiagram (strongRetractionSliceCone WalkingRetract.X ≫ F) := by
+  have h : IsCofinal strongRetractionSliceXIdentity.{u} :=
+    (isCofinal_overIdentityPoint idemObj).comp (isCofinal_of_isIso strongRetractionSliceXComparison)
+  apply (isColimitDiagram_restrict_iff h _).2
+  rw [← Category.assoc, strongRetractionSliceCone_restrict_identity, SSet.const_comp]
+  exact isColimitDiagram_constPoint _
+
+/-- HTT Proposition 4.4.5.12. Every strong retraction diagram is a left Kan
+extension of its restriction to the walking idempotent: the actual relative
+overcategory evaluation cone is colimiting at every vertex of `Idem⁺`. -/
+theorem strongRetraction_isLeftKanExtension {C : SSet.{u}} [C.Quasicategory]
+    (F : IdemPlus.{u} ⟶ C) (v : WalkingRetract) :
+    IsColimitDiagram (strongRetractionSliceCone v ≫ F) := by
+  cases v
+  · exact isColimitDiagram_strongRetractionSliceXCone F
+  · exact isColimitDiagram_strongRetractionSliceYCone F
 
 end
 
