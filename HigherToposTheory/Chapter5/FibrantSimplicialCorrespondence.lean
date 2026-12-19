@@ -41,6 +41,19 @@ def discreteSimplicialIntervalNerveIso :
 def discreteSimplicialIntervalEndpoint (x : discreteSimplicialInterval.{u}) : Fin 2 :=
   (show ULift.{u} (Fin 2) from x).down
 
+/-- The actual objects of the discretely enriched interval are its two endpoint labels. -/
+def discreteSimplicialIntervalObjectEquiv : discreteSimplicialInterval.{u} ≃ Fin 2 where
+  toFun := discreteSimplicialIntervalEndpoint
+  invFun i := ULift.up i
+  left_inv _ := by rfl
+  right_inv _ := by rfl
+
+@[simp]
+theorem discreteSimplicialIntervalObjectEquiv_apply (x : discreteSimplicialInterval.{u}) :
+    discreteSimplicialIntervalObjectEquiv x = discreteSimplicialIntervalEndpoint x := by
+  unfold discreteSimplicialIntervalObjectEquiv
+  rfl
+
 /-- The coherent nerve projection of the original simplicial correspondence. -/
 @[expose]
 def simplicialCorrespondenceProjection {M : SmallSimplicialCategory.{u}}
