@@ -81,8 +81,8 @@ private abbrev face : ⦋1⦌ ⟶ ⦋2⦌ := SimplexCategory.δ 1
 
 example :
     ((coherentUnstraighteningEnrichedHom R base).app (op ⦋1⦌)
-      (evaluate.reparameterize (stdSimplex.map face))).val =
-      (R.unstraightening base).left ◁ stdSimplex.map face ≫ evaluated.val := by
+      (evaluate.reparameterize (SSet.stdSimplex.map face))).val =
+      (R.unstraightening base).left ◁ SSet.stdSimplex.map face ≫ evaluated.val := by
   rw [coherentUnstraighteningEnrichedHom_app_val, evaluated_val]
   exact coherentUnstraighteningParameterizedMap_reparameterize R base _ evaluate
 
