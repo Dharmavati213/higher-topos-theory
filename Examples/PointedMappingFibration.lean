@@ -2,6 +2,8 @@ module
 
 import HigherToposTheory.Chapter4.ColimitSpaceTotalHomotopyType
 import HigherToposTheory.Chapter4.SpacesColimitExistence
+import HigherToposTheory.Chapter4.PointedSectionSpaces
+import HigherToposTheory.Chapter3.LeftFibrationCotensor
 import LeanFormalizations.Quasicategories.CoherentCylinder
 import LeanFormalizations.Quasicategories.KanAndOneSidedFibrations
 import all Examples.StrictFilteredRightCones
@@ -108,6 +110,28 @@ example : toKanHomotopyCategory.obj (liftedColimitApex coneNerve) ≅
 example : ∃ q : simplicialRightCone K ⟶ spaces.{0},
     i ≫ q = strictKanDiagramNerve stages stages_kan ∧ IsColimitDiagram q :=
   exists_colimitDiagram_spaces (strictKanDiagramNerve stages stages_kan)
+
+-- Paths in the small Kan model give sections into the cotensor of the
+-- actual pointed-spaces projection over the nonconstant diagram.
+example :
+    sectionSpace (leftFibrationCotensorProjection pointedSpacesProjection (Δ[1] : SSet.{1}))
+      (strictKanDiagramNerve stages stages_kan) ≅
+      (CategoryTheory.ihom (Δ[1] : SSet.{1})).obj
+        ((SSet.uliftFunctor.{1, 0}).obj (pointedSectionKan (strictKanDiagramNerve stages stages_kan)).obj) :=
+  leftFibrationCotensorSectionsIso pointedSpacesProjection (strictKanDiagramNerve stages stages_kan) _ ≪≫
+    (CategoryTheory.ihom (Δ[1] : SSet.{1})).mapIso (pointedSectionKanIso _).symm
+
+-- Evaluation at the initial point of the interval agrees with
+-- precomposition in the internal hom for this diagram.
+example :
+    let p := pointedSpacesProjection.{0}
+    let b := strictKanDiagramNerve stages stages_kan
+    let a := (SSet.stdSimplex.δ (1 : Fin 2) : (Δ[0] : SSet.{1}) ⟶ Δ[1])
+    sectionSpacePostcompose _ _ (leftFibrationCotensorMap p a)
+        (leftFibrationCotensorMap_projection p a) b ≫ (leftFibrationCotensorSectionsIso p b Δ[0]).hom =
+      (leftFibrationCotensorSectionsIso p b Δ[1]).hom ≫
+        (MonoidalClosed.pre a).app (sectionSpace p b) :=
+  leftFibrationCotensorSectionsIso_cotensorMap _ _ _
 
 private abbrev emptyConeNerve := strictKanCoconeNerve emptyToPoint
   (fun _ ↦ kanComplex_const Empty) (kanComplex_const PUnit)

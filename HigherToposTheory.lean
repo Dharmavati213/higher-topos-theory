@@ -506,6 +506,8 @@ public import HigherToposTheory.Chapter4.ClassifiedLeftFibrationColimits
 public import HigherToposTheory.Chapter4.ColimitSpaceTotalHomotopyType
 public import HigherToposTheory.Chapter4.CofinalPointedColimits
 public import HigherToposTheory.Chapter4.SpacesColimitExistence
+public import HigherToposTheory.Chapter3.LeftFibrationCotensor
+public import HigherToposTheory.Chapter4.PointedSectionSpaces
 public import HigherToposTheory.Chapter4.FilteredGeometricColimits
 public import HigherToposTheory.Chapter4.RightMappingLeftColumn
 public import HigherToposTheory.Chapter4.RightMappingComparisonSquare
