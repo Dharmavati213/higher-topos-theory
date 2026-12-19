@@ -52,10 +52,37 @@ structure IsCartesianMappingSimplexQuasiEquivalence
   fiberwise : ∀ i, categoricalEquivalences
     (cartesianMappingSimplexFiberComparison D p q overBase i)
 
-private abbrev oppositeBaseMap (p : X ⟶ Δ[n]) : X.op ⟶ Δ[n] :=
+/-- The actual fiber comparison followed by the target's total-space leg is
+the original fiber inclusion followed by the supplied map. -/
+@[reassoc (attr := simp)]
+theorem cartesianMappingSimplexFiberComparison_fst
+    (D : (Fin (n + 1))ᵒᵖ ⥤ SSet.{u}) (p : X ⟶ Δ[n])
+    (q : cartesianMappingSimplex D ⟶ X) (overBase : q ≫ p = cartesianMappingSimplexProjection D)
+    (i : Fin (n + 1)) :
+    cartesianMappingSimplexFiberComparison D p q overBase i ≫
+        pullback.fst p (cartesianMappingSimplexVertexMap i) =
+      (cartesianMappingSimplexVertexFiberIso D i).inv ≫
+        pullback.fst (cartesianMappingSimplexProjection D) (cartesianMappingSimplexVertexMap i) ≫ q := by
+  simp [cartesianMappingSimplexFiberComparison, vertexFiberMap, Category.assoc]
+
+/-- The target's point leg agrees with the point leg of the original vertex fiber. -/
+@[reassoc (attr := simp)]
+theorem cartesianMappingSimplexFiberComparison_snd
+    (D : (Fin (n + 1))ᵒᵖ ⥤ SSet.{u}) (p : X ⟶ Δ[n])
+    (q : cartesianMappingSimplex D ⟶ X) (overBase : q ≫ p = cartesianMappingSimplexProjection D)
+    (i : Fin (n + 1)) :
+    cartesianMappingSimplexFiberComparison D p q overBase i ≫
+        pullback.snd p (cartesianMappingSimplexVertexMap i) =
+      (cartesianMappingSimplexVertexFiberIso D i).inv ≫
+        pullback.snd (cartesianMappingSimplexProjection D) (cartesianMappingSimplexVertexMap i) := by
+  simp [cartesianMappingSimplexFiberComparison, vertexFiberMap, Category.assoc]
+
+/-- Oppose the total-space projection and identify the reversed standard simplex. -/
+abbrev cartesianMappingSimplexOppositeBaseMap (p : X ⟶ Δ[n]) : X.op ⟶ Δ[n] :=
   SSet.opFunctor.map p ≫ (stdSimplex.opIso ⦋n⦌).hom
 
-private def oppositeComparison (D : (Fin (n + 1))ᵒᵖ ⥤ SSet.{u})
+/-- The actual comparison map viewed in the covariant opposite model. -/
+def cartesianMappingSimplexOppositeComparison (D : (Fin (n + 1))ᵒᵖ ⥤ SSet.{u})
     (q : cartesianMappingSimplex D ⟶ X) :
     covariantMappingSimplex (cartesianMappingSimplexCovariantDiagram D) ⟶ X.op :=
   SSet.opFunctorCompOpFunctorIso.inv.app _ ≫
@@ -74,10 +101,11 @@ private theorem oppositeStandardSimplex_involutive (m : ℕ) :
   rw [Equiv.apply_symm_apply, SimplexCategory.rev_map_rev_map]
   exact Equiv.symm_apply_apply _ _
 
-private theorem oppositeComparison_overBase (D : (Fin (n + 1))ᵒᵖ ⥤ SSet.{u})
+/-- The opposed comparison is over the reversed base with its original projection. -/
+theorem cartesianMappingSimplexOppositeComparison_overBase (D : (Fin (n + 1))ᵒᵖ ⥤ SSet.{u})
     (p : X ⟶ Δ[n]) (q : cartesianMappingSimplex D ⟶ X)
     (hq : q ≫ p = cartesianMappingSimplexProjection D) :
-    oppositeComparison D q ≫ oppositeBaseMap p =
+    cartesianMappingSimplexOppositeComparison D q ≫ cartesianMappingSimplexOppositeBaseMap p =
       covariantMappingSimplexProjection (cartesianMappingSimplexCovariantDiagram D) := by
   let e := cartesianMappingSimplexOppositeIso D
   let P := covariantMappingSimplexProjection (cartesianMappingSimplexCovariantDiagram D)
@@ -102,7 +130,7 @@ private theorem oppositeComparison_overBase (D : (Fin (n + 1))ᵒᵖ ⥤ SSet.{u
       simp
 
 private theorem oppositeBaseMap_cocartesian (p : X ⟶ Δ[n]) (hp : cartesianFibrations p) :
-    cocartesianFibrations (oppositeBaseMap p) :=
+    cocartesianFibrations (cartesianMappingSimplexOppositeBaseMap p) :=
   cocartesianFibrations_comp _ _ ((cartesianFibrations_iff_op_cocartesianFibrations p).1 hp)
     (cocartesianFibrations_of_isIso _)
 
@@ -131,17 +159,17 @@ private theorem oppositeComparison_carriesMarked (D : (Fin (n + 1))ᵒᵖ ⥤ SS
     (h : IsCartesianMappingSimplexQuasiEquivalence D p q)
     (e : (Δ[1] : SSet.{u}) ⟶ covariantMappingSimplex (cartesianMappingSimplexCovariantDiagram D))
     (he : e ∈ covariantMappingSimplexMarkedEdges (cartesianMappingSimplexCovariantDiagram D)) :
-    LeanFormalizations.Quasicategories.IsCocartesianEdge (oppositeBaseMap p)
-      (e ≫ oppositeComparison D q) := by
+    LeanFormalizations.Quasicategories.IsCocartesianEdge (cartesianMappingSimplexOppositeBaseMap p)
+      (e ≫ cartesianMappingSimplexOppositeComparison D q) := by
   let i := cartesianMappingSimplexOppositeIso D
   let e' := opEdgeMap e ≫ i.inv
   have he' : e' ∈ cartesianMappingSimplexMarkedEdges D := by
     apply (cartesianMappingSimplexOppositeIso_mem_marked_iff D e').1
     change MarkedSSet.unopEdge ((opEdgeMap e ≫ i.inv) ≫ i.hom) ∈ _
     rwa [Category.assoc, Iso.inv_hom_id, Category.comp_id, unopEdge_opEdgeMap]
-  have heq : opEdgeMap (e' ≫ q) = e ≫ oppositeComparison D q := by
+  have heq : opEdgeMap (e' ≫ q) = e ≫ cartesianMappingSimplexOppositeComparison D q := by
     let V := covariantMappingSimplex (cartesianMappingSimplexCovariantDiagram D)
-    have hq : e ≫ oppositeComparison D q =
+    have hq : e ≫ cartesianMappingSimplexOppositeComparison D q =
         (e ≫ SSet.opFunctorCompOpFunctorIso.inv.app V) ≫ SSet.opFunctor.map (i.inv ≫ q) :=
       (Category.assoc _ _ _).symm
     apply MarkedSSet.unopEdge_injective
@@ -162,17 +190,18 @@ private theorem rev_const (d : SimplexCategory) (i : Fin (n + 1)) :
 private theorem isPullback_oppositeVertexFiber (p : X ⟶ Δ[n]) (i : Fin (n + 1)) :
     IsPullback (SSet.opFunctor.map (pullback.fst p (cartesianMappingSimplexVertexMap i.rev)))
       (SSet.opFunctor.map (pullback.snd p (cartesianMappingSimplexVertexMap i.rev)) ≫
-        (stdSimplex.opIso ⦋0⦌).hom) (oppositeBaseMap p) (cartesianMappingSimplexVertexMap i) := by
+        (stdSimplex.opIso ⦋0⦌).hom) (cartesianMappingSimplexOppositeBaseMap p) (cartesianMappingSimplexVertexMap i) := by
   simpa only [rev_const, Fin.rev_rev] using
     isPullback_oppositeSimplexPullback p (SimplexCategory.const ⦋0⦌ ⦋n⦌ i.rev)
 
-private def oppositeVertexFiberIso (p : X ⟶ Δ[n]) (i : Fin (n + 1)) :
+/-- The opposite of the original vertex fiber is the actual fiber at the reversed vertex. -/
+def cartesianMappingSimplexOppositeVertexFiberIso (p : X ⟶ Δ[n]) (i : Fin (n + 1)) :
     (pullback p (cartesianMappingSimplexVertexMap i.rev)).op ≅
-      pullback (oppositeBaseMap p) (cartesianMappingSimplexVertexMap i) :=
+      pullback (cartesianMappingSimplexOppositeBaseMap p) (cartesianMappingSimplexVertexMap i) :=
   (isPullback_oppositeVertexFiber p i).isoPullback
 
 private theorem oppositeVertexFiberIso_hom_fst (p : X ⟶ Δ[n]) (i : Fin (n + 1)) :
-    (oppositeVertexFiberIso p i).hom ≫ pullback.fst (oppositeBaseMap p) (cartesianMappingSimplexVertexMap i) =
+    (cartesianMappingSimplexOppositeVertexFiberIso p i).hom ≫ pullback.fst (cartesianMappingSimplexOppositeBaseMap p) (cartesianMappingSimplexVertexMap i) =
       SSet.opFunctor.map (pullback.fst p (cartesianMappingSimplexVertexMap i.rev)) :=
   (isPullback_oppositeVertexFiber p i).isoPullback_hom_fst
 
@@ -199,7 +228,7 @@ private theorem covariantFiberInclusion_app (D : (Fin (n + 1))ᵒᵖ ⥤ SSet.{u
 set_option backward.isDefEq.respectTransparency false in
 private theorem oppositeComparison_fiberInclusion (D : (Fin (n + 1))ᵒᵖ ⥤ SSet.{u})
     (q : cartesianMappingSimplex D ⟶ X) (i : Fin (n + 1)) :
-    covariantFiberInclusion D i ≫ oppositeComparison D q =
+    covariantFiberInclusion D i ≫ cartesianMappingSimplexOppositeComparison D q =
       SSet.opFunctor.map (cartesianFiberInclusion D i.rev ≫ q) := by
   let e := cartesianMappingSimplexOppositeIso D
   apply NatTrans.ext
@@ -222,28 +251,38 @@ private theorem oppositeComparison_fiberInclusion (D : (Fin (n + 1))ᵒᵖ ⥤ S
       f.app d ((cartesianFiberInclusion D i.rev).app d (SSet.opObjEquiv x))) e.hom_inv_id)
 
 set_option backward.isDefEq.respectTransparency false in
+/-- On the actual vertex fiber, the covariant comparison is the opposite of
+the Cartesian comparison followed by the strict opposite-fiber isomorphism. -/
+theorem cartesianMappingSimplexOppositeFiberComparison_eq
+    (D : (Fin (n + 1))ᵒᵖ ⥤ SSet.{u})
+    (p : X ⟶ Δ[n]) (q : cartesianMappingSimplex D ⟶ X)
+    (h : q ≫ p = cartesianMappingSimplexProjection D) (i : Fin (n + 1)) :
+    covariantMappingSimplexFiberComparison (cartesianMappingSimplexCovariantDiagram D)
+        (cartesianMappingSimplexOppositeBaseMap p) (cartesianMappingSimplexOppositeComparison D q)
+        (cartesianMappingSimplexOppositeComparison_overBase D p q h) i =
+      SSet.opFunctor.map (cartesianMappingSimplexFiberComparison D p q h i.rev) ≫
+        (cartesianMappingSimplexOppositeVertexFiberIso p i).hom := by
+  let f := cartesianMappingSimplexFiberComparison D p q h i.rev
+  have hf : f ≫ pullback.fst _ _ = cartesianFiberInclusion D i.rev ≫ q := by
+    simpa only [f, ← Category.assoc] using
+      cartesianMappingSimplexFiberComparison_fst D p q h i.rev
+  apply pullback.hom_ext
+  · rw [covariantMappingSimplexFiberComparison_fst, ← Category.assoc]
+    change covariantFiberInclusion D i ≫ cartesianMappingSimplexOppositeComparison D q =
+      (SSet.opFunctor.map f ≫ (cartesianMappingSimplexOppositeVertexFiberIso p i).hom) ≫ _
+    rw [Category.assoc (SSet.opFunctor.map f), oppositeVertexFiberIso_hom_fst,
+      ← Functor.map_comp, hf, oppositeComparison_fiberInclusion]
+  · exact stdSimplex.isTerminalObj₀.hom_ext _ _
+
 private theorem oppositeComparison_fiberwise (D : (Fin (n + 1))ᵒᵖ ⥤ SSet.{u})
     (p : X ⟶ Δ[n]) (q : cartesianMappingSimplex D ⟶ X)
     (h : IsCartesianMappingSimplexQuasiEquivalence D p q) (i : Fin (n + 1)) :
     categoricalEquivalences (covariantMappingSimplexFiberComparison
-      (cartesianMappingSimplexCovariantDiagram D) (oppositeBaseMap p) (oppositeComparison D q)
-      (oppositeComparison_overBase D p q h.overBase) i) := by
-  let f := cartesianMappingSimplexFiberComparison D p q h.overBase i.rev
-  let iso := oppositeVertexFiberIso p i
-  have hf : f ≫ pullback.fst _ _ = cartesianFiberInclusion D i.rev ≫ q := by
-    simp [f, cartesianMappingSimplexFiberComparison, vertexFiberMap, Category.assoc]
-  have he : covariantMappingSimplexFiberComparison
-      (cartesianMappingSimplexCovariantDiagram D) (oppositeBaseMap p) (oppositeComparison D q)
-      (oppositeComparison_overBase D p q h.overBase) i = SSet.opFunctor.map f ≫ iso.hom := by
-    apply pullback.hom_ext
-    · rw [covariantMappingSimplexFiberComparison_fst, ← Category.assoc]
-      change covariantFiberInclusion D i ≫ oppositeComparison D q =
-        (SSet.opFunctor.map f ≫ (oppositeVertexFiberIso p i).hom) ≫ _
-      rw [Category.assoc (SSet.opFunctor.map f), oppositeVertexFiberIso_hom_fst,
-        ← Functor.map_comp, hf, oppositeComparison_fiberInclusion]
-    · exact stdSimplex.isTerminalObj₀.hom_ext _ _
-  rw [he]
-  exact categoricalEquivalences.comp_mem _ _ ((categoricalEquivalences_op_iff f).2 (h.fiberwise i.rev))
+      (cartesianMappingSimplexCovariantDiagram D) (cartesianMappingSimplexOppositeBaseMap p)
+      (cartesianMappingSimplexOppositeComparison D q)
+      (cartesianMappingSimplexOppositeComparison_overBase D p q h.overBase) i) := by
+  rw [cartesianMappingSimplexOppositeFiberComparison_eq D p q h.overBase i]
+  exact categoricalEquivalences.comp_mem _ _ ((categoricalEquivalences_op_iff _).2 (h.fiberwise i.rev))
     (categoricalEquivalences.of_isIso _)
 
 /-- HTT Proposition 3.2.2.10 in its printed Cartesian orientation. The actual
@@ -253,8 +292,8 @@ theorem categoricalEquivalence_cartesianMappingSimplexQuasiEquivalence
     (h : IsCartesianMappingSimplexQuasiEquivalence D p q) : categoricalEquivalences q := by
   have hOpp := categoricalEquivalence_covariantMappingSimplexQuasiEquivalence
     (show IsCovariantMappingSimplexQuasiEquivalence (cartesianMappingSimplexCovariantDiagram D)
-      (oppositeBaseMap p) (oppositeComparison D q) from
-      ⟨oppositeBaseMap_cocartesian p h.cartesian, oppositeComparison_overBase D p q h.overBase,
+      (cartesianMappingSimplexOppositeBaseMap p) (cartesianMappingSimplexOppositeComparison D q) from
+      ⟨oppositeBaseMap_cocartesian p h.cartesian, cartesianMappingSimplexOppositeComparison_overBase D p q h.overBase,
         oppositeComparison_carriesMarked D p q h, oppositeComparison_fiberwise D p q h⟩)
   let e := cartesianMappingSimplexOppositeIso D
   change categoricalEquivalences (SSet.opFunctorCompOpFunctorIso.inv.app _ ≫
