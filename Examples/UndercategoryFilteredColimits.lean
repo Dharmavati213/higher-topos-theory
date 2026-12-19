@@ -8,9 +8,10 @@ import Mathlib.Order.Interval.Set.Infinite
 /-! Witnesses for HTT Lemma 5.4.5.14 and the join lemma in its proof.
 
 The nerve of the disjoint union of two points is not filtered, while its join with the
-filtered nerve of `ℕ` is. The point admits small filtered colimits. Hence so does the
-undercategory of a diagram indexed by the inner horn `Λ[2, 1]`, which is not an ∞-category.
-In particular every `ℕ`-indexed diagram there has a colimit cone. -/
+filtered nerve of `ℕ` is. The point admits filtered colimits indexed by shapes in its own
+universe. Hence so does the undercategory of a diagram indexed by the inner horn `Λ[2, 1]`.
+The horn `Λ[2, 1]` itself is not an ∞-category. In particular every `ℕ`-indexed diagram in
+that undercategory has a colimit cone. -/
 
 open CategoryTheory SSet HigherToposTheory
 open LeanFormalizations.Quasicategories (isInitial_iff_boundary)
@@ -58,7 +59,8 @@ private theorem point_hasKappaFilteredColimits {κ : Cardinal.{v}} (hκ : κ.IsR
   exact Subtype.ext (t.hom_ext _ _)
 
 -- The diagram shape need not be an ∞-category, and the regular cardinal lies in another
--- universe.
+-- universe. Here `Δ[0]_{p/} ≅ Δ[0]`, so this only shows that the theorem applies to a `K`
+-- that is not a quasicategory.
 example (p : (Λ[2, 1] : SSet.{u}) ⟶ Δ[0]) :
     ¬ (Λ[2, 1] : SSet.{u}).Quasicategory ∧
       HasKappaFilteredColimits (simplicialUndercategory p) (Cardinal.aleph 1 : Cardinal.{v}) :=

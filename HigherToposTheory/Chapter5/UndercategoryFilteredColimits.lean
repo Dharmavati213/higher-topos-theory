@@ -19,9 +19,10 @@ import all LeanFormalizations.Quasicategories.SimplicialJoinQuasicategory
 # Filtered colimits in undercategories
 
 [HTT Lemma 5.4.5.14](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=460)
-(April 2017, printed p. 442). If a quasicategory `C` admits small `τ`-filtered
-colimits, then so does the undercategory `C_{p/}` of every small diagram
-`p : K ⟶ C`. Here `K` is an arbitrary simplicial set in the universe of `C`.
+(April 2017, printed p. 442), at the common-universe scope described below. If a
+quasicategory `C` in `SSet.{u}` admits `τ`-filtered colimits indexed by shapes in
+`SSet.{u}`, then so does the undercategory `C_{p/}` of every diagram `p : K ⟶ C` with
+`K` in `SSet.{u}`. The simplicial set `K` need not be an ∞-category.
 
 The printed proof is followed, with three steps made explicit.
 
@@ -43,12 +44,23 @@ The printed proof is followed, with three steps made explicit.
   `q : K ⋆ I ⟶ C` classifies `q₀ : I ⟶ C_{p/}`
   (`simplicialUndercategoryIteratedIso`). A cone on `q₀` is therefore a colimit
   in `C_{p/}` exactly when the cone on `q` that it classifies is a colimit in `C`.
-  This generalizes the private isomorphism for a single cone point in
-  `HigherToposTheory.Chapter5.AdjointColimitLemmas` from `Δ⁰` to an arbitrary `I`,
-  and its associator lemmas are adapted from there.
+  The case `I = Δ⁰` corresponds, in the inverse direction, to the public
+  `simplicialUndercategoryConeIso` in `HigherToposTheory.Chapter4.RelativeColimits`
+  and to a private copy in `HigherToposTheory.Chapter5.AdjointColimitLemmas`. The
+  associator lemmas here are adapted from the latter.
 
-The diagram shapes lie in the universe of `C`, so `K ⋆ I` is small whenever `K`
-and `I` are. The regular cardinal may lie in an independent universe.
+## Universe scope
+
+`HasKappaFilteredColimits C τ` quantifies over `τ`-filtered shapes in `SSet.{u}`, the
+universe of `C`. Everything here is proved at that common-universe scope. The shapes
+`I`, the diagram shape `K` and `C` all lie in `SSet.{u}`, so `K ⋆ I` is again an
+admissible shape. The regular cardinal may lie in an independent universe.
+
+This is not the full printed statement. Under the reading of HTT §1.2.15 used in the
+Book (ledger row 1.2.16.4), the source allows a large `C`, such as the ∞-category of
+spaces in `SSet.{u+1}`, with small shapes in `SSet.{u}`. That case is not covered: it
+needs a separate shape universe in `HasKappaFilteredColimits` (HTT Definition 5.3.4.5),
+as tracked on Hub #1692.
 -/
 
 public section
@@ -190,6 +202,16 @@ private theorem comp_simplicialUndercategoryIteratedIso_hom (q₀ : I ⟶ simpli
   have h : (simplicialUndercategoryIteratedIso q₀).hom = iteratedHomEquiv q₀ _ (𝟙 _) := rfl
   rw [h, ← iteratedHomEquiv_naturality, Category.comp_id]
 
+/-- On an arbitrary probe `Z`, `simplicialUndercategoryIteratedIso` sends a map into
+`(C_{p/})_{q₀/}` to the reassociated join extension that its transpose classifies. -/
+theorem simplicialUndercategoryHomEquiv_comp_iteratedIso_hom
+    (q₀ : I ⟶ simplicialUndercategory p) {Z : SSet.{u}} (g : Z ⟶ simplicialUndercategory q₀) :
+    (simplicialUndercategoryHomEquiv _ Z (g ≫ (simplicialUndercategoryIteratedIso q₀).hom)).val =
+      (LeanFormalizations.Quasicategories.simplicialJoinAssociator K I Z).hom ≫
+        (simplicialUndercategoryHomEquiv p _ (simplicialUndercategoryHomEquiv q₀ Z g).val).val := by
+  rw [comp_simplicialUndercategoryIteratedIso_hom, iteratedHomEquiv_val]
+  rfl
+
 /-- The vertex of `C_{q/}` corresponding to a cone `c` on `q₀` in `C_{p/}` is the reassociated
 cone that `c` classifies. -/
 theorem simplicialUndercategoryIteratedIso_vertex
@@ -231,9 +253,10 @@ end Iterated
 
 /-! ### Colimits indexed by joins -/
 
-/-- If `C` admits small `κ`-filtered colimits, then every diagram `K ⋆ I ⟶ C` with `I`
-`κ`-filtered has a colimit, for an arbitrary simplicial set `K`. The proof replaces `K` by an
-∞-category, the reduction made at the start of the proof of HTT Lemma 5.4.5.14. -/
+/-- If `C` admits `κ`-filtered colimits of shapes in its universe, then every diagram
+`K ⋆ I ⟶ C` with `I` `κ`-filtered has a colimit, for an arbitrary `K` in that universe.
+The proof replaces `K` by an ∞-category, the reduction made at the start of the proof of
+HTT Lemma 5.4.5.14. -/
 theorem HasKappaFilteredColimits.exists_colimit_simplicialJoin {C : SSet.{u}}
     {κ : Cardinal.{v}} (hC : HasKappaFilteredColimits C κ) (K : SSet.{u}) {I : SSet.{u}}
     (hI : IsKappaFiltered I κ) (q : simplicialJoin K I ⟶ C) :
@@ -264,8 +287,9 @@ theorem HasKappaFilteredColimits.exists_colimit_simplicialJoin {C : SSet.{u}}
 
 /-! ### HTT Lemma 5.4.5.14 -/
 
-/-- **HTT Lemma 5.4.5.14.** If `C` admits small `τ`-filtered colimits, then so does the
-undercategory `C_{p/}` of every small diagram `p : K ⟶ C`. -/
+/-- **HTT Lemma 5.4.5.14**, at the common-universe scope. If `C` admits `τ`-filtered colimits
+of shapes in its universe, then so does the undercategory `C_{p/}` of every diagram
+`p : K ⟶ C` with `K` in that universe. A large `C` with small shapes is not covered. -/
 theorem HasKappaFilteredColimits.simplicialUndercategory {K C : SSet.{u}} {τ : Cardinal.{v}}
     (hC : HasKappaFilteredColimits C τ) (p : K ⟶ C) :
     HasKappaFilteredColimits (simplicialUndercategory p) τ := by
