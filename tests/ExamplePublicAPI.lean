@@ -635,3 +635,13 @@ example : List Lean.Name := [
   ``HigherToposTheory.simplicialGeometricWeakEquivalences_shapedSimplicesForget_comp_lastVertex,
   ``HigherToposTheory.toKanHomotopyCategory_map_forget_comp_shapedSimplicesZigzagIso_hom,
   ``HigherToposTheory.shapedSimplicesCocone_app_comp_rightMappingComparison]
+
+-- TopologicalHomotopyFiberProducts
+example : List Lean.Name := [
+  ``PathSpacePullback.ofStrict,
+  ``TopologicalCategory.homotopyFiberProductPresheaf,
+  ``TopologicalCategory.homotopyFiberProductComparison_apply_point,
+  ``TopologicalCategory.HomotopyFiberProduct.fromStrictCone_spec,
+  ``TopologicalCategory.HomotopyFiberProduct.fromStrictCone_unique,
+  ``TopologicalCategory.HomotopyFiberProduct.toHomotopyCategoryPullback_fst,
+  ``TopologicalCategory.HomotopyFiberProduct.toHomotopyCategoryPullback_snd]
