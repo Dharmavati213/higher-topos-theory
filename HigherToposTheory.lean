@@ -81,6 +81,7 @@ public import HigherToposTheory.Chapter1.SimultaneousGridPrism
 public import HigherToposTheory.Chapter1.GridFaceKanComparison
 public import HigherToposTheory.Chapter1.GridSimplexComparison
 public import HigherToposTheory.Chapter1.RealizedSimplexBoundaryCoordinates
+public import HigherToposTheory.Chapter1.SingularSphereComparison
 public import HigherToposTheory.Chapter1.GridPrismKanLift
 public import HigherToposTheory.Chapter1.GeometricKanComparison
 public import HigherToposTheory.Chapter1.WeakContractibility
