@@ -36,7 +36,8 @@ private theorem covariantHEquivalences_iff_coneMap (f : P ⟶ Q) :
       SimplicialMap.IsCategoricalEquivalence ((simplicialRelativeLeftConeFunctor S).map f) :=
   covariantHEquivalences_iff f
 
-private theorem covariantHEquivalences_comp {f : P ⟶ Q} {g : Q ⟶ R}
+/-- Covariant equivalences compose in the slice. -/
+theorem covariantHEquivalences_comp {f : P ⟶ Q} {g : Q ⟶ R}
     (hf : covariantHEquivalences S f) (hg : covariantHEquivalences S g) :
     covariantHEquivalences S (f ≫ g) := by
   rw [covariantHEquivalences_iff_coneMap] at hf hg ⊢
@@ -50,14 +51,17 @@ private theorem covariantHEquivalences_of_precomp {f : P ⟶ Q} {g : Q ⟶ R}
   rw [Functor.map_comp] at hfg
   exact hf.of_precomp hfg
 
-private theorem covariantHEquivalences_of_postcomp {f : P ⟶ Q} {g : Q ⟶ R}
+/-- A covariant equivalence can be cancelled from the right of a composite. -/
+theorem covariantHEquivalences_of_postcomp {f : P ⟶ Q} {g : Q ⟶ R}
     (hg : covariantHEquivalences S g) (hfg : covariantHEquivalences S (f ≫ g)) :
     covariantHEquivalences S f := by
   rw [covariantHEquivalences_iff_coneMap] at hg hfg ⊢
   rw [Functor.map_comp] at hfg
   exact hg.of_postcomp hfg
 
-private theorem covariantHEquivalences_of_rlp_monomorphisms (f : P ⟶ Q)
+/-- A map over the base whose underlying map lifts against all monomorphisms
+is a covariant equivalence. -/
+theorem covariantHEquivalences_of_rlp_monomorphisms (f : P ⟶ Q)
     (hf : (monomorphisms SSet.{u}).rlp f.left) : covariantHEquivalences S f := by
   let i : (⊥_ SSet.{u}) ⟶ Q.left := initial.to _
   have hl : HasLiftingProperty i f.left := hf _ inferInstance
