@@ -82,12 +82,15 @@ public import HigherToposTheory.Chapter1.RealizedCWComplexes
 public import HigherToposTheory.Chapter1.RealizationProductProbes
 public import HigherToposTheory.Chapter1.RealizedRelativePathLifting
 public import HigherToposTheory.Chapter1.RealizedHomotopyExtension
+public import HigherToposTheory.Chapter1.SphereExtendsToBall
 public import HigherToposTheory.Chapter1.RealizedLiftingTests
 public import HigherToposTheory.Chapter1.MappingPathFactorization
 public import HigherToposTheory.Chapter1.RealizedKanComparison
 public import HigherToposTheory.Chapter1.SimplicialExponentialHomotopy
 public import HigherToposTheory.Chapter1.RelativeKanHomotopy
 public import HigherToposTheory.Chapter1.CubicalBoundaryLifting
+public import HigherToposTheory.Chapter1.CubeBoundarySphere
+public import HigherToposTheory.Chapter1.CubeBoundaryExtension
 public import HigherToposTheory.Chapter1.CoherentBoundaryPaths
 public import HigherToposTheory.Chapter1.RelativeCubicalLifting
 public import HigherToposTheory.Chapter1.LabeledCubicalPrism
