@@ -474,6 +474,8 @@ public import HigherToposTheory.Chapter4.FilteredDiagramSimplices
 public import HigherToposTheory.Chapter4.RelativeNerveComparison
 public import HigherToposTheory.Chapter4.StrictFilteredRightCones
 public import HigherToposTheory.Chapter4.CoherentFilteredRightCones
+public import HigherToposTheory.Chapter4.GeometricUniverseLift
+public import HigherToposTheory.Chapter4.FilteredPointedRightCones
 public import HigherToposTheory.Chapter4.FilteredGeometricColimits
 public import HigherToposTheory.Chapter4.RightMappingLeftColumn
 public import HigherToposTheory.Chapter4.RightMappingComparisonSquare
