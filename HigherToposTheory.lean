@@ -585,3 +585,4 @@ public import HigherToposTheory.Chapter4.SmoothMaps
 public import HigherToposTheory.Chapter7.ParacompactOpenBasis
 public import HigherToposTheory.Chapter4.CoproductColimits
 public import HigherToposTheory.Chapter2.HomotopicMorphisms
+public import HigherToposTheory.Chapter4.CofinalKanComplex
