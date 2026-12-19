@@ -68,7 +68,7 @@ example : List Lean.Name := [
   ``HigherToposTheory.isColimitDiagram_iff_of_iso,
   ``HigherToposTheory.opUnderJoinSimplexIso,
   ``HigherToposTheory.opUnderJoin0Iso,
-  ``HigherToposTheory.simplicialUndercategoryOpIso,
+  ``HigherToposTheory.simplicialUndercategoryOpIsoOfComponents,
   ``HigherToposTheory.isColimitDiagram_iff_isLimitDiagram_op,
   ``HigherToposTheory.nerveProdIso,
   ``HigherToposTheory.SquarePoset,

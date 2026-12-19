@@ -876,7 +876,7 @@ private theorem simplicialUndercategoryOpObjEquiv_apply {K C : SSet.{u}} (p : K 
 
 /-- The opposite of a Book undercategory `C_{p/}` is canonically isomorphic to the Book
 overcategory `(Cᵒᵖ)_{/pᵒᵖ}`. -/
-def simplicialUndercategoryOpIso {K C : SSet.{u}} (p : K ⟶ C) :
+def simplicialUndercategoryOpIsoOfComponents {K C : SSet.{u}} (p : K ⟶ C) :
     (simplicialUndercategory p).op ≅ simplicialOvercategory (opFunctor.map p) := by
   refine NatIso.ofComponents (fun d ↦ Equiv.toIso (simplicialUndercategoryOpObjEquiv p d.unop)) ?_
   intro d₁ d₂ α
@@ -955,7 +955,7 @@ theorem isColimitDiagram_iff_isLimitDiagram_op {K C : SSet.{u}}
   have hfop_inr : simplicialJoinInr (Δ[0] : SSet.{u}) K.op ≫ fop = opFunctor.map p := by
     dsimp only [fop, p]
     rw [← Category.assoc, opUnderJoin0Iso_inv_inr, ← Functor.map_comp]
-  have hc_map : (simplicialUndercategoryOpIso p).hom.app (op ⦋0⦌) (SSet.opObjEquiv.symm c) =
+  have hc_map : (simplicialUndercategoryOpIsoOfComponents p).hom.app (op ⦋0⦌) (SSet.opObjEquiv.symm c) =
       (simplicialOvercategoryVertexEquiv (opFunctor.map p)).symm ⟨fop, hfop_inr⟩ := by
     apply (simplicialOvercategoryVertexEquiv (opFunctor.map p)).injective
     apply Subtype.ext
@@ -972,9 +972,9 @@ theorem isColimitDiagram_iff_isLimitDiagram_op {K C : SSet.{u}}
   rw [IsColimitDiagram, IsInfinityColimit, isInitial_iff_isFinal_op]
   have hiso : IsFinal (simplicialUndercategory p).op (SSet.opObjEquiv.symm c) ↔
       IsFinal (simplicialOvercategory (opFunctor.map p))
-        ((simplicialUndercategoryOpIso p).hom.app (op ⦋0⦌) (SSet.opObjEquiv.symm c)) := by
-    refine ⟨fun h ↦ IsFinal.map_iso h (simplicialUndercategoryOpIso p), fun h ↦ ?_⟩
-    have h' := IsFinal.map_iso h (simplicialUndercategoryOpIso p).symm
+        ((simplicialUndercategoryOpIsoOfComponents p).hom.app (op ⦋0⦌) (SSet.opObjEquiv.symm c)) := by
+    refine ⟨fun h ↦ IsFinal.map_iso h (simplicialUndercategoryOpIsoOfComponents p), fun h ↦ ?_⟩
+    have h' := IsFinal.map_iso h (simplicialUndercategoryOpIsoOfComponents p).symm
     rwa [Iso.symm_hom, Iso.hom_inv_id_app_apply] at h'
   rw [hiso, hc_map]
   exact isInfinityLimit_eq_diagram hfop_inr.symm fop hfop_inr rfl
