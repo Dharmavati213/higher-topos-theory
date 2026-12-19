@@ -379,6 +379,7 @@ public import HigherToposTheory.Chapter4.EquivalenceCoreAdjunction
 public import HigherToposTheory.Chapter4.CoherentRealizationProducts
 public import HigherToposTheory.Chapter4.NecklaceMaps
 public import HigherToposTheory.Chapter4.NecklaceCubes
+public import HigherToposTheory.Chapter5.CollapsedPrefixCubeQuotient
 public import HigherToposTheory.Chapter4.FlankedNecklaces
 public import HigherToposTheory.Chapter4.Necklaces
 public import HigherToposTheory.Chapter4.NecklaceWedges
