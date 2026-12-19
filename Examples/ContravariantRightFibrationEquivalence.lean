@@ -48,6 +48,21 @@ example : contravariantHEquivalences B comparison ∧ ¬ Mono projection ∧ ¬ 
     simpa only [liftEndpoint, CartesianMonoidalCategory.lift_snd, SSet.yonedaEquiv_const] using
       congrArg SSet.yonedaEquiv hs
 
+-- The same trivial Kan projection passes the printed contravariant test over
+-- the inner horn, so the converse applies to its original strict fibers.
+example : RightFibrationPointwiseEquivalence comparison ∧ ¬ B.Quasicategory := by
+  have ht : (monomorphisms SSet.{0}).rlp comparison.left := coherentIso.rlp_cylinder_fst B
+  have hSource : rightFibrations (Over.mk projection).hom := by
+    rintro _ _ _ ⟨_, _⟩
+    exact ht _ inferInstance
+  have hTarget : rightFibrations target.hom := by
+    intro X Y j _
+    change HasLiftingProperty j (𝟙 B)
+    infer_instance
+  exact ⟨(contravariantHEquivalences_iff_rightFibrationPointwiseEquivalence
+    comparison hSource hTarget).1 (contravariantHEquivalences_of_rlp_monomorphisms comparison ht),
+    not_quasicategory_horn_two_one⟩
+
 end
 
 end ContravariantRightFibrationEquivalenceExamples
