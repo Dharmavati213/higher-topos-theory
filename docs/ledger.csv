@@ -1545,7 +1545,7 @@ A.2.1.2,Example,A.2.1,829,811,planned,,
 A.2.2.1,Proposition,A.2.2,829,811,planned,,
 A.2.2.2,Remark,A.2.2,830,812,planned,,
 A.2.3.1,Proposition,A.2.3,830,812,planned,,
-A.2.4.1,Definition,A.2.4,832,814,planned,,
+A.2.4.1,Definition,A.2.4,832,814,proved,HigherToposTheory.IsLeftProper | HigherToposTheory.IsRightProper | HigherToposTheory.isLeftProper_iff | HigherToposTheory.isRightProper_iff | HigherToposTheory.isLeftProper_op_iff | HigherToposTheory.isRightProper_op_iff,Both clauses use actual squares in an arbitrary model category. The weak equivalence is preserved by cobase change along a cofibration or by base change along a fibration respectively. The opposite model structure exchanges the two conditions.
 A.2.4.2,Proposition,A.2.4,832,814,planned,,
 A.2.4.3,Lemma,A.2.4,832,814,planned,,
 A.2.4.4,Proposition,A.2.4,834,816,planned,,
