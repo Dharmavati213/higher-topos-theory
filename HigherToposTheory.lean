@@ -107,6 +107,7 @@ public import HigherToposTheory.Chapter1.LabeledResolutionPositiveFaces
 public import HigherToposTheory.Chapter1.LabeledResolutionInterpolation
 public import HigherToposTheory.Chapter1.RealizedIntervalGrid
 public import HigherToposTheory.Chapter1.RealizedCubicalGrid
+public import HigherToposTheory.Chapter1.RealizedSelectedCubeFaces
 public import HigherToposTheory.Chapter1.RelativeGridLabels
 public import HigherToposTheory.Chapter1.SimplicialGeometricEnrichment
 public import HigherToposTheory.Chapter1.SimplicialGeometricOrdinaryAction
@@ -369,6 +370,7 @@ public import HigherToposTheory.Chapter4.CartesianPrismExtension
 public import HigherToposTheory.Chapter3.CartesianInverseTargetEdge
 public import HigherToposTheory.Chapter5.Filtered
 public import HigherToposTheory.Chapter5.RightExact
+public import HigherToposTheory.Chapter5.LastHornCubeExtension
 public import HigherToposTheory.Chapter5.RightExactColimits
 public import HigherToposTheory.Chapter5.RightExactUniverse
 public import HigherToposTheory.Chapter5.SmallLimitsOpposite
