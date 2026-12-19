@@ -16,7 +16,8 @@ Witnesses for HTT Corollary 5.2.2.5.
   between the two strict fibers.
 * The inclusion `{0} ⊆ Δ¹` is a Cartesian fibration that is not a coCartesian fibration. The
   corollary then yields an edge of `Δ¹` whose correspondence is not an adjunction. The edge
-  functor there goes from the empty fiber over `1` to the point, so it has no left adjoint.
+  functor there goes from the empty fiber over `1` to the point. Informally, such a functor
+  has no left adjoint; this is not proved in Lean.
 -/
 
 open CategoryTheory Limits SSet
@@ -33,7 +34,7 @@ namespace CartesianCocartesianAdjointsExamples
 
 example (C : SSet.{u}) [C.Quasicategory] (f : (Δ[1] : SSet.{u}) ⟶ Δ[0]) :
     ∃ M : QuasicategoryAdjunction _ _, M.toIntervalCorrespondence =
-      edgePullbackCorrespondence (stdSimplex.isTerminalObj₀.from C) f :=
+      IntervalCorrespondence.ofEdge (stdSimplex.isTerminalObj₀.from C) f :=
   (IsCartesianFibration.isCocartesianFibration_iff_forall_exists_quasicategoryAdjunction
     (MarkedSSet.isCartesianFibration_toPoint C)).1 ((isCocartesianFibration_iff_shared _).2
       (LeanFormalizations.Quasicategories.cocartesianFibrations_of_isTerminal _
@@ -81,7 +82,7 @@ private theorem not_isCocartesianFibration_vertexZero :
 /-- Condition (2) fails for the Cartesian fibration `{0} ⊆ Δ¹`. -/
 example : ∃ f : (Δ[1] : SSet.{u}) ⟶ Δ[1],
     ¬ ∃ M : QuasicategoryAdjunction _ _,
-      M.toIntervalCorrespondence = edgePullbackCorrespondence vertexZero f :=
+      M.toIntervalCorrespondence = IntervalCorrespondence.ofEdge vertexZero f :=
   not_forall.1 fun h ↦ not_isCocartesianFibration_vertexZero
     ((IsCartesianFibration.isCocartesianFibration_iff_forall_exists_quasicategoryAdjunction
       isCartesianFibration_vertexZero).2 h)

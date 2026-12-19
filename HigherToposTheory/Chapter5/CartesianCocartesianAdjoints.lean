@@ -12,14 +12,20 @@ HTT Corollary 5.2.2.5 (April 9, 2017, printed pp. 341–342,
 [PDF pp. 359–360](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=359)).
 
 Fix a Cartesian fibration `p : X ⟶ S` and an edge `f : Δ¹ ⟶ S`. Base change along `f` gives the
-Cartesian fibration `X ×_S Δ¹ ⟶ Δ¹`. Its fibers over the two vertices are identified with the
-strict fibers of `p` over `f(0)` and `f(1)` by pasting pullback squares, as in
-`SimplicialCorrespondence.ofEdge` (`edgePullbackCorrespondence`). HTT takes the edge functor
-`f^* : X_{f(1)} ⟶ X_{f(0)}` to be a functor associated with this Cartesian correspondence in
-the sense of Definition 5.2.1.1, determined up to equivalence. Following Definition 5.2.2.1,
-`f^*` has a left adjoint when the same correspondence is also a coCartesian fibration, so that
-it is an adjunction (`QuasicategoryAdjunction`). The printed proof reads condition (2) in this
-way.
+Cartesian fibration `X ×_S Δ¹ ⟶ Δ¹`. The interval correspondence `IntervalCorrespondence.ofEdge`
+records it, with its fibers over the two vertices identified with the strict fibers of `p` over
+`f(0)` and `f(1)` by the pasting isomorphisms of `SimplicialCorrespondence.ofEdge`. HTT takes the
+edge functor `f^* : X_{f(1)} ⟶ X_{f(0)}` to be a functor associated with this correspondence in
+the sense of Definition 5.2.1.1. By Proposition 5.2.1.4 such a functor exists and is determined
+up to equivalence.
+
+The printed proof replaces condition (2) by the requirement that each of these correspondences
+is also a coCartesian fibration, so that it underlies an adjunction in the sense of
+Definition 5.2.2.1 (`QuasicategoryAdjunction`). This module proves the corollary in that
+printed-proof form. Condition (2) as printed asks for a left adjoint of `f^*`
+(`IsQuasicategoryLeftAdjoint`) and is not proved here. That reading also needs
+Proposition 5.2.1.4, its dual for the left functor, and transport of coCartesian fibrations
+along the comparisons of Proposition 5.2.1.3.
 
 ## Main results
 
@@ -28,9 +34,9 @@ way.
   one.
 * `IsCartesianFibration.isCocartesianFibration_iff_forall_exists_quasicategoryAdjunction`: the
   same equivalence, with the condition on each edge phrased through Definition 5.2.2.1.
-* `IsCartesianFibration.isCocartesianFibration_iff_forall_exists_isLocallyCocartesianEdge`: the
-  intermediate condition of the printed proof. Every vertex over the source of an edge of `S`
-  has a locally `p`-coCartesian lift of that edge.
+* `IsCartesianFibration.isCocartesianFibration_iff_forall_exists_isLocallyCocartesianEdge`:
+  condition (1) holds exactly when every vertex over the source of an edge of `S` has a locally
+  `p`-coCartesian lift of that edge, the intermediate condition of the printed proof.
 
 ## Proof
 
@@ -68,10 +74,10 @@ theorem IsCartesianFibration.isCocartesianFibration_iff_forall_exists_isLocallyC
   simp only [hp.isCocartesianEdge_iff_isLocallyCocartesianEdge]
   exact and_iff_right hp.innerFibration
 
-/-- **HTT Corollary 5.2.2.5**, in the form used by the printed proof. A Cartesian fibration
-`p : X ⟶ S` is a coCartesian fibration if and only if, for every edge `f : Δ¹ ⟶ S`, the base
-change `X ×_S Δ¹ ⟶ Δ¹` of `p` along `f` is a coCartesian fibration. The latter says that the
-Cartesian correspondence of `f^*` is an adjunction; see
+/-- **HTT Corollary 5.2.2.5** (printed-proof form). A Cartesian fibration `p : X ⟶ S` is a
+coCartesian fibration if and only if, for every edge `f : Δ¹ ⟶ S`, the base change
+`X ×_S Δ¹ ⟶ Δ¹` of `p` along `f` is a coCartesian fibration. The latter says that
+`IntervalCorrespondence.ofEdge p f` underlies an adjunction; see
 `IsCartesianFibration.isCocartesianFibration_iff_forall_exists_quasicategoryAdjunction`. -/
 theorem IsCartesianFibration.isCocartesianFibration_iff_forall_isCocartesianFibration_pullback
     {p : X ⟶ S} (hp : IsCartesianFibration p) :
@@ -98,7 +104,7 @@ pasting isomorphisms `SimplicialCorrespondence.edgeEndpointFiberIso` also used b
 `f^*` to be a functor associated with this correspondence in the sense of Definition 5.2.1.1
 (`IntervalCorrespondence.IsAssociatedRight`). -/
 @[expose]
-def edgePullbackCorrespondence (p : X ⟶ S) (f : (Δ[1] : SSet.{u}) ⟶ S) :
+def IntervalCorrespondence.ofEdge (p : X ⟶ S) (f : (Δ[1] : SSet.{u}) ⟶ S) :
     IntervalCorrespondence
       (pullback p (SSet.const (f.app _ (stdSimplex.obj₀Equiv.symm 0)) : Δ[0] ⟶ S))
       (pullback p (SSet.const (f.app _ (stdSimplex.obj₀Equiv.symm 1)) : Δ[0] ⟶ S)) where
@@ -118,7 +124,7 @@ def edgePullbackAdjunction {p : X ⟶ S} (hp : IsCartesianFibration p)
     QuasicategoryAdjunction
       (pullback p (SSet.const (f.app _ (stdSimplex.obj₀Equiv.symm 0)) : Δ[0] ⟶ S))
       (pullback p (SSet.const (f.app _ (stdSimplex.obj₀Equiv.symm 1)) : Δ[0] ⟶ S)) where
-  toIntervalCorrespondence := edgePullbackCorrespondence p f
+  toIntervalCorrespondence := IntervalCorrespondence.ofEdge p f
   sourceQuasicategory := by have := hp.innerFibration; infer_instance
   targetQuasicategory := by have := hp.innerFibration; infer_instance
   cartesian := isCartesianFibration_of_isPullback (IsPullback.of_hasPullback p f) hp
@@ -131,23 +137,23 @@ theorem IsCartesianFibration.exists_quasicategoryAdjunction_iff {p : X ⟶ S}
     (∃ M : QuasicategoryAdjunction
         (pullback p (SSet.const (f.app _ (stdSimplex.obj₀Equiv.symm 0)) : Δ[0] ⟶ S))
         (pullback p (SSet.const (f.app _ (stdSimplex.obj₀Equiv.symm 1)) : Δ[0] ⟶ S)),
-        M.toIntervalCorrespondence = edgePullbackCorrespondence p f) ↔
+        M.toIntervalCorrespondence = IntervalCorrespondence.ofEdge p f) ↔
       IsCocartesianFibration (pullback.snd p f) := by
   refine ⟨?_, fun hf ↦ ⟨edgePullbackAdjunction hp f hf, rfl⟩⟩
   rintro ⟨⟨M, -, -, -, hM⟩, rfl⟩
   exact hM
 
-/-- **HTT Corollary 5.2.2.5**, with condition (2) phrased through Definition 5.2.2.1. A Cartesian
-fibration `p` is a coCartesian fibration if and only if, for every edge `f` of `S`, the Cartesian
-correspondence of the edge functor `f^*` underlies an adjunction between the strict fibers of `p`
-over the endpoints of `f`. -/
+/-- **HTT Corollary 5.2.2.5** (printed-proof form), with the condition on each edge phrased
+through Definition 5.2.2.1. A Cartesian fibration `p` is a coCartesian fibration if and only if,
+for every edge `f` of `S`, the correspondence `IntervalCorrespondence.ofEdge p f` underlies an
+adjunction between the strict fibers of `p` over the endpoints of `f`. -/
 theorem IsCartesianFibration.isCocartesianFibration_iff_forall_exists_quasicategoryAdjunction
     {p : X ⟶ S} (hp : IsCartesianFibration p) :
     IsCocartesianFibration p ↔ ∀ f : (Δ[1] : SSet.{u}) ⟶ S,
       ∃ M : QuasicategoryAdjunction
         (pullback p (SSet.const (f.app _ (stdSimplex.obj₀Equiv.symm 0)) : Δ[0] ⟶ S))
         (pullback p (SSet.const (f.app _ (stdSimplex.obj₀Equiv.symm 1)) : Δ[0] ⟶ S)),
-        M.toIntervalCorrespondence = edgePullbackCorrespondence p f := by
+        M.toIntervalCorrespondence = IntervalCorrespondence.ofEdge p f := by
   rw [hp.isCocartesianFibration_iff_forall_isCocartesianFibration_pullback]
   exact forall_congr' fun f ↦ (hp.exists_quasicategoryAdjunction_iff f).symm
 
