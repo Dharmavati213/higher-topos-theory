@@ -7,7 +7,7 @@ import HigherToposTheory.Chapter3.RelativeMarkedPrism
 * With `K' = ∂Δⁿ` and `A = {n}` the hypothesis holds and the conclusion is Lemma 3.2.1.8, whose
   marking `finalVertexMarkedPrism n` has the same marked edges as `verticalMarkedPrism Δⁿ {n}`.
 * With `K' = Λⁿ⁺¹ᵢ` for `i ≠ n + 1` and `A = {n + 1}` the hypothesis holds as well: the two
-  simplices outside the horn, `Δⁿ⁺¹` and its `i`-th face, both end at `n + 1`. -/
+  nondegenerate simplices outside the horn, `Δⁿ⁺¹` and its `i`-th face, both end at `n + 1`. -/
 
 open CategoryTheory MonoidalCategory HigherToposTheory SSet Opposite
 open scoped Simplicial
