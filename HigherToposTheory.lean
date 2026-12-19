@@ -78,6 +78,7 @@ public import HigherToposTheory.Chapter1.CoherentBoundaryPaths
 public import HigherToposTheory.Chapter1.RelativeCubicalLifting
 public import HigherToposTheory.Chapter1.LabeledCubicalPrism
 public import HigherToposTheory.Chapter1.SimultaneousGridPrism
+public import HigherToposTheory.Chapter5.LastHornPathCategory
 public import HigherToposTheory.Chapter1.GridFaceKanComparison
 public import HigherToposTheory.Chapter1.GridSimplexComparison
 public import HigherToposTheory.Chapter1.GridPrismKanLift
