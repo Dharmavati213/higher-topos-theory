@@ -21,4 +21,8 @@ example : List Lean.Name :=
     ``covariantHEquivalences_iff_geometric_vertexFibres,
     ``simplicialGeometricWeakEquivalences_pullback_of_covariantHEquivalences,
     ``LeftFibrationCovariantZigzag.of_vertexFibres,
-    ``classifiedLeftFibrationColimitConditions_tfae]
+    ``classifiedLeftFibrationColimitConditions_tfae,
+    ``rightConeApexBaseIso_naturality,
+    ``pointedColimitApexTotalIso_hom_comp,
+    ``classifiedColimitApexTotalIso_naturality,
+    ``nonempty_classifiedColimitApexTotalIso]
