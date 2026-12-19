@@ -671,5 +671,6 @@ public import HigherToposTheory.Chapter4.FiniteColimits
 public import HigherToposTheory.Chapter4.RelativeColimitBaseChange
 public import HigherToposTheory.Chapter5.LocallyCocartesianCriterion
 public import HigherToposTheory.Chapter5.AdjointColimitLemmas
+public import HigherToposTheory.Chapter5.AdjointColimitPreservation
 public import HigherToposTheory.Chapter4.RelativeColimitInvariance
 public import HigherToposTheory.Chapter4.PushoutPasting
