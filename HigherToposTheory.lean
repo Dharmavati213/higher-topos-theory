@@ -470,6 +470,7 @@ public import HigherToposTheory.Chapter5.LastHornCubeExtension
 public import HigherToposTheory.Chapter5.RightExactColimits
 public import HigherToposTheory.Chapter5.ProductColimits
 public import HigherToposTheory.Chapter5.CartesianParametrizedOvercategories
+public import HigherToposTheory.Chapter5.KappaContinuity
 public import HigherToposTheory.Chapter5.RightExactUniverse
 public import HigherToposTheory.Chapter5.SmallLimitsOpposite
 public import HigherToposTheory.Chapter3.MarkedCartesianMaps
