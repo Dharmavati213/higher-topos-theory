@@ -19,6 +19,8 @@ is equivalent to the structured-arrow category for the opposite inclusion.
 open CategoryTheory Opposite SemiSimplexCategory
 open scoped Simplicial
 
+universe u
+
 namespace HigherToposTheory
 
 /-- Monotone maps into `[n]` and the injective maps between them over `[n]`. -/
@@ -158,5 +160,34 @@ theorem isCofinal_nerveMap_op_toSimplexCategory :
       (costructuredArrowOpEquivalence SemiSimplexCategory.toSimplexCategory d.unop).functor)).1 ?_
   exact (isWeaklyContractible_nerve_op_iff _).2
     (SemiSimplexOver.isWeaklyContractible_nerve d.unop)
+
+/-- The same cofinality statement at the universe of the diagram, as in HTT
+Variant 4.2.3.15. The two prepend-zero transformations contract the actual
+lifted comma nerve by transport along categorical equivalences. -/
+theorem isCofinal_nerveMap_asSmall_op_toSimplexCategory :
+    IsCofinal (nerveMap
+      (AsSmall.down ⋙ SemiSimplexCategory.toSimplexCategory.op ⋙ AsSmall.up :
+        AsSmall.{u} SemiSimplexCategoryᵒᵖ ⥤ AsSmall.{u} SimplexCategoryᵒᵖ)) := by
+  let F := SemiSimplexCategory.toSimplexCategory.op
+  let down : AsSmall.{u} SemiSimplexCategoryᵒᵖ ⥤ SemiSimplexCategoryᵒᵖ := AsSmall.down
+  let up : SimplexCategoryᵒᵖ ⥤ AsSmall.{u} SimplexCategoryᵒᵖ := AsSmall.up
+  let : down.IsEquivalence := (AsSmall.equiv (C := SemiSimplexCategoryᵒᵖ)).isEquivalence_inverse
+  let : up.IsEquivalence := (AsSmall.equiv (C := SimplexCategoryᵒᵖ)).isEquivalence_functor
+  apply (isCofinal_nerveMap_iff (down ⋙ F ⋙ up)).2
+  rintro ⟨d⟩
+  let C := SemiSimplexOver d.unop
+  let D := (StructuredArrow (up.obj d) (down ⋙ F ⋙ up))ᵒᵖ
+  let e : C ≌ D := ((costructuredArrowOpEquivalence SemiSimplexCategory.toSimplexCategory d.unop).trans
+    ((StructuredArrow.post d F up).asEquivalence.trans
+      (StructuredArrow.pre (up.obj d) down (F ⋙ up)).asEquivalence.symm)).rightOp
+  let lift : (C ⥤ C) ⥤ (D ⥤ D) := (Functor.whiskeringLeft D C C).obj e.inverse ⋙
+    (Functor.whiskeringRight D C D).obj e.functor
+  let c := SemiSimplexOver.minimumWord d.unop
+  apply (isWeaklyContractible_nerve_op_iff (StructuredArrow (up.obj d) (down ⋙ F ⋙ up))).1
+  refine isWeaklyContractible_nerve_of_zigzag_const (e.functor.obj c) ?_
+  exact (Zigzag.of_inv e.counitIso.hom).trans <|
+    (Zigzag.of_hom_inv (lift.map (SemiSimplexOver.inclusionToPrependZero d.unop))
+      (lift.map (SemiSimplexOver.minimumToPrependZero d.unop))).trans <|
+        Zigzag.of_hom (Functor.constComp D c e.functor).hom
 
 end HigherToposTheory

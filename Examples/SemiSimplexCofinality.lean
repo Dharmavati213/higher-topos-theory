@@ -59,4 +59,30 @@ example : tailInclusion ≫ (SemiSimplexOver.inclusionToPrependZero ⦋2⦌).app
 example : ((costructuredArrowOpEquivalence SemiSimplexCategory.toSimplexCategory ⦋2⦌).functor.obj
       (op repeated)).hom = repeated.hom.op := rfl
 
+private abbrev raisedInclusion : AsSmall.{1} SemiSimplexCategoryᵒᵖ ⥤
+    AsSmall.{1} SimplexCategoryᵒᵖ :=
+  AsSmall.down ⋙ SemiSimplexCategory.toSimplexCategory.op ⋙ AsSmall.up
+
+private abbrev simplexFace : ⦋0⦌ ⟶ ⦋1⦌ := SimplexCategory.δ (0 : Fin 2)
+
+private theorem simplexFace_mono : Mono simplexFace :=
+  inferInstanceAs (Mono (SimplexCategory.δ (0 : Fin 2)))
+
+private def semisimplexFace : ⦋0⦌ₛ ⟶ ⦋1⦌ₛ :=
+  @SemiSimplexCategory.homOfMono ⦋0⦌ₛ ⦋1⦌ₛ simplexFace simplexFace_mono
+
+private def raisedFace : (nerve (AsSmall.{1} SemiSimplexCategoryᵒᵖ)) _⦋1⦌ :=
+  ComposableArrows.mk₁ (AsSmall.up.map semisimplexFace.op)
+
+/-- The cofinal map in universe one evaluates to the actual opposite last-vertex inclusion. -/
+example : IsCofinal (nerveMap raisedInclusion) ∧
+    (nerveMap raisedInclusion).app (op ⦋1⦌) raisedFace =
+      ComposableArrows.mk₁ (AsSmall.up.map simplexFace.op) := by
+  refine ⟨isCofinal_nerveMap_asSmall_op_toSimplexCategory, ?_⟩
+  rw [raisedFace, nerveMap_app_mk₁]
+  exact congrArg
+    (fun f : ⦋0⦌ ⟶ ⦋1⦌ ↦ ComposableArrows.mk₁
+      ((AsSmall.up : SimplexCategoryᵒᵖ ⥤ AsSmall.{1} SimplexCategoryᵒᵖ).map f.op))
+    (@SemiSimplexCategory.toSimplexCategory_map_homOfMono ⦋0⦌ₛ ⦋1⦌ₛ simplexFace simplexFace_mono)
+
 end HigherToposTheory.Examples.SemiSimplexCofinality
