@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.AlgebraicTopology.SimplicialSet.Basic
+public import HigherToposTheory.Chapter1.ModelCategoryHomotopyExtension
 public import HigherToposTheory.Chapter1.ConjugationGroupoid
 public import HigherToposTheory.Chapter1.EndpointHomotopies
 public import HigherToposTheory.Chapter1.HomotopyClassUnits
