@@ -6,6 +6,7 @@ public import HigherToposTheory.Chapter2.SimplicialJoinPushouts
 public import HigherToposTheory.Chapter2.UndercategoryLeftFibration
 public import HigherToposTheory.Chapter4.CofinalComposition
 public import HigherToposTheory.Chapter4.OrdinaryQuillenTheoremA
+public import HigherToposTheory.Chapter4.RelativeColimits
 
 import HigherToposTheory.Chapter2.StrongInitiality
 import LeanFormalizations.Quasicategories.FibrationDuality
@@ -26,7 +27,8 @@ import LeanFormalizations.Quasicategories.OvercategoryOpposite
 * **Undercategory and trivial-fibration infrastructure.**
   - `isInitial_iff_of_trivialKanFibrations`: every trivial Kan fibration preserves and reflects
     strongly initial vertices (`IsInitial`).
-  - `simplicialUndercategoryJoinPointIso` and `isColimitDiagram_iff_trivialKanFibrations_restrict`:
+  - `simplicialUndercategoryJoinPointIso` (with `isColimitDiagram_iff_trivialKanFibrations_restrict`
+    from `RelativeColimits`):
     for `f : K ⋆ Δ[0] ⟶ C` extending `p : K ⟶ C`, `(C_{p/})_{c/} ≅ C_{f/}`, so `f` is a colimit
     diagram iff the undercategory restriction `C_{f/} ⟶ C_{p/}` is a trivial Kan fibration.
   - `isPullback_simplicialUndercategoryChange_of_isPushout`: a pushout square of monomorphisms
@@ -427,26 +429,6 @@ private theorem isInfinityColimit_eq_diagram {K C : SSet.{u}} {p q : K ⟶ C} (h
     IsInitial (simplicialUndercategory p) ((simplicialUndercategoryVertexEquiv p).symm ⟨f, hp⟩) ↔
       IsInitial (simplicialUndercategory q) ((simplicialUndercategoryVertexEquiv q).symm ⟨f, hq⟩) := by
   subst h; rfl
-
-/-- A right-cone diagram `f : K ⋆ Δ[0] ⟶ C` is a colimit diagram (`IsColimitDiagram f`) if and
-only if the undercategory restriction `C_{f/} ⟶ C_{(inl ≫ f)/}` is a trivial Kan fibration. -/
-theorem isColimitDiagram_iff_trivialKanFibrations_restrict {K C : SSet.{u}}
-    (f : simplicialJoin K (Δ[0] : SSet.{u}) ⟶ C) :
-    IsColimitDiagram f ↔
-      trivialKanFibrations (simplicialUndercategoryChange (r := simplicialJoinInl K Δ[0] ≫ f) f
-        (simplicialJoinInl K Δ[0]) (𝟙 C) (by simp)) := by
-  rw [IsColimitDiagram, isInfinityColimit_iff_trivialKanFibrations]
-  let e : Arrow.mk (simplicialUndercategoryChange (r := simplicialJoinInl K Δ[0] ≫ f) f
-      (simplicialJoinInl K Δ[0]) (𝟙 C) (by simp)) ≅
-      Arrow.mk (simplicialUndercategoryProjection
-        (SSet.const ((simplicialUndercategoryVertexEquiv (simplicialJoinInl K Δ[0] ≫ f)).symm
-          ⟨f, rfl⟩) :
-          (Δ[0] : SSet.{u}) ⟶ simplicialUndercategory (simplicialJoinInl K Δ[0] ≫ f))) :=
-    Arrow.isoMk (simplicialUndercategoryJoinPointIso f)
-      (Iso.refl (simplicialUndercategory (simplicialJoinInl K Δ[0] ≫ f))) (by
-        simp only [Arrow.mk_hom, Iso.refl_hom]
-        exact (simplicialUndercategoryJoinPointIso_hom_projection f).trans (Category.comp_id _).symm)
-  exact (trivialKanFibrations_arrow_iso e).symm
 
 private theorem terminalAugmentation_mem_range_union {K L P : SSet.{u}}
     {a : K ⟶ P} {b : L ⟶ P}
