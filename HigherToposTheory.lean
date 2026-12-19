@@ -366,6 +366,7 @@ public import HigherToposTheory.Chapter5.CollapsedInitialBoundaryCone
 public import HigherToposTheory.Chapter5.FilteredContractible
 public import HigherToposTheory.Chapter5.FilteredCategoricalEquivalences
 public import HigherToposTheory.Chapter5.FilteredCofinalPoset.StagePointComma
+public import HigherToposTheory.Chapter5.FibrantSimplicialCorrespondence
 public import HigherToposTheory.Chapter5.FilteredInitialFiber
 public import HigherToposTheory.Chapter5.FilteredSimplicialSets
 public import HigherToposTheory.Chapter5.DiagonalCofinal
