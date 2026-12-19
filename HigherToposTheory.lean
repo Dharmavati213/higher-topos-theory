@@ -265,6 +265,7 @@ public import HigherToposTheory.Chapter3.MarkedMappingComposition
 public import HigherToposTheory.Chapter3.MarkedCofibrationGenerators
 public import HigherToposTheory.Chapter3.CartesianTrivialFibrations
 public import HigherToposTheory.Chapter3.CartesianFibrantNaturalMarking
+public import HigherToposTheory.Chapter3.CartesianFibrantCharacterization
 public import HigherToposTheory.Chapter3.MarkedPushoutProducts
 public import HigherToposTheory.Chapter3.MarkedInducedPrism
 public import HigherToposTheory.Chapter2.LocallyCartesianConsequences
