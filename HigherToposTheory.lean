@@ -15,6 +15,7 @@ public import HigherToposTheory.Chapter1.WeakHausdorffProducts
 public import HigherToposTheory.Chapter1.CompactlyGeneratedProducts
 public import HigherToposTheory.Chapter1.TopologicalCategories
 public import HigherToposTheory.Chapter1.TopologicalHomotopyCategory
+public import HigherToposTheory.Chapter1.ModelCategoryHomotopyLocalSmallness
 public import HigherToposTheory.Chapter1.TopologicalMorphismEquivalences
 public import HigherToposTheory.Chapter2.TopologicalHomotopyFiberProducts
 public import HigherToposTheory.Chapter1.DiscreteTopologicalCategory
