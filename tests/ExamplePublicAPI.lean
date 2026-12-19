@@ -34,6 +34,9 @@ example : List Lean.Name := [
   ``HigherToposTheory.MarkedSSet.markedAnodyne_lastHornPrismMarked,
   ``HigherToposTheory.LastHornPrism.innerStage_eq_collapseHorn]
 
+-- RealizationHausdorff
+example : Lean.Name := ``t2Space_realization
+
 -- CategoricalEquivalenceClosure
 example : List Lean.Name := [
   ``HigherToposTheory.le_of_hom_homotopyCategory_stdSimplex,

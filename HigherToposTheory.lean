@@ -91,6 +91,7 @@ public import HigherToposTheory.Chapter1.LabeledResolutionLatchingLifts
 public import HigherToposTheory.Chapter1.LabeledResolutionBasedSection
 public import HigherToposTheory.Chapter1.LabeledResolutionPositiveSupport
 public import HigherToposTheory.Chapter1.LabeledResolutionPositiveFaces
+public import HigherToposTheory.Chapter1.RealizationHausdorff
 public import HigherToposTheory.Chapter1.LabeledResolutionInterpolation
 public import HigherToposTheory.Chapter1.RealizedIntervalGrid
 public import HigherToposTheory.Chapter1.RealizedCubicalGrid
