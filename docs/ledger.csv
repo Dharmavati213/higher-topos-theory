@@ -356,7 +356,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 3.2.2.8,Proposition,3.2.2,199,181,planned,,
 3.2.2.9,Lemma,3.2.2,200,182,planned,,
 3.2.2.10,Proposition,3.2.2,201,183,planned,,
-3.2.2.11,Proposition,3.2.2,202,184,planned,,
+3.2.2.11,Proposition,3.2.2,202,184,planned,HigherToposTheory.MarkedSSet.exists_covariantMappingSimplexApproximation | HigherToposTheory.MarkedSSet.exists_markedFamilyExtension_initialFiber,"The coCartesian dual is proved for every standard simplex and arbitrary simplicial parameter in one universe. The given marked family factors strictly through the initial product of the actual marked covariant mapping simplex. Factoring at the initial vertex gives a monic parameter inclusion and a trivial Kan fibration to the literal initial fiber. The marked first-coface pushout extends the induction, and the canonical restriction isomorphisms give the categorical equivalences on the other literal vertex fibers. The printed Cartesian orientation remains planned."
 3.2.2.12,Corollary,3.2.2,203,185,planned,,
 3.2.2.13,Corollary,3.2.2,205,187,planned,,
 3.2.2.14,Proposition,3.2.2,205,187,planned,,
