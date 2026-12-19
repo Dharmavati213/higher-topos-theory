@@ -54,6 +54,7 @@ public import HigherToposTheory.Chapter1.SimplicialCategoryProducts
 public import HigherToposTheory.Chapter1.SimplicialNerveFibrations
 public import HigherToposTheory.Chapter1.OrdinalThickeningUniverseTransport
 public import HigherToposTheory.Chapter1.SimplicialCategoryDegreewise
+public import HigherToposTheory.Chapter1.SimplicialCategoryFilteredColimits
 public import HigherToposTheory.Chapter1.CoherentRealization
 public import HigherToposTheory.Chapter1.CoherentBoundaryImage
 public import HigherToposTheory.Chapter1.CoherentHornFactorization
