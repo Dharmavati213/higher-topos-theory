@@ -1,6 +1,7 @@
 /-
-The proof of `eq_splice_of_const_blocks` uses the private helpers `color`, `splice`,
-`color_ext`, `through_block`, and `block_cases` from
+The proofs of `eq_splice_of_const_blocks` and `isTerminal_rightMappingSpace_simplicialJoin` use
+the private helpers `color`, `inl_color`, `inr_color`, `splice`, `splice_left`, `splice_right`,
+`pre_endpoint`, `endpoints_ne`, `color_ext`, `through_block`, and `block_cases` from
 LeanFormalizations/Quasicategories/SimplicialJoinQuasicategory.lean at
 add9228c0df77a23adcc9653d123929c556bdde1, following the block-factorization argument in
 `respectsPure_splice` of LeanFormalizations/Quasicategories/SimplicialJoinRecognition.lean.

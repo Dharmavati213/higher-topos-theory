@@ -1,24 +1,33 @@
 /-
 The construction of `fatOvercategory` and its universal property mirrors `fatUndercategory`
-in `HigherToposTheory/Chapter4/FatUndercategory.lean`, reusing the private density helper
-`sliceHomEquiv` from `HigherToposTheory/Chapter1/SimplicialOvercategories.lean`. The proof of
+in `HigherToposTheory/Chapter4/FatUndercategory.lean`, reusing the private density helpers
+`sliceHomEquiv`, `sliceHomEquiv_naturality`, and `sliceHomEquiv_stdSimplex` from
+`HigherToposTheory/Chapter1/SimplicialOvercategories.lean`. The proof of
 `fatJoinOpIso_comparison` uses the private helpers `color` and `color_ext` from
-LeanFormalizations/Quasicategories/SimplicialJoinQuasicategory.lean at
+LeanFormalizations/Quasicategories/SimplicialJoinQuasicategory.lean, and the proof of
+`hasSimplicialHomotopyInverse_fatOvercategoryFiberComparison` uses the private helpers
+`hasSimplicialHomotopyInverse_op` and `kanComplex_of_iso` from
+LeanFormalizations/Quasicategories/MappingSpaceCylinderOpposite.lean, both at
 add9228c0df77a23adcc9653d123929c556bdde1.
 Copyright (c) 2026 The lean-formalizations contributors.
 Used under Apache-2.0, see LICENSES/lean-formalizations-Apache-2.0.txt.
 -/
 module
 
+public import HigherToposTheory.Chapter2.HFinalInvariance
+public import HigherToposTheory.Chapter2.OvercategoryChange
 public import HigherToposTheory.Chapter2.OvercategoryRightFibration
 public import HigherToposTheory.Chapter4.FatJoinGeneral
 public import HigherToposTheory.Chapter4.FatUndercategoryEquivalence
+public import HigherToposTheory.Chapter4.FatUndercategoryFibres
 public import LeanFormalizations.Quasicategories.SimplicialJoinOpposite
 
 import all HigherToposTheory.Chapter1.SimplicialOvercategories
 import HigherToposTheory.Chapter2.OneSidedFibrationDuality
 import HigherToposTheory.Chapter4.CategoricalEquivalenceConverse
 import LeanFormalizations.Quasicategories.CategoricalEquivalenceOpposite
+import all LeanFormalizations.Quasicategories.MappingSpaceCylinderOpposite
+import LeanFormalizations.Quasicategories.OneSidedFibrationKanFibers
 import all LeanFormalizations.Quasicategories.SimplicialJoinQuasicategory
 import Mathlib.AlgebraicTopology.SimplicialSet.Monoidal
 
@@ -45,13 +54,20 @@ there is a simplicial set `X^{/p}` (`fatOvercategory p`) satisfying the universa
   `X^{/p} ⟶ X`, and precomposition with `fatJoinComparison` gives `X_{/p} ⟶ X^{/p}` commuting
   with the projections to `X`.
 - **Duality with `fatUndercategory`** (`fatJoinOpIso`, `fatOvercategoryOpIso`,
-  `simplicialOvercategoryOpIso`, `isRightFibration_fatOvercategoryProjection`,
-  `quasicategory_fatOvercategory`, `categoricalEquivalences_fatOvercategoryComparison`,
-  `isCategoricalEquivalence_fatOvercategoryComparison`): passing to simplicial opposites reverses
-  the factors of the fat join (`(X ⋄ Y)ᵒᵖ ≅ Yᵒᵖ ⋄ Xᵒᵖ`) and identifies
-  `(X^{/p})ᵒᵖ ≅ (Xᵒᵖ)^{pᵒᵖ/}`, transferring the right-fibration projection, quasicategory fibrancy,
-  and the dual of Proposition 4.2.1.5 (`X_{/p} ⟶ X^{/p}` is a categorical equivalence when `X` is a
-  quasicategory).
+  `simplicialOvercategoryOpIso`, `fatOvercategoryChange`, `relativeFatOvercategory`,
+  `fatOvercategoryRelativeComparison`, `isRightFibration_fatOvercategoryRelativeComparison`,
+  `isRightFibration_fatOvercategoryRelativeComparison_of_hasLiftingProperty`,
+  `isRightFibration_fatOvercategoryProjection`, `quasicategory_fatOvercategory`,
+  `categoricalEquivalences_fatOvercategoryComparison`,
+  `isCategoricalEquivalence_fatOvercategoryComparison`, `isHFinal_fatOvercategoryComparison_iff`,
+  `exists_isHFinal_simplicialOvercategory_iff`, `fatOvercategoryFiber`,
+  `fatOvercategoryFiberComparison`, `kanComplex_simplicialOvercategoryFiber`,
+  `kanComplex_fatOvercategoryFiber`, `hasSimplicialHomotopyInverse_fatOvercategoryFiberComparison`):
+  passing to simplicial opposites reverses the factors of the fat join (`(X ⋄ Y)ᵒᵖ ≅ Yᵒᵖ ⋄ Xᵒᵖ`)
+  and identifies `(X^{/p})ᵒᵖ ≅ (Xᵒᵖ)^{pᵒᵖ/}`, transporting the full duals of Proposition 4.2.1.5
+  (including the limit/finality reformulation), Proposition 4.2.1.6 (relative right fibration,
+  projection right fibration, and quasicategory fibrancy), and Corollary 4.2.1.7 (Kan fiber
+  homotopy equivalence).
 
 All simplicial sets live in a single universe `u`.
 -/
@@ -231,6 +247,82 @@ theorem fatOvercategoryComparison_projection {K X : SSet.{u}} (p : K ⟶ X) :
   rw [Category.id_comp] at h
   rw [fatOvercategoryProjection_homEquiv, h, fatJoinInl_comparison_assoc]
   exact (simplicialOvercategoryProjection_homEquiv p (𝟙 _)).symm.trans (Category.id_comp _)
+
+/-- Restrict a diagram along `i` and change the ambient simplicial set by `q`. -/
+def fatOvercategoryChange {A B X S : SSet.{u}} (p : B ⟶ X) {r : A ⟶ S}
+    (i : A ⟶ B) (q : X ⟶ S) (h : i ≫ p ≫ q = r) :
+    fatOvercategory p ⟶ fatOvercategory r :=
+  (fatOvercategoryHomEquiv r _).symm
+    ⟨fatJoin.map (𝟙 _) i ≫ (fatOvercategoryHomEquiv p _ (𝟙 _)).val ≫ q, by
+      rw [fatJoin.inr_map_assoc, ← Category.assoc (fatJoinInr _ _),
+        (fatOvercategoryHomEquiv p _ (𝟙 _)).property, h]⟩
+
+/-- On every probe, the change map restricts in the diagram factor and postcomposes. -/
+theorem fatOvercategoryHomEquiv_change {A B X S Y : SSet.{u}}
+    (p : B ⟶ X) {r : A ⟶ S} (i : A ⟶ B) (q : X ⟶ S) (h : i ≫ p ≫ q = r)
+    (x : Y ⟶ fatOvercategory p) :
+    (fatOvercategoryHomEquiv r Y (x ≫ fatOvercategoryChange p i q h)).val =
+      fatJoin.map (𝟙 Y) i ≫ (fatOvercategoryHomEquiv p Y x).val ≫ q := by
+  have hx := fatOvercategoryHomEquiv_naturality p x (𝟙 _)
+  rw [Category.comp_id] at hx
+  rw [fatOvercategoryHomEquiv_naturality, fatOvercategoryChange, Equiv.apply_symm_apply, hx]
+  simp only [Category.assoc, ← fatJoin.map_comp_assoc, Category.id_comp, Category.comp_id]
+
+/-- Restricting the diagram and changing the ambient simplicial set commutes with projection. -/
+theorem fatOvercategoryChange_projection {K L X Y : SSet.{u}}
+    (p : L ⟶ X) {r : K ⟶ Y} (k : K ⟶ L) (q : X ⟶ Y) (h : k ≫ p ≫ q = r) :
+    fatOvercategoryChange p k q h ≫ fatOvercategoryProjection r =
+      fatOvercategoryProjection p ≫ q := by
+  rw [fatOvercategoryProjection_homEquiv]
+  have hc := fatOvercategoryHomEquiv_change p k q h (𝟙 (fatOvercategory p))
+  rw [Category.id_comp] at hc
+  rw [hc, fatJoin.inl_map_assoc, Category.id_comp]
+  rfl
+
+/-- The pullback `X^{/p₀} ×_{S^{/r₀}} S^{/r}` (dual of HTT Proposition 4.2.1.6). -/
+abbrev relativeFatOvercategory {A B X S : SSet.{u}} (i : A ⟶ B) (p : B ⟶ X) (q : X ⟶ S) :
+    SSet.{u} :=
+  pullback
+    (fatOvercategoryChange (r := i ≫ p ≫ q) (i ≫ p) (𝟙 A) q (by simp))
+    (fatOvercategoryChange (r := i ≫ p ≫ q) (p ≫ q) i (𝟙 S) (by simp))
+
+/-- The map `X^{/p} ⟶ X^{/p₀} ×_{S^{/r₀}} S^{/r}` (dual of HTT Proposition 4.2.1.6): restriction
+along `i` and composition with `q`. -/
+def fatOvercategoryRelativeComparison {A B X S : SSet.{u}}
+    (i : A ⟶ B) (p : B ⟶ X) (q : X ⟶ S) :
+    fatOvercategory p ⟶ relativeFatOvercategory i p q := by
+  refine pullback.lift
+    (fatOvercategoryChange (r := i ≫ p) p i (𝟙 X) (by simp))
+    (fatOvercategoryChange (r := p ≫ q) p (𝟙 B) q (by simp)) ?_
+  apply (fatOvercategoryHomEquiv (i ≫ p ≫ q) _).injective
+  apply Subtype.ext
+  rw [fatOvercategoryHomEquiv_change, fatOvercategoryHomEquiv_change,
+    ← Category.id_comp (fatOvercategoryChange (r := i ≫ p) p i (𝟙 X) _),
+    ← Category.id_comp (fatOvercategoryChange (r := p ≫ q) p (𝟙 B) q _),
+    fatOvercategoryHomEquiv_change, fatOvercategoryHomEquiv_change]
+  simp only [Category.assoc, Category.comp_id, ← fatJoin.map_comp_assoc, Category.id_comp]
+
+/-- The first leg of the relative fat overcategory comparison restricts along `i`. -/
+@[reassoc (attr := simp)]
+theorem fatOvercategoryRelativeComparison_fst {A B X S : SSet.{u}}
+    (i : A ⟶ B) (p : B ⟶ X) (q : X ⟶ S) :
+    fatOvercategoryRelativeComparison i p q ≫
+        pullback.fst
+          (fatOvercategoryChange (r := i ≫ p ≫ q) (i ≫ p) (𝟙 A) q (by simp))
+          (fatOvercategoryChange (r := i ≫ p ≫ q) (p ≫ q) i (𝟙 S) (by simp)) =
+      fatOvercategoryChange (r := i ≫ p) p i (𝟙 X) (by simp) :=
+  pullback.lift_fst _ _ _
+
+/-- The second leg of the relative fat overcategory comparison postcomposes with `q`. -/
+@[reassoc (attr := simp)]
+theorem fatOvercategoryRelativeComparison_snd {A B X S : SSet.{u}}
+    (i : A ⟶ B) (p : B ⟶ X) (q : X ⟶ S) :
+    fatOvercategoryRelativeComparison i p q ≫
+        pullback.snd
+          (fatOvercategoryChange (r := i ≫ p ≫ q) (i ≫ p) (𝟙 A) q (by simp))
+          (fatOvercategoryChange (r := i ≫ p ≫ q) (p ≫ q) i (𝟙 S) (by simp)) =
+      fatOvercategoryChange (r := p ≫ q) p (𝟙 B) q (by simp) :=
+  pullback.lift_snd _ _ _
 
 end Maps
 
@@ -1058,6 +1150,384 @@ theorem isCategoricalEquivalence_fatOvercategoryComparison {K C : SSet.{u}} [C.Q
     SimplicialMap.IsCategoricalEquivalence (fatOvercategoryComparison p) :=
   SimplicialMap.IsCategoricalEquivalence.of_categoricalEquivalences _
     (categoricalEquivalences_fatOvercategoryComparison p)
+
+/-- Dual of the paragraph after HTT Proposition 4.2.1.5: for a quasicategory `C`, a vertex of
+`C_{/p}` is final in the sense of Definition 1.2.12.1 (making it a limit of `p` by Definition
+1.2.13.4) exactly when its image in `C^{/p}` is final. -/
+theorem isHFinal_fatOvercategoryComparison_iff {K C : SSet.{u}} [C.Quasicategory]
+    (p : K ⟶ C) (c : (simplicialOvercategory p) _⦋0⦌) :
+    SimplicialMap.IsHFinal ((fatOvercategoryComparison p).app (op ⦋0⦌) c) ↔
+      SimplicialMap.IsHFinal c :=
+  SimplicialMap.isHFinal_iff_of_isCategoricalEquivalence
+    (isCategoricalEquivalence_fatOvercategoryComparison p) c
+
+/-- Dual of the paragraph after HTT Proposition 4.2.1.5, read as a change of definition: `p` has a
+limit (Definition 1.2.13.4) exactly when `C^{/p}` has a final vertex. -/
+theorem exists_isHFinal_simplicialOvercategory_iff {K C : SSet.{u}} [C.Quasicategory]
+    (p : K ⟶ C) :
+    (∃ c : (simplicialOvercategory p) _⦋0⦌, SimplicialMap.IsHFinal c) ↔
+      ∃ v : (fatOvercategory p) _⦋0⦌, SimplicialMap.IsHFinal v := by
+  constructor
+  · rintro ⟨c, hc⟩
+    exact ⟨_, (isHFinal_fatOvercategoryComparison_iff p c).2 hc⟩
+  · rintro ⟨v, hv⟩
+    let G := mapHomotopyCategory (fatOvercategoryComparison p)
+    have : G.IsEquivalence := (isCategoricalEquivalence_fatOvercategoryComparison p)
+      |>.isEquivalence_mapHomotopyCategory
+    let c := HomotopyCategory.objEquiv (G.objPreimage (HomotopyCategory.mk v))
+    have hc : HomotopyCategory.mk c = G.objPreimage (HomotopyCategory.mk v) :=
+      HomotopyCategory.objEquiv.symm_apply_apply _
+    let e : HomotopyCategory.mk ((fatOvercategoryComparison p).app (op ⦋0⦌) c) ≅
+        HomotopyCategory.mk v :=
+      eqToIso (congrArg G.obj hc) ≪≫ G.objObjPreimageIso (HomotopyCategory.mk v)
+    exact ⟨c, (isHFinal_fatOvercategoryComparison_iff p c).1
+      ((SimplicialMap.isHFinal_iff_of_homotopyCategoryIso e).2 hv)⟩
+
+/-- Helper: transporting a pullback along `SSet.opFunctor` and isomorphisms of the cospan. -/
+private def opPullbackIso {A B C A' B' C' : SSet.{u}}
+    {f : A ⟶ B} {g : C ⟶ B} {f' : A' ⟶ B'} {g' : C' ⟶ B'}
+    (eA : SSet.opFunctor.obj A ≅ A') (eB : SSet.opFunctor.obj B ≅ B')
+    (eC : SSet.opFunctor.obj C ≅ C')
+    (hf : SSet.opFunctor.map f ≫ eB.hom = eA.hom ≫ f')
+    (hg : SSet.opFunctor.map g ≫ eB.hom = eC.hom ≫ g') :
+    SSet.opFunctor.obj (pullback f g) ≅ pullback f' g' := by
+  have hCone : IsLimit (PullbackCone.mk
+      (SSet.opFunctor.map (pullback.fst f g) ≫ eA.hom)
+      (SSet.opFunctor.map (pullback.snd f g) ≫ eC.hom)
+      (by
+        rw [Category.assoc, ← hf, ← SSet.opFunctor.map_comp_assoc, pullback.condition,
+          SSet.opFunctor.map_comp_assoc, hg, Category.assoc])) := by
+    let P := pullback f g
+    refine PullbackCone.isLimitAux' _ fun s ↦ ?_
+    let s1 : SSet.opFunctor.obj s.pt ⟶ A := SSet.opFunctor.map (s.fst ≫ eA.inv) ≫ (opOpIso A).hom
+    let s2 : SSet.opFunctor.obj s.pt ⟶ C := SSet.opFunctor.map (s.snd ≫ eC.inv) ≫ (opOpIso C).hom
+    have hs1 : SSet.opFunctor.map s1 = (opOpIso s.pt).hom ≫ s.fst ≫ eA.inv := by
+      dsimp only [s1]
+      rw [SSet.opFunctor.map_comp, opFunctor_map_opOpIso_hom, opOpIso_hom_naturality]
+    have hs2 : SSet.opFunctor.map s2 = (opOpIso s.pt).hom ≫ s.snd ≫ eC.inv := by
+      dsimp only [s2]
+      rw [SSet.opFunctor.map_comp, opFunctor_map_opOpIso_hom, opOpIso_hom_naturality]
+    have hs : s1 ≫ f = s2 ≫ g := by
+      apply opFunctor_map_injective
+      apply (cancel_mono eB.hom).1
+      rw [SSet.opFunctor.map_comp s1 f, SSet.opFunctor.map_comp s2 g, hs1, hs2]
+      simp only [Category.assoc, hf, hg, Iso.inv_hom_id_assoc, s.condition]
+    let l : SSet.opFunctor.obj s.pt ⟶ P := pullback.lift s1 s2 hs
+    let l' : s.pt ⟶ SSet.opFunctor.obj P := (opOpIso s.pt).inv ≫ SSet.opFunctor.map l
+    refine ⟨l', ?_, ?_, ?_⟩
+    · change l' ≫ SSet.opFunctor.map (pullback.fst f g) ≫ eA.hom = s.fst
+      dsimp only [l', l]
+      rw [Category.assoc, ← SSet.opFunctor.map_comp_assoc, pullback.lift_fst, hs1]
+      simp only [Category.assoc, Iso.inv_hom_id_assoc, Iso.inv_hom_id, Category.comp_id]
+    · change l' ≫ SSet.opFunctor.map (pullback.snd f g) ≫ eC.hom = s.snd
+      dsimp only [l', l]
+      rw [Category.assoc, ← SSet.opFunctor.map_comp_assoc, pullback.lift_snd, hs2]
+      simp only [Category.assoc, Iso.inv_hom_id_assoc, Iso.inv_hom_id, Category.comp_id]
+    · intro m hm1 hm2
+      let m' : s.pt ⟶ SSet.opFunctor.obj P := m
+      have hm1' : m' ≫ SSet.opFunctor.map (pullback.fst f g) ≫ eA.hom = s.fst := hm1
+      have hm2' : m' ≫ SSet.opFunctor.map (pullback.snd f g) ≫ eC.hom = s.snd := hm2
+      change m' = l'
+      apply opFunctor_map_injective
+      apply (cancel_mono (opOpIso P).hom).1
+      dsimp only [l']
+      rw [SSet.opFunctor.map_comp (opOpIso s.pt).inv (SSet.opFunctor.map l),
+        opFunctor_map_opOpIso_inv, Category.assoc, opOpIso_hom_naturality, Iso.inv_hom_id_assoc]
+      apply pullback.hom_ext
+      · rw [pullback.lift_fst]
+        dsimp only [s1]
+        rw [Category.assoc, ← opOpIso_hom_naturality, ← SSet.opFunctor.map_comp_assoc,
+          ← hm1', Category.assoc, Category.assoc, Iso.hom_inv_id, Category.comp_id]
+      · rw [pullback.lift_snd]
+        dsimp only [s2]
+        rw [Category.assoc, ← opOpIso_hom_naturality, ← SSet.opFunctor.map_comp_assoc,
+          ← hm2', Category.assoc, Category.assoc, Iso.hom_inv_id, Category.comp_id]
+  exact hCone.conePointUniqueUpToIso (limit.isLimit _)
+
+@[reassoc]
+private theorem opPullbackIso_hom_fst {A B C A' B' C' : SSet.{u}}
+    {f : A ⟶ B} {g : C ⟶ B} {f' : A' ⟶ B'} {g' : C' ⟶ B'}
+    (eA : SSet.opFunctor.obj A ≅ A') (eB : SSet.opFunctor.obj B ≅ B')
+    (eC : SSet.opFunctor.obj C ≅ C')
+    (hf : SSet.opFunctor.map f ≫ eB.hom = eA.hom ≫ f')
+    (hg : SSet.opFunctor.map g ≫ eB.hom = eC.hom ≫ g') :
+    (opPullbackIso eA eB eC hf hg).hom ≫ pullback.fst f' g' =
+      SSet.opFunctor.map (pullback.fst f g) ≫ eA.hom :=
+  IsLimit.conePointUniqueUpToIso_hom_comp _ _ WalkingCospan.left
+
+@[reassoc]
+private theorem opPullbackIso_hom_snd {A B C A' B' C' : SSet.{u}}
+    {f : A ⟶ B} {g : C ⟶ B} {f' : A' ⟶ B'} {g' : C' ⟶ B'}
+    (eA : SSet.opFunctor.obj A ≅ A') (eB : SSet.opFunctor.obj B ≅ B')
+    (eC : SSet.opFunctor.obj C ≅ C')
+    (hf : SSet.opFunctor.map f ≫ eB.hom = eA.hom ≫ f')
+    (hg : SSet.opFunctor.map g ≫ eB.hom = eC.hom ≫ g') :
+    (opPullbackIso eA eB eC hf hg).hom ≫ pullback.snd f' g' =
+      SSet.opFunctor.map (pullback.snd f g) ≫ eC.hom :=
+  IsLimit.conePointUniqueUpToIso_hom_comp _ _ WalkingCospan.right
+
+/-- The opposite isomorphism `fatOvercategoryOpIso` is natural with respect to `fatOvercategoryChange`. -/
+theorem fatOvercategoryOpIso_change {A B X S : SSet.{u}}
+    (p : B ⟶ X) {r : A ⟶ S} (i : A ⟶ B) (q : X ⟶ S) (h : i ≫ p ≫ q = r) :
+    SSet.opFunctor.map (fatOvercategoryChange p i q h) ≫ (fatOvercategoryOpIso r).hom =
+      (fatOvercategoryOpIso p).hom ≫
+        fatUndercategoryChange (SSet.opFunctor.map p) (SSet.opFunctor.map i)
+          (SSet.opFunctor.map q) (by rw [← SSet.opFunctor.map_comp, ← SSet.opFunctor.map_comp, h]) := by
+  apply (fatUndercategoryHomEquiv (SSet.opFunctor.map r) _).injective
+  apply Subtype.ext
+  rw [fatUndercategoryHomEquiv_naturality, fatUndercategoryHomEquiv_change]
+  dsimp only [fatOvercategoryOpIso]
+  rw [Equiv.apply_symm_apply, Equiv.apply_symm_apply]
+  have hNat1 := fatJoinOpInv_naturality (fatOvercategoryChange p i q h) (𝟙 A)
+  rw [SSet.opFunctor.map_id] at hNat1
+  have hNat2 := fatJoinOpInv_naturality (𝟙 (fatOvercategory p)) i
+  rw [SSet.opFunctor.map_id] at hNat2
+  rw [← Category.assoc,
+    show fatJoin.map (𝟙 (SSet.opFunctor.obj A))
+        (SSet.opFunctor.map (fatOvercategoryChange p i q h)) ≫
+        (fatJoinOpIso (fatOvercategory r) A).inv =
+      (fatJoinOpIso (fatOvercategory p) A).inv ≫
+        SSet.opFunctor.map (fatJoin.map (fatOvercategoryChange p i q h) (𝟙 A)) from hNat1,
+    Category.assoc, ← SSet.opFunctor.map_comp,
+    show fatJoin.map (fatOvercategoryChange p i q h) (𝟙 A) ≫
+        (fatOvercategoryHomEquiv r _ (𝟙 _)).val =
+      (fatOvercategoryHomEquiv r _ (fatOvercategoryChange p i q h)).val from by
+        have := fatOvercategoryHomEquiv_naturality r (fatOvercategoryChange p i q h) (𝟙 _)
+        rw [Category.comp_id] at this; exact this.symm,
+    show (fatOvercategoryHomEquiv r _ (fatOvercategoryChange p i q h)).val =
+      fatJoin.map (𝟙 (fatOvercategory p)) i ≫ (fatOvercategoryHomEquiv p _ (𝟙 _)).val ≫ q from by
+        have := fatOvercategoryHomEquiv_change p i q h (𝟙 _)
+        rw [Category.id_comp] at this; exact this,
+    SSet.opFunctor.map_comp, SSet.opFunctor.map_comp, ← Category.assoc, ← Category.assoc,
+    show (fatJoinOpIso (fatOvercategory p) A).inv ≫
+        SSet.opFunctor.map (fatJoin.map (𝟙 (fatOvercategory p)) i) =
+      fatJoin.map (SSet.opFunctor.map i) (𝟙 (SSet.opFunctor.obj (fatOvercategory p))) ≫
+        (fatJoinOpIso (fatOvercategory p) B).inv from hNat2.symm]
+  simp only [Category.assoc]
+
+private theorem fatOvercategoryOpIso_change_eq {A B X S : SSet.{u}}
+    (p : B ⟶ X) {r : A ⟶ S} (i : A ⟶ B) (q : X ⟶ S) (h : i ≫ p ≫ q = r)
+    {p' : SSet.opFunctor.obj B ⟶ SSet.opFunctor.obj X} (hp : SSet.opFunctor.map p = p')
+    {r' : SSet.opFunctor.obj A ⟶ SSet.opFunctor.obj S} (hr : SSet.opFunctor.map r = r')
+    {i' : SSet.opFunctor.obj A ⟶ SSet.opFunctor.obj B} (hi : SSet.opFunctor.map i = i')
+    {q' : SSet.opFunctor.obj X ⟶ SSet.opFunctor.obj S} (hq : SSet.opFunctor.map q = q')
+    (h' : i' ≫ p' ≫ q' = r') :
+    SSet.opFunctor.map (fatOvercategoryChange p i q h) ≫
+        (fatOvercategoryOpIso r ≪≫ eqToIso (congrArg fatUndercategory hr)).hom =
+      (fatOvercategoryOpIso p ≪≫ eqToIso (congrArg fatUndercategory hp)).hom ≫
+        fatUndercategoryChange p' i' q' h' := by
+  subst hp; subst hr; subst hi; subst hq
+  simpa using fatOvercategoryOpIso_change p i q h
+
+private theorem categoricalFibrations_op {X S : SSet.{u}} {q : X ⟶ S}
+    (hq : SSet.categoricalFibrations q) :
+    SSet.categoricalFibrations (SSet.opFunctor.map q) := by
+  intro A B i hi
+  rcases hi with ⟨hiMono, hiCat⟩
+  have hMono : Mono (SSet.opFunctor.map i) := SSet.opEquivalence.functor.map_mono i
+  have hCat : SSet.categoricalEquivalences (SSet.opFunctor.map i) :=
+    (SSet.categoricalEquivalences_op_iff i).2 hiCat
+  have hLift : HasLiftingProperty (SSet.opFunctor.map i) q := hq _ ⟨hMono, hCat⟩
+  have hOp := (SSet.opEquivalence.functor.hasLiftingProperty_iff_of_isEquivalence
+    (SSet.opFunctor.map i) q).2 hLift
+  exact (HasLiftingProperty.iff_of_arrow_iso_left
+    (Arrow.isoOfNatIso SSet.opFunctorCompOpFunctorIso (Arrow.mk i)) _).1 hOp
+
+/-- Dual of HTT Proposition 4.2.1.6: for a monomorphism `i : K₀ ⟶ K`, a diagram `p : K ⟶ X`, and
+a categorical fibration `q : X ⟶ S` (without any quasicategory hypothesis on `X` or `S`), the
+relative comparison `X^{/p} ⟶ X^{/p₀} ×_{S^{/r₀}} S^{/r}` is a right fibration. -/
+theorem isRightFibration_fatOvercategoryRelativeComparison {K₀ K X S : SSet.{u}}
+    (i : K₀ ⟶ K) [Mono i] (p : K ⟶ X) (q : X ⟶ S) (hq : SSet.categoricalFibrations q) :
+    IsRightFibration (fatOvercategoryRelativeComparison i p q) := by
+  have hMono : Mono (SSet.opFunctor.map i) := SSet.opEquivalence.functor.map_mono i
+  have hLeft : IsLeftFibration
+      (fatUndercategoryRelativeComparison
+        (SSet.opFunctor.map i) (SSet.opFunctor.map p) (SSet.opFunctor.map q)) :=
+    isLeftFibration_fatUndercategoryRelativeComparison
+      (SSet.opFunctor.map i) (SSet.opFunctor.map p) (SSet.opFunctor.map q)
+      (categoricalFibrations_op hq)
+  have h1 : SSet.opFunctor.map (i ≫ p) = SSet.opFunctor.map i ≫ SSet.opFunctor.map p :=
+    SSet.opFunctor.map_comp i p
+  have h2 : SSet.opFunctor.map (i ≫ p ≫ q) =
+      SSet.opFunctor.map i ≫ SSet.opFunctor.map p ≫ SSet.opFunctor.map q := by
+    rw [SSet.opFunctor.map_comp, SSet.opFunctor.map_comp]
+  have h3 : SSet.opFunctor.map (p ≫ q) = SSet.opFunctor.map p ≫ SSet.opFunctor.map q :=
+    SSet.opFunctor.map_comp p q
+  let e1 : SSet.opFunctor.obj (fatOvercategory (i ≫ p)) ≅
+      fatUndercategory (SSet.opFunctor.map i ≫ SSet.opFunctor.map p) :=
+    fatOvercategoryOpIso (i ≫ p) ≪≫ eqToIso (congrArg fatUndercategory h1)
+  let e2 : SSet.opFunctor.obj (fatOvercategory (i ≫ p ≫ q)) ≅
+      fatUndercategory (SSet.opFunctor.map i ≫ SSet.opFunctor.map p ≫ SSet.opFunctor.map q) :=
+    fatOvercategoryOpIso (i ≫ p ≫ q) ≪≫ eqToIso (congrArg fatUndercategory h2)
+  let e3 : SSet.opFunctor.obj (fatOvercategory (p ≫ q)) ≅
+      fatUndercategory (SSet.opFunctor.map p ≫ SSet.opFunctor.map q) :=
+    fatOvercategoryOpIso (p ≫ q) ≪≫ eqToIso (congrArg fatUndercategory h3)
+  have hf : SSet.opFunctor.map
+        (fatOvercategoryChange (r := i ≫ p ≫ q) (i ≫ p) (𝟙 K₀) q (by simp)) ≫ e2.hom =
+      e1.hom ≫ fatUndercategoryChange
+        (r := SSet.opFunctor.map i ≫ SSet.opFunctor.map p ≫ SSet.opFunctor.map q)
+        (SSet.opFunctor.map i ≫ SSet.opFunctor.map p) (𝟙 _) (SSet.opFunctor.map q) (by simp) :=
+    fatOvercategoryOpIso_change_eq (i ≫ p) (𝟙 K₀) q (by simp) h1 h2 (SSet.opFunctor.map_id K₀) rfl
+      (by simp)
+  have hg : SSet.opFunctor.map
+        (fatOvercategoryChange (r := i ≫ p ≫ q) (p ≫ q) i (𝟙 S) (by simp)) ≫ e2.hom =
+      e3.hom ≫ fatUndercategoryChange
+        (r := SSet.opFunctor.map i ≫ SSet.opFunctor.map p ≫ SSet.opFunctor.map q)
+        (SSet.opFunctor.map p ≫ SSet.opFunctor.map q) (SSet.opFunctor.map i) (𝟙 _) (by simp) :=
+    fatOvercategoryOpIso_change_eq (p ≫ q) i (𝟙 S) (by simp) h3 h2 rfl (SSet.opFunctor.map_id S)
+      (by simp)
+  let eRel : SSet.opFunctor.obj (relativeFatOvercategory i p q) ≅
+      relativeFatUndercategory
+        (SSet.opFunctor.map i) (SSet.opFunctor.map p) (SSet.opFunctor.map q) :=
+    opPullbackIso e1 e2 e3 hf hg
+  have hSq : SSet.opFunctor.map (fatOvercategoryRelativeComparison i p q) ≫ eRel.hom =
+      (fatOvercategoryOpIso p).hom ≫
+        fatUndercategoryRelativeComparison
+          (SSet.opFunctor.map i) (SSet.opFunctor.map p) (SSet.opFunctor.map q) := by
+    apply pullback.hom_ext
+    · rw [Category.assoc, opPullbackIso_hom_fst, ← SSet.opFunctor.map_comp_assoc,
+        fatOvercategoryRelativeComparison_fst, Category.assoc,
+        fatUndercategoryRelativeComparison_fst]
+      simpa [e1] using fatOvercategoryOpIso_change_eq p i (𝟙 X) (by simp) rfl h1 rfl
+        (SSet.opFunctor.map_id X) (by simp)
+    · rw [Category.assoc, opPullbackIso_hom_snd, ← SSet.opFunctor.map_comp_assoc,
+        fatOvercategoryRelativeComparison_snd, Category.assoc,
+        fatUndercategoryRelativeComparison_snd]
+      simpa [e3] using fatOvercategoryOpIso_change_eq p (𝟙 K) q (by simp) rfl h3
+        (SSet.opFunctor.map_id K) rfl (by simp)
+  rw [isRightFibration_iff_op_isLeftFibration, isLeftFibration_iff_leftFibrations]
+  have hEq : SSet.opFunctor.map (fatOvercategoryRelativeComparison i p q) =
+      (fatOvercategoryOpIso p).hom ≫
+        fatUndercategoryRelativeComparison
+          (SSet.opFunctor.map i) (SSet.opFunctor.map p) (SSet.opFunctor.map q) ≫ eRel.inv := by
+    rw [← Category.assoc, Iso.eq_comp_inv]
+    exact hSq
+  rw [hEq]
+  exact LeanFormalizations.Quasicategories.leftFibrations.comp_mem _ _
+    (LeanFormalizations.Quasicategories.leftFibrations.of_isIso _)
+    (LeanFormalizations.Quasicategories.leftFibrations.comp_mem _ _
+      ((isLeftFibration_iff_leftFibrations _).1 hLeft)
+      (LeanFormalizations.Quasicategories.leftFibrations.of_isIso _))
+
+/-- Dual of HTT Proposition 4.2.1.6 with the printed hypothesis: `q` has the right lifting
+property against every monomorphism that is a categorical equivalence in the sense of HTT
+Definition 1.1.5.14. -/
+theorem isRightFibration_fatOvercategoryRelativeComparison_of_hasLiftingProperty
+    {K₀ K X S : SSet.{u}} (i : K₀ ⟶ K) [Mono i] (p : K ⟶ X) (q : X ⟶ S)
+    (hq : ∀ ⦃A B : SSet.{u}⦄ (v : A ⟶ B) [Mono v],
+      SimplicialMap.IsCategoricalEquivalence v → HasLiftingProperty v q) :
+    IsRightFibration (fatOvercategoryRelativeComparison i p q) :=
+  isRightFibration_fatOvercategoryRelativeComparison i p q fun _ _ v hv ↦
+    have : Mono v := hv.1
+    hq v (SimplicialMap.IsCategoricalEquivalence.of_categoricalEquivalences v hv.2)
+
+section Fibers
+
+/-- The strict fibre `C^{/p} ×_C {x}` of the fat overcategory over a vertex `x`. -/
+abbrev fatOvercategoryFiber {K C : SSet.{u}} (p : K ⟶ C) (x : (Δ[0] : SSet.{u}) ⟶ C) : SSet.{u} :=
+  pullback (fatOvercategoryProjection p) x
+
+/-- The map `C_{/p} ×_C {x} ⟶ C^{/p} ×_C {x}` (dual of HTT Corollary 4.2.1.7): the comparison
+`C_{/p} ⟶ C^{/p}` on the strict fibres over `x`. -/
+def fatOvercategoryFiberComparison {K C : SSet.{u}} (p : K ⟶ C) (x : (Δ[0] : SSet.{u}) ⟶ C) :
+    simplicialOvercategoryFiber p x ⟶ fatOvercategoryFiber p x :=
+  LeanFormalizations.Quasicategories.kanPullbackMapOver
+    (fatOvercategoryComparison p) (fatOvercategoryComparison_projection p) x
+
+/-- On the total spaces, the fibre comparison is `fatOvercategoryComparison p`. -/
+@[reassoc (attr := simp)]
+theorem fatOvercategoryFiberComparison_fst {K C : SSet.{u}} (p : K ⟶ C)
+    (x : (Δ[0] : SSet.{u}) ⟶ C) :
+    fatOvercategoryFiberComparison p x ≫ pullback.fst (fatOvercategoryProjection p) x =
+      pullback.fst (simplicialOvercategoryProjection p) x ≫ fatOvercategoryComparison p :=
+  pullback.lift_fst _ _ _
+
+/-- The fibre comparison lies over the vertex `x`. -/
+@[reassoc (attr := simp)]
+theorem fatOvercategoryFiberComparison_snd {K C : SSet.{u}} (p : K ⟶ C)
+    (x : (Δ[0] : SSet.{u}) ⟶ C) :
+    fatOvercategoryFiberComparison p x ≫ pullback.snd (fatOvercategoryProjection p) x =
+      pullback.snd (simplicialOvercategoryProjection p) x :=
+  pullback.lift_snd _ _ _
+
+/-- Over an ∞-category, the fibre `C^{/p} ×_C {x}` is a Kan complex. -/
+theorem kanComplex_fatOvercategoryFiber {K C : SSet.{u}} [C.Quasicategory]
+    (p : K ⟶ C) (x : (Δ[0] : SSet.{u}) ⟶ C) :
+    (fatOvercategoryFiber p x).KanComplex :=
+  have : (Δ[0] : SSet.{u}).KanComplex :=
+    LeanFormalizations.Quasicategories.kanComplex_standardPoint
+  LeanFormalizations.Quasicategories.kanComplex_pullback_of_rightFibrations _
+    ((isRightFibration_iff_rightFibrations _).1 (isRightFibration_fatOvercategoryProjection p)) x
+
+private theorem simplicialOvercategoryOpIso_projection {K X : SSet.{u}} (p : K ⟶ X) :
+    (simplicialOvercategoryOpIso p).hom ≫ simplicialUndercategoryProjection (SSet.opFunctor.map p) =
+      SSet.opFunctor.map (simplicialOvercategoryProjection p) := by
+  rw [simplicialUndercategoryProjection_homEquiv]
+  dsimp only [simplicialOvercategoryOpIso]
+  rw [Equiv.apply_symm_apply, bookSimplicialJoinOpIso_inv_inr_assoc, ← SSet.opFunctor.map_comp]
+  exact congrArg SSet.opFunctor.map
+    ((simplicialOvercategoryProjection_homEquiv p (𝟙 _)).symm.trans (Category.id_comp _))
+
+/-- Dual of HTT Corollary 4.2.1.7: for an ∞-category `C`, a diagram `p : K ⟶ C`, and a vertex
+`x : Δ⁰ ⟶ C`, the map `C_{/p} ×_C {x} ⟶ C^{/p} ×_C {x}` has a simplicial homotopy inverse. Both
+fibres are Kan complexes (`kanComplex_simplicialOvercategoryFiber`,
+`kanComplex_fatOvercategoryFiber`). -/
+theorem hasSimplicialHomotopyInverse_fatOvercategoryFiberComparison {K C : SSet.{u}}
+    [C.Quasicategory] (p : K ⟶ C) (x : (Δ[0] : SSet.{u}) ⟶ C) :
+    LeanFormalizations.Quasicategories.HasSimplicialHomotopyInverse
+      (fatOvercategoryFiberComparison p x) := by
+  let : (SSet.opFunctor.obj C).Quasicategory := quasicategory_op
+  let p0 : SSet.opFunctor.obj (Δ[0] : SSet.{u}) ≅ Δ[0] := SSet.stdSimplex.opIso.{u} ⦋0⦌
+  let x' : (Δ[0] : SSet.{u}) ⟶ SSet.opFunctor.obj C := p0.inv ≫ SSet.opFunctor.map x
+  let eSimp : SSet.opFunctor.obj (simplicialOvercategoryFiber p x) ≅
+      simplicialUndercategoryFiber (SSet.opFunctor.map p) x' :=
+    opPullbackIso (simplicialOvercategoryOpIso p) (Iso.refl _) p0
+      (by simp only [Iso.refl_hom, Category.comp_id]; exact (simplicialOvercategoryOpIso_projection p).symm)
+      (by dsimp only [x']; simp only [Iso.refl_hom, Category.comp_id, Iso.hom_inv_id_assoc])
+  let eFat : SSet.opFunctor.obj (fatOvercategoryFiber p x) ≅
+      fatUndercategoryFiber (SSet.opFunctor.map p) x' :=
+    opPullbackIso (fatOvercategoryOpIso p) (Iso.refl _) p0
+      (by simp only [Iso.refl_hom, Category.comp_id]; exact (fatOvercategoryOpIso_projection p).symm)
+      (by dsimp only [x']; simp only [Iso.refl_hom, Category.comp_id, Iso.hom_inv_id_assoc])
+  have hSq : SSet.opFunctor.map (fatOvercategoryFiberComparison p x) ≫ eFat.hom =
+      eSimp.hom ≫ fatUndercategoryFiberComparison (SSet.opFunctor.map p) x' := by
+    apply pullback.hom_ext
+    · rw [Category.assoc, opPullbackIso_hom_fst, ← SSet.opFunctor.map_comp_assoc,
+        fatOvercategoryFiberComparison_fst, SSet.opFunctor.map_comp_assoc,
+        fatOvercategoryOpIso_comparison, Category.assoc, fatUndercategoryFiberComparison_fst,
+        opPullbackIso_hom_fst_assoc]
+    · rw [Category.assoc, opPullbackIso_hom_snd, ← SSet.opFunctor.map_comp_assoc,
+        fatOvercategoryFiberComparison_snd, Category.assoc, fatUndercategoryFiberComparison_snd,
+        opPullbackIso_hom_snd]
+  let : (simplicialOvercategoryFiber p x).KanComplex := kanComplex_simplicialOvercategoryFiber p x
+  let : (fatOvercategoryFiber p x).KanComplex := kanComplex_fatOvercategoryFiber p x
+  let : (simplicialUndercategoryFiber (SSet.opFunctor.map p) x').KanComplex :=
+    kanComplex_simplicialUndercategoryFiber (SSet.opFunctor.map p) x'
+  let : (fatUndercategoryFiber (SSet.opFunctor.map p) x').KanComplex :=
+    kanComplex_fatUndercategoryFiber (SSet.opFunctor.map p) x'
+  let : (SSet.opFunctor.obj (simplicialOvercategoryFiber p x)).KanComplex :=
+    LeanFormalizations.Quasicategories.kanComplex_of_iso eSimp.hom
+  let : (SSet.opFunctor.obj (fatOvercategoryFiber p x)).KanComplex :=
+    LeanFormalizations.Quasicategories.kanComplex_of_iso eFat.hom
+  let : (SSet.opFunctor.obj (SSet.opFunctor.obj (simplicialOvercategoryFiber p x))).KanComplex :=
+    LeanFormalizations.Quasicategories.kanComplex_of_iso (opOpIso _).hom
+  let : (SSet.opFunctor.obj (SSet.opFunctor.obj (fatOvercategoryFiber p x))).KanComplex :=
+    LeanFormalizations.Quasicategories.kanComplex_of_iso (opOpIso _).hom
+  have hUnd : LeanFormalizations.Quasicategories.HasSimplicialHomotopyInverse
+      (fatUndercategoryFiberComparison (SSet.opFunctor.map p) x') :=
+    hasSimplicialHomotopyInverse_fatUndercategoryFiberComparison (SSet.opFunctor.map p) x'
+  have hOp : LeanFormalizations.Quasicategories.HasSimplicialHomotopyInverse
+      (SSet.opFunctor.map (fatOvercategoryFiberComparison p x)) :=
+    LeanFormalizations.Quasicategories.hasSimplicialHomotopyInverse_of_iso_square _ _
+      eSimp.inv eFat.inv
+      (by rw [Iso.comp_inv_eq, Category.assoc, hSq, Iso.inv_hom_id_assoc]) hUnd
+  have hOpOp : LeanFormalizations.Quasicategories.HasSimplicialHomotopyInverse
+      (SSet.opFunctor.map (SSet.opFunctor.map (fatOvercategoryFiberComparison p x))) :=
+    LeanFormalizations.Quasicategories.hasSimplicialHomotopyInverse_op hOp
+  exact LeanFormalizations.Quasicategories.hasSimplicialHomotopyInverse_of_iso_square _ _
+    (opOpIso _).hom (opOpIso _).hom (opOpIso_hom_naturality _) hOpOp
+
+end Fibers
 
 end Duality
 

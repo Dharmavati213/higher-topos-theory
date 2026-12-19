@@ -3,6 +3,7 @@ module
 import HigherToposTheory.Chapter1.CategoricalEquivalenceClosure
 import HigherToposTheory.Chapter4.FatOvercategory
 import HigherToposTheory.Chapter4.JoinRealizationEquivalence
+import LeanFormalizations.Quasicategories.CategoricalAnodyneRestriction
 
 /-!
 Examples and negative controls for HTT Corollaries 4.2.1.3 and 4.2.1.4 and Remark 4.2.1.9. Run with
@@ -24,10 +25,13 @@ Book.
   - Positive witness: for the terminal vertex `p = δ⁰ : Δ⁰ ⟶ Δ¹`, `(Δ¹)^{/p}` is a quasicategory,
     `(Δ¹)^{/p} ⟶ Δ¹` is a right fibration, `(Δ¹)_{/p} ⟶ (Δ¹)^{/p}` is a categorical equivalence
     over `Δ¹`, and there is an explicit `0`-simplex of `(Δ¹)^{/p}` projecting to vertex `0` of `Δ¹`.
-  - Orientation negative control: for the initial vertex `p = δ¹ : Δ⁰ ⟶ Δ¹`, there is NO `0`-simplex
-    of `(Δ¹)^{/p}` whose projection to `Δ¹` is vertex `1` (whereas the dual undercategory
-    `(Δ¹)^{p/}` does have a `0`-simplex over vertex `1`), confirming the contravariant/overcategory
-    orientation of `X^{/p}`.
+  - Orientation negative control + undercategory contrast: for the initial vertex
+    `p = δ¹ : Δ⁰ ⟶ Δ¹`, there is NO `0`-simplex of `(Δ¹)^{/p}` whose projection to `Δ¹` is
+    vertex `1`, whereas the dual undercategory `(Δ¹)^{p/}` DOES have an explicit `0`-simplex
+    projecting to vertex `1`.
+  - Dual of Proposition 4.2.1.6, Corollary 4.2.1.7, and post-4.2.1.5 finality: concrete witnesses
+    for the relative right fibration along `∂Δ¹ ⊆ Δ¹`, the Kan fiber homotopy equivalence over
+    vertex `0` of `Δ¹`, and finality transfer along `(Δ¹)_{/1} ⟶ (Δ¹)^{/1}`.
 -/
 
 open CategoryTheory EnrichedCategory Limits MonoidalCategory Opposite SSet HigherToposTheory
@@ -236,6 +240,64 @@ example :
   have hMono : φ.toOrderHom 0 ≤ φ.toOrderHom 1 := φ.toOrderHom.monotone (by decide : (0 : Fin 2) ≤ 1)
   rw [hφ0, hφ1] at hMono
   exact absurd hMono (by decide)
+
+-- Remark 4.2.1.9 (undercategory contrast for `p = δ¹ : Δ⁰ ⟶ Δ¹`, the initial vertex `0`):
+-- in contrast to `(Δ¹)^{/0}` above, the fat undercategory `(Δ¹)^{0/}` DOES have a `0`-simplex
+-- projecting to vertex `1` of `Δ¹`.
+example :
+    ∃ v : (fatUndercategory (stdSimplex.{u}.δ (1 : Fin 2))) _⦋0⦌,
+      (fatUndercategoryProjection (stdSimplex.{u}.δ (1 : Fin 2))).app (op ⦋0⦌) v =
+        stdSimplex.obj₀Equiv.symm 1 := by
+  let p : (Δ[0] : SSet.{u}) ⟶ Δ[1] := stdSimplex.δ (1 : Fin 2)
+  have hStdInl : simplicialJoinInl (Δ[0] : SSet.{u}) Δ[0] ≫ (simplicialJoinStdIso.{u} 0 0).hom =
+      p := by
+    refine (simplicialJoinStdIso_inl.{u} 0 0).trans ?_
+    apply SSet.yonedaEquiv.injective; ext i; fin_cases i; rfl
+  have hStdInr : simplicialJoinInr (Δ[0] : SSet.{u}) Δ[0] ≫ (simplicialJoinStdIso.{u} 0 0).hom =
+      stdSimplex.δ (0 : Fin 2) := by
+    refine (simplicialJoinStdIso_inr.{u} 0 0).trans ?_
+    apply SSet.yonedaEquiv.injective; ext i; fin_cases i; rfl
+  let f : fatJoin (Δ[0] : SSet.{u}) Δ[0] ⟶ Δ[1] :=
+    fatJoinComparison (Δ[0] : SSet.{u}) Δ[0] ≫ (simplicialJoinStdIso.{u} 0 0).hom
+  have hfL : fatJoinInl (Δ[0] : SSet.{u}) Δ[0] ≫ f = p := by
+    dsimp only [f]; rw [← Category.assoc, fatJoinInl_comparison, hStdInl]
+  let v : (fatUndercategory p) _⦋0⦌ := (fatUndercategorySimplexEquiv p ⦋0⦌).symm ⟨f, hfL⟩
+  refine ⟨v, ?_⟩
+  have hProj : SSet.yonedaEquiv.symm v ≫ fatUndercategoryProjection p = stdSimplex.δ (0 : Fin 2) := by
+    rw [fatUndercategoryProjection_homEquiv, fatUndercategoryHomEquiv_stdSimplex,
+      Equiv.apply_symm_apply]
+    dsimp only [v]
+    rw [Equiv.apply_symm_apply]
+    dsimp only [f]
+    rw [← Category.assoc, fatJoinInr_comparison, hStdInr]
+  have hApp := congrArg SSet.yonedaEquiv hProj
+  rw [SSet.yonedaEquiv_comp, Equiv.apply_symm_apply] at hApp
+  refine hApp.trans ?_
+  apply ULift.ext; apply SimplexCategory.Hom.ext; ext i; fin_cases i; rfl
+
+-- Remark 4.2.1.9 (dual of Proposition 4.2.1.6, Corollary 4.2.1.7, and post-4.2.1.5 finality):
+-- for `∂Δ¹ ⊆ Δ¹`, `p = 𝟙 Δ¹`, and `q : Δ¹ ⟶ Δ⁰`, the relative comparison is a right fibration;
+-- for `p = δ⁰ : Δ⁰ ⟶ Δ¹` at vertex `0 = δ¹`, the fibre comparison has a simplicial homotopy
+-- inverse between Kan complexes; and finality transfers across `(Δ¹)_{/1} ⟶ (Δ¹)^{/1}`.
+example :
+    IsRightFibration
+        (fatOvercategoryRelativeComparison (boundary.{u} 1).ι (𝟙 (Δ[1] : SSet.{u}))
+          (terminal.from (Δ[1] : SSet.{u}))) ∧
+      (fatOvercategoryFiber (stdSimplex.{u}.δ (0 : Fin 2)) (stdSimplex.{u}.δ (1 : Fin 2))).KanComplex ∧
+      LeanFormalizations.Quasicategories.HasSimplicialHomotopyInverse
+        (fatOvercategoryFiberComparison (stdSimplex.{u}.δ (0 : Fin 2))
+          (stdSimplex.{u}.δ (1 : Fin 2))) ∧
+      ((∃ c : (simplicialOvercategory (stdSimplex.{u}.δ (0 : Fin 2))) _⦋0⦌,
+          SimplicialMap.IsHFinal c) ↔
+        ∃ v : (fatOvercategory (stdSimplex.{u}.δ (0 : Fin 2))) _⦋0⦌,
+          SimplicialMap.IsHFinal v) :=
+  ⟨isRightFibration_fatOvercategoryRelativeComparison (boundary.{u} 1).ι (𝟙 (Δ[1] : SSet.{u}))
+      (terminal.from (Δ[1] : SSet.{u}))
+      ((SSet.quasicategory_iff_categoricalFibrations_terminal_from (Δ[1] : SSet.{u})).1 inferInstance),
+    kanComplex_fatOvercategoryFiber (stdSimplex.{u}.δ (0 : Fin 2)) (stdSimplex.{u}.δ (1 : Fin 2)),
+    hasSimplicialHomotopyInverse_fatOvercategoryFiberComparison
+      (stdSimplex.{u}.δ (0 : Fin 2)) (stdSimplex.{u}.δ (1 : Fin 2)),
+    exists_isHFinal_simplicialOvercategory_iff (stdSimplex.{u}.δ (0 : Fin 2))⟩
 
 end
 
