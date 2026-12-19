@@ -14,6 +14,7 @@ public import HigherToposTheory.Chapter1.CompactlyGeneratedProducts
 public import HigherToposTheory.Chapter1.TopologicalCategories
 public import HigherToposTheory.Chapter1.TopologicalHomotopyCategory
 public import HigherToposTheory.Chapter1.TopologicalMorphismEquivalences
+public import HigherToposTheory.Chapter1.DiscreteTopologicalCategory
 public import HigherToposTheory.Chapter1.KanComplexes
 public import HigherToposTheory.Chapter1.SingularKanComplex
 public import HigherToposTheory.Chapter1.NerveHornFillers
