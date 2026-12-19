@@ -154,6 +154,7 @@ public import HigherToposTheory.Chapter2.UndercategoryLeftFibration
 public import HigherToposTheory.Chapter2.UndercategoryFibers
 public import HigherToposTheory.Chapter2.UndercategoryFiberPushouts
 public import HigherToposTheory.Chapter2.InfinityColimits
+public import HigherToposTheory.Chapter5.CompactOpenObjects
 public import HigherToposTheory.Chapter2.InitialSectionEvaluation
 public import HigherToposTheory.Chapter2.SliceEquivalences
 public import HigherToposTheory.Chapter2.SliceCategoricalEquivalences

@@ -732,7 +732,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 5.3.3.3,Proposition,5.3.3,412,394,planned,,
 5.3.4.1,Example,5.3.4,413,395,planned,,
 5.3.4.2,Example,5.3.4,413,395,planned,,
-5.3.4.3,Example,5.3.4,414,396,planned,,
+5.3.4.3,Example,5.3.4,414,396,planned,HigherToposTheory.isCardinalPresentable_aleph0_iff_isCompactElement | HigherToposTheory.isCardinalPresentable_aleph0_opens_iff_isCompact,The ordinary category of opens is checked. Preservation of small filtered ordinary colimits by the covariant hom functor is equivalent to topological compactness. Examples check a proper compact open and a hom functor that fails to preserve an actual filtered colimit. The comparison with the space-valued corepresentable on the Book nerve and arbitrary filtered simplicial diagrams remains open.
 5.3.4.4,Remark,5.3.4,414,396,planned,,
 5.3.4.5,Definition,5.3.4,414,396,planned,,
 5.3.4.6,Notation,5.3.4,414,396,planned,,
