@@ -654,6 +654,14 @@ def simplicialSubposetColimitComparison {I : Type u} [PartialOrder I]
     colimit (U.mono_coe.functor ⋙ F) ⟶ c.pt :=
   colimit.desc _ (c.whisker U.mono_coe.functor)
 
+/-- A leg of a subposet comparison is the corresponding leg of the original cocone. -/
+@[reassoc]
+theorem simplicialSubposetColimitComparison_ι {I : Type u} [PartialOrder I]
+    {F : I ⥤ SSet.{u}} (c : Cocone F) {U : Set I} (a : U) :
+    colimit.ι (U.mono_coe.functor ⋙ F) a ≫ simplicialSubposetColimitComparison c U =
+      c.ι.app a.1 :=
+  colimit.ι_desc _ _
+
 /-- **HTT Lemma 5.4.3.1.** Each `τ`-small subset of a `τ`-filtered poset
 of essentially `κ`-small Kan complexes lies in a filtered `τ`-small subset
 whose canonical comparison to the given colimit is a homotopy equivalence.
