@@ -84,6 +84,7 @@ public import HigherToposTheory.Chapter1.RealizationProductProbes
 public import HigherToposTheory.Chapter1.RealizedRelativePathLifting
 public import HigherToposTheory.Chapter1.RealizedHomotopyExtension
 public import HigherToposTheory.Chapter1.SphereExtendsToBall
+public import HigherToposTheory.Chapter1.DiskHomotopyExtension
 public import HigherToposTheory.Chapter1.RealizedLiftingTests
 public import HigherToposTheory.Chapter1.MappingPathFactorization
 public import HigherToposTheory.Chapter1.RealizedKanComparison
