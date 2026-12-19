@@ -1032,7 +1032,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 6.1.2.14,Definition,6.1.2,561,543,planned,,
 6.1.2.15,Remark,6.1.2,561,543,planned,,
 6.1.3.1,Definition,6.1.3,562,544,proved,HigherToposTheory.IsCartesianTransformation | HigherToposTheory.isCartesianTransformation_iff_cartesianEdges,The actual square on every edge of the transformation is a pullback. Equivalently each edge maps to a Cartesian edge for arrow target evaluation.
-6.1.3.2,Lemma,6.1.3,562,544,proved,HigherToposTheory.rightConeRadialEdge | HigherToposTheory.isCartesianTransformation_rightCone_iff,The pullback tests on all base vertices joined to the apex detect Cartesian transformations of diagrams on the actual right cone. The proof folds the doubled cone point and applies Cartesian triangle cancellation to the given edge.
+6.1.3.2,Lemma,6.1.3,562,544,proved,HigherToposTheory.fatConeRadialEdge | HigherToposTheory.fatCone_cartesianEdges_of_radial | HigherToposTheory.isCartesianTransformation_fatRightCone_iff | HigherToposTheory.isCartesianTransformation_fatRightCone_iff_restrictions,The actual fat-join restrictions to singleton cones detect the pullback squares on every edge. The two triangles of the fat cylinder relate the vertical edges to the diagonal and the base edge.
 6.1.3.3,Lemma,6.1.3,563,545,planned,,
 6.1.3.4,Notation,6.1.3,564,546,planned,,
 6.1.3.5,Lemma,6.1.3,564,546,planned,,
