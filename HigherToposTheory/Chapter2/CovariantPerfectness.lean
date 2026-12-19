@@ -4,6 +4,7 @@ public import HigherToposTheory.Chapter1.AccessibleSubcategories
 public import HigherToposTheory.Chapter1.PerfectIsomorphisms
 public import HigherToposTheory.Chapter2.CovariantModelStructure
 
+import HigherToposTheory.Chapter1.AccessibleGeometricEquivalences
 import HigherToposTheory.Chapter2.CovariantGeometricEquivalence
 import HigherToposTheory.Chapter4.CategoricalEquivalenceConverse
 
@@ -15,6 +16,10 @@ import LeanFormalizations.Quasicategories.SimplicialJoinPushouts
 import Mathlib.AlgebraicTopology.SimplicialSet.Presentable
 import Mathlib.CategoryTheory.Limits.Connected
 import Mathlib.CategoryTheory.Limits.Constructions.Over.Basic
+import Mathlib.CategoryTheory.Presentable.Comma
+import Mathlib.CategoryTheory.Presentable.IsDiscrete
+import Mathlib.CategoryTheory.Presentable.Presheaf
+import Mathlib.CategoryTheory.Presentable.Type
 
 /-!
 # Covariant equivalences and perfectness
@@ -28,8 +33,9 @@ specifies a single map from the base.
 For filtered-colimit stability of the equivalences, attach all left horns over
 the fixed base to obtain a filtered-colimit-preserving left fibration replacement.
 The printed covariant equivalences between left fibrations are detected by the
-geometric weak equivalences on actual vertex fibers. Thus perfectness reduces to
-accessibility of the full subcategory of covariant-equivalence arrows.
+geometric weak equivalences on actual vertex fibers. Accessibility of the
+resulting small family of tests supplies the small generating family required
+for perfectness.
 -/
 
 public section
@@ -318,11 +324,10 @@ theorem covariantHEquivalences_of_isColimit_of_filtered {S : SSet.{u}}
           (leftFibrations_leftFibrationReplacement (D.obj j).right)).1
           ((covariantHEquivalences_iff_leftFibrationReplacement _).1 (h j)) v))
 
-/-- In the Book's precise model of the printed covariant equivalences, the
-remaining perfectness criterion is accessibility of their full subcategory
-in the arrow category. Both directions use the very same small generating
-family, reindexing the accessibility presentations by directed posets when
-necessary. -/
+/-- Perfectness of the printed covariant equivalences is equivalent to
+accessibility of their full subcategory in the arrow category. The same small
+generating family works in both directions, using directed-poset reindexing
+for the accessibility presentations. -/
 theorem isPerfectMorphismClass_covariantHEquivalences_iff_accessible (S : SSet.{u}) :
     IsPerfectMorphismClass.{u} (covariantHEquivalences S) ↔
       IsAccessibleSubcategory.{u} (fun A : Arrow (Over S) ↦ covariantHEquivalences S A.hom) := by
@@ -350,6 +355,48 @@ theorem isPerfectMorphismClass_covariantHEquivalences_iff_accessible (S : SSet.{
       obtain ⟨J, hJ, hFiltered, hA⟩ := hGen A hA
       let : PartialOrder J := hJ
       exact ⟨J, hJ, isFiltered_of_isCardinalFiltered J κ, hA⟩
+
+attribute [local instance] Cardinal.fact_isRegular_aleph0
+
+/-- The full subcategory of printed covariant equivalences in the actual
+arrow category of the slice is accessible. -/
+theorem isAccessibleSubcategory_covariantHEquivalences (S : SSet.{u}) :
+    IsAccessibleSubcategory.{u} (fun A : Arrow (Over S) ↦ covariantHEquivalences S A.hom) := by
+  let : IsCardinalAccessibleCategory (Over S) Cardinal.aleph0.{u} :=
+    Comma.isCardinalAccessibleCategory (𝟭 SSet.{u}) (Functor.fromPUnit S) Cardinal.aleph0.{u}
+  let R := leftFibrationReplacement S
+  let V := (Δ[0] : SSet.{u}) ⟶ S
+  let P (v : V) := R ⋙ Over.pullback v ⋙ Over.forget _
+  let T (v : V) := (P v).mapArrow
+  let (v : V) : PreservesFilteredColimitsOfSize.{u, u} (T v) :=
+    { preserves_filtered_colimits := fun J _ _ ↦ by
+        let : PreservesColimitsOfShape J R :=
+          preservesColimitsOfShape_terminalCellReplacement (leftHornOver (S := S))
+        let : (Over.pullback v).IsLeftAdjoint :=
+          LeanFormalizations.Quasicategories.simplicialSlicePullback_isLeftAdjoint v
+        let : PreservesColimitsOfShape J (P v) := by
+          dsimp only [P]
+          infer_instance
+        refine ⟨fun {_} ↦ ⟨fun {_} h ↦ ⟨Comma.fstSndJointlyReflectColimit ?_ ?_⟩⟩⟩
+        · exact isColimitOfPreserves (Arrow.leftFunc ⋙ P v) h
+        · exact isColimitOfPreserves (Arrow.rightFunc ⋙ P v) h }
+  have hTest : (fun A : Arrow (Over S) ↦ covariantHEquivalences S A.hom) =
+      (fun A : Arrow (Over S) ↦ ∀ v : V, simplicialGeometricWeakEquivalences ((T v).obj A).hom) := by
+    funext A
+    apply propext
+    exact (covariantHEquivalences_iff_leftFibrationReplacement A.hom).trans
+      (covariantHEquivalences_iff_geometric_vertexFibres _
+        (leftFibrations_leftFibrationReplacement A.left)
+        (leftFibrations_leftFibrationReplacement A.right))
+  rw [hTest]
+  exact isAccessibleSubcategory_of_geometricWeakEquivalenceTests T
+
+/-- The printed covariant equivalences form a perfect morphism class over
+every simplicial base, as required in HTT Proposition 2.1.4.7(1). -/
+theorem isPerfectMorphismClass_covariantHEquivalences (S : SSet.{u}) :
+    IsPerfectMorphismClass.{u} (covariantHEquivalences S) :=
+  (isPerfectMorphismClass_covariantHEquivalences_iff_accessible S).2
+    (isAccessibleSubcategory_covariantHEquivalences S)
 
 end
 

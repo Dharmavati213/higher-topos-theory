@@ -67,6 +67,16 @@ example : covariantHEquivalences base (colimit diagram).hom := by
       exact (SSet.categoricalEquivalences.inverseImage _).id_mem _
   | succ _ => exact collapseCovariant
 
+-- The small generator in perfectness presents this actual nonmonic slice
+-- arrow by a directed diagram of covariant equivalences.
+example : ∃ (Q : ObjectProperty (Arrow (Over base))) (_ : ObjectProperty.Small.{0} Q)
+    (J : Type) (_ : PartialOrder J) (_ : IsFiltered J),
+    (∀ A, Q A → covariantHEquivalences base A.hom) ∧
+      Q.colimitsOfShape J (Arrow.mk collapse) := by
+  obtain ⟨Q, hQ, hW, hGen⟩ := (isPerfectMorphismClass_covariantHEquivalences base).smallGenerator
+  obtain ⟨J, hJ, hFiltered, hPresent⟩ := hGen (Arrow.mk collapse) collapseCovariant
+  exact ⟨Q, hQ, J, hJ, hFiltered, hW, hPresent⟩
+
 end
 
 end CovariantPerfectnessExamples
