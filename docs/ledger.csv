@@ -513,7 +513,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 4.3.2.7,Lemma,4.3.2,292,274,planned,,
 4.3.2.8,Proposition,4.3.2,295,277,planned,,
 4.3.2.9,Proposition,4.3.2,295,277,planned,,
-4.3.2.10,Lemma,4.3.2,296,278,planned,,
+4.3.2.10,Lemma,4.3.2,296,278,proved,HigherToposTheory.hasLift_productBoundary_of_isRelativeInitialVertex | HigherToposTheory.isRelativeInitialVertex_iff_boundary | HigherToposTheory.productBoundary_isPushout,"The actual product boundary is the pushout of its two boundary products. Every missing simplex has positive dimension and begins at the original (0,0) vertex. Relative initiality of that vertex supplies the requisite boundary lifts over the prescribed base."
 4.3.2.11,Lemma,4.3.2,296,278,planned,,
 4.3.2.12,Lemma,4.3.2,297,279,planned,,
 4.3.2.13,Lemma,4.3.2,300,282,planned,,
