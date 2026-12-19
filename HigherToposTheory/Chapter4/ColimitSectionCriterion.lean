@@ -255,6 +255,18 @@ private theorem coneFiberToFatPointSections_inverse [C.Quasicategory] (b : B ⟶
   rw [coneFiberToFatPointSections, classOf_comp (Y := Q)]
   infer_instance
 
+/-- Postcomposition over the base commutes with the actual restriction
+of section families along a change of diagram. -/
+theorem sectionSpaceRestriction_postcompose {P Q : Over C} (f : P ⟶ Q) (b : B ⟶ C) (i : A ⟶ B) :
+    sectionSpaceRestriction i P.hom b ≫ sectionSpacePostcompose P.hom Q.hom f.left f.w (i ≫ b) =
+      sectionSpacePostcompose P.hom Q.hom f.left f.w b ≫ sectionSpaceRestriction i Q.hom b := by
+  let T := sectionSpace P.hom b
+  apply (sectionSpaceHomEquiv Q.hom (i ≫ b) T).injective
+  apply Subtype.ext
+  rw [sectionSpaceHomEquiv_comp_postcompose, ← Category.id_comp (sectionSpaceRestriction i P.hom b),
+    sectionSpaceHomEquiv_comp_restriction, ← Category.id_comp (sectionSpacePostcompose P.hom Q.hom f.left f.w b),
+    sectionSpaceHomEquiv_comp_restriction, sectionSpaceHomEquiv_comp_postcompose, Category.assoc]
+
 /-- A section equivalence over a base preserves and reflects equivalences
 of section restriction along any change of diagram. -/
 theorem sectionSpaceRestriction_equivalence_iff_of_sectionEquivalence {P Q : Over C}
@@ -269,12 +281,7 @@ theorem sectionSpaceRestriction_equivalence_iff_of_sectionEquivalence {P Q : Ove
   let : (sectionSpace Q.hom (i ≫ b)).KanComplex := hQ'
   apply homotopyInverse_iff_of_square (v := sectionSpacePostcompose P.hom Q.hom f.left f.w b)
     (w := sectionSpacePostcompose P.hom Q.hom f.left f.w (i ≫ b)) _ h h'
-  let T := sectionSpace P.hom b
-  apply (sectionSpaceHomEquiv Q.hom (i ≫ b) T).injective
-  apply Subtype.ext
-  rw [sectionSpaceHomEquiv_comp_postcompose, ← Category.id_comp (sectionSpaceRestriction i P.hom b),
-    sectionSpaceHomEquiv_comp_restriction, ← Category.id_comp (sectionSpacePostcompose P.hom Q.hom f.left f.w b),
-    sectionSpaceHomEquiv_comp_restriction, sectionSpaceHomEquiv_comp_postcompose, Category.assoc]
+  exact sectionSpaceRestriction_postcompose f b i
 
 private theorem pointOvercategoryComparison_sectionEquivalence [C.Quasicategory] (y : C _⦋0⦌) :
     RightFibrationSectionEquivalence

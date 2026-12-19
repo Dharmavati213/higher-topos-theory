@@ -27,7 +27,7 @@ namespace HigherToposTheory
 
 /-- A finite chain of printed covariant equivalences, in either direction,
 between left fibrations over one base. -/
-def LeftFibrationCovariantZigzag {S : SSet.{u}} (P Q : Over S) : Prop :=
+@[expose] def LeftFibrationCovariantZigzag {S : SSet.{u}} (P Q : Over S) : Prop :=
   Relation.EqvGen (fun A B : Over S ↦ leftFibrations A.hom ∧ leftFibrations B.hom ∧
     ∃ f : A ⟶ B, covariantHEquivalences S f) P Q
 
