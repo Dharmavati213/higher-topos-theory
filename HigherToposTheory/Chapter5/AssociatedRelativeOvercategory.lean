@@ -1032,6 +1032,15 @@ def coherentSliceRestriction {K C : SSet.{u}}
   fatOvercategoryChange (coherentDiagram κ) (𝟙 K) (evalAtVertex v C)
     (by rw [Category.id_comp]; exact (curry_evaluation κ v).trans h)
 
+/-- Restriction evaluates the map represented by each coherent cone at the given endpoint. -/
+theorem coherentSliceRestriction_homEquiv {K T C : SSet.{u}}
+    (κ : K ⊗ (coherentIso : SSet.{u}) ⟶ C) (v : (coherentIso : SSet.{u}) _⦋0⦌)
+    {d : K ⟶ C} (h : lift (𝟙 K) (SSet.const v) ≫ κ = d)
+    (x : T ⟶ fatOvercategory (coherentDiagram κ)) :
+    (fatOvercategoryHomEquiv d T (x ≫ coherentSliceRestriction κ v h)).val =
+      (fatOvercategoryHomEquiv (coherentDiagram κ) T x).val ≫ evalAtVertex v C := by
+  rw [coherentSliceRestriction, fatOvercategoryHomEquiv_change, fatJoin.map_id, Category.id_comp]
+
 private theorem coherentSliceRestriction_rlp {K C : SSet.{u}} [C.Quasicategory]
     (κ : K ⊗ J ⟶ C) (v : J.{u} _⦋0⦌) {d : K ⟶ C}
     (h : coherentFace K v ≫ κ = d) :
@@ -1055,8 +1064,7 @@ private theorem coherentSliceRestriction_value {K T C : SSet.{u}}
     (fatOvercategoryHomEquiv d T (cone ≫ coherentSliceRestriction κ v h)).val =
       coherentFace (fatJoin T K) v ≫ P := by
   dsimp only
-  rw [coherentSliceRestriction, fatOvercategoryHomEquiv_change, Equiv.apply_symm_apply,
-    fatJoin.map_id, Category.id_comp]
+  rw [coherentSliceRestriction_homEquiv, Equiv.apply_symm_apply]
   exact curry_evaluation P v
 
 /-- The associated functor on the actual endpoint overcategories, with its coherent comparison
