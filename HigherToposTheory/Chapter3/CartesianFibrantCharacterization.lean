@@ -68,9 +68,8 @@ theorem isCartesianFibrant_natural {Z : SSet.{u}} (p : Z ⟶ S) (hp : IsCartesia
   let E := MarkedSSetOver.mk (natural p hp) p
   have hE : markedAnodyne.rlp E.hom := rlp_markedAnodyne_naturalHom hp
   let q := sharpMapOverPrecomp i E
-  have hq : q = markedCoreMap (markedMapOverPrecomp i E) := by
-    apply (cancel_mono (sharpMapOver A E).ι).1
-    exact (sharpMapOverPrecomp_ι i E).trans (markedCoreMap_ι _).symm
+  have hq : q = markedCoreMap (markedMapOverPrecomp i E) :=
+    sharpMapOverPrecomp_eq_markedCoreMap i E
   have hRight : rightFibrations q := hq.symm ▸
     rightFibrations_markedCoreMap (rlp_markedAnodyne_markedMapOverPrecomp i hi hE)
   have hEquiv : HasSimplicialHomotopyInverse q :=
