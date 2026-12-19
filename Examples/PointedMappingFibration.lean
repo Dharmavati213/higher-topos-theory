@@ -1,6 +1,7 @@
 module
 
 import HigherToposTheory.Chapter4.ColimitSpaceTotalHomotopyType
+import HigherToposTheory.Chapter4.SpacesColimitExistence
 import LeanFormalizations.Quasicategories.CoherentCylinder
 import LeanFormalizations.Quasicategories.KanAndOneSidedFibrations
 import all Examples.StrictFilteredRightCones
@@ -101,6 +102,12 @@ example : toKanHomotopyCategory.obj (liftedColimitApex coneNerve) ≅
   let f : Over.mk (fst _ SSet.coherentIso ≫ p) ⟶ Over.mk p := Over.homMk (fst _ _) rfl
   exact classifiedColimitApexTotalIso coneNerve coneNerve_isColimit f
     (covariantHEquivalences_of_rlp_monomorphisms f (coherentIso.rlp_cylinder_fst _))
+
+-- The construction extends the actual nonconstant diagram that collapses
+-- two points in its first transition.
+example : ∃ q : simplicialRightCone K ⟶ spaces.{0},
+    i ≫ q = strictKanDiagramNerve stages stages_kan ∧ IsColimitDiagram q :=
+  exists_colimitDiagram_spaces (strictKanDiagramNerve stages stages_kan)
 
 private abbrev emptyConeNerve := strictKanCoconeNerve emptyToPoint
   (fun _ ↦ kanComplex_const Empty) (kanComplex_const PUnit)

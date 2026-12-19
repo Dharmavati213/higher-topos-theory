@@ -30,4 +30,6 @@ example : List Lean.Name :=
     ``geometric_pointedBaseInclusion_iff_cofinal_restriction,
     ``classifiedLeftFibrationColimitConditions_tfae_of_small_cofinal,
     ``nonempty_classifiedColimitApexTotalIso_of_small_cofinal,
-    ``classifiedApexTotalIso_of_geometric_naturality]
+    ``classifiedApexTotalIso_of_geometric_naturality,
+    ``exists_colimitDiagram_spaces_of_geometric_fibreMap,
+    ``exists_colimitDiagram_spaces]
