@@ -333,6 +333,7 @@ public import HigherToposTheory.Chapter3.RelativeNerveMixedHoms
 public import HigherToposTheory.Chapter3.RelativeNerveUnstraightening
 public import HigherToposTheory.Chapter3.RelativeNerveFiberEquivalence
 public import HigherToposTheory.Chapter3.RelativeNerveIndexRestriction
+public import HigherToposTheory.Chapter3.CoherentUnstraighteningPullback
 public import HigherToposTheory.Chapter3.MarkedCartesianRecognition
 public import HigherToposTheory.Chapter3.CountableKanGenerators
 public import HigherToposTheory.Chapter3.MarkedMappingOverPoint
@@ -470,6 +471,7 @@ public import HigherToposTheory.Chapter4.GrothendieckSimplices
 public import HigherToposTheory.Chapter4.FilteredDiagramSimplices
 public import HigherToposTheory.Chapter4.RelativeNerveComparison
 public import HigherToposTheory.Chapter4.StrictFilteredRightCones
+public import HigherToposTheory.Chapter4.CoherentFilteredRightCones
 public import HigherToposTheory.Chapter4.FilteredGeometricColimits
 public import HigherToposTheory.Chapter4.RightMappingLeftColumn
 public import HigherToposTheory.Chapter4.RightMappingComparisonSquare
