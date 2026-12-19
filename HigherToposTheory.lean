@@ -472,6 +472,7 @@ public import HigherToposTheory.Chapter4.CofinalUndercategoryEquivalence
 public import HigherToposTheory.Chapter5.FilteredHFinal
 public import HigherToposTheory.Chapter5.CompatibleKanFibrationReplacement
 public import HigherToposTheory.Chapter5.ConeCylinderComparison
+public import HigherToposTheory.Chapter5.NonsingularRealizationComparison
 public import HigherToposTheory.Chapter4.InfinityColimitComparison
 public import HigherToposTheory.Chapter4.RelativeColimits
 public import HigherToposTheory.Chapter5.RightExactHInitial
