@@ -79,7 +79,8 @@ private theorem not_isCocartesianFibration_vertexZero :
         rw [he, Category.comp_id]
     _ = stdSimplex.δ 1 := by rw [← Category.assoc, h₀, Category.id_comp]
 
-/-- Condition (2) fails for the Cartesian fibration `{0} ⊆ Δ¹`. -/
+/-- The printed-proof form of condition (2) fails for the Cartesian fibration `{0} ⊆ Δ¹`: some
+edge correspondence underlies no adjunction. -/
 example : ∃ f : (Δ[1] : SSet.{u}) ⟶ Δ[1],
     ¬ ∃ M : QuasicategoryAdjunction _ _,
       M.toIntervalCorrespondence = IntervalCorrespondence.ofEdge vertexZero f :=
