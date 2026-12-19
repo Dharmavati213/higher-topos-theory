@@ -1,6 +1,7 @@
 module
 
 import HigherToposTheory.Chapter5.QuasicategoryAdjunction
+import HigherToposTheory.Chapter5.AdjunctionUnitCriterion
 import HigherToposTheory.Chapter2.LocallyCartesianFibrations
 import LeanFormalizations.Quasicategories.CartesianFibrationAmbientChange
 import LeanFormalizations.Quasicategories.CategoricalEquivalences
@@ -105,7 +106,7 @@ private theorem productPullback :
 /-- The walking arrow has its identity adjunction through a product with
 nonterminal endpoint fibers. Each component uses the same forward interval
 edge with its chosen vertex in the other factor. -/
-example : IsQuasicategoryLeftAdjoint (𝟙 Interval) (𝟙 Interval) := by
+private theorem intervalIdentityAdjunction : IsQuasicategoryLeftAdjoint (𝟙 Interval) (𝟙 Interval) := by
   let e := stdSimplex.isoNerve.{2} 1
   let : InnerFibration e.hom := (innerFibration_iff _).2 (innerFibrations.of_isIso _)
   let : Interval.Quasicategory := quasicategory_of_innerFibration e.hom
@@ -149,6 +150,19 @@ example : IsQuasicategoryLeftAdjoint (𝟙 Interval) (𝟙 Interval) := by
            targetQuasicategory := inferInstance
            cartesian := hProjection
            cocartesian := productCorrespondence.isCocartesianFibration_of_associatedLeft hLeft }, hLeft, hRight⟩
+
+/-- The identity adjunction on the walking arrow produces a unit that acts
+invertibly on the mapping space from its initial to its final vertex. -/
+example :
+    letI : InnerFibration (𝟙 Interval) := (isCartesianFibration_of_isIso (𝟙 Interval)).innerFibration
+    letI : Interval.Quasicategory := quasicategory_of_innerFibration (𝟙 Interval)
+    ∃ η : AdjunctionUnitTransformation (𝟙 Interval) (𝟙 Interval),
+      IsIso (LeanFormalizations.Quasicategories.toKanHomotopyCategory.map
+        (η.mappingSpaceComparison (stdSimplex.obj₀Equiv.symm 0) (stdSimplex.obj₀Equiv.symm 1))) := by
+  let : InnerFibration (𝟙 Interval) := (isCartesianFibration_of_isIso (𝟙 Interval)).innerFibration
+  let : Interval.Quasicategory := quasicategory_of_innerFibration (𝟙 Interval)
+  obtain ⟨η, hη⟩ := (isQuasicategoryLeftAdjoint_iff_exists_unitTransformation _ _).1 intervalIdentityAdjunction
+  exact ⟨η, hη _ _⟩
 
 end
 

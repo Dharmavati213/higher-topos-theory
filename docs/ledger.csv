@@ -629,7 +629,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 5.2.2.5,Corollary,5.2.2,359,341,planned,,
 5.2.2.6,Proposition,5.2.2,360,342,planned,,
 5.2.2.7,Definition,5.2.2,360,342,planned,,
-5.2.2.8,Proposition,5.2.2,361,343,planned,,
+5.2.2.8,Proposition,5.2.2,361,343,proved,HigherToposTheory.isQuasicategoryLeftAdjoint_iff_exists_unitTransformation,For the given pair of functors an adjunction exists exactly when there is a natural transformation whose actual right-functor and unit-component comparisons are isomorphisms in the homotopy category of spaces. Both implications use the same strict Cartesian correspondence of the right functor.
 5.2.2.9,Proposition,5.2.2,362,344,planned,,
 5.2.2.10,Lemma,5.2.2,362,344,proved,HigherToposTheory.isPCartesianEdge_iff_isIso_cartesianCorrespondencePostcompose,The strict interval fiber criterion agrees with composition by the given edge in the geometric enrichment.
 5.2.2.11,Lemma,5.2.2,362,344,planned,,
