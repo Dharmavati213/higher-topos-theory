@@ -372,7 +372,6 @@ public import HigherToposTheory.Chapter3.CovariantMappingSimplexApproximation
 public import HigherToposTheory.Chapter3.CovariantMappingSimplexComparisons
 public import HigherToposTheory.Chapter3.CovariantMappingSimplexMixedHoms
 public import HigherToposTheory.Chapter3.EnrichedHomWordComparison
-public import HigherToposTheory.Chapter3.CartesianMappingSimplexOpposite
 public import HigherToposTheory.Chapter3.MarkedMappingPushouts
 public import HigherToposTheory.Chapter3.FinalVertexMarkedPrism
 public import HigherToposTheory.Chapter3.MarkedInternalHom
@@ -518,6 +517,8 @@ public import HigherToposTheory.Chapter2.CartesianBaseChangePreservation
 public import HigherToposTheory.Chapter2.CartesianFiberwiseEquivalence
 public import HigherToposTheory.Chapter4.CartesianPrismExtension
 public import HigherToposTheory.Chapter3.CartesianInverseTargetEdge
+public import HigherToposTheory.Chapter3.CartesianMappingSimplexComparison
+public import HigherToposTheory.Chapter3.CartesianMappingSimplexOpposite
 public import HigherToposTheory.Chapter5.SmallFilteredPosets
 public import HigherToposTheory.Chapter5.Filtered
 public import HigherToposTheory.Chapter5.FilteredTopologicalCategories
