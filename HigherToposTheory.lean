@@ -131,6 +131,7 @@ public import HigherToposTheory.Chapter2.SectionHomotopies
 public import HigherToposTheory.Chapter2.LeftAnodyneProducts
 public import HigherToposTheory.Chapter2.OrdinaryAnodyneProducts
 public import HigherToposTheory.Chapter2.InnerFibrationsJoyal
+public import HigherToposTheory.Chapter5.SmallQuasicategoryExhaustion
 public import HigherToposTheory.Chapter2.SimplicialJoinPushouts
 public import HigherToposTheory.Chapter2.SimplicialCylinderAttachment
 public import HigherToposTheory.Chapter2.StandardHornBoundaryJoin
@@ -304,7 +305,6 @@ public import HigherToposTheory.Chapter4.RightAnodyneJoins
 public import HigherToposTheory.Chapter5.FilteredContractible
 public import HigherToposTheory.Chapter5.FilteredInitialFiber
 public import HigherToposTheory.Chapter5.DiagonalCofinal
-public import HigherToposTheory.Chapter5.SmallQuasicategoryExhaustion
 public import HigherToposTheory.Chapter4.IntervalMappingSpaces
 public import HigherToposTheory.Chapter4.IntervalNecklaceReplacement
 public import HigherToposTheory.Chapter4.CategoricalIntervals
