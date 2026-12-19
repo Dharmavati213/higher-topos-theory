@@ -4,6 +4,7 @@ import HigherToposTheory.Chapter1.CategoricalEquivalenceClosure
 import HigherToposTheory.Chapter2.Bifibrations
 import HigherToposTheory.Chapter2.MinimalInnerFibrations
 import HigherToposTheory.Chapter3.CartesianCocartesianKanBase
+import LeanFormalizations.Quasicategories.EquivalenceCoreUniversalProperty
 
 open CategoryTheory CartesianMonoidalCategory HomotopicalAlgebra MonoidalCategory
   MorphismProperty Opposite SSet
@@ -56,6 +57,17 @@ private theorem fiberEdge_not_equivalence : ¬ Nonempty (Edge.mk' (yonedaEquiv f
     rw [Edge.map_edge, Edge.mk'_edge, ← yonedaEquiv_comp, fiberEdge, lift_fst])⟩
   have : IsIso (HomotopyCategory.homMk e) := (isIso_homMk_iff_nonempty_invStruct e).2 hinv
   exact absurd (le_of_hom_homotopyCategory_stdSimplex (inv (HomotopyCategory.homMk e))) (by decide)
+
+-- The three fibration conditions hold even though the total simplicial set is not Kan.
+example : categoricalFibrations projection ∧ IsCartesianFibration projection ∧
+    IsCocartesianFibration projection ∧ ¬ (I ⊗ J).KanComplex := by
+  have hCat := projection_cartesian.categoricalFibrations
+  refine ⟨hCat, isCartesianFibration_iff_categoricalFibrations_of_kanComplex.2 hCat,
+    isCocartesianFibration_iff_categoricalFibrations_of_kanComplex.2 hCat, ?_⟩
+  intro hKan
+  let : (I ⊗ J).KanComplex := hKan
+  exact fiberEdge_not_equivalence (edge_mem_equivalenceCore_iff.1
+    (range_le_equivalenceCore_of_kanComplex (𝟙 (I ⊗ J)) (op ⦋1⦌) ⟨yonedaEquiv fiberEdge, rfl⟩))
 
 -- The projection to the walking isomorphism is a coCartesian fibration.
 -- The edge above its nondegenerate base edge is in the natural marking.

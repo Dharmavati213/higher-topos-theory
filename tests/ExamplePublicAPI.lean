@@ -6,6 +6,13 @@ import HigherToposTheory
 
 open CategoryTheory HigherToposTheory SSet
 
+-- ClassicalCWSkeleta
+example : List Lean.Name := [
+  ``classicalCWSkeletonDiagram,
+  ``classicalCWSkeletonCocone,
+  ``classicalCW_isClosed_iff_skeleton,
+  ``classicalCWSkeletonIsColimit]
+
 -- LeftMappingSpaceFullFaithfulness
 example : List Lean.Name := [
   ``leftMappingSpacePostcomp_eq_leftMappingSpaceMap,
@@ -24,6 +31,13 @@ example : List Lean.Name := [
   ``IsCartesianFibration.innerFibration,
   ``isCartesianFibration_tfae]
 
+-- ClassicalCWAttachments
+example : List Lean.Name := [
+  ``classicalCWDiskChart_image_sphere,
+  ``classicalCWAttachment_isPushout,
+  ``classicalCWAttachCells,
+  ``classicalCWAttachCells_cell_apply]
+
 -- CartesianPrismExtension
 example : List Lean.Name := [
   ``HigherToposTheory.exists_lift_lastHornBoundaryPrism,
@@ -34,11 +48,21 @@ example : List Lean.Name := [
   ``HigherToposTheory.MarkedSSet.markedAnodyne_lastHornPrismMarked,
   ``HigherToposTheory.LastHornPrism.innerStage_eq_collapseHorn]
 
+-- RealizationHausdorff
+example : Lean.Name := ``t2Space_realization
+
 -- CategoricalEquivalenceClosure
 example : List Lean.Name := [
   ``HigherToposTheory.le_of_hom_homotopyCategory_stdSimplex,
   ``HigherToposTheory.SimplicialMap.not_isCategoricalEquivalence_stdSimplex_δ_one,
   ``HigherToposTheory.SimplicialMap.not_isCategoricalEquivalence_stdSimplex_one_toPoint]
+
+-- RealizedOpenCells
+example : List Lean.Name := [
+  ``PositiveBarycentric,
+  ``exists_positive_realizationPoint,
+  ``bijective_positive_realizationPoint,
+  ``isEmbedding_positive_realizationPoint]
 
 -- CategoricalIntervals
 example : List Lean.Name := [
@@ -74,6 +98,15 @@ example : List Lean.Name := [
 example : List Lean.Name := [
   ``HigherToposTheory.isKappaFiltered_of_isFinal,
   ``HigherToposTheory.isKappaFiltered_of_isHFinal]
+
+-- FreeEndomorphismPresentation
+example : List Lean.Name := [
+  ``FreeEndomorphism.generator_nondegenerate,
+  ``FreeEndomorphism.generator_only_nondegenerate_edge,
+  ``FreeEndomorphism.presentation_dimension_le_one,
+  ``FreeEndomorphism.presentation_innerAnodyne,
+  ``FreeEndomorphism.presentation_categoricalEquivalence,
+  ``FreeEndomorphism.rightMappingSpaceIsoNat]
 
 -- HFinalContractibility
 example : List Lean.Name := [
@@ -175,9 +208,27 @@ example : List Lean.Name := [
   ``IsLocallyCartesianFibration.isCartesianEdge_of_isLocallyCartesianEdge_of_forall_long,
   ``IsLocallyCartesianFibration.isCartesianFibration_tfae]
 
+-- MappingPathFactorization
+example : List Lean.Name := [
+  ``pathEndpoints_apply,
+  ``fibration_singular_pathEndpoints,
+  ``mappingPathSpace,
+  ``mappingPathIncl_end,
+  ``mappingPathHomotopyEquiv_toFun,
+  ``fibration_singular_mappingPathEnd,
+  ``mappingPathEnd_weakHomotopyEquivalence_iff,
+  ``mappingPathEnd_hasLiftingProperty]
+
 -- MarkedPrismGenerators
 example : List Lean.Name := [
   ``HigherToposTheory.MarkedSSet.markedPrismInclusions_le_markedAnodyne]
+
+-- RealizedRelativePathLifting
+example : List Lean.Name := [
+  ``liftRealizedPrism,
+  ``relativePathTarget,
+  ``relativePathMap_apply,
+  ``relativePathMap_hasLiftingProperty]
 
 -- NecklaceColimit
 open HigherToposTheory.NecklaceShape in
@@ -263,12 +314,32 @@ example : List Lean.Name := [
   ``HigherToposTheory.fullSubcategoryPullbackIso_hom_fst,
   ``HigherToposTheory.quasicategoryFullSubcategoryPullbackIso]
 
+-- EnrichedExponentialComparison
+example : List Lean.Name := [
+  ``enrichedExpComparison,
+  ``uncurry_enrichedExpComparison,
+  ``enrichedExpComparison_curry',
+  ``enrichedFunctorOfExpComparison,
+  ``enrichedExpComparison_functor_comp,
+  ``enrichedExpComparison_naturality,
+  ``isIso_enrichedExpComparison_adjoint]
+
 -- GeometricHomotopyEnrichment
 example : List Lean.Name := [
   ``HigherToposTheory.cgTensor_components_bijective,
   ``HigherToposTheory.cgTensor_homotopyGroup_bijective,
   ``HigherToposTheory.cgWeakEquivalences_tensor,
   ``HigherToposTheory.isIso_geometricHomotopyFunctor_map]
+
+-- CompactlyGeneratedExponentials
+example : List Lean.Name := [
+  ``compactlyGenerated_prod_of_compactHausdorff,
+  ``cgFunctionSpace,
+  ``cgEvaluate_apply,
+  ``cgCurry_apply,
+  ``cgUncurry_apply,
+  ``cgFunctionAdjunction,
+  ``cgMonoidalClosed]
 
 -- GeometricHomotopyPoints
 example : List Lean.Name := [
@@ -283,6 +354,15 @@ example : List Lean.Name := [
   ``HigherToposTheory.MonotoneCoupling.eq_coupling,
   ``HigherToposTheory.MonotoneCoupling.existsUnique_coupling]
 
+-- ParameterizedTopologicalMappingSpaces
+example : List Lean.Name := [
+  ``cgParameterizedMappingSpace,
+  ``cgRealizedMappingSimplexEquiv_apply,
+  ``cgRealizedMappingSimplexEquiv_naturality,
+  ``cgRealizedMappingSpaceIso_hom_app,
+  ``cgRealizedMappingSpaceIso_natural,
+  ``cgRealizedMappingSpace_kanComplex]
+
 -- RealizationProductProbes
 example : List Lean.Name := [
   ``HigherToposTheory.isIso_prodComparison_stdSimplex_left,
@@ -295,6 +375,24 @@ example : List Lean.Name := [
   ``HigherToposTheory.isIso_prodComparison_stdSimplex,
   ``HigherToposTheory.realizedStandardProductHomeo_apply]
 
+-- RealizedCWComplexes
+example : List Lean.Name := [
+  ``RealizedSimplex.mem_boundaryPoints,
+  ``RealizedSimplex.range_boundary,
+  ``RealizedSimplex.boundaryArrowIso,
+  ``realizationCW,
+  ``realizationCW_filtration,
+  ``realizationCWCellsEquiv,
+  ``realizationCWCellsEquiv_dim,
+  ``finite_realizationCWCells]
+
+open scoped Simplicial in
+example (n : ℕ) (z : |(Δ[n] : SSet.{0})|) :
+    z ∈ Set.range (toTop.map (SSet.boundary.{0} n).ι) ↔
+      ∃ j, (⦋n⦌.toTopHomeo z).weights j = 0 := by
+  rw [RealizedSimplex.range_boundary]
+  exact RealizedSimplex.mem_boundaryPoints (⦋n⦌.toTopHomeo z)
+
 -- SimplicialGeometricComponents
 example : List Lean.Name := [
   ``HigherToposTheory.realizationComponentEquiv,
@@ -306,6 +404,16 @@ example : List Lean.Name := [
   ``HigherToposTheory.realizedTensor_homotopyGroup_bijective,
   ``HigherToposTheory.simplicialGeometricWeakEquivalences_tensor,
   ``HigherToposTheory.SimplicialFunctor.isFullyFaithful_iff_geometric]
+
+-- SimplicialExponentialHomotopy
+example : List Lean.Name := [
+  ``simplicialHomotopyPostcompose,
+  ``simplicialHomotopyRestrict,
+  ``hasSimplicialHomotopyInverse_ihom_map,
+  ``hasSimplicialHomotopyInverse_pre_app,
+  ``simplicialGeometricWeakEquivalences_ihom_map,
+  ``simplicialGeometricWeakEquivalences_pre_app,
+  ``simplicialGeometricWeakEquivalences_ihom_map_cgRealizationUnit]
 
 -- SimplicialLocalizedVertices
 example : List Lean.Name := [
@@ -324,6 +432,16 @@ example : List Lean.Name := [
 example : List Lean.Name := [
   ``HigherToposTheory.trivialKanFibrations_simplicialOvercategoryProjection_iff_rightMappingSpace,
   ``HigherToposTheory.isFinal_iff_trivialKanFibrations_simplicialOvercategoryProjection]
+
+-- RealizedWhitehead
+example : List Lean.Name := [
+  ``singularAdjointHomotopy,
+  ``realizationAdjointHomotopy,
+  ``homotopic_iff_singularAdjoint,
+  ``realizedHomotopic_postcomp_surjective,
+  ``realizedHomotopic_postcomp_injective,
+  ``realizedWhitehead_toFun,
+  ``realizedSingularCounitHomotopyEquiv_toFun]
 
 -- TopologicalEquivalenceCriterion
 example : List Lean.Name := [
@@ -635,3 +753,13 @@ example : List Lean.Name := [
   ``HigherToposTheory.simplicialGeometricWeakEquivalences_shapedSimplicesForget_comp_lastVertex,
   ``HigherToposTheory.toKanHomotopyCategory_map_forget_comp_shapedSimplicesZigzagIso_hom,
   ``HigherToposTheory.shapedSimplicesCocone_app_comp_rightMappingComparison]
+
+-- TopologicalHomotopyFiberProducts
+example : List Lean.Name := [
+  ``PathSpacePullback.ofStrict,
+  ``TopologicalCategory.homotopyFiberProductPresheaf,
+  ``TopologicalCategory.homotopyFiberProductComparison_apply_point,
+  ``TopologicalCategory.HomotopyFiberProduct.fromStrictCone_spec,
+  ``TopologicalCategory.HomotopyFiberProduct.fromStrictCone_unique,
+  ``TopologicalCategory.HomotopyFiberProduct.toHomotopyCategoryPullback_fst,
+  ``TopologicalCategory.HomotopyFiberProduct.toHomotopyCategoryPullback_snd]

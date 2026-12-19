@@ -73,6 +73,29 @@ example : ∃! f : T ⟶ markedMapOver D Z,
   · rw [hf.1, pb.lift_fst]
   · rw [hf.2, pb.lift_snd]
 
+private def sharpFamily {W : MarkedSSetOver I} (f : W ⟶ Z) : I ⟶ sharpMapOver W Z :=
+  sharpHomEquivMarkedCore I (markedMapOver W Z) (family f)
+
+private theorem sharpFamily_comp {W W' : MarkedSSetOver I} (g : W ⟶ W') (f : W' ⟶ Z) :
+    sharpFamily (g ≫ f) = sharpFamily f ≫ sharpMapOverPrecomp g Z := by
+  apply (cancel_mono (sharpMapOver W Z).ι).1
+  rw [Category.assoc, sharpMapOverPrecomp_ι, ← Category.assoc]
+  exact congrArg MarkedSSet.Hom.hom (family_comp g f)
+
+-- The same two edge families glue in the sharp mapping spaces, with the
+-- prescribed restrictions in the actual sharp maps.
+example : ∃! f : I ⟶ sharpMapOver D Z,
+    f ≫ sharpMapOverPrecomp k Z = sharpFamily b ∧
+    f ≫ sharpMapOverPrecomp l Z = sharpFamily c := by
+  have pb := isPullback_sharpMapOverPrecomp_of_isPushout (IsPushout.of_hasPushout i j) Z
+  have h : sharpFamily b ≫ sharpMapOverPrecomp i Z = sharpFamily c ≫ sharpMapOverPrecomp j Z := by
+    rw [← sharpFamily_comp, ← sharpFamily_comp, sameVertex]
+  refine ⟨pb.lift (sharpFamily b) (sharpFamily c) h, ⟨pb.lift_fst _ _ _, pb.lift_snd _ _ _⟩, ?_⟩
+  intro f hf
+  apply pb.hom_ext
+  · rw [hf.1, pb.lift_fst]
+  · rw [hf.2, pb.lift_snd]
+
 end
 
 end HigherToposTheory.MarkedSSet
