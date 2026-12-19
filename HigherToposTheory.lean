@@ -344,6 +344,7 @@ public import HigherToposTheory.Chapter4.SingularGroupoidCompletion
 public import HigherToposTheory.Chapter4.DiagramDecompositionRetraction
 public import HigherToposTheory.Chapter4.DiagramDecomposition
 public import HigherToposTheory.Chapter4.DiagramDecompositionSimplexLifts
+public import HigherToposTheory.Chapter4.DiagramDecompositionSubcomplexLifts
 public import HigherToposTheory.Chapter4.ConcreteJoin
 public import HigherToposTheory.Chapter4.DiagramDecompositionExtension
 public import HigherToposTheory.Chapter4.DiagramDecompositionOrdinalJoin
