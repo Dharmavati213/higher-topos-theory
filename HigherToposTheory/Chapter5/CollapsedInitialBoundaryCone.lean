@@ -14,6 +14,10 @@ In the forward direction of [HTT Proposition 5.3.1.15, p. 384](https://www.math.
 the initial face of ∂Δ[n+2] collapses to the source and the last vertex survives as
 the target. The resulting coherent simplicial Hom is the Q-realization of
 ∂Δ[n+1], with its geometric weak equivalence to that simplicial boundary.
+
+The proof of `joinApex_eq_boundaryLastVertex` adapts Keima Akasaka's
+[`suffixBoundary_apex`](https://github.com/higher-category-formalization/lean-formalizations/blob/394e2a4cca171d2dabb969831189627347a2c942/LeanFormalizations/Quasicategories/RightExactInitialVertices.lean#L70-L83)
+from lean-formalizations under Apache-2.0. See `LICENSES/lean-formalizations-Apache-2.0.txt`.
 -/
 
 public section
