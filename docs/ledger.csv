@@ -1524,7 +1524,7 @@ A.1.3.6,Remark,A.1.3,813,795,planned,,
 A.1.3.7,Example,A.1.3,813,795,planned,,
 A.1.4.1,Example,A.1.4,814,796,planned,,
 A.1.4.2,Example,A.1.4,815,797,planned,,
-A.1.4.3,Remark,A.1.4,815,797,planned,,
+A.1.4.3,Remark,A.1.4,815,797,proved,HigherToposTheory.changeEnrichment | HigherToposTheory.changeEnrichment_hom | HigherToposTheory.changeEnrichment_id | HigherToposTheory.changeEnrichment_comp | HigherToposTheory.tensorUnitCoyoneda_unit | HigherToposTheory.tensorUnitCoyoneda_tensor | HigherToposTheory.changeEnrichmentUnderlyingHomEquiv | HigherToposTheory.changeEnrichmentUnderlyingHomEquiv_id_eq_transport | HigherToposTheory.changeEnrichmentUnderlyingHomEquiv_comp_eq_transport,Mathlib transport keeps the objects and uses the displayed tensor order after reversing the tensor products. Specializing to points from the unit recovers the ordinary category with its actual identities and composition.
 A.1.4.4,Remark,A.1.4,815,797,planned,,
 A.1.4.5,Example,A.1.4,817,799,proved,HigherToposTheory.closedMonoidalOppositeOfRightClosure | HigherToposTheory.selfEnrichmentTensorIso | HigherToposTheory.selfEnrichmentCotensorPresheafIso | HigherToposTheory.selfEnrichment_cotensored_iff | HigherToposTheory.selfEnrichmentCotensorIso,Uses the monoidal opposite convention to identify the tensor comparison and the adjunction criterion for cotensors without braiding.
 A.1.5.1,Definition,A.1.5,817,799,planned,,
