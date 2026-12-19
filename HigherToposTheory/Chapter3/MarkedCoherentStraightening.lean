@@ -64,6 +64,14 @@ def straighteningLabel (p : X ⟶ S) (φ : coherentRealization.obj S ⟶ B)
     (x : X _⦋0⦌) : B :=
   φ.obj (straighteningRealizedVertex (p.app (op ⦋0⦌) x))
 
+/-- The label is computed by realizing the image of the original vertex. -/
+theorem straighteningLabel_eq (p : X ⟶ S) (φ : coherentRealization.obj S ⟶ B)
+    (x : X _⦋0⦌) :
+    straighteningLabel p φ x =
+      φ.obj (vertex coherentRealization coherentRealizationObjectsIso (p.app (op ⦋0⦌) x)) := by
+  unfold straighteningLabel
+  rfl
+
 /-- The source label of the marked edge in the actual straightened presheaf. -/
 abbrev straighteningEdgeLabel (p : X ⟶ S) (φ : coherentRealization.obj S ⟶ B)
     (f : (Δ[1] : SSet.{u}) ⟶ X) : B :=
@@ -117,6 +125,16 @@ def straighteningJoinedEdge (p : X ⟶ S) (φ : coherentRealization.obj S ⟶ B)
       (straighteningEdgeLabel p φ f) :=
   coherentTriangleHomEdge ≫ homMap (straighteningJoinedSimplex p φ f)
     (straighteningJoinedEdge_obj_source p φ f) (straighteningJoinedEdge_obj_target p φ f)
+
+/-- The joined edge is the image of the long triangle Hom edge with its endpoints
+identified in the relative cone. -/
+theorem straighteningJoinedEdge_eq (p : X ⟶ S) (φ : coherentRealization.obj S ⟶ B)
+    (f : (Δ[1] : SSet.{u}) ⟶ X) :
+    straighteningJoinedEdge p φ f =
+      coherentTriangleHomEdge ≫ homMap (straighteningJoinedSimplex p φ f)
+        (straighteningJoinedEdge_obj_source p φ f) (straighteningJoinedEdge_obj_target p φ f) := by
+  unfold straighteningJoinedEdge
+  rfl
 
 /-- A map over the base leaves the source label of an input edge unchanged. -/
 theorem straighteningEdgeLabel_map {p : X ⟶ S} {q : Y ⟶ S}
@@ -468,6 +486,14 @@ def translateSimplex (F : SimplicialPresheaf B) {n : ℕ} {x y : B}
     (g : (Δ[n] : SSet.{u}) ⟶ (x ⟶[SSet.{u}] y))
     (a : (Δ[n] : SSet.{u}) ⟶ F.value y) : (Δ[n] : SSet.{u}) ⟶ F.value x :=
   lift g a ≫ F.action x y
+
+/-- Translation pairs the two simplices before applying the original enriched action. -/
+theorem translateSimplex_eq (F : SimplicialPresheaf B) {n : ℕ} {x y : B}
+    (g : (Δ[n] : SSet.{u}) ⟶ (x ⟶[SSet.{u}] y))
+    (a : (Δ[n] : SSet.{u}) ⟶ F.value y) :
+    F.translateSimplex g a = lift g a ≫ F.action x y := by
+  unfold translateSimplex
+  rfl
 
 set_option backward.isDefEq.respectTransparency false in
 theorem translateSimplex_comp {n : ℕ} {x y z : B}
