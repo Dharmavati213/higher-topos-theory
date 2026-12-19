@@ -1010,7 +1010,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 6.1.0.5,Remark,6.1.0,547,529,planned,,
 6.1.0.6,Theorem,6.1.0,547,529,planned,,
 6.1.0.7,Remark,6.1.0,548,530,planned,,
-6.1.1.1,Lemma,6.1.1,549,531,planned,,
+6.1.1.1,Lemma,6.1.1,549,531,proved,HigherToposTheory.isCartesianEdge_arrowTarget_iff_isLimitDiagram | HigherToposTheory.isCartesianFibration_arrowTarget_iff_cospanLimits,Target-Cartesian arrows are exactly pullback squares and target evaluation is Cartesian exactly when every cospan has a limit.
 6.1.1.2,Definition,6.1.1,550,532,planned,,
 6.1.1.3,Remark,6.1.1,551,533,planned,,
 6.1.1.4,Proposition,6.1.1,551,533,planned,,
