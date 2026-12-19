@@ -184,6 +184,17 @@ example : List Lean.Name := [
   ``IsLocallyCartesianFibration.isCartesianEdge_of_isLocallyCartesianEdge_of_forall_long,
   ``IsLocallyCartesianFibration.isCartesianFibration_tfae]
 
+-- MappingPathFactorization
+example : List Lean.Name := [
+  ``pathEndpoints_apply,
+  ``fibration_singular_pathEndpoints,
+  ``mappingPathSpace,
+  ``mappingPathIncl_end,
+  ``mappingPathHomotopyEquiv_toFun,
+  ``fibration_singular_mappingPathEnd,
+  ``mappingPathEnd_weakHomotopyEquivalence_iff,
+  ``mappingPathEnd_hasLiftingProperty]
+
 -- MarkedPrismGenerators
 example : List Lean.Name := [
   ``HigherToposTheory.MarkedSSet.markedPrismInclusions_le_markedAnodyne]
