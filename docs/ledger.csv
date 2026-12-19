@@ -496,7 +496,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 4.3.1.6,Proposition,4.3.1,280,262,planned,,
 4.3.1.7,Proposition,4.3.1,281,263,planned,,
 4.3.1.8,Proposition,4.3.1,281,263,planned,,
-4.3.1.9,Proposition,4.3.1,282,264,planned,,
+4.3.1.9,Proposition,4.3.1,282,264,proved,HigherToposTheory.trivialKanFibrations_simplicialUndercategoryRelativeComparison_iff_of_isCocartesian_homotopy | HigherToposTheory.trivialKanFibrations_simplicialUndercategoryRelativeComparison_of_markedAnodyne_op | HigherToposTheory.trivialKanFibrations_simplicialUndercategoryRelativeComparison_of_isCocartesian_natTrans | HigherToposTheory.trivialKanFibrations_simplicialUndercategoryRestrict_of_isCocartesianEdge_degenerate,
 4.3.1.10,Proposition,4.3.1,283,265,planned,,
 4.3.1.11,Corollary,4.3.1,284,266,planned,,
 4.3.1.12,Proposition,4.3.1,285,267,planned,,
