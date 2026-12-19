@@ -270,6 +270,7 @@ public import HigherToposTheory.Chapter2.CoherentUnstraighteningRightFibration
 public import HigherToposTheory.Chapter2.CoherentDiagramKanReplacement
 public import HigherToposTheory.Chapter3.SimplicialPresheafSimplexAction
 public import HigherToposTheory.Chapter2.RightFibrationPointwiseEquivalences
+public import HigherToposTheory.Chapter2.ContravariantRightFibrationEquivalence
 public import HigherToposTheory.Chapter2.SliceSectionRestriction
 public import HigherToposTheory.Chapter2.RealizedRightMappingWeight
 public import HigherToposTheory.Chapter2.OrdinalFirstFiberMate
@@ -298,6 +299,7 @@ public import HigherToposTheory.Chapter2.ArrowBifibrations
 public import HigherToposTheory.Chapter2.SimplicialCorrespondences
 public import HigherToposTheory.Chapter2.CartesianFiberSequences
 public import HigherToposTheory.Chapter2.CartesianRightMappingSquare
+public import HigherToposTheory.Chapter2.EnrichedCartesianSquares
 public import HigherToposTheory.Chapter2.CartesianBaseChangeEquivalence
 public import HigherToposTheory.Chapter2.CartesianFibrationEquivalence
 public import HigherToposTheory.Chapter2.CartesianInitialObjects
@@ -411,12 +413,16 @@ public import HigherToposTheory.Chapter4.IntervalMappingSpaces
 public import HigherToposTheory.Chapter4.IntervalNecklaceReplacement
 public import HigherToposTheory.Chapter4.CategoricalIntervals
 public import HigherToposTheory.Chapter4.OrdinaryQuillenTheoremA
+public import HigherToposTheory.Chapter4.OrdinaryNerveCocones
 public import HigherToposTheory.Chapter4.DiagramDecompositionSimplexLiftJoin
 public import HigherToposTheory.Chapter4.NerveHomotopyTheorems
 public import HigherToposTheory.Chapter6.EffectiveRelationsInSets
+public import HigherToposTheory.Chapter6.GroupoidObjectsInSets
 public import HigherToposTheory.Chapter6.SemiSimplexCofinality
+public import HigherToposTheory.Chapter6.OrdinarySimplicialObjects
 public import HigherToposTheory.Chapter4.CategoryOfSimplices
 public import HigherToposTheory.Chapter4.CategoryOfSimplicesComma
+public import HigherToposTheory.Chapter4.OrdinaryNerveUniverse
 public import HigherToposTheory.Chapter4.InjectiveSimplexPullback
 public import HigherToposTheory.Chapter4.NecklaceRightMapping
 public import HigherToposTheory.Chapter4.NecklaceReplacement
@@ -461,6 +467,7 @@ public import HigherToposTheory.Chapter5.RightExactUniverse
 public import HigherToposTheory.Chapter5.SmallLimitsOpposite
 public import HigherToposTheory.Chapter3.MarkedCartesianMaps
 public import HigherToposTheory.Chapter5.KappaClosed
+public import HigherToposTheory.Chapter5.CompactSets
 public import HigherToposTheory.Chapter5.FilteredFibrationalPullbacks
 public import HigherToposTheory.Chapter5.CardinalFilteredColimitLimits
 public import HigherToposTheory.Chapter5.KanEnrichedProducts
