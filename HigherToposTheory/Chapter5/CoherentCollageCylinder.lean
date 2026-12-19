@@ -218,6 +218,14 @@ def coherentCollageBridge {C D : SmallSimplicialCategory.{u}} (F : C ⟶ D) (c :
   (coherentNerveEdgeEquiv _ _).symm
     (SSet.unitHomEquiv _ (SimplicialEnrichedCollage.mixedEdge F c))
 
+/-- The bridge evaluates on the thickened interval path to the native mixed point. -/
+@[simp]
+theorem coherentNerveEdgeEquiv_coherentCollageBridge {C D : SmallSimplicialCategory.{u}}
+    (F : C ⟶ D) (c : C) :
+    coherentNerveEdgeEquiv _ _ (coherentCollageBridge F c) =
+      SSet.unitHomEquiv _ (SimplicialEnrichedCollage.mixedEdge F c) :=
+  Equiv.apply_symm_apply _ _
+
 set_option backward.isDefEq.respectTransparency false in
 private theorem coherentNerveEdgeEquiv_const {C : SmallSimplicialCategory.{u}}
     (v : ((N).obj C) _⦋0⦌) {c : C}
