@@ -334,6 +334,7 @@ public import HigherToposTheory.Chapter4.IntervalMappingSpaces
 public import HigherToposTheory.Chapter4.IntervalNecklaceReplacement
 public import HigherToposTheory.Chapter4.CategoricalIntervals
 public import HigherToposTheory.Chapter4.OrdinaryQuillenTheoremA
+public import HigherToposTheory.Chapter4.DiagramDecompositionSimplexLiftJoin
 public import HigherToposTheory.Chapter4.NerveHomotopyTheorems
 public import HigherToposTheory.Chapter4.CategoryOfSimplices
 public import HigherToposTheory.Chapter4.CategoryOfSimplicesComma
