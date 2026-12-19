@@ -126,6 +126,15 @@ private theorem isIso_rightMappingSpaceMap_of_iso {S T : SSet.{u}} (e : S ≅ T)
   rw [← funext hE]
   exact E.bijective
 
+/-- The comparison of nerves takes the vertex of a lifted object to the
+vertex of the original object. -/
+theorem simplicialNerveEnrichmentULiftIso_ofObjects (X : C) :
+    (simplicialNerveEnrichmentULiftIso.{u, v} C).hom.app (op ⦋0⦌)
+        ((coherentNerveVertexEquiv (simplicialEnrichmentULift.{u, v} C)).symm X) =
+      (simplicialNerveVertexEquiv C).symm X :=
+  (simplicialNerveVertexEquiv C).eq_symm_apply.mpr
+    ((simplicialNerveEnrichmentULiftIso_vertex C _).trans (Equiv.apply_symm_apply _ _))
+
 /-- The actual right mapping space is the Q-singular complex of the lifted
 enriched Hom, even when the object and Hom universes differ. -/
 def simplicialNerveRightMappingULiftIso (X Y : C) :
@@ -147,9 +156,30 @@ def simplicialNerveRightMappingULiftIso (X Y : C) :
   exact (eqToIso (by rw [hx, hy]) ≪≫ (asIso (rightMappingSpaceMap e.hom x y)).symm) ≪≫
     coherentNerveRightMappingIsoOfObjects (C := D) X Y
 
+set_option backward.isDefEq.respectTransparency false in
+/-- The mixed-universe comparison agrees with the common-universe
+comparison after changing the ambient nerve and its two marked vertices. -/
+theorem simplicialNerveRightMappingULiftIso_comp (X Y : C) :
+    rightMappingSpaceMap (simplicialNerveEnrichmentULiftIso.{u, v} C).hom
+        ((coherentNerveVertexEquiv (simplicialEnrichmentULift.{u, v} C)).symm X)
+        ((coherentNerveVertexEquiv (simplicialEnrichmentULift.{u, v} C)).symm Y) ≫
+      eqToHom (by rw [simplicialNerveEnrichmentULiftIso_ofObjects C X,
+        simplicialNerveEnrichmentULiftIso_ofObjects C Y]) ≫
+      (simplicialNerveRightMappingULiftIso.{u, v} C X Y).hom =
+    (coherentNerveRightMappingIsoOfObjects (C := simplicialEnrichmentULift.{u, v} C) X Y).hom := by
+  unfold simplicialNerveRightMappingULiftIso
+  simp only [Iso.trans_hom, eqToIso.hom, Iso.symm_hom, Category.assoc, eqToHom_trans_assoc,
+    eqToHom_refl, Category.id_comp]
+  let D := simplicialEnrichmentULift.{u, v} C
+  let e := simplicialNerveEnrichmentULiftIso.{u, v} C
+  let x := (coherentNerveVertexEquiv D).symm X
+  let y := (coherentNerveVertexEquiv D).symm Y
+  let := isIso_rightMappingSpaceMap_of_iso e x y
+  exact Iso.hom_inv_id_assoc (asIso (rightMappingSpaceMap e.hom x y)) _
+
 /-- In the actual category of spaces the enriched Hom is the small Kan
 internal hom. The lift places it in the universe of the nerve. -/
-def spacesRightMappingIso (X Y : KanCat.{u}) :
+@[expose] def spacesRightMappingIso (X Y : KanCat.{u}) :
     rightMappingSpace (spaces.ofKan X) (spaces.ofKan Y) ≅
       (rightMappingSingular coherentRealizationObjectsIso).obj
         ((SSet.uliftFunctor.{u + 1, u}).obj ((ihom X.obj).obj Y.obj)) :=
@@ -157,7 +187,7 @@ def spacesRightMappingIso (X Y : KanCat.{u}) :
 
 /-- The comparison from the lifted internal hom to the actual right mapping
 space uses the mate of the Q-realization projection. -/
-def spacesInternalHomToRightMapping (X Y : KanCat.{u}) :
+@[expose] def spacesInternalHomToRightMapping (X Y : KanCat.{u}) :
     (SSet.uliftFunctor.{u + 1, u}).obj ((ihom X.obj).obj Y.obj) ⟶
       rightMappingSpace (spaces.ofKan X) (spaces.ofKan Y) :=
   (projectionMate coherentRightMappingAdjunction coherentRightMappingProjection).app _ ≫

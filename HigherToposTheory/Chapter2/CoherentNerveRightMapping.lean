@@ -358,7 +358,7 @@ theorem coherentNerveRightMappingIso_naturality (F : C ⟶ D) :
 
 /-- HTT Proposition 2.2.2.13 for the actual nerve vertices of two given objects
 of a small simplicial category in a common object and Hom universe. -/
-def coherentNerveRightMappingIsoOfObjects (X Y : C) :
+@[expose] def coherentNerveRightMappingIsoOfObjects (X Y : C) :
     rightMappingSpace ((coherentNerveVertexEquiv C).symm X) ((coherentNerveVertexEquiv C).symm Y) ≅
       (rightMappingSingular v).obj (X ⟶[SSet.{u}] Y) := by
   let E := coherentNerveVertexEquiv C
