@@ -114,6 +114,7 @@ public import HigherToposTheory.Chapter1.LabeledResolutionPositiveSupport
 public import HigherToposTheory.Chapter1.LabeledResolutionPositiveFaces
 public import HigherToposTheory.Chapter1.LabeledResolutionInterpolation
 public import HigherToposTheory.Chapter1.RealizedIntervalGrid
+public import HigherToposTheory.Chapter1.ClassicalCWAttachments
 public import HigherToposTheory.Chapter1.RealizedCubicalGrid
 public import HigherToposTheory.Chapter1.RealizedSelectedCubeFaces
 public import HigherToposTheory.Chapter1.ClassicalCWSkeleta
