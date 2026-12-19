@@ -1016,7 +1016,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 6.1.1.4,Proposition,6.1.1,551,533,planned,,
 6.1.1.5,Remark,6.1.1,552,534,planned,,
 6.1.1.6,Fact,6.1.1,553,535,proved,HigherToposTheory.effectiveTypeEquivalenceRelation | HigherToposTheory.effectiveEpi_iff_surjective_types,Every internal equivalence relation on a type is the kernel pair of its ordinary quotient and the quotient is its coequalizer. A map of types is an effective epimorphism exactly when it is surjective.
-6.1.2.1,Example,6.1.2,554,536,planned,,
+6.1.2.1,Example,6.1.2,554,536,proved,HigherToposTheory.GroupoidObjectsInSets.groupoidsEquivGroupoidObjects | HigherToposTheory.GroupoidObjectsInSets.evaluationIso | HigherToposTheory.GroupoidObjectsInSets.families_objectsRepresentedBy | HigherToposTheory.GroupoidObjectsInSets.families_arrowsRepresentedBy,"The ordinary groupoid objects are groupoid-valued presheaves on sets with representable object and total-arrow presheaves. Evaluation along the points of each probe gives an isomorphism to the families in the groupoid at a singleton. Families are represented by the literal object and total-arrow sets. The two constructions give an equivalence of categories with natural transformations as morphisms."
 6.1.2.2,Definition,6.1.2,554,536,planned,,
 6.1.2.3,Remark,6.1.2,555,537,planned,,
 6.1.2.4,Lemma,6.1.2,555,537,proved,HigherToposTheory.trivialKanFibrations_of_bijective_vertices_of_higher_horn_lifts,"Actual lifting in dimensions at least two, vertex bijectivity, a Kan target and geometric weak equivalence imply an actual trivial Kan fibration. The proof derives a Kan source, then recovers the exact lifts of both one-dimensional horns."
