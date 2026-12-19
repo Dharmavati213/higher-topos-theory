@@ -337,7 +337,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 3.2.1.5,Corollary,3.2.1,190,172,planned,,
 3.2.1.6,Notation,3.2.1,190,172,planned,,
 3.2.1.7,Proposition,3.2.1,190,172,planned,,
-3.2.1.8,Lemma,3.2.1,191,173,planned,,
+3.2.1.8,Lemma,3.2.1,191,173,proved,HigherToposTheory.MarkedSSet.markedAnodyne_finalVertexMarkedPrismInclusion | HigherToposTheory.MarkedSSet.finalVertexMarkedPrismInclusion | HigherToposTheory.MarkedSSet.finalEdge_comp_prismSimplex_last,"The domain is the terminal sheet union the boundary prism with the induced marking. The codomain marks exactly the degenerate edges and the final vertical edge. The terminal prism filtration uses inner horns and the marked last horn, including the terminal vertex inclusion when n = 0."
 3.2.1.9,Lemma,3.2.1,191,173,planned,,
 3.2.1.10,Lemma,3.2.1,191,173,planned,,
 3.2.1.11,Proposition,3.2.1,192,174,planned,,
