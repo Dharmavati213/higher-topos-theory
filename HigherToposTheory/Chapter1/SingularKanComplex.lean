@@ -20,7 +20,7 @@ public section
 open CategoryTheory Convexity Opposite
 open scoped BigOperators Simplicial
 
-universe u
+universe u v
 
 namespace HigherToposTheory
 
@@ -167,14 +167,17 @@ private theorem continuous_deleteFace {n : ℕ} (j : Fin (n + 2)) :
   simp only [deleteFace_weight]
   exact (StdSimplex.continuous_weights_apply ℝ (j.succAbove k)).comp continuous_subtype_val
 
-private noncomputable def singularFaceEquiv (X : TopCat.{u}) (n : ℕ) :
-    ((Δ[n] : SSet.{u}) ⟶ TopCat.toSSet.obj X) ≃ C(Barycentric (n + 1), X) :=
+/-- Maps out of a standard simplex into a singular simplicial set are continuous maps
+from its topological simplex. -/
+@[expose]
+noncomputable def singularSimplexEquiv (X : TopCat.{u}) (n : ℕ) :
+    ((Δ[n] : SSet.{u}) ⟶ TopCat.toSSet.obj X) ≃ C(StdSimplex ℝ (Fin (n + 1)), X) :=
   SSet.yonedaEquiv.trans (X.toSSetObjEquiv (op ⦋n⦌))
 
-private theorem singularFaceEquiv_comp (X : TopCat.{u}) {n : ℕ} (j : Fin (n + 2))
-    (f : (Δ[n + 1] : SSet.{u}) ⟶ TopCat.toSSet.obj X) (t : Barycentric (n + 1)) :
-    singularFaceEquiv X n (SSet.stdSimplex.δ j ≫ f) t =
-      singularFaceEquiv X (n + 1) f (insertFace j t) := by
+private theorem singularSimplexEquiv_comp_δ (X : TopCat.{u}) {n : ℕ} (j : Fin (n + 2))
+    (f : (Δ[n + 1] : SSet.{u}) ⟶ TopCat.toSSet.obj X) (t : StdSimplex ℝ (Fin (n + 1))) :
+    singularSimplexEquiv X n (SSet.stdSimplex.δ j ≫ f) t =
+      singularSimplexEquiv X (n + 1) f (t.map j.succAbove) := by
   change X.toSSetObjEquiv _ (SSet.yonedaEquiv (SSet.stdSimplex.map (SimplexCategory.δ j) ≫ f)) t = _
   rw [← SSet.yonedaEquiv_naturality]
   rfl
@@ -197,8 +200,8 @@ private theorem singularFaceEquiv_agrees_of_lt (X : TopCat.{u}) {n : ℕ}
     (hf : SSet.horn.IsCompatible f) {j k : Fin (n + 3)} (hji : j ≠ i) (hki : k ≠ i)
     (hjk : j < k) {t : Barycentric (n + 3)} (hj : t.weights j = 0)
     (hk : t.weights k = 0) :
-    singularFaceEquiv X (n + 1) (f j hji) (deleteFace j t hj) =
-      singularFaceEquiv X (n + 1) (f k hki) (deleteFace k t hk) := by
+    singularSimplexEquiv X (n + 1) (f j hji) (deleteFace j t hj) =
+      singularSimplexEquiv X (n + 1) (f k hki) (deleteFace k t hk) := by
   let p := j.castPred (Fin.ne_last_of_lt hjk)
   let q := k.pred (Fin.ne_zero_of_lt hjk)
   have hz : (deleteFace j t hj).weights q = 0 := by
@@ -211,16 +214,18 @@ private theorem singularFaceEquiv_agrees_of_lt (X : TopCat.{u}) {n : ℕ}
     rw [hleft, insertFace_deleteFace] at h
     ext l
     rw [deleteFace_weight, ← h, insertFace_weight]
-  rw [← hleft, ← hright, ← singularFaceEquiv_comp, ← singularFaceEquiv_comp]
-  exact congrArg (fun g ↦ singularFaceEquiv X n g s) (hf.δ_pred_comp j k hji hki hjk)
+  rw [← hleft, ← hright]
+  unfold insertFace
+  rw [← singularSimplexEquiv_comp_δ, ← singularSimplexEquiv_comp_δ]
+  exact congrArg (fun g ↦ singularSimplexEquiv X n g s) (hf.δ_pred_comp j k hji hki hjk)
 
 private theorem singularFaceEquiv_agrees (X : TopCat.{u}) {n : ℕ}
     {i : Fin (n + 2)}
     {f : ∀ (j : Fin (n + 2)) (_ : j ≠ i), Δ[n] ⟶ TopCat.toSSet.obj X}
     (hf : SSet.horn.IsCompatible f) {j k : Fin (n + 2)} (hji : j ≠ i) (hki : k ≠ i)
     {t : Barycentric (n + 2)} (hj : t.weights j = 0) (hk : t.weights k = 0) :
-    singularFaceEquiv X n (f j hji) (deleteFace j t hj) =
-      singularFaceEquiv X n (f k hki) (deleteFace k t hk) := by
+    singularSimplexEquiv X n (f j hji) (deleteFace j t hj) =
+      singularSimplexEquiv X n (f k hki) (deleteFace k t hk) := by
   obtain _ | n := n
   · have hjk : j = k := by
       fin_cases i <;> fin_cases j <;> fin_cases k <;> simp_all
@@ -231,59 +236,94 @@ private theorem singularFaceEquiv_agrees (X : TopCat.{u}) {n : ℕ}
     · rfl
     · exact (singularFaceEquiv_agrees_of_lt X hf hki hji hkj hk hj).symm
 
-/-- The singular simplicial set of any topological space is a Kan complex
-(HTT Example 1.1.2.5). -/
-theorem singularSet_kanComplex (X : TopCat.{u}) : SSet.KanComplex (TopCat.toSSet.obj X) := by
+/-- A continuously parametrized family of compatible singular horn faces admits a
+jointly continuous filler. At each parameter, all filler values come from one of the
+given faces at that parameter. -/
+theorem exists_parametrized_singular_hornFiller {A : Type v} [TopologicalSpace A]
+    (X : TopCat.{u}) {n : ℕ} {i : Fin (n + 2)}
+    (f : A → ∀ (j : Fin (n + 2)) (_ : j ≠ i), Δ[n] ⟶ TopCat.toSSet.obj X)
+    (hf : ∀ a, SSet.horn.IsCompatible (f a))
+    (hcontinuous : ∀ j hj, Continuous (fun z : A × StdSimplex ℝ (Fin (n + 1)) ↦
+      singularSimplexEquiv X n (f z.1 j hj) z.2)) :
+    ∃ g : C(A × StdSimplex ℝ (Fin (n + 2)), X),
+      (∀ a j hj t, g (a, t.map j.succAbove) =
+        singularSimplexEquiv X n (f a j hj) t) ∧
+      (∀ a t, ∃ j hj s, g (a, t) = singularSimplexEquiv X n (f a j hj) s) := by
   classical
-  apply SSet.KanComplex.iff.2
-  intro n i f hf
-  let cover (j : {j : Fin (n + 2) // j ≠ i}) : Set (Barycentric (n + 2)) :=
-    {t | (retractToHorn i t).weights j = 0}
-  have cover_all (t : Barycentric (n + 2)) : ∃ j, t ∈ cover j := by
-    obtain ⟨j, hji, hj⟩ := retractToHorn_zero i t
+  let cover (j : {j : Fin (n + 2) // j ≠ i}) : Set (A × Barycentric (n + 2)) :=
+    {z | (retractToHorn i z.2).weights j = 0}
+  have cover_all (z : A × Barycentric (n + 2)) : ∃ j, z ∈ cover j := by
+    obtain ⟨j, hji, hj⟩ := retractToHorn_zero i z.2
     exact ⟨⟨j, hji⟩, hj⟩
-  let localMap (j : {j : Fin (n + 2) // j ≠ i}) (t : cover j) : X :=
-    singularFaceEquiv X n (f j j.2) (deleteFace j (retractToHorn i t) t.2)
-  let glued (t : Barycentric (n + 2)) : X :=
-    localMap (cover_all t).choose ⟨t, (cover_all t).choose_spec⟩
-  have glued_eq (j) (t) (ht : t ∈ cover j) : glued t = localMap j ⟨t, ht⟩ :=
-    singularFaceEquiv_agrees X hf (cover_all t).choose.2 j.2
-      (cover_all t).choose_spec ht
-  have hcontinuous : Continuous glued := by
+  let localMap (j : {j : Fin (n + 2) // j ≠ i}) (z : cover j) : X :=
+    singularSimplexEquiv X n (f z.1.1 j j.2) (deleteFace j (retractToHorn i z.1.2) z.2)
+  let glued (z : A × Barycentric (n + 2)) : X :=
+    localMap (cover_all z).choose ⟨z, (cover_all z).choose_spec⟩
+  have glued_eq (j) (z) (hz : z ∈ cover j) : glued z = localMap j ⟨z, hz⟩ :=
+    singularFaceEquiv_agrees X (hf z.1) (cover_all z).choose.2 j.2
+      (cover_all z).choose_spec hz
+  have hglued : Continuous glued := by
     apply (locallyFinite_of_finite cover).continuous
-    · exact Set.eq_univ_of_forall (fun t ↦ Set.mem_iUnion.2 (cover_all t))
+    · exact Set.eq_univ_of_forall (fun z ↦ Set.mem_iUnion.2 (cover_all z))
     · intro j
-      have h : Continuous (fun t ↦ (retractToHorn i t).weights j) :=
-        (StdSimplex.continuous_weights_apply ℝ j.1).comp (continuous_retractToHorn i)
+      have h : Continuous (fun z : A × Barycentric (n + 2) ↦
+          (retractToHorn i z.2).weights j) :=
+        (StdSimplex.continuous_weights_apply ℝ j.1).comp
+          ((continuous_retractToHorn i).comp continuous_snd)
       exact isClosed_eq h continuous_const
     · intro j
       apply continuousOn_iff_continuous_domRestrict.2
-      have hrestr : Continuous (fun t : cover j ↦
-          (⟨retractToHorn i t, t.2⟩ : {s : Barycentric (n + 2) // s.weights j = 0})) :=
-        ((continuous_retractToHorn i).comp continuous_subtype_val).subtype_mk
-          (fun t : cover j ↦ t.2)
-      have hlocal : Continuous (localMap j) :=
-        (singularFaceEquiv X n (f j j.2)).continuous.comp
-          ((continuous_deleteFace j.1).comp hrestr)
-      exact hlocal.congr (fun t ↦ (glued_eq j t.1 t.2).symm)
-  let filler := (singularFaceEquiv X (n + 1)).symm ⟨glued, hcontinuous⟩
-  refine ⟨filler, fun j hji ↦ (singularFaceEquiv X n).injective ?_⟩
-  ext t
-  rw [singularFaceEquiv_comp]
-  change (singularFaceEquiv X (n + 1) ((singularFaceEquiv X (n + 1)).symm _)) _ = _
-  rw [Equiv.apply_symm_apply]
-  change glued (insertFace j t) = _
-  have hfixed : retractToHorn i (insertFace j t) = insertFace j t :=
-    retractToHorn_fixed hji (insertFace_zero j t)
-  have hmem : insertFace j t ∈ cover ⟨j, hji⟩ := by
-    change (retractToHorn i (insertFace j t)).weights j = 0
-    rw [hfixed, insertFace_zero]
-  rw [glued_eq ⟨j, hji⟩ _ hmem]
-  change singularFaceEquiv X n (f j hji)
+      have hrestr : Continuous (fun z : cover j ↦
+          (⟨retractToHorn i z.1.2, z.2⟩ : {s : Barycentric (n + 2) // s.weights j = 0})) :=
+        ((continuous_retractToHorn i).comp (continuous_snd.comp continuous_subtype_val)).subtype_mk
+          (fun z : cover j ↦ z.2)
+      let domainMap (z : cover j) : A × Barycentric (n + 1) :=
+        (z.1.1, deleteFace j.1 (retractToHorn i z.1.2) z.2)
+      have hdom : Continuous domainMap := by
+        have hleft : Continuous (fun z : cover j ↦ z.1.1) :=
+          continuous_fst.comp continuous_subtype_val
+        have hright : Continuous (fun z : cover j ↦ (domainMap z).2) :=
+          (continuous_deleteFace j.1).comp hrestr
+        exact hleft.prodMk hright
+      have hlocal := (hcontinuous j.1 j.2).comp hdom
+      refine hlocal.congr ?_
+      intro z
+      exact (glued_eq j z.1 z.2).symm
+  refine ⟨⟨glued, hglued⟩, ?_, ?_⟩
+  · intro a j hji t
+    have hfixed : retractToHorn i (insertFace j t) = insertFace j t :=
+      retractToHorn_fixed hji (insertFace_zero j t)
+    have hmem : (a, insertFace j t) ∈ cover ⟨j, hji⟩ := by
+      change (retractToHorn i (insertFace j t)).weights j = 0
+      rw [hfixed, insertFace_zero]
+    change glued (a, insertFace j t) = _
+    rw [glued_eq ⟨j, hji⟩ _ hmem]
+    change singularSimplexEquiv X n (f a j hji)
       (deleteFace j (retractToHorn i (insertFace j t)) hmem) = _
-  congr 1
-  ext k
-  rw [deleteFace_weight, hfixed, insertFace_weight]
+    congr 1
+    ext k
+    rw [deleteFace_weight, hfixed, insertFace_weight]
+  · intro a t
+    let j := (cover_all (a, t)).choose
+    let hj := (cover_all (a, t)).choose_spec
+    exact ⟨j.1, j.2, deleteFace j (retractToHorn i t) hj, rfl⟩
+
+/-- The singular simplicial set of any topological space is a Kan complex
+(HTT Example 1.1.2.5). -/
+theorem singularSet_kanComplex (X : TopCat.{u}) : SSet.KanComplex (TopCat.toSSet.obj X) := by
+  apply SSet.KanComplex.iff.2
+  intro n i f hf
+  obtain ⟨g, hg, -⟩ := exists_parametrized_singular_hornFiller (A := PUnit.{1})
+    X (fun _ ↦ f) (fun _ ↦ hf) (fun j hj ↦
+      (singularSimplexEquiv X n (f j hj)).continuous.comp continuous_snd)
+  let filler := (singularSimplexEquiv X (n + 1)).symm
+    (g.comp ((ContinuousMap.const _ PUnit.unit).prodMk (ContinuousMap.id _)))
+  refine ⟨filler, fun j hj ↦ (singularSimplexEquiv X n).injective ?_⟩
+  ext t
+  rw [singularSimplexEquiv_comp_δ]
+  change singularSimplexEquiv X (n + 1) ((singularSimplexEquiv X (n + 1)).symm _) _ = _
+  rw [Equiv.apply_symm_apply]
+  exact hg PUnit.unit j hj t
 
 /-- The singular simplicial set of a topological space is an infinity-category. -/
 theorem singularSet_quasicategory (X : TopCat.{u}) :
