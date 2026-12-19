@@ -487,6 +487,8 @@ public import HigherToposTheory.Chapter4.PointedSpacesSmallPullback
 public import HigherToposTheory.Chapter4.PointedColimitGeometricConverse
 public import HigherToposTheory.Chapter4.ClassifiedLeftFibrationColimits
 public import HigherToposTheory.Chapter4.ColimitSpaceTotalHomotopyType
+public import HigherToposTheory.Chapter4.CofinalPointedColimits
+public import HigherToposTheory.Chapter4.CofinalPointedColimits
 public import HigherToposTheory.Chapter4.FilteredGeometricColimits
 public import HigherToposTheory.Chapter4.RightMappingLeftColumn
 public import HigherToposTheory.Chapter4.RightMappingComparisonSquare

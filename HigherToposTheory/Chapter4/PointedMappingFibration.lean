@@ -148,17 +148,6 @@ theorem pointedMappingYoneda_identity (y : spaces.{u} _⦋0⦌) :
   exact pointOvercategoryYonedaMap_identity _
     (rightFibrations_mappingRightFibration _ leftFibrations_pointedSpacesProjection) y (pointedMappingIdentity y)
 
-private theorem isPullback_fiberRestriction {A B E S : SSet.{u}} (p : E ⟶ S)
-    (b : B ⟶ S) (i : A ⟶ B) :
-    IsPullback ((Over.pullback p).map (Over.homMk i rfl : Over.mk (i ≫ b) ⟶ Over.mk b)).left
-      (pullback.fst (i ≫ b) p) (pullback.fst b p) i := by
-  apply IsPullback.flip
-  apply IsPullback.of_bot _ (pullback.lift_fst _ _ _).symm (IsPullback.of_hasPullback b p)
-  change IsPullback _ (((Over.pullback p).map (Over.homMk i rfl : Over.mk (i ≫ b) ⟶ Over.mk b)).left ≫
-    pullback.snd b p) _ _
-  rw [show _ ≫ pullback.snd b p = pullback.snd (i ≫ b) p from Over.w _]
-  exact IsPullback.of_hasPullback (i ≫ b) p
-
 /-- Restricting the pulled-back diagram agrees with pulling back its total
 space over the new indexing simplicial set. -/
 theorem isPullback_mappingRightBaseRestriction {A B E S : SSet.{u}} (p : E ⟶ S)
@@ -166,11 +155,25 @@ theorem isPullback_mappingRightBaseRestriction {A B E S : SSet.{u}} (p : E ⟶ S
     IsPullback (((Over.pullback p).map (Over.homMk i rfl : Over.mk (i ≫ b) ⟶ Over.mk b)).left ≫
       (pullbackSymmetry b p).hom) (pullback.fst (i ≫ b) p) (pullback.snd p b) i := by
   let e := pullbackSymmetry b p
-  apply (isPullback_fiberRestriction p b i).of_iso (Iso.refl _) e (Iso.refl _) (Iso.refl _)
+  apply (isPullback_overPullbackMap p (Over.homMk i rfl : Over.mk (i ≫ b) ⟶ Over.mk b)).of_iso (Iso.refl _) e (Iso.refl _) (Iso.refl _)
   · exact (Category.id_comp _).symm
   · simp
   · exact (Category.comp_id _).trans (pullbackSymmetry_hom_comp_snd b p).symm
   · simp
+
+/-- The geometric test on the canonical base inclusion is the test on the
+map obtained by pulling back the restriction of the diagram. -/
+theorem geometric_rightConePullbackBaseInclusion_iff {E S K : SSet.{u}}
+    (p : E ⟶ S) (b : simplicialRightCone K ⟶ S) :
+    simplicialGeometricWeakEquivalences
+      (pullback.fst (pullback.snd p b) (simplicialRightConeDiagram.app K)) ↔
+    simplicialGeometricWeakEquivalences (((Over.pullback p).map
+      (Over.homMk (simplicialRightConeDiagram.app K) rfl :
+        Over.mk (simplicialRightConeDiagram.app K ≫ b) ⟶ Over.mk b)).left) := by
+  let i := simplicialRightConeDiagram.app K
+  have sq := isPullback_mappingRightBaseRestriction p b i
+  rw [← simplicialGeometricWeakEquivalences.cancel_left_of_respectsIso sq.isoPullback.hom,
+    sq.isoPullback_hom_fst, simplicialGeometricWeakEquivalences.cancel_right_of_respectsIso]
 
 set_option backward.isDefEq.respectTransparency false in
 /-- A geometric weak equivalence on the pulled-back total spaces of a cone

@@ -155,14 +155,9 @@ a right cone on a simplicial set with small degrees. -/
 theorem geometric_pointedBaseInclusion_of_isColimitDiagram {K : SSet.{u + 1}}
     [FunctorToTypes.Small.{u} K] (q : simplicialRightCone K ⟶ spaces.{u}) (hq : IsColimitDiagram q) :
     simplicialGeometricWeakEquivalences
-      (pullback.fst (pullback.snd pointedSpacesProjection q) (simplicialRightConeDiagram.app K)) := by
-  let i := simplicialRightConeDiagram.app K
-  let p := pointedSpacesProjection.{u}
-  have sq := isPullback_mappingRightBaseRestriction p q i
-  have hj := colimitCone_totalRestriction_geometric q hq
-  rw [← simplicialGeometricWeakEquivalences.cancel_left_of_respectsIso sq.isoPullback.hom,
-    sq.isoPullback_hom_fst, simplicialGeometricWeakEquivalences.cancel_right_of_respectsIso]
-  exact hj
+      (pullback.fst (pullback.snd pointedSpacesProjection q) (simplicialRightConeDiagram.app K)) :=
+  (geometric_rightConePullbackBaseInclusion_iff pointedSpacesProjection q).2
+    (colimitCone_totalRestriction_geometric q hq)
 
 /-- The colimit property and the geometric total-space criterion of HTT
 Proposition 3.3.4.5 are equivalent for the canonical classifier and a

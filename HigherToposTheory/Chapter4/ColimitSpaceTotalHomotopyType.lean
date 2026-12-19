@@ -67,19 +67,42 @@ private theorem canonicalPointedCone_leftFibration (q : simplicialRightCone K �
   leftFibrations.of_isPullback (IsPullback.of_hasPullback pointedSpacesProjection q)
     leftFibrations_pointedSpacesProjection
 
-/-- In the Kan homotopy category the colimit space is isomorphic to the
-total space of the canonical left fibration over the restricted diagram. -/
-def pointedColimitApexTotalIso [FunctorToTypes.Small.{u} K]
-    (q : simplicialRightCone K ⟶ spaces.{u}) (hq : IsColimitDiagram q) :
+/-- When the cone's base inclusion gives a geometric weak equivalence, the
+lifted apex and the total space over the diagram are isomorphic in the Kan
+homotopy category. -/
+def pointedApexTotalIso_of_geometric (q : simplicialRightCone K ⟶ spaces.{u})
+    (h : simplicialGeometricWeakEquivalences
+      (pullback.fst (pullback.snd pointedSpacesProjection q) (simplicialRightConeDiagram.app K))) :
     toKanHomotopyCategory.obj (liftedColimitApex q) ≅
       toKanHomotopyCategory.obj (pullback pointedSpacesProjection
         (simplicialRightConeDiagram.app K ≫ q)) := by
   let L := toKanHomotopyCategory.{u + 1}
   have : IsIso (L.map (liftedColimitApexToConeFiber q)) := isIso_liftedColimitApexToConeFiber q
   exact asIso (L.map (liftedColimitApexToConeFiber q)) ≪≫
-    rightConeApexBaseIso (pullback.snd pointedSpacesProjection q) (canonicalPointedCone_leftFibration q)
-      (geometric_pointedBaseInclusion_of_isColimitDiagram q hq) ≪≫
+    rightConeApexBaseIso (pullback.snd pointedSpacesProjection q) (canonicalPointedCone_leftFibration q) h ≪≫
     L.mapIso (pullbackLeftPullbackSndIso pointedSpacesProjection q (simplicialRightConeDiagram.app K))
+
+/-- In the Kan homotopy category the colimit space is isomorphic to the
+total space of the canonical left fibration over the restricted diagram. -/
+def pointedColimitApexTotalIso [FunctorToTypes.Small.{u} K]
+    (q : simplicialRightCone K ⟶ spaces.{u}) (hq : IsColimitDiagram q) :
+    toKanHomotopyCategory.obj (liftedColimitApex q) ≅
+      toKanHomotopyCategory.obj (pullback pointedSpacesProjection
+        (simplicialRightConeDiagram.app K ≫ q)) :=
+  pointedApexTotalIso_of_geometric q (geometric_pointedBaseInclusion_of_isColimitDiagram q hq)
+
+/-- The comparison is induced by the actual apex and base inclusions into
+the total space over the cone. -/
+theorem pointedApexTotalIso_of_geometric_hom_comp (q : simplicialRightCone K ⟶ spaces.{u})
+    (h : simplicialGeometricWeakEquivalences
+      (pullback.fst (pullback.snd pointedSpacesProjection q) (simplicialRightConeDiagram.app K))) :
+    (pointedApexTotalIso_of_geometric q h).hom ≫ toKanHomotopyCategory.map
+      ((pullbackLeftPullbackSndIso pointedSpacesProjection q (simplicialRightConeDiagram.app K)).inv ≫
+        pullback.fst (pullback.snd pointedSpacesProjection q) (simplicialRightConeDiagram.app K)) =
+    toKanHomotopyCategory.map (liftedColimitApexToConeFiber q ≫
+      pullback.fst (pullback.snd pointedSpacesProjection q) (simplicialRightConePoint.app K)) := by
+  simp only [pointedApexTotalIso_of_geometric, Iso.trans_hom, asIso_hom, Functor.map_comp, Category.assoc,
+    ← Functor.mapIso_inv, Iso.hom_inv_id_assoc, rightConeApexBaseIso_hom_comp]
 
 /-- The comparison is induced by the actual apex and base inclusions into
 the total space over the cone. -/
@@ -89,9 +112,8 @@ theorem pointedColimitApexTotalIso_hom_comp [FunctorToTypes.Small.{u} K]
       ((pullbackLeftPullbackSndIso pointedSpacesProjection q (simplicialRightConeDiagram.app K)).inv ≫
         pullback.fst (pullback.snd pointedSpacesProjection q) (simplicialRightConeDiagram.app K)) =
     toKanHomotopyCategory.map (liftedColimitApexToConeFiber q ≫
-      pullback.fst (pullback.snd pointedSpacesProjection q) (simplicialRightConePoint.app K)) := by
-  simp only [pointedColimitApexTotalIso, Iso.trans_hom, asIso_hom, Functor.map_comp, Category.assoc,
-    ← Functor.mapIso_inv, Iso.hom_inv_id_assoc, rightConeApexBaseIso_hom_comp]
+      pullback.fst (pullback.snd pointedSpacesProjection q) (simplicialRightConePoint.app K)) :=
+  pointedApexTotalIso_of_geometric_hom_comp q (geometric_pointedBaseInclusion_of_isColimitDiagram q hq)
 
 /-- The pointed-spaces classifier restricted to the base diagram. -/
 abbrev pointedColimitDiagramProjection (q : simplicialRightCone K ⟶ spaces.{u}) :=
