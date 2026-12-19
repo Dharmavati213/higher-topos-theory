@@ -2,6 +2,7 @@ module
 
 public import HigherToposTheory.Chapter3.MarkedMappingSpaces
 public import LeanFormalizations.Quasicategories.LeftRightFibrations
+import Mathlib.CategoryTheory.Adjunction.Limits
 
 /-!
 # Maximal marking of right anodyne maps
@@ -155,6 +156,13 @@ private noncomputable def sharpCoreAdjunction : sharp.{u} ⊣ markedCoreFunctor.
           (sharpHomEquivMarkedCore _ _ f ≫ markedCoreMap g) ≫ _
         rw [Category.assoc, markedCoreMap_ι, ← Category.assoc]
         rfl }
+
+/-- Taking marked cores carries an actual pullback square to a simplicial pullback. -/
+theorem isPullback_markedCoreMap {A B C D : MarkedSSet.{u}}
+    {f : A ⟶ B} {g : A ⟶ C} {h : B ⟶ D} {k : C ⟶ D} (pb : IsPullback f g h k) :
+    IsPullback (markedCoreMap f) (markedCoreMap g) (markedCoreMap h) (markedCoreMap k) := by
+  let := sharpCoreAdjunction.rightAdjoint_preservesLimits
+  exact pb.map markedCoreFunctor
 
 /-- A map with the right lifting property against marked anodyne maps induces a
 right fibration on the marked cores. -/
