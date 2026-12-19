@@ -68,6 +68,7 @@ public import HigherToposTheory.Chapter1.CoherentRealizationHoms
 public import HigherToposTheory.Chapter1.MonotoneCoupling
 public import HigherToposTheory.Chapter1.RealizedStandardProducts
 public import HigherToposTheory.Chapter1.RealizationProductProbes
+public import HigherToposTheory.Chapter1.RealizedRelativePathLifting
 public import HigherToposTheory.Chapter1.RealizedHomotopyExtension
 public import HigherToposTheory.Chapter1.RealizedLiftingTests
 public import HigherToposTheory.Chapter1.RealizedKanComparison

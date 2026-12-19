@@ -179,6 +179,13 @@ example : List Lean.Name := [
 example : List Lean.Name := [
   ``HigherToposTheory.MarkedSSet.markedPrismInclusions_le_markedAnodyne]
 
+-- RealizedRelativePathLifting
+example : List Lean.Name := [
+  ``liftRealizedPrism,
+  ``relativePathTarget,
+  ``relativePathMap_apply,
+  ``relativePathMap_hasLiftingProperty]
+
 -- NecklaceColimit
 open HigherToposTheory.NecklaceShape in
 example : List Lean.Name := [
