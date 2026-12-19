@@ -1504,7 +1504,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 7.3.6.12,Remark,7.3.6,804,786,planned,,
 7.3.6.13,Remark,7.3.6,804,786,planned,,
 A.1.1.1,Definition,A.1.1,806,788,planned,,
-A.1.1.2,Definition,A.1.1,806,788,planned,,
+A.1.1.2,Definition,A.1.1,806,788,proved,HigherToposTheory.IsOrdinaryPresentable | HigherToposTheory.isOrdinaryPresentable_iff_isLocallyPresentable | HigherToposTheory.isPosetCompact_iff_isCardinalPresentable,"All four source clauses and both directions of the Mathlib comparison. Poset compactness tests the actual hom-colimit map and is equivalent to cardinal presentability by final reindexing."
 A.1.1.3,Remark,A.1.1,806,788,planned,,
 A.1.1.4,Remark,A.1.1,806,788,planned,,
 A.1.2.1,Remark,A.1.2,807,789,planned,,
