@@ -3,6 +3,7 @@ module
 public import HigherToposTheory.Chapter3.MarkedAnodyne
 public import HigherToposTheory.Chapter3.MarkedLimits
 public import HigherToposTheory.Chapter3.TransfiniteCoproducts
+public import HigherToposTheory.Chapter3.SourceWeakSaturation
 public import Mathlib.AlgebraicTopology.SimplicialSet.Monomorphisms
 
 /-!
@@ -16,21 +17,12 @@ in a category with small colimits weakly saturated if it is stable under pushout
 compositions and retracts. `IsWeaklySaturated` also asks for stability under coproducts. When
 coproducts indexed by `Type w` exist, coproduct closure needs only pushouts and transfinite
 compositions (`isStableUnderCoproducts_of_isStableUnderTransfiniteComposition`). Weak saturation
-then means stability under pushouts, retracts and Mathlib's transfinite compositions
-(`isWeaklySaturated_iff_of_hasCoproducts`), and `weakSaturation` is the smallest such class
-containing the generators (`weakSaturation_iff_of_hasCoproducts`).
-
-Mathlib's transfinite compositions are well-order-continuous: each limit stage is the colimit of
-the earlier stages. A.1.2.2 (2) also allows systems whose map from that colimit to the limit stage
-only lies in the class. For classes containing the isomorphisms, which both versions require
-(A.1.2.3 (1)), the two closure conditions agree: insert the colimit of the earlier stages before
-each limit stage. This comparison is not formalized.
-
-`MarkedSSet.{u}` has small colimits (`HigherToposTheory.Chapter3.MarkedLimits`). The class
-`markedAnodyne` is therefore the smallest class of maps that contains the generators of HTT
-Definition 3.1.1.1 and is stable under pushouts, retracts and Mathlib's transfinite compositions
-indexed by well-ordered types in `Type u` (`markedAnodyne_iff`). Up to the unformalized
-comparison above, this is weak saturation in the sense of A.1.2.2.
+then means stability under pushouts, retracts and Mathlib's transfinite compositions require continuity at limit stages. A.1.2.2 (2)
+allows a noninvertible comparison from the earlier colimit to the stage.
+`isStableUnderSourceTransfiniteComposition_iff` proves that the two closure conditions agree
+in the same index universe. The class `markedAnodyne` is consequently the smallest class
+containing the four source families and satisfying the three printed closure conditions
+(`markedAnodyne_iff_sourceWeaklySaturated`).
 
 ## Definition 3.1.2.2
 
@@ -59,11 +51,8 @@ section WeakSaturation
 variable {C : Type u'} [Category.{v'} C]
 
 /-- In a category with coproducts indexed by `Type w`, a class of morphisms is weakly saturated
-exactly when it is stable under pushouts, transfinite compositions and retracts. This is HTT
-Definition A.1.2.2 up to an unformalized comparison: Mathlib's transfinite compositions are
-well-order-continuous, while A.1.2.2 (2) only asks that the map from the colimit of the earlier
-stages to a limit stage lie in the class. The two conditions agree for classes containing the
-isomorphisms. -/
+in the Book's presentation exactly when it is stable under pushouts, well-order-continuous
+transfinite compositions and retracts. -/
 theorem isWeaklySaturated_iff_of_hasCoproducts [HasCoproducts.{w} C] (W : MorphismProperty C) :
     IsWeaklySaturated.{w} W ↔ W.IsStableUnderCobaseChange ∧
       W.IsStableUnderTransfiniteComposition.{w} ∧ W.IsStableUnderRetracts := by
@@ -81,6 +70,13 @@ theorem weakSaturation_iff_of_hasCoproducts [HasCoproducts.{w} C] (G : MorphismP
   ⟨fun hf W h₁ h₂ h₃ hG ↦ hf W ((isWeaklySaturated_iff_of_hasCoproducts W).2 ⟨h₁, h₂, h₃⟩) hG,
     fun hf W _ hG ↦ hf W inferInstance inferInstance inferInstance hG⟩
 
+/-- The Book's weak saturation is HTT Definition A.1.2.2 in a category with small colimits
+in the index universe. -/
+theorem isWeaklySaturated_iff_sourceWeaklySaturated [HasColimitsOfSize.{w,w} C]
+    (W : MorphismProperty C) : IsWeaklySaturated.{w} W ↔ IsSourceWeaklySaturated.{w} W := by
+  rw [isWeaklySaturated_iff_of_hasCoproducts, IsSourceWeaklySaturated,
+    isStableUnderSourceTransfiniteComposition_iff]
+
 end WeakSaturation
 
 /-- The monomorphisms of simplicial sets form a weakly saturated class. -/
@@ -88,15 +84,21 @@ instance isWeaklySaturated_monomorphisms_sSet : IsWeaklySaturated.{u} (monomorph
 
 namespace MarkedSSet
 
-/-- HTT Definition 3.1.1.1: a map is marked anodyne exactly when it belongs to every class that
-contains the four generating families and is stable under pushouts, retracts and Mathlib's
-well-order-continuous transfinite compositions. This is weak saturation as in Definition A.1.2.2
-up to the unformalized comparison of these transfinite compositions with those of A.1.2.2. -/
+/-- A map is marked anodyne if it belongs to every class containing the four generating families
+and closed under pushouts, retracts and well-order-continuous transfinite compositions. -/
 theorem markedAnodyne_iff {X Y : MarkedSSet.{u}} (f : X ⟶ Y) :
     markedAnodyne f ↔ ∀ W : MorphismProperty MarkedSSet.{u}, W.IsStableUnderCobaseChange →
       W.IsStableUnderTransfiniteComposition.{u} → W.IsStableUnderRetracts →
       markedAnodyneGenerators ≤ W → W f :=
   weakSaturation_iff_of_hasCoproducts _ f
+
+/-- HTT Definition 3.1.1.1. Marked anodyne maps are the weakly saturated class generated
+by the four source families, using exactly the three closure conditions of A.1.2.2. -/
+theorem markedAnodyne_iff_sourceWeaklySaturated {X Y : MarkedSSet.{u}} (f : X ⟶ Y) :
+    markedAnodyne f ↔ ∀ W : MorphismProperty MarkedSSet.{u},
+      IsSourceWeaklySaturated.{u} W → markedAnodyneGenerators ≤ W → W f := by
+  change weakSaturation.{u} markedAnodyneGenerators f ↔ _
+  simp only [weakSaturation, isWeaklySaturated_iff_sourceWeaklySaturated]
 
 /-! ### Definition 3.1.2.2 -/
 
