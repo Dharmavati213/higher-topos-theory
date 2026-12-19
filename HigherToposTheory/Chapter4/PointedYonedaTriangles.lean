@@ -162,16 +162,18 @@ private theorem endpointOfLift_homotopy {B E S Q : SSet.{u}} [Q.KanComplex]
   rw [CategoryTheory.Functor.map_comp, CategoryTheory.Functor.map_comp, h]
 
 /-- A cylinder family with its simplicial parameter first. -/
-def cylinderFamilyPrism {B S : SSet.{u}} {x y : S _⦋0⦌}
+@[expose] def cylinderFamilyPrism {B S : SSet.{u}} {x y : S _⦋0⦌}
     (b : B ⟶ cylinderMappingFiber x y) : B ⊗ Δ[1] ⟶ S :=
   (β_ B (Δ[1] : SSet.{u})).hom ≫ (cylinderMappingFiberHomEquiv x y b).val
 
-private theorem cylinderFamilyPrism_zero {B S : SSet.{u}} {x y : S _⦋0⦌}
+/-- The initial endpoint is the chosen source vertex. -/
+theorem cylinderFamilyPrism_zero {B S : SSet.{u}} {x y : S _⦋0⦌}
     (b : B ⟶ cylinderMappingFiber x y) : SSet.ι₀ ≫ cylinderFamilyPrism b = SSet.const x := by
   rw [cylinderFamilyPrism, ← Category.assoc, ι₀_braiding_eq_leftCylinderEndpoint]
   exact (cylinderMappingFiberHomEquiv x y b).property.1
 
-private theorem cylinderFamilyPrism_one {B S : SSet.{u}} {x y : S _⦋0⦌}
+/-- The terminal endpoint is the chosen target vertex. -/
+theorem cylinderFamilyPrism_one {B S : SSet.{u}} {x y : S _⦋0⦌}
     (b : B ⟶ cylinderMappingFiber x y) : SSet.ι₁ ≫ cylinderFamilyPrism b = SSet.const y := by
   rw [cylinderFamilyPrism, ← Category.assoc, ι₁_braiding_eq_leftCylinderEndpoint]
   exact (cylinderMappingFiberHomEquiv x y b).property.2
@@ -413,11 +415,11 @@ private abbrev liftedKan (X : KanCat.{u}) := liftSSet.obj X.obj
 private abbrev liftedHom (X Y : KanCat.{u}) := liftSSet.obj ((ihom X.obj).obj Y.obj)
 
 /-- Evaluation before passing from the lifted target Kan complex to the pointed fibre. -/
-def liftedKanEvaluation (X Y : KanCat.{u}) :
+@[expose] def liftedKanEvaluation (X Y : KanCat.{u}) :
     (SSet.uliftFunctor.{u + 1, u}).obj X.obj ⊗ (SSet.uliftFunctor.{u + 1, u}).obj ((ihom X.obj).obj Y.obj) ⟶
       (SSet.uliftFunctor.{u + 1, u}).obj Y.obj :=
-  Functor.LaxMonoidal.μ liftSSet X.obj ((ihom X.obj).obj Y.obj) ≫
-    liftSSet.map ((ihom.ev X.obj).app Y.obj)
+  Functor.LaxMonoidal.μ (SSet.uliftFunctor.{u + 1, u}) X.obj ((ihom X.obj).obj Y.obj) ≫
+    (SSet.uliftFunctor.{u + 1, u}).map ((ihom.ev X.obj).app Y.obj)
 
 /-- The cylinder family of the lifted internal hom. -/
 abbrev pointedRightCylinder (X Y : KanCat.{u}) :=

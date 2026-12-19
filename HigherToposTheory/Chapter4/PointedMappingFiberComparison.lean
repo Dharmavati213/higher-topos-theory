@@ -5,7 +5,7 @@ public import HigherToposTheory.Chapter2.CoherentNerveRightMappingUniverse
 public import LeanFormalizations.Quasicategories.MappingSpaceCylinderComparison
 import HigherToposTheory.Chapter2.LeftMappingSpaces
 import HigherToposTheory.Chapter1.SimplicialExponentialHomotopy
-import HigherToposTheory.Chapter4.FatUndercategoryFibres
+public import HigherToposTheory.Chapter4.FatUndercategoryFibres
 
 /-!
 # Mapping fibrations and the internal hom of spaces
@@ -163,7 +163,7 @@ theorem pointedFiberToCylinder_fixedSource (X : KanCat.{u}) :
   rfl
 
 /-- The lifted Kan complex maps into the same cylinder via the right mapping space. -/
-def liftedSpaceToCylinder (X : KanCat.{u}) :
+@[expose] def liftedSpaceToCylinder (X : KanCat.{u}) :
     (SSet.uliftFunctor.{u + 1, u}).obj X.obj ⟶ cylinderMappingFiber (spaces.ofKan onePointSpace) (spaces.ofKan X) :=
   (SSet.uliftFunctor.{u + 1, u}).map (MonoidalClosed.unitNatIso.app X.obj).hom ≫
     spacesInternalHomToRightMapping onePointSpace X ≫ rightMappingSpaceCylinderInclusion _ _

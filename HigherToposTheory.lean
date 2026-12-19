@@ -486,6 +486,7 @@ public import HigherToposTheory.Chapter4.PointedMappingFibration
 public import HigherToposTheory.Chapter4.PointedMappingFiberComparison
 public import HigherToposTheory.Chapter4.PointedYonedaTransport
 public import HigherToposTheory.Chapter4.PointedYonedaTriangles
+public import HigherToposTheory.Chapter4.PointedEvaluationTriangles
 public import HigherToposTheory.Chapter4.FilteredGeometricColimits
 public import HigherToposTheory.Chapter4.RightMappingLeftColumn
 public import HigherToposTheory.Chapter4.RightMappingComparisonSquare
