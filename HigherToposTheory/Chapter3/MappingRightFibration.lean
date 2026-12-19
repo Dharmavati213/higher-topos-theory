@@ -290,6 +290,20 @@ def mappingRightFiberFamily {A E S T : SSet.{u}} (p : E ⟶ S) (a : A ⟶ S)
       _ = (fst _ _ ≫ pullback.fst v p) ≫ v := congrArg (· ≫ v) h
       _ = (fst _ _ ≫ pullback.snd v p) ≫ p := by simp only [Category.assoc, pullback.condition])
 
+/-- The base projection of a fibre family remembers the parameter's base point. -/
+@[reassoc]
+theorem mappingRightFiberFamily_fst {A E S T : SSet.{u}} (p : E ⟶ S) (a : A ⟶ S)
+    (v : (Δ[0] : SSet.{u}) ⟶ S) (b : T ⟶ pullback a v) :
+    mappingRightFiberFamily p a v b ≫ pullback.fst a p = snd _ _ ≫ b ≫ pullback.fst a v :=
+  pullback.lift_fst _ _ _
+
+/-- The total-space projection of a fibre family remembers its fibre value. -/
+@[reassoc]
+theorem mappingRightFiberFamily_snd {A E S T : SSet.{u}} (p : E ⟶ S) (a : A ⟶ S)
+    (v : (Δ[0] : SSet.{u}) ⟶ S) (b : T ⟶ pullback a v) :
+    mappingRightFiberFamily p a v b ≫ pullback.snd a p = fst _ _ ≫ pullback.snd v p :=
+  pullback.lift_snd _ _ _
+
 set_option backward.isDefEq.respectTransparency false in
 private theorem pointSectionProbe_eval {S T : SSet.{u}} (R : Over S)
     (v : (Δ[0] : SSet.{u}) ⟶ S) (f : T ⟶ pullback R.hom v) :
