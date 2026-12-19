@@ -512,7 +512,7 @@ private theorem limit_assoc (hF : InjectiveOnObjects F) (v x y z : Obj F) :
   exact e_assoc_assoc SSet.{u} a b c d (homι F pqr)
 
 /-- The simplicial category built from the actual object and Hom colimits. -/
-def sequentialColimit (hF : InjectiveOnObjects F) : SCat.{u} :=
+def filteredColimit (hF : InjectiveOnObjects F) : SCat.{u} :=
   @EnrichedCat.of SSet.{u} _ _ (Obj F)
     { Hom := limitHom F
       id := limitId F
@@ -522,7 +522,7 @@ def sequentialColimit (hF : InjectiveOnObjects F) : SCat.{u} :=
       assoc := limit_assoc F hF }
 
 private def stageLeg (hF : InjectiveOnObjects F) (n : J) :
-    F.obj n ⟶ sequentialColimit F hF where
+    F.obj n ⟶ filteredColimit F hF where
   obj := objι F n
   map a b := homι F ⟨a, b, rfl, rfl⟩
   map_id a := (limitId_eq_stageId F hF a rfl).symm
@@ -546,7 +546,7 @@ private theorem homι_transport {n : J} {x y x' y' : Obj F} {a b : F.obj n}
 
 /-- The colimit cocone with its original object and Hom inclusions. -/
 def filteredCocone (hF : InjectiveOnObjects F) : Cocone F where
-  pt := sequentialColimit F hF
+  pt := filteredColimit F hF
   ι.app := stageLeg F hF
   ι.naturality n m f := by
     refine EnrichedFunctor.ext SSet.{u} (objι_map F f) ?_
@@ -650,7 +650,7 @@ private theorem repComp_homMap {n : J} {x y z : Obj F} {D : SCat.{u}}
   exact f.map_comp _ _ _
 
 private def filteredDesc (hF : InjectiveOnObjects F) (S : Cocone F) :
-    sequentialColimit F hF ⟶ S.pt where
+    filteredColimit F hF ⟶ S.pt where
   obj := objDesc F S
   map := homDesc F S
   map_id x := by
