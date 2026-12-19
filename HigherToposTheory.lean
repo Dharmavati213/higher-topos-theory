@@ -7,6 +7,7 @@ public import HigherToposTheory.Chapter1.HomotopyClassUnits
 public import HigherToposTheory.Chapter1.MappingCategory
 public import HigherToposTheory.Chapter1.FunctorCategory
 public import HigherToposTheory.Chapter1.FundamentalComponents
+public import HigherToposTheory.Chapter1.PerfectIsomorphisms
 public import HigherToposTheory.Chapter1.CompactlyGeneratedWeakHausdorff
 public import HigherToposTheory.Chapter1.WeakHausdorffImages
 public import HigherToposTheory.Chapter1.WeakHausdorffProducts
