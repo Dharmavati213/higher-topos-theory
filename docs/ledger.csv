@@ -540,7 +540,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 4.4.2.5,Corollary,4.4.2,314,296,planned,,
 4.4.2.6,Proposition,4.4.2,314,296,planned,,
 4.4.2.7,Proposition,4.4.2,315,297,planned,,
-4.4.2.8,Lemma,4.4.2,315,297,planned,,
+4.4.2.8,Lemma,4.4.2,315,297,proved,HigherToposTheory.isRelativeColimitDiagram_of_isLeftFibration | HigherToposTheory.isRelativeColimitDiagram_of_leftFibrations,For any left fibration every original cone on a geometrically weakly contractible simplicial set is a relative colimit diagram. The actual relative undercategory comparison is a trivial Kan fibration.
 4.4.2.9,Proposition,4.4.2,316,298,planned,,
 4.4.3.1,Proposition,4.4.3,317,299,planned,,
 4.4.3.2,Proposition,4.4.3,317,299,planned,,
