@@ -99,7 +99,35 @@ example :
     (q := 𝟙 (Δ[1] : SSet.{0})) (snd (Δ[0] : SSet.{0}) Δ[1])
     (fun _ ↦ isCocartesianEdge_id_deltaOne _)
 
-/-- Positive witness for HTT Lemmas 5.2.3.2 & 5.2.3.3 on `q = 𝟙 Δ[1]` with the nondegenerate edge
+/-- Positive witness for HTT Lemma 5.2.3.2 (1) & (2) on `q = 𝟙 Δ[1]` with the nondegenerate edge
+`𝟙 Δ[1] : 0 → 1`: lifting the terminal object of `(Δ[1])_{0/}` yields an `r`-Cartesian edge in
+`(Δ[1])_{0/}` over `𝟙 Δ[1]`. -/
+example :
+    let r := simplicialUndercategoryProjection v0
+    ∃ fBar : (Δ[1] : SSet.{0}) ⟶ simplicialUndercategory v0,
+      fBar ≫ r = 𝟙 (Δ[1] : SSet.{0}) ∧ IsCartesianEdge r fBar := by
+  let : InnerFibration (𝟙 (Δ[1] : SSet.{0})) := innerFibration_id_deltaOne
+  have hp : v0 ≫ 𝟙 (Δ[1] : SSet.{0}) = v0 := Category.comp_id _
+  let dBar : (Δ[0] : SSet.{0}) ⟶ simplicialUndercategory v0 :=
+    (simplicialUndercategoryHomEquiv v0 Δ[0]).symm
+      ⟨(simplicialJoinStdIso 0 0).hom, by
+        rw [simplicialJoinStdIso_inl]
+        apply SSet.yonedaEquiv.injective
+        apply stdSimplex.ext
+        intro j; fin_cases j; rfl⟩
+  have hdBar : dBar ≫ simplicialUndercategoryProjection v0 = stdSimplex.δ (0 : Fin 2) ≫ 𝟙 Δ[1] := by
+    rw [simplicialUndercategoryProjection_homEquiv, Category.comp_id]
+    dsimp only [dBar]
+    rw [Equiv.apply_symm_apply, simplicialJoinStdIso_inr]
+    apply SSet.yonedaEquiv.injective
+    apply stdSimplex.ext
+    intro j; fin_cases j; rfl
+  obtain ⟨fBar, _, hfBar_r⟩ := exists_simplicialUndercategory_lift_of_isCartesianEdge
+    (q := 𝟙 (Δ[1] : SSet.{0})) v0 hp (isCartesianEdge_id_deltaOne (𝟙 Δ[1])) dBar hdBar
+  exact ⟨fBar, hfBar_r, isCartesianEdge_simplicialUndercategoryProjection_of_isCartesianEdge
+    (q := 𝟙 (Δ[1] : SSet.{0})) v0 hp (by rw [hfBar_r]; exact isCartesianEdge_id_deltaOne _)⟩
+
+/-- Positive witness for HTT Lemma 5.2.3.3 on `q = 𝟙 Δ[1]` with the nondegenerate edge
 `𝟙 Δ[1] : 0 → 1`. -/
 example :
     let : (Δ[1] : SSet.{0}).Quasicategory := quasicategory_stdSimplex 1
