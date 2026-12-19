@@ -714,7 +714,7 @@ theorem naturality_app (a : ParameterizedTransformation F G K) (x y : B)
       (G.action x y).app d ⟨h, (a.app y).app d ⟨v, k⟩⟩ :=
   ConcreteCategory.congr_hom (NatTrans.congr_app (a.naturality x y) d) ⟨h, v, k⟩
 
-def reparameterize (f : K ⟶ L) (a : ParameterizedTransformation F G L) :
+@[expose] def reparameterize (f : K ⟶ L) (a : ParameterizedTransformation F G L) :
     ParameterizedTransformation F G K where
   app x := F.value x ◁ f ≫ a.app x
   naturality x y := by
@@ -724,11 +724,11 @@ def reparameterize (f : K ⟶ L) (a : ParameterizedTransformation F G L) :
     rintro ⟨h, v, k⟩
     exact a.naturality_app x y d h v (f.app d k)
 
-def id (F : SimplicialPresheaf B) (K : SSet.{u}) : ParameterizedTransformation F F K where
+@[expose] def id (F : SimplicialPresheaf B) (K : SSet.{u}) : ParameterizedTransformation F F K where
   app _ := fst _ _
   naturality _ _ := rfl
 
-def comp (a : ParameterizedTransformation F G K) (b : ParameterizedTransformation G H K) :
+@[expose] def comp (a : ParameterizedTransformation F G K) (b : ParameterizedTransformation G H K) :
     ParameterizedTransformation F H K where
   app x := lift (a.app x) (snd _ _) ≫ b.app x
   naturality x y := by
@@ -812,7 +812,7 @@ theorem ParameterizedTransformation.exterior_reparameterize (f : K ⟶ L)
 
 /-- The simplicial mapping object of enriched presheaves. Its simplices are
 actual families of transformations parametrized by the standard simplex. -/
-def enrichedMapping (F G : SimplicialPresheaf B) : SSet.{u} where
+@[expose] def enrichedMapping (F G : SimplicialPresheaf B) : SSet.{u} where
   obj d := ParameterizedTransformation F G (stdSimplex.obj d.unop)
   map f := ↾(ParameterizedTransformation.reparameterize (stdSimplex.map f.unop))
   map_id d := by
@@ -1381,9 +1381,19 @@ abbrev SliceParameterizedMap (A B : Over S) (K : SSet.{u}) :=
 
 namespace SliceParameterizedMap
 
-variable {A B : Over S} {K L : SSet.{u}}
+variable {A B C : Over S} {K L : SSet.{u}}
 
-def reparameterize (f : K ⟶ L) (m : SliceParameterizedMap A B L) :
+/-- The parameter-independent identity in the slice. -/
+@[expose] def id (A : Over S) (K : SSet.{u}) : SliceParameterizedMap A A K :=
+  ⟨fst _ _, rfl⟩
+
+/-- Compose two slice maps using the same value of the parameter. -/
+@[expose] def comp (a : SliceParameterizedMap A B K) (b : SliceParameterizedMap B C K) :
+    SliceParameterizedMap A C K :=
+  ⟨lift a.val (snd _ _) ≫ b.val, by
+    rw [Category.assoc, b.property, CartesianMonoidalCategory.lift_fst_assoc, a.property]⟩
+
+@[expose] def reparameterize (f : K ⟶ L) (m : SliceParameterizedMap A B L) :
     SliceParameterizedMap A B K :=
   ⟨A.left ◁ f ≫ m.val, by
     rw [Category.assoc, m.property, CartesianMonoidalCategory.whiskerLeft_fst_assoc]⟩
@@ -1391,7 +1401,7 @@ def reparameterize (f : K ⟶ L) (m : SliceParameterizedMap A B L) :
 end SliceParameterizedMap
 
 /-- The actual simplicial mapping object in the slice. -/
-def sliceEnrichedMapping (A B : Over S) : SSet.{u} where
+@[expose] def sliceEnrichedMapping (A B : Over S) : SSet.{u} where
   obj d := SliceParameterizedMap A B (stdSimplex.obj d.unop)
   map f := ↾(SliceParameterizedMap.reparameterize (stdSimplex.map f.unop))
   map_id d := by
@@ -1435,6 +1445,13 @@ def coherentUnstraighteningEnrichedHom {G₀ : SimplicialPresheaf B} :
     intro a
     apply Subtype.ext
     exact coherentUnstraighteningParameterizedMap_reparameterize F φ (stdSimplex.map f.unop) a
+
+/-- A simplex of the enriched map is evaluated on the standard simplex
+by the actual parameterized unstraightening map. -/
+@[simp] theorem coherentUnstraighteningEnrichedHom_app_val {G₀ : SimplicialPresheaf B}
+    (d : SimplexCategoryᵒᵖ) (a : F.ParameterizedTransformation G₀ (stdSimplex.obj d.unop)) :
+    ((coherentUnstraighteningEnrichedHom F φ (G₀ := G₀)).app d a).val =
+      coherentUnstraighteningParameterizedMap F φ a := (rfl)
 
 theorem coherentUnstraighteningParameterizedMap_id (K : SSet.{u}) :
     coherentUnstraighteningParameterizedMap F φ (SimplicialPresheaf.ParameterizedTransformation.id F K) = fst _ _ := by
@@ -1484,7 +1501,7 @@ theorem coherentUnstraighteningParameterizedMap_comp {K : SSet.{u}} {G₀ H : Si
 set_option maxHeartbeats 600000 in
 /-- A unit-graded transformation gives a parameterized transformation by ignoring
 the parameter. -/
-def SimplicialPresheaf.ParameterizedTransformation.ofTransformation {G₀ : SimplicialPresheaf B}
+@[expose] def SimplicialPresheaf.ParameterizedTransformation.ofTransformation {G₀ : SimplicialPresheaf B}
     (K : SSet.{u}) (a : F.Transformation G₀) :
     SimplicialPresheaf.ParameterizedTransformation F G₀ K where
   app x := fst _ _ ≫ SimplicialPresheaf.Transformation.mapValue a x
