@@ -1,4 +1,5 @@
 import HigherToposTheory.Chapter5.KappaClosed
+import HigherToposTheory.Chapter5.RightExactColimits
 
 /-! The walking isomorphism admits small colimits. Its Book overcategory
 over the edge between the two vertices admits an empty colimit and the
@@ -57,3 +58,15 @@ example {κ : Cardinal.{v}} (hκ : κ.IsRegular) :
   obtain ⟨f, _, hf⟩ :=
     (hClosed.overcategory walkingIsoEdge).exists_colimitDiagram hK (hInitial.to _)
   exact ⟨f, hf, (hClosed.isColimitDiagram_iff_comp_projection walkingIsoEdge hK f).1 hf⟩
+
+-- The projection from the slice over the walking arrow preserves finite
+-- colimit diagrams by the slice theorem, so it is right exact.
+example : IsRightExact (simplicialOvercategoryProjection walkingIsoEdge.{u}) := by
+  let hClosed : IsKappaClosed coherentIso.{u} Cardinal.aleph0.{u} :=
+    coherentIso_closed Cardinal.fact_isRegular_aleph0.out
+  let := hClosed.quasicategory
+  apply (isRightExact_iff_preservesFiniteColimits (hClosed.overcategory walkingIsoEdge) _).2
+  intro K hK c hc
+  have hSmall : HasCardinalLT K.N Cardinal.aleph0.{u} :=
+    (LeanFormalizations.Quasicategories.isKappaSmall_aleph0_iff K).2 hK
+  exact (hClosed.isColimitDiagram_iff_comp_projection walkingIsoEdge hSmall c).1 hc

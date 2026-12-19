@@ -1,6 +1,7 @@
 module
 
 public import HigherToposTheory.Chapter2.InfinityColimits
+public import HigherToposTheory.Chapter5.KappaClosed
 public import HigherToposTheory.Chapter5.RightExact
 import LeanFormalizations.Quasicategories.RightExactColimits
 import LeanFormalizations.Quasicategories.RightExactUndercategories
@@ -11,6 +12,8 @@ import LeanFormalizations.Quasicategories.RightExactUndercategories
 HTT Lemma 5.3.2.8 and Proposition 5.3.2.9 for the Book undercategory and
 colimit cocone. The Book comparison transports the shared undercategory
 theorem and the converse colimit criterion along actual postcomposition.
+At `ℵ₀`, the two directions give the finite-colimit criterion in
+[HTT Remark 5.3.2.3, printed p. 389](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=407).
 -/
 
 public section
@@ -113,5 +116,27 @@ theorem isKappaRightExact_of_preservesKappaSmallColimits
         (e.hom.app (op ⦋0⦌) a) at hImageEq
     rw [ha] at hImageEq
     rwa [hImageEq] at hImage
+
+/-- **HTT Remark 5.3.2.3.** If the source admits finite colimits, a functor is
+right exact precisely when it preserves every colimit diagram of finite shape. -/
+theorem isRightExact_iff_preservesFiniteColimits
+    {C D : SSet.{u}} [D.Quasicategory] (hC : IsKappaClosed C Cardinal.aleph0.{u})
+    (F : C ⟶ D) :
+    IsRightExact F ↔ ∀ ⦃K : SSet.{u}⦄, K.Finite →
+      ∀ ⦃c : simplicialJoin K (Δ[0] : SSet.{u}) ⟶ C⦄, IsColimitDiagram c →
+        IsColimitDiagram (c ≫ F) := by
+  have small (K : SSet.{u}) : HasCardinalLT K.N Cardinal.aleph0.{u} ↔ K.Finite :=
+    LeanFormalizations.Quasicategories.isKappaSmall_aleph0_iff K
+  constructor
+  · intro h K hK _ hc
+    exact h.isColimitDiagram_postcomp ((small K).2 hK) hc
+  · intro h
+    let := hC.quasicategory
+    apply isKappaRightExact_of_preservesKappaSmallColimits hC.isRegular
+      (fun {K} hK p ↦ hC.exists_colimit (K := K) hK p)
+    intro K hK p c hc
+    apply (isInfinityColimit_iff_isColimitDiagram (p ≫ F) _).2
+    rw [simplicialUndercategoryVertexEquiv_postcomp]
+    exact h ((small K).1 hK) ((isInfinityColimit_iff_isColimitDiagram p c).1 hc)
 
 end HigherToposTheory

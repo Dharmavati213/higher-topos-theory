@@ -34,7 +34,7 @@ def bifibrationOpBaseIso (S T : SSet.{u}) : (S ⊗ T).op ≅ T.op ⊗ S.op :=
   prodComparisonIso SSet.opFunctor S T ≪≫ β_ S.op T.op
 
 /-- The opposite of the given map, with the two base factors exchanged. -/
-def bifibrationOp {X S T : SSet.{u}} (p : X ⟶ S ⊗ T) : X.op ⟶ T.op ⊗ S.op :=
+@[expose] def bifibrationOp {X S T : SSet.{u}} (p : X ⟶ S ⊗ T) : X.op ⟶ T.op ⊗ S.op :=
   SSet.opFunctor.map p ≫ (bifibrationOpBaseIso S T).hom
 
 @[reassoc (attr := simp)]

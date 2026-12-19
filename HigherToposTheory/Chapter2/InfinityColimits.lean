@@ -193,6 +193,14 @@ def simplicialUndercategoryVertexEquiv {K C : SSet.{u}} (p : K ⟶ C) :
       { f : simplicialJoin K (Δ[0] : SSet.{u}) ⟶ C // simplicialJoinInl K Δ[0] ≫ f = p } :=
   SSet.yonedaEquiv.symm.trans (simplicialUndercategoryHomEquiv p Δ[0])
 
+/-- The join extension of a cocone vertex is the extension of its representing point map. -/
+theorem simplicialUndercategoryVertexEquiv_apply_val {K C : SSet.{u}} (p : K ⟶ C)
+    (c : (simplicialUndercategory p) _⦋0⦌) :
+    (simplicialUndercategoryVertexEquiv p c).val =
+      (simplicialUndercategoryHomEquiv p Δ[0] (SSet.yonedaEquiv.symm c)).val := by
+  unfold simplicialUndercategoryVertexEquiv
+  rfl
+
 /-- The vertex of `C_{p/}` given by an extension over `K ⋆ Δ⁰` is the vertex of the
 corresponding map `Δ⁰ ⟶ C_{p/}`. -/
 theorem simplicialUndercategoryVertexEquiv_symm_apply {K C : SSet.{u}} (p : K ⟶ C)
@@ -207,6 +215,14 @@ def simplicialOvercategoryVertexEquiv {K C : SSet.{u}} (p : K ⟶ C) :
     (simplicialOvercategory p) _⦋0⦌ ≃
       { f : simplicialJoin (Δ[0] : SSet.{u}) K ⟶ C // simplicialJoinInr Δ[0] K ≫ f = p } :=
   SSet.yonedaEquiv.symm.trans (simplicialOvercategoryHomEquiv p Δ[0])
+
+/-- The join extension of a cone vertex is the extension of its representing point map. -/
+theorem simplicialOvercategoryVertexEquiv_apply_val {K C : SSet.{u}} (p : K ⟶ C)
+    (c : (simplicialOvercategory p) _⦋0⦌) :
+    (simplicialOvercategoryVertexEquiv p c).val =
+      (simplicialOvercategoryHomEquiv p Δ[0] (SSet.yonedaEquiv.symm c)).val := by
+  unfold simplicialOvercategoryVertexEquiv
+  rfl
 
 /-- **HTT Remark 1.2.13.5.** A map `f : K ⋆ Δ⁰ ⟶ C` is a colimit diagram when, as a vertex of
 the undercategory of its restriction to `K`, it is a colimit of that restriction. -/
@@ -375,26 +391,6 @@ theorem range_le_fullSubcategory_of_boundary {C : SSet.{u}}
   change P (SSet.HomotopyCategory.mk (C.map v.op (g.app d s)))
   rw [← hnat]
   exact h t
-
-/-- A map out of a join lands in a Book full subcategory when its restrictions to both factors
-do. -/
-private theorem simplicialJoin_range_le_fullSubcategory {K Y C : SSet.{u}}
-    (P : ObjectProperty C.HomotopyCategory) (g : simplicialJoin K Y ⟶ C)
-    (hK : SSet.Subcomplex.range (simplicialJoinInl K Y ≫ g) ≤ fullSubcategory C P)
-    (hY : SSet.Subcomplex.range (simplicialJoinInr K Y ≫ g) ≤ fullSubcategory C P) :
-    SSet.Subcomplex.range g ≤ fullSubcategory C P := by
-  rintro d _ ⟨s, rfl⟩ v
-  have hnat := ConcreteCategory.congr_hom (g.naturality v.op) s
-  change g.app (op ⦋0⦌) ((simplicialJoin K Y).map v.op s) = C.map v.op (g.app d s) at hnat
-  change P (SSet.HomotopyCategory.mk (C.map v.op (g.app d s)))
-  rw [← hnat]
-  apply (mem_fullSubcategory_obj_zero P _).1
-  rcases simplicialJoin_vertex_mem_range K Y ((simplicialJoin K Y).map v.op s) with
-    ⟨k, hk⟩ | ⟨y, hy⟩
-  · rw [← hk]
-    exact hK _ ⟨k, rfl⟩
-  · rw [← hy]
-    exact hY _ ⟨y, rfl⟩
 
 end FullSubcategories
 
