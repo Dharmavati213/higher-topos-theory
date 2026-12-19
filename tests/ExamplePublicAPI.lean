@@ -290,6 +290,16 @@ example : List Lean.Name := [
   ``HigherToposTheory.fullSubcategoryPullbackIso_hom_fst,
   ``HigherToposTheory.quasicategoryFullSubcategoryPullbackIso]
 
+-- EnrichedExponentialComparison
+example : List Lean.Name := [
+  ``enrichedExpComparison,
+  ``uncurry_enrichedExpComparison,
+  ``enrichedExpComparison_curry',
+  ``enrichedFunctorOfExpComparison,
+  ``enrichedExpComparison_functor_comp,
+  ``enrichedExpComparison_naturality,
+  ``isIso_enrichedExpComparison_adjoint]
+
 -- GeometricHomotopyEnrichment
 example : List Lean.Name := [
   ``HigherToposTheory.cgTensor_components_bijective,
