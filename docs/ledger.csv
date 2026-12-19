@@ -532,7 +532,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 4.3.3.8,Proposition,4.3.3,306,288,planned,,
 4.3.3.9,Lemma,4.3.3,307,289,planned,,
 4.3.3.10,Proposition,4.3.3,308,290,planned,,
-4.4.1.1,Proposition,4.4.1,312,294,planned,,
+4.4.1.1,Proposition,4.4.1,312,294,proved,discreteNerveIsoCoproduct; discreteDiagram; IsCoproduct; IsCoproductDiagram; IsProduct; IsProductDiagram; isRightAnodyne_sigmaMap; simplicialUndercategoryCoproductHomEquiv; trivialKanFibrations_coproductColimitLeftMap; trivialKanFibrations_coproductColimitRightMap; isInfinityColimit_coproductColimitSpan_iff; exists_isInfinityColimit_sigma_with_vertex_iff; exists_isInfinityColimit_sigma_iff; exists_isInfinityColimit_sigma_with_vertex_of_colimits_iff; exists_isInfinityColimit_sigma_of_colimits_iff; exists_isInfinityLimit_sigma_with_vertex_iff; exists_isInfinityLimit_sigma_iff,"Coproduct decomposition of colimits over disjoint unions in HigherToposTheory.Chapter4.CoproductColimits, proved directly via the span of trivial Kan fibrations C_{(\coprod p_\alpha)/} \leftarrow C_{(\coprod \bar p_\alpha)/} \to C_{X/} (using simplicialJoinUnderRight_preservesColimitsOfShape and coproducts of right anodyne cone-point inclusions, uniformly for all small index sets including empty A) rather than via Corollary 4.2.3.10. Gives both existence equivalence and exact object-level identification of colimits of \coprod p_\alpha with coproducts of {X_\alpha}, plus the dual product decomposition of limits over disjoint unions via SSet.op."
 4.4.2.1,Lemma,4.4.2,313,295,planned,,
 4.4.2.2,Proposition,4.4.2,314,296,planned,,
 4.4.2.3,Remark,4.4.2,314,296,planned,,
