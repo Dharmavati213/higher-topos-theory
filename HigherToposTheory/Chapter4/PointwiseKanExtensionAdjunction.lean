@@ -198,6 +198,14 @@ def pointwiseSectionRightMappingSpaceMap (s : 𝒲 ⟶ 𝒱) (hs : s ≫ res = �
     rightMappingSpace (s.app (op ⦋0⦌) F) H ⟶ rightMappingSpace F ((res).app (op ⦋0⦌) H) :=
   rightMappingSpaceMapOfEq res (strictSection_restriction_vertex P p G s hs F) rfl
 
+/-- Restriction on right mapping spaces uses the source identification
+given by evaluating the strict section equation at the chosen vertex. -/
+theorem pointwiseSectionRightMappingSpaceMap_eq (s : 𝒲 ⟶ 𝒱) (hs : s ≫ res = 𝟙 𝒲)
+    (F : 𝒲 _⦋0⦌) (H : 𝒱 _⦋0⦌) :
+    pointwiseSectionRightMappingSpaceMap P p G s hs F H =
+      rightMappingSpaceMapOfEq res (ConcreteCategory.congr_hom (congr_app hs (op ⦋0⦌)) F) rfl := by
+  rw [pointwiseSectionRightMappingSpaceMap]
+
 /-- Every strict left Kan extension section of Corollary 4.3.2.16 has the
 trivial Kan fibration on right mapping spaces used to test its identity unit. -/
 theorem trivialKanFibrations_pointwiseSectionRightMappingSpaceMap
