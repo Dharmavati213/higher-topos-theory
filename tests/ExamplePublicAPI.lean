@@ -54,6 +54,13 @@ example : List Lean.Name := [
   ``HigherToposTheory.SimplicialMap.not_isCategoricalEquivalence_stdSimplex_δ_one,
   ``HigherToposTheory.SimplicialMap.not_isCategoricalEquivalence_stdSimplex_one_toPoint]
 
+-- RealizedOpenCells
+example : List Lean.Name := [
+  ``PositiveBarycentric,
+  ``exists_positive_realizationPoint,
+  ``bijective_positive_realizationPoint,
+  ``isEmbedding_positive_realizationPoint]
+
 -- CategoricalIntervals
 example : List Lean.Name := [
   ``HigherToposTheory.isCategoricalInterval_rightMappingWeight,
