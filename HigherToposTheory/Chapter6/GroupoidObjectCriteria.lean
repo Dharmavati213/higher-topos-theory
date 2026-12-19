@@ -1,6 +1,7 @@
 module
 
 public import HigherToposTheory.Chapter6.OrdinarySimplicialObjects
+public import HigherToposTheory.Chapter6.FaceWedgeHornCells
 public import HigherToposTheory.Chapter4.CategoryOfSimplicesComma
 public import HigherToposTheory.Chapter4.LastVertexMap
 public import HigherToposTheory.Chapter2.RelativeOvercategoryRightFibration
@@ -147,6 +148,23 @@ theorem isPullback_restrict_of_isPushout {K L M P C : SSet.{u}}
   let : SSet.opFunctor.{u}.IsEquivalence := SSet.opEquivalence.isEquivalence_functor
   exact isPullback_simplicialOvercategoryRestrict_of_isPushout (h.map index)
     (diagram_natural U a) (diagram_natural U b) (diagram_natural U i) (diagram_natural U j)
+
+private def restrictionFunctor {C : SSet.{u}} (U : (simplexCategoryNerve.{u}).op ⟶ C) :
+    SSet.{u}ᵒᵖ ⥤ SSet.{u} where
+  obj K := simplicialOvercategory (diagram U K.unop)
+  map f := restrict U f.unop
+  map_id _ := restrict_id U
+  map_comp f g := restrict_comp U g.unop f.unop
+
+private abbrev trivialRestrictions {C : SSet.{u}} (U : (simplexCategoryNerve.{u}).op ⟶ C) :
+    MorphismProperty SSet.{u} :=
+  (trivialKanFibrations.inverseImage (restrictionFunctor U)).unop
+
+private instance trivialRestrictions_isStableUnderCobaseChange {C : SSet.{u}}
+    (U : (simplexCategoryNerve.{u}).op ⟶ C) :
+    (trivialRestrictions U).IsStableUnderCobaseChange where
+  of_isPushout sq h :=
+    trivialKanFibrations.of_isPullback (isPullback_restrict_of_isPushout U sq.flip) h
 
 private def diagramOver {C : SSet.{u}} (U : (simplexCategoryNerve.{u}).op ⟶ C) :
     SSet.{u} ⥤ Over C :=
@@ -696,6 +714,36 @@ theorem trivialKanFibrations_restrict_horn_two_of_faceWedge {C : SSet.{u}}
   exact Eq.mp (congrArg (fun A : (Δ[2] : SSet.{u}).Subcomplex ↦
     trivialKanFibrations (restrict U A.ι)) (faceWedge_compl_edge_eq_horn_two i r hr))
     (h 2 {r}ᶜ {i, r} i hCover hInter)
+
+/-- Condition (4′) implies condition (3′) for every higher horn. The
+face–edge wedge inside each horn differs from it by lower-dimensional
+horn attachments, so the other factor follows by induction. -/
+theorem trivialKanFibrations_restrict_horn_of_faceWedge {C : SSet.{u}} [C.Quasicategory]
+    (U : (simplexCategoryNerve.{u}).op ⟶ C)
+    (h : ∀ n (S T : Finset (Fin (n + 1))) (s : Fin (n + 1)), S ∪ T = Finset.univ →
+      S ∩ T = {s} → trivialKanFibrations (restrict U (faceWedge S T).ι))
+    (n : ℕ) (i : Fin (n + 3)) : trivialKanFibrations (restrict U (horn (n + 2) i).ι) := by
+  induction n using Nat.strong_induction_on with
+  | ind n ih =>
+    obtain ⟨r, hr⟩ := exists_ne i
+    have hCover : ({r}ᶜ : Finset (Fin (n + 3))) ∪ {i, r} = Finset.univ := by
+      ext k
+      by_cases hk : k = r <;> simp [hk]
+    have hInter : ({r}ᶜ : Finset (Fin (n + 3))) ∩ {i, r} = {i} := by
+      ext k
+      by_cases hk : k = r <;> simp [hk, hr]
+    let j := Subcomplex.homOfLE (faceWedge_compl_edge_le_horn.{u} i r hr)
+    have hj : trivialRestrictions U j := by
+      apply faceWedge_compl_edge_to_horn_mem i r hr.symm
+      intro m hm hmn k
+      obtain ⟨p, rfl⟩ : ∃ p, m = p + 2 := ⟨m - 2, by omega⟩
+      exact ih p (by omega) k
+    have hj' := (categoricalEquivalence_restrict_iff_trivialKanFibrations U j).2 hj
+    have hW := (categoricalEquivalence_restrict_iff_trivialKanFibrations U
+      (faceWedge.{u} {r}ᶜ {i, r}).ι).2 (h (n + 2) {r}ᶜ {i, r} i hCover hInter)
+    change SimplicialMap.IsCategoricalEquivalence (restrict U (j ≫ (horn (n + 2) i).ι)) at hW
+    rw [restrict_comp] at hW
+    exact (categoricalEquivalence_restrict_iff_trivialKanFibrations U _).1 (hj'.of_postcomp hW)
 
 end SimplicialObjectRestriction
 
