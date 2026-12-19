@@ -109,7 +109,7 @@ private theorem joinAssoc_naturality_right (X Y : SSet.{u}) {Z Z' : SSet.{u}} (f
 
 /-- Joining an ∞-category on the left preserves `κ`-filteredness. This is the
 assertion "`K ⋆ I` is `τ`-filtered" in the proof of HTT Lemma 5.4.5.14, for an
-∞-category `K`. Only the part of a small diagram lying over `I` needs a cone. -/
+∞-category `K`. Only the part of a `κ`-small diagram lying over `I` needs a cone. -/
 theorem isKappaFiltered_simplicialJoin (K : SSet.{u}) [K.Quasicategory] {I : SSet.{u}}
     {κ : Cardinal.{v}} (hI : IsKappaFiltered I κ) : IsKappaFiltered (simplicialJoin K I) κ := by
   have : I.Quasicategory := hI.1
