@@ -25,4 +25,9 @@ example : List Lean.Name :=
     ``rightConeApexBaseIso_naturality,
     ``pointedColimitApexTotalIso_hom_comp,
     ``classifiedColimitApexTotalIso_naturality,
-    ``nonempty_classifiedColimitApexTotalIso]
+    ``nonempty_classifiedColimitApexTotalIso,
+    ``isColimitDiagram_restrict_iff,
+    ``geometric_pointedBaseInclusion_iff_cofinal_restriction,
+    ``classifiedLeftFibrationColimitConditions_tfae_of_small_cofinal,
+    ``nonempty_classifiedColimitApexTotalIso_of_small_cofinal,
+    ``classifiedApexTotalIso_of_geometric_naturality]
