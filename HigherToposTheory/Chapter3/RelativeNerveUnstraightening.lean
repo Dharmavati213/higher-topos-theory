@@ -511,6 +511,24 @@ def relativeNerveCoherentSliceMap (F : C ⥤ SSet.{u}) :
     erw [simplicialOvercategorySimplexEquiv_naturality, Equiv.apply_symm_apply, Equiv.apply_symm_apply]
     exact (coneExtension_restrict b.unop (opObjEquiv x)).symm
 
+/-- On a standard probe the map into the slice is represented by the
+assembled enriched cone of that relative simplex. -/
+theorem relativeNerveCoherentSliceMap_generator {F : C ⥤ SSet.{u}} {n : ℕ} (x : Simplex F n) :
+    (simplicialOvercategoryHomEquiv
+      (coherentUnstraighteningNervePoint (D := asSCat (ordinaryOppositePresheaf F))
+        (apex (ordinaryOppositePresheaf F))) (Δ[n] : SSet.{u})
+      (SSet.yonedaEquiv.symm (opObjEquiv.symm x) ≫ relativeNerveCoherentSliceMap F)).val =
+        (simplicialJoinStdIso n 0).hom ≫ SSet.yonedaEquiv.symm (relativeSimplexCoherentCone x) := by
+  rw [simplicialOvercategoryHomEquiv_stdSimplex]
+  have h : SSet.yonedaEquiv (SSet.yonedaEquiv.symm (opObjEquiv.symm x) ≫
+      relativeNerveCoherentSliceMap F) = coneSliceSimplex x :=
+    (SSet.yonedaEquiv_comp _ _).trans
+      ((congrArg ((relativeNerveCoherentSliceMap F).app (op ⦋n⦌))
+        (Equiv.apply_symm_apply _ _)).trans rfl)
+  change ((simplicialOvercategorySimplexEquiv _ ⦋n⦌)
+    (SSet.yonedaEquiv (SSet.yonedaEquiv.symm (opObjEquiv.symm x) ≫ relativeNerveCoherentSliceMap F))).val = _
+  rw [h, coneSliceSimplex, Equiv.apply_symm_apply]
+
 private theorem coneExtension_base {F : C ⥤ SSet.{u}} {n : ℕ} (x : Simplex F n) :
     simplicialJoinInl (Δ[n] : SSet.{u}) Δ[0] ≫ coneExtension x =
       SSet.yonedaEquiv.symm (reverseNerveChain C x.base : (nerve Cᵒᵖ) _⦋n⦌) ≫
@@ -576,7 +594,18 @@ def relativeNerveToCoherentUnstraightening (F : C ⥤ SSet.{u}) :
   Over.homMk (pullback.lift (relativeNerveCoherentSliceMap F) (opFunctor.map (relativeNerveProjection F))
     (relativeNerveCoherentSliceMap_projection F)) (pullback.lift_snd _ _ _)
 
+@[reassoc]
+theorem relativeNerveToCoherentUnstraightening_left_fst (F : C ⥤ SSet.{u}) :
+    (relativeNerveToCoherentUnstraightening F).left ≫ pullback.fst
+      (simplicialOvercategoryProjection (coherentUnstraighteningNervePoint
+        (D := asSCat (ordinaryOppositePresheaf F)) (apex (ordinaryOppositePresheaf F))))
+      ((coherentRealizationAdjunction.homEquiv _ _)
+        (ordinaryOppositeAugmentation C ≫ inclusion (ordinaryOppositePresheaf F))) =
+      relativeNerveCoherentSliceMap F :=
+  pullback.lift_fst _ _ _
+
 /-- The point of the opposite ordinary nerve coming from an original index. -/
+@[expose]
 def ordinaryOppositeNervePoint (a : C) : (Δ[0] : SSet.{u}) ⟶ (nerve C).op :=
   SSet.const (opObjEquiv.symm (nerveEquiv.symm a))
 
