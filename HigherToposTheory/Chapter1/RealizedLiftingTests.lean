@@ -433,26 +433,27 @@ theorem realizedLiftingTests_iff_deformationRetract {A B : SSet.{u}} (i : A ⟶ 
   rw [realizedLiftingTests_iff]
   exact ⟨RealizedExtensionProperties.deformationRetract, fun ⟨r⟩ => r.extensionProperties⟩
 
-private theorem extendRealizedPrism {B : SSet.{u}} (A : B.Subcomplex) (Y : TopCat.{u})
-    (extend : ∀ a : C(|(prismBoundary A : SSet.{u})|, Y),
-      ∃ b : C(|(Δ[1] : SSet.{u}) ⊗ B|, Y), ∀ x, b (toTop.map (prismBoundary A).ι x) = a x)
-    (f₀ f₁ : C(|B|, Y))
-    (h : C(I × |(A : SSet.{u})|, Y))
-    (h₀ : ∀ a, h (0, a) = f₀ (toTop.map A.ι a)) (h₁ : ∀ a, h (1, a) = f₁ (toTop.map A.ι a)) :
-    ∃ g : C(I × |B|, Y), (∀ b, g (0, b) = f₀ b) ∧ (∀ b, g (1, b) = f₁ b) ∧
+private theorem realizedPrism_extensionEquations {B : SSet.{u}} (A : B.Subcomplex)
+    {Y : TopCat.{u}} (f₀ f₁ : C(|B|, Y)) (h : C(I × |(A : SSet.{u})|, Y))
+    (p : |(prismBoundary A : SSet.{u})| ⟶ Y)
+    (hpSide : ∀ z, p (toTop.map (prismSide A) z) = h (RealizedPrism.homeo A z))
+    (hpEnds : ∀ (right : Bool) (z : |(Δ[0] : SSet.{u}) ⊗ B|),
+      p (toTop.map (prismEnds A) (toTop.map (prismEnd B right) z)) =
+        (if right then f₁ else f₀) (toTop.map (snd (Δ[0] : SSet.{u}) B) z))
+    (F : C(|(Δ[1] : SSet.{u}) ⊗ B|, Y)) (hF : ∀ x, F (toTop.map (prismBoundary A).ι x) = p x) :
+    let g := F.comp (RealizedPrism.homeo B).symm
+    (∀ b, g (0, b) = f₀ b) ∧ (∀ b, g (1, b) = f₁ b) ∧
       ∀ (t : I) (a : |(A : SSet.{u})|), g (t, toTop.map A.ι a) = h (t, a) := by
-  obtain ⟨p, hpSide, hpEnds⟩ := realizedPrismBoundary_desc A f₀ f₁ h h₀ h₁
-  obtain ⟨F, hF⟩ := extend p.hom
-  let g : C(I × |B|, Y) := F.comp (RealizedPrism.homeo B).symm
+  dsimp only
   have gEnd (right : Bool) (z : |(Δ[0] : SSet.{u}) ⊗ B|) :
-      g (RealizedPrism.endpoint right, toTop.map (snd Δ[0] B) z) =
+      (F.comp (RealizedPrism.homeo B).symm) (RealizedPrism.endpoint right, toTop.map (snd Δ[0] B) z) =
         (if right then f₁ else f₀) (toTop.map (snd Δ[0] B) z) := by
     rw [← RealizedPrism.homeo_endpointInclusion_whiskerRight right z]
     change F ((RealizedPrism.homeo B).symm (RealizedPrism.homeo B (toTop.map
       (RealizedPrism.endpointInclusion right ▷ B) z))) = _
     rw [Homeomorph.symm_apply_apply, ← prismBoundary_end A right z, hF]
     exact hpEnds right z
-  refine ⟨g, ?_, ?_, ?_⟩
+  refine ⟨?_, ?_, ?_⟩
   · intro b
     obtain ⟨z, hz⟩ := (bijective_prodComparison_toTop (Δ[0] : SSet.{u}) B).surjective (default, b)
     have hz' : toTop.map (snd Δ[0] B) z = b := congrArg Prod.snd hz
@@ -469,8 +470,60 @@ private theorem extendRealizedPrism {B : SSet.{u}} (A : B.Subcomplex) (Y : TopCa
       rw [prismBoundary_side, ← id_tensorHom, RealizedPrism.homeo_naturality, hz]
     change F ((RealizedPrism.homeo B).symm (t, toTop.map A.ι a)) = h (t, a)
     rw [← hz', Homeomorph.symm_apply_apply, hF]
-    change p (toTop.map (prismSide A) z) = _
     rw [hpSide, hz]
+
+private theorem extendRealizedPrism {B : SSet.{u}} (A : B.Subcomplex) (Y : TopCat.{u})
+    (extend : ∀ a : C(|(prismBoundary A : SSet.{u})|, Y),
+      ∃ b : C(|(Δ[1] : SSet.{u}) ⊗ B|, Y), ∀ x, b (toTop.map (prismBoundary A).ι x) = a x)
+    (f₀ f₁ : C(|B|, Y))
+    (h : C(I × |(A : SSet.{u})|, Y))
+    (h₀ : ∀ a, h (0, a) = f₀ (toTop.map A.ι a)) (h₁ : ∀ a, h (1, a) = f₁ (toTop.map A.ι a)) :
+    ∃ g : C(I × |B|, Y), (∀ b, g (0, b) = f₀ b) ∧ (∀ b, g (1, b) = f₁ b) ∧
+      ∀ (t : I) (a : |(A : SSet.{u})|), g (t, toTop.map A.ι a) = h (t, a) := by
+  obtain ⟨p, hpSide, hpEnds⟩ := realizedPrismBoundary_desc A f₀ f₁ h h₀ h₁
+  obtain ⟨F, hF⟩ := extend p.hom
+  exact ⟨_, realizedPrism_extensionEquations A f₀ f₁ h p hpSide hpEnds F hF⟩
+
+/-- Lift a continuous homotopy on a realized prism, fixing the entire side
+and both ends. The hypothesis is the lift against the actual realized union
+of these three pieces. -/
+theorem liftRealizedPrism {B : SSet.{u}} (A : B.Subcomplex)
+    {X Y : TopCat.{u}} (q : X ⟶ Y)
+    [HasLiftingProperty (toTop.map (Subcomplex.unionProd (boundary 1) A).ι) q]
+    (f₀ f₁ : C(|B|, X)) (h : C(I × |(A : SSet.{u})|, X)) (H : C(I × |B|, Y))
+    (h₀ : ∀ a, h (0, a) = f₀ (toTop.map A.ι a))
+    (h₁ : ∀ a, h (1, a) = f₁ (toTop.map A.ι a))
+    (H₀ : ∀ b, H (0, b) = q (f₀ b)) (H₁ : ∀ b, H (1, b) = q (f₁ b))
+    (hSide : ∀ (t : I) (a : |(A : SSet.{u})|), H (t, toTop.map A.ι a) = q (h (t, a))) :
+    ∃ G : C(I × |B|, X), (∀ b, G (0, b) = f₀ b) ∧ (∀ b, G (1, b) = f₁ b) ∧
+      (∀ (t : I) (a : |(A : SSet.{u})|), G (t, toTop.map A.ι a) = h (t, a)) ∧
+      ∀ z, q (G z) = H z := by
+  obtain ⟨p, hpSide, hpEnds⟩ := realizedPrismBoundary_desc A f₀ f₁ h h₀ h₁
+  let k : |(Δ[1] : SSet.{u}) ⊗ B| ⟶ Y := TopCat.ofHom (H.comp (RealizedPrism.homeo B))
+  let sq : CommSq p (toTop.map (prismBoundary A).ι) q k := ⟨by
+    apply realizedPrismBoundary_hom_ext A
+    · intro z
+      change q (p (toTop.map (prismSide A) z)) =
+        H (RealizedPrism.homeo B
+          (toTop.map (prismBoundary A).ι (toTop.map (prismSide A) z)))
+      rw [hpSide, prismBoundary_side, ← id_tensorHom, RealizedPrism.homeo_naturality]
+      exact (hSide _ _).symm
+    · intro right z
+      change q (p (toTop.map (prismEnds A) (toTop.map (prismEnd B right) z))) =
+        H (RealizedPrism.homeo B
+          (toTop.map (prismBoundary A).ι (toTop.map (prismEnds A) (toTop.map (prismEnd B right) z))))
+      rw [hpEnds, prismBoundary_end, RealizedPrism.homeo_endpointInclusion_whiskerRight]
+      cases right
+      · exact (H₀ _).symm
+      · exact (H₁ _).symm⟩
+  obtain ⟨g₀, g₁, gSide⟩ := realizedPrism_extensionEquations A f₀ f₁ h p hpSide hpEnds
+    sq.lift.hom (fun x ↦ ConcreteCategory.congr_hom sq.fac_left x)
+  refine ⟨_, g₀, g₁, gSide, fun z ↦ ?_⟩
+  have hz := ConcreteCategory.congr_hom sq.fac_right ((RealizedPrism.homeo B).symm z)
+  change q (sq.lift ((RealizedPrism.homeo B).symm z)) =
+    H (RealizedPrism.homeo B ((RealizedPrism.homeo B).symm z)) at hz
+  rw [Homeomorph.apply_symm_apply] at hz
+  exact hz
 
 private theorem subcomplex_llp_of_contractible {B : SSet.{u}} (A : B.Subcomplex)
     [ContractibleSpace |(A : SSet.{u})|] [ContractibleSpace |B|] :
