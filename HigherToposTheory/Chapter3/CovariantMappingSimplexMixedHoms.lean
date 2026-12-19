@@ -10,6 +10,7 @@ import HigherToposTheory.Chapter4.NecklaceHomCategory
 import all HigherToposTheory.Chapter5.CoherentCollageCylinder
 import all LeanFormalizations.Quasicategories.SimplicialEnrichedCollage
 import LeanFormalizations.Quasicategories.CovariantMappingSimplexCategoricalEquivalence
+import LeanFormalizations.Quasicategories.CovariantMappingSimplexFirstTransition
 
 /-!
 # The initial transition in the covariant mapping simplex
@@ -769,6 +770,67 @@ theorem markedInitialEdge_weakEquivalence_iff_diagramMap
     ((covariantMappingSimplexMap A (tailCoface n) ≫ m).app _ y)) at he
   rw [covariantMappingSimplexMap_diagramMap] at he
   exact he
+
+private theorem surjective_vertices_of_rlp_monomorphisms {X Y : SSet.{u}} (p : X ⟶ Y)
+    (h : (MorphismProperty.monomorphisms SSet.{u}).rlp p) :
+    Function.Surjective (p.app (op ⦋0⦌)) := by
+  intro y
+  let b := SSet.yonedaEquiv.symm y
+  let sq : CommSq (initial.to X) (initial.to (Δ[0] : SSet.{u})) p b :=
+    ⟨initialIsInitial.hom_ext _ _⟩
+  have hp : HasLiftingProperty (initial.to (Δ[0] : SSet.{u})) p :=
+    h _ (inferInstanceAs (Mono (initial.to (Δ[0] : SSet.{u}))))
+  obtain ⟨l⟩ := (hp.sq_hasLift sq).exists_lift
+  refine ⟨SSet.yonedaEquiv l.l, ?_⟩
+  rw [← SSet.yonedaEquiv_comp, l.fac_right, Equiv.apply_symm_apply]
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem surjective_tailDiagramMap_vertices {A B : Fin (n + 2) ⥤ SSet.{u}} (η : B ⟶ A)
+    (hη : ∀ i, (MorphismProperty.monomorphisms SSet.{u}).rlp (η.app i)) :
+    Function.Surjective ((covariantMappingSimplexDiagramMap
+      (Functor.whiskerLeft (tailCoface n).toOrderHom.toFunctor η)).app (op ⦋0⦌)) := by
+  rintro ⟨f, y⟩
+  obtain ⟨z, hz⟩ := surjective_vertices_of_rlp_monomorphisms
+    (η.app ((tailCoface n).toOrderHom (f.toOrderHom 0))) (hη _) y
+  exact ⟨⟨f, z⟩, Sigma.ext rfl (heq_of_eq hz)⟩
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem exists_tailVertex (A : Fin (n + 2) ⥤ SSet.{u})
+    (y : (covariantMappingSimplex A) _⦋0⦌)
+    (hy : stdSimplex.obj₀Equiv ((covariantMappingSimplexProjection A).app (op ⦋0⦌) y) ≠ 0) :
+    ∃ z : (tail A) _⦋0⦌, (covariantMappingSimplexMap A (tailCoface n)).app (op ⦋0⦌) z = y := by
+  rcases y with ⟨f, y⟩
+  have hn : f.toOrderHom 0 ≠ 0 := by
+    intro h
+    apply hy
+    change (stdSimplex.objEquiv.{u} (stdSimplex.objEquiv.{u}.symm f)).toOrderHom 0 = 0
+    simpa only [Equiv.apply_symm_apply] using h
+  obtain ⟨i, hi⟩ := Fin.exists_succ_eq_of_ne_zero hn
+  let g := SimplexCategory.const ⦋0⦌ ⦋n⦌ i
+  have hgf : g ≫ tailCoface n = f := by
+    apply SimplexCategory.Hom.ext_zero_left
+    change i.succ = f.toOrderHom 0
+    exact hi
+  subst f
+  exact ⟨⟨g, y⟩, rfl⟩
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem markedInitialEdge_weakEquivalence_of_monoCase
+    (A : Fin (n + 2) ⥤ SSet.{u})
+    (hMonoCase : ∀ (B : Fin (n + 2) ⥤ SSet.{u}),
+      Mono (B.map (homOfLE (Fin.zero_le (1 : Fin (n + 2))))) →
+      SimplicialFunctor.IsFullyFaithful (initialCylinderReplacement B))
+    (x : (A.obj 0) _⦋0⦌) (y : (covariantMappingSimplex A) _⦋0⦌)
+    (hy : stdSimplex.obj₀Equiv ((covariantMappingSimplexProjection A).app (op ⦋0⦌) y) ≠ 0) :
+    simplicialGeometricWeakEquivalences (edgePrecomp (markedInitialEdge A x) y) := by
+  obtain ⟨y, rfl⟩ := exists_tailVertex A y hy
+  obtain ⟨B, η, hMono, hLift, _, _⟩ := exists_mono_firstTransition_covariantMappingSimplex A
+  obtain ⟨x', hx⟩ := surjective_vertices_of_rlp_monomorphisms (η.app 0) (hLift 0) x
+  obtain ⟨y', hy⟩ := surjective_tailDiagramMap_vertices η hLift y
+  have h := (markedInitialEdge_weakEquivalence_iff_diagramMap η
+    (fun i ↦ categoricalEquivalence_of_rlp_monomorphisms (hLift i)) x' y').1
+      (markedInitialEdge_weakEquivalence_of_replacement_fullyFaithful B (hMonoCase B hMono) x' y')
+  rwa [hx, hy] at h
 
 set_option backward.isDefEq.respectTransparency false in
 /-- For a diagram on the walking arrow, the tail attachment is the first transition
