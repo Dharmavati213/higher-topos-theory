@@ -348,6 +348,7 @@ public import HigherToposTheory.Chapter3.MarkedMappingOverPoint
 public import HigherToposTheory.Chapter3.FlatMarkingCartesianEquivalence
 public import HigherToposTheory.Chapter3.MarkedSmallObject
 public import HigherToposTheory.Chapter1.SmallObjectPreservation
+public import HigherToposTheory.Chapter1.WeakSaturationMinimality
 public import HigherToposTheory.Chapter3.MarkedAnodyneReplacement
 public import HigherToposTheory.Chapter3.FiniteMarkedPresentability
 public import HigherToposTheory.Chapter3.TransfiniteCoproducts

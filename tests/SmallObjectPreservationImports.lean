@@ -11,7 +11,9 @@ example : List Lean.Name := [
   ``HigherToposTheory.smallObjectFactorization,
   ``HigherToposTheory.smallObjectFactorizationFunctor,
   ``HigherToposTheory.isCardinalAccessible_smallObjectFactorizationFunctor,
-  ``HigherToposTheory.hasFunctorialFactorization_smallObject]
+  ``HigherToposTheory.hasFunctorialFactorization_smallObject,
+  ``HigherToposTheory.weakSaturation_eq_llp_rlp_of_isLocallyPresentable,
+  ``HigherToposTheory.isLeast_sourceWeaklySaturated_llp_rlp]
 
 example {C : Type u} [Category.{v} C] [IsLocallyPresentable.{w} C]
     (G : MorphismProperty C) [IsSmall.{w} G] (κ μ : Cardinal.{w})
