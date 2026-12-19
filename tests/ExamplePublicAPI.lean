@@ -24,6 +24,13 @@ example : List Lean.Name := [
   ``IsCartesianFibration.innerFibration,
   ``isCartesianFibration_tfae]
 
+-- ClassicalCWAttachments
+example : List Lean.Name := [
+  ``classicalCWDiskChart_image_sphere,
+  ``classicalCWAttachment_isPushout,
+  ``classicalCWAttachCells,
+  ``classicalCWAttachCells_cell_apply]
+
 -- CartesianPrismExtension
 example : List Lean.Name := [
   ``HigherToposTheory.exists_lift_lastHornBoundaryPrism,
