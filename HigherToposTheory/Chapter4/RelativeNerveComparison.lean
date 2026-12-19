@@ -275,6 +275,14 @@ def relativeNerveCoconeMap {Z : SSet.{u}} (ι : F ⟶ (Functor.const C).obj Z) :
         ((congrArg (· ≫ ι.app y.base.right) (topValue_restrict a.unop y).symm).trans
           (Category.assoc _ _ _)))
 
+/-- In each dimension the cocone map postcomposes the final value with the
+leg at the last indexing vertex. -/
+theorem relativeNerveCoconeMap_app {Z : SSet.{u}} (ι : F ⟶ (Functor.const C).obj Z) {n : ℕ}
+    (x : RelativeNerve.Simplex F n) :
+    (relativeNerveCoconeMap ι).app (op ⦋n⦌) x =
+      yonedaEquiv (x.value (Fin.last n) ≫ ι.app x.base.right) := by
+  rfl
+
 /-- Restricting the cocone map to a strict fiber gives the corresponding leg. -/
 @[reassoc (attr := simp)]
 theorem relativeNerveFiberInclusion_coconeMap {Z : SSet.{u}}

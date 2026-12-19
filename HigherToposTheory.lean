@@ -464,6 +464,7 @@ public import HigherToposTheory.Chapter4.DiagramDecompositionPrefixFiltration
 public import HigherToposTheory.Chapter4.GrothendieckSimplices
 public import HigherToposTheory.Chapter4.FilteredDiagramSimplices
 public import HigherToposTheory.Chapter4.RelativeNerveComparison
+public import HigherToposTheory.Chapter4.StrictFilteredRightCones
 public import HigherToposTheory.Chapter4.FilteredGeometricColimits
 public import HigherToposTheory.Chapter4.RightMappingLeftColumn
 public import HigherToposTheory.Chapter4.RightMappingComparisonSquare
