@@ -353,6 +353,16 @@ example : List Lean.Name := [
   ``HigherToposTheory.simplicialGeometricWeakEquivalences_tensor,
   ``HigherToposTheory.SimplicialFunctor.isFullyFaithful_iff_geometric]
 
+-- SimplicialExponentialHomotopy
+example : List Lean.Name := [
+  ``simplicialHomotopyPostcompose,
+  ``simplicialHomotopyRestrict,
+  ``hasSimplicialHomotopyInverse_ihom_map,
+  ``hasSimplicialHomotopyInverse_pre_app,
+  ``simplicialGeometricWeakEquivalences_ihom_map,
+  ``simplicialGeometricWeakEquivalences_pre_app,
+  ``simplicialGeometricWeakEquivalences_ihom_map_cgRealizationUnit]
+
 -- SimplicialLocalizedVertices
 example : List Lean.Name := [
   ``HigherToposTheory.simplicialGeometricWeakEquivalences_stdSimplex,
