@@ -334,6 +334,7 @@ public import HigherToposTheory.Chapter2.CartesianBaseChangePreservation
 public import HigherToposTheory.Chapter2.CartesianFiberwiseEquivalence
 public import HigherToposTheory.Chapter4.CartesianPrismExtension
 public import HigherToposTheory.Chapter3.CartesianInverseTargetEdge
+public import HigherToposTheory.Chapter5.SmallFilteredPosets
 public import HigherToposTheory.Chapter5.Filtered
 public import HigherToposTheory.Chapter5.RightExact
 public import HigherToposTheory.Chapter5.RightExactColimits
@@ -343,7 +344,6 @@ public import HigherToposTheory.Chapter5.KappaClosed
 public import HigherToposTheory.Chapter5.FilteredBoundaryHorns
 public import HigherToposTheory.Chapter3.SharpMappingRightFibration
 public import HigherToposTheory.Chapter5.Presheaves
-public import HigherToposTheory.Chapter5.SmallFilteredPosets
 public import HigherToposTheory.Chapter3.MarkedOppositeFamily
 public import HigherToposTheory.Chapter3.CartesianInverseComparisonTriangles
 public import HigherToposTheory.Chapter3.CartesianInversePreservation
