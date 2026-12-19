@@ -2,6 +2,7 @@ module
 
 public import HigherToposTheory.Chapter2.CartesianOvercategories
 public import HigherToposTheory.Chapter2.InfinityColimits
+public import HigherToposTheory.Chapter2.OppositeColimitDiagrams
 public import HigherToposTheory.Chapter2.RelativeUndercategories
 public import HigherToposTheory.Chapter2.SliceCategoricalEquivalences
 public import HigherToposTheory.Chapter2.UndercategoryLeftFibration
@@ -62,7 +63,7 @@ fibration (`trivialKanFibrations`).
 
 - `quasicategoryIsofibrations_of_isLeftFibration`: every left fibration is a quasicategory
   isofibration.
-- `simplicialUndercategoryOpIso`: `(C_{q/}).op ≅ (C.op)_{/q.op}`, intertwining postcomposition
+- `simplicialUndercategoryOpIso` (from `OppositeColimitDiagrams`): `(C_{q/}).op ≅ (C.op)_{/q.op}`, intertwining postcomposition
   on undercategories with postcomposition on overcategories.
 - `IsCocartesianFibration.isCocartesianFibration_simplicialUndercategoryPostcomp`: postcomposition
   `C_{q/} ⟶ D_{(q ≫ p)/}` of a coCartesian fibration is a coCartesian fibration.
@@ -278,14 +279,6 @@ private theorem joinExtensionsOpIso_postcomp {K C D : SSet.{u}} (q : K ⟶ C) (p
     rfl
   rw [hL, hR, Category.assoc]
   exact congrArg (_ ≫ ·) (SSet.opFunctor.map_comp _ _)
-
-/-- The simplicial opposite of the Book undercategory `C_{q/}` is isomorphic to the Book
-overcategory `(C.op)_{/q.op}`. -/
-def simplicialUndercategoryOpIso {K C : SSet.{u}} (q : K ⟶ C) :
-    (simplicialUndercategory q).op ≅ simplicialOvercategory (SSet.opFunctor.map q) :=
-  SSet.opFunctor.mapIso (simplicialUndercategoryIsoShared q) ≪≫
-    LeanFormalizations.Quasicategories.joinExtensionsOpIso q ≪≫
-    (simplicialOvercategoryIsoShared (SSet.opFunctor.map q)).symm
 
 /-- `simplicialUndercategoryOpIso` intertwines `simplicialUndercategoryPostcomp q p` with
 `simplicialOvercategoryPostcomp (opFunctor.map q) (opFunctor.map p)`. -/
