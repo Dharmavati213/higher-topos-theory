@@ -1,3 +1,11 @@
+/-
+The diagram-map construction and its functoriality proofs adapt
+[`CovariantMappingSimplexFunctoriality.lean`](https://github.com/higher-category-formalization/lean-formalizations/blob/add9228c0df77a23adcc9653d123929c556bdde1/LeanFormalizations/Quasicategories/CovariantMappingSimplexFunctoriality.lean).
+Copyright (c) 2026 The lean-formalizations contributors.
+The adapted portions are licensed under Apache-2.0
+(see LICENSES/lean-formalizations-Apache-2.0.txt).
+-/
+
 module
 
 public import HigherToposTheory.Chapter3.CartesianMappingSimplexOpposite
