@@ -276,6 +276,87 @@ def mappingRightFibrationFiberIso {E S : SSet.{u}} (p : E ⟶ S) (Y : SSet.{u})
     pullback (mappingRightFibration p Y).hom y ≅ (ihom (pullback y p)).obj Y :=
   (pointSectionSpaceIso (mappingRightFibration p Y).hom y).symm ≪≫ mappingRightSectionIso p Y y
 
+/-- A family in a strict fibre and a family in the lifted fibre of the
+original projection together map into the pullback of the original diagram. -/
+def mappingRightFiberFamily {A E S T : SSet.{u}} (p : E ⟶ S) (a : A ⟶ S)
+    (v : (Δ[0] : SSet.{u}) ⟶ S) (b : T ⟶ pullback a v) :
+    pullback v p ⊗ T ⟶ pullback a p :=
+  pullback.lift (snd _ _ ≫ b ≫ pullback.fst a v) (fst _ _ ≫ pullback.snd v p) (by
+    have h : snd (pullback v p) T ≫ b ≫ pullback.snd a v =
+        fst (pullback v p) T ≫ pullback.fst v p := SSet.stdSimplex.isTerminalObj₀.hom_ext _ _
+    calc
+      (snd _ _ ≫ b ≫ pullback.fst a v) ≫ a =
+          (snd _ _ ≫ b ≫ pullback.snd a v) ≫ v := by simp only [Category.assoc, pullback.condition]
+      _ = (fst _ _ ≫ pullback.fst v p) ≫ v := congrArg (· ≫ v) h
+      _ = (fst _ _ ≫ pullback.snd v p) ≫ p := by simp only [Category.assoc, pullback.condition])
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem pointSectionProbe_eval {S T : SSet.{u}} (R : Over S)
+    (v : (Δ[0] : SSet.{u}) ⟶ S) (f : T ⟶ pullback R.hom v) :
+    (sectionProbeEquiv v R T (f ≫ (pointSectionSpaceIso R.hom v).inv)).left =
+      snd _ _ ≫ f ≫ pullback.fst R.hom v := by
+  let z := f ≫ (pointSectionSpaceIso R.hom v).inv
+  let s := z ≫ pullback.fst ((ihom (Δ[0] : SSet.{u})).map R.hom) (functionSpaceDiagramPoint v)
+  change uncurry s = _
+  have he : z ≫ (pointSectionSpaceIso R.hom v).hom ≫ pullback.fst R.hom v =
+      s ≫ pointCotensorNatIso.hom.app R.left := by
+    rw [pointSectionSpaceIso_hom_fst, ← Category.assoc]
+  have ht : snd (Δ[0] : SSet.{u}) T ≫ s ≫ lift
+        (SSet.const (SSet.stdSimplex.obj₀Equiv.symm 0)) (𝟙 _) = Δ[0] ◁ s := by
+    apply CartesianMonoidalCategory.hom_ext
+    · exact SSet.stdSimplex.isTerminalObj₀.hom_ext _ _
+    · simp
+  simp only [uncurry_eq, ← ht, Category.assoc, ← pointCotensorNatIso_hom_app,
+    ← he, z, Iso.inv_hom_id_assoc]
+
+set_option backward.isDefEq.respectTransparency false in
+/-- Uncurrying the actual map on strict fibres is restriction of the total
+adjoint along the family in the pullback. -/
+theorem mappingRightFibrationFiberIso_uncurry {A E S Y T : SSet.{u}}
+    (p : E ⟶ S) (a : A ⟶ S) (v : (Δ[0] : SSet.{u}) ⟶ S)
+    (f : Over.mk a ⟶ mappingRightFibration p Y) (b : T ⟶ pullback a v) :
+    uncurry (b ≫ vertexFiberMap a (mappingRightFibration p Y).hom f.left f.w v ≫
+      (mappingRightFibrationFiberIso p Y v).hom) =
+    mappingRightFiberFamily p a v b ≫ ((mappingRightAdjunction p).homEquiv (Over.mk a) Y).symm f := by
+  let R := mappingRightFibration p Y
+  let m : parameterProbe v T ⟶ Over.mk a :=
+    Over.homMk (snd _ _ ≫ b ≫ pullback.fst a v) (by
+      change snd _ _ ≫ b ≫ pullback.fst a v ≫ a = fst _ _ ≫ v
+      rw [pullback.condition, ← Category.assoc (snd _ _) b, ← Category.assoc _ (pullback.snd a v)]
+      congr 1
+      exact SSet.stdSimplex.isTerminalObj₀.hom_ext _ _)
+  let k := b ≫ vertexFiberMap a R.hom f.left f.w v ≫ (pointSectionSpaceIso R.hom v).inv
+  have hk : sectionProbeEquiv v R T k = m ≫ f := by
+    apply Over.OverMorphism.ext
+    change (sectionProbeEquiv v R T (b ≫ vertexFiberMap a R.hom f.left f.w v ≫
+      (pointSectionSpaceIso R.hom v).inv)).left = _
+    rw [← Category.assoc b, pointSectionProbe_eval]
+    change _ = (snd _ _ ≫ b ≫ pullback.fst a v) ≫ f.left
+    simp only [Category.assoc, vertexFiberMap, pullback.lift_fst]
+  have hfamily : (parameterPullbackIso v p T).inv ≫ ((Over.pullback p).map m).left =
+      mappingRightFiberFamily p a v b := by
+    apply pullback.hom_ext
+    · simp only [Category.assoc, Over.pullback_map_left, pullback.lift_fst]
+      change parameterPullbackInv v p T ≫ pullback.fst (fst Δ[0] T ≫ v) p ≫
+          (snd Δ[0] T ≫ b ≫ pullback.fst a v) =
+        mappingRightFiberFamily p a v b ≫ pullback.fst a p
+      rw [parameterPullbackInv_fst_assoc, lift_snd_assoc, mappingRightFiberFamily, pullback.lift_fst]
+    · simp only [Category.assoc, Over.pullback_map_left, pullback.lift_snd]
+      change parameterPullbackInv v p T ≫ pullback.snd (fst Δ[0] T ≫ v) p =
+        mappingRightFiberFamily p a v b ≫ pullback.snd a p
+      rw [parameterPullbackInv_snd, mappingRightFiberFamily, pullback.lift_snd]
+  change uncurry (k ≫ (mappingRightSectionIso p Y v).hom) = _
+  have h := curriedMappingSectionEquiv_parameter p v k (𝟙 (sectionSpace R.hom v))
+  rw [Category.comp_id] at h
+  change curry (mappingRightSectionHomEquiv p Y v T k) =
+    k ≫ (mappingRightSectionIso p Y v).hom at h
+  rw [← h, uncurry_curry]
+  change (parameterPullbackIso v p T).inv ≫
+      ((mappingRightAdjunction p).homEquiv (parameterProbe v T) Y).symm
+        (sectionProbeEquiv v R T k) ≫ 𝟙 _ = _
+  rw [hk, Category.comp_id, Adjunction.homEquiv_naturality_left_symm, ← Category.assoc]
+  exact congrArg (· ≫ ((mappingRightAdjunction p).homEquiv (Over.mk a) Y).symm f) hfamily
+
 private theorem rlp_monomorphisms_pre_of_anodyne {A B Y : SSet.{u}} [Y.KanComplex]
     (f : A ⟶ B) (hf : anodyneExtensions f) :
     (monomorphisms SSet.{u}).rlp ((pre f).app Y) := by
