@@ -30,9 +30,8 @@ If `T` is a point, a bifibration is a left fibration, and if `S` is a point, a b
 right fibration. We prove the converses when the remaining factor is an ∞-category
 (`isBifibration_iff_isLeftFibration`, `isBifibration_iff_isRightFibration`). A left fibration
 `X ⟶ S` over an ∞-category lifts the horns `Λⁿₙ` whose final edge lies over a degenerate edge: that
-edge is an equivalence of `X` by HTT Proposition 2.1.1.5, and Joyal's lifting theorem applies. The
-source states the converse for every `S`. Base change to a simplex of `S` does not reduce it to
-this case, since the final edge of `Δⁿ` is not degenerate.
+edge is an equivalence of `X` by HTT Proposition 2.1.1.5, and Joyal's lifting theorem applies. The full versions for arbitrary bases are proved in
+`HigherToposTheory.Chapter2.BifibrationTerminalFactors`.
 
 ## Lemma 2.4.7.5
 

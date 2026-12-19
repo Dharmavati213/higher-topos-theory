@@ -1,4 +1,6 @@
 import HigherToposTheory.Chapter1.GeometricKanComparison
+import HigherToposTheory.Chapter1.GeometricKanLifting
+import LeanFormalizations.Quasicategories.CoherentCylinder
 import HigherToposTheory.Chapter1.SimplicialLocalizedVertices
 
 /-!
@@ -6,7 +8,7 @@ Probes for the comparison of geometric weak equivalences with the maps
 inverted by Kan replacement.
 -/
 
-open CategoryTheory Limits SSet Opposite MorphismProperty HomotopicalAlgebra
+open CategoryTheory Limits MonoidalCategory SSet Opposite MorphismProperty HomotopicalAlgebra
 open HigherToposTheory LeanFormalizations.Quasicategories
 open scoped Simplicial SSet.modelCategoryQuillen
 
@@ -89,6 +91,33 @@ example : ¬ Mono constZero.{u} ∧ ¬ Epi constZero.{u} ∧
   ⟨constZero_not_mono, constZero_not_epi, simplicialGeometricWeakEquivalences_stdSimplex _,
     (simplicialGeometricWeakEquivalences_iff_isIso_toKanHomotopyCategory_map _).1
       (simplicialGeometricWeakEquivalences_stdSimplex _)⟩
+
+/-! ### The geometric Kan lifting classes -/
+
+-- The first vertex inclusion is anodyne by the geometric criterion.
+example : anodyneExtensions (stdSimplex.{u}.δ (1 : Fin 2)) :=
+  (anodyneExtensions_iff_mono_and_simplicialGeometricWeakEquivalences _).2
+    ⟨inferInstance, simplicialGeometricWeakEquivalences_stdSimplex _⟩
+
+-- Geometric weak equivalence without monicity does not imply anodyne.
+example : simplicialGeometricWeakEquivalences constZero.{u} ∧ ¬ anodyneExtensions constZero.{u} :=
+  ⟨simplicialGeometricWeakEquivalences_stdSimplex _,
+    fun h ↦ constZero_not_mono
+      ((anodyneExtensions_iff_mono_and_simplicialGeometricWeakEquivalences _).1 h).1⟩
+
+-- The projection has a non-Kan base. Its geometric weak-equivalence test
+-- still characterizes the lift against a simplex boundary.
+example (n : ℕ) :
+    let p : (Δ[1] : SSet.{u}) ⊗ coherentIso.{u} ⟶ Δ[1] := CartesianMonoidalCategory.fst _ _
+    ¬ (Δ[1] : SSet.{u}).KanComplex ∧ simplicialGeometricWeakEquivalences p ∧
+      HasLiftingProperty (boundary n).ι p := by
+  let p : (Δ[1] : SSet.{u}) ⊗ coherentIso.{u} ⟶ Δ[1] := CartesianMonoidalCategory.fst _ _
+  have hLift : (monomorphisms SSet.{u}).rlp p := coherentIso.rlp_cylinder_fst _
+  let : Fibration p := (SSet.modelCategoryQuillen.fibration_iff _).2
+    (fun _ _ i hi ↦ hLift i (SSet.modelCategoryQuillen.J_le_monomorphisms i hi))
+  have h := rlp_monomorphisms_iff_simplicialGeometricWeakEquivalences_of_fibration p
+  have hp := h.1 hLift
+  exact ⟨not_kanComplex_stdSimplex_one, hp, h.2 hp _ (monomorphisms.infer_property _)⟩
 
 /-! ### The equivalence and the localization -/
 
