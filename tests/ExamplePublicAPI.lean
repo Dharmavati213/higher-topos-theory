@@ -114,6 +114,11 @@ example : List Lean.Name := [
   ``FreeEndomorphism.presentation_innerAnodyne,
   ``FreeEndomorphism.presentation_categoricalEquivalence,
   ``FreeEndomorphism.rightMappingSpaceIsoNat]
+-- FilteredPosetTestConverse
+example : List Lean.Name := [
+  ``HigherToposTheory.isKappaFiltered_iff_poset_cone_extension,
+  ``HigherToposTheory.IsKappaFiltered.extend_posetNerve,
+  ``HigherToposTheory.isKappaFiltered_of_poset_cone_extension]
 
 -- HFinalContractibility
 example : List Lean.Name := [
