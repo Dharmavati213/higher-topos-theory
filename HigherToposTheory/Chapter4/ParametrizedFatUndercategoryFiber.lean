@@ -139,6 +139,23 @@ theorem terminalIso_projection (p : K ⟶ Y) :
   rw [← Category.id_comp (projection p).left]
   exact hr
 
+/-- The terminal comparison intertwines the universal bijections: a map into the relative fat
+undercategory, followed by `terminalIso`, corresponds to the restriction of its relative fat join
+extension along the comparison of fat joins over a terminal base. -/
+theorem homEquiv_terminalIso (p : K ⟶ Y) {Z : SSet.{u}} (f : Z ⟶ (obj p).left) :
+    (fatUndercategoryHomEquiv p.left Z (f ≫ (terminalIso hS p).hom)).val =
+      (RelativeFatJoin.terminalIso K (Over.mk (hS.from Z)) hS).inv ≫
+        (extend p (Over.homMk f (hS.hom_ext _ _) : Over.mk (hS.from Z) ⟶ obj p)).left := by
+  change (fatUndercategoryHomEquiv p.left Z (f ≫ terminalComparison hS p _ (𝟙 _))).val = _
+  rw [← terminalComparison_naturality, Category.comp_id, terminalComparison_spec]
+  rfl
+
+/-- Over a terminal base, the comparison of fat joins is natural in the free variable. -/
+theorem mapRight_terminalIso (K : Over S) {A B : Over S} (f : A ⟶ B) :
+    (RelativeFatJoin.mapRight K A f).left ≫ (RelativeFatJoin.terminalIso K B hS).hom =
+      (RelativeFatJoin.terminalIso K A hS).hom ≫ fatJoin.map (𝟙 K.left) f.left :=
+  mapRight_terminal hS K f
+
 /-- The strict fiber over a vertex is the absolute fat slice of the pulled-back diagram. -/
 def vertexIso (p : K ⟶ Y) (s : (Δ[0] : SSet.{u}) ⟶ S) :
     ((Over.pullback s).obj (obj p)).left ≅ fatUndercategory ((Over.pullback s).map p).left :=
