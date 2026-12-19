@@ -589,3 +589,4 @@ public import HigherToposTheory.Chapter2.HomotopicMorphisms
 public import HigherToposTheory.Chapter4.CofinalKanComplex
 public import HigherToposTheory.Chapter4.WeaklyContractibleColimits
 public import HigherToposTheory.Chapter4.CofinalPushouts
+public import HigherToposTheory.Chapter4.FiniteColimits
