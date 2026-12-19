@@ -1019,7 +1019,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 6.1.2.1,Example,6.1.2,554,536,planned,,
 6.1.2.2,Definition,6.1.2,554,536,planned,,
 6.1.2.3,Remark,6.1.2,555,537,planned,,
-6.1.2.4,Lemma,6.1.2,555,537,planned,,
+6.1.2.4,Lemma,6.1.2,555,537,proved,HigherToposTheory.trivialKanFibrations_of_bijective_vertices_of_higher_horn_lifts,"Actual lifting in dimensions at least two, vertex bijectivity, a Kan target and geometric weak equivalence imply an actual trivial Kan fibration. The proof derives a Kan source, then recovers the exact lifts of both one-dimensional horns."
 6.1.2.5,Notation,6.1.2,556,538,planned,,
 6.1.2.6,Proposition,6.1.2,556,538,planned,,
 6.1.2.7,Definition,6.1.2,559,541,planned,,
