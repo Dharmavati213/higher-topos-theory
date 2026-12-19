@@ -405,7 +405,7 @@ theorem rightMappingSpaceHomotopyIso_postcompose [X.Quasicategory] (x : X _⦋0�
 
 section Unit
 
-variable {C D : SSet.{u}} [C.Quasicategory] [D.Quasicategory] {f : C ⟶ D} {g : D ⟶ C}
+variable {C D : SSet.{u}} {f : C ⟶ D} {g : D ⟶ C}
 
 /-- The actual enriched map given by applying the right functor and then precomposing
 with the image of the unit. Its endpoints use the original vertices. -/
@@ -416,12 +416,32 @@ def AdjunctionUnitTransformation.geometricHomMap (η : AdjunctionUnitTransformat
   homotopyHomMap g (x := f.app (op ⦋0⦌) x) (y := y) rfl rfl ≫
     homotopyHomPrecompose (homotopyEnrichmentEdge (η.component x)) (hVertex C (g.app (op ⦋0⦌) y))
 
+/-- The enriched comparison applies the right functor and then precomposes with
+the enriched image of the original unit edge. -/
+theorem AdjunctionUnitTransformation.geometricHomMap_eq (η : AdjunctionUnitTransformation f g)
+    (x : C _⦋0⦌) (y : D _⦋0⦌) :
+    η.geometricHomMap x y = homotopyHomMap g (x := f.app (op ⦋0⦌) x) (y := y) rfl rfl ≫
+      homotopyHomPrecompose (homotopyEnrichmentEdge (η.component x))
+        (hVertex C (g.app (op ⦋0⦌) y)) := by
+  rw [AdjunctionUnitTransformation.geometricHomMap]
+
+variable [C.Quasicategory] [D.Quasicategory]
+
+local instance (A : SSet.{u}) [A.Quasicategory] : A.op.Quasicategory :=
+  LeanFormalizations.Quasicategories.quasicategory_op
+
 set_option backward.isDefEq.respectTransparency false in
-/-- The unit criterion transfers to the actual enriched Hom. -/
-theorem AdjunctionUnitTransformation.isIso_geometricHomMap (η : AdjunctionUnitTransformation f g)
-    (hη : η.IsUnit) (x : C _⦋0⦌) (y : D _⦋0⦌) : IsIso (η.geometricHomMap x y) := by
-  let : C.op.Quasicategory := LeanFormalizations.Quasicategories.quasicategory_op
-  let : D.op.Quasicategory := LeanFormalizations.Quasicategories.quasicategory_op
+/-- The two mapping-space models identify the original unit comparison with the
+actual enriched Hom map through the canonical opposite Hom isomorphisms. -/
+theorem AdjunctionUnitTransformation.mappingSpaceComparison_geometricHomMap
+    (η : AdjunctionUnitTransformation f g) (x : C _⦋0⦌) (y : D _⦋0⦌) :
+    (Q).map (η.mappingSpaceComparison x y) ≫
+      (rightMappingSpaceHomotopyIso (SSet.opObjEquiv.symm (g.app (op ⦋0⦌) y))
+        (SSet.opObjEquiv.symm x)).hom ≫
+        (geometricHomOppositeIso x (g.app (op ⦋0⦌) y)).hom =
+      ((rightMappingSpaceHomotopyIso (SSet.opObjEquiv.symm y)
+        (SSet.opObjEquiv.symm (f.app (op ⦋0⦌) x))).hom ≫
+        (geometricHomOppositeIso (f.app (op ⦋0⦌) x) y).hom) ≫ η.geometricHomMap x y := by
   let fy := f.app (op ⦋0⦌) x
   let gy := g.app (op ⦋0⦌) y
   let gfy := g.app (op ⦋0⦌) fy
@@ -431,29 +451,39 @@ theorem AdjunctionUnitTransformation.isIso_geometricHomMap (η : AdjunctionUnitT
   let gyp : C.op _⦋0⦌ := SSet.opObjEquiv.symm gy
   let gfyp : C.op _⦋0⦌ := SSet.opObjEquiv.symm gfy
   let xp : C.op _⦋0⦌ := SSet.opObjEquiv.symm x
+  change (Q).map (RMMap (SSet.opFunctor.map g) yp fyp ≫
+      LeanFormalizations.Quasicategories.rightMappingSpacePostcompose gyp (opEdge e)) ≫
+        (rightMappingSpaceHomotopyIso gyp xp).hom ≫ (geometricHomOppositeIso x gy).hom =
+      ((rightMappingSpaceHomotopyIso yp fyp).hom ≫ (geometricHomOppositeIso fy y).hom) ≫
+        η.geometricHomMap x y
+  have hm : (Q).map (RMMap (SSet.opFunctor.map g) yp fyp) ≫ (rightMappingSpaceHomotopyIso gyp gfyp).hom =
+      (rightMappingSpaceHomotopyIso yp fyp).hom ≫ homotopyHomMap (SSet.opFunctor.map g)
+        (x := yp) (y := fyp) (x' := gyp) (y' := gfyp) rfl rfl :=
+    rightMappingSpaceHomotopyIso_naturality (SSet.opFunctor.map g) yp fyp
+  have hop : homotopyHomMap (SSet.opFunctor.map g) (x := yp) (y := fyp) (x' := gyp) (y' := gfyp) rfl rfl ≫
+      (geometricHomOppositeIso gfy gy).hom = (geometricHomOppositeIso fy y).hom ≫
+        homotopyHomMap g (x := fy) (y := y) (x' := gfy) (y' := gy) rfl rfl :=
+    geometricHomOppositeIso_naturality g fy y
+  rw [(Q).map_comp, Category.assoc, rightMappingSpaceHomotopyIso_postcompose_assoc]
+  change (Q).map (RMMap (SSet.opFunctor.map g) yp fyp) ≫ (rightMappingSpaceHomotopyIso gyp gfyp).hom ≫
+      homotopyHomPostcompose (hVertex C.op gyp) (homotopyEnrichmentEdge (opEdge e)) ≫
+        (geometricHomOppositeIso x gy).hom = _
+  rw [reassoc_of% hm, geometricHomOppositeIso_postcompose, geometricHomOppositeIso_edge, reassoc_of% hop]
+  simp only [AdjunctionUnitTransformation.geometricHomMap_eq, Category.assoc, fy, gy, e]
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The unit criterion transfers to the actual enriched Hom. -/
+theorem AdjunctionUnitTransformation.isIso_geometricHomMap (η : AdjunctionUnitTransformation f g)
+    (hη : η.IsUnit) (x : C _⦋0⦌) (y : D _⦋0⦌) : IsIso (η.geometricHomMap x y) := by
+  let fy := f.app (op ⦋0⦌) x
+  let gy := g.app (op ⦋0⦌) y
   let m := η.mappingSpaceComparison x y
-  let L := rightMappingSpaceHomotopyIso yp fyp ≪≫ geometricHomOppositeIso fy y
-  let R' := rightMappingSpaceHomotopyIso gyp xp ≪≫ geometricHomOppositeIso x gy
-  have hMap : (Q).map m ≫ R'.hom = L.hom ≫ η.geometricHomMap x y := by
-    change (Q).map (RMMap (SSet.opFunctor.map g) yp fyp ≫
-        LeanFormalizations.Quasicategories.rightMappingSpacePostcompose gyp (opEdge e)) ≫
-          (rightMappingSpaceHomotopyIso gyp xp).hom ≫ (geometricHomOppositeIso x gy).hom =
-        ((rightMappingSpaceHomotopyIso yp fyp).hom ≫ (geometricHomOppositeIso fy y).hom) ≫
-          η.geometricHomMap x y
-    have hm : (Q).map (RMMap (SSet.opFunctor.map g) yp fyp) ≫ (rightMappingSpaceHomotopyIso gyp gfyp).hom =
-        (rightMappingSpaceHomotopyIso yp fyp).hom ≫ homotopyHomMap (SSet.opFunctor.map g)
-          (x := yp) (y := fyp) (x' := gyp) (y' := gfyp) rfl rfl :=
-      rightMappingSpaceHomotopyIso_naturality (SSet.opFunctor.map g) yp fyp
-    have hop : homotopyHomMap (SSet.opFunctor.map g) (x := yp) (y := fyp) (x' := gyp) (y' := gfyp) rfl rfl ≫
-        (geometricHomOppositeIso gfy gy).hom = (geometricHomOppositeIso fy y).hom ≫
-          homotopyHomMap g (x := fy) (y := y) (x' := gfy) (y' := gy) rfl rfl :=
-      geometricHomOppositeIso_naturality g fy y
-    rw [(Q).map_comp, Category.assoc, rightMappingSpaceHomotopyIso_postcompose_assoc]
-    change (Q).map (RMMap (SSet.opFunctor.map g) yp fyp) ≫ (rightMappingSpaceHomotopyIso gyp gfyp).hom ≫
-        homotopyHomPostcompose (hVertex C.op gyp) (homotopyEnrichmentEdge (opEdge e)) ≫
-          (geometricHomOppositeIso x gy).hom = _
-    rw [reassoc_of% hm, geometricHomOppositeIso_postcompose, geometricHomOppositeIso_edge, reassoc_of% hop]
-    simp only [AdjunctionUnitTransformation.geometricHomMap, Category.assoc, fy, gy, e]
+  let L := rightMappingSpaceHomotopyIso (SSet.opObjEquiv.symm y) (SSet.opObjEquiv.symm fy) ≪≫
+    geometricHomOppositeIso fy y
+  let R' := rightMappingSpaceHomotopyIso (SSet.opObjEquiv.symm gy) (SSet.opObjEquiv.symm x) ≪≫
+    geometricHomOppositeIso x gy
+  have hMap : (Q).map m ≫ R'.hom = L.hom ≫ η.geometricHomMap x y :=
+    η.mappingSpaceComparison_geometricHomMap x y
   let : IsIso (toKanHomotopyCategory.map m) := hη x y
   let : IsIso ((Q).map m) := Localization.inverts Q simplicialGeometricWeakEquivalences m
     ((simplicialGeometricWeakEquivalences_iff_isIso_toKanHomotopyCategory_map m).2 inferInstance)
@@ -599,7 +629,7 @@ theorem AdjunctionUnitTransformation.isIso_enrichedComponentHomMap [C.Quasicateg
   obtain ⟨y, rfl⟩ := coherentRealization_vertex_surjective D b
   rw [enrichedComponent_vertex, unitAtLabel]
   have hu := η.isIso_geometricHomMap hη x y
-  rw [AdjunctionUnitTransformation.geometricHomMap, homotopyHomMap_normalize] at hu
+  rw [AdjunctionUnitTransformation.geometricHomMap_eq, homotopyHomMap_normalize] at hu
   exact (isIso_invariant_of_unitTransport (hF f) (hF g) (hFunctor_vertex f x)
     (hFunctor_vertex g (f.app (op ⦋0⦌) x)) (hFunctor_vertex g y) (homotopyEnrichmentEdge (η.component x))).2 hu
 
