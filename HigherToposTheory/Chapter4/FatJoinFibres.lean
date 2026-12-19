@@ -2,7 +2,7 @@
 Copyright (c) 2026 The lean-formalizations contributors.
 SPDX-License-Identifier: Apache-2.0
 
-Imported through `import all` and used unchanged: the private helpers `endpoint`, `pre_endpoint`,
+Imported through `import all` and used unchanged: the private helpers `color`, `endpoint`,
 `endpoints_ne`, `factor_of_simplices`, `mono_inl`, `mono_inr` and `color_ext` of Keima Akasaka's
 `LeanFormalizations/Quasicategories/SimplicialJoinQuasicategory.lean`, and the private
 `isPullback_of_endpoint_factorization` that ochachacha added to the same file, at revision
@@ -13,17 +13,29 @@ See LICENSES/lean-formalizations-Apache-2.0.txt.
 -/
 module
 
-public import HigherToposTheory.Chapter4.CategoricalEquivalenceConverse
 public import HigherToposTheory.Chapter4.FatJoin
+import HigherToposTheory.Chapter4.CategoricalEquivalenceConverse
+import LeanFormalizations.Quasicategories.CategoricalPushoutSpanEquivalences
+import LeanFormalizations.Quasicategories.StandardSimplexVertexRestriction
 import all LeanFormalizations.Quasicategories.SimplicialJoinQuasicategory
 
 /-!
-# The fat join over the interval
+# Homotopy pushouts, invariance and fibres of the fat join
 
 This file completes the remark after
 [HTT Definition 4.2.1.1, printed p. 239](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=257)
 and the paragraph before HTT Proposition 4.2.1.2 on p. 240.
 
+* **Homotopy pushouts.** The Book has no Joyal model structure. Following the definition of
+  homotopy pushouts in
+  [HTT §A.2.4, printed p. 816](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=834),
+  each of the two gluings is compared with the pushout of a replaced span. Take a span with one
+  leg a monomorphism and a map from it to the defining span whose three components are
+  categorical equivalences. Then the induced map of pushouts is a categorical equivalence
+  (`categoricalEquivalences_pushout_map_fatJoinLower` for the gluing to `X`,
+  `categoricalEquivalences_pushout_map_fatJoin` for the gluing to `Y`). The `_of_factorization`
+  forms replace only the projection leg by a monomorphism followed by a categorical equivalence.
+  Both follow from left properness, since the ends of the cylinder stay monomorphisms.
 * **Invariance with the printed hypotheses.** If `f : X ⟶ X'` and `g : Y ⟶ Y'` are categorical
   equivalences in the sense of HTT Definition 1.1.5.14, so is `fatJoin.map f g`
   (`isCategoricalEquivalence_fatJoin_map_of_isCategoricalEquivalence`). Both directions of HTT
@@ -35,7 +47,9 @@ and the paragraph before HTT Proposition 4.2.1.2 on p. 240.
 * **Uniqueness.** A map `X ⋄ Y ⟶ X ⋆ Y` over `Δ¹` that restricts to the two join inclusions
   is `fatJoinComparison X Y` (`eq_fatJoinComparison`). By the shared `color_ext`, two maps into
   a join over the same map to `Δ¹` agree once they agree on every simplex that lies over a
-  vertex. By the fibre squares, such a simplex of `X ⋄ Y` comes from `X` or from `Y`.
+  vertex. By the fibre squares, such a simplex of `X ⋄ Y` comes from `X` or from `Y`. The
+  condition over `Δ¹` holds automatically (`eq_fatJoinComparison_of_inl_inr`): every vertex of
+  `X ⋄ Y` comes from `X` or from `Y`, and maps to `Δ¹` are determined by their vertices.
 
 The shared adjunction for joins over `Δ¹` of hub issue #2611, whose left adjoint takes the two
 fibres, would also give the uniqueness. Once the pin includes it, it can replace this proof.
@@ -62,6 +76,65 @@ theorem isCategoricalEquivalence_fatJoin_map_of_isCategoricalEquivalence {X X' Y
     (hg : SimplicialMap.IsCategoricalEquivalence g) :
     SimplicialMap.IsCategoricalEquivalence (fatJoin.map f g) :=
   isCategoricalEquivalence_fatJoin_map hf.categoricalEquivalences hg.categoricalEquivalences
+
+section HomotopyPushout
+
+variable {X Y : SSet.{u}}
+
+/-- **The first gluing of HTT Definition 4.2.1.1 is a homotopy pushout**, in the sense of HTT
+§A.2.4. Take a span `A₁ ← A → A₀` whose leg `i` is a monomorphism, and a map from it to the span
+`X × Y × Δ¹ ← X × Y → X` of the first gluing whose components `a₁`, `a` and `a₀` are categorical
+equivalences. The induced map from its pushout to `fatJoinLower X Y` is a categorical
+equivalence. -/
+theorem categoricalEquivalences_pushout_map_fatJoinLower {A A₀ A₁ : SSet.{u}} (i : A ⟶ A₁)
+    [Mono i] (j : A ⟶ A₀) (a : A ⟶ X ⊗ Y) (a₁ : A₁ ⟶ (X ⊗ Y) ⊗ Δ[1]) (a₀ : A₀ ⟶ X)
+    (e₁ : i ≫ a₁ = a ≫ SSet.ι₀) (e₀ : j ≫ a₀ = a ≫ fst X Y)
+    (ha : SSet.categoricalEquivalences a) (ha₁ : SSet.categoricalEquivalences a₁)
+    (ha₀ : SSet.categoricalEquivalences a₀) :
+    SSet.categoricalEquivalences (pushout.map i j SSet.ι₀ (fst X Y) a₁ a₀ a e₁ e₀) := by
+  have : Mono (SSet.ι₀ : X ⊗ Y ⟶ (X ⊗ Y) ⊗ Δ[1]) := mono_of_mono_fac (SSet.ι₀_fst _)
+  exact SSet.categoricalEquivalences_pushout_map_of_mono_left _ _ _ _ _ _ _ e₁ e₀ ha ha₁ ha₀
+
+/-- **The second gluing of HTT Definition 4.2.1.1 is a homotopy pushout**, in the sense of HTT
+§A.2.4. Take a span `A₁ ← A → A₀` whose leg `i` is a monomorphism, and a map from it to the span
+`fatJoinLower X Y ← X × Y → Y` of the second gluing whose components `a₁`, `a` and `a₀` are
+categorical equivalences. The induced map from its pushout to `fatJoin X Y` is a categorical
+equivalence. -/
+theorem categoricalEquivalences_pushout_map_fatJoin {A A₀ A₁ : SSet.{u}} (i : A ⟶ A₁) [Mono i]
+    (j : A ⟶ A₀) (a : A ⟶ X ⊗ Y) (a₁ : A₁ ⟶ fatJoinLower X Y) (a₀ : A₀ ⟶ Y)
+    (e₁ : i ≫ a₁ = a ≫ fatJoinUpperEnd X Y) (e₀ : j ≫ a₀ = a ≫ snd X Y)
+    (ha : SSet.categoricalEquivalences a) (ha₁ : SSet.categoricalEquivalences a₁)
+    (ha₀ : SSet.categoricalEquivalences a₀) :
+    SSet.categoricalEquivalences
+      (pushout.map i j (fatJoinUpperEnd X Y) (snd X Y) a₁ a₀ a e₁ e₀) :=
+  SSet.categoricalEquivalences_pushout_map_of_mono_left _ _ _ _ _ _ _ e₁ e₀ ha ha₁ ha₀
+
+/-- The first gluing with its projection leg `X × Y ⟶ X` replaced: for a factorization of that
+leg as `i` followed by a categorical equivalence `q`, the pushout along `i` maps to
+`fatJoinLower X Y` by a categorical equivalence. With `i` a monomorphism, the replaced span is
+cofibrant in the Joyal sense. -/
+theorem categoricalEquivalences_pushout_map_fatJoinLower_of_factorization {X' : SSet.{u}}
+    (i : X ⊗ Y ⟶ X') (q : X' ⟶ X) (fac : i ≫ q = fst X Y)
+    (hq : SSet.categoricalEquivalences q) :
+    SSet.categoricalEquivalences (pushout.map SSet.ι₀ i SSet.ι₀ (fst X Y) (𝟙 _) q (𝟙 _)
+      (by rw [Category.comp_id, Category.id_comp]) (by rw [fac, Category.id_comp])) := by
+  have : Mono (SSet.ι₀ : X ⊗ Y ⟶ (X ⊗ Y) ⊗ Δ[1]) := mono_of_mono_fac (SSet.ι₀_fst _)
+  exact categoricalEquivalences_pushout_map_fatJoinLower _ _ _ _ _ _ _
+    (SSet.categoricalEquivalences.id_mem _) (SSet.categoricalEquivalences.id_mem _) hq
+
+/-- The second gluing with its projection leg `X × Y ⟶ Y` replaced: for a factorization of that
+leg as `i` followed by a categorical equivalence `q`, the pushout along `i` maps to
+`fatJoin X Y` by a categorical equivalence. -/
+theorem categoricalEquivalences_pushout_map_fatJoin_of_factorization {Y' : SSet.{u}}
+    (i : X ⊗ Y ⟶ Y') (q : Y' ⟶ Y) (fac : i ≫ q = snd X Y)
+    (hq : SSet.categoricalEquivalences q) :
+    SSet.categoricalEquivalences (pushout.map (fatJoinUpperEnd X Y) i (fatJoinUpperEnd X Y)
+      (snd X Y) (𝟙 _) q (𝟙 _) (by rw [Category.comp_id, Category.id_comp])
+      (by rw [fac, Category.id_comp])) :=
+  categoricalEquivalences_pushout_map_fatJoin _ _ _ _ _ _ _
+    (SSet.categoricalEquivalences.id_mem _) (SSet.categoricalEquivalences.id_mem _) hq
+
+end HomotopyPushout
 
 section Fibres
 
@@ -205,6 +278,27 @@ theorem eq_fatJoinComparison {h : fatJoin X Y ⟶ simplicialJoin X Y}
   · obtain ⟨y, rfl⟩ := exists_inr a ha
     exact (Category.assoc _ _ _).trans ((congrArg (y ≫ ·)
       (hr.trans (fatJoinInr_comparison X Y).symm)).trans (Category.assoc _ _ _).symm)
+
+/-- **Uniqueness of the comparison without the condition over `Δ¹`.** A map `X ⋄ Y ⟶ X ⋆ Y`
+that restricts to the inclusions of `X` and of `Y` in the join is `fatJoinComparison X Y`. Its
+composite to `Δ¹` agrees with `fatJoinProjection` on vertices, which all come from `X` or `Y`. -/
+theorem eq_fatJoinComparison_of_inl_inr {h : fatJoin X Y ⟶ simplicialJoin X Y}
+    (hl : fatJoinInl X Y ≫ h = simplicialJoinInl X Y)
+    (hr : fatJoinInr X Y ≫ h = simplicialJoinInr X Y) :
+    h = fatJoinComparison X Y := by
+  refine eq_fatJoinComparison hl hr ?_
+  rw [← fatJoinComparison_comp_projection X Y]
+  apply LeanFormalizations.Quasicategories.stdSimplex_hom_ext_on_vertices
+  have key {Z : SSet.{u}} (k : Z ⟶ fatJoin X Y) (hk : k ≫ h = k ≫ fatJoinComparison X Y)
+      (z : Z _⦋0⦌) :=
+    congrArg (fun m : Z ⟶ Δ[1] ↦ m.app (op ⦋0⦌) z)
+      (congrArg (· ≫ simplicialJoinBifunctor.map
+        (SSet.stdSimplex.isTerminalObj₀.from X ×ₘ SSet.stdSimplex.isTerminalObj₀.from Y) ≫
+        (LeanFormalizations.Quasicategories.simplicialJoinStdIso 0 0).hom) hk)
+  intro v
+  obtain ⟨x, rfl⟩ | ⟨y, rfl⟩ := fatJoin.vertex_cases v
+  · exact key _ (hl.trans (fatJoinInl_comparison X Y).symm) x
+  · exact key _ (hr.trans (fatJoinInr_comparison X Y).symm) y
 
 end Fibres
 
