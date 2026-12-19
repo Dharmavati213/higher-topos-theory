@@ -288,6 +288,7 @@ public import HigherToposTheory.Chapter4.CofinalComposition
 public import HigherToposTheory.Chapter4.SectionSpaceGluing
 public import HigherToposTheory.Chapter4.SkeletalCofinality
 public import HigherToposTheory.Chapter4.CofinalNerve
+public import HigherToposTheory.Chapter4.FiniteNonsingularCofinalPoset
 public import HigherToposTheory.Chapter4.CofinalUndercategories
 public import HigherToposTheory.Chapter2.RightMappingSpaceFibrations
 public import HigherToposTheory.Chapter2.LowKanTruncation
