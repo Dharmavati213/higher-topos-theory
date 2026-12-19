@@ -32,4 +32,9 @@ example : List Lean.Name :=
     ``nonempty_classifiedColimitApexTotalIso_of_small_cofinal,
     ``classifiedApexTotalIso_of_geometric_naturality,
     ``exists_colimitDiagram_spaces_of_geometric_fibreMap,
-    ``exists_colimitDiagram_spaces]
+    ``exists_colimitDiagram_spaces,
+    ``leftFibrations_cotensor,
+    ``leftFibrationCotensorSectionsIso_restriction,
+    ``small_pointedSectionSpace,
+    ``pointedSectionKanIso,
+    ``pointedSectionKanHomEquiv_parameter]
