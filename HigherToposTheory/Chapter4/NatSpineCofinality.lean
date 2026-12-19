@@ -61,6 +61,7 @@ their degeneracies (`natSpine_eq_iSup_ofSimplex`). -/
       (x.obj (g.unop.toOrderHom 0)).down + 1
     exact (ULift.down_le.2 h₁).trans (hx.trans (Nat.add_le_add_right (ULift.down_le.2 h₂) 1))
 
+/-- A simplex lies in the spine when its last vertex is at most one more than its first. -/
 theorem mem_natSpine_iff {d : ℕ} (x : (nerve (ULift.{u} ℕ)) _⦋d⦌) :
     x ∈ natSpine.obj (op ⦋d⦌) ↔ (x.obj (Fin.last d)).down ≤ (x.obj 0).down + 1 :=
   Iff.rfl
@@ -95,11 +96,13 @@ theorem natSpine_eq_iSup_ofSimplex :
     nerveMap (Monotone.functor (f := fun i : ULift.{u} (Fin (m + 1)) ↦ ULift.up (i.down : ℕ))
       fun _ _ h ↦ h)
 
+/-- The `i`-th vertex of the image of a simplex under `natSimplex m`. -/
 @[simp]
 theorem natSimplex_app_obj (m : ℕ) {d : ℕ} (s : (Δ[m] : SSet.{u}) _⦋d⦌) (i : Fin (d + 1)) :
     ((natSimplex m).app (op ⦋d⦌) s).obj i = ULift.up (s i : ℕ) :=
   rfl
 
+/-- The simplex `0 < 1 < ⋯ < m` is nondegenerate, so it is a monomorphism. -/
 instance mono_natSimplex (m : ℕ) : Mono (natSimplex.{u} m) := by
   rw [NatTrans.mono_iff_mono_app]
   rintro ⟨d⟩
@@ -226,9 +229,6 @@ theorem innerAnodyneExtensions_natSpine_ι : innerAnodyneExtensions natSpine.{u}
       isColimit := isColimitOfPreserves Subcomplex.toSSetFunctor
         (CompleteLattice.colimitCocone U.monotone.functor).isColimit
       map_mem n _ := innerAnodyneExtensions_natFiltration_succ n }
-  let : innerAnodyneExtensions.{u}.IsStableUnderTransfiniteCompositionOfShape ℕ := by
-    rw [innerAnodyneExtensions_eq_llp_rlp]
-    infer_instance
   have key (S S' : (nerve (ULift.{u} ℕ)).Subcomplex) (h : S ≤ S') (hS : S = natSpine)
       (hS' : S' = ⊤) (hW : innerAnodyneExtensions (Subcomplex.homOfLE h)) :
       innerAnodyneExtensions natSpine.{u}.ι := by
