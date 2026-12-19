@@ -76,6 +76,7 @@ public import HigherToposTheory.Chapter1.RelativeKanHomotopy
 public import HigherToposTheory.Chapter1.CubicalBoundaryLifting
 public import HigherToposTheory.Chapter1.CoherentBoundaryPaths
 public import HigherToposTheory.Chapter5.RealizedCoherentBoundary
+public import HigherToposTheory.Chapter5.CoherentNerveBoundaryFillers
 public import HigherToposTheory.Chapter1.RelativeCubicalLifting
 public import HigherToposTheory.Chapter1.LabeledCubicalPrism
 public import HigherToposTheory.Chapter1.SimultaneousGridPrism
