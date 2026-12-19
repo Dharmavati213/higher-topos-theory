@@ -7,6 +7,10 @@ open HigherToposTheory
 example : List Lean.Name :=
   [``coneFiberToFatPointSections_restriction,
     ``isColimitDiagram_iff_representableSectionRestriction,
+    ``sectionSpaceOpIso_restriction,
+    ``sectionSpaceOpIso_postcompose,
+    ``isLimitDiagram_iff_isColimitDiagram_opposite,
+    ``isLimitDiagram_iff_representableSectionRestriction,
     ``isColimitDiagram_iff_pointedMappingSectionRestriction,
     ``isColimitDiagram_of_geometric_pointedBaseInclusion,
     ``isColimitDiagram_strictKanCoconeNerve_of_geometric,
