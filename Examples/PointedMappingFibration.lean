@@ -1,14 +1,17 @@
 module
 
-import HigherToposTheory.Chapter4.PointedColimitGeometricConverse
+import HigherToposTheory.Chapter4.ClassifiedLeftFibrationColimits
+import LeanFormalizations.Quasicategories.CoherentCylinder
+import LeanFormalizations.Quasicategories.KanAndOneSidedFibrations
 import all Examples.StrictFilteredRightCones
 import LeanFormalizations.Quasicategories.FilteredColimitKanHomotopyEquivalences
 
-open CategoryTheory Limits MorphismProperty SSet
+open CategoryTheory Limits MonoidalCategory MorphismProperty SSet
+open CartesianMonoidalCategory (fst)
 open HigherToposTheory
 open LeanFormalizations.Quasicategories
 open StrictFilteredRightConeExamples
-open scoped Simplicial
+open scoped Simplicial SSet.modelCategoryQuillen
 
 namespace PointedMappingFibrationExamples
 
@@ -59,6 +62,35 @@ private theorem coneNerve_isColimit : IsColimitDiagram coneNerve := by
 example : covariantHEquivalences (simplicialRightCone K)
     ((Over.mapPullbackAdj i).counit.app (Over.mk (pullback.snd pointedSpacesProjection coneNerve))) :=
   ((pointedColimitConditions_tfae coneNerve).out 1 2).1 coneNerve_isColimit
+
+private abbrev pointedConeProjection := pullback.snd pointedSpacesProjection coneNerve
+
+-- Product with the coherent interval gives a comparison by a trivial Kan
+-- fibration. The covariant criterion applies to this enlarged total space.
+private abbrev enlargedConeProjection :
+    pullback pointedSpacesProjection coneNerve ⊗ SSet.coherentIso ⟶ simplicialRightCone K :=
+  fst _ _ ≫ pointedConeProjection
+
+example : covariantHEquivalences (simplicialRightCone K)
+    ((Over.mapPullbackAdj i).counit.app (Over.mk enlargedConeProjection)) := by
+  have hcanonical : leftFibrations pointedConeProjection :=
+    leftFibrations_strictKanCoconePointedProjection cocone stages_kan colimitKan
+  let f : Over.mk enlargedConeProjection ⟶ Over.mk pointedConeProjection :=
+    Over.homMk (fst _ _) rfl
+  have hf : (monomorphisms SSet.{1}).rlp f.left := coherentIso.rlp_cylinder_fst _
+  have hKan : (HomotopicalAlgebra.fibrations SSet.{1}) f.left := by
+    rw [SSet.modelCategoryQuillen.fibrations_eq]
+    exact antitone_rlp SSet.modelCategoryQuillen.J_le_monomorphisms _ hf
+  rw [kanFibrations_eq_left_inf_right] at hKan
+  have hfst : leftFibrations f.left := hKan.1
+  have hp : leftFibrations enlargedConeProjection := leftFibrations.comp_mem _ _ hfst hcanonical
+  have hclass : LeftFibrationCovariantZigzag (Over.mk enlargedConeProjection)
+      (Over.mk pointedConeProjection) :=
+    LeftFibrationCovariantZigzag.of_vertexFibres f hp hcanonical
+      ((covariantHEquivalences_iff_geometric_vertexFibres f hp hcanonical).1
+        (covariantHEquivalences_of_rlp_monomorphisms f hf))
+  exact ((classifiedLeftFibrationColimitConditions_tfae coneNerve enlargedConeProjection hp
+    hclass).out 1 2).1 coneNerve_isColimit
 
 private abbrev emptyConeNerve := strictKanCoconeNerve emptyToPoint
   (fun _ ↦ kanComplex_const Empty) (kanComplex_const PUnit)
