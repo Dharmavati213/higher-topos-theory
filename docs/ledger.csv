@@ -1283,7 +1283,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 6.5.3.4,Lemma,6.5.3,694,676,planned,,
 6.5.3.5,Lemma,6.5.3,694,676,planned,,
 6.5.3.6,Notation,6.5.3,694,676,planned,,
-6.5.3.7,Lemma,6.5.3,694,676,planned,,
+6.5.3.7,Lemma,6.5.3,694,676,proved,HigherToposTheory.isCofinal_nerveMap_op_toSimplexCategory | HigherToposTheory.isCofinal_nerveMap_asSmall_op_toSimplexCategory | HigherToposTheory.SemiSimplexOver.isWeaklyContractible_nerve,The actual nerve of the opposite Mathlib semisimplex inclusion is Book-cofinal in its native simplicial universe and after raising both opposite categories with AsSmall to an arbitrary simplicial universe. The opposite of the structured-arrow category is identified with words over each simplex and injective restrictions. Prepending a vertex over zero gives the two natural transformations of the printed contraction. Their transport to the actual raised comma and ordinary Quillen A give the raised cofinality used in 4.2.3.15.
 6.5.3.8,Lemma,6.5.3,695,677,planned,,
 6.5.3.9,Lemma,6.5.3,695,677,planned,,
 6.5.3.10,Lemma,6.5.3,697,679,planned,,
