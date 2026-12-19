@@ -734,7 +734,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 5.3.4.2,Example,5.3.4,413,395,planned,,
 5.3.4.3,Example,5.3.4,414,396,planned,,
 5.3.4.4,Remark,5.3.4,414,396,planned,,
-5.3.4.5,Definition,5.3.4,414,396,planned,,
+5.3.4.5,Definition,5.3.4,414,396,planned,HigherToposTheory.HasKappaFilteredColimits | HigherToposTheory.IsKappaContinuous | HigherToposTheory.IsCofinal.isColimitDiagram_reindex_iff | HigherToposTheory.isKappaContinuous_iff_preserves_poset_colimits,The first paragraph is formalized using actual right-cone colimit diagrams indexed by κ-filtered shapes. The source and target and small diagram shapes are in a common simplicial universe and the regular cardinal may lie in an independent universe. Continuity is stable under identity and composition. Given the supply of cofinal κ-filtered poset nerves in Proposition 5.3.1.18 the test reduces to those nerves by restriction of the actual colimit cocone. Compact objects and compact left fibrations remain planned.
 5.3.4.6,Notation,5.3.4,414,396,planned,,
 5.3.4.7,Lemma,5.3.4,414,396,planned,,
 5.3.4.8,Lemma,5.3.4,414,396,planned,,
