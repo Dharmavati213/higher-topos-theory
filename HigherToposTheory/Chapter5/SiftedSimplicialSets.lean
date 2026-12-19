@@ -4,7 +4,6 @@ public import HigherToposTheory.Chapter1.WeakContractibility
 public import HigherToposTheory.Chapter4.Cofinality
 public import HigherToposTheory.Chapter5.Filtered
 import HigherToposTheory.Chapter4.CofinalComposition
-import HigherToposTheory.Chapter4.QuillenTheoremA
 import HigherToposTheory.Chapter5.DiagonalCofinal
 import HigherToposTheory.Chapter5.FilteredContractible
 import Mathlib.AlgebraicTopology.SimplicialSet.FiniteColimits
@@ -37,7 +36,8 @@ HTT cites Proposition 5.3.1.22. For a filtered ∞-category `C`, that propositio
 map `C ⟶ Fun(K, C)` cofinal for each finite `K`. We take for `K` the coproduct of two
 copies of the point. Evaluation at the two points identifies `Fun(K, C)` with `C × C` and
 turns `C ⟶ Fun(K, C)` into the diagonal.
-Isomorphisms are cofinal and cofinal maps compose (HTT Proposition 4.1.1.3(1) and (2)).
+Isomorphisms are cofinal (HTT Proposition 4.1.1.3(1)), and cofinal maps compose, one
+direction of the two-out-of-three property 4.1.1.3(2).
 A filtered ∞-category is weakly contractible (HTT Lemma 5.3.1.20), so it has a vertex.
 -/
 
@@ -141,8 +141,9 @@ private theorem functorDiagonal_comp_evalPair :
 
 end TwoPoints
 
-/-- A `κ`-filtered ∞-category is sifted, for every regular cardinal `κ`. This generalizes
-HTT Example 5.5.8.3, which is the case `κ = ℵ₀`. -/
+/-- A `κ`-filtered ∞-category is sifted, for every regular cardinal `κ`. Every `κ`-filtered
+∞-category is filtered, so this is HTT Example 5.5.8.3 (the case `κ = ℵ₀`) restated for any
+`κ`. -/
 theorem IsKappaFiltered.isSifted {C : SSet.{u}} {κ : Cardinal.{v}}
     (hC : IsKappaFiltered C κ) : IsSifted C where
   nonempty := hC.isWeaklyContractible.nonempty
