@@ -581,6 +581,7 @@ public import HigherToposTheory.Chapter5.RightExactHInitial
 public import HigherToposTheory.Chapter5.TopologicalNerveSmallLastHorns
 public import HigherToposTheory.Chapter2.PullbackCategoricalEquivalence
 public import HigherToposTheory.Chapter4.IdemCofinalApproximation
+public import HigherToposTheory.Chapter4.RelativeColimitCocartesianHomotopy
 public import HigherToposTheory.Chapter5.RightExactInvariance
 public import HigherToposTheory.Chapter4.SmoothMaps
 public import HigherToposTheory.Chapter7.ParacompactOpenBasis
