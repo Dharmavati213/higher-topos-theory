@@ -77,13 +77,17 @@ private abbrev readOrdinaryChain {n : ℕ} (F : ThickOrdinal.{u} n ⟶ DiscreteC
     ComposableArrows C n :=
   ordinalDegreeChain n ⋙ degreeFunctor F degZero ⋙ readDegree C degZero
 
-private theorem pathDownLE {n : ℕ} {i j : ThickPoint.{u} n}
+/-- A path in the lifted ordinal orders its underlying vertices. -/
+theorem pathDownLE {n : ℕ}
+    {i j : SimplicialThickening (ULift.{u} (Fin (n + 1)))}
     (p : SimplicialThickening.Path i.as j.as) : i.as.down ≤ j.as.down := by
   change i.as ≤ j.as
   exact SimplicialThickening.Path.le p
 
-private def enrichOrdinaryChain {n : ℕ} (c : ComposableArrows C n) :
-    ThickOrdinal.{u} n ⟶ DiscreteCat C where
+/-- A composable chain gives an enriched simplex in the discrete enrichment. -/
+@[expose]
+def discreteNerveChain {n : ℕ} (c : ComposableArrows C n) :
+    cosimplicialThickening.{u}.obj ⦋n⦌ ⟶ discreteSimplicialCategory (Cat.of C) where
   obj i := c.obj i.as.down
   map i j :=
     { app := fun d ↦ ↾fun (p : ComposableArrows (SimplicialThickening.Path i.as j.as) d.unop.len) ↦
@@ -109,14 +113,15 @@ private def enrichOrdinaryChain {n : ℕ} (c : ComposableArrows C n) :
     let g := homOfLE (pathDownLE (i := j) (j := k) (q.obj 0))
     exact (congrArg c.map (Subsingleton.elim _ (f ≫ g))).trans (c.map_comp f g)
 
-private theorem enrichOrdinaryChain_map {n : ℕ} (c : ComposableArrows C n)
-    (i j : ThickPoint.{u} n) (d : SimplexCategoryᵒᵖ)
+/-- The chain maps a path simplex to its underlying interval arrow. -/
+theorem discreteNerveChain_map {n : ℕ} (c : ComposableArrows C n)
+    (i j : SimplicialThickening (ULift.{u} (Fin (n + 1)))) (d : SimplexCategoryᵒᵖ)
     (p : (i ⟶[SSet.{u}] j).obj d) :
-    ((enrichOrdinaryChain c).map i j).app d p =
+    ((discreteNerveChain c).map i j).app d p =
       c.map (homOfLE (pathDownLE (i := i) (j := j) (p.obj 0))) := rfl
 
 private theorem readOrdinaryChain_enrich {n : ℕ} (c : ComposableArrows C n) :
-    readOrdinaryChain (enrichOrdinaryChain c) = c := by
+    readOrdinaryChain (discreteNerveChain c) = c := by
   refine CategoryTheory.Functor.ext (fun _ ↦ rfl) (fun i j h ↦ ?_)
   erw [eqToHom_refl, eqToHom_refl, Category.id_comp, Category.comp_id]
   exact congrArg c.map (Subsingleton.elim _ _)
@@ -153,35 +158,35 @@ private theorem constantHom_readPaths {n : ℕ} (F : ThickOrdinal.{u} n ⟶ Disc
   exact (constantHom_readComparablePaths F p r Set.subset_union_left).trans
     (constantHom_readComparablePaths F q r Set.subset_union_right).symm
 
-private theorem enrichOrdinaryChain_read {n : ℕ} (F : ThickOrdinal.{u} n ⟶ DiscreteCat C) :
-    enrichOrdinaryChain (readOrdinaryChain F) = F := by
+private theorem discreteNerveChain_read {n : ℕ} (F : ThickOrdinal.{u} n ⟶ DiscreteCat C) :
+    discreteNerveChain (readOrdinaryChain F) = F := by
   refine EnrichedFunctor.ext SSet.{u} (fun _ ↦ rfl) fun i j ↦ ?_
   ext d : 2
   ext p
-  change ((enrichOrdinaryChain (readOrdinaryChain F)).map i j).app d p = (F.map i j).app d p
-  have h := enrichOrdinaryChain_map (readOrdinaryChain F) i j d p
+  change ((discreteNerveChain (readOrdinaryChain F)).map i j).app d p = (F.map i j).app d p
+  have h := discreteNerveChain_map (readOrdinaryChain F) i j d p
   let p : ComposableArrows (SimplicialThickening.Path i.as j.as) d.unop.len := p
   exact h.trans ((constantHom_readPaths F
     (SimplicialThickening.Path.Icc (show i.as ≤ j.as from pathDownLE (i := i) (j := j) (p.obj 0)))
       (p.obj 0)).trans
       (constantHom_readVertex F d p 0).symm)
 
-private theorem enrichOrdinaryChain_restrict {m n : ℕ} (a : ⦋m⦌ ⟶ ⦋n⦌)
+private theorem discreteNerveChain_restrict {m n : ℕ} (a : ⦋m⦌ ⟶ ⦋n⦌)
     (c : ComposableArrows C n) :
-    enrichOrdinaryChain ((nerve C).map a.op c) =
-      cosimplicialThickening.map a ≫ enrichOrdinaryChain c := by
+    discreteNerveChain ((nerve C).map a.op c) =
+      cosimplicialThickening.map a ≫ discreteNerveChain c := by
   refine EnrichedFunctor.ext SSet.{u} (fun _ ↦ rfl) fun i j ↦ ?_
-  change (enrichOrdinaryChain ((nerve C).map a.op c)).map i j ≫ 𝟙 _ = _
+  change (discreteNerveChain ((nerve C).map a.op c)).map i j ≫ 𝟙 _ = _
   rw [Category.comp_id]
   ext d : 2
   ext p
   exact congrArg c.map (Subsingleton.elim _ _)
 
-private theorem enrichOrdinaryChain_comp {D : Type u} [SmallCategory D] (G : C ⥤ D) {n : ℕ}
+private theorem discreteNerveChain_comp {D : Type u} [SmallCategory D] (G : C ⥤ D) {n : ℕ}
     (c : ComposableArrows C n) :
-    enrichOrdinaryChain (c ⋙ G) = enrichOrdinaryChain c ≫ discreteSimplicialMap G.toCatHom := by
+    discreteNerveChain (c ⋙ G) = discreteNerveChain c ≫ discreteSimplicialMap G.toCatHom := by
   refine EnrichedFunctor.ext SSet.{u} (fun _ ↦ rfl) fun i j ↦ ?_
-  change (enrichOrdinaryChain (c ⋙ G)).map i j ≫ 𝟙 _ = _
+  change (discreteNerveChain (c ⋙ G)).map i j ≫ 𝟙 _ = _
   rw [Category.comp_id]
   ext d : 2
   ext p
@@ -189,12 +194,13 @@ private theorem enrichOrdinaryChain_comp {D : Type u} [SmallCategory D] (G : C �
 
 /-- The map from the ordinary nerve to the coherent nerve of the discrete
 enrichment, given by the original composable chain. -/
+@[expose]
 def nerveToDiscreteSimplicialNerve (C : Type u) [SmallCategory C] :
     nerve C ⟶ simplicialNerveFunctor.obj (discreteSimplicialCategory (Cat.of C)) where
-  app _ := ↾enrichOrdinaryChain
+  app _ := ↾discreteNerveChain
   naturality _ _ f := by
     ext c
-    exact enrichOrdinaryChain_restrict f.unop c
+    exact discreteNerveChain_restrict f.unop c
 
 /-- The coherent nerve of the discrete enrichment is the ordinary nerve. -/
 def discreteSimplicialNerveIso (C : Type u) [SmallCategory C] :
@@ -203,8 +209,8 @@ def discreteSimplicialNerveIso (C : Type u) [SmallCategory C] :
     apply (NatTrans.isIso_iff_isIso_app (nerveToDiscreteSimplicialNerve C)).2
     intro d
     rw [isIso_iff_bijective]
-    exact (Equiv.mk enrichOrdinaryChain readOrdinaryChain
-      readOrdinaryChain_enrich enrichOrdinaryChain_read).bijective
+    exact (Equiv.mk discreteNerveChain readOrdinaryChain
+      readOrdinaryChain_enrich discreteNerveChain_read).bijective
   exact asIso (nerveToDiscreteSimplicialNerve C)
 
 @[simp]
@@ -218,10 +224,11 @@ theorem nerveToDiscreteSimplicialNerve_naturality {D : Type u} [SmallCategory D]
     nerveMap G ≫ nerveToDiscreteSimplicialNerve D =
       nerveToDiscreteSimplicialNerve C ≫ simplicialNerveFunctor.map (discreteSimplicialMap G.toCatHom) := by
   ext d c
-  exact enrichOrdinaryChain_comp G c
+  exact discreteNerveChain_comp G c
 
 /-- The actual augmentation of the coherent realization of an ordinary
 nerve to the discrete enrichment, given by the nerve comparison's mate. -/
+@[expose]
 def coherentRealizationOrdinaryAugmentation (C : Type u) [SmallCategory C] :
     coherentRealization.obj (nerve C) ⟶ discreteSimplicialCategory (Cat.of C) :=
   (coherentRealizationAdjunction.homEquiv _ _).symm (nerveToDiscreteSimplicialNerve C)
@@ -261,7 +268,7 @@ theorem coherentRealizationOrdinaryAugmentation_ordinal (n : ℕ) :
   have h := coherentRealizationOrdinaryAugmentation_onSimplex c
   rw [show SSet.yonedaEquiv.symm c = (stdSimplex.isoNerve.{u} n).hom from Equiv.symm_apply_apply _ _] at h
   refine h.trans (Eq.trans ?_ (coherentRealizationOrdinalAugmentation_precomp n).symm)
-  change enrichOrdinaryChain c = thickeningToOrdinal _
+  change discreteNerveChain c = thickeningToOrdinal _
   refine EnrichedFunctor.ext SSet.{u} (fun i ↦ ?_) fun i j ↦ ?_
   · exact (thickeningToOrdinal_obj _ i).symm
   · ext d : 2
@@ -391,11 +398,11 @@ def liftedSimplicialNerveMap {A : SmallSimplicialCategory.{u}} {D : Type (u + 1)
   app _ := ↾fun x ↦ x.down.comp SSet.{u} G
   naturality _ _ _ := rfl
 
-private theorem enrichOrdinaryChain_comp_enriched {D : Type v} [Category.{u} D] [SimplicialCategory D]
+private theorem discreteNerveChain_comp_enriched {D : Type v} [Category.{u} D] [SimplicialCategory D]
     (G : C ⥤ D) {n : ℕ} (c : ComposableArrows C n) :
-    (enrichOrdinaryChain c).comp SSet.{u} (ordinaryFunctorEnriched G) = ordinaryChainSimplex (c ⋙ G) := by
+    (discreteNerveChain c).comp SSet.{u} (ordinaryFunctorEnriched G) = ordinaryChainSimplex (c ⋙ G) := by
   refine EnrichedFunctor.ext SSet.{u} (fun _ ↦ rfl) fun i j ↦ ?_
-  change ((enrichOrdinaryChain c).map i j ≫ (ordinaryFunctorEnriched G).map
+  change ((discreteNerveChain c).map i j ≫ (ordinaryFunctorEnriched G).map
     (c.obj i.as.down) (c.obj j.as.down)) ≫ 𝟙 _ = (ordinaryChainSimplex (c ⋙ G)).map i j
   rw [Category.comp_id]
   by_cases h : i.as.down ≤ j.as.down
@@ -416,7 +423,7 @@ theorem strictKanDiagramEnriched_nerve (F : C ⥤ SSet.{u}) (hF : ∀ a, (F.obj 
     SSet.uliftFunctor.{u + 1, u}.map (nerveToDiscreteSimplicialNerve C) ≫
       liftedSimplicialNerveMap (strictKanDiagramEnriched F hF) = strictKanDiagramNerve F hF := by
   ext d c
-  exact enrichOrdinaryChain_comp_enriched (strictKanDiagram F hF) c.down
+  exact discreteNerveChain_comp_enriched (strictKanDiagram F hF) c.down
 
 end
 

@@ -194,6 +194,7 @@ private theorem orientStandard_map {m n : ℕ} (a : ⦋m⦌ ⟶ ⦋n⦌) :
 
 /-- Reindex a mixed path by the reversed ordinal operator, extending it
 over the apex and transporting the old endpoint. -/
+@[expose]
 def mixedHomReindex {m n : ℕ} (a : ⦋m⦌ ⟶ ⦋n⦌) (i : Fin (m + 1)) :
     MixedHom.{u} i ⟶ MixedHom.{u} (a.toOrderHom i) :=
   pathMap (SimplexCategory.rev.map a) i.rev ≫
@@ -273,6 +274,7 @@ variable {C : Type u} [SmallCategory C] {F : C ⥤ SSet.{u}}
 
 /-- Evaluate the mixed Hom of the reversed simplex using its actual
 initial-segment value in the original strict diagram. -/
+@[expose]
 def mixedHomEvaluation {n : ℕ} (x : Simplex F n) (i : Fin (n + 1)) :
     MixedHom.{u} i ⟶ (F.obj (x.base.obj i)).op :=
   mixedHomPrefix i ≫ opFunctor.map (x.value i)
