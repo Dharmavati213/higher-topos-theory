@@ -625,6 +625,9 @@ public import HigherToposTheory.Chapter4.ColimitSectionCriterion
 public import HigherToposTheory.Chapter4.OppositeSectionSpaces
 public import HigherToposTheory.Chapter4.OppositeLimitDiagrams
 public import HigherToposTheory.Chapter4.LimitSectionCriterion
+public import HigherToposTheory.Chapter4.LeftFibrationSectionEquivalences
+public import HigherToposTheory.Chapter4.PointedLimitEvaluation
+public import HigherToposTheory.Chapter4.PointedLimitSectionCriterion
 public import HigherToposTheory.Chapter4.NecklaceHomCategory
 public import HigherToposTheory.Chapter4.NecklaceColimit
 public import HigherToposTheory.Chapter4.NecklaceStrictFibers

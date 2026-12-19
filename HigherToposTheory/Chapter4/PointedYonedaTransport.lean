@@ -397,7 +397,8 @@ theorem pointedMappingYonedaFiberMap_uncurry_homotopic_transport (X Y : KanCat.{
   rw [pointedMappingYonedaFiberMap_uncurry]
   exact pointedMappingYonedaAdjoint_homotopic_transport L
 
-private def curryHomotopy {A T Y : SSet.{u}} {f g : A ⊗ T ⟶ Y}
+/-- Currying preserves simplicial homotopies by reassociating the cylinder. -/
+def curryHomotopy {A T Y : SSet.{u}} {f g : A ⊗ T ⟶ Y}
     (H : SSet.Homotopy f g) : SSet.Homotopy (curry f) (curry g) :=
   simplicialHomotopyOfCylinder (curry ((α_ A T Δ[1]).inv ≫ H.h))
     (by
