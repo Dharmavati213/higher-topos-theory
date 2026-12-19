@@ -7,8 +7,8 @@ public import HigherToposTheory.Chapter1.SimplicialNerve
 # Ordinary sets as discrete spaces
 
 The constant Kan complex on a type gives the corresponding discrete space in
-[HTT Definition 1.2.16.1 and Remark 1.2.16.4](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=70)
-(April 2017, printed pp. 52–53). The comparison uses the actual ordinary and
+[HTT Definition 1.2.16.1 and Remark 1.2.16.4](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=69)
+(April 2017, printed pp. 51–52). The comparison uses the actual ordinary and
 simplicial nerves. On a composable chain of functions the interval Hom map is
 constant at the function obtained by composing along that interval.
 -/
