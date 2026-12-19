@@ -102,7 +102,8 @@ theorem pointOvercategoryYonedaMap_identity {S : SSet.{u}} [S.Quasicategory] (R 
 abbrev pointedSpaceFiber (y : spaces.{u} _⦋0⦌) :=
   pullback (SSet.const y : Δ[0] ⟶ spaces.{u}) pointedSpacesProjection
 
-private theorem pointedSpaceFiber_kan (y : spaces.{u} _⦋0⦌) : (pointedSpaceFiber y).KanComplex := by
+/-- The strict fibre of the pointed-spaces projection is a Kan complex. -/
+theorem pointedSpaceFiber_kan (y : spaces.{u} _⦋0⦌) : (pointedSpaceFiber y).KanComplex := by
   let : (Δ[0] : SSet.{u + 1}).KanComplex := kanComplex_standardPoint
   let p := pullback.fst (pointMap y) pointedSpacesProjection
   have hp : leftFibrations p := leftFibrations.of_isPullback
