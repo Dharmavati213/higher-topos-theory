@@ -283,6 +283,17 @@ example : List Lean.Name := [
   ``HigherToposTheory.MonotoneCoupling.eq_coupling,
   ``HigherToposTheory.MonotoneCoupling.existsUnique_coupling]
 
+-- MappingPathFactorization
+example : List Lean.Name := [
+  ``pathEndpoints_apply,
+  ``fibration_singular_pathEndpoints,
+  ``mappingPathSpace,
+  ``mappingPathIncl_end,
+  ``mappingPathHomotopyEquiv_toFun,
+  ``fibration_singular_mappingPathEnd,
+  ``mappingPathEnd_weakHomotopyEquivalence_iff,
+  ``mappingPathEnd_hasLiftingProperty]
+
 -- RealizationProductProbes
 example : List Lean.Name := [
   ``HigherToposTheory.isIso_prodComparison_stdSimplex_left,

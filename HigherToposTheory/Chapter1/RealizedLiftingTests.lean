@@ -31,8 +31,13 @@ universe u
 namespace HigherToposTheory
 noncomputable section
 
-private def pathEndpoints (Y : TopCat.{u}) : TopCat.of C(I, Y) ⟶ TopCat.of (Y × Y) :=
+/-- Evaluation at both ends of the compact-open path space. -/
+def pathEndpoints (Y : TopCat.{u}) : TopCat.of C(I, Y) ⟶ TopCat.of (Y × Y) :=
   TopCat.ofHom ⟨fun p => (p 0, p 1), (continuous_eval_const 0).prodMk (continuous_eval_const 1)⟩
+
+theorem pathEndpoints_apply (Y : TopCat.{u}) (p : C(I, Y)) :
+    pathEndpoints Y p = (p 0, p 1) := by
+  rfl
 
 /-- The singular images of the terminal maps and the compact-open path endpoint maps. -/
 def realizedLiftingTests : MorphismProperty SSet.{u} :=
@@ -526,6 +531,17 @@ theorem realizedDeformationRetract_of_anodyneExtensions {A B : SSet.{u}} {i : A 
     ((realizedLiftingTests.llp.arrow_mk_iso_iff e).mpr ((realizedLiftingTests_iff T.ι).mpr ?_))
   exact ⟨extendRealized_of_anodyne hT, fun Y => extendRealizedPrism T Y
     (extendRealized_of_anodyne hBoundary Y)⟩
+
+/-- The singular image of the compact-open path endpoint map is a Kan fibration. -/
+theorem fibration_singular_pathEndpoints (Y : TopCat.{u}) :
+    Fibration (TopCat.toSSet.map (pathEndpoints Y)) := by
+  apply (modelCategoryQuillen.fibration_iff _).2
+  intro A B i hi
+  let : Mono i := J_le_monomorphisms _ hi
+  have h : realizedLiftingTests.llp i :=
+    (realizedLiftingTests_iff_deformationRetract i).2
+      (realizedDeformationRetract_of_anodyneExtensions (MorphismProperty.le_llp_rlp _ _ hi))
+  exact h _ (Or.inr ⟨Y⟩)
 
 /-- A realized strong deformation retract induces bijections on components and
 on the actual based homotopy groups at every source point. -/
