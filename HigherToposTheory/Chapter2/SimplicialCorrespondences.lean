@@ -67,7 +67,7 @@ instance edgeEndpointFiber_quasicategory (i : Fin 2) :
 
 /-- Pull back an inner fibration along a base edge and identify its two endpoint fibers
 with the original vertex fibers, in source-to-target order. -/
-noncomputable def ofEdge :
+@[expose] noncomputable def ofEdge :
     SimplicialCorrespondence
       (pullback p (SSet.const (e.app _ (stdSimplex.obj₀Equiv.symm 0)) : Δ[0] ⟶ S))
       (pullback p (SSet.const (e.app _ (stdSimplex.obj₀Equiv.symm 1)) : Δ[0] ⟶ S)) where
