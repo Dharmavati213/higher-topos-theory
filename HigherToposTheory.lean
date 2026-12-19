@@ -115,6 +115,7 @@ public import HigherToposTheory.Chapter1.SingularEvaluationComparison
 public import HigherToposTheory.Chapter1.SingularWeakEquivalences
 public import HigherToposTheory.Chapter1.RealizationCompactlyGenerated
 public import HigherToposTheory.Chapter1.CGGeometricRealization
+public import HigherToposTheory.Chapter1.ParameterizedTopologicalMappingSpaces
 public import HigherToposTheory.Chapter1.GeometricHomotopyComparison
 public import HigherToposTheory.Chapter1.GeometricEnrichedComparison
 public import HigherToposTheory.Chapter1.CategoricalEquivalenceClosure
