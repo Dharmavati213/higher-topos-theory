@@ -354,6 +354,7 @@ public import HigherToposTheory.Chapter1.SmallObjectPreservation
 public import HigherToposTheory.Chapter3.MarkedAnodyneReplacement
 public import HigherToposTheory.Chapter3.FiniteMarkedPresentability
 public import HigherToposTheory.Chapter3.TransfiniteCoproducts
+public import HigherToposTheory.Chapter3.CoherentRealizationCobaseChange
 public import HigherToposTheory.Chapter3.MarkedLimits
 public import HigherToposTheory.Chapter3.MarkedCartesianBaseChange
 public import HigherToposTheory.Chapter3.MarkedCofibrations
@@ -367,6 +368,7 @@ public import HigherToposTheory.Chapter3.MarkedPrismGenerators
 public import HigherToposTheory.Chapter3.SimplicialCylinderPrismComparison
 public import HigherToposTheory.Chapter3.MarkedMappingSimplexGluing
 public import HigherToposTheory.Chapter3.CovariantMappingSimplexApproximation
+public import HigherToposTheory.Chapter3.CovariantMappingSimplexMixedHoms
 public import HigherToposTheory.Chapter3.EnrichedHomWordComparison
 public import HigherToposTheory.Chapter3.MarkedMappingPushouts
 public import HigherToposTheory.Chapter3.FinalVertexMarkedPrism
