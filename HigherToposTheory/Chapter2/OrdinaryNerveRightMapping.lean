@@ -44,27 +44,6 @@ private lemma inr_point_apply (n : ℕ) (i : Fin 1) :
   apply Fin.ext
   simp [Subsingleton.elim i 0]
 
-private lemma joinPointMap_castSucc {m n : ℕ} (f : ⦋m⦌ ⟶ ⦋n⦌) (i : Fin (m + 1)) :
-    (joinPointMap f).toOrderHom i.castSucc = (f.toOrderHom i).castSucc := by
-  have h : inl' ⦋m⦌ ⦋0⦌ ≫ joinPointMap f = f ≫ inl' ⦋n⦌ ⦋0⦌ :=
-    inl_comp_tensorHom (x₁ := .of ⦋m⦌) (y₁ := .of ⦋n⦌)
-      (x₂ := .of ⦋0⦌) (y₂ := .of ⦋0⦌) f (𝟙 ⦋0⦌)
-  have hi := congrArg (fun q : ⦋m⦌ ⟶ ⦋n + 1⦌ ↦ q.toOrderHom i) h
-  change (joinPointMap f).toOrderHom ((inl' ⦋m⦌ ⦋0⦌).toOrderHom i) =
-    (inl' ⦋n⦌ ⦋0⦌).toOrderHom (f.toOrderHom i) at hi
-  simpa only [inl_point_apply] using hi
-
-private lemma joinPointMap_last {m n : ℕ} (f : ⦋m⦌ ⟶ ⦋n⦌) :
-    (joinPointMap f).toOrderHom (Fin.last (m + 1)) = Fin.last (n + 1) := by
-  have h : inr' ⦋m⦌ ⦋0⦌ ≫ joinPointMap f = 𝟙 ⦋0⦌ ≫ inr' ⦋n⦌ ⦋0⦌ :=
-    inr_comp_tensorHom (x₁ := .of ⦋m⦌) (y₁ := .of ⦋n⦌)
-      (x₂ := .of ⦋0⦌) (y₂ := .of ⦋0⦌) f (𝟙 ⦋0⦌)
-  rw [Category.id_comp] at h
-  have hi := congrArg (fun q : ⦋0⦌ ⟶ ⦋n + 1⦌ ↦ q.toOrderHom 0) h
-  change (joinPointMap f).toOrderHom ((inr' ⦋m⦌ ⦋0⦌).toOrderHom 0) =
-    (inr' ⦋n⦌ ⦋0⦌).toOrderHom 0 at hi
-  simpa only [inr_point_apply] using hi
-
 private lemma map_heq_of_thin {J C : Type*} [Category* J] [Category* C]
     [Quiver.IsThin J] (F : J ⥤ C) {i j i' j' : J} (hi : i = i') (hj : j = j')
     (f : i ⟶ j) (g : i' ⟶ j') : F.map f ≍ F.map g := by
