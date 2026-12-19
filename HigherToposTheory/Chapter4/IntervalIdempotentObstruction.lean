@@ -455,6 +455,10 @@ actual infinity-category of spaces. -/
 def intervalSpaceLoop : SSet.Edge intervalSpaceVertex intervalSpaceVertex :=
   .mk intervalSpaceEdge intervalSpaceEdge_source intervalSpaceEdge_target
 
+/-- The loop underlying the homotopy-category class is the prescribed edge. -/
+@[simp]
+theorem intervalSpaceLoop_edge : intervalSpaceLoop.edge = intervalSpaceEdge := rfl
+
 namespace Positive
 
 /-! Keep the two adjacent maps of the ordinary triangle for λ followed by λ.
