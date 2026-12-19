@@ -519,7 +519,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 4.3.2.13,Lemma,4.3.2,300,282,proved,HigherToposTheory.PointwiseKanExtension.exists_pointwiseRelativeLeftKanExtension_iff | HigherToposTheory.PointwiseKanExtension.IsPointwiseRelativeLeftKanExtension | HigherToposTheory.PointwiseKanExtension.HasRelativeCommaColimits,For the full subcategory selected by an object property and a categorical fibration over a quasicategory the theorem proves both directions using the actual comma simplicial sets and strict commutative triangles. The proof assembles the actual suffix stages by Zorn and proves the included comma condition using the identity point.
 4.3.2.14,Corollary,4.3.2,301,283,planned,,
 4.3.2.15,Proposition,4.3.2,302,284,proved,HigherToposTheory.PointwiseKanExtension.trivialKanFibrations_pointwiseRestriction,The restriction between the actual full subcategories of the fixed-base section spaces is a trivial Kan fibration. Relative comma colimits supply lifts in degree zero and the first boundary vertex gives strict lifts in every positive degree.
-4.3.2.16,Corollary,4.3.2,302,284,planned,,
+4.3.2.16,Corollary,4.3.2,302,284,proved,HigherToposTheory.PointwiseKanExtension.exists_pointwiseKanExtensionSection,When every section on the full subcategory admits a pointwise relative left Kan extension the fixed-base restriction has a strict section. Its essential image in the homotopy category is exactly the pointwise relative left Kan extensions of their restrictions.
 4.3.2.17,Proposition,4.3.2,302,284,planned,,
 4.3.2.18,Remark,4.3.2,303,285,planned,,
 4.3.3.1,Definition,4.3.3,303,285,planned,,
