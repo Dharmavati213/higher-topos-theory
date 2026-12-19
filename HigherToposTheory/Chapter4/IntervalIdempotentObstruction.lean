@@ -1,6 +1,7 @@
 module
 
 public import HigherToposTheory.Chapter1.InfinityCategoryOfSpaces
+public import HigherToposTheory.Chapter4.Idempotents
 public import HigherToposTheory.Chapter4.NerveHomotopyTheorems
 public import LeanFormalizations.Quasicategories.HomotopyGroupoidCriterion
 public import Mathlib.CategoryTheory.SingleObj
@@ -14,7 +15,8 @@ The endpoint-fixing homeomorphisms of the real unit interval form a discrete
 group. The half-interval endomorphism is injective and nonsurjective, and is
 conjugate to its square. No conjugator satisfies the equality between the two
 iterated conjugacies in the discussion following [HTT Counterexample 4.4.5.19](
-https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=327) (printed pp. 309–310).
+https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=327) (printed pp. 309–310). The comparison with the square in the actual simplicial
+nerve of Kan complexes gives the failure of extension from `Δ[1]` to `Idem`.
 -/
 
 public section
@@ -418,11 +420,11 @@ abbrev intervalKan : KanCat.{0} := KanCat.of intervalClassifyingSpace
 
 /-- The actual vertex of the Book's infinity-category of spaces corresponding
 to the classifying space of the interval group. -/
-def intervalSpaceVertex : spaces.{0} _⦋0⦌ := spaces.ofKan intervalKan
+@[expose] def intervalSpaceVertex : spaces.{0} _⦋0⦌ := spaces.ofKan intervalKan
 
 /-- The classifying-space endomorphism induced by λ as an edge of the Book's
 infinity-category of spaces. -/
-def intervalSpaceEdge : spaces.{0} _⦋1⦌ :=
+@[expose] def intervalSpaceEdge : spaces.{0} _⦋1⦌ :=
   SimplicialThickening.ofFunctor
     ((show Monotone (ULift.down : ULift.{0} (Fin 2) → Fin 2) from fun _ _ hab ↦ hab).functor ⋙
       ComposableArrows.mk₁ (show intervalKan ⟶ intervalKan from ⟨shrinkMap⟩))
@@ -438,6 +440,496 @@ def intervalSpaceEdge : spaces.{0} _⦋1⦌ :=
   rfl
 
 end ClassifyingSpace
+
+section Coherence
+
+open CategoryTheory Limits MonoidalCategory MonoidalClosed CartesianMonoidalCategory
+open CategoryTheory.EnrichedCategory Opposite SSet
+open scoped Simplicial
+
+namespace Tetrahedron
+
+/-! The hom out of the first vertex into the last vertex of the coherent
+3-simplex is the nerve of the four endpoint-containing paths. Evaluating
+the square of paths on the classifying-space vertex gives the equality
+between the two composite conjugacies. -/
+
+private abbrev G := IntervalGroupoid
+private abbrev BG := intervalClassifyingSpace
+private abbrev M := BG.functorHom BG
+private abbrev H := GroupOfIntervalHomeomorphisms
+
+private abbrev star : G := SingleObj.star _
+
+private def unpairNerve (P : Type) [Category P] : nerve (G × P) ⟶ BG ⊗ nerve P where
+  app _ := ↾fun x ↦ (x ⋙ CategoryTheory.Prod.fst G P, x ⋙ CategoryTheory.Prod.snd G P)
+  naturality _ _ _ := rfl
+
+private def totalFamily {P : Type} [Category P] (h : nerve P ⟶ M) : G × P ⥤ G :=
+  (nerveFunctor.preimage (X := Cat.of (G × P))
+    (Y := Cat.of G) (unpairNerve P ≫ uncurry h)).toFunctor
+
+private lemma nerveMap_totalFamily {P : Type} [Category P] (h : nerve P ⟶ M) :
+    nerveMap (totalFamily h) = unpairNerve P ≫ uncurry h :=
+  show nerveFunctor.map (nerveFunctor.preimage (X := Cat.of (G × P))
+    (Y := Cat.of G) (unpairNerve P ≫ uncurry h)) = _ from nerveFunctor.map_preimage _
+
+private def groupMap {P : Type} [Category P] (h : nerve P ⟶ M) (g : H)
+    {p q : P} (w : p ⟶ q) : H :=
+  (totalFamily h).map (show (star, p) ⟶ (star, q) from (g, w))
+
+private lemma groupMap_eq {P : Type} [Category P] (h : nerve P ⟶ M) (g : H)
+    {p q : P} (w : p ⟶ q) :
+    groupMap h g w = ((uncurry h).app (op ⦋1⦌)
+      (ComposableArrows.mk₁ (show star ⟶ star from g), ComposableArrows.mk₁ w)).map' 0 1 := by
+  have he := congrArg (fun k : nerve (G × P) ⟶ BG ↦
+    (k.app (op ⦋1⦌) (ComposableArrows.mk₁
+      (show (star, p) ⟶ (star, q) from (g, w)))).map' 0 1) (nerveMap_totalFamily h)
+  dsimp only at he
+  rw [nerveMap_app_mk₁] at he
+  change groupMap h g w = ((uncurry h).app (op ⦋1⦌)
+    (ComposableArrows.mk₁ ((show (star, p) ⟶ (star, q) from (g, w))) ⋙
+      CategoryTheory.Prod.fst G P,
+      ComposableArrows.mk₁ ((show (star, p) ⟶ (star, q) from (g, w))) ⋙
+      CategoryTheory.Prod.snd G P)).map' 0 1 at he
+  have hf : ComposableArrows.mk₁ (show (star, p) ⟶ (star, q) from (g, w)) ⋙
+      CategoryTheory.Prod.fst G P = ComposableArrows.mk₁ (show star ⟶ star from g) :=
+    nerveMap_app_mk₁ (CategoryTheory.Prod.fst G P) _
+  have hs : ComposableArrows.mk₁ (show (star, p) ⟶ (star, q) from (g, w)) ⋙
+      CategoryTheory.Prod.snd G P = ComposableArrows.mk₁ w :=
+    nerveMap_app_mk₁ (CategoryTheory.Prod.snd G P) _
+  rwa [hf, hs] at he
+
+set_option backward.isDefEq.respectTransparency false in
+private lemma groupMap_precomp {P Q : Type} [Category P] [Category Q] (f : P ⥤ Q)
+    (h : nerve Q ⟶ M) (g : H) {p q : P} (w : p ⟶ q) :
+    groupMap (nerveMap f ≫ h) g w = groupMap h g (f.map w) := by
+  rw [groupMap_eq, groupMap_eq, uncurry_natural_left]
+  change ((uncurry h).app (op ⦋1⦌) (ComposableArrows.mk₁ (show star ⟶ star from g),
+      (nerveMap f).app (op ⦋1⦌) (ComposableArrows.mk₁ w))).map' 0 1 = _
+  rw [nerveMap_app_mk₁]
+
+private lemma groupMap_comp {P : Type} [Category P] (h : nerve P ⟶ M) (g k : H)
+    {p q r : P} (f : p ⟶ q) (e : q ⟶ r) :
+    groupMap h (k * g) (f ≫ e) = groupMap h k e * groupMap h g f := by
+  exact (totalFamily h).map_comp (show (star, p) ⟶ (star, q) from (g, f))
+    (show (star, q) ⟶ (star, r) from (k, e))
+
+private def carryMap {K : SSet.{0}} {A A' B B' : KanCat.{0}}
+    (h : K ⟶ (A ⟶[SSet.{0}] B)) (ha : A = A') (hb : B = B') :
+    K ⟶ (A' ⟶[SSet.{0}] B') := ha ▸ hb ▸ h
+
+
+private lemma carryMap_comp {K L : SSet.{0}} {A A' B B' : KanCat.{0}}
+    (f : K ⟶ L) (h : L ⟶ (A ⟶[SSet.{0}] B)) (ha : A = A') (hb : B = B') :
+    carryMap (f ≫ h) ha hb = f ≫ carryMap h ha hb := by
+  subst A' B'
+  rfl
+
+private lemma carryMap_eComp {K : SSet.{0}} {A A' B B' C C' : KanCat.{0}}
+    (f : K ⟶ (A ⟶[SSet.{0}] B)) (g : K ⟶ (B ⟶[SSet.{0}] C))
+    (ha : A = A') (hb : B = B') (hc : C = C') :
+    carryMap (lift f g ≫ eComp SSet.{0} A B C) ha hc =
+      lift (carryMap f ha hb) (carryMap g hb hc) ≫ eComp SSet.{0} A' B' C' := by
+  subst A' B' C'
+  rfl
+
+private abbrev J (n : ℕ) := ULift.{0} (Fin (n + 1))
+private abbrev Thick (n : ℕ) := SimplicialThickening (J n)
+private abbrev Pth {n : ℕ} (i j : Thick n) := i ⟶ j
+
+private def normalized {n : ℕ} (F : EnrichedFunctor SSet.{0} (Thick n) KanCat.{0})
+    (fix : ∀ a, F.obj a = intervalKan) (i j : Thick n) :
+    nerve (Pth i j) ⟶ M :=
+  carryMap (F.map i j) (fix i) (fix j)
+
+set_option backward.isDefEq.respectTransparency false in
+private lemma normalized_comp {n : ℕ} (F : EnrichedFunctor SSet.{0} (Thick n) KanCat.{0})
+    (fix : ∀ a, F.obj a = intervalKan) (i j k : Thick n)
+    {T : SSet.{0}} (p : T ⟶ nerve (Pth i j))
+    (q : T ⟶ nerve (Pth j k)) :
+    lift p q ≫ eComp SSet.{0} i j k ≫ normalized F fix i k =
+      lift (p ≫ normalized F fix i j) (q ≫ normalized F fix j k) ≫
+        eComp SSet.{0} BG BG BG := by
+  have hKan : eComp SSet.{0} intervalKan intervalKan intervalKan =
+      eComp SSet.{0} BG BG BG := by rfl
+  have hcompose : lift p q ≫ eComp SSet.{0} i j k ≫ F.map i k =
+      lift (p ≫ F.map i j) (q ≫ F.map j k) ≫ eComp SSet.{0} (F.obj i) (F.obj j) (F.obj k) := by
+    rw [F.map_comp, CartesianMonoidalCategory.lift_map_assoc]
+  calc
+    _ = carryMap ((lift p q ≫ eComp SSet.{0} i j k) ≫ F.map i k) (fix i) (fix k) := by
+      rw [carryMap_comp, Category.assoc]
+      rfl
+    _ = _ := by
+      rw [Category.assoc, hcompose, carryMap_eComp, carryMap_comp, carryMap_comp, hKan]
+      rfl
+
+private def eval {P : Type} [Category P] (f : nerve P ⟶ M)
+    (p : (nerve P) _⦋1⦌) (g : BG _⦋1⦌) : BG _⦋1⦌ :=
+  (f.app (op ⦋1⦌) p).app (op ⦋1⦌) (𝟙 _) g
+
+private lemma eval_uncurry {P : Type} [Category P] (f : nerve P ⟶ M)
+    (p : (nerve P) _⦋1⦌) (g : BG _⦋1⦌) :
+    (uncurry f).app (op ⦋1⦌) (g, p) = eval f p g := by
+  rfl
+
+set_option backward.isDefEq.respectTransparency false in
+private lemma groupMap_eComp {P : Type} [Category P] (f g : nerve P ⟶ M) (h : H)
+    {p q : P} (w : p ⟶ q) :
+    groupMap (lift f g ≫ eComp SSet.{0} BG BG BG) h w =
+      groupMap g (groupMap f h w) w := by
+  rw [groupMap_eq, groupMap_eq g, groupMap_eq f, eval_uncurry, eval_uncurry, eval_uncurry]
+  let x := eval f (ComposableArrows.mk₁ w)
+    (ComposableArrows.mk₁ (show star ⟶ star from h))
+  have hx : ComposableArrows.mk₁ (show star ⟶ star from x.map' 0 1) = x :=
+    ComposableArrows.mk₁_hom x
+  change (eval g (ComposableArrows.mk₁ w) x).map' 0 1 =
+    (eval g (ComposableArrows.mk₁ w)
+      (ComposableArrows.mk₁ (show star ⟶ star from x.map' 0 1))).map' 0 1
+  rw [hx]
+
+set_option backward.isDefEq.respectTransparency false in
+private lemma groupMap_constant {P : Type} [Category P] (f : G ⥤ G) (h : H) {p q : P}
+    (w : p ⟶ q) : groupMap (toUnit (nerve P) ≫ eHomEquiv SSet.{0} (nerveMap f)) h w =
+      f.map (show star ⟶ star from h) := by
+  rw [groupMap_eq, eval_uncurry]
+  change ((nerveMap f).app (op ⦋1⦌) (ComposableArrows.mk₁ (show star ⟶ star from h))).map' 0 1 = _
+  rw [nerveMap_app_mk₁]
+  rfl
+
+
+private abbrev node {n : ℕ} (i : Fin (n + 1)) : Thick n := ⟨ULift.up i⟩
+
+private def compFun {n : ℕ} {i j k : Thick n} {P : Type} [Category P]
+    (f : P ⥤ Pth i j) (g : P ⥤ Pth j k) : P ⥤ Pth i k :=
+  f.prod' g ⋙ SimplicialThickening.compFunctor i j k
+
+private lemma nerveMap_compFun {n : ℕ} {i j k : Thick n} {P : Type} [Category P]
+    (f : P ⥤ Pth i j) (g : P ⥤ Pth j k) :
+    nerveMap (compFun f g) = lift (nerveMap f) (nerveMap g) ≫ eComp SSet.{0} i j k := by
+  apply SSet.hom_ext
+  rintro ⟨⟨d⟩⟩
+  apply ConcreteCategory.hom_ext
+  intro x
+  rfl
+
+set_option backward.isDefEq.respectTransparency false in
+private lemma normalized_union {n : ℕ} (F : EnrichedFunctor SSet.{0} (Thick n) KanCat.{0})
+    (fix : ∀ a, F.obj a = intervalKan) {i j k : Thick n}
+    {a a' : Pth i j} {b b' : Pth j k} (u : a ⟶ a') (v : b ⟶ b') (h : H) :
+    groupMap (normalized F fix i k) h
+        ((SimplicialThickening.compFunctor i j k).map
+          (show (a, b) ⟶ (a', b') from (u, v))) =
+      groupMap (normalized F fix j k) (groupMap (normalized F fix i j) h u) v := by
+  rw [← groupMap_precomp _ _ _ (show (a, b) ⟶ (a', b') from (u, v))]
+  change groupMap (nerveMap (compFun (CategoryTheory.Prod.fst (Pth i j) (Pth j k))
+    (CategoryTheory.Prod.snd _ _)) ≫ normalized F fix i k) h _ = _
+  rw [nerveMap_compFun, Category.assoc, normalized_comp, groupMap_eComp,
+    groupMap_precomp, groupMap_precomp]
+  rfl
+
+set_option backward.isDefEq.respectTransparency false in
+private lemma normalized_face {n m : ℕ} (f : Fin (m + 1) →o Fin (n + 1))
+    (F : EnrichedFunctor SSet.{0} (Thick n) KanCat.{0})
+    (fix : ∀ a, F.obj a = intervalKan) (i j : Thick m) :
+    normalized ((SimplicialThickening.functor f.uliftMap).comp SSet.{0} F)
+        (fun a ↦ fix ⟨f.uliftMap a.as⟩) i j =
+      nerveMap (SimplicialThickening.functorMap f.uliftMap i j) ≫
+        normalized F fix ⟨f.uliftMap i.as⟩ ⟨f.uliftMap j.as⟩ := by
+  unfold normalized
+  exact carryMap_comp _ _ _ _
+
+private abbrev action (p : (LeanFormalizations.Quasicategories.Idem : SSet.{1}) ⟶ spaces.{0}) (n : ℕ) :
+    EnrichedFunctor SSet.{0} (Thick n) KanCat.{0} :=
+  p.app (op ⦋n⦌) (idemChainE n)
+
+private lemma idemChain_reindex {n m : ℕ} (f : Fin (m + 1) →o Fin (n + 1))
+    (hf : StrictMono f) : idemRestrict (SimplexCategory.mkHom f) (idemChainE n) = idemChainE m := by
+  refine ComposableArrows.ext (F := idemRestrict (SimplexCategory.mkHom f) (idemChainE n))
+    (G := idemChainE m) (fun _ ↦ rfl) ?_
+  intro j hj
+  simp only [eqToHom_refl, Category.id_comp, Category.comp_id]
+  let a : Fin (m + 1) := ⟨j, by omega⟩
+  let b : Fin (m + 1) := ⟨j + 1, by omega⟩
+  change (if f a = f b then _ else _) = (if a = b then _ else _)
+  have hab : a ≠ b := by
+    intro he
+    have he' := congrArg Fin.val he
+    change j = j + 1 at he'
+    omega
+  rw [ite_eq_right ((hf.injective.ne hab)), ite_eq_right hab]
+
+private lemma action_face (p : (LeanFormalizations.Quasicategories.Idem : SSet.{1}) ⟶ spaces.{0})
+    {n m : ℕ} (f : Fin (m + 1) →o Fin (n + 1)) (hf : StrictMono f) :
+    (SimplicialThickening.functor f.uliftMap).comp SSet.{0} (action p n) = action p m := by
+  have h := p.naturality_apply (SimplexCategory.mkHom f).op (idemChainE n)
+  change p.app (op ⦋m⦌) (idemRestrict _ _) = _ at h
+  rw [idemChain_reindex f hf] at h
+  exact h.symm
+
+private lemma action_obj (p : (LeanFormalizations.Quasicategories.Idem : SSet.{1}) ⟶ spaces.{0})
+    (he : action p 1 = intervalSpaceEdge) {n : ℕ} (i : Thick n) :
+    (action p n).obj i = intervalKan := by
+  let select : Fin (0 + 1) →o Fin (n + 1) := ⟨fun _ ↦ i.as.down, fun _ _ _ ↦ le_rfl⟩
+  let zero : Fin (0 + 1) →o Fin (1 + 1) := ⟨fun _ ↦ 0, fun _ _ _ ↦ le_rfl⟩
+  have h0 := congrArg (fun F : EnrichedFunctor SSet.{0} (Thick 0) KanCat.{0} ↦
+    F.obj (node 0)) (action_face p zero (fun a b hab ↦ False.elim (by omega)))
+  have hn := congrArg (fun F : EnrichedFunctor SSet.{0} (Thick 0) KanCat.{0} ↦
+    F.obj (node 0)) (action_face p select (fun a b hab ↦ False.elim (by omega)))
+  change (action p 1).obj (node 0) = (action p 0).obj (node 0) at h0
+  change (action p n).obj i = (action p 0).obj (node 0) at hn
+  have hsrc := congrArg spaces.vertexEquiv intervalSpaceEdge_source
+  change intervalSpaceEdge.obj (node 0) = spaces.vertexEquiv intervalSpaceVertex at hsrc
+  change intervalSpaceEdge.obj (node 0) = spaces.vertexEquiv (spaces.ofKan intervalKan) at hsrc
+  rw [spaces.vertexEquiv_ofKan] at hsrc
+  rw [he, hsrc] at h0
+  exact hn.trans h0.symm
+
+
+private lemma normalized_congr {n : ℕ} {F G : EnrichedFunctor SSet.{0} (Thick n) KanCat.{0}}
+    (h : F = G) (fixF : ∀ a, F.obj a = intervalKan) (fixG : ∀ a, G.obj a = intervalKan)
+    (i j : Thick n) : normalized F fixF i j = normalized G fixG i j := by
+  subst G
+  rfl
+
+private abbrev bookIdem := (LeanFormalizations.Quasicategories.Idem : SSet.{1})
+private abbrev ActionObj (p : bookIdem ⟶ spaces.{0}) := action p 1 = intervalSpaceEdge
+
+private def label (p : bookIdem ⟶ spaces.{0}) (he : ActionObj p)
+    {n : ℕ} {i j : Thick n} {a b : Pth i j} (g : H) (w : a ⟶ b) : H :=
+  groupMap (normalized (action p n) (action_obj p he) i j) g w
+
+private lemma label_face (p : bookIdem ⟶ spaces.{0}) (he : ActionObj p)
+    {n m : ℕ} (f : Fin (m + 1) →o Fin (n + 1)) (hf : StrictMono f)
+    (i j : Thick m) {a b : Pth i j} (g : H) (w : a ⟶ b) :
+    label p he g ((SimplicialThickening.functorMap f.uliftMap i j).map w) =
+      label p he g w := by
+  unfold label
+  rw [← groupMap_precomp, ← normalized_face]
+  exact congrArg (fun e : nerve (Pth i j) ⟶ M ↦ groupMap e g w)
+    (normalized_congr (action_face p f hf) _ _ _ _)
+
+private lemma label_union (p : bookIdem ⟶ spaces.{0}) (he : ActionObj p)
+    {n : ℕ} {i j k : Thick n}
+    {a a' : Pth i j} {b b' : Pth j k} (u : a ⟶ a') (v : b ⟶ b') (h : H) :
+    label p he h ((SimplicialThickening.compFunctor i j k).map
+      (show (a, b) ⟶ (a', b') from (u, v))) =
+      label p he (label p he h u) v :=
+  normalized_union (action p n) (action_obj p he) u v h
+
+private def endpoint {n : ℕ} (i j : Fin (n + 1)) (h : i ≤ j) : Pth (node i) (node j) :=
+  thickeningEndpointPath (ULift.up.{0} i) (ULift.up.{0} j) (show ULift.up.{0} i ≤ ULift.up.{0} j from h)
+
+private lemma endpoint_map {n m : ℕ} (f : Fin (m + 1) →o Fin (n + 1))
+    (i j : Fin (m + 1)) (h : i ≤ j) :
+    (SimplicialThickening.functorMap f.uliftMap (node i) (node j)).obj (endpoint i j h) =
+      endpoint (f i) (f j) (f.monotone h) := by
+  apply SimplicialThickening.Path.ext
+  change f.uliftMap '' {ULift.up i, ULift.up j} = {ULift.up (f i), ULift.up (f j)}
+  rw [Set.image_insert_eq, Set.image_singleton]
+  rfl
+
+private lemma paths_map_comp {n m : ℕ} (f : Fin (m + 1) →o Fin (n + 1))
+    (i j k : Thick m) (a : Pth i j) (b : Pth j k) :
+    (SimplicialThickening.functorMap f.uliftMap i k).obj (a ≫ b) =
+      (SimplicialThickening.functorMap f.uliftMap i j).obj a ≫
+        (SimplicialThickening.functorMap f.uliftMap j k).obj b := by
+  apply SimplicialThickening.Path.ext
+  exact Set.image_union f.uliftMap a.I b.I
+
+private lemma endpoints_le {n : ℕ} {i j : Fin (n + 1)} (p : Pth (node i) (node j)) : i ≤ j := by
+  have h : (ULift.up i : J n) ≤ ULift.up j := SimplicialThickening.Path.le p
+  exact h
+
+private def fromEndpoint {n : ℕ} {i j : Fin (n + 1)} (p : Pth (node i) (node j)) :
+    endpoint i j (endpoints_le p) ⟶ p :=
+  InducedCategory.homMk (homOfLE (by
+    change {ULift.up i, ULift.up j} ⊆ p.I
+    rw [Set.insert_subset_iff, Set.singleton_subset_iff]
+    exact ⟨p.left, p.right⟩))
+
+private lemma strictTwo {n : ℕ} (i j : Fin (n + 1)) (h : i < j) :
+    StrictMono (![i, j] : Fin 2 → Fin (n + 1)) := by
+  intro a b hab
+  fin_cases a <;> fin_cases b <;> simp_all
+
+private def firstEmbedding {n : ℕ} (i j : Fin (n + 1)) (h : i < j) : Fin 2 →o Fin (n + 1) :=
+  ⟨![i, j], (strictTwo i j h).monotone⟩
+
+private lemma firstEmbedding_strict {n : ℕ} (i j : Fin (n + 1)) (h : i < j) :
+    StrictMono (firstEmbedding i j h) := strictTwo i j h
+
+private lemma strictThree {n : ℕ} (i j k : Fin (n + 1)) (h : i < j) (h' : j < k) :
+    StrictMono (![i, j, k] : Fin 3 → Fin (n + 1)) := by
+  have h'' := h.trans h'
+  intro a b hab
+  fin_cases a <;> fin_cases b <;> simp_all
+
+private def middleEmbedding {n : ℕ} (i j k : Fin (n + 1)) (h : i < j) (h' : j < k) :
+    Fin 3 →o Fin (n + 1) :=
+  ⟨![i, j, k], (strictThree i j k h h').monotone⟩
+
+private lemma middleEmbedding_strict {n : ℕ} (i j k : Fin (n + 1)) (h : i < j) (h' : j < k) :
+    StrictMono (middleEmbedding i j k h h') := strictThree i j k h h'
+
+set_option backward.isDefEq.respectTransparency false in
+private lemma label_first (p : bookIdem ⟶ spaces.{0}) (he : ActionObj p) (g : H) :
+    label p he g (𝟙 (endpoint (0 : Fin 2) 1 (by decide))) = shrink g := by
+  let fixEdge : ∀ a, intervalSpaceEdge.obj a = intervalKan :=
+    fun a ↦ (congrArg (fun F : EnrichedFunctor SSet.{0} (Thick 1) KanCat.{0} ↦ F.obj a) he).symm.trans
+      (action_obj p he a)
+  unfold label
+  rw [normalized_congr he _ fixEdge]
+  have hEdge : normalized intervalSpaceEdge fixEdge (node 0) (node 1) =
+      toUnit _ ≫ eHomEquiv SSet.{0} shrinkMap := by
+    unfold normalized intervalSpaceEdge
+    rw [show (SimplicialThickening.ofFunctor (J := J 1)
+        ((show Monotone (ULift.down : J 1 → Fin 2) from fun _ _ hab ↦ hab).functor ⋙
+          ComposableArrows.mk₁ (show intervalKan ⟶ intervalKan from ⟨shrinkMap⟩))).map
+          (node 0) (node 1) = _ from
+        SimplicialThickening.ofFunctor_map_eq _ (i := node 0) (j := node 1) (by decide)]
+    rfl
+  rw [hEdge, groupMap_constant]
+  rfl
+
+private lemma label_eq_of_endpoints (p : bookIdem ⟶ spaces.{0}) (he : ActionObj p)
+    {n : ℕ} {i j : Thick n} {a b a' b' : Pth i j}
+    (g : H) (w : a ⟶ b) (w' : a' ⟶ b') (ha : a = a') (hb : b = b') :
+    label p he g w = label p he g w' := by
+  subst a' b'
+  rw [show w = w' from InducedCategory.hom_ext (Subsingleton.elim _ _)]
+
+private lemma label_endpoint (p : bookIdem ⟶ spaces.{0}) (he : ActionObj p) (g : H)
+    {n : ℕ} {i j : Fin (n + 1)} (h : i < j) :
+    label p he g (𝟙 (endpoint i j h.le)) = shrink g := by
+  let f := firstEmbedding i j h
+  have hpart := label_face p he f (firstEmbedding_strict i j h) (node 0) (node 1)
+    g (𝟙 (endpoint (0 : Fin 2) 1 (by decide)))
+  rw [(SimplicialThickening.functorMap f.uliftMap (node 0) (node 1)).map_id] at hpart
+  refine (label_eq_of_endpoints p he g _ _ ?_ ?_).trans (hpart.trans (label_first p he g))
+  · exact (endpoint_map f 0 1 (by decide)).symm
+  · exact (endpoint_map f 0 1 (by decide)).symm
+
+private abbrev spine {n : ℕ} (i j k : Fin (n + 1)) (h : i ≤ j) (h' : j ≤ k) :
+    Pth (node i) (node k) :=
+  endpoint i j h ≫ endpoint j k h'
+
+private lemma label_spine (p : bookIdem ⟶ spaces.{0}) (he : ActionObj p) (g : H)
+    {n : ℕ} {i j k : Fin (n + 1)} (h : i < j) (h' : j < k) :
+    label p he g (𝟙 (spine i j k h.le h'.le)) = shrink (shrink g) := by
+  have hcomp := label_union p he (𝟙 (endpoint i j h.le)) (𝟙 (endpoint j k h'.le)) g
+  change label p he g ((SimplicialThickening.compFunctor (node i) (node j) (node k)).map
+    (𝟙 (endpoint i j h.le, endpoint j k h'.le))) = _ at hcomp
+  rw [(SimplicialThickening.compFunctor (node i) (node j) (node k)).map_id] at hcomp
+  rw [label_endpoint _ _ _ h, label_endpoint _ _ _ h'] at hcomp
+  exact hcomp
+
+private def triangleElement (p : bookIdem ⟶ spaces.{0}) (he : ActionObj p) : H :=
+  label p he 1 (fromEndpoint (spine (0 : Fin 3) 1 2 (by decide) (by decide)))
+
+private lemma label_triangle (p : bookIdem ⟶ spaces.{0}) (he : ActionObj p)
+    {n : ℕ} {i j k : Fin (n + 1)} (h : i < j) (h' : j < k) :
+    label p he 1 (fromEndpoint (spine i j k h.le h'.le)) = triangleElement p he := by
+  let f := middleEmbedding i j k h h'
+  let us := fromEndpoint (spine (0 : Fin 3) 1 2 (by decide) (by decide))
+  have ht := label_face p he f (middleEmbedding_strict i j k h h')
+    (node 0) (node 2) 1 us
+  refine (label_eq_of_endpoints p he _ _ _ ?_ ?_).trans ht
+  · exact (endpoint_map f 0 2 (by decide)).symm
+  · symm
+    change (SimplicialThickening.functorMap f.uliftMap (node 0) (node 2)).obj
+      (endpoint (0 : Fin 3) 1 (by decide) ≫ endpoint (1 : Fin 3) 2 (by decide)) = _
+    rw [paths_map_comp, endpoint_map, endpoint_map]
+    rfl
+
+private lemma label_comp (p : bookIdem ⟶ spaces.{0}) (he : ActionObj p)
+    {n : ℕ} {i j : Thick n} {a b c : Pth i j}
+    (g h : H) (u : a ⟶ b) (v : b ⟶ c) :
+    label p he (h * g) (u ≫ v) = label p he h v * label p he g u :=
+  groupMap_comp _ g h u v
+
+private lemma triangleElement_naturality (p : bookIdem ⟶ spaces.{0}) (he : ActionObj p) (g : H) :
+    triangleElement p he * shrink g = shrink (shrink g) * triangleElement p he := by
+  let q := spine (0 : Fin 3) 1 2 (by decide) (by decide)
+  let w := fromEndpoint q
+  have hl := label_comp p he g 1 (𝟙 (endpoint (0 : Fin 3) 2 (by decide))) w
+  have hr := label_comp p he 1 g w (𝟙 q)
+  rw [one_mul, Category.id_comp, label_endpoint p he g (by decide : (0 : Fin 3) < 2)] at hl
+  rw [mul_one, Category.comp_id,
+    label_spine p he g (by decide : (0 : Fin 3) < 1) (by decide : (1 : Fin 3) < 2)] at hr
+  exact hl.symm.trans hr
+
+set_option backward.isDefEq.respectTransparency false in
+private lemma triangleElement_coherence (p : bookIdem ⟶ spaces.{0}) (he : ActionObj p) :
+    triangleElement p he * triangleElement p he =
+      shrink (triangleElement p he) * triangleElement p he := by
+  let e01 := endpoint (0 : Fin 4) 1 (by decide)
+  let e13 := endpoint (1 : Fin 4) 3 (by decide)
+  let e02 := endpoint (0 : Fin 4) 2 (by decide)
+  let e23 := endpoint (2 : Fin 4) 3 (by decide)
+  let s123 := spine (1 : Fin 4) 2 3 (by decide) (by decide)
+  let s012 := spine (0 : Fin 4) 1 2 (by decide) (by decide)
+  let s013 := spine (0 : Fin 4) 1 3 (by decide) (by decide)
+  let s023 := spine (0 : Fin 4) 2 3 (by decide) (by decide)
+  let u := fromEndpoint s013
+  let v := fromEndpoint s023
+  let right := (SimplicialThickening.compFunctor (node 0) (node 1) (node 3)).map
+    (show (e01, e13) ⟶ (e01, s123) from (𝟙 e01, fromEndpoint s123))
+  let left := (SimplicialThickening.compFunctor (node 0) (node 2) (node 3)).map
+    (show (e02, e23) ⟶ (s012, e23) from (fromEndpoint s012, 𝟙 e23))
+  have hlast : e01 ≫ s123 = s012 ≫ e23 := (Category.assoc _ _ _).symm
+  let left' := left ≫ eqToHom hlast.symm
+  have hu : label p he 1 u = triangleElement p he :=
+    label_triangle p he (by decide : (0 : Fin 4) < 1) (by decide : (1 : Fin 4) < 3)
+  have hv : label p he 1 v = triangleElement p he :=
+    label_triangle p he (by decide : (0 : Fin 4) < 2) (by decide : (2 : Fin 4) < 3)
+  have hright : label p he 1 right = triangleElement p he := by
+    rw [show label p he 1 right = label p he (label p he 1 (𝟙 e01)) (fromEndpoint s123)
+      from label_union p he (𝟙 e01) (fromEndpoint s123) 1]
+    have hl := label_endpoint p he 1 (by decide : (0 : Fin 4) < 1)
+    change label p he 1 (𝟙 e01) = shrink 1 at hl
+    rw [hl, map_one]
+    exact label_triangle p he (by decide : (1 : Fin 4) < 2) (by decide : (2 : Fin 4) < 3)
+  have hleft : label p he 1 left = shrink (triangleElement p he) := by
+    rw [show label p he 1 left = label p he (label p he 1 (fromEndpoint s012)) (𝟙 e23)
+      from label_union p he (fromEndpoint s012) (𝟙 e23) 1]
+    have hl := label_triangle p he (by decide : (0 : Fin 4) < 1) (by decide : (1 : Fin 4) < 2)
+    change label p he 1 (fromEndpoint s012) = _ at hl
+    rw [hl]
+    exact label_endpoint p he _ (by decide : (2 : Fin 4) < 3)
+  have hleft' : label p he 1 left' = shrink (triangleElement p he) :=
+    (label_eq_of_endpoints p he 1 left' left rfl hlast).trans hleft
+  have comm : u ≫ right = v ≫ left' := InducedCategory.hom_ext (Subsingleton.elim _ _)
+  have hr := label_comp p he 1 1 u right
+  have hl := label_comp p he 1 1 v left'
+  rw [one_mul, hright, hu] at hr
+  rw [one_mul, hleft', hv] at hl
+  exact hr.symm.trans ((congrArg (label p he 1) comm).trans hl)
+
+private theorem intervalSpaceEdge_no_action (p : bookIdem ⟶ spaces.{0}) (he : ActionObj p) :
+    False := by
+  have hc := triangleElement_coherence p he
+  have h1 := eq_one_of_shrink_eq _ (mul_right_cancel hc).symm
+  apply shrink_not_surjective
+  intro g
+  refine ⟨g, shrink_injective ?_⟩
+  simpa [h1] using (triangleElement_naturality p he g).symm
+
+end Tetrahedron
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The edge induced by the half-interval map admits no extension along the
+nondegenerate edge of the actual simplicial set `Idem`. -/
+theorem intervalSpaceEdge_no_extension :
+    ¬ ∃ p : (LeanFormalizations.Quasicategories.Idem : SSet.{1}) ⟶ spaces.{0},
+      SSet.yonedaEquiv.symm (idemChainE 1) ≫ p = SSet.yonedaEquiv.symm intervalSpaceEdge := by
+  rintro ⟨p, hp⟩
+  apply Tetrahedron.intervalSpaceEdge_no_action p
+  have hs := congrArg SSet.yonedaEquiv hp
+  rw [SSet.yonedaEquiv_comp, Equiv.apply_symm_apply, Equiv.apply_symm_apply] at hs
+  exact hs
+
+end Coherence
 
 end
 
