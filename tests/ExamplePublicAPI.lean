@@ -23,6 +23,11 @@ example : List Lean.Name := [
   ``trivialKanFibrations_simplicialOvercategoryRelativeComparison_of_leftAnodyne,
   ``isHomotopyCartesian_locallyCartesianFiberSequence]
 
+-- CartesianCategoricalFibrations
+example : List Lean.Name := [
+  ``IsCartesianFibration.categoricalFibrations,
+  ``IsCartesianFibration.categoricalFibrations_of_arbitrary_base]
+
 -- CartesianFibrations
 example : List Lean.Name := [
   ``isCartesianEdge_comp,
