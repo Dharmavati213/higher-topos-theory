@@ -22,6 +22,7 @@ public import HigherToposTheory.Chapter1.UniqueHornComparison
 public import HigherToposTheory.Chapter1.UniqueHornHomotopyCategory
 public import HigherToposTheory.Chapter1.Quasicategories
 public import HigherToposTheory.Chapter1.FunctorSimplicialSets
+public import HigherToposTheory.Chapter5.ColimitDiagramRestriction
 public import HigherToposTheory.Chapter1.SimplicialJoin
 public import HigherToposTheory.Chapter1.AugmentedOrdinalCuts
 public import HigherToposTheory.Chapter1.SimplicialJoinDegreewise
