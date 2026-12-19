@@ -27,7 +27,7 @@ diagram.
 public section
 
 open CategoryTheory Limits MonoidalCategory MonoidalClosed MorphismProperty SSet
-open CartesianMonoidalCategory (fst snd)
+open CartesianMonoidalCategory (fst snd lift)
 open LeanFormalizations.Quasicategories
 open scoped Simplicial
 
@@ -290,6 +290,28 @@ def leftFibrationCotensorSectionsIso (p : E ⟶ S) (b : B ⟶ S) (A : SSet.{u}) 
   · exact (cotensorSectionTests_parameter p b A g (𝟙 _)).symm.trans (by
       rw [Category.comp_id]
       exact hg)
+
+/-- At a point of the cotensor section space, the comparison gives the
+actual uncurried family over the original diagram. -/
+theorem leftFibrationCotensorSectionsIso_hom_familyAtPoint (p : E ⟶ S) (b : B ⟶ S) (A : SSet.{u})
+    (s : Δ[0] ⟶ sectionSpace (leftFibrationCotensorProjection p A) b)
+    (f : B ⟶ leftFibrationCotensor p A)
+    (h : (sectionSpaceHomEquiv (leftFibrationCotensorProjection p A) b Δ[0] s).val = fst B Δ[0] ≫ f) :
+    (sectionSpaceHomEquiv p b A
+      (lift (𝟙 A) (SSet.stdSimplex.isTerminalObj₀.from A) ≫
+        uncurry (s ≫ (leftFibrationCotensorSectionsIso p b A).hom))).val =
+      (β_ B A).hom ≫ uncurry (f ≫ pullback.fst _ _) := by
+  have hs : cotensorSectionFamilyEquiv p b A Δ[0] s =
+      uncurry (s ≫ (leftFibrationCotensorSectionsIso p b A).hom) := by
+    apply curry_injective
+    rw [curry_uncurry]
+    change cotensorSectionTests p b A Δ[0] s = _
+    unfold leftFibrationCotensorSectionsIso
+    dsimp only
+    simpa only [Category.comp_id] using cotensorSectionTests_parameter p b A s (𝟙 _)
+  rw [← hs, sectionSpaceHomEquiv_comp_parameter, cotensorSectionFamilyEquiv_val, h,
+    Category.assoc (fst B Δ[0]), uncurry_natural_left]
+  rfl
 
 /-- The comparison on sections of a cotensor commutes with the actual
 restriction of the indexing diagram. -/
