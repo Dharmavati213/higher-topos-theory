@@ -132,6 +132,7 @@ public import HigherToposTheory.Chapter2.LeftAnodyneProducts
 public import HigherToposTheory.Chapter2.OrdinaryAnodyneProducts
 public import HigherToposTheory.Chapter2.InnerFibrationsJoyal
 public import HigherToposTheory.Chapter5.SmallQuasicategoryExhaustion
+public import HigherToposTheory.Chapter5.SmallQuasicategoryReplacement
 public import HigherToposTheory.Chapter2.SimplicialJoinPushouts
 public import HigherToposTheory.Chapter2.SimplicialCylinderAttachment
 public import HigherToposTheory.Chapter2.StandardHornBoundaryJoin
