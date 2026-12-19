@@ -522,7 +522,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 4.3.2.16,Corollary,4.3.2,302,284,planned,,
 4.3.2.17,Proposition,4.3.2,302,284,planned,,
 4.3.2.18,Remark,4.3.2,303,285,planned,,
-4.3.3.1,Definition,4.3.3,303,285,planned,,
+4.3.3.1,Definition,4.3.3,303,285,proved,HigherToposTheory.LeftExtension | HigherToposTheory.LeftExtensionCylinder | HigherToposTheory.LeftExtension.cylinderEquiv | HigherToposTheory.LeftExtensionCylinder.opIso,Actual oriented diagram-space edge and its equivalence with a map from the time-one pushout having the prescribed time-zero restriction. Includes both cylinder legs and the projection to the interval.
 4.3.3.2,Definition,4.3.3,303,285,planned,,
 4.3.3.3,Remark,4.3.3,304,286,planned,,
 4.3.3.4,Proposition,4.3.3,304,286,planned,,
