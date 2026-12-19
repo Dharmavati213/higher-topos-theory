@@ -45,6 +45,7 @@ public import HigherToposTheory.Chapter1.OrdinalThickeningUniverseTransport
 public import HigherToposTheory.Chapter1.SimplicialCategoryDegreewise
 public import HigherToposTheory.Chapter1.CoherentRealization
 public import HigherToposTheory.Chapter1.CoherentBoundaryImage
+public import HigherToposTheory.Chapter1.CoherentHornFactorization
 public import HigherToposTheory.Chapter1.CoherentRealizationOpposite
 public import HigherToposTheory.Chapter1.EnrichedPrecompositionEquivalence
 public import HigherToposTheory.Chapter1.EndpointChain
@@ -92,6 +93,7 @@ public import HigherToposTheory.Chapter1.RelativeCubicalLifting
 public import HigherToposTheory.Chapter1.LabeledCubicalPrism
 public import HigherToposTheory.Chapter5.LastHornPenultimateCoface
 public import HigherToposTheory.Chapter1.SimultaneousGridPrism
+public import HigherToposTheory.Chapter5.LastHornPathCategory
 public import HigherToposTheory.Chapter1.GridFaceKanComparison
 public import HigherToposTheory.Chapter1.GridSimplexComparison
 public import HigherToposTheory.Chapter1.GridPrismKanLift
@@ -382,6 +384,8 @@ public import HigherToposTheory.Chapter3.MarkedCartesianMaps
 public import HigherToposTheory.Chapter5.KappaClosed
 public import HigherToposTheory.Chapter5.FilteredFibrationalPullbacks
 public import HigherToposTheory.Chapter5.FilteredBoundaryHorns
+public import HigherToposTheory.Chapter5.LastHornCoherentPathLifts
+public import HigherToposTheory.Chapter5.LastHornCoherentPathImage
 public import HigherToposTheory.Chapter3.SharpMappingRightFibration
 public import HigherToposTheory.Chapter5.ZeroSpherePostcomposition
 public import HigherToposTheory.Chapter5.FilteredTopologicalCategoryComparison
