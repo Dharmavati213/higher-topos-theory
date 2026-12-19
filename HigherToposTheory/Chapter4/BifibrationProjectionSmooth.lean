@@ -1,3 +1,11 @@
+/-
+`emptyInclusion` and the skeletal induction in `isSmooth_at_skeleton` adapt
+`kanTest_skeleton` in LeanFormalizations/Quasicategories/KanSimplexCriterion.lean at
+add9228c0df77a23adcc9653d123929c556bdde1 and its slice gluing in
+`isRightCofinal_pullback_skeleton` in HigherToposTheory/Chapter4/SmoothMaps.lean.
+Copyright (c) 2026 The lean-formalizations contributors.
+Used under Apache-2.0, see LICENSES/lean-formalizations-Apache-2.0.txt.
+-/
 module
 
 public import HigherToposTheory.Chapter2.Bifibrations
