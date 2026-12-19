@@ -116,6 +116,53 @@ private def cotensorProbeEquiv (p : E ⟶ S) (A : SSet.{u}) (b : B ⟶ S) :
     dsimp only
     rw [pullback.lift_fst, uncurry_curry]
 
+private theorem cotensorPointComposite (A : SSet.{u}) (v : Δ[0] ⟶ S) :
+    (ihom A).map v = (SSet.stdSimplex.isTerminalObj₀.from _ ≫ v) ≫ curry (snd A S) := by
+  apply uncurry_injective
+  rw [uncurry_natural_left, uncurry_curry, CartesianMonoidalCategory.whiskerLeft_snd]
+  have hv : uncurry ((ihom A).map v) = (ihom.ev A).app (Δ[0] : SSet.{u}) ≫ v := by
+    rw [← Category.id_comp ((ihom A).map v), uncurry_natural_right, uncurry_id_eq_ev]
+  have h : (ihom.ev A).app (Δ[0] : SSet.{u}) =
+      snd A ((ihom A).obj Δ[0]) ≫ SSet.stdSimplex.isTerminalObj₀.from _ :=
+    SSet.stdSimplex.isTerminalObj₀.hom_ext _ _
+  rw [hv, h, Category.assoc]
+
+private theorem isPullback_cotensorFibreLeft (p : E ⟶ S) (A : SSet.{u}) (v : Δ[0] ⟶ S) :
+    IsPullback (pullback.fst (leftFibrationCotensorProjection p A) v ≫ cotensorFst p A)
+      (pullback.snd (leftFibrationCotensorProjection p A) v) ((ihom A).map p)
+      (v ≫ curry (snd A S)) :=
+  (IsPullback.of_hasPullback (leftFibrationCotensorProjection p A) v).paste_horiz
+    (IsPullback.of_hasPullback ((ihom A).map p) (curry (snd A S)))
+
+private theorem isPullback_cotensorFibreRight (p : E ⟶ S) (A : SSet.{u}) (v : Δ[0] ⟶ S) :
+    IsPullback ((ihom A).map (pullback.fst p v)) (SSet.stdSimplex.isTerminalObj₀.from _)
+      ((ihom A).map p) (v ≫ curry (snd A S)) := by
+  let : PreservesLimits (ihom A) := (ihom.adjunction A).rightAdjoint_preservesLimits
+  let h := (SSet.stdSimplex.isTerminalObj₀ : IsTerminal (Δ[0] : SSet.{u})).isTerminalObj (ihom A) Δ[0]
+  let e := h.uniqueUpToIso SSet.stdSimplex.isTerminalObj₀
+  refine ((ihom A).map_isPullback (IsPullback.of_hasPullback p v)).of_iso
+    (Iso.refl _) (Iso.refl _) e (Iso.refl _) (by simp) ?_ (by simp) ?_
+  · exact SSet.stdSimplex.isTerminalObj₀.hom_ext _ _
+  · simp only [Iso.refl_hom, Category.comp_id]
+    exact cotensorPointComposite A v
+
+/-- The actual fibre of a cotensored fibration is the internal hom into
+its original fibre. -/
+def leftFibrationCotensorFibreIso (p : E ⟶ S) (A : SSet.{u}) (v : Δ[0] ⟶ S) :
+    pullback (leftFibrationCotensorProjection p A) v ≅ (ihom A).obj (pullback p v) :=
+  (isPullback_cotensorFibreLeft p A v).isoPullback ≪≫
+    (isPullback_cotensorFibreRight p A v).isoPullback.symm
+
+/-- The fibre comparison preserves the projection of the cotensor to the
+internal hom into the total space. -/
+@[reassoc]
+theorem leftFibrationCotensorFibreIso_hom_fst (p : E ⟶ S) (A : SSet.{u}) (v : Δ[0] ⟶ S) :
+    (leftFibrationCotensorFibreIso p A v).hom ≫ (ihom A).map (pullback.fst p v) =
+      pullback.fst (leftFibrationCotensorProjection p A) v ≫
+        pullback.fst ((ihom A).map p) (curry (snd A S)) := by
+  rw [leftFibrationCotensorFibreIso, Iso.trans_hom, Iso.symm_hom, Category.assoc,
+    IsPullback.isoPullback_inv_fst, IsPullback.isoPullback_hom_fst]
+
 private def sectionParameterSwap (A B T : SSet.{u}) : A ⊗ (B ⊗ T) ≅ B ⊗ (A ⊗ T) :=
   (α_ A B T).symm ≪≫ ((β_ A B) ⊗ᵢ Iso.refl T) ≪≫ α_ B A T
 
