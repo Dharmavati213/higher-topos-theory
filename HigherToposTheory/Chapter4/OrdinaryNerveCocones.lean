@@ -306,11 +306,25 @@ def nerveCoconeIso (F : I ⥤ C) :
     nerve (Cocone F) ≅ simplicialUndercategory (nerveMap F) :=
   asIso (nerveCoconeComparison F)
 
+/-- The forward isomorphism is the comparison constructed from cocone evaluation. -/
+theorem nerveCoconeIso_hom (F : I ⥤ C) :
+    (nerveCoconeIso F).hom = nerveCoconeComparison F := by
+  unfold nerveCoconeIso
+  rfl
+
 /-- The actual right-cone diagram corresponding to an ordinary cocone. -/
 def nerveCoconeDiagram {F : I ⥤ C} (c : Cocone F) :
     simplicialJoin (nerve I) Δ[0] ⟶ nerve C :=
   (simplicialUndercategoryVertexEquiv (nerveMap F)
     ((nerveCoconeComparison F).app (op ⦋0⦌) (nerveEquiv.symm c))).val
+
+/-- The diagram is the right cone represented by the image of the cocone vertex. -/
+theorem nerveCoconeDiagram_eq_vertexEquiv {F : I ⥤ C} (c : Cocone F) :
+    nerveCoconeDiagram c = (simplicialUndercategoryVertexEquiv (nerveMap F)
+      ((nerveCoconeIso F).hom.app (op ⦋0⦌) (nerveEquiv.symm c))).val := by
+  rw [nerveCoconeIso_hom]
+  unfold nerveCoconeDiagram
+  rfl
 
 private theorem nerveCoconeDiagram_homEquiv {F : I ⥤ C} (c : Cocone F) :
     nerveCoconeDiagram c = (simplicialUndercategoryHomEquiv (nerveMap F) _
