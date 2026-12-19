@@ -573,7 +573,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 4.4.5.16,Corollary,4.4.5,326,308,planned,,
 4.4.5.17,Proposition,4.4.5,326,308,planned,,
 4.4.5.18,Remark,4.4.5,326,308,planned,,
-4.4.5.19,Counterexample,4.4.5,327,309,planned,,
+4.4.5.19,Counterexample,4.4.5,327,309,proved,HigherToposTheory.IntervalIdempotentObstruction.intervalClassifyingSpace | HigherToposTheory.IntervalIdempotentObstruction.shrinkMap | HigherToposTheory.IntervalIdempotentObstruction.intervalSpaceEdge | HigherToposTheory.IntervalIdempotentObstruction.intervalSpaceLoop_idempotent | HigherToposTheory.IntervalIdempotentObstruction.intervalSpaceEdge_no_extension,"Use the discrete group of endpoint-fixing homeomorphisms of the real unit interval and the actual half-interval endomorphism. Its classifying-space edge lies in the Book infinity-category of spaces and is idempotent in its homotopy category, witnessed by a coherent triangle. A map from Idem extending that edge would give an actual coherent tetrahedron. Its commutative square imposes the conjugacy coherence equation, contradicted by the group computation. This proves the printed example by the coherence obstruction described immediately after it."
 4.4.5.20,Proposition,4.4.5,328,310,planned,,
 4.4.5.21,Corollary,4.4.5,328,310,planned,,
 5.0.0.1,Proposition,5.0.0,332,314,planned,,
