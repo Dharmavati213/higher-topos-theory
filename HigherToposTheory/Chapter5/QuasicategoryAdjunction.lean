@@ -2,6 +2,7 @@ module
 
 public import HigherToposTheory.Chapter2.ArrowBifibrations
 public import HigherToposTheory.Chapter2.CocartesianEdges
+import LeanFormalizations.Quasicategories.CocartesianInverseEdges
 
 /-!
 # Interval correspondences for adjunctions
@@ -16,7 +17,7 @@ as in Definition 5.2.1.1 and its dual.
 public section
 
 open CategoryTheory Limits MonoidalCategory Opposite SSet
-open CartesianMonoidalCategory (lift snd)
+open CartesianMonoidalCategory (lift fst snd)
 open scoped Simplicial
 
 universe u
@@ -90,6 +91,84 @@ def IsAssociatedLeft (M : IntervalCorrespondence C D) (f : C ⟶ D) : Prop :=
 def IsAssociatedRight (M : IntervalCorrespondence C D) (g : D ⟶ C) : Prop :=
   ∃ G : M.Cylinder (g ≫ M.sourceInclusion) M.targetInclusion,
     ∀ y : D _⦋0⦌, IsCartesianEdge M.projection (intervalEdge y ≫ G.hom)
+
+private theorem intervalEdge_eq_id_or_const (g : (Δ[1] : SSet.{u}) ⟶ Δ[1]) :
+    g = 𝟙 _ ∨ ∃ i : Fin 2, g = SSet.const (stdSimplex.obj₀Equiv.symm i) := by
+  let d := stdSimplex.fullyFaithful.preimage g
+  have hd : stdSimplex.map d = g := stdSimplex.fullyFaithful.map_preimage g
+  have hFin : ∀ j : Fin 2, j = 0 ∨ j = 1 := by decide
+  have h0 := hFin (d.toOrderHom 0)
+  have h1 := hFin (d.toOrderHom 1)
+  have hm : d.toOrderHom 0 ≤ d.toOrderHom 1 := d.toOrderHom.monotone (by decide)
+  have hext (e : ⦋1⦌ ⟶ ⦋1⦌) (he0 : d.toOrderHom 0 = e.toOrderHom 0)
+      (he1 : d.toOrderHom 1 = e.toOrderHom 1) : d = e := by
+    apply SimplexCategory.Hom.ext _ _
+    apply OrderHom.ext
+    funext i
+    fin_cases i
+    · exact he0
+    · exact he1
+  have hconst (i : Fin 2) (h : d = SimplexCategory.const ⦋1⦌ ⦋1⦌ i) :
+      g = SSet.const (stdSimplex.obj₀Equiv.symm i) := by
+    rw [← hd, h]
+    apply SSet.yonedaEquiv.injective
+    rw [SSet.yonedaEquiv_map, ← SSet.comp_const (stdSimplex.σ (0 : Fin 1)),
+      stdSimplex.yonedaEquiv_σ_comp, SSet.yonedaEquiv_const]
+    exact stdSimplex.ext _ _ fun _ ↦ rfl
+  rcases h0 with h0 | h0 <;> rcases h1 with h1 | h1
+  · exact Or.inr ⟨0, hconst 0 (hext _ h0 h1)⟩
+  · left
+    have h : d = 𝟙 ⦋1⦌ := hext _ h0 h1
+    rw [← hd, h]
+    exact stdSimplex.{u}.map_id ⦋1⦌
+  · rw [h0, h1] at hm
+    exact False.elim ((by decide : ¬ ((1 : Fin 2) ≤ 0)) hm)
+  · exact Or.inr ⟨1, hconst 1 (hext _ h0 h1)⟩
+
+private theorem source_intervalEdge {K : SSet.{u}} (x : K _⦋0⦌) :
+    stdSimplex.δ (1 : Fin 2) ≫ intervalEdge x =
+      (SSet.const x : (Δ[0] : SSet.{u}) ⟶ K) ≫ intervalFace K 0 := by
+  apply CartesianMonoidalCategory.hom_ext
+  · simp only [intervalEdge, intervalFace, Category.assoc, CartesianMonoidalCategory.lift_fst,
+      Category.comp_id, SSet.comp_const]
+  · simp only [intervalEdge, intervalFace, Category.assoc, CartesianMonoidalCategory.lift_snd,
+      Category.comp_id, SSet.comp_const, stdSimplex.δ_one_eq_const]
+
+/-- CoCartesian lifts of the forward edge at the vertices of the actual
+zero fiber suffice for a coCartesian fibration over the walking arrow.
+The associated left cylinder supplies these lifts via the zero-fiber
+isomorphism provided by HTT Proposition 5.2.1.3(1). -/
+theorem isCocartesianFibration_of_associatedLeft (M : IntervalCorrespondence C D)
+    [IsIso M.source] [InnerFibration M.projection] {f : C ⟶ D} (hf : M.IsAssociatedLeft f) :
+    IsCocartesianFibration M.projection := by
+  obtain ⟨F, hF⟩ := hf
+  refine (isCocartesianFibration_iff_exists_isCocartesianEdge _).2 ⟨inferInstance, ?_⟩
+  intro g x hx
+  rcases intervalEdge_eq_id_or_const g with rfl | ⟨i, rfl⟩
+  · let x₀ : (Δ[0] : SSet.{u}) ⟶ correspondenceFiber M.projection 0 :=
+      pullback.lift x (𝟙 _) (by simpa only [Category.id_comp, stdSimplex.δ_one_eq_const,
+        Category.comp_id] using hx)
+    let y := x₀ ≫ inv M.source
+    let c := SSet.yonedaEquiv y
+    have hy : (SSet.const c : (Δ[0] : SSet.{u}) ⟶ C) ≫ M.sourceInclusion = x := by
+      rw [← SSet.yonedaEquiv_symm_zero]
+      change SSet.yonedaEquiv.symm (SSet.yonedaEquiv y) ≫ M.sourceInclusion = x
+      rw [Equiv.symm_apply_apply]
+      change (x₀ ≫ inv M.source) ≫ (M.source ≫ pullback.fst _ _) = x
+      rw [Category.assoc, IsIso.inv_hom_id_assoc, pullback.lift_fst]
+    refine ⟨intervalEdge c ≫ F.hom, ?_, ?_, hF c⟩
+    · rw [← Category.assoc, source_intervalEdge, Category.assoc, F.atSource, hy]
+    · rw [Category.assoc, F.edge_over]
+  · let v := SSet.yonedaEquiv x
+    have hv : SSet.const v = x := by rw [← SSet.yonedaEquiv_symm_zero, Equiv.symm_apply_apply]
+    refine ⟨SSet.const v, ?_, ?_, (isCocartesianEdge_iff_shared _ _).2
+      (LeanFormalizations.Quasicategories.isCocartesianEdge_const M.projection v)⟩
+    · rwa [SSet.comp_const]
+    · rw [SSet.const_comp]
+      have hx' : x ≫ M.projection = SSet.const (stdSimplex.obj₀Equiv.symm i) := hx.trans (SSet.comp_const _ _)
+      have h := congrArg SSet.yonedaEquiv hx'
+      rw [SSet.yonedaEquiv_comp, SSet.yonedaEquiv_const] at h
+      exact congrArg (fun z : (Δ[1] : SSet.{u}) _⦋0⦌ ↦ (SSet.const z : (Δ[1] : SSet.{u}) ⟶ Δ[1])) h
 
 end
 

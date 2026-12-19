@@ -53,14 +53,17 @@ private def cylinder : correspondence.Cylinder correspondence.sourceInclusion co
 identity of the walking arrow and its actual endpoint fibers. -/
 example : IsQuasicategoryLeftAdjoint (𝟙 Point) (𝟙 Point) := by
   unfold IsQuasicategoryLeftAdjoint
+  have hLeft : correspondence.IsAssociatedLeft (𝟙 Point) :=
+    ⟨by simpa only [Category.id_comp] using cylinder, fun _ ↦
+      isCartesianEdge_of_isIso (SSet.opFunctor.map (𝟙 Interval)) _⟩
+  let : IsIso correspondence.source := by
+    change IsIso (endpointIso 0).hom
+    infer_instance
+  let : InnerFibration correspondence.projection := (isCartesianFibration_of_isIso (𝟙 Interval)).innerFibration
   refine ⟨{ toIntervalCorrespondence := correspondence
             cartesian := isCartesianFibration_of_isIso (𝟙 Interval)
-            cocartesian := isCartesianFibration_of_isIso (SSet.opFunctor.map (𝟙 Interval)) }, ?_, ?_⟩
-  · unfold IntervalCorrespondence.IsAssociatedLeft
-    exact ⟨by simpa only [Category.id_comp] using cylinder, fun _ ↦
-      isCartesianEdge_of_isIso (SSet.opFunctor.map (𝟙 Interval)) _⟩
-  · unfold IntervalCorrespondence.IsAssociatedRight
-    exact ⟨by simpa only [Category.id_comp] using cylinder, fun _ ↦ isCartesianEdge_of_isIso (𝟙 Interval) _⟩
+            cocartesian := correspondence.isCocartesianFibration_of_associatedLeft hLeft }, hLeft, ?_⟩
+  exact ⟨by simpa only [Category.id_comp] using cylinder, fun _ ↦ isCartesianEdge_of_isIso (𝟙 Interval) _⟩
 
 end
 
