@@ -169,6 +169,12 @@ private theorem cospanConeProductIso_triangleOne :
 def productSquareCospan : (Λ[2, 2] : SSet.{u}) ⟶ Δ[1] ⊗ Δ[1] :=
   LeanFormalizations.Quasicategories.simplicialJoinInr Δ[0] Λ[2, 2] ≫ cospanConeProductIso.hom
 
+/-- The cospan inclusion into the product square is the restriction of the cone isomorphism. -/
+@[reassoc]
+theorem productSquareCospan_eq :
+    LeanFormalizations.Quasicategories.simplicialJoinInr (Δ[0] : SSet.{u}) Λ[2, 2] ≫
+      cospanConeProductIso.hom = productSquareCospan := (rfl)
+
 private theorem cospanConeTriangle_restrict (leg : (Δ[1] : SSet.{u}) ⟶ Λ[2, 2]) :
     stdSimplex.map (AugmentedSimplexCategory.inr' ⦋0⦌ ⦋1⦌) ≫
       cospanConeTriangle leg = leg ≫ LeanFormalizations.Quasicategories.simplicialJoinInr Δ[0] Λ[2, 2] := by
@@ -2069,6 +2075,12 @@ private theorem arrowComparison_trivial_iff {X : SSet.{u}} [X.Quasicategory]
 /-- The actual coherent square of an edge in the simplicial set of arrows. -/
 def arrowCoherentSquare {X : SSet.{u}} (F : (Δ[1] : SSet.{u}) ⟶ (ihom Δ[1]).obj X) :
     CoherentSquare X := cospanConeProductIso.hom ≫ asCylinder F
+
+/-- The coherent square is the uncurried edge with the cylinder coordinates in product order. -/
+@[reassoc]
+theorem arrowCoherentSquare_eq {X : SSet.{u}} (F : (Δ[1] : SSet.{u}) ⟶ (ihom Δ[1]).obj X) :
+    arrowCoherentSquare F =
+      cospanConeProductIso.hom ≫ (β_ (Δ[1] : SSet.{u}) Δ[1]).hom ≫ uncurry F := (rfl)
 
 private theorem squareToCospan_trivial_iff {X : SSet.{u}} (F : interval ⟶ arrowObj X) :
     trivialLifting (squareToCospan F) ↔ IsLimitDiagram (arrowCoherentSquare F) := by

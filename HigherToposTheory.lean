@@ -216,12 +216,12 @@ public import HigherToposTheory.Chapter2.CartesianMappingFibers
 public import HigherToposTheory.Chapter3.SliceInverseCylinderColimits
 public import HigherToposTheory.Chapter3.CartesianInverseSkeleton
 public import HigherToposTheory.Chapter2.HomotopyCartesianSquares
+public import HigherToposTheory.Chapter6.ArrowPullbacks
 public import HigherToposTheory.Chapter2.Bifibrations
 public import HigherToposTheory.Chapter2.BifibrationBaseChangeEquivalence
 public import HigherToposTheory.Chapter2.BifibrationStrictFibers
 public import HigherToposTheory.Chapter2.BifibrationOpposite
 public import HigherToposTheory.Chapter2.ArrowBifibrations
-public import HigherToposTheory.Chapter6.ArrowPullbacks
 public import HigherToposTheory.Chapter2.CartesianFiberSequences
 public import HigherToposTheory.Chapter2.CartesianBaseChangeEquivalence
 public import HigherToposTheory.Chapter2.CartesianFibrationEquivalence

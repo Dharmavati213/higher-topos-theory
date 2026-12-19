@@ -1,9 +1,11 @@
-import HigherToposTheory.Chapter6.ArrowPullbacks
+module
+
+import HigherToposTheory
 import LeanFormalizations.Quasicategories.CartesianInverseEdges
 
 /-! A pullback square with a nonidentity target edge in the nerve of the walking isomorphism. -/
 
-open CategoryTheory MonoidalClosed CartesianMonoidalCategory Opposite SSet
+open CategoryTheory MonoidalCategory MonoidalClosed CartesianMonoidalCategory SSet
 open LeanFormalizations.Quasicategories
 open scoped Simplicial
 
@@ -37,15 +39,22 @@ private theorem identityArrowSquare_limit : IsLimitDiagram (arrowCoherentSquare 
   rfl
 
 example : IsLimitDiagram (arrowCoherentSquare identityArrowSquare) ∧
-    (stdSimplex.δ (1 : Fin 2) ≫ identityArrowSquare) ≫ arrowEndpoint walk 1 ≠
-      (stdSimplex.δ (0 : Fin 2) ≫ identityArrowSquare) ≫ arrowEndpoint walk 1 := by
+    (SSet.stdSimplex.δ (1 : Fin 2) ≫ identityArrowSquare) ≫ arrowEndpoint walk 1 ≠
+      (SSet.stdSimplex.δ (0 : Fin 2) ≫ identityArrowSquare) ≫ arrowEndpoint walk 1 := by
   refine ⟨identityArrowSquare_limit, fun h ↦ ?_⟩
   rw [Category.assoc, Category.assoc, identityArrowSquare_target] at h
   have h₀ := congrArg yonedaEquiv h
-  rw [walkEdge, stdSimplex.δ_comp_yonedaEquiv_symm, stdSimplex.δ_comp_yonedaEquiv_symm,
+  rw [walkEdge, SSet.stdSimplex.δ_comp_yonedaEquiv_symm, SSet.stdSimplex.δ_comp_yonedaEquiv_symm,
     coherentIso.hom.src_eq, coherentIso.hom.tgt_eq] at h₀
   exact Bool.noConfusion (congrArg (fun x : ComposableArrows WalkingIso 0 ↦
     WalkingIso.equivBool (x.obj 0)) h₀)
+
+/-- Under the public Book import, the square restricts to the cospan of the uncurried edge. -/
+example :
+    LeanFormalizations.Quasicategories.simplicialJoinInr (Δ[0] : SSet.{0}) Λ[2, 2] ≫
+      arrowCoherentSquare identityArrowSquare =
+      productSquareCospan ≫ (β_ (Δ[1] : SSet.{0}) Δ[1]).hom ≫ uncurry identityArrowSquare := by
+  rw [arrowCoherentSquare_eq, productSquareCospan_eq_assoc]
 
 end
 
