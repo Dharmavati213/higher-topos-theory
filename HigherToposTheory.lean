@@ -330,6 +330,7 @@ public import HigherToposTheory.Chapter2.SkeletalCellGluing
 public import HigherToposTheory.Chapter2.SkeletalDiagramRepresentability
 public import HigherToposTheory.Chapter2.SkeletalHomotopyOneNerve
 public import HigherToposTheory.Chapter2.MinimalModels
+public import HigherToposTheory.Chapter2.MinimalQuasicategoryIsomorphisms
 public import HigherToposTheory.Chapter2.NCategories
 public import HigherToposTheory.Chapter2.HomotopySubcategories
 public import HigherToposTheory.Chapter2.NCategoryMappingBoundaries
