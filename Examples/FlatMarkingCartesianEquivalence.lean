@@ -22,6 +22,11 @@ example : simplicialGeometricWeakEquivalences collapse.{u} ∧
     fun h ↦ SimplicialMap.not_isCategoricalEquivalence_stdSimplex_one_toPoint
       ((isCartesianEquivalence_flatOverPointMap_iff _).1 h)⟩
 
+-- Over a nonterminal interval base, the tensor takes the second projection.
+example : ((flatTensorOver (MarkedSSetOver.mk (sharp.obj (Δ[1] : SSet.{u})) (𝟙 Δ[1]))).obj
+    Δ[2]).hom.hom = CartesianMonoidalCategory.snd Δ[2] (Δ[1] : SSet.{u}) := by
+  exact (flatTensorOver_obj_hom _ _).trans (Category.comp_id _)
+
 -- A proper inner horn inclusion passes the same test.
 example : IsCartesianEquivalence (flatOverPointMap (Λ[2, 1].ι : (Λ[2, 1] : SSet.{u}) ⟶ Δ[2])) :=
   (isCartesianEquivalence_flatOverPointMap_iff _).2
