@@ -85,15 +85,15 @@ def isInitialNerveDiscretePEmpty : Limits.IsInitial (nerve (Discrete PEmpty.{u +
         naturality := fun _ _ _ ↦ ConcreteCategory.hom_ext _ _ fun x ↦ (x.obj 0).as.elim })
     (fun _ _ ↦ SSet.hom_ext fun _ ↦ ConcreteCategory.hom_ext _ _ fun x ↦ (x.obj 0).as.elim)
 
-/-- The empty type is `κ`-small exactly when `κ > 0`. -/
+/-- The empty type is `κ`-small when `κ > 0`. -/
 private theorem hasCardinalLT_pEmpty {κ : Cardinal.{v}} (hκ : 0 < κ) :
     HasCardinalLT PEmpty.{u + 1} κ := by
   simpa [HasCardinalLT] using hκ
 
 /-- A `κ`-small type witnesses `κ > 0`. -/
 private theorem pos_of_hasCardinalLT {X : Type u} {κ : Cardinal.{v}} (h : HasCardinalLT X κ) :
-    0 < κ :=
-  by simpa using lt_of_le_of_lt zero_le h
+    0 < κ := by
+  simpa using lt_of_le_of_lt zero_le h
 
 /-- `κ`-small coproducts with `κ > 0` give an initial object, the coproduct of the empty
 family. -/
