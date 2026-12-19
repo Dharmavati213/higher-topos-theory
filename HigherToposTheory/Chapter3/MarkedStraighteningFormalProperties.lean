@@ -1,8 +1,10 @@
 module
 
-public import HigherToposTheory.Chapter3.MarkedCoherentStraightening
+public import HigherToposTheory.Chapter3.MarkedPresheafChangeOfBase
 public import Mathlib.CategoryTheory.Limits.Preserves.Basic
+import all HigherToposTheory.Chapter2.CoherentStraighteningChangeOfBase
 import all HigherToposTheory.Chapter3.MarkedCoherentStraightening
+import all HigherToposTheory.Chapter3.MarkedPresheafChangeOfBase
 import HigherToposTheory.Chapter2.CoherentStraighteningSourceChange
 import HigherToposTheory.Chapter3.MarkedLimits
 import Mathlib.CategoryTheory.Comma.Over.Pullback
@@ -11,8 +13,8 @@ import Mathlib.CategoryTheory.Limits.Over
 /-!
 # Formal properties of marked straightening
 
-HTT Proposition 3.2.1.4 (April 9, 2017, printed p. 171,
-[PDF p. 189](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=189)).
+HTT Proposition 3.2.1.4 (April 9, 2017, printed pp. 171–172,
+[PDF pp. 189–190](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=189)).
 -/
 
 public section
@@ -226,7 +228,120 @@ def coherentMarkedStraighteningSourceChange :
     exact (coherentStraighteningSourceChange p φ).hom.naturality
       ((Over.post (X := MarkedSSet.sharp.obj T) MarkedSSet.forget).map f))
 
+set_option backward.isDefEq.respectTransparency false in
+/-- On each value, the marked source-change map forgets to the original source-change map. -/
+theorem coherentMarkedStraighteningSourceChange_hom_component (P : MarkedSSetOver T) (x : B) :
+    (MarkedSimplicialPresheafDiagram.component
+      ((coherentMarkedStraighteningSourceChange p φ).hom.app P) x).hom =
+        SimplicialPresheafDiagram.component
+          ((coherentStraighteningSourceChange p φ).hom.app (Over.mk P.hom.hom)) x := by
+  unfold coherentMarkedStraighteningSourceChange markedSourceChangeApp
+  rfl
+
+set_option backward.isDefEq.respectTransparency false in
+/-- On each value, the inverse marked source-change map forgets to the original inverse. -/
+theorem coherentMarkedStraighteningSourceChange_inv_component (P : MarkedSSetOver T) (x : B) :
+    (MarkedSimplicialPresheafDiagram.component
+      ((coherentMarkedStraighteningSourceChange p φ).inv.app P) x).hom =
+        SimplicialPresheafDiagram.component
+          ((coherentStraighteningSourceChange p φ).inv.app (Over.mk P.hom.hom)) x := by
+  unfold coherentMarkedStraighteningSourceChange markedSourceChangeApp
+  rfl
+
 end SourceChange
+
+section TargetChange
+
+variable {D : SmallSimplicialCategory.{u}} (φ : coherentRealization.obj S ⟶ B) (i : B ⟶ D)
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem targetChangeLabel {X : SSet.{u}} (r : X ⟶ S)
+    (f : (Δ[1] : SSet.{u}) ⟶ X) :
+    straighteningEdgeLabel r (φ ≫ i) f = i.obj (straighteningEdgeLabel r φ f) := by
+  unfold straighteningEdgeLabel
+  rw [straighteningLabel_eq, straighteningLabel_eq]
+  rfl
+
+set_option backward.isDefEq.respectTransparency false in
+set_option maxHeartbeats 600000 in
+private theorem targetUnit_joinedEdge {X : SSet.{u}} (r : X ⟶ S)
+    (f : (Δ[1] : SSet.{u}) ⟶ X) :
+    straighteningJoinedEdge r φ f ≫ SimplicialPresheafDiagram.component
+      (targetUnit φ i (Over.mk r)) (straighteningEdgeLabel r φ f) =
+    straighteningJoinedEdge r (φ ≫ i) f ≫ eqToHom (congrArg
+      (coherentStraighteningPresheaf r (φ ≫ i)).value (targetChangeLabel φ i r f)) := by
+  let k := coneTargetMap φ i r
+  let d := straighteningEdgeLabel r φ f
+  let d' := straighteningEdgeLabel r (φ ≫ i) f
+  let b := coherentRelativeConeBase r (φ ≫ i)
+  have hcomp : straighteningJoinedSimplex r φ f ≫ k =
+      straighteningJoinedSimplex r (φ ≫ i) f := by
+    unfold straighteningJoinedSimplex
+    rw [Category.assoc, coneTargetMap_free]
+  have hbase := coneTargetMap_old φ i r d
+  have htarget := coneTargetMap_vertex φ i r
+  have hsource' : (straighteningJoinedSimplex r (φ ≫ i) f).obj
+      (coherentTriangleVertex 0) = b.obj d' := straighteningJoinedEdge_obj_source _ _ _
+  have hsource := hsource'.trans (congrArg b.obj (targetChangeLabel φ i r f))
+  have htarget' := straighteningJoinedEdge_obj_target r (φ ≫ i) f
+  rw [straighteningJoinedEdge_eq, targetUnit_component, Category.assoc]
+  change coherentTriangleHomEdge ≫ (_ ≫ homMap k hbase htarget) = _
+  rw [homMap_comp hcomp (straighteningJoinedEdge_obj_source _ _ _) (straighteningJoinedEdge_obj_target _ _ _)
+    hbase htarget hsource htarget', straighteningJoinedEdge_eq]
+  simp only [homMap, Category.assoc, eqToHom_trans]
+
+set_option backward.isDefEq.respectTransparency false in
+private def markedTargetChangeApp (P : MarkedSSetOver S) :
+    ((coherentMarkedStraighteningFunctor φ ⋙ MarkedSimplicialPresheafDiagram.extend i).obj P) ≅
+      (coherentMarkedStraighteningFunctor (φ ≫ i)).obj P := by
+  let F := (coherentMarkedStraighteningFunctor φ).obj P
+  let G := (coherentMarkedStraighteningFunctor (φ ≫ i)).obj P
+  let K := (MarkedSimplicialPresheafDiagram.extend i).obj F
+  let P' : Over S := Over.mk P.hom.hom
+  let e : K.diagram ≅ G.diagram := (coherentStraighteningTargetChange φ i).symm.app P'
+  have hunit : (SimplicialPresheafDiagram.extendAdjunction i).homEquiv F.diagram G.diagram e.hom =
+      targetUnit φ i P' := by
+    change (SimplicialPresheafDiagram.extendAdjunction i).homEquiv F.diagram G.diagram
+      (targetComparison φ i P') = _
+    exact ((SimplicialPresheafDiagram.extendAdjunction i).homEquiv F.diagram G.diagram).apply_symm_apply _
+  let unit : F ⟶ (MarkedSimplicialPresheafDiagram.restrict i).obj G :=
+    markedStraighteningLift φ P _ (targetUnit φ i P') (fun f hf ↦ by
+      change straighteningJoinedEdge P.hom.hom φ f ≫ SimplicialPresheafDiagram.component
+        (targetUnit φ i P') (straighteningEdgeLabel P.hom.hom φ f) ∈
+          G.marked (i.obj (straighteningEdgeLabel P.hom.hom φ f))
+      rw [targetUnit_joinedEdge]
+      apply marked_cast (targetChangeLabel φ i P.hom.hom f)
+      exact straighteningJoinedEdge_mem _ _ _ hf)
+  let a : K ⟶ G := MarkedSimplicialPresheafDiagram.extensionLift i F G e.hom (fun x f hf ↦ by
+    rw [← MarkedSimplicialPresheafDiagram.homEquiv_component, hunit]
+    exact unit.map_mem x hf)
+  let b : G ⟶ K := markedStraighteningLift (φ ≫ i) P K e.inv (fun f hf ↦ by
+    have himage :
+        (straighteningJoinedEdge P.hom.hom φ f ≫ MarkedSimplicialPresheafDiagram.extendUnitComponent i F
+            (straighteningEdgeLabel P.hom.hom φ f)) ≫ SimplicialPresheafDiagram.component e.hom _ =
+          straighteningJoinedEdge P.hom.hom (φ ≫ i) f ≫ eqToHom
+            (congrArg G.diagram.presheaf.value (targetChangeLabel φ i P.hom.hom f)) := by
+      rw [Category.assoc, ← MarkedSimplicialPresheafDiagram.homEquiv_component, hunit]
+      exact targetUnit_joinedEdge φ i P.hom.hom f
+    rw [inverseComponent_of_image e (targetChangeLabel φ i P.hom.hom f) himage]
+    exact marked_cast (targetChangeLabel φ i P.hom.hom f).symm
+      (MarkedSimplicialPresheafDiagram.extendUnitComponent_mem i F _ (straighteningJoinedEdge_mem _ _ _ hf)))
+  exact ⟨a, b, MarkedSimplicialPresheafDiagram.Hom.ext e.hom_inv_id,
+    MarkedSimplicialPresheafDiagram.Hom.ext e.inv_hom_id⟩
+
+set_option backward.isDefEq.respectTransparency false in
+/-- HTT Proposition 3.2.1.4(3). Straightening into the new simplicial target is naturally
+isomorphic to marked enriched left Kan extension. In the book's covariant diagram convention
+the simplicial change of base is the opposite of the functor between indexing categories. -/
+def coherentMarkedStraighteningTargetChange :
+    coherentMarkedStraighteningFunctor (φ ≫ i) ≅
+      coherentMarkedStraighteningFunctor φ ⋙ MarkedSimplicialPresheafDiagram.extend i :=
+  (NatIso.ofComponents (markedTargetChangeApp φ i) (fun {P Q} f ↦ by
+    apply MarkedSimplicialPresheafDiagram.Hom.ext
+    exact (coherentStraighteningTargetChange φ i).inv.naturality
+      ((Over.post (X := MarkedSSet.sharp.obj S) MarkedSSet.forget).map f))).symm
+
+end TargetChange
 
 end
 
