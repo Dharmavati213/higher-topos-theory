@@ -5,6 +5,7 @@ import all HigherToposTheory.Chapter4.StrongRetractionColimit
 import all HigherToposTheory.Chapter2.InfinityColimits
 import HigherToposTheory.Chapter2.OvercategoryChange
 import HigherToposTheory.Chapter4.CofinalUndercategories
+import all HigherToposTheory.Chapter4.NerveHomotopyTheorems
 import all HigherToposTheory.Chapter2.UndercategoryFiberPushouts
 import all LeanFormalizations.Quasicategories.OvercategoryOpposite
 import LeanFormalizations.Quasicategories.FibrationDuality
@@ -38,60 +39,16 @@ universe u v
 
 noncomputable section
 
-private def reverseIndex (n : ℕ) : Fin (n + 1) ⥤ (Fin (n + 1))ᵒᵖ where
-  obj i := op i.rev
-  map f := (homOfLE (Fin.rev_le_rev.mpr (leOfHom f))).op
-
-private theorem reverseIndex_twice (n : ℕ) :
-    reverseIndex n ⋙ (reverseIndex n).op ⋙ unopUnop (Fin (n + 1)) = 𝟭 _ :=
-  CategoryTheory.Functor.ext Fin.rev_rev (fun _ _ _ ↦ Subsingleton.elim _ _)
-
-private def reverseChain {D : Type u} [Category.{v} D] {n : ℕ}
-    (σ : ComposableArrows D n) : ComposableArrows Dᵒᵖ n :=
-  reverseIndex n ⋙ σ.op
-
-private theorem reverseChain_twice {D : Type u} [Category.{v} D] {n : ℕ}
-    (σ : ComposableArrows D n) : reverseChain (reverseChain σ) ⋙ unopUnop D = σ := by
-  change (reverseIndex n ⋙ (reverseIndex n).op ⋙ unopUnop (Fin (n + 1))) ⋙ σ = σ
-  rw [reverseIndex_twice]
-  rfl
-
-/-- The simplicial opposite of the ordinary nerve is the nerve of the opposite category. -/
-private def nerveOppositeIso (D : Type u) [Category.{v} D] : (nerve D).op ≅ nerve Dᵒᵖ :=
-  NatIso.ofComponents (fun d ↦ Equiv.toIso
-    (SSet.opObjEquiv.trans ({
-      toFun := reverseChain
-      invFun σ := reverseChain σ ⋙ unopUnop D
-      left_inv := reverseChain_twice
-      right_inv σ := by
-        change (reverseIndex _ ⋙ (reverseIndex _).op ⋙ unopUnop (Fin (_ + 1))) ⋙ σ = σ
-        rw [reverseIndex_twice]
-        rfl
-    } : ComposableArrows D d.unop.len ≃ ComposableArrows Dᵒᵖ d.unop.len))) (by
-      intro a b f
-      apply ConcreteCategory.hom_ext
-      intro σ
-      let G : Fin (b.unop.len + 1) ⥤ Fin (a.unop.len + 1) :=
-        (SimplexCategory.toCat.map f.unop).toFunctor
-      let G' : Fin (b.unop.len + 1) ⥤ Fin (a.unop.len + 1) :=
-        (SimplexCategory.toCat.map (SimplexCategory.rev.map f.unop)).toFunctor
-      change (reverseIndex b.unop.len ⋙ G'.op) ⋙ (SSet.opObjEquiv σ).op =
-        (G ⋙ reverseIndex a.unop.len) ⋙ (SSet.opObjEquiv σ).op
-      have h : reverseIndex b.unop.len ⋙ G'.op = G ⋙ reverseIndex a.unop.len := by
-        refine CategoryTheory.Functor.ext (fun i ↦ ?_) (fun _ _ _ ↦ Subsingleton.elim _ _)
-        change op ((f.unop.toOrderHom i.rev.rev).rev) = op ((f.unop.toOrderHom i).rev)
-        rw [Fin.rev_rev]
-      exact congrArg (fun I ↦ I ⋙ (SSet.opObjEquiv σ).op) h)
+private abbrev nerveOppositeIso (D : Type u) [Category.{v} D] : (nerve D).op ≅ nerve Dᵒᵖ :=
+  (nerveOpIso D).symm
 
 private theorem nerveOppositeIso_naturality {D E : Type u} [Category.{v} D] [Category.{v} E]
     (G : D ⥤ E) :
     SSet.opFunctor.map (nerveMap G) ≫ (nerveOppositeIso E).hom =
       (nerveOppositeIso D).hom ≫ nerveMap G.op := by
-  apply SSet.hom_ext
-  intro d
-  apply ConcreteCategory.hom_ext
-  intro σ
-  rfl
+  change _ ≫ (nerveOpIso E).inv = (nerveOpIso D).inv ≫ _
+  rw [Iso.comp_inv_eq, Category.assoc, nerveMap_op_comp_nerveOpIso_hom,
+    Iso.inv_hom_id_assoc]
 
 private def nerveIsoOfInverse {D E : Type u} [Category.{v} D] [Category.{v} E]
     (G : D ⥤ E) (H : E ⥤ D) (h₁ : G ⋙ H = 𝟭 D) (h₂ : H ⋙ G = 𝟭 E) :
