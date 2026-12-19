@@ -1,6 +1,9 @@
 /-
 Copyright (c) 2026 Higher Topos Theory contributors. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
+The degreewise pushout calculation adapts
+https://github.com/higher-category-formalization/lean-formalizations/blob/add9228c0df77a23adcc9653d123929c556bdde1/LeanFormalizations/Quasicategories/CovariantMappingSimplexGluing.lean
+Copyright (c) 2026 The lean-formalizations contributors.
+Released under Apache-2.0 (see LICENSES/lean-formalizations-Apache-2.0.txt).
 -/
 module
 
