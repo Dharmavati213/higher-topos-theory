@@ -762,6 +762,123 @@ def coherentStraighteningMarkedEquiv :
     exact (markedToTransformation_value p φ F _ x).trans (transformationToMarked_forward p φ F a x)
 
 
+/-- In the marked map corresponding to an enriched transformation, the actual
+forward Hom map at an old object is the original component of the transformation. -/
+theorem coherentStraighteningMarkedEquiv_symm_component
+    (a : (coherentStraighteningPresheaf p φ).Transformation F) (x : B) :
+    let g := (coherentStraighteningMarkedEquiv p φ F).symm a
+    homMap g.val (congrArg (fun k : B ⟶ asSCat F ↦ k.obj x) g.property.1) g.property.2 =
+      SimplicialPresheaf.Transformation.mapValue a x :=
+  transformationToMarked_forward p φ F a x
+
+section MarkedAlong
+
+variable {D : SmallSimplicialCategory.{u}} (i : B ⟶ D) (G : SimplicialPresheaf D)
+
+/-- Marked cone maps taking old objects along a specified enriched functor. -/
+abbrev coherentStraighteningMarkedMapsAlong :=
+  {g : coherentRelativeCone p φ ⟶ asSCat G //
+    coherentRelativeConeBase p φ ≫ g = i ≫ inclusion G ∧
+      g.obj (coherentRelativeConeApex p φ) = apex G}
+
+/-- Mixed Hom components intertwining the two actions along the old-base functor. -/
+abbrev coherentStraighteningActionMapsAlong :=
+  {m : ∀ x, (coherentStraighteningPresheaf p φ).value x ⟶ G.value (i.obj x) //
+    ∀ x y, (coherentStraighteningPresheaf p φ).action x y ≫ m x =
+      (i.map x y ⊗ₘ m y) ≫ G.action (i.obj x) (i.obj y)}
+
+private theorem markedAlong_old (g : coherentStraighteningMarkedMapsAlong p φ i G) (x : B) :
+    g.val.obj ((coherentRelativeConeBase p φ).obj x) = old G (i.obj x) :=
+  congrArg (fun k : B ⟶ asSCat G ↦ k.obj x) g.property.1
+
+private def readMarkedAlong (g : coherentStraighteningMarkedMapsAlong p φ i G) :
+    coherentStraighteningActionMapsAlong p φ i G :=
+  ⟨fun x ↦ homMap g.val (markedAlong_old p φ i G g x) g.property.2, fun x y ↦ by
+    have h := homPresheafComparison_action i (coherentRelativeConeBase p φ) (inclusion G)
+      g.val g.property.1 (coherentRelativeConeApex p φ) (apex G) g.property.2 x y
+    rw [correspondenceHomPresheaf_action] at h
+    exact h⟩
+
+private def assembleMarkedAlong (m : coherentStraighteningActionMapsAlong p φ i G) :
+    coherentStraighteningMarkedMapsAlong p φ i G :=
+  ⟨coherentStraighteningSection p φ ≫ correspondenceMapAlong i m.val m.property, by
+    rw [← Category.assoc, coherentStraighteningSection_base, correspondenceMapAlong_inclusion], by
+    change (correspondenceMapAlong i m.val m.property).obj
+      ((coherentStraighteningSection p φ).obj (coherentRelativeConeApex p φ)) = _
+    rw [coherentStraighteningSection_apex]
+    rfl⟩
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem evaluation_readMarkedAlong (g : coherentStraighteningMarkedMapsAlong p φ i G) :
+    coherentStraighteningEvaluation p φ ≫ g.val =
+      correspondenceMapAlong i (readMarkedAlong p φ i G g).val (readMarkedAlong p φ i G g).property := by
+  let P := coherentStraighteningPresheaf p φ
+  let hobj (x : asSCat P) : (coherentStraighteningEvaluation p φ ≫ g.val).obj x =
+      (correspondenceMapAlong i (readMarkedAlong p φ i G g).val (readMarkedAlong p φ i G g).property).obj x :=
+    match x with
+    | .some x => markedAlong_old p φ i G g x
+    | .none => g.property.2
+  refine EnrichedFunctor.ext SSet.{u} hobj ?_
+  intro x y
+  cases x <;> cases y
+  case some.some x y =>
+    have hc : inclusion P ≫ (coherentStraighteningEvaluation p φ ≫ g.val) = i ≫ inclusion G := by
+      rw [← Category.assoc, enrichedHomPresheafEvaluation_inclusion, g.property.1]
+    have h := homMap_comp (F := inclusion P) (G := coherentStraighteningEvaluation p φ ≫ g.val)
+      (H := i ≫ inclusion G) hc (a := x) (b := y) rfl rfl
+        (hobj (old P x)) (hobj (old P y)) rfl rfl
+    change (𝟙 _ ≫ 𝟙 _) ≫ homMap (coherentStraighteningEvaluation p φ ≫ g.val)
+      (hobj (old P x)) (hobj (old P y)) = (i.map x y ≫ 𝟙 _) ≫ 𝟙 _ at h
+    change homMap (coherentStraighteningEvaluation p φ ≫ g.val) (hobj (old P x)) (hobj (old P y)) = i.map x y
+    simpa only [Category.id_comp, Category.comp_id] using h
+  case some.none x =>
+    change (𝟙 _ ≫ g.val.map ((coherentRelativeConeBase p φ).obj x)
+      (coherentRelativeConeApex p φ)) ≫ eqToHom _ = _
+    rw [Category.id_comp]
+    rfl
+  case none.some y => exact (reverseHomIsInitial P y).hom_ext _ _
+  case none.none =>
+    change (eId SSet.{u} (coherentRelativeConeApex p φ) ≫
+      g.val.map (coherentRelativeConeApex p φ) (coherentRelativeConeApex p φ)) ≫ eqToHom _ = _
+    rw [Category.assoc]
+    exact homMap_eId g.val g.property.2
+
+set_option backward.isDefEq.respectTransparency false in
+/-- Marked maps along an enriched base functor are classified by maps of their actual mixed Homs. -/
+def coherentStraighteningMarkedAlongEquiv :
+    coherentStraighteningMarkedMapsAlong p φ i G ≃ coherentStraighteningActionMapsAlong p φ i G where
+  toFun := readMarkedAlong p φ i G
+  invFun := assembleMarkedAlong p φ i G
+  left_inv g := by
+    apply Subtype.ext
+    change coherentStraighteningSection p φ ≫
+      correspondenceMapAlong i (readMarkedAlong p φ i G g).val (readMarkedAlong p φ i G g).property = _
+    rw [← evaluation_readMarkedAlong, ← Category.assoc, coherentStraighteningSection_evaluation,
+      Category.id_comp]
+  right_inv m := by
+    apply Subtype.ext
+    funext x
+    let actual := assembleMarkedAlong p φ i G m
+    let hOld := congrArg (fun k : B ⟶ asSCat (coherentStraighteningPresheaf p φ) ↦ k.obj x)
+      (coherentStraighteningSection_base p φ)
+    have h := homMap_comp (F := coherentStraighteningSection p φ)
+      (G := correspondenceMapAlong i m.val m.property) (H := actual.val) rfl
+      hOld (coherentStraighteningSection_apex p φ) rfl rfl
+      (markedAlong_old p φ i G actual x) actual.property.2
+    rw [coherentStraighteningSection_forward] at h
+    change 𝟙 _ ≫ (m.val x ≫ 𝟙 _) = _ at h
+    change homMap actual.val (markedAlong_old p φ i G actual x) actual.property.2 = m.val x
+    simpa only [Category.comp_id, Category.id_comp] using h.symm
+
+/-- The classification reads the given marked map on the original forward Homs. -/
+theorem coherentStraighteningMarkedAlongEquiv_component
+    (g : coherentStraighteningMarkedMapsAlong p φ i G) (x : B) :
+    (coherentStraighteningMarkedAlongEquiv p φ i G g).val x =
+      homMap g.val (congrArg (fun k : B ⟶ asSCat G ↦ k.obj x) g.property.1) g.property.2 :=
+  (rfl)
+
+end MarkedAlong
+
 namespace SimplicialPresheaf.Transformation
 
 variable {B : SmallSimplicialCategory.{u}} {P Q R : SimplicialPresheaf B}
