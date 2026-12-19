@@ -1,6 +1,6 @@
 module
 
-public import HigherToposTheory.Chapter3.MarkedMappingSpaces
+public import HigherToposTheory.Chapter3.MarkedMappingCoreCriterion
 import Mathlib.CategoryTheory.Limits.Over
 import Mathlib.CategoryTheory.Monoidal.Closed.Braided
 
@@ -10,8 +10,8 @@ import Mathlib.CategoryTheory.Monoidal.Closed.Braided
 The proof of
 [HTT Proposition 3.1.3.7(2), printed p. 159](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=177)
 uses the mapping-space pullback associated to a pushout over a base. We construct
-the pullback on the marked mapping objects and hence on their underlying
-simplicial sets.
+the pullback on the marked mapping objects and on both their underlying
+simplicial sets and marked cores.
 -/
 
 public section
@@ -80,5 +80,15 @@ theorem isPullback_flatMapOverPrecomp_of_isPushout {S : SSet.{u}}
     IsPullback (flatMapOverPrecomp k Z) (flatMapOverPrecomp l Z)
       (flatMapOverPrecomp i Z) (flatMapOverPrecomp j Z) :=
   (isPullback_markedMapOverPrecomp_of_isPushout h Z).map forget
+
+/-- The sharp mapping spaces out of a marked pushout form a pullback on their
+actual precomposition maps. -/
+theorem isPullback_sharpMapOverPrecomp_of_isPushout {S : SSet.{u}}
+    {A B C D : MarkedSSetOver S} {i : A ⟶ B} {j : A ⟶ C} {k : B ⟶ D} {l : C ⟶ D}
+    (h : IsPushout i j k l) (Z : MarkedSSetOver S) :
+    IsPullback (sharpMapOverPrecomp k Z) (sharpMapOverPrecomp l Z)
+      (sharpMapOverPrecomp i Z) (sharpMapOverPrecomp j Z) := by
+  simp only [sharpMapOverPrecomp_eq_markedCoreMap]
+  exact isPullback_markedCoreMap (isPullback_markedMapOverPrecomp_of_isPushout h Z)
 
 end HigherToposTheory.MarkedSSet

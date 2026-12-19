@@ -3,6 +3,8 @@ module
 public import HigherToposTheory.Chapter1.WeakHausdorffProducts
 public import Mathlib.CategoryTheory.Limits.Shapes.BinaryProducts.BinaryFan
 
+import Mathlib.Topology.CompactOpen
+
 /-!
 # Binary products in the enriching category CG
 
@@ -47,7 +49,9 @@ private theorem test_continuous_into_compactGeneration {Z : Type u} [Topological
   exact @Continuous.comp K _ Z K.toTop.str _ (TopologicalSpace.compactlyGenerated.{u} Z)
     includeTest (testEvaluation Z) hEval hInclude
 
-private theorem continuous_into_compactGeneration {W Z : Type u} [tW : TopologicalSpace W]
+/-- A map from a compactly generated space remains continuous when the target
+is given the compactly generated topology. -/
+theorem continuous_into_compactGeneration {W Z : Type u} [tW : TopologicalSpace W]
     [TopologicalSpace Z] [UCompactlyGeneratedSpace.{u} W] (f : C(W, Z)) :
     Continuous[tW, TopologicalSpace.compactlyGenerated.{u} Z] f := by
   apply continuous_from_uCompactlyGeneratedSpace
@@ -59,6 +63,29 @@ private theorem continuous_into_compactGeneration {W Z : Type u} [tW : Topologic
 theorem compactGeneration_refines (Z : Type u) [tZ : TopologicalSpace Z] :
     TopologicalSpace.compactlyGenerated.{u} Z ≤ tZ :=
   continuous_id_iff_le.1 (continuous_from_compactlyGenerated id (fun _ f ↦ f.continuous))
+
+/-- If one factor is compact Hausdorff, the ordinary product topology with
+a compactly generated space is already compactly generated. -/
+theorem compactlyGenerated_prod_of_compactHausdorff (K X : Type u)
+    [TopologicalSpace K] [CompactSpace K] [T2Space K] [TopologicalSpace X]
+    [UCompactlyGeneratedSpace.{u} X] : UCompactlyGeneratedSpace.{u} (K × X) := by
+  have hQuotient : Topology.IsQuotientMap (testEvaluation X) := by
+    refine ⟨⟨eq_compactlyGenerated⟩, fun x ↦ ?_⟩
+    let f : C(CompHaus.of PUnit.{u + 1}, X) := ContinuousMap.const _ x
+    exact ⟨⟨⟨CompHaus.of PUnit.{u + 1}, f⟩, PUnit.unit⟩, rfl⟩
+  apply uCompactlyGeneratedSpace_of_continuous_maps
+  intro Y _ g hg
+  apply hQuotient.continuous_lift_prod_right
+  let e : K × (Σ p : (L : CompHaus.{u}) × C(L, X), p.fst) ≃ₜ
+      Σ p : (L : CompHaus.{u}) × C(L, X), p.fst × K :=
+    (Homeomorph.prodComm _ _).trans (Homeomorph.sigmaProdDistrib (Y := K))
+  have h : Continuous (fun p : Σ p : (L : CompHaus.{u}) × C(L, X), p.fst × K ↦
+      g (p.2.2, p.1.2 p.2.1)) := by
+    apply continuous_sigma
+    rintro ⟨L, f⟩
+    exact hg (CompHaus.of (L × K)) ⟨fun p ↦ (p.2, f p.1),
+      continuous_snd.prodMk (f.continuous.comp continuous_fst)⟩
+  exact h.comp e.continuous
 
 /-- The product type with the compact generation of its product topology. -/
 @[expose]

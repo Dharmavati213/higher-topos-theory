@@ -44,12 +44,8 @@ private theorem comparison_equivalence : IsCartesianEquivalence comparison :=
 
 private def sectionAt (v : J _⦋0⦌) : I ⟶ I ⊗ J := lift (𝟙 I) (SSet.const v)
 
-private theorem comparison_not_iso : ¬ IsIso comparison := by
-  intro hIso
-  let : IsIso comparison := hIso
-  have hMono : Mono projection :=
-    inferInstanceAs (Mono ((Over.forget _ ⋙ MarkedSSet.forget).map comparison))
-  let : Mono projection := hMono
+private theorem projection_not_mono : ¬ Mono projection := by
+  intro hMono
   have h : sectionAt coherentIso.x₀ = sectionAt coherentIso.x₁ :=
     (cancel_mono projection).1 ((lift_fst _ _).trans (lift_fst _ _).symm)
   have hEndpoints := congrArg
@@ -60,10 +56,9 @@ private theorem comparison_not_iso : ¬ IsIso comparison := by
 
 -- The projection collapses distinct vertices in every fiber. The second
 -- factor is the flat-marked triangle over itself.
-example : ¬ IsIso comparison ∧
+example : ¬ Mono projection ∧
     IsCartesianEquivalence ((exteriorProduct fixedFactor).map comparison) :=
-  ⟨comparison_not_iso, isCartesianEquivalence_exteriorProduct_of_natural fixedFactor
-    projection_cartesian.1 (identity_cartesian I) comparison_equivalence⟩
+  ⟨projection_not_mono, isCartesianEquivalence_exteriorProduct fixedFactor comparison_equivalence⟩
 
 private abbrev Flat := MarkedSSetOver.mk (flat.obj J) (𝟙 J)
 private abbrev Natural := MarkedSSetOver.mk (natural (𝟙 J) (identity_cartesian J)) (𝟙 J)
@@ -90,6 +85,10 @@ example : IsCartesianEquivalence ((exteriorProduct fixedFactor).map completeMark
     (identity_cartesian J) (identity_cartesian J)
     (show CommSq completeMarking completeMarking (𝟙 Natural) (𝟙 Natural) from ⟨rfl⟩)
     completeMarking_anodyne (markedAnodyne.id_mem _)
+    (isCartesianEquivalence_of_markedAnodyne _ completeMarking_anodyne)
+
+example : IsCartesianEquivalence ((exteriorProduct fixedFactor).map completeMarking) :=
+  isCartesianEquivalence_exteriorProduct fixedFactor
     (isCartesianEquivalence_of_markedAnodyne _ completeMarking_anodyne)
 
 end
