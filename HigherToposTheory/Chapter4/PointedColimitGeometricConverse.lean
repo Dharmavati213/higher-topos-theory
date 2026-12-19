@@ -3,6 +3,7 @@ module
 public import HigherToposTheory.Chapter4.PointedColimitSectionCriterion
 public import HigherToposTheory.Chapter4.PointedSpacesSmallPullback
 public import Mathlib.CategoryTheory.ShrinkYoneda
+public import HigherToposTheory.Chapter3.LeftFibrationsOverRightCones
 import HigherToposTheory.Chapter4.GeometricUniverseLift
 import HigherToposTheory.Chapter1.SimplicialExponentialHomotopy
 import LeanFormalizations.Quasicategories.FilteredUniverseTransfer
@@ -171,6 +172,24 @@ theorem isColimitDiagram_iff_geometric_pointedBaseInclusion {K : SSet.{u + 1}}
     IsColimitDiagram q ↔ simplicialGeometricWeakEquivalences
       (pullback.fst (pullback.snd pointedSpacesProjection q) (simplicialRightConeDiagram.app K)) :=
   ⟨geometric_pointedBaseInclusion_of_isColimitDiagram q, isColimitDiagram_of_geometric_pointedBaseInclusion q⟩
+
+/-- The three conditions of HTT Proposition 3.3.4.5 for the canonical
+pointed-spaces pullback over a degreewise small index. -/
+theorem pointedColimitConditions_tfae {K : SSet.{u + 1}} [FunctorToTypes.Small.{u} K]
+    (q : simplicialRightCone K ⟶ spaces.{u}) :
+    List.TFAE [
+      IsColimitDiagram q,
+      covariantHEquivalences (simplicialRightCone K)
+        ((Over.mapPullbackAdj (simplicialRightConeDiagram.app K)).counit.app
+          (Over.mk (pullback.snd pointedSpacesProjection q))),
+      simplicialGeometricWeakEquivalences
+        (pullback.fst (pullback.snd pointedSpacesProjection q) (simplicialRightConeDiagram.app K))] := by
+  have hp : leftFibrations (pullback.snd pointedSpacesProjection q) :=
+    leftFibrations.of_isPullback (IsPullback.of_hasPullback pointedSpacesProjection q)
+      leftFibrations_pointedSpacesProjection
+  tfae_have 1 ↔ 3 := isColimitDiagram_iff_geometric_pointedBaseInclusion q
+  tfae_have 2 ↔ 3 := covariantHEquivalences_rightConeBaseInclusion_iff_geometric _ hp
+  tfae_finish
 
 /-- An ordinary filtered strict Kan cocone induces a colimit cone in spaces
 exactly when its simplicial colimit comparison is a geometric weak equivalence. -/

@@ -13,4 +13,8 @@ example : List Lean.Name :=
     ``small_pointedSpacesPullback_degree,
     ``geometric_pointedBaseInclusion_of_isColimitDiagram,
     ``isColimitDiagram_iff_geometric_pointedBaseInclusion,
-    ``isColimitDiagram_strictKanCoconeNerve_iff_geometric]
+    ``isColimitDiagram_strictKanCoconeNerve_iff_geometric,
+    ``simplicialRelativeLeftConeFunctor_baseIso,
+    ``simplicialGeometricWeakEquivalences_of_covariantHEquivalences_of_leftFibration,
+    ``covariantHEquivalences_rightConeBaseInclusion_iff_geometric,
+    ``pointedColimitConditions_tfae]
