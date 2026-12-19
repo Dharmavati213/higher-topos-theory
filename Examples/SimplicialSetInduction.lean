@@ -24,35 +24,39 @@ namespace SimplicialSetInductionTests
 
 variable {C : Type v} [Category.{w} C] {F G : SSet.{u} ⥤ C} (η : F ⟶ G)
 
-/-- If `F` and `G` preserve a colimit cocone, then `η` is an isomorphism at its point once it
-is one at every object of the diagram. -/
-theorem isIso_app_of_isColimit {J : Type*} [Category* J] [PreservesColimitsOfShape J F]
-    [PreservesColimitsOfShape J G] {K : J ⥤ SSet.{u}} {c : Cocone K} (hc : IsColimit c)
-    (h : ∀ j, IsIso (η.app (K.obj j))) : IsIso (η.app c.pt) := by
-  have : ∀ j, IsIso ((Functor.whiskerLeft K η).app j) := h
-  have : IsIso (Functor.whiskerLeft K η) := NatIso.isIso_of_isIso_app _
-  let hF := isColimitOfPreserves F hc
-  let e := hF.coconePointsIsoOfNatIso (isColimitOfPreserves G hc)
-    (asIso (Functor.whiskerLeft K η))
-  have he : η.app c.pt = e.hom := hF.hom_ext fun j ↦
-    (η.naturality (c.ι.app j)).trans (hF.ι_map (G.mapCocone c) (Functor.whiskerLeft K η) j).symm
-  rw [he]
+/-- Condition (i) for the class of simplicial sets at which `η` is invertible. -/
+theorem isIso_app_of_iso {X Y : SSet.{u}} (e : X ≅ Y) (hX : IsIso (η.app X)) :
+    IsIso (η.app Y) := by
+  rw [show η.app Y = F.map e.inv ≫ η.app X ≫ G.map e.hom by simp]
   infer_instance
 
-/-- Closure conditions (i)–(iv) for the class of simplicial sets at which `η` is invertible,
-and the finite-dimensional form of the induction principle. -/
+/-- Condition (ii), when `F` and `G` preserve coproducts indexed by `Type u`. -/
+theorem isIso_app_sigma [∀ ι : Type u, PreservesColimitsOfShape (Discrete ι) F]
+    [∀ ι : Type u, PreservesColimitsOfShape (Discrete ι) G] {ι : Type u} (Z : ι → SSet.{u})
+    (hZ : ∀ i, IsIso (η.app (Z i))) : IsIso (η.app (∐ Z)) := by
+  have : ∀ j, IsIso ((Functor.whiskerLeft (Discrete.functor Z) η).app j) := (hZ ·.as)
+  have : IsIso (Functor.whiskerLeft (Discrete.functor Z) η) := NatIso.isIso_of_isIso_app _
+  exact isIso_app_coconePt_of_preservesColimit _ η _ (coproductIsCoproduct Z)
+
+/-- Condition (iv), when `F` and `G` preserve pushouts. -/
+theorem isIso_app_of_isPushout [PreservesColimitsOfShape WalkingSpan F]
+    [PreservesColimitsOfShape WalkingSpan G] {X X' Y Y' : SSet.{u}} {g : X ⟶ X'} {f : X ⟶ Y}
+    {g' : X' ⟶ Y'} {f' : Y ⟶ Y'} (hp : IsPushout g f g' f') (hX : IsIso (η.app X))
+    (hX' : IsIso (η.app X')) (hY : IsIso (η.app Y)) : IsIso (η.app Y') := by
+  have : ∀ j, IsIso ((Functor.whiskerLeft (span g f) η).app j) := by
+    rintro (_ | _ | _)
+    exacts [hX, hX', hY]
+  have : IsIso (Functor.whiskerLeft (span g f) η) := NatIso.isIso_of_isIso_app _
+  exact isIso_app_coconePt_of_preservesColimit _ η _ hp.isColimit
+
+/-- The finite-dimensional form of the induction principle, applied to the class of simplicial
+sets at which `η` is invertible. -/
 theorem isIso_app_of_hasDimensionLT [PreservesColimitsOfShape WalkingSpan F]
     [PreservesColimitsOfShape WalkingSpan G] [∀ ι : Type u, PreservesColimitsOfShape (Discrete ι) F]
     [∀ ι : Type u, PreservesColimitsOfShape (Discrete ι) G] (h : ∀ n : ℕ, IsIso (η.app Δ[n]))
-    (X : SSet.{u}) (d : ℕ) [X.HasDimensionLT d] : IsIso (η.app X) := by
-  refine simplicialSet_induction_of_hasDimensionLT (fun X ↦ IsIso (η.app X))
-    (fun {X Y} e hX ↦ ?_) (fun ι Z hZ ↦ ?_) h (fun {X X' Y Y' g f g' f'} hp _ hX hX' hY ↦ ?_) X d
-  · rw [show η.app Y = F.map e.inv ≫ η.app X ≫ G.map e.hom by simp]
-    infer_instance
-  · exact isIso_app_of_isColimit η (coproductIsCoproduct Z) fun j ↦ hZ j.as
-  · refine isIso_app_of_isColimit η hp.isColimit ?_
-    rintro (_ | _ | _)
-    exacts [hX, hX', hY]
+    (X : SSet.{u}) (d : ℕ) [X.HasDimensionLT d] : IsIso (η.app X) :=
+  simplicialSet_induction_of_hasDimensionLT (fun X ↦ IsIso (η.app X)) (isIso_app_of_iso η)
+    (fun _ ↦ isIso_app_sigma η) h (fun hp _ ↦ isIso_app_of_isPushout η hp) X d
 
 /-- All five closure conditions for the class of simplicial sets at which `η` is invertible,
 when `F` and `G` preserve small colimits. -/
@@ -60,16 +64,13 @@ theorem isIso_of_isIso_app_stdSimplex [PreservesColimitsOfSize.{u, u} F]
     [PreservesColimitsOfSize.{u, u} G] (h : ∀ n : ℕ, IsIso (η.app Δ[n])) : IsIso η := by
   have := preservesSmallestColimits_of_preservesColimits F
   have := preservesSmallestColimits_of_preservesColimits G
-  have hAll (X : SSet.{u}) : IsIso (η.app X) := by
-    refine simplicialSet_induction (fun X ↦ IsIso (η.app X)) (fun {X Y} e hX ↦ ?_)
-      (fun ι Z hZ ↦ ?_) h (fun {X X' Y Y' g f g' f'} hp _ hX hX' hY ↦ ?_)
-      (fun K _ hK ↦ isIso_app_of_isColimit η (colimit.isColimit K) hK) X
-    · rw [show η.app Y = F.map e.inv ≫ η.app X ≫ G.map e.hom by simp]
-      infer_instance
-    · exact isIso_app_of_isColimit η (coproductIsCoproduct Z) fun j ↦ hZ j.as
-    · refine isIso_app_of_isColimit η hp.isColimit ?_
-      rintro (_ | _ | _)
-      exacts [hX, hX', hY]
+  have hAll (X : SSet.{u}) : IsIso (η.app X) :=
+    simplicialSet_induction (fun X ↦ IsIso (η.app X)) (isIso_app_of_iso η)
+      (fun _ ↦ isIso_app_sigma η) h (fun hp _ ↦ isIso_app_of_isPushout η hp)
+      (fun K _ hK ↦
+        have : ∀ j, IsIso ((Functor.whiskerLeft K η).app j) := hK
+        have : IsIso (Functor.whiskerLeft K η) := NatIso.isIso_of_isIso_app _
+        isIso_app_coconePt_of_preservesColimit K η _ (colimit.isColimit K)) X
   exact NatIso.isIso_of_isIso_app η
 
 end SimplicialSetInductionTests
