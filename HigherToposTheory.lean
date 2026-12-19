@@ -15,6 +15,7 @@ public import HigherToposTheory.Chapter1.TopologicalCategories
 public import HigherToposTheory.Chapter1.TopologicalHomotopyCategory
 public import HigherToposTheory.Chapter1.TopologicalMorphismEquivalences
 public import HigherToposTheory.Chapter2.TopologicalHomotopyFiberProducts
+public import HigherToposTheory.Chapter1.DiscreteTopologicalCategory
 public import HigherToposTheory.Chapter1.KanComplexes
 public import HigherToposTheory.Chapter1.SingularKanComplex
 public import HigherToposTheory.Chapter7.RelativeSingularPresheaf
@@ -370,9 +371,11 @@ public import HigherToposTheory.Chapter2.CartesianFiberwiseEquivalence
 public import HigherToposTheory.Chapter4.CartesianPrismExtension
 public import HigherToposTheory.Chapter3.CartesianInverseTargetEdge
 public import HigherToposTheory.Chapter5.Filtered
+public import HigherToposTheory.Chapter5.FilteredTopologicalCategories
 public import HigherToposTheory.Chapter5.RightExact
 public import HigherToposTheory.Chapter5.LastHornCubeExtension
 public import HigherToposTheory.Chapter5.RightExactColimits
+public import HigherToposTheory.Chapter5.FilteredTopologicalHomotopyCategory
 public import HigherToposTheory.Chapter5.RightExactUniverse
 public import HigherToposTheory.Chapter5.SmallLimitsOpposite
 public import HigherToposTheory.Chapter3.MarkedCartesianMaps
@@ -380,6 +383,8 @@ public import HigherToposTheory.Chapter5.KappaClosed
 public import HigherToposTheory.Chapter5.FilteredFibrationalPullbacks
 public import HigherToposTheory.Chapter5.FilteredBoundaryHorns
 public import HigherToposTheory.Chapter3.SharpMappingRightFibration
+public import HigherToposTheory.Chapter5.ZeroSpherePostcomposition
+public import HigherToposTheory.Chapter5.FilteredTopologicalCategoryComparison
 public import HigherToposTheory.Chapter5.Presheaves
 public import HigherToposTheory.Chapter5.TopologicalNerveCommonTarget
 public import HigherToposTheory.Chapter3.MarkedOppositeFamily
