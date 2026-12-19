@@ -35,19 +35,12 @@ noncomputable section
 
 private abbrev universeLift := SSet.uliftFunctor.{u + 1, u}
 
-private def shrinkLiftIso (X : SSet.{u + 1}) [FunctorToTypes.Small.{u} X] :
-    universeLift.obj (FunctorToTypes.shrink.{u} X) ≅ X :=
-  NatIso.ofComponents (fun d ↦ (Equiv.ulift.trans (equivShrink (X.obj d)).symm).toIso) (by
-    intro d e f
-    ext x
-    exact (Equiv.symm_apply_apply (equivShrink (X.obj e)) _))
-
 private theorem small_simplicialRightCone (K : SSet.{u + 1}) [FunctorToTypes.Small.{u} K] :
     FunctorToTypes.Small.{u} (simplicialRightCone K) := by
   let e : universeLift.obj (simplicialRightCone (FunctorToTypes.shrink.{u} K)) ≅
       simplicialRightCone K :=
     (uliftJoinStdIso.{u, u + 1} (FunctorToTypes.shrink.{u} K) ⦋0⦌) ≪≫
-      simplicialRightConeFunctor.mapIso (shrinkLiftIso K)
+      simplicialRightConeFunctor.mapIso (simplicialShrinkLiftIso K)
   intro d
   let : Small.{u} ((universeLift.obj (simplicialRightCone (FunctorToTypes.shrink.{u} K))).obj d) := by
     change Small.{u} (ULift.{u + 1} ((simplicialRightCone (FunctorToTypes.shrink.{u} K)).obj d))
@@ -61,8 +54,8 @@ private theorem geometric_of_liftedKanTests {A B : SSet.{u + 1}} (f : A ⟶ B)
     simplicialGeometricWeakEquivalences f := by
   let A' := FunctorToTypes.shrink.{u} A
   let B' := FunctorToTypes.shrink.{u} B
-  let eA := shrinkLiftIso A
-  let eB := shrinkLiftIso B
+  let eA := simplicialShrinkLiftIso A
+  let eB := simplicialShrinkLiftIso B
   let F := universeLift
   let g : A' ⟶ B' := fullyFaithfulSSetULift.preimage (eA.hom ≫ f ≫ eB.inv)
   have hg : F.map g ≫ eB.hom = eA.hom ≫ f := by
