@@ -276,6 +276,12 @@ def endpoint : B ⟶ pullback (SSet.const y : Δ[0] ⟶ S) p :=
   pullback.lift (SSet.stdSimplex.isTerminalObj₀.from B) (SSet.ι₁ ≫ L.arrow) (by
     rw [SSet.comp_const, Category.assoc, L.target_over])
 
+/-- Forgetting the target label recovers the upper endpoint of the lift. -/
+@[reassoc]
+theorem endpoint_snd :
+    L.endpoint ≫ pullback.snd (SSet.const y : Δ[0] ⟶ S) p = SSet.ι₁ ≫ L.arrow :=
+  pullback.lift_snd _ _ _
+
 private def overcategoryFamily : B ⊗ Δ[1] ⟶ pointOvercategoryTotal p y :=
   pullback.lift (((b ≫ pullback.fst (π y) p) ▷ Δ[1]) ≫ pointOvercategoryContraction y) L.arrow (by
     rw [Category.assoc, pointOvercategoryContraction_projection, L.over])
@@ -344,6 +350,27 @@ def pointedMappingPrismFamily (X Y : KanCat.{u}) :
   (liftedSpaceToPointedFiber X ▷ _) ≫
     mappingRightFiberFamily pointedSpacesProjection (π (spaces.ofKan Y)) (point (spaces.ofKan X))
       (spacesInternalHomToRightMapping X Y)
+
+/-- The base of the family is the prescribed right mapping-space family. -/
+@[reassoc]
+theorem pointedMappingPrismFamily_fst (X Y : KanCat.{u}) :
+    pointedMappingPrismFamily X Y ≫
+        pullback.fst (simplicialOvercategoryProjection (SSet.const (spaces.ofKan Y) : Δ[0] ⟶ spaces))
+          pointedSpacesProjection =
+      snd _ _ ≫ spacesInternalHomToRightMapping X Y ≫
+        pullback.fst (simplicialOvercategoryProjection (SSet.const (spaces.ofKan Y) : Δ[0] ⟶ spaces))
+          (SSet.const (spaces.ofKan X)) := by
+  rw [pointedMappingPrismFamily, Category.assoc, mappingRightFiberFamily_fst, whiskerRight_snd_assoc]
+
+/-- The total-space leg of the family is its chosen source point. -/
+@[reassoc]
+theorem pointedMappingPrismFamily_snd (X Y : KanCat.{u}) :
+    pointedMappingPrismFamily X Y ≫
+        pullback.snd (simplicialOvercategoryProjection (SSet.const (spaces.ofKan Y) : Δ[0] ⟶ spaces))
+          pointedSpacesProjection =
+      fst _ _ ≫ liftedSpaceToPointedFiber X ≫
+        pullback.snd (SSet.const (spaces.ofKan X) : Δ[0] ⟶ spaces) pointedSpacesProjection := by
+  rw [pointedMappingPrismFamily, Category.assoc, mappingRightFiberFamily_snd, whiskerRight_fst_assoc]
 
 set_option backward.isDefEq.respectTransparency false in
 /-- The uncurried normalized fibre map evaluates the total-space transpose

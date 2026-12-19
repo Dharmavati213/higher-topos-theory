@@ -2,6 +2,7 @@ module
 
 public import HigherToposTheory.Chapter4.PointedMappingFibration
 public import HigherToposTheory.Chapter2.CoherentNerveRightMappingUniverse
+public import LeanFormalizations.Quasicategories.MappingSpaceCylinderComparison
 import HigherToposTheory.Chapter2.LeftMappingSpaces
 import HigherToposTheory.Chapter1.SimplicialExponentialHomotopy
 import HigherToposTheory.Chapter4.FatUndercategoryFibres
@@ -105,13 +106,71 @@ def pointedFiberToCylinder (X : KanCat.{u}) :
     pointedSpaceFiber (spaces.ofKan X) ⟶ cylinderMappingFiber (spaces.ofKan onePointSpace) (spaces.ofKan X) :=
   (pointedFiberLeftMappingIso X).hom ≫ leftMappingSpaceToCylinderFiber _ _
 
+private def undercategoryToFixedSource {S : SSet.{u}} {p : (Δ[0] : SSet.{u}) ⟶ S}
+    {a : S _⦋0⦌} (h : p = SSet.const a) : simplicialUndercategory p ⟶ fixedSourceArrows a := by
+  subst p
+  exact (simplicialUndercategoryIsoShared _).hom ≫ pointUndercategoryToFixedSourceArrows a
+
+private theorem undercategoryToFixedSource_projection {S : SSet.{u}} {p : (Δ[0] : SSet.{u}) ⟶ S}
+    {a : S _⦋0⦌} (h : p = SSet.const a) :
+    undercategoryToFixedSource h ≫ fixedSourceArrowsTarget a = simplicialUndercategoryProjection p := by
+  subst p
+  rw [undercategoryToFixedSource, Category.assoc, pointUndercategoryToFixedSourceArrows_target,
+    simplicialUndercategoryIsoShared_projection]
+
+/-- Pointed spaces give cylinders starting at the one-point space. -/
+def pointedSpacesToFixedSourceArrows :
+    simplicialUndercategory onePointSpaceVertex.{u} ⟶ fixedSourceArrows (spaces.ofKan onePointSpace) :=
+  undercategoryToFixedSource (spaces.yonedaEquiv_symm_ofKan onePointSpace).symm
+
+/-- Target evaluation is the original pointed-spaces projection. -/
+@[reassoc]
+theorem pointedSpacesToFixedSourceArrows_target :
+    pointedSpacesToFixedSourceArrows.{u} ≫ fixedSourceArrowsTarget (spaces.ofKan onePointSpace) =
+      pointedSpacesProjection :=
+  undercategoryToFixedSource_projection _
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem undercategoryToFixedSource_fiber {S : SSet.{u}} {p : (Δ[0] : SSet.{u}) ⟶ S}
+    {a : S _⦋0⦌} (h : p = SSet.const a) (x : S _⦋0⦌) :
+    (eqToIso (congrArg (fun k ↦ simplicialUndercategoryFiber k (SSet.const x)) h)).hom ≫
+        (simplicialUndercategoryPointFiberIsoLeftMappingSpace a x).hom ≫
+        leftMappingSpaceToCylinderFiber a x ≫ (fixedSourceTargetFiberIso a x).inv ≫
+          pullback.fst (fixedSourceArrowsTarget a) (SSet.const x : Δ[0] ⟶ S) =
+      pullback.fst (simplicialUndercategoryProjection p) (SSet.const x : Δ[0] ⟶ S) ≫
+        undercategoryToFixedSource h := by
+  subst p
+  rw [eqToIso.hom, eqToHom_refl, Category.id_comp, ← pointUndercategoryToFixedSourceArrowsFiber_comp_iso]
+  simp only [Category.assoc, Iso.hom_inv_id_assoc]
+  unfold pointUndercategoryToFixedSourceArrowsFiber
+  dsimp only [_root_.id]
+  rw [pullback.lift_fst, ← Category.assoc]
+  rw [simplicialUndercategoryPointFiberIsoLeftMappingSpace_fst, Category.assoc]
+  rfl
+
+/-- The strict pointed fibre comparison uses the total-space arrow
+comparison and keeps the actual target fixed. -/
+theorem pointedFiberToCylinder_fixedSource (X : KanCat.{u}) :
+    pointedFiberToCylinder X ≫
+        (fixedSourceTargetFiberIso (spaces.ofKan onePointSpace) (spaces.ofKan X)).inv ≫
+        pullback.fst (fixedSourceArrowsTarget (spaces.ofKan onePointSpace))
+          (SSet.const (spaces.ofKan X) : Δ[0] ⟶ spaces) =
+      pullback.snd (SSet.const (spaces.ofKan X) : Δ[0] ⟶ spaces) pointedSpacesProjection ≫
+        pointedSpacesToFixedSourceArrows := by
+  rw [pointedFiberToCylinder, pointedFiberLeftMappingIso, Iso.trans_hom, Iso.trans_hom]
+  simp only [Category.assoc]
+  rw [undercategoryToFixedSource_fiber, ← Category.assoc, pullbackSymmetry_hom_comp_fst]
+  rfl
+
 /-- The lifted Kan complex maps into the same cylinder via the right mapping space. -/
 def liftedSpaceToCylinder (X : KanCat.{u}) :
     (SSet.uliftFunctor.{u + 1, u}).obj X.obj ⟶ cylinderMappingFiber (spaces.ofKan onePointSpace) (spaces.ofKan X) :=
   (SSet.uliftFunctor.{u + 1, u}).map (MonoidalClosed.unitNatIso.app X.obj).hom ≫
     spacesInternalHomToRightMapping onePointSpace X ≫ rightMappingSpaceCylinderInclusion _ _
 
-private theorem pointedFiberCylinder_inverse (X : KanCat.{u}) :
+/-- The comparison of the pointed fibre with the cylinder mapping space
+has a simplicial homotopy inverse. -/
+theorem pointedFiberToCylinder_inverse (X : KanCat.{u}) :
     HasSimplicialHomotopyInverse (pointedFiberToCylinder X) := by
   let := pointedFiber_kan X
   let := leftMappingSpace_kanComplex (spaces.ofKan onePointSpace) (spaces.ofKan X)
@@ -140,7 +199,7 @@ private theorem liftedSpaceCylinder_inverse (X : KanCat.{u}) :
 mapping space into the cylinder and an inverse to the left inclusion. -/
 def liftedSpaceToPointedFiber (X : KanCat.{u}) :
     (SSet.uliftFunctor.{u + 1, u}).obj X.obj ⟶ pointedSpaceFiber (spaces.ofKan X) :=
-  liftedSpaceToCylinder X ≫ (pointedFiberCylinder_inverse X).choose
+  liftedSpaceToCylinder X ≫ (pointedFiberToCylinder_inverse X).choose
 
 /-- The comparison from the lifted Kan complex to the actual pointed fibre
 has a simplicial homotopy inverse. -/
@@ -149,7 +208,7 @@ theorem liftedSpaceToPointedFiber_inverse (X : KanCat.{u}) :
   let : X.obj.KanComplex := X.property
   let := pointedFiber_kan X
   let := cylinderMappingFiber_kanComplex (spaces.ofKan onePointSpace) (spaces.ofKan X)
-  let h := pointedFiberCylinder_inverse X
+  let h := pointedFiberToCylinder_inverse X
   have hg : HasSimplicialHomotopyInverse h.choose :=
     ⟨pointedFiberToCylinder X, h.choose_spec.2, h.choose_spec.1⟩
   have := (isIso_toKanHomotopyCategory_map_iff_of_kan _).2 hg
@@ -164,7 +223,7 @@ homotopy with the map from the lifted Kan complex through the right model. -/
 theorem liftedSpaceToPointedFiber_cylinder (X : KanCat.{u}) :
     Nonempty (SSet.Homotopy (liftedSpaceToPointedFiber X ≫ pointedFiberToCylinder X)
       (liftedSpaceToCylinder X)) := by
-  obtain ⟨H⟩ := (pointedFiberCylinder_inverse X).choose_spec.2
+  obtain ⟨H⟩ := (pointedFiberToCylinder_inverse X).choose_spec.2
   simpa only [liftedSpaceToPointedFiber, Category.assoc, Category.comp_id] using
     KanHomotopyCategory.homotopy_precomp (liftedSpaceToCylinder X) H
 
