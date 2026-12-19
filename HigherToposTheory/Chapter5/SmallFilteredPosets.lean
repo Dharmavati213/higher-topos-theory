@@ -101,10 +101,10 @@ private theorem exists_small_filtered_superset_of_eq {I : Type v} [PartialOrder 
     exact hasCardinalLT_union (Fact.out : τ.IsRegular).aleph0_le
       (hasCardinalLT_of_finite _ _ (Fact.out : τ.IsRegular).aleph0_le) hA
 
-/-- Any `τ`-small subset of a `τ`-filtered poset is contained in a
+/-- Any `τ`-small subset of a `κ`-filtered poset is contained in a
 `τ`-small `κ`-filtered subset, under the HTT cardinal-power bound. -/
 theorem exists_small_filtered_superset {I : Type v} [PartialOrder I]
-    {κ τ : Cardinal.{u}} [Fact κ.IsRegular] [Fact τ.IsRegular] [IsCardinalFiltered I τ]
+    {κ τ : Cardinal.{u}} [Fact κ.IsRegular] [Fact τ.IsRegular] [IsCardinalFiltered I κ]
     (h : HasSharpCardinalBound κ τ) (A : Set I) (hA : HasCardinalLT A τ) :
     ∃ B : Set I, A ⊆ B ∧ IsCardinalFiltered B κ ∧ HasCardinalLT B τ := by
   obtain hlt | rfl := h.le.lt_or_eq
@@ -118,15 +118,13 @@ theorem exists_small_filtered_superset {I : Type v} [PartialOrder I]
       simpa using (hasCardinalLT_iff_of_equiv eA τ).mp hA
     let : Fact (Cardinal.lift.{v} κ).IsRegular := ⟨Cardinal.IsRegular.lift Fact.out⟩
     let : Fact (Cardinal.lift.{v} τ).IsRegular := ⟨Cardinal.IsRegular.lift Fact.out⟩
-    let : IsCardinalFiltered (ULift.{u} I) (Cardinal.lift.{v} τ) :=
+    let : IsCardinalFiltered (ULift.{u} I) (Cardinal.lift.{v} κ) :=
       isCardinalFiltered_of_upperBounds fun f hf ↦ by
         let g := ULift.down ∘ f
-        have hg := (hasCardinalLT_lift_iff _ τ).mp hf
+        have hg := (hasCardinalLT_lift_iff _ κ).mp hf
         refine ⟨ULift.up (IsCardinalFiltered.max g hg), fun a ↦ ?_⟩
         change g a ≤ IsCardinalFiltered.max g hg
         exact leOfHom (IsCardinalFiltered.toMax g hg a)
-    let : IsCardinalFiltered (ULift.{u} I) (Cardinal.lift.{v} κ) :=
-      IsCardinalFiltered.of_le _ (Cardinal.lift_le.mpr hlt.le)
     obtain ⟨B', hAB', hB'κ, hB'τ⟩ :=
       Cardinal.SharplyLT.exists_isCardinalFiltered_set
         (h.lift.sharplyLT (Cardinal.lift_lt.mpr hlt)) A' hA'
@@ -157,7 +155,7 @@ abbrev SmallFilteredSubposet (I : Type v) [PartialOrder I] (κ τ : Cardinal.{u}
 section
 
 variable {I : Type v} [PartialOrder I] {κ τ : Cardinal.{u}} [Fact κ.IsRegular]
-  [Fact τ.IsRegular] [IsCardinalFiltered I τ]
+  [Fact τ.IsRegular] [IsCardinalFiltered I κ]
 
 theorem isCardinalFiltered_smallFilteredSubposet (h : HasSharpCardinalBound κ τ) :
     IsCardinalFiltered (SmallFilteredSubposet I κ τ) τ := by
@@ -175,6 +173,15 @@ theorem iUnion_smallFilteredSubposet (h : HasSharpCardinalBound κ τ) :
 
 end
 
+/-- HTT Lemma 5.4.2.8 with its printed hypothesis on the ambient poset. -/
+theorem smallFilteredSubposet_exhaustion_of_isCardinalFiltered {I : Type v} [PartialOrder I]
+    {κ τ : Cardinal.{u}} [Fact κ.IsRegular] [Fact τ.IsRegular] [IsCardinalFiltered I τ]
+    (h : HasSharpCardinalBound κ τ) :
+    IsCardinalFiltered (SmallFilteredSubposet I κ τ) τ ∧
+      (⋃ A : SmallFilteredSubposet I κ τ, A.1) = univ := by
+  let : IsCardinalFiltered I κ := IsCardinalFiltered.of_le _ h.le
+  exact ⟨isCardinalFiltered_smallFilteredSubposet h, iUnion_smallFilteredSubposet h⟩
+
 variable (I : Type v) [PartialOrder I] (κ τ : Cardinal.{u}) [Fact κ.IsRegular]
 
 /-- The diagram taking each small filtered subset to its underlying type,
@@ -190,7 +197,7 @@ def smallFilteredSubposetCocone : Cocone (smallFilteredSubposetDiagram I κ τ) 
 
 /-- The underlying type of the poset is the colimit of the actual inclusion diagram. -/
 noncomputable def isColimit_smallFilteredSubposetCocone [Fact τ.IsRegular]
-    [IsCardinalFiltered I τ] (h : HasSharpCardinalBound κ τ) :
+    [IsCardinalFiltered I κ] (h : HasSharpCardinalBound κ τ) :
     IsColimit (smallFilteredSubposetCocone I κ τ) := by
   letI := isCardinalFiltered_smallFilteredSubposet (I := I) h
   letI := isFiltered_of_isCardinalFiltered (SmallFilteredSubposet I κ τ) τ
