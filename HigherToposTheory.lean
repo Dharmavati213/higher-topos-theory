@@ -106,6 +106,7 @@ public import HigherToposTheory.Chapter1.GridPrismKanLift
 public import HigherToposTheory.Chapter1.GeometricKanComparison
 public import HigherToposTheory.Chapter1.GeometricKanLifting
 public import HigherToposTheory.Chapter1.WeakContractibility
+public import HigherToposTheory.Chapter1.GeometricRealizationUniverse
 public import HigherToposTheory.Chapter1.LabeledSimplicialResolution
 public import HigherToposTheory.Chapter1.LabeledResolutionRepresentables
 public import HigherToposTheory.Chapter1.LabeledResolutionMappingCylinder
