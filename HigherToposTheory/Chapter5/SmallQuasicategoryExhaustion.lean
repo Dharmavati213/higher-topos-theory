@@ -1,9 +1,3 @@
-/-
-The proof of `isKappaSmall_iSup` adapts `SSet.finite_iSup_iff` from Mathlib at
-fc4f59e577feb1a4956671bc04ac18aaaf8cd842:
-https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/AlgebraicTopology/SimplicialSet/Finite.lean
-Copyright (c) 2025 Joël Riou. Used under Apache-2.0.
--/
 module
 
 public import LeanFormalizations.Quasicategories.CardinalSmallness
@@ -29,26 +23,9 @@ open CategoryTheory Limits Opposite
 open LeanFormalizations.Quasicategories (IsKappaSmall)
 open scoped Simplicial
 
-universe u v w
+universe u v
 
 namespace HigherToposTheory
-
-/-- A union of fewer than `κ` many `κ`-small subcomplexes is `κ`-small when
-`κ` is regular. As in Mathlib's finite-union lemma `SSet.finite_iSup_iff`,
-a nondegenerate simplex in the union is nondegenerate in a summand. -/
-private theorem isKappaSmall_iSup {C : SSet.{u}} {κ : Cardinal.{v}} [Fact κ.IsRegular]
-    {ι : Type w} (A : ι → C.Subcomplex) (hι : HasCardinalLT ι κ)
-    (hA : ∀ i, IsKappaSmall (A i : SSet.{u}) κ) :
-    IsKappaSmall ((⨆ i, A i : C.Subcomplex) : SSet.{u}) κ := by
-  refine (hasCardinalLT_sigma (fun i ↦ (A i).toSSet.N) κ hι hA).of_surjective
-    (fun ⟨i, s⟩ ↦ SSet.N.mk ((SSet.Subcomplex.homOfLE (le_iSup A i)).app _ s.simplex)
-      ((SSet.nonDegenerate_iff_of_mono _ _).2 s.nonDegenerate)) ?_
-  intro s
-  obtain ⟨d, ⟨⟨s, hs⟩, hnd⟩, rfl⟩ := s.mk_surjective
-  simp only [Subfunctor.iSup_obj, Set.mem_iUnion] at hs
-  obtain ⟨i, hi⟩ := hs
-  rw [SSet.Subcomplex.mem_nonDegenerate_iff] at hnd
-  exact ⟨⟨i, SSet.N.mk ⟨s, hi⟩ (by rwa [SSet.Subcomplex.mem_nonDegenerate_iff])⟩, rfl⟩
 
 /-- In a fixed degree every simplex is a restriction of a nondegenerate
 simplex along a simplex-category morphism. -/
@@ -123,13 +100,13 @@ private theorem isKappaSmall_addInnerFillers {C : SSet.{u}} [C.Quasicategory]
   let B : C.Subcomplex := ⨆ σ : InnerHornMap A.toSSet,
     SSet.Subcomplex.range (ambientFiller σ)
   have hB : IsKappaSmall B.toSSet κ :=
-    isKappaSmall_iSup _ (hasCardinalLT_innerHornMaps hκ hA) fun σ ↦
+    IsKappaSmall.iSup _ (hasCardinalLT_innerHornMaps hκ hA) fun σ ↦
       hasCardinalLT_of_finite (SSet.Subcomplex.range (ambientFiller σ)).toSSet.N κ hκ.le
   let stages : Bool → C.Subcomplex := fun b ↦ cond b A B
   have hstages : (⨆ b, stages b) = A ⊔ B := by simp [stages, iSup_bool_eq]
   change IsKappaSmall (A ⊔ B).toSSet κ
   rw [← hstages]
-  exact isKappaSmall_iSup _ (hasCardinalLT_of_finite Bool κ hκ.le) (by
+  exact IsKappaSmall.iSup _ (hasCardinalLT_of_finite Bool κ hκ.le) (by
     intro b
     cases b
     · exact hB
@@ -171,7 +148,7 @@ theorem exists_isKappaSmall_quasicategory_subcomplex {C : SSet.{u}} [C.Quasicate
     induction n with
     | zero => exact hA
     | succ n ih => exact isKappaSmall_addInnerFillers hκ ih
-  refine ⟨B, le_iSup stages 0, isKappaSmall_iSup stages (by simpa [HasCardinalLT] using hκ)
+  refine ⟨B, le_iSup stages 0, IsKappaSmall.iSup stages (by simpa [HasCardinalLT] using hκ)
     hsmall, ⟨?_⟩⟩
   intro n i f hi₀ hiₙ
   obtain ⟨m, g, hg⟩ := finite_factors_through_stage stages hmono f
@@ -191,7 +168,7 @@ theorem isCardinalFiltered_small_quasicategory_subcomplex (C : SSet.{u}) [C.Quas
     IsCardinalFiltered {B : C.Subcomplex // IsKappaSmall B.toSSet κ ∧ B.toSSet.Quasicategory} κ where
   nonempty_cocone F hF := by
     let A := fun i ↦ (F.obj i).val
-    have hA := isKappaSmall_iSup A (hasCardinalLT_of_hasCardinalLT_arrow hF)
+    have hA := IsKappaSmall.iSup A (hasCardinalLT_of_hasCardinalLT_arrow hF)
       (fun i ↦ (F.obj i).property.1)
     obtain ⟨B, hB, hs, hq⟩ :=
       exists_isKappaSmall_quasicategory_subcomplex Fact.out hκ _ hA
