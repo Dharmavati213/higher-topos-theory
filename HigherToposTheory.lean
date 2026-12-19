@@ -102,6 +102,8 @@ public import HigherToposTheory.Chapter1.SimultaneousGridPrism
 public import HigherToposTheory.Chapter5.LastHornPathCategory
 public import HigherToposTheory.Chapter1.GridFaceKanComparison
 public import HigherToposTheory.Chapter1.GridSimplexComparison
+public import HigherToposTheory.Chapter1.RealizedSimplexBoundaryCoordinates
+public import HigherToposTheory.Chapter1.SingularSphereComparison
 public import HigherToposTheory.Chapter1.GridPrismKanLift
 public import HigherToposTheory.Chapter1.GeometricKanComparison
 public import HigherToposTheory.Chapter1.GeometricKanLifting
@@ -129,6 +131,7 @@ public import HigherToposTheory.Chapter1.SimplicialGeometricOrdinaryAction
 public import HigherToposTheory.Chapter1.SimplicialGeometricEquivalenceCriterion
 public import HigherToposTheory.Chapter1.GeometricFunctorInvariance
 public import HigherToposTheory.Chapter1.SingularOrdinaryComparison
+public import HigherToposTheory.Chapter1.SingularHomotopyComparison
 public import HigherToposTheory.Chapter1.SingularEvaluationCounit
 public import HigherToposTheory.Chapter1.SingularEvaluationCounitCubes
 public import HigherToposTheory.Chapter1.SingularEvaluationCounitBasepoints
@@ -397,10 +400,11 @@ public import HigherToposTheory.Chapter3.CartesianInverseTargetEdge
 public import HigherToposTheory.Chapter5.SmallFilteredPosets
 public import HigherToposTheory.Chapter5.Filtered
 public import HigherToposTheory.Chapter5.FilteredTopologicalCategories
+public import HigherToposTheory.Chapter5.FilteredTopologicalHomotopyCategory
+public import HigherToposTheory.Chapter5.SingularRealizationFilteredness
 public import HigherToposTheory.Chapter5.RightExact
 public import HigherToposTheory.Chapter5.LastHornCubeExtension
 public import HigherToposTheory.Chapter5.RightExactColimits
-public import HigherToposTheory.Chapter5.FilteredTopologicalHomotopyCategory
 public import HigherToposTheory.Chapter5.RightExactUniverse
 public import HigherToposTheory.Chapter5.SmallLimitsOpposite
 public import HigherToposTheory.Chapter3.MarkedCartesianMaps
