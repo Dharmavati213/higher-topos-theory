@@ -126,7 +126,7 @@ example :
 example :
     let p := pointedSpacesProjection.{0}
     let b := strictKanDiagramNerve stages stages_kan
-    let a := (SSet.ι₀ : (Δ[0] : SSet.{1}) ⟶ Δ[1])
+    let a := (SSet.stdSimplex.δ (1 : Fin 2) : (Δ[0] : SSet.{1}) ⟶ Δ[1])
     sectionSpacePostcompose _ _ (leftFibrationCotensorMap p a)
         (leftFibrationCotensorMap_projection p a) b ≫ (leftFibrationCotensorSectionsIso p b Δ[0]).hom =
       (leftFibrationCotensorSectionsIso p b Δ[1]).hom ≫
