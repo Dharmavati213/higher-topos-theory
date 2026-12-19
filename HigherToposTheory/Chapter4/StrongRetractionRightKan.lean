@@ -1,13 +1,13 @@
 module
 
-public import HigherToposTheory.Chapter4.Idempotents
-public import HigherToposTheory.Chapter2.InfinityColimits
-public import HigherToposTheory.Chapter1.SliceNerve
+public import HigherToposTheory.Chapter4.StrongRetractionColimit
+import all HigherToposTheory.Chapter4.StrongRetractionColimit
 import all HigherToposTheory.Chapter2.InfinityColimits
 import HigherToposTheory.Chapter2.OvercategoryChange
 import HigherToposTheory.Chapter4.CofinalUndercategories
 import all HigherToposTheory.Chapter2.UndercategoryFiberPushouts
 import all LeanFormalizations.Quasicategories.OvercategoryOpposite
+import LeanFormalizations.Quasicategories.FibrationDuality
 import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Basic
 
 /-!
@@ -22,7 +22,8 @@ fixes the inclusion of the walking idempotent. The opposite of the relative
 undercategory therefore identifies with the relative overcategory. The
 comparison uses the shared simplicial join reversal and preserves both the
 actual indexing projection and the whole join evaluation. A colimit of the
-opposite evaluation gives a limit of the original evaluation.
+opposite evaluation gives a limit of the original evaluation. Proposition
+4.4.5.12 supplies this colimit at each vertex of the walking retract.
 -/
 
 public section
@@ -539,6 +540,16 @@ theorem strongRetraction_isRightKanExtension_of_opposite {C : SSet.{u}} [C.op.Qu
   rw [show SSet.opFunctor.map (strongRetractionUnderSliceCone v ≫ F) =
     g ≫ SSet.opFunctor.map F from SSet.opFunctor.map_comp _ _]
   exact h'
+
+/-- HTT Remark 4.4.5.13. Every strong retraction diagram is a right Kan
+extension of its restriction to the walking idempotent. Its actual relative
+undercategory evaluation cone is limiting at every vertex. -/
+theorem strongRetraction_isRightKanExtension {C : SSet.{u}} [C.Quasicategory]
+    (F : IdemPlus.{u} ⟶ C) (v : WalkingRetract) :
+    IsLimitDiagram (strongRetractionUnderSliceCone v ≫ F) := by
+  let : C.op.Quasicategory := LeanFormalizations.Quasicategories.quasicategory_op
+  exact strongRetraction_isRightKanExtension_of_opposite F v
+    (strongRetraction_isLeftKanExtension (idemPlusOppositeIso.{u}.inv ≫ SSet.opFunctor.map F) v)
 
 end
 

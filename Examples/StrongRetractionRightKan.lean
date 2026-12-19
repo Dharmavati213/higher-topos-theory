@@ -76,8 +76,11 @@ example : Y ≠ X ∧ e.{0} ≠ 𝟙 X ∧
       simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{0}) ×ₘ legVertex e.{0}) ≫
         strongRetractionUnderSliceCone X) = ComposableArrows.mk₁ e.{0} ∧
     idemPlusOppositeIso.{0}.hom.app (op ⦋1⦌)
-      (SSet.opObjEquiv.symm (ComposableArrows.mk₁ i.{0})) = ComposableArrows.mk₁ r.{0} :=
+      (SSet.opObjEquiv.symm (ComposableArrows.mk₁ i.{0})) = ComposableArrows.mk₁ r.{0} ∧
+    IsLimitDiagram (strongRetractionUnderSliceCone Y ≫ 𝟙 IdemPlus.{0}) ∧
+    IsLimitDiagram (strongRetractionUnderSliceCone X ≫ 𝟙 IdemPlus.{0}) :=
   ⟨X_ne_Y.symm, e_ne_id, legVertex_evaluation _, legVertex_evaluation _,
-    idemPlusOppositeIso_section⟩
+    idemPlusOppositeIso_section, strongRetraction_isRightKanExtension _ Y,
+    strongRetraction_isRightKanExtension _ X⟩
 
 end HigherToposTheory.Examples
