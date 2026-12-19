@@ -16,7 +16,6 @@ public import HigherToposTheory.Chapter1.CompactlyGeneratedWeakHausdorff
 public import HigherToposTheory.Chapter1.WeakHausdorffImages
 public import HigherToposTheory.Chapter1.WeakHausdorffProducts
 public import HigherToposTheory.Chapter1.OrdinaryPresentability
-public import HigherToposTheory.Chapter1.IdempotentChainDescent
 public import HigherToposTheory.Chapter1.CompactlyGeneratedProducts
 public import HigherToposTheory.Chapter1.TopologicalCategories
 public import HigherToposTheory.Chapter1.ReedyCategory
@@ -424,6 +423,7 @@ public import HigherToposTheory.Chapter2.NCategoryTruncation
 public import HigherToposTheory.Chapter2.KanTruncationCharacterization
 public import HigherToposTheory.Chapter4.QuillenTheoremA
 public import HigherToposTheory.Chapter4.Idempotents
+public import HigherToposTheory.Chapter1.IdempotentChainDescent
 public import HigherToposTheory.Chapter4.IntervalIdempotentObstruction
 public import HigherToposTheory.Chapter4.RetractInnerAnodyne
 public import HigherToposTheory.Chapter4.RightAnodyneJoins
