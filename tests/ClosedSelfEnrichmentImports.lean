@@ -27,6 +27,19 @@ example (f : Bool ⟶ (Bool ⟶ Bool)) :
   exact congrArg (fun g : ((Bool : Type) ⊗ ((PUnit : Type) ⊗ Bool)) ⟶ Bool ↦
     g (false, (PUnit.unit, true))) h
 
+private def gatedIndex : (Fin 3 : Type) ⊗ (Bool : Type) ⟶ Nat :=
+  ↾ fun p ↦ if p.2 then p.1.val else 0
+
+/-- Currying the tensor comparison keeps the Boolean parameter in the right-hand
+position and the finite index in the left-hand position. -/
+example :
+    let g : Bool ⟶ (Fin 3 ⟶ Nat) :=
+      (selfEnrichmentTensorIso (Fin 3 : Type) (Bool : Type)).hom.app Nat gatedIndex
+    g true 2 = 2 := by
+  have h := selfEnrichmentTensorIso_uncurry (homOfElement gatedIndex)
+  exact congrArg (fun g : ((Fin 3 : Type) ⊗ (Bool ⊗ (PUnit : Type))) ⟶ Nat ↦
+    g (2, (true, PUnit.unit))) h
+
 noncomputable section
 
 local instance : MonoidalClosed (Type 0)ᴹᵒᵖ :=
