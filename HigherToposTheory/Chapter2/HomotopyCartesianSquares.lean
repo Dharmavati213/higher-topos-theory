@@ -92,7 +92,7 @@ private theorem hasSimplicialHomotopyInverse_comp_of_isIso {X Y Z : SSet.{u}} (�
     exact ⟨L⟩
 
 /-- Composition with an isomorphism neither creates nor destroys homotopy inverses. -/
-private theorem hasSimplicialHomotopyInverse_comp_isIso_iff {X Y Z : SSet.{u}} (φ : X ⟶ Y)
+theorem hasSimplicialHomotopyInverse_comp_isIso_iff {X Y Z : SSet.{u}} (φ : X ⟶ Y)
     (c : Y ⟶ Z) [IsIso c] :
     HasSimplicialHomotopyInverse (φ ≫ c) ↔ HasSimplicialHomotopyInverse φ := by
   refine ⟨fun h ↦ ?_, hasSimplicialHomotopyInverse_comp_of_isIso φ c⟩
