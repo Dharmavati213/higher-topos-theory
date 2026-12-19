@@ -304,6 +304,7 @@ public import HigherToposTheory.Chapter4.RightAnodyneJoins
 public import HigherToposTheory.Chapter5.FilteredContractible
 public import HigherToposTheory.Chapter5.FilteredInitialFiber
 public import HigherToposTheory.Chapter5.DiagonalCofinal
+public import HigherToposTheory.Chapter5.KanHomotopyProducts
 public import HigherToposTheory.Chapter4.IntervalMappingSpaces
 public import HigherToposTheory.Chapter4.IntervalNecklaceReplacement
 public import HigherToposTheory.Chapter4.CategoricalIntervals
@@ -340,7 +341,6 @@ public import HigherToposTheory.Chapter5.RightExactColimits
 public import HigherToposTheory.Chapter5.RightExactUniverse
 public import HigherToposTheory.Chapter3.MarkedCartesianMaps
 public import HigherToposTheory.Chapter5.KappaClosed
-public import HigherToposTheory.Chapter5.KanHomotopyProducts
 public import HigherToposTheory.Chapter5.FilteredBoundaryHorns
 public import HigherToposTheory.Chapter3.SharpMappingRightFibration
 public import HigherToposTheory.Chapter5.Presheaves
