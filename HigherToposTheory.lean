@@ -110,6 +110,7 @@ public import HigherToposTheory.Chapter1.RealizationCompactlyGenerated
 public import HigherToposTheory.Chapter1.CGGeometricRealization
 public import HigherToposTheory.Chapter1.GeometricHomotopyComparison
 public import HigherToposTheory.Chapter1.GeometricEnrichedComparison
+public import HigherToposTheory.Chapter1.ChangeOfEnrichment
 public import HigherToposTheory.Chapter1.CategoricalEquivalenceClosure
 public import HigherToposTheory.Chapter1.EnrichedFinality
 public import HigherToposTheory.Chapter2.NerveInnerFibrations
