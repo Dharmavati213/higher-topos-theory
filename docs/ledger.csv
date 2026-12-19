@@ -1556,7 +1556,7 @@ A.2.6.2,Definition,A.2.6,836,818,planned,,
 A.2.6.3,Definition,A.2.6,837,819,planned,,
 A.2.6.4,Remark,A.2.6,837,819,planned,,
 A.2.6.5,Proposition,A.2.6,837,819,planned,,
-A.2.6.6,Lemma,A.2.6,837,819,planned,,
+A.2.6.6,Lemma,A.2.6,837,819,proved,HigherToposTheory.exists_matching_filtered_subcolimits,"Matches actual restricted colimits of tau-presentable diagrams while preserving the prescribed index sets and the isomorphism over the total colimits. Regularity and kappa < tau suffice."
 A.2.6.7,Corollary,A.2.6,838,820,planned,,
 A.2.6.8,Corollary,A.2.6,838,820,planned,,
 A.2.6.9,Lemma,A.2.6,839,821,planned,,
