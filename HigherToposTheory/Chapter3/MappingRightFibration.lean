@@ -71,6 +71,19 @@ theorem rightFibrations_mappingRightFibration {E S Y : SSet.{u}} [Y.KanComplex] 
       ((congrArg (mappingRightHomEquiv p _ Y) r.fac_left).trans (Equiv.apply_symm_apply _ _))
   exact CommSq.HasLift.mk' ⟨g.left, congrArg Over.Hom.left hg, Over.w g⟩
 
+/-- For a map of diagrams over a base, its pullback and the projections to
+the original diagrams form a pullback square. -/
+theorem isPullback_overPullbackMap {E S : SSet.{u}} (p : E ⟶ S)
+    {A B : Over S} (i : A ⟶ B) :
+    IsPullback ((Over.pullback p).map i).left (pullback.fst A.hom p)
+      (pullback.fst B.hom p) i.left := by
+  apply IsPullback.flip
+  apply IsPullback.of_bot _ (pullback.lift_fst _ _ _).symm (IsPullback.of_hasPullback B.hom p)
+  change IsPullback _ (((Over.pullback p).map i).left ≫ pullback.snd B.hom p) _ _
+  rw [show _ ≫ pullback.snd B.hom p = pullback.snd A.hom p from Over.w _]
+  rw [Over.w i]
+  exact IsPullback.of_hasPullback A.hom p
+
 private abbrev parameterProbe {A S : SSet.{u}} (a : A ⟶ S) (T : SSet.{u}) :=
   Over.mk (fst A T ≫ a)
 

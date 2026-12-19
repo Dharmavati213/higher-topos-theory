@@ -282,15 +282,17 @@ structure CylinderFamilyTriangle {B S : SSet.{u}} {w x y : S _⦋0⦌}
 
 /-- A cylinder with fixed endpoints is a fixed-source arrow, forgetting
 the equation at the target. -/
-def cylinderToFixedSource {S : SSet.{u}} (x y : S _⦋0⦌) :
+@[expose] def cylinderToFixedSource {S : SSet.{u}} (x y : S _⦋0⦌) :
     cylinderMappingFiber x y ⟶ fixedSourceArrows x :=
-  (fixedSourceTargetFiberIso x y).inv ≫ pullback.fst (fixedSourceArrowsTarget x) (atPoint y)
+  (fixedSourceTargetFiberIso x y).inv ≫ pullback.fst (fixedSourceArrowsTarget x) (SSet.const y : Δ[0] ⟶ S)
 
-private theorem cylinderToFixedSource_target {S : SSet.{u}} (x y : S _⦋0⦌) :
+/-- The target of a fixed-endpoint cylinder is constant. -/
+theorem cylinderToFixedSource_target {S : SSet.{u}} (x y : S _⦋0⦌) :
     cylinderToFixedSource x y ≫ fixedSourceArrowsTarget x = SSet.const y := by
   rw [cylinderToFixedSource, Category.assoc, pullback.condition, SSet.comp_const, SSet.comp_const]
 
-private theorem cylinderToFixedSource_probe {B S : SSet.{u}} {x y : S _⦋0⦌}
+/-- The map into fixed-source arrows preserves the actual cylinder family. -/
+theorem cylinderToFixedSource_probe {B S : SSet.{u}} {x y : S _⦋0⦌}
     (b : B ⟶ cylinderMappingFiber x y) :
     (fixedSourceArrowsHomEquiv x (b ≫ cylinderToFixedSource x y)).val =
       (cylinderMappingFiberHomEquiv x y b).val := by

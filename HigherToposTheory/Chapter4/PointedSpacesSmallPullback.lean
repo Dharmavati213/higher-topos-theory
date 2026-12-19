@@ -1,6 +1,7 @@
 module
 
 public import HigherToposTheory.Chapter3.PointedSpacesClassifier
+public import Mathlib.CategoryTheory.ShrinkYoneda
 import HigherToposTheory.Chapter1.SimplicialNerve
 
 /-!
@@ -23,6 +24,15 @@ universe u v
 namespace HigherToposTheory
 
 noncomputable section
+
+/-- A degreewise small simplicial set is isomorphic to the universe lift of
+its degreewise shrinking. -/
+def simplicialShrinkLiftIso (X : SSet.{u + 1}) [FunctorToTypes.Small.{u} X] :
+    (SSet.uliftFunctor.{u + 1, u}).obj (FunctorToTypes.shrink.{u} X) ≅ X :=
+  NatIso.ofComponents (fun d ↦ (Equiv.ulift.trans (equivShrink (X.obj d)).symm).toIso) (by
+    intro d e f
+    ext x
+    exact (Equiv.symm_apply_apply (equivShrink (X.obj e)) _))
 
 private theorem small_of_fixed_objects {C : Type u} {D : Type v}
     [EnrichedCategory SSet.{u} C] [EnrichedCategory SSet.{u} D]
