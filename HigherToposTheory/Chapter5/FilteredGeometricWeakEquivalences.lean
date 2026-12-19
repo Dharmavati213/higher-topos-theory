@@ -111,4 +111,29 @@ theorem simplicialGeometricWeakEquivalences_colimMap_of_filtered [IsFiltered J] 
   exact IsIso.of_isIso_comp_right _
     (toKanHomotopyCategory.map (colimMap (Functor.whiskerLeft G filteredColimitKanReplacementUnit)))
 
+/-- The filtered colimit comparison is inverted by Kan localization for any actual
+colimit cocones and any map satisfying their leg equations. -/
+theorem isIso_toKanHomotopyCategory_map_of_filtered_isColimit [IsFiltered J] (τ : F ⟶ G)
+    {s : Cocone F} {t : Cocone G} (hs : IsColimit s) (ht : IsColimit t) (g : s.pt ⟶ t.pt)
+    (hg : ∀ j, s.ι.app j ≫ g = τ.app j ≫ t.ι.app j)
+    (hτ : ∀ j, IsIso (toKanHomotopyCategory.map (τ.app j))) :
+    IsIso (toKanHomotopyCategory.map g) := by
+  let eS := (colimit.isColimit F).coconePointUniqueUpToIso hs
+  let eT := (colimit.isColimit G).coconePointUniqueUpToIso ht
+  have he : eS.hom ≫ g = colimMap τ ≫ eT.hom := by
+    apply colimit.hom_ext
+    intro j
+    have hS : colimit.ι F j ≫ eS.hom = s.ι.app j :=
+      (colimit.isColimit F).comp_coconePointUniqueUpToIso_hom hs j
+    have hT : colimit.ι G j ≫ eT.hom = t.ι.app j :=
+      (colimit.isColimit G).comp_coconePointUniqueUpToIso_hom ht j
+    rw [← Category.assoc, hS, hg, ι_colimMap_assoc, hT]
+  let := isIso_toKanHomotopyCategory_map_of_simplicialGeometricWeakEquivalences _
+    (simplicialGeometricWeakEquivalences_colimMap_of_filtered τ
+      (fun j ↦ simplicialGeometricWeakEquivalences_of_isIso_toKanHomotopyCategory_map _ (hτ j)))
+  have : IsIso (toKanHomotopyCategory.map eS.hom ≫ toKanHomotopyCategory.map g) := by
+    rw [← Functor.map_comp, he, Functor.map_comp]
+    infer_instance
+  exact IsIso.of_isIso_comp_left (toKanHomotopyCategory.map eS.hom) _
+
 end HigherToposTheory

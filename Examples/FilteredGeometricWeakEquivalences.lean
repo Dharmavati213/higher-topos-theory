@@ -40,6 +40,15 @@ private theorem horn_not_iso : ¬ IsIso innerHorn.ι := by
   rw [show s.val = stdSimplex.objEquiv.symm (𝟙 ⦋2⦌) from hs] at hm
   exact objEquiv_symm_notMem_horn_of_isIso 1 (𝟙 ⦋2⦌) hm
 
+private theorem comparison_isGeometric (j : Fin 2) :
+    simplicialGeometricWeakEquivalences (comparison.app j) := by
+  fin_cases j
+  · apply (simplicialGeometricWeakEquivalences_iff_isIso_toKanHomotopyCategory_map _).2
+    change IsIso (toKanHomotopyCategory.map (𝟙 (Δ[1] : SSet.{0})))
+    infer_instance
+  · exact simplicialGeometricWeakEquivalences_of_anodyneExtensions
+      (anodyneExtensions.horn_ι (n := 2) 1)
+
 -- The interval collapses to a horn vertex along the first diagram's transition.
 -- At the final stage the comparison is the inner horn inclusion into the triangle.
 example :
@@ -47,14 +56,18 @@ example :
     ¬ IsIso (comparison.app 1) ∧
     simplicialGeometricWeakEquivalences (colimMap comparison) ∧
     ∀ j, colimit.ι source j ≫ colimMap comparison = comparison.app j ≫ colimit.ι target j := by
-  refine ⟨collapse_not_mono, horn_not_iso, ?_, ι_colimMap comparison⟩
-  apply simplicialGeometricWeakEquivalences_colimMap_of_filtered
-  intro j
-  fin_cases j
-  · apply (simplicialGeometricWeakEquivalences_iff_isIso_toKanHomotopyCategory_map _).2
-    change IsIso (toKanHomotopyCategory.map (𝟙 (Δ[1] : SSet.{0})))
-    infer_instance
-  · exact simplicialGeometricWeakEquivalences_of_anodyneExtensions
-      (anodyneExtensions.horn_ι (n := 2) 1)
+  exact ⟨collapse_not_mono, horn_not_iso,
+    simplicialGeometricWeakEquivalences_colimMap_of_filtered comparison comparison_isGeometric,
+    ι_colimMap comparison⟩
+
+-- The final stages are colimit vertices. Use their original horn inclusion
+-- and diagram-transition legs to compute the same comparison in Kan localization.
+example : IsIso (toKanHomotopyCategory.map innerHorn.ι) := by
+  let last := Fin.isTerminalLast 1
+  apply isIso_toKanHomotopyCategory_map_of_filtered_isColimit comparison
+    (colimitOfDiagramTerminal last source) (colimitOfDiagramTerminal last target) innerHorn.ι
+  · exact fun j ↦ comparison.naturality (last.from j)
+  · exact fun j ↦ isIso_toKanHomotopyCategory_map_of_simplicialGeometricWeakEquivalences _
+      (comparison_isGeometric j)
 
 end FilteredGeometricWeakEquivalencesExamples
