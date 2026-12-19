@@ -335,6 +335,7 @@ public import HigherToposTheory.Chapter2.CartesianFiberwiseEquivalence
 public import HigherToposTheory.Chapter4.CartesianPrismExtension
 public import HigherToposTheory.Chapter3.CartesianInverseTargetEdge
 public import HigherToposTheory.Chapter5.Filtered
+public import HigherToposTheory.Chapter5.FilteredTopologicalCategories
 public import HigherToposTheory.Chapter5.RightExact
 public import HigherToposTheory.Chapter5.RightExactColimits
 public import HigherToposTheory.Chapter5.RightExactUniverse
@@ -399,7 +400,6 @@ public import HigherToposTheory.Chapter4.RightMappingComparisonConsequences
 public import HigherToposTheory.Chapter4.HFinalVertexSubcategory
 public import HigherToposTheory.Chapter4.CofinalUndercategoryEquivalence
 public import HigherToposTheory.Chapter5.FilteredHFinal
-public import HigherToposTheory.Chapter5.FilteredTopologicalCategories
 public import HigherToposTheory.Chapter5.ConeCylinderComparison
 public import HigherToposTheory.Chapter4.InfinityColimitComparison
 public import HigherToposTheory.Chapter5.RightExactHInitial
