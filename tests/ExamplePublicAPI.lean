@@ -75,6 +75,12 @@ example : List Lean.Name := [
   ``HigherToposTheory.isKappaFiltered_of_isFinal,
   ``HigherToposTheory.isKappaFiltered_of_isHFinal]
 
+-- FilteredPosetTestConverse
+example : List Lean.Name := [
+  ``HigherToposTheory.isKappaFiltered_iff_poset_cone_extension,
+  ``HigherToposTheory.IsKappaFiltered.extend_posetNerve,
+  ``HigherToposTheory.isKappaFiltered_of_poset_cone_extension]
+
 -- HFinalContractibility
 example : List Lean.Name := [
   ``simplicialGeometricWeakEquivalences_realizedHom_toPoint_iff,
