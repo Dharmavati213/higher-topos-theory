@@ -14,22 +14,21 @@ public import HigherToposTheory.Chapter1.WeakContractibility
 public import HigherToposTheory.Chapter2.OneSidedFibrationDuality
 public import HigherToposTheory.Chapter2.RelativeUndercategoryLifting
 public import Mathlib.AlgebraicTopology.SimplicialSet.AnodyneExtensions.Basic
+import HigherToposTheory.Chapter1.GeometricKanComparison
 import HigherToposTheory.Chapter1.RealizedLiftingTests
 import HigherToposTheory.Chapter1.SimplicialJoinMonomorphisms
 import HigherToposTheory.Chapter4.CofinalComposition
 import HigherToposTheory.Chapter4.Idempotents
 import LeanFormalizations.Quasicategories.JoinHornAnodyneExtensions
+import LeanFormalizations.Quasicategories.KanQuillenCriterion
 
 /-!
-# Right anodyne maps from joins with an anodyne factor
+# Right anodyne join comparisons
 
 HTT Lemmas 4.2.3.5 and 4.2.3.6 (April 9, 2017, printed p. 251,
 [PDF p. 269](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=269)) concern joins
-`A ⋆ B` along inclusions `A₀ ⊆ A` and `B₀ ⊆ B`. This module proves them with one
-hypothesis replaced. Where HTT asks for a weak homotopy equivalence `B₀ ⊆ B`, or a weakly
-contractible `B`, we assume a Kan anodyne extension (Mathlib `SSet.anodyneExtensions`).
-Lifting the replacement needs the fact that a monomorphism which is a weak homotopy equivalence
-is Kan anodyne. That fact is not formalized; it is tracked as hub #2053.
+`A ⋆ B` along inclusions `A₀ ⊆ A` and `B₀ ⊆ B`. The geometric hypothesis of Lemma 4.2.3.5
+is handled by the Kan–Quillen criterion from the pinned shared library.
 
 * `fibration_simplicialUndercategoryRelativeComparison_of_isRightFibration`: over a right
   fibration, the Book relative undercategory comparison along a monomorphism lifts against every
@@ -38,6 +37,8 @@ is Kan anodyne. That fact is not formalized; it is tracked as hub #2053.
 * `isRightAnodyne_of_isPushout_join_anodyne`: Lemma 4.2.3.5 for an anodyne `g`. An anodyne
   map lifts against the Kan fibrations of the previous item. This replaces the weak saturation
   argument of HTT's proof by the same correspondence.
+* `isRightAnodyne_of_isPushout_join_weakEquivalence`: full Lemma 4.2.3.5. The Book's geometric
+  comparison shows that Kan replacement inverts `g`, and the shared criterion makes `g` anodyne.
 * `isRightAnodyne_simplicialJoin_map_point`: the case `B = Δ⁰` of Lemma 4.2.3.6. The cone points
   of `A₀ ⋆ Δ⁰` and `A ⋆ Δ⁰` are right anodyne, so Corollary 4.1.2.2 applies. HTT instead
   identifies the boundary case with a horn.
@@ -97,6 +98,22 @@ theorem isRightAnodyne_of_isPushout_join_anodyne {A₀ A B₀ B Q : SSet.{u}}
   (hasLiftingProperty_join_iff_relativeUndercategory g f q po hs ht).2 fun p ↦
     hg _ ((fibration_iff _).1
       (fibration_simplicialUndercategoryRelativeComparison_of_isRightFibration f p q hq))
+
+/-- HTT Lemma 4.2.3.5 (Joyal). For monomorphisms `f : A₀ ⟶ A` and `g : B₀ ⟶ B`, if `g`
+realizes to a weak homotopy equivalence, the induced map
+`(A ⋆ B₀) ⊔_{A₀ ⋆ B₀} (A₀ ⋆ B) ⟶ A ⋆ B` is right anodyne. -/
+theorem isRightAnodyne_of_isPushout_join_weakEquivalence {A₀ A B₀ B Q : SSet.{u}}
+    (f : A₀ ⟶ A) [Mono f] (g : B₀ ⟶ B) [Mono g] (hg : simplicialGeometricWeakEquivalences g)
+    {s : simplicialJoin A B₀ ⟶ Q} {t : simplicialJoin A₀ B ⟶ Q}
+    (po : IsPushout (simplicialJoinBifunctor.map (f ×ₘ 𝟙 B₀))
+      (simplicialJoinBifunctor.map (𝟙 A₀ ×ₘ g)) s t)
+    {v : Q ⟶ simplicialJoin A B}
+    (hs : s ≫ v = simplicialJoinBifunctor.map (𝟙 A ×ₘ g))
+    (ht : t ≫ v = simplicialJoinBifunctor.map (f ×ₘ 𝟙 B)) :
+    IsRightAnodyne v :=
+  isRightAnodyne_of_isPushout_join_anodyne f g
+    (LeanFormalizations.Quasicategories.anodyneExtensions_of_mono_of_isIso_toKanHomotopyCategory_map
+      g (isIso_toKanHomotopyCategory_map_of_simplicialGeometricWeakEquivalences g hg)) po hs ht
 
 /-- The case `B = Δ⁰` of HTT Lemma 4.2.3.6: for every monomorphism `f : A₀ ⟶ A`, the map
 `A₀ ⋆ Δ⁰ ⟶ A ⋆ Δ⁰` is right anodyne. -/
