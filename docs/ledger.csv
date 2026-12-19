@@ -650,7 +650,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 5.2.5.1,Proposition,5.2.5,372,354,planned,,
 5.2.5.2,Lemma,5.2.5,372,354,planned,,
 5.2.5.3,Lemma,5.2.5,373,355,planned,,
-5.2.5.4,Lemma,5.2.5,374,356,planned,,
+5.2.5.4,Lemma,5.2.5,374,356,proved,HigherToposTheory.ParametrizedFatOvercategory.isCartesianFibration_map | HigherToposTheory.ParametrizedFatOvercategory.homEquiv | HigherToposTheory.ParametrizedFatOvercategory.homEquiv_inl | HigherToposTheory.ParametrizedFatOvercategory.homEquiv_map | HigherToposTheory.ParametrizedFatOvercategory.homEquiv_precomp,"For arbitrary K and S the cylinder against a probe Z over S uses the canonical identification of the pairs over S with K times Z. The representing pullback enforces both endpoints and the whole path over S. The free projection detects Cartesian edges by the marked lifting characterization."
 5.2.5.5,Lemma,5.2.5,375,357,planned,,
 5.2.6.1,Definition,5.2.6,378,360,planned,,
 5.2.6.2,Proposition,5.2.6,378,360,planned,,
