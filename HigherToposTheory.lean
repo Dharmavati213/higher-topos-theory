@@ -251,6 +251,7 @@ public import HigherToposTheory.Chapter3.RelativeNerveFiberEquivalence
 public import HigherToposTheory.Chapter3.RelativeNerveIndexRestriction
 public import HigherToposTheory.Chapter3.CoherentUnstraighteningPullback
 public import HigherToposTheory.Chapter3.PointedSpacesClassifier
+public import HigherToposTheory.Chapter3.PointedSpacesComparisonIso
 public import HigherToposTheory.Chapter3.MarkedCartesianRecognition
 public import HigherToposTheory.Chapter3.CountableKanGenerators
 public import HigherToposTheory.Chapter3.MarkedMappingOverPoint
