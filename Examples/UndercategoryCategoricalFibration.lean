@@ -5,11 +5,12 @@ import HigherToposTheory.Chapter4.RelativeColimitBaseChange
 import LeanFormalizations.Quasicategories.CategoricalAnodyneRestriction
 
 /-!
-Three inputs to HTT Lemma 5.4.5.3. The projection of an undercategory in a quasicategory is a
-left fibration, so cones under a cone project by a categorical fibration, which in particular
-lifts coherent isomorphisms. The projection from a quasicategory to the point passes the Book
-test. A product projection `Q ⨯ S ⟶ S` onto an arbitrary simplicial set `S` is a categorical
-fibration whose target need not be a quasicategory.
+Three applications of HTT Lemma 5.4.5.3. The projection of an undercategory in a quasicategory
+is a left fibration. So cones under a diagram `g` in `C_{p/}` map to cones under its image in `C`
+by a categorical fibration, which in particular lifts coherent isomorphisms. The projection
+from a quasicategory to the point passes the Book test. A product projection `Q ⨯ S ⟶ S` onto
+an arbitrary simplicial set `S` is a categorical fibration whose target need not be a
+quasicategory.
 -/
 
 open CategoryTheory Limits MorphismProperty SSet HigherToposTheory
@@ -18,7 +19,8 @@ universe u
 
 namespace UndercategoryCategoricalFibrationExamples
 
--- Cones under a cone `g` in `C_{p/}` map to cones in `C` by a categorical fibration.
+-- Cones under a diagram `g` in `C_{p/}` map to cones under its image in `C` by a categorical
+-- fibration.
 example {K L C : SSet.{u}} [C.Quasicategory] (p : K ⟶ C) (g : L ⟶ simplicialUndercategory p) :
     quasicategoryIsofibrations
       (simplicialUndercategoryPostcomp g (simplicialUndercategoryProjection p)) :=
