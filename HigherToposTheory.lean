@@ -17,6 +17,7 @@ public import HigherToposTheory.Chapter1.TopologicalMorphismEquivalences
 public import HigherToposTheory.Chapter2.TopologicalHomotopyFiberProducts
 public import HigherToposTheory.Chapter1.KanComplexes
 public import HigherToposTheory.Chapter1.SingularKanComplex
+public import HigherToposTheory.Chapter7.RelativeSingularPresheaf
 public import HigherToposTheory.Chapter1.NerveHornFillers
 public import HigherToposTheory.Chapter1.NerveOuterHorns
 public import HigherToposTheory.Chapter1.UniqueHornComparison
