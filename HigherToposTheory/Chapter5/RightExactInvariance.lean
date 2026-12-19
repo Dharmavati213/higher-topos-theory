@@ -1,11 +1,13 @@
 module
 
+public import HigherToposTheory.Chapter1.GeometricEnrichedComparison
 public import HigherToposTheory.Chapter5.RightExact
 public import LeanFormalizations.Quasicategories.CategoricalEquivalences
 public import LeanFormalizations.Quasicategories.CategoricalInverses
 public import LeanFormalizations.Quasicategories.Isofibrations
 import HigherToposTheory.Chapter2.Bifibrations
 import HigherToposTheory.Chapter2.PullbackCategoricalEquivalence
+import HigherToposTheory.Chapter4.CategoricalEquivalenceConverse
 import LeanFormalizations.InfinityCosmos.QuasicategoryPullbacks
 import LeanFormalizations.Quasicategories.CoherentCylinder
 import LeanFormalizations.Quasicategories.CoherentSourceLeftAnodyne
@@ -20,9 +22,9 @@ HTT Proposition 5.3.2.4 (April 9, 2017, printed pp. 389–390,
 [PDF pp. 407–408](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=407)).
 Assertion (1) is `IsKappaRightExact.comp` in `HigherToposTheory.Chapter5.RightExact`.
 
-The printed proof derives (2) and (3) from one statement: precomposing with a
-categorical equivalence `F : A ⟶ B` neither creates nor destroys `κ`-right exactness of
-`G : B ⟶ C` (`isKappaRightExact_comp_iff_of_categoricalEquivalence`). For a right fibration
+The printed proof derives (2) and (3) from the fact that precomposition with a
+categorical equivalence `F : A ⟶ B` preserves and reflects `κ`-right exactness of
+`G : B ⟶ C` (`isKappaRightExact_comp_iff_of_isCategoricalEquivalence`). For a right fibration
 `C' ⟶ C`, the comparison `A ×_C C' ⟶ B ×_C C'` is a categorical equivalence, and
 `κ`-filteredness is invariant under categorical equivalences of quasicategories.
 The printed argument gets the comparison from Proposition 3.3.1.3. Here a right fibration
@@ -30,7 +32,8 @@ is an isofibration (`quasicategoryIsofibrations_of_isRightFibration`), and the c
 of pullbacks along isofibrations (`HigherToposTheory.Chapter2.PullbackCategoricalEquivalence`)
 applies.
 
-Assertion (2) follows by taking `G` to be the identity. Assertion (3) applies the
+Assertion (2) follows by taking `G` to be the identity
+(`isKappaRightExact_of_isCategoricalEquivalence`). Assertion (3) applies the
 general statement twice to a homotopy `A × J ⟶ B` between the two functors, where `J`
 is the nerve of the free-living isomorphism, a contractible Kan complex. Both end
 inclusions `A ⟶ A × J` are categorical equivalences
@@ -38,15 +41,14 @@ inclusions `A ⟶ A × J` are categorical equivalences
 
 ## Which equivalences
 
-Categorical equivalences here are the shared restriction test `SSet.categoricalEquivalences`.
-Every such map is a categorical equivalence in the sense of HTT Definition 1.1.5.14
-(`SimplicialMap.IsCategoricalEquivalence.of_categoricalEquivalences`); the converse is open
-(see the ledger row for 2.2.5.8). So (2) is proved here for the shared test only. HTT calls
-two functors homotopic when they are equivalent as objects of `Fun(A, B)` (paragraph before
-Proposition 2.2.5.7). This is equality of `SSet.functionSpaceIsoClass`, the isomorphism
-class of a vertex in Mathlib's homotopy category of `Fun(A, B)`. That homotopy category is
-the one of Definition 1.1.5.14 by `HigherToposTheory.coherentRealizationComponentsIso`.
-(3) is proved in this form without any comparison of equivalences.
+Proposition 2.2.5.8 identifies the categorical equivalences of Definition 1.1.5.14
+with the shared restriction test `SSet.categoricalEquivalences`
+(`SimplicialMap.isCategoricalEquivalence_iff_categoricalEquivalences`).
+HTT calls two functors homotopic when they are equivalent as objects of `Fun(A, B)`
+(paragraph before Proposition 2.2.5.7). This is equality of `SSet.functionSpaceIsoClass`,
+the isomorphism class of a vertex in Mathlib's homotopy category of the Cartesian internal
+hom `functorSimplicialSet A B`. The natural comparison `coherentRealizationComponentsIso`
+identifies this homotopy category with the one in the Book and preserves the vertices.
 -/
 
 public section
@@ -119,16 +121,28 @@ theorem isKappaRightExact_comp_iff_of_categoricalEquivalence {A B C : SSet.{u}}
       (pullback.lift_fst _ _ _) (by simp [m])
   exact isKappaFiltered_iff_of_categoricalEquivalence hm
 
-/-- HTT Proposition 5.3.2.4(2) for the shared categorical-equivalence test: a map of
-∞-categories in `SSet.categoricalEquivalences` is `κ`-right exact. The printed statement
-for equivalences in the sense of Definition 1.1.5.14 also needs the converse of
-Proposition 2.2.5.8. -/
+/-- HTT Proposition 5.3.2.4(2) for the shared categorical-equivalence test. -/
 theorem isKappaRightExact_of_categoricalEquivalence {A B : SSet.{u}}
     [A.Quasicategory] [B.Quasicategory] {κ : Cardinal.{v}} (hκ : κ.IsRegular) {F : A ⟶ B}
     (hF : SSet.categoricalEquivalences F) : IsKappaRightExact F κ := by
   rw [← Category.comp_id F]
   exact (isKappaRightExact_comp_iff_of_categoricalEquivalence hF (𝟙 B)).2
     (isKappaRightExact_of_isIso hκ (𝟙 B))
+
+/-- Precomposition with a categorical equivalence in the sense of HTT Definition 1.1.5.14
+preserves and reflects `κ`-right exactness, as used in the proof of Proposition 5.3.2.4. -/
+theorem isKappaRightExact_comp_iff_of_isCategoricalEquivalence {A B C : SSet.{u}}
+    [A.Quasicategory] [B.Quasicategory] {κ : Cardinal.{v}} {F : A ⟶ B}
+    (hF : SimplicialMap.IsCategoricalEquivalence F) (G : B ⟶ C) :
+    IsKappaRightExact (F ≫ G) κ ↔ IsKappaRightExact G κ :=
+  isKappaRightExact_comp_iff_of_categoricalEquivalence hF.categoricalEquivalences G
+
+/-- HTT Proposition 5.3.2.4(2). A categorical equivalence of ∞-categories in the sense
+of Definition 1.1.5.14 is `κ`-right exact for every regular `κ`. -/
+theorem isKappaRightExact_of_isCategoricalEquivalence {A B : SSet.{u}}
+    [A.Quasicategory] [B.Quasicategory] {κ : Cardinal.{v}} (hκ : κ.IsRegular) {F : A ⟶ B}
+    (hF : SimplicialMap.IsCategoricalEquivalence F) : IsKappaRightExact F κ :=
+  isKappaRightExact_of_categoricalEquivalence hκ hF.categoricalEquivalences
 
 /-- A product of ∞-categories is an ∞-category. -/
 private theorem quasicategory_tensor (S T : SSet.{u}) [S.Quasicategory] [T.Quasicategory] :
