@@ -516,7 +516,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 4.3.2.10,Lemma,4.3.2,296,278,planned,,
 4.3.2.11,Lemma,4.3.2,296,278,planned,,
 4.3.2.12,Lemma,4.3.2,297,279,planned,,
-4.3.2.13,Lemma,4.3.2,300,282,planned,,
+4.3.2.13,Lemma,4.3.2,300,282,proved,HigherToposTheory.PointwiseKanExtension.exists_pointwiseRelativeLeftKanExtension_iff | HigherToposTheory.PointwiseKanExtension.IsPointwiseRelativeLeftKanExtension | HigherToposTheory.PointwiseKanExtension.HasRelativeCommaColimits,For the full subcategory selected by an object property and a categorical fibration over a quasicategory the theorem proves both directions using the actual comma simplicial sets and strict commutative triangles. The proof assembles the actual suffix stages by Zorn and proves the included comma condition using the identity point.
 4.3.2.14,Corollary,4.3.2,301,283,planned,,
 4.3.2.15,Proposition,4.3.2,302,284,planned,,
 4.3.2.16,Corollary,4.3.2,302,284,planned,,
