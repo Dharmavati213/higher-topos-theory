@@ -631,7 +631,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 5.2.2.7,Definition,5.2.2,360,342,planned,,
 5.2.2.8,Proposition,5.2.2,361,343,planned,,
 5.2.2.9,Proposition,5.2.2,362,344,planned,,
-5.2.2.10,Lemma,5.2.2,362,344,planned,,
+5.2.2.10,Lemma,5.2.2,362,344,proved,HigherToposTheory.isPCartesianEdge_iff_isIso_cartesianCorrespondencePostcompose,The strict interval fiber criterion agrees with composition by the given edge in the geometric enrichment.
 5.2.2.11,Lemma,5.2.2,362,344,planned,,
 5.2.2.12,Proposition,5.2.2,363,345,planned,,
 5.2.3.1,Lemma,5.2.3,363,345,planned,,
