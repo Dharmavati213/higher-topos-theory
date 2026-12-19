@@ -46,6 +46,13 @@ theorem actualPointOvercategoryIdentity_projection {S : SSet.{u}} (y : S _⦋0�
     (simplicialOvercategoryIsoShared_projection (pointMap y)).symm
   rw [actualPointOvercategoryIdentity, Category.assoc, h, pointOvercategoryIdentity_comp_projection]
 
+/-- The Book identity corresponds to the identity of the shared point overcategory. -/
+theorem actualPointOvercategoryIdentity_shared {S : SSet.{u}} (y : S _⦋0⦌) :
+    actualPointOvercategoryIdentity y ≫
+        (simplicialOvercategoryIsoShared (SSet.const y : Δ[0] ⟶ S)).hom =
+      SSet.const (pointOvercategoryIdentity y) := by
+  rw [actualPointOvercategoryIdentity, Category.assoc, Iso.inv_hom_id, Category.comp_id]
+
 set_option backward.isDefEq.respectTransparency false in
 private theorem exists_pointYoneda_map {S : SSet.{u}} [S.Quasicategory] (R : Over S)
     (hR : rightFibrations R.hom) (y : S _⦋0⦌) (d : Over.mk (pointMap y) ⟶ R) :

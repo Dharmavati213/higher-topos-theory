@@ -174,7 +174,7 @@ abbrev pointedMappingTargetFiber (X Y : KanCat.{u}) :=
     (SSet.const (X := Δ[0]) (spaces.ofKan X))
 
 /-- The actual fibre map of the point-overcategory Yoneda comparison. -/
-def pointedMappingYonedaFiberMap (X Y : KanCat.{u}) :
+@[expose] def pointedMappingYonedaFiberMap (X Y : KanCat.{u}) :
     rightMappingSpace (spaces.ofKan X) (spaces.ofKan Y) ⟶ pointedMappingTargetFiber X Y :=
   vertexFiberMap _ _ (pointedMappingYoneda (spaces.ofKan Y)).left
     (pointedMappingYoneda (spaces.ofKan Y)).w (SSet.const (spaces.ofKan X))
@@ -196,6 +196,14 @@ def pointedMappingFiberRestrict (X Y : KanCat.{u}) :
       (ihom ((SSet.uliftFunctor.{u + 1, u}).obj X.obj)).obj (pointedSpaceFiber (spaces.ofKan Y)) :=
   (targetFiberIso X Y).hom ≫ (pre (liftedSpaceToPointedFiber X)).app (pointedFiber Y)
 
+/-- The restriction uses the actual fibre isomorphism and precomposition. -/
+theorem pointedMappingFiberRestrict_eq (X Y : KanCat.{u}) :
+    pointedMappingFiberRestrict X Y =
+      (mappingRightFibrationFiberIso pointedSpacesProjection (pointedSpaceFiber (spaces.ofKan Y))
+        (SSet.const (spaces.ofKan X))).hom ≫
+      (pre (liftedSpaceToPointedFiber X)).app (pointedSpaceFiber (spaces.ofKan Y)) := by
+  rw [pointedMappingFiberRestrict]
+
 /-- The same simplicial set receives the lifted enriched Hom by evaluation
 and the comparison of the target Kan complex with its pointed fibre. -/
 def pointedMappingFiberPostcompose (X Y : KanCat.{u}) :
@@ -203,6 +211,16 @@ def pointedMappingFiberPostcompose (X Y : KanCat.{u}) :
       (ihom ((SSet.uliftFunctor.{u + 1, u}).obj X.obj)).obj (pointedSpaceFiber (spaces.ofKan Y)) :=
   simplicialULiftExpComparison.{u, u + 1} X.obj Y.obj ≫
     (ihom (liftedSpace X)).map (liftedSpaceToPointedFiber Y)
+
+/-- Before currying, the lifted internal hom acts by the lifted evaluation
+map followed by the comparison to the actual target pointed fibre. -/
+theorem pointedMappingFiberPostcompose_uncurry (X Y : KanCat.{u}) :
+    uncurry (pointedMappingFiberPostcompose X Y) =
+      Functor.LaxMonoidal.μ (SSet.uliftFunctor.{u + 1, u}) X.obj ((ihom X.obj).obj Y.obj) ≫
+        (SSet.uliftFunctor.{u + 1, u}).map ((ihom.ev X.obj).app Y.obj) ≫
+          liftedSpaceToPointedFiber Y := by
+  rw [pointedMappingFiberPostcompose, uncurry_natural_right, simplicialULiftExpComparison,
+    uncurry_curry, Category.assoc]
 
 /-- The leg from the actual strict target fibre has a simplicial homotopy inverse. -/
 theorem pointedMappingFiberRestrict_inverse (X Y : KanCat.{u}) :
