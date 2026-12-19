@@ -7,6 +7,7 @@ public import LeanFormalizations.Quasicategories.CovariantMappingSimplexInitialC
 public import LeanFormalizations.Quasicategories.CovariantMappingSimplexMarkedEdgeCoordinates
 
 import HigherToposTheory.Chapter4.NecklaceHomCategory
+import HigherToposTheory.Chapter3.CoherentRealizationCobaseChange
 import all HigherToposTheory.Chapter5.CoherentCollageCylinder
 import all LeanFormalizations.Quasicategories.SimplicialEnrichedCollage
 import LeanFormalizations.Quasicategories.CovariantMappingSimplexCategoricalEquivalence
@@ -21,9 +22,10 @@ the full initial edge. The first-coface approximation transports the original
 realized precomposition map to the whole initial cylinder. The corrected
 enriched pushout replaces that cylinder by the identity collage, where the
 induced precomposition is the identity on the mixed Hom into the target
-block. The general result is conditional on full faithfulness of the lower
-leg of this pushout, which is the instance of left properness used in the
-source. The condition holds here for an invertible walking-arrow transition.
+block. Cobase change along the realized inclusion gives full faithfulness
+of the lower leg after making the first transition monic. A pointwise
+categorical equivalence of diagrams transfers the conclusion to the original
+edge and target vertex.
 -/
 
 public section
@@ -831,6 +833,23 @@ private theorem markedInitialEdge_weakEquivalence_of_monoCase
     (fun i ↦ categoricalEquivalence_of_rlp_monomorphisms (hLift i)) x' y').1
       (markedInitialEdge_weakEquivalence_of_replacement_fullyFaithful B (hMonoCase B hMono) x' y')
   rwa [hx, hy] at h
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The original first marked edge of an arbitrary covariant mapping simplex
+induces a geometric weak equivalence by precomposition into any vertex
+outside the initial fiber. This is the covariant form of HTT Lemma 3.2.2.9. -/
+theorem markedInitialEdge_weakEquivalence
+    (A : Fin (n + 2) ⥤ SSet.{u})
+    (x : (A.obj 0) _⦋0⦌) (y : (covariantMappingSimplex A) _⦋0⦌)
+    (hy : stdSimplex.obj₀Equiv ((covariantMappingSimplexProjection A).app (op ⦋0⦌) y) ≠ 0) :
+    simplicialGeometricWeakEquivalences (edgePrecomp (markedInitialEdge A x) y) := by
+  refine markedInitialEdge_weakEquivalence_of_monoCase A (fun B hB ↦ ?_) x y hy
+  let _ := hB
+  obtain ⟨hMono, hEq, hSquare⟩ := initialCylinderReplacement_square B
+  let _ := hMono
+  exact ((SimplicialFunctor.isGeometricEquivalence_iff _).1
+    (CoherentRealizationCobaseChange.isGeometricEquivalence_of_realizedMonoCobaseChange
+      (covariantMappingSimplexInitialCylinderMap B) IsPushout.of_id_snd hSquare.flip hEq)).1
 
 set_option backward.isDefEq.respectTransparency false in
 /-- For a diagram on the walking arrow, the tail attachment is the first transition
