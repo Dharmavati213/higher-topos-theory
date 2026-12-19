@@ -8,7 +8,7 @@ import LeanFormalizations.Quasicategories.CocartesianBaseChange
 import LeanFormalizations.Quasicategories.CocartesianInverseEdges
 
 open CategoryTheory Limits MonoidalCategory SSet
-open CartesianMonoidalCategory (snd)
+open CartesianMonoidalCategory (fst snd tensorProductIsBinaryProduct)
 open HigherToposTheory
 open scoped Simplicial
 
@@ -57,6 +57,8 @@ private def cylinder : correspondence.Cylinder correspondence.sourceInclusion co
 identity of the walking arrow and its actual endpoint fibers. -/
 example : IsQuasicategoryLeftAdjoint (𝟙 Point) (𝟙 Point) := by
   unfold IsQuasicategoryLeftAdjoint
+  let hPoint : Point.Quasicategory :=
+    (quasicategory_iff_of_isTerminal (𝟙 Point) stdSimplex.isTerminalObj₀).2 ⟨innerFibrations.of_isIso _⟩
   have hLeft : correspondence.IsAssociatedLeft (𝟙 Point) :=
     ⟨by simpa only [Category.id_comp] using cylinder, fun _ ↦
       isCartesianEdge_of_isIso (SSet.opFunctor.map (𝟙 Interval)) _⟩
@@ -65,56 +67,40 @@ example : IsQuasicategoryLeftAdjoint (𝟙 Point) (𝟙 Point) := by
     infer_instance
   let : InnerFibration correspondence.projection := (isCartesianFibration_of_isIso (𝟙 Interval)).innerFibration
   refine ⟨{ toIntervalCorrespondence := correspondence
+            sourceQuasicategory := hPoint
+            targetQuasicategory := hPoint
             cartesian := isCartesianFibration_of_isIso (𝟙 Interval)
             cocartesian := correspondence.isCocartesianFibration_of_associatedLeft hLeft }, hLeft, ?_⟩
   exact ⟨by simpa only [Category.id_comp] using cylinder, fun _ ↦ isCartesianEdge_of_isIso (𝟙 Interval) _⟩
 
-private abbrev projection : Interval ⨯ Interval ⟶ Interval := Limits.prod.snd
-
-private def includeEndpoint (i : Fin 2) : Interval ⟶ Interval ⨯ Interval :=
-  Limits.prod.lift (𝟙 Interval) (SSet.const (stdSimplex.obj₀Equiv.symm i))
-
-private def productFiberIso (i : Fin 2) : Interval ≅ correspondenceFiber projection i where
-  hom := pullback.lift (includeEndpoint i) (stdSimplex.isTerminalObj₀.from Interval)
-    (by
-      rw [includeEndpoint, Limits.prod.lift_snd, SSet.comp_const])
-  inv := pullback.fst _ _ ≫ Limits.prod.fst
-  hom_inv_id := by simp [includeEndpoint]
-  inv_hom_id := by
-    apply pullback.hom_ext
-    · rw [Category.assoc, pullback.lift_fst]
-      apply Limits.prod.hom_ext
-      · simp [includeEndpoint]
-      · rw [Category.assoc, includeEndpoint, Limits.prod.lift_snd, SSet.comp_const]
-        rw [Category.id_comp, pullback.condition (f := projection) (g := endpoint i), SSet.comp_const]
-    · exact stdSimplex.isTerminalObj₀.hom_ext _ _
+private abbrev projection : Interval ⊗ Interval ⟶ Interval := snd _ _
 
 private abbrev productCorrespondence : IntervalCorrespondence Interval Interval where
-  total := Interval ⨯ Interval
+  total := Interval ⊗ Interval
   projection := projection
-  source := (productFiberIso 0).hom
-  target := (productFiberIso 1).hom
+  source := (productFiberIso Interval 0).hom
+  target := (productFiberIso Interval 1).hom
   sourceEquivalence := SSet.categoricalEquivalences.of_isIso _
   targetEquivalence := SSet.categoricalEquivalences.of_isIso _
 
 private def productCylinder :
     productCorrespondence.Cylinder productCorrespondence.sourceInclusion
       productCorrespondence.targetInclusion where
-  hom := Limits.prod.lift (CartesianMonoidalCategory.fst _ _) (snd _ _)
-  over := Limits.prod.lift_snd _ _
+  hom := 𝟙 _
+  over := Category.id_comp _
   atSource := by
-    change IntervalCorrespondence.intervalFace Interval 0 ≫ _ = (productFiberIso 0).hom ≫ pullback.fst _ _
-    rw [productFiberIso, pullback.lift_fst]
-    apply Limits.prod.hom_ext <;> simp [includeEndpoint, IntervalCorrespondence.intervalFace]
+    change IntervalCorrespondence.intervalFace Interval 0 ≫ 𝟙 _ =
+      (productFiberIso Interval 0).hom ≫ pullback.fst _ _
+    rw [Category.comp_id, productFiberIso, pullback.lift_fst]
   atTarget := by
-    change IntervalCorrespondence.intervalFace Interval 1 ≫ _ = (productFiberIso 1).hom ≫ pullback.fst _ _
-    rw [productFiberIso, pullback.lift_fst]
-    apply Limits.prod.hom_ext <;> simp [includeEndpoint, IntervalCorrespondence.intervalFace]
+    change IntervalCorrespondence.intervalFace Interval 1 ≫ 𝟙 _ =
+      (productFiberIso Interval 1).hom ≫ pullback.fst _ _
+    rw [Category.comp_id, productFiberIso, pullback.lift_fst]
 
 private theorem productPullback :
-    IsPullback (Limits.prod.fst : Interval ⨯ Interval ⟶ Interval) projection
+    IsPullback (fst Interval Interval) projection
       (terminal.from Interval) (terminal.from Interval) :=
-  IsPullback.of_hasBinaryProduct' _ _
+  IsPullback.of_is_product' (tensorProductIsBinaryProduct _ _) terminalIsTerminal
 
 /-- The walking arrow has its identity adjunction through a product with
 nonterminal endpoint fibers. Each component uses the same forward interval
@@ -131,8 +117,8 @@ example : IsQuasicategoryLeftAdjoint (𝟙 Interval) (𝟙 Interval) := by
         (terminalIsTerminal.isTerminalObj opFunctor)))
   have hProjection := isCartesianFibration_of_isPullback productPullback hCart
   have hComponent (x : Interval _⦋0⦌) :
-      IntervalCorrespondence.intervalEdge x ≫ productCylinder.hom ≫ Limits.prod.fst = SSet.const x := by
-    rw [productCylinder, Limits.prod.lift_fst, IntervalCorrespondence.intervalEdge,
+      IntervalCorrespondence.intervalEdge x ≫ productCylinder.hom ≫ fst Interval Interval = SSet.const x := by
+    rw [productCylinder, Category.id_comp, IntervalCorrespondence.intervalEdge,
       CartesianMonoidalCategory.lift_fst]
   have hLeft : productCorrespondence.IsAssociatedLeft (𝟙 Interval) := by
     have hEdge (x : Interval _⦋0⦌) :
@@ -147,7 +133,7 @@ example : IsQuasicategoryLeftAdjoint (𝟙 Interval) (𝟙 Interval) := by
     unfold IntervalCorrespondence.IsAssociatedLeft
     rw [Category.id_comp]
     exact ⟨productCylinder, hEdge⟩
-  let : IsIso productCorrespondence.source := inferInstanceAs (IsIso (productFiberIso 0).hom)
+  let : IsIso productCorrespondence.source := inferInstanceAs (IsIso (productFiberIso Interval 0).hom)
   let : InnerFibration productCorrespondence.projection := hProjection.innerFibration
   have hRight : productCorrespondence.IsAssociatedRight (𝟙 Interval) := by
     have hEdge (x : Interval _⦋0⦌) :
@@ -159,6 +145,8 @@ example : IsQuasicategoryLeftAdjoint (𝟙 Interval) (𝟙 Interval) := by
     rw [Category.id_comp]
     exact ⟨productCylinder, hEdge⟩
   exact ⟨{ toIntervalCorrespondence := productCorrespondence
+           sourceQuasicategory := inferInstance
+           targetQuasicategory := inferInstance
            cartesian := hProjection
            cocartesian := productCorrespondence.isCocartesianFibration_of_associatedLeft hLeft }, hLeft, hRight⟩
 
