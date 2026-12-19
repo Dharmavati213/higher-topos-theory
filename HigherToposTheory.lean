@@ -480,6 +480,7 @@ public import HigherToposTheory.Chapter3.CartesianInverseTargetEdge
 public import HigherToposTheory.Chapter3.CartesianMappingSimplexComparison
 public import HigherToposTheory.Chapter3.CartesianMappingSimplexApproximation
 public import HigherToposTheory.Chapter3.CartesianMappingSimplexBaseChange
+public import HigherToposTheory.Chapter3.CocartesianSliceExponentials
 public import HigherToposTheory.Chapter3.CartesianMappingSimplexOpposite
 public import HigherToposTheory.Chapter5.SmallFilteredPosets
 public import HigherToposTheory.Chapter5.Filtered
