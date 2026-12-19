@@ -380,6 +380,30 @@ private def hEdgePoint {A : SSet.{u}} (f : I ⟶ A) {a b : A _⦋0⦌}
     𝟙_ H ⟶ hHom a b :=
   hIntervalPoint ≫ hMap f ha hb
 
+/-- The image of a simplicial edge as a point of the H-enriched hom from its actual
+initial endpoint to its actual final endpoint. -/
+def SimplicialMap.homotopyEnrichmentEdge {A : SSet.{u}} (f : (Δ[1] : SSet.{u}) ⟶ A) :
+    𝟙_ H ⟶
+      (vtx A (f.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0)) ⟶[H]
+        vtx A (f.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 1))) :=
+  hEdgePoint f rfl rfl
+
+/-- The image of an edge is the image of the point of the forward interval hom under the
+enriched hom map induced by the edge. The interval hom is terminal, so any given point
+of it gives this computation. -/
+theorem SimplicialMap.homotopyEnrichmentEdge_eq {A : SSet.{u}} (f : (Δ[1] : SSet.{u}) ⟶ A)
+    (point : 𝟙_ H ⟶
+      (vtx (Δ[1] : SSet.{u}) (stdSimplex.obj₀Equiv.symm 0) ⟶[H]
+        vtx (Δ[1] : SSet.{u}) (stdSimplex.obj₀Equiv.symm 1))) :
+    SimplicialMap.homotopyEnrichmentEdge f =
+      point ≫ (L).map (realizedHomMap coherentRealization coherentRealizationObjectsIso f
+        (x := stdSimplex.obj₀Equiv.symm 0) (y := stdSimplex.obj₀Equiv.symm 1) rfl rfl) := by
+  have h : hIntervalPoint = point :=
+    (isTerminalLocalizedObj (L) simplicialGeometricWeakEquivalences
+      (isTerminal_coherentIntervalHom (0 : Fin 2) 1 (by decide))).hom_ext _ _
+  unfold SimplicialMap.homotopyEnrichmentEdge hEdgePoint hMap
+  rw [h]
+
 private theorem hMap_comp {A B C : SSet.{u}} (f : A ⟶ B) (g : B ⟶ C) (h : A ⟶ C)
     (he : f ≫ g = h) {a b : A _⦋0⦌} {x y : B _⦋0⦌} {s t : C _⦋0⦌}
     (hx : f.app (op ⦋0⦌) a = x) (hy : f.app (op ⦋0⦌) b = y)
@@ -920,17 +944,18 @@ def correspondenceSourceVertex (hf : f ≫ p = 𝟙 Δ[1]) :
   yonedaEquiv (pullback.lift (stdSimplex.δ (1 : Fin 2) ≫ f) (𝟙 P)
     (by rw [Category.assoc, hf, Category.comp_id, Category.id_comp]))
 
-private theorem correspondenceSourceVertex_inclusion (hf : f ≫ p = 𝟙 Δ[1]) :
+private theorem correspondenceSourceVertex_inclusion_const (hf : f ≫ p = 𝟙 Δ[1]) :
     SSet.const (X := P) ((correspondenceSourceInclusion p).app
       (op ⦋0⦌) (correspondenceSourceVertex p f hf)) = stdSimplex.δ (1 : Fin 2) ≫ f := by
   apply yonedaEquiv.injective
   rw [SSet.yonedaEquiv_const, correspondenceSourceVertex, ← SSet.yonedaEquiv_comp]
   exact congrArg SSet.yonedaEquiv (pullback.lift_fst _ _ _)
 
-private theorem correspondenceSourceVertex_inclusion_app (hf : f ≫ p = 𝟙 Δ[1]) :
+/-- The source in the strict initial fiber maps to the source of the actual edge. -/
+theorem correspondenceSourceVertex_inclusion (hf : f ≫ p = 𝟙 Δ[1]) :
     (correspondenceSourceInclusion p).app (op ⦋0⦌) (correspondenceSourceVertex p f hf) =
-      f.app (op ⦋0⦌) (intervalVertex 0) := by
-  have h := correspondenceSourceVertex_inclusion p f hf
+      f.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0) := by
+  have h := correspondenceSourceVertex_inclusion_const p f hf
   rw [stdSimplex.δ_one_eq_const, SSet.const_comp] at h
   simpa only [SSet.yonedaEquiv_const] using congrArg SSet.yonedaEquiv h
 
@@ -1067,8 +1092,21 @@ def cartesianCorrespondencePostcompose (hf : f ≫ p = 𝟙 Δ[1])
       vtx (correspondenceSourceFiber p) (correspondenceSourceVertex p f hf)) ⟶
     (vtx M ((correspondenceSourceInclusion p).app (op ⦋0⦌) u) ⟶[H]
       vtx M (f.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 1))) :=
-  hMap (correspondenceSourceInclusion p) rfl (correspondenceSourceVertex_inclusion_app p f hf) ≫
+  hMap (correspondenceSourceInclusion p) rfl (correspondenceSourceVertex_inclusion p f hf) ≫
     postWhisker (hEdgePoint f rfl rfl)
+
+/-- The comparison is the localized hom map of the strict-fiber inclusion followed by
+enriched postcomposition with the image of the actual edge. -/
+theorem cartesianCorrespondencePostcompose_eq (hf : f ≫ p = 𝟙 Δ[1])
+    (u : (correspondenceSourceFiber p) _⦋0⦌) :
+    cartesianCorrespondencePostcompose p f hf u =
+      (L).map (realizedHomMap coherentRealization coherentRealizationObjectsIso
+        (correspondenceSourceInclusion p) (x := u) (y := correspondenceSourceVertex p f hf)
+        rfl (correspondenceSourceVertex_inclusion p f hf)) ≫
+      eHomWhiskerLeft H
+        (ForgetEnrichment.of H (C := hC M) (vtx M ((correspondenceSourceInclusion p).app (op ⦋0⦌) u)))
+        (ForgetEnrichment.homOf H (C := hC M) (SimplicialMap.homotopyEnrichmentEdge f)) :=
+  (rfl)
 
 /-- **HTT Lemma 5.2.2.10.** For an inner fibration over the standard interval, an edge over the
 nondegenerate base edge is Cartesian exactly when composition with its image in the H-enriched
@@ -1084,7 +1122,7 @@ theorem isPCartesianEdge_iff_isIso_cartesianCorrespondencePostcompose [InnerFibr
         HasSimplicialHomotopyInverse (cartesianEdgeFiberSquareTop f (correspondenceTestSource p u)) := by
     have hj := isIso_hMap_correspondenceSourceInclusion p u (correspondenceSourceVertex p f hf)
     have : IsIso (hMap (correspondenceSourceInclusion p) (a := u)
-        (b := correspondenceSourceVertex p f hf) rfl (correspondenceSourceVertex_inclusion_app p f hf)) := by
+        (b := correspondenceSourceVertex p f hf) rfl (correspondenceSourceVertex_inclusion p f hf)) := by
       unfold hMap realizedHomMap homMap at hj ⊢
       rw [Functor.map_comp, isIso_comp_right_iff] at hj ⊢
       exact hj
