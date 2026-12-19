@@ -347,6 +347,7 @@ public import HigherToposTheory.Chapter4.DiagramDecomposition
 public import HigherToposTheory.Chapter4.DiagramDecompositionSimplexLifts
 public import HigherToposTheory.Chapter4.DiagramDecompositionSubcomplexLifts
 public import HigherToposTheory.Chapter4.ConcreteJoin
+public import HigherToposTheory.Chapter4.DiagramDecompositionMixedDegeneracy
 public import HigherToposTheory.Chapter4.DiagramDecompositionExtension
 public import HigherToposTheory.Chapter4.DiagramDecompositionOrdinalJoin
 public import HigherToposTheory.Chapter4.DiagramDecompositionSimplexJoin
