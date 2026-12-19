@@ -343,6 +343,7 @@ public import HigherToposTheory.Chapter5.KappaClosed
 public import HigherToposTheory.Chapter5.FilteredBoundaryHorns
 public import HigherToposTheory.Chapter3.SharpMappingRightFibration
 public import HigherToposTheory.Chapter5.Presheaves
+public import HigherToposTheory.Chapter5.SmallFilteredPosets
 public import HigherToposTheory.Chapter3.MarkedOppositeFamily
 public import HigherToposTheory.Chapter3.CartesianInverseComparisonTriangles
 public import HigherToposTheory.Chapter3.CartesianInversePreservation
