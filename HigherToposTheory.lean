@@ -74,6 +74,7 @@ public import HigherToposTheory.Chapter1.CoherentRealizationHoms
 public import HigherToposTheory.Chapter1.CoherentTriangleHom
 public import HigherToposTheory.Chapter1.MonotoneCoupling
 public import HigherToposTheory.Chapter1.RealizedStandardProducts
+public import HigherToposTheory.Chapter1.RealizedCWComplexes
 public import HigherToposTheory.Chapter1.RealizationProductProbes
 public import HigherToposTheory.Chapter1.RealizedHomotopyExtension
 public import HigherToposTheory.Chapter1.RealizedLiftingTests

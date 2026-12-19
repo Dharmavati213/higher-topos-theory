@@ -323,6 +323,24 @@ example : List Lean.Name := [
   ``HigherToposTheory.isIso_prodComparison_stdSimplex,
   ``HigherToposTheory.realizedStandardProductHomeo_apply]
 
+-- RealizedCWComplexes
+example : List Lean.Name := [
+  ``RealizedSimplex.mem_boundaryPoints,
+  ``RealizedSimplex.range_boundary,
+  ``RealizedSimplex.boundaryArrowIso,
+  ``realizationCW,
+  ``realizationCW_filtration,
+  ``realizationCWCellsEquiv,
+  ``realizationCWCellsEquiv_dim,
+  ``finite_realizationCWCells]
+
+open scoped Simplicial in
+example (n : ℕ) (z : |(Δ[n] : SSet.{0})|) :
+    z ∈ Set.range (toTop.map (SSet.boundary.{0} n).ι) ↔
+      ∃ j, (⦋n⦌.toTopHomeo z).weights j = 0 := by
+  rw [RealizedSimplex.range_boundary]
+  exact RealizedSimplex.mem_boundaryPoints (⦋n⦌.toTopHomeo z)
+
 -- SimplicialGeometricComponents
 example : List Lean.Name := [
   ``HigherToposTheory.realizationComponentEquiv,
