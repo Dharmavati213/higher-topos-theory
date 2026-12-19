@@ -2,6 +2,7 @@ module
 
 import HigherToposTheory.Chapter4.ClassifiedLeftFibrationLimits
 import HigherToposTheory.Chapter4.LimitDiagramNaturality
+import HigherToposTheory.Chapter3.CoherentPointedSpacesClassifier
 import HigherToposTheory.Chapter2.HomotopicMorphisms
 import HigherToposTheory.Chapter4.CofinalKanComplex
 import HigherToposTheory.Chapter4.Idempotents
@@ -193,3 +194,18 @@ example :
       (liftedLimitFunctor interval).map collapseDiagramHom = (limitingApexSpaceFunctor interval).map k := by
   obtain ⟨k, hk⟩ := exists_chosenConeMap collapseDiagramHom
   exact ⟨k, liftedLimitFunctor_map_of_lift collapseDiagramHom k hk⟩
+
+private def boundaryCollapse : (∂Δ[2] : SSet.{1}) ⟶ spaces.{0} :=
+  (SSet.boundary 2).ι ≫ SSet.stdSimplex.σ (0 : Fin 2) ≫ SSet.yonedaEquiv.symm collapseEdge.edge
+
+-- The diagram on the boundary of a triangle uses a genuine collapse edge.
+-- Its comparison uses that simplicial shape as the original base.
+example : coherentPointedLeftUnstraightening boundaryCollapse ≅
+    Over.mk (pullback.snd pointedSpacesProjection boundaryCollapse) :=
+  coherentPointedLeftUnstraighteningIso boundaryCollapse
+
+example : HasSimplicialHomotopyInverse
+    (sectionSpaceRestriction (simplicialLeftConeDiagram.app interval)
+      (coherentPointedLeftUnstraightening twoPointCone).hom (𝟙 _)) :=
+  (isLimitDiagram_iff_coherentClassifiedSectionRestriction twoPointCone _ (Relation.EqvGen.refl _)).1
+    twoPointCone_isLimit
