@@ -69,6 +69,7 @@ public import HigherToposTheory.Chapter1.FullSubcategory
 public import HigherToposTheory.Chapter2.FullSubcategoryBoundarySections
 public import HigherToposTheory.Chapter1.HomotopyGroupoids
 public import HigherToposTheory.Chapter1.FundamentalGroupoidComparison
+public import HigherToposTheory.Chapter1.TrivialModelStructure
 public import HigherToposTheory.Chapter1.WeakHomotopyEquivalences
 public import HigherToposTheory.Chapter1.WeakHomotopySphere
 public import HigherToposTheory.Chapter1.GeometricHomotopyEnrichment
