@@ -207,7 +207,14 @@ def coherentNerveEdgeOfPoint {b c : C} (u : 𝟙_ SSet.{u} ⟶ (b ⟶[SSet.{u}] 
     CoherentNerveEdge b c :=
   (coherentNerveEdgeEquiv b c).symm (SSet.unitHomEquiv _ u)
 
-private theorem coherentNerveEdgeOfPoint_map (F : C ⟶ D) {b c : C}
+theorem coherentNerveEdgeOfPoint_eq {b c : C}
+    (u : 𝟙_ SSet.{u} ⟶ (b ⟶[SSet.{u}] c)) :
+    coherentNerveEdgeOfPoint u =
+      (coherentNerveEdgeEquiv b c).symm (SSet.unitHomEquiv _ u) := by
+  unfold coherentNerveEdgeOfPoint
+  rfl
+
+theorem coherentNerveEdgeOfPoint_map (F : C ⟶ D) {b c : C}
     (u : 𝟙_ SSet.{u} ⟶ (b ⟶[SSet.{u}] c)) :
     (coherentNerveEdgeOfPoint u).map F = coherentNerveEdgeOfPoint (u ≫ F.map b c) := by
   apply (coherentNerveEdgeEquiv (F.obj b) (F.obj c)).injective
@@ -523,9 +530,11 @@ def enrichedHomPostcompose (a : C) {b c : C}
   eHomWhiskerLeft SSet.{u} (ForgetEnrichment.of SSet.{u} a)
     (ForgetEnrichment.homOf SSet.{u} u)
 
-private theorem enrichedHomPostcompose_formula (a : C) {b c : C}
+theorem enrichedHomPostcompose_formula (a : C) {b c : C}
     (u : 𝟙_ SSet.{u} ⟶ (b ⟶[SSet.{u}] c)) :
-    enrichedHomPostcompose a u = (ρ_ (a ⟶[SSet.{u}] b)).inv ≫ _ ◁ u ≫ eComp SSet.{u} a b c := rfl
+    enrichedHomPostcompose a u = (ρ_ (a ⟶[SSet.{u}] b)).inv ≫ _ ◁ u ≫ eComp SSet.{u} a b c := by
+  unfold enrichedHomPostcompose
+  rfl
 
 /-- An enriched functor carries the actual postcomposition maps to one another. -/
 theorem enrichedHomPostcompose_commSq (F : C ⟶ D) (a : C) {b c : C}
