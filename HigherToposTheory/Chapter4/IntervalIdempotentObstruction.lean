@@ -4,6 +4,7 @@ public import HigherToposTheory.Chapter1.InfinityCategoryOfSpaces
 public import HigherToposTheory.Chapter4.Idempotents
 public import HigherToposTheory.Chapter4.NerveHomotopyTheorems
 public import LeanFormalizations.Quasicategories.HomotopyGroupoidCriterion
+public import Mathlib.AlgebraicTopology.SimplicialSet.Homotopy
 public import Mathlib.CategoryTheory.SingleObj
 public import Mathlib.Topology.Order.IntermediateValue
 public import Mathlib.Topology.UnitInterval
@@ -15,8 +16,10 @@ The endpoint-fixing homeomorphisms of the real unit interval form a discrete
 group. The half-interval endomorphism is injective and nonsurjective, and is
 conjugate to its square. No conjugator satisfies the equality between the two
 iterated conjugacies in the discussion following [HTT Counterexample 4.4.5.19](
-https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=327) (printed pp. 309–310). The comparison with the square in the actual simplicial
-nerve of Kan complexes gives the failure of extension from `Δ[1]` to `Idem`.
+https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=327) (printed pp. 309–310). The explicit conjugacy gives a 2-simplex in the simplicial nerve of Kan
+complexes, witnessing idempotence in its homotopy category. The square in the
+3-simplex of a hypothetical extension from `Δ[1]` to `Idem` gives the
+forbidden equality.
 -/
 
 public section
@@ -440,6 +443,415 @@ infinity-category of spaces. -/
   rfl
 
 end ClassifyingSpace
+
+section IdempotentEdge
+
+open CategoryTheory Limits Opposite SSet CartesianMonoidalCategory MonoidalCategory
+open CategoryTheory.EnrichedCategory
+open scoped Simplicial
+
+/-- The map on the classifying space induced by λ, as a loop edge in the
+actual infinity-category of spaces. -/
+def intervalSpaceLoop : SSet.Edge intervalSpaceVertex intervalSpaceVertex :=
+  .mk intervalSpaceEdge intervalSpaceEdge_source intervalSpaceEdge_target
+
+namespace Positive
+
+/-! Keep the two adjacent maps of the ordinary triangle for λ followed by λ.
+On its long mapping simplicial set the conjugacy interpolates between λ at the
+endpoint path and λ² at the path through the middle vertex. -/
+
+private abbrev J := ULift.{0} (Fin 3)
+private abbrev Thick := SimplicialThickening J
+private abbrev node (i : Fin 3) : Thick := ⟨ULift.up i⟩
+local instance : DecidableEq (SimplicialThickening (ULift.{0} (Fin 3))) := fun ⟨a⟩ ⟨b⟩ ↦
+  decidable_of_iff (a = b) (by constructor <;> intro h <;> cases h <;> rfl)
+
+private abbrev shrinkKanMap : intervalKan ⟶ intervalKan := ⟨shrinkMap⟩
+private abbrev orig : EnrichedFunctor SSet.{0} Thick KanCat.{0} :=
+  SimplicialThickening.ofFunctor
+    ((show Monotone (ULift.down : J → Fin 3) from fun _ _ h ↦ h).functor ⋙
+      ComposableArrows.mk₂ shrinkKanMap shrinkKanMap)
+
+private def mapWithLong (h : ((node 0) ⟶[SSet.{0}] (node 2)) ⟶
+    (orig.obj (node 0) ⟶[SSet.{0}] orig.obj (node 2))) (i j : Thick) :
+    (i ⟶[SSet.{0}] j) ⟶ (orig.obj i ⟶[SSet.{0}] orig.obj j) := by
+  classical
+  by_cases hi : i = node 0
+  · by_cases hj : j = node 2
+    · subst i j
+      exact h
+    · exact orig.map i j
+  · exact orig.map i j
+
+@[simp] private theorem mapWithLong_02 (h : ((node 0) ⟶[SSet.{0}] (node 2)) ⟶
+    (orig.obj (node 0) ⟶[SSet.{0}] orig.obj (node 2))) :
+    mapWithLong h (node 0) (node 2) = h := by simp [mapWithLong]
+
+private theorem mapWithLong_other (h : ((node 0) ⟶[SSet.{0}] (node 2)) ⟶
+    (orig.obj (node 0) ⟶[SSet.{0}] orig.obj (node 2))) (i j : Thick)
+    (he : ¬ (i = node 0 ∧ j = node 2)) :
+    mapWithLong h i j = orig.map i j := by
+  by_cases hi : i = node 0
+  · have hj : j ≠ node 2 := fun hj ↦ he ⟨hi, hj⟩
+    simp [mapWithLong, hi, hj]
+  · simp [mapWithLong, hi]
+
+private lemma unit_left_comp {A B : SSet.{0}} {X Y : KanCat.{0}}
+    (q : B ⟶ (X ⟶[SSet.{0}] Y)) :
+    ((toUnit A ≫ eId SSet.{0} X) ⊗ₘ q) ≫ eComp SSet.{0} X X Y =
+      snd A B ≫ q := by
+  rw [show ((toUnit A ≫ eId SSet.{0} X) ⊗ₘ q) =
+    (toUnit A ⊗ₘ q) ≫ (eId SSet.{0} X ⊗ₘ 𝟙 _) from by
+      rw [tensorHom_comp_tensorHom, Category.comp_id], Category.assoc]
+  change (toUnit A ⊗ₘ q) ≫ (eId SSet.{0} X ▷ _) ≫ eComp SSet.{0} X X Y = _
+  have hu : (eId SSet.{0} X ▷ (X ⟶[SSet.{0}] Y)) ≫ eComp SSet.{0} X X Y =
+      (λ_ (X ⟶[SSet.{0}] Y)).hom := by
+    calc
+      _ = (λ_ (X ⟶[SSet.{0}] Y)).hom ≫ (λ_ (X ⟶[SSet.{0}] Y)).inv ≫
+          (eId SSet.{0} X ▷ (X ⟶[SSet.{0}] Y)) ≫ eComp SSet.{0} X X Y := by
+        rw [Iso.hom_inv_id_assoc]
+      _ = _ := by rw [e_id_comp, Category.comp_id]
+  rw [← Category.assoc (toUnit A ⊗ₘ q), Category.assoc, hu]
+  rw [show ((toUnit A) ⊗ₘ q) = (toUnit A ▷ B) ≫ (𝟙_ SSet.{0}) ◁ q from
+    (tensorHom_def _ _), Category.assoc, leftUnitor_naturality]
+  rfl
+
+private lemma unit_right_comp {A B : SSet.{0}} {X Y : KanCat.{0}}
+    (q : A ⟶ (X ⟶[SSet.{0}] Y)) :
+    (q ⊗ₘ (toUnit B ≫ eId SSet.{0} Y)) ≫ eComp SSet.{0} X Y Y =
+      fst A B ≫ q := by
+  rw [show (q ⊗ₘ (toUnit B ≫ eId SSet.{0} Y)) =
+    (q ⊗ₘ toUnit B) ≫ (𝟙 _ ⊗ₘ eId SSet.{0} Y) from by
+      rw [tensorHom_comp_tensorHom, Category.comp_id], Category.assoc]
+  change (q ⊗ₘ toUnit B) ≫ _ ◁ eId SSet.{0} Y ≫ eComp SSet.{0} X Y Y = _
+  have hu : ((X ⟶[SSet.{0}] Y) ◁ eId SSet.{0} Y) ≫ eComp SSet.{0} X Y Y =
+      (ρ_ (X ⟶[SSet.{0}] Y)).hom := by
+    calc
+      _ = (ρ_ (X ⟶[SSet.{0}] Y)).hom ≫ (ρ_ (X ⟶[SSet.{0}] Y)).inv ≫
+          ((X ⟶[SSet.{0}] Y) ◁ eId SSet.{0} Y) ≫ eComp SSet.{0} X Y Y := by
+        rw [Iso.hom_inv_id_assoc]
+      _ = _ := by rw [e_comp_id, Category.comp_id]
+  rw [hu]
+  rw [show (q ⊗ₘ (toUnit B)) = (A ◁ toUnit B) ≫ q ▷ (𝟙_ SSet.{0}) from
+    (tensorHom_def' _ _), Category.assoc, rightUnitor_naturality]
+  rfl
+
+private lemma thick_comp_same_left (i j : Thick) :
+    eComp SSet.{0} i i j = snd _ _ := by
+  apply SSet.hom_ext
+  rintro ⟨⟨n⟩⟩
+  apply ConcreteCategory.hom_ext
+  intro x
+  refine nerve.ext_of_isThin (C := SimplicialThickening.Path i.as j.as) ?_
+  funext k
+  change x.1.obj k ≫ x.2.obj k = x.2.obj k
+  let : Subsingleton (i ⟶ i) := inferInstanceAs (Subsingleton (SimplicialThickening.Path i.as i.as))
+  rw [Subsingleton.elim (x.1.obj k) (𝟙 i), Category.id_comp]
+
+private lemma thick_comp_same_right (i j : Thick) :
+    eComp SSet.{0} i j j = fst _ _ := by
+  apply SSet.hom_ext
+  rintro ⟨⟨n⟩⟩
+  apply ConcreteCategory.hom_ext
+  intro x
+  refine nerve.ext_of_isThin (C := SimplicialThickening.Path i.as j.as) ?_
+  funext k
+  change x.1.obj k ≫ x.2.obj k = x.1.obj k
+  let : Subsingleton (j ⟶ j) := inferInstanceAs (Subsingleton (SimplicialThickening.Path j.as j.as))
+  rw [Subsingleton.elim (x.2.obj k) (𝟙 j), Category.comp_id]
+
+private lemma orig_diagonal (i : Thick) :
+    orig.map i i = toUnit _ ≫ eId SSet.{0} (orig.obj i) := by
+  rw [SimplicialThickening.ofFunctor_map_eq _ (le_refl i.as)]
+  rw [Subsingleton.elim (homOfLE (le_refl i.as)) (𝟙 i.as), CategoryTheory.Functor.map_id, eHomEquiv_id]
+  rfl
+
+set_option backward.isDefEq.respectTransparency false in
+private def enrichedWithLong (h : ((node 0) ⟶[SSet.{0}] (node 2)) ⟶
+    (orig.obj (node 0) ⟶[SSet.{0}] orig.obj (node 2)))
+    (ht : eComp SSet.{0} (node 0) (node 1) (node 2) ≫ h =
+      eComp SSet.{0} (node 0) (node 1) (node 2) ≫ orig.map (node 0) (node 2)) :
+    EnrichedFunctor SSet.{0} Thick KanCat.{0} where
+  obj := orig.obj
+  map := mapWithLong h
+  map_id i := by
+    rw [mapWithLong_other]
+    · exact orig.map_id i
+    · rintro ⟨h0, h2⟩
+      have hh := congrArg (fun x : Thick ↦ x.as.down) (h0.symm.trans h2)
+      exact (by decide : (0 : Fin 3) ≠ 2) hh
+  map_comp i j k := by
+    let P (a b c : Thick) : Prop :=
+      eComp SSet.{0} a b c ≫ mapWithLong h a c =
+        (mapWithLong h a b ⊗ₘ mapWithLong h b c) ≫ eComp SSet.{0} _ _ _
+    change P i j k
+    have h0 : P (node 0) (node 0) (node 2) := by
+      dsimp only [P]
+      rw [mapWithLong_02, mapWithLong_other h (node 0) (node 0) (by decide),
+        orig_diagonal, unit_left_comp, thick_comp_same_left]
+    have h1 : P (node 0) (node 1) (node 2) := by
+      dsimp only [P]
+      rw [mapWithLong_02, mapWithLong_other h (node 0) (node 1) (by decide),
+        mapWithLong_other h (node 1) (node 2) (by decide), ht]
+      exact orig.map_comp _ _ _
+    have h2 : P (node 0) (node 2) (node 2) := by
+      dsimp only [P]
+      rw [mapWithLong_02, mapWithLong_other h (node 2) (node 2) (by decide),
+        orig_diagonal, unit_right_comp, thick_comp_same_right]
+    by_cases hij : i.as ≤ j.as
+    · by_cases hjk : j.as ≤ k.as
+      · obtain ⟨⟨a⟩⟩ := i
+        obtain ⟨⟨b⟩⟩ := j
+        obtain ⟨⟨c⟩⟩ := k
+        fin_cases a <;> fin_cases b <;> fin_cases c
+        all_goals first
+          | exact h0
+          | exact h1
+          | exact h2
+          | (exfalso; exact (by decide : ¬ _) hij)
+          | (exfalso; exact (by decide : ¬ _) hjk)
+          | (dsimp only [P]
+             repeat' rw [mapWithLong_other h _ _ (by decide)]
+             exact orig.map_comp _ _ _)
+      · dsimp only [P]
+        ext n ⟨p, q⟩
+        exact absurd (SimplicialThickening.Path.le (q.obj 0)) hjk
+    · dsimp only [P]
+      ext n ⟨p, q⟩
+      exact absurd (SimplicialThickening.Path.le (p.obj 0)) hij
+
+open MonoidalClosed
+
+private abbrev BG := intervalClassifyingSpace
+private abbrev MS := BG.functorHom BG
+
+private def invConjugacy : shrinkFunctor ⟶ shrinkFunctor ⋙ shrinkFunctor :=
+  (NatIso.ofComponents (fun X ↦ asIso (stretchNaturalTransformation.app X))
+    (fun {_ _} v ↦ stretchNaturalTransformation.naturality v)).inv
+
+private def forwardHomotopy : SSet.Homotopy shrinkMap (shrinkMap ≫ shrinkMap) :=
+  nerveNatTransHomotopy invConjugacy
+
+private def mapPath : (Δ[1] : SSet.{0}) ⟶ MS := curry (SSet.RelativeMorphism.Homotopy.h forwardHomotopy)
+
+private theorem eHom_curry' (g : BG ⟶ BG) :
+    eHomEquiv SSet.{0} (show intervalKan ⟶ intervalKan from ⟨g⟩) = curry' g := by
+  rfl
+
+private def indicatorObj (p : SimplicialThickening.Path (node 0).as (node 2).as) : ULift.{0} (Fin 2) := by
+  classical
+  exact ⟨if (node 1).as ∈ p.I then 1 else 0⟩
+
+private def pathToIntervalFunctor : SimplicialThickening.Path (node 0).as (node 2).as ⥤
+    ULift.{0} (Fin 2) where
+  obj := indicatorObj
+  map {p q} g := homOfLE (show (indicatorObj p).down ≤ (indicatorObj q).down from by
+    classical
+    unfold indicatorObj
+    split_ifs with h₁ h₂
+    · exact le_rfl
+    · exact False.elim (h₂ (g.hom.le h₁))
+    · decide
+    · exact le_rfl)
+
+private def pathToInterval : (node 0 ⟶[SSet.{0}] node 2) ⟶ Δ[1] :=
+  nerveMap pathToIntervalFunctor ≫ (stdSimplex.isoNerve 1).inv
+
+private def longMap : ((node 0) ⟶[SSet.{0}] (node 2)) ⟶
+    (orig.obj (node 0) ⟶[SSet.{0}] orig.obj (node 2)) :=
+  pathToInterval ≫ mapPath
+
+private def constAt (A : SSet.{0}) (i : Fin 2) : A ⟶ Δ[1] :=
+  SSet.const (stdSimplex.obj₀Equiv.symm i)
+
+set_option backward.isDefEq.respectTransparency false in
+private lemma topFiber {A : SSet.{0}} :
+    constAt A 1 ≫ mapPath =
+      toUnit A ≫ eHomEquiv SSet.{0} (show intervalKan ⟶ intervalKan from
+        ⟨shrinkMap ≫ shrinkMap⟩) := by
+  rw [eHom_curry', mapPath]
+  apply ((ihom.adjunction BG).homEquiv A BG).symm.injective
+  change uncurry _ = uncurry _
+  rw [uncurry_natural_left, uncurry_curry, uncurry_natural_left, curry', uncurry_curry]
+  have h₁ : (BG ◁ constAt A 1) = fst BG A ≫ ι₁ := rfl
+  have h₂ : (BG ◁ toUnit A) ≫ (ρ_ BG).hom = fst BG A := rfl
+  rw [h₁, Category.assoc, (SSet.Homotopy.h₁ forwardHomotopy)]
+  simpa only [Category.assoc] using
+    (congrArg (fun k : BG ⊗ A ⟶ BG ↦ k ≫ shrinkMap ≫ shrinkMap) h₂).symm
+
+set_option backward.isDefEq.respectTransparency false in
+private lemma bottomFiber {A : SSet.{0}} :
+    constAt A 0 ≫ mapPath =
+      toUnit A ≫ eHomEquiv SSet.{0} (show intervalKan ⟶ intervalKan from ⟨shrinkMap⟩) := by
+  rw [eHom_curry', mapPath]
+  apply ((ihom.adjunction BG).homEquiv A BG).symm.injective
+  change uncurry _ = uncurry _
+  rw [uncurry_natural_left, uncurry_curry, uncurry_natural_left, curry', uncurry_curry]
+  have h₁ : (BG ◁ constAt A 0) = fst BG A ≫ ι₀ := rfl
+  have h₂ : (BG ◁ toUnit A) ≫ (ρ_ BG).hom = fst BG A := rfl
+  rw [h₁, Category.assoc, (SSet.Homotopy.h₀ forwardHomotopy), ← Category.assoc, h₂]
+
+set_option backward.isDefEq.respectTransparency false in
+@[reassoc]
+private lemma eComp_pathToInterval :
+    eComp SSet.{0} (node 0) (node 1) (node 2) ≫ pathToInterval = constAt _ 1 := by
+  apply SSet.hom_ext
+  rintro ⟨⟨n⟩⟩
+  apply ConcreteCategory.hom_ext
+  intro x
+  apply SSet.stdSimplex.ext
+  intro t
+  change ((stdSimplex.isoNerve 1).inv.app (op ⦋n⦌)
+    ((x.1.prod' x.2 ⋙ SimplicialThickening.compFunctor (node 0) (node 1) (node 2)) ⋙
+      pathToIntervalFunctor)) t = 1
+  rw [stdSimplex.isoNerve_inv_app_apply]
+  change (indicatorObj (x.1.obj t ≫ x.2.obj t)).down = 1
+  unfold indicatorObj
+  have h : (node 1).as ∈ (x.1.obj t ≫ x.2.obj t).I := Or.inl (x.1.obj t).right
+  simp only [h, ↓reduceIte]
+
+private lemma longMap_top : eComp SSet.{0} (node 0) (node 1) (node 2) ≫ longMap =
+    eComp SSet.{0} (node 0) (node 1) (node 2) ≫ orig.map (node 0) (node 2) := by
+  rw [longMap, eComp_pathToInterval_assoc, topFiber]
+  rw [SimplicialThickening.ofFunctor_map_eq _ (by decide : (node 0).as ≤ (node 2).as)]
+  change _ = _ ≫ toUnit _ ≫ eHomEquiv SSet.{0}
+    (show intervalKan ⟶ intervalKan from ⟨shrinkMap ≫ shrinkMap⟩)
+  rw [comp_toUnit_assoc]
+
+private def intervalTriangle : spaces.{0} _⦋2⦌ := enrichedWithLong longMap longMap_top
+
+private abbrev J₁ := ULift.{0} (Fin 2)
+private abbrev Thick₁ := SimplicialThickening J₁
+private abbrev node₁ (i : Fin 2) : Thick₁ := ⟨ULift.up i⟩
+
+private def faceOrd (d : Fin 3) : J₁ →o J :=
+  (SimplexCategory.δ d).toOrderHom.uliftMap
+
+private def faceFunctor (s : EnrichedFunctor SSet.{0} Thick KanCat.{0}) (d : Fin 3) :
+    EnrichedFunctor SSet.{0} Thick₁ KanCat.{0} :=
+  (SimplicialThickening.functor (faceOrd d)).comp SSet.{0} s
+
+private lemma eId_transport {A B : KanCat.{0}} (h : A = B) :
+    eId SSet.{0} A ≫ eqToHom (by cases h; rfl) = eId SSet.{0} B := by
+  subst B
+  simp
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem thickOne_ext (F G : EnrichedFunctor SSet.{0} Thick₁ KanCat.{0})
+    (hobj : ∀ x, F.obj x = G.obj x)
+    (h01 : F.map (node₁ 0) (node₁ 1) ≫ eqToHom (by rw [hobj, hobj]) =
+      G.map (node₁ 0) (node₁ 1)) : F = G := by
+  have hdiag (i : Thick₁) : F.map i i ≫ eqToHom (by rw [hobj]) = G.map i i := by
+    apply (cancel_epi (eId SSet.{0} i)).1
+    rw [← Category.assoc, F.map_id, G.map_id]
+    exact eId_transport (hobj i)
+  have h10 : F.map (node₁ 1) (node₁ 0) ≫ eqToHom (by rw [hobj, hobj]) =
+      G.map (node₁ 1) (node₁ 0) := by
+    apply SSet.hom_ext
+    rintro ⟨⟨n⟩⟩
+    apply ConcreteCategory.hom_ext
+    intro a
+    exact absurd (SimplicialThickening.Path.le (a.obj 0)) (by decide)
+  refine EnrichedFunctor.ext SSet.{0} hobj ?_
+  rintro ⟨⟨i⟩⟩ ⟨⟨j⟩⟩
+  fin_cases i <;> fin_cases j
+  · exact hdiag (node₁ 0)
+  · exact h01
+  · exact h10
+  · exact hdiag (node₁ 1)
+
+set_option backward.isDefEq.respectTransparency false in
+private def longFaceInput : (node₁ 0 ⟶[SSet.{0}] node₁ 1) ⟶ (node 0 ⟶[SSet.{0}] node 2) := by
+  exact (SimplicialThickening.functor (faceOrd 1)).map (node₁ 0) (node₁ 1)
+
+set_option backward.isDefEq.respectTransparency false in
+private def firstFaceInput : (node₁ 0 ⟶[SSet.{0}] node₁ 1) ⟶ (node 1 ⟶[SSet.{0}] node 2) := by
+  exact (SimplicialThickening.functor (faceOrd 0)).map (node₁ 0) (node₁ 1)
+
+set_option backward.isDefEq.respectTransparency false in
+private def lastFaceInput : (node₁ 0 ⟶[SSet.{0}] node₁ 1) ⟶ (node 0 ⟶[SSet.{0}] node 1) := by
+  exact (SimplicialThickening.functor (faceOrd 2)).map (node₁ 0) (node₁ 1)
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem face_eq_intervalSpaceEdge
+    (d : Fin 3)
+    (h : ((node 0) ⟶[SSet.{0}] (node 2)) ⟶
+      (orig.obj (node 0) ⟶[SSet.{0}] orig.obj (node 2)))
+    (ht : eComp SSet.{0} (node 0) (node 1) (node 2) ≫ h =
+      eComp SSet.{0} (node 0) (node 1) (node 2) ≫ orig.map (node 0) (node 2))
+    (hLong : longFaceInput ≫ h =
+      toUnit _ ≫ eHomEquiv SSet.{0} shrinkKanMap) :
+    spaces.{0}.δ d (enrichedWithLong h ht) = intervalSpaceEdge := by
+  change faceFunctor (enrichedWithLong h ht) d = intervalSpaceEdge
+  have GEdge : intervalSpaceEdge.map (node₁ 0) (node₁ 1) = toUnit _ ≫ eHomEquiv SSet.{0} shrinkKanMap :=
+    SimplicialThickening.ofFunctor_map_eq _ (by decide)
+  have hobj : ∀ x, (faceFunctor (enrichedWithLong h ht) d).obj x = intervalSpaceEdge.obj x := by
+    rintro ⟨⟨i⟩⟩
+    fin_cases d <;> fin_cases i <;> rfl
+  refine thickOne_ext _ _ hobj ?_
+  have h01 :
+    orig.map (node 0) (node 1) = toUnit _ ≫ eHomEquiv SSet.{0} shrinkKanMap :=
+    SimplicialThickening.ofFunctor_map_eq _ (by decide)
+  have h12 :
+    orig.map (node 1) (node 2) = toUnit _ ≫ eHomEquiv SSet.{0} shrinkKanMap :=
+    SimplicialThickening.ofFunctor_map_eq _ (by decide)
+  fin_cases d
+  · change (firstFaceInput ≫ mapWithLong h (node 1) (node 2)) ≫ 𝟙 _ = _
+    rw [Category.comp_id, mapWithLong_other h _ _ (by decide), h12, comp_toUnit_assoc, GEdge]
+  · change (longFaceInput ≫ mapWithLong h (node 0) (node 2)) ≫ 𝟙 _ = _
+    rw [Category.comp_id, mapWithLong_02, hLong, GEdge]
+  · change (lastFaceInput ≫ mapWithLong h (node 0) (node 1)) ≫ 𝟙 _ = _
+    rw [Category.comp_id, mapWithLong_other h _ _ (by decide), h01, comp_toUnit_assoc, GEdge]
+
+private theorem idempotent_of_faces {t : (spaces.{0}) _⦋2⦌}
+    (h : ∀ d : Fin 3, (spaces.{0}).δ d t = intervalSpaceEdge) :
+    SSet.HomotopyCategory.homMk intervalSpaceLoop ≫ SSet.HomotopyCategory.homMk intervalSpaceLoop =
+      SSet.HomotopyCategory.homMk intervalSpaceLoop := by
+  have hs : SSet.Edge.CompStruct intervalSpaceLoop intervalSpaceLoop intervalSpaceLoop := by
+    exact ⟨t, h 2, h 0, h 1⟩
+  exact SSet.HomotopyCategory.homMk_comp_homMk hs
+
+set_option backward.isDefEq.respectTransparency false in
+@[reassoc] private lemma longFaceInput_pathToInterval :
+    longFaceInput ≫ pathToInterval = constAt _ 0 := by
+  have hnone (i : J₁) : faceOrd 1 i ≠ (node 1).as := by
+    obtain ⟨i⟩ := i
+    fin_cases i <;> decide
+  apply SSet.hom_ext
+  rintro ⟨⟨n⟩⟩
+  apply ConcreteCategory.hom_ext
+  intro s
+  ext t
+  change (((stdSimplex.isoNerve 1).inv.app (op ⦋n⦌)
+    ((s ⋙ SimplicialThickening.functorMap (faceOrd 1) (node₁ 0) (node₁ 1)) ⋙
+      pathToIntervalFunctor)) t : ℕ) = 0
+  rw [stdSimplex.isoNerve_inv_app_apply]
+  change ((indicatorObj ((SimplicialThickening.functorMap (faceOrd 1) (node₁ 0) (node₁ 1)).obj
+    (s.obj t))).down : ℕ) = 0
+  unfold indicatorObj
+  have hmiss : (node 1).as ∉
+      ((SimplicialThickening.functorMap (faceOrd 1) (node₁ 0) (node₁ 1)).obj (s.obj t)).I := by
+    rintro ⟨i, _, hi⟩
+    exact hnone i hi
+  simp only [hmiss, ite_false, Fin.val_zero]
+
+private lemma longMap_bottom : longFaceInput ≫ longMap = toUnit _ ≫ eHomEquiv SSet.{0} shrinkKanMap := by
+  rw [longMap, longFaceInput_pathToInterval_assoc, bottomFiber]
+
+private lemma intervalTriangle_faces (d : Fin 3) : (spaces.{0}).δ d intervalTriangle = intervalSpaceEdge :=
+  face_eq_intervalSpaceEdge d longMap longMap_top longMap_bottom
+
+end Positive
+
+/-- The map on the classifying space represents an idempotent endomorphism in
+the homotopy category of the actual infinity-category of spaces. -/
+theorem intervalSpaceLoop_idempotent :
+    SSet.HomotopyCategory.homMk intervalSpaceLoop ≫ SSet.HomotopyCategory.homMk intervalSpaceLoop =
+      SSet.HomotopyCategory.homMk intervalSpaceLoop :=
+  Positive.idempotent_of_faces Positive.intervalTriangle_faces
+
+end IdempotentEdge
 
 section Coherence
 

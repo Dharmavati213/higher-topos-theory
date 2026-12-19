@@ -24,7 +24,8 @@ example : shrink stretch eighth = quarter := by
   norm_num
 
 -- The same homeomorphism moves an upper-half point that all images of λ fix.
-example : (stretch threeQuarters : I) ≠ shrink stretch threeQuarters := by
+private theorem stretch_ne_shrink_at_threeQuarters :
+    (stretch threeQuarters : I) ≠ shrink stretch threeQuarters := by
   rw [shrink_apply_of_ge _ _ (by change (1 : ℝ) / 2 ≤ 3 / 4; norm_num)]
   intro he
   have hs := congrArg Subtype.val he
@@ -43,6 +44,22 @@ example :
   change ((stretch eighth : I) : ℝ) = (1 : ℝ) / 8 at hs
   rw [stretch_apply_of_le _ (by change (1 : ℝ) / 8 ≤ 1 / 4; norm_num)] at hs
   norm_num [eighth] at hs
+
+-- The induced simplicial map changes the 1-simplex of the group nerve
+-- corresponding to the nonidentity stretch.
+example :
+    shrinkMap.app (op ⦋1⦌)
+        (ComposableArrows.mk₁ (show SingleObj.star GroupOfIntervalHomeomorphisms ⟶
+          SingleObj.star GroupOfIntervalHomeomorphisms from stretch)) ≠
+      ComposableArrows.mk₁ (show SingleObj.star GroupOfIntervalHomeomorphisms ⟶
+        SingleObj.star GroupOfIntervalHomeomorphisms from stretch) := by
+  rw [nerveMap_app_mk₁]
+  intro he
+  have eq : shrink stretch = stretch :=
+    congrArg (fun c : ComposableArrows IntervalGroupoid 1 ↦
+      (c.map' 0 1 : GroupOfIntervalHomeomorphisms)) he
+  exact stretch_ne_shrink_at_threeQuarters
+    (congrArg (fun k : GroupOfIntervalHomeomorphisms ↦ k threeQuarters) eq.symm)
 
 end
 
