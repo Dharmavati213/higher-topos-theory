@@ -317,6 +317,7 @@ public import HigherToposTheory.Chapter4.LastVertexMap
 public import HigherToposTheory.Chapter4.SingularGroupoidCompletion
 public import HigherToposTheory.Chapter4.DiagramDecompositionRetraction
 public import HigherToposTheory.Chapter4.DiagramDecomposition
+public import HigherToposTheory.Chapter4.CanonicalDecompositionRetraction
 public import HigherToposTheory.Chapter4.DiagramDecompositionSimplexLifts
 public import HigherToposTheory.Chapter4.ConcreteJoin
 public import HigherToposTheory.Chapter4.DiagramDecompositionExtension
