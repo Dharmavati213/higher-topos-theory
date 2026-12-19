@@ -2,6 +2,7 @@ module
 
 import HigherToposTheory.Chapter4.ColimitSpaceTotalHomotopyType
 import HigherToposTheory.Chapter4.SpacesColimitExistence
+import HigherToposTheory.Chapter4.LimitSectionCriterion
 import HigherToposTheory.Chapter4.PointedSectionSpaces
 import HigherToposTheory.Chapter3.LeftFibrationCotensor
 import LeanFormalizations.Quasicategories.CoherentCylinder
@@ -61,6 +62,16 @@ private theorem coneNerve_isColimit : IsColimitDiagram coneNerve := by
     colimit.hom_ext (fun j ↦ (colimit.ι_desc _ _).trans (Category.comp_id _).symm)
   rw [h]
   exact simplicialGeometricWeakEquivalences.of_isIso _
+
+-- The opposite cone of the same collapsing diagram passes the actual
+-- representable section test in the opposite of the quasicategory of spaces.
+example (y : (spaces.{0}).op _⦋0⦌) : HasSimplicialHomotopyInverse
+    (sectionSpaceRestriction (simplicialLeftConeDiagram.app K.op)
+      (simplicialUndercategoryProjection (SSet.const y : Δ[0] ⟶ (spaces.{0}).op))
+      (oppositeCoconeDiagram coneNerve)) := by
+  let : (spaces.{0}).op.Quasicategory := HigherToposTheory.quasicategory_op
+  exact (isLimitDiagram_iff_representableSectionRestriction _).1
+    ((isColimitDiagram_iff_isLimitDiagram_opposite _).1 coneNerve_isColimit) y
 
 example : covariantHEquivalences (simplicialRightCone K)
     ((Over.mapPullbackAdj i).counit.app (Over.mk (pullback.snd pointedSpacesProjection coneNerve))) :=
