@@ -119,27 +119,66 @@ theorem pointedColimitApexTotalIso_hom_comp [FunctorToTypes.Small.{u} K]
 abbrev pointedColimitDiagramProjection (q : simplicialRightCone K ⟶ spaces.{u}) :=
   pullback.snd pointedSpacesProjection (simplicialRightConeDiagram.app K ≫ q)
 
+private theorem isIso_classifiedRepresentativeMap (q : simplicialRightCone K ⟶ spaces.{u}) {P : Over K}
+    (f : P ⟶ Over.mk (pointedColimitDiagramProjection q)) (hf : covariantHEquivalences K f) :
+    IsIso (toKanHomotopyCategory.map f.left) :=
+  isIso_toKanHomotopyCategory_map_of_simplicialGeometricWeakEquivalences _
+    (simplicialGeometricWeakEquivalences_of_covariantHEquivalences_of_leftFibration f
+      (leftFibrations.of_isPullback (IsPullback.of_hasPullback pointedSpacesProjection _)
+        leftFibrations_pointedSpacesProjection) hf)
+
+/-- With the geometric test and a chosen classifier comparison, the
+lifted apex represents the total space of the supplied fibration. -/
+def classifiedApexTotalIso_of_geometric (q : simplicialRightCone K ⟶ spaces.{u})
+    (h : simplicialGeometricWeakEquivalences
+      (pullback.fst (pullback.snd pointedSpacesProjection q) (simplicialRightConeDiagram.app K)))
+    {P : Over K} (f : P ⟶ Over.mk (pointedColimitDiagramProjection q)) (hf : covariantHEquivalences K f) :
+    toKanHomotopyCategory.obj (liftedColimitApex q) ≅ toKanHomotopyCategory.obj P.left := by
+  have := isIso_classifiedRepresentativeMap q f hf
+  exact pointedApexTotalIso_of_geometric q h ≪≫ (asIso (toKanHomotopyCategory.map f.left)).symm
+
+@[reassoc]
+theorem classifiedApexTotalIso_of_geometric_hom_comp (q : simplicialRightCone K ⟶ spaces.{u})
+    (h : simplicialGeometricWeakEquivalences
+      (pullback.fst (pullback.snd pointedSpacesProjection q) (simplicialRightConeDiagram.app K)))
+    {P : Over K} (f : P ⟶ Over.mk (pointedColimitDiagramProjection q)) (hf : covariantHEquivalences K f) :
+    (classifiedApexTotalIso_of_geometric q h f hf).hom ≫ toKanHomotopyCategory.map f.left =
+      (pointedApexTotalIso_of_geometric q h).hom := by
+  simp [classifiedApexTotalIso_of_geometric]
+
+/-- The geometric comparison is natural in maps of supplied representatives
+that commute with their chosen classifier comparisons. -/
+theorem classifiedApexTotalIso_of_geometric_naturality (q : simplicialRightCone K ⟶ spaces.{u})
+    (h : simplicialGeometricWeakEquivalences
+      (pullback.fst (pullback.snd pointedSpacesProjection q) (simplicialRightConeDiagram.app K)))
+    {P Q : Over K}
+    {f : P ⟶ Over.mk (pointedColimitDiagramProjection q)} {g : Q ⟶ Over.mk (pointedColimitDiagramProjection q)}
+    (hf : covariantHEquivalences K f) (hg : covariantHEquivalences K g)
+    (a : P ⟶ Q) (ha : a ≫ g = f) :
+    (classifiedApexTotalIso_of_geometric q h f hf).hom ≫ toKanHomotopyCategory.map a.left =
+      (classifiedApexTotalIso_of_geometric q h g hg).hom := by
+  let L := toKanHomotopyCategory.{u + 1}
+  have := isIso_classifiedRepresentativeMap q g hg
+  apply (cancel_mono (L.map g.left)).1
+  rw [Category.assoc, ← L.map_comp, ← Over.comp_left, ha, classifiedApexTotalIso_of_geometric_hom_comp,
+    classifiedApexTotalIso_of_geometric_hom_comp]
+
 /-- A chosen comparison with the canonical classifier identifies the colimit
 space with the total space of the supplied left fibration over the index. -/
 def classifiedColimitApexTotalIso [FunctorToTypes.Small.{u} K]
     (q : simplicialRightCone K ⟶ spaces.{u}) (hq : IsColimitDiagram q) {P : Over K}
     (f : P ⟶ Over.mk (pointedColimitDiagramProjection q)) (hf : covariantHEquivalences K f) :
-    toKanHomotopyCategory.obj (liftedColimitApex q) ≅ toKanHomotopyCategory.obj P.left := by
-  let L := toKanHomotopyCategory.{u + 1}
-  have hp : leftFibrations (pointedColimitDiagramProjection q) :=
-    leftFibrations.of_isPullback (IsPullback.of_hasPullback pointedSpacesProjection _)
-      leftFibrations_pointedSpacesProjection
-  have : IsIso (L.map f.left) := isIso_toKanHomotopyCategory_map_of_simplicialGeometricWeakEquivalences _
-    (simplicialGeometricWeakEquivalences_of_covariantHEquivalences_of_leftFibration f hp hf)
-  exact pointedColimitApexTotalIso q hq ≪≫ (asIso (L.map f.left)).symm
+    toKanHomotopyCategory.obj (liftedColimitApex q) ≅ toKanHomotopyCategory.obj P.left :=
+  classifiedApexTotalIso_of_geometric q (geometric_pointedBaseInclusion_of_isColimitDiagram q hq) f hf
 
 @[reassoc]
 theorem classifiedColimitApexTotalIso_hom_comp [FunctorToTypes.Small.{u} K]
     (q : simplicialRightCone K ⟶ spaces.{u}) (hq : IsColimitDiagram q) {P : Over K}
     (f : P ⟶ Over.mk (pointedColimitDiagramProjection q)) (hf : covariantHEquivalences K f) :
     (classifiedColimitApexTotalIso q hq f hf).hom ≫ toKanHomotopyCategory.map f.left =
-      (pointedColimitApexTotalIso q hq).hom := by
-  simp [classifiedColimitApexTotalIso]
+      (pointedColimitApexTotalIso q hq).hom :=
+  classifiedApexTotalIso_of_geometric_hom_comp q
+    (geometric_pointedBaseInclusion_of_isColimitDiagram q hq) f hf
 
 /-- The induced isomorphism commutes with maps of supplied representatives
 which commute with their comparisons to the same canonical left fibration. -/
@@ -149,16 +188,9 @@ theorem classifiedColimitApexTotalIso_naturality [FunctorToTypes.Small.{u} K]
     (hf : covariantHEquivalences K f) (hg : covariantHEquivalences K g)
     (a : P ⟶ Q) (ha : a ≫ g = f) :
     (classifiedColimitApexTotalIso q hq f hf).hom ≫ toKanHomotopyCategory.map a.left =
-      (classifiedColimitApexTotalIso q hq g hg).hom := by
-  let L := toKanHomotopyCategory.{u + 1}
-  have hp : leftFibrations (pointedColimitDiagramProjection q) :=
-    leftFibrations.of_isPullback (IsPullback.of_hasPullback pointedSpacesProjection _)
-      leftFibrations_pointedSpacesProjection
-  have : IsIso (L.map g.left) := isIso_toKanHomotopyCategory_map_of_simplicialGeometricWeakEquivalences _
-    (simplicialGeometricWeakEquivalences_of_covariantHEquivalences_of_leftFibration g hp hg)
-  apply (cancel_mono (L.map g.left)).1
-  rw [Category.assoc, ← L.map_comp, ← Over.comp_left, ha, classifiedColimitApexTotalIso_hom_comp,
-    classifiedColimitApexTotalIso_hom_comp]
+      (classifiedColimitApexTotalIso q hq g hg).hom :=
+  classifiedApexTotalIso_of_geometric_naturality q
+    (geometric_pointedBaseInclusion_of_isColimitDiagram q hq) hf hg a ha
 
 /-- HTT Corollary 3.3.4.6 for a small index. A classified left fibration has
 the homotopy type of the colimit space, using a zigzag of comparisons over
