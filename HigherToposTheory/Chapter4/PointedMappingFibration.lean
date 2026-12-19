@@ -159,6 +159,19 @@ private theorem isPullback_fiberRestriction {A B E S : SSet.{u}} (p : E ⟶ S)
   rw [show _ ≫ pullback.snd b p = pullback.snd (i ≫ b) p from Over.w _]
   exact IsPullback.of_hasPullback (i ≫ b) p
 
+/-- Restricting the pulled-back diagram agrees with pulling back its total
+space over the new indexing simplicial set. -/
+theorem isPullback_mappingRightBaseRestriction {A B E S : SSet.{u}} (p : E ⟶ S)
+    (b : B ⟶ S) (i : A ⟶ B) :
+    IsPullback (((Over.pullback p).map (Over.homMk i rfl : Over.mk (i ≫ b) ⟶ Over.mk b)).left ≫
+      (pullbackSymmetry b p).hom) (pullback.fst (i ≫ b) p) (pullback.snd p b) i := by
+  let e := pullbackSymmetry b p
+  apply (isPullback_fiberRestriction p b i).of_iso (Iso.refl _) e (Iso.refl _) (Iso.refl _)
+  · exact (Category.id_comp _).symm
+  · simp
+  · exact (Category.comp_id _).trans (pullbackSymmetry_hom_comp_snd b p).symm
+  · simp
+
 set_option backward.isDefEq.respectTransparency false in
 /-- A geometric weak equivalence on the pulled-back total spaces of a cone
 makes section restriction into its mapping right fibration a trivial Kan fibration. -/
@@ -176,12 +189,7 @@ theorem rlp_monomorphisms_mappingRightSectionRestriction_rightCone_of_geometric
   let t : Over.mk (i ≫ b) ⟶ Over.mk b := Over.homMk i rfl
   let j := ((Over.pullback p).map t).left
   let e := pullbackSymmetry b p
-  have sq : IsPullback (j ≫ e.hom) (pullback.fst (i ≫ b) p) q i := by
-    apply (isPullback_fiberRestriction p b i).of_iso (Iso.refl _) e (Iso.refl _) (Iso.refl _)
-    · exact (Category.id_comp _).symm
-    · simp
-    · exact (Category.comp_id _).trans (pullbackSymmetry_hom_comp_snd b p).symm
-    · simp
+  have sq := isPullback_mappingRightBaseRestriction p b i
   apply rlp_monomorphisms_mappingRightSectionRestriction
   change anodyneExtensions j
   apply (MorphismProperty.cancel_right_of_respectsIso anodyneExtensions j e.hom).1

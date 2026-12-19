@@ -1,6 +1,6 @@
 module
 
-import HigherToposTheory.Chapter4.PointedColimitSectionCriterion
+import HigherToposTheory.Chapter4.PointedColimitGeometricConverse
 import all Examples.StrictFilteredRightCones
 import LeanFormalizations.Quasicategories.FilteredColimitKanHomotopyEquivalences
 
@@ -49,6 +49,20 @@ example : IsColimitDiagram coneNerve := by
     colimit.hom_ext (fun j ↦ (colimit.ι_desc _ _).trans (Category.comp_id _).symm)
   rw [h]
   exact simplicialGeometricWeakEquivalences.of_isIso _
+
+-- Empty stages with a one-point apex give a cone which is not colimiting.
+example : ¬ IsColimitDiagram (strictKanCoconeNerve emptyToPoint
+    (fun _ ↦ kanComplex_const Empty) (kanComplex_const PUnit)) := by
+  intro h
+  have hW := (isColimitDiagram_strictKanCoconeNerve_iff_geometric emptyToPoint
+    (fun _ ↦ kanComplex_const Empty) (kanComplex_const PUnit)).1 h
+  have hp : HigherToposTheory.IsWeaklyContractible Point :=
+    (HigherToposTheory.isWeaklyContractible_iff_of_iso
+      (stdSimplex.isTerminalObj₀.uniqueUpToIso pointIsTerminal)).1
+        (isWeaklyContractible_stdSimplex ⦋0⦌)
+  obtain ⟨x⟩ := ((isWeaklyContractible_iff_of_simplicialGeometricWeakEquivalences hW).2 hp).nonempty
+  let c : Cocone emptyStages := ⟨(SimplicialObject.const Type).obj Empty, 𝟙 emptyStages⟩
+  exact (show Empty from (colimit.desc emptyStages c).app (Opposite.op ⦋0⦌) x).elim
 
 example (y : spaces.{0} _⦋0⦌) :
     actualPointOvercategoryIdentity y ≫ (pointedMappingYoneda y).left = (pointedMappingIdentity y).left :=
