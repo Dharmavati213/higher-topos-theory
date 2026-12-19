@@ -340,6 +340,7 @@ public import HigherToposTheory.Chapter3.ForgetMarkedBaseChange
 public import HigherToposTheory.Chapter3.MarkedPrismGenerators
 public import HigherToposTheory.Chapter3.SimplicialCylinderPrismComparison
 public import HigherToposTheory.Chapter3.MarkedMappingSimplexGluing
+public import HigherToposTheory.Chapter3.CovariantMappingSimplexApproximation
 public import HigherToposTheory.Chapter3.MarkedMappingPushouts
 public import HigherToposTheory.Chapter3.FinalVertexMarkedPrism
 public import HigherToposTheory.Chapter3.MarkedInternalHom
@@ -403,6 +404,7 @@ public import HigherToposTheory.Chapter5.CollapsedInitialBoundary
 public import HigherToposTheory.Chapter5.CollapsedInitialBoundaryCone
 public import HigherToposTheory.Chapter5.FilteredContractible
 public import HigherToposTheory.Chapter5.QuasicategoryAdjunction
+public import HigherToposTheory.Chapter5.CartesianIntervalCorrespondence
 public import HigherToposTheory.Chapter5.FilteredCategoricalEquivalences
 public import HigherToposTheory.Chapter5.FilteredCofinalPoset.StagePointComma
 public import HigherToposTheory.Chapter5.FilteredInitialFiber
@@ -558,6 +560,7 @@ public import HigherToposTheory.Chapter5.NonsingularRealizationComparison
 public import HigherToposTheory.Chapter4.InfinityColimitComparison
 public import HigherToposTheory.Chapter4.RelativeColimits
 public import HigherToposTheory.Chapter4.LeftFibrationRelativeColimits
+public import HigherToposTheory.Chapter4.LeftFibrationColimitCones
 public import HigherToposTheory.Chapter5.RightExactHInitial
 public import HigherToposTheory.Chapter5.TopologicalNerveSmallLastHorns
 public import HigherToposTheory.Chapter2.PullbackCategoricalEquivalence
