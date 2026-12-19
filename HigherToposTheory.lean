@@ -370,6 +370,7 @@ public import HigherToposTheory.Chapter4.CategoricalEquivalenceConverse
 public import HigherToposTheory.Chapter4.FunctorSimplicialSetEquivalences
 public import HigherToposTheory.Chapter2.JoyalFibrancy
 public import HigherToposTheory.Chapter2.LeftMappingSpaceFullFaithfulness
+public import HigherToposTheory.Chapter4.EquivalenceCoreAdjunction
 public import HigherToposTheory.Chapter4.CoherentRealizationProducts
 public import HigherToposTheory.Chapter4.NecklaceMaps
 public import HigherToposTheory.Chapter4.NecklaceCubes
