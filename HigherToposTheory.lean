@@ -211,6 +211,7 @@ public import HigherToposTheory.Chapter2.UndercategoryFiberLimitHomotopy
 public import HigherToposTheory.Chapter2.UndercategoryFiberSkeletal
 public import HigherToposTheory.Chapter2.LeftMappingSpaces
 public import HigherToposTheory.Chapter2.RightFibrationEquivalences
+public import HigherToposTheory.Chapter2.InnerAnodyneRightFibrationExtension
 public import HigherToposTheory.Chapter2.FirstOuterHornEquivalences
 public import HigherToposTheory.Chapter3.SharpMappingCoherentExtensions
 public import HigherToposTheory.Chapter3.CartesianCylinderStrongHomotopy
