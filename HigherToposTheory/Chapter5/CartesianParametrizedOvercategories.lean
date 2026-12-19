@@ -395,6 +395,12 @@ def IsPointwiseCartesian {K X Y S : SSet.{u}} (q : X ⟶ Y) (p : K ⊗ S ⟶ X) 
   ∀ (k : K _⦋0⦌) (e : (Δ[1] : SSet.{u}) ⟶ S),
     IsCartesianEdge q (e ≫ lift (SSet.const k) (𝟙 S) ≫ p)
 
+theorem isPointwiseCartesian_iff {K X Y S : SSet.{u}} (q : X ⟶ Y) (p : K ⊗ S ⟶ X) :
+    IsPointwiseCartesian q p ↔
+      ∀ (k : K _⦋0⦌) (e : (Δ[1] : SSet.{u}) ⟶ S),
+        IsCartesianEdge q (e ≫ lift (SSet.const k) (𝟙 S) ≫ p) :=
+  Iff.rfl
+
 open MarkedSSet (natural naturalHom sharp sharpHomEquiv)
 
 private def markedFixed {K X Y S : SSet.{u}} {q : X ⟶ Y} (hq : IsCartesianFibration q)
@@ -708,6 +714,17 @@ def mapOver {K X Y S : SSet.{u}} (q : X ⟶ Y)
   Over.homMk (map q r p) (by
     change map q r p ≫ projection r (p ≫ q) ≫ r = projection (q ≫ r) p ≫ q ≫ r
     rw [map_projection_assoc])
+
+@[simp]
+theorem projectionOver_left {K X S : SSet.{u}} (r : X ⟶ S) (p : K ⊗ S ⟶ X) :
+    (projectionOver r p).left = projection r p := by
+  simp only [projectionOver, Over.homMk_left]
+
+@[simp]
+theorem mapOver_left {K X Y S : SSet.{u}} (q : X ⟶ Y)
+    (r : Y ⟶ S) (p : K ⊗ S ⟶ X) :
+    (mapOver q r p).left = map q r p := by
+  simp only [mapOver, Over.homMk_left]
 
 /-- The relative fat join maps whose restriction to the fixed right input is the diagram. -/
 abbrev Extensions {K Z X S : SSet.{u}} (a : Z ⟶ S)
