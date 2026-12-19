@@ -86,6 +86,20 @@ theorem isIso_simplicialULiftExpComparison (X Y : SSet.{u}) :
   rw [← funext ha]
   exact E.bijective
 
+/-- The exponential comparison commutes with restriction along a map of
+small simplicial sets. -/
+theorem simplicialULiftExpComparison_pre {A B : SSet.{u}} (f : A ⟶ B) (Q : SSet.{u}) :
+    (SSet.uliftFunctor.{v, u}).map ((pre f).app Q) ≫ simplicialULiftExpComparison.{u, v} A Q =
+      simplicialULiftExpComparison.{u, v} B Q ≫
+        (pre ((SSet.uliftFunctor.{v, u}).map f)).app ((SSet.uliftFunctor.{v, u}).obj Q) := by
+  have hp : uncurry ((pre f).app Q) = f ▷ ((ihom B).obj Q) ≫ (ihom.ev B).app Q := by
+    simpa only [Category.id_comp, uncurry_id_eq_ev] using
+      uncurry_pre_app (X := Q) (𝟙 ((ihom B).obj Q)) f
+  apply uncurry_injective
+  rw [uncurry_map_simplicialULiftExpComparison, uncurry_pre_app, hp,
+    simplicialULiftExpComparison, uncurry_curry, Functor.map_comp,
+    ← Functor.LaxMonoidal.μ_natural_left_assoc]
+
 private abbrev liftedSpace (X : KanCat.{u}) := (SSet.uliftFunctor.{u + 1, u}).obj X.obj
 
 private abbrev pointedFiber (X : KanCat.{u}) := pointedSpaceFiber (spaces.ofKan X)

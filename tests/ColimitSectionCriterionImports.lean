@@ -9,4 +9,8 @@ example : List Lean.Name :=
     ``isColimitDiagram_iff_representableSectionRestriction,
     ``isColimitDiagram_iff_pointedMappingSectionRestriction,
     ``isColimitDiagram_of_geometric_pointedBaseInclusion,
-    ``isColimitDiagram_strictKanCoconeNerve_of_geometric]
+    ``isColimitDiagram_strictKanCoconeNerve_of_geometric,
+    ``small_pointedSpacesPullback_degree,
+    ``geometric_pointedBaseInclusion_of_isColimitDiagram,
+    ``isColimitDiagram_iff_geometric_pointedBaseInclusion,
+    ``isColimitDiagram_strictKanCoconeNerve_iff_geometric]
