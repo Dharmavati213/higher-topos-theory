@@ -62,6 +62,7 @@ public import HigherToposTheory.Chapter1.HomotopyGroupoids
 public import HigherToposTheory.Chapter1.FundamentalGroupoidComparison
 public import HigherToposTheory.Chapter1.WeakHomotopyEquivalences
 public import HigherToposTheory.Chapter1.GeometricHomotopyEnrichment
+public import HigherToposTheory.Chapter1.CompactlyGeneratedExponentials
 public import HigherToposTheory.Chapter1.GeometricHomotopyPoints
 public import HigherToposTheory.Chapter1.TopologicalEquivalenceCriterion
 public import HigherToposTheory.Chapter1.SimplicialGeometricComponents

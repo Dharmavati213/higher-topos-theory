@@ -279,6 +279,16 @@ example : List Lean.Name := [
   ``HigherToposTheory.cgWeakEquivalences_tensor,
   ``HigherToposTheory.isIso_geometricHomotopyFunctor_map]
 
+-- CompactlyGeneratedExponentials
+example : List Lean.Name := [
+  ``compactlyGenerated_prod_of_compactHausdorff,
+  ``cgFunctionSpace,
+  ``cgEvaluate_apply,
+  ``cgCurry_apply,
+  ``cgUncurry_apply,
+  ``cgFunctionAdjunction,
+  ``cgMonoidalClosed]
+
 -- GeometricHomotopyPoints
 example : List Lean.Name := [
   ``HigherToposTheory.localizedPoint_eq_iff,
