@@ -303,6 +303,7 @@ public import HigherToposTheory.Chapter4.Idempotents
 public import HigherToposTheory.Chapter4.RightAnodyneJoins
 public import HigherToposTheory.Chapter5.FilteredContractible
 public import HigherToposTheory.Chapter5.FilteredInitialFiber
+public import HigherToposTheory.Chapter5.FilteredSimplicialSets
 public import HigherToposTheory.Chapter5.DiagonalCofinal
 public import HigherToposTheory.Chapter4.IntervalMappingSpaces
 public import HigherToposTheory.Chapter4.IntervalNecklaceReplacement
