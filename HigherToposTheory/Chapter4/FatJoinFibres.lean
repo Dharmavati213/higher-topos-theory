@@ -34,7 +34,8 @@ and the paragraph before HTT Proposition 4.2.1.2 on p. 240.
   categorical equivalences. Then the induced map of pushouts is a categorical equivalence
   (`categoricalEquivalences_pushout_map_fatJoinLower` for the gluing to `X`,
   `categoricalEquivalences_pushout_map_fatJoin` for the gluing to `Y`). The `_of_factorization`
-  forms replace only the projection leg by a monomorphism followed by a categorical equivalence.
+  forms replace only the projection leg, by any map followed by a categorical equivalence; the
+  replacement need not be a monomorphism.
   Both follow from left properness, since the ends of the cylinder stay monomorphisms.
 * **Invariance with the printed hypotheses.** If `f : X ⟶ X'` and `g : Y ⟶ Y'` are categorical
   equivalences in the sense of HTT Definition 1.1.5.14, so is `fatJoin.map f g`
