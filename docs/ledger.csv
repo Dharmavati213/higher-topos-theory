@@ -430,7 +430,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 4.1.2.1,Proposition,4.1.2,246,228,planned,,
 4.1.2.2,Corollary,4.1.2,247,229,proved,HigherToposTheory.isRightAnodyne_of_comp,A cofibration of simplicial sets is a monomorphism. HTT deduces the corollary from Proposition 4.1.2.1 and the contravariant model structure of §2.1.4. Neither is formalized. The Book proof uses Proposition 4.1.1.3 instead: i and the composite are cofinal by (4). So j is cofinal by (2) and right anodyne by (4).
 4.1.2.3,Corollary,4.1.2,247,229,planned,,
-4.1.2.4,Corollary,4.1.2,248,230,planned,,
+4.1.2.4,Corollary,4.1.2,248,230,proved,HigherToposTheory.isRightAnodyne_of_isColimit_of_filtered | HigherToposTheory.isRightAnodyne_colimit_of_filtered,The actual colimit arrow of any small filtered diagram of right anodyne maps is right anodyne. Finite right horns give a small-object factorization preserving filtered colimits. The right factor is a trivial Kan fibration at each stage by Corollary 4.1.1.11.
 4.1.2.5,Proposition,4.1.2,248,230,planned,,
 4.1.2.6,Corollary,4.1.2,248,230,planned,,
 4.1.2.7,Corollary,4.1.2,248,230,planned,,
