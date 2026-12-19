@@ -300,6 +300,7 @@ public import HigherToposTheory.Chapter2.NCategoryTruncation
 public import HigherToposTheory.Chapter2.KanTruncationCharacterization
 public import HigherToposTheory.Chapter4.QuillenTheoremA
 public import HigherToposTheory.Chapter4.Idempotents
+public import HigherToposTheory.Chapter4.IntervalIdempotentObstruction
 public import HigherToposTheory.Chapter4.RightAnodyneJoins
 public import HigherToposTheory.Chapter5.FilteredContractible
 public import HigherToposTheory.Chapter5.FilteredInitialFiber
