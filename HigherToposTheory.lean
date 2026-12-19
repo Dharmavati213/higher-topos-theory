@@ -82,6 +82,7 @@ public import HigherToposTheory.Chapter1.GridFaceKanComparison
 public import HigherToposTheory.Chapter1.GridSimplexComparison
 public import HigherToposTheory.Chapter1.GridPrismKanLift
 public import HigherToposTheory.Chapter1.GeometricKanComparison
+public import HigherToposTheory.Chapter1.GeometricKanLifting
 public import HigherToposTheory.Chapter1.WeakContractibility
 public import HigherToposTheory.Chapter1.LabeledSimplicialResolution
 public import HigherToposTheory.Chapter1.LabeledResolutionRepresentables
