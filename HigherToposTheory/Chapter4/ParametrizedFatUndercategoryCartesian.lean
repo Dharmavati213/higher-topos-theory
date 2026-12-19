@@ -886,7 +886,9 @@ end RelativeFatJoin
 
 namespace ParametrizedFatUndercategory
 
-private theorem projection_postcomp {S : SSet.{u}} {K X Y : Over S}
+/-- The free endpoint of postcomposition is the image of the original
+free endpoint under the same map of targets. -/
+theorem projection_postcomp {S : SSet.{u}} {K X Y : Over S}
     (f : K ⟶ X) (q : X ⟶ Y) :
     (postcomp f q).left ≫ (projection (f ≫ q)).left = (projection f).left ≫ q.left := by
   have eq := congrArg (RelativeFatJoin.inrOver K (obj f) ≫ ·)
