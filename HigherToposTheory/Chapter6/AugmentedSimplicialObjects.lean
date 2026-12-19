@@ -206,7 +206,7 @@ theorem augmentedSimplicialObjectConeEquiv_inr {C : SSet.{u}} (V : AugmentedSimp
   rfl
 
 /-- A geometric realization is an augmented extension that is a colimit diagram. -/
-def IsGeometricRealization {C : SSet.{u}} (U : SimplicialObjectIn C)
+@[expose] def IsGeometricRealization {C : SSet.{u}} (U : SimplicialObjectIn C)
     (V : AugmentedSimplicialObjectIn C) : Prop :=
   V.forget = U ∧ IsColimitDiagram (augmentedSimplicialObjectConeEquiv C V)
 
