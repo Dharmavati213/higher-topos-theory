@@ -674,3 +674,4 @@ public import HigherToposTheory.Chapter5.AdjointColimitLemmas
 public import HigherToposTheory.Chapter4.RelativeColimitInvariance
 public import HigherToposTheory.Chapter4.PushoutPasting
 public import HigherToposTheory.Chapter5.FilteredFiberLifting
+public import HigherToposTheory.Chapter3.CylinderLifting

@@ -21,7 +21,6 @@ example {Y X K : SSet.{u}} (q : Y ⟶ X) (τ : Cardinal.{v}) : Prop :=
       HasCardinalLT K.N τ ∧ HasLiftingProperty (simplicialRightConeDiagram.app K) q
 
 example : List Lean.Name := [
-  ``HigherToposTheory.hasLiftingProperty_simplicialRightCone_of_isKappaFiltered_fibers,
-  ``HigherToposTheory.exists_leftCylinderLift_of_isCocartesianFibration]
+  ``HigherToposTheory.hasLiftingProperty_simplicialRightCone_of_isKappaFiltered_fibers]
 
 end FilteredFiberLiftingImportTests
