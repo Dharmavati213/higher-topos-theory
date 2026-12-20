@@ -28,7 +28,8 @@ namespace HigherToposTheory
 
 noncomputable section
 
-private theorem undercategoryToFixedSource_sectionEquivalence {S : SSet.{u}} [S.Quasicategory]
+/-- The actual join and fixed-source models of a point undercategory have equivalent section spaces. -/
+theorem undercategoryToFixedSource_sectionEquivalence {S : SSet.{u}} [S.Quasicategory]
     {p : (Δ[0] : SSet.{u}) ⟶ S} {a : S _⦋0⦌} (h : p = SSet.const a) :
     RightFibrationSectionEquivalence (Over.homMk (undercategoryToFixedSource h)
       (undercategoryToFixedSource_projection h) :
@@ -48,7 +49,8 @@ private theorem undercategoryToFixedSource_sectionEquivalence {S : SSet.{u}} [S.
   exact hasSimplicialHomotopyInverse_pullbackMap_of_leftFibrations hp hq f
     (undercategoryToFixedSource_projection rfl) v hf
 
-private theorem fixedSourceCotensorComparison_sectionEquivalence (A : KanCat.{u}) :
+/-- Evaluation identifies sections of the fixed-source fibration with sections of the cotensor. -/
+theorem fixedSourceCotensorComparison_sectionEquivalence (A : KanCat.{u}) :
     RightFibrationSectionEquivalence (fixedSourceCotensorComparison A) :=
   sectionEquivalence_of_leftFibrationVertexFibres _ (leftFibrations_fixedSourceArrowsTarget _)
     (leftFibrations_cotensor (leftFibrations_fixedSourceArrowsTarget _) _)
