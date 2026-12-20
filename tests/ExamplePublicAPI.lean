@@ -805,4 +805,7 @@ example : List Lean.Name := [
   ``RelativeNerve.leftAdjointFunctor,
   ``RelativeNerve.leftAdjointUnit,
   ``RelativeNerve.leftAdjointCounit,
-  ``RelativeNerve.adjunction]
+  ``RelativeNerve.adjunction,
+  ``RelativeNerve.strictFiberToLeftAdjointValueNatTrans,
+  ``RelativeNerve.simplicialGeometricWeakEquivalences_strictFiberToLeftAdjointValue,
+  ``RelativeNerve.simplicialGeometricWeakEquivalences_counit_app]

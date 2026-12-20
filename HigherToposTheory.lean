@@ -363,6 +363,7 @@ public import HigherToposTheory.Chapter3.MarkedHornSliceGenerators
 public import HigherToposTheory.Chapter3.MarkedCartesianFibrations
 public import HigherToposTheory.Chapter3.RelativeNerve
 public import HigherToposTheory.Chapter3.RelativeNerveLeftAdjoint
+public import HigherToposTheory.Chapter3.RelativeNerveLeftAdjointFiber
 public import HigherToposTheory.Chapter3.RelativeNerveCocartesian
 public import HigherToposTheory.Chapter3.MappingSimplexRelativeNerve
 public import HigherToposTheory.Chapter3.RelativeNerveMixedHoms
