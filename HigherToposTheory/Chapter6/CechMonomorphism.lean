@@ -3,8 +3,10 @@ module
 public import HigherToposTheory.Chapter6.MonomorphismCriteria
 public import HigherToposTheory.Chapter6.CechTruncation
 public import HigherToposTheory.Chapter6.ColimitTransformations
+public import HigherToposTheory.Chapter6.EffectiveEpimorphisms
 import all HigherToposTheory.Chapter6.UniversalColimits
 import all HigherToposTheory.Chapter6.ColimitTransformations
+import all HigherToposTheory.Chapter6.EffectiveEpimorphisms
 import HigherToposTheory.Chapter3.SharpRightAnodyne
 import HigherToposTheory.Chapter3.MarkedCartesianFibrations
 import LeanFormalizations.Quasicategories.RightConeAnodyne
@@ -451,6 +453,80 @@ theorem isMonomorphism_apexEdge_of_isCartesianTransformation [C.Quasicategory]
     rw [Category.assoc, Category.assoc, hβt]
   · rw [arrowVertexEquiv_δ_one_arrowTranspose]
     exact hFs
+
+/-! ### The edge `U₀ → X` of a Čech nerve -/
+
+/-- The vertex `[0]` of `N(Δ)ᵒᵖ` goes to the vertex `[0]` of `N(Δ₊)ᵒᵖ`. -/
+theorem const_degreeVertex_zero_comp_inclusion :
+    (SSet.const (degreeVertex.{u} 0) : (Δ[0] : SSet.{u}) ⟶ _) ≫
+      simplicialObjectAugmentationInclusion = SSet.const (augmentedSimplexVertex 0) := by
+  have h := const_degreeVertex_zero_comp_forget (𝟙 augmentedSimplicialObjectIndex.{u})
+  rw [AugmentedSimplicialObjectIn.forget_degree, AugmentedSimplicialObjectIn.forget_eq] at h
+  simp only [Category.comp_id] at h
+  exact h
+
+/-- The edge `[0] → [-1]` of the cone `N(Δ)ᵒᵖ ⋆ Δ⁰ ≅ N(Δ₊)ᵒᵖ` is the augmentation edge. Both are
+edges of `N(Δ₊)ᵒᵖ` from `[0]` to `[-1]`, and there is only one morphism between these objects. -/
+theorem joinEdge_degreeVertex_zero_augmentation :
+    (simplicialJoinStdIso 0 0).inv ≫
+      simplicialJoinBifunctor.map ((SSet.const (degreeVertex.{u} 0) : (Δ[0] : SSet.{u}) ⟶ _) ×ₘ
+        𝟙 (Δ[0] : SSet.{u})) ≫
+      simplicialObjectAugmentationIso.hom = augmentationEdgeMap := by
+  let g := (simplicialJoinStdIso 0 0).inv ≫
+      simplicialJoinBifunctor.map ((SSet.const (degreeVertex.{u} 0) : (Δ[0] : SSet.{u}) ⟶ _) ×ₘ
+        𝟙 (Δ[0] : SSet.{u})) ≫
+      simplicialObjectAugmentationIso.hom
+  have hv₁ : stdSimplex.δ (1 : Fin 2) ≫ g = SSet.const (augmentedSimplexVertex 0) := by
+    dsimp only [g]
+    rw [← Category.assoc, δ_one_comp_simplicialJoinStdIso_inv, ← Category.assoc,
+      simplicialJoinInl_naturality, Category.assoc, simplicialObjectAugmentationIso_inl,
+      const_degreeVertex_zero_comp_inclusion]
+  have hv₀ : stdSimplex.δ (0 : Fin 2) ≫ g = SSet.const augmentedEmptyVertex := by
+    dsimp only [g]
+    rw [← Category.assoc, δ_zero_comp_simplicialJoinStdIso_inv, ← Category.assoc,
+      simplicialJoinInr_naturality, Category.id_comp, simplicialObjectAugmentationIso_inr]
+    rfl
+  apply SSet.yonedaEquiv.injective
+  rw [Equiv.apply_symm_apply]
+  have h₀ := congrArg SSet.yonedaEquiv hv₁
+  have h₁ := congrArg SSet.yonedaEquiv hv₀
+  rw [stdSimplex.yonedaEquiv_δ_comp, SSet.yonedaEquiv_const] at h₀ h₁
+  have hl : (SSet.yonedaEquiv g).left = augmentationEdge.left :=
+    congrArg (fun x : ComposableArrows _ 0 ↦ x.obj 0) h₀
+  have hr : (SSet.yonedaEquiv g).right = augmentationEdge.right :=
+    congrArg (fun x : ComposableArrows _ 0 ↦ x.obj 0) h₁
+  refine ComposableArrows.ext₁ hl hr ?_
+  exact (subsingleton_augIdx_hom _ _ (by rw [hl]; exact augmentationEdge_obj_degree.{u} 0)
+    (by rw [hr]; exact augmentationEdge_obj_degree.{u} 1)).elim _ _
+
+/-- **The edge `p` in the diagram `Φ`.** If the outer cone of `Φ` is the cone of an augmented
+simplicial object `W`, then the edge `[0] → X` of `Φ` is the augmentation edge `W₀ → W₋₁`. -/
+theorem baseEdge_degreeVertex_zero_eq
+    {Φ : simplicialJoin (simplicialJoin (simplexCategoryNerve.{u}).op (Δ[0] : SSet.{u}))
+      (Δ[0] : SSet.{u}) ⟶ C} {W : AugmentedSimplicialObjectIn C}
+    (hW : simplicialJoinBifunctor.map (simplicialJoinInl _ Δ[0] ×ₘ 𝟙 (Δ[0] : SSet.{u})) ≫ Φ =
+      augmentedSimplicialObjectConeEquiv C W) :
+    baseEdge Φ (degreeVertex 0) = augmentationEdgeMap ≫ W := by
+  have hmap : simplicialJoinBifunctor.map
+      (((SSet.const (degreeVertex.{u} 0) : (Δ[0] : SSet.{u}) ⟶ _) ≫ simplicialJoinInl _ Δ[0]) ×ₘ
+        𝟙 (Δ[0] : SSet.{u})) =
+      simplicialJoinBifunctor.map ((SSet.const (degreeVertex.{u} 0) : (Δ[0] : SSet.{u}) ⟶ _) ×ₘ
+        𝟙 (Δ[0] : SSet.{u})) ≫
+        simplicialJoinBifunctor.map (simplicialJoinInl _ Δ[0] ×ₘ 𝟙 (Δ[0] : SSet.{u})) := by
+    rw [← Functor.map_comp, prod_comp, Category.comp_id]
+  rw [baseEdge, hmap, Category.assoc, hW, augmentedSimplicialObjectConeEquiv_apply,
+    ← joinEdge_degreeVertex_zero_augmentation]
+  simp only [Category.assoc]
+
+/-- For a Čech nerve `W` of `p` (`IsCechNerveOf W p`), the edge `[0] → X` of `Φ` is `p`. -/
+theorem baseEdge_degreeVertex_zero_eq_of_isCechNerveOf
+    {Φ : simplicialJoin (simplicialJoin (simplexCategoryNerve.{u}).op (Δ[0] : SSet.{u}))
+      (Δ[0] : SSet.{u}) ⟶ C} {W : AugmentedSimplicialObjectIn C} {c d : C _⦋0⦌}
+    {p : SSet.Edge c d} (hW : IsCechNerveOf W p)
+    (hΦ : simplicialJoinBifunctor.map (simplicialJoinInl _ Δ[0] ×ₘ 𝟙 (Δ[0] : SSet.{u})) ≫ Φ =
+      augmentedSimplicialObjectConeEquiv C W) :
+    baseEdge Φ (degreeVertex 0) = SSet.yonedaEquiv.symm p.edge := by
+  rw [baseEdge_degreeVertex_zero_eq hΦ, augmentationEdgeMap_comp, hW.2]
 
 end CechTruncation
 
