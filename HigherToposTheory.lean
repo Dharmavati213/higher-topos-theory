@@ -44,6 +44,8 @@ public import HigherToposTheory.Chapter1.FreeEndomorphismPresentation
 public import HigherToposTheory.Chapter1.Quasicategories
 public import HigherToposTheory.Chapter1.FunctorSimplicialSets
 public import HigherToposTheory.Chapter5.ColimitDiagramRestriction
+public import HigherToposTheory.Chapter5.CartesianSectionColimits
+public import HigherToposTheory.Chapter5.InitialSections
 public import HigherToposTheory.Chapter1.SimplicialJoin
 public import HigherToposTheory.Chapter1.AugmentedOrdinalCuts
 public import HigherToposTheory.Chapter1.SimplicialJoinDegreewise
@@ -464,6 +466,7 @@ public import HigherToposTheory.Chapter4.GeneralLeftKanExtension
 public import HigherToposTheory.Chapter4.LeftKanFactorizationCocartesian
 public import HigherToposTheory.Chapter4.GeneralLeftKanFactorizationChoice
 public import HigherToposTheory.Chapter4.FullInclusionKanExtension
+public import HigherToposTheory.Chapter4.RelativeSectionFatUndercategory
 public import HigherToposTheory.Chapter4.RelativeColimitConeKan
 public import HigherToposTheory.Chapter4.OppositeRelativeKanExtensions
 public import HigherToposTheory.Chapter4.PointwiseKanExtensionColimits
@@ -477,6 +480,7 @@ public import HigherToposTheory.Chapter4.PointwiseKanExtensionSection
 public import HigherToposTheory.Chapter4.PointwiseKanExtensionCocartesian
 public import HigherToposTheory.Chapter4.PointwiseKanExtensionBoundarySections
 public import HigherToposTheory.Chapter4.ParametrizedFatUndercategorySections
+public import HigherToposTheory.Chapter4.ProductSections
 public import HigherToposTheory.Chapter4.RelativeJoyalLiftTransfer
 public import HigherToposTheory.Chapter2.RightMappingSpaceFibrations
 public import HigherToposTheory.Chapter2.LowKanTruncation
@@ -642,6 +646,7 @@ public import HigherToposTheory.Chapter3.SharpMappingRightFibration
 public import HigherToposTheory.Chapter5.ZeroSpherePostcomposition
 public import HigherToposTheory.Chapter5.FilteredTopologicalCategoryComparison
 public import HigherToposTheory.Chapter5.Presheaves
+public import HigherToposTheory.Chapter5.PresheafSequentialColimits
 public import HigherToposTheory.Chapter5.TopologicalNerveCommonTarget
 public import HigherToposTheory.Chapter5.CompactGroups
 public import HigherToposTheory.Chapter3.MarkedOppositeFamily
