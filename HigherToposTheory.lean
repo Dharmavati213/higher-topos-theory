@@ -353,6 +353,7 @@ public import HigherToposTheory.Chapter3.MarkedAnodyne
 public import HigherToposTheory.Chapter3.MarkedHornSliceGenerators
 public import HigherToposTheory.Chapter3.MarkedCartesianFibrations
 public import HigherToposTheory.Chapter3.RelativeNerve
+public import HigherToposTheory.Chapter3.RelativeNerveCocartesian
 public import HigherToposTheory.Chapter3.RelativeNerveMixedHoms
 public import HigherToposTheory.Chapter3.RelativeNerveUnstraightening
 public import HigherToposTheory.Chapter3.RelativeNerveFiberEquivalence
