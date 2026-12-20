@@ -324,7 +324,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 3.1.4.6,Remark,3.1.4,180,162,planned,,
 3.1.5.1,Theorem,3.1.5,181,163,planned,,
 3.1.5.2,Proposition,3.1.5,182,164,planned,,
-3.1.5.3,Proposition,3.1.5,183,165,planned,HigherToposTheory.MarkedSSet.flatOverAdjunction | HigherToposTheory.MarkedSSet.cofibrations_flatOver_map,"The ordinary minimal-marking and forgetful adjunction is proved over every simplicial set. Minimal marking preserves cofibrations. Preservation of trivial cofibrations and the Quillen equivalence over a Kan complex remain planned."
+3.1.5.3,Proposition,3.1.5,183,165,proved,HigherToposTheory.MarkedSSet.isQuillenAdjunction_flatOver | HigherToposTheory.MarkedSSet.flatOverQuillenCriterion | HigherToposTheory.MarkedSSet.exists_flatMarkingQuillenComparison,The original minimal-marking and forgetful adjunction is Quillen over every simplicial set. Over a Kan base the original mate detects weak equivalences and the derived unit and counit are isomorphisms.
 3.1.5.4,Proposition,3.1.5,184,166,planned,,
 3.1.5.5,Remark,3.1.5,185,167,planned,,
 3.1.5.6,Proposition,3.1.5,185,167,planned,HigherToposTheory.MarkedSSet.sharpOverAdjunction | HigherToposTheory.MarkedSSet.isIso_sharpOverAdjunction_counit_app | HigherToposTheory.MarkedSSet.mono_forgetOver_map,"The ordinary forgetful and maximal-marking adjunction is proved over every simplicial set. The forgetful functor preserves cofibrations and the counit is an isomorphism at every object. The comparison of weak equivalences and the Quillen equivalence remain planned."
