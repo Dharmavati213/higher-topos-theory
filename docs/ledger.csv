@@ -855,7 +855,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 5.5.1.1,Theorem,5.5.1,475,457,planned,,
 5.5.1.2,Proposition,5.5.1,476,458,planned,,
 5.5.1.3,Lemma,5.5.1,477,459,planned,,
-5.5.1.4,Lemma,5.5.1,477,459,planned,,
+5.5.1.4,Lemma,5.5.1,477,459,proved,HigherToposTheory.IsQuasicategoryLeftAdjoint.isKappaCompactObject_image | HigherToposTheory.IsKappaCompactObject | HigherToposTheory.IsSmallKappaContinuous,"For an arbitrary original adjunction with a right adjoint preserving small κ-filtered colimits, the left adjoint carries a κ-compact x to the actual object F(x). Small indices have their own universe bound. Compactness is tested with the original covariant Yoneda restriction on the supplied right-cone colimit. The literal left-fibration comparison over that cone uses both faces of the chosen coCartesian lift and the source coordinate restricting to G. The construction uses the mounted native colimit test 3.3.4.5 and is used by the proof of 5.5.1.1."
 5.5.1.5,Remark,5.5.1,478,460,planned,,
 5.5.1.6,Remark,5.5.1,478,460,planned,,
 5.5.1.7,Remark,5.5.1,478,460,planned,,
