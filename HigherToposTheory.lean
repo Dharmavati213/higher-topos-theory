@@ -681,6 +681,7 @@ public import HigherToposTheory.Chapter4.JoinParameterComparison
 public import HigherToposTheory.Chapter4.FatJoinGeneral
 public import HigherToposTheory.Chapter4.FatConeCartesianEdges
 public import HigherToposTheory.Chapter5.CartesianCorrespondenceMapping
+public import HigherToposTheory.Chapter5.MixedSliceCartesian
 public import HigherToposTheory.Chapter4.RelativeFatJoin
 public import HigherToposTheory.Chapter4.ParametrizedFatUndercategoryCartesian
 public import HigherToposTheory.Chapter4.ParametrizedFatUndercategoryFiber
