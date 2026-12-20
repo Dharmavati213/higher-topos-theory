@@ -2,11 +2,13 @@ module
 
 public import HigherToposTheory.Chapter5.QuasicategoryAdjunction
 import HigherToposTheory.Chapter2.CartesianFiberwiseEquivalence
-import HigherToposTheory.Chapter3.CartesianCategoricalFibrations
+import HigherToposTheory.Chapter3.CartesianCocartesianKanBase
 import HigherToposTheory.Chapter3.MarkedFinalFiberExtension
 import HigherToposTheory.Chapter4.CategoricalEquivalenceConverse
 import HigherToposTheory.Chapter4.Cofinality
 import LeanFormalizations.Quasicategories.BoundaryFactorization
+import LeanFormalizations.Quasicategories.CategoricalEquivalenceOpposite
+import LeanFormalizations.Quasicategories.CartesianFibrationOpposite
 import LeanFormalizations.Quasicategories.CoherentIsomorphismExtensions
 import LeanFormalizations.Quasicategories.CoherentRelativeRetraction
 import all LeanFormalizations.Quasicategories.CylinderMappingFiberKan
@@ -215,7 +217,9 @@ private theorem color_apply {K : SSet.{u}} (i : Fin 2) {n : ℕ} (z : K _⦋n⦌
     (j : Fin (n + 1)) : ((color K i).app (op ⦋n⦌) z) j = i := by
   rfl
 
-private theorem colored_zero (K : SSet.{u}) : colored (Over.mk (color K 0)) = ⊥ := by
+/-- A probe over the zero endpoint has empty final-color subcomplex. -/
+theorem colored_zero (K : SSet.{u}) :
+    colored (Over.mk (SSet.const (stdSimplex.obj₀Equiv.symm (0 : Fin 2)) : K ⟶ I)) = ⊥ := by
   ext ⟨⟨n⟩⟩ z
   change (color K 0).app (op ⦋n⦌) z ∈ final.obj (op ⦋n⦌) ↔ False
   rw [stdSimplex.mem_face_iff]
@@ -662,6 +666,12 @@ def associatedRightCylinder {C D : SSet.{u}} (g : D ⟶ C) :
   atSource := congrArg Over.Hom.left (cylinderOver_atSource g)
   atTarget := congrArg Over.Hom.left (cylinderOver_atTarget g)
 
+/-- The associated right cylinder has the underlying map of the universal probe. -/
+theorem associatedRightCylinder_hom {C D : SSet.{u}} (g : D ⟶ C) :
+    (associatedRightCylinder g).hom = (cylinderOver g).left := by
+  unfold associatedRightCylinder
+  rfl
+
 /-- The actual component of the universal cylinder is its specified cross edge. -/
 theorem associatedRightCylinder_edge {C D : SSet.{u}} (g : D ⟶ C) (y : D _⦋0⦌) :
     IntervalCorrespondence.intervalEdge y ≫ (associatedRightCylinder g).hom =
@@ -874,45 +884,123 @@ theorem isCartesianEdge_iff_of_equivalence_over {X Y S : SSet.{u}}
   have hCart := isCartesianEdge_image_of_rlp_monomorphisms r p hr (e ≫ i) hLift
   rwa [Category.assoc, hi] at hCart
 
-/-- **HTT Proposition 5.2.1.3(2).** The associated right functor is carried
-in either direction by a categorical equivalence of Cartesian correspondences
-which commutes with the specified source and target diagrams. -/
-theorem isAssociatedRight_iff_of_equivalence {C D : SSet.{u}}
-    (M₀ M : IntervalCorrespondence C D) (s : M₀.total ⟶ M.total) (g : D ⟶ C)
+private theorem isCartesianFibration_precomp_of_equivalence {X Y S : SSet.{u}}
+    (s : X ⟶ Y) (p : Y ⟶ S) (hp : categoricalFibrations p)
+    (hsp : categoricalFibrations (s ≫ p)) (hs : categoricalEquivalences s)
+    (h : IsCartesianFibration p) : IsCartesianFibration (s ≫ p) := by
+  refine ⟨((quasicategoryIsofibrations_iff _).1
+    (categoricalFibrations_le_quasicategoryIsofibrations _ hsp)).1, ?_⟩
+  intro f x hx
+  obtain ⟨e, heTarget, heBase, he⟩ := h.2 f (x ≫ s) (by simpa [Category.assoc] using hx)
+  obtain ⟨W, i, r, v, hi, hiEquiv, hr, hiv, hv⟩ := exists_retractedFactorization s p hsp hs
+  let d : (Δ[0] : SSet.{u}) ⟶ Δ[1] := stdSimplex.δ (0 : Fin 2)
+  have sq : CommSq (x ≫ i) d r e := ⟨by rw [Category.assoc, hi, heTarget]⟩
+  obtain ⟨l⟩ := ((hr d (monomorphisms.infer_property d)).sq_hasLift sq).exists_lift
+  have hrFib : categoricalFibrations (r ≫ p) :=
+    categoricalFibrations.comp_mem _ _ (fun _ _ k hk ↦ hr k hk.1) hp
+  have hvFib : categoricalFibrations (v ≫ s ≫ p) := hv.symm ▸ hrFib
+  have hvEquiv : categoricalEquivalences v :=
+    categoricalEquivalences.of_precomp i v hiEquiv (hiv.symm ▸ categoricalEquivalences.id_mem _)
+  have hl : IsCartesianEdge (r ≫ p) l.l :=
+    (isCartesianEdge_iff_of_equivalence_over r p hp hrFib
+      (categoricalEquivalence_of_rlp_monomorphisms hr) l.l).2 (l.fac_right.symm ▸ he)
+  refine ⟨l.l ≫ v, ?_, ?_, ?_⟩
+  · change d ≫ (l.l ≫ v) = x
+    rw [← Category.assoc, l.fac_left, Category.assoc, hiv, Category.comp_id]
+  · rw [Category.assoc, hv, ← Category.assoc, l.fac_right, heBase]
+  · exact (isCartesianEdge_iff_of_equivalence_over v (s ≫ p) hsp hvFib hvEquiv l.l).1
+      (hv.symm ▸ hl)
+
+/-- A categorical equivalence over the base between categorical fibrations
+transports Cartesian fibrations. The transported lifts are edges over the original base edges. -/
+theorem isCartesianFibration_iff_of_equivalence_over {X Y S : SSet.{u}}
+    (s : X ⟶ Y) (p : Y ⟶ S) (hp : categoricalFibrations p)
+    (hsp : categoricalFibrations (s ≫ p)) (hs : categoricalEquivalences s) :
+    IsCartesianFibration (s ≫ p) ↔ IsCartesianFibration p := by
+  refine ⟨?_, isCartesianFibration_precomp_of_equivalence s p hp hsp hs⟩
+  intro h
+  obtain ⟨W, i, r, v, _, hiEquiv, hr, hiv, hv⟩ := exists_retractedFactorization s p hsp hs
+  obtain ⟨j, _, hj, _⟩ := exists_coherentSection_of_rlp_monomorphisms hr
+  have hjEquiv : categoricalEquivalences j := categoricalEquivalences.of_postcomp j r
+    (categoricalEquivalence_of_rlp_monomorphisms hr) (hj.symm ▸ categoricalEquivalences.id_mem _)
+  have hvEquiv : categoricalEquivalences v :=
+    categoricalEquivalences.of_precomp i v hiEquiv (hiv.symm ▸ categoricalEquivalences.id_mem _)
+  have hw : (j ≫ v) ≫ (s ≫ p) = p := by
+    rw [Category.assoc, hv, ← Category.assoc, hj, Category.id_comp]
+  exact hw ▸ isCartesianFibration_precomp_of_equivalence (j ≫ v) (s ≫ p) hsp
+    (hw.symm ▸ hp) (categoricalEquivalences.comp_mem _ _ hjEquiv hvEquiv) h
+
+/-- A categorical equivalence over the base between categorical fibrations
+transports coCartesian fibrations. For interval correspondences, this supplies the
+transport of the coCartesian structure used in HTT Corollary 5.2.2.5. -/
+theorem isCocartesianFibration_iff_of_equivalence_over {X Y S : SSet.{u}}
+    (s : X ⟶ Y) (p : Y ⟶ S) (hp : categoricalFibrations p)
+    (hsp : categoricalFibrations (s ≫ p)) (hs : categoricalEquivalences s) :
+    IsCocartesianFibration (s ≫ p) ↔ IsCocartesianFibration p := by
+  unfold IsCocartesianFibration
+  rw [Functor.map_comp]
+  exact isCartesianFibration_iff_of_equivalence_over (opFunctor.map s) (opFunctor.map p)
+    ((categoricalFibrations_op_iff p).2 hp)
+    (by simpa only [Functor.map_comp] using (categoricalFibrations_op_iff (s ≫ p)).2 hsp)
+    ((categoricalEquivalences_op_iff s).2 hs)
+
+/-- A categorical equivalence over the base between categorical fibrations
+preserves and reflects coCartesian edges, by opposition. -/
+theorem isCocartesianEdge_iff_of_equivalence_over {X Y S : SSet.{u}}
+    (s : X ⟶ Y) (p : Y ⟶ S) (hp : categoricalFibrations p)
+    (hsp : categoricalFibrations (s ≫ p)) (hs : categoricalEquivalences s)
+    (e : (I : SSet.{u}) ⟶ X) :
+    IsCocartesianEdge (s ≫ p) e ↔ IsCocartesianEdge p (e ≫ s) := by
+  have hp' := (categoricalFibrations_op_iff p).2 hp
+  have hsp' := (categoricalFibrations_op_iff (s ≫ p)).2 hsp
+  rw [Functor.map_comp] at hsp'
+  unfold IsCocartesianEdge
+  rw [Functor.map_comp, LeanFormalizations.Quasicategories.opEdgeMap_comp]
+  exact isCartesianEdge_iff_of_equivalence_over _ _ hp' hsp'
+    ((categoricalEquivalences_op_iff s).2 hs) _
+
+-- The right and left associated functors use the same cylinder comparison;
+-- only the prescribed diagrams and the property of their component edges vary.
+private theorem exists_cylinder_iff_of_equivalence {C D K : SSet.{u}}
+    (M₀ M : IntervalCorrespondence C D) (s : M₀.total ⟶ M.total)
+    (left₀ right₀ : K ⟶ M₀.total) (left right : K ⟶ M.total)
     (w : s ≫ M.projection = M₀.projection)
-    (hs₀ : M₀.sourceInclusion ≫ s = M.sourceInclusion)
-    (hs₁ : M₀.targetInclusion ≫ s = M.targetInclusion) (hs : categoricalEquivalences s)
-    (h₀ : IsCartesianFibration M₀.projection) (h : IsCartesianFibration M.projection) :
-    M₀.IsAssociatedRight g ↔ M.IsAssociatedRight g := by
-  have hFib := h.categoricalFibrations
-  have h₀Fib : categoricalFibrations (s ≫ M.projection) := w.symm ▸ h₀.categoricalFibrations
+    (hleft : left₀ ≫ s = left) (hright : right₀ ≫ s = right) (hs : categoricalEquivalences s)
+    (h₀Fib : categoricalFibrations M₀.projection) (hFib : categoricalFibrations M.projection)
+    (P : ∀ {Z : SSet.{u}}, (Z ⟶ I) → (I ⟶ Z) → Prop)
+    (hP : ∀ {X Y : SSet.{u}} (t : X ⟶ Y) (p : Y ⟶ I),
+      categoricalFibrations p → categoricalFibrations (t ≫ p) → categoricalEquivalences t →
+      ∀ e : I ⟶ X, P (t ≫ p) e ↔ P p (e ≫ t)) :
+    (∃ F : M₀.Cylinder left₀ right₀, ∀ y, P M₀.projection (IntervalCorrespondence.intervalEdge y ≫ F.hom)) ↔
+      (∃ F : M.Cylinder left right, ∀ y, P M.projection (IntervalCorrespondence.intervalEdge y ≫ F.hom)) := by
+  have hComp : categoricalFibrations (s ≫ M.projection) := w.symm ▸ h₀Fib
   constructor
   · rintro ⟨F, hF⟩
     refine ⟨⟨F.hom ≫ s, ?_, ?_, ?_⟩, ?_⟩
     · rw [Category.assoc, w, F.over]
-    · rw [← Category.assoc, F.atSource, Category.assoc, hs₀]
-    · rw [← Category.assoc, F.atTarget, hs₁]
+    · rw [← Category.assoc, F.atSource, hleft]
+    · rw [← Category.assoc, F.atTarget, hright]
     · intro y
       rw [← Category.assoc]
-      exact (isCartesianEdge_iff_of_equivalence_over s M.projection hFib h₀Fib hs _).1
+      exact (hP s M.projection hFib hComp hs _).1
         (w.symm ▸ hF y)
   · rintro ⟨F, hF⟩
-    obtain ⟨W, i, r, v, hi, hiEquiv, hr, hiv, hv⟩ := exists_retractedFactorization s M.projection h₀Fib hs
+    obtain ⟨W, i, r, v, hi, hiEquiv, hr, hiv, hv⟩ := exists_retractedFactorization s M.projection hComp hs
     have hrEquiv : categoricalEquivalences r := categoricalEquivalence_of_rlp_monomorphisms hr
     have hvEquiv : categoricalEquivalences v := categoricalEquivalences.of_precomp i v hiEquiv
       (hiv.symm ▸ categoricalEquivalences.id_mem _)
     have hrFib : categoricalFibrations (r ≫ M.projection) :=
       categoricalFibrations.comp_mem _ _ (fun _ _ q hq ↦ hr q hq.1) hFib
     have hvOver : v ≫ M₀.projection = r ≫ M.projection := by rw [← w, hv]
-    let j := D ◁ (boundary 1).ι
+    let j := K ◁ (boundary 1).ι
     have hMonoApp (d : SimplexCategoryᵒᵖ) : Mono (j.app d) := by
       apply (mono_iff_injective _).2
       rintro ⟨a, x⟩ ⟨b, y⟩ e
       change (a, x.1) = (b, y.1) at e
-      exact Prod.ext (congrArg (fun z : D.obj d × (I : SSet.{u}).obj d ↦ z.1) e)
-        (Subtype.ext (congrArg (fun z : D.obj d × (I : SSet.{u}).obj d ↦ z.2) e))
+      exact Prod.ext (congrArg (fun z : K.obj d × (I : SSet.{u}).obj d ↦ z.1) e)
+        (Subtype.ext (congrArg (fun z : K.obj d × (I : SSet.{u}).obj d ↦ z.2) e))
     let : Mono j := NatTrans.mono_of_mono_app j
-    let a := boundaryOneFamily (g ≫ M₀.sourceInclusion) M₀.targetInclusion
+    let a := boundaryOneFamily left₀ right₀
     have sq : CommSq (a ≫ i) j r F.hom := ⟨by
       rw [Category.assoc, hi]
       apply SSet.hom_ext
@@ -927,39 +1015,69 @@ theorem isAssociatedRight_iff_of_equivalence {C D : SSet.{u}}
       · rw [hk, ite_eq_left rfl]
         have hLeft := ConcreteCategory.congr_hom (NatTrans.congr_app F.atSource d) z
         have hComp := ConcreteCategory.congr_hom
-          (NatTrans.congr_app (Category.assoc g _ _ |>.trans (congrArg (g ≫ ·) hs₀)) d) z
+          (NatTrans.congr_app hleft d) z
         exact hComp.trans hLeft.symm
       · have hk' : k = 1 := (show ∀ j : Fin 2, j ≠ 0 → j = 1 by decide) k hk
         rw [hk', ite_eq_right (by decide : (1 : Fin 2) ≠ 0)]
         have hRight := ConcreteCategory.congr_hom (NatTrans.congr_app F.atTarget d) z
-        have hComp := ConcreteCategory.congr_hom (NatTrans.congr_app hs₁ d) z
+        have hComp := ConcreteCategory.congr_hom (NatTrans.congr_app hright d) z
         exact hComp.trans hRight.symm⟩
     obtain ⟨l⟩ := ((hr j inferInstance).sq_hasLift sq).exists_lift
     have hBoundary : j ≫ l.l ≫ v = a := by
       rw [← Category.assoc, l.fac_left, Category.assoc, hiv, Category.comp_id]
-    have hEnd (k : Fin 2) : IntervalCorrespondence.intervalFace D k ≫ (l.l ≫ v) =
-        if k = 0 then g ≫ M₀.sourceInclusion else M₀.targetInclusion := by
+    have hEnd (k : Fin 2) : IntervalCorrespondence.intervalFace K k ≫ (l.l ≫ v) =
+        if k = 0 then left₀ else right₀ := by
       apply SSet.hom_ext
       intro d
       apply ConcreteCategory.hom_ext
       intro z
       let x : (∂Δ[1] : SSet.{u}).obj d := boundaryEndpointSimplex k
-      let pair : (D ⊗ (∂Δ[1] : SSet.{u})).obj d := (z, x)
+      let pair : (K ⊗ (∂Δ[1] : SSet.{u})).obj d := (z, x)
       exact (ConcreteCategory.congr_hom (NatTrans.congr_app hBoundary d) pair).trans
         (boundaryOneFamily_app_endpoint _ _ k z)
     refine ⟨⟨l.l ≫ v, ?_, hEnd 0, hEnd 1⟩, ?_⟩
     · rw [Category.assoc, hvOver, ← Category.assoc, l.fac_right, F.over]
     · intro y
       let e := IntervalCorrespondence.intervalEdge y ≫ l.l
-      have he : IsCartesianEdge M.projection (e ≫ r) := by
+      have he : P M.projection (e ≫ r) := by
         dsimp only [e]
         rw [Category.assoc, l.fac_right]
         exact hF y
-      have hrCart := (isCartesianEdge_iff_of_equivalence_over r M.projection
+      have hrEdge := (hP r M.projection
         hFib hrFib hrEquiv e).2 he
-      have hvCart := (isCartesianEdge_iff_of_equivalence_over v M₀.projection
-        h₀.categoricalFibrations (hvOver.symm ▸ hrFib) hvEquiv e).1 (hvOver.symm ▸ hrCart)
-      simpa only [e, Category.assoc] using hvCart
+      have hvEdge := (hP v M₀.projection
+        h₀Fib (hvOver.symm ▸ hrFib) hvEquiv e).1 (hvOver.symm ▸ hrEdge)
+      simpa only [e, Category.assoc] using hvEdge
+
+/-- **HTT Proposition 5.2.1.3(2).** The associated right functor is carried
+in either direction by a categorical equivalence of Cartesian correspondences
+which commutes with the specified source and target diagrams. -/
+theorem isAssociatedRight_iff_of_equivalence {C D : SSet.{u}}
+    (M₀ M : IntervalCorrespondence C D) (s : M₀.total ⟶ M.total) (g : D ⟶ C)
+    (w : s ≫ M.projection = M₀.projection)
+    (hs₀ : M₀.sourceInclusion ≫ s = M.sourceInclusion)
+    (hs₁ : M₀.targetInclusion ≫ s = M.targetInclusion) (hs : categoricalEquivalences s)
+    (h₀ : IsCartesianFibration M₀.projection) (h : IsCartesianFibration M.projection) :
+    M₀.IsAssociatedRight g ↔ M.IsAssociatedRight g :=
+  exists_cylinder_iff_of_equivalence M₀ M s (g ≫ M₀.sourceInclusion) M₀.targetInclusion
+    (g ≫ M.sourceInclusion) M.targetInclusion w (by rw [Category.assoc, hs₀]) hs₁ hs
+    h₀.categoricalFibrations h.categoricalFibrations IsCartesianEdge isCartesianEdge_iff_of_equivalence_over
+
+/-- The coCartesian dual of HTT Proposition 5.2.1.3(2), used in the proof of
+Proposition 5.2.2.6 (April 2017, printed pp. 341–342,
+[PDF pp. 359–360](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=359)). The original left
+functor is associated to either correspondence precisely when it is
+associated to the other, with both specified endpoint inclusions preserved. -/
+theorem isAssociatedLeft_iff_of_equivalence {C D : SSet.{u}}
+    (M₀ M : IntervalCorrespondence C D) (s : M₀.total ⟶ M.total) (f : C ⟶ D)
+    (w : s ≫ M.projection = M₀.projection)
+    (hs₀ : M₀.sourceInclusion ≫ s = M.sourceInclusion)
+    (hs₁ : M₀.targetInclusion ≫ s = M.targetInclusion) (hs : categoricalEquivalences s)
+    (h₀ : IsCocartesianFibration M₀.projection) (h : IsCocartesianFibration M.projection) :
+    M₀.IsAssociatedLeft f ↔ M.IsAssociatedLeft f :=
+  exists_cylinder_iff_of_equivalence M₀ M s M₀.sourceInclusion (f ≫ M₀.targetInclusion)
+    M.sourceInclusion (f ≫ M.targetInclusion) w hs₀ (by rw [Category.assoc, hs₁]) hs
+    h₀.categoricalFibrations h.categoricalFibrations IsCocartesianEdge isCocartesianEdge_iff_of_equivalence_over
 
 open MarkedSSet in
 private theorem exists_markedExtension_atFinal {A X : MarkedSSet.{u}}
