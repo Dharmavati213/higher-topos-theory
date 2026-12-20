@@ -1719,7 +1719,7 @@ A.3.6.15,Proposition,A.3.6,920,902,planned,,
 A.3.6.16,Proposition,A.3.6,921,903,planned,,
 A.3.6.17,Lemma,A.3.6,922,904,planned,,
 A.3.6.18,Corollary,A.3.6,923,905,planned,,
-A.3.7.1,Lemma,A.3.7,924,906,planned,,
+A.3.7.1,Lemma,A.3.7,924,906,proved,HigherToposTheory.isDerivedLocalEquivalence_iff_mapping_trivialKanFibration,Derived locality for an arbitrary class of homotopy-category maps is equivalent to trivial Kan lifting for the original enriched restriction map. The proof compares actual vertex fibers through the two left-proper pushouts.
 A.3.7.2,Corollary,A.3.7,926,908,planned,,
 A.3.7.3,Proposition,A.3.7,926,908,planned,,
 A.3.7.4,Proposition,A.3.7,928,910,planned,,
