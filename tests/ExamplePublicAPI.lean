@@ -6,6 +6,14 @@ import HigherToposTheory
 
 open CategoryTheory HigherToposTheory SSet
 
+-- Enriched diagram models and good-cell descent
+example : List Lean.Name := [
+  ``EnrichedFunctorCategory.exists_projectiveEnrichedDiagramModel,
+  ``EnrichedFunctorCategory.exists_boundedEnrichedDiagramGenerators,
+  ``EnrichedFunctorCategory.exists_enrichedPresentabilityRank,
+  ``EnrichedFunctorCategory.exists_enrichedStageActions,
+  ``EnrichedFunctorCategory.GoodCellSlice.fromSource_toTarget]
+
 -- AccessibleSubcategoryLocalGeneration
 example : List Lean.Name := [
   ``IsKappaAccessibleSubcategory.eventually_containsSmallFilteredSubcolimits,

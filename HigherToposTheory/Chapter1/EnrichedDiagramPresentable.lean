@@ -14,7 +14,7 @@ generator. Evaluation preserves the colimits used to test presentability.
 
 public section
 
-open CategoryTheory Category Limits
+open CategoryTheory Category Limits Opposite
 
 universe u v w a h
 
@@ -130,6 +130,81 @@ theorem isLocallyPresentable [IsLocallyPresentable.{w} A] (S : EnrichedCotensors
     IsLocallyPresentable.{w} (EnrichedFunctorCategory V C A) := by
   obtain ⟨κ, hκ, hA⟩ := ‹IsLocallyPresentable.{w} A›
   exact ⟨κ, hκ, isCardinalLocallyPresentable C T κ S⟩
+
+private theorem rightAdjoint_isCardinalAccessible {κ : Cardinal.{w}} [Fact κ.IsRegular]
+    [HasColimitsOfSize.{w, w} A] {L R : A ⥤ A} (adj : L ⊣ R)
+    {P : ObjectProperty A} (hP : P.IsStrongGenerator)
+    (h : ∀ X, P X → IsCardinalPresentable X κ ∧ IsCardinalPresentable (L.obj X) κ) :
+    R.IsCardinalAccessible κ where
+  preservesColimitOfShape J := ⟨fun {D} ↦ by
+    let c := colimit.cocone D
+    let d := colimit.cocone (D ⋙ R)
+    let m := (colimit.isColimit (D ⋙ R)).desc (R.mapCocone c)
+    have hbij (X : A) (hX : P X) :
+        Function.Bijective (fun f : X ⟶ d.pt ↦ f ≫ m) := by
+      let : IsCardinalPresentable X κ := (h X hX).1
+      let : IsCardinalPresentable (L.obj X) κ := (h X hX).2
+      let E := coyoneda.obj (op X)
+      let : PreservesColimitsOfShape J E := preservesColimitsOfShape_of_isCardinalPresentable X κ J
+      let : PreservesColimitsOfShape J ((L.op ⋙ coyoneda).obj (op X)) :=
+        preservesColimitsOfShape_of_isCardinalPresentable (L.obj X) κ J
+      let : PreservesColimitsOfShape J (R ⋙ E) :=
+        preservesColimitsOfShape_of_natIso ((Adjunction.compCoyonedaIso adj).app (op X))
+      let hc := isColimitOfPreserves (R ⋙ E) (colimit.isColimit D)
+      let hd := isColimitOfPreserves E (colimit.isColimit (D ⋙ R))
+      have hm : IsIso (E.map m) := by
+        change IsIso (E.map m : (E.mapCocone d).pt ⟶ ((R ⋙ E).mapCocone c).pt)
+        have he : E.map m = hd.desc ((R ⋙ E).mapCocone c) := by
+          apply hd.hom_ext
+          intro j
+          rw [hd.fac]
+          change E.map _ ≫ E.map m = E.map (R.map (c.ι.app j))
+          rw [← E.map_comp, (colimit.isColimit (D ⋙ R)).fac (R.mapCocone c)]
+          rfl
+        rw [he, ← hd.nonempty_isColimit_iff_isIso_desc]
+        exact ⟨hc⟩
+      exact (isIso_iff_bijective (E.map m)).mp hm
+    let : Mono m := (hP.isSeparating.mono_iff m).2
+      (fun X hX _ _ eq ↦ (hbij X hX).1 eq)
+    have hm : IsIso m := hP.isIso_of_mono m (fun X hX ↦ (hbij X hX).2)
+    exact preservesColimit_of_preserves_colimit_cocone (colimit.isColimit D)
+      (((colimit.isColimit (D ⋙ R)).nonempty_isColimit_iff_isIso_desc).2 hm).some⟩
+
+/-- Simultaneously bound the index objects, an auxiliary small family of target
+objects, and all cotensors by the indexing hom objects. The auxiliary family can
+contain the endpoints of the generators in HTT A.3.3.3. -/
+theorem exists_enrichedPresentabilityRank [IsLocallyPresentable.{w} A]
+    {I : Type w} (objects : I → A) (S : EnrichedCotensors V A) :
+    ∃ (κ : Cardinal.{w}) (_ : Fact κ.IsRegular),
+      Cardinal.aleph0 < κ ∧ HasCardinalLT C κ ∧ IsCardinalLocallyPresentable A κ ∧
+      (∀ i, IsCardinalPresentable (objects i) κ) ∧
+      ∀ x y : C, (S.cotensorCoefficient T (x ⟶[V] y)).IsCardinalAccessible κ := by
+  obtain ⟨κ₀, _, _⟩ := IsLocallyPresentable.exists_cardinal.{w} A
+  obtain ⟨P, _, hP, hpres⟩ := (IsCardinalLocallyPresentable.iff_exists_isStrongGenerator A κ₀).mp
+    inferInstance
+  let family : I ⊕ (C × C × (Shrink.{w} (Subtype P))) → A :=
+    Sum.elim objects (fun ⟨x, y, B⟩ ↦ T.tensor ((equivShrink _).symm B).val (x ⟶[V] y))
+  obtain ⟨κ₁, _, h₁⟩ := (ObjectProperty.ofObj family).le_isCardinalPresentable.{w}
+  obtain ⟨κ₂, _, h₂⟩ := HasCardinalLT.exists_regular_cardinal.{w} C
+  let κ := Order.succ (max (max κ₀ κ₁) (max κ₂ Cardinal.aleph0))
+  have hκ : Fact κ.IsRegular := ⟨Cardinal.isRegular_succ
+    ((le_max_right _ _).trans (le_max_right _ _))⟩
+  have h₀κ : κ₀ ≤ κ :=
+    (le_max_left _ _).trans ((le_max_left _ _).trans (Order.le_succ _))
+  have h₁κ : κ₁ ≤ κ :=
+    (le_max_right _ _).trans ((le_max_left _ _).trans (Order.le_succ _))
+  have h₂κ : κ₂ ≤ κ :=
+    (le_max_left _ _).trans ((le_max_right _ _).trans (Order.le_succ _))
+  have hω : Cardinal.aleph0 < κ :=
+    ((le_max_right _ _).trans (le_max_right _ _)).trans_lt (Order.lt_succ _)
+  have hfamily (i) : IsCardinalPresentable (family i) κ :=
+    isCardinalPresentable_monotone A h₁κ _ (h₁ _ ⟨i⟩)
+  refine ⟨κ, hκ, hω, h₂.of_le h₂κ, IsCardinalLocallyPresentable.of_le A h₀κ,
+    fun i ↦ hfamily (Sum.inl i), fun x y ↦ ?_⟩
+  refine rightAdjoint_isCardinalAccessible (S.tensorCotensorAdjunction T (x ⟶[V] y)) hP
+    (fun B hB ↦ ⟨isCardinalPresentable_monotone A h₀κ _ (hpres B hB), ?_⟩)
+  change IsCardinalPresentable (T.tensor B (x ⟶[V] y)) κ
+  simpa [family] using hfamily (Sum.inr (x, y, equivShrink _ ⟨B, hB⟩))
 
 /-- The values of a presentable enriched diagram are presentable at any rank at
 which the cotensors by the index hom objects preserve filtered colimits. -/
