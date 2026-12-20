@@ -364,6 +364,7 @@ public import HigherToposTheory.Chapter3.MarkedCartesianFibrations
 public import HigherToposTheory.Chapter3.RelativeNerve
 public import HigherToposTheory.Chapter3.RelativeNerveCocartesian
 public import HigherToposTheory.Chapter3.MappingSimplexRelativeNerve
+public import HigherToposTheory.Chapter3.PrescribedMappingSimplexComparison
 public import HigherToposTheory.Chapter3.RelativeNerveMixedHoms
 public import HigherToposTheory.Chapter3.RelativeNerveUnstraightening
 public import HigherToposTheory.Chapter3.RelativeNerveFiberEquivalence
@@ -500,6 +501,7 @@ public import HigherToposTheory.Chapter5.FilteredContractible
 public import HigherToposTheory.Chapter5.QuasicategoryAdjunction
 public import HigherToposTheory.Chapter5.IntervalCorrespondenceOpposite
 public import HigherToposTheory.Chapter5.CocartesianCylinderComposition
+public import HigherToposTheory.Chapter5.AdjunctionComposition
 public import HigherToposTheory.Chapter5.CartesianIntervalCorrespondence
 public import HigherToposTheory.Chapter5.AssociatedIntervalComposition
 public import HigherToposTheory.Chapter5.AdjunctionUnitCriterion
