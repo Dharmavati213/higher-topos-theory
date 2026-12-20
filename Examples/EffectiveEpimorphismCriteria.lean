@@ -10,10 +10,9 @@ import HigherToposTheory.Chapter6.EffectiveEpimorphismCriteria
   `(-1)`-truncated and the identity maps to it.
 - The terminal quasicategory `Δ[0]` has pullbacks, universal colimits and colimits of every shape
   (private helpers of `Examples/ColimitTransformations` and `Examples/UniversalColimits`, reached
-  through `import all`), and every identity edge has the constant Čech nerve. There Corollary
-  6.2.3.5 applies to the identity, with the identity itself as its `(-1)`-truncation, and Lemma
-  6.2.3.13 applies to every colimit diagram of every shape `K`, with the identity of the cone
-  point as the map through which the legs factor. -/
+  through `import all`). There Corollary 6.2.3.5 applies to the identity, with the identity
+  itself as its `(-1)`-truncation, and Lemma 6.2.3.13 applies to every colimit diagram of every
+  shape `K`, with the identity of the cone point as the map through which the legs factor. -/
 
 open CategoryTheory Limits Opposite SSet
 open LeanFormalizations.Quasicategories (arrowEndpoint IsFinal)
@@ -42,8 +41,7 @@ private abbrev pt : (Δ[0] : SSet.{0}) _⦋0⦌ := stdSimplex.obj₀Equiv.symm 0
 example : IsFinal _ (overcategoryVertex (SSet.Edge.id pt)) ↔
     IsEffectiveEpimorphism (SSet.Edge.id pt) :=
   isFinal_iff_isEffectiveEpimorphism (hasUniversalColimitsOfShape_point _)
-    exists_isInfinityColimit_point ⟨_, isCechNerveOf_const pt⟩
-    (isTruncatedObject_overcategoryVertex_id pt) fun _ ↦ Iff.rfl
+    exists_isInfinityColimit_point (isTruncatedObject_overcategoryVertex_id pt) fun _ ↦ Iff.rfl
 
 /-- Lemma 6.2.3.13 in `Δ[0]`: for a colimit diagram of any shape, the identity of the cone point
 is an effective epimorphism through which every leg factors. -/
@@ -54,7 +52,6 @@ example {K : SSet.{0}} (p : simplicialJoin K (Δ[0] : SSet.{0}) ⟶ Δ[0]) :
     exists_isInfinityColimit_point (isColimitDiagram_of_isTerminal stdSimplex.isTerminalObj₀ p)
     (fun x ↦ ⟨SSet.HomotopyCategory.homMk (joinConeLeg p x),
       by rw [SSet.HomotopyCategory.homMk_id, Category.comp_id]⟩)
-    ⟨_, isCechNerveOf_const _⟩
 
 end
 

@@ -8,6 +8,7 @@ import all HigherToposTheory.Chapter6.UniversalColimits
 import all HigherToposTheory.Chapter5.FactorizationSystems
 import all HigherToposTheory.Chapter5.TruncatedMorphisms
 import LeanFormalizations.Quasicategories.HomotopyCategoryEdges
+import HigherToposTheory.Chapter6.CechNerveExistence
 
 /-!
 # Effective epimorphisms through `(-1)`-truncations and colimit covers
@@ -36,8 +37,8 @@ Corollary 6.2.3.5 (PDF p. 605, printed p. 587) and Lemma 6.2.3.13 (PDF p. 608, p
     `Chapter6/InfinitySubobjects` (Book #1064), reached through `import all`.
 - **HTT Lemma 6.2.3.13**: `isEffectiveEpimorphism_of_forall_joinConeLeg_factors`. Let
   `p : K ⋆ Δ⁰ ⟶ C` be a colimit diagram with cone point `X` and legs `joinConeLeg p x`. A map
-  `φ : c → X` through which every leg factors in the homotopy category, and which has a Čech nerve,
-  is an effective epimorphism. The printed statement is the case of the induced map from the
+  `φ : c → X` through which every leg factors in the homotopy category is an effective
+  epimorphism. The printed statement is the case of the induced map from the
   coproduct of the `p(x)`; the coproduct property itself is not used.
   The key step is `InfinityMonoOver.le_of_forall_pullback_joinConeLeg_le`: with universal
   `K`-indexed colimits, a monomorphism into `X` lies below another as soon as this holds after
@@ -45,12 +46,12 @@ Corollary 6.2.3.5 (PDF p. 605, printed p. 587) and Lemma 6.2.3.13 (PDF p. 608, p
   subobjects replaced by two successive Cartesian transformations over `K ⋆ Δ⁰`, as in
   `InfinityMonoOver.le_of_pullback_le`.
 
-**Hypotheses in place of "semitopos"**, as in rows 6.2.3.4 and 6.2.3.10: universal
-`N(Δ)ᵒᵖ`-indexed colimits (which include pullbacks), all `N(Δ)ᵒᵖ`-indexed colimits, and the
-existence of a Čech nerve of the morphism in question. For Lemma 6.2.3.13 also universal
-`K`-indexed colimits and all `K`-indexed colimits. Čech nerves are built from iterated fiber
-products, so the Čech nerve hypotheses are to be discharged from pullbacks (hub #3148).
-Effectiveness of groupoids is not used.
+**Hypotheses in place of "semitopos"**, as in row 6.2.3.4: universal `N(Δ)ᵒᵖ`-indexed colimits
+(which include pullbacks) and all `N(Δ)ᵒᵖ`-indexed colimits; for Lemma 6.2.3.13 also universal
+`K`-indexed colimits and all `K`-indexed colimits. No Čech nerve is assumed: the morphisms in
+question have Čech nerves built from pullbacks (`exists_isCechNerveOf_of_hasPullbacks`, hub
+#3148), which are used to apply HTT Proposition 6.2.3.10. Effectiveness of groupoids is not
+used.
 
 Private Book declarations reached through `import all`: from `Chapter6/InfinitySubobjects`,
 `isColimitDiagram_outer_of_isEquivalenceEdge`, `IsMonoPullbackSquare`, `pullbackVertex`,
@@ -174,7 +175,8 @@ theorem CechTruncation.isFinal_apex_iff_isEffectiveEpimorphism {C : SSet.{u}} [C
   exact ⟨g, hg.trans (SSet.HomotopyCategory.homMk_id _).symm⟩
 
 /-- **HTT Corollary 6.2.3.5.** Let `C` have universal `N(Δ)ᵒᵖ`-indexed colimits and all
-`N(Δ)ᵒᵖ`-indexed colimits, and let `f : c → d` have a Čech nerve. Let `q` be a `(-1)`-truncation
+`N(Δ)ᵒᵖ`-indexed colimits, and let `f : c → d` be a morphism; it has a Čech nerve, built from
+pullbacks (`exists_isCechNerveOf_of_hasPullbacks`). Let `q` be a `(-1)`-truncation
 of `f` in `C_{/d}`: a `(-1)`-truncated object to which another `(-1)`-truncated object receives a
 map exactly when it receives one from `f`. Then `q` is final in `C_{/d}` exactly when `f` is an
 effective epimorphism, that is, when its Čech nerve is a simplicial resolution. -/
@@ -182,14 +184,13 @@ theorem isFinal_iff_isEffectiveEpimorphism {C : SSet.{u}} [C.Quasicategory]
     (hU : HasUniversalColimitsOfShape (simplexCategoryNerve.{u}).op C)
     (hColim : ∀ d : (simplexCategoryNerve.{u}).op ⟶ C, ∃ c, IsInfinityColimit d c)
     {c d : C _⦋0⦌} {f : SSet.Edge c d}
-    (hW : ∃ W : AugmentedSimplicialObjectIn C, IsCechNerveOf W f)
     {q : (simplicialOvercategory (SSet.const d : (Δ[0] : SSet.{u}) ⟶ C)) _⦋0⦌}
     (hq : IsTruncatedObject (-1) q)
     (hfq : ∀ {q' : (simplicialOvercategory (SSet.const d : (Δ[0] : SSet.{u}) ⟶ C)) _⦋0⦌},
       IsTruncatedObject (-1) q' →
         (Nonempty (SSet.Edge q q') ↔ Nonempty (SSet.Edge (overcategoryVertex f) q'))) :
     LeanFormalizations.Quasicategories.IsFinal _ q ↔ IsEffectiveEpimorphism f := by
-  obtain ⟨W, hW⟩ := hW
+  obtain ⟨W, hW⟩ := exists_isCechNerveOf_of_hasPullbacks hU.1 f
   let N := augmentedSimplicialObjectConeEquiv C W
   let L := simplicialJoinInl (simplexCategoryNerve.{u}).op (Δ[0] : SSet.{u}) ≫ N
   obtain ⟨v, hv⟩ := hColim L
@@ -320,10 +321,10 @@ theorem InfinityMonoOver.le_of_forall_pullback_joinConeLeg_le {K C : SSet.{u}}
 
 /-- **HTT Lemma 6.2.3.13, for any map through which the legs factor.** Let `C` have universal
 `N(Δ)ᵒᵖ`-indexed and `K`-indexed colimits and all colimits of these two shapes, and let
-`p : K ⋆ Δ⁰ ⟶ C` be a colimit diagram with cone point `X`. If `φ : c → X` has a Čech nerve and
-every leg `p(x) → X` factors through `φ` in the homotopy category, then `φ` is an effective
-epimorphism. The printed statement is the case where `c` is the coproduct of the `p(x)` and `φ`
-the induced map, whose restriction to the summand `p(x)` is the leg at `x`.
+`p : K ⋆ Δ⁰ ⟶ C` be a colimit diagram with cone point `X`. If every leg `p(x) → X` factors through
+`φ : c → X` in the homotopy category, then `φ` is an effective epimorphism. The printed statement
+is the case where `c` is the coproduct of the `p(x)` and `φ` the induced map, whose restriction to
+the summand `p(x)` is the leg at `x`.
 
 By HTT Proposition 6.2.3.10 it suffices that `φ^*` is injective on subobjects of `X`. If
 `φ^* S = φ^* S'`, then `f_x^* S = f_x^* S'` for every leg `f_x` (`InfinitySubobject.pullback_comp`),
@@ -335,10 +336,10 @@ theorem isEffectiveEpimorphism_of_forall_joinConeLeg_factors {K C : SSet.{u}} [C
     {p : simplicialJoin K (Δ[0] : SSet.{u}) ⟶ C} (hp : IsColimitDiagram p) {c : C _⦋0⦌}
     {φ : SSet.Edge c (SSet.yonedaEquiv (simplicialJoinInr K Δ[0] ≫ p))}
     (hφ : ∀ x : K _⦋0⦌, ∃ i : HomotopyCategory.mk ((simplicialJoinInl K Δ[0] ≫ p).app _ x) ⟶
-      HomotopyCategory.mk c, i ≫ homMk φ = homMk (joinConeLeg p x))
-    (hW : ∃ W : AugmentedSimplicialObjectIn C, IsCechNerveOf W φ) :
+      HomotopyCategory.mk c, i ≫ homMk φ = homMk (joinConeLeg p x)) :
     IsEffectiveEpimorphism φ := by
-  refine isEffectiveEpimorphism_of_injective_pullback hU hColim hW fun S S' hSS' ↦ ?_
+  refine isEffectiveEpimorphism_of_injective_pullback hU hColim
+    (exists_isCechNerveOf_of_hasPullbacks hU.1 φ) fun S S' hSS' ↦ ?_
   obtain ⟨m, rfl⟩ := InfinitySubobject.mk_surjective S
   obtain ⟨m', rfl⟩ := InfinitySubobject.mk_surjective S'
   have hleg (x : K _⦋0⦌) : InfinitySubobject.pullback hU.1 (joinConeLeg p x)
