@@ -168,7 +168,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 2.2.2.13,Proposition,2.2.2,96,78,reused,HigherToposTheory.coherentNerveRightMappingIsoOfObjects | HigherToposTheory.coherentNerveRightMappingIso_hom | HigherToposTheory.coherentNerveRightMappingIso_naturality | HigherToposTheory.simplicialNerveRightMappingULiftIso | HigherToposTheory.spacesRightMappingIso,The actual strict Book right mapping space is the Q-singular complex of the enriched Hom. The comparison across universes lifts the Hom and applies to the actual category of spaces. The two marks may coincide.
 2.2.3.1,Lemma,2.2.3,97,79,planned,,
 2.2.3.2,Definition,2.2.3,98,80,planned,,
-2.2.3.3,Remark,2.2.3,98,80,planned,,
+2.2.3.3,Remark,2.2.3,98,80,proved,HigherToposTheory.rightFibrationPointwiseEquivalence_iff_isCategoricalEquivalence | HigherToposTheory.rightFibrationEquivalenceTests_tfae,On the same map of right fibrations over any simplicial set the actual strict vertex-fiber test agrees with contravariant weak equivalence and categorical equivalence of the original total map. The slice path factorization gives the categorical comparison via its original maps.
 2.2.3.4,Lemma,2.2.3,98,80,proved,HigherToposTheory.sectionSpaceSliceRestriction_fibration | HigherToposTheory.sectionSpaceSliceRestriction_family_fst,Kan lifting for the original restriction to the slice of the actual pullbacks along any monomorphism of bases.
 2.2.3.5,Lemma,2.2.3,99,81,planned,,
 2.2.3.6,Lemma,2.2.3,100,82,proved,HigherToposTheory.rightFibrationPointwiseEquivalence_tfae | HigherToposTheory.sectionSpace_kanComplex_of_rightFibration,Equivalence of the actual strict vertex-fiber criterion and a simplicial inverse over the original base and the Kan mapping-space criterion for every slice object.
