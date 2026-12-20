@@ -801,3 +801,4 @@ public import HigherToposTheory.Chapter5.IdempotentCompletionInitial
 public import HigherToposTheory.Chapter5.IdempotentCompleteSlices
 public import HigherToposTheory.Chapter5.IdempotentCompletionSlice
 public import HigherToposTheory.Chapter5.IdempotentCompletionCofinality
+public import HigherToposTheory.Chapter5.IdempotentCompletionKanExtension
