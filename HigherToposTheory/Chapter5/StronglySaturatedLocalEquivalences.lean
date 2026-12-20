@@ -16,6 +16,16 @@ import all LeanFormalizations.Quasicategories.KappaRightExactUniverse
 import HigherToposTheory.Chapter4.SpacesLimitExistence
 import all HigherToposTheory.Chapter5.PrintedYonedaLimits
 import LeanFormalizations.Quasicategories.OvercategoryRightFibration
+import all HigherToposTheory.Chapter5.FactorizationLocalization
+import all HigherToposTheory.Chapter5.LocallyCocartesianCriterion
+import all HigherToposTheory.Chapter4.LimitSectionCriterion
+import all HigherToposTheory.Chapter4.PointedLimitSectionCriterion
+import all HigherToposTheory.Chapter5.CoherentCovariantYoneda
+import HigherToposTheory.Chapter2.PullbackCategoricalEquivalence
+import all HigherToposTheory.Chapter2.CovariantSimplicialModel
+import all LeanFormalizations.Quasicategories.KanFiberEquivalence
+import all LeanFormalizations.Quasicategories.RightFibrationTransportClass
+import Mathlib.CategoryTheory.Limits.Preserves.Ulift
 
 /-!
 # Strong saturation of local equivalences
@@ -57,6 +67,7 @@ def representedEdge {C : SSet.{u}} (z : C _⦋0⦌) (f : (Δ[1] : SSet.{u}) ⟶ 
 
 /-- The original precomposition test, formed by terminal and initial evaluation on
 the sections of `C_{/z} → C` over the given edge. -/
+@[expose]
 def nativePrecomposition {C : SSet.{u}} [C.Quasicategory] (z : C _⦋0⦌)
     (f : (Δ[1] : SSet.{u}) ⟶ C) :
     KanHomotopyCategory.rightVertexFiber (leftJoinExtensionsProjection (SSet.const (X := Δ[0]) z))
@@ -708,6 +719,447 @@ theorem isEquivalenceEdge_of_isLocalEquivalence_empty {C : SSet.{u}} [C.Quasicat
         (SSet.HomotopyCategory.homMk a)) := hmap
     exact isIso_of_reflects_iso _ (SSet.mapHomotopyCategory (printedYonedaEmbedding C.op))
   exact isEquivalenceEdge_op_iff.1 (isEquivalenceEdge_of_ulift _ he)
+
+section NativeComparison
+
+open MorphismProperty LeanFormalizations.Quasicategories.KanHomotopyCategory
+
+/-!
+The test starts with the literal terminal inclusion in the pullback of the
+point overcategory. Lift that inclusion, reverse the indexing edge, and
+compare the resulting point undercategory to the pointed-spaces pullback of
+the original Yoneda evaluation. Each comparison uses the designated coface of the original interval.
+-/
+
+private theorem isEquivalenceEdge_iff_overSections {C : SSet.{u}} [C.Quasicategory]
+    (f : interval.{u} ⟶ C) :
+    IsEquivalenceEdge f ↔
+      ∀ z : C _⦋0⦌, HasSimplicialHomotopyInverse
+        (sectionSpaceRestriction (stdSimplex.δ (1 : Fin 2))
+          (simplicialOvercategoryProjection (SSet.const z : Δ[0] ⟶ C)) f) := by
+  let : C.op.Quasicategory := quasicategory_op
+  rw [← isEquivalenceEdge_op_iff, isEquivalenceEdge_iff_forall_trivialKanFibrations_cartesianEdgeFiberSquareTop]
+  have h (z : C _⦋0⦌) :
+      trivialKanFibrations (cartesianEdgeFiberSquareTop (edgeOp f) (SSet.const (opObjEquiv.symm z))) ↔
+        HasSimplicialHomotopyInverse
+          (sectionSpaceRestriction (stdSimplex.δ (1 : Fin 2))
+            (simplicialOvercategoryProjection (SSet.const z : Δ[0] ⟶ C)) f) := by
+    rw [← coneFiberRestriction_iff_representableSectionRestriction,
+      hasSimplicialHomotopyInverse_under_iff_overOp]
+    refine ⟨hasSimplicialHomotopyInverse_of_trivialKanFibrations, fun h ↦ ?_⟩
+    rw [trivialKanFibrations_eq_rlp_monomorphisms]
+    let : (simplicialOvercategoryFiber (stdSimplex.δ (0 : Fin 2) ≫ opEdgeMap f)
+        (SSet.const (opObjEquiv.symm z))).KanComplex := kanComplex_simplicialOvercategoryFiber _ _
+    apply rlp_monomorphisms_of_rightFibrations_of_hasSimplicialHomotopyInverse _ _ h
+    exact (isRightFibration_iff_rightFibrations _).1
+        (isRightFibration_simplicialOvercategoryFiberRestrict (stdSimplex.δ (0 : Fin 2)) rfl _)
+  refine ⟨fun hf z ↦ (h z).1 (hf _), fun hf x ↦ ?_⟩
+  obtain ⟨a, rfl⟩ := SSet.yonedaEquiv.symm.surjective x
+  rw [SSet.yonedaEquiv_symm_zero, ← Equiv.symm_apply_apply opObjEquiv a]
+  exact (h _).2 (hf _)
+
+private theorem geometric_restrict_iff_of_right {X Y A B : SSet.{u}}
+    {p : X ⟶ Y} (hp : rightFibrations p) (f : B ⟶ Y) (i : A ⟶ B) :
+    HasSimplicialHomotopyInverse (sectionSpaceRestriction i p f) ↔
+      simplicialGeometricWeakEquivalences (sectionSpaceRestriction i p f) := by
+  let : (sectionSpace p f).KanComplex := kanComplex_sectionSpace_right hp _
+  let : (sectionSpace p (i ≫ f)).KanComplex := kanComplex_sectionSpace_right hp _
+  exact hasSimplicialHomotopyInverse_iff_geometric _
+
+private theorem geometric_restrict_iff_of_left {X Y A B : SSet.{u}}
+    {p : X ⟶ Y} (hp : leftFibrations p) (f : B ⟶ Y) (i : A ⟶ B) :
+    HasSimplicialHomotopyInverse (sectionSpaceRestriction i p f) ↔
+      simplicialGeometricWeakEquivalences (sectionSpaceRestriction i p f) := by
+  let : (sectionSpace p f).KanComplex := kanComplex_sectionSpace_left hp _
+  let : (sectionSpace p (i ≫ f)).KanComplex := kanComplex_sectionSpace_left hp _
+  exact hasSimplicialHomotopyInverse_iff_geometric _
+
+private theorem geometric_restrict_reparametrize {E S A' A B B' : SSet.{u}}
+    (p : E ⟶ S) (b : B ⟶ S) (e : B' ≅ B) (a : A' ≅ A)
+    (i : A ⟶ B) (i' : A' ⟶ B') (h : i' ≫ e.hom = a.hom ≫ i) :
+    simplicialGeometricWeakEquivalences (sectionSpaceRestriction i p b) ↔
+      simplicialGeometricWeakEquivalences (sectionSpaceRestriction i' p (e.hom ≫ b)) := by
+  rw [← geometric_sectionSpaceRestriction_iff_of_shapeIso, h]
+  let r := sectionSpaceDiagramIso p (i ≫ b) a
+  have he := sectionSpaceRestrictTo_comp p i a.hom (rfl : i ≫ b = i ≫ b)
+    (rfl : a.hom ≫ (i ≫ b) = a.hom ≫ (i ≫ b))
+  rw [sectionSpaceRestrictTo_eq, eqToHom_refl, Category.comp_id] at he
+  rw [← simplicialGeometricWeakEquivalences.cancel_right_of_respectsIso _ r.hom]
+  change simplicialGeometricWeakEquivalences
+    (sectionSpaceRestriction i p b ≫ sectionSpaceRestrictTo p a.hom rfl) ↔ _
+  rw [he, sectionSpaceRestrictTo_eq, simplicialGeometricWeakEquivalences.cancel_right_of_respectsIso]
+
+private theorem geometric_restrict_of_baseChange {A B P Q X Y : SSet.{u}}
+    {p : P ⟶ X} {q : Q ⟶ Y} {k : X ⟶ Y} {f : P ⟶ Q}
+    (pb : IsPullback f p q k) (b : B ⟶ X) (i : A ⟶ B) :
+    simplicialGeometricWeakEquivalences (sectionSpaceRestriction i p b) ↔
+      simplicialGeometricWeakEquivalences (sectionSpaceRestriction i q (b ≫ k)) := by
+  let : IsIso (sectionMap f pb.w b) := (sectionMapIsoOfPullback pb b).isIso_hom
+  let : IsIso (sectionMap f pb.w (i ≫ b)) := (sectionMapIsoOfPullback pb (i ≫ b)).isIso_hom
+  rw [← simplicialGeometricWeakEquivalences.cancel_right_of_respectsIso _ (sectionMap f pb.w (i ≫ b)),
+    sectionMap_restrict, simplicialGeometricWeakEquivalences.cancel_left_of_respectsIso,
+    simplicialGeometricWeakEquivalences.cancel_right_of_respectsIso]
+
+private theorem geometric_overSections_iff_opUnder {C : SSet.{u}}
+    (z : C _⦋0⦌) (f : interval.{u} ⟶ C) :
+    simplicialGeometricWeakEquivalences
+      (sectionSpaceRestriction (stdSimplex.δ (1 : Fin 2))
+        (leftJoinExtensionsProjection (SSet.const z : Δ[0] ⟶ C)) f) ↔
+    simplicialGeometricWeakEquivalences
+      (sectionSpaceRestriction (stdSimplex.δ (0 : Fin 2))
+        (simplicialUndercategoryProjection (SSet.const (opObjEquiv.symm z) : Δ[0] ⟶ C.op))
+        (edgeOp f)) := by
+  let q := simplicialUndercategoryProjection (SSet.const (opObjEquiv.symm z) : Δ[0] ⟶ C.op)
+  let p := leftJoinExtensionsProjection (SSet.const z : Δ[0] ⟶ C)
+  let e := pointSliceOppositeIso z ≪≫ simplicialOvercategoryIsoShared (SSet.const z)
+  let k := (opFunctorCompOpFunctorIso.app C).hom
+  have hw : e.hom ≫ p = opFunctor.map q ≫ k := by
+    change (pointSliceOppositeIso z).hom ≫ (simplicialOvercategoryIsoShared _).hom ≫ p = _
+    rw [simplicialOvercategoryIsoShared_projection, pointSliceOppositeIso_projection]
+  have pb : IsPullback e.hom (opFunctor.map q) p k := IsPullback.of_horiz_isIso ⟨hw⟩
+  let a := (stdSimplex.opIso.{u} ⦋0⦌).symm
+  let b := (stdSimplex.opIso.{u} ⦋1⦌).symm
+  have hδ : stdSimplex.δ (1 : Fin 2) ≫ b.hom =
+      a.hom ≫ opFunctor.map (stdSimplex.δ (0 : Fin 2)) := by
+    have hrev : SimplexCategory.rev.map (SimplexCategory.δ (1 : Fin 2)) =
+        SimplexCategory.δ (0 : Fin 2) := by decide
+    have hn := stdSimplex_opIso_inv_naturality.{u} (SimplexCategory.δ (1 : Fin 2))
+    rw [hrev] at hn
+    exact hn
+  have hf : b.hom ≫ opFunctor.map (edgeOp f) ≫ k = f := by
+    rw [← Category.assoc]
+    exact edgeOp_edgeOp f
+  rw [geometric_sectionSpaceRestriction_iff_op q]
+  rw [geometric_restrict_reparametrize _ _ b a _ _ hδ, geometric_restrict_of_baseChange pb, Category.assoc, hf]
+
+private theorem isEquivalenceEdge_iff_underSections {C : SSet.{u}} [C.Quasicategory]
+    (f : interval.{u} ⟶ C) :
+    IsEquivalenceEdge f ↔
+      ∀ z : C _⦋0⦌, HasSimplicialHomotopyInverse
+        (sectionSpaceRestriction (stdSimplex.δ (0 : Fin 2))
+          (simplicialUndercategoryProjection (SSet.const z : Δ[0] ⟶ C)) f) := by
+  let : C.op.Quasicategory := quasicategory_op
+  rw [← isEquivalenceEdge_op_iff, isEquivalenceEdge_iff_overSections]
+  have test (z : C _⦋0⦌) :
+      HasSimplicialHomotopyInverse
+        (sectionSpaceRestriction (stdSimplex.δ (0 : Fin 2))
+          (simplicialUndercategoryProjection (SSet.const z : Δ[0] ⟶ C)) f) ↔
+      HasSimplicialHomotopyInverse
+        (sectionSpaceRestriction (stdSimplex.δ (1 : Fin 2))
+          (simplicialOvercategoryProjection (SSet.const (opObjEquiv.symm z) : Δ[0] ⟶ C.op))
+          (edgeOp f)) := by
+    let p := simplicialUndercategoryProjection (SSet.const z : Δ[0] ⟶ C)
+    let q := simplicialOvercategoryProjection (SSet.const (opObjEquiv.symm z) : Δ[0] ⟶ C.op)
+    have hp : leftFibrations p := (isLeftFibration_iff_leftFibrations _).1
+      (isLeftFibration_simplicialUndercategoryProjection _)
+    have hq : rightFibrations q := (isRightFibration_iff_rightFibrations _).1
+      (isRightFibration_simplicialOvercategoryProjection _)
+    have hw : (oppositePointOvercategoryIso z).inv ≫ opFunctor.map p = q := by
+      change _ ≫ opFunctor.map (simplicialUndercategoryProjection (SSet.const z)) = _
+      rw [← oppositePointOvercategoryIso_projection, Iso.inv_hom_id_assoc]
+    rw [geometric_restrict_iff_of_left hp, geometric_restrict_iff_of_right hq,
+      geometric_sectionSpaceRestriction_iff_op p,
+      geometric_sectionSpaceRestriction_iff_of_targetIso (oppositePointOvercategoryIso z).symm hw]
+    let a := (stdSimplex.opIso.{u} ⦋0⦌).symm
+    let b := (stdSimplex.opIso.{u} ⦋1⦌).symm
+    have hδ : stdSimplex.δ (1 : Fin 2) ≫ b.hom =
+        a.hom ≫ opFunctor.map (stdSimplex.δ (0 : Fin 2)) := by
+      have hrev : SimplexCategory.rev.map (SimplexCategory.δ (1 : Fin 2)) =
+          SimplexCategory.δ (0 : Fin 2) := by decide
+      have hn := stdSimplex_opIso_inv_naturality.{u} (SimplexCategory.δ (1 : Fin 2))
+      rw [hrev] at hn
+      exact hn
+    exact geometric_restrict_reparametrize _ _ b a _ _ hδ
+  exact ⟨fun h z ↦ (test z).2 (h _), fun h z ↦ by
+    obtain ⟨x, rfl⟩ := (SSet.opObjEquiv (X := C)).symm.surjective z
+    exact (test x).1 (h x)⟩
+
+private theorem isEquivalenceEdge_iff_pointedSections (g : interval.{u + 1} ⟶ spaces.{u}) :
+    IsEquivalenceEdge g ↔ HasSimplicialHomotopyInverse
+      (sectionSpaceRestriction (stdSimplex.δ (0 : Fin 2)) pointedSpacesProjection g) := by
+  rw [isEquivalenceEdge_iff_underSections]
+  refine ⟨fun h ↦ ?_, fun h z ↦ pointedRestriction_implies_representable g _ h z⟩
+  have hp : onePointSpaceVertex.{u} = SSet.const (spaces.ofKan onePointSpace) :=
+    (spaces.yonedaEquiv_symm_ofKan onePointSpace).symm
+  change HasSimplicialHomotopyInverse
+    (sectionSpaceRestriction _ (simplicialUndercategoryProjection onePointSpaceVertex) g)
+  rw [hp]
+  exact h _
+
+private theorem isIso_reverseEdgeTransport_iff_geometric {X Y : SSet.{u}}
+    (p : X ⟶ Y) (hp : rightFibrations p) (f : interval.{u} ⟶ Y) :
+    IsIso (reverseEdgeTransport p hp f) ↔
+      simplicialGeometricWeakEquivalences (edgeVertexFiberInclusion p f 0) := by
+  let A := rightVertexFiber p hp (stdSimplex.δ (0 : Fin 2) ≫ f)
+  let T := replacementClassObj A.obj
+  let : A.obj.KanComplex := A.isKan
+  let h : IsIso (classOf (X := A) (Y := T) (kanReplacementUnit.app A.obj)) :=
+    (isIso_classOf_iff_hasSimplicialHomotopyInverse _).2
+      (hasSimplicialHomotopyInverse_kanReplacementUnit A.obj)
+  rw [← isIso_localizedEdgeVertexInclusion_terminal_iff,
+    localizedEdgeVertexInclusion_eq_map]
+  change IsIso (classOf (X := A) (Y := T) (kanReplacementUnit.app A.obj) ≫
+      toKanHomotopyCategory.map (edgeVertexFiberInclusion p f 0)) ↔ _
+  rw [isIso_comp_left_iff, simplicialGeometricWeakEquivalences_iff_isIso_toKanHomotopyCategory_map]
+
+private theorem isIso_reverseEdgeTransport_iff_geometricRestriction {X Y : SSet.{u}}
+    (p : X ⟶ Y) (hp : rightFibrations p) (f : interval.{u} ⟶ Y) :
+    IsIso (reverseEdgeTransport p hp f) ↔
+      simplicialGeometricWeakEquivalences (sectionSpaceRestriction (stdSimplex.δ (1 : Fin 2)) p f) := by
+  let A := rightEdgeSectionObj p hp f
+  let B := rightVertexFiber p hp (stdSimplex.δ 1 ≫ f)
+  let r := sectionSpaceRestriction (stdSimplex.δ (1 : Fin 2)) p f
+  let e := pointSectionSpaceIso p (stdSimplex.δ 1 ≫ f)
+  let : (sectionSpace p f).KanComplex := A.isKan
+  let : (pullback p (stdSimplex.δ 1 ≫ f)).KanComplex := B.isKan
+  let : (sectionSpace p (stdSimplex.δ 1 ≫ f)).KanComplex := kanComplex_of_iso e.hom
+  let := isIso_rightEdgeEvaluationClass_terminal p hp f
+  rw [reverseEdgeTransport, isIso_comp_left_iff]
+  change IsIso (classOf (X := A) (Y := B) (r ≫ e.hom)) ↔ simplicialGeometricWeakEquivalences r
+  rw [isIso_classOf_iff_hasSimplicialHomotopyInverse, hasSimplicialHomotopyInverse_iff_geometric,
+    simplicialGeometricWeakEquivalences.cancel_right_of_respectsIso]
+
+private abbrev liftEdge {Y : SSet.{u}} (f : interval.{u} ⟶ Y) : interval.{u + 1} ⟶ Lift.obj Y :=
+  (uliftStdIso.{u, u + 1} ⦋1⦌).inv ≫ Lift.map f
+
+private theorem geometric_edgeInclusion_ulift {X Y : SSet.{u}}
+    (p : X ⟶ Y) (f : interval.{u} ⟶ Y) (i : Fin 2) :
+    simplicialGeometricWeakEquivalences (edgeVertexFiberInclusion (Lift.map p) (liftEdge f) i) ↔
+      simplicialGeometricWeakEquivalences (edgeVertexFiberInclusion p f i) := by
+  let F := Lift.{u}
+  let a := uliftStdIso.{u, u + 1} ⦋0⦌
+  let b := uliftStdIso.{u, u + 1} ⦋1⦌
+  let : PreservesLimitsOfShape WalkingCospan F := by unfold F Lift SSet.uliftFunctor; infer_instance
+  have hδ : a.hom ≫ stdSimplex.δ i = F.map (stdSimplex.δ i) ≫ b.hom := by
+    apply (cancel_epi a.inv).1
+    have hn := uliftStdIso_inv_natural.{u, u + 1} (SimplexCategory.δ i)
+    change stdSimplex.δ i ≫ b.inv = a.inv ≫ F.map (stdSimplex.δ i) at hn
+    rw [Iso.inv_hom_id_assoc, ← Category.assoc a.inv, ← hn, Category.assoc, Iso.inv_hom_id, Category.comp_id]
+  have hb : b.hom ≫ liftEdge f = F.map f := b.hom_inv_id_assoc _
+  have ha : a.hom ≫ stdSimplex.δ i ≫ liftEdge f = F.map (stdSimplex.δ i ≫ f) := by
+    rw [← Category.assoc, hδ, Category.assoc, hb, Functor.map_comp]
+  let pb₁ : IsPullback (F.map (pullback.fst p f)) (F.map (pullback.snd p f) ≫ b.hom)
+      (F.map p) (liftEdge f) := ((IsPullback.of_hasPullback p f).map F).of_iso (Iso.refl _) (Iso.refl _)
+    b (Iso.refl _) (by simp) (by simp) (by simp) (by simpa using hb.symm)
+  let pb₀ : IsPullback (F.map (pullback.fst p (stdSimplex.δ i ≫ f)))
+      (F.map (pullback.snd p (stdSimplex.δ i ≫ f)) ≫ a.hom)
+      (F.map p) (stdSimplex.δ i ≫ liftEdge f) := ((IsPullback.of_hasPullback p (stdSimplex.δ i ≫ f)).map F).of_iso
+    (Iso.refl _) (Iso.refl _) a (Iso.refl _) (by simp) (by simp) (by simp) (by simpa using ha.symm)
+  have he : pb₀.isoPullback.hom ≫ edgeVertexFiberInclusion (F.map p) (liftEdge f) i =
+      F.map (edgeVertexFiberInclusion p f i) ≫ pb₁.isoPullback.hom := by
+    apply pullback.hom_ext
+    · simp only [Category.assoc, edgeVertexFiberInclusion_fst, IsPullback.isoPullback_hom_fst]
+      rw [← F.map_comp, edgeVertexFiberInclusion_fst]
+    · rw [Category.assoc, edgeVertexFiberInclusion_snd, ← Category.assoc,
+        pb₀.isoPullback_hom_snd, Category.assoc, hδ, Category.assoc, pb₁.isoPullback_hom_snd,
+        ← F.map_comp_assoc, ← F.map_comp_assoc, edgeVertexFiberInclusion_snd]
+  rw [← simplicialGeometricWeakEquivalences.cancel_left_of_respectsIso pb₀.isoPullback.hom,
+    he, simplicialGeometricWeakEquivalences.cancel_right_of_respectsIso]
+  exact simplicialGeometricWeakEquivalences_uliftFunctor_map_iff _
+
+private theorem geometric_restrict_of_pullback {E S B A : SSet.{u}}
+    (p : E ⟶ S) (b : B ⟶ S) (i : A ⟶ B) :
+    simplicialGeometricWeakEquivalences
+      (sectionSpaceRestriction i (pullback.snd p b) (𝟙 B)) ↔
+    simplicialGeometricWeakEquivalences (sectionSpaceRestriction i p b) := by
+  have h := geometric_restrict_of_baseChange (IsPullback.of_hasPullback p b) (𝟙 B) i
+  rwa [Category.id_comp] at h
+
+private theorem categorical_underChange_id {K C D : SSet.{u}}
+    [C.Quasicategory] [D.Quasicategory] (a : K ⟶ C) (a' : K ⟶ D) (k : C ⟶ D)
+    (h : a ≫ k = a') (hk : categoricalEquivalences k) :
+    categoricalEquivalences
+      (simplicialUndercategoryChange (r := a') a (𝟙 K) k ((Category.id_comp _).trans h)) := by
+  subst a'
+  exact categoricalEquivalences_simplicialUndercategoryChange a k hk
+
+private theorem geometric_restrict_of_leftZigzag {S A B : SSet.{u}}
+    {P Q : Over S} (hp : leftFibrations P.hom) (hq : leftFibrations Q.hom)
+    (e : LeftFibrationCovariantZigzag P Q) (b : B ⟶ S) (i : A ⟶ B) :
+    simplicialGeometricWeakEquivalences (sectionSpaceRestriction i P.hom b) ↔
+      simplicialGeometricWeakEquivalences (sectionSpaceRestriction i Q.hom b) := by
+  rw [← geometric_restrict_iff_of_left hp, ← geometric_restrict_iff_of_left hq]
+  exact e.sectionRestriction_iff b i
+
+private theorem geometric_underSections_iff_presentation {C D A B : SSet.{u}}
+    [C.Quasicategory] [D.Quasicategory] [B.Quasicategory]
+    (k : C ⟶ D) (hk : SimplicialMap.IsCategoricalEquivalence k)
+    (x : C _⦋0⦌) (f : B ⟶ C) (i : A ⟶ B) :
+    simplicialGeometricWeakEquivalences
+      (sectionSpaceRestriction i (simplicialUndercategoryProjection (SSet.const x : Δ[0] ⟶ C)) f) ↔
+    simplicialGeometricWeakEquivalences
+      (sectionSpaceRestriction i
+        (simplicialUndercategoryProjection (SSet.const (k.app (op ⦋0⦌) x) : Δ[0] ⟶ D)) (f ≫ k)) := by
+  let a : (Δ[0] : SSet.{u}) ⟶ C := SSet.const x
+  let a' : (Δ[0] : SSet.{u}) ⟶ D := SSet.const (k.app (op ⦋0⦌) x)
+  have ha : a ≫ k = a' := SSet.const_comp _ _
+  let p := simplicialUndercategoryProjection a
+  let q := simplicialUndercategoryProjection a'
+  have hp : leftFibrations p := (isLeftFibration_iff_leftFibrations _).1
+    (isLeftFibration_simplicialUndercategoryProjection _)
+  have hq : leftFibrations q := (isLeftFibration_iff_leftFibrations _).1
+    (isLeftFibration_simplicialUndercategoryProjection _)
+  let l := simplicialUndercategoryChange (r := a') a (𝟙 _) k ((Category.id_comp _).trans ha)
+  have hl : l ≫ q = p ≫ k := simplicialUndercategoryChange_projection _ _ _ _
+  have hcat : categoricalEquivalences l := categorical_underChange_id a a' k ha hk.categoricalEquivalences
+  let P := pullback.snd p f
+  let Q := pullback.snd q (f ≫ k)
+  have hP : leftFibrations P := leftFibrations.of_isPullback (IsPullback.of_hasPullback p f) hp
+  have hQ : leftFibrations Q := leftFibrations.of_isPullback (IsPullback.of_hasPullback q (f ≫ k)) hq
+  let m : Over.mk P ⟶ Over.mk Q := Over.homMk
+    (pullback.lift (pullback.fst p f ≫ l) P (by
+      rw [Category.assoc, hl, ← Category.assoc, pullback.condition, Category.assoc]))
+    (pullback.lift_snd _ _ _)
+  have hm : categoricalEquivalences m.left := by
+    refine HigherToposTheory.categoricalEquivalences_of_pullbackMap
+      (IsPullback.of_hasPullback p f).flip (IsPullback.of_hasPullback q (f ≫ k)).flip
+      (isofibration_of_leftFibration hp)
+      (isofibration_of_leftFibration hq)
+      (Category.id_comp _).symm hl.symm (categoricalEquivalences.of_isIso (𝟙 B))
+      hk.categoricalEquivalences hcat ?_ ?_
+    · exact m.w.trans (Category.comp_id _).symm
+    · exact pullback.lift_fst _ _ _
+  have he := sectionEquivalence_of_covariantHEquivalences m hP hQ
+    (covariantHEquivalences_of_sliceUnderlyingCategoricalEquivalence m hm)
+  have hs := sectionSpaceRestriction_equivalence_iff_of_sectionEquivalence m he (𝟙 B) i
+  change HasSimplicialHomotopyInverse (sectionSpaceRestriction i P (𝟙 B)) ↔
+    HasSimplicialHomotopyInverse (sectionSpaceRestriction i Q (𝟙 B)) at hs
+  rw [geometric_restrict_iff_of_left hP, geometric_restrict_iff_of_left hQ] at hs
+  exact (geometric_restrict_of_pullback p f i).symm.trans
+    (hs.trans (geometric_restrict_of_pullback q (f ≫ k) i))
+
+private theorem evaluationPresentation_vertex {A : SSet.{u}} (x : A _⦋0⦌) :
+    (evaluationPresentation A).app (op ⦋0⦌) (ULift.up x) =
+      coherentCovariantYonedaVertex (op (printedYonedaObject x) :
+        NativeCoherentOpposite.O (realizationSingularCategory A)) := by
+  let B := realizationSingularCategory A
+  let j := topologicalCoherentRealizationAdjunction.unit.app A
+  let v := coherentNerveVertexEquiv (coherentYonedaLift (NativeCoherentOpposite.O B))
+  let k := (j ≫ simplicialNerveFunctor.map (NativeCoherentOpposite.toOpOpHom B)) ≫
+    (reversedNerveIso (NativeCoherentOpposite.O B)).inv
+  apply opObjEquiv.injective
+  apply v.injective
+  change v ((coherentYonedaLiftNerveIso (NativeCoherentOpposite.O B)).hom.app (op ⦋0⦌)
+    (ULift.up (opObjEquiv (k.app (op ⦋0⦌) x)))) = v (v.symm _)
+  rw [coherentYonedaLiftNerveIso_vertex, Equiv.apply_symm_apply, ← printedYonedaObject_unit x]
+  congr 1
+  rw [coherentNerveVertexEquiv_eval, coherentNerveVertexEquiv_eval]
+  rfl
+
+private theorem geometric_evaluation_sections {A : SSet.{u}} [A.Quasicategory]
+    (x : A _⦋0⦌) (g : interval.{u + 1} ⟶ Lift.obj A) :
+    simplicialGeometricWeakEquivalences
+      (sectionSpaceRestriction (stdSimplex.δ (0 : Fin 2))
+        (simplicialUndercategoryProjection (SSet.const (ULift.up x) : Δ[0] ⟶ Lift.obj A)) g) ↔
+    IsEquivalenceEdge (g ≫ printedYonedaEmbedding A ≫
+      evalAtVertex (printedYonedaEvaluationVertex x) spaces.{u}) := by
+  let B := NativeCoherentOpposite.O (realizationSingularCategory A)
+  let a : B := op (printedYonedaObject x)
+  let h : ∀ b : B, (b ⟶[SSet.{u}] a).KanComplex := fun b ↦ rsKan A _ b.unop
+  let j := evaluationPresentation A
+  let D := (simplicialNerveFunctor.obj (coherentYonedaLift B)).op
+  have hD : ∀ b c : coherentYonedaLift B, (b ⟶[SSet.{u + 1}] c).KanComplex := fun b c ↦
+    (kanComplex_ulift_iff _).2 (rsKan A c.down.unop b.down.unop)
+  let : (simplicialNerveFunctor.obj (coherentYonedaLift B)).Quasicategory :=
+    @SimplicialNerve.quasicategory (ForgetEnrichment SSet.{u + 1} (coherentYonedaLift B)) _ _ hD
+  let : D.Quasicategory := quasicategory_op
+  let : (Lift.obj A).Quasicategory := (quasicategory_ulift_iff A).2 inferInstance
+  let d := stdSimplex.δ.{u + 1} (0 : Fin 2)
+  let b := coherentCovariantYonedaDiagram (g ≫ j) a h
+  let p := simplicialUndercategoryProjection
+    (SSet.const (coherentCovariantYonedaVertex a) : Δ[0] ⟶ D)
+  let P := Over.mk (pullback.snd p (g ≫ j))
+  let Q := Over.mk (pullback.snd pointedSpacesProjection b)
+  have hp : leftFibrations p := (isLeftFibration_iff_leftFibrations _).1
+    (isLeftFibration_simplicialUndercategoryProjection _)
+  have hP : leftFibrations P.hom :=
+    leftFibrations.of_isPullback (IsPullback.of_hasPullback p (g ≫ j)) hp
+  have hQ : leftFibrations Q.hom :=
+    leftFibrations.of_isPullback (IsPullback.of_hasPullback pointedSpacesProjection b)
+      leftFibrations_pointedSpacesProjection
+  have e : P ≅ Q := coherentCovariantYonedaDiagramIso (g ≫ j) a h
+  have h₀ := geometric_underSections_iff_presentation j
+    (evaluationPresentation_isCategoricalEquivalence A) (ULift.up x) g d
+  rw [evaluationPresentation_vertex] at h₀
+  have hb : g ≫ printedYonedaEmbedding A ≫ evalAtVertex (printedYonedaEvaluationVertex x) spaces.{u} = b :=
+    (congrArg (g ≫ ·) (embedding_evaluation x)).trans (covariantYoneda_precomp g j a h)
+  rw [hb, isEquivalenceEdge_iff_pointedSections,
+    geometric_restrict_iff_of_left leftFibrations_pointedSpacesProjection]
+  apply h₀.trans
+  change simplicialGeometricWeakEquivalences (sectionSpaceRestriction d p (g ≫ j)) ↔
+    simplicialGeometricWeakEquivalences (sectionSpaceRestriction d pointedSpacesProjection b)
+  exact (geometric_restrict_of_pullback p (g ≫ j) d).symm.trans
+    ((geometric_restrict_of_leftZigzag hP hQ (LeftFibrationCovariantZigzag.of_iso e hQ) (𝟙 _) d).trans
+      (geometric_restrict_of_pullback pointedSpacesProjection b d))
+
+private theorem liftEdge_op {C : SSet.{u}} (f : interval.{u} ⟶ C) :
+    edgeOp (liftEdge f) = liftEdge (edgeOp f) := by
+  apply SSet.yonedaEquiv.injective
+  change SSet.yonedaEquiv ((stdSimplex.opIso ⦋1⦌).inv ≫ opFunctor.map (liftEdge f)) =
+    SSet.yonedaEquiv (liftEdge (edgeOp f))
+  have h {T : SSet.{u}} (a : interval.{u} ⟶ T) :
+      SSet.yonedaEquiv (liftEdge a) = ULift.up (SSet.yonedaEquiv a) := by
+    with_unfolding_all rfl
+  change SSet.yonedaEquiv ((stdSimplex.opIso ⦋1⦌).inv ≫ opFunctor.map (liftEdge f)) =
+    SSet.yonedaEquiv (liftEdge (edgeOp f))
+  rw [yonedaEquiv_map_op, h, h, edgeOp, yonedaEquiv_map_op]
+  rfl
+
+/-- The represented edge tests invertibility of the original reverse
+transport on the actual right mapping spaces into the supplied object. -/
+theorem isIso_nativePrecomposition_iff_representedEdge {C : SSet.{u}} [C.Quasicategory]
+    (z : C _⦋0⦌) (f : (Δ[1] : SSet.{u}) ⟶ C) :
+    IsIso (nativePrecomposition z f) ↔ IsEquivalenceEdge (representedEdge z f) := by
+  let p := leftJoinExtensionsProjection (SSet.const z : Δ[0] ⟶ C)
+  let q := leftJoinExtensionsProjection
+    (SSet.const (ULift.up z) : (Δ[0] : SSet.{u + 1}) ⟶ Lift.obj C)
+  have hp : rightFibrations p := rightFibrations_leftJoinExtensionsProjection _
+  have hLift : rightFibrations (Lift.map p) := rightFibrations_ulift hp
+  let h₀ := isIso_reverseEdgeTransport_iff_geometric p hp f
+  let h₁ := geometric_edgeInclusion_ulift p f 0
+  let h₂ := (isIso_reverseEdgeTransport_iff_geometric (Lift.map p) hLift (liftEdge f)).symm.trans
+    (isIso_reverseEdgeTransport_iff_geometricRestriction (Lift.map p) hLift (liftEdge f))
+  have hq : (uliftPointOvercategoryIso.{u, u + 1} z).hom ≫ q = Lift.map p :=
+    uliftPointOvercategoryIso_projection z
+  have hw : (uliftPointOvercategoryIso.{u, u + 1} z).inv ≫ Lift.map p = q := by
+    rw [← hq, Iso.inv_hom_id_assoc]
+  have h₃ := geometric_sectionSpaceRestriction_iff_of_targetIso (uliftPointOvercategoryIso.{u, u + 1} z).symm
+    hw (liftEdge f) (stdSimplex.δ (1 : Fin 2))
+  have h₄ := geometric_overSections_iff_opUnder (ULift.up z) (liftEdge f)
+  rw [liftEdge_op] at h₄
+  let : C.op.Quasicategory := quasicategory_op
+  exact h₀.trans (h₁.symm.trans (h₂.trans (h₃.symm.trans (h₄.trans
+    (geometric_evaluation_sections (opObjEquiv.symm z) (liftEdge (edgeOp f)))))))
+
+/-- Locality tests reverse transport on each of the original generators. -/
+theorem isLocal_iff_nativePrecomposition {C : SSet.{u}} [C.Quasicategory]
+    (S : Set ((Δ[1] : SSet.{u}) ⟶ C)) (z : C _⦋0⦌) :
+    IsLocal S z ↔ ∀ f ∈ S, IsIso (nativePrecomposition z f) := by
+  unfold IsLocal
+  simp only [isIso_nativePrecomposition_iff_representedEdge]
+
+/-- Local equivalences are the original maps inverted by all native local tests. -/
+theorem isLocalEquivalence_iff_nativePrecomposition {C : SSet.{u}} [C.Quasicategory]
+    (S : Set ((Δ[1] : SSet.{u}) ⟶ C)) (f : (Δ[1] : SSet.{u}) ⟶ C) :
+    IsLocalEquivalence S f ↔
+      ∀ z, (∀ g ∈ S, IsIso (nativePrecomposition z g)) → IsIso (nativePrecomposition z f) := by
+  unfold IsLocalEquivalence
+  simp only [← isIso_nativePrecomposition_iff_representedEdge, isLocal_iff_nativePrecomposition]
+
+/-- **HTT Lemma 5.5.4.11.** For any class of original arrows, the arrows
+inverted by precomposition into every local object form a strongly saturated
+class. The colimit shapes are small in the supplied independent universe. -/
+theorem isStronglySaturated_nativeLocalEquivalences {C : SSet.{u}} [C.Quasicategory]
+    (hC : ∀ (K : SSet.{u}), FunctorToTypes.Small.{w} K → ∀ (p : K ⟶ C),
+      ∃ q : simplicialRightCone K ⟶ C,
+      simplicialRightConeDiagram.app K ≫ q = p ∧ IsColimitDiagram q)
+    (S : Set ((Δ[1] : SSet.{u}) ⟶ C)) :
+    IsStronglySaturated.{u, w}
+      {f | ∀ z, (∀ g ∈ S, IsIso (nativePrecomposition z g)) → IsIso (nativePrecomposition z f)} := by
+  simpa only [isLocalEquivalence_iff_nativePrecomposition] using
+    isStronglySaturated_isLocalEquivalence hC S
+
+end NativeComparison
 
 end LocalEquivalences
 

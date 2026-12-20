@@ -114,6 +114,13 @@ theorem nativePrecomposition_into_source : ¬ IsIso (nativePrecomposition (verte
   exact (by decide : ¬ (1 : Fin 2) ≤ 0)
     ((nonempty_rightMappingSpace_stdSimplex_vertices_iff.{1} (1 : Fin 2) 0).1 ⟨b⟩)
 
+/-- The represented test on the moving edge agrees with both actual mapping tests. -/
+theorem representedEdge_into_target_and_source :
+    IsEquivalenceEdge (representedEdge (vertex 1) step) ∧
+      ¬ IsEquivalenceEdge (representedEdge (vertex 0) step) :=
+  ⟨(isIso_nativePrecomposition_iff_representedEdge _ _).1 nativePrecomposition_into_target,
+    fun h ↦ nativePrecomposition_into_source ((isIso_nativePrecomposition_iff_representedEdge _ _).2 h)⟩
+
 end
 
 end HigherToposTheory.Examples.StronglySaturatedLocalEquivalences
