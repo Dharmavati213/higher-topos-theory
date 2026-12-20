@@ -10,6 +10,11 @@ open CategoryTheory HigherToposTheory SSet
 example : List Lean.Name := [
   ``IsKappaAccessibleSubcategory.eventually_containsSmallFilteredSubcolimits,
   ``isKappaAccessibleSubcategory_iff_eventually_containsSmallFilteredSubcolimits]
+-- AccessibleSubcategoryInverseImage
+example : List Lean.Name := [
+  ``IsKappaAccessibleSubcategory.inverseImage,
+  ``ContainsSmallFilteredSubcolimits.inverseImage,
+  ``CellTree.restrictCompColimitIso, ``CellTree.ι_restrictCompColimitIso_hom]
 -- EffectiveIdempotentRestriction
 example : List Lean.Name := [
   ``Idempotent.IsEffective,
@@ -53,6 +58,12 @@ example : List Lean.Name := [
   ``factorizationTriangleToSquare_comp_leftEdge,
   ``IsFactorizationSystem.categoricalEquivalences_factorizationSquareLeftEdge,
   ``isFactorizationSystem_iff_trivialKanFibrations_factorizationLongEdge]
+
+-- EffectiveIdempotents
+example : List Lean.Name := [
+  ``effectiveIdempotent_tfae,
+  ``idempotent_extends_iff_hasColimit,
+  ``idempotent_extends_iff_hasLimit]
 
 -- SourceWeakSaturation
 example : List Lean.Name := [
@@ -926,6 +937,15 @@ example : List Lean.Name := [
   ``RelativeNerve.strictFiberToLeftAdjointValueNatTrans,
   ``RelativeNerve.simplicialGeometricWeakEquivalences_strictFiberToLeftAdjointValue,
   ``RelativeNerve.simplicialGeometricWeakEquivalences_counit_app]
+
+-- KappaCofinalUndercategoryMap
+example : List Lean.Name := [
+  ``kappaCofinal_simplicialUndercategoryPostcomp,
+  ``IsKappaCofinal.simplicialUndercategoryPostcomp,
+  ``simplicialUndercategoryIteratedPostcompIso,
+  ``simplicialUndercategoryIteratedIso_postcomp,
+  ``simplicialUndercategoryJoinRightRestrict_commSq,
+  ``exists_edge_lift_of_trivialKanFibrations]
 -- FiberwiseLocalization
 example : List Lean.Name := [
   ``IsCartesianFibration.isLocalizationMorphism_of_strictFiber,

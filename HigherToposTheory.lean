@@ -29,6 +29,8 @@ public import HigherToposTheory.Chapter1.WeakHausdorffProducts
 public import HigherToposTheory.Chapter1.OrdinaryPresentability
 public import HigherToposTheory.Chapter1.AccessibleSubcategoryLocalGeneration
 public import HigherToposTheory.Chapter1.AccessibleSubcategoryCriterion
+public import HigherToposTheory.Chapter1.SmallGenerationIntersection
+public import HigherToposTheory.Chapter1.AccessibleSubcategoryInverseImage
 public import HigherToposTheory.Chapter1.RetractsOfCompactPushouts
 public import HigherToposTheory.Chapter1.FilteredCobaseChange
 public import HigherToposTheory.Chapter1.CompactlyGeneratedProducts
@@ -262,6 +264,7 @@ public import HigherToposTheory.Chapter2.UndercategoryFiberPushouts
 public import HigherToposTheory.Chapter2.InfinityColimits
 public import HigherToposTheory.Chapter2.OppositeColimitDiagrams
 public import HigherToposTheory.Chapter5.CompactOpenObjects
+public import HigherToposTheory.Chapter5.CompactOpenSpaces
 public import HigherToposTheory.Chapter2.InitialSectionEvaluation
 public import HigherToposTheory.Chapter2.SliceEquivalences
 public import HigherToposTheory.Chapter2.SliceCategoricalEquivalences
@@ -361,6 +364,8 @@ public import HigherToposTheory.Chapter2.CartesianMappingFibers
 public import HigherToposTheory.Chapter3.SliceInverseCylinderColimits
 public import HigherToposTheory.Chapter3.CartesianInverseSkeleton
 public import HigherToposTheory.Chapter2.HomotopyCartesianSquares
+public import HigherToposTheory.Chapter6.KanArrowRelativeMinimal
+public import HigherToposTheory.Chapter6.KanArrowPushout
 public import HigherToposTheory.Chapter6.ArrowPullbacks
 public import HigherToposTheory.Chapter6.CartesianTransformations
 public import HigherToposTheory.Chapter2.Bifibrations
@@ -476,6 +481,7 @@ public import HigherToposTheory.Chapter3.CovariantMappingSimplexApproximation
 public import HigherToposTheory.Chapter3.CovariantMappingSimplexComparisons
 public import HigherToposTheory.Chapter3.CovariantMappingSimplexMixedHoms
 public import HigherToposTheory.Chapter3.EnrichedHomWordComparison
+public import HigherToposTheory.Chapter3.EnrichedModel.FullModel
 public import HigherToposTheory.Chapter3.CartesianMappingSimplexOpposite
 public import HigherToposTheory.Chapter3.CartesianMappingSimplexFunctoriality
 public import HigherToposTheory.Chapter3.MarkedMappingPushouts
@@ -542,6 +548,7 @@ public import HigherToposTheory.Chapter4.LeftKanExtensionAtObject
 public import HigherToposTheory.Chapter4.FullInclusionKanExtension
 public import HigherToposTheory.Chapter4.RelativeSectionFatUndercategory
 public import HigherToposTheory.Chapter4.FullInclusionKanExtensionFunctor
+public import HigherToposTheory.Chapter4.GeneralLeftKanExtensionAdjunction
 public import HigherToposTheory.Chapter4.FiberwiseLeftKanExtension
 public import HigherToposTheory.Chapter4.FiberwiseKanExtension
 public import HigherToposTheory.Chapter4.RelativeColimitConeKan
@@ -553,6 +560,9 @@ public import HigherToposTheory.Chapter4.StrongRetractionColimit
 public import HigherToposTheory.Chapter4.EffectiveIdempotentRestriction
 public import HigherToposTheory.Chapter5.IdempotentCompleteSlices
 public import HigherToposTheory.Chapter5.IdempotentCompletionSlice
+public import HigherToposTheory.Chapter5.IdempotentCompletionCofinality
+public import HigherToposTheory.Chapter5.IdempotentCompletionKanExtension
+public import HigherToposTheory.Chapter5.IdempotentCompletionUniversalProperty
 public import HigherToposTheory.Chapter4.PointwiseKanExtensionBoundary
 public import HigherToposTheory.Chapter4.PointwiseKanExtensionBoundaryFat
 public import HigherToposTheory.Chapter4.PointwiseKanExtensionBoundaryInitiality
@@ -565,6 +575,7 @@ public import HigherToposTheory.Chapter4.ParametrizedFatUndercategorySections
 public import HigherToposTheory.Chapter4.ProductSections
 public import HigherToposTheory.Chapter4.RelativeJoyalLiftTransfer
 public import HigherToposTheory.Chapter4.StrongRetractionRightKan
+public import HigherToposTheory.Chapter4.EffectiveIdempotents
 public import HigherToposTheory.Chapter2.RightMappingSpaceFibrations
 public import HigherToposTheory.Chapter2.LowKanTruncation
 public import HigherToposTheory.Chapter2.NCategoryCharacterizations
@@ -594,6 +605,7 @@ public import HigherToposTheory.Chapter5.AdjunctionComposition
 public import HigherToposTheory.Chapter5.CartesianIntervalCorrespondence
 public import HigherToposTheory.Chapter5.AssociatedIntervalComposition
 public import HigherToposTheory.Chapter5.AdjunctionUnitCriterion
+public import HigherToposTheory.Chapter5.AdjointFunctorCategories
 public import HigherToposTheory.Chapter5.AdjointKanExtension
 public import HigherToposTheory.Chapter5.CartesianCorrespondenceRepresentability
 public import HigherToposTheory.Chapter5.EnrichedHomotopyAdjunction
@@ -608,6 +620,8 @@ public import HigherToposTheory.Chapter5.CofinalPosetUniverseBound
 public import HigherToposTheory.Chapter5.FibrantSimplicialCorrespondence
 public import HigherToposTheory.Chapter5.EnrichedNerveAdjunction
 public import HigherToposTheory.Chapter5.DerivedQuillenAdjunction
+public import HigherToposTheory.Chapter5.DerivedQuillenSimplicialModels
+public import HigherToposTheory.Chapter5.DerivedQuillenObjectUniverses
 public import HigherToposTheory.Chapter5.FilteredInitialFiber
 public import HigherToposTheory.Chapter5.FilteredSimplicialSets
 public import HigherToposTheory.Chapter5.FilteredColimitQuasicategoryReplacement
@@ -627,10 +641,12 @@ public import HigherToposTheory.Chapter4.NerveHomotopyTheorems
 public import HigherToposTheory.Chapter6.EffectiveRelationsInSets
 public import HigherToposTheory.Chapter6.GroupoidObjectsInSets
 public import HigherToposTheory.Chapter6.AugmentedSimplicialObjects
+public import HigherToposTheory.Chapter6.AugmentationLeftKanExtension
 public import HigherToposTheory.Chapter6.SemiSimplexCofinality
 public import HigherToposTheory.Chapter6.OrdinarySimplicialObjects
 public import HigherToposTheory.Chapter6.SimplicialObjectFaceSquare
 public import HigherToposTheory.Chapter6.PullbackStableArrowClasses
+public import HigherToposTheory.Chapter6.LeftExactLocalizations
 public import HigherToposTheory.Chapter4.CategoryOfSimplices
 public import HigherToposTheory.Chapter4.CategoryOfSimplicesComma
 public import HigherToposTheory.Chapter4.OrdinaryNerveUniverse
@@ -660,6 +676,8 @@ public import HigherToposTheory.Chapter4.DiagramDecompositionRightAnodyneAssembl
 public import HigherToposTheory.Chapter4.DiagramDecompositionDegenerateAttachment
 public import HigherToposTheory.Chapter4.DiagramDecompositionRightAnodyne
 public import HigherToposTheory.Chapter4.DiagramDecompositionColimitComparison
+public import HigherToposTheory.Chapter4.SmallSubcomplexIndex
+public import HigherToposTheory.Chapter4.SmallSubcomplexColimitAssembly
 public import HigherToposTheory.Chapter4.GrothendieckSimplices
 public import HigherToposTheory.Chapter4.FilteredDiagramSimplices
 public import HigherToposTheory.Chapter4.RelativeNerveComparison
@@ -730,7 +748,9 @@ public import HigherToposTheory.Chapter5.CartesianParametrizedOvercategories
 public import HigherToposTheory.Chapter5.KappaContinuity
 public import HigherToposTheory.Chapter5.UndercategoryFilteredColimits
 public import HigherToposTheory.Chapter5.KappaCofinalUndercategories
+public import HigherToposTheory.Chapter5.KappaCofinalUndercategoryMap
 public import HigherToposTheory.Chapter5.FilteredRestriction
+public import HigherToposTheory.Chapter5.KappaCofinalImpliesCofinal
 public import HigherToposTheory.Chapter5.RightExactUniverse
 public import HigherToposTheory.Chapter5.SmallLimitsOpposite
 public import HigherToposTheory.Chapter3.MarkedCartesianMaps
@@ -770,6 +790,7 @@ public import HigherToposTheory.Chapter3.CartesianStrongInverse
 public import HigherToposTheory.Chapter3.CartesianStrongLeftInverse
 public import HigherToposTheory.Chapter3.CartesianEquivalenceCharacterization
 public import HigherToposTheory.Chapter3.CartesianFibrationEquivalenceCriteria
+public import HigherToposTheory.Chapter3.CartesianFibrationExtension
 public import HigherToposTheory.Chapter3.MarkedFinalFiberExtension
 public import HigherToposTheory.Chapter3.MarkedAnodyneOvercategories
 public import HigherToposTheory.Chapter3.CartesianExponentials
@@ -784,6 +805,7 @@ public import HigherToposTheory.Chapter3.CartesianEquivalences
 public import HigherToposTheory.Chapter3.CartesianEquivalenceClosure
 public import HigherToposTheory.Chapter3.CartesianEquivalenceExteriorProduct
 public import HigherToposTheory.Chapter3.CartesianPushoutProducts
+public import HigherToposTheory.Chapter3.SharpSimplicialCartesianModel
 public import HigherToposTheory.Chapter3.MarkedMappingCoreCriterion
 public import HigherToposTheory.Chapter3.FiniteEquivalenceDetector
 public import HigherToposTheory.Chapter3.CartesianFiberwiseCounterexample
@@ -834,10 +856,12 @@ public import HigherToposTheory.Chapter4.ColimitSectionCriterion
 public import HigherToposTheory.Chapter4.OppositeSectionSpaces
 public import HigherToposTheory.Chapter4.OppositeLimitDiagrams
 public import HigherToposTheory.Chapter4.LimitSectionCriterion
+public import HigherToposTheory.Chapter4.ContravariantFibrationRecognition
 public import HigherToposTheory.Chapter4.LeftFibrationSectionEquivalences
 public import HigherToposTheory.Chapter4.PointedLimitEvaluation
 public import HigherToposTheory.Chapter4.PointedLimitSectionCriterion
 public import HigherToposTheory.Chapter4.ClassifiedLeftFibrationLimits
+public import HigherToposTheory.Chapter4.NativeClassifiedLeftFibrationLimits
 public import HigherToposTheory.Chapter4.NecklaceHomCategory
 public import HigherToposTheory.Chapter4.NecklaceColimit
 public import HigherToposTheory.Chapter4.NecklaceStrictFibers
@@ -926,8 +950,11 @@ public import HigherToposTheory.Chapter5.PrintedYonedaLimits
 public import HigherToposTheory.Chapter5.PrintedYonedaStrictSectionComparison
 public import HigherToposTheory.Chapter5.PrintedYonedaStrictSectionEndpoint
 public import HigherToposTheory.Chapter5.PrintedYonedaStrictSectionEquivalence
+public import HigherToposTheory.Chapter5.PresheafUniversalProperty
+public import HigherToposTheory.Chapter5.PresheafAmbient
 public import HigherToposTheory.Chapter5.YonedaValueUniverse
 public import HigherToposTheory.Chapter5.LocalizationColimits
+public import HigherToposTheory.Chapter5.LocalizationUniversalProperty
 public import HigherToposTheory.Chapter5.IdempotentCompletionInitial
 public import HigherToposTheory.Chapter6.GroupoidObjects
 public import HigherToposTheory.Chapter1.CellTreePairDescent
@@ -946,6 +973,7 @@ public import HigherToposTheory.Chapter1.DiagramCompactPushouts
 public import HigherToposTheory.Chapter1.DiagramModelStructures
 public import HigherToposTheory.Chapter6.UniversalColimits
 public import HigherToposTheory.Chapter6.GrothendieckTopologies
+public import HigherToposTheory.Chapter6.SubterminalPresheaves
 public import HigherToposTheory.Chapter6.ZeroTopoiLocales
 public import HigherToposTheory.Chapter7.HeytingDimension
 public import HigherToposTheory.Chapter7.CoveringDimension
