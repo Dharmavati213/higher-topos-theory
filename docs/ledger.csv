@@ -521,7 +521,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 4.3.2.15,Proposition,4.3.2,302,284,planned,,
 4.3.2.16,Corollary,4.3.2,302,284,planned,,
 4.3.2.17,Proposition,4.3.2,302,284,planned,,
-4.3.2.18,Remark,4.3.2,303,285,planned,,
+4.3.2.18,Remark,4.3.2,303,285,proved,HigherToposTheory.PointwiseKanExtension.IsPointwiseRelativeRightKanExtension | HigherToposTheory.PointwiseKanExtension.oppositeRightCommaConeIso_evaluation | HigherToposTheory.PointwiseKanExtension.isPointwiseRelativeRightKanExtension_iff_opposite | HigherToposTheory.PointwiseKanExtension.exists_pointwiseRelativeRightKanExtension_iff,The pointwise relative right Kan condition on the outgoing comma limits agrees with the pointwise relative left Kan condition after simplicial opposition. The comparison identifies the strict full subcategories and actual comma evaluations over the reversed base. The dual of Lemma 4.3.2.13 gives existence with both strict triangles and retains prescribed outside-vertex cones.
 4.3.3.1,Definition,4.3.3,303,285,planned,,
 4.3.3.2,Definition,4.3.3,303,285,planned,,
 4.3.3.3,Remark,4.3.3,304,286,planned,,
