@@ -8,13 +8,15 @@ are distinct in `K × (A ⋆ B)`. The original collapse sends both to the right
 join point, and the map out of the actual pushout has that same value.
 -/
 
-open CategoryTheory Limits MonoidalCategory CartesianMonoidalCategory
+open CategoryTheory Limits MonoidalCategory CartesianMonoidalCategory HomotopicalAlgebra
 open HigherToposTheory
 open scoped Simplicial
 
 namespace ProductJoinPushoutExample
 
 noncomputable section
+
+local instance : ModelCategory SSet.{0} := joyalModelCategory
 
 private abbrev K : SSet := Δ[1]
 private abbrev P : SSet := Δ[0]
@@ -50,6 +52,17 @@ example (i : Fin 2) :
 example :
     SSet.categoricalEquivalences (productJoinPushoutComparison K P P) :=
   categoricalEquivalences_productJoinPushoutComparison K P P
+
+-- A resolved representative of either distinct right vertex has the same image under
+-- the actual weak-equivalence comparison in the Joyal model structure.
+example (i : Fin 2) (R : CofibrantSpanResolution (K ◁ simplicialJoinInr P P) (snd K P))
+    (v : P ⟶ R.left) (hv : v ≫ R.π₀ = beforeCollapse i) :
+    WeakEquivalence (R.comparison (productJoinSquare K P P)) ∧
+      v ≫ pushout.inl R.i R.j ≫ R.comparison (productJoinSquare K P P) =
+        simplicialJoinInr (K ⊗ P) P := by
+  refine ⟨(isHomotopyPushout_iff _ R).1 (isHomotopyPushout_productJoinSquare K P P), ?_⟩
+  rw [CofibrantSpanResolution.inl_comparison, ← Category.assoc, hv]
+  exact collapse_rightVertex i
 
 end
 

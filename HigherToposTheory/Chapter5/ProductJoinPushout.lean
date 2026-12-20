@@ -1,5 +1,7 @@
 module
 
+public import HigherToposTheory.Chapter1.HomotopyPushout
+public import HigherToposTheory.Chapter2.JoyalModelCategory
 public import HigherToposTheory.Chapter4.FatJoin
 import HigherToposTheory.Chapter4.FatJoinFibres
 import HigherToposTheory.Chapter4.ConcreteJoin
@@ -16,14 +18,16 @@ import LeanFormalizations.Quasicategories.SimplicialJoinQuasicategory
 The map `K × (A ⋆ B) ⟶ (K × A) ⋆ B` keeps the cut and restricts the `K`-simplex
 to the left block. The corresponding fat-join square is an actual pushout.
 Left proper gluing and the fat-to-ordinary comparison give the categorical equivalence
-from the actual ordinary pushout to `(K × A) ⋆ B`. This is the comparison used in
-HTT 5.2.8.22. The homotopy-pushout statement still requires the Joyal model structure
-and the general pushout theorem from [Book #860](https://github.com/higher-category-formalization/higher-topos-theory/pull/860).
+from the actual ordinary pushout to `(K × A) ⋆ B`. The original monomorphic
+attaching leg is a Joyal cofibration. HTT A.2.4.4 shows that the ordinary
+pushout computes the homotopy pushout, and the categorical equivalence
+identifies that homotopy pushout with the original target.
 -/
 
 public section
 
 open CategoryTheory Limits MonoidalCategory CartesianMonoidalCategory Opposite SimplexCategory
+open HomotopicalAlgebra
 open scoped Simplicial
 
 universe u
@@ -326,6 +330,67 @@ theorem isCategoricalEquivalence_productJoinPushoutComparison :
     SimplicialMap.IsCategoricalEquivalence (productJoinPushoutComparison K A B) :=
   SimplicialMap.IsCategoricalEquivalence.of_categoricalEquivalences _
     (categoricalEquivalences_productJoinPushoutComparison K A B)
+
+/-- The original square of HTT 5.2.8.20 with the product–join collapse as its right leg. -/
+theorem productJoinSquare :
+    CommSq (K ◁ simplicialJoinInr A B) (snd K B) (productJoinCollapse K A B)
+      (simplicialJoinInr (K ⊗ A) B) :=
+  ⟨productJoinCollapse_inr K A B⟩
+
+/-- HTT 5.2.8.20. The original product–join square is a Joyal homotopy pushout. -/
+theorem isHomotopyPushout_productJoinSquare :
+    letI := joyalModelCategory.{u}
+    IsHomotopyPushout (productJoinSquare K A B) := by
+  let : ModelCategory SSet.{u} := joyalModelCategory.{u}
+  let f := K ◁ simplicialJoinInr A B
+  let g := snd K B
+  let P := IsPushout.of_hasPushout f g
+  have : Cofibration f := (cofibration_iff _).2 (by
+    rw [joyalModelCategory_classes.{u}.1]
+    exact mono_productJoinInr K A B)
+  have hP := isHomotopyPushout_of_isPushout P.flip
+    (Or.inr joyalModelCategory_isLeftProper.{u})
+  have : WeakEquivalence (productJoinPushoutComparison K A B) :=
+    (weakEquivalence_iff _).2 (by
+      rw [joyalModelCategory_classes.{u}.2.1]
+      exact categoricalEquivalences_productJoinPushoutComparison K A B)
+  let R := CofibrantSpanResolution.ofSpan f g
+  apply (isHomotopyPushout_iff _ R).2
+  -- A.2.4.4 takes the cofibration as its second leg. Swap the two
+  -- resolved legs and transport the comparison back along pushout symmetry.
+  let S : CofibrantSpanResolution g f :=
+    { apex := R.apex
+      left := R.right
+      right := R.left
+      i := R.j
+      j := R.i
+      π := R.π
+      π₀ := R.π₁
+      π₁ := R.π₀
+      i_π₀ := R.j_π₁
+      j_π₁ := R.i_π₀
+      cofibrant_apex := R.cofibrant_apex
+      cofibration_i := R.cofibration_j
+      cofibration_j := R.cofibration_i
+      weakEquivalence_π := R.weakEquivalence_π
+      weakEquivalence_π₀ := R.weakEquivalence_π₁
+      weakEquivalence_π₁ := R.weakEquivalence_π₀ }
+  have : WeakEquivalence (S.comparison P.flip.toCommSq) :=
+    (isHomotopyPushout_iff _ S).1 hP
+  have e : R.comparison (productJoinSquare K A B) =
+      (pushoutSymmetry R.i R.j).hom ≫ S.comparison P.flip.toCommSq ≫
+        productJoinPushoutComparison K A B := by
+    apply pushout.hom_ext
+    · rw [CofibrantSpanResolution.inl_comparison, inl_comp_pushoutSymmetry_hom_assoc]
+      change _ = pushout.inr S.i S.j ≫ S.comparison P.flip.toCommSq ≫ _
+      rw [CofibrantSpanResolution.inr_comparison_assoc]
+      exact (congrArg (R.π₀ ≫ ·) (inl_productJoinPushoutComparison K A B)).symm
+    · rw [CofibrantSpanResolution.inr_comparison, inr_comp_pushoutSymmetry_hom_assoc]
+      change _ = pushout.inl S.i S.j ≫ S.comparison P.flip.toCommSq ≫ _
+      rw [CofibrantSpanResolution.inl_comparison_assoc]
+      exact (congrArg (R.π₁ ≫ ·) (inr_productJoinPushoutComparison K A B)).symm
+  rw [e]
+  infer_instance
 
 end Comparison
 
