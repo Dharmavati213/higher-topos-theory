@@ -534,6 +534,7 @@ public import HigherToposTheory.Chapter4.CategoryOfSimplices
 public import HigherToposTheory.Chapter4.CategoryOfSimplicesComma
 public import HigherToposTheory.Chapter4.OrdinaryNerveUniverse
 public import HigherToposTheory.Chapter4.InjectiveSimplexPullback
+public import HigherToposTheory.Chapter4.FunctorialCofinalPoset
 public import HigherToposTheory.Chapter4.SimplexCategoryCardinality
 public import HigherToposTheory.Chapter4.NecklaceRightMapping
 public import HigherToposTheory.Chapter4.NecklaceReplacement
