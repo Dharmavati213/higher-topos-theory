@@ -29,11 +29,12 @@ variable {A : Type w} [PartialOrder A] {D : Type u} [Category.{v} D]
 
 omit [PartialOrder A] in
 include monotone in
-private theorem interStage_mono : Monotone (fun i ↦ B ∩ stage i) :=
+/-- Intersections with a fixed set vary monotonically with the stage. -/
+theorem interStage_mono : Monotone (fun i ↦ B ∩ stage i) :=
   fun _ _ h _ ha ↦ ⟨ha.1, monotone h ha.2⟩
 
 /-- The inclusion of the intersection into each stage, with the canonical transition squares. -/
-private noncomputable abbrev stagePairs : J ⥤ Arrow D where
+noncomputable abbrev stagePairs : J ⥤ Arrow D where
   obj i := Arrow.mk (inclusion F (Set.inter_subset_right : B ∩ stage i ⊆ stage i))
   map f := Arrow.homMk (inclusion F (interStage_mono B stage monotone (leOfHom f)))
     (inclusion F (monotone (leOfHom f))) (by simp)
@@ -45,7 +46,7 @@ private noncomputable abbrev stagePairs : J ⥤ Arrow D where
     · exact (inclusion_comp F (monotone (leOfHom f)) (monotone (leOfHom g))).symm
 
 /-- The cocone of canonical inclusions into sets containing the corresponding stages. -/
-private noncomputable abbrev stagePairCocone {K E : Set A} (hKE : K ⊆ E)
+noncomputable abbrev stagePairCocone {K E : Set A} (hKE : K ⊆ E)
     (left : ∀ i, B ∩ stage i ⊆ K) (right : ∀ i, stage i ⊆ E) :
     Cocone (stagePairs F B stage monotone) where
   pt := Arrow.mk (inclusion F hKE)
@@ -63,7 +64,7 @@ private noncomputable abbrev stagePairCocone {K E : Set A} (hKE : K ⊆ E)
       simp
 
 /-- Directed covers compute the arrow colimit by the actual restricted colimits at both ends. -/
-private noncomputable def isColimit_stagePairCocone [IsDirectedOrder J] {K E : Set A}
+noncomputable def isColimit_stagePairCocone [IsDirectedOrder J] {K E : Set A}
     (hKE : K ⊆ E) (left : ∀ i, B ∩ stage i ⊆ K) (right : ∀ i, stage i ⊆ E)
     (coverLeft : ∀ a : K, ∃ i, a.val ∈ B ∩ stage i)
     (coverRight : ∀ a : E, ∃ i, a.val ∈ stage i) :
