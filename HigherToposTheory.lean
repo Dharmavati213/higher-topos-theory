@@ -926,6 +926,8 @@ public import HigherToposTheory.Chapter5.PrintedYonedaLimits
 public import HigherToposTheory.Chapter5.PrintedYonedaStrictSectionComparison
 public import HigherToposTheory.Chapter5.PrintedYonedaStrictSectionEndpoint
 public import HigherToposTheory.Chapter5.PrintedYonedaStrictSectionEquivalence
+public import HigherToposTheory.Chapter5.PresheafUniversalProperty
+public import HigherToposTheory.Chapter5.PresheafAmbient
 public import HigherToposTheory.Chapter5.YonedaValueUniverse
 public import HigherToposTheory.Chapter5.LocalizationColimits
 public import HigherToposTheory.Chapter5.IdempotentCompletionInitial
