@@ -353,6 +353,7 @@ public import HigherToposTheory.Chapter2.CoherentStraighteningChangeOfBase
 public import HigherToposTheory.Chapter2.OrdinalStraighteningEquivalence
 public import HigherToposTheory.Chapter2.TopologicalNerveCounit
 public import HigherToposTheory.Chapter4.CoherentNerveCounitEquivalence
+public import HigherToposTheory.Chapter4.CoherentDiagramStrictification
 public import HigherToposTheory.Chapter4.CoherentNerveUnitEquivalence
 public import HigherToposTheory.Chapter2.CartesianEdges
 public import HigherToposTheory.Chapter2.CartesianFibrations
