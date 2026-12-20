@@ -54,6 +54,11 @@ example :
         (isWeaklyContractible_colimitApex_of_corepresentable q hq P classified x corepresented))
 
 example : List Lean.Name :=
-  [``isWeaklyContractible_colimitApex_of_corepresentable_of_categoricalEquivalence]
+  [``isWeaklyContractible_colimitApex_of_corepresentable_of_categoricalEquivalence,
+    ``pointedSpacesPullback_zigzag_of_areHomotopic,
+    ``coherentCovariantYonedaDiagramIso,
+    ``coherentCovariantYonedaDiagram_vertex,
+    ``coherentCovariantYonedaDiagram_zigzag,
+    ``isWeaklyContractible_colimitApex_of_equivalent_coherentCovariantYoneda]
 
 end CorepresentableColimitsImports
