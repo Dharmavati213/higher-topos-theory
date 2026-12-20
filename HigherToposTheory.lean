@@ -129,6 +129,7 @@ public import HigherToposTheory.Chapter1.SphereExtendsToBall
 public import HigherToposTheory.Chapter1.DiskHomotopyExtension
 public import HigherToposTheory.Chapter1.RealizedLiftingTests
 public import HigherToposTheory.Chapter1.MappingPathFactorization
+public import HigherToposTheory.Chapter1.SimplicialMappingPathComparison
 public import HigherToposTheory.Chapter1.RealizedKanComparison
 public import HigherToposTheory.Chapter1.SimplicialExponentialHomotopy
 public import HigherToposTheory.Chapter1.RelativeKanHomotopy
