@@ -13,6 +13,7 @@ public import HigherToposTheory.Chapter1.FunctorCategory
 public import HigherToposTheory.Chapter1.DiagramModelMorphismClasses
 public import HigherToposTheory.Chapter1.InjectiveDiagramModel
 public import HigherToposTheory.Chapter1.ProjectiveDiagramModel
+public import HigherToposTheory.Chapter1.DiagramQuillenRestriction
 public import HigherToposTheory.Chapter1.FundamentalComponents
 public import HigherToposTheory.Chapter1.PerfectIsomorphisms
 public import HigherToposTheory.Chapter1.PerfectModelRecognition
