@@ -59,24 +59,6 @@ theorem covariantHEquivalences_of_postcomp {f : P ⟶ Q} {g : Q ⟶ R}
   rw [Functor.map_comp] at hfg
   exact hg.of_postcomp hfg
 
-/-- A map over the base whose underlying map lifts against all monomorphisms
-is a covariant equivalence. -/
-theorem covariantHEquivalences_of_rlp_monomorphisms (f : P ⟶ Q)
-    (hf : (monomorphisms SSet.{u}).rlp f.left) : covariantHEquivalences S f := by
-  let i : (⊥_ SSet.{u}) ⟶ Q.left := initial.to _
-  have hl : HasLiftingProperty i f.left := hf _ inferInstance
-  let square : CommSq (initial.to P.left) i f.left (𝟙 Q.left) := ⟨initial.hom_ext _ _⟩
-  obtain ⟨l⟩ := (hl.sq_hasLift square).exists_lift
-  let s : Q ⟶ P :=
-    Over.homMk l.l (by rw [← f.w, ← Category.assoc, l.fac_right, Category.id_comp])
-  have hs : covariantHEquivalences S s :=
-    covariantHEquivalences_of_isLeftAnodyne s ((isLeftAnodyne_iff_leftAnodyneExtensions _).2
-      (leftAnodyneExtensions_of_section hf l.l l.fac_right))
-  apply covariantHEquivalences_of_precomp hs
-  rw [show s ≫ f = 𝟙 Q from Over.OverMorphism.ext l.fac_right, covariantHEquivalences_iff_coneMap,
-    (simplicialRelativeLeftConeFunctor S).map_id]
-  exact SimplicialMap.IsCategoricalEquivalence.id _
-
 /-- A left fibration between left fibrations that is a covariant equivalence
 is a trivial Kan fibration. Reverse simplices to apply the contravariant test
 on its strict vertex fibers. -/
