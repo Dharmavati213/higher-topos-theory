@@ -754,7 +754,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 5.3.5.4,Corollary,5.3.5,422,404,planned,,
 5.3.5.5,Proposition,5.3.5,422,404,planned,,
 5.3.5.6,Remark,5.3.5,423,405,planned,,
-5.3.5.7,Lemma,5.3.5,423,405,planned,,
+5.3.5.7,Lemma,5.3.5,423,405,proved,HigherToposTheory.exists_colimitCompleteEnlargement | HigherToposTheory.oppositeYonedaEnlargement_isFullyFaithful | HigherToposTheory.oppositePresheafEnlargement_admitsSmallColimits | HigherToposTheory.isColimitDiagram_oppositeYonedaEnlargement_lift_iff,Opposite Yoneda gives the fully faithful embedding and the actual opposite copresheaf category has small colimits. The comparison preserves and reflects each supplied cocone.
 5.3.5.8,Lemma,5.3.5,423,405,planned,,
 5.3.5.9,Remark,5.3.5,424,406,planned,,
 5.3.5.10,Proposition,5.3.5,424,406,planned,,
