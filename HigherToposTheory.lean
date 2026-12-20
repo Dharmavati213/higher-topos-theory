@@ -493,6 +493,7 @@ public import HigherToposTheory.Chapter4.Idempotents
 public import HigherToposTheory.Chapter1.IdempotentChainDescent
 public import HigherToposTheory.Chapter4.IntervalIdempotentObstruction
 public import HigherToposTheory.Chapter4.RetractInnerAnodyne
+public import HigherToposTheory.Chapter4.IdempotentCoherence
 public import HigherToposTheory.Chapter4.RightAnodyneJoins
 public import HigherToposTheory.Chapter4.WeaklyContractibleRightAnodyneJoins
 public import HigherToposTheory.Chapter5.CollapsedInitialBoundary
