@@ -50,8 +50,8 @@ Corollary 6.2.3.5 (PDF p. 605, printed p. 587) and Lemma 6.2.3.13 (PDF p. 608, p
 (which include pullbacks) and all `N(Δ)ᵒᵖ`-indexed colimits; for Lemma 6.2.3.13 also universal
 `K`-indexed colimits and all `K`-indexed colimits. No Čech nerve is assumed: the morphisms in
 question have Čech nerves built from pullbacks (`exists_isCechNerveOf_of_hasPullbacks`, hub
-#3148), which are used to apply HTT Proposition 6.2.3.10. Effectiveness of groupoids is not
-used.
+#3148). Corollary 6.2.3.5 uses one directly; Lemma 6.2.3.13 uses one through HTT Proposition
+6.2.3.10, which builds it itself. Effectiveness of groupoids is not used.
 
 Private Book declarations reached through `import all`: from `Chapter6/InfinitySubobjects`,
 `isColimitDiagram_outer_of_isEquivalenceEdge`, `IsMonoPullbackSquare`, `pullbackVertex`,
@@ -338,8 +338,7 @@ theorem isEffectiveEpimorphism_of_forall_joinConeLeg_factors {K C : SSet.{u}} [C
     (hφ : ∀ x : K _⦋0⦌, ∃ i : HomotopyCategory.mk ((simplicialJoinInl K Δ[0] ≫ p).app _ x) ⟶
       HomotopyCategory.mk c, i ≫ homMk φ = homMk (joinConeLeg p x)) :
     IsEffectiveEpimorphism φ := by
-  refine isEffectiveEpimorphism_of_injective_pullback hU hColim
-    (exists_isCechNerveOf_of_hasPullbacks hU.1 φ) fun S S' hSS' ↦ ?_
+  refine isEffectiveEpimorphism_of_injective_pullback hU hColim fun S S' hSS' ↦ ?_
   obtain ⟨m, rfl⟩ := InfinitySubobject.mk_surjective S
   obtain ⟨m', rfl⟩ := InfinitySubobject.mk_surjective S'
   have hleg (x : K _⦋0⦌) : InfinitySubobject.pullback hU.1 (joinConeLeg p x)

@@ -10,10 +10,9 @@ import HigherToposTheory.Chapter6.InfinitySubobjects
   pulling back along a composite agrees with the composite of pullbacks.
 - The terminal quasicategory `Δ[0]` has pullbacks, universal colimits and colimits of every shape
   (the private helpers `hasUniversalColimitsOfShape_point` and `exists_isInfinityColimit_point` of
-  `Examples/ColimitTransformations`, reached through `import all`), and its identity edge has the
-  constant Čech nerve. So all
-  hypotheses of Proposition 6.2.3.10 and Corollary 6.2.3.12 are met there: both directions of the
-  criterion and both parts of the corollary apply to the identity. -/
+  `Examples/ColimitTransformations`, reached through `import all`). So all hypotheses of
+  Proposition 6.2.3.10 and Corollary 6.2.3.12 are met there: both directions of the criterion and
+  both parts of the corollary apply to the identity. -/
 
 open CategoryTheory Limits Opposite SSet
 open LeanFormalizations.Quasicategories (arrowEndpoint)
@@ -42,13 +41,12 @@ example : Function.Injective (InfinitySubobject.pullback
   InfinitySubobject.injective_pullback (hasUniversalColimitsOfShape_point _)
     exists_isInfinityColimit_point (isEffectiveEpimorphism_id pt)
 
-/-- In the terminal quasicategory the criterion of Proposition 6.2.3.10 holds for the identity,
-whose Čech nerve is the constant augmented simplicial object. -/
+/-- In the terminal quasicategory the criterion of Proposition 6.2.3.10 holds for the identity. -/
 example : IsEffectiveEpimorphism (SSet.Edge.id pt) ↔
     Function.Injective (InfinitySubobject.pullback
       (hasUniversalColimitsOfShape_point (simplexCategoryNerve.{0}).op).1 (SSet.Edge.id pt)) :=
   isEffectiveEpimorphism_iff_injective_pullback (hasUniversalColimitsOfShape_point _)
-    exists_isInfinityColimit_point ⟨_, isCechNerveOf_const pt⟩
+    exists_isInfinityColimit_point
 
 /-- In the terminal quasicategory both parts of Corollary 6.2.3.12 apply to the triangle
 `id ∘ id = id`. -/
@@ -59,9 +57,9 @@ example : IsEffectiveEpimorphism (SSet.Edge.id pt) := by
     rw [SSet.HomotopyCategory.homMk_id, Category.comp_id]
   have h₁ := isEffectiveEpimorphism_comp (hasUniversalColimitsOfShape_point _)
     exists_isInfinityColimit_point hfgh (isEffectiveEpimorphism_id pt)
-    (isEffectiveEpimorphism_id pt) ⟨_, isCechNerveOf_const pt⟩
+    (isEffectiveEpimorphism_id pt)
   exact isEffectiveEpimorphism_of_comp (hasUniversalColimitsOfShape_point _)
-    exists_isInfinityColimit_point hfgh h₁ ⟨_, isCechNerveOf_const pt⟩
+    exists_isInfinityColimit_point hfgh h₁
 
 end
 
