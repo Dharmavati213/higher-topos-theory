@@ -8,7 +8,6 @@ public import HigherToposTheory.Chapter6.UniversalColimits
 import all HigherToposTheory.Chapter6.ArrowPullbacks
 import all HigherToposTheory.Chapter6.UniversalColimits
 import all HigherToposTheory.Chapter5.FullFactorizationSystem
-import all HigherToposTheory.Chapter5.FactorizationSystems
 import all HigherToposTheory.Chapter2.MinimalInnerFibrations
 
 /-!
@@ -48,9 +47,10 @@ The minimum map `MonomorphismCriteria.squareMin` restates the private `intervalM
 `Chapter5/FullFactorizationSystem`, which a public definition cannot use. The two triangles of the
 square are compared with those of `selfPullbackCone` through the private triangle lemmas of
 `Chapter6/ArrowPullbacks`. These, `uncurry_arrowVertexEquiv_symm` (`Chapter6/UniversalColimits`),
-`isEquivalenceEdge_of_arrowEndpoints` (`Chapter5/FullFactorizationSystem`),
-`isIso_homMk_of_edge_eq` (`Chapter5/FactorizationSystems`) and `stdSimplex_hom_ext`
-(`Chapter2/MinimalInnerFibrations`) are reused through `import all`.
+`isEquivalenceEdge_of_arrowEndpoints` (`Chapter5/FullFactorizationSystem`) and
+`stdSimplex_hom_ext` (`Chapter2/MinimalInnerFibrations`) are reused through `import all`. The
+private `isIso_homMk_of_edge_eq` (`Chapter5/FactorizationSystems`) is also used; it is visible
+because a module in the import closure imports that file with `import all`.
 -/
 
 public section

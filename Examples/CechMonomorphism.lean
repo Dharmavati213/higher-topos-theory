@@ -1,6 +1,6 @@
 module
 
-import all Examples.UniversalColimits
+import Examples.UniversalColimits
 import all Examples.ColimitTransformations
 import HigherToposTheory.Chapter6.CechMonomorphism
 import HigherToposTheory.Chapter6.CechDecalage

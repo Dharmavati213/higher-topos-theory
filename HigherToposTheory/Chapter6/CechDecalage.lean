@@ -3,6 +3,7 @@ module
 public import HigherToposTheory.Chapter6.SplitAugmentedSimplicialColimits
 public import HigherToposTheory.Chapter6.CechMonomorphism
 import all HigherToposTheory.Chapter6.EffectiveEpimorphisms
+import all HigherToposTheory.Chapter4.NerveHomotopyTheorems
 
 /-!
 # The shifted Čech nerve
@@ -33,9 +34,18 @@ HTT Proposition 6.1.2.11. Those two squares are stated on the cone over the walk
 (`isCartesianEdge_arrowTarget_iff_isLimitDiagram_faceSquareShapeIso`); what remains is to match
 the index maps of the two known squares with `nerveMap` of the shift and to paste them.
 
-The shift functor uses `EndpointSimplexCategory`, `EndpointSimplexCategory.inclusion` and
-`AugmentedSimplicialObjectIn.isGeometricRealization_of_endpointExtension` from
-`Chapter6/SplitAugmentedSimplicialColimits` (Book #1009).
+Under Mathlib's ordinal-sum monoidal structure on `AugmentedSimplexCategory`, `shift` is
+`- ⊗ ⦋0⦌` and `shiftInclusion` is the inclusion of the first summand. It is defined here through
+`EndpointSimplexCategory`, `EndpointSimplexCategory.inclusion` and a new
+`EndpointSimplexCategory.forget`, so that
+`AugmentedSimplicialObjectIn.isGeometricRealization_of_endpointExtension` of
+`Chapter6/SplitAugmentedSimplicialColimits` (Book #1009) applies by `rfl`. The naturality proof
+uses #1009's `EndpointSimplexCategory.extendLast_castSucc` and the fields `size` and `Hom.val`.
+
+Private declarations reached through `import all`: `subsingleton_augIdx_hom` and
+`augmentationEdge_obj_degree` (`Chapter6/EffectiveEpimorphisms`, Book #1014). The module also
+unfolds the non-exposed `nerveProdComparison` (`Chapter4/NerveHomotopyTheorems`) through
+`import all`.
 -/
 
 public section
@@ -135,14 +145,12 @@ end AugmentedSimplicialObjectIn
   (show Monotone (ULift.down : ULift.{u} (Fin 2) → Fin 2) from fun _ _ h ↦ h).functor ⋙
     ComposableArrows.mk₁ augmentedShiftProjection.{u}
 
-/-- The arrow `a ⋆ [0] ⟶ a` of `N(Δ₊)ᵒᵖ` as a map `Δ¹ ⊗ N(Δ₊)ᵒᵖ ⟶ N(Δ₊)ᵒᵖ`. On simplices it pairs
-the two chains and applies `augmentedShiftArrowCurried`. -/
+/-- The arrow `a ⋆ [0] ⟶ a` of `N(Δ₊)ᵒᵖ` as a map `Δ¹ ⊗ N(Δ₊)ᵒᵖ ⟶ N(Δ₊)ᵒᵖ`: pair the two chains
+(`nerveProdComparison`) and apply `augmentedShiftArrowCurried`. -/
 @[expose] def augmentedShiftArrow :
     (Δ[1] : SSet.{u}) ⊗ augmentedSimplicialObjectIndex.{u} ⟶ augmentedSimplicialObjectIndex.{u} :=
   ((stdSimplex.isoNerve.{u} 1).hom ▷ augmentedSimplicialObjectIndex.{u}) ≫
-    { app := fun _ ↦ TypeCat.ofHom fun x ↦
-        x.1.prod' x.2 ⋙ Functor.uncurry.obj augmentedShiftArrowCurried.{u}
-      naturality := fun _ _ _ ↦ rfl }
+    nerveProdComparison _ _ ≫ nerveMap (Functor.uncurry.obj augmentedShiftArrowCurried.{u})
 
 private theorem lift_const_comp_augmentedShiftArrow (i : Fin 2) :
     lift (SSet.const (stdSimplex.obj₀Equiv.symm i)) (𝟙 augmentedSimplicialObjectIndex.{u}) ≫
@@ -309,7 +317,9 @@ theorem isTruncatedObject_apex_of_isCechNerveOf_of_forall [C.Quasicategory]
 /-- **HTT Proposition 6.2.3.4 for a Čech nerve, from its shifted squares.** In the setting of
 `isTruncatedObject_apex_of_isCechNerveOf_of_forall`, the cone point `p₀ : V → X` is
 `(-1)`-truncated in `C_{/X}`, and for every `(-1)`-truncated object `q` of `C_{/X}` it maps to `q`
-exactly when `p : U₀ → X` does. So `p₀` is a `(-1)`-truncation of `p`. -/
+exactly when `p : U₀ → X` does. So `p₀` is a `(-1)`-truncation of `p`. The objects are the edges
+`p₀` and `p` by `apex_eq_overcategoryVertex` and
+`base_degreeVertex_zero_eq_overcategoryVertex_of_isCechNerveOf`. -/
 theorem isTruncation_of_isCechNerveOf_of_forall [C.Quasicategory]
     (hU : HasUniversalColimitsOfShape (simplexCategoryNerve.{u}).op C)
     (hColim : ∀ d : (simplexCategoryNerve.{u}).op ⟶ C, ∃ c, IsInfinityColimit d c)

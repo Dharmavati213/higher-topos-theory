@@ -22,6 +22,18 @@ example {K C : SSet.{u}}
 example {C : SSet.{u}} (W : AugmentedSimplicialObjectIn C) :
     W.decalage = nerveMap augmentedShift.{u} ≫ W := rfl
 
+/-! The orientation of the shift: `[n] ↦ [n + 1]`, `[-1] ↦ [0]`, and the inclusion
+`[n] ⟶ [n + 1]` is `Fin.castSucc`. -/
+
+example (n : ℕ) :
+    AugmentedSimplexCategory.shift.obj (WithInitial.of ⦋n⦌) = WithInitial.of ⦋n + 1⦌ := rfl
+
+example : AugmentedSimplexCategory.shift.obj WithInitial.star = WithInitial.of ⦋0⦌ := rfl
+
+example (n : ℕ) (i : Fin (n + 1)) :
+    (AugmentedSimplexCategory.shiftInclusionApp (WithInitial.of ⦋n⦌)).toOrderHom i =
+      i.castSucc := rfl
+
 example : List Lean.Name :=
   [``MonomorphismCriteria.squareMin, ``minSquare, ``arrowCoherentSquare_minSquare,
     ``isCartesianEdge_minSquare_iff, ``isMonomorphism_of_isCartesianEdge_minSquare,
@@ -59,4 +71,6 @@ example : List Lean.Name :=
     ``AugmentedSimplicialObjectIn.arrowVertexEquiv_decalageTransformation_augmentation,
     ``AugmentedSimplicialObjectIn.isCartesianTransformation_decalageTransformation_of_forall,
     ``CechTruncation.isTruncatedObject_apex_of_isCechNerveOf_of_forall,
-    ``CechTruncation.isTruncation_of_isCechNerveOf_of_forall]
+    ``CechTruncation.isTruncation_of_isCechNerveOf_of_forall,
+    ``CechTruncation.baseEdgeToTarget, ``CechTruncation.base_eq_overcategoryVertex,
+    ``CechTruncation.base_degreeVertex_zero_eq_overcategoryVertex_of_isCechNerveOf]
