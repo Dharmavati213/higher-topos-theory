@@ -576,6 +576,7 @@ public import HigherToposTheory.Chapter5.FilteredCofinalPoset.StageCompatibleMap
 public import HigherToposTheory.Chapter5.CofinalPosetUniverseBound
 public import HigherToposTheory.Chapter5.FibrantSimplicialCorrespondence
 public import HigherToposTheory.Chapter5.EnrichedNerveAdjunction
+public import HigherToposTheory.Chapter5.DerivedQuillenAdjunction
 public import HigherToposTheory.Chapter5.FilteredInitialFiber
 public import HigherToposTheory.Chapter5.FilteredSimplicialSets
 public import HigherToposTheory.Chapter5.FilteredColimitQuasicategoryReplacement
