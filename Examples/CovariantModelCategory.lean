@@ -1,6 +1,6 @@
 module
 
-import HigherToposTheory.Chapter2.CovariantModelCategory
+import HigherToposTheory.Chapter2.CovariantSimplicialModel
 
 open CategoryTheory HomotopicalAlgebra MorphismProperty Opposite SSet HigherToposTheory
 open scoped Simplicial
@@ -47,5 +47,25 @@ example : ∃ M : ModelCategory (Over interval.{u}), letI := M
     have hp := (fibration_iff _).1 hf
     rw [hF] at hp
     exact firstHorn_no_self_lift ((covariantHFibrations_iff _).1 hp _ hHorn.1 hHorn.2)
+
+/-- Over the identity interval, one trivial pushout-product uses the horn
+inclusion in the slice and the boundary inclusion as parameter. The other
+uses the boundary inclusion in the slice and the horn inclusion as parameter. -/
+example : ∃ M : ModelCategory (Over interval.{u}), letI := M
+    trivialCofibrations (Over interval.{u}) (sliceSimplicialPushoutProduct firstHorn.{u} ∂Δ[1].ι) ∧
+      trivialCofibrations (Over interval.{u}) (sliceSimplicialPushoutProduct fullBoundary.{u} Λ[1, 0].ι) := by
+  obtain ⟨M, hC, hW, _, _, _, _, _, hPush⟩ := exists_covariantSimplicialModelCategory interval.{u}
+  let := M
+  have hHorn : trivialCofibrations (Over interval.{u}) firstHorn.{u} := by
+    rw [trivialCofibrations, hC, hW]
+    exact covariantCofibrations_inf_covariantHEquivalences_of_isLeftAnodyne firstHorn.{u}
+      (fun _ _ _ q ↦ q 0 0 (by decide))
+  have hBoundary : cofibrations (Over interval.{u}) fullBoundary.{u} := by
+    rw [hC]
+    exact (covariantCofibrations_iff _).2 inferInstance
+  exact ⟨M,
+    (hPush firstHorn.{u} ∂Δ[1].ι hHorn.1 inferInstance).2 (Or.inl hHorn),
+    (hPush fullBoundary.{u} Λ[1, 0].ι hBoundary inferInstance).2
+      (Or.inr (anodyneExtensions.horn_ι 0))⟩
 
 end CovariantModelCategoryExamples

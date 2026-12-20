@@ -32,6 +32,12 @@ example : List Lean.Name := [
 example : List Lean.Name := [
   ``IsCartesianFibration.categoricalFibrations,
   ``IsCartesianFibration.categoricalFibrations_of_arbitrary_base]
+-- CovariantModelCategory
+example : List Lean.Name := [
+  ``exists_covariantSimplicialModelCategory,
+  ``sliceSimplicialTensorEnrichedHomIso,
+  ``sliceSimplicialCotensorEnrichedHomIso,
+  ``isPushout_sliceSimplicialPushoutProduct]
 
 -- CartesianFibrations
 example : List Lean.Name := [
