@@ -29,7 +29,9 @@ groupoid hypothesis of the source is not used.
 groupoid face square of `U_{n+1}` for `{0, …, n}` and `{n, n + 1}` with the degree-one square of
 HTT Proposition 6.1.2.11. Those two squares are stated on the cone over the walking cospan
 (`faceSquareDiagram`, `augmentationPullbackSquare`), while the squares here are edges of
-`Fun(Δ¹, C)` (`arrowCoherentSquare`), and no comparison between the two forms exists yet.
+`Fun(Δ¹, C)`. `Chapter6/SquareShapeComparison` compares the two forms
+(`isCartesianEdge_arrowTarget_iff_isLimitDiagram_faceSquareShapeIso`); what remains is to match
+the index maps of the two known squares with `nerveMap` of the shift and to paste them.
 
 The shift functor uses `EndpointSimplexCategory`, `EndpointSimplexCategory.inclusion` and
 `AugmentedSimplicialObjectIn.isGeometricRealization_of_endpointExtension` from
