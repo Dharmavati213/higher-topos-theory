@@ -1579,7 +1579,7 @@ A.2.8.5,Remark,A.2.8,850,832,planned,,
 A.2.8.6,Remark,A.2.8,850,832,planned,,
 A.2.8.7,Proposition,A.2.8,851,833,planned,,
 A.2.8.8,Remark,A.2.8,851,833,planned,,
-A.2.8.9,Proposition,A.2.8,852,834,planned,,
+A.2.8.9,Proposition,A.2.8,852,834,proved,HigherToposTheory.isHomotopyRightKanExtension_iff | HigherToposTheory.IsHomotopyRightKanExtension | HigherToposTheory.InjectiveFibrantReplacement.ran_comparison_app,The supplied transformation determines the cones over the actual structured-arrow categories. The ordinary right Kan comparison uses the restrictions of one injectively fibrant replacement.
 A.2.8.10,Lemma,A.2.8,852,834,proved,HigherToposTheory.IsCofiberedInSets.injectiveFibrations_restriction_of_isLocallyPresentable | HigherToposTheory.IsCofiberedInSets.injectiveFibrations_restriction | HigherToposTheory.IsCofiberedInSets.extensionAdjunction | HigherToposTheory.IsCofiberedInSets.extension_obj_map_ι,Restriction along the original functor cofibered in sets preserves injective fibrations. Its left adjoint uses coproducts over the actual object fibers with transitions given by their unique outgoing lifts.
 A.2.8.11,Remark,A.2.8,852,834,planned,,
 A.2.8.12,Example,A.2.8,852,834,planned,,
