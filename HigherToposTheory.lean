@@ -780,3 +780,4 @@ public import HigherToposTheory.Chapter5.Localizations
 public import HigherToposTheory.Chapter5.CorepresentableDiagramComparison
 public import HigherToposTheory.Chapter5.CorepresentableColimits
 public import HigherToposTheory.Chapter5.CoherentCovariantYoneda
+public import HigherToposTheory.Chapter5.RealizationSingularYoneda

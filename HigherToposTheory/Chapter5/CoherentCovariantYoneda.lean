@@ -355,6 +355,24 @@ private theorem oppositeSpacesIso_vertex (z : spaces.{u} _⦋0⦌) :
   with_unfolding_all rfl
 
 set_option backward.isDefEq.respectTransparency false in
+/-- On reversing the index and the diagram, the covariant Yoneda map is the
+coherent nerve of the original enriched Hom label. -/
+theorem coherentCovariantYonedaDiagram_op {B : SmallSimplicialCategory.{u}} {S : SSet.{u + 1}}
+    (i : S ⟶ (simplicialNerveFunctor.obj (coherentYonedaLift B)).op) (a : B)
+    (h : ∀ x : B, (x ⟶[SSet.{u}] a).KanComplex) :
+    SSet.opFunctor.map (coherentCovariantYonedaDiagram i a h) ≫ (simplicialNerveOppositeIso KanCat.{u}).hom =
+      (SSet.opFunctor.map i ≫ (opFunctorCompOpFunctorIso.app _).hom) ≫
+        simplicialNerveFunctor.map (coherentRepresentableKanLabel a h) ≫
+        (simplicialNerveEnrichmentULiftIso.{u, u + 1} (KanCat.{u}ᵒᵖ)).hom := by
+  let : O.IsEquivalence := opEquivalence.isEquivalence_functor
+  have he : O.map (coherentCovariantYonedaDiagram i a h) =
+      coherentRepresentableOppositeSpacesDiagram (covariantLabel i) a h := O.map_preimage _
+  rw [he, coherentRepresentableOppositeSpacesDiagram, Category.assoc,
+    show liftedToOppositeSpaces.hom ≫ (simplicialNerveOppositeIso KanCat.{u}).hom =
+      liftedNerveIso.hom by simp [liftedToOppositeSpaces, oppositeSpacesIso],
+    Adjunction.homEquiv_naturality_right, covariantLabel, Equiv.apply_symm_apply, Category.assoc]
+
+set_option backward.isDefEq.respectTransparency false in
 /-- The actual value at an original vertex is the corresponding enriched Hom. -/
 theorem coherentCovariantYonedaDiagram_vertex {B : SmallSimplicialCategory.{u}} {S : SSet.{u + 1}}
     (i : S ⟶ (simplicialNerveFunctor.obj (coherentYonedaLift B)).op) (a : B)
@@ -364,15 +382,7 @@ theorem coherentCovariantYonedaDiagram_vertex {B : SmallSimplicialCategory.{u}} 
         (opObjEquiv (i.app (op ⦋0⦌) x))).down ⟶[SSet.{u}] a) := by
   let b := coherentCovariantYonedaDiagram i a h
   let g := coherentRepresentableKanLabel a h
-  let j := O.map i ≫ (opFunctorCompOpFunctorIso.app _).hom
-  let : O.IsEquivalence := opEquivalence.isEquivalence_functor
-  have hb : O.map b ≫ oppositeSpacesIso.hom =
-      j ≫ simplicialNerveFunctor.map g ≫ liftedNerveIso.hom := by
-    have he : O.map b = coherentRepresentableOppositeSpacesDiagram (covariantLabel i) a h :=
-      O.map_preimage _
-    rw [he, coherentRepresentableOppositeSpacesDiagram, Category.assoc,
-      show liftedToOppositeSpaces.hom ≫ oppositeSpacesIso.hom = liftedNerveIso.hom by simp,
-      Adjunction.homEquiv_naturality_right, covariantLabel, Equiv.apply_symm_apply, Category.assoc]
+  have hb := coherentCovariantYonedaDiagram_op i a h
   have hx := congrArg (fun k : S.op ⟶ SimplicialNerve (KanCat.{u}ᵒᵖ) ↦
     k.app (op ⦋0⦌) (SSet.opObjEquiv.symm x)) hb
   change (oppositeSpacesIso.hom.app (op ⦋0⦌) (SSet.opObjEquiv.symm (b.app (op ⦋0⦌) x))) =
