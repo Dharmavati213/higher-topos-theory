@@ -916,6 +916,16 @@ example : List Lean.Name := [
   ``isHFinal_iff_contravariantHEquivalences_rightFibrationPointInclusion,
   ``rightFibrationClassifierRepresentingMap_eq_action,
   ``rightFibrationClassifierValuePoint_comp_fiberComparison]
+-- RelativeNerveLeftAdjoint
+example : List Lean.Name := [
+  ``RelativeNerve.LeftAdjointSimplex.equiv,
+  ``RelativeNerve.leftAdjointFunctor,
+  ``RelativeNerve.leftAdjointUnit,
+  ``RelativeNerve.leftAdjointCounit,
+  ``RelativeNerve.adjunction,
+  ``RelativeNerve.strictFiberToLeftAdjointValueNatTrans,
+  ``RelativeNerve.simplicialGeometricWeakEquivalences_strictFiberToLeftAdjointValue,
+  ``RelativeNerve.simplicialGeometricWeakEquivalences_counit_app]
 
 -- OrthogonalityAdjunction
 example : List Lean.Name :=
