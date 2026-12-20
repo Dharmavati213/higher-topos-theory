@@ -1,0 +1,68 @@
+module
+
+import all HigherToposTheory.Chapter5.FunctorFactorizationSystem
+import all HigherToposTheory.Chapter5.FullFactorizationSystem
+import LeanFormalizations.Quasicategories.CategoricalInverses
+
+open CategoryTheory MonoidalClosed CartesianMonoidalCategory SSet
+open LeanFormalizations.Quasicategories HigherToposTheory
+open scoped Simplicial
+
+namespace HigherToposTheory.Examples
+
+noncomputable section
+
+set_option quotPrecheck false
+local notation "I" => (Δ[1] : SSet.{0})
+
+private abbrev eqEdges : Set (I ⟶ I) := Set.ofPred IsEquivalenceEdge
+
+private def varyingEdge : I ⟶ (ihom I).obj I :=
+  curry intervalMin
+
+private theorem varyingEdge_eval_zero :
+    varyingEdge ≫ PointwiseIsomorphisms.evaluation I I (stdSimplex.obj₀Equiv.symm 0) =
+      SSet.const (stdSimplex.obj₀Equiv.symm 0) := by
+  rw [← restrict_uncurry, varyingEdge, uncurry_curry]
+  apply SSet.yonedaEquiv.injective
+  apply stdSimplex.ext
+  intro i
+  fin_cases i <;> (with_unfolding_all rfl)
+
+private theorem varyingEdge_eval_one :
+    varyingEdge ≫ PointwiseIsomorphisms.evaluation I I (stdSimplex.obj₀Equiv.symm 1) = 𝟙 I := by
+  rw [← restrict_uncurry, varyingEdge, uncurry_curry]
+  apply SSet.yonedaEquiv.injective
+  apply stdSimplex.ext
+  intro i
+  fin_cases i <;> (with_unfolding_all rfl)
+
+private theorem not_equivalence_id_interval : ¬ IsEquivalenceEdge (𝟙 I) := by
+  intro h
+  let f := Edge.mk' (SSet.yonedaEquiv (𝟙 I))
+  obtain ⟨i⟩ := (isIso_homMk_iff_nonempty_invStruct f).1 h
+  have hs : i.inv.edge 0 = 1 := congrArg (fun z : I _⦋0⦌ ↦ z 0) i.inv.src_eq
+  have ht : i.inv.edge 1 = 0 := congrArg (fun z : I _⦋0⦌ ↦ z 0) i.inv.tgt_eq
+  have le : i.inv.edge 0 ≤ i.inv.edge 1 := stdSimplex.monotone_apply i.inv.edge (by decide : (0 : Fin 2) ≤ 1)
+  rw [hs, ht] at le
+  exact absurd le (by decide)
+
+/-- On the interval, the edge from the constant zero diagram to the identity diagram
+evaluates to an equivalence at zero and to the noninvertible interval edge at one.
+Its actual long edge factors through the pointwise system. -/
+example :
+    IsEquivalenceEdge
+        (varyingEdge ≫ PointwiseIsomorphisms.evaluation I I (stdSimplex.obj₀Equiv.symm 0)) ∧
+      varyingEdge ∉ pointwiseEdgeClass I eqEdges ∧
+      ∃ σ : (Δ[2] : SSet.{0}) ⟶ (ihom I).obj I,
+        stdSimplex.δ (1 : Fin 3) ≫ σ = varyingEdge ∧
+        stdSimplex.δ (2 : Fin 3) ≫ σ ∈ pointwiseEdgeClass I eqEdges ∧
+        stdSimplex.δ (0 : Fin 3) ≫ σ ∈ pointwiseEdgeClass I Set.univ := by
+  refine ⟨varyingEdge_eval_zero.symm ▸ isEquivalenceEdge_const _, ?_, ?_⟩
+  · intro h
+    exact not_equivalence_id_interval (varyingEdge_eval_one ▸ h (stdSimplex.obj₀Equiv.symm 1))
+  · exact ((trivialFactorizationSystem I).pointwise I).exists_factorization varyingEdge
+
+end
+
+end HigherToposTheory.Examples
