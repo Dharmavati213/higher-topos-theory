@@ -3,6 +3,7 @@ module
 import all Examples.ColimitTransformations
 import all Examples.QuasicategoryAdjunction
 import HigherToposTheory.Chapter6.EffectiveEpimorphismBaseChange
+import LeanFormalizations.Quasicategories.KappaLeftExactFinalVertices
 
 /-! Witnesses for HTT Remarks 6.2.3.6 and 6.2.3.8.
 
@@ -11,8 +12,9 @@ import HigherToposTheory.Chapter6.EffectiveEpimorphismBaseChange
   `t` along `g`, and the theorem applies to it.
 - The terminal quasicategory meets those hypotheses: it has universal colimits of every shape,
   and every diagram in it has a colimit.
-- The identity functor of `Δ¹` (in `SSet.{2}`) has itself as a right adjoint and is left exact
-  at every object, so Remark 6.2.3.6 applies to it. -/
+- The identity functor of `Δ¹` (in `SSet.{2}`) has itself as a right adjoint. It is left exact
+  (`IsLeftExact`, as an isomorphism) and left exact at every object, so both forms of Remark
+  6.2.3.6 apply to it. -/
 
 open CategoryTheory Limits MonoidalCategory MonoidalClosed CartesianMonoidalCategory Opposite SSet
 open LeanFormalizations.Quasicategories (arrowEndpoint)
@@ -96,6 +98,19 @@ example : IsEffectiveEpimorphism
     fun q hq _ ↦ by rwa [Category.comp_id]
   exact hAdj.isEffectiveEpimorphism_map_of_isLeftExactAt (hlex _) (hlex _)
     (isEffectiveEpimorphism_id _)
+
+/-- **HTT Remark 6.2.3.6, `IsLeftExact` form, for the identity of `Δ¹`.** The identity functor is
+an isomorphism, hence left exact (`isKappaLeftExact_of_isIso` of the shared library, through
+`isKappaLeftExact_iff_shared`), and it is its own right adjoint. -/
+example : IsEffectiveEpimorphism
+    ((SSet.Edge.id (stdSimplex.obj₀Equiv.symm 1 : (Δ[1] : SSet.{2}) _⦋0⦌)).map (𝟙 _)) := by
+  have hAdj := QuasicategoryAdjunctionExamples.intervalIdentityAdjunction
+  obtain ⟨M, -, -⟩ := QuasicategoryAdjunctionExamples.intervalIdentityAdjunction
+  have : (Δ[1] : SSet.{2}).Quasicategory := M.sourceQuasicategory
+  have hF : IsLeftExact (𝟙 (Δ[1] : SSet.{2})) :=
+    (isKappaLeftExact_iff_shared _ _).2
+      (LeanFormalizations.Quasicategories.isKappaLeftExact_of_isIso Cardinal.isRegular_aleph0 _)
+  exact hAdj.isEffectiveEpimorphism_map hF (isEffectiveEpimorphism_id _)
 
 end
 

@@ -45,8 +45,9 @@ universal colimits of shape `N(Δ)ᵒᵖ` (`HasUniversalColimitsOfShape`, which 
 the existence of `N(Δ)ᵒᵖ`-indexed colimits. Effectiveness of groupoids is not used. The printed
 Remark 6.2.3.6 assumes a geometric morphism of ∞-topoi `f_*` and concerns its left adjoint `f^*`.
 The statements here assume only that the functor has a right adjoint and is left exact, or left
-exact at the two objects of the morphism. Source erratum: the printed Remark 6.2.3.8 writes the
-base change of `f : X → T` along `S → T` as a map `X ×_T S → X`; its target is `S`.
+exact at the two objects of the morphism. Source erratum (hub issue #3143): the printed Remark
+6.2.3.8 writes the base change of `f : X → T` along `S → T` as a map `X ×_T S → X`; its target is
+`S`.
 -/
 
 public section
@@ -173,8 +174,9 @@ private abbrev cubeSwap :
       (Δ[1] : SSet.{u}) ⊗ ((Δ[1] : SSet.{u}) ⊗ Δ[1]) :=
   lift (snd _ _ ≫ fst _ _) (lift (fst _ _) (snd _ _ ≫ snd _ _))
 
-/-- With universal pullbacks, a transformation on `Δ¹` given by a single Cartesian edge is a
-Cartesian transformation: the remaining edges of `Δ¹` are degenerate. -/
+/-- If `C` has pullbacks (target evaluation is a Cartesian fibration), a transformation on `Δ¹`
+given by a single Cartesian edge is a Cartesian transformation: the remaining edges of `Δ¹` are
+degenerate. -/
 private theorem isCartesianTransformation_of_isCartesianEdge {C : SSet.{u}} [C.Quasicategory]
     (hp : IsCartesianFibration (arrowEndpoint C 1))
     {α : (Δ[1] : SSet.{u}) ⟶ (ihom (Δ[1] : SSet.{u})).obj C}
@@ -195,8 +197,9 @@ theorem IsCartesianTransformation.precomp {K L C : SSet.{u}}
     IsCartesianTransformation (g ≫ α) :=
   fun e ↦ by simpa only [Category.assoc] using hα (e ≫ g)
 
-/-- **The cube lemma, for squares `Δ¹ ⊗ Δ¹`.** Let `s : Δ¹ ⊗ Δ¹ ⟶ Fun(Δ¹, C)` be a Cartesian
-transformation between two squares of a quasicategory `C`. If its target
+/-- **The cube lemma, for squares `Δ¹ ⊗ Δ¹`, from two edges.** Let `s : Δ¹ ⊗ Δ¹ ⟶ Fun(Δ¹, C)` be
+a transformation between two squares of a quasicategory `C` whose squares on the two sides
+`Δ¹ × {0}` and `Δ¹ × {1}` are pullbacks (Cartesian edges for target evaluation). If its target
 `s ≫ arrowEndpoint C 1` is a pullback square, so is its source `s ≫ arrowEndpoint C 0`.
 
 Read the cube as a square `Q` in `Fun(Δ¹, C)` whose arrows go along the first coordinate of
@@ -204,27 +207,43 @@ Read the cube as a square `Q` in `Fun(Δ¹, C)` whose arrows go along the first 
 of `Fun(Δ¹, C)`; the other two are the transposes of the squares of `s` on the sides `Δ¹ × {0}`
 and `Δ¹ × {1}`. The last three are Cartesian for target evaluation, hence so is the source side
 (HTT Proposition 2.4.1.7, twice). -/
-theorem isPullbackSquare_source_of_isCartesianTransformation {C : SSet.{u}} [C.Quasicategory]
+theorem isPullbackSquare_source_of_isCartesianEdge_sides {C : SSet.{u}} [C.Quasicategory]
     {s : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ (ihom (Δ[1] : SSet.{u})).obj C}
-    (hs : IsCartesianTransformation s) (h₁ : IsPullbackSquare (s ≫ arrowEndpoint C 1)) :
+    (hs : ∀ b : Fin 2, IsCartesianEdge (arrowEndpoint C 1)
+      (lift (𝟙 (Δ[1] : SSet.{u})) (SSet.const (stdSimplex.obj₀Equiv.symm b)) ≫ s))
+    (h₁ : IsPullbackSquare (s ≫ arrowEndpoint C 1)) :
     IsPullbackSquare (s ≫ arrowEndpoint C 0) := by
   have : InnerFibration (arrowEndpoint C 1) := arrowTarget_innerFibration
   let Q : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ (ihom (Δ[1] : SSet.{u})).obj C :=
     curry (cubeSwap ≫ uncurry s)
+  -- The two coordinate identities `(i, j) ↦ (t, (i, j))` and `(i, t) ↦ (t, (i, b))` hold by
+  -- unfolding the chosen products.
   have hv (t : Fin 2) : vertEdge t ≫ Q = curry (s ≫ arrowEndpoint C t) := by
     rw [← curry_natural_left, comp_arrowEndpoint_eq, ← Category.assoc]
-    congr 2
+    rfl
   have hh (b : Fin 2) : horizEdge b ≫ Q = arrowTranspose (horizEdge b ≫ s) := by
     rw [arrowTranspose, ← curry_natural_left, uncurry_natural_left, ← Category.assoc,
       ← Category.assoc]
-    congr 2
+    rfl
   have hpb (t : Fin 2) : IsCartesianEdge (arrowEndpoint C 1) (vertEdge t ≫ Q) ↔
       IsPullbackSquare (s ≫ arrowEndpoint C t) := by
     rw [hv, isCartesianEdge_arrowTarget_iff_isPullbackSquare, uncurry_curry]
   have hcart (b : Fin 2) : IsCartesianEdge (arrowEndpoint C 1) (horizEdge b ≫ Q) := by
     rw [hh, isCartesianEdge_arrowTranspose_iff]
-    exact (isCartesianTransformation_iff_cartesianEdges s).1 hs _
+    exact hs b
   exact (hpb 0).1 (isCartesianEdge_vertEdge_zero _ Q ((hpb 1).2 h₁) (hcart 0) (hcart 1))
+
+/-- **The cube lemma, for squares `Δ¹ ⊗ Δ¹`.** Let `s : Δ¹ ⊗ Δ¹ ⟶ Fun(Δ¹, C)` be a Cartesian
+transformation between two squares of a quasicategory `C`. If its target
+`s ≫ arrowEndpoint C 1` is a pullback square, so is its source `s ≫ arrowEndpoint C 0`. Only the
+squares of `s` on the sides `Δ¹ × {0}` and `Δ¹ × {1}` are used
+(`isPullbackSquare_source_of_isCartesianEdge_sides`). -/
+theorem isPullbackSquare_source_of_isCartesianTransformation {C : SSet.{u}} [C.Quasicategory]
+    {s : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ (ihom (Δ[1] : SSet.{u})).obj C}
+    (hs : IsCartesianTransformation s) (h₁ : IsPullbackSquare (s ≫ arrowEndpoint C 1)) :
+    IsPullbackSquare (s ≫ arrowEndpoint C 0) :=
+  isPullbackSquare_source_of_isCartesianEdge_sides
+    (fun _ ↦ (isCartesianTransformation_iff_cartesianEdges s).1 hs _) h₁
 
 /-- **The cube lemma, for limit diagrams on `Δ⁰ ⋆ N(FaceCospan)`.** Let
 `q : Δ⁰ ⋆ N(FaceCospan) ⟶ Fun(Δ¹, C)` be a Cartesian transformation in a quasicategory `C`. If

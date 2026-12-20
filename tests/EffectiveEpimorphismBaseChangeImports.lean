@@ -26,6 +26,7 @@ example {C : SSet.{u}} [C.Quasicategory]
 
 example : List Lean.Name :=
   [``IsCartesianTransformation.precomp, ``isPullbackSquare_source_of_isCartesianTransformation,
+    ``isPullbackSquare_source_of_isCartesianEdge_sides,
     ``isLimitDiagram_source_of_isCartesianTransformation,
     ``isCechNerve_source_of_isCartesianTransformation,
     ``IsEffectiveEpimorphism.baseChange_of_isCartesianEdge,
