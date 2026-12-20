@@ -1,6 +1,6 @@
 module
 
-import HigherToposTheory.Chapter2.ContravariantModelCategory
+import HigherToposTheory.Chapter2.ContravariantSimplicialModel
 import HigherToposTheory.Chapter3.LeftFibrationsOverRightCones
 import HigherToposTheory.Chapter4.ContravariantRightFibrationRecognition
 import LeanFormalizations.Quasicategories.StandardSimplexInitialEdgeFace
@@ -9,12 +9,12 @@ import LeanFormalizations.Quasicategories.StandardSimplexInitialEdgeFace
 # The covariant and contravariant structures differ over the interval
 
 The initial endpoint inclusion over `Δ[1]` is a covariant equivalence
-because it is left anodyne. Its identity cannot extend across the interval
-into the right fibration given by the same endpoint inclusion, so the map
-is not a contravariant equivalence.
+because it is left anodyne. Its identity fails to extend across the interval
+into the right fibration given by the same endpoint inclusion, which rules
+out a contravariant equivalence.
 -/
 
-open CategoryTheory HigherToposTheory SSet
+open CategoryTheory HigherToposTheory HomotopicalAlgebra SSet
 open LeanFormalizations.Quasicategories (leftAnodyneExtensions_initialVertex)
 open scoped Simplicial
 
@@ -49,5 +49,33 @@ example : covariantHEquivalences (Δ[1] : SSet.{u}) endpointOver ∧
   have e := congrArg (fun f : (Δ[1] : SSet.{u}) ⟶ Δ[1] ↦ SSet.yonedaEquiv f 1) hw
   change (0 : Fin 2) = 1 at e
   exact (by decide : (0 : Fin 2) ≠ 1) e
+
+private abbrev interval := (Δ[1] : SSet.{u})
+
+private abbrev lastHorn :
+    Over.mk ((horn 1 (1 : Fin 2)).ι ≫ 𝟙 interval.{u}) ⟶ Over.mk (𝟙 interval.{u}) :=
+  Over.homMk (horn 1 (1 : Fin 2)).ι rfl
+
+private abbrev boundaryOver := covariantBoundaryInclusion (𝟙 interval.{u})
+
+/-- Both ways for the pushout-product to be trivial occur over the interval.
+The relative right horn pairs with the triangle boundary, and the interval
+boundary pairs with the ordinary inner horn of the triangle. -/
+example : ∃ M : ModelCategory (Over interval.{u}), letI := M
+    trivialCofibrations (Over interval.{u}) (sliceSimplicialPushoutProduct lastHorn.{u} ∂Δ[2].ι) ∧
+      trivialCofibrations (Over interval.{u}) (sliceSimplicialPushoutProduct boundaryOver.{u} Λ[2, 1].ι) := by
+  obtain ⟨M, hC, hW, _, _, _, _, _, hPush⟩ := exists_contravariantSimplicialModelCategory interval.{u}
+  let := M
+  have hHorn : trivialCofibrations (Over interval.{u}) lastHorn.{u} := by
+    rw [trivialCofibrations, hC, hW]
+    exact contravariantCofibrations_inf_contravariantHEquivalences_of_isRightAnodyne lastHorn
+      (fun _ _ _ q ↦ q 0 1 (by decide))
+  have hBoundary : cofibrations (Over interval.{u}) boundaryOver.{u} := by
+    rw [hC]
+    exact (contravariantCofibrations_iff _).2 inferInstance
+  exact ⟨M,
+    (hPush lastHorn.{u} ∂Δ[2].ι hHorn.1 inferInstance).2 (Or.inl hHorn),
+    (hPush boundaryOver.{u} Λ[2, 1].ι hBoundary inferInstance).2
+      (Or.inr (anodyneExtensions.horn_ι 1))⟩
 
 end ContravariantModelCategoryExamples

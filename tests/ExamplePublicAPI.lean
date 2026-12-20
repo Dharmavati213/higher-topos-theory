@@ -35,6 +35,13 @@ example : List Lean.Name := [
   ``sliceSimplicialCotensorEnrichedHomIso,
   ``isPushout_sliceSimplicialPushoutProduct]
 
+-- ContravariantModelCategory
+example : List Lean.Name := [
+  ``exists_contravariantModelCategory,
+  ``exists_contravariantQuillenAdjunction,
+  ``exists_contravariantSimplicialModelCategory,
+  ``overOpSliceSimplicialPushoutProductIso]
+
 -- CartesianFibrations
 example : List Lean.Name := [
   ``isCartesianEdge_comp,

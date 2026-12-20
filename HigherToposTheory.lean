@@ -299,6 +299,8 @@ public import HigherToposTheory.Chapter2.CovariantPerfectness
 public import HigherToposTheory.Chapter2.CovariantModelCategory
 public import HigherToposTheory.Chapter2.CovariantQuillenBaseChange
 public import HigherToposTheory.Chapter2.CovariantSimplicialModel
+public import HigherToposTheory.Chapter2.ContravariantModelCategory
+public import HigherToposTheory.Chapter2.ContravariantSimplicialModel
 public import HigherToposTheory.Chapter2.SliceSectionRestriction
 public import HigherToposTheory.Chapter2.RealizedRightMappingWeight
 public import HigherToposTheory.Chapter2.OrdinalFirstFiberMate
