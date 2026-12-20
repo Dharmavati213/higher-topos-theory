@@ -4,8 +4,7 @@ public import HigherToposTheory.Chapter5.FactorizationSystems
 public import HigherToposTheory.Chapter5.AdjunctionIntervalMappingProjection
 public import HigherToposTheory.Chapter5.IntervalCorrespondenceOpposite
 import HigherToposTheory.Chapter1.SimplicialJoinMonomorphisms
-import all HigherToposTheory.Chapter1.SimplicialJoin
-import all LeanFormalizations.Quasicategories.SimplicialJoin
+import LeanFormalizations.Quasicategories.SimplicialJoinQuasicategory
 import HigherToposTheory.Chapter2.SliceEquivalences
 import HigherToposTheory.Chapter4.RelativeColimits
 import LeanFormalizations.Quasicategories.UndercategoryRelativeTrivialFibration
@@ -63,20 +62,14 @@ private theorem join_color_ext {A B : SSet.{u}} {c d : J A B ⟶ I}
   · exact ConcreteCategory.congr_hom (NatTrans.congr_app hl (op ⦋0⦌)) v
   · exact ConcreteCategory.congr_hom (NatTrans.congr_app hr (op ⦋0⦌)) v
 
-private def separator (A B : SSet.{u}) : J A B ⟶ I :=
-  jm (point A ×ₘ point B) ≫ (simplicialJoinStdIso 0 0).hom
+private abbrev separator (A B : SSet.{u}) : J A B ⟶ I :=
+  LeanFormalizations.Quasicategories.simplicialJoinColor A B
 
-@[reassoc]
-private theorem separator_left (A B : SSet.{u}) : jl A B ≫ separator A B = color A 0 := by
-  rw [separator, jl_map_assoc, simplicialJoinInl_joinStdIso00]
-  simpa only [Category.comp_id, SSet.comp_const, edgeSource, edgeTarget, NatTrans.id_app, ConcreteCategory.id_apply] using
-    congrArg (point A ≫ ·) (delta_one_comp_eq_const_edgeSource (𝟙 (I : SSet.{u})))
-
-@[reassoc]
 private theorem separator_right (A B : SSet.{u}) : jr A B ≫ separator A B = color B 1 := by
-  rw [separator, jr_map_assoc, simplicialJoinInr_joinStdIso00]
-  simpa only [Category.comp_id, SSet.comp_const, edgeSource, edgeTarget, NatTrans.id_app, ConcreteCategory.id_apply] using
-    congrArg (point B ≫ ·) (delta_zero_comp_eq_const_edgeTarget (𝟙 (I : SSet.{u})))
+  change LeanFormalizations.Quasicategories.simplicialJoinInr A B ≫
+    LeanFormalizations.Quasicategories.simplicialJoinColor A B = _
+  rw [LeanFormalizations.Quasicategories.simplicialJoinInr_color, stdSimplex.δ_zero_eq_const,
+    SSet.comp_const]
 
 private def joinColor {A B : SSet.{u}} (b : B ⟶ I) : J A B ⟶ I :=
   jm (point A ×ₘ b) ≫ (simplicialJoinStdIso 0 1).hom ≫ stdSimplex.σ (0 : Fin 2)
@@ -112,65 +105,42 @@ private theorem final_eq_range_delta :
   change stdSimplex.face ({1} : Finset (Fin 2)) = stdSimplex.face {0}ᶜ
   congr 1
 
-private theorem jr_eq_join_initial (A B : SSet.{u}) :
-    jr A B = jr (⊥_ SSet.{u}) B ≫ jm ((initial.to A) ×ₘ 𝟙 B) := by
-  rw [jr_map, Category.id_comp]
-
 private theorem mono_jr (A B : SSet.{u}) : Mono (jr A B) := by
-  have : IsIso (jr (⊥_ SSet.{u}) B) :=
-    LeanFormalizations.Quasicategories.isIso_simplicialJoinInr_initial B
-  rw [jr_eq_join_initial]
-  have : Mono (initial.to A) := inferInstance
-  have := simplicialJoin_map_mono (initial.to A) (𝟙 B)
-  infer_instance
+  exact (LeanFormalizations.Quasicategories.isPullback_simplicialJoinInr_color A B).mono_fst_of_mono
 
-private theorem range_jr (A B : SSet.{u}) :
-    Subcomplex.range (jr A B) =
-      Subcomplex.range (jm ((initial.to A) ×ₘ 𝟙 B)) := by
-  have : IsIso (jr (⊥_ SSet.{u}) B) :=
-    LeanFormalizations.Quasicategories.isIso_simplicialJoinInr_initial B
-  conv_lhs => rw [jr_eq_join_initial, Subcomplex.range_comp, Subcomplex.range_eq_top,
-    Subcomplex.image_top]
-
-private theorem range_separator_right {A B : SSet.{u}} :
-    Subcomplex.range (jr A B) =
-      (Subcomplex.range (jr (P : SSet.{u}) P)).preimage (jm (point A ×ₘ point B)) := by
-  have h (X : SSet.{u}) (K : AugmentedSimplexCategory) (x : (terminalAugmentation.obj X).obj (op K)) :
-      x ∈ Set.range ((terminalAugmentation.map (initial.to X)).app (op K)) ↔
-        K = WithInitial.star := by
-    cases K with
-    | star =>
-      constructor
-      · intro _
-        rfl
-      · intro _
-        refine ⟨PUnit.unit, ?_⟩
-        exact (show (_ : PUnit) = _ from Subsingleton.elim _ _)
-    | of K =>
-      refine iff_of_false (fun ⟨z, _⟩ ↦ ?_) (by simp)
-      exact ((initialIsInitial (C := SSet.{u})).isInitialObj ((evaluation _ _).obj (op K))).to (PEmpty : Type u) z |>.elim
-  rw [range_jr, range_jr P P]
-  ext d z
-  obtain ⟨⟨k, q⟩, rfl⟩ := (simplicialJoinDegreeEquiv A B d).surjective z
-  change _ ∈ Set.range ((jm (initial.to A ×ₘ 𝟙 B)).app d) ↔
-    (ConcreteCategory.hom ((jm (point A ×ₘ point B)).app d)) _ ∈
-      Set.range (ConcreteCategory.hom ((jm (initial.to (P : SSet.{u}) ×ₘ 𝟙 P)).app d))
-  rw [simplicialJoinDegreeEquiv_map]
-  have hi (X : SSet.{u}) (d : AugmentedSimplexCategoryᵒᵖ)
-      (z : (terminalAugmentation.obj X).obj d) :
-      z ∈ Set.range ((terminalAugmentation.map (𝟙 X)).app d) :=
-    ⟨z, by rw [CategoryTheory.Functor.map_id]; rfl⟩
-  simp only [simplicialJoin_map_mem_range_iff, h, hi, and_true]
+open CartesianIntervalCorrespondence in
+private theorem range_jr {A B : SSet.{u}} :
+    Subcomplex.range (jr A B) = final.preimage (separator A B) := by
+  apply le_antisymm
+  · rw [← Subcomplex.image_top, Subcomplex.image_le_iff, ← Subcomplex.preimage_comp]
+    simp only [separator_right]
+    change ⊤ ≤ colored (Over.mk (color B 1))
+    rw [colored_one B]
+  · have hs := LeanFormalizations.Quasicategories.isPullback_simplicialJoinInr_color A B
+    let h := (stdSimplex.faceSingletonIso (1 : Fin 2)).hom
+    have hw : h ≫ final.ι = (stdSimplex.δ (0 : Fin 2) : P ⟶ I) := by
+      exact stdSimplex.faceSingletonIso_one_hom_comp_ι_eq_δ
+    let a := final.preimageIsoPullback (separator A B)
+    let ai := a.hom ≫ pullback.snd (separator A B) final.ι ≫ (stdSimplex.faceSingletonIso (1 : Fin 2)).inv
+    have hh : (final.preimage (separator A B)).ι ≫ separator A B = ai ≫ stdSimplex.δ (0 : Fin 2) := by
+      dsimp only [ai]
+      rw [← hw]
+      simp only [Category.assoc, h, Iso.inv_hom_id_assoc]
+      rw [← pullback.condition, ← Category.assoc, Subcomplex.preimageIsoPullback_hom_fst]
+    let l := hs.lift _ _ hh
+    have hl : l ≫ jr A B = (final.preimage (separator A B)).ι := hs.lift_fst _ _ _
+    calc
+      final.preimage (separator A B) = Subcomplex.range (final.preimage (separator A B)).ι :=
+        (Subfunctor.range_ι _).symm
+      _ = Subcomplex.range (l ≫ jr A B) := congrArg Subcomplex.range hl.symm
+      _ ≤ Subcomplex.range (jr A B) := by
+        rw [Subcomplex.range_comp]
+        exact Subcomplex.image_le_range _ _
 
 open CartesianIntervalCorrespondence in
 private theorem colored_le_range_jr {A B : SSet.{u}} {b : J A B ⟶ I}
     (hl : jl A B ≫ b = color A 0) : colored (Over.mk b) ≤ Subcomplex.range (jr A B) := by
-  have hface : final = (Subcomplex.range (jr (P : SSet.{u}) P)).image
-      (simplicialJoinStdIso 0 0).hom := by
-    rw [← Subcomplex.range_comp, simplicialJoinInr_joinStdIso00, final_eq_range_delta]
-  rw [range_separator_right, ← show final.preimage (separator A B) =
-      (Subcomplex.range (jr P P)).preimage (jm (point A ×ₘ point B)) by
-    rw [separator, Subcomplex.preimage_comp, hface, Subcomplex.preimage_image]]
+  rw [range_jr]
   rintro ⟨⟨n⟩⟩ z hz
   change b.app (op ⦋n⦌) z ∈ final.obj (op ⦋n⦌) at hz
   change (separator A B).app (op ⦋n⦌) z ∈ final.obj (op ⦋n⦌)
