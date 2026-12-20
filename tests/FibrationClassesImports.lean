@@ -16,7 +16,7 @@ universe u
 -- A right fibration passes the Book categorical-fibration test over an arbitrary base,
 -- and so is an inner fibration.
 example {X S : SSet.{u}} {p : X ⟶ S} (hp : IsRightFibration p) : InnerFibration p :=
-  hp.isCartesianFibration.isCategoricalFibration.innerFibration
+  SimplicialMap.IsCategoricalFibration.innerFibration hp.isCartesianFibration.isCategoricalFibration
 
 -- The empty simplicial set over the point is a left fibration without a section.
 example : IsLeftFibration (boundary.{u} 0).ι ∧ ¬ trivialKanFibrations (boundary.{u} 0).ι :=

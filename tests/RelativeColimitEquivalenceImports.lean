@@ -4,7 +4,8 @@ import HigherToposTheory.Chapter4.RelativeColimitEquivalence
 
 /-!
 Narrow-import checks for HTT Remark 4.3.1.2. The module alone exports both assertions and the
-homotopy-pullback property of the strict square of undercategories.
+homotopy-pullback property of the strict square of undercategories, and the counterexample
+for a base that is not a quasicategory.
 -/
 
 open CategoryTheory Limits HigherToposTheory SSet
@@ -34,4 +35,5 @@ example : List Lean.Name :=
     ``isPRelativeColimitDiagram_iff_categoricalEquivalences,
     ``isJoyalHomotopyCartesian_relativeSimplicialUndercategory,
     ``isJoyalHomotopyCartesian_simplicialUndercategory_iff_categoricalEquivalences,
-    ``isPRelativeColimitDiagram_iff_isJoyalHomotopyCartesian]
+    ``isPRelativeColimitDiagram_iff_isJoyalHomotopyCartesian,
+    ``not_isLeftFibration_simplicialUndercategoryProjection_horn_two_one]

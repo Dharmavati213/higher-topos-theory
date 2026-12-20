@@ -1,10 +1,12 @@
 module
 
+public import HigherToposTheory.Chapter2.InitialFinalObjects
+public import HigherToposTheory.Chapter2.UndercategoryLeftFibration
 public import HigherToposTheory.Chapter4.RelativeColimits
 public import HigherToposTheory.Chapter5.InitialObjectsHomotopyPullbacks
+import HigherToposTheory.Chapter2.CartesianFiberSequences
 import HigherToposTheory.Chapter2.CartesianMappingFibers
 import HigherToposTheory.Chapter2.FibrationClasses
-import HigherToposTheory.Chapter2.UndercategoryLeftFibration
 import HigherToposTheory.Chapter4.CategoricalEquivalenceConverse
 import LeanFormalizations.Quasicategories.CategoricalTrivialFibrations
 import LeanFormalizations.Quasicategories.FilteredCategoricalEquivalence
@@ -17,7 +19,7 @@ import LeanFormalizations.Quasicategories.FilteredCategoricalEquivalence
 with base `p₀`. The cone is an `f`-colimit diagram (Definition 4.3.1.1) exactly when the relative
 undercategory comparison `φ : C_{p/} ⟶ C_{p₀/} ×_{D_{f p₀/}} D_{f p/}` is a categorical
 equivalence. Indeed `φ` is a left fibration (Proposition 2.1.2.1), hence a coCartesian fibration
-(Proposition 2.4.2.4) and a categorical fibration over its original base (the dual of
+(the dual of Proposition 2.4.2.4) and a categorical fibration over its original base (the dual of
 Proposition 3.3.1.7), and a categorical fibration that is a categorical equivalence lifts against
 all monomorphisms. This first assertion holds for arbitrary simplicial sets `K`, `C` and `D`.
 
@@ -26,9 +28,16 @@ undercategories. Here `D` is assumed to be a quasicategory. Then `C` and all fou
 are quasicategories, and restriction `D_{f p/} ⟶ D_{f p₀/}` is a left fibration
 (`isLeftFibration_simplicialUndercategoryRestrict`), so a categorical fibration. The strict pullback
 is therefore a Joyal homotopy pullback, and the square is homotopy Cartesian in the sense of
-`IsJoyalHomotopyCartesian` exactly when `φ` is a categorical equivalence. The printed argument for
-the restriction map uses Proposition 2.1.2.1 for `D ⟶ Δ⁰`, which needs `D` to be an ∞-category,
-and `IsJoyalHomotopyCartesian` is the fixed-base test for quasicategories.
+`IsJoyalHomotopyCartesian` exactly when `φ` is a categorical equivalence.
+
+Without that hypothesis the second paragraph of the remark is false (source erratum, hub #3120).
+The printed argument applies Proposition 2.1.2.1 to `D ⟶ Δ⁰`, which needs `D` to be an
+∞-category. For `D = Λ²₁`, `f` its identity, `K` empty and the cone at the vertex `0`, the
+restriction is the projection `D_{0/} ⟶ D` up to the isomorphism `D_{∅/} ≅ D`, and it is not a
+left fibration (`not_isLeftFibration_simplicialUndercategoryProjection_horn_two_one`): the edge
+`1 ⟶ 2` has no lift from the vertex `0 ⟶ 1`, since the horn has no `2`-simplex on `0, 1, 2`.
+The hub report also gives a cone over a non-quasicategory `D` that is an `f`-colimit although its
+square of undercategories is not homotopy Cartesian; that example is not formalized here.
 -/
 
 public section
@@ -167,5 +176,121 @@ theorem isPRelativeColimitDiagram_iff_isJoyalHomotopyCartesian {K C D : SSet.{u}
     LeanFormalizations.Quasicategories.mono_rightConeInclusion K
   rw [isPRelativeColimitDiagram_iff_categoricalEquivalences,
     isJoyalHomotopyCartesian_simplicialUndercategory_iff_categoricalEquivalences]
+
+/-! ### The erratum for non-quasicategory bases -/
+
+/-- The edge `0 ⟶ 1` of `Λ²₁`. -/
+private abbrev hornEdge01 : (Δ[1] : SSet.{u}) ⟶ (Λ[2, 1] : SSet.{u}) := horn.ι 1 2 (by decide)
+
+/-- The edge `1 ⟶ 2` of `Λ²₁`. -/
+private abbrev hornEdge12 : (Δ[1] : SSet.{u}) ⟶ (Λ[2, 1] : SSet.{u}) := horn.ι 1 0 (by decide)
+
+private theorem δ_one_comp_hornEdge01 :
+    stdSimplex.δ 1 ≫ hornEdge01.{u} = SSet.const (innerHornTwoOneVertex 0) := by
+  apply yonedaEquiv.injective
+  apply Subtype.ext
+  apply stdSimplex.ext
+  intro j
+  fin_cases j
+  rfl
+
+private theorem inl'_zero_zero :
+    AugmentedSimplexCategory.inl' ⦋0⦌ ⦋0⦌ = SimplexCategory.δ (1 : Fin 2) := by
+  ext i
+  fin_cases i
+  simp [AugmentedSimplexCategory.inl'_eval]
+  rfl
+
+private theorem inr'_zero_zero :
+    AugmentedSimplexCategory.inr' ⦋0⦌ ⦋0⦌ = SimplexCategory.δ (0 : Fin 2) := by
+  ext i
+  fin_cases i
+  simp [AugmentedSimplexCategory.inr'_eval]
+  rfl
+
+/-- **Source erratum for HTT Remark 4.3.1.2 (hub #3120).** The undercategory projection
+`(Λ²₁)_{0/} ⟶ Λ²₁` at the vertex `0` is not a left fibration. With `f` the identity of `Λ²₁`,
+`K` empty and the cone at `0`, this projection is the restriction `D_{f p/} ⟶ D_{f p₀/}` of the
+remark up to the isomorphism `D_{∅/} ≅ D`, so the claim that this restriction is a left fibration
+fails when `D` is not an ∞-category. The edge `1 ⟶ 2` of the horn has no lift starting at the
+vertex `0 ⟶ 1`, because a lift would be a `2`-simplex of the horn meeting all three vertices. The
+proof adapts the Lean probe of the independent semantic review of hub #3107. -/
+theorem not_isLeftFibration_simplicialUndercategoryProjection_horn_two_one :
+    ¬ IsLeftFibration (simplicialUndercategoryProjection
+      (SSet.const (innerHornTwoOneVertex.{u} 0) : (Δ[0] : SSet.{u}) ⟶ Λ[2, 1])) := by
+  rw [← δ_one_comp_hornEdge01]
+  intro h
+  have hl := isLeftAnodyne_stdSimplex_δ_one.{u} _ h
+  have hinl : simplicialJoinInl (Δ[0] : SSet.{u}) Δ[0] ≫ (simplicialJoinStdIso 0 0).hom ≫
+      hornEdge01 = stdSimplex.δ 1 ≫ hornEdge01.{u} := by
+    rw [← Category.assoc, simplicialJoinStdIso_inl, inl'_zero_zero]
+    rfl
+  let t : (Δ[0] : SSet.{u}) ⟶ simplicialUndercategory (stdSimplex.δ 1 ≫ hornEdge01.{u}) :=
+    (simplicialUndercategoryHomEquiv _ _).symm ⟨_, hinl⟩
+  have sq : CommSq t (stdSimplex.δ 1) (simplicialUndercategoryProjection _) hornEdge12 := ⟨by
+    rw [simplicialUndercategoryProjection_homEquiv]
+    simp only [t, Equiv.apply_symm_apply]
+    rw [← Category.assoc, simplicialJoinStdIso_inr, inr'_zero_zero]
+    rw [← cancel_mono (Λ[2, 1] : (Δ[2] : SSet.{u}).Subcomplex).ι]
+    simp only [Category.assoc, horn.ι_ι]
+    change stdSimplex.map _ ≫ stdSimplex.map _ = stdSimplex.map _ ≫ stdSimplex.map _
+    rw [← Functor.map_comp, ← Functor.map_comp]
+    congr 1
+    exact (SimplexCategory.δ_comp_δ (i := 0) (j := 1) (by decide))⟩
+  obtain ⟨l⟩ := (hl.sq_hasLift sq).exists_lift
+  let L := simplicialUndercategoryHomEquiv _ _ l.l
+  have hL0 : simplicialJoinInl _ _ ≫ L.val = stdSimplex.δ 1 ≫ hornEdge01.{u} := L.property
+  have hL1 : simplicialJoinInr _ _ ≫ L.val = hornEdge12 := by
+    rw [← simplicialUndercategoryProjection_homEquiv]; exact l.fac_right
+  let σ : (Δ[2] : SSet.{u}) ⟶ Δ[2] :=
+    (simplicialJoinStdIso 0 1).inv ≫ L.val ≫ (Λ[2, 1] : (Δ[2] : SSet.{u}).Subcomplex).ι
+  obtain ⟨φ, hφ⟩ : ∃ φ : ⦋2⦌ ⟶ ⦋2⦌, stdSimplex.map φ = σ := ⟨stdSimplex.preimage σ, by simp⟩
+  have h0 : AugmentedSimplexCategory.inl' ⦋0⦌ ⦋1⦌ ≫ φ =
+      SimplexCategory.δ (1 : Fin 2) ≫ SimplexCategory.δ (2 : Fin 3) := by
+    apply stdSimplex.{u}.map_injective
+    rw [Functor.map_comp, hφ, Functor.map_comp]
+    simp only [σ]
+    have e : stdSimplex.map (AugmentedSimplexCategory.inl' ⦋0⦌ ⦋1⦌) ≫
+        (simplicialJoinStdIso.{u} 0 1).inv = simplicialJoinInl _ _ := by
+      rw [← simplicialJoinStdIso_inl, Category.assoc, Iso.hom_inv_id, Category.comp_id]
+    rw [reassoc_of% e, reassoc_of% hL0]
+    simp only [horn.ι_ι]
+    rfl
+  have h1 : AugmentedSimplexCategory.inr' ⦋0⦌ ⦋1⦌ ≫ φ = SimplexCategory.δ (0 : Fin 3) := by
+    apply stdSimplex.{u}.map_injective
+    rw [Functor.map_comp, hφ]
+    simp only [σ]
+    have e : stdSimplex.map (AugmentedSimplexCategory.inr' ⦋0⦌ ⦋1⦌) ≫
+        (simplicialJoinStdIso.{u} 0 1).inv = simplicialJoinInr _ _ := by
+      rw [← simplicialJoinStdIso_inr, Category.assoc, Iso.hom_inv_id, Category.comp_id]
+    rw [reassoc_of% e, reassoc_of% hL1, horn.ι_ι]
+    rfl
+  have v0 : φ.toOrderHom 0 = 0 := by
+    have := congrArg (fun g ↦ g.toOrderHom 0) h0
+    simp [AugmentedSimplexCategory.inl'_eval] at this
+    exact this.trans rfl
+  have v1 : φ.toOrderHom 1 = 1 := by
+    have := congrArg (fun g ↦ g.toOrderHom 0) h1
+    simp [AugmentedSimplexCategory.inr'_eval] at this
+    exact this.trans rfl
+  have v2 : φ.toOrderHom 2 = 2 := by
+    have := congrArg (fun g ↦ g.toOrderHom 1) h1
+    simp [AugmentedSimplexCategory.inr'_eval] at this
+    exact this.trans rfl
+  let x : (Λ[2, 1] : SSet.{u}) _⦋2⦌ := yonedaEquiv ((simplicialJoinStdIso 0 1).inv ≫ L.val)
+  have hx := x.property
+  rw [mem_horn_iff_notMem_range] at hx
+  obtain ⟨j, -, hj⟩ := hx
+  apply hj
+  have hval : x.val = SSet.yonedaEquiv σ := by
+    rw [show σ = ((simplicialJoinStdIso 0 1).inv ≫ L.val) ≫
+        (Λ[2, 1] : (Δ[2] : SSet.{u}).Subcomplex).ι from (Category.assoc _ _ _).symm,
+      SSet.yonedaEquiv_comp]
+    rfl
+  rw [hval, ← hφ, SSet.yonedaEquiv_map]
+  fin_cases j
+  · exact ⟨0, v0⟩
+  · exact ⟨1, v1⟩
+  · exact ⟨2, v2⟩
 
 end HigherToposTheory

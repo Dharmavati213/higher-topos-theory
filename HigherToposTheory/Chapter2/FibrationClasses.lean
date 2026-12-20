@@ -151,7 +151,7 @@ private theorem not_trivialKanFibrations_boundary_zero_ι :
 
 /-! ### The vertex inclusions of `Δ¹` -/
 
-private theorem stdSimplex_δ_zero_ne_δ_one :
+private theorem vertexInclusion_zero_ne_one :
     (stdSimplex.δ (0 : Fin 2) : (Δ[0] : SSet.{u}) ⟶ Δ[1]) ≠ stdSimplex.δ 1 := by
   intro h
   have h' := congrArg (fun g ↦ (yonedaEquiv g : (Δ[1] : SSet.{u}) _⦋0⦌) 0) h
@@ -169,7 +169,7 @@ private theorem not_factor_through_vertex {e : (Δ[1] : SSet.{u}) ⟶ Δ[0]} (i 
   have t : stdSimplex.δ (0 : Fin 2) ≫ e = stdSimplex.δ (1 : Fin 2) ≫ e :=
     stdSimplex.isTerminalObj₀.hom_ext _ _
   rw [← Category.assoc, t, Category.assoc, h₁] at h₀
-  exact stdSimplex_δ_zero_ne_δ_one.{u} h₀.symm
+  exact vertexInclusion_zero_ne_one.{u} h₀.symm
 
 /-- A simplex of `Δ¹` whose initial vertex is `1` is constant at `1`. -/
 private theorem eq_comp_δ_zero_of_initial {m : ℕ} (g : Δ[m] ⟶ (Δ[1] : SSet.{u}))

@@ -12,6 +12,8 @@ with cones on `Δ⁰` given by edges of `Δ¹` through `Δ⁰ ⋆ Δ⁰ ≅ Δ¹
   comparison is not a categorical equivalence and its square is not Joyal homotopy Cartesian,
   although the strict pullback square is
   (`isJoyalHomotopyCartesian_relativeSimplicialUndercategory`).
+* Over the non-quasicategory `Λ²₁`, the erratum counterexample shows again that `Λ²₁` is not a
+  quasicategory.
 -/
 
 open CategoryTheory Limits HigherToposTheory SSet
@@ -104,6 +106,12 @@ example : ¬ IsJoyalHomotopyCartesian
   exact ⟨fun h ↦ not_isPRelativeColimitDiagram_edgeCone
     ((isPRelativeColimitDiagram_iff_isJoyalHomotopyCartesian _ _).2 h),
     isJoyalHomotopyCartesian_relativeSimplicialUndercategory _ _ _⟩
+
+/-- The erratum example recovers that `Λ²₁` is not a quasicategory: over a quasicategory every
+undercategory projection is a left fibration (HTT Corollary 2.1.2.2). -/
+example : ¬ (Λ[2, 1] : SSet.{0}).Quasicategory := fun _ ↦
+  not_isLeftFibration_simplicialUndercategoryProjection_horn_two_one
+    (isLeftFibration_simplicialUndercategoryProjection _)
 
 end
 
