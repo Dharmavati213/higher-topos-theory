@@ -3,6 +3,7 @@ module
 import all Examples.UniversalColimits
 import all Examples.ColimitTransformations
 import HigherToposTheory.Chapter6.CechMonomorphism
+import HigherToposTheory.Chapter6.CechDecalage
 
 /-! Witnesses for the monomorphism criteria in `Fun(Δ¹, C)` and for the reduction of the first part
 of HTT Proposition 6.2.3.4. The first example works in any quasicategory. The second uses the
@@ -72,6 +73,20 @@ example (Φ : simplicialJoin (simplicialJoin (simplexCategoryNerve.{0}).op (Δ[0
     (stdSimplex.isTerminalObj₀.hom_ext _ _)
     (isColimitDiagram_of_isTerminal stdSimplex.isTerminalObj₀ _)
     (stdSimplex.isTerminalObj₀.hom_ext _ _)
+
+/-- In the terminal quasicategory the constant augmented simplicial object is a Čech nerve of the
+identity, every square is a pullback, and every diagram `U• → V → X` with outer cone that Čech
+nerve meets the hypotheses of the assembled statement of HTT Proposition 6.2.3.4. -/
+example (Φ : simplicialJoin (simplicialJoin (simplexCategoryNerve.{0}).op (Δ[0] : SSet.{0}))
+      (Δ[0] : SSet.{0}) ⟶ Δ[0]) :
+    IsTruncatedObject (-1) (CechTruncation.apex Φ) := by
+  have : IsIso (arrowEndpoint (Δ[0] : SSet.{0}) 1) :=
+    isIso_of_isTerminal isTerminal_ihom_point stdSimplex.isTerminalObj₀ _
+  let x : (Δ[0] : SSet.{0}) _⦋0⦌ := stdSimplex.obj₀Equiv.symm 0
+  exact (CechTruncation.isTruncation_of_isCechNerveOf_of_forall
+    (hasUniversalColimitsOfShape_point _) exists_isInfinityColimit_point
+    (isCechNerveOf_const x) (isColimitDiagram_of_isTerminal stdSimplex.isTerminalObj₀ _)
+    (stdSimplex.isTerminalObj₀.hom_ext _ _) fun _ ↦ isCartesianEdge_of_isIso _ _).1
 
 end
 

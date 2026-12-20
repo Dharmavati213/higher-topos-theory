@@ -19,6 +19,9 @@ example {K C : SSet.{u}}
     CechTruncation.apexEdge Φ = (simplicialJoinStdIso 0 0).inv ≫
       simplicialJoinBifunctor.map (simplicialJoinInr K Δ[0] ×ₘ 𝟙 (Δ[0] : SSet.{u})) ≫ Φ := rfl
 
+example {C : SSet.{u}} (W : AugmentedSimplicialObjectIn C) :
+    W.decalage = nerveMap augmentedShift.{u} ≫ W := rfl
+
 example : List Lean.Name :=
   [``MonomorphismCriteria.squareMin, ``minSquare, ``arrowCoherentSquare_minSquare,
     ``isCartesianEdge_minSquare_iff, ``isMonomorphism_of_isCartesianEdge_minSquare,
@@ -44,4 +47,16 @@ example : List Lean.Name :=
     ``simplicialOvercategoryVertexEquiv_overcategoryVertex,
     ``CechTruncation.apexEdgeToTarget, ``CechTruncation.apex_eq_overcategoryVertex,
     ``CechTruncation.isTruncatedObject_apex_iff,
-    ``CechTruncation.isTruncatedObject_apex_of_isCechNerveOf]
+    ``CechTruncation.isTruncatedObject_apex_of_isCechNerveOf,
+    ``EndpointSimplexCategory.forget, ``AugmentedSimplexCategory.shift,
+    ``AugmentedSimplexCategory.shiftInclusion, ``augmentedShift, ``augmentedShiftProjection,
+    ``augmentedShiftArrowCurried, ``augmentedShiftArrow, ``augmentedEmptyIsTerminal,
+    ``augmentedEdgeToEmpty, ``AugmentedSimplicialObjectIn.decalage,
+    ``AugmentedSimplicialObjectIn.isGeometricRealization_decalage,
+    ``AugmentedSimplicialObjectIn.decalageTransformation,
+    ``AugmentedSimplicialObjectIn.decalageTransformation_comp_arrowEndpoint_one,
+    ``AugmentedSimplicialObjectIn.decalageTransformation_comp_arrowEndpoint_zero,
+    ``AugmentedSimplicialObjectIn.arrowVertexEquiv_decalageTransformation_augmentation,
+    ``AugmentedSimplicialObjectIn.isCartesianTransformation_decalageTransformation_of_forall,
+    ``CechTruncation.isTruncatedObject_apex_of_isCechNerveOf_of_forall,
+    ``CechTruncation.isTruncation_of_isCechNerveOf_of_forall]
