@@ -54,6 +54,12 @@ example : List Lean.Name := [
   ``IsFactorizationSystem.categoricalEquivalences_factorizationSquareLeftEdge,
   ``isFactorizationSystem_iff_trivialKanFibrations_factorizationLongEdge]
 
+-- EffectiveIdempotents
+example : List Lean.Name := [
+  ``effectiveIdempotent_tfae,
+  ``idempotent_extends_iff_hasColimit,
+  ``idempotent_extends_iff_hasLimit]
+
 -- SourceWeakSaturation
 example : List Lean.Name := [
   ``IsSourceWeaklySaturated.of_isIso,
