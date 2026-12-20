@@ -518,6 +518,7 @@ public import HigherToposTheory.Chapter5.FiberInitialSectionAdjunction
 public import HigherToposTheory.Chapter5.CartesianCocartesianAdjoints
 public import HigherToposTheory.Chapter5.FilteredCategoricalEquivalences
 public import HigherToposTheory.Chapter5.FilteredCofinalPoset.StagePointComma
+public import HigherToposTheory.Chapter5.FilteredCofinalPoset.StageCompatibleMap
 public import HigherToposTheory.Chapter5.CofinalPosetUniverseBound
 public import HigherToposTheory.Chapter5.FibrantSimplicialCorrespondence
 public import HigherToposTheory.Chapter5.FilteredInitialFiber
