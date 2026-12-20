@@ -18,3 +18,13 @@ example : ¬ ∃ G : (Δ[1] : SSet.{0}) ⟶ Δ[0],
   obtain ⟨_, z, _⟩ := (exists_rightAdjoint_iff_pullback_preservesRepresentability F).1 h
     (IsPullback.of_hasPullback (simplicialOvercategoryProjection d) F) hrep
   exact (isEmpty_simplicialOvercategoryFiber_stdSimplex d F (by decide)).false z
+
+example : List Lean.Name :=
+  [``IntervalCorrespondence.rawCommaHomEquiv,
+    ``IntervalCorrespondence.rawCommaTriangle_naturality,
+    ``IntervalCorrespondence.rawCommaToMixed_face,
+    ``IntervalCorrespondence.rawCommaToRight_face,
+    ``IntervalCorrespondence.trivialKanFibrations_rawCommaToMixed,
+    ``IntervalCorrespondence.trivialKanFibrations_rawCommaToRight,
+    ``IntervalCorrespondence.exists_cartesianLift_iff_rightComma_representable,
+    ``exists_rightAdjoint_iff_pullback_preservesRepresentability]

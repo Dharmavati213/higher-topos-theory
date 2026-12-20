@@ -8,6 +8,7 @@ module
 public import HigherToposTheory.Chapter2.SliceEquivalences
 public import HigherToposTheory.Chapter2.StrongFinality
 public import HigherToposTheory.Chapter3.CartesianExponentials
+public import HigherToposTheory.Chapter5.AssociatedProductTriangles
 public import HigherToposTheory.Chapter5.QuasicategoryAdjunction
 import HigherToposTheory.Chapter2.CartesianOvercategories
 import HigherToposTheory.Chapter2.LocallyCartesianFibrations
@@ -17,7 +18,6 @@ import HigherToposTheory.Chapter3.CartesianCategoricalFibrations
 import HigherToposTheory.Chapter3.MarkedOppositeFamily
 import HigherToposTheory.Chapter5.AssociatedIntervalFunctors
 import HigherToposTheory.Chapter5.CartesianIntervalCorrespondence
-import HigherToposTheory.Chapter5.ConeCylinderComparison
 import HigherToposTheory.Chapter5.DetectQuasicategoryAdjunction
 import HigherToposTheory.Chapter5.RightExactInvariance
 import LeanFormalizations.InfinityCosmos.QuasicategoryPullbacks
@@ -36,9 +36,10 @@ import LeanFormalizations.Quasicategories.StandardSimplexVertexRestriction
 
 [HTT §5.2.4, April 2017, printed pp. 350–351](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=368).
 Representability is finality in the total simplicial set of a right fibration.
-For Lemma 5.2.4.1 we use a cylinder in the actual point slice. The
-product-to-join comparison identifies its two restrictions with the two
-edges of the source triangle, and both restrictions are trivial Kan fibrations.
+For Lemma 5.2.4.1 both restrictions of the literal product triangle to
+fixed-target arrow fibers are trivial Kan fibrations. The fixed-target
+comparison transports finality to the ordinary point slices over the
+same base.
 -/
 
 public section
@@ -173,167 +174,6 @@ theorem preservesRepresentableRightFibrations_iff_pointOvercategories {C D : SSe
     exact (exists_final_iff_of_trivialKanFibration hz).1
       ((exists_final_iff_of_trivialKanFibration hw).2 hR)
 
-private theorem trivialKanFibrations_intervalPointSlice
-    {X : SSet.{u}} (q : X ⟶ Δ[1]) (y : (Δ[0] : SSet.{u}) ⟶ X)
-    (hy : y ≫ q = SSet.const (stdSimplex.obj₀Equiv.symm 1)) :
-    trivialKanFibrations (simplicialOvercategoryProjection (y ≫ q)) := by
-  have h := (isFinal_iff_trivialKanFibrations_simplicialOvercategoryProjection _).1
-    LeanFormalizations.Quasicategories.isFinal_stdSimplexOne_one
-  let test (a : (Δ[0] : SSet.{u}) ⟶ Δ[1]) : Prop :=
-    trivialKanFibrations (simplicialOvercategoryProjection a)
-  exact (congrArg test hy).mpr h
-
-/-- A coCartesian edge over the interval lifts from a prescribed cone in the actual
-point slice at a vertex over the final endpoint. -/
-theorem exists_pointOvercategoryEdgeLift_of_isCocartesianEdge
-    {X : SSet.{u}} (q : X ⟶ Δ[1]) (y : (Δ[0] : SSet.{u}) ⟶ X)
-    (hy : y ≫ q = SSet.const (stdSimplex.obj₀Equiv.symm 1))
-    (x : (Δ[0] : SSet.{u}) ⟶ simplicialOvercategory y)
-    (e : (Δ[1] : SSet.{u}) ⟶ X) (he : IsCocartesianEdge q e)
-    (hx : stdSimplex.δ (1 : Fin 2) ≫ e = x ≫ simplicialOvercategoryProjection y) :
-    ∃ l : (Δ[1] : SSet.{u}) ⟶ simplicialOvercategory y,
-      stdSimplex.δ (1 : Fin 2) ≫ l = x ∧ l ≫ simplicialOvercategoryProjection y = e := by
-  let p := simplicialOvercategoryProjection (y ≫ q)
-  let r := simplicialOvercategoryPostcomp y q
-  let i := stdSimplex.δ (1 : Fin 2)
-  have hp := (trivialKanFibrations_eq_rlp_monomorphisms ▸
-    trivialKanFibrations_intervalPointSlice q y hy)
-  let sq : CommSq (x ≫ r) i p (e ≫ q) := ⟨by
-    rw [Category.assoc, simplicialOvercategoryChange_projection, ← Category.assoc, ← hx,
-      Category.assoc]⟩
-  obtain ⟨l⟩ := ((hp i (inferInstance : Mono i)).sq_hasLift sq).exists_lift
-  obtain ⟨g, hg, _, hge⟩ := exists_simplicialOvercategoryPostcomp_of_isCocartesianEdge
-    y q x l.l ((isCocartesianEdge_iff_shared _ _).1 he) hx l.fac_right.symm l.fac_left.symm
-  exact ⟨g, hg, hge⟩
-
-/-- Over the final endpoint of the interval, edges in the actual point slice
-over a coCartesian edge are coCartesian for the point-slice projection. -/
-theorem isCocartesianEdge_pointOvercategoryProjection
-    {X : SSet.{u}} [X.Quasicategory] (q : X ⟶ Δ[1]) (y : (Δ[0] : SSet.{u}) ⟶ X)
-    (hy : y ≫ q = SSet.const (stdSimplex.obj₀Equiv.symm 1))
-    (e : (Δ[1] : SSet.{u}) ⟶ simplicialOvercategory y)
-    (he : IsCocartesianEdge q (e ≫ simplicialOvercategoryProjection y)) :
-    IsCocartesianEdge (simplicialOvercategoryProjection y) e := by
-  let r := simplicialOvercategoryPostcomp y q
-  let π := simplicialOvercategoryProjection (y ≫ q)
-  let p := simplicialOvercategoryProjection y
-  have hp := (isRightFibration_iff_rightFibrations p).1 (isRightFibration_simplicialOvercategoryProjection y)
-  let : InnerFibration (opFunctor.map p) :=
-    (innerFibration_iff _).2
-      (LeanFormalizations.Quasicategories.leftFibrations_le_innerFibrations _
-        ((LeanFormalizations.Quasicategories.rightFibrations_iff_op_leftFibrations p).1 hp))
-  have hπ : IsCocartesianEdge π (e ≫ r) := by
-    apply (isCocartesianEdge_iff_hasLift_firstOuterHorn _ _).2
-    intro n a b sq _
-    have h := trivialKanFibrations_intervalPointSlice q y hy
-    rw [trivialKanFibrations_eq_rlp_monomorphisms] at h
-    exact (h _ inferInstance).sq_hasLift sq
-  change IsCartesianEdge (opFunctor.map p) (LeanFormalizations.Quasicategories.opEdgeMap e)
-  apply isCartesianEdge_of_isCartesianEdge_comp _ (opFunctor.map q)
-  · rw [← LeanFormalizations.Quasicategories.opEdgeMap_comp]
-    exact he
-  · have h := isCocartesianEdge_simplicialOvercategoryPostcomp_of_isCocartesianEdge y q e
-      ((isCocartesianEdge_iff_shared _ _).1 he)
-    have h' : IsCocartesianEdge r e := (isCocartesianEdge_iff_shared _ _).2 h
-    change IsCartesianEdge (opFunctor.map r) _ at h'
-    change IsCartesianEdge (opFunctor.map π) _ at hπ
-    have hc := isCartesianEdge_comp (opFunctor.map r) (opFunctor.map π) _ h'
-      (by rw [← LeanFormalizations.Quasicategories.opEdgeMap_comp]; exact hπ)
-    have w : r ≫ π = p ≫ q := simplicialOvercategoryChange_projection _ _ _ _
-    rw [← Functor.map_comp, w, Functor.map_comp] at hc
-    exact hc
-
-/-- The source prism in an actual point slice lifts over a prism whose initial vertical
-edge is coCartesian. The target point lies over the final vertex of the interval. -/
-theorem hasLift_initialPrism_pointOvercategoryProjection
-    {X : SSet.{u}} [X.Quasicategory] (q : X ⟶ Δ[1]) (y : (Δ[0] : SSet.{u}) ⟶ X)
-    (hy : y ≫ q = SSet.const (stdSimplex.obj₀Equiv.symm 1))
-    (n : ℕ) {a : (initialPrism (n + 1) : SSet.{u}) ⟶ simplicialOvercategory y}
-    {b : (Δ[n + 1] : SSet.{u}) ⊗ Δ[1] ⟶ X}
-    (sq : CommSq a (initialPrism (n + 1)).ι (simplicialOvercategoryProjection y) b)
-    (hb : IsCocartesianEdge q (prismVerticalEdge (n + 1) ≫ b)) : sq.HasLift := by
-  let p := simplicialOvercategoryProjection y
-  have hp := isRightFibration_simplicialOvercategoryProjection y
-  let : InnerFibration p := ⟨by
-    rintro _ _ _ @⟨m, i, hi, _⟩
-    exact hp (m + 1) i hi⟩
-  let edge := initialPrismVerticalEdge n ≫ a
-  have he : IsCocartesianEdge p edge := by
-    apply isCocartesianEdge_pointOvercategoryProjection q y hy
-    change IsCocartesianEdge q ((initialPrismVerticalEdge n ≫ a) ≫ p)
-    rwa [Category.assoc, sq.w, initialPrismVerticalEdge_ι_assoc]
-  exact (isPCocartesianEdge_iff_hasLift_initialPrism p edge).1 he n sq rfl
-
-/-- A prescribed boundary family of cones and its prescribed initial face extend together
-over the original base cylinder when its initial vertical edge is coCartesian.
-This is the positive-dimensional prism test for the initial comma restriction. -/
-theorem exists_pointOvercategoryPrismLift
-    {X : SSet.{u}} [X.Quasicategory] (q : X ⟶ Δ[1]) (y : (Δ[0] : SSet.{u}) ⟶ X)
-    (hy : y ≫ q = SSet.const (stdSimplex.obj₀Equiv.symm 1))
-    (n : ℕ) (B : (Δ[n + 1] : SSet.{u}) ⊗ Δ[1] ⟶ X)
-    (hB : IsCocartesianEdge q (prismVerticalEdge (n + 1) ≫ B))
-    (a : (∂Δ[n + 1] : SSet.{u}) ⊗ Δ[1] ⟶ simplicialOvercategory y)
-    (b : (Δ[n + 1] : SSet.{u}) ⟶ simplicialOvercategory y)
-    (ha : a ≫ simplicialOvercategoryProjection y = (boundary (n + 1)).ι ▷ Δ[1] ≫ B)
-    (hb : b ≫ simplicialOvercategoryProjection y = SSet.ι₀ ≫ B)
-    (hab : SSet.ι₀ ≫ a = (boundary (n + 1)).ι ≫ b) :
-    ∃ c : (Δ[n + 1] : SSet.{u}) ⊗ Δ[1] ⟶ simplicialOvercategory y,
-      (boundary (n + 1)).ι ▷ Δ[1] ≫ c = a ∧ SSet.ι₀ ≫ c = b ∧
-      c ≫ simplicialOvercategoryProjection y = B := by
-  let S := boundary.{u} (n + 1)
-  let T := initialEndpoint.{u}
-  let W := (T : SSet.{u})
-  let p := simplicialOvercategoryProjection y
-  let P := Subcomplex.unionProd.pushoutObjObj S T
-  have hEndpoint : T.ι = SSet.const (stdSimplex.obj₀Equiv.symm 0) := by
-    apply SSet.hom_ext
-    rintro ⟨⟨m⟩⟩
-    apply ConcreteCategory.hom_ext
-    intro t
-    ext i
-    have h := (stdSimplex.mem_face_iff _ _).1 t.property i
-    have hv : ((SSet.const (stdSimplex.obj₀Equiv.symm 0) : W ⟶ Δ[1]).app (op ⦋m⦌) t) i = 0 := by
-      rfl
-    rw [hv]
-    exact congrArg Fin.val (Finset.mem_singleton.1 h)
-  have hIncl (K : SSet.{u}) :
-      K ◁ T.ι = fst K W ≫ (SSet.ι₀ (X := K)) := by
-    apply CartesianMonoidalCategory.hom_ext <;>
-      simp [W, SSet.ι₀, hEndpoint, SSet.comp_const]
-  let k : (Δ[0] : SSet.{u}) ⟶ W := Subcomplex.lift (SSet.const
-    (stdSimplex.obj₀Equiv.symm 0)) (by
-      intro d x hx
-      obtain ⟨w, rfl⟩ := hx
-      apply (stdSimplex.mem_face_iff _ _).2
-      intro j
-      exact Finset.mem_singleton.2 rfl)
-  let t : (Δ[n + 1] : SSet.{u}) ⟶ (Δ[n + 1] : SSet.{u}) ⊗ W :=
-    lift (𝟙 _) (stdSimplex.isTerminalObj₀.from _ ≫ k)
-  have ht : t ≫ P.inl ≫ P.ι = SSet.ι₀ := by
-    rw [P.inl_ι]
-    change t ≫ ((Δ[n + 1] : SSet.{u}) ◁ T.ι) = _
-    rw [hIncl, ← Category.assoc, CartesianMonoidalCategory.lift_fst, Category.id_comp]
-  have w : ((S : SSet.{u}) ◁ T.ι) ≫ a =
-      (S.ι ▷ W) ≫ fst _ W ≫ b := by
-    rw [hIncl, Category.assoc, hab, CartesianMonoidalCategory.whiskerRight_fst_assoc]
-  let top := P.isPushout.desc (fst _ W ≫ b) a w.symm
-  have htop : top ≫ p = P.ι ≫ B := by
-    apply P.isPushout.hom_ext
-    · rw [← Category.assoc, IsPushout.inl_desc, Category.assoc, hb, ← Category.assoc P.inl,
-        P.inl_ι]
-      change _ = ((Δ[n + 1] : SSet.{u}) ◁ T.ι) ≫ B
-      rw [hIncl, Category.assoc]
-    · rw [← Category.assoc, IsPushout.inr_desc, ← Category.assoc P.inr, P.inr_ι]
-      exact ha
-  let sq : CommSq top P.ι p B := ⟨htop⟩
-  obtain ⟨l⟩ := (hasLift_initialPrism_pointOvercategoryProjection q y hy n sq hB).exists_lift
-  have hl : P.ι ≫ l.l = top := l.fac_left
-  refine ⟨l.l, ?_, ?_, l.fac_right⟩
-  · change ((curriedTensor SSet).map S.ι).app Δ[1] ≫ l.l = a
-    rw [← P.inr_ι, Category.assoc, hl, IsPushout.inr_desc]
-  · rw [← ht, Category.assoc, Category.assoc, hl, IsPushout.inl_desc,
-      ← Category.assoc, CartesianMonoidalCategory.lift_fst, Category.id_comp]
-
 namespace IntervalCorrespondence
 
 variable {C D : SSet.{u}} (M : IntervalCorrespondence C D) {F : C ⟶ D}
@@ -346,307 +186,6 @@ abbrev rightComma (F : C ⟶ D) (d : (Δ[0] : SSet.{u}) ⟶ D) : SSet.{u} :=
 specified source. -/
 abbrev mixedComma (d : (Δ[0] : SSet.{u}) ⟶ D) : SSet.{u} :=
   pullback (simplicialOvercategoryProjection (d ≫ M.targetInclusion)) M.sourceInclusion
-
-private abbrev commaSlice {C D : SSet.{u}} (M : IntervalCorrespondence C D) (d : (Δ[0] : SSet.{u}) ⟶ D) :=
-  simplicialOvercategoryProjection (d ≫ M.targetInclusion)
-
-private abbrev terminalComparison (d : (Δ[0] : SSet.{u}) ⟶ D) :=
-  Functor.PullbackObjObj.ofHasPullback internalHom (stdSimplex.δ (0 : Fin 2)) (commaSlice M d)
-
-private abbrev transposeCylinder (H : M.Cylinder M.sourceInclusion (F ≫ M.targetInclusion)) :=
-  (β_ (Δ[1] : SSet.{u}) C).hom ≫ H.hom
-
-private theorem transverseEndpoint
-    (H : M.Cylinder M.sourceInclusion (F ≫ M.targetInclusion)) (i : Fin 2) :
-    lift (SSet.const (stdSimplex.obj₀Equiv.symm i)) (𝟙 C) ≫ transposeCylinder M H =
-      intervalFace C i ≫ H.hom := by
-  rfl
-
-private theorem terminalTransposeEndpoint
-    (H : M.Cylinder M.sourceInclusion (F ≫ M.targetInclusion)) :
-    stdSimplex.δ (0 : Fin 2) ▷ C ≫ transposeCylinder M H =
-      snd (Δ[0] : SSet.{u}) C ≫ F ≫ M.targetInclusion := by
-  rw [show stdSimplex.δ (0 : Fin 2) ▷ C =
-      snd (Δ[0] : SSet.{u}) C ≫ lift (SSet.const (stdSimplex.obj₀Equiv.symm 1)) (𝟙 C) by
-    apply CartesianMonoidalCategory.hom_ext <;>
-      simp [SSet.comp_const, stdSimplex.δ_zero_eq_const]]
-  rw [Category.assoc, transverseEndpoint, H.atTarget]
-
-private abbrev rightConeInTotal (d : (Δ[0] : SSet.{u}) ⟶ D) :
-    rightComma F d ⟶ simplicialOvercategory (d ≫ M.targetInclusion) :=
-  pullback.fst (simplicialOvercategoryProjection d) F ≫
-    simplicialOvercategoryPostcomp d M.targetInclusion
-
-private theorem rightConeInTotal_projection (d : (Δ[0] : SSet.{u}) ⟶ D) :
-    rightConeInTotal M (F := F) d ≫ commaSlice M d =
-      pullback.snd (simplicialOvercategoryProjection d) F ≫ F ≫ M.targetInclusion := by
-  simp only [rightConeInTotal]
-  rw [Category.assoc, simplicialOvercategoryChange_projection,
-    ← Category.assoc, pullback.condition, Category.assoc]
-
-private def terminalConstraint
-    (H : M.Cylinder M.sourceInclusion (F ≫ M.targetInclusion)) (d : (Δ[0] : SSet.{u}) ⟶ D) :
-    rightComma F d ⟶ (terminalComparison M d).pt :=
-  (terminalComparison M d).isPullback.lift
-    (curry (snd (Δ[0] : SSet.{u}) _ ≫ rightConeInTotal M d))
-    (pullback.snd _ F ≫ curry (transposeCylinder M H)) (by
-      change curry (snd (Δ[0] : SSet.{u}) _ ≫ rightConeInTotal M d) ≫ (ihom (Δ[0] : SSet.{u})).map (commaSlice M d) =
-        (pullback.snd _ F ≫ curry (transposeCylinder M H)) ≫
-          (pre (stdSimplex.δ (0 : Fin 2))).app M.total
-      rw [← curry_natural_right, Category.assoc, rightConeInTotal_projection, Category.assoc,
-        curry_pre_app, terminalTransposeEndpoint, ← curry_natural_left,
-        CartesianMonoidalCategory.whiskerLeft_snd_assoc])
-
-/-- The pinned product-to-join comparison on the triangle of HTT Lemma 5.2.4.1.
-The cone construction uses its right-hand side to model the two restrictions
-in the actual point overcategories. -/
-private def triangleToCone (K : SSet.{u}) :
-    K ⊗ (Δ[2] : SSet.{u}) ⟶ simplicialJoin (K ⊗ (Δ[1] : SSet.{u})) Δ[0] :=
-  (K ◁ (simplicialJoinStdIso 1 0).inv) ≫ coneCylinderComparison K Δ[1]
-
-private theorem triangleToCone_bottom (K : SSet.{u}) :
-    (K ◁ stdSimplex.δ (2 : Fin 3)) ≫ triangleToCone K =
-      simplicialJoinInl (K ⊗ (Δ[1] : SSet.{u})) Δ[0] := by
-  have h : simplicialJoinInl (Δ[1] : SSet.{u}) Δ[0] ≫
-      (simplicialJoinStdIso 1 0).hom = stdSimplex.δ (2 : Fin 3) := by
-    rw [simplicialJoinStdIso_inl]
-    congr 1
-    decide
-  rw [triangleToCone, ← MonoidalCategory.whiskerLeft_comp_assoc, ← h, Category.assoc,
-    Iso.hom_inv_id, Category.comp_id, whiskerLeft_simplicialJoinInl_coneCylinderComparison]
-
-private theorem triangleToCone_apex (K : SSet.{u}) :
-    (K ◁ stdSimplex.map (AugmentedSimplexCategory.inr' ⦋1⦌ ⦋0⦌)) ≫ triangleToCone K =
-      snd K (Δ[0] : SSet.{u}) ≫ simplicialJoinInr (K ⊗ (Δ[1] : SSet.{u})) Δ[0] := by
-  rw [triangleToCone, ← MonoidalCategory.whiskerLeft_comp_assoc, ← simplicialJoinStdIso_inr,
-    Category.assoc, Iso.hom_inv_id, Category.comp_id, whiskerLeft_simplicialJoinInr_coneCylinderComparison]
-
-private theorem triangleToCone_side (K : SSet.{u}) (i : Fin 2) :
-    (K ◁ stdSimplex.δ (Fin.castSucc i)) ≫ triangleToCone K =
-      ((K ◁ (simplicialJoinStdIso 0 0).inv) ≫ coneCylinderComparison K Δ[0]) ≫
-        simplicialJoinBifunctor.map ((K ◁ stdSimplex.δ i) ×ₘ 𝟙 (Δ[0] : SSet.{u})) := by
-  have ha : AugmentedSimplexCategory.tensorHomOf (SimplexCategory.δ i)
-      (𝟙 ⦋0⦌) = SimplexCategory.δ (Fin.castSucc i) := by
-    fin_cases i <;> decide
-  have h := simplicialJoinStdIso_naturality.{u} (SimplexCategory.δ i) (𝟙 ⦋0⦌)
-  rw [ha] at h
-  erw [SSet.stdSimplex.map_id ⦋0⦌] at h
-  have hs : stdSimplex.δ (Fin.castSucc i) ≫ (simplicialJoinStdIso 1 0).inv =
-      (simplicialJoinStdIso 0 0).inv ≫ simplicialJoinBifunctor.map
-        (stdSimplex.δ i ×ₘ 𝟙 (Δ[0] : SSet.{u})) := by
-    apply (cancel_mono (simplicialJoinStdIso 1 0).hom).1
-    rw [Category.assoc, Category.assoc, Iso.inv_hom_id, Category.comp_id]
-    change _ = (simplicialJoinStdIso 0 0).inv ≫
-      simplicialJoinBifunctor.map (stdSimplex.map (SimplexCategory.δ i) ×ₘ 𝟙 (Δ[0] : SSet.{u})) ≫ _
-    rw [h, ← Category.assoc, Iso.inv_hom_id, Category.id_comp]
-    rfl
-  rw [triangleToCone, ← MonoidalCategory.whiskerLeft_comp_assoc, hs,
-    MonoidalCategory.whiskerLeft_comp_assoc, coneCylinderComparison_naturality_right,
-    Category.assoc]
-
-/-- A cylinder in the point slice whose projection is the prescribed associated
-cylinder and whose terminal face is the prescribed cone in the target. On a probe
-these are join maps from the product cylinder joined with the target point. -/
-def commaComparison
-    (H : M.Cylinder M.sourceInclusion (F ≫ M.targetInclusion)) (d : (Δ[0] : SSet.{u}) ⟶ D) : SSet.{u} :=
-  pullback (terminalComparison M d).π (terminalConstraint M H d)
-
-/-- The restriction at the terminal face, with values in the actual pullback along the
-original functor. -/
-def commaToRight (H : M.Cylinder M.sourceInclusion (F ≫ M.targetInclusion)) (d : (Δ[0] : SSet.{u}) ⟶ D) :
-    commaComparison M H d ⟶ rightComma F d :=
-  pullback.snd _ _
-
-/-- The parameter of a cylinder in the actual source. -/
-abbrev commaParameter (H : M.Cylinder M.sourceInclusion (F ≫ M.targetInclusion))
-    (d : (Δ[0] : SSet.{u}) ⟶ D) : commaComparison M H d ⟶ C :=
-  commaToRight M H d ≫ pullback.snd _ F
-
-def commaFamily
-    (H : M.Cylinder M.sourceInclusion (F ≫ M.targetInclusion)) (d : (Δ[0] : SSet.{u}) ⟶ D) :
-    commaComparison M H d ⟶ (ihom (Δ[1] : SSet.{u})).obj (simplicialOvercategory (d ≫ M.targetInclusion)) :=
-  pullback.fst _ _
-
-private theorem commaFamily_projection
-    (H : M.Cylinder M.sourceInclusion (F ≫ M.targetInclusion)) (d : (Δ[0] : SSet.{u}) ⟶ D) :
-    commaFamily M H d ≫ (ihom (Δ[1] : SSet.{u})).map (commaSlice M d) =
-      commaParameter M H d ≫ curry (transposeCylinder M H) := by
-  have hπ : (terminalComparison M d).π ≫ (terminalComparison M d).snd =
-      (ihom (Δ[1] : SSet.{u})).map (commaSlice M d) :=
-    (terminalComparison M d).π_snd
-  have hB : terminalConstraint M H d ≫ (terminalComparison M d).snd =
-      pullback.snd _ F ≫ curry (transposeCylinder M H) :=
-    (terminalComparison M d).isPullback.lift_snd _ _ _
-  have h := congrArg (· ≫ (terminalComparison M d).snd)
-    (pullback.condition (f := (terminalComparison M d).π) (g := terminalConstraint M H d))
-  change pullback.fst (terminalComparison M d).π (terminalConstraint M H d) ≫
-    (ihom (Δ[1] : SSet.{u})).map (commaSlice M d) =
-      (pullback.snd (terminalComparison M d).π (terminalConstraint M H d) ≫
-        pullback.snd (simplicialOvercategoryProjection d) F) ≫ curry (transposeCylinder M H)
-  simpa only [Category.assoc, hπ, hB] using! h
-
-/-- The cone family over the products with the interval restricts at its terminal face
-to the cone in the literal target slice, included into the correspondence. -/
-theorem commaFamily_terminal
-    (H : M.Cylinder M.sourceInclusion (F ≫ M.targetInclusion)) (d : (Δ[0] : SSet.{u}) ⟶ D) :
-    commaFamily M H d ≫ evalAtVertex (stdSimplex.obj₀Equiv.symm 1) _ =
-      commaToRight M H d ≫ pullback.fst (simplicialOvercategoryProjection d) F ≫
-        simplicialOvercategoryPostcomp d M.targetInclusion := by
-  let W := commaComparison M H d
-  let j := stdSimplex.δ.{u} (0 : Fin 2)
-  let c := rightConeInTotal M (F := F) d
-  let k := commaToRight M H d
-  let l := commaFamily M H d
-  have hw : l ≫ (terminalComparison M d).π = k ≫ terminalConstraint M H d :=
-    pullback.condition
-  have hπ : (terminalComparison M d).π ≫ (terminalComparison M d).fst =
-      (pre j).app (simplicialOvercategory (d ≫ M.targetInclusion)) :=
-    (terminalComparison M d).π_fst
-  have hB : terminalConstraint M H d ≫ (terminalComparison M d).fst =
-      curry (snd (Δ[0] : SSet.{u}) _ ≫ c) :=
-    (terminalComparison M d).isPullback.lift_fst _ _ _
-  have h : l ≫ (pre j).app _ = k ≫ curry (snd (Δ[0] : SSet.{u}) _ ≫ c) := by
-    calc
-      _ = (l ≫ (terminalComparison M d).π) ≫ (terminalComparison M d).fst :=
-        ((Category.assoc _ _ _).trans (congrArg (l ≫ ·) hπ)).symm
-      _ = (k ≫ terminalConstraint M H d) ≫ (terminalComparison M d).fst :=
-        congrArg (· ≫ (terminalComparison M d).fst) hw
-      _ = _ := (Category.assoc _ _ _).trans (congrArg (k ≫ ·) hB)
-  have hm : j ▷ W ≫ uncurry l = snd (Δ[0] : SSet.{u}) W ≫ k ≫ c := by
-    have hu := congrArg uncurry h
-    rw [uncurry_pre_app, ← curry_natural_left, uncurry_curry,
-      CartesianMonoidalCategory.whiskerLeft_snd_assoc] at hu
-    exact hu
-  let v : W ⟶ (Δ[0] : SSet.{u}) ⊗ W :=
-    lift (stdSimplex.isTerminalObj₀.from W) (𝟙 W)
-  have hv : v ≫ j ▷ W = lift (SSet.const (stdSimplex.obj₀Equiv.symm 1)) (𝟙 W) := by
-    apply CartesianMonoidalCategory.hom_ext <;>
-      simp [v, j, stdSimplex.δ_zero_eq_const, SSet.comp_const]
-  change l ≫ evalAtVertex _ _ = k ≫ c
-  rw [comp_evalAtVertex, ← hv, Category.assoc, hm]
-  exact (Category.assoc _ _ _).symm.trans
-    ((congrArg (· ≫ k ≫ c) (CartesianMonoidalCategory.lift_snd _ _)).trans (Category.id_comp _))
-
-/-- The initial face of the same family, with values in the actual mixed slice. -/
-def commaToMixed (H : M.Cylinder M.sourceInclusion (F ≫ M.targetInclusion)) (d : (Δ[0] : SSet.{u}) ⟶ D) :
-    commaComparison M H d ⟶ mixedComma M d :=
-  pullback.lift (commaFamily M H d ≫ evalAtVertex (stdSimplex.obj₀Equiv.symm 0) _)
-    (commaParameter M H d) (by
-      rw [Category.assoc, ← ihom_map_comp_evalAtVertex, ← Category.assoc, commaFamily_projection,
-        Category.assoc, comp_evalAtVertex, uncurry_curry, transverseEndpoint, H.atSource])
-
-/-- The product-to-join comparison on the edge of the triangle. -/
-def edgeToPointCone (K : SSet.{u}) :
-    K ⊗ (Δ[1] : SSet.{u}) ⟶ simplicialJoin (K ⊗ (Δ[0] : SSet.{u})) Δ[0] :=
-  (K ◁ (simplicialJoinStdIso 0 0).inv) ≫ coneCylinderComparison K Δ[0]
-
-private abbrev coneOfFamily
-    (H : M.Cylinder M.sourceInclusion (F ≫ M.targetInclusion)) (d : (Δ[0] : SSet.{u}) ⟶ D)
-    {K : SSet.{u}} (k : K ⟶ commaComparison M H d) :
-    simplicialJoin (K ⊗ (Δ[1] : SSet.{u})) Δ[0] ⟶ M.total :=
-  (simplicialOvercategoryHomEquiv (d ≫ M.targetInclusion) _
-    ((β_ K (Δ[1] : SSet.{u})).hom ≫ uncurry (k ≫ commaFamily M H d))).val
-
-/-- A probe of the join comparison determines a triangle of HTT Lemma 5.2.4.1.
-The product-to-join map is the Book's pinned cone-cylinder comparison. -/
-def commaTriangle
-    (H : M.Cylinder M.sourceInclusion (F ≫ M.targetInclusion)) (d : (Δ[0] : SSet.{u}) ⟶ D)
-    {K : SSet.{u}} (k : K ⟶ commaComparison M H d) : K ⊗ (Δ[2] : SSet.{u}) ⟶ M.total :=
-  triangleToCone K ≫ coneOfFamily M H d k
-
-/-- The bottom edge is the associated cylinder and the apex is the prescribed
-point of the target. -/
-theorem commaTriangle_bottom_apex
-    (H : M.Cylinder M.sourceInclusion (F ≫ M.targetInclusion)) (d : (Δ[0] : SSet.{u}) ⟶ D)
-    {K : SSet.{u}} (k : K ⟶ commaComparison M H d) :
-    ((K ◁ stdSimplex.δ (2 : Fin 3)) ≫ commaTriangle M H d k =
-      ((k ≫ commaParameter M H d) ▷ (Δ[1] : SSet.{u})) ≫ H.hom) ∧
-    ((K ◁ stdSimplex.map (AugmentedSimplexCategory.inr' ⦋1⦌ ⦋0⦌)) ≫ commaTriangle M H d k =
-      snd K (Δ[0] : SSet.{u}) ≫ d ≫ M.targetInclusion) := by
-  constructor
-  · rw [commaTriangle, ← Category.assoc, triangleToCone_bottom, coneOfFamily,
-      ← simplicialOvercategoryProjection_homEquiv, Category.assoc, ← uncurry_natural_right,
-      Category.assoc, commaFamily_projection, ← Category.assoc, uncurry_natural_left,
-      uncurry_curry, transposeCylinder,
-      ← BraidedCategory.braiding_naturality_left_assoc, SymmetricCategory.symmetry_assoc]
-  · rw [commaTriangle, ← Category.assoc, triangleToCone_apex, Category.assoc]
-    exact congrArg (snd K (Δ[0] : SSet.{u}) ≫ ·)
-      (simplicialOvercategoryHomEquiv (d ≫ M.targetInclusion) _ _).property
-
-private theorem commaTriangle_side
-    (H : M.Cylinder M.sourceInclusion (F ≫ M.targetInclusion)) (d : (Δ[0] : SSet.{u}) ⟶ D)
-    {K : SSet.{u}} (k : K ⟶ commaComparison M H d) (i : Fin 2) :
-    (K ◁ stdSimplex.δ (Fin.castSucc i)) ≫ commaTriangle M H d k =
-      edgeToPointCone K ≫ (simplicialOvercategoryHomEquiv (d ≫ M.targetInclusion) _
-        (fst K (Δ[0] : SSet.{u}) ≫ k ≫ commaFamily M H d ≫
-          evalAtVertex (stdSimplex.obj₀Equiv.symm i.rev) _)).val := by
-  have h : (K ◁ stdSimplex.δ i) ≫ (β_ K (Δ[1] : SSet.{u})).hom =
-      fst K (Δ[0] : SSet.{u}) ≫ lift (SSet.const (stdSimplex.obj₀Equiv.symm i.rev)) (𝟙 K) := by
-    apply CartesianMonoidalCategory.hom_ext
-    · have hv : stdSimplex.δ i = (SSet.const (stdSimplex.obj₀Equiv.symm i.rev) :
-          (Δ[0] : SSet.{u}) ⟶ Δ[1]) := by
-        simpa only [Fin.rev_rev] using stdSimplex_δ_rev.{u} i.rev
-      rw [Category.assoc, CartesianMonoidalCategory.braiding_hom_fst,
-        CartesianMonoidalCategory.whiskerLeft_snd, Category.assoc (fst K Δ[0]),
-        CartesianMonoidalCategory.lift_fst, hv, SSet.comp_const, SSet.comp_const]
-    · rw [Category.assoc, CartesianMonoidalCategory.braiding_hom_snd,
-        CartesianMonoidalCategory.whiskerLeft_fst, Category.assoc (fst K Δ[0]),
-        CartesianMonoidalCategory.lift_snd, Category.comp_id]
-  have hi : (K ◁ stdSimplex.δ i) ≫
-      (β_ K (Δ[1] : SSet.{u})).hom ≫ uncurry (k ≫ commaFamily M H d) =
-      fst K (Δ[0] : SSet.{u}) ≫ k ≫ commaFamily M H d ≫
-        evalAtVertex (stdSimplex.obj₀Equiv.symm i.rev) _ := by
-    calc
-      _ = ((K ◁ stdSimplex.δ i) ≫ (β_ K (Δ[1] : SSet.{u})).hom) ≫
-          uncurry (k ≫ commaFamily M H d) := (Category.assoc _ _ _).symm
-      _ = _ := by rw [h, Category.assoc, ← comp_evalAtVertex, Category.assoc]
-  rw [commaTriangle, ← Category.assoc, triangleToCone_side, Category.assoc, coneOfFamily,
-    ← simplicialOvercategoryHomEquiv_naturality, hi]
-  rfl
-
-/-- The actual edges of the compared product triangle are the initial cone in the
-mixed slice and the terminal cone in the target slice, with the same source parameter. -/
-theorem commaTriangle_restrictions
-    (H : M.Cylinder M.sourceInclusion (F ≫ M.targetInclusion)) (d : (Δ[0] : SSet.{u}) ⟶ D)
-    {K : SSet.{u}} (k : K ⟶ commaComparison M H d) :
-    ((K ◁ stdSimplex.δ (1 : Fin 3)) ≫ commaTriangle M H d k =
-      edgeToPointCone K ≫ (simplicialOvercategoryHomEquiv (d ≫ M.targetInclusion) _
-        (fst K (Δ[0] : SSet.{u}) ≫ k ≫ commaToMixed M H d ≫ pullback.fst _ _)).val) ∧
-    ((K ◁ stdSimplex.δ (0 : Fin 3)) ≫ commaTriangle M H d k =
-      edgeToPointCone K ≫ (simplicialOvercategoryHomEquiv d _
-        (fst K (Δ[0] : SSet.{u}) ≫ k ≫ commaToRight M H d ≫ pullback.fst _ _)).val ≫
-          M.targetInclusion) := by
-  constructor
-  · have h := commaTriangle_side M H d k 1
-    exact h.trans (by
-      rw [show (1 : Fin 2).rev = 0 by decide, commaToMixed, pullback.lift_fst])
-  · have h := commaTriangle_side M H d k 0
-    have hc := simplicialOvercategoryHomEquiv_postcomp d M.targetInclusion
-      (fst K (Δ[0] : SSet.{u}) ≫ k ≫ commaToRight M H d ≫ pullback.fst _ _)
-    exact h.trans (by
-      rw [show (0 : Fin 2).rev = 1 by decide, commaFamily_terminal]
-      simpa only [Category.assoc] using congrArg (edgeToPointCone K ≫ ·) hc)
-
-/-- The initial restriction keeps the source parameter. -/
-@[reassoc]
-theorem commaToMixed_snd
-    (H : M.Cylinder M.sourceInclusion (F ≫ M.targetInclusion)) (d : (Δ[0] : SSet.{u}) ⟶ D) :
-    commaToMixed M H d ≫ pullback.snd _ M.sourceInclusion = commaParameter M H d :=
-  pullback.lift_snd _ _ _
-
-/-- The terminal restriction lifts against all simplicial monomorphisms.
-It is a pullback of terminal evaluation for the projection of the actual point slice. -/
-theorem trivialKanFibrations_commaToRight [M.total.Quasicategory]
-    (H : M.Cylinder M.sourceInclusion (F ≫ M.targetInclusion)) (d : (Δ[0] : SSet.{u}) ⟶ D) :
-    trivialKanFibrations (commaToRight M H d) := by
-  rw [trivialKanFibrations_eq_rlp_monomorphisms]
-  exact ((monomorphisms SSet.{u}).rlp).pullback_snd
-    (terminalComparison M d).π (terminalConstraint M H d)
-    (LeanFormalizations.Quasicategories.rlp_monomorphisms_internalHomComparison_of_rightAnodyne
-      LeanFormalizations.Quasicategories.rightAnodyneExtensions_terminalEndpoint
-      ((isRightFibration_iff_rightFibrations _).1
-        (isRightFibration_simplicialOvercategoryProjection (d ≫ M.targetInclusion)))
-      (terminalComparison M d))
 
 private abbrev initialPoint : (Δ[0] : SSet.{u}) ⟶ Δ[1] :=
   SSet.const (stdSimplex.obj₀Equiv.symm 0)
@@ -707,286 +246,6 @@ private theorem intoInterval_eq_joinColor {A B : SSet.{u}} (g : simplicialJoin A
   · rw [h₀, simplicialJoinInl_color, stdSimplex.δ_one_eq_const, SSet.comp_const]
   · rw [h₁, simplicialJoinInr_color, stdSimplex.δ_zero_eq_const, SSet.comp_const]
 
-private theorem exists_rightConeInTotal [IsIso M.target] {T : SSet.{u}}
-    (d : (Δ[0] : SSet.{u}) ⟶ D) (v : T ⟶ C)
-    (l : T ⟶ simplicialOvercategory (d ≫ M.targetInclusion))
-    (hl : l ≫ commaSlice M d = v ≫ F ≫ M.targetInclusion) :
-    ∃ k : T ⟶ rightComma F d, k ≫ pullback.snd _ F = v ∧ k ≫ rightConeInTotal M d = l := by
-  let P := (Δ[0] : SSet.{u})
-  let a := simplicialOvercategoryHomEquiv (d ≫ M.targetInclusion) T l
-  have h₀ : simplicialJoinInl T P ≫ a.val ≫ M.projection =
-      SSet.const (stdSimplex.obj₀Equiv.symm 1) := by
-    rw [← Category.assoc, ← simplicialOvercategoryProjection_homEquiv, hl,
-      Category.assoc, Category.assoc, targetInclusion_projection, SSet.comp_const, SSet.comp_const]
-  have h₁ : simplicialJoinInr T P ≫ a.val ≫ M.projection =
-      SSet.const (stdSimplex.obj₀Equiv.symm 1) := by
-    rw [← Category.assoc, a.property, Category.assoc, targetInclusion_projection, SSet.comp_const]
-  have ha : a.val ≫ M.projection = SSet.const (stdSimplex.obj₀Equiv.symm 1) :=
-    join_map_to_interval_ext (h₀.trans (SSet.comp_const _ _).symm)
-      (h₁.trans (SSet.comp_const _ _).symm)
-  let c : simplicialJoin T P ⟶ correspondenceFiber M.projection 1 :=
-    pullback.lift a.val (stdSimplex.isTerminalObj₀.from _) (ha.trans (SSet.comp_const _ _).symm)
-  let w := c ≫ inv M.target
-  have hw : w ≫ M.targetInclusion = a.val := by
-    change (c ≫ inv M.target) ≫ M.target ≫ pullback.fst _ _ = _
-    rw [Category.assoc, IsIso.inv_hom_id_assoc, pullback.lift_fst]
-  have hMono : Mono (SSet.const (stdSimplex.obj₀Equiv.symm 1) : P ⟶ Δ[1]) :=
-    stdSimplex.isTerminalObj₀.mono_from _
-  have : Mono M.targetInclusion :=
-    mono_comp M.target (pullback.fst M.projection (SSet.const (stdSimplex.obj₀Equiv.symm 1)))
-  have w₁ : simplicialJoinInr T P ≫ w = d := by
-    apply (cancel_mono M.targetInclusion).1
-    rw [Category.assoc, hw]
-    exact a.property
-  let x := (simplicialOvercategoryHomEquiv d T).symm ⟨w, w₁⟩
-  have hx : x ≫ simplicialOvercategoryProjection d = v ≫ F := by
-    apply (cancel_mono M.targetInclusion).1
-    rw [simplicialOvercategoryProjection_homEquiv, Equiv.apply_symm_apply, Category.assoc,
-      hw, Category.assoc, ← hl, simplicialOvercategoryProjection_homEquiv]
-  let k := pullback.lift x v hx
-  refine ⟨k, pullback.lift_snd _ _ _, ?_⟩
-  apply (simplicialOvercategoryHomEquiv (d ≫ M.targetInclusion) T).injective
-  apply Subtype.ext
-  change (simplicialOvercategoryHomEquiv (d ≫ M.targetInclusion) T
-    (k ≫ pullback.fst _ _ ≫ simplicialOvercategoryPostcomp d M.targetInclusion)).val = a.val
-  have hf : k ≫ pullback.fst (simplicialOvercategoryProjection d) F = x :=
-    pullback.lift_fst _ _ _
-  simpa only [← Category.assoc, hf, simplicialOvercategoryHomEquiv_postcomp, x,
-    Equiv.apply_symm_apply] using! hw
-
-private theorem exists_commaFamily [IsIso M.target] {T : SSet.{u}}
-    (H : M.Cylinder M.sourceInclusion (F ≫ M.targetInclusion)) (d : (Δ[0] : SSet.{u}) ⟶ D)
-    (v : T ⟶ C) (l : (Δ[1] : SSet.{u}) ⊗ T ⟶ simplicialOvercategory (d ≫ M.targetInclusion))
-    (hl : l ≫ commaSlice M d = Δ[1] ◁ v ≫ transposeCylinder M H) :
-    ∃ a : T ⟶ commaComparison M H d,
-      a ≫ commaParameter M H d = v ∧ uncurry (a ≫ commaFamily M H d) = l := by
-  let P := (Δ[0] : SSet.{u})
-  let j := stdSimplex.δ.{u} (0 : Fin 2)
-  let e : T ⟶ (Δ[1] : SSet.{u}) ⊗ T := lift (SSet.const (stdSimplex.obj₀Equiv.symm 1)) (𝟙 T)
-  have hv : e ≫ (Δ[1] ◁ v) = v ≫ lift (SSet.const (stdSimplex.obj₀Equiv.symm 1)) (𝟙 C) := by
-    apply CartesianMonoidalCategory.hom_ext <;> simp [e, SSet.comp_const]
-  have h : (e ≫ l) ≫ commaSlice M d = v ≫ F ≫ M.targetInclusion := by
-    rw [Category.assoc, hl, ← Category.assoc, hv, Category.assoc, transverseEndpoint, H.atTarget]
-  obtain ⟨k, hk, hk'⟩ := exists_rightConeInTotal M d v (e ≫ l) h
-  let R := terminalComparison M d
-  have hπ : curry l ≫ R.π = k ≫ terminalConstraint M H d := by
-    apply R.hom_ext
-    · have ha : R.π ≫ R.fst = (pre j).app (simplicialOvercategory (d ≫ M.targetInclusion)) :=
-        R.π_fst
-      have hb : terminalConstraint M H d ≫ R.fst =
-          curry (snd P _ ≫ rightConeInTotal M d) := R.isPullback.lift_fst _ _ _
-      have hh : curry l ≫ (pre j).app _ = k ≫ curry (snd P _ ≫ rightConeInTotal M d) := by
-        rw [curry_pre_app, ← curry_natural_left, CartesianMonoidalCategory.whiskerLeft_snd_assoc]
-        apply congrArg curry
-        have hj : j ▷ T = snd P T ≫ e := by
-          apply CartesianMonoidalCategory.hom_ext <;>
-            simp [P, e, j, SSet.comp_const, stdSimplex.δ_zero_eq_const]
-        calc
-          _ = (snd P T ≫ e) ≫ l := congrArg (· ≫ l) hj
-          _ = snd P T ≫ e ≫ l := Category.assoc _ _ _
-          _ = _ := congrArg (snd P T ≫ ·) hk'.symm
-      exact ((Category.assoc _ _ _).trans (congrArg (curry l ≫ ·) ha)).trans
-        (hh.trans ((Category.assoc _ _ _).trans (congrArg (k ≫ ·) hb)).symm)
-    · have ha : R.π ≫ R.snd = (ihom (Δ[1] : SSet.{u})).map (commaSlice M d) := R.π_snd
-      have hb : terminalConstraint M H d ≫ R.snd = pullback.snd _ F ≫ curry (transposeCylinder M H) :=
-        R.isPullback.lift_snd _ _ _
-      have hh : curry l ≫ (ihom (Δ[1] : SSet.{u})).map (commaSlice M d) =
-          k ≫ pullback.snd _ F ≫ curry (transposeCylinder M H) := by
-        rw [← curry_natural_right, hl, curry_natural_left, ← Category.assoc, hk]
-      exact ((Category.assoc _ _ _).trans (congrArg (curry l ≫ ·) ha)).trans
-        (hh.trans ((Category.assoc _ _ _).trans (congrArg (k ≫ ·) hb)).symm)
-  let a : T ⟶ commaComparison M H d := pullback.lift (curry l) k hπ
-  refine ⟨a, ?_, ?_⟩
-  · change (pullback.lift (curry l) k hπ ≫ pullback.snd R.π (terminalConstraint M H d)) ≫
-      pullback.snd (simplicialOvercategoryProjection d) F = _
-    erw [pullback.lift_snd, hk]
-  · change uncurry (pullback.lift (curry l) k hπ ≫ pullback.fst R.π
-      (terminalConstraint M H d)) = _
-    erw [pullback.lift_fst, uncurry_curry]
-
-private theorem commaFamily_ext [IsIso M.target] {T : SSet.{u}}
-    (H : M.Cylinder M.sourceInclusion (F ≫ M.targetInclusion)) (d : (Δ[0] : SSet.{u}) ⟶ D)
-    {a b : T ⟶ commaComparison M H d}
-    (h₁ : a ≫ commaFamily M H d = b ≫ commaFamily M H d)
-    (h₂ : a ≫ commaParameter M H d = b ≫ commaParameter M H d) : a = b := by
-  apply pullback.hom_ext h₁
-  apply pullback.hom_ext _ h₂
-  let d' := d ≫ M.targetInclusion
-  have hMono : Mono (SSet.const (stdSimplex.obj₀Equiv.symm 1) : (Δ[0] : SSet.{u}) ⟶ Δ[1]) :=
-    stdSimplex.isTerminalObj₀.mono_from _
-  have : Mono M.targetInclusion :=
-    mono_comp M.target (pullback.fst M.projection (SSet.const (stdSimplex.obj₀Equiv.symm 1)))
-  apply (simplicialOvercategoryHomEquiv d T).injective
-  apply Subtype.ext
-  apply (cancel_mono M.targetInclusion).1
-  have hh : (a ≫ commaToRight M H d ≫ pullback.fst _ F) ≫
-      simplicialOvercategoryPostcomp d M.targetInclusion =
-      (b ≫ commaToRight M H d ≫ pullback.fst _ F) ≫
-        simplicialOvercategoryPostcomp d M.targetInclusion := by
-    have he := congrArg
-      (· ≫ evalAtVertex (stdSimplex.obj₀Equiv.symm 1) (simplicialOvercategory d')) h₁
-    have ee : commaFamily M H d ≫ evalAtVertex (stdSimplex.obj₀Equiv.symm 1)
-        (simplicialOvercategory d') = commaToRight M H d ≫ rightConeInTotal M d :=
-      commaFamily_terminal M H d
-    simpa only [Category.assoc, ee, rightConeInTotal] using! he
-  have hh' := congrArg (fun f : T ⟶ simplicialOvercategory d' ↦
-    (simplicialOvercategoryHomEquiv d' T f).val) hh
-  rw [simplicialOvercategoryHomEquiv_postcomp, simplicialOvercategoryHomEquiv_postcomp] at hh'
-  simpa only [Category.assoc, commaToRight] using! hh'
-
-private def commaCylinderOn {T : SSet.{u}}
-    (H : M.Cylinder M.sourceInclusion (F ≫ M.targetInclusion)) (d : (Δ[0] : SSet.{u}) ⟶ D)
-    (a : T ⟶ commaComparison M H d) :
-    T ⊗ (Δ[1] : SSet.{u}) ⟶ simplicialOvercategory (d ≫ M.targetInclusion) :=
-  (β_ T (Δ[1] : SSet.{u})).hom ≫ uncurry (a ≫ commaFamily M H d)
-
-private theorem commaCylinderOn_initial {T : SSet.{u}}
-    (H : M.Cylinder M.sourceInclusion (F ≫ M.targetInclusion)) (d : (Δ[0] : SSet.{u}) ⟶ D)
-    (a : T ⟶ commaComparison M H d) :
-    SSet.ι₀ ≫ commaCylinderOn M H d a =
-      a ≫ commaToMixed M H d ≫ pullback.fst _ _ := by
-  have h : (SSet.ι₀ (X := T)) ≫ (β_ T (Δ[1] : SSet.{u})).hom =
-      lift (SSet.const (stdSimplex.obj₀Equiv.symm 0)) (𝟙 T) := by
-    apply CartesianMonoidalCategory.hom_ext <;> simp [SSet.ι₀]
-  have hfst : commaToMixed M H d ≫ pullback.fst _ _ =
-      commaFamily M H d ≫ evalAtVertex (stdSimplex.obj₀Equiv.symm 0) _ :=
-    pullback.lift_fst _ _ _
-  calc
-    _ = (SSet.ι₀ ≫ (β_ T (Δ[1] : SSet.{u})).hom) ≫ uncurry (a ≫ commaFamily M H d) :=
-      (Category.assoc _ _ _).symm
-    _ = (a ≫ commaFamily M H d) ≫ evalAtVertex (stdSimplex.obj₀Equiv.symm 0) _ :=
-      (congrArg (· ≫ uncurry (a ≫ commaFamily M H d)) h).trans (comp_evalAtVertex _ _).symm
-    _ = _ := (Category.assoc _ _ _).trans (congrArg (a ≫ ·) hfst.symm)
-
-private theorem commaCylinderOn_projection {T : SSet.{u}}
-    (H : M.Cylinder M.sourceInclusion (F ≫ M.targetInclusion)) (d : (Δ[0] : SSet.{u}) ⟶ D)
-    (a : T ⟶ commaComparison M H d) :
-    commaCylinderOn M H d a ≫ commaSlice M d =
-      (a ≫ commaParameter M H d) ▷ (Δ[1] : SSet.{u}) ≫ H.hom := by
-  rw [commaCylinderOn, Category.assoc, ← uncurry_natural_right, Category.assoc,
-    commaFamily_projection, ← Category.assoc a, uncurry_natural_left, uncurry_curry]
-  simp [transposeCylinder, SymmetricCategory.symmetry_assoc]
-
-private theorem commaCylinderOn_naturality {T U : SSet.{u}}
-    (H : M.Cylinder M.sourceInclusion (F ≫ M.targetInclusion)) (d : (Δ[0] : SSet.{u}) ⟶ D)
-    (i : T ⟶ U) (a : U ⟶ commaComparison M H d) :
-    commaCylinderOn M H d (i ≫ a) =
-      i ▷ (Δ[1] : SSet.{u}) ≫ commaCylinderOn M H d a := by
-  rw [commaCylinderOn, commaCylinderOn, Category.assoc i, uncurry_natural_left,
-    BraidedCategory.braiding_naturality_left_assoc]
-
-private theorem commaCylinderOn_injective {T : SSet.{u}}
-    (H : M.Cylinder M.sourceInclusion (F ≫ M.targetInclusion)) (d : (Δ[0] : SSet.{u}) ⟶ D)
-    {a b : T ⟶ commaComparison M H d} (h : commaCylinderOn M H d a = commaCylinderOn M H d b) :
-    a ≫ commaFamily M H d = b ≫ commaFamily M H d :=
-  uncurry_injective ((cancel_epi (β_ T (Δ[1] : SSet.{u})).hom).1 h)
-
-/-- The initial restriction of the same comparison object is a trivial Kan fibration
-when the target is the actual final fiber and the specified cylinder is coCartesian. -/
-theorem trivialKanFibrations_commaToMixed [IsIso M.target] [M.total.Quasicategory]
-    (H : M.Cylinder M.sourceInclusion (F ≫ M.targetInclusion)) (d : (Δ[0] : SSet.{u}) ⟶ D)
-    (hH : ∀ x : C _⦋0⦌, IsCocartesianEdge M.projection (intervalEdge x ≫ H.hom)) :
-    trivialKanFibrations (commaToMixed M H d) := by
-  rw [trivialKanFibrations_iff]
-  intro n
-  constructor
-  intro a b sq
-  let i := (boundary.{u} n).ι
-  let v := b ≫ pullback.snd (commaSlice M d) M.sourceInclusion
-  let cone := b ≫ pullback.fst (commaSlice M d) M.sourceInclusion
-  let A := commaCylinderOn M H d a
-  let B := v ▷ (Δ[1] : SSet.{u}) ≫ H.hom
-  have hv : i ≫ v = a ≫ commaParameter M H d := by
-    rw [← Category.assoc, ← sq.w, Category.assoc, commaToMixed_snd]
-  have hA : A ≫ commaSlice M d = i ▷ (Δ[1] : SSet.{u}) ≫ B := by
-    dsimp only [A, B]
-    rw [commaCylinderOn_projection, ← hv, comp_whiskerRight_assoc]
-  have hcone : cone ≫ commaSlice M d = SSet.ι₀ ≫ B := by
-    have hl : cone ≫ commaSlice M d = v ≫ M.sourceInclusion := by
-      dsimp only [cone, v]
-      rw [Category.assoc, pullback.condition, Category.assoc]
-    rw [hl]
-    change _ = SSet.ι₀ ≫ v ▷ (Δ[1] : SSet.{u}) ≫ H.hom
-    have hFace : (SSet.ι₀ (X := (Δ[n] : SSet.{u}))) ≫ v ▷ (Δ[1] : SSet.{u}) =
-        v ≫ SSet.ι₀ := SSet.ι₀_comp v
-    rw [← Category.assoc (SSet.ι₀ (X := (Δ[n] : SSet.{u}))), hFace, Category.assoc]
-    exact congrArg (v ≫ ·) H.atSource.symm
-  have ha : SSet.ι₀ ≫ A = i ≫ cone := by
-    dsimp only [A, cone]
-    exact (commaCylinderOn_initial M H d a).trans
-      ((Category.assoc _ _ _).symm.trans
-        ((congrArg (· ≫ pullback.fst (commaSlice M d) M.sourceInclusion) sq.w).trans
-          (Category.assoc _ _ _)))
-  have hy : (d ≫ M.targetInclusion) ≫ M.projection =
-      SSet.const (stdSimplex.obj₀Equiv.symm 1) := by
-    rw [Category.assoc, targetInclusion_projection, SSet.comp_const]
-  have aux : ∃ c : (Δ[n] : SSet.{u}) ⊗ Δ[1] ⟶ simplicialOvercategory (d ≫ M.targetInclusion),
-      i ▷ (Δ[1] : SSet.{u}) ≫ c = A ∧ SSet.ι₀ ≫ c = cone ∧ c ≫ commaSlice M d = B := by
-    cases n with
-    | zero =>
-      let e := intervalEdge (SSet.yonedaEquiv v) ≫ H.hom
-      have he : snd (Δ[0] : SSet.{u}) Δ[1] ≫ e = B := by
-        dsimp only [e, B]
-        rw [← Category.assoc]
-        congr 1
-        apply CartesianMonoidalCategory.hom_ext
-        · simp only [intervalEdge, Category.assoc, CartesianMonoidalCategory.lift_fst,
-            SSet.comp_const, CartesianMonoidalCategory.whiskerRight_fst]
-          have hconst : fst (Δ[0] : SSet.{u}) Δ[1] =
-              SSet.const (stdSimplex.obj₀Equiv.symm (0 : Fin 1)) :=
-            stdSimplex.isTerminalObj₀.hom_ext _ _
-          rw [hconst, SSet.const_comp]
-          have eq : SSet.yonedaEquiv (𝟙 (Δ[0] : SSet.{u})) = stdSimplex.obj₀Equiv.symm 0 :=
-            stdSimplex.obj₀Equiv.injective (Fin.eq_zero _)
-          have hh := SSet.yonedaEquiv_comp (𝟙 (Δ[0] : SSet.{u})) v
-          rw [Category.id_comp, eq] at hh
-          exact congrArg SSet.const hh
-        · simp [intervalEdge]
-      have hx : stdSimplex.δ (1 : Fin 2) ≫ e = cone ≫ commaSlice M d := by
-        have hs : (SSet.ι₀ (X := (Δ[0] : SSet.{u}))) ≫ snd _ _ = stdSimplex.δ (1 : Fin 2) :=
-          (SSet.ι₀_snd _).trans stdSimplex.δ_one_eq_const.symm
-        exact ((congrArg (· ≫ e) hs).symm.trans (Category.assoc _ _ _)).trans
-          ((congrArg (SSet.ι₀ ≫ ·) he).trans hcone.symm)
-      obtain ⟨l, hl₀, hl⟩ := exists_pointOvercategoryEdgeLift_of_isCocartesianEdge M.projection
-        (d ≫ M.targetInclusion) hy cone e (hH _) hx
-      refine ⟨snd _ _ ≫ l, ?_, ?_, by rw [Category.assoc, hl, he]⟩
-      · have hInit : IsInitial (∂Δ[0] : SSet.{u}) :=
-          (SSet.Subcomplex.isInitialBot (X := (Δ[0] : SSet.{u}))).ofIso
-            (Subcomplex.eqToIso SSet.boundary_zero.symm)
-        exact (hInit.isInitialObj (tensorRight (Δ[1] : SSet.{u})) _).hom_ext _ _
-      · have hs : (SSet.ι₀ (X := (Δ[0] : SSet.{u}))) ≫ snd _ _ = stdSimplex.δ (1 : Fin 2) :=
-          (SSet.ι₀_snd _).trans stdSimplex.δ_one_eq_const.symm
-        exact (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ l) hs).trans hl₀)
-    | succ m =>
-      apply exists_pointOvercategoryPrismLift M.projection (d ≫ M.targetInclusion) hy m B _ A cone
-        hA hcone ha
-      have hEdge : prismVerticalEdge (m + 1) ≫ v ▷ (Δ[1] : SSet.{u}) =
-          intervalEdge (v.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0)) := by
-        apply CartesianMonoidalCategory.hom_ext <;> simp [prismVerticalEdge, intervalEdge, SSet.const_comp]
-      dsimp only [B]
-      rw [← Category.assoc, hEdge]
-      exact hH _
-  obtain ⟨c, hc₀, hc₁, hc⟩ := aux
-  let l := (β_ (Δ[1] : SSet.{u}) (Δ[n] : SSet.{u})).hom ≫ c
-  have hl : l ≫ commaSlice M d = (Δ[1] : SSet.{u}) ◁ v ≫ transposeCylinder M H := by
-    dsimp only [l, B, transposeCylinder]
-    rw [Category.assoc, hc]
-    dsimp only [B]
-    rw [BraidedCategory.braiding_naturality_right_assoc]
-  obtain ⟨t, ht, ht'⟩ := exists_commaFamily M H d v l hl
-  have ht'' : commaCylinderOn M H d t = c := by
-    rw [commaCylinderOn, ht']
-    dsimp only [l]
-    rw [SymmetricCategory.symmetry_assoc]
-  refine CommSq.HasLift.mk' ⟨t, ?_, ?_⟩
-  · apply commaFamily_ext M H d
-    · apply commaCylinderOn_injective M H d
-      rw [commaCylinderOn_naturality, ht'', hc₀]
-    · rw [Category.assoc, ht, hv]
-  · apply pullback.hom_ext
-    · rw [Category.assoc, ← commaCylinderOn_initial, ht'', hc₁]
-    · rw [Category.assoc, commaToMixed_snd, ht]
-
 private abbrev mixedExtension {T : SSet.{u}} (d : (Δ[0] : SSet.{u}) ⟶ D)
     (x : T ⟶ M.mixedComma d) :=
   (simplicialOvercategoryHomEquiv (d ≫ M.targetInclusion) T
@@ -1017,8 +276,8 @@ private theorem mixedExtension_injective {T : SSet.{u}} [IsIso M.source]
     mono_comp M.source (pullback.fst M.projection initialPoint)
   apply pullback.hom_ext hab
   apply (cancel_mono M.sourceInclusion).1
-  have h := congrArg (· ≫ commaSlice M d) hab
-  simpa only [Category.assoc, commaSlice, pullback.condition] using h
+  have h := congrArg (· ≫ simplicialOvercategoryProjection (d ≫ M.targetInclusion)) hab
+  simpa only [Category.assoc, pullback.condition] using h
 
 private theorem exists_mixedExtension {T : SSet.{u}} [IsIso M.source]
     (d : (Δ[0] : SSet.{u}) ⟶ D) (a : simplicialJoin T Δ[0] ⟶ M.total)
@@ -1293,24 +552,72 @@ theorem exists_cartesianLift_iff_exists_final_mixedComma [IsIso M.source]
     exact ⟨M.mixedCommaEdge d z, mixedCommaEdge_over M d z, mixedCommaEdge_target M d z,
       isCartesianEdge_mixedCommaEdge_of_isFinal M d z hz⟩
 
-/-- The mixed-lift criterion of HTT Lemma 5.2.4.1 follows from trivial Kan lifting
-for the initial restriction of the same cylinder of actual cones. -/
-private theorem exists_cartesianLift_iff_rightComma_representable_of_initialRestriction
-    [IsIso M.source] [M.total.Quasicategory] [D.Quasicategory]
-    (H : M.Cylinder M.sourceInclusion (F ≫ M.targetInclusion)) (d : (Δ[0] : SSet.{u}) ⟶ D)
-    (hInitial : trivialKanFibrations (commaToMixed M H d)) :
-    (∃ e : (Δ[1] : SSet.{u}) ⟶ M.total, e ≫ M.projection = 𝟙 _ ∧
-      stdSimplex.δ (0 : Fin 2) ≫ e = d ≫ M.targetInclusion ∧ IsCartesianEdge M.projection e) ↔
-    IsRepresentableRightFibration (pullback.snd (simplicialOvercategoryProjection d) F) := by
-  have hr : IsRightFibration (pullback.snd (simplicialOvercategoryProjection d) F) :=
-    (isRightFibration_iff_rightFibrations _).2
-      (LeanFormalizations.Quasicategories.rightFibrations.pullback_snd _ F
-        ((isRightFibration_iff_rightFibrations _).1
-          (isRightFibration_simplicialOvercategoryProjection d)))
-  exact (exists_cartesianLift_iff_exists_final_mixedComma M d).trans
-    ((exists_final_iff_of_trivialKanFibration hInitial).symm.trans
-      ((exists_final_iff_of_trivialKanFibration (trivialKanFibrations_commaToRight M H d)).trans
-        ⟨fun hz ↦ ⟨hr, hz⟩, And.right⟩))
+private theorem exists_final_iff_of_categoricalEquivalences {X Y : SSet.{u}}
+    [X.Quasicategory] [Y.Quasicategory] {f : X ⟶ Y} (hf : categoricalEquivalences f) :
+    (∃ x : X _⦋0⦌, IsFinal X x) ↔ ∃ y : Y _⦋0⦌, IsFinal Y y := by
+  obtain ⟨P, _, _, r, t, _, _, hr, ht⟩ := hf.exists_brownFactorization
+  rw [← trivialKanFibrations_eq_rlp_monomorphisms] at hr ht
+  exact (exists_final_iff_of_trivialKanFibration hr).symm.trans
+    (exists_final_iff_of_trivialKanFibration ht)
+
+private theorem exists_final_pullback_iff_of_categoricalEquivalences
+    {C C' D D' E E' : SSet.{u}} [C.Quasicategory] [C'.Quasicategory]
+    [D.Quasicategory] [D'.Quasicategory]
+    {g : C ⟶ D} {g' : C' ⟶ D'} {p : E ⟶ D} {p' : E' ⟶ D'}
+    {c : C ⟶ C'} {d : D ⟶ D'} {e : E ⟶ E'}
+    (hp : IsRightFibration p) (hp' : IsRightFibration p')
+    (hc : categoricalEquivalences c) (hd : categoricalEquivalences d)
+    (he : categoricalEquivalences e) (hg : g ≫ d = c ≫ g')
+    (h : p ≫ d = e ≫ p') :
+    (∃ x : (pullback p g) _⦋0⦌, IsFinal (pullback p g) x) ↔
+      ∃ y : (pullback p' g') _⦋0⦌, IsFinal (pullback p' g') y := by
+  let b := (IsPullback.of_hasPullback p g).flip
+  let b' := (IsPullback.of_hasPullback p' g').flip
+  have hq := quasicategoryIsofibrations_of_isRightFibration hp
+  have hq' := quasicategoryIsofibrations_of_isRightFibration hp'
+  let : (pullback p g).Quasicategory :=
+    (SSet.quasicategory_and_isofibration_of_isPullback b.flip hq).1
+  let : (pullback p' g').Quasicategory :=
+    (SSet.quasicategory_and_isofibration_of_isPullback b'.flip hq').1
+  let m := pullback.map p g p' g' e c d h hg
+  exact exists_final_iff_of_categoricalEquivalences
+    (categoricalEquivalences_of_pullbackMap b b' hq hq' hg h hc hd he
+      (m := m) (pullback.lift_snd _ _ _) (pullback.lift_fst _ _ _))
+
+private theorem isRightFibration_fixedTargetSource {X : SSet.{u}} [X.Quasicategory]
+    (d : Δ[0] ⟶ X) : IsRightFibration (fixedTargetSource d) := by
+  rw [isRightFibration_iff_rightFibrations]
+  let e : Arrow.mk (fatOvercategoryProjection d) ≅ Arrow.mk (fixedTargetSource d) :=
+    Arrow.isoMk (fatOvercategoryFixedTargetIso d) (Iso.refl _) (by
+      change (fatOvercategoryFixedTargetIso d).hom ≫ fixedTargetSource d =
+        fatOvercategoryProjection d ≫ 𝟙 X
+      exact (fatOvercategoryFixedTargetIso_hom_source d).trans (Category.comp_id _).symm)
+  exact (LeanFormalizations.Quasicategories.rightFibrations.arrow_mk_iso_iff e).1
+    ((isRightFibration_iff_rightFibrations _).1 (isRightFibration_fatOvercategoryProjection d))
+
+private theorem exists_final_fixedTarget_pullback_iff {X K : SSet.{u}} [X.Quasicategory] [K.Quasicategory]
+    (d : Δ[0] ⟶ X) (f : K ⟶ X) :
+    (∃ x : (pullback (simplicialOvercategoryProjection d) f) _⦋0⦌, IsFinal _ x) ↔
+      ∃ x : (pullback (fixedTargetSource d) f) _⦋0⦌, IsFinal _ x := by
+  -- Both pullbacks are formed over the same diagram in the original base.
+  have hp := isRightFibration_simplicialOvercategoryProjection d
+  have hp' := isRightFibration_fixedTargetSource d
+  exact exists_final_pullback_iff_of_categoricalEquivalences hp hp'
+    (categoricalEquivalences.id_mem K) (categoricalEquivalences.id_mem X)
+    (categoricalEquivalences_overcategoryToFixedTargetArrowFiber d)
+    (by simp : f ≫ 𝟙 X = 𝟙 K ≫ f)
+    (by rw [Category.comp_id]; exact (overcategoryToFixedTargetArrowFiber_source d).symm)
+
+private theorem exists_final_mixedComma_iff_rightComma
+    [C.Quasicategory] [IsIso M.target] [M.total.Quasicategory] [D.Quasicategory]
+    (H : M.Cylinder M.sourceInclusion (F ≫ M.targetInclusion)) (d : Δ[0] ⟶ D)
+    (hH : ∀ x : C _⦋0⦌, IsCocartesianEdge M.projection (intervalEdge x ≫ H.hom)) :
+    (∃ x : (M.mixedComma d) _⦋0⦌, IsFinal _ x) ↔
+      ∃ x : (rightComma F d) _⦋0⦌, IsFinal _ x :=
+  (exists_final_fixedTarget_pullback_iff (d ≫ M.targetInclusion) M.sourceInclusion).trans
+    ((exists_final_iff_of_trivialKanFibration (trivialKanFibrations_rawCommaToMixed M H d hH)).symm.trans
+      ((exists_final_iff_of_trivialKanFibration (trivialKanFibrations_rawCommaToRight M H d)).trans
+        (exists_final_fixedTarget_pullback_iff d F).symm))
 
 /-- **HTT Lemma 5.2.4.1.** In a correspondence with its two strict endpoint
 fibers, the pullback of a point slice along the associated left functor is
@@ -1322,9 +629,20 @@ theorem exists_cartesianLift_iff_rightComma_representable
     (d : (Δ[0] : SSet.{u}) ⟶ D) :
     (∃ e : (Δ[1] : SSet.{u}) ⟶ M.total, e ≫ M.projection = 𝟙 _ ∧
       stdSimplex.δ (0 : Fin 2) ≫ e = d ≫ M.targetInclusion ∧ IsCartesianEdge M.projection e) ↔
-    IsRepresentableRightFibration (pullback.snd (simplicialOvercategoryProjection d) F) :=
-  exists_cartesianLift_iff_rightComma_representable_of_initialRestriction M H d
-    (trivialKanFibrations_commaToMixed M H d hH)
+    IsRepresentableRightFibration (pullback.snd (simplicialOvercategoryProjection d) F) := by
+  let : InnerFibration M.projection := innerFibration_projection M
+  have hInner : InnerFibration (M.source ≫ pullback.snd M.projection (SSet.const
+      (stdSimplex.obj₀Equiv.symm (0 : Fin 2)) : (Δ[0] : SSet.{u}) ⟶ Δ[1])) := by
+    rw [innerFibration_iff]
+    exact innerFibrations.comp_mem _ _ (innerFibrations.of_isIso _) (mem_innerFibrations _)
+  let : C.Quasicategory := SSet.quasicategory_of_innerFibration
+    (M.source ≫ pullback.snd M.projection (SSet.const (stdSimplex.obj₀Equiv.symm (0 : Fin 2))))
+  exact ((exists_cartesianLift_iff_exists_final_mixedComma M d).trans
+    (exists_final_mixedComma_iff_rightComma M H d hH)).trans
+      ⟨fun hz ↦ ⟨(isRightFibration_iff_rightFibrations _).2
+        (LeanFormalizations.Quasicategories.rightFibrations.pullback_snd _ F
+          ((isRightFibration_iff_rightFibrations _).1
+            (isRightFibration_simplicialOvercategoryProjection d))), hz⟩, And.right⟩
 
 /-- In a correspondence with its two strict endpoint fibers, Cartesian lifting
 is equivalent to preservation of representability along the associated left functor. -/
@@ -1390,38 +708,6 @@ theorem exists_rightAdjoint_of_preservesRepresentableRightFibrations
   have hc := isCocartesianFibration_of_associatedLeft M hLeft
   exact ⟨G, ⟨M, inferInstance, inferInstance, hCart, hc⟩, hLeft, hG⟩
 
-private theorem exists_final_iff_of_categoricalEquivalences {X Y : SSet.{u}}
-    [X.Quasicategory] [Y.Quasicategory] {f : X ⟶ Y} (hf : categoricalEquivalences f) :
-    (∃ x : X _⦋0⦌, IsFinal X x) ↔ ∃ y : Y _⦋0⦌, IsFinal Y y := by
-  obtain ⟨P, _, _, r, t, _, _, hr, ht⟩ := hf.exists_brownFactorization
-  rw [← trivialKanFibrations_eq_rlp_monomorphisms] at hr ht
-  exact (exists_final_iff_of_trivialKanFibration hr).symm.trans
-    (exists_final_iff_of_trivialKanFibration ht)
-
-private theorem exists_final_pullback_iff_of_categoricalEquivalences
-    {C C' D D' E E' : SSet.{u}} [C.Quasicategory] [C'.Quasicategory]
-    [D.Quasicategory] [D'.Quasicategory]
-    {g : C ⟶ D} {g' : C' ⟶ D'} {p : E ⟶ D} {p' : E' ⟶ D'}
-    {c : C ⟶ C'} {d : D ⟶ D'} {e : E ⟶ E'}
-    (hp : IsRightFibration p) (hp' : IsRightFibration p')
-    (hc : categoricalEquivalences c) (hd : categoricalEquivalences d)
-    (he : categoricalEquivalences e) (hg : g ≫ d = c ≫ g')
-    (h : p ≫ d = e ≫ p') :
-    (∃ x : (pullback p g) _⦋0⦌, IsFinal (pullback p g) x) ↔
-      ∃ y : (pullback p' g') _⦋0⦌, IsFinal (pullback p' g') y := by
-  let b := (IsPullback.of_hasPullback p g).flip
-  let b' := (IsPullback.of_hasPullback p' g').flip
-  have hq := quasicategoryIsofibrations_of_isRightFibration hp
-  have hq' := quasicategoryIsofibrations_of_isRightFibration hp'
-  let : (pullback p g).Quasicategory :=
-    (SSet.quasicategory_and_isofibration_of_isPullback b.flip hq).1
-  let : (pullback p' g').Quasicategory :=
-    (SSet.quasicategory_and_isofibration_of_isPullback b'.flip hq').1
-  let m := pullback.map p g p' g' e c d h hg
-  exact exists_final_iff_of_categoricalEquivalences
-    (categoricalEquivalences_of_pullbackMap b b' hq hq' hg h hc hd he
-      (m := m) (pullback.lift_snd _ _ _) (pullback.lift_fst _ _ _))
-
 /-- A Book adjunction preserves representability under literal pullback along its
 left adjoint. The endpoint equivalences act on the actual point-slice pullbacks. -/
 theorem preservesRepresentableRightFibrations_of_leftAdjoint {G : D ⟶ C}
@@ -1484,9 +770,7 @@ theorem preservesRepresentableRightFibrations_of_leftAdjoint {G : D ⟶ C}
     exact hzero
   have hright : ∃ z : (rightComma (F ≫ M.target) a) _⦋0⦌,
       IsFinal (rightComma (F ≫ M.target) a) z :=
-    (exists_final_iff_of_trivialKanFibration (trivialKanFibrations_commaToRight N H₁ a)).1
-      ((exists_final_iff_of_trivialKanFibration
-        (trivialKanFibrations_commaToMixed N H₁ a hH)).2 hsource)
+    (exists_final_mixedComma_iff_rightComma N H₁ a hH).1 hsource
   have hp := isRightFibration_simplicialOvercategoryProjection d
   have hp' := isRightFibration_simplicialOvercategoryProjection a
   refine ⟨(isRightFibration_iff_rightFibrations _).2
