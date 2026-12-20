@@ -586,6 +586,7 @@ public import HigherToposTheory.Chapter3.CartesianInverseSimplexTests
 public import HigherToposTheory.Chapter3.MarkedMappingSpaces
 public import HigherToposTheory.Chapter3.SharpRightAnodyne
 public import HigherToposTheory.Chapter3.MarkingEquivalenceEdges
+public import HigherToposTheory.Chapter3.MarkingEnlargement
 public import HigherToposTheory.Chapter3.CartesianEquivalences
 public import HigherToposTheory.Chapter3.CartesianEquivalenceClosure
 public import HigherToposTheory.Chapter3.CartesianEquivalenceExteriorProduct
