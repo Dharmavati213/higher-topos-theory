@@ -373,6 +373,7 @@ public import HigherToposTheory.Chapter3.PointedSpacesClassifier
 public import HigherToposTheory.Chapter2.RepresentableCoherentUnstraightening
 public import HigherToposTheory.Chapter3.CoherentPointedSpacesClassifier
 public import HigherToposTheory.Chapter3.UniversalRightFibrationFinality
+public import HigherToposTheory.Chapter3.UniversalRightFibrationAmbient
 public import HigherToposTheory.Chapter3.PointedSpacesComparisonIso
 public import HigherToposTheory.Chapter3.MappingRightFibration
 public import HigherToposTheory.Chapter3.MarkedCartesianRecognition
