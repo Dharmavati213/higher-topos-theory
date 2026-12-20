@@ -15,9 +15,10 @@ import HigherToposTheory.Chapter2.OneSidedFibrationDuality
 import HigherToposTheory.Chapter2.PullbackCategoricalEquivalence
 import HigherToposTheory.Chapter3.CartesianCategoricalFibrations
 import HigherToposTheory.Chapter3.MarkedOppositeFamily
-import HigherToposTheory.Chapter5.AssociatedRelativeOvercategory
+import HigherToposTheory.Chapter5.AssociatedIntervalFunctors
 import HigherToposTheory.Chapter5.CartesianIntervalCorrespondence
 import HigherToposTheory.Chapter5.ConeCylinderComparison
+import HigherToposTheory.Chapter5.DetectQuasicategoryAdjunction
 import HigherToposTheory.Chapter5.RightExactInvariance
 import LeanFormalizations.InfinityCosmos.QuasicategoryPullbacks
 import LeanFormalizations.Quasicategories.CartesianFibrationAmbientChange
@@ -1384,7 +1385,7 @@ theorem exists_rightAdjoint_of_preservesRepresentableRightFibrations
     ∃ G : D ⟶ C, IsQuasicategoryLeftAdjoint F G := by
   obtain ⟨H, hH⟩ := hF
   have hCart := (isCartesianFibration_iff_preservesRepresentableRightFibrations M H hH).2 h
-  obtain ⟨G, hG⟩ := AssociatedRelativeOvercategory.exists_associatedRight_of_cartesian M hCart
+  obtain ⟨G, hG⟩ := M.exists_isAssociatedRight_of_isIso_source hCart
   have hLeft : M.IsAssociatedLeft F := ⟨H, hH⟩
   have hc := isCocartesianFibration_of_associatedLeft M hLeft
   exact ⟨G, ⟨M, inferInstance, inferInstance, hCart, hc⟩, hLeft, hG⟩
@@ -1495,208 +1496,13 @@ theorem preservesRepresentableRightFibrations_of_leftAdjoint {G : D ⟶ C}
     M.targetEquivalence (categoricalEquivalences_simplicialOvercategoryPostcomp d M.target
       M.targetEquivalence) (by simp) (simplicialOvercategoryChange_projection _ _ _ _).symm).2 hright
 
-section OppositeCorrespondence
-
-set_option backward.isDefEq.respectTransparency false
-
-private abbrev oppositeProjection {X : SSet.{u}} (q : X ⟶ Δ[1]) :=
-  SSet.opFunctor.map q ≫ (stdSimplex.opIso ⦋1⦌).hom
-
-private theorem oppositeFiberPullback {X : SSet.{u}} (q : X ⟶ Δ[1]) (i : Fin 2) :
-    IsPullback (SSet.opFunctor.map (pullback.fst q
-      (SSet.const (stdSimplex.obj₀Equiv.symm i.rev)))) (SSet.opFunctor.map
-      (pullback.snd q (SSet.const (stdSimplex.obj₀Equiv.symm i.rev))) ≫ (stdSimplex.opIso ⦋0⦌).hom)
-      (oppositeProjection q) (SSet.const (stdSimplex.obj₀Equiv.symm i)) := by
-  have h₀ : stdSimplex.map (SimplexCategory.δ i) =
-      (SSet.const (stdSimplex.obj₀Equiv.symm i.rev) : (Δ[0] : SSet.{u}) ⟶ Δ[1]) := by
-    change stdSimplex.δ i = _
-    simpa only [Fin.rev_rev] using stdSimplex_δ_rev.{u} i.rev
-  have h₁ : stdSimplex.map (SimplexCategory.δ i.rev) =
-      (SSet.const (stdSimplex.obj₀Equiv.symm i) : (Δ[0] : SSet.{u}) ⟶ Δ[1]) := stdSimplex_δ_rev i
-  rw [← h₀, ← h₁, ← SimplexCategory.rev_map_δ]
-  exact isPullback_oppositeSimplexPullback q (SimplexCategory.δ i)
-
-private def reverseInterval (N : IntervalCorrespondence D.op C.op)
-    [IsIso N.source] [IsIso N.target] : IntervalCorrespondence C D where
-  total := N.total.op
-  projection := oppositeProjection N.projection
-  source := (SSet.opFunctorCompOpFunctorIso.app C).inv ≫ SSet.opFunctor.map N.target ≫
-    (oppositeFiberPullback N.projection 0).isoPullback.hom
-  target := (SSet.opFunctorCompOpFunctorIso.app D).inv ≫ SSet.opFunctor.map N.source ≫
-    (oppositeFiberPullback N.projection 1).isoPullback.hom
-  sourceEquivalence := categoricalEquivalences.of_isIso _
-  targetEquivalence := categoricalEquivalences.of_isIso _
-
-private instance reverseInterval_source_isIso (N : IntervalCorrespondence D.op C.op)
-    [IsIso N.source] [IsIso N.target] : IsIso (reverseInterval N).source := by
-  dsimp only [reverseInterval]
-  infer_instance
-
-private instance reverseInterval_target_isIso (N : IntervalCorrespondence D.op C.op)
-    [IsIso N.source] [IsIso N.target] : IsIso (reverseInterval N).target := by
-  dsimp only [reverseInterval]
-  infer_instance
-
-private theorem reverseInterval_sourceInclusion (N : IntervalCorrespondence D.op C.op)
-    [IsIso N.source] [IsIso N.target] :
-    (reverseInterval N).sourceInclusion =
-      SSet.opFunctorCompOpFunctorIso.inv.app C ≫ SSet.opFunctor.map N.targetInclusion := by
-  change (SSet.opFunctorCompOpFunctorIso.inv.app C ≫ SSet.opFunctor.map N.target ≫
-    (oppositeFiberPullback N.projection 0).isoPullback.hom) ≫ pullback.fst _ _ = _
-  rw [Category.assoc, Category.assoc, (oppositeFiberPullback N.projection 0).isoPullback_hom_fst,
-    Functor.map_comp]
-  rfl
-
-private theorem reverseInterval_targetInclusion (N : IntervalCorrespondence D.op C.op)
-    [IsIso N.source] [IsIso N.target] :
-    (reverseInterval N).targetInclusion =
-      SSet.opFunctorCompOpFunctorIso.inv.app D ≫ SSet.opFunctor.map N.sourceInclusion := by
-  change (SSet.opFunctorCompOpFunctorIso.inv.app D ≫ SSet.opFunctor.map N.source ≫
-    (oppositeFiberPullback N.projection 1).isoPullback.hom) ≫ pullback.fst _ _ = _
-  rw [Category.assoc, Category.assoc, (oppositeFiberPullback N.projection 1).isoPullback_hom_fst,
-    Functor.map_comp]
-  rfl
-
-private abbrev opCylinderProduct (T : SSet.{u}) :=
-  CartesianMonoidalCategory.prodComparisonIso SSet.opFunctor T.op (Δ[1] : SSet.{u})
-
-private def reverseCylinderParameter (T : SSet.{u}) :
-    T ⊗ (Δ[1] : SSet.{u}) ⟶ (T.op ⊗ (Δ[1] : SSet.{u})).op :=
-  lift (fst _ _ ≫ SSet.opFunctorCompOpFunctorIso.inv.app T)
-    (snd _ _ ≫ (stdSimplex.opIso ⦋1⦌).inv) ≫ (opCylinderProduct T).inv
-
-@[reassoc]
-private theorem reverseCylinderParameter_fst (T : SSet.{u}) :
-    reverseCylinderParameter T ≫ SSet.opFunctor.map (fst _ (Δ[1] : SSet.{u})) =
-      fst T Δ[1] ≫ SSet.opFunctorCompOpFunctorIso.inv.app T := by
-
-  rw [reverseCylinderParameter, ← CartesianMonoidalCategory.prodComparison_fst]
-  change (_ ≫ (opCylinderProduct T).inv) ≫ (opCylinderProduct T).hom ≫ _ = _
-  rw [Category.assoc, Iso.inv_hom_id_assoc, CartesianMonoidalCategory.lift_fst]
-
-@[reassoc]
-private theorem reverseCylinderParameter_snd (T : SSet.{u}) :
-    reverseCylinderParameter T ≫ SSet.opFunctor.map (snd T.op (Δ[1] : SSet.{u})) =
-      snd _ _ ≫ (stdSimplex.opIso ⦋1⦌).inv := by
-
-  rw [reverseCylinderParameter, ← CartesianMonoidalCategory.prodComparison_snd]
-  change (_ ≫ (opCylinderProduct T).inv) ≫ (opCylinderProduct T).hom ≫ _ = _
-  rw [Category.assoc, Iso.inv_hom_id_assoc]
-  exact CartesianMonoidalCategory.lift_snd _ _
-
-private theorem op_const {U V : SSet.{u}} (y : V _⦋0⦌) :
-    SSet.opFunctor.map (SSet.const (X := U) y) = SSet.const (SSet.opObjEquiv.symm y) := by
-  apply SSet.hom_ext
-  intro n
-  apply ConcreteCategory.hom_ext
-  intro x
-  rfl
-
-private theorem reverseCylinderParameter_face (T : SSet.{u}) (i : Fin 2) :
-    intervalFace T i ≫ reverseCylinderParameter T =
-      SSet.opFunctorCompOpFunctorIso.inv.app T ≫ SSet.opFunctor.map (intervalFace T.op i.rev) := by
-  apply (cancel_mono (opCylinderProduct T).hom).1
-  apply CartesianMonoidalCategory.hom_ext
-  all_goals simp only [show (opCylinderProduct T).hom =
-    CartesianMonoidalCategory.prodComparison SSet.opFunctor T.op Δ[1] from rfl,
-    Category.assoc, CartesianMonoidalCategory.prodComparison_fst,
-    CartesianMonoidalCategory.prodComparison_snd]
-  · refine (Category.assoc (intervalFace T i) _ _).symm.trans ?_
-    refine (congrArg (intervalFace T i ≫ ·) (reverseCylinderParameter_fst T)).trans ?_
-    rw [CartesianMonoidalCategory.lift_fst_assoc,
-      ← Functor.map_comp, intervalFace, CartesianMonoidalCategory.lift_fst, SSet.opFunctor.map_id T.op]
-    exact (Category.id_comp _).trans (Category.comp_id _).symm
-  · refine (Category.assoc (intervalFace T i) _ _).symm.trans ?_
-    refine (congrArg (intervalFace T i ≫ ·) (reverseCylinderParameter_snd T)).trans ?_
-    rw [CartesianMonoidalCategory.lift_snd_assoc,
-      ← Functor.map_comp, intervalFace, CartesianMonoidalCategory.lift_snd, op_const, SSet.comp_const]
-    rw [SSet.const_comp]
-    fin_cases i <;> rfl
-
-private theorem reverseCylinderParameter_edge {T : SSet.{u}} (x : T _⦋0⦌) :
-    intervalEdge x ≫ reverseCylinderParameter T =
-      LeanFormalizations.Quasicategories.opEdgeMap (intervalEdge (SSet.opObjEquiv.symm x)) := by
-  apply (cancel_mono (opCylinderProduct T).hom).1
-  apply CartesianMonoidalCategory.hom_ext
-  all_goals simp only [show (opCylinderProduct T).hom =
-    CartesianMonoidalCategory.prodComparison SSet.opFunctor T.op Δ[1] from rfl,
-    Category.assoc, CartesianMonoidalCategory.prodComparison_fst,
-    CartesianMonoidalCategory.prodComparison_snd]
-  · refine (Category.assoc (intervalEdge x) _ _).symm.trans ?_
-    refine (congrArg (intervalEdge x ≫ ·) (reverseCylinderParameter_fst T)).trans ?_
-    rw [CartesianMonoidalCategory.lift_fst_assoc,
-      LeanFormalizations.Quasicategories.opEdgeMap, Category.assoc,
-      ← Functor.map_comp, intervalEdge, CartesianMonoidalCategory.lift_fst, op_const,
-      SSet.comp_const, SSet.const_comp]
-    rfl
-  · refine (Category.assoc (intervalEdge x) _ _).symm.trans ?_
-    refine (congrArg (intervalEdge x ≫ ·) (reverseCylinderParameter_snd T)).trans ?_
-    rw [CartesianMonoidalCategory.lift_snd_assoc, Category.id_comp,
-      LeanFormalizations.Quasicategories.opEdgeMap, Category.assoc,
-      ← Functor.map_comp, intervalEdge, CartesianMonoidalCategory.lift_snd, SSet.opFunctor.map_id (Δ[1] : SSet.{u}),
-      Category.comp_id]
-
-private theorem reverseInterval_associatedLeft (N : IntervalCorrespondence D.op C.op)
-    [IsIso N.source] [IsIso N.target] (hN : N.IsAssociatedRight (SSet.opFunctor.map F)) :
-    (reverseInterval N).IsAssociatedLeft F := by
-  obtain ⟨G, hG⟩ := hN
-  refine ⟨⟨reverseCylinderParameter C ≫ SSet.opFunctor.map G.hom, ?_, ?_, ?_⟩, ?_⟩
-  · change (reverseCylinderParameter C ≫ SSet.opFunctor.map G.hom) ≫
-      (SSet.opFunctor.map N.projection ≫ (stdSimplex.opIso ⦋1⦌).hom) = _
-    rw [Category.assoc, ← Functor.map_comp_assoc, G.over, reverseCylinderParameter_snd_assoc,
-      Iso.inv_hom_id, Category.comp_id]
-  · change intervalFace C 0 ≫ (reverseCylinderParameter C ≫ SSet.opFunctor.map G.hom) =
-      (reverseInterval N).sourceInclusion
-    have h := congrArg (· ≫ SSet.opFunctor.map G.hom) (reverseCylinderParameter_face C 0)
-    rw [Category.assoc, Category.assoc, ← Functor.map_comp, show (0 : Fin 2).rev = 1 by decide,
-      G.atTarget] at h
-    exact h.trans (reverseInterval_sourceInclusion N).symm
-  · change intervalFace C 1 ≫ (reverseCylinderParameter C ≫ SSet.opFunctor.map G.hom) =
-      F ≫ (reverseInterval N).targetInclusion
-    have h := congrArg (· ≫ SSet.opFunctor.map G.hom) (reverseCylinderParameter_face C 1)
-    rw [Category.assoc, Category.assoc, ← Functor.map_comp, show (1 : Fin 2).rev = 0 by decide,
-      G.atSource, Functor.map_comp] at h
-    have hn : SSet.opFunctorCompOpFunctorIso.inv.app C ≫
-        SSet.opFunctor.map (SSet.opFunctor.map F) =
-        F ≫ SSet.opFunctorCompOpFunctorIso.inv.app D :=
-      (SSet.opFunctorCompOpFunctorIso.inv.naturality F).symm
-    calc
-      _ = SSet.opFunctorCompOpFunctorIso.inv.app C ≫
-          SSet.opFunctor.map (SSet.opFunctor.map F) ≫ SSet.opFunctor.map N.sourceInclusion := by
-        simpa only [Category.assoc] using h
-      _ = F ≫ (reverseInterval N).targetInclusion := by
-        rw [reverseInterval_targetInclusion, ← Category.assoc, hn, Category.assoc]
-  · intro x
-    change IsCocartesianEdge (oppositeProjection N.projection)
-      (intervalEdge x ≫ reverseCylinderParameter C ≫ SSet.opFunctor.map G.hom)
-    rw [← Category.assoc, reverseCylinderParameter_edge,
-      ← LeanFormalizations.Quasicategories.opEdgeMap_comp]
-    apply (isCocartesianEdge_iff_shared _ _).2
-    apply LeanFormalizations.Quasicategories.isCocartesianEdge_comp
-    · exact (isCocartesianEdge_iff_shared _ _).1
-        ((isCartesianEdge_iff_isCocartesianEdge_op _ _).1 (hG (SSet.opObjEquiv.symm x)))
-    · exact LeanFormalizations.Quasicategories.isCocartesianEdge_of_leftFibrations _
-        (rlp_of_isIso _ _) _
-
-/-- Every functor of quasicategories has a coCartesian correspondence with strict endpoints
-whose left cylinder presents the original functor. -/
+/-- The canonical coCartesian interval has strict endpoints and presents the given
+functor by its associated left cylinder. -/
 theorem exists_strictAssociatedLeft [C.Quasicategory] [D.Quasicategory] (F : C ⟶ D) :
     ∃ M : IntervalCorrespondence C D, IsIso M.source ∧ IsIso M.target ∧
-      InnerFibration M.projection ∧ M.IsAssociatedLeft F := by
-  let : C.op.Quasicategory := quasicategory_op
-  let : D.op.Quasicategory := quasicategory_op
-  let N := CartesianIntervalCorrespondence.correspondence (SSet.opFunctor.map F)
-  let hN := CartesianIntervalCorrespondence.isCartesianFibration_correspondence (SSet.opFunctor.map F)
-  let M := reverseInterval N
-  have hc : LeanFormalizations.Quasicategories.cocartesianFibrations M.projection :=
-    LeanFormalizations.Quasicategories.cocartesianFibrations_comp _ _
-      ((LeanFormalizations.Quasicategories.cartesianFibrations_iff_op_cocartesianFibrations _).1
-        ((isCartesianFibration_iff_shared _).1 hN))
-      (LeanFormalizations.Quasicategories.cocartesianFibrations_of_isIso _)
-  exact ⟨M, inferInstance, inferInstance, (SSet.innerFibration_iff _).2 hc.1,
-    reverseInterval_associatedLeft N (CartesianIntervalCorrespondence.isAssociatedRight _)⟩
-
-end OppositeCorrespondence
+      InnerFibration M.projection ∧ M.IsAssociatedLeft F :=
+  ⟨cocartesianIntervalCorrespondence F, inferInstance, inferInstance, inferInstance,
+    cocartesianIntervalCorrespondence_isAssociatedLeft F⟩
 
 /-- Preservation of representable right fibrations by literal pullback along the
 original functor implies the existence of a right adjoint. -/
