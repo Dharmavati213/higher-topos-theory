@@ -1,7 +1,8 @@
 module
 
 import HigherToposTheory.Chapter5.AdjointFunctorCategories
-import HigherToposTheory.Chapter4.NerveHomotopyTheorems
+import all HigherToposTheory.Chapter4.NerveHomotopyTheorems
+import HigherToposTheory.Chapter5.AdjunctionMappingSpaceComposition
 import Mathlib.CategoryTheory.SingleObj
 
 /-! A nonidentity mate in the original functor quasicategory. Both functors are
