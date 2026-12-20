@@ -416,6 +416,7 @@ public import HigherToposTheory.Chapter4.CofinalNerve
 public import HigherToposTheory.Chapter4.FiniteNonsingularCofinalPoset
 public import HigherToposTheory.Chapter4.CofinalUndercategories
 public import HigherToposTheory.Chapter4.PointwiseKanExtensionExistence
+public import HigherToposTheory.Chapter4.FullSubcategoryComma
 public import HigherToposTheory.Chapter4.PointwiseKanExtensionFiltration
 public import HigherToposTheory.Chapter4.PointwiseKanExtensionDegenerateLink
 public import HigherToposTheory.Chapter4.PointwiseKanExtensionAssembly
