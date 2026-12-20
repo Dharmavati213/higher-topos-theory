@@ -743,6 +743,7 @@ public import HigherToposTheory.Chapter5.KappaContinuity
 public import HigherToposTheory.Chapter5.UndercategoryFilteredColimits
 public import HigherToposTheory.Chapter5.KappaCofinalUndercategories
 public import HigherToposTheory.Chapter5.FilteredRestriction
+public import HigherToposTheory.Chapter5.KappaCofinalImpliesCofinal
 public import HigherToposTheory.Chapter5.RightExactUniverse
 public import HigherToposTheory.Chapter5.SmallLimitsOpposite
 public import HigherToposTheory.Chapter3.MarkedCartesianMaps
