@@ -733,6 +733,7 @@ public import HigherToposTheory.Chapter3.CartesianStrongInverse
 public import HigherToposTheory.Chapter3.CartesianStrongLeftInverse
 public import HigherToposTheory.Chapter3.CartesianEquivalenceCharacterization
 public import HigherToposTheory.Chapter3.CartesianFibrationEquivalenceCriteria
+public import HigherToposTheory.Chapter3.ContravariantHomotopyPullback
 public import HigherToposTheory.Chapter3.MarkedFinalFiberExtension
 public import HigherToposTheory.Chapter3.MarkedAnodyneOvercategories
 public import HigherToposTheory.Chapter3.CartesianExponentials
