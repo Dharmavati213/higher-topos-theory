@@ -74,8 +74,8 @@ effectiveness hypothesis. Pulling `U• → V → X` back along `p` gives `V ×_
 - `CechTruncation.isTruncatedObject_apex_of_isCechNerveOf` assembles these for the printed data.
 
 `Chapter6/CechDecalage` builds the transformation `T` from the shifted Čech nerve, whose source
-is a colimit diagram by HTT Lemma 6.1.3.16. What remains open is that `T` is Cartesian, that is,
-that each square `U_{n+1} → U_n` over `U₀ → X` is a pullback (the hypothesis `hsq` there).
+is a colimit diagram by HTT Lemma 6.1.3.16. `Chapter6/CechShiftedSquares` proves that `T` is
+Cartesian, that is, that each square `U_{n+1} → U_n` over `U₀ → X` is a pullback.
 
 The proof of `isEquivalenceEdge_apexEdge_of_isColimitDiagram` follows step 2 of
 `isIso_apex_of_isColimitDiagram`. Private declarations reached through `import all`:
@@ -669,9 +669,9 @@ monomorphism.
 
 For a Čech nerve, `T` is the comparison of the shifted nerve `U•₊₁ → U₀` with `W`
 (`AugmentedSimplicialObjectIn.decalageTransformation` in `Chapter6/CechDecalage`). Its source is
-split, hence a colimit diagram by HTT Lemma 6.1.3.16; that it is Cartesian is the hypothesis
-`hsq` of `CechTruncation.isTruncatedObject_apex_of_isCechNerveOf_of_forall`. No effectiveness
-hypothesis is used. -/
+split, hence a colimit diagram by HTT Lemma 6.1.3.16; it is Cartesian by
+`AugmentedSimplicialObjectIn.isCartesianTransformation_decalageTransformation_of_isCechNerve`
+(`Chapter6/CechShiftedSquares`). No effectiveness hypothesis is used. -/
 theorem isTruncatedObject_apex_of_isCechNerveOf [C.Quasicategory]
     (hU : HasUniversalColimitsOfShape (simplexCategoryNerve.{u}).op C)
     (hColim : ∀ d : (simplexCategoryNerve.{u}).op ⟶ C, ∃ c, IsInfinityColimit d c)
