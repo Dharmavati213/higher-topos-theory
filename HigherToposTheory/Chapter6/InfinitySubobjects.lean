@@ -1,7 +1,7 @@
 module
 
 public import HigherToposTheory.Chapter6.CechShiftedSquares
-public import LeanFormalizations.Quasicategories.ArrowHomotopyComparison
+import LeanFormalizations.Quasicategories.ArrowHomotopyComparison
 import LeanFormalizations.Quasicategories.ArrowHomotopyFull
 import LeanFormalizations.Quasicategories.CylinderMappingComponents
 import LeanFormalizations.Quasicategories.HomotopyCategoryEdges
@@ -20,21 +20,24 @@ import HigherToposTheory.Chapter4.InfinityColimitComparison
 PDF pp. 606–608, printed pp. 588–590): the poset `Sub(x)` defined before Remark 6.2.3.9, the
 map `f^*` on subobjects, Proposition 6.2.3.10 and Corollary 6.2.3.12.
 
-- `InfinityMonoOver x`: a monomorphism `m : a → x` of a quasicategory `C` (HTT Example 5.5.6.13).
-  It is preordered by factorization, `m ≤ m'` when `m` factors through `m'` in the homotopy
-  category of `C`. By `exists_comp_eq_of_edge_overcategoryVertex`, a map from `m` to `m'` in
-  `C_{/x}` gives such a factorization.
+- `InfinityMonoOver x`: a monomorphism `m : a → x` of a quasicategory `C` (HTT Example 5.5.6.13;
+  `isMonomorphism_of_isIso` for equivalences). It is preordered by factorization, `m ≤ m'` when
+  `m` factors through `m'` in the homotopy category of `C`. This is exactly the existence of a map
+  from `m` to `m'` in `C_{/x}` (`InfinityMonoOver.le_iff_nonempty_edge`, from
+  `exists_comp_eq_of_edge_overcategoryVertex` and `nonempty_edge_overcategoryVertex_of_comp_eq`).
 - `InfinitySubobject x`: the antisymmetrization of this preorder, the poset `Sub(x)`. Two
-  monomorphisms give the same subobject when each factors through the other. HTT obtains `Sub(x)`
-  from the ∞-category of `(-1)`-truncated objects of `C_{/x}`, whose mapping spaces are empty or
-  contractible, so its equivalence classes are those of mutual factorization; the comparison with
-  equivalence in `C_{/x}` is not formalized here. HTT assumes presentability so that `Sub(x)` is a
-  small set; here `InfinitySubobject x` is a type in the universe of `C`, with no hypothesis.
+  monomorphisms give the same subobject when each maps to the other in `C_{/x}`. HTT obtains
+  `Sub(x)` from the ∞-category of `(-1)`-truncated objects of `C_{/x}`, whose mapping spaces are
+  empty or contractible, so two such objects mapping to each other are equivalent; that last step
+  is not formalized here. HTT uses presentability so that `Sub(x)` is a small set and so that
+  pullbacks exist; here `InfinitySubobject x` is a type in the universe of `C`, with no hypothesis,
+  and pullbacks are a hypothesis of `f^*`.
 - `InfinitySubobject.pullback hp f : Sub(d) →o Sub(c)` for `f : c → d`, when `C` admits pullbacks
   (`hp : IsCartesianFibration (arrowEndpoint C 1)`). It sends `m` to a chosen base change
   `InfinityMonoOver.pullback hp f m`, a monomorphism by HTT Remark 5.5.6.12
   (`IsLimitDiagram.isTruncatedMorphism_of_pullback`). Its universal property in the homotopy
-  category is `InfinityMonoOver.exists_comp_pullback_iff`; functoriality for a triangle
+  category is `InfinityMonoOver.exists_comp_pullback_iff`, and every pullback square represents
+  `f^* [m]` (`InfinitySubobject.pullback_mk_eq_mk_of_isCartesianEdge`). Functoriality for a triangle
   `h ≃ g ∘ f` is `InfinitySubobject.pullback_comp`, and `f^* ⊤ = ⊤` is
   `InfinitySubobject.pullback_top`.
 - `InfinityMonoOver.isIso_of_id_le`: a monomorphism with a section is an equivalence.
@@ -42,14 +45,16 @@ map `f^*` on subobjects, Proposition 6.2.3.10 and Corollary 6.2.3.12.
   directions `isEffectiveEpimorphism_of_injective_pullback` and
   `InfinitySubobject.injective_pullback`. The forward direction holds in the stronger form that
   `f^*` reflects the order (`InfinitySubobject.pullback_le_pullback_iff`).
-- **HTT Corollary 6.2.3.12**: `isEffectiveEpimorphism_of_comp` (1) and
-  `isEffectiveEpimorphism_of_comp_right` (2).
+- **HTT Corollary 6.2.3.12**: `isEffectiveEpimorphism_comp` (1) and
+  `isEffectiveEpimorphism_of_comp` (2).
 
 **Hypotheses in place of "semitopos".** The statements assume that `C` is a quasicategory with
 universal `N(Δ)ᵒᵖ`-indexed colimits (`HasUniversalColimitsOfShape`, which includes pullbacks) and
 all `N(Δ)ᵒᵖ`-indexed colimits. The backward direction of 6.2.3.10 also assumes that `f` has a
-Čech nerve, as in `isEffectiveEpimorphism_iff_forall`; in a presentable ∞-category Čech nerves
-exist, but that implication is not formalized. Effectiveness of groupoids is not used.
+Čech nerve, as in `isEffectiveEpimorphism_iff_forall`. Čech nerves are built from iterated
+fiber products, so this hypothesis is to be discharged from the pullbacks that `hU.1` already
+supplies (debt #3087 item 9); that construction is not formalized yet. Effectiveness of groupoids
+is not used.
 
 **Route.** The backward direction of 6.2.3.10 follows the printed proof: the realized Čech
 groupoid `p₀ : V → d` is a monomorphism through which `f` factors (HTT Proposition 6.2.3.4,
@@ -66,7 +71,8 @@ equivalence and `m ≤ m'`. Base change of effective epimorphisms (HTT Remark 6.
 needed.
 
 The lifting property of a pullback square in the homotopy category
-(`exists_lift_of_isCartesianEdge`) uses the shared comparison
+(`exists_lift_of_isCartesianEdge`, for any edge of `Fun(Δ¹, C)` that is Cartesian for target
+evaluation) uses the shared comparison
 `ArrowHomotopyComparison.comparison` and its fullness (`exists_edge_of_comparison_hom`). The
 proof that the outer cone is a colimit diagram builds the edge of the undercategory between the
 two cones as in
@@ -97,6 +103,11 @@ noncomputable section
 
 /-! ### Monomorphisms into an object and the subobject poset -/
 
+/-- An equivalence is a monomorphism: it is `(-2)`-truncated (HTT Example 5.5.6.13). -/
+theorem isMonomorphism_of_isIso {C : SSet.{u}} [C.Quasicategory] {c d : C _⦋0⦌}
+    (f : SSet.Edge c d) (hf : IsIso (homMk f)) : IsMonomorphism f :=
+  ((isTruncatedMorphism_neg_two_iff_isIso f).2 hf).mono (by norm_num)
+
 /-- A monomorphism `hom : source → x` of an ∞-category `C`, the representative of a subobject of
 `x`. -/
 structure InfinityMonoOver {C : SSet.{u}} [C.Quasicategory] (x : C _⦋0⦌) where
@@ -112,7 +123,7 @@ namespace InfinityMonoOver
 variable {C : SSet.{u}} [C.Quasicategory] {x : C _⦋0⦌}
 
 /-- `m ≤ m'` when `m` factors through `m'` in the homotopy category of `C`, that is, when there
-is a map from `m` to `m'` in the ∞-category `C_{/x}`. -/
+is a map from `m` to `m'` in the ∞-category `C_{/x}` (`InfinityMonoOver.le_iff_nonempty_edge`). -/
 instance : Preorder (InfinityMonoOver x) where
   le m m' := ∃ h : HomotopyCategory.mk m.source ⟶ HomotopyCategory.mk m'.source,
     h ≫ homMk m'.hom = homMk m.hom
@@ -123,11 +134,6 @@ theorem le_def {m m' : InfinityMonoOver x} :
     m ≤ m' ↔ ∃ h : HomotopyCategory.mk m.source ⟶ HomotopyCategory.mk m'.source,
       h ≫ homMk m'.hom = homMk m.hom :=
   Iff.rfl
-
-/-- An equivalence is a monomorphism. -/
-theorem isMonomorphism_of_isIso {c d : C _⦋0⦌} (f : SSet.Edge c d) (hf : IsIso (homMk f)) :
-    IsMonomorphism f :=
-  ((isTruncatedMorphism_neg_two_iff_isIso f).2 hf).mono (by norm_num)
 
 /-- The identity of `x`, the largest monomorphism into `x`. -/
 protected def id (x : C _⦋0⦌) : InfinityMonoOver x where
@@ -208,12 +214,8 @@ private theorem arr_square {C : SSet.{u}} {v w : ((ihom (Δ[1] : SSet.{u})).obj 
   simp only [SSet.mapHomotopyCategory_map_homMk] at h
   exact h
 
-/-- **Factorizations lift along pullback squares, in the homotopy category.** Let `F : s → t` be
-an edge of `Fun(Δ¹, C)` that is Cartesian for target evaluation, that is, a pullback square, lying
-over `g : y → x`. A map `ψ` from `z` to the source of `t` and a map `φ : z → y` with
-`ψ ≫ t = φ ≫ g` in the homotopy category give a map `χ` from `z` to the source of `s` with
-`χ ≫ s = φ`. -/
-private theorem exists_lift_of_isCartesianEdge {C : SSet.{u}} [C.Quasicategory]
+/-- `exists_lift_of_isCartesianEdge`, stated with `evaluatedEdge`. -/
+private theorem exists_lift_of_isCartesianEdge_aux {C : SSet.{u}} [C.Quasicategory]
     {s t : ((ihom (Δ[1] : SSet.{u})).obj C) _⦋0⦌} (F : SSet.Edge s t)
     (hF : IsCartesianEdge (arrowEndpoint C 1) (SSet.yonedaEquiv.symm F.edge))
     {z : C _⦋0⦌} (φ : HomotopyCategory.mk z ⟶ HomotopyCategory.mk ((arrowEndpoint C 1).app _ s))
@@ -412,6 +414,22 @@ private theorem pullbackSourceEdge_edge {C : SSet.{u}}
     (pullbackSourceEdge hF).edge = SSet.yonedaEquiv (F ≫ arrowEndpoint C 0) :=
   rfl
 
+/-- **Factorizations lift along pullback squares, in the homotopy category.** Let `F : s → t` be
+an edge of `Fun(Δ¹, C)` that is Cartesian for target evaluation, that is, a pullback square, and
+let `g` be its image under target evaluation. A map `ψ` from `z` to the source of the arrow `t`
+and a map `φ` from `z` to the target of `s` with `ψ ≫ t = φ ≫ g` in the homotopy category give a
+map `χ` from `z` to the source of `s` with `χ ≫ s = φ`. -/
+theorem exists_lift_of_isCartesianEdge {C : SSet.{u}} [C.Quasicategory]
+    {s t : ((ihom (Δ[1] : SSet.{u})).obj C) _⦋0⦌} (F : SSet.Edge s t)
+    (hF : IsCartesianEdge (arrowEndpoint C 1) (SSet.yonedaEquiv.symm F.edge))
+    {z : C _⦋0⦌} (φ : HomotopyCategory.mk z ⟶ HomotopyCategory.mk ((arrowEndpoint C 1).app _ s))
+    (ψ : HomotopyCategory.mk z ⟶ HomotopyCategory.mk ((arrowEndpoint C 0).app _ t))
+    (h : ψ ≫ homMk (arrowVertexEdge t) = φ ≫ homMk (F.map (arrowEndpoint C 1))) :
+    ∃ χ : HomotopyCategory.mk z ⟶ HomotopyCategory.mk ((arrowEndpoint C 0).app _ s),
+      χ ≫ homMk (arrowVertexEdge s) = φ := by
+  rw [arrowVertexEdge_eq_evaluatedEdge] at h ⊢
+  exact exists_lift_of_isCartesianEdge_aux F hF φ ψ h
+
 /-- The square of a pullback square commutes in the homotopy category. -/
 private theorem pullback_square {C : SSet.{u}} [C.Quasicategory]
     {F : (Δ[1] : SSet.{u}) ⟶ (ihom (Δ[1] : SSet.{u})).obj C} {a c d : C _⦋0⦌}
@@ -448,13 +466,11 @@ private theorem exists_lift_of_isPullbackSquare {C : SSet.{u}} [C.Quasicategory]
         HomotopyCategory.mk ((arrowEndpoint C 0).app _ (pullbackVertex F)),
       χ ≫ homMk (pullbackEdge hF) = φ := by
   let EF := SSet.Edge.mk' (SSet.yonedaEquiv F)
-  have ht : (evaluatedEdge ((((ihom (Δ[1] : SSet.{u})).obj C)).δ 0 (SSet.yonedaEquiv F))).edge =
-      m.edge := by
-    rw [evaluatedEdge_edge, ← stdSimplex.yonedaEquiv_δ_comp, hF.2.2, Equiv.apply_symm_apply]
+  have ht := evaluatedEdge_target_edge hF
   have hb : (EF.map (arrowEndpoint C 1)).edge = f.edge := by
     rw [SSet.Edge.map_edge, SSet.Edge.mk'_edge, ← SSet.yonedaEquiv_comp, hF.2.1,
       Equiv.apply_symm_apply]
-  obtain ⟨χ, hχ⟩ := exists_lift_of_isCartesianEdge EF
+  obtain ⟨χ, hχ⟩ := exists_lift_of_isCartesianEdge_aux EF
     (by rw [SSet.Edge.mk'_edge, Equiv.symm_apply_apply]; exact hF.1)
     (φ ≫ eqToHom (congrArg HomotopyCategory.mk (src_eq_of_edge_eq hb).symm))
     (ψ ≫ eqToHom (congrArg HomotopyCategory.mk (src_eq_of_edge_eq ht).symm)) (by
@@ -588,6 +604,36 @@ theorem pullback_top (hp : IsCartesianFibration (arrowEndpoint C 1)) {c d : C _�
   refine le_antisymm le_top (mk_le_mk.2 (InfinityMonoOver.id_le_pullback hp f ⟨homMk f, ?_⟩))
   simp [InfinityMonoOver.id]
 
+/-- **Every pullback square represents `f^* [m]`.** Let `F` be an edge of `Fun(Δ¹, C)` over
+`f : c → d`, Cartesian for target evaluation, whose target arrow is `m`. If the source arrow of
+`F` is the monomorphism `n`, then `f^* [m] = [n]`: the subobject does not depend on the chosen
+pullback square. -/
+theorem pullback_mk_eq_mk_of_isCartesianEdge (hp : IsCartesianFibration (arrowEndpoint C 1))
+    {c d : C _⦋0⦌} (f : SSet.Edge c d) (m : InfinityMonoOver d) (n : InfinityMonoOver c)
+    {F : (Δ[1] : SSet.{u}) ⟶ (ihom (Δ[1] : SSet.{u})).obj C}
+    (hF : IsCartesianEdge (arrowEndpoint C 1) F)
+    (hFf : F ≫ arrowEndpoint C 1 = SSet.yonedaEquiv.symm f.edge)
+    (hFm : arrowVertexEquiv C (SSet.yonedaEquiv (stdSimplex.δ 0 ≫ F)) =
+      SSet.yonedaEquiv.symm m.hom.edge)
+    (hFn : arrowVertexEquiv C (SSet.yonedaEquiv (stdSimplex.δ 1 ≫ F)) =
+      SSet.yonedaEquiv.symm n.hom.edge) :
+    InfinitySubobject.pullback hp f (mk m) = mk n := by
+  have hsq : IsMonoPullbackSquare F f m.hom := ⟨hF, hFf, hFm⟩
+  have hedge : (pullbackEdge hsq).edge = n.hom.edge := by
+    rw [pullbackEdge_edge, hFn, Equiv.apply_symm_apply]
+  have hpe := homMk_eq_of_edge_eq hedge
+  rw [pullback_mk]
+  refine mk_eq_mk.2 ⟨?_, (InfinityMonoOver.le_pullback_iff hp f m n).2
+    ⟨eqToHom (congrArg HomotopyCategory.mk (src_eq_of_edge_eq hedge)).symm ≫
+      homMk (pullbackSourceEdge hsq), ?_⟩⟩
+  · obtain ⟨k, hk⟩ := InfinityMonoOver.exists_pullback_comp hp f m
+    obtain ⟨χ, hχ⟩ := exists_lift_of_isPullbackSquare hsq _ k hk
+    refine ⟨χ ≫ eqToHom (congrArg HomotopyCategory.mk (src_eq_of_edge_eq hedge)), ?_⟩
+    rw [← hχ, hpe]
+    simp
+  · rw [Category.assoc, pullback_square hsq, hpe]
+    simp
+
 end InfinitySubobject
 
 /-! ### Monomorphisms with a section, and maps in `C_{/x}` -/
@@ -695,6 +741,69 @@ theorem exists_comp_eq_of_edge_overcategoryVertex {C : SSet.{u}} {x a b : C _⦋
       exact (congrArg (C.δ 1) h₀).trans n.src_eq)
   exact ⟨homMk he, SSet.HomotopyCategory.homMk_comp_homMk
     (SSet.Edge.CompStruct.mk (SSet.yonedaEquiv σ) rfl h₀ h₁)⟩
+
+private theorem stdSimplex_map_inr'_one_zero :
+    stdSimplex.map (AugmentedSimplexCategory.inr' ⦋1⦌ ⦋0⦌) =
+      (stdSimplex.δ (0 : Fin 2) ≫ stdSimplex.δ (0 : Fin 3) : (Δ[0] : SSet.{u}) ⟶ Δ[2]) := by
+  rw [CosimplicialObject.δ, CosimplicialObject.δ, ← Functor.map_comp]
+  congr 1
+  ext j : 3
+  fin_cases j
+  rfl
+
+/-- **Factorizations are maps in `C_{/x}`.** Conversely to
+`exists_comp_eq_of_edge_overcategoryVertex`, a factorization `h ≫ n = m` in the homotopy category
+of a quasicategory is realized by a 2-simplex of `C` with faces `h`, `n` and `m`, which is an edge
+from `m` to `n` in `C_{/x}`. This lemma comes from the semantic review of hub #3138. -/
+theorem nonempty_edge_overcategoryVertex_of_comp_eq {C : SSet.{u}} [C.Quasicategory]
+    {x a b : C _⦋0⦌} {m : SSet.Edge a x} {n : SSet.Edge b x}
+    (h : HomotopyCategory.mk a ⟶ HomotopyCategory.mk b) (hh : h ≫ homMk n = homMk m) :
+    Nonempty (SSet.Edge (overcategoryVertex m) (overcategoryVertex n)) := by
+  obtain ⟨e, rfl⟩ := exists_edge_of_homotopyCategory_hom h
+  obtain ⟨cs⟩ := compStruct_of_homMk_comp_eq hh
+  let σ : (Δ[2] : SSet.{u}) ⟶ C := SSet.yonedaEquiv.symm cs.simplex
+  have hσ0 : stdSimplex.δ 0 ≫ σ = SSet.yonedaEquiv.symm n.edge := by
+    apply SSet.yonedaEquiv.injective
+    rw [stdSimplex.yonedaEquiv_δ_comp, Equiv.apply_symm_apply, Equiv.apply_symm_apply, cs.d₀]
+    rfl
+  have hσ1 : stdSimplex.δ 1 ≫ σ = SSet.yonedaEquiv.symm m.edge := by
+    apply SSet.yonedaEquiv.injective
+    rw [stdSimplex.yonedaEquiv_δ_comp, Equiv.apply_symm_apply, Equiv.apply_symm_apply, cs.d₁]
+    rfl
+  let J : simplicialJoin (Δ[1] : SSet.{u}) (Δ[0] : SSet.{u}) ⟶ C :=
+    (simplicialJoinStdIso 1 0).hom ≫ σ
+  have hJ : simplicialJoinInr (Δ[1] : SSet.{u}) Δ[0] ≫ J = SSet.const x := by
+    dsimp only [J]
+    rw [← Category.assoc, simplicialJoinStdIso_inr, stdSimplex_map_inr'_one_zero, Category.assoc,
+      hσ0]
+    apply SSet.yonedaEquiv.injective
+    rw [stdSimplex.yonedaEquiv_δ_comp, Equiv.apply_symm_apply, SSet.yonedaEquiv_const, n.tgt_eq]
+  let θ := (simplicialOvercategoryHomEquiv (SSet.const x : (Δ[0] : SSet.{u}) ⟶ C) Δ[1]).symm
+    ⟨J, hJ⟩
+  have hend (i : Fin 2) {c : C _⦋0⦌} (k : SSet.Edge c x)
+      (hk : stdSimplex.δ i.castSucc ≫ σ = SSet.yonedaEquiv.symm k.edge) :
+      (simplicialOvercategory (SSet.const x : (Δ[0] : SSet.{u}) ⟶ C)).δ i (SSet.yonedaEquiv θ) =
+        overcategoryVertex k := by
+    apply (simplicialOvercategoryVertexEquiv (SSet.const x : (Δ[0] : SSet.{u}) ⟶ C)).injective
+    apply Subtype.ext
+    rw [simplicialOvercategoryVertexEquiv_overcategoryVertex,
+      simplicialOvercategoryVertexEquiv_apply_val, ← stdSimplex.yonedaEquiv_δ_comp,
+      Equiv.symm_apply_apply, simplicialOvercategoryHomEquiv_naturality, Equiv.apply_symm_apply]
+    dsimp only [J]
+    have key : simplicialJoinBifunctor.map (stdSimplex.δ i ×ₘ 𝟙 (Δ[0] : SSet.{u})) ≫
+        (simplicialJoinStdIso 1 0).hom =
+          (simplicialJoinStdIso 0 0).hom ≫ stdSimplex.δ i.castSucc := by
+      rw [← Iso.inv_comp_eq, ← Category.assoc, ← δ_comp_simplicialJoinStdIso_one_zero_inv i,
+        Category.assoc, Iso.inv_hom_id, Category.comp_id]
+    rw [← hk, ← Category.assoc, key, Category.assoc]
+  exact ⟨SSet.Edge.mk (SSet.yonedaEquiv θ) (hend 1 m hσ1) (hend 0 n hσ0)⟩
+
+/-- `m ≤ m'` exactly when there is a map from `m` to `m'` in `C_{/x}`. -/
+theorem InfinityMonoOver.le_iff_nonempty_edge {C : SSet.{u}} [C.Quasicategory] {x : C _⦋0⦌}
+    {m m' : InfinityMonoOver x} :
+    m ≤ m' ↔ Nonempty (SSet.Edge (overcategoryVertex m.hom) (overcategoryVertex m'.hom)) :=
+  ⟨fun ⟨h, hh⟩ ↦ nonempty_edge_overcategoryVertex_of_comp_eq h hh,
+    fun ⟨e⟩ ↦ exists_comp_eq_of_edge_overcategoryVertex e⟩
 
 /-! ### Moving a colimit cone along an equivalence -/
 
@@ -981,7 +1090,7 @@ theorem isEffectiveEpimorphism_iff_injective_pullback {C : SSet.{u}} [C.Quasicat
 /-- **HTT Corollary 6.2.3.12 (1).** In the setting of HTT Proposition 6.2.3.10, let `h ≃ g ∘ f`.
 If `f` and `g` are effective epimorphisms and `h` has a Čech nerve, then `h` is an effective
 epimorphism. -/
-theorem isEffectiveEpimorphism_of_comp {C : SSet.{u}} [C.Quasicategory]
+theorem isEffectiveEpimorphism_comp {C : SSet.{u}} [C.Quasicategory]
     (hU : HasUniversalColimitsOfShape (simplexCategoryNerve.{u}).op C)
     (hColim : ∀ d : (simplexCategoryNerve.{u}).op ⟶ C, ∃ c, IsInfinityColimit d c)
     {x y z : C _⦋0⦌} {f : SSet.Edge x y} {g : SSet.Edge y z} {h : SSet.Edge x z}
@@ -997,7 +1106,7 @@ theorem isEffectiveEpimorphism_of_comp {C : SSet.{u}} [C.Quasicategory]
 /-- **HTT Corollary 6.2.3.12 (2).** In the setting of HTT Proposition 6.2.3.10, let `h ≃ g ∘ f`.
 If `h` is an effective epimorphism and `g` has a Čech nerve, then `g` is an effective
 epimorphism. -/
-theorem isEffectiveEpimorphism_of_comp_right {C : SSet.{u}} [C.Quasicategory]
+theorem isEffectiveEpimorphism_of_comp {C : SSet.{u}} [C.Quasicategory]
     (hU : HasUniversalColimitsOfShape (simplexCategoryNerve.{u}).op C)
     (hColim : ∀ d : (simplexCategoryNerve.{u}).op ⟶ C, ∃ c, IsInfinityColimit d c)
     {x y z : C _⦋0⦌} {f : SSet.Edge x y} {g : SSet.Edge y z} {h : SSet.Edge x z}

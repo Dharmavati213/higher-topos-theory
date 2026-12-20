@@ -1,6 +1,5 @@
 module
 
-import Examples.UniversalColimits
 import all Examples.ColimitTransformations
 import HigherToposTheory.Chapter6.InfinitySubobjects
 
@@ -10,8 +9,9 @@ import HigherToposTheory.Chapter6.InfinitySubobjects
 - In any quasicategory with pullbacks, pulling back along `f` keeps the largest subobject, and
   pulling back along a composite agrees with the composite of pullbacks.
 - The terminal quasicategory `Δ[0]` has pullbacks, universal colimits and colimits of every shape
-  (the private helpers of `Examples/ColimitTransformations` and `Examples/UniversalColimits`,
-  reached through `import all`), and its identity edge has the constant Čech nerve. So all
+  (the private helpers `hasUniversalColimitsOfShape_point` and `exists_isInfinityColimit_point` of
+  `Examples/ColimitTransformations`, reached through `import all`), and its identity edge has the
+  constant Čech nerve. So all
   hypotheses of Proposition 6.2.3.10 and Corollary 6.2.3.12 are met there: both directions of the
   criterion and both parts of the corollary apply to the identity. -/
 
@@ -57,10 +57,10 @@ example : IsEffectiveEpimorphism (SSet.Edge.id pt) := by
       SSet.HomotopyCategory.homMk (SSet.Edge.id pt) =
         SSet.HomotopyCategory.homMk (SSet.Edge.id pt) := by
     rw [SSet.HomotopyCategory.homMk_id, Category.comp_id]
-  have h₁ := isEffectiveEpimorphism_of_comp (hasUniversalColimitsOfShape_point _)
+  have h₁ := isEffectiveEpimorphism_comp (hasUniversalColimitsOfShape_point _)
     exists_isInfinityColimit_point hfgh (isEffectiveEpimorphism_id pt)
     (isEffectiveEpimorphism_id pt) ⟨_, isCechNerveOf_const pt⟩
-  exact isEffectiveEpimorphism_of_comp_right (hasUniversalColimitsOfShape_point _)
+  exact isEffectiveEpimorphism_of_comp (hasUniversalColimitsOfShape_point _)
     exists_isInfinityColimit_point hfgh h₁ ⟨_, isCechNerveOf_const pt⟩
 
 end
