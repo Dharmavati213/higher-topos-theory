@@ -885,6 +885,7 @@ public import HigherToposTheory.Chapter5.EnrichedFilteredness
 public import HigherToposTheory.Chapter5.FilteredStageUnion
 public import HigherToposTheory.Chapter5.FilteredSimplicialSetCharacterization
 public import HigherToposTheory.Chapter5.WeaklyContractibleJoinGluing
+public import HigherToposTheory.Chapter5.IteratedJoinBoundary
 public import HigherToposTheory.Chapter5.ConeCylinderComparison
 public import HigherToposTheory.Chapter5.NonsingularRealizationComparison
 public import HigherToposTheory.Chapter4.InfinityColimitComparison
