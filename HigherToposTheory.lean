@@ -467,6 +467,7 @@ public import HigherToposTheory.Chapter4.FullInclusionKanExtension
 public import HigherToposTheory.Chapter4.RelativeColimitConeKan
 public import HigherToposTheory.Chapter4.OppositeRelativeKanExtensions
 public import HigherToposTheory.Chapter4.PointwiseKanExtensionColimits
+public import HigherToposTheory.Chapter4.PointwiseKanExtensionTransitivity
 public import HigherToposTheory.Chapter4.StrongRetractionColimit
 public import HigherToposTheory.Chapter4.PointwiseKanExtensionBoundary
 public import HigherToposTheory.Chapter4.PointwiseKanExtensionBoundaryFat
