@@ -392,6 +392,7 @@ public import HigherToposTheory.Chapter1.CellTreeOrderThinning
 public import HigherToposTheory.Chapter1.LowerStageDiagramAssembly
 public import HigherToposTheory.Chapter1.LowerStageOrderRefinement
 public import HigherToposTheory.Chapter1.KappaGoodCellTreeRefinement
+public import HigherToposTheory.Chapter1.CellTreePairDescent
 public import HigherToposTheory.Chapter3.MarkedLimits
 public import HigherToposTheory.Chapter3.MarkedCartesianBaseChange
 public import HigherToposTheory.Chapter3.MarkedCofibrations
