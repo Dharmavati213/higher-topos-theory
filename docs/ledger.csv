@@ -1320,7 +1320,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 7.1.3.9,Corollary,7.1.3,715,697,proved,HigherToposTheory.diagramWeakEquivalence_coveringNerveToSieve | HigherToposTheory.coveringNerveToSieve_unique,"For any sieve 𝒮 ⊆ B equipped with a linear ordering, the unique map N_𝒮 ⟶ χ_𝒮 is a pointwise weak equivalence."
 7.1.3.10,Notation,7.1.3,715,697,proved,HigherToposTheory.coveringNerveEval | HigherToposTheory.coveringNerveEval_map,"Defines F(U) = Map_A(N_U, F) as a simplicial set with contravariant functoriality in (U, ≤, s)."
 7.1.3.11,Remark,7.1.3,715,697,proved,HigherToposTheory.coveringNerveEval_punit_iso,"Canonical isomorphism F({U₀}) ≅ F(U₀) for a singleton cover."
-7.1.3.12,Corollary,7.1.3,715,697,planned,,
+7.1.3.12,Corollary,7.1.3,715,697,proved,HigherToposTheory.isSimplicialPresheafSheaf_iff_coveringNerveRestriction,Projectively cofibrant sieve replacements give the literal restriction from the printed singleton value to the evaluation on the generating nerve.
 7.1.3.13,Lemma,7.1.3,715,697,planned,,
 7.1.3.14,Proposition,7.1.3,715,697,planned,,
 7.1.3.15,Remark,7.1.3,715,697,planned,,
