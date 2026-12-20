@@ -1451,7 +1451,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 7.3.1.17,Remark,7.3.1,773,755,planned,,
 7.3.1.18,Corollary,7.3.1,774,756,planned,,
 7.3.1.19,Remark,7.3.1,774,756,planned,,
-7.3.2.1,Lemma,7.3.2,776,758,planned,,
+7.3.2.1,Lemma,7.3.2,776,758,proved,HigherToposTheory.isTruncatedObject_neg_one_of_isInitial | HigherToposTheory.HasUniversalSmallColimits.isTruncatedObject_neg_one_of_isInitial,The actual mapping spaces into the initial vertex are contractible or empty. Universality of empty colimits suffices and the cone-cylinder formulation also applies.
 7.3.2.2,Lemma,7.3.2,776,758,planned,,
 7.3.2.3,Proposition,7.3.2,776,758,planned,,
 7.3.2.4,Lemma,7.3.2,777,759,planned,,
