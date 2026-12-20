@@ -1058,7 +1058,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 6.1.4.5,Lemma,6.1.4,576,558,planned,,
 6.1.4.6,Lemma,6.1.4,576,558,planned,,
 6.1.4.7,Lemma,6.1.4,577,559,planned,,
-6.1.4.8,Lemma,6.1.4,577,559,planned,,
+6.1.4.8,Lemma,6.1.4,577,559,proved,HigherToposTheory.AugmentedParallelPair.isIso_augmentationUnit_of_isLeftKan,Restriction of the supplied left Kan unit is an equivalence between the original augmentation arrows. The result holds for any target quasicategory with the supplied extension.
 6.1.5.1,Lemma,6.1.5,579,561,planned,,
 6.1.5.2,Proposition,6.1.5,580,562,planned,,
 6.1.5.3,Proposition,6.1.5,583,565,planned,,
