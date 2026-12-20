@@ -44,6 +44,7 @@ public import HigherToposTheory.Chapter1.FreeEndomorphismPresentation
 public import HigherToposTheory.Chapter1.Quasicategories
 public import HigherToposTheory.Chapter1.FunctorSimplicialSets
 public import HigherToposTheory.Chapter5.ColimitDiagramRestriction
+public import HigherToposTheory.Chapter5.CartesianSectionColimits
 public import HigherToposTheory.Chapter1.SimplicialJoin
 public import HigherToposTheory.Chapter1.AugmentedOrdinalCuts
 public import HigherToposTheory.Chapter1.SimplicialJoinDegreewise
