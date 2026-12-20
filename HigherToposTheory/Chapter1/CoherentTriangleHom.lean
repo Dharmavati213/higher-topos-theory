@@ -25,6 +25,27 @@ open SimplicialThickening
 
 variable {J K : Type u} [LinearOrder J] [LinearOrder K]
 
+/-- For the native ordinal thickening, the union of the two chosen endpoint paths equals
+the direct endpoint path exactly when the middle object is an endpoint (HTT Remark 1.1.5.2). -/
+theorem thickeningEndpointPath_comp_eq_iff {x y z : SimplicialThickening J}
+    (hxy : x.as ≤ y.as) (hyz : y.as ≤ z.as) :
+    let first : x ⟶ y := thickeningEndpointPath x.as y.as hxy
+    let second : y ⟶ z := thickeningEndpointPath y.as z.as hyz
+    let direct : x ⟶ z := thickeningEndpointPath x.as z.as (hxy.trans hyz)
+    first ≫ second = direct ↔ x.as = y.as ∨ y.as = z.as := by
+  intro first second direct
+  constructor
+  · intro h
+    have hm : y.as ∈ direct.I := by
+      rw [← h]
+      exact Or.inl first.right
+    exact (Set.mem_insert_iff.mp hm).imp Eq.symm Set.mem_singleton_iff.mp
+  · intro h
+    apply Path.ext
+    change ({x.as, y.as} : Set J) ∪ {y.as, z.as} = {x.as, z.as}
+    ext t
+    rcases h with h | h <;> simp [h]
+
 /-- The vertex of a thickening Hom given by a path. -/
 def thickeningVertexOfPath {x z : SimplicialThickening J} (p : x ⟶ z) :
     (Δ[0] : SSet.{u}) ⟶ nerve (x ⟶ z) :=
@@ -41,6 +62,22 @@ theorem thickeningVertexOfPath_comp {x y z : SimplicialThickening J}
   change _ = SSet.yonedaEquiv (thickeningVertexOfPath (p ≫ q))
   rw [show thickeningVertexOfPath (p ≫ q) = SSet.yonedaEquiv.symm (ComposableArrows.mk₀ (p ≫ q)) from rfl, Equiv.apply_symm_apply]
   exact ComposableArrows.ext₀ rfl
+
+/-- In the actual enriched Hom of the thickening, composing the two endpoint vertices gives
+the direct endpoint vertex exactly in the two degenerate cases (HTT Remark 1.1.5.2). -/
+theorem thickeningEndpointVertices_comp_eq_iff {x y z : SimplicialThickening J}
+    (hxy : x.as ≤ y.as) (hyz : y.as ≤ z.as) :
+    lift (thickeningVertexOfPath (thickeningEndpointPath x.as y.as hxy : x ⟶ y))
+      (thickeningVertexOfPath (thickeningEndpointPath y.as z.as hyz : y ⟶ z)) ≫
+      eComp SSet.{u} x y z =
+      thickeningVertexOfPath (thickeningEndpointPath x.as z.as (hxy.trans hyz) : x ⟶ z) ↔
+        x.as = y.as ∨ y.as = z.as := by
+  have injective : Function.Injective (thickeningVertexOfPath (x := x) (z := z)) := by
+    intro p q h
+    exact congrArg (fun k : ComposableArrows (x ⟶ z) 0 ↦ k.obj 0)
+      (SSet.yonedaEquiv.symm.injective h)
+  rw [thickeningVertexOfPath_comp, injective.eq_iff]
+  exact thickeningEndpointPath_comp_eq_iff hxy hyz
 
 /-- The long-Hom edge given by the inclusion of the direct path into the composite path. -/
 def thickeningTriangleEdge {x y z : SimplicialThickening J} (hxy : x.as ≤ y.as) (hyz : y.as ≤ z.as) :

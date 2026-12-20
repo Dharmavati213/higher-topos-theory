@@ -47,15 +47,20 @@ private theorem universalPrism_one (A : KanCat.{u}) : SSet.ι₁ ≫ universalPr
   rw [universalPrism, ← Category.assoc, ι₁_braiding_eq_leftCylinderEndpoint,
     fixedSourceArrowsHomEquiv_target, Category.id_comp]
 
+private theorem universalPrism_family {B : SSet.{u + 1}} (A : KanCat.{u})
+    (d : B ⟶ fromSpace A) :
+    (d ▷ Δ[1]) ≫ universalPrism A =
+      (β_ B (Δ[1] : SSet.{u + 1})).hom ≫ (fixedSourceArrowsHomEquiv (spaces.ofKan A) d).val := by
+  have h := fixedSourceArrowsHomEquiv_naturality (spaces.ofKan A) d (𝟙 (fromSpace A))
+  rw [Category.comp_id] at h
+  change _ ≫ (β_ _ _).hom ≫ _ = _
+  rw [braiding_naturality_left_assoc, ← h]
+
 private theorem universalPrism_onFiber {B : SSet.{u + 1}} (A X : KanCat.{u})
     (b : B ⟶ cylinderMappingFiber (spaces.ofKan A) (spaces.ofKan X)) :
     ((b ≫ cylinderToFixedSource (spaces.ofKan A) (spaces.ofKan X)) ▷ Δ[1]) ≫ universalPrism A =
       cylinderFamilyPrism b := by
-  let d := b ≫ cylinderToFixedSource (spaces.ofKan A) (spaces.ofKan X)
-  have h := fixedSourceArrowsHomEquiv_naturality (spaces.ofKan A) d (𝟙 (fromSpace A))
-  rw [Category.comp_id] at h
-  change (d ▷ Δ[1]) ≫ (β_ _ _).hom ≫ _ = _
-  rw [braiding_naturality_left_assoc, ← h, cylinderToFixedSource_probe]
+  rw [universalPrism_family, cylinderToFixedSource_probe]
   rfl
 
 private abbrev evalParameter (A : KanCat.{u}) := lifted A ⊗ fromSpace A
@@ -80,11 +85,17 @@ private instance evaluationHasLift (A : KanCat.{u}) : (evaluationLift A).HasLift
   (leftAnodyneExtensions_initialCylinderEndpoint _ _
     (leftFibrations_fixedSourceArrowsTarget (spaces.ofKan pt))).sq_hasLift _
 
-private def fixedSourcePointEvaluation (A : KanCat.{u}) : evalParameter A ⟶ fromSpace pt :=
+/-- Transport the universal family of points along the fixed-source arrows out of `A`. -/
+def fixedSourcePointEvaluation (A : KanCat.{u}) :
+    (SSet.uliftFunctor.{u + 1, u}).obj A.obj ⊗ fixedSourceArrows (spaces.ofKan A) ⟶
+      fixedSourceArrows (spaces.ofKan onePointSpace.{u}) :=
   SSet.ι₁ ≫ (evaluationLift A).lift
 
-private theorem fixedSourcePointEvaluation_over (A : KanCat.{u}) :
-    fixedSourcePointEvaluation A ≫ target pt = snd (lifted A) (fromSpace A) ≫ target A := by
+/-- The evaluated point lies over the target of the original arrow. -/
+@[reassoc]
+theorem fixedSourcePointEvaluation_over (A : KanCat.{u}) :
+    fixedSourcePointEvaluation A ≫ fixedSourceArrowsTarget (spaces.ofKan onePointSpace.{u}) =
+      snd _ _ ≫ fixedSourceArrowsTarget (spaces.ofKan A) := by
   rw [fixedSourcePointEvaluation, Category.assoc, (evaluationLift A).fac_right, evaluationPrism,
     SSet.ι₁_comp_assoc, universalPrism_one]
 
@@ -98,6 +109,12 @@ def fixedSourceCotensorComparison (A : KanCat.{u}) :
     rw [uncurry_natural_right, uncurry_curry, fixedSourcePointEvaluation_over,
       uncurry_natural_left, uncurry_curry, whiskerLeft_snd]
     rfl)) (pullback.lift_snd _ _ _)
+
+/-- The first pullback leg is the curried transported family. -/
+@[reassoc]
+theorem fixedSourceCotensorComparison_fst (A : KanCat.{u}) :
+    (fixedSourceCotensorComparison A).left ≫ pullback.fst _ _ = curry (fixedSourcePointEvaluation A) :=
+  pullback.lift_fst _ _ _
 
 private abbrev liftedHom (A X : KanCat.{u}) := liftSSet.obj ((ihom A.obj).obj X.obj)
 
@@ -251,6 +268,70 @@ theorem fixedSourceCotensorComparison_pointwise (A : KanCat.{u}) (v : Δ[0] ⟶ 
     rw [spaces.ofKan_vertexEquiv, ← SSet.yonedaEquiv_symm_zero, Equiv.symm_apply_apply]
   rw [← hv]
   exact fixedSourceCotensorComparison_inverse A X
+
+/-- Evaluate the transported family along a fixed arrow at the apex. The
+result lands in the strict target fibre of the one-point arrow fibration. -/
+def fixedSourcePointEvaluationAt (A X : KanCat.{u}) (r : Δ[0] ⟶ fixedSourceArrows (spaces.ofKan A))
+    (hr : r ≫ fixedSourceArrowsTarget (spaces.ofKan A) = SSet.const (spaces.ofKan X)) :
+    (SSet.uliftFunctor.{u + 1, u}).obj A.obj ⟶
+      pullback (fixedSourceArrowsTarget (spaces.ofKan onePointSpace)) (SSet.const (spaces.ofKan X) : Δ[0] ⟶ _) :=
+  pullback.lift (lift (𝟙 _) (SSet.stdSimplex.isTerminalObj₀.from _ ≫ r) ≫ fixedSourcePointEvaluation A)
+    (SSet.stdSimplex.isTerminalObj₀.from _) (by
+      rw [Category.assoc, fixedSourcePointEvaluation_over, lift_snd_assoc, Category.assoc, hr])
+
+/-- Forgetting the target label gives the transported point itself. -/
+@[reassoc]
+theorem fixedSourcePointEvaluationAt_fst (A X : KanCat.{u})
+    (r : Δ[0] ⟶ fixedSourceArrows (spaces.ofKan A))
+    (hr : r ≫ fixedSourceArrowsTarget (spaces.ofKan A) = SSet.const (spaces.ofKan X)) :
+    fixedSourcePointEvaluationAt A X r hr ≫ pullback.fst _ _ =
+      lift (𝟙 _) (SSet.stdSimplex.isTerminalObj₀.from _ ≫ r) ≫ fixedSourcePointEvaluation A :=
+  pullback.lift_fst _ _ _
+
+/-- Evaluating along the identity of `A` identifies its universe lift with
+the actual fixed-source fibre over `A`. -/
+theorem fixedSourcePointEvaluationAt_identity_inverse (A : KanCat.{u})
+    (r : Δ[0] ⟶ fixedSourceArrows (spaces.ofKan A))
+    (hr : r ≫ fixedSourceArrowsTarget (spaces.ofKan A) = SSet.const (spaces.ofKan A))
+    (hid : (fixedSourceArrowsHomEquiv (spaces.ofKan A) r).val = SSet.const (spaces.ofKan A)) :
+    HasSimplicialHomotopyInverse (fixedSourcePointEvaluationAt A A r hr) := by
+  let T := lifted A
+  let m : T ⟶ evalParameter A := lift (𝟙 _) (SSet.stdSimplex.isTerminalObj₀.from _ ≫ r)
+  let l := (m ▷ Δ[1]) ≫ (evaluationLift A).lift
+  let p := target pt
+  let v := atSpace A
+  have hover : l ≫ p = SSet.const (spaces.ofKan A) := by
+    rw [Category.assoc, (evaluationLift A).fac_right, evaluationPrism, ← comp_whiskerRight_assoc,
+      show m ≫ snd T (fromSpace A) = SSet.stdSimplex.isTerminalObj₀.from T ≫ r from lift_snd _ _,
+      universalPrism_family, fixedSourceArrowsHomEquiv_naturality, hid, SSet.comp_const, SSet.comp_const]
+  let c : T ⊗ Δ[1] ⟶ pullback p v :=
+    pullback.lift l (SSet.stdSimplex.isTerminalObj₀.from _) (by rw [hover, SSet.comp_const])
+  let d := liftedSpaceToCylinder A ≫ (fixedSourceTargetFiberIso (spaces.ofKan pt) (spaces.ofKan A)).inv
+  have h₀ : SSet.ι₀ ≫ c = d := by
+    apply pullback.hom_ext
+    · rw [Category.assoc, show c ≫ pullback.fst p v = l from pullback.lift_fst _ _ _,
+        SSet.ι₀_comp_assoc, (evaluationLift A).fac_left, evaluationSource, lift_fst_assoc,
+        Category.id_comp, cylinderToFixedSource, Category.assoc]
+    · exact SSet.stdSimplex.isTerminalObj₀.hom_ext _ _
+  have h₁ : SSet.ι₁ ≫ c = fixedSourcePointEvaluationAt A A r hr := by
+    apply pullback.hom_ext
+    · rw [Category.assoc, show c ≫ pullback.fst p v = l from pullback.lift_fst _ _ _,
+        SSet.ι₁_comp_assoc, fixedSourcePointEvaluationAt, pullback.lift_fst, fixedSourcePointEvaluation]
+    · exact SSet.stdSimplex.isTerminalObj₀.hom_ext _ _
+  let : A.obj.KanComplex := A.property
+  let : T.KanComplex := inferInstance
+  let : (Δ[0] : SSet.{u + 1}).KanComplex := kanComplex_standardPoint
+  let : (pullback p v).KanComplex :=
+    kanComplex_pullback_of_leftFibrations _ (leftFibrations_fixedSourceArrowsTarget _) v
+  let : (cylinderMappingFiber (spaces.ofKan pt) (spaces.ofKan A)).KanComplex :=
+    cylinderMappingFiber_kanComplex _ _
+  have hLift := (isIso_toKanHomotopyCategory_map_iff_of_kan _).2 (liftedSpaceToCylinder_inverse A)
+  have hClass : IsIso (toKanHomotopyCategory.map d) := by
+    rw [Functor.map_comp]
+    infer_instance
+  apply (isIso_toKanHomotopyCategory_map_iff_of_kan _).1
+  rw [← (toKanHomotopyCategory_map_eq_iff_homotopy _ _).2 ⟨simplicialHomotopyOfCylinder c h₀ h₁⟩]
+  exact hClass
 
 end
 

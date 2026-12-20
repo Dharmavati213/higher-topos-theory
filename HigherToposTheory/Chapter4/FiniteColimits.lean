@@ -16,7 +16,7 @@ import HigherToposTheory.Chapter4.CofinalComposition
 import HigherToposTheory.Chapter2.OneSidedFibrationDuality
 import HigherToposTheory.Chapter4.InfinityColimitComparison
 import HigherToposTheory.Chapter4.InitialObjectDuality
-import LeanFormalizations.Quasicategories.PointUndercategoryInitial
+public import LeanFormalizations.Quasicategories.PointUndercategoryInitial
 import LeanFormalizations.Quasicategories.PointOvercategoryFinal
 import Mathlib.AlgebraicTopology.SimplicialSet.Skeleton
 
@@ -304,8 +304,8 @@ theorem isRightAnodyne_stdSimplex_lastVertex (n : ℕ) :
     exact LeanFormalizations.Quasicategories.rightFibrations.llp.comp_mem _ _ hcone
       (llp_of_isIso _ iso.hom)
 
-/-- Helper: the `.right` map of `pointUndercategoryIdentity x` is `SSet.const x`. -/
-private theorem pointUndercategoryIdentity_right {C : SSet.{u}} (x : C _⦋0⦌) :
+/-- The identity in a point undercategory is represented by the constant joined map. -/
+theorem pointUndercategoryIdentity_right {C : SSet.{u}} (x : C _⦋0⦌) :
     (LeanFormalizations.Quasicategories.pointUndercategoryIdentity x).right = SSet.const x := by
   have h1 := LeanFormalizations.Quasicategories.oppositePointUndercategoryIso_app_right x (op ⦋0⦌)
     (SSet.opObjEquiv.symm (LeanFormalizations.Quasicategories.pointUndercategoryIdentity x))

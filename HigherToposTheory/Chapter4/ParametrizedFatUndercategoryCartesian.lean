@@ -20,6 +20,7 @@ import HigherToposTheory.Chapter2.InnerFibrationsJoyal
 import LeanFormalizations.Quasicategories.CategoricalAnodyneRestriction
 import LeanFormalizations.Quasicategories.BoundaryFactorization
 import Mathlib.AlgebraicTopology.SimplicialSet.PushoutProduct
+import all HigherToposTheory.Chapter4.ParametrizedFatUndercategoryInnerFibration
 import all LeanFormalizations.Quasicategories.CylinderMappingFiberKan
 
 /-!
@@ -34,6 +35,9 @@ We work over the actual pullback of the parameter shape with the free simplex.
 When this pullback is a quasicategory, its prism is a quasicategory. Pulling
 the Cartesian fibration back along the bottom arrow of this cylinder allows
 the categorical lifting argument with no restriction on the original base.
+
+For the constant-shape case of Remark 4.2.2.6, the pullbacks are products.
+The weighted prism lift therefore applies directly to any simplicial shape.
 -/
 
 public section
@@ -701,6 +705,86 @@ private theorem categoricalEquivalences_pullback_of_quasiEquivalence
   (categoricalEquivalences_covariantMappingSimplexComparison_iff_restrictions D p f hf.overBase).2
     (fun _ g ↦ hEquiv _ (hf.restriction g)) T
 
+private abbrev LastHornLift {S : SSet.{u}} (K : Over S) {X Y : Over S}
+    (q : X ⟶ Y) {n : ℕ} (β : (Δ[n + 1] : SSet.{u}) ⟶ S) : Prop :=
+    let A := Over.mk ((horn (n + 1) (Fin.last (n + 1))).ι ≫ β)
+    let i : A ⟶ Over.mk β := Over.homMk (horn (n + 1) (Fin.last (n + 1))).ι rfl
+    ∀ (a : obj K A ⟶ X) (b : obj K (Over.mk β) ⟶ Y),
+      a ≫ q = mapRight K A i ≫ b →
+      ∀ (r : Over.mk β ⟶ X), i ≫ r = inrOver K A ≫ a →
+        r ≫ q = inrOver K (Over.mk β) ≫ b →
+        IsCartesianEdge q.left (MarkedSSet.finalEdge n ≫ r.left) →
+        ∃ z : obj K (Over.mk β) ⟶ X,
+          mapRight K A i ≫ z = a ∧ z ≫ q = b ∧ inrOver K (Over.mk β) ≫ z = r
+
+/-- Identify the horn and simplex pairs with products, then transport the
+weighted prism lift while keeping the given free endpoint. -/
+private theorem lastHornLift_constantShape {S : SSet.{u}} (K : SSet.{u})
+    {X Y : Over S} (q : X ⟶ Y) (hq : IsCartesianFibration q.left)
+    {n : ℕ} (β : (Δ[n + 1] : SSet.{u}) ⟶ S) :
+    LastHornLift (ParametrizedFatUndercategory.constantShape K S) q β := by
+  unfold LastHornLift
+  intro A i a b w r hr hr' hLast
+  let B := Over.mk β
+  let J := ParametrizedFatUndercategory.constantShape K S
+  let eA := ParametrizedFatUndercategory.pairsConstantIso K A
+  let eB := ParametrizedFatUndercategory.pairsConstantIso K B
+  let I := (Δ[1] : SSet.{u})
+  let cA := whiskerRightIso eA I
+  let cB := whiskerRightIso eB I
+  have hPair : pairsMapRight J A i ≫ eB.hom = eA.hom ≫ (K ◁ i.left) :=
+    ParametrizedFatUndercategory.pairsConstantIso_naturality K i
+  have hPairInv : (K ◁ i.left) ≫ eB.inv = eA.inv ≫ pairsMapRight J A i := by
+    apply (cancel_epi eA.hom).1
+    rw [← Category.assoc, ← hPair, Category.assoc, eB.hom_inv_id, Category.comp_id,
+      eA.hom_inv_id_assoc]
+  have hCyl : pairsMapRight J A i ▷ I ≫ cB.hom = cA.hom ≫ (K ◁ i.left) ▷ I := by
+    change pairsMapRight J A i ▷ I ≫ eB.hom ▷ I = eA.hom ▷ I ≫ (K ◁ i.left) ▷ I
+    rw [← comp_whiskerRight, ← comp_whiskerRight, hPair]
+  have hCylInv : (K ◁ i.left) ▷ I ≫ cB.inv = cA.inv ≫ pairsMapRight J A i ▷ I := by
+    change (K ◁ i.left) ▷ I ≫ eB.inv ▷ I = eA.inv ▷ I ≫ pairsMapRight J A i ▷ I
+    rw [← comp_whiskerRight, ← comp_whiskerRight, hPairInv]
+  apply exists_lift_mapRight_with_freeLeg J i q a b w r hr hr'
+  intro side f₀ bottom hs h₀ h₁ hg₀ hg₁
+  let upper := second J B ≫ r.left
+  have hs' : (cA.inv ≫ side) ≫ q.left = ((K ◁ i.left) ▷ I) ≫ cB.inv ≫ bottom := by
+    rw [Category.assoc, hs, ← Category.assoc _ cB.inv, hCylInv, Category.assoc]
+  have h₀' : SSet.ι₀ ≫ cA.inv ≫ side = (K ◁ i.left) ≫ eB.inv ≫ f₀ := by
+    change SSet.ι₀ ≫ eA.inv ▷ I ≫ side = _
+    rw [SSet.ι₀_comp_assoc, h₀, ← Category.assoc _ eB.inv, hPairInv, Category.assoc]
+  have h₁' : SSet.ι₁ ≫ cA.inv ≫ side = (K ◁ i.left) ≫ eB.inv ≫ upper := by
+    change SSet.ι₁ ≫ eA.inv ▷ I ≫ side = _
+    rw [SSet.ι₁_comp_assoc, h₁, ← Category.assoc _ eB.inv, hPairInv, Category.assoc]
+  have hg₀' : SSet.ι₀ ≫ cB.inv ≫ bottom = (eB.inv ≫ f₀) ≫ q.left := by
+    change SSet.ι₀ ≫ eB.inv ▷ I ≫ bottom = _
+    rw [SSet.ι₀_comp_assoc, hg₀, Category.assoc]
+  have hg₁' : SSet.ι₁ ≫ cB.inv ≫ bottom = (eB.inv ≫ upper) ≫ q.left := by
+    change SSet.ι₁ ≫ eB.inv ▷ I ≫ bottom = _
+    rw [SSet.ι₁_comp_assoc, hg₁]
+    simp only [upper, Category.assoc]
+    rfl
+  have hUpper : eB.inv ≫ upper = CartesianMonoidalCategory.snd K B.left ≫ r.left := by
+    have he : eB.hom ≫ CartesianMonoidalCategory.snd K B.left = second J B :=
+      CartesianMonoidalCategory.lift_snd _ _
+    rw [show upper = second J B ≫ r.left from rfl, ← he, Category.assoc,
+      Iso.inv_hom_id_assoc]
+  obtain ⟨fill, hA, hB, h0, h1⟩ := exists_weightedLastHornCylinderLift hq n
+    (cA.inv ≫ side) (eB.inv ≫ f₀) (eB.inv ≫ upper) (cB.inv ≫ bottom)
+    hs' h₀' h₁' hg₀' hg₁' (fun x ↦ by
+      rw [hUpper]
+      change IsCartesianEdge q.left
+        ((lift (SSet.const x) (MarkedSSet.finalEdge n) ≫
+          CartesianMonoidalCategory.snd K (Δ[n + 1] : SSet.{u})) ≫ r.left)
+      rwa [CartesianMonoidalCategory.lift_snd])
+  have hSide : (K ◁ i.left) ▷ I ≫ fill = cA.inv ≫ side := hA
+  refine ⟨cB.hom ≫ fill, ?_, ?_, ?_, ?_⟩
+  · rw [← Category.assoc, hCyl, Category.assoc, hSide, cA.hom_inv_id_assoc]
+  · rw [Category.assoc, hB, cB.hom_inv_id_assoc]
+  · change SSet.ι₀ ≫ eB.hom ▷ I ≫ fill = _
+    rw [SSet.ι₀_comp_assoc, h0, eB.hom_inv_id_assoc]
+  · change SSet.ι₁ ≫ eB.hom ▷ I ≫ fill = _
+    rw [SSet.ι₁_comp_assoc, h1, eB.hom_inv_id_assoc]
+
 /-- The last-horn cylinder lift on the prescribed free leg follows from
 categorical equivalence of mapping-simplex quasi-equivalences. The comparison
 on the actual horn pairs is induced by base change. -/
@@ -711,15 +795,8 @@ private theorem exists_lift_mapRight_lastHorn_of_quasiEquivalence
     {S : SSet.{u}} (K : Over S) (hK : IsCocartesianFibration K.hom)
     {n : ℕ} (β : (Δ[n + 1] : SSet.{u}) ⟶ S)
     {X Y : Over S} (q : X ⟶ Y) (hq : IsCartesianFibration q.left) :
-    let A := Over.mk ((horn (n + 1) (Fin.last (n + 1))).ι ≫ β)
-    let i : A ⟶ Over.mk β := Over.homMk (horn (n + 1) (Fin.last (n + 1))).ι rfl
-    ∀ (a : obj K A ⟶ X) (b : obj K (Over.mk β) ⟶ Y),
-      a ≫ q = mapRight K A i ≫ b →
-      ∀ (r : Over.mk β ⟶ X), i ≫ r = inrOver K A ≫ a →
-        r ≫ q = inrOver K (Over.mk β) ≫ b →
-        IsCartesianEdge q.left (MarkedSSet.finalEdge n ≫ r.left) →
-        ∃ z : obj K (Over.mk β) ⟶ X,
-          mapRight K A i ≫ z = a ∧ z ≫ q = b ∧ inrOver K (Over.mk β) ≫ z = r := by
+    LastHornLift K q β := by
+  unfold LastHornLift
   intro A i a b w r hr hr' hLast
   let p := second K (Over.mk β)
   have hp : IsCocartesianFibration p :=
@@ -807,7 +884,9 @@ end RelativeFatJoin
 
 namespace ParametrizedFatUndercategory
 
-private theorem projection_postcomp {S : SSet.{u}} {K X Y : Over S}
+/-- The free endpoint of postcomposition is the image of the original
+free endpoint under the same map of targets. -/
+theorem projection_postcomp {S : SSet.{u}} {K X Y : Over S}
     (f : K ⟶ X) (q : X ⟶ Y) :
     (postcomp f q).left ≫ (projection (f ≫ q)).left = (projection f).left ≫ q.left := by
   have eq := congrArg (RelativeFatJoin.inrOver K (obj f) ≫ ·)
@@ -900,8 +979,16 @@ private theorem innerFibration_postcomp :
       q hq a' b' eq r' hr hr')
   exact CommSq.HasLift.mk' ⟨z, hz, hqz⟩
 
-include hEquiv hK hq in
+end
+
+section
+
+variable {S : SSet.{u}} {K X Y : Over S}
+  (f : K ⟶ X) (q : X ⟶ Y) (hq : IsCartesianFibration q.left)
+
 private theorem isCartesianEdge_postcomp_of_projection
+    (hLift : ∀ {n : ℕ} (β : (Δ[n + 1] : SSet.{u}) ⟶ S),
+      RelativeFatJoin.LastHornLift K q β)
     {e : (Δ[1] : SSet.{u}) ⟶ (obj f).left}
     (he : IsCartesianEdge q.left (e ≫ (projection f).left)) :
     IsCartesianEdge (postcomp f q).left e := by
@@ -917,12 +1004,15 @@ private theorem isCartesianEdge_postcomp_of_projection
     exact he
   obtain ⟨z, hz, hqz, _⟩ := exists_postcomp_lift_of_freeLeg sq r.fac_left r.fac_right (by
     intro β a' b' r' _ hrEq eq hr hr'
-    exact RelativeFatJoin.exists_lift_mapRight_lastHorn_of_quasiEquivalence hEquiv K hK β
-      q hq a' b' eq r' hr hr' (by rwa [hrEq]))
+    have lift := hLift (n := 0 + n + 1) β
+    unfold RelativeFatJoin.LastHornLift at lift
+    exact lift a' b' eq r' hr hr' (by rwa [hrEq]))
   exact CommSq.HasLift.mk' ⟨z, hz, hqz⟩
 
-include hEquiv hK hq in
+include hq in
 private theorem exists_lift_postcomp_of_cartesian_projection
+    (hLift : ∀ {n : ℕ} (β : (Δ[n + 1] : SSet.{u}) ⟶ S),
+      RelativeFatJoin.LastHornLift K q β)
     (b : (Δ[1] : SSet.{u}) ⟶ (obj (f ≫ q)).left)
     (y : (Δ[0] : SSet.{u}) ⟶ (obj f).left)
     (hy : y ≫ (postcomp f q).left = stdSimplex.δ (0 : Fin 2) ≫ b) :
@@ -955,13 +1045,17 @@ private theorem exists_lift_postcomp_of_cartesian_projection
     decide
   obtain ⟨z, hz, hqz, hzr⟩ := exists_postcomp_lift_of_freeLeg sq faces hr' (by
     intro β a' b' r' _ hrEq eq ha hb
-    exact RelativeFatJoin.exists_lift_mapRight_lastHorn_of_quasiEquivalence hEquiv K hK β
-      q hq a' b' eq r' ha hb (by simpa only [hrEq, edgeZero, Category.id_comp] using hCart))
+    have lift := hLift (n := 0) β
+    unfold RelativeFatJoin.LastHornLift at lift
+    exact lift a' b' eq r' ha hb (by simpa only [hrEq, edgeZero, Category.id_comp] using hCart))
   refine ⟨z, ?_, hqz, by rwa [hzr]⟩
   rw [← hvj, Category.assoc, hz, hva]
 
-include hEquiv hK hq in
-private theorem isCartesianFibration_postcomp_of_quasiEquivalence :
+include hq in
+private theorem isCartesianFibration_postcomp_of_lastHornLift
+    (hLift : ∀ {n : ℕ} (β : (Δ[n + 1] : SSet.{u}) ⟶ S),
+      RelativeFatJoin.LastHornLift K q β)
+    (hInner : InnerFibration (postcomp f q).left) :
     IsCartesianFibration (postcomp f q).left ∧
       ∀ e : (Δ[1] : SSet.{u}) ⟶ (obj f).left,
         IsCartesianEdge (postcomp f q).left e ↔ IsCartesianEdge q.left (e ≫ (projection f).left) := by
@@ -972,14 +1066,14 @@ private theorem isCartesianFibration_postcomp_of_quasiEquivalence :
         z ≫ (postcomp f q).left = b ∧ IsCartesianEdge (postcomp f q).left z ∧
           IsCartesianEdge q.left (z ≫ (projection f).left) := by
     obtain ⟨z, hz, hqz, hCart⟩ := exists_lift_postcomp_of_cartesian_projection
-      hEquiv hK f q hq b y hy
-    exact ⟨z, hz, hqz, isCartesianEdge_postcomp_of_projection hEquiv hK f q hq hCart, hCart⟩
+      f q hq hLift b y hy
+    exact ⟨z, hz, hqz, isCartesianEdge_postcomp_of_projection f q hLift hCart, hCart⟩
   have hp : IsCartesianFibration (postcomp f q).left := by
-    refine ⟨innerFibration_postcomp hEquiv hK f q hq, fun b y hy ↦ ?_⟩
+    refine ⟨hInner, fun b y hy ↦ ?_⟩
     obtain ⟨z, hz, hqz, hCart, _⟩ := lifts y b hy
     exact ⟨z, hz, hqz, hCart⟩
   exact ⟨hp, fun _ ↦ ⟨hp.isCartesianEdge_comp_of_forall_exists hq (projection_postcomp f q).symm
-    lifts, isCartesianEdge_postcomp_of_projection hEquiv hK f q hq⟩⟩
+    lifts, isCartesianEdge_postcomp_of_projection f q hLift⟩⟩
 
 end
 
@@ -993,11 +1087,25 @@ theorem isCartesianFibration_postcomp {S : SSet.{u}} {K X Y : Over S}
     IsCartesianFibration (postcomp f q).left ∧
       ∀ e : (Δ[1] : SSet.{u}) ⟶ (obj f).left,
         IsCartesianEdge (postcomp f q).left e ↔ IsCartesianEdge q.left (e ≫ (projection f).left) :=
-  isCartesianFibration_postcomp_of_quasiEquivalence
-    (fun {n} D {X p g} h ↦
-      categoricalEquivalence_covariantMappingSimplexQuasiEquivalence
-        (n := n) (A := D) (X := X) (p := p) (q := g) h)
-    hK f q hq
+  let comparison := fun {n} D {X p g} h ↦
+    categoricalEquivalence_covariantMappingSimplexQuasiEquivalence
+      (n := n) (A := D) (X := X) (p := p) (q := g) h
+  isCartesianFibration_postcomp_of_lastHornLift f q hq
+    (fun β ↦ RelativeFatJoin.exists_lift_mapRight_lastHorn_of_quasiEquivalence comparison K hK β q hq)
+    (innerFibration_postcomp comparison hK f q hq)
+
+/-- The constant-shape case of HTT Remark 4.2.2.6. The shape may be any
+simplicial set. Cartesian edges are detected on the actual free endpoint. -/
+theorem isCartesianFibration_postcomp_constantShape {S : SSet.{u}} (K : SSet.{u})
+    {X Y : Over S} (f : constantShape K S ⟶ X) (q : X ⟶ Y)
+    (hq : IsCartesianFibration q.left) :
+    IsCartesianFibration (postcomp f q).left ∧
+      ∀ e : (Δ[1] : SSet.{u}) ⟶ (obj f).left,
+        IsCartesianEdge (postcomp f q).left e ↔ IsCartesianEdge q.left (e ≫ (projection f).left) := by
+  let : InnerFibration q.left := hq.innerFibration
+  exact isCartesianFibration_postcomp_of_lastHornLift f q hq
+    (fun β ↦ RelativeFatJoin.lastHornLift_constantShape K q hq β)
+    (innerFibration_postcomp_constantShape K f q)
 
 end ParametrizedFatUndercategory
 
