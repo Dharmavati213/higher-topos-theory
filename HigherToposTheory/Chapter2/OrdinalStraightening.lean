@@ -116,7 +116,8 @@ def ordinalStraighteningApex {n : ℕ} {X : SSet.{u}} (p : X ⟶ Δ[n]) :
 abbrev ordinalStraightening {n : ℕ} {X : SSet.{u}} (p : X ⟶ Δ[n]) (r : Fin (n + 1)) : SSet.{u} :=
   ordinalStraighteningVertex p r ⟶[SSet.{u}] ordinalStraighteningApex p
 
-private def fullSimplicialSubcategory (C : SmallSimplicialCategory.{u}) (P : C → Prop) :
+/-- The full simplicial subcategory on a predicate of objects, with the original Homs. -/
+@[expose] def fullSimplicialSubcategory (C : SmallSimplicialCategory.{u}) (P : C → Prop) :
     SmallSimplicialCategory.{u} :=
   letI : EnrichedCategory SSet.{u} {x : C // P x} :=
     { Hom x y := x.val ⟶[SSet.{u}] y.val
@@ -127,7 +128,8 @@ private def fullSimplicialSubcategory (C : SmallSimplicialCategory.{u}) (P : C �
       assoc w x y z := e_assoc SSet.{u} w.val x.val y.val z.val }
   EnrichedCat.of SSet.{u} {x : C // P x}
 
-private def fullSimplicialInclusion (C : SmallSimplicialCategory.{u}) (P : C → Prop) :
+/-- The enriched inclusion of a full simplicial subcategory. -/
+@[expose] def fullSimplicialInclusion (C : SmallSimplicialCategory.{u}) (P : C → Prop) :
     fullSimplicialSubcategory C P ⟶ C where
   obj x := x.val
   map _ _ := 𝟙 _
