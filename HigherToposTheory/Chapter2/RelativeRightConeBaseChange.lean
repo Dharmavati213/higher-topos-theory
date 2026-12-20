@@ -45,6 +45,19 @@ def simplicialRelativeRightConeFiberMap (s : (Δ[0] : SSet.{u}) ⟶ S) :
   pullback.lift (pullback.fst p s ≫ i) (pullback.snd p s)
     (by rw [Category.assoc, w, ← Category.assoc, pullback.condition, Category.assoc])
 
+/-- The strict fiber map followed by the target fiber inclusion is the original total map
+after the source fiber inclusion. -/
+theorem simplicialRelativeRightConeFiberMap_fst (s : (Δ[0] : SSet.{u}) ⟶ S) :
+    simplicialRelativeRightConeFiberMap p q i b w s ≫ pullback.fst q (s ≫ b) =
+      pullback.fst p s ≫ i := by
+  rw [simplicialRelativeRightConeFiberMap, pullback.lift_fst]
+
+/-- The strict fiber map preserves the projection to the point. -/
+theorem simplicialRelativeRightConeFiberMap_snd (s : (Δ[0] : SSet.{u}) ⟶ S) :
+    simplicialRelativeRightConeFiberMap p q i b w s ≫ pullback.snd q (s ≫ b) =
+      pullback.snd p s := by
+  rw [simplicialRelativeRightConeFiberMap, pullback.lift_snd]
+
 /-- With nonconstant ambient maps and arbitrary probes, the free join leg of
 the first-fiber map is functorial in the original commutative square. -/
 theorem simplicialRelativeRightConeMap_fiberJoin (s : (Δ[0] : SSet.{u}) ⟶ S)
@@ -55,7 +68,15 @@ theorem simplicialRelativeRightConeMap_fiberJoin (s : (Δ[0] : SSet.{u}) ⟶ S)
         ((k ≫ simplicialRelativeRightConeFiberMap p q i b w s ≫ pullback.fst q (s ≫ b)) ×ₘ 𝟙 (Δ[0] : SSet.{u})) ≫
         pushout.inl (simplicialJoinInl Y (Δ[0] : SSet.{u})) q := by
   rw [simplicialRelativeRightConeMap, pushout.inl_desc, ← Category.assoc, ← simplicialJoinBifunctor.map_comp,
-    prod_comp, Category.id_comp, Category.assoc, simplicialRelativeRightConeFiberMap, pullback.lift_fst]
+    prod_comp, Category.id_comp, Category.assoc, simplicialRelativeRightConeFiberMap_fst]
+
+/-- The attached-cone map acts on its free join leg by joining the total map
+with the identity of the cone point. -/
+theorem simplicialRelativeRightConeMap_join :
+    pushout.inl (simplicialJoinInl X (Δ[0] : SSet.{u})) p ≫ simplicialRelativeRightConeMap p q i b w =
+      simplicialJoinBifunctor.map (i ×ₘ 𝟙 (Δ[0] : SSet.{u})) ≫
+        pushout.inl (simplicialJoinInl Y (Δ[0] : SSet.{u})) q :=
+  pushout.inl_desc _ _ _
 
 /-- The attached-cone map takes the source base inclusion to the new base
 inclusion after exactly the specified map of bases. -/

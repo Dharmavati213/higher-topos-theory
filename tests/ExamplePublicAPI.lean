@@ -35,6 +35,24 @@ example : List Lean.Name := [
   ``HigherToposTheory.isPullback_rightMappingSpaceMap,
   ``joyalPullbackGap_fst,
   ``joyalPullbackGap_snd]
+-- ArbitraryBaseFirstFiber
+example : Lean.Name := ``simplicialGeometricWeakEquivalences_coherentFirstFiberComparison
+
+-- SmallLeftFibrationClassification
+example : List Lean.Name := [
+  ``smallLeftFibrationDiagram,
+  ``smallLeftFibrationComparison,
+  ``smallLeftFibrationComparison_over,
+  ``smallLeftFibrationComparison_covariantHEquivalence,
+  ``smallLeftFibration_classification,
+  ``smallLeftFibrationOppositeAmbientComparison]
+
+-- Full factorization systems
+example : List Lean.Name := [
+  ``factorizationLongEdge,
+  ``factorizationTriangleToSquare_comp_leftEdge,
+  ``IsFactorizationSystem.categoricalEquivalences_factorizationSquareLeftEdge,
+  ``isFactorizationSystem_iff_trivialKanFibrations_factorizationLongEdge]
 
 -- SourceWeakSaturation
 example : List Lean.Name := [
