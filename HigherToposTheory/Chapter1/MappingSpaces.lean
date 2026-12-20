@@ -61,8 +61,8 @@ The right construction is not self-dual and the two one-sided spaces differ in g
 witness is the 2-simplex with its edge `{0, 1}` collapsed, from the collapsed vertex `a` to the
 image `b` of the vertex `2`. There `Hom^R(a, b)` has an edge with distinct endpoints, namely the
 2-simplex itself, while every edge of `Hom^L(a, b)` is a loop. This edge invariant is preserved by
-isomorphisms and by passage to the opposite
-(`not_nonempty_iso_rightMappingSpace_op`, `not_nonempty_iso_leftMappingSpace_rightMappingSpace`).
+isomorphisms and by passage to the opposite (`exists_isEmpty_iso_rightMappingSpace_op`,
+`exists_isEmpty_iso_leftMappingSpace_rightMappingSpace`).
 -/
 
 public section
@@ -532,7 +532,7 @@ private theorem edgesAreLoops_left : EdgesAreLoops (leftMappingSpace wa.{u} wb) 
 
 /-- **HTT Remark 1.2.2.5, the right construction is not self-dual.** There are a simplicial set `S`
 and vertices `x` and `y` with `Hom^R_{S^op}(x, y)` not isomorphic to `Hom^R_S(y, x)`. -/
-theorem not_nonempty_iso_rightMappingSpace_op :
+theorem exists_isEmpty_iso_rightMappingSpace_op :
     ∃ (S : SSet.{u}) (x y : S _⦋0⦌), IsEmpty
       (rightMappingSpace (C := S.op) (SSet.opObjEquiv.symm x) (SSet.opObjEquiv.symm y) ≅
         rightMappingSpace y x) := by
@@ -542,7 +542,7 @@ theorem not_nonempty_iso_rightMappingSpace_op :
 
 /-- **HTT Remark 1.2.2.5, the two one-sided spaces differ.** There are a simplicial set `S` and
 vertices `x` and `y` with `Hom^L_S(x, y)` not isomorphic to `Hom^R_S(x, y)`. -/
-theorem not_nonempty_iso_leftMappingSpace_rightMappingSpace :
+theorem exists_isEmpty_iso_leftMappingSpace_rightMappingSpace :
     ∃ (S : SSet.{u}) (x y : S _⦋0⦌), IsEmpty (leftMappingSpace x y ≅ rightMappingSpace x y) :=
   ⟨W.{u}, wa, wb, ⟨fun i ↦ not_edgesAreLoops_right (edgesAreLoops_left.of_iso i)⟩⟩
 

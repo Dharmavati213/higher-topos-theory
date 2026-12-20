@@ -70,5 +70,5 @@ example : List Lean.Name := [
   ``HigherToposTheory.cylinderMappingFiberOpIso_computation,
   ``HigherToposTheory.rightMappingSpaceCylinderInclusion_naturality,
   ``HigherToposTheory.exists_hasSimplicialHomotopyInverse_rightMappingSpace_leftMappingSpace,
-  ``HigherToposTheory.not_nonempty_iso_rightMappingSpace_op,
-  ``HigherToposTheory.not_nonempty_iso_leftMappingSpace_rightMappingSpace]
+  ``HigherToposTheory.exists_isEmpty_iso_rightMappingSpace_op,
+  ``HigherToposTheory.exists_isEmpty_iso_leftMappingSpace_rightMappingSpace]
