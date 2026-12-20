@@ -14,6 +14,8 @@ public import HigherToposTheory.Chapter1.DiagramModelMorphismClasses
 public import HigherToposTheory.Chapter1.FundamentalComponents
 public import HigherToposTheory.Chapter1.PerfectIsomorphisms
 public import HigherToposTheory.Chapter1.AccessibleSubcategories
+public import HigherToposTheory.Chapter1.AccessibleSurjectivitySubcategories
+public import HigherToposTheory.Chapter1.AccessibleGeometricEquivalences
 public import HigherToposTheory.Chapter1.CompactlyGeneratedWeakHausdorff
 public import HigherToposTheory.Chapter1.WeakHausdorffImages
 public import HigherToposTheory.Chapter1.WeakHausdorffProducts
@@ -292,6 +294,7 @@ public import HigherToposTheory.Chapter3.SimplicialPresheafSimplexAction
 public import HigherToposTheory.Chapter2.RightFibrationPointwiseEquivalences
 public import HigherToposTheory.Chapter2.ContravariantRightFibrationEquivalence
 public import HigherToposTheory.Chapter2.CovariantGeometricEquivalence
+public import HigherToposTheory.Chapter2.CovariantPerfectness
 public import HigherToposTheory.Chapter2.SliceSectionRestriction
 public import HigherToposTheory.Chapter2.RealizedRightMappingWeight
 public import HigherToposTheory.Chapter2.OrdinalFirstFiberMate
