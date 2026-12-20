@@ -480,6 +480,7 @@ public import HigherToposTheory.Chapter4.PointwiseKanExtensionSection
 public import HigherToposTheory.Chapter4.PointwiseKanExtensionCocartesian
 public import HigherToposTheory.Chapter4.PointwiseKanExtensionBoundarySections
 public import HigherToposTheory.Chapter4.ParametrizedFatUndercategorySections
+public import HigherToposTheory.Chapter4.ProductSections
 public import HigherToposTheory.Chapter4.RelativeJoyalLiftTransfer
 public import HigherToposTheory.Chapter2.RightMappingSpaceFibrations
 public import HigherToposTheory.Chapter2.LowKanTruncation
@@ -644,6 +645,7 @@ public import HigherToposTheory.Chapter3.SharpMappingRightFibration
 public import HigherToposTheory.Chapter5.ZeroSpherePostcomposition
 public import HigherToposTheory.Chapter5.FilteredTopologicalCategoryComparison
 public import HigherToposTheory.Chapter5.Presheaves
+public import HigherToposTheory.Chapter5.PresheafSequentialColimits
 public import HigherToposTheory.Chapter5.TopologicalNerveCommonTarget
 public import HigherToposTheory.Chapter5.CompactGroups
 public import HigherToposTheory.Chapter3.MarkedOppositeFamily
