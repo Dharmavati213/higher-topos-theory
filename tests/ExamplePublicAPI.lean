@@ -6,6 +6,9 @@ import HigherToposTheory
 
 open CategoryTheory HigherToposTheory SSet
 
+-- IdempotentCompleteSlices
+example : List Lean.Name := [``idempotentComplete_slices]
+
 -- SourceWeakSaturation
 example : List Lean.Name := [
   ``IsSourceWeaklySaturated.of_isIso,
