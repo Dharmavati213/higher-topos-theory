@@ -9,6 +9,7 @@ Used under Apache-2.0, see LICENSES/lean-formalizations-Apache-2.0.txt.
 module
 
 public import HigherToposTheory.Chapter2.ContravariantModelStructure
+public import LeanFormalizations.Quasicategories.StraighteningTriangle
 import HigherToposTheory.Chapter2.InnerAnodyneRightFibrationExtension
 import HigherToposTheory.Chapter2.RelativeLeftConePushouts
 import HigherToposTheory.Chapter4.RightFibrationConeComparison
@@ -214,7 +215,9 @@ private theorem rightConeOpIso_naturality {Y : SSet.{u}} {p : X ⟶ C} {q : Y �
     rw [← Functor.map_comp_assoc, base_map, ← Category.assoc, hs, simplicialRelativeLeftConeBase_map]
     exact (isPushout_rightConeOp q).inr_isoPushout_hom
 
-private theorem rightCone_isCategoricalEquivalence_of_contravariant {P Q : Over C}
+/-- A printed contravariant equivalence induces a categorical equivalence of the
+actual attached right cones. -/
+theorem isCategoricalEquivalence_relativeRightConeMap_of_contravariantHEquivalence {P Q : Over C}
     (f : P ⟶ Q) (hf : contravariantHEquivalences C f) :
     SimplicialMap.IsCategoricalEquivalence (relativeRightConeMap f.left f.w) := by
   have h := (covariantHEquivalences_iff ((overOpFunctor C).map f)).1
@@ -245,7 +248,7 @@ theorem extends_into_rightFibration_of_contravariantHEquivalence
     ∃ l : B ⟶ Z, f ≫ l = k := by
   obtain ⟨_, p, rfl⟩ := Over.mk_surjective Z
   exact extends_into_rightFibration_of_relativeRightConeCategoricalEquivalence f
-    (rightCone_isCategoricalEquivalence_of_contravariant f hf).categoricalEquivalences hp k
+    (isCategoricalEquivalence_relativeRightConeMap_of_contravariantHEquivalence f hf).categoricalEquivalences hp k
 
 /-- Contravariant equivalences over a fixed base are preserved by cobase change
 along monomorphisms. -/
