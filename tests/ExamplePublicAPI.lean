@@ -19,6 +19,8 @@ example : List Lean.Name := [
 example : List Lean.Name := [
   ``isWeaklyContractible_of_fullyFaithful_of_edge_to_initial,
   ``isWeaklyContractible_of_fullyFaithful_of_retractDense]
+-- IdempotentCompleteSlices
+example : List Lean.Name := [``idempotentComplete_slices]
 
 -- SourceWeakSaturation
 example : List Lean.Name := [
