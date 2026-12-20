@@ -844,6 +844,7 @@ public import HigherToposTheory.Chapter4.NecklaceStrictFibers
 public import HigherToposTheory.Chapter5.FiniteKanHomotopyClasses
 public import HigherToposTheory.Chapter5.SmallKanColimitSubdiagrams
 public import HigherToposTheory.Chapter5.SimultaneousKanColimitSubdiagrams
+public import HigherToposTheory.Chapter5.SmallKanColimitEquivalencesEquality
 public import HigherToposTheory.Chapter4.NecklaceIntervals
 public import HigherToposTheory.Chapter4.NecklaceNormalForm
 public import HigherToposTheory.Chapter4.RightMappingComparisonConsequences
