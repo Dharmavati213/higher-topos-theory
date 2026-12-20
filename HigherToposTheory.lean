@@ -931,6 +931,7 @@ public import HigherToposTheory.Chapter5.PrintedYonedaStrictSectionEndpoint
 public import HigherToposTheory.Chapter5.PrintedYonedaStrictSectionEquivalence
 public import HigherToposTheory.Chapter5.YonedaValueUniverse
 public import HigherToposTheory.Chapter5.LocalizationColimits
+public import HigherToposTheory.Chapter5.LocalizationUniversalProperty
 public import HigherToposTheory.Chapter5.IdempotentCompletionInitial
 public import HigherToposTheory.Chapter6.GroupoidObjects
 public import HigherToposTheory.Chapter1.CellTreePairDescent
