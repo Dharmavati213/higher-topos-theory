@@ -1,0 +1,7 @@
+import HigherToposTheory.Chapter6.UniversalColimitsLocalization
+
+#check HigherToposTheory.IsQuasicategoryLeftAdjoint.hasUniversalColimits_of_leftExact
+#check HigherToposTheory.IsLocalizationFunctor.hasUniversalColimits_of_leftExact
+#check HigherToposTheory.exists_cartesianTransformation_joinInterval
+#check HigherToposTheory.apexEquivalence_of_colimitCones
+#check HigherToposTheory.colimitCones_iff_of_apexEquivalence
