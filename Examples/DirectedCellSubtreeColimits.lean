@@ -2,6 +2,7 @@ module
 
 import HigherToposTheory.Chapter1.CellTreeSaturation
 import Mathlib.CategoryTheory.Limits.Types.Colimits
+import Mathlib.CategoryTheory.Presentable.Type
 import Mathlib.Order.Interval.Set.Monotone
 
 /-!
@@ -57,5 +58,35 @@ example :
     colimit.ι (restrict F Set.univ) ⟨0, Set.mem_univ _⟩ := by
   refine ⟨⟨isColimit_smallLowerSetCocone F Cardinal.aleph0.{0} small_predecessors⟩, ?_⟩
   exact ι_inclusion F (Set.subset_univ (smallZero.val : Set ℕ)) ⟨0, zero_mem_smallZero⟩
+
+private abbrev attached : Under (ℕ : Type) :=
+  Under.mk (↾Sum.inr : (ℕ : Type) ⟶ (Fin 2 ⊕ ℕ))
+
+private abbrev G : ℕ ⥤ Under (ℕ : Type) :=
+  (Functor.const ℕ).obj attached
+
+private noncomputable def select :
+    (Fin 2 : Type) ⟶ (colimit (restrict G Set.univ)).right :=
+  ↾Sum.inl ≫ (colimit.ι (restrict G Set.univ) ⟨0, Set.mem_univ _⟩).right
+
+/-- The two added points remain distinct in the colimit over an infinite
+root, and their inclusion factors through a finite lower stage. -/
+example : Function.Injective select ∧
+    ∃ (B : SmallLowerSet ℕ Cardinal.aleph0.{0})
+      (g : (Fin 2 : Type) ⟶ (colimit (restrict G (B.val : Set ℕ))).right),
+      g ≫ (inclusion G (Set.subset_univ (B.val : Set ℕ))).right = select := by
+  let : IsCardinalPresentable (Fin 2 : Type) Cardinal.aleph0.{0} :=
+    (hasCardinalLT_of_finite (Fin 2) Cardinal.aleph0.{0} le_rfl).isCardinalPresentable
+  refine ⟨?_, exists_factor_through_smallLowerSet G Cardinal.aleph0.{0} small_predecessors select⟩
+  let desc : colimit (restrict G Set.univ) ⟶ attached :=
+    colimit.desc _ { pt := attached, ι.app _ := 𝟙 attached }
+  have hdesc : select ≫ desc.right = ↾Sum.inl := by
+    rw [select, Category.assoc, ← Under.comp_right, colimit.ι_desc]
+    change (↾Sum.inl : (Fin 2 : Type) ⟶ attached.right) ≫ 𝟙 attached.right = ↾Sum.inl
+    exact Category.comp_id _
+  intro x y heq
+  apply Sum.inl.inj
+  exact (ConcreteCategory.congr_hom hdesc x).symm.trans
+    ((congrArg (fun z ↦ desc.right z) heq).trans (ConcreteCategory.congr_hom hdesc y))
 
 end HigherToposTheory.Examples.DirectedCellSubtreeColimits

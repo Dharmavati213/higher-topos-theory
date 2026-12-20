@@ -4,6 +4,7 @@ public import HigherToposTheory.Chapter3.MarkedAnodyne
 public import HigherToposTheory.Chapter1.SmallLowerSets
 public import Mathlib.CategoryTheory.Limits.Constructions.Over.Connected
 public import Mathlib.CategoryTheory.WithTerminal.Cone
+public import Mathlib.CategoryTheory.Presentable.Basic
 public import Mathlib.Order.Extension.Well
 
 /-!
@@ -15,6 +16,11 @@ of the restricted tree are computed under its root. Extending the order on the d
 of two lower sets to a well-order gives a transfinite filtration of the canonical inclusion.
 For HTT Lemma A.1.5.8 (printed pp. 802–803), directed covers of the tree give colimit
 cocones with the same canonical inclusion maps, in particular the cover by its small lower sets.
+For [HTT Lemma A.1.5.7](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=819)
+(printed p. 801), a map from a compact cell source factors through one small lower stage.
+The order refinement of A.1.5.7 is used in
+[HTT Proposition A.1.5.12](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=826)
+(printed p. 808).
 -/
 
 @[expose] public section
@@ -317,6 +323,21 @@ noncomputable def isColimit_smallLowerSetCocone [Fact κ.IsRegular]
 end SmallLowerSet
 
 end Union
+
+omit [WellFoundedLT A] in
+/-- A map from an ambient `κ`-presentable object to the whole colimit under
+`X` factors through the underlying inclusion of a `κ`-small lower stage. -/
+theorem exists_factor_through_smallLowerSet {X P : C} (F : A ⥤ Under X) (κ : Cardinal.{w})
+    [Fact κ.IsRegular] [IsCardinalPresentable P κ]
+    (hPred : ∀ a : A, HasCardinalLT (Set.Iio a) κ)
+    (f : P ⟶ (colimit (restrict F Set.univ)).right) :
+    ∃ (B : SmallLowerSet A κ) (g : P ⟶ (colimit (restrict F (B.val : Set A))).right),
+      g ≫ (inclusion F (Set.subset_univ (B.val : Set A))).right = f := by
+  let : IsCardinalFiltered (SmallLowerSet A κ) κ := isCardinalFiltered_smallLowerSet
+  let : IsFiltered (SmallLowerSet A κ) := isFiltered_of_isCardinalFiltered _ κ
+  let : IsConnected (SmallLowerSet A κ) := IsFiltered.isConnected _
+  exact IsCardinalPresentable.exists_hom_of_isColimit κ
+    (isColimitOfPreserves (Under.forget X) (isColimit_smallLowerSetCocone F κ hPred)) f
 
 section Filtration
 
