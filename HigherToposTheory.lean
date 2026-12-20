@@ -873,6 +873,7 @@ public import HigherToposTheory.Chapter4.NecklaceNormalForm
 public import HigherToposTheory.Chapter4.RightMappingComparisonConsequences
 public import HigherToposTheory.Chapter4.RightFibrationConeComparison
 public import HigherToposTheory.Chapter4.RepresentableRightFibrations
+public import HigherToposTheory.Chapter4.CorepresentableLeftFibrations
 public import HigherToposTheory.Chapter4.ArbitraryBaseFirstFiber
 public import HigherToposTheory.Chapter4.FirstFiberWeakEquivalence
 public import HigherToposTheory.Chapter4.HFinalVertexSubcategory
