@@ -955,6 +955,7 @@ public import HigherToposTheory.Chapter1.DiagramModelStructures
 public import HigherToposTheory.Chapter6.UniversalColimits
 public import HigherToposTheory.Chapter6.LeftExactAt
 public import HigherToposTheory.Chapter6.EffectiveEpimorphisms
+public import HigherToposTheory.Chapter6.EffectiveEpimorphismBaseChange
 public import HigherToposTheory.Chapter6.GrothendieckTopologies
 public import HigherToposTheory.Chapter6.ZeroTopoiLocales
 public import HigherToposTheory.Chapter7.HeytingDimension
