@@ -798,3 +798,10 @@ example : List Lean.Name := [
   ``TopologicalCategory.HomotopyFiberProduct.fromStrictCone_unique,
   ``TopologicalCategory.HomotopyFiberProduct.toHomotopyCategoryPullback_fst,
   ``TopologicalCategory.HomotopyFiberProduct.toHomotopyCategoryPullback_snd]
+
+-- CofinalLinearOrderGluing
+open HigherToposTheory.CofinalLinearOrderGluing in
+example : List Lean.Name := [
+  ``intoBase, ``intoTop, ``baseInclusion, ``topInclusion, ``glued, ``comparison,
+  ``inl_comparison, ``inr_comparison, ``unionIso, ``unionIso_hom_ι, ``mem_range_comparison_iff,
+  ``innerAnodyne_comparison, ``isCategoricalEquivalence_comparison]

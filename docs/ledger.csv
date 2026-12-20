@@ -827,7 +827,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 5.4.5.15,Proposition,5.4.5,460,442,planned,,
 5.4.5.16,Corollary,5.4.5,461,443,planned,,
 5.4.6.1,Lemma,5.4.6,461,443,planned,,
-5.4.6.2,Lemma,5.4.6,462,444,planned,,
+5.4.6.2,Lemma,5.4.6,462,444,proved,HigherToposTheory.CofinalLinearOrderGluing.isCategoricalEquivalence_comparison | HigherToposTheory.CofinalLinearOrderGluing.unionIso | HigherToposTheory.CofinalLinearOrderGluing.inl_comparison | HigherToposTheory.CofinalLinearOrderGluing.inr_comparison,The actual simplicial pushout embeds as the union of the two full suborder nerves. Its comparison is inner anodyne for every cofinal suborder including the empty case.
 5.4.6.3,Lemma,5.4.6,462,444,planned,,
 5.4.6.4,Lemma,5.4.6,464,446,planned,,
 5.4.6.5,Lemma,5.4.6,464,446,planned,,
