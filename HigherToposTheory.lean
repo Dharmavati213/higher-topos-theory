@@ -392,7 +392,6 @@ public import HigherToposTheory.Chapter1.CellTreeOrderThinning
 public import HigherToposTheory.Chapter1.LowerStageDiagramAssembly
 public import HigherToposTheory.Chapter1.LowerStageOrderRefinement
 public import HigherToposTheory.Chapter1.KappaGoodCellTreeRefinement
-public import HigherToposTheory.Chapter1.CellTreePairDescent
 public import HigherToposTheory.Chapter3.MarkedLimits
 public import HigherToposTheory.Chapter3.MarkedCartesianBaseChange
 public import HigherToposTheory.Chapter3.MarkedCofibrations
@@ -783,3 +782,11 @@ public import HigherToposTheory.Chapter5.ArrowLimits
 public import HigherToposTheory.Chapter5.FactorizationSystems
 public import HigherToposTheory.Chapter4.RelativeInitialityComparison
 public import HigherToposTheory.Chapter5.Localizations
+public import HigherToposTheory.Chapter1.CellTreePairDescent
+public import HigherToposTheory.Chapter1.LowerSubtreeUnion
+public import HigherToposTheory.Chapter1.SplitIdempotentColimits
+public import HigherToposTheory.Chapter1.RelativeCellAttachmentDiagram
+public import HigherToposTheory.Chapter1.RelativeCellTree
+public import HigherToposTheory.Chapter1.RebasedArrowColimits
+public import HigherToposTheory.Chapter1.CellTreeIdempotents
+public import HigherToposTheory.Chapter1.CellTreeTransfiniteRetracts
