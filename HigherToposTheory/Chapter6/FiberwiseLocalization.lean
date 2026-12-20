@@ -21,8 +21,11 @@ For a vertex `d` of `D`, the strict fiber `C_d = C ×_D {d}` carries the full su
 
 - **Lemma 6.5.2.3** (`IsCartesianFibration.isLocalizationMorphism_of_strictFiber`): an edge of
   `C_d` that exhibits its target as a `(C₀)_d`-localization of its source in `C_d` exhibits its
-  image in `C` as a `C₀`-localization in `C`. The printed conclusion says "C-localization"; the
-  printed proof, and this statement, use `C₀`.
+  image in `C` as a `C₀`-localization in `C`. Here `C₀` is the subcategory the book calls `𝒞′`,
+  and the book writes its fiber as `𝒞⁰_D`. The printed statement ends with "a 𝒞-localization of
+  𝒞", writing `𝒞` both for `𝒞′` and for the source object. The last line of the printed proof
+  gives a `𝒞′`-localization of the source, which is what is proved here. The source erratum is
+  [Hub #3085](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/3085).
 - **Lemma 6.5.2.4** (`IsCartesianFibration.isReflectiveSubcategory_of_strictFiber`): if each
   `(C₀)_d` is reflective in `C_d`, then `C₀` is reflective in `C`.
 
@@ -197,9 +200,8 @@ private theorem homEquiv_fiberChange_baseChange
       (y ≫ fiberChange p d z hz ≫ baseChange p d z hz)).val = SSet.const d := by
   rw [← Category.assoc, simplicialUndercategoryHomEquiv_change,
     simplicialUndercategoryHomEquiv_change, ← prod_id, CategoryTheory.Functor.map_id,
-    Category.id_comp, Category.id_comp, Category.assoc]
-  erw [pullback.condition]
-  rw [← Category.assoc, SSet.comp_const]
+    Category.id_comp, Category.id_comp, Category.assoc, pullback.condition, ← Category.assoc,
+    SSet.comp_const]
 
 /-- A map into the strict fiber lands in `(C₀)_d` when its image in `C` factors through `C₀`. -/
 private theorem range_le_fiberFull {T : SSet.{u}}
@@ -275,7 +277,6 @@ private theorem fiberUnderLift_comp (z : (pullback p (SSet.const d : (Δ[0] : SS
   apply Subtype.ext
   rw [simplicialUndercategoryHomEquiv_change, ← prod_id, CategoryTheory.Functor.map_id,
     Category.id_comp, fiberUnderLift, Equiv.apply_symm_apply, pullback.lift_fst]
-
 
 /-- The map `((C₀)_d)_{z/} ⟶ (C₀)_{c/}` lands in the strict fiber over `v = id_d`. -/
 private def fiberIsoHom (z : (pullback p (SSet.const d : (Δ[0] : SSet.{u}) ⟶ D)) _⦋0⦌)
@@ -377,7 +378,9 @@ Take a Cartesian fibration `p : C ⟶ D` between ∞-categories and `C₀ = full
 the source of each `p`-Cartesian edge lies in `C₀` when its target does. Let `f` be an edge of the
 strict fiber `C_d = C ×_D {d}` exhibiting its target as a `(C₀)_d`-localization of its source,
 where `(C₀)_d` is the full subcategory of `C_d` on the vertices whose image lies in `C₀`. Then the
-image of `f` in `C` exhibits its target as a `C₀`-localization of its source. -/
+image of `f` in `C` exhibits its target as a `C₀`-localization of its source. This corrects a
+misprint in the printed conclusion, recorded in the module documentation and in
+[Hub #3085](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/3085). -/
 theorem IsCartesianFibration.isLocalizationMorphism_of_strictFiber {C D : SSet.{u}}
     [D.Quasicategory] {p : C ⟶ D} (hp : IsCartesianFibration p)
     (P : ObjectProperty C.HomotopyCategory)
@@ -421,8 +424,8 @@ theorem IsCartesianFibration.isLocalizationMorphism_of_strictFiber {C D : SSet.{
       rw [ha]
       apply eq_const_idVertex
       rw [simplicialUndercategoryHomEquiv_change, ← prod_id, CategoryTheory.Functor.map_id,
-        Category.id_comp, Equiv.apply_symm_apply, Category.assoc, Category.assoc]
-      erw [pullback.condition]
+        Category.id_comp, Equiv.apply_symm_apply, Category.assoc, Category.assoc,
+        pullback.condition]
       simp only [SSet.comp_const]
     rw [SSet.const_comp] at h₁
     simpa only [SSet.yonedaEquiv_const] using congrArg SSet.yonedaEquiv h₁

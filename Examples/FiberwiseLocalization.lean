@@ -42,14 +42,8 @@ private abbrev P₀ : ObjectProperty (deltaOne ⊗ deltaOne).HomotopyCategory :=
 private theorem isPullback_fst_snd :
     IsPullback (fst deltaOne deltaOne) (snd deltaOne deltaOne)
       (stdSimplex.isTerminalObj₀.from deltaOne) (stdSimplex.isTerminalObj₀.from deltaOne) :=
-  { w := stdSimplex.isTerminalObj₀.hom_ext _ _
-    isLimit' := ⟨PullbackCone.IsLimit.mk _
-      (fun s ↦ lift s.fst s.snd)
-      (fun _ ↦ CartesianMonoidalCategory.lift_fst _ _)
-      (fun _ ↦ CartesianMonoidalCategory.lift_snd _ _)
-      (fun _ _ hm₁ hm₂ ↦ CartesianMonoidalCategory.hom_ext _ _
-        (hm₁.trans (CartesianMonoidalCategory.lift_fst _ _).symm)
-        (hm₂.trans (CartesianMonoidalCategory.lift_snd _ _).symm))⟩ }
+  IsPullback.of_isLimit_binaryFan_of_isTerminal
+    (CartesianMonoidalCategory.tensorProductIsBinaryProduct _ _) stdSimplex.isTerminalObj₀
 
 /-- The projection `Δ[1] × Δ[1] ⟶ Δ[1]` onto the second factor is a Cartesian fibration. -/
 private theorem isCartesianFibration_snd : IsCartesianFibration (snd deltaOne deltaOne) :=
