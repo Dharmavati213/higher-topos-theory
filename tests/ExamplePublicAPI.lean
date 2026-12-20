@@ -926,3 +926,8 @@ example : List Lean.Name := [
   ``RelativeNerve.strictFiberToLeftAdjointValueNatTrans,
   ``RelativeNerve.simplicialGeometricWeakEquivalences_strictFiberToLeftAdjointValue,
   ``RelativeNerve.simplicialGeometricWeakEquivalences_counit_app]
+
+-- HomotopyLimitRestriction
+example : List Lean.Name := [
+  ``IsHomotopyLimit,
+  ``isHomotopyLimit_limitMap_iff_of_lowerRetraction]
