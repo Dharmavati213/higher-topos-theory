@@ -523,7 +523,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 4.3.2.17,Proposition,4.3.2,302,284,proved,HigherToposTheory.PointwiseKanExtension.pointwiseKanExtensionSection_isLeftAdjoint | HigherToposTheory.PointwiseKanExtension.exists_pointwiseKanExtensionSection_leftAdjoint,The strict pointwise Kan extension section and fixed-base restriction are associated to one Cartesian and coCartesian correspondence over the interval. The final-color portion of each first horn is the boundary of the opposite face and the pointwise boundary-lifting theorem supplies its lift.
 4.3.2.18,Remark,4.3.2,303,285,planned,,
 4.3.3.1,Definition,4.3.3,303,285,proved,HigherToposTheory.LeftExtension | HigherToposTheory.LeftExtensionCylinder | HigherToposTheory.LeftExtension.cylinderEquiv | HigherToposTheory.LeftExtensionCylinder.opIso,Actual oriented diagram-space edge and its equivalence with a map from the time-one pushout having the prescribed time-zero restriction. Includes both cylinder legs and the projection to the interval.
-4.3.3.2,Definition,4.3.3,303,285,planned,,
+4.3.3.2,Definition,4.3.3,303,285,proved,HigherToposTheory.IsLeftKanExtensionAlong | HigherToposTheory.LeftKanExtension.Factorization | HigherToposTheory.LeftKanExtension.isLeftKanFromZeroFiber_iff_pointwise,Categorical-equivalence factorization over the actual cylinder projection with pointwise colimits from the strict zero fiber. The fiber and its evaluation cones compare to the full subcategory of zero vertices.
 4.3.3.3,Remark,4.3.3,304,286,planned,,
 4.3.3.4,Proposition,4.3.3,304,286,planned,,
 4.3.3.5,Proposition,4.3.3,305,287,planned,,
