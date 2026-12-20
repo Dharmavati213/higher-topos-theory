@@ -1310,16 +1310,16 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 7.1.2.2,Remark,7.1.2,711,693,planned,,
 7.1.2.3,Proposition,7.1.2,712,694,planned,,
 7.1.3.1,Warning,7.1.3,713,695,planned,,
-7.1.3.2,Definition,7.1.3,713,695,planned,,
-7.1.3.3,Remark,7.1.3,713,695,planned,,
-7.1.3.4,Remark,7.1.3,714,696,planned,,
-7.1.3.5,Example,7.1.3,714,696,planned,,
-7.1.3.6,Example,7.1.3,714,696,planned,,
-7.1.3.7,Proposition,7.1.3,714,696,planned,,
-7.1.3.8,Corollary,7.1.3,714,696,planned,,
-7.1.3.9,Corollary,7.1.3,715,697,planned,,
-7.1.3.10,Notation,7.1.3,715,697,planned,,
-7.1.3.11,Remark,7.1.3,715,697,planned,,
+7.1.3.2,Definition,7.1.3,713,695,proved,HigherToposTheory.coveringNervePresheaf | HigherToposTheory.coveringNerveSubConstant | HigherToposTheory.mono_coveringNerveSubConstant | HigherToposTheory.sieveSimplicialPresheaf | HigherToposTheory.representableSimplicialPresheaf,"Defines the covering nerve simplicial presheaf N_U, its monomorphic embedding into the constant presheaf Δ^U, and the characteristic presheaves χ_𝒮 and χ_{U₀}."
+7.1.3.3,Remark,7.1.3,713,695,proved,HigherToposTheory.coveringNervePresheaf_map,"Functoriality of N_U in (U, ≤, s) along order-preserving maps p : U →o U' with s' ∘ p = s."
+7.1.3.4,Remark,7.1.3,714,696,proved,HigherToposTheory.coveringNervePresheaf,"Linear order on U is completely independent of the preorder on B (s : U → B is not assumed monotone)."
+7.1.3.5,Example,7.1.3,714,696,proved,HigherToposTheory.coveringNervePresheaf_isInitial_of_isEmpty,"When U is empty, N_U is an initial simplicial presheaf."
+7.1.3.6,Example,7.1.3,714,696,proved,HigherToposTheory.coveringNervePresheaf_punit_iso,"When U = {U₀}, N_U is canonically isomorphic to the representable characteristic presheaf χ_{U₀}."
+7.1.3.7,Proposition,7.1.3,714,696,proved,HigherToposTheory.projectiveCofibration_coveringNervePresheaf_map | HigherToposTheory.projectiveCofibration_coveringNervePresheaf_map_of_boundaryCofib,"For [SemilatticeInf B] and an order embedding p : U ↪o U' with s' ∘ p = s, N_U ⟶ N_{U'} is a projective cofibration."
+7.1.3.8,Corollary,7.1.3,714,696,proved,HigherToposTheory.projectiveCofibrant_coveringNervePresheaf,"For [SemilatticeInf B], every covering nerve simplicial presheaf N_U is projectively cofibrant."
+7.1.3.9,Corollary,7.1.3,715,697,proved,HigherToposTheory.diagramWeakEquivalence_coveringNerveToSieve | HigherToposTheory.coveringNerveToSieve_unique,"For any sieve 𝒮 ⊆ B equipped with a linear ordering, the unique map N_𝒮 ⟶ χ_𝒮 is a pointwise weak equivalence."
+7.1.3.10,Notation,7.1.3,715,697,proved,HigherToposTheory.coveringNerveEval | HigherToposTheory.coveringNerveEval_map,"Defines F(U) = Map_A(N_U, F) as a simplicial set with contravariant functoriality in (U, ≤, s)."
+7.1.3.11,Remark,7.1.3,715,697,proved,HigherToposTheory.coveringNerveEval_punit_iso,"Canonical isomorphism F({U₀}) ≅ F(U₀) for a singleton cover."
 7.1.3.12,Corollary,7.1.3,715,697,planned,,
 7.1.3.13,Lemma,7.1.3,715,697,planned,,
 7.1.3.14,Proposition,7.1.3,715,697,planned,,
