@@ -742,6 +742,12 @@ def LeftExtension.componentMap {f : C₀ ⟶ D} (e : LeftExtension δ f) (x : C�
     (Δ[1] : SSet.{u}) ⟶ D :=
   IntervalCorrespondence.intervalEdge x ≫ MonoidalClosed.uncurry (SSet.yonedaEquiv.symm e.edge.edge)
 
+/-- The component is the evaluation of the given natural transformation on the vertex interval. -/
+theorem LeftExtension.componentMap_eq {f : C₀ ⟶ D} (e : LeftExtension δ f) (x : C₀ _⦋0⦌) :
+    e.componentMap x =
+      IntervalCorrespondence.intervalEdge x ≫ MonoidalClosed.uncurry (SSet.yonedaEquiv.symm e.edge.edge) :=
+  rfl
+
 /-- **HTT Proposition 4.3.3.8.** If the given left extension is left Kan and
 the maps of mapping spaces into `x` are isomorphisms in the homotopy category
 of spaces, its given component at `x` is an equivalence. -/

@@ -95,7 +95,7 @@ example : ¬ IsIso (toKanHomotopyCategory.map
     ((nonempty_rightMappingSpace_stdSimplex_vertices_iff _ _).1 ⟨g.app (op ⦋0⦌) v⟩)
 
 private theorem component_eq_arrow : extension.componentMap (vertex 1) = arrow := by
-  rw [LeftExtension.componentMap, ← LeftExtension.prismIn_toCylinder, extension_toCylinder,
+  rw [LeftExtension.componentMap_eq, ← LeftExtension.prismIn_toCylinder, extension_toCylinder,
     F, LeftExtensionCylinder.prismIn_projection_assoc,
     IntervalCorrespondence.intervalEdge, CartesianMonoidalCategory.lift_snd_assoc, Category.id_comp]
 
