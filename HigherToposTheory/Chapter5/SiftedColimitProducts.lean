@@ -12,8 +12,10 @@ import HigherToposTheory.Chapter4.LimitConeMorphisms
 import HigherToposTheory.Chapter4.FatJoinProduct
 import HigherToposTheory.Chapter4.FunctorSimplicialSetEquivalences
 import HigherToposTheory.Chapter4.FatOvercategory
+import HigherToposTheory.Chapter4.OppositeLimitDiagrams
 import HigherToposTheory.Chapter5.PresheafSequentialColimits
 import all HigherToposTheory.Chapter6.UniversalColimits
+import Mathlib.CategoryTheory.Monoidal.Closed.Functor
 
 /-!
 # Finite products of sifted colimits
@@ -161,6 +163,167 @@ private theorem swapDiagrams_point {T V X : SSet.{u}} (f : V ⟶ (ihom T).obj X)
     functorSimplicialSetVertexEquiv V X ((swapDiagrams f).app (op ⦋0⦌) t) =
       f ≫ evalAtVertex t X := by
   rw [← swapDiagrams_evaluation, swapDiagrams_swapDiagrams]
+
+private theorem exists_colimitConeFamily {K V X : SSet.{u}} [X.Quasicategory]
+    (p : V ⟶ (ihom K).obj X)
+    (hcol : ∀ d : K ⟶ X, ∃ c : simplicialRightCone K ⟶ X,
+      simplicialRightConeDiagram.app K ≫ c = d ∧ IsColimitDiagram c) :
+    ∃ c : V ⟶ (ihom (simplicialRightCone K)).obj X,
+      c ≫ (pre (simplicialRightConeDiagram.app K)).app X = p ∧
+      ∀ v : V _⦋0⦌, IsColimitDiagram (functorSimplicialSetVertexEquiv _ X (c.app (op ⦋0⦌) v)) := by
+  obtain ⟨c, hc, hlim⟩ := exists_colimitDiagram_functorSimplicialSet (swapDiagrams p)
+    (fun v ↦ hcol (swapDiagrams p ≫ evalAtVertex v X))
+  change simplicialRightCone K ⟶ (ihom V).obj X at c
+  let i : K ⟶ simplicialRightCone K := simplicialRightConeDiagram.app K
+  refine ⟨swapDiagrams c, ?_, ?_⟩
+  · change swapDiagrams c ≫ (pre i).app X = p
+    have he : i ≫ swapDiagrams (swapDiagrams c) = swapDiagrams p :=
+      (congrArg (fun d ↦ i ≫ d) (swapDiagrams_swapDiagrams c)).trans hc
+    rw [precomp_swapDiagrams] at he
+    exact (swapDiagrams_swapDiagrams _).symm.trans
+      ((congrArg swapDiagrams he).trans (swapDiagrams_swapDiagrams p))
+  · intro v
+    rw (config := {transparency := .default}) [swapDiagrams_point]
+    exact (isColimitDiagram_functorSimplicialSet_iff c (fun w ↦ hcol _)).1 hlim v
+
+/-- Existence of colimits of shape `K` supplies a strict section of the original
+restriction of colimit diagrams to their bases. -/
+theorem exists_colimitDiagramSection_of_colimits {K X : SSet.{u}} [X.Quasicategory]
+    (hcol : ∀ d : K ⟶ X, ∃ c : simplicialRightCone K ⟶ X,
+      simplicialRightConeDiagram.app K ≫ c = d ∧ IsColimitDiagram c) :
+    ∃ s : functorSimplicialSet K X ⟶ (colimitDiagrams K X : SSet.{u}),
+      s ≫ colimitDiagramRestriction K X = 𝟙 _ := by
+  obtain ⟨c, hc, hlim⟩ := exists_colimitConeFamily (𝟙 ((ihom K).obj X)) hcol
+  have hr : Subcomplex.range c ≤ colimitDiagrams K X := by
+    rintro n _ ⟨x, rfl⟩
+    apply (mem_colimitDiagrams _).2
+    intro v
+    change IsColimitDiagram (functorSimplicialSetVertexEquiv (simplicialRightCone K) X
+      (((ihom (simplicialRightCone K)).obj X).map v.op (c.app n x)))
+    have hn := ConcreteCategory.congr_hom (c.naturality v.op) x
+    change c.app (op ⦋0⦌) (((ihom K).obj X).map v.op x) =
+      ((ihom (simplicialRightCone K)).obj X).map v.op (c.app n x) at hn
+    rw (config := {transparency := .default}) [← hn]
+    exact hlim _
+  refine ⟨Subcomplex.lift c hr, ?_⟩
+  unfold colimitDiagramRestriction
+  rw (config := {transparency := .default}) [← Category.assoc, Subcomplex.lift_ι]
+  exact hc
+
+-- The opposite function-space comparison from OppositeAbsolutePointKan,
+-- in the common universe of the two shapes.
+private abbrev O := SSet.opFunctor.{u}
+
+private instance : O.{u}.IsEquivalence := SSet.opEquivalence.isEquivalence_functor
+private instance : PreservesLimits O.{u} :=
+  SSet.opEquivalence.toAdjunction.rightAdjoint_preservesLimits
+private instance : MonoidalClosedFunctor O.{u} :=
+  cartesianClosedFunctorOfLeftAdjointPreservesBinaryProducts O SSet.opEquivalence.toAdjunction
+
+private def oppositeFunctionSpace (J X : SSet.{u}) :
+    ((ihom J).obj X).op ≅ (ihom J.op).obj X.op :=
+  asIso ((expComparison O J).app X)
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem oppositeFunctionSpace_pre {A B X : SSet.{u}} (i : A ⟶ B) :
+    O.map ((pre i).app X) ≫ (oppositeFunctionSpace A X).hom =
+      (oppositeFunctionSpace B X).hom ≫ (pre (O.map i)).app X.op :=
+  (congrArg (fun t ↦ t.app X) (expComparison_whiskerLeft O i)).symm
+
+private theorem uncurry_vertex {A B : SSet.{u}} (f : A ⟶ B) :
+    uncurry (SSet.yonedaEquiv.symm (functionSpaceVertexEquiv A B f)) = fst _ _ ≫ f := by
+  have h : (SSet.const (stdSimplex.obj₀Equiv.symm 0) : (Δ[0] : SSet.{u}) ⟶ Δ[0]) = 𝟙 _ :=
+    stdSimplex.isTerminalObj₀.hom_ext _ _
+  simpa only [h, Category.id_comp] using uncurry_functionSpaceDiagramPoint f Δ[0]
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem oppositeFunctionSpace_vertex {J X : SSet.{u}} (f : J ⟶ X) :
+    (oppositeFunctionSpace J X).hom.app (op ⦋0⦌)
+      (opObjEquiv.symm (functionSpaceVertexEquiv J X f)) =
+        functionSpaceVertexEquiv J.op X.op (O.map f) := by
+  let v := functionSpaceVertexEquiv J X f
+  let q : (Δ[0] : SSet.{u}) ⟶ (ihom J).obj X := SSet.yonedaEquiv.symm v
+  let j := stdSimplex.opIso.{u} ⦋0⦌
+  have hv : SSet.yonedaEquiv.symm (opObjEquiv.symm v) = j.inv ≫ O.map q := by
+    rw [SSet.yonedaEquiv_symm_zero]
+    change _ = j.inv ≫ O.map (SSet.yonedaEquiv.symm v)
+    rw [SSet.yonedaEquiv_symm_zero, opFunctor_map_const_vertex, Iso.inv_hom_id_assoc]
+  apply SSet.yonedaEquiv.symm.injective
+  rw [← SSet.yonedaEquiv_symm_comp, hv, Category.assoc]
+  apply uncurry_injective
+  rw [uncurry_natural_left, uncurry_natural_left]
+  change J.op ◁ j.inv ≫ J.op ◁ O.map q ≫ uncurry ((expComparison O J).app X) = _
+  rw [uncurry_expComparison, ← prodComparison_inv_natural_whiskerLeft_assoc,
+    ← Functor.map_comp, ← uncurry_eq]
+  have hq : uncurry q = fst J Δ[0] ≫ f := uncurry_vertex f
+  have hf : inv (CartesianMonoidalCategory.prodComparison O J Δ[0]) ≫ O.map (fst J Δ[0]) =
+      fst J.op (Δ[0] : SSet.{u}).op := by
+    rw [IsIso.inv_comp_eq]
+    exact (CartesianMonoidalCategory.prodComparison_fst O J Δ[0]).symm
+  rw [hq, Functor.map_comp, ← Category.assoc (inv (CartesianMonoidalCategory.prodComparison O J Δ[0])),
+    hf, whiskerLeft_fst_assoc, uncurry_vertex]
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem oppositeFunctionSpace_map_vertex {J V X : SSet.{u}}
+    (p : V ⟶ (ihom J).obj X) (v : V.op _⦋0⦌) :
+    functorSimplicialSetVertexEquiv J.op X.op
+      ((O.map p ≫ (oppositeFunctionSpace J X).hom).app (op ⦋0⦌) v) =
+        O.map (functorSimplicialSetVertexEquiv J X (p.app (op ⦋0⦌) (opObjEquiv v))) := by
+  apply (functorSimplicialSetVertexEquiv J.op X.op).symm.injective
+  rw [Equiv.symm_apply_apply,
+    functorSimplicialSetVertexEquiv_symm_eq_functionSpaceVertexEquiv]
+  have hv : (O.map p).app (op ⦋0⦌) v =
+      opObjEquiv.symm (p.app (op ⦋0⦌) (opObjEquiv v)) := rfl
+  rw [NatTrans.comp_app, types_comp_apply, hv]
+  have h := oppositeFunctionSpace_vertex
+    (functorSimplicialSetVertexEquiv J X (p.app (op ⦋0⦌) (opObjEquiv v)))
+  rw [← functorSimplicialSetVertexEquiv_symm_eq_functionSpaceVertexEquiv,
+    Equiv.symm_apply_apply] at h
+  exact h
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem exists_limitConeFamily {J V X : SSet.{u}} [X.Quasicategory]
+    (p : V ⟶ (ihom J).obj X)
+    (hlim : ∀ d : J ⟶ X, ∃ c : simplicialLeftCone J ⟶ X,
+      simplicialLeftConeDiagram.app J ≫ c = d ∧ IsLimitDiagram c) :
+    ∃ b : V ⟶ (ihom (simplicialLeftCone J)).obj X,
+      b ≫ (pre (simplicialLeftConeDiagram.app J)).app X = p ∧
+      ∀ v : V _⦋0⦌, IsLimitDiagram (functorSimplicialSetVertexEquiv _ X (b.app (op ⦋0⦌) v)) := by
+  let i : J ⟶ simplicialLeftCone J := simplicialLeftConeDiagram.app J
+  let e := simplicialLeftConeOpIso J
+  have he : O.map i ≫ e.hom = simplicialRightConeDiagram.app J.op :=
+    (Iso.eq_comp_inv e).1 (simplicialLeftConeOpIso_inv_diagram J).symm
+  let : X.op.Quasicategory := quasicategory_op
+  have hcol (d : J.op ⟶ X.op) : ∃ c : simplicialRightCone J.op ⟶ X.op,
+      simplicialRightConeDiagram.app J.op ≫ c = d ∧ IsColimitDiagram c := by
+    obtain ⟨c, hc, hl⟩ := hlim (O.preimage d)
+    refine ⟨oppositeLimitConeDiagram c, ?_, (isLimitDiagram_iff_isColimitDiagram_opposite c).1 hl⟩
+    rw [oppositeLimitConeDiagram, ← Category.assoc, simplicialLeftConeOpIso_inv_diagram,
+      ← Functor.map_comp, hc, Functor.map_preimage]
+  obtain ⟨c, hc, hcc⟩ := exists_colimitConeFamily (O.map p ≫ (oppositeFunctionSpace J X).hom) hcol
+  let b := O.preimage (c ≫ (pre e.hom).app X.op ≫ (oppositeFunctionSpace _ X).inv)
+  have hb : O.map b ≫ (oppositeFunctionSpace _ X).hom = c ≫ (pre e.hom).app X.op := by
+    simp only [b, Functor.map_preimage, Category.assoc, Iso.inv_hom_id, Category.comp_id]
+  refine ⟨b, ?_, ?_⟩
+  · apply O.map_injective
+    apply (cancel_mono (oppositeFunctionSpace J X).hom).1
+    change O.map (b ≫ (pre i).app X) ≫ _ = _
+    rw [Functor.map_comp, Category.assoc, oppositeFunctionSpace_pre i, ← Category.assoc, hb]
+    rw [Category.assoc, ← NatTrans.comp_app, ← pre_map, he]
+    exact hc
+  · intro v
+    apply (isLimitDiagram_iff_isColimitDiagram_opposite _).2
+    have hv := oppositeFunctionSpace_map_vertex b (opObjEquiv.symm v)
+    rw [hb, Equiv.apply_symm_apply] at hv
+    have hv' : functorSimplicialSetVertexEquiv _ X.op
+        ((c ≫ (pre e.hom).app X.op).app (op ⦋0⦌) (opObjEquiv.symm v)) =
+        e.hom ≫ functorSimplicialSetVertexEquiv _ X.op (c.app (op ⦋0⦌) (opObjEquiv.symm v)) := by
+      rw [← swapDiagrams_evaluation, ← precomp_swapDiagrams, Category.assoc,
+        swapDiagrams_evaluation]
+    change IsColimitDiagram (e.inv ≫ O.map
+      (functorSimplicialSetVertexEquiv (simplicialLeftCone J) X (b.app (op ⦋0⦌) v)))
+    rw (config := {transparency := .default}) [← hv, hv', Iso.inv_hom_id_assoc]
+    exact hcc _
 
 private def fatConeEvaluation {J Y : SSet.{u}} (p : J ⟶ Y) :
     simplicialOvercategory p ⟶ (ihom (fatJoin (Δ[0] : SSet.{u}) J)).obj Y :=
@@ -323,6 +486,54 @@ abbrev binaryProductShape : SSet.{u} := (Δ[0] : SSet.{u}) ⨿ (Δ[0] : SSet.{u}
   SSet.yonedaEquiv ((if i then coprod.inr else coprod.inl) ≫
     simplicialLeftConeDiagram.app binaryProductShape)
 
+/-- A family of binary product cones over the two literal projections. -/
+structure IsBinaryProductFamily {X : SSet.{u}}
+    (b : X ⊗ X ⟶ (ihom (simplicialLeftCone binaryProductShape)).obj X) : Prop where
+  fst_eq : b ≫ evalAtVertex (binaryProductFoot false) X = fst X X
+  snd_eq : b ≫ evalAtVertex (binaryProductFoot true) X = snd X X
+  isLimit : ∀ z : (X ⊗ X) _⦋0⦌,
+    IsLimitDiagram (functorSimplicialSetVertexEquiv _ X (b.app (op ⦋0⦌) z))
+
+private theorem exists_binaryProductFamily {X : SSet.{u}} [X.Quasicategory]
+    (hprod : ∀ d : binaryProductShape ⟶ X, ∃ c : simplicialLeftCone binaryProductShape ⟶ X,
+      simplicialLeftConeDiagram.app binaryProductShape ≫ c = d ∧ IsLimitDiagram c) :
+    ∃ b, IsBinaryProductFamily (X := X) b := by
+  let V := X ⊗ X
+  let A : SSet.{u} := Δ[0]
+  let j := simplicialLeftConeDiagram.app binaryProductShape
+  let q : binaryProductShape ⟶ (ihom V).obj X := coprod.desc
+    (curry (fst V A ≫ fst X X)) (curry (fst V A ≫ snd X X))
+  obtain ⟨b, hb, hlim⟩ := exists_limitConeFamily (swapDiagrams q) hprod
+  have hbase : j ≫ swapDiagrams b = q := by
+    rw [precomp_swapDiagrams, hb, swapDiagrams_swapDiagrams]
+  have hfoot (l : A ⟶ binaryProductShape) (f : V ⟶ X)
+      (hl : l ≫ q = curry (fst V A ≫ f)) :
+      b ≫ evalAtVertex (SSet.yonedaEquiv (l ≫ j)) X = f := by
+    rw [← swapDiagrams_point]
+    have he : (swapDiagrams b).app (op ⦋0⦌) (SSet.yonedaEquiv (l ≫ j)) =
+        SSet.yonedaEquiv (curry (fst V A ≫ f)) := by
+      rw [← SSet.yonedaEquiv_comp, Category.assoc, hbase, hl]
+    rw [he]
+    apply (functorSimplicialSetVertexEquiv V X).symm.injective
+    rw (config := {transparency := .default})
+      [Equiv.symm_apply_apply, functorSimplicialSetVertexEquiv_symm_eq_functionSpaceVertexEquiv]
+  exact ⟨b, hfoot coprod.inl _ (coprod.inl_desc _ _),
+    hfoot coprod.inr _ (coprod.inr_desc _ _), hlim⟩
+
+/-- The coherent binary product family chosen from existence of actual binary products. -/
+def binaryProductFamily {X : SSet.{u}} [X.Quasicategory]
+    (hprod : ∀ d : binaryProductShape ⟶ X, ∃ c : simplicialLeftCone binaryProductShape ⟶ X,
+      simplicialLeftConeDiagram.app binaryProductShape ≫ c = d ∧ IsLimitDiagram c) :
+    X ⊗ X ⟶ (ihom (simplicialLeftCone binaryProductShape)).obj X :=
+  (exists_binaryProductFamily hprod).choose
+
+/-- The chosen family is limiting at each pair and has both original projections. -/
+theorem isBinaryProductFamily_binaryProductFamily {X : SSet.{u}} [X.Quasicategory]
+    (hprod : ∀ d : binaryProductShape ⟶ X, ∃ c : simplicialLeftCone binaryProductShape ⟶ X,
+      simplicialLeftConeDiagram.app binaryProductShape ≫ c = d ∧ IsLimitDiagram c) :
+    IsBinaryProductFamily (binaryProductFamily hprod) :=
+  (exists_binaryProductFamily hprod).choose_spec
+
 private theorem binaryCone_vertices (v : (simplicialLeftCone binaryProductShape.{u}) _⦋0⦌) :
     v = simplicialLeftConeVertex _ ∨ ∃ i : Bool, v = binaryProductFoot i := by
   let : Subsingleton ((Δ[0] : SSet.{u}) _⦋0⦌) :=
@@ -431,6 +642,89 @@ theorem pointwiseBinaryProductCone_foot {K X : SSet.{u}}
   cases i
   · exact lift_fst _ _
   · exact lift_snd _ _
+
+private theorem binaryCone_base_eq {K X : SSet.{u}}
+    {p q : simplicialLeftCone binaryProductShape ⟶ (ihom K).obj X}
+    (hfoot : ∀ i : Bool, swapDiagrams p ≫ evalAtVertex (binaryProductFoot i) X =
+      swapDiagrams q ≫ evalAtVertex (binaryProductFoot i) X) :
+    simplicialLeftConeDiagram.app _ ≫ p = simplicialLeftConeDiagram.app _ ≫ q := by
+  let leg (i : Bool) : (Δ[0] : SSet.{u}) ⟶ simplicialLeftCone binaryProductShape :=
+    (if i then coprod.inr else coprod.inl) ≫ simplicialLeftConeDiagram.app _
+  have hleg (i : Bool) : leg i ≫ p = leg i ≫ q := by
+    apply SSet.yonedaEquiv.injective
+    apply (functorSimplicialSetVertexEquiv K X).injective
+    rw (config := {transparency := .default}) [SSet.yonedaEquiv_comp, SSet.yonedaEquiv_comp]
+    change (functorSimplicialSetVertexEquiv K X) (p.app _ (binaryProductFoot i)) =
+      (functorSimplicialSetVertexEquiv K X) (q.app _ (binaryProductFoot i))
+    rw (config := {transparency := .default}) [← swapDiagrams_evaluation, ← swapDiagrams_evaluation]
+    exact hfoot i
+  apply coprod.hom_ext
+  · exact (Category.assoc _ _ _).symm.trans ((hleg false).trans (Category.assoc _ _ _))
+  · exact (Category.assoc _ _ _).symm.trans ((hleg true).trans (Category.assoc _ _ _))
+
+/-- The two fixed-variable functors of the actual product family preserve all
+colimit cones of shape `K`. -/
+abbrev BinaryProductPreservesColimitsSeparately (K : SSet.{u}) {X : SSet.{u}}
+    (b : X ⊗ X ⟶ (ihom (simplicialLeftCone binaryProductShape)).obj X) : Prop :=
+  (∀ y : (Δ[0] : SSet.{u}) ⟶ X, ∀ c : simplicialRightCone K ⟶ X,
+    IsColimitDiagram c → IsColimitDiagram (c ≫ lift (𝟙 X) (stdSimplex.isTerminalObj₀.from X ≫ y)
+      ≫ b ≫ evalAtVertex (simplicialLeftConeVertex binaryProductShape) X)) ∧
+  (∀ x : (Δ[0] : SSet.{u}) ⟶ X, ∀ c : simplicialRightCone K ⟶ X,
+    IsColimitDiagram c → IsColimitDiagram (c ≫ lift (stdSimplex.isTerminalObj₀.from X ≫ x) (𝟙 X)
+      ≫ b ≫ evalAtVertex (simplicialLeftConeVertex binaryProductShape) X))
+
+/-- Separate colimit preservation depends only on the product functor up to
+the equivalence comparing product cones with the same two projections. -/
+theorem binaryProductPreservesColimitsSeparately_iff {K X : SSet.{u}} [X.Quasicategory]
+    {b b' : X ⊗ X ⟶ (ihom (simplicialLeftCone binaryProductShape)).obj X}
+    (hb : IsBinaryProductFamily b) (hb' : IsBinaryProductFamily b') :
+    BinaryProductPreservesColimitsSeparately K b ↔ BinaryProductPreservesColimitsSeparately K b' := by
+  let V := X ⊗ X
+  let L := simplicialLeftCone binaryProductShape
+  let a := simplicialLeftConeVertex binaryProductShape
+  let : ((ihom V).obj X).Quasicategory := functorSimplicialSet_quasicategory V X
+  have hlim (f : V ⟶ (ihom L).obj X) (hf : IsBinaryProductFamily f) :
+      IsLimitDiagram (swapDiagrams f) := by
+    apply limitDiagram_of_pointwise
+    intro z
+    rw (config := {transparency := .default}) [swapDiagrams_evaluation]
+    exact hf.isLimit z
+  have hbase : simplicialLeftConeDiagram.app _ ≫ swapDiagrams b =
+      simplicialLeftConeDiagram.app _ ≫ swapDiagrams b' := by
+    apply binaryCone_base_eq
+    intro i
+    rw [swapDiagrams_swapDiagrams, swapDiagrams_swapDiagrams]
+    cases i
+    · exact hb.fst_eq.trans hb'.fst_eq.symm
+    · exact hb.snd_eq.trans hb'.snd_eq.symm
+  obtain ⟨h⟩ := limit_cones_areHomotopic hbase (hlim b hb) (hlim b' hb')
+  let F := SSet.mapHomotopyCategory (evalAtVertex a ((ihom V).obj X))
+  have ha (f : V ⟶ (ihom L).obj X) :
+      F.obj (diagramHomotopyObject (swapDiagrams f)) = diagramHomotopyObject (f ≫ evalAtVertex a X) := by
+    change SSet.HomotopyCategory.mk ((evalAtVertex a ((ihom V).obj X)).app (op ⦋0⦌)
+      (functionSpaceVertexEquiv L ((ihom V).obj X) (swapDiagrams f))) = _
+    congr 1
+    rw [← Equiv.apply_symm_apply SSet.yonedaEquiv
+      (functionSpaceVertexEquiv L ((ihom V).obj X) (swapDiagrams f)), ← SSet.yonedaEquiv_comp,
+      comp_evalAtVertex, uncurry_vertex, lift_fst_assoc, SSet.const_comp, SSet.yonedaEquiv_const]
+    rw (config := {transparency := .default})
+      [← functorSimplicialSetVertexEquiv_symm_eq_functionSpaceVertexEquiv, ← swapDiagrams_point,
+        Equiv.symm_apply_apply]
+  rw [functorSimplicialSetVertexEquiv_symm_eq_functionSpaceVertexEquiv,
+    functorSimplicialSetVertexEquiv_symm_eq_functionSpaceVertexEquiv] at h
+  have hh : AreHomotopic (b ≫ evalAtVertex a X) (b' ≫ evalAtVertex a X) := by
+    rw [AreHomotopic, functorSimplicialSetVertexEquiv_symm_eq_functionSpaceVertexEquiv,
+      functorSimplicialSetVertexEquiv_symm_eq_functionSpaceVertexEquiv]
+    exact ⟨eqToIso (ha b).symm ≪≫ F.mapIso h ≪≫ eqToIso (ha b')⟩
+  have hcomp (c : simplicialRightCone K ⟶ X) (i : X ⟶ V) :
+      IsColimitDiagram (c ≫ i ≫ b ≫ evalAtVertex a X) ↔
+        IsColimitDiagram (c ≫ i ≫ b' ≫ evalAtVertex a X) := by
+    have h := isColimitDiagram_comp_iff_of_areHomotopic hh (c ≫ i)
+    rw (config := {transparency := .default}) [Category.assoc c i, Category.assoc c i] at h
+    exact h
+  exact and_congr
+    (forall_congr' fun _ ↦ forall_congr' fun c ↦ imp_congr_right fun _ ↦ hcomp c _)
+    (forall_congr' fun _ ↦ forall_congr' fun c ↦ imp_congr_right fun _ ↦ hcomp c _)
 
 private theorem binary_cone_family {K X : SSet.{u}} [X.Quasicategory]
     (hK : Nonempty (K _⦋0⦌)) (hdiag : IsCofinal (lift (𝟙 K) (𝟙 K)))
@@ -557,20 +851,7 @@ theorem isLimitDiagram_binary_postcomp_colimitFunctorFromSection_of_sifted
     cases i
     · rw [h₀, lift_fst]
     · rw [h₁, lift_snd]
-  let leg (i : Bool) : (Δ[0] : SSet.{u}) ⟶ simplicialLeftCone binaryProductShape :=
-    (if i then coprod.inr else coprod.inl) ≫ simplicialLeftConeDiagram.app _
-  have hleg (i : Bool) : leg i ≫ p = leg i ≫ q := by
-    apply SSet.yonedaEquiv.injective
-    apply (functorSimplicialSetVertexEquiv K X).injective
-    rw (config := {transparency := .default}) [SSet.yonedaEquiv_comp, SSet.yonedaEquiv_comp]
-    change (functorSimplicialSetVertexEquiv K X) (p.app _ (binaryProductFoot i)) =
-      (functorSimplicialSetVertexEquiv K X) (q.app _ (binaryProductFoot i))
-    rw (config := {transparency := .default}) [← swapDiagrams_evaluation, ← swapDiagrams_evaluation]
-    exact (hfoot i).symm
-  have he : simplicialLeftConeDiagram.app _ ≫ p = simplicialLeftConeDiagram.app _ ≫ q := by
-    apply coprod.hom_ext
-    · exact (Category.assoc _ _ _).symm.trans ((hleg false).trans (Category.assoc _ _ _))
-    · exact (Category.assoc _ _ _).symm.trans ((hleg true).trans (Category.assoc _ _ _))
+  have he := binaryCone_base_eq (fun i ↦ (hfoot i).symm)
   let : ((ihom K).obj X).Quasicategory := functorSimplicialSet_quasicategory K X
   have h := (limit_cones_areHomotopic he hp hq).comp_right (colimitFunctorFromSection s)
   exact (limitDiagram_iff_of_areHomotopic h).2
@@ -606,6 +887,32 @@ theorem colimitFunctorFromSection_preservesFiniteProducts_of_sifted
   ⟨isLimitDiagram_terminal_postcomp_colimitFunctorFromSection_of_sifted hK hdiag t ht hs,
     isLimitDiagram_binary_postcomp_colimitFunctorFromSection_of_sifted
       hK hdiag hcol b h₀ h₁ hb hsep₀ hsep₁ hs⟩
+
+/-- HTT Lemma 5.5.8.11 from existence of the printed colimits and products.
+The strict section defines a colimit functor on the original shape. This
+functor preserves every terminal cone and every binary product cone by
+postcomposition of the entire given cone. Separate preservation can be
+tested on any product family by `binaryProductPreservesColimitsSeparately_iff`. -/
+theorem exists_colimitFunctor_preservesFiniteProducts_of_sifted
+    {K X : SSet.{u}} [X.Quasicategory]
+    (hK : Nonempty (K _⦋0⦌)) (hdiag : IsCofinal (lift (𝟙 K) (𝟙 K)))
+    (hcol : ∀ d : K ⟶ X, ∃ c : simplicialRightCone K ⟶ X,
+      simplicialRightConeDiagram.app K ≫ c = d ∧ IsColimitDiagram c)
+    (hterm : ∃ t : simplicialLeftCone (⊥_ SSet.{u}) ⟶ X, IsLimitDiagram t)
+    (hprod : ∀ d : binaryProductShape ⟶ X, ∃ c : simplicialLeftCone binaryProductShape ⟶ X,
+      simplicialLeftConeDiagram.app binaryProductShape ≫ c = d ∧ IsLimitDiagram c)
+    (hsep : BinaryProductPreservesColimitsSeparately K (binaryProductFamily hprod)) :
+    ∃ s : functorSimplicialSet K X ⟶ (colimitDiagrams K X : SSet.{u}),
+      s ≫ colimitDiagramRestriction K X = 𝟙 _ ∧
+      (∀ p : simplicialLeftCone (⊥_ SSet.{u}) ⟶ (ihom K).obj X,
+        IsLimitDiagram p → IsLimitDiagram (p ≫ colimitFunctorFromSection s)) ∧
+      (∀ p : simplicialLeftCone binaryProductShape ⟶ (ihom K).obj X,
+        IsLimitDiagram p → IsLimitDiagram (p ≫ colimitFunctorFromSection s)) := by
+  obtain ⟨s, hs⟩ := exists_colimitDiagramSection_of_colimits hcol
+  obtain ⟨t, ht⟩ := hterm
+  have hb := isBinaryProductFamily_binaryProductFamily hprod
+  exact ⟨s, hs, colimitFunctorFromSection_preservesFiniteProducts_of_sifted
+    hK hdiag hcol t ht _ hb.fst_eq hb.snd_eq hb.isLimit hsep.1 hsep.2 hs⟩
 
 end
 

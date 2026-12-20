@@ -1,7 +1,13 @@
 module
 
-import HigherToposTheory
-import all HigherToposTheory.Chapter5.ColimitDiagramRestriction
+import HigherToposTheory.Chapter1.SimplicialJoin
+import HigherToposTheory.Chapter4.CofinalCategoricalEquivalences
+import HigherToposTheory.Chapter4.OppositeLimitDiagrams
+import HigherToposTheory.Chapter4.RelativeColimitBaseChange
+import HigherToposTheory.Chapter4.RelativeColimits
+import HigherToposTheory.Chapter5.SiftedColimitProducts
+import LeanFormalizations.Quasicategories.CoherentCylinder
+import LeanFormalizations.Quasicategories.FilteredCategoricalEquivalence
 import all LeanFormalizations.Quasicategories.SimplicialJoinQuasicategory
 
 /-!
@@ -34,9 +40,10 @@ private theorem allColimits {X J : SSet.{0}} (h : trivialKanFibrations (terminal
   (isColimitDiagram_iff_isRelativeColimit_of_isTerminal terminalIsTerminal _ c).2
     (isRelativeColimitDiagram_of_trivialKanFibrations h c)
 
-private theorem oppositeTerminalFibration : trivialKanFibrations (terminal.from I.op) := by
-  let f := terminal.from I
-  have hf := coherentIso.rlp_terminal_from.{0}
+private theorem oppositeTerminalFibration_of {X : SSet.{0}}
+    (h : trivialKanFibrations (terminal.from X)) : trivialKanFibrations (terminal.from X.op) := by
+  let f := terminal.from X
+  have hf := (trivialKanFibrations_eq_rlp_monomorphisms ▸ h)
   have ho : trivialKanFibrations (SSet.opFunctor.map f) := by
     rw [trivialKanFibrations_eq_rlp_monomorphisms]
     intro A B i hi
@@ -55,11 +62,11 @@ private theorem oppositeTerminalFibration : trivialKanFibrations (terminal.from 
     terminalIsTerminal.isTerminalObj SSet.opFunctor
   let e := hT.uniqueUpToIso terminalIsTerminal
   have h := trivialKanFibrations.comp_mem _ _ ho (trivialKanFibrations.of_isIso e.hom)
-  simpa only [terminalIsTerminal.hom_ext (SSet.opFunctor.map f ≫ e.hom) (terminal.from I.op)] using h
+  simpa only [terminalIsTerminal.hom_ext (SSet.opFunctor.map f ≫ e.hom) (terminal.from X.op)] using h
 
 private theorem allLimits {J : SSet.{0}} (c : simplicialLeftCone J ⟶ I) : IsLimitDiagram c :=
   (isLimitDiagram_iff_isColimitDiagram_opposite c).2
-    (allColimits oppositeTerminalFibration _)
+    (allColimits (oppositeTerminalFibration_of terminalFibration) _)
 
 private theorem siftedDiagonal : IsCofinal (lift (𝟙 I) (𝟙 I)) := by
   let f := terminal.from I
@@ -135,24 +142,102 @@ private theorem family_foot (i : Bool) :
 private def movingCone : V ⟶ (ihom I).obj I :=
   pointwiseBinaryProductCone family (𝟙 I) (SSet.const coherentIso.x₁)
 
-example : functorSimplicialSetVertexEquiv I I
-    (movingCone.app (op ⦋0⦌) (binaryProductFoot false)) = 𝟙 I :=
-  pointwiseBinaryProductCone_foot family _ _ false (family_foot false)
+-- Join the apex with each inclusion of the two-point shape separately.
+private def footInclusion (i : Bool) : (Δ[0] : SSet.{0}) ⟶ P :=
+  if i then coprod.inr else coprod.inl
 
-example : functorSimplicialSetVertexEquiv I I
-    (movingCone.app (op ⦋0⦌) (binaryProductFoot true)) = SSet.const coherentIso.x₁ :=
-  pointwiseBinaryProductCone_foot family _ _ true (family_foot true)
+private def projectionEdge (i : Bool) : (Δ[1] : SSet.{0}) ⟶ V :=
+  (HigherToposTheory.simplicialJoinStdIso.{0} 0 0).inv ≫ simplicialLeftConeFunctor.map (footInclusion i)
 
-example : ¬ ∃ x : I _⦋0⦌, (𝟙 I : I ⟶ I) = SSet.const x := by
-  rintro ⟨x, hx⟩
-  have he (a : I _⦋0⦌) : a = x := by
-    have hh := congrArg (fun m : I ⟶ I ↦ m.app (op ⦋0⦌) a) hx
-    simpa [SSet.const_app] using hh
-  exact x₀_ne_x₁ ((he _).trans (he _).symm)
+private theorem projectionSource (i : Bool) :
+    stdSimplex.δ (1 : Fin 2) ≫ projectionEdge i = simplicialLeftConePoint.app P := by
+  have h : HigherToposTheory.simplicialJoinInl (Δ[0] : SSet.{0}) (Δ[0] : SSet.{0}) ≫
+      (HigherToposTheory.simplicialJoinStdIso.{0} 0 0).hom = stdSimplex.δ (1 : Fin 2) := by
+    rw [HigherToposTheory.simplicialJoinStdIso_inl 0 0]
+    congr 1
+    ext j
+    fin_cases j
+    rfl
+  rw (config := {transparency := .default}) [← h, projectionEdge, Category.assoc, Iso.hom_inv_id_assoc]
+  exact (simplicialLeftConePoint.naturality (footInclusion i)).symm.trans (Category.id_comp _)
 
-private theorem preserved_moving_cone {s : functorSimplicialSet I I ⟶ (colimitDiagrams I I : SSet.{0})}
-    (hs : s ≫ colimitDiagramRestriction I I = 𝟙 _) :
-    IsLimitDiagram (movingCone ≫ colimitFunctorFromSection s) := by
+private theorem projectionTarget (i : Bool) :
+    stdSimplex.δ (0 : Fin 2) ≫ projectionEdge i =
+      footInclusion i ≫ simplicialLeftConeDiagram.app P := by
+  have h : HigherToposTheory.simplicialJoinInr (Δ[0] : SSet.{0}) (Δ[0] : SSet.{0}) ≫
+      (HigherToposTheory.simplicialJoinStdIso.{0} 0 0).hom = stdSimplex.δ (0 : Fin 2) := by
+    rw [HigherToposTheory.simplicialJoinStdIso_inr 0 0]
+    congr 1
+    ext j
+    fin_cases j
+    rfl
+  rw (config := {transparency := .default}) [← h, projectionEdge, Category.assoc, Iso.hom_inv_id_assoc]
+  exact (simplicialLeftConeDiagram.naturality (footInclusion i)).symm
+
+private theorem originalTarget (i : Bool) :
+    functorSimplicialSetVertexEquiv I I
+      (SSet.yonedaEquiv (stdSimplex.δ (0 : Fin 2) ≫
+        (projectionEdge i ≫ movingCone))) = if i then SSet.const coherentIso.x₁ else 𝟙 I := by
+  have ht := congrArg (fun f : (Δ[0] : SSet.{0}) ⟶ V ↦ f ≫ movingCone) (projectionTarget i)
+  rw [Category.assoc] at ht
+  have h := congrArg (fun f : (Δ[0] : SSet.{0}) ⟶ functorSimplicialSet I I ↦
+    functorSimplicialSetVertexEquiv I I (SSet.yonedaEquiv f)) ht
+  have hf : SSet.yonedaEquiv ((footInclusion i ≫ simplicialLeftConeDiagram.app P) ≫
+      (movingCone : V ⟶ functorSimplicialSet I I)) =
+      movingCone.app (op ⦋0⦌) (binaryProductFoot i) :=
+    SSet.yonedaEquiv_comp (footInclusion i ≫ simplicialLeftConeDiagram.app P)
+      (movingCone : V ⟶ functorSimplicialSet I I)
+  exact h.trans ((congrArg (functorSimplicialSetVertexEquiv I I) hf).trans
+    (pointwiseBinaryProductCone_foot family _ _ i (family_foot i)))
+
+theorem originalProjections :
+    (stdSimplex.δ (1 : Fin 2) ≫ (projectionEdge false ≫ movingCone) =
+      stdSimplex.δ (1 : Fin 2) ≫ (projectionEdge true ≫ movingCone)) ∧
+    (functorSimplicialSetVertexEquiv I I
+      (SSet.yonedaEquiv (stdSimplex.δ (0 : Fin 2) ≫ (projectionEdge false ≫ movingCone))) = 𝟙 I) ∧
+    (functorSimplicialSetVertexEquiv I I
+      (SSet.yonedaEquiv (stdSimplex.δ (0 : Fin 2) ≫ (projectionEdge true ≫ movingCone))) =
+        SSet.const coherentIso.x₁) := by
+  refine ⟨?_, originalTarget false, originalTarget true⟩
+  simp only [← Category.assoc, projectionSource]
+
+private theorem moving_ne_constant : (𝟙 I : I ⟶ I) ≠ SSet.const coherentIso.x₁ := by
+  intro h
+  have hh := congrArg (fun m : I ⟶ I ↦ m.app (op ⦋0⦌) coherentIso.x₀) h
+  exact x₀_ne_x₁ (by simpa only [NatTrans.id_app, types_id_apply, constant_vertex] using hh)
+
+theorem originalProjections_ne :
+    projectionEdge false ≫ movingCone ≠ projectionEdge true ≫ movingCone := by
+  intro h
+  apply moving_ne_constant
+  exact originalProjections.2.1.symm.trans
+    ((congrArg (fun e : (Δ[1] : SSet.{0}) ⟶ (ihom I).obj I ↦
+      functorSimplicialSetVertexEquiv I I (SSet.yonedaEquiv (stdSimplex.δ (0 : Fin 2) ≫ e))) h).trans
+      originalProjections.2.2)
+
+private def originalTerminalCone : simplicialLeftCone (⊥_ SSet.{0}) ⟶ (ihom I).obj I :=
+  SSet.const ((functorSimplicialSetVertexEquiv I I).symm (SSet.const coherentIso.x₀))
+
+private theorem originalTerminalLimit : IsLimitDiagram originalTerminalCone := by
+  let H := ihom I
+  have hmap : trivialKanFibrations (H.map (terminal.from I)) := by
+    rw [trivialKanFibrations_eq_rlp_monomorphisms]
+    intro A B i hi
+    let : Mono i := hi
+    exact (Adjunction.hasLiftingProperty_iff (ihom.adjunction I) i (terminal.from I)).1
+      (coherentIso.rlp_terminal_from ((tensorLeft I).map i) inferInstance)
+  let e := (terminalIsTerminal.isTerminalObj H).uniqueUpToIso terminalIsTerminal
+  have h := trivialKanFibrations.comp_mem _ _ hmap (trivialKanFibrations.of_isIso e.hom)
+  have hF : trivialKanFibrations (terminal.from (H.obj I)) := by
+    rw [terminalIsTerminal.hom_ext (H.map (terminal.from I) ≫ e.hom) _] at h
+    exact h
+  exact (isLimitDiagram_iff_isColimitDiagram_opposite originalTerminalCone).2
+    (allColimits (oppositeTerminalFibration_of hF) _)
+
+example : ∃ s : functorSimplicialSet I I ⟶ (colimitDiagrams I I : SSet.{0}),
+    s ≫ colimitDiagramRestriction I I = 𝟙 _ ∧
+      IsLimitDiagram (movingCone ≫ colimitFunctorFromSection s) ∧
+      IsLimitDiagram (originalTerminalCone ≫ colimitFunctorFromSection s) := by
   have hcol (p : I ⟶ I) : ∃ c : simplicialRightCone I ⟶ I,
       simplicialRightConeDiagram.app I ≫ c = p ∧ IsColimitDiagram c := by
     let j := simplicialRightConeDiagram.app I
@@ -161,43 +246,24 @@ private theorem preserved_moving_cone {s : functorSimplicialSet I I ⟶ (colimit
       ⟨terminalIsTerminal.hom_ext _ _⟩
     let _ := coherentIso.rlp_terminal_from j hmono
     exact ⟨sq.lift, sq.fac_left, allColimits terminalFibration _⟩
-  have hb (z : (I ⊗ I) _⦋0⦌) : IsLimitDiagram
-      (functorSimplicialSetVertexEquiv V I (family.app (op ⦋0⦌) z)) :=
-    allLimits _
+  have hprod (d : P ⟶ I) : ∃ c : V ⟶ I,
+      simplicialLeftConeDiagram.app P ≫ c = d ∧ IsLimitDiagram c := by
+    let j := simplicialLeftConeDiagram.app P
+    have hj : Mono j := LeanFormalizations.Quasicategories.mono_inr (Δ[0] : SSet.{0}) P
+    let sq : CommSq d j (terminal.from I) (terminal.from V) :=
+      ⟨terminalIsTerminal.hom_ext _ _⟩
+    let _ := coherentIso.rlp_terminal_from j hj
+    exact ⟨sq.lift, sq.fac_left, allLimits _⟩
+  have hb : IsBinaryProductFamily family :=
+    ⟨family_foot false, family_foot true, fun _ ↦ allLimits _⟩
+  have hsep : BinaryProductPreservesColimitsSeparately I family :=
+    ⟨fun _ _ _ ↦ allColimits terminalFibration _, fun _ _ _ ↦ allColimits terminalFibration _⟩
+  have hsep' := (binaryProductPreservesColimitsSeparately_iff hb
+    (isBinaryProductFamily_binaryProductFamily hprod)).1 hsep
   let t : simplicialLeftCone (⊥_ SSet.{0}) ⟶ I := SSet.const coherentIso.x₁
-  have h := colimitFunctorFromSection_preservesFiniteProducts_of_sifted
-    ⟨coherentIso.x₀⟩ siftedDiagonal hcol t (allLimits t) family
-    (family_foot false) (family_foot true) hb
-    (fun _ _ _ ↦ allColimits terminalFibration _) (fun _ _ _ ↦ allColimits terminalFibration _) hs
-  exact h.2 movingCone (isLimitDiagram_pointwiseBinaryProductCone family hb _ _)
-
-example : ∃ s : functorSimplicialSet I I ⟶ (colimitDiagrams I I : SSet.{0}),
-    s ≫ colimitDiagramRestriction I I = 𝟙 _ ∧
-      IsLimitDiagram (movingCone ≫ colimitFunctorFromSection s) := by
-  let j := simplicialRightConeDiagram.app I
-  let : Mono j := mono_rightConeInclusion I
-  let sq : CommSq (𝟙 I) j (terminal.from I) (terminal.from (simplicialRightCone I)) :=
-    ⟨terminalIsTerminal.hom_ext _ _⟩
-  let _ := coherentIso.rlp_terminal_from j inferInstance
-  let r := sq.lift
-  have hr : j ≫ r = 𝟙 I := sq.fac_left
-  let g : functorSimplicialSet I I ⟶ functorSimplicialSet (simplicialRightCone I) I :=
-    (pre r).app I
-  have hg : Subcomplex.range g ≤ colimitDiagrams I I := by
-    rintro d z ⟨_, rfl⟩
-    exact (mem_colimitDiagrams _).2 (fun _ ↦ allColimits terminalFibration _)
-  let s := Subcomplex.lift g hg
-  have hs : s ≫ colimitDiagramRestriction I I = 𝟙 _ := by
-    unfold colimitDiagramRestriction
-    change s ≫ (colimitDiagrams I I).ι ≫ (pre j).app I = 𝟙 _
-    rw (config := {transparency := .default}) [← Category.assoc,
-      show s ≫ (colimitDiagrams I I).ι = g from Subcomplex.lift_ι g hg]
-    change (pre r).app I ≫ (pre j).app I = 𝟙 ((ihom I).obj I)
-    apply uncurry_injective
-    rw (config := {transparency := .default})
-      [uncurry_pre_app, ← Category.id_comp ((pre r).app I), uncurry_pre_app,
-        ← Category.assoc, ← MonoidalCategory.comp_whiskerRight, hr,
-        MonoidalCategory.id_whiskerRight, Category.id_comp]
-  exact ⟨s, hs, preserved_moving_cone hs⟩
+  obtain ⟨s, hs, hterminal, hbinary⟩ := exists_colimitFunctor_preservesFiniteProducts_of_sifted
+    ⟨coherentIso.x₀⟩ siftedDiagonal hcol ⟨t, allLimits t⟩ hprod hsep'
+  exact ⟨s, hs, hbinary movingCone (isLimitDiagram_pointwiseBinaryProductCone family hb.isLimit _ _),
+    hterminal originalTerminalCone originalTerminalLimit⟩
 
 end SiftedColimitProductsExamples
