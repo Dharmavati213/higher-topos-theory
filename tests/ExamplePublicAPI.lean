@@ -11,6 +11,8 @@ example : List Lean.Name := [
   ``rightClassArrowSubcategory,
   ``exists_factorizationSquare,
   ``IsFactorizationSystem.exists_rightClassArrowSquare,
+  ``isIso_map_edgePrecomp_arrowVertex_of_orthogonal,
+  ``IsFactorizationSystem.rightClassLocalization,
   ``IsFactorizationSystem.rightClassLocalization_of_orthogonalPrecomp,
   ``arrowOvercategoryIso_hom_projection]
 

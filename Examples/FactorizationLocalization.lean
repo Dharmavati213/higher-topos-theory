@@ -80,18 +80,21 @@ private abbrev SL : Set (I ⟶ C) := Set.ofPred (HigherToposTheory.IsCocartesian
 
 private abbrev SR : Set (I ⟶ C) := Set.ofPred fun e ↦ IsEquivalenceEdge (e ≫ p)
 
-/-- The actual square from the diagonal to the horizontal arrow at height one.
+/-- The actual localization square from the diagonal to the horizontal arrow at height one.
 The diagonal lies outside the right class. The source component projects to the
 walking arrow in the base, and the target component is constant. -/
 example : IsFactorizationSystem SL SR ∧
+    IsReflectiveSubcategory (rightClassArrowObjects SR) ∧
     ¬ rightClassArrowObjects SR (HomotopyCategory.mk (arrowVertex h)) ∧
     ∃ α : I ⟶ (ihom I).obj C,
       edgeSource α = arrowVertex h ∧ edgeTarget α = arrowVertex g ∧
       rightClassArrowObjects SR (HomotopyCategory.mk (edgeTarget α)) ∧
       α ≫ arrowEndpoint C 0 = f ∧ HigherToposTheory.IsCocartesianEdge p (α ≫ arrowEndpoint C 0) ∧
-      α ≫ arrowEndpoint C 0 ≫ p = 𝟙 I ∧ IsEquivalenceEdge (α ≫ arrowEndpoint C 1) := by
+      α ≫ arrowEndpoint C 0 ≫ p = 𝟙 I ∧ IsEquivalenceEdge (α ≫ arrowEndpoint C 1) ∧
+      IsLocalizationMorphism (rightClassArrowObjects SR) α := by
   let : C.Quasicategory := quasicategory_tensorSquare I
-  refine ⟨projectionCocartesian.factorizationSystem, ?_⟩
+  let F : IsFactorizationSystem SL SR := projectionCocartesian.factorizationSystem
+  refine ⟨F, F.rightClassLocalization.1, ?_⟩
   have hg : g ∈ SR := by
     change IsEquivalenceEdge (g ≫ p)
     rw [g, lift_snd]
@@ -105,14 +108,18 @@ example : IsFactorizationSystem SL SR ∧
     rw [faces.1] at hs h₁
     rw [faces.2.1] at h₀
     rw [faces.2.2] at ht
-    refine ⟨α, hs, ht, ?_, h₀, ?_, ?_, ?_⟩
-    · rw [ht, rightClassArrowObjects_mk_arrowVertex]
+    have htarget : rightClassArrowObjects SR (HomotopyCategory.mk (edgeTarget α)) := by
+      rw [ht, rightClassArrowObjects_mk_arrowVertex]
       exact hg
-    · rw [h₀]
+    have hsource : HigherToposTheory.IsCocartesianEdge p (α ≫ arrowEndpoint C 0) := by
+      rw [h₀]
       exact f_cocartesian
-    · rw [← Category.assoc, h₀, f, lift_snd]
-    · rw [h₁]
+    have hequiv : IsEquivalenceEdge (α ≫ arrowEndpoint C 1) := by
+      rw [h₁]
       exact isEquivalenceEdge_const _
+    refine ⟨α, hs, ht, htarget, h₀, hsource, ?_, hequiv,
+      (F.rightClassLocalization.2 α).2 ⟨htarget, hsource, hequiv⟩⟩
+    · rw [← Category.assoc, h₀, f, lift_snd]
 
 end
 
