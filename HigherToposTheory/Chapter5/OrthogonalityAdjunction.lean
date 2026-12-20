@@ -44,16 +44,6 @@ private abbrev color (A : SSet.{u}) (i : Fin 2) : A ⟶ I :=
 
 private abbrev point (A : SSet.{u}) : A ⟶ P := stdSimplex.isTerminalObj₀.from A
 
-@[reassoc]
-private theorem jl_map {A B A' B' : SSet.{u}} (a : A ⟶ A') (b : B ⟶ B') :
-    jl A B ≫ jm (a ×ₘ b) = a ≫ jl A' B' :=
-  simplicialJoinInl_naturality a b
-
-@[reassoc]
-private theorem jr_map {A B A' B' : SSet.{u}} (a : A ⟶ A') (b : B ⟶ B') :
-    jr A B ≫ jm (a ×ₘ b) = b ≫ jr A' B' :=
-  simplicialJoinInr_naturality a b
-
 private theorem join_color_ext {A B : SSet.{u}} {c d : J A B ⟶ I}
     (hl : jl A B ≫ c = jl A B ≫ d) (hr : jr A B ≫ c = jr A B ≫ d) : c = d := by
   apply stdSimplex_hom_ext_on_vertices
@@ -77,7 +67,7 @@ private def joinColor {A B : SSet.{u}} (b : B ⟶ I) : J A B ⟶ I :=
 @[reassoc]
 private theorem joinColor_left {A B : SSet.{u}} (b : B ⟶ I) :
     jl A B ≫ joinColor b = color A 0 := by
-  rw [joinColor, jl_map_assoc, reassoc_of% simplicialJoinStdIso_inl]
+  rw [joinColor, reassoc_of% simplicialJoinInl_naturality, reassoc_of% simplicialJoinStdIso_inl]
   have h : (stdSimplex.map (AugmentedSimplexCategory.inl' ⦋0⦌ ⦋1⦌) :
       P ⟶ Δ[2]) ≫ stdSimplex.σ (0 : Fin 2) = stdSimplex.δ (1 : Fin 2) := by
     simp only [CosimplicialObject.σ, CosimplicialObject.δ, ← Functor.map_comp]
@@ -90,20 +80,13 @@ private theorem joinColor_left {A B : SSet.{u}} (b : B ⟶ I) :
 
 @[reassoc]
 private theorem joinColor_right {A B : SSet.{u}} (b : B ⟶ I) : jr A B ≫ joinColor b = b := by
-  rw [joinColor, jr_map_assoc, reassoc_of% simplicialJoinStdIso_inr]
+  rw [joinColor, reassoc_of% simplicialJoinInr_naturality, reassoc_of% simplicialJoinStdIso_inr]
   have h : (stdSimplex.map (AugmentedSimplexCategory.inr' ⦋0⦌ ⦋1⦌) :
       I ⟶ Δ[2]) ≫ stdSimplex.σ (0 : Fin 2) = 𝟙 I := by
     rw [CosimplicialObject.σ, ← Functor.map_comp, ← SSet.stdSimplex.map_id]
     congr 1
     exact SimplexCategory.Hom.ext_one_left _ _ rfl rfl
   rw [h, Category.comp_id]
-
-open CartesianIntervalCorrespondence in
-private theorem final_eq_range_delta :
-    (final : (I : SSet.{u}).Subcomplex) = Subcomplex.range (stdSimplex.δ (0 : Fin 2)) := by
-  rw [stdSimplex.range_δ]
-  change stdSimplex.face ({1} : Finset (Fin 2)) = stdSimplex.face {0}ᶜ
-  congr 1
 
 private theorem mono_jr (A B : SSet.{u}) : Mono (jr A B) := by
   exact (LeanFormalizations.Quasicategories.isPullback_simplicialJoinInr_color A B).mono_fst_of_mono
@@ -273,10 +256,8 @@ private theorem underMap_probe {X Y T : SSet.{u}} (s : X ⟶ Y) (a : P ⟶ X)
 
 @[reassoc]
 private theorem underMap_pr {X Y : SSet.{u}} (s : X ⟶ Y) (a : P ⟶ X) :
-    underMap s a ≫ pr (a ≫ s) = pr a ≫ s := by
-  rw [simplicialUndercategoryProjection_homEquiv (a ≫ s), ← Category.id_comp (underMap s a),
-    underMap_probe, ← Category.assoc, ← simplicialUndercategoryProjection_homEquiv,
-    Category.id_comp]
+    underMap s a ≫ pr (a ≫ s) = pr a ≫ s :=
+  simplicialUndercategoryChange_projection a (𝟙 P) s (Category.id_comp _)
 
 private abbrev UnderLift {X K : SSet.{u}} (a : P ⟶ X) (b : K ⟶ X) :=
   { t : K ⟶ Under a // t ≫ pr a = b }
@@ -436,19 +417,13 @@ def orthogonalitySourceSliceMap {X Y : SSet.{u}} (s : X ⟶ Y) (f : I ⟶ X) :
       simplicialUndercategory (SSet.const (edgeSource (f ≫ s)) : P ⟶ Y) :=
   simplicialUndercategoryChange (leftVertex f) (𝟙 P) s ((Category.id_comp _).trans (leftVertex_comp s f))
 
-private theorem underChange_pr {X Y : SSet.{u}} (s : X ⟶ Y) {a : P ⟶ X} {a' : P ⟶ Y}
-    (h : a ≫ s = a') :
-    simplicialUndercategoryChange a (𝟙 P) s ((Category.id_comp _).trans h) ≫ pr a' =
-      pr a ≫ s := by
-  subst a'
-  exact underMap_pr s a
-
 @[reassoc]
 theorem orthogonalitySourceSliceMap_projection {X Y : SSet.{u}} (s : X ⟶ Y) (f : I ⟶ X) :
     orthogonalitySourceSliceMap s f ≫
         simplicialUndercategoryProjection (SSet.const (edgeSource (f ≫ s)) : P ⟶ Y) =
       simplicialUndercategoryProjection (SSet.const (edgeSource f)) ≫ s :=
-  underChange_pr s (leftVertex_comp s f)
+  simplicialUndercategoryChange_projection (leftVertex f) (𝟙 P) s
+    ((Category.id_comp _).trans (leftVertex_comp s f))
 
 @[reassoc]
 theorem orthogonalitySourceSliceMap_vertex {X Y : SSet.{u}} (s : X ⟶ Y) (f : I ⟶ X) :
