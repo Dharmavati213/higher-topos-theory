@@ -18,7 +18,7 @@ open scoped Simplicial SSet.modelCategoryQuillen
 
 noncomputable section
 
-universe u v
+universe u v w
 
 namespace HigherToposTheory.SplitUniverseQuillen
 
@@ -43,45 +43,67 @@ private theorem transposePushoutProduct (T : SimplicialTensorCotensor (C := U C)
   rw [← mappingComparison_eq]
   exact T.hasLiftingProperty_mappingComparison i j p
 
+section OriginalModelAxioms
+
+variable {B : Type w} [EnrichedCategory V B] [ModelCategory (U B)]
+
+/-- The original tensor makes the enriched Hom into a terminal object terminal. -/
+def terminalHomOfTensor (T : SimplicialTensorCotensor (C := U B)) (a : U B) :
+    IsTerminal (a ⟶[V] (⊤_ (U B))) := by
+  let := (T.tensorHom.adj a).isRightAdjoint
+  exact IsTerminal.isTerminalObj ((eHomFunctor V (U B)).obj (op a)) _ terminalIsTerminal
+
+/-- The original tensor and cotensor make the enriched Hom out of an initial object terminal. -/
+def initialHomOfCotensor (T : SimplicialTensorCotensor (C := U B)) (b : U B) :
+    IsTerminal ((⊥_ (U B)) ⟶[V] b) := by
+  let e (K : V) : (K ⟶ ((⊥_ (U B)) ⟶[V] b)) ≃
+      ((⊥_ (U B)) ⟶ (T.cotensor.obj (op K)).obj b) :=
+    (T.tensorHom.adj _).homEquiv K b |>.symm.trans ((T.tensorCotensor.adj K).homEquiv _ b)
+  refine IsTerminal.ofUniqueHom (fun K ↦ (e K).symm (initial.to _)) ?_
+  intro K f
+  apply (e K).injective
+  rw [Equiv.apply_symm_apply]
+  exact initialIsInitial.hom_ext _ _
+
+/-- The original pushout-product axiom implies the mapping comparison axiom. -/
+theorem mappingComparisonOfModelCompatible (T : SimplicialTensorCotensor (C := U B))
+    (h : T.IsModelCompatible) {A B' X Y : U B} (i : A ⟶ B') (p : X ⟶ Y)
+    [Cofibration i] [Fibration p] :
+    Fibration (SimplicialTensorCotensor.mappingComparison.{u} i p) ∧
+      ((WeakEquivalence i ∨ WeakEquivalence p) →
+        (monomorphisms V).rlp (SimplicialTensorCotensor.mappingComparison.{u} i p)) := by
+  refine ⟨(SSet.modelCategoryQuillen.fibration_iff _).2 ?_, ?_⟩
+  · intro K L j hj
+    have ho : anodyneExtensions j := by
+      rw [anodyneExtensions_eq_llp_rlp]
+      exact le_llp_rlp _ _ hj
+    have hm : Mono j :=
+      ((anodyneExtensions_iff_mono_and_simplicialGeometricWeakEquivalences j).1 ho).1
+    have hq := h.2 i j inferInstance hm (Or.inr ho)
+    let : Cofibration (T.pushoutProduct i j) := (HomotopicalAlgebra.cofibration_iff _).2 hq.1
+    let : WeakEquivalence (T.pushoutProduct i j) := (weakEquivalence_iff _).2 hq.2
+    exact (T.hasLiftingProperty_mappingComparison i j p).1 inferInstance
+  · intro htriv K L j hj
+    let : Mono j := hj
+    apply (T.hasLiftingProperty_mappingComparison i j p).1
+    rcases htriv with hi | hp
+    · have hq := h.2 i j inferInstance inferInstance (Or.inl hi)
+      let : Cofibration (T.pushoutProduct i j) := (HomotopicalAlgebra.cofibration_iff _).2 hq.1
+      let : WeakEquivalence (T.pushoutProduct i j) := (weakEquivalence_iff _).2 hq.2
+      infer_instance
+    · let := h.1 i j inferInstance inferInstance
+      let := hp
+      infer_instance
+
+end OriginalModelAxioms
+
 /-- Apply the printed model compatibility axiom in the original
 simplicial Hom universe, using the original tensors and cotensors. -/
 def HomAxioms.ofModelCompatible (T : SimplicialTensorCotensor (C := U C))
     (h : T.IsModelCompatible) : HomAxioms C where
-  homTerminal a := by
-    let := (T.tensorHom.adj a).isRightAdjoint
-    exact IsTerminal.isTerminalObj ((eHomFunctor V (U C)).obj (op a)) _ terminalIsTerminal
-  initialHom b := by
-    let e (K : V) : (K ⟶ ((⊥_ (U C)) ⟶[V] b)) ≃
-        ((⊥_ (U C)) ⟶ (T.cotensor.obj (op K)).obj b) :=
-      (T.tensorHom.adj _).homEquiv K b |>.symm.trans ((T.tensorCotensor.adj K).homEquiv _ b)
-    refine IsTerminal.ofUniqueHom (fun K ↦ (e K).symm (initial.to _)) ?_
-    intro K f
-    apply (e K).injective
-    rw [Equiv.apply_symm_apply]
-    exact initialIsInitial.hom_ext _ _
-  gap i p := by
-    refine ⟨(SSet.modelCategoryQuillen.fibration_iff _).2 ?_, ?_⟩
-    · intro K L j hj
-      have ho : anodyneExtensions j := by
-        rw [anodyneExtensions_eq_llp_rlp]
-        exact le_llp_rlp _ _ hj
-      have hm : Mono j :=
-        ((anodyneExtensions_iff_mono_and_simplicialGeometricWeakEquivalences j).1 ho).1
-      have hq := h.2 i j inferInstance hm (Or.inr ho)
-      let : Cofibration (T.pushoutProduct i j) := (HomotopicalAlgebra.cofibration_iff _).2 hq.1
-      let : WeakEquivalence (T.pushoutProduct i j) := (weakEquivalence_iff _).2 hq.2
-      exact (transposePushoutProduct T i j p).1 inferInstance
-    · intro htriv K L j hj
-      let : Mono j := hj
-      apply (transposePushoutProduct T i j p).1
-      rcases htriv with hi | hp
-      · have hq := h.2 i j inferInstance inferInstance (Or.inl hi)
-        let : Cofibration (T.pushoutProduct i j) := (HomotopicalAlgebra.cofibration_iff _).2 hq.1
-        let : WeakEquivalence (T.pushoutProduct i j) := (weakEquivalence_iff _).2 hq.2
-        infer_instance
-      · let := h.1 i j inferInstance inferInstance
-        let := hp
-        infer_instance
+  homTerminal := terminalHomOfTensor T
+  initialHom := initialHomOfCotensor T
+  gap i p := mappingComparisonOfModelCompatible T h i p
 
 theorem modelCompatibleOfHomAxioms (T : SimplicialTensorCotensor (C := U C))
     (h : HomAxioms C) : T.IsModelCompatible := by

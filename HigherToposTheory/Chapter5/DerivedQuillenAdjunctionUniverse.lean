@@ -55,7 +55,7 @@ local notation "M" => originalCorrespondence F
 set_option hygiene false in
 local notation "M↑" => DerivedQuillenAdjunction.correspondence F↑
 
-private theorem quasicategory_of_iso {X Y : SSet.{w}} (e : X ≅ Y) (h : Y.Quasicategory) :
+theorem quasicategory_of_iso {X Y : SSet.{w}} (e : X ≅ Y) (h : Y.Quasicategory) :
     X.Quasicategory := by
   let := h
   let : InnerFibration e.hom := (innerFibration_iff _).2 (innerFibrations.of_isIso e.hom)
@@ -143,14 +143,14 @@ private theorem intervalFace_map {X Y : SSet.{w}} (f : X ⟶ Y) (i : Fin 2) :
   · simp
 
 set_option backward.isDefEq.respectTransparency false in
-private theorem intervalEdge_map {X Y : SSet.{w}} (f : X ⟶ Y) (x : X _⦋0⦌) :
+theorem intervalEdge_map {X Y : SSet.{w}} (f : X ⟶ Y) (x : X _⦋0⦌) :
     IntervalCorrespondence.intervalEdge x ≫ (f ▷ (Δ[1] : SSet.{w})) =
       IntervalCorrespondence.intervalEdge (f.app (op ⦋0⦌) x) := by
   apply CartesianMonoidalCategory.hom_ext
   · simp
   · simp
 
-private def pullCylinder {X Y C₀ D₀ C₁ D₁ : SSet.{w}}
+def pullCylinder {X Y C₀ D₀ C₁ D₁ : SSet.{w}}
     {R : IntervalCorrespondence C₀ D₀} {S : IntervalCorrespondence C₁ D₁}
     (t : R.total ≅ S.total) (ht : t.hom ≫ S.projection = R.projection) (e : X ≅ Y)
     {left right : X ⟶ R.total} {leftUp rightUp : Y ⟶ S.total}
