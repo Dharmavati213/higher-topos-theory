@@ -197,13 +197,13 @@ private theorem isPushout_adjoin :
 
 end AdjoinVertex
 
-section Union
+section PreorderUnion
 
 variable {D : Type u} [Category.{v} D] [HasColimitsOfSize.{w,w} D] (F : A ⥤ D)
   {J : Type j} [Preorder J] (stage : J → Set A) (hstage : Monotone stage)
 
-/-- The diagram of restricted colimits along a monotone family of sets of vertices. -/
-noncomputable def stageDiagram : J ⥤ D where
+/-- The diagram of restricted colimits along a monotone family of sets indexed by a preorder. -/
+noncomputable def stageDiagramPreorder : J ⥤ D where
   obj j := colimit (restrict F (stage j))
   map f := inclusion F (hstage (leOfHom f))
   map_id j := inclusion_refl F (stage j)
@@ -211,8 +211,8 @@ noncomputable def stageDiagram : J ⥤ D where
 
 /-- The cocone at the restricted colimit of a set containing every stage. Its legs are
 the maps induced by inclusion of the stages. -/
-noncomputable abbrev stageCocone {B : Set A} (h : ∀ j, stage j ⊆ B) :
-    Cocone (stageDiagram F stage hstage) where
+noncomputable abbrev stageCoconePreorder {B : Set A} (h : ∀ j, stage j ⊆ B) :
+    Cocone (stageDiagramPreorder F stage hstage) where
   pt := colimit (restrict F B)
   ι := {
     app := fun j ↦ inclusion F (h j)
@@ -223,16 +223,16 @@ noncomputable abbrev stageCocone {B : Set A} (h : ∀ j, stage j ⊆ B) :
   }
 
 /-- A directed family covering `B` computes the restricted colimit at `B`. -/
-noncomputable def isColimit_stageCocone [IsDirectedOrder J] {B : Set A}
+noncomputable def isColimit_stageCoconePreorder [IsDirectedOrder J] {B : Set A}
     (h : ∀ j, stage j ⊆ B) (cover : ∀ b : B, ∃ j, b.val ∈ stage j) :
-    IsColimit (stageCocone F stage hstage h) := by
+    IsColimit (stageCoconePreorder F stage hstage h) := by
   classical
   let index (b : B) := (cover b).choose
   have mem_index (b : B) : b.val ∈ stage (index b) := (cover b).choose_spec
-  let leg (s : Cocone (stageDiagram F stage hstage)) {b : A} (j : J)
+  let leg (s : Cocone (stageDiagramPreorder F stage hstage)) {b : A} (j : J)
       (hb : b ∈ stage j) : F.obj b ⟶ s.pt :=
     colimit.ι (restrict F (stage j)) ⟨b, hb⟩ ≫ s.ι.app j
-  have leg_eq (s : Cocone (stageDiagram F stage hstage)) {b : A}
+  have leg_eq (s : Cocone (stageDiagramPreorder F stage hstage)) {b : A}
       (i j : J) (hi : b ∈ stage i) (hj : b ∈ stage j) : leg s i hi = leg s j hj := by
     obtain ⟨k, hik, hjk⟩ := exists_ge_ge i j
     have step {l : J} (hl : l ≤ k) (hb : b ∈ stage l) :
@@ -243,7 +243,7 @@ noncomputable def isColimit_stageCocone [IsDirectedOrder J] {B : Set A}
       rw [← hw]
       exact ι_inclusion_assoc F (hstage hl) ⟨b, hb⟩ (s.ι.app k)
     exact (step hik hi).trans (step hjk hj).symm
-  let desc (s : Cocone (stageDiagram F stage hstage)) :
+  let desc (s : Cocone (stageDiagramPreorder F stage hstage)) :
       colimit (restrict F B) ⟶ s.pt :=
     colimit.desc (restrict F B) (Cocone.mk _ {
       app := fun b ↦ leg s (index b) (mem_index b)
@@ -259,7 +259,7 @@ noncomputable def isColimit_stageCocone [IsDirectedOrder J] {B : Set A}
           (⟨b.val, hstage hbk (mem_index b)⟩ : stage k) ⟶
             ⟨c.val, hstage hck (mem_index c)⟩) _
     })
-  have ι_desc (s : Cocone (stageDiagram F stage hstage)) (b : B) :
+  have ι_desc (s : Cocone (stageDiagramPreorder F stage hstage)) (b : B) :
       colimit.ι (restrict F B) b ≫ desc s = leg s (index b) (mem_index b) :=
     colimit.ι_desc _ _
   refine IsColimit.mk desc (fun s j ↦ ?_) (fun s f hf ↦ ?_)
@@ -278,18 +278,55 @@ noncomputable def isColimit_stageCocone [IsDirectedOrder J] {B : Set A}
 
 omit [WellFoundedLT A] in
 /-- Reindexing the stages reindexes the diagram of restricted colimits. -/
+theorem stageDiagramPreorder_comp {I : Type i} [Preorder I] (u : I ⥤ J) :
+    stageDiagramPreorder F (fun i ↦ stage (u.obj i))
+      (fun _ _ h ↦ hstage (leOfHom (u.map (homOfLE h)))) =
+      u ⋙ stageDiagramPreorder F stage hstage := by
+  rfl
+
+/-- The restricted colimit over a directed union is the colimit of the stages,
+including when the stages form the sequence in the proof of HTT A.1.5.8. -/
+noncomputable def isColimit_stageUnionCoconePreorder [IsDirectedOrder J] :
+    IsColimit (stageCoconePreorder F stage hstage (Set.subset_iUnion stage)) :=
+  isColimit_stageCoconePreorder F stage hstage (Set.subset_iUnion stage)
+    (fun b ↦ Set.mem_iUnion.mp b.property)
+
+end PreorderUnion
+
+section Union
+
+variable {D : Type u} [Category.{v} D] [HasColimitsOfSize.{w,w} D] (F : A ⥤ D)
+  {J : Type j} [PartialOrder J] (stage : J → Set A) (hstage : Monotone stage)
+
+/-- The diagram of restricted colimits along a monotone family of sets of vertices. -/
+noncomputable def stageDiagram : J ⥤ D :=
+  stageDiagramPreorder F stage hstage
+
+/-- The cocone at the restricted colimit of a set containing every stage. Its legs are
+the maps induced by inclusion of the stages. -/
+noncomputable abbrev stageCocone {B : Set A} (h : ∀ j, stage j ⊆ B) :
+    Cocone (stageDiagram F stage hstage) :=
+  stageCoconePreorder F stage hstage h
+
+/-- A directed family covering `B` computes the restricted colimit at `B`. -/
+noncomputable def isColimit_stageCocone [IsDirectedOrder J] {B : Set A}
+    (h : ∀ j, stage j ⊆ B) (cover : ∀ b : B, ∃ j, b.val ∈ stage j) :
+    IsColimit (stageCocone F stage hstage h) :=
+  isColimit_stageCoconePreorder F stage hstage h cover
+
+omit [WellFoundedLT A] in
+/-- Reindexing the stages reindexes the diagram of restricted colimits. -/
 theorem stageDiagram_comp {I : Type i} [PartialOrder I] (u : I ⥤ J) :
     stageDiagram F (fun i ↦ stage (u.obj i))
       (fun _ _ h ↦ hstage (leOfHom (u.map (homOfLE h)))) =
-      u ⋙ stageDiagram F stage hstage := by
-  rfl
+      u ⋙ stageDiagram F stage hstage :=
+  stageDiagramPreorder_comp F stage hstage u
 
 /-- The restricted colimit over a directed union is the colimit of the stages,
 including when the stages form the sequence in the proof of HTT A.1.5.8. -/
 noncomputable def isColimit_stageUnionCocone [IsDirectedOrder J] :
     IsColimit (stageCocone F stage hstage (Set.subset_iUnion stage)) :=
-  isColimit_stageCocone F stage hstage (Set.subset_iUnion stage)
-    (fun b ↦ Set.mem_iUnion.mp b.property)
+  isColimit_stageUnionCoconePreorder F stage hstage
 
 section SmallLowerSet
 

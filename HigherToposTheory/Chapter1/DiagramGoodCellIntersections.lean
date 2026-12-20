@@ -403,7 +403,7 @@ private noncomputable def componentUnionCocone (j : J) :
   let : IsFiltered K := inferInstance
   let : IsConnected K := IsFiltered.isConnected _
   exact (Under.forget (F.obj j)).mapCocone
-    (stageCocone (T j).tree.diagram stage ordered (fun i ↦ le_unionSupport T M i j))
+    (stageCoconePreorder (T j).tree.diagram stage ordered (fun i ↦ le_unionSupport T M i j))
 
 private noncomputable def componentUnionIsColimit (j : J) :
     IsColimit (componentUnionCocone T M compatible j) := by
@@ -412,7 +412,7 @@ private noncomputable def componentUnionIsColimit (j : J) :
   let : IsFiltered K := inferInstance
   let : IsConnected K := IsFiltered.isConnected _
   exact isColimitOfPreserves (Under.forget (F.obj j))
-    (isColimit_stageUnionCocone (T j).tree.diagram stage ordered)
+    (isColimit_stageUnionCoconePreorder (T j).tree.diagram stage ordered)
 
 /-- The natural inclusions into the directed union. -/
 noncomputable def directedUnionCocone : Cocone (sliceDiagram T M compatible) :=
