@@ -116,7 +116,8 @@ def ordinalStraighteningApex {n : ℕ} {X : SSet.{u}} (p : X ⟶ Δ[n]) :
 abbrev ordinalStraightening {n : ℕ} {X : SSet.{u}} (p : X ⟶ Δ[n]) (r : Fin (n + 1)) : SSet.{u} :=
   ordinalStraighteningVertex p r ⟶[SSet.{u}] ordinalStraighteningApex p
 
-private def fullSimplicialSubcategory (C : SmallSimplicialCategory.{u}) (P : C → Prop) :
+/-- The full simplicial subcategory on a predicate of objects, with the original Homs. -/
+@[expose] def fullSimplicialSubcategory (C : SmallSimplicialCategory.{u}) (P : C → Prop) :
     SmallSimplicialCategory.{u} :=
   letI : EnrichedCategory SSet.{u} {x : C // P x} :=
     { Hom x y := x.val ⟶[SSet.{u}] y.val
@@ -127,7 +128,8 @@ private def fullSimplicialSubcategory (C : SmallSimplicialCategory.{u}) (P : C �
       assoc w x y z := e_assoc SSet.{u} w.val x.val y.val z.val }
   EnrichedCat.of SSet.{u} {x : C // P x}
 
-private def fullSimplicialInclusion (C : SmallSimplicialCategory.{u}) (P : C → Prop) :
+/-- The enriched inclusion of a full simplicial subcategory. -/
+@[expose] def fullSimplicialInclusion (C : SmallSimplicialCategory.{u}) (P : C → Prop) :
     fullSimplicialSubcategory C P ⟶ C where
   obj x := x.val
   map _ _ := 𝟙 _
@@ -792,26 +794,6 @@ private def ordinalBlocksIso {J : Type u} [LinearOrder J] (r : J) :
   have hid : (𝟙 (ordinalBlocks r)) ≫ f = f := Category.id_comp f
   have hfg : f ≫ g = 𝟙 _ := hh.unique hcomp hid
   exact ⟨f, g, hfg, hg⟩
-
-theorem coherentRealizationAdjunction_generator {X : SSet.{u}} {C : SmallSimplicialCategory.{u}}
-    (F : coherentRealization.obj X ⟶ C) {d : SimplexCategory} (a : SSet.stdSimplex.obj d ⟶ X) :
-    (coherentRealizationAdjunction.homEquiv X C F).app (op d) (SSet.yonedaEquiv a) =
-      (coherentRealizationStdSimplexIso.app d).inv ≫ coherentRealization.map a ≫ F := by
-  let adj := Presheaf.restrictedULiftYonedaAdjunction.{0}
-    (uliftYoneda.{u}.leftKanExtensionUnit cosimplicialThickening.{u})
-  have he := congrArg (fun g : X ⟶ smallNerve.obj C ↦ g.app (op d) (SSet.yonedaEquiv a))
-    (Adjunction.homEquiv_ofNatIsoRight_apply adj restrictedNerveIso F)
-  change (coherentRealizationAdjunction.homEquiv X C F).app (op d) (SSet.yonedaEquiv a) =
-    ((adj.homEquiv X C F).app (op d) (SSet.yonedaEquiv a)).down at he
-  let L := uliftYoneda.{u}.leftKanExtension cosimplicialThickening.{u}
-  let F' : L.obj X ⟶ C := F
-  have h := Presheaf.restrictedULiftYonedaAdjunction_homEquiv_app.{0}
-    (uliftYoneda.{u}.leftKanExtensionUnit cosimplicialThickening.{u}) F' (SSet.yonedaEquiv a)
-  have hh := congrArg ULift.down h
-  change _ = (coherentRealizationStdSimplexIso.app d).inv ≫
-    L.map (uliftYonedaEquiv.symm (SSet.yonedaEquiv a)) ≫ F' at hh
-  rw [show uliftYonedaEquiv.symm (SSet.yonedaEquiv a) = a from SSet.yonedaEquiv.symm_apply_apply a] at hh
-  exact he.trans hh
 
 private theorem discreteOrdinalNerveIso_naturality {J K : Type u} [LinearOrder J] [LinearOrder K]
     (f : J ⥤ K) :
