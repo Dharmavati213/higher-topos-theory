@@ -794,3 +794,4 @@ public import HigherToposTheory.Chapter4.RelativeSectionFatUndercategory
 public import HigherToposTheory.Chapter5.InitialSections
 public import HigherToposTheory.Chapter4.ProductSections
 public import HigherToposTheory.Chapter5.PresheafSequentialColimits
+public import HigherToposTheory.Chapter4.FiberwiseLeftKanExtension
