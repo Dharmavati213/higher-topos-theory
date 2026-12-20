@@ -1586,7 +1586,7 @@ A.2.8.12,Example,A.2.8,852,834,planned,,
 A.2.9.1,Definition,A.2.9,853,835,proved,HigherToposTheory.ReedyCategory | HigherToposTheory.IsOrthogonalFactorizationSystem | HigherToposTheory.reedyStep_iff | HigherToposTheory.wellFounded_reedyStep_iff,The factorization classes are characterized by unique lifts. Isomorphisms are transported identities. Well-foundedness of the strict step is equivalent to the absence of an infinite descending chain.
 A.2.9.2,Remark,A.2.9,853,835,planned,,
 A.2.9.3,Remark,A.2.9,853,835,planned,,
-A.2.9.4,Warning,A.2.9,853,835,planned,,
+A.2.9.4,Warning,A.2.9,853,835,proved,HigherToposTheory.nonempty_reedyCategory_iff_skeletal | HigherToposTheory.ReedyCategory.ofSkeletalEquivalence,A category equivalent to a Reedy category admits a Reedy structure exactly when it is skeletal. The transported classes are the inverse images under the original equivalence functor.
 A.2.9.5,Example,A.2.9,853,835,planned,,
 A.2.9.6,Example,A.2.9,853,835,planned,,
 A.2.9.7,Notation,A.2.9,854,836,planned,,
