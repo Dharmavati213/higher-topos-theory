@@ -1,6 +1,7 @@
 module
 
-import HigherToposTheory
+import HigherToposTheory.Chapter3.EnrichedModel.InvertibleEdgeExtension
+import HigherToposTheory.Chapter1.ProjectiveDiagramModel
 
 /-!
 # Extending the nonidentity arrow of the enriched walking isomorphism
