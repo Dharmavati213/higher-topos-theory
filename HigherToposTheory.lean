@@ -559,6 +559,7 @@ public import HigherToposTheory.Chapter4.PointwiseKanExtensionBoundaryInitiality
 public import HigherToposTheory.Chapter4.PointwiseKanExtensionBoundaryLocal
 public import HigherToposTheory.Chapter4.PointwiseKanExtensionRestriction
 public import HigherToposTheory.Chapter4.PointwiseKanExtensionSection
+public import HigherToposTheory.Chapter4.PointwiseKanExtensionUniqueness
 public import HigherToposTheory.Chapter4.PointwiseKanExtensionCocartesian
 public import HigherToposTheory.Chapter4.PointwiseKanExtensionBoundarySections
 public import HigherToposTheory.Chapter4.ParametrizedFatUndercategorySections
@@ -947,6 +948,8 @@ public import HigherToposTheory.Chapter1.DiagramGoodCellIntersections
 public import HigherToposTheory.Chapter1.DiagramCompactPushouts
 public import HigherToposTheory.Chapter1.DiagramModelStructures
 public import HigherToposTheory.Chapter6.UniversalColimits
+public import HigherToposTheory.Chapter6.LeftExactAt
+public import HigherToposTheory.Chapter6.EffectiveEpimorphisms
 public import HigherToposTheory.Chapter6.GrothendieckTopologies
 public import HigherToposTheory.Chapter6.ZeroTopoiLocales
 public import HigherToposTheory.Chapter7.HeytingDimension
