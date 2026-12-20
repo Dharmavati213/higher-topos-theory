@@ -389,6 +389,7 @@ public import HigherToposTheory.Chapter1.CompactUnderAttachments
 public import HigherToposTheory.Chapter1.CompactCellSubtrees
 public import HigherToposTheory.Chapter3.MarkedLimits
 public import HigherToposTheory.Chapter3.MarkedCartesianBaseChange
+public import HigherToposTheory.Chapter3.LeftCofinalCartesianBaseChange
 public import HigherToposTheory.Chapter3.MarkedCofibrations
 public import HigherToposTheory.Chapter3.MarkedMappingBaseChange
 public import HigherToposTheory.Chapter3.CartesianEquivalenceBaseIso
