@@ -47,6 +47,13 @@ example : List Lean.Name := [
   ``smallLeftFibration_classification,
   ``smallLeftFibrationOppositeAmbientComparison]
 
+-- Full factorization systems
+example : List Lean.Name := [
+  ``factorizationLongEdge,
+  ``factorizationTriangleToSquare_comp_leftEdge,
+  ``IsFactorizationSystem.categoricalEquivalences_factorizationSquareLeftEdge,
+  ``isFactorizationSystem_iff_trivialKanFibrations_factorizationLongEdge]
+
 -- SourceWeakSaturation
 example : List Lean.Name := [
   ``IsSourceWeaklySaturated.of_isIso,
