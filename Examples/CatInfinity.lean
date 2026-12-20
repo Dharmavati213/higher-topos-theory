@@ -1,4 +1,5 @@
 import HigherToposTheory.Chapter3.CatInfinity
+import HigherToposTheory.Chapter3.CatInfinityTriangles
 
 /-!
 Examples for HTT Definition 3.0.0.1 and Remarks 3.0.0.2–3.0.0.5.
@@ -10,6 +11,8 @@ Examples for HTT Definition 3.0.0.1 and Remarks 3.0.0.2–3.0.0.5.
   object of `Cat∞^Δ`.
 * The constant natural transformation along the invertible edge of the walking isomorphism
   does lie in the hom object.
+* The degenerate triangle on the first edge is a 2-simplex of `Cat∞`; its long face and the
+  composite of its short faces are joined by an invertible natural transformation.
 -/
 
 open CategoryTheory MonoidalCategory MonoidalClosed CartesianMonoidalCategory EnrichedCategory
@@ -142,6 +145,30 @@ theorem constIsoEdge_mem :
   rw [constFun_mem_range_homInclusion_iff intervalZero, mem_equivalenceCore_uliftFunctor_iff,
     edge_mem_equivalenceCore_iff]
   exact ⟨coherentIso.invStructHom.ofEq rfl⟩
+
+/-! ### A 2-simplex of `Cat∞` -/
+
+/-- The degenerate 2-simplex of `Cat∞` on `vertexOneEdge`, with vertices the point, the point
+and the interval. -/
+def degenerateTriangle : (Δ[2] : SSet.{u + 1}) ⟶ catInfinity.{u} :=
+  stdSimplex.map (SimplexCategory.σ 0) ≫ vertexOneEdge.val
+
+/-- HTT Remark 3.0.0.4 on a concrete 2-simplex: its boundary consists of three functors, and
+there is an invertible natural transformation from the long face to the composite of the two
+short faces. -/
+example : ∃ (C₀ C₁ C₂ : SmallQuasicategory.{u}) (f : C₀.1 ⟶ C₁.1) (g : C₁.1 ⟶ C₂.1)
+    (h : C₀.1 ⟶ C₂.1),
+    boundary.ι 1 ≫ (boundary 2).ι ≫ degenerateTriangle.{u} =
+      ((catInfinity.edgeEquiv C₀ C₂).symm h).val ∧
+    ∃ e : Edge (SSet.unitHomEquiv (catInfinity.funSpace C₀ C₂)
+        (curry' ((SSet.uliftFunctor.{u + 1, u}).map h)))
+        (SSet.unitHomEquiv (catInfinity.funSpace C₀ C₂)
+          (curry' ((SSet.uliftFunctor.{u + 1, u}).map (f ≫ g)))),
+      IsIso (HomotopyCategory.homMk e) := by
+  obtain ⟨C₀, C₁, C₂, f, g, h, hf, hg, hh⟩ :=
+    catInfinity.exists_boundary_functors ((boundary 2).ι ≫ degenerateTriangle.{u})
+  exact ⟨C₀, C₁, C₂, f, g, h, hh,
+    (catInfinity.exists_twoSimplex_iff _ hf hg hh).1 ⟨degenerateTriangle, rfl⟩⟩
 
 end
 

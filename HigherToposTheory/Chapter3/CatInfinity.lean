@@ -29,7 +29,10 @@ natural markings, so it lies in `SSet.{u + 1}`. The nerve `catInfinity.{u}` is t
 simplicial set in `SSet.{u + 1}`, exactly like `spaces.{u}`. Each hom object is isomorphic to
 the lift of a Kan complex in `SSet.{u}`, namely the equivalence core of the small functor
 quasicategory `Fun(C, D) = (ihom C).obj D` (`catInfinity.homIsoULiftEquivalenceCore`). So the
-mapping spaces are small up to the lift, as in the source. Working with the lifted mapping
+mapping spaces are small up to the lift, as in the source. This is an isomorphism for each hom
+object separately, compatible with the inclusions into `Fun(C↑, D↑)`; no compatibility with
+composition is stated for it, and composition is described on the lifted side
+(`catInfinity.eComp_homInclusion`). Working with the lifted mapping
 spaces makes the comparison with the ambient opposite category of §3.3.2 an equality of
 simplicial categories, so the comparison of nerves is an isomorphism
 (`catInfinity.oppositeIso`).
@@ -38,7 +41,8 @@ The large variant of Remark 3.0.0.5 is `largeCatInfinity.{u} = catInfinity.{u + 
 `SSet.{u + 2}`, built from the quasicategories in `SSet.{u + 1}`. This mirrors `largeSpaces`.
 Every type in `Type u` is the vertex type of a constant simplicial set, which is a Kan complex
 and so a quasicategory. Hence the vertices of `catInfinity.{u}` do not form a `u`-small type
-(`not_small_catInfinity`), and those of `largeCatInfinity.{u}` are not `(u + 1)`-small.
+(`not_small_catInfinity`), and those of `largeCatInfinity.{u}` are not `(u + 1)`-small. These
+are consistency checks of the universe reading; the remark itself only fixes notation.
 
 ## Statements
 
@@ -49,10 +53,11 @@ and so a quasicategory. Hence the vertices of `catInfinity.{u}` do not form a `u
   mapping spaces of `MarkedMappingSpaces` (`MarkedSSet.sharpMapOver_natural_eq_equivalenceCore`,
   `MarkedSSet.sharpMapOver_eq_preimage`) over the point and `MarkedSSet.flatMapOverPointIso`.
   The small form is `catInfinity.homIsoULiftEquivalenceCore`.
-* Remark 3.0.0.2. Composition is strictly associative (`catInfinity.eComp_assoc`). A vertex of
-  a hom object is a map of simplicial sets (`catInfinity.homPointEquiv`,
-  `catInfinity.homVertexEquiv`), and enriched composition of vertices is composition of maps
-  (`catInfinity.homPointEquiv_comp`, `catInfinity.homPointEquiv_id`).
+* Remark 3.0.0.2. Composition is strictly associative (`catInfinity.eComp_assoc`, the
+  associativity axiom of the enriched category). A vertex of a hom object is a map of simplicial
+  sets (`catInfinity.homPointEquiv`, `catInfinity.homVertexEquiv`), and enriched composition of
+  vertices is composition of maps (`catInfinity.homPointEquiv_comp`,
+  `catInfinity.homPointEquiv_id`, `catInfinity.homVertexEquiv_symm_comp`).
 * Remark 3.0.0.3. The hom objects are Kan complexes (`catInfinity.kanComplex_hom`), so
   `catInfinity` is a quasicategory by Proposition 1.1.5.10 (`catInfinity.quasicategory`).
 * Remark 3.0.0.4. Vertices of `catInfinity` are small quasicategories
@@ -61,7 +66,8 @@ and so a quasicategory. Hence the vertices of `catInfinity.{u}` do not form a `u
   the vertices of `f` and `g`, which go to the lifts of `f` and `g` in `Fun(C↑, D↑)`
   (`catInfinity.homInclusion_app_vertex`). An edge of `Fun(C↑, D↑)`, a natural transformation,
   lies in the hom object exactly when it is invertible in the homotopy category
-  (`catInfinity.edge_mem_range_homInclusion_iff`).
+  (`catInfinity.edge_mem_range_homInclusion_iff`). The 2-simplices of the nerve are described
+  in `HigherToposTheory.Chapter3.CatInfinityTriangles`.
 * Remark 3.0.0.5. `largeCatInfinity`, with `not_small_largeCatInfinity`.
 
 The comparison with the ambient diagram of §3.3.2 is `catInfinity.oppositeIso :
@@ -77,7 +83,7 @@ open CategoryTheory EnrichedCategory MonoidalCategory MonoidalClosed Limits Oppo
 open LeanFormalizations.Quasicategories
 open scoped Simplicial
 
-universe u
+universe v u
 
 namespace HigherToposTheory
 
@@ -89,7 +95,7 @@ section ULift
 
 variable {Z : SSet.{u}}
 
-private abbrev L := SSet.uliftFunctor.{u + 1, u}
+private abbrev L := SSet.uliftFunctor.{v, u}
 
 private theorem invStruct_ulift_iff (s : Z _⦋1⦌) :
     Nonempty (Edge.mk' (show (L.obj Z) _⦋1⦌ from ULift.up s)).InvStruct ↔
@@ -115,15 +121,16 @@ private theorem invStruct_ulift_iff (s : Z _⦋1⦌) :
 /-- A simplex lies in the equivalence core of the universe lift exactly when the simplex it
 lifts lies in the equivalence core: inverse edges and inverse triangles move across the lift. -/
 theorem mem_equivalenceCore_uliftFunctor_iff {n : SimplexCategoryᵒᵖ} (σ : Z.obj n) :
-    (show ((SSet.uliftFunctor.{u + 1, u}).obj Z).obj n from ULift.up σ) ∈
-      (equivalenceCore ((SSet.uliftFunctor.{u + 1, u}).obj Z)).obj n ↔
+    (show ((SSet.uliftFunctor.{v, u}).obj Z).obj n from ULift.up σ) ∈
+      (equivalenceCore ((SSet.uliftFunctor.{v, u}).obj Z)).obj n ↔
       σ ∈ (equivalenceCore Z).obj n :=
   forall_congr' fun θ ↦ invStruct_ulift_iff (Z.map θ.op σ)
 
-/-- The equivalence core commutes with the universe lift of simplicial sets. -/
+/-- The equivalence core commutes with the universe lift of simplicial sets, for any target
+universe. -/
 def uliftEquivalenceCoreIso (Z : SSet.{u}) :
-    (equivalenceCore ((SSet.uliftFunctor.{u + 1, u}).obj Z) : SSet.{u + 1}) ≅
-      (SSet.uliftFunctor.{u + 1, u}).obj (equivalenceCore Z : SSet.{u}) :=
+    (equivalenceCore ((SSet.uliftFunctor.{v, u}).obj Z) : SSet.{max u v}) ≅
+      (SSet.uliftFunctor.{v, u}).obj (equivalenceCore Z : SSet.{u}) :=
   NatIso.ofComponents (fun _ ↦ Equiv.toIso
     { toFun := fun σ ↦ ULift.up ⟨ULift.down σ.1, (mem_equivalenceCore_uliftFunctor_iff _).1 σ.2⟩
       invFun := fun σ ↦ ⟨ULift.up (ULift.down σ).1,
@@ -133,8 +140,8 @@ def uliftEquivalenceCoreIso (Z : SSet.{u}) :
 
 @[reassoc]
 theorem uliftEquivalenceCoreIso_hom_ι (Z : SSet.{u}) :
-    (uliftEquivalenceCoreIso Z).hom ≫ (SSet.uliftFunctor.{u + 1, u}).map (equivalenceCore Z).ι =
-      (equivalenceCore ((SSet.uliftFunctor.{u + 1, u}).obj Z)).ι :=
+    (uliftEquivalenceCoreIso Z).hom ≫ (SSet.uliftFunctor.{v, u}).map (equivalenceCore Z).ι =
+      (equivalenceCore ((SSet.uliftFunctor.{v, u}).obj Z)).ι :=
   rfl
 
 end ULift
@@ -185,6 +192,9 @@ def homInclusion (C D : SmallQuasicategory.{u}) : (C ⟶[SSet.{u + 1}] D) ⟶ fu
 
 instance (C D : SmallQuasicategory.{u}) : Mono (homInclusion C D) := by
   unfold homInclusion
+  -- `infer_instance` and `mono_comp _ _` both fail to unify the middle object here, so the
+  -- instance `Mono A.ι` for subcomplexes is named explicitly. Its name is generated by Lean
+  -- and may need updating after a Mathlib bump.
   exact @mono_comp _ _ _ _ _ _ (Subcomplex.instMonoι _) _ (Subcomplex.instMonoι _)
 
 private theorem mem_equivalenceCore_map {A B : SSet.{u}} (f : A ⟶ B) {n : SimplexCategoryᵒᵖ}
@@ -293,7 +303,8 @@ instance quasicategory : catInfinity.{u}.Quasicategory :=
 
 /-! ### Remark 3.0.0.2 -/
 
-/-- HTT Remark 3.0.0.2: composition in `catInfinitySimplicial` is strictly associative. -/
+/-- HTT Remark 3.0.0.2: composition in `catInfinitySimplicial` is strictly associative. This is
+the associativity axiom of its `EnrichedCategory` structure, restated for the ledger. -/
 theorem eComp_assoc (B C D E : SmallQuasicategory.{u}) :
     (α_ _ _ _).inv ≫ eComp SSet.{u + 1} B C D ▷ _ ≫ eComp SSet.{u + 1} B D E =
       _ ◁ eComp SSet.{u + 1} C D E ≫ eComp SSet.{u + 1} B C E :=
@@ -349,6 +360,16 @@ def homVertexEquiv (C D : SmallQuasicategory.{u}) :
     (C ⟶[SSet.{u + 1}] D) _⦋0⦌ ≃ (C.1 ⟶ D.1) :=
   (SSet.unitHomEquiv _).symm.trans (homPointEquiv C D).symm
 
+/-- Enriched composition of the vertices of two maps is the vertex of the composite map. -/
+theorem homVertexEquiv_symm_comp {C D E : SmallQuasicategory.{u}} (f : C.1 ⟶ D.1)
+    (g : D.1 ⟶ E.1) :
+    (eComp SSet.{u + 1} C D E).app (op ⦋0⦌)
+        ((homVertexEquiv C D).symm f, (homVertexEquiv D E).symm g) =
+      (homVertexEquiv C E).symm (f ≫ g) := by
+  change _ = SSet.unitHomEquiv _ (homPointEquiv C E (f ≫ g))
+  rw [homPointEquiv_comp]
+  rfl
+
 /-- The inclusion into `Fun(C↑, D↑)` sends a vertex of the hom object to the lift of the
 corresponding map. -/
 theorem homInclusion_app_vertex {C D : SmallQuasicategory.{u}} (v : (C ⟶[SSet.{u + 1}] D) _⦋0⦌) :
@@ -392,7 +413,7 @@ def oppositeIso : catInfinity.{u}.op ≅ ambientOppositeCatInfinity.{u} :=
 /-- On vertices, `oppositeIso` sends a small quasicategory `C` to `op C`. -/
 theorem oppositeIso_vertex (x : catInfinity.{u} _⦋0⦌) :
     coherentNerveVertexEquiv ambientOppositeQuasicategories.{u}
-      (oppositeIso.{u}.hom.app (op ⦋0⦌) x) = op (vertexEquiv x) := by
+      (oppositeIso.{u}.hom.app (op ⦋0⦌) (opObjEquiv.symm x)) = op (vertexEquiv x) := by
   rw [coherentNerveVertexEquiv_eval]
   refine Eq.trans ?_
     (congrArg op (coherentNerveVertexEquiv_eval (C := catInfinitySimplicial.{u}) x)).symm
@@ -400,9 +421,10 @@ theorem oppositeIso_vertex (x : catInfinity.{u} _⦋0⦌) :
 
 end catInfinity
 
-/-- HTT Remark 3.0.0.5: `Cat∞` is large. Its vertices do not form a `u`-small type, because
-every type in `Type u` is the vertex type of a constant simplicial set, which is a Kan complex
-and hence a small quasicategory. -/
+/-- A consistency check for the universe reading of Remark 3.0.0.5, as for `not_small_spaces`
+(Remark 1.2.16.4); the remark itself only fixes notation. The vertices of `Cat∞` do not form a
+`u`-small type, because every type in `Type u` is the vertex type of a constant simplicial set,
+which is a Kan complex and hence a small quasicategory. -/
 theorem not_small_catInfinity : ¬ Small.{u} (catInfinity.{u} _⦋0⦌) := by
   intro h
   have hs : Function.Surjective fun x : catInfinity.{u} _⦋0⦌ ↦ (catInfinity.vertexEquiv x).1 _⦋0⦌ :=
@@ -416,8 +438,9 @@ theorem not_exists_iso_uliftFunctor_catInfinity :
   rintro ⟨X, ⟨e⟩⟩
   exact not_small_catInfinity.{u} (Small.mk' ((e.app (op ⦋0⦌)).toEquiv.trans Equiv.ulift))
 
-/-- HTT Remark 3.0.0.5: the vertices of `largeCatInfinity.{u}` do not form a `(u + 1)`-small
-type, whereas `catInfinity.{u}` lies in `SSet.{u + 1}`. -/
+/-- A consistency check for the universe reading of Remark 3.0.0.5: the vertices of
+`largeCatInfinity.{u}` do not form a `(u + 1)`-small type, whereas `catInfinity.{u}` lies in
+`SSet.{u + 1}`. -/
 theorem not_small_largeCatInfinity : ¬ Small.{u + 1} (largeCatInfinity.{u} _⦋0⦌) :=
   not_small_catInfinity.{u + 1}
 

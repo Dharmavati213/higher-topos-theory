@@ -53,6 +53,7 @@ example : List Lean.Name := [
   ``catInfinity.edgeEquiv,
   ``catInfinity.homInclusion,
   ``catInfinity.range_homInclusion,
+  ``catInfinity.exists_twoSimplex_iff,
   ``mem_equivalenceCore_uliftFunctor_iff]
 
 -- Full factorization systems
