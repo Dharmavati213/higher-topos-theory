@@ -543,6 +543,7 @@ public import HigherToposTheory.Chapter4.LeftKanExtensionAtObject
 public import HigherToposTheory.Chapter4.FullInclusionKanExtension
 public import HigherToposTheory.Chapter4.RelativeSectionFatUndercategory
 public import HigherToposTheory.Chapter4.FullInclusionKanExtensionFunctor
+public import HigherToposTheory.Chapter4.GeneralLeftKanExtensionAdjunction
 public import HigherToposTheory.Chapter4.FiberwiseLeftKanExtension
 public import HigherToposTheory.Chapter4.FiberwiseKanExtension
 public import HigherToposTheory.Chapter4.RelativeColimitConeKan
