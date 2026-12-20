@@ -146,9 +146,11 @@ section SolutionSet
 attribute [local instance] Cardinal.fact_isRegular_aleph0
 
 /-- A filtered presentation is the colimit of its restrictions to all bounded
-filtered subsets of stages. This is the singleton-and-pair construction in
-Mathlib's `Cardinal.SharplyLT.IsCardinalFilteredAndHasCardinalLT.isColimit`,
-applied to a presentation whose stages need not be finitely presentable. -/
+filtered subsets of stages. The singleton-and-pair construction adapts
+`Cardinal.SharplyLT.IsCardinalFilteredAndHasCardinalLT.isColimit` in
+[Mathlib](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Presentable/SharplyLT/Basic.lean)
+to presentations with arbitrary stages. The adapted proof is copyright (c) 2026
+Joël Riou and licensed under Apache-2.0, reproduced in `LICENSES/Mathlib-Apache-2.0.txt`. -/
 private theorem exists_bounded_filtered_colimit [HasColimitsOfSize.{w, w} C]
     {κ : Cardinal.{w}} [Fact κ.IsRegular]
     {J : Type w} [PartialOrder J] {D : J ⥤ C} {c : Cocone D} (hc : IsColimit c) :
