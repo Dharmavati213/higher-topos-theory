@@ -242,11 +242,8 @@ example :
     simpa only [← fillerEquiv_apply, Equiv.apply_symm_apply] using triangleCubeFillers_homotopic
   refine ⟨fun e ↦ idemCube_distinct ((cancel_mono triangleEndpointIso.hom).1
     (congrArg Subtype.val ((fillerEquiv triangleBoundary).symm.injective e))),
-    (realization_relativeLeftHomotopy_iff_endpoint triangleBoundary _ _).2 h, ?_⟩
-  apply (nerve_relativeLeftHomotopy_iff_endpoint_afterKanReplacement triangleBoundary _ _).2
-  obtain ⟨P, b, H, hp, h₀, h₁, hH⟩ := h
-  exact ⟨P, b, H.postcomp _, hp, h₀, h₁, (Category.assoc b H.h _).symm.trans
-    (congrArg (· ≫ _) hH)⟩
+    (realization_relativeLeftHomotopy_iff_endpoint triangleBoundary _ _).2 h,
+    (nerve_relativeLeftHomotopy_afterKanReplacement_iff_endpoint triangleBoundary _ _).2 h⟩
 
 end
 

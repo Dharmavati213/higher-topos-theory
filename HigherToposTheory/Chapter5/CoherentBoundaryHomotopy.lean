@@ -5,6 +5,8 @@ public import HigherToposTheory.Chapter5.CoherentBoundaryAttachment
 public import Mathlib.AlgebraicTopology.ModelCategory.LeftHomotopy
 import Mathlib.AlgebraicTopology.ModelCategory.BrownLemma
 import LeanFormalizations.Quasicategories.IsofibrationCategoricalFibration
+import LeanFormalizations.Quasicategories.KanPullbackHomotopyEquivalence
+import LeanFormalizations.Quasicategories.KanQuillenCriterion
 
 public import HigherToposTheory.Chapter5.CoherentNerveBoundaryFillers
 import all HigherToposTheory.Chapter5.CoherentNerveBoundaryFillers
@@ -71,6 +73,48 @@ theorem relativeLeftHomotopy_iff_under {C : Type u} [Category.{v} C] (W : Morphi
     exact ⟨P.toPrecylinder.map (Under.forget A), P.I.hom,
       ⟨H.h.right, congrArg CommaMorphism.right H.h₀, congrArg CommaMorphism.right H.h₁⟩,
       P.weakEquivalence_π.1, Under.w P.i₀, Under.w P.i₁, Under.w H.h⟩
+
+/-- The cylinder can be chosen with the cofibrant fold factor in HTT A.2.2.
+In the undercategory the domain of this factor is the pushout of the two copies
+of `i`. The construction retains the same relative maps and works for every target. -/
+theorem relativeLeftHomotopy_iff_cofibrantFold {C : Type u} [Category.{v} C] [ModelCategory C]
+    {A B D : C} (i : A ⟶ B) (p : A ⟶ D) (f g : B ⟶ D) :
+    RelativeLeftHomotopy (weakEquivalences C) i p f g ↔
+      ∃ (P : Precylinder B) (H : P.LeftHomotopy f g) (w : i ≫ P.i₀ = i ≫ P.i₁),
+        (weakEquivalences C) P.π ∧
+          Cofibration (pushout.desc P.i₀ P.i₁ w) ∧ (i ≫ P.i₀) ≫ H.h = p := by
+  constructor
+  · rintro ⟨P, b, H, hπ, w₀, w₁, wH⟩
+    let q := pushout.desc P.i₀ P.i₁ (w₀.trans w₁.symm)
+    let d := factorizationData (cofibrations C) (trivialFibrations C) q
+    let j₀ := pushout.inl i i ≫ d.i
+    let j₁ := pushout.inr i i ≫ d.i
+    have w : i ≫ j₀ = i ≫ j₁ := pushout.condition_assoc d.i
+    have e₀ : j₀ ≫ d.p = P.i₀ := by
+      dsimp only [j₀]
+      rw [Category.assoc, d.fac]
+      exact pushout.inl_desc _ _ _
+    have e₁ : j₁ ≫ d.p = P.i₁ := by
+      dsimp only [j₁]
+      rw [Category.assoc, d.fac]
+      exact pushout.inr_desc _ _ _
+    have w₀' : j₀ ≫ d.p ≫ P.π = 𝟙 _ := (Category.assoc _ _ _).symm.trans
+      (e₀ ▸ P.i₀_π)
+    have w₁' : j₁ ≫ d.p ≫ P.π = 𝟙 _ := (Category.assoc _ _ _).symm.trans
+      (e₁ ▸ P.i₁_π)
+    let Q : Precylinder B := ⟨d.Z, j₀, j₁, d.p ≫ P.π, w₀', w₁'⟩
+    have h₀ : Q.i₀ ≫ d.p ≫ H.h = f := (Category.assoc _ _ _).symm.trans (e₀ ▸ H.h₀)
+    have h₁ : Q.i₁ ≫ d.p ≫ H.h = g := (Category.assoc _ _ _).symm.trans (e₁ ▸ H.h₁)
+    have he : pushout.desc Q.i₀ Q.i₁ w = d.i := by
+      apply pushout.hom_ext
+      · exact pushout.inl_desc _ _ _
+      · exact pushout.inr_desc _ _ _
+    refine ⟨Q, ⟨d.p ≫ H.h, h₀, h₁⟩, w, (weakEquivalences C).comp_mem _ _ d.hp.2 hπ,
+      (cofibration_iff _).2 (he.symm ▸ d.hi), ?_⟩
+    change (i ≫ j₀) ≫ d.p ≫ H.h = p
+    rw [Category.assoc, ← Category.assoc j₀, e₀, ← Category.assoc, w₀, wH]
+  · rintro ⟨P, H, w, hπ, _, wH⟩
+    exact ⟨P, i ≫ P.i₀, H, hπ, rfl, w.symm, wH⟩
 
 private theorem relativeLeftHomotopy_map {C D : Type*} [Category* C] [Category* D]
     {W : MorphismProperty C} {V : MorphismProperty D} (F : C ⥤ D)
@@ -413,41 +457,21 @@ private theorem relativeLeftHomotopy_of_trivialFibration {C : Type*} [Category* 
     (k : D ⟶ E) [Fibration k] [WeakEquivalence k]
     (h : RelativeLeftHomotopy (weakEquivalences C) i (p ≫ k) (f ≫ k) (g ≫ k)) :
     RelativeLeftHomotopy (weakEquivalences C) i p f g := by
-  obtain ⟨P, b, H, hπ, w₀, w₁, _⟩ := h
-  let incl := pushout.desc P.i₀ P.i₁ (w₀.trans w₁.symm)
-  let d := factorizationData (cofibrations C) (trivialFibrations C) incl
+  obtain ⟨P, H, w, hπ, hC, _⟩ := (relativeLeftHomotopy_iff_cofibrantFold _ _ _ _).1 h
+  let j := pushout.desc P.i₀ P.i₁ w
   let lhs := pushout.desc f g (hf.trans hg.symm)
-  have w : lhs ≫ k = d.i ≫ d.p ≫ H.h := by
-    rw [← Category.assoc, d.fac]
+  have w' : lhs ≫ k = j ≫ H.h := by
     apply pushout.hom_ext
     · rw [pushout.inl_desc_assoc, pushout.inl_desc_assoc, H.h₀]
     · rw [pushout.inr_desc_assoc, pushout.inr_desc_assoc, H.h₁]
-  let Q : CommSq lhs d.i k (d.p ≫ H.h) := ⟨w⟩
-  have e₀ : pushout.inl i i ≫ d.i ≫ d.p = P.i₀ := by
-    rw [← Category.assoc _ d.i, Category.assoc _ d.i, d.fac]
-    exact pushout.inl_desc _ _ _
-  have e₁ : pushout.inr i i ≫ d.i ≫ d.p = P.i₁ := by
-    rw [← Category.assoc _ d.i, Category.assoc _ d.i, d.fac]
-    exact pushout.inr_desc _ _ _
-  let j₀ := pushout.inl i i ≫ d.i
-  let j₁ := pushout.inr i i ≫ d.i
-  have hp₀ : j₀ ≫ d.p ≫ P.π = 𝟙 _ := by
-    change (pushout.inl i i ≫ d.i) ≫ d.p ≫ P.π = _
-    rw [← Category.assoc, Category.assoc (pushout.inl i i) d.i d.p, e₀, P.i₀_π]
-  have hp₁ : j₁ ≫ d.p ≫ P.π = 𝟙 _ := by
-    change (pushout.inr i i ≫ d.i) ≫ d.p ≫ P.π = _
-    rw [← Category.assoc, Category.assoc (pushout.inr i i) d.i d.p, e₁, P.i₁_π]
-  have eq₀ : j₀ ≫ Q.lift = f := by
-    change (pushout.inl i i ≫ d.i) ≫ Q.lift = _
-    rw [Category.assoc, Q.fac_left, pushout.inl_desc]
-  have eq₁ : j₁ ≫ Q.lift = g := by
-    change (pushout.inr i i ≫ d.i) ≫ Q.lift = _
-    rw [Category.assoc, Q.fac_left, pushout.inr_desc]
-  refine ⟨⟨_, j₀, j₁, d.p ≫ P.π, hp₀, hp₁⟩, i ≫ j₀, ⟨Q.lift, eq₀, eq₁⟩,
-    (weakEquivalences C).comp_mem _ _ d.hp.2 hπ, rfl, ?_, ?_⟩
-  · change i ≫ pushout.inr i i ≫ d.i = i ≫ pushout.inl i i ≫ d.i
-    exact (pushout.condition_assoc _).symm
-  · rw [Category.assoc, eq₀, hf]
+  let Q : CommSq lhs j k H.h := ⟨w'⟩
+  let : Cofibration j := hC
+  have eq₀ : P.i₀ ≫ Q.lift = f := by
+    rw [← pushout.inl_desc P.i₀ P.i₁ w, Category.assoc, Q.fac_left, pushout.inl_desc]
+  have eq₁ : P.i₁ ≫ Q.lift = g := by
+    rw [← pushout.inr_desc P.i₀ P.i₁ w, Category.assoc, Q.fac_left, pushout.inr_desc]
+  refine ⟨P, i ≫ P.i₀, ⟨Q.lift, eq₀, eq₁⟩, hπ, rfl, w.symm, ?_⟩
+  rw [Category.assoc, eq₀, hf]
 
 private theorem relativeLeftHomotopy_of_weakEquivalence {C : Type*} [Category* C] [ModelCategory C]
     {A B D E : C} [IsFibrant D] [IsFibrant E] {i : A ⟶ B} {p : A ⟶ D} {f g : B ⟶ D}
@@ -607,6 +631,111 @@ theorem nerve_relativeLeftHomotopy_iff_endpoint_afterKanReplacement
       (f₀ ≫ simplicialNerveFunctor.map (cgEnrichmentAdjunction.unit.app D))
       (mapFiller (cgEnrichmentAdjunction.unit.app D) f₀ f)
       (mapFiller (cgEnrichmentAdjunction.unit.app D) f₀ g))
+
+open scoped SSet.modelCategoryQuillen in
+private theorem geometric_pullback_snd_of_fibration {X Y T : SSet.{u}}
+    (k : X ⟶ Y) (q : T ⟶ Y) [Fibration q]
+    (hk : simplicialGeometricWeakEquivalences k) :
+    simplicialGeometricWeakEquivalences (pullback.snd k q) := by
+  let F := exInfinity.{u}
+  let L := toKanHomotopyCategory.{u}
+  let : (F.obj X).KanComplex := kanComplex_exInfinity X
+  let : (F.obj Y).KanComplex := kanComplex_exInfinity Y
+  let : Fibration (F.map q) := fibration_exInfinity_map q
+  have hk' : IsIso (L.map (F.map k)) := (isIso_toKanHomotopyCategory_map_exInfinity_map_iff k).2
+    ((simplicialGeometricWeakEquivalences_iff_isIso_toKanHomotopyCategory_map k).1 hk)
+  have hs := hasSimplicialHomotopyInverse_pullback_snd_of_fibration (F.map k) (F.map q)
+    ((isIso_toKanHomotopyCategory_map_iff_of_kan _).1 hk')
+  let p := IsPullback.of_hasPullback k q
+  apply (simplicialGeometricWeakEquivalences_iff_isIso_toKanHomotopyCategory_map _).2
+  apply (isIso_toKanHomotopyCategory_map_exInfinity_map_iff _).1
+  rw [← (p.map F).isoPullback_hom_snd, L.map_comp]
+  let : IsIso (L.map (pullback.snd (F.map k) (F.map q))) :=
+    (simplicialGeometricWeakEquivalences_iff_isIso_toKanHomotopyCategory_map _).1
+      (simplicialGeometricWeakEquivalences_of_homotopyInverse hs)
+  infer_instance
+
+open MonoidalCategory CartesianMonoidalCategory in
+open scoped SSet.modelCategoryQuillen in
+private theorem geometric_relativeLeftHomotopy_of_weakEquivalence {A B X Y : SSet.{u}}
+    {i : A ⟶ B} {p : A ⟶ X} {f g : B ⟶ X} (hf : i ≫ f = p) (hg : i ≫ g = p)
+    (k : X ⟶ Y) (hk : simplicialGeometricWeakEquivalences k)
+    (h : RelativeLeftHomotopy simplicialGeometricWeakEquivalences i (p ≫ k) (f ≫ k) (g ≫ k)) :
+    RelativeLeftHomotopy simplicialGeometricWeakEquivalences i p f g := by
+  obtain ⟨P, b, H, hπ, hb₀, hb₁, _⟩ := h
+  let J := SSet.modelCategoryQuillen.J.{u}
+  let d := factorizationData J.rlp.llp J.rlp (lift P.π H.h)
+  let : Fibration d.p := (SSet.modelCategoryQuillen.fibration_iff _).2 d.hp
+  let l := (𝟙 B) ⊗ₘ k
+  let a := pullback.fst l d.p
+  let r := pullback.snd l d.p
+  let π := a ≫ fst B X
+  let T := a ≫ snd B X
+  have he (e : B ⟶ P.I) (hπe : e ≫ P.π = 𝟙 B) (t : B ⟶ X)
+      (hHe : e ≫ H.h = t ≫ k) : lift (𝟙 B) t ≫ l = (e ≫ d.i) ≫ d.p := by
+    apply CartesianMonoidalCategory.hom_ext
+    · simp only [l, Category.assoc, tensorHom_fst, lift_fst_assoc, Category.id_comp, d.fac,
+        lift_fst, hπe]
+    · simp only [l, Category.assoc, tensorHom_snd, lift_snd_assoc, d.fac,
+        lift_snd, hHe]
+  let j₀ := pullback.lift (lift (𝟙 B) f) (P.i₀ ≫ d.i) (he P.i₀ P.i₀_π f H.h₀)
+  let j₁ := pullback.lift (lift (𝟙 B) g) (P.i₁ ≫ d.i) (he P.i₁ P.i₁_π g H.h₁)
+  have j₀a : j₀ ≫ a = lift (𝟙 B) f := pullback.lift_fst _ _ _
+  have j₁a : j₁ ≫ a = lift (𝟙 B) g := pullback.lift_fst _ _ _
+  have j₀r : j₀ ≫ r = P.i₀ ≫ d.i := pullback.lift_snd _ _ _
+  have j₁r : j₁ ≫ r = P.i₁ ≫ d.i := pullback.lift_snd _ _ _
+  have h₀ : j₀ ≫ T = f := by
+    change j₀ ≫ a ≫ snd B X = f
+    rw [← Category.assoc, j₀a, lift_snd]
+  have h₁ : j₁ ≫ T = g := by
+    change j₁ ≫ a ≫ snd B X = g
+    rw [← Category.assoc, j₁a, lift_snd]
+  have hp₀ : j₀ ≫ π = 𝟙 _ := by
+    change j₀ ≫ a ≫ fst B X = 𝟙 _
+    rw [← Category.assoc, j₀a, lift_fst]
+  have hp₁ : j₁ ≫ π = 𝟙 _ := by
+    change j₁ ≫ a ≫ fst B X = 𝟙 _
+    rw [← Category.assoc, j₁a, lift_fst]
+  have hπ' : simplicialGeometricWeakEquivalences (d.p ≫ fst B Y) := by
+    have hd : simplicialGeometricWeakEquivalences d.i :=
+      simplicialGeometricWeakEquivalences_of_anodyneExtensions d.hi
+    apply simplicialGeometricWeakEquivalences.of_precomp _ _ hd
+    rw [← Category.assoc, d.fac, lift_fst]
+    exact hπ
+  have hq : simplicialGeometricWeakEquivalences π := by
+    have hr := geometric_pullback_snd_of_fibration l d.p
+      (simplicialGeometricWeakEquivalences_tensor _ _ (simplicialGeometricWeakEquivalences.id_mem _) hk)
+    have heq : π = r ≫ d.p ≫ fst B Y := by
+      change a ≫ fst B X = r ≫ d.p ≫ fst B Y
+      rw [← Category.assoc, ← pullback.condition, Category.assoc, tensorHom_fst, Category.comp_id]
+    rw [heq]
+    exact simplicialGeometricWeakEquivalences.comp_mem _ _ hr hπ'
+  refine ⟨⟨_, j₀, j₁, π, hp₀, hp₁⟩, i ≫ j₀, ⟨T, h₀, h₁⟩, hq, rfl, ?_, ?_⟩
+  · apply pullback.hom_ext
+    · rw [Category.assoc, Category.assoc, j₁a, j₀a]
+      apply CartesianMonoidalCategory.hom_ext
+      · simp only [Category.assoc, lift_fst, Category.comp_id]
+      · simpa only [Category.assoc, lift_snd] using hg.trans hf.symm
+    · rw [Category.assoc, Category.assoc, j₁r, j₀r, ← Category.assoc, ← Category.assoc, hb₁, hb₀]
+  · rw [Category.assoc, h₀, hf]
+
+/-- For arbitrary enrichment, relative homotopy of the two original endpoint
+cube fillers agrees with relative homotopy on the derived coherent nerve. -/
+theorem nerve_relativeLeftHomotopy_afterKanReplacement_iff_endpoint
+    (f₀ : (∂Δ[m + 1] : SSet.{u}) ⟶ N) (f g : NerveFillers f₀) :
+    let k := cgEnrichmentAdjunction.unit.app D
+    let f₀' := f₀ ≫ simplicialNerveFunctor.map k
+    RelativeLeftHomotopy SSet.categoricalEquivalences (boundary (m + 1)).ι f₀'
+      (mapFiller k f₀ f).val (mapFiller k f₀ g).val ↔
+    RelativeLeftHomotopy simplicialGeometricWeakEquivalences (simplicialCubeBoundary m).ι
+      (endpointBoundaryMap f₀) (endpointFiller f₀ f).val (endpointFiller f₀ g).val := by
+  dsimp only
+  have hh := nerve_relativeLeftHomotopy_iff_endpoint_afterKanReplacement f₀ f g
+  dsimp only at hh
+  rw [hh]
+  exact ⟨geometric_relativeLeftHomotopy_of_weakEquivalence (endpointFiller f₀ f).prop
+    (endpointFiller f₀ g).prop _ (mapEndpointHom_kanReplacement_weakEquivalence f₀),
+    relativeLeftHomotopy_postcomp _⟩
 
 end
 
