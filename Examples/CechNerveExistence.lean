@@ -6,6 +6,7 @@ import HigherToposTheory.Chapter3.CartesianCategoricalFibrations
 import HigherToposTheory.Chapter2.LeftFibrationEquivalences
 import HigherToposTheory.Chapter2.HomotopicMorphisms
 import LeanFormalizations.Quasicategories.CylinderEndpointInnerFibration
+import LeanFormalizations.Quasicategories.EquivalenceCoreUniversalProperty
 
 /-!
 Witnesses for the existence of Čech nerves in ∞-categories with pullbacks.
@@ -15,8 +16,9 @@ Witnesses for the existence of Čech nerves in ∞-categories with pullbacks.
   every Čech nerve of `x₀ ⟶ x₁` is moreover a simplicial resolution, because this edge is an
   equivalence.
 - In the nerve of a complete lattice every diagram has a limit, namely the infimum of its values,
-  so every edge has a Čech nerve. In `nerve Prop` this applies to the edge `False ⟶ True`, which
-  is not an equivalence, in a quasicategory that is not a Kan complex.
+  so every edge has a Čech nerve. In `nerve Prop` this applies to the edge `False ⟶ True`. That
+  edge has no inverse, since there is no edge `True ⟶ False`. So it is not an equivalence, and
+  `nerve Prop` is not a Kan complex.
 -/
 
 open CategoryTheory Limits MonoidalCategory CartesianMonoidalCategory Opposite SSet
@@ -82,12 +84,26 @@ theorem exists_isInfinityLimit_nerve {U : Type} [CompleteLattice U] {K : SSet.{0
   exact isGLB_sInf _
 
 /-- The edge `False ⟶ True` of `nerve Prop`. -/
-def falseTrue : (nerve Prop) _⦋1⦌ :=
-  ComposableArrows.mk₁ (homOfLE (show False ≤ True from fun _ ↦ trivial))
+def falseTrue : (nerve Prop).Edge (nerveEquiv.symm False) (nerveEquiv.symm True) :=
+  nerve.edgeMk (homOfLE (show False ≤ True from fun h ↦ h.elim))
+
+/-- The edge `False ⟶ True` has no inverse: an inverse would be an edge `True ⟶ False`. -/
+theorem not_nonempty_invStruct_falseTrue : ¬ Nonempty falseTrue.InvStruct := by
+  rintro ⟨ei⟩
+  exact leOfHom (nerve.homEquiv ei.inv) trivial
+
+/-- The edge `False ⟶ True` is not an equivalence. -/
+example : ¬ IsIso (HomotopyCategory.homMk falseTrue) := fun h ↦
+  not_nonempty_invStruct_falseTrue ((isIso_homMk_iff_nonempty_invStruct _).1 h)
+
+/-- `nerve Prop` is not a Kan complex: in a Kan complex every edge has an inverse. -/
+example : ¬ (nerve Prop).KanComplex := fun _ ↦ by
+  obtain ⟨inv⟩ := edge_mem_equivalenceCore_iff.1
+    (range_le_equivalenceCore_of_kanComplex (𝟙 (nerve Prop)) (op ⦋1⦌) ⟨falseTrue.edge, rfl⟩)
+  exact not_nonempty_invStruct_falseTrue ⟨inv.ofEq rfl⟩
 
 /-- The edge `False ⟶ True` of `nerve Prop` has a Čech nerve. -/
-example :
-    ∃ V : AugmentedSimplicialObjectIn (nerve Prop), IsCechNerveOf V (SSet.Edge.mk' falseTrue) :=
+example : ∃ V : AugmentedSimplicialObjectIn (nerve Prop), IsCechNerveOf V falseTrue :=
   exists_isCechNerveOf_of_cospanLimits (fun p ↦ exists_isInfinityLimit_nerve p) _
 
 end
