@@ -12,7 +12,12 @@ example : List Lean.Name := [
   ``EnrichedFunctorCategory.exists_boundedEnrichedDiagramGenerators,
   ``EnrichedFunctorCategory.exists_enrichedPresentabilityRank,
   ``EnrichedFunctorCategory.exists_enrichedStageActions,
-  ``EnrichedFunctorCategory.GoodCellSlice.fromSource_toTarget]
+  ``EnrichedFunctorCategory.GoodCellSlice.fromSource_toTarget,
+  ``EnrichedFunctorCategory.exists_goodCellSlice,
+  ``EnrichedFunctorCategory.exists_goodCellSlice_intersection,
+  ``EnrichedFunctorCategory.exists_boundedEnrichedDiagram_pushout,
+  ``EnrichedFunctorCategory.exists_enrichedDiagramWeakSaturationGenerators,
+  ``EnrichedFunctorCategory.exists_enrichedDiagramModelStructures]
 
 -- AccessibleSubcategoryLocalGeneration
 example : List Lean.Name := [

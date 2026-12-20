@@ -9,4 +9,7 @@ example : List Lean.Name :=
    ``EnrichedFunctorCategory.isLocallyPresentable,
    ``EnrichedFunctorCategory.exists_boundedEnrichedDiagramGenerators,
    ``EnrichedFunctorCategory.exists_projectiveEnrichedDiagramModel,
-   ``EnrichedFunctorCategory.exists_injectiveEnrichedDiagramModelOfGenerators]
+   ``EnrichedFunctorCategory.exists_injectiveEnrichedDiagramModelOfGenerators,
+   ``EnrichedFunctorCategory.exists_enrichedDiagramWeakSaturationGenerators,
+   ``EnrichedFunctorCategory.exists_injectiveEnrichedDiagramModel,
+   ``EnrichedFunctorCategory.exists_enrichedDiagramModelStructures]

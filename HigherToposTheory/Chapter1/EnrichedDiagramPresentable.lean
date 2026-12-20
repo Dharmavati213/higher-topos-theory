@@ -67,6 +67,30 @@ theorem evaluation_preservesColimitsOfSize [HasColimitsOfSize.{w, w} A] (x : C) 
     (S.cotensorParameterAdjunction B).isRightAdjoint
   exact ⟨fun {_} [_] ↦ evaluation_preservesColimitsOfShape x⟩
 
+include S in
+set_option backward.isDefEq.respectTransparency false in
+/-- The evaluations jointly reflect colimits of enriched diagrams when
+the target has cotensors. -/
+noncomputable def isColimit_of_components {J : Type*} [Category* J]
+    {D : J ⥤ EnrichedFunctorCategory V C A} (c : Cocone D)
+    (hc : ∀ x : C, IsColimit ((evaluation x).mapCocone c)) : IsColimit c := by
+  let (B : A) : ((eHomFunctor V A).flip.obj B).IsRightAdjoint :=
+    (S.cotensorParameterAdjunction B).isRightAdjoint
+  let L (x : C) := (evaluation x).mapCocone c
+  let h := pointwiseColimitIsColimit D L hc
+  let m := h.desc c
+  have hm (x : C) : component m x = 𝟙 (L x).pt := by
+    apply (hc x).hom_ext
+    intro k
+    have hfac := congrArg (fun f ↦ component f x) (h.fac c k)
+    simp only [pointwiseColimitCocone, component_comp, component_homOfOrdinaryComponents] at hfac
+    change (L x).ι.app k ≫ component m x = (L x).ι.app k at hfac
+    exact hfac.trans (comp_id _).symm
+  let (x : C) : IsIso (component m x) :=
+    (hm x).symm ▸ (inferInstance : IsIso (𝟙 (c.pt.toEnrichedFunctor.obj x)))
+  let : IsIso m := isIso_of_components m
+  exact h.ofIsoColimit (Cocone.ext (asIso m) (h.fac c))
+
 variable {S} (C)
 
 private theorem freeDiagrams_strongGenerator (P : ObjectProperty A) (hP : P.IsStrongGenerator) :
