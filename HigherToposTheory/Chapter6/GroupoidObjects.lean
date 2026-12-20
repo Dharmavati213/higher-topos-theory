@@ -1364,6 +1364,207 @@ theorem augmentationPullbackSquareIndex_inr :
         apply Quiver.Hom.unop_inj
         exact congrArg AsSmall.up.map (WithInitial.starInitial.hom_ext _ _)
 
+set_option backward.isDefEq.respectTransparency false in
+private theorem leftConeNerveIso_edge {C : Type u} [SmallCategory C] (c : C) :
+    (simplicialJoinStdIso.{u} 0 0).inv ≫
+      simplicialJoinBifunctor.map
+        (𝟙 (Δ[0] : SSet.{u}) ×ₘ SSet.const (ComposableArrows.mk₀ c : (nerve C) _⦋0⦌)) ≫
+      (leftConeNerveIso C).hom =
+    SSet.yonedaEquiv.symm
+      (ComposableArrows.mk₁ (Join.edge (C := PointCat.{u}) (D := C) (ULift.up (0 : Fin 1)) c)) := by
+  let F : (Δ[1] : SSet.{u}) ⟶ nerve (Join PointCat.{u} C) :=
+    (simplicialJoinStdIso.{u} 0 0).inv ≫
+      simplicialJoinBifunctor.map
+        (𝟙 (Δ[0] : SSet.{u}) ×ₘ SSet.const (ComposableArrows.mk₀ c : (nerve C) _⦋0⦌)) ≫
+      (leftConeNerveIso C).hom
+  have hInl : SSet.stdSimplex.map (SimplexCategory.δ (1 : Fin 2)) ≫ F =
+      SSet.const (ComposableArrows.mk₀ (Join.left (ULift.up (0 : Fin 1)) : Join PointCat.{u} C)) := by
+    have hδ1 : SimplexCategory.δ (1 : Fin 2) = AugmentedSimplexCategory.inl' ⦋0⦌ ⦋0⦌ := by
+      ext i; fin_cases i; rfl
+    have h0 : SSet.stdSimplex.map (SimplexCategory.δ (1 : Fin 2)) ≫
+        (simplicialJoinStdIso.{u} 0 0).inv =
+        simplicialJoinInl (Δ[0] : SSet.{u}) (Δ[0] : SSet.{u}) := by
+      rw [hδ1, ← simplicialJoinStdIso_inl 0 0, Category.assoc, Iso.hom_inv_id, Category.comp_id]
+    dsimp only [F]
+    rw [← Category.assoc, h0]
+    dsimp only [leftConeNerveIso]
+    rw [Iso.trans_hom, ← Category.assoc, ← Category.assoc]
+    change ((LeanFormalizations.Quasicategories.simplicialJoinInl _ _ ≫
+      LeanFormalizations.Quasicategories.simplicialJoinBifunctor.map
+        (𝟙 (Δ[0] : SSet.{u}) ×ₘ SSet.const (ComposableArrows.mk₀ c : (nerve C) _⦋0⦌))) ≫
+      LeanFormalizations.Quasicategories.simplicialJoinBifunctor.map
+        ((stdSimplex.isoNerve.{u} 0).hom ×ₘ 𝟙 (nerve C))) ≫
+      (LeanFormalizations.Quasicategories.nerveJoinIso.{u, u} _ _).inv = _
+    rw [LeanFormalizations.Quasicategories.simplicialJoinInl_naturality, Category.id_comp,
+      LeanFormalizations.Quasicategories.simplicialJoinInl_naturality,
+      Category.assoc, LeanFormalizations.Quasicategories.nerveJoinIso_inl, pointNerveIso_hom_eq,
+      SSet.const_comp]
+    rfl
+  have hInr : SSet.stdSimplex.map (SimplexCategory.δ (0 : Fin 2)) ≫ F =
+      SSet.const (ComposableArrows.mk₀ (Join.right c : Join PointCat.{u} C)) := by
+    have hδ0 : SimplexCategory.δ (0 : Fin 2) = AugmentedSimplexCategory.inr' ⦋0⦌ ⦋0⦌ := by
+      ext i; fin_cases i; rfl
+    have h1 : SSet.stdSimplex.map (SimplexCategory.δ (0 : Fin 2)) ≫
+        (simplicialJoinStdIso.{u} 0 0).inv =
+        simplicialJoinInr (Δ[0] : SSet.{u}) (Δ[0] : SSet.{u}) := by
+      rw [hδ0, ← simplicialJoinStdIso_inr 0 0, Category.assoc, Iso.hom_inv_id, Category.comp_id]
+    dsimp only [F]
+    rw [← Category.assoc, h1]
+    dsimp only [leftConeNerveIso]
+    rw [Iso.trans_hom, ← Category.assoc, ← Category.assoc]
+    change ((LeanFormalizations.Quasicategories.simplicialJoinInr _ _ ≫
+      LeanFormalizations.Quasicategories.simplicialJoinBifunctor.map
+        (𝟙 (Δ[0] : SSet.{u}) ×ₘ SSet.const (ComposableArrows.mk₀ c : (nerve C) _⦋0⦌))) ≫
+      LeanFormalizations.Quasicategories.simplicialJoinBifunctor.map
+        ((stdSimplex.isoNerve.{u} 0).hom ×ₘ 𝟙 (nerve C))) ≫
+      (LeanFormalizations.Quasicategories.nerveJoinIso.{u, u} _ _).inv = _
+    rw [LeanFormalizations.Quasicategories.simplicialJoinInr_naturality,
+      Category.assoc (SSet.const _),
+      LeanFormalizations.Quasicategories.simplicialJoinInr_naturality,
+      Category.id_comp, Category.assoc (SSet.const _),
+      LeanFormalizations.Quasicategories.nerveJoinIso_inr, SSet.const_comp]
+    rfl
+  change F = _
+  apply SSet.yonedaEquiv.injective
+  rw [Equiv.apply_symm_apply]
+  have hNat (i : Fin 2) :
+      (nerve (Join PointCat.{u} C)).map (SimplexCategory.δ i).op (SSet.yonedaEquiv F) =
+        SSet.yonedaEquiv (SSet.stdSimplex.map (SimplexCategory.δ i) ≫ F) := by
+    have h := ConcreteCategory.congr_hom (F.naturality (SimplexCategory.δ i).op)
+      (SSet.stdSimplex.objEquiv.symm (𝟙 ⦋1⦌))
+    change F.app (op ⦋0⦌) ((Δ[1] : SSet.{u}).map (SimplexCategory.δ i).op
+        (SSet.stdSimplex.objEquiv.symm (𝟙 ⦋1⦌))) =
+      (nerve (Join PointCat.{u} C)).map (SimplexCategory.δ i).op (SSet.yonedaEquiv F) at h
+    rw [← h, SSet.yonedaEquiv_comp]
+    rfl
+  have hObj0 : (SSet.yonedaEquiv F).obj 0 = Join.left (ULift.up (0 : Fin 1)) := by
+    have h := congrArg (fun a : ComposableArrows (Join PointCat.{u} C) 0 ↦ a.obj 0)
+      ((hNat 1).trans (congrArg SSet.yonedaEquiv hInl))
+    exact h
+  have hObj1 : (SSet.yonedaEquiv F).obj 1 = Join.right c := by
+    have h := congrArg (fun a : ComposableArrows (Join PointCat.{u} C) 0 ↦ a.obj 0)
+      ((hNat 0).trans (congrArg SSet.yonedaEquiv hInr))
+    exact h
+  refine CategoryTheory.Functor.ext (fun i ↦ ?_) (fun {a b} f ↦ ?_)
+  · fin_cases i
+    · exact hObj0
+    · exact hObj1
+  · fin_cases a <;> fin_cases b
+    · have hf : f = 𝟙 _ := Subsingleton.elim _ _; subst hf; simp
+    · have hSub : Subsingleton ((SSet.yonedaEquiv F).obj 0 ⟶ (SSet.yonedaEquiv F).obj 1) := by
+        rw [hObj0, hObj1]; infer_instance
+      have hf : f = homOfLE (by decide : (0 : Fin 2) ≤ 1) := Subsingleton.elim _ _
+      subst hf
+      exact @Subsingleton.elim _ hSub _ _
+    · exact absurd (leOfHom f) (by decide)
+    · have hf : f = 𝟙 _ := Subsingleton.elim _ _; subst hf; simp
+
+set_option backward.isDefEq.respectTransparency false in
+/-- `augmentationPullbackSquareIndex` sends the left cone edge (`conePoint ⟶ left`) to the face
+`d₁ : [1] → [0]` (opposite of `SimplexCategory.const ⦋0⦌ ⦋1⦌ 0 : ⦋0⦌ ⟶ ⦋1⦌`) in `N(Δ_+)ᵒᵖ`. -/
+theorem augmentationPullbackSquareIndex_edge_left :
+    (simplicialJoinStdIso.{u} 0 0).inv ≫
+      simplicialJoinBifunctor.map
+        (𝟙 (Δ[0] : SSet.{u}) ×ₘ
+          SSet.const (ComposableArrows.mk₀
+            (AsSmall.up.obj WalkingCospan.left : SimplicialObjectRestriction.FaceCospan.{u}))) ≫
+      augmentationPullbackSquareIndex.{u} =
+    SSet.yonedaEquiv.symm
+      (ComposableArrows.mk₁
+        (AsSmall.up.map (WithInitial.incl.map (SimplexCategory.const ⦋0⦌ ⦋1⦌ 0))).op :
+        augmentedSimplicialObjectIndex.{u} _⦋1⦌) := by
+  dsimp only [augmentationPullbackSquareIndex]
+  have hPre := congrArg (· ≫ nerveMap faceCospanConeToAug.{u})
+    (leftConeNerveIso_edge (C := SimplicialObjectRestriction.FaceCospan.{u})
+      (AsSmall.up.obj WalkingCospan.left))
+  simp only [Category.assoc] at hPre
+  refine hPre.trans ?_
+  apply SSet.yonedaEquiv.injective
+  rw [SSet.yonedaEquiv_comp, Equiv.apply_symm_apply]
+  change (nerveMap faceCospanConeToAug.{u}).app (op ⦋1⦌) _ =
+    SSet.yonedaEquiv (SSet.yonedaEquiv.symm
+      (ComposableArrows.mk₁
+        (AsSmall.up.map (WithInitial.incl.map (SimplexCategory.const ⦋0⦌ ⦋1⦌ 0))).op :
+        augmentedSimplicialObjectIndex.{u} _⦋1⦌))
+  rw [Equiv.apply_symm_apply]
+  refine CategoryTheory.Functor.ext (fun i ↦ by fin_cases i <;> rfl) (fun {a b} f ↦ ?_)
+  fin_cases a <;> fin_cases b
+  · have hf : f = 𝟙 _ := Subsingleton.elim _ _; subst hf; simp
+  · have hf : f = homOfLE (by decide : (0 : Fin 2) ≤ 1) := Subsingleton.elim _ _; subst hf; rfl
+  · exact absurd (leOfHom f) (by decide)
+  · have hf : f = 𝟙 _ := Subsingleton.elim _ _; subst hf; simp
+
+set_option backward.isDefEq.respectTransparency false in
+/-- `augmentationPullbackSquareIndex` sends the right cone edge (`conePoint ⟶ right`) to the face
+`d₀ : [1] → [0]` (opposite of `SimplexCategory.const ⦋0⦌ ⦋1⦌ 1 : ⦋0⦌ ⟶ ⦋1⦌`) in `N(Δ_+)ᵒᵖ`. -/
+theorem augmentationPullbackSquareIndex_edge_right :
+    (simplicialJoinStdIso.{u} 0 0).inv ≫
+      simplicialJoinBifunctor.map
+        (𝟙 (Δ[0] : SSet.{u}) ×ₘ
+          SSet.const (ComposableArrows.mk₀
+            (AsSmall.up.obj WalkingCospan.right : SimplicialObjectRestriction.FaceCospan.{u}))) ≫
+      augmentationPullbackSquareIndex.{u} =
+    SSet.yonedaEquiv.symm
+      (ComposableArrows.mk₁
+        (AsSmall.up.map (WithInitial.incl.map (SimplexCategory.const ⦋0⦌ ⦋1⦌ 1))).op :
+        augmentedSimplicialObjectIndex.{u} _⦋1⦌) := by
+  dsimp only [augmentationPullbackSquareIndex]
+  have hPre := congrArg (· ≫ nerveMap faceCospanConeToAug.{u})
+    (leftConeNerveIso_edge (C := SimplicialObjectRestriction.FaceCospan.{u})
+      (AsSmall.up.obj WalkingCospan.right))
+  simp only [Category.assoc] at hPre
+  refine hPre.trans ?_
+  apply SSet.yonedaEquiv.injective
+  rw [SSet.yonedaEquiv_comp, Equiv.apply_symm_apply]
+  change (nerveMap faceCospanConeToAug.{u}).app (op ⦋1⦌) _ =
+    SSet.yonedaEquiv (SSet.yonedaEquiv.symm
+      (ComposableArrows.mk₁
+        (AsSmall.up.map (WithInitial.incl.map (SimplexCategory.const ⦋0⦌ ⦋1⦌ 1))).op :
+        augmentedSimplicialObjectIndex.{u} _⦋1⦌))
+  rw [Equiv.apply_symm_apply]
+  refine CategoryTheory.Functor.ext (fun i ↦ by fin_cases i <;> rfl) (fun {a b} f ↦ ?_)
+  fin_cases a <;> fin_cases b
+  · have hf : f = 𝟙 _ := Subsingleton.elim _ _; subst hf; simp
+  · have hf : f = homOfLE (by decide : (0 : Fin 2) ≤ 1) := Subsingleton.elim _ _; subst hf; rfl
+  · exact absurd (leOfHom f) (by decide)
+  · have hf : f = 𝟙 _ := Subsingleton.elim _ _; subst hf; simp
+
+set_option backward.isDefEq.respectTransparency false in
+/-- `augmentationPullbackSquareIndex` sends the diagonal cone edge (`conePoint ⟶ one`) to the
+unique augmentation morphism `[1] → [-1]` (`(WithInitial.homTo ⦋1⦌).op`) in `N(Δ_+)ᵒᵖ`. -/
+theorem augmentationPullbackSquareIndex_edge_one :
+    (simplicialJoinStdIso.{u} 0 0).inv ≫
+      simplicialJoinBifunctor.map
+        (𝟙 (Δ[0] : SSet.{u}) ×ₘ
+          SSet.const (ComposableArrows.mk₀
+            (AsSmall.up.obj WalkingCospan.one : SimplicialObjectRestriction.FaceCospan.{u}))) ≫
+      augmentationPullbackSquareIndex.{u} =
+    SSet.yonedaEquiv.symm
+      (ComposableArrows.mk₁ (AsSmall.up.map (WithInitial.homTo ⦋1⦌)).op :
+        augmentedSimplicialObjectIndex.{u} _⦋1⦌) := by
+  dsimp only [augmentationPullbackSquareIndex]
+  have hPre := congrArg (· ≫ nerveMap faceCospanConeToAug.{u})
+    (leftConeNerveIso_edge (C := SimplicialObjectRestriction.FaceCospan.{u})
+      (AsSmall.up.obj WalkingCospan.one))
+  simp only [Category.assoc] at hPre
+  refine hPre.trans ?_
+  apply SSet.yonedaEquiv.injective
+  rw [SSet.yonedaEquiv_comp, Equiv.apply_symm_apply]
+  change (nerveMap faceCospanConeToAug.{u}).app (op ⦋1⦌) _ =
+    SSet.yonedaEquiv (SSet.yonedaEquiv.symm
+      (ComposableArrows.mk₁ (AsSmall.up.map (WithInitial.homTo ⦋1⦌)).op :
+        augmentedSimplicialObjectIndex.{u} _⦋1⦌))
+  rw [Equiv.apply_symm_apply]
+  refine CategoryTheory.Functor.ext (fun i ↦ by fin_cases i <;> rfl) (fun {a b} f ↦ ?_)
+  fin_cases a <;> fin_cases b
+  · have hf : f = 𝟙 _ := Subsingleton.elim _ _; subst hf; simp
+  · have hf : f = homOfLE (by decide : (0 : Fin 2) ≤ 1) := Subsingleton.elim _ _; subst hf
+    simp only [eqToHom_refl, Category.id_comp, Category.comp_id]
+    apply Quiver.Hom.unop_inj
+    exact congrArg AsSmall.up.map (WithInitial.starInitial.hom_ext _ _)
+  · exact absurd (leOfHom f) (by decide)
+  · have hf : f = 𝟙 _ := Subsingleton.elim _ _; subst hf; simp
+
 /-- `augmentationPullbackSquareIndex` factors through `truncatedAugmentedSimplexIndex 1`
 (`N(Δ_+^{≤ 1})ᵒᵖ`), so `augmentationPullbackSquare V` depends only on `V | N(Δ_+^{≤ 1})ᵒᵖ`. -/
 theorem range_augmentationPullbackSquareIndex_le :
@@ -4060,7 +4261,7 @@ theorem isCechNerve_iff {C : SSet.{u}} [C.Quasicategory]
 
 /-- Augmented extensions of a simplicial object `U : N(Δ)ᵒᵖ ⟶ C` correspond canonically to
 vertices of the undercategory `C_{U/}` via `augmentedSimplicialObjectConeEquiv C`. -/
-def geometricRealizationVertexEquiv {C : SSet.{u}} (U : SimplicialObjectIn C) :
+@[expose] def geometricRealizationVertexEquiv {C : SSet.{u}} (U : SimplicialObjectIn C) :
     { V : AugmentedSimplicialObjectIn C // V.forget = U } ≃ (simplicialUndercategory U) _⦋0⦌ where
   toFun V :=
     (simplicialUndercategoryVertexEquiv U).symm
@@ -4077,6 +4278,22 @@ def geometricRealizationVertexEquiv {C : SSet.{u}} (U : SimplicialObjectIn C) :
     apply (simplicialUndercategoryVertexEquiv U).injective
     apply Subtype.ext
     simp only [Equiv.apply_symm_apply]
+
+/-- Unfolding formula for `geometricRealizationVertexEquiv` in terms of
+`simplicialUndercategoryVertexEquiv` and `augmentedSimplicialObjectConeEquiv`. -/
+theorem geometricRealizationVertexEquiv_apply {C : SSet.{u}} (U : SimplicialObjectIn C)
+    (V : { V : AugmentedSimplicialObjectIn C // V.forget = U }) :
+    (simplicialUndercategoryVertexEquiv U (geometricRealizationVertexEquiv U V)).val =
+      augmentedSimplicialObjectConeEquiv C V.val := by
+  dsimp only [geometricRealizationVertexEquiv, Equiv.coe_fn_mk]
+  rw [Equiv.apply_symm_apply]
+
+/-- Unfolding formula for `(geometricRealizationVertexEquiv U).symm`. -/
+theorem geometricRealizationVertexEquiv_symm_apply {C : SSet.{u}} (U : SimplicialObjectIn C)
+    (c : (simplicialUndercategory U) _⦋0⦌) :
+    ((geometricRealizationVertexEquiv U).symm c).val =
+      (augmentedSimplicialObjectConeEquiv C).symm (simplicialUndercategoryVertexEquiv U c).val :=
+  rfl
 
 /-- An augmented extension `V` of `U` is a geometric realization (`IsGeometricRealization U V`)
 if and only if its corresponding vertex of `C_{U/}` is a colimit of `U`. -/

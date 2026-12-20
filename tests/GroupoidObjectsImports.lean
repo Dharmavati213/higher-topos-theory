@@ -51,10 +51,15 @@ example : List Lean.Name :=
   , ``HigherToposTheory.augmentationCospanFunctor
   , ``HigherToposTheory.augmentationPullbackSquareIndex_inl
   , ``HigherToposTheory.augmentationPullbackSquareIndex_inr
+  , ``HigherToposTheory.augmentationPullbackSquareIndex_edge_left
+  , ``HigherToposTheory.augmentationPullbackSquareIndex_edge_right
+  , ``HigherToposTheory.augmentationPullbackSquareIndex_edge_one
   , ``HigherToposTheory.augmentationPullbackSquare
   , ``HigherToposTheory.range_augmentationPullbackSquareIndex_le
   , ``HigherToposTheory.isCechNerve_iff
   , ``HigherToposTheory.geometricRealizationVertexEquiv
+  , ``HigherToposTheory.geometricRealizationVertexEquiv_apply
+  , ``HigherToposTheory.geometricRealizationVertexEquiv_symm_apply
   , ``HigherToposTheory.isGeometricRealization_iff_isInfinityColimit
   , ``HigherToposTheory.exists_isGeometricRealization_iff_exists_isInfinityColimit
   , ``HigherToposTheory.geometricRealizations
@@ -92,3 +97,8 @@ example {C : SSet.{u}} (U : SimplicialObjectIn C) :
     IsEffectiveGroupoid U ↔
       ∃ V : AugmentedSimplicialObjectIn C, IsGeometricRealization U V ∧ IsCechNerve V :=
   Iff.rfl
+
+example {C : SSet.{u}} (U : SimplicialObjectIn C) (c : (simplicialUndercategory U) _⦋0⦌) :
+    ((geometricRealizationVertexEquiv U).symm c).val =
+      (augmentedSimplicialObjectConeEquiv C).symm (simplicialUndercategoryVertexEquiv U c).val :=
+  rfl
