@@ -1580,7 +1580,7 @@ A.2.8.6,Remark,A.2.8,850,832,planned,,
 A.2.8.7,Proposition,A.2.8,851,833,planned,,
 A.2.8.8,Remark,A.2.8,851,833,planned,,
 A.2.8.9,Proposition,A.2.8,852,834,planned,,
-A.2.8.10,Lemma,A.2.8,852,834,planned,,
+A.2.8.10,Lemma,A.2.8,852,834,proved,HigherToposTheory.IsCofiberedInSets.injectiveFibrations_restriction_of_isLocallyPresentable | HigherToposTheory.IsCofiberedInSets.injectiveFibrations_restriction | HigherToposTheory.IsCofiberedInSets.extensionAdjunction | HigherToposTheory.IsCofiberedInSets.extension_obj_map_ι,Restriction along the original functor cofibered in sets preserves injective fibrations. Its left adjoint uses coproducts over the actual object fibers with transitions given by their unique outgoing lifts.
 A.2.8.11,Remark,A.2.8,852,834,planned,,
 A.2.8.12,Example,A.2.8,852,834,planned,,
 A.2.9.1,Definition,A.2.9,853,835,proved,HigherToposTheory.ReedyCategory | HigherToposTheory.IsOrthogonalFactorizationSystem | HigherToposTheory.reedyStep_iff | HigherToposTheory.wellFounded_reedyStep_iff,The factorization classes are characterized by unique lifts. Isomorphisms are transported identities. Well-foundedness of the strict step is equivalent to the absence of an infinite descending chain.
