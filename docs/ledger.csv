@@ -370,7 +370,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 3.2.5.2,Definition,3.2.5,213,195,planned,,
 3.2.5.3,Remark,3.2.5,214,196,planned,,
 3.2.5.4,Remark,3.2.5,214,196,planned,,
-3.2.5.5,Remark,3.2.5,214,196,planned,,
+3.2.5.5,Remark,3.2.5,214,196,planned,HigherToposTheory.RelativeNerve.adjunction,The adjunction is proved for the original relative nerve on the literal slice over the ordinary nerve. The comparison of the left adjoint on left fibrations with their fibers remains open.
 3.2.5.6,Example,3.2.5,214,196,planned,,
 3.2.5.7,Remark,3.2.5,214,196,planned,,
 3.2.5.8,Remark,3.2.5,215,197,planned,,

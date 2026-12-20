@@ -798,3 +798,11 @@ example : List Lean.Name := [
   ``TopologicalCategory.HomotopyFiberProduct.fromStrictCone_unique,
   ``TopologicalCategory.HomotopyFiberProduct.toHomotopyCategoryPullback_fst,
   ``TopologicalCategory.HomotopyFiberProduct.toHomotopyCategoryPullback_snd]
+
+-- RelativeNerveLeftAdjoint
+example : List Lean.Name := [
+  ``RelativeNerve.LeftAdjointSimplex.equiv,
+  ``RelativeNerve.leftAdjointFunctor,
+  ``RelativeNerve.leftAdjointUnit,
+  ``RelativeNerve.leftAdjointCounit,
+  ``RelativeNerve.adjunction]
