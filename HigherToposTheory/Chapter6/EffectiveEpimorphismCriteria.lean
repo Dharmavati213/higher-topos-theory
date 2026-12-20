@@ -18,7 +18,9 @@ Corollary 6.2.3.5 (PDF p. 605, printed p. 587) and Lemma 6.2.3.13 (PDF p. 608, p
 
 - **HTT Corollary 6.2.3.5**: `isFinal_iff_isEffectiveEpimorphism`. Let `q` be a
   `(-1)`-truncation of `f : c → d` in `C_{/d}`, in the form of the universal property of HTT
-  Proposition 6.2.3.4 (a `(-1)`-truncated object that receives a map exactly where `f` does). Then
+  Proposition 6.2.3.4 (a `(-1)`-truncated object `q` such that a `(-1)`-truncated `q'` receives a
+  map from `q` exactly when it receives one from `f`; one exists by
+  `exists_isTruncatedObject_overcategory_of_universal`). Then
   `q` is final in `C_{/d}` exactly when some, equivalently every, Čech nerve of `f` is a
   simplicial resolution (`IsEffectiveEpimorphism f`). The form for the realized Čech groupoid
   `V → d` of Proposition 6.2.3.4 is `CechTruncation.isFinal_apex_iff_isEffectiveEpimorphism`.
@@ -39,7 +41,9 @@ Corollary 6.2.3.5 (PDF p. 605, printed p. 587) and Lemma 6.2.3.13 (PDF p. 608, p
   `p : K ⋆ Δ⁰ ⟶ C` be a colimit diagram with cone point `X` and legs `joinConeLeg p x`. A map
   `φ : c → X` through which every leg factors in the homotopy category is an effective
   epimorphism. The printed statement is the case of the induced map from the
-  coproduct of the `p(x)`; the coproduct property itself is not used.
+  coproduct of the `p(x)`; the coproduct property itself is not used. The legs are exposed
+  (`joinConeLegMap`, `joinConeLeg_edge`), so a caller can check the factorization hypothesis for a
+  concrete map without `import all`.
   The key step is `InfinityMonoOver.le_of_forall_pullback_joinConeLeg_le`: with universal
   `K`-indexed colimits, a monomorphism into `X` lies below another as soon as this holds after
   pulling back along every leg. This follows the printed proof, with the lift of the 2-simplex of
@@ -174,11 +178,56 @@ theorem CechTruncation.isFinal_apex_iff_isEffectiveEpimorphism {C : SSet.{u}} [C
     (SSet.Edge.mk' (SSet.yonedaEquiv (CechTruncation.apexEdge Φ))) p₀ rfl h).out
   exact ⟨g, hg.trans (SSet.HomotopyCategory.homMk_id _).symm⟩
 
+/-- A Čech nerve of `f` and the induced diagram `U• → V → X` of HTT Proposition 6.2.3.4, whose
+inner cone is a colimit diagram and whose outer cone is the cone of the Čech nerve. -/
+private theorem exists_cechDiagram {C : SSet.{u}} [C.Quasicategory]
+    (hU : HasUniversalColimitsOfShape (simplexCategoryNerve.{u}).op C)
+    (hColim : ∀ d : (simplexCategoryNerve.{u}).op ⟶ C, ∃ c, IsInfinityColimit d c)
+    {c d : C _⦋0⦌} (f : SSet.Edge c d) :
+    ∃ (W : AugmentedSimplicialObjectIn C)
+      (Φ : simplicialJoin (simplicialJoin (simplexCategoryNerve.{u}).op (Δ[0] : SSet.{u}))
+        (Δ[0] : SSet.{u}) ⟶ C), IsCechNerveOf W f ∧
+      IsColimitDiagram (simplicialJoinInl (simplicialJoin _ Δ[0]) Δ[0] ≫ Φ) ∧
+      simplicialJoinBifunctor.map (simplicialJoinInl _ Δ[0] ×ₘ 𝟙 (Δ[0] : SSet.{u})) ≫ Φ =
+        augmentedSimplicialObjectConeEquiv C W := by
+  obtain ⟨W, hW⟩ := exists_isCechNerveOf_of_hasPullbacks hU.1 f
+  let N := augmentedSimplicialObjectConeEquiv C W
+  let L := simplicialJoinInl (simplexCategoryNerve.{u}).op (Δ[0] : SSet.{u}) ≫ N
+  obtain ⟨v, hv⟩ := hColim L
+  let ψ := (simplicialUndercategoryVertexEquiv L v).val
+  have hψ : IsColimitDiagram ψ := (isInfinityColimit_iff_isColimitDiagram L v).1 hv
+  obtain ⟨Φ, hΦin, hΦout⟩ := CechTruncation.exists_of_isColimitDiagram hψ N
+    (simplicialUndercategoryVertexEquiv L v).property.symm
+  exact ⟨W, Φ, hW, hΦin ▸ hψ, hΦout⟩
+
+/-- **Every morphism has a `(-1)`-truncation in the overcategory.** Let `C` have universal
+`N(Δ)ᵒᵖ`-indexed colimits and all `N(Δ)ᵒᵖ`-indexed colimits. For `f : c → d` there is a
+`(-1)`-truncated object `q` of `C_{/d}` such that a `(-1)`-truncated `q'` receives a map from `q`
+exactly when it receives one from `f`: the realized Čech groupoid of `f` (HTT Proposition
+6.2.3.4). -/
+theorem exists_isTruncatedObject_overcategory_of_universal {C : SSet.{u}} [C.Quasicategory]
+    (hU : HasUniversalColimitsOfShape (simplexCategoryNerve.{u}).op C)
+    (hColim : ∀ d : (simplexCategoryNerve.{u}).op ⟶ C, ∃ c, IsInfinityColimit d c)
+    {c d : C _⦋0⦌} (f : SSet.Edge c d) :
+    ∃ q : (simplicialOvercategory (SSet.const d : (Δ[0] : SSet.{u}) ⟶ C)) _⦋0⦌,
+      IsTruncatedObject (-1) q ∧
+        ∀ {q' : (simplicialOvercategory (SSet.const d : (Δ[0] : SSet.{u}) ⟶ C)) _⦋0⦌},
+          IsTruncatedObject (-1) q' →
+            (Nonempty (SSet.Edge q q') ↔ Nonempty (SSet.Edge (overcategoryVertex f) q')) := by
+  obtain ⟨W, Φ, hW, hΦ, hΦout⟩ := exists_cechDiagram hU hColim f
+  obtain ⟨htr, hiff⟩ := CechTruncation.isTruncation_of_isCechNerveOf hU hColim hW hΦ hΦout
+  obtain ⟨hd, hbase⟩ :=
+    CechTruncation.base_degreeVertex_zero_eq_overcategoryVertex_of_isCechNerveOf hW hΦout
+  subst hd
+  have hbase' : CechTruncation.base Φ (CechTruncation.degreeVertex 0) = overcategoryVertex f :=
+    hbase.trans (congrArg overcategoryVertex (SSet.Edge.ext rfl))
+  exact ⟨_, htr, fun hq' ↦ by rw [← hbase']; exact hiff hq'⟩
+
 /-- **HTT Corollary 6.2.3.5.** Let `C` have universal `N(Δ)ᵒᵖ`-indexed colimits and all
 `N(Δ)ᵒᵖ`-indexed colimits, and let `f : c → d` be a morphism; it has a Čech nerve, built from
 pullbacks (`exists_isCechNerveOf_of_hasPullbacks`). Let `q` be a `(-1)`-truncation
-of `f` in `C_{/d}`: a `(-1)`-truncated object to which another `(-1)`-truncated object receives a
-map exactly when it receives one from `f`. Then `q` is final in `C_{/d}` exactly when `f` is an
+of `f` in `C_{/d}`: `q` is `(-1)`-truncated, and a `(-1)`-truncated `q'` receives a map from `q`
+exactly when it receives one from `f`. Then `q` is final in `C_{/d}` exactly when `f` is an
 effective epimorphism, that is, when its Čech nerve is a simplicial resolution. -/
 theorem isFinal_iff_isEffectiveEpimorphism {C : SSet.{u}} [C.Quasicategory]
     (hU : HasUniversalColimitsOfShape (simplexCategoryNerve.{u}).op C)
@@ -190,15 +239,7 @@ theorem isFinal_iff_isEffectiveEpimorphism {C : SSet.{u}} [C.Quasicategory]
       IsTruncatedObject (-1) q' →
         (Nonempty (SSet.Edge q q') ↔ Nonempty (SSet.Edge (overcategoryVertex f) q'))) :
     LeanFormalizations.Quasicategories.IsFinal _ q ↔ IsEffectiveEpimorphism f := by
-  obtain ⟨W, hW⟩ := exists_isCechNerveOf_of_hasPullbacks hU.1 f
-  let N := augmentedSimplicialObjectConeEquiv C W
-  let L := simplicialJoinInl (simplexCategoryNerve.{u}).op (Δ[0] : SSet.{u}) ≫ N
-  obtain ⟨v, hv⟩ := hColim L
-  let ψ := (simplicialUndercategoryVertexEquiv L v).val
-  have hψ : IsColimitDiagram ψ := (isInfinityColimit_iff_isColimitDiagram L v).1 hv
-  obtain ⟨Φ, hΦin, hΦout⟩ := CechTruncation.exists_of_isColimitDiagram hψ N
-    (simplicialUndercategoryVertexEquiv L v).property.symm
-  have hΦ : IsColimitDiagram (simplicialJoinInl _ Δ[0] ≫ Φ) := hΦin ▸ hψ
+  obtain ⟨W, Φ, hW, hΦ, hΦout⟩ := exists_cechDiagram hU hColim f
   obtain ⟨htr, hiff⟩ := CechTruncation.isTruncation_of_isCechNerveOf hU hColim hW hΦ hΦout
   obtain ⟨hd, hbase⟩ :=
     CechTruncation.base_degreeVertex_zero_eq_overcategoryVertex_of_isCechNerveOf hW hΦout
@@ -219,34 +260,31 @@ theorem isFinal_iff_isEffectiveEpimorphism {C : SSet.{u}} [C.Quasicategory]
 /-! ### Legs of a colimit cone and HTT Lemma 6.2.3.13 -/
 
 /-- The edge `{x} ⋆ Δ⁰ → K ⋆ Δ⁰` from a vertex `x` of `K` to the cone point. -/
-private abbrev legMap {K : SSet.{u}} (x : K _⦋0⦌) :
+abbrev joinConeLegMap {K : SSet.{u}} (x : K _⦋0⦌) :
     (Δ[1] : SSet.{u}) ⟶ simplicialJoin K (Δ[0] : SSet.{u}) :=
   (simplicialJoinStdIso 0 0).inv ≫
     simplicialJoinBifunctor.map ((SSet.const x : (Δ[0] : SSet.{u}) ⟶ K) ×ₘ 𝟙 (Δ[0] : SSet.{u}))
 
-private theorem δ_zero_legMap {K : SSet.{u}} (x : K _⦋0⦌) :
-    stdSimplex.δ 0 ≫ legMap x = simplicialJoinInr K Δ[0] := by
-  rw [← Category.assoc, CechTruncation.δ_zero_comp_simplicialJoinStdIso_inv,
-    simplicialJoinInr_naturality, Category.id_comp]
-
-private theorem δ_one_legMap {K : SSet.{u}} (x : K _⦋0⦌) :
-    stdSimplex.δ 1 ≫ legMap x = SSet.const x ≫ simplicialJoinInl K Δ[0] := by
-  rw [← Category.assoc, CechTruncation.δ_one_comp_simplicialJoinStdIso_inv,
-    simplicialJoinInl_naturality]
-
 /-- The leg `p(x) → p(∞)` of a cone `p : K ⋆ Δ⁰ ⟶ C` at a vertex `x` of `K`, as an edge into the
 cone point. -/
-def joinConeLeg {K C : SSet.{u}} (p : simplicialJoin K (Δ[0] : SSet.{u}) ⟶ C) (x : K _⦋0⦌) :
+@[expose] def joinConeLeg {K C : SSet.{u}} (p : simplicialJoin K (Δ[0] : SSet.{u}) ⟶ C)
+    (x : K _⦋0⦌) :
     SSet.Edge ((simplicialJoinInl K Δ[0] ≫ p).app _ x)
       (SSet.yonedaEquiv (simplicialJoinInr K Δ[0] ≫ p)) :=
-  SSet.Edge.mk (SSet.yonedaEquiv (legMap x ≫ p))
-    (by rw [← stdSimplex.yonedaEquiv_δ_comp, ← Category.assoc, δ_one_legMap, Category.assoc,
-      SSet.yonedaEquiv_comp, SSet.yonedaEquiv_const])
-    (by rw [← stdSimplex.yonedaEquiv_δ_comp, ← Category.assoc, δ_zero_legMap])
+  SSet.Edge.mk (SSet.yonedaEquiv (joinConeLegMap x ≫ p))
+    (by rw [← stdSimplex.yonedaEquiv_δ_comp, ← Category.assoc, CechTruncation.δ_one_comp_joinEdge,
+      Category.assoc, SSet.yonedaEquiv_comp, SSet.yonedaEquiv_const])
+    (by rw [← stdSimplex.yonedaEquiv_δ_comp, ← Category.assoc, CechTruncation.δ_zero_comp_joinEdge])
 
-private theorem yonedaEquiv_symm_joinConeLeg_edge {K C : SSet.{u}}
+/-- The underlying simplex of the leg at `x` is the image of the edge `{x} ⋆ Δ⁰ → K ⋆ Δ⁰`. -/
+theorem joinConeLeg_edge {K C : SSet.{u}} (p : simplicialJoin K (Δ[0] : SSet.{u}) ⟶ C)
+    (x : K _⦋0⦌) : (joinConeLeg p x).edge = SSet.yonedaEquiv (joinConeLegMap x ≫ p) :=
+  rfl
+
+/-- The leg at `x`, as a map `Δ¹ ⟶ C`, is `p` restricted to the edge `{x} ⋆ Δ⁰ → K ⋆ Δ⁰`. -/
+theorem yonedaEquiv_symm_joinConeLeg_edge {K C : SSet.{u}}
     (p : simplicialJoin K (Δ[0] : SSet.{u}) ⟶ C) (x : K _⦋0⦌) :
-    SSet.yonedaEquiv.symm (joinConeLeg p x).edge = legMap x ≫ p :=
+    SSet.yonedaEquiv.symm (joinConeLeg p x).edge = joinConeLegMap x ≫ p :=
   Equiv.symm_apply_apply _ _
 
 /-- **Subobjects are detected on the legs of a universal colimit cone.** Let `C` have universal
@@ -276,10 +314,11 @@ theorem InfinityMonoOver.le_of_forall_pullback_joinConeLeg_le {K C : SSet.{u}}
   obtain ⟨β₁, hβ₁, hβ₁t, hβ₁a, hβ₁s⟩ := exists_isCartesianTransformation_isColimitDiagram hUK
     hColimK hp (SSet.const vm) (by
       rw [hvm, edgeEndpointPoint_one, SSet.Edge.δ_zero_yonedaEquiv_symm, Equiv.symm_apply_apply])
-  have hF₁ (x : K _⦋0⦌) : IsMonoPullbackSquare (legMap x ≫ β₁) (joinConeLeg p x) m.hom := by
+  have hF₁ (x : K _⦋0⦌) : IsMonoPullbackSquare (joinConeLegMap x ≫ β₁) (joinConeLeg p x) m.hom := by
     refine ⟨(isCartesianTransformation_iff_cartesianEdges β₁).1 hβ₁ _, ?_, ?_⟩
     · rw [Category.assoc, hβ₁t, yonedaEquiv_symm_joinConeLeg_edge]
-    · rw [← Category.assoc, δ_zero_legMap, hβ₁a, SSet.yonedaEquiv_const, Equiv.apply_symm_apply]
+    · rw [← Category.assoc, CechTruncation.δ_zero_comp_joinEdge, hβ₁a, SSet.yonedaEquiv_const,
+        Equiv.apply_symm_apply]
   -- The base change `w` of `m'` along `m`.
   obtain ⟨Fw, hFw⟩ := exists_isMonoPullbackSquare hcart m.hom m'.hom
   let vw := pullbackVertex Fw
@@ -291,11 +330,12 @@ theorem InfinityMonoOver.le_of_forall_pullback_joinConeLeg_le {K C : SSet.{u}}
   have hdesc := isEquivalenceEdge_apex_of_isCartesianTransformation hUK hColimK hβ₂
     (by rw [hβ₂t]; exact hβ₁s) (fun x ↦ by
       let k₁ := pullbackSourceEdge (hF₁ x)
-      have hF₂ : IsMonoPullbackSquare (legMap x ≫ β₂) k₁ (pullbackEdge hFw) := by
+      have hF₂ : IsMonoPullbackSquare (joinConeLegMap x ≫ β₂) k₁ (pullbackEdge hFw) := by
         refine ⟨(isCartesianTransformation_iff_cartesianEdges β₂).1 hβ₂ _, ?_, ?_⟩
         · rw [Category.assoc, hβ₂t, pullbackSourceEdge_edge, Equiv.symm_apply_apply]
           simp only [Category.assoc]
-        · rw [← Category.assoc, δ_zero_legMap, hβ₂a, SSet.yonedaEquiv_const, pullbackEdge_edge,
+        · rw [← Category.assoc, CechTruncation.δ_zero_comp_joinEdge, hβ₂a, SSet.yonedaEquiv_const,
+            pullbackEdge_edge,
             Equiv.symm_apply_apply, stdSimplex.yonedaEquiv_δ_comp]
       have hm₀ : (⟨_, pullbackEdge (hF₁ x), isMonomorphism_pullbackEdge (hF₁ x)
           m.isMonomorphism⟩ : InfinityMonoOver _) ≤ InfinityMonoOver.pullback hcart _ m :=
@@ -311,7 +351,8 @@ theorem InfinityMonoOver.le_of_forall_pullback_joinConeLeg_le {K C : SSet.{u}}
             (isMonomorphism_pullbackEdge hFw m'.isMonomorphism)⟩
           ⟨χ, by simpa [InfinityMonoOver.id] using hχ⟩
       refine isIso_homMk_of_edge_eq _ _ ?_ hw₀
-      rw [SSet.Edge.mk'_edge, pullbackEdge_edge, ← Category.assoc, δ_one_legMap, Category.assoc,
+      rw [SSet.Edge.mk'_edge, pullbackEdge_edge, ← Category.assoc,
+        CechTruncation.δ_one_comp_joinEdge, Category.assoc,
         SSet.yonedaEquiv_comp, SSet.yonedaEquiv_const])
   rw [hβ₂a, SSet.yonedaEquiv_const] at hdesc
   have hw : IsIso (homMk (pullbackEdge hFw)) := isIso_homMk_of_edge_eq _ _
