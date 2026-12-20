@@ -926,3 +926,11 @@ example : List Lean.Name := [
   ``RelativeNerve.strictFiberToLeftAdjointValueNatTrans,
   ``RelativeNerve.simplicialGeometricWeakEquivalences_strictFiberToLeftAdjointValue,
   ``RelativeNerve.simplicialGeometricWeakEquivalences_counit_app]
+
+-- AdjointCompactObjects
+example : List Lean.Name := [
+  ``HasSmallKappaFilteredColimits,
+  ``IsSmallKappaContinuous,
+  ``compactTestCone,
+  ``IsKappaCompactObject,
+  ``IsQuasicategoryLeftAdjoint.isKappaCompactObject_image]

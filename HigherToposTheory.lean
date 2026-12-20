@@ -728,7 +728,7 @@ public import HigherToposTheory.Chapter5.SliceAdjunction
 public import HigherToposTheory.Chapter5.AssociatedIntervalFunctors
 public import HigherToposTheory.Chapter5.CartesianParametrizedOvercategories
 public import HigherToposTheory.Chapter5.KappaContinuity
-import HigherToposTheory.Chapter5.AdjointCompactObjects
+public import HigherToposTheory.Chapter5.AdjointCompactObjects
 public import HigherToposTheory.Chapter5.UndercategoryFilteredColimits
 public import HigherToposTheory.Chapter5.KappaCofinalUndercategories
 public import HigherToposTheory.Chapter5.FilteredRestriction
