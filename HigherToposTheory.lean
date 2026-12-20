@@ -497,6 +497,7 @@ public import HigherToposTheory.Chapter2.MinimalInnerFibrations
 public import HigherToposTheory.Chapter2.MinimalKanFibrations
 public import HigherToposTheory.Chapter2.MinimalBoundaryUniqueness
 public import HigherToposTheory.Chapter2.EquivalenceCylinderBoundaryReduction
+public import HigherToposTheory.Chapter2.EquivalenceCylinderExtension
 public import HigherToposTheory.Chapter2.SkeletalCellGluing
 public import HigherToposTheory.Chapter2.SkeletalDiagramRepresentability
 public import HigherToposTheory.Chapter2.SkeletalHomotopyOneNerve
