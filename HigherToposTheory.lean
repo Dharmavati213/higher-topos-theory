@@ -448,6 +448,7 @@ public import HigherToposTheory.Chapter4.PointwiseKanExtensionTheorem
 public import HigherToposTheory.Chapter4.GeneralLeftExtension
 public import HigherToposTheory.Chapter4.GeneralLeftKanExtension
 public import HigherToposTheory.Chapter4.LeftKanFactorizationCocartesian
+public import HigherToposTheory.Chapter4.PointwiseKanExtensionEquivalentVertices
 public import HigherToposTheory.Chapter4.StrongRetractionColimit
 public import HigherToposTheory.Chapter4.PointwiseKanExtensionBoundary
 public import HigherToposTheory.Chapter4.PointwiseKanExtensionBoundaryFat
