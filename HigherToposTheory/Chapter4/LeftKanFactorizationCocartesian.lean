@@ -2,6 +2,7 @@ module
 
 public import HigherToposTheory.Chapter2.CartesianFibrations
 public import HigherToposTheory.Chapter4.GeneralLeftKanExtension
+public import HigherToposTheory.Chapter5.QuasicategoryAdjunction
 
 import all HigherToposTheory.Chapter4.GeneralLeftExtension
 import HigherToposTheory.Chapter2.InnerFibrationsJoyal
@@ -361,10 +362,13 @@ private theorem crossing_markedEdge (A : Fin 2 ⥤ SSet.{u}) (x : (A.obj 0) _⦋
 
 private theorem exists_categoricalComparison_of_associatedLeft (A : Fin 2 ⥤ SSet.{u})
     (M : IntervalCorrespondence (A.obj 0) (A.obj 1)) (hp : IsCocartesianFibration M.projection)
-    (hM : M.IsAssociatedLeft (intervalDiagramMap A)) :
+    (H : M.Cylinder M.sourceInclusion (intervalDiagramMap A ≫ M.targetInclusion))
+    (hH : ∀ x, IsCocartesianEdge M.projection (IntervalCorrespondence.intervalEdge x ≫ H.hom)) :
     ∃ j : LeftExtensionCylinder (intervalDiagramMap A) ⟶ M.total,
-      categoricalEquivalences j ∧ j ≫ M.projection = LeftExtensionCylinder.projection (intervalDiagramMap A) := by
-  obtain ⟨H, hH⟩ := hM
+      categoricalEquivalences j ∧
+        j ≫ M.projection = LeftExtensionCylinder.projection (intervalDiagramMap A) ∧
+        LeftExtensionCylinder.prismIn (intervalDiagramMap A) ≫ j = H.hom ∧
+        LeftExtensionCylinder.targetIn (intervalDiagramMap A) ≫ j = M.targetInclusion := by
   let t := isPushout_intervalMappingSimplex A
   let q := t.desc H.hom M.targetInclusion H.atTarget
   have hPrism : covariantMappingSimplexInitialProductMap A ≫ q = H.hom := t.inl_desc _ _ _
@@ -436,9 +440,33 @@ private theorem exists_categoricalComparison_of_associatedLeft (A : Fin 2 ⥤ SS
         exact categoricalEquivalences.of_postcomp _ _ (categoricalEquivalences.of_isIso _)
           (h.symm ▸ M.targetEquivalence)
   let e := intervalMappingSimplexIso A
-  exact ⟨e.hom ≫ q, categoricalEquivalences.comp_mem _ _ (categoricalEquivalences.of_isIso _)
-    (categoricalEquivalence_covariantMappingSimplexQuasiEquivalence hQ), by
-    rw [Category.assoc, hBase, intervalMappingSimplexIso_projection]⟩
+  refine ⟨e.hom ≫ q, categoricalEquivalences.comp_mem _ _ (categoricalEquivalences.of_isIso _)
+    (categoricalEquivalence_covariantMappingSimplexQuasiEquivalence hQ), ?_, ?_, ?_⟩
+  · rw [Category.assoc, hBase, intervalMappingSimplexIso_projection]
+  · rw [← Category.assoc]
+    change (LeftExtensionCylinder.prismIn (intervalDiagramMap A) ≫
+      (intervalMappingSimplexIso A).hom) ≫ q = H.hom
+    unfold intervalMappingSimplexIso
+    rw [IsPushout.inl_isoIsPushout_hom _ _ (LeftExtensionCylinder.isPushout _)
+      (isPushout_intervalMappingSimplex A), hPrism]
+  · rw [← Category.assoc]
+    change (LeftExtensionCylinder.targetIn (intervalDiagramMap A) ≫
+      (intervalMappingSimplexIso A).hom) ≫ q = M.targetInclusion
+    unfold intervalMappingSimplexIso
+    rw [IsPushout.inr_isoIsPushout_hom _ _ (LeftExtensionCylinder.isPushout _)
+      (isPushout_intervalMappingSimplex A), hTarget]
+
+/-- The actual time-one cylinder maps by a categorical equivalence to a coCartesian
+interval correspondence whose prescribed transition cylinder is coCartesian. -/
+theorem IntervalCorrespondence.exists_categoricalCylinderComparison {C D : SSet.{u}}
+    {f : C ⟶ D} (M : IntervalCorrespondence C D) (hp : IsCocartesianFibration M.projection)
+    (H : M.Cylinder M.sourceInclusion (f ≫ M.targetInclusion))
+    (hH : ∀ x, IsCocartesianEdge M.projection (IntervalCorrespondence.intervalEdge x ≫ H.hom)) :
+    ∃ j : LeftExtensionCylinder f ⟶ M.total, categoricalEquivalences j ∧
+      j ≫ M.projection = LeftExtensionCylinder.projection f ∧
+      LeftExtensionCylinder.prismIn f ≫ j = H.hom ∧
+      LeftExtensionCylinder.targetIn f ≫ j = M.targetInclusion := by
+  exact exists_categoricalComparison_of_associatedLeft (ComposableArrows.mk₁ f) M hp H hH
 
 /-! ### The opposite of a Cartesian correspondence -/
 
@@ -602,7 +630,8 @@ private theorem exists_cocartesianReplacement_of_op {C D : SSet.{u}} [C.Quasicat
     (CartesianIntervalCorrespondence.isCartesianFibration_correspondence g)
   have hN : N.IsAssociatedLeft (intervalDiagramMap A) := oppositeCorrespondence_associatedLeft M
     (CartesianIntervalCorrespondence.isAssociatedRight g)
-  obtain ⟨j, hj, hbase⟩ := exists_categoricalComparison_of_associatedLeft A N hp hN
+  obtain ⟨H, hH⟩ := hN
+  obtain ⟨j, hj, hbase, _, _⟩ := exists_categoricalComparison_of_associatedLeft A N hp H hH
   exact ⟨N.total, N.projection, j, hp, hj, hbase⟩
 
 /-! ### Replacement of an arbitrary simplicial arrow -/
