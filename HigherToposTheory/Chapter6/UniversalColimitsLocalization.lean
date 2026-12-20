@@ -37,7 +37,7 @@ open HigherToposTheory.EquivalenceCylinderBoundaryReduction (IsEquivalenceCylind
   isEquivalenceCylinder_iff)
 open scoped CategoryTheory.Prod Simplicial
 
-universe u
+universe u v
 
 namespace HigherToposTheory
 
@@ -268,45 +268,60 @@ private theorem cospanLimits_of_leftExactLocalization {X Y : SSet.{u}}
   rw [Equiv.apply_symm_apply]
   exact (limitDiagram_iff_of_equivalenceCylinder E hE).1 hImage
 
-/-- An accessible left exact localization of a presentable quasicategory with
-universal colimits has universal colimits, HTT Lemma 6.1.3.15.
+/-- The counit of the supplied reflective adjunction transports the colimit
+property between the actual cone after `G ≫ L` and the original cone. -/
+theorem AdjunctionUnitTransformation.isColimitDiagram_comp_opCounit_iff
+    {K X Y : SSet.{u}} [X.Quasicategory] [Y.Quasicategory] {L : X ⟶ Y} {G : Y ⟶ X}
+    (η : AdjunctionUnitTransformation (opFunctor.map G) (opFunctor.map L))
+    (hη : let _ : Y.op.Quasicategory := quasicategory_op; η.IsUnit)
+    (hG : SimplicialMap.IsFullyFaithful G) (r : simplicialRightCone K ⟶ Y) :
+    IsColimitDiagram (r ≫ G ≫ L) ↔ IsColimitDiagram r := by
+  let E := (r ▷ (Δ[1] : SSet.{u})) ≫ η.opCounit.h
+  have hE := η.isEquivalenceCylinder_whisker_opCounit hη hG r
+  have h₀ : SSet.ι₀ ≫ E = r ≫ G ≫ L := by
+    dsimp only [E]
+    rw [SSet.ι₀_comp_assoc, η.opCounit.h₀]
+  have h₁ : SSet.ι₁ ≫ E = r := by
+    dsimp only [E]
+    rw [SSet.ι₁_comp_assoc, η.opCounit.h₁, Category.comp_id]
+  rw [← h₀, ← h₁]
+  exact colimitDiagram_iff_of_equivalenceCylinder E hE
 
-The proof uses only the existence of all small colimits in the source,
-the supplied reflective adjunction, and left exactness. These inputs
-are available in the printed statement. -/
-theorem IsQuasicategoryLeftAdjoint.hasUniversalColimits_of_leftExact
-    {X Y : SSet.{u}} [X.Quasicategory] [Y.Quasicategory] {L : X ⟶ Y} {G : Y ⟶ X}
+/-- The shape-local form of HTT Lemma 6.1.3.15. The source admits colimits
+of the given shape and has universal colimits of that shape. The ambient
+quasicategories may be larger than the indexing universe. -/
+theorem IsQuasicategoryLeftAdjoint.hasUniversalColimitsOfShape_of_leftExact
+    {K X Y : SSet.{u}} [X.Quasicategory] [Y.Quasicategory] {L : X ⟶ Y} {G : Y ⟶ X}
     (hAdj : IsQuasicategoryLeftAdjoint L G) (hG : SimplicialMap.IsFullyFaithful G)
-    (hL : IsLeftExact L)
-    (hColim : ∀ (K : SSet.{u}) (d : K ⟶ X), ∃ c, IsInfinityColimit d c)
-    (hUniv : HasUniversalColimits X) :
-    HasUniversalColimits Y := by
+    (hL : IsLeftExact L) (hColim : ∀ (d : K ⟶ X), ∃ c, IsInfinityColimit d c)
+    (hUniv : HasUniversalColimitsOfShape K X) :
+    HasUniversalColimitsOfShape K Y := by
   let : X.op.Quasicategory := quasicategory_op
   let : Y.op.Quasicategory := quasicategory_op
   obtain ⟨η, hη⟩ := (isQuasicategoryLeftAdjoint_iff_exists_unitTransformation _ _).1 hAdj.op
-  have hX := (hUniv (Δ[0] : SSet.{u})).1
+  have hX := hUniv.1
   have hY : IsCartesianFibration (arrowEndpoint Y 1) :=
     isCartesianFibration_arrowTarget_iff_cospanLimits.2
       (cospanLimits_of_leftExactLocalization η hη hG hL hX)
-  have hConeX (K : SSet.{u}) (d : K ⟶ X) :
+  have hConeX (d : K ⟶ X) :
       ∃ q : simplicialRightCone K ⟶ X, simplicialJoinInl K Δ[0] ≫ q = d ∧ IsColimitDiagram q := by
-    obtain ⟨c, hc⟩ := hColim K d
+    obtain ⟨c, hc⟩ := hColim d
     exact ⟨_, (simplicialUndercategoryVertexEquiv d c).property,
       (isInfinityColimit_iff_isColimitDiagram d c).1 hc⟩
-  have hConeY (K : SSet.{u}) (d : K ⟶ Y) : ∃ c, IsInfinityColimit d c := by
+  have hConeY (d : K ⟶ Y) : ∃ c, IsInfinityColimit d c := by
     obtain ⟨q, hq, hc⟩ :=
-      IsLocalizationFunctor.hasColimitsOfShape ⟨G, hAdj, hG⟩ (hConeX K) d
+      IsLocalizationFunctor.hasColimitsOfShape ⟨G, hAdj, hG⟩ hConeX d
     let v := (simplicialUndercategoryVertexEquiv d).symm ⟨q, hq⟩
     refine ⟨v, (isInfinityColimit_iff_isColimitDiagram d v).2 ?_⟩
     rwa [Equiv.apply_symm_apply]
-  refine (hasUniversalColimits_iff_cartesianTransformation hY hConeY).2 ?_
-  intro K α hα hq
+  refine (hasUniversalColimitsOfShape_iff_cartesianTransformation hY hConeY).2 ?_
+  intro α hα hq
   let αG := α ≫ (ihom Δ[1]).map G
   let q := α ≫ arrowEndpoint Y 1
   let p := α ≫ arrowEndpoint Y 0
   have hαG : IsCartesianTransformation αG :=
     hα.postcomp_of_preservesPullbacks fun c hc ↦ hAdj.isLimitDiagram_comp c hc
-  obtain ⟨q₀, hq₀base, hq₀⟩ := hConeX K (simplicialJoinInl K Δ[0] ≫ (q ≫ G))
+  obtain ⟨q₀, hq₀base, hq₀⟩ := hConeX (simplicialJoinInl K Δ[0] ≫ (q ≫ G))
   obtain ⟨Q, hQ₀, hQ₁⟩ := exists_joinInterval_of_isColimitDiagram q₀ (q ≫ G) hq₀base rfl hq₀
   have hTarget : αG ≫ arrowEndpoint X 1 = q ≫ G := by
     simp only [αG, q, Category.assoc, arrowEndpoint_postcomp]
@@ -319,7 +334,7 @@ theorem IsQuasicategoryLeftAdjoint.hasUniversalColimits_of_leftExact
   have hΘ₀ : IsColimitDiagram ((joinIntervalConeInclusion K 0 ≫ Θ) ≫ arrowEndpoint X 1) := by
     rwa [Category.assoc, hΘtarget, hQ₀]
   have hP₀ : IsColimitDiagram p₀ :=
-    (hasUniversalColimits_iff_cartesianTransformation hX hColim).1 hUniv K _ hΘ₀cart hΘ₀
+    (hasUniversalColimitsOfShape_iff_cartesianTransformation hX hColim).1 hUniv _ hΘ₀cart hΘ₀
   have hPres : ∀ c : simplicialLeftCone (Λ[2, 2] : SSet.{u}) ⟶ X,
       IsLimitDiagram c → IsLimitDiagram (c ≫ L) :=
     fun _ hc ↦ hL.isLimitDiagram_postcomp inferInstance hc
@@ -328,24 +343,12 @@ theorem IsQuasicategoryLeftAdjoint.hasUniversalColimits_of_leftExact
   have hΘLtarget : ΘL ≫ arrowEndpoint Y 1 = Q ≫ L := by
     dsimp only [ΘL]
     rw [Category.assoc, arrowEndpoint_postcomp, ← Category.assoc, hΘtarget]
-  have hCounit (r : simplicialRightCone K ⟶ Y) :
-      IsColimitDiagram (r ≫ G ≫ L) ↔ IsColimitDiagram r := by
-    let E := (r ▷ (Δ[1] : SSet.{u})) ≫ η.opCounit.h
-    have hE := η.isEquivalenceCylinder_whisker_opCounit hη hG r
-    have h₀ : SSet.ι₀ ≫ E = r ≫ G ≫ L := by
-      dsimp only [E]
-      rw [SSet.ι₀_comp_assoc, η.opCounit.h₀]
-    have h₁ : SSet.ι₁ ≫ E = r := by
-      dsimp only [E]
-      rw [SSet.ι₁_comp_assoc, η.opCounit.h₁, Category.comp_id]
-    rw [← h₀, ← h₁]
-    exact colimitDiagram_iff_of_equivalenceCylinder E hE
   have hQ₀L : IsColimitDiagram (joinIntervalConeInclusion K 0 ≫ (Q ≫ L)) := by
     rw [← Category.assoc, hQ₀]
     exact hAdj.isColimitDiagram_comp q₀ hq₀
   have hQ₁L : IsColimitDiagram (joinIntervalConeInclusion K 1 ≫ (Q ≫ L)) := by
     rw [← Category.assoc, hQ₁, Category.assoc]
-    exact (hCounit q).2 hq
+    exact (η.isColimitDiagram_comp_opCounit_iff hη hG q).2 hq
   have hRight := apexEquivalence_of_colimitCones (Q ≫ L) hQ₀L hQ₁L
   let a := simplicialJoinInr K (Δ[1] : SSet.{u}) ≫ ΘL
   let ea := Edge.mk' (SSet.yonedaEquiv a)
@@ -390,7 +393,43 @@ theorem IsQuasicategoryLeftAdjoint.hasUniversalColimits_of_leftExact
         dsimp only [αG, p]
         rw [Category.assoc α, arrowEndpoint_postcomp]
         simp only [Category.assoc]
-  exact (hCounit p).1 (isColimitDiagram_of_eq hpEq hp₁L)
+  exact (η.isColimitDiagram_comp_opCounit_iff hη hG p).1 (isColimitDiagram_of_eq hpEq hp₁L)
+
+/-- HTT Lemma 6.1.3.15 with the indexing universe independent of the ambient
+universe. Each admitted ambient shape is degreewise small in the indexing
+universe; the same original ambient shape occurs in the hypothesis and the
+conclusion. Source presentability supplies colimits of these admitted shapes. -/
+theorem IsQuasicategoryLeftAdjoint.hasUniversalColimits_smallShapes_of_leftExact
+    {X Y : SSet.{u}} [X.Quasicategory] [Y.Quasicategory] {L : X ⟶ Y} {G : Y ⟶ X}
+    (hAdj : IsQuasicategoryLeftAdjoint L G) (hG : SimplicialMap.IsFullyFaithful G)
+    (hL : IsLeftExact L)
+    (hColim : ∀ (K : SSet.{u}) [FunctorToTypes.Small.{v} K] (d : K ⟶ X),
+      ∃ c, IsInfinityColimit d c)
+    (hUniv : ∀ (K : SSet.{u}) [FunctorToTypes.Small.{v} K], HasUniversalColimitsOfShape K X) :
+    ∀ (K : SSet.{u}) [FunctorToTypes.Small.{v} K], HasUniversalColimitsOfShape K Y := by
+  intro K hK
+  exact hAdj.hasUniversalColimitsOfShape_of_leftExact hG hL (hColim K) (hUniv K)
+
+/-- The bounded result for the Book's reflective localization predicate. -/
+theorem IsLocalizationFunctor.hasUniversalColimits_smallShapes_of_leftExact
+    {X Y : SSet.{u}} [X.Quasicategory] [Y.Quasicategory] {L : X ⟶ Y}
+    (hLoc : IsLocalizationFunctor L) (hL : IsLeftExact L)
+    (hColim : ∀ (K : SSet.{u}) [FunctorToTypes.Small.{v} K] (d : K ⟶ X),
+      ∃ c, IsInfinityColimit d c)
+    (hUniv : ∀ (K : SSet.{u}) [FunctorToTypes.Small.{v} K], HasUniversalColimitsOfShape K X) :
+    ∀ (K : SSet.{u}) [FunctorToTypes.Small.{v} K], HasUniversalColimitsOfShape K Y := by
+  obtain ⟨G, hAdj, hG⟩ := hLoc
+  exact hAdj.hasUniversalColimits_smallShapes_of_leftExact hG hL hColim hUniv
+
+/-- The common-universe form of HTT Lemma 6.1.3.15. -/
+theorem IsQuasicategoryLeftAdjoint.hasUniversalColimits_of_leftExact
+    {X Y : SSet.{u}} [X.Quasicategory] [Y.Quasicategory] {L : X ⟶ Y} {G : Y ⟶ X}
+    (hAdj : IsQuasicategoryLeftAdjoint L G) (hG : SimplicialMap.IsFullyFaithful G)
+    (hL : IsLeftExact L)
+    (hColim : ∀ (K : SSet.{u}) (d : K ⟶ X), ∃ c, IsInfinityColimit d c)
+    (hUniv : HasUniversalColimits X) : HasUniversalColimits Y := by
+  intro K
+  exact hAdj.hasUniversalColimitsOfShape_of_leftExact hG hL (hColim K) (hUniv K)
 
 /-- The same conclusion phrased using the reflective localization predicate. -/
 theorem IsLocalizationFunctor.hasUniversalColimits_of_leftExact
