@@ -1,9 +1,15 @@
+/-
+The cardinal-power estimate adapts Mathlib's `Cardinal.SharplyLT.succ_two_pow_of_le`
+from `Mathlib/CategoryTheory/Presentable/SharplyLT/Lemmas.lean` at
+fc4f59e577feb1a4956671bc04ac18aaaf8cd842.
+Copyright (c) 2026 Joël Riou. All rights reserved.
+Used under Apache 2.0, see LICENSES/Mathlib-Apache-2.0.txt.
+-/
 module
 
 public import HigherToposTheory.Chapter1.AccessibleSubcategoryLocalGeneration
 public import HigherToposTheory.Chapter5.SmallFilteredPosets
 public import Mathlib.CategoryTheory.Presentable.LocallyPresentable
-import all HigherToposTheory.Chapter1.CellTreeSaturation
 import HigherToposTheory.Chapter1.MatchingFilteredSubcolimits
 import Mathlib.CategoryTheory.Presentable.SharplyLT.Lemmas
 
