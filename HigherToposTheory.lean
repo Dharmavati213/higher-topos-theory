@@ -580,6 +580,7 @@ public import HigherToposTheory.Chapter1.IdempotentChainDescent
 public import HigherToposTheory.Chapter1.CellTreeIdempotentDescent
 public import HigherToposTheory.Chapter4.IntervalIdempotentObstruction
 public import HigherToposTheory.Chapter4.RetractInnerAnodyne
+public import HigherToposTheory.Chapter4.IdempotentCoherence
 public import HigherToposTheory.Chapter4.RightAnodyneJoins
 public import HigherToposTheory.Chapter4.WeaklyContractibleRightAnodyneJoins
 public import HigherToposTheory.Chapter5.CollapsedInitialBoundary
@@ -920,6 +921,9 @@ public import HigherToposTheory.Chapter5.PrintedYonedaMapping
 public import HigherToposTheory.Chapter5.PrintedYonedaSections
 public import HigherToposTheory.Chapter5.PrintedYonedaFullFaithfulness
 public import HigherToposTheory.Chapter5.PrintedYonedaLimits
+public import HigherToposTheory.Chapter5.PrintedYonedaStrictSectionComparison
+public import HigherToposTheory.Chapter5.PrintedYonedaStrictSectionEndpoint
+public import HigherToposTheory.Chapter5.PrintedYonedaStrictSectionEquivalence
 public import HigherToposTheory.Chapter5.YonedaValueUniverse
 public import HigherToposTheory.Chapter5.LocalizationColimits
 public import HigherToposTheory.Chapter5.IdempotentCompletionInitial
