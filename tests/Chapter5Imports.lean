@@ -48,6 +48,13 @@ example : List Lean.Name := [
 -- PresheafSequentialColimitsImports
 example : List Lean.Name := [
   ``functorFatUndercategorySectionIso,
+  ``functorFatUndercategorySectionIso_hom_apply,
+  ``functorFatUndercategorySectionIso_family,
+  ``functorProductSectionIso,
+  ``functorProductSectionIso_sliceDiagram,
+  ``functorProductSectionIso_evaluation,
+  ``functorProductSectionIso_restrict,
+  ``functorProductSectionIso_eval_apex,
   ``isColimitDiagram_functorSimplicialSet_iff,
   ``exists_colimitDiagram_functorSimplicialSet,
   ``exists_colimitDiagram_functorSpaces,

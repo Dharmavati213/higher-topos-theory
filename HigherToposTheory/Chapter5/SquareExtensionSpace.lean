@@ -11,7 +11,9 @@ import LeanFormalizations.Quasicategories.CylinderMappingFiberKan
 import LeanFormalizations.Quasicategories.KanCategoricalEquivalences
 import LeanFormalizations.Quasicategories.BoundaryFactorization
 import LeanFormalizations.Quasicategories.CategoricalAnodyneRestriction
-import all LeanFormalizations.Quasicategories.CofinalRestriction
+import HigherToposTheory.Chapter4.RelativeJoyalLiftTransfer
+import LeanFormalizations.Quasicategories.CoherentRelativeRetraction
+import LeanFormalizations.Quasicategories.FinalObjects
 import LeanFormalizations.InfinityCosmos.LeibnizCotensor
 public import LeanFormalizations.Quasicategories.SimplicialSquareGluing
 import LeanFormalizations.Quasicategories.InternalHomPushout
@@ -20,7 +22,7 @@ import LeanFormalizations.Quasicategories.EquivalenceCorePullbacks
 import LeanFormalizations.Quasicategories.EquivalenceCoreKan
 import LeanFormalizations.Quasicategories.HomotopyGroupoidCriterion
 import LeanFormalizations.Quasicategories.EdgeSectionEvaluation
-import all HigherToposTheory.Chapter4.ConcreteJoin
+import HigherToposTheory.Chapter4.ConcreteJoin
 import HigherToposTheory.Chapter4.FatJoinGeneral
 import LeanFormalizations.Quasicategories.SimplicialJoinOpposite
 import LeanFormalizations.Quasicategories.CategoricalEquivalenceOpposite
@@ -407,11 +409,6 @@ private theorem joinOp_inl (A B : SSet.{u}) :
       simplicialJoinInr B.op A.op :=
   simplicialJoinOpIso_inl A B
 
-private theorem joinOp_inr (A B : SSet.{u}) :
-    SSet.opFunctor.map (simplicialJoinInr A B) ≫ (joinOp A B).hom =
-      simplicialJoinInl B.op A.op :=
-  simplicialJoinOpIso_inr A B
-
 private theorem joinOp_naturality {A B A' B' : SSet.{u}} (f : A ⟶ A') (g : B ⟶ B') :
     SSet.opFunctor.map (jmap f g) ≫ (joinOp A' B').hom =
       (joinOp A B).hom ≫ jmap (SSet.opFunctor.map g) (SSet.opFunctor.map f) :=
@@ -445,18 +442,6 @@ private theorem prefixCollapse_inl (K A B : SSet.{u}) :
       (joinOp A (K ⊗ B)).hom
   rw [← whiskerLeft_comp_assoc, joinOp_inl, joinOp_inl]
   exact productJoinCollapse_inr K.op B.op A.op
-
-private theorem prefixCollapse_inr (K A B : SSet.{u}) :
-    (K ◁ simplicialJoinInr A B) ≫ prefixCollapse K A B =
-      simplicialJoinInr A (K ⊗ B) := by
-  apply SSet.opFunctor.map_injective
-  apply (cancel_mono (joinOp A (K ⊗ B)).hom).1
-  simp only [Functor.map_comp, Category.assoc, op_prefixCollapse]
-  change (K.op ◁ SSet.opFunctor.map (simplicialJoinInr A B)) ≫
-      (K.op ◁ (joinOp A B).hom) ≫ productJoinCollapse K.op B.op A.op =
-    SSet.opFunctor.map (simplicialJoinInr A (K ⊗ B)) ≫ (joinOp A (K ⊗ B)).hom
-  rw [← whiskerLeft_comp_assoc, joinOp_inr, joinOp_inr]
-  exact productJoinCollapse_inl K.op B.op A.op
 
 private theorem prefixCollapse_parameter {K L A B : SSet.{u}} (k : K ⟶ L) :
     (k ▷ simplicialJoin A B) ≫ prefixCollapse L A B =
@@ -498,12 +483,6 @@ private theorem prefixCollapse_projection (K A B : SSet.{u}) :
       jmap (snd K.op B.op) (𝟙 A.op) = _
   rw [productJoinCollapse_projection, whiskerLeft_snd]
   rfl
-
-private theorem mono_simplicialJoinInl (A B : SSet.{u}) : Mono (simplicialJoinInl A B) :=
-  (isPullback_simplicialJoinInl_color A B).mono_fst_of_mono
-
-private theorem mono_simplicialJoinInr (A B : SSet.{u}) : Mono (simplicialJoinInr A B) :=
-  (isPullback_simplicialJoinInr_color A B).mono_fst_of_mono
 
 private def prefixPushoutComparison (K A B : SSet.{u}) :
     pushout (K ◁ simplicialJoinInl A B) (snd K A) ⟶ simplicialJoin A (K ⊗ B) :=
@@ -717,56 +696,11 @@ private theorem frameEmpty_to :
 private theorem isPushout_middleBoundary :
     IsPushout (initial.to P.{u}) (initial.to P.{u})
       (boundary.ι (0 : Fin 2)) (boundary.ι (1 : Fin 2)) := by
-  let E := (⊥ : (Δ[1] : SSet.{u}).Subcomplex)
-
-  let e := (initialIsInitial (C := SSet.{u})).uniqueUpToIso
-    (Subcomplex.isInitialBot (X := (Δ[1] : SSet.{u})))
-  have hr : Subcomplex.range (stdSimplex.δ.{u} (0 : Fin 2)) ⊔
-      Subcomplex.range (stdSimplex.δ (1 : Fin 2)) = boundary 1 := by
-    rw [boundary_eq_iSup, stdSimplex.range_δ, stdSimplex.range_δ]
-    apply le_antisymm
-    · apply sup_le
-      · exact le_iSup (fun i : Fin 2 ↦ stdSimplex.face.{u} {i}ᶜ) 0
-      · exact le_iSup (fun i : Fin 2 ↦ stdSimplex.face.{u} {i}ᶜ) 1
-    apply iSup_le
-    intro i
-    fin_cases i
-    · exact le_sup_left
-    · exact le_sup_right
-  let i₀ := e.hom ≫ Subcomplex.homOfLE (bot_le : E ≤ stdSimplex.face {0}ᶜ) ≫
-    (stdSimplex.faceSingletonComplIso (0 : Fin 2)).inv
-  let i₁ := e.hom ≫ Subcomplex.homOfLE (bot_le : E ≤ stdSimplex.face {1}ᶜ) ≫
-    (stdSimplex.faceSingletonComplIso (1 : Fin 2)).inv
-  have hi₀ : i₀ ≫ stdSimplex.δ 0 = e.hom ≫ E.ι := by
-    simp only [i₀, Category.assoc, ← stdSimplex.faceSingletonComplIso_hom_ι (0 : Fin 2),
-      Iso.inv_hom_id_assoc, Subcomplex.homOfLE_ι]
-    rfl
-  have hi₁ : i₁ ≫ stdSimplex.δ 1 = e.hom ≫ E.ι := by
-    simp only [i₁, Category.assoc, ← stdSimplex.faceSingletonComplIso_hom_ι (1 : Fin 2),
-      Iso.inv_hom_id_assoc, Subcomplex.homOfLE_ι]
-    rfl
-  let : Mono (i₀ ≫ stdSimplex.δ 0) := by rw [hi₀]; infer_instance
-  have hi : Subcomplex.range (stdSimplex.δ.{u} (0 : Fin 2)) ⊓
-      Subcomplex.range (stdSimplex.δ (1 : Fin 2)) = Subcomplex.range (i₀ ≫ stdSimplex.δ 0) := by
-    have he : Subcomplex.range e.hom = ⊤ := Subcomplex.range_eq_top e.hom
-    rw [hi₀, Subcomplex.range_comp, he, Subcomplex.image_top,
-      stdSimplex.range_δ, stdSimplex.range_δ, stdSimplex.face_inter_face]
-    rw [show ({0}ᶜ ∩ {1}ᶜ : Finset (Fin 2)) = ∅ by decide, stdSimplex.face_empty]
-    ext d x
-    exact ⟨fun hx ↦ False.elim hx, fun ⟨a, _⟩ ↦ a.property⟩
-  have h := Subcomplex.isPushout_of_range_sup_inf
-    (show CommSq i₀ i₁ (stdSimplex.δ 0) (stdSimplex.δ 1) from ⟨hi₀.trans hi₁.symm⟩) hr hi
-  have h₀ : (boundary 1).lift (stdSimplex.δ.{u} (0 : Fin 2)) (hr ▸ le_sup_left) =
-      boundary.ι (0 : Fin 2) := by
-    apply (cancel_mono (boundary 1).ι).1
-    rw [Subcomplex.lift_ι, boundary.ι_ι]
-  have h₁ : (boundary 1).lift (stdSimplex.δ.{u} (1 : Fin 2)) (hr ▸ le_sup_right) =
-      boundary.ι (1 : Fin 2) := by
-    apply (cancel_mono (boundary 1).ι).1
-    rw [Subcomplex.lift_ι, boundary.ι_ι]
-  rw [h₀, h₁, initialIsInitial.hom_ext i₀ (initial.to P.{u}),
-    initialIsInitial.hom_ext i₁ (initial.to P.{u})] at h
-  exact h
+  refine IsPushout.mk' (initialIsInitial.hom_ext _ _) (fun T f g h₀ h₁ ↦ ?_)
+    (fun T a b _ ↦ ?_)
+  · exact boundary.hom_ext fun i ↦ by fin_cases i <;> assumption
+  · exact ⟨boundaryOneOfVertices (yonedaEquiv b) (yonedaEquiv a),
+      by simp [boundaryOneOfVertices_face], by simp [boundaryOneOfVertices_face]⟩
 
 private theorem frameBoundary_isPushout :
     IsPushout (stdSimplex.{u}.δ (1 : Fin 3)) (stdSimplex.δ (1 : Fin 3))
@@ -1148,13 +1082,43 @@ private theorem relativeCategoricalApproximation
   let b := s ≫ e
   have hb : (q ≫ f) ≫ b = q ≫ a := by rw [← Category.assoc, hs₀, Category.assoc, he]
 
-  obtain ⟨H, H₀, H₁, Hrel⟩ := LeanFormalizations.Quasicategories.relativeCylinder F.hp s hs₁
-  refine ⟨b, (F.i ▷ Δ[1]) ≫ H ≫ e, hb, ?_, ?_, ?_⟩
-  · rw [SSet.ι₀_comp_assoc, reassoc_of% H₀, he]
-  · rw [SSet.ι₁_comp_assoc, reassoc_of% H₁, ← Category.assoc F.i, F.fac]
+  have hs : categoricalAnodyneExtensions s :=
+    ⟨mono_of_mono_fac hs₁, categoricalEquivalences.of_postcomp s F.p
+      (categoricalEquivalence_of_rlp_monomorphisms F.hp)
+      (hs₁.symm ▸ categoricalEquivalences.id_mem Y)⟩
+  have heq : s ≫ e = s ≫ F.p ≫ s ≫ e := by
+    rw [← Category.assoc s F.p, hs₁, Category.id_comp]
+  obtain ⟨H, H₀, H₁, Hrel⟩ :=
+    exists_coherentHomotopy_relative_of_categoricalAnodyneExtension hs heq
+  let edge : (Δ[1] : SSet.{u}) ⟶ coherentIso := yonedaEquiv.symm coherentIso.hom.edge
+  have edge₀ :
+      (SSet.const (stdSimplex.obj₀Equiv.symm (0 : Fin 2)) : Δ[0] ⟶ Δ[1]) ≫ edge =
+        SSet.const coherentIso.x₀ := by
+    dsimp only [edge]
+    rw [← stdSimplex.δ_one_eq_const, Edge.δ_one_yonedaEquiv_symm, yonedaEquiv_symm_zero]
+  have edge₁ :
+      (SSet.const (stdSimplex.obj₀Equiv.symm (1 : Fin 2)) : Δ[0] ⟶ Δ[1]) ≫ edge =
+        SSet.const coherentIso.x₁ := by
+    dsimp only [edge]
+    rw [← stdSimplex.δ_zero_eq_const, Edge.δ_zero_yonedaEquiv_symm, yonedaEquiv_symm_zero]
+  have endpoint₀ : SSet.ι₀ ≫ (F.Z ◁ edge) = lift (𝟙 F.Z) (SSet.const coherentIso.x₀) := by
+    apply CartesianMonoidalCategory.hom_ext
+    · simp [SSet.ι₀]
+    · rw [Category.assoc, whiskerLeft_snd, SSet.ι₀, lift_snd_assoc, lift_snd]
+      rw [← SSet.comp_const (stdSimplex.isTerminalObj₀.from F.Z), Category.assoc, edge₀,
+        SSet.comp_const]
+  have endpoint₁ : SSet.ι₁ ≫ (F.Z ◁ edge) = lift (𝟙 F.Z) (SSet.const coherentIso.x₁) := by
+    apply CartesianMonoidalCategory.hom_ext
+    · simp [SSet.ι₁]
+    · rw [Category.assoc, whiskerLeft_snd, SSet.ι₁, lift_snd_assoc, lift_snd]
+      rw [← SSet.comp_const (stdSimplex.isTerminalObj₀.from F.Z), Category.assoc, edge₁,
+        SSet.comp_const]
+  refine ⟨b, (F.i ▷ Δ[1]) ≫ (F.Z ◁ edge) ≫ H, hb, ?_, ?_, ?_⟩
+  · rw [SSet.ι₀_comp_assoc, reassoc_of% endpoint₀, H₀, he]
+  · rw [SSet.ι₁_comp_assoc, reassoc_of% endpoint₁, H₁, ← Category.assoc F.i, F.fac]
   · rw [← comp_whiskerRight_assoc, ← hs₀, comp_whiskerRight_assoc,
-      reassoc_of% Hrel, whiskerRight_fst_assoc, ← Category.assoc (q ≫ f), hs₀,
-      Category.assoc, he]
+      ← whisker_exchange_assoc, Hrel, whiskerLeft_fst_assoc, whiskerRight_fst_assoc]
+    exact congrArg (fst Q Δ[1] ≫ ·) hb
 
 section Slice
 
@@ -1718,27 +1682,21 @@ private theorem squareComparison_relativeLift {C K L : SSet.{u}} [C.Quasicategor
   let j' := squareTestComparison L
   let : Mono i := mono_extensionTestMap k
   let : Mono i' := mono_mappingTestMap k
-  let g := pushout.desc j' i' (squareTestComparison_naturality k)
   let a' := (mappingTestEquiv σ a).val
   let b' := (extensionTestEquiv σ b).val
   have h' : i ≫ b' = j ≫ a' := by
     rw [← extensionTestEquiv_naturality, h, squareComparison_test]
-  let w := pushout.desc b' a' h'
-  have hi : categoricalEquivalences (pushout.inl i j) :=
-    categoricalEquivalences_of_isPushout_of_mono (IsPushout.of_hasPushout i j).flip
-      (categoricalEquivalences_squareTestComparison K)
-  have hg : categoricalEquivalences g := by
-    apply categoricalEquivalences.of_precomp (pushout.inl i j) _ hi
-    rw [pushout.inl_desc]
-    exact categoricalEquivalences_squareTestComparison L
-  let p := pushout.inr i j
-  let : Mono p := (monomorphisms SSet.{u}).of_isPushout (IsPushout.of_hasPushout i j).flip
-    (inferInstance : Mono i)
-  have hp : p ≫ g = i' := pushout.inr_desc _ _ _
-  let : Mono (p ≫ g) := hp.symm ▸ (inferInstance : Mono i')
-  obtain ⟨d, _, hd, _, _, _⟩ := relativeCategoricalApproximation p g hg w
-  have hda : i' ≫ d = a' := by
-    rwa [hp, show p ≫ w = a' from pushout.inr_desc _ _ _] at hd
+  let p := terminal.from C
+  let sq : CommSq a' i' p (terminal.from (mappingTest L)) := ⟨terminal.hom_ext _ _⟩
+  have hp := (quasicategory_iff_categoricalFibrations_terminal_from C).1 inferInstance
+  let comparison : CommSq i j j' i' := ⟨squareTestComparison_naturality k⟩
+  have restricted : (comparison.flip.horiz_comp sq).HasLift :=
+    CommSq.HasLift.mk' ⟨b', h', terminal.hom_ext _ _⟩
+  have := (hasLift_iff_of_categoricalEquivalences comparison
+    (categoricalEquivalences_squareTestComparison K)
+    (categoricalEquivalences_squareTestComparison L) hp sq).2 restricted
+  let d := sq.lift
+  have hda : i' ≫ d = a' := sq.fac_left
   have hdb : pushout.inr (frameMap (L ◁ middleInclusion)) (frameMap (snd L middleBoundary)) ≫ d =
       frameBoundaryDiagram σ := by
     have hq : pushout.inr (frameMap (K ◁ middleInclusion)) (frameMap (snd K middleBoundary)) ≫
@@ -1770,11 +1728,19 @@ private theorem squareComparison_homotopyLift {C K : SSet.{u}} [C.Quasicategory]
   have hz₀ : e₀ ≫ z = fst K P ≫ a := v.inr_desc _ _ _
   have hz₁ : e₁ ≫ z = fst K P ≫ b := v.inl_desc _ _ _
   have hk₀ : e₀ ≫ k = fst K P ≫ SSet.ι₀ := by
-    apply CartesianMonoidalCategory.hom_ext <;>
-      simp [e₀, k, ← whiskerLeft_comp, boundary.ι_ι, stdSimplex.δ_one_eq_const, SSet.comp_const]
+    calc
+      e₀ ≫ k = fst K P ≫ leftCylinderEndpoint 0 K ≫ (β_ middleEdge K).hom :=
+        endpoint_chart K 0
+      _ = _ := by
+        rw [← ι₀_braiding_eq_leftCylinderEndpoint]
+        simp only [Category.assoc, SymmetricCategory.symmetry, Category.comp_id]
   have hk₁ : e₁ ≫ k = fst K P ≫ SSet.ι₁ := by
-    apply CartesianMonoidalCategory.hom_ext <;>
-      simp [e₁, k, ← whiskerLeft_comp, boundary.ι_ι, stdSimplex.δ_zero_eq_const, SSet.comp_const]
+    calc
+      e₁ ≫ k = fst K P ≫ leftCylinderEndpoint 1 K ≫ (β_ middleEdge K).hom :=
+        endpoint_chart K 1
+      _ = _ := by
+        rw [← ι₁_braiding_eq_leftCylinderEndpoint]
+        simp only [Category.assoc, SymmetricCategory.symmetry, Category.comp_id]
   have h : k ≫ H.h = z ≫ q := by
     apply v.hom_ext
     · change e₁ ≫ k ≫ H.h = e₁ ≫ z ≫ q
