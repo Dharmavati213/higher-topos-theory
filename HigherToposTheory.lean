@@ -401,6 +401,7 @@ public import HigherToposTheory.Chapter3.RelativeNerveBaseChange
 public import HigherToposTheory.Chapter3.RelativeNerveLeftAdjoint
 public import HigherToposTheory.Chapter3.RelativeNerveLeftAdjointFiber
 public import HigherToposTheory.Chapter3.RelativeNerveQuillen
+public import HigherToposTheory.Chapter3.RelativeNerveCovariantFibrations
 public import HigherToposTheory.Chapter3.MarkedRelativeNerve
 public import HigherToposTheory.Chapter3.MarkedRelativeNerveAdjunction
 public import HigherToposTheory.Chapter3.AccessibleCategoricalTests
