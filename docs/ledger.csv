@@ -602,8 +602,8 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 5.1.5.4,Lemma,5.1.5,344,326,planned,,
 5.1.5.5,Lemma,5.1.5,344,326,proved,HigherToposTheory.PresheafUniversalProperty.isPointwiseLeftKan_iff_preservesSmallColimits | HigherToposTheory.PresheafUniversalProperty.exists_isPointwiseLeftKan_printedYonedaRepresentables,The pointwise left Kan condition on the original full inclusion of representables is equivalent to preservation of small colimits. If the target admits small colimits then every diagram on the representables extends.
 5.1.5.6,Theorem,5.1.5,345,327,proved,HigherToposTheory.PresheafAmbient.categoricalEquivalences_yonedaRestriction,Composition with the actual printed Yoneda map induces the categorical equivalence on the full subcategory of small-colimit-preserving functors for every small simplicial set in an arbitrary common ambient universe at the original smallness bound. Hub #2961.
-5.1.5.7,Definition,5.1.5,345,327,planned,,
-5.1.5.8,Corollary,5.1.5,346,328,planned,,
+5.1.5.7,Definition,5.1.5,345,327,proved,HigherToposTheory.IsStableUnderSmallColimits | HigherToposTheory.GeneratesUnderSmallColimits | HigherToposTheory.MapGeneratesUnderSmallColimits,Closure factors the original small colimit cone through the full inclusion with its original base. Generation quantifies over all such full subcategories containing the supplied vertices. Hub #3084.
+5.1.5.8,Corollary,5.1.5,346,328,proved,HigherToposTheory.printedYonedaEmbedding_generatesUnderSmallColimits | HigherToposTheory.PresheafAmbient.yoneda_generatesUnderSmallColimits,The literal Yoneda comma cone factors with the original presheaf at its apex and the original smallness bound. Hub #3084.
 5.1.6.1,Remark,5.1.6,346,328,planned,,
 5.1.6.2,Definition,5.1.6,346,328,planned,,
 5.1.6.3,Lemma,5.1.6,347,329,planned,,
