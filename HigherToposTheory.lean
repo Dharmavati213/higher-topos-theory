@@ -315,6 +315,7 @@ public import HigherToposTheory.Chapter3.SliceInverseCylinderColimits
 public import HigherToposTheory.Chapter3.CartesianInverseSkeleton
 public import HigherToposTheory.Chapter2.HomotopyCartesianSquares
 public import HigherToposTheory.Chapter6.ArrowPullbacks
+public import HigherToposTheory.Chapter6.CartesianTransformations
 public import HigherToposTheory.Chapter2.Bifibrations
 public import HigherToposTheory.Chapter2.BifibrationBaseChangeEquivalence
 public import HigherToposTheory.Chapter2.BifibrationStrictFibers
@@ -643,6 +644,7 @@ public import HigherToposTheory.Chapter4.FatJoinFibres
 public import HigherToposTheory.Chapter4.FatJoinSimplices
 public import HigherToposTheory.Chapter4.JoinParameterComparison
 public import HigherToposTheory.Chapter4.FatJoinGeneral
+public import HigherToposTheory.Chapter4.FatConeCartesianEdges
 public import HigherToposTheory.Chapter5.CartesianCorrespondenceMapping
 public import HigherToposTheory.Chapter4.RelativeFatJoin
 public import HigherToposTheory.Chapter4.ParametrizedFatUndercategoryCartesian
