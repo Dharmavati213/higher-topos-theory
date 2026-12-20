@@ -16,6 +16,7 @@ public import HigherToposTheory.Chapter1.AccessibleSmithRecognition
 public import HigherToposTheory.Chapter1.CardinalAccessibleSurjectivity
 public import HigherToposTheory.Chapter1.FundamentalComponents
 public import HigherToposTheory.Chapter1.PerfectIsomorphisms
+public import HigherToposTheory.Chapter1.PerfectMorphismClassInverseImage
 public import HigherToposTheory.Chapter1.PerfectModelRecognition
 public import HigherToposTheory.Chapter1.InverseLimitMatching
 public import HigherToposTheory.Chapter1.InverseKanHomotopyInvariance
