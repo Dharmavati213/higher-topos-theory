@@ -2,6 +2,7 @@ module
 
 public import HigherToposTheory.Chapter5.PrintedPresheafSmallSlices
 public import HigherToposTheory.Chapter4.PointwiseKanExtensionSection
+public import HigherToposTheory.Chapter5.ColimitArrowFamilyRecognition
 import all HigherToposTheory.Chapter4.PointwiseKanExtensionSection
 import all HigherToposTheory.Chapter1.SimplicialCones
 import all HigherToposTheory.Chapter4.FullInclusionKanExtension
@@ -24,7 +25,8 @@ Restriction is composition with the actual printed Yoneda map.
 public section
 
 open CategoryTheory Limits MonoidalClosed Opposite SSet
-open LeanFormalizations.Quasicategories (cocartesianFibrations_of_isTerminal sectionSpace sectionSpaceRestriction)
+open LeanFormalizations.Quasicategories (cocartesianFibrations_of_isTerminal
+  rightFibrations sectionSpace sectionSpaceRestriction)
 open scoped CategoryTheory.Prod Simplicial
 
 universe u
@@ -63,6 +65,7 @@ def yonedaRestriction (A : SSet.{u}) (C : SSet.{u+1}) :
     (colimitPreservingFunctors A C : SSet.{u+1}) ⟶
       (ihom ((SSet.uliftFunctor.{u+1,u}).obj A)).obj C :=
   (colimitPreservingFunctors A C).ι ≫ (pre (printedYonedaEmbedding A)).app C
+
 
 private theorem colimitDiagram_terminal_iff {K C : SSet.{u+1}}
     (q : simplicialRightCone K ⟶ C) :
@@ -239,6 +242,56 @@ private theorem restriction_equivalence_of_leftKan_preservation (A : SSet.{u}) {
     exact SSet.categoricalEquivalence_of_rlp_monomorphisms hrtriv
   apply SSet.categoricalEquivalences.comp_mem _ _ (SSet.categoricalEquivalences.of_isIso _)
   exact SSet.categoricalEquivalences.comp_mem _ _ (SSet.categoricalEquivalences.of_isIso _) hpre
+
+
+/-- The left Kan extension direction of **HTT Lemma 5.1.5.5(1)**. The actual
+arrow family over the cone and the original representables computes the
+section comparison for every target vertex. -/
+theorem preservesSmallColimits_of_isPointwiseLeftKan (A : SSet.{u}) {C : SSet.{u+1}}
+    [C.Quasicategory] {f : printedPresheaves A ⟶ C}
+    (hf : FullInclusionKanExtension.IsPointwiseLeftKan (printedYonedaRepresentativeVertices A) f) :
+    PreservesSmallColimits f := by
+  intro K inst q hq
+  apply PresheafArrowColimit.isColimitDiagram_of_printedArrowFamilySectionComparisons q hq f
+  intro y
+  let i := (printedYonedaRepresentables A).ι
+  let p := simplicialOvercategoryProjection (SSet.const y : Δ[0] ⟶ C)
+  let z := Over.mk p
+  have hz : rightFibrations z.hom := (isRightFibration_iff_rightFibrations p).1
+    (isRightFibration_simplicialOvercategoryProjection _)
+  obtain ⟨L⟩ := PresheafArrowColimit.nonempty_arrowFamilyCylinderLift i q f z hz
+  refine ⟨L.comparison i q f z, L.pointwiseEquivalence i q f ?_⟩
+  intro v
+  have h := hf (SSet.yonedaEquiv (v ≫ q))
+  change IsColimitDiagram (linkEvaluation i (SSet.yonedaEquiv.symm (SSet.yonedaEquiv (v ≫ q))) ≫ f) at h
+  rwa [Equiv.symm_apply_apply] at h
+
+/-- **HTT Lemma 5.1.5.5(1).** Pointwise left Kan extension along the original
+full inclusion of representables is equivalent to preserving small colimits. -/
+theorem isPointwiseLeftKan_iff_preservesSmallColimits (A : SSet.{u}) {C : SSet.{u+1}}
+    [C.Quasicategory] (f : printedPresheaves A ⟶ C) :
+    FullInclusionKanExtension.IsPointwiseLeftKan (printedYonedaRepresentativeVertices A) f ↔
+      PreservesSmallColimits f :=
+  ⟨preservesSmallColimits_of_isPointwiseLeftKan A, isPointwiseLeftKan_of_preservesSmallColimits A⟩
+
+/-- **HTT Lemma 5.1.5.5(2).** An actual diagram on the full subcategory of
+representables extends strictly to a pointwise left Kan extension. -/
+theorem exists_isPointwiseLeftKan_printedYonedaRepresentables (A : SSet.{u}) {C : SSet.{u+1}}
+    [C.Quasicategory] (hC : AdmitsSmallColimits C)
+    (f₀ : (printedYonedaRepresentables A : SSet.{u+1}) ⟶ C) :
+    ∃ f : printedPresheaves A ⟶ C, (printedYonedaRepresentables A).ι ≫ f = f₀ ∧
+      FullInclusionKanExtension.IsPointwiseLeftKan (printedYonedaRepresentativeVertices A) f := by
+  obtain ⟨f, h⟩ := hasPointwiseExtensions_printedYonedaRepresentables A hC f₀
+    (terminalIsTerminal.hom_ext _ _)
+  exact ⟨f, h.prefix_eq, fun x ↦ (FullInclusionKanExtension.absolute_iff_relative _).1 (h.pointwise x)⟩
+
+/-- **HTT Theorem 5.1.5.6.** For every small simplicial set, composition
+with its original printed Yoneda map induces the categorical equivalence
+from small-colimit-preserving functors out of its presheaf category. -/
+theorem categoricalEquivalences_yonedaRestriction (A : SSet.{u}) {C : SSet.{u+1}}
+    [C.Quasicategory] (hC : AdmitsSmallColimits C) :
+    categoricalEquivalences (yonedaRestriction A C) :=
+  restriction_equivalence_of_leftKan_preservation A hC (preservesSmallColimits_of_isPointwiseLeftKan A)
 
 end
 end PresheafUniversalProperty

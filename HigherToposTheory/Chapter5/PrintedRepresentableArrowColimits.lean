@@ -6,9 +6,16 @@ import HigherToposTheory.Chapter4.PointedLimitSectionCriterion
 public import HigherToposTheory.Chapter2.ArrowBifibrations
 public import HigherToposTheory.Chapter2.ContravariantModelStructure
 import HigherToposTheory.Chapter2.BifibrationOpposite
+import HigherToposTheory.Chapter2.BifibrationTerminalFactors
+import all HigherToposTheory.Chapter2.CovariantGeometricEquivalence
+import LeanFormalizations.Quasicategories.LeftFibrationCategoricalEquivalence
 import HigherToposTheory.Chapter4.BifibrationProjectionSmooth
 import HigherToposTheory.Chapter4.SmoothCovariantFiberEquivalence
 import HigherToposTheory.Chapter4.NerveHomotopyTheorems
+import HigherToposTheory.Chapter3.MappingRightFibration
+import all HigherToposTheory.Chapter4.FixedTargetSliceComparison
+import all HigherToposTheory.Chapter4.PointwiseKanExtensionExistence
+import LeanFormalizations.Quasicategories.TriangleSectionFamilies
 import LeanFormalizations.Quasicategories.OppositeCoconeFibers
 import HigherToposTheory.Chapter1.RealizedKanComparison
 import LeanFormalizations.Quasicategories.KanFiberEquivalence
@@ -26,6 +33,7 @@ public section
 
 open CategoryTheory Limits MonoidalCategory MonoidalClosed MorphismProperty Opposite SSet
 open CartesianMonoidalCategory (fst snd lift)
+open CategoryTheory.BraidedCategory
 open LeanFormalizations.Quasicategories
 open scoped CategoryTheory.Prod Simplicial
 
@@ -173,6 +181,30 @@ private theorem arrowFamilyRestriction_target (j : J ⟶ T) :
   change ((Over.pullback i).map f).left ≫ pullback.fst _ i ≫ pullback.snd _ q = _
   rw [← Category.assoc, h, Category.assoc, hs]
   rfl
+
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The restriction to the target diagram is the strict base change of
+the original target projection. -/
+theorem isPullback_arrowFamilyRestriction (j : J ⟶ T) :
+    IsPullback (arrowFamilyRestriction i q j).left (arrowFamilyTarget i (j ≫ q))
+      (arrowFamilyTarget i q) j := by
+  let f := targetArrowsRestriction q j
+  let γ := LeanFormalizations.Quasicategories.arrowEndpoint B 1
+  have hf₁ : f.left ≫ pullback.fst γ q = pullback.fst γ (j ≫ q) :=
+    (pullback.lift_fst _ _ _).trans (Category.comp_id _)
+  have hf₂ : f.left ≫ pullback.snd γ q = pullback.snd γ (j ≫ q) ≫ j := pullback.lift_snd _ _ _
+  have hsq : IsPullback f.left (pullback.snd γ (j ≫ q)) (pullback.snd γ q) j := by
+    have houter : IsPullback (f.left ≫ pullback.fst γ q) (pullback.snd γ (j ≫ q)) γ (j ≫ q) :=
+      hf₁.symm ▸ IsPullback.of_hasPullback γ (j ≫ q)
+    exact houter.of_right hf₂ (IsPullback.of_hasPullback γ q)
+  exact (isPullback_overPullbackMap i f).paste_vert hsq
+
+/-- Smoothness holds for the original projection to the target indices. -/
+theorem isSmooth_arrowFamilyTarget [B.Quasicategory] :
+    IsSmooth (arrowFamilyTarget i q) := by
+  have h := (isBifibration_arrowFamilyEndpoints i q).isSmooth_fst
+  rwa [arrowFamilyEndpoints, CartesianMonoidalCategory.lift_fst] at h
 
 set_option backward.isDefEq.respectTransparency false in
 private theorem arrowFamilyRestriction_arrow (j : J ⟶ T) :
@@ -412,6 +444,146 @@ theorem contravariant_printedYonedaArrowFamilyRestriction (A : SSet.{u}) {K : SS
     simplicialGeometricWeakEquivalences.cancel_left_of_respectsIso]
   exact (geometric_rightConePullbackBaseInclusion_iff p q).1
     (geometric_printedYonedaFixedSource_baseInclusion q hq x)
+
+
+variable (i q)
+
+/-- The natural arrow in the original arrow family, as an actual cylinder
+between the two endpoint diagrams in the presheaf category. -/
+def arrowFamilyCylinder : (arrowFamily i q).left ⊗ (Δ[1] : SSet.{u}) ⟶ B :=
+  (β_ _ _).hom ≫ uncurry (arrowFamilyArrow i q)
+
+set_option backward.isDefEq.respectTransparency false in
+@[reassoc]
+theorem arrowFamilyCylinder_source :
+    SSet.ι₀ ≫ arrowFamilyCylinder i q = (arrowFamily i q).hom ≫ i := by
+  rw [arrowFamilyCylinder, ← Category.assoc, ι₀_braiding_eq_leftCylinderEndpoint,
+    ← curry_arrowEndpoint, curry_uncurry, arrowFamilyArrow, Category.assoc]
+  exact pullback.condition
+
+set_option backward.isDefEq.respectTransparency false in
+@[reassoc]
+theorem arrowFamilyCylinder_target :
+    SSet.ι₁ ≫ arrowFamilyCylinder i q = arrowFamilyTarget i q ≫ q := by
+  rw [arrowFamilyCylinder, ← Category.assoc, ι₁_braiding_eq_leftCylinderEndpoint,
+    ← curry_arrowEndpoint, curry_uncurry, arrowFamilyArrow, Category.assoc, pullback.condition]
+  exact (Category.assoc _ _ _).symm
+
+open PointwiseKanExtension in
+/-- The literal join comma cone maps to the strict arrow fibre over the
+same vertex of the target diagram. -/
+def commaToArrowFamilyAtVertex (v : (Δ[0] : SSet.{u}) ⟶ T) :
+    relativeLink i (v ≫ q) ⟶ (arrowFamily i (v ≫ q)).left :=
+  ((Over.pullback i).map (Over.homMk (overcategoryToFixedTargetArrowFiber (v ≫ q))
+      (overcategoryToFixedTargetArrowFiber_source (v ≫ q)) :
+      Over.mk (simplicialOvercategoryProjection (v ≫ q)) ⟶
+        Over.mk (arrowTargetPullbackSource (v ≫ q)))).left
+
+open PointwiseKanExtension in
+set_option backward.isDefEq.respectTransparency false in
+/-- Pulling the actual arrow cylinder back to the join comma index gives
+the fat cylinder of the actual join comma cone. -/
+private theorem commaToArrowFamilyAtVertex_cylinder (v : (Δ[0] : SSet.{u}) ⟶ T) :
+    ((commaToArrowFamilyAtVertex i q v ≫ (arrowFamilyRestriction i q v).left) ▷ Δ[1]) ≫
+      arrowFamilyCylinder i q =
+    (β_ _ _).hom ≫ (targetCylinderIso _).inv ≫ fatJoinCylinder _ Δ[0] ≫
+      fatJoinComparison _ Δ[0] ≫ linkEvaluation i (v ≫ q) := by
+  let w := v ≫ q
+  let K := relativeLink i w
+  let l := pullback.fst (simplicialOvercategoryProjection w) i
+  let c := commaToArrowFamilyAtVertex i q v
+  let m := arrowFamilyRestriction i q v
+  have hMap : m.left ≫ arrowFamilyArrow i q = arrowFamilyArrow i w :=
+    arrowFamilyRestriction_arrow i q v
+  rw [arrowFamilyCylinder, BraidedCategory.braiding_naturality_left_assoc, ← uncurry_natural_left]
+  change (β_ K Δ[1]).hom ≫ uncurry ((c ≫ m.left) ≫ arrowFamilyArrow i q) = _
+  rw [Category.assoc c, hMap]
+  have hK : c ≫ arrowFamilyArrow i w =
+      l ≫ overcategoryToFixedTargetArrowFiber w ≫ pullback.fst _ w := by
+    have eq : c ≫ pullback.fst (arrowTargetPullbackSource w) i =
+        l ≫ overcategoryToFixedTargetArrowFiber w := pullback.lift_fst _ _ _
+    change c ≫ pullback.fst (arrowTargetPullbackSource w) i ≫ pullback.fst _ w = _
+    exact (Category.assoc _ _ _).symm.trans
+      ((congrArg (· ≫ pullback.fst _ w) eq).trans (Category.assoc _ _ _))
+  rw [hK, overcategoryToFixedTargetArrowFiber]
+  congr 1
+  have h := fixedTargetFatHomEquiv_natural w (l ≫ fatOvercategoryComparison w) (𝟙 _)
+  rw [Category.comp_id] at h
+  have hh : (fatOvercategoryFixedTargetIso w).hom =
+      fixedTargetFatHomEquiv w _ (𝟙 _) := rfl
+  have hh' : l ≫ fatOvercategoryComparison w ≫ (fatOvercategoryFixedTargetIso w).hom =
+      fixedTargetFatHomEquiv w K (l ≫ fatOvercategoryComparison w) :=
+    (Category.assoc _ _ _).symm.trans (congrArg ((l ≫ fatOvercategoryComparison w) ≫ ·) hh) |>.trans h.symm
+  have hLift : l ≫ ((fatOvercategoryComparison w ≫ (fatOvercategoryFixedTargetIso w).hom) ≫
+      pullback.fst _ w) =
+      fixedTargetFatHomEquiv w K (l ≫ fatOvercategoryComparison w) ≫ pullback.fst _ w :=
+    (Category.assoc _ _ _).symm.trans (congrArg (· ≫ pullback.fst _ w) hh')
+  rw [hLift]
+  simp only [fixedTargetFatHomEquiv, Equiv.trans_apply, targetFiberHomEquiv, pullback.lift_fst,
+    uncurry_curry, targetCylinderEquiv, Equiv.coe_fn_mk]
+  have he : (fatOvercategoryHomEquiv w K (l ≫ fatOvercategoryComparison w)).val =
+      fatJoinComparison K Δ[0] ≫ linkEvaluation i w := by
+    rw [fatOvercategoryHomEquiv_comparison]
+    exact rfl
+  rw [he]
+
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem categoricalEquivalences_pullback_rightFibres {B R : SSet.{u}} [B.Quasicategory]
+    (i : R ⟶ B) {P Q : Over B} (f : P ⟶ Q)
+    (hp : rightFibrations P.hom) (hq : rightFibrations Q.hom) (hf : categoricalEquivalences f.left) :
+    categoricalEquivalences ((Over.pullback i).map f).left := by
+  let O := SSet.opFunctor.{u}
+  let F := overOpFunctor B
+  let I := Over.pullback (O.map i)
+  let h := F.map f
+  have hp' : leftFibrations (F.obj P).hom := (rightFibrations_iff_op_leftFibrations _).1 hp
+  have hq' : leftFibrations (F.obj Q).hom := (rightFibrations_iff_op_leftFibrations _).1 hq
+  have hh : categoricalEquivalences h.left := (categoricalEquivalences_op_iff _).2 hf
+  have hpbP : leftFibrations (I.obj (F.obj P)).hom :=
+    leftFibrations.of_isPullback (IsPullback.of_hasPullback _ _) hp'
+  have hpbQ : leftFibrations (I.obj (F.obj Q)).hom :=
+    leftFibrations.of_isPullback (IsPullback.of_hasPullback _ _) hq'
+  let : B.op.Quasicategory := quasicategory_op
+  have hI : categoricalEquivalences (I.map h).left := by
+    apply categoricalEquivalences_of_leftFibrations_of_vertexFibers (I.map h) hpbP hpbQ
+    intro v
+    let e := Functor.isoWhiskerRight (Over.pullbackComp v (O.map i))
+      (Over.forget _ ⋙ toKanHomotopyCategory)
+    apply (NatIso.isIso_map_iff e h).1
+    apply isIso_toKanHomotopyCategory_map_of_simplicialGeometricWeakEquivalences
+    exact simplicialGeometricWeakEquivalences_of_homotopyInverse
+      (core_fiber_comparison_homotopyEquivalence hp' hq' h.left h.w (v ≫ O.map i) hh)
+  apply (categoricalEquivalences_op_iff _).1
+  exact (MorphismProperty.arrow_mk_iso_iff _
+    (Arrow.isoOfNatIso (Functor.isoWhiskerRight (overOpPullbackIso i) (Over.forget _)) (Arrow.mk f))).2 hI
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem rightFibrations_fixedTargetSource [B.Quasicategory] (v : (Δ[0] : SSet.{u}) ⟶ B) :
+    rightFibrations (arrowTargetPullbackSource v) := by
+  have h := (isBifibration_iff_isRightFibration_of_isTerminal
+    (p := arrowTargetPullbackProj v) SSet.stdSimplex.isTerminalObj₀).1
+      (isBifibration_arrowTargetPullbackProj v)
+  let : IsIso (snd (Δ[0] : SSet.{u}) B) :=
+    (BinaryFan.isLimit_iff_isIso_snd SSet.stdSimplex.isTerminalObj₀
+       (BinaryFan.mk (fst Δ[0] B) (snd Δ[0] B))).1 ⟨CartesianMonoidalCategory.tensorProductIsBinaryProduct _ _⟩
+  have hs := rightFibrations.comp_mem (arrowTargetPullbackProj v) (snd (Δ[0] : SSet.{u}) B)
+    ((isRightFibration_iff_rightFibrations _).1 h) (rightFibrations.of_isIso _)
+  rwa [arrowTargetPullbackProj, CartesianMonoidalCategory.lift_snd] at hs
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The actual join comma comparison is cofinal in the strict target fibre
+of the original arrow family. -/
+theorem isCofinal_commaToArrowFamilyAtVertex [B.Quasicategory] (v : (Δ[0] : SSet.{u}) ⟶ T) :
+    IsCofinal (commaToArrowFamilyAtVertex i q v) := by
+  let w := v ≫ q
+  let m : Over.mk (simplicialOvercategoryProjection w) ⟶ Over.mk (arrowTargetPullbackSource w) :=
+    Over.homMk (overcategoryToFixedTargetArrowFiber w) (overcategoryToFixedTargetArrowFiber_source w)
+  apply isCofinal_of_isCategoricalEquivalence
+  apply SimplicialMap.IsCategoricalEquivalence.of_categoricalEquivalences
+  exact categoricalEquivalences_pullback_rightFibres i m
+    ((isRightFibration_iff_rightFibrations _).1 (isRightFibration_simplicialOvercategoryProjection _))
+    (rightFibrations_fixedTargetSource w) (categoricalEquivalences_overcategoryToFixedTargetArrowFiber w)
 
 end PresheafArrowColimit
 end

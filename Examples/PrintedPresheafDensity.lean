@@ -1,6 +1,6 @@
 module
 
-import HigherToposTheory.Chapter5.PrintedPresheafDensityColimit
+import all HigherToposTheory.Chapter5.PresheafUniversalProperty
 import all HigherToposTheory.Chapter1.SimplicialCones
 import all HigherToposTheory.Chapter4.FullSubcategoryComma
 
@@ -11,7 +11,7 @@ target. The two source labels are distinct.
 -/
 
 open CategoryTheory Limits Opposite SSet
-open HigherToposTheory HigherToposTheory.PointwiseKanExtension
+open HigherToposTheory HigherToposTheory.PointwiseKanExtension HigherToposTheory.PresheafUniversalProperty
 open scoped CategoryTheory.Prod Simplicial
 
 namespace PrintedPresheafDensityExamples
@@ -100,6 +100,37 @@ example :
       linkEvaluation Y (SSet.const X) = _
     rw [linkEvaluation_on_probe, sourceArrow, slicePoint, pullback.lift_fst]
     rw [sliceArrow, Equiv.apply_symm_apply]
+
+
+private def identityPresheafDiagram :
+    (colimitPreservingFunctors I (printedPresheaves I) : SSet.{1}) _⦋0⦌ := by
+  let P := printedPresheaves I
+  let x := functionSpaceVertexEquiv P P (𝟙 P)
+  refine ⟨x, ?_⟩
+  unfold colimitPreservingFunctors
+  rw [mem_fullSubcategory_obj_zero]
+  change PreservesSmallColimits ((functionSpaceVertexEquiv P P).symm x)
+  rw [Equiv.symm_apply_apply]
+  intro K inst c hc
+  exact (congrArg (fun d : simplicialRightCone K ⟶ P ↦ IsColimitDiagram d) (Category.comp_id c)).mpr hc
+
+/-- At the identity functor the universal restriction recovers the
+original Yoneda diagram on the nonidentity arrow of the walking arrow. -/
+example :
+    liftedArrow ≫
+      (functionSpaceVertexEquiv L (printedPresheaves I)).symm
+        ((yonedaRestriction I (printedPresheaves I)).app (op ⦋0⦌) identityPresheafDiagram) =
+      originalArrow := by
+  have h := functionSpaceVertexEquiv_pre Y (𝟙 (printedPresheaves I))
+  unfold yonedaRestriction
+  change liftedArrow ≫ (functionSpaceVertexEquiv L (printedPresheaves I)).symm
+    (((MonoidalClosed.pre Y).app (printedPresheaves I)).app (op ⦋0⦌) identityPresheafDiagram.val) =
+    originalArrow
+  have hId : identityPresheafDiagram.val = functionSpaceVertexEquiv _ _ (𝟙 (printedPresheaves I)) := by
+    unfold identityPresheafDiagram
+    rfl
+  rw [hId, h, Equiv.symm_apply_apply, Category.comp_id]
+  rfl
 
 end
 end PrintedPresheafDensityExamples

@@ -10,6 +10,7 @@ import HigherToposTheory.Chapter4.CofinalContravariantEquivalence
 import all HigherToposTheory.Chapter1.SimplicialCones
 import HigherToposTheory.Chapter4.ContravariantRightFibrationRecognition
 import LeanFormalizations.Quasicategories.KanFiberEquivalence
+import LeanFormalizations.Quasicategories.CofinalRestriction
 import LeanFormalizations.Quasicategories.TriangleSectionFamilies
 import LeanFormalizations.Quasicategories.SectionSpaceLimits
 
@@ -130,6 +131,44 @@ private theorem geometric_sectionSpace_map_iff_homotopyInverse {S X : SSet.{u}}
     sectionSpace_kanComplex_of_rightFibration p hp Q.hom
   exact (simplicialGeometricWeakEquivalences_iff_isIso_toKanHomotopyCategory_map _).trans
     (isIso_toKanHomotopyCategory_map_iff_of_kan _)
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem geometric_sectionSpace_map_of_cofinal {S X : SSet.{u}} (p : X ⟶ S)
+    (hp : rightFibrations p) {P Q : Over S} (f : P ⟶ Q) (hf : IsCofinal f.left) :
+    simplicialGeometricWeakEquivalences ((sectionSpaceFunctor p).map f.op) := by
+  obtain ⟨M, i, t, hi, ht, hfac⟩ := (isCofinal_iff_exists_isRightAnodyne_trivialKanFibrations f.left).1 hf
+  let V := Over.mk (t ≫ Q.hom)
+  let i' : P ⟶ V := Over.homMk i (by
+    change i ≫ t ≫ Q.hom = P.hom
+    rw [← Category.assoc, hfac, f.w])
+  let t' : V ⟶ Q := Over.homMk t rfl
+  let G := sectionSpaceFunctor p
+  have hIt : i' ≫ t' = f := Over.OverMorphism.ext hfac
+  have ht' : (monomorphisms SSet.{u}).rlp t := by rwa [SSet.rlp_monomorphisms]
+  obtain ⟨s, _, hs, _, _, _⟩ := SSet.exists_coherentSection_of_rlp_monomorphisms ht'
+  let s' : Q ⟶ V := Over.homMk s (by
+    change s ≫ t ≫ Q.hom = Q.hom
+    rw [← Category.assoc, hs, Category.id_comp])
+  have hSt : s' ≫ t' = 𝟙 Q := Over.OverMorphism.ext hs
+  let : Mono i'.left := mono_of_isRightAnodyne hi
+  have hi' := geometric_sectionSpace_map_of_contravariant p hp i'
+    (contravariantHEquivalences_of_isRightAnodyne i' hi)
+  have hsA : IsRightAnodyne s := (isRightAnodyne_iff_rightAnodyneExtensions _).2
+    (rightAnodyneExtensions_of_section ht' s hs)
+  let : Mono s'.left := mono_of_isRightAnodyne hsA
+  have hs' := geometric_sectionSpace_map_of_contravariant p hp s'
+    (contravariantHEquivalences_of_isRightAnodyne s' hsA)
+  let W := simplicialGeometricWeakEquivalences.{u}
+  let : W.HasTwoOutOfThreeProperty := by
+    change simplicialGeometricWeakEquivalences.{u}.HasTwoOutOfThreeProperty
+    rw [simplicialGeometricWeakEquivalences_eq_inverseImage_isomorphisms]
+    infer_instance
+  have hT : W (G.map t'.op) := by
+    apply W.of_postcomp _ (G.map s'.op) hs'
+    rw [← G.map_comp, ← op_comp, hSt, op_id, G.map_id]
+    exact W.id_mem _
+  rw [← hIt, op_comp, G.map_comp]
+  exact W.comp_mem _ _ hT hi'
 
 set_option backward.isDefEq.respectTransparency false in
 private theorem geometric_sectionSpace_restriction_cone {S X A B : SSet.{u}}
