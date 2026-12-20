@@ -748,6 +748,7 @@ public import HigherToposTheory.Chapter5.ConsecutiveCocartesianLifts
 public import HigherToposTheory.Chapter5.AdjointColimitLemmas
 public import HigherToposTheory.Chapter5.AdjointColimitPreservation
 public import HigherToposTheory.Chapter4.RelativeColimitInvariance
+public import HigherToposTheory.Chapter4.RelativeColimitEdgeTransport
 public import HigherToposTheory.Chapter4.PushoutPasting
 public import HigherToposTheory.Chapter4.NatSpineCofinality
 public import HigherToposTheory.Chapter5.ArrowLimits
