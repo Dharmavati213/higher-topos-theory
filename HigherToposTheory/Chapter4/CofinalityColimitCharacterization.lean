@@ -9,6 +9,7 @@ import HigherToposTheory.Chapter4.QuillenTheoremA
 import HigherToposTheory.Chapter4.CofinalNerve
 import HigherToposTheory.Chapter4.CofinalCategoricalEquivalences
 import HigherToposTheory.Chapter4.SmoothMaps
+import all HigherToposTheory.Chapter4.PointedSpacesSmallPullback
 import HigherToposTheory.Chapter1.GeometricRealizationUniverse
 import all HigherToposTheory.Chapter3.CoherentPointedSpacesClassifier
 import all HigherToposTheory.Chapter2.CoherentStraighteningChangeOfBase
@@ -818,18 +819,10 @@ private theorem isCofinal_of_preservesSimplicialColimits_lift {J K : SSet.{u}} (
   exact (isCofinal_comp_iff_of_isCategoricalEquivalence v hr).1
     ((isCofinal_cofinalLift_iff.{u, u+1} (v ≫ r)).1 hr')
 
-private def shrinkLiftIso (K : SSet.{u+1}) [FunctorToTypes.Small.{u} K] :
-    largeLift.obj (FunctorToTypes.shrink.{u} K) ≅ K :=
-  NatIso.ofComponents (fun d ↦ (Equiv.ulift.trans (equivShrink.{u} (K.obj d)).symm).toIso) (by
-    intro d e f
-    ext x
-    change (equivShrink.{u} (K.obj e)).symm ((equivShrink.{u} (K.obj e)) (K.map f
-      ((equivShrink.{u} (K.obj d)).symm x.down))) = K.map f ((equivShrink.{u} (K.obj d)).symm x.down)
-    rw [Equiv.symm_apply_apply])
-
 private theorem shrinkLiftIso_map {J K : SSet.{u+1}} [FunctorToTypes.Small.{u} J] [FunctorToTypes.Small.{u} K]
-    (v : J ⟶ K) : largeLift.map (FunctorToTypes.shrinkMap.{u} v) ≫ (shrinkLiftIso K).hom =
-      (shrinkLiftIso J).hom ≫ v := by
+    (v : J ⟶ K) : largeLift.map (FunctorToTypes.shrinkMap.{u} v) ≫ (simplicialShrinkLiftIso K).hom =
+      (simplicialShrinkLiftIso J).hom ≫ v := by
+  unfold simplicialShrinkLiftIso
   ext d x
   change (equivShrink.{u} (K.obj d)).symm ((equivShrink.{u} (K.obj d)) (v.app d
       ((equivShrink.{u} (J.obj d)).symm x.down))) = v.app d ((equivShrink.{u} (J.obj d)).symm x.down)
@@ -840,8 +833,8 @@ set_option backward.isDefEq.respectTransparency false in
 public theorem isCofinal_of_preservesSimplicialColimits {J K : SSet.{u+1}}
     [FunctorToTypes.Small.{u} J] [FunctorToTypes.Small.{u} K] {v : J ⟶ K}
     (h : PreservesSimplicialColimits v) : IsCofinal v := by
-  let eJ := shrinkLiftIso J
-  let eK := shrinkLiftIso K
+  let eJ := simplicialShrinkLiftIso J
+  let eK := simplicialShrinkLiftIso K
   let w := FunctorToTypes.shrinkMap.{u} v
   have hmap : largeLift.map w ≫ eK.hom = eJ.hom ≫ v := shrinkLiftIso_map v
   have hmap' : largeLift.map w = eJ.hom ≫ v ≫ eK.inv := by
