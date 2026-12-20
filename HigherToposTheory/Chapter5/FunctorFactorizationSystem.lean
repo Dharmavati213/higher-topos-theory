@@ -1,6 +1,6 @@
 module
 
-public import HigherToposTheory.Chapter5.FullFactorizationSystem
+public import HigherToposTheory.Chapter5.FactorizationSystemUniverseLift
 import all HigherToposTheory.Chapter5.FullFactorizationSystem
 import HigherToposTheory.Chapter1.FullSubcategory
 import LeanFormalizations.Quasicategories.FunctionSpaceVertices
@@ -19,7 +19,7 @@ open CategoryTheory Limits MonoidalCategory MonoidalClosed CartesianMonoidalCate
 open Opposite SimplexCategory SSet LeanFormalizations.Quasicategories
 open scoped Simplicial
 
-universe u
+universe u v
 
 namespace HigherToposTheory
 
@@ -265,6 +265,45 @@ theorem IsFactorizationSystem.pointwise {C : SSet.{u}} [C.Quasicategory] {SL SR 
     (functorParameterExchange K I C).hom, pointwiseFactorizationLongEdge_exchange,
     trivialKanFibrations.cancel_left_of_respectsIso]
   exact hp
+
+/-- The pointwise edge class for independent universes. At each original vertex
+of the shape, the actual evaluation edge descends to the original target class. -/
+@[expose] def splitPointwiseEdgeClass (K : SSet.{v}) {C : SSet.{u}} (S : Edges C) :
+    Edges (FunSpace ((SSet.uliftFunctor.{u, v}).obj K) ((SSet.uliftFunctor.{v, u}).obj C)) :=
+  { f | ∀ a : K _⦋0⦌, (uliftStdMapEquiv.{u, v} ⦋1⦌ C).symm
+      (f ≫ evalVertex ((SSet.uliftFunctor.{u, v}).obj K) ((SSet.uliftFunctor.{v, u}).obj C)
+        (ULift.up a)) ∈ S }
+
+/-- The split-universe class is the pointwise class of the lifted system. -/
+theorem splitPointwiseEdgeClass_eq_pointwiseEdgeClass (K : SSet.{v}) {C : SSet.{u}} (S : Edges C) :
+    splitPointwiseEdgeClass K S =
+      pointwiseEdgeClass ((SSet.uliftFunctor.{u, v}).obj K) (uliftEdgeClass.{u, v} S) := by
+  ext f
+  constructor
+  · rintro h ⟨a⟩
+    let g := f ≫ evalVertex ((SSet.uliftFunctor.{u, v}).obj K)
+      ((SSet.uliftFunctor.{v, u}).obj C) (ULift.up a)
+    have hg := (uliftStdMapEquiv_mem_edgeClass_iff.{u, v} S
+      ((uliftStdMapEquiv.{u, v} ⦋1⦌ C).symm g)).2 (h a)
+    rwa [Equiv.apply_symm_apply] at hg
+  · intro h a
+    let g := f ≫ evalVertex ((SSet.uliftFunctor.{u, v}).obj K)
+      ((SSet.uliftFunctor.{v, u}).obj C) (ULift.up a)
+    apply (uliftStdMapEquiv_mem_edgeClass_iff.{u, v} S
+      ((uliftStdMapEquiv.{u, v} ⦋1⦌ C).symm g)).1
+    rw [Equiv.apply_symm_apply]
+    exact h (ULift.up a)
+
+/-- **HTT Corollary 5.2.8.18.** A factorization system on the original
+quasicategory induces pointwise factorization for any simplicial set in an
+independent universe. The functor quasicategory is formed in the common ambient
+universe, and membership tests the evaluations against the original classes. -/
+theorem IsFactorizationSystem.pointwise_in_ambient {C : SSet.{u}} [C.Quasicategory]
+    {SL SR : Edges C} (F : IsFactorizationSystem SL SR) (K : SSet.{v}) :
+    IsFactorizationSystem (splitPointwiseEdgeClass K SL) (splitPointwiseEdgeClass K SR) := by
+  let : ((SSet.uliftFunctor.{v, u}).obj C).Quasicategory := (quasicategory_ulift_iff C).2 inferInstance
+  rw [splitPointwiseEdgeClass_eq_pointwiseEdgeClass, splitPointwiseEdgeClass_eq_pointwiseEdgeClass]
+  exact (F.ulift.{u, v}).pointwise ((SSet.uliftFunctor.{u, v}).obj K)
 
 end
 

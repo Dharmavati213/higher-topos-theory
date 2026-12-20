@@ -8,6 +8,8 @@ open CategoryTheory MonoidalClosed CartesianMonoidalCategory SSet
 open LeanFormalizations.Quasicategories HigherToposTheory
 open scoped Simplicial
 
+universe u v
+
 namespace HigherToposTheory.Examples
 
 noncomputable section
@@ -62,6 +64,24 @@ example :
   · intro h
     exact not_equivalence_id_interval (varyingEdge_eval_one ▸ h (stdSimplex.obj₀Equiv.symm 1))
   · exact ((trivialFactorizationSystem I).pointwise I).exists_factorization varyingEdge
+
+/-- An edge in the split-universe functor quasicategory is the actual long edge
+of a triangle whose two short edges evaluate in the original classes. -/
+example {C : SSet.{u}} [C.Quasicategory] {SL SR : Set ((Δ[1] : SSet.{u}) ⟶ C)}
+    (F : IsFactorizationSystem SL SR) (K : SSet.{v})
+    (f : (Δ[1] : SSet.{max u v}) ⟶
+      (ihom ((SSet.uliftFunctor.{u, v}).obj K)).obj ((SSet.uliftFunctor.{v, u}).obj C)) :
+    ∃ σ : (Δ[2] : SSet.{max u v}) ⟶ _,
+      stdSimplex.δ (1 : Fin 3) ≫ σ = f ∧
+      (∀ a : K _⦋0⦌, (uliftStdMapEquiv.{u, v} ⦋1⦌ C).symm
+        ((stdSimplex.δ (2 : Fin 3) ≫ σ) ≫
+          PointwiseIsomorphisms.evaluation ((SSet.uliftFunctor.{u, v}).obj K)
+            ((SSet.uliftFunctor.{v, u}).obj C) (ULift.up a)) ∈ SL) ∧
+      (∀ a : K _⦋0⦌, (uliftStdMapEquiv.{u, v} ⦋1⦌ C).symm
+        ((stdSimplex.δ (0 : Fin 3) ≫ σ) ≫
+          PointwiseIsomorphisms.evaluation ((SSet.uliftFunctor.{u, v}).obj K)
+            ((SSet.uliftFunctor.{v, u}).obj C) (ULift.up a)) ∈ SR) :=
+  (F.pointwise_in_ambient K).exists_factorization f
 
 end
 
