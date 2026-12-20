@@ -1459,6 +1459,23 @@ theorem kanComplex_fatOvercategoryFiber {K C : SSet.{u}} [C.Quasicategory]
   LeanFormalizations.Quasicategories.kanComplex_pullback_of_rightFibrations _
     ((isRightFibration_iff_rightFibrations _).1 (isRightFibration_fatOvercategoryProjection p)) x
 
+/-- The opposite overcategory comparison reverses the actual join
+extension of a family of cones. -/
+theorem simplicialOvercategoryOpIso_homEquiv {K X T : SSet.{u}} (p : K ⟶ X)
+    (f : T ⟶ simplicialOvercategory p) :
+    (simplicialUndercategoryHomEquiv (SSet.opFunctor.map p) T.op
+      (SSet.opFunctor.map f ≫ (simplicialOvercategoryOpIso p).hom)).val =
+    (LeanFormalizations.Quasicategories.simplicialJoinOpIso T K).inv ≫
+      SSet.opFunctor.map (simplicialOvercategoryHomEquiv p T f).val := by
+  rw [simplicialUndercategoryHomEquiv_naturality]
+  dsimp only [simplicialOvercategoryOpIso]
+  rw [Equiv.apply_symm_apply, ← Category.assoc]
+  have h := bookSimplicialJoinOpIso_inv_naturality f (𝟙 K)
+  rw [SSet.opFunctor.map_id] at h
+  rw [h, Category.assoc, ← SSet.opFunctor.map_comp, ← simplicialOvercategoryHomEquiv_naturality,
+    Category.comp_id]
+  rfl
+
 private theorem simplicialOvercategoryOpIso_projection {K X : SSet.{u}} (p : K ⟶ X) :
     (simplicialOvercategoryOpIso p).hom ≫ simplicialUndercategoryProjection (SSet.opFunctor.map p) =
       SSet.opFunctor.map (simplicialOvercategoryProjection p) := by

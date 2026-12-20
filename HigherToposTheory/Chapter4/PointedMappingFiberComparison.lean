@@ -35,7 +35,7 @@ noncomputable section
 
 /-- The internal hom comparison of simplicial universe lift, induced by
 evaluation and the monoidal comparison across the two Hom universes. -/
-def simplicialULiftExpComparison (X Y : SSet.{u}) :
+@[expose] def simplicialULiftExpComparison (X Y : SSet.{u}) :
     (SSet.uliftFunctor.{v, u}).obj ((ihom X).obj Y) ⟶
       (ihom ((SSet.uliftFunctor.{v, u}).obj X)).obj ((SSet.uliftFunctor.{v, u}).obj Y) :=
   let F := SSet.uliftFunctor.{v, u}
@@ -120,12 +120,14 @@ def pointedFiberToCylinder (X : KanCat.{u}) :
     pointedSpaceFiber (spaces.ofKan X) ⟶ cylinderMappingFiber (spaces.ofKan onePointSpace) (spaces.ofKan X) :=
   (pointedFiberLeftMappingIso X).hom ≫ leftMappingSpaceToCylinderFiber _ _
 
-private def undercategoryToFixedSource {S : SSet.{u}} {p : (Δ[0] : SSet.{u}) ⟶ S}
+/-- The actual join undercategory of a point maps to arrows with that fixed source. -/
+@[expose] def undercategoryToFixedSource {S : SSet.{u}} {p : (Δ[0] : SSet.{u}) ⟶ S}
     {a : S _⦋0⦌} (h : p = SSet.const a) : simplicialUndercategory p ⟶ fixedSourceArrows a := by
   subst p
   exact (simplicialUndercategoryIsoShared _).hom ≫ pointUndercategoryToFixedSourceArrows a
 
-private theorem undercategoryToFixedSource_projection {S : SSet.{u}} {p : (Δ[0] : SSet.{u}) ⟶ S}
+/-- The comparison to fixed-source arrows commutes with the projections. -/
+theorem undercategoryToFixedSource_projection {S : SSet.{u}} {p : (Δ[0] : SSet.{u}) ⟶ S}
     {a : S _⦋0⦌} (h : p = SSet.const a) :
     undercategoryToFixedSource h ≫ fixedSourceArrowsTarget a = simplicialUndercategoryProjection p := by
   subst p
@@ -133,7 +135,7 @@ private theorem undercategoryToFixedSource_projection {S : SSet.{u}} {p : (Δ[0]
     simplicialUndercategoryIsoShared_projection]
 
 /-- Pointed spaces give cylinders starting at the one-point space. -/
-def pointedSpacesToFixedSourceArrows :
+@[expose] def pointedSpacesToFixedSourceArrows :
     simplicialUndercategory onePointSpaceVertex.{u} ⟶ fixedSourceArrows (spaces.ofKan onePointSpace) :=
   undercategoryToFixedSource (spaces.yonedaEquiv_symm_ofKan onePointSpace).symm
 
@@ -195,7 +197,8 @@ theorem pointedFiberToCylinder_inverse (X : KanCat.{u}) :
   rw [pointedFiberToCylinder, Functor.map_comp]
   infer_instance
 
-private theorem liftedSpaceCylinder_inverse (X : KanCat.{u}) :
+/-- The lifted Kan complex is homotopy equivalent to the actual cylinder fibre. -/
+theorem liftedSpaceToCylinder_inverse (X : KanCat.{u}) :
     HasSimplicialHomotopyInverse (liftedSpaceToCylinder X) := by
   let : X.obj.KanComplex := X.property
   let := KanCat.kanComplex_sHom onePointSpace X
@@ -226,7 +229,7 @@ theorem liftedSpaceToPointedFiber_inverse (X : KanCat.{u}) :
   have hg : HasSimplicialHomotopyInverse h.choose :=
     ⟨pointedFiberToCylinder X, h.choose_spec.2, h.choose_spec.1⟩
   have := (isIso_toKanHomotopyCategory_map_iff_of_kan _).2 hg
-  have := (isIso_toKanHomotopyCategory_map_iff_of_kan _).2 (liftedSpaceCylinder_inverse X)
+  have := (isIso_toKanHomotopyCategory_map_iff_of_kan _).2 (liftedSpaceToCylinder_inverse X)
   apply (isIso_toKanHomotopyCategory_map_iff_of_kan _).1
   change IsIso (toKanHomotopyCategory.map (liftedSpaceToCylinder X ≫ h.choose))
   rw [Functor.map_comp]

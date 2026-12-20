@@ -3,6 +3,8 @@ module
 public import HigherToposTheory.Chapter2.CartesianFiberSequences
 public import HigherToposTheory.Chapter2.LocallyCartesianCriterion
 public import HigherToposTheory.Chapter4.NecklaceNormalForm
+public import LeanFormalizations.Quasicategories.KanReplacement
+public import LeanFormalizations.Quasicategories.RightMappingSpacePostcomposition
 import all HigherToposTheory.Chapter2.HomotopyCartesianSquares
 import HigherToposTheory.Chapter2.RightMappingGeometricCounit
 import HigherToposTheory.Chapter1.CoherentPosetHom
@@ -15,6 +17,8 @@ import HigherToposTheory.Chapter4.FatJoinGeneral
 import LeanFormalizations.Quasicategories.CategoricalPushoutSpanEquivalences
 import LeanFormalizations.Quasicategories.FilteredCategoricalEquivalence
 import LeanFormalizations.Quasicategories.EdgeSectionEvaluation
+import LeanFormalizations.Quasicategories.KanCategoricalEquivalences
+import all LeanFormalizations.Quasicategories.RightMappingSpacePostcomposition
 
 /-!
 # Mapping spaces of a Cartesian edge in a correspondence
@@ -551,17 +555,19 @@ private theorem cylinderAtVertex_app {A : SSet.{u}} (a : A _⦋0⦌) (i : Fin 2)
   exact Prod.ext (const_vertex_app _ _) rfl
 
 set_option backward.isDefEq.respectTransparency false in
-private theorem cylinder_hNaturality {A M : SSet.{u}} (W : A ⊗ I ⟶ M) (a b : A _⦋0⦌)
-    (x y z : M _⦋0⦌) (e : I ⟶ M)
-    (ha : cylinderAtVertex a ≫ W = SSet.const x) (hb : cylinderAtVertex b ≫ W = e)
+private theorem cylinder_hNaturality_aux {A M : SSet.{u}} (W : A ⊗ I ⟶ M) (a b : A _⦋0⦌)
+    (x x' y z : M _⦋0⦌) (d e : I ⟶ M)
+    (ha : cylinderAtVertex a ≫ W = d) (hb : cylinderAtVertex b ≫ W = e)
     (hx0 : W.app (op ⦋0⦌) (a, intervalVertex 0) = x)
-    (hx1 : W.app (op ⦋0⦌) (a, intervalVertex 1) = x)
+    (hx1 : W.app (op ⦋0⦌) (a, intervalVertex 1) = x')
     (hy0 : W.app (op ⦋0⦌) (b, intervalVertex 0) = y)
     (hz1 : W.app (op ⦋0⦌) (b, intervalVertex 1) = z)
+    (hx : d.app (op ⦋0⦌) (intervalVertex 0) = x)
+    (hx' : d.app (op ⦋0⦌) (intervalVertex 1) = x')
     (hy : e.app (op ⦋0⦌) (intervalVertex 0) = y)
     (hz : e.app (op ⦋0⦌) (intervalVertex 1) = z) :
     hMap (includeIntervalEnd A 0 ≫ W) hx0 hy0 ≫ postWhisker (a := x) (hEdgePoint e hy hz) =
-      hMap (includeIntervalEnd A 1 ≫ W) hx1 hz1 := by
+      hMap (includeIntervalEnd A 1 ≫ W) hx1 hz1 ≫ preWhisker (b := z) (hEdgePoint d hx hx') := by
   let u := hEdgePoint (cylinderAtVertex a) (cylinderAtVertex_app a 0) (cylinderAtVertex_app a 1)
   let v := hEdgePoint (cylinderAtVertex b) (cylinderAtVertex_app b 0) (cylinderAtVertex_app b 1)
   let s₀ := hMap (includeIntervalEnd A 0) (a := a) (b := b) (x := (a, intervalVertex 0))
@@ -598,13 +604,26 @@ private theorem cylinder_hNaturality {A M : SSet.{u}} (W : A ⊗ I ⟶ M) (a b :
   rw [Category.assoc, hMap_post W hx0 hy0 hz1, Category.assoc, hMap_pre W hx0 hx1 hz1] at h
   dsimp only [u, v, s₀, s₁] at h
   rw [hEdgePoint_comp _ _ _ ha (cylinderAtVertex_app a 0) (cylinderAtVertex_app a 1)
-      hx0 hx1 (const_vertex_app x _) (const_vertex_app x _), hEdgePoint_const,
-    hEdgePoint_comp _ _ _ hb (cylinderAtVertex_app b 0) (cylinderAtVertex_app b 1) hy0 hz1 hy hz, preWhisker_eId,
-    Category.comp_id, ← Category.assoc,
-    hMap_comp _ _ _ rfl rfl rfl hx0 hy0 hx0 hy0,
+      hx0 hx1 hx hx',
+    hEdgePoint_comp _ _ _ hb (cylinderAtVertex_app b 0) (cylinderAtVertex_app b 1) hy0 hz1 hy hz,
+    ← Category.assoc, hMap_comp _ _ _ rfl rfl rfl hx0 hy0 hx0 hy0, ← Category.assoc,
     hMap_comp _ _ _ rfl rfl rfl hx1 hz1 hx1 hz1] at h
   exact h
 
+private theorem cylinder_hNaturality {A M : SSet.{u}} (W : A ⊗ I ⟶ M) (a b : A _⦋0⦌)
+    (x y z : M _⦋0⦌) (e : I ⟶ M)
+    (ha : cylinderAtVertex a ≫ W = SSet.const x) (hb : cylinderAtVertex b ≫ W = e)
+    (hx0 : W.app (op ⦋0⦌) (a, intervalVertex 0) = x)
+    (hx1 : W.app (op ⦋0⦌) (a, intervalVertex 1) = x)
+    (hy0 : W.app (op ⦋0⦌) (b, intervalVertex 0) = y)
+    (hz1 : W.app (op ⦋0⦌) (b, intervalVertex 1) = z)
+    (hy : e.app (op ⦋0⦌) (intervalVertex 0) = y)
+    (hz : e.app (op ⦋0⦌) (intervalVertex 1) = z) :
+    hMap (includeIntervalEnd A 0 ≫ W) hx0 hy0 ≫ postWhisker (a := x) (hEdgePoint e hy hz) =
+      hMap (includeIntervalEnd A 1 ≫ W) hx1 hz1 := by
+  have h := cylinder_hNaturality_aux W a b x x y z (SSet.const x) e ha hb hx0 hx1 hy0 hz1
+    (const_vertex_app x _) (const_vertex_app x _) hy hz
+  simpa only [hEdgePoint_const, preWhisker_eId, Category.comp_id] using h
 
 /-! ### Comparison of a parameterized join probe with H-composition -/
 
@@ -823,10 +842,12 @@ private theorem hasSimplicialHomotopyInverse_cartesianEdgeFiberSquareTop_iff
     (cartesianEdgeFiberPullbackComparison p f x ≫
       pullback.fst (cartesianEdgeFiberSquareRight p f x) (cartesianEdgeFiberSquareBottom p f x)))
 
-private theorem isPCartesianEdge_iff_intervalTop [InnerFibration p]
+/-- The interval Cartesian criterion can test the actual fixed-source edge
+restriction at the vertices over zero. -/
+theorem isPCartesianEdge_iff_intervalTop [InnerFibration p]
     (hf : f ≫ p = 𝟙 Δ[1]) :
     IsPCartesianEdge p f ↔
-      ∀ x : (Δ[0] : SSet.{u}) ⟶ M, x ≫ p = intervalZero →
+      ∀ x : (Δ[0] : SSet.{u}) ⟶ M, x ≫ p = stdSimplex.δ (1 : Fin 2) →
         HasSimplicialHomotopyInverse (cartesianEdgeFiberSquareTop f x) := by
   rw [isPCartesianEdge_iff_hasSimplicialHomotopyInverse_cartesianEdgeFiberComparison]
   have isIsoBottom (x : (Δ[0] : SSet.{u}) ⟶ M) (hx : x ≫ p = intervalZero) :
@@ -883,7 +904,9 @@ private theorem correspondenceSourceInclusion_vertex (u : (correspondenceSourceF
   rw [stdSimplex.isTerminalObj₀.hom_ext (SSet.const u ≫ pullback.snd p intervalZero) (𝟙 P),
     Category.id_comp]
 
-private theorem isIso_rightMappingSpaceMap_correspondenceSourceInclusion
+/-- Inclusion of the literal initial fiber induces an isomorphism of the
+actual right mapping simplicial sets. -/
+theorem isIso_rightMappingSpaceMap_correspondenceSourceInclusion
     (u v : (correspondenceSourceFiber p) _⦋0⦌) :
     IsIso (rightMappingSpaceMap (correspondenceSourceInclusion p) u v) := by
   let j := correspondenceSourceInclusion p
@@ -1041,6 +1064,268 @@ private theorem edgeEndpointRestriction_composition (x : M _⦋0⦌) :
     rw [evaluationProbe, Equiv.apply_symm_apply, rightMappingSpaceHomEquiv_val,
       edgeEndpointRestriction, simplicialOvercategoryFiberHomEquiv_restrict_self]
   rw [hEq 0, hEq 1, evaluationProbe_composition]
+
+open LeanFormalizations.Quasicategories (toKanHomotopyCategory isIso_toKanHomotopyCategory_map_iff_of_kan
+  rightMappingSpaceOverEdgeToSource
+  rightMappingSpaceOverEdgeToTarget rightMappingSpaceOverEdgeSection
+  rightMappingSpaceOverEdgeSection_comp rightMappingSpacePostcompose coneFiberRestrictTo
+  coneFiberRestrictTo_fst coneFiberRestrictTo_snd leftJoinExtensionsRestrictTo)
+
+private theorem overcategoryFiberRestrict_comp_isoShared {K X : SSet.{u}}
+    {r : K ⟶ X} {s : P ⟶ X} (k : P ⟶ K) (hk : k ≫ r = s) (x : X _⦋0⦌) :
+    simplicialOvercategoryFiberRestrict k hk (SSet.const x) ≫
+        (simplicialOvercategoryPullbackIsoShared s (SSet.const x)).hom =
+      (simplicialOvercategoryPullbackIsoShared r (SSet.const x)).hom ≫
+        coneFiberRestrictTo k hk x := by
+  subst s
+  apply pullback.hom_ext
+  · simp only [Category.assoc, simplicialOvercategoryPullbackIsoShared_hom_fst,
+      simplicialOvercategoryFiberRestrict_fst_assoc, coneFiberRestrictTo_fst]
+    rw [← Category.assoc _ _ (leftJoinExtensionsRestrictTo k rfl),
+      simplicialOvercategoryPullbackIsoShared_hom_fst,
+      Category.assoc, simplicialOvercategoryRestrict_isoShared]
+    simp only [leftJoinExtensionsRestrictTo, eqToHom_refl, Category.comp_id]
+  · simp only [Category.assoc, simplicialOvercategoryPullbackIsoShared_hom_snd,
+      simplicialOvercategoryFiberRestrict_snd, coneFiberRestrictTo_snd]
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem rightMappingSpaceIso_eq_fiberIso (x y : M _⦋0⦌) :
+    (rightMappingSpaceIso x y).hom =
+      (simplicialOvercategoryPullbackIsoShared (SSet.const y : P ⟶ M) (SSet.const x)).hom := by
+  apply (LeanFormalizations.Quasicategories.rightMappingSpaceHomEquiv _ x y).injective
+  apply Subtype.ext
+  calc
+    _ = (rightMappingSpaceHomEquiv _ x y (𝟙 _)).val := by
+      simpa only [Category.id_comp] using rightMappingSpaceIso_probe x y (𝟙 _)
+    _ = _ := by
+      let T := rightMappingSpace x y
+      let q : P ⟶ M := SSet.const y
+      let b : P ⟶ M := SSet.const x
+      change (simplicialOvercategoryHomEquiv q T (𝟙 _ ≫ pullback.fst _ _)).val =
+        (((LeanFormalizations.Quasicategories.simplicialJoinUnderRightAdjunction P).homEquiv T
+          (Under.mk q)).symm ((simplicialOvercategoryPullbackIsoShared q b).hom ≫
+            pullback.fst _ _)).right
+      rw [simplicialOvercategoryPullbackIsoShared_hom_fst,
+        simplicialOvercategoryIsoShared_homEquiv, Category.id_comp]
+
+private theorem edgeEndpointRestrictions_compose {y z : M _⦋0⦌} (x : M _⦋0⦌)
+    (hy : f.app (op ⦋0⦌) (intervalVertex 0) = y)
+    (hz : f.app (op ⦋0⦌) (intervalVertex 1) = z)
+    (h₀ : stdSimplex.δ (1 : Fin 2) ≫ f = SSet.const y)
+    (h₁ : stdSimplex.δ (0 : Fin 2) ≫ f = SSet.const z) :
+    (L).map (rightMappingRealization.map
+      (simplicialOvercategoryFiberRestrict (stdSimplex.δ (1 : Fin 2)) h₀ (SSet.const x)) ≫
+        rightMappingComparison x y) ≫ postWhisker (a := x) (hEdgePoint f hy hz) =
+    (L).map (rightMappingRealization.map
+      (simplicialOvercategoryFiberRestrict (stdSimplex.δ (0 : Fin 2)) h₁ (SSet.const x)) ≫
+        rightMappingComparison x z) := by
+  subst y z
+  simpa only [edgeEndpointRestriction, stdSimplex.δ_one_eq_const, stdSimplex.δ_zero_eq_const]
+    using edgeEndpointRestriction_composition f x
+
+private theorem edgeMap_source {y z : M _⦋0⦌} (e : Edge y z) :
+    (SSet.yonedaEquiv.symm e.edge).app (op ⦋0⦌) (intervalVertex 0) = y := by
+  have hy := congrArg SSet.yonedaEquiv e.δ_one_yonedaEquiv_symm
+  simpa only [stdSimplex.δ_one_eq_const, SSet.yonedaEquiv_comp, SSet.yonedaEquiv_const,
+    Equiv.apply_symm_apply] using hy
+
+private theorem edgeMap_target {y z : M _⦋0⦌} (e : Edge y z) :
+    (SSet.yonedaEquiv.symm e.edge).app (op ⦋0⦌) (intervalVertex 1) = z := by
+  have hz := congrArg SSet.yonedaEquiv e.δ_zero_yonedaEquiv_symm
+  simpa only [stdSimplex.δ_zero_eq_const, SSet.yonedaEquiv_comp, SSet.yonedaEquiv_const,
+    Equiv.apply_symm_apply] using hz
+
+/-- The image of the actual edge as a point of the enriched homotopy mapping object. -/
+def homotopyEnrichmentEdge {y z : M _⦋0⦌} (e : Edge y z) :
+    𝟙_ H ⟶ (vtx M y ⟶[H] vtx M z) :=
+  hEdgePoint (SSet.yonedaEquiv.symm e.edge) (edgeMap_source e) (edgeMap_target e)
+
+set_option backward.isDefEq.respectTransparency false in
+/-- Enriched naturality for the two actual vertex components of a simplicial cylinder. -/
+theorem homotopyEnrichment_cylinder_naturality {A : SSet.{u}}
+    (W : A ⊗ (Δ[1] : SSet.{u}) ⟶ M) (g₀ g₁ : A ⟶ M) (a b : A _⦋0⦌)
+    (h₀ : lift (𝟙 A) (SSet.const (stdSimplex.obj₀Equiv.symm (0 : Fin 2))) ≫ W = g₀)
+    (h₁ : lift (𝟙 A) (SSet.const (stdSimplex.obj₀Equiv.symm (1 : Fin 2))) ≫ W = g₁)
+    (ea : Edge (g₀.app (op ⦋0⦌) a) (g₁.app (op ⦋0⦌) a))
+    (eb : Edge (g₀.app (op ⦋0⦌) b) (g₁.app (op ⦋0⦌) b))
+    (ha : lift (SSet.const a) (𝟙 (Δ[1] : SSet.{u})) ≫ W = SSet.yonedaEquiv.symm ea.edge)
+    (hb : lift (SSet.const b) (𝟙 (Δ[1] : SSet.{u})) ≫ W = SSet.yonedaEquiv.symm eb.edge) :
+    (L).map (realizedHomMap coherentRealization coherentRealizationObjectsIso g₀
+      (x := a) (y := b) rfl rfl) ≫
+        eHomWhiskerLeft H (ForgetEnrichment.of H (C := hC M) (vtx M (g₀.app (op ⦋0⦌) a)))
+          (ForgetEnrichment.homOf H (C := hC M) (homotopyEnrichmentEdge eb)) =
+      (L).map (realizedHomMap coherentRealization coherentRealizationObjectsIso g₁
+        (x := a) (y := b) rfl rfl) ≫
+        eHomWhiskerRight H (ForgetEnrichment.homOf H (C := hC M) (homotopyEnrichmentEdge ea))
+          (ForgetEnrichment.of H (C := hC M) (vtx M (g₁.app (op ⦋0⦌) b))) := by
+  subst g₀ g₁
+  exact cylinder_hNaturality_aux W a b _ _ _ _ (SSet.yonedaEquiv.symm ea.edge)
+    (SSet.yonedaEquiv.symm eb.edge) ha hb rfl rfl rfl rfl
+    (edgeMap_source ea) (edgeMap_target ea) (edgeMap_source eb) (edgeMap_target eb)
+
+/-- The localized comparison from the shared right mapping space to the
+actual mapping object of the Book's enriched homotopy category. -/
+def rightMappingSpaceHomotopyComparison (x y : M _⦋0⦌) :
+    (L).obj (rightMappingRealization.obj (LeanFormalizations.Quasicategories.rightMappingSpace x y)) ⟶
+      (vtx M x ⟶[H] vtx M y) :=
+  (L).map (rightMappingRealization.map (rightMappingSpaceIso x y).inv ≫ rightMappingComparison x y)
+
+/-- On a quasicategory, the localized comparison is an isomorphism. -/
+theorem isIso_rightMappingSpaceHomotopyComparison [M.Quasicategory] (x y : M _⦋0⦌) :
+    IsIso (rightMappingSpaceHomotopyComparison x y) := by
+  rw [rightMappingSpaceHomotopyComparison, Functor.map_comp]
+  have := isIso_hRightMappingComparison x y
+  infer_instance
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The shared comparison commutes with the actual right mapping map of an ambient functor. -/
+theorem rightMappingSpaceHomotopyComparison_naturality {X Y : SSet.{u}} (g : X ⟶ Y)
+    (x y : X _⦋0⦌) :
+    (L).map (rightMappingRealization.map (LeanFormalizations.Quasicategories.rightMappingSpaceMap g x y)) ≫
+        rightMappingSpaceHomotopyComparison (g.app (op ⦋0⦌) x) (g.app (op ⦋0⦌) y) =
+      rightMappingSpaceHomotopyComparison x y ≫
+        (L).map (realizedHomMap coherentRealization coherentRealizationObjectsIso g
+          (x := x) (y := y) rfl rfl) := by
+  let i := rightMappingSpaceIso x y
+  let j := rightMappingSpaceIso (g.app (op ⦋0⦌) x) (g.app (op ⦋0⦌) y)
+  have h : LeanFormalizations.Quasicategories.rightMappingSpaceMap g x y ≫ j.inv =
+      i.inv ≫ rightMappingSpaceMap g x y := by
+    apply (cancel_mono j.hom).1
+    rw [Category.assoc, Iso.inv_hom_id, Category.comp_id, Category.assoc,
+      rightMappingSpaceIso_naturality g x y]
+    exact (i.inv_hom_id_assoc _).symm
+  have comm : rightMappingRealization.map (LeanFormalizations.Quasicategories.rightMappingSpaceMap g x y) ≫
+        rightMappingRealization.map j.inv ≫
+          rightMappingComparison (g.app (op ⦋0⦌) x) (g.app (op ⦋0⦌) y) =
+      rightMappingRealization.map i.inv ≫ rightMappingComparison x y ≫
+        realizedHomMap coherentRealization coherentRealizationObjectsIso g (x := x) (y := y) rfl rfl := by
+    rw [← Functor.map_comp_assoc, h, Functor.map_comp, Category.assoc, rightMappingComparison_naturality]
+  simpa only [rightMappingSpaceHomotopyComparison, Functor.map_comp, Category.assoc] using congrArg (L).map comm
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The shared right mapping-space comparison commutes with postcomposition by the original edge. -/
+theorem rightMappingSpaceHomotopyComparison_postcompose [M.Quasicategory]
+    (x : M _⦋0⦌) {y z : M _⦋0⦌} (e : Edge y z) :
+    (L).map (rightMappingRealization.map (rightMappingSpacePostcompose x e)) ≫
+      rightMappingSpaceHomotopyComparison x z =
+    rightMappingSpaceHomotopyComparison x y ≫
+      eHomWhiskerLeft H (ForgetEnrichment.of H (C := hC M) (vtx M x))
+        (ForgetEnrichment.homOf H (C := hC M) (X := vtx M y) (Y := vtx M z)
+          (homotopyEnrichmentEdge e)) := by
+  let f := SSet.yonedaEquiv.symm e.edge
+  let h₀ : stdSimplex.δ (1 : Fin 2) ≫ f = SSet.const y :=
+    e.δ_one_yonedaEquiv_symm.trans (SSet.yonedaEquiv_symm_zero y)
+  let h₁ : stdSimplex.δ (0 : Fin 2) ≫ f = SSet.const z :=
+    e.δ_zero_yonedaEquiv_symm.trans (SSet.yonedaEquiv_symm_zero z)
+  let r₀ := simplicialOvercategoryFiberRestrict (stdSimplex.δ (1 : Fin 2)) h₀ (SSet.const x)
+  let r₁ := simplicialOvercategoryFiberRestrict (stdSimplex.δ (0 : Fin 2)) h₁ (SSet.const x)
+  let a := simplicialOvercategoryPullbackIsoShared f (SSet.const x : P ⟶ M)
+  let s := rightMappingSpaceOverEdgeSection x e
+  have sourceRestrict : rightMappingSpaceOverEdgeToSource x e =
+      coneFiberRestrictTo (stdSimplex.δ (1 : Fin 2)) h₀ x := by
+    unfold rightMappingSpaceOverEdgeToSource LeanFormalizations.Quasicategories.restrictOverVertex
+    apply pullback.hom_ext
+    · rw [coneFiberRestrictTo_fst (stdSimplex.δ (1 : Fin 2)) h₀ x]
+      exact pullback.lift_fst _ _ _
+    · rw [coneFiberRestrictTo_snd (stdSimplex.δ (1 : Fin 2)) h₀ x]
+      exact pullback.lift_snd _ _ _
+  have c₀ : r₀ ≫ (rightMappingSpaceIso x y).hom = a.hom ≫ rightMappingSpaceOverEdgeToSource x e := by
+    rw [rightMappingSpaceIso_eq_fiberIso, sourceRestrict]
+    exact overcategoryFiberRestrict_comp_isoShared _ h₀ x
+  have c₁ : r₁ ≫ (rightMappingSpaceIso x z).hom = a.hom ≫ rightMappingSpaceOverEdgeToTarget x e := by
+    rw [rightMappingSpaceIso_eq_fiberIso,
+      LeanFormalizations.Quasicategories.rightMappingSpaceOverEdgeToTarget_eq_coneFiberRestrictTo]
+    exact overcategoryFiberRestrict_comp_isoShared _ h₁ x
+  have s₀ : (s ≫ a.inv) ≫ r₀ = (rightMappingSpaceIso x y).inv := by
+    apply (cancel_mono (rightMappingSpaceIso x y).hom).1
+    rw [Category.assoc, c₀, Category.assoc, Iso.inv_hom_id_assoc, Iso.inv_hom_id]
+    exact rightMappingSpaceOverEdgeSection_comp x e
+  have s₁ : (s ≫ a.inv) ≫ r₁ = rightMappingSpacePostcompose x e ≫ (rightMappingSpaceIso x z).inv := by
+    apply (cancel_mono (rightMappingSpaceIso x z).hom).1
+    rw [Category.assoc, c₁, Category.assoc, Iso.inv_hom_id_assoc, Category.assoc, Iso.inv_hom_id,
+      Category.comp_id]
+    rfl
+  have h := edgeEndpointRestrictions_compose f x (edgeMap_source e) (edgeMap_target e) h₀ h₁
+  change (L).map (rightMappingRealization.map r₀ ≫ rightMappingComparison x y) ≫
+      postWhisker (a := x) (homotopyEnrichmentEdge e) =
+    (L).map (rightMappingRealization.map r₁ ≫ rightMappingComparison x z) at h
+  calc
+    _ = (L).map (rightMappingRealization.map ((s ≫ a.inv) ≫ r₁) ≫
+          rightMappingComparison x z) := by
+      rw [s₁]
+      simp only [rightMappingSpaceHomotopyComparison, Functor.map_comp, Category.assoc]
+    _ = (L).map (rightMappingRealization.map ((s ≫ a.inv) ≫ r₀) ≫
+          rightMappingComparison x y) ≫ postWhisker (a := x) (homotopyEnrichmentEdge e) := by
+      simpa only [Functor.map_comp, Category.assoc] using
+        (congrArg ((L).map (rightMappingRealization.map (s ≫ a.inv)) ≫ ·) h).symm
+    _ = _ := by rw [s₀, rightMappingSpaceHomotopyComparison, postWhisker]
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem rightMappingSpacePostcompose_iff_cartesianEdgeFiberSquareTop
+    [M.Quasicategory] (x : M _⦋0⦌) {y z : M _⦋0⦌} (e : Edge y z) :
+    HasSimplicialHomotopyInverse
+        (cartesianEdgeFiberSquareTop (SSet.yonedaEquiv.symm e.edge) (SSet.const x)) ↔
+      IsIso (toKanHomotopyCategory.map (rightMappingSpacePostcompose x e)) := by
+  let f := SSet.yonedaEquiv.symm e.edge
+  let hz : stdSimplex.δ (0 : Fin 2) ≫ f = SSet.const z :=
+    e.δ_zero_yonedaEquiv_symm.trans (SSet.yonedaEquiv_symm_zero z)
+  let a := simplicialOvercategoryPullbackIsoShared f (SSet.const x : P ⟶ M)
+  let b := (simplicialOvercategoryFiberCongr hz rfl) ≪≫
+    simplicialOvercategoryPullbackIsoShared (SSet.const z : P ⟶ M) (SSet.const x : P ⟶ M)
+  have hc : cartesianEdgeFiberSquareTop f (SSet.const x) ≫ (simplicialOvercategoryFiberCongr hz rfl).hom =
+      simplicialOvercategoryFiberRestrict (stdSimplex.δ (0 : Fin 2)) hz (SSet.const x) := by
+    apply simplicialOvercategoryFiber_hom_ext
+    rw [simplicialOvercategoryFiberHomEquiv_congr_hom, cartesianEdgeFiberSquareTop,
+      simplicialOvercategoryFiberHomEquiv_restrict_self, simplicialOvercategoryFiberHomEquiv_restrict_self]
+  have hcomm : cartesianEdgeFiberSquareTop f (SSet.const x) ≫ b.hom =
+      a.hom ≫ rightMappingSpaceOverEdgeToTarget x e := by
+    rw [LeanFormalizations.Quasicategories.rightMappingSpaceOverEdgeToTarget_eq_coneFiberRestrictTo,
+      Iso.trans_hom, ← Category.assoc, hc]
+    exact overcategoryFiberRestrict_comp_isoShared _ hz x
+  have := kanComplex_simplicialOvercategoryFiber f (SSet.const (X := P) x)
+  have := kanComplex_simplicialOvercategoryFiber (stdSimplex.δ (0 : Fin 2) ≫ f) (SSet.const (X := P) x)
+  have hA : IsIso (toKanHomotopyCategory.map a.hom) := inferInstance
+  have hB : IsIso (toKanHomotopyCategory.map b.hom) := inferInstance
+  have hS : IsIso (toKanHomotopyCategory.map (rightMappingSpaceOverEdgeToSource x e)) := by
+    apply LeanFormalizations.Quasicategories.isIso_toKanHomotopyCategory_map_of_categoricalEquivalences
+    apply SSet.categoricalEquivalence_of_rlp_monomorphisms
+    exact LeanFormalizations.Quasicategories.rlp_rightMappingSpaceOverEdgeToSource x e
+  have hsec : IsIso (toKanHomotopyCategory.map (rightMappingSpaceOverEdgeSection x e)) := by
+    rw [← isIso_comp_right_iff _ (toKanHomotopyCategory.map (rightMappingSpaceOverEdgeToSource x e)),
+      ← Functor.map_comp, rightMappingSpaceOverEdgeSection_comp, toKanHomotopyCategory.map_id]
+    infer_instance
+  change HasSimplicialHomotopyInverse (cartesianEdgeFiberSquareTop f (SSet.const x)) ↔ _
+  rw [← isIso_toKanHomotopyCategory_map_iff_of_kan,
+    ← isIso_comp_right_iff _ (toKanHomotopyCategory.map b.hom),
+    ← Functor.map_comp, hcomm, Functor.map_comp, isIso_comp_left_iff,
+    rightMappingSpacePostcompose, Functor.map_comp, isIso_comp_left_iff]
+
+/-- The Cartesian test using the actual shared right mapping spaces of the total space
+at vertices over zero. -/
+theorem isPCartesianEdge_iff_isIso_rightMappingSpacePostcompose (p : M ⟶ Δ[1])
+    [InnerFibration p] {y z : M _⦋0⦌} (e : Edge y z)
+    (he : SSet.yonedaEquiv.symm e.edge ≫ p = 𝟙 _) :
+    letI : M.Quasicategory := quasicategory_of_innerFibration p
+    IsPCartesianEdge p (SSet.yonedaEquiv.symm e.edge) ↔
+      ∀ x : M _⦋0⦌, p.app (op ⦋0⦌) x = stdSimplex.obj₀Equiv.symm 0 →
+        IsIso (toKanHomotopyCategory.map (rightMappingSpacePostcompose x e)) := by
+  let : M.Quasicategory := quasicategory_of_innerFibration p
+  have hzero (x : M _⦋0⦌) :
+      (SSet.const x : P ⟶ M) ≫ p = stdSimplex.δ (1 : Fin 2) ↔
+      p.app (op ⦋0⦌) x = stdSimplex.obj₀Equiv.symm 0 := by
+    rw [SSet.const_comp, stdSimplex.δ_one_eq_const]
+    exact ⟨fun h ↦ by simpa only [SSet.yonedaEquiv_const] using congrArg SSet.yonedaEquiv h,
+      congrArg SSet.const⟩
+  rw [isPCartesianEdge_iff_intervalTop _ _ he]
+  constructor
+  · intro h x hx
+    exact (rightMappingSpacePostcompose_iff_cartesianEdgeFiberSquareTop x e).1
+      (h (SSet.const x) ((hzero x).2 hx))
+  · intro h x hx
+    obtain ⟨v, rfl⟩ := (SSet.yonedaEquiv (X := M) (n := ⦋0⦌)).symm.surjective x
+    rw [SSet.yonedaEquiv_symm_zero] at hx ⊢
+    exact (rightMappingSpacePostcompose_iff_cartesianEdgeFiberSquareTop v e).2
+      (h v ((hzero v).1 hx))
 
 private theorem isIso_postWhisker_iff_intervalTop [M.Quasicategory] (x : M _⦋0⦌) :
     IsIso (postWhisker (a := x) (hEdgePoint f rfl rfl)) ↔

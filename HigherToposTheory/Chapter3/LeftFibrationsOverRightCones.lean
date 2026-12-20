@@ -322,6 +322,44 @@ theorem rightConeApexBaseIso_hom_comp {K E : SSet.{u}} (p : E ⟶ simplicialRigh
       toKanHomotopyCategory.map (pullback.fst p (simplicialRightConePoint.app K)) := by
   simp [rightConeApexBaseIso]
 
+/-- The apex-to-base comparison is natural for maps of left fibrations
+covering a map of the indexing simplicial sets and its induced map of right
+cones. Both vertical maps in the comparison are the actual pullback maps. -/
+theorem rightConeApexBaseIso_naturality {K K' E E' : SSet.{u}}
+    (p : E ⟶ simplicialRightCone K) (p' : E' ⟶ simplicialRightCone K')
+    (hp : leftFibrations p) (hp' : leftFibrations p')
+    (h : simplicialGeometricWeakEquivalences (pullback.fst p (simplicialRightConeDiagram.app K)))
+    (h' : simplicialGeometricWeakEquivalences (pullback.fst p' (simplicialRightConeDiagram.app K')))
+    (k : K ⟶ K') (f : E ⟶ E') (hf : f ≫ p' = p ≫ simplicialRightConeFunctor.map k) :
+    toKanHomotopyCategory.map
+        (pullback.map p (simplicialRightConePoint.app K) p' (simplicialRightConePoint.app K')
+          f (𝟙 Δ[0]) (simplicialRightConeFunctor.map k) hf.symm (simplicialRightConePoint.naturality k).symm) ≫
+      (rightConeApexBaseIso p' hp' h').hom =
+    (rightConeApexBaseIso p hp h).hom ≫
+      toKanHomotopyCategory.map
+        (pullback.map p (simplicialRightConeDiagram.app K) p' (simplicialRightConeDiagram.app K')
+          f k (simplicialRightConeFunctor.map k) hf.symm (simplicialRightConeDiagram.naturality k).symm) := by
+  let L := toKanHomotopyCategory.{u}
+  let a := pullback.map p (conePoint K) p' (conePoint K') f (𝟙 Δ[0])
+    (simplicialRightConeFunctor.map k) hf.symm (simplicialRightConePoint.naturality k).symm
+  let b := pullback.map p (coneBase K) p' (coneBase K') f k
+    (simplicialRightConeFunctor.map k) hf.symm (simplicialRightConeDiagram.naturality k).symm
+  have : IsIso (L.map (pullback.fst p' (coneBase K'))) :=
+    isIso_toKanHomotopyCategory_map_of_simplicialGeometricWeakEquivalences _ h'
+  change L.map a ≫ (rightConeApexBaseIso p' hp' h').hom =
+    (rightConeApexBaseIso p hp h).hom ≫ L.map b
+  apply (cancel_mono (L.map (pullback.fst p' (coneBase K')))).1
+  have ha : L.map a ≫ L.map (pullback.fst p' (conePoint K')) =
+      L.map (pullback.fst p (conePoint K)) ≫ L.map f := by
+    rw [← L.map_comp, ← L.map_comp]
+    exact congrArg L.map (pullback.lift_fst _ _ _)
+  have hb : L.map b ≫ L.map (pullback.fst p' (coneBase K')) =
+      L.map (pullback.fst p (coneBase K)) ≫ L.map f := by
+    rw [← L.map_comp, ← L.map_comp]
+    exact congrArg L.map (pullback.lift_fst _ _ _)
+  rw [Category.assoc, rightConeApexBaseIso_hom_comp, ha, Category.assoc, hb,
+    ← Category.assoc, rightConeApexBaseIso_hom_comp]
+
 end
 
 end HigherToposTheory
