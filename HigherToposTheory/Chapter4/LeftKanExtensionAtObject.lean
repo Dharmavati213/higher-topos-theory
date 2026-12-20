@@ -1,6 +1,7 @@
 module
 
 public import HigherToposTheory.Chapter4.GeneralLeftKanExtension
+public import HigherToposTheory.Chapter5.QuasicategoryAdjunction
 public import LeanFormalizations.Quasicategories.KanReplacement
 public import LeanFormalizations.Quasicategories.RightMappingSpaces
 
