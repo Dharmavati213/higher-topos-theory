@@ -2,16 +2,14 @@ module
 
 public import HigherToposTheory.Chapter6.LeftExactAt
 public import HigherToposTheory.Chapter6.UniversalColimits
-public import HigherToposTheory.Chapter4.PointwiseKanExtensionSection
+public import HigherToposTheory.Chapter4.PointwiseKanExtensionUniqueness
 public import HigherToposTheory.Chapter2.OppositeColimitDiagrams
-import all HigherToposTheory.Chapter6.UniversalColimits
 import all HigherToposTheory.Chapter6.GroupoidObjects
 import all HigherToposTheory.Chapter5.FullFactorizationSystem
 import all HigherToposTheory.Chapter5.FactorizationSystems
 import all HigherToposTheory.Chapter1.UniqueHornHomotopyCategory
 import HigherToposTheory.Chapter5.AdjointColimitPreservation
 import HigherToposTheory.Chapter4.WeaklyContractibleColimits
-import LeanFormalizations.Quasicategories.TrivialFibrationIsoClasses
 import LeanFormalizations.Quasicategories.InternalHomPushout
 import LeanFormalizations.Quasicategories.FilteredCategoricalEquivalence
 import LeanFormalizations.Quasicategories.PointwiseIsomorphisms
@@ -29,7 +27,8 @@ introduced before Remark 6.1.4.4 (PDF p. 575, printed p. 557).
 - **Definition of effective epimorphisms** (after Corollary 6.2.3.5, using its condition (2)):
   `IsEffectiveEpimorphism f` says that some Čech nerve of `f` is a simplicial resolution.
   Pointwise right Kan extensions of the same diagram are homotopic, by the uniqueness part of
-  HTT Proposition 4.3.2.15 (`PointwiseKanExtension.IsPointwiseRelativeLeftKanExtension.areHomotopic`).
+  HTT Proposition 4.3.2.15 (`PointwiseKanExtension.IsPointwiseRelativeLeftKanExtension.areHomotopic`
+  in `HigherToposTheory.Chapter4.PointwiseKanExtensionUniqueness`).
   Hence every Čech nerve of an effective epimorphism is a simplicial resolution
   (`IsEffectiveEpimorphism.isSimplicialResolution`, `isEffectiveEpimorphism_iff_forall`).
 - `IsCechNerveOf.exists_of_areHomotopic`: Čech nerves can be moved along an equivalence of
@@ -38,14 +37,16 @@ introduced before Remark 6.1.4.4 (PDF p. 575, printed p. 557).
 - **Proposition 6.2.3.7**:
   (1) `isEffectiveEpimorphism_of_isIso`;
   (2) `isEffectiveEpimorphism_iff_of_homMk_eq`;
-  (3) `IsEffectiveEpimorphism.map` and its printed form `IsEffectiveEpimorphism.map_of_isLeftExact`.
+  (3) `IsEffectiveEpimorphism.map`, whose hypotheses match the printed ones, and the variant
+  `IsEffectiveEpimorphism.map_of_isLeftExact` for left exact functors.
   The printed statement of (3) types the functor as `Y → X` but applies it to a morphism of `X`
   and concludes in `Y`; the functor here goes from the ∞-category of `f` to the other one.
 
 The printed proposition assumes that the ∞-categories are semitopoi. The statements here assume
 only that they are ∞-categories, together with the hypotheses that the proof uses: in (3),
 left exactness at the two objects of `f` and preservation of colimit diagrams indexed by
-`N(Δ)ᵒᵖ`. The printed form assumes a left exact functor that preserves small colimits.
+`N(Δ)ᵒᵖ`. A left exact functor between presentable ∞-categories that preserves small colimits
+satisfies these hypotheses, so the printed (3) follows from `IsEffectiveEpimorphism.map`.
 -/
 
 public section
@@ -60,115 +61,11 @@ namespace HigherToposTheory
 
 noncomputable section
 
-/-! ### Homotopy invariance of limit diagrams -/
+/-! ### Čech nerves as right Kan extensions -/
 
-/-- Homotopic diagrams on a left cone `Δ⁰ ⋆ K` are limit diagrams together. This is the dual of
-`isColimitDiagram_iff_of_areHomotopic`. -/
-theorem isLimitDiagram_iff_of_areHomotopic {K C : SSet.{u}} [C.Quasicategory]
-    {p q : simplicialJoin (Δ[0] : SSet.{u}) K ⟶ C} (h : AreHomotopic p q) :
-    IsLimitDiagram p ↔ IsLimitDiagram q := by
-  obtain ⟨H, h₀, h₁⟩ := exists_coherentCylinder_of_functionSpaceIsoClass_eq
-    ((areHomotopic_iff_functionSpaceIsoClass_eq p q).1 h)
-  let L : SSet.{u} := simplicialJoin (Δ[0] : SSet.{u}) K
-  let J : SSet.{u} := SSet.coherentIso.{u}
-  let H' : L ⟶ (ihom J).obj C := curry ((β_ J L).hom ≫ H)
-  let ev (x : J _⦋0⦌) : (ihom J).obj C ⟶ C :=
-    (pre (SSet.const x : (Δ[0] : SSet.{u}) ⟶ J)).app C ≫ (pointIhomIso C).hom
-  have hEvEq (x : J _⦋0⦌) :
-      H' ≫ ev x = lift (𝟙 L) (SSet.const x) ≫ H := by
-    change curry ((β_ J L).hom ≫ H) ≫
-      (pre (SSet.const x : (Δ[0] : SSet.{u}) ⟶ J)).app C ≫ (pointIhomIso C).hom = _
-    rw [← Category.assoc]
-    dsimp only [pointIhomIso]
-    change lift (stdSimplex.isTerminalObj₀.from L) (𝟙 L) ≫
-      uncurry (curry ((β_ J L).hom ≫ H) ≫
-        (pre (SSet.const x : (Δ[0] : SSet.{u}) ⟶ J)).app C) = _
-    rw [uncurry_pre_app, uncurry_curry, ← Category.assoc, ← Category.assoc]
-    congr 1
-  have hEvCat (x : J _⦋0⦌) : SSet.categoricalEquivalences (ev x) :=
-    SSet.categoricalEquivalences.comp_mem _ _
-      ((SSet.categoricalEquivalences_iff_pre (SSet.const x)).1
-        (coherentIso_endpoint_categoricalEquivalence x) C)
-      (SSet.categoricalEquivalences.of_isIso _)
-  have e0 : H' ≫ ev SSet.coherentIso.x₀ = p := (hEvEq SSet.coherentIso.x₀).trans h₀
-  have e1 : H' ≫ ev SSet.coherentIso.x₁ = q := (hEvEq SSet.coherentIso.x₁).trans h₁
-  rw [← e0, ← e1]
-  exact (isLimitDiagram_comp_iff_of_categoricalEquivalences (hEvCat SSet.coherentIso.x₀) H').trans
-    (isLimitDiagram_comp_iff_of_categoricalEquivalences (hEvCat SSet.coherentIso.x₁) H').symm
-
-/-! ### Uniqueness of pointwise Kan extensions up to homotopy -/
-
-namespace PointwiseKanExtension
-
-variable {B D E : SSet.{u}} {P : ObjectProperty B.HomotopyCategory}
-  {F₀ : (fullSubcategory B P : SSet.{u}) ⟶ D} {p : D ⟶ E} {G : B ⟶ E}
-
-/-- **Uniqueness in HTT Proposition 4.3.2.15.** Two pointwise relative left Kan extensions of the
-same diagram over the same base are homotopic: restriction from the pointwise extensions is a
-trivial Kan fibration, so it is injective on isomorphism classes. -/
-theorem IsPointwiseRelativeLeftKanExtension.areHomotopic
-    [B.Quasicategory] [D.Quasicategory] [E.Quasicategory] (hp : SSet.categoricalFibrations p)
-    {F F' : B ⟶ D} (hF : IsPointwiseRelativeLeftKanExtension P F₀ p G F)
-    (hF' : IsPointwiseRelativeLeftKanExtension P F₀ p G F') : AreHomotopic F F' := by
-  let e := strictSectionVertexEquiv p G
-  let x := e.symm ⟨F, hF.base_eq⟩
-  let x' := e.symm ⟨F', hF'.base_eq⟩
-  have hex : (e x).val = F := congrArg Subtype.val (e.apply_symm_apply _)
-  have hex' : (e x').val = F' := congrArg Subtype.val (e.apply_symm_apply _)
-  have hx : x ∈ (pointwiseExtensions P p G).obj (op ⦋0⦌) := by
-    rw [mem_pointwiseExtensions_vertex, hex, hF.prefix_eq]
-    exact hF
-  have hx' : x' ∈ (pointwiseExtensions P p G).obj (op ⦋0⦌) := by
-    rw [mem_pointwiseExtensions_vertex, hex', hF'.prefix_eq]
-    exact hF'
-  let X := (pointwiseExtensions P p G : SSet.{u})
-  let y : X _⦋0⦌ := ⟨x, hx⟩
-  let y' : X _⦋0⦌ := ⟨x', hx'⟩
-  let r := pointwiseRestriction P p G
-  have hres : r.app (op ⦋0⦌) y = r.app (op ⦋0⦌) y' := by
-    apply Subtype.ext
-    have h := ConcreteCategory.congr_hom (congr_app (pointwiseRestriction_ι P p G) (op ⦋0⦌)) y
-    have h' := ConcreteCategory.congr_hom (congr_app (pointwiseRestriction_ι P p G) (op ⦋0⦌)) y'
-    change (r.app (op ⦋0⦌) y).val =
-      (LeanFormalizations.Quasicategories.sectionSpaceRestriction
-        (fullSubcategory B P).ι p G).app (op ⦋0⦌) x at h
-    change (r.app (op ⦋0⦌) y').val =
-      (LeanFormalizations.Quasicategories.sectionSpaceRestriction
-        (fullSubcategory B P).ι p G).app (op ⦋0⦌) x' at h'
-    rw [h, h']
-    apply (strictSectionVertexEquiv p ((fullSubcategory B P).ι ≫ G)).injective
-    apply Subtype.ext
-    rw [strictSectionVertexEquiv_restriction, strictSectionVertexEquiv_restriction, hex, hex',
-      hF.prefix_eq, hF'.prefix_eq]
-  have hrlp : (MorphismProperty.monomorphisms SSet.{u}).rlp r := by
-    rw [SSet.rlp_monomorphisms]
-    exact trivialKanFibrations_pointwiseRestriction P p G hp
-  have hcls : (hoFunctor ⋙ isomorphismClasses).map r (Quotient.mk _ (HomotopyCategory.mk y)) =
-      (hoFunctor ⋙ isomorphismClasses).map r (Quotient.mk _ (HomotopyCategory.mk y')) := by
-    change Quotient.mk _ (HomotopyCategory.mk (r.app (op ⦋0⦌) y)) =
-      Quotient.mk _ (HomotopyCategory.mk (r.app (op ⦋0⦌) y'))
-    rw [hres]
-  obtain ⟨iso⟩ : Nonempty (HomotopyCategory.mk y ≅ HomotopyCategory.mk y') :=
-    Quotient.exact ((SSet.bijective_hoIsoClasses_of_rlp_monomorphisms hrlp).1 hcls)
-  let proj : X ⟶ (ihom B).obj D := (pointwiseExtensions P p G).ι ≫
-    pullback.fst ((ihom B).map p) (LeanFormalizations.Quasicategories.functionSpaceDiagramPoint G)
-  have hy : proj.app (op ⦋0⦌) y = SSet.functionSpaceVertexEquiv B D F := by
-    rw [← hex, strictSectionVertex_projection]
-    rfl
-  have hy' : proj.app (op ⦋0⦌) y' = SSet.functionSpaceVertexEquiv B D F' := by
-    rw [← hex', strictSectionVertex_projection]
-    rfl
-  rw [areHomotopic_iff_functionSpaceIsoClass_eq]
-  apply Quotient.sound
-  change Nonempty (HomotopyCategory.mk (SSet.functionSpaceVertexEquiv B D F) ≅
-    HomotopyCategory.mk (SSet.functionSpaceVertexEquiv B D F'))
-  rw [← hy, ← hy']
-  exact ⟨(SSet.mapHomotopyCategory proj).mapIso iso⟩
-
-end PointwiseKanExtension
-
-/-- Two pointwise right Kan extensions of the same restriction have homotopic opposites. This is
-the uniqueness part of the dual of HTT Proposition 4.3.2.15. -/
+/-- Two pointwise right Kan extensions of the same restriction have homotopic opposites, by
+`PointwiseKanExtension.IsPointwiseRelativeRightKanExtension.areHomotopic_op` over the terminal
+base. -/
 theorem IsPointwiseRightKan.areHomotopic_op {B C : SSet.{u}} [B.Quasicategory] [C.Quasicategory]
     {P : ObjectProperty B.HomotopyCategory} {F F' : B ⟶ C}
     (hF : IsPointwiseRightKan P F) (hF' : IsPointwiseRightKan P F')
@@ -178,7 +75,6 @@ theorem IsPointwiseRightKan.areHomotopic_op {B C : SSet.{u}} [B.Quasicategory] [
     (quasicategory_iff_of_isTerminal (𝟙 _) terminalIsTerminal).2 ⟨SSet.innerFibrations.id_mem _⟩
   let : SSet.InnerFibration (terminal.from C) :=
     (quasicategory_iff_innerFibration C).1 inferInstance
-  let : B.op.Quasicategory := LeanFormalizations.Quasicategories.quasicategory_op
   let : C.op.Quasicategory := LeanFormalizations.Quasicategories.quasicategory_op
   have hTerm : IsTerminal (SSet.opFunctor.obj (⊤_ SSet.{u})) :=
     IsTerminal.ofUniqueHom
@@ -188,8 +84,6 @@ theorem IsPointwiseRightKan.areHomotopic_op {B C : SSet.{u}} [B.Quasicategory] [
         apply SSet.opEquivalence.inverse.map_injective
         have h1 := SSet.opEquivalence.unitIso.symm.app (⊤_ SSet.{u})
         exact (terminalIsTerminal.ofIso h1.symm).hom_ext _ _)
-  let : (SSet.opFunctor.obj (⊤_ SSet.{u})).Quasicategory :=
-    (quasicategory_iff_of_isTerminal (𝟙 _) hTerm).2 ⟨SSet.innerFibrations.id_mem _⟩
   have hp : SSet.categoricalFibrations (SSet.opFunctor.map (terminal.from C)) := by
     have h1 : SSet.categoricalFibrations (terminal.from C.op) :=
       (SSet.quasicategory_iff_categoricalFibrations_terminal_from
@@ -199,10 +93,9 @@ theorem IsPointwiseRightKan.areHomotopic_op {B C : SSet.{u}} [B.Quasicategory] [
     have : IsIso (hTerm.from (⊤_ SSet.{u})) := isIso_of_isTerminal terminalIsTerminal hTerm _
     rw [h2]
     exact SSet.categoricalFibrations.comp_mem _ _ h1 (SSet.categoricalFibrations.of_isIso _)
-  rw [isPointwiseRightKan_iff_isPointwiseRelativeRightKanExtension,
-    PointwiseKanExtension.isPointwiseRelativeRightKanExtension_iff_opposite] at hF hF'
+  rw [isPointwiseRightKan_iff_isPointwiseRelativeRightKanExtension] at hF hF'
   rw [h] at hF
-  exact hF.areHomotopic hp hF'
+  exact hF.areHomotopic_op hp hF'
 
 /-! ### The augmentation edge of `N(Δ_+)ᵒᵖ` -/
 
@@ -333,7 +226,7 @@ private theorem yonedaEquiv_truncatedAugmentationEdgeMap :
   rw [← SSet.yonedaEquiv_comp, truncatedAugmentationEdgeMap, Subcomplex.lift_ι, Equiv.apply_symm_apply]
 
 /-- A diagram on `N(Δ_+^{≤ 0})ᵒᵖ` is determined by its value on the augmentation edge. -/
-theorem truncatedAugmentedSimplexIndex_hom_ext {C : SSet.{u}}
+theorem truncatedAugmentedSimplexIndex_zero_hom_ext {C : SSet.{u}}
     {g g' : (truncatedAugmentedSimplexIndex.{u} 0 : SSet.{u}) ⟶ C}
     (h : g.app (op ⦋1⦌) ⟨augmentationEdge, augmentationEdge_mem⟩ =
       g'.app (op ⦋1⦌) ⟨augmentationEdge, augmentationEdge_mem⟩) : g = g' := by
@@ -344,11 +237,11 @@ theorem truncatedAugmentedSimplexIndex_hom_ext {C : SSet.{u}}
 
 /-- Two augmented simplicial objects with the same augmentation edge have the same restriction to
 `N(Δ_+^{≤ 0})ᵒᵖ`. -/
-theorem truncatedAugmentedSimplexIndex_ι_comp_eq {C : SSet.{u}}
+theorem truncatedAugmentedSimplexIndex_zero_ι_comp_eq {C : SSet.{u}}
     {V V' : AugmentedSimplicialObjectIn C}
     (h : V.app (op ⦋1⦌) augmentationEdge = V'.app (op ⦋1⦌) augmentationEdge) :
     (truncatedAugmentedSimplexIndex.{u} 0).ι ≫ V = (truncatedAugmentedSimplexIndex.{u} 0).ι ≫ V' :=
-  truncatedAugmentedSimplexIndex_hom_ext h
+  truncatedAugmentedSimplexIndex_zero_hom_ext h
 
 private instance mono_augmentationEdgeMap : Mono augmentationEdgeMap.{u} := by
   rw [NatTrans.mono_iff_mono_app]
@@ -449,7 +342,7 @@ theorem IsCechNerveOf.areHomotopic_op {C : SSet.{u}} [C.Quasicategory]
   let : (augmentedSimplicialObjectIndex.{u}).Quasicategory := by
     dsimp only [augmentedSimplicialObjectIndex]; infer_instance
   exact IsPointwiseRightKan.areHomotopic_op hV.1 hV'.1
-    (truncatedAugmentedSimplexIndex_ι_comp_eq (hV.2.trans hV'.2.symm))
+    (truncatedAugmentedSimplexIndex_zero_ι_comp_eq (hV.2.trans hV'.2.symm))
 
 /-- Two Čech nerves of the same morphism are simplicial resolutions together. -/
 theorem IsCechNerveOf.isSimplicialResolution_iff {C : SSet.{u}} [C.Quasicategory]
@@ -767,8 +660,10 @@ theorem isEffectiveEpimorphism_iff_of_homMk_eq {C : SSet.{u}} [C.Quasicategory]
 
 /-- **HTT Proposition 6.2.3.7(3)**, with the hypotheses its proof uses. Let `F : C ⟶ D` be left
 exact at the source and target of an effective epimorphism `f` of `C` (Definition 6.1.4.1) and
-preserve colimits of simplicial objects. Then `F(f)` is an effective epimorphism of `D`. The
-printed statement gives the functor as `Y → X`; it goes from the ∞-category containing `f`. -/
+preserve colimits of simplicial objects. Then `F(f)` is an effective epimorphism of `D`. This is
+the form that matches the printed hypotheses: a left exact functor that preserves small colimits
+satisfies them. The printed statement gives the functor as `Y → X`; it goes from the
+∞-category containing `f`. -/
 theorem IsEffectiveEpimorphism.map {C D : SSet.{u}} [C.Quasicategory] [D.Quasicategory]
     {c d : C _⦋0⦌} {f : SSet.Edge c d} (hf : IsEffectiveEpimorphism f) {F : C ⟶ D}
     (hc : IsLeftExactAt F c) (hd : IsLeftExactAt F d)
@@ -785,8 +680,10 @@ theorem IsEffectiveEpimorphism.map {C D : SSet.{u}} [C.Quasicategory] [D.Quasica
     rw [← Category.assoc]
     exact hF _ hres
 
-/-- **HTT Proposition 6.2.3.7(3)**, printed form: a left exact functor that preserves small
-colimits carries effective epimorphisms to effective epimorphisms. -/
+/-- A variant of **HTT Proposition 6.2.3.7(3)** for left exact functors. The hypothesis `hcolim`
+asks `F` to preserve every colimit diagram indexed by a simplicial set in `SSet.{u}`, which is
+stronger than preserving small colimits when `C` and `D` are presentable in a smaller universe.
+`IsEffectiveEpimorphism.map` is the form that matches the printed hypotheses. -/
 theorem IsEffectiveEpimorphism.map_of_isLeftExact {C D : SSet.{u}} [C.Quasicategory]
     [D.Quasicategory] {c d : C _⦋0⦌} {f : SSet.Edge c d} (hf : IsEffectiveEpimorphism f)
     {F : C ⟶ D} (hF : IsLeftExact F)
