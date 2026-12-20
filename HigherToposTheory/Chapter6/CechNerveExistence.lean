@@ -133,32 +133,17 @@ private def wideSpanOneOrderIso : WideSpan (ULift.{u} (Fin 1)) ≃o ArrowIdx.{u}
       subst hi hj
       exact ⟨fun _ ↦ le_refl _, fun _ ↦ le_refl _⟩
 
-/-- An order isomorphism of partial orders induces an isomorphism of nerves. -/
-private def nerveIsoOfOrderIso {J J' : Type u} [PartialOrder J] [PartialOrder J']
-    (e : J ≃o J') : nerve J ≅ nerve J' where
-  hom := nerveMap e.monotone.functor
-  inv := nerveMap e.symm.monotone.functor
-  hom_inv_id := by
-    rw [nerveMap_comp, ← nerveMap_id]
-    congr 1
-    exact CategoryTheory.Functor.ext (fun x ↦ e.symm_apply_apply x)
-      (fun _ _ _ ↦ Subsingleton.elim _ _)
-  inv_hom_id := by
-    rw [nerveMap_comp, ← nerveMap_id]
-    congr 1
-    exact CategoryTheory.Functor.ext (fun x ↦ e.apply_symm_apply x)
-      (fun _ _ _ ↦ Subsingleton.elim _ _)
-
-/-- In an ∞-category with pushouts, every wide span with finitely many legs has a colimit. For
-three or more legs, the wide span is glued from a smaller wide span and a span along a single
-leg, and HTT Proposition 4.4.2.2 applies. -/
+/-- In an ∞-category with pushouts, every wide span with a nonempty finite set of legs has a
+colimit. For three or more legs, the wide span is glued from a smaller wide span and a span along
+a single leg, and HTT Proposition 4.4.2.2 applies. -/
 private theorem colimitsExist_wideSpan {D : SSet.{u}} [D.Quasicategory] (hD : AdmitsPushouts D)
     (n : ℕ) : ColimitsExist (nerve (WideSpan (ULift.{u} (Fin (n + 1))))) D := by
   induction n using Nat.strong_induction_on with
   | _ n ih =>
   match n, ih with
   | 0, _ =>
-    exact exists_isColimitDiagram_of_iso (nerveIsoOfOrderIso wideSpanOneOrderIso ≪≫ nerveArrowIso)
+    exact exists_isColimitDiagram_of_iso
+      (NecklaceCubes.nerveIsoOfOrderIso wideSpanOneOrderIso ≪≫ nerveArrowIso)
       (exists_isColimitDiagram_stdSimplex 1)
   | 1, _ =>
     exact exists_isColimitDiagram_of_iso
