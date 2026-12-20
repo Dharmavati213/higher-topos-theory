@@ -38,6 +38,15 @@ example : List Lean.Name := [
 -- ArbitraryBaseFirstFiber
 example : Lean.Name := ``simplicialGeometricWeakEquivalences_coherentFirstFiberComparison
 
+-- SmallLeftFibrationClassification
+example : List Lean.Name := [
+  ``smallLeftFibrationDiagram,
+  ``smallLeftFibrationComparison,
+  ``smallLeftFibrationComparison_over,
+  ``smallLeftFibrationComparison_covariantHEquivalence,
+  ``smallLeftFibration_classification,
+  ``smallLeftFibrationOppositeAmbientComparison]
+
 -- SourceWeakSaturation
 example : List Lean.Name := [
   ``IsSourceWeaklySaturated.of_isIso,
