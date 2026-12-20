@@ -926,3 +926,7 @@ example : List Lean.Name := [
   ``RelativeNerve.strictFiberToLeftAdjointValueNatTrans,
   ``RelativeNerve.simplicialGeometricWeakEquivalences_strictFiberToLeftAdjointValue,
   ``RelativeNerve.simplicialGeometricWeakEquivalences_counit_app]
+-- FiberwiseLocalization
+example : List Lean.Name := [
+  ``IsCartesianFibration.isLocalizationMorphism_of_strictFiber,
+  ``IsCartesianFibration.isReflectiveSubcategory_of_strictFiber]
