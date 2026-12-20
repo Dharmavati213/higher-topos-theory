@@ -2,7 +2,7 @@ module
 
 public import HigherToposTheory.Chapter2.FiberInitialSections
 public import HigherToposTheory.Chapter2.StrongInitiality
-public import HigherToposTheory.Chapter4.ParametrizedFatUndercategorySections
+public import HigherToposTheory.Chapter4.RelativeSectionFatUndercategory
 public import LeanFormalizations.Quasicategories.SectionSpacePostcomposition
 
 import all HigherToposTheory.Chapter2.FiberInitialSections
@@ -107,26 +107,6 @@ noncomputable section
 variable {S : SSet.{u}} {X : Over S}
 variable {A B : SSet.{u}}
 
-private theorem overSectionHomEquiv_symm_precomp (i : A ⟶ B)
-    (b : B ⟶ sectionSpace X.hom (𝟙 S)) :
-    (overSectionHomEquiv X A).symm (i ≫ b) =
-      constantShapeMap S i ≫ (overSectionHomEquiv X B).symm b := by
-  apply Over.OverMorphism.ext
-  change (β_ A S).hom ≫ (sectionSpaceHomEquiv X.hom (𝟙 S) A (i ≫ b)).val =
-    (i ▷ S) ≫ (β_ B S).hom ≫ (sectionSpaceHomEquiv X.hom (𝟙 S) B b).val
-  rw [sectionSpaceHomEquiv_comp_parameter, ← swap_whisker_assoc]
-
-private theorem overSectionHomEquiv_symm_postcomp {Z : Over S} (f : X ⟶ Z)
-    (b : A ⟶ sectionSpace X.hom (𝟙 S)) :
-    (overSectionHomEquiv Z A).symm
-        (b ≫ sectionSpacePostcompose X.hom Z.hom f.left (Over.w f) (𝟙 S)) =
-      (overSectionHomEquiv X A).symm b ≫ f := by
-  apply Over.OverMorphism.ext
-  change (β_ A S).hom ≫ (sectionSpaceHomEquiv Z.hom (𝟙 S) A
-    (b ≫ sectionSpacePostcompose X.hom Z.hom f.left (Over.w f) (𝟙 S))).val =
-    ((β_ A S).hom ≫ (sectionSpaceHomEquiv X.hom (𝟙 S) A b).val) ≫ f.left
-  rw [sectionSpaceHomEquiv_comp_postcompose, Category.assoc]
-
 /-- The section as a slice diagram on the standard point times the base.
 The projection of this parameter to the base is an isomorphism. -/
 def sectionDiagram (a : (Δ[0] : SSet.{u}) ⟶ sectionSpace X.hom (𝟙 S)) :
@@ -161,59 +141,11 @@ theorem sectionDiagram_sectionVertex {Y : SSet.{u}} (q : Y ⟶ S)
     Equiv.apply_symm_apply]
   rw [← Category.assoc, CartesianMonoidalCategory.braiding_hom_fst]
 
-private def sectionFatJoinHomEquiv (A : SSet.{u}) :
-    (fatJoin (Δ[0] : SSet.{u}) A ⟶ sectionSpace X.hom (𝟙 S)) ≃
-      (RelativeFatJoin.obj (constantShape (Δ[0] : SSet.{u}) S) (constantShape A S) ⟶ X) :=
-  (overSectionHomEquiv X _).symm.trans
-    ((constantFatJoinIso Δ[0] A S).symm.homCongr (Iso.refl X))
-
-private theorem sectionFatJoinHomEquiv_apply
-    (d : fatJoin (Δ[0] : SSet.{u}) A ⟶ sectionSpace X.hom (𝟙 S)) :
-    sectionFatJoinHomEquiv A d =
-      (constantFatJoinIso Δ[0] A S).hom ≫ (overSectionHomEquiv X _).symm d := by
-  change (constantFatJoinIso Δ[0] A S).hom ≫ (overSectionHomEquiv X _).symm d ≫ 𝟙 X = _
-  rw [Category.comp_id]
-
-private def relativeSectionHomEquiv
-    (a : (Δ[0] : SSet.{u}) ⟶ sectionSpace X.hom (𝟙 S)) (A : SSet.{u}) :
-    (A ⟶ fatUndercategory a) ≃ (A ⟶ sectionSpace (obj (sectionDiagram a)).hom (𝟙 S)) :=
-  (fatUndercategoryHomEquiv a A).trans
-    (((sectionFatJoinHomEquiv A).subtypeEquiv (fun d ↦ by
-      rw [sectionFatJoinHomEquiv_apply, inl_constantFatJoinIso_hom_assoc,
-        ← overSectionHomEquiv_symm_precomp, sectionDiagram,
-        (overSectionHomEquiv X Δ[0]).symm.apply_eq_iff_eq])).trans
-      ((homEquiv (sectionDiagram a) (constantShape A S)).symm.trans
-        (overSectionHomEquiv (obj (sectionDiagram a)) A)))
-
-private theorem extend_relativeSectionHomEquiv
-    (a : (Δ[0] : SSet.{u}) ⟶ sectionSpace X.hom (𝟙 S)) (f : A ⟶ fatUndercategory a) :
-    extend (sectionDiagram a) ((overSectionHomEquiv _ A).symm (relativeSectionHomEquiv a A f)) =
-      (constantFatJoinIso Δ[0] A S).hom ≫
-        (overSectionHomEquiv X _).symm (fatUndercategoryHomEquiv a A f).val := by
-  simp only [relativeSectionHomEquiv, Equiv.trans_apply, Equiv.symm_apply_apply,
-    ← homEquiv_apply_val, Equiv.apply_symm_apply]
-  exact sectionFatJoinHomEquiv_apply _
-
-private theorem relativeSectionHomEquiv_naturality
-    (a : (Δ[0] : SSet.{u}) ⟶ sectionSpace X.hom (𝟙 S))
-    (i : A ⟶ B) (f : B ⟶ fatUndercategory a) :
-    relativeSectionHomEquiv a A (i ≫ f) = i ≫ relativeSectionHomEquiv a B f := by
-  apply (overSectionHomEquiv _ A).symm.injective
-  apply (homEquiv (sectionDiagram a) (constantShape A S)).injective
-  apply Subtype.ext
-  simp only [homEquiv_apply_val]
-  rw [overSectionHomEquiv_symm_precomp, extend_naturality, extend_relativeSectionHomEquiv,
-    extend_relativeSectionHomEquiv, fatUndercategoryHomEquiv_naturality,
-    overSectionHomEquiv_symm_precomp, constantFatJoinIso_naturality_assoc]
-
 /-- Sections of the relative fat undercategory are the actual fat undercategory
 of the given point of the section space. -/
 def relativeSectionIso (a : (Δ[0] : SSet.{u}) ⟶ sectionSpace X.hom (𝟙 S)) :
     fatUndercategory a ≅ sectionSpace (obj (sectionDiagram a)).hom (𝟙 S) :=
-  Yoneda.fullyFaithful.preimageIso
-    (NatIso.ofComponents (fun A ↦ (relativeSectionHomEquiv a A.unop).toIso) (fun i ↦ by
-      ext f
-      exact relativeSectionHomEquiv_naturality a i.unop f))
+  relativeSectionFatUndercategoryIso X a
 
 /-- Postcomposing a section of the relative undercategory with its free-endpoint projection. -/
 @[expose]
@@ -226,11 +158,7 @@ def relativeSectionProjection (a : (Δ[0] : SSet.{u}) ⟶ sectionSpace X.hom (�
 theorem relativeSectionIso_hom_projection
     (a : (Δ[0] : SSet.{u}) ⟶ sectionSpace X.hom (𝟙 S)) :
     (relativeSectionIso a).hom ≫ relativeSectionProjection a = fatUndercategoryProjection a := by
-  change relativeSectionHomEquiv a _ (𝟙 _) ≫ relativeSectionProjection a = _
-  apply (overSectionHomEquiv X _).symm.injective
-  rw [relativeSectionProjection, overSectionHomEquiv_symm_postcomp,
-    ← inr_extend, extend_relativeSectionHomEquiv, inr_constantFatJoinIso_hom_assoc,
-    ← overSectionHomEquiv_symm_precomp, ← fatUndercategoryProjection_homEquiv, Category.id_comp]
+  exact relativeSectionFatUndercategoryIso_projection X a
 
 /-- The thin undercategory maps to the sections of the relative fat undercategory
 by the usual fat-join comparison followed by the section isomorphism. -/
