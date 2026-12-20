@@ -35,6 +35,8 @@ example : List Lean.Name := [
   ``HigherToposTheory.isPullback_rightMappingSpaceMap,
   ``joyalPullbackGap_fst,
   ``joyalPullbackGap_snd]
+-- ArbitraryBaseFirstFiber
+example : Lean.Name := ``simplicialGeometricWeakEquivalences_coherentFirstFiberComparison
 
 -- SourceWeakSaturation
 example : List Lean.Name := [
