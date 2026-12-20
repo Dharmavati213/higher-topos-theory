@@ -670,6 +670,7 @@ public import HigherToposTheory.Chapter4.CofinalPushouts
 public import HigherToposTheory.Chapter4.FiniteColimits
 public import HigherToposTheory.Chapter4.RelativeColimitBaseChange
 public import HigherToposTheory.Chapter5.LocallyCocartesianCriterion
+public import HigherToposTheory.Chapter5.ConsecutiveCocartesianLifts
 public import HigherToposTheory.Chapter5.AdjointColimitLemmas
 public import HigherToposTheory.Chapter4.RelativeColimitInvariance
 public import HigherToposTheory.Chapter4.PushoutPasting
