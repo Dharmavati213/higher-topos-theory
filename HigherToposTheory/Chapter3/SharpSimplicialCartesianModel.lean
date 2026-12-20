@@ -7,6 +7,8 @@ import HigherToposTheory.Chapter3.CartesianEquivalenceBaseIso
 import all HigherToposTheory.Chapter3.CartesianEquivalenceSaturation
 public import HigherToposTheory.Chapter3.FlatMarkingCartesianEquivalence
 public import HigherToposTheory.Chapter3.SharpMarkingOverPoint
+public import HigherToposTheory.Chapter3.SharpSliceEnrichment
+public import Mathlib.CategoryTheory.Adjunction.Limits
 
 /-!
 # Sharp simplicial compatibility of the Cartesian model
@@ -70,6 +72,12 @@ def sharpTensorHomEquiv (K : SSet.{u}) (X Y : MarkedSSetOver S) :
     (K ⟶ (sharpMapOver X Y : SSet.{u})) ≃ (((sharpTensorBifunctor S).obj K).obj X ⟶ Y) :=
   (sharpMapOverEquiv K X Y).trans (sharpTensorHomFamilyEquiv K X Y).symm
 
+/-- The slice map represented by a sharp family has the family's marked evaluation. -/
+theorem sharpTensorHomEquiv_left (K : SSet.{u}) (X Y : MarkedSSetOver S)
+    (g : K ⟶ (sharpMapOver X Y : SSet.{u})) :
+    (sharpTensorHomEquiv K X Y g).left = (sharpMapOverEquiv K X Y g).1 := by
+  rfl
+
 /-- The sharp cotensor imposes the constant-base condition on the marked exponential. -/
 abbrev sharpCotensorOver (K : SSet.{u}) (Y : MarkedSSetOver S) : MarkedSSetOver S :=
   Over.mk (pullback.snd ((ihom (sharp.obj K)).map Y.hom)
@@ -113,6 +121,47 @@ theorem sharpTensorHomEquiv_comp_precomp (K : SSet.{u}) {X Y : MarkedSSetOver S}
       ((sharpTensorBifunctor S).obj K).map i ≫ sharpTensorHomEquiv K Y Z g := by
   apply Over.OverMorphism.ext
   exact sharpFamilyEquiv_precomp K i Z g
+
+/-- The sharp Hom functor with fixed source and the original slice postcomposition. -/
+def sharpMapOverFunctor (X : MarkedSSetOver S) : MarkedSSetOver S ⥤ SSet.{u} where
+  obj Y := sharpMapOver X Y
+  map := sharpMapOverPostcomp X
+  map_id Y := by
+    change markedCoreFunctor.map (markedMapOverPostcomp X (𝟙 Y)) = 𝟙 _
+    rw [markedMapOverPostcomp_id]
+    exact markedCoreFunctor.map_id _
+  map_comp f g := by
+    change markedCoreFunctor.map (markedMapOverPostcomp X (f ≫ g)) =
+      markedCoreFunctor.map (markedMapOverPostcomp X f) ≫
+        markedCoreFunctor.map (markedMapOverPostcomp X g)
+    rw [markedMapOverPostcomp_comp, Functor.map_comp]
+
+/-- Tensoring the fixed original slice object is left adjoint to its sharp mapping
+space, in the simplicial parameter variable. -/
+def sharpTensorParameterAdjunction (X : MarkedSSetOver S) :
+    (sharpTensorBifunctor S).flip.obj X ⊣ sharpMapOverFunctor X :=
+  Adjunction.mkOfHomEquiv
+    { homEquiv := fun K Y ↦ (sharpTensorHomEquiv K X Y).symm
+      homEquiv_naturality_left_symm := fun _ _ ↦ by
+        simp only [Equiv.symm_symm]
+        exact sharpTensorHomEquiv_comp_parameter _ X _ _
+      homEquiv_naturality_right := fun {K Y Z} f g ↦ by
+        change (sharpTensorHomEquiv K X Z).symm (f ≫ g) =
+          (sharpTensorHomEquiv K X Y).symm f ≫ sharpMapOverPostcomp X g
+        apply (sharpTensorHomEquiv K X Z).injective
+        rw [Equiv.apply_symm_apply]
+        apply Over.OverMorphism.ext
+        change f.left ≫ g.left =
+          (sharpMapOverEquiv K X Z ((sharpTensorHomEquiv K X Y).symm f ≫
+            sharpMapOverPostcomp X g)).1
+        rw [sharpMapOverEquiv_comp_postcomp]
+        exact congrArg (fun h ↦ h.left ≫ g.left) (Equiv.apply_symm_apply
+          (sharpTensorHomEquiv K X Y) f).symm }
+
+/-- The sharp tensor preserves small colimits in the simplicial parameter. -/
+theorem sharpTensor_preservesColimits_parameter (X : MarkedSSetOver S) :
+    PreservesColimits ((sharpTensorBifunctor S).flip.obj X) :=
+  (sharpTensorParameterAdjunction X).leftAdjoint_preservesColimits
 
 /-- Cotensor restriction along a map of simplicial parameters. -/
 def sharpCotensorRestriction {K L : SSet.{u}} (j : K ⟶ L) (Y : MarkedSSetOver S) :
@@ -176,6 +225,11 @@ def sharpTensorCotensorAdjunction (S K : SSet.{u}) :
           congrArg Subtype.val (Equiv.apply_symm_apply (cotensorHomEquiv (sharp.obj K) _ _)
             (sharpTensorHomFamilyEquiv K _ _ f))
         rw [hk] }
+
+/-- The sharp tensor preserves small colimits in the marked slice variable. -/
+theorem sharpTensor_preservesColimits_slice (S K : SSet.{u}) :
+    PreservesColimits ((sharpTensorBifunctor S).obj K) :=
+  (sharpTensorCotensorAdjunction S K).leftAdjoint_preservesColimits
 
 /-- The tensor-cotensor adjunction identifies the two representations of the
 same sharp family. -/
@@ -365,6 +419,169 @@ def sharpCotensorMappingIso (K : SSet.{u}) (X Y : MarkedSSetOver S) :
   mappingIsoOfHomEquiv (fun T ↦ sharpCotensorMappingEquiv K T X Y)
     (fun a g ↦ sharpCotensorMappingEquiv_natural K a X Y g)
 
+private theorem sharpMapOverEquiv_parameter {K L : SSet.{u}} (j : K ⟶ L)
+    (X Y : MarkedSSetOver S) (g : L ⟶ (sharpMapOver X Y : SSet.{u})) :
+    (sharpMapOverEquiv K X Y (j ≫ g)).1 =
+      (sharp.map j ▷ X.left) ≫ (sharpMapOverEquiv L X Y g).1 :=
+  sharpFamilyEquiv_parameter j X Y g
+
+private theorem sharpTensorAssoc_left (K T : SSet.{u}) (X : MarkedSSetOver S) :
+    (sharpTensorAssoc K T X).hom.left =
+      lift (fst _ _ ≫ sharp.map (fst K T))
+        (lift (fst _ _ ≫ sharp.map (snd K T)) (snd _ _)) := by
+  change (Functor.OplaxMonoidal.δ sharp K T ▷ X.left) ≫ (α_ _ _ _).hom = _
+  apply CartesianMonoidalCategory.hom_ext
+  · simp only [Category.assoc, associator_hom_fst, whiskerRight_fst_assoc, lift_fst]
+    exact congrArg (fst (sharp.obj (K ⊗ T)) X.left ≫ ·) (Functor.OplaxMonoidal.δ_fst sharp K T)
+  · apply CartesianMonoidalCategory.hom_ext
+    · simp only [Category.assoc, associator_hom_snd_fst, whiskerRight_fst_assoc, lift_snd_assoc, lift_fst]
+      exact congrArg (fst (sharp.obj (K ⊗ T)) X.left ≫ ·) (Functor.OplaxMonoidal.δ_snd sharp K T)
+    · simp only [Category.assoc, associator_hom_snd_snd, whiskerRight_snd, lift_snd]
+
+private theorem sharpTensorSwap_left (K T : SSet.{u}) (X : MarkedSSetOver S) :
+    (sharpTensorSwap K T X).hom.left =
+      lift (fst _ _ ≫ sharp.map (snd K T))
+        (lift (fst _ _ ≫ sharp.map (fst K T)) (snd _ _)) := by
+  change (sharp.map (β_ K T).hom ▷ X.left) ≫ (sharpTensorAssoc T K X).hom.left = _
+  rw [sharpTensorAssoc_left, comp_lift, comp_lift, whiskerRight_snd, whiskerRight_fst_assoc,
+    whiskerRight_fst_assoc, ← Functor.map_comp, ← Functor.map_comp,
+    braiding_hom_fst, braiding_hom_snd]
+
+/-- The parameter family corresponding to the identity map of the actual sharp tensor. -/
+def sharpTensorUniversal (K : SSet.{u}) (X : MarkedSSetOver S) :
+    K ⟶ (sharpMapOver X (sharpTensor K X) : SSet.{u}) :=
+  (sharpTensorHomEquiv K X (sharpTensor K X)).symm (𝟙 _)
+
+/-- The parameter family corresponding to the identity map of the actual sharp cotensor. -/
+def sharpCotensorUniversal (K : SSet.{u}) (Y : MarkedSSetOver S) :
+    K ⟶ (sharpMapOver (sharpCotensorOver K Y) Y : SSet.{u}) :=
+  (sharpCotensorOverHomEquiv K (sharpCotensorOver K Y) Y).symm (𝟙 _)
+
+/-- The universal family of a sharp tensor evaluates to its identity. -/
+theorem sharpTensorUniversal_family (K : SSet.{u}) (X : MarkedSSetOver S) :
+    (sharpMapOverEquiv K X (sharpTensor K X) (sharpTensorUniversal K X)).1 = 𝟙 _ :=
+  congrArg Over.Hom.left (Equiv.apply_symm_apply (sharpTensorHomEquiv K X (sharpTensor K X)) (𝟙 _))
+
+private theorem sharpCotensorUniversal_family (K : SSet.{u}) (Y : MarkedSSetOver S) :
+    (sharpMapOverEquiv K (sharpCotensorOver K Y) Y (sharpCotensorUniversal K Y)).1 =
+      MonoidalClosed.uncurry (pullback.fst _ _) := by
+  have h := sharpCotensorOverHomEquiv_uncurry K (sharpCotensorOver K Y) Y (sharpCotensorUniversal K Y)
+  rw [sharpTensorHomEquiv_left] at h
+  unfold sharpCotensorUniversal at h ⊢
+  rw [Equiv.apply_symm_apply] at h
+  simpa only [Over.id_left, Category.id_comp] using h.symm
+
+/-- The tensor comparison is the transpose of enriched composition with the
+universal family of the actual tensor. -/
+theorem sharpTensorMappingIso_uncurry (K : SSet.{u}) (X Y : MarkedSSetOver S) :
+    MonoidalClosed.uncurry (sharpTensorMappingIso K X Y).hom =
+      lift (fst _ _ ≫ sharpTensorUniversal K X) (snd _ _) ≫
+        sharpMapOverComp X (sharpTensor K X) Y := by
+  let T : SSet.{u} := sharpMapOver (sharpTensor K X) Y
+  let F := sharpTensorHomEquiv T (sharpTensor K X) Y (𝟙 T)
+  change MonoidalClosed.uncurry (sharpTensorMappingEquiv K T X Y (𝟙 T)) = _
+  simp only [sharpTensorMappingEquiv, Equiv.trans_apply, Iso.homCongr_apply, Iso.symm_inv,
+    Iso.refl_hom, Category.comp_id]
+  change MonoidalClosed.uncurry (MonoidalClosed.curry
+    ((sharpTensorHomEquiv (K ⊗ T) X Y).symm ((sharpTensorSwap K T X).hom ≫ F))) =
+      lift (fst K T ≫ sharpTensorUniversal K X) (snd K T) ≫ _
+  rw [MonoidalClosed.uncurry_curry]
+  apply (sharpTensorHomEquiv (K ⊗ T) X Y).injective
+  rw [Equiv.apply_symm_apply]
+  apply Over.OverMorphism.ext
+  change (sharpTensorSwap K T X).hom.left ≫ F.left =
+    (sharpMapOverEquiv (K ⊗ T) X Y (lift (fst K T ≫ sharpTensorUniversal K X) (snd K T) ≫ _)).1
+  have hparam := sharpMapOverEquiv_parameter (snd K T) (sharpTensor K X) Y (𝟙 T)
+  rw [Category.comp_id] at hparam
+  rw [sharpMapOverEquiv_comp_families, sharpMapOverEquiv_parameter (fst K T), hparam]
+  change _ = lift (fst _ _) ((sharp.map (fst K T) ▷ X.left) ≫
+    (sharpMapOverEquiv K X (sharpTensor K X) (sharpTensorUniversal K X)).1) ≫
+      (sharp.map (snd K T) ▷ (sharpTensor K X).left) ≫ F.left
+  have h : sharp.map (fst K T) ▷ X.left =
+      lift (fst _ _ ≫ sharp.map (fst K T)) (snd _ _) := by
+    apply CartesianMonoidalCategory.hom_ext <;> simp
+  rw [sharpTensorUniversal_family, Category.comp_id, ← Category.assoc, lift_whiskerRight,
+    sharpTensorSwap_left, h]
+
+/-- The cotensor comparison is the transpose of enriched composition with the
+universal family of the actual cotensor. -/
+theorem sharpCotensorMappingIso_uncurry (K : SSet.{u}) (X Y : MarkedSSetOver S) :
+    MonoidalClosed.uncurry (sharpCotensorMappingIso K X Y).hom =
+      lift (snd _ _) (fst _ _ ≫ sharpCotensorUniversal K Y) ≫
+        sharpMapOverComp X (sharpCotensorOver K Y) Y := by
+  let Z := sharpCotensorOver K Y
+  let T : SSet.{u} := sharpMapOver X Z
+  let F := sharpTensorHomEquiv T X Z (𝟙 T)
+  change MonoidalClosed.uncurry (sharpCotensorMappingEquiv K T X Y (𝟙 T)) = _
+  rw [sharpCotensorMappingEquiv_apply, MonoidalClosed.uncurry_curry]
+  apply (sharpTensorHomEquiv (K ⊗ T) X Y).injective
+  rw [Equiv.apply_symm_apply]
+  apply Over.OverMorphism.ext
+  change (sharpTensorAssoc K T X).hom.left ≫ uncurry (F.left ≫ pullback.fst _ _) =
+    (sharpMapOverEquiv (K ⊗ T) X Y (lift (snd K T) (fst K T ≫ sharpCotensorUniversal K Y) ≫ _)).1
+  have hparam := sharpMapOverEquiv_parameter (snd K T) X Z (𝟙 T)
+  rw [Category.comp_id] at hparam
+  rw [sharpMapOverEquiv_comp_families, sharpMapOverEquiv_parameter (fst K T), hparam]
+  change _ = lift (fst _ _) ((sharp.map (snd K T) ▷ X.left) ≫ F.left) ≫
+    (sharp.map (fst K T) ▷ Z.left) ≫ (sharpMapOverEquiv K Z Y (sharpCotensorUniversal K Y)).1
+  rw [sharpCotensorUniversal_family, MonoidalClosed.uncurry_natural_left]
+  let ev : sharp.obj K ⊗ Z.left ⟶ Y.left := uncurry (pullback.fst _ _)
+  change (sharpTensorAssoc K T X).hom.left ≫ (sharp.obj K ◁ F.left) ≫ ev =
+    lift (fst _ _) ((sharp.map (snd K T) ▷ X.left) ≫ F.left) ≫
+      (sharp.map (fst K T) ▷ Z.left) ≫ ev
+  have hsnd : sharp.map (snd K T) ▷ X.left =
+      lift (fst _ _ ≫ sharp.map (snd K T)) (snd _ _) := by
+    apply CartesianMonoidalCategory.hom_ext <;> simp
+  rw [sharpTensorAssoc_left, lift_whiskerLeft_assoc, lift_whiskerRight_assoc, hsnd]
+
+private theorem sharpTensorMappingIso_family {K P : SSet.{u}} (X Y : MarkedSSetOver S)
+    (k : P ⟶ K) (a : P ⟶ (sharpMapOver (sharpTensor K X) Y : SSet.{u})) :
+    lift k a ≫ uncurry (sharpTensorMappingIso K X Y).hom =
+      lift (k ≫ sharpTensorUniversal K X) a ≫ sharpMapOverComp X (sharpTensor K X) Y := by
+  rw [sharpTensorMappingIso_uncurry, ← Category.assoc, comp_lift, lift_fst_assoc, lift_snd]
+
+private theorem sharpCotensorMappingIso_family {K P : SSet.{u}} (X Y : MarkedSSetOver S)
+    (k : P ⟶ K) (a : P ⟶ (sharpMapOver X (sharpCotensorOver K Y) : SSet.{u})) :
+    lift k a ≫ uncurry (sharpCotensorMappingIso K X Y).hom =
+      lift a (k ≫ sharpCotensorUniversal K Y) ≫ sharpMapOverComp X (sharpCotensorOver K Y) Y := by
+  rw [sharpCotensorMappingIso_uncurry, ← Category.assoc, comp_lift, lift_snd, lift_fst_assoc]
+
+/-- The tensor representation respects enriched postcomposition, with all
+three inputs varying over the same simplicial parameter. -/
+theorem sharpTensorMappingIso_naturality {K P : SSet.{u}} (X Y Z : MarkedSSetOver S)
+    (k : P ⟶ K) (a : P ⟶ (sharpMapOver (sharpTensor K X) Y : SSet.{u}))
+    (b : P ⟶ (sharpMapOver Y Z : SSet.{u})) :
+    lift k (lift a b ≫ sharpMapOverComp (sharpTensor K X) Y Z) ≫
+        uncurry (sharpTensorMappingIso K X Z).hom =
+      lift (lift k a ≫ uncurry (sharpTensorMappingIso K X Y).hom) b ≫
+        sharpMapOverComp X Y Z := by
+  calc
+    _ = lift (k ≫ sharpTensorUniversal K X) (lift a b ≫ sharpMapOverComp (sharpTensor K X) Y Z) ≫
+        sharpMapOverComp X (sharpTensor K X) Z := sharpTensorMappingIso_family X Z k _
+    _ = lift (lift (k ≫ sharpTensorUniversal K X) a ≫ sharpMapOverComp X (sharpTensor K X) Y) b ≫
+        sharpMapOverComp X Y Z :=
+      (sharpMapOverComp_assoc_families X (sharpTensor K X) Y Z (k ≫ sharpTensorUniversal K X) a b).symm
+    _ = _ := congrArg (fun f ↦ lift f b ≫ sharpMapOverComp X Y Z)
+      (sharpTensorMappingIso_family X Y k a).symm
+
+/-- The cotensor representation respects enriched precomposition, with all
+three inputs varying over the same simplicial parameter. -/
+theorem sharpCotensorMappingIso_naturality {K P : SSet.{u}} (X Y Z : MarkedSSetOver S)
+    (k : P ⟶ K) (a : P ⟶ (sharpMapOver X Y : SSet.{u}))
+    (b : P ⟶ (sharpMapOver Y (sharpCotensorOver K Z) : SSet.{u})) :
+    lift k (lift a b ≫ sharpMapOverComp X Y (sharpCotensorOver K Z)) ≫
+        uncurry (sharpCotensorMappingIso K X Z).hom =
+      lift a (lift k b ≫ uncurry (sharpCotensorMappingIso K Y Z).hom) ≫
+        sharpMapOverComp X Y Z := by
+  calc
+    _ = lift (lift a b ≫ sharpMapOverComp X Y (sharpCotensorOver K Z)) (k ≫ sharpCotensorUniversal K Z) ≫
+        sharpMapOverComp X (sharpCotensorOver K Z) Z := sharpCotensorMappingIso_family X Z k _
+    _ = lift a (lift b (k ≫ sharpCotensorUniversal K Z) ≫ sharpMapOverComp Y (sharpCotensorOver K Z) Z) ≫
+        sharpMapOverComp X Y Z :=
+      sharpMapOverComp_assoc_families X Y (sharpCotensorOver K Z) Z a b (k ≫ sharpCotensorUniversal K Z)
+    _ = _ := congrArg (fun f ↦ lift a f ≫ sharpMapOverComp X Y Z)
+      (sharpCotensorMappingIso_family Y Z k b).symm
+
 /-- Transport of the original exterior pushout square, with the same coprojections
 and comparison map on underlying marked simplicial sets. -/
 @[expose] def sharpTensorPushoutProduct {K L : SSet.{u}} (j : K ⟶ L)
@@ -399,7 +616,10 @@ theorem cartesian_sharpTensorPushoutProduct {K L : SSet.{u}} (j : K ⟶ L)
 
 open HomotopicalAlgebra in
 /-- The Cartesian model on the original marked slice satisfies the sharp
-pushout-product axiom with respect to the Kan model on simplicial sets. -/
+pushout-product axiom with respect to the Kan model on simplicial sets.
+Its sharp enrichment is `sharpSliceEnrichment`. The two mapping isomorphisms
+are induced by that composition, by `sharpTensorMappingIso_uncurry` and
+`sharpCotensorMappingIso_uncurry`. -/
 theorem exists_sharpSimplicialCartesianModelCategory (S : SSet.{u}) :
     ∃ M : ModelCategory (MarkedSSetOver S), letI := M
       IsLeftProper (MarkedSSetOver S) ∧
@@ -408,10 +628,16 @@ theorem exists_sharpSimplicialCartesianModelCategory (S : SSet.{u}) :
       fibrations (MarkedSSetOver S) = (cofibrationsOver S ⊓ cartesianEquivalences S).rlp ∧
       (∀ K : SSet.{u}, Nonempty ((sharpTensorBifunctor S).obj K ⊣ sharpCotensorFunctor S K)) ∧
       (∀ (K : SSet.{u}) (X Y : MarkedSSetOver S),
-        Nonempty ((sharpMapOver (sharpTensor K X) Y : SSet.{u}) ≅
-          (ihom K).obj (sharpMapOver X Y : SSet.{u})) ∧
-        Nonempty ((sharpMapOver X (sharpCotensorOver K Y) : SSet.{u}) ≅
-          (ihom K).obj (sharpMapOver X Y : SSet.{u}))) ∧
+        (∃ e : (sharpMapOver (sharpTensor K X) Y : SSet.{u}) ≅
+            (ihom K).obj (sharpMapOver X Y : SSet.{u}),
+          uncurry e.hom = lift (fst _ _ ≫ sharpTensorUniversal K X) (snd _ _) ≫
+            sharpMapOverComp X (sharpTensor K X) Y) ∧
+        (∃ e : (sharpMapOver X (sharpCotensorOver K Y) : SSet.{u}) ≅
+            (ihom K).obj (sharpMapOver X Y : SSet.{u}),
+          uncurry e.hom = lift (snd _ _) (fst _ _ ≫ sharpCotensorUniversal K Y) ≫
+            sharpMapOverComp X (sharpCotensorOver K Y) Y)) ∧
+      (∀ X : MarkedSSetOver S, PreservesColimits ((sharpTensorBifunctor S).flip.obj X)) ∧
+      (∀ K : SSet.{u}, PreservesColimits ((sharpTensorBifunctor S).obj K)) ∧
       ∀ ⦃K L : SSet.{u}⦄ ⦃X Y : MarkedSSetOver S⦄ (j : K ⟶ L) (i : X ⟶ Y),
         HomotopicalAlgebra.cofibrations (MarkedSSetOver S) i → Mono j →
           HomotopicalAlgebra.cofibrations (MarkedSSetOver S) (sharpTensorPushoutProduct j i).ι ∧
@@ -420,7 +646,9 @@ theorem exists_sharpSimplicialCartesianModelCategory (S : SSet.{u}) :
   obtain ⟨M, hproper, hC, hW, hF, _⟩ := exists_cartesianModelCategory S
   let := M
   refine ⟨M, hproper, hC, hW, hF, fun K ↦ ⟨sharpTensorCotensorAdjunction S K⟩,
-    fun K X Y ↦ ⟨⟨sharpTensorMappingIso K X Y⟩, ⟨sharpCotensorMappingIso K X Y⟩⟩, ?_⟩
+    fun K X Y ↦ ⟨⟨sharpTensorMappingIso K X Y, sharpTensorMappingIso_uncurry K X Y⟩,
+      ⟨sharpCotensorMappingIso K X Y, sharpCotensorMappingIso_uncurry K X Y⟩⟩,
+    sharpTensor_preservesColimits_parameter, sharpTensor_preservesColimits_slice S, ?_⟩
   intro K L X Y j i hi hj
   rw [hC] at hi ⊢
   rw [trivialCofibrations, hC, hW]
