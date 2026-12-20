@@ -380,7 +380,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 3.2.5.12,Definition,3.2.5,217,199,proved,HigherToposTheory.markedRelativeNerve; HigherToposTheory.mem_markedRelativeNerve_iff; HigherToposTheory.markedRelativeNerveFunctor,
 3.2.5.13,Remark,3.2.5,217,199,planned,,
 3.2.5.14,Remark,3.2.5,217,199,planned,,
-3.2.5.15,Lemma,3.2.5,218,200,planned,,
+3.2.5.15,Lemma,3.2.5,218,200,proved,HigherToposTheory.RelativeNerve.projectiveCofibrations_leftAdjoint_map | HigherToposTheory.RelativeNerve.projectiveCofibrations_markedLeftAdjoint_map,Both original relative-nerve left adjoints preserve cofibrations in the specified slice and projective diagram model structures.
 3.2.5.16,Remark,3.2.5,219,201,planned,,
 3.2.5.17,Lemma,3.2.5,219,201,planned,,
 3.2.5.18,Proposition,3.2.5,221,203,proved,HigherToposTheory.RelativeNerve.exists_relativeNerveQuillenEquivalence | HigherToposTheory.RelativeNerve.exists_markedRelativeNerveQuillenEquivalence,Both original adjunctions give Quillen equivalences for the specified slice and projective diagram model structures.
