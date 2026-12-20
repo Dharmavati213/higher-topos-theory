@@ -414,6 +414,7 @@ public import HigherToposTheory.Chapter4.CofinalContravariantEquivalence
 public import HigherToposTheory.Chapter4.RightAnodyneContravariantCofibration
 public import HigherToposTheory.Chapter4.CofinalComposition
 public import HigherToposTheory.Chapter4.CofinalCategoricalEquivalences
+public import HigherToposTheory.Chapter4.CofinalCategoricalHomotopy
 public import HigherToposTheory.Chapter4.RightAnodyneFilteredColimits
 public import HigherToposTheory.Chapter4.SectionSpaceGluing
 public import HigherToposTheory.Chapter4.FiniteNonsingularGraphAttachment
