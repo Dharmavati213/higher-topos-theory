@@ -946,3 +946,12 @@ example : List Lean.Name := [
   ``simplicialUndercategoryIteratedIso_postcomp,
   ``simplicialUndercategoryJoinRightRestrict_commSq,
   ``exists_edge_lift_of_trivialKanFibrations]
+
+-- IdempotentCompletion
+example : List Lean.Name :=
+  [ ``HigherToposTheory.IsIdempotentCompletion,
+    ``HigherToposTheory.idempotentCompletion,
+    ``HigherToposTheory.printedYonedaToIdempotentCompletion,
+    ``HigherToposTheory.printedYonedaToIdempotentCompletion_ι,
+    ``HigherToposTheory.printedYonedaToIdempotentCompletion_isIdempotentCompletion,
+    ``HigherToposTheory.exists_idempotentCompletion]
