@@ -507,7 +507,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 4.3.2.1,Notation,4.3.2,289,271,planned,,
 4.3.2.2,Definition,4.3.2,289,271,planned,,
 4.3.2.3,Remark,4.3.2,290,272,planned,,
-4.3.2.4,Example,4.3.2,290,272,planned,,
+4.3.2.4,Example,4.3.2,290,272,proved,HigherToposTheory.PointwiseKanExtension.isPointwiseRelativeLeftKanExtension_rightCone_iff,"For a fixed commutative square over an inner fibration, a cone on q is a pointwise relative left Kan extension of q along the right-cone diagram inclusion if and only if it exhibits a relative colimit. The inclusion identifies the diagram with its full subcategory of the right cone. The apex comma object is the original diagram and its joined evaluation recovers the cone. At diagram vertices the pointwise condition follows from Remark 4.3.2.3."
 4.3.2.5,Lemma,4.3.2,290,272,planned,,
 4.3.2.6,Lemma,4.3.2,291,273,planned,,
 4.3.2.7,Lemma,4.3.2,292,274,planned,,
