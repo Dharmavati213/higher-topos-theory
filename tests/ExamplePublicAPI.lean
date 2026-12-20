@@ -28,6 +28,24 @@ example : List Lean.Name := [
   ``trivialKanFibrations_simplicialOvercategoryRelativeComparison_of_leftAnodyne,
   ``isHomotopyCartesian_locallyCartesianFiberSequence]
 
+-- CartesianCategoricalFibrations
+example : List Lean.Name := [
+  ``IsCartesianFibration.categoricalFibrations,
+  ``IsCartesianFibration.categoricalFibrations_of_arbitrary_base]
+-- CovariantModelCategory
+example : List Lean.Name := [
+  ``exists_covariantSimplicialModelCategory,
+  ``sliceSimplicialTensorEnrichedHomIso,
+  ``sliceSimplicialCotensorEnrichedHomIso,
+  ``isPushout_sliceSimplicialPushoutProduct]
+
+-- ContravariantModelCategory
+example : List Lean.Name := [
+  ``exists_contravariantModelCategory,
+  ``exists_contravariantQuillenAdjunction,
+  ``exists_contravariantSimplicialModelCategory,
+  ``overOpSliceSimplicialPushoutProductIso]
+
 -- CartesianFibrations
 example : List Lean.Name := [
   ``isCartesianEdge_comp,

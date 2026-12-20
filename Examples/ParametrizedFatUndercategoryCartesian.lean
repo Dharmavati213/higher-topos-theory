@@ -258,3 +258,79 @@ example :
 
 end
 end ParametrizedFatUndercategoryExamples
+
+namespace ConstantShapeFatUndercategoryExamples
+
+noncomputable section
+
+open CartesianMonoidalCategory (lift snd tensorProductIsBinaryProduct)
+open ParametrizedFatUndercategory
+
+private abbrev Base : SSet.{1} := Δ[1]
+private abbrev Shape : SSet.{1} := Λ[2, (1 : Fin 3)]
+private abbrev Diagram := constantShape Shape Base
+private abbrev Total := constantShape Base Base
+private abbrev base : Over Base := Over.mk (𝟙 Base)
+
+private def p : Total ⟶ base := Over.homMk Total.hom (Category.comp_id _)
+
+private theorem p_cartesian : IsCartesianFibration p.left := by
+  let P := (Δ[0] : SSet.{1})
+  let t := stdSimplex.isTerminalObj₀.from Base
+  let : P.Quasicategory :=
+    (quasicategory_iff_of_isTerminal (𝟙 P) stdSimplex.isTerminalObj₀).2 ⟨innerFibrations.id_mem _⟩
+  have ht : IsCartesianFibration t := by
+    let : InnerFibration t := (quasicategory_iff_of_isTerminal t stdSimplex.isTerminalObj₀).1 inferInstance
+    refine ⟨inferInstance, fun e y _ ↦ ?_⟩
+    let z := SSet.yonedaEquiv y
+    refine ⟨SSet.const z, ?_, stdSimplex.isTerminalObj₀.hom_ext _ _, isPCartesianEdge_const t z⟩
+    rw [SSet.comp_const, ← SSet.yonedaEquiv_symm_zero, Equiv.symm_apply_apply]
+  exact isCartesianFibration_of_isPullback
+    (IsPullback.of_isLimit_binaryFan_of_isTerminal (tensorProductIsBinaryProduct Base Base)
+      stdSimplex.isTerminalObj₀) ht
+
+private def q : Diagram ⟶ Total :=
+  Over.homMk (lift (SSet.const (stdSimplex.obj₀Equiv.symm (0 : Fin 2))) Diagram.hom) (by simp)
+
+private def apex : base ⟶ Total :=
+  Over.homMk (lift (SSet.const (stdSimplex.obj₀Equiv.symm (1 : Fin 2))) (𝟙 Base)) (by simp)
+
+private def cylinderMap : RelativeFatJoin.cylinderOver Diagram base ⟶ Total :=
+  Over.homMk (lift (snd _ _) (RelativeFatJoin.cylinderProjection Diagram base)) (by simp)
+
+private def cone : RelativeFatJoin.obj Diagram base ⟶ Total :=
+  RelativeFatJoin.descOver Diagram base q cylinderMap apex
+    (by
+      apply CartesianMonoidalCategory.hom_ext
+      · simp [cylinderMap, q, SSet.ι₀, SSet.comp_const]
+      · simp [cylinderMap, q])
+    (by
+      apply CartesianMonoidalCategory.hom_ext
+      · simp [cylinderMap, apex, SSet.ι₁, SSet.comp_const]
+      · simpa [cylinderMap, apex, RelativeFatJoin.first, RelativeFatJoin.second] using
+          (pullback.condition (f := Diagram.hom) (g := base.hom)))
+
+private def sectionMap : base ⟶ obj q :=
+  (homEquiv q base).symm ⟨cone, by simp [cone]⟩
+
+private def lowerEdge : Base ⟶ (obj (q ≫ p)).left := (sectionMap ≫ postcomp q p).left
+private def upperTarget : (Δ[0] : SSet.{1}) ⟶ (obj q).left := stdSimplex.δ 0 ≫ sectionMap.left
+
+-- The parameter runs over the nonterminal base, and the constant shape is
+-- the inner horn rather than an infinity-category.
+example :
+    ∃ f : Base ⟶ (obj q).left,
+      stdSimplex.δ 0 ≫ f = upperTarget ∧ f ≫ (postcomp q p).left = lowerEdge ∧
+        f ≫ (obj q).hom = 𝟙 Base ∧
+          HigherToposTheory.IsCartesianEdge (postcomp q p).left f ∧
+            HigherToposTheory.IsCartesianEdge p.left (f ≫ (projection q).left) := by
+  let h := isCartesianFibration_postcomp_constantShape Shape q p p_cartesian
+  have hy : upperTarget ≫ (postcomp q p).left = stdSimplex.δ 0 ≫ lowerEdge := Category.assoc _ _ _
+  obtain ⟨f, htarget, hbase, hcart⟩ := h.1.2 lowerEdge upperTarget hy
+  refine ⟨f, htarget, hbase, ?_, hcart, (h.2 f).1 hcart⟩
+  rw [← Over.w (postcomp q p), ← Category.assoc, hbase]
+  exact Over.w (sectionMap ≫ postcomp q p)
+
+end
+
+end ConstantShapeFatUndercategoryExamples

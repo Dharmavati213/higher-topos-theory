@@ -159,6 +159,12 @@ def vertexIso (p : K ⟶ Y) (s : (Δ[0] : SSet.{u}) ⟶ S) :
     terminalIso SSet.stdSimplex.isTerminalObj₀ ((Over.pullback s).map p)
 
 @[reassoc]
+theorem vertexIso_hom (p : K ⟶ Y) (s : (Δ[0] : SSet.{u}) ⟶ S) :
+    (vertexIso p s).hom = (baseChangeIso s p).hom.left ≫
+      (terminalIso SSet.stdSimplex.isTerminalObj₀ ((Over.pullback s).map p)).hom := by
+  rfl
+
+@[reassoc]
 theorem vertexIso_projection (p : K ⟶ Y) (s : (Δ[0] : SSet.{u}) ⟶ S) :
     (vertexIso p s).hom ≫ fatUndercategoryProjection ((Over.pullback s).map p).left =
       ((Over.pullback s).map (projection p)).left := by

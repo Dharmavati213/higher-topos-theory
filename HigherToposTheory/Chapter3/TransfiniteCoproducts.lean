@@ -1,11 +1,14 @@
 module
 
 public import Mathlib.CategoryTheory.ComposableArrows.Basic
+public import Mathlib.CategoryTheory.Comma.Over.Pullback
 public import Mathlib.CategoryTheory.Limits.Constructions.EventuallyConstant
 public import Mathlib.CategoryTheory.Limits.FunctorCategory.Basic
 public import Mathlib.CategoryTheory.MorphismProperty.Limits
 public import Mathlib.CategoryTheory.MorphismProperty.TransfiniteComposition
 public import Mathlib.SetTheory.Cardinal.Order
+import Mathlib.CategoryTheory.Adjunction.Limits
+import Mathlib.CategoryTheory.Limits.Constructions.Over.Connected
 
 /-!
 # Coproducts of morphisms as transfinite compositions of pushouts
@@ -140,19 +143,6 @@ private theorem isIso_diagram_map_app {X₁ X₂ : Discrete J ⥤ C} (τ : X₁ 
   have := homOfLE_isIso_of_eq (side_mono s j.as h) hj
   exact (ComposableArrows.mk₁ (τ.app ⟨j.as⟩)).map_isIso (homOfLE (side_mono s j.as h))
 
-/-- The component of a step of the diagram at a summand that changes is `τ.app j`, so it is in
-any class `W` that contains `τ.app j` and respects isomorphisms. -/
-private theorem diagram_map_app_mem {X₁ X₂ : Discrete J ⥤ C} (τ : X₁ ⟶ X₂) (W : MorphismProperty C)
-    [W.RespectsIso] {β β' : α} (h : β ≤ β') (j : Discrete J) (h₀ : side s j.as β = 0)
-    (h₁ : side s j.as β' = 1) (hτ : W (τ.app j)) :
-    W (((diagram s τ).map (homOfLE h)).app j) := by
-  change W ((ComposableArrows.mk₁ (τ.app ⟨j.as⟩)).map (homOfLE (side_mono s j.as h)))
-  generalize side_mono s j.as h = hle
-  revert hle
-  rw [h₀, h₁]
-  intro _
-  exact hτ
-
 /-- For `a = 0` and `b = 1`, the map `a ⟶ b` of `ComposableArrows.mk₁ f` is `f`. -/
 private def arrowIsoMk₁ {X Y : C} (f : X ⟶ Y) {a b : Fin 2} (h : a ≤ b) (ha : a = 0) (hb : b = 1) :
     Arrow.mk ((ComposableArrows.mk₁ f).map (homOfLE h)) ≅ Arrow.mk f := by
@@ -214,6 +204,26 @@ private theorem isWellOrderContinuous [OrderBot α] [SuccOrder α] :
           isIso_diagram_map_app τ i.2.le j (h i.1 hi i.2)⟩
     exact ⟨isColimitOfPreserves colim h⟩
 
+/-- At a summand's successor stage the coproduct changes by its actual attaching pushout. -/
+private theorem exists_isPushout_map_succ [SuccOrder α]
+    (hs : Function.Injective s) (hs' : ∀ j, ¬IsMax (s j)) (j : J) :
+    ∃ (l : X₁.obj ⟨j⟩ ⟶ (diagram s τ ⋙ colim).obj (s j))
+      (r : X₂.obj ⟨j⟩ ⟶ (diagram s τ ⋙ colim).obj (Order.succ (s j))),
+      IsPushout (τ.app ⟨j⟩) l r ((diagram s τ ⋙ colim).map (homOfLE (Order.le_succ (s j)))) := by
+  let h := Order.le_succ (s j)
+  let e := arrowIsoMk₁ (τ.app ⟨j⟩) (side_mono s j h) (side_self s j) (side_succ_self hs' j)
+  let el : ((diagram s τ).obj (s j)).obj ⟨j⟩ ≅ X₁.obj ⟨j⟩ := Arrow.leftFunc.mapIso e
+  let er : ((diagram s τ).obj (Order.succ (s j))).obj ⟨j⟩ ≅ X₂.obj ⟨j⟩ :=
+    Arrow.rightFunc.mapIso e
+  refine ⟨el.inv ≫ colimit.ι ((diagram s τ).obj (s j)) ⟨j⟩,
+    er.inv ≫ colimit.ι ((diagram s τ).obj (Order.succ (s j))) ⟨j⟩, ?_⟩
+  rw [Functor.comp_map, colim_map]
+  have sq := isPushout_colimMap ((diagram s τ).map (homOfLE h)) ⟨j⟩ fun k hk ↦
+    isIso_diagram_map_app τ h k (side_succ s (hs' j) fun eq ↦ hk (Discrete.ext (hs eq)))
+  exact sq.of_iso el er (Iso.refl _) (Iso.refl _) (Arrow.w e.hom).symm
+    (by rw [Iso.hom_inv_id_assoc, Iso.refl_hom, Category.comp_id])
+    (by rw [Iso.hom_inv_id_assoc, Iso.refl_hom, Category.comp_id]) (by simp)
+
 /-- Each step of the stages is in `W`: it is a pushout of a component of `τ`, or an
 isomorphism. -/
 private theorem map_succ_mem [SuccOrder α] (hs : Function.Injective s) (hs' : ∀ j, ¬IsMax (s j))
@@ -221,12 +231,9 @@ private theorem map_succ_mem [SuccOrder α] (hs : Function.Injective s) (hs' : �
     (hτ : ∀ j, W (τ.app j)) (β : α) (hβ : ¬IsMax β) :
     W ((diagram s τ ⋙ colim).map (homOfLE (Order.le_succ β))) := by
   by_cases h : ∃ j, s j = β
-  · obtain ⟨j₀, rfl⟩ := h
-    rw [Functor.comp_map, colim_map]
-    refine W.of_isPushout (isPushout_colimMap _ ⟨j₀⟩ fun j hj ↦ ?_).flip
-      (diagram_map_app_mem τ W _ ⟨j₀⟩ (side_self s j₀) (side_succ_self hs' j₀) (hτ _))
-    refine isIso_diagram_map_app τ _ j (side_succ s hβ fun h ↦ hj ?_)
-    exact Discrete.ext (hs h)
+  · obtain ⟨j, rfl⟩ := h
+    obtain ⟨_, _, sq⟩ := exists_isPushout_map_succ τ hs hs' j
+    exact W.of_isPushout sq.flip (hτ _)
   · push Not at h
     have : ∀ j, IsIso (((diagram s τ).map (homOfLE (Order.le_succ β))).app j) := fun j ↦
       isIso_diagram_map_app τ _ j (side_succ s hβ (h j.as))
@@ -269,6 +276,116 @@ private noncomputable def arrowIso (hs : ∀ j, s j < ⊤) :
         exact (e j).hom.w))
 
 end Composition
+
+/-- Place a diagram with a first stage under the object at that stage. -/
+private def underFromBot [OrderBot α] (F : α ⥤ C) : α ⥤ Under (F.obj ⊥) :=
+  F.toUnder (F.obj ⊥) (fun i ↦ F.map (homOfLE bot_le : (⊥ : α) ⟶ i)) (by
+    intro i k g
+    exact (F.map_comp (homOfLE bot_le : (⊥ : α) ⟶ i) g).symm)
+
+private theorem isWellOrderContinuous_underFromBot_pushout [OrderBot α] {F : α ⥤ C}
+    [F.IsWellOrderContinuous] {X : C} (a : F.obj ⊥ ⟶ X) [HasPushoutsAlong a] :
+    (underFromBot F ⋙ Under.pushout a).IsWellOrderContinuous where
+  nonempty_isColimit m hm := by
+    let : OrderBot (Set.Iio m) := {
+      bot := ⟨⊥, hm.bot_lt⟩
+      bot_le _ := bot_le }
+    have : IsConnected (Set.Iio m) := isConnected_of_isInitial _ isInitialBot
+    have hc : IsColimit ((Set.principalSegIio m).cocone (underFromBot F)) :=
+      isColimitOfReflects (Under.forget _) (F.isColimitOfIsWellOrderContinuous m hm)
+    exact ⟨isColimitOfPreserves (Under.pushout a) hc⟩
+
+private theorem isPushout_changeRoot {A X : C} (a : A ⟶ X) [HasPushoutsAlong a]
+    {P Q : Under A} (u : P ⟶ Q) :
+    IsPushout u.right (pushout.inl P.hom a) (pushout.inl Q.hom a)
+      ((Under.pushout a).map u).right := by
+  let k : pushout P.hom a ⟶ pushout Q.hom a := ((Under.pushout a).map u).right
+  have h : pushout.inr P.hom a ≫ k = pushout.inr Q.hom a := pushout.inr_desc _ _ _
+  have h' : u.right ≫ pushout.inl Q.hom a = pushout.inl P.hom a ≫ k :=
+    (pushout.inl_desc _ _ _).symm
+  apply IsPushout.of_left _ h' (IsPushout.of_hasPushout P.hom a)
+  rw [Under.w u, h]
+  exact IsPushout.of_hasPushout _ _
+
+section SingleCellRefinement
+
+variable {J : Type w} [LinearOrder J] [WellFoundedLT J]
+
+noncomputable local instance : OrderBot (WithTop J) := WellFoundedLT.toOrderBot _
+noncomputable local instance : SuccOrder (WithTop J) := SuccOrder.ofLinearWellFoundedLT _
+
+/-- A single-cell refinement of one coproduct attachment, towards HTT Remark A.1.2.8
+(April 2017, [printed p. 792](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=810)).
+Each generator has one successor step. The top stage represents the original arrow under
+its source. The empty family has a single stage and no attaching steps. -/
+structure SingleCellRefinement {X₁ X₂ : Discrete J ⥤ C} (τ : X₁ ⟶ X₂) {X Y : C}
+    (f : X ⟶ Y) where
+  diagram : WithTop J ⥤ Under X
+  initial : Under.mk (𝟙 X) ≅ diagram.obj ⊥
+  terminal : diagram.obj ⊤ ≅ Under.mk f
+  continuous : diagram.IsWellOrderContinuous
+  isPushout (j : J) :
+    ∃ (l : X₁.obj ⟨j⟩ ⟶ (diagram.obj (j : WithTop J)).right)
+      (r : X₂.obj ⟨j⟩ ⟶ (diagram.obj (Order.succ (j : WithTop J))).right),
+      IsPushout (τ.app ⟨j⟩) l r
+        (diagram.map (homOfLE (Order.le_succ (j : WithTop J)))).right
+
+/-- On underlying objects the map of the whole chain, with its endpoint comparisons,
+is the originally attached arrow. -/
+theorem SingleCellRefinement.endMap {X₁ X₂ : Discrete J ⥤ C} {τ : X₁ ⟶ X₂}
+    {X Y : C} {f : X ⟶ Y} (R : SingleCellRefinement τ f) :
+    (R.initial.hom ≫ R.diagram.map (homOfLE (bot_le : (⊥ : WithTop J) ≤ ⊤)) ≫
+      R.terminal.hom).right = f := by
+  simpa only [Under.mk_hom, Category.id_comp] using
+    Under.w (R.initial.hom ≫ R.diagram.map (homOfLE (bot_le : (⊥ : WithTop J) ≤ ⊤)) ≫
+      R.terminal.hom)
+
+/-- Refine an actual pushout of a coproduct of arrows under the original attachment root.
+The stages replace the summands in the given well-order and are pushed out along the root
+map. The terminal isomorphism identifies the root map with the supplied pushout leg. -/
+@[no_expose]
+noncomputable def singleCellRefinementOfPushout [HasPushouts C] [HasColimitsOfShape (Discrete J) C]
+    {X₁ X₂ : Discrete J ⥤ C} (τ : X₁ ⟶ X₂) {X Y : C}
+    {a : colimit X₁ ⟶ X} {b : colimit X₂ ⟶ Y} {f : X ⟶ Y}
+    (sq : IsPushout (colim.map τ) a b f) : SingleCellRefinement τ f := by
+  let s : J → WithTop J := WithTop.some
+  have hs : Function.Injective s := WithTop.coe_injective
+  have ht (j : J) : s j < ⊤ := WithTop.coe_lt_top j
+  let F := diagram s τ ⋙ colim
+  let start := F.obj ⊥
+  let roots : WithTop J ⥤ Under start := underFromBot F
+  let e := arrowIso τ ht
+  let el : start ≅ colimit X₁ := Arrow.leftFunc.mapIso e
+  let er : F.obj ⊤ ≅ colimit X₂ := Arrow.rightFunc.mapIso e
+  let a' : start ⟶ X := el.hom ≫ a
+  let stages := roots ⋙ Under.pushout a'
+  refine ⟨stages, ?_, ?_, ?_, ?_⟩
+  · change Under.mk (𝟙 X) ≅ (Under.pushout a').obj (roots.obj ⊥)
+    have hroot : (roots.obj ⊥).hom = 𝟙 start := F.map_id _
+    have hI : IsIso (roots.obj ⊥).hom := hroot.symm ▸ IsIso.id start
+    let r := pushout.inr (roots.obj ⊥).hom a'
+    have hr : IsIso r :=
+      (IsPushout.of_hasPushout (roots.obj ⊥).hom a').isIso_inr_of_isIso (inst := hI)
+    exact Under.isoMk (@asIso _ _ _ _ r hr) (Category.id_comp _)
+  · have sq' : IsPushout (roots.obj ⊤).hom a' (er.hom ≫ b) f :=
+      sq.of_iso el.symm er.symm (Iso.refl _) (Iso.refl _)
+        (Arrow.w e.inv).symm (by simp only [a', Iso.refl_hom, Category.comp_id,
+          Iso.symm_hom, Iso.inv_hom_id_assoc])
+        (by
+          rw [Iso.refl_hom, Category.comp_id]
+          exact (er.inv_hom_id_assoc b).symm)
+        (by simp)
+    exact Under.isoMk sq'.isoPushout.symm sq'.inr_isoPushout_inv
+  · have : F.IsWellOrderContinuous := isWellOrderContinuous s τ
+    exact isWellOrderContinuous_underFromBot_pushout a'
+  · intro j
+    let m : (j : WithTop J) ⟶ Order.succ (j : WithTop J) := homOfLE (Order.le_succ _)
+    obtain ⟨l, r, h⟩ := exists_isPushout_map_succ τ hs
+      (fun j ↦ not_isMax_of_lt (ht j)) j
+    exact ⟨l ≫ pushout.inl _ a', r ≫ pushout.inl _ a',
+      h.paste_vert (isPushout_changeRoot a' (roots.map m))⟩
+
+end SingleCellRefinement
 
 end TransfiniteCoproduct
 

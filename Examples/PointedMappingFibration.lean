@@ -2,6 +2,7 @@ module
 
 import HigherToposTheory.Chapter4.ColimitSpaceTotalHomotopyType
 import HigherToposTheory.Chapter4.SpacesColimitExistence
+import HigherToposTheory.Chapter4.SpacesLimitExistence
 import HigherToposTheory.Chapter4.LimitSectionCriterion
 import HigherToposTheory.Chapter4.PointedSectionSpaces
 import HigherToposTheory.Chapter3.LeftFibrationCotensor
@@ -35,6 +36,16 @@ private abbrev K := (SSet.uliftFunctor.{1, 0}).obj (nerve ℕ)
 private instance : FunctorToTypes.Small.{0} K := fun d ↦ by
   change Small.{0} (ULift.{1} ((nerve ℕ).obj d))
   infer_instance
+
+-- The strict diagram that collapses two points has a limit in spaces.
+-- The constructed cone extends that diagram with its small section model as apex.
+example :
+    let b := strictKanDiagramNerve stages stages_kan
+    ∃ q : simplicialLeftCone K ⟶ spaces.{0},
+      simplicialLeftConeDiagram.app K ≫ q = b ∧
+      simplicialLeftConePoint.app K ≫ q = SSet.const (spaces.ofKan (pointedSectionKan b)) ∧
+      IsLimitDiagram q :=
+  exists_limitDiagram_spaces (strictKanDiagramNerve stages stages_kan)
 
 private abbrev i := simplicialRightConeDiagram.app K
 
