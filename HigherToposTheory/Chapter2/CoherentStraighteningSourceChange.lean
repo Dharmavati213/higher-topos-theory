@@ -120,5 +120,72 @@ def coherentStraighteningSourceChange (p : T ⟶ S) (φ : coherentRealization.ob
       congrFun (component_fromLeg f (coherentRealization.map p ≫ φ)) x]
     exact mapFromLeg_congr (composeLeg p φ _) (composeLeg p φ _) f.left _ _ x
 
+private abbrev coneFromLeg {X : SSet.{u}} (a : coherentRealization.obj X ⟶ B) :=
+  pushout (oldLeg X) a
+
+private abbrev isoFromLeg {a b : coherentRealization.obj X ⟶ B} (e : a = b) :=
+  eqToIso (congrArg coneFromLeg e)
+
+private theorem isoFromLeg_inl {a b : coherentRealization.obj X ⟶ B} (e : a = b) :
+    pushout.inl (oldLeg X) a ≫ (isoFromLeg e).hom = pushout.inl (oldLeg X) b := by
+  subst b
+  simp [isoFromLeg]
+
+private theorem isoFromLeg_inr {a b : coherentRealization.obj X ⟶ B} (e : a = b) :
+    pushout.inr (oldLeg X) a ≫ (isoFromLeg e).hom = pushout.inr (oldLeg X) b := by
+  subst b
+  simp [isoFromLeg]
+
+/-- The isomorphism of the actual relative cones obtained by reassociating the realized base map. -/
+def coherentRelativeConeSourceChange (p : T ⟶ S) (φ : coherentRealization.obj S ⟶ B)
+    (r : X ⟶ T) : coherentRelativeCone (r ≫ p) φ ≅
+      coherentRelativeCone r (coherentRealization.map p ≫ φ) :=
+  isoFromLeg (composeLeg p φ (Over.mk r))
+
+@[reassoc]
+theorem coherentRelativeConeSourceChange_inl (p : T ⟶ S) (φ : coherentRealization.obj S ⟶ B)
+    (r : X ⟶ T) : pushout.inl (coherentRealization.map (simplicialJoinInl X (Δ[0] : SSet.{u})))
+      (coherentRealization.map (r ≫ p) ≫ φ) ≫
+      (coherentRelativeConeSourceChange p φ r).hom =
+    pushout.inl (coherentRealization.map (simplicialJoinInl X (Δ[0] : SSet.{u})))
+      (coherentRealization.map r ≫ (coherentRealization.map p ≫ φ)) :=
+  isoFromLeg_inl (composeLeg p φ (Over.mk r))
+
+@[reassoc]
+theorem coherentRelativeConeSourceChange_base (p : T ⟶ S) (φ : coherentRealization.obj S ⟶ B)
+    (r : X ⟶ T) : coherentRelativeConeBase (r ≫ p) φ ≫
+      (coherentRelativeConeSourceChange p φ r).hom =
+    coherentRelativeConeBase r (coherentRealization.map p ≫ φ) :=
+  isoFromLeg_inr (composeLeg p φ (Over.mk r))
+
+theorem coherentRelativeConeSourceChange_apex (p : T ⟶ S) (φ : coherentRealization.obj S ⟶ B)
+    (r : X ⟶ T) : ((coherentRelativeConeSourceChange p φ r).hom).obj
+      (coherentRelativeConeApex (r ≫ p) φ) =
+    coherentRelativeConeApex r (coherentRealization.map p ≫ φ) :=
+  congrArg (fun k : coherentRealization.obj (simplicialJoin X Δ[0]) ⟶
+    coherentRelativeCone r (coherentRealization.map p ≫ φ) ↦ k.obj (coherentConeVertex X))
+    (coherentRelativeConeSourceChange_inl p φ r)
+
+private theorem diagramFromLeg_component_eqToHom {a b : coherentRealization.obj X ⟶ B}
+    (e : a = b) (x : B) :
+    SimplicialPresheafDiagram.component (eqToHom (congrArg diagramFromLeg e)) x =
+      homMap (isoFromLeg e).hom
+        (congrArg (fun k : B ⟶ coneFromLeg b ↦ k.obj x) (isoFromLeg_inr e))
+        (congrArg (fun k ↦ k.obj (coherentConeVertex X)) (isoFromLeg_inl e)) := by
+  subst b
+  rw [eqToHom_refl, SimplicialPresheafDiagram.component_id]
+  change 𝟙 _ = homMap (EnrichedFunctor.id SSet.{u} (coneFromLeg a)) rfl rfl
+  rfl
+
+/-- The source-change transformation is induced by the isomorphism of the original relative cones. -/
+theorem coherentStraighteningSourceChange_hom_component (p : T ⟶ S)
+    (φ : coherentRealization.obj S ⟶ B) (P : Over T) (x : B) :
+    SimplicialPresheafDiagram.component ((coherentStraighteningSourceChange p φ).hom.app P) x =
+      homMap (coherentRelativeConeSourceChange p φ P.hom).hom
+        (congrArg (fun k : B ⟶ coherentRelativeCone P.hom (coherentRealization.map p ≫ φ) ↦ k.obj x)
+          (coherentRelativeConeSourceChange_base p φ P.hom))
+        (coherentRelativeConeSourceChange_apex p φ P.hom) :=
+  diagramFromLeg_component_eqToHom (composeLeg p φ P) x
+
 end
 end HigherToposTheory
