@@ -243,7 +243,7 @@ private theorem commaToBase_evaluation (δ : X ⟶ Y) (q : Y ⟶ S)
 private theorem identity_probe (s : S _⦋0⦌) {U : SSet.{u}} (b : U ⟶ Δ[0]) :
     (simplicialOvercategoryHomEquiv (point s) U (b ≫ actualPointOvercategoryIdentity s)).val =
       stdSimplex.isTerminalObj₀.from _ ≫ point s := by
-  rw [simplicialOvercategoryHomEquiv_naturality, actualIdentity_joinMap,
+  rw [simplicialOvercategoryHomEquiv_naturality, actualPointOvercategoryIdentity_evaluation,
     SSet.comp_const, SSet.comp_const]
 
 private theorem joinMap_comp {U V W : SSet.{u}} (a : U ⟶ V) (b : V ⟶ W) :
@@ -331,7 +331,7 @@ theorem fiberComma_isPullback (w : δ ≫ q = p) (s : S _⦋0⦌) (y : Δ[0] ⟶
 private theorem constant_on_identity_join (s : S _⦋0⦌) :
     simplicialJoinBifunctor.map (actualPointOvercategoryIdentity s ×ₘ 𝟙 _) ≫
       universalJoinMap s = SSet.const s := by
-  rw [← simplicialOvercategoryHomEquiv_naturality, Category.comp_id, actualIdentity_joinMap]
+  rw [← simplicialOvercategoryHomEquiv_naturality, Category.comp_id, actualPointOvercategoryIdentity_evaluation]
 
 private theorem fold_naturality {A B : SSet.{u}} (f : A ⟶ B) :
     simplicialJoinBifunctor.map
@@ -362,7 +362,7 @@ private theorem stationary_contraction (s : S _⦋0⦌) :
   apply (simplicialOvercategoryHomEquiv (point s) _).injective
   apply Subtype.ext
   rw [simplicialOvercategoryHomEquiv_naturality, simplicialOvercategoryHomEquiv_naturality,
-    pointOvercategoryCone_probe, simplicialOvercategoryHomEquiv_naturality, actualIdentity_joinMap,
+    pointOvercategoryCone_probe, simplicialOvercategoryHomEquiv_naturality, actualPointOvercategoryIdentity_evaluation,
     SSet.comp_const]
   rw [← Category.assoc (simplicialJoinBifunctor.map
     (simplicialJoinBifunctor.map (a ×ₘ 𝟙 Δ[0]) ×ₘ 𝟙 Δ[0])), fold_naturality,
