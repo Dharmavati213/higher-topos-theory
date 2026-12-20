@@ -899,7 +899,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 5.5.4.8,Remark,5.5.4,495,477,planned,,
 5.5.4.9,Example,5.5.4,496,478,planned,,
 5.5.4.10,Remark,5.5.4,496,478,planned,,
-5.5.4.11,Lemma,5.5.4,496,478,proved,HigherToposTheory.LocalEquivalences.isStronglySaturated_isLocalEquivalence,"Local equivalences for any original arrow class are closed under coherent pushouts and all small arrow colimits, and satisfy two out of three."
+5.5.4.11,Lemma,5.5.4,496,478,planned,,
 5.5.4.12,Lemma,5.5.4,496,478,planned,,
 5.5.4.13,Lemma,5.5.4,496,478,planned,,
 5.5.4.14,Lemma,5.5.4,498,480,planned,,

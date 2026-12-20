@@ -2,6 +2,8 @@ module
 
 public import HigherToposTheory.Chapter5.PrintedYonedaMapping
 public import HigherToposTheory.Chapter5.FactorizationSystems
+public import LeanFormalizations.Quasicategories.FilteredUniverse
+public import LeanFormalizations.Quasicategories.RightFibrationLocalizedTransport
 
 import all HigherToposTheory.Chapter5.PrintedYonedaMapping
 import all HigherToposTheory.Chapter5.FactorizationSystems
@@ -13,6 +15,7 @@ import all HigherToposTheory.Chapter4.PointedMappingFiberComparison
 import all LeanFormalizations.Quasicategories.KappaRightExactUniverse
 import HigherToposTheory.Chapter4.SpacesLimitExistence
 import all HigherToposTheory.Chapter5.PrintedYonedaLimits
+import LeanFormalizations.Quasicategories.OvercategoryRightFibration
 
 /-!
 # Strong saturation of local equivalences
@@ -28,7 +31,7 @@ open CartesianMonoidalCategory
 open LeanFormalizations.Quasicategories
 open scoped CategoryTheory.Prod Simplicial
 
-universe u v
+universe u v w
 
 namespace HigherToposTheory
 
@@ -52,13 +55,34 @@ def representedEdge {C : SSet.{u}} (z : C _⦋0⦌) (f : (Δ[1] : SSet.{u}) ⟶ 
   (uliftStdIso.{u, u + 1} ⦋1⦌).inv ≫ SSet.uliftFunctor.{u + 1, u}.map (edgeOp f) ≫
     representedBy z
 
-/-- HTT Definition 5.5.4.1. Locality for a class of arrows, tested by
-precomposition into the given object on the actual representable. -/
+/-- The original precomposition test, formed by terminal and initial evaluation on
+the sections of `C_{/z} → C` over the given edge. -/
+def nativePrecomposition {C : SSet.{u}} [C.Quasicategory] (z : C _⦋0⦌)
+    (f : (Δ[1] : SSet.{u}) ⟶ C) :
+    KanHomotopyCategory.rightVertexFiber (leftJoinExtensionsProjection (SSet.const (X := Δ[0]) z))
+        (rightFibrations_leftJoinExtensionsProjection _) (stdSimplex.δ 0 ≫ f) ⟶
+      KanHomotopyCategory.rightVertexFiber (leftJoinExtensionsProjection (SSet.const (X := Δ[0]) z))
+        (rightFibrations_leftJoinExtensionsProjection _) (stdSimplex.δ 1 ≫ f) :=
+  KanHomotopyCategory.reverseEdgeTransport (leftJoinExtensionsProjection (SSet.const (X := Δ[0]) z))
+    (rightFibrations_leftJoinExtensionsProjection _) f
+
+/-- In the actual pullback over the edge, the localized inclusion of the terminal
+fiber is invertible exactly when the native precomposition test is invertible. -/
+theorem isIso_nativePrecomposition_iff_terminalInclusion {C : SSet.{u}} [C.Quasicategory]
+    (z : C _⦋0⦌) (f : (Δ[1] : SSet.{u}) ⟶ C) :
+    IsIso (nativePrecomposition z f) ↔
+      IsIso (KanHomotopyCategory.localizedEdgeVertexInclusion
+        (leftJoinExtensionsProjection (SSet.const (X := Δ[0]) z))
+        (rightFibrations_leftJoinExtensionsProjection _) f 0) :=
+  (KanHomotopyCategory.isIso_localizedEdgeVertexInclusion_terminal_iff
+    (leftJoinExtensionsProjection (SSet.const (X := Δ[0]) z)) (rightFibrations_leftJoinExtensionsProjection _) f).symm
+
+/-- Locality for a class of arrows, tested on the represented edges
+into the given object. -/
 def IsLocal {C : SSet.{u}} (S : Set ((Δ[1] : SSet.{u}) ⟶ C)) (z : C _⦋0⦌) : Prop :=
   ∀ f ∈ S, IsEquivalenceEdge (representedEdge z f)
 
-/-- HTT Definition 5.5.4.1. An arrow seen as an equivalence by every
-local object's representable. -/
+/-- An arrow seen as an equivalence by every local object's representable. -/
 def IsLocalEquivalence {C : SSet.{u}} (S : Set ((Δ[1] : SSet.{u}) ⟶ C))
     (f : (Δ[1] : SSet.{u}) ⟶ C) : Prop :=
   ∀ z, IsLocal S z → IsEquivalenceEdge (representedEdge z f)
@@ -70,14 +94,16 @@ private abbrev arrowAt {K C : SSet.{u}} (q : K ⟶ (ihom interval.{u}).obj C)
   edgeOfArrowVertex (q.app (op ⦋0⦌) x)
 
 /-- HTT Definition 5.5.4.5. The closure conditions use the actual pushout
-square, the cone in the arrow quasicategory, and all three faces of the
-same 2-simplex. -/
+square, cones of degreewise small shapes in the arrow quasicategory, and
+all three faces of the same 2-simplex. The smallness universe is independent
+of the ambient universe. -/
 structure IsStronglySaturated {C : SSet.{u}} (S : Set ((Δ[1] : SSet.{u}) ⟶ C)) : Prop where
   pushout {s : (Δ[1] : SSet.{u}) ⟶ (ihom (Δ[1] : SSet.{u})).obj C} :
     IsColimitDiagram (arrowCoherentPushoutSquare s) →
     edgeOfArrowVertex (s.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0)) ∈ S →
     edgeOfArrowVertex (s.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 1)) ∈ S
   colimit {K : SSet.{u}} {q : simplicialRightCone K ⟶ (ihom (Δ[1] : SSet.{u})).obj C} :
+    FunctorToTypes.Small.{w} K →
     IsColimitDiagram q →
     (∀ x : K _⦋0⦌, edgeOfArrowVertex ((simplicialRightConeDiagram.app K ≫ q).app (op ⦋0⦌) x) ∈ S) →
     edgeOfArrowVertex (q.app (op ⦋0⦌) (simplicialRightConeVertex K)) ∈ S
@@ -611,16 +637,16 @@ private theorem representedTriangle_face {C : SSet.{u}} (z : C _⦋0⦌) (s : (�
   rw [h, Category.assoc, ← Functor.map_comp]
   rfl
 
-/-- HTT Lemma 5.5.4.11. For any class of original arrows in a
-quasicategory admitting small colimits, the local equivalences are
-strongly saturated. -/
+/-- Strong saturation of the representable tests in HTT Lemma 5.5.4.11.
+Colimit existence is required only for the admitted degreewise small shapes. -/
 theorem isStronglySaturated_isLocalEquivalence {C : SSet.{u}} [C.Quasicategory]
-    (hC : ∀ (K : SSet.{u}) (p : K ⟶ C), ∃ q : simplicialRightCone K ⟶ C,
+    (hC : ∀ (K : SSet.{u}), FunctorToTypes.Small.{w} K → ∀ (p : K ⟶ C),
+      ∃ q : simplicialRightCone K ⟶ C,
       simplicialRightConeDiagram.app K ≫ q = p ∧ IsColimitDiagram q)
     (S : Set ((Δ[1] : SSet.{u}) ⟶ C)) :
-    IsStronglySaturated {f | IsLocalEquivalence S f} where
+    IsStronglySaturated.{u, w} {f | IsLocalEquivalence S f} where
   pushout hF hf z hz := representedEquivalences_pushout z hF (hf z hz)
-  colimit hq hBase z hz := representedEquivalences_colimit z (hC _) hq (fun x ↦ hBase x z hz)
+  colimit hK hq hBase z hz := representedEquivalences_colimit z (hC _ hK) hq (fun x ↦ hBase x z hz)
   twoOfThree s := by
     refine ⟨fun hf hg z hz ↦ ?_, fun hf hh z hz ↦ ?_, fun hg hh z hz ↦ ?_⟩
     all_goals
