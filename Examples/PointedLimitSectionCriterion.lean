@@ -127,6 +127,24 @@ private def collapseEdge : Edge (spaces.ofKan TwoPoints) (spaces.ofKan onePointS
   Edge.mk (ordinaryChainSimplex (ComposableArrows.mk₁ collapse))
     (spaces.vertexEquiv.injective (by rfl)) (spaces.vertexEquiv.injective (by rfl))
 
+private abbrev oppositeCollapse : interval.op ⟶ spaces.{0}.op :=
+  SSet.opFunctor.map (SSet.yonedaEquiv.symm collapseEdge.edge)
+
+private abbrev markedCollapsePullback : MarkedSSetOver interval.op :=
+  (MarkedSSet.sharpOver interval.op).obj
+    (Over.mk (pullback.snd (SSet.opFunctor.map pointedSpacesProjection) oppositeCollapse))
+
+-- Marked unstraightening over the reversal of the collapse from two points to one.
+example : MarkedSSet.IsCartesianFibrant markedCollapsePullback :=
+  coherentPointedMarkedUnstraightening_isCartesianFibrant oppositeCollapse
+
+example (X : MarkedSSetOver interval.op) :
+    ((coherentMarkedStraighteningFunctor (coherentOppositeSpacesLabel oppositeCollapse)).obj X ⟶
+      MarkedSimplicialPresheafDiagram.sharp.obj
+        (coherentRepresentableDiagram coherentOppositeSpacesPoint.{0})) ≃
+      (X ⟶ markedCollapsePullback) :=
+  coherentPointedMarkedUnstraighteningHomEquiv oppositeCollapse X
+
 private abbrev coneShape := simplicialLeftCone interval
 private abbrev constantCones : spaces.{0} ⟶ (ihom coneShape).obj spaces.{0} :=
   curry (snd coneShape spaces)

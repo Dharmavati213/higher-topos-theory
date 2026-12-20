@@ -2,8 +2,10 @@ module
 
 public import HigherToposTheory.Chapter2.RepresentableCoherentUnstraightening
 public import HigherToposTheory.Chapter3.PointedSpacesClassifier
+public import HigherToposTheory.Chapter3.SharpCoherentUnstraightening
 public import HigherToposTheory.Chapter4.ClassifiedLeftFibrationLimits
 import all LeanFormalizations.Quasicategories.CartesianEdgeAmbientChange
+import LeanFormalizations.Quasicategories.FilteredUniverse
 import HigherToposTheory.Chapter2.CoherentNerveRightMappingUniverse
 
 /-!
@@ -23,7 +25,7 @@ open CategoryTheory EnrichedCategory Limits MonoidalCategory Opposite SSet
 open LeanFormalizations.Quasicategories
 open HigherToposTheory.RelativeNerve (rightSpacesPoint pointedSpacesRightProjection
   pointedSpacesSliceOppositeIso pointedSpacesSliceOppositeIso_projection)
-open scoped Simplicial
+open scoped Simplicial SSet.modelCategoryQuillen
 
 universe u
 
@@ -127,6 +129,46 @@ def coherentPointedRightUnstraighteningIso {S : SSet.{u + 1}} (b : S ⟶ spaces.
       (by simp) (by simp) liftedSliceToOpposite_projection.symm (hf.trans (Category.id_comp b).symm)
   refine coherentRepresentableUnstraighteningIso φ coherentOppositeSpacesPoint ≪≫ ?_
   exact Over.isoMk h.isoPullback h.isoPullback_hom_snd
+
+/-- Give the actual pointed pullback its Cartesian marking, which is maximal
+since the opposite pointed projection is a right fibration. -/
+def coherentPointedMarkedUnstraighteningIso {S : SSet.{u + 1}} (b : S ⟶ spaces.{u}.op) :
+    (sharpCoherentUnstraightening (coherentOppositeSpacesLabel b)).obj
+      (coherentRepresentableDiagram coherentOppositeSpacesPoint.{u}) ≅
+      (MarkedSSet.sharpOver S).obj
+        (Over.mk (pullback.snd (SSet.opFunctor.map pointedSpacesProjection) b)) :=
+  (MarkedSSet.sharpOver S).mapIso (coherentPointedRightUnstraighteningIso b)
+
+/-- The actual point slice represents marked maps into the fully marked
+pointed representable on an arbitrary opposite spaces diagram. -/
+def coherentPointedMarkedUnstraighteningHomEquiv {S : SSet.{u + 1}}
+    (b : S ⟶ spaces.{u}.op) (X : MarkedSSetOver S) :
+    ((coherentMarkedStraighteningFunctor (coherentOppositeSpacesLabel b)).obj X ⟶
+      MarkedSimplicialPresheafDiagram.sharp.obj
+        (coherentRepresentableDiagram coherentOppositeSpacesPoint.{u})) ≃
+      (X ⟶ (MarkedSSet.sharpOver S).obj
+        (Over.mk (pullback.snd (SSet.opFunctor.map pointedSpacesProjection) b))) :=
+  (sharpCoherentUnstraighteningHomEquiv (coherentOppositeSpacesLabel b) X
+    (coherentRepresentableDiagram coherentOppositeSpacesPoint.{u})).trans
+      (coherentPointedMarkedUnstraighteningIso b).homToEquiv
+
+/-- The fully marked actual pointed pullback is Cartesian fibrant. -/
+theorem coherentPointedMarkedUnstraightening_isCartesianFibrant {S : SSet.{u + 1}}
+    (b : S ⟶ spaces.{u}.op) :
+    MarkedSSet.IsCartesianFibrant ((MarkedSSet.sharpOver S).obj
+      (Over.mk (pullback.snd (SSet.opFunctor.map pointedSpacesProjection) b))) := by
+  let F := coherentRepresentableDiagram coherentOppositeSpacesPoint.{u}
+  let hKan (x : coherentOppositeSpaces.{u}) : (F.presheaf.value x).KanComplex := by
+    let K := (show KanCat.{u}ᵒᵖ from x).unop
+    let e := coherentPointedRepresentableValueIso x
+    let : ((SSet.uliftFunctor.{u + 1, u}).obj K.obj).KanComplex :=
+      (kanComplex_ulift_iff K.obj).2 K.property
+    have : HomotopicalAlgebra.Fibration e.hom :=
+      (SSet.modelCategoryQuillen.fibration_iff _).2
+        ((HomotopicalAlgebra.fibrations SSet.{u + 1}).of_isIso _)
+    exact HomotopicalAlgebra.isFibrant_of_fibration e.hom
+  exact (sharpCoherentUnstraightening_isCartesianFibrant (coherentOppositeSpacesLabel b) F).of_iso
+    (coherentPointedMarkedUnstraighteningIso b).symm
 
 /-- Reverse the actual coherent right unstraightening of the opposite
 label and identify its double-opposite base with the original base. -/
