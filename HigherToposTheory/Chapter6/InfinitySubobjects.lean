@@ -65,10 +65,11 @@ descend along universal `N(Δ)ᵒᵖ`-indexed colimits
 equivalence and `m ≤ m'`. Base change of effective epimorphisms (HTT Remark 6.2.3.8) is not
 needed.
 
-The lifting property of a pullback square in the homotopy category (`exists_lift_of_isCartesianEdge`)
-uses the shared comparison `ArrowHomotopyComparison.comparison` and its fullness
-(`exists_edge_of_comparison_hom`). The proof that the outer cone is a colimit diagram builds the
-edge of the undercategory between the two cones as in
+The lifting property of a pullback square in the homotopy category
+(`exists_lift_of_isCartesianEdge`) uses the shared comparison
+`ArrowHomotopyComparison.comparison` and its fullness (`exists_edge_of_comparison_hom`). The
+proof that the outer cone is a colimit diagram builds the edge of the undercategory between the
+two cones as in
 `CechTruncation.isEquivalenceEdge_apexEdge_of_isColimitDiagram`. Private Book declarations reached
 through `import all`: `stdSimplex_δ_zero_δ_two`, `stdSimplex_δ_one_δ_two` and
 `isEquivalenceEdge_comp_const` (`Chapter6/MonomorphismCriteria`), `arrowEndpoint_of_point`
@@ -132,7 +133,8 @@ theorem isMonomorphism_of_isIso {c d : C _⦋0⦌} (f : SSet.Edge c d) (hf : IsI
 protected def id (x : C _⦋0⦌) : InfinityMonoOver x where
   source := x
   hom := SSet.Edge.id x
-  isMonomorphism := isMonomorphism_of_isIso _ (by rw [SSet.HomotopyCategory.homMk_id]; infer_instance)
+  isMonomorphism :=
+    isMonomorphism_of_isIso _ (by rw [SSet.HomotopyCategory.homMk_id]; infer_instance)
 
 theorem le_id (m : InfinityMonoOver x) : m ≤ InfinityMonoOver.id x :=
   ⟨homMk m.hom, by simp [InfinityMonoOver.id]⟩
@@ -223,7 +225,8 @@ private theorem exists_lift_of_isCartesianEdge {C : SSet.{u}} [C.Quasicategory]
     exists_edge_of_homotopyCategory_hom φ
   let b := arrowVertexOfEdge φe
   have hb₀ : (arrowEndpoint C 0).app _ b = z := arrowVertexOfEdge_endpoint_zero φe
-  have hb₁ : (arrowEndpoint C 1).app _ b = (arrowEndpoint C 1).app _ s := arrowVertexOfEdge_endpoint_one φe
+  have hb₁ : (arrowEndpoint C 1).app _ b = (arrowEndpoint C 1).app _ s :=
+    arrowVertexOfEdge_endpoint_one φe
   have harrb : arr b = eqToHom (congrArg HomotopyCategory.mk hb₀) ≫ φ ≫
       eqToHom (congrArg HomotopyCategory.mk hb₁.symm) := by
     rw [arr, homMk_evaluatedEdge_arrowVertexOfEdge, hφe]
@@ -235,12 +238,14 @@ private theorem exists_lift_of_isCartesianEdge {C : SSet.{u}} [C.Quasicategory]
     Arrow.homMk (eqToHom (congrArg HomotopyCategory.mk hb₀) ≫ ψ)
       (eqToHom (congrArg HomotopyCategory.mk hb₁) ≫ homMk (F.map (arrowEndpoint C 1))) hw
   obtain ⟨Fe, hFe⟩ := exists_edge_of_comparison_hom τ
-  have hFe₁ : homMk (Fe.map (arrowEndpoint C 1)) = eqToHom (congrArg HomotopyCategory.mk hb₁) ≫ homMk (F.map (arrowEndpoint C 1)) := by
+  have hFe₁ : homMk (Fe.map (arrowEndpoint C 1)) =
+      eqToHom (congrArg HomotopyCategory.mk hb₁) ≫ homMk (F.map (arrowEndpoint C 1)) := by
     have := congrArg Arrow.Hom.right hFe
     simp only [LeanFormalizations.Quasicategories.ArrowHomotopyComparison.comparison_map_right,
       SSet.mapHomotopyCategory_map_homMk, τ] at this
     exact this
-  obtain ⟨cs⟩ := compStruct_of_homMk_comp_eq (e := SSet.Edge.id ((arrowEndpoint C 1).app _ s)) (f := F.map (arrowEndpoint C 1))
+  obtain ⟨cs⟩ := compStruct_of_homMk_comp_eq (e := SSet.Edge.id ((arrowEndpoint C 1).app _ s))
+    (f := F.map (arrowEndpoint C 1))
     (g := (Fe.map (arrowEndpoint C 1)).ofEq hb₁ rfl) (by
       rw [homMk_reindex (e := (Fe.map (arrowEndpoint C 1)).ofEq hb₁ rfl)
         (e' := Fe.map (arrowEndpoint C 1)) hb₁.symm rfl rfl, hFe₁]
@@ -296,7 +301,8 @@ private theorem evaluatedEdge_edge {C : SSet.{u}} (v : ((ihom (Δ[1] : SSet.{u})
 
 /-- `F` is a pullback square of `m : a → d` along `f : c → d`: an edge of `Fun(Δ¹, C)` over `f`
 with target `m`, Cartesian for target evaluation. -/
-private def IsMonoPullbackSquare {C : SSet.{u}} (F : (Δ[1] : SSet.{u}) ⟶ (ihom (Δ[1] : SSet.{u})).obj C)
+private def IsMonoPullbackSquare {C : SSet.{u}}
+    (F : (Δ[1] : SSet.{u}) ⟶ (ihom (Δ[1] : SSet.{u})).obj C)
     {a c d : C _⦋0⦌} (f : SSet.Edge c d) (m : SSet.Edge a d) : Prop :=
   IsCartesianEdge (arrowEndpoint C 1) F ∧ F ≫ arrowEndpoint C 1 = SSet.yonedaEquiv.symm f.edge ∧
     arrowVertexEquiv C (SSet.yonedaEquiv (stdSimplex.δ 0 ≫ F)) = SSet.yonedaEquiv.symm m.edge
@@ -306,7 +312,8 @@ private theorem exists_isMonoPullbackSquare {C : SSet.{u}} [C.Quasicategory]
     (m : SSet.Edge a d) : ∃ F, IsMonoPullbackSquare F f m := by
   let v := (arrowVertexEquiv C).symm (SSet.yonedaEquiv.symm m.edge)
   obtain ⟨F, hF₀, hF₁, hF⟩ := hp.2 (SSet.yonedaEquiv.symm f.edge) (SSet.const v) (by
-    rw [arrowEndpoint_of_point, SSet.yonedaEquiv_const, Equiv.apply_symm_apply, edgeEndpointPoint_one,
+    rw [arrowEndpoint_of_point, SSet.yonedaEquiv_const, Equiv.apply_symm_apply,
+      edgeEndpointPoint_one,
       SSet.Edge.δ_zero_yonedaEquiv_symm, SSet.Edge.δ_zero_yonedaEquiv_symm])
   refine ⟨F, hF, hF₁, ?_⟩
   rw [hF₀, SSet.yonedaEquiv_const, Equiv.apply_symm_apply]
@@ -370,7 +377,8 @@ private theorem app_obj₀Equiv_symm {C : SSet.{u}}
 pullback square of a monomorphism is a monomorphism. -/
 private theorem isMonomorphism_pullbackEdge {C : SSet.{u}} [C.Quasicategory]
     {F : (Δ[1] : SSet.{u}) ⟶ (ihom (Δ[1] : SSet.{u})).obj C} {a c d : C _⦋0⦌}
-    {f : SSet.Edge c d} {m : SSet.Edge a d} (hF : IsMonoPullbackSquare F f m) (hm : IsMonomorphism m) :
+    {f : SSet.Edge c d} {m : SSet.Edge a d} (hF : IsMonoPullbackSquare F f m)
+    (hm : IsMonomorphism m) :
     IsMonomorphism (pullbackEdge hF) := by
   have hlim := (isCartesianEdge_arrowTarget_iff_isLimitDiagram F).1 hF.1
   have h := hlim.isTruncatedMorphism_of_pullback (k := -1) (by
@@ -386,7 +394,8 @@ private theorem isMonomorphism_pullbackEdge {C : SSet.{u}} [C.Quasicategory]
 private theorem evaluatedEdge_target_edge {C : SSet.{u}}
     {F : (Δ[1] : SSet.{u}) ⟶ (ihom (Δ[1] : SSet.{u})).obj C} {a c d : C _⦋0⦌}
     {f : SSet.Edge c d} {m : SSet.Edge a d} (hF : IsMonoPullbackSquare F f m) :
-    (evaluatedEdge ((((ihom (Δ[1] : SSet.{u})).obj C)).δ 0 (SSet.yonedaEquiv F))).edge = m.edge := by
+    (evaluatedEdge ((((ihom (Δ[1] : SSet.{u})).obj C)).δ 0 (SSet.yonedaEquiv F))).edge =
+      m.edge := by
   rw [evaluatedEdge_edge, ← stdSimplex.yonedaEquiv_δ_comp, hF.2.2, Equiv.apply_symm_apply]
 
 /-- The map `a ×_d c → a` of a pullback square: its component on sources. -/
@@ -470,8 +479,8 @@ private theorem exists_pullbackSquare (hp : IsCartesianFibration (arrowEndpoint 
 /-- **Pullback of a monomorphism.** If `C` admits pullbacks, the base change `c ×_d a → c` of a
 monomorphism `m : a → d` along `f : c → d`, a monomorphism by HTT Remark 5.5.6.12. The pullback
 square is chosen; `le_pullback_iff` characterizes the result up to equivalence. -/
-protected def pullback (hp : IsCartesianFibration (arrowEndpoint C 1)) {c d : C _⦋0⦌} (f : SSet.Edge c d)
-    (m : InfinityMonoOver d) : InfinityMonoOver c where
+protected def pullback (hp : IsCartesianFibration (arrowEndpoint C 1)) {c d : C _⦋0⦌}
+    (f : SSet.Edge c d) (m : InfinityMonoOver d) : InfinityMonoOver c where
   source := _
   hom := pullbackEdge (exists_pullbackSquare hp f m).choose_spec
   isMonomorphism := isMonomorphism_pullbackEdge (exists_pullbackSquare hp f m).choose_spec
@@ -480,7 +489,8 @@ protected def pullback (hp : IsCartesianFibration (arrowEndpoint C 1)) {c d : C 
 /-- The pulled back monomorphism maps to `m` over `f`, in the homotopy category. -/
 theorem exists_pullback_comp (hp : IsCartesianFibration (arrowEndpoint C 1)) {c d : C _⦋0⦌}
     (f : SSet.Edge c d) (m : InfinityMonoOver d) :
-    ∃ k : HomotopyCategory.mk (InfinityMonoOver.pullback hp f m).source ⟶ HomotopyCategory.mk m.source,
+    ∃ k : HomotopyCategory.mk (InfinityMonoOver.pullback hp f m).source ⟶
+        HomotopyCategory.mk m.source,
       k ≫ homMk m.hom = homMk (InfinityMonoOver.pullback hp f m).hom ≫ homMk f :=
   exists_pullback_square (exists_pullbackSquare hp f m).choose_spec
 
@@ -503,7 +513,8 @@ theorem exists_comp_pullback_iff (hp : IsCartesianFibration (arrowEndpoint C 1))
 /-- `n ≤ f^* m` exactly when `n ≫ f` factors through `m`. -/
 theorem le_pullback_iff (hp : IsCartesianFibration (arrowEndpoint C 1)) {c d : C _⦋0⦌}
     (f : SSet.Edge c d) (m : InfinityMonoOver d) (n : InfinityMonoOver c) :
-    n ≤ InfinityMonoOver.pullback hp f m ↔ ∃ ψ : HomotopyCategory.mk n.source ⟶ HomotopyCategory.mk m.source,
+    n ≤ InfinityMonoOver.pullback hp f m ↔
+      ∃ ψ : HomotopyCategory.mk n.source ⟶ HomotopyCategory.mk m.source,
       ψ ≫ homMk m.hom = homMk n.hom ≫ homMk f :=
   exists_comp_pullback_iff hp f m (homMk n.hom)
 
@@ -518,12 +529,15 @@ theorem pullback_mono (hp : IsCartesianFibration (arrowEndpoint C 1)) {c d : C _
 theorem pullback_comp_le (hp : IsCartesianFibration (arrowEndpoint C 1)) {c d e : C _⦋0⦌}
     {f : SSet.Edge c d} {g : SSet.Edge d e} {h : SSet.Edge c e}
     (hfg : homMk f ≫ homMk g = homMk h) (m : InfinityMonoOver e) :
-    InfinityMonoOver.pullback hp h m ≤ InfinityMonoOver.pullback hp f (InfinityMonoOver.pullback hp g m) ∧
-      InfinityMonoOver.pullback hp f (InfinityMonoOver.pullback hp g m) ≤ InfinityMonoOver.pullback hp h m := by
+    InfinityMonoOver.pullback hp h m ≤
+        InfinityMonoOver.pullback hp f (InfinityMonoOver.pullback hp g m) ∧
+      InfinityMonoOver.pullback hp f (InfinityMonoOver.pullback hp g m) ≤
+        InfinityMonoOver.pullback hp h m := by
   constructor
   · obtain ⟨k, hk⟩ := exists_pullback_comp hp h m
     obtain ⟨ψ, hψ⟩ := (exists_comp_pullback_iff hp g m
-      (homMk (InfinityMonoOver.pullback hp h m).hom ≫ homMk f)).2 ⟨k, by rw [hk, Category.assoc, hfg]⟩
+      (homMk (InfinityMonoOver.pullback hp h m).hom ≫ homMk f)).2
+        ⟨k, by rw [hk, Category.assoc, hfg]⟩
     exact (le_pullback_iff hp f _ _).2 ⟨ψ, hψ⟩
   · obtain ⟨k₁, hk₁⟩ := exists_pullback_comp hp f (InfinityMonoOver.pullback hp g m)
     obtain ⟨k₂, hk₂⟩ := exists_pullback_comp hp g m
@@ -546,7 +560,8 @@ variable {C : SSet.{u}} [C.Quasicategory]
 
 /-- **The pullback map `f^* : Sub(d) → Sub(c)`** along `f : c → d` (HTT §6.2.3, before Remark
 6.2.3.9), induced by base change of monomorphisms. -/
-protected def pullback (hp : IsCartesianFibration (arrowEndpoint C 1)) {c d : C _⦋0⦌} (f : SSet.Edge c d) :
+protected def pullback (hp : IsCartesianFibration (arrowEndpoint C 1)) {c d : C _⦋0⦌}
+    (f : SSet.Edge c d) :
     InfinitySubobject d →o InfinitySubobject c :=
   OrderHom.antisymmetrization ⟨InfinityMonoOver.pullback hp f, InfinityMonoOver.pullback_mono hp f⟩
 
@@ -559,7 +574,8 @@ theorem pullback_mk (hp : IsCartesianFibration (arrowEndpoint C 1)) {c d : C _�
 theorem pullback_comp (hp : IsCartesianFibration (arrowEndpoint C 1)) {c d e : C _⦋0⦌}
     {f : SSet.Edge c d} {g : SSet.Edge d e} {h : SSet.Edge c e}
     (hfg : homMk f ≫ homMk g = homMk h) :
-    InfinitySubobject.pullback hp h = (InfinitySubobject.pullback hp f).comp (InfinitySubobject.pullback hp g) := by
+    InfinitySubobject.pullback hp h =
+      (InfinitySubobject.pullback hp f).comp (InfinitySubobject.pullback hp g) := by
   ext S
   obtain ⟨m, rfl⟩ := mk_surjective S
   simp only [OrderHom.comp_coe, Function.comp_apply, pullback_mk]
@@ -683,7 +699,8 @@ theorem exists_comp_eq_of_edge_overcategoryVertex {C : SSet.{u}} {x a b : C _⦋
 /-! ### Moving a colimit cone along an equivalence -/
 
 private theorem isColimitDiagram_iff_isHInitial_of_eq {K C : SSet.{u}} [C.Quasicategory]
-    {d : K ⟶ C} {f : simplicialJoin K (Δ[0] : SSet.{u}) ⟶ C} (hf : simplicialJoinInl K Δ[0] ≫ f = d) :
+    {d : K ⟶ C} {f : simplicialJoin K (Δ[0] : SSet.{u}) ⟶ C}
+    (hf : simplicialJoinInl K Δ[0] ≫ f = d) :
     IsColimitDiagram f ↔
       SimplicialMap.IsHInitial ((simplicialUndercategoryVertexEquiv d).symm ⟨f, hf⟩) := by
   subst hf
@@ -793,7 +810,8 @@ private theorem δ_one_coneEdge :
 private theorem coneEdge_comp_cone {C : SSet.{u}} {W : AugmentedSimplicialObjectIn C}
     {c d : C _⦋0⦌} {f : SSet.Edge c d} (hW : IsCechNerveOf W f) :
     coneEdge ≫ augmentedSimplicialObjectConeEquiv C W = SSet.yonedaEquiv.symm f.edge := by
-  rw [augmentedSimplicialObjectConeEquiv_apply, ← Category.assoc, Category.assoc (simplicialJoinStdIso 0 0).inv,
+  rw [augmentedSimplicialObjectConeEquiv_apply, ← Category.assoc,
+    Category.assoc (simplicialJoinStdIso 0 0).inv,
     CechTruncation.joinEdge_degreeVertex_zero_augmentation, augmentationEdgeMap_comp, hW.2]
 
 /-- **HTT Proposition 6.2.3.10, `⇐`.** Let `C` have pullbacks, universal `N(Δ)ᵒᵖ`-indexed colimits
@@ -859,7 +877,9 @@ theorem InfinityMonoOver.le_of_pullback_le {C : SSet.{u}} [C.Quasicategory]
     (hU : HasUniversalColimitsOfShape (simplexCategoryNerve.{u}).op C)
     (hColim : ∀ d : (simplexCategoryNerve.{u}).op ⟶ C, ∃ c, IsInfinityColimit d c)
     {c d : C _⦋0⦌} {f : SSet.Edge c d} (hf : IsEffectiveEpimorphism f)
-    {m m' : InfinityMonoOver d} (hle : InfinityMonoOver.pullback hU.1 f m ≤ InfinityMonoOver.pullback hU.1 f m') : m ≤ m' := by
+    {m m' : InfinityMonoOver d}
+    (hle : InfinityMonoOver.pullback hU.1 f m ≤ InfinityMonoOver.pullback hU.1 f m') :
+    m ≤ m' := by
   have hp := hU.1
   obtain ⟨W, hW, hres⟩ := hf
   let N := augmentedSimplicialObjectConeEquiv C W
@@ -908,7 +928,8 @@ theorem InfinityMonoOver.le_of_pullback_le {C : SSet.{u}} [C.Quasicategory]
   have hw₀ : IsIso (homMk (pullbackEdge hF₂)) :=
     InfinityMonoOver.isIso_of_id_le hp
       ⟨_, pullbackEdge hF₂, isMonomorphism_pullbackEdge hF₂
-        (isMonomorphism_pullbackEdge hFw m'.isMonomorphism)⟩ ⟨χ, by simpa [InfinityMonoOver.id] using hχ⟩
+        (isMonomorphism_pullbackEdge hFw m'.isMonomorphism)⟩
+      ⟨χ, by simpa [InfinityMonoOver.id] using hχ⟩
   -- Descent along the colimit diagram `β₁ ≫ arrowEndpoint C 0`.
   have hdesc := isEquivalenceEdge_apex_of_isCartesianTransformation_degreeVertex_zero hU hColim
     hβ₂ (by rw [hβ₂t]; exact hβ₁s) (by
@@ -927,7 +948,8 @@ theorem InfinitySubobject.pullback_le_pullback_iff {C : SSet.{u}} [C.Quasicatego
     (hU : HasUniversalColimitsOfShape (simplexCategoryNerve.{u}).op C)
     (hColim : ∀ d : (simplexCategoryNerve.{u}).op ⟶ C, ∃ c, IsInfinityColimit d c)
     {c d : C _⦋0⦌} {f : SSet.Edge c d} (hf : IsEffectiveEpimorphism f)
-    {S S' : InfinitySubobject d} : InfinitySubobject.pullback hU.1 f S ≤ InfinitySubobject.pullback hU.1 f S' ↔ S ≤ S' := by
+    {S S' : InfinitySubobject d} :
+    InfinitySubobject.pullback hU.1 f S ≤ InfinitySubobject.pullback hU.1 f S' ↔ S ≤ S' := by
   refine ⟨fun h ↦ ?_, fun h ↦ (InfinitySubobject.pullback hU.1 f).monotone h⟩
   obtain ⟨m, rfl⟩ := mk_surjective S
   obtain ⟨m', rfl⟩ := mk_surjective S'
