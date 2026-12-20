@@ -524,7 +524,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 4.3.2.18,Remark,4.3.2,303,285,planned,,
 4.3.3.1,Definition,4.3.3,303,285,proved,HigherToposTheory.LeftExtension | HigherToposTheory.LeftExtensionCylinder | HigherToposTheory.LeftExtension.cylinderEquiv | HigherToposTheory.LeftExtensionCylinder.opIso,Actual oriented diagram-space edge and its equivalence with a map from the time-one pushout having the prescribed time-zero restriction. Includes both cylinder legs and the projection to the interval.
 4.3.3.2,Definition,4.3.3,303,285,proved,HigherToposTheory.IsLeftKanExtensionAlong | HigherToposTheory.LeftKanExtension.Factorization | HigherToposTheory.LeftKanExtension.isLeftKanFromZeroFiber_iff_pointwise,Categorical-equivalence factorization over the actual cylinder projection with pointwise colimits from the strict zero fiber. The fiber and its evaluation cones compare to the full subcategory of zero vertices.
-4.3.3.3,Remark,4.3.3,304,286,planned,,
+4.3.3.3,Remark,4.3.3,304,286,proved,HigherToposTheory.LeftExtensionCylinder.isCocartesianFibration_of_factorization | HigherToposTheory.LeftKanExtension.Factorization.isCocartesianFibration_projection,Constructs a coCartesian interval model of the actual time-one mapping cylinder and transfers coCartesian fibrancy over the interval to every quasicategorical factorization.
 4.3.3.4,Proposition,4.3.3,304,286,planned,,
 4.3.3.5,Proposition,4.3.3,305,287,planned,,
 4.3.3.6,Example,4.3.3,306,288,planned,,
