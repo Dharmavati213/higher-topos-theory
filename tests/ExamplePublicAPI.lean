@@ -6,6 +6,9 @@ import HigherToposTheory
 
 open CategoryTheory HigherToposTheory SSet
 
+-- ArbitraryBaseFirstFiber
+example : Lean.Name := ``simplicialGeometricWeakEquivalences_coherentFirstFiberComparison
+
 -- SourceWeakSaturation
 example : List Lean.Name := [
   ``IsSourceWeaklySaturated.of_isIso,
