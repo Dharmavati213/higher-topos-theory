@@ -14,7 +14,9 @@ public import LeanFormalizations.Quasicategories.CategoricalEquivalences
 public import Mathlib.CategoryTheory.MorphismProperty.LiftingProperty
 import HigherToposTheory.Chapter2.JoinedAnodyneExtensions
 import HigherToposTheory.Chapter2.SimplicialFactorizations
+import HigherToposTheory.Chapter2.SimplicialJoinPushouts
 import LeanFormalizations.Quasicategories.KanAndOneSidedFibrations
+import Mathlib.AlgebraicTopology.SimplicialSet.Monomorphisms
 
 /-!
 # The covariant classes over a simplicial set
@@ -39,8 +41,8 @@ the homotopy categories. Every map in that test is a categorical equivalence in
 the sense of Definition 1.1.5.14
 (`SimplicialMap.IsCategoricalEquivalence.of_categoricalEquivalences`, in the
 later module `HigherToposTheory.Chapter4.RightMappingComparisonConsequences`).
-The converse, from Definition 1.1.5.14 to the shared test, remains open, so
-these variants are not identified with the printed classes.
+The converse is proved in `HigherToposTheory.Chapter4.CategoricalEquivalenceConverse`
+as part of `SimplicialMap.isCategoricalEquivalence_iff_categoricalEquivalences`.
 
 [HTT Lemma 2.1.4.6](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=87)
 (printed p. 69) says that left anodyne maps over `S` are covariant
@@ -94,32 +96,41 @@ private def leftConeJoinComparison (i : X ⟶ Y) :
   pushout.desc (simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u}) ×ₘ i))
     (simplicialJoinInr (Δ[0] : SSet.{u}) Y) (simplicialJoinInr_naturality (𝟙 _) i)
 
-/-- The left-cone comparison of a left anodyne map is inner anodyne (HTT 2.1.2.3). -/
-private theorem innerAnodyneExtensions_leftConeJoinComparison (i : X ⟶ Y)
-    (hi : IsLeftAnodyne i) : SSet.innerAnodyneExtensions (leftConeJoinComparison i) := by
+private theorem isPushout_leftConeJoinPushout (i : X ⟶ Y) :
+    IsPushout
+      (simplicialJoinBifunctor.map (initial.to (Δ[0] : SSet.{u}) ×ₘ 𝟙 X))
+      (simplicialJoinBifunctor.map (𝟙 (⊥_ SSet.{u}) ×ₘ i))
+      (pushout.inl (simplicialJoinInr (Δ[0] : SSet.{u}) X) i)
+      ((simplicialJoinLeftUnitIso (initialIsInitial : IsInitial (⊥_ SSet.{u})) Y).inv ≫
+        pushout.inr (simplicialJoinInr (Δ[0] : SSet.{u}) X) i) := by
   let E := ⊥_ SSet.{u}
   let k : E ⟶ Δ[0] := initial.to _
-  have : Mono k := inferInstanceAs (Mono (initial.to (Δ[0] : SSet.{u})))
   let eX := simplicialJoinLeftUnitIso (initialIsInitial : IsInitial E) X
   let eY := simplicialJoinLeftUnitIso (initialIsInitial : IsInitial E) Y
-  let F := simplicialJoinBifunctor.{u}
-  let s := pushout.inl (simplicialJoinInr (Δ[0] : SSet.{u}) X) i
   let t := pushout.inr (simplicialJoinInr (Δ[0] : SSet.{u}) X) i
-  have hY : eY.hom ≫ F.map (k ×ₘ 𝟙 Y) = simplicialJoinInr (Δ[0] : SSet.{u}) Y :=
-    (simplicialJoinInr_naturality k (𝟙 Y)).trans (Category.id_comp _)
-  have po : IsPushout (F.map (k ×ₘ 𝟙 X)) (F.map (𝟙 E ×ₘ i)) s (eY.inv ≫ t) :=
-    (IsPushout.of_hasPushout (simplicialJoinInr (Δ[0] : SSet.{u}) X) i).of_iso
-      eX (Iso.refl _) eY (Iso.refl _)
-      ((Category.comp_id _).trans
-        ((simplicialJoinInr_naturality k (𝟙 X)).trans (Category.id_comp _)).symm)
-      (simplicialJoinInr_naturality (𝟙 E) i).symm
-      ((Category.comp_id _).trans (Category.id_comp _).symm)
-      ((Category.comp_id _).trans (eY.hom_inv_id_assoc t).symm)
-  refine innerAnodyneExtensions_of_isPushout_join_leftAnodyne k i hi po ?_ ?_
-  · exact pushout.inl_desc _ _ _
-  · rw [Category.assoc, show t ≫ leftConeJoinComparison i =
-      simplicialJoinInr (Δ[0] : SSet.{u}) Y from pushout.inr_desc _ _ _, ← hY,
-      Iso.inv_hom_id_assoc]
+  exact (IsPushout.of_hasPushout (simplicialJoinInr (Δ[0] : SSet.{u}) X) i).of_iso
+    eX (Iso.refl _) eY (Iso.refl _)
+    ((Category.comp_id _).trans
+      ((simplicialJoinInr_naturality k (𝟙 X)).trans (Category.id_comp _)).symm)
+    (simplicialJoinInr_naturality (𝟙 E) i).symm
+    ((Category.comp_id _).trans (Category.id_comp _).symm)
+    ((Category.comp_id _).trans (eY.hom_inv_id_assoc t).symm)
+
+private theorem leftConeJoinComparison_inr (i : X ⟶ Y) :
+    ((simplicialJoinLeftUnitIso (initialIsInitial : IsInitial (⊥_ SSet.{u})) Y).inv ≫
+      pushout.inr (simplicialJoinInr (Δ[0] : SSet.{u}) X) i) ≫ leftConeJoinComparison i =
+      simplicialJoinBifunctor.map (initial.to (Δ[0] : SSet.{u}) ×ₘ 𝟙 Y) := by
+  let eY := simplicialJoinLeftUnitIso (initialIsInitial : IsInitial (⊥_ SSet.{u})) Y
+  have hY : eY.hom ≫ _ = simplicialJoinInr (Δ[0] : SSet.{u}) Y :=
+    (simplicialJoinInr_naturality (initial.to (Δ[0] : SSet.{u})) (𝟙 Y)).trans (Category.id_comp _)
+  rw [Category.assoc, show pushout.inr _ _ ≫ leftConeJoinComparison i =
+    simplicialJoinInr (Δ[0] : SSet.{u}) Y from pushout.inr_desc _ _ _, ← hY, Iso.inv_hom_id_assoc]
+
+/-- The left-cone comparison of a left anodyne map is inner anodyne (HTT 2.1.2.3). -/
+private theorem innerAnodyneExtensions_leftConeJoinComparison (i : X ⟶ Y)
+    (hi : IsLeftAnodyne i) : SSet.innerAnodyneExtensions (leftConeJoinComparison i) :=
+  innerAnodyneExtensions_of_isPushout_join_leftAnodyne (initial.to (Δ[0] : SSet.{u})) i hi
+    (isPushout_leftConeJoinPushout i) (pushout.inl_desc _ _ _) (leftConeJoinComparison_inr i)
 
 variable {f : X ⟶ S} {g : Y ⟶ S}
 
@@ -166,6 +177,14 @@ theorem innerAnodyneExtensions_simplicialRelativeLeftConeMap (i : X ⟶ Y) (hi :
     (h : IsLeftAnodyne i) : SSet.innerAnodyneExtensions (simplicialRelativeLeftConeMap i hi) :=
   SSet.innerAnodyneExtensions.of_isPushout (isPushout_simplicialRelativeLeftConeMap i hi).flip
     (innerAnodyneExtensions_leftConeJoinComparison i h)
+
+/-- A monomorphism over the base induces a monomorphism of the relative left cones. -/
+theorem mono_simplicialRelativeLeftConeMap (i : X ⟶ Y) (hi : i ≫ g = f) [Mono i] :
+    Mono (simplicialRelativeLeftConeMap i hi) := by
+  have h : Mono (leftConeJoinComparison i) :=
+    mono_of_isPushout_join (initial.to (Δ[0] : SSet.{u})) i (isPushout_leftConeJoinPushout i).flip
+      (leftConeJoinComparison_inr i) (pushout.inl_desc _ _ _)
+  exact (monomorphisms SSet.{u}).of_isPushout (isPushout_simplicialRelativeLeftConeMap i hi).flip h
 
 end LeftAnodyne
 

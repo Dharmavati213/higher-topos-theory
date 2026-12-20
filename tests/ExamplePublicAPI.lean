@@ -6,6 +6,41 @@ import HigherToposTheory
 
 open CategoryTheory HigherToposTheory SSet
 
+-- AccessibleSubcategoryLocalGeneration
+example : List Lean.Name := [
+  ``IsKappaAccessibleSubcategory.eventually_containsSmallFilteredSubcolimits,
+  ``isKappaAccessibleSubcategory_iff_eventually_containsSmallFilteredSubcolimits]
+-- EffectiveIdempotentRestriction
+example : List Lean.Name := [
+  ``Idempotent.IsEffective,
+  ``effectiveIdempotentCategory,
+  ``strongRetractionToEffectiveIdempotent_ι,
+  ``trivialKanFibrations_strongRetractionToEffectiveIdempotent,
+  ``trivialKanFibrations_strongRetractionRestrictions]
+-- Factorization localization
+example : List Lean.Name := [
+  ``rightClassArrowSubcategory,
+  ``exists_factorizationSquare,
+  ``IsFactorizationSystem.exists_rightClassArrowSquare,
+  ``isIso_map_edgePrecomp_arrowVertex_of_orthogonal,
+  ``IsFactorizationSystem.rightClassLocalization,
+  ``IsFactorizationSystem.rightClassLocalization_of_orthogonalPrecomp,
+  ``arrowOvercategoryIso_hom_projection]
+-- IdempotentCompleteSlices
+example : List Lean.Name := [``idempotentComplete_slices]
+-- InitialObjectsHomotopyPullbacks
+example : List Lean.Name := [
+  ``IsJoyalHomotopyCartesian.initialObjects,
+  ``isJoyalHomotopyCartesian_iff_of_fibrantCospan,
+  ``HigherToposTheory.isPullback_rightMappingSpaceMap,
+  ``joyalPullbackGap_fst,
+  ``joyalPullbackGap_snd]
+
+-- SourceWeakSaturation
+example : List Lean.Name := [
+  ``IsSourceWeaklySaturated.of_isIso,
+  ``IsSourceWeaklySaturated.comp_mem]
+
 -- ClassicalCWSkeleta
 example : List Lean.Name := [
   ``classicalCWSkeletonDiagram,
@@ -22,6 +57,25 @@ example : List Lean.Name := [
 example : List Lean.Name := [
   ``trivialKanFibrations_simplicialOvercategoryRelativeComparison_of_leftAnodyne,
   ``isHomotopyCartesian_locallyCartesianFiberSequence]
+
+-- CartesianCategoricalFibrations
+example : List Lean.Name := [
+  ``IsCartesianFibration.categoricalFibrations,
+  ``IsCartesianFibration.categoricalFibrations_of_arbitrary_base]
+-- CovariantModelCategory
+example : List Lean.Name := [
+  ``exists_covariantSimplicialModelCategory,
+  ``isSimplicialModelCategory_iff,
+  ``sliceSimplicialTensorEnrichedHomIso,
+  ``sliceSimplicialCotensorEnrichedHomIso,
+  ``isPushout_sliceSimplicialPushoutProduct]
+
+-- ContravariantModelCategory
+example : List Lean.Name := [
+  ``exists_contravariantModelCategory,
+  ``exists_contravariantQuillenAdjunction,
+  ``exists_contravariantSimplicialModelCategory,
+  ``overOpSliceSimplicialPushoutProductIso]
 
 -- CartesianFibrations
 example : List Lean.Name := [
@@ -644,6 +698,25 @@ example : List Lean.Name := [
 example : List Lean.Name := [
   ``HigherToposTheory.MarkedSSet.markedAnodyne_pushoutObjObj_ι]
 
+-- MarkedRelativeNerve
+example : List Lean.Name := [
+  ``HigherToposTheory.markedRelativeNerve,
+  ``HigherToposTheory.markedRelativeNerve_obj,
+  ``HigherToposTheory.markedRelativeNerve_edgeTargetValue_const_mem,
+  ``HigherToposTheory.mem_markedRelativeNerve_iff,
+  ``HigherToposTheory.markedRelativeNerveProjection,
+  ``HigherToposTheory.markedRelativeNerveProjection_hom,
+  ``HigherToposTheory.markedRelativeNerveProjection_edge,
+  ``HigherToposTheory.markedRelativeNerveMap,
+  ``HigherToposTheory.markedRelativeNerveMap_hom,
+  ``HigherToposTheory.markedRelativeNerveMap_projection,
+  ``HigherToposTheory.markedRelativeNerveMap_id,
+  ``HigherToposTheory.markedRelativeNerveMap_comp,
+  ``HigherToposTheory.markedRelativeNerve_edgeTargetValue_naturality,
+  ``HigherToposTheory.markedRelativeNerveFunctor,
+  ``HigherToposTheory.markedRelativeNerveFunctor_obj_hom,
+  ``HigherToposTheory.markedRelativeNerveFunctor_map_left]
+
 -- MarkedSimplicialSets
 example : List Lean.Name := [
   ``HigherToposTheory.MarkedSSet.rlp_markedAnodyne_iff,
@@ -766,6 +839,16 @@ example : List Lean.Name := [
   ``HigherToposTheory.toKanHomotopyCategory_map_forget_comp_shapedSimplicesZigzagIso_hom,
   ``HigherToposTheory.shapedSimplicesCocone_app_comp_rightMappingComparison]
 
+-- FatSliceEndpointPullbacks
+example : List Lean.Name := [
+  ``fatSliceEndpointRestrictions,
+  ``fatUndercategoryEndpointValues,
+  ``fatUndercategoryCylinder,
+  ``isPullback_fatUndercategoryEndpoints,
+  ``fatOvercategoryEndpointValues,
+  ``fatOvercategoryCylinder,
+  ``isPullback_fatOvercategoryEndpoints]
+
 -- TopologicalHomotopyFiberProducts
 example : List Lean.Name := [
   ``PathSpacePullback.ofStrict,
@@ -775,3 +858,43 @@ example : List Lean.Name := [
   ``TopologicalCategory.HomotopyFiberProduct.fromStrictCone_unique,
   ``TopologicalCategory.HomotopyFiberProduct.toHomotopyCategoryPullback_fst,
   ``TopologicalCategory.HomotopyFiberProduct.toHomotopyCategoryPullback_snd]
+
+-- LocalizationColimits
+example : List Lean.Name := [
+  ``AdjunctionUnitTransformation.opCounit,
+  ``AdjunctionUnitTransformation.isEquivalenceCylinder_whisker_opCounit,
+  ``IsQuasicategoryLeftAdjoint.localizationColimit,
+  ``IsLocalizationFunctor.hasColimitsOfShape]
+-- IdempotentCompletionInitial
+example : List Lean.Name := [
+  ``isWeaklyContractible_of_fullyFaithful_of_edge_to_initial,
+  ``isWeaklyContractible_of_fullyFaithful_of_retractDense]
+-- FullKappaSmallColimits and DiagramDecompositionColimitComparison
+example : List Lean.Name :=
+  [ ``natSkeletalDiagram
+  , ``isColimit_natSkeletalCocone
+  , ``exists_skeletalDecomposition_colimit_of_natSpine
+  , ``exists_isColimitDiagram_of_admitsKappaSmallCoproducts
+  , ``isKappaClosed_of_admitsKappaSmallCoproducts
+  , ``DiagramDecomposition.trivialKanFibrations_colimitComparison_of_simplexLiftConditions
+  , ``DiagramDecomposition.exists_colimit_at_iff_of_simplexLiftConditions
+  ]
+
+-- CoequalizerCoproductColimits
+example : List Lean.Name :=
+  [ ``HigherToposTheory.AdmitsCoequalizers
+  , ``HigherToposTheory.hasCardinalLT_coequalizerShape
+  , ``HigherToposTheory.CoequalizerCoproductColimits.ι_quotientπ_hornQuotientIso
+  , ``HigherToposTheory.CoequalizerCoproductColimits.join_ι_quotientπ_hornQuotientIso
+  , ``HigherToposTheory.CoequalizerCoproductColimits.exists_pushoutConeComparison
+  , ``HigherToposTheory.CoequalizerCoproductColimits.admitsPushouts_of_admitsCoequalizers
+  , ``HigherToposTheory.isKappaClosed_iff_admitsCoequalizers_and_admitsKappaSmallCoproducts
+  ]
+-- Representable right fibrations (HTT 4.4.4.5)
+example : List Lean.Name := [
+  ``representableRightFibration_ambient_tfae,
+  ``representableRightFibration_ambient_tfae_of_categoricalEquivalence,
+  ``representableRightFibration_tfae,
+  ``isHFinal_iff_contravariantHEquivalences_rightFibrationPointInclusion,
+  ``rightFibrationClassifierRepresentingMap_eq_action,
+  ``rightFibrationClassifierValuePoint_comp_fiberComparison]

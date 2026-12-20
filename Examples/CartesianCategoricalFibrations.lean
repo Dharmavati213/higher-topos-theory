@@ -1,6 +1,7 @@
 module
 
-import HigherToposTheory.Chapter3.CartesianCategoricalFibrations
+import HigherToposTheory.Chapter3.CartesianCategoricalFibrationsArbitraryBase
+import HigherToposTheory.Chapter2.InitialFinalObjects
 import HigherToposTheory.Chapter3.MarkedCartesianFibrations
 
 open CategoryTheory HomotopicalAlgebra Limits MonoidalCategory MorphismProperty SSet
@@ -45,5 +46,15 @@ example : ∃ e : (Δ[1] : SSet.{0}) ⟶ walk ⊗ interval,
   apply hCart.2
   rw [CartesianMonoidalCategory.lift_fst, stdSimplex.δ_comp_yonedaEquiv_symm,
     coherentIso.hom.tgt_eq, SSet.yonedaEquiv_symm_zero]
+
+/-- The projection with interval fiber is a categorical fibration over the middle horn. -/
+example : ¬ (Λ[2, 1] : SSet.{0}).Quasicategory ∧
+    categoricalFibrations (fst (Λ[2, 1] : SSet.{0}) interval) := by
+  have hp : IsCartesianFibration (fst (Λ[2, 1] : SSet.{0}) interval) :=
+    isCartesianFibration_of_isPullback
+      (IsPullback.of_isLimit_binaryFan_of_isTerminal
+        (tensorProductIsBinaryProduct (Λ[2, 1] : SSet.{0}) interval) stdSimplex.isTerminalObj₀).flip
+      (MarkedSSet.isCartesianFibration_toPoint interval)
+  exact ⟨not_quasicategory_horn_two_one, hp.categoricalFibrations_of_arbitrary_base⟩
 
 end CartesianCategoricalFibrationsExamples
