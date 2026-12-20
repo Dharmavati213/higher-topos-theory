@@ -142,6 +142,7 @@ public import HigherToposTheory.Chapter1.LabeledResolutionRepresentables
 public import HigherToposTheory.Chapter1.LabeledResolutionMappingCylinder
 public import HigherToposTheory.Chapter1.LabeledResolutionLatchingMonos
 public import HigherToposTheory.Chapter1.CellTreeSaturation
+public import HigherToposTheory.Chapter1.CellTreeBaseChange
 public import HigherToposTheory.Chapter1.LabeledResolutionLatchingLifts
 public import HigherToposTheory.Chapter1.ModelCategoryAxioms
 public import HigherToposTheory.Chapter1.LabeledResolutionBasedSection

@@ -1529,7 +1529,7 @@ A.1.4.4,Remark,A.1.4,815,797,proved,HigherToposTheory.EnrichedFunctorCategory | 
 A.1.4.5,Example,A.1.4,817,799,proved,HigherToposTheory.closedMonoidalOppositeOfRightClosure | HigherToposTheory.selfEnrichmentTensorIso | HigherToposTheory.selfEnrichmentCotensorPresheafIso | HigherToposTheory.selfEnrichment_cotensored_iff | HigherToposTheory.selfEnrichmentCotensorIso,Uses the monoidal opposite convention to identify the tensor comparison and the adjunction criterion for cotensors without braiding.
 A.1.5.1,Definition,A.1.5,817,799,planned,,
 A.1.5.2,Notation,A.1.5,818,800,planned,,
-A.1.5.3,Remark,A.1.5,818,800,planned,,
+A.1.5.3,Remark,A.1.5,818,800,proved,HigherToposTheory.CellTree.baseChange | HigherToposTheory.CellTree.baseChange_root_isPushout | HigherToposTheory.CellTree.baseChangeColimitIso,"The original tree diagram pushes out pointwise along the root map with the same generators. The canonical colimit comparison preserves the inclusion and latching maps and yields the attaching pushouts of the changed tree."
 A.1.5.4,Example,A.1.5,818,800,planned,,
 A.1.5.5,Remark,A.1.5,818,800,planned,,
 A.1.5.6,Lemma,A.1.5,818,800,proved,HigherToposTheory.CellTree.inclusion_mem_weakSaturation | HigherToposTheory.CellTree.root_mem_weakSaturation,"The canonical colimit map of an arbitrary inclusion of lower sets of a well-founded cell tree, including the root-to-total map, belongs to the Book weak saturation of the generators. Colimits are computed in the undercategory of the root. A well-order on the difference gives pushout successor steps and genuine colimits at limit stages."
