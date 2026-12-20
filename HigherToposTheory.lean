@@ -909,6 +909,7 @@ public import HigherToposTheory.Chapter5.FactorizationSystems
 public import HigherToposTheory.Chapter5.ProductJoinPushout
 public import HigherToposTheory.Chapter5.SquareExtensionSpace
 public import HigherToposTheory.Chapter5.FullFactorizationSystem
+public import HigherToposTheory.Chapter5.FunctorFactorizationSystem
 public import HigherToposTheory.Chapter4.RelativeInitialityComparison
 public import HigherToposTheory.Chapter5.Localizations
 public import HigherToposTheory.Chapter5.TruncatedMorphisms
