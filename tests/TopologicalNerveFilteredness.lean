@@ -8,6 +8,11 @@ open scoped Simplicial Topology unitInterval
 
 namespace TopologicalNerveFilterednessTests
 
+example : List Lean.Name :=
+  [``LastHornPathCategory.exists_realized_extension,
+    ``TopologicalCategory.IsFiltered.topologicalNerve,
+    ``TopologicalCategory.isFiltered_iff_topologicalNerve]
+
 -- A filtered nerve supplies a leg along which the two endpoint values of
 -- the realized triangular boundary extend over the interval.
 example {C : TopologicalCategory.{0, 0}} (h : HigherToposTheory.IsFiltered (topologicalNerve C))
