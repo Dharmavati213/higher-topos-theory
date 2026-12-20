@@ -58,6 +58,7 @@ public import HigherToposTheory.Chapter1.SimplicialOvercategories
 public import HigherToposTheory.Chapter1.SimplicialJoinDetermination
 public import HigherToposTheory.Chapter1.SliceNerve
 public import HigherToposTheory.Chapter1.NerveReconstruction
+public import HigherToposTheory.Chapter1.FilteredOrdinaryNerve
 public import HigherToposTheory.Chapter1.SimplicialNerve
 public import HigherToposTheory.Chapter1.EnrichedOrdinalTail
 public import HigherToposTheory.Chapter1.SimplicialCategoryProducts
@@ -67,6 +68,7 @@ public import HigherToposTheory.Chapter1.OrdinalThickeningUniverseTransport
 public import HigherToposTheory.Chapter1.SimplicialCategoryDegreewise
 public import HigherToposTheory.Chapter1.SimplicialCategoryFilteredColimits
 public import HigherToposTheory.Chapter1.CoherentRealization
+public import HigherToposTheory.Chapter1.SimplicialCategoryFilteredHoms
 public import HigherToposTheory.Chapter1.CoherentBoundaryImage
 public import HigherToposTheory.Chapter1.CoherentHornFactorization
 public import HigherToposTheory.Chapter1.CoherentRealizationOpposite
@@ -678,6 +680,9 @@ public import HigherToposTheory.Chapter4.CategoricalEquivalenceApplications
 public import HigherToposTheory.Chapter4.CategoricalEquivalenceConverse
 public import HigherToposTheory.Chapter4.FunctorSimplicialSetEquivalences
 public import HigherToposTheory.Chapter2.JoyalFibrancy
+public import HigherToposTheory.Chapter2.JoyalModelCategory
+public import HigherToposTheory.Chapter2.JoyalBergnerComparison
+public import HigherToposTheory.Chapter2.JoyalBergnerSmallGeneration
 public import HigherToposTheory.Chapter2.CategoricalFibrationInnerFibration
 public import HigherToposTheory.Chapter2.LeftMappingSpaceFullFaithfulness
 public import HigherToposTheory.Chapter4.EquivalenceCoreAdjunction
