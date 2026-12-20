@@ -739,6 +739,7 @@ private theorem isIso_edge_of_point_colimit {D : SSet.{u}} [D.Quasicategory] (a 
 variable {D : SSet.{u}} {δ}
 
 /-- Evaluate the actual natural transformation of a left extension at a source vertex. -/
+@[expose]
 def LeftExtension.componentMap {f : C₀ ⟶ D} (e : LeftExtension δ f) (x : C₀ _⦋0⦌) :
     (Δ[1] : SSet.{u}) ⟶ D :=
   IntervalCorrespondence.intervalEdge x ≫ MonoidalClosed.uncurry (SSet.yonedaEquiv.symm e.edge.edge)
