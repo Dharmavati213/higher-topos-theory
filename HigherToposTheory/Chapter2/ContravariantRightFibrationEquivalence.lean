@@ -33,14 +33,16 @@ namespace HigherToposTheory
 
 variable {S : SSet.{u}} {P Q R : Over S}
 
-private theorem contravariantHEquivalences_of_comp {f : P ⟶ Q} {g : Q ⟶ R}
+/-- Printed contravariant equivalences compose. -/
+theorem contravariantHEquivalences_of_comp {f : P ⟶ Q} {g : Q ⟶ R}
     (hf : contravariantHEquivalences S f) (hg : contravariantHEquivalences S g) :
     contravariantHEquivalences S (f ≫ g) := by
   rw [contravariantHEquivalences_iff, covariantHEquivalences_iff] at hf hg ⊢
   rw [← simplicialRelativeLeftConeFunctor_map, Functor.map_comp, Functor.map_comp]
   exact hf.comp hg
 
-private theorem contravariantHEquivalences_of_precomp {f : P ⟶ Q} {g : Q ⟶ R}
+/-- A printed contravariant equivalence cancels on the left of a composite. -/
+theorem contravariantHEquivalences_of_precomp {f : P ⟶ Q} {g : Q ⟶ R}
     (hf : contravariantHEquivalences S f) (hfg : contravariantHEquivalences S (f ≫ g)) :
     contravariantHEquivalences S g := by
   rw [contravariantHEquivalences_iff, covariantHEquivalences_iff] at hf hfg ⊢
