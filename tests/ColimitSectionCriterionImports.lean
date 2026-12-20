@@ -62,6 +62,8 @@ example : List Lean.Name :=
     ``pointedSectionsLimitIso,
     ``liftedLimitFunctorOnConesIso,
     ``liftedLimitFunctor_map_of_lift,
+    ``coherentPointedLeftUnstraighteningIso,
+    ``nonempty_limitSpaceIso_coherentClassifiedSections,
     ``leftFibrations_cotensor,
     ``leftFibrationCotensorSectionsIso_restriction,
     ``leftFibrationCotensorSectionsIso_cotensorMap,
