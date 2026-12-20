@@ -972,7 +972,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 5.5.8.8,Definition,5.5.8,525,507,planned,,
 5.5.8.9,Remark,5.5.8,525,507,planned,,
 5.5.8.10,Proposition,5.5.8,525,507,planned,,
-5.5.8.11,Lemma,5.5.8,526,508,planned,,
+5.5.8.11,Lemma,5.5.8,526,508,proved,HigherToposTheory.colimitFunctorFromSection_preservesFiniteProducts_of_sifted,"For a simplicial set with a vertex and cofinal diagonal, the actual colimit functor sends every limiting terminal or binary product cone to a limiting cone. The chosen binary product family supplies both original projections, and its apex evaluation preserves colimits separately."
 5.5.8.12,Remark,5.5.8,526,508,planned,,
 5.5.8.13,Lemma,5.5.8,527,509,planned,,
 5.5.8.14,Lemma,5.5.8,527,509,planned,,
