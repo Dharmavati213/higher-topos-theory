@@ -42,6 +42,21 @@ def relativeFirstFiberBaseChange : pullback p pt ⟶ pullback q pt' :=
   simplicialRelativeRightConeFiberMap p q i b w pt ≫
     (pullback.congrHom (f₁ := q) rfl (SSet.const_comp x b)).hom
 
+/-- The first projection of the induced strict-fiber map is the original total map
+after the source fiber projection. -/
+theorem relativeFirstFiberBaseChange_fst :
+    relativeFirstFiberBaseChange p q i b w x ≫ pullback.fst q pt' = pullback.fst p pt ≫ i := by
+  rw [relativeFirstFiberBaseChange, Category.assoc, pullback.congrHom_hom,
+    pullback.lift_fst, Category.comp_id]
+  exact simplicialRelativeRightConeFiberMap_fst p q i b w pt
+
+/-- The induced strict-fiber map preserves the projection to the point. -/
+theorem relativeFirstFiberBaseChange_snd :
+    relativeFirstFiberBaseChange p q i b w x ≫ pullback.snd q pt' = pullback.snd p pt := by
+  rw [relativeFirstFiberBaseChange, Category.assoc, pullback.congrHom_hom,
+    pullback.lift_snd, Category.comp_id]
+  exact simplicialRelativeRightConeFiberMap_snd p q i b w pt
+
 /-- This is exactly the choice of point used by shared Straightening.fiberLift. -/
 private theorem relativeFirstFiberBaseChange_join (k : K ⟶ pullback p pt) :
     simplicialJoinBifunctor.map ((k ≫ pullback.fst p pt) ×ₘ 𝟙 (Δ[0] : SSet.{u})) ≫
@@ -49,8 +64,8 @@ private theorem relativeFirstFiberBaseChange_join (k : K ⟶ pullback p pt) :
       simplicialJoinBifunctor.map
         ((k ≫ relativeFirstFiberBaseChange p q i b w x ≫ pullback.fst q pt') ×ₘ 𝟙 (Δ[0] : SSet.{u})) ≫
         pushout.inl (simplicialJoinInl Y (Δ[0] : SSet.{u})) q := by
-  rw [relativeFirstFiberBaseChange, Category.assoc, pullback.congrHom_hom, pullback.lift_fst, Category.comp_id]
-  exact simplicialRelativeRightConeMap_fiberJoin p q i b w pt k
+  simpa only [simplicialRelativeRightConeFiberMap_fst, relativeFirstFiberBaseChange_fst] using
+    simplicialRelativeRightConeMap_fiberJoin p q i b w pt k
 
 private theorem relativeFirstFiberLabelMap :
     (simplicialRelativeRightConeMap p q i b w).app (op ⦋0⦌)
