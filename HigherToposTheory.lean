@@ -11,6 +11,7 @@ public import HigherToposTheory.Chapter1.ClosedSelfEnrichment
 public import HigherToposTheory.Chapter1.CartesianMonoidalChoices
 public import HigherToposTheory.Chapter1.FunctorCategory
 public import HigherToposTheory.Chapter1.DiagramModelMorphismClasses
+public import HigherToposTheory.Chapter1.ProjectiveDiagramModel
 public import HigherToposTheory.Chapter1.FundamentalComponents
 public import HigherToposTheory.Chapter1.PerfectIsomorphisms
 public import HigherToposTheory.Chapter1.PerfectModelRecognition
@@ -364,6 +365,9 @@ public import HigherToposTheory.Chapter3.MarkedCartesianFibrations
 public import HigherToposTheory.Chapter3.RelativeNerve
 public import HigherToposTheory.Chapter3.RelativeNerveLeftAdjoint
 public import HigherToposTheory.Chapter3.RelativeNerveLeftAdjointFiber
+public import HigherToposTheory.Chapter3.RelativeNerveQuillen
+public import HigherToposTheory.Chapter3.MarkedRelativeNerve
+public import HigherToposTheory.Chapter3.MarkedRelativeNerveAdjunction
 public import HigherToposTheory.Chapter3.RelativeNerveCocartesian
 public import HigherToposTheory.Chapter3.MappingSimplexRelativeNerve
 public import HigherToposTheory.Chapter3.RelativeNerveMixedHoms
