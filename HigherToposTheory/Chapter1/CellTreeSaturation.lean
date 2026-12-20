@@ -200,7 +200,7 @@ end AdjoinVertex
 section Union
 
 variable {D : Type u} [Category.{v} D] [HasColimitsOfSize.{w,w} D] (F : A ⥤ D)
-  {J : Type j} [PartialOrder J] (stage : J → Set A) (hstage : Monotone stage)
+  {J : Type j} [Preorder J] (stage : J → Set A) (hstage : Monotone stage)
 
 /-- The diagram of restricted colimits along a monotone family of sets of vertices. -/
 noncomputable def stageDiagram : J ⥤ D where

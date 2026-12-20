@@ -793,3 +793,6 @@ public import HigherToposTheory.Chapter1.RebasedArrowColimits
 public import HigherToposTheory.Chapter1.CellTreeIdempotents
 public import HigherToposTheory.Chapter1.CellTreeTransfiniteRetracts
 public import HigherToposTheory.Chapter1.DiagramGoodCellDescent
+public import HigherToposTheory.Chapter1.DiagramGoodCellIntersections
+public import HigherToposTheory.Chapter1.DiagramCompactPushouts
+public import HigherToposTheory.Chapter1.DiagramModelStructures

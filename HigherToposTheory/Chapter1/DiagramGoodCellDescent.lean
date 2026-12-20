@@ -136,45 +136,122 @@ noncomputable def diagramGoodCellTrees [IsCardinalAccessibleCategory.{w} A κ] (
     (j : J) : CellTree.GoodPresentation S κ (Under.mk (f.app j)) :=
   Classical.choice (CellTree.exists_goodCellTree_of_generators hκ G hG hcompact (hf j))
 
-namespace CellTree.GoodPresentation
+namespace DiagramLowerStages
 
-variable [LocallySmall.{w} A] {f : F ⟶ H}
-  (T : ∀ j : J, GoodPresentation S κ (Under.mk (f.app j)))
+variable {V : Type w} [PartialOrder V] {C : Type*} [Category* C]
 
-/-- The actual target structure map of a natural transformation factors on a
-chosen κ-small lower stage, retaining the equation over the literal source
-structure map. This is the first stage of the diagram-slice construction. -/
-theorem exists_diagramStageMap {x y : J} (a : x ⟶ y)
-    (B : SmallLowerSet (T x).Vertex κ) (D : SmallLowerSet (T y).Vertex κ) :
-    ∃ (E : SmallLowerSet (T y).Vertex κ) (_ : D ≤ E)
-      (h : ((smallLowerSetDiagram (T x).tree.diagram κ).obj B).right ⟶
-        ((smallLowerSetDiagram (T y).tree.diagram κ).obj E).right),
-      ((smallLowerSetDiagram (T x).tree.diagram κ).obj B).hom ≫ h =
-        F.map a ≫ ((smallLowerSetDiagram (T y).tree.diagram κ).obj E).hom ∧
-      h ≫ ((T y).smallStageCocone.ι.app E).right =
-        ((T x).smallStageCocone.ι.app B).right ≫ H.map a := by
-  let P := (smallLowerSetDiagram (T x).tree.diagram κ).obj B
-  let : IsCardinalPresentable P κ := (T x).good.isCardinalPresentable_restrict B.property
-  let h : P ⟶ (Under.map (F.map a)).obj (Under.mk (f.app y)) :=
-    Under.homMk (((T x).smallStageCocone.ι.app B).right ≫ H.map a) (by
+/-- The designated upper stage gives a cocone over any sequence of smaller stages. -/
+@[expose] noncomputable def unionCocone (L : SmallLowerSet V κ ⥤ C)
+    (chain : ℕ ⥤ SmallLowerSet V κ) (E : SmallLowerSet V κ)
+    (h : ∀ n, chain.obj n ≤ E) : Cocone (chain ⋙ L) where
+  pt := L.obj E
+  ι.app n := L.map (homOfLE (h n))
+  ι.naturality n m g := by
+    change L.map (chain.map g) ≫ L.map _ = L.map _ ≫ 𝟙 (L.obj E)
+    rw [Category.comp_id, ← L.map_comp]
+    congr 1
+
+/-- The stage data used by countable descent. This also applies when a stage
+is an arrow between two lower colimits. -/
+structure Presentation (Q : Under (T := A) X) where
+  Vertex : Type w
+  [order : PartialOrder Vertex]
+  stages : SmallLowerSet Vertex κ ⥤ Under X
+  legs : stages ⟶ (Functor.const _).obj Q
+  isColimit : IsColimit (Cocone.mk Q legs)
+  compact : ∀ B, IsCardinalPresentable (stages.obj B) κ
+  union (chain : ℕ ⥤ SmallLowerSet Vertex κ) (E : SmallLowerSet Vertex κ)
+      (h : (E.val : Set Vertex) = ⋃ n, ((chain.obj n).val : Set Vertex)) :
+      IsColimit (unionCocone stages chain E (fun n ↦ by
+        change ((chain.obj n).val : Set Vertex) ⊆ (E.val : Set Vertex)
+        exact h.symm ▸ Set.subset_iUnion (fun m : ℕ ↦ ((chain.obj m).val : Set Vertex)) n))
+
+attribute [instance] Presentation.order
+
+variable {X Y : A} {Q : Under Y} (D : Presentation (κ := κ) Q)
+
+/-- The stage cocone at the original target. -/
+noncomputable abbrev Presentation.target : Cocone D.stages := Cocone.mk Q D.legs
+
+private noncomputable def Presentation.target_isColimit_map (a : X ⟶ Y) :
+    IsColimit ((Under.map a).mapCocone D.target) := by
+  letI : IsCardinalFiltered (SmallLowerSet D.Vertex κ) κ := isCardinalFiltered_smallLowerSet
+  letI : IsFiltered (SmallLowerSet D.Vertex κ) := isFiltered_of_isCardinalFiltered _ κ
+  letI : IsConnected (SmallLowerSet D.Vertex κ) := IsFiltered.isConnected _
+  apply isColimitOfReflects (Under.forget X)
+  exact isColimitOfPreserves (Under.forget Y) D.isColimit
+
+/-- A map out of a compact object under the source factors through a small
+lower stage of the target over the given change of root. -/
+private theorem Presentation.exists_factor {P : Under X} [IsCardinalPresentable P κ] (a : X ⟶ Y)
+    (h : P ⟶ (Under.map a).obj Q) (B : SmallLowerSet D.Vertex κ) :
+    ∃ (E : SmallLowerSet D.Vertex κ) (_ : B ≤ E)
+      (lift : P ⟶ (Under.map a).obj (D.stages.obj E)),
+      lift ≫ (Under.map a).map (D.target.ι.app E) = h := by
+  let : IsCardinalFiltered (SmallLowerSet D.Vertex κ) κ := isCardinalFiltered_smallLowerSet
+  obtain ⟨D, d, lift, hlift⟩ :=
+    IsCardinalPresentable.exists_hom_above_of_isColimit κ (D.target_isColimit_map a) h B
+  exact ⟨D, leOfHom d, lift, hlift⟩
+
+/-- Fewer than κ equations between maps out of compact objects can be imposed
+at a single later lower stage. Each pair may have a different source and a
+different change of root. -/
+private theorem Presentation.exists_equalities {I : Type w} (hI : HasCardinalLT I κ)
+    (B : SmallLowerSet D.Vertex κ)
+    {X : I → A} (a : ∀ i, X i ⟶ Y) (P : ∀ i, Under (X i))
+    (hP : ∀ i, IsCardinalPresentable (P i) κ)
+    (g h : ∀ i, P i ⟶ (Under.map (a i)).obj (D.stages.obj B))
+    (eq : ∀ i, g i ≫ (Under.map (a i)).map (D.target.ι.app B) =
+      h i ≫ (Under.map (a i)).map (D.target.ι.app B)) :
+    ∃ (E : SmallLowerSet D.Vertex κ) (d : B ≤ E), ∀ i,
+      g i ≫ (Under.map (a i)).map (D.stages.map (homOfLE d)) =
+        h i ≫ (Under.map (a i)).map (D.stages.map (homOfLE d)) := by
+  let : IsCardinalFiltered (SmallLowerSet D.Vertex κ) κ := isCardinalFiltered_smallLowerSet
+  have stages (i : I) : ∃ (E : SmallLowerSet D.Vertex κ) (d : B ⟶ E),
+      g i ≫ (D.stages ⋙ Under.map (a i)).map d =
+        h i ≫ (D.stages ⋙ Under.map (a i)).map d := by
+    let := hP i
+    exact IsCardinalPresentable.exists_eq_of_isColimit' κ (D.target_isColimit_map (a i))
+      (g i) (h i) (eq i)
+  choose W d hd using stages
+  obtain ⟨E, e, b, hb⟩ := IsCardinalFiltered.wideSpan d hI
+  refine ⟨E, leOfHom b, fun i ↦ ?_⟩
+  let L := D.stages ⋙ Under.map (a i)
+  change g i ≫ L.map b = h i ≫ L.map b
+  rw [← hb i, L.map_comp, ← Category.assoc, ← Category.assoc, hd i]
+
+
+variable {f : F ⟶ H} (P : ∀ j : J, Presentation (κ := κ) (Under.mk (f.app j)))
+
+private theorem exists_stageMap {x y : J} (a : x ⟶ y)
+    (B : SmallLowerSet (P x).Vertex κ) (D : SmallLowerSet (P y).Vertex κ) :
+    ∃ (E : SmallLowerSet (P y).Vertex κ) (_ : D ≤ E)
+      (h : ((P x).stages.obj B).right ⟶
+        ((P y).stages.obj E).right),
+      ((P x).stages.obj B).hom ≫ h =
+        F.map a ≫ ((P y).stages.obj E).hom ∧
+      h ≫ ((P y).target.ι.app E).right =
+        ((P x).target.ι.app B).right ≫ H.map a := by
+  let source := (P x).stages.obj B
+  let : IsCardinalPresentable source κ := (P x).compact B
+  let h : source ⟶ (Under.map (F.map a)).obj (P y).target.pt :=
+    Under.homMk (((P x).target.ι.app B).right ≫ H.map a) (by
       rw [← Category.assoc, Under.w]
       exact (f.naturality a).symm)
-  obtain ⟨E, hDE, g, hg⟩ := (T y).exists_stageFactor (F.map a) h D
+  obtain ⟨E, hDE, g, hg⟩ := (P y).exists_factor (F.map a) h D
   exact ⟨E, hDE, g.right, Under.w g, congrArg Under.Hom.right hg⟩
 
-/-- Factor all structure maps out of the chosen stages at once. Smallness of
-the indexing category gives a common larger support at each target. -/
-theorem exists_diagramStageMaps (hJ : HasCardinalLT (Arrow J) κ)
-    (B : ∀ j, SmallLowerSet (T j).Vertex κ) :
-    ∃ (E : ∀ j, SmallLowerSet (T j).Vertex κ) (_ : ∀ j, B j ≤ E j)
+private theorem exists_stageMaps (hJ : HasCardinalLT (Arrow J) κ)
+    (B : ∀ j, SmallLowerSet (P j).Vertex κ) :
+    ∃ (E : ∀ j, SmallLowerSet (P j).Vertex κ) (_ : ∀ j, B j ≤ E j)
       (h : ∀ {x y : J}, (x ⟶ y) →
-        (((smallLowerSetDiagram (T x).tree.diagram κ).obj (B x)).right ⟶
-        ((smallLowerSetDiagram (T y).tree.diagram κ).obj (E y)).right)),
+        (((P x).stages.obj (B x)).right ⟶
+        ((P y).stages.obj (E y)).right)),
       ∀ {x y : J} (a : x ⟶ y),
-        ((smallLowerSetDiagram (T x).tree.diagram κ).obj (B x)).hom ≫ h a =
-          F.map a ≫ ((smallLowerSetDiagram (T y).tree.diagram κ).obj (E y)).hom ∧
-        h a ≫ ((T y).smallStageCocone.ι.app (E y)).right =
-          ((T x).smallStageCocone.ι.app (B x)).right ≫ H.map a := by
+        ((P x).stages.obj (B x)).hom ≫ h a =
+          F.map a ≫ ((P y).stages.obj (E y)).hom ∧
+        h a ≫ ((P y).target.ι.app (E y)).right =
+          ((P x).target.ι.app (B x)).right ≫ H.map a := by
   classical
   let incoming (y : J) := Σ x : J, x ⟶ y
   have size (y : J) : HasCardinalLT (incoming y) κ := hJ.of_injective
@@ -184,18 +261,18 @@ theorem exists_diagramStageMaps (hJ : HasCardinalLT (Arrow J) κ)
       subst x'
       exact congrArg (Sigma.mk x) ((Arrow.mk_inj _ _).1 h))
   choose D hBD g hg using fun (y : J) (a : incoming y) ↦
-    exists_diagramStageMap T a.2 (B a.1) (B y)
-  let inst (y : J) : IsCardinalFiltered (SmallLowerSet (T y).Vertex κ) κ :=
+    exists_stageMap P a.2 (B a.1) (B y)
+  let inst (y : J) : IsCardinalFiltered (SmallLowerSet (P y).Vertex κ) κ :=
     isCardinalFiltered_smallLowerSet
   let E (y : J) := IsCardinalFiltered.max (D y) (size y)
   let hDE (y : J) (a : incoming y) : D y a ≤ E y :=
     leOfHom (IsCardinalFiltered.toMax (D y) (size y) a)
   refine ⟨E, fun y ↦ (hBD y ⟨y, 𝟙 y⟩).trans (hDE y ⟨y, 𝟙 y⟩),
-    fun {x y} a ↦ g y ⟨x, a⟩ ≫ (inclusion (T y).tree.diagram (hDE y ⟨x, a⟩)).right,
+    fun {x y} a ↦ g y ⟨x, a⟩ ≫ ((P y).stages.map (homOfLE (hDE y ⟨x, a⟩))).right,
     fun {x y} a ↦ ?_⟩
-  let m := inclusion (T y).tree.diagram (hDE y ⟨x, a⟩)
-  have hw : m ≫ (T y).smallStageCocone.ι.app (E y) =
-      (T y).smallStageCocone.ι.app (D y ⟨x, a⟩) := (T y).smallStageCocone.w (homOfLE (hDE y ⟨x, a⟩))
+  let m := (P y).stages.map (homOfLE (hDE y ⟨x, a⟩))
+  have hw : m ≫ (P y).target.ι.app (E y) =
+      (P y).target.ι.app (D y ⟨x, a⟩) := (P y).target.w (homOfLE (hDE y ⟨x, a⟩))
   constructor
   · exact ((Category.assoc _ _ _).symm.trans
       ((congrArg (· ≫ m.right) (hg y ⟨x, a⟩).1).trans
@@ -203,56 +280,56 @@ theorem exists_diagramStageMaps (hJ : HasCardinalLT (Arrow J) κ)
   · exact (Category.assoc _ _ _).trans
       ((congrArg (g y ⟨x, a⟩ ≫ ·) (congrArg Under.Hom.right hw)).trans (hg y ⟨x, a⟩).2)
 
-private abbrev StageFamily := ∀ j, SmallLowerSet (T j).Vertex κ
+private abbrev StageFamily := ∀ j, SmallLowerSet (P j).Vertex κ
 
-private noncomputable abbrev stage (j : J) (B : SmallLowerSet (T j).Vertex κ) :=
-  (smallLowerSetDiagram (T j).tree.diagram κ).obj B
+private noncomputable abbrev stage (j : J) (B : SmallLowerSet (P j).Vertex κ) :=
+  (P j).stages.obj B
 
-private noncomputable abbrev transition (j : J) {B E : SmallLowerSet (T j).Vertex κ}
-    (h : B ≤ E) := inclusion (T j).tree.diagram h
+private noncomputable abbrev transition (j : J) {B E : SmallLowerSet (P j).Vertex κ}
+    (h : B ≤ E) := (P j).stages.map (homOfLE h)
 
-private noncomputable abbrev stageLeg (j : J) (B : SmallLowerSet (T j).Vertex κ) :=
-  (T j).smallStageCocone.ι.app B
+private noncomputable abbrev stageLeg (j : J) (B : SmallLowerSet (P j).Vertex κ) :=
+  (P j).target.ι.app B
 
-omit [LocallySmall.{w} A] in
+omit [HasColimitsOfSize.{w,w} A] in
 @[reassoc (attr := simp)]
-private theorem transition_stageLeg (j : J) {B E : SmallLowerSet (T j).Vertex κ} (h : B ≤ E) :
-    (transition T j h).right ≫ (stageLeg T j E).right = (stageLeg T j B).right :=
-  congrArg Under.Hom.right ((T j).smallStageCocone.w (homOfLE h))
+private theorem transition_stageLeg (j : J) {B E : SmallLowerSet (P j).Vertex κ} (h : B ≤ E) :
+    (transition P j h).right ≫ (stageLeg P j E).right = (stageLeg P j B).right :=
+  congrArg Under.Hom.right ((P j).target.w (homOfLE h))
 
-omit [LocallySmall.{w} A] in
+omit [HasColimitsOfSize.{w,w} A] in
 @[reassoc (attr := simp)]
-private theorem transition_root (j : J) {B E : SmallLowerSet (T j).Vertex κ} (h : B ≤ E) :
-    (stage T j B).hom ≫ (transition T j h).right = (stage T j E).hom :=
+private theorem transition_root (j : J) {B E : SmallLowerSet (P j).Vertex κ} (h : B ≤ E) :
+    (stage P j B).hom ≫ (transition P j h).right = (stage P j E).hom :=
   Under.w _
 
-private structure StageStep (B : StageFamily T) where
-  next : StageFamily T
+private structure StageStep (B : StageFamily P) where
+  next : StageFamily P
   le_next : ∀ j, B j ≤ next j
-  map {x y : J} (a : x ⟶ y) : (stage T x (B x)).right ⟶ (stage T y (next y)).right
+  map {x y : J} (a : x ⟶ y) : (stage P x (B x)).right ⟶ (stage P y (next y)).right
   root {x y : J} (a : x ⟶ y) :
-    (stage T x (B x)).hom ≫ map a = F.map a ≫ (stage T y (next y)).hom
+    (stage P x (B x)).hom ≫ map a = F.map a ≫ (stage P y (next y)).hom
   leg {x y : J} (a : x ⟶ y) :
-    map a ≫ (stageLeg T y (next y)).right = (stageLeg T x (B x)).right ≫ H.map a
+    map a ≫ (stageLeg P y (next y)).right = (stageLeg P x (B x)).right ≫ H.map a
 
 attribute [reassoc] StageStep.root StageStep.leg
 attribute [local simp] StageStep.root StageStep.root_assoc StageStep.leg StageStep.leg_assoc
 
-private noncomputable def firstStageStep (hJ : HasCardinalLT (Arrow J) κ) (B : StageFamily T) :
-    StageStep T B := Classical.choice <| by
-  obtain ⟨E, hBE, g, eq⟩ := exists_diagramStageMaps T hJ B
+private noncomputable def firstStageStep (hJ : HasCardinalLT (Arrow J) κ) (B : StageFamily P) :
+    StageStep P B := Classical.choice <| by
+  obtain ⟨E, hBE, g, eq⟩ := exists_stageMaps P hJ B
   exact ⟨⟨E, hBE, g, fun a ↦ (eq a).1, fun a ↦ (eq a).2⟩⟩
 
-private structure StageExtension {B : StageFamily T} (m : StageStep T B) where
-  step : StageStep T m.next
+private structure StageExtension {B : StageFamily P} (m : StageStep P B) where
+  step : StageStep P m.next
   unit (j : J) :
-    m.map (𝟙 j) ≫ (transition T j (step.le_next j)).right =
-      (transition T j ((m.le_next j).trans (step.le_next j))).right
+    m.map (𝟙 j) ≫ (transition P j (step.le_next j)).right =
+      (transition P j ((m.le_next j).trans (step.le_next j))).right
   naturality {x y : J} (a : x ⟶ y) :
-    (transition T x (m.le_next x)).right ≫ step.map a =
-      m.map a ≫ (transition T y (step.le_next y)).right
+    (transition P x (m.le_next x)).right ≫ step.map a =
+      m.map a ≫ (transition P y (step.le_next y)).right
   comp {x y z : J} (a : x ⟶ y) (b : y ⟶ z) :
-    m.map a ≫ step.map b = m.map (a ≫ b) ≫ (transition T z (step.le_next z)).right
+    m.map a ≫ step.map b = m.map (a ≫ b) ≫ (transition P z (step.le_next z)).right
 
 /-- The domains of the comparisons at a target consist of the identity,
 the incoming arrows and the composable pairs ending there. -/
@@ -297,79 +374,227 @@ private theorem StageRelation.small (hJ : HasCardinalLT (Arrow J) κ) (z : J) :
 
 set_option backward.isDefEq.respectTransparency false in
 private noncomputable def extendStageStep (hJ : HasCardinalLT (Arrow J) κ)
-    {B : StageFamily T} (m : StageStep T B) : StageExtension T m := Classical.choice <| by
-  let n := firstStageStep T hJ m.next
+    {B : StageFamily P} (m : StageStep P B) : StageExtension P m := Classical.choice <| by
+  let n := firstStageStep P hJ m.next
   let left (z : J) (r : StageRelation z) :
-      (stage T r.source (B r.source)).right ⟶ (stage T z (n.next z)).right :=
+      (stage P r.source (B r.source)).right ⟶ (stage P z (n.next z)).right :=
     match r with
-    | .unit => m.map (𝟙 z) ≫ (transition T z (n.le_next z)).right
-    | .naturality x a => (transition T x (m.le_next x)).right ≫ n.map a
+    | .unit => m.map (𝟙 z) ≫ (transition P z (n.le_next z)).right
+    | .naturality x a => (transition P x (m.le_next x)).right ≫ n.map a
     | .comp _ _ a b => m.map a ≫ n.map b
   let right (z : J) (r : StageRelation z) :
-      (stage T r.source (B r.source)).right ⟶ (stage T z (n.next z)).right :=
+      (stage P r.source (B r.source)).right ⟶ (stage P z (n.next z)).right :=
     match r with
-    | .unit => (transition T z ((m.le_next z).trans (n.le_next z))).right
-    | .naturality _ a => m.map a ≫ (transition T z (n.le_next z)).right
-    | .comp _ _ a b => m.map (a ≫ b) ≫ (transition T z (n.le_next z)).right
+    | .unit => (transition P z ((m.le_next z).trans (n.le_next z))).right
+    | .naturality _ a => m.map a ≫ (transition P z (n.le_next z)).right
+    | .comp _ _ a b => m.map (a ≫ b) ≫ (transition P z (n.le_next z)).right
   have hLeft (z : J) (r : StageRelation z) :
-      (stage T r.source (B r.source)).hom ≫ left z r =
-        F.map r.arrow ≫ (stage T z (n.next z)).hom := by
+      (stage P r.source (B r.source)).hom ≫ left z r =
+        F.map r.arrow ≫ (stage P z (n.next z)).hom := by
     cases r with
-    | unit => simp [left, StageRelation.source, StageRelation.arrow]; rfl
+    | unit => simp [left, StageRelation.source, StageRelation.arrow]
     | naturality x a =>
-      change (stage T x (B x)).hom ≫ ((transition T x (m.le_next x)).right ≫ n.map a) = _
+      change (stage P x (B x)).hom ≫ ((transition P x (m.le_next x)).right ≫ n.map a) = _
       rw [← Category.assoc, transition_root]
       exact n.root a
     | comp x y a b => simp [left, StageRelation.source, StageRelation.arrow, F.map_comp]
   have hRight (z : J) (r : StageRelation z) :
-      (stage T r.source (B r.source)).hom ≫ right z r =
-        F.map r.arrow ≫ (stage T z (n.next z)).hom := by
-    cases r <;> simp [right, StageRelation.source, StageRelation.arrow] <;> rfl
+      (stage P r.source (B r.source)).hom ≫ right z r =
+        F.map r.arrow ≫ (stage P z (n.next z)).hom := by
+    cases r <;> simp [right, StageRelation.source, StageRelation.arrow]
   let l (z : J) (r : StageRelation z) :
-      stage T r.source (B r.source) ⟶ (Under.map (F.map r.arrow)).obj (stage T z (n.next z)) :=
+      stage P r.source (B r.source) ⟶ (Under.map (F.map r.arrow)).obj (stage P z (n.next z)) :=
     Under.homMk (left z r) (hLeft z r)
   let r (z : J) (q : StageRelation z) :
-      stage T q.source (B q.source) ⟶ (Under.map (F.map q.arrow)).obj (stage T z (n.next z)) :=
+      stage P q.source (B q.source) ⟶ (Under.map (F.map q.arrow)).obj (stage P z (n.next z)) :=
     Under.homMk (right z q) (hRight z q)
   have hWhole (z : J) (q : StageRelation z) :
-      l z q ≫ (Under.map (F.map q.arrow)).map (stageLeg T z (n.next z)) =
-        r z q ≫ (Under.map (F.map q.arrow)).map (stageLeg T z (n.next z)) := by
+      l z q ≫ (Under.map (F.map q.arrow)).map (stageLeg P z (n.next z)) =
+        r z q ≫ (Under.map (F.map q.arrow)).map (stageLeg P z (n.next z)) := by
     apply Under.UnderMorphism.ext
-    change left z q ≫ (stageLeg T z (n.next z)).right =
-      right z q ≫ (stageLeg T z (n.next z)).right
+    change left z q ≫ (stageLeg P z (n.next z)).right =
+      right z q ≫ (stageLeg P z (n.next z)).right
     cases q with
     | unit => simp [left, right, StageRelation.source]
     | naturality x a =>
       dsimp only [left, right]
       rw [Category.assoc, n.leg]
       calc
-        _ = ((transition T x (m.le_next x)).right ≫ (stageLeg T x (m.next x)).right) ≫ H.map a :=
+        _ = ((transition P x (m.le_next x)).right ≫ (stageLeg P x (m.next x)).right) ≫ H.map a :=
           (Category.assoc _ _ _).symm
-        _ = (stageLeg T x (B x)).right ≫ H.map a :=
-          congrArg (· ≫ H.map a) (transition_stageLeg T x (m.le_next x))
-        _ = m.map a ≫ (stageLeg T z (m.next z)).right := (m.leg a).symm
-        _ = m.map a ≫ ((transition T z (n.le_next z)).right ≫ (stageLeg T z (n.next z)).right) :=
-          congrArg (m.map a ≫ ·) (transition_stageLeg T z (n.le_next z)).symm
+        _ = (stageLeg P x (B x)).right ≫ H.map a :=
+          congrArg (· ≫ H.map a) (transition_stageLeg P x (m.le_next x))
+        _ = m.map a ≫ (stageLeg P z (m.next z)).right := (m.leg a).symm
+        _ = m.map a ≫ ((transition P z (n.le_next z)).right ≫ (stageLeg P z (n.next z)).right) :=
+          congrArg (m.map a ≫ ·) (transition_stageLeg P z (n.le_next z)).symm
         _ = _ := (Category.assoc _ _ _).symm
     | comp x y a b => simp [left, right, Category.assoc, H.map_comp]
   choose E hNE hEq using fun z ↦
-    (T z).exists_stageEqualities (StageRelation.small hJ z) (n.next z)
-      (fun q ↦ F.map q.arrow) (fun q ↦ stage T q.source (B q.source))
-      (fun q ↦ (T q.source).good.isCardinalPresentable_restrict (B q.source).property)
+    (P z).exists_equalities (StageRelation.small hJ z) (n.next z)
+      (fun q ↦ F.map q.arrow) (fun q ↦ stage P q.source (B q.source))
+      (fun q ↦ (P q.source).compact (B q.source))
       (l z) (r z) (hWhole z)
-  let extra (z : J) := (transition T z (hNE z)).right
-  let step : StageStep T m.next :=
+  let extra (z : J) := (transition P z (hNE z)).right
+  let step : StageStep P m.next :=
     ⟨E, fun z ↦ (n.le_next z).trans (hNE z), fun {x y} a ↦ n.map a ≫ extra y,
-      fun a ↦ by simp [extra]; rfl, fun a ↦ by simp [extra, Category.assoc]⟩
+      fun a ↦ by simp [extra], fun a ↦ by simp [extra, Category.assoc]⟩
   have eq (z : J) (q : StageRelation z) : left z q ≫ extra z = right z q ≫ extra z :=
     congrArg Under.Hom.right (hEq z q)
-  have hTrans (z : J) {U V W : SmallLowerSet (T z).Vertex κ} (h : U ≤ V) (k : V ≤ W) :
-      (transition T z h).right ≫ (transition T z k).right = (transition T z (h.trans k)).right :=
-    congrArg Under.Hom.right (inclusion_comp (T z).tree.diagram h k)
+  have hTrans (z : J) {U V W : SmallLowerSet (P z).Vertex κ} (h : U ≤ V) (k : V ≤ W) :
+      (transition P z h).right ≫ (transition P z k).right = (transition P z (h.trans k)).right :=
+    congrArg Under.Hom.right ((P z).stages.map_comp (homOfLE h) (homOfLE k)).symm
   refine ⟨⟨step, fun z ↦ ?_, fun {x y} a ↦ ?_, fun {x y z} a b ↦ ?_⟩⟩
   · simpa only [step, left, right, Category.assoc, extra, hTrans] using eq z .unit
   · simpa only [step, left, right, Category.assoc, extra, hTrans] using eq y (.naturality x a)
   · simpa only [step, left, right, Category.assoc, extra, hTrans] using eq z (.comp x y a b)
+
+/-- A κ-small slice consists of actual lower stages and a diagram structure
+compatible with the source and target of the original natural transformation. -/
+structure Slice where
+  support (j : J) : SmallLowerSet (P j).Vertex κ
+  map {x y : J} (a : x ⟶ y) :
+    ((P x).stages.obj (support x)).right ⟶
+    ((P y).stages.obj (support y)).right
+  map_id (j : J) : map (𝟙 j) = 𝟙 _
+  map_comp {x y z : J} (a : x ⟶ y) (b : y ⟶ z) : map (a ≫ b) = map a ≫ map b
+  root {x y : J} (a : x ⟶ y) :
+    ((P x).stages.obj (support x)).hom ≫ map a =
+      F.map a ≫ ((P y).stages.obj (support y)).hom
+  leg {x y : J} (a : x ⟶ y) :
+    map a ≫ ((P y).target.ι.app (support y)).right =
+      ((P x).target.ι.app (support x)).right ≫ H.map a
+
+private noncomputable def sliceStages (hJ : HasCardinalLT (Arrow J) κ) (B : StageFamily P) :
+    ℕ → (D : StageFamily P) × StageStep P D
+  | 0 => ⟨B, firstStageStep P hJ B⟩
+  | n + 1 =>
+    let z := sliceStages hJ B n
+    ⟨z.2.next, (extendStageStep P hJ z.2).step⟩
+
+set_option backward.isDefEq.respectTransparency false in
+/-- Compact stage systems descend the structure maps and functor equations
+simultaneously to a common support at each object. -/
+theorem exists_slice (hκ : Cardinal.aleph0 < κ) (hJ : HasCardinalLT (Arrow J) κ)
+    (B : ∀ j, SmallLowerSet (P j).Vertex κ) :
+    ∃ M : Slice P, ∀ j, B j ≤ M.support j := by
+  let seq := sliceStages P hJ B
+  let stages (j : J) (n : ℕ) : Set (P j).Vertex := (seq n).1 j
+  have monotone (j : J) : Monotone (stages j) :=
+    monotone_nat_of_le_succ (fun n ↦ (seq n).2.le_next j)
+  let E (j : J) : SmallLowerSet (P j).Vertex κ :=
+    ⟨⟨⋃ n, stages j n, isLowerSet_iUnion (fun n ↦ ((seq n).1 j).val.lower')⟩,
+      hasCardinalLT_iUnion _ (by simpa [HasCardinalLT, Cardinal.mk_nat] using hκ)
+        (fun n ↦ ((seq n).1 j).property)⟩
+  let chain (j : J) : ℕ ⥤ SmallLowerSet (P j).Vertex κ :=
+    (show Monotone (fun n ↦ (seq n).1 j) from monotone j).functor
+  let D (j : J) := chain j ⋙ (P j).stages ⋙ Under.forget (F.obj j)
+  let c (j : J) : Cocone (D j) := (Under.forget (F.obj j)).mapCocone
+    (unionCocone (P j).stages (chain j) (E j) (fun n ↦ Set.subset_iUnion (stages j) n))
+  let : IsConnected ℕ := IsFiltered.isConnected _
+  let hc (j : J) : IsColimit (c j) := isColimitOfPreserves (Under.forget (F.obj j))
+    ((P j).union (chain j) (E j) rfl)
+  let inc (j : J) (n : ℕ) := (c j).ι.app n
+  have hInc (j : J) (n : ℕ) :
+      (transition P j ((seq n).2.le_next j)).right ≫ inc j (n + 1) = inc j n :=
+    (c j).w (homOfLE (Nat.le_succ n))
+  have hCompInc (j : J) (n : ℕ) :
+      (transition P j (((seq n).2.le_next j).trans ((seq (n+1)).2.le_next j))).right ≫
+        inc j (n + 2) = inc j n :=
+    (c j).w (homOfLE (Nat.le_add_right n 2))
+  have hLeg (j : J) (n : ℕ) : inc j n ≫ (stageLeg P j (E j)).right =
+      (stageLeg P j ((seq n).1 j)).right :=
+    transition_stageLeg P j (B := (seq n).1 j) (E := E j) (Set.subset_iUnion (stages j) n)
+  let mapCocone {x y : J} (a : x ⟶ y) : Cocone (D x) :=
+    ⟨(c y).pt, NatTrans.ofSequence (fun n ↦ (seq n).2.map a ≫ inc y (n + 1)) (by
+      intro n
+      change (transition P x ((seq n).2.le_next x)).right ≫
+        ((seq (n + 1)).2.map a ≫ inc y (n + 2)) = ((seq n).2.map a ≫ inc y (n + 1)) ≫ 𝟙 _
+      rw [← Category.assoc]
+      erw [(extendStageStep P hJ (seq n).2).naturality a,
+        Category.assoc, hInc y (n + 1), Category.comp_id])⟩
+  let map {x y : J} (a : x ⟶ y) := (hc x).desc (mapCocone a)
+  have fac {x y : J} (a : x ⟶ y) (n : ℕ) :
+      inc x n ≫ map a = (seq n).2.map a ≫ inc y (n + 1) :=
+    (hc x).fac (mapCocone a) n
+  refine ⟨⟨E, map, ?_, ?_, ?_, ?_⟩, fun j ↦ Set.subset_iUnion (stages j) 0⟩
+  · intro j
+    apply (hc j).hom_ext
+    intro n
+    change inc j n ≫ map (𝟙 j) = inc j n ≫ 𝟙 _
+    rw [fac, Category.comp_id, ← hInc j (n + 1), ← Category.assoc,
+      (extendStageStep P hJ (seq n).2).unit, hCompInc]
+  · intro x y z a b
+    apply (hc x).hom_ext
+    intro n
+    change inc x n ≫ map (a ≫ b) = inc x n ≫ (map a ≫ map b)
+    rw [fac, ← Category.assoc, fac, Category.assoc, fac, ← Category.assoc]
+    erw [(extendStageStep P hJ (seq n).2).comp a b, Category.assoc, hInc z (n + 1)]
+  · intro x y a
+    have hRoot (j : J) (n : ℕ) : (stage P j ((seq n).1 j)).hom ≫ inc j n =
+        (stage P j (E j)).hom := Under.w ((P j).stages.map (homOfLE (Set.subset_iUnion (stages j) n)))
+    change (stage P x (E x)).hom ≫ map a = F.map a ≫ (stage P y (E y)).hom
+    rw [← hRoot x 0, Category.assoc, fac, ← Category.assoc, (seq 0).2.root,
+      Category.assoc]
+    exact congrArg (F.map a ≫ ·) (hRoot y 1)
+  · intro x y a
+    apply (hc x).hom_ext
+    intro n
+    change inc x n ≫ (map a ≫ (stageLeg P y (E y)).right) =
+      inc x n ≫ ((stageLeg P x (E x)).right ≫ H.map a)
+    rw [← Category.assoc, fac, Category.assoc, hLeg, ← Category.assoc, hLeg]
+    exact (seq n).2.leg a
+
+end DiagramLowerStages
+
+namespace CellTree.GoodPresentation
+
+variable [LocallySmall.{w} A] {f : F ⟶ H}
+  (T : ∀ j : J, GoodPresentation S κ (Under.mk (f.app j)))
+
+/-- Regard the small lower colimits of a good tree as a system of stages. -/
+noncomputable def lowerStagePresentation {X : A} {Q : Under X}
+    (T₀ : GoodPresentation S κ Q) : DiagramLowerStages.Presentation (κ := κ) Q where
+  Vertex := T₀.Vertex
+  stages := smallLowerSetDiagram T₀.tree.diagram κ
+  legs := T₀.smallStageCocone.ι
+  isColimit := T₀.smallStageIsColimit
+  compact B := T₀.good.isCardinalPresentable_restrict B.property
+  union chain E h := by
+    let stage (n : ℕ) : Set T₀.Vertex := (chain.obj n).val
+    let mono : Monotone stage := fun _ _ l ↦ leOfHom (chain.map (homOfLE l))
+    exact isColimit_stageCocone T₀.tree.diagram stage mono (B := (E.val : Set T₀.Vertex))
+      (fun n ↦ h.symm ▸ Set.subset_iUnion stage n)
+      (fun v ↦ Set.mem_iUnion.mp
+        (Eq.mp (congrArg (fun B : Set T₀.Vertex ↦ v.val ∈ B) h) v.property))
+
+/-- The actual target structure map of a natural transformation factors on a
+chosen κ-small lower stage, retaining the equation over the literal source
+structure map. This is the first stage of the diagram-slice construction. -/
+theorem exists_diagramStageMap {x y : J} (a : x ⟶ y)
+    (B : SmallLowerSet (T x).Vertex κ) (D : SmallLowerSet (T y).Vertex κ) :
+    ∃ (E : SmallLowerSet (T y).Vertex κ) (_ : D ≤ E)
+      (h : ((smallLowerSetDiagram (T x).tree.diagram κ).obj B).right ⟶
+        ((smallLowerSetDiagram (T y).tree.diagram κ).obj E).right),
+      ((smallLowerSetDiagram (T x).tree.diagram κ).obj B).hom ≫ h =
+        F.map a ≫ ((smallLowerSetDiagram (T y).tree.diagram κ).obj E).hom ∧
+      h ≫ ((T y).smallStageCocone.ι.app E).right =
+        ((T x).smallStageCocone.ι.app B).right ≫ H.map a :=
+  DiagramLowerStages.exists_stageMap (fun j ↦ lowerStagePresentation (T j)) a B D
+
+/-- Factor all structure maps out of the chosen stages at once. Smallness of
+the indexing category gives a common larger support at each target. -/
+theorem exists_diagramStageMaps (hJ : HasCardinalLT (Arrow J) κ)
+    (B : ∀ j, SmallLowerSet (T j).Vertex κ) :
+    ∃ (E : ∀ j, SmallLowerSet (T j).Vertex κ) (_ : ∀ j, B j ≤ E j)
+      (h : ∀ {x y : J}, (x ⟶ y) →
+        (((smallLowerSetDiagram (T x).tree.diagram κ).obj (B x)).right ⟶
+        ((smallLowerSetDiagram (T y).tree.diagram κ).obj (E y)).right)),
+      ∀ {x y : J} (a : x ⟶ y),
+        ((smallLowerSetDiagram (T x).tree.diagram κ).obj (B x)).hom ≫ h a =
+          F.map a ≫ ((smallLowerSetDiagram (T y).tree.diagram κ).obj (E y)).hom ∧
+        h a ≫ ((T y).smallStageCocone.ι.app (E y)).right =
+          ((T x).smallStageCocone.ι.app (B x)).right ≫ H.map a :=
+  DiagramLowerStages.exists_stageMaps (fun j ↦ lowerStagePresentation (T j)) hJ B
 
 /-- A κ-small slice consists of actual lower stages and a diagram structure
 compatible with the source and target of the original natural transformation. -/
@@ -415,84 +640,13 @@ theorem SmallSlice.fromSource_toTarget (M : SmallSlice T) :
   ext j
   exact Under.w ((T j).smallStageCocone.ι.app (M.support j))
 
-private noncomputable def sliceStages (hJ : HasCardinalLT (Arrow J) κ) (B : StageFamily T) :
-    ℕ → (D : StageFamily T) × StageStep T D
-  | 0 => ⟨B, firstStageStep T hJ B⟩
-  | n + 1 =>
-    let z := sliceStages hJ B n
-    ⟨z.2.next, (extendStageStep T hJ z.2).step⟩
-
-set_option backward.isDefEq.respectTransparency false in
 /-- The ordinary specialization of HTT Lemma A.3.3.15. The chosen small
 supports extend simultaneously to an actual small intermediate diagram. -/
 theorem exists_smallSlice (hκ : Cardinal.aleph0 < κ) (hJ : HasCardinalLT (Arrow J) κ)
     (B : ∀ j, SmallLowerSet (T j).Vertex κ) :
     ∃ M : SmallSlice T, ∀ j, B j ≤ M.support j := by
-  let seq := sliceStages T hJ B
-  let stages (j : J) (n : ℕ) : Set (T j).Vertex := (seq n).1 j
-  have monotone (j : J) : Monotone (stages j) :=
-    monotone_nat_of_le_succ (fun n ↦ (seq n).2.le_next j)
-  let E (j : J) : SmallLowerSet (T j).Vertex κ :=
-    ⟨⟨⋃ n, stages j n, isLowerSet_iUnion (fun n ↦ ((seq n).1 j).val.lower')⟩,
-      hasCardinalLT_iUnion _ (by simpa [HasCardinalLT, Cardinal.mk_nat] using hκ)
-        (fun n ↦ ((seq n).1 j).property)⟩
-  let D (j : J) := stageDiagram (T j).tree.diagram (stages j) (monotone j) ⋙ Under.forget (F.obj j)
-  let c (j : J) : Cocone (D j) :=
-    (Under.forget (F.obj j)).mapCocone
-      (stageCocone (T j).tree.diagram (stages j) (monotone j) (Set.subset_iUnion (stages j)))
-  let : IsConnected ℕ := IsFiltered.isConnected _
-  let hc (j : J) : IsColimit (c j) := isColimitOfPreserves (Under.forget (F.obj j))
-    (isColimit_stageUnionCocone (T j).tree.diagram (stages j) (monotone j))
-  let inc (j : J) (n : ℕ) := (c j).ι.app n
-  have hInc (j : J) (n : ℕ) :
-      (transition T j ((seq n).2.le_next j)).right ≫ inc j (n + 1) = inc j n :=
-    (c j).w (homOfLE (Nat.le_succ n))
-  have hCompInc (j : J) (n : ℕ) :
-      (transition T j (((seq n).2.le_next j).trans ((seq (n+1)).2.le_next j))).right ≫
-        inc j (n + 2) = inc j n :=
-    (c j).w (homOfLE (Nat.le_add_right n 2))
-  have hLeg (j : J) (n : ℕ) : inc j n ≫ (stageLeg T j (E j)).right =
-      (stageLeg T j ((seq n).1 j)).right :=
-    transition_stageLeg T j (B := (seq n).1 j) (E := E j) (Set.subset_iUnion (stages j) n)
-  let mapCocone {x y : J} (a : x ⟶ y) : Cocone (D x) :=
-    ⟨(c y).pt, NatTrans.ofSequence (fun n ↦ (seq n).2.map a ≫ inc y (n + 1)) (by
-      intro n
-      change (transition T x ((seq n).2.le_next x)).right ≫
-        ((seq (n + 1)).2.map a ≫ inc y (n + 2)) = ((seq n).2.map a ≫ inc y (n + 1)) ≫ 𝟙 _
-      rw [← Category.assoc]
-      erw [(extendStageStep T hJ (seq n).2).naturality a,
-        Category.assoc, hInc y (n + 1), Category.comp_id])⟩
-  let map {x y : J} (a : x ⟶ y) := (hc x).desc (mapCocone a)
-  have fac {x y : J} (a : x ⟶ y) (n : ℕ) :
-      inc x n ≫ map a = (seq n).2.map a ≫ inc y (n + 1) :=
-    (hc x).fac (mapCocone a) n
-  refine ⟨⟨E, map, ?_, ?_, ?_, ?_⟩, fun j ↦ Set.subset_iUnion (stages j) 0⟩
-  · intro j
-    apply (hc j).hom_ext
-    intro n
-    change inc j n ≫ map (𝟙 j) = inc j n ≫ 𝟙 _
-    rw [fac, Category.comp_id, ← hInc j (n + 1), ← Category.assoc,
-      (extendStageStep T hJ (seq n).2).unit, hCompInc]
-  · intro x y z a b
-    apply (hc x).hom_ext
-    intro n
-    change inc x n ≫ map (a ≫ b) = inc x n ≫ (map a ≫ map b)
-    rw [fac, ← Category.assoc, fac, Category.assoc, fac, ← Category.assoc]
-    erw [(extendStageStep T hJ (seq n).2).comp a b, Category.assoc, hInc z (n + 1)]
-  · intro x y a
-    have hRoot (j : J) (n : ℕ) : (stage T j ((seq n).1 j)).hom ≫ inc j n =
-        (stage T j (E j)).hom := Under.w (inclusion (T j).tree.diagram (Set.subset_iUnion (stages j) n))
-    change (stage T x (E x)).hom ≫ map a = F.map a ≫ (stage T y (E y)).hom
-    rw [← hRoot x 0, Category.assoc, fac, ← Category.assoc, (seq 0).2.root,
-      Category.assoc]
-    exact congrArg (F.map a ≫ ·) (hRoot y 1)
-  · intro x y a
-    apply (hc x).hom_ext
-    intro n
-    change inc x n ≫ (map a ≫ (stageLeg T y (E y)).right) =
-      inc x n ≫ ((stageLeg T x (E x)).right ≫ H.map a)
-    rw [← Category.assoc, fac, Category.assoc, hLeg, ← Category.assoc, hLeg]
-    exact (seq n).2.leg a
+  obtain ⟨M, h⟩ := DiagramLowerStages.exists_slice (fun j ↦ lowerStagePresentation (T j)) hκ hJ B
+  exact ⟨⟨M.support, M.map, M.map_id, M.map_comp, M.root, M.leg⟩, h⟩
 
 /-- The specified κ-small seeds need not themselves be lower sets. -/
 theorem exists_smallSlice_containing (hκ : Cardinal.aleph0 < κ) (hJ : HasCardinalLT (Arrow J) κ)

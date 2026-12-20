@@ -2,6 +2,8 @@ module
 
 import HigherToposTheory.Chapter1.InjectiveDiagramModel
 import HigherToposTheory.Chapter1.DiagramGoodCellDescent
+import HigherToposTheory.Chapter1.DiagramModelStructures
+import HigherToposTheory.Chapter1.DiagramCompactPushouts
 import Mathlib.CategoryTheory.ComposableArrows.Basic
 import Mathlib.CategoryTheory.Limits.Types.Limits
 import Mathlib.CategoryTheory.Presentable.Type
@@ -356,6 +358,56 @@ example : ∃ (M : CellTree.GoodPresentation.SmallSlice chosenTrees)
     trueDiagram.map a (M.toTarget.app (0 : Fin 2) point) at hg
   rw [hg, hp]
   rfl
+
+private def collapseGenerators : MorphismProperty Sets :=
+  ofHoms (fun _ : Unit ↦ (↾fun (_ : Bool) ↦ () : Bool ⟶ Unit))
+
+private instance : IsSmall.{0} collapseGenerators := isSmall_ofHoms _
+
+/-- The target component of the original walking-arrow collapse identifies
+two points. The bounded pushout presentation still uses this exact collapse
+and exhibits a nonmonomorphism in the bounded generating diagram map. -/
+example : ∃ (B C : Diagrams) (g : B ⟶ C) (b : B ⟶ falseDiagram) (d : C ⟶ bothDiagram),
+    IsCardinalPresentable B κ ∧ IsCardinalPresentable C κ ∧
+      IsPushout g b d collapse ∧ ¬ Mono (g.app (1 : Fin 2)) := by
+  let S := weakSaturation.{0} collapseGenerators
+  have hFin : HasCardinalLT (Arrow (Fin 2)) κ :=
+    (hasCardinalLT_arrow_iff_of_isThin _ κ Cardinal.aleph0_lt_aleph_one.le).2
+      (hasCardinalLT_of_finite (Fin 2) κ Cardinal.aleph0_lt_aleph_one.le)
+  have hUnit : IsCardinalPresentable (Unit : Sets) κ :=
+    (hasCardinalLT_of_finite Unit κ Cardinal.aleph0_lt_aleph_one.le).isCardinalPresentable
+  have hBool : IsCardinalPresentable (Bool : Sets) κ :=
+    (hasCardinalLT_of_finite Bool κ Cardinal.aleph0_lt_aleph_one.le).isCardinalPresentable
+  have hc (j : Fin 2) : (compactArrows S κ).pushouts (collapse.app j) := by
+    apply (compactArrows S κ).le_pushouts
+    fin_cases j
+    · change compactArrows S κ (𝟙 (Unit : Sets))
+      exact ⟨S.id_mem _, hUnit, hUnit⟩
+    · exact ⟨le_weakSaturation collapseGenerators _ ⟨()⟩, hBool, hUnit⟩
+  let : IsCardinalLocallyPresentable Diagrams κ :=
+    isCardinalLocallyPresentable_functorCategory (Fin 2) κ
+  obtain ⟨B, C, g, b, d, hB, hC, _, sq⟩ :=
+    exists_boundedDiagram_pushout hFin
+      (fun D hD j ↦ by
+        let := hD
+        exact isCardinalPresentable_eval (Fin 2) κ hFin j D)
+      (isCardinalPresentable_of_eval (Fin 2) κ hFin) collapse hc
+  refine ⟨B, C, g, b, d, hB, hC, sq, fun h ↦ ?_⟩
+  have hm : Mono (collapse.app (1 : Fin 2)) :=
+    (monomorphisms Sets).of_isPushout (sq.app (1 : Fin 2)).flip h
+  have hi := (CategoryTheory.mono_iff_injective _).1 hm
+  exact Bool.false_ne_true (hi (a₁ := false) (a₂ := true) rfl)
+
+/-- Unrestricted diagram generation includes the actual walking-arrow collapse
+for the saturation of the singleton family containing the Boolean collapse. -/
+example : ∃ (K : MorphismProperty Diagrams) (_ : IsSmall.{0} K),
+    weakSaturation.{0} K collapse := by
+  obtain ⟨K, _, hK⟩ := exists_diagramWeakSaturationGenerators (Fin 2) collapseGenerators
+  refine ⟨K, inferInstance, hK.symm ▸ ?_⟩
+  intro j
+  fin_cases j
+  · exact (weakSaturation.{0} collapseGenerators).id_mem (Unit : Sets)
+  · exact le_weakSaturation collapseGenerators _ ⟨()⟩
 
 end
 
