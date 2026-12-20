@@ -509,7 +509,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 4.3.2.3,Remark,4.3.2,290,272,planned,,
 4.3.2.4,Example,4.3.2,290,272,planned,,
 4.3.2.5,Lemma,4.3.2,290,272,proved,HigherToposTheory.PointwiseKanExtension.isRelativeColimitDiagram_inducedCommaCone_iff_of_equivalenceEdge | HigherToposTheory.PointwiseKanExtension.isRelativeColimitDiagram_inducedCommaCone_iff_of_equivalentVertices,Compares the relative colimit conditions for the actual comma cones at equivalent vertices. The common edge comma restricts by trivial Kan fibrations to both endpoint commas and the coherent extension realizes the equivalence of the restricted cones.
-4.3.2.6,Lemma,4.3.2,291,273,planned,,
+4.3.2.6,Lemma,4.3.2,291,273,proved,HigherToposTheory.PointwiseKanExtension.isPointwiseRelativeLeftKanExtension_iff_of_homotopyIso | HigherToposTheory.PointwiseKanExtension.isPointwiseRelativeLeftKanExtension_iff_of_categoricalEquivalences,Both assertions compare the actual induced comma cones. Functor equivalence transports relative colimits and the square of categorical equivalences induces an equivalence on the true comma shapes and detects the criterion at every vertex.
 4.3.2.7,Lemma,4.3.2,292,274,planned,,
 4.3.2.8,Proposition,4.3.2,295,277,planned,,
 4.3.2.9,Proposition,4.3.2,295,277,planned,,
