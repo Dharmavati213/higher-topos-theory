@@ -803,6 +803,7 @@ public import HigherToposTheory.Chapter4.FatOvercategory
 public import HigherToposTheory.Chapter4.FatSliceEndpointPullbacks
 public import HigherToposTheory.Chapter4.FixedTargetSliceComparison
 public import HigherToposTheory.Chapter4.ColimitMappingSpaceCriterion
+public import HigherToposTheory.Chapter4.ConstantConeMappingSpace
 public import HigherToposTheory.Chapter4.ColimitSectionCriterion
 public import HigherToposTheory.Chapter4.OppositeSectionSpaces
 public import HigherToposTheory.Chapter4.OppositeLimitDiagrams
