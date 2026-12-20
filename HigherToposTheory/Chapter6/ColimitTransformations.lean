@@ -7,6 +7,8 @@ import HigherToposTheory.Chapter4.InfinityColimitComparison
 import HigherToposTheory.Chapter2.InitialFinalObjects
 import HigherToposTheory.Chapter2.HomotopicMorphisms
 import HigherToposTheory.Chapter1.SimplicialJoinMonomorphisms
+import all HigherToposTheory.Chapter2.MinimalInnerFibrations
+import all HigherToposTheory.Chapter5.FactorizationSystems
 import LeanFormalizations.Quasicategories.PointwiseIsomorphisms
 import LeanFormalizations.Quasicategories.FunctionSpaceVertices
 import LeanFormalizations.Quasicategories.ConeApexLeftAnodyne
@@ -35,11 +37,11 @@ A transformation of diagrams `K ⋆ Δ⁰ ⟶ C` is a map `K ⋆ Δ⁰ ⟶ Fun(�
   (HTT Proposition 3.1.1.6). With universal colimits of shape `K`, the source is again a colimit
   diagram (`exists_isCartesianTransformation_isColimitDiagram`, through HTT Lemma 6.1.3.3).
 
-The private helpers `stdSimplex_hom_ext`, `curry_vertex` and `isIso_homMk_of_edge_eq` repeat
-private Book lemmas of the same names in `Chapter2/MinimalInnerFibrations`,
-`Chapter5/FullFactorizationSystem` and `Chapter5/FactorizationSystems`. `intervalMax` specializes
-the private `ordinalProductMap` of `Chapter5/FullFactorizationSystem`. Importing those modules
-here would pull in much larger dependencies.
+The private Book lemmas `stdSimplex_hom_ext` (`Chapter2/MinimalInnerFibrations`) and
+`isIso_homMk_of_edge_eq` (`Chapter5/FactorizationSystems`) are reused through `import all`.
+`curry_vertex` repeats the private lemma of that name in `Chapter5/FullFactorizationSystem`, and
+`intervalMax` specializes its private `ordinalProductMap`. Importing that module would add more
+than forty Book modules to the import closure, so the two are restated here.
 -/
 
 public section
@@ -55,18 +57,6 @@ namespace HigherToposTheory
 noncomputable section
 
 namespace ColimitTransformation
-
-/-- Maps into a standard simplex are determined by their values on vertices. -/
-private theorem stdSimplex_hom_ext {X : SSet.{u}} {n : ℕ} {φ ψ : X ⟶ Δ[n]}
-    (h : ∀ v : X _⦋0⦌, φ.app _ v = ψ.app _ v) : φ = ψ := by
-  ext ⟨k⟩ x
-  induction k using SimplexCategory.rec with | _ k => ?_
-  apply stdSimplex.ext
-  intro i
-  have key (χ : X ⟶ Δ[n]) :
-      (χ.app _ x) i = (χ.app _ (X.map (SimplexCategory.const ⦋0⦌ ⦋k⦌ i).op x)) 0 := by
-    rw [NatTrans.naturality_apply]; rfl
-  exact (key φ).trans (by rw [h]; exact (key ψ).symm)
 
 /-- The vertex `i` of `Δ[1]`. -/
 private abbrev iv (i : Fin 2) : (Δ[1] : SSet.{u}) _⦋0⦌ := stdSimplex.obj₀Equiv.symm i
@@ -212,16 +202,8 @@ private theorem coneCollapse₁_δ_zero (K : SSet.{u}) :
       coneCollapse₁_inr, Category.comp_id, stdSimplex.δ_zero_eq_const, const_app_vertex,
       coneCollapse_inr, const_app_vertex]
 
-private theorem isIso_homMk_of_edge_eq {C : SSet.{u}} {x y x' y' : C _⦋0⦌} (e : C.Edge x y)
-    (e' : C.Edge x' y') (h : e.edge = e'.edge) (he : IsIso (SSet.HomotopyCategory.homMk e)) :
-    IsIso (SSet.HomotopyCategory.homMk e') := by
-  have hx : x = x' := by rw [← e.src_eq, h, e'.src_eq]
-  have hy : y = y' := by rw [← e.tgt_eq, h, e'.tgt_eq]
-  subst hx hy
-  rwa [← SSet.Edge.ext h]
-
 /-- A constant edge represents an isomorphism of the homotopy category. -/
-private theorem isIso_homMk_const {C : SSet.{u}} (x : C _⦋0⦌) {a b : C _⦋0⦌}
+private theorem isIso_homMk_const {C : SSet.{u}} [C.Quasicategory] (x : C _⦋0⦌) {a b : C _⦋0⦌}
     (e : C.Edge a b) (he : e.edge = SSet.yonedaEquiv (SSet.const x : (Δ[1] : SSet.{u}) ⟶ C)) :
     IsIso (SSet.HomotopyCategory.homMk e) := by
   have hσ : SSet.yonedaEquiv (SSet.const x : (Δ[1] : SSet.{u}) ⟶ C) = (SSet.Edge.id x).edge := by
@@ -285,7 +267,8 @@ theorem isIso_apex_of_isColimitDiagram {K C : SSet.{u}} [C.Quasicategory]
   let d₀ := simplicialJoinInl K Δ[0] ≫ α ≫ arrowEndpoint C 0
   have hβ : simplicialJoinInl K Δ[0] ≫ β = d₀ := by
     dsimp only [β, d₀]
-    rw [hev 0, comp_lift_assoc, comp_lift_assoc, coneCollapse_inl, Category.comp_id, SSet.comp_const]
+    rw [hev 0, comp_lift_assoc, comp_lift_assoc, coneCollapse_inl, Category.comp_id,
+      SSet.comp_const]
   -- Step 1: `β` is a colimit diagram, being homotopic to the target.
   have hβc : IsColimitDiagram β := by
     let Γ : P ⊗ (Δ[1] : SSet.{u}) ⟶ C :=
@@ -410,8 +393,10 @@ theorem isIso_apex_of_isColimitDiagram {K C : SSet.{u}} [C.Quasicategory]
     Functor.map_isIso (SSet.hoFunctor.map ρ).toFunctor (SSet.HomotopyCategory.homMk E)
   refine isIso_homMk_of_edge_eq _ _ ?_ hρ
   change ρ.app _ (SSet.yonedaEquiv θ) = _
-  rw [← SSet.yonedaEquiv_comp, simplicialUndercategoryProjection_homEquiv, Equiv.apply_symm_apply, hΘr, arrowVertexEdge_edge,
-    Equiv.symm_apply_apply, uncurry_natural_left, ← Category.assoc, lift_whiskerLeft]
+  rw [← SSet.yonedaEquiv_comp, simplicialUndercategoryProjection_homEquiv, Equiv.apply_symm_apply,
+    hΘr, arrowVertexEdge_edge, Equiv.symm_apply_apply, uncurry_natural_left, ← Category.assoc,
+    lift_whiskerLeft]
+
 /-- **Pulling a cone back along a map into its cone point.** Let `C` admit pullbacks, let
 `d : K ⋆ Δ⁰ ⟶ C` be any diagram, and let `f` be a morphism of `C` (a vertex of `Fun(Δ¹, C)`)
 whose target is the cone point of `d`. Then there is a Cartesian transformation

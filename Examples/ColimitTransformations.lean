@@ -19,7 +19,8 @@ private theorem isIso_homMk_point {x y : (Δ[0] : SSet.{0}) _⦋0⦌} (e : SSet.
     IsIso (SSet.HomotopyCategory.homMk e) := by
   have hxy : x = y := stdSimplex.ext _ _ fun _ ↦ Subsingleton.elim (α := Fin 1) _ _
   subst hxy
-  have he : e = SSet.Edge.id x := SSet.Edge.ext (stdSimplex.ext _ _ fun _ ↦ Subsingleton.elim (α := Fin 1) _ _)
+  have he : e = SSet.Edge.id x :=
+    SSet.Edge.ext (stdSimplex.ext _ _ fun _ ↦ Subsingleton.elim (α := Fin 1) _ _)
   rw [he, SSet.HomotopyCategory.homMk_id]
   infer_instance
 
@@ -42,6 +43,37 @@ example {K : SSet.{0}}
     (isColimitDiagram_of_isTerminal stdSimplex.isTerminalObj₀ _)
     (isColimitDiagram_of_isTerminal stdSimplex.isTerminalObj₀ _)
     fun _ ↦ isIso_homMk_point _
+
+/-- `Δ[0]` has universal colimits of every shape (as in `Examples/UniversalColimits`). -/
+private theorem hasUniversalColimitsOfShape_point (K : SSet.{0}) :
+    HasUniversalColimitsOfShape K (Δ[0] : SSet.{0}) := by
+  refine ⟨isCartesianFibration_arrowEndpoint_point, fun f g _ q _ ↦ ?_⟩
+  have hFib : IsTerminal (fixedTargetArrowFiber (edgeEndpointPoint f 0)) := by
+    refine IsTerminal.ofUniqueHom
+      (fun Y ↦ pullback.lift (isTerminal_ihom_point.from Y) (stdSimplex.isTerminalObj₀.from Y)
+        (stdSimplex.isTerminalObj₀.hom_ext _ _))
+      fun Y z ↦ pullback.hom_ext (isTerminal_ihom_point.hom_ext _ _)
+        (stdSimplex.isTerminalObj₀.hom_ext _ _)
+  exact isColimitDiagram_of_isTerminal hFib (q ≫ g)
+
+/-- Every diagram in `Δ[0]` has a colimit. -/
+private theorem exists_isInfinityColimit_point {K : SSet.{0}} (d : K ⟶ (Δ[0] : SSet.{0})) :
+    ∃ c, IsInfinityColimit d c := by
+  let q : simplicialJoin K (Δ[0] : SSet.{0}) ⟶ (Δ[0] : SSet.{0}) := stdSimplex.isTerminalObj₀.from _
+  have hq : simplicialJoinInl K (Δ[0] : SSet.{0}) ≫ q = d := stdSimplex.isTerminalObj₀.hom_ext _ _
+  refine ⟨(simplicialUndercategoryVertexEquiv d).symm ⟨q, hq⟩, ?_⟩
+  rw [isInfinityColimit_iff_isColimitDiagram, Equiv.apply_symm_apply]
+  exact isColimitDiagram_of_isTerminal stdSimplex.isTerminalObj₀ q
+
+/-- With universal colimits, the pulled-back cone in `Δ[0]` is again a colimit diagram. -/
+example {K : SSet.{0}} (d : simplicialJoin K (Δ[0] : SSet.{0}) ⟶ Δ[0])
+    (f : (Δ[0] : SSet.{0}) ⟶ (ihom (Δ[1] : SSet.{0})).obj Δ[0]) :
+    ∃ β : simplicialJoin K (Δ[0] : SSet.{0}) ⟶ (ihom (Δ[1] : SSet.{0})).obj Δ[0],
+      IsCartesianTransformation β ∧ β ≫ arrowEndpoint Δ[0] 1 = d ∧
+        simplicialJoinInr K Δ[0] ≫ β = f ∧ IsColimitDiagram (β ≫ arrowEndpoint Δ[0] 0) :=
+  exists_isCartesianTransformation_isColimitDiagram (hasUniversalColimitsOfShape_point K)
+    exists_isInfinityColimit_point (isColimitDiagram_of_isTerminal stdSimplex.isTerminalObj₀ d) f
+    (stdSimplex.isTerminalObj₀.hom_ext _ _)
 
 end
 

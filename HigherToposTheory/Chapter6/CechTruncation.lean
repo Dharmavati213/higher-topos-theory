@@ -1,6 +1,7 @@
 module
 
-public import HigherToposTheory.Chapter6.GroupoidObjects
+public import HigherToposTheory.Chapter6.OrdinarySimplicialObjects
+public import HigherToposTheory.Chapter6.AugmentedSimplicialObjects
 public import HigherToposTheory.Chapter5.TruncatedMorphisms
 public import HigherToposTheory.Chapter2.CartesianFiberSequences
 import all HigherToposTheory.Chapter5.TruncatedMorphisms
@@ -8,6 +9,7 @@ import HigherToposTheory.Chapter2.CartesianMappingFibers
 import LeanFormalizations.Quasicategories.EdgeSectionEvaluation
 import LeanFormalizations.Quasicategories.InitialObjects
 import LeanFormalizations.Quasicategories.OneSidedFibrationKanFibers
+import LeanFormalizations.Quasicategories.SimplicialJoinAssociativity
 
 /-!
 # Colimits of Čech groupoids and maps to monomorphisms
@@ -25,6 +27,10 @@ This module proves the second part. The induced diagram `U• → V → X` is en
 colimit cone with cone point `V`, and its outer cone point is `X`. `CechTruncation.overDiagram Φ`
 is the same map read as a diagram `N(Δ)ᵒᵖ ⋆ Δ⁰ ⟶ C_{/X}`. Its value at `[0]` is the object
 `p` (`CechTruncation.base`) and its cone point is the object `p₀` (`CechTruncation.apex`).
+`CechTruncation.exists_of_isColimitDiagram` builds `Φ` from a colimit cone and any cone over the
+same diagram. `CechTruncation.simplicialOvercategoryHomEquiv_base` and
+`CechTruncation.base_augmented` read `base Φ k` off the outer cone, for instance the cone of an
+augmented simplicial object such as a Čech nerve of `p`.
 
 Both mapping spaces above are `(-1)`-truncated when `q` is, so the equivalence amounts to the
 statement that one is nonempty exactly when the other is. This is
@@ -177,12 +183,18 @@ def overDiagram (Φ : simplicialJoin (simplicialJoin K (Δ[0] : SSet.{u})) (Δ[0
       simplicialOvercategory (SSet.const (target Φ) : (Δ[0] : SSet.{u}) ⟶ C) :=
   (simplicialOvercategoryHomEquiv _ _).symm ⟨Φ, simplicialJoinInr_comp_eq_const Φ⟩
 
+/-- The join extension underlying the diagram over `X` is `Φ` itself. -/
+theorem simplicialOvercategoryHomEquiv_overDiagram
+    (Φ : simplicialJoin (simplicialJoin K (Δ[0] : SSet.{u})) (Δ[0] : SSet.{u}) ⟶ C) :
+    simplicialOvercategoryHomEquiv _ _ (overDiagram Φ) = ⟨Φ, simplicialJoinInr_comp_eq_const Φ⟩ :=
+  Equiv.apply_symm_apply _ _
+
 /-- Composing the diagram over `X` with the projection `C_{/X} ⟶ C` recovers the inner cone. -/
 theorem overDiagram_projection
     (Φ : simplicialJoin (simplicialJoin K (Δ[0] : SSet.{u})) (Δ[0] : SSet.{u}) ⟶ C) :
     overDiagram Φ ≫ simplicialOvercategoryProjection _ =
       simplicialJoinInl (simplicialJoin K Δ[0]) Δ[0] ≫ Φ := by
-  rw [simplicialOvercategoryProjection_homEquiv, overDiagram, Equiv.apply_symm_apply]
+  rw [simplicialOvercategoryProjection_homEquiv, simplicialOvercategoryHomEquiv_overDiagram]
 
 /-- By HTT Proposition 1.2.13.8, the diagram over `X` is a colimit diagram when its inner cone is
 one in `C`. -/
@@ -202,6 +214,97 @@ abbrev base (Φ : simplicialJoin (simplicialJoin K (Δ[0] : SSet.{u})) (Δ[0] : 
     (k : K _⦋0⦌) :
     (simplicialOvercategory (SSet.const (target Φ) : (Δ[0] : SSet.{u}) ⟶ C)) _⦋0⦌ :=
   (simplicialJoinInl K Δ[0] ≫ overDiagram Φ).app (op ⦋0⦌) k
+
+/-- The object `base Φ k` of `C_{/X}` is the edge `k → X` of the outer cone `c` of `Φ`, read as a
+map `Δ⁰ ⋆ Δ⁰ ⟶ C`. -/
+theorem simplicialOvercategoryHomEquiv_base
+    (Φ : simplicialJoin (simplicialJoin K (Δ[0] : SSet.{u})) (Δ[0] : SSet.{u}) ⟶ C)
+    {c : simplicialJoin K (Δ[0] : SSet.{u}) ⟶ C}
+    (hc : simplicialJoinBifunctor.map (simplicialJoinInl K Δ[0] ×ₘ 𝟙 (Δ[0] : SSet.{u})) ≫ Φ = c)
+    (k : K _⦋0⦌) :
+    (simplicialOvercategoryHomEquiv _ Δ[0] (SSet.yonedaEquiv.symm (base Φ k))).val =
+      simplicialJoinBifunctor.map ((SSet.const k : (Δ[0] : SSet.{u}) ⟶ K) ×ₘ
+        𝟙 (Δ[0] : SSet.{u})) ≫ c := by
+  have hy : SSet.yonedaEquiv.symm (base Φ k) =
+      SSet.const k ≫ simplicialJoinInl K Δ[0] ≫ overDiagram Φ := by
+    rw [base, SSet.yonedaEquiv_symm_zero, SSet.const_comp]
+  rw [hy, simplicialOvercategoryHomEquiv_naturality, simplicialOvercategoryHomEquiv_naturality,
+    simplicialOvercategoryHomEquiv_overDiagram, ← hc, ← Category.assoc, ← Functor.map_comp,
+    prod_comp, Category.comp_id]
+
+/-- When the outer cone of `Φ` is the cone of an augmented simplicial object `W`, the object
+`base Φ k` of `C_{/X}` is the edge of `W` from the vertex `k` to the augmentation. Its source is
+the value of `W.forget` at `k`, and its target is the augmentation vertex. -/
+theorem base_augmented (Φ : simplicialJoin (simplicialJoin (simplexCategoryNerve.{u}).op
+      (Δ[0] : SSet.{u})) (Δ[0] : SSet.{u}) ⟶ C)
+    {W : AugmentedSimplicialObjectIn C}
+    (hW : simplicialJoinBifunctor.map (simplicialJoinInl _ Δ[0] ×ₘ 𝟙 (Δ[0] : SSet.{u})) ≫ Φ =
+      augmentedSimplicialObjectConeEquiv C W)
+    (k : (simplexCategoryNerve.{u}).op _⦋0⦌) :
+    simplicialJoinInl (Δ[0] : SSet.{u}) Δ[0] ≫
+        (simplicialOvercategoryHomEquiv _ Δ[0] (SSet.yonedaEquiv.symm (base Φ k))).val =
+      SSet.const k ≫ W.forget ∧
+    simplicialJoinInr (Δ[0] : SSet.{u}) Δ[0] ≫
+        (simplicialOvercategoryHomEquiv _ Δ[0] (SSet.yonedaEquiv.symm (base Φ k))).val =
+      W.augmentationVertex := by
+  rw [simplicialOvercategoryHomEquiv_base Φ hW k]
+  constructor
+  · rw [← Category.assoc, simplicialJoinInl_naturality, Category.assoc,
+      augmentedSimplicialObjectConeEquiv_inl]
+  · rw [← Category.assoc, simplicialJoinInr_naturality, Category.id_comp,
+      augmentedSimplicialObjectConeEquiv_inr]
+
+/-- **The induced diagram exists.** Given a colimit cone `ψ` and any cone `c` over the same
+diagram, there is `Φ : (K ⋆ Δ⁰) ⋆ Δ⁰ ⟶ C` whose inner cone is `ψ` and whose outer cone is `c`.
+It comes from an edge from `ψ` to `c` in the undercategory of the diagram. -/
+theorem exists_of_isColimitDiagram [C.Quasicategory]
+    {ψ : simplicialJoin K (Δ[0] : SSet.{u}) ⟶ C} (hψ : IsColimitDiagram ψ)
+    (c : simplicialJoin K (Δ[0] : SSet.{u}) ⟶ C)
+    (h : simplicialJoinInl K Δ[0] ≫ c = simplicialJoinInl K Δ[0] ≫ ψ) :
+    ∃ Φ : simplicialJoin (simplicialJoin K (Δ[0] : SSet.{u})) (Δ[0] : SSet.{u}) ⟶ C,
+      simplicialJoinInl (simplicialJoin K Δ[0]) Δ[0] ≫ Φ = ψ ∧
+      simplicialJoinBifunctor.map (simplicialJoinInl K Δ[0] ×ₘ 𝟙 (Δ[0] : SSet.{u})) ≫ Φ = c := by
+  let d := simplicialJoinInl K Δ[0] ≫ ψ
+  have : (simplicialUndercategory d).Quasicategory := quasicategory_simplicialUndercategory d
+  let c' := (simplicialUndercategoryVertexEquiv d).symm ⟨c, h⟩
+  obtain ⟨e, he₁, he₀⟩ := LeanFormalizations.Quasicategories.IsInitial.exists_hom hψ c'
+  let Θ := (simplicialUndercategoryHomEquiv d Δ[1] (SSet.yonedaEquiv.symm e)).val
+  have hface (i : Fin 2) (f : simplicialJoin K (Δ[0] : SSet.{u}) ⟶ C)
+      (hf : simplicialJoinInl K Δ[0] ≫ f = d)
+      (hi : (simplicialUndercategory d).δ i e =
+        (simplicialUndercategoryVertexEquiv d).symm ⟨f, hf⟩) :
+      simplicialJoinBifunctor.map (𝟙 K ×ₘ stdSimplex.δ i) ≫ Θ = f := by
+    rw [← simplicialUndercategoryHomEquiv_naturality]
+    have : stdSimplex.δ i ≫ SSet.yonedaEquiv.symm e =
+        SSet.yonedaEquiv.symm ((simplicialUndercategory d).δ i e) := by
+      apply SSet.yonedaEquiv.injective
+      rw [Equiv.apply_symm_apply, SSet.stdSimplex.yonedaEquiv_δ_comp, Equiv.apply_symm_apply]
+    rw [this, hi, simplicialUndercategoryVertexEquiv_symm_apply, Equiv.symm_apply_apply,
+      Equiv.apply_symm_apply]
+  have hinl : stdSimplex.map (AugmentedSimplexCategory.inl' ⦋0⦌ ⦋0⦌) =
+      (stdSimplex.δ (1 : Fin 2) : (Δ[0] : SSet.{u}) ⟶ Δ[1]) := by
+    rw [CosimplicialObject.δ]; congr 1; ext i : 3; fin_cases i; rfl
+  have hinr : stdSimplex.map (AugmentedSimplexCategory.inr' ⦋0⦌ ⦋0⦌) =
+      (stdSimplex.δ (0 : Fin 2) : (Δ[0] : SSet.{u}) ⟶ Δ[1]) := by
+    rw [CosimplicialObject.δ]; congr 1; ext i : 3; fin_cases i; rfl
+  refine ⟨(LeanFormalizations.Quasicategories.simplicialJoinAssociator K Δ[0] Δ[0]).hom ≫
+      simplicialJoinBifunctor.map (𝟙 K ×ₘ (simplicialJoinStdIso 0 0).hom) ≫ Θ, ?_, ?_⟩
+  · have h1 :=
+      LeanFormalizations.Quasicategories.simplicialJoinInl_comp_associator.{u} K Δ[0] Δ[0]
+    erw [reassoc_of% h1]
+    change simplicialJoinBifunctor.map (𝟙 K ×ₘ simplicialJoinInl (Δ[0] : SSet.{u}) Δ[0]) ≫
+      simplicialJoinBifunctor.map (𝟙 K ×ₘ (simplicialJoinStdIso 0 0).hom) ≫ Θ = ψ
+    rw [← Category.assoc, ← Functor.map_comp, prod_comp, Category.id_comp,
+      simplicialJoinStdIso_inl, hinl]
+    exact hface 1 ψ rfl he₁
+  · have h1 :=
+      LeanFormalizations.Quasicategories.simplicialJoinMapInl_comp_associator.{u} K Δ[0] Δ[0]
+    erw [reassoc_of% h1]
+    change simplicialJoinBifunctor.map (𝟙 K ×ₘ simplicialJoinInr (Δ[0] : SSet.{u}) Δ[0]) ≫
+      simplicialJoinBifunctor.map (𝟙 K ×ₘ (simplicialJoinStdIso 0 0).hom) ≫ Θ = c
+    rw [← Category.assoc, ← Functor.map_comp, prod_comp, Category.id_comp,
+      simplicialJoinStdIso_inr, hinr]
+    exact hface 0 c h he₀
 
 /-- Each base object maps to the apex in `C_{/X}`. -/
 theorem nonempty_edge_base_apex [C.Quasicategory]
@@ -239,6 +342,25 @@ theorem nonempty_edge_apex_of_forall [C.Quasicategory]
 abbrev degreeVertex (n : ℕ) : (simplexCategoryNerve.{u}).op _⦋0⦌ :=
   (nerveOpIso (AsSmall.{u} SimplexCategory)).hom.app (op ⦋0⦌)
     (nerveVertex (op ⟨⦋n⦌⟩ : (AsSmall.{u} SimplexCategory)ᵒᵖ))
+
+/-- The vertex `[0]` of `N(Δ)ᵒᵖ` picks out the degree-zero term: `W.forget.degree 0`. -/
+theorem const_degreeVertex_zero_comp_forget (W : AugmentedSimplicialObjectIn C) :
+    SSet.const (degreeVertex.{u} 0) ≫ W.forget = W.forget.degree 0 := by
+  rw [AugmentedSimplicialObjectIn.forget_degree, AugmentedSimplicialObjectIn.forget_eq,
+    ← Category.assoc, SSet.const_comp]
+  congr 2
+  have h : ∀ v, simplicialObjectAugmentationInclusion.{u}.app (op ⦋0⦌) v =
+      (nerveMap (AsSmall.down ⋙ AugmentedSimplexCategory.inclusion ⋙ AsSmall.up).op).app (op ⦋0⦌)
+        ((nerveOpIso (AsSmall.{u} SimplexCategory)).inv.app (op ⦋0⦌) v) := fun v ↦ by
+    rw [simplicialObjectAugmentationInclusion_eq]
+    rfl
+  rw [h]
+  have h2 : (nerveOpIso (AsSmall.{u} SimplexCategory)).inv.app (op ⦋0⦌) (degreeVertex.{u} 0) =
+      nerveVertex (op ⟨⦋0⦌⟩ : (AsSmall.{u} SimplexCategory)ᵒᵖ) :=
+    ConcreteCategory.congr_hom (NatTrans.congr_app
+      (nerveOpIso (AsSmall.{u} SimplexCategory)).hom_inv_id (op ⦋0⦌)) _
+  rw [h2]
+  rfl
 
 /-- In `N(Δ)ᵒᵖ` every vertex `[n]` admits an edge to `[0]`, given by a vertex `[0] → [n]`. -/
 theorem nonempty_edge_degreeVertex_zero (k : (simplexCategoryNerve.{u}).op _⦋0⦌) :
