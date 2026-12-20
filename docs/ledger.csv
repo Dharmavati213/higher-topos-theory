@@ -510,7 +510,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 4.3.2.4,Example,4.3.2,290,272,planned,,
 4.3.2.5,Lemma,4.3.2,290,272,planned,,
 4.3.2.6,Lemma,4.3.2,291,273,planned,,
-4.3.2.7,Lemma,4.3.2,292,274,planned,,
+4.3.2.7,Lemma,4.3.2,292,274,proved,HigherToposTheory.PointwiseKanExtension.trivialKanFibrations_relativeComparison_of_pointwiseRelativeLeftKanExtension | HigherToposTheory.PointwiseKanExtension.isRelativeColimit_iff_restrict_of_pointwiseRelativeLeftKanExtension,The actual relative undercategory comparison for a pointwise relative left Kan extension is a trivial Kan fibration. Strict restriction preserves and reflects relative colimits for the specified cone over the same base and fixes the cone point. The proof only needs the inner fibration property of the categorical fibration.
 4.3.2.8,Proposition,4.3.2,295,277,planned,,
 4.3.2.9,Proposition,4.3.2,295,277,planned,,
 4.3.2.10,Lemma,4.3.2,296,278,proved,HigherToposTheory.hasLift_productBoundary_of_isRelativeInitialVertex | HigherToposTheory.isRelativeInitialVertex_iff_boundary | HigherToposTheory.productBoundary_isPushout,"The actual product boundary is the pushout of its two boundary products. Every missing simplex has positive dimension and begins at the original (0,0) vertex. Relative initiality of that vertex supplies the requisite boundary lifts over the prescribed base."
