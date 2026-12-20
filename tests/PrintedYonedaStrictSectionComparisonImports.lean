@@ -21,4 +21,7 @@ example : List Lean.Name :=
    ``HigherToposTheory.printedYonedaEnrichedIdentityCylinder,
    ``HigherToposTheory.printedYonedaOriginalRightMappingValueComparison,
    ``HigherToposTheory.printedYonedaRightMappingToSections_value_comparison_of_identity,
-   ``HigherToposTheory.printedYonedaRightMappingToSections_geometric_of_literalIdentity]
+   ``HigherToposTheory.printedYonedaRightMappingToSections_geometric_of_literalIdentity,
+   ``HigherToposTheory.printedYonedaLiteralIdentityCylinder_eq,
+   ``HigherToposTheory.printedYonedaRightMappingToSections_value_comparison,
+   ``HigherToposTheory.printedYonedaRightMappingToSections_geometric]
