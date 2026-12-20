@@ -1,7 +1,7 @@
 module
 
 public import HigherToposTheory.Chapter1.DiscreteTopologicalCategory
-public import HigherToposTheory.Chapter1.WeakHomotopyEquivalences
+public import HigherToposTheory.Chapter1.GeometricHomotopyPoints
 public import Mathlib.CategoryTheory.Adjunction.Basic
 import all HigherToposTheory.Chapter1.CompactlyGeneratedProducts
 import all HigherToposTheory.Chapter1.TopologicalCategories
@@ -20,21 +20,28 @@ We make each part precise.
 
 * `locallyPathConnectedComponentsAdjunction`: on locally path-connected CG spaces,
   path components are left adjoint to the discrete-space functor.
-* `not_isLeftAdjoint_cgComponentsFunctor`: on all of CG, path components have no
-  right adjoint at all.
+* `not_isLeftAdjoint_cgComponents`: on all of CG, path components (the Book's
+  `cgComponents`) have no right adjoint at all.
 * `not_isRightAdjoint_cgDiscreteFunctor`: the discrete-space functor `Set → CG` has
-  no left adjoint. The witness is a countable product of two-point spaces: its CG
-  product is a compact infinite space, so it is not discrete.
+  no left adjoint. The witness is the Cantor space of sequences in a two-point
+  discrete space, with the product topology. It is compact and infinite, so it is
+  not discrete. Informally, it is the CG product of countably many two-point
+  discrete spaces, which a right adjoint would have to preserve; the proofs do not
+  use this identification.
 * `not_isRightAdjoint_discreteTopologicalFunctor`: the full and faithful inclusion
-  of ordinary categories into topological categories with discrete mapping spaces
-  has no left adjoint, so in particular the topological homotopy category is not
-  one. The witness is a one-object topological category whose endomorphisms form
-  that compact infinite space.
+  `TopologicalCategory.discreteTopologicalFunctor` of ordinary categories into
+  topological categories with discrete mapping spaces has no left adjoint, so in
+  particular the topological homotopy category is not one. The witness is a
+  one-object topological category whose endomorphisms form the Cantor space.
+
+We do not read the remark as characterizing the locally path-connected spaces:
+the adjunction also holds on spaces whose path components are open, such as
+path-connected spaces that are not locally path-connected.
 
 Both no-left-adjoint proofs use only naturality of a hom bijection in the target
 variable. A family of maps into the discrete factors is transposed, combined in
 the product of sets or categories, and transposed back. The resulting continuous
-map is the identity of the compact infinite space onto its discrete copy, which is
+map is the identity of the Cantor space onto its discrete copy, which is
 impossible.
 -/
 
@@ -107,43 +114,11 @@ theorem not_isRightAdjoint_cgDiscreteFunctor : ¬ cgDiscreteFunctor.{u}.IsRightA
   rw [show ⇑(ConcreteCategory.hom q.hom) = id from funext hfun] at hc
   exact hc
 
-/-- Path components of CG spaces, with the induced maps of components. -/
-@[expose] def cgComponentsFunctor : CompactlyGeneratedWeakHausdorff.{u} ⥤ Type u where
-  obj X := ZerothHomotopy X.obj
-  map f := ↾zerothHomotopyMap (ConcreteCategory.hom f.hom)
-  map_id X := by
-    ext a
-    induction a with
-    | mk x => rfl
-  map_comp f g := by
-    ext a
-    induction a with
-    | mk x => rfl
-
-@[simp]
-theorem cgComponentsFunctor_map_mk {X Y : CompactlyGeneratedWeakHausdorff.{u}} (f : X ⟶ Y)
-    (x : X.obj) :
-    cgComponentsFunctor.map f (ZerothHomotopy.mk x) =
-      ZerothHomotopy.mk (ConcreteCategory.hom f.hom x) := rfl
-
-/-- The continuous map underlying a morphism of CG spaces. -/
-private abbrev underlying {X Y : CompactlyGeneratedWeakHausdorff.{u}} (f : X ⟶ Y) :
-    C(X.obj, Y.obj) :=
-  ConcreteCategory.hom f.hom
-
 /-- A continuous map into a discrete space is constant along each path. -/
 private theorem eq_of_path {X Y : Type u} [TopologicalSpace X] [TopologicalSpace Y]
     [DiscreteTopology Y] (f : C(X, Y)) {x y : X} (p : Path x y) : f x = f y := by
   have h := (f.continuous.comp p.continuous).isConst_of_preconnectedSpace 0 1
   simpa only [Function.comp_apply, Path.source, Path.target] using h
-
-/-- Every point of a CG space is closed, because CG spaces are weakly Hausdorff. -/
-private theorem isClosed_singleton_cg (Y : CompactlyGeneratedWeakHausdorff.{u}) (y : Y.obj) :
-    IsClosed ({y} : Set Y.obj) := by
-  have h := Y.property (CompHaus.of PUnit.{u + 1}) (ContinuousMap.const _ y)
-  convert h using 1
-  ext x
-  simp [eq_comm]
 
 /-- A path in `Cantor` is constant, as the space is totally disconnected. -/
 private theorem eq_of_path_cantor {x y : Cantor.{u}} (p : Path x y) : x = y := by
@@ -155,7 +130,7 @@ private theorem eq_of_path_cantor {x y : Cantor.{u}} (p : Path x y) : x = y := b
 adjoint `R`, every function from the path components of the Cantor space to a
 two-point set would give a continuous map into the T1 space `R` of that set, so every
 subset of the Cantor space would be closed. -/
-theorem not_isLeftAdjoint_cgComponentsFunctor : ¬ cgComponentsFunctor.{u}.IsLeftAdjoint := by
+theorem not_isLeftAdjoint_cgComponents : ¬ cgComponents.{u}.IsLeftAdjoint := by
   rintro ⟨R, ⟨adj⟩⟩
   let A := ULift.{u} Bool
   let e (a : A) : (R.obj A).obj :=
@@ -167,20 +142,20 @@ theorem not_isLeftAdjoint_cgComponentsFunctor : ¬ cgComponentsFunctor.{u}.IsLef
       apply ConcreteCategory.hom_ext
       intro t
       exact h
-    exact congrArg (fun f : cgComponentsFunctor.obj cgPoint ⟶ A ↦ f (ZerothHomotopy.mk PUnit.unit))
+    exact congrArg (fun f : cgComponents.obj cgPoint ⟶ A ↦ f (ZerothHomotopy.mk PUnit.unit))
       ((adj.homEquiv cgPoint A).injective hm)
   apply not_discreteTopology_cantor.{u}
   refine discreteTopology_iff_isOpen_singleton.2 fun z₀ ↦ isClosed_compl_iff.1 ?_
   classical
   let S : Set Cantor.{u} := {z₀}ᶜ
-  let χ : cgComponentsFunctor.obj cantorCG.{u} ⟶ A :=
+  let χ : cgComponents.obj cantorCG.{u} ⟶ A :=
     ↾ZerothHomotopy.lift (fun z ↦ ULift.up (decide (z ∈ S))) (fun _ _ p ↦ by
       rw [eq_of_path_cantor p])
   let g := adj.homEquiv _ _ χ
   have hg (z : Cantor.{u}) : ConcreteCategory.hom g.hom z = e (ULift.up (decide (z ∈ S))) := by
-    let pt : cgPoint ⟶ cantorCG.{u} := cgHom (ContinuousMap.const _ z)
+    let pt : cgPoint ⟶ cantorCG.{u} := cgPointMap z
     have h := adj.homEquiv_naturality_left pt χ
-    have hχ : cgComponentsFunctor.map pt ≫ χ = ↾fun _ ↦ ULift.up (decide (z ∈ S)) := by
+    have hχ : cgComponents.map pt ≫ χ = ↾fun _ ↦ ULift.up (decide (z ∈ S)) := by
       apply ConcreteCategory.hom_ext
       intro c
       obtain ⟨t, rfl⟩ := ZerothHomotopy.mk_surjective c
@@ -196,7 +171,7 @@ theorem not_isLeftAdjoint_cgComponentsFunctor : ¬ cgComponentsFunctor.{u}.IsLef
     · intro hz
       simpa using congrArg ULift.down hz
   rw [show ({z₀}ᶜ : Set Cantor.{u}) = S from rfl, hS]
-  exact (isClosed_singleton_cg _ _).preimage (ConcreteCategory.hom g.hom).continuous
+  exact ((R.obj A).property.isClosed_singleton _).preimage (ConcreteCategory.hom g.hom).continuous
 
 /-- The locally path-connected CG spaces. -/
 abbrev locallyPathConnectedCG : ObjectProperty CompactlyGeneratedWeakHausdorff.{u} :=
@@ -211,7 +186,7 @@ abbrev locallyPathConnectedCG : ObjectProperty CompactlyGeneratedWeakHausdorff.{
 /-- Path components of locally path-connected CG spaces. -/
 abbrev locallyPathConnectedComponentsFunctor :
     locallyPathConnectedCG.{u}.FullSubcategory ⥤ Type u :=
-  locallyPathConnectedCG.ι ⋙ cgComponentsFunctor
+  locallyPathConnectedCG.ι ⋙ cgComponents
 
 /-- On a locally path-connected space, a function on path components gives a
 continuous map into the discrete space. -/
@@ -229,8 +204,8 @@ def locallyPathConnectedComponentsAdjunction :
   Adjunction.mkOfHomEquiv
     { homEquiv X A :=
         { toFun g := ObjectProperty.homMk (cgHom (componentsMap X g))
-          invFun f := ↾ZerothHomotopy.lift (underlying f.hom)
-            (fun _ _ p ↦ eq_of_path (Y := (discreteSpace A).obj) (underlying f.hom) p)
+          invFun f := ↾ZerothHomotopy.lift (cgContinuousMap f.hom)
+            (fun _ _ p ↦ eq_of_path (Y := (discreteSpace A).obj) (cgContinuousMap f.hom) p)
           left_inv g := by
             apply ConcreteCategory.hom_ext
             intro c
@@ -257,10 +232,11 @@ theorem locallyPathConnectedComponentsAdjunction_homEquiv_apply
   rw [locallyPathConnectedComponentsAdjunction, Adjunction.mkOfHomEquiv_homEquiv]
   rfl
 
+namespace TopologicalCategory
+
 /-- An ordinary functor as an enriched functor of discrete topological categories. -/
 @[expose] def discreteTopologicalMap {C D : Cat.{u, v}} (F : C ⟶ D) :
-    TopologicalCategory.discreteTopologicalCategory C ⟶
-      TopologicalCategory.discreteTopologicalCategory D where
+    discreteTopologicalCategory C ⟶ discreteTopologicalCategory D where
   obj := F.toFunctor.obj
   map x y := cgHom ⟨fun f : (show C from x) ⟶ (show C from y) ↦ F.toFunctor.map f,
     (continuous_of_discreteTopology : Continuous
@@ -281,7 +257,7 @@ theorem locallyPathConnectedComponentsAdjunction_homEquiv_apply
 /-- Ordinary categories and functors, regarded as topological categories with
 discrete mapping spaces. -/
 @[expose] def discreteTopologicalFunctor : Cat.{u, v} ⥤ TopologicalCategory.{u, v} where
-  obj C := TopologicalCategory.discreteTopologicalCategory C
+  obj C := discreteTopologicalCategory C
   map := discreteTopologicalMap
   map_id C := EnrichedFunctor.ext _ (fun _ ↦ rfl) (fun x y ↦ by
     apply ObjectProperty.hom_ext
@@ -299,16 +275,17 @@ categories by reading it on points. -/
 private def pointFunctor {C D : Cat.{u, v}}
     (E : discreteTopologicalFunctor.obj C ⟶ discreteTopologicalFunctor.obj D) : C ⥤ D where
   obj := E.obj
-  map {x y} f := underlying (E.map x y) f
-  map_id x := congr(underlying $(E.map_id x) PUnit.unit)
-  map_comp {x y z} f g := congr(underlying $(E.map_comp x y z) (f, g))
+  map {x y} f := cgContinuousMap (E.map x y) f
+  map_id x := congr(cgContinuousMap $(E.map_id x) PUnit.unit)
+  map_comp {x y z} f g := congr(cgContinuousMap $(E.map_comp x y z) (f, g))
 
 instance : discreteTopologicalFunctor.{u, v}.Faithful where
   map_injective {C D} F G h := by
     apply Cat.Hom.ext
     refine CategoryTheory.Functor.hext (fun x ↦ congrArg (fun E ↦ E.obj x) h) (fun x y f ↦ ?_)
-    exact congr_arg_heq (fun E : discreteTopologicalFunctor.obj C ⟶ discreteTopologicalFunctor.obj D ↦
-      underlying (E.map x y) f) h
+    exact congr_arg_heq
+      (fun E : discreteTopologicalFunctor.obj C ⟶ discreteTopologicalFunctor.obj D ↦
+        cgContinuousMap (E.map x y) f) h
 
 instance : discreteTopologicalFunctor.{u, v}.Full where
   map_surjective {C D} E := by
@@ -317,6 +294,10 @@ instance : discreteTopologicalFunctor.{u, v}.Full where
     apply ConcreteCategory.hom_ext
     intro _
     rfl
+
+end TopologicalCategory
+
+open TopologicalCategory (discreteTopologicalFunctor)
 
 /-- One object, with the elements of a monoid as arrows. -/
 private def MonoidCat (_ : Type u) : Type v := PUnit.{v + 1}
@@ -404,11 +385,11 @@ theorem not_isRightAdjoint_discreteTopologicalFunctor :
       q ≫ discreteTopologicalFunctor.map (coordinateProjection i) = coordinateFunctor i := by
     rw [← adj.homEquiv_naturality_right, hΦ, Equiv.apply_symm_apply]
   apply not_continuous_id_discrete.{u}
-  have hfun (s : Cantor.{u}) : underlying (q.map PUnit.unit PUnit.unit) s = s :=
+  have hfun (s : Cantor.{u}) : cgContinuousMap (q.map PUnit.unit PUnit.unit) s = s :=
     funext fun i ↦ congrArg (fun E : cantorMonoid.{u, v} ⟶ _ ↦
-      (show ULift.{u} (Fin 2) from underlying (E.map PUnit.unit PUnit.unit) s)) (hq i)
-  have hc := (underlying (q.map PUnit.unit PUnit.unit)).continuous
-  rw [show ⇑(underlying (q.map PUnit.unit PUnit.unit)) = id from funext hfun] at hc
+      (show ULift.{u} (Fin 2) from cgContinuousMap (E.map PUnit.unit PUnit.unit) s)) (hq i)
+  have hc := (cgContinuousMap (q.map PUnit.unit PUnit.unit)).continuous
+  rw [show ⇑(cgContinuousMap (q.map PUnit.unit PUnit.unit)) = id from funext hfun] at hc
   exact hc
 
 end

@@ -148,22 +148,24 @@ private theorem vertexValue_edge (F : C ⟶ discreteSimplicialCategory D) {x y :
 
 /-- The value of a simplicial functor into a discrete enrichment on a component of
 a hom simplicial set: its common value on the vertices of that component. -/
-@[expose] def discreteSimplicialComponentValue (F : C ⟶ discreteSimplicialCategory D) (x y : C) :
+private abbrev componentValue (F : C ⟶ discreteSimplicialCategory D) (x y : C) :
     π₀ (x ⟶[SSet.{u}] y) → @Quiver.Hom D _ (F.obj x) (F.obj y) :=
-  π₀.lift (fun v ↦ (F.map x y).app (op ⦋0⦌) v) (fun _ _ e ↦ by exact vertexValue_edge F e)
+  π₀.lift (fun v ↦ (F.map x y).app (op ⦋0⦌) v) (fun _ _ e ↦ vertexValue_edge F e)
 
-/-- A simplicial functor into a discrete enrichment, read on components of homs. -/
+/-- A simplicial functor into a discrete enrichment, read on components of homs. A
+component goes to the common value of the functor on its vertices. -/
 @[expose] def discreteSimplicialToComponents (F : C ⟶ discreteSimplicialCategory D) :
     ComponentCategory.{u} C ⥤ D where
   obj := F.obj
-  map {x y} c := discreteSimplicialComponentValue F x y c
+  map {x y} c := π₀.lift (X := EnrichedCategory.Hom (V := SSet.{u}) (C := C) x y)
+    (fun v ↦ (F.map x y).app (op ⦋0⦌) v) (fun _ _ e ↦ by exact vertexValue_edge F e) c
   map_id x := by
-    exact (congrArg (discreteSimplicialComponentValue F x x)
+    exact (congrArg (componentValue F x x)
       (homMk_id (C := C) x).symm).trans congr($(F.map_id x).app (op ⦋0⦌) PUnit.unit)
   map_comp {x y z} c d := by
     obtain ⟨f, rfl⟩ := homMk_surjective (C := C) x y c
     obtain ⟨g, rfl⟩ := homMk_surjective (C := C) y z d
-    exact (congrArg (discreteSimplicialComponentValue F x z) (homMk_comp f g)).trans
+    exact (congrArg (componentValue F x z) (homMk_comp f g)).trans
       congr($(F.map_comp x y z).app (op ⦋0⦌) (f, g))
 
 theorem discreteSimplicialToComponents_obj (F : C ⟶ discreteSimplicialCategory D) (x : C) :

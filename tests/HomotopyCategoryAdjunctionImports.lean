@@ -9,25 +9,25 @@ open scoped Simplicial
 example : List Lean.Name :=
   [``discreteSimplicialFunctor, ``componentsToDiscreteSimplicial,
     ``componentsToDiscreteSimplicial_obj, ``componentsToDiscreteSimplicial_map_app,
-    ``discreteSimplicialComponentValue, ``discreteSimplicialToComponents,
+    ``discreteSimplicialToComponents,
     ``discreteSimplicialToComponents_obj, ``discreteSimplicialToComponents_map_homMk,
     ``simplicialComponentHomEquiv, ``simplicialComponentHomEquiv_apply,
     ``simplicialComponentHomEquiv_symm_apply, ``simplicialComponentAdjunction,
     ``simplicialComponentAdjunction_homEquiv,
     ``cgDiscreteFunctor, ``not_isRightAdjoint_cgDiscreteFunctor,
-    ``cgComponentsFunctor, ``cgComponentsFunctor_map_mk,
-    ``not_isLeftAdjoint_cgComponentsFunctor, ``locallyPathConnectedCG,
+    ``not_isLeftAdjoint_cgComponents, ``locallyPathConnectedCG,
     ``locallyPathConnectedDiscreteFunctor, ``locallyPathConnectedComponentsFunctor,
     ``locallyPathConnectedComponentsAdjunction,
     ``locallyPathConnectedComponentsAdjunction_homEquiv_apply,
-    ``discreteTopologicalMap, ``discreteTopologicalFunctor,
+    ``TopologicalCategory.discreteTopologicalMap, ``TopologicalCategory.discreteTopologicalFunctor,
     ``not_isRightAdjoint_discreteTopologicalFunctor]
 
 -- The discrete inclusions are fully faithful through the root import.
 example : discreteSimplicialFunctor.{0}.Full ∧ discreteSimplicialFunctor.{0}.Faithful :=
   ⟨inferInstance, inferInstance⟩
 
-example : discreteTopologicalFunctor.{0, 1}.Full ∧ discreteTopologicalFunctor.{0, 1}.Faithful :=
+example : TopologicalCategory.discreteTopologicalFunctor.{0, 1}.Full ∧
+    TopologicalCategory.discreteTopologicalFunctor.{0, 1}.Faithful :=
   ⟨inferInstance, inferInstance⟩
 
 -- The exposed transposes compute on vertices and objects across the module boundary.
