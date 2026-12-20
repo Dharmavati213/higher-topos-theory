@@ -358,6 +358,7 @@ public import HigherToposTheory.Chapter2.FiberInitialSubcomplex
 public import HigherToposTheory.Chapter2.FiberInitialSections
 public import HigherToposTheory.Chapter3.MarkedSimplicialSets
 public import HigherToposTheory.Chapter3.MarkedSliceAdjunctions
+public import HigherToposTheory.Chapter3.ContravariantKanSliceComparison
 public import HigherToposTheory.Chapter3.MarkedAnodyne
 public import HigherToposTheory.Chapter3.MarkedHornSliceGenerators
 public import HigherToposTheory.Chapter3.MarkedCartesianFibrations
