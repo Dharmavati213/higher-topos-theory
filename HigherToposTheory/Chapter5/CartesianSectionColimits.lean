@@ -2,7 +2,7 @@ module
 
 public import HigherToposTheory.Chapter2.InitialSectionEvaluation
 public import HigherToposTheory.Chapter4.FiberwiseColimitExtensions
-public import HigherToposTheory.Chapter4.ParametrizedFatUndercategorySections
+public import HigherToposTheory.Chapter4.RelativeSectionFatUndercategory
 
 import HigherToposTheory.Chapter2.FiberInitialSections
 import all HigherToposTheory.Chapter2.FiberInitialSections
@@ -48,7 +48,7 @@ private abbrev point := (Δ[0] : SSet.{u})
 private abbrev Sections := sectionSpace q (𝟙 S)
 private abbrev family (f : A ⟶ Sections q) := (overSectionHomEquiv (Over.mk q) A).symm f
 
-private theorem overSectionHomEquiv_precomp (Y : Over S) (i : A ⟶ B)
+private theorem overSectionHomEquiv_symm_precomp (Y : Over S) (i : A ⟶ B)
     (f : B ⟶ sectionSpace Y.hom (𝟙 S)) :
     (overSectionHomEquiv Y A).symm (i ≫ f) =
       constantShapeMap S i ≫ (overSectionHomEquiv Y B).symm f := by
@@ -194,73 +194,12 @@ private theorem restrictExtension_family (f : fatJoin K point ⟶ Sections q)
 
 private abbrev relativeDiagram (p : K ⟶ Sections q) := family q p
 
-private def relativeConeExtensionEquiv (p : K ⟶ Sections q) (A : SSet.{u}) :
-    {f : fatJoin K A ⟶ Sections q // fatJoinInl K A ≫ f = p} ≃
-      {d : RelativeFatJoin.obj (constantShape K S) (constantShape A S) ⟶ Over.mk q //
-        RelativeFatJoin.inlOver _ _ ≫ d = relativeDiagram q p} :=
-  ((overSectionHomEquiv (Over.mk q) (fatJoin K A)).symm.trans
-    ((constantFatJoinIso K A S).symm.homCongr (Iso.refl (Over.mk q)))).subtypeEquiv fun f ↦ by
-      change _ ↔ RelativeFatJoin.inlOver _ _ ≫
-        (constantFatJoinIso K A S).hom ≫ family q f ≫ 𝟙 _ = relativeDiagram q p
-      rw [Category.comp_id, inl_constantFatJoinIso_hom_assoc, ← overSectionHomEquiv_precomp,
-        (overSectionHomEquiv (Over.mk q) K).symm.apply_eq_iff_eq]
-
-private def relativeConeHomEquiv (p : K ⟶ Sections q) (A : SSet.{u}) :
-    (A ⟶ fatUndercategory p) ≃ (constantShape A S ⟶ obj (relativeDiagram q p)) :=
-  (fatUndercategoryHomEquiv p A).trans ((relativeConeExtensionEquiv q p A).trans (homEquiv _ _).symm)
-
-private theorem extend_relativeConeHomEquiv (p : K ⟶ Sections q) (a : A ⟶ fatUndercategory p) :
-    extend (relativeDiagram q p) (relativeConeHomEquiv q p A a) =
-      (constantFatJoinIso K A S).hom ≫ family q (fatUndercategoryHomEquiv p A a).val := by
-  rw [← homEquiv_apply_val]
-  change ((homEquiv (relativeDiagram q p) (constantShape A S)) ((homEquiv (relativeDiagram q p) (constantShape A S)).symm _)).val = _
-  rw [Equiv.apply_symm_apply]
-  exact Category.comp_id ((constantFatJoinIso K A S).hom ≫
-    family q (fatUndercategoryHomEquiv p A a).val)
-
-private theorem relativeConeHomEquiv_precomp (p : K ⟶ Sections q) (i : A ⟶ B)
-    (a : B ⟶ fatUndercategory p) :
-    relativeConeHomEquiv q p A (i ≫ a) = constantShapeMap S i ≫ relativeConeHomEquiv q p B a := by
-  apply (homEquiv (relativeDiagram q p) (constantShape A S)).injective
-  apply Subtype.ext
-  rw [homEquiv_apply_val, homEquiv_apply_val, extend_relativeConeHomEquiv, extend_naturality,
-    extend_relativeConeHomEquiv, constantFatJoinIso_naturality_assoc,
-    fatUndercategoryHomEquiv_naturality]
-  exact congrArg ((constantFatJoinIso K A S).hom ≫ ·) (overSectionHomEquiv_precomp _ _ _)
-
-private def sectionComparison (p : K ⟶ Sections q) (A : SSet.{u}) :
-    (A ⟶ fatUndercategory p) ≃ (A ⟶ sectionSpace (obj (relativeDiagram q p)).hom (𝟙 S)) :=
-  (relativeConeHomEquiv q p A).trans (overSectionHomEquiv _ A)
-
-private theorem sectionComparison_precomp (p : K ⟶ Sections q) (i : A ⟶ B)
-    (a : B ⟶ fatUndercategory p) :
-    sectionComparison q p A (i ≫ a) = i ≫ sectionComparison q p B a := by
-  apply (overSectionHomEquiv _ _).symm.injective
-  change (overSectionHomEquiv _ _).symm
-    (overSectionHomEquiv _ _ (relativeConeHomEquiv q p _ (i ≫ a))) =
-      (overSectionHomEquiv _ _).symm
-        (i ≫ overSectionHomEquiv _ _ (relativeConeHomEquiv q p _ a))
-  rw [overSectionHomEquiv_precomp, Equiv.symm_apply_apply, Equiv.symm_apply_apply,
-    relativeConeHomEquiv_precomp]
-
 /-- The fat undercategory of the original diagram in the section space
 represents sections of its relative fat undercategory. -/
 def cartesianSectionFatUndercategoryIso (p : K ⟶ sectionSpace q (𝟙 S)) :
     fatUndercategory p ≅ sectionSpace
-      (obj ((overSectionHomEquiv (Over.mk q) K).symm p)).hom (𝟙 S) where
-  hom := sectionComparison q p _ (𝟙 _)
-  inv := (sectionComparison q p _).symm (𝟙 _)
-  hom_inv_id := by
-    apply (sectionComparison q p _).injective
-    rw [sectionComparison_precomp, Equiv.apply_symm_apply, Category.comp_id]
-  inv_hom_id := by
-    rw [← sectionComparison_precomp, Category.comp_id, Equiv.apply_symm_apply]
-
-private theorem cartesianSectionFatUndercategoryIso_comp (p : K ⟶ Sections q)
-    (a : A ⟶ fatUndercategory p) :
-    a ≫ (cartesianSectionFatUndercategoryIso q p).hom = sectionComparison q p A a := by
-  change a ≫ sectionComparison q p _ (𝟙 _) = _
-  rw [← sectionComparison_precomp, Category.comp_id]
+      (obj ((overSectionHomEquiv (Over.mk q) K).symm p)).hom (𝟙 S) :=
+  relativeSectionFatUndercategoryIso (Over.mk q) p
 
 /-- The section comparison transposes the original extension on every simplicial parameter. -/
 theorem cartesianSectionFatUndercategoryIso_family (p : K ⟶ sectionSpace q (𝟙 S))
@@ -268,24 +207,21 @@ theorem cartesianSectionFatUndercategoryIso_family (p : K ⟶ sectionSpace q (�
     extend ((overSectionHomEquiv (Over.mk q) K).symm p)
       ((overSectionHomEquiv _ A).symm (a ≫ (cartesianSectionFatUndercategoryIso q p).hom)) =
       (constantFatJoinIso K A S).hom ≫
-        (overSectionHomEquiv (Over.mk q) (fatJoin K A)).symm (fatUndercategoryHomEquiv p A a).val := by
-  rw [cartesianSectionFatUndercategoryIso_comp]
-  change extend (relativeDiagram q p)
-    ((overSectionHomEquiv _ A).symm (overSectionHomEquiv _ A (relativeConeHomEquiv q p A a))) = _
-  rw [Equiv.symm_apply_apply, extend_relativeConeHomEquiv]
+        (overSectionHomEquiv (Over.mk q) (fatJoin K A)).symm (fatUndercategoryHomEquiv p A a).val :=
+  relativeSectionFatUndercategoryIso_family (Over.mk q) p a
 
 private def pointSection (p : K ⟶ Sections q) (a : point ⟶ fatUndercategory p) :
     Over.mk (𝟙 S) ⟶ obj (relativeDiagram q p) :=
   (Over.homMk (lift (stdSimplex.isTerminalObj₀.from S) (𝟙 S)) (lift_snd _ _) :
-    Over.mk (𝟙 S) ⟶ constantShape point S) ≫ relativeConeHomEquiv q p point a
+    Over.mk (𝟙 S) ⟶ constantShape point S) ≫ relativeConeHomEquiv (Over.mk q) p point a
 
 private theorem relativeConeHomEquiv_point (p : K ⟶ Sections q) (a : point ⟶ fatUndercategory p) :
-    relativeConeHomEquiv q p point a =
+    relativeConeHomEquiv (Over.mk q) p point a =
       (Over.homMk (snd point S) (Category.comp_id _) :
         constantShape point S ⟶ Over.mk (𝟙 S)) ≫ pointSection q p a := by
   apply Over.OverMorphism.ext
   change _ = snd point S ≫ lift (stdSimplex.isTerminalObj₀.from S) (𝟙 S) ≫
-    (relativeConeHomEquiv q p point a).left
+    (relativeConeHomEquiv (Over.mk q) p point a).left
   have h : snd point S ≫ lift (stdSimplex.isTerminalObj₀.from S) (𝟙 S) = 𝟙 _ := by
     apply CartesianMonoidalCategory.hom_ext
     · exact stdSimplex.isTerminalObj₀.hom_ext _ _
@@ -296,16 +232,19 @@ private theorem cartesianSectionFatUndercategoryIso_vertex (p : K ⟶ Sections q
     (a : point ⟶ fatUndercategory p) :
     (cartesianSectionFatUndercategoryIso q p).hom.app (op ⦋0⦌) (SSet.yonedaEquiv a) =
       sectionVertex (obj (relativeDiagram q p)).hom (pointSection q p a).left (Over.w _) := by
-  rw [← SSet.yonedaEquiv_comp, cartesianSectionFatUndercategoryIso_comp]
+  rw [← SSet.yonedaEquiv_comp]
+  rw [show a ≫ (cartesianSectionFatUndercategoryIso q p).hom =
+      overSectionHomEquiv _ point (relativeConeHomEquiv (Over.mk q) p point a) from
+    relativeSectionFatUndercategoryIso_hom_apply (Over.mk q) p a]
   unfold sectionVertex
   congr 1
-  change overSectionHomEquiv _ point (relativeConeHomEquiv q p point a) = _
+  change overSectionHomEquiv _ point (relativeConeHomEquiv (Over.mk q) p point a) = _
   apply (sectionSpaceHomEquiv _ _ _).injective
   change (sectionSpaceHomEquiv _ _ _) ((sectionSpaceHomEquiv _ _ _).symm _) =
     (sectionSpaceHomEquiv _ _ _) ((sectionSpaceHomEquiv _ _ _).symm _)
   rw [Equiv.apply_symm_apply, Equiv.apply_symm_apply]
   apply Subtype.ext
-  change (β_ S point).hom ≫ (relativeConeHomEquiv q p point a).left =
+  change (β_ S point).hom ≫ (relativeConeHomEquiv (Over.mk q) p point a).left =
     fst S point ≫ (pointSection q p a).left
   rw [relativeConeHomEquiv_point]
   change (β_ S point).hom ≫ snd point S ≫ _ = _
@@ -330,8 +269,7 @@ theorem cartesianSectionFatUndercategoryIso_apex (p : K ⟶ sectionSpace q (𝟙
     (overSectionHomEquiv _ A).symm (a ≫ (cartesianSectionFatUndercategoryIso q p).hom) ≫
         projection ((overSectionHomEquiv (Over.mk q) K).symm p) =
       (overSectionHomEquiv (Over.mk q) A).symm (a ≫ fatUndercategoryProjection p) := by
-  rw [← inr_extend, cartesianSectionFatUndercategoryIso_family, inr_constantFatJoinIso_hom_assoc,
-    fatUndercategoryProjection_homEquiv, overSectionHomEquiv_precomp]
+  exact relativeSectionFatUndercategoryIso_apex (Over.mk q) p a
 
 private abbrev fatConeEval (p : K ⟶ Sections q) (a : point ⟶ fatUndercategory p)
     (s : S _⦋0⦌) :=
@@ -339,7 +277,7 @@ private abbrev fatConeEval (p : K ⟶ Sections q) (a : point ⟶ fatUndercategor
 
 private theorem relativeConeExtension_iff_fatConeEval (p : K ⟶ Sections q)
     (a : point ⟶ fatUndercategory p) (z : (constantShape point S).left _⦋0⦌) :
-    let d := homEquiv (relativeDiagram q p) _ (relativeConeHomEquiv q p point a)
+    let d := homEquiv (relativeDiagram q p) _ (relativeConeHomEquiv (Over.mk q) p point a)
     let s := (constantShape point S).hom.app (op ⦋0⦌) z
     SimplicialMap.IsHInitial ((fatUndercategorySimplexEquiv (vertexDiagram (relativeDiagram q p) s)
       ⦋0⦌).symm ⟨restrictExtension d.val z,
@@ -348,7 +286,7 @@ private theorem relativeConeExtension_iff_fatConeEval (p : K ⟶ Sections q)
   dsimp only
   let s := (constantShape point S).hom.app (op ⦋0⦌) z
   let t : point ⟶ S := SSet.const s
-  let d := homEquiv (relativeDiagram q p) _ (relativeConeHomEquiv q p point a)
+  let d := homEquiv (relativeDiagram q p) _ (relativeConeHomEquiv (Over.mk q) p point a)
   let F := pullback q t
   let eK := constantShapeVertexIso K t
   have hd : eK.hom ≫ (p ≫ strictFiberSectionEvaluation q s) ≫ (Iso.refl F).hom =
@@ -397,9 +335,9 @@ private theorem fiberwise_fatCone_iff (hq : IsCartesianFibration q) (p : K ⟶ S
       ∀ s : S _⦋0⦌, SimplicialMap.IsHInitial (fatConeEval q p a s) := by
   -- Reindex the vertex conditions along the projection of the point parameter.
   refine (forall_constantPoint.symm.trans ?_).trans forall_constantPoint
-  have h₁ := isFiberwiseColimitExtension_iff hq (relativeConeHomEquiv q p point a)
+  have h₁ := isFiberwiseColimitExtension_iff hq (relativeConeHomEquiv (Over.mk q) p point a)
   have he : ∀ z : (constantShape point S).left _⦋0⦌,
-      (relativeConeHomEquiv q p point a).left.app (op ⦋0⦌) z =
+      (relativeConeHomEquiv (Over.mk q) p point a).left.app (op ⦋0⦌) z =
         (pointSection q p a).left.app (op ⦋0⦌) ((constantShape point S).hom.app (op ⦋0⦌) z) := by
     intro z
     rw [relativeConeHomEquiv_point]
@@ -516,7 +454,7 @@ private theorem exists_fiberwise_fatCone (hq : IsCartesianFibration q) [K.Quasic
     (isFiberwiseColimitExtension_iff hq b).1 (by simpa only [b, Equiv.apply_symm_apply] using c.property)
   let k : constantShape point S ⟶ Over.mk (𝟙 S) :=
     Over.homMk (snd point S) (Category.comp_id _)
-  let a := (relativeConeHomEquiv q p point).symm (k ≫ b)
+  let a := (relativeConeHomEquiv (Over.mk q) p point).symm (k ≫ b)
   refine ⟨a, (fiberwise_fatCone_iff q hq p a).1 ?_⟩
   have ha : pointSection q p a = b := by
     unfold pointSection
@@ -656,6 +594,98 @@ theorem IsCartesianFibration.isColimitDiagram_sectionSpace_iff
   have hc : (simplicialUndercategoryVertexEquiv p a).val = c :=
     congrArg Subtype.val (Equiv.apply_symm_apply _ _)
   simpa only [isInfinityColimit_iff_isColimitDiagram, hc] using (sectionColimits q hq p h).2 a
+
+private theorem thinFiberColimits (hq : IsCartesianFibration q) (p : K ⟶ Sections q)
+    (h : ∀ s : S _⦋0⦌, ∃ v : (fatUndercategory (p ≫ strictFiberSectionEvaluation q s)) _⦋0⦌,
+      SimplicialMap.IsHInitial v) (s : S _⦋0⦌) :
+    ∃ v : (simplicialUndercategory (p ≫ strictFiberSectionEvaluation q s)) _⦋0⦌,
+      IsInfinityColimit _ v := by
+  let : (pullback q (SSet.const s : point ⟶ S)).Quasicategory := quasicategory_strictFiber q hq s
+  obtain ⟨v, hv⟩ := (exists_isHInitial_simplicialUndercategory_iff _).2 (h s)
+  exact ⟨v, (isInfinityColimit_iff_isHInitial _ v).2 hv⟩
+
+private theorem fatConeInitial_iff (hq : IsCartesianFibration q) (p : K ⟶ Sections q)
+    (h : ∀ s : S _⦋0⦌, ∃ v : (simplicialUndercategory (p ≫ strictFiberSectionEvaluation q s)) _⦋0⦌,
+      IsInfinityColimit _ v) (a : (fatUndercategory p) _⦋0⦌) :
+    SimplicialMap.IsHInitial a ↔ ∀ s : S _⦋0⦌,
+      SimplicialMap.IsHInitial (fatConeEval q p (SSet.yonedaEquiv.symm a) s) := by
+  let : (Sections q).Quasicategory := quasicategory_sections q hq
+  let F := mapHomotopyCategory (fatUndercategoryComparison p)
+  let : F.IsEquivalence :=
+    (isCategoricalEquivalence_fatUndercategoryComparison p).isEquivalence_mapHomotopyCategory
+  let v := HomotopyCategory.objEquiv (F.objPreimage (HomotopyCategory.mk a))
+  let b := (fatUndercategoryComparison p).app (op ⦋0⦌) v
+  have hv : HomotopyCategory.mk v = F.objPreimage (HomotopyCategory.mk a) :=
+    HomotopyCategory.objEquiv.symm_apply_apply _
+  let e : HomotopyCategory.mk b ≅ HomotopyCategory.mk a :=
+    eqToIso (congrArg F.obj hv) ≪≫ F.objObjPreimageIso (HomotopyCategory.mk a)
+  calc
+    SimplicialMap.IsHInitial a ↔ SimplicialMap.IsHInitial b :=
+      (SimplicialMap.isHInitial_iff_of_homotopyCategoryIso e).symm
+    _ ↔ IsInfinityColimit p v := (colimit_iff_fatComparison q p v).symm
+    _ ↔ ∀ s, IsColimitDiagram
+        ((simplicialUndercategoryVertexEquiv p v).val ≫ strictFiberSectionEvaluation q s) :=
+      (sectionColimits q hq p h).2 v
+    _ ↔ _ := forall_congr' fun s ↦ (colimit_eval_iff_fatComparison q hq p v s).trans (by
+      simp only [fatConeEval, SSet.yonedaEquiv_comp, Equiv.apply_symm_apply]
+      exact SimplicialMap.isHInitial_iff_of_homotopyCategoryIso
+        ((mapHomotopyCategory (fatUndercategoryPostcomp p (strictFiberSectionEvaluation q s))).mapIso e))
+
+/-- **HTT Proposition 5.1.2.2(2), fat cone form.** The supplied fat cone
+is colimiting exactly when its literal postcomposition in each strict fiber
+is colimiting. The two tests use the vertices represented by those very maps. -/
+theorem IsCartesianFibration.isHInitial_fatCone_sectionSpace_iff
+    (hq : IsCartesianFibration q) (p : K ⟶ sectionSpace q (𝟙 S))
+    (h : ∀ s : S _⦋0⦌, ∃ v : (fatUndercategory (p ≫ strictFiberSectionEvaluation q s)) _⦋0⦌,
+      SimplicialMap.IsHInitial v)
+    (c : fatJoin K (Δ[0] : SSet.{u}) ⟶ sectionSpace q (𝟙 S))
+    (hc : fatJoinInl K Δ[0] ≫ c = p) :
+    SimplicialMap.IsHInitial ((fatUndercategoryVertexEquiv p).symm ⟨c, hc⟩) ↔
+      ∀ s : S _⦋0⦌,
+        let f := strictFiberSectionEvaluation q s
+        SimplicialMap.IsHInitial ((fatUndercategoryVertexEquiv (p ≫ f)).symm
+          ⟨c ≫ f, by rw [← Category.assoc, hc]⟩) := by
+  let a := (fatUndercategoryVertexEquiv p).symm ⟨c, hc⟩
+  refine (fatConeInitial_iff q hq p (thinFiberColimits q hq p h) a).trans (forall_congr' fun s ↦ ?_)
+  have he : fatConeEval q p (SSet.yonedaEquiv.symm a) s =
+      (fatUndercategoryVertexEquiv (p ≫ strictFiberSectionEvaluation q s)).symm
+        ⟨c ≫ strictFiberSectionEvaluation q s, by rw [← Category.assoc, hc]⟩ := by
+    simp only [fatConeEval, SSet.yonedaEquiv_comp, Equiv.apply_symm_apply]
+    apply (fatUndercategoryVertexEquiv (p ≫ strictFiberSectionEvaluation q s)).injective
+    apply Subtype.ext
+    rw [fatUndercategoryVertexEquiv_postcomp, Equiv.apply_symm_apply]
+    simp only [Equiv.apply_symm_apply]
+  rw [he]
+
+/-- **HTT Proposition 5.1.2.2(1), fat cone form.** If each strict-fiber
+diagram has an initial fat cone, the original diagram has a strictly extending
+initial fat cone whose literal evaluations are initial fat cones. -/
+theorem IsCartesianFibration.exists_isHInitial_fatCone_sectionSpace
+    (hq : IsCartesianFibration q) (p : K ⟶ sectionSpace q (𝟙 S))
+    (h : ∀ s : S _⦋0⦌, ∃ v : (fatUndercategory (p ≫ strictFiberSectionEvaluation q s)) _⦋0⦌,
+      SimplicialMap.IsHInitial v) :
+    ∃ (c : fatJoin K (Δ[0] : SSet.{u}) ⟶ sectionSpace q (𝟙 S)) (hc : fatJoinInl K Δ[0] ≫ c = p),
+      SimplicialMap.IsHInitial ((fatUndercategoryVertexEquiv p).symm ⟨c, hc⟩) ∧
+      ∀ s : S _⦋0⦌,
+        let f := strictFiberSectionEvaluation q s
+        SimplicialMap.IsHInitial ((fatUndercategoryVertexEquiv (p ≫ f)).symm
+          ⟨c ≫ f, by rw [← Category.assoc, hc]⟩) := by
+  let : (Sections q).Quasicategory := quasicategory_sections q hq
+  obtain ⟨v, hv⟩ := (sectionColimits q hq p (thinFiberColimits q hq p h)).1
+  let c := fatJoinComparison K Δ[0] ≫ (simplicialUndercategoryVertexEquiv p v).val
+  have hc : fatJoinInl K Δ[0] ≫ c = p := by
+    dsimp only [c]
+    rw [fatJoinInl_comparison_assoc]
+    exact (simplicialUndercategoryVertexEquiv p v).property
+  have ha : (fatUndercategoryVertexEquiv p).symm ⟨c, hc⟩ =
+      (fatUndercategoryComparison p).app (op ⦋0⦌) v := by
+    apply (fatUndercategoryVertexEquiv p).injective
+    apply Subtype.ext
+    rw [Equiv.apply_symm_apply, fatUndercategoryVertexEquiv_comparison]
+  have hinit : SimplicialMap.IsHInitial ((fatUndercategoryVertexEquiv p).symm ⟨c, hc⟩) :=
+    ha ▸ (colimit_iff_fatComparison q p v).1 hv
+  exact ⟨c, hc, hinit, (hq.isHInitial_fatCone_sectionSpace_iff q p h c hc).1 hinit⟩
+
 
 end
 

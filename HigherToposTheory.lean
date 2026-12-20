@@ -465,6 +465,7 @@ public import HigherToposTheory.Chapter4.GeneralLeftKanExtension
 public import HigherToposTheory.Chapter4.LeftKanFactorizationCocartesian
 public import HigherToposTheory.Chapter4.GeneralLeftKanFactorizationChoice
 public import HigherToposTheory.Chapter4.FullInclusionKanExtension
+public import HigherToposTheory.Chapter4.RelativeSectionFatUndercategory
 public import HigherToposTheory.Chapter4.RelativeColimitConeKan
 public import HigherToposTheory.Chapter4.OppositeRelativeKanExtensions
 public import HigherToposTheory.Chapter4.PointwiseKanExtensionColimits
