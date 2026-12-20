@@ -647,7 +647,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 5.2.4.5,Corollary,5.2.4,370,352,planned,,The coherent nerve of the enriched collage has a cylinder with both endpoint maps and the native vertical arrows. The Cartesian and coCartesian comparison for the enriched adjunction remains open.
 5.2.4.6,Proposition,5.2.4,371,353,planned,,
 5.2.4.7,Remark,5.2.4,372,354,planned,,
-5.2.5.1,Proposition,5.2.5,372,354,planned,,
+5.2.5.1,Proposition,5.2.5,372,354,proved,HigherToposTheory.SliceAdjunction.exists_sliceRightAdjoint | HigherToposTheory.SliceAdjunction.exists_sliceAdjunction_of_unit,The actual induced slice functor has a right adjoint. For the specified original unit the right adjoint is equivalent to postcomposition with the original right functor followed by pullback along the unit component. The pullback family gives limiting cospan cones.
 5.2.5.2,Lemma,5.2.5,372,354,planned,,
 5.2.5.3,Lemma,5.2.5,373,355,planned,,
 5.2.5.4,Lemma,5.2.5,374,356,proved,HigherToposTheory.ParametrizedFatOvercategory.isCartesianFibration_map | HigherToposTheory.ParametrizedFatOvercategory.homEquiv | HigherToposTheory.ParametrizedFatOvercategory.homEquiv_inl | HigherToposTheory.ParametrizedFatOvercategory.homEquiv_map | HigherToposTheory.ParametrizedFatOvercategory.homEquiv_precomp,"For arbitrary K and S the cylinder against a probe Z over S uses the canonical identification of the pairs over S with K times Z. The representing pullback enforces both endpoints and the whole path over S. The free projection detects Cartesian edges by the marked lifting characterization."
