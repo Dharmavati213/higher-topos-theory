@@ -15,14 +15,11 @@ import all HigherToposTheory.Chapter1.CubicalBoundaryLifting
 import HigherToposTheory.Chapter1.EdgeHomotopyCategoryComparison
 import all HigherToposTheory.Chapter4.RetractInnerAnodyne
 import HigherToposTheory.Chapter4.CofinalUndercategories
-import HigherToposTheory.Chapter4.ParametrizedFatUndercategorySections
-import HigherToposTheory.Chapter4.SpacesColimitExistence
-import all HigherToposTheory.Chapter2.FiberInitialSections
 import HigherToposTheory.Chapter2.HFinalInvariance
 import HigherToposTheory.Chapter4.FatUndercategoryEquivalence
-import all HigherToposTheory.Chapter4.ParametrizedFatUndercategoryFiberNaturality
 import HigherToposTheory.Chapter4.PointwiseKanExtensionBoundaryVertex
 import HigherToposTheory.Chapter5.Presheaves
+import HigherToposTheory.Chapter5.PresheafSequentialColimits
 public import HigherToposTheory.Chapter5.PrintedYonedaMapping
 import all HigherToposTheory.Chapter5.PrintedYonedaFullFaithfulness
 import all HigherToposTheory.Chapter5.PrintedYonedaStrictSectionEndpoint
@@ -4763,82 +4760,7 @@ end TriangleImage
 
 section PresheafEnlargement
 
-open CategoryTheory.Limits ParametrizedFatUndercategory
-
-private theorem sectionSpaceHomComparison_precomp {K S D U V : SSet.{u}} (p : K ⟶ (ihom S).obj D)
-    (g : U ⟶ V) (a : V ⟶ fatUndercategory p) :
-    sectionSpaceHomComparison p U (g ≫ a) =
-      g ≫ sectionSpaceHomComparison p V a := by
-  let P := (obj (parameterHomEquiv S K D p)).hom
-  apply (sectionSpaceHomEquiv P (𝟙 S) U).injective
-  apply Subtype.ext
-  rw [sectionSpaceHomComparison_family, sectionSpaceHomEquiv_comp_parameter,
-    sectionSpaceHomComparison_family, sectionHomEquiv_precomp]
-  change (β_ S U).hom ≫ (g ▷ S) ≫ (sectionHomEquiv p V a).left =
-    (S ◁ g) ≫ (β_ S V).hom ≫ (sectionHomEquiv p V a).left
-  rw [← Category.assoc, ← Category.assoc, BraidedCategory.braiding_naturality_right]
-
--- The specialized argument from the independent #2815 review. The public
--- pointwise colimit construction is staged separately in Book #867.
-private theorem exists_colimitDiagram_functorSimplicialSet {K S D : SSet.{u}} [D.Quasicategory]
-    (h : ∀ p : K ⟶ D, ∃ c : simplicialRightCone K ⟶ D,
-      simplicialRightConeDiagram.app K ≫ c = p ∧ IsColimitDiagram c)
-    (p : K ⟶ (ihom S).obj D) :
-    ∃ c : simplicialRightCone K ⟶ (ihom S).obj D,
-      simplicialRightConeDiagram.app K ≫ c = p ∧ IsColimitDiagram c := by
-  let : ((ihom S).obj D).Quasicategory := functorSimplicialSet_quasicategory S D
-  let Q := parameterHomEquiv S K D p
-  let P := (obj Q).hom
-  have hp : IsCartesianFibration P := isCartesianFibration_parametrizedProductProjection K Q
-  have hFib (s : S _⦋0⦌) :
-      ∃ a : (pullback P (SSet.const s : (Δ[0] : SSet.{u}) ⟶ S)) _⦋0⦌,
-        SimplicialMap.IsHInitial a := by
-    let sv : (Δ[0] : SSet.{u}) ⟶ S := SSet.const s
-    let d := constantShapeDiagramAtVertex Q sv
-    obtain ⟨cone, hcone, hc⟩ := h d
-    let a := (simplicialUndercategoryVertexEquiv d).symm ⟨cone, hcone⟩
-    have ha : IsInfinityColimit d a :=
-      (isInfinityColimit_iff_isColimitDiagram d a).2 (by
-        change IsColimitDiagram (simplicialUndercategoryVertexEquiv d
-          ((simplicialUndercategoryVertexEquiv d).symm ⟨cone, hcone⟩)).val
-        rwa [Equiv.apply_symm_apply])
-    obtain ⟨x, hx⟩ := (exists_isHInitial_simplicialUndercategory_iff d).1 ⟨a, ha.isHInitial⟩
-    let e := constantShapeVertexUndercategoryIso Q sv
-    exact ⟨e.inv.app (op ⦋0⦌) x,
-      (SimplicialMap.isHInitial_iff_of_isCategoricalEquivalence
-        (SimplicialMap.IsCategoricalEquivalence.of_isIso e.inv) x).2 hx⟩
-  obtain ⟨r, hr⟩ := exists_section_of_trivialKanFibrations
-    (hp.trivialKanFibrations_fiberInitialProjection hFib)
-  let t := r ≫ (fiberInitialSubcomplex P).ι
-  have ht : t ≫ P = 𝟙 S := hr
-  have hin := (hp.isHInitial_sectionVertex_iff hFib t ht).2 ⟨r, rfl⟩
-  let e := (sectionSpaceHomComparison p (fatUndercategory p)) (𝟙 _)
-  have he {V : SSet.{u}} (a : V ⟶ fatUndercategory p) :
-      sectionSpaceHomComparison p V a = a ≫ e := by
-    simpa only [Category.comp_id] using sectionSpaceHomComparison_precomp p a (𝟙 (fatUndercategory p))
-  have hie : IsIso e := isIso_of_yoneda_map_bijective e (fun V ↦ by
-    have hh : ⇑(sectionSpaceHomComparison p V) = fun a ↦ a ≫ e := funext he
-    rw [← hh]
-    exact (sectionSpaceHomComparison p V).bijective)
-  let v := (inv e).app (op ⦋0⦌) (sectionVertex P t ht)
-  have hv : SimplicialMap.IsHInitial v :=
-    (SimplicialMap.isHInitial_iff_of_isCategoricalEquivalence
-      (SimplicialMap.IsCategoricalEquivalence.of_isIso (inv e)) _).2 hin
-  obtain ⟨a, ha⟩ := (exists_isHInitial_simplicialUndercategory_iff p).2 ⟨v, hv⟩
-  let : (simplicialUndercategory p).Quasicategory := quasicategory_simplicialUndercategory p
-  exact ⟨(simplicialUndercategoryVertexEquiv p a).val,
-    (simplicialUndercategoryVertexEquiv p a).property,
-    (isInfinityColimit_iff_isColimitDiagram p a).1 ((SimplicialMap.isHInitial_iff_isInitial a).1 ha)⟩
-
-private theorem exists_sequentialColimit_printedYonedaTarget (S : SSet.{u + 1}) (p : nerve (ULift.{u + 1} ℕ) ⟶ functorSimplicialSet S spaces.{u}) :
-    ∃ c : simplicialRightCone (nerve (ULift.{u + 1} ℕ)) ⟶ functorSimplicialSet S spaces.{u},
-      simplicialRightConeDiagram.app _ ≫ c = p ∧ IsColimitDiagram c := by
-  apply exists_colimitDiagram_functorSimplicialSet _ p
-  intro q
-  let : FunctorToTypes.Small.{u} (nerve (ULift.{u + 1} ℕ)) := fun d ↦ by
-    obtain ⟨⟨n⟩⟩ := d
-    exact Countable.toSmall _
-  exact exists_colimitDiagram_spaces q
+open CategoryTheory.Limits
 
 private abbrev L := SSet.uliftFunctor.{v, u}
 
@@ -4967,7 +4889,8 @@ theorem exists_idem_extension_of_printedYoneda_image
   let : (functorSimplicialSet ((L.{u, u + 1}).obj C.op) spaces.{u}).Quasicategory :=
     functorSimplicialSet_quasicategory _ _
   obtain ⟨F, hF⟩ := (exists_idem_extension_iff_hasCoherentIdempotentTriangle_of_sequential_colimits
-    (exists_sequentialColimit_printedYonedaTarget _) ((idempotentEdgeULift e).map (printedYonedaEmbedding C))).2 h
+    (exists_sequentialColimit_presheaves (C := C))
+    ((idempotentEdgeULift e).map (printedYonedaEmbedding C))).2 h
   obtain ⟨G, hG⟩ := exists_idem_extension_of_fullyFaithful_map (printedYonedaEmbedding C)
     originalYoneda_fullyFaithful (idempotentEdgeULift e) ⟨F, hF⟩
   exact exists_idem_extension_of_ulift e (F := G) hG
