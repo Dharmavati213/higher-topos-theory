@@ -216,6 +216,7 @@ def relativeSectionIso (a : (Δ[0] : SSet.{u}) ⟶ sectionSpace X.hom (𝟙 S)) 
       exact relativeSectionHomEquiv_naturality a i.unop f))
 
 /-- Postcomposing a section of the relative undercategory with its free-endpoint projection. -/
+@[expose]
 def relativeSectionProjection (a : (Δ[0] : SSet.{u}) ⟶ sectionSpace X.hom (𝟙 S)) :
     sectionSpace (obj (sectionDiagram a)).hom (𝟙 S) ⟶ sectionSpace X.hom (𝟙 S) :=
   sectionSpacePostcompose _ _ (projection (sectionDiagram a)).left (Over.w _) (𝟙 S)
