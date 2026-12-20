@@ -926,3 +926,12 @@ example : List Lean.Name := [
   ``RelativeNerve.strictFiberToLeftAdjointValueNatTrans,
   ``RelativeNerve.simplicialGeometricWeakEquivalences_strictFiberToLeftAdjointValue,
   ``RelativeNerve.simplicialGeometricWeakEquivalences_counit_app]
+
+-- KappaCofinalUndercategoryMap
+example : List Lean.Name := [
+  ``kappaCofinal_simplicialUndercategoryPostcomp,
+  ``IsKappaCofinal.simplicialUndercategoryPostcomp,
+  ``simplicialUndercategoryIteratedPostcompIso,
+  ``simplicialUndercategoryIteratedIso_postcomp,
+  ``simplicialUndercategoryJoinRightRestrict_commSq,
+  ``exists_edge_lift_of_trivialKanFibrations]
