@@ -14,6 +14,7 @@ public import HigherToposTheory.Chapter1.DiagramModelMorphismClasses
 public import HigherToposTheory.Chapter1.FundamentalComponents
 public import HigherToposTheory.Chapter1.PerfectIsomorphisms
 public import HigherToposTheory.Chapter1.PerfectModelRecognition
+public import HigherToposTheory.Chapter1.InverseLimitMatching
 public import HigherToposTheory.Chapter1.AccessibleSubcategories
 public import HigherToposTheory.Chapter1.AccessibleSurjectivitySubcategories
 public import HigherToposTheory.Chapter1.AccessibleGeometricEquivalences
