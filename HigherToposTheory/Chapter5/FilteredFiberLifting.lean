@@ -2,15 +2,9 @@ module
 
 public import HigherToposTheory.Chapter2.CartesianFibrations
 public import HigherToposTheory.Chapter5.Filtered
-public import LeanFormalizations.Quasicategories.CylinderMappingFiber
-import all HigherToposTheory.Chapter3.MarkedInducedPrism
-import HigherToposTheory.Chapter3.MarkedCartesianFibrations
-import HigherToposTheory.Chapter3.MarkedLimits
-import HigherToposTheory.Chapter3.MarkedPushoutProducts
+import HigherToposTheory.Chapter3.CylinderLifting
 import HigherToposTheory.Chapter4.PointwiseKanExtensionRelativeCells
 import HigherToposTheory.Chapter5.ConeCylinderComparison
-import LeanFormalizations.Quasicategories.MappingSpaceCylinderOpposite
-import LeanFormalizations.Quasicategories.RightAnodyneCylinderEndpoint
 import LeanFormalizations.Quasicategories.SimplicialJoinAssociativity
 
 /-!
@@ -36,8 +30,8 @@ fat join. The three printed steps are carried out on `(Δ¹ × K) ⋆ Δ⁰` ins
   `(Δ¹ × K) ⋆ Δ⁰ ⟶ K ⋆ Δ⁰` (`cylinderConeCollapse`), using the join associator and
   `Δ⁰ ⋆ Δ⁰ ⟶ Δ⁰`. Over `{0} × K` it restricts to the identity of `K ⋆ Δ⁰`.
 * A coCartesian fibration lifts the cylinder `Δ¹ × K ⟶ X` from its end at `0`
-  (`exists_leftCylinderLift_of_isCocartesianFibration`, through Proposition 3.1.1.6 for
-  `qᵒᵖ`). This is the printed edge `C̃ ⟶ D̃'`.
+  (`exists_leftCylinderLift_zero_of_isCocartesianFibration`, through Propositions 3.1.1.6 and
+  3.1.2.3 for `qᵒᵖ`). This is the printed edge `C̃ ⟶ D̃'`.
 * The end of that lift at `1` lies in `Y_x`, so `τ`-filteredness extends it over `K ⋆ Δ⁰`.
   This is the printed edge `D̃' ⟶ D̃`.
 * The inclusion of `(Δ¹ × K) ∪ ({1} × K) ⋆ Δ⁰` into `(Δ¹ × K) ⋆ Δ⁰` is inner anodyne
@@ -48,12 +42,8 @@ fat join. The three printed steps are carried out on `(Δ¹ × K) ⋆ Δ⁰` ins
 The proof uses neither the regularity of `τ` nor the filteredness of the fibers other
 than the fiber over the cone point.
 
-The cylinder lift follows the proof of the private Cartesian cylinder lift in
-`HigherToposTheory.Chapter4.SmoothMaps` (used there for Proposition 4.1.2.15), for an arbitrary
-map on the end of the cylinder rather than the identity. The pass to opposites uses the shared
-`cylinderReverse`. The marked anodyne map `{1}♯ ⊆ (Δ¹)♯` is the private Book lemma
-`MarkedSSet.markedAnodyne_terminalEndpoint`, reached with `import all` as in `SmoothMaps`. The
-final lifting step is the Book `PointwiseKanExtension.exists_joinedLift_of_rightAnodyne`.
+The cylinder lift is `HigherToposTheory.Chapter3.CylinderLifting`. The final lifting step is
+the Book `PointwiseKanExtension.exists_joinedLift_of_rightAnodyne`.
 -/
 
 public section
@@ -69,75 +59,6 @@ namespace HigherToposTheory
 noncomputable section
 
 local notation "toPoint" => SSet.stdSimplex.isTerminalObj₀.from
-
-/-! ### Lifting cylinders -/
-
-/-- The inclusion `{1} × A ⊆ Δ¹ × A` factors through the projection to `A`. -/
-private theorem terminalEndpoint_whiskerRight (A : SSet.{u}) :
-    terminalEndpoint.{u}.ι ▷ A = snd _ A ≫ leftCylinderEndpoint 1 A := by
-  let e : (Δ[0] : SSet.{u}) ≅ (terminalEndpoint : SSet.{u}) :=
-    stdSimplex.faceSingletonIso (1 : Fin 2)
-  have hι : terminalEndpoint.{u}.ι = toPoint _ ≫ SSet.const (stdSimplex.obj₀Equiv.symm 1) := by
-    have he : e.hom ≫ terminalEndpoint.ι = stdSimplex.δ (0 : Fin 2) :=
-      stdSimplex.faceSingletonIso_one_hom_comp_ι_eq_δ
-    rw [← stdSimplex.δ_zero_eq_const, ← he, stdSimplex.isTerminalObj₀.hom_ext (toPoint _) e.inv,
-      e.inv_hom_id_assoc]
-  apply CartesianMonoidalCategory.hom_ext
-  · rw [whiskerRight_fst, hι, SSet.comp_const, Category.assoc, leftCylinderEndpoint, lift_fst,
-      SSet.comp_const, SSet.comp_const]
-  · rw [whiskerRight_snd, Category.assoc, leftCylinderEndpoint, lift_snd, Category.comp_id]
-
-/-- A Cartesian fibration lifts the cylinder `Δ¹ × A` from its end at `1`
-(HTT Proposition 3.1.1.6 applied to `A♭ × {1}♯ ⊆ A♭ × (Δ¹)♯`). -/
-private theorem exists_leftCylinderLift_one_of_isCartesianFibration {A Y X : SSet.{u}}
-    {p : Y ⟶ X} (hp : IsCartesianFibration p) (a : A ⟶ Y) (b : (Δ[1] : SSet.{u}) ⊗ A ⟶ X)
-    (h : leftCylinderEndpoint 1 A ≫ b = a ≫ p) :
-    ∃ l : (Δ[1] : SSet.{u}) ⊗ A ⟶ Y, leftCylinderEndpoint 1 A ≫ l = a ∧ l ≫ p = b := by
-  let top : MarkedSSet.sharp.obj (terminalEndpoint : SSet.{u}) ⊗ MarkedSSet.flat.obj A ⟶
-      MarkedSSet.natural p hp :=
-    snd _ _ ≫ (MarkedSSet.flatHomEquiv A (MarkedSSet.natural p hp)).symm a
-  let bot : MarkedSSet.sharp.obj (Δ[1] : SSet.{u}) ⊗ MarkedSSet.flat.obj A ⟶
-      MarkedSSet.sharp.obj X :=
-    (MarkedSSet.sharpHomEquiv _ X).symm b
-  have hw : (snd _ A ≫ a) ≫ p = (terminalEndpoint.ι ▷ A) ≫ b := by
-    rw [terminalEndpoint_whiskerRight, Category.assoc, Category.assoc, h]
-  have sq : CommSq top (MarkedSSet.terminalEndpointInclusion ▷ MarkedSSet.flat.obj A)
-      (MarkedSSet.naturalHom p hp) bot := ⟨MarkedSSet.hom_ext hw⟩
-  have hl := MarkedSSet.rlp_markedAnodyne_naturalHom hp _
-    (MarkedSSet.markedAnodyne_whiskerRight MarkedSSet.markedAnodyne_terminalEndpoint
-      (MarkedSSet.flat.obj A))
-  let l : (Δ[1] : SSet.{u}) ⊗ A ⟶ Y := sq.lift.hom
-  have hfac : (terminalEndpoint.ι ▷ A) ≫ l = snd _ A ≫ a :=
-    congrArg MarkedSSet.Hom.hom sq.fac_left
-  refine ⟨l, ?_, congrArg MarkedSSet.Hom.hom sq.fac_right⟩
-  rw [terminalEndpoint_whiskerRight, Category.assoc] at hfac
-  let t : A ⟶ (terminalEndpoint : SSet.{u}) ⊗ A :=
-    lift (toPoint A ≫ (stdSimplex.faceSingletonIso.{u} (1 : Fin 2)).hom) (𝟙 A)
-  have ht : t ≫ snd _ A = 𝟙 A := lift_snd _ _
-  have := t ≫= hfac
-  rwa [← Category.assoc, ht, Category.id_comp, ← Category.assoc, ht, Category.id_comp] at this
-
-/-- HTT Proposition 3.1.1.6, dualized for cylinders: a coCartesian fibration lifts the
-cylinder `Δ¹ × A` from its end at `0`. -/
-theorem exists_leftCylinderLift_of_isCocartesianFibration {A Y X : SSet.{u}} {q : Y ⟶ X}
-    (hq : IsCocartesianFibration q) (a : A ⟶ Y) (b : (Δ[1] : SSet.{u}) ⊗ A ⟶ X)
-    (h : leftCylinderEndpoint 0 A ≫ b = a ≫ q) :
-    ∃ l : (Δ[1] : SSet.{u}) ⊗ A ⟶ Y, leftCylinderEndpoint 0 A ≫ l = a ∧ l ≫ q = b := by
-  let r := LeanFormalizations.Quasicategories.cylinderReverse A
-  have hr : leftCylinderEndpoint 1 (SSet.opFunctor.obj A) ≫ r.hom =
-      SSet.opFunctor.map (leftCylinderEndpoint 0 A) :=
-    LeanFormalizations.Quasicategories.cylinderReverse_hom_endpoint 1 A
-  obtain ⟨l, hl, hlq⟩ := exists_leftCylinderLift_one_of_isCartesianFibration hq
-    (SSet.opFunctor.map a) (r.hom ≫ SSet.opFunctor.map b) (by
-      rw [← Category.assoc, hr, ← Functor.map_comp, h, Functor.map_comp])
-  let G := SSet.opEquivalence.functor.preimage (r.inv ≫ l)
-  have hG : SSet.opFunctor.map G = r.inv ≫ l := SSet.opEquivalence.functor.map_preimage _
-  refine ⟨G, SSet.opEquivalence.functor.map_injective ?_,
-    SSet.opEquivalence.functor.map_injective ?_⟩
-  · change SSet.opFunctor.map (leftCylinderEndpoint 0 A ≫ G) = SSet.opFunctor.map a
-    rw [Functor.map_comp, hG, ← hr, Category.assoc, r.hom_inv_id_assoc, hl]
-  · change SSet.opFunctor.map (G ≫ q) = SSet.opFunctor.map b
-    rw [Functor.map_comp, hG, Category.assoc, hlq, r.inv_hom_id_assoc]
 
 /-! ### The collapse of the joined cylinder -/
 
@@ -242,7 +163,7 @@ private theorem exists_simplicialJoin_lift {Y X : SSet.{u}} {q : Y ⟶ X}
   have hx : SSet.const x = simplicialJoinInr K Δ[0] ≫ cone := by
     rw [← SSet.yonedaEquiv_symm_zero, Equiv.symm_apply_apply]
   -- Lift the cylinder from `f` towards the fiber over `x`.
-  obtain ⟨G, hG₀, hG⟩ := exists_leftCylinderLift_of_isCocartesianFibration hq f
+  obtain ⟨G, hG₀, hG⟩ := exists_leftCylinderLift_zero_of_isCocartesianFibration hq f
     (coneCylinderCollapse K ≫ cone) (by
       rw [← Category.assoc, leftCylinderEndpoint_zero_coneCylinderCollapse, w])
   -- Extend its end over a right cone in the fiber.
@@ -299,8 +220,9 @@ private theorem exists_simplicialJoin_lift {Y X : SSet.{u}} {q : Y ⟶ X}
 `q : Y ⟶ X` is `τ`-filtered, and `K` is `τ`-small. A map `K ⟶ Y` whose image in `X` extends to
 a cone `K▷ ⟶ X` then extends to a cone `K▷ ⟶ Y` over that one.
 
-The printed hypothesis that `τ` is regular is part of `IsKappaFiltered`, and the proof
-only uses the fiber over the cone point. -/
+The printed hypothesis that `τ` is regular is omitted. Whenever `X` has a vertex, the fiber
+hypothesis implies it, since regularity is part of `IsKappaFiltered`. The proof only uses the
+fiber over the cone point. -/
 theorem hasLiftingProperty_simplicialRightCone_of_isKappaFiltered_fibers {Y X : SSet.{u}}
     {q : Y ⟶ X} (hq : IsCocartesianFibration q) {τ : Cardinal.{v}}
     (hfib : ∀ x : X _⦋0⦌,
