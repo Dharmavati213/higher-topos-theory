@@ -967,7 +967,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 5.5.8.3,Example,5.5.8,524,506,planned,,
 5.5.8.4,Lemma,5.5.8,524,506,planned,,
 5.5.8.5,Remark,5.5.8,524,506,planned,,
-5.5.8.6,Proposition,5.5.8,525,507,planned,,
+5.5.8.6,Proposition,5.5.8,525,507,proved,HigherToposTheory.isColimitDiagram_postcomp_of_preservesSiftedColimitsSeparately,"Arbitrary small K with a vertex and cofinal literal diagonal in the common simplicial universe. Assumes existence of K-colimits in C, D and E and separate preservation by the actual map C x D to E. Uses the absolute product-of-cones comparison and cofinal restriction to prove that the image of the given cone is colimiting."
 5.5.8.7,Proposition,5.5.8,525,507,planned,,
 5.5.8.8,Definition,5.5.8,525,507,planned,,
 5.5.8.9,Remark,5.5.8,525,507,planned,,
