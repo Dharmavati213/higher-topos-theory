@@ -28,6 +28,16 @@ private def sourceCone : P ⟶ fatOvercategory (face P 0 ≫ walking) :=
   (fatOvercategoryHomEquiv _ P).symm ⟨SSet.const (stdSimplex.obj₀Equiv.symm 0), by
     rw [SSet.comp_const, face, lift_snd]⟩
 
+-- The public interval and its edge criterion use the same relative slice.
+example {K M : SSet.{u}} {q : M ⟶ (Δ[1] : SSet.{u})} (hq : IsCocartesianFibration q)
+    (p : K ⊗ Δ[1] ⟶ M) (hp : p ≫ q = snd K Δ[1]) :
+    let r := intervalCorrespondence p hp
+    IsIso r.source ∧ IsIso r.target ∧
+      ∀ a : Δ[1] ⟶ r.total, IsCocartesianEdge r.projection a ↔
+        IsCocartesianEdge q (a ≫ ParametrizedFatOvercategory.projection q p) := by
+  dsimp [intervalCorrespondence]
+  exact ⟨inferInstance, inferInstance, (isCocartesianFibration_projection hq p hp).2⟩
+
 -- Use both literal restrictions and the diagonal cylinder on the walking arrow.
 example :
     ∃ (s : fatOvercategory (face P 0 ≫ walking) ⟶ fatOvercategory walking)

@@ -838,6 +838,7 @@ structure AssociatedTransport {K M : SSet.{u}} {q : M ⟶ (Δ[1] : SSet.{u})}
     IsCocartesianEdge (projection q p) (lift (SSet.const x) (𝟙 (Δ[1] : SSet.{u})) ≫ cylinder)
 
 /-- The actual interval correspondence, with its strict endpoint isomorphisms. -/
+@[expose]
 def intervalCorrespondence {K M : SSet.{u}} {q : M ⟶ (Δ[1] : SSet.{u})}
     (p : K ⊗ Δ[1] ⟶ M) (hp : p ≫ q = snd K Δ[1]) :
     IntervalCorrespondence (fatOvercategory (endpointDiagram p hp 0))
