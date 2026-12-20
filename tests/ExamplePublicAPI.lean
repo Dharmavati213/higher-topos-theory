@@ -14,6 +14,12 @@ example : List Lean.Name := [
   ``trivialKanFibrations_strongRetractionToEffectiveIdempotent,
   ``trivialKanFibrations_strongRetractionRestrictions]
 
+
+-- IdempotentCompletionInitial
+example : List Lean.Name := [
+  ``isWeaklyContractible_of_fullyFaithful_of_edge_to_initial,
+  ``isWeaklyContractible_of_fullyFaithful_of_retractDense]
+
 -- SourceWeakSaturation
 example : List Lean.Name := [
   ``IsSourceWeaklySaturated.of_isIso,

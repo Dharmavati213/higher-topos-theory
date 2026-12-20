@@ -797,3 +797,4 @@ public import HigherToposTheory.Chapter5.PresheafSequentialColimits
 public import HigherToposTheory.Chapter4.FiberwiseLeftKanExtension
 public import HigherToposTheory.Chapter5.LocalizationUnitCriterion
 public import HigherToposTheory.Chapter4.EffectiveIdempotentRestriction
+public import HigherToposTheory.Chapter5.IdempotentCompletionInitial
