@@ -886,7 +886,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 5.5.3.13,Proposition,5.5.3,488,470,planned,,
 5.5.3.14,Corollary,5.5.3,488,470,planned,,
 5.5.3.15,Lemma,5.5.3,488,470,proved,HigherToposTheory.CartesianSectionMappingSpaces.hasSimplicialHomotopyInverse_rightMappingSpaceMap_terminalEvaluation | HigherToposTheory.CartesianSectionMappingSpaces.trivialKanFibrations_rightMappingSpaceMap_terminalEvaluation,Terminal evaluation on actual right mapping spaces of sections is a trivial Kan fibration and a simplicial homotopy equivalence for a Cartesian target section.
-5.5.3.16,Lemma,5.5.3,489,471,planned,,
+5.5.3.16,Lemma,5.5.3,489,471,proved,HigherToposTheory.isReflectiveSubcategory_cartesianSections | HigherToposTheory.exists_cartesianSectionLocalization,The full subcategory of Cartesian sections is reflective and the original localization comparison is the identity at the terminal vertex.
 5.5.3.17,Proposition,5.5.3,489,471,planned,,
 5.5.3.18,Theorem,5.5.3,490,472,planned,,
 5.5.4.1,Definition,5.5.4,491,473,planned,,
