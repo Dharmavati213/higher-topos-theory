@@ -1,6 +1,8 @@
 module
 
 public import HigherToposTheory.Chapter5.CartesianParametrizedOvercategories
+public import HigherToposTheory.Chapter5.QuasicategoryAdjunction
+import HigherToposTheory.Chapter2.CartesianFiberSequences
 public import HigherToposTheory.Chapter2.ArrowBifibrations
 public import HigherToposTheory.Chapter4.FatOvercategory
 import all HigherToposTheory.Chapter5.CartesianParametrizedOvercategories
@@ -672,6 +674,30 @@ private theorem sectionEvaluation_final_rlp {M : SSet.{u}} {q : M ⟶ I}
     exact trivialKanFibrations_flatMapOverPrecomp_natural _ (markedAnodyne_markedFinalVertex 1) hq
   · intro A B j _
     infer_instance
+
+/-- A Cartesian interval correspondence with strict initial fiber has an associated
+right functor on its specified target. Final evaluation of Cartesian sections
+provides the associated cylinder over that target. -/
+theorem exists_associatedRight_of_cartesian {C D : SSet.{u}} (M : IntervalCorrespondence C D)
+    [IsIso M.source] (hq : IsCartesianFibration M.projection) :
+    ∃ G : D ⟶ C, M.IsAssociatedRight G := by
+  have he : trivialKanFibrations (sectionEvaluation hq 1) := by
+    rw [trivialKanFibrations_eq_rlp_monomorphisms]
+    exact sectionEvaluation_final_rlp hq
+  obtain ⟨s, hs⟩ := exists_section_of_trivialKanFibrations he
+  let t := M.target ≫ s
+  let G := t ≫ sectionEvaluation hq 0 ≫ inv M.source
+  refine ⟨G, ⟨⟨sectionFamily hq t, sectionFamily_over hq t, ?_, ?_⟩, ?_⟩⟩
+  · change intervalFace D 0 ≫ sectionFamily hq t = G ≫ M.sourceInclusion
+    rw [← sectionEvaluation_fst]
+    dsimp only [G]
+    simp only [Category.assoc, IsIso.inv_hom_id_assoc]
+  · change intervalFace D 1 ≫ sectionFamily hq t = M.targetInclusion
+    rw [← sectionEvaluation_fst]
+    dsimp only [t]
+    simpa only [Category.assoc, Category.id_comp, IntervalCorrespondence.targetInclusion] using
+      congrArg (fun f ↦ M.target ≫ f ≫ pullback.fst _ _) hs
+  · exact sectionFamily_cartesian hq t
 
 /-! ### Relative fat cones constructed from parametrized absolute fat cones -/
 
