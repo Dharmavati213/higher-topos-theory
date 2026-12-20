@@ -532,6 +532,7 @@ public import HigherToposTheory.Chapter4.PointwiseKanExtensionSection
 public import HigherToposTheory.Chapter4.PointwiseKanExtensionCocartesian
 public import HigherToposTheory.Chapter4.PointwiseKanExtensionBoundarySections
 public import HigherToposTheory.Chapter4.ParametrizedFatUndercategorySections
+public import HigherToposTheory.Chapter4.ProductSections
 public import HigherToposTheory.Chapter4.RelativeJoyalLiftTransfer
 public import HigherToposTheory.Chapter4.StrongRetractionRightKan
 public import HigherToposTheory.Chapter2.RightMappingSpaceFibrations
