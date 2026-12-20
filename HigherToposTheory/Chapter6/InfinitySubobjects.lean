@@ -12,6 +12,7 @@ import all HigherToposTheory.Chapter6.CechMonomorphism
 import HigherToposTheory.Chapter2.LeftFibrationEquivalences
 import HigherToposTheory.Chapter2.HFinalInvariance
 import HigherToposTheory.Chapter4.InfinityColimitComparison
+import HigherToposTheory.Chapter6.CechNerveExistence
 
 /-!
 # Subobject posets and effective epimorphisms
@@ -50,11 +51,9 @@ map `f^*` on subobjects, Proposition 6.2.3.10 and Corollary 6.2.3.12.
 
 **Hypotheses in place of "semitopos".** The statements assume that `C` is a quasicategory with
 universal `N(Δ)ᵒᵖ`-indexed colimits (`HasUniversalColimitsOfShape`, which includes pullbacks) and
-all `N(Δ)ᵒᵖ`-indexed colimits. The backward direction of 6.2.3.10 also assumes that `f` has a
-Čech nerve, as in `isEffectiveEpimorphism_iff_forall`. Čech nerves are built from iterated
-fiber products, so this hypothesis is to be discharged from the pullbacks that `hU.1` already
-supplies (debt #3087 item 9); that construction is not formalized yet. Effectiveness of groupoids
-is not used.
+all `N(Δ)ᵒᵖ`-indexed colimits; every semitopos satisfies both. No Čech nerve is assumed: the
+backward direction of 6.2.3.10 builds one for `f` from the pullbacks that `hU.1` supplies
+(`exists_isCechNerveOf_of_hasPullbacks`, hub #3148). Effectiveness of groupoids is not used.
 
 **Route.** The backward direction of 6.2.3.10 follows the printed proof: the realized Čech
 groupoid `p₀ : V → d` is a monomorphism through which `f` factors (HTT Proposition 6.2.3.4,
@@ -923,10 +922,11 @@ private theorem coneEdge_comp_cone {C : SSet.{u}} {W : AugmentedSimplicialObject
     Category.assoc (simplicialJoinStdIso 0 0).inv,
     CechTruncation.joinEdge_degreeVertex_zero_augmentation, augmentationEdgeMap_comp, hW.2]
 
-/-- **HTT Proposition 6.2.3.10, `⇐`.** Let `C` have pullbacks, universal `N(Δ)ᵒᵖ`-indexed colimits
-and all `N(Δ)ᵒᵖ`-indexed colimits, and let `f : c → d` have a Čech nerve. If
+/-- **HTT Proposition 6.2.3.10, `⇐`.** Let `C` have universal `N(Δ)ᵒᵖ`-indexed colimits (hence
+pullbacks) and all `N(Δ)ᵒᵖ`-indexed colimits, and let `f : c → d` be a morphism. If
 `f^* : Sub(d) → Sub(c)` is injective, then `f` is an effective epimorphism.
 
+The morphism `f` has a Čech nerve, built from pullbacks (`exists_isCechNerveOf_of_hasPullbacks`).
 Let `V` be a colimit of the Čech groupoid of `f`. The induced map `p₀ : V → d` is a monomorphism
 through which `f` factors (HTT Proposition 6.2.3.4), so `f^* [V] = ⊤ = f^* [d]`. Injectivity gives
 `[V] = [d]`, so `p₀` has a section and is an equivalence; hence the Čech nerve is a colimit
@@ -935,9 +935,8 @@ theorem isEffectiveEpimorphism_of_injective_pullback {C : SSet.{u}} [C.Quasicate
     (hU : HasUniversalColimitsOfShape (simplexCategoryNerve.{u}).op C)
     (hColim : ∀ d : (simplexCategoryNerve.{u}).op ⟶ C, ∃ c, IsInfinityColimit d c)
     {c d : C _⦋0⦌} {f : SSet.Edge c d}
-    (hW : ∃ W : AugmentedSimplicialObjectIn C, IsCechNerveOf W f)
     (h : Function.Injective (InfinitySubobject.pullback hU.1 f)) : IsEffectiveEpimorphism f := by
-  obtain ⟨W, hW⟩ := hW
+  obtain ⟨W, hW⟩ := exists_isCechNerveOf_of_hasPullbacks hU.1 f
   let N := augmentedSimplicialObjectConeEquiv C W
   let L := simplicialJoinInl (simplexCategoryNerve.{u}).op (Δ[0] : SSet.{u}) ≫ N
   obtain ⟨v, hv⟩ := hColim L
@@ -1073,47 +1072,41 @@ theorem InfinitySubobject.injective_pullback {C : SSet.{u}} [C.Quasicategory]
   le_antisymm ((pullback_le_pullback_iff hU hColim hf).1 h.le)
     ((pullback_le_pullback_iff hU hColim hf).1 h.ge)
 
-/-- **HTT Proposition 6.2.3.10.** Let `C` have pullbacks, universal `N(Δ)ᵒᵖ`-indexed colimits
-and all `N(Δ)ᵒᵖ`-indexed colimits, and let `f : c → d` have a Čech nerve. Then `f` is an
-effective epimorphism exactly when `f^* : Sub(d) → Sub(c)` is injective. -/
+/-- **HTT Proposition 6.2.3.10.** Let `C` have universal `N(Δ)ᵒᵖ`-indexed colimits (hence
+pullbacks) and all `N(Δ)ᵒᵖ`-indexed colimits. A morphism `f : c → d` is an effective epimorphism
+exactly when `f^* : Sub(d) → Sub(c)` is injective. -/
 theorem isEffectiveEpimorphism_iff_injective_pullback {C : SSet.{u}} [C.Quasicategory]
     (hU : HasUniversalColimitsOfShape (simplexCategoryNerve.{u}).op C)
     (hColim : ∀ d : (simplexCategoryNerve.{u}).op ⟶ C, ∃ c, IsInfinityColimit d c)
-    {c d : C _⦋0⦌} {f : SSet.Edge c d}
-    (hW : ∃ W : AugmentedSimplicialObjectIn C, IsCechNerveOf W f) :
+    {c d : C _⦋0⦌} {f : SSet.Edge c d} :
     IsEffectiveEpimorphism f ↔ Function.Injective (InfinitySubobject.pullback hU.1 f) :=
   ⟨InfinitySubobject.injective_pullback hU hColim,
-    isEffectiveEpimorphism_of_injective_pullback hU hColim hW⟩
+    isEffectiveEpimorphism_of_injective_pullback hU hColim⟩
 
 /-! ### HTT Corollary 6.2.3.12 -/
 
 /-- **HTT Corollary 6.2.3.12 (1).** In the setting of HTT Proposition 6.2.3.10, let `h ≃ g ∘ f`.
-If `f` and `g` are effective epimorphisms and `h` has a Čech nerve, then `h` is an effective
-epimorphism. -/
+Effective epimorphisms are closed under composition: `h` is one whenever `f` and `g` are. -/
 theorem isEffectiveEpimorphism_comp {C : SSet.{u}} [C.Quasicategory]
     (hU : HasUniversalColimitsOfShape (simplexCategoryNerve.{u}).op C)
     (hColim : ∀ d : (simplexCategoryNerve.{u}).op ⟶ C, ∃ c, IsInfinityColimit d c)
     {x y z : C _⦋0⦌} {f : SSet.Edge x y} {g : SSet.Edge y z} {h : SSet.Edge x z}
     (hfgh : homMk f ≫ homMk g = homMk h) (hf : IsEffectiveEpimorphism f)
-    (hg : IsEffectiveEpimorphism g)
-    (hW : ∃ W : AugmentedSimplicialObjectIn C, IsCechNerveOf W h) :
-    IsEffectiveEpimorphism h := by
-  refine isEffectiveEpimorphism_of_injective_pullback hU hColim hW ?_
+    (hg : IsEffectiveEpimorphism g) : IsEffectiveEpimorphism h := by
+  refine isEffectiveEpimorphism_of_injective_pullback hU hColim ?_
   rw [InfinitySubobject.pullback_comp hU.1 hfgh]
   exact (InfinitySubobject.injective_pullback hU hColim hf).comp
     (InfinitySubobject.injective_pullback hU hColim hg)
 
 /-- **HTT Corollary 6.2.3.12 (2).** In the setting of HTT Proposition 6.2.3.10, let `h ≃ g ∘ f`.
-If `h` is an effective epimorphism and `g` has a Čech nerve, then `g` is an effective
-epimorphism. -/
+The second factor `g` of an effective epimorphism `h` is an effective epimorphism. -/
 theorem isEffectiveEpimorphism_of_comp {C : SSet.{u}} [C.Quasicategory]
     (hU : HasUniversalColimitsOfShape (simplexCategoryNerve.{u}).op C)
     (hColim : ∀ d : (simplexCategoryNerve.{u}).op ⟶ C, ∃ c, IsInfinityColimit d c)
     {x y z : C _⦋0⦌} {f : SSet.Edge x y} {g : SSet.Edge y z} {h : SSet.Edge x z}
-    (hfgh : homMk f ≫ homMk g = homMk h) (hh : IsEffectiveEpimorphism h)
-    (hW : ∃ W : AugmentedSimplicialObjectIn C, IsCechNerveOf W g) :
+    (hfgh : homMk f ≫ homMk g = homMk h) (hh : IsEffectiveEpimorphism h) :
     IsEffectiveEpimorphism g := by
-  refine isEffectiveEpimorphism_of_injective_pullback hU hColim hW ?_
+  refine isEffectiveEpimorphism_of_injective_pullback hU hColim ?_
   have := InfinitySubobject.injective_pullback hU hColim hh
   rw [InfinitySubobject.pullback_comp hU.1 hfgh] at this
   exact Function.Injective.of_comp this
