@@ -1,0 +1,131 @@
+module
+
+import HigherToposTheory.Chapter1.ReedyStrictClosure
+import Mathlib.CategoryTheory.Category.Preorder
+import Mathlib.Data.Finset.Insert
+import Mathlib.Data.Fintype.Defs
+
+/-! The thin cospan with a right leg from `x` and a left leg from `z` to `y`. -/
+
+namespace HigherToposTheory.Examples.ReedyStrictClosure
+
+open CategoryTheory
+
+private inductive Cospan
+  | x | y | z
+  deriving DecidableEq
+
+local instance : Fintype Cospan where
+  elems := {.x, .y, .z}
+  complete A := by cases A <;> simp
+
+local instance : PartialOrder Cospan where
+  le A B := A = B ∨ B = .y
+  le_refl A := Or.inl rfl
+  le_trans _ _ _ hAB hBC := by
+    rcases hBC with rfl | hC
+    · exact hAB
+    · exact Or.inr hC
+  le_antisymm _ _ hAB hBA := by
+    rcases hAB with h | hB
+    · exact h
+    · rcases hBA with h | hA
+      · exact h.symm
+      · exact hA.trans hB.symm
+
+private def leftMaps : MorphismProperty Cospan := fun A B _ ↦ A = B ∨ A = .z
+private def rightMaps : MorphismProperty Cospan := fun A B _ ↦ A = B ∨ A = .x
+
+private theorem left_or_right {A B : Cospan} (f : A ⟶ B) : leftMaps f ∨ rightMaps f := by
+  rcases leOfHom f with h | hB
+  · exact Or.inl (Or.inl h)
+  · subst B
+    cases A
+    · exact Or.inr (Or.inr rfl)
+    · exact Or.inl (Or.inl rfl)
+    · exact Or.inl (Or.inr rfl)
+
+private theorem uniqueLift {A B X Y : Cospan} {i : A ⟶ B} {p : X ⟶ Y}
+    (hi : leftMaps i) (hp : rightMaps p) : HasUniqueLiftingProperty i p :=
+  hasUniqueLiftingProperty_iff.mpr fun {f g} _ ↦ by
+    suffices h : B ≤ X from
+      ⟨homOfLE h, ⟨Subsingleton.elim _ _, Subsingleton.elim _ _⟩,
+        fun _ _ ↦ Subsingleton.elim _ _⟩
+    rcases hi with rfl | hA
+    · exact leOfHom f
+    · rcases hp with rfl | hX
+      · exact leOfHom g
+      · subst A X
+        rcases leOfHom f with h | h
+        · cases h
+        · cases h
+
+private theorem eq_of_unique_self_lift {A B : Cospan} (f : A ⟶ B)
+    (h : HasUniqueLiftingProperty f f) : A = B := by
+  have sq : CommSq (𝟙 A) f f (𝟙 B) := ⟨by simp⟩
+  obtain ⟨d, _, _⟩ := hasUniqueLiftingProperty_iff.mp h sq
+  exact le_antisymm (leOfHom f) (leOfHom d)
+
+private theorem factorizationSystem : IsOrthogonalFactorizationSystem leftMaps rightMaps where
+  hasFactorization := ⟨fun f ↦ by
+    rcases left_or_right f with hf | hf
+    · exact ⟨{ Z := _, i := f, p := 𝟙 _, fac := Category.comp_id _, hi := hf, hp := Or.inl rfl }⟩
+    · exact ⟨{ Z := _, i := 𝟙 _, p := f, fac := Category.id_comp _, hi := Or.inl rfl, hp := hf }⟩⟩
+  left_iff i := by
+    refine ⟨fun hi {_ _} _ hp ↦ uniqueLift hi hp, fun h ↦ ?_⟩
+    rcases left_or_right i with hi | hi
+    · exact hi
+    · exact Or.inl (eq_of_unique_self_lift i (h i hi))
+  right_iff p := by
+    refine ⟨fun hp {_ _} _ hi ↦ uniqueLift hi hp, fun h ↦ ?_⟩
+    rcases left_or_right p with hp | hp
+    · exact Or.inl (eq_of_unique_self_lift p (h p hp))
+    · exact hp
+
+private def rank : Cospan → ℕ
+  | .x => 0
+  | .y => 1
+  | .z => 2
+
+private theorem rank_lt_of_step {A B : Cospan} (h : reedyStep leftMaps rightMaps A B) :
+    rank A < rank B := by
+  obtain ⟨hne, ⟨f, hf⟩ | ⟨g, hg⟩⟩ := reedyStep_iff.mp h
+  · have hA := hf.resolve_left hne
+    have hB := (leOfHom f).resolve_left hne
+    subst A B
+    decide
+  · have hB := hg.resolve_left (Ne.symm hne)
+    have hA := (leOfHom g).resolve_left (Ne.symm hne)
+    subst A B
+    decide
+
+private def reedyCospan : ReedyCategory Cospan where
+  left := leftMaps
+  right := rightMaps
+  factorizationSystem := factorizationSystem
+  iso_eqToHom f := ⟨le_antisymm (leOfHom f) (leOfHom (inv f)), Subsingleton.elim _ _⟩
+  wellFounded_step := Subrelation.wf (fun h ↦ rank_lt_of_step h) (measure rank).wf
+
+private theorem step_xy : reedyStep reedyCospan.left reedyCospan.right .x .y :=
+  reedyStep_iff.mpr ⟨by decide, Or.inl ⟨homOfLE (Or.inr rfl), Or.inr rfl⟩⟩
+
+private theorem step_yz : reedyStep reedyCospan.left reedyCospan.right .y .z :=
+  reedyStep_iff.mpr ⟨by decide, Or.inr ⟨homOfLE (Or.inr rfl), Or.inr rfl⟩⟩
+
+private theorem not_step_xz : ¬ reedyStep reedyCospan.left reedyCospan.right .x .z := by
+  intro h
+  obtain ⟨_, ⟨f, _⟩ | ⟨g, _⟩⟩ := reedyStep_iff.mp h
+  · rcases leOfHom f with h | h <;> cases h
+  · rcases leOfHom g with h | h <;> cases h
+
+/-- The original Reedy step of this three-object category fails transitivity. -/
+theorem reedyCospan_step_not_transitive :
+    ¬ IsTrans Cospan (reedyStep reedyCospan.left reedyCospan.right) :=
+  fun h ↦ not_step_xz (h.trans _ _ _ step_xy step_yz)
+
+/-- The closure adds the strict comparison between the two sources of the cospan. -/
+example : reedyStrictClosure reedyCospan.left reedyCospan.right .x .z ∧
+    ¬ reedyStep reedyCospan.left reedyCospan.right .x .z :=
+  ⟨reedyStrictClosure_trans (.single step_xy) (.single step_yz), not_step_xz⟩
+
+end HigherToposTheory.Examples.ReedyStrictClosure
