@@ -4,6 +4,11 @@ public import HigherToposTheory.Chapter6.MonomorphismCriteria
 public import HigherToposTheory.Chapter6.CechTruncation
 public import HigherToposTheory.Chapter6.ColimitTransformations
 import all HigherToposTheory.Chapter6.UniversalColimits
+import all HigherToposTheory.Chapter6.ColimitTransformations
+import HigherToposTheory.Chapter3.SharpRightAnodyne
+import HigherToposTheory.Chapter3.MarkedCartesianFibrations
+import LeanFormalizations.Quasicategories.RightConeAnodyne
+import LeanFormalizations.Quasicategories.SimplicialJoinAssociativity
 
 /-!
 # Descent of equivalences and the monomorphism half of HTT 6.2.3.4
@@ -49,6 +54,16 @@ namespace HigherToposTheory
 
 noncomputable section
 
+/-- With universal `K`-indexed colimits, the source of a Cartesian transformation whose target is
+a colimit diagram is a colimit diagram (HTT Lemma 6.1.3.3). -/
+private theorem isColimitDiagram_source_of_isCartesianTransformation {K C : SSet.{u}}
+    [C.Quasicategory] (hU : HasUniversalColimitsOfShape K C)
+    (hColim : ∀ d : K ⟶ C, ∃ c, IsInfinityColimit d c)
+    {β : simplicialJoin K (Δ[0] : SSet.{u}) ⟶ (ihom (Δ[1] : SSet.{u})).obj C}
+    (hβ : IsCartesianTransformation β) (hd : IsColimitDiagram (β ≫ arrowEndpoint C 1)) :
+    IsColimitDiagram (β ≫ arrowEndpoint C 0) :=
+  (hasUniversalColimitsOfShape_iff_cartesianTransformation hU.1 hColim).1 hU β hβ hd
+
 /-- **Equivalences descend along universal colimits.** Let `C` have universal `K`-indexed
 colimits and let `β : K ⋆ Δ⁰ ⟶ Fun(Δ¹, C)` be a Cartesian transformation whose target
 `β ≫ arrowEndpoint C 1` is a colimit diagram. If the arrows of `β` at the vertices of `K` are
@@ -61,7 +76,7 @@ theorem isEquivalenceEdge_apex_of_isCartesianTransformation {K C : SSet.{u}} [C.
       IsEquivalenceEdge (arrowVertexEquiv C ((simplicialJoinInl K Δ[0] ≫ β).app (op ⦋0⦌) k))) :
     IsEquivalenceEdge
       (arrowVertexEquiv C (SSet.yonedaEquiv (simplicialJoinInr K Δ[0] ≫ β))) := by
-  have h₀ := (hasUniversalColimitsOfShape_iff_cartesianTransformation hU.1 hColim).1 hU β hβ hd
+  have h₀ := isColimitDiagram_source_of_isCartesianTransformation hU hColim hβ hd
   rw [← isIso_homMk_arrowVertexEdge_iff]
   exact isIso_apex_of_isColimitDiagram β h₀ hd fun k ↦
     (isIso_homMk_arrowVertexEdge_iff _).2 (hK k)
@@ -93,6 +108,53 @@ theorem isEquivalenceEdge_apex_of_isCartesianTransformation_degreeVertex_zero {C
       SSet.yonedaEquiv_comp, Equiv.apply_symm_apply]
   have h := isEquivalenceEdge_source_of_isCartesianEdge hc (by rw [hv 0 g.tgt_eq]; exact h₀)
   rwa [hv 1 g.src_eq] at h
+
+/-! ### Extending Cartesian transformations -/
+
+private theorem mono_simplicialJoinInl (X Y : SSet.{u}) : Mono (simplicialJoinInl X Y) := by
+  let E : SSet.{u} := (⊥ : Subcomplex Y)
+  have hE : IsInitial E := Subcomplex.isInitialBot
+  let j : E ⟶ Y := (⊥ : Subcomplex Y).ι
+  have : Mono (simplicialJoinBifunctor.map (𝟙 X ×ₘ j)) := simplicialJoin_map_mono (𝟙 X) j
+  have h : simplicialJoinInl X Y =
+      (simplicialJoinRightUnitIso hE X).hom ≫ simplicialJoinBifunctor.map (𝟙 X ×ₘ j) := by
+    rw [simplicialJoinRightUnitIso_hom, simplicialJoinInl_naturality, Category.id_comp]
+  rw [h]
+  exact mono_comp _ _
+
+/-- **Extending a Cartesian transformation from a subdiagram.** Let `C` admit pullbacks, let
+`f : A ⟶ B` be a monomorphism and `d : B ⋆ Δ⁰ ⟶ C` a diagram. A Cartesian transformation `α` over
+the restriction of `d` to `A ⋆ Δ⁰` extends to a Cartesian transformation over `d`. The map
+`A ⋆ Δ⁰ ⟶ B ⋆ Δ⁰` is right anodyne, so this is the lifting property of HTT Proposition 3.1.1.6, as
+in `exists_isCartesianTransformation_of_apex` (the case `A = ∅`). -/
+theorem exists_isCartesianTransformation_extend {A B C : SSet.{u}} [C.Quasicategory]
+    (hp : IsCartesianFibration (arrowEndpoint C 1)) (f : A ⟶ B) [Mono f]
+    (d : simplicialJoin B (Δ[0] : SSet.{u}) ⟶ C)
+    {α : simplicialJoin A (Δ[0] : SSet.{u}) ⟶ (ihom (Δ[1] : SSet.{u})).obj C}
+    (hα : IsCartesianTransformation α)
+    (hαd : α ≫ arrowEndpoint C 1 =
+      simplicialJoinBifunctor.map (f ×ₘ 𝟙 (Δ[0] : SSet.{u})) ≫ d) :
+    ∃ β : simplicialJoin B (Δ[0] : SSet.{u}) ⟶ (ihom (Δ[1] : SSet.{u})).obj C,
+      IsCartesianTransformation β ∧ β ≫ arrowEndpoint C 1 = d ∧
+        simplicialJoinBifunctor.map (f ×ₘ 𝟙 (Δ[0] : SSet.{u})) ≫ β = α := by
+  let i := simplicialJoinBifunctor.map (f ×ₘ 𝟙 (Δ[0] : SSet.{u}))
+  have hi : MarkedSSet.markedAnodyne (MarkedSSet.sharp.map i) :=
+    MarkedSSet.markedAnodyne_sharp_map_of_rightAnodyne
+      (LeanFormalizations.Quasicategories.rightAnodyneExtensions_simplicialJoin_map_point f)
+  have : HasLiftingProperty (MarkedSSet.sharp.map i)
+      (MarkedSSet.naturalHom (arrowEndpoint C 1) hp) :=
+    MarkedSSet.rlp_markedAnodyne_naturalHom hp _ hi
+  have hα' := (isCartesianTransformation_iff_cartesianEdges α).1 hα
+  let top : MarkedSSet.sharp.obj (simplicialJoin A (Δ[0] : SSet.{u})) ⟶
+      MarkedSSet.natural (arrowEndpoint C 1) hp :=
+    ⟨α, fun {e} _ ↦ hα' e⟩
+  let sq : CommSq top (MarkedSSet.sharp.map i) (MarkedSSet.naturalHom (arrowEndpoint C 1) hp)
+      (MarkedSSet.sharp.map d) :=
+    ⟨MarkedSSet.hom_ext hαd⟩
+  let β : simplicialJoin B (Δ[0] : SSet.{u}) ⟶ (ihom (Δ[1] : SSet.{u})).obj C := sq.lift.hom
+  refine ⟨β, ?_, congrArg MarkedSSet.Hom.hom sq.fac_right,
+    congrArg MarkedSSet.Hom.hom sq.fac_left⟩
+  exact (isCartesianTransformation_iff_cartesianEdges β).2 fun e ↦ sq.lift.map_mem (e := e) trivial
 
 namespace CechTruncation
 
@@ -143,6 +205,103 @@ private theorem δ_one_comp_joinEdge {L : SSet.{u}} (a : (Δ[0] : SSet.{u}) ⟶ 
     stdSimplex.δ (1 : Fin 2) ≫ (simplicialJoinStdIso 0 0).inv ≫
       simplicialJoinBifunctor.map (a ×ₘ 𝟙 (Δ[0] : SSet.{u})) = a ≫ simplicialJoinInl L Δ[0] := by
   rw [← Category.assoc, δ_one_comp_simplicialJoinStdIso_inv, simplicialJoinInl_naturality]
+
+open ColimitTransformation in
+/-- **Two colimit cones under one diagram.** Let `Ψ : (K ⋆ Δ⁰) ⋆ Δ⁰ ⟶ C` be a diagram whose inner
+cone and outer cone are both colimit diagrams. Then the edge of `Ψ` between the two cone points is
+an equivalence. Both cones are initial objects of the undercategory of the diagram on `K`, and `Ψ`
+is an edge between them. -/
+theorem isEquivalenceEdge_apexEdge_of_isColimitDiagram {K C : SSet.{u}}
+    [C.Quasicategory]
+    {Ψ : simplicialJoin (simplicialJoin K (Δ[0] : SSet.{u})) (Δ[0] : SSet.{u}) ⟶ C}
+    (h₀ : IsColimitDiagram (simplicialJoinInl (simplicialJoin K Δ[0]) Δ[0] ≫ Ψ))
+    (h₁ : IsColimitDiagram
+      (simplicialJoinBifunctor.map (simplicialJoinInl K Δ[0] ×ₘ 𝟙 (Δ[0] : SSet.{u})) ≫ Ψ)) :
+    IsEquivalenceEdge (apexEdge Ψ) := by
+  let a : simplicialJoin (simplicialJoin K (Δ[0] : SSet.{u})) (Δ[0] : SSet.{u}) ≅
+      simplicialJoin K (simplicialJoin (Δ[0] : SSet.{u}) (Δ[0] : SSet.{u})) :=
+    LeanFormalizations.Quasicategories.simplicialJoinAssociator K (Δ[0] : SSet.{u}) Δ[0]
+  have a₁ : simplicialJoinInl (simplicialJoin K Δ[0]) Δ[0] ≫ a.hom =
+      simplicialJoinBifunctor.map (𝟙 K ×ₘ simplicialJoinInl (Δ[0] : SSet.{u}) Δ[0]) :=
+    LeanFormalizations.Quasicategories.simplicialJoinInl_comp_associator K Δ[0] Δ[0]
+  have a₂ : simplicialJoinBifunctor.map (simplicialJoinInl K Δ[0] ×ₘ 𝟙 (Δ[0] : SSet.{u})) ≫
+      a.hom = simplicialJoinBifunctor.map (𝟙 K ×ₘ simplicialJoinInr (Δ[0] : SSet.{u}) Δ[0]) :=
+    LeanFormalizations.Quasicategories.simplicialJoinMapInl_comp_associator K Δ[0] Δ[0]
+  have a₃ : simplicialJoinBifunctor.map (simplicialJoinInr K Δ[0] ×ₘ 𝟙 (Δ[0] : SSet.{u})) ≫
+      a.hom = simplicialJoinInr K (simplicialJoin (Δ[0] : SSet.{u}) Δ[0]) :=
+    LeanFormalizations.Quasicategories.simplicialJoinMapInr_comp_associator K Δ[0] Δ[0]
+  let ψ₀ := simplicialJoinInl (simplicialJoin K Δ[0]) Δ[0] ≫ Ψ
+  let ψ₁ := simplicialJoinBifunctor.map (simplicialJoinInl K Δ[0] ×ₘ 𝟙 (Δ[0] : SSet.{u})) ≫ Ψ
+  let d := simplicialJoinInl K Δ[0] ≫ ψ₀
+  have hd₁ : simplicialJoinInl K Δ[0] ≫ ψ₁ = d := by
+    dsimp only [ψ₁, d, ψ₀]
+    rw [← Category.assoc, simplicialJoinInl_naturality, Category.assoc]
+  let Θ : simplicialJoin K (Δ[1] : SSet.{u}) ⟶ C :=
+    simplicialJoinBifunctor.map (𝟙 K ×ₘ (simplicialJoinStdIso 0 0).inv) ≫ a.inv ≫ Ψ
+  have hinl : simplicialJoinInl K (simplicialJoin (Δ[0] : SSet.{u}) Δ[0]) ≫ a.inv =
+      simplicialJoinInl K Δ[0] ≫ simplicialJoinInl (simplicialJoin K Δ[0]) Δ[0] := by
+    rw [Iso.comp_inv_eq, Category.assoc, a₁, simplicialJoinInl_naturality, Category.id_comp]
+  have hΘl : simplicialJoinInl K Δ[1] ≫ Θ = d := by
+    dsimp only [Θ, d, ψ₀]
+    rw [← Category.assoc, simplicialJoinInl_naturality, Category.id_comp, ← Category.assoc, hinl,
+      Category.assoc]
+  have hδ₁ : stdSimplex.δ (1 : Fin 2) ≫ (simplicialJoinStdIso.{u} 0 0).inv =
+      simplicialJoinInl (Δ[0] : SSet.{u}) Δ[0] := by
+    apply (cancel_mono (simplicialJoinStdIso.{u} 0 0).hom).1
+    rw [Category.assoc, Iso.inv_hom_id, Category.comp_id, simplicialJoinStdIso_inl,
+      CosimplicialObject.δ]
+    congr 1; ext i : 3; fin_cases i; rfl
+  have hδ₀ : stdSimplex.δ (0 : Fin 2) ≫ (simplicialJoinStdIso.{u} 0 0).inv =
+      simplicialJoinInr (Δ[0] : SSet.{u}) Δ[0] := by
+    apply (cancel_mono (simplicialJoinStdIso.{u} 0 0).hom).1
+    rw [Category.assoc, Iso.inv_hom_id, Category.comp_id, simplicialJoinStdIso_inr,
+      CosimplicialObject.δ]
+    congr 1; ext i : 3; fin_cases i; rfl
+  have hΘ₀ : simplicialJoinBifunctor.map (𝟙 K ×ₘ stdSimplex.δ (1 : Fin 2)) ≫ Θ = ψ₀ := by
+    dsimp only [Θ, ψ₀]
+    rw [← Category.assoc, ← Functor.map_comp, prod_comp, Category.id_comp, hδ₁, ← a₁,
+      Category.assoc, Iso.hom_inv_id_assoc]
+  have hΘ₁ : simplicialJoinBifunctor.map (𝟙 K ×ₘ stdSimplex.δ (0 : Fin 2)) ≫ Θ = ψ₁ := by
+    dsimp only [Θ, ψ₁]
+    rw [← Category.assoc, ← Functor.map_comp, prod_comp, Category.id_comp, hδ₀, ← a₂,
+      Category.assoc, Iso.hom_inv_id_assoc]
+  have hΘr : simplicialJoinInr K Δ[1] ≫ Θ = apexEdge Ψ := by
+    dsimp only [Θ, apexEdge]
+    rw [← Category.assoc, simplicialJoinInr_naturality, Category.assoc, ← a₃, Category.assoc,
+      Iso.hom_inv_id_assoc]
+  have : (simplicialUndercategory d).Quasicategory := quasicategory_simplicialUndercategory d
+  let θ := (simplicialUndercategoryHomEquiv d Δ[1]).symm ⟨Θ, hΘl⟩
+  let c₀ := (simplicialUndercategoryVertexEquiv d).symm ⟨ψ₀, rfl⟩
+  let c₁ := (simplicialUndercategoryVertexEquiv d).symm ⟨ψ₁, hd₁⟩
+  have hend (i : Fin 2) (f : simplicialJoin K (Δ[0] : SSet.{u}) ⟶ C)
+      (hf : simplicialJoinInl K Δ[0] ≫ f = d)
+      (hi : simplicialJoinBifunctor.map (𝟙 K ×ₘ stdSimplex.δ i) ≫ Θ = f) :
+      (simplicialUndercategory d).δ i (SSet.yonedaEquiv θ) =
+        (simplicialUndercategoryVertexEquiv d).symm ⟨f, hf⟩ := by
+    rw [← SSet.stdSimplex.yonedaEquiv_δ_comp, simplicialUndercategoryVertexEquiv_symm_apply]
+    congr 1
+    apply (simplicialUndercategoryHomEquiv d Δ[0]).injective
+    rw [Equiv.apply_symm_apply]
+    apply Subtype.ext
+    rw [simplicialUndercategoryHomEquiv_naturality, Equiv.apply_symm_apply]
+    exact hi
+  let E : (simplicialUndercategory d).Edge c₀ c₁ :=
+    SSet.Edge.mk (SSet.yonedaEquiv θ) (hend 1 ψ₀ rfl hΘ₀) (hend 0 ψ₁ hd₁ hΘ₁)
+  obtain ⟨hI₀⟩ := (IsInfinityColimit.isHInitial
+    (isInfinityColimit_of_isColimitDiagram (f := ψ₀) rfl h₀)).isInitial_homotopyCategory
+  obtain ⟨hI₁⟩ := (IsInfinityColimit.isHInitial
+    (isInfinityColimit_of_isColimitDiagram hd₁ h₁)).isInitial_homotopyCategory
+  have hE : IsIso (SSet.HomotopyCategory.homMk E) := by
+    rw [hI₀.hom_ext (SSet.HomotopyCategory.homMk E) (hI₀.uniqueUpToIso hI₁).hom]
+    infer_instance
+  let ρ := simplicialUndercategoryProjection d
+  have hρ : IsIso (SSet.HomotopyCategory.homMk (E.map ρ)) :=
+    Functor.map_isIso (SSet.hoFunctor.map ρ).toFunctor (SSet.HomotopyCategory.homMk E)
+  unfold IsEquivalenceEdge
+  refine isIso_homMk_of_edge_eq _ _ ?_ hρ
+  change ρ.app _ (SSet.yonedaEquiv θ) = _
+  rw [← SSet.yonedaEquiv_comp, simplicialUndercategoryProjection_homEquiv, Equiv.apply_symm_apply,
+    hΘr, SSet.Edge.mk'_edge]
 
 /-- **HTT Proposition 6.2.3.4, first part, reduced to `U₀`.** Let `C` have universal
 `N(Δ)ᵒᵖ`-indexed colimits and all `N(Δ)ᵒᵖ`-indexed colimits. Let `Φ : (N(Δ)ᵒᵖ ⋆ Δ⁰) ⋆ Δ⁰ ⟶ C`
@@ -220,6 +379,78 @@ theorem isMonomorphism_apexEdge_of_exists [C.Quasicategory]
   · rw [htgt, SSet.Edge.mk'_edge, Equiv.symm_apply_apply]
   · rw [hsrc]
     exact hq
+
+/-- **HTT Proposition 6.2.3.4, first part, from a colimit over `U₀`.** In the setting of
+`isMonomorphism_apexEdge_of_exists`, let `T` be a Cartesian transformation over the outer cone
+`U• → X` of `Φ` whose arrow at the cone point is `p : U₀ → X`, and whose source is a colimit
+diagram. Then `p₀ : V → X` is a monomorphism.
+
+For a Čech nerve, `T` is the comparison of the shifted nerve `U•₊₁ → U₀` with `U• → X`. Extend `T`
+to a Cartesian transformation over all of `Φ` (`exists_isCartesianTransformation_extend`). Its
+source has two colimit cones: the inner one by universality and the outer one by hypothesis. So the
+edge between their cone points, which is the base change `V ×_X U₀ → U₀` of `p₀` along `p`, is an
+equivalence (`isEquivalenceEdge_apexEdge_of_isColimitDiagram`). Transposing the square gives the
+edge that `isMonomorphism_apexEdge_of_exists` needs. -/
+theorem isMonomorphism_apexEdge_of_isCartesianTransformation [C.Quasicategory]
+    (hU : HasUniversalColimitsOfShape (simplexCategoryNerve.{u}).op C)
+    (hColim : ∀ d : (simplexCategoryNerve.{u}).op ⟶ C, ∃ c, IsInfinityColimit d c)
+    {Φ : simplicialJoin (simplicialJoin (simplexCategoryNerve.{u}).op (Δ[0] : SSet.{u}))
+      (Δ[0] : SSet.{u}) ⟶ C}
+    (hΦ : IsColimitDiagram (simplicialJoinInl (simplicialJoin _ Δ[0]) Δ[0] ≫ Φ))
+    {T : simplicialJoin (simplexCategoryNerve.{u}).op (Δ[0] : SSet.{u}) ⟶
+      (ihom (Δ[1] : SSet.{u})).obj C}
+    (hT : IsCartesianTransformation T)
+    (hTt : T ≫ arrowEndpoint C 1 = simplicialJoinBifunctor.map
+      (simplicialJoinInl (simplexCategoryNerve.{u}).op Δ[0] ×ₘ 𝟙 (Δ[0] : SSet.{u})) ≫ Φ)
+    (hTs : IsColimitDiagram (T ≫ arrowEndpoint C 0))
+    (hTapex : arrowVertexEquiv C (SSet.yonedaEquiv
+      (simplicialJoinInr (simplexCategoryNerve.{u}).op Δ[0] ≫ T)) = baseEdge Φ (degreeVertex 0)) :
+    IsMonomorphism (SSet.Edge.mk' (SSet.yonedaEquiv (apexEdge Φ))) := by
+  let N := (simplexCategoryNerve.{u}).op
+  let L := simplicialJoin N (Δ[0] : SSet.{u})
+  have : Mono (simplicialJoinInl N (Δ[0] : SSet.{u})) := mono_simplicialJoinInl N Δ[0]
+  obtain ⟨β, hβ, hβt, hβT⟩ :=
+    exists_isCartesianTransformation_extend hU.1 (simplicialJoinInl N Δ[0]) Φ hT hTt
+  let F : (Δ[1] : SSet.{u}) ⟶ (ihom (Δ[1] : SSet.{u})).obj C :=
+    (simplicialJoinStdIso 0 0).inv ≫
+      simplicialJoinBifunctor.map (simplicialJoinInr N Δ[0] ×ₘ 𝟙 (Δ[0] : SSet.{u})) ≫ β
+  have hF : IsCartesianEdge (arrowEndpoint C 1) F := by
+    have := (isCartesianTransformation_iff_cartesianEdges β).1 hβ
+      ((simplicialJoinStdIso 0 0).inv ≫
+        simplicialJoinBifunctor.map (simplicialJoinInr N Δ[0] ×ₘ 𝟙 (Δ[0] : SSet.{u})))
+    simpa only [Category.assoc] using this
+  -- The source of `β` has two colimit cones.
+  let Ψ := β ≫ arrowEndpoint C 0
+  have hβin : IsCartesianTransformation (simplicialJoinInl L Δ[0] ≫ β) := fun e ↦ by
+    simpa only [Category.assoc] using hβ (e ≫ simplicialJoinInl L Δ[0])
+  have h₀ : IsColimitDiagram (simplicialJoinInl L Δ[0] ≫ Ψ) := by
+    have hd : IsColimitDiagram ((simplicialJoinInl L Δ[0] ≫ β) ≫ arrowEndpoint C 1) := by
+      rw [Category.assoc, hβt]; exact hΦ
+    have h := isColimitDiagram_source_of_isCartesianTransformation hU hColim hβin hd
+    rw [Category.assoc] at h
+    exact h
+  have h₁ : IsColimitDiagram
+      (simplicialJoinBifunctor.map (simplicialJoinInl N Δ[0] ×ₘ 𝟙 (Δ[0] : SSet.{u})) ≫ Ψ) := by
+    dsimp only [Ψ]
+    rw [← Category.assoc, hβT]
+    exact hTs
+  have hFs : IsEquivalenceEdge (F ≫ arrowEndpoint C 0) := by
+    have h := isEquivalenceEdge_apexEdge_of_isColimitDiagram h₀ h₁
+    simpa only [apexEdge, Ψ, F, Category.assoc] using h
+  refine isMonomorphism_apexEdge_of_exists hU hColim hΦ
+    ⟨arrowTranspose F, (isCartesianEdge_arrowTranspose_iff F).2 hF, ?_, ?_, ?_⟩
+  · rw [arrowTranspose_comp_arrowEndpoint_one, ← hTapex]
+    congr 2
+    dsimp only [F]
+    rw [← hβT]
+    simp only [← Category.assoc]
+    rw [δ_zero_comp_simplicialJoinStdIso_inv, simplicialJoinInr_naturality,
+      simplicialJoinInr_naturality, Category.id_comp]
+  · rw [arrowVertexEquiv_δ_zero_arrowTranspose]
+    dsimp only [F, apexEdge]
+    rw [Category.assoc, Category.assoc, hβt]
+  · rw [arrowVertexEquiv_δ_one_arrowTranspose]
+    exact hFs
 
 end CechTruncation
 

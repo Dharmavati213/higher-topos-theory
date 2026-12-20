@@ -4,6 +4,7 @@ public import HigherToposTheory.Chapter6.ArrowPullbacks
 public import HigherToposTheory.Chapter6.PullbackStableArrowClasses
 public import HigherToposTheory.Chapter5.TruncatedMorphisms
 public import HigherToposTheory.Chapter5.FactorizationSystems
+public import HigherToposTheory.Chapter6.UniversalColimits
 import all HigherToposTheory.Chapter6.ArrowPullbacks
 import all HigherToposTheory.Chapter6.UniversalColimits
 import all HigherToposTheory.Chapter5.FullFactorizationSystem
@@ -503,6 +504,58 @@ theorem isEquivalenceEdge_source_of_isCartesianEdge {C : SSet.{u}} [C.Quasicateg
     exact h)
   rw [isTruncatedMorphism_neg_two_iff_isIso, isIso_homMk_arrowVertexEdge_iff, hv] at h2
   exact h2
+
+/-! ### Transposed squares -/
+
+private theorem const_one_eq_δ_zero :
+    (SSet.const (stdSimplex.obj₀Equiv.symm 1) : (Δ[1] : SSet.{u}) ⟶ Δ[1]) =
+      stdSimplex.isTerminalObj₀.from Δ[1] ≫ stdSimplex.δ 0 := by
+  apply SSet.yonedaEquiv.injective
+  apply stdSimplex.ext
+  intro i
+  fin_cases i <;> (with_unfolding_all rfl)
+
+private theorem const_zero_eq_δ_one :
+    (SSet.const (stdSimplex.obj₀Equiv.symm 0) : (Δ[1] : SSet.{u}) ⟶ Δ[1]) =
+      stdSimplex.isTerminalObj₀.from Δ[1] ≫ stdSimplex.δ 1 := by
+  apply SSet.yonedaEquiv.injective
+  apply stdSimplex.ext
+  intro i
+  fin_cases i <;> (with_unfolding_all rfl)
+
+/-- Transposing a square preserves and reflects the Cartesian edge condition for target
+evaluation (pullback squares are symmetric). -/
+theorem isCartesianEdge_arrowTranspose_iff {C : SSet.{u}} [C.Quasicategory]
+    (F : (Δ[1] : SSet.{u}) ⟶ (ihom (Δ[1] : SSet.{u})).obj C) :
+    IsCartesianEdge (arrowEndpoint C 1) (arrowTranspose F) ↔
+      IsCartesianEdge (arrowEndpoint C 1) F := by
+  rw [isCartesianEdge_arrowTarget_iff_isLimitDiagram, isCartesianEdge_arrowTarget_iff_isLimitDiagram,
+    isLimitDiagram_arrowCoherentSquare_transpose]
+
+open MonomorphismCriteria in
+/-- The target component of a transposed square is the target arrow of the square. -/
+theorem arrowTranspose_comp_arrowEndpoint_one {C : SSet.{u}}
+    (F : (Δ[1] : SSet.{u}) ⟶ (ihom (Δ[1] : SSet.{u})).obj C) :
+    arrowTranspose F ≫ arrowEndpoint C 1 =
+      arrowVertexEquiv C (SSet.yonedaEquiv (stdSimplex.δ 0 ≫ F)) := by
+  rw [curry_arrowEndpoint_eq, arrowTranspose, uncurry_curry, lift_braiding_hom_assoc,
+    arrowVertexEquiv_δ_comp, const_one_eq_δ_zero]
+
+/-- The target arrow of a transposed square is the target component of the square. -/
+theorem arrowVertexEquiv_δ_zero_arrowTranspose {C : SSet.{u}}
+    (F : (Δ[1] : SSet.{u}) ⟶ (ihom (Δ[1] : SSet.{u})).obj C) :
+    arrowVertexEquiv C (SSet.yonedaEquiv (stdSimplex.δ 0 ≫ arrowTranspose F)) =
+      F ≫ arrowEndpoint C 1 := by
+  rw [arrowVertexEquiv_δ_comp, arrowTranspose, uncurry_curry, lift_braiding_hom_assoc,
+    MonomorphismCriteria.curry_arrowEndpoint_eq, const_one_eq_δ_zero]
+
+/-- The source arrow of a transposed square is the source component of the square. -/
+theorem arrowVertexEquiv_δ_one_arrowTranspose {C : SSet.{u}}
+    (F : (Δ[1] : SSet.{u}) ⟶ (ihom (Δ[1] : SSet.{u})).obj C) :
+    arrowVertexEquiv C (SSet.yonedaEquiv (stdSimplex.δ 1 ≫ arrowTranspose F)) =
+      F ≫ arrowEndpoint C 0 := by
+  rw [arrowVertexEquiv_δ_comp, arrowTranspose, uncurry_curry, lift_braiding_hom_assoc,
+    MonomorphismCriteria.curry_arrowEndpoint_eq, const_zero_eq_δ_one]
 
 end
 
