@@ -66,6 +66,14 @@ def yonedaRestriction (A : SSet.{u}) (C : SSet.{u+1}) :
       (ihom ((SSet.uliftFunctor.{u+1,u}).obj A)).obj C :=
   (colimitPreservingFunctors A C).ι ≫ (pre (printedYonedaEmbedding A)).app C
 
+/-- Restriction is the full-subcategory inclusion followed by precomposition
+with the original printed Yoneda map. -/
+theorem yonedaRestriction_eq (A : SSet.{u}) (C : SSet.{u+1}) :
+    yonedaRestriction A C =
+      (colimitPreservingFunctors A C).ι ≫ (pre (printedYonedaEmbedding A)).app C := by
+  unfold yonedaRestriction
+  rfl
+
 
 private theorem colimitDiagram_terminal_iff {K C : SSet.{u+1}}
     (q : simplicialRightCone K ⟶ C) :
