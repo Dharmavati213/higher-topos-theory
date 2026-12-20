@@ -1,7 +1,7 @@
 module
 
 import HigherToposTheory.Chapter4.ClassifiedLeftFibrationLimits
-import HigherToposTheory.Chapter4.LimitSectionNaturality
+import HigherToposTheory.Chapter4.LimitDiagramNaturality
 import HigherToposTheory.Chapter2.HomotopicMorphisms
 import HigherToposTheory.Chapter4.CofinalKanComplex
 import HigherToposTheory.Chapter4.Idempotents
@@ -130,13 +130,13 @@ private abbrev coneShape := simplicialLeftCone interval
 private abbrev constantCones : spaces.{0} ⟶ (ihom coneShape).obj spaces.{0} :=
   curry (snd coneShape spaces)
 
-private theorem constantCones_vertex (x : spaces.{0} _⦋0⦌) :
-    constantCones.app (op ⦋0⦌) x = functionSpaceVertexEquiv coneShape spaces.{0} (SSet.const x) := by
+private theorem constantDiagrams_vertex (B : SSet.{1}) (x : spaces.{0} _⦋0⦌) :
+    (curry (snd B spaces.{0})).app (op ⦋0⦌) x = functionSpaceVertexEquiv B spaces.{0} (SSet.const x) := by
   apply SSet.yonedaEquiv.symm.injective
   rw [← yonedaSimplexMap]
   apply uncurry_injective
   rw [uncurry_natural_left, uncurry_curry, whiskerLeft_snd, SSet.yonedaEquiv_symm_zero, SSet.comp_const]
-  have h := uncurry_functionSpaceDiagramPoint (SSet.const x : coneShape ⟶ spaces.{0}) (Δ[0] : SSet.{1})
+  have h := uncurry_functionSpaceDiagramPoint (SSet.const x : B ⟶ spaces.{0}) (Δ[0] : SSet.{1})
   rw [show (SSet.const (SSet.stdSimplex.obj₀Equiv.symm 0) : (Δ[0] : SSet.{1}) ⟶ Δ[0]) = 𝟙 _ from
     SSet.stdSimplex.isTerminalObj₀.hom_ext _ _, Category.id_comp, SSet.comp_const] at h
   exact h.symm
@@ -148,8 +148,8 @@ private def collapseConeMap : collapseConeSource ⟶ collapseConeTarget := by
   let e := collapseEdge.map constantCones
   have f := SSet.HomotopyCategory.homMk e
   exact ObjectProperty.homMk
-    (eqToHom (congrArg SSet.HomotopyCategory.mk (constantCones_vertex (spaces.ofKan TwoPoints))).symm ≫ f ≫
-      eqToHom (congrArg SSet.HomotopyCategory.mk (constantCones_vertex (spaces.ofKan onePointSpace.{0}))))
+    (eqToHom (congrArg SSet.HomotopyCategory.mk (constantDiagrams_vertex coneShape (spaces.ofKan TwoPoints))).symm ≫ f ≫
+      eqToHom (congrArg SSet.HomotopyCategory.mk (constantDiagrams_vertex coneShape (spaces.ofKan onePointSpace.{0}))))
 
 -- Naturality also applies when the apex varies along the collapse from a
 -- discrete two-point space to the one-point space.
@@ -158,3 +158,38 @@ example : (limitingBaseSectionFunctor interval).map collapseConeMap ≫
       (limitingBaseSectionsSpaceIso interval).hom.app collapseConeSource ≫
         (limitingApexSpaceFunctor interval).map collapseConeMap :=
   (limitingBaseSectionsSpaceIso interval).hom.naturality collapseConeMap
+
+private def collapseDiagramHom :
+    diagramHomotopyObject (SSet.const (spaces.ofKan TwoPoints) : interval ⟶ spaces.{0}) ⟶
+      diagramHomotopyObject (SSet.const (spaces.ofKan onePointSpace) : interval ⟶ spaces.{0}) :=
+  eqToHom (congrArg SSet.HomotopyCategory.mk (constantDiagrams_vertex interval (spaces.ofKan TwoPoints))).symm ≫
+    SSet.HomotopyCategory.homMk (collapseEdge.map (curry (snd interval spaces))) ≫
+      eqToHom (congrArg SSet.HomotopyCategory.mk (constantDiagrams_vertex interval (spaces.ofKan onePointSpace)))
+
+private theorem constantIntervalLimit_base (x : spaces.{0} _⦋0⦌) :
+    (limitingConeBaseDiagramFunctor interval).obj (constantIntervalLimit x) =
+      diagramHomotopyObject (SSet.const x : interval ⟶ spaces.{0}) := by
+  change (SSet.mapHomotopyCategory ((pre (simplicialLeftConeDiagram.app interval)).app spaces)).obj
+    (diagramHomotopyObject (SSet.const x : simplicialLeftCone interval ⟶ spaces)) = _
+  rw [diagramHomotopyObject_restriction, SSet.comp_const]
+  rfl
+
+-- Start with the nonidentity collapse on the base diagrams. The full
+-- restriction functor lifts that morphism between the specified limits.
+example : ∃ k : collapseConeSource ⟶ collapseConeTarget,
+    (limitingConeBaseDiagramFunctor interval).map k =
+      eqToHom (constantIntervalLimit_base (spaces.ofKan TwoPoints)) ≫ collapseDiagramHom ≫
+        eqToHom (constantIntervalLimit_base (spaces.ofKan onePointSpace)).symm :=
+  (limitingConeBaseDiagramFunctor interval).map_surjective _
+
+private instance : FunctorToTypes.Small.{0} interval := fun d ↦
+  Small.mk' (((uliftStdIso.{0, 1} ⦋1⦌).app d).symm.toEquiv.trans Equiv.ulift)
+
+-- The descended functor sends this same diagram morphism to the apex
+-- map of a lift between the chosen limits.
+example :
+    ∃ k : chosenLimitingCone (diagramHomotopyObject (SSet.const (spaces.ofKan TwoPoints) : interval ⟶ spaces.{0})) ⟶
+        chosenLimitingCone (diagramHomotopyObject (SSet.const (spaces.ofKan onePointSpace) : interval ⟶ spaces.{0})),
+      (liftedLimitFunctor interval).map collapseDiagramHom = (limitingApexSpaceFunctor interval).map k := by
+  obtain ⟨k, hk⟩ := exists_chosenConeMap collapseDiagramHom
+  exact ⟨k, liftedLimitFunctor_map_of_lift collapseDiagramHom k hk⟩

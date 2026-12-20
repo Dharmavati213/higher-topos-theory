@@ -519,6 +519,9 @@ public import HigherToposTheory.Chapter4.SpacesLimitExistence
 public import HigherToposTheory.Chapter2.LeftFibrationTransportSquare
 public import HigherToposTheory.Chapter4.DiagramSectionTransport
 public import HigherToposTheory.Chapter4.LimitSectionNaturality
+public import HigherToposTheory.Chapter4.FatJoinProduct
+public import HigherToposTheory.Chapter4.LimitConeMorphisms
+public import HigherToposTheory.Chapter4.LimitDiagramNaturality
 public import HigherToposTheory.Chapter3.LeftFibrationCotensor
 public import HigherToposTheory.Chapter4.PointedSectionSpaces
 public import HigherToposTheory.Chapter4.FilteredGeometricColimits
