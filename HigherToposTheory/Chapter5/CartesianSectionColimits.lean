@@ -48,17 +48,6 @@ private abbrev point := (Δ[0] : SSet.{u})
 private abbrev Sections := sectionSpace q (𝟙 S)
 private abbrev family (f : A ⟶ Sections q) := (overSectionHomEquiv (Over.mk q) A).symm f
 
-private theorem overSectionHomEquiv_symm_precomp (Y : Over S) (i : A ⟶ B)
-    (f : B ⟶ sectionSpace Y.hom (𝟙 S)) :
-    (overSectionHomEquiv Y A).symm (i ≫ f) =
-      constantShapeMap S i ≫ (overSectionHomEquiv Y B).symm f := by
-  apply Over.OverMorphism.ext
-  have swap : (β_ A S).hom ≫ (S ◁ i) = (i ▷ S) ≫ (β_ B S).hom := by
-    apply CartesianMonoidalCategory.hom_ext <;> simp
-  change (β_ A S).hom ≫ (sectionSpaceHomEquiv Y.hom (𝟙 S) A (i ≫ f)).val =
-    (i ▷ S) ≫ (β_ B S).hom ≫ (sectionSpaceHomEquiv Y.hom (𝟙 S) B f).val
-  rw [sectionSpaceHomEquiv_comp_parameter, ← Category.assoc, swap, Category.assoc]
-
 private abbrev atVertex (A : SSet.{u}) (s : point.{u} ⟶ S) : A ⟶ A ⊗ S :=
   lift (𝟙 A) (stdSimplex.isTerminalObj₀.from A ≫ s)
 
