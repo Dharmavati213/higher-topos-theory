@@ -7,7 +7,10 @@ open HigherToposTheory
 example : List Lean.Name :=
   [``exists_nativeLimitSpaceSectionsIso, ``nonempty_nativeLimitSpaceSectionsIso,
     ``exists_nativeLimitSpaceSectionsIso_of_larger_universe, ``nativeSpaceLimitFunctorIso, ``nativeClassifiedSectionsLimitIso,
-    ``uliftClassifiedSectionIso_postcompose]
+    ``uliftClassifiedSectionIso_postcompose, ``ClassifiedSectionComparison,
+    ``classifiedSectionComparisonOfPullback, ``classifiedSectionComparisonOfCovariantMap,
+    ``ClassifiedSectionMapCompatible.of_edgeLift,
+    ``nativeLimitSectionComparison_naturality, ``classifiedSectionsChosenLimitIso_naturality]
 
 open CategoryTheory
 

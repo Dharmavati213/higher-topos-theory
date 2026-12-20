@@ -1,6 +1,9 @@
 module
 
 public import HigherToposTheory.Chapter4.LimitDiagramNaturality
+import HigherToposTheory.Chapter2.LeftFibrationTransport
+import all HigherToposTheory.Chapter4.DiagramSectionTransport
+import HigherToposTheory.Chapter4.LeftFibrationSectionEquivalences
 import all HigherToposTheory.Chapter4.PointedMappingFiberComparison
 import all HigherToposTheory.Chapter4.GeometricUniverseLift
 import HigherToposTheory.Chapter4.SpacesLimitExistence
@@ -308,6 +311,200 @@ def nativeClassifiedSectionsLimitIso :
     nativeSpaceLimitFunctor ((SSet.uliftFunctor.{u+1,u}).obj K) ≅ nativeClassifiedSectionFunctor P hp classified :=
   (nativeSpaceLimitFunctor _).isoCopyObj (fun x ↦ diagramSectionKanObject (P x).hom (hp x) (𝟙 K))
     (fun x ↦ Classical.choice (nonempty_nativeSpaceLimitFunctorIso_sections (P x).hom (hp x) x (classified x)))
+
+section OriginalMap
+
+variable {E E' : SSet.{u}} {p : E ⟶ K} {p' : E' ⟶ K}
+
+/-- The strict sections of the lifted original projection, over the identity
+of the lifted original base. -/
+abbrev liftedOriginalSectionKan (p : E ⟶ K) (hp : leftFibrations p) :
+    KanHomotopyCategory.{u+1} :=
+  diagramSectionKanObject ((SSet.uliftFunctor.{u+1,u}).map p)
+    (by
+      apply (leftFibrations_iff_op_rightFibrations _).2
+      exact rightFibrations_ulift ((leftFibrations_iff_op_rightFibrations p).1 hp)) (𝟙 ((SSet.uliftFunctor.{u+1,u}).obj K))
+
+/-- Postcomposition by the lift of the supplied map over the original base. -/
+abbrev liftedOriginalSectionMap (hp : leftFibrations p) (hp' : leftFibrations p')
+    (f : E ⟶ E') (hf : f ≫ p' = p) :
+    liftedOriginalSectionKan p hp ⟶ liftedOriginalSectionKan p' hp' :=
+  classOf (sectionSpacePostcompose ((SSet.uliftFunctor.{u+1,u}).map p) ((SSet.uliftFunctor.{u+1,u}).map p')
+    ((SSet.uliftFunctor.{u+1,u}).map f) (by rw [← Functor.map_comp, hf]) (𝟙 ((SSet.uliftFunctor.{u+1,u}).obj K)))
+
+private theorem liftedOriginalSectionsIso_naturality (hp : leftFibrations p)
+    (hp' : leftFibrations p') (f : E ⟶ E') (hf : f ≫ p' = p) :
+    (kanHomotopyUniverseLift.{u,u+1}).map (classOf (X := diagramSectionKanObject p hp (𝟙 K))
+      (Y := diagramSectionKanObject p' hp' (𝟙 K)) (sectionSpacePostcompose p p' f hf (𝟙 K))) ≫
+      (liftedOriginalSectionsIso p' hp').hom =
+    (liftedOriginalSectionsIso p hp).hom ≫ liftedOriginalSectionMap hp hp' f hf := by
+  let L := (SSet.uliftFunctor.{u+1,u})
+  have h (g : L.obj K ⟶ L.obj K) (hg : L.map (𝟙 K) = g) :
+      L.map (sectionSpacePostcompose p p' f hf (𝟙 K)) ≫
+          ((uliftClassifiedSectionIso.{u,u+1} p' (𝟙 K)).hom ≫
+            eqToHom (congrArg (sectionSpace (L.map p')) hg)) =
+        ((uliftClassifiedSectionIso.{u,u+1} p (𝟙 K)).hom ≫
+            eqToHom (congrArg (sectionSpace (L.map p)) hg)) ≫
+          sectionSpacePostcompose (L.map p) (L.map p') (L.map f)
+            (by rw [← Functor.map_comp, hf]) g := by
+    subst g
+    simpa only [eqToHom_refl, Category.comp_id] using
+      uliftClassifiedSectionIso_postcompose.{u,u+1} p p' f hf (𝟙 K)
+  let A := ambientLift.obj (diagramSectionKanObject p hp (𝟙 K))
+  let A' := ambientLift.obj (diagramSectionKanObject p' hp' (𝟙 K))
+  let B := liftedOriginalSectionKan p hp
+  let B' := liftedOriginalSectionKan p' hp'
+  change classOf (X := A) (Y := A') (L.map (sectionSpacePostcompose p p' f hf (𝟙 K))) ≫
+      classOf (X := A') (Y := B') _ =
+    classOf (X := A) (Y := B) _ ≫ classOf (X := B) (Y := B') _
+  exact (classOf_comp (X := A) (Y := A') (Z := B') _ _).symm.trans
+    ((congrArg (classOf (X := A) (Y := B')) (h _ (L.map_id K))).trans
+      (classOf_comp (X := A) (Y := B) (Z := B') _ _))
+
+/-- The supplied classification at the identity section space. The target is
+the strict fibre of the pointed exponential at the specified diagram. -/
+abbrev ClassifiedSectionComparison (p : E ⟶ K) (hp : leftFibrations p)
+    (x : SpacesDiagramHomotopyCategory ((SSet.uliftFunctor.{u+1,u}).obj K)) :=
+  liftedOriginalSectionKan p hp ≅ (pointedDiagramSectionFunctor ((SSet.uliftFunctor.{u+1,u}).obj K)).obj x
+
+/-- A specified comparison with the pointed pullback over the same lifted base
+gives a comparison with the corresponding strict fibre of the pointed exponential. -/
+def classifiedSectionComparisonOfPullback (hp : leftFibrations p)
+    (b : (SSet.uliftFunctor.{u+1,u}).obj K ⟶ spaces.{u})
+    (e : toKanHomotopyCategory.obj (sectionSpace ((SSet.uliftFunctor.{u+1,u}).map p) (𝟙 ((SSet.uliftFunctor.{u+1,u}).obj K))) ≅
+      toKanHomotopyCategory.obj (sectionSpace (pullback.snd pointedSpacesProjection b) (𝟙 ((SSet.uliftFunctor.{u+1,u}).obj K)))) :
+    ClassifiedSectionComparison p hp (diagramHomotopyObject b) := by
+  let P := pointedSpacesProjection.{u}
+  let A := diagramSectionKanObject P leftFibrations_pointedSpacesProjection b
+  let c := asIso (sectionSpaceBaseChange P b (𝟙 _) b (Category.id_comp b))
+  exact kanClassUnitIso (liftedOriginalSectionKan p hp) ≪≫ e ≪≫
+    (toKanHomotopyCategory.mapIso c).symm ≪≫ (kanClassUnitIso A).symm ≪≫
+    kanClassIso (Iso.refl A.obj)
+
+/-- A supplied covariant equivalence into the pointed pullback gives the
+endpoint comparison by postcomposition with that very map. -/
+def classifiedSectionComparisonOfCovariantMap (hp : leftFibrations p)
+    (b : (SSet.uliftFunctor.{u+1,u}).obj K ⟶ spaces.{u})
+    (c : Over.mk ((SSet.uliftFunctor.{u+1,u}).map p) ⟶ Over.mk (pullback.snd pointedSpacesProjection b))
+    (hc : covariantHEquivalences _ c) :
+    ClassifiedSectionComparison p hp (diagramHomotopyObject b) := by
+  have hq := leftFibrations.of_isPullback (IsPullback.of_hasPullback pointedSpacesProjection b)
+    leftFibrations_pointedSpacesProjection
+  obtain ⟨h₁, h₂, he⟩ := sectionEquivalence_of_covariantHEquivalences c
+    (leftFibrations_liftClassifiedProjection.{u,u+1} hp) hq hc
+    (Over.mk (𝟙 ((SSet.uliftFunctor.{u+1,u}).obj K)))
+  let m := sectionSpacePostcompose _ _ c.left c.w (𝟙 ((SSet.uliftFunctor.{u+1,u}).obj K))
+  have : IsIso (toKanHomotopyCategory.map m) :=
+    (@isIso_toKanHomotopyCategory_map_iff_of_kan _ _ h₁ h₂ m).2 he
+  exact classifiedSectionComparisonOfPullback hp b (asIso (toKanHomotopyCategory.map m))
+
+/-- The native limit-to-section comparison determined by the specified
+endpoint classification. -/
+def nativeLimitSectionComparison (hp : leftFibrations p)
+    {x : SpacesDiagramHomotopyCategory ((SSet.uliftFunctor.{u+1,u}).obj K)}
+    (e : ClassifiedSectionComparison p hp x) :
+    (nativeSpaceLimitFunctor ((SSet.uliftFunctor.{u+1,u}).obj K)).obj x ≅ diagramSectionKanObject p hp (𝟙 K) :=
+  kanHomotopyUniverseLiftFullyFaithful.{u,u+1}.preimageIso
+    (smallPointedSectionsLiftIso x ≪≫ e.symm ≪≫ (liftedOriginalSectionsIso p hp).symm)
+
+/-- Compatibility in the pointed model is the square between the lifted
+original over-map and transport along the supplied diagram arrow. -/
+abbrev ClassifiedSectionMapCompatible (hp : leftFibrations p) (hp' : leftFibrations p')
+    {x y : SpacesDiagramHomotopyCategory ((SSet.uliftFunctor.{u+1,u}).obj K)}
+    (e : ClassifiedSectionComparison p hp x) (e' : ClassifiedSectionComparison p' hp' y)
+    (f : E ⟶ E') (hf : f ≫ p' = p) (a : x ⟶ y) : Prop :=
+  liftedOriginalSectionMap hp hp' f hf ≫ e'.hom =
+    e.hom ≫ (pointedDiagramSectionFunctor ((SSet.uliftFunctor.{u+1,u}).obj K)).map a
+
+/-- A lift of a representing diagram edge in the pointed exponential verifies
+compatibility. Its endpoint maps represent the supplied source comparison and
+the lifted original over-map followed by the supplied target comparison. -/
+theorem ClassifiedSectionMapCompatible.of_edgeLift (hp : leftFibrations p) (hp' : leftFibrations p')
+    {x y : ((ihom ((SSet.uliftFunctor.{u+1,u}).obj K)).obj spaces.{u}) _⦋0⦌}
+    (e : ClassifiedSectionComparison p hp (SSet.HomotopyCategory.mk x))
+    (e' : ClassifiedSectionComparison p' hp' (SSet.HomotopyCategory.mk y))
+    (f : E ⟶ E') (hf : f ≫ p' = p) (a : Edge x y)
+    (s : (liftedOriginalSectionKan p hp).obj ⟶ pullback ((ihom ((SSet.uliftFunctor.{u+1,u}).obj K)).map pointedSpacesProjection.{u}) (yonedaEquiv.symm x))
+    (t : (liftedOriginalSectionKan p hp).obj ⟶ pullback ((ihom ((SSet.uliftFunctor.{u+1,u}).obj K)).map pointedSpacesProjection.{u}) (yonedaEquiv.symm y))
+    (hs : classOf s = e.hom) (ht : classOf t = liftedOriginalSectionMap hp hp' f hf ≫ e'.hom)
+    (H : (liftedOriginalSectionKan p hp).obj ⊗ Δ[1] ⟶ (ihom ((SSet.uliftFunctor.{u+1,u}).obj K)).obj _)
+    (hH : H ≫ ((ihom ((SSet.uliftFunctor.{u+1,u}).obj K)).map pointedSpacesProjection.{u}) = CartesianMonoidalCategory.snd _ _ ≫ yonedaEquiv.symm a.edge)
+    (h₀ : SSet.ι₀ ≫ H = s ≫ pullback.fst _ _)
+    (h₁ : SSet.ι₁ ≫ H = t ≫ pullback.fst _ _) :
+    ClassifiedSectionMapCompatible hp hp' e e' f hf (SSet.HomotopyCategory.homMk a) := by
+  let q := ((ihom ((SSet.uliftFunctor.{u+1,u}).obj K)).map pointedSpacesProjection.{u})
+  let hq : IsLeftFibration q := (isLeftFibration_iff_leftFibrations q).2
+    (leftFibrations_ihom_map _ leftFibrations_pointedSpacesProjection)
+  obtain ⟨m, hm⟩ := Quot.mk_surjective ((leftFibrationTransport q hq).map (SSet.HomotopyCategory.homMk a))
+  have h := (homotopic_comp_transport_iff_exists_family q hq a m hm s t).2
+    ⟨H, s, t, hH, h₀.symm, h₁.symm,
+      (classOf_eq_iff_homotopy (X := liftedOriginalSectionKan p hp)
+        (Y := (leftFibrationTransport q hq).obj (SSet.HomotopyCategory.mk x)) s s).1 rfl,
+      (classOf_eq_iff_homotopy (X := liftedOriginalSectionKan p hp)
+        (Y := (leftFibrationTransport q hq).obj (SSet.HomotopyCategory.mk y)) t t).1 rfl⟩
+  change classOf m = (pointedDiagramSectionFunctor ((SSet.uliftFunctor.{u+1,u}).obj K)).map (SSet.HomotopyCategory.homMk a) at hm
+  unfold ClassifiedSectionMapCompatible
+  rw [← ht, ← hs, ← hm]
+  let S := (leftFibrationTransport q hq).obj (SSet.HomotopyCategory.mk x)
+  let T := (leftFibrationTransport q hq).obj (SSet.HomotopyCategory.mk y)
+  exact ((classOf_eq_iff_homotopy (X := liftedOriginalSectionKan p hp) (Y := T) _ _).2 h).symm.trans
+    (classOf_comp (X := liftedOriginalSectionKan p hp) (Y := S) (Z := T) s m)
+
+/-- HTT Corollary 3.3.3.4 on an original map over the identity of the base.
+The arrow on the original sections is actual simplicial postcomposition. -/
+theorem nativeLimitSectionComparison_naturality (hp : leftFibrations p) (hp' : leftFibrations p')
+    {x y : SpacesDiagramHomotopyCategory ((SSet.uliftFunctor.{u+1,u}).obj K)}
+    (e : ClassifiedSectionComparison p hp x) (e' : ClassifiedSectionComparison p' hp' y)
+    (f : E ⟶ E') (hf : f ≫ p' = p) (a : x ⟶ y)
+    (ha : ClassifiedSectionMapCompatible hp hp' e e' f hf a) :
+    (nativeSpaceLimitFunctor ((SSet.uliftFunctor.{u+1,u}).obj K)).map a ≫ (nativeLimitSectionComparison hp' e').hom =
+      (nativeLimitSectionComparison hp e).hom ≫ classOf (sectionSpacePostcompose p p' f hf (𝟙 K)) := by
+  apply kanHomotopyUniverseLiftFullyFaithful.{u,u+1}.map_injective
+  simp only [Functor.map_comp, nativeLimitSectionComparison, Functor.FullyFaithful.preimageIso_hom,
+    Functor.FullyFaithful.map_preimage, nativeSpaceLimitFunctor]
+  apply (cancel_mono ((liftedOriginalSectionsIso p' hp').hom ≫ e'.hom)).1
+  have h := liftedOriginalSectionsIso_naturality hp hp' f hf
+  change _ ≫ (liftedOriginalSectionsIso p' hp').hom = _ at h
+  simp only [liftedSmallPointedSectionsMap, Iso.trans_hom, Iso.symm_hom, Category.assoc,
+    Iso.inv_hom_id_assoc, Iso.inv_hom_id, Category.comp_id]
+  rw [← Category.assoc ((kanHomotopyUniverseLift.{u,u+1}).map _) (liftedOriginalSectionsIso p' hp').hom,
+    h, Category.assoc, ha, Iso.inv_hom_id_assoc, Iso.inv_hom_id_assoc]
+
+/-- Comparison from the lifted original sections to the actual apex of the
+chosen limiting cone, through the supplied endpoint classification. -/
+def classifiedSectionsChosenLimitIso (hp : leftFibrations p)
+    {x : SpacesDiagramHomotopyCategory ((SSet.uliftFunctor.{u+1,u}).obj K)}
+    (e : ClassifiedSectionComparison p hp x) :
+    (kanHomotopyUniverseLift.{u,u+1}).obj (diagramSectionKanObject p hp (𝟙 K)) ≅
+      (limitingApexSpaceFunctor ((SSet.uliftFunctor.{u+1,u}).obj K)).obj (chosenLimitingCone x) :=
+  liftedOriginalSectionsIso p hp ≪≫ e ≪≫
+    (pointedSectionsLimitIso ((SSet.uliftFunctor.{u+1,u}).obj K)).app x
+
+/-- The lifted square uses the apex map of any supplied lift of the original
+diagram arrow between the chosen cones. -/
+theorem classifiedSectionsChosenLimitIso_naturality (hp : leftFibrations p) (hp' : leftFibrations p')
+    {x y : SpacesDiagramHomotopyCategory ((SSet.uliftFunctor.{u+1,u}).obj K)}
+    (e : ClassifiedSectionComparison p hp x) (e' : ClassifiedSectionComparison p' hp' y)
+    (f : E ⟶ E') (hf : f ≫ p' = p) (a : x ⟶ y)
+    (ha : ClassifiedSectionMapCompatible hp hp' e e' f hf a)
+    (k : chosenLimitingCone x ⟶ chosenLimitingCone y)
+    (hk : (limitingConeBaseDiagramFunctor ((SSet.uliftFunctor.{u+1,u}).obj K)).map k =
+      eqToHom (chosenLimitingCone_base x) ≫ a ≫ eqToHom (chosenLimitingCone_base y).symm) :
+    (kanHomotopyUniverseLift.{u,u+1}).map (classOf (X := diagramSectionKanObject p hp (𝟙 K))
+      (Y := diagramSectionKanObject p' hp' (𝟙 K)) (sectionSpacePostcompose p p' f hf (𝟙 K))) ≫
+        (classifiedSectionsChosenLimitIso hp' e').hom =
+      (classifiedSectionsChosenLimitIso hp e).hom ≫ (limitingApexSpaceFunctor ((SSet.uliftFunctor.{u+1,u}).obj K)).map k := by
+  let J := (SSet.uliftFunctor.{u+1,u}).obj K
+  have h := (pointedSectionsLimitIso J).hom.naturality a
+  rw [liftedLimitFunctor_map_of_lift a k hk] at h
+  let c := (pointedSectionsLimitIso J).hom
+  change _ ≫ (liftedOriginalSectionsIso p' hp').hom ≫ e'.hom ≫ c.app y =
+    ((liftedOriginalSectionsIso p hp).hom ≫ e.hom ≫ c.app x) ≫ _
+  rw [← Category.assoc, liftedOriginalSectionsIso_naturality, Category.assoc]
+  erw [← Category.assoc (liftedOriginalSectionMap hp hp' f hf), ha, Category.assoc, h,
+    Category.assoc, Category.assoc]
+
+end OriginalMap
 
 end
 
