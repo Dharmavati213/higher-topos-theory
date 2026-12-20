@@ -56,20 +56,19 @@ private theorem singular_comp {A B T : CompactlyGeneratedWeakHausdorff.{u}}
 
 variable (C : Type u) [SmallCategory C]
 
-/-- The singular enrichment of the discrete topological category. -/
-private abbrev SingularDiscrete := singularEnrichment (discreteTopologicalCategory C)
-
-/-- The point of a discrete hom space given by an arrow. -/
-private abbrev arrowPoint {x y : C} (f : x ⟶ y) :
-    𝟙_ V ⟶ ((show discreteTopologicalCategory C from x) ⟶[V]
-      (show discreteTopologicalCategory C from y)) :=
-  cgHom (ContinuousMap.const _ f)
-
-/-- Each arrow regarded as a vertex of the singular complex of its discrete hom space. -/
-private def arrowFunctor : C ⥤ ForgetEnrichment SSet.{u} (SingularDiscrete C) where
-  obj x := ForgetEnrichment.of SSet.{u} (show SingularDiscrete C from x)
-  map f := ForgetEnrichment.homOf SSet.{u} (ε S ≫ (S).map (arrowPoint C f))
-  map_id x := ForgetEnrichment.homOf_eId SSet.{u} (C := SingularDiscrete C) x
+/-- Each arrow of `C`, regarded as the vertex of the singular complex of its discrete hom space
+at the point given by that arrow. -/
+@[expose] def discreteSingularVertexFunctor :
+    C ⥤ ForgetEnrichment SSet.{u} (singularEnrichment (discreteTopologicalCategory C)) where
+  obj x := ForgetEnrichment.of SSet.{u}
+    (show singularEnrichment (discreteTopologicalCategory C) from x)
+  map {x y} f := ForgetEnrichment.homOf SSet.{u}
+    (X := (show singularEnrichment (discreteTopologicalCategory C) from x))
+    (Y := (show singularEnrichment (discreteTopologicalCategory C) from y)) (ε S ≫ (S).map
+    (cgHom (X := 𝟙_ V) (Y := (show discreteTopologicalCategory C from x) ⟶[V]
+      (show discreteTopologicalCategory C from y)) (ContinuousMap.const _ f)))
+  map_id x := ForgetEnrichment.homOf_eId SSet.{u}
+    (C := singularEnrichment (discreteTopologicalCategory C)) x
   map_comp {x y z} f g := by
     rw [← ForgetEnrichment.homOf_comp]
     congr 1
@@ -81,10 +80,25 @@ private def arrowFunctor : C ⥤ ForgetEnrichment SSet.{u} (SingularDiscrete C) 
 /-- The simplicial functor from the constant enrichment to the singular enrichment of the
 discrete topological category. It keeps the objects and sends each arrow to its constant
 singular simplices. -/
-def discreteSingularComparison :
+@[expose] def discreteSingularComparison :
     discreteSimplicialCategory (Cat.of C) ⟶
       EnrichedCat.of SSet.{u} (singularEnrichment (discreteTopologicalCategory C)) :=
-  ordinaryFunctorEnriched (arrowFunctor C)
+  ordinaryFunctorEnriched (discreteSingularVertexFunctor C)
+
+/-- The comparison keeps the objects. -/
+@[simp]
+theorem discreteSingularComparison_obj (x : discreteSimplicialCategory (Cat.of C)) :
+    (discreteSingularComparison C).obj x = x :=
+  rfl
+
+/-- On a simplex of degree `d` of a constant hom object, the comparison gives the degree `d`
+simplex of the vertex at the given arrow. -/
+theorem discreteSingularComparison_map_app (x y : discreteSimplicialCategory (Cat.of C))
+    (d : SimplexCategoryᵒᵖ) (f : (show C from x) ⟶ (show C from y)) :
+    ((discreteSingularComparison C).map x y).app d f =
+      (ForgetEnrichment.homTo SSet.{u} ((discreteSingularVertexFunctor C).map f)).app d
+        PUnit.unit :=
+  rfl
 
 /-- A point of the topological simplex. -/
 private def simplexPoint (n : SimplexCategory) : (cgSimplex.{u}.obj n).obj :=
@@ -118,9 +132,12 @@ theorem isIso_discreteSingularComparison_map (x y : discreteSimplicialCategory (
     intro t
     exact (singular_discrete_const σ.down t).symm
 
-/-- Postcomposition with the comparison is a bijection on simplices of the simplicial nerves. -/
+/-- Postcomposition with the comparison is a bijection on simplices of the simplicial nerves.
+The target is written as the topological nerve, which is its definition. -/
 instance isIso_simplicialNerveFunctor_map_discreteSingularComparison :
-    IsIso (simplicialNerveFunctor.map (discreteSingularComparison C)) := by
+    @IsIso SSet.{u} _ (simplicialNerveFunctor.obj (discreteSimplicialCategory (Cat.of C)))
+      (topologicalNerve (discreteTopologicalCategory C))
+      (simplicialNerveFunctor.map (discreteSingularComparison C)) := by
   refine (NatTrans.isIso_iff_isIso_app _).2 fun d ↦ (isIso_iff_bijective _).2 ⟨?_, ?_⟩
   · intro g h e
     exact (existsUnique_enrichedFactor (discreteSingularComparison C) (fun _ _ h ↦ h)
@@ -135,13 +152,12 @@ instance isIso_simplicialNerveFunctor_map_discreteSingularComparison :
 discrete hom spaces is its ordinary nerve. The isomorphism sends a composable chain to the
 simplicial functor whose hom maps are constant at the singular simplices of the composites. -/
 def discreteTopologicalNerveIso : nerve C ≅ topologicalNerve (discreteTopologicalCategory C) :=
-  discreteSimplicialNerveIso C ≪≫
-    @asIso _ _ _ _ (simplicialNerveFunctor.map (discreteSingularComparison C))
-      (isIso_simplicialNerveFunctor_map_discreteSingularComparison C)
+  discreteSimplicialNerveIso C ≪≫ asIso (simplicialNerveFunctor.map (discreteSingularComparison C))
 
 theorem discreteTopologicalNerveIso_hom :
     (discreteTopologicalNerveIso C).hom =
-      nerveToDiscreteSimplicialNerve C ≫ simplicialNerveFunctor.map (discreteSingularComparison C) := by
+      nerveToDiscreteSimplicialNerve C ≫
+        simplicialNerveFunctor.map (discreteSingularComparison C) := by
   rw [discreteTopologicalNerveIso, Iso.trans_hom, discreteSimplicialNerveIso_hom]
   rfl
 

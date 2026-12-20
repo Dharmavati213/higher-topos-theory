@@ -50,7 +50,8 @@ private def fullIntervals : Three.{u} ⥤ SimplicialThickening Three.{u} where
     exact Set.Icc_self i
   map_comp f g := by
     apply SimplicialThickening.Path.ext
-    rw [SimplicialThickening.comp_I, SimplicialThickening.Path.Icc_I, SimplicialThickening.Path.Icc_I, SimplicialThickening.Path.Icc_I]
+    rw [SimplicialThickening.comp_I, SimplicialThickening.Path.Icc_I,
+      SimplicialThickening.Path.Icc_I, SimplicialThickening.Path.Icc_I]
     exact (Set.Icc_union_Icc_eq_Icc (leOfHom f) (leOfHom g)).symm
 
 /-- The identity of C[Δ²], as a 2-simplex of its simplicial nerve. -/
@@ -106,7 +107,8 @@ private theorem identitySimplex_ne : identitySimplex.{u} ≠ intervalSimplex.{u}
   have h₂ : (⟨1⟩ : Three.{u}) ∈ I intervalSimplex := by
     have h02 : (⟨0⟩ : Three.{u}) ≤ ⟨2⟩ := (show (0 : Fin 3) ≤ 2 by decide)
     change (⟨1⟩ : Three.{u}) ∈ (fullIntervals.{u}.map (homOfLE h02)).I
-    rw [show (fullIntervals.{u}.map (homOfLE h02)).I = Set.Icc ⟨0⟩ ⟨2⟩ from SimplicialThickening.Path.Icc_I _]
+    rw [show (fullIntervals.{u}.map (homOfLE h02)).I = Set.Icc ⟨0⟩ ⟨2⟩ from
+      SimplicialThickening.Path.Icc_I _]
     exact ⟨(by decide : (0 : Fin 3) ≤ 1), (by decide : (1 : Fin 3) ≤ 2)⟩
   exact h₁ (by rw [e]; exact h₂)
 

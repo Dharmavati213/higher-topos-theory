@@ -27,4 +27,5 @@ example : List Lean.Name := [
   ``HigherToposTheory.TopologicalCategory.IsMorphismEquivalence,
   ``HigherToposTheory.TopologicalCategory.isMorphismEquivalence_iff_geometric,
   ``HigherToposTheory.TopologicalCategory.isMorphismEquivalence_underlyingPoint,
-  ``HigherToposTheory.TopologicalCategory.exists_isMorphismEquivalence_not_isIso]
+  ``HigherToposTheory.TopologicalCategory.exists_isMorphismEquivalence_not_isIso,
+  ``HigherToposTheory.TopologicalCategory.unitIntervalMonoid]

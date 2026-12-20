@@ -5,14 +5,22 @@ import HigherToposTheory.Chapter1.NerveWarning
 
 open CategoryTheory HigherToposTheory
 
-/-- The comparison is a morphism of small simplicial categories out of the constant enrichment. -/
+/-- The comparison is exposed: its object map unfolds to the identity. -/
+example (C : Type) [SmallCategory C] (x : discreteSimplicialCategory (Cat.of C)) :
+    (discreteSingularComparison C).obj x = x :=
+  rfl
+
+/-- The isomorphism instance is found with the topological nerve as target. -/
 noncomputable example (C : Type) [SmallCategory C] :
-    discreteSimplicialCategory (Cat.of C) ⟶
-      EnrichedCat.of SSet.{0} (singularEnrichment (TopologicalCategory.discreteTopologicalCategory C)) :=
-  discreteSingularComparison C
+    simplicialNerveFunctor.obj (discreteSimplicialCategory (Cat.of C)) ≅
+      topologicalNerve (TopologicalCategory.discreteTopologicalCategory C) :=
+  asIso (simplicialNerveFunctor.map (discreteSingularComparison C))
 
 example : List Lean.Name := [
   ``HigherToposTheory.discreteSingularComparison,
+  ``HigherToposTheory.discreteSingularVertexFunctor,
+  ``HigherToposTheory.discreteSingularComparison_obj,
+  ``HigherToposTheory.discreteSingularComparison_map_app,
   ``HigherToposTheory.isIso_discreteSingularComparison_map,
   ``HigherToposTheory.isIso_simplicialNerveFunctor_map_discreteSingularComparison,
   ``HigherToposTheory.discreteTopologicalNerveIso,

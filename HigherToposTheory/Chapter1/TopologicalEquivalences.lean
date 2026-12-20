@@ -138,14 +138,15 @@ private theorem continuous_uliftMul :
     ((continuous_subtype_val.comp (continuous_uliftDown.comp continuous_fst)).mul
       (continuous_subtype_val.comp (continuous_uliftDown.comp continuous_snd))) _)
 
-/-- The multiplicative monoid [0, 1] regarded as a topological category with one object. -/
-private def unitIntervalMonoid : TopologicalCategory.{u, v} where
+/-- The multiplicative monoid [0, 1] regarded as a topological category with one object. Every
+point of its hom space is an equivalence, but only the unit is invertible. -/
+@[expose] def unitIntervalMonoid : TopologicalCategory.{u, v} where
   Obj := PUnit.{v + 1}
   enrichment :=
-    { Hom := fun _ _ ↦ intervalCG.{u}
+    { Hom := fun _ _ ↦ ⟨CompactlyGenerated.of (ULift.{u} I), isWeakHausdorff_of_t2 _⟩
       id := fun _ ↦ cgHom (ContinuousMap.const _ (ULift.up 1))
-      comp := fun _ _ _ ↦
-        cgHom ⟨_, continuous_le_dom (compactGeneration_refines _) continuous_uliftMul.{u}⟩
+      comp := fun _ _ _ ↦ cgHom ⟨fun p ↦ ULift.up (p.1.down * p.2.down),
+        by exact continuous_le_dom (compactGeneration_refines _) continuous_uliftMul.{u}⟩
       id_comp := by
         intro _ _
         apply ObjectProperty.hom_ext

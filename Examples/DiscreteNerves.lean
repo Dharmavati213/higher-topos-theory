@@ -16,7 +16,8 @@ namespace DiscreteNervesExamples
 
 /-- Inner horns in the topological nerve of a discrete enrichment have unique fillers. -/
 example (C : Type) [SmallCategory C] {n : ℕ} {i : Fin (n + 1)} (h₀ : 0 < i)
-    (hₙ : i < Fin.last n) (f : (Λ[n, i] : SSet.{0}) ⟶ topologicalNerve (discreteTopologicalCategory C)) :
+    (hₙ : i < Fin.last n)
+    (f : (Λ[n, i] : SSet.{0}) ⟶ topologicalNerve (discreteTopologicalCategory C)) :
     ∃! g : Δ[n] ⟶ topologicalNerve (discreteTopologicalCategory C), Λ[n, i].ι ≫ g = f :=
   existsUnique_innerHornFiller_of_iso_nerve (discreteTopologicalNerveIso C).symm h₀ hₙ f
 
