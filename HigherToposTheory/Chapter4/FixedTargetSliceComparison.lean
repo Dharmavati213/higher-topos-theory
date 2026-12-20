@@ -168,6 +168,23 @@ theorem fatOvercategoryFixedTargetIso_hom_source {C : SSet.{u}} (p : Δ[0] ⟶ C
   rw [leftCylinderEndpoint_zero_inv_assoc]
   exact (fatOvercategoryProjection_homEquiv p (𝟙 _)).symm.trans (Category.id_comp _)
 
+/-- Explicit uncurried formula for composing a fat-overcategory map with
+`fatOvercategoryFixedTargetIso p` and projecting to the arrow simplicial set. -/
+theorem fatOvercategoryFixedTargetIso_hom_fst {T C : SSet.{u}} (p : Δ[0] ⟶ C)
+    (g : T ⟶ fatOvercategory p) :
+    uncurry (g ≫ (fatOvercategoryFixedTargetIso p).hom ≫ pullback.fst (arrowEndpoint C 1) p) =
+      lift (lift (snd (Δ[1] : SSet.{u}) T) (stdSimplex.isTerminalObj₀.from _))
+        (fst (Δ[1] : SSet.{u}) T) ≫
+        fatJoinCylinder T Δ[0] ≫ (fatOvercategoryHomEquiv p T g).val := by
+  have h1 : g ≫ (fatOvercategoryFixedTargetIso p).hom = fixedTargetFatHomEquiv p T g := by
+    have hNat := fixedTargetFatHomEquiv_natural p g (𝟙 (fatOvercategory p))
+    rw [Category.comp_id] at hNat
+    exact hNat.symm
+  rw [← Category.assoc, h1]
+  simp only [fixedTargetFatHomEquiv, Equiv.trans_apply, targetFiberHomEquiv, targetCylinderEquiv,
+    Equiv.coe_fn_mk, pullback.lift_fst, uncurry_curry]
+  congr 1
+
 /-- The join-model slice maps to the strict fiber through the actual fat-join comparison. -/
 def overcategoryToFixedTargetArrowFiber {C : SSet.{u}} (p : Δ[0] ⟶ C) :
     simplicialOvercategory p ⟶ fixedTargetArrowFiber p :=
