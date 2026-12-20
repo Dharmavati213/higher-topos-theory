@@ -112,7 +112,8 @@ abbrev intervalEdge : catInfinity.lift interval.{u} _⦋1⦌ :=
 abbrev isoEdge : catInfinity.lift walkingIso.{u} _⦋1⦌ := ULift.up coherentIso.hom.edge
 
 /-- The nondegenerate edge of `Δ[1]` is not invertible: an inverse would be an edge from `1`
-to `0`, and edges of `Δ[1]` are monotone. -/
+to `0`, and edges of `Δ[1]` are monotone. This is the argument of the private
+`not_isCartesianEdge_toPoint` in `HigherToposTheory.Chapter3.MarkedCartesianFibrations`. -/
 theorem edge_not_mem_equivalenceCore :
     stdSimplex.edge 1 0 1 (by decide) ∉ (equivalenceCore (Δ[1] : SSet.{u})).obj (op ⦋1⦌) := by
   rw [edge_mem_equivalenceCore_iff]
