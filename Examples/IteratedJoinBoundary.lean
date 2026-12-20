@@ -1,6 +1,7 @@
 module
 
-import HigherToposTheory
+import HigherToposTheory.Chapter5.IteratedJoinBoundary
+import HigherToposTheory.Chapter4.Idempotents
 
 open CategoryTheory HigherToposTheory HigherToposTheory.IteratedJoin Opposite
 open scoped Simplicial
