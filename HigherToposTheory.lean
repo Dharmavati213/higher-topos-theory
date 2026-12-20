@@ -777,3 +777,9 @@ public import HigherToposTheory.Chapter5.ArrowLimits
 public import HigherToposTheory.Chapter5.FactorizationSystems
 public import HigherToposTheory.Chapter4.RelativeInitialityComparison
 public import HigherToposTheory.Chapter5.Localizations
+public import HigherToposTheory.Chapter5.CorepresentableDiagramComparison
+public import HigherToposTheory.Chapter5.CorepresentableColimits
+public import HigherToposTheory.Chapter5.CoherentCovariantYoneda
+public import HigherToposTheory.Chapter5.RealizationSingularYoneda
+public import HigherToposTheory.Chapter5.PrintedYoneda
+public import HigherToposTheory.Chapter5.YonedaValueUniverse
