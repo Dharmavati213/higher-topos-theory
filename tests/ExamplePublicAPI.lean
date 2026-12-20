@@ -798,3 +798,12 @@ example : List Lean.Name := [
   ``TopologicalCategory.HomotopyFiberProduct.fromStrictCone_unique,
   ``TopologicalCategory.HomotopyFiberProduct.toHomotopyCategoryPullback_fst,
   ``TopologicalCategory.HomotopyFiberProduct.toHomotopyCategoryPullback_snd]
+
+-- Representable right fibrations (HTT 4.4.4.5)
+example : List Lean.Name := [
+  ``representableRightFibration_ambient_tfae,
+  ``representableRightFibration_ambient_tfae_of_categoricalEquivalence,
+  ``representableRightFibration_tfae,
+  ``isHFinal_iff_contravariantHEquivalences_rightFibrationPointInclusion,
+  ``rightFibrationClassifierRepresentingMap_eq_action,
+  ``rightFibrationClassifierValuePoint_comp_fiberComparison]
