@@ -729,6 +729,7 @@ public import HigherToposTheory.Chapter5.AssociatedIntervalFunctors
 public import HigherToposTheory.Chapter5.CartesianParametrizedOvercategories
 public import HigherToposTheory.Chapter5.KappaContinuity
 public import HigherToposTheory.Chapter5.UndercategoryFilteredColimits
+public import HigherToposTheory.Chapter5.SmallUndercategoryFilteredColimits
 public import HigherToposTheory.Chapter5.KappaCofinalUndercategories
 public import HigherToposTheory.Chapter5.FilteredRestriction
 public import HigherToposTheory.Chapter5.RightExactUniverse
