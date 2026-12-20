@@ -50,6 +50,7 @@ public import HigherToposTheory.Chapter1.FreeEndomorphismPresentation
 public import HigherToposTheory.Chapter1.Quasicategories
 public import HigherToposTheory.Chapter1.FunctorSimplicialSets
 public import HigherToposTheory.Chapter5.ColimitDiagramRestriction
+public import HigherToposTheory.Chapter5.CartesianSectionColimits
 public import HigherToposTheory.Chapter1.SimplicialJoin
 public import HigherToposTheory.Chapter1.AugmentedOrdinalCuts
 public import HigherToposTheory.Chapter1.SimplicialJoinDegreewise
@@ -518,6 +519,7 @@ public import HigherToposTheory.Chapter4.LeftKanFactorizationCocartesian
 public import HigherToposTheory.Chapter4.GeneralLeftKanFactorizationChoice
 public import HigherToposTheory.Chapter4.LeftKanExtensionAtObject
 public import HigherToposTheory.Chapter4.FullInclusionKanExtension
+public import HigherToposTheory.Chapter4.RelativeSectionFatUndercategory
 public import HigherToposTheory.Chapter4.FullInclusionKanExtensionFunctor
 public import HigherToposTheory.Chapter4.FiberwiseLeftKanExtension
 public import HigherToposTheory.Chapter4.FiberwiseKanExtension
@@ -538,6 +540,7 @@ public import HigherToposTheory.Chapter4.PointwiseKanExtensionSection
 public import HigherToposTheory.Chapter4.PointwiseKanExtensionCocartesian
 public import HigherToposTheory.Chapter4.PointwiseKanExtensionBoundarySections
 public import HigherToposTheory.Chapter4.ParametrizedFatUndercategorySections
+public import HigherToposTheory.Chapter4.ProductSections
 public import HigherToposTheory.Chapter4.RelativeJoyalLiftTransfer
 public import HigherToposTheory.Chapter4.StrongRetractionRightKan
 public import HigherToposTheory.Chapter2.RightMappingSpaceFibrations
