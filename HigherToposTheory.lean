@@ -891,3 +891,11 @@ public import HigherToposTheory.Chapter5.YonedaValueUniverse
 public import HigherToposTheory.Chapter5.LocalizationColimits
 public import HigherToposTheory.Chapter5.IdempotentCompletionInitial
 public import HigherToposTheory.Chapter6.GroupoidObjects
+public import HigherToposTheory.Chapter1.CellTreePairDescent
+public import HigherToposTheory.Chapter1.LowerSubtreeUnion
+public import HigherToposTheory.Chapter1.SplitIdempotentColimits
+public import HigherToposTheory.Chapter1.RelativeCellAttachmentDiagram
+public import HigherToposTheory.Chapter1.RelativeCellTree
+public import HigherToposTheory.Chapter1.RebasedArrowColimits
+public import HigherToposTheory.Chapter1.CellTreeIdempotents
+public import HigherToposTheory.Chapter1.CellTreeTransfiniteRetracts
