@@ -19,6 +19,7 @@ public import HigherToposTheory.Chapter1.WeakHausdorffImages
 public import HigherToposTheory.Chapter1.WeakHausdorffProducts
 public import HigherToposTheory.Chapter1.OrdinaryPresentability
 public import HigherToposTheory.Chapter1.RetractsOfCompactPushouts
+public import HigherToposTheory.Chapter1.FilteredCobaseChange
 public import HigherToposTheory.Chapter1.CompactlyGeneratedProducts
 public import HigherToposTheory.Chapter1.TopologicalCategories
 public import HigherToposTheory.Chapter1.ReedyCategory
@@ -360,7 +361,6 @@ public import HigherToposTheory.Chapter3.FiniteMarkedPresentability
 public import HigherToposTheory.Chapter3.TransfiniteCoproducts
 public import HigherToposTheory.Chapter3.CoherentRealizationCobaseChange
 public import HigherToposTheory.Chapter1.CompactUnderAttachments
-public import HigherToposTheory.Chapter1.FilteredCobaseChange
 public import HigherToposTheory.Chapter3.MarkedLimits
 public import HigherToposTheory.Chapter3.MarkedCartesianBaseChange
 public import HigherToposTheory.Chapter3.MarkedCofibrations
