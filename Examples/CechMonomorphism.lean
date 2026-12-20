@@ -57,6 +57,22 @@ example (Φ : simplicialJoin (simplicialJoin (simplexCategoryNerve.{0}).op (Δ[0
   unfold IsEquivalenceEdge
   exact isIso_homMk_point _
 
+/-- In the terminal quasicategory the unique transformation over the outer cone meets the
+hypotheses of the split route: it is Cartesian, and its source is a colimit diagram. -/
+example (Φ : simplicialJoin (simplicialJoin (simplexCategoryNerve.{0}).op (Δ[0] : SSet.{0}))
+      (Δ[0] : SSet.{0}) ⟶ Δ[0]) :
+    IsMonomorphism (SSet.Edge.mk' (SSet.yonedaEquiv (CechTruncation.apexEdge Φ))) := by
+  have : IsIso (arrowEndpoint (Δ[0] : SSet.{0}) 1) :=
+    isIso_of_isTerminal isTerminal_ihom_point stdSimplex.isTerminalObj₀ _
+  exact CechTruncation.isMonomorphism_apexEdge_of_isCartesianTransformation
+    (hasUniversalColimitsOfShape_point _) exists_isInfinityColimit_point
+    (isColimitDiagram_of_isTerminal stdSimplex.isTerminalObj₀ _)
+    (T := isTerminal_ihom_point.from _)
+    ((isCartesianTransformation_iff_cartesianEdges _).2 fun _ ↦ isCartesianEdge_of_isIso _ _)
+    (stdSimplex.isTerminalObj₀.hom_ext _ _)
+    (isColimitDiagram_of_isTerminal stdSimplex.isTerminalObj₀ _)
+    (stdSimplex.isTerminalObj₀.hom_ext _ _)
+
 end
 
 end HigherToposTheory.Examples

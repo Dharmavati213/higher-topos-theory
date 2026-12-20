@@ -31,4 +31,17 @@ example : List Lean.Name :=
     ``isEquivalenceEdge_apex_of_isCartesianTransformation,
     ``isEquivalenceEdge_apex_of_isCartesianTransformation_degreeVertex_zero,
     ``CechTruncation.apexEdge, ``CechTruncation.baseEdge,
-    ``CechTruncation.isMonomorphism_apexEdge_of_exists]
+    ``CechTruncation.isMonomorphism_apexEdge_of_exists,
+    ``isCartesianEdge_arrowTranspose_iff, ``arrowTranspose_comp_arrowEndpoint_one,
+    ``arrowVertexEquiv_δ_zero_arrowTranspose, ``arrowVertexEquiv_δ_one_arrowTranspose,
+    ``exists_isCartesianTransformation_extend,
+    ``CechTruncation.isEquivalenceEdge_apexEdge_of_isColimitDiagram,
+    ``CechTruncation.isMonomorphism_apexEdge_of_isCartesianTransformation,
+    ``CechTruncation.const_degreeVertex_zero_comp_inclusion,
+    ``CechTruncation.joinEdge_degreeVertex_zero_augmentation,
+    ``CechTruncation.baseEdge_degreeVertex_zero_eq,
+    ``CechTruncation.baseEdge_degreeVertex_zero_eq_of_isCechNerveOf,
+    ``simplicialOvercategoryVertexEquiv_overcategoryVertex,
+    ``CechTruncation.apexEdgeToTarget, ``CechTruncation.apex_eq_overcategoryVertex,
+    ``CechTruncation.isTruncatedObject_apex_iff,
+    ``CechTruncation.isTruncatedObject_apex_of_isCechNerveOf]

@@ -7,6 +7,10 @@ public import HigherToposTheory.Chapter6.EffectiveEpimorphisms
 import all HigherToposTheory.Chapter6.UniversalColimits
 import all HigherToposTheory.Chapter6.ColimitTransformations
 import all HigherToposTheory.Chapter6.EffectiveEpimorphisms
+import all HigherToposTheory.Chapter5.TruncatedMorphisms
+import all LeanFormalizations.Quasicategories.IteratedOvercategory
+import all HigherToposTheory.Chapter1.SimplicialJoin
+import HigherToposTheory.Chapter2.OvercategoryRightFibration
 import HigherToposTheory.Chapter3.SharpRightAnodyne
 import HigherToposTheory.Chapter3.MarkedCartesianFibrations
 import LeanFormalizations.Quasicategories.RightConeAnodyne
@@ -39,9 +43,34 @@ evaluation (HTT Lemma 6.1.1.1).
   change `V ×_X V → V` of `p₀` along itself, and it is an equivalence by descent from its value at
   `[0]`. Then `p₀` is a monomorphism by `isMonomorphism_of_isCartesianEdge`.
 
-The source proof also shows that this base change is an equivalence. It identifies the pullbacks
-`U₀ ×_V U₀` and `U₀ ×_X U₀` with `U₁` through the two Čech nerves and applies universality a second
-time. That step is not formalized here.
+The base change is then shown to be an equivalence by the split route, which needs no
+effectiveness hypothesis. Pulling `U• → V → X` back along `p` gives `V ×_X U₀` as a colimit of the
+`U_n ×_X U₀` (universality). For a Čech nerve these form the shifted nerve `U•₊₁`, augmented over
+`U₀`, which is split. So its colimit is `U₀` and `V ×_X U₀ → U₀` is an equivalence.
+
+- `exists_isCartesianTransformation_extend`: a Cartesian transformation over a subdiagram
+  `A ⋆ Δ⁰ ⊆ B ⋆ Δ⁰` extends over the whole diagram, since the inclusion is right anodyne.
+- `CechTruncation.isEquivalenceEdge_apexEdge_of_isColimitDiagram`: if both cones of
+  `Φ : (K ⋆ Δ⁰) ⋆ Δ⁰ ⟶ C` are colimit diagrams, the edge between their cone points is an
+  equivalence.
+- `CechTruncation.isMonomorphism_apexEdge_of_isCartesianTransformation`: `p₀` is a monomorphism
+  once there is a Cartesian transformation over the outer cone `U• → X`, with arrow `p` at the cone
+  point, whose source is a colimit diagram.
+- `CechTruncation.baseEdge_degreeVertex_zero_eq_of_isCechNerveOf`: for a Čech nerve `W` of `p`,
+  the edge `[0] → X` of `Φ` is `p`. `CechTruncation.apex_eq_overcategoryVertex`: the cone point
+  `apex Φ` of the diagram over `X` (clause 2) is the vertex of `C_{/X}` given by the edge `p₀`.
+- `CechTruncation.isTruncatedObject_apex_of_isCechNerveOf` assembles these for the printed data.
+
+Not formalized here: the comparison `T` of the shifted Čech nerve with the Čech nerve, and the
+proof that it is Cartesian (each square `U_{n+1} → U_n` over `U₀ → X` is a pullback). With `T`,
+HTT Lemma 6.1.3.16 (split augmented simplicial objects are colimit diagrams) supplies the
+remaining hypothesis.
+
+The private `mono_simplicialJoinInl` repeats the private lemma of that name in
+`Chapter4/RelativeColimitInvariance`, and the proof of
+`isEquivalenceEdge_apexEdge_of_isColimitDiagram` follows step 2 of
+`isIso_apex_of_isColimitDiagram`, whose private helper `isInfinityColimit_of_isColimitDiagram` it
+reuses through `import all`.
 -/
 
 public section
@@ -527,6 +556,102 @@ theorem baseEdge_degreeVertex_zero_eq_of_isCechNerveOf
       augmentedSimplicialObjectConeEquiv C W) :
     baseEdge Φ (degreeVertex 0) = SSet.yonedaEquiv.symm p.edge := by
   rw [baseEdge_degreeVertex_zero_eq hΦ, augmentationEdgeMap_comp, hW.2]
+
+/-! ### The object `p₀` of `C_{/X}` -/
+
+/-- The vertex `overcategoryVertex f` of `C_{/d}` is the edge `f`, read as a map `Δ⁰ ⋆ Δ⁰ ⟶ C`. -/
+theorem _root_.HigherToposTheory.simplicialOvercategoryVertexEquiv_overcategoryVertex
+    {C : SSet.{u}} {c d : C _⦋0⦌}
+    (f : SSet.Edge c d) :
+    (simplicialOvercategoryVertexEquiv (SSet.const d : (Δ[0] : SSet.{u}) ⟶ C)
+      (overcategoryVertex f)).val = (simplicialJoinStdIso 0 0).hom ≫ SSet.yonedaEquiv.symm f.edge := by
+  rw [simplicialOvercategoryVertexEquiv_apply_val, ← simplicialOvercategoryIsoShared_homEquiv]
+  have h1 : SSet.yonedaEquiv.symm (overcategoryVertex f) ≫
+      (simplicialOvercategoryIsoShared (SSet.const d : (Δ[0] : SSet.{u}) ⟶ C)).hom =
+      SSet.const (sharedOvercategoryVertex f) := by
+    apply SSet.yonedaEquiv.injective
+    rw [SSet.yonedaEquiv_comp, Equiv.apply_symm_apply, SSet.yonedaEquiv_const, overcategoryVertex]
+    exact ConcreteCategory.congr_hom (NatTrans.congr_app
+      (simplicialOvercategoryIsoShared (SSet.const d : (Δ[0] : SSet.{u}) ⟶ C)).inv_hom_id
+      (op ⦋0⦌)) _
+  erw [h1, ← LeanFormalizations.Quasicategories.overcategoryConeDiagram_homEquiv,
+    Equiv.symm_apply_apply]
+  exact overcategoryConeDiagram_sharedOvercategoryVertex f
+
+variable {K : SSet.{u}} in
+/-- The edge `p₀ : V → X` of `Φ`, as an edge of `C` ending at the outer cone point `X`. -/
+@[expose] def apexEdgeToTarget
+    (Φ : simplicialJoin (simplicialJoin K (Δ[0] : SSet.{u})) (Δ[0] : SSet.{u}) ⟶ C) :
+    SSet.Edge (C.δ 1 (SSet.yonedaEquiv (apexEdge Φ))) (target Φ) :=
+  SSet.Edge.mk (SSet.yonedaEquiv (apexEdge Φ)) rfl (by
+    rw [← stdSimplex.yonedaEquiv_δ_comp, apexEdge]
+    simp only [← Category.assoc]
+    rw [δ_zero_comp_simplicialJoinStdIso_inv, simplicialJoinInr_naturality, Category.id_comp])
+
+variable {K : SSet.{u}} in
+/-- **The object `p₀` of `C_{/X}` is the edge `p₀`.** The cone point `apex Φ` of the diagram over
+`X` is the vertex of `C_{/X}` given by the edge `apexEdge Φ` (`overcategoryVertex`). -/
+theorem apex_eq_overcategoryVertex
+    (Φ : simplicialJoin (simplicialJoin K (Δ[0] : SSet.{u})) (Δ[0] : SSet.{u}) ⟶ C) :
+    apex Φ = overcategoryVertex (apexEdgeToTarget Φ) := by
+  apply (simplicialOvercategoryVertexEquiv (SSet.const (target Φ) : (Δ[0] : SSet.{u}) ⟶ C)).injective
+  apply Subtype.ext
+  rw [simplicialOvercategoryVertexEquiv_overcategoryVertex, simplicialOvercategoryVertexEquiv_apply_val,
+    apex, Equiv.symm_apply_apply, simplicialOvercategoryHomEquiv_naturality,
+    simplicialOvercategoryHomEquiv_overDiagram]
+  change _ = (simplicialJoinStdIso 0 0).hom ≫ SSet.yonedaEquiv.symm (SSet.yonedaEquiv (apexEdge Φ))
+  rw [Equiv.symm_apply_apply, apexEdge, Iso.hom_inv_id_assoc]
+
+private theorem isMonomorphism_of_edge_eq {C : SSet.{u}} [C.Quasicategory] {x y x' y' : C _⦋0⦌}
+    {e : SSet.Edge x y} {e' : SSet.Edge x' y'} (h : e.edge = e'.edge) (he : IsMonomorphism e) :
+    IsMonomorphism e' := by
+  have hx : x = x' := by rw [← e.src_eq, h, e'.src_eq]
+  have hy : y = y' := by rw [← e.tgt_eq, h, e'.tgt_eq]
+  subst hx; subst hy
+  rwa [show e' = e from SSet.Edge.ext h.symm]
+
+variable {K : SSet.{u}} in
+/-- `p₀` is `(-1)`-truncated in `C_{/X}` exactly when the edge `p₀` is a monomorphism of `C`. -/
+theorem isTruncatedObject_apex_iff [C.Quasicategory]
+    (Φ : simplicialJoin (simplicialJoin K (Δ[0] : SSet.{u})) (Δ[0] : SSet.{u}) ⟶ C) :
+    IsTruncatedObject (-1) (apex Φ) ↔ IsMonomorphism (SSet.Edge.mk' (SSet.yonedaEquiv (apexEdge Φ))) := by
+  rw [apex_eq_overcategoryVertex, ← isTruncatedMorphism_iff_isTruncatedObject_overcategory]
+  exact ⟨isMonomorphism_of_edge_eq rfl, isMonomorphism_of_edge_eq rfl⟩
+
+/-- **HTT Proposition 6.2.3.4, first part, for a Čech nerve, given its shifted nerve.** Let `C` have
+universal `N(Δ)ᵒᵖ`-indexed colimits and all `N(Δ)ᵒᵖ`-indexed colimits. Let `W` be a Čech nerve of
+`p : U₀ → X`, and let `Φ` be a diagram `U• → V → X` whose inner cone is a colimit diagram and whose
+outer cone is the cone of `W`, as built by `exists_of_isColimitDiagram`. Suppose there is a
+Cartesian transformation `T` over the cone of `W` whose arrow at the cone point is `p` and whose
+source is a colimit diagram. Then `p₀ : V → X` is `(-1)`-truncated in `C_{/X}`, that is, a
+monomorphism.
+
+For a Čech nerve, `T` should be the comparison of the shifted nerve `U•₊₁ → U₀` with `W`: its
+source is split, hence a colimit diagram by HTT Lemma 6.1.3.16, and it is Cartesian because each
+square `U_{n+1} → U_n` over `U₀ → X` is a pullback. Constructing this `T` is the step that remains
+open. No effectiveness hypothesis is used. -/
+theorem isTruncatedObject_apex_of_isCechNerveOf [C.Quasicategory]
+    (hU : HasUniversalColimitsOfShape (simplexCategoryNerve.{u}).op C)
+    (hColim : ∀ d : (simplexCategoryNerve.{u}).op ⟶ C, ∃ c, IsInfinityColimit d c)
+    {W : AugmentedSimplicialObjectIn C} {c d : C _⦋0⦌} {p : SSet.Edge c d} (hW : IsCechNerveOf W p)
+    {Φ : simplicialJoin (simplicialJoin (simplexCategoryNerve.{u}).op (Δ[0] : SSet.{u}))
+      (Δ[0] : SSet.{u}) ⟶ C}
+    (hΦ : IsColimitDiagram (simplicialJoinInl (simplicialJoin _ Δ[0]) Δ[0] ≫ Φ))
+    (hout : simplicialJoinBifunctor.map (simplicialJoinInl _ Δ[0] ×ₘ 𝟙 (Δ[0] : SSet.{u})) ≫ Φ =
+      augmentedSimplicialObjectConeEquiv C W)
+    (hT : ∃ T : simplicialJoin (simplexCategoryNerve.{u}).op (Δ[0] : SSet.{u}) ⟶
+        (ihom (Δ[1] : SSet.{u})).obj C,
+      IsCartesianTransformation T ∧
+      T ≫ arrowEndpoint C 1 = augmentedSimplicialObjectConeEquiv C W ∧
+      IsColimitDiagram (T ≫ arrowEndpoint C 0) ∧
+      arrowVertexEquiv C (SSet.yonedaEquiv (simplicialJoinInr _ Δ[0] ≫ T)) =
+        SSet.yonedaEquiv.symm p.edge) :
+    IsTruncatedObject (-1) (apex Φ) := by
+  obtain ⟨T, hTc, hTt, hTs, hTa⟩ := hT
+  rw [isTruncatedObject_apex_iff]
+  exact isMonomorphism_apexEdge_of_isCartesianTransformation hU hColim hΦ hTc
+    (hTt.trans hout.symm) hTs
+    (hTa.trans (baseEdge_degreeVertex_zero_eq_of_isCechNerveOf hW hout).symm)
 
 end CechTruncation
 
