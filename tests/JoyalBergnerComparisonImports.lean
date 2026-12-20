@@ -12,4 +12,8 @@ example : List Lean.Name :=
     ``isLocallyFinitelyPresentable_smallSimplicialCategory,
     ``bergnerWeakEquivalences_of_isColimit_filtered,
     ``isPerfectMorphismClass_bergnerWeakEquivalences_iff_smallGenerator,
-    ``exists_bergnerModelCategory_quillenEquivalence_of_accessible]
+    ``exists_bergnerModelCategory_quillenEquivalence_of_accessible,
+    ``isAccessibleSubcategory_bergnerWeakEquivalences, ``isPerfectMorphismClass_bergnerWeakEquivalences,
+    ``exists_bergnerModelCategory_quillenEquivalence,
+    ``bergnerWeakEquivalences_small_subarrow_presentations,
+    ``IsSimplicialCategoryEmbedding.hom_injective]

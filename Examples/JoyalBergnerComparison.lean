@@ -2,7 +2,7 @@ module
 
 import HigherToposTheory.Chapter1.SimplicialLocalizedVertices
 import HigherToposTheory.Chapter2.InitialFinalObjects
-import HigherToposTheory.Chapter2.JoyalBergnerComparison
+import HigherToposTheory.Chapter2.JoyalBergnerSmallGeneration
 import LeanFormalizations.Quasicategories.CodiscreteNerveProjection
 
 open CategoryTheory Limits HomotopicalAlgebra MorphismProperty Opposite SSet
@@ -108,3 +108,26 @@ example : ¬ Function.Injective (collapsingCocone.ι.app (0 : Fin 2)).obj ∧
   · exact ⟨isColimitTailHomCocone collapsingCocone
       (colimitOfDiagramTerminal (Fin.isTerminalLast 1) collapsingDiagram)
       (i := (0 : Fin 2)) .source .target⟩
+
+private abbrev forwardArrow : Arrow SmallSimplicialCategory.{0} := Arrow.mk forwardInclusion
+
+private abbrev missedVertex :
+    Arrow (degreeCat forwardArrow.right (op ⦋0⦌)) :=
+  @Arrow.mk (degreeCat forwardArrow.right (op ⦋0⦌)) _ .source .target
+    (SSet.stdSimplex.obj₀Equiv.symm (0 : Fin 2))
+
+-- A weak-equivalence subarrow covers the vertex missed by the forward hom.
+example : ∃ (B : Arrow SmallSimplicialCategory.{0}) (i : B ⟶ forwardArrow),
+    bergnerWeakEquivalences B.hom ∧ IsSimplicialCategoryEmbedding i.left ∧
+      IsSimplicialCategoryEmbedding i.right ∧
+        ∃ t, (degreeArrows (op ⦋0⦌)).map i.right t = missedVertex := by
+  have h := walkingArrow_weakEquivalence lastVertex
+    (simplicialGeometricWeakEquivalences_stdSimplex lastVertex)
+  obtain ⟨κ, _, _, _, _, hGen⟩ := bergnerWeakEquivalences_small_subarrow_presentations.{0}
+  obtain ⟨J, _, _, p, hStages, _⟩ := hGen forwardArrow h
+  let := isFiltered_of_isCardinalFiltered J κ
+  let := preservesColimitsOfShape_degreeArrows (J := J) (op ⦋0⦌)
+  let F := Arrow.rightFunc ⋙ degreeArrows (op ⦋0⦌)
+  obtain ⟨j, t, ht⟩ := Types.jointly_surjective_of_isColimit
+    (isColimitOfPreserves F p.isColimit) missedVertex
+  exact ⟨p.diag.obj j, p.ι.app j, (hStages j).1, (hStages j).2.1, (hStages j).2.2, t, ht⟩
