@@ -938,6 +938,7 @@ public import HigherToposTheory.Chapter4.CofinalityColimitCharacterization
 public import HigherToposTheory.Chapter5.SmallFunctorCoreColimits
 public import HigherToposTheory.Chapter5.FilteredHFinal
 public import HigherToposTheory.Chapter5.CompatibleKanFibrationReplacement
+public import HigherToposTheory.Chapter5.FilteredHomotopyPullbackColimits
 public import HigherToposTheory.Chapter5.EnrichedFilteredness
 public import HigherToposTheory.Chapter5.FilteredStageUnion
 public import HigherToposTheory.Chapter5.FilteredSimplicialSetCharacterization
