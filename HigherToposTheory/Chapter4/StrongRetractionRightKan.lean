@@ -3,9 +3,11 @@ module
 public import HigherToposTheory.Chapter4.StrongRetractionColimit
 import all HigherToposTheory.Chapter4.StrongRetractionColimit
 import all HigherToposTheory.Chapter2.InfinityColimits
+import HigherToposTheory.Chapter2.OppositeColimitDiagrams
 import HigherToposTheory.Chapter2.OvercategoryChange
 import HigherToposTheory.Chapter4.CofinalUndercategories
 import all HigherToposTheory.Chapter4.NerveHomotopyTheorems
+import HigherToposTheory.Chapter4.OppositeLimitDiagrams
 import all HigherToposTheory.Chapter2.UndercategoryFiberPushouts
 import all LeanFormalizations.Quasicategories.OvercategoryOpposite
 import LeanFormalizations.Quasicategories.FibrationDuality
@@ -161,20 +163,15 @@ theorem idemPlusOppositeIso_section :
   refine ComposableArrows.ext₁ (by rfl) (by rfl) ?_
   rfl
 
-open LeanFormalizations.Quasicategories (joinExtensions leftJoinExtensions
-  joinExtensionsOpIso joinExtensionsOpIso_projection joinExtensionsOpIso_hom_app_right
+open LeanFormalizations.Quasicategories
+  (joinExtensionsOpIso joinExtensionsOpIso_projection joinExtensionsOpIso_hom_app_right
   simplicialJoinOpIso simplicialJoinOpIso_naturality oppositeUnderJoinSimplexIso
   simplicialJoinUnderRightAdjunction simplicialJoinUnderRight_homEquiv_app_right yonedaEquiv_map_op)
 
-private def opUndercategoryIso {K C : SSet.{u}} (p : K ⟶ C) :
-    (simplicialUndercategory p).op ≅ simplicialOvercategory (SSet.opFunctor.map p) :=
-  SSet.opFunctor.mapIso (simplicialUndercategoryIsoShared p) ≪≫ joinExtensionsOpIso p ≪≫
-    (simplicialOvercategoryIsoShared _).symm
-
 private theorem opUndercategoryIso_projection {K C : SSet.{u}} (p : K ⟶ C) :
-    (opUndercategoryIso p).hom ≫ simplicialOvercategoryProjection (SSet.opFunctor.map p) =
+    (simplicialUndercategoryOpIso p).hom ≫ simplicialOvercategoryProjection (SSet.opFunctor.map p) =
       SSet.opFunctor.map (simplicialUndercategoryProjection p) := by
-  rw [opUndercategoryIso, Iso.trans_hom, Iso.trans_hom, Category.assoc, Category.assoc,
+  rw [simplicialUndercategoryOpIso, Iso.trans_hom, Iso.trans_hom, Category.assoc, Category.assoc,
     ← simplicialOvercategoryIsoShared_projection (SSet.opFunctor.map p),
     Iso.symm_hom, Iso.inv_hom_id_assoc, joinExtensionsOpIso_projection,
     Functor.mapIso_hom, ← Functor.map_comp, simplicialUndercategoryIsoShared_projection]
@@ -192,7 +189,7 @@ set_option backward.isDefEq.respectTransparency false in
 private theorem opUndercategoryIso_evaluate {K C T : SSet.{u}}
     (p : K ⟶ C) (x : T ⟶ simplicialUndercategory p) :
     (simplicialOvercategoryHomEquiv (SSet.opFunctor.map p) T.op
-      (SSet.opFunctor.map x ≫ (opUndercategoryIso p).hom)).val =
+      (SSet.opFunctor.map x ≫ (simplicialUndercategoryOpIso p).hom)).val =
       (simplicialJoinOpIso K T).inv ≫
         SSet.opFunctor.map (simplicialUndercategoryHomEquiv p T x).val := by
   let g := (simplicialUndercategoryHomEquiv p T x).val
@@ -238,16 +235,16 @@ private theorem opUndercategoryIso_evaluate {K C T : SSet.{u}}
     simp only [Category.assoc]
     rw [reassoc_of% joinOpIso_inv_naturality (𝟙 K) z]
   have he := simplicialOvercategoryIsoShared_homEquiv q
-    (SSet.opFunctor.map x ≫ (opUndercategoryIso p).hom)
-  have hh : (SSet.opFunctor.map x ≫ (opUndercategoryIso p).hom) ≫
+    (SSet.opFunctor.map x ≫ (simplicialUndercategoryOpIso p).hom)
+  have hh : (SSet.opFunctor.map x ≫ (simplicialUndercategoryOpIso p).hom) ≫
       (simplicialOvercategoryIsoShared q).hom = e k := by
-    rw [hk, opUndercategoryIso, Iso.trans_hom, Iso.trans_hom, Iso.symm_hom]
+    rw [hk, simplicialUndercategoryOpIso, Iso.trans_hom, Iso.trans_hom, Iso.symm_hom]
     rw [Category.assoc, Category.assoc, Category.assoc]
     change SSet.opFunctor.map x ≫ (SSet.opFunctor.mapIso (Iso.refl _)).hom ≫
       (joinExtensionsOpIso p).hom ≫ (simplicialOvercategoryIsoShared q).inv ≫
         (simplicialOvercategoryIsoShared q).hom = _
     rw [Iso.inv_hom_id, Category.comp_id, Functor.mapIso_refl, Iso.refl_hom, Category.id_comp]
-  change (e.symm ((SSet.opFunctor.map x ≫ (opUndercategoryIso p).hom) ≫
+  change (e.symm ((SSet.opFunctor.map x ≫ (simplicialUndercategoryOpIso p).hom) ≫
     (simplicialOvercategoryIsoShared q).hom)).right = _ at he
   rw [hh, Equiv.symm_apply_apply] at he
   exact he.symm
@@ -304,7 +301,7 @@ theorem strongRetractionUnderSliceCone_inr (v : WalkingRetract) :
 private def strongRetractionVertexOppositeSliceIso (v : WalkingRetract) :
     (simplicialUndercategory (nervePoint v : (Δ[0] : SSet.{u}) ⟶ IdemPlus.{u})).op ≅
       simplicialOvercategory (nervePoint v : (Δ[0] : SSet.{u}) ⟶ IdemPlus.{u}) :=
-  opUndercategoryIso (nervePoint v) ≪≫
+  simplicialUndercategoryOpIso (nervePoint v) ≪≫
     overcategoryChangeIso (SSet.opFunctor.map (nervePoint v)) (nervePoint v)
       (SSet.stdSimplex.opIso ⦋0⦌).symm idemPlusOppositeIso.{u} (idemPlusOppositeIso_point v)
 
@@ -371,84 +368,6 @@ theorem strongRetractionOppositeRelativeSlice_evaluation (v : WalkingRetract) :
     overcategoryChangeIso, simplicialOvercategoryHomEquiv_change, opUndercategoryIso_evaluate]
   rfl
 
-private def oppositeLeftCone {K C : SSet.{u}} (g : simplicialJoin (Δ[0] : SSet.{u}) K ⟶ C) :
-    simplicialJoin K.op (Δ[0] : SSet.{u}) ⟶ C.op :=
-  simplicialJoinBifunctor.map (𝟙 K.op ×ₘ (SSet.stdSimplex.opIso ⦋0⦌).inv) ≫
-    (simplicialJoinOpIso (Δ[0] : SSet.{u}) K).inv ≫ SSet.opFunctor.map g
-
-private theorem oppositeLeftCone_restrict {K C : SSet.{u}}
-    (g : simplicialJoin (Δ[0] : SSet.{u}) K ⟶ C) :
-    simplicialJoinInl K.op Δ[0] ≫ oppositeLeftCone g =
-      SSet.opFunctor.map (simplicialJoinInr Δ[0] K ≫ g) := by
-  rw [oppositeLeftCone, ← Category.assoc, simplicialJoinInl_naturality, Category.id_comp]
-  simp only [HigherToposTheory.simplicialJoinInl, HigherToposTheory.simplicialJoinInr]
-  change (LeanFormalizations.Quasicategories.simplicialJoinInl K.op (Δ[0] : SSet.{u}).op) ≫
-    (simplicialJoinOpIso (Δ[0] : SSet.{u}) K).inv ≫
-      SSet.opFunctor.map (show LeanFormalizations.Quasicategories.simplicialJoin (Δ[0] : SSet.{u}) K ⟶ C from g) = _
-  rw [← LeanFormalizations.Quasicategories.simplicialJoinOpIso_inr, Category.assoc,
-    Iso.hom_inv_id_assoc, ← Functor.map_comp]
-  rfl
-
-private theorem colimitCocone_of_isColimitDiagram {K C : SSet.{u}} (p : K ⟶ C)
-    (g : simplicialJoin K (Δ[0] : SSet.{u}) ⟶ C) (h : simplicialJoinInl K Δ[0] ≫ g = p)
-    (hg : IsColimitDiagram g) (c : (joinExtensions p) _⦋0⦌) (hc : c.right = g) :
-    LeanFormalizations.Quasicategories.IsColimitCocone p c := by
-  subst p
-  let v := (simplicialUndercategoryVertexEquiv _).symm ⟨g, rfl⟩
-  have hv := (isInfinityColimit_iff_isColimitCocone _ v).1 hg
-  convert hv using 1
-  apply Under.UnderMorphism.ext
-  rw [hc, simplicialUndercategoryIsoShared, Iso.refl_hom]
-  let t := (simplicialUndercategoryHomEquiv (simplicialJoinInl K Δ[0] ≫ g) Δ[0]).symm ⟨g, rfl⟩
-  simp only [NatTrans.id_app]
-  change g = (SSet.yonedaEquiv t).right
-  rw [← simplicialUndercategoryHomEquiv_stdSimplex_right, Equiv.apply_symm_apply]
-
-private theorem limitCone_of_colimit_opposite {K C : SSet.{u}}
-    (g : simplicialJoin (Δ[0] : SSet.{u}) K ⟶ C) (hg : IsColimitDiagram (oppositeLeftCone g)) :
-    IsLimitDiagram g := by
-  let p := simplicialJoinInr Δ[0] K ≫ g
-  let t := (simplicialOvercategoryHomEquiv p Δ[0]).symm ⟨g, rfl⟩
-  let v := SSet.yonedaEquiv t
-  let w := (simplicialOvercategoryIsoShared p).hom.app (op ⦋0⦌) v
-  let e := (simplicialJoinUnderRightAdjunction K).homEquiv Δ[0] (Under.mk p)
-  have hw : w.right = g := by
-    have he := simplicialOvercategoryIsoShared_homEquiv p t
-    change (e.symm (t ≫ (simplicialOvercategoryIsoShared p).hom)).right = _ at he
-    rw [Equiv.apply_symm_apply] at he
-    have ha := simplicialJoinUnderRight_homEquiv_app_right
-      (e.symm (t ≫ (simplicialOvercategoryIsoShared p).hom)) (op ⦋0⦌)
-      (SSet.yonedaEquiv (𝟙 (Δ[0] : SSet.{u})))
-    rw [Equiv.apply_symm_apply, Equiv.symm_apply_apply] at ha
-    change w.right = _ at ha
-    rw [← prod_id] at ha
-    rw [LeanFormalizations.Quasicategories.simplicialJoinBifunctor.map_id
-      ((Δ[0] : SSet.{u}), K)] at ha
-    exact ha.trans ((Category.id_comp _).trans he)
-  let j := LeanFormalizations.Quasicategories.leftJoinExtensionsOpIso p
-  let c := j.hom.app (op ⦋0⦌) (SSet.opObjEquiv.symm w)
-  have hc : c.right = oppositeLeftCone g := by
-    change (LeanFormalizations.Quasicategories.oppositeJoinSimplexIso K ⦋0⦌).inv ≫
-      SSet.opFunctor.map (SSet.opObjEquiv (SSet.opObjEquiv.symm w)).right = _
-    rw [Equiv.apply_symm_apply, hw, LeanFormalizations.Quasicategories.oppositeJoinSimplexIso,
-      Iso.trans_inv, Functor.mapIso_inv, Iso.prod_inv, Iso.refl_inv, Category.assoc]
-    rfl
-  have h₁ := colimitCocone_of_isColimitDiagram _ _ (oppositeLeftCone_restrict g) hg c hc
-  have h₂ := LeanFormalizations.Quasicategories.IsFinal.map_iso h₁
-    (SSet.opFunctor.mapIso j.symm)
-  have h₃ := LeanFormalizations.Quasicategories.IsFinal.map_iso h₂
-    (SSet.opFunctorCompOpFunctorIso.app (leftJoinExtensions p))
-  change IsInfinityLimit p v
-  apply (isInfinityLimit_iff_isLimitCone p v).2
-  change LeanFormalizations.Quasicategories.IsFinal (leftJoinExtensions p) w
-  have hw' : ((SSet.opFunctorCompOpFunctorIso.app (leftJoinExtensions p)).hom.app (op ⦋0⦌))
-      ((SSet.opFunctor.mapIso j.symm).hom.app (op ⦋0⦌) (SSet.opObjEquiv.symm c)) = w := by
-    rw [Functor.mapIso_hom, SSet.opFunctor_map, Equiv.apply_symm_apply, Iso.symm_hom]
-    change SSet.opObjEquiv (j.inv.app (op ⦋0⦌) c) = w
-    rw [show j.inv.app (op ⦋0⦌) c = SSet.opObjEquiv.symm w from
-      ConcreteCategory.congr_hom (congr_app j.hom_inv_id (op ⦋0⦌)) _, Equiv.apply_symm_apply]
-  rwa [hw'] at h₃
-
 private theorem isColimitDiagram_precomp_iso {K L C : SSet.{u}} [C.Quasicategory]
     (e : K ≅ L) (g : simplicialJoin L (Δ[0] : SSet.{u}) ⟶ C) (h : IsColimitDiagram g) :
     IsColimitDiagram (simplicialJoinBifunctor.map (e.hom ×ₘ 𝟙 (Δ[0] : SSet.{u})) ≫ g) := by
@@ -476,7 +395,7 @@ theorem strongRetraction_isRightKanExtension_of_opposite {C : SSet.{u}} [C.op.Qu
         (simplicialOvercategoryProjection (nervePoint v)))).val ≫
           idemPlusOppositeIso.{u}.inv ≫ SSet.opFunctor.map F)) :
     IsLimitDiagram (strongRetractionUnderSliceCone v ≫ F) := by
-  apply limitCone_of_colimit_opposite
+  apply (isLimitDiagram_iff_isColimitDiagram_opposite _).2
   have h' := isColimitDiagram_precomp_iso (strongRetractionOppositeRelativeSlice v) _ h
   rw [← Category.assoc, strongRetractionOppositeRelativeSlice_evaluation] at h'
   let m : simplicialJoin (strongRetractionUnderSlice.{u} v).op (Δ[0] : SSet.{u}) ⟶
