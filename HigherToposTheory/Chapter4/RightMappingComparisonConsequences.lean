@@ -34,10 +34,11 @@ Corollary 2.2.3.12) is not formalized.
   followed by the shared composite `f″ ∘ f′`. Here `f′` is the shared form of the map `φ` of
   Proposition 2.2.3.15 (`Straightening.fiberToStraightening`) for the shared slice projection
   `S_{/t} → S` at `s`. The statement is deduced from Proposition 2.2.4.1, the reverse of the
-  order in HTT. It covers **one** right fibration only, and only the *shared* form of `φ`, which
-  has not yet been compared with the Book's `coherentFirstFiberComparison`. So the 2.2.3.15
-  ledger row stays `planned`. Proposition 2.2.3.15 for an arbitrary right fibration over an
-  arbitrary simplicial set is not proved here (hub issue #1791).
+  order in HTT. The scope is the slice projection at each vertex of a quasicategory.
+  `HigherToposTheory.Chapter4.ArbitraryBaseFirstFiber` identifies this shared map with the
+  Book's `coherentFirstFiberComparison` after the identity-label cone isomorphism.
+  `HigherToposTheory.Chapter4.FirstFiberWeakEquivalence` proves the assertion for every
+  right fibration over an arbitrary simplicial set.
 * HTT Corollary 1.2.12.5 at both printed scopes. `SimplicialMap.isHFinal_of_isFinal`: a strongly
   final vertex of an arbitrary simplicial set is final in the sense of Definition 1.2.12.1.
   `SimplicialMap.isHFinal_iff_isFinal`: for a quasicategory the converse holds as well.
@@ -93,9 +94,7 @@ homotopy equivalence. The printed map `f` of Proposition 2.2.4.1 is the Q-realiz
 `rightMappingSpaceIso s t` followed by `f″ ∘ f′`, and the second factor `f″` is a weak homotopy
 equivalence, so this follows from Proposition 2.2.4.1
 (`simplicialGeometricWeakEquivalences_rightMappingComparison_iff`). It is HTT
-Proposition 2.2.3.15 for that right fibration only, and for the shared form of the map `φ`. That
-form has not yet been compared with the Book's `coherentFirstFiberComparison`, so the 2.2.3.15
-ledger row stays `planned`. -/
+Proposition 2.2.3.15 for the slice projection, stated using the shared form of the map `φ`. -/
 theorem simplicialGeometricWeakEquivalences_fiberToStraightening_sliceProjection {S : SSet.{u}}
     [S.Quasicategory] (s t : S _⦋0⦌) :
     simplicialGeometricWeakEquivalences (Quasicategories.Straightening.fiberToStraightening
