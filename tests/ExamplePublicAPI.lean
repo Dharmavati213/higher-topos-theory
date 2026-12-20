@@ -47,6 +47,14 @@ example : List Lean.Name := [
   ``smallLeftFibration_classification,
   ``smallLeftFibrationOppositeAmbientComparison]
 
+-- CatInfinity
+example : List Lean.Name := [
+  ``catInfinity.vertexEquiv,
+  ``catInfinity.edgeEquiv,
+  ``catInfinity.homInclusion,
+  ``catInfinity.range_homInclusion,
+  ``mem_equivalenceCore_uliftFunctor_iff]
+
 -- Full factorization systems
 example : List Lean.Name := [
   ``factorizationLongEdge,
