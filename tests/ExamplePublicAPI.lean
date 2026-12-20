@@ -798,3 +798,8 @@ example : List Lean.Name := [
   ``TopologicalCategory.HomotopyFiberProduct.fromStrictCone_unique,
   ``TopologicalCategory.HomotopyFiberProduct.toHomotopyCategoryPullback_fst,
   ``TopologicalCategory.HomotopyFiberProduct.toHomotopyCategoryPullback_snd]
+
+-- IdempotentCompletionInitial
+example : List Lean.Name := [
+  ``isWeaklyContractible_of_fullyFaithful_of_edge_to_initial,
+  ``isWeaklyContractible_of_fullyFaithful_of_retractDense]
