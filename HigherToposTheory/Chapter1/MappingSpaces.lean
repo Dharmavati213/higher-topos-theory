@@ -30,7 +30,7 @@ in the sense of Definition 1.2.10.1 (`isFullyFaithful_iff_isIso_homotopyMappingS
 **Warning 1.2.2.2.** The same symbol also denotes, for objects `X` and `Y` of `(Set_Δ)/S`, the
 simplicial set `Y^X ×_{S^X} {φ}` with `φ` the structure map of `X` (`overMappingSpace`). It is
 the strict fibre of postcomposition `Y^X ⟶ S^X` over the vertex `φ`
-(`overMappingSpace_isPullback`, `functionSpaceDiagramPoint_vertex`). Its maps from `K` are the
+(`overMappingSpace_isPullback`, `overMappingSpace_fiberPoint_vertex`). Its maps from `K` are the
 maps `X × K ⟶ Y` over `S` (`overMappingSpaceHomEquiv`); its vertices are the maps `X ⟶ Y` over
 `S` (`overMappingSpaceVertexEquiv`).
 
@@ -96,14 +96,16 @@ abbrev homotopyMappingSpace (S : SSet.{u}) (x y : S _⦋0⦌) :
     SimplicialMap.homotopyEnrichmentVertex S y
 
 /-- `Map_S(x, y)` is the class in `H` of the hom `Map_{C[S]}(x, y)` of the coherent realization
-between the objects labelled by `x` and `y`. -/
+between the objects labelled by `x` and `y`. This is `SimplicialMap.homotopyEnrichment_hom`
+stated for `Map_S(x, y)`. -/
 theorem homotopyMappingSpace_eq (S : SSet.{u}) (x y : S _⦋0⦌) :
     homotopyMappingSpace S x y = toSimplicialGeometricHomotopyCategory.obj
       (realizedHom coherentRealization coherentRealizationObjectsIso x y) :=
-  rfl
+  SimplicialMap.homotopyEnrichment_hom x y
 
 /-- A simplicial map `f : S ⟶ T` induces `Map_S(x, y) ⟶ Map_T(f x, f y)`, the class of its
 action on coherent homs. -/
+@[expose]
 def homotopyMappingSpaceMap {S T : SSet.{u}} (f : S ⟶ T) (x y : S _⦋0⦌) :
     homotopyMappingSpace S x y ⟶ homotopyMappingSpace T (f.app (op ⦋0⦌) x) (f.app (op ⦋0⦌) y) :=
   toSimplicialGeometricHomotopyCategory.map
@@ -164,15 +166,16 @@ abbrev overMappingSpace {S : SSet.{u}} (X Y : Over S) : SSet.{u} :=
   sectionSpace Y.hom X.hom
 
 /-- The vertex of `S^X` along which `Map_S(X, Y)` is the fibre corresponds to the structure map. -/
-theorem functionSpaceDiagramPoint_vertex {S : SSet.{u}} (X : Over S) :
+theorem overMappingSpace_fiberPoint_vertex {S : SSet.{u}} (X : Over S) :
     SSet.yonedaEquiv (functionSpaceDiagramPoint X.hom) =
       SSet.functionSpaceVertexEquiv X.left S X.hom :=
   Equiv.apply_symm_apply _ _
 
 /-- `Map_S(X, Y)` is the pullback of postcomposition `Y^X ⟶ S^X` along the vertex `φ`. -/
 theorem overMappingSpace_isPullback {S : SSet.{u}} (X Y : Over S) :
-    IsPullback (pullback.fst ((ihom X.left).map Y.hom) (functionSpaceDiagramPoint X.hom))
-      (pullback.snd ((ihom X.left).map Y.hom) (functionSpaceDiagramPoint X.hom))
+    IsPullback
+      (pullback.fst _ _ : overMappingSpace X Y ⟶ (ihom X.left).obj Y.left)
+      (pullback.snd _ _ : overMappingSpace X Y ⟶ (Δ[0] : SSet.{u}))
       ((ihom X.left).map Y.hom) (functionSpaceDiagramPoint X.hom) :=
   IsPullback.of_hasPullback _ _
 
@@ -221,6 +224,7 @@ variable {C : SSet.{u}}
 
 /-- `Hom^L_C(x, y)` is the opposite of the Book right mapping space `Hom^R_{C^op}(y, x)`, which is
 the printed definition. -/
+@[expose]
 def leftMappingSpaceIsoOpRightMappingSpace (x y : C _⦋0⦌) :
     leftMappingSpace x y ≅
       (rightMappingSpace (C := C.op) (SSet.opObjEquiv.symm y) (SSet.opObjEquiv.symm x)).op :=
@@ -545,6 +549,19 @@ vertices `x` and `y` with `Hom^L_S(x, y)` not isomorphic to `Hom^R_S(x, y)`. -/
 theorem exists_isEmpty_iso_leftMappingSpace_rightMappingSpace :
     ∃ (S : SSet.{u}) (x y : S _⦋0⦌), IsEmpty (leftMappingSpace x y ≅ rightMappingSpace x y) :=
   ⟨W.{u}, wa, wb, ⟨fun i ↦ not_edgesAreLoops_right (edgesAreLoops_left.of_iso i)⟩⟩
+
+/-- **HTT Remark 1.2.2.5, the reading with opposites.** There are a simplicial set `S` and vertices
+`x` and `y` with `Hom^R_{S^op}(x, y)` not isomorphic to the opposite of `Hom^R_S(y, x)`. Such an
+isomorphism would give `Hom^L_S(y, x) ≅ Hom^R_S(y, x)` through
+`leftMappingSpaceIsoOpRightMappingSpace`. -/
+theorem exists_isEmpty_iso_rightMappingSpace_op_op :
+    ∃ (S : SSet.{u}) (x y : S _⦋0⦌), IsEmpty
+      (rightMappingSpace (C := S.op) (SSet.opObjEquiv.symm x) (SSet.opObjEquiv.symm y) ≅
+        (rightMappingSpace y x).op) := by
+  obtain ⟨S, a, b, h⟩ := exists_isEmpty_iso_leftMappingSpace_rightMappingSpace.{u}
+  refine ⟨S, b, a, ⟨fun i ↦ h.false ?_⟩⟩
+  exact leftMappingSpaceIsoOpRightMappingSpace a b ≪≫ SSet.opFunctor.mapIso i ≪≫
+    SSet.opFunctorCompOpFunctorIso.app _
 
 end Witness
 

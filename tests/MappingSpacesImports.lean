@@ -14,8 +14,8 @@ spaces of Remark 1.2.2.5 with their comparisons. This file is itself a module, s
 -/
 
 open CategoryTheory Limits Opposite SSet HigherToposTheory
-open LeanFormalizations.Quasicategories (sectionSpace)
-open LeanFormalizations.Quasicategories.RightMappingComparison (realizedHom)
+open LeanFormalizations.Quasicategories (sectionSpace leftMappingSpaceOpIso)
+open LeanFormalizations.Quasicategories.RightMappingComparison (realizedHom realizedHomMap)
 open scoped Simplicial
 
 universe u
@@ -33,6 +33,20 @@ example (S : SSet.{u}) (x y : S _⦋0⦌) :
 example (S : SSet.{u}) (x y : S _⦋0⦌) :
     homotopyMappingSpace S x y = toSimplicialGeometricHomotopyCategory.obj
       (realizedHom coherentRealization coherentRealizationObjectsIso x y) :=
+  rfl
+
+-- The induced map is exposed: it is the localized action on coherent homs.
+example {S T : SSet.{u}} (f : S ⟶ T) (x y : S _⦋0⦌) :
+    homotopyMappingSpaceMap f x y = toSimplicialGeometricHomotopyCategory.map
+      (realizedHomMap coherentRealization coherentRealizationObjectsIso f rfl rfl) :=
+  rfl
+
+-- The left mapping space comparison is exposed: the shared duality isomorphism followed by the
+-- Book identification of right mapping spaces.
+example {C : SSet.{u}} (x y : C _⦋0⦌) :
+    leftMappingSpaceIsoOpRightMappingSpace x y =
+      (SSet.opFunctorCompOpFunctorIso.app _).symm ≪≫
+        SSet.opFunctor.mapIso (leftMappingSpaceOpIso x y ≪≫ (rightMappingSpaceIso _ _).symm) :=
   rfl
 
 -- The relative mapping object is the shared strict fibre of the function space.
@@ -58,7 +72,7 @@ example : List Lean.Name := [
   ``HigherToposTheory.rightMappingSpaceIsoHomotopyMappingSpace,
   ``HigherToposTheory.rightMappingSpaceIsoHomotopyMappingSpace_hom,
   ``HigherToposTheory.overMappingSpace,
-  ``HigherToposTheory.functionSpaceDiagramPoint_vertex,
+  ``HigherToposTheory.overMappingSpace_fiberPoint_vertex,
   ``HigherToposTheory.overMappingSpace_isPullback,
   ``HigherToposTheory.overMappingSpaceHomEquiv,
   ``HigherToposTheory.overMappingSpaceVertexEquiv,
@@ -71,4 +85,5 @@ example : List Lean.Name := [
   ``HigherToposTheory.rightMappingSpaceCylinderInclusion_naturality,
   ``HigherToposTheory.exists_hasSimplicialHomotopyInverse_rightMappingSpace_leftMappingSpace,
   ``HigherToposTheory.exists_isEmpty_iso_rightMappingSpace_op,
-  ``HigherToposTheory.exists_isEmpty_iso_leftMappingSpace_rightMappingSpace]
+  ``HigherToposTheory.exists_isEmpty_iso_leftMappingSpace_rightMappingSpace,
+  ``HigherToposTheory.exists_isEmpty_iso_rightMappingSpace_op_op]
