@@ -39,7 +39,8 @@ colimit cone maps to it (`nonempty_rightMappingSpace_apex_of_isColimitDiagram`).
 This part uses only that `C` is a quasicategory and that `V` is a colimit of `U•`. It holds
 for every simplicial object `U•` and every cone over `U•` with apex `X`, so it does not need
 the semitopos hypotheses of HTT Definition 6.2.3.1. The first part, that `p₀` is a
-monomorphism, is not proved here.
+monomorphism, is not proved here. The pullback and colimit-comparison steps it needs are in
+`HigherToposTheory.Chapter6.ColimitTransformations`.
 -/
 
 public section

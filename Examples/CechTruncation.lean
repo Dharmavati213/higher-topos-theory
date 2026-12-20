@@ -3,12 +3,14 @@ module
 import all HigherToposTheory.Chapter6.GroupoidObjects
 import HigherToposTheory.Chapter6.CechTruncation
 import HigherToposTheory.Chapter4.WeaklyContractibleColimits
+import HigherToposTheory.Chapter2.LeftFibrationEquivalences
 
 /-! The hypotheses of the universal property in HTT Proposition 6.2.3.4 are met by a constant
-diagram and an identity morphism in any quasicategory. -/
+diagram and an identity morphism in any quasicategory, and, in the walking isomorphism, by a
+constant diagram and a monomorphism that is not an identity. -/
 
-open CategoryTheory Limits Opposite SSet
-open scoped Simplicial
+open CategoryTheory HomotopicalAlgebra Limits MorphismProperty Opposite SSet
+open scoped Simplicial SSet.modelCategoryQuillen
 
 namespace HigherToposTheory
 
@@ -69,6 +71,44 @@ example :
         (overcategoryVertex (idEdge x))) :=
   CechTruncation.nonempty_edge_apex_overcategoryVertex_iff (isColimitDiagram_constCechDiagram x)
     (isMonomorphism_of_edge_eq_σ x (target_constCechDiagram x) (idEdge x) rfl)
+
+/-! ### A monomorphism that is not an identity -/
+
+/-- The walking isomorphism `x₀ ≅ x₁`. -/
+private abbrev walk := SSet.coherentIso.{u}
+
+private instance : walk.{u}.KanComplex :=
+  (isFibrant_iff _).2 ((SSet.modelCategoryQuillen.fibration_iff _).2
+    (antitone_rlp SSet.modelCategoryQuillen.J_le_monomorphisms _ coherentIso.rlp_terminal_from))
+
+/-- The edge `x₀ → x₁` of the walking isomorphism, into the outer cone point of the constant
+diagram at `x₁`. -/
+private def walkEdge : SSet.Edge coherentIso.x₀
+    (CechTruncation.target (constCechDiagram (C := walk.{u}) coherentIso.x₁)) :=
+  SSet.Edge.mk coherentIso.hom.edge coherentIso.hom.src_eq
+    (coherentIso.hom.tgt_eq.trans (target_constCechDiagram _).symm)
+
+/-- An edge with the underlying simplex of `x₀ → x₁` is a monomorphism, being an equivalence. -/
+private theorem isMonomorphism_of_edge_eq_hom {y : walk.{u} _⦋0⦌} (hy : y = coherentIso.x₁)
+    (f : SSet.Edge coherentIso.x₀ y) (hf : f.edge = coherentIso.hom.edge) : IsMonomorphism f := by
+  subst hy
+  have hEq : f = coherentIso.hom := SSet.Edge.ext hf
+  subst hEq
+  have h : IsTruncatedMorphism (-2) coherentIso.hom := by
+    rw [isTruncatedMorphism_neg_two_iff_isIso,
+      isIso_homMk_iff_nonempty_invStruct]
+    exact ⟨coherentIso.invStructHom⟩
+  exact h.mono (by omega)
+
+/-- The universal property applies to the constant diagram at `x₁` and the non-identity
+monomorphism `x₀ → x₁` of the walking isomorphism. -/
+example :
+    Nonempty (SSet.Edge (CechTruncation.apex (constCechDiagram (C := walk.{u}) coherentIso.x₁))
+        (overcategoryVertex walkEdge)) ↔
+      Nonempty (SSet.Edge (CechTruncation.base (constCechDiagram (C := walk.{u}) coherentIso.x₁)
+        (CechTruncation.degreeVertex 0)) (overcategoryVertex walkEdge)) :=
+  CechTruncation.nonempty_edge_apex_overcategoryVertex_iff (isColimitDiagram_constCechDiagram _)
+    (isMonomorphism_of_edge_eq_hom (target_constCechDiagram _) walkEdge rfl)
 
 end
 
