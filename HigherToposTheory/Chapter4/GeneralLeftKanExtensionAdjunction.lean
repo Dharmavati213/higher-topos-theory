@@ -5,6 +5,7 @@ public import HigherToposTheory.Chapter5.FiberInitialSectionAdjunction
 import HigherToposTheory.Chapter2.ArrowBifibrations
 import HigherToposTheory.Chapter2.BifibrationOpposite
 import HigherToposTheory.Chapter2.InnerFibrationsJoyal
+import HigherToposTheory.Chapter4.PointedMappingFibration
 import HigherToposTheory.Chapter4.PointwiseKanExtensionCocartesian
 import HigherToposTheory.Chapter4.PushoutPasting
 import HigherToposTheory.Chapter4.RightMappingComparisonConsequences
@@ -16,9 +17,8 @@ import LeanFormalizations.Quasicategories.LeftMappingSpaceContractions
 import LeanFormalizations.Quasicategories.OppositeCoconeFibers
 import LeanFormalizations.Quasicategories.SimplicialSlicePullbackLifting
 import LeanFormalizations.Quasicategories.TrivialFibrationIsoClasses
-import all HigherToposTheory.Chapter2.InfinityColimits
 import all HigherToposTheory.Chapter4.FixedTargetSliceComparison
-import all HigherToposTheory.Chapter4.PointedYonedaTransport
+import all HigherToposTheory.Chapter2.InfinityColimits
 import all HigherToposTheory.Chapter4.PointwiseKanExtensionSection
 import all HigherToposTheory.Chapter4.FullInclusionKanExtensionFunctor
 
@@ -681,7 +681,7 @@ private theorem identityToFixedTarget (X : SSet.{u}) (y : X _⦋0⦌) :
   rw [← Category.assoc, ← fixedTargetFatHomEquiv_natural, Category.comp_id]
   simp only [fixedTargetFatHomEquiv, Equiv.trans_apply, targetFiberHomEquiv, Equiv.coe_fn_mk,
     pullback.lift_fst, targetCylinderEquiv]
-  rw [fatOvercategoryHomEquiv_comparison, actualIdentity_joinMap, SSet.comp_const,
+  rw [fatOvercategoryHomEquiv_comparison, actualPointOvercategoryIdentity_evaluation, SSet.comp_const,
     SSet.comp_const, SSet.comp_const, ← curry_natural_left, whiskerLeft_snd, SSet.comp_const]
 
 set_option maxHeartbeats 1200000 in
