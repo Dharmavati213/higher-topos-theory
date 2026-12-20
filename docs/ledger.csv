@@ -174,7 +174,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 2.2.3.6,Lemma,2.2.3,100,82,proved,HigherToposTheory.rightFibrationPointwiseEquivalence_tfae | HigherToposTheory.sectionSpace_kanComplex_of_rightFibration,Equivalence of the actual strict vertex-fiber criterion and a simplicial inverse over the original base and the Kan mapping-space criterion for every slice object.
 2.2.3.7,Lemma,2.2.3,101,83,proved,HigherToposTheory.ordinalAdjoint_pointwiseEquivalence_of_components_weakEquivalence | HigherToposTheory.ordinalAdjoint_pointwiseEquivalence_of_components_isIso_kanClass | HigherToposTheory.isIso_toKanHomotopyCategory_map_of_simplicialGeometricWeakEquivalences,Original geometric hypothesis: objectwise Kan diagram and componentwise geometric weak equivalences give a pointwise equivalence of right fibrations over the ordinal. The Kan-class version is #1507 and the geometric-to-Kan step is #1644.
 2.2.3.8,Notation,2.2.3,101,83,planned,,
-2.2.3.9,Lemma,2.2.3,101,83,planned,,
+2.2.3.9,Lemma,2.2.3,101,83,proved,HigherToposTheory.contravariantBifibrantToRightFibration_simplex | HigherToposTheory.contravariantBifibrantToRightFibration_isGeometricEquivalence,The original enriched inclusion induces the identity on each slice mapping space. An actual contravariant fibrant replacement of a right fibration gives a simplicial homotopy inverse over the unchanged base and hence an isomorphism in the component category. Hub #3151.
 2.2.3.10,Lemma,2.2.3,101,83,planned,,
 2.2.3.11,Proposition,2.2.3,101,83,planned,,
 2.2.3.12,Corollary,2.2.3,103,85,planned,,
