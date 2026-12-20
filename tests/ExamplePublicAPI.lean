@@ -798,3 +798,14 @@ example : List Lean.Name := [
   ``TopologicalCategory.HomotopyFiberProduct.fromStrictCone_unique,
   ``TopologicalCategory.HomotopyFiberProduct.toHomotopyCategoryPullback_fst,
   ``TopologicalCategory.HomotopyFiberProduct.toHomotopyCategoryPullback_snd]
+
+-- FullKappaSmallColimits and DiagramDecompositionColimitComparison
+example : List Lean.Name :=
+  [ ``natSkeletalDiagram
+  , ``isColimit_natSkeletalCocone
+  , ``exists_skeletalDecomposition_colimit_of_natSpine
+  , ``exists_isColimitDiagram_of_admitsKappaSmallCoproducts
+  , ``isKappaClosed_of_admitsKappaSmallCoproducts
+  , ``DiagramDecomposition.trivialKanFibrations_colimitComparison_of_simplexLiftConditions
+  , ``DiagramDecomposition.exists_colimit_at_iff_of_simplexLiftConditions
+  ]
