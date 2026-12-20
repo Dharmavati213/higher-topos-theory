@@ -1,12 +1,15 @@
 module
 
-import HigherToposTheory.Chapter3.MarkedRelativeNerveAdjunction
+import HigherToposTheory.Chapter3.MarkedRelativeNerveQuillenEquivalence
+import HigherToposTheory.Chapter3.MarkedHornSliceGenerators
+import HigherToposTheory.Chapter3.CartesianEquivalenceClosure
+import HigherToposTheory.Chapter4.CategoricalEquivalenceApplications
 import LeanFormalizations.Quasicategories.LeftFibrationSmooth
 
 /-! The original relative-nerve maps on a nonidentity indexing arrow. -/
 
 open CategoryTheory HigherToposTheory HigherToposTheory.RelativeNerve Opposite
-open LeanFormalizations.Quasicategories
+open LeanFormalizations.Quasicategories HigherToposTheory.MarkedSSet
 open scoped Simplicial
 
 noncomputable section
@@ -63,3 +66,46 @@ example :
   dsimp only
   erw [markedAdjunction.left_triangle_components]
   exact ⟨rfl, by decide⟩
+
+
+private def oppositeIndexingEdge : (Δ[1] : SSet.{0}) ⟶ B.op :=
+  (SSet.stdSimplex.opIso ⦋1⦌).inv ≫ SSet.opFunctor.map indexingEdge
+
+private def lastHornOverOpposite := sliceCell (lastHornInclusion 0) oppositeIndexingEdge
+
+private def markedOppositeEquivalence : MarkedSSetOver B ≌ MarkedSSetOver B.op :=
+  letI : (oppositeOver B).IsEquivalence := oppositeOver_isEquivalence B
+  (oppositeOver B).asEquivalence
+
+private def markedEndpointInclusion := markedOppositeEquivalence.inverse.map lastHornOverOpposite
+
+private def endpointComparison :
+    Arrow.mk ((oppositeOver B).map markedEndpointInclusion) ≅
+      Arrow.mk lastHornOverOpposite :=
+  Arrow.isoMk
+    (markedOppositeEquivalence.counitIso.app _)
+    (markedOppositeEquivalence.counitIso.app _)
+    (markedOppositeEquivalence.counitIso.hom.naturality lastHornOverOpposite).symm
+
+-- The marked endpoint inclusion over the nonidentity arrow is a nonisomorphism,
+-- and its original left-adjoint component over the target is an equivalence.
+example :
+    ¬ IsIso markedEndpointInclusion ∧
+      absoluteCartesianEquivalences ((markedLeftAdjointFunctor.map markedEndpointInclusion).app (1 : Fin 2)) := by
+  have hc : IsCartesianEquivalence lastHornOverOpposite :=
+    isCartesianEquivalence_of_markedAnodyne _ (markedAnodyne_lastHornInclusion 0)
+  have h : cocartesianEquivalences B markedEndpointInclusion := by
+    let W := cartesianEquivalences B.op
+    let e := endpointComparison
+    have hleft : W e.hom.left := isCartesianEquivalence_of_isIso _
+    have hright : W e.hom.right := isCartesianEquivalence_of_isIso _
+    exact W.of_postcomp _ _ hright (e.hom.w ▸ W.comp_mem _ _ hleft hc)
+  refine ⟨?_, absoluteCartesianEquivalences_markedLeftAdjoint_map_of_cocartesian _ h _⟩
+  intro hIso
+  have hMap : IsIso (markedOppositeEquivalence.functor.map markedEndpointInclusion) := inferInstance
+  let : IsIso lastHornOverOpposite :=
+    ((MorphismProperty.isomorphisms _).arrow_iso_iff endpointComparison).1 hMap
+  let : IsIso (lastHornInclusion.{0} 0) :=
+    (Over.forget _).map_isIso lastHornOverOpposite
+  exact not_markedAnodyne_oppositeFunctor_map_lastHornInclusion_zero
+    (markedAnodyne.of_isIso (oppositeFunctor.map (lastHornInclusion 0)))
