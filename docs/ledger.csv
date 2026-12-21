@@ -1658,7 +1658,7 @@ A.3.3.1,Definition,A.3.3,888,870,planned,,
 A.3.3.2,Proposition,A.3.3,888,870,proved,HigherToposTheory.EnrichedFunctorCategory.exists_enrichedDiagramModelStructures,The original enriched diagrams carry both combinatorial structures with the specified classes. The tensor pushout-product condition and cofibrancy of enriching objects supply the projective argument.
 A.3.3.3,Lemma,A.3.3,888,870,proved,HigherToposTheory.EnrichedFunctorCategory.exists_enrichedDiagramWeakSaturationGenerators,One regular rank bounds the generator endpoints and the index objects and makes all index-hom cotensors accessible at that rank. Bounded original enriched transformations generate the pointwise class.
 A.3.3.4,Remark,A.3.3,888,870,planned,,
-A.3.3.5,Remark,A.3.3,889,871,planned,,
+A.3.3.5,Remark,A.3.3,889,871,proved,HigherToposTheory.EnrichedFunctorCategory.enrichedDiagramCofibrationGeneration | HigherToposTheory.EnrichedFunctorCategory.projectiveCofibrations_eq_weakSaturation_free | HigherToposTheory.EnrichedFunctorCategory.freeEvaluation_map_component_cofibration | HigherToposTheory.EnrichedFunctorCategory.injectiveFibrations_le_projectiveFibrations,The projective cofibrations are the weak saturation of the actual free enriched diagram maps on all ambient cofibrations. The original hom object tensors the coefficient map at each component. Projective cofibrations are injective cofibrations and injective fibrations are projective fibrations.
 A.3.3.6,Proposition,A.3.3,889,871,planned,,
 A.3.3.7,Proposition,A.3.3,889,871,planned,,
 A.3.3.8,Proposition,A.3.3,890,872,planned,,
