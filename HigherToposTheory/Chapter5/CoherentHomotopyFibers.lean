@@ -16,7 +16,7 @@ import LeanFormalizations.Quasicategories.IsofibrationCategoricalFibration
 For a map `φ : A ⟶ F` and a vertex `g` of `F`, `coherentFiber φ g` is the simplicial set of
 pairs of a simplex of `A` and a family of free-living isomorphisms in `F` from its image to `g`.
 If `A` and `F` are quasicategories and `φ` is a categorical equivalence onto a full subcategory
-containing `g` and closed under isomorphism, this simplicial set is a contractible Kan complex.
+containing `g`, this simplicial set is a contractible Kan complex.
 The proof extends the object over a monomorphism in `A` first and the family of isomorphisms
 afterwards, by lifting against the restriction to the two endpoints.
 -/
@@ -297,15 +297,16 @@ private theorem rlp_coherentFiber (hr : categoricalEquivalences r) (g : B _⦋0�
 
 end Path
 
-/-! ### Full subcategories closed under isomorphism -/
+/-! ### Full subcategories -/
 
 section FullSubcategory
 
 variable {A F : SSet.{u}} {Q : ObjectProperty F.HomotopyCategory}
 
-private theorem family_lift (hQ : ∀ {x y : F.HomotopyCategory}, (x ≅ y) → Q y → Q x)
-    {T : SSet.{u}} (h : T ⟶ (ihom coherentIso.{u}).obj F) {g : F _⦋0⦌}
+private theorem family_lift {T : SSet.{u}} (h : T ⟶ (ihom coherentIso.{u}).obj F) {g : F _⦋0⦌}
     (hg : Q (HomotopyCategory.mk g))
+    (h₀ : ∀ t : T _⦋0⦌, Q (HomotopyCategory.mk
+      ((h ≫ coherentIsoEvaluation F coherentIso.x₀).app (op ⦋0⦌) t)))
     (h₁ : h ≫ coherentIsoEvaluation F coherentIso.x₁ = SSet.const g) :
     ∃ h' : T ⟶ (ihom coherentIso.{u}).obj (fullSubcategory F Q : SSet.{u}),
       h' ≫ (ihom coherentIso.{u}).map (fullSubcategory F Q).ι = h := by
@@ -325,8 +326,8 @@ private theorem family_lift (hQ : ∀ {x y : F.HomotopyCategory}, (x ≅ y) → 
     change Q (HomotopyCategory.mk ((uncurry h).app (op ⦋0⦌) (j, t)))
     rw [← slice_vertex]
     rcases hj with rfl | rfl
-    · obtain ⟨e⟩ := nonempty_iso_of_coherentIso (slice h t)
-      exact hQ e (ht.symm ▸ hg)
+    · rw [slice_evaluation]
+      exact h₀ t
     · exact ht.symm ▸ hg
   refine ⟨curry (Subcomplex.lift (uncurry h) hr), ?_⟩
   rw [← curry_natural_right, Subcomplex.lift_ι, curry_uncurry]
@@ -337,11 +338,11 @@ private theorem evaluation_naturality {X Y : SSet.{u}} (f : X ⟶ Y) (v : cohere
     uncurry_natural_right, ← Category.id_comp (coherentIsoEvaluation X v),
     comp_coherentIsoEvaluation, Category.assoc, Category.assoc]
 
-/-- If `φ` corestricts to a categorical equivalence onto a full subcategory which is closed under
-isomorphism and contains `g`, then the objects of `A` with a coherent isomorphism from their
-image to `g` form a contractible Kan complex. -/
+/-- If `φ` corestricts to a categorical equivalence onto a full subcategory which contains `g`,
+then the objects of `A` with a coherent isomorphism from their image to `g` form a contractible
+Kan complex. The full subcategory need not be closed under isomorphism, because both ends of
+every isomorphism in the fiber already lie in it. -/
 theorem coherentFiber_contractibleKan [A.Quasicategory] [F.Quasicategory]
-    (hQ : ∀ {x y : F.HomotopyCategory}, (x ≅ y) → Q y → Q x)
     {r : A ⟶ (fullSubcategory F Q : SSet.{u})} (hr : categoricalEquivalences r) {φ : A ⟶ F}
     (hφ : r ≫ (fullSubcategory F Q).ι = φ) {g : F _⦋0⦌} (hg : Q (HomotopyCategory.mk g)) :
     (coherentFiber φ g).KanComplex ∧
@@ -350,7 +351,14 @@ theorem coherentFiber_contractibleKan [A.Quasicategory] [F.Quasicategory]
   let : (B : SSet.{u}).Quasicategory := fullSubcategory_quasicategory Q
   let gB : (B : SSet.{u}) _⦋0⦌ := ⟨g, (mem_fullSubcategory_obj_zero Q g).2 hg⟩
   have hgB : (SSet.const gB : coherentFiber φ g ⟶ B) ≫ B.ι = SSet.const g := SSet.const_comp _ _
-  obtain ⟨h, hh⟩ := family_lift hQ (coherentFiber.family φ g) hg (coherentFiber.family_target φ g)
+  have hs (t : (coherentFiber φ g) _⦋0⦌) : Q (HomotopyCategory.mk
+      ((coherentFiber.family φ g ≫ coherentIsoEvaluation F coherentIso.x₀).app (op ⦋0⦌) t)) := by
+    have e : coherentFiber.object φ g ≫ φ = (coherentFiber.object φ g ≫ r) ≫ B.ι := by
+      rw [Category.assoc, hφ]
+    rw [coherentFiber.family_source, e]
+    exact (mem_fullSubcategory_obj_zero _ _).1
+      ((coherentFiber.object φ g ≫ r).app (op ⦋0⦌) t).property
+  obtain ⟨h, hh⟩ := family_lift (coherentFiber.family φ g) hg hs (coherentFiber.family_target φ g)
   have h₀ : h ≫ coherentIsoEvaluation (B : SSet.{u}) coherentIso.x₀ =
       coherentFiber.object φ g ≫ r := by
     apply (cancel_mono B.ι).1

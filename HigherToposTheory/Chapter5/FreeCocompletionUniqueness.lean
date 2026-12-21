@@ -169,7 +169,7 @@ theorem extensionSpace_contractibleKan (h : IsFreeCocompletion 𝒦 R j) {D : SS
   let : (functorsPreservingColimits 𝒦 P D : SSet.{v}).Quasicategory :=
     fullSubcategory_quasicategory _
   rw [trivialKanFibrations_eq_rlp_monomorphisms]
-  refine coherentFiber_contractibleKan (saturated CarriesToColimits.of_areHomotopic) hw hr ?_
+  refine coherentFiber_contractibleKan hw hr ?_
   change CarriesToColimits R ((functionSpaceVertexEquiv C D).symm (functionSpaceVertexEquiv C D g))
   rwa [Equiv.symm_apply_apply]
 
