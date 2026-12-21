@@ -9,7 +9,9 @@ example : List Lean.Name :=
    ``SieveReflection.preservesFiniteLimitDiagram,
    ``presheaves.subterminalSupportMap_categoricalEquivalence,
    ``exists_ranked_sieveReflection_iff_exists_locale, ``SieveReflection.presheafReflector_isLeftExact,
-   ``SieveReflection.presheafReflector_isLocalizationFunctor]
+   ``SieveReflection.presheafReflector_isLocalizationFunctor,
+   ``isLiteralZeroTopos_iff_exists_locale, ``presheaves.leftExactLocalization_fixedSieves,
+   ``localePresheafLocalization_at_rank, ``presheaves.subterminalPresheaves_isKappaAccessible]
 
 /- The two proper principal sieves do not contain the top of the locale.
 Their union still reflects to the top, since the two generators cover it. -/
@@ -86,3 +88,66 @@ example :
       exact hGreatest.2 (Set.mem_range_self _)
   refine ⟨c, hBase, hApex, hI.preserves_colimit hK c hc, ?_⟩
   exact congrArg R.inclusion hApex
+
+
+/- The literal principal-sieve inclusion preserves the moving cocone in the
+ambient universe. At the same rank, the original covariant Yoneda functor
+corepresented by the proper principal sieve preserves that cocone. -/
+example :
+    let P := Set Bool
+    let R := localeSieveReflection P
+    let C := nerve P
+    let J := nerve (ULift.{1} (Fin 2))
+    let a : ULift.{1} P := ⟨{false}⟩
+    ∃ (κ : Cardinal.{0}) (i : nerve (ULift.{1} P) ⟶ (SubterminalPresheaves C).toSSet)
+      (c : simplicialRightCone J ⟶ nerve (ULift.{1} P)),
+      IsKappaAccessibleQuasicategory.{1, 0, 0} (SubterminalPresheaves C).toSSet κ ∧
+      i ≫ presheaves.subterminalSupportMap C = nerveMap R.liftedInclusion.monotone.functor ∧
+      posetNerveEval (simplicialRightConeDiagram.app J ≫ c) (nerveEquiv.symm ⟨0⟩) = ⟨∅⟩ ∧
+      posetNerveEval (simplicialRightConeDiagram.app J ≫ c) (nerveEquiv.symm ⟨1⟩) = a ∧
+      rightConeApex c = a ∧
+      IsColimitDiagram (c ≫ i) ∧
+      IsColimitDiagram (compactTestCone (i.app (op ⦋0⦌) (nerveEquiv.symm a)) (c ≫ i)) := by
+  intro P R C J a
+  obtain ⟨κ, hκ, hSize⟩ := HasCardinalLT.exists_regular_cardinal.{0} (InfinitySieve C ⊕ P)
+  have hS : HasCardinalLT (InfinitySieve C) κ := hSize.of_injective _ Sum.inl_injective
+  have hP : HasCardinalLT P κ := hSize.of_injective _ Sum.inr_injective
+  have hLift : HasCardinalLT (ULift.{1} P) κ := hP.of_injective ULift.down ULift.down_injective
+  obtain ⟨i, hi, _, _, _, hAcc, hI, hL, _⟩ := localePresheafLocalization_at_rank P hκ hS hP
+  let base : Fin 2 →o P := ⟨fun j ↦ if j = 0 then ∅ else {false}, by
+    intro x y h
+    by_cases hx : x = 0
+    · simp [hx]
+      exact Set.empty_subset _
+    · have hy : y ≠ 0 := fun hy ↦ hx (le_antisymm (hy ▸ h) (Fin.zero_le x))
+      simp [hx, hy]⟩
+  let f : ULift.{1} (Fin 2) →o ULift.{1} P := base.uliftMap
+  let p := nerveMap f.monotone.functor
+  have hJ : IsKappaFiltered J κ :=
+    (isKappaFiltered_nerve_iff hκ).2 fun _ _ ↦ ⟨⟨1⟩, fun x _ ↦ by
+      rcases x with ⟨x⟩
+      change x ≤ (1 : Fin 2)
+      fin_cases x <;> decide⟩
+  obtain ⟨c, hBase, hc⟩ := (hasKappaFilteredColimits_nerve hκ hLift).exists_colimit hJ p
+  have hFirst : posetNerveEval p (nerveEquiv.symm ⟨0⟩) = ⟨∅⟩ := rfl
+  have hLast : posetNerveEval p (nerveEquiv.symm ⟨1⟩) = a := rfl
+  have hGreatest := isGreatest_rightConeApex_of_isKappaFiltered hJ hLift c hc
+  rw [hBase] at hGreatest
+  have hApex : rightConeApex c = a := by
+    apply le_antisymm
+    · obtain ⟨x, hx⟩ := hGreatest.1
+      rw [← hx]
+      change (if (nerveEquiv x).down = 0 then ∅ else {false}) ⊆ ({false} : Set Bool)
+      split
+      · exact Set.empty_subset _
+      · rfl
+    · rw [← hLast]
+      exact hGreatest.2 (Set.mem_range_self _)
+  have hcI := hI.preserves_colimit hJ c hc
+  have hCompact := isKappaCompactObject_of_smallPoset.{1, 0, 0}
+    (hS.of_injective ULift.down ULift.down_injective) hL.domain
+    (presheaves.subterminalSupportMap_categoricalEquivalence C)
+    (i.app (op ⦋0⦌) (nerveEquiv.symm a))
+  let : FunctorToTypes.Small.{0} J := small_nerve_liftedPoset (Fin 2)
+  exact ⟨κ, i, c, hAcc, hi, (by rw [hBase]; exact hFirst), (by rw [hBase]; exact hLast), hApex, hcI,
+    hCompact.2 hJ _ hcI⟩
