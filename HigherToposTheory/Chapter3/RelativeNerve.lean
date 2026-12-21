@@ -87,8 +87,9 @@ structure Simplex (F : C ⥤ SSet.{u}) (n : ℕ) where
 
 variable {F : C ⥤ SSet.{u}}
 
-/-- Two relative simplices agree when their base chains agree and their maps from each initial
-segment agree, compared heterogeneously across the base equality. -/
+/-- Two relative simplices are equal when their base chains are equal and, for each index, their
+maps from the initial segment are heterogeneously equal. The targets of these maps depend on the
+base chain, hence `HEq`. -/
 theorem Simplex.ext_value {n : ℕ} {x y : Simplex F n} (h : x.base = y.base)
     (hv : ∀ j, HEq (x.value j) (y.value j)) : x = y := by
   cases x
@@ -202,7 +203,8 @@ def relativeNerveFunctor : (C ⥤ SSet.{u}) ⥤ Over (nerve C) where
 
 namespace RelativeNerve
 
-/-- Composing two initial-segment inclusions gives the inclusion of the smaller segment. -/
+/-- The composite of the initial-segment inclusions `⦋i⦌ ⟶ ⦋j⦌ ⟶ ⦋k⦌` is the inclusion
+`⦋i⦌ ⟶ ⦋k⦌`. -/
 theorem prefixInclusion_comp {i j k : ℕ} (h : i ≤ j) (h' : j ≤ k) :
     prefixInclusion h ≫ prefixInclusion h' = prefixInclusion (h.trans h') := by
   ext j₀ : 3

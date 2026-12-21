@@ -51,7 +51,7 @@ theorem vert_decode {X Y : SSet.{u}} (p : Pt ⟶ functorSimplicialSet X Y) :
   rfl
 
 /-- The vertex of `functorSimplicialSet X Y` named by a map `f : X ⟶ Y`, as a map from the point:
-the curried form of `X ⊗ Δ[0] ⟶ X ⟶ Y`. -/
+the curried form of the first projection `X ⊗ Δ[0] ⟶ X` followed by `f`. -/
 def embed {X Y : SSet.{u}} (f : X ⟶ Y) : Pt ⟶ functorSimplicialSet X Y :=
   curry (fst X Pt ≫ f)
 
