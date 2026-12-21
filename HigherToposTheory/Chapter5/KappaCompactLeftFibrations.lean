@@ -12,7 +12,8 @@ import LeanFormalizations.Quasicategories.FilteredUniverseTransfer
 # Compact left fibrations
 
 [HTT Definition 5.3.4.5 and Notation 5.3.4.6](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=414),
-[Lemma 5.3.4.8 (1) and (2)](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=414)
+Lemma 5.3.4.8 [(1)](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=414) and
+[(2)](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=415)
 and [Definition 5.1.6.5](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=348),
 April 2017, printed pp. 330, 396 and 397.
 
@@ -204,7 +205,9 @@ theorem isKappaCompactObject_iff_isSmallKappaContinuous [UnivLE.{w, u}] {C : SSe
 
 /-- A left fibration over a quasicategory with small κ-filtered colimits is κ-compact when
 its classifying functor preserves these colimits. The condition does not depend on the choice
-of classifier, by `isKappaCompactLeftFibration_iff_of_classification`. -/
+of classifier, by `isKappaCompactLeftFibration_iff_of_classification`. The shapes `K` lie in the
+universe of `C`, so if some `w`-small types have no representative there, only shapes of ambient
+size are tested. -/
 def IsKappaCompactLeftFibration {C : SSet.{u}} (κ : Cardinal.{v}) (P : Over C) : Prop :=
   HasSmallKappaFilteredColimits.{u, v, w} C κ ∧ leftFibrations P.hom ∧
     ∀ {K : SSet.{u}} [FunctorToTypes.Small.{w} K]
