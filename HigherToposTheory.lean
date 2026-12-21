@@ -110,6 +110,7 @@ public import HigherToposTheory.Chapter1.CoherentRealizationJoin
 public import HigherToposTheory.Chapter1.TopologicalNerveQuasicategory
 public import HigherToposTheory.Chapter1.InfinityCategoryOfSpaces
 public import HigherToposTheory.Chapter1.DiscreteSpaces
+public import HigherToposTheory.Chapter1.SpacesComponents
 public import HigherToposTheory.Chapter1.TopologicalStrongEquivalence
 public import HigherToposTheory.Chapter1.EdgeHomotopies
 public import HigherToposTheory.Chapter1.EquivalenceCore
@@ -767,6 +768,8 @@ public import HigherToposTheory.Chapter4.SpacesColimitExistence
 public import HigherToposTheory.Chapter4.SpacesLimitExistence
 public import HigherToposTheory.Chapter4.StrictKanSquareSections
 public import HigherToposTheory.Chapter4.StrictKanPullbacks
+public import HigherToposTheory.Chapter4.RelativeNerveOppositeValues
+public import HigherToposTheory.Chapter4.StrictKanLimitCones
 public import HigherToposTheory.Chapter2.LeftFibrationTransportSquare
 public import HigherToposTheory.Chapter4.DiagramSectionTransport
 public import HigherToposTheory.Chapter4.LimitSectionNaturality
@@ -1004,6 +1007,7 @@ public import HigherToposTheory.Chapter4.SmoothCovariantFiberEquivalence
 public import HigherToposTheory.Chapter4.SmoothFilteredColimits
 public import HigherToposTheory.Chapter4.BifibrationProjectionSmooth
 public import HigherToposTheory.Chapter5.TruncatedObjects
+public import HigherToposTheory.Chapter5.DiagramsIntoTruncated
 public import HigherToposTheory.Chapter5.TruncationEssentialImage
 public import HigherToposTheory.Chapter7.ParacompactOpenBasis
 public import HigherToposTheory.Chapter7.CylinderNeighborhoodRetraction
@@ -1118,6 +1122,7 @@ public import HigherToposTheory.Chapter6.LeftExactAt
 public import HigherToposTheory.Chapter6.EffectiveEpimorphisms
 public import HigherToposTheory.Chapter6.GrothendieckTopologies
 public import HigherToposTheory.Chapter6.SubterminalPresheaves
+public import HigherToposTheory.Chapter6.SubterminalSpaceDiagrams
 public import HigherToposTheory.Chapter6.SliceConnectivity
 public import HigherToposTheory.Chapter6.HypercompletionWhitehead
 public import HigherToposTheory.Chapter6.ZeroTopoiLocales
@@ -1135,7 +1140,14 @@ public import HigherToposTheory.Chapter7.TopologicalProperMaps
 public import HigherToposTheory.Chapter7.PointedObjects
 public import HigherToposTheory.Chapter7.CoveringNerveSheafCriterion
 public import HigherToposTheory.Chapter7.FunctorFilteredColimits
+public import HigherToposTheory.Chapter7.RelativeNerveMappingSections
+public import HigherToposTheory.Chapter7.SieveDescentSections
+public import HigherToposTheory.Chapter7.SieveDescentLimits
 public import HigherToposTheory.Chapter7.RealizedCoveringNerve
 public import HigherToposTheory.Chapter7.RelativeSingularSectionsSheaf
+public import HigherToposTheory.Chapter7.CoherentSpaceSheaves
+public import HigherToposTheory.Chapter7.StrictSheavesOfSpace
+public import HigherToposTheory.Chapter7.EffectiveEpimorphismLocalSections
+public import HigherToposTheory.Chapter7.SkyscraperSheaves
 public import HigherToposTheory.Chapter1.KappaGoodCellTreePresentation
 public import HigherToposTheory.Chapter6.FiberwiseLocalization
