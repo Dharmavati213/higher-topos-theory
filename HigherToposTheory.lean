@@ -174,6 +174,7 @@ public import HigherToposTheory.Chapter1.GridPrismKanLift
 public import HigherToposTheory.Chapter1.GeometricKanComparison
 public import HigherToposTheory.Chapter1.GeometricKanLifting
 public import HigherToposTheory.Chapter1.SimplicialModelCriterion
+public import HigherToposTheory.Chapter1.SimplicialModelMappingComponents
 public import HigherToposTheory.Chapter1.SimplicialQuillenAdjunctionCriterion
 public import HigherToposTheory.Chapter1.LocalEquivalenceMappingFibrations
 public import HigherToposTheory.Chapter1.SimplicialQuillenEquivalenceNerve
