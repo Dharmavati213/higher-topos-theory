@@ -28,8 +28,9 @@ coequalizes `p₁` and `p₂`.
   these are exactly the fields of Mathlib's `EffectiveEquivalenceRelation q₁ q₂` with quotient
   `Y` and quotient map `f`. As the pair has a common section, the pushout square says that `f`
   is a coequalizer of `q₁` and `q₂`. Mathlib's equivalence relations record a pullback
-  `R ×_X R` for transitivity. HTT introduces equivalence relations for categories with finite
-  limits, and the reverse implication assumes only this one pullback.
+  `R ×_X R` for transitivity, while HTT defines an equivalence relation through the maps into it
+  and needs no such pullback. The forward implication does not use the equivalence relation, and
+  the reverse implication assumes only this one pullback.
 * `effectiveEpi_iff_precomp` states the remark for Mathlib's `EffectiveEpi`, the notion that
   the Book already uses for HTT Fact 6.1.1.6. Relative to a kernel pair, `EffectiveEpi f` holds
   exactly when `f` is a coequalizer of the kernel pair
