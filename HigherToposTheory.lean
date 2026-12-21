@@ -725,6 +725,7 @@ public import HigherToposTheory.Chapter6.OrdinarySimplicialObjects
 public import HigherToposTheory.Chapter6.SimplicialCoskeleton
 public import HigherToposTheory.Chapter6.SimplicialObjectFaceSquare
 public import HigherToposTheory.Chapter6.PullbackStableArrowClasses
+public import HigherToposTheory.Chapter6.ClassifyingObjects
 public import HigherToposTheory.Chapter6.LeftExactLocalizations
 public import HigherToposTheory.Chapter6.OrdinaryEffectiveEpimorphisms
 public import HigherToposTheory.Chapter6.CategoryOfSimplicesFiberProduct
