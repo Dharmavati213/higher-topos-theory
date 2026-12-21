@@ -115,13 +115,11 @@ theorem hom_eq (X Y : cgTopologicalCategory.{u}) :
   rfl
 
 /-- The identity point of `cgTopologicalCategory` is the identity map. -/
-@[simp]
 theorem cgFunction_identityPoint (X : CompactlyGeneratedWeakHausdorff.{u}) :
     cgFunction X X (identityPoint (C := cgTopologicalCategory.{u}) X) = ContinuousMap.id X.obj := by
   rfl
 
 /-- Composition in `cgTopologicalCategory` is composition of continuous maps. -/
-@[simp]
 theorem cgFunction_composePoints (f : homSpace (C := cgTopologicalCategory.{u}) X Y)
     (g : homSpace (C := cgTopologicalCategory.{u}) Y Z) :
     cgFunction X Z (composePoints f g) = (cgFunction Y Z g).comp (cgFunction X Y f) := by
@@ -139,13 +137,11 @@ theorem hom_eq (X Y : cgTopologicalSubcategory P) :
   rfl
 
 /-- The identity point of a full topological subcategory is the identity map. -/
-@[simp]
 theorem cgFunction_identityPoint (X : cgTopologicalSubcategory P) :
     cgFunction X.obj X.obj (identityPoint X) = ContinuousMap.id X.obj.obj := by
   rfl
 
 /-- Composition in a full topological subcategory is composition of continuous maps. -/
-@[simp]
 theorem cgFunction_composePoints {X Y Z : cgTopologicalSubcategory P} (f : homSpace X Y)
     (g : homSpace Y Z) :
     cgFunction X.obj Z.obj (composePoints f g) =
@@ -193,11 +189,13 @@ theorem isIso_classOf_iff_homotopyEquiv {X Y : CompactlyGeneratedWeakHausdorff.{
     IsIso (classOf f) ↔ ∃ e : X.obj ≃ₕ Y.obj, e.toFun = cgFunction X Y f := by
   refine (isIso_classOf_iff_exists_homotopyInverse f).trans
     (Iff.trans ?_ (exists_homotopyInverse_iff (cgFunction X Y f)))
-  exact exists_congr fun g ↦ and_congr
-    (cgFunctionSpace_joined_iff_homotopic (composePoints f g)
-      (identityPoint (C := cgTopologicalCategory.{u}) X))
-    (cgFunctionSpace_joined_iff_homotopic (composePoints g f)
-      (identityPoint (C := cgTopologicalCategory.{u}) Y))
+  refine exists_congr fun g ↦ and_congr ?_ ?_
+  · refine (cgFunctionSpace_joined_iff_homotopic (composePoints f g)
+      (identityPoint (C := cgTopologicalCategory.{u}) X)).trans ?_
+    rw [cgFunction_composePoints, cgFunction_identityPoint]
+  · refine (cgFunctionSpace_joined_iff_homotopic (composePoints g f)
+      (identityPoint (C := cgTopologicalCategory.{u}) Y)).trans ?_
+    rw [cgFunction_composePoints, cgFunction_identityPoint]
 
 /-- **HTT Example 1.2.4.2** for CG: two objects of `cgTopologicalCategory` are
 equivalent exactly when they are homotopy equivalent. -/
@@ -218,9 +216,13 @@ theorem isIso_classOf_iff_homotopyEquiv {X Y : cgTopologicalSubcategory P} (f : 
     IsIso (classOf f) ↔ ∃ e : X.obj.obj ≃ₕ Y.obj.obj, e.toFun = cgFunction X.obj Y.obj f := by
   refine (isIso_classOf_iff_exists_homotopyInverse f).trans
     (Iff.trans ?_ (exists_homotopyInverse_iff (cgFunction X.obj Y.obj f)))
-  exact exists_congr fun g ↦ and_congr
-    (cgFunctionSpace_joined_iff_homotopic (X := X.obj) (composePoints f g) (identityPoint X))
-    (cgFunctionSpace_joined_iff_homotopic (X := Y.obj) (composePoints g f) (identityPoint Y))
+  refine exists_congr fun g ↦ and_congr ?_ ?_
+  · refine (cgFunctionSpace_joined_iff_homotopic (X := X.obj) (composePoints f g)
+      (identityPoint X)).trans ?_
+    rw [cgFunction_composePoints, cgFunction_identityPoint]
+  · refine (cgFunctionSpace_joined_iff_homotopic (X := Y.obj) (composePoints g f)
+      (identityPoint Y)).trans ?_
+    rw [cgFunction_composePoints, cgFunction_identityPoint]
 
 /-- Two objects of a full topological subcategory of CG are equivalent exactly when
 they are homotopy equivalent. -/

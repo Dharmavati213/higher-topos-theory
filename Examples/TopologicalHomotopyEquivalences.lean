@@ -1,3 +1,11 @@
+/-
+The vertex charts and the proof that their source is the unit ball adapt
+`Topology.CWComplex.OfDiscreteClosed` from
+`Mathlib/Topology/CWComplex/Classical/Basic.lean` (lines 1083 and 1086) at
+fc4f59e577feb1a4956671bc04ac18aaaf8cd842.
+Copyright (c) 2024 Floris van Doorn and Hannah Scholz. All rights reserved.
+Used under Apache 2.0, see LICENSES/Mathlib-Apache-2.0.txt.
+-/
 module
 
 import HigherToposTheory.Chapter1.TopologicalHomotopyEquivalences
@@ -75,8 +83,8 @@ private theorem edgeChart_apply (x : Fin 1 → ℝ) (hx : |x 0| ≤ 1) :
   change ((Set.projIcc 0 1 zero_le_one ((x 0 + 1) / 2) : unitInterval) : ℝ) = _
   rw [Set.projIcc_of_mem _ ⟨by linarith, by linarith⟩]
 
--- The vertex charts and the computation of their source follow Mathlib's
--- `CWComplex.OfDiscreteClosed`.
+-- The vertex charts and the `source_eq` case for them below are adapted from Mathlib's
+-- `CWComplex.OfDiscreteClosed`; see the notice at the top of the file.
 private noncomputable def map : (n : ℕ) → cell n → PartialEquiv (Fin n → ℝ) unitInterval
   | 0, b => PartialEquiv.single ![] (vertex b)
   | 1, _ => edgeChart
