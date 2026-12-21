@@ -118,6 +118,7 @@ public import HigherToposTheory.Chapter1.CoherentRealizationJoin
 public import HigherToposTheory.Chapter1.TopologicalNerveQuasicategory
 public import HigherToposTheory.Chapter1.InfinityCategoryOfSpaces
 public import HigherToposTheory.Chapter1.DiscreteSpaces
+public import HigherToposTheory.Chapter1.SpacesComponents
 public import HigherToposTheory.Chapter1.TopologicalStrongEquivalence
 public import HigherToposTheory.Chapter1.EdgeHomotopies
 public import HigherToposTheory.Chapter1.EquivalenceCore
@@ -1198,6 +1199,7 @@ public import HigherToposTheory.Chapter7.CoherentSpaceSheaves
 public import HigherToposTheory.Chapter7.StrictSheavesOfSpace
 public import HigherToposTheory.Chapter7.EffectiveEpimorphismLocalSections
 public import HigherToposTheory.Chapter7.SheafLimits
+public import HigherToposTheory.Chapter7.SkyscraperSheaves
 public import HigherToposTheory.Chapter1.KappaGoodCellTreePresentation
 public import HigherToposTheory.Chapter6.FiberwiseLocalization
 public import HigherToposTheory.Chapter5.QuasicategoryAdjunctionTransport
