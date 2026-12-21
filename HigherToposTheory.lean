@@ -1090,6 +1090,7 @@ public import HigherToposTheory.Chapter7.CoveringDimension
 public import HigherToposTheory.Chapter7.CoveringNervePresheaf
 public import HigherToposTheory.Chapter7.TopologicalProperMaps
 public import HigherToposTheory.Chapter7.PointedObjects
+public import HigherToposTheory.Chapter7.PointedGroupObjects
 public import HigherToposTheory.Chapter7.CoveringNerveSheafCriterion
 public import HigherToposTheory.Chapter7.RealizedCoveringNerve
 public import HigherToposTheory.Chapter7.RelativeSingularSectionsSheaf
