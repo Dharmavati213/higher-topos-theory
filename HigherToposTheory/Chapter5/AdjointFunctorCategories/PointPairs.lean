@@ -90,7 +90,8 @@ private theorem leftPoint_inclusion {f : C ⟶ D} {g : D ⟶ C} (h : IsQuasicate
   rw [SSet.yonedaEquiv_comp, leftPoint, Equiv.apply_symm_apply]
   rfl
 
-private theorem rightPointUnop_inclusion {f : C ⟶ D} {g : D ⟶ C}
+/-- Including the vertex `rightPointUnop h` into `functorSimplicialSet D C` gives `embed g`. -/
+theorem rightPointUnop_inclusion {f : C ⟶ D} {g : D ⟶ C}
     (h : IsQuasicategoryLeftAdjoint f g) :
     rightPointUnop h ≫ (FunRight D C).ι = embed g := by
   apply SSet.yonedaEquiv.injective

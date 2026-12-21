@@ -8,7 +8,7 @@ import HigherToposTheory.Chapter5.AdjointFunctorCategories.PointPairs
 Plain-import checks for helpers that callers used to reach through `import all`: the converse
 `MarkedSSet.isPullback_of_marked_iff` of `mem_marked_iff_of_isPullback`, the relative-nerve
 helpers `Simplex.ext_value`, `prefixInclusion_comp` and `prefixRestriction_comp_inclusion`, and
-the vertex helpers that the statement of `AdjointFunctorCategories.lift_adjoint_pair` mentions.
+the vertex helpers used to state and apply `AdjointFunctorCategories.lift_adjoint_pair`.
 
 This file is itself a module, so it sees only what the three imported modules export.
 -/
@@ -39,5 +39,6 @@ example : List Lean.Name := [
   ``HigherToposTheory.AdjointFunctorCategories.embed,
   ``HigherToposTheory.AdjointFunctorCategories.vert_embed,
   ``HigherToposTheory.AdjointFunctorCategories.rightPointUnop,
+  ``HigherToposTheory.AdjointFunctorCategories.rightPointUnop_inclusion,
   ``HigherToposTheory.AdjointFunctorCategories.rightPoint,
   ``HigherToposTheory.AdjointFunctorCategories.rightPoint_vertex]
