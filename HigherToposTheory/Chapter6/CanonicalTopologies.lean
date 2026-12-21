@@ -17,21 +17,23 @@ import LeanFormalizations.Quasicategories.HomotopyCategoryEdges
 [HTT §6.2.4](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=613) (April 9, 2017):
 Definition 6.2.4.1 and Proposition 6.2.4.2 (PDF pp. 613–614, printed pp. 595–596).
 
-- **HTT Definition 6.2.4.1**: `IsCanonicalCovering F S`. For `F : C ⟶ X` and a sieve `S` on an
-  object `c`, there are a family of morphisms `g a : x a → c` of `S` indexed by a set
-  `A : Type u`, a coproduct diagram of the `F (x a)` in `X`, and an effective epimorphism from the
+- **HTT Definition 6.2.4.1**: `IsCanonicalCovering.{w} F S`. For `F : C ⟶ X` and a sieve `S` on
+  an object `c`, there are a family of morphisms `g a : x a → c` of `S` indexed by a `w`-small
+  set `A`, a coproduct diagram of the `F (x a)` in `X`, and an effective epimorphism from the
   coproduct to `F c` restricting to `F (g a)` on the summand at `a`, up to homotopy. Sieves are
   taken in the homotopy category `hC`; `sieveEquivObjectSieve` (HTT Remark 6.2.2.3) identifies
   them with the sieves `ObjectSieve c` of HTT Definition 6.2.2.1.
-- `isCanonicalCovering_iff_forall_isIso`: when `X` has universal coproducts, `S` is a canonical
-  covering exactly when every monomorphism into `F c` through which `F g` factors for all `g ∈ S`
-  is an equivalence. So the definition does not depend on the family, the coproduct or the
-  induced map.
+- `isCanonicalCovering_iff_forall_isIso`: when `C` is `w`-small and `X` has universal `w`-small
+  coproducts, `S` is a canonical covering exactly when every monomorphism into `F c` through
+  which `F g` factors for all `g ∈ S` is an equivalence. So, under these hypotheses, the
+  definition does not depend on the family, the coproduct or the induced map.
 - **HTT Proposition 6.2.4.2**: `canonicalInfinityGrothendieckTopology`, an
   `InfinityGrothendieckTopology C` whose covering sieves are the canonical coverings
   (`mem_canonicalInfinityGrothendieckTopology_iff`). It is the transport along
   `infinityGrothendieckTopologyEquivHomotopy` of the Grothendieck topology
-  `canonicalHomotopyGrothendieckTopology` on `hC`.
+  `canonicalHomotopyGrothendieckTopology` on `hC`
+  (`infinityGrothendieckTopologyEquivHomotopy_canonicalInfinityGrothendieckTopology`). This is not
+  Mathlib's canonical topology `Sheaf.canonicalTopology` of a category: it depends on `F`.
 - Shared lemmas.
   - `isEffectiveEpimorphism_iff_forall_isIso`: a morphism is an effective epimorphism exactly
     when every monomorphism through which it factors is an equivalence.
@@ -43,14 +45,21 @@ Definition 6.2.4.1 and Proposition 6.2.4.2 (PDF pp. 613–614, printed pp. 595�
   - `edgeFamilyCone`: the cone `N(A) ⋆ Δ⁰ ⟶ C` given by a family of edges with a common target.
 
 **Hypotheses.** HTT asks for a small ∞-category `C` with finite limits, a semitopos `X` and a left
-exact `F`. Here:
-- `C` is a quasicategory in `SSet.{u}` with pullbacks (`IsCartesianFibration (arrowEndpoint C 1)`).
-  A final object of `C` is not used.
+exact `F`. As elsewhere in the Book (`spaces.{u} : SSet.{u+1}`, ledger 1.2.16.4), the large
+∞-categories live in a universe `v` and smallness is measured by a second universe `w` (`v = u+1`,
+`w = u` for `spaces.{u}`; `w = v` is allowed). Here:
+- `C : SSet.{v}` is a quasicategory with pullbacks (`IsCartesianFibration (arrowEndpoint C 1)`),
+  and it is small: `FunctorToTypes.Small.{w} C`, every set of simplices is `w`-small. Only the
+  `w`-smallness of the edges of `C` is used. A final object of `C` is not used.
 - `F` carries pullback squares to pullback squares. This is the only part of left exactness that
   is used; `IsLeftExact.isPullbackSquare_comp` derives it from `IsLeftExact F`.
-- `X` is a quasicategory with universal `N(Δ)ᵒᵖ`-indexed colimits (which include pullbacks),
-  universal coproducts `N(A) ⋆ Δ⁰` for every `A : Type u`, and all colimits of these shapes.
-  A semitopos has these (HTT Definition 6.2.3.1). Effectiveness of groupoids is not used.
+- `X : SSet.{v}` is a quasicategory with universal `N(Δ)ᵒᵖ`-indexed colimits (which include
+  pullbacks), universal coproducts indexed by every `w`-small set `A : Type v` (colimits of shape
+  `N(A)`, with cones on `N(A) ⋆ Δ⁰`), and all colimits of these shapes. A semitopos has these:
+  it is presentable, so it has all small colimits, and its colimits are universal (HTT Definition
+  6.2.3.1). Effectiveness of groupoids is not used.
+- Coproducts are only asked for `w`-small index sets. Asking for coproducts indexed by every type
+  of the universe of `X` would force `X` to be equivalent to a poset (Freyd's argument).
 
 **Route.** The printed proof of transitivity uses HTT Corollary 6.2.3.11 (coproducts of effective
 epimorphisms) on a doubly indexed coproduct. Here all three axioms are proved in the subobject
@@ -76,7 +85,7 @@ open LeanFormalizations.Quasicategories (arrowEndpoint exists_edge_of_homotopyCa
 open SSet.HomotopyCategory (homMk)
 open scoped CategoryTheory.Prod Simplicial
 
-universe u
+universe w v u
 
 namespace HigherToposTheory
 
@@ -435,7 +444,8 @@ private theorem exists_pullback_lift_map {C X : SSet.{u}} [C.Quasicategory] [X.Q
 and `c` an object of `C`. A sieve `S` on `c`, given as a sieve on `c` in the homotopy category
 `hC` (an order isomorphism `sieveEquivObjectSieve c` identifies these with the sieves of HTT
 Definition 6.2.2.1, Remark 6.2.2.3), is a *canonical covering relative to `F`* when there are a
-family of morphisms `g a : x a → c` of `S`, indexed by a set `A : Type u`, and
+family of morphisms `g a : x a → c` of `S`, indexed by a `w`-small set `A : Type v` (HTT's
+families are small collections), and
 
 * a coproduct diagram `ψ : N(A) ⋆ Δ⁰ ⟶ X` whose summand at `a` is `F (x a)`, with cone point
   `∐ F (x a)` and legs `ι_a`, and
@@ -444,15 +454,16 @@ family of morphisms `g a : x a → c` of `S`, indexed by a set `A : Type u`, and
 such that `φ` is the induced map: `φ ∘ ι_a` is homotopic to `F (g a)` for every `a`. The leg
 `ι_a` appears as an edge `ℓ` with the simplex of the leg and with source `F (x a)`.
 
-A map out of a coproduct is determined up to homotopy by its restrictions to the summands, so the
-condition on `φ` pins down its homotopy class. By
-`isCanonicalCovering_iff_forall_isIso`, being a canonical covering does not depend on the
-chosen family, coproduct or induced map once coproducts exist and are universal. -/
+Whether `φ` is an effective epimorphism depends only on these triangles
+(`isEffectiveEpimorphism_iff_forall_joinConeLeg_comp`). By `isCanonicalCovering_iff_forall_isIso`,
+being a canonical covering does not depend on the chosen family, coproduct or induced map when
+`C` is `w`-small and `X` has universal `w`-small coproducts. -/
 @[expose]
-def IsCanonicalCovering {C X : SSet.{u}} (F : C ⟶ X) {c : C _⦋0⦌}
+def IsCanonicalCovering {C X : SSet.{v}} (F : C ⟶ X) {c : C _⦋0⦌}
     (S : Sieve (HomotopyCategory.mk c)) : Prop :=
-  ∃ (A : Type u) (x : A → C _⦋0⦌) (g : ∀ a, C.Edge (x a) c), (∀ a, S.arrows (homMk (g a))) ∧
-    ∃ ψ : simplicialJoin (nerve (Discrete A)) (Δ[0] : SSet.{u}) ⟶ X, IsCoproductDiagram ψ ∧
+  ∃ (A : Type v) (_ : Small.{w} A) (x : A → C _⦋0⦌) (g : ∀ a, C.Edge (x a) c),
+    (∀ a, S.arrows (homMk (g a))) ∧
+    ∃ ψ : simplicialJoin (nerve (Discrete A)) (Δ[0] : SSet.{v}) ⟶ X, IsCoproductDiagram ψ ∧
       simplicialJoinInl _ Δ[0] ≫ ψ = discreteDiagram (fun a ↦ F.app _ (x a)) ∧
       ∃ φ : X.Edge (SSet.yonedaEquiv (simplicialJoinInr _ Δ[0] ≫ ψ)) (F.app _ c),
         IsEffectiveEpimorphism φ ∧
@@ -462,35 +473,39 @@ def IsCanonicalCovering {C X : SSet.{u}} (F : C ⟶ X) {c : C _⦋0⦌}
 
 /-- The subobject form of a canonical covering: every monomorphism into `F c` through which
 `F g` factors for every `g ∈ S` is an equivalence. -/
-private def IsSubobjectCovering {C X : SSet.{u}} [X.Quasicategory] (F : C ⟶ X) {c : C _⦋0⦌}
+private def IsSubobjectCovering {C X : SSet.{v}} [X.Quasicategory] (F : C ⟶ X) {c : C _⦋0⦌}
     (S : Sieve (HomotopyCategory.mk c)) : Prop :=
   ∀ m : InfinityMonoOver (F.app _ c),
     (∀ (y : C _⦋0⦌) (g : C.Edge y c), S.arrows (homMk g) →
       ∃ h : HomotopyCategory.mk (F.app _ y) ⟶ HomotopyCategory.mk m.source,
         h ≫ homMk m.hom = homMk (g.map F)) → IsIso (homMk m.hom)
 
-/-- **Canonical coverings through subobjects.** Let `X` have universal `N(Δ)ᵒᵖ`-indexed colimits
-and universal coproducts indexed by sets `A : Type u`, and all colimits of these shapes. A sieve
+/-- **Canonical coverings through subobjects.** Let `C` be `w`-small, and let `X` have universal
+`N(Δ)ᵒᵖ`-indexed colimits and universal coproducts indexed by `w`-small sets `A : Type v`, and
+all colimits of these shapes. A sieve
 `S` on `c` is a canonical covering relative to `F` exactly when every monomorphism into `F c`
 through which `F g` factors for every morphism `g` of `S` is an equivalence.
 
 `⇒` is `isEffectiveEpimorphism_iff_forall_joinConeLeg_comp` for the coproduct of the covering.
 `⇐` takes for `A` the set of all edges `g : y → c` with `[g] ∈ S`, a coproduct of the `F y`, and
 the map induced by the cone of the `F g` (`exists_edge_joinConeLeg_comp_of_isColimitDiagram`); it
-is an effective epimorphism by `isEffectiveEpimorphism_iff_forall_isIso`. This direction uses only
-the existence of coproducts. -/
-theorem isCanonicalCovering_iff_forall_isIso {C X : SSet.{u}} [X.Quasicategory] (F : C ⟶ X)
-    (hU : HasUniversalColimitsOfShape (simplexCategoryNerve.{u}).op X)
-    (hColim : ∀ d : (simplexCategoryNerve.{u}).op ⟶ X, ∃ c, IsInfinityColimit d c)
-    (hUA : ∀ A : Type u, HasUniversalColimitsOfShape (nerve (Discrete A)) X)
-    (hColimA : ∀ (A : Type u) (d : nerve (Discrete A) ⟶ X), ∃ c, IsInfinityColimit d c)
+is an effective epimorphism by `isEffectiveEpimorphism_iff_forall_isIso`. This set is `w`-small
+because an edge is determined by its simplex in `C _⦋1⦌`. This direction uses only the existence
+of coproducts. -/
+theorem isCanonicalCovering_iff_forall_isIso {C X : SSet.{v}} [FunctorToTypes.Small.{w} C]
+    [X.Quasicategory] (F : C ⟶ X)
+    (hU : HasUniversalColimitsOfShape (simplexCategoryNerve.{v}).op X)
+    (hColim : ∀ d : (simplexCategoryNerve.{v}).op ⟶ X, ∃ c, IsInfinityColimit d c)
+    (hUA : ∀ (A : Type v) [Small.{w} A], HasUniversalColimitsOfShape (nerve (Discrete A)) X)
+    (hColimA : ∀ (A : Type v) [Small.{w} A] (d : nerve (Discrete A) ⟶ X),
+      ∃ c, IsInfinityColimit d c)
     {c : C _⦋0⦌} (S : Sieve (HomotopyCategory.mk c)) :
-    IsCanonicalCovering F S ↔ ∀ m : InfinityMonoOver (F.app _ c),
+    IsCanonicalCovering.{w} F S ↔ ∀ m : InfinityMonoOver (F.app _ c),
       (∀ (y : C _⦋0⦌) (g : C.Edge y c), S.arrows (homMk g) →
         ∃ h : HomotopyCategory.mk (F.app _ y) ⟶ HomotopyCategory.mk m.source,
           h ≫ homMk m.hom = homMk (g.map F)) → IsIso (homMk m.hom) := by
   refine ⟨?_, fun hL ↦ ?_⟩
-  · rintro ⟨A, x, g, hg, ψ, hψ, -, φ, hφ, hℓ⟩ m hm
+  · rintro ⟨A, hA, x, g, hg, ψ, hψ, -, φ, hφ, hℓ⟩ m hm
     refine (isEffectiveEpimorphism_iff_forall_joinConeLeg_comp hU hColim (hUA A) (hColimA A) hψ
       φ).1 hφ m fun k ↦ ?_
     obtain ⟨a, rfl⟩ := exists_discreteNerveVertex_eq k
@@ -499,6 +514,15 @@ theorem isCanonicalCovering_iff_forall_isIso {C X : SSet.{u}} [X.Quasicategory] 
     rw [hℓφ]
     exact hm _ (g a) (hg a)
   · let A := {p : (y : C _⦋0⦌) × C.Edge y c // S.arrows (homMk p.2)}
+    -- `A` is small: an edge is determined by its simplex, an element of `C _⦋1⦌`.
+    have : Small.{w} A := by
+      have : Small.{w} (C _⦋1⦌) := inferInstance
+      refine small_of_injective (f := fun p : A ↦ p.1.2.edge) fun p q h ↦ ?_
+      obtain ⟨⟨y, e⟩, _⟩ := p
+      obtain ⟨⟨y', e'⟩, _⟩ := q
+      obtain rfl : y = y' := by rw [← e.src_eq, ← e'.src_eq]; exact congrArg _ h
+      obtain rfl := SSet.Edge.ext h
+      rfl
     let g : ∀ a : A, X.Edge (F.app _ a.1.1) (F.app _ c) := fun a ↦ a.1.2.map F
     obtain ⟨v, hv⟩ := hColimA A (simplicialJoinInl _ Δ[0] ≫ edgeFamilyCone g)
     have hψ : IsColimitDiagram (simplicialUndercategoryVertexEquiv _ v).val :=
@@ -515,7 +539,7 @@ theorem isCanonicalCovering_iff_forall_isIso {C X : SSet.{u}} [X.Quasicategory] 
         homMk_comp_homMk_congr (e₁ := ℓ) (e₂ := φ₀)
           (e₃ := joinConeLeg (edgeFamilyCone g) (SSet.yonedaEquiv (discreteNerveVertex A a)))
           (f₂ := φ) (f₃ := g a) rfl rfl (joinConeLeg_edgeFamilyCone_edge g a) hℓφ⟩
-    refine ⟨A, fun a ↦ a.1.1, fun a ↦ a.1.2, fun a ↦ a.2, _, hψ, ?_, φ, ?_, hleg⟩
+    refine ⟨A, this, fun a ↦ a.1.1, fun a ↦ a.1.2, fun a ↦ a.2, _, hψ, ?_, φ, ?_, hleg⟩
     · rw [hψl]
       refine discreteNerve_hom_ext fun a ↦ ?_
       have h := congrArg SSet.yonedaEquiv
@@ -531,7 +555,7 @@ theorem isCanonicalCovering_iff_forall_isIso {C X : SSet.{u}} [X.Quasicategory] 
 
 /-- The maximal sieve is a canonical covering, in subobject form: the identity of `F c` factors
 through every monomorphism in question. -/
-private theorem isSubobjectCovering_top {C X : SSet.{u}} [X.Quasicategory]
+private theorem isSubobjectCovering_top {C X : SSet.{v}} [X.Quasicategory]
     (hX : IsCartesianFibration (arrowEndpoint X 1)) (F : C ⟶ X) (c : C _⦋0⦌) :
     IsSubobjectCovering F (⊤ : Sieve (HomotopyCategory.mk c)) := fun m hm ↦ by
   obtain ⟨h, hh⟩ := hm c (SSet.Edge.id c) trivial
@@ -542,7 +566,7 @@ private theorem isSubobjectCovering_top {C X : SSet.{u}} [X.Quasicategory]
 which `F g` factors for every `g ∈ R` is pulled back along `F h` for `h ∈ S`; the result is an
 equivalence because `h^* R` covers, so `F h` factors through `m`, and `m` is an equivalence
 because `S` covers. -/
-private theorem isSubobjectCovering_of_pullback {C X : SSet.{u}} [C.Quasicategory]
+private theorem isSubobjectCovering_of_pullback {C X : SSet.{v}} [C.Quasicategory]
     [X.Quasicategory] (hX : IsCartesianFibration (arrowEndpoint X 1)) (F : C ⟶ X)
     {c : C _⦋0⦌} {S R : Sieve (HomotopyCategory.mk c)} (hS : IsSubobjectCovering F S)
     (hR : ∀ (y : C _⦋0⦌) (g : C.Edge y c), S.arrows (homMk g) →
@@ -568,16 +592,18 @@ Remark 6.2.3.8. A monomorphism `m` into `F d` through which `F w` factors for ev
 receives `φ'`: by universality of coproducts this may be checked on the pullbacks of the summands,
 which map to `F (d ×_c x a)` because `F` preserves pullbacks, and `d ×_c x a → d` lies in
 `g^* S`. So `m` is an equivalence. -/
-private theorem isSubobjectCovering_pullback {C X : SSet.{u}} [C.Quasicategory] [X.Quasicategory]
+private theorem isSubobjectCovering_pullback {C X : SSet.{v}} [C.Quasicategory] [X.Quasicategory]
+    [FunctorToTypes.Small.{w} C]
     (hC : IsCartesianFibration (arrowEndpoint C 1)) {F : C ⟶ X}
-    (hF : ∀ σ : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ C, IsPullbackSquare σ → IsPullbackSquare (σ ≫ F))
-    (hU : HasUniversalColimitsOfShape (simplexCategoryNerve.{u}).op X)
-    (hColim : ∀ d : (simplexCategoryNerve.{u}).op ⟶ X, ∃ c, IsInfinityColimit d c)
-    (hUA : ∀ A : Type u, HasUniversalColimitsOfShape (nerve (Discrete A)) X)
-    (hColimA : ∀ (A : Type u) (d : nerve (Discrete A) ⟶ X), ∃ c, IsInfinityColimit d c)
+    (hF : ∀ σ : (Δ[1] : SSet.{v}) ⊗ Δ[1] ⟶ C, IsPullbackSquare σ → IsPullbackSquare (σ ≫ F))
+    (hU : HasUniversalColimitsOfShape (simplexCategoryNerve.{v}).op X)
+    (hColim : ∀ d : (simplexCategoryNerve.{v}).op ⟶ X, ∃ c, IsInfinityColimit d c)
+    (hUA : ∀ (A : Type v) [Small.{w} A], HasUniversalColimitsOfShape (nerve (Discrete A)) X)
+    (hColimA : ∀ (A : Type v) [Small.{w} A] (d : nerve (Discrete A) ⟶ X),
+      ∃ c, IsInfinityColimit d c)
     {c d : C _⦋0⦌} {S : Sieve (HomotopyCategory.mk c)} (hS : IsSubobjectCovering F S)
     (ge : C.Edge d c) : IsSubobjectCovering F (S.pullback (homMk ge)) := fun m hm ↦ by
-  obtain ⟨A, x, g, hg, ψ, hψ, -, φ, hφ, hℓ⟩ :=
+  obtain ⟨A, hA, x, g, hg, ψ, hψ, -, φ, hφ, hℓ⟩ :=
     (isCanonicalCovering_iff_forall_isIso F hU hColim hUA hColimA S).2 hS
   obtain ⟨E, hE⟩ := exists_isMonoPullbackSquare hU.1 (ge.map F) φ
   have hφ' : IsEffectiveEpimorphism (pullbackEdge hE) :=
@@ -607,15 +633,17 @@ private theorem isSubobjectCovering_pullback {C X : SSet.{u}} [C.Quasicategory] 
 `isCanonicalCovering_iff_forall_isIso`, let `C` be an ∞-category with pullbacks and let `F`
 carry pullback squares to pullback squares. The canonical coverings relative to `F` form a
 Grothendieck topology on `hC`. -/
-def canonicalHomotopyGrothendieckTopology {C X : SSet.{u}} [C.Quasicategory] [X.Quasicategory]
+def canonicalHomotopyGrothendieckTopology {C X : SSet.{v}} [C.Quasicategory] [X.Quasicategory]
+    [FunctorToTypes.Small.{w} C]
     (F : C ⟶ X) (hC : IsCartesianFibration (arrowEndpoint C 1))
-    (hF : ∀ σ : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ C, IsPullbackSquare σ → IsPullbackSquare (σ ≫ F))
-    (hU : HasUniversalColimitsOfShape (simplexCategoryNerve.{u}).op X)
-    (hColim : ∀ d : (simplexCategoryNerve.{u}).op ⟶ X, ∃ c, IsInfinityColimit d c)
-    (hUA : ∀ A : Type u, HasUniversalColimitsOfShape (nerve (Discrete A)) X)
-    (hColimA : ∀ (A : Type u) (d : nerve (Discrete A) ⟶ X), ∃ c, IsInfinityColimit d c) :
+    (hF : ∀ σ : (Δ[1] : SSet.{v}) ⊗ Δ[1] ⟶ C, IsPullbackSquare σ → IsPullbackSquare (σ ≫ F))
+    (hU : HasUniversalColimitsOfShape (simplexCategoryNerve.{v}).op X)
+    (hColim : ∀ d : (simplexCategoryNerve.{v}).op ⟶ X, ∃ c, IsInfinityColimit d c)
+    (hUA : ∀ (A : Type v) [Small.{w} A], HasUniversalColimitsOfShape (nerve (Discrete A)) X)
+    (hColimA : ∀ (A : Type v) [Small.{w} A] (d : nerve (Discrete A) ⟶ X),
+      ∃ c, IsInfinityColimit d c) :
     GrothendieckTopology C.HomotopyCategory where
-  sieves x := {S | IsCanonicalCovering F (c := HomotopyCategory.objEquiv x) S}
+  sieves x := {S | IsCanonicalCovering.{w} F (c := HomotopyCategory.objEquiv x) S}
   top_mem' x := (isCanonicalCovering_iff_forall_isIso F hU hColim hUA hColimA _).2
     (isSubobjectCovering_top hU.1 F _)
   pullback_stable' x y S f hS := by
@@ -629,49 +657,72 @@ def canonicalHomotopyGrothendieckTopology {C X : SSet.{u}} [C.Quasicategory] [X.
         ((isCanonicalCovering_iff_forall_isIso F hU hColim hUA hColimA _).1 hS)
         fun _ g hg ↦ (isCanonicalCovering_iff_forall_isIso F hU hColim hUA hColimA _).1 (hR hg))
 
-/-- **HTT Proposition 6.2.4.2.** Let `C` be an ∞-category with pullbacks, `X` an ∞-category with
-universal `N(Δ)ᵒᵖ`-indexed colimits and universal coproducts indexed by sets `A : Type u`, and all
-colimits of these shapes, and `F : C ⟶ X` a functor carrying pullback squares to pullback
-squares. The canonical coverings relative to `F` form a Grothendieck topology on `C` in the sense
-of HTT Definition 6.2.2.1: a sieve `S` on `c` covers exactly when the corresponding sieve
-`(sieveEquivObjectSieve c).symm S` of `hC` is a canonical covering
-(`mem_canonicalInfinityGrothendieckTopology_iff`). -/
-def canonicalInfinityGrothendieckTopology {C X : SSet.{u}} [C.Quasicategory] [X.Quasicategory]
+/-- **HTT Proposition 6.2.4.2.** Let `C` be a `w`-small ∞-category with pullbacks, `X` an
+∞-category with universal `N(Δ)ᵒᵖ`-indexed colimits and universal coproducts indexed by `w`-small
+sets `A : Type v`, and all colimits of these shapes, and `F : C ⟶ X` a functor carrying pullback
+squares to pullback squares. The canonical coverings relative to `F` form a Grothendieck
+topology on `C` in the sense of HTT Definition 6.2.2.1: a sieve `S` on `c` covers exactly when
+the corresponding sieve `(sieveEquivObjectSieve c).symm S` of `hC` is a canonical covering
+(`mem_canonicalInfinityGrothendieckTopology_iff`). This is not Mathlib's
+`Sheaf.canonicalTopology`, which is intrinsic to a category; this topology depends on `F`. -/
+def canonicalInfinityGrothendieckTopology {C X : SSet.{v}} [C.Quasicategory] [X.Quasicategory]
+    [FunctorToTypes.Small.{w} C]
     (F : C ⟶ X) (hC : IsCartesianFibration (arrowEndpoint C 1))
-    (hF : ∀ σ : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ C, IsPullbackSquare σ → IsPullbackSquare (σ ≫ F))
-    (hU : HasUniversalColimitsOfShape (simplexCategoryNerve.{u}).op X)
-    (hColim : ∀ d : (simplexCategoryNerve.{u}).op ⟶ X, ∃ c, IsInfinityColimit d c)
-    (hUA : ∀ A : Type u, HasUniversalColimitsOfShape (nerve (Discrete A)) X)
-    (hColimA : ∀ (A : Type u) (d : nerve (Discrete A) ⟶ X), ∃ c, IsInfinityColimit d c) :
+    (hF : ∀ σ : (Δ[1] : SSet.{v}) ⊗ Δ[1] ⟶ C, IsPullbackSquare σ → IsPullbackSquare (σ ≫ F))
+    (hU : HasUniversalColimitsOfShape (simplexCategoryNerve.{v}).op X)
+    (hColim : ∀ d : (simplexCategoryNerve.{v}).op ⟶ X, ∃ c, IsInfinityColimit d c)
+    (hUA : ∀ (A : Type v) [Small.{w} A], HasUniversalColimitsOfShape (nerve (Discrete A)) X)
+    (hColimA : ∀ (A : Type v) [Small.{w} A] (d : nerve (Discrete A) ⟶ X),
+      ∃ c, IsInfinityColimit d c) :
     InfinityGrothendieckTopology C :=
   (infinityGrothendieckTopologyEquivHomotopy C).symm
     (canonicalHomotopyGrothendieckTopology F hC hF hU hColim hUA hColimA)
 
 /-- The covering sieves of `canonicalHomotopyGrothendieckTopology` are the canonical coverings. -/
-theorem mem_canonicalHomotopyGrothendieckTopology_iff {C X : SSet.{u}} [C.Quasicategory]
-    [X.Quasicategory] (F : C ⟶ X) (hC : IsCartesianFibration (arrowEndpoint C 1))
-    (hF : ∀ σ : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ C, IsPullbackSquare σ → IsPullbackSquare (σ ≫ F))
-    (hU : HasUniversalColimitsOfShape (simplexCategoryNerve.{u}).op X)
-    (hColim : ∀ d : (simplexCategoryNerve.{u}).op ⟶ X, ∃ c, IsInfinityColimit d c)
-    (hUA : ∀ A : Type u, HasUniversalColimitsOfShape (nerve (Discrete A)) X)
-    (hColimA : ∀ (A : Type u) (d : nerve (Discrete A) ⟶ X), ∃ c, IsInfinityColimit d c)
+theorem mem_canonicalHomotopyGrothendieckTopology_iff {C X : SSet.{v}} [C.Quasicategory]
+    [FunctorToTypes.Small.{w} C] [X.Quasicategory] (F : C ⟶ X)
+    (hC : IsCartesianFibration (arrowEndpoint C 1))
+    (hF : ∀ σ : (Δ[1] : SSet.{v}) ⊗ Δ[1] ⟶ C, IsPullbackSquare σ → IsPullbackSquare (σ ≫ F))
+    (hU : HasUniversalColimitsOfShape (simplexCategoryNerve.{v}).op X)
+    (hColim : ∀ d : (simplexCategoryNerve.{v}).op ⟶ X, ∃ c, IsInfinityColimit d c)
+    (hUA : ∀ (A : Type v) [Small.{w} A], HasUniversalColimitsOfShape (nerve (Discrete A)) X)
+    (hColimA : ∀ (A : Type v) [Small.{w} A] (d : nerve (Discrete A) ⟶ X),
+      ∃ c, IsInfinityColimit d c)
     {c : C _⦋0⦌} (S : Sieve (HomotopyCategory.mk c)) :
     S ∈ canonicalHomotopyGrothendieckTopology F hC hF hU hColim hUA hColimA
-        (HomotopyCategory.mk c) ↔ IsCanonicalCovering F S :=
+        (HomotopyCategory.mk c) ↔ IsCanonicalCovering.{w} F S :=
   Iff.rfl
 
 /-- The covering sieves of `canonicalInfinityGrothendieckTopology` are the canonical coverings. -/
-theorem mem_canonicalInfinityGrothendieckTopology_iff {C X : SSet.{u}} [C.Quasicategory]
-    [X.Quasicategory] (F : C ⟶ X) (hC : IsCartesianFibration (arrowEndpoint C 1))
-    (hF : ∀ σ : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ C, IsPullbackSquare σ → IsPullbackSquare (σ ≫ F))
-    (hU : HasUniversalColimitsOfShape (simplexCategoryNerve.{u}).op X)
-    (hColim : ∀ d : (simplexCategoryNerve.{u}).op ⟶ X, ∃ c, IsInfinityColimit d c)
-    (hUA : ∀ A : Type u, HasUniversalColimitsOfShape (nerve (Discrete A)) X)
-    (hColimA : ∀ (A : Type u) (d : nerve (Discrete A) ⟶ X), ∃ c, IsInfinityColimit d c)
+theorem mem_canonicalInfinityGrothendieckTopology_iff {C X : SSet.{v}} [C.Quasicategory]
+    [FunctorToTypes.Small.{w} C] [X.Quasicategory] (F : C ⟶ X)
+    (hC : IsCartesianFibration (arrowEndpoint C 1))
+    (hF : ∀ σ : (Δ[1] : SSet.{v}) ⊗ Δ[1] ⟶ C, IsPullbackSquare σ → IsPullbackSquare (σ ≫ F))
+    (hU : HasUniversalColimitsOfShape (simplexCategoryNerve.{v}).op X)
+    (hColim : ∀ d : (simplexCategoryNerve.{v}).op ⟶ X, ∃ c, IsInfinityColimit d c)
+    (hUA : ∀ (A : Type v) [Small.{w} A], HasUniversalColimitsOfShape (nerve (Discrete A)) X)
+    (hColimA : ∀ (A : Type v) [Small.{w} A] (d : nerve (Discrete A) ⟶ X),
+      ∃ c, IsInfinityColimit d c)
     {c : C _⦋0⦌} (S : ObjectSieve c) :
     S ∈ (canonicalInfinityGrothendieckTopology F hC hF hU hColim hUA hColimA).sieves c ↔
-      IsCanonicalCovering F ((sieveEquivObjectSieve c).symm S) :=
+      IsCanonicalCovering.{w} F ((sieveEquivObjectSieve c).symm S) :=
   Iff.rfl
+
+/-- Under `infinityGrothendieckTopologyEquivHomotopy`, the canonical topology on `C` corresponds to
+the canonical topology on `hC`. -/
+theorem infinityGrothendieckTopologyEquivHomotopy_canonicalInfinityGrothendieckTopology
+    {C X : SSet.{v}} [C.Quasicategory] [FunctorToTypes.Small.{w} C] [X.Quasicategory]
+    (F : C ⟶ X) (hC : IsCartesianFibration (arrowEndpoint C 1))
+    (hF : ∀ σ : (Δ[1] : SSet.{v}) ⊗ Δ[1] ⟶ C, IsPullbackSquare σ → IsPullbackSquare (σ ≫ F))
+    (hU : HasUniversalColimitsOfShape (simplexCategoryNerve.{v}).op X)
+    (hColim : ∀ d : (simplexCategoryNerve.{v}).op ⟶ X, ∃ c, IsInfinityColimit d c)
+    (hUA : ∀ (A : Type v) [Small.{w} A], HasUniversalColimitsOfShape (nerve (Discrete A)) X)
+    (hColimA : ∀ (A : Type v) [Small.{w} A] (d : nerve (Discrete A) ⟶ X),
+      ∃ c, IsInfinityColimit d c) :
+    infinityGrothendieckTopologyEquivHomotopy C
+        (canonicalInfinityGrothendieckTopology F hC hF hU hColim hUA hColimA) =
+      canonicalHomotopyGrothendieckTopology F hC hF hU hColim hUA hColimA :=
+  (infinityGrothendieckTopologyEquivHomotopy C).apply_symm_apply _
 
 /-- A left exact functor (HTT Remark 5.3.2.2) carries pullback squares to pullback squares, so
 it satisfies the hypothesis of `canonicalInfinityGrothendieckTopology`. -/
