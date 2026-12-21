@@ -1020,6 +1020,7 @@ public import HigherToposTheory.Chapter5.StronglySaturatedClosure
 public import HigherToposTheory.Chapter5.SaturatedArrowRetracts
 public import HigherToposTheory.Chapter5.StronglySaturatedUndercategories
 public import HigherToposTheory.Chapter5.StronglySaturatedEquivalences
+public import HigherToposTheory.Chapter5.SaturatedClassExamples
 public import HigherToposTheory.Chapter5.LocalizationUnitCriterion
 public import HigherToposTheory.Chapter5.CorepresentableDiagramComparison
 public import HigherToposTheory.Chapter5.CorepresentableColimits
