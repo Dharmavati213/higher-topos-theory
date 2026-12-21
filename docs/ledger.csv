@@ -993,7 +993,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 5.5.9.3,Corollary,5.5.9,535,517,planned,,
 5.5.9.4,Notation,5.5.9,535,517,planned,,
 5.5.9.5,Remark,5.5.9,536,518,proved,HigherToposTheory.FiniteProductEnvelope.adjunction; HigherToposTheory.FiniteProductEnvelope.fullyFaithfulExtend,Actual finite families and degreewise products of simplicial diagrams with the singleton unit and counit.
-5.5.9.6,Lemma,5.5.9,536,518,planned,,
+5.5.9.6,Lemma,5.5.9,536,518,proved,HigherToposTheory.EnrichedProductReflection.Diagram.productReflection | HigherToposTheory.EnrichedProductReflection.Diagram.LPlusProductIso | HigherToposTheory.EnrichedProductReflection.Diagram.mappingReflectionIso,Uses the enriched finite-family extension and enriched coend. The product projections include the empty family and the mapping comparison is precomposition by the original composite beta after alpha.
 5.5.9.7,Lemma,5.5.9,537,519,planned,,
 5.5.9.8,Lemma,5.5.9,537,519,planned,,
 5.5.9.9,Lemma,5.5.9,537,519,planned,,
