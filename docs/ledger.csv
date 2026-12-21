@@ -908,7 +908,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 5.5.4.17,Lemma,5.5.4,501,483,planned,,
 5.5.4.18,Lemma,5.5.4,502,484,planned,,
 5.5.4.19,Lemma,5.5.4,502,484,planned,,
-5.5.4.20,Proposition,5.5.4,502,484,planned,,
+5.5.4.20,Proposition,5.5.4,502,484,proved,HigherToposTheory.LocalizationLeftAdjoints.precomposition_isFullyFaithful | HigherToposTheory.LocalizationLeftAdjoints.mem_essImage_precomposition_iff,The supplied reflection induces literal precomposition on left adjoints. Adjunction on the original Homs identifies its essential image with the left adjoints inverting the original arrows.
 5.5.5.1,Definition,5.5.5,503,485,planned,,
 5.5.5.2,Remark,5.5.5,504,486,planned,,
 5.5.5.3,Remark,5.5.5,504,486,planned,,
