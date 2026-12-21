@@ -1606,7 +1606,7 @@ A.2.9.20,Lemma,A.2.9,859,841,planned,,
 A.2.9.21,Example,A.2.9,862,844,planned,,
 A.2.9.22,Example,A.2.9,863,845,planned,,
 A.2.9.23,Remark,A.2.9,863,845,planned,,
-A.2.9.24,Corollary,A.2.9,863,845,planned,,
+A.2.9.24,Corollary,A.2.9,863,845,proved,HigherToposTheory.WellOrderedDiagram.projectiveCofibrations_iff_relativeLatchingMap | HigherToposTheory.WellOrderedDiagram.projectiveFibrations_llp_iff_relativeLatchingMap | HigherToposTheory.WellOrderedDiagram.injectiveFibrations_iff_relativeMatchingMap | HigherToposTheory.WellOrderedDiagram.injectiveCofibrations_rlp_iff_relativeMatchingMap,"Both directions for ordinary and trivial classes with the original relative latching pushout and matching pullback over each proper incoming slice. The diagrams retain distinct parallel arrows."
 A.2.9.25,Corollary,A.2.9,864,846,planned,,
 A.2.9.26,Proposition,A.2.9,865,847,planned,,
 A.2.9.27,Remark,A.2.9,866,848,planned,,
