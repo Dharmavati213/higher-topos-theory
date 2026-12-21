@@ -1131,6 +1131,7 @@ public import HigherToposTheory.Chapter6.SubterminalSpaceDiagrams
 public import HigherToposTheory.Chapter6.SliceConnectivity
 public import HigherToposTheory.Chapter6.ConnectivityInvariance
 public import HigherToposTheory.Chapter6.VanishingHomotopyTruncatedMaps
+public import HigherToposTheory.Chapter6.SlicePullbacks
 public import HigherToposTheory.Chapter6.TrivialHomotopyGroupCriterion
 public import HigherToposTheory.Chapter6.HypercompletionWhitehead
 public import HigherToposTheory.Chapter6.ZeroTopoiLocales
@@ -1168,3 +1169,6 @@ public import HigherToposTheory.Chapter1.KappaGoodCellTreePresentation
 public import HigherToposTheory.Chapter6.FiberwiseLocalization
 public import HigherToposTheory.Chapter7.SpacesEffectiveEpimorphisms
 public import HigherToposTheory.Chapter7.LocalSectionsEffectiveEpimorphisms
+public import HigherToposTheory.Chapter7.OpenInfSheaves
+public import HigherToposTheory.Chapter7.SpacesPointClasses
+public import HigherToposTheory.Chapter7.LocalFillersHomotopyGroups

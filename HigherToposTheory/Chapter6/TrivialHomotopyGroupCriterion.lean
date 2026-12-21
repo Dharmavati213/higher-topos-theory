@@ -1,6 +1,7 @@
 module
 
 public import HigherToposTheory.Chapter6.VanishingHomotopyTruncatedMaps
+public import HigherToposTheory.Chapter6.SlicePullbacks
 import HigherToposTheory.Chapter1.SimplicialLocalizedVertices
 import all HigherToposTheory.Chapter1.SimplicialGeometricOrdinaryAction
 import HigherToposTheory.Chapter1.RealizedKanComparison
@@ -15,6 +16,10 @@ import all HigherToposTheory.Chapter5.LocalizationUnitCriterion
 import all HigherToposTheory.Chapter6.VanishingHomotopyTruncatedMaps
 import all LeanFormalizations.Quasicategories.EnrichedEquivalence
 import all LeanFormalizations.Quasicategories.PointOvercategoryFinal
+import all HigherToposTheory.Chapter6.MonomorphismCriteria
+import all HigherToposTheory.Chapter6.UniversalColimits
+import LeanFormalizations.Quasicategories.ArrowHomotopyComparison
+import LeanFormalizations.Quasicategories.CylinderMappingComponents
 
 /-!
 # Trivial homotopy groups from factorizations through the base point
@@ -38,6 +43,11 @@ determined by their composite with that map, because the constant spheres give a
 - `isIso_map_of_bijective_mapπ₀`: a map of `0`-truncated Kan complexes which is bijective on path
   components is an isomorphism in the homotopy category of spaces.
 - `isFinal_overcategoryVertex_id`: the identity is a final object of the slice.
+- `exists_monomorphism_of_isTruncatedObject`: with pullbacks and a final object `t`, a map
+  `ψ : w ⟶ z` to a `0`-truncated object gives a monomorphism `M ⟶ w` through which a given
+  `t ⟶ w` factors, and which is an equivalence only if `ψ` factors through `w ⟶ t`.
+- `hasTrivialHomotopyGroup_of_forall_isIso`: the criterion in terms of monomorphisms into `ev`
+  through which the diagonal factors.
 
 The converse of the criterion is `HasTrivialHomotopyGroup.bijective_sphereEvaluation_comp` for
 quasicategories with pullbacks and a final object.
@@ -46,7 +56,10 @@ quasicategories with pullbacks and a final object.
 public section
 
 open CategoryTheory Limits MonoidalCategory Opposite SSet
-open LeanFormalizations.Quasicategories (IsFinal toKanHomotopyCategory)
+open LeanFormalizations.Quasicategories (IsFinal toKanHomotopyCategory arrowEndpoint
+  arrowVertexOfEdge arrowVertexOfEdge_endpoint_zero arrowVertexOfEdge_endpoint_one
+  homMk_evaluatedEdge_arrowVertexOfEdge exists_edge_of_homotopyCategory_hom)
+open LeanFormalizations.Quasicategories.ArrowHomotopyComparison (evaluatedEdge)
 open SSet.HomotopyCategory (homMk)
 open scoped Simplicial
 
@@ -255,6 +268,104 @@ theorem hasTrivialHomotopyGroup_of_forall_exists_comp_eq {C : SSet.{u}} [C.Quasi
     rw [← Category.id_comp χ, ← hk, Category.assoc, hχ, reassoc_of% hk]
   · obtain ⟨χ, hχ⟩ := h z hz ψ
     exact ⟨χ, hχ _⟩
+
+/-! ### Equalizing with the base point by a monomorphism -/
+
+/-- **Factorizations through a final object from a monomorphism.** Let `D` be a quasicategory with
+pullbacks and a final object `t`, let `k : t ⟶ w` and `ψ : w ⟶ z` with `z` a `0`-truncated object.
+The pullback `m : M ⟶ w` of `k ≫ ψ : t ⟶ z` along `ψ` is a monomorphism through which `k` factors.
+If `m` is an equivalence, then `ψ` factors through `w ⟶ t`: `u ≫ k ≫ ψ = ψ` for every
+`u : w ⟶ t`. -/
+theorem exists_monomorphism_of_isTruncatedObject {D : SSet.{u}} [D.Quasicategory]
+    (hD : IsCartesianFibration (arrowEndpoint D 1)) {t w z : D _⦋0⦌} (ht : IsFinal D t)
+    (hz : IsTruncatedObject 0 z) (k : HomotopyCategory.mk t ⟶ HomotopyCategory.mk w)
+    (ψ : HomotopyCategory.mk w ⟶ HomotopyCategory.mk z) :
+    ∃ (M : D _⦋0⦌) (m : Edge M w) (s : HomotopyCategory.mk t ⟶ HomotopyCategory.mk M),
+      IsTruncatedMorphism (-1) m ∧ s ≫ homMk m = k ∧
+        (IsIso (homMk m) → ∀ u : HomotopyCategory.mk w ⟶ HomotopyCategory.mk t, u ≫ k ≫ ψ = ψ) := by
+  obtain ⟨σ, hσ⟩ : ∃ σ : Edge t z, homMk σ = k ≫ ψ :=
+    exists_edge_of_homotopyCategory_hom (k ≫ ψ)
+  obtain ⟨ψe, hψe⟩ : ∃ ψe : Edge w z, homMk ψe = ψ := exists_edge_of_homotopyCategory_hom ψ
+  obtain ⟨hterm⟩ := ((isTruncatedObject_neg_two_iff_isHFinal t).1
+    ((isTruncatedObject_neg_two_iff_isFinal t).2 ht)).isTerminal_homotopyCategory
+  -- The pullback square, as a Cartesian edge of the arrow quasicategory.
+  obtain ⟨s, v, F, hF, hs, hv₀, hv₁, hσv, hψF⟩ : ∃ (s v : ((ihom (Δ[1] : SSet.{u})).obj D) _⦋0⦌)
+      (F : Edge s v), IsCartesianEdge (arrowEndpoint D 1) (SSet.yonedaEquiv.symm F.edge) ∧
+        (arrowEndpoint D 1).app _ s = w ∧ (arrowEndpoint D 0).app _ v = t ∧
+          (arrowEndpoint D 1).app _ v = z ∧ (evaluatedEdge v).edge = σ.edge ∧
+          (F.map (arrowEndpoint D 1)).edge = ψe.edge := by
+    let v := arrowVertexOfEdge σ
+    have hv₁ : (arrowEndpoint D 1).app _ v = z := arrowVertexOfEdge_endpoint_one σ
+    obtain ⟨F, hF₀, hF₁, hF⟩ := hD.2 (SSet.yonedaEquiv.symm ψe.edge) (SSet.const v) (by
+      apply SSet.yonedaEquiv.injective
+      rw [SSet.yonedaEquiv_comp, SSet.yonedaEquiv_const, stdSimplex.yonedaEquiv_δ_comp,
+        Equiv.apply_symm_apply, ψe.tgt_eq, hv₁])
+    have hFv : ((ihom (Δ[1] : SSet.{u})).obj D).δ 0 (SSet.yonedaEquiv F) = v := by
+      rw [← stdSimplex.yonedaEquiv_δ_comp, hF₀, SSet.yonedaEquiv_const]
+    refine ⟨_, v, Edge.mk (SSet.yonedaEquiv F) rfl hFv, ?_, ?_, arrowVertexOfEdge_endpoint_zero _,
+      hv₁, LeanFormalizations.Quasicategories.evaluatedEdge_arrowVertexOfEdge_edge σ, ?_⟩
+    · change IsCartesianEdge _ (SSet.yonedaEquiv.symm (SSet.yonedaEquiv F))
+      rwa [Equiv.symm_apply_apply]
+    · rw [← stdSimplex.yonedaEquiv_δ_comp, ← SSet.yonedaEquiv_comp, Category.assoc, hF₁,
+        stdSimplex.yonedaEquiv_δ_comp, Equiv.apply_symm_apply, ψe.src_eq]
+    · change SSet.yonedaEquiv (F ≫ arrowEndpoint D 1) = ψe.edge
+      rw [hF₁, Equiv.apply_symm_apply]
+  subst hs hv₀ hv₁
+  have hσ' : evaluatedEdge v = σ := Edge.ext hσv
+  have hψ' : F.map (arrowEndpoint D 1) = ψe := Edge.ext hψF
+  let m := arrowVertexEdge s
+  have hm : homMk m = arr s := by
+    change homMk (arrowVertexEdge s) = _
+    rw [arrowVertexEdge_eq_evaluatedEdge]
+  -- The pullback of a monomorphism is a monomorphism.
+  have hv : IsTruncatedMorphism (-1) (arrowVertexEdge v) := by
+    rw [arrowVertexEdge_eq_evaluatedEdge, hσ']
+    exact isTruncatedMorphism_neg_one_of_isFinal ht hz σ
+  have hmono := ((isCartesianEdge_arrowTarget_iff_isLimitDiagram _).1
+    hF).isTruncatedMorphism_of_pullback (k := -1) (by rwa [edgeMap_target F])
+  rw [edgeMap_source F] at hmono
+  -- The square commutes in the homotopy category.
+  have hsq : homMk m ≫ ψ = homMk (F.map (arrowEndpoint D 0)) ≫ (k ≫ ψ) := by
+    rw [hm, ← hσ, ← hσ', ← hψe, ← hψ']
+    exact (arr_square F).symm
+  -- `k` factors through the pullback.
+  obtain ⟨χ, hχ₁, -⟩ := exists_hom_to_pullback F hF k (𝟙 _) (by
+    rw [Category.id_comp, arr, hσ', hσ, hψ', hψe])
+  refine ⟨_, m, χ, hmono, hm ▸ hχ₁, fun hiso u ↦ ?_⟩
+  calc u ≫ k ≫ ψ = (inv (homMk m) ≫ homMk (F.map (arrowEndpoint D 0))) ≫ k ≫ ψ := by
+        rw [hterm.hom_ext u]
+    _ = ψ := by rw [Category.assoc, ← hsq, IsIso.inv_hom_id_assoc]
+
+/-- **Trivial homotopy groups from monomorphisms.** Let `C` be a quasicategory with pullbacks, let
+`ev : a ⟶ x` be the evaluation at the base point of a sphere cotensor `a = x ^ Sⁿ`, and let `k` be
+any map in the slice `C/x` from the identity of `x` to `ev`. Suppose that every monomorphism
+`m : M ⟶ ev` of the slice through which `k` factors is an equivalence. Then the homotopy group of
+`x` in degree `n` is trivial. Truncation and invertibility of `m` are tested after projecting to
+`C`. -/
+theorem hasTrivialHomotopyGroup_of_forall_isIso {C : SSet.{u}} [C.Quasicategory]
+    (hC : IsCartesianFibration (arrowEndpoint C 1))
+    {x : C _⦋0⦌} {n : ℕ} {q : simplicialJoin (Δ[0] : SSet.{u}) (∂Δ[n + 1] : SSet.{u}) ⟶ C}
+    (hq : simplicialJoinInr _ _ ≫ q = SSet.const x) (hlim : IsLimitDiagram q)
+    {a : C _⦋0⦌} {ev : Edge a x}
+    (hev : SSet.yonedaEquiv.symm ev.edge = sphereEvaluationEdge n ≫ q)
+    (k : HomotopyCategory.mk (overcategoryVertex (Edge.id x)) ⟶
+      HomotopyCategory.mk (overcategoryVertex ev))
+    (h : ∀ (M : (simplicialOvercategory (SSet.const x : (Δ[0] : SSet.{u}) ⟶ C)) _⦋0⦌)
+      (m : Edge M (overcategoryVertex ev)),
+        IsTruncatedMorphism (-1) (m.map (simplicialOvercategoryProjection _)) →
+          (∃ s, s ≫ homMk m = k) → IsIso (homMk (m.map (simplicialOvercategoryProjection _)))) :
+    HasTrivialHomotopyGroup x n := by
+  let := quasicategory_simplicialOvercategory (SSet.const x : (Δ[0] : SSet.{u}) ⟶ C)
+  have hπ := isRightFibration_simplicialOvercategoryProjection
+    (SSet.const x : (Δ[0] : SSet.{u}) ⟶ C)
+  refine hasTrivialHomotopyGroup_of_forall_exists_comp_eq hq hlim hev fun z hz ψ ↦
+    ⟨k ≫ ψ, fun u ↦ ?_⟩
+  obtain ⟨M, m, s, hm, hs, hiso⟩ := exists_monomorphism_of_isTruncatedObject
+    (isCartesianFibration_arrowTarget_simplicialOvercategory hC x)
+    (isFinal_overcategoryVertex_id x) hz k ψ
+  have hC' := h M m ((hπ.isTruncatedMorphism_map_iff (-1) m).1 hm) ⟨s, hs⟩
+  rw [← isTruncatedMorphism_neg_two_iff_isIso, ← hπ.isTruncatedMorphism_map_iff] at hC'
+  exact hiso ((isTruncatedMorphism_neg_two_iff_isIso m).1 hC') u
 
 end
 
