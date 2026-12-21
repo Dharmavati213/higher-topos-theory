@@ -1218,7 +1218,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 6.4.4.1,Fact,6.4.4,668,650,proved,HigherToposTheory.PushoutCompatibleSubsets | HigherToposTheory.pushoutSubsetsOrderIso | HigherToposTheory.pushoutSubsetsOrderIso_range,"For any pushout of types, inverse image along its original legs is an order isomorphism from subsets of the pushout to pairs of subsets agreeing on the overlap. The inverse glues membership predicates via the original pushout. The range formula identifies both restrictions with the actual slice pullbacks."
 6.4.4.2,Notation,6.4.4,668,650,planned,,
 6.4.4.3,Example,6.4.4,668,650,planned,,
-6.4.4.4,Lemma,6.4.4,668,650,planned,,
+6.4.4.4,Lemma,6.4.4,668,650,proved,HigherToposTheory.TruncatedCoproductMorphisms.isTruncatedMorphism_coproduct,"All integer degrees at least −2. The original source and target cones are retained. Disjointness makes their summand squares pullbacks and universality makes the simultaneous diagonal a coproduct of the actual component diagonals."
 6.4.4.5,Theorem,6.4.4,669,651,planned,,
 6.4.4.6,Proposition,6.4.4,669,651,planned,,
 6.4.4.7,Proposition,6.4.4,670,652,planned,,
