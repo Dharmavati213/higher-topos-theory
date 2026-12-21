@@ -986,6 +986,19 @@ example : List Lean.Name :=
   , ``HigherToposTheory.CoequalizerCoproductColimits.admitsPushouts_of_admitsCoequalizers
   , ``HigherToposTheory.isKappaClosed_iff_admitsCoequalizers_and_admitsKappaSmallCoproducts
   ]
+-- HTT Proposition 6.1.4.2
+example : List Lean.Name :=
+  [ ``selfPullbackCospanIndex
+  , ``augmentationPullbackSquare_base
+  , ``GroupoidResolution.exists_exhibitsGroupoidResolution_of_effective
+  , ``isLimitDiagram_coequalizer_selfPullback
+  ]
+
+open AugmentedParallelPair in
+example {C : SSet.{u}} {U : index.{u} ⟶ C}
+    (hU : IsColimitDiagram (coequalizerConeIndex ≫ U)) : IsCoequalizerDiagram U :=
+  (isCoequalizerDiagram_iff_isColimitDiagram U).2 hU
+
 -- Representable right fibrations (HTT 4.4.4.5)
 example : List Lean.Name := [
   ``representableRightFibration_ambient_tfae,
