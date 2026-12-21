@@ -269,6 +269,11 @@ private theorem coequalizerConeIndexIso_hom :
 def IsCoequalizerDiagram {X : SSet.{u}} (U : index.{u} ⟶ X) : Prop :=
   IsColimitDiagram (coequalizerConeIndex ≫ U)
 
+/-- The coequalizer predicate expresses that the canonical cone of the augmented pair is a colimit. -/
+theorem isCoequalizerDiagram_iff_isColimitDiagram {X : SSet.{u}} (U : index.{u} ⟶ X) :
+    IsCoequalizerDiagram U ↔ IsColimitDiagram (coequalizerConeIndex ≫ U) :=
+  Iff.rfl
+
 
 open LeftKanExtension PointwiseKanExtension
 open FullInclusionKanExtension (terminalSectionSpaceIso terminalSectionSpaceIso_restriction)

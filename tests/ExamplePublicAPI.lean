@@ -35,6 +35,14 @@ example : List Lean.Name := [
   ``FiniteProductEnvelope.degreewiseEquiv_map,
   ``FiniteProductEnvelope.degreewiseEquiv_simplicialMap]
 
+
+-- MixedTopologicalCounit
+example : List Lean.Name := [
+  ``TopologicalCategory.mixedCounitHom_weakEquivalence,
+  ``TopologicalCategory.mixedCounit_isGeometricEquivalence,
+  ``TopologicalCategory.mixedCounit_obj,
+  ``TopologicalCategory.liftNerveIso_vertex]
+
 -- AccessibleSubcategoryLocalGeneration
 example : List Lean.Name := [
   ``IsKappaAccessibleSubcategory.eventually_containsSmallFilteredSubcolimits,
@@ -875,6 +883,23 @@ example : List Lean.Name := [
   ``HigherToposTheory.presheaves.quasicategory,
   ``HigherToposTheory.presheaves_eq_presheavesWith]
 
+-- FilteredHomotopyPullbackColimits
+example : List Lean.Name := [
+  ``withTerminalComparison,
+  ``withTerminalComparison_naturality,
+  ``withTerminalComparison_weakEquivalence_iff_derived,
+  ``withTerminalComparison_weakEquivalence_iff_projectiveResolution,
+  ``KanDiagramCospanReplacement.exists_anodyne,
+  ``isProjectiveKanHomotopyPullback_iff_diagramWeakEquivalence,
+  ``isProjectiveKanHomotopyPullback_iff_projectiveWeakEquivalence,
+  ``KanDiagramCospanReplacement.projectiveModelFibrations,
+  ``withTerminalComparison_weakEquivalence_of_homotopyPullback,
+  ``IsProjectiveKanQuillenHomotopyPullback,
+  ``isProjectiveKanQuillenHomotopyPullback_iff,
+  ``IsProjectiveKanHomotopyColimit,
+  ``isProjectiveKanHomotopyColimit_iff,
+  ``isProjectiveKanHomotopyColimit_of_homotopyPullback]
+
 -- RightExactHInitial
 example : List Lean.Name := [
   ``HigherToposTheory.IsKappaRightExact.isHInitial_image]
@@ -957,6 +982,19 @@ example : List Lean.Name :=
   , ``HigherToposTheory.CoequalizerCoproductColimits.admitsPushouts_of_admitsCoequalizers
   , ``HigherToposTheory.isKappaClosed_iff_admitsCoequalizers_and_admitsKappaSmallCoproducts
   ]
+-- HTT Proposition 6.1.4.2
+example : List Lean.Name :=
+  [ ``selfPullbackCospanIndex
+  , ``augmentationPullbackSquare_base
+  , ``GroupoidResolution.exists_exhibitsGroupoidResolution_of_effective
+  , ``isLimitDiagram_coequalizer_selfPullback
+  ]
+
+open AugmentedParallelPair in
+example {C : SSet.{u}} {U : index.{u} ⟶ C}
+    (hU : IsColimitDiagram (coequalizerConeIndex ≫ U)) : IsCoequalizerDiagram U :=
+  (isCoequalizerDiagram_iff_isColimitDiagram U).2 hU
+
 -- Representable right fibrations (HTT 4.4.4.5)
 example : List Lean.Name := [
   ``representableRightFibration_ambient_tfae,
@@ -1015,3 +1053,25 @@ example : List Lean.Name :=
     ``HigherToposTheory.printedYonedaToIdempotentCompletion_ι,
     ``HigherToposTheory.printedYonedaToIdempotentCompletion_isIdempotentCompletion,
     ``HigherToposTheory.exists_idempotentCompletion]
+
+
+-- CofinalLinearOrderGluing
+open HigherToposTheory.CofinalLinearOrderGluing in
+example : List Lean.Name := [
+  ``intoBase, ``intoTop, ``baseInclusion, ``topInclusion, ``glued, ``comparison,
+  ``inl_comparison, ``inr_comparison, ``unionIso, ``unionIso_hom_ι, ``mem_range_comparison_iff,
+  ``innerAnodyne_comparison, ``isCategoricalEquivalence_comparison]
+
+
+-- OrthogonalityAdjunction
+example : List Lean.Name :=
+  [ ``QuasicategoryAdjunction.isOrthogonal_iff
+  , ``IsQuasicategoryLeftAdjoint.isOrthogonal_iff
+  , ``isOrthogonal_iff_of_categoricalEquivalence
+  , ``orthogonalitySourceSliceMap_projection
+  , ``orthogonalitySourceSliceMap_vertex
+  , ``isIso_orthogonalityFiberMap_sourceCoordinate
+  , ``orthogonalityFiberMap_target
+  , ``orthogonalityLiftingSpaceIso_hom_fst
+  , ``orthogonalityLiftingSpace_contractible_iff
+  ]
