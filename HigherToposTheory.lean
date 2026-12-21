@@ -1317,6 +1317,12 @@ public import HigherToposTheory.Chapter6.UniversalColimitsLocalization
 public import HigherToposTheory.Chapter6.RelativelyCompactFilteredApex
 public import HigherToposTheory.Chapter6.BifibrantSliceNerveUniverse
 public import HigherToposTheory.Chapter6.LeftExactAt
+public import HigherToposTheory.Chapter6.SlicePullbackComparison
+public import HigherToposTheory.Chapter6.YonedaPullbackDetection
+public import HigherToposTheory.Chapter6.YonedaLeftExactAt
+public import HigherToposTheory.Chapter6.PullbackPreservationPasting
+public import HigherToposTheory.Chapter6.YonedaColimitClosure
+public import HigherToposTheory.Chapter6.PresheafUniversalColimits
 public import HigherToposTheory.Chapter6.EffectiveEpimorphisms
 public import HigherToposTheory.Chapter6.EffectiveEpimorphismBaseChange
 public import HigherToposTheory.Chapter6.GrothendieckTopologies
