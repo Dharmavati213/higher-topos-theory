@@ -988,7 +988,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 5.5.8.24,Example,5.5.8,532,514,planned,,
 5.5.8.25,Proposition,5.5.8,532,514,planned,,
 5.5.8.26,Remark,5.5.8,533,515,planned,,
-5.5.9.1,Proposition,5.5.9,534,516,planned,,
+5.5.9.1,Proposition,5.5.9,534,516,proved,HigherToposTheory.ProductPreservingDiagramModel.modelCategory | HigherToposTheory.ProductPreservingDiagramModel.weakEquivalences_iff | HigherToposTheory.ProductPreservingDiagramModel.fibrations_iff | HigherToposTheory.ProductPreservingDiagramModel.isSimplicialModelCategory,The literal full subcategory of ordinary covariant finite-product-preserving diagrams has the objectwise geometric weak equivalences and Kan fibrations. Its projective reflector gives the tensor and the cotensor is pointwise.
 5.5.9.2,Proposition,5.5.9,535,517,planned,,
 5.5.9.3,Corollary,5.5.9,535,517,planned,,
 5.5.9.4,Notation,5.5.9,535,517,planned,,
