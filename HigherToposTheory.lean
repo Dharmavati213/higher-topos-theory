@@ -1131,6 +1131,7 @@ public import HigherToposTheory.Chapter6.SubterminalSpaceDiagrams
 public import HigherToposTheory.Chapter6.SliceConnectivity
 public import HigherToposTheory.Chapter6.ConnectivityInvariance
 public import HigherToposTheory.Chapter6.VanishingHomotopyTruncatedMaps
+public import HigherToposTheory.Chapter6.TrivialHomotopyGroupCriterion
 public import HigherToposTheory.Chapter6.HypercompletionWhitehead
 public import HigherToposTheory.Chapter6.ZeroTopoiLocales
 public import HigherToposTheory.Chapter6.ZeroToposClassification
