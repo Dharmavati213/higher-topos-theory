@@ -25,6 +25,11 @@ example {X : SSet.{0}} [X.Quasicategory] (x : ((ihom (Δ[1] : SSet.{0})).obj X) 
     IsFiberFinal (arrowEndpoint X 1) x ↔ IsFinal _ (strictFiberVertex (arrowEndpoint X 1) x rfl) :=
   Iff.rfl
 
+/-- Numerals need no cast arithmetic: `n = 2` is the class of `0`-truncated arrows. -/
+example {X : SSet.{0}} [X.Quasicategory] (f : (Δ[1] : SSet.{0}) ⟶ X) :
+    f ∈ truncatedArrows X 2 ↔ IsTruncatedMorphism 0 (Edge.mk' (SSet.yonedaEquiv f)) := by
+  simp
+
 example {X : SSet.{0}} [X.Quasicategory] :
     fiberFinalProjection (arrowEndpoint X 1) =
       (fiberFinalSubcomplex (arrowEndpoint X 1)).ι ≫ arrowEndpoint X 1 :=
@@ -47,6 +52,7 @@ example : List Lean.Name :=
   , ``HigherToposTheory.isTruncatedMorphism_arrowVertexEdge_iff
   , ``HigherToposTheory.truncatedArrows
   , ``HigherToposTheory.mem_truncatedArrows_coe
+  , ``HigherToposTheory.mem_truncatedArrows_ofNat
   , ``HigherToposTheory.truncatedArrows_top
   , ``HigherToposTheory.mem_truncatedArrows_zero_iff
   , ``HigherToposTheory.mem_truncatedArrows_one_iff

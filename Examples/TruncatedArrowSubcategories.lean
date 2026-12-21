@@ -1,6 +1,7 @@
 module
 
 import HigherToposTheory.Chapter6.TruncatedArrowSubcategories
+import HigherToposTheory.Chapter2.HomotopicMorphisms
 import HigherToposTheory.Chapter2.LeftFibrationEquivalences
 import HigherToposTheory.Chapter3.CartesianCategoricalFibrations
 import LeanFormalizations.Quasicategories.EquivalenceCoreInnerFibration
@@ -57,10 +58,6 @@ example : ¬ IsFiberFinal (arrowEndpoint (Δ[1] : SSet.{0}) 1)
 
 private abbrev walk := coherentIso.{0}
 
-private theorem walk_kanComplex : walk.KanComplex :=
-  (isFibrant_iff _).2 ((SSet.modelCategoryQuillen.fibration_iff _).2
-    (antitone_rlp SSet.modelCategoryQuillen.J_le_monomorphisms _ coherentIso.rlp_terminal_from))
-
 private def walkEdge : (Δ[1] : SSet.{0}) ⟶ walk := yonedaEquiv.symm coherentIso.hom.edge
 
 private theorem walkEdge_mem_zero : walkEdge ∈ truncatedArrows walk 0 := by
@@ -78,7 +75,7 @@ example : IsFiberFinal (arrowEndpoint walk 1) ((arrowVertexEquiv walk).symm walk
 
 private theorem walk_pullbacks :
     ∀ p : (Λ[2, 2] : SSet.{0}) ⟶ walk, ∃ c, IsInfinityLimit p c := by
-  let : walk.KanComplex := walk_kanComplex
+  let : walk.KanComplex := coherentIso_kanComplex
   apply isCartesianFibration_arrowTarget_iff_cospanLimits.1
   apply isCartesianFibration_of_quasicategoryIsofibrations_of_kanComplex
   rw [← show arrowEndpoints walk ≫ snd walk walk = arrowEndpoint walk 1 from lift_snd _ _]

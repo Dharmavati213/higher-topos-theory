@@ -49,6 +49,14 @@ theorem mem_truncatedArrows_coe {X : SSet.{u}} [X.Quasicategory] (n : ℕ)
     f ∈ truncatedArrows X n ↔ IsTruncatedMorphism ((n : ℤ) - 2) (Edge.mk' (SSet.yonedaEquiv f)) :=
   ⟨fun h ↦ h n rfl, fun h m hm ↦ by rwa [ENat.natCast_inj.1 hm]⟩
 
+/-- For a numeral `n ≥ 2`, the class consists of the `(n - 2)`-truncated arrows. -/
+@[simp]
+theorem mem_truncatedArrows_ofNat {X : SSet.{u}} [X.Quasicategory] (n : ℕ) [n.AtLeastTwo]
+    (f : (Δ[1] : SSet.{u}) ⟶ X) :
+    f ∈ truncatedArrows X ofNat(n) ↔
+      IsTruncatedMorphism ((ofNat(n) : ℤ) - 2) (Edge.mk' (SSet.yonedaEquiv f)) := by
+  simpa only [Nat.cast_ofNat] using mem_truncatedArrows_coe (X := X) ofNat(n) f
+
 /-- For `n = ∞` the class contains every arrow. -/
 @[simp]
 theorem truncatedArrows_top (X : SSet.{u}) [X.Quasicategory] : truncatedArrows X ⊤ = Set.univ :=
@@ -122,8 +130,9 @@ abbrev truncatedArrowFullSubcategory (X : SSet.{u}) [X.Quasicategory] (n : ℕ�
   arrowClassFullSubcategory (truncatedArrows X n)
 
 /-- **HTT Notation 6.4.4.2.** `O^(n)_X`, the subcategory of `O^n_X` with the same objects whose
-morphisms are the Cartesian transformations: edges that are pullback squares in `X`
-(`mem_truncatedArrowPullbackSubcategory_iff`). -/
+edges are Cartesian for target evaluation. When `X` has pullbacks these are exactly the Cartesian
+transformations, the edges that are pullback squares in `X`
+(`mem_truncatedArrowPullbackSubcategory_iff`, which takes the pullback hypothesis `hX`). -/
 abbrev truncatedArrowPullbackSubcategory (X : SSet.{u}) [X.Quasicategory] (n : ℕ∞) :
     (truncatedArrowFullSubcategory X n : SSet.{u}).Subcomplex :=
   arrowClassPullbackSubcategory (truncatedArrows X n)
