@@ -380,38 +380,7 @@ theorem isSimplicialPresheafSheaf_iff_of_weakEquivalence (covers : B → Set B �
 
 end Invariance
 
-section Topology
-
-variable {X : TopCat.{u}}
-
-/-- A set of opens covers `U` if every point of `U` lies in one of them. For lower sets of opens
-contained in `U` these are the open covering sieves of `U`. -/
-@[expose] def openSieveCovers (U : TopologicalSpace.Opens X)
-    (S : Set (TopologicalSpace.Opens X)) : Prop :=
-  ∀ x ∈ U, ∃ V ∈ S, x ∈ V
-
-/-- A presheaf of sets on a space, regarded as a
-simplicial presheaf with constant values, satisfies the homotopical sheaf condition for all open
-covering sieves exactly when it is a sheaf of sets. -/
-theorem isSimplicialPresheafSheaf_constant_iff_isSheaf (P : TopCat.Presheaf (Type u) X) :
-    IsSimplicialPresheafSheaf openSieveCovers (constantSimplicialPresheaf P) ↔ P.IsSheaf := by
-  rw [isSimplicialPresheafSheaf_constant_iff_isSheafFor, TopCat.Presheaf.IsSheaf,
-    isSheaf_iff_isSheaf_of_type]
-  constructor
-  · intro h U T hT
-    let S : Set (TopologicalSpace.Opens X) := {V | ∃ f : V ⟶ U, T f}
-    have hS : IsLowerSet S := fun V W hWV ⟨f, hf⟩ ↦ ⟨homOfLE hWV ≫ f, T.downward_closed hf _⟩
-    have hST : sieveOfLowerSet hS U = T := by
-      ext V f
-      exact ⟨fun ⟨g, hg⟩ ↦ Subsingleton.elim g f ▸ hg, fun hf ↦ ⟨f, hf⟩⟩
-    rw [← hST]
-    refine h U S hS (fun V ⟨f, _⟩ ↦ leOfHom f) fun x hx ↦ ?_
-    obtain ⟨V, f, hf, hxV⟩ := hT x hx
-    exact ⟨V, ⟨f, hf⟩, hxV⟩
-  · intro h U S hS hU hcov
-    refine h _ fun x hx ↦ ?_
-    obtain ⟨V, hV, hxV⟩ := hcov x hx
-    exact ⟨V, homOfLE (hU V hV), hV, hxV⟩
+section ConstantValues
 
 /-- The degeneracies of vertices, as a map from the constant simplicial presheaf on the presheaf
 of vertices. -/
@@ -446,14 +415,16 @@ private theorem isIso_verticesToSelf {C : Type u} [Category.{v} C] (F : C ⥤ SS
     exact NatIso.isIso_of_isIso_app _
   exact NatIso.isIso_of_isIso_app _
 
-/-- The last clause of HTT Warning 7.1.3.1. Let `F` be a simplicial presheaf on a space whose
-values are isomorphic to constant simplicial sets. Then `F` satisfies the homotopical sheaf
-condition exactly when it is a sheaf of sets in every degree. -/
-theorem isSimplicialPresheafSheaf_iff_degreewise_isSheaf_of_constantValues
-    (F : (TopologicalSpace.Opens X)ᵒᵖ ⥤ SSet.{u})
+/-- The last clause of HTT Warning 7.1.3.1, on any preorder with any coverage and so on any basis
+of a space. Let the values of `F` be isomorphic to constant simplicial sets. Then `F` satisfies
+the homotopical sheaf condition exactly when each of its degrees has unique gluings along the
+covering sieves. -/
+theorem isSimplicialPresheafSheaf_iff_degreewise_isSheafFor_of_constantValues
+    {B : Type u} [Preorder B] (covers : B → Set B → Prop) (F : Bᵒᵖ ⥤ SSet.{u})
     (hF : ∀ V, ∃ A : Type u, Nonempty (F.obj V ≅ (SimplicialObject.const (Type u)).obj A)) :
-    IsSimplicialPresheafSheaf openSieveCovers F ↔
-      ∀ n, TopCat.Presheaf.IsSheaf (X := X) (simplicialPresheafDegree F n) := by
+    IsSimplicialPresheafSheaf covers F ↔
+      ∀ (n : ℕ) (U : B) (S : Set B) (hS : IsLowerSet S) (_ : ∀ V ∈ S, V ≤ U), covers U S →
+        Presieve.IsSheafFor (simplicialPresheafDegree F n) (sieveOfLowerSet hS U).arrows := by
   have := isIso_verticesToSelf F hF
   let P := simplicialPresheafDegree F 0
   let η : constantSimplicialPresheaf P ⟶ F := verticesToSelf F
@@ -461,15 +432,66 @@ theorem isSimplicialPresheafSheaf_iff_degreewise_isSheaf_of_constantValues
     have : IsFibrant ((constantSimplicialPresheaf P).obj V) :=
       kanComplex_constantSimplicialPresheaf P V
     exact isFibrant_of_fibration (inv (η.app V))
-  have hdeg (n : ℕ) : TopCat.Presheaf.IsSheaf (X := X) (simplicialPresheafDegree F n) ↔
-      TopCat.Presheaf.IsSheaf (X := X) P :=
-    (Presheaf.isSheaf_of_iso_iff
-      (Functor.isoWhiskerRight (asIso η) (SSet.evaluation.obj (op ⦋n⦌)))).symm
-  rw [← isSimplicialPresheafSheaf_iff_of_weakEquivalence openSieveCovers
+  have key (n : ℕ) := Functor.isoWhiskerRight (asIso η) (SSet.evaluation.obj (op ⦋n⦌))
+  rw [← isSimplicialPresheafSheaf_iff_of_weakEquivalence covers
     (kanComplex_constantSimplicialPresheaf P) hKan η
       fun V ↦ simplicialGeometricWeakEquivalences.of_isIso _,
-    isSimplicialPresheafSheaf_constant_iff_isSheaf]
-  exact ⟨fun h n ↦ (hdeg n).2 h, fun h ↦ h 0⟩
+    isSimplicialPresheafSheaf_constant_iff_isSheafFor]
+  exact ⟨fun h n U S hS hU hc ↦ Presieve.isSheafFor_iso (key n) (h U S hS hU hc), fun h ↦ h 0⟩
+
+end ConstantValues
+
+section Topology
+
+variable {X : TopCat.{u}}
+
+/-- A set of opens covers `U` if every point of `U` lies in one of them. For lower sets of opens
+contained in `U` these are the open covering sieves of `U`. -/
+@[expose] def openSieveCovers (U : TopologicalSpace.Opens X)
+    (S : Set (TopologicalSpace.Opens X)) : Prop :=
+  ∀ x ∈ U, ∃ V ∈ S, x ∈ V
+
+/-- A presheaf of sets on a space is a sheaf exactly when it has unique gluings along the open
+covering sieves. -/
+theorem isSheaf_iff_isSheafFor_openSieveCovers (P : TopCat.Presheaf (Type u) X) :
+    P.IsSheaf ↔ ∀ (U : TopologicalSpace.Opens X) (S : Set (TopologicalSpace.Opens X))
+      (hS : IsLowerSet S) (_ : ∀ V ∈ S, V ≤ U), openSieveCovers U S →
+        Presieve.IsSheafFor P (sieveOfLowerSet hS U).arrows := by
+  rw [TopCat.Presheaf.IsSheaf, isSheaf_iff_isSheaf_of_type]
+  constructor
+  · intro h U S hS hU hcov
+    refine h _ fun x hx ↦ ?_
+    obtain ⟨V, hV, hxV⟩ := hcov x hx
+    exact ⟨V, homOfLE (hU V hV), hV, hxV⟩
+  · intro h U T hT
+    let S : Set (TopologicalSpace.Opens X) := {V | ∃ f : V ⟶ U, T f}
+    have hS : IsLowerSet S := fun V W hWV ⟨f, hf⟩ ↦ ⟨homOfLE hWV ≫ f, T.downward_closed hf _⟩
+    have hST : sieveOfLowerSet hS U = T := by
+      ext V f
+      exact ⟨fun ⟨g, hg⟩ ↦ Subsingleton.elim g f ▸ hg, fun hf ↦ ⟨f, hf⟩⟩
+    rw [← hST]
+    refine h U S hS (fun V ⟨f, _⟩ ↦ leOfHom f) fun x hx ↦ ?_
+    obtain ⟨V, f, hf, hxV⟩ := hT x hx
+    exact ⟨V, ⟨f, hf⟩, hxV⟩
+
+/-- A presheaf of sets on a space, regarded as a
+simplicial presheaf with constant values, satisfies the homotopical sheaf condition for all open
+covering sieves exactly when it is a sheaf of sets. -/
+theorem isSimplicialPresheafSheaf_constant_iff_isSheaf (P : TopCat.Presheaf (Type u) X) :
+    IsSimplicialPresheafSheaf openSieveCovers (constantSimplicialPresheaf P) ↔ P.IsSheaf :=
+  (isSimplicialPresheafSheaf_constant_iff_isSheafFor P _).trans
+    (isSheaf_iff_isSheafFor_openSieveCovers P).symm
+
+/-- The last clause of HTT Warning 7.1.3.1 for presheaves on all opens. Let `F` be a simplicial
+presheaf on a space whose values are isomorphic to constant simplicial sets. Then `F` satisfies
+the homotopical sheaf condition exactly when it is a sheaf of sets in every degree. -/
+theorem isSimplicialPresheafSheaf_iff_degreewise_isSheaf_of_constantValues
+    (F : (TopologicalSpace.Opens X)ᵒᵖ ⥤ SSet.{u})
+    (hF : ∀ V, ∃ A : Type u, Nonempty (F.obj V ≅ (SimplicialObject.const (Type u)).obj A)) :
+    IsSimplicialPresheafSheaf openSieveCovers F ↔
+      ∀ n, TopCat.Presheaf.IsSheaf (X := X) (simplicialPresheafDegree F n) :=
+  (isSimplicialPresheafSheaf_iff_degreewise_isSheafFor_of_constantValues _ F hF).trans
+    (forall_congr' fun _ ↦ (isSheaf_iff_isSheafFor_openSieveCovers _).symm)
 
 end Topology
 

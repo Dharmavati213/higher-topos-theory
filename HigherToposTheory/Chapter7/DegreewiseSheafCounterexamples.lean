@@ -16,9 +16,9 @@ import Mathlib.Topology.Sheaves.SheafCondition.UniqueGluing
 conditions on a simplicial presheaf `F` on a space: `F` may be a sheaf in the homotopical sense,
 and `F` may be a simplicial object in sheaves of sets. We give an example of each condition
 without the other. Both examples have Kan complexes as values, so they are projectively fibrant
-and the homotopical condition is the one of the book. The case of constant simplicial sets, where
-the conditions agree, is
-`isSimplicialPresheafSheaf_iff_degreewise_isSheaf_of_constantValues`.
+and the homotopical condition is the strict form of the one in the book. It is not compared here
+with membership in an ∞-category of sheaves. The case of constant simplicial sets, where the
+conditions agree, is `isSimplicialPresheafSheaf_iff_degreewise_isSheafFor_of_constantValues`.
 
 Let `E A` be the simplicial set whose `n`-simplices are all `(n + 1)`-tuples in a set `A`. It is
 a Kan complex, contractible when `A` is nonempty and empty otherwise. For a presheaf of sets `A`
@@ -47,7 +47,8 @@ namespace HigherToposTheory
 
 noncomputable section
 
-/-- The simplicial set of all tuples in a set, functorially in the set. -/
+/-- The simplicial set of all tuples in a set, functorially in the set. Mathlib has the same
+simplices in `nerve (Codiscrete A)`. -/
 @[expose] def tupleSimplicialSet : Type u ⥤ SSet.{u} where
   obj A :=
     { obj n := Fin (n.unop.len + 1) → A

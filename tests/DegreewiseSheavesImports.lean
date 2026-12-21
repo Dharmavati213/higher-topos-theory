@@ -17,6 +17,8 @@ example : List Lean.Name := [
   ``isLocalAtCoveringSieve_constant_iff_isSheafFor,
   ``isSimplicialPresheafSheaf_constant_iff_isSheafFor,
   ``isSimplicialPresheafSheaf_constant_iff_isSheaf,
+  ``isSheaf_iff_isSheafFor_openSieveCovers,
+  ``isSimplicialPresheafSheaf_iff_degreewise_isSheafFor_of_constantValues,
   ``isSimplicialPresheafSheaf_iff_degreewise_isSheaf_of_constantValues,
   ``isLocalAtCoveringSieve_iff_of_weakEquivalence,
   ``isSimplicialPresheafSheaf_iff_of_weakEquivalence,
