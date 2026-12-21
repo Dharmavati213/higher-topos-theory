@@ -202,8 +202,8 @@ theorem isPullbackSquare_sheavesOfSpace_iff
     IsPullbackSquare s ↔ ∀ U : Opens X, IsPullbackSquare (s ≫ sheafEvaluation C U) :=
   isLimitDiagram_sheavesOfSpace_iff_of_finite hC (K := (horn 2 (2 : Fin 3) : SSet.{u})) _
 
-/-- Every cospan of sheaves extends to a pullback square whose sections over each open subset form
-a pullback square. -/
+/-- Every cospan of sheaves extends to a pullback square. By `isPullbackSquare_sheavesOfSpace_iff`
+its sections over each open subset form a pullback square. -/
 theorem exists_isPullbackSquare_sheavesOfSpace
     (p : (horn 2 (2 : Fin 3) : SSet.{u}) ⟶ (sheavesOfSpace X C : SSet.{u})) :
     ∃ s : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ (sheavesOfSpace X C : SSet.{u}),
