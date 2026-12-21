@@ -127,6 +127,7 @@ public import HigherToposTheory.Chapter1.SimplicialOrdinaryAction
 public import HigherToposTheory.Chapter1.CoherentRealizationComponents
 public import HigherToposTheory.Chapter1.CoherentRealizationHoms
 public import HigherToposTheory.Chapter1.CoherentTriangleHom
+public import HigherToposTheory.Chapter1.OrdinalThickeningEquivalence
 public import HigherToposTheory.Chapter1.MonotoneCoupling
 public import HigherToposTheory.Chapter1.RealizedStandardProducts
 public import HigherToposTheory.Chapter1.RealizedCWComplexes
