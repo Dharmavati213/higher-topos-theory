@@ -176,20 +176,23 @@ end Sections
 /-- The universe lift of the left cone on `Λ²₂`, identified with the left cone on `Λ²₂` in the
 next universe. -/
 private def liftedHornConeIso :
-    UL.obj (simplicialLeftCone (Λ[2, 2] : SSet.{u})) ≅ simplicialLeftCone (Λ[2, 2] : SSet.{u + 1}) :=
+    UL.obj (simplicialLeftCone (Λ[2, 2] : SSet.{u})) ≅
+      simplicialLeftCone (Λ[2, 2] : SSet.{u + 1}) :=
   liftLeftConeIso.{u, u + 1} (Λ[2, 2] : SSet.{u}) ≪≫
     simplicialLeftConeFunctor.mapIso (uliftHornIso.{u, u + 1} 2 2)
 
 private theorem liftedHornConeIso_inclusion :
     UL.map (simplicialLeftConeDiagram.app (Λ[2, 2] : SSet.{u})) ≫ liftedHornConeIso.hom =
-      (uliftHornIso.{u, u + 1} 2 2).hom ≫ simplicialLeftConeDiagram.app (Λ[2, 2] : SSet.{u + 1}) := by
+      (uliftHornIso.{u, u + 1} 2 2).hom ≫
+        simplicialLeftConeDiagram.app (Λ[2, 2] : SSet.{u + 1}) := by
   rw [liftedHornConeIso, Iso.trans_hom, ← Category.assoc, liftLeftConeIso_inclusion]
   exact (simplicialLeftConeDiagram.naturality (uliftHornIso.{u, u + 1} 2 2).hom).symm
 
 /-- The chart of the left cone on `Λ²₂` in the universe of spaces on the lifted nerve of the
 square poset, sending the cone point to `(0, 0)`. -/
 def liftedSquareConeChart :
-    simplicialLeftCone (Λ[2, 2] : SSet.{u + 1}) ⟶ (SSet.uliftFunctor.{u + 1, u}).obj (nerve SquarePoset.{u}) :=
+    simplicialLeftCone (Λ[2, 2] : SSet.{u + 1}) ⟶
+      (SSet.uliftFunctor.{u + 1, u}).obj (nerve SquarePoset.{u}) :=
   liftedHornConeIso.inv ≫ UL.map squareConeChart
 
 /-- On `Λ²₂` the lifted chart is the lift of the inclusion of the cospan into the square. -/

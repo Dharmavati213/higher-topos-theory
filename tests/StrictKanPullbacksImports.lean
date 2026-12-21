@@ -11,7 +11,8 @@ hypotheses are stated with the exported names alone.
 -/
 
 open CategoryTheory Limits SSet HomotopicalAlgebra HigherToposTheory
-open LeanFormalizations.Quasicategories (HasSimplicialHomotopyInverse sectionSpaceRestriction uliftHornIso)
+open LeanFormalizations.Quasicategories
+  (HasSimplicialHomotopyInverse sectionSpaceRestriction uliftHornIso)
 open scoped Simplicial SSet.modelCategoryQuillen
 
 universe u

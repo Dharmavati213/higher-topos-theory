@@ -51,11 +51,13 @@ example (X Y : SSet.{u}) [X.KanComplex] [Y.KanComplex] :
 complex is a pullback square in `spaces`. -/
 example {A B S : SSet.{u}} [A.KanComplex] [B.KanComplex] [S.KanComplex] (f : A ⟶ S)
     [Fibration f] (g : B ⟶ S) :
-    let : Fibration (pullback.snd f g) := LeanFormalizations.Quasicategories.kanFibration_pullback_snd f g
+    let : Fibration (pullback.snd f g) :=
+      LeanFormalizations.Quasicategories.kanFibration_pullback_snd f g
     let : (pullback f g).KanComplex := isFibrant_of_fibration (pullback.snd f g)
     IsPullbackSquare (strictKanSquareNerve (pullback.fst f g) (pullback.snd f g) f g
       (IsPullback.of_hasPullback f g).w) := by
-  let : Fibration (pullback.snd f g) := LeanFormalizations.Quasicategories.kanFibration_pullback_snd f g
+  let : Fibration (pullback.snd f g) :=
+    LeanFormalizations.Quasicategories.kanFibration_pullback_snd f g
   let : (pullback f g).KanComplex := isFibrant_of_fibration (pullback.snd f g)
   exact isPullbackSquare_strictKanSquareNerve _ _ _ _ (IsPullback.of_hasPullback f g)
 

@@ -76,7 +76,8 @@ private theorem coneSimplex_restrict (a : C) {d e : SimplexCategory} (g : d ⟶ 
       coneSimplex H a ((nerve C).map g.op σ) (fun _ ↦ hσ _) (SSet.stdSimplex.map g ≫ w) := by
   refine Simplex.ext_value rfl fun j ↦ heq_of_eq ?_
   change SSet.stdSimplex.map (prefixRestriction g j) ≫ SSet.stdSimplex.map (prefixInclusion _) ≫ w ≫
-      H.map (homOfLE (hσ _)) = SSet.stdSimplex.map (prefixInclusion _) ≫ (SSet.stdSimplex.map g ≫ w) ≫
+      H.map (homOfLE (hσ _)) =
+    SSet.stdSimplex.map (prefixInclusion _) ≫ (SSet.stdSimplex.map g ≫ w) ≫
       H.map (homOfLE (hσ _))
   rw [← Category.assoc, ← Functor.map_comp, prefixRestriction_comp_inclusion, Functor.map_comp,
     Category.assoc, Category.assoc]
@@ -100,7 +101,8 @@ private def coneMap (a : C) {B : SSet.{u}} (b : B ⟶ nerve C) (hb : LiesAbove a
   naturality {d e} g := by
     apply ConcreteCategory.hom_ext
     rintro ⟨x, w⟩
-    change coneSimplex H a (b.app e (B.map g x)) (hb _) (SSet.yonedaEquiv.symm ((H.obj a).map g w)) =
+    change coneSimplex H a (b.app e (B.map g x)) (hb _)
+        (SSet.yonedaEquiv.symm ((H.obj a).map g w)) =
       (coneSimplex H a (b.app d x) (hb x) (SSet.yonedaEquiv.symm w)).restrict g.unop
     exact (coneSimplex_congr H a (NatTrans.naturality_apply b g x) _ _
       (SSet.yonedaEquiv_symm_naturality_left g.unop w).symm).trans
@@ -150,7 +152,8 @@ theorem map_strictSection {a a' : C} (h : a' ≤ a) {B : SSet.{u}} (b : B ⟶ ne
   rw [sectionSpaceHomEquiv_comp_parameter, strictSection_val, strictSection_val]
   ext d ⟨x, w⟩
   refine Simplex.ext_value rfl fun j ↦ heq_of_eq ?_
-  change SSet.stdSimplex.map (prefixInclusion _) ≫ SSet.yonedaEquiv.symm ((H.map (homOfLE h)).app d w) ≫
+  change SSet.stdSimplex.map (prefixInclusion _) ≫
+      SSet.yonedaEquiv.symm ((H.map (homOfLE h)).app d w) ≫
       H.map (homOfLE (hb x j)) =
     SSet.stdSimplex.map (prefixInclusion _) ≫ SSet.yonedaEquiv.symm w ≫ H.map (homOfLE _)
   rw [← SSet.yonedaEquiv_symm_comp, Category.assoc, ← H.map_comp]
@@ -310,7 +313,8 @@ private abbrev sq01 : SquarePoset.{u} := ⟨(0, 1)⟩
 private abbrev sq11 : SquarePoset.{u} := ⟨(1, 1)⟩
 
 private theorem liesAbove_edge₀₂ :
-    LiesAbove sq10.{u} (horn₂₂.ι₀₂ ≫ simplicialLeftConeDiagram.app (Λ[2, 2] : SSet.{u}) ≫ squareConeChart) := by
+    LiesAbove sq10.{u}
+      (horn₂₂.ι₀₂ ≫ simplicialLeftConeDiagram.app (Λ[2, 2] : SSet.{u}) ≫ squareConeChart) := by
   rw [squareConeChart_base]
   apply liesAbove_of_vertices
   intro v
@@ -320,7 +324,8 @@ private theorem liesAbove_edge₀₂ :
   · exact (sq_le (by decide) : sq10.{u} ≤ ⟨(1, 1)⟩)
 
 private theorem liesAbove_edge₁₂ :
-    LiesAbove sq01.{u} (horn₂₂.ι₁₂ ≫ simplicialLeftConeDiagram.app (Λ[2, 2] : SSet.{u}) ≫ squareConeChart) := by
+    LiesAbove sq01.{u}
+      (horn₂₂.ι₁₂ ≫ simplicialLeftConeDiagram.app (Λ[2, 2] : SSet.{u}) ≫ squareConeChart) := by
   rw [squareConeChart_base]
   apply liesAbove_of_vertices
   intro v
@@ -333,7 +338,8 @@ private theorem squareChart_vertex {p : Fin 2 × Fin 2} (v : (Δ[0] : SSet.{u}) 
     (e : (Δ[1] : SSet.{u}) ⟶ (Λ[2, 2] : SSet.{u}))
     (h : ∀ y : (Δ[0] : SSet.{u}) _⦋0⦌,
       (show ComposableArrows SquarePoset.{u} 0 from
-        (v ≫ e ≫ horn22IsoNerveCospan.hom ≫ nerveMap cospanPosetInclusion).app (op ⦋0⦌) y).obj 0 = ⟨p⟩) :
+        (v ≫ e ≫ horn22IsoNerveCospan.hom ≫ nerveMap cospanPosetInclusion).app (op ⦋0⦌) y).obj 0 =
+        ⟨p⟩) :
     v ≫ e ≫ simplicialLeftConeDiagram.app (Λ[2, 2] : SSet.{u}) ≫ squareConeChart =
       SSet.const (nerveEquiv.symm (⟨p⟩ : SquarePoset.{u})) := by
   rw [squareConeChart_base]
