@@ -941,7 +941,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 5.5.6.16,Proposition,5.5.6,514,496,proved,HigherToposTheory.IsLeftExact.isLimitDiagram_postcomp | HigherToposTheory.IsLeftExact.isFinal_image | HigherToposTheory.IsLeftExact.isTruncatedMorphism_map | HigherToposTheory.IsLeftExact.isTruncatedObject_map,"A left exact functor F : C ⟶ D from a quasicategory C admitting finite limits to a quasicategory D carries k-truncated morphisms to k-truncated morphisms (IsLeftExact.isTruncatedMorphism_map) and k-truncated objects to k-truncated objects (IsLeftExact.isTruncatedObject_map) for every k : ℤ. Proved by induction on k ≥ -2 using Lemma 5.5.6.15 (preserving self-pullbacks via IsLeftExact.isLimitDiagram_postcomp), with base case k = -2 from Example 5.5.6.13(1), and deducing object preservation from Lemma 5.5.6.14 and preservation of final objects (IsLeftExact.isFinal_image)."
 5.5.6.17,Lemma,5.5.6,514,496,planned,,
 5.5.6.18,Proposition,5.5.6,515,497,planned,,
-5.5.6.19,Remark,5.5.6,515,497,planned,,
+5.5.6.19,Remark,5.5.6,515,497,proved,HigherToposTheory.essentialImageProperty_truncation | HigherToposTheory.essentialImageSubcategory_truncation | HigherToposTheory.truncationEssentialImageIso_hom_ι | HigherToposTheory.toEssentialImage_truncation,For the original truncation reflector the essential-image object property is exactly truncatedness. The two literal full subcomplexes agree over the ambient category. Corestricting the actual endofunctor along this identification recovers the original reflector.
 5.5.6.20,Remark,5.5.6,516,498,planned,,
 5.5.6.21,Remark,5.5.6,516,498,planned,,
 5.5.6.22,Corollary,5.5.6,516,498,planned,,
