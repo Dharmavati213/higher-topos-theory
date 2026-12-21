@@ -1079,6 +1079,7 @@ public import HigherToposTheory.Chapter1.WellOrderedDiagramLifting
 public import HigherToposTheory.Chapter1.HomotopyLimitRestriction
 public import HigherToposTheory.Chapter6.UniversalColimits
 public import HigherToposTheory.Chapter6.SmallUniversalColimits
+public import HigherToposTheory.Chapter6.SpacesDescent
 public import HigherToposTheory.Chapter6.DisjointCoproductPullback
 public import HigherToposTheory.Chapter6.TruncatedCoproductMorphisms
 public import HigherToposTheory.Chapter6.UniversalColimitsLocalization
