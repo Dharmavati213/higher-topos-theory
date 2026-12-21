@@ -30,4 +30,3 @@ example (B : Set (Opens X)) (G : nerve Bᵒᵖ ⟶ C) :
 example (B : Set (Opens X)) (V : B) :
     (basisInclusion B).app (op ⦋0⦌) (posetOpVertex V) = posetOpVertex V.1 :=
   ComposableArrows.ext₀ rfl
-
