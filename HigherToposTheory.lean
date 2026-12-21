@@ -958,6 +958,7 @@ public import HigherToposTheory.Chapter5.KappaContinuity
 public import HigherToposTheory.Chapter5.AdjointCompactObjects
 public import HigherToposTheory.Chapter5.CompactArrowObjects
 public import HigherToposTheory.Chapter5.CompactObjectRetracts
+public import HigherToposTheory.Chapter5.TauCompactSmallLimits
 public import HigherToposTheory.Chapter5.CompactObjectsInProducts
 public import HigherToposTheory.Chapter5.CompactDiagramObjectsRelative
 public import HigherToposTheory.Chapter5.UndercategoryFilteredColimits
