@@ -796,6 +796,7 @@ public import HigherToposTheory.Chapter5.SiftedColimitPreservation
 public import HigherToposTheory.Chapter5.AssociatedRelativeOvercategory
 public import HigherToposTheory.Chapter5.CocartesianParametrizedOvercategories
 public import HigherToposTheory.Chapter5.CocartesianSectionPullback
+public import HigherToposTheory.Chapter5.CocartesianSectionEquivalence
 public import HigherToposTheory.Chapter5.SliceAdjunction
 public import HigherToposTheory.Chapter5.AssociatedIntervalFunctors
 public import HigherToposTheory.Chapter5.CartesianParametrizedOvercategories

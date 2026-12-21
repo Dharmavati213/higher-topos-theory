@@ -848,7 +848,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 5.4.7.13,Remark,5.4.7,471,453,planned,,
 5.4.7.14,Remark,5.4.7,471,453,planned,,
 5.4.7.15,Lemma,5.4.7,471,453,proved,HigherToposTheory.isPullback_cocartesianSectionHorn | HigherToposTheory.exists_cocartesianSectionTriangleComparison | HigherToposTheory.exists_categoricalEquivalence_cocartesianSectionPullback,"The supplied coherent transport determines the original coCartesian section choice. The two marked triangle restrictions pass through the strict pullback of the original short-edge evaluations and yield the comparison from the Joyal homotopy pullback to all sections."
-5.4.7.16,Remark,5.4.7,472,454,planned,,
+5.4.7.16,Remark,5.4.7,472,454,proved,HigherToposTheory.isCategoricalEquivalence_markedCocartesianSectionEvaluation_source | HigherToposTheory.exists_markedCocartesianSectionEquivalence,"The actual source evaluation from the full subcategory of coCartesian sections is a categorical equivalence. A choice realizing the supplied transport is an inverse with the original source identity and target equation."
 5.4.7.17,Corollary,5.4.7,474,456,planned,,
 5.5.0.1,Definition,5.5.0,474,456,planned,,
 5.5.0.2,Remark,5.5.0,475,457,planned,,
