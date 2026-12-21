@@ -418,6 +418,7 @@ public import HigherToposTheory.Chapter3.RelativeNerveQuillen
 public import HigherToposTheory.Chapter3.RelativeNerveCovariantFibrations
 public import HigherToposTheory.Chapter3.MarkedRelativeNerve
 public import HigherToposTheory.Chapter3.MarkedRelativeNerveAdjunction
+public import HigherToposTheory.Chapter3.RelativeNerveCofibrations
 public import HigherToposTheory.Chapter3.AccessibleCategoricalTests
 public import HigherToposTheory.Chapter3.MarkedPresentability
 public import HigherToposTheory.Chapter3.CartesianEquivalenceSaturation
