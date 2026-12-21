@@ -4,9 +4,8 @@ public import HigherToposTheory.Chapter1.EnrichedFinality
 public import HigherToposTheory.Chapter4.RepresentableRightFibrations
 public import HigherToposTheory.Chapter5.TruncatedMorphisms
 public import HigherToposTheory.Chapter6.PullbackStableArrowClasses
-import HigherToposTheory.Chapter4.FullSubcategoryFactorization
-import all HigherToposTheory.Chapter6.UniversalColimits
-import LeanFormalizations.Quasicategories.CartesianInverseEdges
+import HigherToposTheory.Chapter2.CartesianFibrations
+import HigherToposTheory.Chapter6.MonomorphismCriteria
 
 /-!
 # Classifying objects
@@ -45,25 +44,6 @@ section Vertex
 
 variable {X : SSet.{u}} [X.Quasicategory] {S : Set ((Δ[1] : SSet.{u}) ⟶ X)}
 
-private theorem innerFibration_arrowClassTarget' (S : Set ((Δ[1] : SSet.{u}) ⟶ X)) :
-    InnerFibration (arrowClassTarget S) :=
-  (innerFibration_iff _).2 (SSet.innerFibrations.comp_mem _ _
-    ((innerFibration_iff _).1 (innerFibration_fullSubcategory_ι _))
-    ((innerFibration_iff _).1 arrowTarget_innerFibration))
-
-/-- Constant edges are Cartesian for an inner fibration over a quasicategory. -/
-private theorem isCartesianEdge_const_of_innerFibration {E B : SSet.{u}} [B.Quasicategory]
-    (p : E ⟶ B) [InnerFibration p] (y : E _⦋0⦌) :
-    IsCartesianEdge p (SSet.const y : (Δ[1] : SSet.{u}) ⟶ E) := by
-  have hEdge : (SSet.Edge.id y).edge = SSet.yonedaEquiv (SSet.const y : (Δ[1] : SSet.{u}) ⟶ E) := by
-    change E.map (SimplexCategory.σ (0 : Fin 1)).op y = _
-    have hσ : SimplexCategory.σ (0 : Fin 1) = SimplexCategory.const ⦋1⦌ ⦋0⦌ 0 := by decide
-    rw [hσ]
-    rfl
-  exact (isCartesianEdge_iff_shared p _).2
-    (LeanFormalizations.Quasicategories.isCartesianEdge_of_invStruct p (SSet.const y)
-      ⟨(SSet.Edge.InvStruct.invStructId y).ofEq hEdge⟩)
-
 /-- The object of `O_X^(S)` given by an arrow in the class. Its degenerate edges are
 Cartesian, since `X` is a quasicategory. -/
 def arrowClassPullbackVertex {f : (Δ[1] : SSet.{u}) ⟶ X} (hf : f ∈ S) :
@@ -71,10 +51,10 @@ def arrowClassPullbackVertex {f : (Δ[1] : SSet.{u}) ⟶ X} (hf : f ∈ S) :
   ⟨⟨(arrowVertexEquiv X).symm f, (mem_fullSubcategory_obj_zero _ _).2 (by
       change arrowVertexEquiv X ((arrowVertexEquiv X).symm f) ∈ S
       rwa [Equiv.apply_symm_apply])⟩, by
-    have := innerFibration_arrowClassTarget' S
+    have := arrowClassTarget_innerFibration S
     intro a
     rw [SSet.yonedaEquiv_symm_zero, SSet.comp_const]
-    exact isCartesianEdge_const_of_innerFibration _ _⟩
+    exact isPCartesianEdge_const _ _⟩
 
 @[simp]
 theorem arrowVertexEquiv_arrowClassPullbackVertex {f : (Δ[1] : SSet.{u}) ⟶ X} (hf : f ∈ S) :
@@ -101,11 +81,8 @@ theorem arrowClassPullbackTarget_app_zero {X : SSet.{u}} {S : Set ((Δ[1] : SSet
     (v : (arrowClassPullbackSubcategory S : SSet.{u}) _⦋0⦌) :
     (arrowClassPullbackTarget S).app (op ⦋0⦌) v =
       SSet.yonedaEquiv (stdSimplex.δ (0 : Fin 2) ≫ arrowVertexEquiv X v.1.1) := by
-  have h := congrArg SSet.yonedaEquiv
-    (arrowEndpoint_of_point (SSet.yonedaEquiv.symm v.1.1) (1 : Fin 2))
-  rw [Equiv.apply_symm_apply, edgeEndpointPoint_one, SSet.yonedaEquiv_comp,
-    Equiv.apply_symm_apply] at h
-  exact h
+  rw [stdSimplex.yonedaEquiv_δ_comp, ← arrowVertexEdge_edge_eq]
+  exact (arrowVertexEdge v.1.1).tgt_eq.symm
 
 /-! ### Definition 6.1.6.1 -/
 
@@ -136,15 +113,6 @@ private theorem isMonomorphism_congr_edge {C : SSet.{u}} [C.Quasicategory] {a b 
   obtain rfl : e = e' := Edge.ext h
   rfl
 
-/-- The edge of a vertex of the arrow simplicial set is the arrow it represents. -/
-private theorem arrowVertexEdge_edge {X : SSet.{u}} (w : ((ihom (Δ[1] : SSet.{u})).obj X) _⦋0⦌) :
-    (arrowVertexEdge w).edge = SSet.yonedaEquiv (arrowVertexEquiv X w) := by
-  have h := uncurry_arrowVertexEquiv_symm (arrowVertexEquiv X w)
-  rw [Equiv.symm_apply_apply, ← SSet.yonedaEquiv_symm_zero] at h
-  change SSet.yonedaEquiv (CartesianMonoidalCategory.lift (𝟙 _)
-    (stdSimplex.isTerminalObj₀.from Δ[1]) ≫ MonoidalClosed.uncurry (SSet.yonedaEquiv.symm w)) = _
-  rw [h, CartesianMonoidalCategory.lift_fst_assoc, Category.id_comp]
-
 private theorem yonedaEquiv_δ_comp_eq_app {Y : SSet.{u}} (F : (Δ[1] : SSet.{u}) ⟶ Y) (i : Fin 2) :
     SSet.yonedaEquiv (stdSimplex.δ i ≫ F) =
       F.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm (Fin.rev i)) := by
@@ -162,7 +130,7 @@ theorem isPullbackStableArrowClass_monomorphismArrows (X : SSet.{u}) [X.Quasicat
       IsTruncatedMorphism (-1)
         (arrowVertexEdge (F.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm (Fin.rev i)))) := by
     rw [yonedaEquiv_δ_comp_eq_app]
-    exact isMonomorphism_congr_edge _ _ (arrowVertexEdge_edge _).symm
+    exact isMonomorphism_congr_edge _ _ (arrowVertexEdge_edge_eq _).symm
   exact (key 1).2 (IsLimitDiagram.isTruncatedMorphism_of_pullback hF ((key 0).1 h0))
 
 /-- **HTT Definition 6.1.6.1.** A subobject classifier is an object that classifies the class
@@ -206,7 +174,10 @@ component that `f` selects, represents `b`. The inclusion of the vertex of `f` i
 is a contravariant equivalence over `X`.
 
 The base lives in `SSet.{u + 1}` and `b` takes values in `spaces.{u}`, as in
-`representableRightFibration_tfae`. -/
+`representableRightFibration_tfae`. The theorem therefore presupposes that the fibers of
+`O_X^(S) → X` are small. For HTT Proposition 6.1.6.3 it gives only the direction from a
+representable classifier to a classifying object; the converse also needs a separate argument
+that a classifying object makes these fibers small. -/
 theorem classifiesArrowClass_tfae {X : SSet.{u + 1}} [X.Quasicategory]
     {S : Set ((Δ[1] : SSet.{u + 1}) ⟶ X)} (hS : IsPullbackStableArrowClass S)
     (hX : ∀ p : (Λ[2, 2] : SSet.{u + 1}) ⟶ X, ∃ c, IsInfinityLimit p c)
