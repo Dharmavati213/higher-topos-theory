@@ -1114,6 +1114,7 @@ public import HigherToposTheory.Chapter6.PushoutSubsetDescent
 public import HigherToposTheory.Chapter7.HeytingDimension
 public import HigherToposTheory.Chapter7.StrictInitialTruncation
 public import HigherToposTheory.Chapter7.InitialSourceMonomorphisms
+public import HigherToposTheory.Chapter7.EckmannHiltonGroupObjects
 public import HigherToposTheory.Chapter7.ClosedComplementLocality
 public import HigherToposTheory.Chapter7.ClosedSubtoposSubterminals
 public import HigherToposTheory.Chapter7.ClosedComplementClassOrder
