@@ -1,3 +1,15 @@
+/-
+The monoidal and cartesian monoidal structure on `CommGrp C` (`commGrpMonoidalCategoryStruct`,
+`commGrpMonoidalCategory`, `commGrpCartesianMonoidalCategory`) adapts Mathlib's
+`Grp.instMonoidalCategoryStruct`, `Grp.instMonoidalCategory` and `Grp.instCartesianMonoidalCategory`
+from `Mathlib/CategoryTheory/Monoidal/Grp.lean` (lines 466–533) at
+fc4f59e577feb1a4956671bc04ac18aaaf8cd842.
+Copyright (c) 2025 Markus Himmel. All rights reserved.
+`commGrpGrpObj` follows Mathlib's group object structure on a commutative group object of `Grp C`
+(`Mathlib/CategoryTheory/Monoidal/Cartesian/Grp.lean`, lines 253–281, at the same commit).
+Copyright (c) 2025 Andrew Yang. All rights reserved.
+Both portions are used under Apache 2.0, see LICENSES/Mathlib-Apache-2.0.txt.
+-/
 module
 
 public import Mathlib.CategoryTheory.Monoidal.Cartesian.CommGrp_
@@ -38,8 +50,9 @@ The three core lemmas already apply to monoid objects.
 
 The category `C` has a chosen cartesian monoidal structure and a braiding, which Mathlib needs to
 make `Grp C` monoidal. A category with finite products has such a structure
-(`CartesianMonoidalCategory.ofHasFiniteProducts`). A cartesian monoidal category has exactly one
-braiding (`BraidedCategory.ofCartesianMonoidalCategory`), so the braiding is no extra hypothesis.
+(`CartesianMonoidalCategory.ofHasFiniteProducts`). A cartesian monoidal category has a braiding
+(`BraidedCategory.ofCartesianMonoidalCategory`), and only one (Mathlib's instance
+`Subsingleton (BraidedCategory C)`), so the braiding is no extra hypothesis.
 -/
 
 @[expose] public section
@@ -53,6 +66,9 @@ namespace HigherToposTheory
 variable {C : Type u} [Category.{v} C] [CartesianMonoidalCategory C] [BraidedCategory C]
 
 section Core
+
+/-! Generic; upstream candidate (hub #3476). The Eckmann–Hilton argument for a monoid object
+with a second unital multiplication that is a monoid morphism. -/
 
 variable {X : C} [MonObj X] {m : X ⊗ X ⟶ X} {e : 𝟙_ C ⟶ X}
 
@@ -116,6 +132,8 @@ end Core
 
 section GrpCase
 
+/-! Generic; upstream candidate (hub #3476). Monoid and group objects in `Grp C`. -/
+
 variable (G : Grp C) [MonObj G]
 
 private theorem grp_one_m : η[G].hom.hom ▷ G.X ≫ μ[G].hom.hom = (λ_ G.X).hom :=
@@ -149,16 +167,18 @@ end GrpCase
 
 section GrpGrp
 
+/-! Generic; upstream candidate (hub #3476). `Grp (Grp C) ≌ CommGrp C`. -/
+
 /-- The underlying commutative group object of a group object in `Grp C`. It forgets the outer
 structure; the underlying group object is commutative by `eckmannHilton_grp_isCommMonObj`. -/
-@[simps]
+@[simps! obj_X map_hom]
 def grpGrpToCommGrp : Grp (Grp C) ⥤ CommGrp C where
   obj G := { X := G.X.X, comm := eckmannHilton_grp_isCommMonObj G.X }
   map f := InducedCategory.homMk f.hom.hom
 
 /-- A commutative group object as a group object in `Grp C`, using Mathlib's group object
 structure on a commutative group object. -/
-@[simps]
+@[simps! obj_X map_hom_hom]
 def commGrpToGrpGrp : CommGrp C ⥤ Grp (Grp C) where
   obj H := ⟨H.toGrp⟩
   map f := Grp.homMk f.hom
@@ -193,9 +213,14 @@ end GrpGrp
 
 section CommGrpCartesian
 
+/-! Generic; upstream candidate (hub #3476). The cartesian monoidal structure on `CommGrp C` and
+monoid and group objects in `CommGrp C`. The three instances are orphan instances on a Mathlib
+type. Drop them in favour of Mathlib's once Mathlib provides a monoidal structure on `CommGrp C`. -/
+
 open CommGrp
 
-/-- Tensor data on `CommGrp C`, computed in `Grp C`. -/
+/-- Tensor data on `CommGrp C`, computed in `Grp C`. This is an orphan instance; drop it when
+Mathlib provides its own. -/
 instance commGrpMonoidalCategoryStruct : MonoidalCategoryStruct (CommGrp C) where
   tensorObj G H := ⟨G.X ⊗ H.X⟩
   tensorHom f g := InducedCategory.homMk (f.hom ⊗ₘ g.hom)
@@ -206,7 +231,8 @@ instance commGrpMonoidalCategoryStruct : MonoidalCategoryStruct (CommGrp C) wher
   leftUnitor G := (fullyFaithfulForget₂Grp C).preimageIso (λ_ G.toGrp)
   rightUnitor G := (fullyFaithfulForget₂Grp C).preimageIso (ρ_ G.toGrp)
 
-/-- The monoidal structure on `CommGrp C` whose data is computed in `Grp C`. -/
+/-- The monoidal structure on `CommGrp C` whose data is computed in `Grp C`. This is an orphan
+instance; drop it when Mathlib provides its own. -/
 instance commGrpMonoidalCategory : MonoidalCategory (CommGrp C) where
   tensorHom_def f g := InducedCategory.hom_ext (tensorHom_def f.hom g.hom)
   id_tensorHom_id X₁ X₂ := InducedCategory.hom_ext (id_tensorHom_id X₁.toGrp X₂.toGrp)
@@ -222,7 +248,7 @@ instance commGrpMonoidalCategory : MonoidalCategory (CommGrp C) where
   triangle X Y := InducedCategory.hom_ext (triangle X.toGrp Y.toGrp)
 
 /-- `CommGrp C` is cartesian monoidal. Products and the terminal object are computed in
-`Grp C`. -/
+`Grp C`. This is an orphan instance; drop it when Mathlib provides its own. -/
 instance commGrpCartesianMonoidalCategory : CartesianMonoidalCategory (CommGrp C) where
   isTerminalTensorUnit :=
     .ofUniqueHom (fun G ↦ InducedCategory.homMk (toUnit G.toGrp))
@@ -313,12 +339,14 @@ end CommGrpCartesian
 
 section GrpCommGrp
 
+/-! Generic; upstream candidate (hub #3476). `Grp (CommGrp C) ≌ CommGrp C`. -/
+
 /-- A commutative group object as a group object in `CommGrp C`, with the structure
 `commGrpGrpObj`. -/
-@[simps]
+@[simps! obj_X map_hom_hom]
 def commGrpToGrpCommGrp : CommGrp C ⥤ Grp (CommGrp C) where
   obj H := { X := H, grp := commGrpGrpObj H }
-  map f := Grp.homMk' (@Mon.Hom.mk _ _ _ _ _ f (commGrpGrpObj_isMonHom f))
+  map f := Grp.homMk' { hom := f, isMonHom_hom := commGrpGrpObj_isMonHom f }
 
 /-- **Eckmann–Hilton.** Group objects in `CommGrp C` are equivalent to commutative group objects
 in `C`. The functor forgets the outer group structure, which agrees with the underlying one. -/

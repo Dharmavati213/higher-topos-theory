@@ -7,7 +7,7 @@ import Mathlib.GroupTheory.Perm.Fin
 
 /-! Eckmann–Hilton in `Type`. The symmetric group on three letters carries no monoid object
 structure in `Grp (Type)`, because its multiplication is not commutative. The integers form a
-group object in `CommGrp (Type)` whose outer multiplication is addition. -/
+group object in `Grp (Type)` and in `CommGrp (Type)` whose outer multiplication is addition. -/
 
 open CategoryTheory MonoidalCategory CartesianMonoidalCategory MonObj
 
@@ -32,6 +32,17 @@ example : IsEmpty (MonObj symmetricThree) := by
 /-- The integers, as a commutative group object in `Type`. -/
 private abbrev integers : CommGrp (Type) :=
   CommGrpTypeEquivalenceCommGrp.inverse.obj (CommGrpCat.of (Multiplicative ℤ))
+
+/-- The outer multiplication of the integers, as a group object in `Grp (Type)`, is addition. -/
+example : μ[(commGrpToGrpGrp.obj integers).X].hom.hom
+    ((Multiplicative.ofAdd 2, Multiplicative.ofAdd 3) : Multiplicative ℤ × Multiplicative ℤ) =
+      Multiplicative.ofAdd (5 : ℤ) :=
+  rfl
+
+/-- The outer inverse of the integers, as a group object in `Grp (Type)`, is negation. -/
+example : ι[(commGrpToGrpGrp.obj integers).X].hom.hom
+    (Multiplicative.ofAdd 2 : Multiplicative ℤ) = Multiplicative.ofAdd (-2 : ℤ) :=
+  rfl
 
 /-- The outer multiplication of the integers, as a group object in `CommGrp (Type)`, is addition. -/
 example : μ[(commGrpToGrpCommGrp.obj integers).X].hom.hom.hom

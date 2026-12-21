@@ -49,7 +49,11 @@ example : List Lean.Name := [
   ``HigherToposTheory.eckmannHilton_grp_inv,
   ``HigherToposTheory.eckmannHilton_grp_isCommMonObj,
   ``HigherToposTheory.grpGrpToCommGrp,
+  ``HigherToposTheory.grpGrpToCommGrp_obj_X,
+  ``HigherToposTheory.grpGrpToCommGrp_map_hom,
   ``HigherToposTheory.commGrpToGrpGrp,
+  ``HigherToposTheory.commGrpToGrpGrp_obj_X,
+  ``HigherToposTheory.commGrpToGrpGrp_map_hom_hom,
   ``HigherToposTheory.grpGrpEquivCommGrp,
   ``HigherToposTheory.grpGrpEquivCommGrp_functor_comp_forget₂Grp,
   ``HigherToposTheory.commGrpMonoidalCategoryStruct,
@@ -66,4 +70,6 @@ example : List Lean.Name := [
   ``HigherToposTheory.eckmannHilton_commGrp_one,
   ``HigherToposTheory.eckmannHilton_commGrp_inv,
   ``HigherToposTheory.commGrpToGrpCommGrp,
+  ``HigherToposTheory.commGrpToGrpCommGrp_obj_X,
+  ``HigherToposTheory.commGrpToGrpCommGrp_map_hom_hom,
   ``HigherToposTheory.grpCommGrpEquivCommGrp]
