@@ -1,9 +1,9 @@
 module
 
+public import HigherToposTheory.Chapter5.SpacesCotensorPoints
 public import HigherToposTheory.Chapter6.VanishingHomotopyTruncatedMaps
 public import HigherToposTheory.Chapter7.SkyscraperSheaves
 
-import HigherToposTheory.Chapter5.SpacesCotensorPoints
 import HigherToposTheory.Chapter6.ArrowPullbacks
 import HigherToposTheory.Chapter7.SheafLimits
 import LeanFormalizations.Quasicategories.ArrowHomotopyFull
@@ -48,6 +48,8 @@ The argument does not use sheafification.
   homotopy group.
 - `sphereEvaluation`: the evaluation at the last vertex of a cone over a constant sphere, in the
   form used by `HasTrivialHomotopyGroup.exists_sphereEvaluation_comp_eq`.
+- `simplicialLeftConeLeg_boundaryLastVertex`: the same edge as a leg of the cone, in the form used
+  by `mapπ₀_eval_conePointClass`.
 - `isCartesianFibration_arrowTarget_sheavesOfSpace_spaces`: `Shv(X)` has pullbacks.
 - `mapπ₀_sheafSectionsMap_comp`, `mapπ₀_sheafSectionsRestriction_comp`: the maps on path components
   of sections are functorial.
@@ -111,6 +113,12 @@ theorem yonedaEquiv_symm_sphereEvaluation_edge
     (hq : simplicialJoinInr _ _ ≫ q = SSet.const x) :
     SSet.yonedaEquiv.symm (sphereEvaluation q hq).edge = sphereEvaluationEdge n ≫ q :=
   Equiv.symm_apply_apply _ _
+
+/-- The leg of a cone over the sphere at its last vertex is the edge used in the definition of the
+homotopy groups. So `mapπ₀_eval_conePointClass` applies to the evaluation at the base point. -/
+theorem simplicialLeftConeLeg_boundaryLastVertex (n : ℕ) :
+    simplicialLeftConeLeg.{u} (boundaryLastVertex n) = sphereEvaluationEdge n := by
+  rfl
 
 end Evaluation
 
@@ -215,13 +223,13 @@ private theorem eval_sphereClass {ev : Edge a F}
       mapπ₀ (sheafSectionsMap ev V) c := by
   refine mapπ₀_eval_conePointClass (boundaryULiftIso.{u} (j + 1)) _ _ _ (boundaryLastVertex j)
     (sheafValueMap ev V) ?_ c
-  rw [boundaryULiftIso_hom_boundaryLastVertex]
+  rw [boundaryULiftIso_hom_boundaryLastVertex, simplicialLeftConeLeg_boundaryLastVertex]
   have h : SSet.yonedaEquiv.symm (sheafValueMap ev V).edge = SSet.yonedaEquiv.symm ev.edge ≫
       (sheavesOfSpace X spaces.{u}).ι ≫ evalAtVertex (posetOpVertex V) spaces.{u} := by
     rw [SSet.yonedaEquiv_symm_comp]
     rfl
   rw [h, hev]
-  rfl
+  exact Category.assoc _ _ _
 
 end Classes
 
