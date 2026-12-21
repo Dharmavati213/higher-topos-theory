@@ -268,6 +268,7 @@ public import HigherToposTheory.Chapter5.SmallCartesianTotal
 public import HigherToposTheory.Chapter5.KappaSmallLimitsOfSmallSpaces
 public import HigherToposTheory.Chapter5.SmallQuasicategoryReplacement
 public import HigherToposTheory.Chapter5.LocallySmallQuasicategories
+public import HigherToposTheory.Chapter5.LocallySmallFunctorQuasicategories
 public import HigherToposTheory.Chapter2.SimplicialJoinPushouts
 public import HigherToposTheory.Chapter2.SimplicialCylinderAttachment
 public import HigherToposTheory.Chapter2.StandardHornBoundaryJoin
