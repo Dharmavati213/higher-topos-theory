@@ -1639,7 +1639,7 @@ A.3.2.10,Remark,A.3.2,879,861,planned,,
 A.3.2.11,Notation,A.3.2,880,862,planned,,
 A.3.2.12,Definition,A.3.2,880,862,planned,,
 A.3.2.13,Remark,A.3.2,880,862,planned,,
-A.3.2.14,Remark,A.3.2,880,862,planned,,
+A.3.2.14,Remark,A.3.2,880,862,proved,HigherToposTheory.EnrichedModel.weakEquivalence_strictInversionComparison | HigherToposTheory.EnrichedModel.weakEquivalence_derivedInversionMap | HigherToposTheory.EnrichedModel.enrichedInvertibility_iff_derived,The canonical comparison from the actual replacement pushout is a weak equivalence for cofibrant classifiers. The replacement pushout preserves weak equivalences under the original walking arrow. The strict and arbitrary-classifier replacement forms of invertibility are equivalent.
 A.3.2.15,Remark,A.3.2,881,863,planned,,
 A.3.2.16,Definition,A.3.2,881,863,planned,,
 A.3.2.17,Remark,A.3.2,881,863,planned,,
