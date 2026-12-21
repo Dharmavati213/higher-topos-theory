@@ -1369,7 +1369,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 7.2.1.12,Corollary,7.2.1,740,722,planned,,
 7.2.1.13,Lemma,7.2.1,740,722,planned,,
 7.2.1.14,Proposition,7.2.1,741,723,planned,,
-7.2.1.15,Corollary,7.2.1,741,723,proved,HigherToposTheory.isEffectiveEpimorphism_spacesEdge_iff_surjective_mapπ₀ | HigherToposTheory.isEffectiveEpimorphism_spaces_iff_surjective_mapπ₀ | HigherToposTheory.exists_isCechNerveOf_spaces | HigherToposTheory.spacesPiZeroFunctor | HigherToposTheory.isTruncatedKanMap_neg_two_of_neg_one_of_surjective_mapπ₀,"Unconditional characterization of effective epimorphisms in `spaces.{u}` by surjectivity on `SSet.π₀` in `Chapter7/SpacesEffectiveEpimorphisms.lean` (both map-between-Kan-complexes and arbitrary-edge formulations), via existence of Čech nerves in `spaces.{u}`, `(-1)`-truncation of Čech colimits, connected-component Kan subcomplexes, and the `π₀` functor on `h(spaces)`."
+7.2.1.15,Corollary,7.2.1,741,723,proved,HigherToposTheory.isEffectiveEpimorphism_spacesEdge_iff_surjective_mapπ₀ | HigherToposTheory.isEffectiveEpimorphism_spaces_iff_surjective_mapπ₀ | HigherToposTheory.exists_isCechNerveOf_spaces | HigherToposTheory.spacesπ₀ | HigherToposTheory.isTruncatedKanMap_neg_two_of_neg_one_of_surjective_mapπ₀,"Unconditional characterization of effective epimorphisms in `spaces.{u}` by surjectivity on `SSet.π₀` in `Chapter7/SpacesEffectiveEpimorphisms.lean` (both map-between-Kan-complexes and arbitrary-edge formulations), via existence of Čech nerves in `spaces.{u}`, `(-1)`-truncation of Čech colimits, connected-component Kan subcomplexes, and the `π₀` functor on `h(spaces)`."
 7.2.1.16,Remark,7.2.1,741,723,planned,,
 7.2.1.17,Corollary,7.2.1,742,724,planned,,
 7.2.2.1,Definition,7.2.2,742,724,planned,,

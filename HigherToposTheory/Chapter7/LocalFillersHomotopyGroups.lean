@@ -75,9 +75,6 @@ private theorem isTruncatedMorphism_ofEq_iff {C : SSet.{u}} [C.Quasicategory] {k
   subst hx hy
   rfl
 
-private theorem mapOfSpacesEdge_eq {x y : spaces.{u} _⦋0⦌} (e : Edge x y) :
-    mapOfSpacesEdge e = (spacesHom e).hom := rfl
-
 /-- An edge of `spaces` is `k`-truncated exactly when its underlying map of Kan complexes is. -/
 theorem isTruncatedMorphism_spaces_iff {x y : spaces.{u} _⦋0⦌} (e : Edge x y) (k : ℤ) :
     IsTruncatedMorphism k e ↔
@@ -86,7 +83,7 @@ theorem isTruncatedMorphism_spaces_iff {x y : spaces.{u} _⦋0⦌} (e : Edge x y
       IsTruncatedKanMap k (spacesHom e).hom := by
   let : (spaces.vertexEquiv x).obj.KanComplex := (spaces.vertexEquiv x).property
   let : (spaces.vertexEquiv y).obj.KanComplex := (spaces.vertexEquiv y).property
-  rw [← mapOfSpacesEdge_eq, ← isTruncatedMorphism_spacesEdge_iff, spacesEdge_mapOfSpacesEdge_ofEq,
+  rw [← isTruncatedMorphism_spacesEdge_iff, spacesEdge_spacesHom_ofEq,
     isTruncatedMorphism_ofEq_iff]
 
 private theorem finiteLimits_sheavesOfSpace :
