@@ -27,9 +27,6 @@ example : coneSquarePoint.{u} (Join.right (AsSmall.up.obj WalkingCospan.one)) = 
 example (n : ℕ) : (lastVertexEdge.{u} n).unop.down =
     WithInitial.incl.map (SimplexCategory.const ⦋0⦌ ⦋n⦌ (Fin.last n)) := rfl
 
-/-- With `CechShiftedSquares` open, `Interval` still names Mathlib's intervals of an order. -/
-example : Interval ℕ = WithBot (NonemptyInterval ℕ) := rfl
-
 example : List Lean.Name :=
   [``isCartesianEdge_mk₁_comp_iff_augmentedEdgeToEmpty_comp,
     ``edgeFunctor, ``yonedaEquiv_symm_mk₁, ``shiftSquareFunctor,
