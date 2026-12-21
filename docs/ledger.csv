@@ -1337,7 +1337,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 7.1.5.6,Corollary,7.1.5,726,708,planned,,
 7.1.5.7,Lemma,7.1.5,727,709,planned,,
 7.1.5.8,Proposition,7.1.5,728,710,planned,,
-7.1.5.9,Remark,7.1.5,728,710,planned,,
+7.1.5.9,Remark,7.1.5,728,710,proved,HigherToposTheory.TopologicalTowerProducts.subsetTowerCocone_isColimit_iff | HigherToposTheory.TopologicalTowerProducts.subsetTowerCocone_product_isColimit | HigherToposTheory.TopologicalTowerProducts.subsetTowerCocone_productSimplex_isColimit,The original inclusion cocone is colimiting exactly under the union and final-topology conditions. The actual product cocones are colimiting for locally compact factors and in particular topological standard simplices.
 7.1.5.10,Remark,7.1.5,730,712,planned,,
 7.1.6.1,Definition,7.1.6,732,714,planned,,
 7.1.6.2,Remark,7.1.6,732,714,planned,,
