@@ -403,6 +403,7 @@ public import HigherToposTheory.Chapter2.RealizedRightMappingWeight
 public import HigherToposTheory.Chapter2.OrdinalFirstFiberMate
 public import HigherToposTheory.Chapter2.CoherentStraighteningChangeOfBase
 public import HigherToposTheory.Chapter2.OrdinalStraighteningEquivalence
+public import HigherToposTheory.Chapter2.OrdinalStraighteningQuillenEquivalence
 public import HigherToposTheory.Chapter2.TopologicalNerveCounit
 public import HigherToposTheory.Chapter4.CoherentNerveCounitEquivalence
 public import HigherToposTheory.Chapter4.TopologicalNerveUniverse
