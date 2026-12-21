@@ -839,6 +839,7 @@ public import HigherToposTheory.Chapter5.CocartesianSectionPullback
 public import HigherToposTheory.Chapter5.CocartesianSectionEquivalence
 public import HigherToposTheory.Chapter5.SliceAdjunction
 public import HigherToposTheory.Chapter5.AssociatedIntervalFunctors
+public import HigherToposTheory.Chapter5.AssociatedFunctorClassification
 public import HigherToposTheory.Chapter5.CartesianParametrizedOvercategories
 public import HigherToposTheory.Chapter5.KappaContinuity
 public import HigherToposTheory.Chapter5.AdjointCompactObjects
