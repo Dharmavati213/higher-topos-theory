@@ -1244,6 +1244,7 @@ public import HigherToposTheory.Chapter7.HomotopyDimensionParacompact
 public import HigherToposTheory.Chapter7.BasisSheaves
 public import HigherToposTheory.Chapter7.RelativeSingularBasisSheaf
 public import HigherToposTheory.Chapter7.IrreducibleSpaceShape
+public import HigherToposTheory.Chapter7.CompactSetSheafDescent
 public import HigherToposTheory.Chapter1.KappaGoodCellTreePresentation
 public import HigherToposTheory.Chapter6.FiberwiseLocalization
 public import HigherToposTheory.Chapter5.QuasicategoryAdjunctionTransport

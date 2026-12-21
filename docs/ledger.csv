@@ -1480,7 +1480,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 7.3.4.5,Example,7.3.4,787,769,proved,HigherToposTheory.FunctorFilteredColimits.HasLeftExactFilteredColimits | HigherToposTheory.FunctorFilteredColimits.LeftExactColimit.exists_functorCategory | HigherToposTheory.FunctorFilteredColimits.hasLeftExactFilteredColimits_functorCategory,For an arbitrary simplicial parameter the actual functor-category colimit is computed by the chosen pointwise colimit cones. The comparison holds on all simplices and preserves all finite limits. The existence of finite limits is the only additional consequence of presentability needed.
 7.3.4.6,Example,7.3.4,787,769,planned,,
 7.3.4.7,Example,7.3.4,788,770,planned,,
-7.3.4.8,Lemma,7.3.4,788,770,planned,,
+7.3.4.8,Lemma,7.3.4,788,770,proved,HigherToposTheory.CompactSetSheafDescent.isPointwiseRightKanExtension_of_openCover,Finite compact shrinking and binary gluing prove the original outgoing comma limits for the literal restriction.
 7.3.4.9,Theorem,7.3.4,789,771,planned,,
 7.3.4.10,Corollary,7.3.4,791,773,planned,,
 7.3.4.11,Corollary,7.3.4,792,774,planned,,
