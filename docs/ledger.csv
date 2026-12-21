@@ -395,7 +395,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 3.3.1.6,Corollary,3.3.1,226,208,planned,,
 3.3.1.7,Proposition,3.3.1,227,209,proved,HigherToposTheory.IsCartesianFibration.categoricalFibrations_of_arbitrary_base,"Every Cartesian fibration of simplicial sets is a categorical fibration on its original total space and base (IsCartesianFibration.categoricalFibrations_of_arbitrary_base). The proof uses a marked replacement over an inner anodyne quasicategory extension and a comparison on strict vertex fibers. The coherent-isomorphism lifting proof for quasicategory bases remains available as IsCartesianFibration.categoricalFibrations."
 3.3.1.8,Proposition,3.3.1,228,210,proved,HigherToposTheory.isCartesianFibration_iff_categoricalFibrations_of_kanComplex | HigherToposTheory.isCocartesianFibration_iff_categoricalFibrations_of_kanComplex | HigherToposTheory.isCartesianFibration_iff_isCocartesianFibration_of_kanComplex,"For every map over a Kan base the Cartesian fibration and categorical fibration conditions agree. Simplicial opposite preserves and reflects categorical fibrations and turns the coCartesian condition into the Cartesian one. The three conditions concern the same map and impose no Kan hypothesis on its total simplicial set."
-3.3.2.1,Remark,3.3.2,229,211,planned,,
+3.3.2.1,Remark,3.3.2,229,211,proved,HigherToposTheory.small_ambientUniversalPullback,The literal universal pullback is degreewise small over any degreewise small base. Marked base change retains the original restricted label. Standard-simplex probes reduce the size check to transformations from the actual small straightened simplex.
 3.3.2.2,Definition,3.3.2,229,211,planned,,
 3.3.2.3,Remark,3.3.2,229,211,planned,,
 3.3.2.4,Warning,3.3.2,229,211,planned,,
