@@ -128,4 +128,30 @@ example : reedyStrictClosure reedyCospan.left reedyCospan.right .x .z ∧
     ¬ reedyStep reedyCospan.left reedyCospan.right .x .z :=
   ⟨reedyStrictClosure_trans (.single step_xy) (.single step_yz), not_step_xz⟩
 
+private theorem not_related_xz : ¬ reedyCospan.oneStepRelation .x .z := by
+  rw [reedyCospan.oneStepRelation_iff]
+  exact not_or_intro (by decide) not_step_xz
+
+/-- The reflexive relation printed in HTT also fails transitivity. -/
+example : ¬ IsTrans Cospan reedyCospan.oneStepRelation := by
+  intro h
+  exact not_related_xz (h.trans _ _ _
+    (reedyCospan.oneStepRelation_iff.2 (Or.inr step_xy))
+    (reedyCospan.oneStepRelation_iff.2 (Or.inr step_yz)))
+
+/-- Only `y` can be selected as a minimum of the later two objects in the
+actual order. The original left leg gives the comparison `y ≤ z`. -/
+example : ∃ X ∈ ({.y, .z} : Set Cospan), X = .y ∧
+    ∀ Y ∈ ({.y, .z} : Set Cospan), @LE.le Cospan reedyCospan.objectOrder.toLE Y X → Y = X := by
+  let S : Set Cospan := {.y, .z}
+  have hy : Cospan.y ∈ S := by simp [S]
+  obtain ⟨X, hX, hmin⟩ := reedyCospan.exists_objectOrder_minimal ⟨_, hy⟩
+  refine ⟨X, hX, ?_, hmin⟩
+  rcases (show X = Cospan.y ∨ X = Cospan.z from by simpa [S] using hX) with h | rfl
+  · exact h
+  · have hrel : reedyCospan.oneStepRelation .y .z :=
+      reedyCospan.oneStepRelation_iff.2 (Or.inr step_yz)
+    have hEq := hmin .y hy (.single hrel)
+    exact ((by decide : Cospan.y ≠ .z) hEq).elim
+
 end HigherToposTheory.Examples.ReedyStrictClosure
