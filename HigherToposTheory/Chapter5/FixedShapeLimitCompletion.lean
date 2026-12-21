@@ -1,6 +1,8 @@
 module
 
 public import HigherToposTheory.Chapter5.LocalizationUnitCriterion
+public import HigherToposTheory.Chapter5.LocalizationColimits
+import all HigherToposTheory.Chapter1.OppositeEdgeHomotopies
 import HigherToposTheory.Chapter4.CategoricalEquivalenceConverse
 import HigherToposTheory.Chapter4.FatJoinGeneral
 import HigherToposTheory.Chapter4.GeneralLeftKanExtensionAdjunction
@@ -9,6 +11,10 @@ import HigherToposTheory.Chapter4.OppositeRelativeKanExtensions
 import HigherToposTheory.Chapter4.PointwiseKanExtensionCocartesian
 import HigherToposTheory.Chapter4.RelativeColimitConeKan
 import HigherToposTheory.Chapter5.AdjunctionComposition
+import HigherToposTheory.Chapter5.AdjunctionMappingSpaceComposition
+import HigherToposTheory.Chapter5.AdjunctionTriangleComponents
+import all HigherToposTheory.Chapter5.AdjunctionUnit
+import all HigherToposTheory.Chapter5.LocalizationColimits
 import HigherToposTheory.Chapter5.KappaContinuity
 import HigherToposTheory.Chapter5.SmallQuasicategoryReplacement
 import LeanFormalizations.Quasicategories.CategoricalAnodyneRestriction
@@ -796,6 +802,143 @@ theorem exists_fixedShapeLimitCompletion {K C : SSet.{u}} [C.Quasicategory]
     exact hEq.symm ▸ hReflect
   exact ⟨s, q, hq, hs, hAdj, hsFF, eqv, hTF, hImage, hTransfer P hLImage (r ≫ q) (by
     rw [Category.assoc, hq])⟩
+
+local notation "mapRight" => LeanFormalizations.Quasicategories.rightMappingSpaceMap
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem fullyFaithful_op_of_fullyFaithful {A B : SSet.{u}} {f : A ⟶ B}
+    (hf : SimplicialMap.IsFullyFaithful f) :
+    SimplicialMap.IsFullyFaithful (opFunctor.map f) := by
+  let Q := toSimplicialGeometricHomotopyCategory.{u}
+  rw [SimplicialMap.isFullyFaithful_iff Q] at hf ⊢
+  intro a b
+  obtain ⟨a, rfl⟩ := (opObjEquiv (X := A)).symm.surjective a
+  obtain ⟨b, rfl⟩ := (opObjEquiv (X := A)).symm.surjective b
+  let m := homotopyHomMap (opFunctor.map f)
+    (x := opObjEquiv.symm a) (y := opObjEquiv.symm b)
+    (x' := opObjEquiv.symm (f.app _ a)) (y' := opObjEquiv.symm (f.app _ b)) rfl rfl
+  let j := (geometricHomOppositeIso (f.app _ b) (f.app _ a)).hom
+  have : IsIso (homotopyHomMap f (x := b) (y := a) rfl rfl) := hf b a
+  have : IsIso (m ≫ j) := by
+    have he : m ≫ j = (geometricHomOppositeIso b a).hom ≫ homotopyHomMap f rfl rfl :=
+      geometricHomOppositeIso_naturality f b a
+    exact he.symm ▸ (inferInstance : IsIso
+      ((geometricHomOppositeIso b a).hom ≫ homotopyHomMap f rfl rfl))
+  exact IsIso.of_isIso_comp_right m j
+
+private theorem isIso_rightMappingSpaceMap_in_homotopyCategory {A B : SSet.{u}}
+    [A.Quasicategory] [B.Quasicategory] {f : A ⟶ B} (hf : SimplicialMap.IsFullyFaithful f)
+    (a b : A _⦋0⦌) : IsIso (toKanHomotopyCategory.map (mapRight f a b)) := by
+  let := rightMappingSpace_kanComplex a b
+  let := rightMappingSpace_kanComplex (f.app (op ⦋0⦌) a) (f.app (op ⦋0⦌) b)
+  have hi := (SimplicialMap.isFullyFaithful_iff_hasSimplicialHomotopyInverse_sharedRightMappingSpaceMap f).1 hf a b
+  exact (simplicialGeometricWeakEquivalences_iff_isIso_toKanHomotopyCategory_map _).1
+    (simplicialGeometricWeakEquivalences_of_homotopyInverse hi)
+
+set_option backward.isDefEq.respectTransparency false in
+set_option maxHeartbeats 500000 in
+private theorem degenerateUnit_isUnit {A B : SSet.{u}} [A.Quasicategory] [B.Quasicategory]
+    {f : A ⟶ B} {g : B ⟶ A} (hfg : f ≫ g = 𝟙 A)
+    (hf : SimplicialMap.IsFullyFaithful (opFunctor.map f))
+    (η : AdjunctionUnitTransformation f g) (hη : η.IsUnit)
+    (δ : AdjunctionUnitTransformation f g)
+    (hδ : δ.h = CartesianMonoidalCategory.fst A Δ[1]) : δ.IsUnit := by
+  let : A.op.Quasicategory := quasicategory_op
+  let : B.op.Quasicategory := quasicategory_op
+  -- On vertices in the image of the left adjoint, the right functor's map
+  -- is inverse to the fully faithful left functor's map.
+  have hmap (x z : A _⦋0⦌) : IsIso (toKanHomotopyCategory.map (mapRight (opFunctor.map g)
+      (opObjEquiv.symm (f.app (op ⦋0⦌) z)) (opObjEquiv.symm (f.app (op ⦋0⦌) x)))) := by
+    let m := mapRight (opFunctor.map f) (opObjEquiv.symm z) (opObjEquiv.symm x)
+    have : IsIso (toKanHomotopyCategory.map m) := isIso_rightMappingSpaceMap_in_homotopyCategory hf _ _
+    let n := mapRight (opFunctor.map g)
+      (opObjEquiv.symm (f.app (op ⦋0⦌) z)) (opObjEquiv.symm (f.app (op ⦋0⦌) x))
+    have hcomp : m ≫ n = mapRight
+        (opFunctor.map f ≫ opFunctor.map g) (opObjEquiv.symm z) (opObjEquiv.symm x) :=
+      (rightMappingSpaceMap_comp (opFunctor.map f) (opFunctor.map g)
+        (opObjEquiv.symm z) (opObjEquiv.symm x)).symm
+    have hid (k : A.op ⟶ A.op) (hk : k = 𝟙 _) : IsIso (toKanHomotopyCategory.map
+        (mapRight k (opObjEquiv.symm z) (opObjEquiv.symm x))) := by
+      subst k
+      rw [rightMappingSpaceMap_id, CategoryTheory.Functor.map_id]
+      infer_instance
+    have : IsIso (toKanHomotopyCategory.map m ≫ toKanHomotopyCategory.map n) := by
+      rw [← Functor.map_comp, hcomp]
+      exact hid _ (by rw [← opFunctor.map_comp, hfg, opFunctor.map_id])
+    exact IsIso.of_isIso_comp_left (toKanHomotopyCategory.map m) (toKanHomotopyCategory.map n)
+  have hvertex (z : A _⦋0⦌) : (f ≫ g).app (op ⦋0⦌) z = z :=
+    congrArg (fun k : A ⟶ A ↦ k.app (op ⦋0⦌) z) hfg
+  -- Test the old unit against the image of each vertex. The strict section
+  -- equation identifies the starting vertex of the resulting postcomposition.
+  have hpost (x z : A _⦋0⦌) : IsIso (toKanHomotopyCategory.map (rightMappingSpacePostcompose
+      (opObjEquiv.symm z) (opEdge (η.component x)))) := by
+    have hi := hη x (f.app (op ⦋0⦌) z)
+    rw [AdjunctionUnitTransformation.mappingSpaceComparison, Functor.map_comp] at hi
+    have := hmap x z
+    rw [isIso_comp_left_iff] at hi
+    have hh := hi
+    change IsIso (toKanHomotopyCategory.map (rightMappingSpacePostcompose
+      (opObjEquiv.symm ((f ≫ g).app (op ⦋0⦌) z)) (opEdge (η.component x)))) at hh
+    rwa [hvertex] at hh
+  have hδPost (k : A ⟶ A) (hk : k = 𝟙 A) (δ : SSet.Homotopy (𝟙 A) k)
+      (hδ : δ.h = CartesianMonoidalCategory.fst A Δ[1]) (x z : A _⦋0⦌) :
+      IsIso (toKanHomotopyCategory.map (rightMappingSpacePostcompose (opObjEquiv.symm z)
+        (opEdge (Edge.ofSimplicialObjectHomotopy δ.toSimplicialObjectHomotopy x)))) := by
+    subst k
+    have he : opEdge (Edge.ofSimplicialObjectHomotopy δ.toSimplicialObjectHomotopy x) =
+        Edge.id (opObjEquiv.symm x) := by
+      rw [← opEdge_id]
+      congr 1
+      apply Edge.ext
+      apply SSet.yonedaEquiv.symm.injective
+      rw [simplicialHomotopy_component_yoneda, hδ, CartesianMonoidalCategory.lift_fst]
+      change (SSet.const x : (Δ[1] : SSet.{u}) ⟶ A) = SSet.yonedaEquiv.symm (A.σ 0 x)
+      rw [← SSet.stdSimplex.σ_comp_yonedaEquiv_symm, SSet.yonedaEquiv_symm_zero]
+      rfl
+    rw [he]
+    have hid := rightMappingSpacePostcompose_id_in_homotopyCategory
+      (opObjEquiv.symm z) (opObjEquiv.symm x)
+    rw [hid]
+    exact (Iso.refl _).isIso_hom
+  intro x y
+  have hi := hη x y
+  rw [AdjunctionUnitTransformation.mappingSpaceComparison, Functor.map_comp] at hi
+  have := hpost x (g.app (op ⦋0⦌) y)
+  rw [isIso_comp_right_iff] at hi
+  rw [AdjunctionUnitTransformation.mappingSpaceComparison, Functor.map_comp]
+  have hDegenerate : IsIso (toKanHomotopyCategory.map (rightMappingSpacePostcompose
+      (opObjEquiv.symm (g.app (op ⦋0⦌) y)) (opEdge (δ.component x)))) :=
+    hδPost _ hfg δ hδ x (g.app (op ⦋0⦌) y)
+  exact (isIso_comp_right_iff _ _).2 hi
+
+/-- A fully faithful right adjoint that strictly sections its left adjoint has a
+strict identity counit. The unit criterion on the opposite certifies the
+degenerate cylinder as a counit for the given maps. In particular, this applies
+to the section and restriction returned by `exists_fixedShapeLimitCompletion`. -/
+theorem strictCounit_of_fullyFaithful_section {X Y : SSet.{u}} [X.Quasicategory] [Y.Quasicategory]
+    {r : X ⟶ Y} {s : Y ⟶ X} (hs : s ≫ r = 𝟙 Y)
+    (hAdj : IsQuasicategoryLeftAdjoint r s) (hFF : SimplicialMap.IsFullyFaithful s) :
+    ∃ η : AdjunctionUnitTransformation (opFunctor.map s) (opFunctor.map r),
+      η.opCounit.h = CartesianMonoidalCategory.fst Y Δ[1] ∧
+      (letI : Y.op.Quasicategory := quasicategory_op; η.IsUnit) := by
+  let : X.op.Quasicategory := quasicategory_op
+  let : Y.op.Quasicategory := quasicategory_op
+  have hsOp : opFunctor.map s ≫ opFunctor.map r = 𝟙 Y.op := by
+    rw [← opFunctor.map_comp, hs, opFunctor.map_id]
+  obtain ⟨η, hη⟩ := (isQuasicategoryLeftAdjoint_iff_exists_unitTransformation _ _).1 hAdj.op
+  let δ : AdjunctionUnitTransformation (opFunctor.map s) (opFunctor.map r) :=
+    { h := CartesianMonoidalCategory.fst Y.op Δ[1]
+      h₀ := SSet.ι₀_fst _
+      h₁ := (SSet.ι₁_fst _).trans hsOp.symm
+      rel := ((SSet.Subcomplex.isInitialBot (X := Y.op)).isInitialObj
+        (tensorRight (Δ[1] : SSet.{u}))).hom_ext _ _ }
+  refine ⟨δ, ?_, degenerateUnit_isUnit hsOp
+    (fullyFaithful_op_of_fullyFaithful (fullyFaithful_op_of_fullyFaithful hFF)) η hη δ rfl⟩
+  change reverseCylinder (CartesianMonoidalCategory.fst Y.op Δ[1]) = _
+  ext ⟨⟨n⟩⟩ : 1
+  apply ConcreteCategory.hom_ext
+  intro x
+  rfl
 
 end
 
