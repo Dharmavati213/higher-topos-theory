@@ -1691,7 +1691,7 @@ A.3.5.2,Remark,A.3.5,910,892,planned,,
 A.3.5.3,Lemma,A.3.5,910,892,planned,,
 A.3.5.4,Lemma,A.3.5,910,892,planned,,
 A.3.5.5,Proposition,A.3.5,911,893,planned,,
-A.3.5.6,Lemma,A.3.5,911,893,planned,,
+A.3.5.6,Lemma,A.3.5,911,893,planned,HigherToposTheory.EnrichedMappingCylinder.functorEquiv | HigherToposTheory.EnrichedMappingCylinder.collapse | HigherToposTheory.EnrichedMappingCylinder.collapseUnit | HigherToposTheory.EnrichedMappingCylinder.bridge_toSimplicial,The original enriched cylinder and retraction are constructed with their universal property and compared with the simplicial collage. The localization weak equivalence remains open.
 A.3.5.7,Definition,A.3.5,912,894,planned,,
 A.3.5.8,Remark,A.3.5,912,894,planned,,
 A.3.5.9,Lemma,A.3.5,912,894,planned,,
