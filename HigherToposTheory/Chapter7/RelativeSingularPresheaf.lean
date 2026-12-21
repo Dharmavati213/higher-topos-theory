@@ -113,6 +113,7 @@ noncomputable def relativeSingularPresheaf (p : Over X) : (Opens X)ᵒᵖ ⥤ SS
     rfl
 
 /-- A map over the base acts by postcomposition on relative singular sets. -/
+@[expose]
 noncomputable def relativeSingularPostcomp {p q : Over X} (f : p ⟶ q) (U : Opens X) :
     relativeSingularSet p U ⟶ relativeSingularSet q U where
   app n := ↾fun s ↦ ⟨f.left.hom.comp s.val, fun z ↦
@@ -125,6 +126,7 @@ noncomputable def relativeSingularPostcomp {p q : Over X} (f : p ⟶ q) (U : Ope
     rfl
 
 /-- Postcomposition by a map over `X` is natural in the open set. -/
+@[expose]
 noncomputable def relativeSingularPresheafFunctor (X : TopCat.{u}) :
     Over X ⥤ ((Opens X)ᵒᵖ ⥤ SSet.{u}) where
   obj p := relativeSingularPresheaf p
