@@ -152,6 +152,7 @@ public import HigherToposTheory.Chapter1.CoherentBoundaryPaths
 public import HigherToposTheory.Chapter5.RealizedCoherentBoundary
 public import HigherToposTheory.Chapter5.CoherentBoundaryAttachment
 public import HigherToposTheory.Chapter5.CoherentNerveBoundaryFillers
+public import HigherToposTheory.Chapter5.RawCoherentBoundaryHomotopy
 public import HigherToposTheory.Chapter1.RelativeCubicalLifting
 public import HigherToposTheory.Chapter1.LabeledCubicalPrism
 public import HigherToposTheory.Chapter5.LastHornPenultimateCoface

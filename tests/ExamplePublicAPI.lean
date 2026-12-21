@@ -985,3 +985,8 @@ example : List Lean.Name := [
   ``compactTestCone,
   ``IsKappaCompactObject,
   ``IsQuasicategoryLeftAdjoint.isKappaCompactObject_image]
+
+-- Raw coherent boundary homotopy
+example : List Lean.Name := [
+  ``CoherentBoundaryHomotopy.nerve_relativeLeftHomotopy_of_endpoint_raw,
+  ``CoherentBoundaryHomotopy.nerve_relativeLeftHomotopy_iff_endpoint_raw]
