@@ -2,6 +2,8 @@ module
 
 public import HigherToposTheory.Chapter7.CoveringDimension
 public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Topology.MetricSpace.Pseudo.Lemmas
+public import Mathlib.Topology.UnitInterval
 
 /-!
 # Covering dimension from extension of maps to spheres (toward HTT 7.2.3.7)
@@ -19,6 +21,11 @@ implication (3) ⇒ (1), in the stronger form that uses only the sphere of dimen
   for `Sⁿ` implies the finite-cover form of covering dimension `≤ n`.
 - `HasSphereExtensionProperty.hasCoveringDimLE`: for a paracompact normal space (in particular a
   paracompact Hausdorff space), it implies covering dimension `≤ n` (Definition 7.2.3.1).
+- `not_hasFiniteCoveringDimLE_zero`: a preconnected `T₁` space with two points does not have
+  covering dimension `≤ 0`, even for finite covers.
+- `hasCoveringDimLE_one_unitInterval` and `coveringDim_unitInterval`: the unit interval has
+  covering dimension exactly `1`. The upper bound is proved directly: by a Lebesgue number, every
+  open cover is refined by balls of radius `1 / N` around the points `k / N`, of order `≤ 2`.
 
 The proof of the shrinking step: shrink the cover `U` to `W` with `closure (W i) ⊆ U i`, and pick
 Urysohn functions `f j` (for the chosen indices `e j`) equal to `1` on `closure (W (e j))` and `0`
@@ -208,6 +215,118 @@ theorem HasSphereExtensionProperty.hasCoveringDimLE {X : Type u} [TopologicalSpa
     [NormalSpace X] [ParacompactSpace X] {n : ℕ} (hX : HasSphereExtensionProperty X n) :
     HasCoveringDimLE X n :=
   hasCoveringDimLE_iff_hasFiniteCoveringDimLE.2 hX.hasFiniteCoveringDimLE
+
+/-! ### The unit interval -/
+
+/-- A preconnected `T₁` space with two distinct points does not have covering dimension `≤ 0`:
+the cover by the complements of the two points has no disjoint open refinement. -/
+theorem not_hasFiniteCoveringDimLE_zero (X : Type u) [TopologicalSpace X] [PreconnectedSpace X]
+    [T1Space X] [Nontrivial X] : ¬ HasFiniteCoveringDimLE X 0 := by
+  intro hX
+  obtain ⟨x, y, hxy⟩ := exists_pair_ne X
+  let U : Fin 2 → Set X := ![{y}ᶜ, {x}ᶜ]
+  have hUo : ∀ i, IsOpen (U i) := by
+    intro i
+    fin_cases i
+    · exact isOpen_compl_singleton
+    · exact isOpen_compl_singleton
+  have hU : ⋃ i, U i = univ := by
+    refine eq_univ_of_forall fun w ↦ mem_iUnion.2 ?_
+    by_cases hw : w = y
+    · refine ⟨1, ?_⟩
+      subst hw
+      simpa [U] using hxy.symm
+    · exact ⟨0, by simpa [U] using hw⟩
+  obtain ⟨V, hVo, hV, hVU, hVord⟩ := hX 2 U hUo hU
+  have hcov : ∀ w, w ∈ V 0 ∨ w ∈ V 1 := fun w ↦ by
+    obtain ⟨i, hi⟩ := mem_iUnion.1 (hV ▸ mem_univ w : w ∈ ⋃ i, V i)
+    fin_cases i
+    · exact Or.inl hi
+    · exact Or.inr hi
+  have hx : x ∈ V 0 := (hcov x).resolve_right fun h ↦ by simpa [U] using hVU 1 h
+  have hy : y ∈ V 1 := (hcov y).resolve_left fun h ↦ by simpa [U] using hVU 0 h
+  obtain ⟨w, -, hw0, hw1⟩ := isPreconnected_univ (V 0) (V 1) (hVo 0) (hVo 1)
+    (fun w _ ↦ hcov w) ⟨x, mem_univ x, hx⟩ ⟨y, mem_univ y, hy⟩
+  have hw : w ∈ ⋂ i : Fin (0 + 2), V (id i) := mem_iInter.2 fun i ↦ by
+    fin_cases i
+    · exact hw0
+    · exact hw1
+  rw [hVord id Function.injective_id] at hw
+  exact hw
+
+/-- The unit interval has covering dimension `≤ 1`. -/
+theorem hasCoveringDimLE_one_unitInterval : HasCoveringDimLE unitInterval 1 := by
+  rw [hasCoveringDimLE_iff_exists_refinement]
+  intro α U hUo hU
+  obtain ⟨δ, hδ, hball⟩ :=
+    lebesgue_number_lemma_of_metric isCompact_univ hUo (hU ▸ subset_rfl)
+  obtain ⟨N, hN⟩ := exists_nat_one_div_lt hδ
+  have hN0 : (0 : ℝ) < N + 1 := by positivity
+  let pt : Fin (N + 2) → unitInterval := fun k ↦
+    ⟨(k : ℝ) / (N + 1), div_nonneg (Nat.cast_nonneg _) hN0.le, by
+      rw [div_le_one hN0]
+      exact_mod_cast Nat.lt_succ_iff.1 k.2⟩
+  let O : Fin (N + 2) → Set unitInterval := fun k ↦ Metric.ball (pt k) (1 / (N + 1))
+  choose π hπ using fun k ↦ hball (pt k) (mem_univ _)
+  -- Membership in `O k` means `|x (N + 1) - k| < 1`.
+  have hmem : ∀ (x : unitInterval) (k : Fin (N + 2)),
+      x ∈ O k ↔ |(x : ℝ) * (N + 1) - k| < 1 := by
+    intro x k
+    simp only [O, pt, Metric.mem_ball, Subtype.dist_eq, Real.dist_eq]
+    rw [← mul_lt_mul_iff_of_pos_right hN0, ← abs_of_pos hN0, ← abs_mul, abs_of_pos hN0,
+      one_div, inv_mul_cancel₀ hN0.ne', sub_mul, div_mul_cancel₀ _ hN0.ne']
+  refine ⟨Fin (N + 2), O, π, fun k ↦ Metric.isOpen_ball, ?_, fun k ↦ ?_, ?_⟩
+  · refine eq_univ_of_forall fun x ↦ mem_iUnion.2 ?_
+    have hx0 : 0 ≤ (x : ℝ) * (N + 1) := mul_nonneg x.2.1 hN0.le
+    have hfl : ⌊(x : ℝ) * (N + 1)⌋₊ < N + 2 := by
+      have : (x : ℝ) * (N + 1) ≤ N + 1 := by nlinarith [x.2.2]
+      have h' : (⌊(x : ℝ) * (N + 1)⌋₊ : ℝ) ≤ N + 1 := (Nat.floor_le hx0).trans this
+      have h'' : ⌊(x : ℝ) * (N + 1)⌋₊ ≤ N + 1 := by exact_mod_cast h'
+      omega
+    refine ⟨⟨_, hfl⟩, (hmem x _).2 ?_⟩
+    rw [abs_lt]
+    constructor
+    · linarith [Nat.floor_le hx0]
+    · linarith [Nat.lt_floor_add_one ((x : ℝ) * (N + 1))]
+  · exact (Metric.ball_subset_ball hN.le).trans (hπ k)
+  · rw [hasCoverOrderLE_iff_forall_notMem]
+    intro x f hf hx
+    have h := fun i ↦ abs_lt.1 ((hmem x (f i)).1 (hx i))
+    have hlt : ∀ i j, ((f i : ℕ) : ℝ) < f j + 2 := fun i j ↦ by
+      linarith [(h i).1, (h i).2, (h j).1, (h j).2]
+    have hlt' : ∀ i j, (f i : ℕ) < f j + 2 := fun i j ↦ by exact_mod_cast hlt i j
+    have hne : ∀ i j, i ≠ j → (f i : ℕ) ≠ f j := fun i j hij h ↦ hij (hf (Fin.ext h))
+    have h01 := hne 0 1 (by decide)
+    have h02 := hne 0 2 (by decide)
+    have h12 := hne 1 2 (by decide)
+    have := hlt' 0 1
+    have := hlt' 1 0
+    have := hlt' 0 2
+    have := hlt' 2 0
+    have := hlt' 1 2
+    have := hlt' 2 1
+    omega
+
+/-- If `X` has covering dimension `≤ n + 1` but not `≤ n`, then its covering dimension is
+`n + 1`. -/
+theorem coveringDim_eq_of_hasCoveringDimLE {X : Type u} [TopologicalSpace X] {n : ℕ}
+    (hle : HasCoveringDimLE X (n + 1)) (hnot : ¬ HasCoveringDimLE X n) :
+    coveringDim X = (((n + 1 : ℕ) : ℕ∞) : WithBot ℕ∞) := by
+  refine le_antisymm ((coveringDim_le_nat_iff X (n + 1)).2 hle) (le_sInf ?_)
+  rintro d (⟨rfl, hE⟩ | ⟨m, rfl, hm⟩)
+  · exact (hnot fun α U _ _ ↦ ⟨fun _ ↦ ∅, fun _ ↦ isOpen_empty,
+      by ext x; exact (hE.false x).elim, fun _ ↦ empty_subset _,
+      fun _ _ ↦ by ext x; exact (hE.false x).elim⟩).elim
+  · have hnm : n < m := by
+      by_contra hmn
+      exact hnot (hm.mono (not_lt.1 hmn))
+    exact WithBot.coe_le_coe.2 (Nat.cast_le.2 hnm)
+
+/-- The unit interval has covering dimension exactly `1`. -/
+theorem coveringDim_unitInterval : coveringDim unitInterval = ((1 : ℕ∞) : WithBot ℕ∞) := by
+  have : Nontrivial unitInterval := ⟨⟨0, 1, fun h ↦ zero_ne_one (congrArg Subtype.val h)⟩⟩
+  exact coveringDim_eq_of_hasCoveringDimLE (n := 0) hasCoveringDimLE_one_unitInterval
+    fun h ↦ not_hasFiniteCoveringDimLE_zero unitInterval h.toFinite
 
 end
 

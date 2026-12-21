@@ -14,7 +14,11 @@ example : List Lean.Name :=
   [ ``HigherToposTheory.HasSphereExtensionProperty
   , ``HigherToposTheory.exists_shrink_iInter_eq_empty_of_hasSphereExtensionProperty
   , ``HigherToposTheory.HasSphereExtensionProperty.hasFiniteCoveringDimLE
-  , ``HigherToposTheory.HasSphereExtensionProperty.hasCoveringDimLE ]
+  , ``HigherToposTheory.HasSphereExtensionProperty.hasCoveringDimLE
+  , ``HigherToposTheory.not_hasFiniteCoveringDimLE_zero
+  , ``HigherToposTheory.hasCoveringDimLE_one_unitInterval
+  , ``HigherToposTheory.coveringDim_eq_of_hasCoveringDimLE
+  , ``HigherToposTheory.coveringDim_unitInterval ]
 
 /-- The predicate is exposed: it unfolds to the extension statement across the module boundary. -/
 example {X : Type} [TopologicalSpace X] {n : ℕ} (h : HasSphereExtensionProperty X n)

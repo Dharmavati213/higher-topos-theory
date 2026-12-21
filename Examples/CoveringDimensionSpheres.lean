@@ -8,6 +8,11 @@ import HigherToposTheory.Chapter7.CoveringDimensionSpheres
 - Every discrete space has the extension property for `Sⁿ` for every `n` (send points off the
   closed set to a fixed point of the sphere), so discrete `ℕ` has covering dimension `≤ n` by
   `HasSphereExtensionProperty.hasCoveringDimLE`.
+- Non-example: the unit interval does not have the extension property for `S⁰`. This follows from
+  the criterion, since `[0, 1]` does not have covering dimension `≤ 0`; directly, the map
+  `{0, 1} → S⁰` taking different values at the endpoints does not extend.
+- The two-point discrete space `Bool` has covering dimension `0`, so preconnectedness cannot be
+  dropped from `not_hasFiniteCoveringDimLE_zero`.
 -/
 
 open Set HigherToposTheory
@@ -36,6 +41,25 @@ example : HasCoveringDimLE ℕ 3 :=
 /-- The finite-cover form only needs normality. -/
 example : HasFiniteCoveringDimLE Bool 0 :=
   (hasSphereExtensionProperty_of_discrete Bool 0).hasFiniteCoveringDimLE
+
+/-- The unit interval does not extend all maps from closed subsets to `S⁰`. -/
+theorem not_hasSphereExtensionProperty_zero_unitInterval :
+    ¬ HasSphereExtensionProperty unitInterval 0 := by
+  have : Nontrivial unitInterval := ⟨⟨0, 1, fun h ↦ zero_ne_one (congrArg Subtype.val h)⟩⟩
+  exact fun h ↦ not_hasFiniteCoveringDimLE_zero unitInterval h.hasFiniteCoveringDimLE
+
+/-- `Bool` is a nontrivial `T₁` space of covering dimension `≤ 0`; it is not preconnected. -/
+example : HasFiniteCoveringDimLE Bool 0 ∧ Nontrivial Bool ∧ T1Space Bool :=
+  ⟨(hasSphereExtensionProperty_of_discrete Bool 0).hasFiniteCoveringDimLE, inferInstance,
+    inferInstance⟩
+
+/-- The bound `1` for the unit interval is attained: it is not of covering dimension `≤ 0`. -/
+example : HasCoveringDimLE unitInterval 1 ∧ ¬ HasCoveringDimLE unitInterval 0 := by
+  refine ⟨hasCoveringDimLE_one_unitInterval, fun h ↦ ?_⟩
+  have h1 := coveringDim_unitInterval
+  have h0 := (coveringDim_le_nat_iff unitInterval 0).2 h
+  rw [h1] at h0
+  exact absurd (WithBot.coe_le_coe.1 h0) (by decide)
 
 end
 
