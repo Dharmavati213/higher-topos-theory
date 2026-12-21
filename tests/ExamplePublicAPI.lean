@@ -1040,3 +1040,17 @@ example : List Lean.Name := [
   ``intoBase, ``intoTop, ``baseInclusion, ``topInclusion, ``glued, ``comparison,
   ``inl_comparison, ``inr_comparison, ``unionIso, ``unionIso_hom_ι, ``mem_range_comparison_iff,
   ``innerAnodyne_comparison, ``isCategoricalEquivalence_comparison]
+
+
+-- OrthogonalityAdjunction
+example : List Lean.Name :=
+  [ ``QuasicategoryAdjunction.isOrthogonal_iff
+  , ``IsQuasicategoryLeftAdjoint.isOrthogonal_iff
+  , ``isOrthogonal_iff_of_categoricalEquivalence
+  , ``orthogonalitySourceSliceMap_projection
+  , ``orthogonalitySourceSliceMap_vertex
+  , ``isIso_orthogonalityFiberMap_sourceCoordinate
+  , ``orthogonalityFiberMap_target
+  , ``orthogonalityLiftingSpaceIso_hom_fst
+  , ``orthogonalityLiftingSpace_contractible_iff
+  ]
