@@ -6,6 +6,19 @@ import HigherToposTheory
 
 open CategoryTheory HigherToposTheory SSet
 
+-- Enriched diagram models and good-cell descent
+example : List Lean.Name := [
+  ``EnrichedFunctorCategory.exists_projectiveEnrichedDiagramModel,
+  ``EnrichedFunctorCategory.exists_boundedEnrichedDiagramGenerators,
+  ``EnrichedFunctorCategory.exists_enrichedPresentabilityRank,
+  ``EnrichedFunctorCategory.exists_enrichedStageActions,
+  ``EnrichedFunctorCategory.GoodCellSlice.fromSource_toTarget,
+  ``EnrichedFunctorCategory.exists_goodCellSlice,
+  ``EnrichedFunctorCategory.exists_goodCellSlice_intersection,
+  ``EnrichedFunctorCategory.exists_boundedEnrichedDiagram_pushout,
+  ``EnrichedFunctorCategory.exists_enrichedDiagramWeakSaturationGenerators,
+  ``EnrichedFunctorCategory.exists_enrichedDiagramModelStructures]
+
 -- AccessibleSubcategoryLocalGeneration
 example : List Lean.Name := [
   ``IsKappaAccessibleSubcategory.eventually_containsSmallFilteredSubcolimits,
@@ -51,6 +64,15 @@ example : List Lean.Name := [
   ``smallLeftFibrationComparison_covariantHEquivalence,
   ``smallLeftFibration_classification,
   ``smallLeftFibrationOppositeAmbientComparison]
+
+-- CatInfinity
+example : List Lean.Name := [
+  ``catInfinity.vertexEquiv,
+  ``catInfinity.edgeEquiv,
+  ``catInfinity.homInclusion,
+  ``catInfinity.range_homInclusion,
+  ``catInfinity.exists_twoSimplex_iff,
+  ``mem_equivalenceCore_uliftFunctor_iff]
 
 -- Full factorization systems
 example : List Lean.Name := [
@@ -946,3 +968,20 @@ example : List Lean.Name := [
   ``simplicialUndercategoryIteratedIso_postcomp,
   ``simplicialUndercategoryJoinRightRestrict_commSq,
   ``exists_edge_lift_of_trivialKanFibrations]
+
+-- HomotopyLimitRestriction
+example : List Lean.Name := [
+  ``IsHomotopyLimit,
+  ``isHomotopyLimit_limitMap_iff_of_lowerRetraction]
+-- FiberwiseLocalization
+example : List Lean.Name := [
+  ``IsCartesianFibration.isLocalizationMorphism_of_strictFiber,
+  ``IsCartesianFibration.isReflectiveSubcategory_of_strictFiber]
+
+-- AdjointCompactObjects
+example : List Lean.Name := [
+  ``HasSmallKappaFilteredColimits,
+  ``IsSmallKappaContinuous,
+  ``compactTestCone,
+  ``IsKappaCompactObject,
+  ``IsQuasicategoryLeftAdjoint.isKappaCompactObject_image]
