@@ -35,6 +35,14 @@ example : List Lean.Name := [
   ``FiniteProductEnvelope.degreewiseEquiv_map,
   ``FiniteProductEnvelope.degreewiseEquiv_simplicialMap]
 
+
+-- MixedTopologicalCounit
+example : List Lean.Name := [
+  ``TopologicalCategory.mixedCounitHom_weakEquivalence,
+  ``TopologicalCategory.mixedCounit_isGeometricEquivalence,
+  ``TopologicalCategory.mixedCounit_obj,
+  ``TopologicalCategory.liftNerveIso_vertex]
+
 -- AccessibleSubcategoryLocalGeneration
 example : List Lean.Name := [
   ``IsKappaAccessibleSubcategory.eventually_containsSmallFilteredSubcolimits,
