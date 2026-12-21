@@ -1673,7 +1673,7 @@ A.3.3.16,Lemma,A.3.3,899,881,proved,HigherToposTheory.EnrichedFunctorCategory.ex
 A.3.3.17,Lemma,A.3.3,901,883,proved,HigherToposTheory.EnrichedFunctorCategory.exists_boundedEnrichedDiagram_pushout,Pointwise pushouts of compact arrows descend to a pushout of one arrow between presentable enriched diagrams. The boundary and enriched functor equations hold at a common stage.
 A.3.4.1,Definition,A.3.4,903,885,planned,,
 A.3.4.2,Remark,A.3.4,903,885,planned,,
-A.3.4.3,Remark,A.3.4,903,885,planned,,
+A.3.4.3,Remark,A.3.4,903,885,proved,HigherToposTheory.EnrichedModel.bifibrantFullSubcategoryInclusion | HigherToposTheory.EnrichedModel.bifibrantFullSubcategoryIsoOfLocalizedIso | HigherToposTheory.EnrichedModel.bifibrantFullSubcategoryInclusion_weakEquivalence,"The inclusion of the actual bifibrant full subcategories acts by identity on the enriched Hom objects. The empty-family replacement clauses supply a bifibrant representative in the smaller subcategory through an internal trivial fibration and trivial cofibration. The tensor-unit comparison of Hom sets sends the original class in the model homotopy category to an actual isomorphism in the localized enrichment of the larger subcategory. The ambient object, ambient Hom, enriching object and enriching Hom universes are independent. Hub #3445."
 A.3.4.4,Example,A.3.4,903,885,planned,,
 A.3.4.5,Example,A.3.4,904,886,planned,,
 A.3.4.6,Lemma,A.3.4,904,886,planned,,
