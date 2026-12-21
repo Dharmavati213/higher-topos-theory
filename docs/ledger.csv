@@ -1365,7 +1365,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 7.2.1.8,Definition,7.2.1,738,720,planned,,
 7.2.1.9,Example,7.2.1,738,720,planned,,
 7.2.1.10,Proposition,7.2.1,738,720,planned,,
-7.2.1.11,Lemma,7.2.1,739,721,planned,,
+7.2.1.11,Lemma,7.2.1,739,721,proved,HigherToposTheory.IsPostnikovTower | HigherToposTheory.postnikovTowers | HigherToposTheory.postnikovEvalTop | HigherToposTheory.postnikovTotal | HigherToposTheory.postnikovProj | HigherToposTheory.isCartesianFibration_postnikovProj | HigherToposTheory.isCocartesianFibration_postnikovProj | HigherToposTheory.markedAnodyne_postnikovTopInclusion | HigherToposTheory.postnikovTowersIsoMarkedSections | HigherToposTheory.trivialKanFibrations_postnikovEvalTop | HigherToposTheory.isCategoricalEquivalence_postnikovEvalTop | HigherToposTheory.exists_postnikovTower_of_vertex,"Proved under the strictly weaker hypothesis that every truncation subcategory τ≤n X ⊆ X (n : ℕ) is reflective (implied by presentability via HTT Proposition 5.5.6.18). Constructs the total truncation fibration E ⟶ N(ℤ_{≥ 0}^∞)^op, proves it is both Cartesian and coCartesian, identifies X_τ and X strictly with opposite marked mapping spaces over N(ℤ_{≥ 0}^∞), and applies marked anodyneness of {∞}♯ ↪ N(ℤ_{≥ 0}^∞)♯ (via the right-cone chart for WithTop (ULift ℕ)) to deduce that evaluation at ∞ is a trivial Kan fibration and every object extends to a Postnikov tower."
 7.2.1.12,Corollary,7.2.1,740,722,planned,,
 7.2.1.13,Lemma,7.2.1,740,722,planned,,
 7.2.1.14,Proposition,7.2.1,741,723,planned,,
