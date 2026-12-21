@@ -41,6 +41,8 @@ public import HigherToposTheory.Chapter1.TopologicalCategories
 public import HigherToposTheory.Chapter1.ReedySkeletalEquivalence
 public import HigherToposTheory.Chapter1.ReedyCategory
 public import HigherToposTheory.Chapter1.ReedySieveColimitComparison
+public import HigherToposTheory.Chapter1.ReedyMatchingOpposite
+public import HigherToposTheory.Chapter1.SimplicialRelativeDegeneracies
 public import HigherToposTheory.Chapter1.ReedySimplexCategory
 public import HigherToposTheory.Chapter1.TopologicalHomotopyCategory
 public import HigherToposTheory.Chapter1.ModelCategoryHomotopyLocalSmallness
@@ -94,6 +96,7 @@ public import HigherToposTheory.Chapter1.EnrichedDiagramGoodCellDescent
 public import HigherToposTheory.Chapter1.EnrichedDiagramModels
 public import HigherToposTheory.Chapter1.EnrichedDiagramQuillenRestriction
 public import HigherToposTheory.Chapter1.EnrichedDiagramCofibrationGeneration
+public import HigherToposTheory.Chapter1.EnrichedDiagramQuillenPostcomposition
 public import HigherToposTheory.Chapter1.EndpointChain
 public import HigherToposTheory.Chapter1.CoherentPosetHom
 public import HigherToposTheory.Chapter1.TopologicalNerve
@@ -179,6 +182,7 @@ public import HigherToposTheory.Chapter1.SimplicialModelCriterion
 public import HigherToposTheory.Chapter1.SimplicialQuillenAdjunctionCriterion
 public import HigherToposTheory.Chapter1.LocalEquivalenceMappingFibrations
 public import HigherToposTheory.Chapter1.SimplicialQuillenEquivalenceNerve
+public import HigherToposTheory.Chapter1.EnrichedModelLiftingCriteria
 public import HigherToposTheory.Chapter1.LocalizedKanMaps
 public import HigherToposTheory.Chapter1.WeakContractibility
 public import HigherToposTheory.Chapter1.GeometricRealizationUniverse
@@ -648,6 +652,7 @@ public import HigherToposTheory.Chapter5.AdjointKanExtension
 public import HigherToposTheory.Chapter5.CartesianCorrespondenceRepresentability
 public import HigherToposTheory.Chapter5.EnrichedHomotopyAdjunction
 public import HigherToposTheory.Chapter5.EnrichedProductReflection
+public import HigherToposTheory.Chapter5.ProductPreservingDiagramModel
 public import HigherToposTheory.Chapter5.DetectQuasicategoryAdjunction
 public import HigherToposTheory.Chapter5.FiberInitialSectionAdjunction
 public import HigherToposTheory.Chapter5.CartesianCocartesianAdjoints
