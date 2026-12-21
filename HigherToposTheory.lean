@@ -1309,3 +1309,6 @@ public import HigherToposTheory.Chapter7.SphereLocalExtension
 public import HigherToposTheory.Chapter7.SphereExtensionHomotopyDimension
 public import HigherToposTheory.Chapter7.YonedaPathComponents
 public import HigherToposTheory.Chapter7.LocallyHomotopyDimension
+public import HigherToposTheory.Chapter5.FilteredSpaceColimits
+public import HigherToposTheory.Chapter5.FilteredSpaceLimitPreservation
+public import HigherToposTheory.Chapter5.FilteredSpaceLimitConverse
