@@ -1027,6 +1027,7 @@ public import HigherToposTheory.Chapter1.DiagramGoodCellDescent
 public import HigherToposTheory.Chapter1.DiagramGoodCellIntersections
 public import HigherToposTheory.Chapter1.DiagramCompactPushouts
 public import HigherToposTheory.Chapter1.DiagramModelStructures
+public import HigherToposTheory.Chapter1.ProperDiagramModelCategories
 public import HigherToposTheory.Chapter1.WellOrderedDiagramLifting
 public import HigherToposTheory.Chapter1.HomotopyLimitRestriction
 public import HigherToposTheory.Chapter6.UniversalColimits
