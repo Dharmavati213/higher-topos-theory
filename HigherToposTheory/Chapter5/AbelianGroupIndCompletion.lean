@@ -108,8 +108,8 @@ def submoduleCoconeIsColimit (M : ModuleCat.{u} R) : IsColimit (submoduleCocone 
     have h' : x = y := Subtype.ext (show (x : M) = (y : M) from h)
     rw [h']
 
-/-- The submodule diagram inside the actual category of arrows from finite
-groups to `M`. -/
+/-- The submodule diagram inside the actual category of arrows from finitely
+generated modules to `M`. -/
 def submoduleToComma (M : ModuleCat.{u} R) :
     FGSubmodules R M ⥤ CostructuredArrow (inclusion R) M :=
   (submoduleDiagram R M).toCostructuredArrow (inclusion R) M (submoduleCocone R M).ι.app
