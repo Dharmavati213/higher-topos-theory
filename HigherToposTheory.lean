@@ -1167,3 +1167,4 @@ public import HigherToposTheory.Chapter1.KappaGoodCellTreePresentation
 public import HigherToposTheory.Chapter6.FiberwiseLocalization
 public import HigherToposTheory.Chapter7.SpacesEffectiveEpimorphisms
 public import HigherToposTheory.Chapter7.LocalSectionsEffectiveEpimorphisms
+public import HigherToposTheory.Chapter7.PresheafHomotopyDimension
