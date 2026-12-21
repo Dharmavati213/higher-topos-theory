@@ -12,7 +12,7 @@ The square shape `Δ⁰ ⋆ Λ²₂ ≅ Δ¹ ⊗ Δ¹` has two models in the Boo
 `IsPullbackSquare` (HTT §4.4.2), and `cospanConeProductIso`, used by `arrowCoherentSquare` for the
 squares of `Fun(Δ¹, C)`. `horn22LeftConeIsoSquare_hom_eq` shows that they differ by the swap of
 the two coordinates. The module also names the vertices `(i, j)` of `Δ¹ ⊗ Δ¹`
-(`squareShapeVertex`).
+(`squareShapeVertex`); `Chapter4/StrictKanPullbacks` uses them under the name `squareTensorVertex`.
 
 It imports only `Chapter4/PushoutPasting` and `Chapter6/ArrowPullbacks`, so modules that need the
 comparison need not import `Chapter6/SquareShapeComparison`, which re-exports it.
@@ -117,7 +117,8 @@ theorem horn22LeftConeIsoSquare_hom_eq :
         (hj : leg.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm j) = ⟨stdSimplex.obj₀Equiv.symm k, hy⟩)
         (a b : Fin 2)
         (hab : (SSet.const (stdSimplex.obj₀Equiv.symm j) : (Δ[0] : SSet.{u}) ⟶ Δ[1]) ≫ leg ≫
-          productSquareCospan ≫ (β_ (Δ[1] : SSet.{u}) Δ[1]).hom = SSet.const (squareShapeVertex a b))
+          productSquareCospan ≫ (β_ (Δ[1] : SSet.{u}) Δ[1]).hom =
+            SSet.const (squareShapeVertex a b))
         (hval : ((horn22IsoNerveCospan.hom ≫
           nerveMap (Join.inclRight (Discrete PUnit.{u + 1}) CospanPoset.{u}) ≫
           joinCospanNerveIsoSquare.hom).app (op ⦋0⦌) ⟨stdSimplex.obj₀Equiv.symm k, hy⟩).obj 0 =
