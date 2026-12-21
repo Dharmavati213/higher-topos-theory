@@ -1653,7 +1653,7 @@ A.3.2.24,Theorem,A.3.2,883,865,planned,,
 A.3.2.25,Remark,A.3.2,883,865,planned,,
 A.3.2.26,Lemma,A.3.2,883,865,planned,,
 A.3.2.27,Proposition,A.3.2,887,869,proved,HigherToposTheory.EnrichedModel.originalHomCone_isHomotopyLimit | HigherToposTheory.EnrichedModel.exists_enrichedModelCategory_with_homotopyLimitHoms,The actual enriched Hom cone is a homotopy limit: apply the original moving walking-arrow lifting tests to the injective replacement and the strict Hom-limit comparison to its limit. The model-construction wrapper uses the all-cofibrancy hypothesis of the original Cat_S model in A.3.2.4.
-A.3.2.28,Corollary,A.3.2,887,869,planned,,
+A.3.2.28,Corollary,A.3.2,887,869,proved,HigherToposTheory.EnrichedModel.isHomotopyLimit_iff_originalHomCones | HigherToposTheory.EnrichedModel.exists_enrichedModelCategory_with_homotopyLimitRecognition,Recognition of the original enriched cone through its actual Hom cones using essential surjectivity of the original composite comparison.
 A.3.3.1,Definition,A.3.3,888,870,planned,,
 A.3.3.2,Proposition,A.3.3,888,870,proved,HigherToposTheory.EnrichedFunctorCategory.exists_enrichedDiagramModelStructures,The original enriched diagrams carry both combinatorial structures with the specified classes. The tensor pushout-product condition and cofibrancy of enriching objects supply the projective argument.
 A.3.3.3,Lemma,A.3.3,888,870,proved,HigherToposTheory.EnrichedFunctorCategory.exists_enrichedDiagramWeakSaturationGenerators,One regular rank bounds the generator endpoints and the index objects and makes all index-hom cotensors accessible at that rank. Bounded original enriched transformations generate the pointwise class.
