@@ -1325,6 +1325,7 @@ public import HigherToposTheory.Chapter6.PullbackPreservationPasting
 public import HigherToposTheory.Chapter6.YonedaColimitClosure
 public import HigherToposTheory.Chapter6.PresheafUniversalColimits
 public import HigherToposTheory.Chapter6.GiraudLeftExactness
+public import HigherToposTheory.Chapter6.GiraudTopos
 public import HigherToposTheory.Chapter6.PresheafGiraudPointwise
 public import HigherToposTheory.Chapter6.EffectiveEpimorphisms
 public import HigherToposTheory.Chapter6.EffectiveEpimorphismBaseChange
