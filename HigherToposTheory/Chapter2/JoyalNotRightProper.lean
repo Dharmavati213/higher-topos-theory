@@ -32,8 +32,11 @@ the categorical equivalences as weak equivalences and the categorical fibrations
   to `1`, so the induced functor is not full.
 
 `joyalModelCategory_rightProperness_counterexample` records the square in model-category
-terms, and `joyalModelCategory_not_isRightProper` concludes. The proofs use only the classes
-recorded in `joyalModelCategory_classes`, not the particular choice of `joyalModelCategory`.
+terms, and `joyalModelCategory_not_isRightProper` concludes. The conclusion does not depend on
+the choice made in `joyalModelCategory`: by
+`not_isRightProper_of_weakEquivalences_eq_of_fibrations_eq`, every model structure on
+simplicial sets with the categorical equivalences as weak equivalences and the categorical
+fibrations as fibrations fails to be right proper.
 -/
 
 public section
@@ -158,9 +161,7 @@ theorem eq_of_hom_homotopyCategory_boundary_one {a b : (∂Δ[1] : SSet.{u}).Hom
 
 /-- The vertex `i` of `∂Δ[1]`. -/
 private abbrev boundaryOneVertex (i : Fin 2) : (∂Δ[1] : SSet.{u}) _⦋0⦌ :=
-  ⟨stdSimplex.obj₀Equiv.symm i, by
-    rw [mem_boundary_iff_notMem_range]
-    exact ⟨i + 1, by rintro ⟨j, hj⟩; fin_cases j; revert hj; fin_cases i <;> decide⟩⟩
+  ⟨stdSimplex.obj₀Equiv.symm i, by simp [boundary_obj_eq_univ]⟩
 
 namespace SimplicialMap
 
@@ -207,13 +208,32 @@ theorem joyalModelCategory_rightProperness_counterexample : letI := joyalModelCa
   · rw [weakEquivalence_iff, joyalModelCategory_weakEquivalences_iff]
     exact SimplicialMap.not_isCategoricalEquivalence_boundary_one
 
+/-- A model structure on simplicial sets whose weak equivalences are the categorical
+equivalences and whose fibrations are the categorical fibrations is not right proper. The square
+of `isPullback_boundary_one_horn_two_one` only uses these two classes. -/
+theorem not_isRightProper_of_weakEquivalences_eq_of_fibrations_eq [ModelCategory SSet.{u}]
+    (hW : weakEquivalences SSet.{u} = categoricalEquivalences.{u})
+    (hF : fibrations SSet.{u} = categoricalFibrations.{u}) :
+    ¬ IsRightProper SSet.{u} := by
+  intro h
+  have hp : Fibration (stdSimplex.{u}.δ (1 : Fin 3)) := by
+    rw [fibration_iff, hF]
+    exact categoricalFibrations_stdSimplex_δ_one
+  have hq : WeakEquivalence (Λ[2, 1] : (Δ[2] : SSet.{u}).Subcomplex).ι := by
+    rw [weakEquivalence_iff, hW]
+    exact SimplicialMap.isCategoricalEquivalence_horn_two_one.categoricalEquivalences
+  have hq' := (isRightProper_iff _).1 h isPullback_boundary_one_horn_two_one hp hq
+  rw [weakEquivalence_iff, hW] at hq'
+  exact SimplicialMap.not_isCategoricalEquivalence_boundary_one
+    ((SimplicialMap.isCategoricalEquivalence_iff_categoricalEquivalences _).2 hq')
+
 /-- **HTT Remark 2.2.5.3.** The Joyal model structure on simplicial sets is not right proper:
 weak equivalences are not stable under base change along fibrations
 (`joyalModelCategory_rightProperness_counterexample`). -/
 theorem joyalModelCategory_not_isRightProper : letI := joyalModelCategory.{u}
-    ¬ IsRightProper SSet.{u} := by
+    ¬ IsRightProper SSet.{u} :=
   let := joyalModelCategory.{u}
-  obtain ⟨sq, hp, hq, hq'⟩ := joyalModelCategory_rightProperness_counterexample.{u}
-  exact fun h ↦ hq' ((isRightProper_iff _).1 h sq hp hq)
+  not_isRightProper_of_weakEquivalences_eq_of_fibrations_eq
+    joyalModelCategory_classes.{u}.2.1 joyalModelCategory_classes.{u}.2.2
 
 end HigherToposTheory

@@ -20,7 +20,8 @@ example : List Lean.Name :=
     ``eq_of_hom_homotopyCategory_boundary_one,
     ``SimplicialMap.not_isCategoricalEquivalence_boundary_one,
     ``joyalModelCategory_rightProperness_counterexample,
-    ``joyalModelCategory_not_isRightProper]
+    ``joyalModelCategory_not_isRightProper,
+    ``not_isRightProper_of_weakEquivalences_eq_of_fibrations_eq]
 
 -- A client that installs the Joyal structure as a local instance in another universe reads the
 -- conclusion against its own instance.
