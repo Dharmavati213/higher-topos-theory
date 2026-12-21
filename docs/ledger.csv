@@ -745,7 +745,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 5.3.4.13,Proposition,5.3.4,417,399,planned,,
 5.3.4.14,Corollary,5.3.4,419,401,planned,,
 5.3.4.15,Corollary,5.3.4,419,401,planned,,
-5.3.4.16,Remark,5.3.4,419,401,planned,,
+5.3.4.16,Remark,5.3.4,419,401,proved,HigherToposTheory.IsKappaCompactObject.of_retract | HigherToposTheory.IsKappaCompactObject.of_retractTriangle,Apply the printed covariant Yoneda family and Lemma 5.1.6.3 to the retract of tests on each original small κ-filtered colimit cone.
 5.3.4.17,Proposition,5.3.4,420,402,planned,,
 5.3.4.18,Proposition,5.3.4,420,402,planned,,
 5.3.5.1,Definition,5.3.5,421,403,planned,,
