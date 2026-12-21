@@ -19,6 +19,17 @@ example : List Lean.Name := [
   ``EnrichedFunctorCategory.exists_enrichedDiagramWeakSaturationGenerators,
   ``EnrichedFunctorCategory.exists_enrichedDiagramModelStructures]
 
+-- FiniteProductExtension
+example : List Lean.Name := [
+  ``FiniteProductEnvelope.fullyFaithfulTheta,
+  ``FiniteProductEnvelope.adjunction,
+  ``FiniteProductEnvelope.fullyFaithfulExtend,
+  ``FiniteProductEnvelope.counit_app_app,
+  ``FiniteProductEnvelope.homEquiv_app_projection,
+  ``FiniteProductEnvelope.homEquiv_symm_app,
+  ``FiniteProductEnvelope.degreewiseEquiv_map,
+  ``FiniteProductEnvelope.degreewiseEquiv_simplicialMap]
+
 -- AccessibleSubcategoryLocalGeneration
 example : List Lean.Name := [
   ``IsKappaAccessibleSubcategory.eventually_containsSmallFilteredSubcolimits,
