@@ -1,6 +1,6 @@
 module
 
-import HigherToposTheory.Chapter7.SieveDescentSections
+import HigherToposTheory.Chapter7.SieveDescentLimits
 import all HigherToposTheory.Chapter7.RelativeSingularSectionsSheaf
 import HigherToposTheory.Chapter1.GeometricKanLifting
 import HigherToposTheory.Chapter1.InfinityCategoryOfSpaces
@@ -68,20 +68,29 @@ private def projection : Over X :=
 
 private abbrev singularSections := relativeSingularBasisPresheaf B projection
 
+private theorem singularSections_kan (V : Bᵒᵖ) : (singularSections.obj V).KanComplex :=
+  relativeSingularSet_kanComplex projection V.unop.1
+
+private theorem singularSections_sheaf :
+    IsSimplicialPresheafSheaf basisOpensCover singularSections := by
+  apply isSimplicialPresheafSheaf_relativeSingular (B := B) ?_ (fun _ ↦ Set.mem_univ _) ?_
+  · convert isTopologicalBasis_opens (α := X) using 1
+    ext W
+    exact ⟨fun ⟨V, hV⟩ ↦ hV ▸ V.1.isOpen, fun hW ↦ ⟨⟨⟨W, hW⟩, trivial⟩, rfl⟩⟩
+  · intro V
+    let : Finite V.1 := Finite.of_injective _ Subtype.val_injective
+    infer_instance
+
 example : simplicialGeometricWeakEquivalences
     (sectionSpaceRestriction (nerveOfSetMap (T := Set.Iic whole) coverSieve_le)
-      (relativeNerveProjection singularSections) (nerveOfSet (Set.Iic whole)).hom) := by
-  have h : IsSimplicialPresheafSheaf basisOpensCover singularSections := by
-    apply isSimplicialPresheafSheaf_relativeSingular (B := B) ?_ (fun _ ↦ Set.mem_univ _) ?_
-    · convert isTopologicalBasis_opens (α := X) using 1
-      ext W
-      exact ⟨fun ⟨V, hV⟩ ↦ hV ▸ V.1.isOpen, fun hW ↦ ⟨⟨⟨W, hW⟩, trivial⟩, rfl⟩⟩
-    · intro V
-      let : Finite V.1 := Finite.of_injective _ Subtype.val_injective
-      infer_instance
-  exact (isSimplicialPresheafSheaf_iff_sectionSpaceRestriction _ _
-    fun V ↦ relativeSingularSet_kanComplex projection V.unop.1).1 h whole coverSieve
-      coverSieve_lower coverSieve_le coverSieve_covers
+      (relativeNerveProjection singularSections) (nerveOfSet (Set.Iic whole)).hom) :=
+  (isSimplicialPresheafSheaf_iff_sectionSpaceRestriction _ _ singularSections_kan).1
+    singularSections_sheaf whole coverSieve coverSieve_lower coverSieve_le coverSieve_covers
+
+-- The singular sections over the whole space are the limit over the sieve.
+example : IsLimitDiagram (sieveCone singularSections singularSections_kan coverSieve_le) :=
+  (isSimplicialPresheafSheaf_iff_isLimitDiagram _ _ singularSections_kan).1
+    singularSections_sheaf whole coverSieve coverSieve_lower coverSieve_le coverSieve_covers
 
 end Holds
 
@@ -234,10 +243,18 @@ private theorem restriction_not_weakEquivalence : ¬ simplicialGeometricWeakEqui
   have h := (hv ⟨left, (by decide : left ≠ top)⟩).trans (hv ⟨right, (by decide : right ≠ top)⟩).symm
   exact absurd h (by decide)
 
--- The constant presheaf is not local at the pair.
-example : ¬ IsLocalAtCoveringSieve constantTwo pair_lower pair_le := fun h ↦
+private theorem constantTwo_kan (V : Pᵒᵖ) : (constantTwo.obj V).KanComplex :=
+  kanComplex_const Bool
+
+/-- The constant presheaf is not local at the pair. -/
+private theorem constantTwo_not_local :
+    ¬ IsLocalAtCoveringSieve constantTwo pair_lower pair_le := fun h ↦
   restriction_not_weakEquivalence
-    ((isLocalAtCoveringSieve_iff_sectionSpaceRestriction _ (fun _ ↦ kanComplex_const Bool) _ _).1 h)
+    ((isLocalAtCoveringSieve_iff_sectionSpaceRestriction _ constantTwo_kan _ _).1 h)
+
+-- Two points are not the limit in spaces of two copies of themselves over the discrete pair.
+example : ¬ IsLimitDiagram (sieveCone constantTwo constantTwo_kan pair_le) := fun h ↦
+  constantTwo_not_local ((isLocalAtCoveringSieve_iff_isLimitDiagram _ constantTwo_kan _ _).2 h)
 
 end Fails
 
