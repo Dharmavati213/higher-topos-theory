@@ -1602,7 +1602,7 @@ A.2.9.16,Remark,A.2.9,856,838,planned,,
 A.2.9.17,Lemma,A.2.9,856,838,planned,,
 A.2.9.18,Lemma,A.2.9,857,839,planned,,
 A.2.9.19,Proposition,A.2.9,859,841,planned,,
-A.2.9.20,Lemma,A.2.9,859,841,planned,,
+A.2.9.20,Lemma,A.2.9,859,841,planned,HigherToposTheory.ReedyCategory.cofibration_rightSieveComparison | HigherToposTheory.ReedyCategory.trivialCofibration_rightSieveComparison,"Both corrected clauses use only the added hypothesis that distinguished right endomorphisms are identities. The unrestricted comparison fails in the original one-object additive-natural-numbers Reedy category with empty latching index. See Hub source erratum #2852 and work unit #3202."
 A.2.9.21,Example,A.2.9,862,844,planned,,
 A.2.9.22,Example,A.2.9,863,845,planned,,
 A.2.9.23,Remark,A.2.9,863,845,planned,,
