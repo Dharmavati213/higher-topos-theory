@@ -3,7 +3,7 @@ module
 public import HigherToposTheory.Chapter2.CartesianFibrations
 public import LeanFormalizations.Quasicategories.CylinderMappingFiber
 import HigherToposTheory.Chapter3.MarkedCartesianFibrations
-import HigherToposTheory.Chapter3.MarkedInducedPrism
+import all HigherToposTheory.Chapter3.MarkedInducedPrism
 import LeanFormalizations.Quasicategories.MappingSpaceCylinderOpposite
 
 /-!

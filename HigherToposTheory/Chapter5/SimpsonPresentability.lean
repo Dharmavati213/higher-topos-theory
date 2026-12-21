@@ -1,5 +1,6 @@
 module
 
+import HigherToposTheory.Chapter5.IndAmbientArrowsPlacement
 public import HigherToposTheory.Chapter5.AccessiblePresheafLocalization
 import all HigherToposTheory.Chapter5.PresheafAmbient
 import all HigherToposTheory.Chapter5.LocalizationUnitCriterion

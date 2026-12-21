@@ -2,6 +2,7 @@ module
 
 public import HigherToposTheory.Chapter2.InitialSectionEvaluation
 public import HigherToposTheory.Chapter3.CartesianCategoricalFibrationsArbitraryBase
+import all HigherToposTheory.Chapter3.CartesianCategoricalFibrationsArbitraryBase
 import HigherToposTheory.Chapter3.CartesianCocartesianKanBase
 public import HigherToposTheory.Chapter4.GeneralLeftKanExtension
 public import HigherToposTheory.Chapter4.QuillenTheoremA
@@ -66,6 +67,76 @@ open scoped Simplicial CategoryTheory.Prod
 universe u v
 
 namespace HigherToposTheory
+
+namespace MarkedSSet
+
+variable {S : SSet.{u}}
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem hasLift_of_strongLeftInverse
+    {X Y U V : SSet.{u}} {p : X ⟶ S} {q : Y ⟶ S} (hp : IsCartesianFibration p)
+    (hq : IsCartesianFibration q)
+    {f : MarkedSSetOver.mk (natural p hp) p ⟶ MarkedSSetOver.mk (natural q hq) q}
+    {r : MarkedSSetOver.mk (natural q hq) q ⟶ MarkedSSetOver.mk (natural p hp) p}
+    (hLeft : StronglyHomotopic (f ≫ r) (𝟙 _))
+    {i : U ⟶ V} [Mono i] {a : U ⟶ X} {b : V ⟶ S} (sq : CommSq a i p b)
+    {l : V ⟶ Y} (hl : i ≫ l = a ≫ f.left.hom) (hlq : l ≫ q = b) : sq.HasLift := by
+  let E := MarkedSSetOver.mk (natural p hp) p
+  let G := MarkedSSetOver.mk (natural q hq) q
+  let Uo : Over S := Over.mk (i ≫ b)
+  let Vo : Over S := Over.mk b
+  let I : Uo ⟶ Vo := Over.homMk i rfl
+  let M := (flatOver S).map I
+  let a' : (flatOver S).obj Uo ⟶ E :=
+    Over.homMk ((flatAdjunction.homEquiv U E.left).symm a)
+      (hom_ext (show a ≫ p = i ≫ b from sq.w))
+  let b' : (flatOver S).obj Vo ⟶ G :=
+    Over.homMk ((flatAdjunction.homEquiv V G.left).symm l) (hom_ext hlq)
+  have hComp : M ≫ b' = a' ≫ f := by
+    apply Over.OverMorphism.ext
+    apply hom_ext
+    exact hl
+  have hHomotopy : StronglyHomotopic (M ≫ (b' ≫ r)) a' := by
+    obtain ⟨k, h₀, h₁⟩ := (stronglyHomotopic_iff_coherentIso _ _).1 hLeft
+    apply (stronglyHomotopic_iff_coherentIso _ _).2
+    refine ⟨k ≫ flatMapOverPrecomp a' E, ?_, ?_⟩
+    · rw [← Category.assoc, h₀, vertex_precomp, ← Category.assoc, ← hComp, Category.assoc]
+    · rw [← Category.assoc, h₁, vertex_precomp, Category.comp_id]
+  have hM : cofibrations M.left := (cofibrations_iff _).2 (inferInstanceAs (Mono i))
+  obtain ⟨d, hd⟩ := exists_extend_of_stronglyHomotopic M hM
+    (rlp_markedAnodyne_naturalHom hp) a' (b' ≫ r) hHomotopy
+  exact CommSq.HasLift.mk'
+    ⟨d.left.hom, congrArg (fun k ↦ k.left.hom) hd, congrArg Hom.hom (Over.w d)⟩
+
+end MarkedSSet
+
+open Set in
+private theorem HasSharpCardinalBound.hasCardinalLT_setCardinalLT {κ τ : Cardinal.{u}}
+    [Fact τ.IsRegular] (h : HasSharpCardinalBound κ τ) (hlt : κ < τ)
+    {X : Type u} (hX : HasCardinalLT X τ) :
+    HasCardinalLT (CardinalDirectedPoset.SetCardinalLT κ X) τ := by
+  classical
+  have hIndex : HasCardinalLT (Iio κ) τ :=
+    by
+      change Cardinal.lift.{u} (Cardinal.mk (Iio κ)) < Cardinal.lift.{u+1} τ
+      rw [Cardinal.lift_id'.{u, u+1}]
+      exact (Cardinal.mk_Iio_le_lift κ).trans_lt (Cardinal.lift_lt.mpr hlt)
+  have hMaps (b : Iio κ) : HasCardinalLT (b.1.out → X) τ := by
+    rw [hasCardinalLT_iff_cardinal_mk_lt, Cardinal.mk_arrow, Cardinal.mk_out]
+    simpa only [Cardinal.lift_id] using
+      h (Cardinal.mk X) ((hasCardinalLT_iff_cardinal_mk_lt _ _).mp hX) b.1 b.2
+  let toSubset : (Σ b : Iio κ, b.1.out → X) →
+      CardinalDirectedPoset.SetCardinalLT κ X := fun ⟨b, f⟩ ↦
+    ⟨range f, ((hasCardinalLT_iff_cardinal_mk_lt _ _).mpr (Cardinal.mk_out _ ▸ b.2)).of_surjective
+      (rangeFactorization f) rangeFactorization_surjective⟩
+  have hs : Function.Surjective toSubset := by
+    intro A
+    let f := Cardinal.outMkEquiv (α := (A : Set X))
+    refine ⟨⟨⟨Cardinal.mk (A : Set X), (hasCardinalLT_iff_cardinal_mk_lt _ _).mp A.2⟩,
+      fun x ↦ (f x).1⟩, ?_⟩
+    apply Subtype.ext
+    exact (f.surjective.range_comp Subtype.val).trans Subtype.range_coe
+  exact (hasCardinalLT_sigma _ _ hIndex hMaps).of_surjective toSubset hs
 
 open MarkedSSet in
 set_option backward.isDefEq.respectTransparency false in
