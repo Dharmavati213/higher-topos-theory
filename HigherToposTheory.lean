@@ -202,6 +202,7 @@ public import HigherToposTheory.Chapter1.CellTreeSaturation
 public import HigherToposTheory.Chapter1.CellTreeBaseChange
 public import HigherToposTheory.Chapter1.LabeledResolutionLatchingLifts
 public import HigherToposTheory.Chapter1.LinearCellTrees
+public import HigherToposTheory.Chapter1.ReedyStrictClosure
 public import HigherToposTheory.Chapter1.ModelCategoryAxioms
 public import HigherToposTheory.Chapter1.LabeledResolutionBasedSection
 public import HigherToposTheory.Chapter1.LabeledResolutionPositiveSupport
