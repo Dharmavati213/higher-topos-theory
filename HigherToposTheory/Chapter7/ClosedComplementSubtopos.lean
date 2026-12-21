@@ -23,6 +23,7 @@ import HigherToposTheory.Chapter2.RightFibrationPointwiseEquivalences
 import HigherToposTheory.Chapter2.SimplicialFactorizations
 import HigherToposTheory.Chapter2.SliceSectionRestriction
 import HigherToposTheory.Chapter2.StrongFinality
+import HigherToposTheory.Chapter2.TruncatedKanSimplexExtensions
 import HigherToposTheory.Chapter4.CategoricalEquivalenceConverse
 import HigherToposTheory.Chapter4.ColimitSectionCriterion
 import HigherToposTheory.Chapter4.FullSubcategoryFactorization
@@ -51,16 +52,20 @@ printed pp. 760–762):
 
 - **Definition 7.3.2.6**: For a quasicategory `C` and an object `U : C _⦋0⦌`, `closedSubtopos C U`
   (`C/U`) is the full subcategory spanned by objects trivial on `U` (in the sense of HTT
-  Lemma 7.3.2.4, `ClosedComplementLocality.awayLocality_tfae`), and `IsClosedImmersion` defines a
-  closed immersion of ∞-topoi.
+  Lemma 7.3.2.4, `ClosedComplementLocality.awayLocality_tfae`). The partially ordered set
+  `SubterminalClass C` (`Sub(1_C)`) of homotopy equivalence classes of `(-1)`-truncated objects
+  carries the descended map `closedSubtoposOfSubterminal C : SubterminalClass C → C.Subcomplex`
+  (`X/U` for `U ∈ Sub(1_X)`), and `IsClosedImmersion` defines a closed immersion of ∞-topoi.
 - **Lemma 7.3.2.5**: Any morphism `g : U → V` induces `closedSubtopos C V ≤ closedSubtopos C U`;
   if `g` is an effective epimorphism in a quasicategory with pullbacks and universal simplicial
-  colimits (in particular, any ∞-topos), then `closedSubtopos C U = closedSubtopos C V`.
-- **Lemma 7.3.2.11**: For an ∞-topos `X` (more generally, any quasicategory `X` with universal
-  empty colimits), a quasicategory `Y`, and `U : Y _⦋0⦌`, postcomposition with the inclusion
-  `closedSubtopos Y U ↪ Y` identifies `Fun_*(X, Y/U)` (`geometricMorphisms X (closedSubtopos Y U)`)
-  isomorphically with the full subcategory of `Fun_*(X, Y)` spanned by those geometric morphisms
-  `π_* : X ⟶ Y` whose left adjoint `π^*` sends `U` to an initial object of `X`.
+  colimits (in particular, any ∞-topos), then `closedSubtopos C U = closedSubtopos C V` (so in
+  particular `C/X = C/[τ_{-1} X]` depends only on the support of `X`).
+- **Lemma 7.3.2.11**: For quasicategories `X` and `Y` where `X` has universal empty colimits,
+  `Y` admits finite limits, and `U : Y _⦋0⦌` has a geometric inclusion `Y/U ↪ Y` (as holds for
+  every ∞-topos by HTT Proposition 7.3.2.3), postcomposition with `closedSubtopos Y U ↪ Y`
+  identifies `Fun_*(X, Y/U)` (`geometricMorphisms X (closedSubtopos Y U)`) isomorphically with
+  the full subcategory of `Fun_*(X, Y)` spanned by those geometric morphisms `π_* : X ⟶ Y` whose
+  left adjoint `π^*` sends `U` to an initial object of `X`.
 -/
 
 public section
@@ -266,9 +271,13 @@ theorem closedSubtopos_inclusion_isFullyFaithful {C : SSet.{u}} [C.Quasicategory
     (fun f ↦ IsGeometricMorphism (functorOfVertex (HomotopyCategory.objEquiv f)))
 
 /-- **HTT Definition 7.3.2.6 (closed immersion)**: a geometric morphism `π_* : Y ⟶ X` is a closed
-immersion if there exists a `(-1)`-truncated object `U : X _⦋0⦌` such that `π_*` induces a
-categorical equivalence from `Y` to `closedSubtopos X U` (`X/U`). -/
-@[expose] def IsClosedImmersion {Y X : SSet.{u}} [X.Quasicategory]
+immersion if there exists a `(-1)`-truncated object `U : X _⦋0⦌` (representing a class in
+`Sub(1_X)`, see `isClosedImmersion_iff_exists_subterminalClass`) such that `π_*` induces a
+categorical equivalence from `Y` to `closedSubtopos X U` (`X/U`). Note that strict factorization
+`e ≫ (closedSubtopos X U).ι = π_lower` loses no generality relative to homotopic factorization,
+because `closedSubtopos X U` is an isomorphism-closed full subcomplex
+(`isClosedUnderIsomorphisms_isTrivialOn`). -/
+@[expose] def IsClosedImmersion {Y X : SSet.{u}}
     (π_lower : Y ⟶ X) : Prop :=
   IsGeometricMorphism π_lower ∧
     ∃ (U : X _⦋0⦌), IsTruncatedObject (-1) U ∧
@@ -277,7 +286,7 @@ categorical equivalence from `Y` to `closedSubtopos X U` (`X/U`). -/
 
 /-- The canonical inclusion `closedSubtopos X U ↪ X` is a closed immersion whenever `U` is
 `(-1)`-truncated and the inclusion is a geometric morphism. -/
-theorem isClosedImmersion_closedSubtopos_ι {X : SSet.{u}} [X.Quasicategory]
+theorem isClosedImmersion_closedSubtopos_ι {X : SSet.{u}}
     {U : X _⦋0⦌} (hU : IsTruncatedObject (-1) U)
     (hGeom : IsGeometricMorphism (closedSubtopos X U).ι) :
     IsClosedImmersion (closedSubtopos X U).ι :=
@@ -864,14 +873,15 @@ private def boundaryOneDesc {Z : SSet.{u}} (v₀ v₁ : (Δ[0] : SSet.{u}) ⟶ Z
       boundary.faceSingletonComplIso_inv_ι]
     exact h.isPushout.inr_desc _ _ _
 
-private theorem homMk_eq_of_isFinal {D : SSet.{u}} [D.Quasicategory] {a b : D _⦋0⦌}
-    (hb : IsFinal D b) (e₁ e₂ : D.Edge a b) :
+private theorem homMk_eq_of_isWeaklyContractible_rightMappingSpace
+    {D : SSet.{u}} [D.Quasicategory] {a b : D _⦋0⦌}
+    (hwk : IsWeaklyContractible (LeanFormalizations.Quasicategories.rightMappingSpace a b))
+    (e₁ e₂ : D.Edge a b) :
     HomotopyCategory.homMk e₁ = HomotopyCategory.homMk e₂ := by
   let R := LeanFormalizations.Quasicategories.rightMappingSpace a b
   have htriv : trivialKanFibrations (terminal.from R) := by
     let : R.KanComplex := LeanFormalizations.Quasicategories.rightMappingSpace_kanComplex a b
-    exact trivialKanFibrations_terminal_of_kan_isWeaklyContractible
-      ((isFinal_iff_forall_isWeaklyContractible_rightMappingSpace b).1 hb a)
+    exact trivialKanFibrations_terminal_of_kan_isWeaklyContractible hwk
   have hrlp : (monomorphisms SSet.{u}).rlp (terminal.from R) :=
     (trivialKanFibrations_iff_rlp_monomorphisms _).1 htriv
   let v₁ : R _⦋0⦌ := rightMappingSpace_vertex_of_edge e₁
@@ -973,12 +983,183 @@ private theorem nonempty_iso_of_isFinal {D : SSet.{u}} [D.Quasicategory] {x y : 
   refine ⟨⟨HomotopyCategory.homMk f, HomotopyCategory.homMk g, ?_, ?_⟩⟩
   · have hfg := SSet.HomotopyCategory.homMk_comp_homMk
       (SSet.Edge.CompStruct.ofTruncated (SSet.Truncated.Edge.compStruct f.toTruncated g.toTruncated))
-    exact hfg.trans ((homMk_eq_of_isFinal hx (SSet.Edge.ofTruncated _) (SSet.Edge.id x)).trans
+    exact hfg.trans ((homMk_eq_of_isWeaklyContractible_rightMappingSpace
+      ((isFinal_iff_forall_isWeaklyContractible_rightMappingSpace x).1 hx x)
+      (SSet.Edge.ofTruncated _) (SSet.Edge.id x)).trans
       (SSet.HomotopyCategory.homMk_id x))
   · have hgf := SSet.HomotopyCategory.homMk_comp_homMk
       (SSet.Edge.CompStruct.ofTruncated (SSet.Truncated.Edge.compStruct g.toTruncated f.toTruncated))
-    exact hgf.trans ((homMk_eq_of_isFinal hy (SSet.Edge.ofTruncated _) (SSet.Edge.id y)).trans
+    exact hgf.trans ((homMk_eq_of_isWeaklyContractible_rightMappingSpace
+      ((isFinal_iff_forall_isWeaklyContractible_rightMappingSpace y).1 hy y)
+      (SSet.Edge.ofTruncated _) (SSet.Edge.id y)).trans
       (SSet.HomotopyCategory.homMk_id y))
+
+/-! ### Section 2b: The poset `Sub(1_C)` of `(-1)`-truncated objects and support invariance -/
+
+private theorem isWeaklyContractible_of_isHomotopyTruncated_neg_one_of_nonempty
+    {K : SSet.{u}} [K.KanComplex] (hK : IsHomotopyTruncated (-1) K)
+    (hne : Nonempty (K _⦋0⦌)) : IsWeaklyContractible K := by
+  have h2 : IsHomotopyTruncated (-2) K := by
+    rw [isHomotopyTruncated_iff_exists_simplex_extension] at hK ⊢
+    intro m _ f
+    cases m with
+    | zero =>
+      obtain ⟨v⟩ := hne
+      refine ⟨SSet.const v, ?_⟩
+      apply SSet.hom_ext; intro n; apply ConcreteCategory.hom_ext; rintro ⟨sv, hs⟩
+      exfalso
+      obtain ⟨i, hi⟩ := (SSet.mem_boundary_iff_notMem_range sv).1 hs
+      exact hi ⟨0, (Fin.eq_zero _).trans (Fin.eq_zero i).symm⟩
+    | succ m =>
+      exact hK (m + 1) (by omega) f
+  simpa only [IsHomotopyTruncated, le_refl, ↓reduceIte] using h2
+
+private theorem homMk_eq_of_isTruncatedObject_neg_one {C : SSet.{u}} [C.Quasicategory]
+    {a b : C _⦋0⦌} (hb : IsTruncatedObject (-1) b) (e₁ e₂ : C.Edge a b) :
+    HomotopyCategory.homMk e₁ = HomotopyCategory.homMk e₂ := by
+  have htr : IsHomotopyTruncated (-1) (LeanFormalizations.Quasicategories.rightMappingSpace a b) :=
+    (isHomotopyTruncated_iff_of_geometricWeakEquivalence
+      (simplicialGeometricWeakEquivalences.of_isIso (rightMappingSpaceIso a b).hom) (-1)).1 (hb a)
+  let : (LeanFormalizations.Quasicategories.rightMappingSpace a b).KanComplex :=
+    LeanFormalizations.Quasicategories.rightMappingSpace_kanComplex a b
+  have hwk : IsWeaklyContractible (LeanFormalizations.Quasicategories.rightMappingSpace a b) :=
+    isWeaklyContractible_of_isHomotopyTruncated_neg_one_of_nonempty htr
+      ⟨rightMappingSpace_vertex_of_edge e₁⟩
+  exact homMk_eq_of_isWeaklyContractible_rightMappingSpace hwk e₁ e₂
+
+/-- Two `(-1)`-truncated objects admitting morphisms in both directions are isomorphic in the
+homotopy category. -/
+theorem nonempty_iso_of_isTruncatedObject_neg_one {C : SSet.{u}} [C.Quasicategory]
+    {U V : C _⦋0⦌} (hU : IsTruncatedObject (-1) U) (hV : IsTruncatedObject (-1) V)
+    (hUV : Nonempty (C.Edge U V)) (hVU : Nonempty (C.Edge V U)) :
+    Nonempty (HomotopyCategory.mk U ≅ HomotopyCategory.mk V) := by
+  obtain ⟨f⟩ := hUV
+  obtain ⟨g⟩ := hVU
+  refine ⟨⟨HomotopyCategory.homMk f, HomotopyCategory.homMk g, ?_, ?_⟩⟩
+  · have hfg := SSet.HomotopyCategory.homMk_comp_homMk
+      (SSet.Edge.CompStruct.ofTruncated (SSet.Truncated.Edge.compStruct f.toTruncated g.toTruncated))
+    exact hfg.trans ((homMk_eq_of_isTruncatedObject_neg_one hU (SSet.Edge.ofTruncated _)
+      (SSet.Edge.id U)).trans (SSet.HomotopyCategory.homMk_id U))
+  · have hgf := SSet.HomotopyCategory.homMk_comp_homMk
+      (SSet.Edge.CompStruct.ofTruncated (SSet.Truncated.Edge.compStruct g.toTruncated f.toTruncated))
+    exact hgf.trans ((homMk_eq_of_isTruncatedObject_neg_one hV (SSet.Edge.ofTruncated _)
+      (SSet.Edge.id V)).trans (SSet.HomotopyCategory.homMk_id V))
+
+/-- The subtype of `(-1)`-truncated objects of `C`. -/
+abbrev SubterminalObject (C : SSet.{u}) : Type u :=
+  { U : C _⦋0⦌ // IsTruncatedObject (-1) U }
+
+/-- Equivalence in `C.HomotopyCategory` on `(-1)`-truncated objects of `C`. -/
+@[expose] def subterminalSetoid (C : SSet.{u}) : Setoid (SubterminalObject C) where
+  r u v := Nonempty (HomotopyCategory.mk u.val ≅ HomotopyCategory.mk v.val)
+  iseqv :=
+    { refl := fun _ ↦ ⟨Iso.refl _⟩
+      symm := fun ⟨e⟩ ↦ ⟨e.symm⟩
+      trans := fun ⟨e₁⟩ ⟨e₂⟩ ↦ ⟨e₁ ≪≫ e₂⟩ }
+
+/-- **HTT §7.3.2 (`Sub(1_C)`)**: the partially ordered set of equivalence classes of
+`(-1)`-truncated objects of `C` (introduced between Lemma 7.3.2.5 and Definition 7.3.2.6). -/
+@[expose] def SubterminalClass (C : SSet.{u}) : Type u :=
+  Quotient (subterminalSetoid C)
+
+/-- The equivalence class in `SubterminalClass C` (`Sub(1_C)`) of a `(-1)`-truncated object. -/
+@[expose] def subterminalClassMk {C : SSet.{u}} (u : SubterminalObject C) : SubterminalClass C :=
+  Quotient.mk (subterminalSetoid C) u
+
+/-- Two `(-1)`-truncated objects represent the same element of `Sub(1_C)` if and only if they are
+isomorphic in `hC`. -/
+theorem subterminalClassMk_eq_iff {C : SSet.{u}} (u v : SubterminalObject C) :
+    subterminalClassMk u = subterminalClassMk v ↔
+      Nonempty (HomotopyCategory.mk u.val ≅ HomotopyCategory.mk v.val) :=
+  Quotient.eq (r := subterminalSetoid C)
+
+private theorem nonempty_edge_of_iso {C : SSet.{u}} [C.Quasicategory] {U V : C _⦋0⦌}
+    (e : HomotopyCategory.mk U ≅ HomotopyCategory.mk V) : Nonempty (C.Edge U V) := by
+  obtain ⟨f₀, _⟩ := exists_edge_of_homotopyCategory_hom e.hom
+  let f : C.Edge U V := f₀
+  exact ⟨f⟩
+
+def subterminalClassLe {C : SSet.{u}} [C.Quasicategory] :
+    SubterminalClass C → SubterminalClass C → Prop :=
+  Quotient.lift₂ (fun u v : SubterminalObject C ↦ Nonempty (C.Edge u.val v.val))
+    (by
+      rintro u₁ v₁ u₂ v₂ ⟨eu⟩ ⟨ev⟩
+      apply propext
+      constructor
+      · rintro ⟨f⟩
+        obtain ⟨gu⟩ := nonempty_edge_of_iso eu.symm
+        obtain ⟨gv⟩ := nonempty_edge_of_iso ev
+        obtain ⟨h⟩ := nonempty_edge_trans gu f
+        exact nonempty_edge_trans h gv
+      · rintro ⟨f⟩
+        obtain ⟨gu⟩ := nonempty_edge_of_iso eu
+        obtain ⟨gv⟩ := nonempty_edge_of_iso ev.symm
+        obtain ⟨h⟩ := nonempty_edge_trans gu f
+        exact nonempty_edge_trans h gv)
+
+theorem subterminalClassLe_mk_iff {C : SSet.{u}} [C.Quasicategory]
+    (u v : SubterminalObject C) :
+    subterminalClassLe (subterminalClassMk u) (subterminalClassMk v) ↔ Nonempty (C.Edge u.val v.val) :=
+  Iff.rfl
+
+/-- The partial order on `SubterminalClass C` (`Sub(1_C)`): `[U] ≤ [V]` iff there exists a
+morphism `U → V` in `C`. -/
+instance subterminalClassPartialOrder {C : SSet.{u}} [C.Quasicategory] :
+    PartialOrder (SubterminalClass C) where
+  le := subterminalClassLe
+  le_refl x := Quotient.inductionOn x fun u ↦ (subterminalClassLe_mk_iff u u).2 ⟨SSet.Edge.id u.val⟩
+  le_trans x y z := Quotient.inductionOn₃ x y z fun u v w h1 h2 ↦ by
+    obtain ⟨f⟩ := (subterminalClassLe_mk_iff u v).1 h1
+    obtain ⟨g⟩ := (subterminalClassLe_mk_iff v w).1 h2
+    exact (subterminalClassLe_mk_iff u w).2 ⟨SSet.Truncated.Edge.comp f g⟩
+  le_antisymm x y := Quotient.inductionOn₂ x y fun u v huv hvu ↦
+    Quotient.sound (nonempty_iso_of_isTruncatedObject_neg_one u.property v.property
+      ((subterminalClassLe_mk_iff u v).1 huv) ((subterminalClassLe_mk_iff v u).1 hvu))
+
+/-- Unfolding the partial order on `SubterminalClass C` (`Sub(1_C)`). -/
+theorem subterminalClassMk_le_iff {C : SSet.{u}} [C.Quasicategory]
+    (u v : SubterminalObject C) :
+    subterminalClassMk u ≤ subterminalClassMk v ↔ Nonempty (C.Edge u.val v.val) :=
+  subterminalClassLe_mk_iff u v
+
+/-- **HTT Definition 7.3.2.6 (`C/U` for `U ∈ Sub(1_C)`)**: the closed subtopos of `C`
+complementary to a class `U ∈ Sub(1_C)`, well-defined independently of the choice of
+`(-1)`-truncated representative by `closedSubtopos_eq_of_iso`. -/
+@[expose] def closedSubtoposOfSubterminal (C : SSet.{u}) [C.Quasicategory] :
+    SubterminalClass C → C.Subcomplex :=
+  Quotient.lift (fun u : SubterminalObject C ↦ closedSubtopos C u.val)
+    (fun _ _ ⟨e⟩ ↦ closedSubtopos_eq_of_iso e)
+
+@[simp]
+theorem closedSubtoposOfSubterminal_mk {C : SSet.{u}} [C.Quasicategory]
+    (u : SubterminalObject C) :
+    closedSubtoposOfSubterminal C (subterminalClassMk u) = closedSubtopos C u.val :=
+  rfl
+
+/-- Passing from `U ∈ Sub(1_C)` to the closed subtopos `C/U` is order-reversing
+(HTT Lemma 7.3.2.5 on `Sub(1_C)`). -/
+theorem closedSubtoposOfSubterminal_antitone {C : SSet.{u}} [C.Quasicategory] :
+    Antitone (closedSubtoposOfSubterminal C) := by
+  intro x y hxy
+  refine Quotient.inductionOn₂ x y (fun u v h ↦ ?_) hxy
+  obtain ⟨g⟩ := (subterminalClassMk_le_iff u v).1 h
+  exact closedSubtopos_le_of_edge g
+
+/-- `IsClosedImmersion` stated directly in terms of `U ∈ Sub(1_X)` (`SubterminalClass X`),
+matching HTT Definition 7.3.2.6 verbatim. -/
+theorem isClosedImmersion_iff_exists_subterminalClass {Y X : SSet.{u}} [X.Quasicategory]
+    (π_lower : Y ⟶ X) :
+    IsClosedImmersion π_lower ↔
+      IsGeometricMorphism π_lower ∧
+        ∃ U : SubterminalClass X,
+          ∃ e : Y ⟶ (closedSubtoposOfSubterminal X U : SSet.{u}),
+            SimplicialMap.IsCategoricalEquivalence e ∧
+              e ≫ (closedSubtoposOfSubterminal X U).ι = π_lower := by
+  constructor
+  · rintro ⟨hGeom, U, hU, e, he, hEq⟩
+    exact ⟨hGeom, subterminalClassMk ⟨U, hU⟩, e, he, hEq⟩
+  · rintro ⟨hGeom, U, e, he, hEq⟩
+    refine Quotient.inductionOn U (fun u e he hEq ↦ ⟨hGeom, u.val, u.property, e, he, hEq⟩) e he hEq
 
 /-- The inclusion `closedSubtopos C U ↪ C` preserves every limit diagram whose underlying diagram
 admits a limit in `C`. -/
@@ -1245,6 +1426,19 @@ theorem closedSubtopos_eq_of_isEffectiveEpimorphism {C : SSet.{u}} [C.Quasicateg
   · exact fun _ _ hx i ↦
       (isTrivialOn_iff_of_isEffectiveEpimorphism hColim hUniv hg _).1 (hx i)
   · exact closedSubtopos_le_of_edge g
+
+/-- **HTT §7.3.2 (support invariance, remark preceding Definition 7.3.2.6)**: for any object
+`X : C _⦋0⦌` admitting an effective epimorphism `X → u` into a `(-1)`-truncated object `u`
+(in particular, the `(-1)`-truncation `X → τ_{-1} X` defining the support of `X`),
+`C/X = C/[u]`. -/
+theorem closedSubtopos_eq_closedSubtoposOfSubterminal_of_isEffectiveEpimorphism
+    {C : SSet.{u}} [C.Quasicategory]
+    (hColim : ∀ d : (simplexCategoryNerve.{u}).op ⟶ C, ∃ c, IsInfinityColimit d c)
+    (hUniv : HasUniversalColimitsOfShape (simplexCategoryNerve.{u}).op C)
+    {X : C _⦋0⦌} (u : SubterminalObject C) {g : C.Edge X u.val}
+    (hg : IsEffectiveEpimorphism g) :
+    closedSubtopos C X = closedSubtoposOfSubterminal C (subterminalClassMk u) :=
+  closedSubtopos_eq_of_isEffectiveEpimorphism hColim hUniv hg
 
 /-- **HTT Lemma 7.3.2.5 (second assertion, `awayClass`-locality)**: under the hypotheses of
 HTT Lemma 7.3.2.4 and 7.3.2.5, an effective epimorphism `g : U → V` gives the same local objects

@@ -28,6 +28,20 @@ def exportedDeclarations : List Lean.Name :=
   , ``HigherToposTheory.ClosedComplementSubtopos.closedSubtopos_le_of_edge
   , ``HigherToposTheory.ClosedComplementSubtopos.closedSubtopos_eq_of_iso
   , ``HigherToposTheory.ClosedComplementSubtopos.isLocal_awayClass_of_edge
+  , ``HigherToposTheory.ClosedComplementSubtopos.nonempty_iso_of_isTruncatedObject_neg_one
+  , ``HigherToposTheory.ClosedComplementSubtopos.SubterminalObject
+  , ``HigherToposTheory.ClosedComplementSubtopos.subterminalSetoid
+  , ``HigherToposTheory.ClosedComplementSubtopos.SubterminalClass
+  , ``HigherToposTheory.ClosedComplementSubtopos.subterminalClassMk
+  , ``HigherToposTheory.ClosedComplementSubtopos.subterminalClassMk_eq_iff
+  , ``HigherToposTheory.ClosedComplementSubtopos.subterminalClassLe
+  , ``HigherToposTheory.ClosedComplementSubtopos.subterminalClassLe_mk_iff
+  , ``HigherToposTheory.ClosedComplementSubtopos.subterminalClassPartialOrder
+  , ``HigherToposTheory.ClosedComplementSubtopos.subterminalClassMk_le_iff
+  , ``HigherToposTheory.ClosedComplementSubtopos.closedSubtoposOfSubterminal
+  , ``HigherToposTheory.ClosedComplementSubtopos.closedSubtoposOfSubterminal_mk
+  , ``HigherToposTheory.ClosedComplementSubtopos.closedSubtoposOfSubterminal_antitone
+  , ``HigherToposTheory.ClosedComplementSubtopos.isClosedImmersion_iff_exists_subterminalClass
   , ``HigherToposTheory.ClosedComplementSubtopos.isWeaklyContractible_leftMappingSpace_of_colimitDiagram
   , ``HigherToposTheory.ClosedComplementSubtopos.closedSubtopos_closedUnderLimits
   , ``HigherToposTheory.ClosedComplementSubtopos.isLimitDiagram_of_comp_closedSubtopos_ι
@@ -36,6 +50,7 @@ def exportedDeclarations : List Lean.Name :=
   , ``HigherToposTheory.ClosedComplementSubtopos.isLeftExact_closedSubtopos_ι
   , ``HigherToposTheory.ClosedComplementSubtopos.isTrivialOn_iff_of_isEffectiveEpimorphism
   , ``HigherToposTheory.ClosedComplementSubtopos.closedSubtopos_eq_of_isEffectiveEpimorphism
+  , ``HigherToposTheory.ClosedComplementSubtopos.closedSubtopos_eq_closedSubtoposOfSubterminal_of_isEffectiveEpimorphism
   , ``HigherToposTheory.ClosedComplementSubtopos.isLocal_awayClass_iff_of_isEffectiveEpimorphism
   , ``HigherToposTheory.ClosedComplementSubtopos.range_le_closedSubtopos_iff_isInitial
   , ``HigherToposTheory.ClosedComplementSubtopos.isQuasicategoryLeftAdjoint_lift_closedSubtopos
