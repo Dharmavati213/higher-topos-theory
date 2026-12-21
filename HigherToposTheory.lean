@@ -498,6 +498,7 @@ public import HigherToposTheory.Chapter3.CovariantMappingSimplexComparisons
 public import HigherToposTheory.Chapter3.CovariantMappingSimplexMixedHoms
 public import HigherToposTheory.Chapter3.EnrichedHomWordComparison
 public import HigherToposTheory.Chapter3.EnrichedModel.FullModel
+public import HigherToposTheory.Chapter3.EnrichedModel.EnrichedHomHomotopyLimits
 public import HigherToposTheory.Chapter3.CartesianMappingSimplexOpposite
 public import HigherToposTheory.Chapter3.CartesianMappingSimplexFunctoriality
 public import HigherToposTheory.Chapter3.MarkedMappingPushouts
