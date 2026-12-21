@@ -761,6 +761,8 @@ public import HigherToposTheory.Chapter4.SpacesColimitExistence
 public import HigherToposTheory.Chapter4.SpacesLimitExistence
 public import HigherToposTheory.Chapter4.StrictKanSquareSections
 public import HigherToposTheory.Chapter4.StrictKanPullbacks
+public import HigherToposTheory.Chapter4.RelativeNerveOppositeValues
+public import HigherToposTheory.Chapter4.StrictKanLimitCones
 public import HigherToposTheory.Chapter2.LeftFibrationTransportSquare
 public import HigherToposTheory.Chapter4.DiagramSectionTransport
 public import HigherToposTheory.Chapter4.LimitSectionNaturality
@@ -1123,7 +1125,12 @@ public import HigherToposTheory.Chapter7.TopologicalProperMaps
 public import HigherToposTheory.Chapter7.PointedObjects
 public import HigherToposTheory.Chapter7.CoveringNerveSheafCriterion
 public import HigherToposTheory.Chapter7.FunctorFilteredColimits
+public import HigherToposTheory.Chapter7.RelativeNerveMappingSections
+public import HigherToposTheory.Chapter7.SieveDescentSections
+public import HigherToposTheory.Chapter7.SieveDescentLimits
 public import HigherToposTheory.Chapter7.RealizedCoveringNerve
 public import HigherToposTheory.Chapter7.RelativeSingularSectionsSheaf
+public import HigherToposTheory.Chapter7.CoherentSpaceSheaves
+public import HigherToposTheory.Chapter7.StrictSheavesOfSpace
 public import HigherToposTheory.Chapter1.KappaGoodCellTreePresentation
 public import HigherToposTheory.Chapter6.FiberwiseLocalization
