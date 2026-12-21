@@ -775,7 +775,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 5.3.6.9,Example,5.3.6,433,415,planned,,
 5.3.6.10,Corollary,5.3.6,434,416,planned,,
 5.3.6.11,Proposition,5.3.6,434,416,planned,,
-5.4.1.1,Lemma,5.4.1,437,419,planned,,
+5.4.1.1,Lemma,5.4.1,437,419,proved,HigherToposTheory.CoherentBoundaryHomotopy.nerve_relativeLeftHomotopy_iff_endpoint_raw,"For every positive simplex dimension and arbitrary simplicial enrichment, the raw Joyal left homotopy of the two specified nerve fillers relative to their original boundary is equivalent to geometric left homotopy of the corresponding endpoint-cube fillers. The converse keeps the literal boundary and both original maps by using the supplied geometric cylinder in the collapsed join. Hub #3125."
 5.4.1.2,Proposition,5.4.1,437,419,planned,,
 5.4.1.3,Definition,5.4.1,439,421,planned,,
 5.4.1.4,Proposition,5.4.1,439,421,proved,HigherToposTheory.exists_smallCategoricalModel_of_cartesianFibration,"The base and actual strict fibers have κ-small quasicategorical models. Pull back to the small base model and take the relative minimal inner fibration, which remains Cartesian by its explicit deformation. Its strict fibers are literally κ-small by comparison to minimal models of the given small fiber models. The countable closure of their union gives a κ-small Cartesian subfibration with isomorphisms on all strict fibers. Its inclusion is a categorical equivalence by the fiber criterion, and composition gives the original total-space comparison. The proof keeps the same uncountable regular κ in an independent cardinal universe."
