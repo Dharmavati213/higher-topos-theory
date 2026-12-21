@@ -1472,3 +1472,11 @@ example : List Lean.Name :=
     ``isRightAnodyne_of_section_fixedHomotopy,
     ``exists_fiberwiseHomotopy_section_not_leftAnodyne,
     ``exists_fiberwiseHomotopy_section_not_rightAnodyne]
+-- EffectiveGroupoidsInSpaces
+example : List Lean.Name :=
+  [``HigherToposTheory.htt61320,
+    ``HigherToposTheory.IsGeometricRealization.isCechNerve_spaces,
+    ``HigherToposTheory.IsGeometricRealization.isLimitDiagram_augmentationPullbackSquare_spaces,
+    ``HigherToposTheory.AugmentedSimplicialObjectIn.isCartesianEdge_decalage_augmentation_iff,
+    ``HigherToposTheory.isCechNerve_iff,
+    ``HigherToposTheory.IsEffectiveGroupoid]
