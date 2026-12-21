@@ -779,6 +779,7 @@ public import HigherToposTheory.Chapter5.FilteredTopologicalHomotopyCategory
 public import HigherToposTheory.Chapter5.SingularRealizationFilteredness
 public import HigherToposTheory.Chapter5.RightExact
 public import HigherToposTheory.Chapter5.FiniteSimplexSubsetContractibility
+public import HigherToposTheory.Chapter5.ConeSimplexSubsetContractibility
 public import HigherToposTheory.Chapter5.LastHornCubeExtension
 public import HigherToposTheory.Chapter5.RightExactColimits
 public import HigherToposTheory.Chapter5.ProductColimits
