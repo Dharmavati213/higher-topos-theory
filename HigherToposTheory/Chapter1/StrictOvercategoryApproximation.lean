@@ -53,11 +53,29 @@ abbrev bifibrantStrictSlice (z : DerivedQuillenAdjunction.bifibrant C) :
   letI := (Fibers.ofHasPullbacks SSet.{u} (ForgetEnrichment.of SSet.{u} z)).enrichment
   EnrichedCat.of SSet.{u} (Over (ForgetEnrichment.of SSet.{u} z))
 
-/-- The bifibrant objects of the induced model slice form a full simplicial
-subcategory of the strict slice. -/
+/-- The inclusion of the bifibrant objects of the induced model slice into the
+strict slice. -/
 def bifibrantSliceInclusion (z : DerivedQuillenAdjunction.bifibrant C) :
     BifibrantSliceNerve.fibratingSlice z ⟶ bifibrantStrictSlice z :=
   BifibrantSliceNerve.sliceInclusion z
+
+/-- The inclusion keeps the structure arrow of a bifibrant slice object. -/
+theorem bifibrantSliceInclusion_obj_ofFibration {x z : DerivedQuillenAdjunction.bifibrant C}
+    (f : ForgetEnrichment.of SSet.{u} x ⟶ ForgetEnrichment.of SSet.{u} z)
+    (hf : Fibration ((DerivedQuillenAdjunction.bifibrantInclusion C).forget.map f)) :
+    (bifibrantSliceInclusion z).obj (BifibrantSliceNerve.ofFibration f hf) = Over.mk f := by
+  change (BifibrantSliceNerve.ofFibration f hf).val = Over.mk f
+  rfl
+
+/-- Forgetting the structure arrows after the inclusion is the domain projection
+of the bifibrant slice. -/
+theorem bifibrantSliceInclusion_comp_forget (z : DerivedQuillenAdjunction.bifibrant C) :
+    bifibrantSliceInclusion z ≫
+        ((Fibers.ofHasPullbacks SSet.{u} (ForgetEnrichment.of SSet.{u} z)).forget :
+          bifibrantStrictSlice z ⟶ DerivedQuillenAdjunction.bifibrant C) =
+      BifibrantSliceNerve.projection z := by
+  unfold bifibrantSliceInclusion BifibrantSliceNerve.projection
+  rfl
 
 /-- The strict slice comparison restricted to the bifibrant objects of the
 induced model slice. Its target is the Book overcategory of the nerve. -/

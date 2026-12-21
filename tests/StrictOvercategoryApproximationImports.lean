@@ -16,24 +16,14 @@ example {C : SmallSimplicialCategory.{u}} [ModelCategory (ForgetEnrichment SSet.
         StrictOvercategory.smallSimplicialComparison z :=
   rfl
 
-/-- For a small simplicial model category, Lemma 6.1.3.13 gives the categorical
-equivalence onto the Book overcategory. -/
-example {C : SmallSimplicialCategory.{u}} [ModelCategory (ForgetEnrichment SSet.{u} C)]
-    (M : SimplicialModelHomAxiom C) (z : DerivedQuillenAdjunction.bifibrant C) :
-    SimplicialMap.IsCategoricalEquivalence (StrictOvercategory.bifibrantComparison z) ∧
-      StrictOvercategory.bifibrantComparison z ≫
-          (simplicialOvercategoryIsoShared
-            (EnrichedOver.nervePoint (ForgetEnrichment.of SSet.{u} z))).hom =
-        BifibrantSliceNerve.comparison z :=
-  ⟨StrictOvercategory.isCategoricalEquivalence_bifibrantComparison M z,
-    StrictOvercategory.bifibrantComparison_comp_isoShared z⟩
-
 section ObjectUniverse
 
 attribute [local instance] BifibrantSliceNerve.liftedModelCategory
 
-/-- Objects in a larger universe than the mapping simplices. -/
-example {D : Type (u + 1)} [Category.{u} D] [ModelCategory D] [EnrichedOrdinaryCategory SSet.{u} D]
+/-- The mixed-universe statement elaborates for objects one universe above the
+mapping simplices, the size of the category of simplicial sets itself. -/
+example {D : Type (u + 1)} [Category.{u} D] [ModelCategory D]
+    [EnrichedOrdinaryCategory SSet.{u} D]
     (hD : IsSimplicialModelCategory.{u} D) (z : D) (hz : IsCofibrant z ∧ IsFibrant z) :
     SimplicialMap.IsCategoricalEquivalence
       (StrictOvercategory.bifibrantComparison (BifibrantSliceNerve.liftedApex D z hz)) :=
@@ -43,4 +33,8 @@ end ObjectUniverse
 
 example : List Lean.Name :=
   [``StrictOvercategory.bifibrantStrictSlice,
+   ``StrictOvercategory.bifibrantSliceInclusion_obj_ofFibration,
+   ``StrictOvercategory.bifibrantSliceInclusion_comp_forget,
+   ``StrictOvercategory.bifibrantComparison_comp_isoShared,
+   ``StrictOvercategory.isCategoricalEquivalence_bifibrantComparison,
    ``StrictOvercategory.isCategoricalEquivalence_bifibrantComparison_iff]

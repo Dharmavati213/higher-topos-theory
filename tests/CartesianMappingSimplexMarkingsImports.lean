@@ -26,4 +26,5 @@ example : ∃ (D : (Fin 1)ᵒᵖ ⥤ SSet.{u})
 
 example : List Lean.Name :=
   [``exists_markedCartesianMappingSimplex_marked_ssubset_natural,
-   ``exists_markedCartesianMappingSimplex_ne_natural]
+   ``exists_markedCartesianMappingSimplex_ne_natural,
+   ``exists_not_innerFibration_cartesianMappingSimplexProjection]

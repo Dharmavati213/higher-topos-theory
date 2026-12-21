@@ -21,8 +21,6 @@ namespace HigherToposTheory.Examples.StrictOvercategoryApproximation
 
 noncomputable section
 
-set_option backward.isDefEq.respectTransparency false
-
 private inductive Two | first | second
 
 private instance : Category.{0} Two where

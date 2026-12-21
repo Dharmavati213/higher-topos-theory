@@ -3,8 +3,11 @@ module
 public import HigherToposTheory.Chapter3.CartesianMappingSimplexOpposite
 public import HigherToposTheory.Chapter3.MarkedCartesianFibrations
 import HigherToposTheory.Chapter3.CartesianCocartesianKanBase
+import LeanFormalizations.Quasicategories.CoherentIntervalSimplices
 import LeanFormalizations.Quasicategories.EdgeSectionEvaluation
+import Mathlib.AlgebraicTopology.Quasicategory.CompStruct
 import Mathlib.AlgebraicTopology.SimplicialSet.CoherentIso
+import Mathlib.CategoryTheory.ComposableArrows.Basic
 
 /-!
 # The two markings of a Cartesian mapping simplex
@@ -27,6 +30,11 @@ single quasicategory the second marking is always contained in the first
 the walking isomorphism the containment is strict, because its forward edge is
 an equivalence with distinct endpoints
 (`exists_markedCartesianMappingSimplex_marked_ssubset_natural`).
+
+The remark closes by saying that the projection is seldom a Cartesian fibration.
+`exists_not_innerFibration_cartesianMappingSimplexProjection` shows that it need
+not be one, nor even an inner fibration, although every diagram value is a
+quasicategory. It uses `n = 1` and the inclusion of the vertex `1` into `Δ¹`.
 -/
 
 @[expose] public section
@@ -57,10 +65,7 @@ theorem isCartesianFibration_cartesianMappingSimplexProjection_zero
 /-- The degenerate edge at a vertex is classified by its first degeneracy. -/
 private theorem yonedaEquiv_symm_σ_zero {X : SSet.{u}} (y : X _⦋0⦌) :
     SSet.yonedaEquiv.symm (X.σ 0 y) = (SSet.const y : (Δ[1] : SSet.{u}) ⟶ X) := by
-  apply SSet.yonedaEquiv.injective
-  rw [Equiv.apply_symm_apply]
-  change X.map (SimplexCategory.σ 0).op y = X.map (SimplexCategory.const ⦋1⦌ ⦋0⦌ 0).op y
-  rw [SimplexCategory.eq_const_to_zero (SimplexCategory.σ 0)]
+  rw [← stdSimplex.σ_comp_yonedaEquiv_symm, SSet.yonedaEquiv_symm_zero, SSet.comp_const]
 
 /-- For `n = 0` every edge marked in `M♮(φ)` (Notation 3.2.2.3) is marked in
 `M(φ)♮` (Definition 3.1.1.8): it is degenerate, hence Cartesian. -/
@@ -90,20 +95,10 @@ theorem markedCartesianMappingSimplex_marked_subset_natural_zero
 /-- The forward edge of the walking isomorphism is not degenerate. -/
 private theorem coherentIso_hom_not_degenerate :
     coherentIso.hom.edge ∉ coherentIso.{u}.degenerate 1 := by
-  intro h
-  rw [SSet.degenerate_eq_iUnion_range_σ, Set.mem_iUnion] at h
-  obtain ⟨i, y, hy⟩ := h
-  obtain rfl : i = 0 := Fin.fin_one_eq_zero i
-  have h₀ : coherentIso.{u}.δ 1 coherentIso.hom.edge = y := by
-    rw [← hy]
-    exact SSet.δ_comp_σ_succ_apply (S := coherentIso.{u}) (i := 0) y
-  have h₁ : coherentIso.{u}.δ 0 coherentIso.hom.edge = y := by
-    rw [← hy]
-    exact SSet.δ_comp_σ_self_apply (S := coherentIso.{u}) (i := 0) y
-  rw [coherentIso.hom.src_eq] at h₀
-  rw [coherentIso.hom.tgt_eq] at h₁
-  exact Bool.false_ne_true (congrArg (fun v : coherentIso.{u} _⦋0⦌ ↦
-    WalkingIso.equivBool (v.obj 0)) (h₀.trans h₁.symm))
+  rw [← mem_nonDegenerate_iff_notMem_degenerate, coherentIso.mem_nonDegenerate_iff_adjacent_ne]
+  intro i
+  fin_cases i
+  decide
 
 /-- The constant one-object diagram at the nerve of the walking isomorphism. -/
 private abbrev coherentIsoDiagram : (Fin 1)ᵒᵖ ⥤ SSet.{u} := (Functor.const _).obj coherentIso
@@ -168,5 +163,78 @@ theorem exists_markedCartesianMappingSimplex_ne_natural :
   refine ⟨D, hp, fun he ↦ h.ne ?_⟩
   have := (MarkedSSet.mk.inj he).2
   exact eq_of_heq this
+
+/-! ### A projection that is not a Cartesian fibration -/
+
+/-- The diagram `Δ¹ ← Δ⁰` whose transition is the inclusion of the vertex `1`. -/
+private abbrev vertexDiagram : (Fin 2)ᵒᵖ ⥤ SSet.{u} :=
+  (mappingSimplexReverse 1).leftOp ⋙
+    ComposableArrows.mk₁ (stdSimplex.δ 0 : (Δ[0] : SSet.{u}) ⟶ Δ[1])
+
+/-- The nondegenerate edge of the fiber `Δ¹` over the vertex `0`. -/
+private abbrev fiberEdge : (cartesianMappingSimplex vertexDiagram.{u}) _⦋1⦌ :=
+  ⟨SimplexCategory.const ⦋1⦌ ⦋1⦌ 0, stdSimplex.objEquiv.symm (𝟙 ⦋1⦌)⟩
+
+/-- The edge over the nondegenerate base edge, with the unique fiber coordinate in `Δ⁰`. -/
+private abbrev crossEdge : (cartesianMappingSimplex vertexDiagram.{u}) _⦋1⦌ :=
+  ⟨𝟙 ⦋1⦌, stdSimplex.objEquiv.symm (SimplexCategory.const ⦋1⦌ ⦋0⦌ 0)⟩
+
+/-- The two edges are composable: both meet at the vertex `1` of the fiber over `0`. -/
+private theorem fiberEdge_target :
+    (cartesianMappingSimplex vertexDiagram.{u}).δ 0 fiberEdge =
+      (cartesianMappingSimplex vertexDiagram.{u}).δ 1 crossEdge := by
+  refine Sigma.ext ?_ ?_
+  · ext i
+    fin_cases i
+    rfl
+  · apply heq_of_eq
+    change (_ : (Δ[1] : SSet.{u}) _⦋0⦌) = _
+    apply stdSimplex.objEquiv.injective
+    ext i
+    fin_cases i
+    rfl
+
+/-- No edge goes from the vertex `0` of the fiber over `0` to the fiber over `1`. -/
+private theorem no_edge_fiberEdge_source_crossEdge_target
+    (e : Edge ((cartesianMappingSimplex vertexDiagram.{u}).δ 1 fiberEdge)
+      ((cartesianMappingSimplex vertexDiagram.{u}).δ 0 crossEdge)) : False := by
+  obtain ⟨⟨f, x⟩, hs, ht⟩ := e
+  have hf₀ : SimplexCategory.δ 1 ≫ f = SimplexCategory.δ 1 ≫ SimplexCategory.const ⦋1⦌ ⦋1⦌ 0 :=
+    congrArg Sigma.fst hs
+  have hf₁ : SimplexCategory.δ 0 ≫ f = SimplexCategory.δ 0 ≫ 𝟙 ⦋1⦌ := congrArg Sigma.fst ht
+  obtain rfl : f = 𝟙 ⦋1⦌ := by
+    ext i
+    fin_cases i
+    · exact congrArg (fun g : ⦋0⦌ ⟶ ⦋1⦌ ↦ (g.toOrderHom 0 : ℕ)) hf₀
+    · exact congrArg (fun g : ⦋0⦌ ⟶ ⦋1⦌ ↦ (g.toOrderHom 0 : ℕ)) hf₁
+  have hx : x = stdSimplex.objEquiv.symm (SimplexCategory.const ⦋1⦌ ⦋0⦌ 0) :=
+    stdSimplex.objEquiv.injective (by
+      rw [Equiv.apply_symm_apply]
+      exact SimplexCategory.eq_const_to_zero _)
+  subst hx
+  have h := eq_of_heq (Sigma.mk.inj_iff.mp hs).2
+  exact absurd (congrArg (fun v : (Δ[1] : SSet.{u}) _⦋0⦌ ↦ stdSimplex.objEquiv v 0) h)
+    (by decide)
+
+/-- HTT Remark 3.2.2.4, closing sentence. The projection of a mapping simplex
+need not be a Cartesian fibration, even when every diagram value is a
+quasicategory. For `Δ¹ ← Δ⁰` at the vertex `1` it is not even an inner fibration:
+the edge from `0` to `1` in the fiber over `0` and the edge from `1` into the
+fiber over `1` have no composite. -/
+theorem exists_not_innerFibration_cartesianMappingSimplexProjection :
+    ∃ D : (Fin 2)ᵒᵖ ⥤ SSet.{u}, (∀ i, (D.obj i).Quasicategory) ∧
+      ¬ InnerFibration (cartesianMappingSimplexProjection D) ∧
+      ¬ IsCartesianFibration (cartesianMappingSimplexProjection D) := by
+  have hinner : ¬ InnerFibration (cartesianMappingSimplexProjection vertexDiagram.{u}) := by
+    intro _
+    have : (cartesianMappingSimplex vertexDiagram.{u}).Quasicategory :=
+      quasicategory_of_innerFibration (cartesianMappingSimplexProjection vertexDiagram)
+    exact no_edge_fiberEdge_source_crossEdge_target
+      ((Edge.mk' fiberEdge).comp ((Edge.mk' crossEdge).ofEq fiberEdge_target.symm rfl))
+  refine ⟨vertexDiagram, ?_, hinner, fun hp ↦ hinner hp.innerFibration⟩
+  rintro ⟨i⟩
+  fin_cases i
+  · exact inferInstanceAs (Δ[1] : SSet.{u}).Quasicategory
+  · exact inferInstanceAs (Δ[0] : SSet.{u}).Quasicategory
 
 end HigherToposTheory

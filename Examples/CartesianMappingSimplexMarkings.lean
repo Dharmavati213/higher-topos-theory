@@ -7,8 +7,9 @@ import LeanFormalizations.Quasicategories.EdgeSectionEvaluation
 /-!
 HTT Remark 3.2.2.4 needs a suitable diagram. For the one-object diagram at `Δ¹`
 the projection is again a Cartesian fibration, but the two markings agree: an
-equivalence of `Δ¹` has equal endpoints, so it is degenerate. The walking
-isomorphism used in the Book has a nondegenerate equivalence instead.
+equivalence of `Δ¹` has equal endpoints, so it is degenerate. The witness in
+`HigherToposTheory.Chapter3.CartesianMappingSimplexMarkings` uses the nerve of the
+walking isomorphism, which has a nondegenerate equivalence instead.
 -/
 
 open CategoryTheory Opposite SSet HigherToposTheory
