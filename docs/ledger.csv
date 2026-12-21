@@ -1713,7 +1713,7 @@ A.3.6.9,Lemma,A.3.6,917,899,proved,HigherToposTheory.simplicialSet_mem_of_projec
 A.3.6.10,Proposition,A.3.6,918,900,planned,,
 A.3.6.11,Remark,A.3.6,918,900,planned,,
 A.3.6.12,Lemma,A.3.6,919,901,proved,HigherToposTheory.isHomotopyLimit_limitMap_iff_of_lowerRetraction | HigherToposTheory.isHomotopyLimit_whisker_iff_of_lowerRetraction,The supplied cone and its literal restriction share the test from an injectively fibrant replacement. The comparison uses the canonical ordinary limit restriction map.
-A.3.6.13,Lemma,A.3.6,919,901,planned,,
+A.3.6.13,Lemma,A.3.6,919,901,proved,HigherToposTheory.isHomotopyLimit_limitMap_of_isTerminal | HigherToposTheory.isHomotopyLimit_of_isTerminal,The original cone compares by a weak equivalence to the limit of the constant injectively fibrant replacement at the supplied final object. The proof uses local presentability in the map form and only limits of the given shape in the cone form.
 A.3.6.14,Lemma,A.3.6,920,902,proved,HigherToposTheory.IntervalProjection.exists_injectiveReplacement_rightKanTranspose | HigherToposTheory.IntervalProjection.weakEquivalence_rightKanTranspose,"The original interval projection, with G on the opposite poset, gives the actual objectwise weak right Kan transpose into any injectively fibrant replacement. The comparison uses the fixed-first-coordinate comma fiber."
 A.3.6.15,Proposition,A.3.6,920,902,planned,,
 A.3.6.16,Proposition,A.3.6,921,903,planned,,

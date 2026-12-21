@@ -1209,6 +1209,7 @@ public import HigherToposTheory.Chapter1.WellOrderedDiagramLifting
 public import HigherToposTheory.Chapter1.HomotopyLimitRestriction
 public import HigherToposTheory.Chapter1.IntervalProjectionRightKan
 public import HigherToposTheory.Chapter1.HomotopyRightKanReplacement
+public import HigherToposTheory.Chapter1.HomotopyLimitFinalDiagram
 public import HigherToposTheory.Chapter6.UniversalColimits
 public import HigherToposTheory.Chapter6.SmallUniversalColimits
 public import HigherToposTheory.Chapter6.SpacesDescent
