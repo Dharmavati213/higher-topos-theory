@@ -1,6 +1,7 @@
 module
 
 public import HigherToposTheory.Chapter7.BasisSheaves
+public import HigherToposTheory.Chapter7.ExtensionSpaces
 public import HigherToposTheory.Chapter7.ParacompactOpenBasis
 public import HigherToposTheory.Chapter7.RelativeSingularSectionsSheaf
 public import HigherToposTheory.Chapter7.SkyscraperSheaves
@@ -43,9 +44,9 @@ object of `Shv(X)` (`exists_isSheaf_basisInclusion_comp_eq`), and we record what
   `relativeSingularSheafSimplexEquiv` describes the `n`-simplices as the maps `V × |Δⁿ| ⟶ Y`.
 - `nonempty_sheafSections_top_iff`: the whole space is a member of the basis, and
   `relativeSingularSheaf p` has a global section exactly when `p` has a continuous section.
-- `extensionOver A f₀`: for `f₀ : A ⟶ Z` on a subset `A ⊆ X`, the space of pairs `(x, z)` with
-  `z = f₀ x` if `x ∈ A`. Its maps `V × T ⟶ _` over `V` are the maps `V × T ⟶ Z` which agree with
-  `f₀` over `A` (`extensionOverSectionEquiv`).
+
+The main example of `p` is the space `extensionOver A f₀` of extensions of a map `f₀ : A ⟶ Z`
+defined on a subset `A ⊆ X`, see `HigherToposTheory.Chapter7.ExtensionSpaces`.
 -/
 
 public section
@@ -395,41 +396,6 @@ theorem nonempty_sheafSections_top_iff :
     exact ⟨e.symm ⟨s.comp ⟨Subtype.val, continuous_subtype_val⟩, fun x ↦ hs x⟩⟩
 
 end RelativeSingular
-
-/-! ### Extensions of a map from a subset -/
-
-section Extensions
-
-variable {X : TopCat.{u}} (A : Set X) {Z : Type u} [TopologicalSpace Z] (f₀ : C(A, Z))
-
-/-- The pairs `(x, z)` with `z = f₀ x` whenever `x ∈ A`. -/
-abbrev ExtensionSpace : Type u := { q : X × Z // ∀ h : q.1 ∈ A, q.2 = f₀ ⟨q.1, h⟩ }
-
-/-- The space `ExtensionSpace A f₀` over `X`. Its sections over an open subset `V` are the
-continuous maps `V ⟶ Z` extending `f₀` on `A ∩ V`. -/
-@[expose] def extensionOver : Over X :=
-  Over.mk (TopCat.ofHom (X := TopCat.of (ExtensionSpace A f₀))
-    (ContinuousMap.fst.comp ⟨Subtype.val, continuous_subtype_val⟩))
-
-/-- The maps `V × T ⟶ ExtensionSpace A f₀` over `V` are the maps `V × T ⟶ Z` which agree with
-`f₀` over `A`. For `T = |Δⁿ|` these are the relative singular `n`-simplices over `V`, and for
-`T = |K|` with `K` finite the maps `K ⟶ Sing_X(V, ExtensionSpace A f₀)`
-(`relativeSingularHomEquiv`). -/
-def extensionOverSectionEquiv (V : Opens X) (T : Type u) [TopologicalSpace T] :
-    { f : C(V × T, (extensionOver A f₀).left) // ∀ z, (extensionOver A f₀).hom (f z) = z.1 } ≃
-      { g : C(V × T, Z) // ∀ z (h : (z.1 : X) ∈ A), g z = f₀ ⟨z.1, h⟩ } where
-  toFun f := ⟨⟨fun z ↦ (show ExtensionSpace A f₀ from f.1 z).1.2,
-      continuous_snd.comp (continuous_subtype_val.comp f.1.continuous)⟩,
-    fun z h ↦ by
-      let q : ExtensionSpace A f₀ := f.1 z
-      have hp : q.1.1 = (z.1 : X) := f.2 z
-      exact (q.2 (hp ▸ h)).trans (congrArg f₀ (Subtype.ext hp))⟩
-  invFun g := ⟨⟨fun z ↦ ⟨((z.1 : X), g.1 z), fun h ↦ g.2 z h⟩, by fun_prop⟩, fun _ ↦ rfl⟩
-  left_inv f :=
-    Subtype.ext (ContinuousMap.ext fun z ↦ Subtype.ext (Prod.ext (f.2 z).symm rfl))
-  right_inv g := rfl
-
-end Extensions
 
 end
 

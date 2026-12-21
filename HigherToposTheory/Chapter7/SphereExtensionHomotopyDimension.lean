@@ -48,7 +48,7 @@ continuous extension `X → Sᵐ` of `f₀`.
 
 The proof follows the book. The extensions of `f₀` over the open Fσ subsets `V` of `X`, together
 with their parametrized versions `V × |Δᵏ| → Sᵐ`, form the relative singular complexes of the
-space `extensionSpace f₀ → X`. These satisfy descent on the basis of open Fσ subsets
+space `extensionOver A f₀ → X`. These satisfy descent on the basis of open Fσ subsets
 (HTT 7.1.3.14) and so define an object `F` of `Shv(X)` (`relativeSingularSheaf`). Maps
 `∂Δ[k] ⟶ F(V)` with `k ≤ m` extend to `Δ[k]` near each point when `V` is a basis member
 (`exists_local_boundary_filler_extensionSpace`), hence over every open subset. This makes
@@ -141,13 +141,13 @@ theorem exists_local_boundary_filler_relativeSingularSheaf_extensionSpace [T2Spa
     (f₀ : C(A, Metric.sphere (0 : EuclideanSpace ℝ (Fin (m + 1))) 1))
     (V : Opens (ULift.{u + 1} X))
     (g : (∂Δ[k] : SSet.{u}) ⟶ sheafSections (relativeSingularSheaf
-      (SphereLocalExtension.extensionSpace (X := TopCat.of X) f₀)) V)
+      (extensionOver (X := TopCat.of X) A f₀)) V)
     (x : ULift.{u + 1} X) (hx : x ∈ V) :
     ∃ (W : Opens (ULift.{u + 1} X)) (hWV : W ≤ V), x ∈ W ∧
       ∃ h : (Δ[k] : SSet.{u}) ⟶ sheafSections (relativeSingularSheaf
-        (SphereLocalExtension.extensionSpace (X := TopCat.of X) f₀)) W,
+        (extensionOver (X := TopCat.of X) A f₀)) W,
         (SSet.boundary k).ι ≫ h = g ≫ sheafSectionsRestriction _ hWV := by
-  let p := SphereLocalExtension.extensionSpace (X := TopCat.of X) f₀
+  let p := extensionOver (X := TopCat.of X) A f₀
   refine exists_local_boundary_filler_of_isBasis
     (isBasis_liftedParacompactOpens (TopCat.of X)) (fun V hV g x hx ↦ ?_) V g x hx
   let e := Homeomorph.ulift.{u + 1, u} (X := X)
@@ -178,7 +178,7 @@ theorem HasHomotopyDimensionLE.hasSphereExtensionProperty [T2Space X] [Paracompa
     (h : HasHomotopyDimensionLE (sheavesOfSpace (ULift.{u + 1} X) spaces.{u} : SSet.{u + 1}) t n)
     {m : ℕ} (hnm : n ≤ m) : HasSphereExtensionProperty X m := by
   intro A hA f₀ hf₀
-  let p := SphereLocalExtension.extensionSpace (X := TopCat.of X) ⟨f₀, hf₀⟩
+  let p := extensionOver (X := TopCat.of X) A ⟨f₀, hf₀⟩
   let F := relativeSingularSheaf p
   obtain ⟨e₁, h₁, h₀⟩ := ht.exists_hom F
   let e := Edge.mk e₁ h₁ h₀
