@@ -434,6 +434,7 @@ public import HigherToposTheory.Chapter3.MaximalMarkingQuillenEquivalence
 public import HigherToposTheory.Chapter3.CartesianMaximalMarkingLocalization
 public import HigherToposTheory.Chapter3.MaximalMarkingHomotopyLocalization
 public import HigherToposTheory.Chapter3.ContravariantKanSliceComparison
+public import HigherToposTheory.Chapter3.MarkedSliceQuillenChain
 public import HigherToposTheory.Chapter3.MarkedAnodyne
 public import HigherToposTheory.Chapter3.MarkedHornSliceGenerators
 public import HigherToposTheory.Chapter3.MarkedCartesianFibrations
