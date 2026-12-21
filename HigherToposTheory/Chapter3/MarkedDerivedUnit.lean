@@ -478,14 +478,15 @@ theorem markedAnodyne_markedStrictFiberToLeftAdjointValue
   let i := markedStrictFiberToLeftAdjointValue X c
   let u : Z ⟶ sharp.obj (Δ[0] : SSet.{u}) :=
     (sharpHomEquiv Z _).symm (pullback.snd ((U).obj X).hom (nervePoint c))
-  have hV : IsPullback v a b p := isPullback_of_marked_iff (isPullback_leftAdjointValue ((U).obj X) c).flip
+  have hV : IsPullback v a b p :=
+    MarkedSSet.isPullback_of_marked_iff (isPullback_leftAdjointValue ((U).obj X) c).flip
     (fun _ ↦ ⟨fun h ↦ ⟨trivial, h⟩, And.right⟩)
   have hInput : (i ≫ a).hom = pullback.fst ((U).obj X).hom (nervePoint c) :=
     strictFiberToLeftAdjointValue_toInput ((U).obj X) c
   have hPoint : i ≫ v = u ≫ j := MarkedSSet.hom_ext
     (strictFiberToLeftAdjointValue_toOverNerve ((U).obj X) c)
   have hZ : IsPullback u (i ≫ a) (j ≫ b) p := by
-    apply isPullback_of_marked_iff
+    apply MarkedSSet.isPullback_of_marked_iff
     · change IsPullback (pullback.snd _ (nervePoint c)) (i ≫ a).hom
         (terminalIdentity c ≫ nerveMap (Over.forget c)) ((U).obj X).hom
       rw [hInput, terminalIdentity_forget]

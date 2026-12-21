@@ -268,6 +268,19 @@ open MarkedSSet LeanFormalizations.Quasicategories Limits MorphismProperty
 
 set_option backward.isDefEq.respectTransparency false
 
+/-- The old name of `MarkedSSet.isPullback_of_marked_iff`, kept for existing callers. The lemma
+now lives in `Chapter3/MarkedLimits`, next to its converse
+`MarkedSSet.mem_marked_iff_of_isPullback`. A square of marked simplicial sets is a pullback when
+its underlying square is a pullback and an edge of the corner is marked exactly when both of its
+projections are. -/
+theorem isPullback_of_marked_iff {A B D E : MarkedSSet.{u}}
+    {i : A ⟶ B} {j : A ⟶ D} {p : B ⟶ E} {q : D ⟶ E}
+    (h : IsPullback i.hom j.hom p.hom q.hom)
+    (hm : ∀ e : (Δ[1] : SSet.{u}) ⟶ A.obj,
+      e ∈ A.marked ↔ e ≫ i.hom ∈ B.marked ∧ e ≫ j.hom ∈ D.marked) :
+    IsPullback i j p q :=
+  MarkedSSet.isPullback_of_marked_iff h hm
+
 private theorem rlp_op_markedRelativeNerveProjection (F : C ⥤ MarkedSSet.{u})
     (hF : ∀ c, (F.obj c).obj.Quasicategory)
     (hm : ∀ c (e : (Δ[1] : SSet.{u}) ⟶ (F.obj c).obj),
@@ -350,7 +363,8 @@ private theorem markedAnodyne_markedRelativeNerveFiberToLeftAdjointValue
     (sharpHomEquiv V _).symm (leftAdjointValueToOverNerve X c)
   let i := markedRelativeNerveFiberToLeftAdjointValue F c
   let u : F.obj c ⟶ sharp.obj (Δ[0] : SSet.{u}) := isTerminalSharpPoint.from _
-  have hV : IsPullback v a b p := isPullback_of_marked_iff (isPullback_leftAdjointValue X c).flip
+  have hV : IsPullback v a b p :=
+    MarkedSSet.isPullback_of_marked_iff (isPullback_leftAdjointValue X c).flip
     (fun _ ↦ ⟨fun h ↦ ⟨trivial, h⟩, And.right⟩)
   have hInput : (i ≫ a).hom = relativeNerveFiberInclusion G c := by
     change ((relativeNerveFiberIso G c).inv ≫ strictFiberToLeftAdjointValue X c) ≫
@@ -365,7 +379,7 @@ private theorem markedAnodyne_markedRelativeNerveFiberToLeftAdjointValue
     congr 1
     exact SSet.stdSimplex.isTerminalObj₀.hom_ext _ _
   have hF' : IsPullback u (i ≫ a) (j ≫ b) p := by
-    apply isPullback_of_marked_iff
+    apply MarkedSSet.isPullback_of_marked_iff
     · change IsPullback u.hom (i ≫ a).hom
         (terminalIdentity c ≫ nerveMap (Over.forget c)) (relativeNerveProjection G)
       rw [hInput, terminalIdentity_forget]
