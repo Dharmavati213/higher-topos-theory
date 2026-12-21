@@ -1041,6 +1041,7 @@ public import HigherToposTheory.Chapter1.LowerSubtreeUnion
 public import HigherToposTheory.Chapter1.SplitIdempotentColimits
 public import HigherToposTheory.Chapter1.RelativeCellAttachmentDiagram
 public import HigherToposTheory.Chapter1.RelativeCellTree
+public import HigherToposTheory.Chapter1.RootedSingleCellPresentation
 public import HigherToposTheory.Chapter1.RebasedArrowColimits
 public import HigherToposTheory.Chapter1.CellTreeIdempotents
 public import HigherToposTheory.Chapter1.CellTreeTransfiniteRetracts
