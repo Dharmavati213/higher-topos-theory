@@ -1181,3 +1181,4 @@ public import HigherToposTheory.Chapter6.FiberwiseLocalization
 public import HigherToposTheory.Chapter5.QuasicategoryAdjunctionTransport
 public import HigherToposTheory.Chapter5.OrdinaryNerveAdjunction
 public import HigherToposTheory.Chapter5.AbelianGroupLocalization
+public import HigherToposTheory.Chapter7.SpacesEffectiveEpimorphisms
