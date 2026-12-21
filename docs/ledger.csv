@@ -1688,7 +1688,7 @@ A.3.4.14,Corollary,A.3.4,908,890,planned,,
 A.3.4.15,Lemma,A.3.4,908,890,planned,,
 A.3.5.1,Notation,A.3.5,909,891,planned,,
 A.3.5.2,Remark,A.3.5,910,892,planned,,
-A.3.5.3,Lemma,A.3.5,910,892,planned,,
+A.3.5.3,Lemma,A.3.5,910,892,proved,HigherToposTheory.EnrichedModel.localizedClassifiedEdge_isIso_iff_exists_extension,"For a fibrant enriched category, the original classified morphism is invertible in the localized enrichment exactly when the literal classifier extends across the supplied cofibration in the walking-isomorphism factorization. Two actual left-proper pushouts derive the assertion for arbitrary classifiers from the strict invertibility hypothesis."
 A.3.5.4,Lemma,A.3.5,910,892,planned,,
 A.3.5.5,Proposition,A.3.5,911,893,planned,,
 A.3.5.6,Lemma,A.3.5,911,893,planned,HigherToposTheory.EnrichedMappingCylinder.functorEquiv | HigherToposTheory.EnrichedMappingCylinder.collapse | HigherToposTheory.EnrichedMappingCylinder.collapseUnit | HigherToposTheory.EnrichedMappingCylinder.bridge_toSimplicial,The original enriched cylinder and retraction are constructed with their universal property and compared with the simplicial collage. The localization weak equivalence remains open.
