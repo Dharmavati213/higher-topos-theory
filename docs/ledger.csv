@@ -895,7 +895,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 5.5.4.4,Lemma,5.5.4,493,475,planned,,
 5.5.4.5,Definition,5.5.4,494,476,planned,,
 5.5.4.6,Remark,5.5.4,495,477,planned,,
-5.5.4.7,Remark,5.5.4,495,477,planned,,
+5.5.4.7,Remark,5.5.4,495,477,proved,HigherToposTheory.isStronglySaturated_sInter | HigherToposTheory.stronglySaturatedClosure | HigherToposTheory.isLeast_stronglySaturatedClosure | HigherToposTheory.IsSmallGeneratedStronglySaturated,"Arbitrary intersections preserve the original pushout and arrow-colimit conditions and all three implications on a 2-simplex. Intersecting the strongly saturated supersets gives the least generated class. Small generation is generation by a small set of the original edges."
 5.5.4.8,Remark,5.5.4,495,477,planned,,
 5.5.4.9,Example,5.5.4,496,478,planned,,
 5.5.4.10,Remark,5.5.4,496,478,planned,,
