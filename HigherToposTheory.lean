@@ -995,3 +995,4 @@ public import HigherToposTheory.Chapter7.PointedObjects
 public import HigherToposTheory.Chapter7.CoveringNerveSheafCriterion
 public import HigherToposTheory.Chapter7.RealizedCoveringNerve
 public import HigherToposTheory.Chapter1.KappaGoodCellTreePresentation
+public import HigherToposTheory.Chapter6.FiberwiseLocalization

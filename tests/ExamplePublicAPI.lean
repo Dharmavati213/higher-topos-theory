@@ -951,3 +951,7 @@ example : List Lean.Name := [
 example : List Lean.Name := [
   ``IsHomotopyLimit,
   ``isHomotopyLimit_limitMap_iff_of_lowerRetraction]
+-- FiberwiseLocalization
+example : List Lean.Name := [
+  ``IsCartesianFibration.isLocalizationMorphism_of_strictFiber,
+  ``IsCartesianFibration.isReflectiveSubcategory_of_strictFiber]
