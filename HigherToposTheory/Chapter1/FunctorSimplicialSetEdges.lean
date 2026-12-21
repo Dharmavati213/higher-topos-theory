@@ -33,7 +33,7 @@ variable {K C : SSet.{u}}
 
 /-- A vertex of the functor simplicial set gives the map obtained by
 restricting its product map along the unique map to the point. -/
-private theorem functorSimplicialSetVertexEquiv_eq (x : (functorSimplicialSet K C) _⦋0⦌) :
+theorem functorSimplicialSetVertexEquiv_apply (x : (functorSimplicialSet K C) _⦋0⦌) :
     functorSimplicialSetVertexEquiv K C x =
       CartesianMonoidalCategory.lift (𝟙 K) (SSet.stdSimplex.isTerminalObj₀.from K) ≫
         functorSimplicialSetSimplexEquiv K C ⦋0⦌ x := by
@@ -41,25 +41,29 @@ private theorem functorSimplicialSetVertexEquiv_eq (x : (functorSimplicialSet K 
     Iso.refl_hom, Category.comp_id]
   congr 1
 
-/-- The two endpoints of an edge of the functor simplicial set are the two
-ends of its product map. -/
-private theorem functorSimplicialSetVertexEquiv_δ (e : (functorSimplicialSet K C) _⦋1⦌) (i : Fin 2) :
+/-- The faces of an edge of the functor simplicial set restrict its product
+map to the corresponding ends of the interval. -/
+theorem functorSimplicialSetVertexEquiv_δ (e : (functorSimplicialSet K C) _⦋1⦌) (i : Fin 2) :
     functorSimplicialSetVertexEquiv K C ((functorSimplicialSet K C).δ i e) =
       CartesianMonoidalCategory.lift (𝟙 K) (SSet.stdSimplex.isTerminalObj₀.from K ≫ SSet.stdSimplex.δ i) ≫
         functorSimplicialSetSimplexEquiv K C ⦋1⦌ e := by
-  rw [functorSimplicialSetVertexEquiv_eq]
+  rw [functorSimplicialSetVertexEquiv_apply]
   change _ ≫ functorSimplicialSetSimplexEquiv K C ⦋0⦌
     ((functorSimplicialSet K C).map (SimplexCategory.δ i).op e) = _
   rw [functorSimplicialSetSimplexEquiv_naturality, ← Category.assoc]
   congr 1
 
-private theorem functorSimplicialSetVertexEquiv_δ_one (e : (functorSimplicialSet K C) _⦋1⦌) :
+/-- The source of an edge of the functor simplicial set is the restriction
+of its product map along `ι₀`. -/
+theorem functorSimplicialSetVertexEquiv_δ_one (e : (functorSimplicialSet K C) _⦋1⦌) :
     functorSimplicialSetVertexEquiv K C ((functorSimplicialSet K C).δ 1 e) =
       SSet.ι₀ ≫ functorSimplicialSetSimplexEquiv K C ⦋1⦌ e := by
   rw [functorSimplicialSetVertexEquiv_δ, SSet.stdSimplex.δ_one_eq_const, SSet.comp_const]
   rfl
 
-private theorem functorSimplicialSetVertexEquiv_δ_zero (e : (functorSimplicialSet K C) _⦋1⦌) :
+/-- The target of an edge of the functor simplicial set is the restriction
+of its product map along `ι₁`. -/
+theorem functorSimplicialSetVertexEquiv_δ_zero (e : (functorSimplicialSet K C) _⦋1⦌) :
     functorSimplicialSetVertexEquiv K C ((functorSimplicialSet K C).δ 0 e) =
       SSet.ι₁ ≫ functorSimplicialSetSimplexEquiv K C ⦋1⦌ e := by
   rw [functorSimplicialSetVertexEquiv_δ, SSet.stdSimplex.δ_zero_eq_const, SSet.comp_const]
