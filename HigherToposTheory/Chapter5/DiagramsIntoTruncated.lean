@@ -1,5 +1,6 @@
 /-
-The proof of `hasLift_of_lastVertices_of_cells` follows `hasLift_of_firstVertices_of_cells` in
+The proofs of `hasLift_of_lastVertices_of_cells` and `hasLift_ihom_map_of_lastVertex` follow
+`hasLift_of_firstVertices_of_cells` and `hasLift_productBoundary_of_firstVertex` in
 LeanFormalizations/Quasicategories/ProductBoundaryFirstVertex.lean
 at add9228c0df77a23adcc9653d123929c556bdde1, with last vertices in place of first vertices and a
 bound on the dimension of the cells.
@@ -28,7 +29,7 @@ Let `K` be a simplicial set and `C` a quasicategory. We show that truncatedness 
 are the natural families of morphisms in the homotopy category of `C`. Truncated objects are
 those of [HTT Definition 5.5.6.1](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=511). The
 first statement is close to Proposition 5.5.6.5 there, which concerns limits of truncated objects,
-but here nothing is assumed about limits in `C` or about the size of `K`. When all objects of `C`
+but here nothing is assumed about limits in `C`, and `K` is any simplicial set in its universe. When all objects of `C`
 are truncated, it is Corollary 2.3.4.20 there.
 
 ## Main results
