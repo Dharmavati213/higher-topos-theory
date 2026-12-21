@@ -1057,7 +1057,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 6.1.4.4,Remark,6.1.4,576,558,planned,,
 6.1.4.5,Lemma,6.1.4,576,558,proved,HigherToposTheory.GroupoidResolution.ExhibitsGroupoidResolution.isIso_precomposition | HigherToposTheory.GroupoidResolution.trivialKanFibrations_forgetMap,Restriction on right mapping spaces out of an original colimit augmentation is a trivial Kan fibration. The canonical precomposition class commutes with both endpoint comparisons. Apply the supplied universal property to a realization of the ordinary restriction of the original target.
 6.1.4.6,Lemma,6.1.4,576,558,planned,,
-6.1.4.7,Lemma,6.1.4,577,559,planned,,
+6.1.4.7,Lemma,6.1.4,577,559,proved,HigherToposTheory.AugmentedParallelPair.isGeometricRealization_of_isLeftKan_coequalizer,"Hub #3178. The supplied left Kan extension along the original augmented parallel-pair inclusion is a colimit of its actual underlying simplicial object. The four literal restriction functors form a commuting square. Uniqueness of the induced left adjoints on homotopy categories identifies the two composites and transports the colimit condition to the original target cone. Countable comma indices suffice in every ambient universe."
 6.1.4.8,Lemma,6.1.4,577,559,proved,HigherToposTheory.AugmentedParallelPair.isIso_augmentationUnit_of_isLeftKan,Restriction of the supplied left Kan unit is an equivalence between the original augmentation arrows. The result holds for any target quasicategory with the supplied extension.
 6.1.5.1,Lemma,6.1.5,579,561,planned,,
 6.1.5.2,Proposition,6.1.5,580,562,planned,,
