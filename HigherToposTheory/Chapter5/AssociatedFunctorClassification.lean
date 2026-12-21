@@ -53,8 +53,8 @@ variable {C D : SSet.{u}}
 
 /-! ### Changing the endpoint comparisons -/
 
-/-- The same projection and target comparison with another specified comparison of a
-quasicategory to the strict zero fiber. -/
+/-- The same projection and target comparison with another specified comparison to the
+strict zero fiber. -/
 @[expose]
 def withSource (M : IntervalCorrespondence C D) {C' : SSet.{u}}
     (h₀ : C' ⟶ correspondenceFiber M.projection 0) (hh₀ : categoricalEquivalences h₀) :
@@ -66,8 +66,8 @@ def withSource (M : IntervalCorrespondence C D) {C' : SSet.{u}}
   sourceEquivalence := hh₀
   targetEquivalence := M.targetEquivalence
 
-/-- The same projection and source comparison with another specified comparison of a
-quasicategory to the strict one fiber. -/
+/-- The same projection and source comparison with another specified comparison to the
+strict one fiber. -/
 @[expose]
 def withTarget (M : IntervalCorrespondence C D) {D' : SSet.{u}}
     (h₁ : D' ⟶ correspondenceFiber M.projection 1) (hh₁ : categoricalEquivalences h₁) :
@@ -255,7 +255,7 @@ theorem HasEquivalenceTo.isAssociatedRight_iff {M₀ M₁ : IntervalCorresponden
   exact CartesianIntervalCorrespondence.isAssociatedRight_iff_of_equivalence M₀ M₁ s g w hs₀ hs₁
     hs h₀ h₁
 
-/-- Interval correspondences from `D` to `C` whose projection is a Cartesian
+/-- Interval correspondences from `C` to `D` whose projection is a Cartesian
 fibration. -/
 abbrev Cartesian (C D : SSet.{u}) : Type (u + 1) :=
   {M : IntervalCorrespondence C D // IsCartesianFibration M.projection}
@@ -269,7 +269,7 @@ def Cartesian.Equivalent (M₀ M₁ : Cartesian C D) : Prop :=
 /-- The equivalence relation of HTT Remark 5.2.1.6 on Cartesian correspondences. -/
 @[expose]
 def Cartesian.setoid (C D : SSet.{u}) : Setoid (Cartesian C D) :=
-  ⟨Cartesian.Equivalent, Relation.EqvGen.is_equivalence _⟩
+  Relation.EqvGen.setoid fun A B : Cartesian C D ↦ A.1.HasEquivalenceTo B.1
 
 /-- Equivalent Cartesian correspondences have the same associated functors. -/
 theorem Cartesian.Equivalent.isAssociatedRight_eq {M₀ M₁ : Cartesian C D}
