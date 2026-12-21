@@ -1096,6 +1096,8 @@ public import HigherToposTheory.Chapter7.CoveringNerveSheafCriterion
 public import HigherToposTheory.Chapter7.RelativeNerveMappingSections
 public import HigherToposTheory.Chapter7.SieveDescentSections
 public import HigherToposTheory.Chapter7.SieveDescentLimits
+public import HigherToposTheory.Chapter7.ConstantSimplicialPresheaves
+public import HigherToposTheory.Chapter7.DegreewiseSheafCounterexamples
 public import HigherToposTheory.Chapter7.RealizedCoveringNerve
 public import HigherToposTheory.Chapter7.RelativeSingularSectionsSheaf
 public import HigherToposTheory.Chapter1.KappaGoodCellTreePresentation
