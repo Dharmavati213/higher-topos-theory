@@ -6,6 +6,11 @@ import HigherToposTheory
 
 open CategoryTheory HigherToposTheory SSet
 
+-- The original pushout and its undercategory mapping comparison
+example : List Lean.Name :=
+  [``PushoutUndercategoryMapping.mappingIso, ``PushoutUndercategoryMapping.top_eq_arrowCone,
+    ``PushoutUndercategoryMapping.left_eq_arrowCone, ``PushoutUndercategoryMapping.bottom_eq_arrowCone]
+
 -- Enriched diagram models and good-cell descent
 example : List Lean.Name := [
   ``EnrichedFunctorCategory.exists_projectiveEnrichedDiagramModel,
