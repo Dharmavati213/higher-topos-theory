@@ -9,7 +9,7 @@ import Mathlib.Tactic.FinCases
 Positive witnesses and negative controls for:
 1. **HTT Proposition 7.1.2.1**: the model structure on `Over X` associated to a basis `B`, its
    uniqueness, and two concrete negative controls (`∅ → *` fails to be a weak equivalence;
-   `{0} ↪ I` fails to be a fibration).
+   `{0} ↪ ℝ` fails to be a fibration).
 2. **HTT Remark 7.1.2.2**: genuine basis dependence on the three-point Alexandrov space
    `threePtSpace`, where `threePtBasis₁` and `threePtBasis₂` are both topological bases giving
    distinct weak equivalences and distinct model structures.
@@ -43,7 +43,7 @@ theorem pointBase_positive :
         @weakEquivalences _ _ M'.categoryWithWeakEquivalences =
           spacesOverBaseWeakEquivalences X B →
         @fibrations _ _ M'.categoryWithFibrations = spacesOverBaseFibrations X B →
-        @cofibrations _ _ M'.categoryWithCofibrations = spacesOverBaseCofibrations X B) := by
+        M' = spacesOverBaseModelCategory X B) := by
   intro X B
   let _ := spacesOverBaseModelCategory X B
   refine ⟨?_, ?_, ?_, fun M' hW hF ↦ spacesOverBaseModelCategory_unique X B M' hW hF⟩

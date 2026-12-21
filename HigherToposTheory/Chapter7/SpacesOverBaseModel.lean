@@ -1,7 +1,6 @@
 module
 
 public import HigherToposTheory.Chapter1.EnrichedQuillenEquivalence
-public import HigherToposTheory.Chapter1.ProjectiveDiagramModel
 public import HigherToposTheory.Chapter1.SimplicialModelCriterion
 public import HigherToposTheory.Chapter7.RelativeSingularSectionsSheaf
 
@@ -2494,8 +2493,10 @@ private theorem spacesOverBase_hasFactorization_tcof (X : TopCat.{u}) (B : Set (
 
 /-- **HTT Proposition 7.1.2.1** (April 9, 2017, PDF p. 710, printed p. 692):
 For any topological space `X : TopCat.{u}` and any collection (in particular, any basis)
-`B : Set (Opens X)` of open subsets of `X`, there exists a model structure on `Over X` whose
-weak equivalences and fibrations are detected pointwise over `U ∈ B` by `Sing_X(-, U)`. -/
+`B : Set (Opens X)` of open subsets of `X`, there exists a unique model structure on `Over X` whose
+weak equivalences and fibrations are detected pointwise over `U ∈ B` by the covariant relative
+singular functor `Sing_X(-, U)` (`relativeSingularPostcomp`, correcting the printed typo
+`Sing_X(Z, U) → Sing_X(Y, U)` on HTT p. 693). -/
 @[instance_reducible]
 def spacesOverBaseModelCategory (X : TopCat.{u}) (B : Set (Opens X)) : ModelCategory (Over X) :=
   letI : CategoryWithFibrations (Over X) := ⟨spacesOverBaseFibrations X B⟩
@@ -2526,44 +2527,58 @@ def spacesOverBaseModelCategory (X : TopCat.{u}) (B : Set (Opens X)) : ModelCate
     cm5a := spacesOverBase_hasFactorization_tcof X B
     cm5b := spacesOverBase_hasFactorization_cof X B }
 
+/-- The weak equivalences of `spacesOverBaseModelCategory X B` are `spacesOverBaseWeakEquivalences X B`. -/
 theorem spacesOverBaseModelCategory_weakEquivalences (X : TopCat.{u}) (B : Set (Opens X)) :
     letI := spacesOverBaseModelCategory X B
     weakEquivalences (Over X) = spacesOverBaseWeakEquivalences X B := by rfl
 
+/-- The fibrations of `spacesOverBaseModelCategory X B` are `spacesOverBaseFibrations X B`. -/
 theorem spacesOverBaseModelCategory_fibrations (X : TopCat.{u}) (B : Set (Opens X)) :
     letI := spacesOverBaseModelCategory X B
     fibrations (Over X) = spacesOverBaseFibrations X B := by rfl
 
+/-- The cofibrations of `spacesOverBaseModelCategory X B` are `spacesOverBaseCofibrations X B`. -/
 theorem spacesOverBaseModelCategory_cofibrations (X : TopCat.{u}) (B : Set (Opens X)) :
     letI := spacesOverBaseModelCategory X B
     cofibrations (Over X) = spacesOverBaseCofibrations X B := by rfl
 
+/-- The trivial fibrations of `spacesOverBaseModelCategory X B` are the right lifting class of
+`spacesOverBaseGeneratingCofibrations X B`. -/
 theorem spacesOverBaseModelCategory_trivialFibrations (X : TopCat.{u}) (B : Set (Opens X)) :
     letI := spacesOverBaseModelCategory X B
     trivialFibrations (Over X) = (spacesOverBaseGeneratingCofibrations X B).rlp :=
   (spacesOverBaseGeneratingCofibrations_rlp X B).symm
 
+/-- The trivial cofibrations of `spacesOverBaseModelCategory X B` are the left lifting class of
+`spacesOverBaseFibrations X B` (the weak saturation of `spacesOverBaseGeneratingTrivialCofibrations X B`). -/
 theorem spacesOverBaseModelCategory_trivialCofibrations (X : TopCat.{u}) (B : Set (Opens X)) :
     letI := spacesOverBaseModelCategory X B
     trivialCofibrations (Over X) = (spacesOverBaseGeneratingTrivialCofibrations X B).rlp.llp :=
   (spacesOverBaseGeneratingTrivialCofibrations_rlp_llp_eq X B).symm
 
 /-- **Uniqueness part of HTT Proposition 7.1.2.1**: any model structure on `Over X` whose weak
-equivalences and fibrations are given by `(W)` and `(F)` has the exact same cofibrations as
-`spacesOverBaseModelCategory X B` (and agrees identically as a `ModelCategory`). -/
+equivalences and fibrations are given by `(W)` and `(F)` agrees identically as a `ModelCategory`
+with `spacesOverBaseModelCategory X B`. -/
 theorem spacesOverBaseModelCategory_unique (X : TopCat.{u}) (B : Set (Opens X))
     (M : ModelCategory (Over X))
     (hW : @weakEquivalences (Over X) _ M.categoryWithWeakEquivalences =
       spacesOverBaseWeakEquivalences X B)
     (hF : @fibrations (Over X) _ M.categoryWithFibrations =
       spacesOverBaseFibrations X B) :
-    @cofibrations (Over X) _ M.categoryWithCofibrations =
+    M = spacesOverBaseModelCategory X B := by
+  have hC : @cofibrations (Over X) _ M.categoryWithCofibrations =
       spacesOverBaseCofibrations X B := by
-  let _ := M
-  rw [← trivialFibrations_llp]
-  change (fibrations (Over X) ⊓ weakEquivalences (Over X)).llp = _
-  rw [hF, hW]
-  rfl
+    let _ := M
+    rw [← trivialFibrations_llp]
+    change (fibrations (Over X) ⊓ weakEquivalences (Over X)).llp = _
+    rw [hF, hW]
+    rfl
+  cases M with
+  | mk cF cC cW cm1a cm1b cm2 cm3a cm3b cm3c cm4a cm4b cm5a cm5b =>
+    cases cF; cases cC; cases cW
+    dsimp [spacesOverBaseModelCategory] at hW hF hC ⊢
+    subst hW; subst hF; subst hC
+    congr!
 
 end FiberwiseStrongNDRAndProp7121
 
@@ -3731,14 +3746,15 @@ def simplicialPresheafSimplicialTensorCotensor :
     isIso_tensor := presheaf_isIso_tensor B
     isIso_cotensor := presheaf_isIso_cotensor B }
 
-/-- The projective Kan–Quillen model structure on `Bᵒᵖ ⥤ SSet.{u}` is a simplicial model category. -/
-theorem projectiveKanQuillen_isSimplicialModelCategory :
+/-- The explicit tensor–cotensor structure `simplicialPresheafSimplicialTensorCotensor B` is
+compatible with the projective Kan–Quillen model structure on `Bᵒᵖ ⥤ SSet.{u}`. -/
+theorem projectiveKanQuillen_isModelCompatible :
     letI := simplicialPresheafEnrichedOrdinaryCategory B
     letI := projectiveKanQuillenModelCategory Bᵒᵖ
-    IsSimplicialModelCategory.{u} (Bᵒᵖ ⥤ SSet.{u}) := by
+    (simplicialPresheafSimplicialTensorCotensor B).IsModelCompatible := by
   let _ := simplicialPresheafEnrichedOrdinaryCategory B
   let _ := projectiveKanQuillenModelCategory Bᵒᵖ
-  refine ⟨simplicialPresheafSimplicialTensorCotensor B, ?_, ?_⟩
+  refine ⟨?_, ?_⟩
   · intro P Q K L i j hi hj
     rw [cofibration_iff, ← trivialFibrations_llp]
     intro E D p hp
@@ -3820,6 +3836,15 @@ theorem projectiveKanQuillen_isSimplicialModelCategory :
         (SSet.modelCategoryQuillen.fibration_iff _).2
           (antitone_rlp SSet.modelCategoryQuillen.J_le_monomorphisms _ (hV V))
       exact (rlp_monomorphisms_iff_simplicialGeometricWeakEquivalences_of_fibration _).1 (hV V)
+
+/-- The projective Kan–Quillen model structure on `Bᵒᵖ ⥤ SSet.{u}` is a simplicial model category. -/
+theorem projectiveKanQuillen_isSimplicialModelCategory :
+    letI := simplicialPresheafEnrichedOrdinaryCategory B
+    letI := projectiveKanQuillenModelCategory Bᵒᵖ
+    IsSimplicialModelCategory.{u} (Bᵒᵖ ⥤ SSet.{u}) :=
+  letI := simplicialPresheafEnrichedOrdinaryCategory B
+  letI := projectiveKanQuillenModelCategory Bᵒᵖ
+  ⟨simplicialPresheafSimplicialTensorCotensor B, projectiveKanQuillen_isModelCompatible B⟩
 
 end SimplicialPresheafModel
 
@@ -4757,12 +4782,13 @@ private theorem preservesLimits_relativeSingularFunctorAt (U : Opens X) :
     ((overTensorHom X).adj (openOverObj X U)).isRightAdjoint
   exact preservesLimits_of_natIso e.symm
 
-/-- **HTT §7.1.2 (p. 694)**: The model structure of Proposition 7.1.2.1 on `Over X` is compatible
-with its simplicial enrichment (`Y ⊗ Δⁿ ≅ Y × |Δⁿ|`), making `Over X` a simplicial model category. -/
-theorem spacesOverBase_isSimplicialModelCategory (B : Set (Opens X)) :
+/-- **HTT §7.1.2 (p. 694)**: The explicit tensor–cotensor structure
+`spacesOverBaseSimplicialTensorCotensor X` (`Y ⊗ Δⁿ ≅ Y × |Δⁿ|`) is compatible with the
+Proposition 7.1.2.1 model structure on `Over X`. -/
+theorem spacesOverBase_isModelCompatible (B : Set (Opens X)) :
     letI := spacesOverBaseEnrichedOrdinaryCategory X
     letI := spacesOverBaseModelCategory X B
-    IsSimplicialModelCategory.{u} (Over X) := by
+    (spacesOverBaseSimplicialTensorCotensor X).IsModelCompatible := by
   let _ := spacesOverBaseEnrichedOrdinaryCategory X
   let _ := spacesOverBaseModelCategory X B
   have hsq : ∀ (U : Opens X) {K L : SSet.{u}} {E D : Over X} (j : K ⟶ L) (p : E ⟶ D),
@@ -4846,7 +4872,7 @@ theorem spacesOverBase_isSimplicialModelCategory (B : Set (Opens X)) :
             Iso.inv_hom_id_assoc] }
     exact ⟨sqU, ⟨Arrow.isoMk eLE (Iso.refl _) (by
       simp [sqU, SimplicialTensorCotensor.cotensorComparison, sq])⟩⟩
-  refine ⟨spacesOverBaseSimplicialTensorCotensor X, ?_, ?_⟩
+  refine ⟨?_, ?_⟩
   · intro A C K L i j hi hj
     rw [cofibration_iff, ← trivialFibrations_llp]
     intro E D p hp
@@ -4911,6 +4937,16 @@ theorem spacesOverBase_isSimplicialModelCategory (B : Set (Opens X)) :
         (SSet.modelCategoryQuillen.fibration_iff _).2
           (antitone_rlp SSet.modelCategoryQuillen.J_le_monomorphisms _ (hU U))
       exact (rlp_monomorphisms_iff_simplicialGeometricWeakEquivalences_of_fibration _).1 (hU U)
+
+/-- **HTT §7.1.2 (p. 694)**: The model structure of Proposition 7.1.2.1 on `Over X` is compatible
+with its simplicial enrichment (`Y ⊗ Δⁿ ≅ Y × |Δⁿ|`), making `Over X` a simplicial model category. -/
+theorem spacesOverBase_isSimplicialModelCategory (B : Set (Opens X)) :
+    letI := spacesOverBaseEnrichedOrdinaryCategory X
+    letI := spacesOverBaseModelCategory X B
+    IsSimplicialModelCategory.{u} (Over X) :=
+  letI := spacesOverBaseEnrichedOrdinaryCategory X
+  letI := spacesOverBaseModelCategory X B
+  ⟨spacesOverBaseSimplicialTensorCotensor X, spacesOverBase_isModelCompatible X B⟩
 
 end SpacesOverBaseSimplicialModel
 
