@@ -1080,6 +1080,8 @@ public import HigherToposTheory.Chapter4.RelativeInitialityComparison
 public import HigherToposTheory.Chapter5.Localizations
 public import HigherToposTheory.Chapter5.FixedShapeLimitCompletion
 public import HigherToposTheory.Chapter5.TruncatedMorphisms
+public import HigherToposTheory.Chapter5.SpacesEdgeTransport
+public import HigherToposTheory.Chapter5.SpacesCotensorPoints
 public import HigherToposTheory.Chapter5.StronglySaturatedLocalEquivalences
 public import HigherToposTheory.Chapter5.StronglySaturatedClosure
 public import HigherToposTheory.Chapter5.SaturatedArrowRetracts
