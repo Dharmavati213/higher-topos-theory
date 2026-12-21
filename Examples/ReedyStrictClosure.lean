@@ -155,3 +155,53 @@ example : ∃ X ∈ ({.y, .z} : Set Cospan), X = .y ∧
     exact ((by decide : Cospan.y ≠ .z) hEq).elim
 
 end HigherToposTheory.Examples.ReedyStrictClosure
+
+namespace HigherToposTheory.Examples.ReedyOrderWithAutomorphisms
+
+open CategoryTheory
+
+/-- The one-object category of the group of order two. -/
+private inductive Point
+  | star
+
+private instance : Category Point where
+  Hom _ _ := Bool
+  id _ := false
+  comp := Bool.xor
+  id_comp f := by cases f <;> rfl
+  comp_id f := by cases f <;> rfl
+  assoc f g h := by cases f <;> cases g <;> cases h <;> rfl
+
+private def automorphism : Point.star ⟶ Point.star := true
+
+private instance : IsIso automorphism := ⟨⟨automorphism, rfl, rfl⟩⟩
+
+private abbrev allMaps : MorphismProperty Point := ⊤
+private abbrev isoMaps : MorphismProperty Point := MorphismProperty.isomorphisms Point
+
+private theorem orthogonalClasses : IsOrthogonalFactorizationSystem allMaps isoMaps :=
+  IsOrthogonalFactorizationSystem.top_isomorphisms
+
+private theorem wellFoundedStep : WellFounded (reedyStep allMaps isoMaps) := by
+  constructor
+  intro a
+  refine Acc.intro a fun b h ↦ ?_
+  have he : b = a := by cases b; cases a; rfl
+  exact ((reedyStep_iff.1 h).1 he).elim
+
+/-- The order and its minimum exist under the printed hypotheses even though
+the nonidentity automorphism precludes a Book `ReedyCategory` structure. -/
+example :
+    (∃ X ∈ (Set.univ : Set Point), ∀ Y ∈ (Set.univ : Set Point),
+      @LE.le Point (reedyObjectOrder orthogonalClasses wellFoundedStep).toLE Y X → Y = X) ∧
+    ¬ Nonempty (ReedyCategory Point) := by
+  refine ⟨exists_reedyObjectOrder_minimal orthogonalClasses wellFoundedStep
+    ⟨Point.star, Set.mem_univ _⟩, ?_⟩
+  rintro ⟨R⟩
+  obtain ⟨e, he⟩ := R.iso_eqToHom automorphism
+  have h : e = rfl := Subsingleton.elim _ _
+  rw [h] at he
+  have hfalse : true = false := he
+  cases hfalse
+
+end HigherToposTheory.Examples.ReedyOrderWithAutomorphisms
