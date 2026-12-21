@@ -1277,7 +1277,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 6.5.2.20,Remark,6.5.2,690,672,planned,,
 6.5.2.21,Remark,6.5.2,691,673,planned,,
 6.5.2.22,Remark,6.5.2,691,673,planned,,
-6.5.3.1,Notation,6.5.3,693,675,planned,,
+6.5.3.1,Notation,6.5.3,693,675,proved,HigherToposTheory.SimplicialCoskeleton.degreeAtMost | HigherToposTheory.SimplicialCoskeleton.truncatedIndexIso_inclusion | HigherToposTheory.SimplicialCoskeleton.nonempty_rightExtension | HigherToposTheory.SimplicialCoskeleton.RightExtension.inclusion_diagram | HigherToposTheory.SimplicialCoskeleton.RightExtension.coskeleton,Restriction uses the actual opposite nerve of the full ordinary truncated simplex category. It has a right adjoint with limits on the original outgoing comma categories. Only countable limits of the target are needed. The coskeleton is the composite of restriction and right extension.
 6.5.3.2,Definition,6.5.3,693,675,planned,,
 6.5.3.3,Remark,6.5.3,693,675,planned,,
 6.5.3.4,Lemma,6.5.3,694,676,planned,,
