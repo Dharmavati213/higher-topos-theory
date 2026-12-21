@@ -999,7 +999,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 5.5.9.9,Lemma,5.5.9,537,519,planned,,
 5.5.9.10,Remark,5.5.9,538,520,planned,,
 5.5.9.11,Notation,5.5.9,540,522,proved,HigherToposTheory.finiteSimplexSubsets,Uses nonempty finite subsets in each simplicial degree with direct image on every simplicial operator.
-5.5.9.12,Lemma,5.5.9,540,522,planned,,
+5.5.9.12,Lemma,5.5.9,540,522,proved,HigherToposTheory.FiniteSimplexSubsets.isWeaklyContractible_rightCone | HigherToposTheory.FiniteSimplexSubsets.isIso_map_projection_rightCone,The original upper-closed family over the right cone has a projection inverted in the Kan homotopy category. The finite-family contraction proves the printed conclusion without a finiteness restriction on the base of the cone.
 5.5.9.13,Lemma,5.5.9,542,524,proved,HigherToposTheory.FiniteSimplexSubsets.isWeaklyContractible | HigherToposTheory.FiniteSimplexSubsets.isIso_map_projection,The actual projection admits a section and is inverted by Kan localization. The two homotopies stay inside the given upper-closed family and retain its projection.
 5.5.9.14,Proposition,5.5.9,543,525,planned,,
 5.5.9.15,Lemma,5.5.9,543,525,planned,,
