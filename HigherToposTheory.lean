@@ -957,6 +957,7 @@ public import HigherToposTheory.Chapter4.FunctorSimplicialSetEquivalences
 public import HigherToposTheory.Chapter2.JoyalFibrancy
 public import HigherToposTheory.Chapter2.JoyalModelCategory
 public import HigherToposTheory.Chapter2.BergnerEquivalenceLifting
+public import HigherToposTheory.Chapter1.KanJoyalModelComparison
 public import HigherToposTheory.Chapter2.JoyalBergnerComparison
 public import HigherToposTheory.Chapter2.JoyalBergnerSmallGeneration
 public import HigherToposTheory.Chapter2.CategoricalFibrationInnerFibration
