@@ -1073,6 +1073,7 @@ public import HigherToposTheory.Chapter7.HeytingDimension
 public import HigherToposTheory.Chapter7.StrictInitialTruncation
 public import HigherToposTheory.Chapter7.InitialSourceMonomorphisms
 public import HigherToposTheory.Chapter7.ClosedComplementLocality
+public import HigherToposTheory.Chapter7.HomotopyDimension
 public import HigherToposTheory.Chapter7.CoveringDimension
 public import HigherToposTheory.Chapter7.CoveringNervePresheaf
 public import HigherToposTheory.Chapter7.TopologicalProperMaps
