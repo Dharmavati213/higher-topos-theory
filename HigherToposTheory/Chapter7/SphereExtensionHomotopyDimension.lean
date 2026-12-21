@@ -7,6 +7,7 @@ public import HigherToposTheory.Chapter7.RelativeSingularBasisSheaf
 public import HigherToposTheory.Chapter7.SphereLocalExtension
 
 import HigherToposTheory.Chapter7.SheafLimits
+import Mathlib.Tactic.TFAE
 import HigherToposTheory.Chapter7.StrictSheafGlobalSections
 import all HigherToposTheory.Chapter7.LocalBoundaryFillers
 
@@ -31,6 +32,9 @@ continuous extension `X → Sᵐ` of `f₀`.
 
 ## Main results
 
+- `coveringDim_homotopyDim_sphereExtension_tfae`: HTT Corollary 7.2.3.7 as a `List.TFAE`.
+- `exists_hasHomotopyDimensionLE_sheavesOfSpace_iff`: condition (2) at a single final object.
+- `hasCoveringDimLE_iff_hasSphereExtensionProperty`: condition (3) for `m = n` alone suffices.
 - `HasHomotopyDimensionLE.hasSphereExtensionProperty`: the implication (2) ⇒ (3).
 - `exists_local_boundary_filler_relativeSingularSheaf_extensionSpace`: the sheaf of extensions of
   `f₀ : A → Sᵐ` has local boundary fillers in degrees `k ≤ m` over every open subset.
@@ -50,6 +54,7 @@ space `extensionSpace f₀ → X`. These satisfy descent on the basis of open F�
 (`exists_local_boundary_filler_extensionSpace`), hence over every open subset. This makes
 `F ⟶ t` `n`-connective (`isNConnective_of_local_boundary_fillers`). By (2) there is a morphism
 `t ⟶ F`, that is, a global section of `F`, which is a continuous extension of `f₀`.
+(1) ⇒ (2) is HTT Theorem 7.2.3.6 and (3) ⇒ (1) is `HasSphereExtensionProperty.hasCoveringDimLE`.
 -/
 
 public section
@@ -192,6 +197,58 @@ theorem HasHomotopyDimensionLE.hasSphereExtensionProperty [T2Space X] [Paracompa
 
 end Extension
 
+/-! ### The corollary -/
+
+section Corollary
+
+variable {X : Type u} [TopologicalSpace X]
+
+/-- **HTT Corollary 7.2.3.7.** For a paracompact Hausdorff space `X` and `n : ℕ` the following are
+equivalent:
+1. `X` has covering dimension at most `n`;
+2. `Shv(X)` has homotopy dimension at most `n` (at every final object);
+3. for every `m ≥ n`, every continuous map from a closed subset of `X` to `Sᵐ` extends
+   continuously to `X`.
+
+`Shv(X)` has a final object (`hasHomotopyDimensionLE_sheavesOfSpace`), so condition 2 can equally
+be asked at one final object (`exists_hasHomotopyDimensionLE_sheavesOfSpace_iff`). -/
+theorem coveringDim_homotopyDim_sphereExtension_tfae [T2Space X] [ParacompactSpace X] (n : ℕ) :
+    List.TFAE [
+      HasCoveringDimLE X n,
+      ∀ t, IsFinal (sheavesOfSpace (ULift.{u + 1} X) spaces.{u} : SSet.{u + 1}) t →
+        HasHomotopyDimensionLE (sheavesOfSpace (ULift.{u + 1} X) spaces.{u} : SSet.{u + 1}) t n,
+      ∀ m : ℕ, n ≤ m → HasSphereExtensionProperty X m] := by
+  tfae_have 1 → 2 := fun h ↦ (hasHomotopyDimensionLE_sheavesOfSpace (hX := h)).2
+  tfae_have 2 → 3 := fun h m hnm ↦ by
+    obtain ⟨t, ht⟩ := exists_isFinal_sheavesOfSpace
+      (C := spaces.{u}) (X := ULift.{u + 1} X) ⟨_, isFinal_onePointSpace⟩
+    exact (h t ht).hasSphereExtensionProperty ht hnm
+  tfae_have 3 → 1 := fun h ↦ (h n le_rfl).hasCoveringDimLE
+  tfae_finish
+
+/-- Condition 2 of HTT Corollary 7.2.3.7 at a single final object: for a paracompact Hausdorff
+space `X`, some final object `t` of `Shv(X)` has `HasHomotopyDimensionLE t n` exactly when `X` has
+covering dimension at most `n`. -/
+theorem exists_hasHomotopyDimensionLE_sheavesOfSpace_iff [T2Space X] [ParacompactSpace X]
+    (n : ℕ) :
+    (∃ t, IsFinal (sheavesOfSpace (ULift.{u + 1} X) spaces.{u} : SSet.{u + 1}) t ∧
+      HasHomotopyDimensionLE (sheavesOfSpace (ULift.{u + 1} X) spaces.{u} : SSet.{u + 1}) t n) ↔
+      HasCoveringDimLE X n := by
+  refine ⟨fun ⟨t, ht, h⟩ ↦ (h.hasSphereExtensionProperty ht le_rfl).hasCoveringDimLE,
+    fun h ↦ ?_⟩
+  obtain ⟨⟨t, ht⟩, h'⟩ := hasHomotopyDimensionLE_sheavesOfSpace (hX := h)
+  exact ⟨t, ht, h' t ht⟩
+
+/-- For a paracompact Hausdorff space, covering dimension at most `n` is equivalent to the
+extension property for the single sphere `Sⁿ`, the case `m = n` of condition 3 of HTT
+Corollary 7.2.3.7. -/
+theorem hasCoveringDimLE_iff_hasSphereExtensionProperty [T2Space X] [ParacompactSpace X]
+    (n : ℕ) : HasCoveringDimLE X n ↔ HasSphereExtensionProperty X n :=
+  ⟨fun h ↦ by
+    have e := (coveringDim_homotopyDim_sphereExtension_tfae (X := X) n).out 1 3
+    exact e.1 h n le_rfl, HasSphereExtensionProperty.hasCoveringDimLE⟩
+
+end Corollary
 
 end
 

@@ -4,7 +4,7 @@ import HigherToposTheory.Chapter7.SphereExtensionHomotopyDimension
 
 /-!
 A `module` import of `HigherToposTheory.Chapter7.SphereExtensionHomotopyDimension` exposes
-the implication (2) ⇒ (3) of HTT Corollary 7.2.3.7 and its steps. The extension property of
+HTT Corollary 7.2.3.7 and the steps of the implication (2) ⇒ (3). The extension property of
 condition (3) stays exposed, so a hypothesis of that form can be applied directly downstream.
 -/
 
@@ -14,7 +14,10 @@ example : List Lean.Name :=
   [``simplicialMapClasses_map_sheafSectionsRestriction_comp,
     ``exists_local_boundary_filler_of_isBasis,
     ``exists_local_boundary_filler_relativeSingularSheaf_extensionSpace,
-    ``HasHomotopyDimensionLE.hasSphereExtensionProperty]
+    ``HasHomotopyDimensionLE.hasSphereExtensionProperty,
+    ``coveringDim_homotopyDim_sphereExtension_tfae,
+    ``exists_hasHomotopyDimensionLE_sheavesOfSpace_iff,
+    ``hasCoveringDimLE_iff_hasSphereExtensionProperty]
 
 -- Condition (3) unfolds to an extension statement for each closed subset.
 example {X : Type} [TopologicalSpace X] {n : ℕ} (h : HasSphereExtensionProperty X n)
