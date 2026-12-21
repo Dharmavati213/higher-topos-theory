@@ -1295,6 +1295,7 @@ public import HigherToposTheory.Chapter7.SphereMapExtension
 public import HigherToposTheory.Chapter7.SphereLocalExtension
 public import HigherToposTheory.Chapter7.SpacesEffectiveEpimorphisms
 public import HigherToposTheory.Chapter7.LocalSectionsEffectiveEpimorphisms
+public import HigherToposTheory.Chapter7.PresheafHomotopyDimension
 public import HigherToposTheory.Chapter1.HomotopyPullback
 public import HigherToposTheory.Chapter5.JoyalHomotopyPullbacks
 public import HigherToposTheory.Chapter7.KSheafLocality
@@ -1305,3 +1306,5 @@ public import HigherToposTheory.Chapter7.PresheafHomotopyDimension
 public import HigherToposTheory.Chapter7.SphereMapExtension
 public import HigherToposTheory.Chapter7.SphereLocalExtension
 public import HigherToposTheory.Chapter7.SphereExtensionHomotopyDimension
+public import HigherToposTheory.Chapter7.YonedaPathComponents
+public import HigherToposTheory.Chapter7.LocallyHomotopyDimension
