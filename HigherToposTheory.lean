@@ -515,6 +515,7 @@ public import HigherToposTheory.Chapter3.CartesianFibrantCharacterization
 public import HigherToposTheory.Chapter3.MarkedPushoutProducts
 public import HigherToposTheory.Chapter3.MarkedInducedPrism
 public import HigherToposTheory.Chapter2.LocallyCartesianConsequences
+public import HigherToposTheory.Chapter2.InnerFibrationSimplexPullbacks
 public import HigherToposTheory.Chapter2.ProductSimplexTests
 public import HigherToposTheory.Chapter2.CartesianCriterionCounterexample
 public import HigherToposTheory.Chapter2.MinimalInnerFibrations
