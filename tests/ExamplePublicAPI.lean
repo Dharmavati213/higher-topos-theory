@@ -1472,3 +1472,8 @@ example : List Lean.Name :=
     ``isRightAnodyne_of_section_fixedHomotopy,
     ``exists_fiberwiseHomotopy_section_not_leftAnodyne,
     ``exists_fiberwiseHomotopy_section_not_rightAnodyne]
+
+-- Filtered colimits in left exact localizations (HTT Example 7.3.4.6)
+example : List Lean.Name := [
+  ``IsLocalizationEndofunctor.leftExactColimitSection,
+  ``IsLocalizationEndofunctor.leftExactFilteredColimits_essentialImage]
