@@ -24,18 +24,24 @@ Fix ∞-categories `C` and `D` and a functor `f : C ⟶ D` with a right adjoint.
   pairs with coherent units. Exactly the right adjoints of `f` occur as right
   endpoints of vertices (`RightAdjointSpace.exists_functor_eq_iff`). The fibre
   is a contractible Kan complex (`trivialKanFibrations_rightAdjointSpace`,
-  `rightAdjointSpace_kanComplex`, `isWeaklyContractible_rightAdjointSpace`).
+  `kanComplex_rightAdjointSpace`, `isWeaklyContractible_rightAdjointSpace`).
 
 The unit data cannot be dropped. Without it, the space of right adjoints would
-be the full subcategory of `Fun(D, C)` on the right adjoints of `f`, whose
-mapping spaces need not be contractible.
+be the core of the full subcategory of `Fun(D, C)` on the right adjoints of
+`f`, and its spaces of self-equivalences need not be contractible. For example,
+the identity of the nerve of the group `ℤ` is its own right adjoint, and every
+element of the centre `ℤ` gives a self-equivalence of it (compare
+`Examples/AdjointFunctorCategories.lean`). This remark is not formalized.
 
 The book derives the first clause from HTT 5.2.1.3 and 5.2.1.4 and
 defers the second. Here both clauses come from the simplicial set of paired
 adjunctions built for HTT Proposition 5.2.6.2. Its left endpoint projection has
 the right lifting property against every monomorphism
 (`TwistedAttachment.endpointFibrations`), so its fibre over `f` is a
-contractible Kan complex. Two right adjoints give two vertices of that fibre.
+contractible Kan complex. The strict fibre is also a homotopy fibre: it is a
+pullback of a fibration between fibrant objects, since the left endpoint
+projection is a trivial fibration onto the quasicategory `FunLeft C D`. Two
+right adjoints give two vertices of that fibre.
 A map out of the free-living isomorphism joins them, and the right endpoint
 projection carries that map to an equivalence in `Fun(D, C)`.
 -/
@@ -51,8 +57,6 @@ universe u
 namespace HigherToposTheory.AdjointFunctorCategories
 
 noncomputable section
-
-set_option backward.isDefEq.respectTransparency false
 
 variable {C D : SSet.{u}}
 
@@ -82,19 +86,26 @@ abbrev RightAdjointSpace [C.Quasicategory] (f : C ⟶ D)
     (hf : ∃ g, IsQuasicategoryLeftAdjoint f g) : SSet.{u} :=
   pullback (leftEndpoint C D) (leftAdjointPoint hf)
 
+/-- The projection of the space of right adjoints to the opposite of the
+quasicategory of right adjoints: the right endpoint of the paired adjunction. -/
+abbrev RightAdjointSpace.rightProjection [C.Quasicategory] (f : C ⟶ D)
+    (hf : ∃ g, IsQuasicategoryLeftAdjoint f g) :
+    RightAdjointSpace f hf ⟶ (FunRight D C : SSet).op :=
+  pullback.fst (leftEndpoint C D) (leftAdjointPoint hf) ≫ rightEndpoint C D
+
 /-- The right adjoint at a vertex of the space of right adjoints: the functor at
 the right endpoint of the paired adjunction. -/
 def RightAdjointSpace.functor [C.Quasicategory] {f : C ⟶ D}
     {hf : ∃ g, IsQuasicategoryLeftAdjoint f g} (v : (RightAdjointSpace f hf) _⦋0⦌) :
     D ⟶ C :=
   functorSimplicialSetVertexEquiv D C
-    (SSet.opObjEquiv ((pullback.fst (leftEndpoint C D) (leftAdjointPoint hf) ≫
-      rightEndpoint C D).app _ v)).val
+    (SSet.opObjEquiv ((RightAdjointSpace.rightProjection f hf).app _ v)).val
 
 private theorem leftAt_id (l : Pt ⟶ (FunLeft C D : SSet)) :
     leftAt l (𝟙 Pt) = functorSimplicialSetVertexEquiv C D (SSet.yonedaEquiv l).val :=
   (vert_decode (l ≫ (FunLeft C D).ι)).symm
 
+set_option backward.isDefEq.respectTransparency false in
 private theorem rightAt_id (r : Pt ⟶ (FunRight D C : SSet).op) :
     rightAt r (𝟙 Pt) =
       functorSimplicialSetVertexEquiv D C (SSet.opObjEquiv (SSet.yonedaEquiv r)).val := by
@@ -210,27 +221,18 @@ theorem trivialKanFibrations_rightAdjointSpace [C.Quasicategory] [D.Quasicategor
   exact trivialKanFibrations.of_isPullback (IsPullback.of_hasPullback _ _) hp
 
 /-- The space of right adjoints with unit data is a Kan complex. -/
-theorem rightAdjointSpace_kanComplex [C.Quasicategory] [D.Quasicategory]
+theorem kanComplex_rightAdjointSpace [C.Quasicategory] [D.Quasicategory]
     {f : C ⟶ D} (hf : ∃ g, IsQuasicategoryLeftAdjoint f g) :
     (RightAdjointSpace f hf).KanComplex := by
-  have h := trivialKanFibrations_rightAdjointSpace hf
-  rw [trivialKanFibrations_eq_rlp_monomorphisms] at h
-  change HomotopicalAlgebra.Fibration (terminal.from _)
-  rw [SSet.modelCategoryQuillen.fibration_iff]
-  let e : (Δ[0] : SSet.{u}) ≅ ⊤_ SSet.{u} :=
-    stdSimplex.isTerminalObj₀.uniqueUpToIso terminalIsTerminal
-  have hfac : terminal.from (RightAdjointSpace f hf) =
-      stdSimplex.isTerminalObj₀.from _ ≫ e.hom := terminal.hom_ext _ _
-  rw [hfac]
-  intro A B j hj
-  exact ((monomorphisms SSet.{u}).rlp.comp_mem _ _ h (MorphismProperty.of_isIso _ _)) j
-    (SSet.modelCategoryQuillen.J_le_monomorphisms _ hj)
+  have := LeanFormalizations.Quasicategories.kanComplex_standardPoint.{u}
+  have := fibration_of_trivialKanFibrations (trivialKanFibrations_rightAdjointSpace hf)
+  exact HomotopicalAlgebra.isFibrant_of_fibration (stdSimplex.isTerminalObj₀.from _)
 
 /-- The space of right adjoints with unit data is weakly contractible. -/
 theorem isWeaklyContractible_rightAdjointSpace [C.Quasicategory] [D.Quasicategory]
     {f : C ⟶ D} (hf : ∃ g, IsQuasicategoryLeftAdjoint f g) :
     IsWeaklyContractible (RightAdjointSpace f hf) := by
-  have := rightAdjointSpace_kanComplex hf
+  have := kanComplex_rightAdjointSpace hf
   exact (trivialKanFibrations_terminal_iff_isWeaklyContractible_of_kanComplex _).1
     (trivialKanFibrations_rightAdjointSpace hf)
 
@@ -297,7 +299,7 @@ theorem IsQuasicategoryLeftAdjoint.areHomotopic_rightAdjoint [C.Quasicategory]
     exists_coherentIso_op_map (trivialKanFibrations_rightAdjointSpace hf) v v'
   let H : SSet.coherentIso.{u} ⟶ functorSimplicialSet D C :=
     (opFunctorCompOpFunctorIso.app SSet.coherentIso).inv ≫
-      opFunctor.map (k ≫ pullback.fst _ _ ≫ rightEndpoint C D) ≫
+      opFunctor.map (k ≫ RightAdjointSpace.rightProjection f hf) ≫
         (opFunctorCompOpFunctorIso.app _).hom ≫ (FunRight D C).ι
   have := coherentIso_kanComplex.{u}
   refine (areHomotopic_iff_exists_contractibleKan_hom coherentIso_isWeaklyContractible

@@ -8,10 +8,11 @@ open scoped Simplicial
 
 example : List Lean.Name :=
   [``IsQuasicategoryLeftAdjoint.areHomotopic_rightAdjoint, ``leftAdjointPoint,
-    ``leftAdjointPoint_functor, ``RightAdjointSpace, ``RightAdjointSpace.functor,
+    ``leftAdjointPoint_functor, ``RightAdjointSpace, ``RightAdjointSpace.rightProjection,
+    ``RightAdjointSpace.functor,
     ``RightAdjointSpace.isQuasicategoryLeftAdjoint_functor,
     ``RightAdjointSpace.exists_functor_eq_iff, ``trivialKanFibrations_rightAdjointSpace,
-    ``rightAdjointSpace_kanComplex, ``isWeaklyContractible_rightAdjointSpace]
+    ``kanComplex_rightAdjointSpace, ``isWeaklyContractible_rightAdjointSpace]
 
 universe u
 
