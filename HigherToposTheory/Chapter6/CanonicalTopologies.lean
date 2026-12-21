@@ -59,7 +59,10 @@ exact `F`. As elsewhere in the Book (`spaces.{u} : SSet.{u+1}`, ledger 1.2.16.4)
   it is presentable, so it has all small colimits, and its colimits are universal (HTT Definition
   6.2.3.1). Effectiveness of groupoids is not used.
 - Coproducts are only asked for `w`-small index sets. Asking for coproducts indexed by every type
-  of the universe of `X` would force `X` to be equivalent to a poset (Freyd's argument).
+  of the universe of `X` would force the homotopy category of `X` to be thin (Freyd's argument;
+  in fact `X` is then essentially a poset). Choosing `w` at least `v`, for example `w = v`, makes
+  every `A : Type v` `w`-small and so returns to this degenerate case; the intended choice is
+  `v = w + 1`.
 
 **Route.** The printed proof of transitivity uses HTT Corollary 6.2.3.11 (coproducts of effective
 epimorphisms) on a doubly indexed coproduct. Here all three axioms are proved in the subobject
@@ -454,7 +457,8 @@ families are small collections), and
 such that `φ` is the induced map: `φ ∘ ι_a` is homotopic to `F (g a)` for every `a`. The leg
 `ι_a` appears as an edge `ℓ` with the simplex of the leg and with source `F (x a)`.
 
-Whether `φ` is an effective epimorphism depends only on these triangles
+When `X` has universal `N(Δ)ᵒᵖ`-indexed colimits and universal `w`-small coproducts, and all
+colimits of these shapes, whether `φ` is an effective epimorphism depends only on these triangles
 (`isEffectiveEpimorphism_iff_forall_joinConeLeg_comp`). By `isCanonicalCovering_iff_forall_isIso`,
 being a canonical covering does not depend on the chosen family, coproduct or induced map when
 `C` is `w`-small and `X` has universal `w`-small coproducts. -/
