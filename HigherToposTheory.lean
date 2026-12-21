@@ -661,6 +661,7 @@ public import HigherToposTheory.Chapter6.EffectiveRelationsInSets
 public import HigherToposTheory.Chapter6.GroupoidObjectsInSets
 public import HigherToposTheory.Chapter6.AugmentedSimplicialObjects
 public import HigherToposTheory.Chapter6.AugmentationLeftKanExtension
+public import HigherToposTheory.Chapter6.CoequalizerSimplicialResolution
 public import HigherToposTheory.Chapter6.SplitAugmentedSimplicialColimits
 public import HigherToposTheory.Chapter6.TerminalShiftSimplicialObject
 public import HigherToposTheory.Chapter6.SemiSimplexCofinality
@@ -940,8 +941,8 @@ public import HigherToposTheory.Chapter4.SmoothFilteredColimits
 public import HigherToposTheory.Chapter4.BifibrationProjectionSmooth
 public import HigherToposTheory.Chapter5.TruncatedObjects
 public import HigherToposTheory.Chapter7.ParacompactOpenBasis
-public import HigherToposTheory.Chapter7.TopologicalTowerProducts
 public import HigherToposTheory.Chapter7.CompletelyRegularCompactification
+public import HigherToposTheory.Chapter7.TopologicalTowerProducts
 public import HigherToposTheory.Chapter4.CoproductColimits
 public import HigherToposTheory.Chapter4.KappaSmallColimitPreservation
 public import HigherToposTheory.Chapter2.HomotopicMorphisms
