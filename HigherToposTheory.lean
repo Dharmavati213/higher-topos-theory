@@ -1230,6 +1230,7 @@ public import HigherToposTheory.Chapter7.HomotopyDimension
 public import HigherToposTheory.Chapter7.CoveringDimension
 public import HigherToposTheory.Chapter7.CoveringDimensionHomotopyDim
 public import HigherToposTheory.Chapter7.CoveringDimensionSpheres
+public import HigherToposTheory.Chapter7.InductiveAndInverseLimitDim
 public import HigherToposTheory.Chapter7.CoveringNervePresheaf
 public import HigherToposTheory.Chapter7.TopologicalProperMaps
 public import HigherToposTheory.Chapter7.PointedObjects
