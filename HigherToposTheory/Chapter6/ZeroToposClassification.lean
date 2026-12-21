@@ -1,12 +1,28 @@
 module
 
+public import HigherToposTheory.Chapter5.KappaContinuity
+public import HigherToposTheory.Chapter5.Localizations
+public import HigherToposTheory.Chapter6.LeftExactLocalizations.Forward
 public import HigherToposTheory.Chapter6.ZeroTopoiLocales
 public import HigherToposTheory.Chapter6.SubterminalPresheaves
 public import Mathlib.Order.Nucleus
 public import Mathlib.Order.UpperLower.Hom
 public import Mathlib.CategoryTheory.Category.GaloisConnection
 
+import HigherToposTheory.Chapter2.CartesianFiberSequences
+import HigherToposTheory.Chapter2.InnerFibrationsJoyal
+import HigherToposTheory.Chapter1.GeometricFunctorInvariance
+import HigherToposTheory.Chapter4.GeneralLeftKanExtensionAdjunction
+import HigherToposTheory.Chapter4.NerveHomotopyTheorems
+import HigherToposTheory.Chapter5.AdjointColimitPreservation
+import HigherToposTheory.Chapter5.AdjunctionComposition
+import HigherToposTheory.Chapter5.AdjunctionUnitCriterion
+import LeanFormalizations.Quasicategories.FilteredCategoricalEquivalence
+import LeanFormalizations.Quasicategories.FilteredVertexCones
+import all HigherToposTheory.Chapter2.CoherentNerveRightMappingUniverse
 import all HigherToposTheory.Chapter2.NCategoryTruncation
+import all HigherToposTheory.Chapter6.ZeroTopoiLocales
+import all LeanFormalizations.Quasicategories.SimplicialJoinQuasicategory
 import all HigherToposTheory.Chapter5.TruncatedObjects
 import all HigherToposTheory.Chapter5.FullFactorizationSystem
 import all HigherToposTheory.Chapter6.SubterminalPresheaves
@@ -18,6 +34,9 @@ import all HigherToposTheory.Chapter6.SubterminalPresheaves
 April 2017, printed p. 644. We use the sieve presentation of proposition-valued
 presheaves from the proof of Theorem 6.4.2.1. The localization of its poset nerve
 is expressed by a Galois insertion whose reflector preserves finite meets.
+At a regular cardinal above the size of the order, a filtered diagram has
+a greatest image value. This gives a common continuity rank for the
+reflector and inclusion, including on the literal subterminal presheaves.
 -/
 
 @[expose] public section
@@ -26,7 +45,7 @@ open CategoryTheory Order SSet
 open LeanFormalizations.Quasicategories
 open scoped Simplicial
 
-universe u
+universe u v
 
 namespace HigherToposTheory
 
@@ -46,6 +65,151 @@ def InfinitySieve.lowerSetOrderIso (C : SSet.{u}) :
   left_inv _ := InfinitySieve.ext fun _ ↦ Iff.rfl
   right_inv _ := SetLike.coe_injective rfl
   map_rel_iff' := Iff.rfl
+
+section FilteredPosetNerves
+
+open Opposite
+
+/-- At a rank larger than the target order, a filtered diagram has a greatest
+value attained at a vertex. The discrete family is indexed by the image,
+with one chosen representative per value. -/
+theorem exists_greatest_posetNerveEval {K : SSet.{u}} {P : Type u} [PartialOrder P]
+    {κ : Cardinal.{v}} (hK : HigherToposTheory.IsKappaFiltered K κ)
+    (p : K ⟶ nerve P) (hP : HasCardinalLT P κ) :
+    ∃ x : K _⦋0⦌, IsGreatest (Set.range (posetNerveEval p)) (posetNerveEval p x) := by
+  classical
+  let value := posetNerveEval p
+  let rep (a : Set.range value) : K _⦋0⦌ := a.property.choose
+  have hrep (a : Set.range value) : value (rep a) = a := a.property.choose_spec
+  have hImage : HasCardinalLT (Set.range value) κ :=
+    hP.of_injective Subtype.val Subtype.val_injective
+  obtain ⟨x, hx⟩ := ((isKappaFiltered_iff_shared K κ).1 hK).exists_commonTarget hImage rep
+  refine ⟨x, Set.mem_range_self x, ?_⟩
+  intro a ha
+  obtain ⟨e⟩ := hx ⟨a, ha⟩
+  have heq : value (rep ⟨a, ha⟩) = a := hrep ⟨a, ha⟩
+  rw [← heq]
+  exact leOfHom (CategoryTheory.nerve.homEquiv (e.map p))
+
+/-- A filtered colimit in a nerve of size less than the filtering rank has
+literal apex equal to a greatest value of its diagram. -/
+theorem isGreatest_rightConeApex_of_isKappaFiltered {K : SSet.{u}}
+    {P : Type u} [PartialOrder P] {κ : Cardinal.{v}}
+    (hK : HigherToposTheory.IsKappaFiltered K κ) (hP : HasCardinalLT P κ)
+    (c : simplicialRightCone K ⟶ nerve P) (hc : IsColimitDiagram c) :
+    IsGreatest (Set.range (posetNerveEval (simplicialRightConeDiagram.app K ≫ c)))
+      (rightConeApex c) := by
+  obtain ⟨x, hx⟩ :=
+    exists_greatest_posetNerveEval hK (simplicialRightConeDiagram.app K ≫ c) hP
+  have hApex := ((isColimitDiagram_nerve_iff c).1 hc).unique hx.isLUB
+  rw [hApex]
+  exact hx
+
+/-- A poset nerve admits filtered colimits at every regular rank above its
+cardinality. The cocone is obtained by adjoining the greatest diagram value. -/
+theorem hasKappaFilteredColimits_nerve {P : Type u} [PartialOrder P] {κ : Cardinal.{v}}
+    (hκ : κ.IsRegular) (hP : HasCardinalLT P κ) :
+    HasKappaFilteredColimits (nerve P) κ where
+  quasicategory := inferInstance
+  isRegular := hκ
+  exists_colimit {K} hK p := by
+    obtain ⟨x, hx⟩ := exists_greatest_posetNerveEval hK p hP
+    let pt : (Δ[0] : SSet.{u}) ⟶ nerve P := SSet.const (p.app (op ⦋0⦌) x)
+    have hp : ∀ y z, posetNerveEval p y ≤ posetNerveEval pt z :=
+      fun y _ ↦ hx.2 (Set.mem_range_self y)
+    let e := nervePosetJoinHomEquiv K (Δ[0] : SSet.{u}) P
+    let c := e.symm ⟨(p, pt), hp⟩
+    have hBase : simplicialRightConeDiagram.app K ≫ c = p :=
+      nervePosetJoinHomEquiv_symm_inl _
+    have hPoint : simplicialRightConePoint.app K ≫ c = pt :=
+      nervePosetJoinHomEquiv_symm_inr _
+    refine ⟨c, hBase, (isColimitDiagram_nerve_iff c).2 ?_⟩
+    change IsLUB (Set.range (posetNerveEval (simplicialRightConeDiagram.app K ≫ c)))
+      (posetNerveEval (simplicialRightConePoint.app K ≫ c) (stdSimplex.obj₀Equiv.symm 0))
+    rw [hBase, hPoint]
+    exact hx.isLUB
+
+/-- Every monotone map from a poset of size less than `κ` preserves actual
+`κ`-filtered colimit cones. -/
+theorem isKappaContinuous_nerveMap {P Q : Type u} [PartialOrder P] [PartialOrder Q]
+    {κ : Cardinal.{v}} (hκ : κ.IsRegular) (hP : HasCardinalLT P κ)
+    (f : P →o Q) : IsKappaContinuous (nerveMap f.monotone.functor) κ where
+  domain := hasKappaFilteredColimits_nerve hκ hP
+  codomain := inferInstance
+  preserves_colimit {K} hK c hc := by
+    obtain ⟨⟨x, hx⟩, hUpper⟩ := isGreatest_rightConeApex_of_isKappaFiltered hK hP c hc
+    apply (isColimitDiagram_nerve_iff _).2
+    change IsLUB (Set.range (f ∘ posetNerveEval (simplicialRightConeDiagram.app K ≫ c)))
+      (f (rightConeApex c))
+    apply IsGreatest.isLUB
+    refine ⟨⟨x, congrArg f hx⟩, ?_⟩
+    rintro _ ⟨y, rfl⟩
+    exact f.monotone (hUpper (Set.mem_range_self y))
+
+end FilteredPosetNerves
+
+section PosetNerveAdjunction
+
+open Opposite
+
+private noncomputable def opPosetMappingDegree {A : Type u} [PartialOrder A]
+    (x y : (nerve A) _⦋0⦌) (n : ℕ) :
+    (LeanFormalizations.Quasicategories.rightMappingSpace
+      (opObjEquiv.symm y : (nerve A).op _⦋0⦌) (opObjEquiv.symm x) _⦋n⦌) ≃
+      (nerveEquiv x ⟶ nerveEquiv y) := by
+  let x' := (opObjEquiv.symm y : (nerve A).op _⦋0⦌)
+  let y' := (opObjEquiv.symm x : (nerve A).op _⦋0⦌)
+  let e := nerveOrderDualIso A
+  let m := rightMappingSpaceMap e.hom x' y'
+  let : IsIso m := isIso_rightMappingSpaceMap_of_iso e x' y'
+  let j := (rightMappingSpaceIso x' y').symm ≪≫ asIso m
+  let equiv := (j.app (op ⦋n⦌)).toEquiv.trans
+    (nerveRightMappingSpaceEquiv (e.hom.app (op ⦋0⦌) x') (e.hom.app (op ⦋0⦌) y') n)
+  exact equiv.trans ⟨fun f ↦ homOfLE (leOfHom f), fun f ↦ homOfLE (leOfHom f),
+    fun _ ↦ Subsingleton.elim _ _, fun _ ↦ Subsingleton.elim _ _⟩
+
+private theorem nerveMap_isQuasicategoryLeftAdjoint_of_galois
+    {A B : Type u} [PartialOrder A] [PartialOrder B] {l : A →o B} {r : B →o A}
+    (h : GaloisConnection l r) :
+    IsQuasicategoryLeftAdjoint (nerveMap l.monotone.functor) (nerveMap r.monotone.functor) := by
+  apply (isQuasicategoryLeftAdjoint_iff_exists_unitTransformation _ _).2
+  let η : AdjunctionUnitTransformation (nerveMap l.monotone.functor)
+      (nerveMap r.monotone.functor) := nerveNatTransHomotopy h.adjunction.unit
+  refine ⟨η, fun x y ↦ ?_⟩
+  have hIso : IsIso (η.mappingSpaceComparison x y) := by
+    apply (NatTrans.isIso_iff_isIso_app _).2
+    rintro ⟨⟨n⟩⟩
+    apply (isIso_iff_bijective _).2
+    let E := opPosetMappingDegree ((nerveMap l.monotone.functor).app (op ⦋0⦌) x) y n
+    let F := opPosetMappingDegree x ((nerveMap r.monotone.functor).app (op ⦋0⦌) y) n
+    have hAdj := h.adjunction.homEquiv (nerveEquiv x) (nerveEquiv y)
+    have hSub := E.injective.subsingleton
+    refine ⟨fun _ _ _ ↦ Subsingleton.elim _ _, fun b ↦ ?_⟩
+    refine ⟨E.symm (hAdj.symm (F b)), ?_⟩
+    exact F.injective (Subsingleton.elim _ _)
+  exact Functor.map_isIso _ _
+
+private theorem nerveMap_isFullyFaithful_of_orderReflection
+    {A B : Type u} [PartialOrder A] [PartialOrder B] (r : B →o A)
+    (h : ∀ b b', r b ≤ r b' → b ≤ b') :
+    SimplicialMap.IsFullyFaithful (nerveMap r.monotone.functor) := by
+  apply (SimplicialMap.isFullyFaithful_iff_hasSimplicialHomotopyInverse_rightMappingSpaceMap _).2
+  intro x y
+  let m := rightMappingSpaceMap (nerveMap r.monotone.functor) x y
+  have : IsIso m := by
+    apply (NatTrans.isIso_iff_isIso_app _).2
+    rintro ⟨⟨n⟩⟩
+    apply (isIso_iff_bijective _).2
+    let E := nerveRightMappingSpaceEquiv x y n
+    let F := nerveRightMappingSpaceEquiv ((nerveMap r.monotone.functor).app (op ⦋0⦌) x)
+      ((nerveMap r.monotone.functor).app (op ⦋0⦌) y) n
+    let : Subsingleton _ := E.injective.subsingleton
+    refine ⟨fun _ _ _ ↦ Subsingleton.elim _ _, fun b ↦ ?_⟩
+    have hb : r (nerveEquiv x) ≤ r (nerveEquiv y) := leOfHom (F b)
+    exact ⟨E.symm (homOfLE (h _ _ hb)), F.injective (Subsingleton.elim _ _)⟩
+  exact hasSimplicialHomotopyInverse_of_isIso m
+
+end PosetNerveAdjunction
 
 section PresheafComparison
 
@@ -267,6 +431,71 @@ theorem presheaves.subterminalSupportMap_categoricalEquivalence (C : SSet.{u}) :
   change ULift.up (supportSieve (ofSieve S)) = nerveEquiv v
   rw [supportSieve_ofSieve]
 
+/-- The support comparison lifts all simplicial monomorphisms. Maps from a
+walking isomorphism into the sieve nerve are constant, so the inner fibration
+also lifts isomorphisms. -/
+theorem presheaves.subterminalSupportMap_trivialKanFibrations (C : SSet.{u}) :
+    trivialKanFibrations (subterminalSupportMap C) := by
+  let f := subterminalSupportMap C
+  have hIso : quasicategoryIsofibrations f := by
+    refine (quasicategoryIsofibrations_iff f).2
+      ⟨(innerFibration_nerve_iff_quasicategory f).2 inferInstance, ⟨?_⟩⟩
+    intro a b sq
+    let lift : coherentIso ⟶ (SubterminalPresheaves C).toSSet :=
+      SSet.const (SSet.yonedaEquiv a)
+    have hLeft : coherentIso.sourceInclusion ≫ lift = a := by
+      rw [SSet.comp_const, ← SSet.yonedaEquiv_symm_zero, Equiv.symm_apply_apply]
+    have hAtSource : posetNerveEval (lift ≫ f) coherentIso.x₀ =
+        posetNerveEval b coherentIso.x₀ := by
+      have hRes : coherentIso.sourceInclusion ≫ (lift ≫ f) =
+          coherentIso.sourceInclusion ≫ b := by
+        rw [← Category.assoc, hLeft, sq.w]
+      have h := congrArg (fun g ↦ posetNerveEval g (stdSimplex.obj₀Equiv.symm 0)) hRes
+      rw [coherentIso.sourceInclusion_eq_const] at h
+      exact h
+    refine CommSq.HasLift.mk' ⟨lift, hLeft, nerve_poset_hom_ext fun x ↦ ?_⟩
+    have hb (x : coherentIso _⦋0⦌) :
+        posetNerveEval b coherentIso.x₀ = posetNerveEval b x := by
+      let e : WalkingIso.zero ≅ CategoryTheory.nerveEquiv x :=
+        Codiscrete.iso _ _
+      let h₁ := (CategoryTheory.nerve.homEquiv
+        (x := coherentIso.x₀) (y := x)).symm e.hom
+      let h₂ := (CategoryTheory.nerve.homEquiv
+        (x := x) (y := coherentIso.x₀)).symm e.inv
+      exact le_antisymm (leOfHom (CategoryTheory.nerve.homEquiv (h₁.map b)))
+        (leOfHom (CategoryTheory.nerve.homEquiv (h₂.map b)))
+    exact nerveEquiv.injective (hAtSource.trans (hb x))
+  rw [trivialKanFibrations_eq_rlp_monomorphisms,
+    ← categoricalFibrations_inf_categoricalEquivalences]
+  exact ⟨(categoricalFibrations_iff_quasicategoryIsofibrations f).2 hIso,
+    subterminalSupportMap_categoricalEquivalence C⟩
+
+/-- Colimit cones on the sieve nerve lift along the literal support map, and
+the support map preserves every colimit of the resulting filtering rank. -/
+theorem presheaves.subterminalSupportMap_isKappaContinuous (C : SSet.{u})
+    {κ : Cardinal.{v}} (hκ : κ.IsRegular) (hS : HasCardinalLT (InfinitySieve C) κ) :
+    IsKappaContinuous (subterminalSupportMap C) κ where
+  domain := {
+    quasicategory := inferInstance
+    isRegular := hκ
+    exists_colimit {K} hK p := by
+      let f := subterminalSupportMap C
+      have hLifted := hS.of_injective ULift.down ULift.down_injective
+      obtain ⟨c, hc, hc'⟩ := (hasKappaFilteredColimits_nerve hκ hLifted).exists_colimit hK (p ≫ f)
+      have hf := subterminalSupportMap_trivialKanFibrations C
+      have hrlp : (CategoryTheory.MorphismProperty.monomorphisms _).rlp f := by
+        rw [SSet.rlp_monomorphisms]
+        exact hf
+      let sq : CommSq p (simplicialJoinInl K Δ[0]) f c := ⟨hc.symm⟩
+      let : sq.HasLift := (hrlp (simplicialJoinInl K Δ[0]) (mono_rightConeInclusion K)).sq_hasLift sq
+      refine ⟨sq.lift, sq.fac_left, (isColimitDiagram_comp_iff_of_categoricalEquivalences
+        (subterminalSupportMap_categoricalEquivalence C) sq.lift).1 ?_⟩
+      change IsColimitDiagram (sq.lift ≫ f)
+      rwa [sq.fac_right] }
+  codomain := inferInstance
+  preserves_colimit _ c hc := (isColimitDiagram_comp_iff_of_categoricalEquivalences
+    (subterminalSupportMap_categoricalEquivalence C) c).2 hc
+
 end PresheafComparison
 
 /-- The actual reflector and inclusion in the poset model of a localization
@@ -312,13 +541,13 @@ def rangeOrderIso (R : SieveReflection C P) : P ≃o Set.range R.nucleus where
 theorem isLocale (R : SieveReflection C P) : IsLocale P :=
   IsLocale.of_orderIso R.rangeOrderIso.symm (Order.Frame.isLocale (Set.range R.nucleus))
 
-/-- The nerve of the given reflector preserves every finite limit cone,
-including the empty cone. -/
-theorem preservesFiniteLimitDiagram (R : SieveReflection C P)
-    {K : SSet.{u}} [K.Finite]
-    (q : simplicialJoin (Δ[0] : SSet.{u}) K ⟶ nerve (LowerSet (SieveSupport C)))
+private theorem preservesFiniteLimitDiagram_of_galois {A B : Type u}
+    [SemilatticeInf A] [OrderTop A] [PartialOrder B] {l : A →o B} {r : B →o A}
+    (adj : GaloisConnection l r) (counit : ∀ b, l (r b) = b)
+    (map_inf : ∀ a b, r (l (a ⊓ b)) = r (l a) ⊓ r (l b))
+    {K : SSet.{u}} [K.Finite] (q : simplicialLeftCone K ⟶ nerve A)
     (hq : IsLimitDiagram q) :
-    IsLimitDiagram (q ≫ nerveMap R.adj.monotone_l.functor) := by
+    IsLimitDiagram (q ≫ nerveMap l.monotone.functor) := by
   classical
   let : Fintype (K _⦋0⦌) := Fintype.ofFinite _
   let v := posetNerveEval (simplicialJoinInr (Δ[0] : SSet.{u}) K ≫ q)
@@ -330,26 +559,247 @@ theorem preservesFiniteLimitDiagram (R : SieveReflection C P)
       exact Finset.le_inf fun x _ ↦ ha ⟨x, rfl⟩
   have hApex : leftConeApex q = Finset.univ.inf v :=
     ((isLimitDiagram_nerve_iff q).1 hq).unique hv
-  let J : InfTopHom (LowerSet (SieveSupport C)) (LowerSet (SieveSupport C)) :=
-    ⟨R.nucleus.toInfHom, top_unique R.nucleus.le_apply⟩
-  have hMeet : R.inclusion (R.reflect (Finset.univ.inf v)) =
-      Finset.univ.inf (fun x ↦ R.inclusion (R.reflect (v x))) :=
+  let J : InfTopHom A A :=
+    ⟨⟨r ∘ l, map_inf⟩, top_unique (adj.le_u_l ⊤)⟩
+  have hMeet : r (l (Finset.univ.inf v)) =
+      Finset.univ.inf (fun x ↦ r (l (v x))) :=
     map_finset_inf J _ _
   apply (isLimitDiagram_nerve_iff _).2
-  change IsGLB (Set.range (fun x ↦ R.reflect (v x))) (R.reflect (leftConeApex q))
+  change IsGLB (Set.range (fun x ↦ l (v x))) (l (leftConeApex q))
   rw [hApex]
   refine ⟨?_, ?_⟩
   · rintro _ ⟨x, rfl⟩
-    exact R.adj.monotone_l (Finset.inf_le (Finset.mem_univ x))
+    exact l.monotone (Finset.inf_le (Finset.mem_univ x))
   · intro w hw
-    have hle : R.inclusion w ≤ R.inclusion (R.reflect (Finset.univ.inf v)) := by
+    have hle : r w ≤ r (l (Finset.univ.inf v)) := by
       rw [hMeet]
-      exact Finset.le_inf fun x _ ↦ R.adj.monotone_u (hw ⟨x, rfl⟩)
-    simpa only [R.counit] using R.adj.monotone_l hle
+      exact Finset.le_inf fun x _ ↦ r.monotone (hw ⟨x, rfl⟩)
+    simpa only [counit] using l.monotone hle
+
+/-- The nerve of the given reflector preserves every finite limit cone,
+including the empty cone. -/
+theorem preservesFiniteLimitDiagram (R : SieveReflection C P)
+    {K : SSet.{u}} [K.Finite]
+    (q : simplicialJoin (Δ[0] : SSet.{u}) K ⟶ nerve (LowerSet (SieveSupport C)))
+    (hq : IsLimitDiagram q) :
+    IsLimitDiagram (q ≫ nerveMap R.adj.monotone_l.functor) := by
+  exact preservesFiniteLimitDiagram_of_galois (l := ⟨R.reflect, R.adj.monotone_l⟩)
+    (r := ⟨R.inclusion, R.adj.monotone_u⟩) R.adj R.counit R.map_inf q hq
+
+/-- A single regular rank supports colimits on both nerves and continuity of
+both actual adjoints of a sieve reflection. -/
+theorem exists_continuity_rank (R : SieveReflection C P) :
+    ∃ κ : Cardinal.{u},
+      IsKappaContinuous (nerveMap R.adj.monotone_l.functor) κ ∧
+      IsKappaContinuous (nerveMap R.adj.monotone_u.functor) κ := by
+  obtain ⟨κ, hκ, hSize⟩ := HasCardinalLT.exists_regular_cardinal.{u}
+    (LowerSet (SieveSupport C) ⊕ P)
+  exact ⟨κ, isKappaContinuous_nerveMap hκ (hSize.of_injective _ Sum.inl_injective)
+      ⟨R.reflect, R.adj.monotone_l⟩,
+    isKappaContinuous_nerveMap hκ (hSize.of_injective _ Sum.inr_injective)
+      ⟨R.inclusion, R.adj.monotone_u⟩⟩
+
+/-- The order comparison used after the literal support map. -/
+def liftedSieveOrderIso (C : SSet.{u}) :
+    ULift.{u + 1} (InfinitySieve C) ≃o ULift.{u + 1} (LowerSet (SieveSupport C)) :=
+  ULift.orderIso.trans ((InfinitySieve.lowerSetOrderIso C).trans ULift.orderIso.symm)
+
+/-- The nerve comparison between the lifted sieve and lower-set orders. -/
+def liftedSieveNerveIso (C : SSet.{u}) :
+    nerve (ULift.{u + 1} (InfinitySieve C)) ≅ nerve (ULift.{u + 1} (LowerSet (SieveSupport C))) where
+  hom := nerveMap (liftedSieveOrderIso C).monotone.functor
+  inv := nerveMap (liftedSieveOrderIso C).symm.monotone.functor
+  hom_inv_id := nerve_poset_hom_ext fun x ↦
+    nerveEquiv.injective ((liftedSieveOrderIso C).symm_apply_apply (nerveEquiv x))
+  inv_hom_id := nerve_poset_hom_ext fun x ↦
+    nerveEquiv.injective ((liftedSieveOrderIso C).apply_symm_apply (nerveEquiv x))
+
+/-- The original reflector on the universe-lifted lower-set order. -/
+def liftedReflect (R : SieveReflection C P) :
+    ULift.{u + 1} (LowerSet (SieveSupport C)) →o ULift.{u + 1} P :=
+  (⟨R.reflect, R.adj.monotone_l⟩ : LowerSet (SieveSupport C) →o P).uliftMap
+
+/-- The original inclusion with values in the universe-lifted sieve order. -/
+def liftedInclusion (R : SieveReflection C P) :
+    ULift.{u + 1} P →o ULift.{u + 1} (InfinitySieve C) :=
+  (⟨(liftedSieveOrderIso C).symm, (liftedSieveOrderIso C).symm.monotone⟩ :
+      ULift.{u + 1} (LowerSet (SieveSupport C)) →o ULift.{u + 1} (InfinitySieve C)).comp
+    (⟨R.inclusion, R.adj.monotone_u⟩ : P →o LowerSet (SieveSupport C)).uliftMap
+
+/-- The original sieve reflector, applied to the support of a subterminal
+presheaf. Its target is lifted to the presheaf universe. -/
+noncomputable def presheafReflector (R : SieveReflection C P) :
+    (SubterminalPresheaves C).toSSet ⟶ nerve (ULift.{u + 1} P) :=
+  presheaves.subterminalSupportMap C ≫
+    (liftedSieveNerveIso C).hom ≫ nerveMap R.liftedReflect.monotone.functor
+
+/-- The support reflector and a lift of the original sieve inclusion have a
+strict counit and preserve filtered colimits at the same regular rank.
+The support reflector also preserves every finite limit cone. -/
+theorem exists_presheafReflection_at_rank (R : SieveReflection C P)
+    {κ : Cardinal.{v}} (hκ : κ.IsRegular) (hS : HasCardinalLT (InfinitySieve C) κ)
+    (hP : HasCardinalLT P κ) :
+    ∃ i : nerve (ULift.{u + 1} P) ⟶ (SubterminalPresheaves C).toSSet,
+      i ≫ presheaves.subterminalSupportMap C = nerveMap R.liftedInclusion.monotone.functor ∧
+      i ≫ R.presheafReflector = 𝟙 _ ∧
+      IsQuasicategoryLeftAdjoint R.presheafReflector i ∧ SimplicialMap.IsFullyFaithful i ∧
+      IsKappaContinuous i κ ∧ IsKappaContinuous R.presheafReflector κ ∧
+      ∀ (K : SSet.{u + 1}) [K.Finite] (q : simplicialLeftCone K ⟶
+        (SubterminalPresheaves C).toSSet), IsLimitDiagram q →
+          IsLimitDiagram (q ≫ R.presheafReflector) := by
+  let S := presheaves.subterminalSupportMap C
+  let O := (liftedSieveNerveIso C).hom
+  let L := nerveMap R.liftedReflect.monotone.functor
+  let I := nerveMap R.liftedInclusion.monotone.functor
+  have hTriv := presheaves.subterminalSupportMap_trivialKanFibrations C
+  obtain ⟨s, hs⟩ := exists_section_of_trivialKanFibrations hTriv
+  let i := I ≫ s
+  have hi : i ≫ S = I := by rw [Category.assoc, hs, Category.comp_id]
+  have hε : i ≫ R.presheafReflector = 𝟙 _ := by
+    change i ≫ S ≫ O ≫ L = _
+    rw [← Category.assoc, ← Category.assoc, hi]
+    apply nerve_poset_hom_ext
+    intro x
+    apply nerveEquiv.injective
+    change ULift.up (R.reflect (R.inclusion (nerveEquiv x).down)) = nerveEquiv x
+    exact congrArg ULift.up (R.counit _)
+  have hAdj : IsQuasicategoryLeftAdjoint R.presheafReflector i := by
+    have hS := isQuasicategoryLeftAdjoint_trivial_section hTriv s hs
+    let left : ULift.{u + 1} (InfinitySieve C) →o ULift.{u + 1} P :=
+      R.liftedReflect.comp ⟨liftedSieveOrderIso C, (liftedSieveOrderIso C).monotone⟩
+    have hGalois : GaloisConnection left R.liftedInclusion := by
+      intro a b
+      exact (R.adj ((liftedSieveOrderIso C) a).down b.down).trans
+        ((liftedSieveOrderIso C).le_symm_apply)
+    have h := nerveMap_isQuasicategoryLeftAdjoint_of_galois hGalois
+    exact HigherToposTheory.isQuasicategoryLeftAdjoint_comp S (O ≫ L) s I hS h
+  have hFull : SimplicialMap.IsFullyFaithful i := by
+    have hS := SimplicialMap.IsCategoricalEquivalence.of_categoricalEquivalences S
+      (presheaves.subterminalSupportMap_categoricalEquivalence C)
+    apply (SimplicialMap.postcomp_geometricEquivalence_iff i S hS).1.1
+    rw [hi]
+    apply nerveMap_isFullyFaithful_of_orderReflection
+    intro a b hab
+    have hIncl : R.inclusion a.down ≤ R.inclusion b.down :=
+      (liftedSieveOrderIso C).monotone hab
+    change a.down ≤ b.down
+    simpa only [R.counit] using R.adj.monotone_l hIncl
+  have hSource := presheaves.subterminalSupportMap_isKappaContinuous C hκ hS
+  have hLifted : HasCardinalLT (ULift.{u + 1} (InfinitySieve C)) κ :=
+    hS.of_injective ULift.down ULift.down_injective
+  have hLower : HasCardinalLT (ULift.{u + 1} (LowerSet (SieveSupport C))) κ :=
+    hLifted.of_injective _ (liftedSieveOrderIso C).symm.injective
+  have hI := isKappaContinuous_nerveMap hκ
+    (hP.of_injective ULift.down ULift.down_injective) R.liftedInclusion
+  refine ⟨i, hi, hε, hAdj, hFull, ⟨hI.domain, inferInstance, ?_⟩,
+    hSource.comp ((isKappaContinuous_nerveMap hκ hLifted
+      ⟨liftedSieveOrderIso C, (liftedSieveOrderIso C).monotone⟩).comp (isKappaContinuous_nerveMap hκ hLower
+        R.liftedReflect)), ?_⟩
+  · intro K hK c hc
+    apply (isColimitDiagram_comp_iff_of_categoricalEquivalences
+      (presheaves.subterminalSupportMap_categoricalEquivalence C) (c ≫ i)).1
+    let c' : simplicialJoin K (Δ[0] : SSet.{u + 1}) ⟶ _ := c
+    change IsColimitDiagram (K := K) ((c' ≫ i) ≫ S)
+    rw [Category.assoc c' i S, hi]
+    exact hI.preserves_colimit hK c hc
+  · intro K _ q hq
+    have hS := (isLimitDiagram_comp_iff_of_categoricalEquivalences
+      (presheaves.subterminalSupportMap_categoricalEquivalence C) q).2 hq
+    have hO : IsIso O := Iso.isIso_hom _
+    have hSO := (isLimitDiagram_comp_iff_of_categoricalEquivalences
+      (categoricalEquivalences.of_isIso O) (q ≫ S)).2 hS
+    have hLimit := preservesFiniteLimitDiagram_of_galois
+      (l := R.liftedReflect)
+      (r := (⟨R.inclusion, R.adj.monotone_u⟩ : P →o LowerSet (SieveSupport C)).uliftMap)
+      (fun a b ↦ R.adj a.down b.down)
+      (fun b ↦ congrArg ULift.up (R.counit b.down))
+      (fun a b ↦ congrArg ULift.up (R.map_inf a.down b.down)) _ hSO
+    let q' : simplicialJoin (Δ[0] : SSet.{u + 1}) K ⟶ _ := q
+    change IsLimitDiagram (K := K) (((q' ≫ S) ≫ O) ≫ L) at hLimit
+    change IsLimitDiagram (K := K) (q' ≫ S ≫ O ≫ L)
+    rwa [← Category.assoc q' S (O ≫ L), ← Category.assoc (q' ≫ S) O L]
+
+/-- Both nerves and the literal subterminal-presheaf presentation admit a
+common regular rank for the two maps of any given sieve reflection. -/
+theorem exists_presheafReflection (R : SieveReflection C P) :
+    ∃ (κ : Cardinal.{u}) (i : nerve (ULift.{u + 1} P) ⟶ (SubterminalPresheaves C).toSSet),
+      i ≫ presheaves.subterminalSupportMap C = nerveMap R.liftedInclusion.monotone.functor ∧
+      i ≫ R.presheafReflector = 𝟙 _ ∧
+      IsQuasicategoryLeftAdjoint R.presheafReflector i ∧ SimplicialMap.IsFullyFaithful i ∧
+      IsKappaContinuous i κ ∧ IsKappaContinuous R.presheafReflector κ ∧
+      ∀ (K : SSet.{u + 1}) [K.Finite] (q : simplicialLeftCone K ⟶
+        (SubterminalPresheaves C).toSSet), IsLimitDiagram q →
+          IsLimitDiagram (q ≫ R.presheafReflector) := by
+  obtain ⟨κ, hκ, h⟩ := HasCardinalLT.exists_regular_cardinal.{u}
+    (InfinitySieve C ⊕ P)
+  exact ⟨κ, R.exists_presheafReflection_at_rank hκ
+    (h.of_injective _ Sum.inl_injective) (h.of_injective _ Sum.inr_injective)⟩
+
+/-- A sieve reflection induces a localization of the literal full
+subcategory of subterminal presheaves. -/
+theorem presheafReflector_isLocalizationFunctor (R : SieveReflection C P) :
+    IsLocalizationFunctor R.presheafReflector := by
+  obtain ⟨_, i, _, _, hAdj, hFull, _⟩ := R.exists_presheafReflection
+  exact ⟨i, hAdj, hFull⟩
 
 end SieveReflection
 
-/-- The sieve presentation of HTT Definition 6.4.1.1 at rank zero.
+/-- The literal subterminal-presheaf category has finite limits. Construct the
+cone from the greatest lower bound of the support values, then lift it
+along the support comparison with the original diagram fixed. -/
+theorem presheaves.subterminalPresheaves_admitsFiniteLimits (C : SSet.{u}) :
+    AdmitsFiniteColimits (SubterminalPresheaves C).toSSet.op := by
+  apply admitsFiniteColimits_op_iff_exists_isInfinityLimit.2
+  intro K _ p
+  let f := subterminalSupportMap C
+  let g := (SieveReflection.liftedSieveNerveIso C).hom
+  let A := ULift.{u + 1} (LowerSet (SieveSupport C))
+  let v := posetNerveEval (p ≫ f ≫ g)
+  let b : A := sInf (Set.range v)
+  let pt : (Δ[0] : SSet.{u + 1}) ⟶ nerve A := SSet.const (nerveEquiv.symm b)
+  have hOrder : ∀ x y, posetNerveEval pt x ≤ v y := by
+    intro x y
+    change nerveEquiv (nerveEquiv.symm b) ≤ v y
+    rw [Equiv.apply_symm_apply]
+    exact sInf_le (Set.mem_range_self y)
+  let m := (nervePosetJoinHomEquiv Δ[0] K A).symm ⟨(pt, p ≫ f ≫ g), hOrder⟩
+  have hBase : simplicialJoinInr Δ[0] K ≫ m = p ≫ f ≫ g :=
+    nervePosetJoinHomEquiv_symm_inr _
+  have hPoint : simplicialJoinInl Δ[0] K ≫ m = pt := nervePosetJoinHomEquiv_symm_inl _
+  have hLim : IsLimitDiagram m := by
+    apply (isLimitDiagram_nerve_iff _).2
+    change IsGLB (Set.range (posetNerveEval (simplicialJoinInr Δ[0] K ≫ m)))
+      (posetNerveEval (simplicialJoinInl Δ[0] K ≫ m) (stdSimplex.obj₀Equiv.symm 0))
+    rw [hBase, hPoint]
+    change IsGLB (Set.range v) (nerveEquiv (nerveEquiv.symm b))
+    rw [Equiv.apply_symm_apply]
+    exact isGLB_sInf _
+  have hIso : IsIso g := Iso.isIso_hom _
+  have hf : (CategoryTheory.MorphismProperty.monomorphisms _).rlp (f ≫ g) := by
+    rw [SSet.rlp_monomorphisms]
+    exact trivialKanFibrations.comp_mem _ _ (subterminalSupportMap_trivialKanFibrations C)
+      (trivialKanFibrations.of_isIso g)
+  let sq : CommSq p (simplicialJoinInr Δ[0] K) (f ≫ g) m := ⟨hBase.symm⟩
+  let : sq.HasLift := (hf _ (mono_inr Δ[0] K)).sq_hasLift sq
+  let c := (simplicialOvercategoryVertexEquiv p).symm ⟨sq.lift, sq.fac_left⟩
+  refine ⟨c, (isInfinityLimit_iff_isLimitDiagram p c).2 ?_⟩
+  have h := categoricalEquivalences.comp_mem _ _
+    (subterminalSupportMap_categoricalEquivalence C) (categoricalEquivalences.of_isIso g)
+  apply (isLimitDiagram_comp_iff_of_categoricalEquivalences h _).1
+  change IsLimitDiagram ((simplicialOvercategoryVertexEquiv p
+    ((simplicialOvercategoryVertexEquiv p).symm ⟨sq.lift, sq.fac_left⟩)).val ≫ (f ≫ g))
+  rwa [Equiv.apply_symm_apply, sq.fac_right]
+
+/-- The support reflector is left exact in the mounted Book predicate. -/
+theorem SieveReflection.presheafReflector_isLeftExact {C : SSet.{u}}
+    {P : Type u} [PartialOrder P] (R : SieveReflection C P) :
+    IsLeftExact R.presheafReflector := by
+  obtain ⟨_, _, _, _, _, _, _, _, hLim⟩ := R.exists_presheafReflection
+  exact (isLeftExact_iff_preservesFiniteLimitDiagrams
+    (presheaves.subterminalPresheaves_admitsFiniteLimits C) _).2 hLim
+
+
+/-- The sieve-reflection specification for rank zero in HTT §6.4.2.
 The reflective target is a poset because the proposition-valued presheaf
 category is a poset up to categorical equivalence. -/
 def IsZeroTopos (X : SSet.{u}) : Prop :=
@@ -454,8 +904,8 @@ def localeSieveReflection (P : Type u) [Order.Frame P] :
     rw [localeSieveJoin_inf]
     exact SetLike.coe_injective (Set.ext fun _ ↦ le_inf_iff)
 
-/-- HTT Corollary 6.4.2.6. A zero-topos is exactly the nerve of a locale
-up to categorical equivalence. -/
+/-- The sieve-reflection specification is equivalent to being the nerve of a
+locale up to categorical equivalence, as in HTT Corollary 6.4.2.6. -/
 theorem isZeroTopos_iff_exists_locale {X : SSet.{u}} :
     IsZeroTopos X ↔ ∃ (P : Type u) (_ : PartialOrder P), IsLocale P ∧
       ∃ f : X ⟶ nerve P, categoricalEquivalences f := by
@@ -467,6 +917,28 @@ theorem isZeroTopos_iff_exists_locale {X : SSet.{u}} :
     subst hP
     let : Order.Frame P := F
     exact ⟨nerve P, inferInstance, P, F.toPartialOrder, ⟨localeSieveReflection P⟩, h⟩
+
+/-- The two directions of the sieve classification with a ranked localization
+of the literal subterminal presheaves. The right adjoint has the prescribed
+sieve support and both functors preserve filtered colimits at one rank. -/
+theorem exists_ranked_sieveReflection_iff_exists_locale {X : SSet.{u}} :
+    (∃ (C : SSet.{u}) (_ : C.Quasicategory) (P : Type u) (_ : PartialOrder P)
+        (R : SieveReflection C P) (κ : Cardinal.{u})
+        (i : nerve (ULift.{u + 1} P) ⟶ (SubterminalPresheaves C).toSSet),
+      i ≫ presheaves.subterminalSupportMap C = nerveMap R.liftedInclusion.monotone.functor ∧
+      IsQuasicategoryLeftAdjoint R.presheafReflector i ∧ SimplicialMap.IsFullyFaithful i ∧
+      IsLeftExact R.presheafReflector ∧
+      IsKappaContinuous R.presheafReflector κ ∧ IsKappaContinuous i κ ∧
+      ∃ f : X ⟶ nerve P, categoricalEquivalences f) ↔
+    ∃ (P : Type u) (_ : PartialOrder P), IsLocale P ∧
+      ∃ f : X ⟶ nerve P, categoricalEquivalences f := by
+  rw [← isZeroTopos_iff_exists_locale]
+  constructor
+  · rintro ⟨C, hC, P, hP, R, _, _, _, _, _, _, _, _, hX⟩
+    exact ⟨C, hC, P, hP, ⟨R⟩, hX⟩
+  · rintro ⟨C, hC, P, hP, ⟨R⟩, hX⟩
+    obtain ⟨κ, i, hi, _, hAdj, hFull, hI, hL, _⟩ := R.exists_presheafReflection
+    exact ⟨C, hC, P, hP, R, κ, i, hi, hAdj, hFull, R.presheafReflector_isLeftExact, hL, hI, hX⟩
 
 end
 
