@@ -1241,7 +1241,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 6.5.1.4,Remark,6.5.1,678,660,planned,,
 6.5.1.5,Remark,6.5.1,678,660,planned,,
 6.5.1.6,Remark,6.5.1,678,660,planned,,
-6.5.1.7,Proposition,6.5.1,678,660,planned,,
+6.5.1.7,Proposition,6.5.1,678,660,proved,HigherToposTheory.relativeHomotopyGroups_of_isTruncatedMorphism | HigherToposTheory.RelativeHomotopyGroup.isTrivial_iff | HigherToposTheory.isZeroTruncation_identity_overcategory,"For an n-truncated morphism all relative homotopy groups above degree n vanish, and vanishing in nonnegative degree n implies (n-1)-truncation. The recursive calculation uses the actual diagonal cone and its first pullback projection in the source slice, with the identity as the 0-truncation unit at the base."
 6.5.1.8,Remark,6.5.1,679,661,planned,,
 6.5.1.9,Lemma,6.5.1,679,661,planned,,
 6.5.1.10,Definition,6.5.1,679,661,planned,,
