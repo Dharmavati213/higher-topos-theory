@@ -1079,6 +1079,8 @@ public import HigherToposTheory.Chapter5.PresheafUniversalProperty
 public import HigherToposTheory.Chapter5.PresheafAmbient
 public import HigherToposTheory.Chapter5.YonedaValueUniverse
 public import HigherToposTheory.Chapter5.PrintedOppositeYonedaRestriction
+public import HigherToposTheory.Chapter5.SpacesDiagramClassification
+public import HigherToposTheory.Chapter5.StrictKanRectification
 public import HigherToposTheory.Chapter5.LocalizationColimits
 public import HigherToposTheory.Chapter5.LocalizationUniversalProperty
 public import HigherToposTheory.Chapter5.RelativeColimitProductCones
@@ -1157,5 +1159,6 @@ public import HigherToposTheory.Chapter7.SkyscraperSheaves
 public import HigherToposTheory.Chapter7.SheafLimits
 public import HigherToposTheory.Chapter7.LocalBoundaryFillers
 public import HigherToposTheory.Chapter7.StrictSheafGlobalSections
+public import HigherToposTheory.Chapter7.StrictSheafPresentations
 public import HigherToposTheory.Chapter1.KappaGoodCellTreePresentation
 public import HigherToposTheory.Chapter6.FiberwiseLocalization
