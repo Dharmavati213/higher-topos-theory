@@ -401,6 +401,7 @@ public import HigherToposTheory.Chapter2.LocallyCartesianCriterion
 public import HigherToposTheory.Chapter2.LocallyCartesianTriangle
 public import HigherToposTheory.Chapter2.LocallyCartesianFiberwiseEquivalence
 public import HigherToposTheory.Chapter2.FiberInitialSubcomplex
+public import HigherToposTheory.Chapter2.FiberFinalSubcomplex
 public import HigherToposTheory.Chapter2.FiberInitialSections
 public import HigherToposTheory.Chapter5.InitialSections
 public import HigherToposTheory.Chapter3.MarkedSimplicialSets
@@ -1035,6 +1036,7 @@ public import HigherToposTheory.Chapter6.SubterminalPresheaves
 public import HigherToposTheory.Chapter6.SliceConnectivity
 public import HigherToposTheory.Chapter6.ZeroTopoiLocales
 public import HigherToposTheory.Chapter6.PushoutSubsetDescent
+public import HigherToposTheory.Chapter6.TruncatedArrowSubcategories
 public import HigherToposTheory.Chapter7.HeytingDimension
 public import HigherToposTheory.Chapter7.StrictInitialTruncation
 public import HigherToposTheory.Chapter7.InitialSourceMonomorphisms
