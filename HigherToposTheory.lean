@@ -124,6 +124,7 @@ public import HigherToposTheory.Chapter1.GeometricHomotopyPoints
 public import HigherToposTheory.Chapter1.TopologicalEquivalenceCriterion
 public import HigherToposTheory.Chapter1.TopologicalEquivalences
 public import HigherToposTheory.Chapter1.QuillenEquivalenceCriterion
+public import HigherToposTheory.Chapter1.QuillenLocalizedCones
 public import HigherToposTheory.Chapter1.DiagramModelPostcomposition
 public import HigherToposTheory.Chapter1.EnrichedQuillenEquivalence
 public import HigherToposTheory.Chapter1.SimplicialGeometricComponents
