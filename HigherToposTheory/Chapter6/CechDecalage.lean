@@ -26,13 +26,10 @@ When `W` is a Čech nerve of `p : U₀ → X`, these squares are `U_{n+1} → U_
 printed data, through `CechTruncation.isTruncatedObject_apex_of_isCechNerveOf`. The effective
 groupoid hypothesis of the source is not used.
 
-**Open:** these squares are pullbacks for every Čech nerve. Each one should be the paste of the
+These squares are pullbacks for every Čech nerve: `Chapter6/CechShiftedSquares` pastes the
 groupoid face square of `U_{n+1}` for `{0, …, n}` and `{n, n + 1}` with the degree-one square of
-HTT Proposition 6.1.2.11. Those two squares are stated on the cone over the walking cospan
-(`faceSquareDiagram`, `augmentationPullbackSquare`), while the squares here are edges of
-`Fun(Δ¹, C)`. `Chapter6/SquareShapeComparison` compares the two forms
-(`isCartesianEdge_arrowTarget_iff_isLimitDiagram_faceSquareShapeIso`); what remains is to match
-the index maps of the two known squares with `nerveMap` of the shift and to paste them.
+HTT Proposition 6.1.2.11, and states HTT Proposition 6.2.3.4 without the hypothesis
+(`CechTruncation.isTruncation_of_isCechNerveOf`).
 
 Under Mathlib's ordinal-sum monoidal structure on `AugmentedSimplexCategory`, `shift` is
 `- ⊗ ⦋0⦌` and `shiftInclusion` is the inclusion of the first summand. It is defined here through
