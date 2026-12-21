@@ -740,7 +740,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 5.3.4.8,Lemma,5.3.4,414,396,planned,,
 5.3.4.9,Lemma,5.3.4,415,397,planned,,
 5.3.4.10,Lemma,5.3.4,416,398,planned,HigherToposTheory.simplicialUndercategoryPiIso | HigherToposTheory.isColimitDiagram_pi_iff | HigherToposTheory.quasicategory_pi_of_factors | HigherToposTheory.exists_isInfinityColimit_pi_of_isKappaFiltered,Part (1) is proved by comparing the actual undercategory in a simplicial product with the product of the projected undercategories. A specified cocone is colimiting exactly when its projections are and κ-filtered colimit existence follows. The proof applies to any family in the simplicial universe. Part (2) on compact objects remains open.
-5.3.4.11,Lemma,5.3.4,416,398,planned,,
+5.3.4.11,Lemma,5.3.4,416,398,proved,HigherToposTheory.covariantHEquivalences_limMap_of_leftFibrationTower | HigherToposTheory.exists_covariantFibrantTowerReplacement,"The actual limit comparison from a tower of left fibrations to any levelwise covariant-equivalent fibrant replacement is a covariant equivalence. A recursive factorization constructs such a replacement over the original arbitrary simplicial set."
 5.3.4.12,Lemma,5.3.4,416,398,planned,,
 5.3.4.13,Proposition,5.3.4,417,399,planned,,
 5.3.4.14,Corollary,5.3.4,419,401,planned,,
