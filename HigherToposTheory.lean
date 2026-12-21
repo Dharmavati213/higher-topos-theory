@@ -1024,6 +1024,7 @@ public import HigherToposTheory.Chapter1.DiagramModelStructures
 public import HigherToposTheory.Chapter1.HomotopyLimitRestriction
 public import HigherToposTheory.Chapter6.UniversalColimits
 public import HigherToposTheory.Chapter6.SmallUniversalColimits
+public import HigherToposTheory.Chapter6.DisjointCoproductPullback
 public import HigherToposTheory.Chapter6.UniversalColimitsLocalization
 public import HigherToposTheory.Chapter6.BifibrantSliceNerveUniverse
 public import HigherToposTheory.Chapter6.LeftExactAt
