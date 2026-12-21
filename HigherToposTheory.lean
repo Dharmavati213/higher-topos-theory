@@ -242,6 +242,7 @@ public import HigherToposTheory.Chapter2.OrdinaryAnodyneProducts
 public import HigherToposTheory.Chapter2.InnerFibrationsJoyal
 public import HigherToposTheory.Chapter5.SmallQuasicategoryExhaustion
 public import HigherToposTheory.Chapter5.SmallCartesianTotal
+public import HigherToposTheory.Chapter5.KappaSmallLimitsOfSmallSpaces
 public import HigherToposTheory.Chapter5.SmallQuasicategoryReplacement
 public import HigherToposTheory.Chapter5.LocallySmallQuasicategories
 public import HigherToposTheory.Chapter2.SimplicialJoinPushouts
