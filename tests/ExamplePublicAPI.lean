@@ -955,3 +955,11 @@ example : List Lean.Name := [
 example : List Lean.Name := [
   ``IsCartesianFibration.isLocalizationMorphism_of_strictFiber,
   ``IsCartesianFibration.isReflectiveSubcategory_of_strictFiber]
+
+-- AdjointCompactObjects
+example : List Lean.Name := [
+  ``HasSmallKappaFilteredColimits,
+  ``IsSmallKappaContinuous,
+  ``compactTestCone,
+  ``IsKappaCompactObject,
+  ``IsQuasicategoryLeftAdjoint.isKappaCompactObject_image]
