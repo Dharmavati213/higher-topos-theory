@@ -346,6 +346,7 @@ public import HigherToposTheory.Chapter2.StandardSimplexRealization
 public import HigherToposTheory.Chapter2.OrdinalStraightening
 public import HigherToposTheory.Chapter2.OrdinaryCoherentBase
 public import HigherToposTheory.Chapter1.DiscreteNerves
+public import HigherToposTheory.Chapter1.StrictCoherentDiagrams
 public import HigherToposTheory.Chapter1.NerveWarning
 public import HigherToposTheory.Chapter2.OrdinaryCategoricalRealization
 public import HigherToposTheory.Chapter2.CoherentUnstraighteningFiber
