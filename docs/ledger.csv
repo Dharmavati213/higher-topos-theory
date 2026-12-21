@@ -1660,7 +1660,7 @@ A.3.3.3,Lemma,A.3.3,888,870,proved,HigherToposTheory.EnrichedFunctorCategory.exi
 A.3.3.4,Remark,A.3.3,888,870,planned,,
 A.3.3.5,Remark,A.3.3,889,871,proved,HigherToposTheory.EnrichedFunctorCategory.enrichedDiagramCofibrationGeneration | HigherToposTheory.EnrichedFunctorCategory.projectiveCofibrations_eq_weakSaturation_free | HigherToposTheory.EnrichedFunctorCategory.freeEvaluation_map_component_cofibration | HigherToposTheory.EnrichedFunctorCategory.injectiveFibrations_le_projectiveFibrations,The projective cofibrations are the weak saturation of the actual free enriched diagram maps on all ambient cofibrations. The original hom object tensors the coefficient map at each component. Projective cofibrations are injective cofibrations and injective fibrations are projective fibrations.
 A.3.3.6,Proposition,A.3.3,889,871,planned,,
-A.3.3.7,Proposition,A.3.3,889,871,planned,,
+A.3.3.7,Proposition,A.3.3,889,871,proved,HigherToposTheory.EnrichedFunctorCategory.exists_enrichedDiagramRestrictionQuillen,Original enriched precomposition has both adjoints with the projective left adjunction and the injective right adjunction Quillen.
 A.3.3.8,Proposition,A.3.3,890,872,planned,,
 A.3.3.9,Proposition,A.3.3,891,873,planned,,
 A.3.3.10,Lemma,A.3.3,892,874,proved,HigherToposTheory.EnrichedModel.WalkingRightModule.enrichedProjectiveCofibration_walkingAttachmentUnit,The unit on the original enriched representable is projectively cofibrant for the given walking-arrow pushout in the A.3.2.4 all-cofibrant ambient model. The canonical morphism is universal for precomposition and compares with the unit of any chosen enriched extension adjunction.
