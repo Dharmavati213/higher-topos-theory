@@ -1642,7 +1642,7 @@ A.3.2.13,Remark,A.3.2,880,862,planned,,
 A.3.2.14,Remark,A.3.2,880,862,planned,,
 A.3.2.15,Remark,A.3.2,881,863,planned,,
 A.3.2.16,Definition,A.3.2,881,863,planned,,
-A.3.2.17,Remark,A.3.2,881,863,planned,,
+A.3.2.17,Remark,A.3.2,881,863,planned,HigherToposTheory.SquareZeroCofibrancy.satisfiesAxioms_without_allObjectsCofibrant,The printed cofibrancy inference admits a square-zero Set-coslice counterexample satisfying A1 through A4. See Hub #3253 and #3373.
 A.3.2.18,Example,A.3.2,881,863,planned,,
 A.3.2.19,Example,A.3.2,881,863,planned,,
 A.3.2.20,Lemma,A.3.2,882,864,planned,,
