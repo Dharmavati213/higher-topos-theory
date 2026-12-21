@@ -1015,3 +1015,11 @@ example : List Lean.Name :=
     ``HigherToposTheory.printedYonedaToIdempotentCompletion_ι,
     ``HigherToposTheory.printedYonedaToIdempotentCompletion_isIdempotentCompletion,
     ``HigherToposTheory.exists_idempotentCompletion]
+
+
+-- CofinalLinearOrderGluing
+open HigherToposTheory.CofinalLinearOrderGluing in
+example : List Lean.Name := [
+  ``intoBase, ``intoTop, ``baseInclusion, ``topInclusion, ``glued, ``comparison,
+  ``inl_comparison, ``inr_comparison, ``unionIso, ``unionIso_hom_ι, ``mem_range_comparison_iff,
+  ``innerAnodyne_comparison, ``isCategoricalEquivalence_comparison]

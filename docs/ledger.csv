@@ -827,7 +827,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 5.4.5.15,Proposition,5.4.5,460,442,planned,,
 5.4.5.16,Corollary,5.4.5,461,443,planned,,
 5.4.6.1,Lemma,5.4.6,461,443,planned,,
-5.4.6.2,Lemma,5.4.6,462,444,planned,,
+5.4.6.2,Lemma,5.4.6,462,444,proved,HigherToposTheory.CofinalLinearOrderGluing.isCategoricalEquivalence_comparison | HigherToposTheory.CofinalLinearOrderGluing.unionIso | HigherToposTheory.CofinalLinearOrderGluing.inl_comparison | HigherToposTheory.CofinalLinearOrderGluing.inr_comparison,The actual simplicial pushout embeds as the union of the two full suborder nerves. Its comparison is inner anodyne for every cofinal suborder including the empty case.
 5.4.6.3,Lemma,5.4.6,462,444,planned,,
 5.4.6.4,Lemma,5.4.6,464,446,proved,HigherToposTheory.kappaCofinal_simplicialUndercategoryPostcomp,"The printed specialization retains regular κ and τ, τ-filteredness of both ambient quasicategories, and τ-smallness of the original diagram. The canonical iterated undercategory comparison identifies the actual induced map with postcomposition on the join transpose. The actual right restrictions are trivial Kan fibrations, and the weak-cofinality edge below lifts with both endpoints prescribed. The cofinality proof only needs the ambient quasicategory hypotheses."
 5.4.6.5,Lemma,5.4.6,464,446,planned,,
