@@ -1065,8 +1065,8 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 6.1.6.1,Definition,6.1.6,584,566,planned,,
 6.1.6.2,Example,6.1.6,584,566,planned,,
 6.1.6.3,Proposition,6.1.6,584,566,planned,,
-6.1.6.4,Definition,6.1.6,585,567,planned,,
-6.1.6.5,Lemma,6.1.6,585,567,planned,,
+6.1.6.4,Definition,6.1.6,585,567,proved,HigherToposTheory.IsRelativelyKappaCompact,Relative compactness tests every original pullback square with the given right edge.
+6.1.6.5,Lemma,6.1.6,585,567,proved,HigherToposTheory.isRelativelyKappaCompact_of_filteredConePullbacks | HigherToposTheory.IsKappaCompactObject.exists_triangle_along_filteredConeLeg,An original compact test arrow factors through a literal cone leg. The prescribed pullback prism gives the left pullback of the original vertex map.
 6.1.6.6,Lemma,6.1.6,586,568,planned,,
 6.1.6.7,Proposition,6.1.6,586,568,planned,,
 6.1.6.8,Theorem,6.1.6,588,570,planned,,
