@@ -591,6 +591,7 @@ public import HigherToposTheory.Chapter4.ProductSections
 public import HigherToposTheory.Chapter4.RelativeJoyalLiftTransfer
 public import HigherToposTheory.Chapter4.StrongRetractionRightKan
 public import HigherToposTheory.Chapter4.EffectiveIdempotents
+public import HigherToposTheory.Chapter4.FilteredIdempotentCompleteness
 public import HigherToposTheory.Chapter2.RightMappingSpaceFibrations
 public import HigherToposTheory.Chapter2.LowKanTruncation
 public import HigherToposTheory.Chapter2.NCategoryCharacterizations
