@@ -1380,7 +1380,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 7.2.2.6,Corollary,7.2.2,743,725,planned,,
 7.2.2.7,Definition,7.2.2,743,725,planned,,
 7.2.2.8,Lemma,7.2.2,743,725,proved,HigherToposTheory.isCategoricalEquivalence_finalUndercategoryToPointed,The supplied final vertex identifies its original undercategory with the full pointed arrow subcategory by the literal inclusion and its source and target equations.
-7.2.2.9,Lemma,7.2.2,744,726,planned,,
+7.2.2.9,Lemma,7.2.2,744,726,proved,HigherToposTheory.finalSourceIdentity_isZero | HigherToposTheory.isCategoricalEquivalence_finalSourceArrowsTarget,"The identity of any final vertex is initial and final among the original arrows with final source. When the chosen vertex is also initial, evaluation at the target is a categorical equivalence."
 7.2.2.10,Lemma,7.2.2,744,726,planned,,
 7.2.2.11,Lemma,7.2.2,745,727,planned,,
 7.2.2.12,Proposition,7.2.2,746,728,planned,,
