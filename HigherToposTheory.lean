@@ -854,6 +854,7 @@ public import HigherToposTheory.Chapter5.ZeroSpherePostcomposition
 public import HigherToposTheory.Chapter5.FilteredTopologicalCategoryComparison
 public import HigherToposTheory.Chapter5.Presheaves
 public import HigherToposTheory.Chapter5.PresheafSequentialColimits
+public import HigherToposTheory.Chapter5.PointwiseLimitDiagrams
 public import HigherToposTheory.Chapter5.PresheafSimplicialResolution
 public import HigherToposTheory.Chapter5.TopologicalNerveCommonTarget
 public import HigherToposTheory.Chapter5.TopologicalNerveSpherePostcomposition
@@ -1138,5 +1139,6 @@ public import HigherToposTheory.Chapter7.FunctorFilteredColimits
 public import HigherToposTheory.Chapter7.RealizedCoveringNerve
 public import HigherToposTheory.Chapter7.RelativeSingularSectionsSheaf
 public import HigherToposTheory.Chapter7.CoherentSpaceSheaves
+public import HigherToposTheory.Chapter7.SheafLimits
 public import HigherToposTheory.Chapter1.KappaGoodCellTreePresentation
 public import HigherToposTheory.Chapter6.FiberwiseLocalization
