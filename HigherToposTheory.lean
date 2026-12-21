@@ -467,6 +467,7 @@ public import HigherToposTheory.Chapter3.MarkedPresentability
 public import HigherToposTheory.Chapter3.CartesianEquivalenceSaturation
 public import HigherToposTheory.Chapter3.FiniteCartesianReplacement
 public import HigherToposTheory.Chapter3.CartesianModelRecognition
+public import HigherToposTheory.Chapter3.MarkedStraighteningNotation
 public import HigherToposTheory.Chapter3.MarkedDerivedUnit
 public import HigherToposTheory.Chapter3.MarkedCartesianModel
 public import HigherToposTheory.Chapter3.MaximalMarkingCombinatorialModel
