@@ -1040,6 +1040,7 @@ public import HigherToposTheory.Chapter5.PrintedYonedaMapping
 public import HigherToposTheory.Chapter5.PrintedYonedaSections
 public import HigherToposTheory.Chapter5.PrintedYonedaFullFaithfulness
 public import HigherToposTheory.Chapter5.IdempotentCompletion
+public import HigherToposTheory.Chapter5.SmallIdempotentCompletion
 public import HigherToposTheory.Chapter5.PrintedYonedaLimits
 public import HigherToposTheory.Chapter5.CovariantLimitRestriction
 public import HigherToposTheory.Chapter5.PrintedYonedaStrictSectionComparison

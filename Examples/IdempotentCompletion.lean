@@ -1,6 +1,6 @@
 module
 
-import HigherToposTheory.Chapter5.IdempotentCompletion
+import HigherToposTheory.Chapter5.SmallIdempotentCompletion
 import HigherToposTheory.Chapter1.GeometricFunctorInvariance
 import Mathlib.CategoryTheory.Category.ULift
 
@@ -192,12 +192,17 @@ example : ∃ R : StrongRetractionDiagram completion.{w},
     retractSimplexToRet ≫ (Ret.{w+1}.ι ≫ R) = retractSimplex ≫ R ∧
     Nonempty (Retract (HomotopyCategory.mk (R.app (op ⦋0⦌) (nerveVertex Y)))
       (HomotopyCategory.mk (R.app (op ⦋0⦌) (nerveVertex X)))) ∧
-    ∀ z : liftedIdem.{w} _⦋0⦌,
+    (∀ z : liftedIdem.{w} _⦋0⦌,
       ¬ Nonempty (HomotopyCategory.mk (R.app (op ⦋0⦌) (nerveVertex Y)) ≅
-        HomotopyCategory.mk (j.{w}.app (op ⦋0⦌) z)) := by
+        HomotopyCategory.mk (j.{w}.app (op ⦋0⦌) z))) ∧
+    IsEssentiallySmallSpace.{w} (rightMappingSpace
+      (R.app (op ⦋0⦌) (nerveVertex X)) (R.app (op ⦋0⦌) (nerveVertex Y))) ∧
+    IsEssentiallySmallQuasicategory.{w} completion.{w} := by
   obtain ⟨R, hR⟩ := (printedYonedaToIdempotentCompletion_isIdempotentCompletion
     (Idem : SSet.{w})).isIdempotentComplete diagram.{w}
-  refine ⟨R, hR, ?_, ?_, ⟨R.retract⟩, split_vertex_is_new R hR⟩
+  have hSize := (printedYonedaToIdempotentCompletion_isIdempotentCompletion
+    (Idem : SSet.{w})).locallySmall_and_essentiallySmall (Idem : SSet.{w})
+  refine ⟨R, hR, ?_, ?_, ⟨R.retract⟩, split_vertex_is_new R hR, hSize.1 _ _, hSize.2⟩
   · rw [← Category.assoc, hR, diagram, Category.assoc]
     exact congrArg (liftIso.hom ≫ ·) (printedYonedaToIdempotentCompletion_ι _)
   · exact (Category.assoc _ _ _).symm
