@@ -464,6 +464,7 @@ public import HigherToposTheory.Chapter3.UniversalRightFibrationFinality
 public import HigherToposTheory.Chapter3.UniversalRightFibrationAmbient
 public import HigherToposTheory.Chapter3.CatInfinity
 public import HigherToposTheory.Chapter3.CatInfinityTriangles
+public import HigherToposTheory.Chapter3.NaturallyMarkedTotalNonfibrancy
 public import HigherToposTheory.Chapter3.UniversalRightFibrationRepresentability
 public import HigherToposTheory.Chapter3.SmallLeftFibrationClassification
 public import HigherToposTheory.Chapter3.PointedSpacesComparisonIso
