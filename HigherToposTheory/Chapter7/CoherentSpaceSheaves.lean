@@ -2162,12 +2162,15 @@ private theorem pre_map_apply {A B C : SSet.{u}} (f : A ⟶ B) {d : SimplexCateg
 
 /-- **HTT Theorem 7.3.5.2 (trivial Kan fibration).** Let `X` be a coherent (more generally locally
 coherent: `[QuasiSeparatedSpace X] [PrespectralSpace X]`) topological space and let `C` be a
-quasicategory admitting small limits (`∀ (K : SSet.{u}) (d : K ⟶ C), ∃ c, IsInfinityLimit d c`).
+quasicategory admitting limits of diagrams indexed by the outgoing compact-open comma shapes
+`rightCommaLink (compactOpenProperty X) y` (in particular, any quasicategory admitting small limits
+when `Opens X` is small, such as `spaces.{u}` for a lifted small coherent space `ULift.{u + 1} X₀`).
 Then the restriction map `coherentSheafRestriction X C : sheavesOfSpace X C ⟶ compactOpenSheaves X C`
 is a trivial Kan fibration. -/
 theorem trivialKanFibrations_coherentSheafRestriction (X : Type u) [TopologicalSpace X]
     [QuasiSeparatedSpace X] [PrespectralSpace X] (C : SSet.{u}) [C.Quasicategory]
-    (hLim : ∀ (K : SSet.{u}) (d : K ⟶ C),
+    (hLim : ∀ (y : (nerve (Opens X)ᵒᵖ) _⦋0⦌)
+      (d : rightCommaLink (compactOpenProperty X) y ⟶ C),
       ∃ c : (simplicialOvercategory d) _⦋0⦌, IsInfinityLimit d c) :
     trivialKanFibrations (coherentSheafRestriction X C) := by
   let B := nerve (Opens X)ᵒᵖ
@@ -2184,7 +2187,7 @@ theorem trivialKanFibrations_coherentSheafRestriction (X : Type u) [TopologicalS
     intro y
     let diag : rightCommaLink P y ⟶ C :=
       coLinkProjection (fullSubcategory B P).ι (SSet.yonedaEquiv.symm y) ≫ F₀
-    obtain ⟨c, hc⟩ := hLim (rightCommaLink P y) diag
+    obtain ⟨c, hc⟩ := hLim y diag
     let q := (simplicialOvercategoryVertexEquiv diag c).val
     refine ⟨q, (simplicialOvercategoryVertexEquiv diag c).property, terminal.hom_ext _ _, ?_⟩
     exact (isRelativeLimitDiagram_terminal_iff q).2 ((isInfinityLimit_iff_isLimitDiagram diag c).1 hc)
@@ -2289,7 +2292,8 @@ equivalence of quasicategories (so `Shv(X; C) ⟶ Fun(N(U₀(X)ᵒᵖ), C)` is f
 essential image `compactOpenSheaves X C`). -/
 theorem categoricalEquivalences_coherentSheafRestriction (X : Type u) [TopologicalSpace X]
     [QuasiSeparatedSpace X] [PrespectralSpace X] (C : SSet.{u}) [C.Quasicategory]
-    (hLim : ∀ (K : SSet.{u}) (d : K ⟶ C),
+    (hLim : ∀ (y : (nerve (Opens X)ᵒᵖ) _⦋0⦌)
+      (d : rightCommaLink (compactOpenProperty X) y ⟶ C),
       ∃ c : (simplicialOvercategory d) _⦋0⦌, IsInfinityLimit d c) :
     SSet.categoricalEquivalences (coherentSheafRestriction X C) := by
   have hTriv := trivialKanFibrations_coherentSheafRestriction X C hLim
@@ -2340,7 +2344,8 @@ private theorem isCompactOpenSheaf_iff_of_areHomotopic {X : Type u} [Topological
 strictly to a sheaf on `X`). -/
 theorem surjective_coherentSheafRestriction_vertices (X : Type u) [TopologicalSpace X]
     [QuasiSeparatedSpace X] [PrespectralSpace X] (C : SSet.{u}) [C.Quasicategory]
-    (hLim : ∀ (K : SSet.{u}) (d : K ⟶ C),
+    (hLim : ∀ (y : (nerve (Opens X)ᵒᵖ) _⦋0⦌)
+      (d : rightCommaLink (compactOpenProperty X) y ⟶ C),
       ∃ c : (simplicialOvercategory d) _⦋0⦌, IsInfinityLimit d c) :
     Function.Surjective ((coherentSheafRestriction X C).app (op ⦋0⦌)) := by
   intro y
@@ -2364,7 +2369,8 @@ theorem surjective_coherentSheafRestriction_vertices (X : Type u) [TopologicalSp
 (`SimplicialMap.IsFullyFaithful`). -/
 theorem isFullyFaithful_coherentSheafRestriction_comp_ι (X : Type u) [TopologicalSpace X]
     [QuasiSeparatedSpace X] [PrespectralSpace X] (C : SSet.{u}) [C.Quasicategory]
-    (hLim : ∀ (K : SSet.{u}) (d : K ⟶ C),
+    (hLim : ∀ (y : (nerve (Opens X)ᵒᵖ) _⦋0⦌)
+      (d : rightCommaLink (compactOpenProperty X) y ⟶ C),
       ∃ c : (simplicialOvercategory d) _⦋0⦌, IsInfinityLimit d c) :
     SimplicialMap.IsFullyFaithful
       ((sheavesOfSpace X C).ι ≫ (pre (compactOpensInclusion X)).app C) := by
@@ -2412,7 +2418,8 @@ theorem isFullyFaithful_coherentSheafRestriction_comp_ι (X : Type u) [Topologic
 satisfying `IsCompactOpenSheaf F₀` (conditions (1)–(2)). -/
 theorem mem_essImage_coherentSheafRestriction_iff (X : Type u) [TopologicalSpace X]
     [QuasiSeparatedSpace X] [PrespectralSpace X] (C : SSet.{u}) [C.Quasicategory]
-    (hLim : ∀ (K : SSet.{u}) (d : K ⟶ C),
+    (hLim : ∀ (y : (nerve (Opens X)ᵒᵖ) _⦋0⦌)
+      (d : rightCommaLink (compactOpenProperty X) y ⟶ C),
       ∃ c : (simplicialOvercategory d) _⦋0⦌, IsInfinityLimit d c)
     (F₀ : nerve (CompactOpen X)ᵒᵖ ⟶ C) :
     (SSet.mapHomotopyCategory

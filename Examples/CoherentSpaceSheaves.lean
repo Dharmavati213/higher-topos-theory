@@ -2,6 +2,7 @@ module
 
 import HigherToposTheory.Chapter7.CoherentSpaceSheaves
 import HigherToposTheory.Chapter2.InitialFinalObjects
+import HigherToposTheory.Chapter4.SpacesLimitExistence
 import Mathlib.Topology.DiscreteQuotient
 
 /-!
@@ -36,6 +37,7 @@ Concrete witnesses and counterexamples exercising
 
 open CategoryTheory Limits MonoidalClosed Opposite SSet TopologicalSpace
 open LeanFormalizations.Quasicategories (IsFinal)
+open HigherToposTheory.PointwiseKanExtension (rightCommaLink)
 open scoped Simplicial Classical
 
 namespace HigherToposTheory.Examples.CoherentSpaceSheaves
@@ -128,9 +130,9 @@ example :
     SimplicialMap.IsFullyFaithful
       ((sheavesOfSpace Bool (Δ[0] : SSet.{0})).ι ≫
         (pre (compactOpensInclusion Bool)).app (Δ[0] : SSet.{0})) :=
-  ⟨trivialKanFibrations_coherentSheafRestriction Bool Δ[0] stdZero_hasSmallLimits,
-   categoricalEquivalences_coherentSheafRestriction Bool Δ[0] stdZero_hasSmallLimits,
-   isFullyFaithful_coherentSheafRestriction_comp_ι Bool Δ[0] stdZero_hasSmallLimits⟩
+  ⟨trivialKanFibrations_coherentSheafRestriction Bool Δ[0] (fun _ d ↦ stdZero_hasSmallLimits _ d),
+   categoricalEquivalences_coherentSheafRestriction Bool Δ[0] (fun _ d ↦ stdZero_hasSmallLimits _ d),
+   isFullyFaithful_coherentSheafRestriction_comp_ι Bool Δ[0] (fun _ d ↦ stdZero_hasSmallLimits _ d)⟩
 
 example :
     (SSet.mapHomotopyCategory
@@ -139,7 +141,7 @@ example :
       (HomotopyCategory.mk
         (functionSpaceVertexEquiv (nerve (CompactOpen Bool)ᵒᵖ) (Δ[0] : SSet.{0})
           (SSet.stdSimplex.isTerminalObj₀.from (nerve (CompactOpen Bool)ᵒᵖ)))) := by
-  rw [mem_essImage_coherentSheafRestriction_iff Bool Δ[0] stdZero_hasSmallLimits]
+  rw [mem_essImage_coherentSheafRestriction_iff Bool Δ[0] (fun _ d ↦ stdZero_hasSmallLimits _ d)]
   exact ⟨isFinal_stdZero _, fun _ _ ↦ isLimitDiagram_stdZero _⟩
 
 /-! ### 2. Negative Control 1: Failure of Condition (1) (`F₀(∅)` not final) -/
@@ -296,6 +298,143 @@ example : ¬ IsCompactOpenSheaf nonPullbackPresheaf := by
   have hle : (1 : Fin 2) ≤ 0 :=
     leOfHom (eqToHom hsrc.symm ≫ edge.map (homOfLE (by decide : (0 : Fin 2) ≤ 1)) ≫ eqToHom htgt)
   exact absurd hle (by decide)
+
+/-! ### 4. Caller for `spaces.{u}` on a Lifted Small Coherent Space (`ULift.{u + 1} X₀`) -/
+
+section SpacesCaller
+
+universe u
+
+/-- For any topological space `X₀ : Type u`, the lifted space `ULift.{u + 1} X₀` has `u`-small
+open sets. -/
+private theorem small_opens_ulift (X₀ : Type u) [TopologicalSpace X₀] :
+    Small.{u} (Opens (ULift.{u + 1} X₀)) :=
+  small_of_injective (f := fun U : Opens (ULift.{u + 1} X₀) ↦
+      (ULift.up ⁻¹' (U : Set (ULift.{u + 1} X₀)) : Set X₀))
+    (fun _ _ h ↦ Opens.ext (Set.ext fun x ↦ Set.ext_iff.mp h x.down))
+
+/-- Lifting along `Homeomorph.ulift` preserves `QuasiSeparatedSpace`. -/
+private instance quasiSeparatedSpace_ulift (X₀ : Type u) [TopologicalSpace X₀]
+    [QuasiSeparatedSpace X₀] : QuasiSeparatedSpace (ULift.{u + 1} X₀) where
+  inter_isCompact U V hUo hUc hVo hVc := by
+    let e : ULift.{u + 1} X₀ ≃ₜ X₀ := Homeomorph.ulift
+    have hInter : IsCompact ((e '' U) ∩ (e '' V)) :=
+      QuasiSeparatedSpace.inter_isCompact (e '' U) (e '' V)
+        (e.isOpen_image.2 hUo) (hUc.image e.continuous)
+        (e.isOpen_image.2 hVo) (hVc.image e.continuous)
+    have hEq : U ∩ V = e.symm '' ((e '' U) ∩ (e '' V)) := by
+      ext ⟨x⟩
+      simp [e]
+    rw [hEq]
+    exact hInter.image e.symm.continuous
+
+/-- Lifting along `Homeomorph.ulift` preserves `PrespectralSpace`. -/
+private instance prespectralSpace_ulift (X₀ : Type u) [TopologicalSpace X₀]
+    [PrespectralSpace X₀] : PrespectralSpace (ULift.{u + 1} X₀) where
+  isTopologicalBasis := by
+    let e : ULift.{u + 1} X₀ ≃ₜ X₀ := Homeomorph.ulift
+    refine isTopologicalBasis_of_isOpen_of_nhds (fun _ h ↦ h.1) fun x U hx hU ↦ ?_
+    obtain ⟨V₀, ⟨hV₀o, hV₀c⟩, hxV₀, hV₀sub⟩ :=
+      PrespectralSpace.isTopologicalBasis.exists_subset_of_mem_open
+        (Set.mem_image_of_mem e hx) (e.isOpen_image.2 hU)
+    refine ⟨e.symm '' V₀, ⟨e.symm.isOpen_image.2 hV₀o, hV₀c.image e.symm.continuous⟩, ?_, ?_⟩
+    · exact ⟨e x, hxV₀, e.symm_apply_apply x⟩
+    · rintro y ⟨z, hz, rfl⟩
+      obtain ⟨w, hw, hzw⟩ := hV₀sub hz
+      simpa [e, ← hzw] using hw
+
+/-- Every outgoing compact-open comma simplicial set `rightCommaLink (compactOpenProperty X) y`
+over a lifted small topological space `X = ULift.{u + 1} X₀` is `u`-small
+(`FunctorToTypes.Small.{u}`), via `posetRightCommaIso`. -/
+private theorem small_rightCommaLink_ulift (X₀ : Type u) [TopologicalSpace X₀]
+    (y : (nerve (Opens (ULift.{u + 1} X₀))ᵒᵖ) _⦋0⦌) :
+    FunctorToTypes.Small.{u}
+      (rightCommaLink (compactOpenProperty (ULift.{u + 1} X₀)) y) := by
+  let X := ULift.{u + 1} X₀
+  have : Small.{u} (Opens X) := small_opens_ulift X₀
+  let U : Opens X := (y.obj 0).unop
+  have hy : y = posetOpVertex U := by
+    refine CategoryTheory.Functor.ext (fun i ↦ ?_) (fun _ _ _ ↦ Subsingleton.elim _ _)
+    fin_cases i
+    rfl
+  rw [hy]
+  let e := posetRightCommaIso (fun W : Opens X ↦ IsCompact (W : Set X)) U
+  intro d
+  cases d with | op d =>
+  cases d with | mk n =>
+  let P := posetSubBelow (fun W : Opens X ↦ IsCompact (W : Set X)) U
+  have : Small.{u} P := small_of_injective Subtype.val_injective
+  have : Small.{u} (Fin (n + 1) → P) := inferInstance
+  have : Small.{u} ((nerve Pᵒᵖ).obj (op ⦋n⦌)) :=
+    small_of_injective
+      (f := fun c : ComposableArrows Pᵒᵖ n ↦ fun i : Fin (n + 1) ↦ (c.obj i).unop)
+      (fun c₁ c₂ h ↦ by
+        refine CategoryTheory.Functor.ext (fun i ↦ ?_) (fun _ _ _ ↦ Subsingleton.elim _ _)
+        exact (op_unop _).symm.trans ((congrArg op (congrFun h i)).trans (op_unop _)))
+  exact small_of_injective (f := (e.inv.app (op ⦋n⦌)))
+    (fun a b hab ↦ by
+      have h1 := congrArg (e.hom.app (op ⦋n⦌)) hab
+      have hL := ConcreteCategory.congr_hom (congr_app e.inv_hom_id (op ⦋n⦌)) a
+      have hR := ConcreteCategory.congr_hom (congr_app e.inv_hom_id (op ⦋n⦌)) b
+      exact hL.symm.trans (h1.trans hR))
+
+/-- For any lifted small topological space `X = ULift.{u + 1} X₀`, the quasicategory `spaces.{u}`
+admits limits of all diagrams indexed by the outgoing compact-open comma shapes
+`rightCommaLink (compactOpenProperty X) y`. -/
+private theorem spaces_hasCompactOpenCommaLimits (X₀ : Type u) [TopologicalSpace X₀]
+    (y : (nerve (Opens (ULift.{u + 1} X₀))ᵒᵖ) _⦋0⦌)
+    (d : rightCommaLink (compactOpenProperty (ULift.{u + 1} X₀)) y ⟶ spaces.{u}) :
+    ∃ c : (simplicialOvercategory d) _⦋0⦌, IsInfinityLimit d c := by
+  have : FunctorToTypes.Small.{u}
+      (rightCommaLink (compactOpenProperty (ULift.{u + 1} X₀)) y) :=
+    small_rightCommaLink_ulift X₀ y
+  obtain ⟨q, hq, _, hLim⟩ := exists_limitDiagram_spaces d
+  let c : (simplicialOvercategory d) _⦋0⦌ :=
+    (simplicialOvercategoryVertexEquiv d).symm ⟨q, hq⟩
+  refine ⟨c, (isInfinityLimit_iff_isLimitDiagram d c).2 ?_⟩
+  simpa [c] using hLim
+
+/-- **HTT Theorem 7.3.5.2 instantiated for `C = spaces.{u}` on any lifted small coherent space
+`ULift.{u + 1} X₀`**: restriction `Shv(ULift X₀; spaces.{u}) ⟶ compactOpenSheaves (ULift X₀) spaces.{u}`
+is a trivial Kan fibration, a categorical equivalence, fully faithful into
+`Fun(N(U₀(ULift X₀)ᵒᵖ), spaces.{u})`, with essential image `IsCompactOpenSheaf`. -/
+example (X₀ : Type u) [TopologicalSpace X₀] [QuasiSeparatedSpace X₀] [PrespectralSpace X₀] :
+    let X := ULift.{u + 1} X₀
+    trivialKanFibrations (coherentSheafRestriction X spaces.{u}) ∧
+    SSet.categoricalEquivalences (coherentSheafRestriction X spaces.{u}) ∧
+    SimplicialMap.IsFullyFaithful
+      ((sheavesOfSpace X spaces.{u}).ι ≫ (pre (compactOpensInclusion X)).app spaces.{u}) ∧
+    ∀ F₀ : nerve (CompactOpen X)ᵒᵖ ⟶ spaces.{u},
+      (SSet.mapHomotopyCategory
+          ((sheavesOfSpace X spaces.{u}).ι ≫
+            (pre (compactOpensInclusion X)).app spaces.{u})).essImage
+          (HomotopyCategory.mk
+            (functionSpaceVertexEquiv (nerve (CompactOpen X)ᵒᵖ) spaces.{u} F₀)) ↔
+        IsCompactOpenSheaf F₀ := by
+  intro X
+  exact
+    ⟨trivialKanFibrations_coherentSheafRestriction X spaces.{u}
+        (spaces_hasCompactOpenCommaLimits X₀),
+     categoricalEquivalences_coherentSheafRestriction X spaces.{u}
+        (spaces_hasCompactOpenCommaLimits X₀),
+     isFullyFaithful_coherentSheafRestriction_comp_ι X spaces.{u}
+        (spaces_hasCompactOpenCommaLimits X₀),
+     fun F₀ ↦ mem_essImage_coherentSheafRestriction_iff X spaces.{u}
+        (spaces_hasCompactOpenCommaLimits X₀) F₀⟩
+
+/-- Concrete specialization to `X₀ = Bool` and `C = spaces.{0}` (`ULift.{1} Bool`). -/
+example :
+    let X := ULift.{1} Bool
+    trivialKanFibrations (coherentSheafRestriction X spaces.{0}) ∧
+    SSet.categoricalEquivalences (coherentSheafRestriction X spaces.{0}) := by
+  intro X
+  exact
+    ⟨trivialKanFibrations_coherentSheafRestriction X spaces.{0}
+        (spaces_hasCompactOpenCommaLimits Bool),
+     categoricalEquivalences_coherentSheafRestriction X spaces.{0}
+        (spaces_hasCompactOpenCommaLimits Bool)⟩
+
+end SpacesCaller
 
 end
 
