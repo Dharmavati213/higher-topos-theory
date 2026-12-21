@@ -90,8 +90,9 @@ theorem tensorAwayUnit_apply (M : Type*) [AddCommGroup M] (m : M) :
   rfl
 
 /-- Mathlib's localization instance for the tensor product uses the `ℤ`-module structure of
-`ℤ[1/p]` coming from its algebra structure. All `ℤ`-module structures agree, so the statement
-holds for any of them. -/
+`ℤ[1/p]` coming from its algebra structure, while `M ⊗[ℤ] IntAway p` elaborates with
+`AddCommGroup.toIntModule`. Mathlib's `AddCommMonoid.subsingletonIntModule` says that all
+`ℤ`-module structures on a group are equal, so the statement holds for any of them. -/
 private theorem isLocalizedModule_tensorAwayUnit_aux (M : Type*) [AddCommGroup M]
     (i : Module ℤ (IntAway p)) :
     letI := i
@@ -255,8 +256,7 @@ theorem isUnit_algebraMap_of_uniquelyDivisible {A : AddCommGrpCat.{u}}
   rw [h]
   exact hA
 
-/-- A group on which multiplication by `p` is invertible after localization is uniquely
-`p`-divisible. -/
+/-- Each `M ⊗ ℤ[1/p]` is uniquely `p`-divisible. -/
 theorem uniquelyDivisible_tensorAway (M : AddCommGrpCat.{u}) :
     uniquelyDivisible p ((tensorAway p).obj M) := by
   have h := (Module.End.isUnit_iff _).1 (IsLocalizedModule.map_units (tensorAwayUnit p M)

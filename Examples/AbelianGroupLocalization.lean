@@ -28,17 +28,14 @@ private abbrev double : Z ⟶ Z := AddCommGrpCat.ofHom (2 • AddMonoidHom.id �
 private abbrev killInt : Z ⟶ Triv := AddCommGrpCat.ofHom 0
 
 /-- The kernel `ℤ/2` of `ℤ/2 → 0` is `2`-power torsion and the cokernel is trivial. -/
-example : pPowerTorsionMaps 2 collapse := by
+private theorem collapse_mem : pPowerTorsionMaps 2 collapse := by
   refine (pPowerTorsionMaps_iff 2 collapse).2 ⟨fun x _ ↦ ⟨1, ?_⟩, fun y ↦ ⟨0, 0, rfl⟩⟩
   change (2 : ℕ) • (x : ZMod 2) = 0
   rw [nsmul_eq_mul, ZMod.natCast_self, zero_mul]
 
 /-- Hence `ℤ/2 ⊗ ℤ[1/2] → 0` is an isomorphism. -/
-example : IsIso ((tensorAway 2).map collapse) := by
-  refine (pPowerTorsionMaps_iff_isIso_map 2 collapse).1 ?_
-  refine (pPowerTorsionMaps_iff 2 collapse).2 ⟨fun x _ ↦ ⟨1, ?_⟩, fun y ↦ ⟨0, 0, rfl⟩⟩
-  change (2 : ℕ) • (x : ZMod 2) = 0
-  rw [nsmul_eq_mul, ZMod.natCast_self, zero_mul]
+example : IsIso ((tensorAway 2).map collapse) :=
+  (pPowerTorsionMaps_iff_isIso_map 2 collapse).1 collapse_mem
 
 private theorem double_mem : pPowerTorsionMaps 2 double := by
   refine (pPowerTorsionMaps_iff 2 double).2 ⟨fun x hx ↦ ⟨0, ?_⟩, fun y ↦ ⟨1, y, ?_⟩⟩
@@ -99,10 +96,44 @@ example : ¬ IsIso (SSet.HomotopyCategory.homMk
   rw [nsmul_eq_mul, mul_one] at hn
   exact pow_ne_zero n (by norm_num : (2 : ℤ) ≠ 0) (by exact_mod_cast hn)
 
-/-- The nerve of the uniquely `2`-divisible groups satisfies the universal property of
-`S⁻¹C` against the nerve of abelian groups itself. -/
-example : SimplicialMap.IsFullyFaithful
-    ((MonoidalClosed.pre (nerveMap (localizationReflector.{0} 2))).app (nerve AddCommGrpCat.{0})) :=
-  (localizationReflector_universalProperty 2 (nerve AddCommGrpCat.{0})).1
+/-- Multiplication by `2` on `ℤ` is not an isomorphism: `1` is not in its image. -/
+private theorem not_isIso_double : ¬ IsIso double := by
+  intro h
+  obtain ⟨a, ha⟩ := ((ConcreteCategory.isIso_iff_bijective double).1 h).2 (1 : ℤ)
+  have ha' : (2 : ℤ) * (a : ℤ) = 1 := by
+    change (2 : ℕ) • (a : ℤ) = 1 at ha
+    rwa [nsmul_eq_mul, Nat.cast_ofNat] at ha
+  have key : (2 : ℤ) ∣ 1 := ⟨a, ha'.symm⟩
+  norm_num at key
+
+private abbrev pre2 :=
+  (MonoidalClosed.pre (nerveMap (localizationReflector.{0} 2))).app (nerve AddCommGrpCat.{0})
+
+/-- The essential image of precomposition with the localization, tested against
+`K = N(Ab)`, excludes the identity of `N(Ab)`: it does not invert multiplication by `2`,
+which lies in `S`. -/
+example : ¬ (SSet.mapHomotopyCategory pre2).essImage
+    (SSet.HomotopyCategory.mk
+      (SSet.functionSpaceVertexEquiv _ _ (𝟙 (nerve AddCommGrpCat.{0})))) := by
+  intro h
+  have hinv := ((localizationReflector_universalProperty 2 (nerve AddCommGrpCat.{0})).2 _).1 h
+    (nerve.edgeMk double) (by rw [nerve.homEquiv_edgeMk]; exact double_mem)
+  have h2 := (isIso_homMk_nerve_iff (nerve.edgeMk double)).1 hinv
+  rw [nerve.homEquiv_edgeMk] at h2
+  exact not_isIso_double h2
+
+/-- The essential image contains the nerve of `M ↦ M ⊗ ℤ[1/2]`, viewed as a functor
+`N(Ab) → N(Ab)`: it inverts every morphism of `S`. -/
+example : (SSet.mapHomotopyCategory pre2).essImage
+    (SSet.HomotopyCategory.mk
+      (SSet.functionSpaceVertexEquiv _ _ (nerveMap (tensorAway.{0} 2)))) := by
+  refine ((localizationReflector_universalProperty 2 (nerve AddCommGrpCat.{0})).2 _).2 ?_
+  intro x y e he
+  obtain ⟨a, rfl⟩ := nerveEquiv.symm.surjective x
+  obtain ⟨b, rfl⟩ := nerveEquiv.symm.surjective y
+  obtain ⟨f, rfl⟩ := nerve.edgeMk_surjective e
+  rw [nerve.homEquiv_edgeMk] at he
+  rw [isIso_homMk_nerve_iff, nerve.homEquiv_edgeMk_map_nerveMap]
+  exact (pPowerTorsionMaps_iff_isIso_map 2 f).1 he
 
 end

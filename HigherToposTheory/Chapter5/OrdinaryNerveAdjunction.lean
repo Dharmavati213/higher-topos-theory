@@ -173,14 +173,17 @@ section General
 variable {C : Type u} [Category.{v} C] {D : Type u} [Category.{v} D]
 
 /-- The nerve of an ordinary adjunction `F ⊣ G` is an adjunction of quasicategories
-(HTT Definition 5.2.2.1). -/
+(HTT Definition 5.2.2.1). The categories `C` and `D` share their object universe `u` and
+their hom universe `v`, which may differ from each other. -/
 theorem isQuasicategoryLeftAdjoint_nerveMap {F : C ⥤ D} {G : D ⥤ C} (adj : F ⊣ G) :
     IsQuasicategoryLeftAdjoint (nerveMap F) (nerveMap G) :=
   (isQuasicategoryLeftAdjoint_nerveMap_small
       ((AsSmall.equiv.symm.toAdjunction.comp adj).comp AsSmall.equiv.toAdjunction)).of_endpointIso
     (asSmallNerveIso C) (asSmallNerveIso D) rfl rfl
 
-/-- The nerve of a fully faithful functor is fully faithful (HTT Definition 1.2.10.1). -/
+/-- The nerve of a fully faithful functor is fully faithful (HTT Definition 1.2.10.1). The
+categories `C` and `D` share their object universe `u` and their hom universe `v`, which may
+differ from each other. -/
 theorem isFullyFaithful_nerveMap {G : D ⥤ C} (hG : G.FullyFaithful) :
     SimplicialMap.IsFullyFaithful (nerveMap G) := by
   have h := isFullyFaithful_nerveMap_small

@@ -1,6 +1,6 @@
 module
 
-public import HigherToposTheory
+import HigherToposTheory
 
 /-! Downstream access to HTT Example 5.2.7.1 and the nerve of an ordinary adjunction from the
 Book root. -/
