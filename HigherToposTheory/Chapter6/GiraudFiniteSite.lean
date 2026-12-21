@@ -17,6 +17,8 @@ import all HigherToposTheory.Chapter5.KappaAccessibleQuasicategories
 import all HigherToposTheory.Chapter5.CompactIndIdempotentCompletion
 import all HigherToposTheory.Chapter5.IndEquivalenceCriterion
 import HigherToposTheory.Chapter5.AdjointCompactObjects
+import all HigherToposTheory.Chapter5.EnrichedHomotopyAdjunction
+import HigherToposTheory.Chapter1.CoherentRealizationHoms
 import HigherToposTheory.Chapter5.IndAmbientCones
 import HigherToposTheory.Chapter5.RightExactColimits
 import all HigherToposTheory.Chapter6.LeftExactLocalizations.Forward
@@ -590,8 +592,9 @@ set_option backward.isDefEq.respectTransparency false in
 an uncountable regular rank above the supplied cardinal. The Ind equivalence,
 presheaf reflector, and its coherent comparison on the literal Yoneda
 restriction all use this same site and rank. The site embeds fully faithfully,
-and its original image contains every compact object at that rank up to isomorphism. -/
-public theorem exists_finiteSiteReflection_coveringCompactObjects_above
+and its corestriction to the entire original full subcategory of compact
+objects at that same rank is a categorical equivalence. -/
+public theorem exists_finiteSiteReflection_withCompactModel_above
     {X : SSet.{max (u+1) w}} [X.Quasicategory] (hX : IsPresentableQuasicategory.{u,w} X) (μ : Cardinal.{u}) :
     ∃ (τ : Cardinal.{u}) (hτ : τ.IsRegular), Cardinal.aleph0 < τ ∧ μ < τ ∧
       ∃ (B : SSet.{u}) (_ : B.Quasicategory),
@@ -602,6 +605,9 @@ public theorem exists_finiteSiteReflection_coveringCompactObjects_above
         (∀ x : X _⦋0⦌, IsKappaCompactObject.{max (u+1) w,u,u} τ x →
           ∃ y : (ambientSource.{u,w} B) _⦋0⦌,
             Nonempty (HomotopyCategory.mk (i.app (op ⦋0⦌) y) ≅ HomotopyCategory.mk x)) ∧
+        AdmitsFiniteColimits (ambientSource.{u,w} B).op ∧
+        (∃ q : ambientSource.{u,w} B ⟶ (kappaCompactFullSubcategory.{max (u+1) w,u,u} X τ).toSSet,
+          categoricalEquivalences q ∧ q ≫ (kappaCompactFullSubcategory.{max (u+1) w,u,u} X τ).ι = i) ∧
         ∃ (g : X ⟶ ambientInd.{u,u,w} B τ) (L : PresheafAmbient.presheaves.{u,w} B ⟶ X),
           let G := g ≫ lift.{u+1,w}.map (indObjects B τ).ι
           IsQuasicategoryLeftAdjoint L G ∧ SimplicialMap.IsFullyFaithful G ∧
@@ -678,12 +684,84 @@ public theorem exists_finiteSiteReflection_coveringCompactObjects_above
       (eS.hom.app (op ⦋0⦌) (eS.inv.app (op ⦋0⦌) y))))) ≅ HomotopyCategory.mk x
     rw [hey]
     exact (mapHomotopyCategory f).mapIso ((liftHomotopyCategory D).mapIso ey) ≪≫ e
+  let I := ambientInd.{u,u,w} B τ
+  let k := ambientYoneda.{u,u,w} (A := B) hτ
+  let P : ObjectProperty X.HomotopyCategory := fun x ↦
+    IsKappaCompactObject.{max (u+1) w,u,u} τ (HomotopyCategory.objEquiv x)
+  let Q := fullSubcategory X P
+  let : Q.toSSet.Quasicategory := fullSubcategory_quasicategory P
+  have hICol : HasSmallKappaFilteredColimits.{max (u+1) w,u,u} I τ :=
+    ⟨inferInstance, hτ, IndAmbient.ambientInd_admitsSmallKappaFilteredColimits B τ⟩
+  have hK (y : (ambientSource.{u,w} B) _⦋0⦌) : IsKappaCompactObject.{max (u+1) w,u,u} τ (k.app (op ⦋0⦌) y) := by
+    obtain ⟨⟨a⟩⟩ := y
+    exact (isKappaCompactObject_iff τ _).2 ⟨hICol,
+      (isSmallKappaCompact_const_iff_isKappaCompactVertex _ τ).2
+        (IndAmbient.ambientIndYoneda_compactVertex hτ a)⟩
+  have hICompact (y : (ambientSource.{u,w} B) _⦋0⦌) : IsKappaCompactObject.{max (u+1) w,u,u} τ (i'.app (op ⦋0⦌) y) := by
+    rw [← hWideRestriction]
+    exact TauCompactSmallLimits.isKappaCompactObject_map_of_categoricalEquivalence
+      (.of_categoricalEquivalences _ hF') (hK y)
+  let q := Subcomplex.lift i' (range_le_fullSubcategory_of_vertices P i' hICompact)
+  have hq : q ≫ Q.ι = i' := Subcomplex.lift_ι _ _
+  have hι : SimplicialMap.IsFullyFaithful Q.ι := isFullyFaithful_fullSubcategory_ι P
+  have hqFull : SimplicialMap.IsFullyFaithful q := by
+    apply (SimplicialMap.isFullyFaithful_iff toSimplicialGeometricHomotopyCategory q).2
+    intro x y
+    have hComp := (SimplicialMap.isFullyFaithful_iff toSimplicialGeometricHomotopyCategory (q ≫ Q.ι)).1
+      (hq.symm ▸ hiFull) x y
+    let : IsIso (homotopyHomMap Q.ι (x := q.app (op ⦋0⦌) x) (y := q.app (op ⦋0⦌) y) rfl rfl) :=
+      (SimplicialMap.isFullyFaithful_iff toSimplicialGeometricHomotopyCategory Q.ι).1 hι _ _
+    change IsIso (homotopyHomMap (q ≫ Q.ι) (x := x) (y := y) rfl rfl) at hComp
+    change IsIso (homotopyHomMap q (x := x) (y := y) rfl rfl)
+    rw [← homotopyHomMap_comp q Q.ι _ rfl (x := x) (y := y) rfl rfl rfl rfl rfl rfl] at hComp
+    exact IsIso.of_isIso_comp_right (homotopyHomMap q (x := x) (y := y) rfl rfl)
+      (homotopyHomMap Q.ι (x := q.app (op ⦋0⦌) x) (y := q.app (op ⦋0⦌) y) rfl rfl)
+  have hqSurj : (mapHomotopyCategory q).EssSurj := by
+    constructor
+    intro z
+    obtain ⟨x, rfl⟩ := HomotopyCategory.objEquiv.symm.surjective z
+    have hx : IsKappaCompactObject.{max (u+1) w,u,u} τ (Q.ι.app (op ⦋0⦌) x) :=
+      (mem_fullSubcategory_obj_zero P _).1 x.property
+    obtain ⟨a, ⟨e⟩⟩ := hWideCover _ hx
+    obtain ⟨ff⟩ := hι.ordinary
+    refine ⟨HomotopyCategory.mk a, ⟨ff.preimageIso ?_⟩⟩
+    change HomotopyCategory.mk ((q ≫ Q.ι).app (op ⦋0⦌) a) ≅ HomotopyCategory.mk (Q.ι.app (op ⦋0⦌) x)
+    rwa [hq]
+  have hqCat : SimplicialMap.IsCategoricalEquivalence q :=
+    (SimplicialMap.isGeometricEquivalence_iff q).2 ⟨hqFull, hqSurj⟩
   obtain ⟨g, hFg, hg, L, hAdj, hG, hCont⟩ := exists_accessiblePresheafReflector_of_indPresentation hτ hF' hCol
   have hRes := restrict_presheafReflector_to_indYoneda hτ hF' hg hFg hAdj hG
   rw [hWideRestriction] at hRes
   exact ⟨τ, hτ, hUncountable, hμτ, B, hB, hBfinite, F', hF', i', hWideRestriction, hWideExact, hiFull, hWideCover,
-    g, L, hAdj, hG, hCont, hRes, isLeftExact_of_areHomotopic hWideFinite hRes.symm hWideExact⟩
+    hWideFinite, ⟨q, hqCat.categoricalEquivalences, hq⟩, g, L, hAdj, hG, hCont, hRes, isLeftExact_of_areHomotopic hWideFinite hRes.symm hWideExact⟩
 
+
+set_option backward.isDefEq.respectTransparency false in
+/-- A presentable original quasicategory has a finite-limit compact site at
+an uncountable regular rank above the supplied cardinal. The Ind equivalence,
+presheaf reflector, and its coherent comparison on the literal Yoneda
+restriction all use this same site and rank. The site embeds fully faithfully,
+and its original image contains every compact object at that rank up to isomorphism. -/
+public theorem exists_finiteSiteReflection_coveringCompactObjects_above
+    {X : SSet.{max (u+1) w}} [X.Quasicategory] (hX : IsPresentableQuasicategory.{u,w} X) (μ : Cardinal.{u}) :
+    ∃ (τ : Cardinal.{u}) (hτ : τ.IsRegular), Cardinal.aleph0 < τ ∧ μ < τ ∧
+      ∃ (B : SSet.{u}) (_ : B.Quasicategory),
+      AdmitsFiniteColimits B.op ∧
+      ∃ (F : ambientInd.{u,u,w} B τ ⟶ X) (_ : categoricalEquivalences F)
+        (i : ambientSource.{u,w} B ⟶ X),
+        ambientYoneda.{u,u,w} hτ ≫ F = i ∧ IsLeftExact i ∧ SimplicialMap.IsFullyFaithful i ∧
+        (∀ x : X _⦋0⦌, IsKappaCompactObject.{max (u+1) w,u,u} τ x →
+          ∃ y : (ambientSource.{u,w} B) _⦋0⦌,
+            Nonempty (HomotopyCategory.mk (i.app (op ⦋0⦌) y) ≅ HomotopyCategory.mk x)) ∧
+        ∃ (g : X ⟶ ambientInd.{u,u,w} B τ) (L : PresheafAmbient.presheaves.{u,w} B ⟶ X),
+          let G := g ≫ lift.{u+1,w}.map (indObjects B τ).ι
+          IsQuasicategoryLeftAdjoint L G ∧ SimplicialMap.IsFullyFaithful G ∧
+            PreservesSmallKappaFilteredColimits.{max (u+1) w,u,u} G τ ∧
+            AreHomotopic (PresheafAmbient.yoneda.{u,w} B ≫ L) i ∧
+            IsLeftExact (PresheafAmbient.yoneda.{u,w} B ≫ L) := by
+  obtain ⟨τ, hτ, hUncountable, hμτ, B, hB, hFinite, F, hF, i, hFi, hi, hFull, hCover, _, _, hReflection⟩ :=
+    exists_finiteSiteReflection_withCompactModel_above hX μ
+  exact ⟨τ, hτ, hUncountable, hμτ, B, hB, hFinite, F, hF, i, hFi, hi, hFull, hCover, hReflection⟩
 
 set_option backward.isDefEq.respectTransparency false in
 /-- A presentable original quasicategory has a finite-limit compact site at
