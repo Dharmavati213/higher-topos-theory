@@ -1202,6 +1202,9 @@ public import HigherToposTheory.Chapter7.StrictSheavesOfSpace
 public import HigherToposTheory.Chapter7.EffectiveEpimorphismLocalSections
 public import HigherToposTheory.Chapter7.SheafLimits
 public import HigherToposTheory.Chapter7.SkyscraperSheaves
+public import HigherToposTheory.Chapter7.SheafLimits
+public import HigherToposTheory.Chapter7.LocalBoundaryFillers
+public import HigherToposTheory.Chapter7.StrictSheafGlobalSections
 public import HigherToposTheory.Chapter1.KappaGoodCellTreePresentation
 public import HigherToposTheory.Chapter6.FiberwiseLocalization
 public import HigherToposTheory.Chapter5.QuasicategoryAdjunctionTransport
