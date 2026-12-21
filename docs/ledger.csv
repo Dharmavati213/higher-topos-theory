@@ -1655,8 +1655,8 @@ A.3.2.26,Lemma,A.3.2,883,865,planned,,
 A.3.2.27,Proposition,A.3.2,887,869,planned,,
 A.3.2.28,Corollary,A.3.2,887,869,planned,,
 A.3.3.1,Definition,A.3.3,888,870,planned,,
-A.3.3.2,Proposition,A.3.3,888,870,planned,,
-A.3.3.3,Lemma,A.3.3,888,870,planned,,
+A.3.3.2,Proposition,A.3.3,888,870,proved,HigherToposTheory.EnrichedFunctorCategory.exists_enrichedDiagramModelStructures,The original enriched diagrams carry both combinatorial structures with the specified classes. The tensor pushout-product condition and cofibrancy of enriching objects supply the projective argument.
+A.3.3.3,Lemma,A.3.3,888,870,proved,HigherToposTheory.EnrichedFunctorCategory.exists_enrichedDiagramWeakSaturationGenerators,One regular rank bounds the generator endpoints and the index objects and makes all index-hom cotensors accessible at that rank. Bounded original enriched transformations generate the pointwise class.
 A.3.3.4,Remark,A.3.3,888,870,planned,,
 A.3.3.5,Remark,A.3.3,889,871,planned,,
 A.3.3.6,Proposition,A.3.3,889,871,planned,,
@@ -1668,9 +1668,9 @@ A.3.3.11,Remark,A.3.3,894,876,planned,,
 A.3.3.12,Proposition,A.3.3,894,876,planned,,
 A.3.3.13,Remark,A.3.3,895,877,planned,,
 A.3.3.14,Remark,A.3.3,896,878,planned,,
-A.3.3.15,Lemma,A.3.3,897,879,planned,,
-A.3.3.16,Lemma,A.3.3,899,881,planned,,
-A.3.3.17,Lemma,A.3.3,901,883,planned,,
+A.3.3.15,Lemma,A.3.3,897,879,proved,HigherToposTheory.EnrichedFunctorCategory.exists_goodCellSlice_containing,Prescribed small vertex sets lie in an actual small enriched slice. Compactness for single and double hom tensors enforces the transition and functor equations.
+A.3.3.16,Lemma,A.3.3,899,881,proved,HigherToposTheory.EnrichedFunctorCategory.exists_goodCellSlice_intersection_containing,The actual lower-stage intersection carries an enriched structure compatible with both slices. The two action maps descend together as a square.
+A.3.3.17,Lemma,A.3.3,901,883,proved,HigherToposTheory.EnrichedFunctorCategory.exists_boundedEnrichedDiagram_pushout,Pointwise pushouts of compact arrows descend to a pushout of one arrow between presentable enriched diagrams. The boundary and enriched functor equations hold at a common stage.
 A.3.4.1,Definition,A.3.4,903,885,planned,,
 A.3.4.2,Remark,A.3.4,903,885,planned,,
 A.3.4.3,Remark,A.3.4,903,885,planned,,
