@@ -213,6 +213,7 @@ public import HigherToposTheory.Chapter1.RealizedSelectedCubeFaces
 public import HigherToposTheory.Chapter1.ClassicalCWSkeleta
 public import HigherToposTheory.Chapter1.RelativeGridLabels
 public import HigherToposTheory.Chapter1.SimplicialGeometricEnrichment
+public import HigherToposTheory.Chapter1.KanFibrationComponentLifting
 public import HigherToposTheory.Chapter1.SimplicialGeometricOrdinaryAction
 public import HigherToposTheory.Chapter1.SimplicialGeometricEquivalenceCriterion
 public import HigherToposTheory.Chapter1.HigherHornTrivialKan
@@ -905,6 +906,7 @@ public import HigherToposTheory.Chapter4.CategoricalEquivalenceConverse
 public import HigherToposTheory.Chapter4.FunctorSimplicialSetEquivalences
 public import HigherToposTheory.Chapter2.JoyalFibrancy
 public import HigherToposTheory.Chapter2.JoyalModelCategory
+public import HigherToposTheory.Chapter2.BergnerEquivalenceLifting
 public import HigherToposTheory.Chapter2.JoyalBergnerComparison
 public import HigherToposTheory.Chapter2.JoyalBergnerSmallGeneration
 public import HigherToposTheory.Chapter2.CategoricalFibrationInnerFibration
