@@ -1279,6 +1279,7 @@ public import HigherToposTheory.Chapter7.CompactSetSheafDescent
 public import HigherToposTheory.Chapter7.SequentialDirectLimitParacompact
 public import HigherToposTheory.Chapter7.SimplicialPresheafCellularModel
 public import HigherToposTheory.Chapter7.LeftAdjointableSquares
+public import HigherToposTheory.Chapter7.ProductFiniteLimits
 public import HigherToposTheory.Chapter1.KappaGoodCellTreePresentation
 public import HigherToposTheory.Chapter6.FiberwiseLocalization
 public import HigherToposTheory.Chapter5.QuasicategoryAdjunctionTransport
