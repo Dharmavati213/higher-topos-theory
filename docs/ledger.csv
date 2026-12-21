@@ -1500,7 +1500,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 7.3.6.8,Remark,7.3.6,801,783,planned,,
 7.3.6.9,Proposition,7.3.6,801,783,planned,,
 7.3.6.10,Proposition,7.3.6,802,784,planned,,
-7.3.6.11,Lemma,7.3.6,802,784,planned,,
+7.3.6.11,Lemma,7.3.6,802,784,proved,HigherToposTheory.IrreducibleSpaceShape.shapeFunctor_eq_id | HigherToposTheory.IrreducibleSpaceShape.spacePullback_isLeftAdjoint | HigherToposTheory.IrreducibleSpaceShape.projectionUnit_isUnit,"The actual projection on open sheaves has the inverse-image adjunction with identity unit. Evaluation on the whole point gives the native spaces comparison and identifies the actual shape endofunctor with the identity."
 7.3.6.12,Remark,7.3.6,804,786,planned,,
 7.3.6.13,Remark,7.3.6,804,786,planned,,
 A.1.1.1,Definition,A.1.1,806,788,planned,,
