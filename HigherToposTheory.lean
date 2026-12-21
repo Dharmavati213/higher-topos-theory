@@ -1027,6 +1027,7 @@ public import HigherToposTheory.Chapter6.UniversalColimits
 public import HigherToposTheory.Chapter6.SmallUniversalColimits
 public import HigherToposTheory.Chapter6.DisjointCoproductPullback
 public import HigherToposTheory.Chapter6.UniversalColimitsLocalization
+public import HigherToposTheory.Chapter6.RelativelyCompactFilteredApex
 public import HigherToposTheory.Chapter6.BifibrantSliceNerveUniverse
 public import HigherToposTheory.Chapter6.LeftExactAt
 public import HigherToposTheory.Chapter6.EffectiveEpimorphisms
