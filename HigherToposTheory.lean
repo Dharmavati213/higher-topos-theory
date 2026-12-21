@@ -1177,3 +1177,4 @@ public import HigherToposTheory.Chapter7.SpacesPointClasses
 public import HigherToposTheory.Chapter7.LocalFillersHomotopyGroups
 public import HigherToposTheory.Chapter7.SphereMapExtension
 public import HigherToposTheory.Chapter7.SphereLocalExtension
+public import HigherToposTheory.Chapter7.SphereExtensionHomotopyDimension
