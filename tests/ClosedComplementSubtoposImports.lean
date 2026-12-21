@@ -14,6 +14,7 @@ def exportedDeclarations : List Lean.Name :=
   , ``HigherToposTheory.ClosedComplementSubtopos.isTrivialOn_iff_exists_originalProductCone
   , ``HigherToposTheory.ClosedComplementSubtopos.isClosedUnderIsomorphisms_isTrivialOn
   , ``HigherToposTheory.ClosedComplementSubtopos.closedSubtopos
+  , ``HigherToposTheory.ClosedComplementSubtopos.closedSubtopos_eq_closedComplement
   , ``HigherToposTheory.ClosedComplementSubtopos.closedSubtopos_quasicategory
   , ``HigherToposTheory.ClosedComplementSubtopos.mem_closedSubtopos_obj_zero_iff
   , ``HigherToposTheory.ClosedComplementSubtopos.closedSubtopos_inclusion_isFullyFaithful
@@ -38,6 +39,8 @@ def exportedDeclarations : List Lean.Name :=
   , ``HigherToposTheory.ClosedComplementSubtopos.subterminalClassLe_mk_iff
   , ``HigherToposTheory.ClosedComplementSubtopos.subterminalClassPartialOrder
   , ``HigherToposTheory.ClosedComplementSubtopos.subterminalClassMk_le_iff
+  , ``HigherToposTheory.ClosedComplementSubtopos.subterminalClassOrderIso
+  , ``HigherToposTheory.ClosedComplementSubtopos.subterminalClassOrderIso_mk
   , ``HigherToposTheory.ClosedComplementSubtopos.closedSubtoposOfSubterminal
   , ``HigherToposTheory.ClosedComplementSubtopos.closedSubtoposOfSubterminal_mk
   , ``HigherToposTheory.ClosedComplementSubtopos.closedSubtoposOfSubterminal_antitone

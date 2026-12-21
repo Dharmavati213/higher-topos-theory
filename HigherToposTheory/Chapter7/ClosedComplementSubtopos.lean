@@ -6,6 +6,7 @@ public import HigherToposTheory.Chapter5.RightExact
 public import HigherToposTheory.Chapter5.TruncatedObjects
 public import HigherToposTheory.Chapter6.EffectiveEpimorphisms
 public import HigherToposTheory.Chapter7.ClosedComplementLocality
+public import HigherToposTheory.Chapter7.ClosedSubtoposSubterminals
 
 import HigherToposTheory.Chapter1.CategoricalEquivalenceClosure
 import HigherToposTheory.Chapter1.EdgeHomotopies
@@ -38,6 +39,7 @@ import HigherToposTheory.Chapter6.LeftExactLocalizations.Forward
 import HigherToposTheory.Chapter6.PullbackStableArrowClasses
 import HigherToposTheory.Chapter6.SmallUniversalColimits
 import HigherToposTheory.Chapter7.StrictInitialTruncation
+import all HigherToposTheory.Chapter7.ClosedSubtoposSubterminals
 import LeanFormalizations.Quasicategories.ArrowHomotopyFull
 import LeanFormalizations.Quasicategories.ConeApexLeftAnodyne
 import LeanFormalizations.Quasicategories.RightMappingSpaceFinal
@@ -64,7 +66,7 @@ printed pp. 760–762):
   `Y` admits finite limits, and `U : Y _⦋0⦌` has a geometric inclusion `Y/U ↪ Y` (as holds for
   every ∞-topos by HTT Proposition 7.3.2.3), postcomposition with `closedSubtopos Y U ↪ Y`
   identifies `Fun_*(X, Y/U)` (`geometricMorphisms X (closedSubtopos Y U)`) isomorphically with
-  the full subcategory of `Fun_*(X, Y)` spanned by those geometric morphisms `π_* : X ⟶ Y` whose
+  the full subcategory of `Fun_*(X, Y)` consisting of the geometric morphisms `π_* : X ⟶ Y` whose
   left adjoint `π^*` sends `U` to an initial object of `X`.
 -/
 
@@ -239,6 +241,12 @@ spanned by the objects that are trivial on `U`. -/
 @[expose] def closedSubtopos (C : SSet.{u}) (U : C _⦋0⦌) : C.Subcomplex :=
   fullSubcategory C (isTrivialOn C U)
 
+/-- Bridge to `HigherToposTheory.closedComplement` (HTT Proposition 7.3.2.7): both define the
+exact same full subcomplex of `C`. -/
+theorem closedSubtopos_eq_closedComplement (C : SSet.{u}) (U : C _⦋0⦌) :
+    closedSubtopos C U = closedComplement U := by
+  rfl
+
 instance closedSubtopos_quasicategory {C : SSet.{u}} [C.Quasicategory] (U : C _⦋0⦌) :
     (closedSubtopos C U : SSet.{u}).Quasicategory :=
   fullSubcategory_quasicategory (isTrivialOn C U)
@@ -270,8 +278,8 @@ theorem closedSubtopos_inclusion_isFullyFaithful {C : SSet.{u}} [C.Quasicategory
   fullSubcategory ((ihom X).obj Y)
     (fun f ↦ IsGeometricMorphism (functorOfVertex (HomotopyCategory.objEquiv f)))
 
-/-- **HTT Definition 7.3.2.6 (closed immersion)**: a geometric morphism `π_* : Y ⟶ X` is a closed
-immersion if there exists a `(-1)`-truncated object `U : X _⦋0⦌` (representing a class in
+/-- **HTT Definition 7.3.2.6 (closed immersion)**: a geometric morphism `π_* : Y ⟶ X` is called a
+closed immersion when there is a `(-1)`-truncated vertex `U : X _⦋0⦌` (representing a class in
 `Sub(1_X)`, see `isClosedImmersion_iff_exists_subterminalClass`) such that `π_*` induces a
 categorical equivalence from `Y` to `closedSubtopos X U` (`X/U`). Note that strict factorization
 `e ≫ (closedSubtopos X U).ι = π_lower` loses no generality relative to homotopic factorization,
@@ -1057,8 +1065,8 @@ abbrev SubterminalObject (C : SSet.{u}) : Type u :=
       symm := fun ⟨e⟩ ↦ ⟨e.symm⟩
       trans := fun ⟨e₁⟩ ⟨e₂⟩ ↦ ⟨e₁ ≪≫ e₂⟩ }
 
-/-- **HTT §7.3.2 (`Sub(1_C)`)**: the partially ordered set of equivalence classes of
-`(-1)`-truncated objects of `C` (introduced between Lemma 7.3.2.5 and Definition 7.3.2.6). -/
+/-- **HTT §7.3.2 (`Sub(1_C)`)**: the poset of homotopy-equivalence classes of
+`(-1)`-truncated vertices of `C` (introduced between Lemma 7.3.2.5 and Definition 7.3.2.6). -/
 @[expose] def SubterminalClass (C : SSet.{u}) : Type u :=
   Quotient (subterminalSetoid C)
 
@@ -1121,6 +1129,33 @@ theorem subterminalClassMk_le_iff {C : SSet.{u}} [C.Quasicategory]
     (u v : SubterminalObject C) :
     subterminalClassMk u ≤ subterminalClassMk v ↔ Nonempty (C.Edge u.val v.val) :=
   subterminalClassLe_mk_iff u v
+
+/-- Bridge to `HigherToposTheory.SubterminalClasses` (HTT Proposition 7.3.2.7 and Corollary
+7.3.2.8): the quotient-by-isomorphism presentation `SubterminalClass C` is canonically
+order-isomorphic to the antisymmetrization presentation `SubterminalClasses C`. -/
+def subterminalClassOrderIso (C : SSet.{u}) [C.Quasicategory] :
+    SubterminalClass C ≃o SubterminalClasses C := by
+  let toVert (u : SubterminalObject C) : SubterminalVertices C := ⟨u.val, u.property⟩
+  let toFun : SubterminalClass C → SubterminalClasses C :=
+    Quotient.lift (fun u : SubterminalObject C ↦ subterminalClass (toVert u))
+      (fun u v h ↦ (subterminalClass_eq_iff (toVert u) (toVert v)).2 h)
+  have hLe : ∀ x y : SubterminalClass C, toFun x ≤ toFun y ↔ x ≤ y := by
+    intro x y
+    refine Quotient.inductionOn₂ x y fun u v ↦ ?_
+    change subterminalClass (toVert u) ≤ subterminalClass (toVert v) ↔
+      subterminalClassMk u ≤ subterminalClassMk v
+    rw [subterminalClass_le_iff, subterminalClassMk_le_iff,
+      nonempty_homotopyHom_iff_nonempty_edge]
+  refine OrderIso.ofSurjective (OrderEmbedding.ofMapLEIff toFun hLe) fun y ↦ ?_
+  induction y using Antisymmetrization.ind with
+  | _ v => exact ⟨subterminalClassMk ⟨v.val, v.property⟩, rfl⟩
+
+@[simp]
+theorem subterminalClassOrderIso_mk {C : SSet.{u}} [C.Quasicategory]
+    (u : SubterminalObject C) :
+    subterminalClassOrderIso C (subterminalClassMk u) =
+      subterminalClass (C := C) ⟨u.val, u.property⟩ := by
+  rfl
 
 /-- **HTT Definition 7.3.2.6 (`C/U` for `U ∈ Sub(1_C)`)**: the closed subtopos of `C`
 complementary to a class `U ∈ Sub(1_C)`, well-defined independently of the choice of
@@ -1833,7 +1868,7 @@ theorem functorOfVertex_ihom_map {X Y Z : SSet.{u}} (g : Y ⟶ Z)
     (SSet.yonedaEquiv_symm_comp f _).symm
   rw [h1, (ihom.adjunction X).homEquiv_naturality_right_symm, Category.assoc]
 
-/-- The full subcategory of `Fun_*(X, Y)` spanned by those geometric morphisms `π_* : X ⟶ Y`
+/-- The full subcategory of `Fun_*(X, Y)` consisting of the geometric morphisms `π_* : X ⟶ Y`
 whose left adjoint `π^*` sends `U` to an initial object of `X`. -/
 @[expose] def closedSubtoposGeometricSubcomplex (X Y : SSet.{u}) (U : Y _⦋0⦌) :
     (geometricMorphisms X Y : SSet.{u}).Subcomplex :=
@@ -1953,7 +1988,7 @@ theorem closedSubtoposGeometricPostcomp_ι
   Subcomplex.lift_ι _ _
 
 /-- **HTT Lemma 7.3.2.11**: postcomposition with `Y/U ↪ Y` identifies `Fun_*(X, Y/U)`
-isomorphically with the full subcategory of `Fun_*(X, Y)` spanned by those geometric morphisms
+isomorphically with the full subcategory of `Fun_*(X, Y)` consisting of the geometric morphisms
 `π_* : X ⟶ Y` whose left adjoint `π^*` sends `U` to an initial object of `X`. -/
 def closedSubtoposGeometricPostcompIso
     {X Y : SSet.{u}} [X.Quasicategory] [Y.Quasicategory] (U : Y _⦋0⦌)
