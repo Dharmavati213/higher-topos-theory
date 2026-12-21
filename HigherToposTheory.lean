@@ -1054,6 +1054,7 @@ public import HigherToposTheory.Chapter5.TruncatedMorphisms
 public import HigherToposTheory.Chapter5.StronglySaturatedLocalEquivalences
 public import HigherToposTheory.Chapter5.StronglySaturatedClosure
 public import HigherToposTheory.Chapter5.SaturatedArrowRetracts
+public import HigherToposTheory.Chapter5.SaturatedClosure
 public import HigherToposTheory.Chapter5.StronglySaturatedPreimages
 public import HigherToposTheory.Chapter5.StronglySaturatedSpaceTensor
 public import HigherToposTheory.Chapter5.StronglySaturatedUndercategories
