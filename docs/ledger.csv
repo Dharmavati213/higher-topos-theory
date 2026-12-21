@@ -1709,7 +1709,7 @@ A.3.6.5,Definition,A.3.6,917,899,planned,,
 A.3.6.6,Remark,A.3.6,917,899,planned,,
 A.3.6.7,Remark,A.3.6,917,899,planned,,
 A.3.6.8,Example,A.3.6,917,899,planned,,
-A.3.6.9,Lemma,A.3.6,917,899,planned,,
+A.3.6.9,Lemma,A.3.6,917,899,proved,HigherToposTheory.simplicialSet_mem_of_projectivePosetColimits,"All three hypotheses for an arbitrary class of simplicial sets. The proof uses a projectively cofibrant span replacement to recover the original pushout comparison, the actual boundary attachments, and the colimit of the projectively cofibrant skeletal sequence. Consumer: A.3.6.10."
 A.3.6.10,Proposition,A.3.6,918,900,planned,,
 A.3.6.11,Remark,A.3.6,918,900,planned,,
 A.3.6.12,Lemma,A.3.6,919,901,proved,HigherToposTheory.isHomotopyLimit_limitMap_iff_of_lowerRetraction | HigherToposTheory.isHomotopyLimit_whisker_iff_of_lowerRetraction,The supplied cone and its literal restriction share the test from an injectively fibrant replacement. The comparison uses the canonical ordinary limit restriction map.
