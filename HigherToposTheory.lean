@@ -837,6 +837,7 @@ public import HigherToposTheory.Chapter2.JoyalModelCategory
 public import HigherToposTheory.Chapter2.JoyalBergnerComparison
 public import HigherToposTheory.Chapter2.JoyalBergnerSmallGeneration
 public import HigherToposTheory.Chapter2.CategoricalFibrationInnerFibration
+public import HigherToposTheory.Chapter2.FibrationClasses
 public import HigherToposTheory.Chapter2.LeftMappingSpaceFullFaithfulness
 public import HigherToposTheory.Chapter4.EquivalenceCoreAdjunction
 public import HigherToposTheory.Chapter4.CoherentRealizationProducts
@@ -911,6 +912,7 @@ public import HigherToposTheory.Chapter5.ConeCylinderComparison
 public import HigherToposTheory.Chapter5.NonsingularRealizationComparison
 public import HigherToposTheory.Chapter4.InfinityColimitComparison
 public import HigherToposTheory.Chapter4.RelativeColimits
+public import HigherToposTheory.Chapter4.RelativeColimitEquivalence
 public import HigherToposTheory.Chapter4.LeftFibrationRelativeColimits
 public import HigherToposTheory.Chapter4.LeftFibrationColimitCones
 public import HigherToposTheory.Chapter5.RightExactHInitial
