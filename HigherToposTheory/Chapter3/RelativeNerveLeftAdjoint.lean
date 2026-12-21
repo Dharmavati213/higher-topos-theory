@@ -223,17 +223,6 @@ def prefixGenerator (x : X.left.obj (op d)) (σ : ComposableArrows C d.len)
   over := (X.hom.naturality_apply _ x).trans (congrArg (fun t ↦ (nerve C).map _ t) hx)
   hom := 𝟙 _
 
-private theorem prefixInclusion_comp {i j k : ℕ} (h : i ≤ j) (h' : j ≤ k) :
-    prefixInclusion h ≫ prefixInclusion h' = prefixInclusion (h.trans h') := by
-  ext l : 3
-  rfl
-
-private theorem prefixRestriction_comp_inclusion (a : d ⟶ e) (j : Fin (d.len + 1)) :
-    prefixRestriction a j ≫ prefixInclusion (Nat.le_of_lt_succ (a.toOrderHom j).isLt) =
-      prefixInclusion (Nat.le_of_lt_succ j.isLt) ≫ a := by
-  ext l : 3
-  rfl
-
 private theorem prefixInclusion_self (n : ℕ) : prefixInclusion (le_refl n) = 𝟙 ⦋n⦌ := by
   ext l : 3
   rfl

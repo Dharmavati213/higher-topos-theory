@@ -46,7 +46,7 @@ private def vertexFiberSnd (X : MarkedSSetOver S) (s : (Δ[0] : SSet.{u}) ⟶ S)
 
 private theorem isPullback_vertexFiber (X : MarkedSSetOver S) (s : (Δ[0] : SSet.{u}) ⟶ S) :
     IsPullback (vertexFiberFst X s) (vertexFiberSnd X s) X.hom (sharp.map s) :=
-  RelativeNerve.isPullback_of_marked_iff (IsPullback.of_hasPullback X.hom.hom s)
+  isPullback_of_marked_iff (IsPullback.of_hasPullback X.hom.hom s)
     (fun _ ↦ ⟨fun h ↦ ⟨h, trivial⟩, And.left⟩)
 
 private def vertexFiberMap {X Y : MarkedSSetOver S} (f : X ⟶ Y) (s : (Δ[0] : SSet.{u}) ⟶ S) :

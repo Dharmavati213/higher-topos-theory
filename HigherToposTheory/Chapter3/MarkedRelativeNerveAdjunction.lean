@@ -268,27 +268,6 @@ open MarkedSSet LeanFormalizations.Quasicategories Limits MorphismProperty
 
 set_option backward.isDefEq.respectTransparency false
 
-private theorem isPullback_of_marked_iff {A B D E : MarkedSSet.{u}}
-    {i : A ⟶ B} {j : A ⟶ D} {p : B ⟶ E} {q : D ⟶ E}
-    (h : IsPullback i.hom j.hom p.hom q.hom)
-    (hm : ∀ e : (Δ[1] : SSet.{u}) ⟶ A.obj,
-      e ∈ A.marked ↔ e ≫ i.hom ∈ B.marked ∧ e ≫ j.hom ∈ D.marked) :
-    IsPullback i j p q := by
-  refine IsPullback.of_isLimit' ⟨MarkedSSet.hom_ext h.w⟩ (PullbackCone.isLimitAux' _ fun s ↦ ?_)
-  have hs : s.fst.hom ≫ p.hom = s.snd.hom ≫ q.hom := congrArg Hom.hom s.condition
-  let l : s.pt ⟶ A :=
-    { hom := h.lift s.fst.hom s.snd.hom hs
-      map_mem := fun {e} he ↦ (hm _).2 ⟨by
-        rw [Category.assoc, h.lift_fst]
-        exact s.fst.map_mem he, by
-        rw [Category.assoc, h.lift_snd]
-        exact s.snd.map_mem he⟩ }
-  refine ⟨l, MarkedSSet.hom_ext (h.lift_fst _ _ _), MarkedSSet.hom_ext (h.lift_snd _ _ _), ?_⟩
-  intro m hm₁ hm₂
-  apply MarkedSSet.hom_ext
-  exact h.hom_ext ((congrArg Hom.hom hm₁).trans (h.lift_fst _ _ _).symm)
-    ((congrArg Hom.hom hm₂).trans (h.lift_snd _ _ _).symm)
-
 private theorem rlp_op_markedRelativeNerveProjection (F : C ⥤ MarkedSSet.{u})
     (hF : ∀ c, (F.obj c).obj.Quasicategory)
     (hm : ∀ c (e : (Δ[1] : SSet.{u}) ⟶ (F.obj c).obj),
