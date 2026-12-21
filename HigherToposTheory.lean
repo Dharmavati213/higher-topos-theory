@@ -1312,3 +1312,8 @@ public import HigherToposTheory.Chapter7.LocallyHomotopyDimension
 public import HigherToposTheory.Chapter5.FilteredSpaceColimits
 public import HigherToposTheory.Chapter5.FilteredSpaceLimitPreservation
 public import HigherToposTheory.Chapter5.FilteredSpaceLimitConverse
+public import HigherToposTheory.Chapter5.FilteredSpaceColimits
+public import HigherToposTheory.Chapter5.FilteredSpaceLimitPreservation
+public import HigherToposTheory.Chapter5.FilteredSpaceLimitConverse
+public import HigherToposTheory.Chapter5.FilteredColimitLimitDiagrams
+public import HigherToposTheory.Chapter7.CoherentGlobalSections
