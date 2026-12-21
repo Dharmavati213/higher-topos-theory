@@ -350,8 +350,9 @@ theorem mapπ₀_spacesHom_comp {x y z : spaces.{u} _⦋0⦌} {e : Edge x y} {f 
       refine Eq.trans ?_ (congrFun (mapπ₀_spacesHom_comp (Edge.CompStruct.ofTruncated h)) c)
       exact (mapπ₀_comp_apply _ _ c).symm)
 
-/-- The value of `spacesπ₀` at an object is the set of path components of its Kan complex. -/
-@[simp]
+/-- The value of `spacesπ₀` at an object is the set of path components of its Kan complex. This is
+not a simp lemma: it would rewrite types in the left-hand side of `spacesπ₀_map_homMk`, which then
+no longer applies. -/
 theorem spacesπ₀_obj (x : spaces.{u} _⦋0⦌) :
     spacesπ₀.obj (HomotopyCategory.mk x) = π₀ (spaces.vertexEquiv x).obj :=
   rfl

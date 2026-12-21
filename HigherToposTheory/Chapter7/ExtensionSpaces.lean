@@ -13,7 +13,8 @@ in `X × Z` with `z = f₀ x` whenever `x ∈ A` form a space over `X`. Its sect
 printed pp. 740–741) studies the sheaf of these sections for `Z = Sᵐ`.
 
 The universe of `Z` may be smaller than the one of `X`, so that `Z` can be a sphere in `Type` and
-`X` a space in any universe.
+`X` a space in any universe. For `X : TopCat.{u + 1}` and `Z : Type u` the universes have to be
+given explicitly, as in `extensionOver.{u + 1, u} A f₀`.
 
 ## Main definitions
 
