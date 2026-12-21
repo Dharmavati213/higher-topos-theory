@@ -1306,3 +1306,4 @@ public import HigherToposTheory.Chapter7.SphereMapExtension
 public import HigherToposTheory.Chapter7.SphereLocalExtension
 public import HigherToposTheory.Chapter7.SphereExtensionHomotopyDimension
 public import HigherToposTheory.Chapter7.LocalSimplicialExtensions
+public import HigherToposTheory.Chapter7.FillerSpaces
