@@ -46,14 +46,14 @@ example : pullback (relativeNerveMap (toConstPoint twoFamily) ≫ relativeNerveC
 example : relativeNerve ((Functor.const (Fin 2)).obj (⊤_ SSet.{0})) ≅ nerve (Fin 2) :=
   relativeNerveIsoOfIsTerminal _ fun _ ↦ terminalIsTerminal
 
-private def flip : twoFamily ⟶ twoFamily :=
+private def boolFlip : twoFamily ⟶ twoFamily :=
   (Functor.const _).map ((SimplicialObject.const Type).map (↾Bool.not : Bool ⟶ Bool))
 
 -- Flipping the values of the diagram and then including the fiber at `0` agrees
 -- with including the fiber first and then applying the relative nerve to the flip.
 example : SSet.yonedaEquiv
-    (((relativeNerveFiberInclusion twoFamily 0 ≫ relativeNerveMap flip).app (op ⦋0⦌) false).value
-      0) = true := by
+    (((relativeNerveFiberInclusion twoFamily 0 ≫ relativeNerveMap boolFlip).app (op ⦋0⦌)
+      false).value 0) = true := by
   rw [← relativeNerveFiberInclusion_naturality]
   rfl
 

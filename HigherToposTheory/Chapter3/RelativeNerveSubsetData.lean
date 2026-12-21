@@ -79,18 +79,12 @@ private theorem subset_Iic_max' {S : Finset (Fin (n + 1))} (hS : S.Nonempty) :
     S ⊆ Finset.Iic (S.max' hS) :=
   fun i hi ↦ Finset.mem_Iic.2 (S.le_max' i hi)
 
-private theorem Iic_nonempty (j : Fin (n + 1)) : (Finset.Iic j).Nonempty :=
-  ⟨j, Finset.mem_Iic.2 le_rfl⟩
-
-private theorem max'_Iic (j : Fin (n + 1)) : (Finset.Iic j).max' (Iic_nonempty j) = j :=
+private theorem max'_Iic (j : Fin (n + 1)) : (Finset.Iic j).max' Finset.nonempty_Iic = j :=
   le_antisymm (Finset.max'_le _ _ _ fun _ hi ↦ Finset.mem_Iic.1 hi)
     (Finset.le_max' _ _ (Finset.mem_Iic.2 le_rfl))
 
-private theorem Iic_subset_Iic {i j : Fin (n + 1)} (h : i ≤ j) : Finset.Iic i ⊆ Finset.Iic j :=
-  fun _ hk ↦ Finset.mem_Iic.2 ((Finset.mem_Iic.1 hk).trans h)
-
 private theorem prefixFaceIso_hom_homOfLE {i j : Fin (n + 1)} (h : i ≤ j) :
-    (prefixFaceIso.{u} i).hom ≫ Subcomplex.homOfLE (face_mono (Iic_subset_Iic h)) =
+    (prefixFaceIso.{u} i).hom ≫ Subcomplex.homOfLE (face_mono (Finset.Iic_subset_Iic.2 h)) =
       stdSimplex.map (prefixInclusion (show i.val ≤ j.val from h)) ≫ (prefixFaceIso j).hom := by
   rw [← cancel_mono (stdSimplex.face (Finset.Iic j)).ι, Category.assoc, Subcomplex.homOfLE_ι,
     prefixFaceIso_hom_ι, Category.assoc, prefixFaceIso_hom_ι, ← Functor.map_comp,
@@ -98,7 +92,7 @@ private theorem prefixFaceIso_hom_homOfLE {i j : Fin (n + 1)} (h : i ≤ j) :
 
 @[reassoc]
 private theorem homOfLE_prefixFaceIso_inv {i j : Fin (n + 1)} (h : i ≤ j) :
-    Subcomplex.homOfLE (face_mono (Iic_subset_Iic h)) ≫ (prefixFaceIso.{u} j).inv =
+    Subcomplex.homOfLE (face_mono (Finset.Iic_subset_Iic.2 h)) ≫ (prefixFaceIso.{u} j).inv =
       (prefixFaceIso i).inv ≫ stdSimplex.map (prefixInclusion (show i.val ≤ j.val from h)) := by
   rw [Iso.eq_inv_comp, ← Category.assoc, prefixFaceIso_hom_homOfLE h, Category.assoc,
     Iso.hom_inv_id, Category.comp_id]
@@ -182,7 +176,8 @@ theorem Simplex.subsetValue_compatible {n : ℕ} (x : Simplex F n)
   have h := Finset.max'_subset hS hST
   dsimp only [Simplex.subsetValue]
   rw [Subcomplex.homOfLE_comp_assoc,
-    ← Subcomplex.homOfLE_comp (face_mono (subset_Iic_max' hS)) (face_mono (Iic_subset_Iic h)),
+    ← Subcomplex.homOfLE_comp (face_mono (subset_Iic_max' hS))
+      (face_mono (Finset.Iic_subset_Iic.2 h)),
     Category.assoc, homOfLE_prefixFaceIso_inv_assoc h, x.compatible h]
   simp only [Category.assoc]
 
@@ -206,7 +201,8 @@ theorem SubsetSimplex.prefixValue_compatible {n : ℕ} (y : SubsetSimplex F n)
       y.prefixValue i ≫ F.map (y.base.map (homOfLE h)) := by
   dsimp only [SubsetSimplex.prefixValue]
   rw [← Category.assoc, ← prefixFaceIso_hom_homOfLE h, Category.assoc,
-    ← Category.assoc (Subcomplex.homOfLE _), y.compatible (Iic_nonempty i) (Iic_subset_Iic h),
+    ← Category.assoc (Subcomplex.homOfLE _),
+    y.compatible Finset.nonempty_Iic (Finset.Iic_subset_Iic.2 h),
     Category.assoc, Category.assoc, Category.assoc, map_map_comp_eq]
 
 /-- Restrict data on all nonempty subsets to the initial segments. -/
@@ -259,11 +255,6 @@ theorem subsetSimplexEquiv_symm_apply_base (n : ℕ) (y : SubsetSimplex F n) :
     ((subsetSimplexEquiv F n).symm y).base = y.base :=
   rfl
 
-private theorem max'_image_le {d e : SimplexCategory} (a : d ⟶ e)
-    {S : Finset (Fin (d.len + 1))} (hS : S.Nonempty) :
-    (S.image a.toOrderHom).max' (hS.image _) ≤ a.toOrderHom (S.max' hS) :=
-  (Finset.max'_image a.toOrderHom.monotone S _).le
-
 /-- The simplicial operator `a` acts on data over all nonempty subsets. For a
 subset `S` it restricts the map on the face of the image of `S`. -/
 def SubsetSimplex.restrict {d e : SimplexCategory} (a : d ⟶ e) (y : SubsetSimplex F e.len) :
@@ -306,10 +297,12 @@ private theorem subsetValue_restrict_aux {d e : SimplexCategory} (a : d ⟶ e)
         F.map (x.base.map g) =
       Subcomplex.homOfLE (face_mono.{u} (subset_Iic_max' hS)) ≫
         (prefixFaceIso (S.max' hS)).inv ≫
-          stdSimplex.map (prefixRestriction a (S.max' hS)) ≫ x.value (a.toOrderHom (S.max' hS)) := by
+          stdSimplex.map (prefixRestriction a (S.max' hS)) ≫
+            x.value (a.toOrderHom (S.max' hS)) := by
   subst hK
-  rw [Subsingleton.elim g (𝟙 _), x.base.map_id, F.map_id, Category.comp_id, ← Category.assoc, ← Category.assoc,
-    ← Category.assoc, Category.assoc (faceImageMap a S), ← prefixRestriction_faceImageMap_aux]
+  rw [Subsingleton.elim g (𝟙 _), x.base.map_id, F.map_id, Category.comp_id, ← Category.assoc,
+    ← Category.assoc, ← Category.assoc, Category.assoc (faceImageMap a S),
+    ← prefixRestriction_faceImageMap_aux]
   simp only [Category.assoc]
 
 /-- Extending initial-segment data to all nonempty subsets commutes with the

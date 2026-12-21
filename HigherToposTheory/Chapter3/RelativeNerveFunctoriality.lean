@@ -89,21 +89,21 @@ theorem relativeNerveConstPointIso_hom :
 
 namespace RelativeNerve
 
-/-- The unique transformation from a diagram to the constant diagram at `Δ[0]`. -/
-def toConstPoint (F : C ⥤ SSet.{u}) : F ⟶ (Functor.const C).obj (Δ[0] : SSet.{u}) where
-  app c := SSet.stdSimplex.isTerminalObj₀.from (F.obj c)
-  naturality _ _ _ := SSet.stdSimplex.isTerminalObj₀.hom_ext _ _
+/-- The unique transformation from a diagram to the constant diagram at `Δ[0]`.
+This is the map to the terminal object of Mathlib's `Functor.isTerminalConst`. -/
+def toConstPoint (F : C ⥤ SSet.{u}) : F ⟶ (Functor.const C).obj (Δ[0] : SSet.{u}) :=
+  (Functor.isTerminalConst C SSet.stdSimplex.isTerminalObj₀).from F
 
 theorem toConstPoint_unique {F : C ⥤ SSet.{u}} (η : F ⟶ (Functor.const C).obj (Δ[0] : SSet.{u})) :
     η = toConstPoint F :=
-  NatTrans.ext (funext fun _ ↦ SSet.stdSimplex.isTerminalObj₀.hom_ext _ _)
+  (Functor.isTerminalConst C SSet.stdSimplex.isTerminalObj₀).hom_ext _ _
 
 end RelativeNerve
 
 /-- The canonical map from a relative nerve to the ordinary nerve, obtained by
 applying the relative nerve to a transformation into the constant point diagram
 and then using `relativeNerveConstPointIso`, is the projection. -/
-@[reassoc (attr := simp)]
+@[reassoc]
 theorem relativeNerveMap_comp_constPointIso_hom {F : C ⥤ SSet.{u}}
     (η : F ⟶ (Functor.const C).obj (Δ[0] : SSet.{u})) :
     relativeNerveMap η ≫ relativeNerveConstPointIso.hom = relativeNerveProjection F :=
@@ -133,6 +133,17 @@ def relativeNerveConstPointFiberIso (F : C ⥤ SSet.{u})
     pullback (relativeNerveMap η ≫ relativeNerveConstPointIso.hom)
         (SSet.const (nerveEquiv.symm a) : (Δ[0] : SSet.{u}) ⟶ _) ≅ F.obj a :=
   pullback.congrHom (relativeNerveMap_comp_constPointIso_hom η) rfl ≪≫ relativeNerveFiberIso F a
+
+/-- The identification of the fiber is the canonical one: its inverse followed
+by the pullback projection is the inclusion of the diagram value. -/
+@[reassoc]
+theorem relativeNerveConstPointFiberIso_inv_fst (F : C ⥤ SSet.{u})
+    (η : F ⟶ (Functor.const C).obj (Δ[0] : SSet.{u})) (a : C) :
+    (relativeNerveConstPointFiberIso F η a).inv ≫ pullback.fst _ _ =
+      relativeNerveFiberInclusion F a := by
+  rw [relativeNerveConstPointFiberIso, Iso.trans_inv, Category.assoc, pullback.congrHom_inv,
+    pullback.lift_fst, Category.comp_id]
+  exact (isPullback_relativeNerveFiber F a).isoPullback_hom_fst
 
 end
 

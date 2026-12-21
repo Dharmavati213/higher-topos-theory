@@ -19,7 +19,8 @@ example : List Lean.Name := [
   ``toConstPoint_unique,
   ``relativeNerveMap_comp_constPointIso_hom,
   ``relativeNerveFiberInclusion_naturality,
-  ``relativeNerveConstPointFiberIso]
+  ``relativeNerveConstPointFiberIso,
+  ``relativeNerveConstPointFiberIso_inv_fst]
 
 -- The module import exposes the section for terminal values and the
 -- projection as the forward map.

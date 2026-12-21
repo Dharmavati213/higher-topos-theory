@@ -65,19 +65,25 @@ def leftAdjointToOverNerveDiagram (X : Over (nerve C)) :
   app c := leftAdjointValueToOverNerve X c
   naturality _ _ g := leftAdjointValueToOverNerve_naturality X g
 
+/-- If the structure map is an isomorphism, the comparison with the slice
+nerve is an isomorphism, being a base change of it. -/
+instance isIso_leftAdjointValueToOverNerve (X : Over (nerve C)) [IsIso X.hom] (c : C) :
+    IsIso (leftAdjointValueToOverNerve X c) :=
+  (isPullback_leftAdjointValue X c).isIso_snd_of_isIso
+
+/-- The case of the identity of `N(C)`. Instance search does not see through
+`Over.mk` to find `IsIso (Over.mk (𝟙 (nerve C))).hom`, so it is stated separately. -/
 instance isIso_leftAdjointValueToOverNerve_id (c : C) :
     IsIso (leftAdjointValueToOverNerve (Over.mk (𝟙 (nerve C))) c) :=
-  (isPullback_leftAdjointValue (Over.mk (𝟙 (nerve C))) c).isIso_snd_of_isIso
-    (inferInstanceAs (IsIso (𝟙 (nerve C))))
+  have : IsIso (Over.mk (𝟙 (nerve C))).hom := inferInstanceAs (IsIso (𝟙 (nerve C)))
+  isIso_leftAdjointValueToOverNerve _ c
 
 /-- HTT Example 3.2.5.6: the left adjoint applied to the identity of `N(C)` is
 the diagram `c ↦ N(C / c)`. -/
 def leftAdjointIdentityIso :
     leftAdjointObj (Over.mk (𝟙 (nerve C))) ≅ overNerveDiagram C :=
   NatIso.ofComponents
-    (fun c ↦ @asIso _ _ ((leftAdjointObj (Over.mk (𝟙 (nerve C)))).obj c)
-      ((overNerveDiagram C).obj c) (leftAdjointValueToOverNerve (Over.mk (𝟙 (nerve C))) c)
-      (isIso_leftAdjointValueToOverNerve_id c))
+    (fun c ↦ (asIso (leftAdjointValueToOverNerve (Over.mk (𝟙 (nerve C))) c) :))
     fun g ↦ leftAdjointValueToOverNerve_naturality _ g
 
 @[simp]

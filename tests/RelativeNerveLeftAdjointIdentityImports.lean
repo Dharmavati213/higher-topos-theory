@@ -11,6 +11,7 @@ example : List Lean.Name := [
   ``overNerveDiagram,
   ``leftAdjointValueToOverNerve_naturality,
   ``leftAdjointToOverNerveDiagram,
+  ``isIso_leftAdjointValueToOverNerve,
   ``isIso_leftAdjointValueToOverNerve_id,
   ``leftAdjointIdentityIso,
   ``leftAdjointIdentityIso_hom,
