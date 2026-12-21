@@ -964,6 +964,7 @@ public import HigherToposTheory.Chapter4.SmoothFilteredColimits
 public import HigherToposTheory.Chapter4.BifibrationProjectionSmooth
 public import HigherToposTheory.Chapter5.TruncatedObjects
 public import HigherToposTheory.Chapter7.ParacompactOpenBasis
+public import HigherToposTheory.Chapter7.CylinderNeighborhoodRetraction
 public import HigherToposTheory.Chapter7.CompletelyRegularCompactification
 public import HigherToposTheory.Chapter7.TopologicalTowerProducts
 public import HigherToposTheory.Chapter4.CoproductColimits
