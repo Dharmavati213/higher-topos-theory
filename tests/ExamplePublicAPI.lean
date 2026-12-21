@@ -946,3 +946,8 @@ example : List Lean.Name := [
   ``simplicialUndercategoryIteratedIso_postcomp,
   ``simplicialUndercategoryJoinRightRestrict_commSq,
   ``exists_edge_lift_of_trivialKanFibrations]
+
+-- HomotopyLimitRestriction
+example : List Lean.Name := [
+  ``IsHomotopyLimit,
+  ``isHomotopyLimit_limitMap_iff_of_lowerRetraction]
