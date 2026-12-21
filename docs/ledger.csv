@@ -838,7 +838,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 5.4.7.3,Proposition,5.4.7,467,449,planned,,
 5.4.7.4,Proposition,5.4.7,468,450,planned,,
 5.4.7.5,Lemma,5.4.7,468,450,planned,,
-5.4.7.6,Lemma,5.4.7,468,450,planned,,
+5.4.7.6,Lemma,5.4.7,468,450,proved,HigherToposTheory.isEssentiallyCardinalSmallSpace_limit,The original κ-small diagram of essentially τ-small spaces has essentially τ-small limit. A small relative model of the pointed left fibration controls its actual section space by the printed exponent bound.
 5.4.7.7,Proposition,5.4.7,469,451,planned,,
 5.4.7.8,Definition,5.4.7,469,451,planned,,
 5.4.7.9,Example,5.4.7,470,452,planned,,
