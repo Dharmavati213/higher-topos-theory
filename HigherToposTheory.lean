@@ -1174,3 +1174,5 @@ public import HigherToposTheory.Chapter7.LocalSectionsEffectiveEpimorphisms
 public import HigherToposTheory.Chapter7.OpenInfSheaves
 public import HigherToposTheory.Chapter7.SpacesPointClasses
 public import HigherToposTheory.Chapter7.LocalFillersHomotopyGroups
+public import HigherToposTheory.Chapter7.SphereMapExtension
+public import HigherToposTheory.Chapter7.SphereLocalExtension
