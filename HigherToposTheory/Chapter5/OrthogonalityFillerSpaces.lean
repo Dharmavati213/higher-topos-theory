@@ -1,7 +1,6 @@
 module
 
-public import HigherToposTheory.Chapter5.FactorizationSystems
-public import HigherToposTheory.Chapter5.SquareExtensionSpace
+public import HigherToposTheory.Chapter5.FullFactorizationSystem
 import all HigherToposTheory.Chapter5.FactorizationSystems
 import all HigherToposTheory.Chapter5.SquareExtensionSpace
 import all HigherToposTheory.Chapter5.FullFactorizationSystem
@@ -26,13 +25,13 @@ is the strict fiber `squareExtensionFiber σ` of `Fun(Δ³, C) → Fun(Q, C)` ov
 model of HTT Lemma 5.2.8.22. Contractibility of a space is the same condition as in the Book's
 Definition 5.2.8.1: the map to `Δ[0]` has a simplicial homotopy inverse.
 
-The proof compares the right mapping space in the Book's iterated slice `(C_{A/})_{/Y}` with the
-strict fiber over a square. The comparison chain is the one used inside
-`orthogonal_of_trivialKanFibrations_factorizationLongEdge` (`Chapter5/FullFactorizationSystem`),
-and `isOrthogonal_of_contractible_squareExtensionFiber` is that part of its proof as a separate
-lemma. Each step of the chain is an equivalence, so it gives both directions. For the converse,
-the diagonal and the two triangles of an arbitrary square are read as vertices of the iterated
-slice, and the square built from these vertices is the given one. The private helpers of
+The direction from fillers to orthogonality, `isOrthogonal_of_contractible_squareExtensionFiber`,
+lives in `Chapter5/FullFactorizationSystem`, where it also proves
+`orthogonal_of_trivialKanFibrations_factorizationLongEdge`. It rests on a private comparison of
+the right mapping space in the Book's iterated slice `(C_{A/})_{/Y}` with the strict fiber over a
+square. Each step of that comparison is an equivalence, so it also gives the converse here: the
+diagonal and the two triangles of an arbitrary square are read as vertices of the iterated slice,
+and the square built from these vertices is the given one. The private helpers of
 `Chapter5/SquareExtensionSpace`, `Chapter5/FactorizationSystems` and
 `Chapter5/FullFactorizationSystem` are reused through `import all`.
 -/
@@ -63,13 +62,7 @@ theorem squareExtensionBoundary_eq_iSup_face :
     · exact le_iSup₂_of_le (({2} : Finset (Fin 4))ᶜ) (by decide) le_rfl
   · refine iSup₂_le fun S hS ↦ ?_
     have h : (1 : Fin 4) ∉ S ∨ (2 : Fin 4) ∉ S := by
-      by_contra! h
-      exact hS (by
-        intro i hi
-        simp only [Finset.mem_insert, Finset.mem_singleton] at hi
-        rcases hi with rfl | rfl
-        · exact h.1
-        · exact h.2)
+      simpa [Finset.insert_subset_iff, imp_iff_not_or] using hS
     rcases h with h | h
     · refine le_trans ?_ le_sup_left
       rw [stdSimplex.face_le_face_iff]
@@ -84,33 +77,24 @@ theorem squareExtensionBoundary_eq_iSup_face :
       rintro rfl
       exact h hi
 
-/-- The identity of `Δ[1] ⊗ Δ[1]` glued from its two standard triangles. -/
-private theorem glue_triangles :
-    SimplicialSquareGluing.glue SimplicialSquareGluing.triangle10.{u}
-        SimplicialSquareGluing.triangle01
-        (SimplicialSquareGluing.δ₁_triangle10.trans SimplicialSquareGluing.δ₁_triangle01.symm) =
-      𝟙 _ :=
-  (SimplicialSquareGluing.glue_unique _ _ _ (𝟙 _) (Category.comp_id _)
-    (Category.comp_id _)).symm
-
-private theorem δ₂_triangle10 :
-    stdSimplex.δ (2 : Fin 3) ≫ SimplicialSquareGluing.triangle10.{u} = SSet.ι₀ := by
-  rw [← SimplicialSquareGluing.horizontal0_glue _ _
-    (SimplicialSquareGluing.δ₁_triangle10.trans SimplicialSquareGluing.δ₁_triangle01.symm),
-    glue_triangles, Category.comp_id]
-
 private theorem δ₀_triangle01 :
     stdSimplex.δ (0 : Fin 3) ≫ SimplicialSquareGluing.triangle01.{u} = SSet.ι₁ := by
-  rw [← SimplicialSquareGluing.horizontal1_glue _ _
-    (SimplicialSquareGluing.δ₁_triangle10.trans SimplicialSquareGluing.δ₁_triangle01.symm),
-    glue_triangles, Category.comp_id]
+  apply CartesianMonoidalCategory.hom_ext
+  · apply SSet.yonedaEquiv.injective
+    apply stdSimplex.ext
+    intro i
+    fin_cases i <;> (with_unfolding_all rfl)
+  · apply SSet.yonedaEquiv.injective
+    apply stdSimplex.ext
+    intro i
+    fin_cases i <;> (with_unfolding_all rfl)
 
 /-- Under `squareExtensionBoundaryIso`, the side `SSet.ι₀` of the product square is the edge
 `0 → 1` of `Δ[3]`. -/
 theorem yonedaEquiv_ι₀_squareExtensionBoundaryIso :
     SSet.yonedaEquiv (SSet.ι₀ ≫ squareExtensionBoundaryIso.{u}.hom ≫ squareExtensionBoundary.ι) =
       stdSimplex.edge 3 0 1 (by decide) := by
-  rw [← δ₂_triangle10, Category.assoc, triangle10_squareExtensionBoundaryIso]
+  rw [← triangle10_top, Category.assoc, triangle10_squareExtensionBoundaryIso]
   apply stdSimplex.ext
   intro i
   fin_cases i <;> rfl
@@ -127,78 +111,6 @@ theorem yonedaEquiv_ι₁_squareExtensionBoundaryIso :
 
 /-! ### Remark 5.2.8.2 -/
 
-/-- For a square read from two vertices of the Book's iterated slice, the right mapping space
-between them is contractible exactly when the strict fiber over the square is. -/
-private theorem rightMappingSpace_contractible_iff_squareExtensionFiber
-    {C : SSet.{u}} [C.Quasicategory] (a : C _⦋0⦌) (y : (underPoint a) _⦋0⦌)
-    (v w : (underOverPoint y) _⦋0⦌) :
-    HasSimplicialHomotopyInverse
-        (stdSimplex.isTerminalObj₀.from (HigherToposTheory.rightMappingSpace v w)) ↔
-      HasSimplicialHomotopyInverse
-        (stdSimplex.isTerminalObj₀.from (squareExtensionFiber (doubleSliceSquare a y v w))) := by
-  let σ := doubleSliceSquare a y v w
-  obtain ⟨hcmp, hkan⟩ := squareExtensionFiber_comparison σ
-  let : (squareExtensionFiber σ).KanComplex := hkan
-  let : (squareExtensionSlice σ).Quasicategory := squareExtensionSlice_quasicategory σ
-  let : (squareExtensionMappingSpace σ).KanComplex := leftMappingSpace_kanComplex _ _
-  let v' := squareExtensionSliceVertex σ 0
-  let w' := squareExtensionSliceVertex σ 1
-  let : (cylinderMappingFiber v' w').KanComplex := cylinderMappingFiber_kanComplex _ _
-  let : (LeanFormalizations.Quasicategories.rightMappingSpace v' w').KanComplex :=
-    LeanFormalizations.Quasicategories.rightMappingSpace_kanComplex _ _
-  let : (underPoint a).Quasicategory := quasicategory_simplicialUndercategory _
-  let : (underOverPoint y).Quasicategory := quasicategory_simplicialOvercategory _
-  let : (HigherToposTheory.rightMappingSpace v w).KanComplex :=
-    HigherToposTheory.rightMappingSpace_kanComplex _ _
-  let : (HigherToposTheory.rightMappingSpace v' w').KanComplex :=
-    HigherToposTheory.rightMappingSpace_kanComplex _ _
-  let e := doubleSliceSquareIso a y v w
-  let r : HigherToposTheory.rightMappingSpace v w ≅ HigherToposTheory.rightMappingSpace v' w' :=
-    rightMappingSpaceIso_of_iso e (doubleSliceSquareIso_vertex a y v w 0)
-      (doubleSliceSquareIso_vertex a y v w 1)
-  let R := r ≪≫ HigherToposTheory.rightMappingSpaceIso v' w'
-  rw [hasSimplicialHomotopyInverse_terminal_from_iff_of_simplicialHomotopyEquiv
-      (hasSimplicialHomotopyInverse_of_isIso R.hom),
-    hasSimplicialHomotopyInverse_terminal_from_iff_of_simplicialHomotopyEquiv
-      (hasSimplicialHomotopyInverse_rightMappingSpaceToCylinderFiber v' w'),
-    ← hasSimplicialHomotopyInverse_terminal_from_iff_of_simplicialHomotopyEquiv
-      (hasSimplicialHomotopyInverse_leftMappingSpaceToCylinderFiber v' w'),
-    ← hasSimplicialHomotopyInverse_terminal_from_iff_of_simplicialHomotopyEquiv
-      ((categoricalEquivalences_iff_hasSimplicialHomotopyInverse_of_kan _).1 hcmp)]
-
-/-- **HTT Remark 5.2.8.2**, from fillers to orthogonality. If every square from `f` to `g` has a
-contractible space of fillers, then `f` is left orthogonal to `g`. -/
-theorem isOrthogonal_of_contractible_squareExtensionFiber {C : SSet.{u}} [C.Quasicategory]
-    {f g : (Δ[1] : SSet.{u}) ⟶ C}
-    (h : ∀ σ : (squareExtensionBoundary : SSet.{u}) ⟶ C,
-      SSet.ι₀ ≫ squareExtensionBoundaryIso.hom ≫ σ = f →
-      SSet.ι₁ ≫ squareExtensionBoundaryIso.hom ≫ σ = g →
-      HasSimplicialHomotopyInverse (stdSimplex.isTerminalObj₀.from (squareExtensionFiber σ))) :
-    IsOrthogonal f g := by
-  intro y v w hv hw
-  let a := edgeSource f
-  let σ := doubleSliceSquare a y v w
-  have h₀ : SSet.ι₀ ≫ squareExtensionBoundaryIso.hom ≫ σ = f := by
-    rw [show σ = doubleSliceSquare a y v w from rfl, doubleSliceSquare,
-      Iso.hom_inv_id_assoc, SimplicialSquareGluing.horizontal0_glue, doubleSliceSquareTriangle,
-      underOverFrame_leftEdge, hv, edgeToUndercategoryVertex, Equiv.apply_symm_apply,
-      Iso.inv_hom_id_assoc]
-  have h₁ : SSet.ι₁ ≫ squareExtensionBoundaryIso.hom ≫ σ = g := by
-    rw [show σ = doubleSliceSquare a y v w from rfl, doubleSliceSquare,
-      Iso.hom_inv_id_assoc, SimplicialSquareGluing.horizontal1_glue, doubleSliceSquareTriangle,
-      underOverFrame_rightEdge, hw]
-  exact (rightMappingSpace_contractible_iff_squareExtensionFiber a y v w).2 (h σ h₀ h₁)
-
-@[reassoc]
-private theorem δ_one_δ_one :
-    stdSimplex.δ (1 : Fin 2) ≫ stdSimplex.δ (1 : Fin 3) =
-      (stdSimplex.δ (1 : Fin 2) ≫ stdSimplex.δ (2 : Fin 3) : (Δ[0] : SSet.{u}) ⟶ Δ[2]) := by
-  apply SSet.yonedaEquiv.injective
-  apply stdSimplex.ext
-  intro i
-  fin_cases i
-  rfl
-
 /-- The diagonal of a square read as a vertex of the undercategory at a chosen source. -/
 private def squareDiagonalVertex {C : SSet.{u}} (σ : (squareExtensionBoundary : SSet.{u}) ⟶ C)
     (a : C _⦋0⦌)
@@ -209,8 +121,8 @@ private def squareDiagonalVertex {C : SSet.{u}} (σ : (squareExtensionBoundary :
     ⟨(simplicialJoinStdIso 0 0).hom ≫ SimplicialSquareGluing.diagonal ≫
         squareExtensionBoundaryIso.hom ≫ σ, by
       rw [← Category.assoc, simplicialJoinInl_joinStdIso00, ← ha,
-        ← SimplicialSquareGluing.δ₁_triangle10_assoc, ← δ₂_triangle10, Category.assoc,
-        δ_one_δ_one_assoc]⟩
+        ← SimplicialSquareGluing.δ₁_triangle10_assoc, ← triangle10_top, Category.assoc,
+        dsimp% stdSimplex.δ_comp_δ_self_assoc (n := 0) (i := 1)]⟩
 
 /-- The left leg of the frame `Δ⁰ ⋆ Δ⁰ ⋆ Δ⁰` is the long edge of `Δ[2]`. -/
 private theorem frameLeft_frameStd_hom :
@@ -281,7 +193,7 @@ theorem contractible_squareExtensionFiber_of_isOrthogonal {C : SSet.{u}} [C.Quas
     rw [edgeToUndercategoryVertex, Equiv.apply_symm_apply]
     have e := underOverFrame_leftEdge a y v
     change stdSimplex.δ (2 : Fin 3) ≫ doubleSliceSquareTriangle a y v = _ at e
-    rw [hv₀, ← Category.assoc, δ₂_triangle10, hf] at e
+    rw [hv₀, ← Category.assoc, triangle10_top, hf] at e
     exact ((Iso.eq_inv_comp _).1 e).symm
   have hw : overcategoryVertexToEdge y w ≫ simplicialUndercategoryProjection (SSet.const a) =
       g := by

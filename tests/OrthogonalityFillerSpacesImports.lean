@@ -23,7 +23,8 @@ example {C : SSet.{u}} [C.Quasicategory] {f g : (Δ[1] : SSet.{u}) ⟶ C} (h : I
 
 example : List Lean.Name :=
   [``squareExtensionBoundary_eq_iSup_face, ``yonedaEquiv_ι₀_squareExtensionBoundaryIso,
-    ``yonedaEquiv_ι₁_squareExtensionBoundaryIso, ``isOrthogonal_of_contractible_squareExtensionFiber,
+    ``yonedaEquiv_ι₁_squareExtensionBoundaryIso,
+    ``isOrthogonal_of_contractible_squareExtensionFiber,
     ``contractible_squareExtensionFiber_of_isOrthogonal,
     ``isOrthogonal_iff_contractible_squareExtensionFiber, ``squareExtensionBoundary,
     ``mem_squareExtensionBoundary, ``squareExtensionBoundaryIso]
