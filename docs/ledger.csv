@@ -972,7 +972,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 5.5.8.8,Definition,5.5.8,525,507,planned,,
 5.5.8.9,Remark,5.5.8,525,507,planned,,
 5.5.8.10,Proposition,5.5.8,525,507,planned,,
-5.5.8.11,Lemma,5.5.8,526,508,planned,,
+5.5.8.11,Lemma,5.5.8,526,508,proved,HigherToposTheory.exists_colimitFunctor_preservesFiniteProducts_of_sifted,"For a sifted simplicial set, actual colimit and product cones give coherent choices. If binary product preserves the given colimits separately, the resulting colimit functor carries every supplied limiting terminal or binary product cone to a limiting cone with its original projected maps."
 5.5.8.12,Remark,5.5.8,526,508,planned,,
 5.5.8.13,Lemma,5.5.8,527,509,proved,HigherToposTheory.PresheafSimplicialResolution.exists_printedPresheaf_simplicialResolution,"The original Yoneda density augmentation gives a simplicial colimit cone with exact apex; every degree has its small coproduct cone of original representables."
 5.5.8.14,Lemma,5.5.8,527,509,planned,,
