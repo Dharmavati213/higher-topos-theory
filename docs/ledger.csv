@@ -1109,7 +1109,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 6.2.3.13,Lemma,6.2.3,608,590,planned,,
 6.2.3.14,Proposition,6.2.3,608,590,planned,,
 6.2.3.15,Proposition,6.2.3,609,591,planned,,
-6.2.3.16,Lemma,6.2.3,610,592,planned,,
+6.2.3.16,Lemma,6.2.3,610,592,proved,HigherToposTheory.isIso_of_effectiveEpimorphism_pullback,"Original coherent pullback square and degree-zero augmentation; Cartesian lift over the given Čech colimit cone."
 6.2.3.17,Proposition,6.2.3,610,592,planned,,
 6.2.3.18,Lemma,6.2.3,611,593,planned,,
 6.2.3.19,Lemma,6.2.3,611,593,planned,,
