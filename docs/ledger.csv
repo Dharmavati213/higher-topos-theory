@@ -1357,7 +1357,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 7.1.6.16,Warning,7.1.6,734,716,planned,,
 7.2.1.1,Definition,7.2.1,735,717,proved,HigherToposTheory.HasHomotopyDimensionLE | HigherToposTheory.HasFiniteHomotopyDimension,Uses the chosen final vertex and actual connective arrow into it. Finite dimension means there is a nonnegative bound.
 7.2.1.2,Example,7.2.1,735,717,proved,HigherToposTheory.hasHomotopyDimensionLE_bot_iff_isCategoricalEquivalence,The actual collapse to the standard point is a categorical equivalence exactly when every object admits a section from the given final vertex. Uses only initial and final vertices and universality of empty colimits.
-7.2.1.3,Example,7.2.1,735,717,planned,,
+7.2.1.3,Example,7.2.1,735,717,proved,HigherToposTheory.hasHomotopyDimensionLE_zero_spaces | HigherToposTheory.not_hasHomotopyDimensionLE_bot_spaces | HigherToposTheory.hasHomotopyDimensionLE_zero_presheaves | HigherToposTheory.exists_isFinal_presheaves,"Spaces have homotopy dimension exactly 0 at every final object: at most 0 by HTT 7.2.1.15, and not at most -1 since the empty space receives no map from a final object. For a small quasicategory with a final object, P(C) has homotopy dimension at most 0 at every final presheaf: evaluation preserves effective epimorphisms, the Yoneda lemma (5.1.5.2) gives a map from the Yoneda image of the final object, which is final by 5.1.3.2."
 7.2.1.4,Example,7.2.1,736,718,planned,,
 7.2.1.5,Remark,7.2.1,736,718,planned,,
 7.2.1.6,Definition,7.2.1,737,719,planned,,
