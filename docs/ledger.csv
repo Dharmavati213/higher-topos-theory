@@ -1627,7 +1627,7 @@ A.3.1.10,Proposition,A.3.1,873,855,planned,HigherToposTheory.quillenEquivalence_
 A.3.1.11,Remark,A.3.1,873,855,planned,,
 A.3.1.12,Corollary,A.3.1,874,856,proved,HigherToposTheory.bifibrantRightNerveMap_isCategoricalEquivalence,"The original simplicial right adjoint restricts to the actual bifibrant objects. Its tensor mate is a weak equivalence by the simplicial skeletal filtration. The literal coherent nerve map is a categorical equivalence, with both nerves quasicategories and no common-universe restriction on the input model categories."
 A.3.2.1,Definition,A.3.2,875,857,planned,,
-A.3.2.2,Remark,A.3.2,875,857,planned,,
+A.3.2.2,Remark,A.3.2,875,857,proved,HigherToposTheory.EnrichedModel.enrichedWeakEquivalences_kan_iff_geometric | HigherToposTheory.EnrichedModel.enrichedWeakEquivalences_kan_iff_realization,The actual Kan enriched weak class agrees with geometric equivalence of the enriched realization by the same Hom localization and the component-category comparison.
 A.3.2.3,Remark,A.3.2,875,857,planned,,
 A.3.2.4,Proposition,A.3.2,876,858,proved,HigherToposTheory.EnrichedModel.exists_enrichedModelCategory | HigherToposTheory.EnrichedHomWordComparison.isGeometricEquivalence_of_walkingArrowCobaseChange,The original enriched category is locally presentable and has a left proper combinatorial model with the specified generated cofibrations and actual enriched weak equivalences. The general construction checks the original two pushouts and the full enriched weak-equivalence class.
 A.3.2.5,Remark,A.3.2,879,861,planned,,
