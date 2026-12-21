@@ -169,6 +169,7 @@ public import HigherToposTheory.Chapter1.GeometricKanLifting
 public import HigherToposTheory.Chapter1.SimplicialModelCriterion
 public import HigherToposTheory.Chapter1.SimplicialQuillenAdjunctionCriterion
 public import HigherToposTheory.Chapter1.LocalEquivalenceMappingFibrations
+public import HigherToposTheory.Chapter1.SimplicialQuillenEquivalenceNerve
 public import HigherToposTheory.Chapter1.LocalizedKanMaps
 public import HigherToposTheory.Chapter1.WeakContractibility
 public import HigherToposTheory.Chapter1.GeometricRealizationUniverse
