@@ -1473,14 +1473,14 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 7.3.3.7,Lemma,7.3.3,784,766,planned,,
 7.3.3.8,Lemma,7.3.3,784,766,planned,,
 7.3.3.9,Theorem,7.3.3,785,767,planned,,
-7.3.4.1,Definition,7.3.4,786,768,planned,,
+7.3.4.1,Definition,7.3.4,786,768,proved,HigherToposTheory.KSheafLocality.CompactSubsets | HigherToposTheory.KSheafLocality.WayBelow | HigherToposTheory.KSheafLocality.WayAboveSubposet | HigherToposTheory.KSheafLocality.IsKSheaf | HigherToposTheory.KSheafLocality.kSheaves | HigherToposTheory.KSheafLocality.kSheavesSpaces,Formalizes the compact-subset poset K(X) the way-below relation K << K' the three K-sheaf axioms and the full subcategories Shv_K(X; C) and Shv_K(X) in HigherToposTheory/Chapter7/KSheafLocality.lean.
 7.3.4.2,Definition,7.3.4,787,769,planned,,
 7.3.4.3,Example,7.3.4,787,769,planned,,
 7.3.4.4,Example,7.3.4,787,769,planned,,
 7.3.4.5,Example,7.3.4,787,769,proved,HigherToposTheory.FunctorFilteredColimits.HasLeftExactFilteredColimits | HigherToposTheory.FunctorFilteredColimits.LeftExactColimit.exists_functorCategory | HigherToposTheory.FunctorFilteredColimits.hasLeftExactFilteredColimits_functorCategory,For an arbitrary simplicial parameter the actual functor-category colimit is computed by the chosen pointwise colimit cones. The comparison holds on all simplices and preserves all finite limits. The existence of finite limits is the only additional consequence of presentability needed.
 7.3.4.6,Example,7.3.4,787,769,planned,,
 7.3.4.7,Example,7.3.4,788,770,planned,,
-7.3.4.8,Lemma,7.3.4,788,770,planned,,
+7.3.4.8,Lemma,7.3.4,788,770,proved,HigherToposTheory.KSheafLocality.coveredCompactProperty | HigherToposTheory.KSheafLocality.isPointwiseRightKan_of_empty_and_pullback | HigherToposTheory.KSheafLocality.isPointwiseRightKan_of_isKSheaf,Proved in full generality for any Hausdorff space X and any quasicategory C using only axioms (1) and (2) via compact-Hausdorff separation filtered diagram decomposition and pointwise Kan extension transitivity in HigherToposTheory/Chapter7/KSheafLocality.lean.
 7.3.4.9,Theorem,7.3.4,789,771,planned,,
 7.3.4.10,Corollary,7.3.4,791,773,planned,,
 7.3.4.11,Corollary,7.3.4,792,774,planned,,
