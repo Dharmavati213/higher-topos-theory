@@ -10,6 +10,7 @@ noncomputable section
 
 example := @IsZeroObject
 example := @isZeroObject_iff
+example := @isZeroObject_iff_isZero
 example := @isZeroObject_iff_isHInitial_and_isHFinal
 example := @isFinal_iff_of_isCategoricalEquivalence
 example := @isInitial_iff_of_isCategoricalEquivalence

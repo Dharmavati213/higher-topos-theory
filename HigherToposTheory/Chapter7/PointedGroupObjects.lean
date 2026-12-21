@@ -34,8 +34,8 @@ import Mathlib.AlgebraicTopology.SimplicialSet.Finite
 Formalization of [HTT Definition 7.2.2.7, Lemma 7.2.2.9, and Lemma 7.2.2.10](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=743)
 (April 9, 2017, PDF pp. 743–745, printed pp. 725–727).
 
-* **Definition 7.2.2.7** (`IsZeroObject`): a zero object of an ∞-category `C` is a vertex which
-  is both initial and final.
+* **Definition 7.2.2.7** (`IsZeroObject`): a zero object of an ∞-category `C` is a vertex that is
+  simultaneously initial and final.
 * **Lemma 7.2.2.9** (`isZeroObject_pointedZeroVertex`, `exists_isZeroObject_pointedObjects`,
   `isCategoricalEquivalence_pointedObjectsTarget_of_isZeroObject`): if `C` is an ∞-category with
   a final object `t`, then `pointedObjects C` (`C_*`) has a zero object (namely the image of
@@ -66,14 +66,19 @@ noncomputable section
 
 /-! ### Section 1: Zero objects (HTT Definition 7.2.2.7) and equivalence helpers -/
 
-/-- **HTT Definition 7.2.2.7.** A zero object of an ∞-category `C` is an object which is both
-initial and final. -/
+/-- **HTT Definition 7.2.2.7.** A zero object of an ∞-category `C` is a vertex that is
+simultaneously initial and final. -/
 @[expose] def IsZeroObject (C : SSet.{u}) (z : C _⦋0⦌) : Prop :=
   IsInitial C z ∧ IsFinal C z
 
 /-- Defining unfolding of `IsZeroObject`. -/
 theorem isZeroObject_iff (C : SSet.{u}) (z : C _⦋0⦌) :
     IsZeroObject C z ↔ IsInitial C z ∧ IsFinal C z :=
+  Iff.rfl
+
+/-- Bridge to the shared-library predicate `LeanFormalizations.Quasicategories.IsZero`. -/
+theorem isZeroObject_iff_isZero (C : SSet.{u}) (z : C _⦋0⦌) :
+    IsZeroObject C z ↔ LeanFormalizations.Quasicategories.IsZero C z :=
   Iff.rfl
 
 /-- In a quasicategory, a vertex is a zero object iff it is both H-initial and H-final
