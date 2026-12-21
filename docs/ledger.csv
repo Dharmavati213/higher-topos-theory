@@ -1723,7 +1723,7 @@ A.3.7.1,Lemma,A.3.7,924,906,proved,HigherToposTheory.isDerivedLocalEquivalence_i
 A.3.7.2,Corollary,A.3.7,926,908,proved,HigherToposTheory.isQuillenAdjunction_iff_map_cofibrations_and_fibrant_of_isLeftProper | HigherToposTheory.isQuillenAdjunction_iff_map_cofibrations_and_fibrant | HigherToposTheory.enrichedAdjunctionHom_precomp,Both implications hold for the original simplicial adjunction. Trivial Kan fibrations of actual precomposition maps detect weak equivalences by resolving the endpoints and lifting the prescribed simplicial interval.
 A.3.7.3,Proposition,A.3.7,926,908,planned,,
 A.3.7.4,Proposition,A.3.7,928,910,planned,,
-A.3.7.5,Remark,A.3.7,929,911,planned,,
+A.3.7.5,Remark,A.3.7,929,911,proved,HigherToposTheory.CofibrantGeneratorReplacement.ofHom | HigherToposTheory.CofibrantGeneratorReplacement.isFibrantMappingLocal_iff | HigherToposTheory.CofibrantGeneratorReplacement.original_restriction_trivial | HigherToposTheory.CofibrantGeneratorReplacement.suppliedModel_classes,"The actual cofibrant-ended replacements retain derived locality and equivalences, and preserve all classes of a supplied Bousfield model. The left comparison uses a trivial fibration as in the cofibrant replacement of A.3.7.1."
 A.3.7.6,Proposition,A.3.7,929,911,planned,,
 A.3.7.7,Remark,A.3.7,930,912,planned,,
 A.3.7.8,Proposition,A.3.7,930,912,planned,,
