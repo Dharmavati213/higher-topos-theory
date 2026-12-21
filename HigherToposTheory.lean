@@ -698,6 +698,7 @@ public import HigherToposTheory.Chapter6.TerminalShiftSimplicialObject
 public import HigherToposTheory.Chapter6.SemiSimplexCofinality
 public import HigherToposTheory.Chapter6.SemiSimplexCoskeletal
 public import HigherToposTheory.Chapter6.OrdinarySimplicialObjects
+public import HigherToposTheory.Chapter6.SimplicialCoskeleton
 public import HigherToposTheory.Chapter6.SimplicialObjectFaceSquare
 public import HigherToposTheory.Chapter6.PullbackStableArrowClasses
 public import HigherToposTheory.Chapter6.LeftExactLocalizations
