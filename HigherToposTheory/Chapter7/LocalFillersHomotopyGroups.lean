@@ -75,9 +75,6 @@ private theorem isTruncatedMorphism_ofEq_iff {C : SSet.{u}} [C.Quasicategory] {k
   subst hx hy
   rfl
 
-private theorem mapOfSpacesEdge_eq {x y : spaces.{u} _⦋0⦌} (e : Edge x y) :
-    mapOfSpacesEdge e = (spacesHom e).hom := rfl
-
 /-- An edge of `spaces` is `k`-truncated exactly when its underlying map of Kan complexes is. -/
 theorem isTruncatedMorphism_spaces_iff {x y : spaces.{u} _⦋0⦌} (e : Edge x y) (k : ℤ) :
     IsTruncatedMorphism k e ↔
@@ -86,7 +83,7 @@ theorem isTruncatedMorphism_spaces_iff {x y : spaces.{u} _⦋0⦌} (e : Edge x y
       IsTruncatedKanMap k (spacesHom e).hom := by
   let : (spaces.vertexEquiv x).obj.KanComplex := (spaces.vertexEquiv x).property
   let : (spaces.vertexEquiv y).obj.KanComplex := (spaces.vertexEquiv y).property
-  rw [← mapOfSpacesEdge_eq, ← isTruncatedMorphism_spacesEdge_iff, spacesEdge_mapOfSpacesEdge_ofEq,
+  rw [← isTruncatedMorphism_spacesEdge_iff, spacesEdge_spacesHom_ofEq,
     isTruncatedMorphism_ofEq_iff]
 
 private theorem finiteLimits_sheavesOfSpace :
@@ -472,7 +469,7 @@ private theorem exists_lift_of_local {M' G' T : (sheavesOfSpace X spaces.{u} : S
     rw [posetCone_inl_assoc, SSet.const_comp, SSet.yonedaEquiv_const]
     rfl
   rw [happ] at hap
-  obtain ⟨q⟩ := nonempty_vertex_of_isFinal ((isTruncatedObject_neg_two_iff_isFinal _).1 hap)
+  obtain ⟨q⟩ := nonempty_vertex_of_isFinal_spaces ((isTruncatedObject_neg_two_iff_isFinal _).1 hap)
   have hsq : homMk (F.map (LeanFormalizations.Quasicategories.arrowEndpoint
       (sheavesOfSpace X spaces.{u} : SSet.{u + 1}) 0)) ≫ homMk (arrowVertexEdge v) =
       homMk (arrowVertexEdge sP) ≫ homMk (F.map (LeanFormalizations.Quasicategories.arrowEndpoint
@@ -548,26 +545,6 @@ private theorem isLeftExact_infSheaves (V : Opens X) : IsLeftExact (infSheaves V
     rw [Category.assoc, sheafEvaluation_infSheaves]
     exact (isLimitDiagram_sheavesOfSpace_iff_of_finite admitsFiniteColimits_op_spaces q).1 hq _
 
-private theorem subsingleton_π₀_of_isFinal {y : spaces.{u} _⦋0⦌} (hy : IsFinal spaces.{u} y) :
-    Subsingleton (π₀ (spaces.vertexEquiv y).obj) := by
-  obtain ⟨Y, rfl⟩ := spaces.vertexEquiv.symm.surjective y
-  let : Y.obj.KanComplex := Y.property
-  have h := (isTruncatedObject_neg_two_iff_isFinal _).2 hy
-  change IsTruncatedObject (-2) (spaces.ofKan (KanCat.of Y.obj)) at h
-  rw [isTruncatedObject_spaces_iff] at h
-  let : (Δ[0] : SSet.{u}).KanComplex := LeanFormalizations.Quasicategories.kanComplex_standardPoint
-  have hb := bijective_mapπ₀_of_localized_isIso
-    LeanFormalizations.Quasicategories.toKanHomotopyCategory
-    _ ((LeanFormalizations.Quasicategories.isIso_toKanHomotopyCategory_map_iff_of_kan _).2
-      (isHomotopyTruncated_neg_two_iff.1 h))
-  have : Subsingleton (π₀ (Δ[0] : SSet.{u})) := by
-    constructor
-    intro a b
-    obtain ⟨a, rfl⟩ := π₀.mk_surjective a
-    obtain ⟨b, rfl⟩ := π₀.mk_surjective b
-    rw [show a = b from stdSimplex.obj₀Equiv.injective (Subsingleton.elim (α := Fin 1) _ _)]
-  exact hb.1.subsingleton
-
 /-- **π₀-surjectivity of monomorphisms of sheaves is local.** Let `f : F ⟶ G` be a `(-1)`-truncated
 morphism of sheaves of spaces and let `c` be a path component of the sections of `G` over `V`. If
 every point of `V` has an open neighborhood `W ⊆ V` over which the restriction of `c` comes from a
@@ -591,7 +568,7 @@ theorem IsTruncatedMorphism.mem_range_mapπ₀_of_local
       have := (isFinal_sheavesOfSpace_iff ⟨_, isFinal_onePointSpace⟩ _).1 hT W
       rw [sheafEvaluation_app_vertex] at this
       exact this
-    have := subsingleton_π₀_of_isFinal hTW
+    have := subsingleton_π₀_of_isFinal_spaces hTW
     have ht : π₀.mk t = mapπ₀ (sheafSectionsRestriction T (le_top : W ≤ ⊤)) (π₀.mk p) :=
       Subsingleton.elim _ _
     rw [← mapπ₀_mk, ht, mapπ₀_sheafSectionsMap_restriction σ le_top, mapπ₀_mk, hp,

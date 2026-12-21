@@ -11,6 +11,7 @@ import HigherToposTheory.Chapter4.FullSubcategoryFactorization
 import HigherToposTheory.Chapter5.AdjointColimitPreservation
 import HigherToposTheory.Chapter5.PresheafSequentialColimits
 import HigherToposTheory.Chapter6.LeftExactAt
+import HigherToposTheory.Chapter6.SubterminalSpaceDiagrams
 import HigherToposTheory.Chapter3.UniversalRightFibrationRepresentability
 import HigherToposTheory.Chapter7.SpacesEffectiveEpimorphisms
 
@@ -284,17 +285,6 @@ theorem exists_isCechNerveOf_of_hasZeroTruncationLimits {C : SSet.{u}} [C.Quasic
 
 /-! ### Sheaves of spaces -/
 
-/-- A final object of `spaces` has at most one path component. -/
-private theorem subsingleton_π₀_of_isFinal {y : spaces.{u} _⦋0⦌} (hy : IsFinal spaces.{u} y) :
-    Subsingleton (π₀ (spaces.vertexEquiv y).obj) := by
-  let : (spaces.vertexEquiv y).obj.KanComplex := (spaces.vertexEquiv y).property
-  have h := (isTruncatedObject_neg_two_iff_isFinal y).2 hy
-  rw [← spaces.ofKan_vertexEquiv y] at h
-  have hW := (isTruncatedObject_spaces_iff (-2) (spaces.vertexEquiv y).obj).1 h
-  simp only [IsHomotopyTruncated, le_refl, ↓reduceIte] at hW
-  have : Subsingleton (ZerothHomotopy |(spaces.vertexEquiv y).obj|) := hW.1.injective.subsingleton
-  exact (realizationComponentEquiv _).subsingleton
-
 variable {X : Type (u + 1)} [TopologicalSpace X]
 
 /-- `Shv(X)` has the limits needed to build Čech nerves. -/
@@ -326,7 +316,7 @@ theorem IsCechNerveOf.isSimplicialResolution_comp_sheafEvaluation
   rw [isEffectiveEpimorphism_spaces_iff_surjective_mapπ₀]
   have hfin : IsFinal spaces.{u} (ev.app (op ⦋0⦌) t) :=
     (isFinal_sheavesOfSpace_iff ⟨_, isFinal_onePointSpace⟩ t).1 ht U
-  have := subsingleton_π₀_of_isFinal hfin
+  have := subsingleton_π₀_of_isFinal_spaces hfin
   have hU' : Nonempty ((spaces.vertexEquiv (ev.app (op ⦋0⦌) F)).obj _⦋0⦌) := by
     rwa [show ev.app (op ⦋0⦌) F = sheafValue F U from sheafEvaluation_app_vertex F U]
   obtain ⟨a⟩ := hU'

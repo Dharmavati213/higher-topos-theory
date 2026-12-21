@@ -3,6 +3,7 @@ module
 public import HigherToposTheory.Chapter7.HomotopyDimension
 public import HigherToposTheory.Chapter7.SpacesEffectiveEpimorphisms
 public import HigherToposTheory.Chapter6.SubterminalPresheaves
+public import HigherToposTheory.Chapter6.SubterminalSpaceDiagrams
 public import HigherToposTheory.Chapter3.CartesianExponentials
 public import HigherToposTheory.Chapter5.PrintedYonedaMapping
 
@@ -19,7 +20,6 @@ import HigherToposTheory.Chapter4.PointwiseKanExtensionRestriction
 import HigherToposTheory.Chapter1.SimplicialLocalizedVertices
 import HigherToposTheory.Chapter1.GeometricKanComparison
 import HigherToposTheory.Chapter3.UniversalRightFibrationRepresentability
-import HigherToposTheory.Chapter6.SubterminalSpaceDiagrams
 
 /-!
 # Spaces and presheaves have homotopy dimension zero
@@ -72,12 +72,6 @@ universe u
 namespace HigherToposTheory
 
 noncomputable section
-
-/-- A final object of `spaces` has a point. -/
-theorem nonempty_vertex_of_isFinal_spaces {t : spaces.{u} _⦋0⦌} (ht : IsFinal spaces.{u} t) :
-    Nonempty ((spaces.vertexEquiv t).obj _⦋0⦌) := by
-  obtain ⟨e, h₁, h₀⟩ := ht.exists_hom (spaces.ofKan onePointSpace)
-  exact (nonempty_edge_onePointSpace_iff t).1 ⟨Edge.mk e h₁ h₀⟩
 
 /-- The one-point space is a final object of `spaces`. -/
 theorem exists_isFinal_spaces : ∃ t : spaces.{u} _⦋0⦌, IsFinal spaces.{u} t :=

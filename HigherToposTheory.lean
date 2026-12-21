@@ -1291,6 +1291,7 @@ public import HigherToposTheory.Chapter5.QuasicategoryAdjunctionTransport
 public import HigherToposTheory.Chapter5.OrdinaryNerveAdjunction
 public import HigherToposTheory.Chapter5.AbelianGroupLocalization
 public import HigherToposTheory.Chapter7.SpacesEffectiveEpimorphisms
+public import HigherToposTheory.Chapter7.ExtensionSpaces
 public import HigherToposTheory.Chapter7.SphereMapExtension
 public import HigherToposTheory.Chapter7.SphereLocalExtension
 public import HigherToposTheory.Chapter7.SpacesEffectiveEpimorphisms
