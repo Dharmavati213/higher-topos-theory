@@ -16,29 +16,28 @@ import Mathlib.Order.Extension.Linear
 /-!
 # Cellular Ordered-Simplex Models of Simplicial Presheaves (HTT Lemma 7.1.4.1)
 
-Formalization of **HTT Lemma 7.1.4.1** (April 9, 2017,
-[PDF pp. 716–717](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=716), printed pp. 698–699):
+Formalization of the corrected **HTT Lemma 7.1.4.1** (April 9, 2017,
+[PDF pp. 716–717](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=716), printed pp. 698–699;
+see Hub erratum `#3103` for the empty-subset clause):
 
-Let `B` be a partially ordered set with a least element `⊥` and let `F : Bᵒᵖ ⥤ SSet.{u}` be a
-simplicial presheaf such that `F(⊥)` is weakly contractible (`IsWeaklyContractible (F.obj (op ⊥))`).
-Then there exist a linearly ordered set `V : Type u` and a simplicial presheaf
-`F' : Bᵒᵖ ⥤ SSet.{u}` such that:
+Given any poset `B` carrying a bottom element `⊥` and any simplicial presheaf `F : Bᵒᵖ ⥤ SSet.{u}`
+whose value at `⊥` is weakly contractible (`IsWeaklyContractible (F.obj (op ⊥))`), this module
+constructs a linearly ordered vertex set `V : Type u` together with a replacement presheaf
+`F' : Bᵒᵖ ⥤ SSet.{u}` satisfying four properties:
 
-1. There is a monomorphism `ι : F' ⟶ (Functor.const Bᵒᵖ).obj (orderedSimplex V)` into the
-   constant simplicial presheaf taking value `Δ^V = orderedSimplex V = nerve V`.
-2. For every nonempty finite subset `V₀ : Finset V`, there exists `U : B` such that
-   `∀ U' : B, U' ≤ U ↔ orderedSubSimplex V₀ ≤ Subcomplex.range (ι.app (op U'))`.
-   (Note: for `V₀ = ∅`, `orderedSubSimplex ∅ = ⊥` is contained in every `F'(U')`, so an upper
-   bound `U` for `V₀ = ∅` exists if and only if `B` has a greatest element `⊤`; we state the
-   general theorem for nonempty `V₀` and provide `exists_cellularOrderedSimplexModel_of_orderTop`
-   covering all `V₀ : Finset V` when `[OrderTop B]`.)
-3. `F'` is projectively cofibrant in `Bᵒᵖ ⥤ SSet.{u}` (proved directly as a formal consequence
-   of (1)–(2) via skeletal lifting in `projectiveCofibrant_of_subConstantOrderedSimplex`, matching
-   Lurie's remark *"in fact, (3) is a formal consequence of (2)"*).
-4. `F'` and `F` are connected by an explicit 2-step zig-zag `F' ← F'' → F` of pointwise weak
-   homotopy equivalences in `diagramWeakEquivalences Bᵒᵖ SSet.{u}` (for `kanQuillenModelCategory`),
-   hence are isomorphic in the homotopy category of `Bᵒᵖ ⥤ SSet.{u}` (and in any localization
-   inverting `diagramWeakEquivalences Bᵒᵖ SSet.{u}`).
+1. **Sub-constant embedding**: `ι : F' ⟶ (Functor.const Bᵒᵖ).obj (orderedSimplex V)` is a
+   monomorphism into the constant presheaf valued at the nerve `orderedSimplex V = nerve V`.
+2. **Maximum support on nonempty finite vertex subsets**: each nonempty `V₀ : Finset V` determines
+   a greatest element `U : B` characterizing membership `U' ≤ U ↔ orderedSubSimplex V₀ ≤ range (ι.app (op U'))`.
+   (Because `orderedSubSimplex ∅ = ⊥` lies inside every fiber, an upper bound for `V₀ = ∅` exists
+   precisely when `B` has a greatest element `⊤`; `exists_cellularOrderedSimplexModel` covers all
+   nonempty `V₀` over any `[PartialOrder B] [OrderBot B]`, while
+   `exists_cellularOrderedSimplexModel_of_orderTop` covers every `V₀ : Finset V` under `[OrderTop B]`.)
+3. **Projective cofibrancy**: `F'` is projectively cofibrant in `Bᵒᵖ ⥤ SSet.{u}`, deduced directly
+   from (1) and (2) by skeletal induction (`projectiveCofibrant_of_subConstantOrderedSimplex`).
+4. **Weak equivalence**: an explicit two-step zigzag `F' ← F'' → F` in
+   `diagramWeakEquivalences Bᵒᵖ SSet.{u}` (with respect to `kanQuillenModelCategory`) identifies
+   `F'` and `F` in any localization inverting pointwise weak homotopy equivalences.
 
 ## Construction Outline
 

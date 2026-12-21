@@ -1,5 +1,6 @@
 module
 
+import HigherToposTheory.Chapter7.CoveringNervePresheaf
 import HigherToposTheory.Chapter7.SimplicialPresheafCellularModel
 
 /-!
@@ -13,10 +14,13 @@ Concrete instantiations of **HTT Lemma 7.1.4.1**:
    `diagramWeakEquivalence_cellularPresheafTo`).
 2. Direct positive witness of `(2) ⇒ (3)` (`projectiveCofibrant_of_subConstantOrderedSimplex`)
    on the constant subcomplex `G = const(Δ^{Fin 2})` over `Bool`.
-3. Sharp negative control on the 3-element poset `TriPoset = {bot, left, right}` (which has a least
-   element `⊥ = bot` but NO greatest element `⊤`), proving that property (2) for `V₀ = ∅` has NO
-   upper bound `U : TriPoset` — confirming that restricting property (2) to nonempty finite subsets
-   `V₀.Nonempty` (or assuming `[OrderTop B]`) is mathematically sharp.
+3. Sharp negative controls on topless posets:
+   - The 3-element poset `TriPoset = {bot, left, right}` (`⊥ = bot`, no `⊤`), proving property (2)
+     for `V₀ = ∅` has no upper bound.
+   - The non-constant principal presheaf `χ₁ = representableSimplicialPresheaf (1 : ℕ)` on `ℕ`
+     (no greatest element, Hub erratum `#3103`), instantiating `exists_cellularOrderedSimplexModel`,
+     showing `Subcomplex.range (M.ι.app (op (⊥ : ℕ))) = ⊤` follows from nonempty supports alone,
+     and proving `V₀ = ∅` has no support in `ℕ`.
 -/
 
 open CategoryTheory HomotopicalAlgebra Limits Opposite SSet
@@ -130,5 +134,51 @@ example {V : Type} [LinearOrder V] {G : TriPosetᵒᵖ ⥤ SSet.{0}}
   · rcases hRight with h | h <;> cases h
 
 end NegativeControl
+
+section NonConstantToplessWitness
+
+/-- The Hub `#3103` non-constant input on the topless poset `ℕ`: the principal representable
+simplicial presheaf `χ₁` at `1 : ℕ`. -/
+private noncomputable abbrev chi1Nat : ℕᵒᵖ ⥤ SSet.{0} :=
+  representableSimplicialPresheaf (1 : ℕ)
+
+private theorem isWeaklyContractible_chi1Nat_bot :
+    IsWeaklyContractible (chi1Nat.obj (op (⊥ : ℕ))) := by
+  rw [isWeaklyContractible_iff_isIso_toKanHomotopyCategory_map]
+  have : IsIso (stdSimplex.isTerminalObj₀.from (chi1Nat.obj (op (⊥ : ℕ)))) := by
+    rw [NatTrans.isIso_iff_isIso_app]
+    intro n
+    rw [isIso_iff_bijective]
+    refine ⟨fun a b _ ↦ ?_, fun y ↦ ?_⟩
+    · rcases a with ⟨⟨_⟩⟩; rcases b with ⟨⟨_⟩⟩; rfl
+    · refine ⟨ULift.up (PLift.up (Nat.zero_le 1)), ?_⟩
+      apply stdSimplex.objEquiv.injective
+      ext i
+      exact congrArg Fin.val (Subsingleton.elim (α := Fin 1) _ _)
+  infer_instance
+
+/-- Consumer check on the non-constant topless input `χ₁` over `ℕ`: `exists_cellularOrderedSimplexModel`
+produces a model whose nonempty supports already force `Subcomplex.range (M.ι.app (op ⊥)) = ⊤`
+(the property used in HTT Lemma `7.1.4.2`), while `V₀ = ∅` admits no support in `ℕ`. -/
+example :
+    ∃ M : CellularOrderedSimplexModel chi1Nat,
+      Subcomplex.range (M.ι.app (op (⊥ : ℕ))) = ⊤ ∧
+      ¬ ∃ U : ℕ, ∀ U' : ℕ,
+          U' ≤ U ↔ orderedSubSimplex (∅ : Finset M.V) ≤ Subcomplex.range (M.ι.app (op U')) := by
+  classical
+  obtain ⟨M⟩ := exists_cellularOrderedSimplexModel chi1Nat isWeaklyContractible_chi1Nat_bot
+  refine ⟨M, ?_, ?_⟩
+  · ext n x
+    simp only [Subfunctor.top_obj, Set.mem_univ, iff_true]
+    let V₀ : Finset M.V := Finset.univ.image (orderedSimplexEquiv n.unop x)
+    have hne : V₀.Nonempty := ⟨_, Finset.mem_image_of_mem _ (Finset.mem_univ 0)⟩
+    obtain ⟨U, hU⟩ := M.hasSupport V₀ hne
+    have hle := (hU ⊥).1 bot_le
+    exact hle n (fun i ↦ Finset.mem_image_of_mem _ (Finset.mem_univ i))
+  · rintro ⟨U, hU⟩
+    have := (hU (U + 1)).2 (by rw [orderedSubSimplex_empty]; exact bot_le)
+    omega
+
+end NonConstantToplessWitness
 
 end HigherToposTheory.Examples
