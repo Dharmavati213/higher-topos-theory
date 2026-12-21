@@ -1665,7 +1665,7 @@ A.3.3.8,Proposition,A.3.3,890,872,planned,,
 A.3.3.9,Proposition,A.3.3,891,873,planned,,
 A.3.3.10,Lemma,A.3.3,892,874,proved,HigherToposTheory.EnrichedModel.WalkingRightModule.enrichedProjectiveCofibration_walkingAttachmentUnit,The unit on the original enriched representable is projectively cofibrant for the given walking-arrow pushout in the A.3.2.4 all-cofibrant ambient model. The canonical morphism is universal for precomposition and compares with the unit of any chosen enriched extension adjunction.
 A.3.3.11,Remark,A.3.3,894,876,planned,,
-A.3.3.12,Proposition,A.3.3,894,876,planned,,
+A.3.3.12,Proposition,A.3.3,894,876,planned,HigherToposTheory.EnrichedFunctorCategory.isHomotopyRightKan_tfae_representedHom | HigherToposTheory.EnrichedFunctorCategory.representedHomKanIso_homEquiv,"The three equivalent tests use the supplied right adjoints to the actual enriched restrictions. The strict mate commutes with represented Hom and the original adjoint comparison. Canonical specialization awaits the construction of these adjoints in A.3.3.7 (Hub #3228, Book #1171). Hub #3389."
 A.3.3.13,Remark,A.3.3,895,877,planned,,
 A.3.3.14,Remark,A.3.3,896,878,planned,,
 A.3.3.15,Lemma,A.3.3,897,879,proved,HigherToposTheory.EnrichedFunctorCategory.exists_goodCellSlice_containing,Prescribed small vertex sets lie in an actual small enriched slice. Compactness for single and double hom tensors enforces the transition and functor equations.
