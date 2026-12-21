@@ -118,7 +118,11 @@ private theorem mem_of_factorization {X Y : SSet.{v}} {A : X.Subcomplex} {B : Y.
 relation that the diagrams in `R` become colimit diagrams. Composition with `j` must take each
 `𝒦`-colimit-preserving functor to one carrying `R` to colimit diagrams, and must be an
 equivalence between these full subcategories. These are conditions (1) and (2) of HTT
-Proposition 5.3.6.2, for the targets `D` in the universe of `C`. -/
+Proposition 5.3.6.2, for the targets `D` in the universe of `C`.
+
+The shapes in `𝒦` should be small relative to the universe `v`. If `𝒦` contains every simplicial
+set in `SSet.{v}`, few quasicategories in `SSet.{v}` admit the colimits, and the property is weaker
+than the printed one. In that case lift `C`, `R` and `𝒦` to a larger universe first. -/
 structure IsFreeCocompletion (𝒦 : ObjectProperty SSet.{v}) {C P : SSet.{v}}
     (R : DiagramCollection C) (j : C ⟶ P) : Prop where
   /-- The target is a quasicategory. -/
@@ -199,7 +203,8 @@ theorem empty_iff : IsFreeCocompletion 𝒦 (∅ : DiagramCollection C) j ↔
     rw [functorsCarryingToColimits_empty]
     exact (Subcomplex.topIso _).isIso_hom
   rw [iff_restriction (R := (∅ : DiagramCollection C)) (fun _ h ↦ (Set.notMem_empty _ h).elim)]
-  refine and_congr_right fun _ ↦ and_congr_right fun _ ↦ ⟨?_, fun h ↦ ⟨fun _ _ h ↦ (Set.notMem_empty _ h).elim, ?_⟩⟩
+  refine and_congr_right fun _ ↦ and_congr_right fun _ ↦
+    ⟨?_, fun h ↦ ⟨fun _ _ h ↦ (Set.notMem_empty _ h).elim, ?_⟩⟩
   · rintro ⟨hj, h⟩ D _ hD
     have := hι D
     rw [← freeCocompletionRestriction_ι (fun _ h ↦ (Set.notMem_empty _ h).elim) hj D]

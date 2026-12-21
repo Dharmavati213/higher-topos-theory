@@ -55,7 +55,8 @@ private instance : point.Quasicategory := quasicategory_stdSimplex 0
 private instance : arrow.Quasicategory := quasicategory_stdSimplex 1
 
 private theorem admits_of_isInitial {C : SSet.{0}} {x : C _⦋0⦌}
-    (hx : LeanFormalizations.Quasicategories.IsInitial C x) : AdmitsColimitsIndexedBy emptyShapes C := by
+    (hx : LeanFormalizations.Quasicategories.IsInitial C x) :
+    AdmitsColimitsIndexedBy emptyShapes C := by
   rintro K ⟨hK⟩ d
   refine ⟨SSet.const x, hK.hom_ext _ _, (isColimitDiagram_iff_isInitial_of_isInitial hK _).2 ?_⟩
   have h : simplicialJoinInr K Δ[0] ≫ SSet.const x = SSet.const x := SSet.comp_const _ _
