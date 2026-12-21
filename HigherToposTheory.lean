@@ -1002,6 +1002,7 @@ public import HigherToposTheory.Chapter5.RelativeColimitProductCones
 public import HigherToposTheory.Chapter5.IdempotentCompletionInitial
 public import HigherToposTheory.Chapter6.GroupoidObjects
 public import HigherToposTheory.Chapter6.GroupoidResolutionMappings
+public import HigherToposTheory.Chapter6.GroupoidResolutionAugmentation
 public import HigherToposTheory.Chapter6.CechTruncation
 public import HigherToposTheory.Chapter6.ColimitTransformations
 public import HigherToposTheory.Chapter6.MonomorphismCriteria
