@@ -1445,8 +1445,8 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 7.3.1.11,Proposition,7.3.1,771,753,planned,,
 7.3.1.12,Definition,7.3.1,772,754,planned,,
 7.3.1.13,Remark,7.3.1,773,755,planned,,
-7.3.1.14,Definition,7.3.1,773,755,planned,,
-7.3.1.15,Remark,7.3.1,773,755,planned,,
+7.3.1.14,Definition,7.3.1,773,755,proved,HigherToposTheory.TopologicalProperMaps.IsUniversallyClosed,Every supplied topological pullback has closed base-changed projection.
+7.3.1.15,Remark,7.3.1,773,755,proved,HigherToposTheory.TopologicalProperMaps.isUniversallyClosed_iff_isClosedMap_and_compact_fibers,The original map is closed and each of its original point fibers is compact.
 7.3.1.16,Theorem,7.3.1,773,755,planned,,
 7.3.1.17,Remark,7.3.1,773,755,planned,,
 7.3.1.18,Corollary,7.3.1,774,756,planned,,
