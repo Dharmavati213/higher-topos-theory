@@ -678,6 +678,7 @@ public import HigherToposTheory.Chapter6.GroupoidObjectsInSets
 public import HigherToposTheory.Chapter6.AugmentedSimplicialObjects
 public import HigherToposTheory.Chapter6.AugmentationLeftKanExtension
 public import HigherToposTheory.Chapter6.CoequalizerSimplicialResolution
+public import HigherToposTheory.Chapter6.CoequalizerSelfPullback
 public import HigherToposTheory.Chapter6.SplitAugmentedSimplicialColimits
 public import HigherToposTheory.Chapter6.TerminalShiftSimplicialObject
 public import HigherToposTheory.Chapter6.SemiSimplexCofinality
@@ -1029,6 +1030,8 @@ public import HigherToposTheory.Chapter5.IdempotentCompletionInitial
 public import HigherToposTheory.Chapter6.GroupoidObjects
 public import HigherToposTheory.Chapter6.GroupoidResolutionMappings
 public import HigherToposTheory.Chapter6.GroupoidResolutionAugmentation
+public import HigherToposTheory.Chapter6.GeneratedGroupoidResolution
+public import HigherToposTheory.Chapter6.EffectiveGroupoidResolution
 public import HigherToposTheory.Chapter6.CechTruncation
 public import HigherToposTheory.Chapter6.ColimitTransformations
 public import HigherToposTheory.Chapter6.MonomorphismCriteria
