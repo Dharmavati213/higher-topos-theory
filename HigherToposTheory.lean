@@ -1140,3 +1140,4 @@ public import HigherToposTheory.Chapter7.RelativeSingularSectionsSheaf
 public import HigherToposTheory.Chapter1.KappaGoodCellTreePresentation
 public import HigherToposTheory.Chapter6.FiberwiseLocalization
 public import HigherToposTheory.Chapter7.SphereMapExtension
+public import HigherToposTheory.Chapter7.SphereLocalExtension
