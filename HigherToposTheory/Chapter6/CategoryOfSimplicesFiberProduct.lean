@@ -17,6 +17,8 @@ subcategory on the objects whose isomorphism comes from an equality.
 
 * `costructuredArrowEquivCategoricalPullback F b` identifies the comma category
   `CostructuredArrow F b` with the fiber product of `F` and `Over.forget b`, for any functor `F`.
+  Followed by the two projections, its functor is `CostructuredArrow.proj F b` and
+  `CostructuredArrow.toOver F b`.
 * `CategoryOfSimplices.fiberProductEquivalence K` composes it with
   `CategoryOfSimplices.commaEquivalence K`. Its functor followed by the two projections is the
   projection `Δ/K ⥤ Δ` underlying `SimplicialObjectRestriction.ordinalProjection K` and the
@@ -103,6 +105,13 @@ theorem costructuredArrowEquivCategoricalPullback_functor :
 theorem costructuredArrowToCategoricalPullback_comp_π₁ :
     costructuredArrowToCategoricalPullback F b ⋙ π₁ F (Over.forget b) =
       CostructuredArrow.proj F b :=
+  rfl
+
+/-- The second projection of the fiber product recovers Mathlib's functor
+`CostructuredArrow.toOver F b` from the comma category to `Over b`. -/
+theorem costructuredArrowToCategoricalPullback_comp_π₂ :
+    costructuredArrowToCategoricalPullback F b ⋙ π₂ F (Over.forget b) =
+      CostructuredArrow.toOver F b :=
   rfl
 
 end

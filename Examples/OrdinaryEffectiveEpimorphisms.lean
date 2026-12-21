@@ -6,12 +6,12 @@ import Mathlib.CategoryTheory.Category.Preorder
 
 /-!
 The parity map `Fin 4 ⟶ Fin 2` of types is surjective, hence an effective epimorphism. Through
-the criterion it is the quotient map of an effective equivalence relation, and a map out of
-`Fin 4` that only depends on parity factors through it.
+the criterion it is the quotient map of an effective equivalence relation, both in HTT's sense
+and in Mathlib's, and a map out of `Fin 4` that only depends on parity factors through it.
 
 In the poset `Fin 2`, the arrow `0 ⟶ 1` is an epimorphism and its own kernel pair is the
 identity pair. The identity of `0` coequalizes that pair but does not factor through `0 ⟶ 1`,
-so the arrow is not an effective epimorphism.
+so the arrow is not an effective epimorphism, in HTT's sense or in Mathlib's.
 -/
 
 open CategoryTheory HigherToposTheory Limits
@@ -31,7 +31,15 @@ private theorem parityKernelPair :
     IsKernelPair parity (pullback.fst parity parity) (pullback.snd parity parity) :=
   IsKernelPair.of_hasPullback parity
 
-/-- Parity is the quotient map of an effective equivalence relation on `Fin 4`. -/
+/-- Parity is the quotient map of an effective equivalence relation on `Fin 4` in HTT's sense. -/
+example :
+    ∃ (S : Type) (q₁ q₂ : S ⟶ Fin 4) (w : q₁ ≫ parity = q₂ ≫ parity),
+      IsHomEquivalenceRelation q₁ q₂ ∧ IsKernelPair parity q₁ q₂ ∧
+        Nonempty (IsColimit (Cofork.ofπ parity w)) :=
+  (exists_homEffectiveEquivalenceRelation_iff_effectiveEpi parityKernelPair).2 effectiveEpi_parity
+
+/-- Parity is the quotient map of an effective equivalence relation on `Fin 4` in Mathlib's
+sense. -/
 example :
     ∃ (S : Type) (q₁ q₂ : S ⟶ Fin 4), IsEquivalenceRelation q₁ q₂ ∧
       IsKernelPair parity q₁ q₂ ∧ IsPushout q₁ q₂ parity parity :=
@@ -69,12 +77,25 @@ private instance : Mono zeroToOne :=
 private instance : Epi zeroToOne :=
   ⟨fun _ _ _ ↦ Subsingleton.elim _ _⟩
 
-/-- In the poset `Fin 2`, the epimorphism `0 ⟶ 1` is not an effective epimorphism. -/
-example : Epi zeroToOne ∧ ¬ EffectiveEpi zeroToOne := by
-  refine ⟨inferInstance, fun h ↦ ?_⟩
+private theorem not_effectiveEpi_zeroToOne : ¬ EffectiveEpi zeroToOne := by
+  intro h
   have hc : 𝟙 (0 : Fin 2) ∈ {g : (0 : Fin 2) ⟶ 0 | 𝟙 0 ≫ g = 𝟙 0 ≫ g} := rfl
   rw [← ((effectiveEpi_iff_precomp (IsKernelPair.id_of_mono zeroToOne)).1 h 0).2] at hc
   obtain ⟨g, -⟩ := hc
   exact absurd (leOfHom g) (by decide)
+
+/-- In the poset `Fin 2`, the epimorphism `0 ⟶ 1` is not an effective epimorphism. -/
+example : Epi zeroToOne ∧ ¬ EffectiveEpi zeroToOne :=
+  ⟨inferInstance, not_effectiveEpi_zeroToOne⟩
+
+/-- In the poset `Fin 2`, the arrow `0 ⟶ 1` is not the quotient map of any effective equivalence
+relation in HTT's sense. -/
+example :
+    ¬ ∃ (S : Fin 2) (q₁ q₂ : S ⟶ 0) (w : q₁ ≫ zeroToOne = q₂ ≫ zeroToOne),
+      IsHomEquivalenceRelation q₁ q₂ ∧ IsKernelPair zeroToOne q₁ q₂ ∧
+        Nonempty (IsColimit (Cofork.ofπ zeroToOne w)) := fun h ↦
+  not_effectiveEpi_zeroToOne
+    ((exists_homEffectiveEquivalenceRelation_iff_effectiveEpi
+      (IsKernelPair.id_of_mono zeroToOne)).1 h)
 
 end OrdinaryEffectiveEpimorphismsExamples

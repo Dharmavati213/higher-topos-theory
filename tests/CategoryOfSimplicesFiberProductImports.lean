@@ -46,6 +46,7 @@ example : List Lean.Name :=
     ``costructuredArrowEquivCategoricalPullback,
     ``costructuredArrowEquivCategoricalPullback_functor,
     ``costructuredArrowToCategoricalPullback_comp_π₁,
+    ``costructuredArrowToCategoricalPullback_comp_π₂,
     ``CategoryOfSimplices.fiberProductEquivalence,
     ``CategoryOfSimplices.fiberProductEquivalence_functor_obj,
     ``CategoryOfSimplices.fiberProductEquivalence_functor_comp_π₁,
