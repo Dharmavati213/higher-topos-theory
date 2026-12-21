@@ -819,6 +819,7 @@ public import HigherToposTheory.Chapter5.UndercategoryFilteredColimits
 public import HigherToposTheory.Chapter5.UndercategoryMappingFiber
 public import HigherToposTheory.Chapter5.PushoutUndercategoryMapping
 public import HigherToposTheory.Chapter5.SmallUndercategoryFilteredColimits
+public import HigherToposTheory.Chapter5.SmallFilteredIdempotentCompleteness
 public import HigherToposTheory.Chapter5.KappaCofinalUndercategories
 public import HigherToposTheory.Chapter5.KappaCofinalUndercategoryMap
 public import HigherToposTheory.Chapter5.FilteredRestriction
