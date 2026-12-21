@@ -1378,10 +1378,10 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 7.2.2.4,Proposition,7.2.2,743,725,planned,,
 7.2.2.5,Corollary,7.2.2,743,725,planned,,
 7.2.2.6,Corollary,7.2.2,743,725,planned,,
-7.2.2.7,Definition,7.2.2,743,725,planned,,
+7.2.2.7,Definition,7.2.2,743,725,proved,HigherToposTheory.IsZeroObject | HigherToposTheory.isZeroObject_iff_isZero | HigherToposTheory.isZeroObject_iff_isHInitial_and_isHFinal | HigherToposTheory.isZeroObject_iff_of_isCategoricalEquivalence,"Zero object of an infinity-category as a vertex that is simultaneously initial and final, with bridge to shared IsZero, H-initial/H-final characterization, and invariance under categorical equivalences."
 7.2.2.8,Lemma,7.2.2,743,725,proved,HigherToposTheory.isCategoricalEquivalence_finalUndercategoryToPointed,The supplied final vertex identifies its original undercategory with the full pointed arrow subcategory by the literal inclusion and its source and target equations.
 7.2.2.9,Lemma,7.2.2,744,726,proved,HigherToposTheory.finalSourceIdentity_isZero | HigherToposTheory.isCategoricalEquivalence_finalSourceArrowsTarget,"The identity of any final vertex is initial and final among the original arrows with final source. When the chosen vertex is also initial, evaluation at the target is a categorical equivalence."
-7.2.2.10,Lemma,7.2.2,744,726,planned,,
+7.2.2.10,Lemma,7.2.2,744,726,planned,HigherToposTheory.isCategoricalEquivalence_groupObjectsForget | HigherToposTheory.isCategoricalEquivalence_groupObjectsSection,"Source erratum (Hub #3472). The printed statement omits a finite-products or finite-limits hypothesis on X without which target evaluation need not map Grp(X_*) into Grp(X). Under AdmitsFiniteColimits C.op, PointedGroupObjects proves the corrected equivalence via pointedObjectsTarget C (groupObjectsForget C and its right-inverse section groupObjectsSection C). The ledger status tracks the printed assertion."
 7.2.2.11,Lemma,7.2.2,745,727,planned,,
 7.2.2.12,Proposition,7.2.2,746,728,planned,,
 7.2.2.13,Remark,7.2.2,747,729,planned,,
