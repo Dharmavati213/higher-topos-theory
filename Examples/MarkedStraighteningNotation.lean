@@ -58,7 +58,8 @@ example :
       straighteningEdgeLabel (𝟙 I.{u}) (𝟙 base) (𝟙 I) ≠
         straighteningEdgeTargetLabel (𝟙 I.{u}) (𝟙 base) (𝟙 I) :=
   ⟨straighteningJoinedEdge_mem (MarkedSSet.sharp.obj I) (𝟙 I) (𝟙 base) (Set.mem_univ _),
-    straighteningJoinedEdge_source_eq _ _ _, straighteningJoinedEdge_target_eq _ _ _, labels_ne⟩
+    straighteningJoinedEdge_source_eq_joinedVertex _ _ _,
+    straighteningJoinedEdge_target_eq_translate _ _ _, labels_ne⟩
 
 /-- The unit of `St⁺_Δ¹ ⊣ Un⁺_Δ¹` at the marked interval keeps its nondegenerate edge marked. -/
 example :

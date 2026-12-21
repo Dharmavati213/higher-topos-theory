@@ -1,6 +1,7 @@
 module
 
 public import HigherToposTheory.Chapter3.MarkedCoherentUnstraightening
+public import HigherToposTheory.Chapter3.SimplicialPresheafSimplexAction
 import all HigherToposTheory.Chapter3.MarkedCoherentStraightening
 
 /-!
@@ -46,16 +47,16 @@ variable {X S : SSet.{u}} {B : SmallSimplicialCategory.{u}}
 
 namespace SimplicialPresheaf
 
-set_option backward.isDefEq.respectTransparency false in
 /-- HTT Notation 3.2.1.1. Under the Yoneda correspondence, translating an `n`-simplex `a`
 of the value at `y` by an `n`-simplex `g` of the Hom from `x` to `y` is the degree-`n`
-component of the enriched action. -/
+component of the enriched action. Translation is the parameter-family action of
+`SimplicialPresheafSimplexAction`, so this is `yonedaEquiv_actionOnFamilies`. -/
 theorem yonedaEquiv_translateSimplex (F : SimplicialPresheaf B) {n : ℕ} {x y : B}
     (g : (Δ[n] : SSet.{u}) ⟶ (x ⟶[SSet.{u}] y)) (a : (Δ[n] : SSet.{u}) ⟶ F.value y) :
     SSet.yonedaEquiv (F.translateSimplex g a) =
       (F.action x y).app (op ⦋n⦌) (SSet.yonedaEquiv g, SSet.yonedaEquiv a) := by
-  rw [translateSimplex_eq, SSet.yonedaEquiv_comp]
-  rfl
+  rw [translateSimplex_eq]
+  exact F.yonedaEquiv_actionOnFamilies g a
 
 end SimplicialPresheaf
 
@@ -99,50 +100,53 @@ private theorem edgeDiagram_obj (p : X ⟶ S) (φ : coherentRealization.obj S �
   rw [intervalVertex_eq, standardVertex, vertex_map, straighteningLabel_eq,
     ← SSet.yonedaEquiv_map, ← SSet.yonedaEquiv_comp, ← SSet.yonedaEquiv_comp, Category.assoc]
 
-private theorem const_zero_eq_δ_one : SimplexCategory.const ⦋0⦌ ⦋1⦌ 0 = SimplexCategory.δ 1 := by
-  ext i
-  fin_cases i
-  rfl
+/-- The realized interval of an input edge, followed by `φ`, sends its first vertex to the
+source label. -/
+theorem straighteningEdgeMorphism_source_label (p : X ⟶ S) (φ : coherentRealization.obj S ⟶ B)
+    (f : (Δ[1] : SSet.{u}) ⟶ X) :
+    (coherentRealizationStdSimplexIso.inv.app ⦋1⦌ ≫ coherentRealization.map (f ≫ p) ≫ φ).obj
+      ⟨⟨0⟩⟩ = straighteningEdgeLabel p φ f :=
+  edgeDiagram_obj p φ f 0 _ SimplexCategory.δ_one_eq_const.symm
 
-private theorem const_one_eq_δ_zero : SimplexCategory.const ⦋0⦌ ⦋1⦌ 1 = SimplexCategory.δ 0 := by
-  ext i
-  fin_cases i
-  rfl
+/-- The realized interval of an input edge, followed by `φ`, sends its last vertex to the
+target label. -/
+theorem straighteningEdgeMorphism_target_label (p : X ⟶ S) (φ : coherentRealization.obj S ⟶ B)
+    (f : (Δ[1] : SSet.{u}) ⟶ X) :
+    (coherentRealizationStdSimplexIso.inv.app ⦋1⦌ ≫ coherentRealization.map (f ≫ p) ≫ φ).obj
+      ⟨⟨1⟩⟩ = straighteningEdgeTargetLabel p φ f :=
+  edgeDiagram_obj p φ f 1 _ SimplexCategory.δ_zero_eq_const.symm
 
 /-- HTT Notation 3.2.1.1. The morphism `F` from the source label to the target label of an
-input edge `f`: the image of the nondegenerate edge of the realized interval under the
-coherent realization of `p ∘ f` followed by `φ`. -/
+input edge `f`: the image of the unique morphism `0 → 1` of `C[Δ¹]`, a vertex of its Hom,
+under the coherent realization of `p ∘ f` followed by `φ`. -/
 def straighteningEdgeMorphism (p : X ⟶ S) (φ : coherentRealization.obj S ⟶ B)
     (f : (Δ[1] : SSet.{u}) ⟶ X) :
     (Δ[0] : SSet.{u}) ⟶
       (straighteningEdgeLabel p φ f ⟶[SSet.{u}] straighteningEdgeTargetLabel p φ f) :=
   thickeningVertexOfPath intervalDirectPath ≫
-    homMap (edgeDiagram p φ f) (edgeDiagram_obj p φ f 0 _ const_zero_eq_δ_one)
-      (edgeDiagram_obj p φ f 1 _ const_one_eq_δ_zero)
+    homMap (edgeDiagram p φ f) (straighteningEdgeMorphism_source_label p φ f)
+      (straighteningEdgeMorphism_target_label p φ f)
 
 /-- The edge morphism is computed by the realized interval, `p ∘ f` and `φ`. -/
 theorem straighteningEdgeMorphism_eq (p : X ⟶ S) (φ : coherentRealization.obj S ⟶ B)
-    (f : (Δ[1] : SSet.{u}) ⟶ X)
-    (h₀ : (coherentRealizationStdSimplexIso.inv.app ⦋1⦌ ≫ coherentRealization.map (f ≫ p) ≫ φ).obj
-      ⟨⟨0⟩⟩ = straighteningEdgeLabel p φ f)
-    (h₁ : (coherentRealizationStdSimplexIso.inv.app ⦋1⦌ ≫ coherentRealization.map (f ≫ p) ≫ φ).obj
-      ⟨⟨1⟩⟩ = straighteningEdgeTargetLabel p φ f) :
+    (f : (Δ[1] : SSet.{u}) ⟶ X) :
     straighteningEdgeMorphism p φ f =
       thickeningVertexOfPath (thickeningEndpointPath (⟨0⟩ : ULift.{u} (Fin 2)) ⟨1⟩ (by decide) :
         (⟨⟨0⟩⟩ : SimplicialThickening (ULift.{u} (Fin 2))) ⟶ ⟨⟨1⟩⟩) ≫
       homMap (coherentRealizationStdSimplexIso.inv.app ⦋1⦌ ≫ coherentRealization.map (f ≫ p) ≫ φ)
-        h₀ h₁ := by
+        (straighteningEdgeMorphism_source_label p φ f)
+        (straighteningEdgeMorphism_target_label p φ f) := by
   unfold straighteningEdgeMorphism
   rfl
 
 private theorem simplexVertexAt_zero (f : (Δ[1] : SSet.{u}) ⟶ X) :
     simplexVertexAt f 0 = stdSimplex.δ (1 : Fin 2) ≫ f := by
-  rw [simplexVertexAt, const_zero_eq_δ_one]
+  rw [simplexVertexAt, ← SimplexCategory.δ_one_eq_const]
   rfl
 
 private theorem simplexVertexAt_one (f : (Δ[1] : SSet.{u}) ⟶ X) :
     simplexVertexAt f 1 = stdSimplex.δ (0 : Fin 2) ≫ f := by
-  rw [simplexVertexAt, const_one_eq_δ_zero]
+  rw [simplexVertexAt, ← SimplexCategory.δ_zero_eq_const]
   rfl
 
 private theorem joinedOrdinal_old_of_eq (p : X ⟶ S) (φ : coherentRealization.obj S ⟶ B)
@@ -174,7 +178,6 @@ theorem straighteningJoinedEdge_obj_middle (p : X ⟶ S) (φ : coherentRealizati
       (coherentRelativeConeBase p φ).obj (straighteningEdgeTargetLabel p φ f) :=
   joinedOrdinal_old_of_eq p φ f 1 _ (simplexVertexAt_one f)
 
-set_option backward.isDefEq.respectTransparency false in
 /-- HTT Notation 3.2.1.1. The direct edge of the joined triangle of `f` is the joined
 vertex `c̃` of the source of `f`. -/
 theorem straighteningJoinedTriangle_direct (p : X ⟶ S) (φ : coherentRealization.obj S ⟶ B)
@@ -186,7 +189,6 @@ theorem straighteningJoinedTriangle_direct (p : X ⟶ S) (φ : coherentRealizati
       straighteningJoinedVertex p φ (stdSimplex.δ (1 : Fin 2) ≫ f) :=
   joinedOrdinal_direct_step_of_eq p φ f 0 _ (simplexVertexAt_zero f) _
 
-set_option backward.isDefEq.respectTransparency false in
 /-- HTT Notation 3.2.1.1. The second edge of the joined triangle of `f` is the joined
 vertex `d̃` of the target of `f`. -/
 theorem straighteningJoinedTriangle_second (p : X ⟶ S) (φ : coherentRealization.obj S ⟶ B)
@@ -221,8 +223,8 @@ theorem straighteningJoinedTriangle_first (p : X ⟶ S) (φ : coherentRealizatio
       triangleOrdinalVertex 0 := rfl
   have hy : (cosimplicialThickening.map j).obj (intervalOrdinalVertex.{u} 1) =
       triangleOrdinalVertex 1 := rfl
-  have h₀ := edgeDiagram_obj p φ f 0 _ const_zero_eq_δ_one
-  have h₁ := edgeDiagram_obj p φ f 1 _ const_one_eq_δ_zero
+  have h₀ := straighteningEdgeMorphism_source_label p φ f
+  have h₁ := straighteningEdgeMorphism_target_label p φ f
   have c₁ := homMap_comp e hx hy (straighteningJoinedEdge_obj_source p φ f)
     (straighteningJoinedEdge_obj_middle p φ f) (congrArg K.obj h₀) (congrArg K.obj h₁)
   have c₂ := homMap_comp (rfl : edgeDiagram p φ f ≫ K = _) h₀ h₁ rfl rfl
@@ -236,11 +238,10 @@ theorem straighteningJoinedTriangle_first (p : X ⟶ S) (φ : coherentRealizatio
   simp only [homMap, eqToHom_refl, Category.comp_id]
   rfl
 
-set_option backward.isDefEq.respectTransparency false in
 /-- HTT Notation 3.2.1.1. The joined edge `f̃` starts at the joined vertex `c̃` of the source
 of `f`. -/
-theorem straighteningJoinedEdge_source_eq (p : X ⟶ S) (φ : coherentRealization.obj S ⟶ B)
-    (f : (Δ[1] : SSet.{u}) ⟶ X) :
+theorem straighteningJoinedEdge_source_eq_joinedVertex (p : X ⟶ S)
+    (φ : coherentRealization.obj S ⟶ B) (f : (Δ[1] : SSet.{u}) ⟶ X) :
     stdSimplex.δ (1 : Fin 2) ≫ straighteningJoinedEdge p φ f =
       straighteningJoinedVertex p φ (stdSimplex.δ (1 : Fin 2) ≫ f) :=
   (straighteningJoinedEdge_source p φ f).trans (straighteningJoinedTriangle_direct p φ f)
@@ -248,7 +249,7 @@ theorem straighteningJoinedEdge_source_eq (p : X ⟶ S) (φ : coherentRealizatio
 set_option backward.isDefEq.respectTransparency false in
 /-- HTT Notation 3.2.1.1. The joined edge `f̃` ends at `F^* d̃`, the translate along the edge
 morphism `F` of the joined vertex `d̃` of the target of `f`. -/
-theorem straighteningJoinedEdge_target_eq (p : X ⟶ S) (φ : coherentRealization.obj S ⟶ B)
+theorem straighteningJoinedEdge_target_eq_translate (p : X ⟶ S) (φ : coherentRealization.obj S ⟶ B)
     (f : (Δ[1] : SSet.{u}) ⟶ X) :
     stdSimplex.δ (0 : Fin 2) ≫ straighteningJoinedEdge p φ f =
       (coherentStraighteningPresheaf p φ).translateSimplex (straighteningEdgeMorphism p φ f)

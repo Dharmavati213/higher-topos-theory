@@ -38,8 +38,9 @@ example (M : MarkedSSetOver S) (x : coherentRealization.obj S) (e : (Δ[1] : SSe
 example : List Lean.Name :=
   [``SimplicialPresheaf.yonedaEquiv_translateSimplex, ``straighteningEdgeTargetLabel,
     ``straighteningEdgeMorphism, ``straighteningEdgeMorphism_eq,
+    ``straighteningEdgeMorphism_source_label, ``straighteningEdgeMorphism_target_label,
     ``straighteningJoinedEdge_obj_middle, ``straighteningJoinedTriangle_first,
     ``straighteningJoinedTriangle_second, ``straighteningJoinedTriangle_direct,
-    ``straighteningJoinedEdge_source_eq, ``straighteningJoinedEdge_target_eq,
+    ``straighteningJoinedEdge_source_eq_joinedVertex, ``straighteningJoinedEdge_target_eq_translate,
     ``coherentMarkedStraightening_diagram,
     ``coherentMarkedStraightening_marked, ``straighteningTranslatedEdges_isLeast]
