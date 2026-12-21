@@ -93,6 +93,12 @@ def geometricHomEquiv (x y : C) :
     (of.{u} x ⟶ of.{u} y) ≃ (𝟙_ H ⟶ (L).obj (x ⟶[SSet.{u}] y)) :=
   (localizedHomEquiv L x y).trans (simplicialGeometricUnitPointEquiv _)
 
+/-- An original vertex compares to its actual localized map from the tensor unit. -/
+theorem geometricHomEquiv_homMk {x y : C} (a : (x ⟶[SSet.{u}] y) _⦋0⦌) :
+    geometricHomEquiv x y (homMk a) = ε L ≫ (L).map (SSet.const a) := by
+  change simplicialGeometricUnitPointEquiv _ (localizedHomEquiv L x y (homMk a)) = _
+  rw [localizedHomEquiv_homMk, SSet.yonedaEquiv_symm_zero, unitPointEquiv_const]
+
 /-- The ordinary identity maps to the identity of the transported enrichment. -/
 theorem geometricHomEquiv_id (x : C) :
     geometricHomEquiv x x (𝟙 (of x)) =
