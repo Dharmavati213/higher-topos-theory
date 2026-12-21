@@ -579,6 +579,7 @@ public import HigherToposTheory.Chapter4.PointwiseKanExtensionBoundaryInitiality
 public import HigherToposTheory.Chapter4.PointwiseKanExtensionBoundaryLocal
 public import HigherToposTheory.Chapter4.PointwiseKanExtensionRestriction
 public import HigherToposTheory.Chapter4.PointwiseKanExtensionSection
+public import HigherToposTheory.Chapter4.PointwiseKanExtensionUniqueness
 public import HigherToposTheory.Chapter4.PointwiseKanExtensionCocartesian
 public import HigherToposTheory.Chapter4.PointwiseKanExtensionBoundarySections
 public import HigherToposTheory.Chapter4.ParametrizedFatUndercategorySections
@@ -980,6 +981,12 @@ public import HigherToposTheory.Chapter5.RelativeColimitProductCones
 public import HigherToposTheory.Chapter5.IdempotentCompletionInitial
 public import HigherToposTheory.Chapter6.GroupoidObjects
 public import HigherToposTheory.Chapter6.GroupoidResolutionMappings
+public import HigherToposTheory.Chapter6.CechTruncation
+public import HigherToposTheory.Chapter6.ColimitTransformations
+public import HigherToposTheory.Chapter6.MonomorphismCriteria
+public import HigherToposTheory.Chapter6.CechMonomorphism
+public import HigherToposTheory.Chapter6.CechDecalage
+public import HigherToposTheory.Chapter6.SquareShapeComparison
 public import HigherToposTheory.Chapter1.CellTreePairDescent
 public import HigherToposTheory.Chapter1.LowerSubtreeUnion
 public import HigherToposTheory.Chapter1.SplitIdempotentColimits
@@ -999,6 +1006,8 @@ public import HigherToposTheory.Chapter1.HomotopyLimitRestriction
 public import HigherToposTheory.Chapter6.UniversalColimits
 public import HigherToposTheory.Chapter6.UniversalColimitsLocalization
 public import HigherToposTheory.Chapter6.BifibrantSliceNerveUniverse
+public import HigherToposTheory.Chapter6.LeftExactAt
+public import HigherToposTheory.Chapter6.EffectiveEpimorphisms
 public import HigherToposTheory.Chapter6.GrothendieckTopologies
 public import HigherToposTheory.Chapter6.SubterminalPresheaves
 public import HigherToposTheory.Chapter6.ZeroTopoiLocales
