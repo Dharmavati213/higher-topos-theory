@@ -761,6 +761,7 @@ public import HigherToposTheory.Chapter5.KappaContinuity
 public import HigherToposTheory.Chapter5.AdjointCompactObjects
 public import HigherToposTheory.Chapter5.UndercategoryFilteredColimits
 public import HigherToposTheory.Chapter5.UndercategoryMappingFiber
+public import HigherToposTheory.Chapter5.SmallUndercategoryFilteredColimits
 public import HigherToposTheory.Chapter5.KappaCofinalUndercategories
 public import HigherToposTheory.Chapter5.KappaCofinalUndercategoryMap
 public import HigherToposTheory.Chapter5.FilteredRestriction
