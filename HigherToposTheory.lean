@@ -759,6 +759,7 @@ public import HigherToposTheory.Chapter5.CompactSets
 public import HigherToposTheory.Chapter5.FilteredFibrationalPullbacks
 public import HigherToposTheory.Chapter5.CardinalFilteredColimitLimits
 public import HigherToposTheory.Chapter5.KanEnrichedProducts
+public import HigherToposTheory.Chapter5.FiniteProductExtension
 public import HigherToposTheory.Chapter5.SmallPosetNerve
 public import HigherToposTheory.Chapter5.FilteredBoundaryHorns
 public import HigherToposTheory.Chapter5.LastHornCoherentPathLifts
