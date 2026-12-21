@@ -777,6 +777,7 @@ public import HigherToposTheory.Chapter4.DiagramDecompositionRightAnodyne
 public import HigherToposTheory.Chapter4.DiagramDecompositionColimitComparison
 public import HigherToposTheory.Chapter4.SmallSubcomplexIndex
 public import HigherToposTheory.Chapter4.SmallSubcomplexColimitAssembly
+public import HigherToposTheory.Chapter4.SmallSubcomplexColimitPreservation
 public import HigherToposTheory.Chapter4.GrothendieckSimplices
 public import HigherToposTheory.Chapter4.FilteredDiagramSimplices
 public import HigherToposTheory.Chapter4.RelativeNerveComparison
