@@ -91,6 +91,7 @@ public import HigherToposTheory.Chapter1.EnrichedPrecompositionEquivalence
 public import HigherToposTheory.Chapter1.EnrichedNaturalTransformations
 public import HigherToposTheory.Chapter1.EnrichedDiagramGoodCellDescent
 public import HigherToposTheory.Chapter1.EnrichedDiagramModels
+public import HigherToposTheory.Chapter1.EnrichedDiagramQuillenRestriction
 public import HigherToposTheory.Chapter1.EnrichedDiagramCofibrationGeneration
 public import HigherToposTheory.Chapter1.EndpointChain
 public import HigherToposTheory.Chapter1.CoherentPosetHom
