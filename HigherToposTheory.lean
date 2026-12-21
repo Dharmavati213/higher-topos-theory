@@ -972,6 +972,7 @@ public import HigherToposTheory.Chapter1.DiagramGoodCellIntersections
 public import HigherToposTheory.Chapter1.DiagramCompactPushouts
 public import HigherToposTheory.Chapter1.DiagramModelStructures
 public import HigherToposTheory.Chapter6.UniversalColimits
+public import HigherToposTheory.Chapter6.SmallUniversalColimits
 public import HigherToposTheory.Chapter6.GrothendieckTopologies
 public import HigherToposTheory.Chapter6.SubterminalPresheaves
 public import HigherToposTheory.Chapter6.ZeroTopoiLocales
