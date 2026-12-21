@@ -562,6 +562,7 @@ public import HigherToposTheory.Chapter3.CovariantMappingSimplexComparisons
 public import HigherToposTheory.Chapter3.CovariantMappingSimplexMixedHoms
 public import HigherToposTheory.Chapter3.EnrichedHomWordComparison
 public import HigherToposTheory.Chapter3.OrdinaryCatModel
+public import HigherToposTheory.Chapter3.EnrichedModel.EnrichedObjectFirstPresentation
 public import HigherToposTheory.Chapter3.EnrichedModel.FullModel
 public import HigherToposTheory.Chapter3.EnrichedModel.LargeEnrichedWeakEquivalences
 public import HigherToposTheory.Chapter3.EnrichedModel.LocalizedEnrichedEquivalence
