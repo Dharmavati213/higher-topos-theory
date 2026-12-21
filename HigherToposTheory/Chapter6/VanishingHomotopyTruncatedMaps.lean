@@ -45,6 +45,10 @@ The factorization is a section of the projection, and its second component is th
 
 The proof works in the homotopy category of the slice and uses the full comparison
 `overHomotopyFunctor` with the slice of the homotopy category (HTT Remark 6.2.2.3).
+
+The private lemma `exists_hom_to_pullback` adapts the proof of `exists_lift_of_isCartesianEdge_aux`
+in the open Book pull request #1064 by Dharmavati213 (HTT Proposition 6.2.3.10). The version here
+also controls the second projection of the pullback.
 -/
 
 public section
