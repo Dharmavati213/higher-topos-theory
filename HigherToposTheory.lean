@@ -647,6 +647,7 @@ public import HigherToposTheory.Chapter6.AugmentedSimplicialObjects
 public import HigherToposTheory.Chapter6.AugmentationLeftKanExtension
 public import HigherToposTheory.Chapter6.SplitAugmentedSimplicialColimits
 public import HigherToposTheory.Chapter6.SemiSimplexCofinality
+public import HigherToposTheory.Chapter6.SemiSimplexCoskeletal
 public import HigherToposTheory.Chapter6.OrdinarySimplicialObjects
 public import HigherToposTheory.Chapter6.SimplicialObjectFaceSquare
 public import HigherToposTheory.Chapter6.PullbackStableArrowClasses
