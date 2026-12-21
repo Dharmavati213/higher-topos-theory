@@ -506,8 +506,8 @@ theorem isCanonicalCovering_iff_forall_isIso {C X : SSet.{u}} [X.Quasicategory] 
     have hψl := (simplicialUndercategoryVertexEquiv _ v).property
     obtain ⟨φ₀, hφ₀⟩ := exists_edge_joinConeLeg_comp_of_isColimitDiagram hψ hψl.symm
     let φ := φ₀.ofEq rfl (yonedaEquiv_simplicialJoinInr_comp_edgeFamilyCone g)
-    have hleg (a : A) : ∃ ℓ : X.Edge (F.app _ a.1.1)
-        (SSet.yonedaEquiv (simplicialJoinInr _ Δ[0] ≫ (simplicialUndercategoryVertexEquiv _ v).val)),
+    have hleg (a : A) : ∃ ℓ : X.Edge (F.app _ a.1.1) (SSet.yonedaEquiv
+        (simplicialJoinInr _ Δ[0] ≫ (simplicialUndercategoryVertexEquiv _ v).val)),
         ℓ.edge = (joinConeLeg (simplicialUndercategoryVertexEquiv _ v).val
           (SSet.yonedaEquiv (discreteNerveVertex A a))).edge ∧ homMk ℓ ≫ homMk φ = homMk (g a) := by
       obtain ⟨ℓ, hℓe, hℓφ⟩ := hφ₀ (SSet.yonedaEquiv (discreteNerveVertex A a))
@@ -549,7 +549,8 @@ private theorem isSubobjectCovering_of_pullback {C X : SSet.{u}} [C.Quasicategor
       IsSubobjectCovering F (R.pullback (homMk g))) :
     IsSubobjectCovering F R := fun m hm ↦ by
   refine hS m fun y g hg ↦ ?_
-  have hiso : IsIso (homMk (InfinityMonoOver.pullback hX (g.map F) m).hom) := hR y g hg (InfinityMonoOver.pullback hX (g.map F) m) fun z w hw ↦ by
+  have hiso : IsIso (homMk (InfinityMonoOver.pullback hX (g.map F) m).hom) :=
+      hR y g hg (InfinityMonoOver.pullback hX (g.map F) m) fun z w hw ↦ by
     refine (InfinityMonoOver.exists_comp_pullback_iff hX (g.map F) m _).2 ?_
     have hcomp := SSet.HomotopyCategory.homMk_comp_homMk (SSet.Edge.compStruct w g)
     obtain ⟨h, hh⟩ := hm z (w.comp g) (by rw [← hcomp]; exact hw)
