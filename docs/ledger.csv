@@ -1222,7 +1222,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 6.4.4.5,Theorem,6.4.4,669,651,planned,,
 6.4.4.6,Proposition,6.4.4,669,651,planned,,
 6.4.4.7,Proposition,6.4.4,670,652,planned,,
-6.4.4.8,Lemma,6.4.4,670,652,planned,,
+6.4.4.8,Lemma,6.4.4,670,652,proved,HigherToposTheory.isMonomorphism_of_isInitialSource,Every original postcomposition map is truncated. At an initial test object both mapping spaces are contractible. Otherwise the source mapping space and all of its actual homotopy fibers are empty.
 6.4.4.9,Proposition,6.4.4,670,652,planned,,
 6.4.5.1,Definition,6.4.5,672,654,planned,,
 6.4.5.2,Remark,6.4.5,672,654,planned,,
