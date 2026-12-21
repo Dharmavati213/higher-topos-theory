@@ -255,6 +255,7 @@ public import HigherToposTheory.Chapter2.SectionHomotopies
 public import HigherToposTheory.Chapter2.LeftAnodyneProducts
 public import HigherToposTheory.Chapter2.OrdinaryAnodyneProducts
 public import HigherToposTheory.Chapter2.InnerFibrationsJoyal
+public import HigherToposTheory.Chapter2.CompositionFillerSpaces
 public import HigherToposTheory.Chapter5.SmallQuasicategoryExhaustion
 public import HigherToposTheory.Chapter5.SmallCartesianTotal
 public import HigherToposTheory.Chapter5.KappaSmallLimitsOfSmallSpaces
