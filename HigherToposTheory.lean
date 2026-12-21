@@ -1293,6 +1293,7 @@ public import HigherToposTheory.Chapter5.AbelianGroupLocalization
 public import HigherToposTheory.Chapter7.SpacesEffectiveEpimorphisms
 public import HigherToposTheory.Chapter7.SphereMapExtension
 public import HigherToposTheory.Chapter7.SphereLocalExtension
+public import HigherToposTheory.Chapter7.SpacesEffectiveEpimorphisms
 public import HigherToposTheory.Chapter7.LocalSectionsEffectiveEpimorphisms
 public import HigherToposTheory.Chapter1.HomotopyPullback
 public import HigherToposTheory.Chapter5.JoyalHomotopyPullbacks
@@ -1301,3 +1302,6 @@ public import HigherToposTheory.Chapter7.OpenInfSheaves
 public import HigherToposTheory.Chapter7.SpacesPointClasses
 public import HigherToposTheory.Chapter7.LocalFillersHomotopyGroups
 public import HigherToposTheory.Chapter7.PresheafHomotopyDimension
+public import HigherToposTheory.Chapter7.SphereMapExtension
+public import HigherToposTheory.Chapter7.SphereLocalExtension
+public import HigherToposTheory.Chapter7.SphereExtensionHomotopyDimension
