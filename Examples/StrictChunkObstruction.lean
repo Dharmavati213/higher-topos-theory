@@ -1,8 +1,8 @@
 module
 
-import Examples.UnequalComponents
-import Mathlib.CategoryTheory.Equivalence
-import Mathlib.CategoryTheory.Groupoid
+public import Examples.UnequalComponents
+public import Mathlib.CategoryTheory.Equivalence
+public import Mathlib.CategoryTheory.Groupoid
 
 /-!
 # The finite categorical obstruction in Hub #3400
@@ -19,6 +19,8 @@ simplicially functorial factorizations for *both* finite-fan clauses of A.3.4.1,
 for A.3.4.9, are not established here. Nor do we identify the action with a vertex of
 the derived diagram category or compare the literal restriction on coherent nerves.
 -/
+
+@[expose] public section
 
 open CategoryTheory
 
