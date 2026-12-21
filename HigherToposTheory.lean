@@ -1162,5 +1162,6 @@ public import HigherToposTheory.Chapter7.SheafLimits
 public import HigherToposTheory.Chapter7.LocalBoundaryFillers
 public import HigherToposTheory.Chapter7.StrictSheafGlobalSections
 public import HigherToposTheory.Chapter7.StrictSheafPresentations
+public import HigherToposTheory.Chapter7.HomotopyDimensionParacompact
 public import HigherToposTheory.Chapter1.KappaGoodCellTreePresentation
 public import HigherToposTheory.Chapter6.FiberwiseLocalization
