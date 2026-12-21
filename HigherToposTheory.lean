@@ -565,6 +565,7 @@ public import HigherToposTheory.Chapter3.EnrichedModel.FullModel
 public import HigherToposTheory.Chapter3.EnrichedModel.LargeEnrichedWeakEquivalences
 public import HigherToposTheory.Chapter3.EnrichedModel.LocalizedEnrichedEquivalence
 public import HigherToposTheory.Chapter3.EnrichedModel.ChangeOfBaseQuillen
+public import HigherToposTheory.Chapter3.EnrichedModel.EnrichedHomCofibrations
 public import HigherToposTheory.Chapter3.EnrichedModel.WalkingAttachmentProjectiveUnit
 public import HigherToposTheory.Chapter3.EnrichedModel.OrdinaryEnrichedDiagrams
 public import HigherToposTheory.Chapter3.EnrichedModel.EnrichedHomHomotopyLimits
