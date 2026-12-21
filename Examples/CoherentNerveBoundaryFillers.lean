@@ -2,7 +2,7 @@ module
 
 import HigherToposTheory.Chapter2.CoherentNerveEdge
 import HigherToposTheory.Chapter4.IdempotentCoherence
-import HigherToposTheory.Chapter5.CoherentBoundaryHomotopy
+import HigherToposTheory.Chapter5.RawCoherentBoundaryHomotopy
 import all HigherToposTheory.Chapter1.CubicalBoundaryLifting
 
 open CategoryTheory EnrichedCategory HomotopicalAlgebra Limits MonoidalCategory MorphismProperty Opposite SSet
@@ -231,6 +231,7 @@ example :
     f ≠ g ∧
       RelativeLeftHomotopy JoyalBergner.bergnerWeakEquivalences (inclusion 1)
         (boundaryAdjunct triangleBoundary) (realizationFiller f.val) (realizationFiller g.val) ∧
+      RelativeLeftHomotopy SSet.categoricalEquivalences (boundary 2).ι triangleBoundary f.val g.val ∧
       RelativeLeftHomotopy SSet.categoricalEquivalences (boundary 2).ι
         (triangleBoundary ≫ simplicialNerveFunctor.map k)
         (mapFiller k triangleBoundary f).val (mapFiller k triangleBoundary g).val := by
@@ -243,6 +244,7 @@ example :
   refine ⟨fun e ↦ idemCube_distinct ((cancel_mono triangleEndpointIso.hom).1
     (congrArg Subtype.val ((fillerEquiv triangleBoundary).symm.injective e))),
     (realization_relativeLeftHomotopy_iff_endpoint triangleBoundary _ _).2 h,
+    (nerve_relativeLeftHomotopy_iff_endpoint_raw triangleBoundary _ _).2 h,
     (nerve_relativeLeftHomotopy_afterKanReplacement_iff_endpoint triangleBoundary _ _).2 h⟩
 
 end
