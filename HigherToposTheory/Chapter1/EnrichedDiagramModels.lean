@@ -36,7 +36,9 @@ def IsModelCompatible : Prop :=
     cofibrations A P.ι ∧
       ((weakEquivalences A i ∨ weakEquivalences V j) → weakEquivalences A P.ι)
 
-private theorem tensorCoefficient_model (hT : T.IsModelCompatible) (K : V) [IsCofibrant K]
+/-- Tensoring the supplied coefficient map with a cofibrant enriching object
+preserves cofibrations and trivial cofibrations. -/
+theorem tensorCoefficient_model (hT : T.IsModelCompatible) (K : V) [IsCofibrant K]
     {X Y : A} (i : X ⟶ Y) (hi : cofibrations A i) :
     cofibrations A ((T.tensorCoefficient K).map i) ∧
       (weakEquivalences A i → weakEquivalences A ((T.tensorCoefficient K).map i)) := by
