@@ -1727,5 +1727,5 @@ A.3.7.5,Remark,A.3.7,929,911,proved,HigherToposTheory.CofibrantGeneratorReplacem
 A.3.7.6,Proposition,A.3.7,929,911,planned,,
 A.3.7.7,Remark,A.3.7,930,912,planned,,
 A.3.7.8,Proposition,A.3.7,930,912,planned,,
-A.3.7.9,Proposition,A.3.7,930,912,planned,,
+A.3.7.9,Proposition,A.3.7,930,912,proved,HigherToposTheory.LeftBousfieldLocalization | HigherToposTheory.bousfieldQuillenTransfer,The original Quillen adjunction and left derived functor detect transfer to the specified left Bousfield localization of a left proper source.
 A.3.7.10,Corollary,A.3.7,931,913,planned,,
