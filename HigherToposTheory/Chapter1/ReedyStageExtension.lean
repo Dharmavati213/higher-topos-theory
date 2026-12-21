@@ -203,7 +203,7 @@ abbrev LatchingIndex :=
 omit h in
 /-- The nonidentity left arrows out of the new object into the earlier stage.
 Any arrow of the full coslice between these objects is itself left. -/
-abbrev MatchingIndex :=
+abbrev StageMatchingIndex :=
   ObjectProperty.FullSubcategory (fun a : StructuredArrow j P.ι ↦ R.left a.hom)
 
 omit h in
@@ -214,7 +214,7 @@ theorem latchingIndex_map_right {a b : R.LatchingIndex (P := P) (j := j)} (f : a
   exact a.property
 
 omit h in
-theorem matchingIndex_map_left {a b : R.MatchingIndex (P := P) (j := j)} (f : a ⟶ b) :
+theorem matchingIndex_map_left {a b : R.StageMatchingIndex (P := P) (j := j)} (f : a ⟶ b) :
     R.left f.hom.right.hom := by
   apply R.factorizationSystem.cancel_left a.property
   rw [show a.obj.hom ≫ f.hom.right.hom = b.obj.hom from f.hom.w]
@@ -342,20 +342,20 @@ omit h in
 
 omit h in
 /-- The values of the earlier functor on the original matching index. -/
-@[expose] def matchingDiagram : R.MatchingIndex (P := P) (j := j) ⥤ D :=
+@[expose] def stageMatchingDiagram : R.StageMatchingIndex (P := P) (j := j) ⥤ D :=
   ObjectProperty.ι (fun a : StructuredArrow j P.ι ↦ R.left a.hom) ⋙
     StructuredArrow.proj j P.ι ⋙ X
 
 omit h in
 private def cross (a : R.LatchingIndex (P := P) (j := j))
-    (b : R.MatchingIndex (P := P) (j := j)) :
-    (R.latchingDiagram (j := j) X).obj a ⟶ (R.matchingDiagram (j := j) X).obj b :=
+    (b : R.StageMatchingIndex (P := P) (j := j)) :
+    (R.latchingDiagram (j := j) X).obj a ⟶ (R.stageMatchingDiagram (j := j) X).obj b :=
   X.map (ObjectProperty.homMk (a.obj.hom ≫ b.obj.hom))
 
 set_option backward.isDefEq.respectTransparency false in
 omit h in
 private theorem cross_precomp {a a' : R.LatchingIndex (P := P) (j := j)}
-    (f : a ⟶ a') (b : R.MatchingIndex (P := P) (j := j)) :
+    (f : a ⟶ a') (b : R.StageMatchingIndex (P := P) (j := j)) :
     (R.latchingDiagram (j := j) X).map f ≫ R.cross X a' b = R.cross X a b := by
   change X.map f.hom.left ≫ X.map (ObjectProperty.homMk (a'.obj.hom ≫ b.obj.hom)) = _
   rw [← X.map_comp]
@@ -367,8 +367,8 @@ private theorem cross_precomp {a a' : R.LatchingIndex (P := P) (j := j)}
 set_option backward.isDefEq.respectTransparency false in
 omit h in
 private theorem cross_postcomp (a : R.LatchingIndex (P := P) (j := j))
-    {b b' : R.MatchingIndex (P := P) (j := j)} (f : b ⟶ b') :
-    R.cross X a b ≫ (R.matchingDiagram (j := j) X).map f = R.cross X a b' := by
+    {b b' : R.StageMatchingIndex (P := P) (j := j)} (f : b ⟶ b') :
+    R.cross X a b ≫ (R.stageMatchingDiagram (j := j) X).map f = R.cross X a b' := by
   change X.map (ObjectProperty.homMk (a.obj.hom ≫ b.obj.hom)) ≫ X.map f.hom.right = _
   rw [← X.map_comp]
   apply congrArg (fun m ↦ X.map m)
@@ -376,11 +376,11 @@ private theorem cross_postcomp (a : R.LatchingIndex (P := P) (j := j))
   change (a.obj.hom ≫ b.obj.hom) ≫ f.hom.right.hom = a.obj.hom ≫ b'.obj.hom
   rw [Category.assoc, show b.obj.hom ≫ f.hom.right.hom = b'.obj.hom from f.hom.w]
 
-variable [HasColimit (R.latchingDiagram (j := j) X)] [HasLimit (R.matchingDiagram (j := j) X)]
+variable [HasColimit (R.latchingDiagram (j := j) X)] [HasLimit (R.stageMatchingDiagram (j := j) X)]
 
 omit h in
-private noncomputable def latchingToValue (b : R.MatchingIndex (P := P) (j := j)) :
-    colimit (R.latchingDiagram (j := j) X) ⟶ (R.matchingDiagram (j := j) X).obj b :=
+private noncomputable def latchingToValue (b : R.StageMatchingIndex (P := P) (j := j)) :
+    colimit (R.latchingDiagram (j := j) X) ⟶ (R.stageMatchingDiagram (j := j) X).obj b :=
   colimit.desc _ {
     pt := _
     ι := {
@@ -391,10 +391,10 @@ private noncomputable def latchingToValue (b : R.MatchingIndex (P := P) (j := j)
         rw [Category.comp_id]
         exact R.cross_precomp X f b } }
 
-omit h [HasLimit (R.matchingDiagram (j := j) X)] in
+omit h [HasLimit (R.stageMatchingDiagram (j := j) X)] in
 @[reassoc]
 private theorem latchingToValue_ι (a : R.LatchingIndex (P := P) (j := j))
-    (b : R.MatchingIndex (P := P) (j := j)) :
+    (b : R.StageMatchingIndex (P := P) (j := j)) :
     colimit.ι _ a ≫ R.latchingToValue X b = R.cross X a b :=
   colimit.ι_desc _ _
 
@@ -402,7 +402,7 @@ omit h in
 /-- The canonical latching-to-matching map, with components given by composition of the
 original incoming and outgoing arrows in the earlier category. -/
 noncomputable def latchingToMatching :
-    colimit (R.latchingDiagram (j := j) X) ⟶ limit (R.matchingDiagram (j := j) X) :=
+    colimit (R.latchingDiagram (j := j) X) ⟶ limit (R.stageMatchingDiagram (j := j) X) :=
   limit.lift _ {
     pt := _
     π := {
@@ -414,13 +414,13 @@ noncomputable def latchingToMatching :
         apply colimit.hom_ext
         intro a
         exact (R.latchingToValue_ι X a b').trans
-          ((R.latchingToValue_ι_assoc X a b ((R.matchingDiagram X).map f)).trans
+          ((R.latchingToValue_ι_assoc X a b ((R.stageMatchingDiagram X).map f)).trans
             (R.cross_postcomp X a f)).symm } }
 
 set_option backward.isDefEq.respectTransparency false in
 omit h in
 private theorem latchingToMatching_fac (a : R.LatchingIndex (P := P) (j := j))
-    (b : R.MatchingIndex (P := P) (j := j)) :
+    (b : R.StageMatchingIndex (P := P) (j := j)) :
     colimit.ι _ a ≫ R.latchingToMatching X ≫ limit.π _ b = R.cross X a b := by
   rw [latchingToMatching, limit.lift_π]
   exact R.latchingToValue_ι X a b
@@ -431,7 +431,7 @@ omit h in
 structure LatchingMatchingFactorization where
   obj : D
   incoming : colimit (R.latchingDiagram (j := j) X) ⟶ obj
-  outgoing : obj ⟶ limit (R.matchingDiagram (j := j) X)
+  outgoing : obj ⟶ limit (R.stageMatchingDiagram (j := j) X)
   fac : incoming ≫ outgoing = R.latchingToMatching X
 
 variable (T : R.LatchingMatchingFactorization (j := j) X)
@@ -441,16 +441,16 @@ private abbrev inIndex {a : P.FullSubcategory} (f : a.obj ⟶ j) (hf : R.right f
   ⟨CostructuredArrow.mk f, hf⟩
 
 private abbrev outIndex {b : P.FullSubcategory} (f : j ⟶ b.obj) (hf : R.left f) :
-    R.MatchingIndex (P := P) (j := j) :=
+    R.StageMatchingIndex (P := P) (j := j) :=
   ⟨StructuredArrow.mk f, hf⟩
 
 private noncomputable def inRight (a : R.LatchingIndex (P := P) (j := j)) :
     X.obj a.obj.left ⟶ T.obj :=
   colimit.ι (R.latchingDiagram (j := j) X) a ≫ T.incoming
 
-private noncomputable def outLeft (b : R.MatchingIndex (P := P) (j := j)) :
+private noncomputable def outLeft (b : R.StageMatchingIndex (P := P) (j := j)) :
     T.obj ⟶ X.obj b.obj.right :=
-  T.outgoing ≫ limit.π (R.matchingDiagram (j := j) X) b
+  T.outgoing ≫ limit.π (R.stageMatchingDiagram (j := j) X) b
 
 include h in
 private noncomputable def inValue {a : P.FullSubcategory} (f : a.obj ⟶ j) :
@@ -550,7 +550,7 @@ private theorem outValue_postcomp {a b : P.FullSubcategory} (f : j ⟶ a.obj) (g
   have hm : R.outLeft X T fa ≫ X.map k' = R.outLeft X T fb := by
     change (T.outgoing ≫ limit.π _ fa) ≫ X.map k' = T.outgoing ≫ limit.π _ fb
     exact (Category.assoc _ _ _).trans
-      (congrArg (T.outgoing ≫ ·) (limit.w (R.matchingDiagram (j := j) X) m))
+      (congrArg (T.outgoing ≫ ·) (limit.w (R.stageMatchingDiagram (j := j) X) m))
   rw [R.outValue_ofFactor h X T _ db mb.property, R.outValue_ofFactor h X T _ da ma.property]
   change R.outLeft X T fb ≫ X.map (ObjectProperty.homMk db.p : mb ⟶ b) =
     (R.outLeft X T fa ≫ X.map (ObjectProperty.homMk da.p : ma ⟶ a)) ≫ X.map g
@@ -751,7 +751,7 @@ private noncomputable def diagramIncoming (F : StageDiagram (j := j) X) :
             ((congrArg (F.map (a := some a.obj.left) (b := none)) f.hom.w).trans
               (Category.comp_id _).symm)) } }
 
-omit h [HasLimit (R.matchingDiagram (j := j) X)] in
+omit h [HasLimit (R.stageMatchingDiagram (j := j) X)] in
 @[reassoc]
 private theorem diagramIncoming_ι (F : StageDiagram (j := j) X)
     (a : R.LatchingIndex (P := P) (j := j)) :
@@ -761,8 +761,8 @@ private theorem diagramIncoming_ι (F : StageDiagram (j := j) X)
 set_option backward.isDefEq.respectTransparency false in
 omit h in
 private noncomputable def diagramOutgoing (F : StageDiagram (j := j) X) :
-    F.obj ⟶ limit (R.matchingDiagram (j := j) X) :=
-  limit.lift (R.matchingDiagram (j := j) X) {
+    F.obj ⟶ limit (R.stageMatchingDiagram (j := j) X) :=
+  limit.lift (R.stageMatchingDiagram (j := j) X) {
     pt := F.obj
     π := {
       app b := F.map (a := none) (b := some b.obj.right) b.obj.hom
@@ -776,7 +776,7 @@ private noncomputable def diagramOutgoing (F : StageDiagram (j := j) X) :
 omit h [HasColimit (R.latchingDiagram (j := j) X)] in
 @[reassoc]
 private theorem diagramOutgoing_π (F : StageDiagram (j := j) X)
-    (b : R.MatchingIndex (P := P) (j := j)) :
+    (b : R.StageMatchingIndex (P := P) (j := j)) :
     R.diagramOutgoing X F ≫ limit.π _ b = F.map (a := none) (b := some b.obj.right) b.obj.hom :=
   limit.lift_π _ _
 
@@ -809,7 +809,7 @@ private theorem diagramOfLatchingMatchingFactorization_incoming
 include h in
 /-- The reconstructed functor sends the literal outgoing left arrows to the matching legs. -/
 private theorem diagramOfLatchingMatchingFactorization_outgoing
-    (b : R.MatchingIndex (P := P) (j := j)) :
+    (b : R.StageMatchingIndex (P := P) (j := j)) :
     (R.diagramOfLatchingMatchingFactorization h X T).map
       (a := none) (b := some b.obj.right) b.obj.hom = T.outgoing ≫ limit.π _ b := by
   change R.outValue h X T b.obj.hom = _
@@ -834,7 +834,7 @@ theorem diagramOfLatchingMatchingFactorization_latching
 include h in
 /-- The restriction along the original outgoing left arrows is the given matching cone. -/
 theorem diagramOfLatchingMatchingFactorization_matching
-    (b : R.MatchingIndex (P := P) (j := j)) :
+    (b : R.StageMatchingIndex (P := P) (j := j)) :
     eqToHom (R.diagramOfLatchingMatchingFactorization_obj h X T).symm ≫
       (R.diagramOfLatchingMatchingFactorization h X T).map
         (a := none) (b := some b.obj.right) b.obj.hom =
@@ -879,7 +879,7 @@ private theorem reconstructed_outValue (F : StageDiagram (j := j) X)
   let m : P.FullSubcategory := ⟨d.Z, R.earlier_factor_out h b.property d⟩
   let t := R.outIndex (b := m) d.i d.hi
   rw [R.outValue_ofFactor h X _ f d m.property]
-  change (R.diagramOutgoing X F ≫ limit.π (R.matchingDiagram (j := j) X) t) ≫
+  change (R.diagramOutgoing X F ≫ limit.π (R.stageMatchingDiagram (j := j) X) t) ≫
     X.map (ObjectProperty.homMk d.p : m ⟶ b) = _
   rw [R.diagramOutgoing_π X F t]
   exact (congrArg (F.map (a := none) (b := some m) d.i ≫ ·)
@@ -1065,7 +1065,7 @@ The canonical correspondence classifies the strict extensions of the earlier fun
 the factorizations of the actual latching-to-matching map. -/
 noncomputable def enlargedStageFunctorEquivLatchingMatching {D : Type w} [Category.{z} D]
     (X : P.FullSubcategory ⥤ D) [HasColimit (R.latchingDiagram (j := j) X)]
-    [HasLimit (R.matchingDiagram (j := j) X)] :
+    [HasLimit (R.stageMatchingDiagram (j := j) X)] :
     {F : (enlargedStageProperty P j).FullSubcategory ⥤ D // earlierToEnlargedStage P j ⋙ F = X} ≃
       R.LatchingMatchingFactorization (j := j) X :=
   (enlargedStageExtensionEquiv h.new_not_earlier X).trans (R.stageFunctorEquivLatchingMatching h X)

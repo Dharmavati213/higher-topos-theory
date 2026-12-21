@@ -89,7 +89,7 @@ private def lowerIndex : R.LatchingIndex (P := P) (j := j) :=
   ⟨CostructuredArrow.mk (Y := old) lowerFace,
     (simplexReedyCategory_right_iff _).2 (SimplexCategory.mono_iff_injective.1 (inferInstanceAs (Mono lowerFace)))⟩
 
-private def collapseIndex : R.MatchingIndex (P := P) (j := j) :=
+private def collapseIndex : R.StageMatchingIndex (P := P) (j := j) :=
   ⟨StructuredArrow.mk (Y := old) collapse,
     (simplexReedyCategory_left_iff _).2 (SimplexCategory.epi_iff_surjective.1 (inferInstanceAs (Epi collapse)))⟩
 

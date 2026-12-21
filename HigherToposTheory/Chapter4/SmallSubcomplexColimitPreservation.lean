@@ -70,7 +70,7 @@ theorem preservesKappaSmallColimits_iff_isInfinityColimit {C D : SSet.{u}}
 
 /-- Postcomposition sends an actual colimiting join cone of small shape to
 a colimiting join cone under small-colimit preservation. -/
-theorem isColimitDiagram_postcomp_of_preservesKappaSmallColimits
+theorem isColimitDiagram_postcomp_of_preservesKappaSmallColimits_stage
     {K C D : SSet.{u}} {κ : Cardinal.{v}} {f : C ⟶ D}
     (hf : PreservesKappaSmallColimits f κ) (hK : HasCardinalLT K.N κ)
     {c : simplicialJoin K (Δ[0] : SSet.{u}) ⟶ C} (hc : IsColimitDiagram c) :
@@ -156,7 +156,7 @@ theorem preservesKappaSmallColimits_iff_smallFilteredPosetColimits_of_rightAnody
     have hp' : prefixInclusion F ≫ (q ≫ f) = p ≫ f := by rw [← Category.assoc, hp]
     have hstage' (i : SmallSubcomplex K τ) : IsColimitDiagram (coneMap F i ≫ (q ≫ f)) := by
       rw [← Category.assoc]
-      exact isColimitDiagram_postcomp_of_preservesKappaSmallColimits hsmall i.property (hstage i)
+      exact isColimitDiagram_postcomp_of_preservesKappaSmallColimits_stage hsmall i.property (hstage i)
     let b' := (simplicialUndercategoryPostcomp q f).app (op ⦋0⦌) b
     have hnerveEq :
         (nerveUndercategoryRestriction F (q ≫ f)).app (op ⦋0⦌) b' =
