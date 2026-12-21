@@ -1577,7 +1577,7 @@ A.2.8.3,Lemma,A.2.8,848,830,proved,HigherToposTheory.exists_diagramWeakSaturatio
 A.2.8.4,Remark,A.2.8,850,832,planned,,
 A.2.8.5,Remark,A.2.8,850,832,planned,,
 A.2.8.6,Remark,A.2.8,850,832,planned,,
-A.2.8.7,Proposition,A.2.8,851,833,planned,,
+A.2.8.7,Proposition,A.2.8,851,833,proved,HigherToposTheory.exists_diagramQuillenAdjunctions,Both actual Kan-extension adjunctions are Quillen for the exact classes on the two original diagram categories from A.2.8.2. Local presentability supplies the small limits and colimits. The two small weak-saturation generator families supply the lifting-class equations.
 A.2.8.8,Remark,A.2.8,851,833,planned,,
 A.2.8.9,Proposition,A.2.8,852,834,planned,,
 A.2.8.10,Lemma,A.2.8,852,834,proved,HigherToposTheory.IsCofiberedInSets.injectiveFibrations_restriction_of_isLocallyPresentable | HigherToposTheory.IsCofiberedInSets.injectiveFibrations_restriction | HigherToposTheory.IsCofiberedInSets.extensionAdjunction | HigherToposTheory.IsCofiberedInSets.extension_obj_map_ι,Restriction along the original functor cofibered in sets preserves injective fibrations. Its left adjoint uses coproducts over the actual object fibers with transitions given by their unique outgoing lifts.
