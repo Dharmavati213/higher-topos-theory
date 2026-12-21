@@ -268,11 +268,13 @@ open MarkedSSet LeanFormalizations.Quasicategories Limits MorphismProperty
 
 set_option backward.isDefEq.respectTransparency false
 
-/-- The old name of `MarkedSSet.isPullback_of_marked_iff`, kept for existing callers. The lemma
-now lives in `Chapter3/MarkedLimits`, next to its converse
-`MarkedSSet.mem_marked_iff_of_isPullback`. A square of marked simplicial sets is a pullback when
-its underlying square is a pullback and an edge of the corner is marked exactly when both of its
-projections are. -/
+/-- The old name of `MarkedSSet.isPullback_of_marked_iff`, which now lives in
+`Chapter3/MarkedLimits` next to its converse `MarkedSSet.mem_marked_iff_of_isPullback`. A square
+of marked simplicial sets is a pullback when its underlying square is a pullback and an edge of
+the corner is marked exactly when both of its projections are.
+
+The old name was private. This public copy keeps open Book #1192, which reaches the old name
+through `import all`, building in either merge order. It can be removed once #1192 lands. -/
 theorem isPullback_of_marked_iff {A B D E : MarkedSSet.{u}}
     {i : A ⟶ B} {j : A ⟶ D} {p : B ⟶ E} {q : D ⟶ E}
     (h : IsPullback i.hom j.hom p.hom q.hom)
