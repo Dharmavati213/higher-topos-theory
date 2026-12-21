@@ -15,7 +15,8 @@ example {a b : (AsSmall.{u} AugmentedSimplexCategory)ᵒᵖ} (g : a ⟶ b) :
 
 example {a b : (AsSmall.{u} AugmentedSimplexCategory)ᵒᵖ} (g : a ⟶ b) :
     shiftSquareFunctor g =
-      (𝟭 Interval.{u}).prod (edgeFunctor g) ⋙ Functor.uncurry.obj augmentedShiftArrowCurried := rfl
+      (𝟭 (ULift.{u} (Fin 2))).prod (edgeFunctor g) ⋙
+        Functor.uncurry.obj augmentedShiftArrowCurried := rfl
 
 /-- The cone point of `Δ⁰ ⋆ N(FaceCospan)` goes to `(0, 0)` and the corner of the cospan to
 `(1, 1)`. -/
@@ -26,8 +27,12 @@ example : coneSquarePoint.{u} (Join.right (AsSmall.up.obj WalkingCospan.one)) = 
 example (n : ℕ) : (lastVertexEdge.{u} n).unop.down =
     WithInitial.incl.map (SimplexCategory.const ⦋0⦌ ⦋n⦌ (Fin.last n)) := rfl
 
+/-- With `CechShiftedSquares` open, `Interval` still names Mathlib's intervals of an order. -/
+example : Interval ℕ = WithBot (NonemptyInterval ℕ) := rfl
+
 example : List Lean.Name :=
-  [``Interval, ``edgeFunctor, ``yonedaEquiv_symm_mk₁, ``shiftSquareFunctor,
+  [``isCartesianEdge_mk₁_comp_iff_augmentedEdgeToEmpty_comp,
+    ``edgeFunctor, ``yonedaEquiv_symm_mk₁, ``shiftSquareFunctor,
     ``whiskerLeft_comp_augmentedShiftArrow, ``squarePosetToProd,
     ``tensorHom_isoNerve_comp_nerveProdComparison, ``coneSquarePoint, ``coneSquarePoint_le,
     ``coneToSquarePoset, ``shiftConeFunctor, ``initialFace, ``lastEdgeFace,

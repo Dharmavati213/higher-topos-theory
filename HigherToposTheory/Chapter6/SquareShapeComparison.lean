@@ -39,7 +39,7 @@ The private Book declarations `isLimitDiagram_iff_of_iso`, `nerve_poset_hom_ext`
 `stdZeroIsoNerveDiscretePUnit` and `joinCospanNerveIsoSquare` of `Chapter4/PushoutPasting`, and the
 triangle lemmas of `Chapter6/ArrowPullbacks`, are reused through `import all`. The formulas for
 `horn22LeftConeIsoSquare` on the two parts of the join follow the computation in the proof of
-`isPushoutSquare_iff_isPullbackSquare_op` there.
+`isPullbackSquare_iff_isPushoutSquare_op` there.
 -/
 
 public section
