@@ -10,6 +10,7 @@ public import HigherToposTheory.Chapter1.MappingCategory
 public import HigherToposTheory.Chapter1.ClosedSelfEnrichment
 public import HigherToposTheory.Chapter1.CartesianMonoidalChoices
 public import HigherToposTheory.Chapter1.FunctorCategory
+public import HigherToposTheory.Chapter1.BisimplicialDiagonalHomotopyColimit
 public import HigherToposTheory.Chapter1.DiagramModelMorphismClasses
 public import HigherToposTheory.Chapter1.ProjectiveDiagramModel
 public import HigherToposTheory.Chapter1.ProjectiveDiagramCofibrationGeneration
@@ -40,6 +41,8 @@ public import HigherToposTheory.Chapter1.TopologicalCategories
 public import HigherToposTheory.Chapter1.ReedySkeletalEquivalence
 public import HigherToposTheory.Chapter1.ReedyCategory
 public import HigherToposTheory.Chapter1.ReedySieveColimitComparison
+public import HigherToposTheory.Chapter1.ReedyMatchingOpposite
+public import HigherToposTheory.Chapter1.SimplicialRelativeDegeneracies
 public import HigherToposTheory.Chapter1.ReedySimplexCategory
 public import HigherToposTheory.Chapter1.TopologicalHomotopyCategory
 public import HigherToposTheory.Chapter1.ModelCategoryHomotopyLocalSmallness
@@ -91,7 +94,9 @@ public import HigherToposTheory.Chapter1.EnrichedPrecompositionEquivalence
 public import HigherToposTheory.Chapter1.EnrichedNaturalTransformations
 public import HigherToposTheory.Chapter1.EnrichedDiagramGoodCellDescent
 public import HigherToposTheory.Chapter1.EnrichedDiagramModels
+public import HigherToposTheory.Chapter1.EnrichedDiagramQuillenRestriction
 public import HigherToposTheory.Chapter1.EnrichedDiagramCofibrationGeneration
+public import HigherToposTheory.Chapter1.EnrichedDiagramQuillenPostcomposition
 public import HigherToposTheory.Chapter1.EndpointChain
 public import HigherToposTheory.Chapter1.CoherentPosetHom
 public import HigherToposTheory.Chapter1.TopologicalNerve
@@ -177,6 +182,7 @@ public import HigherToposTheory.Chapter1.SimplicialModelCriterion
 public import HigherToposTheory.Chapter1.SimplicialQuillenAdjunctionCriterion
 public import HigherToposTheory.Chapter1.LocalEquivalenceMappingFibrations
 public import HigherToposTheory.Chapter1.SimplicialQuillenEquivalenceNerve
+public import HigherToposTheory.Chapter1.EnrichedModelLiftingCriteria
 public import HigherToposTheory.Chapter1.LocalizedKanMaps
 public import HigherToposTheory.Chapter1.WeakContractibility
 public import HigherToposTheory.Chapter1.GeometricRealizationUniverse
@@ -216,6 +222,7 @@ public import HigherToposTheory.Chapter1.SingularEvaluationComparison
 public import HigherToposTheory.Chapter1.RealizedOpenCells
 public import HigherToposTheory.Chapter1.SingularWeakEquivalences
 public import HigherToposTheory.Chapter1.RealizedWhitehead
+public import HigherToposTheory.Chapter1.KanModelStructure
 public import HigherToposTheory.Chapter1.RealizationCompactlyGenerated
 public import HigherToposTheory.Chapter1.CGGeometricRealization
 public import HigherToposTheory.Chapter1.ParameterizedTopologicalMappingSpaces
@@ -510,6 +517,7 @@ public import HigherToposTheory.Chapter3.EnrichedHomWordComparison
 public import HigherToposTheory.Chapter3.EnrichedModel.FullModel
 public import HigherToposTheory.Chapter3.EnrichedModel.WalkingAttachmentProjectiveUnit
 public import HigherToposTheory.Chapter3.EnrichedModel.EnrichedHomHomotopyLimits
+public import HigherToposTheory.Chapter3.EnrichedModel.EnrichedHomHomotopyLimitRecognition
 public import HigherToposTheory.Chapter3.CartesianMappingSimplexOpposite
 public import HigherToposTheory.Chapter3.CartesianMappingSimplexFunctoriality
 public import HigherToposTheory.Chapter3.MarkedMappingPushouts
@@ -644,6 +652,7 @@ public import HigherToposTheory.Chapter5.AdjointKanExtension
 public import HigherToposTheory.Chapter5.CartesianCorrespondenceRepresentability
 public import HigherToposTheory.Chapter5.EnrichedHomotopyAdjunction
 public import HigherToposTheory.Chapter5.EnrichedProductReflection
+public import HigherToposTheory.Chapter5.ProductPreservingDiagramModel
 public import HigherToposTheory.Chapter5.DetectQuasicategoryAdjunction
 public import HigherToposTheory.Chapter5.FiberInitialSectionAdjunction
 public import HigherToposTheory.Chapter5.CartesianCocartesianAdjoints
@@ -779,6 +788,7 @@ public import HigherToposTheory.Chapter5.FilteredTopologicalHomotopyCategory
 public import HigherToposTheory.Chapter5.SingularRealizationFilteredness
 public import HigherToposTheory.Chapter5.RightExact
 public import HigherToposTheory.Chapter5.FiniteSimplexSubsetContractibility
+public import HigherToposTheory.Chapter5.ConeSimplexSubsetContractibility
 public import HigherToposTheory.Chapter5.LastHornCubeExtension
 public import HigherToposTheory.Chapter5.RightExactColimits
 public import HigherToposTheory.Chapter5.ProductColimits
@@ -1013,6 +1023,7 @@ public import HigherToposTheory.Chapter5.PrintedYoneda
 public import HigherToposTheory.Chapter5.PrintedYonedaMapping
 public import HigherToposTheory.Chapter5.PrintedYonedaSections
 public import HigherToposTheory.Chapter5.PrintedYonedaFullFaithfulness
+public import HigherToposTheory.Chapter5.IdempotentCompletion
 public import HigherToposTheory.Chapter5.PrintedYonedaLimits
 public import HigherToposTheory.Chapter5.CovariantLimitRestriction
 public import HigherToposTheory.Chapter5.PrintedYonedaStrictSectionComparison
@@ -1051,6 +1062,7 @@ public import HigherToposTheory.Chapter1.DiagramGoodCellDescent
 public import HigherToposTheory.Chapter1.DiagramGoodCellIntersections
 public import HigherToposTheory.Chapter1.DiagramCompactPushouts
 public import HigherToposTheory.Chapter1.DiagramModelStructures
+public import HigherToposTheory.Chapter1.DiagramQuillenRestriction
 public import HigherToposTheory.Chapter1.ProperDiagramModelCategories
 public import HigherToposTheory.Chapter1.WellOrderedDiagramLifting
 public import HigherToposTheory.Chapter1.HomotopyLimitRestriction
@@ -1073,6 +1085,7 @@ public import HigherToposTheory.Chapter7.HeytingDimension
 public import HigherToposTheory.Chapter7.StrictInitialTruncation
 public import HigherToposTheory.Chapter7.InitialSourceMonomorphisms
 public import HigherToposTheory.Chapter7.ClosedComplementLocality
+public import HigherToposTheory.Chapter7.ClosedSubtoposSubterminals
 public import HigherToposTheory.Chapter7.CoveringDimension
 public import HigherToposTheory.Chapter7.CoveringNervePresheaf
 public import HigherToposTheory.Chapter7.TopologicalProperMaps
