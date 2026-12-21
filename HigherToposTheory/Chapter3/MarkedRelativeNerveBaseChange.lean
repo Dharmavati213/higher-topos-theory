@@ -13,10 +13,12 @@ import all HigherToposTheory.Chapter3.MarkedRelativeNerveAdjunction
 [HTT Remarks 3.2.5.13 and 3.2.5.14](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=217)
 (April 2017, printed pp. 199–200).
 
-For 3.2.5.13, the marked relative nerve functor `markedRelativeNerveFunctor` and its
-left adjoint `RelativeNerve.markedAdjunction` already exist. Here we record that
-forgetting the markings recovers the functoriality of Remark 3.2.5.4 on the underlying
-diagrams (`markedRelativeNerveFunctor_comp_forgetOver`).
+For 3.2.5.13, the marked relative nerve functor `markedRelativeNerveFunctor`, its left
+adjoint `RelativeNerve.markedLeftAdjointFunctor` and the adjunction
+`RelativeNerve.markedAdjunction` already exist. Here we record that forgetting the
+markings recovers the slice functor `relativeNerveFunctor` of Remark 3.2.5.5, whose
+functoriality is Remark 3.2.5.4, on the underlying diagrams
+(`markedRelativeNerveFunctor_comp_forgetOver`).
 
 For 3.2.5.14 we first prove the marked form of Remark 3.2.5.7. Reindexing a diagram of
 marked simplicial sets along `g : C ⥤ D` corresponds to pullback along the sharply
@@ -38,17 +40,16 @@ namespace HigherToposTheory
 
 variable {C D : Type u} [SmallCategory C] [SmallCategory D]
 
-/-- Forgetting markings turns the marked relative nerve functor into the relative nerve
-functor of Remark 3.2.5.4 applied to the underlying diagrams. -/
+/-- Forgetting markings turns the marked relative nerve functor into the slice functor of
+Remark 3.2.5.5 (whose functoriality is Remark 3.2.5.4) applied to the underlying
+diagrams. -/
 theorem markedRelativeNerveFunctor_comp_forgetOver :
     markedRelativeNerveFunctor (C := C) ⋙ MarkedSSet.forgetOver (nerve C) =
       (Functor.whiskeringRight C MarkedSSet.{u} SSet.{u}).obj MarkedSSet.forget ⋙
         relativeNerveFunctor :=
   rfl
 
-namespace RelativeNerve
-
-noncomputable section
+section Reindex
 
 variable (g : C ⥤ D)
 
@@ -68,15 +69,24 @@ theorem markedRelativeNerveReindex_hom (F : D ⥤ MarkedSSet.{u}) :
 theorem markedRelativeNerveReindex_naturality {F G : D ⥤ MarkedSSet.{u}} (η : F ⟶ G) :
     markedRelativeNerveMap (Functor.whiskerLeft g η) ≫ markedRelativeNerveReindex g G =
       markedRelativeNerveReindex g F ≫ markedRelativeNerveMap η :=
-  MarkedSSet.hom_ext (relativeNerveReindex_naturality g (Functor.whiskerRight η MarkedSSet.forget))
+  MarkedSSet.hom_ext
+    (RelativeNerve.relativeNerveReindex_naturality g (Functor.whiskerRight η MarkedSSet.forget))
 
 /-- The marked relative nerve of a reindexed diagram is the pullback of marked
 simplicial sets along `N(g)♯`. -/
 theorem isPullback_markedRelativeNerveReindex (F : D ⥤ MarkedSSet.{u}) :
     IsPullback (markedRelativeNerveReindex g F) (markedRelativeNerveProjection (g ⋙ F))
       (markedRelativeNerveProjection F) (MarkedSSet.sharp.map (nerveMap g)) :=
-  isPullback_of_marked_iff (isPullback_relativeNerveReindex g (F ⋙ MarkedSSet.forget))
+  RelativeNerve.isPullback_of_marked_iff (isPullback_relativeNerveReindex g (F ⋙ MarkedSSet.forget))
     fun _ ↦ (and_iff_left (MarkedSSet.mem_sharp_marked _ _)).symm
+
+end Reindex
+
+namespace RelativeNerve
+
+noncomputable section
+
+variable (g : C ⥤ D)
 
 /-- The marked form of HTT Remark 3.2.5.7: reindexing marked diagrams along `g`
 corresponds to pullback along `N(g)♯`, naturally in the diagram. -/
@@ -109,7 +119,6 @@ def markedRelativeNerveBaseChangeIso :
     exact markedRelativeNerveMap_projection (Functor.whiskerLeft g η)
 
 /-- The projection of the marked comparison to the original total space is reindexing. -/
-@[reassoc (attr := simp)]
 theorem markedRelativeNerveBaseChangeIso_hom_fst (F : D ⥤ MarkedSSet.{u}) :
     ((markedRelativeNerveBaseChangeIso g).hom.app F).left ≫
         pullback.fst (markedRelativeNerveProjection F) (MarkedSSet.sharp.map (nerveMap g)) =
@@ -118,7 +127,6 @@ theorem markedRelativeNerveBaseChangeIso_hom_fst (F : D ⥤ MarkedSSet.{u}) :
 
 /-- The projection of the marked comparison to the new base is the projection of the
 reindexed marked relative nerve. -/
-@[reassoc (attr := simp)]
 theorem markedRelativeNerveBaseChangeIso_hom_snd (F : D ⥤ MarkedSSet.{u}) :
     ((markedRelativeNerveBaseChangeIso g).hom.app F).left ≫
         pullback.snd (markedRelativeNerveProjection F) (MarkedSSet.sharp.map (nerveMap g)) =

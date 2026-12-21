@@ -18,10 +18,10 @@ example : HasPullbacks MarkedSSet.{u} := inferInstance
 
 example : List Lean.Name := [
   ``markedRelativeNerveFunctor_comp_forgetOver,
-  ``markedRelativeNerveReindex,
-  ``markedRelativeNerveReindex_hom,
-  ``markedRelativeNerveReindex_naturality,
-  ``isPullback_markedRelativeNerveReindex,
+  ``HigherToposTheory.markedRelativeNerveReindex,
+  ``HigherToposTheory.markedRelativeNerveReindex_hom,
+  ``HigherToposTheory.markedRelativeNerveReindex_naturality,
+  ``HigherToposTheory.isPullback_markedRelativeNerveReindex,
   ``markedRelativeNerveBaseChangeIso,
   ``markedRelativeNerveBaseChangeIso_hom_fst,
   ``markedRelativeNerveBaseChangeIso_hom_snd,

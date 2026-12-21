@@ -33,12 +33,17 @@ example (g : C ⥤ D) (F : D ⥤ MarkedSSet.{u})
   (MarkedSSet.mem_marked_iff_of_isPullback (isPullback_markedRelativeNerveReindex g F) e).trans
     (and_iff_left (MarkedSSet.mem_sharp_marked _ _))
 
--- The left adjoint of HTT Remark 3.2.5.13 is the marked left adjoint, and forgetting the
--- markings of the marked relative nerve gives the relative nerve of the underlying diagram.
-example (F : C ⥤ MarkedSSet.{u}) :
-    (MarkedSSet.forgetOver (nerve C)).obj (markedRelativeNerveFunctor.obj F) =
-      relativeNerveFunctor.obj (F ⋙ MarkedSSet.forget) :=
-  Functor.congr_obj markedRelativeNerveFunctor_comp_forgetOver F
+-- The adjunction of HTT Remark 3.2.5.13 lies over that of Remark 3.2.5.5: after forgetting
+-- markings, its unit and counit are the unit and counit on the underlying objects.
+example (X : MarkedSSetOver (nerve C)) :
+    ((MarkedSSet.forgetOver (nerve C)).map (markedAdjunction.unit.app X)).left =
+      (adjunction.unit.app ((MarkedSSet.forgetOver (nerve C)).obj X)).left :=
+  rfl
+
+example (F : C ⥤ MarkedSSet.{u}) (c : C) :
+    ((markedAdjunction.counit.app F).app c).hom =
+      (adjunction.counit.app (F ⋙ MarkedSSet.forget)).app c :=
+  rfl
 
 /-- For fully faithful `g`, restricting `F⁺•(D)` of `N(g) ∘ X` along `g` recovers
 `F⁺•(C)` of `X`. -/
