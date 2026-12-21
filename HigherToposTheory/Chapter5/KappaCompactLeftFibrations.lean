@@ -228,6 +228,20 @@ theorem isKappaCompactLeftFibration_iff_geometric {C : SSet.{u}} {κ : Cardinal.
     fun h ↦ ⟨h.1, hP, fun hK c hc ↦
       (compactTestCone_iff_geometric P hP c).2 (h.2 hK c hc)⟩⟩
 
+/-- κ-compactness of a left fibration, tested on the counits of the adjunction between
+postcomposition and pullback along the inclusion of a diagram in its cone. The counit at the
+restriction of `P` to a cone is the inclusion of its restriction to the diagram. -/
+theorem isKappaCompactLeftFibration_iff_counit {C : SSet.{u}} {κ : Cardinal.{v}} {P : Over C} :
+    IsKappaCompactLeftFibration.{u, v, w} κ P ↔
+      HasSmallKappaFilteredColimits.{u, v, w} C κ ∧ leftFibrations P.hom ∧
+        ∀ {K : SSet.{u}} [FunctorToTypes.Small.{w} K]
+          (_hK : HigherToposTheory.IsKappaFiltered K κ) (c : simplicialRightCone K ⟶ C),
+          IsColimitDiagram c → simplicialGeometricWeakEquivalences
+            ((Over.mapPullbackAdj (simplicialRightConeDiagram.app K)).counit.app
+              ((Over.pullback c).obj P)).left :=
+  ⟨fun h ↦ ⟨h.1, h.2.1, ((isKappaCompactLeftFibration_iff_geometric h.2.1).1 h).2⟩,
+    fun h ↦ (isKappaCompactLeftFibration_iff_geometric h.2.1).2 ⟨h.1, h.2.2⟩⟩
+
 /-- For any classifier `q` of a left fibration, κ-compactness of the left fibration is
 κ-continuity of `q`. -/
 theorem isKappaCompactLeftFibration_iff_of_classification [UnivLE.{w, u}] {C : SSet.{u}}
@@ -289,6 +303,20 @@ theorem isKappaCompactObject_iff_isKappaCompactLeftFibration {C : SSet.{u}} {κ 
     let : C.Quasicategory := h.1.quasicategory
     exact ⟨h.1, fun hK c hc ↦ (isColimitDiagram_compactTestCone_iff x c).2
       (((isKappaCompactLeftFibration_iff_geometric (key h.1)).1 h).2 hK c hc)⟩
+
+/-- κ-compactness of an object, tested on the restrictions of its undercategory to small
+κ-filtered colimit cones. -/
+theorem isKappaCompactObject_iff_geometric {C : SSet.{u}} {κ : Cardinal.{v}} (x : C _⦋0⦌) :
+    IsKappaCompactObject.{u, v, w} κ x ↔ HasSmallKappaFilteredColimits.{u, v, w} C κ ∧
+      ∀ {K : SSet.{u}} [FunctorToTypes.Small.{w} K]
+        (_hK : HigherToposTheory.IsKappaFiltered K κ) (c : simplicialRightCone K ⟶ C),
+        IsColimitDiagram c → simplicialGeometricWeakEquivalences (pullback.fst
+          (pullback.snd (simplicialUndercategoryProjection
+            (SSet.const x : (Δ[0] : SSet.{u}) ⟶ C)) c) (simplicialRightConeDiagram.app K)) :=
+  and_congr_right fun hC ↦ by
+    let : C.Quasicategory := hC.quasicategory
+    exact ⟨fun h K _ hK c hc ↦ (isColimitDiagram_compactTestCone_iff x c).1 (h hK c hc),
+      fun h K _ hK c hc ↦ (isColimitDiagram_compactTestCone_iff x c).2 (h hK c hc)⟩
 
 /-- **HTT Lemma 5.3.4.8 (2).** The base change of a κ-compact left fibration along a
 κ-continuous functor is a κ-compact left fibration. -/
