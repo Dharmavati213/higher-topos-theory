@@ -19,6 +19,7 @@ example : List Lean.Name :=
   , ``HigherToposTheory.IsPosetSmall.exists_forall_isPosetCompact
   , ``HigherToposTheory.isPosetSmall_iff_isPresentable
   , ``HigherToposTheory.IsOrdinaryPresentable.isPosetSmall
+  , ``HigherToposTheory.forall_isPosetSmall_iff_of_colimitGenerators
   ]
 
 /-- A preorder with a greatest element meets the order condition at every cardinal. -/

@@ -7,7 +7,8 @@ import Mathlib.Data.Set.Finite.Lattice
 /-! Witnesses for HTT Definition A.1.1.1. The natural numbers are `ℵ₀`-filtered but not
 `ℵ₁`-filtered as a poset. As a set they are small but not `ℵ₀`-compact: they become compact at
 `ℵ₁`, and so at every larger regular cardinal. A finite set passes the source's compactness test
-along every diagram of sets indexed by the natural numbers. -/
+along every diagram of sets indexed by the natural numbers. Finite types generate all types under
+small colimits, so the remark in HTT Definition A.1.1.2 (3) shows that every type is small. -/
 
 open CategoryTheory CategoryTheory.Limits Opposite Cardinal HigherToposTheory
 
@@ -55,3 +56,17 @@ example (D : ℕ ⥤ Type) (c : Cocone D) (hc : IsColimit c) :
       hasCardinalLT_aleph0_iff]
     infer_instance
   exact (isPosetCompact_iff_forall_isColimit Bool ℵ₀).1 hBool ℕ nat_isPosetFiltered.1 D c hc
+
+/-- Every type is the colimit of its finite subsets, and finite types are `ℵ₀`-compact. The
+remark in condition (3) of HTT Definition A.1.1.2 then makes every type small. -/
+example : ∀ X : Type, IsPosetSmall.{0} X := by
+  refine (forall_isPosetSmall_iff_of_colimitGenerators (fun Y : Type ↦ Finite Y) fun X ↦
+    ⟨HasCardinalLT.Set X Cardinal.aleph0.{0}, inferInstance,
+      ⟨{ diag := HasCardinalLT.Set.functor X Cardinal.aleph0.{0}
+         ι := (HasCardinalLT.Set.cocone X Cardinal.aleph0.{0}).ι
+         isColimit := HasCardinalLT.Set.isColimitCocone X Cardinal.aleph0.{0} le_rfl
+         prop_diag_obj A := (hasCardinalLT_aleph0_iff _).1 A.2 }⟩⟩).2 fun Y hY ↦ ?_
+  refine ⟨Cardinal.aleph0.{0}, inferInstance, ?_⟩
+  rw [isPosetCompact_iff_isCardinalPresentable, Types.isCardinalPresentable_iff,
+    hasCardinalLT_aleph0_iff]
+  exact hY
