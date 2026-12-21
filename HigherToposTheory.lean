@@ -1009,6 +1009,7 @@ public import HigherToposTheory.Chapter5.Localizations
 public import HigherToposTheory.Chapter5.TruncatedMorphisms
 public import HigherToposTheory.Chapter5.StronglySaturatedLocalEquivalences
 public import HigherToposTheory.Chapter5.StronglySaturatedUndercategories
+public import HigherToposTheory.Chapter5.StronglySaturatedEquivalences
 public import HigherToposTheory.Chapter5.LocalizationUnitCriterion
 public import HigherToposTheory.Chapter5.CorepresentableDiagramComparison
 public import HigherToposTheory.Chapter5.CorepresentableColimits
