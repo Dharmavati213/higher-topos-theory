@@ -793,6 +793,9 @@ public import HigherToposTheory.Chapter5.LastHornCubeExtension
 public import HigherToposTheory.Chapter5.RightExactColimits
 public import HigherToposTheory.Chapter5.ProductColimits
 public import HigherToposTheory.Chapter5.SiftedColimitPreservation
+public import HigherToposTheory.Chapter5.SpaceTensors
+public import HigherToposTheory.Chapter5.SpaceTensorNaturality
+public import HigherToposTheory.Chapter5.SpaceTensorRepresentingIso
 public import HigherToposTheory.Chapter5.AssociatedRelativeOvercategory
 public import HigherToposTheory.Chapter5.CocartesianParametrizedOvercategories
 public import HigherToposTheory.Chapter5.CocartesianSectionPullback
