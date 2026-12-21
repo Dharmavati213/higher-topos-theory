@@ -9,7 +9,7 @@ import all HigherToposTheory.Chapter4.PushoutPasting
 import HigherToposTheory.Chapter4.OppositeLimitDiagrams
 import HigherToposTheory.Chapter5.AdjointColimitPreservation
 import HigherToposTheory.Chapter5.SmallLimitsOpposite
-import HigherToposTheory.Chapter6.SquareShapeComparison
+import HigherToposTheory.Chapter6.SquareShapeCharts
 import all HigherToposTheory.Chapter6.ArrowPullbacks
 import all LeanFormalizations.Quasicategories.CoherentSquareShapes
 import LeanFormalizations.Quasicategories.CartesianInverseEdges
@@ -218,7 +218,7 @@ private theorem invertedArrows_stable_of_preserves_cospan {X Y : SSet.{u}} [Y.Qu
 
 
 /-- `horn22LeftConeIsoSquare` is `cospanConeProductIso` followed by the swap of the two coordinates.
-This is `horn22LeftConeIsoSquare_hom_eq` of `Chapter6/SquareShapeComparison`; the name is kept for
+This is `horn22LeftConeIsoSquare_hom_eq` of `Chapter6/SquareShapeCharts`; the name is kept for
 the modules that use it through `import all`. -/
 private theorem pullbackChart :
     horn22LeftConeIsoSquare.{u}.hom =

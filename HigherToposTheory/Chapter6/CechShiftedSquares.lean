@@ -3,7 +3,7 @@ module
 public import HigherToposTheory.Chapter6.CechDecalage
 public import HigherToposTheory.Chapter6.SquareShapeComparison
 import all HigherToposTheory.Chapter6.GroupoidObjects
-import all HigherToposTheory.Chapter6.SquareShapeComparison
+import all HigherToposTheory.Chapter6.SquareShapeCharts
 import all HigherToposTheory.Chapter4.PushoutPasting
 
 /-!
@@ -42,7 +42,7 @@ Private Book declarations reached through `import all`: `PointCat`, `leftConeNer
 `faceInclOfSubset` and their lemmas (`Chapter6/GroupoidObjects`); `nerve_poset_join_hom_ext`,
 `stdZeroIsoNerveDiscretePUnit` and `joinCospanNerveIsoSquare` (`Chapter4/PushoutPasting`); and
 the formulas `simplicialJoinInl_horn22LeftConeIsoSquare` and
-`simplicialJoinInr_horn22LeftConeIsoSquare` (`Chapter6/SquareShapeComparison`). The product
+`simplicialJoinInr_horn22LeftConeIsoSquare` (`Chapter6/SquareShapeCharts`). The product
 comparison `nerveProdComparison` is computed through its public formula `nerveProdComparison_app`.
 -/
 
