@@ -1663,7 +1663,7 @@ A.3.3.6,Proposition,A.3.3,889,871,planned,,
 A.3.3.7,Proposition,A.3.3,889,871,planned,,
 A.3.3.8,Proposition,A.3.3,890,872,planned,,
 A.3.3.9,Proposition,A.3.3,891,873,planned,,
-A.3.3.10,Lemma,A.3.3,892,874,planned,,
+A.3.3.10,Lemma,A.3.3,892,874,proved,HigherToposTheory.EnrichedModel.WalkingRightModule.enrichedProjectiveCofibration_walkingAttachmentUnit,The unit on the original enriched representable is projectively cofibrant for the given walking-arrow pushout in the A.3.2.4 all-cofibrant ambient model. The canonical morphism is universal for precomposition and compares with the unit of any chosen enriched extension adjunction.
 A.3.3.11,Remark,A.3.3,894,876,planned,,
 A.3.3.12,Proposition,A.3.3,894,876,planned,,
 A.3.3.13,Remark,A.3.3,895,877,planned,,
