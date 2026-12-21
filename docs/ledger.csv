@@ -994,7 +994,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 5.5.9.4,Notation,5.5.9,535,517,planned,,
 5.5.9.5,Remark,5.5.9,536,518,proved,HigherToposTheory.FiniteProductEnvelope.adjunction; HigherToposTheory.FiniteProductEnvelope.fullyFaithfulExtend,Actual finite families and degreewise products of simplicial diagrams with the singleton unit and counit.
 5.5.9.6,Lemma,5.5.9,536,518,proved,HigherToposTheory.EnrichedProductReflection.Diagram.productReflection | HigherToposTheory.EnrichedProductReflection.Diagram.LPlusProductIso | HigherToposTheory.EnrichedProductReflection.Diagram.mappingReflectionIso,Uses the enriched finite-family extension and enriched coend. The product projections include the empty family and the mapping comparison is precomposition by the original composite beta after alpha.
-5.5.9.7,Lemma,5.5.9,537,519,planned,,
+5.5.9.7,Lemma,5.5.9,537,519,proved,HigherToposTheory.EnrichedProductReflection.Ordinary.beta_weakEquivalence | HigherToposTheory.EnrichedProductReflection.Diagram.beta_weakEquivalence | HigherToposTheory.EnrichedProductReflection.Diagram.isWeaklyContractible_beta_pullback,Uses the original restricted and full coends and the actual terminal value. Common finite enlargement and Lemma 5.5.9.13 give weak contractibility of each strict pullback. The finite-set example verifies the failure of assertion (i) in the printed proof (Hub #3252).
 5.5.9.8,Lemma,5.5.9,537,519,planned,,
 5.5.9.9,Lemma,5.5.9,537,519,planned,,
 5.5.9.10,Remark,5.5.9,538,520,planned,,

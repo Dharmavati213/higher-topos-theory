@@ -645,6 +645,7 @@ public import HigherToposTheory.Chapter5.CartesianCorrespondenceRepresentability
 public import HigherToposTheory.Chapter5.EnrichedHomotopyAdjunction
 public import HigherToposTheory.Chapter5.EnrichedProductReflection
 public import HigherToposTheory.Chapter5.DetectQuasicategoryAdjunction
+public import HigherToposTheory.Chapter5.ProductExtensionBeta
 public import HigherToposTheory.Chapter5.FiberInitialSectionAdjunction
 public import HigherToposTheory.Chapter5.CartesianCocartesianAdjoints
 public import HigherToposTheory.Chapter5.EdgeFunctorAdjoints
@@ -695,6 +696,7 @@ public import HigherToposTheory.Chapter4.SimplexCategoryCardinality
 public import HigherToposTheory.Chapter4.NecklaceRightMapping
 public import HigherToposTheory.Chapter4.NecklaceReplacement
 public import HigherToposTheory.Chapter4.LastVertexMap
+public import HigherToposTheory.Chapter4.SimplexPullbackWeakEquivalence
 public import HigherToposTheory.Chapter4.CofinalFirstVertex
 public import HigherToposTheory.Chapter4.SingularGroupoidCompletion
 public import HigherToposTheory.Chapter4.DiagramDecompositionRetraction
