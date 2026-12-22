@@ -1297,3 +1297,4 @@ public import HigherToposTheory.Chapter5.JoyalHomotopyPullbacks
 public import HigherToposTheory.Chapter7.KSheafLocality
 public import HigherToposTheory.Chapter7.PosetConeCofinality
 public import HigherToposTheory.Chapter7.CompactOrOpenSubsets
+public import HigherToposTheory.Chapter7.CompactOpenNeighborhoods
