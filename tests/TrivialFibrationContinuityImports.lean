@@ -18,3 +18,11 @@ example {E D D' C : SSet.{u}} [E.Quasicategory] [D.Quasicategory] [D'.Quasicateg
     IsSmallKappaContinuous.{u, v, w} G κ ↔ IsSmallKappaContinuous.{u, v, w} G' κ := by
   rw [← isSmallKappaContinuous_comp_iff_of_trivialKanFibrations hr, h,
     isSmallKappaContinuous_comp_iff_of_trivialKanFibrations hr']
+
+-- A functor to one end of a pair of trivial Kan fibrations, compared at the two targets.
+example {E D D' C : SSet.{u}} [E.Quasicategory] [D.Quasicategory] [D'.Quasicategory]
+    {r : E ⟶ D} {r' : E ⟶ D'} (hr : trivialKanFibrations r) (hr' : trivialKanFibrations r')
+    (G : C ⟶ E) {κ : Cardinal.{v}} :
+    IsSmallKappaContinuous.{u, v, w} (G ≫ r) κ ↔ IsSmallKappaContinuous.{u, v, w} (G ≫ r') κ := by
+  rw [isSmallKappaContinuous_comp_trivialKanFibrations_iff hr,
+    isSmallKappaContinuous_comp_trivialKanFibrations_iff hr']
