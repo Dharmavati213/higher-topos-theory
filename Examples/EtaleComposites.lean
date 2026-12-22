@@ -2,6 +2,7 @@ module
 
 import Examples.EtaleGeometricMorphisms
 import HigherToposTheory.Chapter5.AdjointColimitPreservation
+import HigherToposTheory.Chapter5.AdjunctionEquivalences
 import HigherToposTheory.Chapter6.EtaleComposites
 import HigherToposTheory.Chapter6.SliceGeometricMorphism
 import HigherToposTheory.Chapter7.OpenSubsetSlices
@@ -82,9 +83,13 @@ theorem isEtale_of_section {X Y : SSet.{u + 1}} (s : GeometricMorphism.{u, u + 1
     {g : GeometricMorphism.{u, u + 1} Y X} (hg : g.IsEtale)
     (h : AreHomotopic (𝟙 X) (g.inverseImage ≫ s.inverseImage)) : s.IsEtale := by
   have := s.sourceTopos.quasicategory_ambient
+  obtain ⟨t, ht⟩ := s.sourceTopos.connectivityAmbient.exists_isFinal
+  have hid : IsEtaleInverseImage (𝟙 X) :=
+    (IsSlicewiseEquivalence.of_categoricalEquivalences
+      (categoricalEquivalences.id_mem X)).isEtaleInverseImage
+        (isQuasicategoryLeftAdjoint_of_areHomotopic_id (.refl _) (.refl _)) ht
   exact .of_comp s.sourceTopos s.targetTopos s.sourceTopos hg (.of_geometricMorphism s)
-    (IsEtaleInverseImage.of_areHomotopic
-      (isEtaleInverseImage_of_categoricalEquivalences (categoricalEquivalences.id_mem X)) h)
+    (hid.of_areHomotopic h)
 
 end
 
