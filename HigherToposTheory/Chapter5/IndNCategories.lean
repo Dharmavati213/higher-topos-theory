@@ -28,10 +28,10 @@ import LeanFormalizations.Quasicategories.FilteredUniverse
 
 Let `C` be a small `∞`-category and `κ` a regular cardinal.
 
-* `isTruncatedObject_printedPresheaves_iff`: a presheaf on `C` is a `k`-truncated object of `P(C)`
-  if and only if it takes values in `k`-truncated spaces.
-* `isTruncatedObject_colimitConeApex_printedPresheaves`: these presheaves are stable under small
-  filtered colimits.
+* `isKappaFiltered_printedYonedaDensityIndex_iff`: a presheaf is an object of `Ind_κ(C)` if and
+  only if the index of its density colimit is `κ`-filtered.
+* `isTruncatedObject_colimitConeApex_printedPresheaves`: the presheaves with values in
+  `k`-truncated spaces are stable under small filtered colimits.
 * `IsIndObject.isTruncatedObject_value_of_nCategory`: if `C` is equivalent to an `n`-category, then
   the objects of `Ind_κ(C)` take `(n - 1)`-truncated values.
 * `exists_isNCategory_isCategoricalEquivalence_indObjects`: in this case `Ind_κ(C)` is equivalent
@@ -40,7 +40,7 @@ Let `C` be a small `∞`-category and `κ` a regular cardinal.
 ## The argument
 
 The value `F(x)` is `k`-truncated if and only if the mapping space from the representable presheaf
-`j(x)` to `F` is (`isTruncatedObject_value_iff`), by the Yoneda lemma. So the values of `j(y)` are
+`j(x)` to `F` is, by the Yoneda lemma. So the values of `j(y)` are
 as truncated as the mapping spaces of `C`. An object `F` of `Ind_κ(C)` is the colimit of the
 representable presheaves over it, and the index of this colimit is `κ`-filtered
 (`isKappaFiltered_printedYonedaDensityIndex_iff`).
@@ -61,7 +61,7 @@ noncomputable section
 /-! ### Truncation of the values of a presheaf -/
 
 /-- Equivalent left fibrations have `k`-truncated fibres over the same vertices of the base. -/
-theorem LeftFibrationCovariantZigzag.isHomotopyTruncated_fiber_iff {S : SSet.{u}} {P Q : Over S}
+private theorem isHomotopyTruncated_fiber_iff_of_zigzag {S : SSet.{u}} {P Q : Over S}
     (h : LeftFibrationCovariantZigzag P Q) (v : (Δ[0] : SSet.{u}) ⟶ S) (k : ℤ) :
     IsHomotopyTruncated k (pullback P.hom v) ↔ IsHomotopyTruncated k (pullback Q.hom v) := by
   induction h with
@@ -75,7 +75,7 @@ theorem LeftFibrationCovariantZigzag.isHomotopyTruncated_fiber_iff {S : SSet.{u}
 
 /-- The fibre of the undercategory of `x` over `y` is `k`-truncated if and only if the mapping
 space from `x` to `y` is. -/
-theorem isHomotopyTruncated_undercategoryFiber_iff {C : SSet.{u}} [C.Quasicategory]
+private theorem isHomotopyTruncated_undercategoryFiber_iff {C : SSet.{u}} [C.Quasicategory]
     (x y : C _⦋0⦌) (k : ℤ) :
     IsHomotopyTruncated k (pullback (simplicialUndercategoryProjection
       (SSet.const x : (Δ[0] : SSet.{u}) ⟶ C)) (SSet.const y : (Δ[0] : SSet.{u}) ⟶ C)) ↔
@@ -123,14 +123,14 @@ private theorem isTruncatedObject_of_onePointSpace {X : spaces.{u} _⦋0⦌} {k 
   refine congrArg (· ≫ uncurry b) ?_
   apply CartesianMonoidalCategory.hom_ext <;> simp [SSet.comp_const]
 
-theorem isTruncatedObject_value_iff {C : SSet.{u}} (F : (printedPresheaves C) _⦋0⦌) (x : C _⦋0⦌)
-    (k : ℤ) :
+private theorem isTruncatedObject_value_iff {C : SSet.{u}} (F : (printedPresheaves C) _⦋0⦌)
+    (x : C _⦋0⦌) (k : ℤ) :
     IsTruncatedObject k ((evalAtVertex (printedYonedaEvaluationVertex x) spaces.{u}).app
       (op ⦋0⦌) F) ↔
       IsHomotopyTruncated k (rightMappingSpace (printedYonedaVertex x) F) := by
   let : (printedPresheaves C).Quasicategory := functorSimplicialSet_quasicategory _ spaces
   let q := evalAtVertex (printedYonedaEvaluationVertex x) spaces.{u}
-  have h₁ := (printedYonedaEvaluation_corepresentable x).isHomotopyTruncated_fiber_iff
+  have h₁ := isHomotopyTruncated_fiber_iff_of_zigzag (printedYonedaEvaluation_corepresentable x)
     (SSet.const F) k
   have h₂ : IsHomotopyTruncated k (pullback (pullback.snd pointedSpacesProjection q)
       (SSet.const F : (Δ[0] : SSet.{u + 1}) ⟶ _)) ↔
@@ -307,7 +307,7 @@ variable {C : SSet.{u}} [C.Quasicategory] {κ : Cardinal.{v}} {k : ℤ}
 omit [C.Quasicategory] in
 /-- An object of the presheaf quasicategory is `k`-truncated if and only if all its values are
 `k`-truncated spaces, that is, if it belongs to `P_{≤ k}(C) = Fun(Cᵒᵖ, τ_{≤ k} 𝒮)`. -/
-theorem isTruncatedObject_printedPresheaves_iff {F : (printedPresheaves C) _⦋0⦌} :
+private theorem isTruncatedObject_presheaf_iff_value {F : (printedPresheaves C) _⦋0⦌} :
     IsTruncatedObject k F ↔ ∀ x : C _⦋0⦌, IsTruncatedObject k
       ((evalAtVertex (printedYonedaEvaluationVertex x) spaces.{u}).app (op ⦋0⦌) F) := by
   refine ⟨fun h x ↦ (isTruncatedObject_value_iff F x k).2 (h _), fun h ↦ ?_⟩
@@ -351,7 +351,7 @@ theorem IsIndObject.isTruncatedObject
   have h := isTruncatedObject_colimitConeApex_printedPresheaves hI
     (isColimitDiagram_printedYonedaDensityCone C F) (k := k) fun z ↦ by
       rw [printedYonedaDensityCone_diagram]
-      exact isTruncatedObject_printedPresheaves_iff.2 fun x ↦
+      exact isTruncatedObject_presheaf_iff_value.2 fun x ↦
         isTruncatedObject_value_printedYonedaVertex hC x _
   have hF' : colimitConeApex (printedYonedaDensityCone C F) = F :=
     (congrArg SSet.yonedaEquiv (printedYonedaDensityCone_apex C F)).trans
@@ -365,7 +365,7 @@ theorem IsIndObject.isTruncatedObject_value
     {F : (printedPresheaves C) _⦋0⦌} (hF : IsIndObject C κ F) (x : C _⦋0⦌) :
     IsTruncatedObject k
       ((evalAtVertex (printedYonedaEvaluationVertex x) spaces.{u}).app (op ⦋0⦌) F) :=
-  isTruncatedObject_printedPresheaves_iff.1 (hF.isTruncatedObject hC) x
+  isTruncatedObject_presheaf_iff_value.1 (hF.isTruncatedObject hC) x
 
 /-- If the mapping spaces of `C` are `k`-truncated, then so are those of `Ind_κ(C)`. -/
 theorem isHomotopyTruncated_rightMappingSpace_indObjects
