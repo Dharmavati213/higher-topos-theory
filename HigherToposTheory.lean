@@ -1320,6 +1320,7 @@ public import HigherToposTheory.Chapter6.EffectiveEpimorphismBaseChange
 public import HigherToposTheory.Chapter6.GrothendieckTopologies
 public import HigherToposTheory.Chapter6.CoveringSievePlusConstruction
 public import HigherToposTheory.Chapter6.GeometricMorphismComposition
+public import HigherToposTheory.Chapter6.GeometricMorphismFunctorCategories
 public import HigherToposTheory.Chapter6.GeometricMorphismUniqueness
 public import HigherToposTheory.Chapter6.SubterminalPresheaves
 public import HigherToposTheory.Chapter6.SubterminalSpaceDiagrams

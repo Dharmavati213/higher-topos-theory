@@ -1490,3 +1490,10 @@ example : List Lean.Name :=
     ``productWedge_le_productFinalBoundary,
     ``categoricalEquivalences_productWedge_le_productFinalBoundary,
     ``trivialKanFibrations_pre_productWedge_le_productFinalBoundary]
+
+-- The ∞-category of geometric morphisms (HTT Definition 6.3.1.10)
+example : List Lean.Name :=
+  [``IsGeometricMorphismFunctor, ``geometricMorphismFunctors,
+    ``mem_geometricMorphismFunctors_iff, ``quasicategory_geometricMorphismFunctors,
+    ``pushforward_mem_geometricMorphismFunctors,
+    ``exists_geometricMorphism_of_mem_geometricMorphismFunctors]

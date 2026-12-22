@@ -1130,7 +1130,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 6.3.1.7,Proposition,6.3.1,619,601,planned,,
 6.3.1.8,Corollary,6.3.1,619,601,planned,,
 6.3.1.9,Proposition,6.3.1,620,602,planned,,
-6.3.1.10,Definition,6.3.1,620,602,planned,,
+6.3.1.10,Definition,6.3.1,620,602,planned,HigherToposTheory.geometricMorphismFunctors | HigherToposTheory.IsGeometricMorphismFunctor | HigherToposTheory.pushforward_mem_geometricMorphismFunctors | HigherToposTheory.exists_geometricMorphism_of_mem_geometricMorphismFunctors,"Partial: Fun_*(X, Y) is the full subcategory of Fun(X, Y) on functors admitting a left exact left adjoint; between ∞-topoi its vertices are exactly the pushforwards of geometric morphisms. Fun^*(Y, X) is not yet given in the literal form: the Book's inverseImageFunctors uses left exact, small-colimit-preserving functors, and identifying these with left adjoints of geometric morphisms needs the adjoint functor theorem (Cor. 5.5.2.9)."
 6.3.1.11,Remark,6.3.1,620,602,planned,,
 6.3.1.12,Warning,6.3.1,620,602,planned,,
 6.3.1.13,Proposition,6.3.1,620,602,planned,,
