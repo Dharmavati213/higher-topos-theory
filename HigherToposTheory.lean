@@ -1337,6 +1337,7 @@ public import HigherToposTheory.Chapter6.ZeroToposClassification
 public import HigherToposTheory.Chapter6.PushoutSubsetDescent
 public import HigherToposTheory.Chapter6.RelativeHomotopyGroups
 public import HigherToposTheory.Chapter6.RealizationSmallFibers
+public import HigherToposTheory.Chapter6.EssentiallySmallRealizationFibers
 public import HigherToposTheory.Chapter7.HeytingDimension
 public import HigherToposTheory.Chapter7.StrictInitialTruncation
 public import HigherToposTheory.Chapter7.InitialSourceMonomorphisms

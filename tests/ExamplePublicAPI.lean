@@ -1472,3 +1472,13 @@ example : List Lean.Name :=
     ``isRightAnodyne_of_section_fixedHomotopy,
     ``exists_fiberwiseHomotopy_section_not_leftAnodyne,
     ``exists_fiberwiseHomotopy_section_not_rightAnodyne]
+
+-- EssentiallySmallRealizationFibers
+example : List Lean.Name :=
+  [``isRegular_univ,
+    ``hasCardinalLT_univ_iff_small,
+    ``isKappaSmall_univ_iff,
+    ``isEssentiallyCardinalSmallSpace_univ_iff,
+    ``hasEssentiallyCardinalSmallComponents_univ_iff,
+    ``hasEssentiallyCardinalSmallFibers_univ_iff,
+    ``hasEssentiallySmallFibers_geometricRealization]
