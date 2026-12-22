@@ -1083,3 +1083,19 @@ example : List Lean.Name :=
     ``HigherToposTheory.MarkedSimplicialPresheafDiagram.projectiveTrivialCofibrations,
     ``HigherToposTheory.coherentMarkedStraightening_map_projectiveTrivialCofibration,
     ``HigherToposTheory.identityStraighteningProjectiveLift_kan_exact]
+
+-- PresheafColimitAdjunction
+example : List Lean.Name :=
+  [``HigherToposTheory.printedYonedaNaturality,
+    ``HigherToposTheory.areHomotopic_printedYonedaEmbedding_of_isFullyFaithful,
+    ``HigherToposTheory.IsLocallySmallYonedaEmbedding,
+    ``HigherToposTheory.locallySmallYonedaEmbedding,
+    ``HigherToposTheory.isLocallySmallYonedaEmbedding_locallySmallYonedaEmbedding,
+    ``HigherToposTheory.exists_presheafRestriction_leftAdjoint,
+    ``HigherToposTheory.isQuasicategoryLeftAdjoint_presheafPushforward,
+    ``HigherToposTheory.isLimitDiagram_printedYonedaPresheaf,
+    ``HigherToposTheory.AdjunctionUnitTransformation.whiskeredLeftExtension,
+    ``HigherToposTheory.isQuasicategoryLeftAdjoint_presheafColimitFunctor,
+    ``HigherToposTheory.isLeftKan_presheafColimitAdjunction_unit,
+    ``HigherToposTheory.presheafColimitAdjunction,
+    ``HigherToposTheory.presheafColimitAdjunction_locallySmallYonedaEmbedding]

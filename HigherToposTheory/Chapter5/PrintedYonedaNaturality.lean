@@ -43,7 +43,8 @@ namespace HigherToposTheory
 
 noncomputable section
 
-local instance (priority := 2000) : EnrichedCategory SSet.{u} SSet.{u} :=
+private local instance (priority := 2000) instEnrichedSSetPrintedYonedaNaturality :
+    EnrichedCategory SSet.{u} SSet.{u} :=
   MonoidalClosed.enrichedCategorySelf SSet.{u}
 
 /-- The ordinary coherent-nerve edge in `spaces.{u}` associated to a morphism of Kan complexes. -/

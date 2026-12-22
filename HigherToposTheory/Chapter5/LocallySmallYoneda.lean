@@ -60,9 +60,11 @@ namespace HigherToposTheory
 
 noncomputable section
 
-local instance (priority := 2000) : EnrichedCategory SSet.{u} SSet.{u} :=
+private local instance (priority := 2000) instEnrichedSSetLocallySmallYonedaU :
+    EnrichedCategory SSet.{u} SSet.{u} :=
   MonoidalClosed.enrichedCategorySelf SSet.{u}
-local instance (priority := 2000) : EnrichedCategory SSet.{u + 1} SSet.{u + 1} :=
+private local instance (priority := 2000) instEnrichedSSetLocallySmallYonedaU1 :
+    EnrichedCategory SSet.{u + 1} SSet.{u + 1} :=
   MonoidalClosed.enrichedCategorySelf SSet.{u + 1}
 
 /-! ### Essential smallness image of `spacesValueUniverseLift` -/
