@@ -42,7 +42,8 @@ equivalence, hence `s` is an effective epimorphism (`isEffectiveEpimorphism_of_f
 source instead factors `s` as an effective epimorphism followed by a monomorphism, and uses HTT
 Corollary 6.2.3.12 for `F(m)`. The higher degrees follow by induction as in the source: the diagonal
 of `s` is again inverted by `F`, and `s` is `(n + 1)`-connective if it is an effective epimorphism
-with `n`-connective diagonal (HTT Proposition 6.5.1.18).
+with `n`-connective diagonal (HTT Proposition 6.5.1.18). Where the source says that this allows us
+to identify `δ` with the diagonal of `f^*u`, it means `f^*δ`.
 
 ## Universes
 
@@ -136,7 +137,10 @@ theorem IsInfinityTopos.exists_isCechNerveOf {X : SSet.{u + 1}}
 /-- **Extremal epimorphisms are effective.** Let `C` have universal colimits of simplicial objects,
 and let `f : a → b` be a morphism with a Čech nerve. If every monomorphism through which `f` factors
 is an equivalence, then `f` is an effective epimorphism. The converse is
-`IsEffectiveEpimorphism.isIso_of_isTruncatedMorphism`. -/
+`IsEffectiveEpimorphism.isIso_of_isTruncatedMorphism`. The proof follows the one of
+`isEffectiveEpimorphism_of_injective_pullback` by Dharmavati213 in
+https://github.com/higher-category-formalization/higher-topos-theory/pull/1064, which proves HTT
+Proposition 6.2.3.10. -/
 theorem isEffectiveEpimorphism_of_forall_isIso {C : SSet.{u}} [C.Quasicategory]
     (hU : HasUniversalColimitsOfShape (simplexCategoryNerve.{u}).op C)
     (hColim : ∀ p : (simplexCategoryNerve.{u}).op ⟶ C, ∃ c, IsInfinityColimit p c)
