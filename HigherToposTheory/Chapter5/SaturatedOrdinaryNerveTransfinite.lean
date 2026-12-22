@@ -126,18 +126,16 @@ end
 
 section OrdinaryComparison
 
-open CechShiftedSquares (Interval)
-
 universe u₁
 
 variable (D : Type u₁) [SmallCategory D]
 
-private abbrev intervalEdge : (ULift.up 0 : Interval.{u₁}) ⟶ ULift.up 1 :=
+private abbrev intervalEdge : (ULift.up 0 : ULift.{u₁} (Fin 2)) ⟶ ULift.up 1 :=
   homOfLE (by decide)
 
 /-- Recover an ordinary arrow by evaluating the interval diagram on its unique
 nonidentity morphism. -/
-private def ordinaryArrowFromDiagram : (Interval.{u₁} ⥤ D) ⥤ Arrow D where
+private def ordinaryArrowFromDiagram : (ULift.{u₁} (Fin 2) ⥤ D) ⥤ Arrow D where
   obj F := Arrow.mk (F.map intervalEdge)
   map α := Arrow.homMk (α.app (ULift.up 0)) (α.app (ULift.up 1)) (α.naturality _).symm
   map_id _ := by ext <;> rfl
@@ -145,7 +143,7 @@ private def ordinaryArrowFromDiagram : (Interval.{u₁} ⥤ D) ⥤ Arrow D where
 
 /-- Ordinary arrows and squares present the functor category on the interval,
 with `ordinaryArrowDiagram` as the forward functor. -/
-@[no_expose] noncomputable def ordinaryArrowDiagramEquivalence : Arrow D ≌ (Interval.{u₁} ⥤ D) :=
+@[no_expose] noncomputable def ordinaryArrowDiagramEquivalence : Arrow D ≌ (ULift.{u₁} (Fin 2) ⥤ D) :=
   CategoryTheory.Equivalence.mk (ordinaryArrowDiagram D) (ordinaryArrowFromDiagram D)
     (NatIso.ofComponents (fun f ↦ Arrow.isoMk (Iso.refl _) (Iso.refl _) (by
       change 𝟙 _ ≫ f.hom = f.hom ≫ 𝟙 _
@@ -375,7 +373,7 @@ private theorem ordinaryNerveMorphismProperty_mem_of_large_underColimit
   let c := (underToArrow X).mapCocone t
   let a := coconeOfLegs c
   let L := (coconeLegs c).FullSubcategory
-  let G : L ⥤ (CechShiftedSquares.Interval.{u} ⥤ D) :=
+  let G : L ⥤ (ULift.{u} (Fin 2) ⥤ D) :=
     ((coconeLegs c).ι ⋙ Over.forget c.pt) ⋙ ordinaryArrowDiagram D
   let b : Cocone G := (ordinaryArrowDiagram D).mapCocone a
   let q : simplicialRightCone (nerve L) ⟶ (ihom (Δ[1] : SSet.{u})).obj (nerve D) :=

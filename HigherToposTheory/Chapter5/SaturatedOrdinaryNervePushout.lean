@@ -22,7 +22,7 @@ open scoped Simplicial CategoryTheory.Prod
 
 namespace HigherToposTheory
 
-open CechShiftedSquares (Interval edgeFunctor yonedaEquiv_symm_mk₁
+open CechShiftedSquares (edgeFunctor yonedaEquiv_symm_mk₁
   squarePosetToProd tensorHom_isoNerve_comp_nerveProdComparison)
 open LeanFormalizations.Quasicategories
 
@@ -41,8 +41,8 @@ def ordinaryArrowNerveEdge {f g : Arrow C} (s : f ⟶ g) :
 then the parameter of the natural transformation. -/
 @[expose] def ordinaryArrowSquareFunctor {f g : Arrow C} (s : f ⟶ g) : SquarePoset.{u} ⥤ C :=
   squarePosetToProd ⋙
-    (𝟭 Interval.{u}).prod (edgeFunctor s ⋙ ordinaryArrowDiagram C) ⋙
-    ordinaryDiagramEvaluation Interval C
+    (𝟭 (ULift.{u} (Fin 2))).prod (edgeFunctor s ⋙ ordinaryArrowDiagram C) ⋙
+    ordinaryDiagramEvaluation (ULift.{u} (Fin 2)) C
 
 /-- The uncurried simplicial square really is the nerve of ordinary evaluation. -/
 theorem uncurry_ordinaryArrowNerveEdge {f g : Arrow C} (s : f ⟶ g) :
@@ -52,7 +52,7 @@ theorem uncurry_ordinaryArrowNerveEdge {f g : Arrow C} (s : f ⟶ g) :
   let F := edgeFunctor s ⋙ ordinaryArrowDiagram C
   unfold ordinaryArrowNerveEdge ordinaryArrowNerveComparison ordinaryArrowNerveIso
   change uncurry (nerveEdge s ≫ nerveMap (ordinaryArrowDiagram C) ≫
-    ((nerveFunctorCategoryIso Interval C).hom ≫ (pre e).app (nerve C))) = _
+    ((nerveFunctorCategoryIso (ULift.{u} (Fin 2)) C).hom ≫ (pre e).app (nerve C))) = _
   simp only [nerveFunctorCategoryIso_hom]
   rw [← Category.assoc (nerveMap _) _ ((pre e).app (nerve C)),
     ← Category.assoc (nerveEdge s) _ ((pre e).app (nerve C)), uncurry_pre_app,
@@ -64,7 +64,7 @@ theorem uncurry_ordinaryArrowNerveEdge {f g : Arrow C} (s : f ⟶ g) :
   rw [hEdge]
   simp only [Category.assoc, whiskerLeft_comp]
   rw [← tensorHom_def_assoc, ← id_tensorHom]
-  rw [← nerveMap_id' (C := Interval.{u}),
+  rw [← nerveMap_id' (C := ULift.{u} (Fin 2)),
     ← Category.assoc (nerveMap _ ⊗ₘ nerveMap _), nerveProdComparison_natural,
     ← Category.assoc (e ⊗ₘ e), ← Category.assoc (e ⊗ₘ e), tensorHom_isoNerve_comp_nerveProdComparison]
   simp only [ordinaryArrowSquareFunctor, nerveMap_comp', Category.assoc]
