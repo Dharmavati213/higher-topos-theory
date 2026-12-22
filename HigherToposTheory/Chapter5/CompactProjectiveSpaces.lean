@@ -21,6 +21,8 @@ printed p. 514).
   one-point space is a compact projective generator.
 * `isCompactObject_and_isProjectiveObject_spaces_iff`: a space is compact and projective if and only
   if it is equivalent to a finite set.
+* `exists_productPreservingPresheaves_equivalence_spaces`: spaces are the product-preserving
+  presheaves on a small model of the ∞-category of finite sets.
 
 The first result shows that the one-point space generates. For a finite set `A` it says that the
 discrete space on `A` is the coproduct of `A` copies of the point. By HTT Proposition 5.5.8.25 a
@@ -181,8 +183,9 @@ private theorem exists_coproduct_discreteKan {A : Type (u + 1)} {B : Type u} (e 
       (congrArg (· ≫ q) (simplicialRightConePoint.naturality i.hom).symm))
 
 /-- The finite coproducts of the one-point space are the finite sets. -/
-private theorem finiteCoproductsOf_onePointSpace_iff {x : spaces.{u} _⦋0⦌} :
-    finiteCoproductsOf (C := spaces.{u}) (fun x ↦ HomotopyCategory.objEquiv x ∈ ({pt.{u}} : Set _))
+theorem finiteCoproductsOf_onePointSpace_iff {x : spaces.{u} _⦋0⦌} :
+    finiteCoproductsOf (C := spaces.{u})
+        (fun x ↦ HomotopyCategory.objEquiv x ∈ ({spaces.ofKan onePointSpace.{u}} : Set _))
         (HomotopyCategory.mk x) ↔
       ∃ (B : Type u) (_ : Finite B),
         Nonempty (HomotopyCategory.mk x ≅ HomotopyCategory.mk (spaces.ofKan (discreteKan B))) := by
@@ -252,6 +255,29 @@ theorem isCompactObject_and_isProjectiveObject_spaces_iff (x : spaces.{u} _⦋0�
     exact nonempty_iso_discreteKan_of_retract (r.trans (Retract.ofIso i))
   · intro h
     exact ⟨_, finiteCoproductsOf_onePointSpace_iff.2 h, ⟨Retract.refl _⟩⟩
+
+/-- **Spaces are the product-preserving presheaves on finite sets** (HTT Example 5.5.8.24 and
+Proposition 5.5.8.25). There are a small ∞-category `D` with finite coproducts and an equivalence
+`F : P_Σ(D) ⟶ spaces` which preserves small filtered colimits and geometric realizations. The
+restriction of `F` along the Yoneda embedding identifies `D` with the full subcategory of spaces on
+the finite sets. -/
+theorem exists_productPreservingPresheaves_equivalence_spaces :
+    ∃ (D : SSet.{u}) (_ : D.Quasicategory)
+      (F : (productPreservingPresheaves D : SSet.{u + 1}) ⟶ spaces.{u}),
+      AdmitsKappaSmallCoproducts D Cardinal.aleph0.{u} ∧
+      PreservesColimitsIndexedBy filteredOrRealizationShapes.{u} F ∧
+      categoricalEquivalences F ∧
+      SimplicialMap.IsFullyFaithful (productPreservingYoneda D ≫ F) ∧
+      ∀ x : spaces.{u} _⦋0⦌,
+        (∃ d, Nonempty (HomotopyCategory.mk ((productPreservingYoneda D ≫ F).app (op ⦋0⦌) d) ≅
+          HomotopyCategory.mk x)) ↔
+        ∃ (A : Type u) (_ : Finite A), Nonempty (HomotopyCategory.mk x ≅
+          HomotopyCategory.mk (spaces.ofKan (discreteKan A))) := by
+  obtain ⟨D, hD, F, hc, hi, hF, he⟩ :=
+    isSetOfCompactProjectiveGenerators_onePointSpace.exists_equivalence
+      admitsColimitsIndexedBy_smallShapes_spaces locallySmall_spaces
+  exact ⟨D, hD, F, hc, hF, he, hi.isFullyFaithful, fun x ↦
+    (hi.mem_iff (HomotopyCategory.mk x)).symm.trans finiteCoproductsOf_onePointSpace_iff⟩
 
 end
 
