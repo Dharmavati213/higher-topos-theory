@@ -17,9 +17,17 @@ Let `X` be the space with two points `aₙ, bₙ` of each level `n ≥ 0`, whose
 * `Aₙ = {aₙ} ∪ Pₙ₊₁` and `Bₙ = {bₙ} ∪ Pₙ₊₁`.
 
 In other words, the open subsets are the lower sets for the partial order in which every point is
-smaller than all points of smaller levels. The closed subspace of the points of levels `< n` is the
-smallest finite space with the weak homotopy type of the sphere of dimension `n - 1`. We call `X`
-the infinite pseudosphere.
+smaller than all points of smaller levels. We call `X` the infinite pseudosphere, because the closed
+subspace of the points of levels `< n` is a finite space with the weak homotopy type of the sphere
+of dimension `n - 1`. This remark is not used and not proved here.
+
+The example is known. It is Example A.13 of K. Aoki, *Tensor triangular geometry of filtered objects
+and sheaves* ([arXiv:2001.00319](https://arxiv.org/abs/2001.00319)), where the proof compares the
+compactness of final objects. Aoki refers to Example A.10 of D. Dugger, S. Hollander and D. C.
+Isaksen, *Hypercovers and simplicial presheaves*
+([arXiv:math/0205027](https://arxiv.org/abs/math/0205027)), which has a site of the same shape and a
+presheaf of simplicial abelian groups built from hemispheres and spheres. According to its authors,
+it is a slight modification of an example suggested by C. Simpson.
 
 The space `X` is noetherian, so it is coherent, and every point has a smallest neighbourhood. We
 show that `Shv(X)` is not hypercomplete, so it does not have enough points. The space of
@@ -32,11 +40,14 @@ coherent space with this property, but it is not noetherian.
 * `not_isLocallyOfHomotopyDimensionLE_sheavesOfSpace_pseudoSphere`: `Shv(X)` is not locally of
   homotopy dimension `≤ n` for any `n`. For a noetherian space of finite Krull dimension it is
   ([HTT Remark 7.2.4.18](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=766)), and then it is
-  hypercomplete. So one cannot omit the condition that the dimension is finite.
+  hypercomplete, since its Heyting dimension is its Krull dimension
+  ([HTT Proposition 7.2.4.7](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=761)). So one
+  cannot omit the condition that the dimension is finite.
 * `exists_sheaf_pseudoSphere_isFinal_nhds`: there is a sheaf of spaces on `X` whose values on the
   smallest neighbourhoods of all points are contractible, but whose space of global sections is not.
   So a sheaf of spaces on a space with smallest neighbourhoods is not always the right Kan extension
-  of its restriction to them: for this sheaf the right Kan extension has contractible values.
+  of its restriction to them: for this sheaf the values of the right Kan extension are limits of
+  contractible spaces, so they are contractible. This last step is not formalized.
 
 ## Proof
 
@@ -371,7 +382,8 @@ theorem not_hasEnoughPoints_sheavesOfSpace_pseudoSphere :
 /-- For the noetherian space `X` of `hypercompletion_sheavesOfSpace_pseudoSphere_ne_top`, the
 `∞`-topos `Shv(X)` is not locally of homotopy dimension `≤ n` for any `n`. So
 [HTT Remark 7.2.4.18](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=766) does not hold for
-noetherian spaces of infinite Krull dimension. -/
+noetherian spaces of infinite Krull dimension, which is their Heyting dimension by HTT Proposition
+7.2.4.7. -/
 theorem not_isLocallyOfHomotopyDimensionLE_sheavesOfSpace_pseudoSphere (n : WithBot ℕ) :
     ¬ IsLocallyOfHomotopyDimensionLE.{u} (sheavesOfSpace
       (ULift.{u + 1} (ULift.{u} PseudoSphere)) spaces.{u} : SSet.{u + 1}) n := fun h ↦
