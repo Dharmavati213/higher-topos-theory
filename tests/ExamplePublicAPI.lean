@@ -1236,9 +1236,9 @@ example : List Lean.Name :=
     ``HigherToposTheory.cartesianSectionsProperty,
     ``HigherToposTheory.cartesianSections,
     ``HigherToposTheory.cocartesianSectionsProperty,
-    ``HigherToposTheory.cocartesianSections,
+    ``HigherToposTheory.edgeCocartesianSections,
     ``HigherToposTheory.cartesianSectionsEvaluation,
-    ``HigherToposTheory.cocartesianSectionsEvaluation,
+    ``HigherToposTheory.edgeCocartesianSectionsEvaluation,
     ``HigherToposTheory.mem_cartesianSections_vertex,
     ``HigherToposTheory.mem_cocartesianSections_vertex,
     ``HigherToposTheory.range_le_cartesianSections_iff,
@@ -1486,3 +1486,18 @@ example : List Lean.Name :=
     ``HigherToposTheory.isPullback_intersection,
     ``HigherToposTheory.isJoyalHomotopyCartesian_intersection,
     ``HigherToposTheory.IsAccessibleFullSubcategory.iInter]
+
+-- LimitClosedSectionCategories (HTT Proposition 5.4.7.11, reduction to edges)
+example : List Lean.Name :=
+  [``HigherToposTheory.LimitClosedCatSubcategory,
+    ``HigherToposTheory.LimitClosedCatSubcategory.SectionsIn,
+    ``HigherToposTheory.LimitClosedCatSubcategory.SectionsIn.of_isPushout,
+    ``HigherToposTheory.LimitClosedCatSubcategory.SectionsIn.of_isColimit_cofan,
+    ``HigherToposTheory.LimitClosedCatSubcategory.SectionsIn.of_isColimit_nat,
+    ``HigherToposTheory.LimitClosedCatSubcategory.SectionsIn.of_horn,
+    ``HigherToposTheory.LimitClosedCatSubcategory.sectionsIn_vertex,
+    ``HigherToposTheory.LimitClosedCatSubcategory.sectionsIn_of_edges,
+    ``HigherToposTheory.categoricalFibrations_sectionSpaceRestrictTo,
+    ``HigherToposTheory.sectionVertexEvaluation,
+    ``HigherToposTheory.edgeCocartesianSections,
+    ``HigherToposTheory.LocallyCocartesianSectionsStatement]

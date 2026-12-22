@@ -51,7 +51,7 @@ morphisms are predicates `Obj` and `Mor`, closed under identities and compositio
 The fiber over a vertex `s` of `S` is the section space `vertexSections p s = Map_S(Δ⁰, X)` over
 the vertex `s : Δ⁰ ⟶ S`. It is canonically isomorphic to the strict fiber `X ×_S {s}`. The
 evaluation of a family of sections at a vertex `t` of its shape is the restriction
-`sectionEvaluation p g t`.
+`sectionVertexEvaluation p g t`.
 -/
 
 @[expose] public section
@@ -110,28 +110,28 @@ theorem yonedaEquiv_symm_comp_vertex (g : T ⟶ S) (t : T _⦋0⦌) :
   yonedaEquiv_symm_comp t g
 
 /-- Evaluation of a family of sections at a vertex `t` of its shape. -/
-def sectionEvaluation (p : X ⟶ S) (g : T ⟶ S) (t : T _⦋0⦌) :
+def sectionVertexEvaluation (p : X ⟶ S) (g : T ⟶ S) (t : T _⦋0⦌) :
     sectionSpace p g ⟶ vertexSections p (g.app _ t) :=
   sectionSpaceRestrictTo p (yonedaEquiv.symm t) (yonedaEquiv_symm_comp_vertex g t)
 
 /-- Evaluation after restriction along `k` is evaluation at the image vertex. -/
-theorem sectionSpaceRestriction_sectionEvaluation (p : X ⟶ S) {A : SSet.{v}} (g : T ⟶ S)
+theorem sectionSpaceRestriction_sectionVertexEvaluation (p : X ⟶ S) {A : SSet.{v}} (g : T ⟶ S)
     (k : A ⟶ T) (a : A _⦋0⦌) :
-    sectionSpaceRestriction k p g ≫ sectionEvaluation p (k ≫ g) a =
-      sectionEvaluation p g (k.app _ a) := by
-  rw [← sectionSpaceRestrictTo_rfl, sectionEvaluation, sectionEvaluation,
+    sectionSpaceRestriction k p g ≫ sectionVertexEvaluation p (k ≫ g) a =
+      sectionVertexEvaluation p g (k.app _ a) := by
+  rw [← sectionSpaceRestrictTo_rfl, sectionVertexEvaluation, sectionVertexEvaluation,
     sectionSpaceRestrictTo_comp]
   exact sectionSpaceRestrictTo_congr p (yonedaEquiv_symm_comp a k) _ _
 
-/-- `sectionSpaceRestriction_sectionEvaluation` with an explicit identification of the
+/-- `sectionSpaceRestriction_sectionVertexEvaluation` with an explicit identification of the
 restricted base diagram. -/
-theorem sectionSpaceRestrictTo_sectionEvaluation (p : X ⟶ S) {A : SSet.{v}} {g : T ⟶ S}
+theorem sectionSpaceRestrictTo_sectionVertexEvaluation (p : X ⟶ S) {A : SSet.{v}} {g : T ⟶ S}
     {g' : A ⟶ S} (k : A ⟶ T) (h : k ≫ g = g') (a : A _⦋0⦌) :
-    sectionSpaceRestrictTo p k h ≫ sectionEvaluation p g' a =
-      sectionEvaluation p g (k.app _ a) ≫ eqToHom (by subst h; rfl) := by
+    sectionSpaceRestrictTo p k h ≫ sectionVertexEvaluation p g' a =
+      sectionVertexEvaluation p g (k.app _ a) ≫ eqToHom (by subst h; rfl) := by
   subst h
   rw [eqToHom_refl, Category.comp_id, sectionSpaceRestrictTo_rfl]
-  exact sectionSpaceRestriction_sectionEvaluation p g k a
+  exact sectionSpaceRestriction_sectionVertexEvaluation p g k a
 
 end Evaluation
 
@@ -226,13 +226,13 @@ into it is a morphism of `C` if and only if all its vertex evaluations are. -/
 def SectionsIn {X S T : SSet.{v}} (p : X ⟶ S) (g : T ⟶ S) : Prop :=
   C.Obj (sectionSpace p g) ∧
     ∀ {Z : SSet.{v}}, C.Obj Z → ∀ f : Z ⟶ sectionSpace p g,
-      C.Mor f ↔ ∀ t : T _⦋0⦌, C.Mor (f ≫ sectionEvaluation p g t)
+      C.Mor f ↔ ∀ t : T _⦋0⦌, C.Mor (f ≫ sectionVertexEvaluation p g t)
 
 variable {C}
 
 /-- The vertex evaluations of a family in `C` are morphisms of `C`. -/
-theorem SectionsIn.mor_sectionEvaluation {X S T : SSet.{v}} {p : X ⟶ S} {g : T ⟶ S}
-    (h : C.SectionsIn p g) (t : T _⦋0⦌) : C.Mor (sectionEvaluation p g t) := by
+theorem SectionsIn.mor_sectionVertexEvaluation {X S T : SSet.{v}} {p : X ⟶ S} {g : T ⟶ S}
+    (h : C.SectionsIn p g) (t : T _⦋0⦌) : C.Mor (sectionVertexEvaluation p g t) := by
   have := ((h.2 h.1 (𝟙 _)).1 (C.mor_id h.1)) t
   rwa [Category.id_comp] at this
 
@@ -284,18 +284,18 @@ theorem SectionsIn.of_isPushout {X S A B T T' : SSet.{v}} {p : X ⟶ S}
   have hMa : C.Mor (sectionSpaceRestrictTo p a (rfl : a ≫ j ≫ g = a ≫ j ≫ g)) := by
     rw [hA.2 hT.1]
     intro x
-    rw [sectionSpaceRestrictTo_sectionEvaluation, C.mor_comp_eqToHom_iff hfib]
-    exact hT.mor_sectionEvaluation _
+    rw [sectionSpaceRestrictTo_sectionVertexEvaluation, C.mor_comp_eqToHom_iff hfib]
+    exact hT.mor_sectionVertexEvaluation _
   have hMi : C.Mor (sectionSpaceRestrictTo p i hi) := by
     rw [hA.2 hB.1]
     intro x
-    rw [sectionSpaceRestrictTo_sectionEvaluation, C.mor_comp_eqToHom_iff hfib]
-    exact hB.mor_sectionEvaluation _
+    rw [sectionSpaceRestrictTo_sectionVertexEvaluation, C.mor_comp_eqToHom_iff hfib]
+    exact hB.mor_sectionVertexEvaluation _
   obtain ⟨hP, -, -, hdet⟩ := C.pullback sq (categoricalFibrations_sectionSpaceRestrictTo hp i hi)
     hT.1 hB.1 hA.1 hMa hMi
   refine ⟨hP, fun hZ f ↦ ?_⟩
   rw [hdet hZ, hT.2 hZ, hB.2 hZ]
-  simp only [Category.assoc, sectionSpaceRestrictTo_sectionEvaluation]
+  simp only [Category.assoc, sectionSpaceRestrictTo_sectionVertexEvaluation]
   refine ⟨fun ⟨h₁, h₂⟩ x ↦ ?_, fun hx ↦ ⟨fun t ↦ hx _, fun y ↦ hx _⟩⟩
   obtain ⟨t, rfl⟩ | ⟨y, rfl⟩ := isPushout_vertex_cases h x
   exacts [h₁ t, h₂ y]
@@ -318,7 +318,7 @@ theorem SectionsIn.of_restriction_trivialKanFibration {X S A T : SSet.{v}} {p : 
     C.obj_of_categoricalEquivalence_source _ hA.1 hk.2
   refine ⟨hT, fun hZ f ↦ ?_⟩
   rw [C.mor_iff_comp_of_categoricalEquivalence _ hT hA.1 hk.2, hA.2 hZ]
-  simp only [Category.assoc, sectionSpaceRestriction_sectionEvaluation]
+  simp only [Category.assoc, sectionSpaceRestriction_sectionVertexEvaluation]
   refine ⟨fun h x ↦ ?_, fun h a ↦ h _⟩
   obtain ⟨a, rfl⟩ := hsurj x
   exact h a
@@ -345,14 +345,14 @@ theorem sectionsIn_vertex {X S : SSet.{v}} {p : X ⟶ S} (hfib : ∀ s, C.Obj (v
     (σ : (Δ[0] : SSet.{v}) ⟶ S) : C.SectionsIn p σ := by
   obtain ⟨s, rfl⟩ := yonedaEquiv.symm.surjective σ
   refine ⟨hfib s, fun hZ f ↦ ?_⟩
-  have key (t : (Δ[0] : SSet.{v}) _⦋0⦌) : C.Mor (f ≫ sectionEvaluation p (yonedaEquiv.symm s) t) ↔
+  have key (t : (Δ[0] : SSet.{v}) _⦋0⦌) : C.Mor (f ≫ sectionVertexEvaluation p (yonedaEquiv.symm s) t) ↔
       C.Mor f := by
     have ht : yonedaEquiv.symm t = 𝟙 (Δ[0] : SSet.{v}) := stdSimplex.isTerminalObj₀.hom_ext _ _
     have hst : yonedaEquiv.symm ((yonedaEquiv.symm s).app _ t) = yonedaEquiv.symm s := by
       rw [← yonedaEquiv_symm_comp, ht, Category.id_comp]
-    have he : sectionEvaluation p (yonedaEquiv.symm s) t =
+    have he : sectionVertexEvaluation p (yonedaEquiv.symm s) t =
         eqToHom (congrArg (sectionSpace p) hst.symm) := by
-      rw [sectionEvaluation, sectionSpaceRestrictTo_congr p ht _ (Category.id_comp _ |>.trans hst.symm),
+      rw [sectionVertexEvaluation, sectionSpaceRestrictTo_congr p ht _ (Category.id_comp _ |>.trans hst.symm),
         sectionSpaceRestrictTo_eq, ← sectionSpaceRestrictTo_rfl, sectionSpaceRestrictTo_id,
         Category.id_comp]
     rw [he, ← Category.comp_id f, Category.assoc, Category.id_comp]
@@ -386,9 +386,9 @@ theorem SectionsIn.of_isColimit_cofan {X S : SSet.{v}} {p : X ⟶ S}
   obtain ⟨hP, -, hdet⟩ := C.product (isLimitSectionSpaceFan hc p g) (fun i ↦ (hT i).1)
   refine ⟨hP, fun hZ f ↦ ?_⟩
   have key (i : I) : C.Mor (f ≫ sectionSpaceRestriction (c.inj i) p g) ↔
-      ∀ t, C.Mor (f ≫ sectionEvaluation p g ((c.inj i).app _ t)) := by
+      ∀ t, C.Mor (f ≫ sectionVertexEvaluation p g ((c.inj i).app _ t)) := by
     rw [(hT i).2 hZ]
-    simp only [Category.assoc, sectionSpaceRestriction_sectionEvaluation]
+    simp only [Category.assoc, sectionSpaceRestriction_sectionVertexEvaluation]
   refine (hdet hZ f).trans ((forall_congr' key).trans ?_)
   refine ⟨fun h x ↦ ?_, fun h i t ↦ h _⟩
   have hc₀ := isColimitOfPreserves ((evaluation SimplexCategoryᵒᵖ (Type v)).obj (op ⦋0⦌)) hc
@@ -406,16 +406,16 @@ theorem SectionsIn.of_isColimit_nat {X S : SSet.{v}} {p : X ⟶ S}
     change C.Mor (sectionSpaceRestrictTo p (D.map (homOfLE (Nat.le_succ n))) (c.w_assoc _ g))
     rw [(hD n).2 (hD (n + 1)).1]
     intro x
-    rw [sectionSpaceRestrictTo_sectionEvaluation, C.mor_comp_eqToHom_iff hfib]
-    exact (hD (n + 1)).mor_sectionEvaluation _
+    rw [sectionSpaceRestrictTo_sectionVertexEvaluation, C.mor_comp_eqToHom_iff hfib]
+    exact (hD (n + 1)).mor_sectionVertexEvaluation _
   obtain ⟨hP, -, hdet⟩ := C.tower (isLimitSectionSpaceCone hc p g) (fun n ↦ (hD n).1)
     (fun n ↦ categoricalFibrations_sectionSpaceRestrictTo hp (D.map (homOfLE (Nat.le_succ n)))
       (c.w_assoc _ g)) hres
   refine ⟨hP, fun hZ f ↦ ?_⟩
   have key (n : ℕ) : C.Mor (f ≫ sectionSpaceRestriction (c.ι.app n) p g) ↔
-      ∀ t, C.Mor (f ≫ sectionEvaluation p g ((c.ι.app n).app _ t)) := by
+      ∀ t, C.Mor (f ≫ sectionVertexEvaluation p g ((c.ι.app n).app _ t)) := by
     rw [(hD n).2 hZ]
-    simp only [Category.assoc, sectionSpaceRestriction_sectionEvaluation]
+    simp only [Category.assoc, sectionSpaceRestriction_sectionVertexEvaluation]
   refine (hdet hZ f).trans ((forall_congr' key).trans ?_)
   refine ⟨fun h x ↦ ?_, fun h n t ↦ h _⟩
   have hc₀ := isColimitOfPreserves ((evaluation SimplexCategoryᵒᵖ (Type v)).obj (op ⦋0⦌)) hc
@@ -559,14 +559,14 @@ def cocartesianOnEdges (p : X ⟶ S) (E : Set ((Δ[1] : SSet.{v}) ⟶ S)) :
     (sectionEdge p (SSet.HomotopyCategory.objEquiv x) e)
 
 /-- The full subcategory `Y ⊆ Map_S(S, X)` of sections satisfying (∗) for the edges in `E`. -/
-abbrev cocartesianSections (p : X ⟶ S) (E : Set ((Δ[1] : SSet.{v}) ⟶ S)) :
+abbrev edgeCocartesianSections (p : X ⟶ S) (E : Set ((Δ[1] : SSet.{v}) ⟶ S)) :
     (sectionSpace p (𝟙 S)).Subcomplex :=
   fullSubcategory _ (cocartesianOnEdges p E)
 
 /-- The evaluation `Y ⟶ X_s` at a vertex `s` of `S`. -/
-abbrev cocartesianSectionsEvaluation (p : X ⟶ S) (E : Set ((Δ[1] : SSet.{v}) ⟶ S))
-    (s : S _⦋0⦌) : (cocartesianSections p E : SSet.{v}) ⟶ vertexSections p s :=
-  (cocartesianSections p E).ι ≫ sectionEvaluation p (𝟙 S) s
+abbrev edgeCocartesianSectionsEvaluation (p : X ⟶ S) (E : Set ((Δ[1] : SSet.{v}) ⟶ S))
+    (s : S _⦋0⦌) : (edgeCocartesianSections p E : SSet.{v}) ⟶ vertexSections p s :=
+  (edgeCocartesianSections p E).ι ≫ sectionVertexEvaluation p (𝟙 S) s
 
 end Statement
 
@@ -585,9 +585,9 @@ def LocallyCocartesianSectionsStatement : Prop :=
         correspondenceFiber (pullback.snd p e) 1),
       (strictSectionIntervalCorrespondence (pullback.snd p e)).IsAssociatedLeft F → C.Mor F) →
     ∀ E : Set ((Δ[1] : SSet.{v}) ⟶ S),
-      C.Obj (cocartesianSections p E : SSet.{v}) ∧
-        ∀ {Z : SSet.{v}}, C.Obj Z → ∀ f : Z ⟶ (cocartesianSections p E : SSet.{v}),
-          C.Mor f ↔ ∀ s : S _⦋0⦌, C.Mor (f ≫ cocartesianSectionsEvaluation p E s)
+      C.Obj (edgeCocartesianSections p E : SSet.{v}) ∧
+        ∀ {Z : SSet.{v}}, C.Obj Z → ∀ f : Z ⟶ (edgeCocartesianSections p E : SSet.{v}),
+          C.Mor f ↔ ∀ s : S _⦋0⦌, C.Mor (f ≫ edgeCocartesianSectionsEvaluation p E s)
 
 end
 
