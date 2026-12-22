@@ -20,8 +20,9 @@ final: the slice `C_{/z}` is equivalent to `C`, and composition with `e` is left
 pullback along `e`. In particular, the right adjoint preserves all colimits of a given shape if such
 colimits are universal in `C`.
 
-This is the part of [HTT Proposition 6.3.5.1(2)](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=634)
-which holds in general.
+This is the part of
+[HTT Proposition 6.3.5.1(2)](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=634) which holds in
+general.
 -/
 
 public section

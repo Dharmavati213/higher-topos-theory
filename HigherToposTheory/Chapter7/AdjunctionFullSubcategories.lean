@@ -33,8 +33,9 @@ noncomputable section
 local notation "preHom" => eHomWhiskerRight SimplicialGeometricHomotopyCategory
 
 /-- A homotopy between maps to a full subcategory can be constructed in the ambient ∞-category. -/
-private theorem exists_fullSubcategoryHomotopy {K C : SSet.{u}} {W : ObjectProperty C.HomotopyCategory}
-    {f g : K ⟶ (fullSubcategory C W : SSet.{u})} (H : K ⊗ (Δ[1] : SSet.{u}) ⟶ C)
+private theorem exists_fullSubcategoryHomotopy {K C : SSet.{u}}
+    {W : ObjectProperty C.HomotopyCategory} {f g : K ⟶ (fullSubcategory C W : SSet.{u})}
+    (H : K ⊗ (Δ[1] : SSet.{u}) ⟶ C)
     (h₀ : SSet.ι₀ ≫ H = f ≫ (fullSubcategory C W).ι)
     (h₁ : SSet.ι₁ ≫ H = g ≫ (fullSubcategory C W).ι) :
     ∃ θ : SSet.Homotopy f g, θ.h ≫ (fullSubcategory C W).ι = H := by

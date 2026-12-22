@@ -29,7 +29,8 @@ these properties extends to an equivalence `𝒫(A) ⟶ C` (`exists_presheafEqui
 This is the sufficient direction of
 [HTT Corollary 5.1.6.11](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=351), stated for the
 presheaves in an arbitrary ambient universe, which is the form needed for ∞-topoi. The full
-criterion and the slices of HTT Corollary 5.1.6.12 are being formalized independently elsewhere in the Book.
+criterion and the slices of HTT Corollary 5.1.6.12 are being formalized independently elsewhere in
+the Book.
 -/
 
 public section

@@ -1389,3 +1389,16 @@ public import HigherToposTheory.Chapter7.SievePresheaves
 public import HigherToposTheory.Chapter7.StalkFunctors
 public import HigherToposTheory.Chapter7.StalkwiseEquivalences
 public import HigherToposTheory.Chapter5.IndObjects
+public import HigherToposTheory.Chapter5.PresheafRecognition
+public import HigherToposTheory.Chapter5.RightFibrationCompleteCompactness
+public import HigherToposTheory.Chapter5.RightFibrationPresheaves
+public import HigherToposTheory.Chapter5.PresheafSlices
+public import HigherToposTheory.Chapter5.RightFibrationColimits
+public import HigherToposTheory.Chapter5.PresheafRightAdjoints
+public import HigherToposTheory.Chapter6.RightFibrationLocalizations
+public import HigherToposTheory.Chapter6.SliceTopoi
+public import HigherToposTheory.Chapter6.SliceProjectionAdjoint
+public import HigherToposTheory.Chapter6.ToposAdjointFunctors
+public import HigherToposTheory.Chapter6.SliceGeometricMorphism
+public import HigherToposTheory.Chapter7.AdjunctionFullSubcategories
+public import HigherToposTheory.Chapter7.OpenSubsetSlices

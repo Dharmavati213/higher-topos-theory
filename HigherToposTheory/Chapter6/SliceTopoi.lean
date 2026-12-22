@@ -203,7 +203,8 @@ theorem isInfinityTopos_of_presheafEquivalence {S : SSet.{u}} [S.Quasicategory]
   have adj' := isQuasicategoryLeftAdjoint_comp _ _ _ _
     (isQuasicategoryLeftAdjoint_of_areHomotopic_id h₁ h₂) adj
   refine ⟨S, inferInstance, F ≫ L, R ≫ G, adj',
-    hR.comp ((SimplicialMap.isGeometricEquivalence_iff _).1 (SimplicialMap.IsCategoricalEquivalence.of_categoricalEquivalences _ hG)).1,
+    hR.comp ((SimplicialMap.isGeometricEquivalence_iff _).1
+      (SimplicialMap.IsCategoricalEquivalence.of_categoricalEquivalences _ hG)).1,
     IsKappaLeftExact.comp (isLeftExact_of_isCategoricalEquivalence
       (.of_categoricalEquivalences _ hF)) hL, κ, inferInstance, inferInstance, hκ,
     fun _ d ↦ admitsSmallColimits_presheaves S d, fun hK c hc ↦ ?_⟩

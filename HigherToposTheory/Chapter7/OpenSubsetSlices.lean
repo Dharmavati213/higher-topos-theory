@@ -34,8 +34,8 @@ import all HigherToposTheory.Chapter7.SheafLimits
 Let `U` be an open subset of a small topological space `Y`, and let `s_U` be the subterminal sheaf
 of `U`, which is contractible on the open subsets of `U` and empty on all other open subsets. We
 show that the slice `Shv(Y)_{/s_U}` is equivalent to `Shv(U)`. The equivalence is the projection to
-`Shv(Y)` followed by the restriction to `U`, and it identifies the right adjoint `F ↦ F × s_U` of the
-projection with the restriction `Shv(Y) ⟶ Shv(U)`. So the geometric morphism of the slice from
+`Shv(Y)` followed by the restriction to `U`, and it identifies the right adjoint `F ↦ F × s_U` of
+the projection with the restriction `Shv(Y) ⟶ Shv(U)`. So the geometric morphism of the slice from
 [HTT Proposition 6.3.5.1](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=634) is the direct
 image along the inclusion of `U`.
 
@@ -168,7 +168,8 @@ private def openImageIso (hj : IsOpenEmbedding j) : nerve (Opens V)ᵒᵖ ≅
     apply ConcreteCategory.hom_ext
     rintro ⟨x, hx⟩
     refine CategoryTheory.Functor.ext (fun i ↦ congrArg op
-      (imageOpens_preimageOpens_of_le hj (O := ⊤) ?_)) fun _ _ _ ↦ Subsingleton.elim (α := _ ⟶ _) _ _
+      (imageOpens_preimageOpens_of_le hj (O := ⊤) ?_))
+        fun _ _ _ ↦ Subsingleton.elim (α := _ ⟶ _) _ _
     exact (mem_fullSubcategory_obj (posetObjProp (· ≤ imageOpens hj ⊤)) x).1 hx
       (SimplexCategory.const ⦋0⦌ n.unop i)
 
@@ -281,9 +282,9 @@ private theorem exists_supportedInclusion (U : Opens Y) :
   intro x
   exact ((mem_fullSubcategory_obj_zero _ _).1 x.2).1
 
-/-- Let `y` be a sheaf on `Y` which is contractible on the open subsets of `V` and empty on all other
-open subsets. The slice over `y` is equivalent to the ∞-category of sheaves which are empty outside
-`V`. -/
+/-- Let `y` be a sheaf on `Y` which is contractible on the open subsets of `V` and empty on all
+other open subsets. The slice over `y` is equivalent to the ∞-category of sheaves which are empty
+outside `V`. -/
 private theorem exists_trivialKanFibrations_slice_supported [Small.{u} Y] (hj : IsOpenEmbedding j)
     (y : (sheavesOfSpace Y spaces.{u} : SSet.{u + 1}) _⦋0⦌)
     (hy : ∀ W ≤ imageOpens hj ⊤, IsFinal spaces.{u} (sheafValue y W))
@@ -344,8 +345,8 @@ private theorem exists_trivialKanFibrations_slice_supported [Small.{u} Y] (hj : 
     have h := ConcreteCategory.congr_hom (NatTrans.congr_app
       (sheafOpenRestriction_sheafEvaluation hj spaces.{u} O) (op ⦋0⦌)) y
     refine (h.trans (sheafEvaluation_app_vertex _ _)) ▸ hy _ ((imageOpens hj).monotone le_top)
-  obtain ⟨r, hr, hr'⟩ := exists_trivialKanFibrations_simplicialOvercategory_fullSubcategory P y' hfin
-    fun a ↦ isEmptyOutside_of_edge (overVertexEdgeStruct y a) hy'
+  obtain ⟨r, hr, hr'⟩ := exists_trivialKanFibrations_simplicialOvercategory_fullSubcategory P y'
+    hfin fun a ↦ isEmptyOutside_of_edge (overVertexEdgeStruct y a) hy'
   refine ⟨r ≫ t, by rw [Category.assoc, ht, reassoc_of% hr], ?_⟩
   rw [trivialKanFibrations_eq_rlp_monomorphisms] at hr' ⊢
   exact (monomorphisms _).rlp.comp_mem _ _ hr' ((monomorphisms _).rlp.of_isIso _)
@@ -467,8 +468,8 @@ theorem exists_leftAdjoint_sheafOpenRestriction [Small.{u} Y] (hj : IsOpenEmbedd
     exact (congrArg ((sheavesOfSpace V spaces.{u}).ι ≫ ·) hsec).trans
       ((Category.comp_id _).trans (Category.id_comp _).symm)
   · obtain ⟨F, hF, -, hF'⟩ := hval G
-    have h : sheafDiagram (e.app (op ⦋0⦌) G) = F := (Equiv.symm_apply_eq _).2 ((app_app_of_comp_eq he G).trans
-      hF.symm)
+    have h : sheafDiagram (e.app (op ⦋0⦌) G) = F := (Equiv.symm_apply_eq _).2
+      ((app_app_of_comp_eq he G).trans hF.symm)
     exact h ▸ hF'
 
 /-- **The pullback to the slice over an open subset.** Let `j : V ⟶ Y` and `y` be as in
