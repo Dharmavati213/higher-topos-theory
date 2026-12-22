@@ -8,6 +8,7 @@ import HigherToposTheory.Chapter2.RightFibrationEquivalences
 import HigherToposTheory.Chapter2.OvercategoryRightFibration
 import HigherToposTheory.Chapter4.RightMappingComparisonConsequences
 import HigherToposTheory.Chapter7.HypercompleteSheaves
+import HigherToposTheory.Chapter6.LocalizationPrecomposition
 import all HigherToposTheory.Chapter7.PostnikovTowerExtension
 import all HigherToposTheory.Chapter7.PostnikovTowerConvergence
 
@@ -27,7 +28,9 @@ dimension, `α` is an equivalence (HTT Corollary 7.2.1.12), so `F` is a limit co
 The `(k + 1)`-connectivity of `τ≤k`-localization morphisms in an ∞-topos is
 `IsInfinityTopos.isNConnective_of_isLocalizationMorphism` (HTT Proposition 6.5.1.12 and Corollary
 6.5.1.13). The implication (2) ⇒ (1) of HTT Proposition 5.5.6.26, the first half of the source
-proof (criterion (∗) of HTT Remark 5.5.6.27), remains an explicit hypothesis `hPost` here.
+proof (criterion (∗) of HTT Remark 5.5.6.27), is reduced to its connectivity statement
+`LimitTowerLegsConnective X`: in a limit tower with `(j + 1)`-connective steps `F(j + 1) ⟶ F(j)`
+the legs `F(∞) ⟶ F(k)` are `(k + 1)`-connective. That statement remains a hypothesis here.
 
 ## Main results
 
@@ -38,6 +41,10 @@ proof (criterion (∗) of HTT Remark 5.5.6.27), remains an explicit hypothesis `
 * `IsInfinityTopos.postnikovCriterion_of_forall`: HTT Proposition 5.5.6.26 (1) ⇔ (2) for all towers.
 * `IsInfinityTopos.postnikovTowersConverge_of_forall`: HTT Proposition 7.2.1.10, conditional on
   `hPost`.
+* `IsInfinityTopos.isPostnikovTower_of_isLimitTower`: (2) ⇒ (1) of HTT Proposition 5.5.6.26, given
+  `LimitTowerLegsConnective X`.
+* `IsInfinityTopos.postnikovTowersConverge_of_limitTowerLegsConnective`: HTT Proposition 7.2.1.10,
+  conditional on `LimitTowerLegsConnective X`.
 -/
 
 public section
@@ -173,6 +180,22 @@ theorem pretowerInclusion_app_pretowerVertex (k : ℕ) :
   apply congrArg SSet.opObjEquiv.symm
   apply ComposableArrows.ext₀
   rfl
+
+/-- The step `F(j + 1) ⟶ F(j)` of a tower. -/
+def towerStep {X : SSet.{u}} (F : postnikovIndex.{u} ⟶ X) (j : ℕ) :
+    Edge (F.app (op ⦋0⦌) (postnikovNatVertex.{u} (j + 1)))
+      (F.app (op ⦋0⦌) (postnikovNatVertex.{u} j)) :=
+  Edge.mk (SSet.yonedaEquiv (postnikovNatToNatEdge.{u} j.le_succ ≫ F))
+    (by rw [← stdSimplex.yonedaEquiv_δ_comp, ← Category.assoc, δ_one_comp_eq_const,
+      SSet.const_comp, SSet.yonedaEquiv_const, postnikovNatToNatEdge, postnikovIndexEdge_zero]
+        rfl)
+    (by rw [← stdSimplex.yonedaEquiv_δ_comp, ← Category.assoc, δ_zero_comp_eq_const,
+      SSet.const_comp, SSet.yonedaEquiv_const, postnikovNatToNatEdge, postnikovIndexEdge_one]
+        rfl)
+
+theorem yonedaEquiv_symm_towerStep_edge {X : SSet.{u}} (F : postnikovIndex.{u} ⟶ X) (j : ℕ) :
+    SSet.yonedaEquiv.symm (towerStep F j).edge = postnikovNatToNatEdge.{u} j.le_succ ≫ F :=
+  Equiv.symm_apply_apply _ _
 
 /-- The leg `F(∞) ⟶ F(k)` of a tower. -/
 def towerLeg {X : SSet.{u}} (F : postnikovIndex.{u} ⟶ X) (k : ℕ) :
@@ -403,6 +426,51 @@ theorem IsInfinityTopos.postnikovTowersConverge_of_forall {X : SSet.{u + 1}}
     letI := hX.connectivityAmbient.quasicategory
     PostnikovTowersConverge X :=
   hX.postnikovTowersConverge_of_postnikovCriterion (hX.postnikovCriterion_of_forall hn hPost)
+
+/-! ### The implication (2) ⇒ (1), reduced to the connectivity of the legs -/
+
+/-- The connectivity statement which the source proves in the first half of the proof of HTT
+Proposition 7.2.1.10, by criterion (∗) of HTT Remark 5.5.6.27: in a limit tower `F` whose steps
+`F(j + 1) ⟶ F(j)` are `(j + 1)`-connective, every leg `F(∞) ⟶ F(k)` is `(k + 1)`-connective. -/
+@[expose]
+def LimitTowerLegsConnective (X : SSet.{u}) : Prop :=
+  ∀ F : postnikovIndex.{u} ⟶ X, IsLimitTower F →
+    (∀ j : ℕ, IsNConnective (((j + 1 : ℕ) : WithTop ℕ) : WithBot (WithTop ℕ)) (towerStep F j)) →
+    ∀ k : ℕ, IsNConnective (((k + 1 : ℕ) : WithTop ℕ) : WithBot (WithTop ℕ)) (towerLeg F k)
+
+/-- **The implication (2) ⇒ (1) of HTT Proposition 5.5.6.26 in an ∞-topos**, given the
+connectivity of the legs of limit towers. The steps of a Postnikov pretower are truncation
+morphisms, hence connective (HTT Proposition 6.5.1.12). A `(k + 1)`-connective leg
+`F(∞) ⟶ F(k)` with `k`-truncated target is a `τ≤k`-localization (HTT Proposition 6.5.1.12 and
+Corollary 6.5.1.14 via `ConnectivityAmbient.isIso_nativePrecomposition`). -/
+theorem IsInfinityTopos.isPostnikovTower_of_isLimitTower {X : SSet.{u + 1}}
+    (hX : IsInfinityTopos.{u, u + 1} X) (hLeg : LimitTowerLegsConnective X)
+    {F : postnikovIndex.{u + 1} ⟶ X} (hF : IsLimitTower F)
+    (hP : IsPostnikovPretower (pretowerInclusion.{u + 1} ≫ F)) : IsPostnikovTower F := by
+  have hC := hX.connectivityAmbient
+  let := hC.quasicategory
+  have hstep (j : ℕ) : IsLocalizationMorphism (truncatedObjectProperty (j : ℤ) X)
+      (SSet.yonedaEquiv.symm (towerStep F j).edge) := by
+    rw [yonedaEquiv_symm_towerStep_edge, ← pretowerEdge_comp_pretowerInclusion_assoc]
+    exact hP j
+  intro k
+  have hleg := hLeg F hF (fun j ↦ hX.isNConnective_succ_of_isLocalizationMorphism j (hstep j)) k
+  have ht := ((isLocalizationMorphism_iff_forall_isIso_nativePrecomposition _ _).1 (hstep k)).1
+  rw [← yonedaEquiv_symm_towerLeg_edge]
+  refine (isLocalizationMorphism_iff_forall_isIso_nativePrecomposition _ _).2
+    ⟨ht, fun z hz ↦ hC.isIso_nativePrecomposition (n := (k : ℤ)) _ ?_ hz⟩
+  rwa [show (k : ℤ) + 1 = ((k + 1 : ℕ) : ℤ) by push_cast; rfl, connectivityDegreeOfInt_natCast]
+
+/-- **HTT Proposition 7.2.1.10, reduced to the connectivity of the legs of limit towers.** Let `X`
+be an ∞-topos which is locally of homotopy dimension `≤ n`. If the legs of limit towers with
+connective steps are connective (`LimitTowerLegsConnective X`), then Postnikov towers in `X` are
+convergent. -/
+theorem IsInfinityTopos.postnikovTowersConverge_of_limitTowerLegsConnective {X : SSet.{u + 1}}
+    (hX : IsInfinityTopos.{u, u + 1} X) {n : WithBot ℕ}
+    (hn : IsLocallyOfHomotopyDimensionLE.{u} X n) (hLeg : LimitTowerLegsConnective X) :
+    letI := hX.connectivityAmbient.quasicategory
+    PostnikovTowersConverge X :=
+  hX.postnikovTowersConverge_of_forall hn fun _ hF hP ↦ hX.isPostnikovTower_of_isLimitTower hLeg hF hP
 
 end
 

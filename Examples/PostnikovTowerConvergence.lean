@@ -15,9 +15,10 @@ most `0`. We check, for this `X`:
 * every pretower `N(ℤ_{≥ 0})^op ⟶ X` has a limit, so Postnikov pretowers can be completed to limit
   towers (the input to HTT Proposition 5.5.6.26);
 * every `τ≤k`-localization morphism, `k ≥ 0`, is `(k + 1)`-connective;
-* Postnikov towers in `X` converge (HTT Proposition 7.2.1.10), conditional on the implication
-  (2) ⇒ (1) of HTT Proposition 5.5.6.26. The hypotheses on the ∞-topos and on its local homotopy
-  dimension are met by `X`.
+* Postnikov towers in `X` converge (HTT Proposition 7.2.1.10), conditional on the connectivity of
+  the legs of limit towers with connective steps (the statement which the source proves by criterion
+  (∗) of HTT Remark 5.5.6.27). The hypotheses on the ∞-topos and on its local homotopy dimension
+  are met by `X`.
 -/
 
 open CategoryTheory Opposite SSet HigherToposTheory
@@ -41,17 +42,23 @@ example (k : ℕ) {x y : (presheaves span) _⦋0⦌} (f : Edge x y)
     IsNConnective (((k + 1 : ℕ) : WithTop ℕ) : WithBot (WithTop ℕ)) f :=
   (isInfinityTopos_presheaves span).isNConnective_succ_of_isLocalizationMorphism k hf
 
-/-- Postnikov towers of presheaves on `a ← x → b` converge, given the implication (2) ⇒ (1) of HTT
-Proposition 5.5.6.26, although the homotopy dimension of this ∞-topos is not at most `0`. -/
-example
-    (hPost : ∀ F : postnikovIndex.{1} ⟶ presheaves span, IsLimitTower F →
-      IsPostnikovPretower (pretowerInclusion.{1} ≫ F) → IsPostnikovTower F) :
+/-- Postnikov towers of presheaves on `a ← x → b` converge if the legs of limit towers with
+connective steps are connective, although the homotopy dimension of this ∞-topos is not at most
+`0`. -/
+example (hLeg : LimitTowerLegsConnective (presheaves span)) :
     (letI := (isInfinityTopos_presheaves span).connectivityAmbient.quasicategory;
       PostnikovTowersConverge (presheaves span)) ∧
       ∃ t, IsFinal (presheaves span) t ∧ ¬ HasHomotopyDimensionLE (presheaves span) t 0 := by
   obtain ⟨t, ht⟩ := exists_isFinal_presheaves span
-  exact ⟨(isInfinityTopos_presheaves span).postnikovTowersConverge_of_forall
-      (isLocallyOfHomotopyDimensionLE_zero_presheaves span) hPost,
+  exact ⟨(isInfinityTopos_presheaves span).postnikovTowersConverge_of_limitTowerLegsConnective
+      (isLocallyOfHomotopyDimensionLE_zero_presheaves span) hLeg,
     t, ht, not_hasHomotopyDimensionLE_zero_span ht⟩
+
+/-- A limit tower of presheaves on `a ← x → b` whose underlying pretower is a Postnikov pretower is
+a Postnikov tower, under the same hypothesis. -/
+example (hLeg : LimitTowerLegsConnective (presheaves span))
+    (F : postnikovIndex.{1} ⟶ presheaves span) (hF : IsLimitTower F)
+    (hP : IsPostnikovPretower (pretowerInclusion.{1} ≫ F)) : IsPostnikovTower F :=
+  (isInfinityTopos_presheaves span).isPostnikovTower_of_isLimitTower hLeg hF hP
 
 end HigherToposTheoryExamples.PostnikovTowerConvergence

@@ -48,10 +48,15 @@ example : List Lean.Name := [
 example : List Lean.Name := [
   ``pretowerVertex,
   ``towerLeg,
+  ``towerStep,
+  ``yonedaEquiv_symm_towerStep_edge,
   ``yonedaEquiv_symm_towerLeg_edge,
   ``towerLeg_target_eq,
   ``IsLimitTower.exists_comparison,
   ``IsInfinityTopos.isNConnective_succ_of_isLocalizationMorphism,
   ``IsInfinityTopos.isLimitTower_of_isPostnikovTower,
   ``IsInfinityTopos.postnikovCriterion_of_forall,
-  ``IsInfinityTopos.postnikovTowersConverge_of_forall]
+  ``IsInfinityTopos.postnikovTowersConverge_of_forall,
+  ``LimitTowerLegsConnective,
+  ``IsInfinityTopos.isPostnikovTower_of_isLimitTower,
+  ``IsInfinityTopos.postnikovTowersConverge_of_limitTowerLegsConnective]

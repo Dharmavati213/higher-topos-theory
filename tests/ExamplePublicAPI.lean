@@ -1090,7 +1090,9 @@ example : List Lean.Name := [
   ``IsInfinityTopos.exists_isLimitDiagram_pretower,
   ``IsInfinityTopos.connectivityAmbient,
   ``IsInfinityTopos.isNConnective_succ_of_isLocalizationMorphism,
-  ``IsInfinityTopos.postnikovTowersConverge_of_forall,
+  ``IsInfinityTopos.postnikovTowersConverge_of_limitTowerLegsConnective,
+  ``IsInfinityTopos.isPostnikovTower_of_isLimitTower,
+  ``LimitTowerLegsConnective,
   ``IsLimitTower,
   ``IsPostnikovPretower,
   ``PostnikovTowersConverge]
