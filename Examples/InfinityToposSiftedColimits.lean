@@ -30,8 +30,10 @@ theorem exists_realization_binaryProducts {X : SSet.{u + 1}}
         ∀ p : simplicialLeftCone (nerve (Discrete (ULift.{u + 1} Bool))) ⟶
           functorSimplicialSet (simplexCategoryNerve.{u + 1}).op X,
           IsProductDiagram p → IsProductDiagram (p ≫ colimitFunctorFromSection s) := by
-  have : FunctorToTypes.Small.{u} (simplexCategoryNerve.{u + 1}).op := small_simplexCategoryNerve_op
+  have : FunctorToTypes.Small.{u} (simplexCategoryNerve.{u + 1}).op :=
+    ProductPreservingLocalization.small_simplexCategoryNerve_op
   obtain ⟨s, hs, h⟩ := hX.exists_colimitFunctor_isProductDiagram_of_sifted
+    (K := (simplexCategoryNerve.{u + 1}).op)
     isSifted_op_nerve_asSmall_simplexCategory
   exact ⟨s, hs, h _⟩
 

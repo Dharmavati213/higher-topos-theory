@@ -32,7 +32,7 @@ theorem not_isFreeCocompletion_without_relations :
     fullSubcategory_quasicategory _
   have hC := KappaSmallColimitsExamples.admitsKappaSmallCoproducts_deltaZero Cardinal.aleph0.{u}
   obtain ⟨g, hg, hgg⟩ := h.exists_extension (D := spaces.{u})
-    (fun K hK d ↦ let := hK; exists_colimitDiagram_spaces d) (g := g₀) (fun _ _ h ↦ h.elim)
+    (fun K hK d ↦ let : FunctorToTypes.Small.{u} K := hK; exists_colimitDiagram_spaces d) (g := g₀) (fun _ _ h ↦ h.elim)
   have hU : Limits.IsTerminal U := stdSimplex.isTerminalObj₀.isTerminalObj SSet.uliftFunctor
   let q : simplicialJoin (nerve (Discrete PEmpty.{u + 2})) (Δ[0] : SSet.{u + 1}) ⟶ U := hU.from _
   have hq : IsColimitDiagram q :=
@@ -40,7 +40,7 @@ theorem not_isFreeCocompletion_without_relations :
       (SiftedCocompletionExamples.isInitial_of_isTerminal hU _)
   have h₁ : IsColimitDiagram (q ≫ productPreservingYoneda _ ≫ g) :=
     (preservesSmallColimits_iff_preservesFiniteCoproducts hC
-      fun K hK ↦ hg K (filteredOrRealizationShapes_le K hK).1).1 hg _ q hq
+      fun K hK ↦ @hg K (filteredOrRealizationShapes_le K hK).1).1 hg _ q hq
   have h₂ := (isColimitDiagram_comp_iff_of_areHomotopic hgg q).1 h₁
   have h₃ := (isColimitDiagram_iff_isInitial_of_isInitial isInitialNerveDiscretePEmpty _).1 h₂
   have h₄ : SSet.yonedaEquiv ((simplicialJoinInr (nerve (Discrete PEmpty.{u + 2})) Δ[0] ≫ q) ≫

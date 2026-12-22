@@ -5,6 +5,7 @@ import HigherToposTheory.Chapter1.SimplicialGeometricComponents
 import HigherToposTheory.Chapter1.SpacesComponents
 import HigherToposTheory.Chapter2.LowKanTruncation
 import HigherToposTheory.Chapter5.PointwiseLimitDiagrams
+import HigherToposTheory.Chapter5.TruncatedMorphisms
 import HigherToposTheory.Chapter5.TruncatedPresheaves
 
 /-!
