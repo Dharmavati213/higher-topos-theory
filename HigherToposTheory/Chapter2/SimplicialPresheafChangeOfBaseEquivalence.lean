@@ -23,8 +23,8 @@ import Mathlib.CategoryTheory.Presentable.Type
 # Change-of-base Quillen equivalence for simplicial presheaves
 
 This module formalizes the simplicial case of
-[HTT Proposition A.3.3.8](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=891)
-(April 9, 2017, printed p. 873): if `i : B ⟶ D` is an equivalence of small simplicial
+[HTT Proposition A.3.3.8](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=890)
+(April 9, 2017, printed p. 872): if `i : B ⟶ D` is an equivalence of small simplicial
 categories (`SimplicialFunctor.IsGeometricEquivalence i`), then enriched left Kan
 extension and restriction
 `SimplicialPresheafDiagram.extendAdjunction i : extend i ⊣ restrict i`

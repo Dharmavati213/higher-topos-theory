@@ -15,8 +15,7 @@ import LeanFormalizations.Quasicategories.CoherentInnerHornRealization
 Over the non-quasicategory base `S = Λ[2, 1]`, composing the inner-horn inclusion
 `(horn 2 1).ι : Λ[2, 1] ⟶ Δ[2]` with the canonical ordinal augmentation
 `coherentRealizationOrdinalAugmentation 2 : C[Δ[2]] ⟶ [2]` yields a geometric
-equivalence `φ : C[Λ[2, 1]] ⟶ [2]` that is neither an identity nor an isomorphism of
-simplicial categories.
+equivalence `φ : C[Λ[2, 1]] ⟶ [2]`.
 
 We instantiate both the presheaf form (`exists_coherentStraighteningQuillenEquivalence`)
 and the literal covariant printed form (`exists_straighteningQuillenEquivalence`) of
@@ -26,6 +25,12 @@ whose values at the three vertices `0, 1, 2` are `Bool`, `PUnit`, and `PEmpty`. 
 that `Un_φ(moving)` is a right fibration over `Λ[2, 1]` whose strict fibers over the three
 vertices of `Λ[2, 1]` are empty at `2`, nonempty at `1`, and have two distinct vertices at
 `0`, and that the counit `St_φ(Un_φ(moving)) ⟶ moving` is a projective weak equivalence.
+
+We also include a witness for the genuine non-isomorphism geometric equivalence
+`aug₂ := coherentRealizationOrdinalAugmentation 2 : C[Δ[2]] ⟶ [2]`, proving
+`¬ IsIso aug₂` (since the direct and composite paths `0 → 2` are distinct vertices in
+`C[Δ[2]](0, 2)` while `[2](0, 2)` is a single point) alongside its Quillen equivalence
+from `exists_coherentStraighteningQuillenEquivalence`.
 -/
 
 open CategoryTheory EnrichedCategory HomotopicalAlgebra Limits MonoidalCategory
@@ -334,6 +339,70 @@ example :
     exists_straighteningQuillenEquivalence S C φCov
   exact ⟨not_quasicategory_horn_two_one, φCov_isGeometricEquivalence,
     MS, MC, hCS, hWS, hFS, hCC, hWC, hFC, q, hqe φCov_isGeometricEquivalence⟩
+
+/-! ## Genuine non-isomorphism geometric equivalence `C[Δ[2]] ⟶ [2]` -/
+
+private abbrev aug₂ : coherentRealization.obj (Δ[2] : SSet.{0}) ⟶ Base.{0} 2 :=
+  coherentRealizationOrdinalAugmentation.{0} 2
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem not_isIso_aug₂ : ¬ IsIso aug₂ := by
+  intro hIso
+  let : IsIso aug₂ := hIso
+  let e : coherentRealization.obj (Δ[2] : SSet.{0}) ≅ Base.{0} 2 := asIso aug₂
+  let x₀ := coherentTriangleVertex.{0} 0
+  let x₂ := coherentTriangleVertex.{0} 2
+  have hMapIso : IsIso (aug₂.map x₀ x₂) := EndpointChain.homMap_isIso e x₀ x₂
+  have hSub : Subsingleton ((aug₂.obj x₀ ⟶[SSet.{0}] aug₂.obj x₂) _⦋0⦌) :=
+    inferInstanceAs (Subsingleton
+      ((show Ordinal.{0} 2 from aug₂.obj x₀) ⟶ (show Ordinal.{0} 2 from aug₂.obj x₂)))
+  have hEqImg :
+      (stdSimplex.δ (1 : Fin 2) ≫ coherentTriangleHomEdge.{0}) ≫ aug₂.map x₀ x₂ =
+      (stdSimplex.δ (0 : Fin 2) ≫ coherentTriangleHomEdge.{0}) ≫ aug₂.map x₀ x₂ :=
+    SSet.yonedaEquiv.injective (hSub.elim _ _)
+  have hEqEdge :
+      stdSimplex.δ (1 : Fin 2) ≫ coherentTriangleHomEdge.{0} =
+      stdSimplex.δ (0 : Fin 2) ≫ coherentTriangleHomEdge.{0} :=
+    (cancel_mono (aug₂.map x₀ x₂)).1 hEqImg
+  rw [coherentTriangleHomEdge_source, coherentTriangleHomEdge_target] at hEqEdge
+  have hIsoStd : IsIso ((coherentRealizationStdSimplexIso.inv.app ⦋2⦌).map
+      (triangleOrdinalVertex.{0} 0) (triangleOrdinalVertex.{0} 2)) :=
+    EndpointChain.homMap_isIso (coherentRealizationStdSimplexIso.{0}.app ⦋2⦌).symm
+      (triangleOrdinalVertex 0) (triangleOrdinalVertex 2)
+  have hEqVert := (cancel_mono ((coherentRealizationStdSimplexIso.inv.app ⦋2⦌).map
+      (triangleOrdinalVertex.{0} 0) (triangleOrdinalVertex.{0} 2))).1 hEqEdge
+  rw [← thickeningVertexOfPath_comp] at hEqVert
+  have hEqPath := (thickeningEndpointVertices_comp_eq_iff (J := ULift.{0} (Fin 3))
+      (x := triangleOrdinalVertex 0) (y := triangleOrdinalVertex 1)
+      (z := triangleOrdinalVertex 2) (by decide) (by decide)).1 hEqVert.symm
+  rcases hEqPath with h01 | h12
+  · exact absurd (congrArg ULift.down h01) (by decide)
+  · exact absurd (congrArg ULift.down h12) (by decide)
+
+/-- Non-isomorphism witness for HTT Theorem 2.2.1.2: `aug₂ : C[Δ[2]] ⟶ [2]` is a geometric
+equivalence that is not an isomorphism of simplicial categories, and induces a Quillen
+equivalence `Over Δ[2] ⇄ SimplicialPresheafDiagram [2]`. -/
+example :
+    ¬ IsIso aug₂ ∧
+    SimplicialFunctor.IsGeometricEquivalence aug₂ ∧
+    ∃ (MS : ModelCategory (Over (Δ[2] : SSet.{0}))) (MB : ModelCategory (Diagram.{0} 2)),
+      letI := MS
+      letI := MB
+      cofibrations (Over (Δ[2] : SSet.{0})) = contravariantCofibrations (Δ[2] : SSet.{0}) ∧
+      weakEquivalences (Over (Δ[2] : SSet.{0})) = contravariantHEquivalences (Δ[2] : SSet.{0}) ∧
+      fibrations (Over (Δ[2] : SSet.{0})) = contravariantHFibrations (Δ[2] : SSet.{0}) ∧
+      cofibrations (Diagram.{0} 2) =
+        SimplicialPresheafDiagram.projectiveCofibrations (Base.{0} 2) ∧
+      weakEquivalences (Diagram.{0} 2) =
+        SimplicialPresheafDiagram.projectiveWeakEquivalences (Base.{0} 2) ∧
+      fibrations (Diagram.{0} 2) =
+        SimplicialPresheafDiagram.projectiveFibrations (Base.{0} 2) ∧
+      ∃ q : IsQuillenAdjunction (coherentStraighteningAdjunction aug₂),
+        q.leftDerived.IsEquivalence ∧ q.rightDerived.IsEquivalence := by
+  have hge := coherentRealizationOrdinalAugmentation_isGeometricEquivalence.{0} 2
+  obtain ⟨MS, MB, hCS, hWS, hFS, hCB, hWB, hFB, q, hqe⟩ :=
+    exists_coherentStraighteningQuillenEquivalence (Δ[2] : SSet.{0}) (Base.{0} 2) aug₂
+  exact ⟨not_isIso_aug₂, hge, MS, MB, hCS, hWS, hFS, hCB, hWB, hFB, q, hqe hge⟩
 
 end
 
