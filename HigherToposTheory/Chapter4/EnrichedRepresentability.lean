@@ -479,6 +479,16 @@ theorem contravariantHomActionEquiv_isRepresentedBy_iff (G : EnrichedFunctor V C
     (contravariantHomActionEquiv G).IsRepresentedBy η ↔ IsEnrichedRepresentedBy G c η :=
   Iff.rfl
 
+/-- The enriched functor of an action is represented by the same pairs. -/
+theorem contravariantHomActionEquiv_symm_isRepresentedBy_iff (G : ContravariantHomAction V C)
+    (c : C) (η : 𝟙_ V ⟶ G.obj c) :
+    IsEnrichedRepresentedBy (contravariantHomActionEquiv.symm G) c η ↔ G.IsRepresentedBy η := by
+  refine forall_congr' fun x ↦ ?_
+  change IsIso ((ρ_ _).inv ≫ (x ⟶[V] c) ◁ η ≫ (β_ (G.obj c) (x ⟶[V] c)).inv ≫
+    uncurry (curry ((β_ (G.obj c) (x ⟶[V] c)).hom ≫ G.act x c))) ↔ _
+  rw [MonoidalClosed.uncurry_curry, Iso.inv_hom_id_assoc]
+  rfl
+
 /-- **HTT Remark 4.4.4.3.** A functor on `Cᵒᵖ` is represented by `(c, η)` exactly when it is
 corepresented by this pair as a covariant functor on `Cᵒᵖ`. -/
 theorem isEnrichedCorepresentedBy_op_iff (G : EnrichedFunctor V Cᵒᵖ V) (c : C)

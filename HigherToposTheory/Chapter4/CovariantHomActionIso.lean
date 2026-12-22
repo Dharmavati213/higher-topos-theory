@@ -1,7 +1,6 @@
 module
 
 public import HigherToposTheory.Chapter4.EnrichedRepresentability
-public import Mathlib.CategoryTheory.EqToHom
 
 /-!
 # Isomorphisms and cotensors of enriched functors
@@ -123,6 +122,10 @@ def Iso.cotensor {G G' : CovariantHomAction V C} (e : Iso G G') :
     simp only [Category.assoc, comp_whiskerRight]
     rw [e.naturality]
 
+theorem Iso.cotensor_app_hom {G G' : CovariantHomAction V C} (e : Iso G G') (x : C) :
+    ((e.cotensor A).app x).hom = (ihom A).map (e.app x).hom := by
+  rfl
+
 /-- A comparison with the action on internal Homs, given by its evaluation. -/
 theorem comp_ihomMap_eq_cotensorAct {x y : C} {A' B D' M D : V} {act' : A' ⊗ B ⟶ D'}
     {f : A' ⟶ (ihom A).obj M} {g : D' ⟶ (ihom A).obj D} {act : M ⊗ B ⟶ D}
@@ -215,6 +218,19 @@ def Iso.ofLabels (φ : Y ≃ C) {G G' : CovariantHomAction V C} (e : ∀ y, G.ob
       subst hx hy
       simpa using he x' y'
     exact h (φ.symm_apply_apply x) (φ.symm_apply_apply y)
+
+/-- The isomorphism given on the labels has the given values. -/
+theorem Iso.ofLabels_app (φ : Y ≃ C) {G G' : CovariantHomAction V C}
+    (e : ∀ y, G.obj (φ y) ≅ G'.obj (φ y))
+    (he : ∀ y z, G.act (φ y) (φ z) ≫ (e z).hom =
+      (e y).hom ▷ (φ y ⟶[V] φ z) ≫ G'.act (φ y) (φ z)) (y : Y) :
+    (Iso.ofLabels φ e he).app (φ y) = e y := by
+  have h {y' : Y} (hy : y' = y) :
+      eqToIso (congrArg (fun z ↦ G.obj (φ z)) hy.symm) ≪≫ e y' ≪≫
+        eqToIso (congrArg (fun z ↦ G'.obj (φ z)) hy) = e y := by
+    subst hy
+    simp
+  exact h (φ.symm_apply_apply y)
 
 end Labels
 

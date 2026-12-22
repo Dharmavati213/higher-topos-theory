@@ -1,17 +1,13 @@
 module
 
 public import HigherToposTheory.Chapter1.MappingSpaces
-public import HigherToposTheory.Chapter3.LeftFibrationCotensor
-import all HigherToposTheory.Chapter3.LeftFibrationCotensor
 public import HigherToposTheory.Chapter4.CovariantHomActionIso
 public import HigherToposTheory.Chapter4.HomotopyCategoryInternalHom
 public import HigherToposTheory.Chapter5.LeftFibrationTransport
 import all HigherToposTheory.Chapter5.LeftFibrationTransport
 public import HigherToposTheory.Chapter5.SpaceTensorAmbientEnrichment
-public import HigherToposTheory.Chapter5.SpaceTensorCotensorTransport
 import all HigherToposTheory.Chapter5.SpaceTensorCotensorTransport
 public import HigherToposTheory.Chapter5.SpaceTensors
-import all HigherToposTheory.Chapter5.SpaceTensorEnrichedComparison
 
 /-!
 # The enriched functor of a left fibration
@@ -20,9 +16,15 @@ import all HigherToposTheory.Chapter5.SpaceTensorEnrichedComparison
 the `H`-enriched functor `hC ⟶ H` that corresponds to a left fibration `q : E ⟶ C`. Its value at
 `y` is the fibre of `q` over `y`, and the mapping spaces of `C` act by transport of the fibres.
 
-The functor of `C_{p/} ⟶ C` is `F_p`. For a vertex `x`, it is corepresented by `x`. For the
-constant diagram `p : K ⟶ C` at `x` it is the functor `Map(x, -) ^ [K]`, by an isomorphism of
-`H`-enriched functors.
+For a diagram `p : K ⟶ C`, the functor `F_p` corresponds to the left fibration `C^{p/} ⟶ C` of
+Section 4.2.1, which is `fatUndercategoryProjection p`. For a vertex `x`, the functor `F_x` is
+corepresented by `x`. For the constant diagram at `x`, the fibre of `C^{p/}` over `y` is
+isomorphic to the simplicial set of maps from `K` to the fibre of `C^{x/}` over `y`
+(`fatUndercategoryConstFiberIso`). These isomorphisms induce an isomorphism of `H`-enriched
+functors from `F_p` to `Map(x, -) ^ [K]`.
+
+The left fibration `C_{p/} ⟶ C` of Section 1.2.9 gives an isomorphic functor
+(`simplicialUndercategoryHomotopyActionIso`).
 -/
 
 public section
@@ -256,6 +258,16 @@ def leftFibrationHomotopyActionIsoMk {q : E ⟶ C} (hq : leftFibrations q)
         whisker_exchange_assoc, ← MonoidalCategory.whiskerLeft_comp_assoc, Iso.hom_inv_id,
         MonoidalCategory.whiskerLeft_id, Category.id_comp])
 
+theorem leftFibrationHomotopyActionIsoMk_app {q : E ⟶ C} (hq : leftFibrations q)
+    {G : CovariantHomAction H (SimplicialMap.homotopyEnrichment C)}
+    (e : ∀ y, (Q).obj (vertexFibre q y) ≅ G.obj (v C y))
+    (he : ∀ y z, geometricFibreTransport hq y z ≫ (e z).hom =
+      (e y).hom ▷ _ ≫ G.obj (v C y) ◁ (ambientEnrichedHomIso y z).inv ≫
+        G.act (v C y) (v C z)) (y : C _⦋0⦌) :
+    (leftFibrationHomotopyActionIsoMk hq e he).app (v C y) =
+      leftFibrationHomotopyActionObjIso hq y ≪≫ e y :=
+  CovariantHomAction.Iso.ofLabels_app (homotopyEnrichmentVertexEquiv C) _ _ y
+
 /-- A map of left fibrations over `C` that is an equivalence on fibres gives an isomorphism
 of the corresponding functors. -/
 def leftFibrationHomotopyActionMapIso {q : E ⟶ C} {q' : E' ⟶ C} (hq : leftFibrations q)
@@ -275,7 +287,15 @@ def leftFibrationHomotopyActionMapIso {q : E ⟶ C} {q' : E' ⟶ C} (hq : leftFi
         geometricFibreTransport, Category.assoc, ← Functor.map_comp, hm, Functor.map_comp,
         μ_natural_left_assoc])
 
-set_option backward.isDefEq.respectTransparency false in
+theorem leftFibrationHomotopyActionMapIso_app_hom {q : E ⟶ C} {q' : E' ⟶ C}
+    (hq : leftFibrations q) (hq' : leftFibrations q') (g : E ⟶ E') (hg : g ≫ q' = q)
+    (h : ∀ y, IsIso ((Q).map (vertexFibreMap g hg y))) (y : C _⦋0⦌) :
+    ((leftFibrationHomotopyActionMapIso hq hq' g hg h).app (v C y)).hom =
+      (leftFibrationHomotopyActionObjIso hq y).hom ≫ (Q).map (vertexFibreMap g hg y) ≫
+        (leftFibrationHomotopyActionObjIso hq' y).inv := by
+  rw [leftFibrationHomotopyActionMapIso, leftFibrationHomotopyActionIsoMk_app]
+  rfl
+
 /-- The arrows with source `x` correspond to the functor `Map(x, -)`. -/
 def fixedSourceHomotopyActionIso (x : C _⦋0⦌) :
     (leftFibrationHomotopyAction (leftFibrations_fixedSourceArrowsTarget x)).Iso
@@ -315,6 +335,23 @@ theorem whiskerLeft_geometricFunctionComplexIso_ev (A Y : SSet.{u}) [Y.KanComple
       geometricEvaluation A Y := by
   change _ ◁ curry (geometricEvaluation A Y) ≫ _ = _
   rw [← MonoidalClosed.uncurry_eq, uncurry_curry]
+
+/-- The comparison with the internal Hom is natural for maps of Kan complexes. -/
+@[reassoc]
+theorem geometricFunctionComplexIso_naturality (A : SSet.{u}) {Y Z : SSet.{u}} [Y.KanComplex]
+    [Z.KanComplex] (f : Y ⟶ Z) :
+    (Q).map ((ihom A).map f) ≫ (geometricFunctionComplexIso A Z).hom =
+      (geometricFunctionComplexIso A Y).hom ≫ (ihom ((Q).obj A)).map ((Q).map f) := by
+  have h : geometricEvaluation A Y = μ Q A _ ≫ (Q).map ((ihom.ev A).app Y) := by
+    have h := whiskerLeft_map_geometricEvaluation (𝟙 ((ihom A).obj Y))
+    rwa [CategoryTheory.Functor.map_id, MonoidalCategory.whiskerLeft_id, Category.id_comp,
+      MonoidalClosed.uncurry_eq, MonoidalCategory.whiskerLeft_id, Category.id_comp] at h
+  apply MonoidalClosed.uncurry_injective
+  rw [MonoidalClosed.uncurry_eq, MonoidalClosed.uncurry_eq, MonoidalCategory.whiskerLeft_comp,
+    MonoidalCategory.whiskerLeft_comp, Category.assoc, Category.assoc,
+    whiskerLeft_geometricFunctionComplexIso_ev, ihom.ev_naturality, ← Category.assoc,
+    whiskerLeft_geometricFunctionComplexIso_ev, whiskerLeft_map_geometricEvaluation,
+    MonoidalClosed.uncurry_eq, ihom.ev_naturality, Functor.map_comp, h, Category.assoc]
 
 variable {q : E ⟶ C} (hq : leftFibrations q)
 
@@ -411,6 +448,16 @@ def cotensorHomotopyActionIso (K : SSet.{u}) :
       simp only [Category.assoc] at h
       simpa only [Iso.trans_hom, Functor.mapIso_hom, Iso.symm_hom, Category.assoc] using! h)
 
+theorem cotensorHomotopyActionIso_app_hom (K : SSet.{u}) (y : C _⦋0⦌)
+    [(vertexFibre q y).KanComplex] :
+    ((cotensorHomotopyActionIso hq K).app (v C y)).hom =
+      (leftFibrationHomotopyActionObjIso (leftFibrations_cotensor hq K) y).hom ≫
+        (Q).map (leftFibrationCotensorFibreIso q K (SSet.const y)).hom ≫
+          (geometricFunctionComplexIso K (vertexFibre q y)).hom ≫
+            (ihom ((Q).obj K)).map (leftFibrationHomotopyActionObjIso hq y).inv := by
+  rw [cotensorHomotopyActionIso, leftFibrationHomotopyActionIsoMk_app]
+  rfl
+
 end Cotensor
 
 section Undercategories
@@ -418,116 +465,94 @@ section Undercategories
 variable [C.Quasicategory]
 
 /-- **HTT Notation 4.4.4.8.** The functor `F_p : hC ⟶ H` of a diagram `p : K ⟶ C`, which
-corresponds to the left fibration `C_{p/} ⟶ C`. -/
+corresponds to the left fibration `C^{p/} ⟶ C`. -/
 @[expose] def undercategoryHomotopyAction (p : K ⟶ C) :
     CovariantHomAction H (SimplicialMap.homotopyEnrichment C) :=
   leftFibrationHomotopyAction ((isLeftFibration_iff_leftFibrations _).1
-    (isLeftFibration_simplicialUndercategoryProjection p))
+    (isLeftFibration_fatUndercategoryProjection p))
 
-/-- The functor `F_p` as an `H`-enriched functor. -/
+/-- **HTT Notation 4.4.4.8.** The functor `F_p` as an `H`-enriched functor. -/
 @[expose] def undercategoryHomotopyFunctor (p : K ⟶ C) :
     EnrichedFunctor SimplicialGeometricHomotopyCategory.{u} (SimplicialMap.homotopyEnrichment C)
       SimplicialGeometricHomotopyCategory.{u} :=
   covariantHomActionEquiv.symm (undercategoryHomotopyAction p)
 
-/-- `F_p(Y)` is the fibre of `C_{p/}` over `Y`. -/
+/-- `F_p(y)` is the fibre of `C^{p/}` over `y`. -/
 def undercategoryHomotopyActionObjIso (p : K ⟶ C) (y : C _⦋0⦌) :
     (undercategoryHomotopyAction p).obj (v C y) ≅
-      (Q).obj (simplicialUndercategoryFiber p (SSet.const y)) :=
+      (Q).obj (fatUndercategoryFiber p (SSet.const y)) :=
   leftFibrationHomotopyActionObjIso _ y
 
-private theorem isIso_constantConeToCotensor (x y : C _⦋0⦌) :
-    IsIso ((Q).map (vertexFibreMap (constantConeToCotensor (K := K) x).left
-      (Over.w (constantConeToCotensor (K := K) x)) y)) := by
-  have h := (covariantHEquivalences_iff_geometric_vertexFibres
-    (constantConeToCotensor (K := K) x)
-    ((isLeftFibration_iff_leftFibrations _).1 (isLeftFibration_simplicialUndercategoryProjection _))
-    (leftFibrations_cotensor (leftFibrations_fixedSourceArrowsTarget x) K)).1
-    (covariantHEquivalences_constantConeToCotensor x) (SSet.const y)
-  have h' : ((Over.pullback (SSet.const y : Δ[0] ⟶ C)).map
-      (constantConeToCotensor (K := K) x)).left =
-      vertexFibreMap (constantConeToCotensor (K := K) x).left
-        (Over.w (constantConeToCotensor (K := K) x)) y := by
-    apply vertexFibre_hom_ext
-    rw [vertexFibreMap_inclusion]
-    exact pullback.lift_fst _ _ _
-  rw [h'] at h
-  exact Localization.inverts Q simplicialGeometricWeakEquivalences _ h
+/-- The functor `hC ⟶ H` of a diagram `p`, defined with the left fibration `C_{p/} ⟶ C`. -/
+@[expose] def simplicialUndercategoryHomotopyAction (p : K ⟶ C) :
+    CovariantHomAction H (SimplicialMap.homotopyEnrichment C) :=
+  leftFibrationHomotopyAction ((isLeftFibration_iff_leftFibrations _).1
+    (isLeftFibration_simplicialUndercategoryProjection p))
 
-/-- For the constant diagram at `x`, the functor `F_p` is `Map(x, -) ^ [K]`, by an isomorphism
-that commutes with the action of all mapping spaces of `C`. -/
-def undercategoryHomotopyActionConstIso (K : SSet.{u}) (x : C _⦋0⦌) :
-    (undercategoryHomotopyAction (SSet.const x : K ⟶ C)).Iso
-      ((CovariantHomAction.homOutOf (V := SimplicialGeometricHomotopyCategory.{u})
-        (v C x)).cotensor ((Q).obj K)) :=
-  (leftFibrationHomotopyActionMapIso _
-    (leftFibrations_cotensor (leftFibrations_fixedSourceArrowsTarget x) K)
-    (constantConeToCotensor (K := K) x).left (Over.w _) (isIso_constantConeToCotensor x)).trans
-    ((cotensorHomotopyActionIso _ K).trans ((fixedSourceHomotopyActionIso x).cotensor _))
+/-- The comparison `C_{p/} ⟶ C^{p/}` identifies the two functors of a diagram. -/
+def simplicialUndercategoryHomotopyActionIso (p : K ⟶ C) :
+    (simplicialUndercategoryHomotopyAction p).Iso (undercategoryHomotopyAction p) :=
+  leftFibrationHomotopyActionMapIso _ _ (fatUndercategoryComparison p)
+    (fatUndercategoryComparison_projection p) (fun y ↦ by
+      have h : vertexFibreMap (fatUndercategoryComparison p)
+          (fatUndercategoryComparison_projection p) y =
+          fatUndercategoryFiberComparison p (SSet.const y) := by
+        apply vertexFibre_hom_ext
+        rw [vertexFibreMap_inclusion]
+        exact (fatUndercategoryFiberComparison_fst p _).symm
+      rw [h]
+      let := kanComplex_simplicialUndercategoryFiber p (SSet.const y)
+      let := kanComplex_fatUndercategoryFiber p (SSet.const y)
+      exact Localization.inverts Q simplicialGeometricWeakEquivalences _
+        (simplicialGeometricWeakEquivalences_of_homotopyInverse
+          (hasSimplicialHomotopyInverse_fatUndercategoryFiberComparison p _)))
 
-/-- Evaluation of the cotensor by a point. -/
-private def cotensorPointEvaluation (q : E ⟶ C) : leftFibrationCotensor q Δ[0] ⟶ E :=
-  CartesianMonoidalCategory.lift (stdSimplex.isTerminalObj₀.from _) (𝟙 _) ≫
-    uncurry (cotensorFst q Δ[0])
+private def pointIso (x : C _⦋0⦌) :
+    fatUndercategory (SSet.const x : Δ[0] ⟶ C) ≅ fixedSourceArrows x :=
+  fatUndercategoryPointIso (SSet.const x) ≪≫
+    eqToIso (congrArg fixedSourceArrows (SSet.yonedaEquiv_const x))
 
 omit [C.Quasicategory] in
-private theorem cotensorPointEvaluation_comp (q : E ⟶ C) :
-    cotensorPointEvaluation q ≫ q = leftFibrationCotensorProjection q Δ[0] := by
-  have h := (cotensorProbeEquiv q Δ[0] _ ⟨𝟙 _, rfl⟩).property
-  change uncurry (𝟙 _ ≫ cotensorFst q Δ[0]) ≫ q = _ at h
-  rw [Category.id_comp, Category.id_comp] at h
-  rw [cotensorPointEvaluation, Category.assoc, h, lift_snd_assoc, Category.id_comp]
+private theorem pointIso_target (x : C _⦋0⦌) :
+    (pointIso x).hom ≫ fixedSourceArrowsTarget x = fatUndercategoryProjection (SSet.const x) := by
+  have h {z : C _⦋0⦌} (hz : z = x) :
+      eqToHom (congrArg fixedSourceArrows hz) ≫ fixedSourceArrowsTarget x =
+        fixedSourceArrowsTarget z := by
+    subst hz
+    exact Category.id_comp _
+  rw [pointIso, Iso.trans_hom, eqToIso.hom, Category.assoc,
+    h (SSet.yonedaEquiv_const x), fatUndercategoryPointIso_hom_target]
+
+/-- The fibre of `C^{x/}` over `y` is the fibre of the arrows with source `x`. -/
+private def pointFibreIso (x y : C _⦋0⦌) :
+    fatUndercategoryFiber (SSet.const x : Δ[0] ⟶ C) (SSet.const y) ≅
+      vertexFibre (fixedSourceArrowsTarget x) y :=
+  vertexFibreMapIso (pointIso x) (pointIso_target x) y
+
+private def constantFibreCotensorIso (K : SSet.{u}) (x y : C _⦋0⦌) :
+    fatUndercategoryFiber (SSet.const x : K ⟶ C) (SSet.const y) ≅
+      vertexFibre (leftFibrationCotensorProjection (fixedSourceArrowsTarget x) K) y :=
+  vertexFibreMapIso ((Over.forget C).mapIso (fatConstantConeCotensorIso (K := K) x))
+    (Over.w (fatConstantConeCotensorIso (K := K) x).hom) y
 
 omit [C.Quasicategory] in
-private theorem isIso_cotensorPointEvaluation (q : E ⟶ C) : IsIso (cotensorPointEvaluation q) := by
-  have hs (X : SSet.{u}) : snd Δ[0] X ≫
-      CartesianMonoidalCategory.lift (stdSimplex.isTerminalObj₀.from X) (𝟙 X) = 𝟙 _ := by
-    apply CartesianMonoidalCategory.hom_ext
-    · exact stdSimplex.isTerminalObj₀.hom_ext _ _
-    · rw [Category.assoc, lift_snd, Category.comp_id, Category.id_comp]
-  let r : E ⟶ leftFibrationCotensor q Δ[0] := pullback.lift (curry (snd Δ[0] E)) q (by
-    apply MonoidalClosed.uncurry_injective
-    rw [MonoidalClosed.uncurry_natural_right, uncurry_curry, MonoidalClosed.uncurry_natural_left,
-      uncurry_curry, whiskerLeft_snd])
-  refine ⟨r, pullback.hom_ext ?_ ?_, ?_⟩
-  · apply MonoidalClosed.uncurry_injective
-    rw [Category.assoc, pullback.lift_fst, MonoidalClosed.uncurry_natural_left, uncurry_curry,
-      whiskerLeft_snd, cotensorPointEvaluation, ← Category.assoc, hs, Category.id_comp,
-      Category.id_comp]
-  · rw [Category.assoc, pullback.lift_snd, cotensorPointEvaluation_comp, Category.id_comp]
-  · have hr : r ≫ cotensorFst q Δ[0] = curry (snd Δ[0] E) := pullback.lift_fst _ _ _
-    rw [cotensorPointEvaluation, comp_lift_assoc, Category.comp_id,
-      show CartesianMonoidalCategory.lift (r ≫ stdSimplex.isTerminalObj₀.from _) r =
-        CartesianMonoidalCategory.lift (stdSimplex.isTerminalObj₀.from E) (𝟙 E) ≫ Δ[0] ◁ r by
-        apply CartesianMonoidalCategory.hom_ext
-        · exact stdSimplex.isTerminalObj₀.hom_ext _ _
-        · rw [lift_snd, Category.assoc, whiskerLeft_snd, lift_snd_assoc, Category.id_comp],
-      Category.assoc, ← MonoidalClosed.uncurry_natural_left, hr, uncurry_curry, lift_snd]
+/-- The isomorphism of simplicial sets in HTT Notation 4.4.4.8: for the constant diagram
+`p : K ⟶ C` at `x`, the fibre of `C^{p/}` over `y` is the simplicial set of maps from `K` to the
+fibre of `C^{x/}` over `y`. Here `C` can be any simplicial set. -/
+def fatUndercategoryConstFiberIso (K : SSet.{u}) (x y : C _⦋0⦌) :
+    fatUndercategoryFiber (SSet.const x : K ⟶ C) (SSet.const y) ≅
+      (ihom K).obj (fatUndercategoryFiber (SSet.const x : Δ[0] ⟶ C) (SSet.const y)) :=
+  constantFibreCotensorIso K x y ≪≫
+    leftFibrationCotensorFibreIso (fixedSourceArrowsTarget x) K (SSet.const y) ≪≫
+    (ihom K).mapIso (pointFibreIso x y).symm
 
-omit [C.Quasicategory] in
-private theorem isIso_vertexFibreMap {q : E ⟶ C} {q' : E' ⟶ C} (g : E ⟶ E') (hg : g ≫ q' = q)
-    [IsIso g] (y : C _⦋0⦌) : IsIso (vertexFibreMap g hg y) := by
-  have hg' : inv g ≫ q = q' := by rw [← hg, IsIso.inv_hom_id_assoc]
-  refine ⟨vertexFibreMap (inv g) hg' y, vertexFibre_hom_ext ?_, vertexFibre_hom_ext ?_⟩
-  · rw [Category.assoc, vertexFibreMap_inclusion, vertexFibreMap_inclusion_assoc,
-      IsIso.hom_inv_id, Category.comp_id, Category.id_comp]
-  · rw [Category.assoc, vertexFibreMap_inclusion, vertexFibreMap_inclusion_assoc,
-      IsIso.inv_hom_id, Category.comp_id, Category.id_comp]
-
-/-- For a vertex `x`, the functor `F_x` of `C_{x/} ⟶ C` is `Map(x, -)`. -/
+/-- For a vertex `x`, the functor `F_x` of `C^{x/} ⟶ C` is `Map(x, -)`. -/
 def undercategoryHomotopyActionVertexIso (x : C _⦋0⦌) :
     (undercategoryHomotopyAction (SSet.const x : Δ[0] ⟶ C)).Iso
       (CovariantHomAction.homOutOf (V := SimplicialGeometricHomotopyCategory.{u}) (v C x)) :=
-  let q := fixedSourceArrowsTarget x
-  let hq := leftFibrations_fixedSourceArrowsTarget x
-  (leftFibrationHomotopyActionMapIso _ (leftFibrations_cotensor hq Δ[0])
-    (constantConeToCotensor (K := Δ[0]) x).left (Over.w _) (isIso_constantConeToCotensor x)).trans
-    ((leftFibrationHomotopyActionMapIso _ hq (cotensorPointEvaluation q)
-      (cotensorPointEvaluation_comp q) (fun y ↦
-        have := isIso_cotensorPointEvaluation q
-        have := isIso_vertexFibreMap (cotensorPointEvaluation q)
-          (cotensorPointEvaluation_comp q) y
-        inferInstance)).trans (fixedSourceHomotopyActionIso x))
+  (leftFibrationHomotopyActionMapIso _ (leftFibrations_fixedSourceArrowsTarget x) _
+    (pointIso_target x) (fun y ↦ inferInstanceAs (IsIso ((Q).map (pointFibreIso x y).hom)))).trans
+    (fixedSourceHomotopyActionIso x)
 
 /-- The functor `F_x` is corepresented by `x` and the point of `F_x(x)` that corresponds to the
 identity. -/
@@ -539,11 +564,74 @@ theorem undercategoryHomotopyFunctor_vertex_isCorepresentedBy (x : C _⦋0⦌) :
   refine ((undercategoryHomotopyActionVertexIso x).isCorepresentedBy_comp_inv_iff _).2 ?_
   exact CovariantHomAction.homOutOf_isCorepresentedBy _
 
+/-- For the constant diagram at `x`, the functor `F_p` is `Map(x, -) ^ [K]`, by an isomorphism
+that commutes with the action of all mapping spaces of `C`. -/
+def undercategoryHomotopyActionConstIso (K : SSet.{u}) (x : C _⦋0⦌) :
+    (undercategoryHomotopyAction (SSet.const x : K ⟶ C)).Iso
+      ((CovariantHomAction.homOutOf (V := SimplicialGeometricHomotopyCategory.{u})
+        (v C x)).cotensor ((Q).obj K)) :=
+  (leftFibrationHomotopyActionMapIso _
+    (leftFibrations_cotensor (leftFibrations_fixedSourceArrowsTarget x) K) _
+    (Over.w (fatConstantConeCotensorIso (K := K) x).hom)
+    (fun y ↦ inferInstanceAs (IsIso ((Q).map (constantFibreCotensorIso K x y).hom)))).trans
+    ((cotensorHomotopyActionIso _ K).trans ((fixedSourceHomotopyActionIso x).cotensor _))
+
 /-- For the constant diagram at `x`, the values of `F_p` are `Map(x, y) ^ [K]`. -/
 def undercategoryHomotopyActionConstObjIso (K : SSet.{u}) (x y : C _⦋0⦌) :
     (undercategoryHomotopyAction (SSet.const x : K ⟶ C)).obj (v C y) ≅
       (ihom ((Q).obj K)).obj (homotopyMappingSpace C x y) :=
   (undercategoryHomotopyActionConstIso K x).app (v C y)
+
+private theorem cancel_middle {V : Type*} [Category* V] {A B D D' M N P R : V} (a : A ⟶ B)
+    (b : B ⟶ D) (i : D' ≅ D) (c : D ⟶ M) (d : M ⟶ N) (e : N ⟶ P) (f : P ⟶ R) :
+    (a ≫ b ≫ i.inv) ≫ (i.hom ≫ c ≫ d ≫ e) ≫ f = a ≫ b ≫ c ≫ d ≫ e ≫ f := by
+  simp
+
+/-- The isomorphism `F_p ≅ Map(x, -) ^ [K]` is induced by the isomorphisms of fibres
+`fatUndercategoryConstFiberIso`. So these isomorphisms are natural in `H`, as stated in HTT
+Notation 4.4.4.8. -/
+theorem undercategoryHomotopyActionConstIso_app (K : SSet.{u}) (x y : C _⦋0⦌)
+    [(fatUndercategoryFiber (SSet.const x : Δ[0] ⟶ C) (SSet.const y)).KanComplex] :
+    ((undercategoryHomotopyActionConstIso K x).app (v C y)).hom =
+      (undercategoryHomotopyActionObjIso (SSet.const x : K ⟶ C) y).hom ≫
+        (Q).map (fatUndercategoryConstFiberIso K x y).hom ≫
+          (geometricFunctionComplexIso K _).hom ≫
+            (ihom ((Q).obj K)).map ((undercategoryHomotopyActionObjIso _ y).inv ≫
+              ((undercategoryHomotopyActionVertexIso x).app (v C y)).hom) := by
+  let : (vertexFibre (fixedSourceArrowsTarget x) y).KanComplex :=
+    kanComplex_vertexFibre (leftFibrations_fixedSourceArrowsTarget x) y
+  have h₁ : ((undercategoryHomotopyActionConstIso K x).app (v C y)).hom =
+      (undercategoryHomotopyActionObjIso (SSet.const x : K ⟶ C) y).hom ≫
+        (Q).map (constantFibreCotensorIso K x y).hom ≫
+          (Q).map (leftFibrationCotensorFibreIso (fixedSourceArrowsTarget x) K
+            (SSet.const y)).hom ≫
+          (geometricFunctionComplexIso K (vertexFibre (fixedSourceArrowsTarget x) y)).hom ≫
+            (ihom ((Q).obj K)).map ((leftFibrationHomotopyActionObjIso
+              (leftFibrations_fixedSourceArrowsTarget x) y).inv ≫
+                ((fixedSourceHomotopyActionIso x).app (v C y)).hom) := by
+    change ((leftFibrationHomotopyActionMapIso _ _ _ _ _).app (v C y)).hom ≫
+      ((cotensorHomotopyActionIso _ K).app (v C y)).hom ≫
+        (((fixedSourceHomotopyActionIso x).cotensor ((Q).obj K)).app (v C y)).hom = _
+    rw [CovariantHomAction.Iso.cotensor_app_hom, leftFibrationHomotopyActionMapIso_app_hom,
+      cotensorHomotopyActionIso_app_hom,
+      Functor.map_comp]
+    exact cancel_middle _ _ (leftFibrationHomotopyActionObjIso _ y) _ _ _ _
+  have h₂ : (undercategoryHomotopyActionObjIso _ y).inv ≫
+      ((undercategoryHomotopyActionVertexIso x).app (v C y)).hom =
+        (Q).map (pointFibreIso x y).hom ≫ (leftFibrationHomotopyActionObjIso
+          (leftFibrations_fixedSourceArrowsTarget x) y).inv ≫
+            ((fixedSourceHomotopyActionIso x).app (v C y)).hom := by
+    change _ ≫ ((leftFibrationHomotopyActionMapIso _ _ _ _ _).app (v C y)).hom ≫
+      ((fixedSourceHomotopyActionIso x).app (v C y)).hom = _
+    rw [leftFibrationHomotopyActionMapIso_app_hom, undercategoryHomotopyActionObjIso]
+    simp only [Category.assoc, Iso.inv_hom_id_assoc]
+    rfl
+  rw [h₁, h₂, (ihom ((Q).obj K)).map_comp ((Q).map _), fatUndercategoryConstFiberIso]
+  simp only [Iso.trans_hom, Functor.mapIso_hom, Iso.symm_hom, Functor.map_comp, Category.assoc]
+  have h₃ : (Q).map ((ihom K).map (pointFibreIso x y).inv) ≫
+      (Q).map ((ihom K).map (pointFibreIso x y).hom) = 𝟙 _ :=
+    ((Q).mapIso ((ihom K).mapIso (pointFibreIso x y))).inv_hom_id
+  rw [← geometricFunctionComplexIso_naturality_assoc, reassoc_of% h₃]
 
 end Undercategories
 

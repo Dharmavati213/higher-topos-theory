@@ -1,9 +1,6 @@
 module
 
 import HigherToposTheory.Chapter4.EnrichedRepresentability
-import Mathlib.CategoryTheory.Monoidal.Types.Basic
-import Mathlib.CategoryTheory.Category.Preorder
-import Mathlib.CategoryTheory.Discrete.Basic
 
 /-!
 Over `Type`, the constant contravariant functor at a one-element type is represented by a
