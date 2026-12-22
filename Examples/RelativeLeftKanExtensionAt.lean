@@ -1,10 +1,8 @@
 module
 
 import HigherToposTheory.Chapter4.RelativeLeftKanExtensionAt
-import HigherToposTheory.Chapter1.CategoricalEquivalenceClosure
 import LeanFormalizations.Quasicategories.FilteredCategoricalEquivalence
 import LeanFormalizations.Quasicategories.StandardSimplexVertexRestriction
-import LeanFormalizations.Quasicategories.UndercategoryRelativeTrivialFibration
 
 /-!
 Take the identity of the walking arrow and the full subcategory on the vertex `0`.

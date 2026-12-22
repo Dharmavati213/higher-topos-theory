@@ -3,7 +3,7 @@ module
 import HigherToposTheory.Chapter4.RelativeLeftKanExtensionAt
 
 /-! The narrow module suffices to apply Remark 4.3.2.3 at every object at once. When the full
-subcategory contains all objects, every functor extends its restriction. -/
+subcategory contains all objects, every functor is a `p`-left Kan extension of its restriction. -/
 
 open CategoryTheory HigherToposTheory
 open HigherToposTheory.PointwiseKanExtension
