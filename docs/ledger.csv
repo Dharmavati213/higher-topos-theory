@@ -1459,7 +1459,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 7.3.2.6,Definition,7.3.2,778,760,planned,,
 7.3.2.7,Proposition,7.3.2,778,760,proved,HigherToposTheory.closedComplementSubterminalOrderIso | HigherToposTheory.closedComplementSubterminalOrderIso_apply,The actual full inclusion induces the isomorphism onto the upper interval.
 7.3.2.8,Corollary,7.3.2,779,761,proved,HigherToposTheory.ClosedComplementLocality.awayClass_subset_iff_subterminalClass_le,The inclusion of the original strongly saturated classes is equivalent to the order in the original quotient of subterminal vertices. The proof tests locality on the actual subterminal V and uses the original endpoints of the generating arrows.
-7.3.2.9,Corollary,7.3.2,779,761,planned,,
+7.3.2.9,Corollary,7.3.2,779,761,planned,HigherToposTheory.closedComplementLocaleOrderIso | HigherToposTheory.closedComplementLocaleOrderIso_apply | HigherToposTheory.IsInfinityTopos.closedComplement_locale | HigherToposTheory.IsInfinityTopos.closedComplement_zeroLocalic_locale,"Locale part proved: for every (-1)-truncated representative of U, the closed complement has locale {V : U ≤ V}, from 7.3.2.7. The 0-localic part is stated with 0-localic (Definition 6.4.5.8) and topological localization (Definition 6.2.1.4) as parameters and Propositions 6.4.5.9 and 7.3.2.3 as named hypotheses, since none of them is on main."
 7.3.2.10,Corollary,7.3.2,779,761,planned,,
 7.3.2.11,Lemma,7.3.2,779,761,planned,,
 7.3.2.12,Proposition,7.3.2,780,762,planned,,

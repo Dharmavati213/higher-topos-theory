@@ -1472,3 +1472,10 @@ example : List Lean.Name :=
     ``isRightAnodyne_of_section_fixedHomotopy,
     ``exists_fiberwiseHomotopy_section_not_leftAnodyne,
     ``exists_fiberwiseHomotopy_section_not_rightAnodyne]
+
+-- The locale of a closed subtopos (HTT Corollary 7.3.2.9)
+example : List Lean.Name := [
+  ``closedComplementLocaleOrderIso, ``closedComplementLocaleOrderIso_apply,
+  ``subterminalClass_surjective, ``orderIsoIci, ``orderIsoIci_apply_val,
+  ``IsInfinityTopos.closedComplement_locale,
+  ``IsInfinityTopos.closedComplement_zeroLocalic_locale]
