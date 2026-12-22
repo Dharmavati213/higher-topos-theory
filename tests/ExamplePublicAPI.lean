@@ -1083,3 +1083,15 @@ example : List Lean.Name :=
     ``HigherToposTheory.MarkedSimplicialPresheafDiagram.projectiveTrivialCofibrations,
     ``HigherToposTheory.coherentMarkedStraightening_map_projectiveTrivialCofibration,
     ``HigherToposTheory.identityStraighteningProjectiveLift_kan_exact]
+
+-- CechNerveEilenbergMacLane (HTT Proposition 6.2.3.17 and Lemma 7.2.2.11)
+example : List Lean.Name :=
+  [``isTruncatedMorphism_iff_of_pullbackSquare_effectiveEpimorphism,
+    ``connectedPointedObjects, ``arrowVertexOfEdge_mem_connectedPointedObjects_iff,
+    ``cechUnderlyingGroupoidConnectedPointed,
+    ``ConnectivityAmbient.isEffectiveEpimorphism_pointed_iff_isConnectedObject,
+    ``ConnectivityAmbient.isTruncatedObject_iff_pointed,
+    ``ConnectivityAmbient.isNConnectiveObject_succ_iff_pointed,
+    ``ConnectivityAmbient.isCategoricalEquivalence_cechUnderlyingGroupoid_connectedPointed_effectiveGroupObjects,
+    ``ConnectivityAmbient.exists_loopObject,
+    ``ConnectivityAmbient.isEilenbergMacLaneObject_succ_iff_of_isPullbackSquare]
