@@ -6,8 +6,9 @@ import HigherToposTheory.Chapter5.CompactProjectiveSpaces
 Examples for HTT Definitions 5.5.8.18 and 5.5.8.23 and Example 5.5.8.24.
 
 The space with two points is a compact projective object of the ∞-category of spaces. The discrete
-space on the natural numbers is a coproduct of points, but it is not compact and projective: its set
-of path components would be finite. So Remark 5.5.8.19 needs finite coproducts.
+space on the natural numbers is a coproduct of points, but it is not both compact and projective:
+its set of path components would be finite. So the objects which are compact and projective are not
+stable under infinite coproducts.
 -/
 
 open CategoryTheory Opposite HigherToposTheory SSet
