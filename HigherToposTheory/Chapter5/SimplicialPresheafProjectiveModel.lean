@@ -46,12 +46,12 @@ local instance (priority := 3000) selfEnrichedCategory : EnrichedCategory SSet.{
 variable {B D : SmallSimplicialCategory.{u}}
 
 /-- Pointwise geometric weak equivalences of simplicial presheaves. -/
-def pointwiseWeakEquivalences (B : SmallSimplicialCategory.{u}) :
+@[expose] def pointwiseWeakEquivalences (B : SmallSimplicialCategory.{u}) :
     MorphismProperty (SimplicialPresheafDiagram B) :=
   fun _ _ f ↦ ∀ b : B, simplicialGeometricWeakEquivalences (component f b)
 
 /-- Pointwise Kan fibrations of simplicial presheaves. -/
-def pointwiseFibrations (B : SmallSimplicialCategory.{u}) :
+@[expose] def pointwiseFibrations (B : SmallSimplicialCategory.{u}) :
     MorphismProperty (SimplicialPresheafDiagram B) :=
   fun _ _ f ↦ ∀ b : B, SSet.modelCategoryQuillen.J.rlp (component f b)
 
@@ -294,6 +294,22 @@ theorem extend_isQuillenAdjunction (i : B ⟶ D)
     rw [fD] at hp
     rw [fB]
     exact fun x ↦ by simpa only [component_restrict_map] using hp (i.obj x)
+
+/-- Enriched left Kan extension preserves projectively cofibrant diagrams. -/
+theorem extend_projectivelyCofibrant (i : B ⟶ D) {I X : SimplicialPresheafDiagram B}
+    {J : SimplicialPresheafDiagram D} (hI : IsInitial I) (hJ : IsInitial J)
+    (hX : EnrichedProductReflection.Diagram.projectiveCofibrations B (hI.to X)) :
+    EnrichedProductReflection.Diagram.projectiveCofibrations D (hJ.to ((extend i).obj X)) := by
+  intro U V p hp
+  have hp' : EnrichedProductReflection.Diagram.projectiveTrivialFibrations B
+      ((restrict i).map p) :=
+    fun x ↦ by simpa only [component_restrict_map] using hp (i.obj x)
+  have h := ((extendAdjunction i).hasLiftingProperty_iff (hI.to X) p).2 (hX _ hp')
+  refine ⟨fun {f g} sq ↦ ?_⟩
+  have := (extendAdjunction i).leftAdjoint_preservesColimits
+  let hI' : IsInitial ((extend i).obj I) := hI.isInitialObj (extend i) I
+  let sq' : CommSq (hI'.to U) ((extend i).map (hI.to X)) p g := ⟨hI'.hom_ext _ _⟩
+  exact ⟨⟨⟨sq'.lift, hJ.hom_ext _ _, sq'.fac_right⟩⟩⟩
 
 /-- Enriched left Kan extension carries a pointwise weak equivalence between projectively
 cofibrant simplicial presheaves to a pointwise weak equivalence. -/
