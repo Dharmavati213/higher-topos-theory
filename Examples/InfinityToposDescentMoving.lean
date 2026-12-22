@@ -1,6 +1,7 @@
 module
 
 import HigherToposTheory.Chapter6.InfinityToposDescentAmbient
+import HigherToposTheory.Chapter6.SliceGeometricMorphism
 import all Examples.GeometricMorphismHomotopyDimension
 import all Examples.OriginalArrowPushoutMoving
 
@@ -24,6 +25,13 @@ universe u
 noncomputable section
 
 private local instance : (Δ[0] : SSet.{0}).Quasicategory := quasicategory_stdSimplex 0
+
+/-- In the ambient universe `u + 1`, clause (1) of HTT Proposition 6.1.3.10 is the existing
+`IsInfinityTopos.hasSmallUniversalColimits`; `hasSmallUniversalColimits_anyUniverse` extends it to
+every ambient universe `max (u + 1) v`. -/
+example {X : SSet.{u + 1}} (hX : IsInfinityTopos.{u, u + 1} X) :
+    hX.hasSmallUniversalColimits_anyUniverse = hX.hasSmallUniversalColimits :=
+  rfl
 
 private theorem spacesTopos : IsInfinityTopos.{0, 1} spaces.{0} :=
   isInfinityTopos_of_iso presheaves.pointIso

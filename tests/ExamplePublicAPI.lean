@@ -1404,7 +1404,6 @@ example : List Lean.Name :=
   , ``IsInfinityTopos.hasSmallUniversalColimits_anyUniverse
   , ``IsInfinityTopos.hasCartesianArrowPushouts
   , ``IsInfinityTopos.isCartesianTransformation_of_pushoutSquare
-  , ``IsInfinityTopos.quasicategory_of_descent
   , ``IsQuasicategoryLeftAdjoint.hasCartesianArrowPushouts_of_leftExact
   , ``functorSpaces_hasCartesianArrowPushouts
   , ``isPushoutSquare_arrow_iff

@@ -483,14 +483,6 @@ theorem IsQuasicategoryLeftAdjoint.hasCartesianArrowPushouts_of_leftExact
     rw [← Category.assoc, coneEdge_one] at h
     exact h
 
-/-! ### Section 5: HTT Proposition 6.1.3.10 -/
-
-/-- Every ∞-topos is a quasicategory. -/
-theorem IsInfinityTopos.quasicategory_of_descent {X : SSet.{max (u + 1) v}}
-    (hX : IsInfinityTopos.{u, v} X) : X.Quasicategory := by
-  obtain ⟨_, _, _, _, ⟨M, -, -⟩, -, -, -⟩ := hX
-  exact M.targetQuasicategory
-
 end
 
 end HigherToposTheory
