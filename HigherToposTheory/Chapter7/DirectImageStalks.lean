@@ -232,10 +232,11 @@ theorem exists_isStalkTransformation_kSheafEvaluation
 end Stalks
 
 /-- Let `X` be a locally compact Hausdorff space and `f` a morphism of sheaves of spaces on `X`.
-Then `f` is an equivalence on stalks at `x` if and only if the values of the corresponding
-`K`-sheaves at `{x}` are equivalent by `f`. -/
+Then `f` is an equivalence on stalks at `x` if and only if it induces an equivalence
+`F_K({x}) ⟶ G_K({x})` of the values at `{x}` of the corresponding `K`-sheaves. -/
 theorem isStalkEquivalence_iff_isIso_kSheafEvaluation {X : Type u} [TopologicalSpace X] [T2Space X]
-    [LocallyCompactSpace X] {F G : (sheavesOfSpace (ULift.{u + 1} X) spaces.{u} : SSet.{u + 1}) _⦋0⦌}
+    [LocallyCompactSpace X]
+    {F G : (sheavesOfSpace (ULift.{u + 1} X) spaces.{u} : SSet.{u + 1}) _⦋0⦌}
     (f : Edge F G) (x : ULift.{u + 1} X) :
     IsStalkEquivalence f x ↔ IsIso (homMk (f.map (sheavesToKSheaves (ULift.{u + 1} X) spaces.{u}
       hasLeftExactFilteredColimits_spaces ≫ kSheafEvaluation spaces.{u} (pointCompact x)))) := by
@@ -305,7 +306,8 @@ theorem HasCoveringDimLE.isIso_homMk_sheafDirectImage_iff [ParacompactSpace Y] {
     IsIso (homMk (f.map (sheafDirectImage (uliftContinuousMap.{u, u + 1} p) spaces.{u}))) ↔
       ∀ y, IsIso (homMk (f.map (sheafInverseImage hasLeftExactFilteredColimits_spaces
         admitsSmallLimits_spaces (i := uliftContinuousMap.{u, u + 1} (j y))
-          (ULift.map_injective.2 (hj y)) ≫ sheafGlobalSections (ULift.{u + 1} (W y)) spaces.{u}))) :=
+          (ULift.map_injective.2 (hj y)) ≫
+            sheafGlobalSections (ULift.{u + 1} (W y)) spaces.{u}))) :=
   hY.isIso_homMk_iff_forall_isStalkEquivalence.trans
     ⟨fun h y ↦ (isStalkEquivalence_sheafDirectImage_iff f hp (hj y) (hW y)).1 (h _),
       fun h y ↦ (isStalkEquivalence_sheafDirectImage_iff f hp (hj y.down) (hW y.down)).2 (h _)⟩

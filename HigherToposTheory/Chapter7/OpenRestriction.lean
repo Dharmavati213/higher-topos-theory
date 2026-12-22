@@ -6,7 +6,6 @@ import HigherToposTheory.Chapter4.NerveHomotopyTheorems
 import all HigherToposTheory.Chapter7.DirectImageSheaves
 import all HigherToposTheory.Chapter7.IrreducibleSpaceShape
 import all HigherToposTheory.Chapter7.KSheafRestriction
-import all LeanFormalizations.Quasicategories.KanPullbackHomotopyEquivalence
 
 /-!
 # Restriction of sheaves to open subspaces, and open base change
@@ -41,7 +40,7 @@ the case of an open embedding, in which these hypotheses are not needed. For clo
   `IsSheaf.comp_imageOpens`, and `sheafOpenRestriction_isLeftAdjoint`.
 - `sheafDirectImage_sheafOpenRestriction_baseChange`: the equality `j^* p_* = p'_* j'^*`.
 - `isLeftAdjointableSquare_sheafDirectImage_open`: open base change, with
-  `isLeftAdjointableSquare_sheafDirectImage_opens` for the inclusion of an open subset.
+  `isLeftAdjointableSquare_sheafDirectImage_open_subset` for the inclusion of an open subset.
 -/
 
 public section
@@ -342,8 +341,8 @@ theorem isLeftAdjointableSquare_sheafDirectImage_open (C : SSet.{u}) [C.Quasicat
 
 /-- **Open base change to an open subset** `U` of `Y`, for a continuous map `p : X ⟶ Y` and its
 restriction `p⁻¹(U) ⟶ U`. -/
-theorem isLeftAdjointableSquare_sheafDirectImage_opens (C : SSet.{u}) [C.Quasicategory] {U : Set Y}
-    (hU : IsOpen U) :
+theorem isLeftAdjointableSquare_sheafDirectImage_open_subset (C : SSet.{u}) [C.Quasicategory]
+    {U : Set Y} (hU : IsOpen U) :
     IsLeftAdjointableSquare (strictSquareIso
       (sheafDirectImage_square (p := p) (i := ⟨((↑) : U → Y), continuous_subtype_val⟩)
         (p' := p.restrictPreimage U) (i' := ⟨((↑) : p ⁻¹' U → X), continuous_subtype_val⟩) C

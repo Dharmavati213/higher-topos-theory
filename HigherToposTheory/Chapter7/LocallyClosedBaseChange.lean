@@ -5,7 +5,6 @@ public import HigherToposTheory.Chapter7.OpenRestriction
 import HigherToposTheory.Chapter5.AdjunctionComposition
 import all HigherToposTheory.Chapter7.ClosedBaseChange
 import all HigherToposTheory.Chapter7.KSheafRestriction
-import all HigherToposTheory.Chapter7.SheafKSheafEquivalence
 
 /-!
 # Proper base change along locally closed embeddings
@@ -19,10 +18,14 @@ whose image is locally closed, with fibre product `W`:
 ```
 We show that the canonical map `i^* p_* ⟶ p'_* i'^*` of functors `Shv(X; C) ⟶ Shv(Z; C)` is an
 equivalence. This is the case of locally closed embeddings of the nonabelian proper base change
-theorem, [HTT Corollary 7.3.1.18](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=774), where
-`Z ⟶ Y` is an arbitrary continuous map of locally compact Hausdorff spaces. As in `ClosedBaseChange`
-and in [HTT Remark 7.3.1.19](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=774) the
-coefficients `C` are more general than spaces.
+theorem, [HTT Corollary 7.3.1.18](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=774). In print
+`Z ⟶ Y` is an arbitrary continuous map of locally compact Hausdorff spaces. This general case is not
+proved here.
+
+The printed statement is about sheaves of spaces, and
+[HTT Remark 7.3.1.19](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=774) discusses sheaves of
+complexes of abelian groups. Here, as in `ClosedBaseChange`, the coefficients `C` are any
+quasicategory with small limits and left exact small filtered colimits.
 
 ## Method
 
@@ -42,10 +45,10 @@ of the left adjoints of `j_*` and of `i₀_*`, and so it is left adjoint to `i_*
 - `areHomotopic_sheafInverseImage_comp`: restriction along a composite of injective maps.
 - `sheafInverseImage_isLeftAdjoint_of_isLocallyClosed`: the adjunction of `i^*` and `i_*` for a
   locally closed embedding `i`.
-- `isLeftAdjointableSquare_sheafDirectImage_of_isLocallyClosed`: proper base change along locally
-  closed embeddings, with `isLeftAdjointableSquare_sheafDirectImage_restrictPreimage_of_isLocallyClosed`
-  for locally closed subsets and `isLeftAdjointableSquare_sheafDirectImage_spaces_of_isLocallyClosed`
-  for sheaves of spaces.
+- `isLeftAdjointableSquare_sheafDirectImage_locallyClosed`: proper base change along locally closed
+  embeddings, with `isLeftAdjointableSquare_sheafDirectImage_locallyClosed_subset` for locally
+  closed subsets and `isLeftAdjointableSquare_sheafDirectImage_locallyClosed_spaces` for sheaves of
+  spaces.
 -/
 
 public section
@@ -311,8 +314,7 @@ variable {X Y Z W : Type u} [TopologicalSpace X] [TopologicalSpace Y] [Topologic
 
 /-- **Proper base change along a locally closed embedding**
 ([HTT Corollary 7.3.1.18](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=774) for locally
-closed embeddings, with coefficients as in
-[Remark 7.3.1.19](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=774)). Let
+closed embeddings, with more general coefficients). Let
 ```
   W --i'--> X
   |p'       |p
@@ -328,7 +330,7 @@ locally closed. Then the square of direct images
 ```
 is left adjointable: the canonical map `i^* p_* ⟶ p'_* i'^*`, the mate of `p_* i'_* = i_* p'_*`, is
 an equivalence. -/
-theorem isLeftAdjointableSquare_sheafDirectImage_of_isLocallyClosed [T2Space Z] [T2Space W]
+theorem isLeftAdjointableSquare_sheafDirectImage_locallyClosed [T2Space Z] [T2Space W]
     [LocallyCompactSpace Z] [LocallyCompactSpace W] [Small.{v} Z] [Small.{v} W] {i : C(Z, Y)}
     {p' : C(W, Z)} {i' : C(W, X)} {C : SSet.{u}} [C.Quasicategory]
     (hC : HasLeftExactFilteredColimits.{u, v} C) (hLim : AdmitsSmallLimits.{u, v} C)
@@ -352,7 +354,7 @@ theorem isLeftAdjointableSquare_sheafDirectImage_of_isLocallyClosed [T2Space Z] 
 /-- **Proper base change to a locally closed subset.** Let `p : X ⟶ Y` be a proper map of locally
 compact Hausdorff spaces and `T` a locally closed subset of `Y`. Then base change along the
 inclusion of `T` holds for `p` and its restriction `p⁻¹(T) ⟶ T`. -/
-theorem isLeftAdjointableSquare_sheafDirectImage_restrictPreimage_of_isLocallyClosed {C : SSet.{u}}
+theorem isLeftAdjointableSquare_sheafDirectImage_locallyClosed_subset {C : SSet.{u}}
     [C.Quasicategory] (hC : HasLeftExactFilteredColimits.{u, v} C)
     (hLim : AdmitsSmallLimits.{u, v} C) (hp : IsProperMap p) {T : Set Y} (hT : IsLocallyClosed T) :
     IsLeftAdjointableSquare (strictSquareIso
@@ -361,7 +363,7 @@ theorem isLeftAdjointableSquare_sheafDirectImage_restrictPreimage_of_isLocallyCl
         fun _ ↦ rfl)) :=
   have := hT.locallyCompactSpace
   have := (hT.preimage p.continuous).locallyCompactSpace
-  isLeftAdjointableSquare_sheafDirectImage_of_isLocallyClosed
+  isLeftAdjointableSquare_sheafDirectImage_locallyClosed
     (i := ⟨((↑) : T → Y), continuous_subtype_val⟩) (p' := p.restrictPreimage T)
     (i' := ⟨((↑) : p ⁻¹' T → X), continuous_subtype_val⟩) hC hLim hp
     (IsProperMap.restrictPreimage hp T) .subtypeVal .subtypeVal
@@ -371,7 +373,7 @@ theorem isLeftAdjointableSquare_sheafDirectImage_restrictPreimage_of_isLocallyCl
 omit [Small.{v} X] [Small.{v} Y] in
 /-- **Proper base change along a locally closed embedding, for sheaves of spaces.** As elsewhere in
 the Book, `Shv(X)` is formed on the copy of `X` in the next universe. -/
-theorem isLeftAdjointableSquare_sheafDirectImage_spaces_of_isLocallyClosed [T2Space Z] [T2Space W]
+theorem isLeftAdjointableSquare_sheafDirectImage_locallyClosed_spaces [T2Space Z] [T2Space W]
     [LocallyCompactSpace Z] [LocallyCompactSpace W] {i : C(Z, Y)} {p' : C(W, Z)} {i' : C(W, X)}
     (hp : IsProperMap p) (hp' : IsProperMap p') (hi : IsEmbedding i) (hi' : IsEmbedding i')
     (hl : IsLocallyClosed (Set.range i)) (h : ∀ w, p (i' w) = i (p' w))
@@ -380,10 +382,10 @@ theorem isLeftAdjointableSquare_sheafDirectImage_spaces_of_isLocallyClosed [T2Sp
       (p := uliftContinuousMap.{u, u + 1} p) (i := uliftContinuousMap.{u, u + 1} i)
       (p' := uliftContinuousMap.{u, u + 1} p') (i' := uliftContinuousMap.{u, u + 1} i')
       spaces.{u} fun w ↦ congrArg ULift.up (h w.down))) :=
-  isLeftAdjointableSquare_sheafDirectImage_of_isLocallyClosed
+  isLeftAdjointableSquare_sheafDirectImage_locallyClosed
     hasLeftExactFilteredColimits_spaces admitsSmallLimits_spaces
-    (isProperMap_uliftContinuousMap hp) (isProperMap_uliftContinuousMap hp') hi.uliftMap hi'.uliftMap
-    (by
+    (isProperMap_uliftContinuousMap hp) (isProperMap_uliftContinuousMap hp') hi.uliftMap
+    hi'.uliftMap (by
       convert hl.preimage continuous_uliftDown using 1
       ext y
       exact ⟨fun ⟨z, hz⟩ ↦ ⟨z.down, congrArg ULift.down hz⟩, fun ⟨z, hz⟩ ↦ ⟨⟨z⟩, ULift.ext hz⟩⟩)

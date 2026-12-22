@@ -1368,3 +1368,6 @@ public import HigherToposTheory.Chapter7.LeftAdjointableReflections
 public import HigherToposTheory.Chapter7.PosetColimitTransitivity
 public import HigherToposTheory.Chapter7.KSheafRestriction
 public import HigherToposTheory.Chapter7.ClosedBaseChange
+public import HigherToposTheory.Chapter7.OpenRestriction
+public import HigherToposTheory.Chapter7.LocallyClosedBaseChange
+public import HigherToposTheory.Chapter7.DirectImageStalks
