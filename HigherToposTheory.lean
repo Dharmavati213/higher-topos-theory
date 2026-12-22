@@ -753,6 +753,7 @@ public import HigherToposTheory.Chapter5.TwoVariableHomEdges
 public import HigherToposTheory.Chapter5.AdjointMappingSpaceComponents
 public import HigherToposTheory.Chapter5.AdjointMappingSpaceDiagrams
 public import HigherToposTheory.Chapter5.AdjointFunctorPairings
+public import HigherToposTheory.Chapter5.LeftAdjointSpaces
 public import HigherToposTheory.Chapter5.AdjointKanExtension
 public import HigherToposTheory.Chapter5.CartesianCorrespondenceRepresentability
 public import HigherToposTheory.Chapter5.EnrichedHomotopyAdjunction
@@ -1299,6 +1300,7 @@ public import HigherToposTheory.Chapter6.EffectiveEpimorphismBaseChange
 public import HigherToposTheory.Chapter6.GrothendieckTopologies
 public import HigherToposTheory.Chapter6.CoveringSievePlusConstruction
 public import HigherToposTheory.Chapter6.GeometricMorphismComposition
+public import HigherToposTheory.Chapter6.GeometricMorphismUniqueness
 public import HigherToposTheory.Chapter6.SubterminalPresheaves
 public import HigherToposTheory.Chapter6.SubterminalSpaceDiagrams
 public import HigherToposTheory.Chapter6.SliceConnectivity
