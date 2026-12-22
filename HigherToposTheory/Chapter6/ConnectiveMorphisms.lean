@@ -382,7 +382,7 @@ private theorem isNConnective_first (hC : ConnectivityAmbient C) {k : ℕ}
   obtain ⟨s, rfl⟩ := exists_edge_of_homotopyCategory_hom χ
   exact hcomp hχ₂ ((hC.isNConnective_iff_section hχ₁ k).1
     (hC.isNConnective_of_isPullbackSquare hS hsq hg))
-    (hC.isNConnective_of_isPullbackSquare ((isPullbackSquare_swap S).2 hS) hsq.swap hh)
+    (hC.isNConnective_of_isPullbackSquare ((isPullbackSquare_swap S).2 hS) hsq.swapSelfProduct hh)
 
 /-- If compositions are known in degree `k - 1`, then cancellation holds in degree `k`. -/
 private theorem isNConnective_second (hC : ConnectivityAmbient C) {k : ℕ}
@@ -396,7 +396,7 @@ private theorem isNConnective_second (hC : ConnectivityAmbient C) {k : ℕ}
   obtain ⟨χ, hχ₁, hχ₂⟩ := hS.exists_hom hsq.left hsq.top hsq.bottom hsq.right (𝟙 _) (homMk f)
     (by rw [Category.id_comp, hfg])
   obtain ⟨s, rfl⟩ := exists_edge_of_homotopyCategory_hom χ
-  have hq := hC.isNConnective_of_isPullbackSquare ((isPullbackSquare_swap S).2 hS) hsq.swap hh
+  have hq := hC.isNConnective_of_isPullbackSquare ((isPullbackSquare_swap S).2 hS) hsq.swapSelfProduct hh
   exact (hC.isNConnective_iff_of_isPullbackSquare hS hsq
     (isEffectiveEpimorphism_of_shiftedDegree hh)).1
       ((hC.isNConnective_iff_section hχ₁ k).2 (hC.isNConnective_first hcomp hχ₂ hq hf))
@@ -413,7 +413,7 @@ private theorem compStep (hC : ConnectivityAmbient C) (k : ℕ) : CompStep C (sh
       (by rw [Category.id_comp, hfg])
     obtain ⟨s, rfl⟩ := exists_edge_of_homotopyCategory_hom χ
     have hp := hC.isNConnective_of_isPullbackSquare hS hsq hg
-    exact (hC.isNConnective_iff_of_isPullbackSquare ((isPullbackSquare_swap S).2 hS) hsq.swap
+    exact (hC.isNConnective_iff_of_isPullbackSquare ((isPullbackSquare_swap S).2 hS) hsq.swapSelfProduct
       (isEffectiveEpimorphism_of_shiftedDegree hg)).1
         (hC.isNConnective_second ih hχ₂ ((hC.isNConnective_iff_section hχ₁ k).1 hp) hf)
 

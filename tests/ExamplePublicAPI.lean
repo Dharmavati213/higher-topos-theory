@@ -1401,8 +1401,8 @@ example : List Lean.Name :=
 
 -- IndKanExtension (HTT Lemma 5.3.5.8)
 example : List Lean.Name :=
-  [ ``HigherToposTheory.isKappaFiltered_printedYonedaDensityIndex_iff
-  , ``HigherToposTheory.isIndObject_printedYonedaVertex
+  [ ``HigherToposTheory.isKappaFiltered_printedYonedaDensityIndex_iff_indKanExtension
+  , ``HigherToposTheory.isIndObject_printedYonedaVertex_indKanExtension
   , ``HigherToposTheory.indYonedaEmbedding
   , ``HigherToposTheory.indYonedaEmbedding_ι
   , ``HigherToposTheory.indYonedaEmbedding_isFullyFaithful
@@ -1413,7 +1413,7 @@ example : List Lean.Name :=
   , ``HigherToposTheory.toIndYonedaEssentialImage
   , ``HigherToposTheory.toIndYonedaEssentialImage_ι
   , ``HigherToposTheory.categoricalEquivalences_toIndYonedaEssentialImage
-  , ``HigherToposTheory.hasSmallKappaFilteredColimits_indObjects
+  , ``HigherToposTheory.hasSmallKappaFilteredColimits_indObjects_indKanExtension
   , ``HigherToposTheory.isSmallKappaContinuous_indObjects_ι
   , ``HigherToposTheory.isPointwiseLeftKan_indYonedaEssentialImage_iff_representables
   , ``HigherToposTheory.hasPointwiseExtensions_indYonedaEssentialImage

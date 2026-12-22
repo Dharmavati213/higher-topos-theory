@@ -30,4 +30,3 @@ example {X : SSet.{u + 1}} [X.Quasicategory] (hX : IsInfinityTopos.{u, u + 1} X)
     (hL : IsQuasicategoryLeftAdjoint L (truncatedObjects 0 X).ι) {x y : X _⦋0⦌} (f : Edge x y)
     (hf : IsIso (homMk (f.map L))) : IsEffectiveEpimorphism f :=
   (hX.isEffectiveEpimorphism_iff_effectiveEpi_homMk_map hL f).2 inferInstance
-

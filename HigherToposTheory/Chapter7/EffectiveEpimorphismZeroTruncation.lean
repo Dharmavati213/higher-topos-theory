@@ -289,12 +289,12 @@ theorem exists_iso_pullback_image (hX : IsInfinityTopos.{u, u + 1} X) {v x t i w
   obtain ⟨φ, rfl⟩ := exists_edge_of_homotopyCategory_hom φ
   -- The projection `v ×_i w ⟶ v` is a base change of `p`, so its section is an effective
   -- epimorphism.
-  have hq := hC.isNConnective_of_isPullbackSquare (isPullbackSquare_swap _ |>.2 hs) hs'.swap hp'
+  have hq := hC.isNConnective_of_isPullbackSquare (isPullbackSquare_swap _ |>.2 hs) hs'.swapSelfProduct hp'
   obtain ⟨P, a, b, r, hr, hr'⟩ :=
     exists_isPullbackSquare_isSquareWithSides hC.isCartesianFibration e q
   have ha := hC.isNConnective_of_isPullbackSquare hr hr' hq
   have hb := hC.isNConnective_of_isPullbackSquare (n := 0) (isPullbackSquare_swap _ |>.2 hr)
-    hr'.swap ((isNConnective_zero_iff e).2 he)
+    hr'.swapSelfProduct ((isNConnective_zero_iff e).2 he)
   obtain ⟨σ, hσ₁, hσ₂⟩ := hr.exists_hom hr'.left hr'.top hr'.bottom hr'.right (𝟙 _) (homMk φ)
     ((Category.id_comp _).trans h₂.symm)
   obtain ⟨σ, rfl⟩ := exists_edge_of_homotopyCategory_hom σ

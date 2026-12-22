@@ -202,7 +202,7 @@ theorem nonconstantIndKanExtension :
   have hI : HigherToposTheory.IsKappaFiltered I κ :=
     (HigherToposTheory.isKappaFiltered_iff_shared I κ).2 (isKappaFiltered_stdSimplexOne hκ)
   obtain ⟨c, hBase, hColim⟩ :=
-    (hasSmallKappaFilteredColimits_indObjects C κ hκ).exists_colimit hI movingIndDiagram
+    (hasSmallKappaFilteredColimits_indObjects_indKanExtension C κ hκ).exists_colimit hI movingIndDiagram
   have hPres : IsColimitDiagram (c ≫ f) := hCont.preserves_colimit hI c hColim
   have hInclCont : IsSmallKappaContinuous.{1, 1, 0} (indObjects C κ).ι κ :=
     isSmallKappaContinuous_indObjects_ι C κ hκ

@@ -200,7 +200,7 @@ private def densityIndexOpIso (C : SSet.{u}) (F : (printedPresheaves C) _⦋0⦌
 
 /-- The canonical Yoneda density slice over a presheaf `F` is `κ`-filtered if
 and only if `F` belongs to `Ind_κ(C)`. -/
-theorem isKappaFiltered_printedYonedaDensityIndex_iff {C : SSet.{u}} [C.Quasicategory]
+theorem isKappaFiltered_printedYonedaDensityIndex_iff_indKanExtension {C : SSet.{u}} [C.Quasicategory]
     {κ : Cardinal.{v}} (F : (printedPresheaves C) _⦋0⦌) :
     IsKappaFiltered (printedYonedaDensityIndex C F) κ ↔ IsIndObject C κ F := by
   let : C.op.Quasicategory := quasicategory_op
@@ -237,7 +237,7 @@ set_option backward.isDefEq.respectTransparency false in
 set_option maxHeartbeats 600000 in
 /-- **HTT Remark 5.3.5.2.** Every representable presheaf belongs to `Ind_κ(C)`
 for every regular cardinal `κ`. -/
-theorem isIndObject_printedYonedaVertex {C : SSet.{u}} [C.Quasicategory]
+theorem isIndObject_printedYonedaVertex_indKanExtension {C : SSet.{u}} [C.Quasicategory]
     {κ : Cardinal.{v}} (hκ : κ.IsRegular) (x : C _⦋0⦌) :
     IsIndObject C κ (printedYonedaVertex x) := by
   let U := (SSet.uliftFunctor.{u + 1, u}).obj C
@@ -286,7 +286,7 @@ theorem isIndObject_printedYonedaVertex {C : SSet.{u}} [C.Quasicategory]
         opFunctorCompOpFunctorIso.app (simplicialOvercategory (SSet.const (ULift.up x) : Δ[0] ⟶ U))
     exact (isKappaFiltered_iff_of_iso e κ).2 (isKappaFiltered_pointOvercategory hκ (X := U) (ULift.up x))
   have hFilt2 := (hz.isKappaFiltered_op_iff κ).1 hFilt1
-  apply (isKappaFiltered_printedYonedaDensityIndex_iff (printedYonedaVertex x)).1
+  apply (isKappaFiltered_printedYonedaDensityIndex_iff_indKanExtension (printedYonedaVertex x)).1
   let p0 := simplicialUndercategoryProjection
     (SSet.const (SSet.opObjEquiv.symm (printedYonedaVertex x)) : Δ[0] ⟶ (printedPresheaves C).op)
   let eBack : ((Over.pullback jOp).obj (Over.mk p0)).left ≅
@@ -329,7 +329,7 @@ def indYonedaEmbedding (C : SSet.{u}) [C.Quasicategory]
     (κ : Cardinal.{v}) (hκ : κ.IsRegular) :
     (SSet.uliftFunctor.{u + 1, u}).obj C ⟶ (indObjects C κ : SSet.{u + 1}) :=
   SSet.Subcomplex.lift (printedYonedaEmbedding C)
-    (range_le_fullSubcategory_of_vertices _ _ fun x ↦ isIndObject_printedYonedaVertex hκ x.down)
+    (range_le_fullSubcategory_of_vertices _ _ fun x ↦ isIndObject_printedYonedaVertex_indKanExtension hκ x.down)
 
 @[simp, reassoc]
 theorem indYonedaEmbedding_ι (C : SSet.{u}) [C.Quasicategory]
@@ -545,7 +545,7 @@ private theorem factor_cone_into_fullSubcategory {K C : SSet.{u}}
   rw [Category.assoc, hc', hp]
 
 /-- `Ind_κ(C)` admits all `u`-small `κ`-filtered colimits. -/
-theorem hasSmallKappaFilteredColimits_indObjects (C : SSet.{u}) [C.Quasicategory]
+theorem hasSmallKappaFilteredColimits_indObjects_indKanExtension (C : SSet.{u}) [C.Quasicategory]
     (κ : Cardinal.{v}) (hκ : κ.IsRegular) :
     HasSmallKappaFilteredColimits.{u + 1, v, u} (indObjects C κ : SSet.{u + 1}) κ where
   quasicategory := inferInstance
@@ -560,7 +560,7 @@ theorem hasSmallKappaFilteredColimits_indObjects (C : SSet.{u}) [C.Quasicategory
 theorem isSmallKappaContinuous_indObjects_ι (C : SSet.{u}) [C.Quasicategory]
     (κ : Cardinal.{v}) (hκ : κ.IsRegular) :
     IsSmallKappaContinuous.{u + 1, v, u} (indObjects C κ).ι κ where
-  domain := hasSmallKappaFilteredColimits_indObjects C κ hκ
+  domain := hasSmallKappaFilteredColimits_indObjects_indKanExtension C κ hκ
   codomain := inferInstance
   preserves_colimit {K} _ hK c hc := by
     let i := (indObjects C κ).ι
@@ -869,7 +869,7 @@ theorem hasPointwiseExtensions_indYonedaEssentialImage (C : SSet.{u}) [C.Quasica
     subst v
     let := printedYonedaDensityIndex_degreewiseSmall C X.val
     have hK : IsKappaFiltered (printedYonedaDensityIndex C X.val) κ :=
-      (isKappaFiltered_printedYonedaDensityIndex_iff X.val).2
+      (isKappaFiltered_printedYonedaDensityIndex_iff_indKanExtension X.val).2
         ((mem_indObjects_obj_zero C κ X.val).1 X.property)
     have hi := isCofinal_of_isCategoricalEquivalence
       (.of_categoricalEquivalences _ (categoricalEquivalences_indDensityToEssentialImage C κ hκ X))
@@ -916,7 +916,7 @@ theorem isPointwiseLeftKan_indYonedaEssentialImage_of_isSmallKappaContinuous
   let m := indDensityToEssentialImage C κ hκ X
   let := printedYonedaDensityIndex_degreewiseSmall C X.val
   have hK : IsKappaFiltered K κ :=
-    (isKappaFiltered_printedYonedaDensityIndex_iff X.val).2
+    (isKappaFiltered_printedYonedaDensityIndex_iff_indKanExtension X.val).2
       ((mem_indObjects_obj_zero C κ X.val).1 X.property)
   have hcol : IsColimitDiagram (indYonedaDensityCone C κ hκ X ≫ f) :=
     hf.preserves_colimit hK (indYonedaDensityCone C κ hκ X)
@@ -1012,7 +1012,7 @@ private def presheafRepToLiftedInd (C : SSet.{u}) [C.Quasicategory]
         (printedYonedaEmbedding C).app (op ⦋0⦌) t.down := congrArg ULift.down ht.symm
     change IsIndObject C κ ((printedPresheaves C).map a.op x.val.down)
     rw [hv]
-    exact isIndObject_printedYonedaVertex hκ t.down.down⟩
+    exact isIndObject_printedYonedaVertex_indKanExtension hκ t.down.down⟩
   naturality _ _ _ := by ext x; rfl
 
 private def liftedIndRepToPresheafRepInv (C : SSet.{u}) [C.Quasicategory]
@@ -1134,7 +1134,7 @@ private theorem liftedPresheafRepCone_mem_ind (C : SSet.{u}) [C.Quasicategory]
     have htd : (((linkProjection rP _).app (op ⦋0⦌) z).val).down =
         (printedYonedaEmbedding C).app (op ⦋0⦌) t.down := congrArg ULift.down ht.symm
     rw [htd]
-    exact isIndObject_printedYonedaVertex hκ t.down.down
+    exact isIndObject_printedYonedaVertex_indKanExtension hκ t.down.down
   · rw [← hz]
     have hapex := ConcreteCategory.congr_hom
       (congr_app (linkEvaluation_inr rP (SSet.const (ULift.up X.val) : Δ[0] ⟶ _)) (op ⦋0⦌)) z
@@ -1337,7 +1337,7 @@ theorem isSmallKappaContinuous_of_isPointwiseLeftKan_indYonedaEssentialImage
       ⟨heq, terminalIsTerminal.hom_ext _ _,
         fun x ↦ (FullInclusionKanExtension.absolute_iff_relative _).2 (hKan x)⟩
     exact (hRel g rfl hgKan).areHomotopic hp (hRel g' hAgree hg'Kan)
-  refine ⟨hasSmallKappaFilteredColimits_indObjects C κ hκ, inferInstance, fun {K} _ hK c hc ↦ ?_⟩
+  refine ⟨hasSmallKappaFilteredColimits_indObjects_indKanExtension C κ hκ, inferInstance, fun {K} _ hK c hc ↦ ?_⟩
   have hci : IsColimitDiagram (c ≫ (indObjects C κ).ι) :=
     (isSmallKappaContinuous_indObjects_ι C κ hκ).preserves_colimit hK c hc
   have hLiftColim : IsColimitDiagram (IndAmbient.liftCone.{u + 1, u + 2} (c ≫ (indObjects C κ).ι)) :=
@@ -1425,7 +1425,7 @@ theorem exists_isPointwiseLeftKan_indYonedaRepresentables (C : SSet.{u}) [C.Quas
         subst v
         let := printedYonedaDensityIndex_degreewiseSmall C X.val
         have hK : IsKappaFiltered (printedYonedaDensityIndex C X.val) κ :=
-          (isKappaFiltered_printedYonedaDensityIndex_iff X.val).2
+          (isKappaFiltered_printedYonedaDensityIndex_iff_indKanExtension X.val).2
             ((mem_indObjects_obj_zero C κ X.val).1 X.property)
         have hi := isCofinal_of_isCategoricalEquivalence
           (.of_categoricalEquivalences _ (categoricalEquivalences_indDensityToRepresentables C κ hκ X))
