@@ -1693,4 +1693,185 @@ theorem hasProjectiveUnit_of_transfiniteComposition
 
 end TransfiniteUnit
 
+/-! ### Section 4: Cell attachments and relative cell complexes of walking-arrow cells -/
+
+section CellAttachment
+
+open ObjectFirst
+
+variable {V : Type u} [Category.{w} V] [MonoidalCategory V] [MonoidalClosed V]
+  [IsLocallyPresentable.{w} V] [ModelCategory V]
+
+omit [ModelCategory V] in
+private theorem hasColimits_enrichedCat (hR : ∀ K : V, (tensorRight K).IsLeftAdjoint) :
+    HasColimitsOfSize.{w, w} (EnrichedCat.{w, u, w} V) := by
+  let (Z : V) : PreservesColimitsOfSize.{w, w} (tensorLeft Z) :=
+    (ihom.adjunction Z).leftAdjoint_preservesColimits
+  let (Z : V) : PreservesColimitsOfSize.{w, w} (tensorRight Z) :=
+    letI := hR Z; (Adjunction.ofIsLeftAdjoint (tensorRight Z)).leftAdjoint_preservesColimits
+  let : IsLocallyPresentable.{w} (EnrichedCat.{w, u, w} V) :=
+    EnrichedCocompleteness.locallyPresentable
+  infer_instance
+
+section SingleCells
+
+variable {ι : Type w} [LinearOrder ι] [WellFoundedLT ι]
+
+noncomputable local instance : OrderBot (WithTop ι) := WellFoundedLT.toOrderBot _
+noncomputable local instance : SuccOrder (WithTop ι) := SuccOrder.ofLinearWellFoundedLT _
+
+omit [MonoidalClosed V] [IsLocallyPresentable.{w} V] [ModelCategory V] in
+private theorem preservesWellOrderContinuous_underForget (X : EnrichedCat.{w, u, w} V) :
+    PreservesWellOrderContinuousOfShape (WithTop ι) (Under.forget X) where
+  preservesColimitsOfShape m hm := by
+    let : OrderBot (Set.Iio m) :=
+      { bot := ⟨⊥, hm.bot_lt⟩
+        bot_le x := (bot_le : (⊥ : WithTop ι) ≤ x.1) }
+    have : IsConnected (Set.Iio m) := isConnected_of_isInitial _ isInitialBot
+    infer_instance
+
+omit [MonoidalClosed V] [IsLocallyPresentable.{w} V] [ModelCategory V] in
+/-- The single-cell stages of a `SingleCellRefinement` form a transfinite composition. -/
+private noncomputable def singleCellTransfinite {X₁ X₂ : Discrete ι ⥤ EnrichedCat.{w, u, w} V}
+    {τ : X₁ ⟶ X₂} {X Y : EnrichedCat.{w, u, w} V} {f : X ⟶ Y}
+    (R : TransfiniteCoproduct.SingleCellRefinement τ f) :
+    CategoryTheory.TransfiniteCompositionOfShape (WithTop ι)
+      ((R.diagram ⋙ Under.forget X).map (homOfLE bot_le : (⊥ : WithTop ι) ⟶ ⊤)) where
+  F := R.diagram ⋙ Under.forget X
+  isoBot := Iso.refl _
+  isWellOrderContinuous := by
+    have := R.continuous
+    have := preservesWellOrderContinuous_underForget (ι := ι) X
+    infer_instance
+  incl := (coconeOfDiagramTerminal isTerminalTop _).ι
+  isColimit := colimitOfDiagramTerminal isTerminalTop _
+  fac := by
+    dsimp [coconeOfDiagramTerminal]
+    rw [Category.id_comp]
+    rfl
+
+/-- A pushout of a coproduct of walking-arrow cells, refined into single-cell pushouts,
+satisfies statement `(2)` of HTT Proposition A.3.3.9 and lies in the left class of the
+Hom cells. -/
+private theorem singleCells_hasProjectiveUnit
+    (hR : ∀ K : V, (tensorRight K).IsLeftAdjoint) (allCofibrant : ∀ K : V, IsCofibrant K)
+    (productCof : ∀ (P Q : Arrow V), Cofibration P.hom → Cofibration Q.hom →
+      Cofibration (P □ Q).hom)
+    (I_V : MorphismProperty V) [IsSmall.{w} I_V] (hI : I_V.rlp = trivialFibrations V)
+    [HasColimitsOfSize.{w, w} (EnrichedCat.{w, u, w} V)]
+    {I : Type w} {S T : I → V} (g : ∀ t, S t ⟶ T t) (hg : ∀ t, Cofibration (g t)) (π : ι → I)
+    {X Y : EnrichedCat.{w, u, w} V} {f : X ⟶ Y}
+    {a : colimit (Discrete.functor fun i ↦ walkingArrow.{w, w, u} (S (π i))) ⟶ X}
+    {b : colimit (Discrete.functor fun i ↦ walkingArrow.{w, w, u} (T (π i))) ⟶ Y}
+    (sq : IsPushout (colim.map (Discrete.natTrans fun i ↦ homCell g (π i.as))) a b f) :
+    HasProjectiveUnit f ∧ (homCells g).rlp.llp f := by
+  let : HasPushouts (EnrichedCat.{w, u, w} V) :=
+    hasColimitsOfShape_of_equivalence (ULiftHomULiftCategory.equiv.{w, w} WalkingSpan).symm
+  let R := TransfiniteCoproduct.singleCellRefinementOfPushout _ sq
+  let T0 := singleCellTransfinite R
+  have hβ (β : WithTop ι) (hβ : ¬IsMax β) : ∃ i : ι, (i : WithTop ι) = β :=
+    WithTop.ne_top_iff_exists.1 (fun h ↦ hβ (h ▸ isMax_top))
+  have hstep_llp (β : WithTop ι) (hβ' : ¬IsMax β) :
+      (homCells g).rlp.llp (T0.F.map (homOfLE (Order.le_succ β))) := by
+    obtain ⟨i, rfl⟩ := hβ β hβ'
+    obtain ⟨l, r, hsq⟩ := R.isPushout i
+    exact MorphismProperty.of_isPushout hsq.flip
+      (MorphismProperty.le_llp_rlp _ _ (MorphismProperty.ofHoms.mk (π i)))
+  have hstep_hpu (β : WithTop ι) (hβ' : ¬IsMax β) :
+      HasProjectiveUnit (T0.F.map (homOfLE (Order.le_succ β))) := by
+    obtain ⟨i, rfl⟩ := hβ β hβ'
+    obtain ⟨l, r, hsq⟩ := R.isPushout i
+    intro L adj F hF
+    have := hg (π i)
+    exact walkingAttachment_unit_projectiveCofibration hR allCofibrant productCof I_V hI
+      (g (π i)) l hsq adj hF
+  let Tllp : ((homCells g).rlp.llp).TransfiniteCompositionOfShape (WithTop ι)
+      ((R.diagram ⋙ Under.forget X).map (homOfLE bot_le : (⊥ : WithTop ι) ⟶ ⊤)) :=
+    { toTransfiniteCompositionOfShape := T0
+      map_mem := hstep_llp }
+  have hBij (j : WithTop ι) :
+      Function.Bijective (T0.F.map (homOfLE (bot_le : (⊥ : WithTop ι) ≤ j))).obj :=
+    homCells_left_obj_bijective _ g
+      (MorphismProperty.transfiniteCompositionsOfShape_le _ _ _ (Tllp.iic j).mem)
+  have hpu := hasProjectiveUnit_of_transfiniteComposition hR allCofibrant productCof I_V hI
+    T0 hBij hstep_hpu
+  have hllp := MorphismProperty.transfiniteCompositionsOfShape_le _ _ _ Tllp.mem
+  let e : Arrow.mk ((R.diagram ⋙ Under.forget X).map
+      (homOfLE bot_le : (⊥ : WithTop ι) ⟶ ⊤)) ≅ Arrow.mk f :=
+    Arrow.isoMk ((Under.forget X).mapIso R.initial.symm) ((Under.forget X).mapIso R.terminal) (by
+      dsimp
+      calc R.initial.inv.right ≫ f
+          = R.initial.inv.right ≫
+              (R.initial.hom ≫ R.diagram.map (homOfLE bot_le : (⊥ : WithTop ι) ⟶ ⊤) ≫
+                R.terminal.hom).right := by rw [R.endMap]
+        _ = (R.diagram.map (homOfLE bot_le : (⊥ : WithTop ι) ⟶ ⊤)).right ≫
+              R.terminal.hom.right := by
+            rw [Under.comp_right, Under.comp_right, ← Category.assoc, ← Under.comp_right,
+              Iso.inv_hom_id, Under.id_right, Category.id_comp])
+  let : HasColimitsOfSize.{w, w} (EnrichedFunctorCategory V X V) := hasColimits_selfDiagrams' hR X
+  exact ⟨hasProjectiveUnit_of_arrowIso e hpu
+      (extensionLeftAdjunction selfEnrichedTensors (selfEnrichedCotensors hR) _),
+    (((homCells g).rlp.llp).arrow_mk_iso_iff e).1 hllp⟩
+
+end SingleCells
+
+/-- Statement `(2)` of HTT Proposition A.3.3.9 for one cell-attachment step built from the
+walking-arrow Hom generators `[1]_S → [1]_{S'}` (pushout of a coproduct of cells). -/
+theorem attachCells_hasProjectiveUnit
+    (hR : ∀ K : V, (tensorRight K).IsLeftAdjoint) (allCofibrant : ∀ K : V, IsCofibrant K)
+    (productCof : ∀ (P Q : Arrow V), Cofibration P.hom → Cofibration Q.hom →
+      Cofibration (P □ Q).hom)
+    (I_V : MorphismProperty V) [IsSmall.{w} I_V] (hI : I_V.rlp = trivialFibrations V)
+    {I : Type w} {S T : I → V} (g : ∀ t, S t ⟶ T t) (hg : ∀ t, Cofibration (g t))
+    {X Y : EnrichedCat.{w, u, w} V} {f : X ⟶ Y} (c : AttachCells.{w} (homCell g) f) :
+    HasProjectiveUnit f ∧ (homCells g).rlp.llp f := by
+  let := hasColimits_enrichedCat hR
+  obtain ⟨_, _⟩ := exists_wellFoundedLT c.ι
+  let τ : (Discrete.functor fun i : c.ι ↦ walkingArrow.{w, w, u} (S (c.π i))) ⟶
+      Discrete.functor fun i : c.ι ↦ walkingArrow.{w, w, u} (T (c.π i)) :=
+    Discrete.natTrans fun i ↦ homCell g (c.π i.as)
+  let e₁ : colimit (Discrete.functor fun i : c.ι ↦ walkingArrow.{w, w, u} (S (c.π i))) ≅
+      c.cofan₁.pt := colimit.isoColimitCocone ⟨c.cofan₁, c.isColimit₁⟩
+  let e₂ : colimit (Discrete.functor fun i : c.ι ↦ walkingArrow.{w, w, u} (T (c.π i))) ≅
+      c.cofan₂.pt := colimit.isoColimitCocone ⟨c.cofan₂, c.isColimit₂⟩
+  have hτ : colim.map τ ≫ e₂.hom = e₁.hom ≫ c.m := by
+    apply colimit.hom_ext
+    rintro ⟨i⟩
+    simp only [colim_map, e₁, e₂, colimit.isoColimitCocone_ι_hom_assoc]
+    rw [ι_colimMap_assoc, colimit.isoColimitCocone_ι_hom]
+    exact (c.hm i).symm
+  have sq : IsPushout (colim.map τ) (e₁.hom ≫ c.g₁) (e₂.hom ≫ c.g₂) f :=
+    c.isPushout.flip.of_iso e₁.symm e₂.symm (Iso.refl _) (Iso.refl _)
+      (by
+        simp only [Iso.symm_hom]
+        rw [Iso.eq_inv_comp, ← reassoc_of% hτ, Iso.hom_inv_id, Category.comp_id])
+      (by simp) (by simp) (by simp)
+  exact singleCells_hasProjectiveUnit hR allCofibrant productCof I_V hI g hg c.π sq
+
+/-- Statement `(2)` of HTT Proposition A.3.3.9 for a relative cell complex built from the
+walking-arrow Hom generators. -/
+theorem relativeCellComplex_hasProjectiveUnit
+    (hR : ∀ K : V, (tensorRight K).IsLeftAdjoint) (allCofibrant : ∀ K : V, IsCofibrant K)
+    (productCof : ∀ (P Q : Arrow V), Cofibration P.hom → Cofibration Q.hom →
+      Cofibration (P □ Q).hom)
+    (I_V : MorphismProperty V) [IsSmall.{w} I_V] (hI : I_V.rlp = trivialFibrations V)
+    {I : Type w} {S T : I → V} (g : ∀ t, S t ⟶ T t) (hg : ∀ t, Cofibration (g t))
+    {J : Type w} [LinearOrder J] [OrderBot J] [SuccOrder J] [WellFoundedLT J]
+    {X Y : EnrichedCat.{w, u, w} V} {k : X ⟶ Y}
+    (c : RelativeCellComplex.{w} (fun _ : J ↦ homCell g) k) :
+    HasProjectiveUnit k ∧ (homCells g).rlp.llp k := by
+  have hstep (j : J) (hj : ¬IsMax j) :=
+    attachCells_hasProjectiveUnit hR allCofibrant productCof I_V hI g hg (c.attachCells j hj)
+  let Tllp : ((homCells g).rlp.llp).TransfiniteCompositionOfShape J k :=
+    { toTransfiniteCompositionOfShape := c.toTransfiniteCompositionOfShape
+      map_mem j hj := (hstep j hj).2 }
+  have hBij (j : J) : Function.Bijective (c.F.map (homOfLE (bot_le : (⊥ : J) ≤ j))).obj :=
+    homCells_left_obj_bijective _ g
+      (MorphismProperty.transfiniteCompositionsOfShape_le _ _ _ (Tllp.iic j).mem)
+  exact ⟨hasProjectiveUnit_of_transfiniteComposition hR allCofibrant productCof I_V hI
+      c.toTransfiniteCompositionOfShape hBij (fun j hj ↦ (hstep j hj).1),
+    MorphismProperty.transfiniteCompositionsOfShape_le _ _ _ Tllp.mem⟩
+
+end CellAttachment
+
 end HigherToposTheory.EnrichedModel
