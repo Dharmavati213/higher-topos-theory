@@ -6,6 +6,7 @@ import Examples.PresheafHomotopyDimension
 import HigherToposTheory.Chapter7.PostnikovTowerLimits
 import HigherToposTheory.Chapter7.PostnikovTowerShift
 import HigherToposTheory.Chapter7.PostnikovTowerLifts
+import HigherToposTheory.Chapter7.PostnikovDiagonalConnectivity
 
 /-!
 # Postnikov pretowers of presheaves on a span
@@ -21,7 +22,11 @@ most `0`. We check, for this `X`:
   the legs of limit towers with connective steps (the statement which the source proves by criterion
   (∗) of HTT Remark 5.5.6.27). The hypotheses on the ∞-topos and on its local homotopy dimension
   are met by `X`. By reindexing towers (the shifted tower `F(∞) → ⋯ → F(k + 1) → F(k)` of a limit
-  tower is again a limit tower), it suffices to treat the leg `F(∞) ⟶ F(0)`.
+  tower is again a limit tower), it suffices to treat the leg `F(∞) ⟶ F(0)`;
+* the inductive step of the source: for a limit tower `F` there is a limit tower `G` (the diagonal
+  tower `F(∞) ×_{F(a)} F(∞)`) such that `F(∞) ⟶ F(0)` is `(m + 1)`-connective exactly when it is an
+  effective epimorphism and `G(∞) ⟶ G(0)` is `m`-connective (HTT Proposition 6.5.1.18); and
+  convergence relative to covers and to the connectivity of the steps of diagonal towers.
 -/
 
 open CategoryTheory Opposite SSet HigherToposTheory
@@ -103,5 +108,25 @@ example (hCover : ∀ y : (presheaves span) _⦋0⦌, ∃ (W : (presheaves span)
     LimitTowerBaseConnective (presheaves span) 0 :=
   limitTowerBaseConnective_zero_of_covers (isInfinityTopos_presheaves span).connectivityAmbient 0
     hCover
+
+/-- The diagonal tower of a limit tower of presheaves on `a ← x → b` and HTT Proposition 6.5.1.18
+for the leg `F(∞) ⟶ F(0)`. -/
+example (F : postnikovIndex.{1} ⟶ presheaves span) (hF : IsLimitTower F) :
+    ∃ G : postnikovIndex.{1} ⟶ presheaves span, IsLimitTower G ∧ ∀ m : ℕ,
+      (IsNConnective (((m + 1 : ℕ) : WithTop ℕ) : WithBot (WithTop ℕ)) (towerLeg F 0) ↔
+        IsEffectiveEpimorphism (towerLeg F 0) ∧
+          IsNConnective ((m : WithTop ℕ) : WithBot (WithTop ℕ)) (towerLeg G 0)) :=
+  hF.exists_diagonalTower_isNConnective_succ_iff (isInfinityTopos_presheaves span).connectivityAmbient
+    (isInfinityTopos_presheaves span).exists_isLimitDiagram_horn22
+
+/-- HTT Proposition 7.2.1.10 for presheaves on `a ← x → b`, relative to covers by objects with lifts
+along `0`-connective morphisms and to the connectivity of the steps of diagonal towers. -/
+example (hCover : ∀ y : (presheaves span) _⦋0⦌, ∃ (W : (presheaves span) _⦋0⦌) (c : Edge W y),
+      IsEffectiveEpimorphism c ∧ HasNConnectiveLifts (((0 : ℕ) : WithTop ℕ) : WithBot (WithTop ℕ)) W)
+    (hStep : DiagonalTowerStepsConnective (presheaves span)) :
+    letI := (isInfinityTopos_presheaves span).connectivityAmbient.quasicategory
+    PostnikovTowersConverge (presheaves span) :=
+  (isInfinityTopos_presheaves span).postnikovTowersConverge_of_covers (n := 0)
+    (isLocallyOfHomotopyDimensionLE_zero_presheaves span) hCover hStep
 
 end HigherToposTheoryExamples.PostnikovTowerConvergence

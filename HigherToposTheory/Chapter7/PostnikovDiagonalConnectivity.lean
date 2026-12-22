@@ -30,6 +30,12 @@ applies.
 * `IsLimitTower.exists_diagonalTower_isNConnective_succ_iff`: in a limit tower `F` there is a
   limit tower `G` (the diagonal tower) such that `F(∞) ⟶ F(0)` is `(m + 1)`-connective if and only
   if it is an effective epimorphism and `G(∞) ⟶ G(0)` is `m`-connective.
+* `limitTowerBaseConnective_succ`, `forall_limitTowerBaseConnective`: the induction on `m` of the
+  source proof, relative to the connectivity of the steps `G(j + 1) ⟶ G(j)` of diagonal towers
+  (`DiagonalTowerStepsConnective`, the observation of the source that these steps are base changes
+  of the diagonals of the steps of `F`).
+* `IsInfinityTopos.postnikovTowersConverge_of_covers`: HTT Proposition 7.2.1.10, relative to covers
+  with lifts along `n`-connective morphisms and to `DiagonalTowerStepsConnective`.
 -/
 
 public section
@@ -335,6 +341,13 @@ private instance : FunctorToTypes.Small.{u} (Λ[2, 2] : SSet.{u + 1}) := by
   obtain ⟨n, ⟨e⟩⟩ := Finite.exists_equiv_fin ((Λ[2, 2] : SSet.{u + 1}).obj d)
   exact Small.mk' (e.trans (Equiv.ulift : ULift.{u} (Fin n) ≃ Fin n).symm)
 
+/-- An ∞-topos has pullbacks. -/
+theorem IsInfinityTopos.exists_isLimitDiagram_horn22 {X : SSet.{u + 1}}
+    (hX : IsInfinityTopos.{u, u + 1} X) (d : (Λ[2, 2] : SSet.{u + 1}) ⟶ X) :
+    ∃ c : simplicialLeftCone (Λ[2, 2] : SSet.{u + 1}) ⟶ X,
+      simplicialLeftConeDiagram.app _ ≫ c = d ∧ IsLimitDiagram c :=
+  hX.admitsSmallLimits d
+
 /-- **HTT Proposition 7.2.1.10, relative to covers and the steps of diagonal towers.** Let `X` be
 an ∞-topos which is locally of homotopy dimension `≤ n`. Suppose that every object `y` admits an
 effective epimorphism `W ⟶ y` along which `n`-connective morphisms have lifts (for example a
@@ -349,7 +362,7 @@ theorem IsInfinityTopos.postnikovTowersConverge_of_covers {X : SSet.{u + 1}}
     letI := hX.connectivityAmbient.quasicategory
     PostnikovTowersConverge X :=
   hX.postnikovTowersConverge_of_limitTowerBaseConnective hn
-    (forall_limitTowerBaseConnective hX.connectivityAmbient (fun d ↦ hX.admitsSmallLimits d) hStep
+    (forall_limitTowerBaseConnective hX.connectivityAmbient hX.exists_isLimitDiagram_horn22 hStep
       (limitTowerBaseConnective_zero_of_covers hX.connectivityAmbient n hCover))
 
 end

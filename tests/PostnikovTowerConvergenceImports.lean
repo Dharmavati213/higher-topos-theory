@@ -6,6 +6,8 @@ import HigherToposTheory.Chapter7.InfinityToposLimits
 import HigherToposTheory.Chapter7.PostnikovTowerLimits
 import HigherToposTheory.Chapter7.PostnikovTowerShift
 import HigherToposTheory.Chapter7.PostnikovTowerLifts
+import HigherToposTheory.Chapter7.PostnikovDiagonalTower
+import HigherToposTheory.Chapter7.PostnikovDiagonalConnectivity
 
 open HigherToposTheory
 
@@ -94,3 +96,25 @@ example : List Lean.Name := [
   ``HasNConnectiveLifts,
   ``HasHomotopyDimensionLE.hasNConnectiveLifts,
   ``limitTowerBaseConnective_zero_of_covers]
+
+-- PostnikovDiagonalTower
+example : List Lean.Name := [
+  ``postnikovTopHomotopy,
+  ``towerTopEdge,
+  ``diagonalTowerCospan,
+  ``diagonalTowerCospan_comp_evalAtVertex,
+  ``IsLimitTower.exists_diagonalTower,
+  ``diagonalConeCollapse,
+  ``IsLimitDiagram.exists_coneMorphism,
+  ``IsLimitTower.exists_diagonalTower_leg_of_cone,
+  ``IsLimitTower.exists_diagonalTower_leg]
+
+-- PostnikovDiagonalConnectivity
+example : List Lean.Name := [
+  ``isNConnective_succ_iff_of_diagonalCone,
+  ``IsLimitTower.exists_diagonalTower_isNConnective_succ_iff,
+  ``DiagonalTowerStepsConnective,
+  ``limitTowerBaseConnective_succ,
+  ``forall_limitTowerBaseConnective,
+  ``IsInfinityTopos.exists_isLimitDiagram_horn22,
+  ``IsInfinityTopos.postnikovTowersConverge_of_covers]
