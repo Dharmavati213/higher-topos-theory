@@ -355,6 +355,7 @@ public import HigherToposTheory.Chapter1.TopologicalHomotopyProducts
 public import HigherToposTheory.Chapter2.CategoricalEquivalenceComparison
 public import HigherToposTheory.Chapter2.RelativeCones
 public import HigherToposTheory.Chapter2.RelativeRightConeBaseChange
+public import HigherToposTheory.Chapter2.CoherentIsomorphismGluing
 public import HigherToposTheory.Chapter2.CoherentRelativeFirstFiberNaturality
 public import HigherToposTheory.Chapter2.CovariantModelStructure
 public import HigherToposTheory.Chapter2.CovariantEquivalencePushouts
@@ -580,6 +581,8 @@ public import HigherToposTheory.Chapter3.EnrichedModel.KanEnrichedWeakEquivalenc
 public import HigherToposTheory.Chapter3.EnrichedModel.LocalFibrations
 public import HigherToposTheory.Chapter3.EnrichedModel.KanLocalFibrations
 public import HigherToposTheory.Chapter3.EnrichedModel.ExcellentModelCategory
+public import HigherToposTheory.Chapter3.EnrichedModel.KanInvertibility
+public import HigherToposTheory.Chapter3.EnrichedModel.KanExcellentModelCategory
 public import HigherToposTheory.Chapter3.EnrichedModel.SquareZeroCofibrancyCounterexample
 public import HigherToposTheory.Chapter3.EnrichedModel.AllWeakModel
 public import HigherToposTheory.Chapter3.CartesianMappingSimplexOpposite

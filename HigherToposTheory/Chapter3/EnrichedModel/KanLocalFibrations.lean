@@ -26,11 +26,14 @@ universe u o p
 
 namespace HigherToposTheory.EnrichedModel
 
-local instance : ModelCategory SSet.{u} := kanQuillenModelCategory
+attribute [local instance] kanQuillenModelCategory
 
-local instance : (weakEquivalences SSet.{u}).IsMonoidal := by
+/-- The weak homotopy equivalences are stable under products with a simplicial set. -/
+theorem isMonoidal_weakEquivalences_kan : (weakEquivalences SSet.{u}).IsMonoidal := by
   change simplicialGeometricWeakEquivalences.{u}.IsMonoidal
   infer_instance
+
+attribute [local instance] isMonoidal_weakEquivalences_kan
 
 variable {C : Type o} {D : Type p} [EnrichedCategory SSet.{u} C] [EnrichedCategory SSet.{u} D]
 
@@ -74,7 +77,7 @@ theorem isIsofibration_homotopyFunctor_kan_iff (F : EnrichedFunctor SSet.{u} C D
             homotopyObject (homotopyBase SSet.{u}) x'),
           (homotopyFunctor (homotopyBase SSet.{u}) F).map j.hom ≫
             eqToHom (congrArg (homotopyObject (homotopyBase SSet.{u}) (C := D)) hx) = i.hom := by
-      obtain ⟨x', rfl, j, hj⟩ := h x y 
+      obtain ⟨x', rfl, j, hj⟩ := h x y
         (eD.preimageIso (X := of.{u} (F.obj x)) (Y := of.{u} y) i)
       refine ⟨x', rfl, (SimplicialFunctor.geometricComponentComparison C).mapIso j, ?_⟩
       refine (Category.comp_id _).trans
