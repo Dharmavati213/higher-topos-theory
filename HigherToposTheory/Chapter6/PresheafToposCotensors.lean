@@ -1,6 +1,7 @@
 module
 
 public import HigherToposTheory.Chapter6.FiniteLimitCompletion
+public import Mathlib.CategoryTheory.Monoidal.Closed.InternalCurrying
 import all HigherToposTheory.Chapter6.FiniteLimitCompletion
 import all HigherToposTheory.Chapter6.PresheafLeftExactness
 
@@ -19,6 +20,11 @@ limits of each `{c} × D`.
 - `isInfinityTopos_presheaves`: `𝒫(D)` is an ∞-topos.
 - `exists_ambientLevelwiseLexCompletion`: the levelwise left exact completion of
   `D × Cᵒᵖ`, stated in the ambient universe of the ∞-topoi.
+- `curryFullIso`: currying identifies the functors `A × K ⟶ Y` satisfying a property
+  levelwise with the functors from `K` into the corresponding full subcategory of
+  `Fun(A, Y)`.
+- `areHomotopic_pre_app`, `areHomotopic_of_comp_fullSubcategory_ι`: homotopy invariance
+  of restriction and of full subcategories.
 -/
 
 public section
@@ -194,6 +200,203 @@ theorem exists_ambientLevelwiseLexCompletion
     rw [functionSpaceVertexEquiv_pre, Category.comp_id]
   exact (hES e₀).1 ⟨HomotopyCategory.mk ⟨_, hmemId⟩,
     ⟨eqToIso (congrArg HomotopyCategory.mk hres)⟩⟩ k
+
+/-! ### Currying and vertices of function spaces -/
+
+/-- `curry'` intertwines currying with the internal currying map. -/
+theorem curry'_ihomCurry {A K Y : SSet.{u}} (f : A ⊗ K ⟶ Y) :
+    curry' f ≫ ihomCurry A K Y = curry' (curry f) := by
+  apply uncurry_injective
+  apply uncurry_injective
+  rw [uncurry_natural_left, uncurry_natural_left]
+  simp only [curry', uncurry_curry]
+  rw [uncurry_uncurry_ihomCurry, associator_inv_naturality_right_assoc,
+    whiskerLeft_curry_ihom_ev_app, uncurry_natural_left, uncurry_curry, ← Category.assoc]
+  congr 1
+
+/-- The internal currying map sends the vertex of `f` to the vertex of `curry f`. -/
+theorem functionSpaceVertexEquiv_curry {A K Y : SSet.{u}} (f : A ⊗ K ⟶ Y) :
+    (ihomCurry A K Y).app (op ⦋0⦌) (functionSpaceVertexEquiv (A ⊗ K) Y f) =
+      functionSpaceVertexEquiv K ((ihom A).obj Y) (curry f) := by
+  simp only [functionSpaceVertexEquiv, Equiv.trans_apply, curryHomEquiv'_apply, Iso.homCongr_apply,
+    Iso.refl_hom, Category.comp_id, ← yonedaEquiv_comp, Category.assoc, curry'_ihomCurry]
+
+/-- The value of `curry f` at a vertex `k` is the vertex of the section `f(-, k)`. -/
+theorem curry_app_vertex {A K Y : SSet.{u}} (f : A ⊗ K ⟶ Y) (k : K _⦋0⦌) :
+    (curry f).app (op ⦋0⦌) k = functionSpaceVertexEquiv A Y (lift (𝟙 A) (SSet.const k) ≫ f) := by
+  simp only [functionSpaceVertexEquiv, Equiv.trans_apply, curryHomEquiv'_apply, Iso.homCongr_apply,
+    Iso.refl_hom, Category.comp_id]
+  conv_lhs => rw [← SSet.yonedaEquiv.apply_symm_apply k, ← SSet.yonedaEquiv_comp]
+  congr 1
+  apply uncurry_injective
+  rw [uncurry_natural_left, uncurry_curry, uncurry_natural_left, curry', uncurry_curry]
+  simp only [← Category.assoc]
+  congr 1
+  apply CartesianMonoidalCategory.hom_ext
+  · simp [CartesianMonoidalCategory.rightUnitor_hom]
+  · rw [Category.assoc, Category.assoc, lift_snd, comp_const, whiskerLeft_snd]
+    have hk : SSet.yonedaEquiv.symm k = (SSet.const k : (Δ[0] : SSet.{u}) ⟶ K) := by
+      apply SSet.yonedaEquiv.injective
+      rw [Equiv.apply_symm_apply, SSet.yonedaEquiv_const]
+    rw [hk, comp_const, comp_const]
+
+/-- The internal uncurrying map sends the vertex of `g` to the vertex of `uncurry g`. -/
+theorem ihomUncurry_vertex {A K Y : SSet.{u}} (g : K ⟶ (ihom A).obj Y) :
+    (ihomUncurry A K Y).app (op ⦋0⦌) (functionSpaceVertexEquiv K ((ihom A).obj Y) g) =
+      functionSpaceVertexEquiv (A ⊗ K) Y (uncurry g) := by
+  conv_lhs => rw [← curry_uncurry g, ← functionSpaceVertexEquiv_curry]
+  change (ihomCurry A K Y ≫ ihomUncurry A K Y).app _ _ = _
+  rw [ihomCurry_ihomUncurry]
+  rfl
+
+/-- Vertices of an uncurried map. -/
+theorem uncurry_app_vertex {K P Z : SSet.{u}} (g : P ⟶ (ihom K).obj Z) (k : K _⦋0⦌) (p : P _⦋0⦌) :
+    (uncurry g).app (op ⦋0⦌) (k, p) =
+      ((functionSpaceVertexEquiv K Z).symm (g.app (op ⦋0⦌) p)).app (op ⦋0⦌) k := by
+  have h := curry_app_vertex (uncurry g) p
+  rw [curry_uncurry] at h
+  rw [h, Equiv.symm_apply_apply]
+  change _ = (uncurry g).app _ ((lift (𝟙 K) (SSet.const p)).app _ k)
+  congr 1
+  refine Prod.ext rfl ?_
+  change p = (SSet.const p).app (op ⦋0⦌) k
+  simp [SSet.const_app]
+
+section CurryFull
+
+variable (A K Y : SSet.{u}) (R : (A ⟶ Y) → Prop)
+
+/-- The full subcategory of `Fun(A, Y)` on the functors satisfying `R`. -/
+abbrev funSub : ((ihom A).obj Y).Subcomplex :=
+  fullSubcategory _ fun v ↦ R ((functionSpaceVertexEquiv A Y).symm (HomotopyCategory.objEquiv v))
+
+/-- The full subcategory of `Fun(A × K, Y)` on the functors satisfying `R` levelwise. -/
+abbrev levelwiseSub : ((ihom (A ⊗ K)).obj Y).Subcomplex :=
+  fullSubcategory _ fun v ↦ ∀ k : K _⦋0⦌,
+    R (lift (𝟙 A) (SSet.const k) ≫
+      (functionSpaceVertexEquiv (A ⊗ K) Y).symm (HomotopyCategory.objEquiv v))
+
+private theorem curryFull_vertex (p : (levelwiseSub A K Y R : SSet.{u}) _⦋0⦌) (k : K _⦋0⦌) :
+    ((functionSpaceVertexEquiv K ((ihom A).obj Y)).symm
+      (((levelwiseSub A K Y R).ι ≫ ihomCurry A K Y).app (op ⦋0⦌) p)).app (op ⦋0⦌) k =
+      functionSpaceVertexEquiv A Y (lift (𝟙 A) (SSet.const k) ≫
+        (functionSpaceVertexEquiv (A ⊗ K) Y).symm p.val) := by
+  have hp : p.val = functionSpaceVertexEquiv (A ⊗ K) Y
+      ((functionSpaceVertexEquiv (A ⊗ K) Y).symm p.val) := (Equiv.apply_symm_apply _ _).symm
+  change ((functionSpaceVertexEquiv K _).symm ((ihomCurry A K Y).app _ p.val)).app _ k = _
+  conv_lhs => rw [hp, functionSpaceVertexEquiv_curry, Equiv.symm_apply_apply]
+  exact curry_app_vertex _ k
+
+/-- The map `Fun_R^{lw}(A × K, Y) ⟶ Fun(K, Fun_R(A, Y))` given by currying. -/
+def curryFullHom : (levelwiseSub A K Y R : SSet.{u}) ⟶ (ihom K).obj (funSub A Y R : SSet.{u}) :=
+  curry (Subcomplex.lift (uncurry ((levelwiseSub A K Y R).ι ≫ ihomCurry A K Y))
+    (range_le_fullSubcategory_of_vertices _ _ fun ⟨k, p⟩ ↦ by
+      change R ((functionSpaceVertexEquiv A Y).symm
+        ((uncurry ((levelwiseSub A K Y R).ι ≫ ihomCurry A K Y)).app (op ⦋0⦌) (k, p)))
+      rw [uncurry_app_vertex, curryFull_vertex, Equiv.symm_apply_apply]
+      exact (mem_fullSubcategory_obj_zero _ _).1 p.property k))
+
+/-- `curryFullHom` is the restriction of the internal currying map. -/
+theorem curryFullHom_ι : curryFullHom A K Y R ≫ (ihom K).map (funSub A Y R).ι =
+    (levelwiseSub A K Y R).ι ≫ ihomCurry A K Y := by
+  rw [curryFullHom, ← curry_natural_right, Subcomplex.lift_ι, curry_uncurry]
+
+/-- The inverse map `Fun(K, Fun_R(A, Y)) ⟶ Fun_R^{lw}(A × K, Y)` given by uncurrying. -/
+def curryFullInv : (ihom K).obj (funSub A Y R : SSet.{u}) ⟶ (levelwiseSub A K Y R : SSet.{u}) :=
+  Subcomplex.lift ((ihom K).map (funSub A Y R).ι ≫ ihomUncurry A K Y)
+    (range_le_fullSubcategory_of_vertices _ _ fun q ↦ by
+      intro k
+      let g := (functionSpaceVertexEquiv K (funSub A Y R : SSet.{u})).symm q
+      have hq : q = functionSpaceVertexEquiv K _ g := (Equiv.apply_symm_apply _ _).symm
+      change R (lift (𝟙 A) (SSet.const k) ≫ (functionSpaceVertexEquiv (A ⊗ K) Y).symm
+        ((ihomUncurry A K Y).app _ (((ihom K).map (funSub A Y R).ι).app _ q)))
+      rw [hq, functionSpaceVertexEquiv_post, ihomUncurry_vertex, Equiv.symm_apply_apply]
+      have hv := curry_app_vertex (uncurry (g ≫ (funSub A Y R).ι)) k
+      rw [curry_uncurry] at hv
+      have hm := (mem_fullSubcategory_obj_zero _ _).1 (g.app (op ⦋0⦌) k).property
+      change R ((functionSpaceVertexEquiv A Y).symm ((g ≫ (funSub A Y R).ι).app (op ⦋0⦌) k)) at hm
+      rwa [hv, Equiv.symm_apply_apply] at hm)
+
+/-- `curryFullInv` is the restriction of the internal uncurrying map. -/
+theorem curryFullInv_ι : curryFullInv A K Y R ≫ (levelwiseSub A K Y R).ι =
+    (ihom K).map (funSub A Y R).ι ≫ ihomUncurry A K Y :=
+  Subcomplex.lift_ι _ _
+
+/-- **Currying of levelwise full subcategories.**
+`Fun_R^{lw}(A × K, Y) ≅ Fun(K, Fun_R(A, Y))`. -/
+def curryFullIso : (levelwiseSub A K Y R : SSet.{u}) ≅ (ihom K).obj (funSub A Y R : SSet.{u}) where
+  hom := curryFullHom A K Y R
+  inv := curryFullInv A K Y R
+  hom_inv_id := by
+    apply (cancel_mono (levelwiseSub A K Y R).ι).1
+    rw [Category.assoc, curryFullInv_ι, ← Category.assoc, curryFullHom_ι, Category.assoc,
+      ihomCurry_ihomUncurry, Category.comp_id, Category.id_comp]
+  inv_hom_id := by
+    apply (cancel_mono ((ihom K).map (funSub A Y R).ι)).1
+    rw [Category.assoc, curryFullHom_ι, ← Category.assoc, curryFullInv_ι, Category.assoc,
+      ihomUncurry_ihomCurry, Category.comp_id, Category.id_comp]
+
+end CurryFull
+
+
+section Homotopies
+
+private theorem lift_const_app {A J : SSet.{u}} (j : J _⦋0⦌) (a : A _⦋0⦌) :
+    (lift (𝟙 A) (SSet.const j)).app (op ⦋0⦌) a = (a, j) := by
+  refine Prod.ext rfl ?_
+  change (SSet.const j).app (op ⦋0⦌) a = j
+  simp [SSet.const_app]
+
+private theorem coherentIso_vertex (j : SSet.coherentIso.{u} _⦋0⦌) :
+    j = SSet.coherentIso.x₀ ∨ j = SSet.coherentIso.x₁ := by
+  rcases h : (j : ComposableArrows WalkingIso.{u} 0).obj' 0 with _ | _
+  · exact Or.inl (ComposableArrows.ext₀ h)
+  · exact Or.inr (ComposableArrows.ext₀ h)
+
+/-- Homotopic functors induce homotopic restriction functors. -/
+theorem areHomotopic_pre_app {T M : SSet.{u}} [M.Quasicategory] {ψ ψ' : T ⟶ M}
+    (h : AreHomotopic ψ ψ') (Y : SSet.{u}) [Y.Quasicategory] :
+    AreHomotopic ((pre ψ).app Y) ((pre ψ').app Y) := by
+  have : SSet.coherentIso.{u}.KanComplex := coherentIso_kanComplex
+  obtain ⟨H, h₀, h₁⟩ := (areHomotopic_iff_exists_contractibleKanCylinder_hom
+    coherentIso_isWeaklyContractible coherentIso_x₀_ne_x₁ ψ ψ').1 h
+  let : ((ihom T).obj Y).Quasicategory := functorSimplicialSet_quasicategory _ _
+  have key : ∀ (x : SSet.coherentIso.{u} _⦋0⦌) (φ : T ⟶ M), lift (𝟙 T) (SSet.const x) ≫ H = φ →
+      lift (𝟙 ((ihom M).obj Y)) (SSet.const x) ≫
+        curry (lift (lift (fst T _) (snd T _ ≫ snd _ _) ≫ H) (snd T _ ≫ fst _ _) ≫
+          (ihom.ev M).app Y) = (pre φ).app Y := by
+    intro x φ hφ
+    rw [← curry_natural_left, ← curry_uncurry ((pre φ).app Y), uncurry_pre]
+    congr 1
+    rw [← Category.assoc, ← hφ]
+    congr 1
+  exact (areHomotopic_iff_exists_contractibleKanCylinder_hom
+    coherentIso_isWeaklyContractible coherentIso_x₀_ne_x₁ _ _).2 ⟨_, key _ ψ h₀, key _ ψ' h₁⟩
+
+/-- Homotopy of maps into a full subcategory may be checked in the ambient quasicategory. -/
+theorem areHomotopic_of_comp_fullSubcategory_ι {A Z : SSet.{u}} [Z.Quasicategory]
+    {P : ObjectProperty Z.HomotopyCategory} {f g : A ⟶ (fullSubcategory Z P : SSet.{u})}
+    (h : AreHomotopic (f ≫ (fullSubcategory Z P).ι) (g ≫ (fullSubcategory Z P).ι)) :
+    AreHomotopic f g := by
+  have : SSet.coherentIso.{u}.KanComplex := coherentIso_kanComplex
+  obtain ⟨H, h₀, h₁⟩ := (areHomotopic_iff_exists_contractibleKanCylinder_hom
+    coherentIso_isWeaklyContractible coherentIso_x₀_ne_x₁ _ _).1 h
+  have hr : Subcomplex.range H ≤ fullSubcategory Z P := by
+    refine range_le_fullSubcategory_of_vertices _ _ fun ⟨a, j⟩ ↦ ?_
+    rcases coherentIso_vertex j with rfl | rfl
+    · rw [← lift_const_app, ← ConcreteCategory.comp_apply, ← NatTrans.comp_app, h₀]
+      exact (mem_fullSubcategory_obj_zero _ _).1 (f.app _ a).property
+    · rw [← lift_const_app, ← ConcreteCategory.comp_apply, ← NatTrans.comp_app, h₁]
+      exact (mem_fullSubcategory_obj_zero _ _).1 (g.app _ a).property
+  refine (areHomotopic_iff_exists_contractibleKanCylinder_hom
+    coherentIso_isWeaklyContractible coherentIso_x₀_ne_x₁ _ _).2
+    ⟨Subcomplex.lift H hr, ?_, ?_⟩
+  · apply (cancel_mono (fullSubcategory Z P).ι).1
+    rw [Category.assoc, Subcomplex.lift_ι, h₀]
+  · apply (cancel_mono (fullSubcategory Z P).ι).1
+    rw [Category.assoc, Subcomplex.lift_ι, h₁]
+
+end Homotopies
 
 end
 
