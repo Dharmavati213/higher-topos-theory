@@ -2,15 +2,13 @@ module
 
 public import HigherToposTheory.Chapter7.EffectiveEpimorphismLocalSections
 
-import HigherToposTheory.Chapter4.FilteredDiagramSimplices
 import HigherToposTheory.Chapter4.FullSubcategoryFactorization
-import HigherToposTheory.Chapter4.NerveHomotopyTheorems
-import HigherToposTheory.Chapter4.OrdinaryQuillenTheoremA
 import all HigherToposTheory.Chapter5.FullFactorizationSystem
 import all HigherToposTheory.Chapter7.CoherentSpaceSheaves
 import all HigherToposTheory.Chapter7.EffectiveEpimorphismLocalSections
 import all HigherToposTheory.Chapter7.LocalFillersHomotopyGroups
 import HigherToposTheory.Chapter7.LocalSectionsEffectiveEpimorphisms
+import HigherToposTheory.Chapter7.PosetConeCofinality
 
 /-!
 # Equivalences of sheaves are detected on a basis closed under intersections
@@ -55,69 +53,6 @@ namespace HigherToposTheory
 
 noncomputable section
 
-private abbrev O := SSet.opFunctor.{u}
-
-section Poset
-
-variable {P : Type u} [PartialOrder P] {C : SSet.{u}} [C.Quasicategory]
-
-/-- Let `Q₀` be a subset of the poset `P` contained in the subset `Q₁`. Suppose that every element
-of `Q₁` below `u` is below an element of `Q₀` below `u`, and that `Q₀` is closed under binary
-infima. Then a cone at `u` is a limit over `Q₁` exactly when it is a limit over `Q₀`. -/
-private theorem isLimitDiagram_posetCone_iff_of_inf {Q₀ Q₁ : P → Prop} (hQ : ∀ x, Q₀ x → Q₁ x)
-    {u : P} (hdom : ∀ v ≤ u, Q₁ v → ∃ w ≤ u, Q₀ w ∧ v ≤ w)
-    (hinf : ∀ w w', Q₀ w → Q₀ w' → ∃ i, Q₀ i ∧ ∀ v, v ≤ i ↔ v ≤ w ∧ v ≤ w') (F : nerve Pᵒᵖ ⟶ C) :
-    IsLimitDiagram (posetCone Q₁ u ≫ F) ↔ IsLimitDiagram (posetCone Q₀ u ≫ F) := by
-  let j : (posetSubBelow Q₀ u)ᵒᵖ ⥤ (posetSubBelow Q₁ u)ᵒᵖ :=
-    { obj w := op ⟨w.unop.1, w.unop.2.1, hQ _ w.unop.2.2⟩
-      map f := (homOfLE (leOfHom f.unop)).op }
-  have hj : IsCofinal (nerveMap j.op) := by
-    rw [isCofinal_nerveMap_iff]
-    intro d
-    let v : posetSubBelow Q₁ u := d.unop.unop
-    -- The comma category is the opposite of a directed poset.
-    rw [← isWeaklyContractible_nerve_op_iff]
-    let S := StructuredArrow d j.op
-    have hle (s : S) : v.1 ≤ s.right.unop.unop.1 := leOfHom s.hom.unop.unop
-    let mk (w : P) (hw : w ≤ u) (hw₀ : Q₀ w) (hv : v.1 ≤ w) : S :=
-      StructuredArrow.mk (Y := op (op (⟨w, hw, hw₀⟩ : posetSubBelow Q₀ u)))
-        ((homOfLE hv : v ⟶ _).op.op)
-    have hom {s t : S} (h : s.right.unop.unop.1 ≤ t.right.unop.unop.1) : Nonempty (s ⟶ t) :=
-      ⟨StructuredArrow.homMk ((homOfLE h : s.right.unop.unop ⟶ t.right.unop.unop).op.op)
-        (Subsingleton.elim _ _)⟩
-    have hthin {s t : S} (f g : s ⟶ t) : f = g :=
-      StructuredArrow.hom_ext _ _ (Subsingleton.elim _ _)
-    have : CategoryTheory.IsFiltered Sᵒᵖ :=
-      { cocone_objs := fun s t ↦ by
-          obtain ⟨w, hw, h⟩ := hinf _ _ s.unop.right.unop.unop.2.2 t.unop.right.unop.unop.2.2
-          have hws := ((h w).1 le_rfl).1
-          have hwt := ((h w).1 le_rfl).2
-          let i := mk w (hws.trans s.unop.right.unop.unop.2.1) hw
-            ((h _).2 ⟨hle s.unop, hle t.unop⟩)
-          obtain ⟨f⟩ := hom (s := i) (t := s.unop) hws
-          obtain ⟨g⟩ := hom (s := i) (t := t.unop) hwt
-          exact ⟨op i, f.op, g.op, trivial⟩
-        cocone_maps := fun s t f g ↦ ⟨t, 𝟙 _, by rw [Quiver.Hom.unop_inj (hthin f.unop g.unop)]⟩
-        nonempty := by
-          obtain ⟨w, hw, hw₀, hv⟩ := hdom v.1 v.2.1 v.2.2
-          exact ⟨op (mk w hw hw₀ hv)⟩ }
-    exact isWeaklyContractible_nerve_of_isFiltered
-  have hcone : (simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u}) ×ₘ nerveMap j) :
-      simplicialJoin _ _ ⟶ simplicialJoin _ _) ≫ posetCone Q₁ u = posetCone Q₀ u := by
-    apply nerve_join_hom_ext
-    · intro y
-      rw [← Category.assoc, joinInl_map, Category.id_comp, posetCone_inl, posetCone_inl]
-    · intro y
-      rw [← Category.assoc, joinInr_map, Category.assoc, posetCone_inr, posetCone_inr]
-      rfl
-  have hconeF : simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u}) ×ₘ nerveMap j) ≫
-      (posetCone Q₁ u ≫ F) = posetCone Q₀ u ≫ F :=
-    (Category.assoc _ _ _).symm.trans (congrArg (· ≫ F) hcone)
-  exact (isLimitDiagram_restrict_iff_of_op_cofinal (isCofinal_op_nerveMap_of_isCofinal_op j hj)
-    (posetCone Q₁ u ≫ F)).trans (iff_of_eq (congrArg IsLimitDiagram hconeF))
-
-end Poset
-
 variable {X : Type u} [TopologicalSpace X] {C : SSet.{u}} [C.Quasicategory] {B : Set (Opens X)}
 
 /-- **Sections as limits over a basis.** Let `B` be a basis of `X` closed under binary
@@ -133,11 +68,11 @@ theorem IsSheaf.isLimitDiagram_posetCone_basis (hB : Opens.IsBasis B)
     obtain ⟨V, hV, hxV, hVU⟩ := Opens.isBasis_iff_nbhd.1 hB hx
     exact Set.mem_iUnion₂.2 ⟨V, ⟨V, hV, le_rfl, hVU⟩, hxV⟩
   -- The members of `B` contained in `U`.
-  have h := (isLimitDiagram_posetCone_iff_of_inf (Q₀ := fun V ↦ V ∈ B ∧ V ≤ U) (Q₁ := (· ∈ S))
-    (fun V hV ↦ ⟨V, hV.1, le_rfl, hV.2⟩) (fun V _ ⟨W, hW, hVW, hWU⟩ ↦ ⟨W, hWU, ⟨hW, hWU⟩, hVW⟩)
-    (fun V W hV hW ↦ ⟨V ⊓ W, ⟨hinf _ hV.1 _ hW.1, inf_le_left.trans hV.2⟩, fun _ ↦ le_inf_iff⟩)
-    F).1 (hF U S hS)
-  exact (isLimitDiagram_posetCone_congr (fun V hV ↦ and_iff_left hV) F).1 h
+  exact (isLimitDiagram_posetCone_iff_of_subset F (Q₁ := (· ∈ S))
+    (fun V hVU hV ↦ ⟨V, hV, le_rfl, hVU⟩)
+    fun V _ ⟨W, hW, hVW, hWU⟩ ↦ ⟨⟨W, hWU, hW, hVW⟩, .inr fun W₁ h₁ W₂ h₂ ↦ ⟨W₁ ⊓ W₂,
+      ⟨inf_le_left.trans h₁.1, hinf _ h₁.2.1 _ h₂.2.1, le_inf h₁.2.2 h₂.2.2⟩,
+      inf_le_left, inf_le_right⟩⟩).2 (hF U S hS)
 
 /-- **Sheaves are right Kan extensions from a basis.** If the basis `B` of `X` is closed under
 binary intersections, then every sheaf is a pointwise right Kan extension of its restriction to `B`.
