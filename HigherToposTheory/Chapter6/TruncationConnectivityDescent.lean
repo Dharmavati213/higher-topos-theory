@@ -13,24 +13,21 @@ import all HigherToposTheory.Chapter6.SlicePullbackSquares
 import all HigherToposTheory.Chapter6.VanishingHomotopyTruncatedMaps
 
 /-!
-# Descent of truncation and connectivity along effective epimorphisms
+# Descent of truncation along effective epimorphisms
 
-This module proves:
+This module proves **HTT Proposition 6.2.3.17** (`isTruncatedMorphism_of_slicePullback`,
+`isTruncatedMorphism_iff_of_pullbackSquare_effectiveEpimorphism`). In a quasicategory with
+pullbacks and universal simplicial colimits (in particular, in any semitopos or ∞-topos), take a
+pullback square along `g : S' ⟶ S` pulling back `f : X ⟶ S` to `f' : X' ⟶ S'`. If `f` is
+`k`-truncated, then so is `f'`. The converse holds whenever `g` is an effective epimorphism. The
+proof follows Lurie's induction on `k`. The base case `k ≤ -2` uses HTT Lemma 6.2.3.16
+(`isIso_of_effectiveEpimorphism_pullback`), and the inductive step uses HTT Lemma 5.5.6.15
+(`isTruncatedMorphism_iff_diagonal`) and left exactness of slice pullback functors.
 
-1. **HTT Proposition 6.2.3.17** (`isTruncatedMorphism_of_slicePullback`,
-   `isTruncatedMorphism_iff_of_pullbackSquare_effectiveEpimorphism`):
-   In a quasicategory with pullbacks and universal simplicial colimits (in particular, in any
-   semitopos or ∞-topos), given a pullback square along `g : S' ⟶ S` pulling back `f : X ⟶ S`
-   to `f' : X' ⟶ S'`, if `f` is `k`-truncated then so is `f'`, and the converse holds whenever
-   `g` is an effective epimorphism. The proof follows Lurie's induction on `k` (base case `k ≤ -2`
-   via HTT Lemma 6.2.3.16 `isIso_of_effectiveEpimorphism_pullback`, inductive step via HTT Lemma
-   5.5.6.15 `isTruncatedMorphism_iff_diagonal` and left exactness of slice pullback functors).
-2. **HTT Proposition 6.5.1.16(6), second assertion**
-   (`ConnectivityAmbient.isNConnective_of_functor`,
-   `ConnectivityAmbient.isNConnective_iff_of_pullbackSquare_effectiveEpimorphism`):
-   In any quasicategory satisfying `ConnectivityAmbient` (in particular, any ∞-topos), if the
-   pullback of `f : X ⟶ S` along an effective epimorphism `g : S' ⟶ S` is `n`-connective (for any
-   `n : WithBot (WithTop ℕ)`, including `∞`), then `f` is `n`-connective.
+The invariance of `k`-truncatedness under equivalence in `Fun(Δ¹, C)` is
+`isTruncatedMorphism_iff_of_areHomotopic` of `ConnectivityInvariance`. The corresponding descent
+of `n`-connectivity (HTT Proposition 6.5.1.16(6)) is
+`ConnectivityAmbient.isNConnective_iff_of_isPullbackSquare` of `ConnectiveMorphisms`.
 -/
 
 public section
@@ -74,57 +71,13 @@ theorem isTruncatedMorphism_iff_neg_two_of_le {C : SSet.{u}} [C.Quasicategory] {
         (LeanFormalizations.Quasicategories.rightMappingSpace_kanComplex e b) R.p R.fibration v
     exact (isHomotopyTruncated_iff_neg_two_of_le hk).2 (hf e R v)
 
-/-- A trivial Kan fibration preserves and detects `k`-truncatedness of morphisms. -/
-theorem isTruncatedMorphism_map_iff_of_trivialKanFibrations {C D : SSet.{u}} [C.Quasicategory]
-    [D.Quasicategory] {F : C ⟶ D} (hF : trivialKanFibrations F) (k : ℤ)
-    {x y : C _⦋0⦌} (f : Edge x y) :
-    IsTruncatedMorphism k f ↔ IsTruncatedMorphism k (f.map F) := by
-  let : (simplicialOvercategory (SSet.const y : (Δ[0] : SSet.{u}) ⟶ C)).Quasicategory :=
-    quasicategory_simplicialOvercategory _
-  let : (simplicialOvercategory
-      (SSet.const (F.app (op ⦋0⦌) y) : (Δ[0] : SSet.{u}) ⟶ D)).Quasicategory :=
-    quasicategory_simplicialOvercategory _
-  rw [isTruncatedMorphism_iff_isTruncatedObject_overcategory k f,
-    isTruncatedMorphism_iff_isTruncatedObject_overcategory k (f.map F)]
-  have hΨ : trivialKanFibrations (pointSliceMap F y) :=
-    (isRightFibration_of_trivialKanFibrations hF).trivialKanFibrations_pointSliceMap y
-  rw [trivialKanFibrations_eq_rlp_monomorphisms] at hΨ
-  have hcat : categoricalEquivalences (pointSliceMap F y) :=
-    categoricalEquivalence_of_rlp_monomorphisms hΨ
-  have h := (isTruncatedObject_iff_of_categoricalEquivalence (k := k) hcat
-    (overcategoryVertex f)).symm
-  rwa [pointSliceMap_overcategoryVertex] at h
-
-/-- **Invariance of `k`-truncatedness.** Equivalent morphisms in `Fun(Δ¹, C)` are `k`-truncated
-together, for every `k : ℤ`. -/
-theorem isTruncatedMorphism_iff_of_areHomotopic {C : SSet.{u}} [C.Quasicategory] {x y x' y' : C _⦋0⦌}
-    {f : Edge x y} {g : Edge x' y'}
-    (h : AreHomotopic (SSet.yonedaEquiv.symm f.edge : (Δ[1] : SSet.{u}) ⟶ C)
-      (SSet.yonedaEquiv.symm g.edge)) (k : ℤ) :
-    IsTruncatedMorphism k f ↔ IsTruncatedMorphism k g := by
-  obtain ⟨a, h₀, h₁⟩ := (functionSpaceIsoClass_eq_iff_exists_coherentHomotopy _ _).1
-    ((areHomotopic_iff_functionSpaceIsoClass_eq _ _).1 h)
-  let : ((ihom coherentIso.{u}).obj C).Quasicategory := functorSimplicialSet_quasicategory _ C
-  let e := Edge.mk' (SSet.yonedaEquiv a)
-  have key (v : coherentIso.{u} _⦋0⦌) := isTruncatedMorphism_map_iff_of_trivialKanFibrations
-    (trivialKanFibrations_coherentIsoEvaluation C v) k e
-  have he (v : coherentIso.{u} _⦋0⦌) : (e.map (coherentIsoEvaluation C v)).edge =
-      SSet.yonedaEquiv (a ≫ coherentIsoEvaluation C v) := by
-    rw [SSet.yonedaEquiv_comp]
-    rfl
-  refine (isTruncatedMorphism_iff_of_edge_eq (k := k) ?_).trans
-    ((key coherentIso.x₀).symm.trans ((key coherentIso.x₁).trans
-      (isTruncatedMorphism_iff_of_edge_eq (k := k) ?_)))
-  · rw [he, h₀, Equiv.apply_symm_apply]
-  · rw [he, h₁, Equiv.apply_symm_apply]
-
 /-- `k`-truncatedness is invariant under isomorphisms of arrows in the homotopy category. -/
 theorem isTruncatedMorphism_iff_of_commSq {C : SSet.{u}} [C.Quasicategory] {x y x' y' : C _⦋0⦌}
     {f : Edge x y} {g : Edge x' y'} (i : HomotopyCategory.mk x ≅ HomotopyCategory.mk x')
     (j : HomotopyCategory.mk y ≅ HomotopyCategory.mk y')
     (w : homMk f ≫ j.hom = i.hom ≫ homMk g) (k : ℤ) :
     IsTruncatedMorphism k f ↔ IsTruncatedMorphism k g :=
-  isTruncatedMorphism_iff_of_areHomotopic (areHomotopic_of_commSq i j w) k
+  isTruncatedMorphism_iff_of_areHomotopic (k := k) (areHomotopic_of_commSq i j w)
 
 /-! ### Effective epimorphisms and HTT Proposition 6.2.3.17 -/
 
@@ -673,118 +626,7 @@ theorem isTruncatedMorphism_iff_of_pullbackSquare_effectiveEpimorphism
           (isTruncatedObject_of_isFinal k hP_idz_final)).1 hPv_trunc)
     have hσ_trunc : IsTruncatedMorphism k (σ.map πz) :=
       isTruncatedMorphism_of_slicePullback hU hColim hgEff P k σ hPσ_trunc
-    exact (isTruncatedMorphism_iff_of_areHomotopic hσ k).1 hσ_trunc
-
-/-! ### Descent of connectivity (HTT Proposition 6.5.1.16(6), second assertion) -/
-
-/-- Effective epimorphisms in a slice descend along slice pullback by an effective epimorphism. -/
-theorem ConnectivityAmbient.isEffectiveEpimorphism_of_slicePullback {C : SSet.{u}}
-    (hC : ConnectivityAmbient C) {t z : C _⦋0⦌} {e : Edge t z}
-    (he : IsEffectiveEpimorphism e)
-    (P : SlicePullback (SSet.const t) (SSet.const z) (SSet.yonedaEquiv.symm e.edge))
-    {a b : (simplicialOvercategory (SSet.const z : (Δ[0] : SSet.{u}) ⟶ C)) _⦋0⦌} (σ : Edge a b)
-    (hσ : IsEffectiveEpimorphism ((σ.map P.functor).map (simplicialOvercategoryProjection _))) :
-    IsEffectiveEpimorphism (σ.map (simplicialOvercategoryProjection _)) := by
-  let := hC.quasicategory
-  refine hC.isEffectiveEpimorphism_of_injective _ fun T hT φ ψ hφψ ↦ ?_
-  dsimp only at hφψ
-  have h1 : homMk ((σ.map P.functor).map (simplicialOvercategoryProjection _)) ≫
-        (homMk (P.edge b) ≫ φ) =
-      homMk ((σ.map P.functor).map (simplicialOvercategoryProjection _)) ≫
-        (homMk (P.edge b) ≫ ψ) := by
-    rw [← Category.assoc, ← P.homMk_edge_naturality σ, ← Category.assoc, ← P.homMk_edge_naturality σ,
-      Category.assoc, Category.assoc, hφψ]
-  have h2 : homMk (P.edge b) ≫ φ = homMk (P.edge b) ≫ ψ := hσ.injective_homMk_comp hT h1
-  exact (P.isEffectiveEpimorphism_edge hC.hasUniversalColimitsOfShape
-    hC.exists_isInfinityColimit he b).injective_homMk_comp hT h2
-
-/-- **HTT Proposition 6.5.1.16(6), second assertion (slice form).** If the pullback of `v : x ⟶ z`
-along an effective epimorphism `e : t ⟶ z` is `n`-connective, then `v` is `n`-connective (for any
-`n : WithBot (WithTop ℕ)`, including `∞`). -/
-theorem ConnectivityAmbient.isNConnective_of_functor {C : SSet.{u}}
-    (hC : ConnectivityAmbient C) {t z : C _⦋0⦌} {e : Edge t z}
-    (he : IsEffectiveEpimorphism e)
-    (P : SlicePullback (SSet.const t) (SSet.const z) (SSet.yonedaEquiv.symm e.edge))
-    (v : (simplicialOvercategory (SSet.const z : (Δ[0] : SSet.{u}) ⟶ C)) _⦋0⦌)
-    {n : WithBot (WithTop ℕ)}
-    (hv : IsNConnective n (overVertexEdgeStruct t (P.functor.app (op ⦋0⦌) v))) :
-    IsNConnective n (overVertexEdgeStruct z v) := by
-  let := hC.quasicategory
-  cases n with
-  | bot => trivial
-  | coe n =>
-    refine ⟨?_, fun k hk ↦ ?_⟩
-    · refine hC.isEffectiveEpimorphism_of_injective _ fun T hT φ ψ hφψ ↦ ?_
-      dsimp only at hφψ
-      have hsq : homMk (overVertexEdgeStruct t (P.functor.app (op ⦋0⦌) v)) ≫ homMk e =
-          homMk (P.edge v) ≫ homMk (overVertexEdgeStruct z v) :=
-        homMk_comp_eq_of_square (P.yonedaEquiv_symm_overVertexEdgeStruct_functor v)
-          (P.objectSquare_zero v).symm (P.objectSquare_one v).symm
-          (P.yonedaEquiv_symm_overVertexEdgeStruct v)
-      have h1 : homMk (overVertexEdgeStruct t (P.functor.app (op ⦋0⦌) v)) ≫ (homMk e ≫ φ) =
-          homMk (overVertexEdgeStruct t (P.functor.app (op ⦋0⦌) v)) ≫ (homMk e ≫ ψ) := by
-        rw [← Category.assoc, hsq, Category.assoc, hφψ, ← Category.assoc, ← hsq, Category.assoc]
-      exact he.injective_homMk_comp hT (hv.1.injective_homMk_comp hT h1)
-    · have hkP := hv.2 k hk
-      rw [overcategoryVertex_overVertexEdgeStruct] at hkP ⊢
-      let : (simplicialOvercategory (SSet.const z : (Δ[0] : SSet.{u}) ⟶ C)).Quasicategory :=
-        quasicategory_simplicialOvercategory _
-      obtain ⟨q, hq, hlim⟩ := hC.exists_isLimitDiagram_overcategory z (∂Δ[k + 1] : SSet.{u})
-        (SSet.const v)
-      obtain ⟨κ, hκ⟩ := hlim.exists_isConstantConeMorphism hq
-      have hEffP : IsEffectiveEpimorphism
-          ((hκ.apexEdge.map P.functor).map (simplicialOvercategoryProjection _)) := by
-        have h' := (hC.hasTrivialHomotopyGroup_iff (hκ.comp P.functor)
-          (P.isLimitDiagram_comp_functor hlim)).1 hkP
-        have heq : ((hκ.apexEdge.map P.functor).map (simplicialOvercategoryProjection _)).edge =
-            ((hκ.comp P.functor).apexEdge.map (simplicialOvercategoryProjection _)).edge :=
-          congrArg ((simplicialOvercategoryProjection _).app (op ⦋1⦌))
-            (hκ.apexEdge_comp_edge P.functor).symm
-        exact (isEffectiveEpimorphism_iff_of_areHomotopic (heq ▸ AreHomotopic.refl _)).2 h'
-      exact (hC.hasTrivialHomotopyGroup_iff hκ hlim).2
-        (hC.isEffectiveEpimorphism_of_slicePullback he P hκ.apexEdge hEffP)
-
-/-- **HTT Proposition 6.5.1.16(6) (pullback-square form).** Given a pullback square in a
-`ConnectivityAmbient` quasicategory pulling back `f : x ⟶ z` along an effective epimorphism
-`g : t ⟶ z` to `f' : x' ⟶ t`, `f` is `n`-connective if and only if `f'` is `n`-connective (for
-every `n : WithBot (WithTop ℕ)`, including `∞`). -/
-theorem ConnectivityAmbient.isNConnective_iff_of_pullbackSquare_effectiveEpimorphism
-    {C : SSet.{u}} (hC : ConnectivityAmbient C)
-    {s : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ C} (hs : IsPullbackSquare s)
-    {x' t x z : C _⦋0⦌} {f' : Edge x' t} {p' : Edge x' x} {g : Edge t z} {f : Edge x z}
-    (hf' : lift (𝟙 (Δ[1] : SSet.{u})) (SSet.const (stdSimplex.obj₀Equiv.symm 0)) ≫ s =
-      SSet.yonedaEquiv.symm f'.edge)
-    (hp' : lift (SSet.const (stdSimplex.obj₀Equiv.symm 0)) (𝟙 (Δ[1] : SSet.{u})) ≫ s =
-      SSet.yonedaEquiv.symm p'.edge)
-    (hg : lift (SSet.const (stdSimplex.obj₀Equiv.symm 1)) (𝟙 (Δ[1] : SSet.{u})) ≫ s =
-      SSet.yonedaEquiv.symm g.edge)
-    (hf : lift (𝟙 (Δ[1] : SSet.{u})) (SSet.const (stdSimplex.obj₀Equiv.symm 1)) ≫ s =
-      SSet.yonedaEquiv.symm f.edge)
-    (hgEff : IsEffectiveEpimorphism g) (n : WithBot (WithTop ℕ)) :
-    IsNConnective n f ↔ IsNConnective n f' := by
-  let := hC.quasicategory
-  obtain ⟨P⟩ := nonempty_slicePullback hC.isCartesianFibration g
-  let v := overcategoryVertex f
-  have hv_edge : (overVertexEdgeStruct z v).edge = f.edge :=
-    overVertexEdgeStruct_overcategoryVertex f
-  have hv_proj : (simplicialOvercategoryProjection (SSet.const z)).app (op ⦋0⦌) v = x :=
-    simplicialOvercategoryProjection_overcategoryVertex f
-  let Pv := P.functor.app (op ⦋0⦌) v
-  let fPv := overVertexEdgeStruct t Pv
-  let pPv : Edge ((simplicialOvercategoryProjection (SSet.const t)).app (op ⦋0⦌) Pv) x :=
-    (P.edge v).ofEq rfl hv_proj
-  obtain ⟨α, hαf, -⟩ := exists_iso_of_two_pullbackSquares hs (P.isPullbackSquare_objectSquare v)
-    (p₂ := pPv) hf' hp' hg hf
-    (P.yonedaEquiv_symm_overVertexEdgeStruct_functor v).symm
-    (by exact P.objectSquare_zero v)
-    (P.objectSquare_one v)
-    (by rw [← P.yonedaEquiv_symm_overVertexEdgeStruct v, hv_edge])
-  have hcomp : IsNConnective n f' ↔ IsNConnective n fPv :=
-    isNConnective_iff_of_commSq α (Iso.refl _) (by simpa using hαf) n
-  have hfv : IsNConnective n f ↔ IsNConnective n (overVertexEdgeStruct z v) :=
-    isNConnective_iff_of_edge_eq hv_edge.symm n
-  rw [hfv, hcomp]
-  exact ⟨hC.isNConnective_functor P v, hC.isNConnective_of_functor hgEff P v⟩
+    exact (isTruncatedMorphism_iff_of_areHomotopic (k := k) hσ).1 hσ_trunc
 
 end
 

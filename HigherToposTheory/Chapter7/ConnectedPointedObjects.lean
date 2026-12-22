@@ -1,13 +1,16 @@
 module
 
 public import HigherToposTheory.Chapter6.CechNerveFunctor
+public import HigherToposTheory.Chapter6.ConnectedObjects
 public import HigherToposTheory.Chapter6.TruncationConnectivityDescent
 public import HigherToposTheory.Chapter7.InfinityToposConnectivity
 public import HigherToposTheory.Chapter7.PointedGroupObjects
+public import LeanFormalizations.Quasicategories.CylinderMappingComponents
 import HigherToposTheory.Chapter6.LeftExactLocalizations.ActualPullbackPrism
 import all HigherToposTheory.Chapter6.LeftExactLocalizations.BookCospanCoordinates
 import HigherToposTheory.Chapter6.LeftExactLocalizations.VerticalPullbackPrism
 import all HigherToposTheory.Chapter6.LimitsInSlices
+import HigherToposTheory.Chapter6.SelfProductSquares
 import HigherToposTheory.Chapter6.SquareShapeComparison
 import LeanFormalizations.Quasicategories.SuffixPointJoinHorn
 import all HigherToposTheory.Chapter5.TruncatedMorphisms
@@ -26,18 +29,19 @@ objects in a quasicategory satisfying `ConnectivityAmbient` (in particular, in a
 proves **HTT Lemma 7.2.2.11(1)**
 ([HTT p. 745](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=745), printed p. 727):
 
-- `IsNConnectiveObject`, `IsConnectedObject`, `connectedPointedObjects` (`X₀ ⊆ Fun(Δ¹, X)`).
+- `connectedPointedObjects` (`X₀ ⊆ Fun(Δ¹, X)`), over `IsConnectedObject` of `ConnectedObjects`.
 - `ConnectivityAmbient.exists_unified_diagonal`: for any morphism `p : x ⟶ y`, a single diagonal
-  edge `δ : x ⟶ x ×_y x` witnessing both HTT Lemma 5.5.6.15 (`isTruncatedMorphism_iff_diagonal`)
-  and HTT Proposition 6.5.1.18 (`ConnectivityAmbient.isNConnective_succ_iff`).
+  edge `δ : x ⟶ x ×_y x` of a self-product pullback square witnessing both HTT Lemma 5.5.6.15
+  (`isTruncatedMorphism_iff_diagonal`) and HTT Proposition 6.5.1.18
+  (`ConnectivityAmbient.isNConnective_succ_iff`).
 - `ConnectivityAmbient.isEffectiveEpimorphism_pointed_iff_isConnectedObject`: a pointed object
   `g : t ⟶ x` (`t` final) is an effective epimorphism if and only if `x` is connected.
-- `ConnectivityAmbient.isTruncatedObject_succ_iff_pointed` and
+- `ConnectivityAmbient.isTruncatedObject_iff_pointed` and
   `ConnectivityAmbient.isNConnectiveObject_succ_iff_pointed`: for a pointed effective epimorphism
-  `g : t ⟶ x` (`t` final), `x` is `(m + 1)`-truncated (resp. `(m + 1)`-connective) if and only if
-  `g` is `m`-truncated (resp. `m`-connective).
-- `IsTruncatedObject.of_productSquare` and `ConnectivityAmbient.isNConnectiveObject_of_productSquare_pointed`:
-  binary products preserve `k`-truncated objects and pointed `m`-connective objects.
+  `g : t ⟶ x` (`t` final), `x` is `k`-truncated (resp. `(m + 1)`-connective) if and only if
+  `g` is `(k - 1)`-truncated (resp. `m`-connective). These use
+  `IsPullbackSquare.exists_section_eq_baseChange_diagonal`, the descent of truncation
+  (HTT Proposition 6.2.3.17) and of connectivity (HTT Proposition 6.5.1.16(6)).
 - **HTT Lemma 7.2.2.11(1)**: `cechUnderlyingGroupoid` restricts unconditionally to a categorical
   equivalence `connectedPointedObjects C ⟶ effectiveGroupObjects C`, and under effectiveness of
   groupoid objects (`∀ U, IsGroupoidObject U → IsEffectiveGroupoid U`) to a categorical equivalence
@@ -48,7 +52,8 @@ public section
 
 open CategoryTheory Limits MonoidalCategory MonoidalClosed CartesianMonoidalCategory
   MorphismProperty Opposite SSet
-open LeanFormalizations.Quasicategories (IsFinal arrowEndpoint leftCylinderEndpoint
+open LeanFormalizations.Quasicategories (IsFinal arrowEndpoint arrowVertexOfEdge
+  arrowVertexOfEdge_endpoint_zero arrowVertexOfEdge_endpoint_one leftCylinderEndpoint
   exists_edge_of_homotopyCategory_hom simplicialJoin simplicialJoinInl simplicialJoinInr
   simplicialJoinBifunctor simplicialJoinStdIso simplicialJoinInl_naturality
   simplicialJoinInr_naturality simplicialJoinAssociator
@@ -63,105 +68,11 @@ namespace HigherToposTheory
 
 noncomputable section
 
-/-! ### Section 1: Connectivity of objects and connected pointed objects -/
+/-! ### Section 1: Connected pointed objects
 
-/-- An object `x` of a quasicategory `C` is `n`-connective if a morphism `x ⟶ t` to a final
-object `t` is `n`-connective (HTT Definition 6.5.1.10). -/
-@[expose] def IsNConnectiveObject {C : SSet.{u}} (n : WithBot (WithTop ℕ)) (x : C _⦋0⦌) : Prop :=
-  ∃ (t : C _⦋0⦌) (_ : IsFinal C t) (f : Edge x t), IsNConnective n f
-
-/-- For any chosen final object `t` and edge `f : x ⟶ t`, `x` is `n`-connective iff `f` is
-`n`-connective. -/
-theorem isNConnectiveObject_iff_of_isFinal {C : SSet.{u}} [C.Quasicategory]
-    {x t : C _⦋0⦌} (ht : IsFinal C t) (f : Edge x t) (n : WithBot (WithTop ℕ)) :
-    IsNConnectiveObject n x ↔ IsNConnective n f := by
-  constructor
-  · rintro ⟨t', ht', f', hf'⟩
-    exact (isNConnective_iff_of_isFinal ht' ht (Iso.refl _) f' f n).1 hf'
-  · exact fun hf ↦ ⟨t, ht, f, hf⟩
-
-/-- Connectivity of objects is invariant under isomorphism in the homotopy category. -/
-theorem isNConnectiveObject_iff_of_iso {C : SSet.{u}} [C.Quasicategory]
-    {x x' : C _⦋0⦌} (α : HomotopyCategory.mk x ≅ HomotopyCategory.mk x')
-    (n : WithBot (WithTop ℕ)) :
-    IsNConnectiveObject n x ↔ IsNConnectiveObject n x' := by
-  constructor
-  · rintro ⟨t, ht, f, hf⟩
-    obtain ⟨f', -⟩ := exists_edge_of_homotopyCategory_hom (α.inv ≫ homMk f)
-    exact ⟨t, ht, f', (isNConnective_iff_of_isFinal ht ht α f f' n).1 hf⟩
-  · rintro ⟨t, ht, f', hf'⟩
-    obtain ⟨f, -⟩ := exists_edge_of_homotopyCategory_hom (α.hom ≫ homMk f')
-    exact ⟨t, ht, f, (isNConnective_iff_of_isFinal ht ht α.symm f' f n).1 hf'⟩
-
-private theorem const_app_zero {X C : SSet.{u}} (x : C _⦋0⦌) (v : X _⦋0⦌) :
-    (SSet.const x : X ⟶ C).app (op ⦋0⦌) v = x := by
-  have h := congrArg SSet.yonedaEquiv (SSet.comp_const (SSet.yonedaEquiv.symm v) x)
-  rw [SSet.yonedaEquiv_comp, Equiv.apply_symm_apply, SSet.yonedaEquiv_const] at h
-  exact h
-
-/-- Every equivalence is `n`-connective for every `n : WithBot (WithTop ℕ)` (including `∞`). -/
-theorem ConnectivityAmbient.isNConnective_of_isIso {C : SSet.{u}} (hC : ConnectivityAmbient C)
-    {x y : C _⦋0⦌} (f : Edge x y) [IsIso (homMk f)] (n : WithBot (WithTop ℕ)) :
-    IsNConnective n f := by
-  let := hC.quasicategory
-  cases n with
-  | bot => trivial
-  | coe n =>
-    refine ⟨isEffectiveEpimorphism_of_isIso f inferInstance, fun k _ ↦ ?_⟩
-    let D := simplicialOvercategory (SSet.const y : (Δ[0] : SSet.{u}) ⟶ C)
-    let : D.Quasicategory := quasicategory_simplicialOvercategory _
-    obtain ⟨q, hq, hlim⟩ := hC.exists_isLimitDiagram_overcategory y (∂Δ[k + 1] : SSet.{u})
-      (SSet.const (overcategoryVertex f))
-    obtain ⟨κ, hκ⟩ := hlim.exists_isConstantConeMorphism hq
-    rw [hC.hasTrivialHomotopyGroup_iff hκ hlim]
-    have hvFinal : IsFinal D (overcategoryVertex f) :=
-      (isTruncatedObject_neg_two_iff_isFinal _).1
-        ((isTruncatedMorphism_iff_isTruncatedObject_overcategory (-2) f).1
-          ((isTruncatedMorphism_neg_two_iff_isIso f).2 inferInstance))
-    have hApexFinal : IsFinal D (SSet.yonedaEquiv (simplicialJoinInl (Δ[0] : SSet.{u}) _ ≫ q)) := by
-      rw [← isTruncatedObject_neg_two_iff_isFinal]
-      refine hlim.isTruncatedObject (k := -2) fun s ↦ ?_
-      have hs : (simplicialJoinInr (Δ[0] : SSet.{u}) (∂Δ[k + 1] : SSet.{u}) ≫ q).app (op ⦋0⦌) s =
-          overcategoryVertex f := by
-        rw [hq, const_app_zero]
-      rw [hs]
-      exact (isTruncatedObject_neg_two_iff_isFinal _).2 hvFinal
-    obtain ⟨h1⟩ := ((SimplicialMap.isHFinal_iff_isFinal _).2 hvFinal).isTerminal_homotopyCategory
-    obtain ⟨h2⟩ := ((SimplicialMap.isHFinal_iff_isFinal _).2 hApexFinal).isTerminal_homotopyCategory
-    have hiso : IsIso (homMk hκ.apexEdge) := by
-      have heq : homMk hκ.apexEdge = (h1.uniqueUpToIso h2).hom := h2.hom_ext _ _
-      rw [heq]; infer_instance
-    have hisoMap : IsIso (homMk (hκ.apexEdge.map (simplicialOvercategoryProjection _))) := by
-      have h := Functor.map_isIso (SSet.mapHomotopyCategory (simplicialOvercategoryProjection _))
-        (homMk hκ.apexEdge)
-      rwa [mapHomotopyCategory_map_homMk] at h
-    exact isEffectiveEpimorphism_of_isIso _ hisoMap
-
-/-- Every final object is `n`-connective for all `n`. -/
-theorem ConnectivityAmbient.isNConnectiveObject_of_isFinal {C : SSet.{u}}
-    (hC : ConnectivityAmbient C) {t : C _⦋0⦌} (ht : IsFinal C t) (n : WithBot (WithTop ℕ)) :
-    IsNConnectiveObject n t := by
-  let := hC.quasicategory
-  refine ⟨t, ht, Edge.id t, ?_⟩
-  have : IsIso (homMk (Edge.id t)) := by rw [HomotopyCategory.homMk_id]; infer_instance
-  exact hC.isNConnective_of_isIso (Edge.id t) n
-
-/-- Connectivity of objects is monotone downward in the degree. -/
-theorem IsNConnectiveObject.mono {C : SSet.{u}} {m n : WithBot (WithTop ℕ)} (hmn : m ≤ n)
-    {x : C _⦋0⦌} (hx : IsNConnectiveObject n x) : IsNConnectiveObject m x := by
-  obtain ⟨t, ht, f, hf⟩ := hx
-  refine ⟨t, ht, f, ?_⟩
-  cases m with
-  | bot => trivial
-  | coe m =>
-    cases n with
-    | bot => exact absurd hmn (by simp)
-    | coe n =>
-      exact ⟨hf.1, fun k hk ↦ hf.2 k (lt_of_lt_of_le hk (WithBot.coe_le_coe.1 hmn))⟩
-
-/-- A `1`-connective object is called **connected** (HTT Definition 6.5.1.10). -/
-@[expose] def IsConnectedObject {C : SSet.{u}} (x : C _⦋0⦌) : Prop :=
-  IsNConnectiveObject (((1 : ℕ) : WithTop ℕ) : WithBot (WithTop ℕ)) x
+Connectivity of objects (`IsNConnectiveObject`, HTT Definition 6.5.1.10) and connected objects
+(`IsConnectedObject`, HTT Definition 6.5.1.11) are those of `ConnectiveObjects` and
+`ConnectedObjects`. -/
 
 /-- The object property on `h(Fun(Δ¹, C))` selecting connected pointed objects `1 → X`
 (HTT Lemma 7.2.2.11(1)). -/
@@ -176,17 +87,22 @@ theorem IsNConnectiveObject.mono {C : SSet.{u}} {m n : WithBot (WithTop ℕ)} (h
     ((ihom (Δ[1] : SSet.{u})).obj C).Subcomplex :=
   fullSubcategory ((ihom (Δ[1] : SSet.{u})).obj C) (connectedPointedObjectProperty C)
 
-/-- Effective epimorphisms are closed under composition in a `ConnectivityAmbient` quasicategory. -/
-theorem ConnectivityAmbient.isEffectiveEpimorphism_comp {C : SSet.{u}}
-    (hC : ConnectivityAmbient C) {x y z : C _⦋0⦌} {f : Edge x y} {g : Edge y z} {h : Edge x z}
-    (hf : IsEffectiveEpimorphism f) (hg : IsEffectiveEpimorphism g)
-    (hcomp : homMk f ≫ homMk g = homMk h) :
-    IsEffectiveEpimorphism h := by
-  let := hC.quasicategory
-  refine hC.isEffectiveEpimorphism_of_injective h fun T hT φ ψ hφψ ↦ ?_
-  dsimp only at hφψ
-  rw [← hcomp, Category.assoc, Category.assoc] at hφψ
-  exact hg.injective_homMk_comp hT (hf.injective_homMk_comp hT hφψ)
+/-- The objects of `connectedPointedObjects C` are the connected pointed objects. -/
+theorem mem_connectedPointedObjects_iff {C : SSet.{u}}
+    (v : ((ihom (Δ[1] : SSet.{u})).obj C) _⦋0⦌) :
+    v ∈ (connectedPointedObjects C).obj (op ⦋0⦌) ↔
+      IsFinal C ((arrowEndpoint C 0).app (op ⦋0⦌) v) ∧
+        IsConnectedObject ((arrowEndpoint C 1).app (op ⦋0⦌) v) :=
+  mem_fullSubcategory_obj_zero _ v
+
+/-- The object of `Fun(Δ¹, C)` given by a morphism `p : t ⟶ x` is a connected pointed object if
+and only if `t` is final and `x` is connected. -/
+theorem arrowVertexOfEdge_mem_connectedPointedObjects_iff {C : SSet.{u}} {t x : C _⦋0⦌}
+    (p : Edge t x) :
+    arrowVertexOfEdge p ∈ (connectedPointedObjects C).obj (op ⦋0⦌) ↔
+      IsFinal C t ∧ IsConnectedObject x := by
+  rw [mem_connectedPointedObjects_iff, arrowVertexOfEdge_endpoint_zero,
+    arrowVertexOfEdge_endpoint_one]
 
 /-- A split epimorphism in a `ConnectivityAmbient` quasicategory is an effective epimorphism. -/
 theorem ConnectivityAmbient.isEffectiveEpimorphism_of_split {C : SSet.{u}}
@@ -1083,270 +999,44 @@ theorem ConnectivityAmbient.exists_unified_diagonal {C : SSet.{u}} (hC : Connect
     rw [hC.isNConnective_succ_iff hκ hlim m]
     exact and_congr_right fun _ ↦ (isNConnective_iff_of_edge_eq hδ_eq _).symm
 
-/-! ### Section 3: Elementary diagonal pullback square for pointed objects -/
+/-! ### Section 3: Pointed objects and their diagonals
 
-/-- A trivial pullback square with vertical sides `g` and horizontal sides `id`. -/
-private theorem isPullbackSquare_const_right {C : SSet.{u}} [C.Quasicategory]
-    {a b : C _⦋0⦌} (g : Edge a b) :
-    IsPullbackSquare (fst (Δ[1] : SSet.{u}) Δ[1] ≫ SSet.yonedaEquiv.symm g.edge) :=
-  SlicePullback.isPullbackSquare_fst (SSet.yonedaEquiv.symm g.edge)
+Let `g : t ⟶ x` be a pointed object, with `t` final, and let `p : x ⟶ t`. Then `g` is a section of
+`p`. By `IsPullbackSquare.exists_section_eq_baseChange_diagonal` the base change of the diagonal
+`δ : x ⟶ x ×_t x` along the base change `b` of `g` is equivalent to `g`. -/
 
-set_option maxHeartbeats 1600000 in
-/-- **Elementary diagonal pullback square for a pointed object.**
-Let `g : t ⟶ x` be a pointed object (`t` final) in a `ConnectivityAmbient` quasicategory `C`,
-and let `(x₂, R, π₁, π₂, δ)` be a unified diagonal for `p : x ⟶ t`. Then there exist an edge
-`i : x ⟶ x₂`, an edge `g' : t ⟶ x` with `homMk g' = homMk g`, and two pullback squares:
-1. `S_bot`, exhibiting `i : x ⟶ x₂` as a pullback of `g : t ⟶ x` along `π₁ : x₂ ⟶ x`;
-2. `S_top`, exhibiting `g' : t ⟶ x` as a pullback of `δ : x ⟶ x₂` along `i : x ⟶ x₂`. -/
-theorem ConnectivityAmbient.exists_pointed_diagonal_pullbackSquare {C : SSet.{u}}
-    (hC : ConnectivityAmbient C) {t x x2 : C _⦋0⦌} (ht : IsFinal C t)
-    (g : Edge t x) (p : Edge x t)
-    {R : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ C} {π₁ π₂ : Edge x2 x} {δ : Edge x x2}
-    (hR : IsPullbackSquare R)
-    (hR_π₁ : lift (𝟙 (Δ[1] : SSet.{u})) (SSet.const (stdSimplex.obj₀Equiv.symm 0)) ≫ R =
-      SSet.yonedaEquiv.symm π₁.edge)
-    (hR_π₂ : lift (SSet.const (stdSimplex.obj₀Equiv.symm 0)) (𝟙 (Δ[1] : SSet.{u})) ≫ R =
-      SSet.yonedaEquiv.symm π₂.edge)
-    (hR_p1 : lift (SSet.const (stdSimplex.obj₀Equiv.symm 1)) (𝟙 (Δ[1] : SSet.{u})) ≫ R =
-      SSet.yonedaEquiv.symm p.edge)
-    (hR_p2 : lift (𝟙 (Δ[1] : SSet.{u})) (SSet.const (stdSimplex.obj₀Equiv.symm 1)) ≫ R =
-      SSet.yonedaEquiv.symm p.edge)
-    (hδπ₁ : homMk δ ≫ homMk π₁ = 𝟙 (HomotopyCategory.mk x))
-    (hδπ₂ : homMk δ ≫ homMk π₂ = 𝟙 (HomotopyCategory.mk x)) :
-    ∃ (i : Edge x x2) (g' : Edge t x)
-      (S_bot S_top : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ C),
-      homMk g' = homMk g ∧
-      IsPullbackSquare S_bot ∧
-      lift (𝟙 _) (SSet.const (stdSimplex.obj₀Equiv.symm 0)) ≫ S_bot = SSet.yonedaEquiv.symm i.edge ∧
-      lift (SSet.const (stdSimplex.obj₀Equiv.symm 0)) (𝟙 _) ≫ S_bot = SSet.yonedaEquiv.symm p.edge ∧
-      lift (SSet.const (stdSimplex.obj₀Equiv.symm 1)) (𝟙 _) ≫ S_bot = SSet.yonedaEquiv.symm π₁.edge ∧
-      lift (𝟙 _) (SSet.const (stdSimplex.obj₀Equiv.symm 1)) ≫ S_bot = SSet.yonedaEquiv.symm g.edge ∧
-      IsPullbackSquare S_top ∧
-      lift (𝟙 _) (SSet.const (stdSimplex.obj₀Equiv.symm 0)) ≫ S_top = SSet.yonedaEquiv.symm g'.edge ∧
-      lift (SSet.const (stdSimplex.obj₀Equiv.symm 0)) (𝟙 _) ≫ S_top = SSet.yonedaEquiv.symm g.edge ∧
-      lift (SSet.const (stdSimplex.obj₀Equiv.symm 1)) (𝟙 _) ≫ S_top = SSet.yonedaEquiv.symm i.edge ∧
-      lift (𝟙 _) (SSet.const (stdSimplex.obj₀Equiv.symm 1)) ≫ S_top = SSet.yonedaEquiv.symm δ.edge := by
+/-- The data used for a pointed object `g : t ⟶ x`: a morphism `p : x ⟶ t`, a diagonal `δ` with
+the truncation and connectivity criteria of `ConnectivityAmbient.exists_unified_diagonal`, and two
+pullback squares exhibiting `b` as the base change of `g` and an edge `ρ` equivalent to `g` as the
+base change of `δ` along `b`. -/
+private theorem ConnectivityAmbient.exists_pointed_diagonal {C : SSet.{u}}
+    (hC : ConnectivityAmbient C) {t x : C _⦋0⦌} (ht : IsFinal C t) (g : Edge t x) :
+    letI := hC.quasicategory
+    ∃ (p : Edge x t) (x2 a r : C _⦋0⦌) (δ : Edge x x2) (π₁ : Edge x2 x) (b : Edge a x2)
+      (f : Edge a t) (ρ : Edge r a) (d : Edge r x) (S₁ S₂ : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ C),
+      (∀ k : ℤ, -1 ≤ k → (IsTruncatedMorphism k p ↔ IsTruncatedMorphism (k - 1) δ)) ∧
+      (∀ m : ℕ,
+        IsNConnective (((m + 1 : ℕ) : WithTop ℕ) : WithBot (WithTop ℕ)) p ↔
+          IsEffectiveEpimorphism p ∧ IsNConnective ((m : WithTop ℕ) : WithBot (WithTop ℕ)) δ) ∧
+      IsEffectiveEpimorphism p ∧
+      (IsPullbackSquare S₁ ∧ IsSquareWithSides S₁ b f π₁ g) ∧
+      (IsPullbackSquare S₂ ∧ IsSquareWithSides S₂ ρ d b δ) ∧
+      AreHomotopic (SSet.yonedaEquiv.symm ρ.edge : (Δ[1] : SSet.{u}) ⟶ C)
+        (SSet.yonedaEquiv.symm g.edge) := by
   let := hC.quasicategory
-  have hconst_id (z : C _⦋0⦌) : (SSet.const z : (Δ[1] : SSet.{u}) ⟶ C) =
-      SSet.yonedaEquiv.symm (Edge.id z).edge := by
-    apply SSet.yonedaEquiv.injective
-    rw [Equiv.apply_symm_apply]
-    have hc : (SSet.const z : (Δ[1] : SSet.{u}) ⟶ C) =
-        stdSimplex.σ (0 : Fin 1) ≫ SSet.const z := (SSet.comp_const _ _).symm
-    rw [hc, stdSimplex.yonedaEquiv_σ_comp, SSet.yonedaEquiv_const]; rfl
-  -- Step 1: Paste `O_id := snd ≫ p` (outer) and `R_sw := β ≫ R` (right) along `g ≫ p = id_t`.
-  -- The resulting left face `S_bot` is a pullback of `g` along `π₁` with apex `x`!
-  let O_id : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ C :=
-    snd (Δ[1] : SSet.{u}) Δ[1] ≫ SSet.yonedaEquiv.symm p.edge
-  have hO_id_pb : IsPullbackSquare O_id := by
-    have : O_id = (β_ (Δ[1] : SSet.{u}) Δ[1]).hom ≫
-        (fst (Δ[1] : SSet.{u}) Δ[1] ≫ SSet.yonedaEquiv.symm p.edge) := by
-      dsimp only [O_id]; rw [← Category.assoc, braiding_hom_fst]
-    rw [this]
-    exact (isPullbackSquare_swap _).2 (isPullbackSquare_const_right p)
-  let R_sw := (β_ (Δ[1] : SSet.{u}) Δ[1]).hom ≫ R
-  have hR_sw_pb : IsPullbackSquare R_sw := (isPullbackSquare_swap R).2 hR
-  obtain ⟨hTerm⟩ := ((SimplicialMap.isHFinal_iff_isFinal t).2 ht).isTerminal_homotopyCategory
-  obtain ⟨cs2⟩ := compStruct_of_homMk_comp_eq (hTerm.hom_ext (homMk g ≫ homMk p) (homMk (Edge.id t)))
-  let T2 : (Δ[2] : SSet.{u}) ⟶ C := SSet.yonedaEquiv.symm cs2.simplex
-  have hCol2 : leftCylinderEndpoint 1 (Δ[1] : SSet.{u}) ≫ O_id =
-      leftCylinderEndpoint 1 (Δ[1] : SSet.{u}) ≫ R_sw := by
-    dsimp only [O_id, R_sw]
-    change lift (SSet.const (stdSimplex.obj₀Equiv.symm 1)) (𝟙 (Δ[1] : SSet.{u})) ≫
-      snd (Δ[1] : SSet.{u}) Δ[1] ≫ SSet.yonedaEquiv.symm p.edge =
-      lift (SSet.const (stdSimplex.obj₀Equiv.symm 1)) (𝟙 (Δ[1] : SSet.{u})) ≫
-        (β_ (Δ[1] : SSet.{u}) Δ[1]).hom ≫ R
-    rw [← Category.assoc, lift_snd, Category.id_comp, ← Category.assoc, lift_braiding_hom, hR_p2]
-  have hT2_0 : stdSimplex.δ (0 : Fin 3) ≫ T2 = SSet.ι₁ ≫ R_sw := by
-    dsimp only [T2, R_sw]
-    rw [Edge.CompStruct.δ_zero_yonedaEquiv_symm, ← Category.assoc,
-      LeanFormalizations.Quasicategories.ι₁_braiding_eq_leftCylinderEndpoint]
-    exact hR_p1.symm
-  have hT2_1 : stdSimplex.δ (1 : Fin 3) ≫ T2 = SSet.ι₁ ≫ O_id := by
-    dsimp only [T2, O_id]
-    rw [Edge.CompStruct.δ_one_yonedaEquiv_symm, ← Category.assoc, SSet.ι₁_snd, SSet.const_comp]
-    have hpt : (SSet.yonedaEquiv.symm p.edge).app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 1) = t := by
-      have h := congrArg SSet.yonedaEquiv p.δ_zero_yonedaEquiv_symm
-      rw [stdSimplex.δ_zero_eq_const, SSet.const_comp, SSet.yonedaEquiv_const,
-        Equiv.apply_symm_apply] at h
-      exact h
-    rw [hpt, hconst_id]
-  obtain ⟨Pprism2, hPR2, hPO2, hPT2, hPL2⟩ :=
-    exists_pullbackPrism_of_triangle O_id R_sw T2 hR_sw_pb hCol2 hT2_0 hT2_1
-  let S_bot : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ C := leftSquareInclusion ≫ Pprism2
-  have hS_bot_pb : IsPullbackSquare S_bot := hPL2.2 hO_id_pb
-  have hS_bot_g : lift (𝟙 _) (SSet.const (stdSimplex.obj₀Equiv.symm 1)) ≫ S_bot =
-      SSet.yonedaEquiv.symm g.edge := by
-    have : lift (𝟙 _) (SSet.const (stdSimplex.obj₀Equiv.symm 1)) ≫ S_bot =
-        stdSimplex.δ (2 : Fin 3) ≫ SSet.ι₁ ≫ Pprism2 := by
-      dsimp only [S_bot, leftSquareInclusion]
-      rw [← Category.assoc, ← Category.assoc]
-      congr 1
-    rw [this, hPT2]; dsimp only [T2]; exact Edge.CompStruct.δ_two_yonedaEquiv_symm cs2
-  have hS_bot_π₁ : lift (SSet.const (stdSimplex.obj₀Equiv.symm 1)) (𝟙 _) ≫ S_bot =
-      SSet.yonedaEquiv.symm π₁.edge := by
-    have : lift (SSet.const (stdSimplex.obj₀Equiv.symm 1)) (𝟙 _) ≫ S_bot =
-        lift (SSet.const (stdSimplex.obj₀Equiv.symm 0)) (𝟙 _) ≫ R_sw := by
-      rw [← hPR2]; dsimp only [S_bot, leftSquareInclusion, rightSquareInclusion]
-      rw [← Category.assoc, ← Category.assoc]
-      congr 1
-    rw [this]; dsimp only [R_sw]; rw [← Category.assoc, lift_braiding_hom, hR_π₁]
-  have hS_bot_p : lift (SSet.const (stdSimplex.obj₀Equiv.symm 0)) (𝟙 _) ≫ S_bot =
-      SSet.yonedaEquiv.symm p.edge := by
-    have : lift (SSet.const (stdSimplex.obj₀Equiv.symm 0)) (𝟙 _) ≫ S_bot =
-        lift (SSet.const (stdSimplex.obj₀Equiv.symm 0)) (𝟙 _) ≫ O_id := by
-      rw [← hPO2]; dsimp only [S_bot, leftSquareInclusion, outerSquareInclusion]
-      rw [← Category.assoc, ← Category.assoc]
-      congr 1
-    rw [this]; dsimp only [O_id]; rw [← Category.assoc, lift_snd, Category.id_comp]
-  let i_raw : (Δ[1] : SSet.{u}) ⟶ C :=
-    lift (𝟙 (Δ[1] : SSet.{u})) (SSet.const (stdSimplex.obj₀Equiv.symm 0)) ≫ S_bot
-  have hi_src : stdSimplex.δ (1 : Fin 2) ≫ i_raw = SSet.yonedaEquiv.symm x := by
-    have h1 : stdSimplex.δ (1 : Fin 2) ≫
-        lift (𝟙 (Δ[1] : SSet.{u})) (SSet.const (stdSimplex.obj₀Equiv.symm 0)) =
-        stdSimplex.δ (1 : Fin 2) ≫
-          lift (SSet.const (stdSimplex.obj₀Equiv.symm 0)) (𝟙 (Δ[1] : SSet.{u})) := by
-      apply CartesianMonoidalCategory.hom_ext <;> simp [stdSimplex.δ_one_eq_const]
-    dsimp only [i_raw]; rw [← Category.assoc, h1, Category.assoc, hS_bot_p, p.δ_one_yonedaEquiv_symm]
-  have hi_tgt : stdSimplex.δ (0 : Fin 2) ≫ i_raw = SSet.yonedaEquiv.symm x2 := by
-    have h0 : stdSimplex.δ (0 : Fin 2) ≫
-        lift (𝟙 (Δ[1] : SSet.{u})) (SSet.const (stdSimplex.obj₀Equiv.symm 0)) =
-        stdSimplex.δ (1 : Fin 2) ≫
-          lift (SSet.const (stdSimplex.obj₀Equiv.symm 1)) (𝟙 (Δ[1] : SSet.{u})) := by
-      apply CartesianMonoidalCategory.hom_ext <;>
-        simp [stdSimplex.δ_zero_eq_const, stdSimplex.δ_one_eq_const]
-    dsimp only [i_raw]; rw [← Category.assoc, h0, Category.assoc, hS_bot_π₁, π₁.δ_one_yonedaEquiv_symm]
-  let i : Edge x x2 := Edge.mk (SSet.yonedaEquiv i_raw)
-    (by rw [← stdSimplex.yonedaEquiv_δ_comp, hi_src, Equiv.apply_symm_apply])
-    (by rw [← stdSimplex.yonedaEquiv_δ_comp, hi_tgt, Equiv.apply_symm_apply])
-  have hS_bot_i : lift (𝟙 _) (SSet.const (stdSimplex.obj₀Equiv.symm 0)) ≫ S_bot =
-      SSet.yonedaEquiv.symm i.edge := (Equiv.symm_apply_apply _ _).symm
-  -- From the top face `SSet.ι₀ ≫ Pprism2`, read off `homMk i ≫ homMk π₂ = 𝟙 (mk x)`!
-  have hiπ₂ : homMk i ≫ homMk π₂ = 𝟙 (HomotopyCategory.mk x) := by
-    let τ0 : (Δ[2] : SSet.{u}) ⟶ C := SSet.ι₀ ≫ Pprism2
-    have h2 : stdSimplex.δ (2 : Fin 3) ≫ τ0 = SSet.yonedaEquiv.symm i.edge := by
-      rw [← hS_bot_i]; dsimp only [τ0, S_bot, leftSquareInclusion]
-      rw [← Category.assoc, ← Category.assoc]
-      congr 1
-    have h0 : stdSimplex.δ (0 : Fin 3) ≫ τ0 = SSet.yonedaEquiv.symm π₂.edge := by
-      have : stdSimplex.δ (0 : Fin 3) ≫ τ0 =
-          lift (𝟙 (Δ[1] : SSet.{u})) (SSet.const (stdSimplex.obj₀Equiv.symm 0)) ≫ R_sw := by
-        rw [← hPR2]; dsimp only [τ0, rightSquareInclusion]
-        rw [← Category.assoc, ← Category.assoc]
-        congr 1
-      rw [this]; dsimp only [R_sw]; rw [← Category.assoc, lift_braiding_hom, hR_π₂]
-    have h1 : stdSimplex.δ (1 : Fin 3) ≫ τ0 = SSet.yonedaEquiv.symm (Edge.id x).edge := by
-      have : stdSimplex.δ (1 : Fin 3) ≫ τ0 =
-          lift (𝟙 (Δ[1] : SSet.{u})) (SSet.const (stdSimplex.obj₀Equiv.symm 0)) ≫ O_id := by
-        rw [← hPO2]; dsimp only [τ0, outerSquareInclusion]
-        rw [← Category.assoc, ← Category.assoc]
-        congr 1
-      rw [this]; dsimp only [O_id]; rw [← Category.assoc, lift_snd, SSet.const_comp]
-      have hpx : (SSet.yonedaEquiv.symm p.edge).app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0) = x := by
-        have h := congrArg SSet.yonedaEquiv p.δ_one_yonedaEquiv_symm
-        rw [stdSimplex.δ_one_eq_const, SSet.const_comp, SSet.yonedaEquiv_const,
-          Equiv.apply_symm_apply] at h
-        exact h
-      rw [hpx, hconst_id]
-    have hcs := HomotopyCategory.homMk_comp_homMk
-      (Edge.CompStruct.mk (SSet.yonedaEquiv τ0)
-        (by rw [← stdSimplex.yonedaEquiv_δ_comp, h2, Equiv.apply_symm_apply])
-        (by rw [← stdSimplex.yonedaEquiv_δ_comp, h0, Equiv.apply_symm_apply])
-        (by rw [← stdSimplex.yonedaEquiv_δ_comp, h1, Equiv.apply_symm_apply]))
-    simpa [HomotopyCategory.homMk_id] using hcs
-  -- Step 2: Paste `O' := β ≫ (fst ≫ g)` (outer) and `R' := β ≫ S_bot` (right) along `δ ≫ π₁ = id_x`.
-  let O : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ C := fst (Δ[1] : SSet.{u}) Δ[1] ≫ SSet.yonedaEquiv.symm g.edge
-  let O' := (β_ (Δ[1] : SSet.{u}) Δ[1]).hom ≫ O
-  let R' := (β_ (Δ[1] : SSet.{u}) Δ[1]).hom ≫ S_bot
-  have hO'_pb : IsPullbackSquare O' := (isPullbackSquare_swap O).2 (isPullbackSquare_const_right g)
-  have hR'_pb : IsPullbackSquare R' := (isPullbackSquare_swap S_bot).2 hS_bot_pb
-  obtain ⟨cs⟩ := compStruct_of_homMk_comp_eq (hδπ₁.trans (HomotopyCategory.homMk_id x).symm)
-  let T : (Δ[2] : SSet.{u}) ⟶ C := SSet.yonedaEquiv.symm cs.simplex
-  have hCol' : leftCylinderEndpoint 1 (Δ[1] : SSet.{u}) ≫ O' =
-      leftCylinderEndpoint 1 (Δ[1] : SSet.{u}) ≫ R' := by
-    have hswap : leftCylinderEndpoint 1 (Δ[1] : SSet.{u}) ≫ (β_ (Δ[1] : SSet.{u}) Δ[1]).hom =
-        lift (𝟙 (Δ[1] : SSet.{u})) (SSet.const (stdSimplex.obj₀Equiv.symm 1)) := by
-      apply CartesianMonoidalCategory.hom_ext <;> simp [leftCylinderEndpoint]
-    dsimp only [O', R', O]
-    rw [reassoc_of% hswap, reassoc_of% hswap, hS_bot_g, lift_fst_assoc, Category.id_comp]
-  have hT0' : stdSimplex.δ (0 : Fin 3) ≫ T = SSet.ι₁ ≫ R' := by
-    dsimp only [T, R']
-    rw [Edge.CompStruct.δ_zero_yonedaEquiv_symm, ← Category.assoc,
-      LeanFormalizations.Quasicategories.ι₁_braiding_eq_leftCylinderEndpoint]
-    exact hS_bot_π₁.symm
-  have hT1' : stdSimplex.δ (1 : Fin 3) ≫ T = SSet.ι₁ ≫ O' := by
-    dsimp only [T, O']
-    rw [Edge.CompStruct.δ_one_yonedaEquiv_symm, ← Category.assoc,
-      LeanFormalizations.Quasicategories.ι₁_braiding_eq_leftCylinderEndpoint]
-    dsimp only [O]
-    change SSet.yonedaEquiv.symm (Edge.id x).edge =
-      lift (SSet.const (stdSimplex.obj₀Equiv.symm 1)) (𝟙 (Δ[1] : SSet.{u})) ≫
-        fst (Δ[1] : SSet.{u}) Δ[1] ≫ SSet.yonedaEquiv.symm g.edge
-    rw [← Category.assoc, lift_fst, SSet.const_comp]
-    have hgx : (SSet.yonedaEquiv.symm g.edge).app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 1) = x := by
-      have h := congrArg SSet.yonedaEquiv g.δ_zero_yonedaEquiv_symm
-      rw [stdSimplex.δ_zero_eq_const, SSet.const_comp, SSet.yonedaEquiv_const,
-        Equiv.apply_symm_apply] at h
-      exact h
-    rw [hgx, hconst_id]
-  obtain ⟨Pprism, hPR', hPO', hPT', hPL'⟩ :=
-    exists_pullbackPrism_of_triangle O' R' T hR'_pb hCol' hT0' hT1'
-  let S_top : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ C := leftSquareInclusion ≫ Pprism
-  have hS_top_pb : IsPullbackSquare S_top := hPL'.2 hO'_pb
-  have hS_top_δ : lift (𝟙 _) (SSet.const (stdSimplex.obj₀Equiv.symm 1)) ≫ S_top =
-      SSet.yonedaEquiv.symm δ.edge := by
-    have : lift (𝟙 _) (SSet.const (stdSimplex.obj₀Equiv.symm 1)) ≫ S_top =
-        stdSimplex.δ (2 : Fin 3) ≫ SSet.ι₁ ≫ Pprism := by
-      dsimp only [S_top, leftSquareInclusion]
-      rw [← Category.assoc, ← Category.assoc]
-      congr 1
-    rw [this, hPT']; dsimp only [T]; exact Edge.CompStruct.δ_two_yonedaEquiv_symm cs
-  have hS_top_i : lift (SSet.const (stdSimplex.obj₀Equiv.symm 1)) (𝟙 _) ≫ S_top =
-      SSet.yonedaEquiv.symm i.edge := by
-    have : lift (SSet.const (stdSimplex.obj₀Equiv.symm 1)) (𝟙 _) ≫ S_top =
-        lift (SSet.const (stdSimplex.obj₀Equiv.symm 0)) (𝟙 _) ≫ R' := by
-      rw [← hPR']; dsimp only [S_top, leftSquareInclusion, rightSquareInclusion]
-      rw [← Category.assoc, ← Category.assoc]
-      congr 1
-    rw [this]; dsimp only [R']; rw [← Category.assoc, lift_braiding_hom, hS_bot_i]
-  have hS_top_g : lift (SSet.const (stdSimplex.obj₀Equiv.symm 0)) (𝟙 _) ≫ S_top =
-      SSet.yonedaEquiv.symm g.edge := by
-    have : lift (SSet.const (stdSimplex.obj₀Equiv.symm 0)) (𝟙 _) ≫ S_top =
-        lift (SSet.const (stdSimplex.obj₀Equiv.symm 0)) (𝟙 _) ≫ O' := by
-      rw [← hPO']; dsimp only [S_top, leftSquareInclusion, outerSquareInclusion]
-      rw [← Category.assoc, ← Category.assoc]
-      congr 1
-    rw [this]; dsimp only [O', O]
-    rw [← Category.assoc, lift_braiding_hom, ← Category.assoc, lift_fst, Category.id_comp]
-  let g'_raw : (Δ[1] : SSet.{u}) ⟶ C :=
-    lift (𝟙 (Δ[1] : SSet.{u})) (SSet.const (stdSimplex.obj₀Equiv.symm 0)) ≫ S_top
-  have hg'_src : stdSimplex.δ (1 : Fin 2) ≫ g'_raw = SSet.yonedaEquiv.symm t := by
-    have h1 : stdSimplex.δ (1 : Fin 2) ≫
-        lift (𝟙 (Δ[1] : SSet.{u})) (SSet.const (stdSimplex.obj₀Equiv.symm 0)) =
-        stdSimplex.δ (1 : Fin 2) ≫
-          lift (SSet.const (stdSimplex.obj₀Equiv.symm 0)) (𝟙 (Δ[1] : SSet.{u})) := by
-      apply CartesianMonoidalCategory.hom_ext <;> simp [stdSimplex.δ_one_eq_const]
-    dsimp only [g'_raw]; rw [← Category.assoc, h1, Category.assoc, hS_top_g, g.δ_one_yonedaEquiv_symm]
-  have hg'_tgt : stdSimplex.δ (0 : Fin 2) ≫ g'_raw = SSet.yonedaEquiv.symm x := by
-    have h0 : stdSimplex.δ (0 : Fin 2) ≫
-        lift (𝟙 (Δ[1] : SSet.{u})) (SSet.const (stdSimplex.obj₀Equiv.symm 0)) =
-        stdSimplex.δ (1 : Fin 2) ≫
-          lift (SSet.const (stdSimplex.obj₀Equiv.symm 1)) (𝟙 (Δ[1] : SSet.{u})) := by
-      apply CartesianMonoidalCategory.hom_ext <;>
-        simp [stdSimplex.δ_zero_eq_const, stdSimplex.δ_one_eq_const]
-    dsimp only [g'_raw]; rw [← Category.assoc, h0, Category.assoc, hS_top_i, i.δ_one_yonedaEquiv_symm]
-  let g' : Edge t x := Edge.mk (SSet.yonedaEquiv g'_raw)
-    (by rw [← stdSimplex.yonedaEquiv_δ_comp, hg'_src, Equiv.apply_symm_apply])
-    (by rw [← stdSimplex.yonedaEquiv_δ_comp, hg'_tgt, Equiv.apply_symm_apply])
-  have hS_top_g' : lift (𝟙 _) (SSet.const (stdSimplex.obj₀Equiv.symm 0)) ≫ S_top =
-      SSet.yonedaEquiv.symm g'.edge := (Equiv.symm_apply_apply _ _).symm
-  have hg'_eq : homMk g' = homMk g := by
-    have hsq : homMk g' ≫ homMk i = homMk g ≫ homMk δ :=
-      homMk_comp_eq_of_square hS_top_g'.symm hS_top_g.symm hS_top_i.symm hS_top_δ.symm
-    have h := congrArg (· ≫ homMk π₂) hsq
-    simpa only [Category.assoc, hiπ₂, hδπ₂, Category.comp_id] using h
-  exact ⟨i, g', S_bot, S_top, hg'_eq, hS_bot_pb, hS_bot_i, hS_bot_p, hS_bot_π₁, hS_bot_g,
-    hS_top_pb, hS_top_g', hS_top_g, hS_top_i, hS_top_δ⟩
+  obtain ⟨p⟩ := exists_edge_to_isFinal ht x
+  obtain ⟨x2, R, π₁, π₂, δ, hR, hR_π₁, hR_π₂, hR_p1, hR_p2, hδπ₁, hδπ₂, hTrunc, hConn⟩ :=
+    hC.exists_unified_diagonal p
+  have hsec : homMk g ≫ homMk p = 𝟙 (HomotopyCategory.mk t) := by
+    obtain ⟨hTerm⟩ := ((SimplicialMap.isHFinal_iff_isFinal t).2 ht).isTerminal_homotopyCategory
+    exact hTerm.hom_ext _ _
+  obtain ⟨a, r, b, f, ρ, d, S₁, S₂, h₁, h₂, hρ⟩ :=
+    hR.exists_section_eq_baseChange_diagonal hC.isCartesianFibration
+      ⟨hR_π₁.symm, hR_π₂.symm, hR_p1.symm, hR_p2.symm⟩ hδπ₁ hδπ₂ hsec
+  exact ⟨p, x2, a, r, δ, π₁, b, f, ρ, d, S₁, S₂, hTrunc, hConn,
+    hC.isEffectiveEpimorphism_of_split hsec, h₁, h₂, hρ⟩
+
+/-! ### Section 4: Connectivity and truncation of pointed objects -/
 
 /-- **Pointed effective epimorphisms are connected pointed objects** (key step of HTT Lemma
 7.2.2.11(1)). For any pointed object `g : t ⟶ x` (`t` final) in a `ConnectivityAmbient`
@@ -1356,33 +1046,22 @@ theorem ConnectivityAmbient.isEffectiveEpimorphism_pointed_iff_isConnectedObject
     (g : Edge t x) :
     IsEffectiveEpimorphism g ↔ IsConnectedObject x := by
   let := hC.quasicategory
-  obtain ⟨p⟩ := exists_edge_to_isFinal ht x
-  obtain ⟨x2, R, π₁, π₂, δ, hR, hR_π₁, hR_π₂, hR_p1, hR_p2, hδπ₁, hδπ₂, -, hConn⟩ :=
-    hC.exists_unified_diagonal p
-  obtain ⟨i, g', S_bot, S_top, hg'_eq, hS_bot_pb, hS_bot_i, -, -, hS_bot_g,
-    hS_top_pb, hS_top_g', hS_top_g, hS_top_i, hS_top_δ⟩ :=
-    hC.exists_pointed_diagonal_pullbackSquare ht g p hR hR_π₁ hR_π₂ hR_p1 hR_p2 hδπ₁ hδπ₂
-  have hp_eff : IsEffectiveEpimorphism p := by
-    obtain ⟨hTerm⟩ := ((SimplicialMap.isHFinal_iff_isFinal t).2 ht).isTerminal_homotopyCategory
-    exact hC.isEffectiveEpimorphism_of_split (s := g) (hTerm.hom_ext _ _)
-  have hg'_iff : IsEffectiveEpimorphism g' ↔ IsEffectiveEpimorphism g :=
-    isEffectiveEpimorphism_iff_of_homMk_eq hg'_eq
-  rw [IsConnectedObject, isNConnectiveObject_iff_of_isFinal ht p, hConn 0]
-  have h0_eq : (((0 : ℕ) : WithTop ℕ) : WithBot (WithTop ℕ)) = 0 := rfl
-  rw [h0_eq, isNConnective_zero_iff]
+  obtain ⟨p, x2, a, r, δ, π₁, b, f, ρ, d, S₁, S₂, -, hConn, hp, ⟨hS₁, h₁⟩, ⟨hS₂, h₂⟩, hρ⟩ :=
+    hC.exists_pointed_diagonal ht g
+  rw [isConnectedObject_iff, isNConnectiveObject_iff ht p]
+  refine Iff.trans ?_ (hConn 0).symm
+  have h0 : (((0 : ℕ) : WithTop ℕ) : WithBot (WithTop ℕ)) = 0 := rfl
+  rw [h0, isNConnective_zero_iff, and_iff_right hp]
   constructor
   · intro hg
-    refine ⟨hp_eff, ?_⟩
-    have hi : IsEffectiveEpimorphism i :=
+    have hb : IsEffectiveEpimorphism b :=
       IsEffectiveEpimorphism.baseChange_of_isPullbackSquare hC.hasUniversalColimitsOfShape
-        hC.exists_isInfinityColimit hS_bot_pb hS_bot_g hS_bot_i hg
-    have hδ0 := (hC.isNConnective_iff_of_pullbackSquare_effectiveEpimorphism hS_top_pb
-      hS_top_g' hS_top_g hS_top_i hS_top_δ hi 0).2
-      ((isNConnective_zero_iff g').2 (hg'_iff.2 hg))
-    exact (isNConnective_zero_iff δ).1 hδ0
-  · rintro ⟨-, hδ⟩
-    exact hg'_iff.1 (IsEffectiveEpimorphism.baseChange_of_isPullbackSquare
-      hC.hasUniversalColimitsOfShape hC.exists_isInfinityColimit hS_top_pb hS_top_δ hS_top_g' hδ)
+        hC.exists_isInfinityColimit hS₁ h₁.right.symm h₁.left.symm hg
+    exact (isNConnective_zero_iff δ).1 ((hC.isNConnective_iff_of_isPullbackSquare hS₂ h₂ hb).1
+      ((isNConnective_iff_of_areHomotopic hρ 0).2 ((isNConnective_zero_iff g).2 hg)))
+  · intro hδ
+    exact (isNConnective_zero_iff g).1 ((isNConnective_iff_of_areHomotopic hρ 0).1
+      (hC.isNConnective_of_isPullbackSquare hS₂ h₂ ((isNConnective_zero_iff δ).2 hδ)))
 
 /-- For a pointed effective epimorphism `g : t ⟶ x` (`t` final) and `k ≥ 0`, `x` is `k`-truncated
 if and only if `g` is `(k - 1)`-truncated. -/
@@ -1392,24 +1071,19 @@ theorem ConnectivityAmbient.isTruncatedObject_iff_pointed {C : SSet.{u}}
     letI := hC.quasicategory
     IsTruncatedObject k x ↔ IsTruncatedMorphism (k - 1) g := by
   let := hC.quasicategory
-  obtain ⟨p⟩ := exists_edge_to_isFinal ht x
-  obtain ⟨x2, R, π₁, π₂, δ, hR, hR_π₁, hR_π₂, hR_p1, hR_p2, hδπ₁, hδπ₂, hTrunc, -⟩ :=
-    hC.exists_unified_diagonal p
-  obtain ⟨i, g', S_bot, S_top, hg'_eq, hS_bot_pb, hS_bot_i, -, -, hS_bot_g,
-    hS_top_pb, hS_top_g', hS_top_g, hS_top_i, hS_top_δ⟩ :=
-    hC.exists_pointed_diagonal_pullbackSquare ht g p hR hR_π₁ hR_π₂ hR_p1 hR_p2 hδπ₁ hδπ₂
-  have hi : IsEffectiveEpimorphism i :=
+  obtain ⟨p, x2, a, r, δ, π₁, b, f, ρ, d, S₁, S₂, hTrunc, -, -, ⟨hS₁, h₁⟩, ⟨hS₂, h₂⟩, hρ⟩ :=
+    hC.exists_pointed_diagonal ht g
+  have hb : IsEffectiveEpimorphism b :=
     IsEffectiveEpimorphism.baseChange_of_isPullbackSquare hC.hasUniversalColimitsOfShape
-      hC.exists_isInfinityColimit hS_bot_pb hS_bot_g hS_bot_i hg
+      hC.exists_isInfinityColimit hS₁ h₁.right.symm h₁.left.symm hg
   have h1 : IsTruncatedObject k x ↔ IsTruncatedMorphism k p :=
     isTruncatedObject_source_iff_isTruncatedMorphism (f := p) (isTruncatedObject_of_isFinal k ht)
   have h2 : IsTruncatedMorphism k p ↔ IsTruncatedMorphism (k - 1) δ := hTrunc k (by omega)
-  have h3 : IsTruncatedMorphism (k - 1) δ ↔ IsTruncatedMorphism (k - 1) g' :=
-    isTruncatedMorphism_iff_of_pullbackSquare_effectiveEpimorphism hC.hasUniversalColimitsOfShape
-      hC.exists_isInfinityColimit hS_top_pb hS_top_g' hS_top_g hS_top_i hS_top_δ hi (k - 1)
-  have h4 : IsTruncatedMorphism (k - 1) g' ↔ IsTruncatedMorphism (k - 1) g :=
-    isTruncatedMorphism_iff_of_commSq (Iso.refl _) (Iso.refl _) (by simpa using hg'_eq) (k - 1)
-  exact h1.trans (h2.trans (h3.trans h4))
+  have h3 : IsTruncatedMorphism (k - 1) δ ↔ IsTruncatedMorphism (k - 1) ρ :=
+    (isTruncatedMorphism_iff_of_pullbackSquare_effectiveEpimorphism hC.hasUniversalColimitsOfShape
+      hC.exists_isInfinityColimit hS₂ h₂.left.symm h₂.top.symm h₂.bottom.symm h₂.right.symm hb
+      (k - 1))
+  exact h1.trans (h2.trans (h3.trans (isTruncatedMorphism_iff_of_areHomotopic hρ)))
 
 /-- For a pointed effective epimorphism `g : t ⟶ x` (`t` final) and `m : ℕ`, `x` is
 `(m + 1)`-connective if and only if `g` is `m`-connective. -/
@@ -1419,32 +1093,14 @@ theorem ConnectivityAmbient.isNConnectiveObject_succ_iff_pointed {C : SSet.{u}}
     IsNConnectiveObject (((m + 1 : ℕ) : WithTop ℕ) : WithBot (WithTop ℕ)) x ↔
       IsNConnective ((m : WithTop ℕ) : WithBot (WithTop ℕ)) g := by
   let := hC.quasicategory
-  obtain ⟨p⟩ := exists_edge_to_isFinal ht x
-  obtain ⟨x2, R, π₁, π₂, δ, hR, hR_π₁, hR_π₂, hR_p1, hR_p2, hδπ₁, hδπ₂, -, hConn⟩ :=
-    hC.exists_unified_diagonal p
-  obtain ⟨i, g', S_bot, S_top, hg'_eq, hS_bot_pb, hS_bot_i, -, -, hS_bot_g,
-    hS_top_pb, hS_top_g', hS_top_g, hS_top_i, hS_top_δ⟩ :=
-    hC.exists_pointed_diagonal_pullbackSquare ht g p hR hR_π₁ hR_π₂ hR_p1 hR_p2 hδπ₁ hδπ₂
-  have hp_eff : IsEffectiveEpimorphism p := by
-    obtain ⟨hTerm⟩ := ((SimplicialMap.isHFinal_iff_isFinal t).2 ht).isTerminal_homotopyCategory
-    exact hC.isEffectiveEpimorphism_of_split (s := g) (hTerm.hom_ext _ _)
-  have hi : IsEffectiveEpimorphism i :=
+  obtain ⟨p, x2, a, r, δ, π₁, b, f, ρ, d, S₁, S₂, -, hConn, hp, ⟨hS₁, h₁⟩, ⟨hS₂, h₂⟩, hρ⟩ :=
+    hC.exists_pointed_diagonal ht g
+  have hb : IsEffectiveEpimorphism b :=
     IsEffectiveEpimorphism.baseChange_of_isPullbackSquare hC.hasUniversalColimitsOfShape
-      hC.exists_isInfinityColimit hS_bot_pb hS_bot_g hS_bot_i hg
-  have h1 : IsNConnectiveObject (((m + 1 : ℕ) : WithTop ℕ) : WithBot (WithTop ℕ)) x ↔
-      IsNConnective (((m + 1 : ℕ) : WithTop ℕ) : WithBot (WithTop ℕ)) p :=
-    isNConnectiveObject_iff_of_isFinal ht p _
-  have h2 : IsNConnective (((m + 1 : ℕ) : WithTop ℕ) : WithBot (WithTop ℕ)) p ↔
-      IsNConnective ((m : WithTop ℕ) : WithBot (WithTop ℕ)) δ := by
-    rw [hConn m]; exact ⟨fun h ↦ h.2, fun h ↦ ⟨hp_eff, h⟩⟩
-  have h3 : IsNConnective ((m : WithTop ℕ) : WithBot (WithTop ℕ)) δ ↔
-      IsNConnective ((m : WithTop ℕ) : WithBot (WithTop ℕ)) g' :=
-    hC.isNConnective_iff_of_pullbackSquare_effectiveEpimorphism hS_top_pb
-      hS_top_g' hS_top_g hS_top_i hS_top_δ hi _
-  have h4 : IsNConnective ((m : WithTop ℕ) : WithBot (WithTop ℕ)) g' ↔
-      IsNConnective ((m : WithTop ℕ) : WithBot (WithTop ℕ)) g :=
-    isNConnective_iff_of_commSq (Iso.refl _) (Iso.refl _) (by simpa using hg'_eq) _
-  exact h1.trans (h2.trans (h3.trans h4))
+      hC.exists_isInfinityColimit hS₁ h₁.right.symm h₁.left.symm hg
+  rw [isNConnectiveObject_iff ht p, hConn m, and_iff_right hp,
+    ← hC.isNConnective_iff_of_isPullbackSquare hS₂ h₂ hb]
+  exact isNConnective_iff_of_areHomotopic hρ _
 
 /-! ### Section 5: HTT Lemma 7.2.2.11(1) -/
 
