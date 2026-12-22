@@ -1333,3 +1333,6 @@ public import HigherToposTheory.Chapter7.PullbackSquareFibres
 public import HigherToposTheory.Chapter7.SheafBasisEquivalences
 public import HigherToposTheory.Chapter7.HypercompleteSheaves
 public import HigherToposTheory.Chapter7.LocalSurjectivityOnSections
+public import HigherToposTheory.Chapter7.PosetConeCofinality
+public import HigherToposTheory.Chapter7.CompactOrOpenSubsets
+public import HigherToposTheory.Chapter7.CompactOpenNeighborhoods
