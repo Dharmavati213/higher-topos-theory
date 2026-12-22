@@ -1558,3 +1558,6 @@ public import HigherToposTheory.Chapter6.CompactSubobjectStability.CompactLimitS
 public import HigherToposTheory.Chapter6.CompactSubobjectStability
 public import HigherToposTheory.Chapter6.PresheafMappingContractibility
 public import HigherToposTheory.Chapter6.InitialSheaves
+public import HigherToposTheory.Chapter7.SpacesConnectivity
+public import HigherToposTheory.Chapter7.SkeletonConnectivity
+public import HigherToposTheory.Chapter7.SliceHomotopyDimensionCW
