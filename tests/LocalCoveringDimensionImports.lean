@@ -13,7 +13,8 @@ universe u
 
 example : List Lean.Name :=
   [``HasSphereExtensionProperty.of_locallyFinite_isClosed, ``HasCoveringDimLE.opens,
-    ``hasCoveringDimLE_one_real, ``coveringDim_real]
+    ``hasCoveringDimLE_zero_of_zeroDimensionalSpace, ``hasCoveringDimLE_one_real,
+    ``coveringDim_real]
 
 -- The sum theorem holds for infinite families, here a cover by countably many closed subsets.
 example {X : Type u} [TopologicalSpace X] [T2Space X] [ParacompactSpace X] {K : ℕ → Set X}
