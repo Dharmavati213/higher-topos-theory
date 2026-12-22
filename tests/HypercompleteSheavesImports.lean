@@ -17,6 +17,7 @@ example : List Lean.Name :=
   [``IsNConnective.isIso_homMk_sheavesOfSpace, ``isEquivalenceEdge_of_forall_isNConnective,
     ``HasCoveringDimLE.hypercompletion_sheavesOfSpace_eq_top,
     ``HasCoveringDimLE.hypercompletion_sheavesOfSpace_eq_top_of_metrizableSpace,
+    ``IsNConnective.isIso_homMk_sheafValueMap,
     ``isFinal_sheafValue_of_local_boundary_fillers, ``isNConnective_top_iff]
 
 variable {X : Type u} [TopologicalSpace X] [∀ U : Opens X, NormalSpace U]
@@ -37,3 +38,17 @@ example (hX : ∀ U : Opens X, ∃ n, HasCoveringDimLE U n)
     Nonempty (HomotopyCategory.mk F ≅ HomotopyCategory.mk t) :=
   have := hf.isIso_homMk_sheavesOfSpace hX
   ⟨CategoryTheory.asIso (homMk f)⟩
+
+-- On a paracompact Hausdorff space nothing is assumed about the open subsets, and the connectivity
+-- hypothesis is only needed in finite degrees.
+example {Y : Type u} [TopologicalSpace Y] [T2Space Y] [ParacompactSpace Y] {n : ℕ}
+    (hY : HasCoveringDimLE Y n)
+    {F G : (sheavesOfSpace (ULift.{u + 1} Y) spaces.{u} : SSet.{u + 1}) _⦋0⦌} (f : Edge F G)
+    (hf : ∀ k : ℕ, IsNConnective ((k : WithTop ℕ) : WithBot (WithTop ℕ)) f) :
+    CategoryTheory.IsIso (homMk f) :=
+  hY.isIso_homMk_of_isNConnective_top (isNConnective_top_iff.2 hf)
+
+example {Y : Type u} [TopologicalSpace Y] [T2Space Y] [ParacompactSpace Y] {n : ℕ}
+    (hY : HasCoveringDimLE Y n) :
+    hypercompletion (sheavesOfSpace (ULift.{u + 1} Y) spaces.{u} : SSet.{u + 1}) = ⊤ :=
+  hY.hypercompletion_eq_top_of_paracompactSpace
