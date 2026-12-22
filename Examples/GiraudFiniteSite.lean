@@ -33,7 +33,7 @@ private instance : X.Quasicategory :=
 private instance : T.Quasicategory :=
   (quasicategory_ulift_iff _).2 ((quasicategory_ulift_iff A).2 inferInstance)
 
-private theorem presentablePresheaves : IsPresentableQuasicategory.{0,2} X := by
+private theorem presentablePresheaves : IsIndPresentableQuasicategory.{0,2} X := by
   have hFF := categoricalEquivalences.fullyFaithful (categoricalEquivalences.id_mem X)
   have hAdj : IsQuasicategoryLeftAdjoint (𝟙 X) (𝟙 X) :=
     adjunction_of_equivalence_and_inverse hFF

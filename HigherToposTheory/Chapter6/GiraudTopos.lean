@@ -35,7 +35,7 @@ subcategory of compact objects at the chosen regular rank. The actual
 presheaf reflector is left exact and its localization endofunctor is
 accessible at that same rank. -/
 public theorem exists_finiteSiteLocalization_withCompactModel_above
-    {X : SSet.{max (u+1) w}} [X.Quasicategory] (hX : IsPresentableQuasicategory.{u,w} X)
+    {X : SSet.{max (u+1) w}} [X.Quasicategory] (hX : IsIndPresentableQuasicategory.{u,w} X)
     (hUniversal : HasSmallUniversalColimits.{max (u+1) w,u} X)
     (hDisjoint : DisjointCoproductPullback.HasDisjointCoproducts X)
     (hEffective : ∀ U : SimplicialObjectIn X, IsGroupoidObject U → IsEffectiveGroupoid U)
@@ -82,7 +82,7 @@ public theorem exists_finiteSiteLocalization_withCompactModel_above
 with finite limits and an accessible left exact localization from its
 original presheaf category to the given `X`. -/
 public theorem exists_finiteLimitPresheafLocalization
-    {X : SSet.{max (u+1) w}} [X.Quasicategory] (hX : IsPresentableQuasicategory.{u,w} X)
+    {X : SSet.{max (u+1) w}} [X.Quasicategory] (hX : IsIndPresentableQuasicategory.{u,w} X)
     (hUniversal : HasSmallUniversalColimits.{max (u+1) w,u} X)
     (hDisjoint : DisjointCoproductPullback.HasDisjointCoproducts X)
     (hEffective : ∀ U : SimplicialObjectIn X, IsGroupoidObject U → IsEffectiveGroupoid U) :
@@ -98,7 +98,7 @@ end GiraudPresheafPresentation
 
 /-- The original category satisfying the four Giraud axioms is an ∞-topos. -/
 public theorem isInfinityTopos_of_giraud
-    {X : SSet.{max (u+1) w}} [X.Quasicategory] (hX : IsPresentableQuasicategory.{u,w} X)
+    {X : SSet.{max (u+1) w}} [X.Quasicategory] (hX : IsIndPresentableQuasicategory.{u,w} X)
     (hUniversal : HasSmallUniversalColimits.{max (u+1) w,u} X)
     (hDisjoint : DisjointCoproductPullback.HasDisjointCoproducts X)
     (hEffective : ∀ U : SimplicialObjectIn X, IsGroupoidObject U → IsEffectiveGroupoid U) :

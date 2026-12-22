@@ -3,6 +3,9 @@ module
 public import HigherToposTheory.Chapter5.CompactObjectsHomotopyPullbacks
 import all HigherToposTheory.Chapter5.CompactObjectsHomotopyPullbacks
 public import HigherToposTheory.Chapter5.FilteredDiagramLimitComparison
+import all HigherToposTheory.Chapter5.FilteredDiagramLimitComparison
+import LeanFormalizations.Quasicategories.FilteredColimitKanHomotopyEquivalences
+public import HigherToposTheory.Chapter5.KanEnrichedProducts
 import HigherToposTheory.Chapter5.CompactCardinalBounds
 import HigherToposTheory.Chapter1.GeometricKanComparison
 public import HigherToposTheory.Chapter5.FilteredCofinalPoset.StageCompatibleMap
@@ -105,6 +108,61 @@ theorem corepresentingPointPiIso_hom_π (i : I) :
     (corepresentingPointPiIso C x y).hom ≫ Pi.π (pointProductFactors C x y) i =
       pointProductProjection C x y i := Pi.lift_comp_π _ _
 
+
+section ProductComparison
+
+open CompactDiagramComparison LeanFormalizations.Quasicategories
+
+private theorem geometricWeakEquivalences_limMap_discrete {I : Type u}
+    {A B : Discrete I ⥤ SSet.{u}} (f : A ⟶ B)
+    (hA : ∀ i, (A.obj i).KanComplex) (hB : ∀ i, (B.obj i).KanComplex)
+    (hf : ∀ i, simplicialGeometricWeakEquivalences (f.app i)) :
+    simplicialGeometricWeakEquivalences (limMap f) := by
+  let a := HasLimit.isoOfNatIso (Discrete.natIsoFunctor (F := A))
+  let b := HasLimit.isoOfNatIso (Discrete.natIsoFunctor (F := B))
+  let g : ∀ i : I, A.obj (Discrete.mk i) ⟶ B.obj (Discrete.mk i) :=
+    fun i ↦ f.app (Discrete.mk i)
+  have h : a.hom ≫ Limits.Pi.map g = limMap f ≫ b.hom := by
+    apply Limits.Pi.hom_ext
+    intro i
+    rw [Category.assoc, Limits.Pi.map_π, ← Category.assoc]
+    change (a.hom ≫ limit.π _ (Discrete.mk i)) ≫ g i =
+      limMap f ≫ b.hom ≫ limit.π _ (Discrete.mk i)
+    simp [a, b, g]
+  have hπ := simplicialGeometricWeakEquivalences_piMap_of_kan (fun i ↦ hA (Discrete.mk i))
+    (fun i ↦ hB (Discrete.mk i)) g (fun i ↦ hf (Discrete.mk i))
+  rw [← simplicialGeometricWeakEquivalences.cancel_left_of_respectsIso a.hom, h,
+    simplicialGeometricWeakEquivalences.cancel_right_of_respectsIso] at hπ
+  exact hπ
+
+/-- For a `κ`-small product of strict cones of Kan complexes the comparison
+for the product is a weak equivalence if the comparisons of all factors
+are weak equivalences. The cone projections are the original product
+projections. -/
+theorem withTerminalComparison_product_weak {J : Type u} [SmallCategory J]
+    {κ : Cardinal.{u}} [Fact κ.IsRegular] [IsCardinalFiltered J κ]
+    {I : Type u} (hI : HasCardinalLT I κ)
+    (F : I → WithTerminal J ⥤ SSet.{u})
+    (hKan : ∀ i j, ((F i).obj j).KanComplex)
+    (hCol : ∀ i, simplicialGeometricWeakEquivalences
+      (CompactDiagramComparison.withTerminalComparison (F i))) :
+    simplicialGeometricWeakEquivalences
+      (CompactDiagramComparison.withTerminalComparison (∏ᶜ F)) := by
+  let : CategoryTheory.IsFiltered J := isFiltered_of_isCardinalFiltered J κ
+  let G := Discrete.functor F
+  let η := diagramWithTerminalComparison G
+  have h : simplicialGeometricWeakEquivalences (limMap η) :=
+    geometricWeakEquivalences_limMap_discrete η
+      (fun i ↦ kanComplex_colimit_of_filtered _ (fun j ↦ hKan i.as (.of j)))
+      (fun i ↦ hKan i.as .star) (fun i ↦ hCol i.as)
+  let hL := (hasCardinalLT_arrow_discrete_iff κ).2 hI
+  rw [← simplicialGeometricWeakEquivalences.cancel_left_of_respectsIso
+      (terminalComparisonSourceIso hL G).hom,
+    withTerminalComparison_limit_eq hL G,
+    simplicialGeometricWeakEquivalences.cancel_right_of_respectsIso] at h
+  exact h
+
+end ProductComparison
 
 section Stages
 
@@ -222,11 +280,10 @@ theorem geometric_corepresentingProduct_of_poset
   let r := coneBase J
   let η := corepresentingProductCone C x c
   apply (strictKanComparison_iff r (corepresentingLeftFibration x c)).1
-  apply (isProjectiveKanHomotopyColimit_iff _).2
   apply (withTerminalComparison_weakEquivalence_iff η (corepresentingProductCone_weak_at C x c)).2
   exact withTerminalComparison_product_weak hI (corepresentingProductFactorCone C x c)
     (fun i j ↦ kanComplex_strictKanCone_obj _ _ j)
-    (fun i ↦ (isProjectiveKanHomotopyColimit_iff _).1 ((strictKanComparison_iff r _).2 (h i)))
+    (fun i ↦ (strictKanComparison_iff r _).2 (h i))
 
 end Stages
 

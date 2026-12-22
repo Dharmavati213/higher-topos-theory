@@ -1,5 +1,6 @@
 module
 
+import HigherToposTheory.Chapter5.StronglySaturatedEquivalences
 public import HigherToposTheory.Chapter6.GiraudCoequalizer
 public import HigherToposTheory.Chapter6.GiraudRepresentableLimits
 public import HigherToposTheory.Chapter6.PresheafGiraudPointwise
@@ -42,15 +43,6 @@ private theorem exists_isInfinityColimit_of_admitsSmallColimits
     (isInfinityColimit_iff_isColimitDiagram _ _).2 ?_⟩
   rw [Equiv.apply_symm_apply]
   exact hc
-
-private theorem hasInitialObject_of_admitsSmallColimits {C : SSet.{v}}
-    (h : PresheafAmbient.AdmitsSmallColimits.{u,v} C) : HasInitialObject C := by
-  let K := (⊥_ SSet.{v})
-  let : K.Finite := inferInstance
-  let : FunctorToTypes.Small.{u} K := fun _ ↦ inferInstance
-  let d : K ⟶ C := initial.to C
-  exact (exists_isInfinityColimit_iff_exists_isInitial_of_isInitial (K := K) initialIsInitial d).1
-    (exists_isInfinityColimit_of_admitsSmallColimits h d)
 
 private theorem admitsPushouts_of_admitsSmallColimits {C : SSet.{v}}
     (h : PresheafAmbient.AdmitsSmallColimits.{u,v} C) : AdmitsPushouts C := by

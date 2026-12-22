@@ -156,6 +156,22 @@ theorem isSmallKappaCompact_colimitConePoint_of_diagramPoint [C.Quasicategory]
         κ).1 hQ)
   exact @hZ
 
+/-- HTT Proposition 5.3.4.13 in the space-valued form, obtained from the
+Book's native form `isSmallKappaCompact_diagramPoint_of_vertexwise`. -/
+private theorem isSmallKappaCompact_diagramPoint_of_vertexwise_spaces [C.Quasicategory]
+    {κ : Cardinal.{v}} (hκ : κ.IsRegular)
+    (hC : CompactObjectsHomotopyPullbacks.HasSmallKappaFilteredColimits.{u, v, shape} C κ)
+    (hK : LeanFormalizations.Quasicategories.IsKappaSmall K κ) (p : K ⟶ C)
+    (hp : ∀ x : K _⦋0⦌, IsSmallKappaCompact.{u, v, shape} (SSet.const x ≫ p) κ) :
+    IsSmallKappaCompact.{u, v, shape} (diagramPoint p) κ := by
+  have hC' := (CompactObjectsHomotopyPullbacks.hasSmallKappaFilteredColimits_iff hκ).2 hC
+  have hD := hC'.diagramCategory K
+  apply (isSmallKappaCompact_iff_isKappaCompactObject hD _).2
+  rw [diagramPoint_eq_functionSpaceDiagramPoint]
+  refine isSmallKappaCompact_diagramPoint_of_vertexwise hC' hK p fun x ↦ ?_
+  have h := (isSmallKappaCompact_iff_isKappaCompactObject hC' _).1 (hp x)
+  simpa only [SSet.yonedaEquiv_comp, ← SSet.yonedaEquiv_symm_zero, Equiv.apply_symm_apply] using h
+
 /-- **HTT Corollary 5.3.4.15.** In a category with small filtered colimits,
 the original colimit apex of a small diagram of compact objects is compact. -/
 theorem isSmallKappaCompact_colimitConePoint [C.Quasicategory] {κ : Cardinal.{v}}
@@ -167,7 +183,7 @@ theorem isSmallKappaCompact_colimitConePoint [C.Quasicategory] {κ : Cardinal.{v
       ((SSet.const x : Δ[0] ⟶ K) ≫ simplicialRightConeDiagram.app K ≫ q) κ) :
     IsSmallKappaCompact.{u, v, shape} (simplicialRightConePoint.app K ≫ q) κ :=
   isSmallKappaCompact_colimitConePoint_of_diagramPoint hC q hq
-    (isSmallKappaCompact_diagramPoint_of_vertexwise hκ hC hK _ hp)
+    (isSmallKappaCompact_diagramPoint_of_vertexwise_spaces hκ hC hK _ hp)
 
 /-- The full subcategory of objects compact for filtered indexing
 shapes small in universe `shape`. -/

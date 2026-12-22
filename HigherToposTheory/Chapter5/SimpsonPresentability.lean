@@ -47,7 +47,7 @@ set_option linter.checkUnivs false in
 every small regular rank. -/
 @[expose] def HasColimitsInAllCompactSubcategories
     (C : SSet.{max (u + 1) w}) : Prop :=
-  IsAccessibleQuasicategory.{u,w} C ∧
+  IsIndAccessibleQuasicategory.{u,w} C ∧
     ∀ κ : Cardinal.{u}, κ.IsRegular →
       IsKappaClosed (smallKappaCompactObjects.{max (u + 1) w,u,u} C κ).toSSet κ
 
@@ -90,9 +90,9 @@ private theorem small_of_isKappaSmall {K : SSet.{b}} {κ : Cardinal.{u}}
 set_option backward.isDefEq.respectTransparency false in
 /-- Small colimits in the ambient category provide rank-bounded colimits in
 its actual full subcategory of compact objects at every small regular rank. -/
-theorem IsPresentableQuasicategory.hasColimitsInAllCompactSubcategories
+theorem IsIndPresentableQuasicategory.hasColimitsInAllCompactSubcategories
     {C : SSet.{max (u + 1) w}} [C.Quasicategory]
-    (h : IsPresentableQuasicategory.{u,w} C) : HasColimitsInAllCompactSubcategories.{u,w} C := by
+    (h : IsIndPresentableQuasicategory.{u,w} C) : HasColimitsInAllCompactSubcategories.{u,w} C := by
   refine ⟨h.1, fun κ hκ ↦ ⟨fullSubcategory_quasicategory _, hκ, ?_⟩⟩
   intro K hK d
   let Q := smallKappaCompactObjects.{max (u + 1) w,u,u} C κ
@@ -387,8 +387,7 @@ private theorem isKappaCompactObject_iff {C : SSet.{b}} (κ : Cardinal.{u}) (x :
     IsKappaCompactObject.{b,u,u} κ x ↔ HasSmallKappaFilteredColimits.{b,u,u} C κ ∧
       IsSmallKappaCompact.{b,u,u} (SSet.const x) κ := by
   unfold IsKappaCompactObject IsSmallKappaCompact
-  simp only [liftCorepresentingCone, corepresentingSpaces, SSet.yonedaEquiv_const, compactTestCone,
-    spaceUniverseLift]
+  simp only [liftCorepresentingCone, corepresentingSpaces, SSet.yonedaEquiv_const, compactTestCone]
   rfl
 
 private theorem localizationCounitVertexIso {B C : SSet.{b}} [B.Quasicategory] [C.Quasicategory]
@@ -600,7 +599,7 @@ images under the colimit extension form an essentially small compact
 generator for filtered colimits at the same rank. -/
 theorem HasCompactColimitGenerators.isPresentableQuasicategory
     {C : SSet.{max (u+1) w}} [C.Quasicategory]
-    (h : HasCompactColimitGenerators.{u,max (u+1) w} C) : IsPresentableQuasicategory.{u,w} C := by
+    (h : HasCompactColimitGenerators.{u,max (u+1) w} C) : IsIndPresentableQuasicategory.{u,w} C := by
   obtain ⟨hLocal, hC, κ, hκ, S, hS, hsCompact, hsGen⟩ := h
   let P : ObjectProperty C.HomotopyCategory := fun z ↦ HomotopyCategory.objEquiv z ∈ S
   let Q := fullSubcategory C P
@@ -704,13 +703,13 @@ rank universe and presheaf value universe are fixed when the ambient
 universe of the original category is enlarged. -/
 theorem simpsonPresentability_tfae (C : SSet.{max (u+1) w}) [C.Quasicategory] :
     List.TFAE [
-      IsPresentableQuasicategory.{u,w} C,
+      IsIndPresentableQuasicategory.{u,w} C,
       HasColimitsInAllCompactSubcategories.{u,w} C,
       HasColimitsInAccessibleCompactSubcategory.{u,w} C,
       HasKappaClosedIndPresentation.{u,w} C,
       HasKappaContinuousPresheafLocalization.{u,w} C,
       HasCompactColimitGenerators.{u,max (u+1) w} C] := by
-  tfae_have 1 → 2 := IsPresentableQuasicategory.hasColimitsInAllCompactSubcategories
+  tfae_have 1 → 2 := IsIndPresentableQuasicategory.hasColimitsInAllCompactSubcategories
   tfae_have 2 → 3 := HasColimitsInAllCompactSubcategories.hasColimitsInAccessibleCompactSubcategory
   tfae_have 3 → 4 := HasColimitsInAccessibleCompactSubcategory.hasKappaClosedIndPresentation
   tfae_have 4 → 5 := fun h ↦

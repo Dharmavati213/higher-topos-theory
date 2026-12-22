@@ -40,14 +40,20 @@ open IndAmbient (ambientInd ambientSource ambientYoneda lift liftCone liftCone_d
   shrinkLiftIso descendCone liftCone_descendCone isColimitDiagram_liftCone_iff)
 
 set_option linter.checkUnivs false in
-/-- Accessibility at some small regular rank, with the original Ind presentation. -/
-@[expose] def IsAccessibleQuasicategory (C : SSet.{max (u + 1) w}) : Prop :=
+/-- Accessibility at some small regular rank, with the original Ind presentation:
+the category is equivalent to the literal Ind-category `Ind_κ(A)` of a small
+quasicategory `A` (HTT Definition 5.4.2.1 in the form of Proposition 5.4.2.2 (1)).
+This is the Ind-presentation form of `IsAccessibleQuasicategory`, which is stated
+through a small fully faithful compact generator; the two agree by Proposition
+5.4.2.2 (`isKappaAccessibleQuasicategory_tfae_in_ambient`). -/
+@[expose] def IsIndAccessibleQuasicategory (C : SSet.{max (u + 1) w}) : Prop :=
   ∃ κ : Cardinal.{u}, κ.IsRegular ∧ IsKappaAccessibleQuasicategoryInAmbient.{u, u, w} C κ
 
 set_option linter.checkUnivs false in
-/-- HTT Definition 5.5.0.1. -/
-@[expose] def IsPresentableQuasicategory (C : SSet.{max (u + 1) w}) : Prop :=
-  IsAccessibleQuasicategory.{u, w} C ∧ PresheafAmbient.AdmitsSmallColimits.{u} C
+/-- HTT Definition 5.5.0.1 with accessibility in the Ind-presentation form
+`IsIndAccessibleQuasicategory`; compare `IsPresentableQuasicategory`. -/
+@[expose] def IsIndPresentableQuasicategory (C : SSet.{max (u + 1) w}) : Prop :=
+  IsIndAccessibleQuasicategory.{u, w} C ∧ PresheafAmbient.AdmitsSmallColimits.{u} C
 
 set_option linter.checkUnivs false in
 /-- The actual localization and fully faithful right adjoint. The latter
@@ -302,9 +308,9 @@ theorem exists_accessiblePresheafReflector_of_indPresentation
 
 /-- The direct (1) to (5) implication with the fully faithful right
 adjoint continuous at the original accessibility rank. -/
-theorem IsPresentableQuasicategory.hasAccessiblePresheafLocalization
+theorem IsIndPresentableQuasicategory.hasAccessiblePresheafLocalization
     {C : SSet.{max (u + 1) w}} [C.Quasicategory]
-    (h : IsPresentableQuasicategory.{u,w} C) : HasAccessiblePresheafLocalization.{u,w} C := by
+    (h : IsIndPresentableQuasicategory.{u,w} C) : HasAccessiblePresheafLocalization.{u,w} C := by
   obtain ⟨⟨κ, hκ, A, hA, f, hf⟩, hC⟩ := h
   let : A.Quasicategory := hA
   obtain ⟨g, _, _, L, hAdj, hG, hCont⟩ := exists_accessiblePresheafReflector_of_indPresentation hκ hf hC
@@ -312,9 +318,9 @@ theorem IsPresentableQuasicategory.hasAccessiblePresheafLocalization
 
 /-- The direct (1) to (5) implication with clause (5) expressed using
 the actual localization endofunctor. -/
-theorem IsPresentableQuasicategory.hasKappaContinuousPresheafLocalization
+theorem IsIndPresentableQuasicategory.hasKappaContinuousPresheafLocalization
     {C : SSet.{max (u + 1) w}} [C.Quasicategory]
-    (h : IsPresentableQuasicategory.{u,w} C) : HasKappaContinuousPresheafLocalization.{u,w} C :=
+    (h : IsIndPresentableQuasicategory.{u,w} C) : HasKappaContinuousPresheafLocalization.{u,w} C :=
   h.hasAccessiblePresheafLocalization.hasKappaContinuousPresheafLocalization
 
 set_option backward.isDefEq.respectTransparency false in

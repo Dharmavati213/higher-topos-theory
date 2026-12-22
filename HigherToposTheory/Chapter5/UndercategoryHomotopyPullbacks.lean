@@ -3,6 +3,7 @@ module
 public import HigherToposTheory.Chapter5.InitialObjectsHomotopyPullbacks
 public import HigherToposTheory.Chapter5.UndercategoryCategoricalFibration
 public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Basic
+public import HigherToposTheory.Chapter5.DiagramCorepresentingCones
 
 import HigherToposTheory.Chapter2.SliceEquivalences
 import HigherToposTheory.Chapter2.UndercategoryLeftFibration
@@ -35,28 +36,6 @@ namespace HigherToposTheory
 
 noncomputable section
 
-/-- Postcomposition on an undercategory with a prescribed expression for the image diagram. -/
-abbrev simplicialUndercategoryPostcompTo {K X Y : SSet.{u}} (f : K ⟶ X) {g : K ⟶ Y}
-    (p : X ⟶ Y) (h : f ≫ p = g) : simplicialUndercategory f ⟶ simplicialUndercategory g :=
-  simplicialUndercategoryChange f (𝟙 K) p ((Category.id_comp _).trans h)
-
-/-- Postcomposition to a prescribed diagram acts by composing the join extension. -/
-theorem simplicialUndercategoryHomEquiv_postcompTo {K X Y T : SSet.{u}}
-    (f : K ⟶ X) {g : K ⟶ Y} (p : X ⟶ Y) (h : f ≫ p = g)
-    (z : T ⟶ simplicialUndercategory f) :
-    (simplicialUndercategoryHomEquiv g T (z ≫ simplicialUndercategoryPostcompTo f p h)).val =
-      (simplicialUndercategoryHomEquiv f T z).val ≫ p := by
-  subst g
-  exact simplicialUndercategoryHomEquiv_postcomp f p z
-
-/-- The undercategory maps project to the original ambient maps. -/
-@[reassoc (attr := simp)]
-theorem simplicialUndercategoryPostcompTo_projection {K X Y : SSet.{u}}
-    (f : K ⟶ X) {g : K ⟶ Y} (p : X ⟶ Y) (h : f ≫ p = g) :
-    simplicialUndercategoryPostcompTo f p h ≫ simplicialUndercategoryProjection g =
-      simplicialUndercategoryProjection f ≫ p :=
-  simplicialUndercategoryChange_projection f (𝟙 K) p _
-
 private theorem simplicialUndercategoryPostcompTo_comp {K X Y Z : SSet.{u}}
     (f : K ⟶ X) {g : K ⟶ Y} {d : K ⟶ Z} {p : X ⟶ Y} {q : Y ⟶ Z} {r : X ⟶ Z}
     (hp : f ≫ p = g) (hq : g ≫ q = d) (hr : p ≫ q = r) (hd : f ≫ r = d) :
@@ -73,61 +52,6 @@ section StrictPullbacks
 
 variable {K P A B S : SSet.{u}} {a : P ⟶ A} {b : P ⟶ B} {p : A ⟶ S} {q : B ⟶ S}
   {f : K ⟶ P} {fA : K ⟶ A} {fB : K ⟶ B} {fS : K ⟶ S}
-
-/-- A commutative square induces a commutative square of its undercategories. -/
-theorem simplicialUndercategoryPostcompTo_commSq (sq : CommSq a b p q)
-    (ha : f ≫ a = fA) (hb : f ≫ b = fB) (hp : fA ≫ p = fS) (hq : fB ≫ q = fS) :
-    CommSq (simplicialUndercategoryPostcompTo f a ha)
-      (simplicialUndercategoryPostcompTo f b hb)
-      (simplicialUndercategoryPostcompTo fA p hp)
-      (simplicialUndercategoryPostcompTo fB q hq) := by
-  refine ⟨?_⟩
-  apply (simplicialUndercategoryHomEquiv fS _).injective
-  apply Subtype.ext
-  rw [← Category.id_comp (simplicialUndercategoryPostcompTo f a ha),
-    ← Category.id_comp (simplicialUndercategoryPostcompTo f b hb)]
-  simp only [simplicialUndercategoryHomEquiv_postcompTo]
-  simp only [Category.assoc, sq.w]
-
-/-- A strict pullback square induces a strict pullback of the actual undercategories,
-with the legs induced by the four given maps. -/
-theorem simplicialUndercategoryPostcompTo_isPullback (sq : IsPullback a b p q)
-    (ha : f ≫ a = fA) (hb : f ≫ b = fB) (hp : fA ≫ p = fS) (hq : fB ≫ q = fS) :
-    IsPullback (simplicialUndercategoryPostcompTo f a ha)
-      (simplicialUndercategoryPostcompTo f b hb)
-      (simplicialUndercategoryPostcompTo fA p hp)
-      (simplicialUndercategoryPostcompTo fB q hq) := by
-  let pb := simplicialUndercategoryPostcompTo_commSq sq.toCommSq ha hb hp hq
-  let lift (s : PullbackCone (simplicialUndercategoryPostcompTo fA p hp)
-      (simplicialUndercategoryPostcompTo fB q hq)) : s.pt ⟶ simplicialUndercategory f := by
-    let x := simplicialUndercategoryHomEquiv fA s.pt s.fst
-    let y := simplicialUndercategoryHomEquiv fB s.pt s.snd
-    have hxy : x.val ≫ p = y.val ≫ q := by
-      simpa only [simplicialUndercategoryHomEquiv_postcompTo] using
-        congrArg (fun t ↦ (simplicialUndercategoryHomEquiv fS s.pt t).val) s.condition
-    refine (simplicialUndercategoryHomEquiv f s.pt).symm ⟨sq.lift x.val y.val hxy, ?_⟩
-    apply sq.hom_ext
-    · rw [Category.assoc, sq.lift_fst, x.property, ha]
-    · rw [Category.assoc, sq.lift_snd, y.property, hb]
-  refine IsPullback.of_isLimit' pb (PullbackCone.IsLimit.mk _ lift ?_ ?_ ?_)
-  · intro s
-    apply (simplicialUndercategoryHomEquiv fA s.pt).injective
-    apply Subtype.ext
-    simp only [simplicialUndercategoryHomEquiv_postcompTo, lift, Equiv.apply_symm_apply, sq.lift_fst]
-  · intro s
-    apply (simplicialUndercategoryHomEquiv fB s.pt).injective
-    apply Subtype.ext
-    simp only [simplicialUndercategoryHomEquiv_postcompTo, lift, Equiv.apply_symm_apply, sq.lift_snd]
-  · intro s m hmA hmB
-    apply (simplicialUndercategoryHomEquiv f s.pt).injective
-    apply Subtype.ext
-    apply sq.hom_ext
-    · simpa only [simplicialUndercategoryHomEquiv_postcompTo, lift, Equiv.apply_symm_apply,
-        sq.lift_fst] using
-        congrArg (fun t ↦ (simplicialUndercategoryHomEquiv fA s.pt t).val) hmA
-    · simpa only [simplicialUndercategoryHomEquiv_postcompTo, lift, Equiv.apply_symm_apply,
-        sq.lift_snd] using
-        congrArg (fun t ↦ (simplicialUndercategoryHomEquiv fB s.pt t).val) hmB
 
 end StrictPullbacks
 

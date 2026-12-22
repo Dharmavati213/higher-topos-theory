@@ -595,7 +595,7 @@ restriction all use this same site and rank. The site embeds fully faithfully,
 and its corestriction to the entire original full subcategory of compact
 objects at that same rank is a categorical equivalence. -/
 public theorem exists_finiteSiteReflection_withCompactModel_above
-    {X : SSet.{max (u+1) w}} [X.Quasicategory] (hX : IsPresentableQuasicategory.{u,w} X) (μ : Cardinal.{u}) :
+    {X : SSet.{max (u+1) w}} [X.Quasicategory] (hX : IsIndPresentableQuasicategory.{u,w} X) (μ : Cardinal.{u}) :
     ∃ (τ : Cardinal.{u}) (hτ : τ.IsRegular), Cardinal.aleph0 < τ ∧ μ < τ ∧
       ∃ (B : SSet.{u}) (_ : B.Quasicategory),
       AdmitsFiniteColimits B.op ∧
@@ -743,7 +743,7 @@ presheaf reflector, and its coherent comparison on the literal Yoneda
 restriction all use this same site and rank. The site embeds fully faithfully,
 and its original image contains every compact object at that rank up to isomorphism. -/
 public theorem exists_finiteSiteReflection_coveringCompactObjects_above
-    {X : SSet.{max (u+1) w}} [X.Quasicategory] (hX : IsPresentableQuasicategory.{u,w} X) (μ : Cardinal.{u}) :
+    {X : SSet.{max (u+1) w}} [X.Quasicategory] (hX : IsIndPresentableQuasicategory.{u,w} X) (μ : Cardinal.{u}) :
     ∃ (τ : Cardinal.{u}) (hτ : τ.IsRegular), Cardinal.aleph0 < τ ∧ μ < τ ∧
       ∃ (B : SSet.{u}) (_ : B.Quasicategory),
       AdmitsFiniteColimits B.op ∧
@@ -769,7 +769,7 @@ an uncountable regular rank above the supplied cardinal. The Ind equivalence,
 presheaf reflector, and its coherent comparison on the literal Yoneda
 restriction all use this same site and rank. -/
 public theorem exists_finiteSiteReflection_above
-    {X : SSet.{max (u+1) w}} [X.Quasicategory] (hX : IsPresentableQuasicategory.{u,w} X) (μ : Cardinal.{u}) :
+    {X : SSet.{max (u+1) w}} [X.Quasicategory] (hX : IsIndPresentableQuasicategory.{u,w} X) (μ : Cardinal.{u}) :
     ∃ (τ : Cardinal.{u}) (hτ : τ.IsRegular), Cardinal.aleph0 < τ ∧ μ < τ ∧
       ∃ (B : SSet.{u}) (_ : B.Quasicategory),
       AdmitsFiniteColimits B.op ∧

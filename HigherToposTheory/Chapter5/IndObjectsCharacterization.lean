@@ -1,5 +1,6 @@
 module
 
+import HigherToposTheory.Chapter5.PresheafColimitAdjunction
 public import HigherToposTheory.Chapter5.IndObjects
 public import HigherToposTheory.Chapter5.PrintedPresheafSmallSlices
 public import HigherToposTheory.Chapter5.KappaClosed
@@ -55,46 +56,6 @@ The supplied cone is lifted degreewise before applying the presheaf. -/
     IsLimitDiagram q →
       IsLimitDiagram ((printedYonedaLiftedConeIso K).inv ≫
         (SSet.uliftFunctor.{u + 1, u}).map q ≫ printedPresheafMap C F)
-
-set_option backward.isDefEq.respectTransparency false in
-set_option maxHeartbeats 1000000 in
-private theorem isLimitDiagram_printedYonedaPresheaf {C : SSet.{u}} [C.Quasicategory]
-    {K : SSet.{u + 1}} (q : simplicialLeftCone K ⟶ Lift.obj C.op)
-    (hq : IsLimitDiagram q) (x : C _⦋0⦌) :
-    IsLimitDiagram (q ≫ printedYonedaPresheaf x) := by
-  let B := realizationSingularCategory C
-  let a := printedYonedaObject x
-  let i := printedYonedaPresheafPresentation C
-  let D := (simplicialNerveFunctor.obj (coherentYonedaLift B)).op
-  let hk (b : B) := singularEnrichmentHom_kanComplex (topologicalCoherentRealization.obj C) b a
-  let : C.op.Quasicategory := quasicategory_op
-  let : (Lift.obj C.op).Quasicategory := (quasicategory_ulift_iff C.op).2 inferInstance
-  have hD (b c : coherentYonedaLift B) : (b ⟶[SSet.{u + 1}] c).KanComplex :=
-    (LeanFormalizations.Quasicategories.kanComplex_ulift_iff _).2
-      (singularEnrichmentHom_kanComplex (topologicalCoherentRealization.obj C) b.down c.down)
-  let : (simplicialNerveFunctor.obj (coherentYonedaLift B)).Quasicategory :=
-    @SimplicialNerve.quasicategory (ForgetEnrichment SSet.{u + 1} (coherentYonedaLift B)) _ _ hD
-  let : D.Quasicategory := quasicategory_op
-  have hi : categoricalEquivalences i := by
-    unfold i printedYonedaPresheafPresentation
-    apply categoricalEquivalences.comp_mem
-    · exact categoricalEquivalences_uliftFunctor_map
-        ((categoricalEquivalences_op_iff _).2
-          (topologicalCoherentRealizationUnit_isCategoricalEquivalence C).categoricalEquivalences)
-    · exact categoricalEquivalences.of_isIso _
-  have hqi := (isLimitDiagram_comp_iff_of_isCategoricalEquivalence
-    (SimplicialMap.IsCategoricalEquivalence.of_categoricalEquivalences i hi) q).2 hq
-  let p := simplicialUndercategoryProjection
-    (SSet.const (coherentCovariantYonedaVertex a) : (Δ[0] : SSet.{u + 1}) ⟶ D)
-  have hp : leftFibrations p := (isLeftFibration_iff_leftFibrations _).1
-    (isLeftFibration_simplicialUndercategoryProjection _)
-  have hpb := leftFibrations.pullback_snd pointedSpacesProjection
-    (coherentCovariantYonedaDiagram (q ≫ i) a hk) leftFibrations_pointedSpacesProjection
-  rw [printedYonedaPresheaf_eq, covariantYoneda_precomp]
-  apply (isLimitDiagram_iff_classifiedSectionRestriction _ _
-    (LeftFibrationCovariantZigzag.of_iso (coherentCovariantYonedaDiagramIso (q ≫ i) a hk) hpb)).2
-  exact (sectionRestriction_iff_baseChange hp (q ≫ i) (simplicialLeftConeDiagram.app K)).1
-    ((isLimitDiagram_iff_representableSectionRestriction _).1 hqi (coherentCovariantYonedaVertex a))
 
 set_option backward.isDefEq.respectTransparency false in
 private theorem areHomotopic_presheafMap_spaceColimit {C : SSet.{u}} {I : SSet.{u + 1}}
