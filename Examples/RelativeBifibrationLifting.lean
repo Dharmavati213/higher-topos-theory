@@ -11,11 +11,16 @@ import Mathlib.AlgebraicTopology.Quasicategory.Nerve
 /-!
 # Examples for HTT Lemma 2.4.7.8 and Proposition 2.4.7.9
 
-Let `B = ∂Δ² × ∂Δ²` and let `J` be the walking isomorphism, a contractible Kan complex with
-vertices `x₀` and `x₁`. The projection `B × J ⟶ B` is a bifibration over `∂Δ² × ∂Δ²`.
+Let `J` be the walking isomorphism, a contractible Kan complex with vertices `x₀` and `x₁`. For
+`B = S × T`, the projection `B × J ⟶ B` is a bifibration over `S × T`, and the section `B ⟶ B × J`
+at `x₀` is a homotopy equivalence on every fiber. We take `B = ∂Δ² × ∂Δ²`, except in the second
+example.
 
-* The section `B ⟶ B × J` at `x₀` is a homotopy equivalence on every fiber. By Proposition 2.4.7.9
-  it is a deformation retract over the base. It is not an isomorphism.
+* By `exists_deformationRetraction_of_bifibration_vertexFibers`, which sharpens Proposition 2.4.7.9,
+  the section at `x₀` is the inclusion of a deformation retract over the base. It is not an
+  isomorphism.
+* Lemma 2.4.7.8 over the inner horn: for `B = Λ²₁ × Δ¹`, the homotopy from the section at `x₁` to
+  the section at `x₀`, prescribed on `Λ²₁ × {0}`, extends to `B`.
 * The inclusion `B × {x₀, x₁} ⟶ B × J` is a monomorphism of bifibrations, but on fibers it is the
   inclusion of two points in a contractible space. It has no retraction, since a retraction would
   join the two points by an edge. So the fiberwise hypothesis cannot be dropped.
@@ -34,11 +39,11 @@ private theorem exists_vertex_base : Nonempty (base _⦋0⦌) := by
   exact ⟨(x, x)⟩
 
 /-- A constant family of Kan complexes is a bifibration. -/
-private theorem isBifibration_constantFamily (K : SSet.{0}) [K.KanComplex] :
-    IsBifibration (fst base K) := by
-  have hLift (n : ℕ) (k : Fin (n + 2)) : HasLiftingProperty (horn (n + 1) k).ι (fst base K) := by
+private theorem isBifibration_constantFamily (S T K : SSet.{0}) [K.KanComplex] :
+    IsBifibration (fst (S ⊗ T) K) := by
+  have hLift (n : ℕ) (k : Fin (n + 2)) : HasLiftingProperty (horn (n + 1) k).ι (fst (S ⊗ T) K) := by
     refine ⟨fun {a f} sq ↦ ?_⟩
-    obtain ⟨l, hl⟩ := KanComplex.hornFilling (a ≫ snd base K)
+    obtain ⟨l, hl⟩ := KanComplex.hornFilling (a ≫ snd (S ⊗ T) K)
     refine CommSq.HasLift.mk' ⟨lift f l, ?_, lift_fst _ _⟩
     apply CartesianMonoidalCategory.hom_ext
     · rw [Category.assoc, lift_fst, sq.w]
@@ -49,7 +54,7 @@ private theorem isBifibration_constantFamily (K : SSet.{0}) [K.KanComplex] :
   rintro A B i @⟨m, k, _, _⟩
   exact hLift (m + 1) k
 
-private theorem isBifibration_id : IsBifibration (𝟙 base) :=
+private theorem isBifibration_id (S T : SSet.{0}) : IsBifibration (𝟙 (S ⊗ T)) :=
   ⟨(innerFibration_iff _).2 (innerFibrations.id_mem _),
     fun _ _ f sq _ ↦ CommSq.HasLift.mk'
       ⟨f, sq.w.symm.trans (Category.comp_id _), Category.comp_id f⟩,
@@ -58,51 +63,102 @@ private theorem isBifibration_id : IsBifibration (𝟙 base) :=
 
 /-! ### A deformation retract -/
 
-private abbrev sectionZero : base ⟶ base ⊗ coherentIso.{0} :=
-  lift (𝟙 base) (SSet.const coherentIso.x₀)
+private abbrev sectionZero (B : SSet.{0}) : B ⟶ B ⊗ coherentIso.{0} :=
+  lift (𝟙 B) (SSet.const coherentIso.x₀)
 
-private theorem sectionZero_vertexFibers (s t : (∂Δ[2] : SSet.{0}) _⦋0⦌) :
+private theorem sectionZero_vertexFibers {S T : SSet.{0}} (s : S _⦋0⦌) (t : T _⦋0⦌) :
     HasSimplicialHomotopyInverse
-      (baseChangeMap (r := sectionZero) (q := fst base coherentIso.{0}) rfl
+      (baseChangeMap (r := sectionZero (S ⊗ T)) (q := fst (S ⊗ T) coherentIso.{0}) rfl
         (lift (SSet.const s : (Δ[0] : SSet.{0}) ⟶ _) (SSet.const t))) := by
   have := coherentIso_kanComplex.{0}
-  have hq := isBifibration_constantFamily coherentIso.{0}
-  have hpq : IsBifibration (sectionZero ≫ fst base coherentIso.{0}) := by
+  have hq := isBifibration_constantFamily S T coherentIso.{0}
+  have hpq : IsBifibration (sectionZero (S ⊗ T) ≫ fst (S ⊗ T) coherentIso.{0}) := by
     rw [lift_fst]
-    exact isBifibration_id
-  let v : (Δ[0] : SSet.{0}) ⟶ base := lift (SSet.const s) (SSet.const t)
-  let : (pullback (sectionZero ≫ fst base coherentIso.{0}) v).KanComplex :=
+    exact isBifibration_id S T
+  let v : (Δ[0] : SSet.{0}) ⟶ S ⊗ T := lift (SSet.const s) (SSet.const t)
+  let : (pullback (sectionZero (S ⊗ T) ≫ fst (S ⊗ T) coherentIso.{0}) v).KanComplex :=
     hpq.kanComplex_vertexFiber s t
-  let : (pullback (fst base coherentIso.{0}) v).KanComplex := hq.kanComplex_vertexFiber s t
+  let : (pullback (fst (S ⊗ T) coherentIso.{0}) v).KanComplex := hq.kanComplex_vertexFiber s t
   apply (SSet.categoricalEquivalences_iff_hasSimplicialHomotopyInverse_of_kan _).1
   -- Both fibers are trivially fibered over the point.
   have hY := (monomorphisms SSet.{0}).rlp.of_isPullback
-    (IsPullback.of_hasPullback (fst base coherentIso.{0}) v) (coherentIso.rlp_cylinder_fst base)
-  have hX : (monomorphisms SSet.{0}).rlp (sectionZero ≫ fst base coherentIso.{0}) := by
+    (IsPullback.of_hasPullback (fst (S ⊗ T) coherentIso.{0}) v)
+    (coherentIso.rlp_cylinder_fst (S ⊗ T))
+  have hX : (monomorphisms SSet.{0}).rlp (sectionZero (S ⊗ T) ≫ fst (S ⊗ T) coherentIso.{0}) := by
     rw [lift_fst]
     exact MorphismProperty.of_isIso _ _
-  apply categoricalEquivalences.of_postcomp _ (pullback.snd (fst base coherentIso.{0}) v)
+  apply categoricalEquivalences.of_postcomp _ (pullback.snd (fst (S ⊗ T) coherentIso.{0}) v)
     (categoricalEquivalence_of_rlp_monomorphisms hY)
   rw [baseChangeMap_snd]
   exact categoricalEquivalence_of_rlp_monomorphisms
     ((monomorphisms SSet.{0}).rlp.of_isPullback (IsPullback.of_hasPullback _ v) hX)
 
 example : ∃ (r : base ⊗ coherentIso.{0} ⟶ base) (H : (base ⊗ coherentIso.{0}) ⊗ Δ[1] ⟶ _),
-    sectionZero ≫ r = 𝟙 base ∧ ι₀ ≫ H = 𝟙 _ ∧ ι₁ ≫ H = r ≫ sectionZero ∧
+    sectionZero base ≫ r = 𝟙 base ∧ ι₀ ≫ H = 𝟙 _ ∧ ι₁ ≫ H = r ≫ sectionZero base ∧
       H ≫ fst base coherentIso.{0} = fst _ _ ≫ fst _ _ ∧ ¬ IsIso r := by
   have := coherentIso_kanComplex.{0}
-  have : Mono sectionZero := mono_of_mono_fac (lift_fst (𝟙 base) (SSet.const coherentIso.x₀))
+  have : Mono (sectionZero base) := mono_of_mono_fac (lift_fst (𝟙 base) (SSet.const coherentIso.x₀))
   obtain ⟨r, H, hr, -, hs, ht, hH, -⟩ := exists_deformationRetraction_of_bifibration_vertexFibers
-    sectionZero (fst base coherentIso.{0}) (by rw [lift_fst]; exact isBifibration_id)
-    (isBifibration_constantFamily _) sectionZero_vertexFibers
+    (sectionZero base) (fst base coherentIso.{0}) (by rw [lift_fst]; exact isBifibration_id _ _)
+    (isBifibration_constantFamily _ _ _) sectionZero_vertexFibers
   refine ⟨r, H, hr, hs, ht, hH, fun hIso ↦ coherentIso_x₀_ne_x₁ ?_⟩
   -- If `r` is an isomorphism, then `r ≫ sectionZero` is the identity, but it misses `x₁`.
-  have hrp : r ≫ sectionZero = 𝟙 _ := by
-    have h : sectionZero = inv r := by rw [← cancel_mono r, hr, IsIso.inv_hom_id]
+  have hrp : r ≫ sectionZero base = 𝟙 _ := by
+    have h : sectionZero base = inv r := by rw [← cancel_mono r, hr, IsIso.inv_hom_id]
     exact (congrArg (r ≫ ·) h).trans (IsIso.hom_inv_id r)
   obtain ⟨b⟩ := exists_vertex_base
   exact congrArg (fun f : base ⊗ coherentIso.{0} ⟶ base ⊗ coherentIso.{0} ↦
     ((f ≫ snd _ _).app (op ⦋0⦌) (b, coherentIso.x₁))) hrp
+
+/-! ### A prescribed homotopy at one end of a cylinder over the inner horn -/
+
+/-- The inverse edge `x₁ ⟶ x₀` of the walking isomorphism. -/
+private abbrev inverseEdge : (Δ[1] : SSet.{0}) ⟶ coherentIso.{0} :=
+  SSet.yonedaEquiv.symm coherentIso.inv.edge
+
+/-- The homotopy from the section at `x₁` to the section at `x₀` along the inverse edge, over the
+end `Λ[2, 1] × {0}` of `Λ[2, 1] × Δ[1]`. -/
+private noncomputable abbrev hornHomotopy :
+    (Λ[2, 1] : SSet.{0}) ⊗ Δ[1] ⟶ ((Λ[2, 1] : SSet.{0}) ⊗ Δ[1]) ⊗ coherentIso.{0} :=
+  lift (fst _ _ ≫ ι₀) (snd _ _ ≫ inverseEdge)
+
+private theorem hornHomotopy_source :
+    ι₀ ≫ hornHomotopy = ι₀ ≫ lift (𝟙 _) (SSet.const coherentIso.x₁) := by
+  apply CartesianMonoidalCategory.hom_ext
+  · simp
+  · simp only [Category.assoc, lift_snd, SSet.ι₀_snd_assoc, SSet.const_comp]
+    exact congrArg SSet.const (ComposableArrows.ext₀ rfl)
+
+private theorem hornHomotopy_target : ι₁ ≫ hornHomotopy = ι₀ ≫ sectionZero _ := by
+  apply CartesianMonoidalCategory.hom_ext
+  · simp
+  · simp only [Category.assoc, lift_snd, SSet.ι₁_snd_assoc, SSet.const_comp]
+    exact congrArg SSet.const (ComposableArrows.ext₀ rfl)
+
+-- Lemma 2.4.7.8 for `S = Λ[2, 1]`, `T = Δ[1]` and `A = S × {0} ⊆ B = S × T`: the homotopy from the
+-- section at `x₁` to the section at `x₀` extends from `A` to `B`. Its two ends on `A` differ, and
+-- `A` does not contain all vertices of `B`.
+example : ι₀ ≫ hornHomotopy ≠ ι₁ ≫ hornHomotopy ∧
+    ¬ Function.Surjective ((ι₀ : (Λ[2, 1] : SSet.{0}) ⟶ _ ⊗ Δ[1]).app (op ⦋0⦌)) ∧
+    ∃ (f : (Λ[2, 1] : SSet.{0}) ⊗ Δ[1] ⟶ Λ[2, 1] ⊗ Δ[1])
+      (H : ((Λ[2, 1] : SSet.{0}) ⊗ Δ[1]) ⊗ Δ[1] ⟶ (Λ[2, 1] ⊗ Δ[1]) ⊗ coherentIso.{0}),
+      H ≫ fst _ _ = fst _ _ ∧ ι₀ ≫ H = lift (𝟙 _) (SSet.const coherentIso.x₁) ∧
+        ι₁ ≫ H = f ≫ sectionZero _ ∧ ι₀ ≫ f = ι₀ ∧ (ι₀ ▷ Δ[1]) ≫ H = hornHomotopy := by
+  have := coherentIso_kanComplex.{0}
+  have : Mono (ι₀ : (Λ[2, 1] : SSet.{0}) ⟶ _ ⊗ Δ[1]) := mono_of_mono_fac (lift_fst (𝟙 _) _)
+  let a : (Λ[2, 1] : SSet.{0}) _⦋0⦌ := horn.const 0 1 0 (op ⦋0⦌)
+  refine ⟨fun h ↦ coherentIso_x₀_ne_x₁ ?_, fun h ↦ ?_, ?_⟩
+  · rw [hornHomotopy_source, hornHomotopy_target] at h
+    exact (congrArg (fun k : (Λ[2, 1] : SSet.{0}) ⟶ (Λ[2, 1] ⊗ Δ[1]) ⊗ coherentIso.{0} ↦
+      (k ≫ snd _ _).app (op ⦋0⦌) a) h).symm
+  · obtain ⟨b, hb⟩ := h (a, stdSimplex.obj₀Equiv.symm 1)
+    exact absurd (stdSimplex.obj₀Equiv.symm.injective (congrArg Prod.snd hb)) (by decide)
+  · obtain ⟨f, H, -, hH, hs, ht, hf, hr⟩ := exists_bifibration_relativeHomotopyExtension
+      (sectionZero _) (fst _ _) (by rw [lift_fst]; exact isBifibration_id _ _)
+      (isBifibration_constantFamily _ _ _) sectionZero_vertexFibers ι₀ ι₀
+      (lift (𝟙 _) (SSet.const coherentIso.x₁)) hornHomotopy (by simp)
+      hornHomotopy_source hornHomotopy_target
+    exact ⟨f, H, by rw [hH, lift_fst, Category.comp_id], hs, ht, hf, hr⟩
 
 /-! ### The fiberwise hypothesis is needed -/
 
@@ -139,8 +195,10 @@ example : IsBifibration ((base ◁ endpoints) ≫ fst base coherentIso.{0}) ∧
     IsBifibration (fst base coherentIso.{0}) ∧ Mono (base ◁ endpoints) ∧
     ¬ ∃ r : base ⊗ coherentIso.{0} ⟶ base ⊗ twoPoints, (base ◁ endpoints) ≫ r = 𝟙 _ := by
   have := coherentIso_kanComplex.{0}
-  refine ⟨by rw [CartesianMonoidalCategory.whiskerLeft_fst]; exact isBifibration_constantFamily _,
-    isBifibration_constantFamily _, inferInstance, ?_⟩
+  refine ⟨by
+      rw [CartesianMonoidalCategory.whiskerLeft_fst]
+      exact isBifibration_constantFamily _ _ _,
+    isBifibration_constantFamily _ _ _, inferInstance, ?_⟩
   rintro ⟨r, hr⟩
   obtain ⟨b⟩ := exists_vertex_base
   let c : coherentIso.{0} ⟶ twoPoints := lift (SSet.const b) (𝟙 _) ≫ r ≫ snd _ _
