@@ -35,7 +35,7 @@ namespace HigherToposTheory
 noncomputable section
 
 /-- The vertex of `N(Δ₊)ᵒᵖ` given by the ordinal `[n]`. -/
-abbrev ordinalIndex (n : ℕ) : (AsSmall.{u} AugmentedSimplexCategory)ᵒᵖ :=
+abbrev augmentedOrdinal (n : ℕ) : (AsSmall.{u} AugmentedSimplexCategory)ᵒᵖ :=
   op (AsSmall.up.obj (WithInitial.of ⦋n⦌))
 
 namespace AugmentedSimplicialObjectIn
@@ -45,25 +45,25 @@ variable {C : SSet.{u}}
 /-- The value of an augmented simplicial object at an ordinal. -/
 @[expose] def value (V : AugmentedSimplicialObjectIn C)
     (a : (AsSmall.{u} AugmentedSimplexCategory)ᵒᵖ) : C _⦋0⦌ :=
-  V.app (op ⦋0⦌) (ordinalVertex a)
+  V.app (op ⦋0⦌) (augmentedOrdinalVertex a)
 
 /-- The structure map of an augmented simplicial object for a morphism of ordinals. -/
 @[expose] def structureEdge (V : AugmentedSimplicialObjectIn C)
     {a b : (AsSmall.{u} AugmentedSimplexCategory)ᵒᵖ} (g : a ⟶ b) : Edge (V.value a) (V.value b) :=
-  (ordinalEdge g).map V
+  (augmentedOrdinalEdge g).map V
 
 /-- The structure map as a map `Δ[1] ⟶ C`. -/
 theorem yonedaEquiv_symm_structureEdge (V : AugmentedSimplicialObjectIn C)
     {a b : (AsSmall.{u} AugmentedSimplexCategory)ᵒᵖ} (g : a ⟶ b) :
     SSet.yonedaEquiv.symm (V.structureEdge g).edge =
-      SSet.yonedaEquiv.symm (ordinalEdge g).edge ≫ V := by
+      SSet.yonedaEquiv.symm (augmentedOrdinalEdge g).edge ≫ V := by
   rw [SSet.yonedaEquiv_symm_comp]
   rfl
 
 /-- The structure map of an identity is an identity in the homotopy category. -/
 theorem homMk_structureEdge_id [C.Quasicategory] (V : AugmentedSimplicialObjectIn C)
     (a : (AsSmall.{u} AugmentedSimplexCategory)ᵒᵖ) : homMk (V.structureEdge (𝟙 a)) = 𝟙 _ := by
-  have h : ordinalEdge (𝟙 a) = Edge.id (ordinalVertex a) := nerve.edgeMk_id a
+  have h : augmentedOrdinalEdge (𝟙 a) = Edge.id (augmentedOrdinalVertex a) := nerve.edgeMk_id a
   rw [structureEdge, h, Edge.map_id]
   exact HomotopyCategory.homMk_id _
 
@@ -72,12 +72,13 @@ theorem homMk_structureEdge_comp [C.Quasicategory] (V : AugmentedSimplicialObjec
     {a b c : (AsSmall.{u} AugmentedSimplexCategory)ᵒᵖ} (g : a ⟶ b) (h : b ⟶ c) :
     homMk (V.structureEdge g) ≫ homMk (V.structureEdge h) = homMk (V.structureEdge (g ≫ h)) := by
   obtain ⟨t⟩ := (nerve.nonempty_compStruct_iff g h (g ≫ h)).2 rfl
-  have t' : Edge.CompStruct (ordinalEdge g) (ordinalEdge h) (ordinalEdge (g ≫ h)) := t
+  have t' : Edge.CompStruct (augmentedOrdinalEdge g) (augmentedOrdinalEdge h)
+      (augmentedOrdinalEdge (g ≫ h)) := t
   exact HomotopyCategory.homMk_comp_homMk (t'.map V)
 
 private theorem lift_const_comp_shiftArrow (a : (AsSmall.{u} AugmentedSimplexCategory)ᵒᵖ) :
-    lift (𝟙 (Δ[1] : SSet.{u})) (SSet.const (ordinalVertex a)) ≫ augmentedShiftArrow.{u} =
-      SSet.yonedaEquiv.symm (ordinalEdge (augmentedShiftProjection.app a)).edge := by
+    lift (𝟙 (Δ[1] : SSet.{u})) (SSet.const (augmentedOrdinalVertex a)) ≫ augmentedShiftArrow.{u} =
+      SSet.yonedaEquiv.symm (augmentedOrdinalEdge (augmentedShiftProjection.app a)).edge := by
   apply SSet.yonedaEquiv.injective
   refine Eq.trans ?_ (Equiv.apply_symm_apply _ _).symm
   refine ComposableArrows.ext₁ rfl rfl ?_
@@ -99,21 +100,22 @@ variable {C : SSet.{u}} {V : AugmentedSimplicialObjectIn C} {c d : C _⦋0⦌} {
 factor is `k`-connective. -/
 theorem isNConnective_structureEdge_shiftProjection (hC : ConnectivityAmbient C)
     (hV : IsCechNerveOf V f) (hf : IsNConnective k f) (n : ℕ) :
-    IsNConnective k (V.structureEdge (augmentedShiftProjection.app (ordinalIndex n))) := by
+    IsNConnective k (V.structureEdge (augmentedShiftProjection.app (augmentedOrdinal n))) := by
   let := hC.quasicategory
   have hs := (isCartesianEdge_arrowTarget_iff_isPullbackSquare _).1
     (isCartesianEdge_decalageTransformation_of_isCechNerve hV.1 n)
-  let g : ordinalIndex.{u} n ⟶ op (AsSmall.up.obj WithInitial.star) :=
+  let g : augmentedOrdinal.{u} n ⟶ op (AsSmall.up.obj WithInitial.star) :=
     augmentedEmptyIsTerminal.from _
   let s : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ C :=
-    ((Δ[1] : SSet.{u}) ◁ SSet.yonedaEquiv.symm (ordinalEdge g).edge) ≫ augmentedShiftArrow ≫ V
+    ((Δ[1] : SSet.{u}) ◁ SSet.yonedaEquiv.symm (augmentedOrdinalEdge g).edge) ≫
+      augmentedShiftArrow ≫ V
   have hs' : IsPullbackSquare s := by
     refine (congrArg IsPullbackSquare ?_).mp hs
     rw [uncurry_natural_left, decalageTransformation, uncurry_curry]
     rfl
   have hfirst (i : Fin 2) (b : (AsSmall.{u} AugmentedSimplexCategory)ᵒᵖ)
-      (hb : (SSet.yonedaEquiv.symm (ordinalEdge g).edge).app (op ⦋0⦌)
-        (stdSimplex.obj₀Equiv.symm i) = ordinalVertex b) :
+      (hb : (SSet.yonedaEquiv.symm (augmentedOrdinalEdge g).edge).app (op ⦋0⦌)
+        (stdSimplex.obj₀Equiv.symm i) = augmentedOrdinalVertex b) :
       SSet.yonedaEquiv.symm (V.structureEdge (augmentedShiftProjection.app b)).edge =
         lift (𝟙 _) (SSet.const (stdSimplex.obj₀Equiv.symm i)) ≫ s := by
     dsimp only [s]
@@ -124,8 +126,8 @@ theorem isNConnective_structureEdge_shiftProjection (hC : ConnectivityAmbient C)
           (V.structureEdge ((augmentedShiftArrowCurried.{u}.obj (ULift.up i)).map g)).edge =
         lift (SSet.const (stdSimplex.obj₀Equiv.symm i)) (𝟙 _) ≫ s := by
     have h : lift (SSet.const (stdSimplex.obj₀Equiv.symm i)) (𝟙 _) ≫
-        ((Δ[1] : SSet.{u}) ◁ SSet.yonedaEquiv.symm (ordinalEdge g).edge) =
-          SSet.yonedaEquiv.symm (ordinalEdge g).edge ≫
+        ((Δ[1] : SSet.{u}) ◁ SSet.yonedaEquiv.symm (augmentedOrdinalEdge g).edge) =
+          SSet.yonedaEquiv.symm (augmentedOrdinalEdge g).edge ≫
             lift (SSet.const (stdSimplex.obj₀Equiv.symm i)) (𝟙 _) := by
       rw [lift_whiskerLeft, Category.id_comp, comp_lift, SSet.comp_const, Category.comp_id]
     dsimp only [s]
@@ -149,14 +151,14 @@ theorem isNConnective_structureEdge_shiftProjection (hC : ConnectivityAmbient C)
 `Vₙ ⟶ V₀` for every `n`. -/
 theorem exists_isNConnective_structureEdge (hC : ConnectivityAmbient C)
     (hV : IsCechNerveOf V f) (hf : IsNConnective k f) (n : ℕ) :
-    ∃ g : ordinalIndex.{u} n ⟶ ordinalIndex 0, IsNConnective k (V.structureEdge g) := by
+    ∃ g : augmentedOrdinal.{u} n ⟶ augmentedOrdinal 0, IsNConnective k (V.structureEdge g) := by
   let := hC.quasicategory
   induction n with
   | zero =>
     exact ⟨𝟙 _, isNConnective_of_isIso _ (by rw [homMk_structureEdge_id]; infer_instance) _⟩
   | succ n ih =>
     obtain ⟨g, hg⟩ := ih
-    exact ⟨augmentedShiftProjection.app (ordinalIndex n) ≫ g,
+    exact ⟨augmentedShiftProjection.app (augmentedOrdinal n) ≫ g,
       hC.isNConnective_comp (homMk_structureEdge_comp V _ _)
         (hC.isNConnective_structureEdge_shiftProjection hV hf n) hg⟩
 

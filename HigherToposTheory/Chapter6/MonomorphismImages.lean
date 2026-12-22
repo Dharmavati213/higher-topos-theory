@@ -12,7 +12,7 @@ import all HigherToposTheory.Chapter6.MapsToDiscreteObjects
 Let `C` be a quasicategory with the exactness properties of `ConnectivityAmbient`. We show that a
 morphism `f : x ⟶ y` with a Čech nerve factors as an effective epimorphism `x ⟶ z` followed by a
 `(-1)`-truncated morphism `z ⟶ y` (`ConnectivityAmbient.exists_image_of_isCechNerveOf`). This is the
-factorization of [HTT Example 5.2.8.16](https://www.math.ias.edu/~lurie/papers/HTT.pdf), without a
+factorization of [HTT Example 5.2.8.16](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=391), without a
 truncation functor.
 
 The object `z` is the geometric realization of the Čech nerve. It is `(-1)`-truncated over `y`
@@ -68,8 +68,8 @@ theorem ConnectivityAmbient.exists_image_of_isCechNerveOf (hC : ConnectivityAmbi
     quasicategory_simplicialOvercategory _
   let k₀ := degreeVertex.{u} 0
   let π := simplicialOvercategoryProjection (SSet.const (target Φ) : (Δ[0] : SSet.{u}) ⟶ C)
-  let l : Edge (base Φ k₀) (apex Φ) := colimitConeLeg (overDiagram Φ) k₀
-  have hf : (overVertexEdgeStruct (target Φ) (base Φ k₀)).edge = f.edge := by
+  let l : Edge (CechTruncation.base Φ k₀) (apex Φ) := colimitConeLeg (overDiagram Φ) k₀
+  have hf : (overVertexEdgeStruct (target Φ) (CechTruncation.base Φ k₀)).edge = f.edge := by
     rw [← colimitConeLeg_degreeVertex_zero hV, colimitConeLeg_edge,
       ← simplicialOvercategoryHomEquiv_base Φ hΦ₂ k₀]
     rfl
@@ -83,11 +83,12 @@ theorem ConnectivityAmbient.exists_image_of_isCechNerveOf (hC : ConnectivityAmbi
     obtain ⟨e⟩ := nonempty_edge_degreeVertex_zero k
     rw [← homMk_map_comp_homMk_colimitConeLeg _ e, Category.assoc, Category.assoc]
     exact congrArg _ h
-  obtain rfl : (simplicialOvercategoryProjection _).app (op ⦋0⦌) (base Φ k₀) = x := by
-    rw [← (overVertexEdgeStruct (target Φ) (base Φ k₀)).src_eq, hf, f.src_eq]
+  obtain rfl : (simplicialOvercategoryProjection _).app (op ⦋0⦌)
+      (CechTruncation.base Φ k₀) = x := by
+    rw [← (overVertexEdgeStruct (target Φ) (CechTruncation.base Φ k₀)).src_eq, hf, f.src_eq]
   obtain rfl : target Φ = y := by
-    rw [← (overVertexEdgeStruct (target Φ) (base Φ k₀)).tgt_eq, hf, f.tgt_eq]
-  obtain rfl : overVertexEdgeStruct (target Φ) (base Φ k₀) = f := Edge.ext hf
+    rw [← (overVertexEdgeStruct (target Φ) (CechTruncation.base Φ k₀)).tgt_eq, hf, f.tgt_eq]
+  obtain rfl : overVertexEdgeStruct (target Φ) (CechTruncation.base Φ k₀) = f := Edge.ext hf
   refine ⟨_, l.map π, overVertexEdgeStruct (target Φ) (apex Φ), overEdge_comp_homMk _ l, hepi, ?_⟩
   rw [isTruncatedMorphism_iff_isTruncatedObject_overcategory,
     overcategoryVertex_overVertexEdgeStruct]

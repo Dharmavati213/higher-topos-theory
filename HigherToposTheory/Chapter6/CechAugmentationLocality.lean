@@ -60,13 +60,13 @@ def augmentedZeroIsInitial : IsInitial augmentedZero.{u} :=
     (fun _ _ ↦ Quiver.Hom.unop_inj (ULift.ext (augmentedZeroIsTerminal.hom_ext _ _)))
 
 /-- The vertex of `N(Δ₊)ᵒᵖ` given by an ordinal. -/
-@[expose] def ordinalVertex (a : (AsSmall.{u} AugmentedSimplexCategory)ᵒᵖ) :
+@[expose] def augmentedOrdinalVertex (a : (AsSmall.{u} AugmentedSimplexCategory)ᵒᵖ) :
     augmentedSimplicialObjectIndex.{u} _⦋0⦌ :=
   nerveVertex a
 
 /-- The edge of `N(Δ₊)ᵒᵖ` given by a morphism of ordinals. -/
-@[expose] def ordinalEdge {a b : (AsSmall.{u} AugmentedSimplexCategory)ᵒᵖ} (g : a ⟶ b) :
-    Edge (ordinalVertex a) (ordinalVertex b) :=
+@[expose] def augmentedOrdinalEdge {a b : (AsSmall.{u} AugmentedSimplexCategory)ᵒᵖ} (g : a ⟶ b) :
+    Edge (augmentedOrdinalVertex a) (augmentedOrdinalVertex b) :=
   nerve.edgeMk g
 
 /-- The morphisms `[0] ⟶ a` of `N(Δ₊)ᵒᵖ` as a natural transformation. -/
@@ -87,7 +87,7 @@ abbrev augmentedEdgeFromZero (a : (AsSmall.{u} AugmentedSimplexCategory)ᵒᵖ) 
   SSet.yonedaEquiv.symm (ComposableArrows.mk₁ (augmentedZeroIsInitial.to a))
 
 private theorem lift_const_comp_contraction (a : (AsSmall.{u} AugmentedSimplexCategory)ᵒᵖ) :
-    lift (𝟙 (Δ[1] : SSet.{u})) (SSet.const (ordinalVertex a)) ≫ contraction.{u} =
+    lift (𝟙 (Δ[1] : SSet.{u})) (SSet.const (augmentedOrdinalVertex a)) ≫ contraction.{u} =
       augmentedEdgeFromZero a := by
   apply SSet.yonedaEquiv.injective
   refine Eq.trans ?_ (Equiv.apply_symm_apply _ _).symm
@@ -95,7 +95,7 @@ private theorem lift_const_comp_contraction (a : (AsSmall.{u} AugmentedSimplexCa
 
 private theorem contraction_zero :
     lift (SSet.const (stdSimplex.obj₀Equiv.symm 0)) (𝟙 augmentedSimplicialObjectIndex.{u}) ≫
-      contraction.{u} = SSet.const (ordinalVertex augmentedZero) := by
+      contraction.{u} = SSet.const (augmentedOrdinalVertex augmentedZero) := by
   refine Eq.trans ?_ ((ι₀_nerveNatTransCylinder contractionTransformation).trans ?_)
   · rfl
   · apply SSet.hom_ext
@@ -125,9 +125,10 @@ theorem isIso_nativePrecomposition_augmentation {C : SSet.{u}} [C.Quasicategory]
   let q : simplicialRightCone (simplexCategoryNerve.{u}).op ⟶ (ihom (Δ[1] : SSet.{u})).obj C :=
     simplicialObjectAugmentationIso.hom ≫ T
   have hT (a : (AsSmall.{u} AugmentedSimplexCategory)ᵒᵖ) :
-      edgeOfArrowVertex (T.app (op ⦋0⦌) (ordinalVertex a)) = augmentedEdgeFromZero a ≫ V := by
-    have h₁ : SSet.yonedaEquiv.symm (T.app (op ⦋0⦌) (ordinalVertex a)) =
-        curry ((Δ[1] : SSet.{u}) ◁ SSet.const (ordinalVertex a) ≫ contraction ≫ V) := by
+      edgeOfArrowVertex (T.app (op ⦋0⦌) (augmentedOrdinalVertex a)) =
+        augmentedEdgeFromZero a ≫ V := by
+    have h₁ : SSet.yonedaEquiv.symm (T.app (op ⦋0⦌) (augmentedOrdinalVertex a)) =
+        curry ((Δ[1] : SSet.{u}) ◁ SSet.const (augmentedOrdinalVertex a) ≫ contraction ≫ V) := by
       rw [curry_natural_left, SSet.const_comp]
       rfl
     rw [edgeOfArrowVertex, h₁, uncurry_curry, ← Category.assoc, ← Category.assoc, lift_whiskerLeft,
@@ -145,7 +146,7 @@ theorem isIso_nativePrecomposition_augmentation {C : SSet.{u}} [C.Quasicategory]
     · refine (congrArg (fun k ↦ IsColimitDiagram (simplicialObjectAugmentationIso.hom ≫ k ≫ V))
         contraction_zero).mpr ?_
       rw [SSet.const_comp]
-      have := isSimplicialResolution_const (V.app (op ⦋0⦌) (ordinalVertex augmentedZero))
+      have := isSimplicialResolution_const (V.app (op ⦋0⦌) (augmentedOrdinalVertex augmentedZero))
       rwa [IsSimplicialResolution, augmentedSimplicialObjectConeEquiv_apply] at this
     · refine (congrArg (fun k ↦ IsColimitDiagram (simplicialObjectAugmentationIso.hom ≫ k ≫ V))
         contraction_one).mpr ?_
@@ -154,7 +155,7 @@ theorem isIso_nativePrecomposition_augmentation {C : SSet.{u}} [C.Quasicategory]
           (by rwa [IsSimplicialResolution, augmentedSimplicialObjectConeEquiv_apply] at hV)
   have hv (x : (simplexCategoryNerve.{u}).op _⦋0⦌) : ∃ n : ℕ,
       simplicialObjectAugmentationInclusion.app (op ⦋0⦌) x =
-        ordinalVertex (op (AsSmall.up.obj (WithInitial.of ⦋n⦌))) := by
+        augmentedOrdinalVertex (op (AsSmall.up.obj (WithInitial.of ⦋n⦌))) := by
     rw [simplicialObjectAugmentationInclusion_eq]
     exact ⟨(AsSmall.down.obj (((nerveOpIso (AsSmall.{u} SimplexCategory)).inv.app
       (op ⦋0⦌) x).obj 0).unop).len, ComposableArrows.ext₀ rfl⟩
@@ -165,7 +166,7 @@ theorem isIso_nativePrecomposition_augmentation {C : SSet.{u}} [C.Quasicategory]
       (isInfinityColimit_iff_isColimitDiagram p c).1 hc⟩) hq (fun x ↦ by
     obtain ⟨n, hn⟩ := hv x
     have hx : (simplicialRightConeDiagram.app _ ≫ q).app (op ⦋0⦌) x =
-        T.app (op ⦋0⦌) (ordinalVertex (op (AsSmall.up.obj (WithInitial.of ⦋n⦌)))) := by
+        T.app (op ⦋0⦌) (augmentedOrdinalVertex (op (AsSmall.up.obj (WithInitial.of ⦋n⦌)))) := by
       rw [← hn, ← ConcreteCategory.comp_apply, ← NatTrans.comp_app,
         ← simplicialObjectAugmentationIso_inl, Category.assoc]
       rfl
@@ -173,12 +174,12 @@ theorem isIso_nativePrecomposition_augmentation {C : SSet.{u}} [C.Quasicategory]
     rw [hx, hT]
     exact (isIso_nativePrecomposition_iff_representedEdge w _).1 (h n))
   have hx : q.app (op ⦋0⦌) (simplicialRightConeVertex _) =
-      T.app (op ⦋0⦌) (ordinalVertex (op (AsSmall.up.obj WithInitial.star))) := by
+      T.app (op ⦋0⦌) (augmentedOrdinalVertex (op (AsSmall.up.obj WithInitial.star))) := by
     have h₀ : simplicialRightConePoint.app _ ≫ q = simplicialObjectAugmentationPoint ≫ T := by
       rw [← simplicialObjectAugmentationIso_inr, Category.assoc]
       rfl
     rw [simplicialRightConeVertex, ← SSet.yonedaEquiv_comp, h₀, SSet.yonedaEquiv_comp]
-    exact congrArg (T.app (op ⦋0⦌)) (SSet.yonedaEquiv_const (ordinalVertex _))
+    exact congrArg (T.app (op ⦋0⦌)) (SSet.yonedaEquiv_const (augmentedOrdinalVertex _))
   dsimp only [arrowAt] at key
   rw [hx, hT] at key
   have ha : augmentedEdgeFromZero.{u} (op (AsSmall.up.obj WithInitial.star)) =

@@ -152,7 +152,7 @@ private theorem extensionProperty_succ (hC : ConnectivityAmbient C) {k : ℕ}
   rw [← hV'g]
   refine isIso_nativePrecomposition_augmentation h.exists_isInfinityColimit hres' w fun n ↦ ?_
   -- The degeneracy `x₀ ⟶ xₙ` has a retraction which is a composition of face maps.
-  let δ : augmentedZero.{u} ⟶ ordinalIndex n := augmentedZeroIsInitial.to _
+  let δ : augmentedZero.{u} ⟶ augmentedOrdinal n := augmentedZeroIsInitial.to _
   obtain ⟨r, hr⟩ := hC.exists_isNConnective_structureEdge hV hg n
   have hδr : δ ≫ r = 𝟙 _ := augmentedZeroIsInitial.hom_ext _ _
   have hδ : IsNConnective (ConnectivityAmbient.shiftedDegree k) (V.structureEdge δ) := by
@@ -257,8 +257,8 @@ theorem isIso_nativePrecomposition_overcategory [C.Quasicategory] (hC : Connecti
     (by rw [← connectivityDegreeOfInt_eq_shiftedDegree, Category.comp_id]; exact hg)
     (isTruncatedObject_shift hw)
 
-/-- The image in `C` of a morphism from `f : x ⟶ y` to the identity of `y` in the slice `C_{/y}` is
-`f` up to homotopy. -/
+/-- Let `e` be a morphism from `f : x ⟶ y` to the identity of `y` in the slice `C_{/y}`. The image
+of `e` in `C` is `n`-connective if and only if `f` is, since the two agree up to homotopy. -/
 theorem _root_.HigherToposTheory.isNConnective_map_overcategoryProjection_iff [C.Quasicategory]
     {x y : C _⦋0⦌} {f : Edge x y} (e : Edge (overcategoryVertex f) (overcategoryVertex (Edge.id y)))
     (n : WithBot (WithTop ℕ)) :
