@@ -311,26 +311,28 @@ private theorem yonedaEquiv_symm_sqEdge {f : (Δ[1] : SSet.{u}) ⟶ X} {a b : X 
     SSet.yonedaEquiv.symm (sqEdge ha hb).edge = f :=
   Equiv.symm_apply_apply _ _
 
-/-- **The base leg of the diagonal tower.** Let `F` be a limit tower in a quasicategory with
-pullbacks. There is a limit tower `G` (the diagonal tower `G(a) = F(∞) ×_{F(a)} F(∞)`) and a morphism
-of cones `κ` from the constant cone at `F(∞)` (with legs `F(∞) ⟶ F(0)`) to a pullback cone over
-`F(∞) ⟶ F(0) ⟵ F(∞)`, such that the edge between the cone points, the diagonal
-`F(∞) ⟶ F(∞) ×_{F(0)} F(∞)`, is equivalent to the leg `G(∞) ⟶ G(0)`. -/
-theorem IsLimitTower.exists_diagonalTower_leg [X.Quasicategory]
-    (hpb : ∀ d : (Λ[2, 2] : SSet.{u}) ⟶ X, ∃ c : simplicialLeftCone (Λ[2, 2] : SSet.{u}) ⟶ X,
-      simplicialLeftConeDiagram.app _ ≫ c = d ∧ IsLimitDiagram c)
-    {F : postnikovIndex.{u} ⟶ X} (hF : IsLimitTower F) :
-    ∃ (G : postnikovIndex.{u} ⟶ X)
-      (κ : simplicialJoin (Δ[1] : SSet.{u}) (Λ[2, 2] : SSet.{u}) ⟶ X),
-      IsLimitTower G ∧
+/-- **The base leg of the diagonal tower, for a given pointwise pullback.** Let `F` be a limit
+tower and let `c` be a pointwise pullback cone over `F(∞) ⟶ F ⟵ F(∞)` in the quasicategory of
+towers, with cone point the diagonal tower `G`. There is a morphism of cones `κ` from the constant
+cone at `F(∞)` (with legs `F(∞) ⟶ F(0)`) to a pullback cone over `F(∞) ⟶ F(0) ⟵ F(∞)` such that
+the edge between the cone points, the diagonal `F(∞) ⟶ F(∞) ×_{F(0)} F(∞)`, is equivalent to the
+leg `G(∞) ⟶ G(0)`. -/
+theorem IsLimitTower.exists_diagonalTower_leg_of_cone [X.Quasicategory]
+    {F : postnikovIndex.{u} ⟶ X} (hF : IsLimitTower F)
+    {c : simplicialLeftCone (Λ[2, 2] : SSet.{u}) ⟶ (ihom postnikovIndex.{u}).obj X}
+    (hc : simplicialLeftConeDiagram.app _ ≫ c = diagonalTowerCospan F) (hlim : IsLimitDiagram c)
+    (hpt : ∀ a, IsLimitDiagram (c ≫ evalAtVertex a X)) :
+    ∃ κ : simplicialJoin (Δ[1] : SSet.{u}) (Λ[2, 2] : SSet.{u}) ⟶ X,
+      IsLimitTower ((functionSpaceVertexEquiv postnikovIndex.{u} X).symm
+        (c.app (op ⦋0⦌) (simplicialLeftConeVertex _))) ∧
       simplicialJoinBifunctor.map (stdSimplex.δ (1 : Fin 2) ×ₘ 𝟙 _) ≫ κ =
         diagonalConeCollapse.{u} ≫ postnikovTopToNatEdge.{u} 0 ≫ F ∧
       IsLimitDiagram (simplicialJoinBifunctor.map (stdSimplex.δ (0 : Fin 2) ×ₘ 𝟙 _) ≫ κ) ∧
       simplicialJoinInr _ _ ≫ simplicialJoinBifunctor.map (stdSimplex.δ (0 : Fin 2) ×ₘ 𝟙 _) ≫ κ =
         Λ[2, 2].ι ≫ stdSimplex.map (SimplexCategory.σ 0) ≫ postnikovTopToNatEdge.{u} 0 ≫ F ∧
-      AreHomotopic (simplicialJoinInl _ _ ≫ κ) (SSet.yonedaEquiv.symm (towerLeg G 0).edge) := by
-  obtain ⟨c, hc, hlim, hpt⟩ := exists_pointwiseLimitDiagram (diagonalTowerCospan F)
-    (fun a ↦ hpb _)
+      AreHomotopic (simplicialJoinInl _ _ ≫ κ) (SSet.yonedaEquiv.symm (towerLeg
+        ((functionSpaceVertexEquiv postnikovIndex.{u} X).symm
+          (c.app (op ⦋0⦌) (simplicialLeftConeVertex _))) 0).edge) := by
   let G := (functionSpaceVertexEquiv postnikovIndex.{u} X).symm
     (c.app (op ⦋0⦌) (simplicialLeftConeVertex _))
   let : ((ihom postnikovIndex.{u}).obj X).Quasicategory :=
@@ -341,7 +343,7 @@ theorem IsLimitTower.exists_diagonalTower_leg [X.Quasicategory]
     exact hc.symm)
   have e0 : postnikovTopToNatEdge.{u} 0 =
       postnikovIndexEdge (le_top : ((ULift.up 0 : ULift.{u} ℕ) : postnikovPoset.{u}) ≤ ⊤) := rfl
-  refine ⟨G, κ ≫ evalAtVertex (postnikovNatVertex.{u} 0) X,
+  refine ⟨κ ≫ evalAtVertex (postnikovNatVertex.{u} 0) X,
     isLimitTower_diagonalConePoint hF hc hpt, ?_, ?_, ?_, ?_⟩
   · rw [← Category.assoc, hκ₁, Category.assoc, postnikovNatVertex,
       towerTopEdge_comp_evalAtVertex, e0]
@@ -478,6 +480,29 @@ theorem IsLimitTower.exists_diagonalTower_leg [X.Quasicategory]
     show B = E ≫ evalAtVertex (postnikovNatVertex.{u} 0) X from hb,
     show R = SSet.yonedaEquiv.symm (towerLeg G 0).edge from hr] at hh
   exact hh
+
+/-- **The base leg of the diagonal tower.** Let `F` be a limit tower in a quasicategory with
+pullbacks. There is a limit tower `G` (the diagonal tower `G(a) = F(∞) ×_{F(a)} F(∞)`) and a morphism
+of cones `κ` from the constant cone at `F(∞)` (with legs `F(∞) ⟶ F(0)`) to a pullback cone over
+`F(∞) ⟶ F(0) ⟵ F(∞)`, such that the edge between the cone points, the diagonal
+`F(∞) ⟶ F(∞) ×_{F(0)} F(∞)`, is equivalent to the leg `G(∞) ⟶ G(0)`. -/
+theorem IsLimitTower.exists_diagonalTower_leg [X.Quasicategory]
+    (hpb : ∀ d : (Λ[2, 2] : SSet.{u}) ⟶ X, ∃ c : simplicialLeftCone (Λ[2, 2] : SSet.{u}) ⟶ X,
+      simplicialLeftConeDiagram.app _ ≫ c = d ∧ IsLimitDiagram c)
+    {F : postnikovIndex.{u} ⟶ X} (hF : IsLimitTower F) :
+    ∃ (G : postnikovIndex.{u} ⟶ X)
+      (κ : simplicialJoin (Δ[1] : SSet.{u}) (Λ[2, 2] : SSet.{u}) ⟶ X),
+      IsLimitTower G ∧
+      simplicialJoinBifunctor.map (stdSimplex.δ (1 : Fin 2) ×ₘ 𝟙 _) ≫ κ =
+        diagonalConeCollapse.{u} ≫ postnikovTopToNatEdge.{u} 0 ≫ F ∧
+      IsLimitDiagram (simplicialJoinBifunctor.map (stdSimplex.δ (0 : Fin 2) ×ₘ 𝟙 _) ≫ κ) ∧
+      simplicialJoinInr _ _ ≫ simplicialJoinBifunctor.map (stdSimplex.δ (0 : Fin 2) ×ₘ 𝟙 _) ≫ κ =
+        Λ[2, 2].ι ≫ stdSimplex.map (SimplexCategory.σ 0) ≫ postnikovTopToNatEdge.{u} 0 ≫ F ∧
+      AreHomotopic (simplicialJoinInl _ _ ≫ κ) (SSet.yonedaEquiv.symm (towerLeg G 0).edge) := by
+  obtain ⟨c, hc, hlim, hpt⟩ := exists_pointwiseLimitDiagram (diagonalTowerCospan F)
+    (fun a ↦ hpb _)
+  obtain ⟨κ, h⟩ := hF.exists_diagonalTower_leg_of_cone hc hlim hpt
+  exact ⟨_, κ, h⟩
 
 end
 

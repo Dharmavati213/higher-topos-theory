@@ -2,6 +2,7 @@ module
 
 public import HigherToposTheory.Chapter7.PostnikovDiagonalTower
 public import HigherToposTheory.Chapter6.LeftExactDetection
+public import HigherToposTheory.Chapter7.InfinityToposLimits
 import all HigherToposTheory.Chapter7.PostnikovDiagonalTower
 import all HigherToposTheory.Chapter6.SelfProductSquares
 import all HigherToposTheory.Chapter6.CechMonomorphism
@@ -277,6 +278,79 @@ theorem IsLimitTower.exists_diagonalTower_isNConnective_succ_iff {X : SSet.{u}}
   let := hC.quasicategory
   obtain ⟨G, κ, hG, h₁, hlim, hbase, hh⟩ := hF.exists_diagonalTower_leg hpb
   exact ⟨G, hG, fun m ↦ isNConnective_succ_iff_of_diagonalCone hC h₁ hlim hbase hh m⟩
+
+/-! ### The induction on `m` -/
+
+/-- The steps of diagonal towers: for every tower `F` and every pointwise pullback `G` of
+`F(∞) ⟶ F ⟵ F(∞)` (so `G(a) = F(∞) ×_{F(a)} F(∞)`), the map `G(j + 1) ⟶ G(j)` induced by a
+`(k + 1)`-connective step `F(j + 1) ⟶ F(j)` is `k`-connective. In the source this is the
+observation that `G(j + 1) ⟶ G(j)` is a base change of the diagonal of `F(j + 1) ⟶ F(j)`
+(HTT Proposition 6.5.1.18 and HTT Proposition 6.5.1.16(6)). -/
+def DiagonalTowerStepsConnective (X : SSet.{u}) : Prop :=
+  ∀ (F : postnikovIndex.{u} ⟶ X)
+    (c : simplicialLeftCone (Λ[2, 2] : SSet.{u}) ⟶ (ihom postnikovIndex.{u}).obj X),
+    simplicialLeftConeDiagram.app _ ≫ c = diagonalTowerCospan F →
+    (∀ a, IsLimitDiagram (c ≫ evalAtVertex a X)) →
+    ∀ k j : ℕ, IsNConnective (((k + 1 : ℕ) : WithTop ℕ) : WithBot (WithTop ℕ)) (towerStep F j) →
+      IsNConnective ((k : WithTop ℕ) : WithBot (WithTop ℕ)) (towerStep
+        ((functionSpaceVertexEquiv postnikovIndex.{u} X).symm
+          (c.app (op ⦋0⦌) (simplicialLeftConeVertex _))) j)
+
+/-- **The inductive step of the proof of HTT Proposition 7.2.1.10.** If the base legs of limit
+towers with `j`-connective steps are effective epimorphisms and the base legs of limit towers
+with `(m + j)`-connective steps are `m`-connective, then the base legs of limit towers with
+`(m + 1 + j)`-connective steps are `(m + 1)`-connective: apply the inductive hypothesis to the
+diagonal tower `F(∞) ×_{F(j)} F(∞)` and use HTT Proposition 6.5.1.18. -/
+theorem limitTowerBaseConnective_succ {X : SSet.{u}} (hC : ConnectivityAmbient X)
+    (hpb : ∀ d : (Λ[2, 2] : SSet.{u}) ⟶ X, ∃ c : simplicialLeftCone (Λ[2, 2] : SSet.{u}) ⟶ X,
+      simplicialLeftConeDiagram.app _ ≫ c = d ∧ IsLimitDiagram c)
+    (hStep : DiagonalTowerStepsConnective X) (h₀ : LimitTowerBaseConnective X 0) {m : ℕ}
+    (hm : LimitTowerBaseConnective X m) : LimitTowerBaseConnective X (m + 1) := by
+  let := hC.quasicategory
+  intro F hF hstep
+  obtain ⟨c, hc, hlim, hpt⟩ := exists_pointwiseLimitDiagram (diagonalTowerCospan F)
+    (fun a ↦ hpb _)
+  obtain ⟨κ, hG, h₁, hlim', hbase, hh⟩ := hF.exists_diagonalTower_leg_of_cone hc hlim hpt
+  refine (isNConnective_succ_iff_of_diagonalCone hC h₁ hlim' hbase hh m).2 ⟨?_, ?_⟩
+  · refine (isNConnective_zero_iff _).1 (h₀ F hF fun j ↦ (hstep j).mono ?_)
+    exact_mod_cast (show 0 + j ≤ m + 1 + j by omega)
+  · refine hm _ hG fun j ↦ hStep F c hc hpt (m + j) j ?_
+    rw [show m + j + 1 = m + 1 + j by omega]
+    exact hstep j
+
+/-- **The claim "we can take `k = 0`" in the proof of HTT Proposition 7.2.1.10**, for all `m`, from
+the case `m = 0` by induction on `m`. -/
+theorem forall_limitTowerBaseConnective {X : SSet.{u}} (hC : ConnectivityAmbient X)
+    (hpb : ∀ d : (Λ[2, 2] : SSet.{u}) ⟶ X, ∃ c : simplicialLeftCone (Λ[2, 2] : SSet.{u}) ⟶ X,
+      simplicialLeftConeDiagram.app _ ≫ c = d ∧ IsLimitDiagram c)
+    (hStep : DiagonalTowerStepsConnective X) (h₀ : LimitTowerBaseConnective X 0) :
+    ∀ m : ℕ, LimitTowerBaseConnective X m := by
+  intro m
+  induction m with
+  | zero => exact h₀
+  | succ m ih => exact limitTowerBaseConnective_succ hC hpb hStep h₀ ih
+
+private instance : FunctorToTypes.Small.{u} (Λ[2, 2] : SSet.{u + 1}) := by
+  intro d
+  obtain ⟨n, ⟨e⟩⟩ := Finite.exists_equiv_fin ((Λ[2, 2] : SSet.{u + 1}).obj d)
+  exact Small.mk' (e.trans (Equiv.ulift : ULift.{u} (Fin n) ≃ Fin n).symm)
+
+/-- **HTT Proposition 7.2.1.10, relative to covers and the steps of diagonal towers.** Let `X` be
+an ∞-topos which is locally of homotopy dimension `≤ n`. Suppose that every object `y` admits an
+effective epimorphism `W ⟶ y` along which `n`-connective morphisms have lifts (for example a
+coproduct of the generators `U` mapping to `y`), and that the maps of fibre products in diagonal
+towers satisfy `DiagonalTowerStepsConnective`. Then Postnikov towers in `X` are convergent. -/
+theorem IsInfinityTopos.postnikovTowersConverge_of_covers {X : SSet.{u + 1}}
+    (hX : IsInfinityTopos.{u, u + 1} X) {n : ℕ}
+    (hn : IsLocallyOfHomotopyDimensionLE.{u} X n)
+    (hCover : ∀ y : X _⦋0⦌, ∃ (W : X _⦋0⦌) (c : Edge W y), IsEffectiveEpimorphism c ∧
+      HasNConnectiveLifts (((n : ℕ) : WithTop ℕ) : WithBot (WithTop ℕ)) W)
+    (hStep : DiagonalTowerStepsConnective X) :
+    letI := hX.connectivityAmbient.quasicategory
+    PostnikovTowersConverge X :=
+  hX.postnikovTowersConverge_of_limitTowerBaseConnective hn
+    (forall_limitTowerBaseConnective hX.connectivityAmbient (fun d ↦ hX.admitsSmallLimits d) hStep
+      (limitTowerBaseConnective_zero_of_covers hX.connectivityAmbient n hCover))
 
 end
 
