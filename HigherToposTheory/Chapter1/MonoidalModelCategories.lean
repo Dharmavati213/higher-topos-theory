@@ -69,6 +69,16 @@ theorem isMonoidalModelCategory_iff :
     · have := hr X
       exact (Adjunction.ofIsLeftAdjoint (tensorRight X)).leftAdjoint_preservesColimits
 
+/-- The definition does not depend on the order of the tensor factors. The source and Mathlib
+compose enriched homs in opposite orders, which reverses the tensor product. -/
+theorem isMonoidalModelCategory_iff_reversed :
+    IsMonoidalModelCategory S ↔
+      IsLeftQuillenBifunctor (curriedTensor S).flip ∧ IsCofibrant (𝟙_ S) ∧
+        (∀ a : S, (tensorRight a).IsLeftAdjoint) ∧ ∀ a : S, (tensorLeft a).IsLeftAdjoint := by
+  rw [isLeftQuillenBifunctor_flip]
+  exact ⟨fun h ↦ ⟨h.tensor, h.isCofibrant_unit, h.tensorRight_isLeftAdjoint,
+    h.tensorLeft_isLeftAdjoint⟩, fun ⟨ht, hu, hr, hl⟩ ↦ ⟨ht, hu, hl, hr⟩⟩
+
 variable (S) in
 /-- The weak form of the unit condition. For each cofibrant object `Q` weakly equivalent to the
 unit, tensoring with a cofibrant object on either side does not distinguish `Q` from the
