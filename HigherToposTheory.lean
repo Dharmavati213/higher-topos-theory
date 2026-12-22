@@ -1290,6 +1290,7 @@ public import HigherToposTheory.Chapter6.SlicePullbacks
 public import HigherToposTheory.Chapter6.LimitsInSlices
 public import HigherToposTheory.Chapter6.SlicePullbackSquares
 public import HigherToposTheory.Chapter6.TrivialHomotopyGroupCriterion
+public import HigherToposTheory.Chapter6.HypercompletionLocalization
 public import HigherToposTheory.Chapter6.HypercompletionWhitehead
 public import HigherToposTheory.Chapter6.ZeroTopoiLocales
 public import HigherToposTheory.Chapter6.ZeroToposClassification
