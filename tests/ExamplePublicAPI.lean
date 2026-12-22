@@ -1094,4 +1094,9 @@ example : List Lean.Name :=
     ``ConnectivityAmbient.isNConnectiveObject_succ_iff_pointed,
     ``ConnectivityAmbient.isCategoricalEquivalence_cechUnderlyingGroupoid_connectedPointed_effectiveGroupObjects,
     ``ConnectivityAmbient.exists_loopObject,
-    ``ConnectivityAmbient.isEilenbergMacLaneObject_succ_iff_of_isPullbackSquare]
+    ``ConnectivityAmbient.isEilenbergMacLaneObject_succ_iff_of_isPullbackSquare,
+    ``isTruncatedMorphism_of_pullbackSquare, ``isPullbackSquare_cechSquare,
+    ``IsCechNerveOf.exists_isSquareWithSides_cechSquare,
+    ``IsCechNerveOf.exists_isSquareWithSides_cechSquare_zero,
+    ``ConnectivityAmbient.isEilenbergMacLaneObject_succ_iff_of_isCechNerveOf,
+    ``IsInfinityTopos.isEilenbergMacLaneObject_succ_iff_of_isCechNerveOf]

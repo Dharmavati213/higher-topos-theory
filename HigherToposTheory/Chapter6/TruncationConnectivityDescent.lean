@@ -525,6 +525,33 @@ theorem exists_iso_of_two_pullbackSquares {C : SSet.{u}} [C.Quasicategory]
         (by rw [← stdSimplex.yonedaEquiv_δ_comp, hτ0, Equiv.apply_symm_apply])
         (by rw [← stdSimplex.yonedaEquiv_δ_comp, hτ1, Equiv.apply_symm_apply]))).symm
 
+/-- **Base change of truncated morphisms** (the first assertion of HTT Proposition 6.2.3.17). Let
+`s : Δ¹ ⊗ Δ¹ ⟶ C` be a pullback square with left side `f' : x' ⟶ t` and right side `f : x ⟶ z`.
+If `f` is `k`-truncated, then so is `f'`. -/
+theorem isTruncatedMorphism_of_pullbackSquare {C : SSet.{u}} [C.Quasicategory]
+    {s : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ C} (hs : IsPullbackSquare s)
+    {x' t x z : C _⦋0⦌} {f' : Edge x' t} {f : Edge x z}
+    (hf' : lift (𝟙 (Δ[1] : SSet.{u})) (SSet.const (stdSimplex.obj₀Equiv.symm 0)) ≫ s =
+      SSet.yonedaEquiv.symm f'.edge)
+    (hf : lift (𝟙 (Δ[1] : SSet.{u})) (SSet.const (stdSimplex.obj₀Equiv.symm 1)) ≫ s =
+      SSet.yonedaEquiv.symm f.edge)
+    {k : ℤ} (hfk : IsTruncatedMorphism k f) : IsTruncatedMorphism k f' := by
+  let F : (Δ[1] : SSet.{u}) ⟶ (ihom (Δ[1] : SSet.{u})).obj C := curry s
+  have hlim : IsLimitDiagram (arrowCoherentSquare F) :=
+    (isCartesianEdge_arrowTarget_iff_isLimitDiagram F).1
+      ((isCartesianEdge_arrowTarget_iff_isPullbackSquare F).2 (by rwa [uncurry_curry]))
+  have hside (i : Fin 2) :
+      (arrowVertexEdge (F.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm i))).edge =
+        SSet.yonedaEquiv (lift (𝟙 _) (SSet.const (stdSimplex.obj₀Equiv.symm i)) ≫ s) := by
+    rw [arrowVertexEdge_edge_of_eq F (stdSimplex.obj₀Equiv.symm i)
+      ((SSet.yonedaEquiv_symm_zero _).trans (SSet.const_comp _ _).symm), uncurry_curry]
+  have h0 : (arrowVertexEdge (F.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0))).edge = f'.edge := by
+    rw [hside 0, hf', Equiv.apply_symm_apply]
+  have h1 : (arrowVertexEdge (F.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 1))).edge = f.edge := by
+    rw [hside 1, hf, Equiv.apply_symm_apply]
+  exact (isTruncatedMorphism_iff_of_edge_eq h0).1
+    (hlim.isTruncatedMorphism_of_pullback ((isTruncatedMorphism_iff_of_edge_eq h1).2 hfk))
+
 /-- **HTT Proposition 6.2.3.17 (pullback-square form).** Let `C` be a quasicategory with pullbacks
 and universal simplicial colimits (e.g., any semitopos or ∞-topos), and let `s : Δ¹ ⊗ Δ¹ ⟶ C` be
 a pullback square pulling back `f : x ⟶ z` along `g : t ⟶ z` to `f' : x' ⟶ t`.
@@ -547,86 +574,69 @@ theorem isTruncatedMorphism_iff_of_pullbackSquare_effectiveEpimorphism
       SSet.yonedaEquiv.symm f.edge)
     (hgEff : IsEffectiveEpimorphism g) (k : ℤ) :
     IsTruncatedMorphism k f ↔ IsTruncatedMorphism k f' := by
-  constructor
-  · intro hfk
-    let F : (Δ[1] : SSet.{u}) ⟶ (ihom (Δ[1] : SSet.{u})).obj C := curry s
-    have hlim : IsLimitDiagram (arrowCoherentSquare F) :=
-      (isCartesianEdge_arrowTarget_iff_isLimitDiagram F).1
-        ((isCartesianEdge_arrowTarget_iff_isPullbackSquare F).2 (by rwa [uncurry_curry]))
-    have hside (i : Fin 2) :
-        (arrowVertexEdge (F.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm i))).edge =
-          SSet.yonedaEquiv (lift (𝟙 _) (SSet.const (stdSimplex.obj₀Equiv.symm i)) ≫ s) := by
-      rw [arrowVertexEdge_edge_of_eq F (stdSimplex.obj₀Equiv.symm i)
-        ((SSet.yonedaEquiv_symm_zero _).trans (SSet.const_comp _ _).symm), uncurry_curry]
-    have h0 : (arrowVertexEdge (F.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0))).edge = f'.edge := by
-      rw [hside 0, hf', Equiv.apply_symm_apply]
-    have h1 : (arrowVertexEdge (F.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 1))).edge = f.edge := by
-      rw [hside 1, hf, Equiv.apply_symm_apply]
-    exact (isTruncatedMorphism_iff_of_edge_eq h0).1
-      (hlim.isTruncatedMorphism_of_pullback ((isTruncatedMorphism_iff_of_edge_eq h1).2 hfk))
-  · intro hf'k
-    obtain ⟨P⟩ := nonempty_slicePullback hU.1 g
-    let Dz := simplicialOvercategory (SSet.const z : (Δ[0] : SSet.{u}) ⟶ C)
-    let Dt := simplicialOvercategory (SSet.const t : (Δ[0] : SSet.{u}) ⟶ C)
-    let : Dz.Quasicategory := quasicategory_simplicialOvercategory _
-    let : Dt.Quasicategory := quasicategory_simplicialOvercategory _
-    let πz := simplicialOvercategoryProjection (SSet.const z : (Δ[0] : SSet.{u}) ⟶ C)
-    let πt := simplicialOvercategoryProjection (SSet.const t : (Δ[0] : SSet.{u}) ⟶ C)
-    have hπz : IsRightFibration πz := isRightFibration_simplicialOvercategoryProjection _
-    have hπt : IsRightFibration πt := isRightFibration_simplicialOvercategoryProjection _
-    let v : Dz _⦋0⦌ := overcategoryVertex f
-    let idz : Dz _⦋0⦌ := overcategoryVertex (Edge.id z)
-    have hv_edge : (overVertexEdgeStruct z v).edge = f.edge :=
-      overVertexEdgeStruct_overcategoryVertex f
-    have hv_proj : πz.app (op ⦋0⦌) v = x := simplicialOvercategoryProjection_overcategoryVertex f
-    -- Compare `f'` with `overVertexEdgeStruct t (P.functor v)`.
-    let Pv := P.functor.app (op ⦋0⦌) v
-    let fPv := overVertexEdgeStruct t Pv
-    let pPv : Edge (πt.app (op ⦋0⦌) Pv) x := (P.edge v).ofEq rfl hv_proj
-    obtain ⟨α, hαf, -⟩ := exists_iso_of_two_pullbackSquares hs (P.isPullbackSquare_objectSquare v)
-      (p₂ := pPv) hf' hp' hg hf
-      (P.yonedaEquiv_symm_overVertexEdgeStruct_functor v).symm
-      (by exact P.objectSquare_zero v)
-      (P.objectSquare_one v)
-      (by rw [← P.yonedaEquiv_symm_overVertexEdgeStruct v, hv_edge])
-    have hfPv_k : IsTruncatedMorphism k fPv :=
-      (isTruncatedMorphism_iff_of_commSq α (Iso.refl _) (by simpa using hαf) k).1 hf'k
-    -- Express `v ⟶ idz` as a morphism `σ` in `Dz`, where `idz` and `P.functor idz` are final.
-    obtain ⟨σ, hσ⟩ := exists_edge_overcategoryVertex (f := f) (g := Edge.id z) (h := f)
-      (by rw [HomotopyCategory.homMk_id, Category.comp_id])
-    have hP_idz_final : LeanFormalizations.Quasicategories.IsFinal Dt (P.functor.app (op ⦋0⦌) idz) := by
-      have hiso_id : IsTruncatedMorphism (-2) (overVertexEdgeStruct z idz) := by
-        rw [isTruncatedMorphism_iff_of_edge_eq (overVertexEdgeStruct_overcategoryVertex (Edge.id z))]
-        exact (isTruncatedMorphism_neg_two_iff_isIso _).2 (by rw [HomotopyCategory.homMk_id]; infer_instance)
-      have hP_iso : IsTruncatedMorphism (-2) (overVertexEdgeStruct t (P.functor.app (op ⦋0⦌) idz)) := by
-        let F := IntervalCorrespondence.intervalEdge idz ≫ P.square
-        have hlim : IsLimitDiagram (arrowCoherentSquare F) :=
-          (isCartesianEdge_arrowTarget_iff_isLimitDiagram F).1 (P.isCartesianEdge_square idz)
-        have h0 : (arrowVertexEdge (F.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0))).edge =
-            (overVertexEdgeStruct t (P.functor.app (op ⦋0⦌) idz)).edge := by
-          rw [arrowVertexEdge_edge_of_eq F _ ((SSet.yonedaEquiv_symm_zero _).trans (SSet.const_comp _ _).symm)]
-          change SSet.yonedaEquiv (lift (𝟙 _) (SSet.const (stdSimplex.obj₀Equiv.symm 0)) ≫ P.objectSquare idz) = _
-          rw [← P.yonedaEquiv_symm_overVertexEdgeStruct_functor idz, Equiv.apply_symm_apply]
-        have h1 : (arrowVertexEdge (F.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 1))).edge =
-            (overVertexEdgeStruct z idz).edge := by
-          rw [arrowVertexEdge_edge_of_eq F _ ((SSet.yonedaEquiv_symm_zero _).trans (SSet.const_comp _ _).symm)]
-          change SSet.yonedaEquiv (lift (𝟙 _) (SSet.const (stdSimplex.obj₀Equiv.symm 1)) ≫ P.objectSquare idz) = _
-          rw [← P.yonedaEquiv_symm_overVertexEdgeStruct idz, Equiv.apply_symm_apply]
-        exact (isTruncatedMorphism_iff_of_edge_eq h0).1
-          (hlim.isTruncatedMorphism_of_pullback ((isTruncatedMorphism_iff_of_edge_eq h1).2 hiso_id))
-      rw [← overcategoryVertex_overVertexEdgeStruct t (P.functor.app (op ⦋0⦌) idz)]
-      exact (isTruncatedObject_neg_two_iff_isFinal _).1
-        ((isTruncatedMorphism_iff_isTruncatedObject_overcategory (-2) _).1 hP_iso)
-    have hPv_trunc : IsTruncatedObject k Pv := by
-      rw [← overcategoryVertex_overVertexEdgeStruct t Pv]
-      exact (isTruncatedMorphism_iff_isTruncatedObject_overcategory k fPv).1 hfPv_k
-    have hPσ_trunc : IsTruncatedMorphism k ((σ.map P.functor).map πt) :=
-      (hπt.isTruncatedMorphism_map_iff k (σ.map P.functor)).1
-        ((isTruncatedObject_source_iff_isTruncatedMorphism (f := σ.map P.functor)
-          (isTruncatedObject_of_isFinal k hP_idz_final)).1 hPv_trunc)
-    have hσ_trunc : IsTruncatedMorphism k (σ.map πz) :=
-      isTruncatedMorphism_of_slicePullback hU hColim hgEff P k σ hPσ_trunc
-    exact (isTruncatedMorphism_iff_of_areHomotopic (k := k) hσ).1 hσ_trunc
+  refine ⟨isTruncatedMorphism_of_pullbackSquare hs hf' hf, fun hf'k ↦ ?_⟩
+  obtain ⟨P⟩ := nonempty_slicePullback hU.1 g
+  let Dz := simplicialOvercategory (SSet.const z : (Δ[0] : SSet.{u}) ⟶ C)
+  let Dt := simplicialOvercategory (SSet.const t : (Δ[0] : SSet.{u}) ⟶ C)
+  let : Dz.Quasicategory := quasicategory_simplicialOvercategory _
+  let : Dt.Quasicategory := quasicategory_simplicialOvercategory _
+  let πz := simplicialOvercategoryProjection (SSet.const z : (Δ[0] : SSet.{u}) ⟶ C)
+  let πt := simplicialOvercategoryProjection (SSet.const t : (Δ[0] : SSet.{u}) ⟶ C)
+  have hπz : IsRightFibration πz := isRightFibration_simplicialOvercategoryProjection _
+  have hπt : IsRightFibration πt := isRightFibration_simplicialOvercategoryProjection _
+  let v : Dz _⦋0⦌ := overcategoryVertex f
+  let idz : Dz _⦋0⦌ := overcategoryVertex (Edge.id z)
+  have hv_edge : (overVertexEdgeStruct z v).edge = f.edge :=
+    overVertexEdgeStruct_overcategoryVertex f
+  have hv_proj : πz.app (op ⦋0⦌) v = x := simplicialOvercategoryProjection_overcategoryVertex f
+  -- Compare `f'` with `overVertexEdgeStruct t (P.functor v)`.
+  let Pv := P.functor.app (op ⦋0⦌) v
+  let fPv := overVertexEdgeStruct t Pv
+  let pPv : Edge (πt.app (op ⦋0⦌) Pv) x := (P.edge v).ofEq rfl hv_proj
+  obtain ⟨α, hαf, -⟩ := exists_iso_of_two_pullbackSquares hs (P.isPullbackSquare_objectSquare v)
+    (p₂ := pPv) hf' hp' hg hf
+    (P.yonedaEquiv_symm_overVertexEdgeStruct_functor v).symm
+    (by exact P.objectSquare_zero v)
+    (P.objectSquare_one v)
+    (by rw [← P.yonedaEquiv_symm_overVertexEdgeStruct v, hv_edge])
+  have hfPv_k : IsTruncatedMorphism k fPv :=
+    (isTruncatedMorphism_iff_of_commSq α (Iso.refl _) (by simpa using hαf) k).1 hf'k
+  -- Express `v ⟶ idz` as a morphism `σ` in `Dz`, where `idz` and `P.functor idz` are final.
+  obtain ⟨σ, hσ⟩ := exists_edge_overcategoryVertex (f := f) (g := Edge.id z) (h := f)
+    (by rw [HomotopyCategory.homMk_id, Category.comp_id])
+  have hP_idz_final : LeanFormalizations.Quasicategories.IsFinal Dt (P.functor.app (op ⦋0⦌) idz) := by
+    have hiso_id : IsTruncatedMorphism (-2) (overVertexEdgeStruct z idz) := by
+      rw [isTruncatedMorphism_iff_of_edge_eq (overVertexEdgeStruct_overcategoryVertex (Edge.id z))]
+      exact (isTruncatedMorphism_neg_two_iff_isIso _).2 (by rw [HomotopyCategory.homMk_id]; infer_instance)
+    have hP_iso : IsTruncatedMorphism (-2) (overVertexEdgeStruct t (P.functor.app (op ⦋0⦌) idz)) := by
+      let F := IntervalCorrespondence.intervalEdge idz ≫ P.square
+      have hlim : IsLimitDiagram (arrowCoherentSquare F) :=
+        (isCartesianEdge_arrowTarget_iff_isLimitDiagram F).1 (P.isCartesianEdge_square idz)
+      have h0 : (arrowVertexEdge (F.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0))).edge =
+          (overVertexEdgeStruct t (P.functor.app (op ⦋0⦌) idz)).edge := by
+        rw [arrowVertexEdge_edge_of_eq F _ ((SSet.yonedaEquiv_symm_zero _).trans (SSet.const_comp _ _).symm)]
+        change SSet.yonedaEquiv (lift (𝟙 _) (SSet.const (stdSimplex.obj₀Equiv.symm 0)) ≫ P.objectSquare idz) = _
+        rw [← P.yonedaEquiv_symm_overVertexEdgeStruct_functor idz, Equiv.apply_symm_apply]
+      have h1 : (arrowVertexEdge (F.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 1))).edge =
+          (overVertexEdgeStruct z idz).edge := by
+        rw [arrowVertexEdge_edge_of_eq F _ ((SSet.yonedaEquiv_symm_zero _).trans (SSet.const_comp _ _).symm)]
+        change SSet.yonedaEquiv (lift (𝟙 _) (SSet.const (stdSimplex.obj₀Equiv.symm 1)) ≫ P.objectSquare idz) = _
+        rw [← P.yonedaEquiv_symm_overVertexEdgeStruct idz, Equiv.apply_symm_apply]
+      exact (isTruncatedMorphism_iff_of_edge_eq h0).1
+        (hlim.isTruncatedMorphism_of_pullback ((isTruncatedMorphism_iff_of_edge_eq h1).2 hiso_id))
+    rw [← overcategoryVertex_overVertexEdgeStruct t (P.functor.app (op ⦋0⦌) idz)]
+    exact (isTruncatedObject_neg_two_iff_isFinal _).1
+      ((isTruncatedMorphism_iff_isTruncatedObject_overcategory (-2) _).1 hP_iso)
+  have hPv_trunc : IsTruncatedObject k Pv := by
+    rw [← overcategoryVertex_overVertexEdgeStruct t Pv]
+    exact (isTruncatedMorphism_iff_isTruncatedObject_overcategory k fPv).1 hfPv_k
+  have hPσ_trunc : IsTruncatedMorphism k ((σ.map P.functor).map πt) :=
+    (hπt.isTruncatedMorphism_map_iff k (σ.map P.functor)).1
+      ((isTruncatedObject_source_iff_isTruncatedMorphism (f := σ.map P.functor)
+        (isTruncatedObject_of_isFinal k hP_idz_final)).1 hPv_trunc)
+  have hσ_trunc : IsTruncatedMorphism k (σ.map πz) :=
+    isTruncatedMorphism_of_slicePullback hU hColim hgEff P k σ hPσ_trunc
+  exact (isTruncatedMorphism_iff_of_areHomotopic (k := k) hσ).1 hσ_trunc
 
 end
 
