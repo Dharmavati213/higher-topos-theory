@@ -3,12 +3,10 @@ module
 public import HigherToposTheory.Chapter5.YonedaColimitGeneration
 public import HigherToposTheory.Chapter7.HomotopyDimension
 
-import all HigherToposTheory.Chapter1.SpacesComponents
 import HigherToposTheory.Chapter5.PresheafSequentialColimits
 import HigherToposTheory.Chapter6.ConnectivityInvariance
 import HigherToposTheory.Chapter6.GrothendieckTopologies
 import HigherToposTheory.Chapter6.TrivialHomotopyGroupCriterion
-import all HigherToposTheory.Chapter6.VanishingHomotopyTruncatedMaps
 import HigherToposTheory.Chapter7.PresheafHomotopyDimension
 import all HigherToposTheory.Chapter7.SpacesEffectiveEpimorphisms
 import HigherToposTheory.Chapter7.YonedaPathComponents

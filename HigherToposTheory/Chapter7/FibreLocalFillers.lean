@@ -4,9 +4,6 @@ public import HigherToposTheory.Chapter7.LocalSurjectivityOnSections
 public import HigherToposTheory.Chapter7.SheafPullbackSections
 public import HigherToposTheory.Chapter7.SheafSliceLimits
 import all HigherToposTheory.Chapter6.MapsToDiscreteObjects
-import all HigherToposTheory.Chapter7.EffectiveEpimorphismLocalSections
-import all HigherToposTheory.Chapter7.LocalBoundaryFillers
-import all HigherToposTheory.Chapter7.LocalFillersHomotopyGroups
 import all HigherToposTheory.Chapter7.LocalSurjectivityOnSections
 import all HigherToposTheory.Chapter7.SheafPullbackSections
 
@@ -230,7 +227,7 @@ section of `G` over `U`. -/
     (P.functor.app (op ⦋0⦌) (overcategoryVertex (f.map (infSheaves U spaces.{u}))))
 
 /-- The morphism from the fibre of `f : F ⟶ G` to `F(- ∩ U)`. -/
-def sheafFibreMap (P : SlicePullback (SSet.const t)
+@[expose] def sheafFibreMap (P : SlicePullback (SSet.const t)
     (SSet.const ((infSheaves U spaces.{u}).app (op ⦋0⦌) G)) (SSet.yonedaEquiv.symm h.edge))
     (f : Edge F G) : Edge (sheafFibre P f) ((infSheaves U spaces.{u}).app (op ⦋0⦌) F) :=
   (P.edge _).ofEq rfl (simplicialOvercategoryProjection_overcategoryVertex _)

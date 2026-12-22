@@ -12,8 +12,6 @@ import HigherToposTheory.Chapter7.SheafBasisEquivalences
 import HigherToposTheory.Chapter7.SheafLimits
 import HigherToposTheory.Chapter7.SheafSectionsMapClasses
 import HigherToposTheory.Chapter7.StrictSheafPresentations
-import all HigherToposTheory.Chapter6.SliceConnectivity
-import all HigherToposTheory.Chapter7.EffectiveEpimorphismLocalSections
 import all HigherToposTheory.Chapter7.LocalFillersHomotopyGroups
 import all HigherToposTheory.Chapter7.StrictSheafGlobalSections
 

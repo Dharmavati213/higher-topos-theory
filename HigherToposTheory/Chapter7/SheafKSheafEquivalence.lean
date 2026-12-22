@@ -9,7 +9,6 @@ import all HigherToposTheory.Chapter2.RightFibrationPointwiseEquivalences
 import HigherToposTheory.Chapter2.CartesianFiberSequences
 import HigherToposTheory.Chapter4.CofinalUndercategories
 import HigherToposTheory.Chapter4.SpacesLimitExistence
-import all HigherToposTheory.Chapter7.CoherentSpaceSheaves
 import all HigherToposTheory.Chapter7.KSheafLocality
 import all HigherToposTheory.Chapter7.PosetSquareFamilies
 import LeanFormalizations.Quasicategories.TrivialFibrationIsoClasses

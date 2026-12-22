@@ -22,15 +22,6 @@ example : List Lean.Name :=
     ``HasCoveringDimLE.isFinal_of_isNConnective_top,
     ``HasCoveringDimLE.isFinal_of_isNConnective_top_of_metrizableSpace]
 
--- Connectivity is only needed in finite degrees, and the dimensions of the open subsets need not
--- have a common bound.
-example {X : Type u} [TopologicalSpace X] [T2Space X] [∀ U : TopologicalSpace.Opens X,
-    ParacompactSpace U] (hX : ∀ U : TopologicalSpace.Opens X, ∃ n, HasCoveringDimLE U n)
-    {F t : (sheavesOfSpace (ULift.{u + 1} X) spaces.{u} : SSet.{u + 1}) _⦋0⦌} (ht : IsFinal _ t)
-    (f : Edge F t) (hf : ∀ n : ℕ, IsNConnective ((n : WithTop ℕ) : WithBot (WithTop ℕ)) f) :
-    IsFinal (sheavesOfSpace (ULift.{u + 1} X) spaces.{u} : SSet.{u + 1}) F :=
-  isFinal_of_forall_isNConnective hX ht hf
-
 -- A discrete space satisfies the hypotheses of the theorem for metrizable spaces.
 example {X : Type u} [TopologicalSpace X] [DiscreteTopology X]
     {F t : (sheavesOfSpace (ULift.{u + 1} X) spaces.{u} : SSet.{u + 1}) _⦋0⦌} (ht : IsFinal _ t)

@@ -4,8 +4,6 @@ public import HigherToposTheory.Chapter7.SkyscraperSheaves
 public import HigherToposTheory.Chapter7.LocalSectionsEffectiveEpimorphisms
 
 import HigherToposTheory.Chapter7.PosetConeCofinality
-import all HigherToposTheory.Chapter7.CoherentSpaceSheaves
-import all HigherToposTheory.Chapter7.EffectiveEpimorphismLocalSections
 
 /-!
 # Sheaves pulled back along intersection with an open subset

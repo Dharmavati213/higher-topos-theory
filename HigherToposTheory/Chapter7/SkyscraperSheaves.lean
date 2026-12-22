@@ -12,7 +12,6 @@ import HigherToposTheory.Chapter7.PosetConeCofinality
 import LeanFormalizations.Quasicategories.ArrowHomotopyFull
 import LeanFormalizations.Quasicategories.HomotopyCategoryEdges
 import all HigherToposTheory.Chapter5.DiagramsIntoTruncated
-import all HigherToposTheory.Chapter7.CoherentSpaceSheaves
 import all HigherToposTheory.Chapter7.EffectiveEpimorphismLocalSections
 
 /-!

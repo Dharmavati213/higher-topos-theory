@@ -6,14 +6,11 @@ public import HigherToposTheory.Chapter7.LocalSectionsEffectiveEpimorphisms
 
 import HigherToposTheory.Chapter7.SheafLimits
 import HigherToposTheory.Chapter6.LeftExactLocalizations.Forward
-import all HigherToposTheory.Chapter7.EffectiveEpimorphismLocalSections
 import all HigherToposTheory.Chapter7.SpacesEffectiveEpimorphisms
-import all HigherToposTheory.Chapter1.SpacesComponents
 import all HigherToposTheory.Chapter7.LocalBoundaryFillers
 import all HigherToposTheory.Chapter7.KSheafLocality
 import all HigherToposTheory.Chapter6.VanishingHomotopyTruncatedMaps
 import all HigherToposTheory.Chapter6.SubterminalSpaceDiagrams
-import all HigherToposTheory.Chapter7.LocalSectionsEffectiveEpimorphisms
 public import HigherToposTheory.Chapter7.SpacesPointClasses
 public import HigherToposTheory.Chapter7.OpenInfSheaves
 import all HigherToposTheory.Chapter4.NerveHomotopyTheorems

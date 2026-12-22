@@ -76,7 +76,6 @@ theorem colimitFunctorFromSection_spaceColimitDiagramSection (K : SSet.{u + 1})
   rw [← colimitConeApex_eq_app_coneApex]
   rfl
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **A `κ`-filtered colimit of functors preserves the `κ`-small limit diagrams that all the
 functors preserve.** Let `c` be a cone in `A` over a `κ`-small diagram, and let
 `q : K▹ ⟶ Fun(A, 𝒮)` be a cone of functors whose values at the objects of `c` are colimit diagrams.
@@ -89,8 +88,8 @@ theorem IsKappaFiltered.isLimitDiagram_comp_of_pointwise_colimitDiagram {κ : Ca
       IsColimitDiagram (q ≫ evalAtVertex (c.app (op ⦋0⦌) x) spaces.{u}))
     (hc : ∀ k : K _⦋0⦌, IsLimitDiagram (c ≫ (functionSpaceVertexEquiv A spaces.{u}).symm
       ((simplicialRightConeDiagram.app K ≫ q).app (op ⦋0⦌) k))) :
-    IsLimitDiagram (c ≫ (functionSpaceVertexEquiv A spaces.{u}).symm (colimitConeApex q)) := by
-  exact isLimitDiagram_comp_of_colimitFunctorFromSection
+    IsLimitDiagram (c ≫ (functionSpaceVertexEquiv A spaces.{u}).symm (colimitConeApex q)) :=
+  isLimitDiagram_comp_of_colimitFunctorFromSection
     (spaceColimitDiagramSection_restriction K) (fun t ht ↦ by
       rw [colimitFunctorFromSection_spaceColimitDiagramSection]
       exact hK.isLimitDiagram_spaceColimitFunctor hL t ht) c q hq hc

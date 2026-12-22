@@ -6,7 +6,7 @@ import HigherToposTheory.Chapter7.FibreLocalFillers
 Import and exposure check for `HigherToposTheory.Chapter7.FibreLocalFillers`.
 -/
 
-open CategoryTheory HigherToposTheory SSet TopologicalSpace
+open CategoryTheory HigherToposTheory Opposite SSet TopologicalSpace
 open scoped Simplicial
 
 universe u
@@ -29,3 +29,12 @@ example {X : Type (u + 1)} [TopologicalSpace X]
           (SSet.boundary k).ι ≫ φ = g ≫ sheafSectionsRestriction E hWU :=
   let ⟨E, hE, _⟩ := hf.exists_sheafFibre s
   ⟨E, fun k g ↦ hE k (WithBot.coe_le_coe.2 le_top) U le_rfl g x hx⟩
+
+-- The morphism from the fibre is the upper side of the square given by the pullback functor.
+example {X : Type (u + 1)} [TopologicalSpace X] {U : Opens X}
+    {F G t : (sheavesOfSpace X spaces.{u} : SSet.{u + 1}) _⦋0⦌}
+    {h : Edge t ((infSheaves U spaces.{u}).app (op ⦋0⦌) G)}
+    (P : SlicePullback (SSet.const t) (SSet.const ((infSheaves U spaces.{u}).app (op ⦋0⦌) G))
+      (SSet.yonedaEquiv.symm h.edge)) (f : Edge F G) :
+    sheafFibreMap P f =
+      (P.edge _).ofEq rfl (simplicialOvercategoryProjection_overcategoryVertex _) := rfl

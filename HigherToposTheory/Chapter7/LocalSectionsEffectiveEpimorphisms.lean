@@ -6,7 +6,6 @@ public import HigherToposTheory.Chapter7.PosetConeCofinality
 public import HigherToposTheory.Chapter7.SheafLimits
 
 import all HigherToposTheory.Chapter6.EffectiveEpimorphisms
-import all HigherToposTheory.Chapter7.CoherentSpaceSheaves
 import HigherToposTheory.Chapter2.InfinityColimits
 import HigherToposTheory.Chapter4.FullSubcategoryFactorization
 import HigherToposTheory.Chapter5.AdjointColimitPreservation

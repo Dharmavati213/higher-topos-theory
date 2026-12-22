@@ -4,7 +4,6 @@ public import HigherToposTheory.Chapter5.SpacesCotensorPoints
 public import HigherToposTheory.Chapter7.LocalBoundaryFillers
 
 import all HigherToposTheory.Chapter1.SpacesComponents
-import all HigherToposTheory.Chapter7.EffectiveEpimorphismLocalSections
 import all HigherToposTheory.Chapter7.SkyscraperSheaves
 import LeanFormalizations.Quasicategories.ArrowHomotopyFull
 

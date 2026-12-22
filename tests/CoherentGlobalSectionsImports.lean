@@ -4,8 +4,8 @@ import HigherToposTheory.Chapter7.CoherentGlobalSections
 
 /-!
 The module on global sections of a coherent space alone gives its public names, and `Γ` unfolds to
-the evaluation of sheaves at the whole space. The smallness
-of the compact open subsets of a small space is found by instance search.
+the evaluation of sheaves at the whole space. The smallness of the compact open subsets of a small
+space is found by instance search.
 -/
 
 open CategoryTheory HigherToposTheory Opposite SSet TopologicalSpace

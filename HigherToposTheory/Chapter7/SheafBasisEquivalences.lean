@@ -3,9 +3,6 @@ module
 public import HigherToposTheory.Chapter7.EffectiveEpimorphismLocalSections
 
 import HigherToposTheory.Chapter4.FullSubcategoryFactorization
-import all HigherToposTheory.Chapter5.FullFactorizationSystem
-import all HigherToposTheory.Chapter7.CoherentSpaceSheaves
-import all HigherToposTheory.Chapter7.EffectiveEpimorphismLocalSections
 import all HigherToposTheory.Chapter7.LocalFillersHomotopyGroups
 import HigherToposTheory.Chapter7.LocalSectionsEffectiveEpimorphisms
 import HigherToposTheory.Chapter7.PosetConeCofinality

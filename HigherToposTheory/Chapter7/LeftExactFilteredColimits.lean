@@ -7,7 +7,7 @@ public import HigherToposTheory.Chapter7.FunctorFilteredColimits
 
 import HigherToposTheory.Chapter5.DiagramsIntoTruncated
 import HigherToposTheory.Chapter5.TruncatedMorphisms
-import all HigherToposTheory.Chapter5.FilteredColimitLimitDiagrams
+import HigherToposTheory.Chapter5.FilteredColimitLimitDiagrams
 import all HigherToposTheory.Chapter5.FilteredSpaceColimits
 import all HigherToposTheory.Chapter7.FunctorFilteredColimits
 import HigherToposTheory.Chapter6.LeftExactLocalizations.LocalizationLimitReflection
@@ -55,7 +55,6 @@ namespace FunctorFilteredColimits
 
 /-! ### Spaces -/
 
-set_option backward.isDefEq.respectTransparency false in
 /-- The colimit functor of a small filtered index in spaces is left exact. -/
 def spacesLeftExactColimit (I : SSet.{u + 1}) [FunctorToTypes.Small.{u} I] (hI : IsFiltered I) :
     LeftExactColimit I spaces.{u} where
