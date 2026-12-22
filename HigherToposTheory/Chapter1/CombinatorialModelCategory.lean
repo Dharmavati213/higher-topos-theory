@@ -39,7 +39,9 @@ variable (C : Type u) [Category.{v} C]
 /-- **HTT Definition A.2.6.1 (Smith).** A model category is combinatorial if it is
 presentable and its cofibrations and its trivial cofibrations are the smallest
 weakly saturated classes containing suitable small sets of morphisms. The
-universe `w` measures smallness of the colimits and of the generating sets. -/
+universe `w` measures smallness of the colimits and of the generating sets.
+For the printed definition of weakly saturated classes, `weakSaturation` is the
+smallest one by `isLeast_sourceWeaklySaturated_weakSaturation`. -/
 structure IsCombinatorialModelCategory [ModelCategory C] : Prop where
   /-- The underlying category is presentable. -/
   isLocallyPresentable : IsLocallyPresentable.{w} C
@@ -62,8 +64,8 @@ weak equivalences and fibrations of `C` are the classes it describes. -/
 
 variable {C}
 
-/-- A perfect class is a class containing the isomorphisms, satisfying
-two-out-of-three, closed under filtered colimits and accessible in the arrow
+/-- A class is perfect if it contains the isomorphisms, satisfies
+two-out-of-three, is closed under filtered colimits and is accessible in the arrow
 category. The accessibility rank can be arbitrary, because `κ`-filtered
 colimits are filtered. -/
 theorem IsPerfectMorphismClass.of_accessible [HasColimitsOfSize.{w, w} C] {W : MorphismProperty C}
