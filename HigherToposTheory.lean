@@ -1650,3 +1650,5 @@ public import HigherToposTheory.Chapter7.HypercompleteGlobalSections
 public import HigherToposTheory.Chapter6.DescentToDiscreteObjects
 public import HigherToposTheory.Chapter6.DiscreteObjectLimits
 public import HigherToposTheory.Chapter7.EffectiveEpimorphismZeroTruncation
+public import HigherToposTheory.Chapter5.IndIdempotentCompletion
+public import HigherToposTheory.Chapter5.SmallAccessibleIdempotentComplete
