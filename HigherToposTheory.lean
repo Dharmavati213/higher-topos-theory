@@ -1356,6 +1356,7 @@ public import HigherToposTheory.Chapter7.DirectImageStalks
 public import HigherToposTheory.Chapter6.ConstantConeShapes
 public import HigherToposTheory.Chapter6.IteratedConstantCones
 public import HigherToposTheory.Chapter6.DiagonalConnectivity
+public import HigherToposTheory.Chapter6.InfinityConnectiveLifting
 public import HigherToposTheory.Chapter6.ConnectivityBaseChange
 public import HigherToposTheory.Chapter7.InfinityToposConnectivity
 public import HigherToposTheory.Chapter7.GeometricMorphismHomotopyDimension
