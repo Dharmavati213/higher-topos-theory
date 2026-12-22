@@ -26,7 +26,8 @@ import LeanFormalizations.Quasicategories.FinalVertexRightAnodyne
 Then `f` is étale if and only if `h` is étale. The ∞-topoi are in `SSet.{u + 1}` and have small
 colimits indexed by `SSet.{u}`.
 
-- `IsEtaleInverseImage.of_comp`: if `g^*` and `f^* ∘ g^*` are étale inverse images, then so is `f^*`.
+- `IsEtaleInverseImage.of_comp`: if `g^*` and `f^* ∘ g^*` are étale inverse images, then so is
+  `f^*`.
 - `GeometricMorphism.isEtale_iff_of_comp`: the corollary, for `h^* ≃ f^* ∘ g^*`.
 - `GeometricMorphism.isEtale_iff_of_comp_pushforward`: the corollary for `h_* ≃ g_* ∘ f_*`.
 - `GeometricMorphism.isEtale_comp_iff`: the case `h = g ∘ f`.
@@ -81,14 +82,6 @@ private theorem bijective_unit {r : X ⟶ A} (η : AdjunctionUnitTransformation 
     (adj.homEquiv (HomotopyCategory.mk a) (HomotopyCategory.mk x)).bijective
   exact (congrArg (· ≫ _) (hadj a).symm).trans (adj.homEquiv_unit ..).symm
 
-omit [X.Quasicategory] in
-private theorem homEdge_naturality' {K : SSet.{u}} [K.Quasicategory] {f g : K ⟶ X}
-    (H : SSet.Homotopy f g) {x y : K _⦋0⦌} (e : HomotopyCategory.mk x ⟶ HomotopyCategory.mk y) :
-    (mapHomotopyCategory f).map e ≫ homMk (homEdge H y) =
-      homMk (homEdge H x) ≫ (mapHomotopyCategory g).map e := by
-  obtain ⟨e, rfl⟩ := exists_homMk_eq e
-  exact homEdge_naturality H e
-
 /-- **Right adjoints are unique, compatibly with the units.** Let `η₁` be the unit of an adjunction
 `l ⊣ r₁` and let `η₂ : 𝟙 ⟶ l ≫ r₂` be a transformation with the universal property of a unit in the
 homotopy category. Then there is an equivalence `H : r₁ ⟶ r₂` with `η₁ ≫ H l = η₂`. -/
@@ -118,7 +111,8 @@ private theorem exists_homotopy_of_units (η₁ : AdjunctionUnitTransformation l
       g ≫ homMk (homEdge H x) = homMk (homEdge η₂ a) ≫ R.map (L.map g ≫ homMk (homEdge ε x)) := by
     obtain ⟨g, rfl⟩ := exists_homMk_eq g
     refine (congrArg (homMk g ≫ ·) (hH' x)).trans (Eq.trans ?_
-      (congrArg (homMk (homEdge η₂ a) ≫ ·) (R.map_comp (L.map (homMk g)) (homMk (homEdge ε x)))).symm)
+      (congrArg (homMk (homEdge η₂ a) ≫ ·)
+        (R.map_comp (L.map (homMk g)) (homMk (homEdge ε x)))).symm)
     have h : homMk g ≫ homMk (homEdge η₂ (r₁.app (op ⦋0⦌) x)) =
         homMk (homEdge η₂ a) ≫ R.map (L.map (homMk g)) := homEdge_naturality η₂ g
     exact (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _) h).trans (Category.assoc _ _ _))

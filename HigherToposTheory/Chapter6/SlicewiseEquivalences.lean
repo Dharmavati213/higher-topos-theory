@@ -112,7 +112,8 @@ theorem IsSlicewiseEquivalence.exists_equivalence_overcategory [C.Quasicategory]
     exact categoricalEquivalence_of_rlp_monomorphisms this
   obtain ⟨s, hs⟩ := exists_section_of_trivialKanFibrations hπ
   refine ⟨s ≫ simplicialOvercategoryPostcomp _ f, categoricalEquivalences.comp_mem _ _
-    (categoricalEquivalences.of_postcomp _ _ hπ' (hs ▸ categoricalEquivalences.id_mem _)) (hf _), ?_⟩
+    (categoricalEquivalences.of_postcomp _ _ hπ' (hs ▸ categoricalEquivalences.id_mem _))
+    (hf _), ?_⟩
   rw [Category.assoc, simplicialOvercategoryPostcomp_projection, ← Category.assoc, hs,
     Category.id_comp]
 

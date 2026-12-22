@@ -1416,3 +1416,6 @@ public import HigherToposTheory.Chapter2.CartesianMorphisms
 public import HigherToposTheory.Chapter5.ExponentialAdjunctions
 public import HigherToposTheory.Chapter6.ArrowsOfRightFibrations
 public import HigherToposTheory.Chapter6.EtaleGeometricMorphisms
+public import HigherToposTheory.Chapter6.SlicewiseEquivalences
+public import HigherToposTheory.Chapter6.EtaleComposites
+public import HigherToposTheory.Chapter6.SliceMappingSpaces
