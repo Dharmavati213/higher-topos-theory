@@ -1374,7 +1374,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 7.2.1.17,Corollary,7.2.1,742,724,planned,,
 7.2.2.1,Definition,7.2.2,742,724,planned,,
 7.2.2.2,Example,7.2.2,743,725,planned,,
-7.2.2.3,Remark,7.2.2,743,725,planned,,
+7.2.2.3,Remark,7.2.2,743,725,proved,HigherToposTheory.eilenbergMacLaneObjects | HigherToposTheory.IsInfinityTopos.isEilenbergMacLaneObject_of_isProductDiagram | HigherToposTheory.IsInfinityTopos.exists_isProductDiagram_eilenbergMacLaneObjects,"Every finite product diagram in Fun(Δ¹, X), including the empty one, with Eilenberg-MacLane values of degree n has an Eilenberg-MacLane cone point. The full subcategory has finite products and its inclusion preserves the chosen ones."
 7.2.2.4,Proposition,7.2.2,743,725,planned,,
 7.2.2.5,Corollary,7.2.2,743,725,planned,,
 7.2.2.6,Corollary,7.2.2,743,725,planned,,
