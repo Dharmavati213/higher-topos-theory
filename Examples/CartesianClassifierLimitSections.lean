@@ -201,6 +201,48 @@ example : SSet.yonedaEquiv (stdSimplex.δ (1 : Fin 2) ≫ opEdge) ≠
   intro h
   exact point_ne_interval (catInfinity.vertexEquiv.symm.injective (opObjEquiv.symm.injective h))
 
+
+/-- The fibration classified by the moving cone lies in the domain of the naturality
+statement of HTT Corollary 3.3.3.2. -/
+def collapseConeFibration : LimitSectionFibrations (Δ[1] : SSet.{1}) :=
+  ⟨cartesianClassifierPullback collapseCone, by
+    let : catInfinity.{0}.op.Quasicategory := quasicategory_op
+    exact limitSectionCondition_of_isLimitDiagram collapseCone _
+      (cartesianClassifierPullback_rlp _)
+      (cartesianFibrationClassifiedBy_cartesianClassifierPullback _)
+      ((isColimitDiagram_iff_isLimitDiagram_opposite _).1 isColimitDiagram_collapseCone)⟩
+
+-- The natural isomorphism in `hCat∞` at the moving cone: its component is determined by
+-- evaluation at the cone point and restriction to `Δ[1]`, and it commutes with every map
+-- of fibrations over `Δ[1]▷`.
+example : categoricalEquivalences.Q.map
+      ((coneVertexEvaluation (Δ[1] : SSet.{1})).app collapseConeFibration) ≫
+        (limitSectionsNatIso (Δ[1] : SSet.{1})).hom.app collapseConeFibration =
+      categoricalEquivalences.Q.map
+        ((coneSectionRestriction (Δ[1] : SSet.{1})).app collapseConeFibration) :=
+  limitSectionsNatIso_hom_app _ _
+
+example {Z : LimitSectionFibrations (Δ[1] : SSet.{1})} (φ : collapseConeFibration ⟶ Z) :
+    categoricalEquivalences.Q.map ((coneVertexSectionsFunctor _).map φ) ≫
+        (limitSectionsNatIso _).hom.app Z =
+      (limitSectionsNatIso _).hom.app collapseConeFibration ≫
+        categoricalEquivalences.Q.map ((restrictedSectionsFunctor _).map φ) :=
+  (limitSectionsNatIso _).hom.naturality φ
+
+-- The moving example with the limit cone read in `Cat∞` itself.
+example : ∃ f : catInfinity.lift (catInfinity.vertexEquiv
+      (opObjEquiv (collapseCone.app (op ⦋0⦌) (simplicialRightConeVertex _)))) ⟶
+      (MarkedSSet.flatMapOver (MarkedSSet.sharpDiagram (𝟙 (Δ[1] : SSet.{1})))
+        (cartesianClassifierPullback opEdge) : SSet.{1}),
+    categoricalEquivalences f := by
+  let : catInfinity.{0}.op.Quasicategory := quasicategory_op
+  exact exists_categoricalEquivalence_limit_cartesianSections_of_catInfinity _ _
+    (cartesianClassifierPullback_rlp _)
+    (cartesianFibrationClassifiedBy_cartesianClassifierPullback opEdge) collapseCone
+    collapseCone_diagram
+    ((isLimitDiagram_oppositeCoconeDiagram_catInfinity_iff _).2
+      ((isColimitDiagram_iff_isLimitDiagram_opposite _).1 isColimitDiagram_collapseCone))
+
 end
 
 end HigherToposTheory.Examples.CartesianClassifierLimitSections

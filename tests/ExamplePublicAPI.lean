@@ -1487,4 +1487,16 @@ example : List Lean.Name :=
     ``MarkedSSet.markedMapOverPointIso,
     ``cartesianFibrationClassifiedBy_cartesianClassifierPullback,
     ``cartesianClassifierPullbackRestrictionIso,
-    ``exists_categoricalEquivalence_limit_cartesianSections]
+    ``exists_categoricalEquivalence_limit_cartesianSections,
+    ``exists_categoricalEquivalence_limit_cartesianSections_of_catInfinity,
+    ``isLimitDiagram_comp_iso_iff,
+    ``isLimitDiagram_oppositeCoconeDiagram_catInfinity_iff,
+    ``MarkedSSet.markedMapOverPrecomp_comp_postcomp,
+    ``MarkedSSet.markedSectionPullbackIso_naturality,
+    ``MarkedSSet.markedSectionRestriction_naturality,
+    ``LimitSectionCondition,
+    ``coneVertexEvaluation,
+    ``coneSectionRestriction,
+    ``limitSectionsNatIso,
+    ``limitSectionsNatIso_hom_app,
+    ``limitSectionCondition_of_isLimitDiagram]
