@@ -4,6 +4,7 @@ import Examples.LocalHomotopyDimensionHypercomplete
 import all Examples.LocalHomotopyDimensionHypercomplete
 import Examples.PresheafHomotopyDimension
 import HigherToposTheory.Chapter7.PostnikovTowerLimits
+import HigherToposTheory.Chapter7.PostnikovTowerShift
 
 /-!
 # Postnikov pretowers of presheaves on a span
@@ -18,7 +19,8 @@ most `0`. We check, for this `X`:
 * Postnikov towers in `X` converge (HTT Proposition 7.2.1.10), conditional on the connectivity of
   the legs of limit towers with connective steps (the statement which the source proves by criterion
   (∗) of HTT Remark 5.5.6.27). The hypotheses on the ∞-topos and on its local homotopy dimension
-  are met by `X`.
+  are met by `X`. By reindexing towers (the shifted tower `F(∞) → ⋯ → F(k + 1) → F(k)` of a limit
+  tower is again a limit tower), it suffices to treat the leg `F(∞) ⟶ F(0)`.
 -/
 
 open CategoryTheory Opposite SSet HigherToposTheory
@@ -60,5 +62,24 @@ example (hLeg : LimitTowerLegsConnective (presheaves span))
     (F : postnikovIndex.{1} ⟶ presheaves span) (hF : IsLimitTower F)
     (hP : IsPostnikovPretower (pretowerInclusion.{1} ≫ F)) : IsPostnikovTower F :=
   (isInfinityTopos_presheaves span).isPostnikovTower_of_isLimitTower hLeg hF hP
+
+/-- Reindexing: for a limit tower `F` of presheaves on `a ← x → b` and every `k`, the shifted
+tower `F(∞) → ⋯ → F(k + 1) → F(k)` is a limit tower whose leg at `j` is the leg of `F` at `j + k`.
+-/
+example (F : postnikovIndex.{1} ⟶ presheaves span) (hF : IsLimitTower F) (k j : ℕ)
+    (n : WithBot (WithTop ℕ)) :
+    (letI := (isInfinityTopos_presheaves span).connectivityAmbient.quasicategory;
+      IsLimitTower (shiftTower F k)) ∧
+      (IsNConnective n (towerLeg (shiftTower F k) j) ↔ IsNConnective n (towerLeg F (j + k))) :=
+  letI := (isInfinityTopos_presheaves span).connectivityAmbient.quasicategory
+  ⟨hF.shift k, isNConnective_towerLeg_shift_iff F k j n⟩
+
+/-- Postnikov towers of presheaves on `a ← x → b` converge if the base legs of limit towers with
+`(m + j)`-connective steps are `m`-connective. -/
+example (h : ∀ m : ℕ, LimitTowerBaseConnective (presheaves span) m) :
+    letI := (isInfinityTopos_presheaves span).connectivityAmbient.quasicategory
+    PostnikovTowersConverge (presheaves span) :=
+  (isInfinityTopos_presheaves span).postnikovTowersConverge_of_limitTowerBaseConnective
+    (isLocallyOfHomotopyDimensionLE_zero_presheaves span) h
 
 end HigherToposTheoryExamples.PostnikovTowerConvergence

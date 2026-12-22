@@ -4,6 +4,7 @@ import HigherToposTheory.Chapter7.PostnikovTowerConvergence
 import HigherToposTheory.Chapter7.PostnikovConvergenceCriterion
 import HigherToposTheory.Chapter7.InfinityToposLimits
 import HigherToposTheory.Chapter7.PostnikovTowerLimits
+import HigherToposTheory.Chapter7.PostnikovTowerShift
 
 open HigherToposTheory
 
@@ -60,3 +61,22 @@ example : List Lean.Name := [
   ``LimitTowerLegsConnective,
   ``IsInfinityTopos.isPostnikovTower_of_isLimitTower,
   ``IsInfinityTopos.postnikovTowersConverge_of_limitTowerLegsConnective]
+
+-- PostnikovTowerShift
+example : List Lean.Name := [
+  ``natShift,
+  ``postnikovPosetShift,
+  ``postnikovShift,
+  ``pretowerShift,
+  ``postnikovShift_app_top,
+  ``postnikovShift_app_nat,
+  ``postnikovTopToNatEdge_comp_postnikovShift,
+  ``postnikovNatToNatEdge_comp_postnikovShift,
+  ``shiftTower,
+  ``IsLimitTower.shift,
+  ``isNConnective_congr_edge,
+  ``isNConnective_towerLeg_shift_iff,
+  ``isNConnective_towerStep_shift_iff,
+  ``LimitTowerBaseConnective,
+  ``limitTowerLegsConnective_of_forall_limitTowerBaseConnective,
+  ``IsInfinityTopos.postnikovTowersConverge_of_limitTowerBaseConnective]
