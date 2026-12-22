@@ -34,6 +34,7 @@ This is a form for topological spaces of [HTT Corollary
 * `isFullyFaithful_sheafPullback_iff_forall_hasTrivialSheafShape`: if `Y` is moreover paracompact of
   finite covering dimension, then the converse holds as well. The converse only uses that `Shv(Y)`
   is hypercomplete, see `isFullyFaithful_sheafPullback_of_hasTrivialSheafShape_fibre`.
+* `isIso_map_sheafPullback_iff_isStalkEquivalence`: the inverse image to a point is the stalk.
 * `isIso_unit_map_sheafEvaluation`: if `p^*` is fully faithful, then `Γ(V, F) ⟶ Γ(p⁻¹ V, p^* F)` is
   an equivalence (Vietoris–Begle).
 * `areHomotopic_shape_of_isFullyFaithful`: in this case `X` and `Y` have the same shape.
@@ -283,24 +284,34 @@ private abbrev restrictPoint (y : Y) : (sheavesOfSpace Y spaces.{u} : SSet.{u + 
   sheafInverseImage.{u + 1, u} hasLeftExactFilteredColimits_spaces admitsSmallLimits_spaces
     (pointMap_isClosedEmbedding y).injective
 
-/-- The restriction of `f` to a point is an equivalence if and only if `f` is an equivalence on
-stalks. -/
-private theorem isIso_map_restrictPoint_iff {F G : (sheavesOfSpace Y spaces.{u} : SSet.{u + 1}) _⦋0⦌}
-    (f : Edge F G) (y : Y) :
-    IsIso (homMk (f.map (restrictPoint y))) ↔ IsStalkEquivalence f y := by
+/-- Let `i` be the inclusion of a point `y`. The restriction of `f` along `i` is an equivalence if and
+only if `f` is an equivalence on stalks at `y`. -/
+private theorem isIso_map_sheafInverseImage_iff {T : Type (u + 1)} [TopologicalSpace T] [Small.{u} T]
+    [Subsingleton T] [CompactSpace T] {i : C(T, Y)} (hi : Function.Injective i)
+    {F G : (sheavesOfSpace Y spaces.{u} : SSet.{u + 1}) _⦋0⦌} (f : Edge F G) {y : Y} (t : T)
+    (ht : i t = y) :
+    IsIso (homMk (f.map (sheafInverseImage.{u + 1, u} hasLeftExactFilteredColimits_spaces
+      admitsSmallLimits_spaces hi))) ↔ IsStalkEquivalence f y := by
+  let r := sheafInverseImage.{u + 1, u} hasLeftExactFilteredColimits_spaces
+    admitsSmallLimits_spaces hi
   let k := sheavesToKSheaves Y spaces.{u} hasLeftExactFilteredColimits_spaces ≫
     kSheafEvaluation spaces.{u} (pointCompact y)
-  have hk : restrictPoint y ≫ sheafGlobalSections _ spaces.{u} = k := by
+  have : Nonempty T := ⟨t⟩
+  have hk : r ≫ sheafGlobalSections _ spaces.{u} = k := by
+    dsimp only [r]
     rw [sheafInverseImage_sheafGlobalSections]
     refine congrArg (fun K ↦ sheavesToKSheaves Y spaces.{u} hasLeftExactFilteredColimits_spaces ≫
-      kSheafEvaluation spaces.{u} K) (Subtype.ext ?_)
-    exact Set.image_univ.trans (Set.range_const (c := y))
-  have h₁ : IsIso (homMk (f.map (restrictPoint y))) ↔ IsIso (homMk (f.map k)) := by
+      kSheafEvaluation spaces.{u} K) (Subtype.ext (Set.ext fun z ↦ ⟨?_, ?_⟩))
+    · rintro ⟨w, -, rfl⟩
+      exact (congrArg i (Subsingleton.elim w t)).trans ht
+    · rintro rfl
+      exact ⟨t, trivial, ht⟩
+  have h₁ : IsIso (homMk (f.map r)) ↔ IsIso (homMk (f.map k)) := by
     obtain ⟨ff⟩ := ((SimplicialMap.isGeometricEquivalence_iff _).1
-      (isCategoricalEquivalence_sheafGlobalSections (X := PUnit.{u + 2}))).1.ordinary
+      (isCategoricalEquivalence_sheafGlobalSections (X := T))).1.ordinary
     rw [← hk]
-    let e := f.map (restrictPoint y)
-    let Γ := mapHomotopyCategory (sheafGlobalSections PUnit.{u + 2} spaces.{u})
+    let e := f.map r
+    let Γ := mapHomotopyCategory (sheafGlobalSections T spaces.{u})
     change IsIso (homMk e) ↔ IsIso (Γ.map (homMk e))
     exact ⟨fun h ↦ inferInstance, fun h ↦ ff.isIso_of_isIso_map (homMk e)⟩
   have hsmall : FunctorToTypes.Small.{u} (nerve {V : Opens Y // y ∈ V}ᵒᵖ) := by
@@ -318,6 +329,18 @@ private theorem isIso_map_restrictPoint_iff {F G : (sheavesOfSpace Y spaces.{u} 
     ⟨fun h Q' hQ' ↦ (isEquivalenceEdge_transformationEdge_iff_of_isColimitDiagram
       (hQ.base.trans hQ'.base.symm ▸ AreHomotopic.refl _) hQ.2 hQ.3 hQ'.2 hQ'.3).1 h,
       fun h ↦ h Q hQ⟩)
+
+/-- **The inverse image to a point is the stalk.** Let `i : T ⟶ Y` be a map from a space `T` with one
+point `t`. Then `i^* f` is an equivalence if and only if `f` is an equivalence on stalks at `i(t)`. -/
+theorem isIso_map_sheafPullback_iff_isStalkEquivalence {T : Type (u + 1)} [TopologicalSpace T]
+    [Small.{u} T] [Subsingleton T] (i : C(T, Y))
+    {F G : (sheavesOfSpace Y spaces.{u} : SSet.{u + 1}) _⦋0⦌} (f : Edge F G) (t : T) :
+    IsIso (homMk (f.map (sheafPullback i))) ↔ IsStalkEquivalence f (i t) := by
+  have hi : IsClosedEmbedding i := i.continuous.isClosedEmbedding (Function.injective_of_subsingleton i)
+  have h := (sheafPullback_isLeftAdjoint i).areHomotopic_leftAdjoint
+    (sheafInverseImage_isLeftAdjoint.{u + 1, u} hasLeftExactFilteredColimits_spaces
+      admitsSmallLimits_spaces hi)
+  exact (h.isIso_homMk_map_iff f).trans (isIso_map_sheafInverseImage_iff hi.injective f t rfl)
 
 variable {X W : Type (u + 1)} [TopologicalSpace X] [Small.{u} X] [T2Space X] [LocallyCompactSpace X]
   [TopologicalSpace W] [Small.{u} W] [T2Space W] [CompactSpace W] {p : C(X, Y)} {j : C(W, X)}
@@ -408,7 +431,8 @@ theorem isFullyFaithful_sheafPullback_of_hasTrivialSheafShape_fibre
   have h' := (isIso_map_unit_iff_fibre hp (hj y) (hW y) q adjp adjq (HomotopyCategory.mk F)).2
     (hq _)
   rw [← hf] at h'
-  exact (isIso_map_restrictPoint_iff f y).1 h'
+  exact (isIso_map_sheafInverseImage_iff (pointMap_isClosedEmbedding y).injective f PUnit.unit
+    rfl).1 h'
 
 end Fibre
 
