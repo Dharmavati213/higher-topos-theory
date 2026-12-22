@@ -23,7 +23,7 @@ Formalization of [HTT Proposition 6.1.1.4](https://www.math.ias.edu/~lurie/paper
   `χ : S↑ ⟶ ambientOppositeCatInfinity.{v}` classifies a Cartesian fibration `p : E ⟶ S` if `p`
   is a Cartesian fibration and there is an equivalence of Cartesian fibrations over `S↑` between
   `p↑ : E↑ ⟶ S↑` and the strict pullback of `ambientUniversalProjection.{v}` along `χ`.
-- **HTT Definition 5.5.3.1 (`prL`, `prLOp`, `FactorsThroughPrLOp`)**: the subcategory of
+- **HTT Definition 5.5.3.1 (`prLOp`, `largePrLOp`, `FactorsThroughPrLOp`)**: the subcategory of
   `catInfinity` (at smallness universe `u` and ambient universe `max u v`, specializing at
   `v = u + 1` to `largeCatInfinity.{u}`) spanned by presentable quasicategories and
   small-colimit-preserving functors, and its opposite `prLOp ⊆ ambientOppositeCatInfinity`.
@@ -980,7 +980,7 @@ theorem ClassifiesCartesianFibration.edgePullback_preservesSmallColimits_iff
     preservesSmallColimits_iff_of_homotopic_equivalences (hfFib_cat 1) (hfFib_cat 0) hHomG'
   exact hLiftIff.trans (hMidIff.trans hUnivIff.symm)
 
-/-! ### Section 3: HTT Definition 5.5.3.1 (`prL`, `prLOp`, and `FactorsThroughPrLOp`) -/
+/-! ### Section 3: HTT Definition 5.5.3.1 (`prLOp`, `largePrLOp`, and `FactorsThroughPrLOp`) -/
 
 set_option linter.checkUnivs false in
 /-- **HTT Definition 5.5.3.1 (opposite form).** The subcategory `prLOp.{u, v}` of
