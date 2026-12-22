@@ -1083,3 +1083,9 @@ example : List Lean.Name :=
     ``HigherToposTheory.MarkedSimplicialPresheafDiagram.projectiveTrivialCofibrations,
     ``HigherToposTheory.coherentMarkedStraightening_map_projectiveTrivialCofibration,
     ``HigherToposTheory.identityStraighteningProjectiveLift_kan_exact]
+
+-- CompactObjectsInTowers (HTT Lemma 5.3.4.12)
+example : List Lean.Name :=
+  [``HigherToposTheory.isKappaCompactLeftFibration_limit_of_tower,
+    ``HigherToposTheory.isKappaCompactObject_limit_categoricalFibrationTower,
+    ``HigherToposTheory.hasSmallKappaFilteredColimits_and_isKappaCompactObject_limit_categoricalFibrationTower]
