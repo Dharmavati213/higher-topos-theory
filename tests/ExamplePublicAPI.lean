@@ -1093,3 +1093,24 @@ example : List Lean.Name :=
     ``HigherToposTheory.IsInfinityTopos,
     ``HigherToposTheory.SimplicialMap.IsCategoricalEquivalence.of_isIso,
     ``HigherToposTheory.SimplicialMap.isGeometricEquivalence_iff]
+
+-- Germs along closed subspaces (toward HTT Corollary 7.1.5.6)
+example : List Lean.Name :=
+  [``HigherToposTheory.IsFiberProductClosed,
+    ``HigherToposTheory.IsFiberProductClosed.isNConnective,
+    ``HigherToposTheory.IsFiberProductClosed.isIso_homMk,
+    ``HigherToposTheory.openNbhdsInclusion,
+    ``HigherToposTheory.openNbhdsNerve,
+    ``HigherToposTheory.IsGermTransformation,
+    ``HigherToposTheory.IsGermEquivalence,
+    ``HigherToposTheory.exists_isGermTransformation,
+    ``HigherToposTheory.IsGermTransformation.isGermEquivalence_iff,
+    ``HigherToposTheory.isGermEquivalence_of_forall_exists,
+    ``HigherToposTheory.isGermEquivalence_of_isIso,
+    ``HigherToposTheory.isGermEquivalence_of_isOpen,
+    ``HigherToposTheory.germEdge,
+    ``HigherToposTheory.isGermEquivalence_iff_isIso_germEdge,
+    ``HigherToposTheory.isGermEquivalence_of_isFiberProductClosed,
+    ``HigherToposTheory.ClosedGermDatum,
+    ``HigherToposTheory.ClosedGermDatum.α,
+    ``HigherToposTheory.ClosedGermDatum.isGermEquivalence_of_isFiberProductClosed]
