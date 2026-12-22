@@ -71,7 +71,7 @@ def IsLeftExactPresheafLocalization (C : Type u) [Category.{v} C] : Prop :=
 
 /-- Condition (C)(ii) of HTT Proposition 6.1.0.1 (detailed in §6.1.1(ii)): pullbacks exist and
 for every morphism `f : T ⟶ S`, pullback along `f` preserves all `w`-small colimits. -/
-def HasUniversalSmallColimits (C : Type u) [Category.{v} C] : Prop :=
+def HasUniversalOrdinarySmallColimits (C : Type u) [Category.{v} C] : Prop :=
   ∀ {S T : C} (f : T ⟶ S),
     ∃ _ : HasPullbacksAlong f, PreservesColimitsOfSize.{w, w} (Over.pullback f)
 
@@ -94,7 +94,7 @@ structure SatisfiesGiraudAxioms (C : Type u) [Category.{v} C] : Prop where
   /-- (i) `C` is presentable (`IsLocallyPresentable.{w} C`). -/
   presentable : IsLocallyPresentable.{w} C
   /-- (ii) `w`-small colimits in `C` are universal. -/
-  universalColimits : HasUniversalSmallColimits.{w} C
+  universalColimits : HasUniversalOrdinarySmallColimits.{w} C
   /-- (iii) Binary coproducts in `C` are disjoint. -/
   disjointCoproducts : HasDisjointBinaryCoproducts C
   /-- (iv) Equivalence relations in `C` are effective. -/
@@ -898,14 +898,14 @@ private noncomputable def typeOverPullbackAdj {S T : Type w} (f : T ⟶ S) :
         rfl }
 
 /-- Colimits in `Type w` are universal. -/
-private lemma hasUniversalSmallColimits_type : HasUniversalSmallColimits.{w} (Type w) := by
+private lemma hasUniversalOrdinarySmallColimits_type : HasUniversalOrdinarySmallColimits.{w} (Type w) := by
   intro S T f
   refine ⟨inferInstance, ?_⟩
   exact (typeOverPullbackAdj f).leftAdjoint_preservesColimits
 
 /-- Colimits in `C₀ᵒᵖ ⥤ Type w` are universal. -/
-private lemma hasUniversalSmallColimits_presheaf :
-    HasUniversalSmallColimits.{w} (C₀ᵒᵖ ⥤ Type w) := by
+private lemma hasUniversalOrdinarySmallColimits_presheaf :
+    HasUniversalOrdinarySmallColimits.{w} (C₀ᵒᵖ ⥤ Type w) := by
   intro S T f
   refine ⟨inferInstance, ⟨fun {K} _ => ⟨fun {D} => ⟨fun {c} hc => ⟨?_⟩⟩⟩⟩⟩
   refine isColimitOfReflects (Over.forget T) ?_
@@ -919,7 +919,7 @@ private lemma hasUniversalSmallColimits_presheaf :
     exact (isColimitOfPreserves evX hcF).ofIsoColimit
       (Cocone.ext (Iso.refl _) (by intro k; dsimp [c_X]; simp))
   have : PreservesColimitsOfSize.{w, w} (Over.pullback (f.app X)) :=
-    (hasUniversalSmallColimits_type (f.app X)).2
+    (hasUniversalOrdinarySmallColimits_type (f.app X)).2
   have hpb_X : IsColimit ((Over.pullback (f.app X)).mapCocone c_X) :=
     isColimitOfPreserves (Over.pullback (f.app X)) hc_X
   have hpb_F : IsColimit ((Over.forget (T.obj X)).mapCocone
@@ -973,7 +973,8 @@ private lemma hasUniversalSmallColimits_presheaf :
   exact (hisoNat (c.ι.app k)).symm
 
 /-- Colimits in `Sheaf J (Type w)` are universal. -/
-theorem hasUniversalSmallColimits_sheaf : HasUniversalSmallColimits.{w} (Sheaf J (Type w)) := by
+theorem hasUniversalOrdinarySmallColimits_sheaf :
+    HasUniversalOrdinarySmallColimits.{w} (Sheaf J (Type w)) := by
   intro S T f
   refine ⟨inferInstance, ⟨fun {K} _ => ⟨fun {D} => ⟨fun {c} hc => ⟨?_⟩⟩⟩⟩⟩
   let i := sheafToPresheaf J (Type w)
@@ -983,7 +984,7 @@ theorem hasUniversalSmallColimits_sheaf : HasUniversalSmallColimits.{w} (Sheaf J
   let c₀ : Cocone D₀ := colimit.cocone D₀
   have hc₀ : IsColimit c₀ := colimit.isColimit D₀
   have : PreservesColimitsOfSize.{w, w} (Over.pullback f.hom) :=
-    (hasUniversalSmallColimits_presheaf f.hom).2
+    (hasUniversalOrdinarySmallColimits_presheaf f.hom).2
   have hpb₀ : IsColimit ((Over.pullback f.hom).mapCocone c₀) :=
     isColimitOfPreserves (Over.pullback f.hom) hc₀
   have hpb_a : IsColimit ((Over.post a).mapCocone ((Over.pullback f.hom).mapCocone c₀)) :=
@@ -1261,7 +1262,7 @@ theorem hasEffectiveEquivalenceRelations_sheaf :
 /-- Every Grothendieck sheaf topos `Sheaf J (Type w)` satisfies Giraud's axioms. -/
 theorem satisfiesGiraudAxioms_sheaf : SatisfiesGiraudAxioms.{w} (Sheaf J (Type w)) where
   presentable := isLocallyPresentable_sheaf J
-  universalColimits := hasUniversalSmallColimits_sheaf J
+  universalColimits := hasUniversalOrdinarySmallColimits_sheaf J
   disjointCoproducts := hasDisjointBinaryCoproducts_sheaf J
   effectiveEquivalenceRelations := hasEffectiveEquivalenceRelations_sheaf J
 
@@ -1274,8 +1275,8 @@ section EquivalenceInvariance
 variable {C : Type u} [Category.{v} C] {D : Type*} [Category* D]
 
 /-- Universal small colimits are invariant under equivalence of categories. -/
-theorem hasUniversalSmallColimits_of_equivalence (e : C ≌ D)
-    (hD : HasUniversalSmallColimits.{w} D) : HasUniversalSmallColimits.{w} C := by
+theorem hasUniversalOrdinarySmallColimits_of_equivalence (e : C ≌ D)
+    (hD : HasUniversalOrdinarySmallColimits.{w} D) : HasUniversalOrdinarySmallColimits.{w} C := by
   intro S T f
   obtain ⟨_, hpres⟩ := hD (e.functor.map f)
   have : HasPullbacksAlong f := fun {X} g => by
@@ -1452,7 +1453,7 @@ theorem satisfiesGiraudAxioms_of_equivalence (e : C ≌ D)
   presentable :=
     letI := hD.presentable
     e.symm.isLocallyPresentable
-  universalColimits := hasUniversalSmallColimits_of_equivalence e hD.universalColimits
+  universalColimits := hasUniversalOrdinarySmallColimits_of_equivalence e hD.universalColimits
   disjointCoproducts := hasDisjointBinaryCoproducts_of_equivalence e hD.disjointCoproducts
   effectiveEquivalenceRelations :=
     hasEffectiveEquivalenceRelations_of_equivalence e hD.effectiveEquivalenceRelations

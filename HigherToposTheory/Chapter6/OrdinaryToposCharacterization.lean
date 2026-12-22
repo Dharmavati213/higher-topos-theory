@@ -1,6 +1,7 @@
 module
 
 public import HigherToposTheory.Chapter6.GiraudAxioms
+import HigherToposTheory.Chapter1.PerfectModelRecognition
 import Mathlib.CategoryTheory.Functor.KanExtension.DenseIff
 import Mathlib.CategoryTheory.Functor.KanExtension.RestrictedYoneda
 import Mathlib.CategoryTheory.Presentable.Dense
@@ -853,7 +854,7 @@ Grothendieck site. -/
 theorem isEquivSheafCategory_of_satisfiesGiraudAxioms {C : Type u} [Category.{v} C]
     (hG : SatisfiesGiraudAxioms.{w} C) : IsEquivSheafCategory.{w} C := by
   have := hG.presentable
-  have : HasLimitsOfSize.{w, w} C := hasLimitsOfSize_of_isLocallyPresentable C
+  have : HasLimitsOfSize.{w, w} C := hasLimitsOfSize_of_isLocallyPresentable
   obtain ⟨κ, _, _⟩ := IsLocallyPresentable.exists_cardinal.{w} C
   let P := isCardinalPresentable C κ
   let C₀ := SmallModel.{w} P.FullSubcategory

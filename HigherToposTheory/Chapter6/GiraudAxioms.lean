@@ -1,36 +1,32 @@
 module
 
 public import HigherToposTheory.Chapter6.LeftExactPresheafLocalizations
+import HigherToposTheory.Chapter1.PerfectModelRecognition
 import Mathlib.CategoryTheory.Balanced
-import Mathlib.CategoryTheory.Functor.KanExtension.DenseIff
-import Mathlib.CategoryTheory.Functor.KanExtension.RestrictedYoneda
-import Mathlib.CategoryTheory.Limits.Constructions.LimitsOfProductsAndEqualizers
 import Mathlib.CategoryTheory.Limits.Over
 import Mathlib.CategoryTheory.Limits.Preserves.Shapes.BinaryProducts
 import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Equalizers
 import Mathlib.CategoryTheory.Limits.Shapes.StrictInitial
-import Mathlib.CategoryTheory.Monad.Limits
-import Mathlib.CategoryTheory.Presentable.Dense
 import Mathlib.CategoryTheory.Presentable.LocallyPresentable
 
 /-!
-# Completeness of locally presentable categories and consequences of Giraud's axioms
+# Structural consequences of Giraud's axioms for ordinary categories
 
 This module proves the structural consequences of Giraud's axioms
 ([HTT Proposition 6.1.0.1(C)](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=546),
-April 9, 2017, printed pp. 528–529) needed for the implication `(C) ⇒ (A)`:
+April 9, 2017, printed pp. 528–529) needed for the implication `(C) ⇒ (A)`, reusing
+`hasLimitsOfSize_of_isLocallyPresentable` from
+`HigherToposTheory.Chapter1.PerfectModelRecognition`:
 
-1. `hasLimitsOfSize_of_isLocallyPresentable`: every locally `w`-presentable category admits all
-   `w`-small limits (in particular, all finite limits).
-2. `hasStrictInitialObjects_of_universalColimits`: initial objects are strict.
-3. `mono_coprod_inl_of_giraud`, `coproductDisjoint_of_giraud`, `isColimitPullbackCoproduct`:
+1. `hasStrictInitialObjects_of_universalColimits`: initial objects are strict.
+2. `mono_coprod_inl_of_giraud`, `coproductDisjoint_of_giraud`, `isColimitPullbackCoproduct`:
    binary disjointness plus universal colimits implies that all `w`-small coproducts are
    disjoint and universal (in particular, every coproduct injection is a monomorphism).
-4. `isPullback_coprod_map_inl`, `mono_coprod_map_of_giraud`: coproducts of monomorphisms are
+3. `isPullback_coprod_map_inl`, `mono_coprod_map_of_giraud`: coproducts of monomorphisms are
    monomorphisms and commute with pullbacks along coproduct injections.
-5. `exists_pushout_isPullback_of_mono` and `balanced_of_giraud`: every monomorphism is the
+4. `exists_pushout_isPullback_of_mono` and `balanced_of_giraud`: every monomorphism is the
    pullback of its cokernel pair (hence regular), and the category is balanced.
-6. `effectiveEpi_of_epi_of_giraud`, `epi_pullback_snd_of_giraud`,
+5. `effectiveEpi_of_epi_of_giraud`, `epi_pullback_snd_of_giraud`,
    `exists_epi_mono_factorization_of_giraud`: every epimorphism is an effective epimorphism
    (coequalizer of its kernel pair), epimorphisms are pullback-stable, and every morphism
    admits an `(effective epi, mono)` factorization.
@@ -44,51 +40,22 @@ universe w v u
 
 namespace HigherToposTheory
 
-/-! ### Part 1: Completeness of locally presentable categories -/
-
-/-- Every locally `w`-presentable category admits all `w`-small limits. -/
-theorem hasLimitsOfSize_of_isLocallyPresentable (C : Type u) [Category.{v} C]
-    [IsLocallyPresentable.{w} C] : HasLimitsOfSize.{w, w} C := by
-  obtain ⟨κ, _, _⟩ := IsLocallyPresentable.exists_cardinal.{w} C
-  let P := isCardinalPresentable C κ
-  let C₀ := SmallModel.{w} P.FullSubcategory
-  let e : P.FullSubcategory ≌ C₀ := equivSmallModel.{w} P.FullSubcategory
-  let A : C₀ ⥤ C := e.inverse ⋙ P.ι
-  have : A.IsDense := inferInstance
-  let R : C ⥤ (C₀ᵒᵖ ⥤ Type w) := Presheaf.restrictedShrinkYoneda.{w} A
-  have : R.Full := inferInstance
-  have : R.Faithful := inferInstance
-  have hKan : shrinkYoneda.{w}.HasPointwiseLeftKanExtension A := fun F => by
-    have : EssentiallySmall.{w} (CostructuredArrow shrinkYoneda.{w} F) := by
-      have : Small.{w} (CostructuredArrow shrinkYoneda.{w} F) := by
-        let f : (Σ X : C₀, shrinkYoneda.{w}.obj X ⟶ F) → CostructuredArrow shrinkYoneda.{w} F :=
-          fun p => CostructuredArrow.mk p.2
-        have hf : Function.Surjective f := fun c => ⟨⟨c.left, c.hom⟩, rfl⟩
-        exact small_of_surjective hf
-      exact essentiallySmall_of_small_of_locallySmall _
-    exact hasColimit_of_equivalence_comp (equivSmallModel.{w} _).symm
-  let L : (C₀ᵒᵖ ⥤ Type w) ⥤ C := shrinkYoneda.{w}.leftKanExtension A
-  let adj : L ⊣ R := Presheaf.restrictedShrinkYonedaAdjunction
-    (shrinkYoneda.{w}.leftKanExtensionUnit A)
-  have : Reflective R := ⟨L, adj⟩
-  exact hasLimits_of_reflective R
-
-/-! ### Part 2: Consequences of Giraud's axioms -/
+/-! ### Consequences of Giraud's axioms -/
 
 section GiraudConsequences
 
 variable {C : Type u} [Category.{v} C]
 
-/-- Pullbacks exist under `HasUniversalSmallColimits`. -/
-lemma hasPullbacks_of_hasUniversalSmallColimits (hU : HasUniversalSmallColimits.{w} C) :
-    HasPullbacks C := by
+/-- Pullbacks exist under `HasUniversalOrdinarySmallColimits`. -/
+lemma hasPullbacks_of_hasUniversalOrdinarySmallColimits
+    (hU : HasUniversalOrdinarySmallColimits.{w} C) : HasPullbacks C := by
   have h (X Y Z : C) (f : X ⟶ Z) (g : Y ⟶ Z) : HasPullback f g := by
     obtain ⟨hA, _⟩ := hU g
     exact hA f
   exact hasPullbacks_of_hasLimit_cospan C
 
-/-- Under `HasUniversalSmallColimits`, `Over.pullback f` preserves `w`-small colimits. -/
-lemma preservesColimitsOfSize_overPullback (hU : HasUniversalSmallColimits.{w} C)
+/-- Under `HasUniversalOrdinarySmallColimits`, `Over.pullback f` preserves `w`-small colimits. -/
+lemma preservesColimitsOfSize_overPullback (hU : HasUniversalOrdinarySmallColimits.{w} C)
     [HasPullbacks C] {S T : C} (f : T ⟶ S) :
     PreservesColimitsOfSize.{w, w} (Over.pullback f) :=
   (hU f).2
@@ -101,7 +68,7 @@ lemma preservesColimitsOfSize_zero_of_size {D₁ D₂ : Type*} [Category* D₁] 
 
 /-- In a category with universal small colimits and an initial object, initial objects are
 strict: every morphism into an initial object is an isomorphism. -/
-theorem isIso_to_isInitial_of_universalColimits (hU : HasUniversalSmallColimits.{w} C)
+theorem isIso_to_isInitial_of_universalColimits (hU : HasUniversalOrdinarySmallColimits.{w} C)
     [HasColimitsOfSize.{w, w} C] [HasPullbacks C]
     {I X : C} (hI : IsInitial I) (f : X ⟶ I) : IsIso f := by
   have := hasColimitsOfSizeShrink.{0, 0, w, w} C
@@ -124,13 +91,13 @@ theorem isIso_to_isInitial_of_universalColimits (hU : HasUniversalSmallColimits.
   exact ⟨hI.to X, hX_init.hom_ext _ _, hI.hom_ext _ _⟩
 
 /-- Every initial object is strict in a category with universal small colimits. -/
-theorem hasStrictInitialObjects_of_universalColimits (hU : HasUniversalSmallColimits.{w} C)
+theorem hasStrictInitialObjects_of_universalColimits (hU : HasUniversalOrdinarySmallColimits.{w} C)
     [HasColimitsOfSize.{w, w} C] [HasPullbacks C] : HasStrictInitialObjects C where
   out f hI := isIso_to_isInitial_of_universalColimits hU hI f
 
 /-- Pulling back a `w`-small coproduct `∐ X` along `g : Y ⟶ ∐ X` exhibits `Y` as the coproduct
 of the pullbacks `pullback (Sigma.ι X i) g`. -/
-noncomputable def isColimitPullbackCoproduct (hU : HasUniversalSmallColimits.{w} C)
+noncomputable def isColimitPullbackCoproduct (hU : HasUniversalOrdinarySmallColimits.{w} C)
     [HasColimitsOfSize.{w, w} C] [HasPullbacks C]
     {ι : Type w} (X : ι → C) {Y : C} (g : Y ⟶ ∐ X) :
     IsColimit (Cofan.mk Y fun i : ι => pullback.snd (Sigma.ι X i) g) := by
@@ -187,7 +154,7 @@ noncomputable def isColimitPullbackCoproduct (hU : HasUniversalSmallColimits.{w}
 
 /-- Pulling back a binary coproduct `A ⨿ B` along `g : Y ⟶ A ⨿ B` exhibits `Y` as the binary
 coproduct of `pullback coprod.inl g` and `pullback coprod.inr g`. -/
-noncomputable def isColimitPullbackBinaryCoproduct (hU : HasUniversalSmallColimits.{w} C)
+noncomputable def isColimitPullbackBinaryCoproduct (hU : HasUniversalOrdinarySmallColimits.{w} C)
     [HasColimitsOfSize.{w, w} C] [HasPullbacks C] [HasBinaryCoproducts C]
     (A B : C) {Y : C} (g : Y ⟶ A ⨿ B) :
     IsColimit (BinaryCofan.mk (pullback.snd (coprod.inl : A ⟶ A ⨿ B) g)
@@ -285,7 +252,7 @@ noncomputable def isInitial_pullback_inr_inl (hD : HasDisjointBinaryCoproducts C
 
 /-- Under universal colimits and disjoint binary coproducts, `coprod.inl : A ⟶ A ⨿ B` is a
 monomorphism. -/
-theorem mono_coprod_inl_of_giraud (hU : HasUniversalSmallColimits.{w} C)
+theorem mono_coprod_inl_of_giraud (hU : HasUniversalOrdinarySmallColimits.{w} C)
     (hD : HasDisjointBinaryCoproducts C)
     [HasColimitsOfSize.{w, w} C] [HasPullbacks C] [HasBinaryCoproducts C] (A B : C) :
     Mono (coprod.inl : A ⟶ A ⨿ B) := by
@@ -322,7 +289,7 @@ theorem mono_coprod_inl_of_giraud (hU : HasUniversalSmallColimits.{w} C)
 
 /-- Under universal colimits and disjoint binary coproducts, `coprod.inr : B ⟶ A ⨿ B` is a
 monomorphism. -/
-theorem mono_coprod_inr_of_giraud (hU : HasUniversalSmallColimits.{w} C)
+theorem mono_coprod_inr_of_giraud (hU : HasUniversalOrdinarySmallColimits.{w} C)
     (hD : HasDisjointBinaryCoproducts C)
     [HasColimitsOfSize.{w, w} C] [HasPullbacks C] [HasBinaryCoproducts C] (A B : C) :
     Mono (coprod.inr : B ⟶ A ⨿ B) := by
@@ -334,7 +301,7 @@ theorem mono_coprod_inr_of_giraud (hU : HasUniversalSmallColimits.{w} C)
 
 /-- Every `w`-small coproduct is disjoint under universal colimits and disjoint binary
 coproducts. -/
-theorem coproductDisjoint_of_giraud (hU : HasUniversalSmallColimits.{w} C)
+theorem coproductDisjoint_of_giraud (hU : HasUniversalOrdinarySmallColimits.{w} C)
     (hD : HasDisjointBinaryCoproducts C)
     [HasColimitsOfSize.{w, w} C] [HasPullbacks C] {ι : Type w} (X : ι → C) :
     CoproductDisjoint X := by
@@ -397,7 +364,7 @@ theorem coproductDisjoint_of_giraud (hU : HasUniversalSmallColimits.{w} C)
 /-- For any two morphisms `f : A ⟶ B` and `g : A' ⟶ B'`, the left inclusion square
 `coprod.inl ≫ coprod.map f g = f ≫ coprod.inl` is a pullback square under universal colimits
 and disjoint binary coproducts. -/
-theorem isPullback_coprod_map_inl (hU : HasUniversalSmallColimits.{w} C)
+theorem isPullback_coprod_map_inl (hU : HasUniversalOrdinarySmallColimits.{w} C)
     (hD : HasDisjointBinaryCoproducts C)
     [HasColimitsOfSize.{w, w} C] [HasPullbacks C] [HasBinaryCoproducts C]
     {A B A' B' : C} (f : A ⟶ B) (g : A' ⟶ B') :
@@ -449,7 +416,7 @@ theorem isPullback_coprod_map_inl (hU : HasUniversalSmallColimits.{w} C)
     (by simp [u]) (by simp [u]) (by simp) (by simp)
 
 /-- Symmetric version for the right inclusion `coprod.inr`. -/
-theorem isPullback_coprod_map_inr (hU : HasUniversalSmallColimits.{w} C)
+theorem isPullback_coprod_map_inr (hU : HasUniversalOrdinarySmallColimits.{w} C)
     (hD : HasDisjointBinaryCoproducts C)
     [HasColimitsOfSize.{w, w} C] [HasPullbacks C] [HasBinaryCoproducts C]
     {A B A' B' : C} (f : A ⟶ B) (g : A' ⟶ B') :
@@ -460,7 +427,7 @@ theorem isPullback_coprod_map_inr (hU : HasUniversalSmallColimits.{w} C)
 
 /-- The binary coproduct of two monomorphisms is a monomorphism under universal colimits and
 disjoint binary coproducts. -/
-theorem mono_coprod_map_of_giraud (hU : HasUniversalSmallColimits.{w} C)
+theorem mono_coprod_map_of_giraud (hU : HasUniversalOrdinarySmallColimits.{w} C)
     (hD : HasDisjointBinaryCoproducts C)
     [HasColimitsOfSize.{w, w} C] [HasPullbacks C] [HasBinaryCoproducts C]
     {A B A' B' : C} (f : A ⟶ B) (g : A' ⟶ B') [Mono f] [Mono g] :
@@ -502,7 +469,7 @@ theorem mono_coprod_map_of_giraud (hU : HasUniversalSmallColimits.{w} C)
       _ = q ≫ v := hpbR.lift_fst _ _ _
 
 /-- Distributivity of binary products over binary coproducts under universal colimits. -/
-private noncomputable def prodCoprodIso (hU : HasUniversalSmallColimits.{w} C)
+private noncomputable def prodCoprodIso (hU : HasUniversalOrdinarySmallColimits.{w} C)
     [HasColimitsOfSize.{w, w} C] [HasPullbacks C]
     [HasBinaryCoproducts C] [HasBinaryProducts C] (A B Z : C) :
     (A ⨿ B) ⨯ Z ≅ (A ⨯ Z) ⨿ (B ⨯ Z) := by
@@ -555,27 +522,27 @@ private noncomputable def prodCoprodIso (hU : HasUniversalSmallColimits.{w} C)
         (pullback.snd coprod.inr prod.fst)).inr ≫ homMap = coprod.inr
       rw [BinaryCofan.IsColimit.inr_desc hc, Iso.inv_hom_id_assoc]
 
-private lemma inl_prodCoprodIso_inv (hU : HasUniversalSmallColimits.{w} C)
+private lemma inl_prodCoprodIso_inv (hU : HasUniversalOrdinarySmallColimits.{w} C)
     [HasColimitsOfSize.{w, w} C] [HasPullbacks C]
     [HasBinaryCoproducts C] [HasBinaryProducts C] (A B Z : C) :
     coprod.inl ≫ (prodCoprodIso hU A B Z).inv = prod.map (coprod.inl : A ⟶ A ⨿ B) (𝟙 Z) :=
   coprod.inl_desc _ _
 
-private lemma inr_prodCoprodIso_inv (hU : HasUniversalSmallColimits.{w} C)
+private lemma inr_prodCoprodIso_inv (hU : HasUniversalOrdinarySmallColimits.{w} C)
     [HasColimitsOfSize.{w, w} C] [HasPullbacks C]
     [HasBinaryCoproducts C] [HasBinaryProducts C] (A B Z : C) :
     coprod.inr ≫ (prodCoprodIso hU A B Z).inv = prod.map (coprod.inr : B ⟶ A ⨿ B) (𝟙 Z) :=
   coprod.inr_desc _ _
 
 /-- Right distributivity `Z ⨯ (A ⨿ B) ≅ (Z ⨯ A) ⨿ (Z ⨯ B)`. -/
-private noncomputable def coprodProdIso (hU : HasUniversalSmallColimits.{w} C)
+private noncomputable def coprodProdIso (hU : HasUniversalOrdinarySmallColimits.{w} C)
     [HasColimitsOfSize.{w, w} C] [HasPullbacks C]
     [HasBinaryCoproducts C] [HasBinaryProducts C] (Z A B : C) :
     Z ⨯ (A ⨿ B) ≅ (Z ⨯ A) ⨿ (Z ⨯ B) :=
   prod.braiding Z (A ⨿ B) ≪≫ prodCoprodIso hU A B Z ≪≫
     coprod.mapIso (prod.braiding A Z) (prod.braiding B Z)
 
-private lemma inl_coprodProdIso_inv (hU : HasUniversalSmallColimits.{w} C)
+private lemma inl_coprodProdIso_inv (hU : HasUniversalOrdinarySmallColimits.{w} C)
     [HasColimitsOfSize.{w, w} C] [HasPullbacks C]
     [HasBinaryCoproducts C] [HasBinaryProducts C] (Z A B : C) :
     coprod.inl ≫ (coprodProdIso hU Z A B).inv = prod.map (𝟙 Z) (coprod.inl : A ⟶ A ⨿ B) := by
@@ -583,7 +550,7 @@ private lemma inl_coprodProdIso_inv (hU : HasUniversalSmallColimits.{w} C)
     coprod.inl_map_assoc, reassoc_of% (inl_prodCoprodIso_inv hU A B Z)]
   apply prod.hom_ext <;> simp
 
-private lemma inr_coprodProdIso_inv (hU : HasUniversalSmallColimits.{w} C)
+private lemma inr_coprodProdIso_inv (hU : HasUniversalOrdinarySmallColimits.{w} C)
     [HasColimitsOfSize.{w, w} C] [HasPullbacks C]
     [HasBinaryCoproducts C] [HasBinaryProducts C] (Z A B : C) :
     coprod.inr ≫ (coprodProdIso hU Z A B).inv = prod.map (𝟙 Z) (coprod.inr : B ⟶ A ⨿ B) := by
@@ -593,7 +560,7 @@ private lemma inr_coprodProdIso_inv (hU : HasUniversalSmallColimits.{w} C)
 
 /-- Helper for building a morphism `u : T ⟶ R` with prescribed composites `p₁, p₂` by splitting
 `T` along a morphism `f : T ⟶ A ⨿ B`. -/
-private lemma exists_lift_of_binaryCoproduct_split (hU : HasUniversalSmallColimits.{w} C)
+private lemma exists_lift_of_binaryCoproduct_split (hU : HasUniversalOrdinarySmallColimits.{w} C)
     [HasColimitsOfSize.{w, w} C] [HasPullbacks C] [HasBinaryCoproducts C]
     {T A B R X : C} (f : T ⟶ A ⨿ B) (p₁ p₂ : R ⟶ X) (a c : T ⟶ X)
     (hL : ∃ u₁ : pullback (coprod.inl : A ⟶ A ⨿ B) f ⟶ R,
@@ -621,7 +588,7 @@ theorem exists_pushout_isPullback_of_mono (hG : SatisfiesGiraudAxioms.{w} C)
   have := hG.presentable
   have := hasColimitsOfSizeShrink.{0, 0, w, w} C
   have := hasLimitsOfSizeShrink.{0, 0, w, w} C
-  have hU : HasUniversalSmallColimits.{w} C := hG.universalColimits
+  have hU : HasUniversalOrdinarySmallColimits.{w} C := hG.universalColimits
   have hD : HasDisjointBinaryCoproducts C := hG.disjointCoproducts
   have hE : HasEffectiveEquivalenceRelations C := hG.effectiveEquivalenceRelations
   have : Mono (coprod.inl : Y ⟶ Y ⨿ Y) := mono_coprod_inl_of_giraud hU hD Y Y
@@ -976,7 +943,7 @@ theorem exists_pushout_isPullback_of_mono (hG : SatisfiesGiraudAxioms.{w} C)
 monomorphism and an epimorphism is an isomorphism. -/
 theorem balanced_of_giraud (hG : SatisfiesGiraudAxioms.{w} C) : Balanced C := by
   have := hG.presentable
-  have : HasLimitsOfSize.{w, w} C := hasLimitsOfSize_of_isLocallyPresentable C
+  have : HasLimitsOfSize.{w, w} C := hasLimitsOfSize_of_isLocallyPresentable
   refine ⟨fun {Q Y} m _ _ => ?_⟩
   obtain ⟨P, i₁, i₂, _, hpb⟩ := exists_pushout_isPullback_of_mono hG m
   have hi : i₁ = i₂ := (cancel_epi m).1 hpb.w
@@ -987,7 +954,7 @@ theorem balanced_of_giraud (hG : SatisfiesGiraudAxioms.{w} C) : Balanced C := by
 
 /-- Pullback of an effective epimorphism (coequalizer of its kernel pair) is an effective
 epimorphism under universal small colimits. -/
-theorem isColimit_pullback_cofork_of_effectiveEpi (hU : HasUniversalSmallColimits.{w} C)
+theorem isColimit_pullback_cofork_of_effectiveEpi (hU : HasUniversalOrdinarySmallColimits.{w} C)
     [HasColimitsOfSize.{w, w} C] [HasPullbacks C]
     {X Y Y' : C} (f : X ⟶ Y) (g : Y' ⟶ Y)
     (hc : IsColimit (Cofork.ofπ f (pullback.condition (f := f) (g := f)))) :
@@ -1104,7 +1071,7 @@ theorem effectiveEpi_of_epi_of_giraud (hG : SatisfiesGiraudAxioms.{w} C)
     [HasLimitsOfSize.{w, w} C] {X Y : C} (f : X ⟶ Y) [Epi f] :
     Nonempty (IsColimit (Cofork.ofπ f (pullback.condition (f := f) (g := f)))) := by
   have := hG.presentable
-  have hU : HasUniversalSmallColimits.{w} C := hG.universalColimits
+  have hU : HasUniversalOrdinarySmallColimits.{w} C := hG.universalColimits
   have hE : HasEffectiveEquivalenceRelations C := hG.effectiveEquivalenceRelations
   have : Balanced C := balanced_of_giraud hG
   have hrel : IsHomEquivalenceRelation (pullback.fst f f) (pullback.snd f f) :=
@@ -1186,7 +1153,7 @@ theorem exists_epi_mono_factorization_of_giraud (hG : SatisfiesGiraudAxioms.{w} 
     ∃ (Q : C) (q : X ⟶ Q) (m : Q ⟶ Y),
       q ≫ m = f ∧ Epi q ∧ Mono m := by
   have := hG.presentable
-  have hU : HasUniversalSmallColimits.{w} C := hG.universalColimits
+  have hU : HasUniversalOrdinarySmallColimits.{w} C := hG.universalColimits
   have hE : HasEffectiveEquivalenceRelations C := hG.effectiveEquivalenceRelations
   have hrel : IsHomEquivalenceRelation (pullback.fst f f) (pullback.snd f f) :=
     isHomEquivalenceRelation_of_isKernelPair (IsPullback.of_hasPullback f f)
