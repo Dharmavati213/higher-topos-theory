@@ -3,7 +3,9 @@ module
 public import HigherToposTheory.Chapter5.CompactProjectiveObjects
 public import HigherToposTheory.Chapter5.LeftKanExtensionComparison
 import HigherToposTheory.Chapter4.CategoricalEquivalenceConverse
+import HigherToposTheory.Chapter5.AdjointColimitPreservation
 import HigherToposTheory.Chapter5.SiftedPresheafGeneration
+import HigherToposTheory.Chapter6.UniversalColimits
 import all HigherToposTheory.Chapter5.CompletelyCompactPresheaves
 import all HigherToposTheory.Chapter5.FullyFaithfulPresheafFunctors
 
@@ -35,6 +37,7 @@ public section
 
 open CategoryTheory Limits MorphismProperty Opposite SSet
 open HigherToposTheory.IndAmbient
+open LeanFormalizations.Quasicategories
 open scoped Simplicial
 
 universe v
@@ -47,6 +50,12 @@ local notation "W" => simplicialGeometricWeakEquivalences
 local notation "mapR" => LeanFormalizations.Quasicategories.rightMappingSpaceMap
 
 variable {S P D : SSet.{v}} [P.Quasicategory] [D.Quasicategory]
+
+omit [P.Quasicategory] [D.Quasicategory] in
+private theorem colimitConeApex_comp {K : SSet.{v}} (q : simplicialRightCone K ⟶ P) (F : P ⟶ D) :
+    colimitConeApex (q ≫ F) = F.app (op ⦋0⦌) (colimitConeApex q) :=
+  (congrArg SSet.yonedaEquiv (Category.assoc (simplicialRightConePoint.app K) q F).symm).trans
+    (SSet.yonedaEquiv_comp _ F)
 
 /-- The two forms of the condition that a corepresented functor carries a cone to a colimit cone. -/
 private theorem compactTestCone_iff_fixedSource {K : SSet.{v}} (x : P _⦋0⦌)
@@ -160,9 +169,10 @@ theorem categoricalEquivalences_of_isFullyFaithful (hF : SimplicialMap.IsFullyFa
     (fun s ↦ ⟨j.app _ s, ⟨Iso.refl _⟩⟩) (fun K hK q hq hk ↦ ?_) y
   obtain ⟨d, hd⟩ := exists_areHomotopic_comp_of_forall_iso hF (simplicialRightConeDiagram.app K ≫ q) hk
   obtain ⟨t, ht, htc⟩ := hP hK d
-  obtain ⟨e⟩ := (hFp hK t htc).nonempty_apex_iso hq (by rwa [← Category.assoc, ht])
+  obtain ⟨e⟩ := (hFp hK t htc).nonempty_apex_iso hq ((congrArg (AreHomotopic · _)
+    ((Category.assoc _ t F).symm.trans (congrArg (· ≫ F) ht))).mpr hd)
   refine ⟨colimitConeApex t, ⟨eqToIso (congrArg _ ?_) ≪≫ e⟩⟩
-  exact (SSet.yonedaEquiv_comp _ F).symm
+  exact (colimitConeApex_comp t F).symm
 
 /-- A categorical equivalence carries an object whose corepresented functor preserves given colimits
 to an object of the same kind. -/
@@ -197,10 +207,7 @@ theorem IsGeneratedUnderColimits.comp_categoricalEquivalence (h𝒦 : 𝒦 (Δ[0
     refine hgen (fun p ↦ T ((mapHomotopyCategory F).obj p)) hT (fun K hK q hq hk ↦ ?_) p
     have := hcol K hK (q ≫ F) ((isColimitDiagram_comp_iff_of_isCategoricalEquivalence
       (.of_categoricalEquivalences F hF) q).2 hq) hk
-    have he : colimitConeApex (q ≫ F) = F.app (op ⦋0⦌) (colimitConeApex q) :=
-      SSet.yonedaEquiv_comp _ F
-    rw [he] at this
-    exact this
+    exact (congrArg (fun z ↦ T (HomotopyCategory.mk z)) (colimitConeApex_comp q F)).mp this
   have := ((LeanFormalizations.Quasicategories.categoricalEquivalences_iff_essSurj_and_hasSimplicialHomotopyInverse
     F).1 hF).1
   exact hiso ((mapHomotopyCategory F).objObjPreimageIso y) (h _)
