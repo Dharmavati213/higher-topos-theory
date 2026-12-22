@@ -1454,6 +1454,8 @@ public import HigherToposTheory.Chapter7.PosetRestrictionAdjoint
 public import HigherToposTheory.Chapter7.SheafGenerators
 public import HigherToposTheory.Chapter7.SheafSectionsCoveringDimension
 public import HigherToposTheory.Chapter7.SheafLocalHomotopyDimension
+public import HigherToposTheory.Chapter7.StrictSheafMayerVietoris
+public import HigherToposTheory.Chapter7.HeytingSheafHomotopyDimension
 public import HigherToposTheory.Chapter1.SimplicialGroupFibrations
 public import HigherToposTheory.Chapter7.StrictCompactOpenSheaves
 public import HigherToposTheory.Chapter7.NonHypercompleteCoherentSpace
