@@ -14,7 +14,7 @@ Examples for HTT Definition 5.5.8.8 and Proposition 5.5.8.10.
    case of the empty product.
 2. So the constant presheaf at the empty space is not in `P_Σ(C)`, if `C` has an initial object.
 3. The point `Δ[0]` has finite coproducts. The localization of Proposition 5.5.8.10 (1) exists for
-   it and is not the whole ∞-category of presheaves: its reflector does not preserve every object.
+   it, and `P_Σ(Δ⁰)` is a proper full subcategory of the presheaves.
 -/
 
 open CategoryTheory Limits Opposite HigherToposTheory SSet
