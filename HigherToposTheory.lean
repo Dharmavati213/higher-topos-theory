@@ -1522,6 +1522,7 @@ public import HigherToposTheory.Chapter7.LocalizedColimitCones
 public import HigherToposTheory.Chapter7.StrictSheafDiagrams
 public import HigherToposTheory.Chapter7.HypercompleteGlobalSections
 public import HigherToposTheory.Chapter7.CohomologicalDimension
+public import HigherToposTheory.Chapter7.FullyFaithfulInverseImageDimension
 public import HigherToposTheory.Chapter7.GrothendieckVanishing
 public import HigherToposTheory.Chapter2.CartesianMorphisms
 public import HigherToposTheory.Chapter5.ExponentialAdjunctions
