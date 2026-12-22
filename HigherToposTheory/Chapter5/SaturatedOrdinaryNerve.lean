@@ -21,7 +21,7 @@ open scoped Simplicial
 
 namespace HigherToposTheory
 
-open CechShiftedSquares (Interval edgeFunctor yonedaEquiv_symm_mk₁)
+open CechShiftedSquares (edgeFunctor yonedaEquiv_symm_mk₁)
 
 universe u w
 
@@ -31,7 +31,7 @@ noncomputable section
 The coface index is the omitted vertex. -/
 theorem ordinaryIntervalIso_endpoint (i : Fin 2) :
     stdSimplex.δ i ≫ (stdSimplex.isoNerve.{u} 1).hom =
-      SSet.const (nerveVertex (ULift.up i.rev : Interval.{u})) := by
+      SSet.const (nerveVertex (ULift.up i.rev : ULift.{u} (Fin 2))) := by
   apply SSet.yonedaEquiv.injective
   rw [SSet.yonedaEquiv_comp]
   refine Eq.trans ?_ (SSet.yonedaEquiv_const _).symm
@@ -43,8 +43,8 @@ variable {C : Type u} [SmallCategory C]
 /-- The ordinary functor category on `[1]` presents `Fun(Δ[1], nerve C)`.
 The second isomorphism precomposes with the walking-arrow identification. -/
 def ordinaryArrowNerveIso (C : Type u) [SmallCategory C] :
-    nerve (Interval.{u} ⥤ C) ≅ (ihom (Δ[1] : SSet.{u})).obj (nerve C) :=
-  nerveFunctorCategoryIso Interval C ≪≫
+    nerve (ULift.{u} (Fin 2) ⥤ C) ≅ (ihom (Δ[1] : SSet.{u})).obj (nerve C) :=
+  nerveFunctorCategoryIso (ULift.{u} (Fin 2)) C ≪≫
     { hom := (pre (stdSimplex.isoNerve.{u} 1).hom).app (nerve C)
       inv := (pre (stdSimplex.isoNerve.{u} 1).inv).app (nerve C)
       hom_inv_id := by
@@ -60,21 +60,21 @@ private theorem functionSpaceVertexEquiv_eq_arrowVertex (f : (Δ[1] : SSet.{u}) 
   congr 2
 
 /-- On a vertex the comparison takes the nerve of the very same diagram on `[1]`. -/
-theorem ordinaryArrowNerveIso_vertex (F : Interval.{u} ⥤ C) :
+theorem ordinaryArrowNerveIso_vertex (F : ULift.{u} (Fin 2) ⥤ C) :
     (ordinaryArrowNerveIso C).hom.app (op ⦋0⦌) (nerveVertex F) =
       arrowVertex ((stdSimplex.isoNerve.{u} 1).hom ≫ nerveMap F) := by
-  let e := SSet.functionSpaceVertexEquiv (nerve Interval.{u}) (nerve C)
-  have h : (nerveFunctorCategoryComparison Interval C).app (op ⦋0⦌) (nerveVertex F) =
+  let e := SSet.functionSpaceVertexEquiv (nerve (ULift.{u} (Fin 2))) (nerve C)
+  have h : (nerveFunctorCategoryComparison (ULift.{u} (Fin 2)) C).app (op ⦋0⦌) (nerveVertex F) =
       e (nerveMap F) := e.symm.injective (by
     exact (nerveFunctorCategoryComparison_vertex F).trans (e.symm_apply_apply _).symm)
-  change ((nerveFunctorCategoryIso Interval C).hom ≫
+  change ((nerveFunctorCategoryIso (ULift.{u} (Fin 2)) C).hom ≫
     (pre (stdSimplex.isoNerve.{u} 1).hom).app (nerve C)).app (op ⦋0⦌) (nerveVertex F) = _
   rw [nerveFunctorCategoryIso_hom, NatTrans.comp_app, ConcreteCategory.comp_apply, h]
   exact (SSet.functionSpaceVertexEquiv_pre _ _).trans (functionSpaceVertexEquiv_eq_arrowVertex _)
 
 /-- A commutative square of arrows is the natural transformation with the same
 source and target components. -/
-@[expose] def ordinaryArrowDiagram (C : Type u) [SmallCategory C] : Arrow C ⥤ (Interval.{u} ⥤ C) where
+@[expose] def ordinaryArrowDiagram (C : Type u) [SmallCategory C] : Arrow C ⥤ (ULift.{u} (Fin 2) ⥤ C) where
   obj f := edgeFunctor f.hom
   map {f g} s := CategoryTheory.Functor.whiskerLeft _ (ComposableArrows.homMk₁ (F := ComposableArrows.mk₁ f.hom)
     (G := ComposableArrows.mk₁ g.hom) s.left s.right s.w.symm)
