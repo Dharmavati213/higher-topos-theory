@@ -15,6 +15,10 @@ For a small category `C` and a simplicial set `X` over the nerve of `C`, this fi
 `α_C(X) : St_φ(Xᵒᵖ) ⟶ 𝔉_X(C)ᵒᵖ` as the mate of the comparison of the opposite relative nerve
 with coherent unstraightening. Forgetting the markings of the marked comparison gives this map
 for the underlying simplicial set.
+
+The identification of `St_φ(N(P)ᵒᵖ)` with nerves of posets of chains in Remark 3.2.5.10 (3) is false
+as printed and is not used here. See `Examples/RelativeNerveChainModelCounterexample.lean`
+(Hub #3639).
 -/
 
 public section

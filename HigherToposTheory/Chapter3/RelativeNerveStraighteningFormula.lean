@@ -3,7 +3,6 @@ module
 public import HigherToposTheory.Chapter3.RelativeNerveStraighteningMate
 public import HigherToposTheory.Chapter3.RelativeNerveLeftAdjointFiber
 public import HigherToposTheory.Chapter3.StraighteningJoinedSimplices
-import all HigherToposTheory.Chapter3.RelativeNerveLeftAdjointFiber
 import all HigherToposTheory.Chapter3.RelativeNerveStraighteningMate
 import all HigherToposTheory.Chapter3.RelativeNerveUnstraightening
 
@@ -14,8 +13,14 @@ import all HigherToposTheory.Chapter3.RelativeNerveUnstraightening
 (April 9, 2017, printed pp. 197-198).
 
 The book specifies `α_C(X) : St_φ(Xᵒᵖ) ⟶ 𝔉_X(C)ᵒᵖ` by naturality and by a formula for the nerve of
-a partially ordered set, where a finite chain goes to its smallest element. This file proves that
+a partially ordered set, where a finite chain goes to its smallest element. This file proves such a
 formula for every small category `C` and every simplicial set `X` over its nerve.
+
+Requirement (3) of the remark also identifies the straightening of the nerve of a partially ordered
+set with the nerves of its posets of chains. That identification is false. Chains only map to the
+value of straightening, and different chains can have the same image, because `φ` lands in an
+ordinary category. `Examples/RelativeNerveChainModelCounterexample.lean` gives the counterexample
+`[2]` (Hub #3639). The formula below uses only the map from chains.
 
 A simplex `x : Δⁿ ⟶ X` over a chain `c₀ ⟶ ⋯ ⟶ cₙ` and an index `i` give a map
 `straighteningSimplexValue X x i` from the nerve of the poset of chains in `{0, ..., n}` with
@@ -236,7 +241,8 @@ theorem straighteningSimplexCone_obj_tip (X : Over (nerve C)) {n : ℕ} (x : X.l
 
 /-- A simplex `x` of `X` over `c₀ ⟶ ⋯ ⟶ cₙ` maps the nerve of the poset of chains in
 `{0, ..., n}` with largest element `i` to the value of straightening at `cᵢ`. In the reversed
-order used here such a chain is a path from `i` to the added last vertex. -/
+order used here such a chain is a path from `i` to the added last vertex. This map need not be
+injective, even for the identity simplex of `N([2])`. -/
 def straighteningSimplexValue (X : Over (nerve C)) {n : ℕ} (x : X.left _⦋n⦌) (i : Fin (n + 1)) :
     MixedHom.{u} i ⟶ ((coherentStraighteningFunctor φ).obj
       ((overOpFunctor (nerve C)).obj X)).presheaf.value (op ((X.hom.app (op ⦋n⦌) x).obj i)) :=
