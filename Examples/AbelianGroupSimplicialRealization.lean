@@ -1,5 +1,9 @@
 module
 
+public import Mathlib.Algebra.Category.Grp.EpiMono
+public import Mathlib.CategoryTheory.Preadditive.Projective.Basic
+public import Mathlib.AlgebraicTopology.SimplicialObject.Basic
+public import Mathlib.CategoryTheory.Yoneda
 public import Mathlib.Algebra.Group.Fin.Basic
 public import Mathlib.Algebra.Group.Pi.Lemmas
 public import Mathlib.Algebra.Group.Subgroup.Basic
@@ -15,7 +19,9 @@ realizations of all simplicial abelian groups; with a Z/2 failure witness.
 Uses the actual full ordinal diagram (all monotone maps, identities and
 composition); its realization is built by Mathlib's AddCon quotient, then
 proved universal. Universes of the groups in the simplicial diagram and P
-are independent. This example does not treat arbitrary abelian categories or the subsequent
+are independent. The final result uses Mathlib's CategoryTheory.Projective and
+PreservesColimitsOfShape on the actual Set-valued coyoneda functor. This
+example does not treat arbitrary abelian categories or the subsequent
 derived-category comparison.
 -/
 
@@ -477,6 +483,125 @@ theorem projective_iff_preserves : Projective.{u,v} P ↔ PreservesEveryRealizat
     have j := DFunLike.congr_fun h0 (g a)
     change q X (g a) = s (h a) at i
     exact j.symm.trans ((congrArg r i).trans (rs (h a)))
+
+
+end HCF.AbelianRealization
+
+namespace HCF.AbelianRealization
+open CategoryTheory CategoryTheory.Limits Opposite
+universe u
+def ofMathlib (F : SimplicialObject AddCommGrpCat.{u}) : SimpAb.{u} where
+  X n := F.obj (op (.mk n))
+  ab _ := inferInstance
+  res a := (F.map (SimplexCategory.mkHom a).op).hom
+  id_res n := congrArg AddCommGrpCat.Hom.hom (F.map_id (op (.mk n)))
+  comp_res a b := congrArg AddCommGrpCat.Hom.hom (F.map_comp (SimplexCategory.mkHom b).op (SimplexCategory.mkHom a).op)
+
+def abOfCocone {F : SimplicialObject AddCommGrpCat.{u}} (c : Cocone F) :
+  AbCocone (ofMathlib F) c.pt where
+  leg n := (c.ι.app (op (.mk n))).hom
+  nat a := congrArg AddCommGrpCat.Hom.hom (c.w (SimplexCategory.mkHom a).op)
+
+def mathlibCocone (F : SimplicialObject AddCommGrpCat.{u}) : Cocone F where
+  pt := AddCommGrpCat.of (edgeCon (ofMathlib F)).Quotient
+  ι := {
+    app x := AddCommGrpCat.ofHom (aug (ofMathlib F) (n:=x.unop.len))
+    naturality := by
+      intro x y f
+      apply AddCommGrpCat.hom_ext
+      exact (augmentation (ofMathlib F)).nat f.unop.toOrderHom }
+
+noncomputable def abIsColimit (F : SimplicialObject AddCommGrpCat.{u}) : IsColimit (mathlibCocone F) where
+  desc c := AddCommGrpCat.ofHom (Classical.choose (ab_colimit (ofMathlib F) (abOfCocone c)))
+  fac c j := by
+    apply AddCommGrpCat.hom_ext
+    exact (Classical.choose_spec (ab_colimit (ofMathlib F) (abOfCocone c))).1 j.unop.len
+  uniq c m hm := by
+    apply AddCommGrpCat.hom_ext
+    refine (Classical.choose_spec (ab_colimit (ofMathlib F) (abOfCocone c))).2 m.hom ?_
+    intro n
+    exact congrArg AddCommGrpCat.Hom.hom (hm (op (.mk n)))
+
+def setOfCocone {F : SimplicialObject AddCommGrpCat.{u}} {P : AddCommGrpCat.{u}}
+    (c : Cocone (F ⋙ coyoneda.obj (op P))) : SetCocone (ofMathlib F) P c.pt where
+  leg n f := c.ι.app (op (.mk n)) (AddCommGrpCat.ofHom f)
+  nat a f := congrArg (fun g => TypeCat.Hom.hom g (AddCommGrpCat.ofHom f)) (c.w (SimplexCategory.mkHom a).op)
+
+noncomputable def homIsColimit (F : SimplicialObject AddCommGrpCat.{u}) (P : AddCommGrpCat.{u})
+    (hp : Projective.{u,u} P) :
+    IsColimit ((coyoneda.obj (op P)).mapCocone (mathlibCocone F)) where
+  desc c := TypeCat.ofHom (fun h => (Classical.choose (preserves (ofMathlib F) hp (setOfCocone c))) h.hom)
+  fac c j := by
+    apply ConcreteCategory.hom_ext
+    intro f
+    exact (Classical.choose_spec (preserves (ofMathlib F) hp (setOfCocone c))).1 j.unop.len f.hom
+  uniq c m hm := by
+    apply ConcreteCategory.hom_ext
+    intro f
+    have he := (Classical.choose_spec (preserves (ofMathlib F) hp (setOfCocone c))).2
+        (fun h => m (AddCommGrpCat.ofHom h)) (by
+      intro n g
+      exact congrArg (fun k => TypeCat.Hom.hom k (AddCommGrpCat.ofHom g)) (hm (op (.mk n))))
+    exact congrFun he f.hom
+
+theorem preservesShapes (P : AddCommGrpCat.{u}) (hp : Projective.{u,u} P) :
+    PreservesColimitsOfShape SimplexCategoryᵒᵖ (coyoneda.obj (op P)) where
+  preservesColimit {F} := preservesColimit_of_preserves_colimit_cocone (abIsColimit F) (homIsColimit F P hp)
+
+
+def toMathlib (D : SimpAb.{u}) : SimplicialObject AddCommGrpCat.{u} where
+  obj x := AddCommGrpCat.of (D.X x.unop.len)
+  map f := AddCommGrpCat.ofHom (D.res f.unop.toOrderHom)
+  map_id j := congrArg AddCommGrpCat.ofHom (D.id_res j.unop.len)
+  map_comp f g := congrArg AddCommGrpCat.ofHom (D.comp_res g.unop.toOrderHom f.unop.toOrderHom)
+
+def bundledSetCocone {D : SimpAb.{u}} {P : AddCommGrpCat.{u}} {T : Type u} (c : SetCocone D P T) :
+    Cocone (toMathlib D ⋙ coyoneda.obj (op P)) where
+  pt := T
+  ι := {
+    app j := TypeCat.ofHom (fun h => c.leg j.unop.len h.hom)
+    naturality := by
+      intro i j a
+      apply ConcreteCategory.hom_ext
+      intro f
+      exact c.nat a.unop.toOrderHom f.hom }
+
+theorem preservesShapes_iff_lifts (P : AddCommGrpCat.{u}) :
+    PreservesColimitsOfShape SimplexCategoryᵒᵖ (coyoneda.obj (op P)) ↔ Projective.{u,u} P := by
+  refine ⟨?_, preservesShapes P⟩
+  intro hh
+  apply (projective_iff_preserves).mpr
+  intro D T c
+  let F := toMathlib D
+  let z := isColimitOfPreserves (coyoneda.obj (op P)) (abIsColimit F)
+  let t := bundledSetCocone (P:=P) c
+  let k := z.desc t
+  refine ⟨(fun h => k (AddCommGrpCat.ofHom h)), ?_, ?_⟩
+  · intro n f
+    exact congrArg (fun g => TypeCat.Hom.hom g (AddCommGrpCat.ofHom f)) (z.fac t (op (.mk n)))
+  · intro f hf
+    have he := z.uniq t (TypeCat.ofHom (fun h => f h.hom)) (by
+      intro j
+      apply ConcreteCategory.hom_ext
+      intro g
+      exact hf j.unop.len g.hom)
+    funext h
+    exact congrArg (fun g => TypeCat.Hom.hom g (AddCommGrpCat.ofHom h)) he
+
+
+theorem projective_iff_simplicialRealizations (P : AddCommGrpCat.{u}) :
+    CategoryTheory.Projective P ↔ PreservesColimitsOfShape SimplexCategoryᵒᵖ (coyoneda.obj (op P)) := by
+  rw [preservesShapes_iff_lifts]
+  constructor
+  · intro h B Q _ _ p hs f
+    let _ : Epi (AddCommGrpCat.ofHom p) := (AddCommGrpCat.epi_iff_surjective _).2 hs
+    obtain ⟨g,hg⟩ := CategoryTheory.Projective.factors (P:=P) (AddCommGrpCat.ofHom f) (AddCommGrpCat.ofHom p)
+    exact ⟨g.hom, congrArg AddCommGrpCat.Hom.hom hg⟩
+  · intro h
+    constructor
+    intro E X f p he
+    obtain ⟨g,hg⟩ := h p.hom ((AddCommGrpCat.epi_iff_surjective p).1 he) f.hom
+    exact ⟨AddCommGrpCat.ofHom g, AddCommGrpCat.hom_ext hg⟩
 
 
 end HCF.AbelianRealization
