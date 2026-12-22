@@ -1083,3 +1083,14 @@ example : List Lean.Name :=
     ``HigherToposTheory.MarkedSimplicialPresheafDiagram.projectiveTrivialCofibrations,
     ``HigherToposTheory.coherentMarkedStraightening_map_projectiveTrivialCofibration,
     ``HigherToposTheory.identityStraighteningProjectiveLift_kan_exact]
+
+-- Postnikov pretowers of presheaves on a span
+example : List Lean.Name := [
+  ``pretowerIndex,
+  ``IsInfinityTopos.exists_isLimitDiagram_pretower,
+  ``IsInfinityTopos.connectivityAmbient,
+  ``IsInfinityTopos.isNConnective_succ_of_isLocalizationMorphism,
+  ``IsInfinityTopos.postnikovTowersConverge_of_forall,
+  ``IsLimitTower,
+  ``IsPostnikovPretower,
+  ``PostnikovTowersConverge]
