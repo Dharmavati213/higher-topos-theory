@@ -4,7 +4,7 @@ import HigherToposTheory.Chapter6.GeometricMorphismUniqueness
 
 /-!
 Import and exposure check for `HigherToposTheory.Chapter6.GeometricMorphismUniqueness` and
-`HigherToposTheory.Chapter5.LeftAdjointUniqueness`.
+`HigherToposTheory.Chapter5.LeftAdjointSpaces`.
 -/
 
 open CategoryTheory Limits SSet

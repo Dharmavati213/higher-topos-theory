@@ -1,7 +1,7 @@
 module
 
 public import HigherToposTheory.Chapter5.AdjunctionEquivalences
-public import HigherToposTheory.Chapter5.LeftAdjointUniqueness
+public import HigherToposTheory.Chapter5.LeftAdjointSpaces
 public import HigherToposTheory.Chapter6.GeometricMorphismComposition
 import HigherToposTheory.Chapter5.AdjointColimitPreservation
 import HigherToposTheory.Chapter5.RightExactInvariance
