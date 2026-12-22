@@ -2,9 +2,8 @@ module
 
 public import HigherToposTheory.Chapter7.EnoughPointsSheaves
 public import HigherToposTheory.Chapter7.StrictCompactOpenSheaves
-public import Mathlib.Data.Finsupp.Basic
 
-import HigherToposTheory.Chapter1.SimplicialGroupFibrations
+import HigherToposTheory.Chapter1.SubquotientChains
 import HigherToposTheory.Chapter5.FiniteKanHomotopyClasses
 import HigherToposTheory.Chapter5.SpacesCotensorPoints
 
@@ -13,18 +12,20 @@ import HigherToposTheory.Chapter5.SpacesCotensorPoints
 
 Let `S` be the space with three points `generic`, `left` and `right` and with the topology generated
 by the open subsets `{generic, left}` and `{generic, right}`, and let `X = S × S × ⋯` be a countable
-product of copies of `S`. The compact open subsets of `X` form a basis and are stable under finite
-intersections, so `X` is a coherent space. We show that the ∞-topos `Shv(X)` is not hypercomplete
-([HTT Counterexample 6.5.4.5](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=702)). So it does
-not have enough points, and Deligne's theorem on coherent topoi has no analogue for ∞-topoi
-([HTT Remark 6.5.4.7](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=703)).
+product of copies of `S`. This is the space of [HTT Counterexample
+6.5.4.5](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=702). The compact open subsets of `X`
+form a basis and are stable under finite intersections, so `X` is a coherent space. We show that the
+∞-topos `Shv(X)` is not hypercomplete and does not have enough points. This is stated in [HTT Remark
+6.5.4.7](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=703). In particular, Deligne's theorem
+that a coherent topos has enough points does not hold for ∞-topoi in the same form.
 
 * `hypercompletion_sheavesOfSpace_sequences_ne_top`: `Shv(X)` is not hypercomplete.
 * `not_hasEnoughPoints_sheavesOfSpace_sequences`: `Shv(X)` does not have enough points.
 
-The other statements of the counterexample, that the global sections functor of the hypercompletion
-of `Shv(X)` does not commute with filtered colimits and that the final object of the hypercompletion
-is not compact, are not treated here.
+HTT Counterexample 6.5.4.5 itself makes three assertions on the hypercompletion of `Shv(X)`: its
+global sections functor does not commute with filtered colimits, its final object is not compact,
+and it has no compact objects except for its initial object. The first two are proved in
+`Chapter7/HypercompleteGlobalSections.lean`. The third one is not treated.
 
 ## Proof
 
@@ -33,7 +34,8 @@ abelian group and let `E` be the simplicial set whose `n`-simplices are the sequ
 finite subsets of `ℕ`. The point `cell σ` of `X` has the `i`-th coordinate `left` if `i` belongs to
 no `σⱼ`, `right` if `i` belongs to all `σⱼ`, and `generic` otherwise. The simplices with points
 outside an open subset `U` form a simplicial subset, and `G(U)` is the quotient of the simplicial
-group `A[E]` by the chains on it. Thus `G(U)ₙ` has the simplices over `U` as a basis.
+group `A[E]` by the chains on it. Thus `G(U)ₙ` has the simplices over `U` as a basis. The general
+statements on such chains are in `Chapter1/SubquotientChains.lean`.
 
 * The sections over `U ∪ V` are the pairs of sections over `U` and `V` with the same restriction to
   `U ∩ V`, and all restriction maps are surjective, so they are Kan fibrations.
@@ -56,7 +58,7 @@ with values in `spaces.{u}`, as in the rest of the library.
 public section
 
 open CategoryTheory Limits MonoidalCategory CartesianMonoidalCategory Opposite SSet
-open TopologicalSpace HomotopicalAlgebra
+open TopologicalSpace HomotopicalAlgebra HigherToposTheory.SequenceChains
 open LeanFormalizations.Quasicategories (IsFinal)
 open scoped Simplicial SSet.modelCategoryQuillen
 
@@ -141,28 +143,21 @@ instance : QuasiSeparatedSpace Sequences.{u} :=
 
 /-! ### Cells -/
 
-/-- The simplices of the simplicial set with the vertices the finite subsets of `ℕ` and with
-exactly one simplex for each sequence of vertices. -/
-private abbrev Chain (n : SimplexCategoryᵒᵖ) : Type := Fin (n.unop.len + 1) → Finset ℕ
-
-private abbrev Chain.map {m n : SimplexCategoryᵒᵖ} (θ : m ⟶ n) (σ : Chain m) : Chain n :=
-  σ ∘ θ.unop.toOrderHom
-
 open Classical in
 /-- A chain `σ₀, …, σₙ` lies over the point whose `i`-th coordinate is `left` if `i` belongs to no
 `σⱼ`, is `right` if `i` belongs to every `σⱼ`, and is generic otherwise. -/
-private noncomputable def cell {n : SimplexCategoryᵒᵖ} (σ : Chain n) : Sequences.{u} := fun i ↦
+private noncomputable def cell {n : SimplexCategoryᵒᵖ} (σ : Chain (Finset ℕ) n) : Sequences.{u} := fun i ↦
   if ∀ j, i ∉ σ j then left else if ∀ j, i ∈ σ j then right else generic
 
-private theorem cell_of_forall_notMem {n : SimplexCategoryᵒᵖ} {σ : Chain n} {i : ℕ}
+private theorem cell_of_forall_notMem {n : SimplexCategoryᵒᵖ} {σ : Chain (Finset ℕ) n} {i : ℕ}
     (h : ∀ j, i ∉ σ j) : cell.{u} σ i = left := ite_eq_left h
 
-private theorem cell_of_forall_mem {n : SimplexCategoryᵒᵖ} {σ : Chain n} {i : ℕ}
+private theorem cell_of_forall_mem {n : SimplexCategoryᵒᵖ} {σ : Chain (Finset ℕ) n} {i : ℕ}
     (h : ∀ j, i ∈ σ j) : cell.{u} σ i = right :=
   (ite_eq_right fun h' ↦ h' 0 (h 0)).trans (ite_eq_left h)
 
 /-- The point of a chain specializes to the points of its faces. -/
-private theorem cell_mem_of_map {m n : SimplexCategoryᵒᵖ} (θ : m ⟶ n) (σ : Chain m)
+private theorem cell_mem_of_map {m n : SimplexCategoryᵒᵖ} (θ : m ⟶ n) (σ : Chain (Finset ℕ) m)
     {U : Set Sequences.{u}} (hU : IsOpen U) (h : cell (Chain.map θ σ) ∈ U) : cell σ ∈ U := by
   obtain ⟨I, w, hw, hI⟩ := isOpen_pi_iff.1 hU _ h
   refine hI fun i hi ↦ ?_
@@ -177,208 +172,45 @@ private theorem cell_mem_of_map {m n : SimplexCategoryᵒᵖ} (θ : m ⟶ n) (σ
 
 /-! ### Chains with coefficients -/
 
+/-- The simplices over the points of `U`. -/
+private def over (U : Set Sequences.{u}) (n : SimplexCategoryᵒᵖ) : Set (Chain (Finset ℕ) n) :=
+  {σ | cell σ ∈ U}
+
+private theorem isChainFamily_over :
+    IsChainFamily fun (U : (CompactOpen Sequences.{u})ᵒᵖ) n ↦ over U.unop.1 n where
+  face {_ V} f _ _ _ _ θ' _ _ h :=
+    have h' := cell_mem_of_map θ' _ V.unop.1.2 h
+    ⟨leOfHom f.unop h', h'⟩
+  trans _ g _ _ _ h := leOfHom g.unop h
+
 section Chains
 
 variable (A : Type u) [AddCommGroup A]
 
-/-- The finite linear combinations of the `n`-chains which lie over points of `U`. -/
-private def chains (U : Set Sequences.{u}) (n : SimplexCategoryᵒᵖ) :
-    AddSubgroup (Chain n →₀ A) where
-  carrier := {c | ∀ σ, cell σ ∉ U → c σ = 0}
-  zero_mem' _ _ := rfl
-  add_mem' ha hb σ hσ := by rw [Finsupp.add_apply, ha σ hσ, hb σ hσ, add_zero]
-  neg_mem' ha σ hσ := by rw [Finsupp.neg_apply, ha σ hσ, neg_zero]
-
-variable {A}
-
-private theorem chains_ext (U : Set Sequences.{u}) (n : SimplexCategoryᵒᵖ) {c d : chains A U n}
-    (h : c.1 = d.1) : c = d := Subtype.ext h
-
-/-- Apply `f` to the chains in a linear combination and omit those which do not lie over `V`. -/
-private noncomputable def push {m n : SimplexCategoryᵒᵖ} (V : Set Sequences.{u})
-    (f : Chain m → Chain n) (c : Chain m →₀ A) : Chain n →₀ A :=
-  @Finsupp.filter _ _ _ (fun σ ↦ cell.{u} σ ∈ V) (fun _ ↦ Classical.propDecidable _) (c.mapDomain f)
-
-variable {k m n : SimplexCategoryᵒᵖ} {U V W : Set Sequences.{u}}
-
-private theorem push_add (f : Chain m → Chain n) (c d : Chain m →₀ A) :
-    push V f (c + d) = push V f c + push V f d := by
-  rw [push, push, push, Finsupp.mapDomain_add]
-  exact @Finsupp.filter_add _ _ _ _ (_) _ _
-
-private theorem push_zero (f : Chain m → Chain n) : push V f (0 : Chain m →₀ A) = 0 := by
-  rw [push, Finsupp.mapDomain_zero, Finsupp.filter_zero]
-
-private theorem push_single (f : Chain m → Chain n) (σ : Chain m) (a : A) (h : cell (f σ) ∈ V) :
-    push V f (.single σ a) = .single (f σ) a := by
-  classical
-  rw [push, Finsupp.mapDomain_single, Finsupp.filter_single_of_pos (cell · ∈ V) h]
-
-private theorem push_single_of_notMem (f : Chain m → Chain n) (σ : Chain m) (a : A)
-    (h : cell (f σ) ∉ V) : push V f (.single σ a) = 0 := by
-  classical
-  rw [push, Finsupp.mapDomain_single, Finsupp.filter_single_of_neg (cell · ∈ V) h]
-
-private theorem push_mem (f : Chain m → Chain n) (c : Chain m →₀ A) :
-    push V f c ∈ chains A V n := fun _ h ↦ by
-  classical
-  exact Finsupp.filter_apply_neg (cell · ∈ V) _ h
-
-/-- Two consecutive pushes may be combined if the chains omitted after the first do not contribute
-to the second. The condition is only needed for the chains which occur. -/
-private theorem push_push (f : Chain k → Chain m) (g : Chain m → Chain n) (c : Chain k →₀ A)
-    (h : ∀ σ ∈ c.support, cell (g (f σ)) ∈ W → cell (f σ) ∈ V) :
-    push W g (push V f c) = push W (g ∘ f) c := by
-  classical
-  induction c using Finsupp.induction with
-  | zero => simp only [push_zero]
-  | single_add σ a c hσ ha ih =>
-    have hs : ∀ τ, τ = σ ∨ τ ∈ c.support → τ ∈ (Finsupp.single σ a + c).support := by
-      rintro τ hτ
-      rw [Finsupp.support_single_add hσ ha, Finset.mem_cons]
-      exact hτ
-    rw [push_add, push_add, push_add, ih fun τ hτ ↦ h τ (hs τ (.inr hτ))]
-    congr 1
-    by_cases hW : cell (g (f σ)) ∈ W
-    · rw [push_single _ _ _ (h σ (hs σ (.inl rfl)) hW), push_single _ _ _ hW,
-        push_single (g ∘ f) _ _ hW]
-      rfl
-    · rw [push_single_of_notMem (g ∘ f) _ _ hW]
-      by_cases hV : cell (f σ) ∈ V
-      · rw [push_single _ _ _ hV, push_single_of_notMem _ _ _ hW]
-      · rw [push_single_of_notMem _ _ _ hV, push_zero]
-
-private theorem push_congr (f g : Chain m → Chain n) (c : Chain m →₀ A)
-    (h : ∀ σ ∈ c.support, f σ = g σ) : push V f c = push V g c := by
-  rw [push, push, Finsupp.mapDomain_congr h]
-
-private theorem exists_of_mem_support_push (f : Chain m → Chain n) (c : Chain m →₀ A) {τ : Chain n}
-    (hτ : τ ∈ (push V f c).support) : ∃ σ ∈ c.support, f σ = τ ∧ cell τ ∈ V := by
-  classical
-  have h : cell τ ∈ V := by
-    by_contra h
-    exact Finsupp.mem_support_iff.1 hτ (push_mem f c τ h)
-  rw [Finsupp.mem_support_iff, push, Finsupp.filter_apply_pos (cell · ∈ V) _ h,
-    ← Finsupp.mem_support_iff] at hτ
-  obtain ⟨σ, hσ, hτ⟩ := Finset.mem_image.1 (Finsupp.mapDomain_support hτ)
-  exact ⟨σ, hσ, hτ, h⟩
-
-private theorem push_eq_zero (f : Chain m → Chain n) (c : Chain m →₀ A)
-    (h : ∀ σ ∈ c.support, cell (f σ) ∉ V) : push V f c = 0 := by
-  refine Finsupp.support_eq_empty.1 (Finset.eq_empty_of_forall_notMem fun τ hτ ↦ ?_)
-  obtain ⟨σ, hσ, rfl, hV⟩ := exists_of_mem_support_push f c hτ
-  exact h σ hσ hV
-
-private theorem push_id_apply (c : Chain m →₀ A) (σ : Chain m) (h : cell σ ∈ V) :
-    push V id c σ = c σ := by
-  classical
-  rw [push, Finsupp.filter_apply_pos (cell · ∈ V) _ h, Finsupp.mapDomain_id]
-
-private theorem push_id {c : Chain m →₀ A} (hc : c ∈ chains A V m) : push V id c = c := by
-  ext σ
-  by_cases h : cell σ ∈ V
-  · exact push_id_apply c σ h
-  · rw [push_mem _ _ σ h, hc σ h]
-
-variable (A)
-
-/-- The simplicial abelian group of the chains over an open subset `U`. A face of a chain over a
-point of `U` is omitted if it does not lie over a point of `U`. -/
-private noncomputable def chainComplex (U : Opens Sequences.{u}) : SSet.{u} where
-  obj n := chains A U n
-  map θ := TypeCat.ofHom fun c ↦ ⟨push U (Chain.map θ) c.1, push_mem _ _⟩
-  map_id n := by
-    refine ConcreteCategory.hom_ext _ _ fun c ↦ chains_ext (A := A) U n ?_
-    exact push_id c.2
-  map_comp {k m n} θ θ' := by
-    refine ConcreteCategory.hom_ext _ _ fun c ↦ chains_ext (A := A) U n ?_
-    exact (push_push (Chain.map θ) (Chain.map θ') c.1 fun σ _ ↦ cell_mem_of_map θ' _ U.2).symm
-
-/-- The chains over varying open subsets. The restriction to a smaller open subset omits the chains
+/-- The chains over varying open subsets. A face of a simplex over a point of `U` is omitted if it
+does not lie over a point of `U`, and the restriction to a smaller open subset omits the simplices
 which do not lie over it. -/
-private noncomputable def chainPresheaf :
-    (CompactOpen Sequences.{u})ᵒᵖ ⥤ SSet.{u} where
-  obj U := chainComplex A U.unop.1
-  map {U V} i :=
-    { app := fun n ↦ TypeCat.ofHom fun c ↦
-        (⟨push V.unop.1 id c.1, push_mem _ _⟩ : chains A V.unop.1 n)
-      naturality := fun m n θ ↦ by
-        ext c
-        refine chains_ext V.unop.1 n ?_
-        exact (push_push (Chain.map θ) id c.1 fun σ _ h ↦ leOfHom i.unop h).trans
-          (push_push id (Chain.map θ) c.1 fun σ _ ↦ cell_mem_of_map θ σ V.unop.1.2).symm }
-  map_id U := by
-    ext n c
-    refine chains_ext U.unop.1 _ ?_
-    exact push_id c.2
-  map_comp {U V W} i j := by
-    ext n c
-    refine chains_ext W.unop.1 _ ?_
-    exact (push_push id id c.1 fun σ _ h ↦ leOfHom j.unop h).symm
+private noncomputable def chainPresheaf : (CompactOpen Sequences.{u})ᵒᵖ ⥤ SSet.{u} :=
+  chainDiagram A (fun U n ↦ over U.unop.1 n) isChainFamily_over
 
 private noncomputable instance (U : (CompactOpen Sequences.{u})ᵒᵖ) (n : SimplexCategoryᵒᵖ) :
     AddCommGroup (((chainPresheaf A).obj U).obj n) :=
-  inferInstanceAs (AddCommGroup (chains A U.unop.1 n))
-
-private theorem chainPresheaf_map_add (U : (CompactOpen Sequences.{u})ᵒᵖ) {m n} (θ : m ⟶ n)
-    (c d : ((chainPresheaf A).obj U).obj m) :
-    ((chainPresheaf A).obj U).map θ (c + d) =
-      ((chainPresheaf A).obj U).map θ c + ((chainPresheaf A).obj U).map θ d :=
-  Subtype.ext (push_add _ _ _)
+  inferInstanceAs (AddCommGroup (((chainDiagram A _ isChainFamily_over).obj U).obj n))
 
 private theorem kanComplex_chainPresheaf (U : (CompactOpen Sequences.{u})ᵒᵖ) :
     ((chainPresheaf A).obj U).KanComplex :=
-  kanComplex_of_map_add (chainPresheaf_map_add A U)
+  kanComplex_chainDiagram U
 
 private theorem fibration_chainPresheaf_map {U V : (CompactOpen Sequences.{u})ᵒᵖ} (i : U ⟶ V) :
-    Fibration ((chainPresheaf A).map i) := by
-  refine fibration_of_surjective_of_map_add (chainPresheaf_map_add A U)
-    (chainPresheaf_map_add A V) _ (fun n c d ↦ Subtype.ext (push_add _ _ _)) fun n c ↦ ?_
-  exact ⟨⟨c.1, fun σ h ↦ c.2 σ fun h' ↦ h (leOfHom i.unop h')⟩, Subtype.ext (push_id c.2)⟩
+    Fibration ((chainPresheaf A).map i) :=
+  fibration_chainDiagram_map i fun _ _ h ↦ leOfHom i.unop h
 
 private theorem isPullback_chainPresheaf (U V : CompactOpen Sequences.{u}) :
     IsPullback ((chainPresheaf A).map (homOfLE (le_sup_left : U ≤ U ⊔ V)).op)
       ((chainPresheaf A).map (homOfLE (le_sup_right : V ≤ U ⊔ V)).op)
       ((chainPresheaf A).map (homOfLE (inf_le_left : U ⊓ V ≤ U)).op)
-      ((chainPresheaf A).map (homOfLE (inf_le_right : U ⊓ V ≤ V)).op) := by
-  classical
-  refine .of_forall_isPullback_app fun n ↦ (Types.isPullback_iff _ _ _ _).2 ⟨?_, ?_, ?_⟩
-  · rw [← NatTrans.comp_app, ← NatTrans.comp_app, ← Functor.map_comp, ← Functor.map_comp]
-    rfl
-  · rintro c d ⟨h₁, h₂⟩
-    refine Subtype.ext (Finsupp.ext fun σ ↦ ?_)
-    by_cases hU : cell σ ∈ U.1
-    · have h := DFunLike.congr_fun (congrArg Subtype.val h₁) σ
-      exact (push_id_apply c.1 σ hU).symm.trans (h.trans (push_id_apply d.1 σ hU))
-    by_cases hV : cell σ ∈ V.1
-    · have h := DFunLike.congr_fun (congrArg Subtype.val h₂) σ
-      exact (push_id_apply c.1 σ hV).symm.trans (h.trans (push_id_apply d.1 σ hV))
-    have h : cell σ ∉ (U ⊔ V).1 := fun h ↦ h.elim hU hV
-    rw [c.2 σ h, d.2 σ h]
-  · intro a b h
-    have h' (σ) (hU : cell σ ∈ U.1) (hV : cell σ ∈ V.1) : a.1 σ = b.1 σ :=
-      (push_id_apply (V := (U ⊓ V).1) a.1 σ ⟨hU, hV⟩).symm.trans
-        ((DFunLike.congr_fun (congrArg Subtype.val h) σ).trans
-          (push_id_apply (V := (U ⊓ V).1) b.1 σ ⟨hU, hV⟩))
-    let c : Chain n →₀ A := a.1 + b.1.filter (cell · ∉ U.1)
-    have hcU (σ) (hU : cell σ ∈ U.1) : c σ = a.1 σ := by
-      rw [Finsupp.add_apply, Finsupp.filter_apply_neg (cell · ∉ U.1) _ (not_not.2 hU), add_zero]
-    have hcV (σ) (hV : cell σ ∈ V.1) : c σ = b.1 σ := by
-      by_cases hU : cell σ ∈ U.1
-      · rw [hcU σ hU, h' σ hU hV]
-      · rw [Finsupp.add_apply, Finsupp.filter_apply_pos (cell · ∉ U.1) _ hU, a.2 σ hU, zero_add]
-    have hc : c ∈ chains A (U ⊔ V).1 n := fun σ hσ ↦ by
-      have hU : cell σ ∉ U.1 := fun h ↦ hσ (.inl h)
-      have hV : cell σ ∉ V.1 := fun h ↦ hσ (.inr h)
-      rw [Finsupp.add_apply, Finsupp.filter_apply_pos (cell · ∉ U.1) _ hU, a.2 σ hU, b.2 σ hV,
-        zero_add]
-    refine ⟨⟨c, hc⟩, Subtype.ext (Finsupp.ext fun σ ↦ ?_), Subtype.ext (Finsupp.ext fun σ ↦ ?_)⟩
-    · by_cases hU : cell σ ∈ U.1
-      · exact (push_id_apply c σ hU).trans (hcU σ hU)
-      · exact (push_mem _ _ σ hU).trans (a.2 σ hU).symm
-    · by_cases hV : cell σ ∈ V.1
-      · exact (push_id_apply c σ hV).trans (hcV σ hV)
-      · exact (push_mem _ _ σ hV).trans (b.2 σ hV).symm
+      ((chainPresheaf A).map (homOfLE (inf_le_right : U ⊓ V ≤ V)).op) :=
+  isPullback_chainDiagram _ _ _ _ rfl (fun _ ↦ rfl) fun _ ↦ rfl
 
 /-! ### Local fillers -/
 
@@ -388,11 +220,11 @@ private def vertices {n : SimplexCategoryᵒᵖ} (b : (Δ[1] : SSet.{u}).obj n) 
 
 /-- Apply `e` to those vertices `σⱼ` of a chain for which `b j = 1`. -/
 private def modify (e : Finset ℕ → Finset ℕ) {n : SimplexCategoryᵒᵖ}
-    (b : Fin (n.unop.len + 1) → Fin 2) (σ : Chain n) : Chain n :=
+    (b : Fin (n.unop.len + 1) → Fin 2) (σ : Chain (Finset ℕ) n) : Chain (Finset ℕ) n :=
   fun j ↦ if b j = 1 then e (σ j) else σ j
 
 private theorem cell_modify {e : Finset ℕ → Finset ℕ} {i : ℕ} (he : ∀ T, i ∈ e T ↔ i ∈ T)
-    {n : SimplexCategoryᵒᵖ} (b : Fin (n.unop.len + 1) → Fin 2) (σ : Chain n) :
+    {n : SimplexCategoryᵒᵖ} (b : Fin (n.unop.len + 1) → Fin 2) (σ : Chain (Finset ℕ) n) :
     cell.{u} (modify e b σ) i = cell σ i := by
   have h (j) : i ∈ modify e b σ j ↔ i ∈ σ j := by
     unfold modify
@@ -409,21 +241,21 @@ the vertices is a homotopy from the restriction map from `U` to `V` to zero. -/
 private noncomputable def modifyHomotopy {K : SSet.{u}} {U V : (CompactOpen Sequences.{u})ᵒᵖ}
     (r : U ⟶ V) (g : K ⟶ (chainPresheaf A).obj U) (i : ℕ) (e : Finset ℕ → Finset ℕ)
     (he : ∀ i' ≠ i, ∀ T, i' ∈ e T ↔ i' ∈ T)
-    (hV : ∀ (n : SimplexCategoryᵒᵖ) (σ : Chain n), cell (fun j ↦ e (σ j)) ∉ V.unop.1)
+    (hV : ∀ (n : SimplexCategoryᵒᵖ) (σ : Chain (Finset ℕ) n), cell (fun j ↦ e (σ j)) ∉ V.unop.1)
     (hVU : ∀ s ∈ V.unop.1, ∀ s' : Sequences.{u}, (∀ i' ≠ i, s' i' = s i') → s' ∈ U.unop.1) :
     SSet.Homotopy (g ≫ (chainPresheaf A).map r)
       (SSet.const (0 : ((chainPresheaf A).obj V).obj (op ⦋0⦌))) where
   h :=
     { app n := TypeCat.ofHom fun p ↦
-        (⟨push V.unop.1 (modify e (vertices p.2)) (g.app n p.1).1, push_mem _ _⟩ :
-          chains A V.unop.1 n)
+        (⟨push (over V.unop.1 _) (modify e (vertices p.2)) (g.app n p.1).1, push_mem _ _⟩ :
+          chains A (over V.unop.1 n))
       naturality m n θ := by
         ext ⟨t, b⟩
         refine Subtype.ext ?_
-        have h : (g.app n (K.map θ t)).1 = push U.unop.1 (Chain.map θ) (g.app m t).1 :=
+        have h : (g.app n (K.map θ t)).1 = push (over U.unop.1 _) (Chain.map θ) (g.app m t).1 :=
           congrArg Subtype.val (ConcreteCategory.congr_hom (g.naturality θ) t)
-        change push V.unop.1 (modify e (vertices b ∘ θ.unop.toOrderHom)) (g.app n (K.map θ t)).1 =
-          push V.unop.1 (Chain.map θ) (push V.unop.1 (modify e (vertices b)) (g.app m t).1)
+        change push (over V.unop.1 _) (modify e (vertices b ∘ θ.unop.toOrderHom)) (g.app n (K.map θ t)).1 =
+          push (over V.unop.1 _) (Chain.map θ) (push (over V.unop.1 _) (modify e (vertices b)) (g.app m t).1)
         rw [h]
         exact (push_push (Chain.map θ) (modify e (vertices b ∘ θ.unop.toOrderHom)) _ fun σ _ h ↦
           hVU _ h _ fun i' hi ↦ (cell_modify (he i' hi) _ _).symm).trans
@@ -478,7 +310,7 @@ private theorem exists_local_filler (U : CompactOpen Sequences.{u}) (k : ℕ)
   have := kanComplex_chainPresheaf A
   have fill (V : CompactOpen Sequences.{u}) (hVU : V ≤ U) (e : Finset ℕ → Finset ℕ)
       (he : ∀ i' ≠ i, ∀ T, i' ∈ e T ↔ i' ∈ T)
-      (hV : ∀ (n : SimplexCategoryᵒᵖ) (σ : Chain n), cell (fun j ↦ e (σ j)) ∉ V.1)
+      (hV : ∀ (n : SimplexCategoryᵒᵖ) (σ : Chain (Finset ℕ) n), cell (fun j ↦ e (σ j)) ∉ V.1)
       (hV' : ∀ t ∈ V.1, ∀ t' : Sequences.{u}, (∀ i' ≠ i, t' i' = t i') → t' ∈ U.1) :
       ∃ l : (Δ[k] : SSet.{u}) ⟶ (chainPresheaf A).obj (op V),
         (SSet.boundary k).ι ≫ l = g ≫ (chainPresheaf A).map (homOfLE hVU).op :=
@@ -502,17 +334,6 @@ private theorem exists_local_filler (U : CompactOpen Sequences.{u}) (k : ℕ)
 
 /-! ### Global sections -/
 
-/-- The sum of the coefficients. -/
-private noncomputable def coefficientSum (c : Chain m →₀ A) : A := c.sum fun _ a ↦ a
-
-private theorem coefficientSum_push_univ (f : Chain m → Chain n) (c : Chain m →₀ A) :
-    coefficientSum (push Set.univ f c) = coefficientSum c := by
-  have h : push Set.univ f c = c.mapDomain f := by
-    ext σ
-    exact @Finsupp.filter_apply_pos _ _ _ (fun σ ↦ cell.{u} σ ∈ Set.univ) (_) _ _ trivial
-  rw [h, coefficientSum, Finsupp.sum_mapDomain_index (fun _ ↦ rfl) fun _ _ _ ↦ rfl]
-  rfl
-
 private theorem boundary_one_eq {n : SimplexCategoryᵒᵖ} (s : (∂Δ[1] : SSet.{u}).obj n)
     (i : Fin (n.unop.len + 1)) : vertices s.val i = vertices s.val 0 := by
   obtain ⟨⟨n⟩⟩ := n
@@ -527,16 +348,16 @@ private noncomputable def zeroSingle (a : A) :
     (∂Δ[1] : SSet.{u}) ⟶ (chainPresheaf A).obj (op ⟨⊤, isCompact_univ⟩) where
   app n := TypeCat.ofHom fun s ↦
     (⟨if vertices s.val 0 = 1 then .single (fun _ ↦ ∅) a else 0, fun _ h ↦ (h trivial).elim⟩ :
-      chains A Set.univ n)
+      chains A (over.{u} Set.univ n))
   naturality m n θ := by
     ext s
     refine Subtype.ext ?_
     have h : vertices ((∂Δ[1] : SSet.{u}).map θ s).val 0 = vertices s.val 0 := boundary_one_eq s _
     change (if vertices ((∂Δ[1] : SSet.{u}).map θ s).val 0 = 1 then _ else _) =
-      push Set.univ (Chain.map θ) (if vertices s.val 0 = 1 then _ else _)
+      push (over.{u} Set.univ _) (Chain.map θ) (if vertices s.val 0 = 1 then _ else _)
     rw [h]
     split_ifs
-    · exact (push_single (V := Set.univ) (Chain.map θ) (fun _ ↦ ∅) a trivial).symm
+    · exact (push_single (p := over Set.univ _) (Chain.map θ) (fun _ ↦ ∅) a trivial).symm
     · exact (push_zero _).symm
 
 private theorem not_isFinal_chainPresheaf_top [Nontrivial A] :
@@ -553,7 +374,7 @@ private theorem not_isFinal_chainPresheaf_top [Nontrivial A] :
     have h' := congrArg Subtype.val (ConcreteCategory.congr_hom
       (l.naturality (stdSimplex.objEquiv s).op) e)
     rw [h]
-    exact (congrArg coefficientSum h').trans (coefficientSum_push_univ _ _)
+    exact (congrArg coefficientSum h').trans (coefficientSum_push _ _ fun _ _ ↦ trivial)
   have hb (i : Fin 2) : ∃ t : (∂Δ[1] : SSet.{u}) _⦋0⦌, vertices t.val 0 = i :=
     ⟨⟨stdSimplex.obj₀Equiv.symm i, (SSet.mem_boundary_iff_notMem_range _).2 ⟨1 - i, by
       rintro ⟨j, hj⟩
@@ -580,9 +401,10 @@ end ThreePointSpace
 
 open ThreePointSpace
 
-/-- **HTT Counterexample 6.5.4.5.** Let `X` be the product of countably many copies of the space
-with the points `generic`, `left`, `right` and the topology generated by `{generic, left}` and
-`{generic, right}`. The space `X` is coherent, but the `∞`-topos `Shv(X)` is not hypercomplete. -/
+/-- **HTT Remark 6.5.4.7, for the space of HTT Counterexample 6.5.4.5.** Let `X` be the product of
+countably many copies of the space with the points `generic`, `left`, `right` and the topology
+generated by `{generic, left}` and `{generic, right}`. The space `X` is coherent, but the `∞`-topos
+`Shv(X)` is not hypercomplete. -/
 theorem hypercompletion_sheavesOfSpace_sequences_ne_top :
     hypercompletion (sheavesOfSpace (ULift.{u + 1} ThreePointSpace.Sequences.{u}) spaces.{u} :
       SSet.{u + 1}) ≠ ⊤ :=
