@@ -607,4 +607,3 @@ end FilteredColimitMappingSpaces
 end
 
 end HigherToposTheory
-

@@ -1576,7 +1576,6 @@ public import HigherToposTheory.Chapter7.SkeletonConnectivity
 public import HigherToposTheory.Chapter7.SliceHomotopyDimensionCW
 public import HigherToposTheory.Chapter5.IndYonedaColimits
 public import HigherToposTheory.Chapter5.IndNCategories
-public import HigherToposTheory.Chapter5.IndObjects
 public import HigherToposTheory.Chapter5.IndOrdinaryCategories
 public import HigherToposTheory.Chapter4.RightAnodynePushoutGluing
 public import HigherToposTheory.Chapter3.MarkedRelativeNerveUnstraightening

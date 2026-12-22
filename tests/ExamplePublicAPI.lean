@@ -1224,7 +1224,7 @@ example : List Lean.Name :=
   [``HigherToposTheory.IsToposFibration,
     ``HigherToposTheory.IsInfinityTopos.quasicategory,
     ``HigherToposTheory.IsInfinityTopos.admitsFiniteColimits_op,
-    ``HigherToposTheory.IsInfinityTopos.of_categoricalEquivalences,
+    ``HigherToposTheory.IsInfinityTopos.of_categoricalEquivalences_target,
     ``HigherToposTheory.IsInfinityTopos.of_trivialKanFibrations,
     ``HigherToposTheory.IsInfinityTopos.of_iso,
     ``HigherToposTheory.GeometricMorphism.ofCategoricalEquivalences,
@@ -1326,7 +1326,7 @@ example : List Lean.Name :=
     ``HigherToposTheory.exists_quillenEquivalence_markedSimplexStraightening]
 -- CompactSubobjectStability (HTT Lemma 6.4.3.5)
 example : List Lean.Name :=
-  [``HigherToposTheory.IsPresentableQuasicategory,
+  [``HigherToposTheory.IsPresentableQuasicategoryAtSuccessor,
     ``HigherToposTheory.IsKappaCompactObject.of_isColimitDiagram,
     ``HigherToposTheory.IsKappaCompactObject.of_isColimitDiagram_smallCardinal,
     ``HigherToposTheory.small_subobjectIsoClasses,

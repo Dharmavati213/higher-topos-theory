@@ -366,7 +366,7 @@ private theorem adjunctSquaresPreservePullbacks_iff [C.Quasicategory] [D.Quasica
       ((isPullbackSquare_uncurry_iff σ).2 ?_))
     exact hσ.symm ▸ hτ
   · intro h w d σ τ hστ hσ
-    refine (isPullbackSquare_uncurry_iff τ).2 
+    refine (isPullbackSquare_uncurry_iff τ).2
       (h (HomotopyCategory.mk w) (HomotopyCategory.mk d) _ ?_)
     exact ((isAdjunctSquare_iff η hadj σ τ).1 hστ).symm ▸ (isPullbackSquare_uncurry_iff σ).1 hσ
 
