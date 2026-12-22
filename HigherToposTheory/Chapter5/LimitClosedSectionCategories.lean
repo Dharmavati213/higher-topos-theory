@@ -51,10 +51,21 @@ morphisms are predicates `Obj` and `Mor`, closed under identities and compositio
   an object of `C` into the limit is a morphism of `C` if and only if its composites with the
   projections are. This is what (a) says about them, so the fields follow from (a).
 * `C` is replete. Its objects are closed under categorical equivalence, and categorical
-  equivalences between objects of `C` are morphisms of `C`. The printed statement needs this.
-  Without it, `C` may contain a limit of the diagram of the proof without containing the
-  particular quasicategory `Y`, so that `Y ∉ C`. This is the same correction as the repleteness
-  hypothesis of HTT Proposition 5.4.7.10.
+  equivalences between objects of `C` are morphisms of `C`. This is a correction of the
+  printed statement, not a convention of HTT: HTT defines subcategories through subcategories
+  of the homotopy category (§1.2.11), which need not be closed under equivalence, and it says
+  "stable under equivalence" explicitly where it needs this (for example in the definition of
+  strongly reflective subcategories, printed p. 483). It is the same correction as the
+  repleteness hypothesis of HTT Proposition 5.4.7.10.
+  - Objects: without it, `C` may contain a limit of the diagram of the proof without
+    containing the particular quasicategory `Y`, so that `Y ∉ C`.
+  - Morphisms: the printed proof identifies `Y` with a limit `L` in `C` through a categorical
+    equivalence `Y ≃ L`, and it transports the morphism clause of (a) (the evaluations of `Y`
+    lie in `C`, and a functor into `Y` lies in `C` when its evaluations do) along that
+    equivalence. This needs the equivalence and its homotopy inverse to be morphisms of `C`.
+    A subcategory of the homotopy category containing two equivalent objects need not contain
+    an equivalence between them, so this is a separate hypothesis. It is mild: every example
+    of Remark 5.4.7.13 satisfies it, since equivalences preserve all (co)limits.
 * Conditions (b) and (c) are stated for the internal hom `(ihom Δ[1]).obj X` and the
   evaluations `arrowEvaluation v` at the two vertices `v : Δ[0] ⟶ Δ[1]`.
 
@@ -585,7 +596,7 @@ end Statement
 /-! ### Sections over an edge -/
 
 /-- A vertex of `Δ¹` is one of its two cofaces. -/
-theorem stdSimplex_one_vertex_cases (x : (Δ[0] : SSet.{v}) ⟶ Δ[1]) :
+private theorem stdSimplex_zero_hom_one_cases (x : (Δ[0] : SSet.{v}) ⟶ Δ[1]) :
     x = stdSimplex.δ 0 ∨ x = stdSimplex.δ 1 := by
   rcases (by decide : ∀ i : Fin 2, i = 0 ∨ i = 1) (stdSimplex.obj₀Equiv (yonedaEquiv x)) with h | h
   · right
@@ -809,7 +820,7 @@ theorem correspondenceSections_mem (C : LimitClosedCatSubcategory.{u, v}) {M : S
     exact C.mor_comp h (hF F hFa)
   rw [← k₀, ← k₁]
   refine ⟨fun ⟨h, hv⟩ ↦ ⟨h, hv _⟩, fun ⟨h, hv⟩ ↦ ⟨h, fun w ↦ ?_⟩⟩
-  rcases stdSimplex_one_vertex_cases w with rfl | rfl
+  rcases stdSimplex_zero_hom_one_cases w with rfl | rfl
   exacts [hv, k₂ h]
 
 /-- **The edge case (HTT Proposition 5.4.7.11, step for `Δ¹`).** Sections of `p` over an edge
@@ -844,7 +855,7 @@ theorem sectionsIn_edge {X S : SSet.{v}} {p : X ⟶ S} (hp : IsLocallyCocartesia
   simp only [Category.assoc, hev]
   refine ⟨fun h t ↦ ?_, fun h i ↦ ?_⟩
   · rw [sectionVertexEvaluation, C.mor_comp_sectionSpaceRestrictTo_iff hfib]
-    rcases stdSimplex_one_vertex_cases (yonedaEquiv.symm t) with ht | ht
+    rcases stdSimplex_zero_hom_one_cases (yonedaEquiv.symm t) with ht | ht
     · rw [ht]
       exact h 1
     · rw [ht]

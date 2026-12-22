@@ -33,8 +33,12 @@ second one records the target correction of source erratum Hub #3053.
 The square is a strict pullback, and it is Joyal homotopy Cartesian when every
 `Dα` is closed under equivalence in `C`: the inclusion of such a full
 subcategory is then a categorical fibration, and so is the product of these
-inclusions. That repleteness is an explicit hypothesis of the main theorem.
-Without it the printed statement fails. Take `C` the ∞-category of sets, and let
+inclusions. That repleteness is an explicit hypothesis of the main theorem, and it is a
+correction of the printed statement, not a convention of HTT. HTT defines subcategories
+through subcategories of the homotopy category (§1.2.11), which need not be closed under
+equivalence, and it says "stable under equivalence" explicitly where it needs this (for
+example in the definition of strongly reflective subcategories, printed p. 483).
+Without repleteness the printed statement fails. Take `C` the ∞-category of sets, and let
 `D₁` and `D₂` omit two complementary nonempty classes of sets of cardinality
 `ℵ₁`. Each of them meets every isomorphism class, so its inclusion is an
 equivalence. Their intersection consists of the sets whose cardinality is not
