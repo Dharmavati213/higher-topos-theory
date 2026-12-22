@@ -1,6 +1,7 @@
 module
 
 import HigherToposTheory.Chapter7.CechNerveEilenbergMacLane
+import HigherToposTheory.Chapter7.EilenbergMacLaneGroupObjects
 import all Examples.ConnectiveMorphisms
 import all Examples.EilenbergMacLaneObjects
 import all Examples.SpacesEffectiveEpimorphisms
@@ -18,6 +19,9 @@ In the `∞`-topos of spaces:
    (HTT Lemma 7.2.2.11(2), observation (b)).
 4. The two-point discrete space with any base point is not in `X₀`, and that base point is not an
    effective epimorphism.
+5. Every term of the Čech group object `p(B(ℤ/2))` is `0`-truncated and `0`-connective, and
+   `p(B(ℤ/2))` is equivalent to the image of a group object of `EM_0(S)` under
+   `Grp(EM_0(S)) ⊆ Grp(S_*) ⟶ Grp(S)` (HTT Lemma 7.2.2.11(2), first inclusion).
 -/
 
 open CategoryTheory HigherToposTheory MonoidalCategory Opposite SSet
@@ -85,6 +89,31 @@ example {t : spaces.{0} _⦋0⦌} (ht : IsFinal spaces.{0} t) (p : Edge t xBool)
       ((arrowVertexOfEdge_mem_connectedPointedObjects_iff p).1 h).2,
     fun h ↦ not_isConnectedObject_xBool
       ((spacesAmbient.isEffectiveEpimorphism_pointed_iff_isConnectedObject ht p).1 h)⟩
+
+/-- Every term of the Čech group object of `B(ℤ/2)` is `0`-truncated and `0`-connective. -/
+theorem terms_cechUnderlyingGroupoid_pointedB2 (k : ℕ) :
+    letI := spacesAmbient.quasicategory
+    IsTruncatedObject ((0 : ℕ) : ℤ) (SSet.yonedaEquiv ((simplicialObjectVertexEquiv spaces.{0}
+        ((cechUnderlyingGroupoid spaces.{0} spacesAmbient.hasZeroTruncationLimits).app (op ⦋0⦌)
+          pointedB2)).degree k)) ∧
+      IsNConnectiveObject (((0 : ℕ) : WithTop ℕ) : WithBot (WithTop ℕ))
+        (SSet.yonedaEquiv ((simplicialObjectVertexEquiv spaces.{0}
+          ((cechUnderlyingGroupoid spaces.{0} spacesAmbient.hasZeroTruncationLimits).app (op ⦋0⦌)
+            pointedB2)).degree k)) :=
+  (spacesAmbient.isEilenbergMacLaneObject_succ_iff_cechUnderlyingGroupoid pointedB2
+    isEilenbergMacLaneObject_pointedB2.connectedPointedObjectProperty 0).1
+    isEilenbergMacLaneObject_pointedB2 k
+
+-- HTT Lemma 7.2.2.11(2), first inclusion: `p(B(ℤ/2))` is equivalent to the image of a group
+-- object of `EM_0(S)` under `Grp(EM_0(S)) ⊆ Grp(S_*) ⟶ Grp(S)`.
+example : letI := spacesAmbient.quasicategory
+    ∃ H : (eilenbergMacLaneGroupObjects spaces.{0} 0 : SSet.{1}) _⦋0⦌,
+      Nonempty (HomotopyCategory.mk
+          ((eilenbergMacLaneGroupObjectsForget spacesAmbient 0).app (op ⦋0⦌) H) ≅
+        HomotopyCategory.mk ((cechUnderlyingGroupoid spaces.{0}
+          spacesAmbient.hasZeroTruncationLimits).app (op ⦋0⦌) pointedB2)) :=
+  spacesAmbient.exists_eilenbergMacLaneGroupObject_of_isEilenbergMacLaneObject 0 pointedB2
+    isEilenbergMacLaneObject_pointedB2
 
 end
 

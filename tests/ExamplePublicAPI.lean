@@ -1099,4 +1099,12 @@ example : List Lean.Name :=
     ``IsCechNerveOf.exists_isSquareWithSides_cechSquare,
     ``IsCechNerveOf.exists_isSquareWithSides_cechSquare_zero,
     ``ConnectivityAmbient.isEilenbergMacLaneObject_succ_iff_of_isCechNerveOf,
-    ``IsInfinityTopos.isEilenbergMacLaneObject_succ_iff_of_isCechNerveOf]
+    ``IsInfinityTopos.isEilenbergMacLaneObject_succ_iff_of_isCechNerveOf,
+    ``eilenbergMacLaneGroupObjects, ``mem_eilenbergMacLaneGroupObjects_iff,
+    ``eilenbergMacLaneGroupObjects_le_groupObjects, ``eilenbergMacLaneGroupObjectsForget,
+    ``ConnectivityAmbient.isEilenbergMacLaneObject_succ_iff_cechUnderlyingGroupoid,
+    ``ConnectivityAmbient.exists_eilenbergMacLaneGroupObject_of_isEilenbergMacLaneObject,
+    ``ConnectivityAmbient.exists_isEilenbergMacLaneObject_of_isEffectiveGroupoid,
+    ``ConnectivityAmbient.essImage_cechUnderlyingGroupoid_eilenbergMacLaneObjects,
+    ``IsInfinityTopos.exists_eilenbergMacLaneGroupObject_of_isEilenbergMacLaneObject,
+    ``IsInfinityTopos.essImage_cechUnderlyingGroupoid_eilenbergMacLaneObjects]

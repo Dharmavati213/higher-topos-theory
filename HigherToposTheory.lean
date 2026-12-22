@@ -1475,3 +1475,4 @@ public import HigherToposTheory.Chapter6.CechNerveFunctor
 public import HigherToposTheory.Chapter6.TruncationConnectivityDescent
 public import HigherToposTheory.Chapter7.ConnectedPointedObjects
 public import HigherToposTheory.Chapter7.CechNerveEilenbergMacLane
+public import HigherToposTheory.Chapter7.EilenbergMacLaneGroupObjects
