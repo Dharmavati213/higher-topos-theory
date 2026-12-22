@@ -1319,3 +1319,4 @@ public import HigherToposTheory.Chapter7.KSheafFilteredColimits
 public import HigherToposTheory.Chapter7.CompactGlobalSections
 public import HigherToposTheory.Chapter7.DirectImageSheaves
 public import HigherToposTheory.Chapter7.ProperDirectImage
+public import HigherToposTheory.Chapter7.ClosedSubspaceSheaves
