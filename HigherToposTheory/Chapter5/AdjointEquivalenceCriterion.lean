@@ -8,6 +8,7 @@ import HigherToposTheory.Chapter5.FactorizationHelpers
 import all HigherToposTheory.Chapter5.AdjunctionUnit
 import all HigherToposTheory.Chapter5.EnrichedHomotopyAdjunction
 import all HigherToposTheory.Chapter5.LocalizationUnitCriterion
+import all LeanFormalizations.Quasicategories.EnrichedEquivalence
 
 /-!
 # Adjoint functors which are equivalences on homotopy categories
@@ -23,6 +24,8 @@ functor `f` is fully faithful.
 
 - `IsQuasicategoryLeftAdjoint.categoricalEquivalences_left`: if `f ⊣ g` and `hf` is an equivalence
   of categories, then `f` is a categorical equivalence.
+- `IsQuasicategoryLeftAdjoint.isUnit_of_bijective_component_comp`: if `f ⊣ g`, then a transformation
+  `𝟙 ⟶ f ≫ g` is a unit as soon as its components are universal in the homotopy category.
 - `areHomotopic_of_forall_isIso`: two functors with a natural transformation whose components are
   invertible are homotopic.
 -/
@@ -63,6 +66,13 @@ private theorem homEnrichedEquiv_homMk {x y : C _⦋0⦌} (e : Edge x y) :
     homEnrichedEquiv x y (ho e) = eEdge e := by
   rw [eEdge_eq]
   rfl
+
+private theorem homEnrichedEquiv_comp {x y z : C _⦋0⦌}
+    (φ : HomotopyCategory.mk x ⟶ HomotopyCategory.mk y)
+    (ψ : HomotopyCategory.mk y ⟶ HomotopyCategory.mk z) :
+    homEnrichedEquiv x z (φ ≫ ψ) = homEnrichedEquiv x y φ ≫ homEnrichedEquiv y z ψ :=
+  (congrArg (Iso.homCongr _ _) ((hoToForgetEnrichment C).map_comp φ ψ)).trans
+    (Iso.homCongr_comp _ _ _ _ _)
 
 private theorem homEnrichedEquiv_map [C.Quasicategory] (f : C ⟶ D) {x y : C _⦋0⦌}
     (φ : HomotopyCategory.mk x ⟶ HomotopyCategory.mk y) :
@@ -159,6 +169,86 @@ theorem IsQuasicategoryLeftAdjoint.categoricalEquivalences_left
   exact (SimplicialMap.isCategoricalEquivalence_iff_categoricalEquivalences f).1
     ((SimplicialMap.isGeometricEquivalence_iff f).2
       ⟨hf, inferInstanceAs (mapHomotopyCategory f).EssSurj⟩)
+
+omit [C.Quasicategory] in
+/-- On morphisms of the homotopy category, the comparison map of a transformation `η` applies `hg`
+and composes with the component of `η`. -/
+private theorem homTo_comp_geometricHomMap (η : AdjunctionUnitTransformation f g) (x : C _⦋0⦌)
+    (y : D _⦋0⦌) (φ : HomotopyCategory.mk (f.app (op ⦋0⦌) x) ⟶ HomotopyCategory.mk y) :
+    ForgetEnrichment.homTo H (homEnrichedEquiv _ _ φ) ≫ η.geometricHomMap x y =
+      ForgetEnrichment.homTo H (homEnrichedEquiv x (g.app (op ⦋0⦌) y)
+        (ho (η.component x) ≫ (mapHomotopyCategory g).map φ)) := by
+  rw [AdjunctionUnitTransformation.geometricHomMap_eq, ← Category.assoc]
+  refine (congrArg (· ≫ _) (homEnrichedEquiv_map g φ)).trans ?_
+  refine (LeanFormalizations.Quasicategories.EnrichedEquivalence.precomp H
+    (eEdge (η.component x)) (homEnrichedEquiv _ _ ((mapHomotopyCategory g).map φ))).trans ?_
+  refine congrArg (ForgetEnrichment.homTo H) ?_
+  refine (congrArg (· ≫ _) (homEnrichedEquiv_homMk (η.component x)).symm).trans ?_
+  exact (homEnrichedEquiv_comp _ _).symm
+
+/-- The component of a unit is universal in the homotopy category. -/
+theorem AdjunctionUnitTransformation.bijective_component_comp (η : AdjunctionUnitTransformation f g)
+    (hη : η.IsUnit) (x : C _⦋0⦌) (y : D _⦋0⦌) :
+    Function.Bijective fun φ : HomotopyCategory.mk (f.app (op ⦋0⦌) x) ⟶ HomotopyCategory.mk y ↦
+      ho (η.component x) ≫ (mapHomotopyCategory g).map φ := by
+  let k := η.geometricHomMap x y
+  have : IsIso k := η.isIso_geometricHomMap hη x y
+  let e := homEnrichedEquiv (f.app (op ⦋0⦌) x) y
+  let d := homEnrichedEquiv x (g.app (op ⦋0⦌) y)
+  refine ⟨fun φ ψ h ↦ e.injective ?_, fun χ ↦ ?_⟩
+  · have h' := congrArg (fun a ↦ ForgetEnrichment.homTo H (d a)) h
+    exact (cancel_mono k).1 ((homTo_comp_geometricHomMap η x y φ).trans
+      (h'.trans (homTo_comp_geometricHomMap η x y ψ).symm))
+  · refine ⟨e.symm (ForgetEnrichment.homOf H (ForgetEnrichment.homTo H (d χ) ≫ inv k)), ?_⟩
+    apply d.injective
+    refine (homTo_comp_geometricHomMap η x y _).symm.trans ?_
+    change ForgetEnrichment.homTo H (e _) ≫ k = ForgetEnrichment.homTo H (d χ)
+    rw [Equiv.apply_symm_apply, ForgetEnrichment.homTo_homOf, Category.assoc, IsIso.inv_hom_id,
+      Category.comp_id]
+
+set_option backward.isDefEq.respectTransparency false in
+/-- **Units are detected on homotopy categories.** Suppose that `f` is left adjoint to `g`. A
+transformation `η` from the identity to `f ≫ g` is the unit of an adjunction of ∞-categories, in the
+sense of HTT Definition 5.2.2.7, if its components are universal in the homotopy category. -/
+theorem IsQuasicategoryLeftAdjoint.isUnit_of_bijective_component_comp
+    (h : IsQuasicategoryLeftAdjoint f g) (η : AdjunctionUnitTransformation f g)
+    (hη : ∀ (x : C _⦋0⦌) (y : D _⦋0⦌), Function.Bijective fun φ :
+      HomotopyCategory.mk (f.app (op ⦋0⦌) x) ⟶ HomotopyCategory.mk y ↦
+        ho (η.component x) ≫ (mapHomotopyCategory g).map φ) : η.IsUnit := by
+  obtain ⟨ε, hε⟩ := (isQuasicategoryLeftAdjoint_iff_exists_unitTransformation f g).1 h
+  refine η.isUnit_iff_isIso_geometricHomMap.2 fun x y ↦ ?_
+  let fx := f.app (op ⦋0⦌) x
+  have hε' := ε.bijective_component_comp hε x
+  -- The two components differ by an automorphism `θ` of `f x`.
+  obtain ⟨θ, hθ⟩ := (hε' fx).2 (ho (η.component x))
+  obtain ⟨θ', hθ'⟩ := (hη x fx).2 (ho (ε.component x))
+  dsimp only at hθ hθ'
+  have : IsIso θ := by
+    refine ⟨θ', (hε' fx).1 ?_, (hη x fx).1 ?_⟩
+    · dsimp only
+      rw [Functor.map_comp, ← Category.assoc, hθ, hθ']
+      exact ((congrArg (_ ≫ ·) ((mapHomotopyCategory g).map_id _)).trans (Category.comp_id _)).symm
+    · dsimp only
+      rw [Functor.map_comp, ← Category.assoc, hθ', hθ]
+      exact ((congrArg (_ ≫ ·) ((mapHomotopyCategory g).map_id _)).trans (Category.comp_id _)).symm
+  obtain ⟨e, he⟩ := LeanFormalizations.Quasicategories.exists_edge_of_homotopyCategory_hom θ
+  let e : Edge fx fx := e
+  have he : ho e = θ := he
+  have h₁ : eEdge (η.component x) = eEdge (ε.component x) ≫ eEdge (e.map g) := by
+    rw [← homEnrichedEquiv_homMk, ← homEnrichedEquiv_homMk, ← homEnrichedEquiv_homMk, ← hθ, ← he]
+    exact homEnrichedEquiv_comp _ _
+  have h₂ : preHom (eEdge e) (eVertex D y) ≫ ε.geometricHomMap x y = η.geometricHomMap x y := by
+    rw [AdjunctionUnitTransformation.geometricHomMap_eq,
+      AdjunctionUnitTransformation.geometricHomMap_eq, ← Category.assoc]
+    refine (congrArg (· ≫ _) (preHom_map g e y)).trans ((Category.assoc _ _ _).trans ?_)
+    refine congrArg (_ ≫ ·) ?_
+    refine (eHomWhiskerRight_comp H _ _ _).symm.trans ?_
+    exact congrArg (fun a ↦ preHom a _) h₁.symm
+  have : IsIso (eEdge e) := (isIso_eEdge_iff _).2 (he ▸ inferInstance)
+  have := isIso_preHom (eEdge e) (eVertex D y)
+  have := ε.isIso_geometricHomMap hε x y
+  rw [← h₂]
+  infer_instance
 
 end
 

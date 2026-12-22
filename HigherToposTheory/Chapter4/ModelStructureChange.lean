@@ -20,9 +20,12 @@ objects that are bifibrant for `P` or for `I`, and which inverts weak equivalenc
 restriction of `Φ` to `N(C°_P)` is a categorical equivalence if and only if the restriction to
 `N(C°_I)` is one.
 
-The remark itself is not proved here. It also needs the two model structures on the enriched
-category of enriched functors `𝒞 ⟶ A`, the `𝒞`-chunks of HTT Definition A.3.4.9, and the comparison
-map of Proposition 4.2.4.4 as an example of `Φ`.
+The remark itself is not proved here. The projective and the injective model structure on the
+ordinary category of enriched functors `𝒞 ⟶ A` are known (HTT Proposition A.3.3.2). The following is
+missing: the simplicial enrichment of this category (HTT Remark A.3.3.4) and its compatibility with
+both model structures; a version of the results below for a chunk, since the theorem needs a model
+structure on the whole category and HTT Definition A.3.4.9 treats chunks with the projective
+structure only; and the comparison map of Proposition 4.2.4.4 as an example of `Φ`.
 
 ## Main definitions and results
 
@@ -263,7 +266,7 @@ include hC hI hcof hW
 /-- Let `I` be a second simplicial model structure with the same weak equivalences and with more
 cofibrations. Then the nerves of the bifibrant objects of the two structures are categorically
 equivalent, by a functor which is compatible with every map `Φ` into an ∞-category which is defined
-on the bifibrant objects of both structures and inverts weak equivalences. -/
+on the objects bifibrant for at least one of the two structures and inverts weak equivalences. -/
 theorem exists_nerve_equivalence_of_modelStructures :
     ∃ f : nerve (BifibrantCategory C) ⟶ nerve (BifibrantCategory (WithModel C I)),
       categoricalEquivalences f ∧ ∀ {T : SSet.{max u v}} [T.Quasicategory]
@@ -326,9 +329,9 @@ theorem exists_nerve_equivalence_of_modelStructures :
     exact ht ▸ hs ▸ h
 
 /-- **The principle of HTT Remark 4.2.4.5.** Let `Φ` be a map into an ∞-category which is defined on
-the bifibrant objects of both model structures and which inverts weak equivalences. Its restriction
-to the bifibrant objects of one structure is a categorical equivalence if and only if its
-restriction to the bifibrant objects of the other structure is one. -/
+the objects bifibrant for at least one of the two model structures and which inverts weak
+equivalences. Its restriction to the bifibrant objects of one structure is a categorical equivalence
+if and only if its restriction to the bifibrant objects of the other structure is one. -/
 theorem categoricalEquivalences_restriction_iff {T : SSet.{max u v}} [T.Quasicategory]
     (Φ : nerve (EitherBifibrant C I) ⟶ T) (hΦ : InvertsWeakEquivalences Φ) :
     categoricalEquivalences (enrichedNerveMap (firstInclusion C I) ≫ Φ) ↔

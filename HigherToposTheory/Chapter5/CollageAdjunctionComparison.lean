@@ -213,6 +213,23 @@ theorem homEquiv_leftTrans (adj : L ⊣ R) {l : s ⟶ f ⋙ t} {r : g ⋙ s ⟶ 
   refine congrArg _ ?_
   simp only [leftTrans, rightTransposed, Category.assoc, ← h₃, reassoc_of% h₁, reassoc_of% h]
 
+/-- The compatibility in `homEquiv_leftTrans` determines the adjunction `f ⊣ g`: for given
+comparisons `α` of `L` with `f` and `β` of `R` with `g`, it holds for at most one adjunction. -/
+theorem adjunction_eq_of_homEquiv_eq {A : Type u₁} [Category.{v₁} A] {B : Type u₂}
+    [Category.{v₂} B] {A' : Type u₄} [Category.{v₄} A'] {B' : Type u₅} [Category.{v₅} B']
+    {f : A ⥤ B} {g : B ⥤ A} {k : A ⥤ A'} {m : B ⥤ B'} {L : A' ⥤ B'} {R : B' ⥤ A'}
+    [k.Faithful] (adj : L ⊣ R) (α : k ⋙ L ⟶ f ⋙ m) (β : g ⋙ k ≅ m ⋙ R) {S T : f ⊣ g}
+    (hS : ∀ a b (φ : f.obj a ⟶ b),
+      adj.homEquiv _ _ (α.app a ≫ m.map φ) = k.map (S.homEquiv a b φ) ≫ β.hom.app b)
+    (hT : ∀ a b (φ : f.obj a ⟶ b),
+      adj.homEquiv _ _ (α.app a ≫ m.map φ) = k.map (T.homEquiv a b φ) ≫ β.hom.app b) : S = T := by
+  apply Adjunction.ext
+  apply NatTrans.ext
+  funext a
+  have h := k.map_injective ((cancel_mono (β.hom.app (f.obj a))).1
+    ((hS a _ (𝟙 _)).symm.trans (hT a _ (𝟙 _))))
+  rwa [S.homEquiv_id, T.homEquiv_id] at h
+
 end Comparison
 
 end HigherToposTheory.CollageComparison
