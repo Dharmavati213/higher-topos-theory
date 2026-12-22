@@ -1651,3 +1651,5 @@ public import HigherToposTheory.Chapter6.DescentToDiscreteObjects
 public import HigherToposTheory.Chapter6.DiscreteObjectLimits
 public import HigherToposTheory.Chapter7.EffectiveEpimorphismZeroTruncation
 public import HigherToposTheory.Chapter6.EffectiveGroupoidsInSpaces
+public import HigherToposTheory.Chapter6.RelativeNerveCartesianRealization
+public import HigherToposTheory.Chapter6.SpacesCartesianRealization

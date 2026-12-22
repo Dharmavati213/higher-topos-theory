@@ -1,5 +1,6 @@
 module
 
+public import HigherToposTheory.Chapter5.StrictArrowDiagrams
 public import HigherToposTheory.Chapter6.SpacesArrowPushouts
 import HigherToposTheory.Chapter6.RelativeNerveCartesianRealization
 import all HigherToposTheory.Chapter6.SpacesArrowPushouts
@@ -224,7 +225,15 @@ private theorem isColimitDiagram_endpointModel
 
 /-- The edge of an ordinary map in the lifted nerve. -/
 def liftedNerveEdgeHom {a b : C} (f : a ⟶ b) :
-    (Δ[1] : SSet.{u+1}) ⟶ (SSet.uliftFunctor.{u+1,u}).obj (nerve C) := indexEdge f
+    (Δ[1] : SSet.{u+1}) ⟶ (SSet.uliftFunctor.{u+1,u}).obj (nerve C) :=
+  SSet.yonedaEquiv.symm (liftedNerveEdge f)
+
+private theorem liftedNerveEdgeHom_eq_indexEdge {a b : C} (f : a ⟶ b) :
+    liftedNerveEdgeHom f = indexEdge f := by
+  apply SSet.yonedaEquiv.injective
+  rw [liftedNerveEdgeHom, Equiv.apply_symm_apply]
+  refine congrArg ULift.up (ComposableArrows.ext₁ rfl rfl ?_)
+  exact ((Category.id_comp _).trans (Category.comp_id f)).symm
 
 /-- The nerve of the ordinary cone, lifted to the universe of the space of
 small Kan complexes. -/
@@ -245,7 +254,7 @@ private theorem liftedNerveEdge_natural {D : Type u} [SmallCategory D] (G : C �
   have hn : nerveMap (CechShiftedSquares.edgeFunctor f ⋙ G) =
       nerveMap (CechShiftedSquares.edgeFunctor f) ≫ nerveMap G :=
     nerveFunctor.map_comp (CechShiftedSquares.edgeFunctor f).toCatHom G.toCatHom
-  simp only [liftedNerveEdgeHom, indexEdge, h, hn, Functor.map_comp, Category.assoc]
+  simp only [liftedNerveEdgeHom_eq_indexEdge, indexEdge, h, hn, Functor.map_comp, Category.assoc]
 
 set_option backward.isDefEq.respectTransparency false in
 /-- Cartesian realization in spaces for the supplied cocone of arrows. If
@@ -265,8 +274,9 @@ theorem isCartesianEdge_liftedNerveCocone_spaces
   let p := (OrdinaryRightCone.apexIsTerminal C).from (Join.left a)
   have he {x y : OrdinaryRightCone C} (f : x ⟶ y) :
       IsCartesianEdge (arrowEndpoint spaces.{u} 1) (liftedNerveEdgeHom f ≫ s) ↔
-        IsKanHomotopyCartesian (M.map f) :=
-    (modelFamily_cartesian_iff F hF s hc f).trans
+        IsKanHomotopyCartesian (M.map f) := by
+    rw [liftedNerveEdgeHom_eq_indexEdge]
+    exact (modelFamily_cartesian_iff F hF s hc f).trans
       (isKanHomotopyCartesian_iff_opMapArrow (H.map f))
   apply (he p).2
   have hp₀ := isColimitDiagram_endpointModel F hF hc 0 h₀
