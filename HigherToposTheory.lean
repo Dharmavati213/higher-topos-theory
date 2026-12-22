@@ -1235,6 +1235,7 @@ public import HigherToposTheory.Chapter6.ConnectivityInvariance
 public import HigherToposTheory.Chapter6.VanishingHomotopyTruncatedMaps
 public import HigherToposTheory.Chapter6.SlicePullbacks
 public import HigherToposTheory.Chapter6.LimitsInSlices
+public import HigherToposTheory.Chapter6.SlicePullbackSquares
 public import HigherToposTheory.Chapter6.TrivialHomotopyGroupCriterion
 public import HigherToposTheory.Chapter6.HypercompletionWhitehead
 public import HigherToposTheory.Chapter6.ZeroTopoiLocales
@@ -1302,6 +1303,7 @@ public import HigherToposTheory.Chapter7.KSheafLocality
 public import HigherToposTheory.Chapter7.OpenInfSheaves
 public import HigherToposTheory.Chapter7.SpacesPointClasses
 public import HigherToposTheory.Chapter7.SheafSliceLimits
+public import HigherToposTheory.Chapter7.SheafPullbackSections
 public import HigherToposTheory.Chapter7.LocalFillersHomotopyGroups
 public import HigherToposTheory.Chapter7.PresheafHomotopyDimension
 public import HigherToposTheory.Chapter7.SphereMapExtension
