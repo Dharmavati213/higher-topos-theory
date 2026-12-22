@@ -104,13 +104,13 @@ instance : PartialOrder (MonotoneCollage f) where
 variable (f)
 
 /-- The inclusion of `Q` in the collage. -/
-@[expose] def sourceHom : Q →o MonotoneCollage f := ⟨source, fun _ _ h ↦ h⟩
+@[expose] def sourceOrderHom : Q →o MonotoneCollage f := ⟨source, fun _ _ h ↦ h⟩
 
 /-- The inclusion of `P` in the collage. -/
 @[expose] def targetHom : P →o MonotoneCollage f := ⟨target, fun _ _ h ↦ h⟩
 
 /-- The map from the collage to `P` which is `f` on `Q` and the identity on `P`. -/
-@[expose] def collapse : MonotoneCollage f →o P where
+@[expose] def collapseOrderHom : MonotoneCollage f →o P where
   toFun
     | source q => f q
     | target p => p
@@ -143,7 +143,7 @@ private def sourceIso : nerve Qᵒᵖ ≅
 
 private theorem sourceIso_hom_ι : (sourceIso f).hom ≫
     (fullSubcategory (nerve (MonotoneCollage f)ᵒᵖ) (posetObjProp (IsSource f))).ι =
-      nerveMap (sourceHom f).monotone.functor.op := by
+      nerveMap (sourceOrderHom f).monotone.functor.op := by
   rw [sourceIso, Iso.trans_hom, Category.assoc, posetFullIso_hom_ι]
   rfl
 
@@ -159,12 +159,12 @@ variable {P Q : Type (u + 1)} [PartialOrder P] [PartialOrder Q] [Small.{u} P] [S
 /-- **Left Kan extension to the collage.** Restriction of presheaves from the collage of `f` to `Q`
 has a left adjoint `E` which is a section of the restriction. The value of `E(G)` at `p` in `P` is
 the colimit of the values `G(q)` over the elements `q` with `p ≤ f q`. -/
-theorem exists_leftAdjoint_sourceHom {D : SSet.{u + 1}} [D.Quasicategory]
+theorem exists_leftAdjoint_sourceOrderHom {D : SSet.{u + 1}} [D.Quasicategory]
     (hD : PresheafAmbient.AdmitsSmallColimits.{u, u + 1} D) :
     ∃ E : (ihom (nerve Qᵒᵖ)).obj D ⟶ (ihom (nerve (MonotoneCollage f)ᵒᵖ)).obj D,
       IsQuasicategoryLeftAdjoint E
-        ((pre (nerveMap (sourceHom f).monotone.functor.op)).app D) ∧
-      E ≫ (pre (nerveMap (sourceHom f).monotone.functor.op)).app D = 𝟙 _ ∧
+        ((pre (nerveMap (sourceOrderHom f).monotone.functor.op)).app D) ∧
+      E ≫ (pre (nerveMap (sourceOrderHom f).monotone.functor.op)).app D = 𝟙 _ ∧
       ∀ v x, IsColimitDiagram (posetCocone (IsSource f) x ≫
         (functionSpaceVertexEquiv _ D).symm (E.app (op ⦋0⦌) v)) := by
   let M := nerve (MonotoneCollage f)ᵒᵖ
@@ -183,7 +183,8 @@ theorem exists_leftAdjoint_sourceHom {D : SSet.{u + 1}} [D.Quasicategory]
       inv_hom_id := by
         rw [← NatTrans.comp_app, ← MonoidalClosed.pre_map, Iso.inv_hom_id,
           MonoidalClosed.pre_id, NatTrans.id_app] }
-  have hr : (pre (nerveMap (sourceHom f).monotone.functor.op)).app D = (pre i).app D ≫ e.inv := by
+  have hr : (pre (nerveMap (sourceOrderHom f).monotone.functor.op)).app D =
+      (pre i).app D ≫ e.inv := by
     rw [← sourceIso_hom_ι, MonoidalClosed.pre_map, NatTrans.comp_app]
   refine ⟨e.hom ≫ L, hL.of_endpointIso e (Iso.refl _) (by simp)
     (by rw [hr, Category.assoc, Iso.inv_hom_id, Category.comp_id]; exact Category.id_comp _),
@@ -204,7 +205,7 @@ directed downwards. Then the left Kan extension to the collage commutes with fin
 for presheaves of spaces. -/
 theorem isLimitDiagram_comp_evalAtVertex_target
     {E : (ihom (nerve Qᵒᵖ)).obj spaces.{u} ⟶ (ihom (nerve (MonotoneCollage f)ᵒᵖ)).obj spaces.{u}}
-    (hE : E ≫ (pre (nerveMap (sourceHom f).monotone.functor.op)).app spaces.{u} = 𝟙 _)
+    (hE : E ≫ (pre (nerveMap (sourceOrderHom f).monotone.functor.op)).app spaces.{u} = 𝟙 _)
     (hc : ∀ v x, IsColimitDiagram (posetCocone (IsSource f) x ≫
       (functionSpaceVertexEquiv _ spaces.{u}).symm (E.app (op ⦋0⦌) v)))
     (p : P) (hp : ∃ q, p ≤ f q)
@@ -251,7 +252,7 @@ theorem isLimitDiagram_comp_evalAtVertex_target
       ⟨(k.obj 0).unop, ComposableArrows.ext₀ rfl⟩
     have hv : γ.app (op ⦋0⦌) (simplicialRightConeDiagram.app S |>.app (op ⦋0⦌) (posetOpVertex
         ⟨source q₀, ‹_›, q₀, rfl⟩)) =
-        (nerveMap (sourceHom f).monotone.functor.op).app (op ⦋0⦌) (posetOpVertex q₀) :=
+        (nerveMap (sourceOrderHom f).monotone.functor.op).app (op ⦋0⦌) (posetOpVertex q₀) :=
       (ConcreteCategory.congr_hom (congr_app (posetCocone_inl (IsSource f) (target p))
         (op ⦋0⦌)) _).trans (ComposableArrows.ext₀ rfl)
     rw [hv, ← evalAtVertex_pre, ← Category.assoc E, hE, Category.id_comp]
@@ -294,18 +295,18 @@ theorem exists_leftAdjoint_collage (hp : ∀ p, ∃ q, p ≤ f q)
         (E ≫ (pre (nerveMap (targetHom f).monotone.functor.op)).app spaces.{u})
         ((pre (nerveMap f.monotone.functor.op)).app spaces.{u}) ∧
       IsLeftExact (E ≫ (pre (nerveMap (targetHom f).monotone.functor.op)).app spaces.{u}) ∧
-      E ≫ (pre (nerveMap (sourceHom f).monotone.functor.op)).app spaces.{u} = 𝟙 _ ∧
+      E ≫ (pre (nerveMap (sourceOrderHom f).monotone.functor.op)).app spaces.{u} = 𝟙 _ ∧
       ∀ v x, IsColimitDiagram (posetCocone (IsSource f) x ≫
         (functionSpaceVertexEquiv _ spaces.{u}).symm (E.app (op ⦋0⦌) v)) := by
   let : ((ihom (nerve Qᵒᵖ)).obj spaces.{u}).Quasicategory := functorSimplicialSet_quasicategory _ _
   let : ((ihom (nerve Pᵒᵖ)).obj spaces.{u}).Quasicategory := functorSimplicialSet_quasicategory _ _
-  obtain ⟨E, hE, hs, hc⟩ := exists_leftAdjoint_sourceHom f
+  obtain ⟨E, hE, hs, hc⟩ := exists_leftAdjoint_sourceOrderHom f
     (D := spaces.{u}) exists_colimitDiagram_spaces
   refine ⟨E, ?_, ?_, hs, hc⟩
   · have h₁ : IsQuasicategoryLeftAdjoint
         ((pre (nerveMap (targetHom f).monotone.functor.op)).app spaces.{u})
-        ((pre (nerveMap (collapse f).monotone.functor.op)).app spaces.{u}) :=
-      isQuasicategoryLeftAdjoint_pre_nerveMap_op_of_le (targetHom f) (collapse f)
+        ((pre (nerveMap (collapseOrderHom f).monotone.functor.op)).app spaces.{u}) :=
+      isQuasicategoryLeftAdjoint_pre_nerveMap_op_of_le (targetHom f) (collapseOrderHom f)
         (fun x ↦ by cases x <;> exact le_refl _) fun _ ↦ rfl
     have h₂ := isQuasicategoryLeftAdjoint_comp _ _ _ _ hE h₁
     rw [← NatTrans.comp_app, ← MonoidalClosed.pre_map] at h₂

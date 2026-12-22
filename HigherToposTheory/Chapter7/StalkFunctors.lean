@@ -101,7 +101,7 @@ private def memCone (x : X) : simplicialRightCone (nerve {V : Opens X // x ∈ V
 
 private theorem memCone_base (x : X) :
     simplicialRightConeDiagram.app _ ≫ memCone x =
-      openNhdsNerve x ≫ nerveMap (sourceHom (memOrderHom x)).monotone.functor.op := by
+      openNhdsNerve x ≫ nerveMap (sourceOrderHom (memOrderHom x)).monotone.functor.op := by
   rw [memCone, ← Category.assoc, ← simplicialRightConeDiagram.naturality, Category.assoc]
   exact (congrArg ((memIso x).hom ≫ ·) (posetCocone_inl _ _)).trans rfl
 
@@ -124,7 +124,7 @@ private theorem isColimitDiagram_memCone (x : X)
 private theorem exists_isStalkTransformation_of_collage (x : X)
     {E : (ihom (nerve (Opens X)ᵒᵖ)).obj spaces.{u} ⟶
       (ihom (nerve (MonotoneCollage (memOrderHom x))ᵒᵖ)).obj spaces.{u}}
-    (hs : E ≫ (pre (nerveMap (sourceHom (memOrderHom x)).monotone.functor.op)).app spaces.{u} =
+    (hs : E ≫ (pre (nerveMap (sourceOrderHom (memOrderHom x)).monotone.functor.op)).app spaces.{u} =
       𝟙 _)
     (hc : ∀ v z, IsColimitDiagram (posetCocone (IsSource (memOrderHom x)) z ≫
       (functionSpaceVertexEquiv _ spaces.{u}).symm (E.app (op ⦋0⦌) v)))
@@ -137,7 +137,7 @@ private theorem exists_isStalkTransformation_of_collage (x : X)
       (E.app (op ⦋0⦌) y)) :=
     isColimitDiagram_memCone x _ (hc y (target ⊤))
   refine ⟨memCone x ▷ (Δ[1] : SSet.{u + 1}) ≫ edgeTransformation e, ⟨?_, ?_, ?_⟩, ?_⟩
-  · have h : nerveMap (sourceHom (memOrderHom x)).monotone.functor.op ▷ (Δ[1] : SSet.{u + 1}) ≫
+  · have h : nerveMap (sourceOrderHom (memOrderHom x)).monotone.functor.op ▷ (Δ[1] : SSet.{u + 1}) ≫
         edgeTransformation e = sheafTransformation f := by
       rw [whiskerRight_edgeTransformation, sheafTransformation, edgeTransformation,
         SSet.yonedaEquiv_symm_comp]
