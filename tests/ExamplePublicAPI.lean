@@ -1414,4 +1414,7 @@ example : List Lean.Name :=
   , ``HasCartesianArrowPushouts
   , ``arrowSquareHorizontal
   , ``arrowSquareVertical
+  , ``presheaves_admitsSmallColimits
+  , ``presheaves_hasSmallUniversalColimits
+  , ``presheaves_hasCartesianArrowPushouts
   ]

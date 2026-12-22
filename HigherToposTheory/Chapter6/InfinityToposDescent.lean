@@ -44,8 +44,10 @@ import all LeanFormalizations.Quasicategories.CartesianTriangleCancellation
    transformations (`IsInfinityTopos.hasCartesianArrowPushouts`,
    `IsInfinityTopos.isCartesianTransformation_of_pushoutSquare`).
 
-The ∞-topos is taken in the common ambient universe `u + 1` of `spaces.{u}`, as for
-`IsInfinityTopos.connectivityAmbient`.
+This module contains the ingredients: clause (2) for `Fun(K, spaces)` and its descent along a
+left exact localization. The ambient-universe transfer to `PresheafAmbient.presheaves.{u, v}` and
+the final statements for `IsInfinityTopos.{u, v}` are in
+`HigherToposTheory.Chapter6.InfinityToposDescentAmbient`.
 
 The proof follows the printed one. Both properties hold for `spaces.{u}` by HTT Lemma 6.1.3.14,
 hence pointwise for `Fun(K, spaces)`. Clause (1) descends along the left exact localization by
@@ -488,87 +490,6 @@ theorem IsInfinityTopos.quasicategory {X : SSet.{max (u + 1) v}}
     (hX : IsInfinityTopos.{u, v} X) : X.Quasicategory := by
   obtain ⟨_, _, _, _, ⟨M, -, -⟩, -, -, -⟩ := hX
   exact M.targetQuasicategory
-
-/-- An ∞-topos in the ambient universe `u + 1` is a left exact reflective localization of a
-functor quasicategory `Fun(K, spaces)`. -/
-private theorem IsInfinityTopos.exists_functorSpaces_localization {X : SSet.{u + 1}}
-    (hX : IsInfinityTopos.{u, u + 1} X) :
-    ∃ (K : SSet.{u + 1}) (L : (ihom K).obj spaces.{u} ⟶ X) (R : X ⟶ (ihom K).obj spaces.{u}),
-      IsQuasicategoryLeftAdjoint L R ∧ SimplicialMap.IsFullyFaithful R ∧ IsLeftExact L := by
-  obtain ⟨C, hC, L, R, hAdj, hR, hL, -⟩ := hX
-  let e : PresheafAmbient.presheaves.{u, u + 1} C ≅ printedPresheaves C :=
-    uliftFunctorSelfIso.{u + 1} _
-  let K : SSet.{u + 1} := (SSet.uliftFunctor.{u + 1, u}).obj C.op
-  let : C.op.Quasicategory := quasicategory_op
-  let : K.Quasicategory :=
-    (LeanFormalizations.Quasicategories.quasicategory_ulift_iff C.op).2 inferInstance
-  let D := (ihom K).obj spaces.{u}
-  let : D.Quasicategory := functorSimplicialSet_quasicategory _ _
-  let : X.Quasicategory := by obtain ⟨M, -, -⟩ := hAdj; exact M.targetQuasicategory
-  let : (PresheafAmbient.presheaves.{u, u + 1} C).Quasicategory := by
-    obtain ⟨M, -, -⟩ := hAdj; exact M.sourceQuasicategory
-  change PresheafAmbient.presheaves.{u, u + 1} C ≅ D at e
-  have he : IsLeftExact e.inv := by
-    let : D.op.Quasicategory := quasicategory_op
-    let : (PresheafAmbient.presheaves.{u, u + 1} C).op.Quasicategory := quasicategory_op
-    exact (isKappaLeftExact_iff_op _ _).2
-      (isKappaRightExact_of_isIso Cardinal.isRegular_aleph0 (SSet.opFunctor.map e.inv))
-  refine ⟨K, e.inv ≫ L, R ≫ e.hom,
-    hAdj.of_endpointIso e.symm (Iso.refl X) (by simp) (by simp), ?_, he.comp hL⟩
-  exact hR.comp ((SimplicialFunctor.isGeometricEquivalence_iff _).1
-    (SimplicialMap.IsCategoricalEquivalence.of_isIso e.hom)).1
-
-/-- **HTT Proposition 6.1.3.10(1).** Small colimits in an ∞-topos are universal. -/
-theorem IsInfinityTopos.hasSmallUniversalColimits {X : SSet.{u + 1}}
-    (hX : IsInfinityTopos.{u, u + 1} X) : HasSmallUniversalColimits.{u + 1, u} X := by
-  let : X.Quasicategory := hX.quasicategory
-  obtain ⟨K, L, R, hAdj, hR, hL⟩ := hX.exists_functorSpaces_localization
-  let : ((ihom K).obj spaces.{u}).Quasicategory := functorSimplicialSet_quasicategory _ _
-  refine hAdj.hasUniversalColimits_smallShapes_of_leftExact hR hL (fun J _ p ↦ ?_)
-    (functorSpaces_hasSmallUniversalColimits K)
-  obtain ⟨q, hq, hc⟩ := exists_colimitDiagram_functorSpaces p
-  refine ⟨(simplicialUndercategoryVertexEquiv p).symm ⟨q, hq⟩,
-    (isInfinityColimit_iff_isColimitDiagram p _).2 ?_⟩
-  rwa [Equiv.apply_symm_apply]
-
-/-- **HTT Proposition 6.1.3.10(2), Cartesian edge form.** For every pushout square in the arrow
-∞-category `Fun(Δ¹, X)` of an ∞-topos `X`, if the two incoming legs (`arrowSquareHorizontal 0`
-and `arrowSquareVertical 0`) are Cartesian edges for target evaluation, then the two outgoing legs
-(`arrowSquareHorizontal 1` and `arrowSquareVertical 1`) are also Cartesian. -/
-theorem IsInfinityTopos.hasCartesianArrowPushouts {X : SSet.{u + 1}}
-    (hX : IsInfinityTopos.{u, u + 1} X) : HasCartesianArrowPushouts X := by
-  let : X.Quasicategory := hX.quasicategory
-  obtain ⟨K, L, R, hAdj, hR, hL⟩ := hX.exists_functorSpaces_localization
-  let : ((ihom K).obj spaces.{u}).Quasicategory := functorSimplicialSet_quasicategory _ _
-  exact hAdj.hasCartesianArrowPushouts_of_leftExact hR hL
-    (fun d ↦ exists_colimitDiagram_functorSpaces d) (functorSpaces_hasCartesianArrowPushouts K)
-
-/-- **HTT Proposition 6.1.3.10(2), Cartesian transformation form.** For every pushout square
-`s : Δ¹ ⊗ Δ¹ ⟶ Fun(Δ¹, X)` in the arrow ∞-category of an ∞-topos `X`, if its two incoming legs
-are Cartesian transformations, then so are its two outgoing legs. -/
-theorem IsInfinityTopos.isCartesianTransformation_of_pushoutSquare {X : SSet.{u + 1}}
-    (hX : IsInfinityTopos.{u, u + 1} X)
-    (s : (Δ[1] : SSet.{u + 1}) ⊗ Δ[1] ⟶ (ihom (Δ[1] : SSet.{u + 1})).obj X)
-    (hs : IsPushoutSquare s)
-    (hNorth : IsCartesianTransformation (arrowSquareHorizontal 0 ≫ s))
-    (hWest : IsCartesianTransformation (arrowSquareVertical 0 ≫ s)) :
-    IsCartesianTransformation (arrowSquareHorizontal 1 ≫ s) ∧
-      IsCartesianTransformation (arrowSquareVertical 1 ≫ s) := by
-  let : X.Quasicategory := hX.quasicategory
-  have hp : IsCartesianFibration (arrowEndpoint X 1) :=
-    (hX.hasSmallUniversalColimits (Δ[0] : SSet.{u + 1})).1
-  obtain ⟨hS, hE⟩ := hX.hasCartesianArrowPushouts s hs
-    ((isCartesianTransformation_edge_iff hp _).1 hNorth)
-    ((isCartesianTransformation_edge_iff hp _).1 hWest)
-  exact ⟨(isCartesianTransformation_edge_iff hp _).2 hS,
-    (isCartesianTransformation_edge_iff hp _).2 hE⟩
-
-/-- **HTT Proposition 6.1.3.10.** Every ∞-topos has universal small colimits, and in its arrow
-∞-category Cartesian transformations are stable under pushout. -/
-theorem IsInfinityTopos.universalColimits_and_cartesianArrowPushouts {X : SSet.{u + 1}}
-    (hX : IsInfinityTopos.{u, u + 1} X) :
-    HasSmallUniversalColimits.{u + 1, u} X ∧ HasCartesianArrowPushouts X :=
-  ⟨hX.hasSmallUniversalColimits, hX.hasCartesianArrowPushouts⟩
 
 end
 
