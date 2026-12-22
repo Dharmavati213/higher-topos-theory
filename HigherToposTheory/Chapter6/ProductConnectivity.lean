@@ -17,7 +17,7 @@ finite limits, simplicial resolutions by colimits, and both are computed in each
 
 If the product and its factors have the exactness properties of ∞-topoi, then the same holds for
 the vanishing of relative homotopy groups and for `n`-connective morphisms
-([HTT Definition 6.5.1.10](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=680)). By
+([HTT Definition 6.5.1.10](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=679)). By
 `isFinal_pi_iff`, the case of a final target is the statement about `n`-connective objects.
 -/
 

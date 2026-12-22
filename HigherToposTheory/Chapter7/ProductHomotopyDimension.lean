@@ -106,8 +106,9 @@ end Products
 
 variable {ι : Type (u + 1)} [Small.{u} ι] {X : ι → SSet.{u + 1}}
 
-/-- **HTT 7.2.1.5.** Let `Xᵢ` be a small family of ∞-topoi. The product `∏ Xᵢ`, with a final object
-`t`, has homotopy dimension at most `n` if and only if every `Xᵢ` does, for every `n ≥ -1`. -/
+/-- **HTT 7.2.1.5.** Let `Xᵢ` be a small family of ∞-topoi. The product `∏ Xᵢ` has
+homotopy dimension at most `n` if and only if every `Xᵢ` does, for every `n ≥ -1`. The object `t`
+at which the dimension is tested is final in the source; the statement holds for every `t`. -/
 theorem IsInfinityTopos.hasHomotopyDimensionLE_pi_iff
     (hX : ∀ i, IsInfinityTopos.{u, u + 1} (X i)) (t : (∏ᶜ X) _⦋0⦌) (n : WithBot ℕ) :
     HasHomotopyDimensionLE (∏ᶜ X) t n ↔

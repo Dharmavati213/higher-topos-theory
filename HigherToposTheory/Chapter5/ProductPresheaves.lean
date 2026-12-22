@@ -220,6 +220,14 @@ def presheavesSmallSigmaIso :
   asIso (Pi.lift fun i ↦ (pre ((SSet.uliftFunctor.{u + 1, u}).map
     (SSet.opFunctor.map (smallSigmaι C i)))).app spaces.{u})
 
+/-- The component at `i` is the restriction to the summand `C i`. -/
+@[reassoc]
+theorem presheavesSmallSigmaIso_hom_π (i : ι) :
+    (presheavesSmallSigmaIso C).hom ≫ Pi.π (fun i ↦ printedPresheaves (C i)) i =
+      (pre ((SSet.uliftFunctor.{u + 1, u}).map
+        (SSet.opFunctor.map (smallSigmaι C i)))).app spaces.{u} :=
+  Pi.lift_comp_π _ _
+
 end Presheaves
 
 end

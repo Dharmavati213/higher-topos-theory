@@ -38,8 +38,8 @@ namespace HigherToposTheory
 noncomputable section
 
 /-- The quasicategory underlying an ∞-topos. -/
-theorem IsInfinityTopos.quasicategory {X : SSet.{u + 1}} (hX : IsInfinityTopos.{u, u + 1} X) :
-    X.Quasicategory := by
+theorem IsInfinityTopos.quasicategory_carrier {X : SSet.{u + 1}}
+    (hX : IsInfinityTopos.{u, u + 1} X) : X.Quasicategory := by
   obtain ⟨_, _, _, _, ⟨M, _, _⟩, _⟩ := hX
   exact M.targetQuasicategory
 
@@ -168,7 +168,7 @@ theorem isInfinityTopos_pi [Small.{u} ι] (hX : ∀ i, IsInfinityTopos.{u, u + 1
 
 private theorem admitsFiniteLimits {Y : SSet.{u + 1}} (hY : IsInfinityTopos.{u, u + 1} Y) :
     AdmitsFiniteColimits Y.op := by
-  have := hY.quasicategory
+  have := hY.quasicategory_carrier
   refine admitsFiniteColimits_op_iff_exists_isInfinityLimit.2 fun K _ p ↦ ?_
   obtain ⟨q, hq, hlim⟩ := hY.connectivityAmbient.exists_isLimitDiagram K p
   refine ⟨(simplicialOvercategoryVertexEquiv p).symm ⟨q, hq⟩,
@@ -178,7 +178,7 @@ private theorem admitsFiniteLimits {Y : SSet.{u + 1}} (hY : IsInfinityTopos.{u, 
 /-- The projections from a product of ∞-topoi are left exact. -/
 theorem isLeftExact_π (hX : ∀ i, IsInfinityTopos.{u, u + 1} (X i)) (i : ι) :
     IsLeftExact (Pi.π X i) := by
-  have hQ (j : ι) := (hX j).quasicategory
+  have hQ (j : ι) := (hX j).quasicategory_carrier
   have := quasicategory_pi_of_factors hQ
   have := (isLeftExact_pi_iff hQ (admitsFiniteLimits_pi hQ fun j ↦
     admitsFiniteLimits (hX j)) (𝟙 _)).1
@@ -188,17 +188,33 @@ theorem isLeftExact_π (hX : ∀ i, IsInfinityTopos.{u, u + 1} (X i)) (i : ι) :
 /-- **HTT Proposition 6.3.2.1, the projections.** The geometric morphism `Xᵢ → ∏ Xⱼ` whose inverse
 image is the projection. Its pushforward sends an object of `Xᵢ` to the family with this object in
 place `i` and the chosen final objects `tⱼ` elsewhere. -/
-def productGeometricMorphism [Small.{u} ι] (hX : ∀ i, IsInfinityTopos.{u, u + 1} (X i))
+@[expose] def productGeometricMorphism [Small.{u} ι] (hX : ∀ i, IsInfinityTopos.{u, u + 1} (X i))
     {t : ∀ j, X j _⦋0⦌} (ht : ∀ j, IsFinal (X j) (t j)) (i : ι) :
     GeometricMorphism.{u, u + 1} (X i) (∏ᶜ X) where
   sourceTopos := hX i
   targetTopos := isInfinityTopos_pi hX
   pushforward := factorInclusion t i
   inverseImage := Pi.π X i
-  adjunction := isQuasicategoryLeftAdjoint_π (fun j ↦ (hX j).quasicategory) ht i
+  adjunction := isQuasicategoryLeftAdjoint_π (fun j ↦ (hX j).quasicategory_carrier) ht i
   leftExact := isLeftExact_π hX i
 
-/-- **HTT Proposition 6.3.2.1, the universal property.** Let `Y` and all `Xᵢ` be ∞-topoi. A functor
+section
+
+variable [Small.{u} ι] (hX : ∀ i, IsInfinityTopos.{u, u + 1} (X i))
+  {t : ∀ j, X j _⦋0⦌} (ht : ∀ j, IsFinal (X j) (t j)) (i : ι)
+
+@[simp]
+theorem productGeometricMorphism_inverseImage :
+    (productGeometricMorphism hX ht i).inverseImage = Pi.π X i := rfl
+
+@[simp]
+theorem productGeometricMorphism_pushforward :
+    (productGeometricMorphism hX ht i).pushforward = factorInclusion t i := rfl
+
+end
+
+/-- **HTT Proposition 6.3.2.1, the step to which the universal property is reduced.** Let `Y` and
+all `Xᵢ` be ∞-topoi. A functor
 `F : Y ⟶ ∏ Xᵢ` is left exact and preserves small colimits if and only if each of its components
 `Y ⟶ Xᵢ` does. Functors `Y ⟶ ∏ Xᵢ` are families of functors `Y ⟶ Xᵢ`, so this says that inverse
 images into the product are families of inverse images. It is the assertion to which the proof of
@@ -212,8 +228,8 @@ theorem isLeftExact_and_preservesColimits_pi_iff {Y : SSet.{u + 1}}
     ∀ i, IsLeftExact (F ≫ Pi.π X i) ∧ ∀ (K : SSet.{u + 1}) [FunctorToTypes.Small.{u} K]
       (c : simplicialJoin K (Δ[0] : SSet.{u + 1}) ⟶ Y),
         IsColimitDiagram c → IsColimitDiagram (c ≫ F ≫ Pi.π X i) := by
-  have hQ (j : ι) := (hX j).quasicategory
-  have := hY.quasicategory
+  have hQ (j : ι) := (hX j).quasicategory_carrier
+  have := hY.quasicategory_carrier
   have := quasicategory_pi_of_factors hQ
   rw [forall_and, isLeftExact_pi_iff hQ (admitsFiniteLimits hY)]
   refine and_congr_right fun _ ↦ ⟨fun h i K _ c hc ↦ ?_, fun h K _ c hc ↦ ?_⟩

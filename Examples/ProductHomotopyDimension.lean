@@ -21,7 +21,8 @@ namespace HigherToposTheoryExamples.ProductHomotopyDimension
 
 open HigherToposTheoryExamples.GeometricMorphismHomotopyDimension
 
-/-- `∏ₙ spaces`, for `n : ℕ`, is an ∞-topos of homotopy dimension at most `0` but not `-1`. -/
+/-- `∏ₙ spaces`, for `n : ℕ`, has homotopy dimension at most `0` but not at
+most `-1`. -/
 example (t : (∏ᶜ fun _ : ULift.{1} ℕ ↦ spaces.{0}) _⦋0⦌) (ht : IsFinal _ t) :
     HasHomotopyDimensionLE (∏ᶜ fun _ : ULift.{1} ℕ ↦ spaces.{0}) t 0 ∧
       ¬ HasHomotopyDimensionLE (∏ᶜ fun _ : ULift.{1} ℕ ↦ spaces.{0}) t ⊥ := by

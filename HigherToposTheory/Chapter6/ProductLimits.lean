@@ -86,8 +86,8 @@ theorem exists_isLimitDiagram_pi (hC : ∀ i, (C i).Quasicategory) {K : SSet.{u}
   intro i
   rw [Category.assoc, Pi.lift_comp_π, hq]
 
-/-- A functor into a product is left exact if its components are, for a source with finite
-limits. -/
+/-- A functor into a product is left exact if and only if its components are, for a source with
+finite limits. -/
 theorem isLeftExact_pi_iff {A : SSet.{u}} [A.Quasicategory] (hC : ∀ i, (C i).Quasicategory)
     (hA : AdmitsFiniteColimits A.op) (F : A ⟶ ∏ᶜ C) :
     IsLeftExact F ↔ ∀ i, IsLeftExact (F ≫ Pi.π C i) := by
