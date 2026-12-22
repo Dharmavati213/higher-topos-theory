@@ -1651,3 +1651,7 @@ public import HigherToposTheory.Chapter6.DescentToDiscreteObjects
 public import HigherToposTheory.Chapter6.DiscreteObjectLimits
 public import HigherToposTheory.Chapter7.EffectiveEpimorphismZeroTruncation
 public import HigherToposTheory.Chapter6.EffectiveGroupoidsInSpaces
+public import HigherToposTheory.Chapter6.GroupoidRealizationSquare
+public import HigherToposTheory.Chapter6.GiraudAxiomsFromDescent
+public import HigherToposTheory.Chapter6.GiraudDisjointnessFromDescent
+public import HigherToposTheory.Chapter6.GiraudFromDescent

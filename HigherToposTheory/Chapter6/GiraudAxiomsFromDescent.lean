@@ -3,6 +3,7 @@ module
 public import HigherToposTheory.Chapter6.GroupoidRealizationSquare
 public import HigherToposTheory.Chapter6.SmallUniversalColimits
 public import HigherToposTheory.Chapter5.PresheafAmbient
+import HigherToposTheory.Chapter6.EffectiveEpimorphismBaseChange
 
 /-!
 # Giraud's axioms from colimit descent
@@ -54,12 +55,6 @@ theorem small_simplexCategoryNerve_op.{u, v} :
       left_inv _ := rfl
       right_inv _ := rfl }
   exact small_of_injective e.injective
-
-/-- A Cartesian transformation restricts to a Cartesian transformation. -/
-theorem IsCartesianTransformation.precomp.{v} {J K X : SSet.{v}}
-    {α : K ⟶ (ihom (Δ[1] : SSet.{v})).obj X} (hα : IsCartesianTransformation α) (j : J ⟶ K) :
-    IsCartesianTransformation (j ≫ α) := fun e ↦ by
-  simpa only [Category.assoc] using hα (e ≫ j)
 
 /-- Colimit vertices for diagrams of `u`-small shape from the ambient
 existence of colimit cones. -/

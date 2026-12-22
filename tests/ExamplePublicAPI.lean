@@ -1480,3 +1480,15 @@ example : List Lean.Name :=
     ``HigherToposTheory.AugmentedSimplicialObjectIn.isCartesianEdge_decalage_augmentation_iff,
     ``HigherToposTheory.isCechNerve_iff,
     ``HigherToposTheory.IsEffectiveGroupoid]
+-- GiraudFromDescent
+example : List Lean.Name :=
+  [``HigherToposTheory.htt61319,
+    ``HigherToposTheory.PresentableHasPullbacks,
+    ``HigherToposTheory.HasColimitDescent,
+    ``HigherToposTheory.HasColimitDescent.hasSmallUniversalColimits,
+    ``HigherToposTheory.HasColimitDescent.hasDisjointCoproducts,
+    ``HigherToposTheory.HasColimitDescent.isEffectiveGroupoid,
+    ``HigherToposTheory.IsGeometricRealization.isCechNerve_of_hasColimitDescent,
+    ``HigherToposTheory.GiraudDisjointness.isPushoutSquare_snd_comp,
+    ``HigherToposTheory.GiraudDisjointness.isPullbackSquare_snd_comp,
+    ``HigherToposTheory.DisjointCoproductPullback.upperLeftCorner]
