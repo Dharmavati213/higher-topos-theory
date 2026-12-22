@@ -1398,3 +1398,25 @@ example : List Lean.Name :=
     ``HigherToposTheory.RelativeNerve.isCartesianEquivalence_markedRelativeNerveToCoherentUnstraightening,
     ``HigherToposTheory.RelativeNerve.isCartesianEquivalence_markedRelativeNerveToCoherentUnstraightening_of_isFibrant,
     ``HigherToposTheory.RelativeNerve.isCategoricalEquivalence_markedRelativeNerveToCoherentUnstraightening]
+
+-- MarkedStraighteningEquivalenceCriterion (HTT Lemma 3.2.4.1)
+example : List Lean.Name := [
+  ``HigherToposTheory.MarkedSSet.sharpEnrichedTensors,
+  ``HigherToposTheory.MarkedSSet.sharpEnrichedCotensors,
+  ``HigherToposTheory.MarkedSSet.sharpEnrichedTensors_isModelCompatible,
+  ``HigherToposTheory.MarkedSimplicialPresheafDiagram.enrichedFunctorEquivalence,
+  ``HigherToposTheory.MarkedSimplicialPresheafDiagram.sharpDiagramTensorHomAdjunction,
+  ``HigherToposTheory.MarkedSimplicialPresheafDiagram.sharpDiagramEnrichedModelTensors,
+  ``HigherToposTheory.MarkedSSet.sharpSliceTensorCotensor,
+  ``HigherToposTheory.MarkedSSet.isCofibrant_markedSSetOver,
+  ``HigherToposTheory.MarkedSSet.sharpSliceTensorCotensor_isModelCompatible,
+  ``HigherToposTheory.MarkedSSet.sharpSliceEnrichedModelTensors,
+  ``HigherToposTheory.straighteningToAmbient,
+  ``HigherToposTheory.markedStraighteningTensorComparison,
+  ``HigherToposTheory.coherentMarkedUnstraighteningEnriched,
+  ``HigherToposTheory.coherentMarkedUnstraighteningEnriched_underlyingIso,
+  ``HigherToposTheory.coherentMarkedStraighteningEnrichedAdjunction,
+  ``HigherToposTheory.isQuillenAdjunction_enriched,
+  ``HigherToposTheory.markedStraightening_quillenEquivalence_iff_bifibrantEnrichedWeakEquivalence,
+  ``HigherToposTheory.markedStraightening_quillenEquivalence_iff_bifibrantSimplicialEquivalence,
+  ``HigherToposTheory.markedStraightening_quillenEquivalence_iff_bifibrantNerveEquivalence]
