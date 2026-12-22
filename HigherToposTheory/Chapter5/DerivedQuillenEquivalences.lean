@@ -76,7 +76,7 @@ theorem weakEquivalence_of_cocartesianCylinder
     (hK : ∀ x, IsCocartesianEdge (correspondence F).projection
       (IntervalCorrespondence.intervalEdge x ≫ K.hom)) (x) :
     WeakEquivalence ((foldFunctor F).forget.map
-      (simplicialNerveHom (C := U (Collage F)) (K.edge x))) := by
+      (homOfNerveEdge (C := U (Collage F)) (K.edge x))) := by
   have := correspondence_innerFibration q A hC hD
   have := correspondence_total_quasicategory q A hC hD
   let σ := sourceBlockIso q hC hD

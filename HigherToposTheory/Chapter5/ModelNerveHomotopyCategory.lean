@@ -4,7 +4,7 @@ public import HigherToposTheory.Chapter1.HomotopyCategoryUniverseLift
 public import HigherToposTheory.Chapter1.ModelCategoryHomotopyLocalSmallness
 public import HigherToposTheory.Chapter1.QuillenEquivalenceCriterion
 public import HigherToposTheory.Chapter1.SimplicialModelMappingComponents
-public import HigherToposTheory.Chapter1.SimplicialNerveHomotopyCategory
+public import HigherToposTheory.Chapter1.NerveEdgeLocalization
 public import HigherToposTheory.Chapter5.SimplicialObjectPresentation
 
 import all HigherToposTheory.Chapter1.SimplicialModelCriterion
@@ -157,7 +157,7 @@ variable (hC : IsSimplicialModelCategory.{u} (U C))
 @[simp]
 theorem nerveToLocalization_map_homMk {x y : (nerve E) _⦋0⦌} (e : Edge x y) :
     (nerveToLocalization R hC hR).map (HomotopyCategory.homMk e) =
-      (weakEquivalences (U C)).Q.map (R.forget.map (simplicialNerveHom e)) :=
+      (weakEquivalences (U C)).Q.map (R.forget.map (homOfNerveEdge e)) :=
   simplicialNerveHomotopyLift_map _ _ e
 
 /-- `nerveToLocalization R` is bijective on the morphisms from `x` to `y` if `R` is an isomorphism
@@ -246,11 +246,11 @@ private theorem simplicialNerveEdgeHom_comp {E' : Type a} [EnrichedCategory V E'
     (eHomEquiv_thickeningFunctorHom (C := U E') s thickenedIntervalPath).symm)
 
 /-- The morphism underlying the image of an edge is the image of the underlying morphism. -/
-theorem simplicialNerveHom_comp {E' : Type a} [EnrichedCategory V E'] (P : EnrichedFunctor V E' E)
+theorem homOfNerveEdge_comp {E' : Type a} [EnrichedCategory V E'] (P : EnrichedFunctor V E' E)
     {x y : (nerve E') _⦋0⦌} (e : Edge x y)
     (e' : Edge (X := nerve E) (EnrichedFunctor.comp V x P) (EnrichedFunctor.comp V y P))
     (h : e'.edge = EnrichedFunctor.comp V e.edge P) :
-    simplicialNerveHom e' = P.forget.map (simplicialNerveHom e) := by
+    homOfNerveEdge e' = P.forget.map (homOfNerveEdge e) := by
   obtain ⟨s, hs⟩ : ∃ s : (nerve E') _⦋1⦌, s = e.edge := ⟨_, rfl⟩
   have hx : (nerve E').δ 1 s = x := hs ▸ e.src_eq
   have hy : (nerve E').δ 0 s = y := hs ▸ e.tgt_eq
@@ -279,15 +279,15 @@ of the source of `P`, placed in the universe of the target, it is the functor of
     let p := nerveMap.{u, v, max v w, max u v w} P ≫ (simplifyNerveLift (nerve E)).hom
     refine (Category.comp_id _).trans (Eq.trans ?_ (Category.id_comp _).symm)
     have h₁ : (nerveToLocalization R hC hR).map (HomotopyCategory.homMk (e₀.map p)) =
-        (weakEquivalences (U C)).Q.map (R.forget.map (simplicialNerveHom (e₀.map p))) :=
+        (weakEquivalences (U C)).Q.map (R.forget.map (homOfNerveEdge (e₀.map p))) :=
       nerveToLocalization_map_homMk _ _ _ _
     have h₂ : (nerveToLocalization (P.comp V R) hC hP).map
         (HomotopyCategory.homMk (edgeULiftDown e₀)) = (weakEquivalences (U C)).Q.map
-          ((P.comp V R).forget.map (simplicialNerveHom (edgeULiftDown e₀))) :=
+          ((P.comp V R).forget.map (homOfNerveEdge (edgeULiftDown e₀))) :=
       nerveToLocalization_map_homMk _ _ _ _
-    have h₃ : simplicialNerveHom (e₀.map p) =
-        P.forget.map (simplicialNerveHom (edgeULiftDown e₀)) :=
-      simplicialNerveHom_comp P (edgeULiftDown e₀) (e₀.map p) rfl
+    have h₃ : homOfNerveEdge (e₀.map p) =
+        P.forget.map (homOfNerveEdge (edgeULiftDown e₀)) :=
+      homOfNerveEdge_comp P (edgeULiftDown e₀) (e₀.map p) rfl
     refine h₁.trans (Eq.trans ?_ (h₂.symm.trans
       (congrArg (nerveToLocalization (P.comp V R) hC hP).map
         (homotopyCategoryULiftDown_map (nerve E') e₀).symm)))

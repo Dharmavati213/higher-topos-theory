@@ -232,7 +232,7 @@ edge whose underlying morphism is a weak equivalence of `C` to an equivalence. -
     Prop :=
   ∀ ⦃x y : (nerve (EitherBifibrant C I)) _⦋0⦌⦄ (e : Edge x y),
     WeakEquivalence ((eitherInclusion C I).forget.map
-      (simplicialNerveHom (C := U (EitherBifibrant C I)) e)) →
+      (homOfNerveEdge (C := U (EitherBifibrant C I)) e)) →
         IsIso (HomotopyCategory.homMk (e.map Φ))
 
 private theorem weakEquivalence_withModel_iff
@@ -294,14 +294,14 @@ theorem exists_nerve_equivalence_of_modelStructures :
       have hk : IsIso (HomotopyCategory.homMk (k.map Φ)) := by
         refine hΦ k ?_
         have hw := weakEquivalence_of_cocartesianCylinder q A hC hI K hK x
-        have h₁ : simplicialNerveHom (C := U (EitherBifibrant C I)) k =
+        have h₁ : homOfNerveEdge (C := U (EitherBifibrant C I)) k =
             (collageFunctor C I).forget.map
-              (simplicialNerveHom (C := U (Collage (toWithModel C I))) (K.edge x)) :=
-          simplicialNerveHom_comp (collageFunctor C I) (K.edge x) k rfl
-        have h₂ : (eitherInclusion C I).forget.map (simplicialNerveHom (C := U _) k) =
+              (homOfNerveEdge (C := U (Collage (toWithModel C I))) (K.edge x)) :=
+          homOfNerveEdge_comp (collageFunctor C I) (K.edge x) k rfl
+        have h₂ : (eitherInclusion C I).forget.map (homOfNerveEdge (C := U _) k) =
             (show (show U C from (foldFunctor (toWithModel C I)).forget.obj _) ⟶ _ from
               (foldFunctor (toWithModel C I)).forget.map
-                (simplicialNerveHom (C := U (Collage (toWithModel C I))) (K.edge x))) :=
+                (homOfNerveEdge (C := U (Collage (toWithModel C I))) (K.edge x))) :=
           (congrArg (eitherInclusion C I).forget.map h₁).trans (Category.comp_id (obj := V) _)
         exact (iff_of_eq (congrArg (fun m ↦ WeakEquivalence m) h₂)).2
           ((weakEquivalence_withModel_iff hW _).2 hw)

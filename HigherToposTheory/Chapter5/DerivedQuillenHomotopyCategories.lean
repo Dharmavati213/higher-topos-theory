@@ -139,7 +139,7 @@ def leftDerivedNerveIso : bifibrantNerveToLocalization hC ⋙ q.leftDerived ≅
           (q.isIso_leftComparison _))
     fun x y e ↦ by
       let f := (bifibrantInclusion C).forget.map
-        (simplicialNerveHom (Edge.ofTruncated (X := nerve (BifibrantCategory C)) e))
+        (homOfNerveEdge (Edge.ofTruncated (X := nerve (BifibrantCategory C)) e))
       have h₁ : (bifibrantNerveToLocalization hC).map
           (HomotopyCategory.homMk (Edge.ofTruncated e)) = (weakEquivalences (U C)).Q.map f :=
         nerveToLocalization_map_homMk _ _ _ _

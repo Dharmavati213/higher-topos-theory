@@ -16,10 +16,10 @@ is needed for the functors below.
 
 ## Main definitions and results
 
-- `simplicialNerveHom` and `simplicialNerveEdge`: the edges of `N(C)` are the morphisms of `C`.
+- `homOfNerveEdge` and `nerveEdgeOfHom`: the edges of `N(C)` are the morphisms of `C`.
 - `nonempty_edge_of_simplicialNerve_compStruct`: a triangle of `N(C)` gives an edge of the
   simplicial Hom from the long side to the composite of the other two sides.
-- `homMk_simplicialNerveEdge_eq`: conversely, vertices of a simplicial Hom which are joined by an
+- `homMk_nerveEdgeOfHom_eq`: conversely, vertices of a simplicial Hom which are joined by an
   edge have the same class in the homotopy category of `N(C)`.
 - `simplicialNerveHomotopyLift`: a functor on `C` which identifies vertices joined by an edge
   factors through the homotopy category of `N(C)`.
@@ -99,25 +99,25 @@ private theorem nonempty_edge_triangle (σ : (SimplicialNerve C) _⦋2⦌) :
   exact h
 
 /-- The morphism of `C` underlying an edge of the simplicial nerve. -/
-@[expose] def simplicialNerveHom {x y : (SimplicialNerve C) _⦋0⦌} (e : Edge x y) :
+@[expose] def homOfNerveEdge {x y : (SimplicialNerve C) _⦋0⦌} (e : Edge x y) :
     simplicialNerveVertexEquiv C x ⟶ simplicialNerveVertexEquiv C y :=
   eqToHom (congrArg (simplicialNerveVertexEquiv C) e.src_eq.symm) ≫ simplicialNerveEdgeHom e.edge ≫
     eqToHom (congrArg (simplicialNerveVertexEquiv C) e.tgt_eq)
 
 /-- The edge of the simplicial nerve given by a morphism of `C`. -/
-@[expose] def simplicialNerveEdge {X Y : C} (f : X ⟶ Y) :
+@[expose] def nerveEdgeOfHom {X Y : C} (f : X ⟶ Y) :
     Edge ((simplicialNerveVertexEquiv C).symm X) ((simplicialNerveVertexEquiv C).symm Y) :=
   Edge.mk ((ordinaryToSimplicialNerve C).app (op ⦋1⦌) (ComposableArrows.mk₁ f))
     ((simplicialNerveVertexEquiv C).injective rfl) ((simplicialNerveVertexEquiv C).injective rfl)
 
 /-- The morphism underlying the edge of `f` is `f`. -/
 @[simp]
-theorem simplicialNerveHom_simplicialNerveEdge {X Y : C} (f : X ⟶ Y) :
-    simplicialNerveHom (simplicialNerveEdge f) = f := by
+theorem homOfNerveEdge_nerveEdgeOfHom {X Y : C} (f : X ⟶ Y) :
+    homOfNerveEdge (nerveEdgeOfHom f) = f := by
   refine Eq.trans ?_ (simplicialNerveEdgeHom_ordinaryToSimplicialNerve f)
   exact (Category.id_comp _).trans (Category.comp_id _)
 
-private theorem simplicialNerveEdge_edge_of_hom (s : (SimplicialNerve C) _⦋1⦌) {X Y : C}
+private theorem nerveEdgeOfHom_edge_of_hom (s : (SimplicialNerve C) _⦋1⦌) {X Y : C}
     (hX : X = simplicialNerveVertexEquiv C ((SimplicialNerve C).δ 1 s))
     (hY : simplicialNerveVertexEquiv C ((SimplicialNerve C).δ 0 s) = Y) :
     (ordinaryToSimplicialNerve C).app (op ⦋1⦌) (ComposableArrows.mk₁
@@ -129,16 +129,16 @@ private theorem simplicialNerveEdge_edge_of_hom (s : (SimplicialNerve C) _⦋1�
 
 /-- Every edge of the simplicial nerve is the edge of its underlying morphism. -/
 @[simp]
-theorem simplicialNerveEdge_simplicialNerveHom {X Y : C}
+theorem nerveEdgeOfHom_homOfNerveEdge {X Y : C}
     (e : Edge ((simplicialNerveVertexEquiv C).symm X) ((simplicialNerveVertexEquiv C).symm Y)) :
-    simplicialNerveEdge (simplicialNerveHom e) = e :=
-  Edge.ext (simplicialNerveEdge_edge_of_hom e.edge
+    nerveEdgeOfHom (homOfNerveEdge e) = e :=
+  Edge.ext (nerveEdgeOfHom_edge_of_hom e.edge
     (congrArg (simplicialNerveVertexEquiv C) e.src_eq.symm)
     (congrArg (simplicialNerveVertexEquiv C) e.tgt_eq))
 
 /-- The edge of an identity morphism is degenerate. -/
-theorem simplicialNerveEdge_id (X : C) :
-    simplicialNerveEdge (𝟙 X) = Edge.id ((simplicialNerveVertexEquiv C).symm X) := by
+theorem nerveEdgeOfHom_id (X : C) :
+    nerveEdgeOfHom (𝟙 X) = Edge.id ((simplicialNerveVertexEquiv C).symm X) := by
   apply Edge.ext
   change (ordinaryToSimplicialNerve C).app (op ⦋1⦌) _ =
     (SimplicialNerve C).σ 0 ((simplicialNerveVertexEquiv C).symm X)
@@ -149,19 +149,19 @@ theorem simplicialNerveEdge_id (X : C) :
 
 /-- The morphism underlying a degenerate edge is the identity. -/
 @[simp]
-theorem simplicialNerveHom_id (x : (SimplicialNerve C) _⦋0⦌) :
-    simplicialNerveHom (Edge.id x) = 𝟙 _ := by
+theorem homOfNerveEdge_id (x : (SimplicialNerve C) _⦋0⦌) :
+    homOfNerveEdge (Edge.id x) = 𝟙 _ := by
   obtain ⟨X, rfl⟩ := (simplicialNerveVertexEquiv C).symm.surjective x
-  exact (congrArg simplicialNerveHom (simplicialNerveEdge_id X)).symm.trans
-    (simplicialNerveHom_simplicialNerveEdge _)
+  exact (congrArg homOfNerveEdge (nerveEdgeOfHom_id X)).symm.trans
+    (homOfNerveEdge_nerveEdgeOfHom _)
 
 /-- **Composition in a simplicial nerve.** For a triangle with sides `e`, `f` and `g`, an edge of
 the simplicial Hom joins the morphism underlying `g` to the composite of those underlying `e` and
 `f`. -/
 theorem nonempty_edge_of_simplicialNerve_compStruct {x y z : (SimplicialNerve C) _⦋0⦌}
     {e : Edge x y} {f : Edge y z} {g : Edge x z} (h : Edge.CompStruct e f g) :
-    Nonempty (Edge (simplicialHomVertex (simplicialNerveHom g))
-      (simplicialHomVertex (simplicialNerveHom e ≫ simplicialNerveHom f))) := by
+    Nonempty (Edge (simplicialHomVertex (homOfNerveEdge g))
+      (simplicialHomVertex (homOfNerveEdge e ≫ homOfNerveEdge f))) := by
   obtain ⟨σ, d₂, d₀, d₁⟩ : ∃ σ : (SimplicialNerve C) _⦋2⦌, (SimplicialNerve C).δ 2 σ = e.edge ∧
     (SimplicialNerve C).δ 0 σ = f.edge ∧ (SimplicialNerve C).δ 1 σ = g.edge :=
     ⟨h.simplex, h.d₂, h.d₀, h.d₁⟩
@@ -260,8 +260,8 @@ private theorem toUnit_comp_eHomEquiv {X Y : C} (f : X ⟶ Y) (K : SSet.{v}) :
 of the simplicial nerve whose remaining side is degenerate. -/
 theorem nonempty_simplicialNerve_compStruct {X Y : C} {f g : X ⟶ Y}
     (w : Edge (simplicialHomVertex g) (simplicialHomVertex f)) :
-    Nonempty (Edge.CompStruct (simplicialNerveEdge f) (simplicialNerveEdge (𝟙 Y))
-      (simplicialNerveEdge g)) := by
+    Nonempty (Edge.CompStruct (nerveEdgeOfHom f) (nerveEdgeOfHom (𝟙 Y))
+      (nerveEdgeOfHom g)) := by
   let c : ComposableArrows C 2 := ComposableArrows.mk₂ f (𝟙 Y)
   let S := ordinaryChainSimplex (C := C) c
   let e : (Δ[1] : SSet.{v}) ⟶ (X ⟶[SSet.{v}] Y) := SSet.yonedaEquiv.symm w.edge
@@ -297,12 +297,12 @@ theorem nonempty_simplicialNerve_compStruct {X Y : C} {f g : X ⟶ Y}
   have h₀ := faces_eq_of_horn h 0 (by decide)
   have hc : (ordinaryToSimplicialNerve C).app (op ⦋2⦌) c = S := ordinaryToSimplicialNerve_app _ _
   have hd₂ : (SimplicialNerve C).δ 2 (show (SimplicialNerve C) _⦋2⦌ from S) =
-      (simplicialNerveEdge f).edge := by
+      (nerveEdgeOfHom f).edge := by
     rw [← hc]
     exact (SSet.δ_naturality_apply (ordinaryToSimplicialNerve C) 2 _).symm.trans
       (congrArg ((ordinaryToSimplicialNerve C).app (op ⦋1⦌)) (nerve.δ₂_mk₂_eq f (𝟙 Y)))
   have hd₀ : (SimplicialNerve C).δ 0 (show (SimplicialNerve C) _⦋2⦌ from S) =
-      (simplicialNerveEdge (𝟙 Y)).edge := by
+      (nerveEdgeOfHom (𝟙 Y)).edge := by
     rw [← hc]
     exact (SSet.δ_naturality_apply (ordinaryToSimplicialNerve C) 0 _).symm.trans
       (congrArg ((ordinaryToSimplicialNerve C).app (op ⦋1⦌)) (nerve.δ₀_mk₂_eq f (𝟙 Y)))
@@ -318,7 +318,7 @@ theorem nonempty_simplicialNerve_compStruct {X Y : C} {f g : X ⟶ Y}
     (HornThickening TriangleOrder.{v} ⟨1⟩) C ↦ K.obj ⟨⟨0⟩⟩) h).symm
   have hY : G.obj ⟨⟨2⟩⟩ = Y := congrArg (fun K : EnrichedFunctor SSet.{v}
     (HornThickening TriangleOrder.{v} ⟨1⟩) C ↦ K.obj ⟨⟨2⟩⟩) h
-  refine (simplicialNerveEdge_edge_of_hom _ hX hY).symm.trans ?_
+  refine (nerveEdgeOfHom_edge_of_hom _ hX hY).symm.trans ?_
   refine congrArg (fun k : X ⟶ Y ↦ (ordinaryToSimplicialNerve C).app (op ⦋1⦌)
     (ComposableArrows.mk₁ k)) ?_
   apply (eHomEquiv SSet.{v}).injective
@@ -339,7 +339,7 @@ end Triangle
 
 /-- Composites of morphisms of `C` give triangles of the simplicial nerve. -/
 def simplicialNerveCompStruct {X Y Z : C} (f : X ⟶ Y) (g : Y ⟶ Z) :
-    Edge.CompStruct (simplicialNerveEdge f) (simplicialNerveEdge g) (simplicialNerveEdge (f ≫ g)) :=
+    Edge.CompStruct (nerveEdgeOfHom f) (nerveEdgeOfHom g) (nerveEdgeOfHom (f ≫ g)) :=
   Edge.CompStruct.mk ((ordinaryToSimplicialNerve C).app (op ⦋2⦌) (ComposableArrows.mk₂ f g))
     ((SSet.δ_naturality_apply (ordinaryToSimplicialNerve C) 2 _).symm.trans
       (congrArg ((ordinaryToSimplicialNerve C).app (op ⦋1⦌)) (nerve.δ₂_mk₂_eq f g)))
@@ -352,19 +352,19 @@ def simplicialNerveCompStruct {X Y Z : C} (f : X ⟶ Y) (g : Y ⟶ Z) :
 @[expose] def toSimplicialNerveHomotopyCategory (C : Type u) [Category.{v} C]
     [SimplicialCategory C] : C ⥤ (SimplicialNerve C).HomotopyCategory where
   obj X := HomotopyCategory.mk ((simplicialNerveVertexEquiv C).symm X)
-  map f := HomotopyCategory.homMk (simplicialNerveEdge f)
-  map_id X := (congrArg HomotopyCategory.homMk (simplicialNerveEdge_id X)).trans
+  map f := HomotopyCategory.homMk (nerveEdgeOfHom f)
+  map_id X := (congrArg HomotopyCategory.homMk (nerveEdgeOfHom_id X)).trans
     (HomotopyCategory.homMk_id _)
   map_comp f g := (HomotopyCategory.homMk_comp_homMk (simplicialNerveCompStruct f g)).symm
 
 /-- Morphisms of `C` joined by an edge of the simplicial Hom agree in the homotopy category of the
 simplicial nerve. -/
-theorem homMk_simplicialNerveEdge_eq {X Y : C} {f g : X ⟶ Y}
+theorem homMk_nerveEdgeOfHom_eq {X Y : C} {f g : X ⟶ Y}
     (w : Edge (simplicialHomVertex f) (simplicialHomVertex g)) :
-    HomotopyCategory.homMk (simplicialNerveEdge f) =
-      HomotopyCategory.homMk (simplicialNerveEdge g) := by
+    HomotopyCategory.homMk (nerveEdgeOfHom f) =
+      HomotopyCategory.homMk (nerveEdgeOfHom g) := by
   obtain ⟨t⟩ := nonempty_simplicialNerve_compStruct w
-  rw [← HomotopyCategory.homMk_comp_homMk t, simplicialNerveEdge_id, HomotopyCategory.homMk_id,
+  rw [← HomotopyCategory.homMk_comp_homMk t, nerveEdgeOfHom_id, HomotopyCategory.homMk_id,
     Category.comp_id]
 
 private theorem exists_edge_simplicialNerve_comp {x y z : (SimplicialNerve C) _⦋0⦌}
@@ -375,8 +375,8 @@ private theorem exists_edge_simplicialNerve_comp {x y z : (SimplicialNerve C) _�
   obtain ⟨Y, rfl⟩ := (simplicialNerveVertexEquiv C).symm.surjective y
   obtain ⟨Z, rfl⟩ := (simplicialNerveVertexEquiv C).symm.surjective z
   have h := HomotopyCategory.homMk_comp_homMk
-    (simplicialNerveCompStruct (simplicialNerveHom e) (simplicialNerveHom f))
-  rw [simplicialNerveEdge_simplicialNerveHom, simplicialNerveEdge_simplicialNerveHom] at h
+    (simplicialNerveCompStruct (homOfNerveEdge e) (homOfNerveEdge f))
+  rw [nerveEdgeOfHom_homOfNerveEdge, nerveEdgeOfHom_homOfNerveEdge] at h
   exact ⟨_, h.symm⟩
 
 /-- Every morphism in the homotopy category of a simplicial nerve is the class of one edge. No
@@ -409,8 +409,8 @@ through the homotopy category of the simplicial nerve. -/
 @[expose] def simplicialNerveHomotopyLift : (SimplicialNerve C).HomotopyCategory ⥤ H :=
   Truncated.HomotopyCategory.lift (V := (truncation 2).obj (SimplicialNerve C))
     (fun x ↦ L.obj (simplicialNerveVertexEquiv C x))
-    (fun e ↦ L.map (simplicialNerveHom (Edge.ofTruncated e)))
-    (fun x ↦ (congrArg L.map (simplicialNerveHom_id x)).trans (L.map_id _))
+    (fun e ↦ L.map (homOfNerveEdge (Edge.ofTruncated e)))
+    (fun x ↦ (congrArg L.map (homOfNerveEdge_id x)).trans (L.map_id _))
     (fun h ↦ by
       obtain ⟨w⟩ := nonempty_edge_of_simplicialNerve_compStruct (Edge.CompStruct.ofTruncated h)
       exact (L.map_comp _ _).symm.trans (hL _ _ w).symm)
@@ -422,17 +422,17 @@ theorem simplicialNerveHomotopyLift_obj (x : (SimplicialNerve C) _⦋0⦌) :
 
 theorem simplicialNerveHomotopyLift_map {x y : (SimplicialNerve C) _⦋0⦌} (e : Edge x y) :
     (simplicialNerveHomotopyLift L hL).map (HomotopyCategory.homMk e) =
-      L.map (simplicialNerveHom e) :=
+      L.map (homOfNerveEdge e) :=
   Truncated.HomotopyCategory.lift_map_homMk (V := (truncation 2).obj (SimplicialNerve C))
     (fun x ↦ L.obj (simplicialNerveVertexEquiv C x))
-    (fun e ↦ L.map (simplicialNerveHom (Edge.ofTruncated e))) _ _ e.toTruncated
+    (fun e ↦ L.map (homOfNerveEdge (Edge.ofTruncated e))) _ _ e.toTruncated
 
 @[simp]
-theorem simplicialNerveHomotopyLift_map_simplicialNerveEdge {X Y : C} (f : X ⟶ Y) :
-    (simplicialNerveHomotopyLift L hL).map (HomotopyCategory.homMk (simplicialNerveEdge f)) =
+theorem simplicialNerveHomotopyLift_map_nerveEdgeOfHom {X Y : C} (f : X ⟶ Y) :
+    (simplicialNerveHomotopyLift L hL).map (HomotopyCategory.homMk (nerveEdgeOfHom f)) =
       L.map f :=
   (simplicialNerveHomotopyLift_map L hL _).trans
-    (congrArg L.map (simplicialNerveHom_simplicialNerveEdge f))
+    (congrArg L.map (homOfNerveEdge_nerveEdgeOfHom f))
 
 /-- The lifted functor is bijective on the morphisms from `X` to `Y` if `L` is surjective on them
 and if morphisms with the same image are joined by an edge of the simplicial Hom. -/
@@ -446,16 +446,16 @@ theorem simplicialNerveHomotopyLift_map_bijective (X Y : C)
   · intro φ ψ h
     obtain ⟨e, rfl⟩ := exists_edge_simplicialNerve φ
     obtain ⟨f, rfl⟩ := exists_edge_simplicialNerve ψ
-    rw [← simplicialNerveEdge_simplicialNerveHom e,
-      ← simplicialNerveEdge_simplicialNerveHom f] at h ⊢
+    rw [← nerveEdgeOfHom_homOfNerveEdge e,
+      ← nerveEdgeOfHom_homOfNerveEdge f] at h ⊢
     obtain ⟨w⟩ := hinj _ _
-      ((simplicialNerveHomotopyLift_map_simplicialNerveEdge L hL _).symm.trans
-        (h.trans (simplicialNerveHomotopyLift_map_simplicialNerveEdge L hL _)))
-    exact homMk_simplicialNerveEdge_eq w
+      ((simplicialNerveHomotopyLift_map_nerveEdgeOfHom L hL _).symm.trans
+        (h.trans (simplicialNerveHomotopyLift_map_nerveEdgeOfHom L hL _)))
+    exact homMk_nerveEdgeOfHom_eq w
   · intro k
     obtain ⟨f, rfl⟩ := hsurj k
-    exact ⟨HomotopyCategory.homMk (simplicialNerveEdge f),
-      simplicialNerveHomotopyLift_map_simplicialNerveEdge L hL f⟩
+    exact ⟨HomotopyCategory.homMk (nerveEdgeOfHom f),
+      simplicialNerveHomotopyLift_map_nerveEdgeOfHom L hL f⟩
 
 end Lift
 
