@@ -8,6 +8,7 @@ import HigherToposTheory.Chapter5.ArrowLimits
 import HigherToposTheory.Chapter6.ConnectivityBaseChange
 import HigherToposTheory.Chapter7.LocalBoundaryFillers
 import all HigherToposTheory.Chapter5.TruncatedMorphisms
+import all HigherToposTheory.Chapter6.CechMonomorphism
 import all HigherToposTheory.Chapter6.SliceConnectivity
 import HigherToposTheory.Chapter6.LocalizationPrecomposition
 import LeanFormalizations.Quasicategories.HomotopyCategoryEdges
@@ -44,6 +45,16 @@ theorem isLocalizationMorphism_zero_iff_bijective [D.Quasicategory] {a b : D _�
   ⟨fun h ↦ ⟨((isLocalizationMorphism_iff_forall_isIso_nativePrecomposition _ e).1 h).1,
     fun _ hz ↦ h.bijective_homMk_comp hz⟩,
     fun h ↦ isLocalizationMorphism_zero_of_bijective e h.1 h.2⟩
+
+/-- A `0`-truncation of a `0`-truncated object is an equivalence. -/
+theorem isIso_homMk_of_isLocalizationMorphism_zero {D : SSet.{u}} [D.Quasicategory] {a b : D _⦋0⦌}
+    {e : Edge a b} (he : IsLocalizationMorphism (truncatedObjectProperty 0 D)
+      (SSet.yonedaEquiv.symm e.edge)) (ha : IsTruncatedObject 0 a) : IsIso (homMk e) := by
+  obtain ⟨hb, h⟩ := (isLocalizationMorphism_zero_iff_bijective e).1 he
+  obtain ⟨s, hs⟩ := (h a ha).2 (𝟙 _)
+  refine ⟨s, hs, (h b hb).1 ?_⟩
+  change homMk e ≫ s ≫ homMk e = homMk e ≫ 𝟙 _
+  rw [← Category.assoc, show homMk e ≫ s = 𝟙 _ from hs, Category.id_comp, Category.comp_id]
 
 /-- Let `σ : o ⟶ s` be a morphism, regarded as a point of `s`. The morphism `b : o ⟶ t` is a
 *`0`-truncation* of `σ` if there is a `0`-truncation `τ : s ⟶ t` with `τ ∘ σ = b` in the homotopy
@@ -366,6 +377,41 @@ theorem IsConstantConeMorphism.exists_iso_constantPoint [C.Quasicategory]
     (h'.map_coneEdge_edge (SSet.const k)) ((mapHomotopyCategory r).mapIso (t.uniqueUpToIso t')) ?_
   exact ((mapHomotopyCategory r).map_comp _ _).symm.trans
     (congrArg (mapHomotopyCategory r).map (t'.hom_ext (homMk h.coneEdge ≫ _) (homMk h'.coneEdge)))
+
+/-- The leg at `k` of a cone on the constant diagram at `x`, as an edge of `C`. -/
+theorem exists_edge_cotensorEvaluation (q : simplicialJoin (Δ[0] : SSet.{u}) S ⟶ C)
+    (hq : simplicialJoinInr _ _ ≫ q = SSet.const x) (k : S _⦋0⦌) :
+    ∃ ev : Edge (SSet.yonedaEquiv (simplicialJoinInl (Δ[0] : SSet.{u}) S ≫ q)) x,
+      SSet.yonedaEquiv.symm ev.edge = (simplicialJoinStdIso 0 0).inv ≫
+        simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u}) ×ₘ SSet.const k) ≫ q := by
+  refine ⟨Edge.mk (SSet.yonedaEquiv ((simplicialJoinStdIso 0 0).inv ≫
+    simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u}) ×ₘ SSet.const k) ≫ q)) ?_ ?_,
+      Equiv.symm_apply_apply _ _⟩
+  · rw [← stdSimplex.yonedaEquiv_δ_comp, ← Category.assoc,
+      CechTruncation.δ_one_comp_simplicialJoinStdIso_inv, ← Category.assoc,
+      simplicialJoinInl_naturality, Category.id_comp]
+  · rw [← stdSimplex.yonedaEquiv_δ_comp, ← Category.assoc,
+      CechTruncation.δ_zero_comp_simplicialJoinStdIso_inv, ← Category.assoc,
+      simplicialJoinInr_naturality, Category.assoc, hq, SSet.comp_const, SSet.yonedaEquiv_const]
+
+/-- The evaluation at `k`, as an object of the slice over `x`, is the leg of the cone at `k`. -/
+theorem cotensorEvaluation_eq_overcategoryVertex {q : simplicialJoin (Δ[0] : SSet.{u}) S ⟶ C}
+    (hq : simplicialJoinInr _ _ ≫ q = SSet.const x) {k : S _⦋0⦌} {a : C _⦋0⦌} {ev : Edge a x}
+    (hev : SSet.yonedaEquiv.symm ev.edge = (simplicialJoinStdIso 0 0).inv ≫
+      simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u}) ×ₘ SSet.const k) ≫ q) :
+    cotensorEvaluation q hq k = overcategoryVertex ev := by
+  apply (simplicialOvercategoryVertexEquiv _).injective
+  apply Subtype.ext
+  rw [simplicialOvercategoryVertexEquiv_overcategoryVertex, cotensorEvaluation, coneSliceVertex,
+    Equiv.apply_symm_apply, hev]
+  exact (Iso.hom_inv_id_assoc (simplicialJoinStdIso.{u} 0 0) _).symm
+
+/-- The projection of `constantPoint` to `C` is the constant map `x → x ^ S`. -/
+theorem IsConstantConeMorphism.map_projection_constantPoint_edge
+    {q : simplicialJoin (Δ[0] : SSet.{u}) S ⟶ C} {κ : simplicialJoin (Δ[1] : SSet.{u}) S ⟶ C}
+    (h : IsConstantConeMorphism x q κ) (k : S _⦋0⦌) :
+    ((h.constantPoint k).map (simplicialOvercategoryProjection _)).edge = h.apexEdge.edge :=
+  (h.precomp (SSet.const k)).map_projection_coneEdge_edge.trans (h.precomp_apexEdge_edge _)
 
 private theorem categoricalEquivalences_of_trivialKanFibrations {A B : SSet.{u}} {f : A ⟶ B}
     (hf : trivialKanFibrations f) : categoricalEquivalences f := by
@@ -694,15 +740,10 @@ theorem cotensorEvaluation_boundaryLastVertex {n : ℕ}
     (hq : simplicialJoinInr _ _ ≫ q = SSet.const x) {a : C _⦋0⦌} {ev : Edge a x}
     (hev : SSet.yonedaEquiv.symm ev.edge = sphereEvaluationEdge n ≫ q) :
     cotensorEvaluation q hq (boundaryLastVertex n) = overcategoryVertex ev := by
-  apply (simplicialOvercategoryVertexEquiv _).injective
-  apply Subtype.ext
-  rw [simplicialOvercategoryVertexEquiv_overcategoryVertex, cotensorEvaluation, coneSliceVertex,
-    Equiv.apply_symm_apply, hev]
+  refine cotensorEvaluation_eq_overcategoryVertex hq (hev.trans ?_)
   have hs : sphereEvaluationEdge.{u} n = (simplicialJoinStdIso 0 0).inv ≫
       simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u}) ×ₘ SSet.const (boundaryLastVertex n)) := rfl
-  rw [hs]
-  exact ((congrArg (_ ≫ ·) (Category.assoc _ _ _)).trans
-    (Iso.hom_inv_id_assoc (simplicialJoinStdIso.{u} 0 0) _)).symm
+  rw [hs, Category.assoc]
 
 /-- The homotopy group of `x` in degree `n` is trivial in the sense of `HasTrivialHomotopyGroup` if
 and only if it exists and is a final object of the slice over `x`. -/
@@ -942,6 +983,24 @@ theorem IsRelativeSphereHomotopyGroup.isFinal_iff [C.Quasicategory] {x y : C _�
     ← isTruncatedObject_neg_two_iff_isFinal, ← isTruncatedObject_iff_of_iso i]
   exact isTruncatedObject_iff_of_categoricalEquivalence (categoricalEquivalences_sliceMapOfEq
     (isRightFibration_simplicialOvercategoryProjection _) _ _) T
+
+/-- The homotopy group of `f` in degree `n` is trivial in the sense of `HasTrivialHomotopyGroup` if
+and only if it exists and is a final object of the slice over the source. -/
+theorem hasTrivialHomotopyGroup_iff_exists_isFinal_relative [C.Quasicategory] {x y : C _⦋0⦌}
+    (f : Edge x y) (n : ℕ) (k : (∂Δ[n + 1] : SSet.{u}) _⦋0⦌) :
+    HasTrivialHomotopyGroup (overcategoryVertex f) n ↔
+      ∃ (t : (simplicialOvercategory (SSet.const x : (Δ[0] : SSet.{u}) ⟶ C)) _⦋0⦌)
+        (b : Edge (overcategoryVertex (Edge.id x)) t), IsRelativeSphereHomotopyGroup f n k b ∧
+          IsFinal _ t := by
+  let : (simplicialOvercategory (SSet.const y : (Δ[0] : SSet.{u}) ⟶ C)).Quasicategory :=
+    quasicategory_simplicialOvercategory _
+  constructor
+  · intro h
+    obtain ⟨T, B, hB, -⟩ := (hasTrivialHomotopyGroup_iff_exists_isFinal n k).1 h
+    have hb : IsRelativeSphereHomotopyGroup f n k _ := ⟨T, B, hB, Iso.refl _, Category.comp_id _⟩
+    exact ⟨_, _, hb, hb.isFinal_iff.2 h⟩
+  · rintro ⟨t, b, hb, ht⟩
+    exact hb.isFinal_iff.1 ht
 
 end Relative
 

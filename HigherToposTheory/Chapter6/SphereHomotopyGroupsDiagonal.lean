@@ -21,8 +21,8 @@ import all HigherToposTheory.Chapter6.SphereHomotopyGroups
 public section
 
 open CategoryTheory Limits MonoidalCategory CartesianMonoidalCategory MonoidalClosed Opposite SSet
-open LeanFormalizations.Quasicategories (IsFinal arrowEndpoint exists_edge_of_homotopyCategory_hom
-  leftJoinExtensions leftJoinExtensionsProjection)
+open LeanFormalizations.Quasicategories (IsFinal arrowEndpoint boundaryLastVertex
+  exists_edge_of_homotopyCategory_hom leftJoinExtensions leftJoinExtensionsProjection)
 open SSet.HomotopyCategory (homMk)
 open scoped Simplicial CategoryTheory.Prod
 
@@ -245,6 +245,207 @@ theorem isRelativeSphereHomotopyGroup_diagonal_iff [C.Quasicategory] {x y p : C 
     (IsCotensorComponents.iff_of_weakEquivalence hg ⟨R, hR, hRlim⟩).symm
 
 end Shift
+
+/-! ### Truncated morphisms -/
+
+section Truncated
+
+variable {C : SSet.{u}} [C.Quasicategory]
+
+private theorem isTruncatedMorphism_left_of_isPullbackSquare {s : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ C}
+    (hs : IsPullbackSquare s) {x a b c : C _⦋0⦌} {xa : Edge x a} {xb : Edge x b} {ac : Edge a c}
+    {bc : Edge b c} (h : IsSquareWithSides s xa xb ac bc) {k : ℤ} (hbc : IsTruncatedMorphism k bc) :
+    IsTruncatedMorphism k xa := by
+  obtain ⟨v₀, v₁, F, hF, h₁, -, -, h₄⟩ :=
+    exists_edge_of_square h.left h.top h.bottom h.right
+  have hC : IsCartesianEdge (arrowEndpoint C 1) (SSet.yonedaEquiv.symm F.edge) := by
+    rw [hF, isCartesianEdge_arrowTarget_iff_isPullbackSquare, MonoidalClosed.uncurry_curry]
+    exact hs
+  have ht := ((isCartesianEdge_arrowTarget_iff_isLimitDiagram _).1
+    hC).isTruncatedMorphism_of_pullback (k := k) (by
+      rw [edgeMap_target F]
+      exact (isTruncatedMorphism_iff_of_edge h₄).1 hbc)
+  rw [edgeMap_source F] at ht
+  exact (isTruncatedMorphism_iff_of_edge h₁).2 ht
+
+variable {x y : C _⦋0⦌} {f : Edge x y}
+
+/-- For a `0`-truncated morphism `f : x ⟶ y` the evaluation `x ×_y x ⟶ x` is `0`-truncated, so it
+is `π_0(f)`. It is an equivalence if and only if `f` is a monomorphism. -/
+private theorem hasTrivialHomotopyGroup_zero_iff_of_isTruncatedMorphism
+    {q : simplicialJoin (Δ[0] : SSet.{u}) twoPoints ⟶
+      simplicialOvercategory (SSet.const y : (Δ[0] : SSet.{u}) ⟶ C)}
+    {κ : simplicialJoin (Δ[1] : SSet.{u}) twoPoints ⟶
+      simplicialOvercategory (SSet.const y : (Δ[0] : SSet.{u}) ⟶ C)}
+    (h : IsConstantConeMorphism (overcategoryVertex f) q κ) (hlim : IsLimitDiagram q)
+    (hR : ∃ R : simplicialJoin (Δ[0] : SSet.{u}) (∂Δ[0 + 1] : SSet.{u}) ⟶
+        simplicialOvercategory (SSet.const y : (Δ[0] : SSet.{u}) ⟶ C),
+      simplicialJoinInr _ _ ≫ R = SSet.const (overcategoryVertex f) ∧ IsLimitDiagram R)
+    (hf : IsTruncatedMorphism 0 f) :
+    HasTrivialHomotopyGroup (overcategoryVertex f) 0 ↔ IsTruncatedMorphism (-1) f := by
+  let v := overcategoryVertex f
+  let : (simplicialOvercategory (SSet.const y : (Δ[0] : SSet.{u}) ⟶ C)).Quasicategory :=
+    quasicategory_simplicialOvercategory _
+  let : (simplicialOvercategory (SSet.const v : (Δ[0] : SSet.{u}) ⟶ _)).Quasicategory :=
+    quasicategory_simplicialOvercategory _
+  have hπ := isRightFibration_simplicialOvercategoryProjection
+    (SSet.const y : (Δ[0] : SSet.{u}) ⟶ C)
+  have hq := h.inr_comp_target
+  let k : (twoPoints : SSet.{u}) _⦋0⦌ := SSet.yonedaEquiv coprod.inl
+  let k' : (twoPoints : SSet.{u}) _⦋0⦌ := SSet.yonedaEquiv coprod.inr
+  have hk : (SSet.const k : (Δ[0] : SSet.{u}) ⟶ twoPoints) = coprod.inl := by
+    rw [← SSet.yonedaEquiv_symm_zero, Equiv.symm_apply_apply]
+  have hk' : (SSet.const k' : (Δ[0] : SSet.{u}) ⟶ twoPoints) = coprod.inr := by
+    rw [← SSet.yonedaEquiv_symm_zero, Equiv.symm_apply_apply]
+  obtain ⟨ev, hev⟩ := exists_edge_cotensorEvaluation q hq k
+  obtain ⟨ev', hev'⟩ := exists_edge_cotensorEvaluation q hq k'
+  have he := cotensorEvaluation_eq_overcategoryVertex hq hev
+  rw [hk] at hev
+  rw [hk'] at hev'
+  obtain ⟨S, hS, hsq⟩ := hlim.exists_isPullbackSquare_twoPoints hq hev hev'
+  -- The evaluation is a base change of `f`.
+  have hv : IsTruncatedMorphism 0 (overVertexEdgeStruct y v) := by
+    rw [isTruncatedMorphism_iff_isTruncatedObject_overcategory,
+      overcategoryVertex_overVertexEdgeStruct]
+    exact (isTruncatedMorphism_iff_isTruncatedObject_overcategory 0 f).1 hf
+  have hevT : IsTruncatedObject 0 (cotensorEvaluation q hq k) := by
+    rw [he, ← isTruncatedMorphism_iff_isTruncatedObject_overcategory, hπ.isTruncatedMorphism_map_iff]
+    exact isTruncatedMorphism_left_of_isPullbackSquare hS hsq hv
+  -- The evaluation is final if and only if the diagonal is an equivalence.
+  have hfin : IsFinal _ (cotensorEvaluation q hq k) ↔ IsTruncatedMorphism (-1) f := by
+    rw [isTruncatedMorphism_iff_isTruncatedObject_overcategory,
+      h.isTruncatedObject_iff_apexEdge hlim le_rfl,
+      ← isTruncatedMorphism_iff_of_edge (h.map_projection_constantPoint_edge k),
+      ← (isRightFibration_simplicialOvercategoryProjection _).isTruncatedMorphism_map_iff]
+    have hid := (isTruncatedObject_neg_two_iff_isFinal _).2 (isFinal_overcategoryVertex_id v)
+    constructor
+    · intro ht
+      exact (isTruncatedObject_source_iff_isTruncatedMorphism
+        ((isTruncatedObject_neg_two_iff_isFinal _).2 ht) _).1 hid
+    · intro ht
+      have := (isTruncatedMorphism_neg_two_iff_isIso _).1 ht
+      exact (isTruncatedObject_neg_two_iff_isFinal _).1
+        ((isTruncatedObject_iff_of_iso (asIso (homMk (h.constantPoint k))) (-2)).1 hid)
+  rw [← hfin, hasTrivialHomotopyGroup_iff_exists_isFinal 0 (twoPointsBoundaryIso.hom.app _ k)]
+  have hloc (T) (B : Edge (overcategoryVertex (Edge.id v)) T) :
+      IsSphereHomotopyGroup 0 (twoPointsBoundaryIso.hom.app _ k) B →
+        Nonempty (HomotopyCategory.mk (cotensorEvaluation q hq k) ≅ HomotopyCategory.mk T) := by
+    intro hB
+    obtain ⟨τ, hτ, -⟩ := (IsCotensorComponents.precomp_of_weakEquivalence
+      (simplicialGeometricWeakEquivalences.of_isIso _) hB).isPointedZeroTruncation h hlim
+    have := isIso_homMk_of_isLocalizationMorphism_zero hτ hevT
+    exact ⟨asIso (homMk τ)⟩
+  constructor
+  · rintro ⟨T, B, hB, hT⟩
+    obtain ⟨i⟩ := hloc T B hB
+    exact (isTruncatedObject_neg_two_iff_isFinal _).1 ((isTruncatedObject_iff_of_iso i (-2)).2
+      ((isTruncatedObject_neg_two_iff_isFinal _).2 hT))
+  · intro ht
+    refine ⟨_, h.constantPoint k, (IsCotensorComponents.iff_of_weakEquivalence
+      (simplicialGeometricWeakEquivalences.of_isIso _) hR).2 ⟨q, κ, h, hlim, Edge.id _, ?_, ?_⟩, ht⟩
+    · rw [isLocalizationMorphism_zero_iff_bijective]
+      refine ⟨hevT, fun z _ ↦ ?_⟩
+      have : (fun s : HomotopyCategory.mk (cotensorEvaluation q hq k) ⟶ HomotopyCategory.mk z ↦
+          homMk (Edge.id _) ≫ s) = id := by
+        funext s
+        rw [HomotopyCategory.homMk_id, Category.id_comp]
+        rfl
+      rw [this]
+      exact Function.bijective_id
+    · rw [HomotopyCategory.homMk_id, Category.comp_id]
+
+variable (hC : ∀ (K : SSet.{u}) [K.Finite] (d : K ⟶ C), ∃ q : simplicialJoin (Δ[0] : SSet.{u}) K ⟶ C,
+  simplicialJoinInr _ _ ≫ q = d ∧ IsLimitDiagram q)
+
+include hC
+
+omit [C.Quasicategory] in
+/-- Finite limits of the ambient quasicategory give finite limits in its slices. -/
+private theorem exists_isLimitDiagram_slice (y : C _⦋0⦌) (K : SSet.{u}) [K.Finite]
+    (d : K ⟶ simplicialOvercategory (SSet.const y : (Δ[0] : SSet.{u}) ⟶ C)) :
+    ∃ q : simplicialJoin (Δ[0] : SSet.{u}) K ⟶ simplicialOvercategory _,
+      simplicialJoinInr _ _ ≫ q = d ∧ IsLimitDiagram q := by
+  have : (simplicialJoin K (Δ[0] : SSet.{u})).Finite := finite_rightCone K
+  obtain ⟨r, hr, hlim⟩ := hC _ (overcategoryJoinDiagram _ d)
+  obtain ⟨q, hq, -, hq'⟩ := exists_limitDiagram_overcategory _ d hr hlim
+  exact ⟨q, hq, hq'⟩
+
+/-- The homotopy groups of the diagonal are trivial when those of the morphism are, one degree
+higher. -/
+private theorem exists_diagonal (f : Edge x y) :
+    ∃ (p : C _⦋0⦌) (δ : Edge x p),
+      (∀ n : ℕ, HasTrivialHomotopyGroup (overcategoryVertex f) (n + 1) ↔
+        HasTrivialHomotopyGroup (overcategoryVertex δ) n) ∧
+      (∀ k : ℤ, -1 ≤ k → (IsTruncatedMorphism k f ↔ IsTruncatedMorphism (k - 1) δ)) := by
+  let : (simplicialOvercategory (SSet.const y : (Δ[0] : SSet.{u}) ⟶ C)).Quasicategory :=
+    quasicategory_simplicialOvercategory _
+  have : (twoPoints : SSet.{u}).Finite := SSet.finite_of_iso twoPointsBoundaryIso.symm
+  obtain ⟨q, hq, hlim⟩ := exists_isLimitDiagram_slice hC y twoPoints
+    (SSet.const (overcategoryVertex f))
+  obtain ⟨κ, h⟩ := hlim.exists_isConstantConeMorphism hq
+  let π := simplicialOvercategoryProjection (SSet.const y : (Δ[0] : SSet.{u}) ⟶ C)
+  let δ : Edge x _ := (h.apexEdge.map π).ofEq
+    (simplicialOvercategoryProjection_overcategoryVertex f) rfl
+  refine ⟨_, δ, fun n ↦ ?_, fun k hk ↦ ?_⟩
+  · let k₀ := boundaryLastVertex.{u} n
+    rw [hasTrivialHomotopyGroup_iff_exists_isFinal_relative f (n + 1) (boundaryLastVertex (n + 1)),
+      hasTrivialHomotopyGroup_iff_exists_isFinal_relative δ n k₀]
+    exact exists_congr fun t ↦ exists_congr fun b ↦ and_congr_left fun _ ↦
+      (isRelativeSphereHomotopyGroup_diagonal_iff f h hlim rfl
+        (exists_isLimitDiagram_slice hC y _ _) k₀ _ b).symm
+  · rw [isTruncatedMorphism_iff_isTruncatedObject_overcategory,
+      h.isTruncatedObject_iff_apexEdge hlim hk,
+      (isRightFibration_simplicialOvercategoryProjection _).isTruncatedMorphism_map_iff]
+    exact isTruncatedMorphism_iff_of_edge rfl
+
+/-- For an `n`-truncated morphism `f`, `n ≥ 0`, the homotopy group of `f` in degree `n` is trivial
+if and only if `f` is `(n - 1)`-truncated. -/
+theorem hasTrivialHomotopyGroup_iff_of_isTruncatedMorphism {n : ℕ} (hf : IsTruncatedMorphism n f) :
+    HasTrivialHomotopyGroup (overcategoryVertex f) n ↔ IsTruncatedMorphism ((n : ℤ) - 1) f := by
+  induction n generalizing x y with
+  | zero =>
+    let : (simplicialOvercategory (SSet.const y : (Δ[0] : SSet.{u}) ⟶ C)).Quasicategory :=
+      quasicategory_simplicialOvercategory _
+    have : (twoPoints : SSet.{u}).Finite := SSet.finite_of_iso twoPointsBoundaryIso.symm
+    obtain ⟨q, hq, hlim⟩ := exists_isLimitDiagram_slice hC y twoPoints
+      (SSet.const (overcategoryVertex f))
+    obtain ⟨κ, h⟩ := hlim.exists_isConstantConeMorphism hq
+    exact hasTrivialHomotopyGroup_zero_iff_of_isTruncatedMorphism h hlim
+      (exists_isLimitDiagram_slice hC y _ _) hf
+  | succ n ih =>
+    obtain ⟨p, δ, h₁, h₂⟩ := exists_diagonal hC f
+    have hn : (((n + 1 : ℕ) : ℤ) - 1) = n := by omega
+    have hδ : IsTruncatedMorphism n δ := by
+      have := (h₂ _ (by omega)).1 hf
+      rwa [hn] at this
+    rw [h₁ n, ih hδ, hn, h₂ n (by omega)]
+
+/-- **Comparison with the recursive homotopy groups.** Let `f` be an `n`-truncated morphism. The
+homotopy group of `f` in degree `n`, defined by spheres, is trivial if and only if the one computed
+from iterated diagonals in `RelativeHomotopyGroup` is trivial. -/
+theorem IsRelativeSphereHomotopyGroup.isFinal_iff_isTrivial {n : ℕ}
+    (hf : IsTruncatedMorphism n f) {k : (∂Δ[n + 1] : SSet.{u}) _⦋0⦌}
+    {t : (simplicialOvercategory (SSet.const x : (Δ[0] : SSet.{u}) ⟶ C)) _⦋0⦌}
+    {b : Edge (overcategoryVertex (Edge.id x)) t} (hb : IsRelativeSphereHomotopyGroup f n k b)
+    (P : RelativeHomotopyGroup n f) : IsFinal _ t ↔ P.IsTrivial hf := by
+  rw [hb.isFinal_iff, hasTrivialHomotopyGroup_iff_of_isTruncatedMorphism hC hf, P.isTrivial_iff hf]
+
+/-- **HTT Proposition 6.5.1.7 for the homotopy groups defined by spheres.** Let `f` be an
+`n`-truncated morphism. Its homotopy groups in degrees above `n` are trivial, and if `n ≥ 0` and
+the homotopy group in degree `n` is trivial, then `f` is `(n - 1)`-truncated. -/
+theorem sphereHomotopyGroups_of_isTruncatedMorphism {n : ℤ} (hf : IsTruncatedMorphism n f) {m : ℕ}
+    {k : (∂Δ[m + 1] : SSet.{u}) _⦋0⦌}
+    {t : (simplicialOvercategory (SSet.const x : (Δ[0] : SSet.{u}) ⟶ C)) _⦋0⦌}
+    {b : Edge (overcategoryVertex (Edge.id x)) t} (hb : IsRelativeSphereHomotopyGroup f m k b) :
+    (n < m → IsFinal _ t) ∧ ((m : ℤ) = n → IsFinal _ t → IsTruncatedMorphism (n - 1) f) := by
+  constructor
+  · intro hm
+    exact hb.isFinal_iff.2 ((hasTrivialHomotopyGroup_iff_of_isTruncatedMorphism hC
+      (hf.mono hm.le)).2 (hf.mono (by omega)))
+  · rintro rfl ht
+    exact (hasTrivialHomotopyGroup_iff_of_isTruncatedMorphism hC hf).1 (hb.isFinal_iff.1 ht)
+
+end Truncated
 
 end
 
