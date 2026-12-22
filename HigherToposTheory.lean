@@ -1651,3 +1651,5 @@ public import HigherToposTheory.Chapter6.DescentToDiscreteObjects
 public import HigherToposTheory.Chapter6.DiscreteObjectLimits
 public import HigherToposTheory.Chapter7.EffectiveEpimorphismZeroTruncation
 public import HigherToposTheory.Chapter6.LocalicTopoi
+public import HigherToposTheory.Chapter6.TopologicalStronglySaturated
+public import HigherToposTheory.Chapter6.LocalicTopologicalLocalizations
