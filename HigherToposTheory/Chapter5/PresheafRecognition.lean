@@ -10,7 +10,6 @@ import HigherToposTheory.Chapter4.FullSubcategoryFactorization
 import HigherToposTheory.Chapter4.FullVertexImageFunctor
 import HigherToposTheory.Chapter5.FreeCocompletionUniqueness
 import HigherToposTheory.Chapter5.FullyFaithfulPresheafFunctors
-import HigherToposTheory.Chapter6.UniversalColimits
 import HigherToposTheory.Chapter7.LeftAdjointableReflections
 import HigherToposTheory.Chapter1.CategoricalEquivalenceClosure
 import LeanFormalizations.Quasicategories.CoherentCylinder

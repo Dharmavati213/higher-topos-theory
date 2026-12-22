@@ -7,13 +7,10 @@ public import HigherToposTheory.Chapter6.SmallUniversalColimits
 
 import HigherToposTheory.Chapter5.AdjointColimitPreservation
 import HigherToposTheory.Chapter5.AdjunctionEquivalences
-import HigherToposTheory.Chapter5.PresheafSlices
-import HigherToposTheory.Chapter6.DiagonalConnectivity
 import HigherToposTheory.Chapter6.LeftExactLocalizations.Forward
 import HigherToposTheory.Chapter6.ToposAdjointFunctors
 import HigherToposTheory.Chapter6.UniversalColimitsLocalization
 import HigherToposTheory.Chapter7.InfinityToposConnectivity
-import HigherToposTheory.Chapter7.InfinityToposPoints
 import HigherToposTheory.Chapter7.ReflectiveTopos
 
 /-!
@@ -54,7 +51,7 @@ private theorem exists_isInfinityColimit_of_admitsSmallColimits {C : SSet.{u + 1
 /-- **Small colimits in an ∞-topos are universal.** -/
 theorem IsInfinityTopos.hasSmallUniversalColimits {X : SSet.{u + 1}}
     (hX : IsInfinityTopos.{u, u + 1} X) : HasSmallUniversalColimits.{u + 1, u} X := by
-  have := hX.quasicategory
+  have := hX.quasicategory_ambient
   obtain ⟨C, _, L, R, adj, hR, hL, -⟩ := hX
   let e : PresheafAmbient.presheaves.{u, u + 1} C ≅
       (ihom ((SSet.uliftFunctor.{u + 1, u}).obj C.op)).obj spaces.{u} :=
@@ -86,7 +83,7 @@ theorem IsQuasicategoryLeftAdjoint.isLeftExact_right {C D : SSet.{u}} {f : C ⟶
 opposite.) -/
 theorem IsInfinityTopos.admitsFiniteColimits_op {X : SSet.{u + 1}}
     (hX : IsInfinityTopos.{u, u + 1} X) : AdmitsFiniteColimits X.op := by
-  have := hX.quasicategory
+  have := hX.quasicategory_ambient
   refine admitsFiniteColimits_op_iff_exists_isInfinityLimit.2 fun K _ p ↦ ?_
   obtain ⟨r, hr, hrlim⟩ := hX.connectivityAmbient.exists_isLimitDiagram K p
   refine ⟨(simplicialOvercategoryVertexEquiv p).symm ⟨r, hr⟩, ?_⟩
@@ -102,7 +99,7 @@ theorem IsInfinityTopos.exists_rightAdjoints_slice {X : SSet.{u + 1}}
       IsQuasicategoryLeftAdjoint
         (simplicialOvercategoryProjection (SSet.const y : (Δ[0] : SSet.{u + 1}) ⟶ X)) g ∧
       IsLeftExact g ∧ PreservesSmallColimits.{u} g ∧ IsQuasicategoryLeftAdjoint g h := by
-  have := hX.quasicategory
+  have := hX.quasicategory_ambient
   have hA := hX.connectivityAmbient
   obtain ⟨g, hg, hgc⟩ := exists_rightAdjoint_simplicialOvercategoryProjection
     hA.isCartesianFibration hA.exists_isFinal y

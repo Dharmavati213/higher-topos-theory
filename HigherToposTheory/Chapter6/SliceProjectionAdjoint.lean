@@ -5,7 +5,6 @@ public import HigherToposTheory.Chapter6.UniversalColimits
 
 import HigherToposTheory.Chapter5.AdjunctionEquivalences
 import HigherToposTheory.Chapter6.GrothendieckTopologies
-import HigherToposTheory.Chapter5.LocallyCocartesianCriterion
 import all HigherToposTheory.Chapter5.FreeCocompletionUniqueness
 import all HigherToposTheory.Chapter6.SpacesDescent.OriginalCartesianMate
 import all HigherToposTheory.Chapter6.SpacesDescent.OverEdgePostcomposeCylinder

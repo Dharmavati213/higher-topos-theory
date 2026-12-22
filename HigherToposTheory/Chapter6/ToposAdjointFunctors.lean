@@ -3,7 +3,6 @@ module
 public import HigherToposTheory.Chapter5.PresheafAmbient
 public import HigherToposTheory.Chapter6.GeometricMorphismComposition
 
-import HigherToposTheory.Chapter4.FullVertexImageFunctor
 import HigherToposTheory.Chapter5.PresheafRecognition
 import HigherToposTheory.Chapter5.PresheafRightAdjoints
 import HigherToposTheory.Chapter5.RepresentableRightFibrationAdjunction
@@ -11,7 +10,6 @@ import HigherToposTheory.Chapter6.EffectiveEpimorphisms
 import HigherToposTheory.Chapter6.LeftExactLocalizations.LocalizationLimitReflection
 import HigherToposTheory.Chapter6.SliceTopoi
 import HigherToposTheory.Chapter6.UniversalColimits
-import HigherToposTheory.Chapter7.GeometricMorphismHomotopyDimension
 import HigherToposTheory.Chapter7.PresheafHomotopyDimension
 import HigherToposTheory.Chapter7.PointedGroupObjects
 import all HigherToposTheory.Chapter6.RightFibrationLocalizations
@@ -100,8 +98,8 @@ private theorem exists_rightAdjoint_of_mono {X Y : SSet.{max (u + 1) v}}
     (hX : IsInfinityTopos.{u, v} X) (hY : IsInfinityTopos.{u, v} Y) {B : SSet.{u}}
     (i : Y ⟶ PresheafAmbient.presheaves.{u, v} B) [Mono i] {f : X ⟶ Y}
     (hf : PreservesSmallColimits.{u} f) : ∃ g, IsQuasicategoryLeftAdjoint f g := by
-  have := hX.quasicategory
-  have := hY.quasicategory
+  have := hX.quasicategory_ambient
+  have := hY.quasicategory_ambient
   have hYc : AdmitsSmallColimits.{u} Y := hY.admitsSmallColimits
   obtain ⟨C, _, L, R, adj, hR, -⟩ := hX
   rw [exists_rightAdjoint_iff_pullback_preservesRepresentability,
@@ -145,8 +143,8 @@ colimits has a right adjoint. -/
 theorem IsInfinityTopos.exists_rightAdjoint {X Y : SSet.{max (u + 1) v}}
     (hX : IsInfinityTopos.{u, v} X) (hY : IsInfinityTopos.{u, v} Y) {f : X ⟶ Y}
     (hf : PreservesSmallColimits.{u} f) : ∃ g, IsQuasicategoryLeftAdjoint f g := by
-  have := hX.quasicategory
-  have := hY.quasicategory
+  have := hX.quasicategory_ambient
+  have := hY.quasicategory_ambient
   obtain ⟨B, _, L, R, adj, hR, -⟩ := id hY
   -- Replace `Y` by a full subcategory of presheaves, whose comma categories are small.
   let D : SSet.{max (u + 1) v} := essentialImageSubcategory R

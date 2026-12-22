@@ -8,7 +8,6 @@ import all HigherToposTheory.Chapter5.OvercategoryCompleteCompactness
 import all HigherToposTheory.Chapter5.PrintedPresheafEvaluation
 import HigherToposTheory.Chapter1.KanModelStructure
 import HigherToposTheory.Chapter1.ProperModelCategories
-import HigherToposTheory.Chapter2.OneSidedFibrationsKanBase
 
 /-!
 # Completely compact objects and right fibrations

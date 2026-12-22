@@ -17,7 +17,6 @@ import HigherToposTheory.Chapter6.UniversalColimits
 import HigherToposTheory.Chapter7.GeometricMorphismHomotopyDimension
 import HigherToposTheory.Chapter7.InfinityToposConnectivity
 import HigherToposTheory.Chapter7.InfinityToposPoints
-import HigherToposTheory.Chapter7.PointedGroupObjects
 import HigherToposTheory.Chapter7.ReflectiveTopos
 import all HigherToposTheory.Chapter4.FiniteCofinalDesingularization
 import all HigherToposTheory.Chapter5.FreeCocompletionUniqueness
@@ -173,8 +172,8 @@ theorem IsQuasicategoryLeftAdjoint.isColimitDiagram_comp_right {P X K : SSet.{v}
 /-! ### Recognition and invariance of ∞-topoi -/
 
 /-- The underlying simplicial set of an ∞-topos is a quasicategory. -/
-theorem IsInfinityTopos.quasicategory {X : SSet.{max (u + 1) v}} (hX : IsInfinityTopos.{u, v} X) :
-    X.Quasicategory := by
+theorem IsInfinityTopos.quasicategory_ambient {X : SSet.{max (u + 1) v}}
+    (hX : IsInfinityTopos.{u, v} X) : X.Quasicategory := by
   obtain ⟨_, _, _, _, ⟨M, -, -⟩, -⟩ := hX
   exact M.targetQuasicategory
 
@@ -217,7 +216,7 @@ theorem isInfinityTopos_of_presheafEquivalence {S : SSet.{u}} [S.Quasicategory]
 theorem IsInfinityTopos.of_categoricalEquivalences {X Y : SSet.{max (u + 1) v}} [Y.Quasicategory]
     (hX : IsInfinityTopos.{u, v} X) {e : X ⟶ Y} (he : categoricalEquivalences e) :
     IsInfinityTopos.{u, v} Y := by
-  have := hX.quasicategory
+  have := hX.quasicategory_ambient
   obtain ⟨C, _, L, R, adj, hR, hL, κ, hκ⟩ := hX
   obtain ⟨s, h₁, h₂⟩ := exists_homotopyInverse he
   have hs : categoricalEquivalences s := (categoricalEquivalences_iff_exists_inverse s).2 ⟨e,
@@ -240,7 +239,7 @@ private theorem isInfinityTopos_slice_of_mono {X : SSet.{u + 1}} (hX : IsInfinit
     {B : SSet.{u}} (i : X ⟶ PresheafAmbient.presheaves.{u, u + 1} B) [Mono i] (y : X _⦋0⦌) :
     IsInfinityTopos.{u, u + 1}
       (simplicialOvercategory (SSet.const y : (Δ[0] : SSet.{u + 1}) ⟶ X)) := by
-  have := hX.quasicategory
+  have := hX.quasicategory_ambient
   have hXc : AdmitsSmallColimits.{u} X := hX.admitsSmallColimits
   obtain ⟨C, _, L, R, adj, hR, hL, κ, hκ⟩ := hX
   let y₀ : (Δ[0] : SSet.{u + 1}) ⟶ X := SSet.const y
@@ -300,7 +299,7 @@ theorem isInfinityTopos_simplicialOvercategory {X : SSet.{u + 1}}
     (hX : IsInfinityTopos.{u, u + 1} X) (y : X _⦋0⦌) :
     IsInfinityTopos.{u, u + 1}
       (simplicialOvercategory (SSet.const y : (Δ[0] : SSet.{u + 1}) ⟶ X)) := by
-  have := hX.quasicategory
+  have := hX.quasicategory_ambient
   obtain ⟨C, _, L, R, adj, hR, -⟩ := id hX
   -- Replace `X` by a full subcategory of presheaves, whose comma categories are small.
   let D : SSet.{u + 1} := essentialImageSubcategory R

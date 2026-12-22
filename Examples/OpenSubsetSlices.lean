@@ -53,8 +53,8 @@ theorem slice_equivalence : categoricalEquivalences
 open point is not final. -/
 theorem not_categoricalEquivalences_restriction : ¬ categoricalEquivalences restriction := by
   intro h
-  have : Sheaves.Quasicategory := (isInfinityTopos_sheavesOfSpace Sierpinski).quasicategory
-  have := (isInfinityTopos_sheavesOfSpace openPoint).quasicategory
+  have : Sheaves.Quasicategory := (isInfinityTopos_sheavesOfSpace Sierpinski).quasicategory_ambient
+  have := (isInfinityTopos_sheavesOfSpace openPoint).quasicategory_ambient
   have hfin : IsFinal Sheaves (openSubterminal openPoint) := by
     refine (isFinal_iff_of_isCategoricalEquivalence (.of_categoricalEquivalences _ h) _).1 ?_
     refine (isFinal_sheavesOfSpace_iff exists_isFinal_spaces _).2 fun O ↦ ?_
