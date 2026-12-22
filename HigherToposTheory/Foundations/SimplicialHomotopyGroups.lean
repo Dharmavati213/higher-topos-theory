@@ -540,7 +540,58 @@ lemma mul_comm' (a b : SimplicialHomotopyGroup X (n + 2) x) : a * b = b * a := b
 noncomputable instance instCommGroup : CommGroup (SimplicialHomotopyGroup X (n + 2) x) where
   mul_comm := mul_comm'
 
+/-- The homotopy addition relation for a window: if an `(n+3)`-simplex has faces
+`a₀, a₁, a₂, a₃` at `d_n, …, d_{n+3}` and all other faces at the basepoint, then
+`[a₀] - [a₁] + [a₂] - [a₃] = 0` in the abelian group `π_{n+2}(X, x)`. -/
+lemma mk_mul_mk_eq_of_window {a₀ a₁ a₂ a₃ : X.PtSimplex (n + 2) x}
+    (σ : Window ![a₀, a₁, a₂, a₃]) : mk a₀ * mk a₂ = mk a₁ * mk a₃ := by
+  let f := mulSimplex a₃ a₁ (Fin.last (n + 1))
+  let T : Fin 5 → Fin 5 → X.PtSimplex (n + 2) x :=
+    ![![.const, .const, a₀, a₀, .const], ![.const, .const, a₁, f, a₃],
+      ![.const, .const, .const, a₂, a₃], ![.const, .const, .const, .const, .const],
+      ![.const, .const, .const, .const, .const]]
+  obtain ⟨w⟩ := exists_fill T 3 (fun k hk ↦ by
+    fin_cases k
+    · exact ⟨(windowS₁ a₀).copy (by funext t; fin_cases t <;> rfl)⟩
+    · exact ⟨(ofMulStruct₁ (mulStruct a₃ a₁ _)).copy (by funext t; fin_cases t <;> rfl)⟩
+    · exact ⟨σ.copy (by funext t; fin_cases t <;> rfl)⟩
+    · exact absurd rfl hk
+    · exact ⟨(windowS₁ a₃).copy (by funext t; fin_cases t <;> rfl)⟩)
+  have h₀ := (w.copy (by funext t; fin_cases t <;> rfl) :
+    Window ![a₀, f, a₂, .const]).toMulStruct₀
+  rw [mul_comm (mk a₀), mul_comm (mk a₁), mk_mul_mk a₂ a₀, mk_mul_mk a₃ a₁,
+    ← mk_eq_mk_of_mulStruct₀_of_mulStruct₁ h₀ (mulStruct a₂ a₀ _)]
+
 end Commutative
+
+/-- **Homotopy addition theorem in dimension 3.** If all faces of a `3`-simplex `σ` of a
+Kan complex are pointed `2`-simplices `a₀, a₁, a₂, a₃` at `x`, then
+`[a₀] - [a₁] + [a₂] - [a₃] = 0` in `π₂(X, x)`. -/
+theorem homotopyAddition_three (σ : Δ[3] ⟶ X) (a : Fin 4 → X.PtSimplex 2 x)
+    (h : ∀ i, stdSimplex.δ i ≫ σ = (a i).map) :
+    mk (a 0) * mk (a 2) = mk (a 1) * mk (a 3) := by
+  have ha : a = ![a 0, a 1, a 2, a 3] := by funext i; fin_cases i <;> rfl
+  refine mk_mul_mk_eq_of_window (n := 0) ⟨σ, fun t ↦ ?_⟩
+  rw [h, Window.face_of_eq _ _ t (by simp), ← ha]
+
+
+/-- **Homotopy addition theorem in dimension 2.** If all faces of a `2`-simplex `σ` are
+pointed `1`-simplices `a₀, a₁, a₂` at `x` (so `σ` is a triangle of loops), then
+`[a₁] = [a₂] · [a₀]` in `π₁(X, x)`. -/
+theorem homotopyAddition_two (σ : Δ[2] ⟶ X) (a : Fin 3 → X.PtSimplex 1 x)
+    (h : ∀ i, stdSimplex.δ i ≫ σ = (a i).map) :
+    mk (a 2) * mk (a 0) = mk (a 1) :=
+  mk_mul_mk_of_mulStruct
+    { map := σ
+      δ_castSucc_castSucc_map := h 0
+      δ_succ_castSucc_map := h 1
+      δ_succ_succ_map := h 2
+      δ_map_of_lt j hj := by simp at hj
+      δ_map_of_gt j hj := by
+        rw [Fin.lt_def] at hj
+        have := j.isLt
+        simp at hj
+        omega }
 
 end Positive
 
