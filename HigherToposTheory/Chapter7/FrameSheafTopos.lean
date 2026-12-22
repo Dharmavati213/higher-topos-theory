@@ -24,6 +24,29 @@ import all HigherToposTheory.Chapter7.SpacesEffectiveEpimorphisms
 
 /-!
 # The ∞-topos of sheaves of spaces on a frame
+
+Let `P` be a small frame, that is, a complete lattice in which finite infima distribute over all
+suprema. A presheaf `F` of spaces on `P` is a sheaf if `F(sup S)` is the limit of the values `F(x)`
+for `x ∈ S`, for every lower set `S` of `P`. We show that the sheaves form an ∞-topos
+(`isInfinityTopos_latticeSheafObjects`). For the open subsets of a topological space this is a
+special case of [HTT Proposition
+6.2.2.7](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=597).
+
+## Method
+
+The book localizes the presheaves at the covering sieves and shows that this localization is
+topological. We use a different argument. A sheaf on `P` is the same as a presheaf `G` of spaces on
+the lower sets of `P` such that
+
+1. `G` is the right Kan extension of its restriction to the principal lower sets, and
+2. `G` is pulled back along the supremum map from the lower sets to `P`
+
+(`Chapter7/SievePresheaves.lean`). Each of the two conditions defines a left exact reflective
+subcategory. For the second one we need that suprema of lower sets commute with finite infima, and
+this is where `P` has to be a frame. The intersection of the two subcategories is again left exact
+reflective, by the transfinite construction in `Chapter7/LeftExactReflectionIntersections.lean`: the
+two reflections are applied in turn. Both subcategories are closed under `κ`-filtered colimits for
+some `κ`, and this gives the accessibility.
 -/
 
 public section

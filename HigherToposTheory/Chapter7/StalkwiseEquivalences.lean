@@ -14,7 +14,34 @@ import all HigherToposTheory.Chapter7.LocalFillersHomotopyGroups
 import all HigherToposTheory.Chapter7.SkyscraperSheaves
 
 /-!
-# Stalkwise equivalences of sheaves of spaces are `∞`-connective
+# Stalkwise equivalences of sheaves of spaces are the `∞`-connective morphisms
+
+Let `X` be a topological space, without any further condition. We show that a morphism of sheaves of
+spaces on `X` is `∞`-connective if and only if it induces equivalences on the stalks at all points
+of `X`.
+
+* `pointOfSpace x` is the geometric morphism `x_* : 𝒮 ⟶ Shv(X)` of a point `x` of `X`. Its inverse
+  image is the stalk (`exists_isStalkTransformation_pointOfSpace`, `isIso_map_pointOfSpace_iff`),
+  and its direct image is the skyscraper sheaf functor (`pointOfSpace_pushforward`).
+* `isNConnective_top_iff_forall_isIso_map` is the main result, and
+  `isNConnective_top_iff_forall_isStalkEquivalence` is the version with stalks written as colimits.
+
+In general an `∞`-connective morphism need not be an equivalence. So stalkwise equivalences are not
+equivalences in general, see [HTT Counterexample
+6.5.4.8](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=704). If `Shv(X)` is locally of finite
+homotopy dimension, then they are, see `Chapter7/EnoughPointsSheaves.lean`.
+
+## Proof
+
+This is the first part of the proof of [HTT Corollary
+7.2.1.17](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=742): by passing to diagonals it is
+enough to show that a stalkwise equivalence `f : F ⟶ G` is an effective epimorphism. The book
+reduces this statement to sheaves of sets by HTT Proposition 7.2.1.14. We argue with the image of
+`f`. It is a monomorphism `m : M ⟶ G` which is a stalkwise equivalence too. If `s` is a component of
+`G(V)` and `x` a point of `V`, then `s` comes from `M` near `x`: otherwise two different morphisms
+from `G` to the skyscraper sheaf of truth values at `x` would become equal on `M`, but by adjunction
+morphisms to skyscraper sheaves only depend on the stalk. Since `m` is a monomorphism, the local
+lifts of `s` glue, and so `m` is an equivalence.
 -/
 
 public section

@@ -20,6 +20,21 @@ import all HigherToposTheory.Chapter7.SkyscraperSheaves
 
 /-!
 # Stalk functors of sheaves of spaces and their right adjoints
+
+Let `x` be a point of a small topological space `X`. We construct a left exact functor
+`x^* : Shv(X) ⟶ 𝒮` whose value on a morphism `f : F ⟶ G` is the map of the colimits of `F(V)` and
+`G(V)` over the open neighbourhoods `V` of `x`, and its right adjoint, the skyscraper sheaf functor
+(`exists_stalkFunctor`).
+
+## Construction
+
+The map `V ↦ (x ∈ V)` is a monotone map `m` from the open subsets of `X` to the propositions. The
+left Kan extension along `m` of a presheaf `F` has the stalk of `F` as its value at `True`, and it
+is left exact because the neighbourhoods of `x` are directed (`Chapter7/MonotoneCollage.lean`). It
+is left adjoint to the precomposition with `m`. The evaluation at `True` is left adjoint to a
+functor `A ↦ R(A)`, where `R(A)` has the value `A` at `True` and a contractible value at `False`
+(`Chapter7/EvaluationAtTop.lean`). The composite of the right adjoints takes values in sheaves, and
+so the adjunction restricts to `Shv(X)`.
 -/
 
 public section

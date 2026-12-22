@@ -21,6 +21,16 @@ import all HigherToposTheory.Chapter7.SpacesEffectiveEpimorphisms
 
 /-!
 # Two left exact reflections of presheaves of spaces on a partially ordered set
+
+Let `Q` be a small partially ordered set. We show that two full subcategories of the presheaves of
+spaces on `Q` are left exact reflective.
+
+* `exists_isLeftExactReflection_posetCone`: the presheaves which are right Kan extended from a
+  subset `T` of `Q`. The reflection is the restriction to `T` followed by the right Kan extension.
+* `exists_isLeftExactReflection_of_galoisInsertion`: the presheaves which are pulled back along a
+  monotone map `s : Q ⟶ P` with a right adjoint `a` such that `s ∘ a = id`. The reflection is the
+  left Kan extension along `s` followed by the pullback. It is left exact if for all `p` in `P` the
+  set of all `q` with `p ≤ s q` is directed downwards.
 -/
 
 public section
@@ -174,7 +184,8 @@ theorem exists_isLeftExactReflection_of_galoisInsertion {P : Type (u + 1)} [Part
         (nerveMap a.monotone.functor.op ≫ G)), ⟨?_⟩⟩
       have h' := functionSpaceVertexEquiv_pre (C := spaces.{u}) (nerveMap s.monotone.functor.op)
         (nerveMap a.monotone.functor.op ≫ G)
-      exact eqToIso (congrArg (HomotopyCategory.mk (X := (ihom (nerve Qᵒᵖ)).obj spaces.{u})) h') ≪≫ e
+      exact eqToIso (congrArg
+        (HomotopyCategory.mk (X := (ihom (nerve Qᵒᵖ)).obj spaces.{u})) h') ≪≫ e
   have h := hL.exists_isLeftExactReflection
     (isFullyFaithful_pre_nerveMap_op_of_galoisInsertion h hs _) hlex (isLeftExact_pre_spaces _)
   rwa [himage] at h

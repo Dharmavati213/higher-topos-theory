@@ -10,6 +10,11 @@ import all HigherToposTheory.Chapter7.PosetConeCofinality
 
 /-!
 # A well-ordered set with two cofinal colours
+
+For every regular cardinal `κ` we construct a small well-ordered set whose elements are coloured by
+`Bool` such that the elements of each colour are cofinal and `κ`-filtered. The construction is the
+lexicographic product of the initial ordinal of `κ` with `Bool`. It is the index set of the
+transfinite sequence in `exists_isLeftExactReflection_forall` for two reflective subcategories.
 -/
 
 public section

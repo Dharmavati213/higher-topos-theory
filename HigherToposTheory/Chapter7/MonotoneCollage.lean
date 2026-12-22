@@ -21,6 +21,20 @@ import all HigherToposTheory.Chapter7.SheafKSheafEquivalence
 
 /-!
 # The collage of a monotone map and left Kan extensions of presheaves
+
+Let `f : Q ⟶ P` be a monotone map of partially ordered sets. Its collage `MonotoneCollage f` is the
+disjoint union of `Q` and `P` in which `p ≤ q` if `p ≤ f q`. Presheaves on `Q` have a left Kan
+extension to the collage, and the restriction of this extension to `P` is the left Kan extension
+along `f`, with the value `colim F(q)` over all `q` with `p ≤ f q` at `p`.
+
+`exists_leftAdjoint_collage` constructs it for presheaves of spaces if every set of all `q` with
+`p ≤ f q` is nonempty and directed downwards. The colimits are filtered then, and so the functor is
+left exact.
+
+There are two applications: the supremum map of the lower sets of a frame, and the monotone map
+`V ↦ (x ∈ V)` from the open subsets of a space to the propositions, for which the value at `True` is
+the stalk at `x`. The collage is used because the values of the extension, with their colimit cones,
+are then part of one diagram.
 -/
 
 public section

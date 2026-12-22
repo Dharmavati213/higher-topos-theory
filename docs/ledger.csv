@@ -1082,7 +1082,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 6.2.2.4,Lemma,6.2.2,597,579,proved,HigherToposTheory.presheaves.subterminalPresheafClassesEquivSieve; HigherToposTheory.presheaves.subterminalPresheafClassesEquivSieve_apply; HigherToposTheory.presheaves.subterminalPresheafClassesEquivSieve_symm_apply,"Bijection between equivalence classes of subterminal presheaves and sieves by nonempty values, with inverse given by the characteristic presheaf."
 6.2.2.5,Proposition,6.2.2,597,579,planned,,
 6.2.2.6,Definition,6.2.2,597,579,planned,,
-6.2.2.7,Proposition,6.2.2,597,579,planned,,
+6.2.2.7,Proposition,6.2.2,597,579,planned,,"Partial: HigherToposTheory.isInfinityTopos_latticeSheafObjects and HigherToposTheory.isInfinityTopos_sheavesOfSpace show that sheaves of spaces on a small frame, in particular on a topological space, form an ∞-topos. General Grothendieck topologies and the statement that the localization is topological are missing."
 6.2.2.8,Notation,6.2.2,597,579,proved,HigherToposTheory.CovCat; HigherToposTheory.CovCat.forget; HigherToposTheory.CovCat.isFibered_forget; HigherToposTheory.covInfinityCat; HigherToposTheory.covForget; HigherToposTheory.isCartesianFibration_covForget; HigherToposTheory.quasicategory_covInfinityCat; HigherToposTheory.covInfinityCatFiberIso,"Covering-sieve category Cov(C) and Grothendieck fibration Cov(C) ⥤ C for an ordinary category, fiber-product ∞-category Cov(C) = C ×_{N(hC)} N(Cov(hC)), Cartesian fibration ρ : Cov(C) ⟶ C, and identification of fibers with nerves of covering-sieve posets."
 6.2.2.9,Construction,6.2.2,598,580,proved,HigherToposTheory.CoveringSievePlus.plusSite | HigherToposTheory.CoveringSievePlus.source | HigherToposTheory.CoveringSievePlus.projection | HigherToposTheory.CoveringSievePlus.forgetLeftExtension_isLeftAdjoint | HigherToposTheory.CoveringSievePlus.projectionRightExtension_isRightAdjoint | HigherToposTheory.CoveringSievePlus.plus,"The full subcategory of the actual target-evaluation pullback keeps exactly the arrows in the chosen covering sieve. The source and forgetful projections give the original presheaf restrictions. Small comma colimits and limits give the pointwise adjoints to rho and pi restriction. The plus endofunctor is their literal composition with source restriction, with rho left extension as the final arrow."
 6.2.2.10,Remark,6.2.2,598,580,planned,,
@@ -1297,7 +1297,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 6.5.4.4,Proposition,6.5.4,701,683,planned,,
 6.5.4.5,Counterexample,6.5.4,702,684,planned,,
 6.5.4.6,Remark,6.5.4,702,684,planned,,
-6.5.4.7,Remark,6.5.4,703,685,planned,,
+6.5.4.7,Remark,6.5.4,703,685,planned,,"Partial: HigherToposTheory.InfinityToposPoint and HigherToposTheory.HasEnoughPoints are the two definitions. HigherToposTheory.IsNConnective.isIso_map_inverseImage says that the stalks of an ∞-connective morphism are equivalences and HigherToposTheory.HasEnoughPoints.hypercompletion_eq_top that an ∞-topos with enough points is hypercomplete. Missing: spaces as a final object of RTop (6.3.4.1), Deligne's theorem for coherent topoi (cited in the source), and coherent spaces with Shv(X) not hypercomplete (6.5.4.5)."
 6.5.4.8,Counterexample,6.5.4,704,686,planned,,
 6.5.4.9,Remark,6.5.4,705,687,planned,,
 7.1.0.1,Theorem,7.1.0,708,690,planned,,
@@ -1371,7 +1371,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 7.2.1.14,Proposition,7.2.1,741,723,planned,,
 7.2.1.15,Corollary,7.2.1,741,723,proved,HigherToposTheory.isEffectiveEpimorphism_spacesEdge_iff_surjective_mapπ₀ | HigherToposTheory.isEffectiveEpimorphism_spaces_iff_surjective_mapπ₀ | HigherToposTheory.exists_isCechNerveOf_spaces | HigherToposTheory.spacesπ₀ | HigherToposTheory.isTruncatedKanMap_neg_two_of_neg_one_of_surjective_mapπ₀,"Unconditional characterization of effective epimorphisms in `spaces.{u}` by surjectivity on `SSet.π₀` in `Chapter7/SpacesEffectiveEpimorphisms.lean` (both map-between-Kan-complexes and arbitrary-edge formulations), via existence of Čech nerves in `spaces.{u}`, `(-1)`-truncation of Čech colimits, connected-component Kan subcomplexes, and the `π₀` functor on `h(spaces)`."
 7.2.1.16,Remark,7.2.1,741,723,planned,,
-7.2.1.17,Corollary,7.2.1,742,724,planned,,
+7.2.1.17,Corollary,7.2.1,742,724,proved,HigherToposTheory.IsLocallyOfHomotopyDimensionLE.hasEnoughPoints_sheavesOfSpace | HigherToposTheory.HasEnoughPoints | HigherToposTheory.IsLocallyOfHomotopyDimensionLE.isIso_iff_forall_isIso_map | HigherToposTheory.pointOfSpace | HigherToposTheory.isNConnective_top_iff_forall_isIso_map | HigherToposTheory.isInfinityTopos_sheavesOfSpace,"Proved for every topological space X which is u-small in Type (u + 1), so in particular for ULift of every space in Type u, and for every n ≥ -1. The points x_* given by the points x of X suffice. For every X a morphism of Shv(X) is ∞-connective if and only if it is an equivalence on all stalks. The reduction to effective epimorphisms by diagonals follows the source. The last step differs: instead of 7.2.1.14 and sheaves of sets it uses the image of the morphism and skyscraper sheaves."
 7.2.2.1,Definition,7.2.2,742,724,planned,,
 7.2.2.2,Example,7.2.2,743,725,planned,,
 7.2.2.3,Remark,7.2.2,743,725,planned,,

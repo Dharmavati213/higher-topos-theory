@@ -18,6 +18,18 @@ import all HigherToposTheory.Chapter5.PrintedYonedaFullFaithfulness.OppositeAbso
 
 /-!
 # Precomposition with a colocalization
+
+Let `s : Q ⟶ P` be a monotone map of partially ordered sets which has a right adjoint `a` with
+`s ∘ a = id`. Then `P` is a colocalization of `Q`, and precomposition with `s` identifies the
+presheaves on `P` with those presheaves on `Q` which send all relations `x ≤ a (s x)` to
+equivalences.
+
+* `isFullyFaithful_pre_of_leftAdjoint`: precomposition with a colocalization of ∞-categories is
+  fully faithful.
+* `areHomotopic_nerveMap_op_comp`: the essential image for partially ordered sets.
+
+In `Chapter7/FrameSheafTopos.lean` this is applied to the lower sets of a frame `P` and the map
+which sends a lower set to its supremum.
 -/
 
 public section
@@ -83,7 +95,8 @@ theorem isFullyFaithful_pre_nerveMap_op_of_galoisInsertion {s : Q →o P} {a : P
         change s (a x) ≤ s (a y) at this
         rwa [hs, hs] at this) }
   exact isFullyFaithful_pre_of_leftAdjoint
-    (isQuasicategoryLeftAdjoint_nerveMap (_root_.GaloisConnection.adjunction h).op) (isFullyFaithful_nerveMap ha.op)
+    (isQuasicategoryLeftAdjoint_nerveMap (_root_.GaloisConnection.adjunction h).op)
+    (isFullyFaithful_nerveMap ha.op)
 
 /-- The value of a presheaf on a partially ordered set on a relation `x ≤ y`, as an edge. -/
 def posetRestrictionEdge {K : SSet.{u + 1}} (F : nerve Qᵒᵖ ⟶ K) {x y : Q} (h : x ≤ y) :
@@ -101,7 +114,8 @@ theorem areHomotopic_nerveMap_op_comp {s : Q →o P} {a : P →o Q}
     { app := fun x ↦ (homOfLE (h.le_u_l x.unop)).op
       naturality := fun _ _ _ ↦ Subsingleton.elim _ _ }
   refine (areHomotopic_iff_functionSpaceIsoClass_eq _ _).2 (isoClass_of_equivalenceCylinder
-    (nerveNatTransCylinder α ≫ F) ?_ ?_ ((EquivalenceCylinderBoundaryReduction.isEquivalenceCylinder_iff _).2 fun x ↦ ?_))
+    (nerveNatTransCylinder α ≫ F) ?_ ?_
+    ((EquivalenceCylinderBoundaryReduction.isEquivalenceCylinder_iff _).2 fun x ↦ ?_))
   · rw [← Category.assoc, ι₀_nerveNatTransCylinder, ← Category.assoc]
     rfl
   · rw [← Category.assoc, ι₁_nerveNatTransCylinder]

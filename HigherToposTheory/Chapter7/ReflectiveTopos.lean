@@ -15,6 +15,12 @@ import HigherToposTheory.Chapter7.ConeLimitObjects
 
 /-!
 # ∞-topoi from left exact reflections of presheaf categories
+
+[HTT Definition 6.1.0.4](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=547) asks for an
+accessible left exact localization of an ∞-category of presheaves of spaces. We give a form of it
+for ∞-categories which are described up to equivalence only: `isInfinityTopos_of_reflection`. Let
+`W` be a left exact reflective full subcategory of the presheaves which is closed under `κ`-filtered
+colimits. If there is a trivial Kan fibration `W ⟶ X`, then `X` is an ∞-topos.
 -/
 
 public section

@@ -25,7 +25,7 @@ reflections in turn, transfinitely often.
 
 This gives the left exactness of sheafification for sheaves on a partially ordered set without a
 description of the iterated plus construction by coherence data; compare
-[HTT Proposition 6.2.2.7](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=600), April 2017.
+[HTT Proposition 6.2.2.7](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=597), April 2017.
 -/
 
 public section

@@ -13,6 +13,16 @@ import all HigherToposTheory.Chapter7.PosetColocalization
 
 /-!
 # Sheaves as presheaves on the lower sets
+
+Let `P` be a complete lattice. A lower set `S` of `P` is a covering sieve of its supremum. A
+presheaf on `P` extends to the lower sets by taking limits: `G(S)` is the limit of the values `F(x)`
+for `x ∈ S`. The main result `forall_isLimitDiagram_posetCone_le_iff_descent` says that `F` is a
+sheaf if and only if `G(↓(sup S)) ⟶ G(S)` is an equivalence for every lower set `S`, written as a
+condition on limits over all lower sets contained in `S`.
+
+So sheaves correspond to the presheaves on lower sets with two properties: they are extended from
+`P`, and they are pulled back along the supremum map. Each of the two properties defines a left
+exact localization which is easy to describe (`Chapter7/PresheafReflections.lean`).
 -/
 
 public section

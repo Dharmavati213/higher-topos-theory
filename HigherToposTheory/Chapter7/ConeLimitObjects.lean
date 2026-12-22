@@ -16,6 +16,17 @@ import HigherToposTheory.Chapter6.UniversalColimits
 
 /-!
 # Functors which send given cones to limit cones
+
+For a family `c` of cones in `A` we study the full subcategory of `Fun(A, C)` of all functors which
+send the cones of the family to limit cones.
+
+* `coneLimitObjects_of_iso`: the condition is invariant under equivalence.
+* `coneLimitObjects_colimitConeApex`: for diagrams of spaces and `κ`-small cones the subcategory is
+  closed under `κ`-filtered colimits, since these commute with `κ`-small limits.
+
+We also collect consequences of a trivial Kan fibration from a full subcategory `W` of `E` to `A`
+for its sections `A ⟶ W ⟶ E`: they are fully faithful with essential image `W`, and preserve all
+colimits which `W` inherits from `E`.
 -/
 
 public section

@@ -9,6 +9,13 @@ import Mathlib.Topology.Sets.Opens
 
 /-!
 # The ∞-topos of sheaves of spaces on a topological space
+
+For a small topological space `X` the ∞-category `sheavesOfSpace X spaces` is an ∞-topos
+(`isInfinityTopos_sheavesOfSpace`). It is the ∞-topos of sheaves on the frame of open subsets of
+`X`, see `Chapter7/FrameSheafTopos.lean`. There are no conditions on `X`.
+
+The hypothesis `Small.{u} X` for a space in `Type (u + 1)` is the size convention of the library for
+sheaves of spaces. It holds for `ULift.{u + 1} Y` with `Y` in `Type u`.
 -/
 
 public section

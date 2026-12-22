@@ -16,7 +16,7 @@ Every morphism `f : a ⟶ b` of an ∞-topos is an effective epimorphism followe
 that is, by a `(-1)`-truncated morphism. The middle object is the image of `f`.
 
 The book constructs the image as the geometric realization of the Čech nerve of `f`
-([HTT §6.2.3](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=606)). Here we use a different
+([HTT §6.2.3](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=604)). Here we use a different
 description. For a morphism of diagrams of spaces the image is the pullback of a point of the
 diagram of sets `x ↦ π₀(b x) / π₀(a x)`, see `Chapter7/InfinityToposConnectivity.lean`. A left exact
 localization preserves effective epimorphisms and monomorphisms, and so carries this factorization

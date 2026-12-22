@@ -67,8 +67,8 @@ private theorem isIso_evalAtVertex_of_subsingleton {A C : SSet.{u}} (a : A _⦋0
   rw [h]
   infer_instance
 
-private theorem isIso_of_isIso_of_comp_id {D : Type*} [Category* D] {a b : D} {f : a ⟶ b} {g : b ⟶ a}
-    [IsIso g] (h : f ≫ g = 𝟙 a) : IsIso f :=
+private theorem isIso_of_isIso_of_comp_id {D : Type*} [Category* D] {a b : D} {f : a ⟶ b}
+    {g : b ⟶ a} [IsIso g] (h : f ≫ g = 𝟙 a) : IsIso f :=
   ⟨g, h, by rw [← cancel_mono g, Category.assoc, h, Category.comp_id, Category.id_comp]⟩
 
 /-- **The right adjoint of the evaluation at the largest element.** -/
