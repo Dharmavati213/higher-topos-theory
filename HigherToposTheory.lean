@@ -1238,6 +1238,9 @@ public import HigherToposTheory.Chapter6.SubterminalPresheaves
 public import HigherToposTheory.Chapter6.SubterminalSpaceDiagrams
 public import HigherToposTheory.Chapter6.SliceConnectivity
 public import HigherToposTheory.Chapter6.RealizationConnectivitySpaces
+public import HigherToposTheory.Chapter6.RealizationConnectivityLocalization
+public import HigherToposTheory.Chapter6.RealizationStrictCocones
+public import HigherToposTheory.Chapter6.RealizationConnectivityTopos
 public import HigherToposTheory.Chapter6.ConnectivityInvariance
 public import HigherToposTheory.Chapter6.VanishingHomotopyTruncatedMaps
 public import HigherToposTheory.Chapter6.MapsToDiscreteObjects
