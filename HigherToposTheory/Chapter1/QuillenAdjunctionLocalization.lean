@@ -91,19 +91,51 @@ theorem leftDerivedInverted_iff_of_replacement {X Y X' Y' : C} {f : X ⟶ Y} {f'
   exact ⟨fun hf ↦ W.of_precomp p f hp (e ▸ W.comp_mem _ _ hf hq),
     fun hf ↦ W.of_postcomp f' q hq (e ▸ W.comp_mem _ _ hp hf)⟩
 
+/-- The derived counit at a fibrant object `Y` compares the image of a map `X ⟶ G Y` under the
+left derived functor with the adjoint map `F X ⟶ Y`. -/
+theorem leftDerived_map_comp_counit {X : C} {Y : D} (f : X ⟶ G.obj Y) :
+    h.leftDerived.map (Q[C].map f) ≫ h.leftDerived.map (h.rightComparison.app Y) ≫
+      h.derivedAdjunction.counit.app (Q[D].obj Y) =
+        h.leftComparison.app X ≫ Q[D].map ((adj.homEquiv X Y).symm f) := by
+  have e := h.derived_homEquiv ((adj.homEquiv X Y).symm f)
+  rw [Equiv.apply_symm_apply, ← Equiv.eq_symm_apply,
+    h.derivedAdjunction.homEquiv_counit, Functor.map_comp, Category.assoc] at e
+  exact e.symm
+
 /-- Suppose the right derived functor is fully faithful. Then for `X` cofibrant and `Y` fibrant,
 a map `X ⟶ G Y` is inverted by the left derived functor exactly when its adjoint `F X ⟶ Y` is a
 weak equivalence. -/
 theorem leftDerivedInverted_iff_homEquiv_symm [h.rightDerived.Full] [h.rightDerived.Faithful]
     {X : C} {Y : D} [IsCofibrant X] [IsFibrant Y] (f : X ⟶ G.obj Y) :
     h.leftDerivedInverted f ↔ WeakEquivalence ((adj.homEquiv X Y).symm f) := by
-  let g := (adj.homEquiv X Y).symm f
-  have e := h.derived_homEquiv g
-  rw [Equiv.apply_symm_apply, ← Equiv.eq_symm_apply, Adjunction.homEquiv_counit,
-    Functor.map_comp, Category.assoc] at e
-  rw [weakEquivalence_iff_localization_isIso, ← isIso_comp_left_iff (h.leftComparison.app X), e,
-    isIso_comp_right_iff]
+  rw [weakEquivalence_iff_localization_isIso, ← isIso_comp_left_iff (h.leftComparison.app X),
+    ← h.leftDerived_map_comp_counit, isIso_comp_right_iff]
   rfl
+
+/-- The right derived functor is fully faithful if, for `X` cofibrant and `Y` fibrant, the adjoint
+`F X ⟶ Y` of each weak equivalence `X ⟶ G Y` is a weak equivalence. -/
+theorem rightDerived_full_and_faithful
+    (hw : ∀ (X : C) (Y : D) [IsCofibrant X] [IsFibrant Y] (f : X ⟶ G.obj Y),
+      WeakEquivalence f → WeakEquivalence ((adj.homEquiv X Y).symm f)) :
+    h.rightDerived.Full ∧ h.rightDerived.Faithful := by
+  have hY (Y : D) [IsFibrant Y] : IsIso (h.derivedAdjunction.counit.app (Q[D].obj Y)) := by
+    let p := CofibrantObject.HoCat.pResolutionObj (G.obj Y)
+    have : IsIso (h.leftDerived.map (Q[C].map p)) :=
+      h.weakEquivalences_le_leftDerivedInverted _ (mem_weakEquivalences p)
+    have : IsIso (Q[D].map ((adj.homEquiv _ Y).symm p)) :=
+      (weakEquivalence_iff_localization_isIso _).1 (hw _ Y p inferInstance)
+    apply (isIso_comp_left_iff (h.leftDerived.map (h.rightComparison.app Y)) _).1
+    apply (isIso_comp_left_iff (h.leftDerived.map (Q[C].map p)) _).1
+    rw [h.leftDerived_map_comp_counit]
+    infer_instance
+  have (B : (weakEquivalences D).Localization) : IsIso (h.derivedAdjunction.counit.app B) := by
+    let i := FibrantObject.HoCat.iResolutionObj (Q[D].objPreimage B)
+    have : IsIso (Q[D].map i) := (weakEquivalence_iff_localization_isIso i).1 inferInstance
+    exact (NatTrans.isIso_app_iff_of_iso _
+      ((Q[D].objObjPreimageIso B).symm ≪≫ asIso (Q[D].map i))).2 (hY _)
+  have : IsIso h.derivedAdjunction.counit := NatIso.isIso_of_isIso_app _
+  let e := h.derivedAdjunction.fullyFaithfulROfIsIsoCounit
+  exact ⟨e.full, e.faithful⟩
 
 end IsQuillenAdjunction
 
@@ -312,7 +344,8 @@ whose fibrations are the maps with the right lifting property against the maps i
 3. If the right derived functor of `G` for the original model structures is fully faithful, then
   the Quillen adjunction from `M` to `D` is a Quillen equivalence.
 
-The source also assumes that `D` is left proper. The proof does not need this. -/
+The source also assumes that `D` is left proper and that the trivial cofibrations of `C` have a
+small generating set. The proof does not need this. -/
 theorem exists_quillenAdjunctionLocalization
     [IsLocallyPresentable.{w} C] [IsLocallyPresentable.{w} D]
     (TC : SimplicialTensorCotensor (C := C)) (TD : SimplicialTensorCotensor (C := D))
