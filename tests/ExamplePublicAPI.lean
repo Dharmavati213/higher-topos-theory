@@ -1472,3 +1472,17 @@ example : List Lean.Name :=
     ``isRightAnodyne_of_section_fixedHomotopy,
     ``exists_fiberwiseHomotopy_section_not_leftAnodyne,
     ``exists_fiberwiseHomotopy_section_not_rightAnodyne]
+
+-- AccessibleSubcategoryIntersections (HTT Definition 5.4.7.8, Proposition 5.4.7.10)
+example : List Lean.Name :=
+  [``HigherToposTheory.IsAccessibleFunctor,
+    ``HigherToposTheory.IsAccessibleFullSubcategory,
+    ``HigherToposTheory.AccessibleProductsStatement,
+    ``HigherToposTheory.AccessibleJoyalPullbackStatement,
+    ``HigherToposTheory.intersectionSubcategory,
+    ``HigherToposTheory.intersectionToProduct,
+    ``HigherToposTheory.intersectionProductInclusion,
+    ``HigherToposTheory.intersectionDiagonal,
+    ``HigherToposTheory.isPullback_intersection,
+    ``HigherToposTheory.isJoyalHomotopyCartesian_intersection,
+    ``HigherToposTheory.IsAccessibleFullSubcategory.iInter]
