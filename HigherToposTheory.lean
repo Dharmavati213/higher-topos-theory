@@ -1363,3 +1363,4 @@ public import HigherToposTheory.Chapter6.InfinityConnectiveLifting
 public import HigherToposTheory.Chapter7.LocalHomotopyDimensionHypercomplete
 public import HigherToposTheory.Chapter6.SelfProductSquares
 public import HigherToposTheory.Chapter6.ConnectiveMorphisms
+public import HigherToposTheory.Chapter6.CotopologicalLocalizations
