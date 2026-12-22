@@ -1,5 +1,6 @@
 module
 
+public import HigherToposTheory.Chapter5.Localizations
 public import HigherToposTheory.Chapter6.GeometricMorphismComposition
 public import HigherToposTheory.Chapter6.HypercompletionWhitehead
 public import HigherToposTheory.Chapter7.DirectImageSheaves
@@ -17,6 +18,7 @@ import HigherToposTheory.Chapter7.SheafLimits
 import all HigherToposTheory.Chapter5.LocalizationLeftAdjoints
 import all HigherToposTheory.Chapter5.LocalizationUnitCriterion
 import all HigherToposTheory.Chapter5.StronglySaturatedLocalEquivalences
+import all HigherToposTheory.Chapter7.EvaluationAtTop
 import all HigherToposTheory.Chapter7.FrameSheafTopos
 import all HigherToposTheory.Chapter7.FunctorFilteredColimits
 import all HigherToposTheory.Chapter7.InfinityToposPoints
@@ -27,10 +29,12 @@ import all HigherToposTheory.Chapter7.InfinityToposPoints
 Let `p : Y ⟶ X` be a continuous map of small topological spaces. We show that the direct image
 `p_* : Shv(Y) ⟶ Shv(X)` of sheaves of spaces is the direct image of a geometric morphism: it has a
 left exact left adjoint `p^*` (`exists_inverseImage_sheavesOfSpace`,
-`geometricMorphismOfContinuousMap`).
+`geometricMorphismOfContinuousMap`). The global sections of sheaves, as a functor to `spaces`, have a
+left exact left adjoint too (`exists_leftAdjoint_sheafEvaluation_top`).
 
-It follows that `p_*` preserves hypercomplete objects (`GeometricMorphism.isLocal_pushforward`,
-`mem_hypercompletion_sheafDirectImage`), because `p^*` preserves `∞`-connective morphisms.
+It follows that `p_*` preserves hypercomplete objects, because `p^*` preserves `∞`-connective
+morphisms (`GeometricMorphism.mem_hypercompletion_pushforward`,
+`mem_hypercompletion_sheafDirectImage`).
 
 ## Construction
 
@@ -82,6 +86,63 @@ private theorem mem_infinityConnectiveEdges {C : SSet.{u}} {a b : C _⦋0⦌} {e
   rw [Equiv.apply_symm_apply]
   obtain ⟨e, rfl, rfl⟩ := e
   exact he
+
+/-- An object equivalent to a hypercomplete object is hypercomplete. -/
+theorem mem_hypercompletion_of_iso {C : SSet.{u}} [C.Quasicategory] {x y : C _⦋0⦌}
+    (i : HomotopyCategory.mk x ≅ HomotopyCategory.mk y)
+    (hx : x ∈ (hypercompletion C).obj (op ⦋0⦌)) : y ∈ (hypercompletion C).obj (op ⦋0⦌) := by
+  rw [mem_hypercompletion_vertex_iff] at hx ⊢
+  intro j hj
+  let e := Edge.mk' (SSet.yonedaEquiv j)
+  have hj' : SSet.yonedaEquiv.symm e.edge = j := Equiv.symm_apply_apply _ j
+  have h₁ : IsIso (eHomWhiskerRight _ (eEdge e) (eVertex C x)) :=
+    (isEquivalenceEdge_representedEdge_iff e x).1 (hj'.symm ▸ hx j hj)
+  exact hj' ▸ (isEquivalenceEdge_representedEdge_iff e y).2
+    (isIso_preHom_of_targetIso _ (enrichedVertexIso i))
+
+/-- An object equivalent to a final object is final. -/
+theorem isFinal_of_iso {C : SSet.{u}} [C.Quasicategory] {x y : C _⦋0⦌}
+    (i : HomotopyCategory.mk x ≅ HomotopyCategory.mk y)
+    (hx : LeanFormalizations.Quasicategories.IsFinal C x) :
+    LeanFormalizations.Quasicategories.IsFinal C y := by
+  have h := (SimplicialMap.isHFinal_iff_isFinal x).2 hx
+  refine (SimplicialMap.isHFinal_iff_isFinal y).1 fun d ↦ ?_
+  have h' := isIso_postHom (ForgetEnrichment.of _ d) (enrichedVertexIso i).hom
+  exact ⟨(h d).some.ofIso (@asIso _ _ _ _ _ h')⟩
+
+/-- Fully faithful functors reflect final objects. -/
+theorem isFinal_of_isFullyFaithful {C D : SSet.{u}} [C.Quasicategory] [D.Quasicategory] {i : D ⟶ C}
+    (hi : SimplicialMap.IsFullyFaithful i) {x : D _⦋0⦌}
+    (hx : LeanFormalizations.Quasicategories.IsFinal C (i.app (op ⦋0⦌) x)) :
+    LeanFormalizations.Quasicategories.IsFinal D x := by
+  have h := (SimplicialMap.isHFinal_iff_isFinal _).2 hx
+  refine (SimplicialMap.isHFinal_iff_isFinal x).1 ((SimplicialMap.isHFinal_iff
+    toSimplicialGeometricHomotopyCategory x).2 fun d ↦ ?_)
+  have h' := isIso_hMap_of_fullyFaithful i hi d x
+  exact ⟨(h (SimplicialMap.homotopyEnrichmentVertex C (i.app (op ⦋0⦌) d))).some.ofIso
+    (@asIso _ _ _ _ _ h').symm⟩
+
+/-- Final objects are hypercomplete. -/
+theorem mem_hypercompletion_of_isFinal {C : SSet.{u}} [C.Quasicategory] {t : C _⦋0⦌}
+    (ht : LeanFormalizations.Quasicategories.IsFinal C t) :
+    t ∈ (hypercompletion C).obj (op ⦋0⦌) := by
+  rw [mem_hypercompletion_vertex_iff]
+  intro j _
+  have h := (SimplicialMap.isHFinal_iff_isFinal t).2 ht
+  exact Eq.mp (congrArg (fun j ↦ IsEquivalenceEdge (LocalEquivalences.representedEdge t j))
+    (Equiv.symm_apply_apply _ j))
+    ((isEquivalenceEdge_representedEdge_iff (Edge.mk' (SSet.yonedaEquiv j)) t).2
+      (isIso_of_isTerminal (h _).some (h _).some _))
+
+/-- An `∞`-connective morphism with a hypercomplete target is a localization with respect to the
+hypercomplete objects. -/
+theorem IsNConnective.isLocalizationMorphism_hypercompletion {C : SSet.{u}} [C.Quasicategory]
+    {a b : C _⦋0⦌} {e : Edge a b} (he : IsNConnective ⊤ e)
+    (hb : b ∈ (hypercompletion C).obj (op ⦋0⦌)) :
+    IsLocalizationMorphism (fun x ↦ LocalEquivalences.IsLocal (infinityConnectiveEdges C)
+      (HomotopyCategory.objEquiv x)) (SSet.yonedaEquiv.symm e.edge) :=
+  (isLocalizationMorphism_iff_isIso_precompose_edge _ e).2 ⟨(mem_hypercompletion_vertex_iff b).1 hb,
+    fun z hz ↦ (isEquivalenceEdge_representedEdge_iff e z).1 (hz _ (mem_infinityConnectiveEdges he))⟩
 
 /-- **The direct image of a geometric morphism preserves hypercomplete objects**, because the
 inverse image preserves `∞`-connective morphisms. -/
@@ -157,6 +218,20 @@ private theorem exists_leftAdjoint_lowerSets (P : Type (u + 1)) [Order.Frame P] 
 
 variable {X Y : Type (u + 1)} [TopologicalSpace X] [TopologicalSpace Y]
 
+/-- The sheafification of presheaves on the lower sets of open subsets. -/
+private theorem exists_sheafification_lowerSets (Y : Type (u + 1)) [TopologicalSpace Y] [Small.{u} Y] :
+    ∃ (L : (ihom (nerve (LowerSet (Opens Y))ᵒᵖ)).obj spaces.{u} ⟶
+        (sheavesOfSpace Y spaces.{u} : SSet.{u + 1}))
+      (N : (sheavesOfSpace Y spaces.{u} : SSet.{u + 1}) ⟶
+        (ihom (nerve (LowerSet (Opens Y))ᵒᵖ)).obj spaces.{u}),
+      IsQuasicategoryLeftAdjoint L N ∧ IsLeftExact L ∧
+        N ≫ (pre (nerveMap (principalLowerSet (Opens Y)).monotone.functor.op)).app spaces.{u} =
+          (sheavesOfSpace Y spaces.{u}).ι := by
+  have : Small.{u} (Opens Y) :=
+    small_of_injective (β := Set Y) (f := fun U ↦ (U : Set Y)) SetLike.coe_injective
+  rw [sheavesOfSpace, sheafObjects_eq_latticeSheafObjects Y spaces.{u}]
+  exact exists_leftAdjoint_lowerSets (Opens Y)
+
 /-- **The inverse image of sheaves of spaces.** The direct image along a continuous map `p` of small
 topological spaces has a left exact left adjoint. -/
 theorem exists_inverseImage_sheavesOfSpace [Small.{u} X] [Small.{u} Y] (p : C(Y, X)) :
@@ -174,16 +249,7 @@ theorem exists_inverseImage_sheavesOfSpace [Small.{u} X] [Small.{u} Y] (p : C(Y,
     functorSimplicialSet_quasicategory _ _
   let q := principalLowerSet (Opens Y)
   let m : Opens X →o LowerSet (Opens Y) := q.comp (preimageOpens p)
-  have hobj := sheafObjects_eq_latticeSheafObjects Y spaces.{u}
-  obtain ⟨L, N, hLN, hL, hN⟩ : ∃ (L : (ihom (nerve (LowerSet (Opens Y))ᵒᵖ)).obj spaces.{u} ⟶
-        (sheavesOfSpace Y spaces.{u} : SSet.{u + 1}))
-      (N : (sheavesOfSpace Y spaces.{u} : SSet.{u + 1}) ⟶
-        (ihom (nerve (LowerSet (Opens Y))ᵒᵖ)).obj spaces.{u}),
-      IsQuasicategoryLeftAdjoint L N ∧ IsLeftExact L ∧
-        N ≫ (pre (nerveMap q.monotone.functor.op)).app spaces.{u} =
-          (sheavesOfSpace Y spaces.{u}).ι := by
-    rw [sheavesOfSpace, hobj]
-    exact exists_leftAdjoint_lowerSets (Opens Y)
+  obtain ⟨L, N, hLN, hL, hN⟩ := exists_sheafification_lowerSets Y
   obtain ⟨E, hE, hlex, -, -⟩ := exists_leftAdjoint_collage m
     (fun S ↦ ⟨⊤, fun V _ ↦ (le_top : V ≤ ⊤)⟩)
     fun S U V hU hV ↦ ⟨U ⊓ V, inf_le_left, inf_le_right, fun _ hW ↦
@@ -197,6 +263,42 @@ theorem exists_inverseImage_sheavesOfSpace [Small.{u} X] [Small.{u} Y] (p : C(Y,
   rw [h] at hadj
   exact ⟨_, hadj.restrict, IsKappaLeftExact.comp
     (isLeftExact_sheavesOfSpace_ι X admitsFiniteColimits_op_spaces) (IsKappaLeftExact.comp hlex hL)⟩
+
+/-- **The constant sheaf functor.** The global sections of sheaves of spaces on a small topological
+space, as a functor to `spaces`, have a left exact left adjoint. -/
+theorem exists_leftAdjoint_sheafEvaluation_top [Small.{u} Y] :
+    ∃ L : spaces.{u} ⟶ (sheavesOfSpace Y spaces.{u} : SSet.{u + 1}),
+      IsQuasicategoryLeftAdjoint L (sheafEvaluation spaces.{u} (⊤ : Opens Y)) ∧ IsLeftExact L := by
+  have : Small.{u} (Opens Y) :=
+    small_of_injective (β := Set Y) (f := fun U ↦ (U : Set Y)) SetLike.coe_injective
+  let Q := PUnit.{u + 2}
+  let : ((ihom (nerve Qᵒᵖ)).obj spaces.{u}).Quasicategory := functorSimplicialSet_quasicategory _ _
+  let : ((ihom (nerve (LowerSet (Opens Y))ᵒᵖ)).obj spaces.{u}).Quasicategory :=
+    functorSimplicialSet_quasicategory _ _
+  let q := principalLowerSet (Opens Y)
+  let m : Q →o LowerSet (Opens Y) := ⟨fun _ ↦ q ⊤, fun _ _ _ ↦ le_rfl⟩
+  obtain ⟨L, N, hLN, hL, hN⟩ := exists_sheafification_lowerSets Y
+  obtain ⟨E, hE, hlex, -, -⟩ := exists_leftAdjoint_collage m
+    (fun S ↦ ⟨PUnit.unit, fun V _ ↦ (le_top : V ≤ ⊤)⟩) fun S _ _ hU _ ↦ ⟨PUnit.unit, le_rfl, le_rfl, hU⟩
+  let v : (nerve Qᵒᵖ) _⦋0⦌ := posetOpVertex PUnit.unit
+  have : ∀ d, Subsingleton ((nerve Qᵒᵖ).obj d) := fun d ↦
+    ⟨fun x y ↦ ComposableArrows.ext
+      (fun _ ↦ Opposite.unop_injective (Subsingleton.elim (α := PUnit.{u + 2}) _ _))
+      fun _ _ ↦ Subsingleton.elim _ _⟩
+  have : IsIso (evalAtVertex v spaces.{u}) := isIso_evalAtVertex_of_subsingleton v
+  let e := asIso (evalAtVertex v spaces.{u})
+  have hadj := isQuasicategoryLeftAdjoint_comp _ _ _ _
+    (isQuasicategoryLeftAdjoint_trivial_section (trivialKanFibrations.of_isIso e.inv) e.hom
+      e.hom_inv_id) (isQuasicategoryLeftAdjoint_comp _ _ _ _ hE hLN)
+  have h : (N ≫ (pre (nerveMap m.monotone.functor.op)).app spaces.{u}) ≫ e.hom =
+      sheafEvaluation spaces.{u} (⊤ : Opens Y) := by
+    have hv : (nerveMap m.monotone.functor.op).app (op ⦋0⦌) v =
+        (nerveMap q.monotone.functor.op).app (op ⦋0⦌) (posetOpVertex ⊤) := ComposableArrows.ext₀ rfl
+    rw [sheafEvaluation, ← hN, asIso_hom, Category.assoc, Category.assoc, evalAtVertex_pre,
+      evalAtVertex_pre, hv]
+  rw [h] at hadj
+  exact ⟨_, hadj, IsKappaLeftExact.comp (isLeftExact_of_isCategoricalEquivalence
+    (SimplicialMap.IsCategoricalEquivalence.of_isIso e.inv)) (IsKappaLeftExact.comp hlex hL)⟩
 
 /-- **The geometric morphism `p_* : Shv(Y) ⟶ Shv(X)`** of a continuous map `p : Y ⟶ X` of small
 topological spaces. -/
