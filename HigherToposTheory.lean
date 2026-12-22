@@ -1656,3 +1656,5 @@ public import HigherToposTheory.Chapter6.GiraudAxiomsFromDescent
 public import HigherToposTheory.Chapter6.GiraudDisjointnessFromDescent
 public import HigherToposTheory.Chapter6.GiraudFromDescent
 public import HigherToposTheory.Chapter6.NToposGiraudAxioms
+public import HigherToposTheory.Chapter6.RelativeNerveCartesianRealization
+public import HigherToposTheory.Chapter6.SpacesCartesianRealization
