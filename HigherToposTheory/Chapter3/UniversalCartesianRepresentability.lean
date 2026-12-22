@@ -25,10 +25,12 @@ Preparatory material for
 (April 2017, printed p. 216).
 
 The ambient universal projection `ambientMarkedUniversalProjection` of HTT §3.3.2 over
-`ambientOppositeCatInfinity` lifts against all marked anodyne maps: its defining
-evaluation diagram is objectwise a naturally marked quasicategory, so marked
-straightening carries marked anodyne maps to projective trivial cofibrations. Hence
-it is a Cartesian fibration carrying exactly its natural marking.
+`ambientOppositeCatInfinity` lifts against all marked anodyne maps, is a Cartesian fibration and
+carries exactly its natural marking; these facts are
+`rlp_markedAnodyne_ambientMarkedUniversalProjection`,
+`isCartesianFibration_ambientUniversalProjection` and
+`ambientMarkedUniversalProjection_eq_natural` in
+`HigherToposTheory.Chapter6.UniversalCartesianTransport`.
 
 For any marked simplicial set `A` and any marked Cartesian fibration `E ⟶ S♯`,
 the fibrewise sharp mapping space `fibrewiseSharpMap A E ⟶ S` is a right
@@ -53,152 +55,6 @@ universe u v
 namespace HigherToposTheory
 
 noncomputable section
-
-/-! ### Fibrancy of the ambient universal Cartesian projection -/
-
-private def terminalMarkedDiagram (B : SmallSimplicialCategory.{v}) :
-    MarkedSimplicialPresheafDiagram B where
-  diagram := ⟨SimplicialPresheaf.const B (Δ[0] : SSet.{v})⟩
-  marked _ := Set.univ
-  const_mem _ _ := trivial
-  action_mem _ _ _ := Set.mem_univ _
-
-private def toTerminalMarkedDiagram {B : SmallSimplicialCategory.{v}}
-    (F : MarkedSimplicialPresheafDiagram B) : F ⟶ terminalMarkedDiagram B where
-  hom := SimplicialPresheaf.Transformation.ofAction
-    (fun _ ↦ SSet.stdSimplex.isTerminalObj₀.from _)
-    (fun _ _ ↦ SSet.stdSimplex.isTerminalObj₀.hom_ext _ _)
-  map_mem _ _ _ := trivial
-
-private theorem projectiveFibrations_toTerminalMarkedDiagram {B : SmallSimplicialCategory.{v}}
-    (F : MarkedSimplicialPresheafDiagram B)
-    (hF : ∀ b : B, (F.value b).obj.Quasicategory ∧
-      ∀ e : (Δ[1] : SSet.{v}) ⟶ (F.value b).obj,
-        e ∈ (F.value b).marked ↔ Nonempty (Edge.mk' (SSet.yonedaEquiv e)).InvStruct) :
-    MarkedSimplicialPresheafDiagram.projectiveFibrations B (toTerminalMarkedDiagram F) := by
-  obtain ⟨M, _, _, hFib, hObj, _⟩ := MarkedSSet.exists_absoluteMarkedModelCategory.{v}
-  let := M
-  intro b A C i hi
-  have hFibrant : IsFibrant (F.value b) := (hObj (F.value b)).2 (hF b)
-  have hTerm : fibrations MarkedSSet.{v} (terminal.from (F.value b)) :=
-    (fibration_iff _).1 inferInstance
-  have : IsIso (terminal.from (MarkedSSet.sharp.obj (Δ[0] : SSet.{v}))) :=
-    isIso_of_isTerminal MarkedSSet.isTerminalSharpPoint terminalIsTerminal _
-  have hEq : MarkedSimplicialPresheafDiagram.component (toTerminalMarkedDiagram F) b ≫
-      terminal.from (MarkedSSet.sharp.obj (Δ[0] : SSet.{v})) = terminal.from (F.value b) :=
-    terminalIsTerminal.hom_ext _ _
-  have hMapFib : fibrations MarkedSSet.{v}
-      (MarkedSimplicialPresheafDiagram.component (toTerminalMarkedDiagram F) b) := by
-    have h' : fibrations MarkedSSet.{v}
-        (MarkedSimplicialPresheafDiagram.component (toTerminalMarkedDiagram F) b ≫
-          terminal.from (MarkedSSet.sharp.obj (Δ[0] : SSet.{v}))) := hEq.symm ▸ hTerm
-    exact (@MorphismProperty.cancel_right_of_respectsIso _ _ (fibrations MarkedSSet.{v}) _ _
-      (MarkedSSet.sharp.obj (Δ[0] : SSet.{v})) _ _ _ this).1 h'
-  rw [hFib] at hMapFib
-  exact hMapFib i ⟨hi.2, hi.1⟩
-
-private def unstraighteningTerminalIso {S : SSet.{v}} {B : SmallSimplicialCategory.{v}}
-    (φ : coherentRealization.obj S ⟶ B) :
-    (coherentMarkedUnstraighteningFunctor φ).obj (terminalMarkedDiagram B) ≅
-      Over.mk (𝟙 (MarkedSSet.sharp.obj S)) := by
-  letI := (coherentMarkedStraighteningAdjunction φ).rightAdjoint_preservesLimits
-  have hTermD : IsTerminal (terminalMarkedDiagram B) :=
-    IsTerminal.ofUniqueHom toTerminalMarkedDiagram fun F f ↦ by
-      apply MarkedSimplicialPresheafDiagram.Hom.ext
-      apply SimplicialPresheafDiagram.hom_ext
-      intro b
-      exact SSet.stdSimplex.isTerminalObj₀.hom_ext _ _
-  have hTermO : IsTerminal (Over.mk (𝟙 (MarkedSSet.sharp.obj S))) :=
-    Over.mkIdTerminal
-  have hR : IsTerminal ((coherentMarkedUnstraighteningFunctor φ).obj (terminalMarkedDiagram B)) :=
-    hTermD.isTerminalObj (coherentMarkedUnstraighteningFunctor φ) _
-  exact hR.uniqueUpToIso hTermO
-
-/-- Marked coherent unstraightening of an objectwise naturally marked quasicategory diagram
-has the right lifting property against all marked anodyne maps. -/
-theorem rlp_markedAnodyne_coherentMarkedUnstraightening_of_naturalValues
-    {S : SSet.{v}} {B : SmallSimplicialCategory.{v}}
-    (φ : coherentRealization.obj S ⟶ B) (F : MarkedSimplicialPresheafDiagram B)
-    (hF : ∀ b : B, (F.value b).obj.Quasicategory ∧
-      ∀ e : (Δ[1] : SSet.{v}) ⟶ (F.value b).obj,
-        e ∈ (F.value b).marked ↔ Nonempty (Edge.mk' (SSet.yonedaEquiv e)).InvStruct) :
-    MarkedSSet.markedAnodyne.rlp ((coherentMarkedUnstraighteningFunctor φ).obj F).hom := by
-  have hp := projectiveFibrations_toTerminalMarkedDiagram F hF
-  let p := (coherentMarkedUnstraighteningFunctor φ).map (toTerminalMarkedDiagram F)
-  let e := unstraighteningTerminalIso φ
-  have heq : (p ≫ e.hom).left = ((coherentMarkedUnstraighteningFunctor φ).obj F).hom := by
-    have hw := Over.w (p ≫ e.hom)
-    exact (Category.comp_id _).symm.trans hw
-  rw [← heq]
-  intro A C j hj
-  refine ⟨fun {t b} sq ↦ ?_⟩
-  let d : C.obj ⟶ S := b.hom
-  let jOver : MarkedSSetOver.mk A (j.hom ≫ d) ⟶ MarkedSSetOver.mk C d :=
-    Over.homMk j (MarkedSSet.hom_ext rfl)
-  have hproj := coherentMarkedStraightening_map_projectiveTrivialCofibration φ jOver hj
-  have hOver : HasLiftingProperty jOver p :=
-    ((coherentMarkedStraighteningAdjunction φ).hasLiftingProperty_iff jOver _).1 (hproj _ hp)
-  have hw : t ≫ ((coherentMarkedUnstraighteningFunctor φ).obj F).hom = j ≫ b := by
-    have h := sq.w
-    rwa [heq] at h
-  let tOver : MarkedSSetOver.mk A (j.hom ≫ d) ⟶ (coherentMarkedUnstraighteningFunctor φ).obj F :=
-    Over.homMk t hw
-  let bOver : MarkedSSetOver.mk C d ⟶
-      (coherentMarkedUnstraighteningFunctor φ).obj (terminalMarkedDiagram B) :=
-    Over.homMk (b ≫ e.inv.left) (by
-      rw [Category.assoc, Over.w e.inv]
-      exact MarkedSSet.hom_ext rfl)
-  have hsq : CommSq tOver jOver p bOver := ⟨Over.OverMorphism.ext (by
-    change t ≫ p.left = j ≫ b ≫ e.inv.left
-    rw [← Category.assoc, ← sq.w]
-    change t ≫ p.left = (t ≫ p.left ≫ e.hom.left) ≫ e.inv.left
-    rw [Category.assoc, Category.assoc, show e.hom.left ≫ e.inv.left = 𝟙 _ from
-      congrArg Over.Hom.left e.hom_inv_id, Category.comp_id])⟩
-  obtain ⟨l⟩ := (hOver.sq_hasLift hsq).exists_lift
-  refine ⟨⟨{ l := l.l.left, fac_left := congrArg Over.Hom.left l.fac_left, fac_right := ?_ }⟩⟩
-  change l.l.left ≫ p.left ≫ e.hom.left = b
-  rw [← Category.assoc, show l.l.left ≫ p.left = b ≫ e.inv.left from
-    congrArg Over.Hom.left l.fac_right]
-  rw [Category.assoc, show e.inv.left ≫ e.hom.left = 𝟙 _ from
-    congrArg Over.Hom.left e.inv_hom_id]
-  exact Category.comp_id b
-
-/-- The ambient universal marked projection lifts against all marked anodyne maps. -/
-theorem rlp_markedAnodyne_ambientMarkedUniversalProjection_classifier :
-    MarkedSSet.markedAnodyne.rlp ambientMarkedUniversalProjection.{u}.hom := by
-  apply rlp_markedAnodyne_coherentMarkedUnstraightening_of_naturalValues
-  intro b
-  let C := (show SmallQuasicategory.{u}ᵒᵖ from b).unop
-  let K := (SSet.uliftFunctor.{u + 1, u}).obj C.1
-  let : K.Quasicategory := (quasicategory_ulift_iff C.1).2 C.2
-  have key : ∀ e' : (Δ[1] : SSet.{u + 1}) ⟶ K,
-      IsCartesianEdge (SSet.stdSimplex.isTerminalObj₀.from K) e' ↔
-        Nonempty (Edge.mk' (SSet.yonedaEquiv e')).InvStruct := by
-    intro e'
-    have h := isCartesianEdge_iff_isIso_homMk_of_isTerminal
-      (SSet.stdSimplex.isTerminalObj₀.from K) SSet.stdSimplex.isTerminalObj₀
-      (Edge.mk' (SSet.yonedaEquiv e'))
-    rw [isIso_homMk_iff_nonempty_invStruct] at h
-    rwa [show SSet.yonedaEquiv.symm (Edge.mk' (SSet.yonedaEquiv e')).edge = e' from
-      Equiv.symm_apply_apply _ _] at h
-  refine ⟨(inferInstance : K.Quasicategory), fun e ↦ ?_⟩
-  change IsCartesianEdge (SSet.stdSimplex.isTerminalObj₀.from K) e ↔ _
-  exact key e
-
-/-- The ambient universal projection is a Cartesian fibration over `ambientOppositeCatInfinity`. -/
-theorem isCartesianFibration_ambientUniversalProjection_classifier :
-    IsCartesianFibration ambientUniversalProjection.{u}.hom :=
-  ((MarkedSSet.rlp_markedAnodyne_toSharp_iff _ _).1
-    rlp_markedAnodyne_ambientMarkedUniversalProjection_classifier.{u}).1
-
-/-- The ambient marked universal projection carries precisely the natural Cartesian marking. -/
-theorem ambientMarkedUniversalProjection_eq_natural_classifier :
-    ambientMarkedUniversalProjection.{u}.left =
-      MarkedSSet.natural ambientUniversalProjection.{u}.hom
-        isCartesianFibration_ambientUniversalProjection_classifier.{u} := by
-  obtain ⟨hp, hEq⟩ := (MarkedSSet.rlp_markedAnodyne_toSharp_iff_eq_natural _ _).1
-    rlp_markedAnodyne_ambientMarkedUniversalProjection_classifier.{u}
-  exact hEq
 
 /-! ### Fibrewise sharp mapping spaces `fibrewiseSharpMap` -/
 

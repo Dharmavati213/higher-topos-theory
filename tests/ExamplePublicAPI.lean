@@ -1475,9 +1475,7 @@ example : List Lean.Name :=
 
 -- HTT 3.3.3.1
 example : List Lean.Name :=
-  [``rlp_markedAnodyne_ambientMarkedUniversalProjection_classifier,
-    ``isCartesianFibration_ambientUniversalProjection_classifier,
-    ``cartesianClassifierPullback_rlp,
+  [``cartesianClassifierPullback_rlp,
     ``rightFibrationPointwiseEquivalence_classifierCoefficientMap,
     ``cartesianClassifierCoefficientProvider,
     ``isColimitDiagram_iff_cartesianSectionRestriction,
