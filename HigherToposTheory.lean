@@ -1424,6 +1424,7 @@ public import HigherToposTheory.Chapter6.DiagonalConnectivity
 public import HigherToposTheory.Chapter6.ConnectivityBaseChange
 public import HigherToposTheory.Chapter7.InfinityToposConnectivity
 public import HigherToposTheory.Chapter7.InfinityToposSiftedColimits
+public import HigherToposTheory.Chapter7.UniversalColimitProducts
 public import HigherToposTheory.Chapter7.GeometricMorphismHomotopyDimension
 public import HigherToposTheory.Chapter6.SelfProductSquares
 public import HigherToposTheory.Chapter6.ConnectiveMorphisms
