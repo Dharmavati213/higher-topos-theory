@@ -1617,3 +1617,4 @@ public import HigherToposTheory.Chapter6.ConnectedObjects
 public import HigherToposTheory.Chapter7.EilenbergMacLaneObjects
 public import HigherToposTheory.Chapter5.ClassifiedRightExactness
 public import HigherToposTheory.Chapter5.LocalizationAtMorphisms
+public import HigherToposTheory.Chapter5.IndKanExtension

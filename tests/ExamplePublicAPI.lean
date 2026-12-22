@@ -1398,3 +1398,31 @@ example : List Lean.Name :=
     ``HigherToposTheory.RelativeNerve.isCartesianEquivalence_markedRelativeNerveToCoherentUnstraightening,
     ``HigherToposTheory.RelativeNerve.isCartesianEquivalence_markedRelativeNerveToCoherentUnstraightening_of_isFibrant,
     ``HigherToposTheory.RelativeNerve.isCategoricalEquivalence_markedRelativeNerveToCoherentUnstraightening]
+
+-- IndKanExtension (HTT Lemma 5.3.5.8)
+example : List Lean.Name :=
+  [ ``HigherToposTheory.isKappaFiltered_printedYonedaDensityIndex_iff
+  , ``HigherToposTheory.isIndObject_printedYonedaVertex
+  , ``HigherToposTheory.indYonedaEmbedding
+  , ``HigherToposTheory.indYonedaEmbedding_ι
+  , ``HigherToposTheory.indYonedaEmbedding_isFullyFaithful
+  , ``HigherToposTheory.indYonedaEssentialImageVertices
+  , ``HigherToposTheory.indYonedaEssentialImage
+  , ``HigherToposTheory.indYonedaRepresentativeVertices
+  , ``HigherToposTheory.indYonedaRepresentables
+  , ``HigherToposTheory.toIndYonedaEssentialImage
+  , ``HigherToposTheory.toIndYonedaEssentialImage_ι
+  , ``HigherToposTheory.categoricalEquivalences_toIndYonedaEssentialImage
+  , ``HigherToposTheory.hasSmallKappaFilteredColimits_indObjects
+  , ``HigherToposTheory.isSmallKappaContinuous_indObjects_ι
+  , ``HigherToposTheory.isPointwiseLeftKan_indYonedaEssentialImage_iff_representables
+  , ``HigherToposTheory.hasPointwiseExtensions_indYonedaEssentialImage
+  , ``HigherToposTheory.exists_isPointwiseLeftKan_indYonedaEssentialImage
+  , ``HigherToposTheory.exists_leftExtension_indYonedaEssentialImage
+  , ``HigherToposTheory.isPointwiseLeftKan_indYonedaEssentialImage_of_isSmallKappaContinuous
+  , ``HigherToposTheory.isSmallKappaContinuous_of_isPointwiseLeftKan_indYonedaEssentialImage
+  , ``HigherToposTheory.isPointwiseLeftKan_indYonedaEssentialImage_iff_isSmallKappaContinuous
+  , ``HigherToposTheory.identityLeftExtension_indYonedaEssentialImage_isLeftKan_iff
+  , ``HigherToposTheory.isPointwiseLeftKan_indYonedaRepresentables_iff_isSmallKappaContinuous
+  , ``HigherToposTheory.exists_isPointwiseLeftKan_indYonedaRepresentables
+  ]
