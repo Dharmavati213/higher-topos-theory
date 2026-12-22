@@ -279,7 +279,7 @@ compact projective generators for `C`. Let `D` be a small ∞-category and let
 `F : P_Σ(D) ⟶ C` preserve small filtered colimits and geometric realizations. Suppose that the
 restriction of `F` along the Yoneda embedding is an equivalence from `D` to the full subcategory of
 `C` on the finite coproducts of objects of `S`. Then `F` is an equivalence. -/
-theorem IsSetOfCompactProjectiveGenerators.categoricalEquivalences
+theorem IsSetOfCompactProjectiveGenerators.isEquivalence_of_isSmallModel
     (hS : IsSetOfCompactProjectiveGenerators S)
     (hC : AdmitsColimitsIndexedBy smallShapes.{u, u + 1} C) {D : SSet.{u}} [D.Quasicategory]
     {F : (productPreservingPresheaves D : SSet.{u + 1}) ⟶ C}
@@ -298,8 +298,10 @@ theorem IsSetOfCompactProjectiveGenerators.categoricalEquivalences
     (isCompactObject_and_isProjectiveObject_iff hC).2
       (corepresentedPreservesColimits_of_finiteCoproductsOf hSp
         ((hi.mem_iff _).2 ⟨c, ⟨Iso.refl _⟩⟩))
-  refine categoricalEquivalences_of_isFullyFaithful hff
-    (admitsSmallColimits_productPreservingPresheaves hD) hFs fun T hT hcol x ↦ ?_
+  suffices hgen : IsGeneratedUnderColimits smallShapes.{u, u + 1} (productPreservingYoneda D ≫ F) from
+    categoricalEquivalences_of_isFullyFaithful hff
+      (admitsSmallColimits_productPreservingPresheaves hD) hFs hgen
+  intro T hT hcol x
   have hpt : smallShapes.{u, u + 1} (Δ[0] : SSet.{u + 1}) := fun n ↦ inferInstance
   refine hS.generates T (fun s ↦ ?_) hcol x
   obtain ⟨d, ⟨e⟩⟩ := (hi.mem_iff _).1
@@ -326,7 +328,7 @@ theorem IsSetOfCompactProjectiveGenerators.exists_equivalence
     filteredOrRealizationShapes_le).exists_extension
       (fun K hK ↦ hC (filteredOrRealizationShapes_le K hK).1) i
   have hi' := hi.of_areHomotopic hFi.symm
-  exact ⟨D, inferInstance, F, hD, hi', hF, hS.categoricalEquivalences hC hF hi'⟩
+  exact ⟨D, inferInstance, F, hD, hi', hF, hS.isEquivalence_of_isSmallModel hC hF hi'⟩
 
 /-- **HTT Proposition 5.5.8.25 (2).** Let `C` be a locally small ∞-category with small colimits and
 with a set `S` of compact projective generators. For an object `x` of `C` the following are
