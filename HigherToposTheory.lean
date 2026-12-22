@@ -922,6 +922,8 @@ public import HigherToposTheory.Chapter5.FilteredTopologicalCategoryComparison
 public import HigherToposTheory.Chapter5.Presheaves
 public import HigherToposTheory.Chapter5.PresheafSequentialColimits
 public import HigherToposTheory.Chapter5.PointwiseLimitDiagrams
+public import HigherToposTheory.Chapter5.PointwiseColimitDiagrams
+public import HigherToposTheory.Chapter5.TrivialFibrationContinuity
 public import HigherToposTheory.Chapter5.PresheafSimplicialResolution
 public import HigherToposTheory.Chapter5.PresheafLimitsColimits
 public import HigherToposTheory.Chapter5.TopologicalNerveCommonTarget
@@ -1313,3 +1315,5 @@ public import HigherToposTheory.Chapter7.SmallColimitsLeftExact
 public import HigherToposTheory.Chapter5.PointwiseLeftKanRestriction
 public import HigherToposTheory.Chapter7.PointwiseRightKanRestriction
 public import HigherToposTheory.Chapter7.SheafKSheafEquivalence
+public import HigherToposTheory.Chapter7.KSheafFilteredColimits
+public import HigherToposTheory.Chapter7.CompactGlobalSections

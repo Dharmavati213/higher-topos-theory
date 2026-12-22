@@ -4,12 +4,10 @@ public import HigherToposTheory.Chapter5.AdjointCompactObjects
 public import HigherToposTheory.Chapter7.EffectiveEpimorphismLocalSections
 public import HigherToposTheory.Chapter7.SheafLimits
 
-import HigherToposTheory.Chapter2.HFinalInvariance
-import HigherToposTheory.Chapter4.InfinityColimitComparison
 import HigherToposTheory.Chapter4.SpacesLimitExistence
-import HigherToposTheory.Chapter5.AdjointColimitPreservation
 import HigherToposTheory.Chapter5.FilteredColimitLimitDiagrams
 import all HigherToposTheory.Chapter5.FilteredSpaceColimits
+import HigherToposTheory.Chapter5.PointwiseColimitDiagrams
 import all HigherToposTheory.Chapter7.CoherentSpaceSheaves
 import HigherToposTheory.Chapter7.LocalSectionsEffectiveEpimorphisms
 
@@ -53,43 +51,6 @@ universe u v
 namespace HigherToposTheory
 
 noncomputable section
-
-/-! ### Preservation of one colimit diagram -/
-
-/-- If a functor preserves one colimit diagram extending a given diagram, then it preserves every
-colimit diagram extending it. -/
-private theorem isColimitDiagram_comp_of_base_eq {K C D : SSet.{u}} [C.Quasicategory]
-    [D.Quasicategory] (F : C ⟶ D) {q r : simplicialRightCone K ⟶ C}
-    (h : simplicialRightConeDiagram.app K ≫ q = simplicialRightConeDiagram.app K ≫ r)
-    (hq : IsColimitDiagram q) (hr : IsColimitDiagram r) (hF : IsColimitDiagram (r ≫ F)) :
-    IsColimitDiagram (q ≫ F) := by
-  let p := simplicialRightConeDiagram.app K ≫ r
-  let P := simplicialUndercategoryPostcomp p F
-  let : (simplicialUndercategory p).Quasicategory := quasicategory_simplicialUndercategory p
-  let : (simplicialUndercategory (p ≫ F)).Quasicategory := quasicategory_simplicialUndercategory _
-  let v (c : simplicialRightCone K ⟶ C) (hc : simplicialRightConeDiagram.app K ≫ c = p) :
-      (simplicialUndercategory p) _⦋0⦌ := (simplicialUndercategoryVertexEquiv p).symm ⟨c, hc⟩
-  have hv (c : simplicialRightCone K ⟶ C) (hc) :
-      IsColimitDiagram c ↔ SimplicialMap.IsHInitial (v c hc) := by
-    rw [← isInfinityColimit_iff_isHInitial, isInfinityColimit_iff_isColimitDiagram]
-    simp only [v, Equiv.apply_symm_apply]
-  have hP (c : simplicialRightCone K ⟶ C) (hc) :
-      IsColimitDiagram (c ≫ F) ↔ SimplicialMap.IsHInitial (P.app (op ⦋0⦌) (v c hc)) := by
-    rw [← isInfinityColimit_iff_isHInitial, isInfinityColimit_iff_isColimitDiagram]
-    have e : (simplicialUndercategoryVertexEquiv (p ≫ F) (P.app (op ⦋0⦌) (v c hc))).val =
-        c ≫ F := by
-      rw [simplicialUndercategoryVertexEquiv_apply_val, ← SSet.yonedaEquiv_symm_comp,
-        simplicialUndercategoryHomEquiv_postcomp, ← simplicialUndercategoryVertexEquiv_apply_val]
-      exact congrArg (fun d ↦ d.val ≫ F)
-        ((simplicialUndercategoryVertexEquiv p).apply_symm_apply ⟨c, hc⟩)
-    exact (Iff.of_eq (congrArg (fun d ↦ IsColimitDiagram (K := K) d) e)).symm
-  obtain ⟨iq⟩ := ((hv q h).1 hq).isInitial_homotopyCategory
-  obtain ⟨ir⟩ := ((hv r rfl).1 hr).isInitial_homotopyCategory
-  have e : HomotopyCategory.mk (P.app (op ⦋0⦌) (v r rfl)) ≅
-      HomotopyCategory.mk (P.app (op ⦋0⦌) (v q h)) :=
-    (SSet.mapHomotopyCategory P).mapIso (ir.uniqueUpToIso iq)
-  exact (hP q h).2
-    ((SimplicialMap.isHInitial_iff_of_homotopyCategoryIso e).1 ((hP r rfl).1 hF))
 
 /-! ### Compact-open sheaves are closed under filtered colimits -/
 
