@@ -1,7 +1,9 @@
 module
 
 import HigherToposTheory.Chapter7.EnoughPointsSheaves
+import HigherToposTheory.Chapter7.FrameSheafTopos
 import HigherToposTheory.Chapter7.ImageFactorization
+import HigherToposTheory.Chapter7.ReflectiveTopos
 
 open HigherToposTheory
 

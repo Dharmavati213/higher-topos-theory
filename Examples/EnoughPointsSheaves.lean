@@ -1,6 +1,6 @@
 module
 
-import Examples.LocalBoundaryFillers
+import all Examples.LocalBoundaryFillers
 import HigherToposTheory.Chapter3.UniversalRightFibrationRepresentability
 import HigherToposTheory.Chapter7.CoveringDimensionSpheres
 import HigherToposTheory.Chapter7.EnoughPointsSheaves
