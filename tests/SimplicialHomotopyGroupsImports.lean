@@ -3,6 +3,7 @@ module
 import HigherToposTheory.Foundations.SimplicialHomotopyGroups
 import HigherToposTheory.Foundations.HomotopyAdditionTheorem
 import HigherToposTheory.Foundations.SimplicialHomotopyInvariance
+import HigherToposTheory.Foundations.SimplicialHomotopyFibration
 
 /-!
 Narrow-import witnesses for the simplicial homotopy groups of Kan complexes: the group and
@@ -49,7 +50,16 @@ example : List Lean.Name :=
     ``SimplicialHomotopyGroup.mk_eq_mk_of_homotopy,
     ``SimplicialHomotopyGroup.ofHomotopyClass_surjective,
     ``SimplicialHomotopyGroup.map_eq_map_of_homotopy,
-    ``SimplicialHomotopyGroup.map_bijective_of_homotopyEquiv]
+    ``SimplicialHomotopyGroup.map_bijective_of_homotopyEquiv,
+    ``SimplicialHomotopyGroup.fiber, ``SimplicialHomotopyGroup.instKanComplexFiber,
+    ``SimplicialHomotopyGroup.exists_map_fiber_iff]
+
+open SSet.modelCategoryQuillen in
+/-- The fiber of a Kan fibration is a Kan complex, so its `π₁` is a group. -/
+example {E B : SSet.{u}} (p : E ⟶ B) [HomotopicalAlgebra.Fibration p] (b : B _⦋0⦌)
+    (x : (SimplicialHomotopyGroup.fiber p b : SSet.{u}) _⦋0⦌) :
+    Group (SimplicialHomotopyGroup (SimplicialHomotopyGroup.fiber p b : SSet.{u}) 1 x) :=
+  inferInstance
 
 /-- A homotopy `Δ[2] ⊗ Δ[1] ⟶ X` relative to `∂Δ[2]` identifies classes in `π₂`. -/
 example (X : SSet.{u}) [KanComplex X] (x : X _⦋0⦌) (p q : X.PtSimplex 2 x)
