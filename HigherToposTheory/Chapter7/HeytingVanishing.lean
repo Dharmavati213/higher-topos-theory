@@ -35,10 +35,10 @@ printed pp. 744–748):
   showing on `SierpinskiTwo` that the constant sheaf `S⁰` on the compact open singleton `{1}` is
   strongly `0`-connective inside `{1}` itself but not inside `SierpinskiTwo`.
 - **Remark `7.2.4.11`**: Comparison between strong `k`-connectivity and local `k`-connectivity
-  (`IsLocallyConnective`): every strongly `k`-connective sheaf is locally `k`-connective
-  (`IsStronglyConnectiveIn.isLocallyConnective`), and on a Heyting space of Heyting dimension `≤ n`,
-  every locally `k`-connective sheaf is strongly `(k - n)`-connective
-  (`IsLocallyConnective.isStronglyConnectiveIn_sub`).
+  (`IsLocallyKanConnective`): every strongly `k`-connective sheaf is locally `k`-connective
+  (`IsStronglyConnectiveIn.isLocallyKanConnective`), and on a Heyting space of Heyting dimension
+  `≤ n`, every locally `k`-connective sheaf is strongly `(k - n)`-connective
+  (`IsLocallyKanConnective.isStronglyConnectiveIn_sub`).
 - **Lemma `7.2.4.12`**: Extension across any monomorphism `i : A ⟶ B` of finite simplicial sets of
   dimension `≤ m` (`IsStronglyConnectiveIn.extend_mono_finite`), with the sharp Heyting dimension
   bound `< m - k` (correcting the off-by-1 typo `< m - 1 - k` in the April 9, 2017 PDF p. 763,
@@ -1486,7 +1486,7 @@ A presheaf `F : (Opens X)ᵒᵖ ⥤ SSet.{v}` is (locally) `k`-connective if for
 `U : Opens X`, every `m : ℕ` with `(m : ℤ) ≤ k`, and every `ζ : ∂Δ[m] ⟶ F(U)`, there exists an open
 cover `{Uα}` of `U` on which `ζ` extends to `Δ[m] ⟶ F(Uα)`. -/
 @[expose]
-def IsLocallyConnective {X : Type u} [TopologicalSpace X]
+def IsLocallyKanConnective {X : Type u} [TopologicalSpace X]
     (F : (Opens X)ᵒᵖ ⥤ SSet.{v}) (k : ℤ) : Prop :=
   ∀ (U : Opens X), IsCompact (U : Set X) →
     ∀ (m : ℕ), (m : ℤ) ≤ k → ∀ ζ : (∂Δ[m] : SSet.{v}) ⟶ F.obj (op U),
@@ -1820,9 +1820,9 @@ theorem IsHeytingKanSheaf.transport {X Y : Type u} [TopologicalSpace X] [Topolog
 
 /-- **HTT Remark `7.2.4.11` (part 1).** Every strongly `k`-connective sheaf `F` on `V ⊆ X` is
 (locally) `k`-connective. -/
-theorem IsStronglyConnectiveIn.isLocallyConnective {X : Type u} [TopologicalSpace X]
+theorem IsStronglyConnectiveIn.isLocallyKanConnective {X : Type u} [TopologicalSpace X]
     {V : CompactOpens X} {F : (Opens V)ᵒᵖ ⥤ SSet.{v}} {k : ℤ}
-    (hF : IsStronglyConnectiveIn V F k) : IsLocallyConnective F k := by
+    (hF : IsStronglyConnectiveIn V F k) : IsLocallyKanConnective F k := by
   intro U hUc m hm ζ
   obtain ⟨K, _, hDim, ι, Uα, hLe, hCov, hExt⟩ := hF U hUc m ζ
   have hNonpos : (m : ℤ) - k ≤ 0 := by omega
@@ -1839,10 +1839,10 @@ theorem IsStronglyConnectiveIn.isLocallyConnective {X : Type u} [TopologicalSpac
 /-- **HTT Remark `7.2.4.11` (part 2).** If `X` is a Heyting space of Heyting dimension `≤ n` and
 `F` is a (locally) `k`-connective sheaf on a compact open `V ⊆ X`, then `F` is strongly
 `(k - n)`-connective. -/
-theorem IsLocallyConnective.isStronglyConnectiveIn_sub {X : Type u} [TopologicalSpace X]
+theorem IsLocallyKanConnective.isStronglyConnectiveIn_sub {X : Type u} [TopologicalSpace X]
     [IsHeytingSpace X] {n : ℕ} (hDimX : HasHeytingDimLE X (n : Ordinal.{u}))
     {V : CompactOpens X} {F : (Opens V)ᵒᵖ ⥤ SSet.{v}} {k : ℤ}
-    (hF : IsLocallyConnective F k) : IsStronglyConnectiveIn V F (k - n) := by
+    (hF : IsLocallyKanConnective F k) : IsStronglyConnectiveIn V F (k - n) := by
   intro U hUc m ζ
   by_cases hm : (m : ℤ) ≤ k
   · obtain ⟨ι, Uα, hLe, hCov, hExt⟩ := hF U hUc m hm ζ
@@ -1867,9 +1867,9 @@ theorem IsLocallyConnective.isStronglyConnectiveIn_sub {X : Type u} [Topological
 
 /-- **HTT Remark `7.2.4.11` (global version).** On a Heyting space `X` of Heyting dimension `≤ n`,
 every (locally) `k`-connective sheaf `F` on `X` is strongly `(k - n)`-connective. -/
-theorem IsLocallyConnective.isStronglyConnective_sub {X : Type u} [TopologicalSpace X]
+theorem IsLocallyKanConnective.isStronglyConnective_sub {X : Type u} [TopologicalSpace X]
     [IsHeytingSpace X] {n : ℕ} (hDimX : HasHeytingDimLE X (n : Ordinal.{u}))
-    {F : (Opens X)ᵒᵖ ⥤ SSet.{v}} {k : ℤ} (hF : IsLocallyConnective F k) :
+    {F : (Opens X)ᵒᵖ ⥤ SSet.{v}} {k : ℤ} (hF : IsLocallyKanConnective F k) :
     IsStronglyConnective F (k - n) := by
   intro U hUc m ζ
   by_cases hm : (m : ℤ) ≤ k
@@ -1946,7 +1946,7 @@ theorem sierpinskiTwo_strongConnectivity_depends_on_ambient :
         ext y; simp only [Set.mem_univ, iff_true]; rwa [Subsingleton.elim y x]
       rw [hUniv]; exact isClopen_univ
     · rw [Set.not_nonempty_iff_eq_empty.mp hU]; exact isClopen_empty
-  have hF0 : IsLocallyConnective F 0 := by
+  have hF0 : IsLocallyKanConnective F 0 := by
     intro U _ m hm ζ
     have hm0 : m = 0 := by omega
     subst hm0
@@ -4076,7 +4076,7 @@ map `π₀(F(⊤)) → π₀(F(U))` is surjective. -/
 theorem mapπ₀_globalSections_surjective_of_locallyConnective {X : Type u} [TopologicalSpace X]
     [IsHeytingSpace X] {n : ℕ} (hDimX : HasHeytingDimLE X (n : Ordinal.{u}))
     {F : (Opens X)ᵒᵖ ⥤ SSet.{v}} (hF : IsHeytingKanSheaf F)
-    (hConn : IsLocallyConnective F (n : ℤ))
+    (hConn : IsLocallyKanConnective F (n : ℤ))
     (U : Opens X) (hUc : IsCompact (U : Set X)) :
     Function.Surjective (SSet.mapπ₀ (F.map (homOfLE le_top : U ⟶ ⊤).op)) := by
   have hStrong0 : IsStronglyConnective F 0 := by
@@ -4125,7 +4125,7 @@ dimension `≤ n` has a nonempty space of global sections `F(⊤)`. -/
 theorem nonempty_globalSections_of_locallyConnective {X : Type u} [TopologicalSpace X]
     [IsHeytingSpace X] {n : ℕ} (hDimX : HasHeytingDimLE X (n : Ordinal.{u}))
     {F : (Opens X)ᵒᵖ ⥤ SSet.{v}} (hF : IsHeytingKanSheaf F)
-    (hConn : IsLocallyConnective F (n : ℤ)) :
+    (hConn : IsLocallyKanConnective F (n : ℤ)) :
     Nonempty (F.obj (op ⊤) _⦋0⦌) := by
   have : (F.obj (op ⊥)).KanComplex := hF.kan ⊥
   obtain ⟨vBot⟩ := nonempty_obj0_of_isWeaklyContractible hF.empty_contractible

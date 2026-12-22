@@ -55,7 +55,7 @@ example : List Lean.Name :=
   , ``HigherToposTheory.exists_relHomotopy_of_relFiber_edge
   , ``HigherToposTheory.IsHeytingKanSheaf
   , ``HigherToposTheory.IsKanConnective
-  , ``HigherToposTheory.IsLocallyConnective
+  , ``HigherToposTheory.IsLocallyKanConnective
   , ``HigherToposTheory.IsStronglyConnectiveIn
   , ``HigherToposTheory.IsStronglyConnective
   , ``HigherToposTheory.transportSheaf
@@ -65,9 +65,9 @@ example : List Lean.Name :=
   , ``HigherToposTheory.IsStronglyConnectiveIn.restrict
   , ``HigherToposTheory.isStronglyConnective_iff_in_top
   , ``HigherToposTheory.IsHeytingKanSheaf.transport
-  , ``HigherToposTheory.IsStronglyConnectiveIn.isLocallyConnective
-  , ``HigherToposTheory.IsLocallyConnective.isStronglyConnectiveIn_sub
-  , ``HigherToposTheory.IsLocallyConnective.isStronglyConnective_sub
+  , ``HigherToposTheory.IsStronglyConnectiveIn.isLocallyKanConnective
+  , ``HigherToposTheory.IsLocallyKanConnective.isStronglyConnectiveIn_sub
+  , ``HigherToposTheory.IsLocallyKanConnective.isStronglyConnective_sub
   , ``HigherToposTheory.constantSheafOnSingleton
   , ``HigherToposTheory.sierpinskiTwo_strongConnectivity_depends_on_ambient
   , ``HigherToposTheory.IsStronglyConnectiveIn.extend_mono_finite
