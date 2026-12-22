@@ -1,6 +1,8 @@
 module
 
+import HigherToposTheory.Chapter7.CoveringDimensionSpheres
 import HigherToposTheory.Chapter7.InfinityConnectiveSheaves
+import HigherToposTheory.Chapter7.LocalCoveringDimension
 import Mathlib.Order.Disjointed
 import Mathlib.Topology.Instances.Rat
 import Mathlib.Topology.Metrizable.Urysohn
@@ -8,7 +10,7 @@ import Mathlib.Topology.Separation.CompletelyRegular
 import Mathlib.Topology.Separation.Regular
 
 /-!
-# Infinitely connective sheaves on zero-dimensional spaces are final
+# Infinitely connective sheaves on the Cantor space, the rationals and the interval
 
 `IsNConnective.isFinal_of_metrizableSpace` needs a bound for the covering dimension of every open
 subset. Let `X` be a second countable Hausdorff space with a basis of clopen subsets. Every subspace
@@ -18,6 +20,9 @@ for example to the Cantor space `ℕ → Bool` and to the space of rational numb
 
 The Cantor space is compact, but the complement of a point is not. So the theorem on the covering
 dimension of compact totally disconnected spaces does not give the bound for all open subsets.
+
+In positive dimension we consider the unit interval. It has covering dimension `1`, and the bound
+for its open subsets is `HasCoveringDimLE.opens`.
 -/
 
 open CategoryTheory HigherToposTheory Opposite SSet TopologicalSpace
@@ -100,6 +105,17 @@ example {F t : (sheavesOfSpace (ULift.{1} ℚ) spaces.{0} : SSet.{1}) _⦋0⦌} 
     {f : Edge F t} (hf : IsNConnective ⊤ f) :
     IsFinal (sheavesOfSpace (ULift.{1} ℚ) spaces.{0} : SSet.{1}) F :=
   isFinal_of_isNConnective_top ht hf
+
+/-- Infinitely connective sheaves on the unit interval are final. -/
+example {F t : (sheavesOfSpace (ULift.{1} unitInterval) spaces.{0} : SSet.{1}) _⦋0⦌}
+    (ht : IsFinal _ t) {f : Edge F t} (hf : IsNConnective ⊤ f) :
+    IsFinal (sheavesOfSpace (ULift.{1} unitInterval) spaces.{0} : SSet.{1}) F :=
+  hasCoveringDimLE_one_unitInterval.isFinal_of_isNConnective_top_of_metrizableSpace ht hf
+
+/-- The open interval has covering dimension at most `1`. It is not closed in the unit interval. -/
+example : HasCoveringDimLE (Set.Ioo (0 : unitInterval) 1) 1 :=
+  have := paracompactSpace_opens_of_metrizableSpace unitInterval ⟨Set.Ioo 0 1, isOpen_Ioo⟩
+  hasCoveringDimLE_one_unitInterval.of_isOpen isOpen_Ioo
 
 /-- The open complement of the zero sequence in the Cantor space is not compact. -/
 example : ¬ IsCompact ({fun _ ↦ false}ᶜ : Set (ℕ → Bool)) := fun h ↦ by

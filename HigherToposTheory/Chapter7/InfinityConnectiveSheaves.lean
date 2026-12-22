@@ -8,6 +8,7 @@ import HigherToposTheory.Chapter2.HFinalInvariance
 import HigherToposTheory.Chapter3.UniversalRightFibrationRepresentability
 import HigherToposTheory.Chapter6.ConnectivityInvariance
 import all HigherToposTheory.Chapter6.SliceConnectivity
+import HigherToposTheory.Chapter7.LocalCoveringDimension
 import HigherToposTheory.Chapter7.SheafLimits
 import HigherToposTheory.Chapter7.StrictSheafPresentations
 import Mathlib.Topology.Compactness.Paracompact
@@ -18,8 +19,8 @@ import Mathlib.Topology.Metrizable.Uniformity
 # Infinitely connective sheaves on spaces of finite covering dimension
 
 Let `X` be a topological space such that every open subset of `X` is paracompact and normal and has
-finite covering dimension. For example, `X` can be a metrizable space with a common bound for the
-covering dimensions of its open subsets. We show that an object `F` of `Shv(X)` for which the
+finite covering dimension. For example, `X` can be a metrizable space of finite covering dimension.
+We show that an object `F` of `Shv(X)` for which the
 morphism to the final object is `∞`-connective is itself final. It is enough that this morphism is
 `n`-connective for every natural number `n`.
 
@@ -42,6 +43,9 @@ to `Δ[k]` (`exists_extension_of_isLocallyConnective`). Hence all `G(U)` are con
 - `IsNConnective.isFinal_of_hasCoveringDimLE`: the theorem for `∞`-connective morphisms and
   paracompact Hausdorff open subsets.
 - `IsNConnective.isFinal_of_metrizableSpace`: the theorem for metrizable spaces.
+- `HasCoveringDimLE.isFinal_of_isNConnective_top` and
+  `HasCoveringDimLE.isFinal_of_isNConnective_top_of_metrizableSpace`: the same theorems when only
+  the covering dimension of `X` itself is bounded.
 -/
 
 public section
@@ -115,6 +119,14 @@ theorem IsNConnective.isFinal_of_hasCoveringDimLE [T2Space X] [∀ U : Opens X, 
     IsFinal (sheavesOfSpace (ULift.{u + 1} X) spaces.{u} : SSet.{u + 1}) F :=
   isFinal_of_forall_isNConnective (fun U ↦ ⟨n, hX U⟩) ht hf.of_top
 
+variable (X) in
+/-- Every open subset of a metrizable space is paracompact, because it is metrizable. -/
+theorem paracompactSpace_opens_of_metrizableSpace [MetrizableSpace X] (U : Opens X) :
+    ParacompactSpace U :=
+  have := Topology.IsEmbedding.subtypeVal.metrizableSpace (X := U)
+  let := metrizableSpaceMetric U
+  inferInstance
+
 /-- **Infinitely connective sheaves on metrizable spaces.** Let `X` be a metrizable space such that
 every open subset of `X` has covering dimension at most `n`. Then every object `F` of `Shv(X)` for
 which the morphism to a final object is `∞`-connective is final. All subspaces of `X` are
@@ -124,10 +136,28 @@ theorem IsNConnective.isFinal_of_metrizableSpace [MetrizableSpace X] {n : ℕ}
     {F t : (sheavesOfSpace (ULift.{u + 1} X) spaces.{u} : SSet.{u + 1}) _⦋0⦌} (ht : IsFinal _ t)
     {f : Edge F t} (hf : IsNConnective ⊤ f) :
     IsFinal (sheavesOfSpace (ULift.{u + 1} X) spaces.{u} : SSet.{u + 1}) F :=
-  have (U : Opens X) : ParacompactSpace U :=
-    have := Topology.IsEmbedding.subtypeVal.metrizableSpace (X := U)
-    let := metrizableSpaceMetric U
-    inferInstance
+  have := paracompactSpace_opens_of_metrizableSpace X
   hf.isFinal_of_hasCoveringDimLE hX ht
+
+/-- **Infinitely connective sheaves and the dimension of the space.** Let `X` be a Hausdorff space
+of covering dimension at most `n` all of whose open subsets are paracompact. Then every object `F`
+of `Shv(X)` for which the morphism to a final object is `∞`-connective is final. The bound for the
+open subsets follows from the bound for `X` (`HasCoveringDimLE.opens`). -/
+theorem HasCoveringDimLE.isFinal_of_isNConnective_top [T2Space X]
+    [∀ U : Opens X, ParacompactSpace U] {n : ℕ} (hX : HasCoveringDimLE X n)
+    {F t : (sheavesOfSpace (ULift.{u + 1} X) spaces.{u} : SSet.{u + 1}) _⦋0⦌} (ht : IsFinal _ t)
+    {f : Edge F t} (hf : IsNConnective ⊤ f) :
+    IsFinal (sheavesOfSpace (ULift.{u + 1} X) spaces.{u} : SSet.{u + 1}) F :=
+  hf.isFinal_of_hasCoveringDimLE hX.opens ht
+
+/-- On a metrizable space of finite covering dimension, every object `F` of `Shv(X)` for which the
+morphism to a final object is `∞`-connective is final. -/
+theorem HasCoveringDimLE.isFinal_of_isNConnective_top_of_metrizableSpace [MetrizableSpace X] {n : ℕ}
+    (hX : HasCoveringDimLE X n)
+    {F t : (sheavesOfSpace (ULift.{u + 1} X) spaces.{u} : SSet.{u + 1}) _⦋0⦌} (ht : IsFinal _ t)
+    {f : Edge F t} (hf : IsNConnective ⊤ f) :
+    IsFinal (sheavesOfSpace (ULift.{u + 1} X) spaces.{u} : SSet.{u + 1}) F :=
+  have := paracompactSpace_opens_of_metrizableSpace X
+  hX.isFinal_of_isNConnective_top ht hf
 
 end HigherToposTheory
