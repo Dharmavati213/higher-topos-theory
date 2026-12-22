@@ -48,7 +48,7 @@ private def allIso : spaces.{0} ≅ (fullSubcategory spaces.{0} all : SSet.{1}) 
 
 private theorem all_localization : IsAccessibleLeftExactLocalization all allIso.hom := by
   let : (fullSubcategory spaces.{0} all : SSet.{1}).Quasicategory := fullSubcategory_quasicategory _
-  refine ⟨adjunction_of_iso allIso, leftExact_of_iso _, Cardinal.aleph0, ?_⟩
+  refine ⟨isQuasicategoryLeftAdjoint_of_iso allIso, isLeftExact_of_isIso _, Cardinal.aleph0, ?_⟩
   change IsKappaContinuousOfSize (allIso.hom ≫ allIso.inv) _
   rw [allIso.hom_inv_id]
   refine ⟨inferInstance, inferInstance, Cardinal.isRegular_aleph0,
