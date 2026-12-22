@@ -401,24 +401,24 @@ variable {X S : SSet.{w}} (p : X ⟶ S)
 /-- The property on vertices of `sectionSpace p (𝟙 S)` of sending every edge of `S` to a
 `p`-Cartesian edge of `X`. -/
 @[expose]
-def cartesianSectionProperty : ObjectProperty (sectionSpace p (𝟙 S)).HomotopyCategory :=
+def cartesianSectionsProperty : ObjectProperty (sectionSpace p (𝟙 S)).HomotopyCategory :=
   fun x ↦ ∀ e : (Δ[1] : SSet.{w}) ⟶ S,
     IsCartesianEdge p (e ≫ (strictSectionVertexEquiv p (𝟙 S) (HomotopyCategory.objEquiv x)).val)
 
 /-- The full subcategory of `sectionSpace p (𝟙 S)` spanned by the Cartesian sections of `p`. -/
 abbrev cartesianSections : (sectionSpace p (𝟙 S)).Subcomplex :=
-  fullSubcategory (sectionSpace p (𝟙 S)) (cartesianSectionProperty p)
+  fullSubcategory (sectionSpace p (𝟙 S)) (cartesianSectionsProperty p)
 
 /-- The property on vertices of `sectionSpace p (𝟙 S)` of sending every edge of `S` to a
 `p`-coCartesian edge of `X`. -/
 @[expose]
-def cocartesianSectionProperty : ObjectProperty (sectionSpace p (𝟙 S)).HomotopyCategory :=
+def cocartesianSectionsProperty : ObjectProperty (sectionSpace p (𝟙 S)).HomotopyCategory :=
   fun x ↦ ∀ e : (Δ[1] : SSet.{w}) ⟶ S,
     IsCocartesianEdge p (e ≫ (strictSectionVertexEquiv p (𝟙 S) (HomotopyCategory.objEquiv x)).val)
 
 /-- The full subcategory of `sectionSpace p (𝟙 S)` spanned by the coCartesian sections of `p`. -/
 abbrev cocartesianSections : (sectionSpace p (𝟙 S)).Subcomplex :=
-  fullSubcategory (sectionSpace p (𝟙 S)) (cocartesianSectionProperty p)
+  fullSubcategory (sectionSpace p (𝟙 S)) (cocartesianSectionsProperty p)
 
 /-- Evaluation of Cartesian sections at a vertex `s` of the base `S`. -/
 @[expose]
@@ -436,13 +436,13 @@ theorem mem_cartesianSections_vertex (x : (sectionSpace p (𝟙 S)) _⦋0⦌) :
     x ∈ (cartesianSections p).obj (op ⦋0⦌) ↔
       ∀ e : (Δ[1] : SSet.{w}) ⟶ S,
         IsCartesianEdge p (e ≫ (strictSectionVertexEquiv p (𝟙 S) x).val) :=
-  mem_fullSubcategory_obj_zero (cartesianSectionProperty p) x
+  mem_fullSubcategory_obj_zero (cartesianSectionsProperty p) x
 
 theorem mem_cocartesianSections_vertex (x : (sectionSpace p (𝟙 S)) _⦋0⦌) :
     x ∈ (cocartesianSections p).obj (op ⦋0⦌) ↔
       ∀ e : (Δ[1] : SSet.{w}) ⟶ S,
         IsCocartesianEdge p (e ≫ (strictSectionVertexEquiv p (𝟙 S) x).val) :=
-  mem_fullSubcategory_obj_zero (cocartesianSectionProperty p) x
+  mem_fullSubcategory_obj_zero (cocartesianSectionsProperty p) x
 
 /-- A map `K ⟶ sectionSpace p (𝟙 S)` factors through `cartesianSections p` if and only if for
 every vertex `v` of `K` and every edge `e` of `S`, the induced edge of `X` is `p`-Cartesian. -/
