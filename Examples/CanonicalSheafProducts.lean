@@ -110,11 +110,11 @@ private def liftNerveIso (P : Type u) [PartialOrder P] :
 
 /-- Every morphism of the nerve of a complete lattice remains a monomorphism in the next
 universe. -/
-private theorem isMonomorphism_liftedEdge_nerve {P : Type u} [CompleteLattice P]
+private theorem isMonomorphism_uliftEdge_nerve {P : Type u} [CompleteLattice P]
     {x y : (nerve P) _⦋0⦌} (e : (nerve P).Edge x y) :
     have : ((SSet.uliftFunctor.{u + 1, u}).obj (nerve P)).Quasicategory :=
       (LeanFormalizations.Quasicategories.quasicategory_ulift_iff _).2 inferInstance
-    IsMonomorphism (liftedEdge e) := by
+    IsMonomorphism (uliftEdge e) := by
   have : ((SSet.uliftFunctor.{u + 1, u}).obj (nerve P)).Quasicategory :=
     (LeanFormalizations.Quasicategories.quasicategory_ulift_iff _).2 inferInstance
   have he := SimplicialMap.IsCategoricalEquivalence.of_isIso (liftNerveIso P).hom
@@ -184,7 +184,7 @@ theorem isProductDiagram_iSup_of_disjoint {T : Type u} [TopologicalSpace T] {A :
       (isCartesianFibration_arrowEndpoint_nerve _)) (iSupEdge V) _
         (yonedaEquiv_simplicialJoinInr_comp_edgeFamilyCone _)
         (fun a ↦ joinConeLeg_edgeFamilyCone_edge _ a) (fun S hS ↦ ?_) (fun a b hab d p r _ ↦ ?_)
-          (fun a ↦ isMonomorphism_liftedEdge_nerve (iSupEdge V a))
+          (fun a ↦ isMonomorphism_uliftEdge_nerve (iSupEdge V a))
             ((mem_sheavesOnSite_iff _ _).1 hF))
   · refine mem_opensTopology S fun x hx ↦ ?_
     obtain ⟨a, ha⟩ := Opens.mem_iSup.1 hx

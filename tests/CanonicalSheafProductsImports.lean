@@ -34,7 +34,7 @@ example {C : SSet.{u}} [C.Quasicategory] {X : SSet.{u + 1}} [X.Quasicategory]
     (hfull : SimplicialMap.IsFullyFaithful f) {A : Type u} {c : C _⦋0⦌} {x : A → C _⦋0⦌}
     (g : ∀ a, C.Edge (x a) c)
     (hg : IsCoproductDiagram
-      (edgeFamilyCone fun a : ULift.{u + 1} A ↦ (liftedEdge (g a.down)).map f))
+      (edgeFamilyCone fun a : ULift.{u + 1} A ↦ (uliftEdge (g a.down)).map f))
     {F : (SSet.uliftFunctor.{u + 1, u}).obj C.op ⟶ spaces.{u}}
     (hF : functionSpaceVertexEquiv _ _ F ∈ (sheavesOnSite (smallCanonicalTopology f hC
       hf.isPullbackSquare_comp hX.smallColimits_universal.1

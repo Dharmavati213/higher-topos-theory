@@ -59,7 +59,7 @@ HTT pulls `φ` back along itself and argues after sheafification. Sheafification
 
 Sheaves are those of `HigherToposTheory.Chapter6.InitialSheaves` (HTT Definition 6.2.2.6). `C` lies
 in `SSet.{u}`, and its lift to the next universe is `(SSet.uliftFunctor.{u + 1, u}).obj C`;
-`liftedEdge` and `yonedaEdge` are the images of an edge of `C` in the lift and in presheaves.
+`uliftEdge` and `yonedaEdge` are the images of an edge of `C` in the lift and in presheaves.
 
 Private declarations of the files under `import all` are used for the Yoneda embedding on
 homotopy classes, the legs of a cone over a discrete diagram, and effective epimorphisms of spaces.
@@ -86,14 +86,14 @@ namespace SiteSheaves
 variable {C : SSet.{u}}
 
 /-- The lift of an edge of `C` to the universe of the presheaves on `C`. -/
-@[expose] def liftedEdge {x y : C _⦋0⦌} (g : C.Edge x y) :
+@[expose] def uliftEdge {x y : C _⦋0⦌} (g : C.Edge x y) :
     ((SSet.uliftFunctor.{u + 1, u}).obj C).Edge (ULift.up x) (ULift.up y) :=
   Edge.mk (ULift.up g.edge) (congrArg ULift.up g.src_eq) (congrArg ULift.up g.tgt_eq)
 
 /-- The image of an edge of `C` under the Yoneda embedding. -/
 @[expose] def yonedaEdge {x y : C _⦋0⦌} (g : C.Edge x y) :
     (presheaves C).Edge (printedYonedaVertex x) (printedYonedaVertex y) :=
-  (liftedEdge g).map (printedYonedaEmbedding C)
+  (uliftEdge g).map (printedYonedaEmbedding C)
 
 /-! ### The Yoneda embedding on homotopy classes -/
 
@@ -102,8 +102,8 @@ section Classes
 variable [C.Quasicategory]
 
 /-- The lift to the next universe preserves and reflects commutative triangles. -/
-theorem homMk_liftedEdge_comp_iff {x y z : C _⦋0⦌} {a : C.Edge x y} {b : C.Edge y z}
-    {c : C.Edge x z} : homMk (liftedEdge a) ≫ homMk (liftedEdge b) = homMk (liftedEdge c) ↔
+theorem homMk_uliftEdge_comp_iff {x y z : C _⦋0⦌} {a : C.Edge x y} {b : C.Edge y z}
+    {c : C.Edge x z} : homMk (uliftEdge a) ≫ homMk (uliftEdge b) = homMk (uliftEdge c) ↔
       homMk a ≫ homMk b = homMk c := by
   have : ((SSet.uliftFunctor.{u + 1, u}).obj C).Quasicategory := (quasicategory_ulift_iff _).2 ‹_›
   constructor
@@ -121,7 +121,7 @@ theorem homMk_yonedaEdge_comp_iff {x y z : C _⦋0⦌} {a : C.Edge x y} {b : C.E
     {c : C.Edge x z} : homMk (yonedaEdge a) ≫ homMk (yonedaEdge b) = homMk (yonedaEdge c) ↔
       homMk a ≫ homMk b = homMk c := by
   obtain ⟨ff⟩ := (printedYonedaEmbedding_isFullyFaithful (A := C)).ordinary
-  refine Iff.trans ?_ homMk_liftedEdge_comp_iff
+  refine Iff.trans ?_ homMk_uliftEdge_comp_iff
   refine ⟨fun h ↦ ff.map_injective ?_, fun h ↦ ?_⟩
   · rw [Functor.map_comp]
     exact h
@@ -130,11 +130,11 @@ theorem homMk_yonedaEdge_comp_iff {x y z : C _⦋0⦌} {a : C.Edge x y} {b : C.E
     exact this
 
 omit [C.Quasicategory] in
-private theorem liftedEdge_id (x : C _⦋0⦌) : liftedEdge (Edge.id x) = Edge.id _ := Edge.ext rfl
+private theorem uliftEdge_id (x : C _⦋0⦌) : uliftEdge (Edge.id x) = Edge.id _ := Edge.ext rfl
 
 omit [C.Quasicategory] in
 private theorem yonedaEdge_id (x : C _⦋0⦌) : yonedaEdge (Edge.id x) = Edge.id _ := by
-  rw [yonedaEdge, liftedEdge_id, Edge.map_id]
+  rw [yonedaEdge, uliftEdge_id, Edge.map_id]
 
 private theorem homMk_yonedaEdge_eq_iff {x y : C _⦋0⦌} {a b : C.Edge x y} :
     homMk (yonedaEdge a) = homMk (yonedaEdge b) ↔ homMk a = homMk b := by
@@ -335,7 +335,7 @@ the universe of the presheaves on `C` is a monomorphism, so is its image under t
 embedding. -/
 theorem isMonomorphism_yonedaEdge [((SSet.uliftFunctor.{u + 1, u}).obj C).Quasicategory]
     (hC : IsCartesianFibration (arrowEndpoint ((SSet.uliftFunctor.{u + 1, u}).obj C) 1))
-    {x c : C _⦋0⦌} {g : C.Edge x c} (hg : IsMonomorphism (liftedEdge g)) :
+    {x c : C _⦋0⦌} {g : C.Edge x c} (hg : IsMonomorphism (uliftEdge g)) :
     IsMonomorphism (yonedaEdge g) :=
   isMonomorphism_map_of_preserves hC (printedYonedaEmbedding C)
     (fun q hq ↦ isLimitDiagram_printedYoneda_of_lifted q hq) hg
@@ -484,12 +484,12 @@ theorem isLimitDiagram_of_disjoint_covering
       (SSet.uliftFunctor.{u + 1, u}).obj C)
     (hqc : SSet.yonedaEquiv (simplicialJoinInr _ Δ[0] ≫ q) = ULift.up c)
     (hqg : ∀ a, (joinConeLeg q (SSet.yonedaEquiv (discreteNerveVertex A a))).edge =
-      (liftedEdge (g a)).edge)
+      (uliftEdge (g a)).edge)
     (hcov : ∀ S : Sieve (HomotopyCategory.mk c), (∀ a, S.arrows (homMk (g a))) →
       sieveEquivObjectSieve c S ∈ J.sieves c)
     (hdisj : ∀ a b, a ≠ b → ∀ (d : C _⦋0⦌) (p : C.Edge d (x a)) (r : C.Edge d (x b)),
       homMk p ≫ homMk (g a) = homMk r ≫ homMk (g b) → (⊥ : ObjectSieve d) ∈ J.sieves d)
-    (hmono : ∀ a, IsMonomorphism (liftedEdge (g a)))
+    (hmono : ∀ a, IsMonomorphism (uliftEdge (g a)))
     {F : (SSet.uliftFunctor.{u + 1, u}).obj C.op ⟶ spaces.{u}}
     (hF : LocalEquivalences.IsLocal (coveringSubobjectMaps J) (functionSpaceVertexEquiv _ _ F)) :
     IsLimitDiagram (liftedOppositeCone q ≫ F) := by

@@ -131,11 +131,11 @@ private def loweredTopology {C : SSet.{u}} [C.Quasicategory]
   top_mem' x := K.top_mem _
   pullback_stable' x y S g hS := by
     obtain ⟨e, rfl⟩ := exists_edge_of_homotopyCategory_hom g
-    have h := K.pullback_stable (homMk (liftedEdge e)) hS
+    have h := K.pullback_stable (homMk (uliftEdge e)) hS
     refine (congrArg (· ∈ K _) ?_).mpr h
     ext Z k
     change S.arrows ((loweringFunctor C).map k ≫ homMk e) ↔
-      S.arrows ((loweringFunctor C).map (k ≫ homMk (liftedEdge e)))
+      S.arrows ((loweringFunctor C).map (k ≫ homMk (uliftEdge e)))
     rw [Functor.map_comp, loweringFunctor_map_homMk]
     rfl
   transitive' x S hS R hR := by
@@ -227,13 +227,13 @@ theorem isCanonicalCovering_liftedSieve_iff {c : C _⦋0⦌} (S : Sieve (Homotop
       ∀ m : InfinityMonoOver (f.app (op ⦋0⦌) (ULift.up c)),
         (∀ (y : C _⦋0⦌) (g : C.Edge y c), S.arrows (homMk g) →
           ∃ h : HomotopyCategory.mk (f.app (op ⦋0⦌) (ULift.up y)) ⟶ HomotopyCategory.mk m.source,
-            h ≫ homMk m.hom = homMk ((liftedEdge g).map f)) → IsIso (homMk m.hom) := by
+            h ≫ homMk m.hom = homMk ((uliftEdge g).map f)) → IsIso (homMk m.hom) := by
   have := small_lift C
   have := small_simplexCategoryNerve_op.{u}
   refine (isCanonicalCovering_iff_forall_isIso.{u} f (hUniv _)
     (fun d ↦ hColim _ d) (fun A _ ↦ have := small_nerve_discrete A; hUniv _)
     (fun A _ d ↦ have := small_nerve_discrete A; hColim _ d) _).trans
-    (forall_congr' fun m ↦ imp_congr_left ⟨fun h y g hg ↦ h _ (liftedEdge g)
+    (forall_congr' fun m ↦ imp_congr_left ⟨fun h y g hg ↦ h _ (uliftEdge g)
       ((liftedSieve_homMk_iff S _).2 hg), fun h y g hg ↦ h y.down (loweredEdge g)
         ((liftedSieve_homMk_iff S _).1 hg)⟩)
 
@@ -325,7 +325,7 @@ theorem isLimitDiagram_of_isCoproductDiagram_comp (hfull : SimplicialMap.IsFully
     ((simplicialJoinInl _ Δ[0] ≫ q).app _ (SSet.yonedaEquiv (discreteNerveVertex A a))).down
   let g (a : A) : C.Edge (x a) c := loweredEdge (k a)
   have hleg (a : A) : (joinConeLeg (q ≫ f) (SSet.yonedaEquiv (discreteNerveVertex A a))).edge =
-      ((liftedEdge (g a)).map f).edge := by
+      ((uliftEdge (g a)).map f).edge := by
     rw [joinConeLeg_edge, ← Category.assoc, SSet.yonedaEquiv_comp, ← joinConeLeg_edge]
     rfl
   have hsource (a : A) : f.app (op ⦋0⦌) (ULift.up (x a)) =
@@ -355,15 +355,15 @@ theorem isLimitDiagram_of_isCoproductDiagram_comp (hfull : SimplicialMap.IsFully
   · refine bot_mem_smallCanonicalTopology f hC hf hUniv hColim ?_
     refine DisjointCoproductPullback.initial_of_off_diagonal_cone (hasInitialObject hColim)
       (admitsPushouts hColim) (hUniv _) hDis (q ≫ f) hq hab
-        (((liftedEdge p).map f).ofEq rfl (hsource a)) (((liftedEdge r).map f).ofEq rfl (hsource b))
+        (((uliftEdge p).map f).ofEq rfl (hsource a)) (((uliftEdge r).map f).ofEq rfl (hsource b))
         ?_
-    have h₁ := homMk_map_comp (homMk_liftedEdge_comp_iff.2
+    have h₁ := homMk_map_comp (homMk_uliftEdge_comp_iff.2
       (HomotopyCategory.homMk_comp_homMk (p.compStruct (g a)))) f
-    have h₂ := homMk_map_comp (homMk_liftedEdge_comp_iff.2
+    have h₂ := homMk_map_comp (homMk_uliftEdge_comp_iff.2
       (hpr.symm.trans (HomotopyCategory.homMk_comp_homMk (p.compStruct (g a))))) f
-    exact (homMk_comp_homMk_congr' (f₃ := (liftedEdge (p.comp (g a))).map f) rfl
+    exact (homMk_comp_homMk_congr' (f₃ := (uliftEdge (p.comp (g a))).map f) rfl
       ((hleg a).symm.trans (joinConeLeg_vertex_edge _ a)) rfl h₁).trans
-        (homMk_comp_homMk_congr' (f₃ := (liftedEdge (p.comp (g a))).map f) rfl
+        (homMk_comp_homMk_congr' (f₃ := (uliftEdge (p.comp (g a))).map f) rfl
       ((hleg b).symm.trans (joinConeLeg_vertex_edge _ b)) rfl h₂).symm
   · refine isMonomorphism_of_map (isCartesianFibration_arrowEndpoint_lift hC) hfull hf ?_
     refine isMonomorphism_of_isCartesianEdge_minSquare _ ?_
@@ -415,7 +415,7 @@ presheaf `F` on the morphisms `g a : x a ⟶ c`. -/
 @[expose] def familyValueCone (F : (SSet.uliftFunctor.{u + 1, u}).obj C.op ⟶ spaces.{u}) :
     simplicialJoin (Δ[0] : SSet.{u + 1}) (nerve (Discrete A)) ⟶ spaces.{u} :=
   simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u + 1}) ×ₘ (discreteNerveOpIso A).inv) ≫
-    liftedOppositeCone (edgeFamilyCone fun a ↦ liftedEdge (g a)) ≫ F
+    liftedOppositeCone (edgeFamilyCone fun a ↦ uliftEdge (g a)) ≫ F
 
 omit [C.Quasicategory] in
 /-- The diagram of `familyValueCone g F` is the family of the values `F (x a)`. -/
@@ -423,7 +423,7 @@ theorem simplicialJoinInr_comp_familyValueCone
     (F : (SSet.uliftFunctor.{u + 1, u}).obj C.op ⟶ spaces.{u}) :
     simplicialJoinInr _ _ ≫ familyValueCone g F =
       discreteDiagram fun a ↦ F.app (op ⦋0⦌) (ULift.up (SSet.opObjEquiv.symm (x a))) := by
-  have h : simplicialJoinInl _ Δ[0] ≫ edgeFamilyCone (fun a ↦ liftedEdge (g a)) =
+  have h : simplicialJoinInl _ Δ[0] ≫ edgeFamilyCone (fun a ↦ uliftEdge (g a)) =
       discreteDiagram fun a ↦
         (ULift.up (x a) : ((SSet.uliftFunctor.{u + 1, u}).obj C) _⦋0⦌) := by
     refine discreteNerve_ext fun a ↦ SSet.yonedaEquiv.injective ?_
@@ -431,8 +431,8 @@ theorem simplicialJoinInr_comp_familyValueCone
       discreteNerveVertex_comp_discreteDiagram, Equiv.apply_symm_apply]
   have h' : simplicialJoinInr _ _ ≫ familyValueCone g F =
       ((discreteNerveOpIso A).inv ≫ SSet.opFunctor.map
-        (simplicialJoinInl _ Δ[0] ≫ edgeFamilyCone (fun a ↦ liftedEdge (g a)))) ≫
-          (uliftOpIso C).inv ≫ F := by
+        (simplicialJoinInl _ Δ[0] ≫ edgeFamilyCone (fun a ↦ uliftEdge (g a)))) ≫
+          (liftedOppositeIso C).inv ≫ F := by
     rw [familyValueCone, liftedOppositeCone, ← Category.assoc, simplicialJoinInr_naturality,
       Category.assoc, Category.assoc, Category.assoc, ← oppositeCoconeDiagram_restrict_assoc]
   rw [h', h, discreteNerveOpIso_inv_comp_op_discreteDiagram]
@@ -447,7 +447,7 @@ coproduct of the `f (x a)`, then for every sheaf `F` for the canonical topology 
 exhibit `F c` as a product of the `F (x a)`. -/
 theorem isProductDiagram_familyValueCone (hfull : SimplicialMap.IsFullyFaithful f)
     (hDis : DisjointCoproductPullback.HasDisjointCoproducts X) [Small.{u} A]
-    (hg : IsCoproductDiagram (edgeFamilyCone fun a ↦ (liftedEdge (g a)).map f))
+    (hg : IsCoproductDiagram (edgeFamilyCone fun a ↦ (uliftEdge (g a)).map f))
     {F : (SSet.uliftFunctor.{u + 1, u}).obj C.op ⟶ spaces.{u}}
     (hF : functionSpaceVertexEquiv _ _ F ∈
       (sheavesOnSite (smallCanonicalTopology f hC hf hUniv hColim)).obj (op ⦋0⦌)) :

@@ -64,7 +64,7 @@ set_option backward.isDefEq.respectTransparency false
 
 /-- The opposite of the lift of a simplicial set to the next universe is the lift of its
 opposite. -/
-@[expose] def uliftOpIso (C : SSet.{u}) :
+@[expose] def liftedOppositeIso (C : SSet.{u}) :
     (SSet.uliftFunctor.{u + 1, u}).obj C.op ≅ ((SSet.uliftFunctor.{u + 1, u}).obj C).op :=
   NatIso.ofComponents (fun _ ↦ Iso.refl _) (by intros; rfl)
 
@@ -73,7 +73,7 @@ its presheaves. A presheaf on `C` is a functor on the target of this cone. -/
 @[expose] def liftedOppositeCone {C : SSet.{u}} {K : SSet.{u + 1}}
     (q : simplicialJoin K (Δ[0] : SSet.{u + 1}) ⟶ (SSet.uliftFunctor.{u + 1, u}).obj C) :
     simplicialLeftCone K.op ⟶ (SSet.uliftFunctor.{u + 1, u}).obj C.op :=
-  oppositeCoconeDiagram q ≫ (uliftOpIso C).inv
+  oppositeCoconeDiagram q ≫ (liftedOppositeIso C).inv
 
 namespace PresheafConeComparison
 
@@ -195,7 +195,7 @@ theorem isLimitDiagram_liftedOppositeCone_iff_sectionSpaceRestriction {C : SSet.
           (q ≫ printedYonedaEmbedding C)) := by
   have h₁ : liftedOppositeCone q ≫ printedOppositeYonedaEmbedding C =
       oppositeCoconeDiagram (q ≫ printedYonedaEmbedding C) := by
-    rw [liftedOppositeCone, show uliftOpIso C = liftedOpposite C from rfl,
+    rw [liftedOppositeCone, show liftedOppositeIso C = liftedOpposite C from rfl,
       printedOppositeYonedaEmbedding, Category.assoc, Iso.inv_hom_id_assoc,
       oppositeCoconeDiagram_postcomp]
   have h₂ := isLimitDiagram_presheaf_iff (liftedOppositeCone q) F
