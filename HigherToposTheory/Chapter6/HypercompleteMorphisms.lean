@@ -30,11 +30,11 @@ printed p. 673). A morphism of an ∞-topos is *hypercomplete* if it is right or
   of [HTT Proposition 5.2.8.6](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=389).
 * `isIso_homMk_of_isNConnective_top_of_isHypercompleteMorphism`: a hypercomplete `∞`-connective
   morphism is an equivalence.
-* `ConnectivityAmbient.isFactorizationSystem_infinityConnective_hypercomplete`: if every object
-  of every slice has a reflection into the hypercomplete objects with an `∞`-connective unit, then
-  the `∞`-connective and the hypercomplete morphisms form a factorization system. The source gets the reflections from
-  the small generation of the `∞`-connective morphisms (HTT Proposition 6.5.2.8), which is not
-  proved here.
+* `ConnectivityAmbient.isFactorizationSystem_infinityConnective_hypercomplete`: if every object of
+  every slice has a reflection into the hypercomplete objects with an `∞`-connective unit, then the
+  `∞`-connective and the hypercomplete morphisms form a factorization system. The source gets the
+  reflections from the small generation of the `∞`-connective morphisms (HTT Proposition 6.5.2.8),
+  which is not proved here.
 -/
 
 public section

@@ -42,9 +42,9 @@ from the coproduct of the `yᵢ` to `y` is an effective epimorphism.
 
 ## Outline of the proof
 
-Let `v` be the object `f` of the slice over `y`. We call `v` local along `e : u ⟶ y` if
-`Map(-, v)` inverts the `∞`-connective morphisms of the slice over `y` whose target
-maps to `y` through `e`. So `f` is hypercomplete when `v` is local along the identity of `y`.
+Let `v` be the object `f` of the slice over `y`. We call `v` local along `e : u ⟶ y` if `Map(-, v)`
+inverts the `∞`-connective morphisms of the slice over `y` whose target maps to `y` through `e`. So
+`f` is hypercomplete when `v` is local along the identity of `y`.
 
 1. If the base change of `f` along `e` is hypercomplete, then `v` is local along `e`.
 2. `v` is local along the morphism from a universal colimit to `y` when it is local along its
@@ -240,8 +240,8 @@ private theorem exists_isCartesianHom {E S : SSet.{u}} [E.Quasicategory] [S.Quas
   exact ⟨homMk e, e, rfl, (Equiv.symm_apply_apply SSet.yonedaEquiv _).symm ▸ hc⟩
 
 /-- Let `k` be a base change of `f'` along `β'`, let `f₀` be a base change of `f` along `q₀`, and
-let `(i, j)` be an equivalence from `f'` to `f`. If `β'` factors through `q₀`, then `k` is a base change
-of `f₀`; so `k` is hypercomplete if `f₀` is. -/
+let `(i, j)` be an equivalence from `f'` to `f`. If `β'` factors through `q₀`, then `k` is a base
+change of `f₀`; so `k` is hypercomplete if `f₀` is. -/
 private theorem isHypercompleteMorphism_of_factorization
     (hX : IsCartesianFibration (arrowEndpoint C 1)) {p b x' y' x y x₀ y₀ : C _⦋0⦌}
     {k : Edge p b} {m : Edge p x'} {β' : Edge b y'} {f' : Edge x' y'}
@@ -572,8 +572,8 @@ private theorem localAlong_overcategoryVertex (hC : ConnectivityAmbient C) {x' x
     ⟨h.left, h.top, h.bottom, by rw [overVertexEdgeStruct_overcategoryVertex]; exact h.right⟩ hf'
 
 /-- **HTT Remark 6.5.2.22**, for one effective epimorphism. In a pullback square with left side
-`f'`, right side `f` and bottom side an effective epimorphism, `f'` is hypercomplete if and only if `f`
-is. -/
+`f'`, right side `f` and bottom side an effective epimorphism, `f'` is hypercomplete if and only if
+`f` is. -/
 theorem ConnectivityAmbient.isHypercompleteMorphism_iff_of_isPullbackSquare
     (hC : ConnectivityAmbient C) {x' x y' y : C _⦋0⦌} {f' : Edge x' y'} {q' : Edge x' x}
     {q : Edge y' y} {f : Edge x y} {s : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ C} (hs : IsPullbackSquare s)
