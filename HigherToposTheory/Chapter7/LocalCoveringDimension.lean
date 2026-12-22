@@ -1,0 +1,178 @@
+module
+
+public import HigherToposTheory.Chapter7.CoveringDimension
+public import HigherToposTheory.Chapter7.CoveringDimensionSpheres
+
+import HigherToposTheory.Chapter7.SphereExtensionHomotopyDimension
+import Mathlib.Order.Zorn
+import Mathlib.Topology.Compactness.Paracompact
+import Mathlib.Topology.LocallyFinite
+
+/-!
+# Covering dimension is local
+
+* `HasSphereExtensionProperty.of_locallyFinite_isClosed`: the extension property for maps to a
+  sphere can be tested on the members of a locally finite closed cover.
+* `HasCoveringDimLE.of_locallyFinite_isClosed`: the locally finite sum theorem. If a paracompact
+  Hausdorff space is the union of a locally finite family of closed subsets of covering dimension at
+  most `n`, then it has covering dimension at most `n`.
+* `HasCoveringDimLE.of_isOpen`: let `X` be a regular Hausdorff space of covering dimension at most
+  `n`. Then every paracompact open subset of `X` has covering dimension at most `n`.
+* `HasCoveringDimLE.opens`: the case where all open subsets of `X` are paracompact.
+
+For the sum theorem we use the characterization of covering dimension by extension of maps to the
+sphere `Sⁿ` (`hasCoveringDimLE_iff_hasSphereExtensionProperty`). A map from a closed subset is
+extended over the members of the family by Zorn's lemma. The extensions over unions of members are
+continuous because the family is locally finite. For finite families the theorem is
+`HasCoveringDimLE.iUnion_finset_isClosed`, whose proof refines covers and does not use spheres.
+
+A paracompact open subset `U` of a regular space is the union of a locally finite family of closed
+subsets of `U`, each contained in a closed subset of `X` which lies in `U`. These have covering
+dimension at most `n` by `HasCoveringDimLE.of_isClosed`.
+-/
+
+public section
+
+open Set TopologicalSpace Topology
+
+universe u v
+
+namespace HigherToposTheory
+
+/-- **Extension over a locally finite closed cover.** Let `K` be a locally finite closed cover of
+`X` whose members have the extension property for maps to the sphere `Sⁿ`. Then `X` has this
+property. -/
+theorem HasSphereExtensionProperty.of_locallyFinite_isClosed {X : Type u} [TopologicalSpace X]
+    {ι : Type v} {K : ι → Set X} (hK : LocallyFinite K) (hKc : ∀ i, IsClosed (K i))
+    (hcov : ⋃ i, K i = univ) {n : ℕ} (hn : ∀ i, HasSphereExtensionProperty (K i) n) :
+    HasSphereExtensionProperty X n := by
+  classical
+  intro A hA f₀ hf₀
+  let Sph := Metric.sphere (0 : EuclideanSpace ℝ (Fin (n + 1))) 1
+  obtain ⟨s₀, hs₀⟩ := (NormedSpace.sphere_nonempty
+    (x := (0 : EuclideanSpace ℝ (Fin (n + 1)))) (r := 1)).2 zero_le_one
+  let F₀ : X → Sph := fun x ↦ if h : x ∈ A then f₀ ⟨x, h⟩ else ⟨s₀, hs₀⟩
+  have hF₀ (a : A) : F₀ a = f₀ a := dite_eq_left a.2
+  have hF₀c : ContinuousOn F₀ A := by
+    rw [continuousOn_iff_continuous_domRestrict]
+    exact hf₀.congr fun a ↦ (hF₀ a).symm
+  -- Partial extensions over `A` and the members of the cover with index in a set `J`.
+  let D (J : Set ι) : Set X := A ∪ ⋃ j : J, K j
+  have hD (J : Set ι) : IsClosed (D J) := hA.union
+    ((hK.comp_injective Subtype.val_injective).isClosed_iUnion fun j ↦ hKc j)
+  have hKD {J : Set ι} {j : ι} (hj : j ∈ J) : K j ⊆ D J := fun x hx ↦
+    Or.inr (mem_iUnion.2 ⟨⟨j, hj⟩, hx⟩)
+  have hDmono {J J' : Set ι} (h : J ⊆ J') : D J ⊆ D J' :=
+    union_subset subset_union_left (iUnion_subset fun j ↦ hKD (h j.2))
+  let P := {p : Set ι × (X → Sph) // ContinuousOn p.2 (D p.1) ∧ EqOn p.2 F₀ A}
+  let r (p q : P) : Prop := p.1.1 ⊆ q.1.1 ∧ EqOn q.1.2 p.1.2 (D p.1.1)
+  have hchain (c : Set P) (hc : IsChain r c) : ∃ ub, ∀ p ∈ c, r p ub := by
+    let J : Set ι := ⋃ p ∈ c, p.1.1
+    let f (x : X) : Sph :=
+      if h : ∃ p ∈ c, x ∈ D p.1.1 then h.choose.1.2 x else F₀ x
+    have hf {p : P} (hp : p ∈ c) {x : X} (hx : x ∈ D p.1.1) : f x = p.1.2 x := by
+      have h : ∃ p ∈ c, x ∈ D p.1.1 := ⟨p, hp, hx⟩
+      have hfx : f x = h.choose.1.2 x := dite_eq_left h
+      obtain ⟨hq, hxq⟩ := h.choose_spec
+      rw [hfx]
+      by_cases hpq : h.choose = p
+      · rw [hpq]
+      · rcases hc hq hp hpq with h' | h'
+        · exact (h'.2 hxq).symm
+        · exact h'.2 hx
+    have hfA : EqOn f F₀ A := fun x hx ↦ by
+      by_cases h : ∃ p ∈ c, x ∈ D p.1.1
+      · obtain ⟨p, hp, hxp⟩ := h
+        rw [hf hp hxp, p.2.2 hx]
+      · exact dite_eq_right h
+    have hfc : ContinuousOn f (D J) := by
+      refine (hF₀c.congr hfA).union_of_isClosed
+        ((hK.comp_injective Subtype.val_injective).continuousOn_iUnion (fun j ↦ hKc j)
+          fun j ↦ ?_) hA
+          ((hK.comp_injective Subtype.val_injective).isClosed_iUnion fun j ↦ hKc j)
+      obtain ⟨p, hp, hj⟩ := mem_iUnion₂.1 j.2
+      exact (p.2.1.mono (hKD hj)).congr fun x hx ↦ hf hp (hKD hj hx)
+    exact ⟨⟨(J, f), hfc, hfA⟩, fun p hp ↦
+      ⟨fun j hj ↦ mem_iUnion₂.2 ⟨p, hp, hj⟩, fun x hx ↦ hf hp hx⟩⟩
+  obtain ⟨⟨⟨J, f⟩, hfc, hfA⟩, hmax⟩ := exists_maximal_of_chains_bounded hchain
+    fun {a b c} hab hbc ↦ ⟨hab.1.trans hbc.1, fun x hx ↦
+      (hbc.2 (hDmono hab.1 hx)).trans (hab.2 hx)⟩
+  -- A maximal partial extension is defined on all members.
+  have hJ (i : ι) : i ∈ J := by
+    obtain ⟨g, hg, hgf⟩ := hn i (Subtype.val ⁻¹' D J) ((hD J).preimage continuous_subtype_val)
+      (fun x ↦ f x.1.1) (hfc.comp_continuous
+        (continuous_subtype_val.comp continuous_subtype_val) fun x ↦ x.2)
+    let f' (x : X) : Sph := if h : x ∈ K i then g ⟨x, h⟩ else f x
+    have hf'K : ContinuousOn f' (K i) := by
+      rw [continuousOn_iff_continuous_domRestrict]
+      refine hg.congr fun x ↦ ?_
+      have hx : f' x = g x := dite_eq_left x.2
+      exact hx.symm
+    have hf'D : EqOn f' f (D J) := fun x hx ↦ by
+      by_cases h : x ∈ K i
+      · exact (dite_eq_left h).trans (hgf ⟨⟨x, h⟩, hx⟩)
+      · exact dite_eq_right h
+    have hD' : D (insert i J) ⊆ D J ∪ K i := by
+      refine union_subset (subset_union_left.trans subset_union_left) (iUnion_subset fun j ↦ ?_)
+      obtain ⟨j, rfl | hj⟩ := j
+      · exact subset_union_right
+      · exact (hKD hj).trans subset_union_left
+    let q : P := ⟨(insert i J, f'),
+      ((hfc.congr hf'D).union_of_isClosed hf'K (hD J) (hKc i)).mono hD',
+      fun x hx ↦ (hf'D (Or.inl hx)).trans (hfA hx)⟩
+    exact (hmax q ⟨subset_insert i J, hf'D⟩).1 (mem_insert i J)
+  have hDJ : D J = univ := univ_subset_iff.1 (hcov.ge.trans (iUnion_subset fun i ↦ hKD (hJ i)))
+  rw [hDJ, continuousOn_univ] at hfc
+  exact ⟨f, hfc, fun a ↦ (hfA a.2).trans (hF₀ a)⟩
+
+/-- **Locally finite sum theorem for covering dimension.** If a paracompact Hausdorff space is the
+union of a locally finite family of closed subsets of covering dimension at most `n`, then it has
+covering dimension at most `n`. -/
+theorem HasCoveringDimLE.of_locallyFinite_isClosed {X : Type u} [TopologicalSpace X] [T2Space X]
+    [ParacompactSpace X] {ι : Type v} {K : ι → Set X} (hK : LocallyFinite K)
+    (hKc : ∀ i, IsClosed (K i)) (hcov : ⋃ i, K i = univ) {n : ℕ}
+    (hn : ∀ i, HasCoveringDimLE (K i) n) : HasCoveringDimLE X n := by
+  have (i : ι) : ParacompactSpace (K i) := (hKc i).isClosedEmbedding_subtypeVal.paracompactSpace
+  exact (hasCoveringDimLE_iff_hasSphereExtensionProperty n).2 (.of_locallyFinite_isClosed hK hKc
+    hcov fun i ↦ (hasCoveringDimLE_iff_hasSphereExtensionProperty n).1 (hn i))
+
+/-- **Covering dimension of open subsets.** Let `X` be a regular Hausdorff space, for example a
+paracompact Hausdorff space, of covering dimension at most `n`. Then every open subset of `X` which
+is paracompact has covering dimension at most `n`. -/
+theorem HasCoveringDimLE.of_isOpen {X : Type u} [TopologicalSpace X] [T2Space X] [RegularSpace X]
+    {n : ℕ} (hX : HasCoveringDimLE X n) {U : Set X} (hU : IsOpen U) [ParacompactSpace U] :
+    HasCoveringDimLE U n := by
+  have key (x : U) : ∃ V : Set X, IsOpen V ∧ x.1 ∈ V ∧ closure V ⊆ U := by
+    obtain ⟨C, ⟨hxC, hC⟩, hCU⟩ := (closed_nhds_basis x.1).mem_iff.1 (hU.mem_nhds x.2)
+    exact ⟨interior C, isOpen_interior, mem_interior_iff_mem_nhds.2 hxC,
+      (closure_minimal interior_subset hC).trans hCU⟩
+  choose V hV hxV hVU using key
+  obtain ⟨W, hW, hWcov, hWlf, hWV⟩ := precise_refinement (fun x ↦ (Subtype.val : U → X) ⁻¹' V x)
+    (fun x ↦ (hV x).preimage continuous_subtype_val)
+    (eq_univ_of_forall fun x ↦ mem_iUnion.2 ⟨x, hxV x⟩)
+  refine .of_locallyFinite_isClosed hWlf.closure (fun x ↦ isClosed_closure)
+    (univ_subset_iff.1 (hWcov.ge.trans (iUnion_mono fun x ↦ subset_closure))) fun x ↦ ?_
+  have hsub : closure (W x) ⊆ Subtype.val ⁻¹' closure (V x) := closure_minimal
+    ((hWV x).trans (preimage_mono subset_closure))
+    (isClosed_closure.preimage continuous_subtype_val)
+  obtain ⟨C, hC, hCW⟩ := isClosed_induced_iff.1 (isClosed_closure (s := W x))
+  have hcl : IsClosed (Subtype.val '' closure (W x) : Set X) := by
+    have h : (Subtype.val '' closure (W x) : Set X) = C ∩ closure (V x) := by
+      refine Subset.antisymm ?_ fun y hy ↦ ⟨⟨y, hVU x hy.2⟩, hCW ▸ hy.1, rfl⟩
+      rintro _ ⟨y, hy, rfl⟩
+      exact ⟨by rwa [← hCW] at hy, hsub hy⟩
+    rw [h]
+    exact hC.inter isClosed_closure
+  exact (hX.of_isClosed hcl).of_homeomorph
+    (IsEmbedding.subtypeVal.homeomorphImage (closure (W x))).symm
+
+/-- Let `X` be a Hausdorff space all of whose open subsets are paracompact, for example a metrizable
+space. If `X` has covering dimension at most `n`, then so does every open subset of `X`. -/
+theorem HasCoveringDimLE.opens {X : Type u} [TopologicalSpace X] [T2Space X]
+    [∀ U : Opens X, ParacompactSpace U] {n : ℕ} (hX : HasCoveringDimLE X n) (U : Opens X) :
+    HasCoveringDimLE U n :=
+  have : ParacompactSpace X :=
+    (Homeomorph.Set.univ X).symm.isClosedEmbedding.paracompactSpace (Y := (⊤ : Opens X))
+  hX.of_isOpen U.isOpen
+
+end HigherToposTheory

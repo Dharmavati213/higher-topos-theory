@@ -17,7 +17,8 @@ example : List Lean.Name :=
     ``exists_fillerSpace_extension, ``rlp_monomorphisms_terminalFrom_fillerSpace,
     ``isLocallyConnective_localFillers, ``localFillersFamily_boundary,
     ``exists_extension_of_weakEquivalence, ``IsLocalAtCoveringSieve.exists_extension,
-    ``exists_extension_of_isLocallyConnective,
+    ``exists_extension_of_isLocallyConnective, ``exists_extension_of_hasLocalBoundaryFillers,
+    ``rlp_monomorphisms_terminalFrom_of_hasLocalBoundaryFillers, ``hasLocalBoundaryFillers_top_iff,
     ``rlp_monomorphisms_terminalFrom_of_isLocallyConnective]
 
 -- The space of composites of a pair of edges is a space of fillers.
