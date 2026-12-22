@@ -327,7 +327,7 @@ end SelfProduct
 /-! ### Squares with prescribed sides -/
 
 /-- Swapping the two directions of a pullback square. -/
-theorem IsSquareWithSides.swap {s : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ C} {x a b c : C _⦋0⦌}
+theorem IsSquareWithSides.swapSelfProduct {s : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ C} {x a b c : C _⦋0⦌}
     {xa : Edge x a} {xb : Edge x b} {ac : Edge a c} {bc : Edge b c}
     (h : IsSquareWithSides s xa xb ac bc) :
     IsSquareWithSides ((β_ (Δ[1] : SSet.{u}) Δ[1]).hom ≫ s) xb xa bc ac := by
@@ -485,10 +485,10 @@ theorem IsPullbackSquare.exists_section_eq_baseChange_diagonal [C.Quasicategory]
   obtain ⟨a, b, f, S₁, hS₁, h₁⟩ := exists_isPullbackSquare_isSquareWithSides hC q₁ s
   obtain ⟨r, ρ, d, S₂, hS₂, h₂⟩ := exists_isPullbackSquare_isSquareWithSides hC b δ
   have i₁ : IsIso (homMk b ≫ homMk q₂) :=
-    ((isPullbackSquare_swap S₁).2 hS₁).isIso_homMk_comp hS h₁.swap h
+    ((isPullbackSquare_swap S₁).2 hS₁).isIso_homMk_comp hS h₁.swapSelfProduct h
       (by rw [hs]; infer_instance)
   have i₂ : IsIso (homMk ρ ≫ homMk f) :=
-    ((isPullbackSquare_swap S₂).2 hS₂).isIso_homMk_comp hS₁ h₂.swap h₁
+    ((isPullbackSquare_swap S₂).2 hS₂).isIso_homMk_comp hS₁ h₂.swapSelfProduct h₁
       (by rw [hδ₁]; infer_instance)
   refine ⟨a, r, b, f, ρ, d, S₁, S₂, ⟨hS₁, h₁⟩, ⟨hS₂, h₂⟩,
     areHomotopic_of_commSq (asIso (homMk ρ ≫ homMk f)) (asIso (homMk b ≫ homMk q₂)) ?_⟩
