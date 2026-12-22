@@ -52,7 +52,7 @@ theorem isLimitDiagram_const_iff {K X : SSet.{u}} (hK : Limits.IsInitial K) (x :
 /-- A presheaf which preserves finite products carries an initial object of `C`, which is a final
 object of `Cᵒᵖ`, to a final object of the ∞-category of spaces. -/
 theorem isFinal_app_of_isFinal {X : SSet.{u + 1}} {F : X ⟶ spaces.{u}}
-    (hF : PreservesFiniteProductDiagrams F) {c : X _⦋0⦌} (hc : IsFinal X c) :
+    (hF : PreservesFiniteProductCones F) {c : X _⦋0⦌} (hc : IsFinal X c) :
     IsFinal spaces.{u} (F.app (op ⦋0⦌) c) := by
   have h := hF PEmpty (SSet.const c)
     ((isLimitDiagram_const_iff isInitialNerveDiscretePEmpty _).2 hc)
@@ -64,8 +64,8 @@ theorem isFinal_of_isTerminal {X : SSet.{u}} (hX : Limits.IsTerminal X) (x : X _
     IsFinal X x := fun _ _ _ ↦ ⟨hX.from _, hX.hom_ext _ _⟩
 
 /-- The constant presheaf at the empty space does not preserve the empty product. -/
-theorem not_preservesFiniteProductDiagrams_const_empty {X : SSet.{u + 1}} {c : X _⦋0⦌}
-    (hc : IsFinal X c) : ¬ PreservesFiniteProductDiagrams
+theorem not_preservesFiniteProductCones_const_empty {X : SSet.{u + 1}} {c : X _⦋0⦌}
+    (hc : IsFinal X c) : ¬ PreservesFiniteProductCones
       (SSet.const (spaces.ofKan (discreteKan PEmpty.{u + 1})) : X ⟶ spaces.{u}) := fun h ↦ by
   obtain ⟨x⟩ := nonempty_vertex_of_isFinal_spaces (isFinal_app_of_isFinal h hc)
   exact x.elim
@@ -85,7 +85,7 @@ example : (∃ L : printedPresheaves (Δ[0] : SSet.{u}) ⟶
     (functionSpaceVertexEquiv _ _ F)).1 (by rw [← productPreservingPresheaves, h]; trivial)
   have hT : Limits.IsTerminal ((SSet.uliftFunctor.{u + 1, u}).obj (Δ[0] : SSet.{u}).op) :=
     (isTerminalOpOfIsTerminal stdSimplex.isTerminalObj₀).isTerminalObj SSet.uliftFunctor
-  exact not_preservesFiniteProductDiagrams_const_empty
+  exact not_preservesFiniteProductCones_const_empty
     (isFinal_of_isTerminal hT ((hT.from Δ[0]).app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0)))
     ((productPreservingPresheafObjects_mk F).1 hF)
 

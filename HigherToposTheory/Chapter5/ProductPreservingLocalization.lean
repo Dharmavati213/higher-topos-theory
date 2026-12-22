@@ -455,7 +455,7 @@ theorem range_le_productPreservingPresheaves_iff {D : SSet.{u + 1}} [D.Quasicate
           IsCoproductDiagram q → simplicialGeometricWeakEquivalences (sectionSpaceRestriction
             (simplicialJoinInl (nerve (Discrete A)) Δ[0]) (overProjection d)
               (q ≫ printedYonedaEmbedding C ≫ F)) := by
-    refine (preservesFiniteProductDiagrams_iff _).trans ?_
+    refine (preservesFiniteProductCones_iff _).trans ?_
     exact forall₄_congr fun A _ q _ ↦ key A q d
   refine ⟨fun h A _ q hq ↦ (isColimitDiagram_iff_test _).2 fun d ↦ ?_, fun h ↦ ?_⟩
   · exact (hmem d).1 ((mem_fullSubcategory_obj_zero _ _).1 (h _ ⟨d, rfl⟩)) A q hq
