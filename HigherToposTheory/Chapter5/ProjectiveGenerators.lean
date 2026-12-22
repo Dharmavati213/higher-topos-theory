@@ -47,11 +47,12 @@ Corepresented functors are tested by mapping spaces in the large universe, as fo
 `CompactObjects`, so Proposition 5.5.8.22 does not need `D` to be locally small.
 
 In Proposition 5.5.8.25, HTT takes a minimal model `D` of the full subcategory `C⁰` on the finite
-coproducts of objects of `S`. For `P_Σ(D)` to make sense `D` has to be small. That the full
-subcategory on `S` is essentially small bounds the mapping spaces between objects of `S`. It says
-nothing about the mapping spaces from an object of `S` to a coproduct of objects of `S`. We
-therefore prove part (1) for a given small model, and assume that `C` is locally small where a model
-has to be found.
+coproducts of objects of `S`. For `P_Σ(D)` to make sense `D` has to be small. This holds if
+Definition 5.5.8.18 is read with functors to small spaces, because then all mapping spaces out of
+objects of `S` are essentially small. Our `IsProjectiveObject` allows large mapping spaces, and
+that the full subcategory on `S` is essentially small bounds only the mapping spaces between objects
+of `S`. We therefore prove part (1) for a given small model, and assume that `C` is locally small
+where a model has to be found.
 -/
 
 public section

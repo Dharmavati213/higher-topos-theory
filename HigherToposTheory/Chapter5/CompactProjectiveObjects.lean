@@ -26,8 +26,11 @@ with values in spaces preserves geometric realizations.
 
 As for compact objects (`HigherToposTheory.Chapter5.AdjointCompactObjects`), the functor
 `Map(P, -)` takes values in the ∞-category of spaces in the universe of `C`, and preservation is
-tested on the lifts of the colimit cones of `C`. So `C` need not be locally small. The existence of
-geometric realizations is part of the condition.
+tested on the lifts of the colimit cones of `C`. So `C` need not be locally small. HTT prints `S`,
+which denotes the small spaces when sizes are distinguished
+([HTT Remark 1.2.16.4](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=70)). The two readings
+agree if the mapping spaces out of `P` are essentially small. The existence of geometric
+realizations is part of the condition.
 
 For Remark 5.5.8.20, HTT applies Corollary 5.5.8.17 to the functor `Map(P, -)`. That functor is
 defined on a lift of `C` to a larger universe. We prove the corollary for functors `f` from the lift
@@ -63,7 +66,9 @@ set_option backward.isDefEq.respectTransparency false
 
 /-- **HTT Definition 5.5.8.18.** Let `C` be an ∞-category with geometric realizations of simplicial
 objects. An object `x` of `C` is projective if the functor which it corepresents preserves geometric
-realizations. The assumptions on `C` are part of the condition. -/
+realizations. The assumptions on `C` are part of the condition. The mapping spaces out of `x` may be
+large: if the definition is read with values in small spaces, they are in addition essentially
+small. -/
 structure IsProjectiveObject {C : SSet.{v}} (x : C _⦋0⦌) : Prop where
   /-- The ambient simplicial set is an ∞-category. -/
   quasicategory : C.Quasicategory
