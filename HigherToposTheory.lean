@@ -1406,3 +1406,6 @@ public import HigherToposTheory.Chapter2.CartesianMorphisms
 public import HigherToposTheory.Chapter5.ExponentialAdjunctions
 public import HigherToposTheory.Chapter6.ArrowsOfRightFibrations
 public import HigherToposTheory.Chapter6.EtaleGeometricMorphisms
+public import HigherToposTheory.Chapter6.FiniteLimitStableSubcategories
+public import HigherToposTheory.Chapter6.AlgebraicGeometricMorphisms
+public import HigherToposTheory.Chapter6.GeometricMorphismImageFactorization
