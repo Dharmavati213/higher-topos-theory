@@ -17,9 +17,11 @@ The printed proof of
    `(n + 1)`-truncated and `2`-connective over `1`.
 
 This module discharges the first input for every ∞-topos (`IsInfinityTopos.exists_truncation_edge`)
-and packages the second as the property `HasGerbeDelooping X`. The theorem
-`GeometricMorphism.essSurj_truncated_of_hasGerbeDelooping` is HTT Proposition 6.3.6.6 for every
-geometric morphism whose source has gerbe delooping.
+and packages the second as the property `HasGerbeDelooping X`, the gerbe-delooping boundary.
+The theorem `GeometricMorphism.essSurj_truncated_of_hasGerbeDelooping` is HTT Proposition 6.3.6.6
+relative to the gerbe-delooping boundary: it applies to every geometric morphism whose source
+satisfies `HasGerbeDelooping`. That property is not proved here for any ∞-topos, so the
+full proposition is not claimed.
 -/
 
 public section
@@ -34,9 +36,9 @@ namespace HigherToposTheory
 
 noncomputable section
 
-/-- Gerbe delooping in point slices (the consequence of HTT Proposition 7.2.1.13 and
-Theorem 7.2.2.26 used in the proof of HTT Proposition 6.3.6.6). For every `k ≥ 2` and every
-`(k - 1)`-truncated object `u` of `X`, every `k`-truncated object `x'` of `X_{/u}` with a
+/-- The gerbe-delooping boundary: gerbe delooping in point slices, the consequence of HTT
+Proposition 7.2.1.13 and Theorem 7.2.2.26 used in the proof of HTT Proposition 6.3.6.6.
+For every `k ≥ 2` and every `(k - 1)`-truncated object `u` of `X`, every `k`-truncated object `x'` of `X_{/u}` with a
 `k`-connective morphism to a final object is the fiber of a pullback square whose other source
 corners are final and whose apex is `(k + 1)`-truncated and `2`-connective over a final object. -/
 def HasGerbeDelooping (X : SSet.{u + 1}) : Prop :=
@@ -71,11 +73,12 @@ theorem IsInfinityTopos.exists_truncation_edge_pred {X : SSet.{u + 1}}
   rw [hEq]
   exact hu
 
-/-- **HTT Proposition 6.3.6.6**, relative to gerbe delooping in the source. Let
+/-- **HTT Proposition 6.3.6.6, relative to the gerbe-delooping boundary.** Let
 `f : X → Y` be a geometric morphism of ∞-topoi whose inverse image is fully faithful and
 essentially surjective on `1`-truncated objects. If `X` has gerbe delooping in point slices
 (`HasGerbeDelooping X`, supplied in the source by Proposition 7.2.1.13 and Theorem 7.2.2.26),
-then the inverse image is essentially surjective on `n`-truncated objects for every `n`. -/
+then the inverse image is essentially surjective on `n`-truncated objects for every `n`.
+The boundary `HasGerbeDelooping X` remains an explicit hypothesis. -/
 theorem GeometricMorphism.essSurj_truncated_of_hasGerbeDelooping
     {X Y : SSet.{u + 1}} (f : GeometricMorphism.{u, u + 1} X Y)
     (hFF : SimplicialMap.IsFullyFaithful f.inverseImage)
