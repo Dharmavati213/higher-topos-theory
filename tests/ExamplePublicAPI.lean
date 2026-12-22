@@ -1480,3 +1480,13 @@ example : List Lean.Name :=
     ``isLeftExact_productSliceRight, ``leftExactFunctorsPrecomp, ``leftExactFunctorsPrecomp_ι,
     ``leftExactFunctorsPrecomp_vertex, ``productLeftExactRestriction,
     ``productLeftExactRestriction_fst_vertex, ``productLeftExactRestriction_snd_vertex]
+
+-- The wedge inside the final-object boundary (proof of HTT Lemma 7.3.3.5)
+example : List Lean.Name :=
+  [``categoricalEquivalences_of_isIso, ``categoricalEquivalences_homOfLE_sup_left,
+    ``categoricalEquivalences_homOfLE_prod, ``vertexSubcomplex, ``vertexSubcomplex_le_iff,
+    ``mem_vertexSubcomplex_zero_iff, ``categoricalEquivalences_vertexSubcomplex_le,
+    ``productWedge, ``productFinalBoundary_eq, ``mem_finalObjectsSubcategory,
+    ``productWedge_le_productFinalBoundary,
+    ``categoricalEquivalences_productWedge_le_productFinalBoundary,
+    ``trivialKanFibrations_pre_productWedge_le_productFinalBoundary]
