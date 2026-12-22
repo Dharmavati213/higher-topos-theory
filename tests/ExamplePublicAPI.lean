@@ -1398,3 +1398,7 @@ example : List Lean.Name :=
     ``HigherToposTheory.RelativeNerve.isCartesianEquivalence_markedRelativeNerveToCoherentUnstraightening,
     ``HigherToposTheory.RelativeNerve.isCartesianEquivalence_markedRelativeNerveToCoherentUnstraightening_of_isFibrant,
     ``HigherToposTheory.RelativeNerve.isCategoricalEquivalence_markedRelativeNerveToCoherentUnstraightening]
+
+-- SimplexUnstraighteningEquivalence (HTT Lemma 2.2.3.10)
+example : List Lean.Name :=
+  [``HigherToposTheory.simplexUnstraightening_isGeometricEquivalence]
