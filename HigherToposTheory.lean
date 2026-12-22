@@ -1448,3 +1448,8 @@ public import HigherToposTheory.Chapter7.StalkFunctors
 public import HigherToposTheory.Chapter7.StalkwiseEquivalences
 public import HigherToposTheory.Chapter5.IndObjects
 public import HigherToposTheory.Chapter5.KanHomotopyColimitComparison
+public import HigherToposTheory.Chapter5.AdjunctionColimitGeneration
+public import HigherToposTheory.Chapter7.PosetRestrictionAdjoint
+public import HigherToposTheory.Chapter7.SheafGenerators
+public import HigherToposTheory.Chapter7.SheafSectionsCoveringDimension
+public import HigherToposTheory.Chapter7.SheafLocalHomotopyDimension
