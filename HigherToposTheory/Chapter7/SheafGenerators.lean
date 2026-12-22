@@ -20,15 +20,16 @@ import all HigherToposTheory.Chapter7.LocalFillersHomotopyGroups
 
 Let `B` be a set of open subsets of `X` such that `F(U)` is the limit of `F` over the members of `B`
 contained in `U`, for every sheaf of spaces `F` and every open subset `U`. This holds if `B` is a
-basis closed under binary intersections, and also if `B` consists of the smallest open
-neighbourhoods of the points of a space in which these exist. We show that `Shv(X)` is generated
-under small colimits by objects `h_U` with `U` in `B`, where `π₀ Map(h_U, F) = π₀ F(U)`.
+basis closed under binary intersections, and also if every point of `X` has a finite open
+neighbourhood and `B` consists of the smallest open neighbourhoods of the points. We show that
+`Shv(X)` is generated under small colimits by objects `h_U` with `U` in `B`, where
+`π₀ Map(h_U, F) = π₀ F(U)`.
 
 The restriction of sheaves to presheaves on `B` is fully faithful by [HTT Proposition
-4.3.2.15](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=300), and it has a left adjoint: the
+4.3.2.15](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=302), and it has a left adjoint: the
 left Kan extension from `B` to all open subsets, followed by sheafification. The objects `h_U` are
 the images of the representable presheaves on `B`, which generate the presheaves by [HTT Corollary
-5.1.5.8](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=345).
+5.1.5.8](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=346).
 -/
 
 public section
