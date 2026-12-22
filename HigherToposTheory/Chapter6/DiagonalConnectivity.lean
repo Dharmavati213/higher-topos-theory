@@ -191,7 +191,7 @@ theorem ConnectivityAmbient.exists_isLimitDiagram_overcategory (hC : Connectivit
 variable {y : C _⦋0⦌}
 
 /-- The constant maps of two weakly equivalent shapes agree. -/
-private theorem isEffectiveEpimorphism_apexEdge_iff [C.Quasicategory] {S S' : SSet.{u}}
+private theorem areHomotopic_map_apexEdge [C.Quasicategory] {S S' : SSet.{u}}
     {v : (simplicialOvercategory (SSet.const y : (Δ[0] : SSet.{u}) ⟶ C)) _⦋0⦌}
     {q : simplicialJoin (Δ[0] : SSet.{u}) S ⟶
       simplicialOvercategory (SSet.const y : (Δ[0] : SSet.{u}) ⟶ C)}
@@ -204,21 +204,90 @@ private theorem isEffectiveEpimorphism_apexEdge_iff [C.Quasicategory] {S S' : SS
     (h : IsConstantConeMorphism v q κ) (hlim : IsLimitDiagram q)
     (h' : IsConstantConeMorphism v q' κ') (hlim' : IsLimitDiagram q') (g : S' ⟶ S)
     (hg : simplicialGeometricWeakEquivalences g) :
-    IsEffectiveEpimorphism (h.apexEdge.map (simplicialOvercategoryProjection _)) ↔
-      IsEffectiveEpimorphism (h'.apexEdge.map (simplicialOvercategoryProjection _)) := by
+    AreHomotopic (SSet.yonedaEquiv.symm (h.apexEdge.map (simplicialOvercategoryProjection _)).edge)
+      (SSet.yonedaEquiv.symm (h'.apexEdge.map (simplicialOvercategoryProjection _)).edge) := by
   let : (simplicialOvercategory (SSet.const y : (Δ[0] : SSet.{u}) ⟶ C)).Quasicategory :=
     quasicategory_simplicialOvercategory _
   have hh := ((h.precomp g).areHomotopic_apexEdge h'
     (hlim.precomp_of_weakEquivalence h.inr_comp_target g hg) hlim').comp_right
       (simplicialOvercategoryProjection _)
   rw [h.precomp_apexEdge_edge, SSet.yonedaEquiv_symm_comp, SSet.yonedaEquiv_symm_comp] at hh
-  exact isEffectiveEpimorphism_iff_of_areHomotopic hh
+  exact hh
 
 variable {v : (simplicialOvercategory (SSet.const y : (Δ[0] : SSet.{u}) ⟶ C)) _⦋0⦌}
   {q : simplicialJoin (Δ[0] : SSet.{u}) twoPoints ⟶
     simplicialOvercategory (SSet.const y : (Δ[0] : SSet.{u}) ⟶ C)}
   {κ : simplicialJoin (Δ[1] : SSet.{u}) twoPoints ⟶
     simplicialOvercategory (SSet.const y : (Δ[0] : SSet.{u}) ⟶ C)}
+
+/-- **Constant maps for the interval boundary.** The constant map `v → v ^ ∂Δ¹` is equivalent to the
+diagonal of `v`. -/
+theorem IsConstantConeMorphism.areHomotopic_diagonal [C.Quasicategory]
+    {q' : simplicialJoin (Δ[0] : SSet.{u}) (∂Δ[0 + 1] : SSet.{u}) ⟶
+      simplicialOvercategory (SSet.const y : (Δ[0] : SSet.{u}) ⟶ C)}
+    {κ' : simplicialJoin (Δ[1] : SSet.{u}) (∂Δ[0 + 1] : SSet.{u}) ⟶
+      simplicialOvercategory (SSet.const y : (Δ[0] : SSet.{u}) ⟶ C)}
+    (h' : IsConstantConeMorphism v q' κ') (hlim' : IsLimitDiagram q')
+    (h : IsConstantConeMorphism v q κ) (hlim : IsLimitDiagram q) :
+    AreHomotopic (SSet.yonedaEquiv.symm (h'.apexEdge.map (simplicialOvercategoryProjection _)).edge)
+      (SSet.yonedaEquiv.symm (h.apexEdge.map (simplicialOvercategoryProjection _)).edge) :=
+  areHomotopic_map_apexEdge h' hlim' h hlim twoPointsBoundaryIso.hom
+    (simplicialGeometricWeakEquivalences.of_isIso _)
+
+/-- **Constant spheres and the diagonal.** Let `δ` be the diagonal of `v`, as a morphism of `C`. The
+constant map `v → v ^ Sⁿ⁺¹` is equivalent, as a morphism of `C`, to the constant map `δ → δ ^ Sⁿ` in
+the slice over the target of `δ`. -/
+theorem IsConstantConeMorphism.exists_constantSpheres_diagonal [C.Quasicategory]
+    (h : IsConstantConeMorphism v q κ) (hlim : IsLimitDiagram q) {n : ℕ}
+    {q₁ : simplicialJoin (Δ[0] : SSet.{u}) (∂Δ[n + 1 + 1] : SSet.{u}) ⟶
+      simplicialOvercategory (SSet.const y : (Δ[0] : SSet.{u}) ⟶ C)}
+    {κ₁ : simplicialJoin (Δ[1] : SSet.{u}) (∂Δ[n + 1 + 1] : SSet.{u}) ⟶
+      simplicialOvercategory (SSet.const y : (Δ[0] : SSet.{u}) ⟶ C)}
+    (h₁ : IsConstantConeMorphism v q₁ κ₁) (hlim₁ : IsLimitDiagram q₁) :
+    ∃ (q' : simplicialJoin (Δ[0] : SSet.{u}) (∂Δ[n + 1] : SSet.{u}) ⟶ simplicialOvercategory _)
+      (κ' : simplicialJoin (Δ[1] : SSet.{u}) (∂Δ[n + 1] : SSet.{u}) ⟶ simplicialOvercategory _)
+      (h' : IsConstantConeMorphism
+        (overcategoryVertex (h.apexEdge.map (simplicialOvercategoryProjection _))) q' κ'),
+      IsLimitDiagram q' ∧
+        AreHomotopic
+          (SSet.yonedaEquiv.symm (h₁.apexEdge.map (simplicialOvercategoryProjection _)).edge)
+          (SSet.yonedaEquiv.symm (h'.apexEdge.map (simplicialOvercategoryProjection _)).edge) := by
+  let D := simplicialOvercategory (SSet.const y : (Δ[0] : SSet.{u}) ⟶ C)
+  let : D.Quasicategory := quasicategory_simplicialOvercategory _
+  let π := simplicialOvercategoryProjection (SSet.const y : (Δ[0] : SSet.{u}) ⟶ C)
+  have hπ : IsRightFibration π := isRightFibration_simplicialOvercategoryProjection _
+  have hg := weakEquivalence_joinTwoPointsToSphere.{u} n
+  obtain ⟨q', κ', h', R, ρ, hρ, hlim', hR, hedge⟩ := h.exists_iterated hlim
+    ⟨_, (h₁.precomp (joinTwoPointsToSphere.{u} n)).inr_comp_target,
+      hlim₁.precomp_of_weakEquivalence h₁.inr_comp_target _ hg⟩
+  -- Compare the slice over the target of the diagonal with a slice of `C`.
+  let P := SSet.yonedaEquiv (simplicialJoinInl (Δ[0] : SSet.{u}) twoPoints ≫ q)
+  let Ψ := pointSliceMap π P
+  have hΨ : trivialKanFibrations Ψ := hπ.trivialKanFibrations_pointSliceMap P
+  let : (simplicialOvercategory (SSet.const P : (Δ[0] : SSet.{u}) ⟶ D)).Quasicategory :=
+    quasicategory_simplicialOvercategory _
+  let : (simplicialOvercategory (SSet.const (π.app (op ⦋0⦌) P) :
+    (Δ[0] : SSet.{u}) ⟶ C)).Quasicategory := quasicategory_simplicialOvercategory _
+  have hΨv : Ψ.app (op ⦋0⦌) (overcategoryVertex h.apexEdge) =
+      overcategoryVertex (h.apexEdge.map π) :=
+    pointSliceMap_overcategoryVertex π h.apexEdge
+  have h'' := h'.comp Ψ
+  rw [hΨv] at h''
+  refine ⟨_, _, h'', (isLimitDiagram_comp_iff_of_categoricalEquivalences (by
+    rw [trivialKanFibrations_eq_rlp_monomorphisms] at hΨ
+    exact categoricalEquivalence_of_rlp_monomorphisms hΨ) _).2 hlim', ?_⟩
+  refine (areHomotopic_map_apexEdge h₁ hlim₁ hρ hR _ hg).trans ?_
+  suffices he : (hρ.apexEdge.map π).edge = (h''.apexEdge.map
+      (simplicialOvercategoryProjection _)).edge from he ▸ AreHomotopic.refl _
+  apply SSet.yonedaEquiv.symm.injective
+  have e₁ := SSet.yonedaEquiv_symm_comp hρ.apexEdge.edge π
+  have e₂ := SSet.yonedaEquiv_symm_comp h''.apexEdge.edge
+    (simplicialOvercategoryProjection (SSet.const (π.app (op ⦋0⦌) P) : (Δ[0] : SSet.{u}) ⟶ C))
+  refine e₁.symm.trans (Eq.trans ?_ e₂)
+  rw [← hedge, h''.yonedaEquiv_symm_apexEdge_edge, h'.yonedaEquiv_symm_apexEdge_edge]
+  simp only [Category.assoc]
+  exact congrArg (fun f ↦ simplicialJoinInl (Δ[1] : SSet.{u}) _ ≫ κ' ≫ f)
+    (pointSliceMap_projection π P).symm
 
 /-- **Path components and the diagonal.** The homotopy group of `v` in degree `0` is trivial if and
 only if the diagonal of `v` is an effective epimorphism. -/
@@ -233,8 +302,7 @@ theorem ConnectivityAmbient.hasTrivialHomotopyGroup_zero_iff (hC : ConnectivityA
     (SSet.const v)
   obtain ⟨κ', h'⟩ := hlim'.exists_isConstantConeMorphism hq'
   rw [hC.hasTrivialHomotopyGroup_iff h' hlim']
-  exact isEffectiveEpimorphism_apexEdge_iff h' hlim' h hlim twoPointsBoundaryIso.hom
-    (simplicialGeometricWeakEquivalences.of_isIso _)
+  exact isEffectiveEpimorphism_iff_of_areHomotopic (h'.areHomotopic_diagonal hlim' h hlim)
 
 /-- **Higher homotopy groups and the diagonal.** The homotopy group of `v` in degree `n + 1` is
 trivial if and only if the homotopy group of its diagonal in degree `n` is trivial. -/
@@ -243,45 +311,14 @@ theorem ConnectivityAmbient.hasTrivialHomotopyGroup_succ_iff (hC : ConnectivityA
     HasTrivialHomotopyGroup v (n + 1) ↔ HasTrivialHomotopyGroup
       (overcategoryVertex (h.apexEdge.map (simplicialOvercategoryProjection _))) n := by
   let := hC.quasicategory
-  let D := simplicialOvercategory (SSet.const y : (Δ[0] : SSet.{u}) ⟶ C)
-  let : D.Quasicategory := quasicategory_simplicialOvercategory _
-  let π := simplicialOvercategoryProjection (SSet.const y : (Δ[0] : SSet.{u}) ⟶ C)
-  have hπ : IsRightFibration π := isRightFibration_simplicialOvercategoryProjection _
+  let : (simplicialOvercategory (SSet.const y : (Δ[0] : SSet.{u}) ⟶ C)).Quasicategory :=
+    quasicategory_simplicialOvercategory _
   obtain ⟨q₁, hq₁, hlim₁⟩ := hC.exists_isLimitDiagram_overcategory y (∂Δ[n + 1 + 1] : SSet.{u})
     (SSet.const v)
   obtain ⟨κ₁, h₁⟩ := hlim₁.exists_isConstantConeMorphism hq₁
-  have hg := weakEquivalence_joinTwoPointsToSphere.{u} n
-  obtain ⟨q', κ', h', R, ρ, hρ, hlim', hR, hedge⟩ := h.exists_iterated hlim
-    ⟨_, (h₁.precomp (joinTwoPointsToSphere.{u} n)).inr_comp_target,
-      hlim₁.precomp_of_weakEquivalence hq₁ _ hg⟩
-  rw [hC.hasTrivialHomotopyGroup_iff h₁ hlim₁,
-    isEffectiveEpimorphism_apexEdge_iff h₁ hlim₁ hρ hR _ hg]
-  -- Compare the slice over the target of the diagonal with a slice of `C`.
-  let P := SSet.yonedaEquiv (simplicialJoinInl (Δ[0] : SSet.{u}) twoPoints ≫ q)
-  let Ψ := pointSliceMap π P
-  have hΨ : trivialKanFibrations Ψ := hπ.trivialKanFibrations_pointSliceMap P
-  let : (simplicialOvercategory (SSet.const P : (Δ[0] : SSet.{u}) ⟶ D)).Quasicategory :=
-    quasicategory_simplicialOvercategory _
-  let : (simplicialOvercategory (SSet.const (π.app (op ⦋0⦌) P) :
-    (Δ[0] : SSet.{u}) ⟶ C)).Quasicategory := quasicategory_simplicialOvercategory _
-  have hΨv : Ψ.app (op ⦋0⦌) (overcategoryVertex h.apexEdge) =
-      overcategoryVertex (h.apexEdge.map π) :=
-    pointSliceMap_overcategoryVertex π h.apexEdge
-  have h'' := h'.comp Ψ
-  rw [hΨv] at h''
-  rw [hC.hasTrivialHomotopyGroup_iff h'' ((isLimitDiagram_comp_iff_of_categoricalEquivalences (by
-    rw [trivialKanFibrations_eq_rlp_monomorphisms] at hΨ
-    exact categoricalEquivalence_of_rlp_monomorphisms hΨ) _).2 hlim')]
-  apply isEffectiveEpimorphism_iff_of_edge_eq
-  apply SSet.yonedaEquiv.symm.injective
-  have e₁ := SSet.yonedaEquiv_symm_comp hρ.apexEdge.edge π
-  have e₂ := SSet.yonedaEquiv_symm_comp h''.apexEdge.edge
-    (simplicialOvercategoryProjection (SSet.const (π.app (op ⦋0⦌) P) : (Δ[0] : SSet.{u}) ⟶ C))
-  refine e₁.symm.trans (Eq.trans ?_ e₂)
-  rw [← hedge, h''.yonedaEquiv_symm_apexEdge_edge, h'.yonedaEquiv_symm_apexEdge_edge]
-  simp only [Category.assoc]
-  exact congrArg (fun f ↦ simplicialJoinInl (Δ[1] : SSet.{u}) _ ≫ κ' ≫ f)
-    (pointSliceMap_projection π P).symm
+  obtain ⟨q', κ', h', hlim', hh⟩ := h.exists_constantSpheres_diagonal hlim h₁ hlim₁
+  rw [hC.hasTrivialHomotopyGroup_iff h₁ hlim₁, hC.hasTrivialHomotopyGroup_iff h' hlim']
+  exact isEffectiveEpimorphism_iff_of_areHomotopic hh
 
 /-- **HTT Proposition 6.5.1.18**, for finite degrees. Let `s : x → y` be a morphism with diagonal
 `δ : x → x ×_y x`. Then `s` is `(m + 1)`-connective if and only if `s` is an effective epimorphism
