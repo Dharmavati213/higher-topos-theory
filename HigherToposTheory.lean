@@ -1591,3 +1591,9 @@ public import HigherToposTheory.Chapter6.ProductLimits
 public import HigherToposTheory.Chapter6.ProductInfinityTopos
 public import HigherToposTheory.Chapter6.ProductConnectivity
 public import HigherToposTheory.Chapter7.ProductHomotopyDimension
+public import HigherToposTheory.Chapter5.HomotopyPullbackColimits
+public import HigherToposTheory.Chapter6.SmallLimitReduction
+public import HigherToposTheory.Chapter6.LTopSubcategory
+public import HigherToposTheory.Chapter6.CatInfinityStrictLimits
+public import HigherToposTheory.Chapter6.LTopProducts
+public import HigherToposTheory.Chapter6.LTopLimits
