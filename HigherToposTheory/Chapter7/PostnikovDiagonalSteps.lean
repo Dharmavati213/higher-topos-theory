@@ -5,6 +5,8 @@ import all HigherToposTheory.Chapter6.ConstantConeShapes
 import all HigherToposTheory.Chapter7.KSheafLocality
 import all HigherToposTheory.Chapter7.PostnikovDiagonalTower
 import all HigherToposTheory.Chapter5.PointwiseLimitDiagrams
+import all HigherToposTheory.Chapter7.PostnikovDiagonalConnectivity
+import all HigherToposTheory.Chapter6.CechMonomorphism
 import HigherToposTheory.Chapter5.FactorizationLocalization
 import HigherToposTheory.Chapter6.LeftExactLocalizations.ActualPullbackPrism
 
@@ -349,6 +351,225 @@ theorem areHomotopic_towerStep_diagonalStepConePoint [X.Quasicategory] (F : post
     (simplicialLeftConeVertex _)
   rw [← k₁, ← k₂, Equiv.apply_symm_apply, Equiv.apply_symm_apply]
   exact θ
+
+/-! ### The other side of the square of pullbacks -/
+
+/-- The edge of `Δ⁰ ⋆ Λ²₂` from the cone point to the vertex `0`. -/
+private def horn22LegZero : (Δ[1] : SSet.{u}) ⟶ simplicialJoin (Δ[0] : SSet.{u}) (Λ[2, 2] : SSet.{u}) :=
+  (simplicialJoinStdIso 0 0).inv ≫
+    simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u}) ×ₘ SSet.const horn22VertexZero.{u})
+
+private theorem horn22LegZero_app_zero :
+    horn22LegZero.{u}.app (op ⦋0⦌) (iv 0) = simplicialLeftConeVertex (Λ[2, 2] : SSet.{u}) := by
+  have h : stdSimplex.δ (1 : Fin 2) ≫ horn22LegZero.{u} = simplicialJoinInl _ _ := by
+    rw [horn22LegZero, ← Category.assoc, CechTruncation.δ_one_comp_simplicialJoinStdIso_inv,
+      simplicialJoinInl_naturality, Category.id_comp]
+  have h' : horn22LegZero.{u}.app (op ⦋0⦌) ((stdSimplex.δ (1 : Fin 2)).app (op ⦋0⦌) (iv 0)) = _ :=
+    congrArg (fun f ↦ f.app (op ⦋0⦌) (iv 0)) h
+  rw [stdSimplex_δ_app] at h'
+  rw [simplicialLeftConeVertex_eq]
+  exact h'
+
+private theorem horn22LegZero_app_one :
+    horn22LegZero.{u}.app (op ⦋0⦌) (iv 1) = leftConeBaseVertex horn22VertexZero.{u} := by
+  have h : stdSimplex.δ (0 : Fin 2) ≫ horn22LegZero.{u} =
+      SSet.const horn22VertexZero.{u} ≫ simplicialJoinInr _ _ := by
+    rw [horn22LegZero, ← Category.assoc, CechTruncation.δ_zero_comp_simplicialJoinStdIso_inv,
+      simplicialJoinInr_naturality]
+  have h' : horn22LegZero.{u}.app (op ⦋0⦌) ((stdSimplex.δ (0 : Fin 2)).app (op ⦋0⦌) (iv 0)) = _ :=
+    congrArg (fun f ↦ f.app (op ⦋0⦌) (iv 0)) h
+  rw [stdSimplex_δ_app] at h'
+  simpa using h'
+
+private theorem horn22VertexZero_σ :
+    (Λ[2, 2].ι ≫ stdSimplex.map (SimplexCategory.σ 0)).app (op ⦋0⦌) horn22VertexZero.{u} = iv 0 := by
+  have h : (SSet.const horn22VertexZero.{u} : (Δ[0] : SSet.{u}) ⟶ Λ[2, 2]) ≫ Λ[2, 2].ι ≫
+      stdSimplex.map (SimplexCategory.σ 0) = stdSimplex.δ (1 : Fin 2) := by
+    rw [const_horn22VertexZero, Category.assoc, horn22_ι₀₂_σ, Category.comp_id]
+  rw [SSet.const_comp] at h
+  have h' := congrArg (fun f ↦ f.app (op ⦋0⦌) (iv 0)) h
+  rw [stdSimplex_δ_app] at h'
+  simpa using h'
+
+private theorem lift_const_whiskerRight {A B Z : SSet.{u}} (f : A ⟶ B) (a : A _⦋0⦌) :
+    lift (SSet.const a) (𝟙 Z) ≫ f ▷ Z = lift (SSet.const (f.app (op ⦋0⦌) a)) (𝟙 Z) := by
+  rw [lift_whiskerRight, SSet.const_comp]
+
+private theorem isNConnective_congr_map [X.Quasicategory] {a b a' b' : X _⦋0⦌} {f : Edge a b}
+    {g : Edge a' b'} (h : SSet.yonedaEquiv.symm f.edge = SSet.yonedaEquiv.symm g.edge)
+    (n : WithBot (WithTop ℕ)) : IsNConnective n f ↔ IsNConnective n g :=
+  isNConnective_iff_of_areHomotopic (by rw [h]; exact ⟨Iso.refl _⟩) n
+
+/-- **The diagonal side.** In the square of pullbacks `T`, the side `T(0, 1) ⟶ T(1, 1)` (the
+diagonal `F(j + 1) ⟶ F(j + 1) ×_{F(j)} F(j + 1)`, up to the equivalence `T(0, 1) ≃ F(j + 1)`) is
+`k`-connective if `F(j + 1) ⟶ F(j)` is `(k + 1)`-connective. -/
+theorem isNConnective_right_diagonalStepConePoint (hC : ConnectivityAmbient X)
+    (F : postnikovIndex.{u} ⟶ X) (j : ℕ)
+    {q : simplicialLeftCone (Λ[2, 2] : SSet.{u}) ⟶ (ihom ((Δ[1] : SSet.{u}) ⊗ Δ[1])).obj X}
+    (hq : simplicialLeftConeDiagram.app _ ≫ q = diagonalStepDiagram F j)
+    (hqpt : ∀ v, IsLimitDiagram (q ≫ evalAtVertex v X)) {k : ℕ}
+    (hf : IsNConnective (((k + 1 : ℕ) : WithTop ℕ) : WithBot (WithTop ℕ)) (towerStep F j))
+    {a b : X _⦋0⦌} {r : Edge a b}
+    (hr : SSet.yonedaEquiv.symm r.edge = SSet.ι₁ ≫ (functionSpaceVertexEquiv _ X).symm
+      (q.app (op ⦋0⦌) (simplicialLeftConeVertex _))) :
+    IsNConnective ((k : WithTop ℕ) : WithBot (WithTop ℕ)) r := by
+  let := hC.quasicategory
+  let v01 : ((Δ[1] : SSet.{u}) ⊗ Δ[1]) _⦋0⦌ := (iv 0, iv 1)
+  let v11 : ((Δ[1] : SSet.{u}) ⊗ Δ[1]) _⦋0⦌ := (iv 1, iv 1)
+  let ε := horn22LegZero.{u}
+  have hbase (v : ((Δ[1] : SSet.{u}) ⊗ Δ[1]) _⦋0⦌) :
+      simplicialJoinInr (Δ[0] : SSet.{u}) (Λ[2, 2] : SSet.{u}) ≫ q ≫ evalAtVertex v X =
+        diagonalStepDiagram F j ≫ evalAtVertex v X :=
+    congrArg (· ≫ evalAtVertex v X) hq
+  -- The pullback square at the corner `(1, 1)`.
+  let S : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ X := horn22LeftConeIsoSquare.inv ≫ q ≫ evalAtVertex v11 X
+  have hS : IsPullbackSquare S := by
+    change IsLimitDiagram (horn22LeftConeIsoSquare.hom ≫ horn22LeftConeIsoSquare.inv ≫ _)
+    rw [Iso.hom_inv_id_assoc]
+    exact hqpt v11
+  have hSl : SSet.ι₀ ≫ S = ε ≫ q ≫ evalAtVertex v11 X := by
+    change lift (𝟙 _) (SSet.const (iv 0)) ≫ S = _
+    rw [← leg_zero_horn22LeftConeIsoSquare]
+    simp only [S, ε, horn22LegZero, Category.assoc, Iso.hom_inv_id_assoc]
+  have hSr : SSet.ι₁ ≫ S = postnikovNatToNatEdge.{u} j.le_succ ≫ F := by
+    change lift (𝟙 _) (SSet.const (iv 1)) ≫ S = _
+    simp only [S]
+    rw [← Category.assoc, right_horn22LeftConeIsoSquare_inv, Category.assoc, hbase,
+      diagonalStepDiagram_comp_evalAtVertex, horn22_ι₁₂_σ_assoc,
+      lift_const_corner11_comp_diagonalStepCube]
+  let L := lift (𝟙 _) (SSet.const (iv 0)) ≫ S
+  let R := lift (𝟙 _) (SSet.const (iv 1)) ≫ S
+  let Tp := lift (SSet.const (iv 0)) (𝟙 _) ≫ S
+  let B := lift (SSet.const (iv 1)) (𝟙 _) ≫ S
+  let xa : Edge (edgeVertex L 0) (edgeVertex L 1) := sqEdge (f := L) rfl rfl
+  let xb : Edge (edgeVertex L 0) (edgeVertex R 0) := sqEdge (f := Tp) rfl rfl
+  let ac : Edge (edgeVertex L 1) (edgeVertex R 1) := sqEdge (f := B) rfl rfl
+  let bc : Edge (edgeVertex R 0) (edgeVertex R 1) := sqEdge (f := R) rfl rfl
+  have hsqS : IsSquareWithSides S xa xb ac bc :=
+    ⟨yonedaEquiv_symm_sqEdge _ _, yonedaEquiv_symm_sqEdge _ _, yonedaEquiv_symm_sqEdge _ _,
+      yonedaEquiv_symm_sqEdge _ _⟩
+  have hbc : IsNConnective (((k + 1 : ℕ) : WithTop ℕ) : WithBot (WithTop ℕ)) bc :=
+    (isNConnective_congr_map (by
+      rw [show SSet.yonedaEquiv.symm bc.edge = R from yonedaEquiv_symm_sqEdge _ _,
+        yonedaEquiv_symm_towerStep_edge]
+      exact hSr.symm) _).1 hf
+  have hxa := hC.isNConnective_of_isPullbackSquare hS hsqS hbc
+  -- The square comparing the corners `(0, 1)` and `(1, 1)` along the leg to the vertex `0`.
+  let s := (SSet.ι₁ ▷ (Δ[1] : SSet.{u})) ≫ uncurry (ε ≫ q)
+  have hst (t : Fin 2) : lift (SSet.const (iv t)) (𝟙 _) ≫ s =
+      ε ≫ q ≫ evalAtVertex ((iv t, iv 1) : ((Δ[1] : SSet.{u}) ⊗ Δ[1]) _⦋0⦌) X := by
+    simp only [s]
+    rw [← Category.assoc, lift_const_whiskerRight, ← comp_evalAtVertex]
+    rfl
+  have hsl : lift (𝟙 _) (SSet.const (iv 0)) ≫ s = SSet.ι₁ ≫ (functionSpaceVertexEquiv _ X).symm
+      (q.app (op ⦋0⦌) (simplicialLeftConeVertex _)) := by
+    simp only [s]
+    rw [← Category.assoc]
+    change (SSet.ι₀ ≫ _) ≫ _ = _
+    rw [SSet.ι₀_comp, Category.assoc]
+    refine (congrArg (SSet.ι₁ ≫ ·) (lift_const_comp_uncurry ε q (iv 0))).trans ?_
+    rw [horn22LegZero_app_zero]
+    exact congrArg (SSet.ι₁ ≫ ·) (slice_uncurry q _)
+  have hsr : lift (𝟙 _) (SSet.const (iv 1)) ≫ s =
+      SSet.const (F.app (op ⦋0⦌) (postnikovNatVertex.{u} (j + 1))) := by
+    simp only [s]
+    rw [← Category.assoc]
+    change (SSet.ι₁ ≫ _) ≫ _ = _
+    rw [SSet.ι₁_comp, Category.assoc]
+    refine (congrArg (SSet.ι₁ ≫ ·) (lift_const_comp_uncurry ε q (iv 1))).trans ?_
+    rw [horn22LegZero_app_one]
+    refine (congrArg (SSet.ι₁ ≫ ·) (slice_uncurry q _)).trans ?_
+    have hk : q.app (op ⦋0⦌) (leftConeBaseVertex horn22VertexZero.{u}) =
+        (diagonalStepDiagram F j).app (op ⦋0⦌) horn22VertexZero.{u} :=
+      congrArg (fun f ↦ f.app (op ⦋0⦌) horn22VertexZero.{u}) hq
+    rw [hk, diagonalStepDiagram_vertex, horn22VertexZero_σ, ← Category.assoc (lift _ _),
+      lift_const_zero_comp_diagonalStepCube, Category.assoc, ← Category.assoc SSet.ι₁, SSet.ι₁_snd,
+      ← Category.assoc, SSet.const_comp, SSet.const_comp, postnikovIndexEdge_one]
+    rfl
+  let L' := lift (𝟙 _) (SSet.const (iv 0)) ≫ s
+  let R' := lift (𝟙 _) (SSet.const (iv 1)) ≫ s
+  let T' := lift (SSet.const (iv 0)) (𝟙 _) ≫ s
+  let B' := lift (SSet.const (iv 1)) (𝟙 _) ≫ s
+  let rE : Edge (edgeVertex L' 0) (edgeVertex L' 1) := sqEdge (f := L') rfl rfl
+  let uE : Edge (edgeVertex L' 0) (edgeVertex R' 0) := sqEdge (f := T') rfl rfl
+  let q1E : Edge (edgeVertex L' 1) (edgeVertex R' 1) := sqEdge (f := B') rfl rfl
+  let idE : Edge (edgeVertex R' 0) (edgeVertex R' 1) := sqEdge (f := R') rfl rfl
+  have hsq : homMk rE ≫ homMk q1E = homMk uE ≫ homMk idE :=
+    homMk_comp_eq_of_square (yonedaEquiv_symm_sqEdge _ _) (yonedaEquiv_symm_sqEdge _ _)
+      (yonedaEquiv_symm_sqEdge _ _) (yonedaEquiv_symm_sqEdge _ _)
+  have hq1 : IsNConnective (((k + 1 : ℕ) : WithTop ℕ) : WithBot (WithTop ℕ)) q1E :=
+    (isNConnective_congr_map (by
+      rw [show SSet.yonedaEquiv.symm xa.edge = L from yonedaEquiv_symm_sqEdge _ _,
+        show SSet.yonedaEquiv.symm q1E.edge = B' from yonedaEquiv_symm_sqEdge _ _]
+      exact hSl.trans (hst 1).symm) _).1 hxa
+  have hid (v : X _⦋0⦌) : SSet.yonedaEquiv.symm (Edge.id v).edge = SSet.const (X := Δ[1]) v := by
+    apply SSet.yonedaEquiv.injective
+    rw [Equiv.apply_symm_apply, Edge.id_edge, ← SSet.comp_const (stdSimplex.σ (0 : Fin 1)),
+      stdSimplex.yonedaEquiv_σ_comp, SSet.yonedaEquiv_const]
+  have hidE : IsIso (homMk idE) := by
+    refine isIso_homMk_of_edge_eq (Edge.id (F.app (op ⦋0⦌) (postnikovNatVertex.{u} (j + 1)))) idE ?_
+      (by rw [HomotopyCategory.homMk_id]; infer_instance)
+    apply SSet.yonedaEquiv.symm.injective
+    rw [hid, show SSet.yonedaEquiv.symm idE.edge = R' from yonedaEquiv_symm_sqEdge _ _]
+    exact hsr.symm
+  -- The leg of the limit cone at the corner `(0, 1)` is an equivalence.
+  let Q01 : simplicialJoin (Δ[0] : SSet.{u}) (Λ[2, 2] : SSet.{u}) ⟶ X := q ≫ evalAtVertex v01 X
+  let x := F.app (op ⦋0⦌) (postnikovNatVertex.{u} (j + 1))
+  have hconst : simplicialJoinInr (Δ[0] : SSet.{u}) (Λ[2, 2] : SSet.{u}) ≫ Q01 = SSet.const x := by
+    refine (hbase v01).trans ?_
+    rw [diagonalStepDiagram_comp_evalAtVertex, lift_const_corner01_comp_diagonalStepCube,
+      SSet.const_comp, SSet.comp_const, SSet.comp_const]
+  obtain ⟨κ0, hκ0⟩ := (hqpt v01).exists_isConstantConeMorphism hconst
+  let ev : Edge (SSet.yonedaEquiv (simplicialJoinInl (Δ[0] : SSet.{u}) (Λ[2, 2] : SSet.{u}) ≫ Q01)) x :=
+    Edge.mk (SSet.yonedaEquiv (ε ≫ Q01))
+      (by rw [← stdSimplex.yonedaEquiv_δ_comp, ← Category.assoc]
+          simp only [ε, horn22LegZero]
+          rw [← Category.assoc, CechTruncation.δ_one_comp_simplicialJoinStdIso_inv,
+            simplicialJoinInl_naturality, Category.id_comp])
+      (by rw [← stdSimplex.yonedaEquiv_δ_comp, ← Category.assoc]
+          simp only [ε, horn22LegZero]
+          rw [← Category.assoc, CechTruncation.δ_zero_comp_simplicialJoinStdIso_inv,
+            simplicialJoinInr_naturality, Category.assoc, hconst, SSet.comp_const,
+            SSet.yonedaEquiv_const])
+  have hev : SSet.yonedaEquiv.symm ev.edge = (simplicialJoinStdIso 0 0).inv ≫
+      simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u}) ×ₘ SSet.const horn22VertexZero.{u}) ≫ Q01 :=
+    Equiv.symm_apply_apply _ _
+  have hδ := hκ0.homMk_apexEdge_comp horn22VertexZero.{u} hev
+  have hapex : IsIso (homMk hκ0.apexEdge) := by
+    have htriv : IsConstantConeMorphism x
+        (SSet.const x : simplicialJoin (Δ[0] : SSet.{u}) (Λ[2, 2] : SSet.{u}) ⟶ X) (SSet.const x) :=
+      ⟨SSet.comp_const _ _, SSet.comp_const _ _⟩
+    have hh := hκ0.areHomotopic_apexEdge htriv (hqpt v01)
+      (isLimitDiagram_const_of_isWeaklyContractible isWeaklyContractible_horn22 _)
+    rw [htriv.yonedaEquiv_symm_apexEdge_edge, SSet.comp_const] at hh
+    let i₀ := edgeOfMap (𝟙 (Δ[1] : SSet.{u}))
+    have hmap (g : (Δ[1] : SSet.{u}) ⟶ X) : (i₀.map g).edge = SSet.yonedaEquiv g := by
+      change g.app _ (SSet.yonedaEquiv (𝟙 _)) = _
+      rw [← SSet.yonedaEquiv_comp, Category.id_comp]
+    have hc : IsIso (homMk (i₀.map (SSet.const x))) :=
+      isIso_homMk_of_edge_eq (Edge.id x) _ (by rw [hmap, ← hid, Equiv.apply_symm_apply])
+        (by rw [HomotopyCategory.homMk_id]; infer_instance)
+    have hg : IsIso (homMk (i₀.map (SSet.yonedaEquiv.symm hκ0.apexEdge.edge))) := by
+      obtain ⟨θ⟩ := AreHomotopic.nonempty_mapHomotopyCategory_iso hh
+      exact (NatIso.isIso_map_iff θ (homMk i₀)).2 hc
+    exact isIso_homMk_of_edge_eq _ _ (by rw [hmap, Equiv.apply_symm_apply]) hg
+  have hev' : IsIso (homMk ev) := by
+    have : IsIso (homMk hκ0.apexEdge ≫ homMk ev) := by rw [hδ]; infer_instance
+    exact IsIso.of_isIso_comp_left (homMk hκ0.apexEdge) (homMk ev)
+  have huE : IsIso (homMk uE) := by
+    refine isIso_homMk_of_edge_eq ev uE ?_ hev'
+    apply SSet.yonedaEquiv.symm.injective
+    rw [show SSet.yonedaEquiv.symm uE.edge = T' from yonedaEquiv_symm_sqEdge _ _]
+    exact (Equiv.symm_apply_apply _ _).trans (hst 0).symm
+  obtain ⟨G, hG⟩ := LeanFormalizations.Quasicategories.exists_edge_of_homotopyCategory_hom (homMk uE ≫ homMk idE)
+  have hGiso : IsIso (homMk G) := by
+    have : IsIso (homMk uE ≫ homMk idE) := @IsIso.comp_isIso _ _ _ _ _ _ _ huE hidE
+    exact hG.symm ▸ this
+  have hrE := hC.isNConnective_of_comp_of_succ (hsq.trans hG.symm) hq1
+    (isNConnective_of_isIso G hGiso _)
+  refine (isNConnective_congr_map ?_ _).1 hrE
+  rw [show SSet.yonedaEquiv.symm rE.edge = L' from yonedaEquiv_symm_sqEdge _ _, hr]
+  exact hsl
 
 end
 
