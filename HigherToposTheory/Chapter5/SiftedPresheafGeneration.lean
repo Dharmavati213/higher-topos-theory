@@ -22,8 +22,8 @@ import all HigherToposTheory.Chapter6.CoequalizerSelfPullback
 /-!
 # Generation of product-preserving presheaves under filtered colimits and geometric realizations
 
-[HTT Lemma 5.5.8.14](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=528), April 2017, printed
-p. 510.
+[HTT Lemma 5.5.8.14](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=527), April 2017, printed
+p. 509.
 
 Let `C` be a small ∞-category with finite coproducts. HTT states the lemma for objects of `P_Σ(C)`
 and simplicial objects of `Ind(C)`. We prove two forms.
@@ -330,7 +330,8 @@ theorem productPreservingPresheafObjects_le
 /-- A presheaf on `C` is a small filtered colimit of representable presheaves if it is the apex of
 a colimit cone over the composite of a small filtered diagram in `C` with the Yoneda embedding.
 These are the objects of `Ind(C)` by HTT Corollary 5.3.5.4. -/
-def IsFilteredColimitOfRepresentables (C : SSet.{u}) (x : (printedPresheaves C) _⦋0⦌) : Prop :=
+@[expose] def IsFilteredColimitOfRepresentables (C : SSet.{u})
+    (x : (printedPresheaves C) _⦋0⦌) : Prop :=
   ∃ (K : SSet.{u + 1}) (d : K ⟶ (SSet.uliftFunctor.{u + 1, u}).obj C)
     (q : simplicialRightCone K ⟶ printedPresheaves C), FunctorToTypes.Small.{u} K ∧
       IsKappaFiltered K Cardinal.aleph0.{u} ∧ IsColimitDiagram q ∧
