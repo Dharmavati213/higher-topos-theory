@@ -1,5 +1,6 @@
 module
 
+public import HigherToposTheory.Chapter6.HypercompletionWhitehead
 public import HigherToposTheory.Chapter7.ClosedBaseChange
 public import HigherToposTheory.Chapter7.CoveringDimension
 public import HigherToposTheory.Chapter7.InverseImageSheaves
@@ -13,6 +14,7 @@ import HigherToposTheory.Chapter7.DirectImageStalks
 import HigherToposTheory.Chapter7.HypercompleteSheaves
 import HigherToposTheory.Chapter7.LeftAdjointableReflections
 import HigherToposTheory.Chapter7.StalkwiseEquivalences
+import Mathlib.CategoryTheory.Adjunction.Unique
 
 public section
 
@@ -63,8 +65,9 @@ theorem isIso_map_unit_app_iff_of_isIso_pushPullTransform {p' : C' ⥤ C} {q' : 
     have h₂ : ((adjp.comp adjq').ofNatIsoRight η).unit.app F ≫
         (p' ⋙ q).map (θ.hom.app F) = (adjq.comp adjp').unit.app F :=
       Adjunction.unit_leftAdjointUniq_hom_app _ _ F
-    rw [Adjunction.homEquiv_naturality_left, Adjunction.homEquiv_naturality_right, h₁]
-    rw [Adjunction.homEquiv_unit]
+    rw [Adjunction.homEquiv_naturality_left, Adjunction.homEquiv_naturality_right]
+    refine (congrArg (fun t ↦ adjp.unit.app F ≫ t ≫ q.map (p'.map (θ.hom.app F))) h₁).trans
+      (Eq.trans ?_ (adjq.homEquiv_unit (X := F) (f := adjp'.unit.app (qL.obj F))).symm)
     simpa using h₂
   rw [← key]
   exact (isIso_comp_right_iff _ _).symm
@@ -164,6 +167,7 @@ variable {Y : Type (u + 1)} [TopologicalSpace Y] [Small.{u} Y] [T2Space Y] [Loca
 /-- The inclusion of a point, as a map from the one-point space. -/
 private def pointMap (y : Y) : C(PUnit.{u + 2}, Y) := ⟨fun _ ↦ y, continuous_const⟩
 
+omit [Small.{u} Y] [LocallyCompactSpace Y] in
 private theorem pointMap_isClosedEmbedding (y : Y) : IsClosedEmbedding (pointMap y) :=
   (pointMap y).continuous.isClosedEmbedding fun _ _ _ ↦ rfl
 
@@ -189,8 +193,10 @@ private theorem isIso_map_restrictPoint_iff {F G : (sheavesOfSpace Y spaces.{u} 
     obtain ⟨ff⟩ := ((SimplicialMap.isGeometricEquivalence_iff _).1
       (isCategoricalEquivalence_sheafGlobalSections (X := PUnit.{u + 2}))).1.ordinary
     rw [← hk]
-    exact ⟨fun h ↦ inferInstanceAs (IsIso ((mapHomotopyCategory _).map (homMk _))),
-      fun h ↦ ff.isIso_of_isIso_map (homMk (f.map (restrictPoint y))) (hf := h)⟩
+    let e := f.map (restrictPoint y)
+    let Γ := mapHomotopyCategory (sheafGlobalSections PUnit.{u + 2} spaces.{u})
+    change IsIso (homMk e) ↔ IsIso (Γ.map (homMk e))
+    exact ⟨fun h ↦ inferInstance, fun h ↦ ff.isIso_of_isIso_map (homMk e)⟩
   have hsmall : FunctorToTypes.Small.{u} (nerve {V : Opens Y // y ∈ V}ᵒᵖ) := by
     have : Small.{u} (Opens Y) :=
       small_of_injective (β := Set Y) (f := fun U ↦ (U : Set Y)) SetLike.coe_injective
@@ -236,8 +242,10 @@ private theorem isIso_map_unit_iff_fibre (hp : IsProperMap p) (hj : Function.Inj
     admitsSmallLimits_spaces hp hq hi hi' hsq fun x z hx ↦ by
       obtain ⟨w, hw⟩ := hW.superset (show x ∈ p ⁻¹' {y} from hx)
       exact ⟨w, hw, rfl⟩
-  have := (isLeftAdjointable_iff_isIso_pushPullTransform adj adj' _).1 h
-  exact isIso_map_unit_app_iff_of_isIso_pushPullTransform adj adj' adjp adjq _ F
+  have := (isLeftAdjointable_iff_isIso_pushPullTransform adj adj'
+    (strictSquareIso (sheafDirectImage_square spaces.{u} hsq))).1 h
+  exact isIso_map_unit_app_iff_of_isIso_pushPullTransform adj adj' adjp adjq
+    (strictSquareIso (sheafDirectImage_square spaces.{u} hsq)) F
 
 /-- **The fibres of a map with fully faithful inverse image.** Let `p : X ⟶ Y` be a proper map of
 locally compact Hausdorff spaces, and suppose that `p^* : Shv(Y) ⟶ Shv(X)` is fully faithful. Then
@@ -282,8 +290,11 @@ theorem isFullyFaithful_sheafPullback_of_hasTrivialSheafShape_fibre
   induction F using HomotopyCategory.rec with | mk F => ?_
   obtain ⟨f, hf⟩ := exists_edge_of_homotopyCategory_hom (adjp.unit.app (HomotopyCategory.mk F))
   rw [← hf]
-  refine hypercompletion_eq_top_iff.1 hY _
-    (isNConnective_top_iff_forall_isStalkEquivalence.2 fun y ↦ ?_)
+  have he : (Edge.mk' (SSet.yonedaEquiv (SSet.yonedaEquiv.symm f.edge))).edge = f.edge :=
+    Equiv.apply_symm_apply _ _
+  refine isIso_homMk_of_edge_eq _ _ he (hypercompletion_eq_top_iff.1 hY
+    (SSet.yonedaEquiv.symm f.edge) ((isNConnective_iff_of_edge_eq he _).2
+      (isNConnective_top_iff_forall_isStalkEquivalence.2 fun y ↦ ?_)))
   let q : C(W y, PUnit.{u + 2}) := ⟨fun _ ↦ PUnit.unit, continuous_const⟩
   obtain ⟨adjq⟩ := (sheafPullback_isLeftAdjoint q).nonempty_adjunction
   have hq := ((sheafPullback_isLeftAdjoint q).isFullyFaithful_iff_isIso_unit adjq).1
