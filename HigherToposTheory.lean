@@ -51,6 +51,7 @@ public import HigherToposTheory.Chapter1.SimplicialRelativeDegeneracies
 public import HigherToposTheory.Chapter1.BisimplicialReedyInjective
 public import HigherToposTheory.Chapter1.CosimplicialSimplexReedy
 public import HigherToposTheory.Chapter1.ReedySimplexCategory
+public import HigherToposTheory.Chapter1.ReedyFactorizationNerve
 public import HigherToposTheory.Chapter1.TopologicalHomotopyCategory
 public import HigherToposTheory.Chapter1.ModelCategoryHomotopyLocalSmallness
 public import HigherToposTheory.Chapter1.TopologicalMorphismEquivalences
