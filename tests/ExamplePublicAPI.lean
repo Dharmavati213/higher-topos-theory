@@ -1472,3 +1472,8 @@ example : List Lean.Name :=
     ``isRightAnodyne_of_section_fixedHomotopy,
     ``exists_fiberwiseHomotopy_section_not_leftAnodyne,
     ``exists_fiberwiseHomotopy_section_not_rightAnodyne]
+
+-- Accessibility through a compact generator and through an Ind-presentation
+example : List Lean.Name :=
+  [``isKappaAccessibleQuasicategory_iff_inAmbient,
+    ``isAccessibleQuasicategory_iff_isIndAccessibleQuasicategory, ``isAccessibleQuasicategory_ihom]
