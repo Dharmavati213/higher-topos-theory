@@ -18,7 +18,9 @@ universe u
 example : List Lean.Name :=
   [``isFinal_of_forall_isNConnective, ``IsNConnective.isFinal_of_hasCoveringDimLE,
     ``IsNConnective.isFinal_of_metrizableSpace, ``IsNConnective.of_top,
-    ``isFinal_ofKan_of_rlp_monomorphisms]
+    ``isFinal_ofKan_of_rlp_monomorphisms,
+    ``HasCoveringDimLE.isFinal_of_isNConnective_top,
+    ``HasCoveringDimLE.isFinal_of_isNConnective_top_of_metrizableSpace]
 
 -- Connectivity is only needed in finite degrees, and the dimensions of the open subsets need not
 -- have a common bound.

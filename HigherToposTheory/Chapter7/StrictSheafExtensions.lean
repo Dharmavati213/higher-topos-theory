@@ -9,11 +9,13 @@ import HigherToposTheory.Chapter1.GeometricKanLifting
 /-!
 # Extension of maps to sections of locally contractible strict sheaves
 
-Let `G` be a strict simplicial sheaf of Kan complexes on a space `X` such that maps from boundaries
-of simplices to sections of `G` extend locally to the simplex, in all degrees. Let `U` be an open
-subset of `X` which is paracompact and normal and has finite covering dimension. We show that every
-map to `G(U)` from a subcomplex of a finite simplicial set extends to the whole simplicial set
-(`exists_extension_of_isLocallyConnective`). So `G(U)` is contractible.
+Let `G` be a strict simplicial sheaf of Kan complexes on a space `X`, and let `U` be an open subset
+of `X` which is paracompact and normal and has finite covering dimension. Suppose that maps from
+boundaries of simplices to sections of `G` over open subsets of `U` extend locally to the simplex,
+in all degrees (`HasLocalBoundaryFillers G U`). We show that every map to `G(U)` from a subcomplex
+of a finite simplicial set extends to the whole simplicial set
+(`exists_extension_of_hasLocalBoundaryFillers`). So `G(U)` is contractible. If `G` has local fillers
+on the whole space this is `exists_extension_of_isLocallyConnective`.
 
 The local fillers of `g : S ⟶ G(U)` form a presheaf on `U` which is locally `n`-connective for all
 `n`. By the first part of the proof of HTT Theorem 7.2.3.6 (`exists_coveringNerve_hom`) it receives
@@ -127,20 +129,20 @@ private def tensorOfLocalFillers {D : SSet.{u}} {S : D.Subcomplex} {U : Opens X}
         (localFillersFamily_naturality η (V := ⟨V.unop, le x.1⟩)
           (W := ⟨V'.unop, (leOfHom f.unop).trans (le x.1)⟩) (leOfHom f.unop)) m) z }
 
-/-- **Extension of maps to sections.** Let `G` be a strict simplicial sheaf of Kan complexes on `X`
-such that all maps from boundaries of simplices to sections of `G` extend locally to the simplex.
-Let `U` be an open subset of `X` which is paracompact and normal and has finite covering dimension.
-Then every map `g : S ⟶ G(U)` from a subcomplex `S` of a finite simplicial set `D` extends
-to `D`. -/
-theorem exists_extension_of_isLocallyConnective (hG : ∀ V, (G.obj V).KanComplex)
+/-- **Extension of maps to sections.** Let `G` be a strict simplicial sheaf of Kan complexes on `X`.
+Let `U` be an open subset of `X` which is paracompact and normal and has finite covering dimension,
+such that `G` has local boundary fillers below `U`. Nothing is assumed for the other open subsets,
+in particular there need not be fillers near the boundary points of `U`. Then every map
+`g : S ⟶ G(U)` from a subcomplex `S` of a finite simplicial set `D` extends to `D`. -/
+theorem exists_extension_of_hasLocalBoundaryFillers (hG : ∀ V, (G.obj V).KanComplex)
     (hs : IsSimplicialPresheafSheaf (openCoverCoverage id) G)
-    (hloc : ∀ n, IsLocallyConnective id G n) {U : Opens X} [NormalSpace U] [ParacompactSpace U]
+    {U : Opens X} (hloc : HasLocalBoundaryFillers G U) [NormalSpace U] [ParacompactSpace U]
     {n : ℕ} (hU : HasCoveringDimLE U n) {D : SSet.{u}} [D.Finite] (S : D.Subcomplex)
     (g : (S : SSet.{u}) ⟶ G.obj (op U)) : ∃ h : D ⟶ G.obj (op U), S.ι ≫ h = g := by
   obtain ⟨I, _, W, hW, ⟨η⟩⟩ := exists_coveringNerve_hom hU (isRefinableOpenBasis_openOfIic U)
     (F := localFillers G g) (rlp_monomorphisms_terminalFrom_fillerSpace
       (rlp_monomorphisms_terminalFrom_bot (toOpen := id) rfl G (fun _ ↦ hG _) hs) _)
-      (isLocallyConnective_localFillers hloc g n)
+      (hloc.isLocallyConnective_localFillers g n)
   let T : Set (Opens X) := Set.ofPred fun V ↦ ∃ j, V ≤ (W j).1
   have hT : IsLowerSet T := fun _ _ h ⟨j, hj⟩ ↦ ⟨j, h.trans hj⟩
   have hTU : ∀ V ∈ T, V ≤ U := fun _ ⟨j, hj⟩ ↦ hj.trans (W j).2
@@ -153,19 +155,42 @@ theorem exists_extension_of_isLocallyConnective (hG : ∀ V, (G.obj V).KanComple
   let z : ((S : SSet.{u}) ⊗ (coveringNervePresheaf W).obj (op ⟨V, hV⟩)).obj m := (x.2, x.1)
   exact ConcreteCategory.congr_hom (NatTrans.congr_app (localFillersFamily_boundary η ⟨V, hV⟩) m) z
 
-/-- Under the hypotheses of `exists_extension_of_isLocallyConnective` all maps to the simplicial set
-`G(U)` extend along monomorphisms. So `G(U)` is a contractible Kan complex. -/
-theorem rlp_monomorphisms_terminalFrom_of_isLocallyConnective
+/-- Under the hypotheses of `exists_extension_of_hasLocalBoundaryFillers` all maps to the simplicial
+set `G(U)` extend along monomorphisms. So `G(U)` is a contractible Kan complex. -/
+theorem rlp_monomorphisms_terminalFrom_of_hasLocalBoundaryFillers
     (hG : ∀ V, (G.obj V).KanComplex) (hs : IsSimplicialPresheafSheaf (openCoverCoverage id) G)
-    (hloc : ∀ n, IsLocallyConnective id G n) {U : Opens X} [NormalSpace U] [ParacompactSpace U]
+    {U : Opens X} (hloc : HasLocalBoundaryFillers G U) [NormalSpace U] [ParacompactSpace U]
     {n : ℕ} (hU : HasCoveringDimLE U n) :
     (monomorphisms SSet.{u}).rlp (terminal.from (G.obj (op U))) := by
   rw [SSet.rlp_monomorphisms]
   intro A B j hj
   obtain ⟨k⟩ := hj
   refine ⟨fun {a b} sq ↦ ?_⟩
-  obtain ⟨h, hh⟩ := exists_extension_of_isLocallyConnective hG hs hloc hU _ a
+  obtain ⟨h, hh⟩ := exists_extension_of_hasLocalBoundaryFillers hG hs hloc hU _ a
   exact ⟨⟨h, hh, terminal.hom_ext _ _⟩⟩
+
+/-- **Extension of maps to sections.** Let `G` be a strict simplicial sheaf of Kan complexes on `X`
+such that all maps from boundaries of simplices to sections of `G` extend locally to the simplex.
+Let `U` be an open subset of `X` which is paracompact and normal and has finite covering dimension.
+Then every map `g : S ⟶ G(U)` from a subcomplex `S` of a finite simplicial set `D` extends
+to `D`. -/
+theorem exists_extension_of_isLocallyConnective (hG : ∀ V, (G.obj V).KanComplex)
+    (hs : IsSimplicialPresheafSheaf (openCoverCoverage id) G)
+    (hloc : ∀ n, IsLocallyConnective id G n) {U : Opens X} [NormalSpace U] [ParacompactSpace U]
+    {n : ℕ} (hU : HasCoveringDimLE U n) {D : SSet.{u}} [D.Finite] (S : D.Subcomplex)
+    (g : (S : SSet.{u}) ⟶ G.obj (op U)) : ∃ h : D ⟶ G.obj (op U), S.ι ≫ h = g :=
+  exists_extension_of_hasLocalBoundaryFillers hG hs
+    (hasLocalBoundaryFillers_of_isLocallyConnective hloc U) hU S g
+
+/-- Under the hypotheses of `exists_extension_of_isLocallyConnective` all maps to the simplicial set
+`G(U)` extend along monomorphisms. So `G(U)` is a contractible Kan complex. -/
+theorem rlp_monomorphisms_terminalFrom_of_isLocallyConnective
+    (hG : ∀ V, (G.obj V).KanComplex) (hs : IsSimplicialPresheafSheaf (openCoverCoverage id) G)
+    (hloc : ∀ n, IsLocallyConnective id G n) {U : Opens X} [NormalSpace U] [ParacompactSpace U]
+    {n : ℕ} (hU : HasCoveringDimLE U n) :
+    (monomorphisms SSet.{u}).rlp (terminal.from (G.obj (op U))) :=
+  rlp_monomorphisms_terminalFrom_of_hasLocalBoundaryFillers hG hs
+    (hasLocalBoundaryFillers_of_isLocallyConnective hloc U) hU
 
 end Space
 
