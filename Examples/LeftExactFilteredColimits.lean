@@ -55,7 +55,7 @@ theorem isEmpty_leftExactColimit_of_isEmpty (I : SSet.{1}) (hI : IsEmpty (I _⦋
     (fun Y ↦ { app := fun d ↦ TypeCat.ofHom fun x ↦ PEmpty.elim x
                naturality := fun _ _ _ ↦ ConcreteCategory.hom_ext _ _ fun x ↦ PEmpty.elim x })
     fun Y f ↦ SSet.hom_ext fun d ↦ ConcreteCategory.hom_ext _ _ fun x ↦ PEmpty.elim x
-  have hq : IsColimitDiagram q := (KSheafLocality.isColimitDiagram_of_isEmpty hI q).2 
+  have hq : IsColimitDiagram q := (KSheafLocality.isColimitDiagram_of_isEmpty hI q).2
     ((const_app_vertex (spaces.ofKan X) (simplicialRightConeVertex I)).symm ▸
       spaces_initial_of_empty X hX)
   -- The base has no vertices, so all of them are contractible, and the colimit is contractible too.

@@ -1,7 +1,8 @@
 module
 
+import HigherToposTheory.Chapter2.TruncatedKanSimplexExtensions
+import HigherToposTheory.Chapter7.LocalFillersHomotopyGroups
 import HigherToposTheory.Chapter7.LocalSurjectivityOnSections
-import HigherToposTheory.Chapter7.SkyscraperSheaves
 
 /-!
 # Local surjectivity on sections for skyscraper sheaves
@@ -15,12 +16,13 @@ import HigherToposTheory.Chapter7.SkyscraperSheaves
    epimorphism, and the component of the second element is not locally in its image. So the
    conclusion of `IsEffectiveEpimorphism.exists_restriction_mem_range` can fail for a morphism that
    is not an effective epimorphism.
-3. The hypotheses on the sphere cotensor of a connective morphism can be met: there is a limit cone
-   in the slice and a morphism to it from the constant cone, and with these every component of the
-   sections of the cotensor is locally a constant sphere.
+3. The statement on sphere cotensors applies to the morphism from a skyscraper sheaf to a final
+   sheaf in all degrees `j ≥ 1`, because the homotopy groups of a discrete space are trivial in
+   these degrees. The morphism does not have to be connective.
 -/
 
 open CategoryTheory HigherToposTheory SSet TopologicalSpace Opposite
+open LeanFormalizations.Quasicategories (IsFinal)
 open scoped Simplicial
 
 universe u
@@ -67,24 +69,43 @@ example (x : X) : ∃ (g : Edge (skyscraperSheaf x PUnit.{u + 1})
   exact ⟨g, _, fun h ↦ hb (surjective_of_isEffectiveEpimorphism hg h _),
     fun h ↦ hb (mem_range_of_local hg _ h)⟩
 
-/-- 3. A limit cone and a morphism to it from the constant cone exist for every connective
-morphism, and the sections of the cotensor are locally constant spheres. -/
-example {F G : (sheavesOfSpace X spaces.{u} : SSet.{u + 1}) _⦋0⦌} {f : Edge F G}
-    (hf : IsNConnective ⊤ f) (j : ℕ) :
+/-- The homotopy groups in degrees `j ≥ 1` of a morphism from a skyscraper sheaf to a final sheaf
+are trivial, since the sections are discrete. -/
+theorem hasTrivialHomotopyGroup_skyscraperSheaf (x : X) (A : Type u)
+    {t : (sheavesOfSpace X spaces.{u} : SSet.{u + 1}) _⦋0⦌} (ht : IsFinal _ t)
+    (f : Edge (skyscraperSheaf x A) t) {j : ℕ} (hj : 1 ≤ j) :
+    HasTrivialHomotopyGroup (overcategoryVertex f) j := by
+  refine hasTrivialHomotopyGroup_overcategoryVertex_of_local_boundary_fillers ht f
+    fun V g y hy ↦ ⟨V, le_rfl, hy, ?_⟩
+  have : (sheafSections (skyscraperSheaf x A) V).KanComplex :=
+    (spaces.vertexEquiv (sheafValue (skyscraperSheaf x A) V)).property
+  have h : IsHomotopyTruncated 0 (sheafSections (skyscraperSheaf x A) V) := by
+    refine (isTruncatedObject_spaces_iff 0 _).1 ?_
+    rw [spaces.ofKan_vertexEquiv, sheafValue_skyscraperSheaf]
+    exact isTruncatedObject_ofKan_discreteKan _
+  exact h.exists_simplex_extension (j + 1) (by omega) _
+
+/-- 3. Let `f` be a morphism from a skyscraper sheaf to a final sheaf and `j ≥ 1`. There is a limit
+cone for the cotensor of `f` by `∂Δ[j + 1]` in the slice, with a morphism from the constant cone,
+and the sections of the cotensor are locally constant spheres. The morphism `f` need not be
+connective: if `A` is empty, then the skyscraper sheaf has no sections near `x`. -/
+example (x : X) (A : Type u)
+    {t : (sheavesOfSpace X spaces.{u} : SSet.{u + 1}) _⦋0⦌} (ht : IsFinal _ t)
+    (f : Edge (skyscraperSheaf x A) t) {j : ℕ} (hj : 1 ≤ j) :
     ∃ (q : simplicialJoin (Δ[0] : SSet.{u + 1}) (∂Δ[j + 1] : SSet.{u + 1}) ⟶
-        simplicialOvercategory (SSet.const G : (Δ[0] : SSet.{u + 1}) ⟶
+        simplicialOvercategory (SSet.const t : (Δ[0] : SSet.{u + 1}) ⟶
           (sheavesOfSpace X spaces.{u} : SSet.{u + 1})))
-      (s : Edge F ((simplicialOvercategoryProjection _).app (op ⦋0⦌)
-        (SSet.yonedaEquiv (simplicialJoinInl _ _ ≫ q)))), IsLimitDiagram q ∧
-      ∀ (V : Opens X) (x : X), x ∈ V → ∀ c : π₀ (sheafSections _ V),
-        ∃ (W : Opens X) (hWV : W ≤ V), x ∈ W ∧ mapπ₀ (sheafSectionsRestriction _ hWV) c ∈
+      (s : Edge ((simplicialOvercategoryProjection _).app (op ⦋0⦌) (overcategoryVertex f))
+        ((simplicialOvercategoryProjection _).app (op ⦋0⦌)
+          (SSet.yonedaEquiv (simplicialJoinInl _ _ ≫ q)))), IsLimitDiagram q ∧
+      ∀ (V : Opens X) (y : X), y ∈ V → ∀ c : π₀ (sheafSections _ V),
+        ∃ (W : Opens X) (hWV : W ≤ V), y ∈ W ∧ mapπ₀ (sheafSectionsRestriction _ hWV) c ∈
           Set.range (mapπ₀ (sheafSectionsMap s W)) := by
-  let := quasicategory_simplicialOvercategory (SSet.const G : (Δ[0] : SSet.{u + 1}) ⟶
+  let := quasicategory_simplicialOvercategory (SSet.const t : (Δ[0] : SSet.{u + 1}) ⟶
     (sheavesOfSpace X spaces.{u} : SSet.{u + 1}))
-  have hj : ((j : WithTop ℕ) : WithBot (WithTop ℕ)) < ⊤ :=
-    WithBot.coe_lt_coe.2 (WithTop.coe_lt_top j)
-  obtain ⟨q, κ, hq, hlim, hκ⟩ := (hf.hasTrivialHomotopyGroup hj).exists_isConstantConeMorphism
-  exact ⟨q, _, hlim, fun V x hx c ↦
-    hf.exists_restriction_mem_range_constantSpheres hj hq hlim hκ hx c⟩
+  have hv := hasTrivialHomotopyGroup_skyscraperSheaf x A ht f hj
+  obtain ⟨q, κ, hq, hlim, hκ⟩ := hv.exists_isConstantConeMorphism
+  exact ⟨q, _, hlim, fun V y hy c ↦
+    hv.exists_restriction_mem_range_constantSpheres hq hlim hκ hy c⟩
 
 end HigherToposTheory.Examples.LocalSurjectivityOnSections
