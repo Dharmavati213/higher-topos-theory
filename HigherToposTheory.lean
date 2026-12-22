@@ -1402,3 +1402,7 @@ public import HigherToposTheory.Chapter6.ToposAdjointFunctors
 public import HigherToposTheory.Chapter6.SliceGeometricMorphism
 public import HigherToposTheory.Chapter7.AdjunctionFullSubcategories
 public import HigherToposTheory.Chapter7.OpenSubsetSlices
+public import HigherToposTheory.Chapter2.CartesianMorphisms
+public import HigherToposTheory.Chapter5.ExponentialAdjunctions
+public import HigherToposTheory.Chapter6.ArrowsOfRightFibrations
+public import HigherToposTheory.Chapter6.EtaleGeometricMorphisms
