@@ -879,6 +879,8 @@ public import HigherToposTheory.Chapter5.SiftedColimitPreservation
 public import HigherToposTheory.Chapter5.SpaceTensors
 public import HigherToposTheory.Chapter5.SpaceTensorNaturality
 public import HigherToposTheory.Chapter5.SpaceTensorRepresentingIso
+public import HigherToposTheory.Chapter5.LeftFibrationTransport
+public import HigherToposTheory.Chapter5.LeftFibrationHomotopyFunctors
 public import HigherToposTheory.Chapter5.SiftedColimitProducts
 public import HigherToposTheory.Chapter5.AssociatedRelativeOvercategory
 public import HigherToposTheory.Chapter5.CocartesianParametrizedOvercategories
@@ -1049,6 +1051,10 @@ public import HigherToposTheory.Chapter4.NecklaceNormalForm
 public import HigherToposTheory.Chapter4.RightMappingComparisonConsequences
 public import HigherToposTheory.Chapter4.RightFibrationConeComparison
 public import HigherToposTheory.Chapter4.RepresentableRightFibrations
+public import HigherToposTheory.Chapter4.EnrichedRepresentability
+public import HigherToposTheory.Chapter4.HomotopyCategoryInternalHom
+public import HigherToposTheory.Chapter4.RepresentableSpacesFunctors
+public import HigherToposTheory.Chapter4.CovariantHomActionIso
 public import HigherToposTheory.Chapter4.RepresentableLimitOvercategory
 public import HigherToposTheory.Chapter4.CorepresentableLeftFibrations
 public import HigherToposTheory.Chapter4.ArbitraryBaseFirstFiber
