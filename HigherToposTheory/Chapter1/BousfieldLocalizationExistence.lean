@@ -31,6 +31,22 @@ fibrant and local, and `f` is an `S`-equivalence exactly when `L f` is an origin
 equivalence.
 
 `exists_bousfieldLocalization_of_accessible` isolates this input, for an arbitrary class `S`.
+
+## Differences from the printed proof
+
+The statement is correct, but two steps of the printed proof need a change.
+
+* The source says that a fibrant object is `S`-local if and only if it has the extension property
+  for the pushout products of the maps in `S` with `∂Δⁿ → Δⁿ`. This needs cofibrant domains. Let
+  `G` be the group with two elements, and take simplicial sets with an action of `G` and the
+  projective model structure. Let `f` be the cofibration from the point to the disjoint union of
+  the point and `G`, and let `X` be the disjoint union of two copies of `EG`. No simplex of `X` is
+  fixed by `G`, so the extension property is empty. But the homotopy fixed points of `X` are two
+  points and `X` is not contractible, so `X` is not `f`-local. We first replace the maps in `S` by
+  weakly equivalent cofibrations between cofibrant objects.
+* The source deduces the compatibility with the simplicial structure from HTT A.3.1.7. That result
+  assumes that all objects are cofibrant and that weak equivalences are stable under filtered
+  colimits. We use the description of the trivial cofibrations by lifting properties instead.
 -/
 
 public section
@@ -261,7 +277,8 @@ tensors and cotensors, and left proper. An object is fibrant for `M` exactly whe
 the original model and its image in the original homotopy category is `S`-local.
 
 The source assumes in addition that `S` consists of cofibrations. The proof replaces each map in
-`S` by a weakly equivalent cofibration between cofibrant objects, so this is not needed. The maps in
+`S` by a weakly equivalent cofibration between cofibrant objects, so this is not needed. The
+replacement is also necessary for cofibrations whose domain is not cofibrant. The maps in
 `S` are always weak equivalences of `M`, by `le_bousfieldWeakEquivalences`. -/
 theorem exists_bousfieldLocalization [IsLocallyPresentable.{w} C]
     (hL : IsLeftProper C) (I J : MorphismProperty C) [IsSmall.{w} I] [IsSmall.{w} J]
