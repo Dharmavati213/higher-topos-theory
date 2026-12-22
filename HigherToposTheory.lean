@@ -1489,3 +1489,6 @@ public import HigherToposTheory.Chapter7.NonHypercompleteNoetherianSpace
 public import HigherToposTheory.Chapter7.LocalizedColimitCones
 public import HigherToposTheory.Chapter7.StrictSheafDiagrams
 public import HigherToposTheory.Chapter7.HypercompleteGlobalSections
+public import HigherToposTheory.Chapter2.SimplicialPresheafProjectiveModel
+public import HigherToposTheory.Chapter2.SimplicialPresheafChangeOfBaseEquivalence
+public import HigherToposTheory.Chapter2.StraighteningQuillenEquivalence
