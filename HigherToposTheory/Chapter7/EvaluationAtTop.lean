@@ -13,6 +13,9 @@ import HigherToposTheory.Chapter7.LocalSectionsEffectiveEpimorphisms
 import all HigherToposTheory.Chapter5.FilteredSpaceLimitPreservation
 import all HigherToposTheory.Chapter6.CoveringSievePlusConstruction
 import all HigherToposTheory.Chapter7.CoherentSpaceSheaves
+import HigherToposTheory.Chapter5.AdjunctionEquivalences
+import all HigherToposTheory.Chapter5.FilteredSpaceColimits
+import all HigherToposTheory.Chapter7.PullbackSquareFibres
 import all HigherToposTheory.Chapter7.PosetConeCofinality
 
 /-!
@@ -29,6 +32,8 @@ public section
 open CategoryTheory Limits MonoidalCategory MonoidalClosed Opposite SSet
 open HigherToposTheory.CoveringSievePlus
 open LeanFormalizations.Quasicategories (IsFinal)
+open SSet.HomotopyCategory (homMk)
+open LeanFormalizations.Quasicategories (exists_edge_of_homotopyCategory_hom)
 open scoped Simplicial
 
 universe u
@@ -61,6 +66,10 @@ private theorem isIso_evalAtVertex_of_subsingleton {A C : SSet.{u}} (a : A _⦋0
   have := isIso_evalAtVertex_point (C := C) x
   rw [h]
   infer_instance
+
+private theorem isIso_of_isIso_of_comp_id {D : Type*} [Category* D] {a b : D} {f : a ⟶ b} {g : b ⟶ a}
+    [IsIso g] (h : f ≫ g = 𝟙 a) : IsIso f :=
+  ⟨g, h, by rw [← cancel_mono g, Category.assoc, h, Category.comp_id, Category.id_comp]⟩
 
 /-- **The right adjoint of the evaluation at the largest element.** -/
 theorem exists_rightAdjoint_evalAtVertex_top {P : Type (u + 1)} [PartialOrder P] [OrderTop P]
@@ -105,6 +114,55 @@ theorem exists_rightAdjoint_evalAtVertex_top {P : Type (u + 1)} [PartialOrder P]
     refine (isFinal_iff_isLimitDiagram_posetCone_empty T _ p).2 ?_
     exact (isLimitDiagram_inducedRightCommaCone_iff_posetCone T _ p).1
       (hp (e.inv.app (op ⦋0⦌) v) (posetOpVertex p))
+
+/-- **Diagrams extended from the largest element.** Let `R` be a right adjoint of the evaluation at
+`⊤` as in `exists_rightAdjoint_evalAtVertex_top`. A presheaf `F` on `P` whose values at all elements
+different from `⊤` are contractible is equivalent to `R(F(⊤))`. -/
+theorem nonempty_iso_rightAdjoint_evalAtVertex_top {P : Type (u + 1)} [PartialOrder P] [OrderTop P]
+    {R : spaces.{u} ⟶ (ihom (nerve Pᵒᵖ)).obj spaces.{u}}
+    (hR : IsQuasicategoryLeftAdjoint (evalAtVertex (posetOpVertex (⊤ : P)) spaces.{u}) R)
+    (hs : R ≫ evalAtVertex (posetOpVertex (⊤ : P)) spaces.{u} = 𝟙 _)
+    (hfin : ∀ v p, p ≠ (⊤ : P) → IsFinal spaces.{u}
+      (((functionSpaceVertexEquiv _ spaces.{u}).symm (R.app (op ⦋0⦌) v)).app (op ⦋0⦌)
+        (posetOpVertex p)))
+    (F : nerve Pᵒᵖ ⟶ spaces.{u})
+    (hF : ∀ p, p ≠ (⊤ : P) → IsFinal spaces.{u} (F.app (op ⦋0⦌) (posetOpVertex p))) :
+    Nonempty (HomotopyCategory.mk (functionSpaceVertexEquiv _ spaces.{u} F) ≅
+      HomotopyCategory.mk (R.app (op ⦋0⦌) (F.app (op ⦋0⦌) (posetOpVertex ⊤)))) := by
+  let D := (ihom (nerve Pᵒᵖ)).obj spaces.{u}
+  let : D.Quasicategory := functorSimplicialSet_quasicategory _ _
+  let ev : D ⟶ spaces.{u} := evalAtVertex (posetOpVertex (⊤ : P)) spaces.{u}
+  let v : D _⦋0⦌ := functionSpaceVertexEquiv _ spaces.{u} F
+  obtain ⟨adj⟩ := hR.nonempty_adjunction
+  have hev (w : (nerve Pᵒᵖ) _⦋0⦌) : (evalAtVertex w spaces.{u}).app (op ⦋0⦌) v =
+      F.app (op ⦋0⦌) w := eval_functionSpaceVertex F w
+  have hcomp : mapHomotopyCategory R ⋙ mapHomotopyCategory ev = 𝟭 _ := by
+    have h₁ : mapHomotopyCategory (R ≫ ev) = mapHomotopyCategory R ⋙ mapHomotopyCategory ev :=
+      congrArg CategoryTheory.Cat.Hom.toFunctor (SSet.hoFunctor.map_comp R ev)
+    have h₂ : mapHomotopyCategory (𝟙 spaces.{u}) = 𝟭 _ :=
+      congrArg CategoryTheory.Cat.Hom.toFunctor (SSet.hoFunctor.map_id spaces.{u})
+    exact h₁.symm.trans ((congrArg mapHomotopyCategory hs).trans h₂)
+  have hcounit : IsIso adj.counit := adj.isIso_counit_of_iso (eqToIso hcomp)
+  have hunit : IsIso ((mapHomotopyCategory ev).map (adj.unit.app (HomotopyCategory.mk v))) :=
+    isIso_of_isIso_of_comp_id (adj.left_triangle_components (HomotopyCategory.mk v))
+  obtain ⟨e, he⟩ := exists_edge_of_homotopyCategory_hom (adj.unit.app (HomotopyCategory.mk v))
+  change Edge v (R.app (op ⦋0⦌) (ev.app (op ⦋0⦌) v)) at e
+  have hiso : IsIso (homMk e) := by
+    refine (LeanFormalizations.Quasicategories.PointwiseIsomorphisms.isIso_homMk_iff e).2 fun w ↦ ?_
+    obtain ⟨p, rfl⟩ : ∃ p, posetOpVertex p = w := ⟨(nerveEquiv w).unop, ComposableArrows.ext₀ rfl⟩
+    by_cases hp : p = ⊤
+    · subst hp
+      rw [← he] at hunit
+      exact hunit
+    · refine isIso_homMk_of_isFinal ?_ ?_ _
+      · exact (hev _).symm ▸ hF p hp
+      · have h := hfin (ev.app (op ⦋0⦌) v) p hp
+        rw [← evalAtVertex_app_zero] at h
+        exact h
+  have h : HomotopyCategory.mk v ≅ HomotopyCategory.mk (R.app (op ⦋0⦌) (ev.app (op ⦋0⦌) v)) :=
+    @asIso _ _ _ _ (homMk e) hiso
+  exact ⟨h ≪≫ eqToIso (congrArg (fun a ↦ HomotopyCategory.mk (R.app (op ⦋0⦌) a))
+    (hev (posetOpVertex ⊤)))⟩
 
 end
 

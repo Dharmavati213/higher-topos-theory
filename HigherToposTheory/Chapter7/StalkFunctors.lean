@@ -136,10 +136,22 @@ private theorem exists_isStalkTransformation_of_collage (x : X)
   · have h := hcol ((sheavesOfSpace X spaces.{u}).ι.app (op ⦋0⦌) G)
     rw [← ι₁_edgeTransformation e] at h
     exact h
-  · rw [transformationEdge, ← Category.assoc, CartesianMonoidalCategory.lift_whiskerRight, SSet.const_comp, memCone_vertex]
+  · rw [transformationEdge, ← Category.assoc, CartesianMonoidalCategory.lift_whiskerRight,
+      SSet.const_comp, memCone_vertex]
     refine (transformationEdge_edgeTransformation e _).trans rfl
 
 /-! ### The stalk functor -/
+
+/-- Sheaves whose diagrams are equivalent are equivalent. -/
+private theorem nonempty_iso_of_iso_ι {F G : (sheavesOfSpace X spaces.{u} : SSet.{u + 1}) _⦋0⦌}
+    {a b : ((ihom (nerve (Opens X)ᵒᵖ)).obj spaces.{u}) _⦋0⦌}
+    (ha : a = (sheavesOfSpace X spaces.{u}).ι.app (op ⦋0⦌) F)
+    (hb : b = (sheavesOfSpace X spaces.{u}).ι.app (op ⦋0⦌) G)
+    (i : HomotopyCategory.mk a ≅ HomotopyCategory.mk b) :
+    Nonempty (HomotopyCategory.mk F ≅ HomotopyCategory.mk G) := by
+  subst ha hb
+  obtain ⟨ff⟩ := (isFullyFaithful_fullSubcategory_ι (sheafObjects X spaces.{u})).ordinary
+  exact ⟨ff.preimageIso (X := HomotopyCategory.mk F) (Y := HomotopyCategory.mk G) i⟩
 
 /-- **Stalk functors.** Let `x` be a point of a small topological space `X`. There are a left exact
 functor `S : Shv(X) ⟶ 𝒮` and a right adjoint `R` of `S` such that
@@ -147,7 +159,8 @@ functor `S : Shv(X) ⟶ 𝒮` and a right adjoint `R` of `S` such that
   colimits of `F(V)` and `G(V)` over the open neighbourhoods `V` of `x` which is induced by `f`;
 * `R` is the skyscraper sheaf functor: the sheaf `R(A)` is the composite of `V ↦ (x ∈ V)` with a
   presheaf on the ordered set of propositions, which has the value `A` at `True` and a contractible
-  value at `False`. -/
+  value at `False`;
+* up to equivalence, `R(A)` is the only such sheaf. -/
 theorem exists_stalkFunctor [Small.{u} X] (x : X) :
     ∃ (S : (sheavesOfSpace X spaces.{u} : SSet.{u + 1}) ⟶ spaces.{u})
       (R : spaces.{u} ⟶ (sheavesOfSpace X spaces.{u} : SSet.{u + 1})),
@@ -155,10 +168,16 @@ theorem exists_stalkFunctor [Small.{u} X] (x : X) :
       (∀ {F G : (sheavesOfSpace X spaces.{u} : SSet.{u + 1}) _⦋0⦌} (f : Edge F G),
         ∃ Q, IsStalkTransformation f x Q ∧ transformationEdge Q (simplicialRightConeVertex _) =
           SSet.yonedaEquiv.symm (f.map S).edge) ∧
-      ∀ A : spaces.{u} _⦋0⦌, ∃ P : nerve (ULift.{u + 1} Prop)ᵒᵖ ⟶ spaces.{u},
+      (∀ A : spaces.{u} _⦋0⦌, ∃ P : nerve (ULift.{u + 1} Prop)ᵒᵖ ⟶ spaces.{u},
         sheafDiagram (R.app (op ⦋0⦌) A) = nerveMap (memOrderHom x).monotone.functor.op ≫ P ∧
           P.app (op ⦋0⦌) (posetOpVertex ⊤) = A ∧
-          ∀ p, p ≠ ⊤ → IsFinal spaces.{u} (P.app (op ⦋0⦌) (posetOpVertex p)) := by
+          ∀ p, p ≠ ⊤ → IsFinal spaces.{u} (P.app (op ⦋0⦌) (posetOpVertex p))) ∧
+      ∀ (F : (sheavesOfSpace X spaces.{u} : SSet.{u + 1}) _⦋0⦌)
+        (P : nerve (ULift.{u + 1} Prop)ᵒᵖ ⟶ spaces.{u}),
+        sheafDiagram F = nerveMap (memOrderHom x).monotone.functor.op ≫ P →
+        (∀ p, p ≠ ⊤ → IsFinal spaces.{u} (P.app (op ⦋0⦌) (posetOpVertex p))) →
+        Nonempty (HomotopyCategory.mk F ≅
+          HomotopyCategory.mk (R.app (op ⦋0⦌) (P.app (op ⦋0⦌) (posetOpVertex ⊤)))) := by
   have : Small.{u} (Opens X) :=
     small_of_injective (β := Set X) (f := fun U ↦ (U : Set X)) SetLike.coe_injective
   let m := memOrderHom x
@@ -195,7 +214,7 @@ theorem exists_stalkFunctor [Small.{u} X] (x : X) :
   have hadj : IsQuasicategoryLeftAdjoint L (R ≫ (sheavesOfSpace X spaces.{u}).ι) := by
     rw [hRι]
     exact isQuasicategoryLeftAdjoint_comp _ _ _ _ hE hR₀
-  refine ⟨(sheavesOfSpace X spaces.{u}).ι ≫ L, R, hadj.restrict, ?_, ?_, ?_⟩
+  refine ⟨(sheavesOfSpace X spaces.{u}).ι ≫ L, R, hadj.restrict, ?_, ?_, ?_, fun F P hF hP ↦ ?_⟩
   · refine IsKappaLeftExact.comp (isLeftExact_sheavesOfSpace_ι X admitsFiniteColimits_op_spaces)
       (IsKappaLeftExact.comp hlex ?_)
     exact (isLeftExact_iff_preservesFiniteLimitDiagrams
@@ -210,6 +229,11 @@ theorem exists_stalkFunctor [Small.{u} X] (x : X) :
     refine ⟨P, ?_, hP'⟩
     have h := ConcreteCategory.congr_hom (congr_app hRι (op ⦋0⦌)) A
     exact (functionSpaceVertexEquiv _ _).symm_apply_eq.2 (h.trans hP)
+  · obtain ⟨i⟩ := nonempty_iso_rightAdjoint_evalAtVertex_top hR₀ hev hfin P hP
+    refine nonempty_iso_of_iso_ι ?_ ?_ ((mapHomotopyCategory r).mapIso i)
+    · refine (functionSpaceVertexEquiv_pre _ _).trans ?_
+      exact (congrArg (functionSpaceVertexEquiv _ _) hF).symm.trans (Equiv.apply_symm_apply _ _)
+    · exact (ConcreteCategory.congr_hom (congr_app hRι (op ⦋0⦌)) _).symm
 
 end
 
