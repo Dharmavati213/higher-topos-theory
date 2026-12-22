@@ -1453,6 +1453,9 @@ public import HigherToposTheory.Chapter7.PosetRestrictionAdjoint
 public import HigherToposTheory.Chapter7.SheafGenerators
 public import HigherToposTheory.Chapter7.SheafSectionsCoveringDimension
 public import HigherToposTheory.Chapter7.SheafLocalHomotopyDimension
+public import HigherToposTheory.Chapter7.CoveringDimensionUnions
+public import HigherToposTheory.Chapter7.CoveringDimensionEuclidean
+public import HigherToposTheory.Chapter7.ManifoldSheaves
 public import HigherToposTheory.Chapter1.SimplicialGroupFibrations
 public import HigherToposTheory.Chapter7.StrictCompactOpenSheaves
 public import HigherToposTheory.Chapter7.NonHypercompleteCoherentSpace
