@@ -20,6 +20,7 @@ public import HigherToposTheory.Chapter1.CartesianKanMonoidalModel
 public import HigherToposTheory.Chapter1.LeftQuillenBifunctors
 public import HigherToposTheory.Chapter1.MonoidalModelCategories
 public import HigherToposTheory.Chapter1.EnrichedModelCategories
+public import HigherToposTheory.Chapter1.EnrichedQuillenAdjunctions
 public import HigherToposTheory.Chapter1.AccessibleSmithRecognition
 public import HigherToposTheory.Chapter1.SmithAccessibleArrowClasses
 public import HigherToposTheory.Chapter1.CardinalAccessibleSurjectivity
@@ -584,6 +585,7 @@ public import HigherToposTheory.Chapter3.EnrichedModel.OrdinaryEnrichedDiagrams
 public import HigherToposTheory.Chapter3.EnrichedModel.EnrichedHomHomotopyLimits
 public import HigherToposTheory.Chapter3.EnrichedModel.EnrichedHomHomotopyLimitRecognition
 public import HigherToposTheory.Chapter3.EnrichedModel.BifibrantFullSubcategories
+public import HigherToposTheory.Chapter3.EnrichedModel.EnrichedQuillenEquivalences
 public import HigherToposTheory.Chapter3.EnrichedModel.MappingCylinderSimplicial
 public import HigherToposTheory.Chapter3.EnrichedModel.InvertibleEdgeExtension
 public import HigherToposTheory.Chapter3.EnrichedModel.EnrichedLocalization
