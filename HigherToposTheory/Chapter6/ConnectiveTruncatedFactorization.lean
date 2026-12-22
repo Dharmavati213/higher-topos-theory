@@ -79,7 +79,7 @@ namespace ConnectivityAmbient
 
 /-- A morphism `f : x ⟶ y` with a factorization `f = p ∘ g` into an `(n + 1)`-connective morphism `g`
 and an `n`-truncated morphism `p` is `(n + 1)`-connective, if the object `p` of the slice over `y`
-satisfies the mapping space condition of HTT Proposition 6.5.1.14 for `f`. -/
+satisfies the mapping space condition of HTT Corollary 6.5.1.14 for `f`. -/
 theorem isNConnective_of_factorization (hC : ConnectivityAmbient C) {n : ℤ} (hn : -2 ≤ n)
     {x y z : C _⦋0⦌}
     [(simplicialOvercategory (SSet.const y : (Δ[0] : SSet.{u}) ⟶ C)).Quasicategory]
@@ -103,7 +103,7 @@ theorem isNConnective_of_factorization (hC : ConnectivityAmbient C) {n : ℤ} (h
   refine (isNConnective_iff_of_commSq (Iso.refl _) i ?_ _).2 hg
   exact hfs.trans (Category.id_comp _).symm
 
-/-- **HTT Proposition 6.5.1.14 under a factorization.** Suppose that `f : x ⟶ y` has a factorization
+/-- **HTT Corollary 6.5.1.14 under a factorization.** Suppose that `f : x ⟶ y` has a factorization
 into an `(n + 1)`-connective morphism `g` and an `n`-truncated morphism `p`. Then `f` is
 `(n + 1)`-connective if and only if `Map_{/y}(id_y, w) ⟶ Map_{/y}(f, w)` is an equivalence for
 every `n`-truncated object `w` of the slice over `y`. -/
@@ -125,7 +125,7 @@ private theorem isNConnective_neg_one_add_one_iff {x y : C _⦋0⦌} (f : Edge x
   rw [show (-1 : ℤ) + 1 = (0 : ℕ) by norm_num, connectivityDegree_natCast]
   exact isNConnective_zero_iff f
 
-/-- **HTT Proposition 6.5.1.14 in degree zero.** A morphism `f : x ⟶ y` with a Čech nerve is an
+/-- **HTT Corollary 6.5.1.14 in degree zero.** A morphism `f : x ⟶ y` with a Čech nerve is an
 effective epimorphism if and only if `Map_{/y}(id_y, w) ⟶ Map_{/y}(f, w)` is an equivalence for
 every `(-1)`-truncated object `w` of the slice over `y`. -/
 theorem isEffectiveEpimorphism_iff_nativePrecomposition (hC : ConnectivityAmbient C)

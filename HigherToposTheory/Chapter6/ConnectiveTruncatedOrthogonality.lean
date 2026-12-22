@@ -235,7 +235,7 @@ theorem _root_.HigherToposTheory.isNConnective_map_overcategoryProjection_iff [C
   refine isNConnective_iff_of_commSq (Iso.refl _) (asIso (homMk b)) ?_ n
   exact (overEdge_comp_homMk y e).trans (Category.id_comp _).symm
 
-/-- **HTT Proposition 6.5.1.14**, one direction. Let `f : x ⟶ y` be `(n + 1)`-connective and let `w`
+/-- **HTT Corollary 6.5.1.14**, one direction. Let `f : x ⟶ y` be `(n + 1)`-connective and let `w`
 be an `n`-truncated object of the slice `C_{/y}`. Then the map
 `Map_{/y}(id_y, w) ⟶ Map_{/y}(f, w)` is an equivalence. The map is precomposition with a morphism
 `e` from `f` to the final object `id_y` of `C_{/y}`. -/
