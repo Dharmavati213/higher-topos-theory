@@ -3,6 +3,10 @@ module
 public import HigherToposTheory.Chapter6.ConnectiveTruncatedOrthogonality
 public import HigherToposTheory.Chapter6.MonomorphismImages
 import HigherToposTheory.Chapter6.TrivialHomotopyGroupCriterion
+import HigherToposTheory.Chapter4.Cofinality
+import HigherToposTheory.Chapter6.ConnectivityBaseChange
+import all HigherToposTheory.Chapter5.FactorizationSystems
+import all HigherToposTheory.Chapter5.StronglySaturatedLocalEquivalences
 import all HigherToposTheory.Chapter6.VanishingHomotopyTruncatedMaps
 
 /-!
@@ -98,6 +102,139 @@ theorem isNConnective_of_factorization (hC : ConnectivityAmbient C) {n : ℤ} (h
   let i : HomotopyCategory.mk y ≅ HomotopyCategory.mk z := ⟨homMk s, homMk p, hsp, hdp ▸ hds⟩
   refine (isNConnective_iff_of_commSq (Iso.refl _) i ?_ _).2 hg
   exact hfs.trans (Category.id_comp _).symm
+
+/-! ### Pushouts -/
+
+omit [C.Quasicategory] in
+private theorem exists_lift_with_target {E B : SSet.{u}} {r : E ⟶ B} (hr : IsRightFibration r)
+    (f : (Δ[1] : SSet.{u}) ⟶ B) (b : E _⦋0⦌) (hb : edgeTarget f = r.app (op ⦋0⦌) b) :
+    ∃ f' : (Δ[1] : SSet.{u}) ⟶ E, f' ≫ r = f ∧ edgeTarget f' = b := by
+  have ht {X : SSet.{u}} (k : (Δ[1] : SSet.{u}) ⟶ X) (v : X _⦋0⦌) :
+      stdSimplex.δ 0 ≫ k = SSet.const v ↔ edgeTarget k = v := by
+    rw [delta_zero_comp_eq_const_edgeTarget]
+    exact ⟨fun h ↦ (SSet.yonedaEquiv_const _).symm.trans
+      ((congrArg SSet.yonedaEquiv h).trans (SSet.yonedaEquiv_const _)), fun h ↦ h ▸ rfl⟩
+  obtain ⟨γ, hγ₀, hγ, -⟩ :=
+    ((isRightFibration_iff_isCartesianFibration_and_isCartesianEdge r).1 hr).1.2 f (SSet.const b)
+      (by rw [SSet.const_comp]; exact ((ht _ _).2 hb).symm)
+  exact ⟨γ, hγ, (ht _ _).1 hγ₀⟩
+
+omit [C.Quasicategory] in
+private theorem edgeOfArrowVertex_ihom_map {D : SSet.{u}} (r : D ⟶ C)
+    (v : ((ihom (Δ[1] : SSet.{u})).obj D) _⦋0⦌) :
+    edgeOfArrowVertex (((ihom (Δ[1] : SSet.{u})).map r).app (op ⦋0⦌) v) =
+      edgeOfArrowVertex v ≫ r := by
+  unfold edgeOfArrowVertex
+  rw [← SSet.yonedaEquiv_symm_comp, uncurry_natural_right, Category.assoc]
+
+/-- A pushout square in `C` lifts to the slice over `z` along any lift of its last vertex. -/
+private theorem exists_pushout_lift {z : C _⦋0⦌}
+    [(simplicialOvercategory (SSet.const z : (Δ[0] : SSet.{u}) ⟶ C)).Quasicategory]
+    {F : (Δ[1] : SSet.{u}) ⟶ (ihom (Δ[1] : SSet.{u})).obj C}
+    (hF : IsColimitDiagram (arrowCoherentPushoutSquare F))
+    (e : (Δ[1] : SSet.{u}) ⟶ simplicialOvercategory (SSet.const z : (Δ[0] : SSet.{u}) ⟶ C))
+    (he : edgeOfArrowVertex (edgeTarget F) = e ≫ simplicialOvercategoryProjection _) :
+    ∃ F' : (Δ[1] : SSet.{u}) ⟶ (ihom (Δ[1] : SSet.{u})).obj
+        (simplicialOvercategory (SSet.const z : (Δ[0] : SSet.{u}) ⟶ C)),
+      F' ≫ (ihom (Δ[1] : SSet.{u})).map (simplicialOvercategoryProjection _) = F ∧
+      IsColimitDiagram (arrowCoherentPushoutSquare F') ∧ edgeOfArrowVertex (edgeTarget F') = e := by
+  let π := simplicialOvercategoryProjection (SSet.const z : (Δ[0] : SSet.{u}) ⟶ C)
+  obtain ⟨F', hF', ht⟩ := exists_lift_with_target (isRightFibration_ihom_map (Δ[1] : SSet.{u})
+    (isRightFibration_simplicialOvercategoryProjection _)) F (arrowVertex e) (by
+    rw [← arrowVertex_edgeOfArrowVertex (((ihom (Δ[1] : SSet.{u})).map _).app _ _),
+      edgeOfArrowVertex_ihom_map, edgeOfArrowVertex_arrowVertex, ← he,
+      arrowVertex_edgeOfArrowVertex])
+  refine ⟨F', hF', ?_, by rw [ht, edgeOfArrowVertex_arrowVertex]⟩
+  have hs : arrowCoherentPushoutSquare F' ≫ π = arrowCoherentPushoutSquare F := by
+    rw [← hF']
+    simp only [arrowCoherentPushoutSquare, arrowCoherentSquare_eq, uncurry_natural_right]
+    rfl
+  refine (isColimitDiagram_iff_isColimitDiagram_comp_projection _ _ ?_).2 (by rwa [hs])
+  · rw [Category.assoc, hs]
+    let c := (simplicialUndercategoryVertexEquiv
+      (simplicialJoinInl _ _ ≫ arrowCoherentPushoutSquare F)).symm ⟨arrowCoherentPushoutSquare F, rfl⟩
+    refine ⟨c, (isInfinityColimit_iff_isColimitDiagram _ c).2 ?_⟩
+    rwa [Equiv.apply_symm_apply]
+
+/-- **Pushouts of connective morphisms and truncated objects.** Let `e : α ⟶ β` be a morphism of the
+slice over `z` whose image in `C` is a pushout of an `(n + 1)`-connective morphism `f`, and let `w`
+be an `n`-truncated object of the slice. Then precomposition with `e` is an equivalence
+`Map_{/z}(β, w) ⟶ Map_{/z}(α, w)`. -/
+theorem isIso_nativePrecomposition_overcategory_of_isPushout (hC : ConnectivityAmbient C) {n : ℤ}
+    {x x' z : C _⦋0⦌} {f : Edge x x'}
+    [(simplicialOvercategory (SSet.const z : (Δ[0] : SSet.{u}) ⟶ C)).Quasicategory]
+    {F : (Δ[1] : SSet.{u}) ⟶ (ihom (Δ[1] : SSet.{u})).obj C}
+    (hF : IsColimitDiagram (arrowCoherentPushoutSquare F))
+    (hF₀ : edgeOfArrowVertex (edgeSource F) = SSet.yonedaEquiv.symm f.edge)
+    (hf : IsNConnective (connectivityDegree (n + 1)) f)
+    (e : (Δ[1] : SSet.{u}) ⟶ simplicialOvercategory (SSet.const z : (Δ[0] : SSet.{u}) ⟶ C))
+    (he : edgeOfArrowVertex (edgeTarget F) = e ≫ simplicialOvercategoryProjection _)
+    {w : (simplicialOvercategory (SSet.const z : (Δ[0] : SSet.{u}) ⟶ C)) _⦋0⦌}
+    (hw : IsTruncatedObject n w) : IsIso (nativePrecomposition w e) := by
+  obtain ⟨F', hF', hcolim, rfl⟩ := exists_pushout_lift hF e he
+  rw [isIso_nativePrecomposition_iff_representedEdge]
+  refine representedEquivalences_pushout w hcolim ?_
+  rw [← isIso_nativePrecomposition_iff_representedEdge]
+  let g := Edge.mk' (SSet.yonedaEquiv (edgeOfArrowVertex (edgeSource F')))
+  have h := hC.isIso_nativePrecomposition_overcategory g
+    ((isNConnective_iff_of_edge_eq ?_ _).1 hf) hw
+  · rwa [Edge.mk'_edge, Equiv.symm_apply_apply] at h
+  · apply SSet.yonedaEquiv.symm.injective
+    rw [← hF₀, ← hF']
+    refine Eq.trans (edgeOfArrowVertex_ihom_map _ _) ?_
+    refine Eq.trans ?_ (SSet.yonedaEquiv_symm_comp _ _)
+    exact congrArg (· ≫ _) (Equiv.symm_apply_apply _ _).symm
+
+omit [C.Quasicategory] in
+private theorem homMk_comp_eq_of_edge_eq [C.Quasicategory] {a b d : C _⦋0⦌} {k : Edge a b}
+    {v : Edge b d} {g : Edge a d} (hv : v.edge = (Edge.id d).edge) (hk : k.edge = g.edge) :
+    homMk k ≫ homMk v = homMk g := by
+  obtain rfl : b = d := by rw [← v.src_eq, hv, (Edge.id d).src_eq]
+  obtain rfl : v = Edge.id b := Edge.ext hv
+  obtain rfl : k = g := Edge.ext hk
+  rw [HomotopyCategory.homMk_id, Category.comp_id]
+
+/-- **HTT Corollary 6.5.1.17 under a factorization.** Let `g : y ⟶ y'` be a pushout of an
+`(n + 1)`-connective morphism. If `g` has a factorization into an `(n + 1)`-connective morphism `h`
+and an `n`-truncated morphism `p`, then `g` is `(n + 1)`-connective. -/
+theorem isNConnective_of_isPushout_of_factorization (hC : ConnectivityAmbient C) {n : ℤ}
+    (hn : -2 ≤ n) {x x' y y' z : C _⦋0⦌} {f : Edge x x'} {g : Edge y y'}
+    {F : (Δ[1] : SSet.{u}) ⟶ (ihom (Δ[1] : SSet.{u})).obj C}
+    (hF : IsColimitDiagram (arrowCoherentPushoutSquare F))
+    (hF₀ : edgeOfArrowVertex (edgeSource F) = SSet.yonedaEquiv.symm f.edge)
+    (hF₁ : edgeOfArrowVertex (edgeTarget F) = SSet.yonedaEquiv.symm g.edge)
+    (hf : IsNConnective (connectivityDegree (n + 1)) f)
+    {h : Edge y z} {p : Edge z y'} (hhp : homMk h ≫ homMk p = homMk g)
+    (hh : IsNConnective (connectivityDegree (n + 1)) h) (hp : IsTruncatedMorphism n p) :
+    IsNConnective (connectivityDegree (n + 1)) g := by
+  let : (simplicialOvercategory (SSet.const y' : (Δ[0] : SSet.{u}) ⟶ C)).Quasicategory :=
+    quasicategory_simplicialOvercategory _
+  let π := simplicialOvercategoryProjection (SSet.const y' : (Δ[0] : SSet.{u}) ⟶ C)
+  -- Lift `g` to a morphism `e` of the slice over `y'` with target the identity.
+  obtain ⟨e, he, ht⟩ := exists_lift_with_target
+    (isRightFibration_simplicialOvercategoryProjection (SSet.const y')) (SSet.yonedaEquiv.symm g.edge) (overcategoryVertex (Edge.id y')) (by
+      rw [simplicialOvercategoryProjection_overcategoryVertex, edgeTarget_eq_d0,
+        Equiv.apply_symm_apply, g.tgt_eq])
+  obtain ⟨a, e, rfl⟩ : ∃ (a : _) (e' : Edge a (overcategoryVertex (Edge.id y'))),
+      e = SSet.yonedaEquiv.symm e'.edge := by
+    exact ⟨_, (Edge.mk' (SSet.yonedaEquiv e)).ofEq rfl ((edgeTarget_eq_d0 e).symm.trans ht),
+      (Equiv.symm_apply_apply _ _).symm⟩
+  have heg : (e.map π).edge = g.edge := by
+    apply SSet.yonedaEquiv.symm.injective
+    rw [← he, SSet.yonedaEquiv_symm_comp]
+    rfl
+  obtain rfl : π.app (op ⦋0⦌) a = y := by rw [← (e.map π).src_eq, heg, g.src_eq]
+  -- The structure morphism of the source of `e` is `g` up to homotopy.
+  let g' := overVertexEdgeStruct y' a
+  have hg' : homMk g' = homMk g := by
+    rw [← overEdge_comp_homMk y' e]
+    exact homMk_comp_eq_of_edge_eq (overVertexEdgeStruct_overcategoryVertex _) heg
+  rw [← isNConnective_iff_of_homMk_eq hg']
+  refine hC.isNConnective_of_factorization hn (hhp.trans hg'.symm) hh hp
+    (e.ofEq (overcategoryVertex_overVertexEdgeStruct y' a).symm rfl) ?_
+  exact hC.isIso_nativePrecomposition_overcategory_of_isPushout hF hF₀ hf
+    (SSet.yonedaEquiv.symm e.edge) (hF₁.trans he.symm)
+    ((isTruncatedMorphism_iff_isTruncatedObject_overcategory n p).1 hp)
 
 end ConnectivityAmbient
 
