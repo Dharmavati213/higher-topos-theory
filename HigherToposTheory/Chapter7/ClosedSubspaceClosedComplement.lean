@@ -4,6 +4,7 @@ public import HigherToposTheory.Chapter7.ClosedSubspaceSheaves
 public import HigherToposTheory.Chapter7.ClosedSubtoposSubterminals
 
 import HigherToposTheory.Chapter4.FullSubcategoryFactorization
+import HigherToposTheory.Chapter6.FunctorFamilies
 import HigherToposTheory.Chapter6.SubterminalSpaceDiagrams
 import Mathlib.AlgebraicTopology.SimplicialSet.FiniteColimits
 import all HigherToposTheory.Chapter5.PrintedOppositeYonedaRestriction
@@ -189,7 +190,7 @@ theorem nonempty_edge_openSubterminal {U : Opens X}
   let e := (pairLegEdge q false).ofEq rfl (hq' false)
   let e' := (pairLegEdge q true).ofEq rfl (hq' true)
   have he : IsIso (HomotopyCategory.homMk e) := by
-    refine isIso_homMk_of_fullSubcategory _ _
+    refine SliceClassification.isIso_homMk_of_fullSubcategory_ι ⟨_, rfl⟩ _
       ((LeanFormalizations.Quasicategories.PointwiseIsomorphisms.isIso_homMk_iff _).2 fun a ↦ ?_)
     obtain ⟨V, rfl⟩ := nerveVertex_surjective a
     by_cases hV : V.unop ≤ U
