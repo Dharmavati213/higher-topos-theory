@@ -117,6 +117,32 @@ private theorem categoricalEquivalences_sliceProjection {t : C _⦋0⦌} (ht : I
   rw [trivialKanFibrations_eq_rlp_monomorphisms] at h
   exact categoricalEquivalence_of_rlp_monomorphisms h
 
+/-- Let `S' ⟶ S` be a weak homotopy equivalence. The constant map `v ⟶ v ^ S` is an effective
+epimorphism if and only if the constant map `v ⟶ v ^ S'` is. -/
+private theorem effectiveEpimorphism_apexEdge_congr {C : SSet.{u}} [C.Quasicategory] {y : C _⦋0⦌}
+    {S S' : SSet.{u}}
+    {v : (simplicialOvercategory (SSet.const y : (Δ[0] : SSet.{u}) ⟶ C)) _⦋0⦌}
+    {q : simplicialJoin (Δ[0] : SSet.{u}) S ⟶
+      simplicialOvercategory (SSet.const y : (Δ[0] : SSet.{u}) ⟶ C)}
+    {κ : simplicialJoin (Δ[1] : SSet.{u}) S ⟶
+      simplicialOvercategory (SSet.const y : (Δ[0] : SSet.{u}) ⟶ C)}
+    {q' : simplicialJoin (Δ[0] : SSet.{u}) S' ⟶
+      simplicialOvercategory (SSet.const y : (Δ[0] : SSet.{u}) ⟶ C)}
+    {κ' : simplicialJoin (Δ[1] : SSet.{u}) S' ⟶
+      simplicialOvercategory (SSet.const y : (Δ[0] : SSet.{u}) ⟶ C)}
+    (h : IsConstantConeMorphism v q κ) (hlim : IsLimitDiagram q)
+    (h' : IsConstantConeMorphism v q' κ') (hlim' : IsLimitDiagram q') (g : S' ⟶ S)
+    (hg : simplicialGeometricWeakEquivalences g) :
+    IsEffectiveEpimorphism (h.apexEdge.map (simplicialOvercategoryProjection _)) ↔
+      IsEffectiveEpimorphism (h'.apexEdge.map (simplicialOvercategoryProjection _)) := by
+  let : (simplicialOvercategory (SSet.const y : (Δ[0] : SSet.{u}) ⟶ C)).Quasicategory :=
+    quasicategory_simplicialOvercategory _
+  have hh := ((h.precomp g).areHomotopic_apexEdge h'
+    (hlim.precomp_of_weakEquivalence h.inr_comp_target g hg) hlim').comp_right
+      (simplicialOvercategoryProjection _)
+  rw [h.precomp_apexEdge_edge, SSet.yonedaEquiv_symm_comp, SSet.yonedaEquiv_symm_comp] at hh
+  exact isEffectiveEpimorphism_iff_of_areHomotopic hh
+
 /-- Let `f : x ⟶ t` be a morphism to a final object. The homotopy group of `f` in degree `0` is
 trivial if and only if the diagonal `δ : x ⟶ x × x` is an effective epimorphism. -/
 private theorem exists_diagonal (hC : ConnectivityAmbient C) {x t : C _⦋0⦌} (ht : IsFinal C t)
@@ -156,7 +182,7 @@ private theorem exists_diagonal (hC : ConnectivityAmbient C) {x t : C _⦋0⦌} 
     exact (cancel_mono (eqToHom (congrArg HomotopyCategory.mk (hv a)))).1
       (hleg.trans (by rw [eqToHom_trans, eqToHom_refl]))
   · rw [hC.hasTrivialHomotopyGroup_iff h₀ hlim₀]
-    exact isEffectiveEpimorphism_apexEdge_iff h₀ hlim₀ h hlim twoIso.hom
+    exact effectiveEpimorphism_apexEdge_congr h₀ hlim₀ h hlim twoIso.hom
       (simplicialGeometricWeakEquivalences.of_isIso _)
 
 private theorem isNConnective_one_iff {x y : C _⦋0⦌} (f : Edge x y) : IsNConnective 1 f ↔
