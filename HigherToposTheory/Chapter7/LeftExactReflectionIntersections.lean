@@ -15,6 +15,17 @@ import HigherToposTheory.Chapter7.LocalSectionsEffectiveEpimorphisms
 
 /-!
 # Intersections of left exact reflective subcategories
+
+Let `C` be a quasicategory with small colimits and finite limits in which filtered colimits are left
+exact. A left exact reflection of `C` onto the objects with a property `P` is a transformation from
+the identity to a left exact functor whose components are `P`-localizations. If two (or more)
+properties have left exact reflections and are stable under `κ`-filtered colimits for some `κ`,
+then the objects with all these properties have a left exact reflection too: apply the given
+reflections in turn, transfinitely often.
+
+This gives the left exactness of sheafification for sheaves on a partially ordered set without a
+description of the iterated plus construction by coherence data; compare
+[HTT Proposition 6.2.2.7](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=600), April 2017.
 -/
 
 public section
@@ -63,7 +74,8 @@ private def Good (P : ObjectProperty C.HomotopyCategory) :
   {e | IsLeftExact (functorOfPoint (stdSimplex.δ (0 : Fin 2) ≫ e)) ∧
     ∀ x : C _⦋0⦌, e ≫ evalAtVertex x C ∈ arrowsInvertedBy P}
 
-private theorem functorOfPoint_app {A B : SSet.{u}} (p : (Δ[0] : SSet.{u}) ⟶ (ihom A).obj B)
+/-- The value of the functor given by a point of the simplicial set of functors. -/
+theorem functorOfPoint_app {A B : SSet.{u}} (p : (Δ[0] : SSet.{u}) ⟶ (ihom A).obj B)
     (x : A _⦋0⦌) : (functorOfPoint p).app (op ⦋0⦌) x = SSet.yonedaEquiv (p ≫ evalAtVertex x B) := by
   rw [← eval_functionSpaceVertex, functorOfPoint, Equiv.apply_symm_apply, SSet.yonedaEquiv_comp]
 
@@ -135,7 +147,7 @@ private theorem pointOfFunctor_pre {A B D : SSet.{u}} (f : A ⟶ B) (g : B ⟶ D
     pointOfFunctor g ≫ (pre f).app D = pointOfFunctor (f ≫ g) := by
   rw [pointOfFunctor, pointOfFunctor, SSet.yonedaEquiv_symm_comp, functionSpaceVertexEquiv_pre]
 
-private theorem edgeTarget_eq_yonedaEquiv {X : SSet.{u}} (f : (Δ[1] : SSet.{u}) ⟶ X) :
+theorem edgeTarget_eq_yonedaEquiv {X : SSet.{u}} (f : (Δ[1] : SSet.{u}) ⟶ X) :
     edgeTarget f = SSet.yonedaEquiv (stdSimplex.δ (0 : Fin 2) ≫ f) := by
   rw [delta_zero_comp_eq_const_edgeTarget, SSet.yonedaEquiv_const]
 
