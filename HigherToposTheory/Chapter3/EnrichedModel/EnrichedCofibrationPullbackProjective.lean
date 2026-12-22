@@ -1482,4 +1482,215 @@ end ChainColimitConstruction
 
 end FilteredChainLeftKan
 
+/-! ### Section 3: Transfinite compositions of bijective-on-objects functors -/
+
+section TransfiniteUnit
+
+variable {V : Type u} [Category.{w} V] [MonoidalCategory V] [MonoidalClosed V]
+  [IsLocallyPresentable.{w} V] [ModelCategory V]
+
+omit [ModelCategory V] in
+private theorem hasColimits_selfDiagrams' (hR : ∀ K : V, (tensorRight K).IsLeftAdjoint)
+    (C : EnrichedCat.{w, u, w} V) :
+    HasColimitsOfSize.{w, w} (EnrichedFunctorCategory V C V) := by
+  let S_V := selfEnrichedCotensors hR
+  let : IsLocallyPresentable.{w} (EnrichedFunctorCategory V C V) :=
+    EnrichedFunctorCategory.isLocallyPresentable C selfEnrichedTensors S_V
+  infer_instance
+
+/-- The `(2) ⇒ (1)` step of HTT Proposition A.3.3.9 with coefficients `A = V`:
+if `f` is surjective on objects and satisfies `HasProjectiveUnit`, then `f^*` preserves
+projective cofibrations. -/
+theorem restriction_preserves_projectiveCofibrations_of_hasProjectiveUnit
+    (hR : ∀ K : V, (tensorRight K).IsLeftAdjoint) (allCofibrant : ∀ K : V, IsCofibrant K)
+    (productCof : ∀ (P Q : Arrow V), Cofibration P.hom → Cofibration Q.hom →
+      Cofibration (P □ Q).hom)
+    (I_V : MorphismProperty V) [IsSmall.{w} I_V] (hI : I_V.rlp = trivialFibrations V)
+    {C D : EnrichedCat.{w, u, w} V} (f : C ⟶ D) (hf : Function.Surjective f.obj)
+    (h : HasProjectiveUnit f) :
+    EnrichedFunctorCategory.projectiveCofibrations (V := V) (C := D) (A := V) ≤
+      (EnrichedFunctorCategory.projectiveCofibrations (V := V) (C := C) (A := V)).inverseImage
+        (restriction V f) := by
+  let : HasColimitsOfSize.{w, w} (EnrichedFunctorCategory V C V) := hasColimits_selfDiagrams' hR C
+  let : IsCofibrant (𝟙_ V) := allCofibrant _
+  exact restriction_preserves_projectiveCofibrations_of_unit f hf
+    (extensionLeftAdjunction selfEnrichedTensors (selfEnrichedCotensors hR) f)
+    (fun F hF ↦ h _ _ F hF) selfEnrichedTensors (selfEnrichedCotensors hR)
+    (fun _ _ _ _ i j P hi hj ↦ selfEnrichedTensors_pushoutCofibration productCof i j P hi hj)
+    I_V hI
+
+section Chain
+
+variable (hR : ∀ K : V, (tensorRight K).IsLeftAdjoint) (allCofibrant : ∀ K : V, IsCofibrant K)
+  (productCof : ∀ (P Q : Arrow V), Cofibration P.hom → Cofibration Q.hom →
+      Cofibration (P □ Q).hom)
+  (I_V : MorphismProperty V) [IsSmall.{w} I_V] (hI : I_V.rlp = trivialFibrations V)
+  {J : Type w} [LinearOrder J] [OrderBot J] [SuccOrder J] [WellFoundedLT J]
+  {D : J ⥤ EnrichedCat.{w, u, w} V}
+
+omit [ModelCategory V] [SuccOrder J] [WellFoundedLT J] in
+private theorem stageTrans_eq {j k : J} (u : j ⟶ k) (F : EnrichedFunctorCategory V (D.obj ⊥) V) :
+    stageTrans hR F u =
+      (extensionLeftAdjunction selfEnrichedTensors (selfEnrichedCotensors hR) (D.map u)).unit.app
+          ((stageL hR (D := D) j).obj F) ≫
+        (restriction V (D.map u)).map
+          (((((stageAdj hR (D := D) j).comp (extensionLeftAdjunction selfEnrichedTensors
+              (selfEnrichedCotensors hR) (D.map u))).ofNatIsoRight
+              (restrictionCompEqIso V (chainMap_comp D u))).leftAdjointUniq
+            (stageAdj hR (D := D) k)).hom.app F) := by
+  let adjU := extensionLeftAdjunction selfEnrichedTensors (selfEnrichedCotensors hR) (D.map u)
+  let adjC := ((stageAdj hR (D := D) j).comp adjU).ofNatIsoRight
+    (restrictionCompEqIso V (chainMap_comp D u))
+  have key := Adjunction.unit_leftAdjointUniq_hom_app adjC (stageAdj hR (D := D) k) F
+  have hC : adjC.unit.app F = (stageAdj hR (D := D) j).unit.app F ≫
+      (restriction V (chainMap D j)).map (adjU.unit.app ((stageL hR (D := D) j).obj F)) ≫
+      (restrictionCompEqIso V (chainMap_comp D u)).hom.app _ := by
+    simp [adjC, Adjunction.ofNatIsoRight, Adjunction.comp, Category.assoc]
+  apply ((stageAdj hR (D := D) j).homEquiv F _).injective
+  rw [(stageAdj hR (D := D) j).homEquiv_unit, (stageAdj hR (D := D) j).homEquiv_unit]
+  dsimp only [stageTrans]
+  rw [adj_unit_map_homEquiv_symm, ← key, hC]
+  have hnat := (restrictionCompEqIso V (chainMap_comp D u)).hom.naturality
+    ((adjC.leftAdjointUniq (stageAdj hR (D := D) k)).hom.app F)
+  simp only [Functor.comp_map] at hnat
+  simp only [Category.assoc, Functor.map_comp]
+  rw [← reassoc_of% hnat, Iso.hom_inv_id_app]
+  exact congrArg (_ ≫ ·) (congrArg (_ ≫ ·) (Category.comp_id _))
+
+omit [SuccOrder J] [WellFoundedLT J] in
+private theorem stageTrans_mem {j k : J} (u : j ⟶ k) (hstep : HasProjectiveUnit (D.map u))
+    (F : EnrichedFunctorCategory V (D.obj ⊥) V) (hF : IsProjectivelyCofibrant F) :
+    EnrichedFunctorCategory.projectiveCofibrations (V := V) (C := D.obj j) (A := V)
+      (stageTrans hR F u) := by
+  rw [stageTrans_eq hR u F]
+  let : HasColimitsOfSize.{w, w} (EnrichedFunctorCategory V (D.obj ⊥) V) :=
+    hasColimits_selfDiagrams' hR _
+  have hLF : IsProjectivelyCofibrant ((stageL hR (D := D) j).obj F) :=
+    leftAdjoint_preserves_isProjectivelyCofibrant (chainMap D j) (stageAdj hR (D := D) j) hF
+  exact MorphismProperty.comp_mem _ _ _ (hstep _ _ _ hLF)
+    ((EnrichedFunctorCategory.projectiveCofibrations (V := V) (C := D.obj j) (A := V)).of_isIso _)
+
+omit [SuccOrder J] [WellFoundedLT J] in
+include allCofibrant productCof I_V hI in
+private theorem chainStep_mem
+    (hBij : ∀ j : J, Function.Bijective (D.map (homOfLE (bot_le : (⊥ : J) ≤ j))).obj)
+    {j k : J} (u : j ⟶ k) (hstep : HasProjectiveUnit (D.map u))
+    (hj : HasProjectiveUnit (chainMap D j))
+    (F : EnrichedFunctorCategory V (D.obj ⊥) V) (hF : IsProjectivelyCofibrant F) :
+    EnrichedFunctorCategory.projectiveCofibrations (V := V) (C := D.obj ⊥) (A := V)
+      ((chainLeftKanDiagram hR (D := D) F).map u) := by
+  have hres := restriction_preserves_projectiveCofibrations_of_hasProjectiveUnit hR allCofibrant
+    productCof I_V hI (chainMap D j) (hBij j).2 hj
+  exact MorphismProperty.comp_mem _ _ _ (hres _ (stageTrans_mem hR u hstep F hF))
+    ((EnrichedFunctorCategory.projectiveCofibrations (V := V) (C := D.obj ⊥) (A := V)).of_isIso _)
+
+omit [ModelCategory V] [SuccOrder J] [WellFoundedLT J] in
+private theorem chainLeftKanDiagram_isWellOrderContinuous [D.IsWellOrderContinuous]
+    (hBij : ∀ j : J, Function.Bijective (D.map (homOfLE (bot_le : (⊥ : J) ≤ j))).obj)
+    (F : EnrichedFunctorCategory V (D.obj ⊥) V) :
+    (chainLeftKanDiagram hR (D := D) F).IsWellOrderContinuous where
+  nonempty_isColimit m hm := by
+    let : OrderBot (Set.Iio m) :=
+      { bot := ⟨⊥, Order.IsSuccLimit.bot_lt hm⟩
+        bot_le _ := bot_le }
+    have hS' := D.isColimitOfIsWellOrderContinuous m hm
+    exact ⟨isColimit_chainLeftKanCocone hR ((Set.principalSegIio m).cocone D) hS'
+      (fun k ↦ hBij k.1) F⟩
+
+include hR allCofibrant productCof I_V hI in
+/-- Statement `(2)` of HTT Proposition A.3.3.9 for the colimit leg of a well-order-continuous
+chain of bijective-on-objects enriched functors whose successor steps satisfy `(2)`. -/
+theorem hasProjectiveUnit_of_chain [D.IsWellOrderContinuous] (S : Cocone D) (hS : IsColimit S)
+    (hBij : ∀ j : J, Function.Bijective (D.map (homOfLE (bot_le : (⊥ : J) ≤ j))).obj)
+    (hstep : ∀ j : J, ¬IsMax j → HasProjectiveUnit (D.map (homOfLE (Order.le_succ j)))) :
+    HasProjectiveUnit (S.ι.app ⊥) := by
+  have hcont (F : EnrichedFunctorCategory V (D.obj ⊥) V) :=
+    chainLeftKanDiagram_isWellOrderContinuous hR hBij F
+  have hbot : HasProjectiveUnit (chainMap D ⊥) := by
+    have : IsIso (chainMap D (⊥ : J)) := by
+      change IsIso (D.map (𝟙 ⊥))
+      rw [D.map_id]
+      infer_instance
+    exact hasProjectiveUnit_of_isIso _
+  have hunit_of (j : J)
+      (h : ∀ F : EnrichedFunctorCategory V (D.obj ⊥) V, IsProjectivelyCofibrant F →
+        EnrichedFunctorCategory.projectiveCofibrations (V := V) (C := D.obj ⊥) (A := V)
+          ((chainLeftKanDiagram hR (D := D) F).map (homOfLE (bot_le : (⊥ : J) ≤ j)))) :
+      HasProjectiveUnit (chainMap D j) := by
+    refine hasProjectiveUnit_of_adjunction (stageAdj hR (D := D) j) (fun F hF ↦ ?_)
+    rw [← stageTrans_unit hR F (homOfLE (bot_le : (⊥ : J) ≤ j))]
+    exact MorphismProperty.comp_mem _ _ _ (hbot _ _ F hF) (h F hF)
+  let T0 (F : EnrichedFunctorCategory V (D.obj ⊥) V) :
+      CategoryTheory.TransfiniteCompositionOfShape J ((chainLeftKanCocone hR S F).ι.app ⊥) :=
+    { F := chainLeftKanDiagram hR (D := D) F
+      isoBot := Iso.refl _
+      isWellOrderContinuous := hcont F
+      incl := (chainLeftKanCocone hR S F).ι
+      isColimit := isColimit_chainLeftKanCocone hR S hS hBij F
+      fac := by simp }
+  have hP : ∀ j : J, ∀ F : EnrichedFunctorCategory V (D.obj ⊥) V, IsProjectivelyCofibrant F →
+      EnrichedFunctorCategory.projectiveCofibrations (V := V) (C := D.obj ⊥) (A := V)
+        ((chainLeftKanDiagram hR (D := D) F).map (homOfLE (bot_le : (⊥ : J) ≤ j))) := by
+    intro j
+    induction j using WellFoundedLT.induction with
+    | _ j ih =>
+      intro F hF
+      let c : (EnrichedFunctorCategory.projectiveCofibrations (V := V) (C := D.obj ⊥)
+          (A := V)).TransfiniteCompositionOfShape (Set.Iic j)
+          ((chainLeftKanDiagram hR (D := D) F).map (homOfLE (bot_le : (⊥ : J) ≤ j))) :=
+        { toTransfiniteCompositionOfShape := (T0 F).iic j
+          map_mem i hi := by
+            obtain ⟨i', hi'⟩ := not_isMax_iff.1 hi
+            have hlt : i.1 < j := lt_of_lt_of_le hi' i'.2
+            have := chainStep_mem hR allCofibrant productCof I_V hI hBij
+              (homOfLE (Order.le_succ i.1)) (hstep i.1 (not_isMax_of_lt hlt))
+              (hunit_of i.1 (ih i.1 hlt)) F hF
+            rw [← MorphismProperty.arrow_mk_mem_toSet_iff
+              (EnrichedFunctorCategory.projectiveCofibrations (V := V) (C := D.obj ⊥) (A := V))]
+              at this ⊢
+            have eq : Arrow.mk ((Set.initialSegIic j).monotone.functor.map
+                (homOfLE (Order.le_succ i))) = Arrow.mk (homOfLE (Order.le_succ i.1)) :=
+              Arrow.ext rfl (Set.Iic.coe_succ_of_not_isMax hi) rfl
+            replace eq := congr((chainLeftKanDiagram hR (D := D) F).mapArrow.obj $eq)
+            convert! this using 1 }
+      exact MorphismProperty.transfiniteCompositionsOfShape_le _ _ _ c.mem
+  refine hasProjectiveUnit_of_adjunction (topAdj hR S) (fun F hF ↦ ?_)
+  rw [← stageCoconeTrans_unit hR S F ⊥]
+  let c : (EnrichedFunctorCategory.projectiveCofibrations (V := V) (C := D.obj ⊥)
+      (A := V)).TransfiniteCompositionOfShape J ((chainLeftKanCocone hR S F).ι.app ⊥) :=
+    { toTransfiniteCompositionOfShape := T0 F
+      map_mem j hj := chainStep_mem hR allCofibrant productCof I_V hI hBij
+        (homOfLE (Order.le_succ j)) (hstep j hj) (hunit_of j (hP j)) F hF }
+  exact MorphismProperty.comp_mem _ _ _ (hbot _ _ F hF)
+    (MorphismProperty.transfiniteCompositionsOfShape_le _ _ _ c.mem)
+
+end Chain
+
+/-- Statement `(2)` of HTT Proposition A.3.3.9 is stable under transfinite compositions of
+bijective-on-objects enriched functors. -/
+theorem hasProjectiveUnit_of_transfiniteComposition
+    (hR : ∀ K : V, (tensorRight K).IsLeftAdjoint) (allCofibrant : ∀ K : V, IsCofibrant K)
+    (productCof : ∀ (P Q : Arrow V), Cofibration P.hom → Cofibration Q.hom →
+      Cofibration (P □ Q).hom)
+    (I_V : MorphismProperty V) [IsSmall.{w} I_V] (hI : I_V.rlp = trivialFibrations V)
+    {J : Type w} [LinearOrder J] [OrderBot J] [SuccOrder J] [WellFoundedLT J]
+    {X Y : EnrichedCat.{w, u, w} V} {f : X ⟶ Y}
+    (c : CategoryTheory.TransfiniteCompositionOfShape J f)
+    (hBij : ∀ j : J, Function.Bijective (c.F.map (homOfLE (bot_le : (⊥ : J) ≤ j))).obj)
+    (hstep : ∀ j : J, ¬IsMax j → HasProjectiveUnit (c.F.map (homOfLE (Order.le_succ j)))) :
+    HasProjectiveUnit f := by
+  have h := hasProjectiveUnit_of_chain hR allCofibrant productCof I_V hI (D := c.F)
+    (Cocone.mk Y c.incl) c.isColimit hBij hstep
+  let e : Arrow.mk (c.incl.app ⊥) ≅ Arrow.mk f :=
+    Arrow.isoMk c.isoBot (Iso.refl _) (by
+      have h := c.fac
+      dsimp only [Arrow.mk_hom, Iso.refl_hom]
+      rw [Category.comp_id]
+      calc c.isoBot.hom ≫ f = c.isoBot.hom ≫ c.isoBot.inv ≫ c.incl.app ⊥ := by rw [h]
+        _ = c.incl.app ⊥ := Iso.hom_inv_id_assoc _ _)
+  let : HasColimitsOfSize.{w, w} (EnrichedFunctorCategory V X V) := hasColimits_selfDiagrams' hR X
+  exact hasProjectiveUnit_of_arrowIso e h (topAdj hR (Cocone.mk Y c.incl))
+
+end TransfiniteUnit
+
 end HigherToposTheory.EnrichedModel
