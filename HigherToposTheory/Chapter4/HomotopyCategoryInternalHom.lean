@@ -3,9 +3,7 @@ module
 public import HigherToposTheory.Chapter1.LocalizedKanMaps
 public import HigherToposTheory.Chapter1.SimplicialGeometricEnrichment
 public import Mathlib.CategoryTheory.Localization.Monoidal.Braided
-public import Mathlib.CategoryTheory.Monoidal.Closed.Basic
 import HigherToposTheory.Chapter4.PointedYonedaTransport
-import Mathlib.CategoryTheory.Adjunction.Comma
 
 /-!
 # Internal Homs in the homotopy category of spaces

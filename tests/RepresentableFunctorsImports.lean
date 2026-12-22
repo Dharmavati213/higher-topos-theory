@@ -10,5 +10,8 @@ example : List Lean.Name :=
   [``IsEnrichedRepresentedBy, ``IsEnrichedRepresentable, ``IsEnrichedCorepresentedBy,
     ``isEnrichedCorepresentedBy_op_iff, ``IsRepresentableSpacesFunctor,
     ``isRepresentableSpacesPresheaf_iff_enriched, ``isRepresentedBySpacesPair_tfae,
+    ``isRepresentedBySpacesPair_iff_enriched,
     ``leftFibrationHomotopyAction, ``undercategoryHomotopyFunctor,
-    ``undercategoryHomotopyFunctor_vertex_isCorepresentedBy, ``undercategoryHomotopyActionConstIso]
+    ``undercategoryHomotopyFunctor_vertex_isCorepresentedBy, ``undercategoryHomotopyActionConstIso,
+    ``fatUndercategoryConstFiberIso, ``undercategoryHomotopyActionConstIso_app,
+    ``simplicialUndercategoryHomotopyActionIso]

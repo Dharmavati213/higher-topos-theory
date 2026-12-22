@@ -1,11 +1,7 @@
 module
 
-public import HigherToposTheory.Chapter1.LocalizedKanMaps
-public import HigherToposTheory.Chapter1.SimplicialGeometricEnrichment
 public import HigherToposTheory.Chapter5.SpaceTensorEnrichedComparison
 import all HigherToposTheory.Chapter5.SpaceTensorEnrichedComparison
-import all HigherToposTheory.Chapter4.PointedYonedaTriangles
-import HigherToposTheory.Chapter2.UndercategoryFibers
 
 /-!
 # Transport between the fibres of a left fibration
@@ -16,6 +12,11 @@ over `z`. The endpoint is unique up to homotopy, so the mapping spaces of `C` ac
 of `q` in the homotopy category of spaces. The action is compatible with composition and with
 maps of left fibrations over `C`. It is the functor `hC ⟶ H` that corresponds to `q` in
 [HTT Notation 4.4.4.8, p. 301](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=319).
+
+`VertexFibreTransport` generalizes `CylinderTargetLift` (`SpaceTensorEnrichedComparison`) from
+the fibration of arrows with a fixed source to all left fibrations. The composition square in
+`VertexFibreTransport.exists_comp` still uses `CylinderTargetLift`. A later refactoring can
+derive `CylinderTargetLift` and its lemmas from the general case.
 -/
 
 public section
@@ -84,6 +85,20 @@ theorem vertexFibreMap_inclusion {q : E ⟶ C} {q' : E' ⟶ C} (g : E ⟶ E') (h
     (y : C _⦋0⦌) :
     vertexFibreMap g hg y ≫ vertexFibreInclusion q' y = vertexFibreInclusion q y ≫ g :=
   pullback.lift_fst _ _ _
+
+/-- An isomorphism over the base restricts to an isomorphism of fibres. -/
+@[expose, simps] def vertexFibreMapIso {q : E ⟶ C} {q' : E' ⟶ C} (e : E ≅ E')
+    (he : e.hom ≫ q' = q) (y : C _⦋0⦌) : vertexFibre q y ≅ vertexFibre q' y where
+  hom := vertexFibreMap e.hom he y
+  inv := vertexFibreMap e.inv (by rw [← he, Iso.inv_hom_id_assoc]) y
+  hom_inv_id := by
+    apply vertexFibre_hom_ext
+    rw [Category.assoc, vertexFibreMap_inclusion, vertexFibreMap_inclusion_assoc,
+      Iso.hom_inv_id, Category.comp_id, Category.id_comp]
+  inv_hom_id := by
+    apply vertexFibre_hom_ext
+    rw [Category.assoc, vertexFibreMap_inclusion, vertexFibreMap_inclusion_assoc,
+      Iso.inv_hom_id, Category.comp_id, Category.id_comp]
 
 /-- A lift of a family of edges from `y` to `z` with prescribed sources over `y`. -/
 structure VertexFibreTransport (q : E ⟶ C) (a : B ⟶ vertexFibre q y)

@@ -3,13 +3,8 @@ module
 public import HigherToposTheory.Chapter4.EnrichedRepresentability
 public import HigherToposTheory.Chapter4.CorepresentableLeftFibrations
 public import HigherToposTheory.Chapter4.HomotopyCategoryInternalHom
-public import HigherToposTheory.Chapter1.GeometricEnrichedComparison
-import HigherToposTheory.Chapter1.CoherentRealizationHoms
-import HigherToposTheory.Chapter1.SimplicialGeometricOrdinaryAction
-import HigherToposTheory.Chapter1.SimplicialLocalizedVertices
 import LeanFormalizations.Quasicategories.RightMappingTranspose
 import all HigherToposTheory.Chapter3.PointedSpacesClassifier
-import all HigherToposTheory.Chapter1.CoherentRealizationOpposite
 import all HigherToposTheory.Chapter4.RepresentableRightFibrations
 
 /-!
@@ -106,7 +101,6 @@ the one-point space in the opposite of `hS`. -/
         coherentOppositeSpacesPoint)).restrict
     (simplicialGeometricHomotopyFunctor (coherentOppositeSpacesLabel b))
 
-set_option backward.isDefEq.respectTransparency false in
 /-- The representing map of `hF` at the class of a point of the coherent presheaf is the
 image in `H` of the simplicial representing map. -/
 theorem homotopyPresheaf_representingMap (b : S ⟶ spaces.{u}.op) (s c : S _⦋0⦌)
@@ -237,7 +231,7 @@ section Enriched
 open scoped MonoidalClosed
 
 /-- The functor `hF : (hC)ᵒᵖ ⥤ H` as an `H`-enriched functor in the sense of Mathlib. -/
-def homotopyEnrichedPresheaf (b : S ⟶ spaces.{u}.op) :
+@[expose] def homotopyEnrichedPresheaf (b : S ⟶ spaces.{u}.op) :
     EnrichedFunctor SimplicialGeometricHomotopyCategory.{u + 1}
       (SimplicialMap.homotopyEnrichment S)ᵒᵖ SimplicialGeometricHomotopyCategory.{u + 1} :=
   contravariantHomActionEquiv.symm (homotopyPresheaf b)
@@ -250,6 +244,16 @@ theorem isRepresentableSpacesPresheaf_iff_enriched (b : S ⟶ spaces.{u}.op) :
   unfold IsRepresentableSpacesPresheaf
   rw [← h]
   rfl
+
+/-- A pair represents `F` in the sense of Definition 4.4.4.4 exactly when the vertex and the
+point of `hF(c)` given by the component represent the enriched functor `hF` in the sense of
+Definition 4.4.4.1. -/
+theorem isRepresentedBySpacesPair_iff_enriched (b : S ⟶ spaces.{u}.op) (c : S _⦋0⦌)
+    (η : π₀ (spacesPresheafValue b c).obj) :
+    IsRepresentedBySpacesPair b c η ↔
+      IsEnrichedRepresentedBy (homotopyEnrichedPresheaf b) (vtx c)
+        (homotopyPresheafPointEquiv b c η) :=
+  (contravariantHomActionEquiv_symm_isRepresentedBy_iff (homotopyPresheaf b) _ _).symm
 
 end Enriched
 

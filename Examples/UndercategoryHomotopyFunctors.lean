@@ -1,7 +1,5 @@
 module
 
-import HigherToposTheory.Chapter1.DiscreteSpaces
-import HigherToposTheory.Chapter4.FatUndercategoryFibres
 import HigherToposTheory.Chapter5.LeftFibrationHomotopyFunctors
 
 /-!
@@ -44,8 +42,8 @@ private theorem endpoints_eq {X : SSet.{0}} (h : X ⊗ Δ[1] ⟶ D) (x : X _⦋0
   rw [← e₀, ← e₁]
   exact h₂
 
-private theorem no_cone (a : Δ[0] ⟶ simplicialUndercategory (𝟙 D)) : False := by
-  let g := fatUndercategoryHomEquiv (𝟙 D) Δ[0] (a ≫ fatUndercategoryComparison (𝟙 D))
+private theorem no_cone (a : Δ[0] ⟶ fatUndercategory (𝟙 D)) : False := by
+  let g := fatUndercategoryHomEquiv (𝟙 D) Δ[0] a
   have h (b : Bool) := endpoints_eq (fatJoinCylinder D Δ[0] ≫ g.val)
     ((b, stdSimplex.obj₀Equiv.symm 0) : (D ⊗ Δ[0] : SSet.{0}) _⦋0⦌)
   simp only [ι₀_fatJoinCylinder_assoc, ι₁_fatJoinCylinder_assoc, g.property] at h
@@ -56,8 +54,8 @@ example : ¬ IsEnrichedCorepresentable (undercategoryHomotopyFunctor (𝟙 D)) :
   obtain ⟨y, hy⟩ := (homotopyEnrichmentVertexEquiv D).surjective c
   rw [homotopyEnrichmentVertexEquiv_apply] at hy
   subst hy
-  let F := simplicialUndercategoryFiber (𝟙 D) (SSet.const y : Δ[0] ⟶ D)
-  let : F.KanComplex := kanComplex_simplicialUndercategoryFiber _ _
+  let F := fatUndercategoryFiber (𝟙 D) (SSet.const y : Δ[0] ⟶ D)
+  let : F.KanComplex := kanComplex_fatUndercategoryFiber _ _
   let ζ : toSimplicialGeometricHomotopyCategory.obj (𝟙_ SSet.{0}) ⟶
       toSimplicialGeometricHomotopyCategory.obj F :=
     Functor.OplaxMonoidal.η toSimplicialGeometricHomotopyCategory ≫ η ≫
