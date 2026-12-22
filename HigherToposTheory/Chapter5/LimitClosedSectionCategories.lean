@@ -4,6 +4,10 @@ public import HigherToposTheory.Chapter1.FullSubcategory
 public import HigherToposTheory.Chapter4.RelativeColimitEdgeTransport
 public import HigherToposTheory.Chapter4.SectionSpaceGluing
 public import HigherToposTheory.Chapter5.CocartesianSectionPullback
+public import HigherToposTheory.Chapter5.CocartesianSectionTriangleEvaluation
+import HigherToposTheory.Chapter4.PointwiseKanExtensionCocartesian
+import HigherToposTheory.Chapter5.EdgeFunctorAdjoints
+import LeanFormalizations.Quasicategories.CofinalComposition
 import LeanFormalizations.Quasicategories.CategoricalAnodyneRestriction
 import Mathlib.CategoryTheory.LiftingProperties.ParametrizedAdjunction
 import LeanFormalizations.Quasicategories.CategoricalTrivialFibrations
@@ -569,6 +573,172 @@ abbrev edgeCocartesianSectionsEvaluation (p : X ⟶ S) (E : Set ((Δ[1] : SSet.{
   (edgeCocartesianSections p E).ι ≫ sectionVertexEvaluation p (𝟙 S) s
 
 end Statement
+
+/-! ### Sections over an edge -/
+
+/-- A vertex of `Δ¹` is one of its two cofaces. -/
+theorem stdSimplex_one_vertex_cases (x : (Δ[0] : SSet.{v}) ⟶ Δ[1]) :
+    x = stdSimplex.δ 0 ∨ x = stdSimplex.δ 1 := by
+  rcases (by decide : ∀ i : Fin 2, i = 0 ∨ i = 1) (stdSimplex.obj₀Equiv (yonedaEquiv x)) with h | h
+  · right
+    apply yonedaEquiv.injective
+    apply stdSimplex.obj₀Equiv.injective
+    rw [h]
+    rfl
+  · left
+    apply yonedaEquiv.injective
+    apply stdSimplex.obj₀Equiv.injective
+    rw [h]
+    rfl
+
+/-- Function-space isomorphism classes are compatible with whiskering on both sides. -/
+theorem functionSpaceIsoClass_whisker {Z A B W : SSet.{v}} {g g' : A ⟶ B}
+    (h : functionSpaceIsoClass g = functionSpaceIsoClass g') (f : Z ⟶ A) (e : B ⟶ W) :
+    functionSpaceIsoClass (f ≫ g ≫ e) = functionSpaceIsoClass (f ≫ g' ≫ e) := by
+  rw [← pre_functionSpaceIsoClass f, ← pre_functionSpaceIsoClass f, ← post_functionSpaceIsoClass,
+    ← post_functionSpaceIsoClass g', h]
+
+namespace LimitClosedCatSubcategory
+
+variable (C : LimitClosedCatSubcategory.{u, v})
+
+/-- Composing with an isomorphism out of an object of `C` does not change membership in `C`. -/
+theorem mor_comp_iso_iff {Z A B : SSet.{v}} (e : A ≅ B) (hA : C.Obj A) (f : Z ⟶ A) :
+    C.Mor (f ≫ e.hom) ↔ C.Mor f := by
+  refine ⟨fun h ↦ ?_, fun h ↦ C.mor_comp h (C.mor_of_iso e hA)⟩
+  have := C.mor_comp h (C.mor_of_iso e.symm (C.obj_of_iso e hA))
+  rwa [Iso.symm_hom, Category.assoc, Iso.hom_inv_id, Category.comp_id] at this
+
+theorem mor_comp_isIso_iff {Z A B : SSet.{v}} (g : A ⟶ B) [IsIso g] (hA : C.Obj A) (f : Z ⟶ A) :
+    C.Mor (f ≫ g) ↔ C.Mor f :=
+  C.mor_comp_iso_iff (asIso g) hA f
+
+/-- Every section space over a vertex is a fiber, hence in `C`. -/
+theorem obj_sectionSpace_vertex {X S : SSet.{v}} {p : X ⟶ S}
+    (hfib : ∀ s, C.Obj (vertexSections p s)) (a : (Δ[0] : SSet.{v}) ⟶ S) :
+    C.Obj (sectionSpace p a) := by
+  obtain ⟨s, rfl⟩ := yonedaEquiv.symm.surjective a
+  exact hfib s
+
+/-- Restriction to a vertex, with or without the identification of base diagrams. -/
+theorem mor_comp_sectionSpaceRestrictTo_iff {X S T Z : SSet.{v}} {p : X ⟶ S}
+    (hfib : ∀ s, C.Obj (vertexSections p s)) (k : (Δ[0] : SSet.{v}) ⟶ T) {g : T ⟶ S}
+    {g' : (Δ[0] : SSet.{v}) ⟶ S} (h : k ≫ g = g') (f : Z ⟶ sectionSpace p g) :
+    C.Mor (f ≫ sectionSpaceRestrictTo p k h) ↔ C.Mor (f ≫ sectionSpaceRestriction k p g) := by
+  rw [sectionSpaceRestrictTo_eq, ← Category.assoc]
+  exact C.mor_comp_isIso_iff _ (C.obj_sectionSpace_vertex hfib _) _
+
+/-- **The edge case over `Δ¹` (HTT Lemma 5.4.7.15 applied in `C`).** For a coCartesian fibration
+`q : M ⟶ Δ¹` whose fibers lie in `C` and whose associated functors are morphisms of `C`, the
+sections lie in `C`, and a functor into them from an object of `C` is a morphism of `C` if and
+only if its two endpoint evaluations are. -/
+theorem correspondenceSections_mem (C : LimitClosedCatSubcategory.{u, v}) {M : SSet.{v}}
+    (q : M ⟶ Δ[1]) (hq : IsCocartesianFibration q) (h₀ : C.Obj (correspondenceFiber q 0))
+    (h₁ : C.Obj (correspondenceFiber q 1))
+    (hF : ∀ F : correspondenceFiber q 0 ⟶ correspondenceFiber q 1,
+      (strictSectionIntervalCorrespondence q).IsAssociatedLeft F → C.Mor F) :
+    C.Obj (correspondenceSections q) ∧
+      ∀ {Z : SSet.{v}}, C.Obj Z → ∀ f : Z ⟶ correspondenceSections q,
+        C.Mor f ↔ ∀ i : Fin 2, C.Mor (f ≫ correspondenceEvaluation q i) := by
+  let := C.quasicategory_of_obj h₁
+  obtain ⟨F, hFa⟩ := (strictSectionIntervalCorrespondence q).exists_isAssociatedLeft hq
+  obtain ⟨s, a, hs₀, -, ha₀, ha₁, ha⟩ := exists_cocartesianSectionTriangleComparison q hq F hFa
+  let φ := a ≫ cocartesianSectionTriangleToSections q hq
+  have E₀ : φ ≫ correspondenceEvaluation q 0 = pullback.fst F (targetFiberArrowSource q) := by
+    have := congrArg (· ≫ markedCocartesianSectionEvaluation q 0) ha₀
+    simp only [Category.assoc] at this
+    simp only [φ, Category.assoc, cocartesianSectionTriangleToSections_correspondenceEvaluation_zero,
+      this, hs₀, Category.comp_id]
+  have E₁ : φ ≫ correspondenceEvaluation q 1 =
+      pullback.snd F (targetFiberArrowSource q) ≫ arrowEvaluation (stdSimplex.δ 0) _ := by
+    have := congrArg (· ≫ arrowEvaluation (stdSimplex.δ 0) (correspondenceFiber q 1)) ha₁
+    simp only [Category.assoc] at this
+    simp only [φ, Category.assoc, cocartesianSectionTriangleToSections_correspondenceEvaluation_one]
+    exact this
+  have hev (w : (Δ[0] : SSet.{v}) ⟶ Δ[1]) : C.Mor (arrowEvaluation w (correspondenceFiber q 1)) := by
+    have := (C.mor_arrow_iff (C.obj_arrow h₁) h₁ (𝟙 _)).1 (C.mor_id (C.obj_arrow h₁)) w
+    rwa [Category.id_comp] at this
+  obtain ⟨hP, -, -, hdet⟩ := C.pullback (IsPullback.of_hasPullback F (targetFiberArrowSource q))
+    (categoricalFibrations_targetFiberArrowSource q inferInstance) h₀ (C.obj_arrow h₁) h₁
+    (hF F hFa) (hev (stdSimplex.δ 1))
+  let : InnerFibration q := ((isCocartesianFibration_iff_exists_isCocartesianEdge q).1 hq).1
+  let : (correspondenceSections q).Quasicategory :=
+    PointwiseKanExtension.quasicategory_sectionSpace_of_innerFibration q (𝟙 _)
+  have hSec : C.Obj (correspondenceSections q) :=
+    C.obj_of_categoricalEquivalence φ hP inferInstance ha
+  let := C.quasicategory_of_obj hP
+  obtain ⟨ψ, hφψ, hψφ⟩ := (categoricalEquivalences_iff_exists_inverse φ).1 ha
+  have hψ : categoricalEquivalences ψ :=
+    (categoricalEquivalences_iff_exists_inverse ψ).2 ⟨φ, hψφ, hφψ⟩
+  have key {Z W : SSet.{v}} (g : Z ⟶ correspondenceSections q) (e : correspondenceSections q ⟶ W) :
+      C.Mor (g ≫ ψ ≫ φ ≫ e) ↔ C.Mor (g ≫ e) := by
+    have h := functionSpaceIsoClass_whisker hψφ g e
+    simp only [Category.assoc, Category.id_comp] at h
+    exact ⟨fun h' ↦ C.mor_congr h h', fun h' ↦ C.mor_congr h.symm h'⟩
+  refine ⟨hSec, fun hZ f ↦ ?_⟩
+  rw [C.mor_iff_comp_of_categoricalEquivalence ψ hSec hP hψ f, hdet hZ, C.mor_arrow_iff hZ h₁,
+    Fin.forall_fin_two]
+  have k₀ : C.Mor ((f ≫ ψ) ≫ pullback.fst F (targetFiberArrowSource q)) ↔ C.Mor (f ≫ correspondenceEvaluation q 0) := by
+    rw [← E₀, ← key f]
+    simp only [Category.assoc]
+  have k₁ : C.Mor (((f ≫ ψ) ≫ pullback.snd F (targetFiberArrowSource q)) ≫ arrowEvaluation (stdSimplex.δ 0) _) ↔
+      C.Mor (f ≫ correspondenceEvaluation q 1) := by
+    rw [← key f, E₁]
+    simp only [Category.assoc]
+  have k₂ : C.Mor ((f ≫ ψ) ≫ pullback.fst F (targetFiberArrowSource q)) →
+      C.Mor (((f ≫ ψ) ≫ pullback.snd F (targetFiberArrowSource q)) ≫ arrowEvaluation (stdSimplex.δ 1) _) := by
+    intro h
+    have hc : pullback.snd F (targetFiberArrowSource q) ≫ arrowEvaluation (stdSimplex.δ 1) _ = pullback.fst F (targetFiberArrowSource q) ≫ F :=
+      pullback.condition.symm
+    rw [Category.assoc, hc, ← Category.assoc]
+    exact C.mor_comp h (hF F hFa)
+  rw [← k₀, ← k₁]
+  refine ⟨fun ⟨h, hv⟩ ↦ ⟨h, hv _⟩, fun ⟨h, hv⟩ ↦ ⟨h, fun w ↦ ?_⟩⟩
+  rcases stdSimplex_one_vertex_cases w with rfl | rfl
+  exacts [hv, k₂ h]
+
+/-- **The edge case (HTT Proposition 5.4.7.11, step for `Δ¹`).** Sections of `p` over an edge
+`σ` of `S` lie in `C`, through the identification of `Map_S(Δ¹, X)` with the sections of the
+coCartesian fibration `Δ¹ ×_S X ⟶ Δ¹`. -/
+theorem sectionsIn_edge {X S : SSet.{v}} {p : X ⟶ S} (hp : IsLocallyCocartesianFibration p)
+    (hfib : ∀ s, C.Obj (vertexSections p s))
+    (hF : ∀ (e : (Δ[1] : SSet.{v}) ⟶ S) (F : correspondenceFiber (pullback.snd p e) 0 ⟶
+        correspondenceFiber (pullback.snd p e) 1),
+      (strictSectionIntervalCorrespondence (pullback.snd p e)).IsAssociatedLeft F → C.Mor F)
+    (σ : (Δ[1] : SSet.{v}) ⟶ S) : C.SectionsIn p σ := by
+  let q := pullback.snd p σ
+  have hbc (a : (Δ[0] : SSet.{v}) ⟶ Δ[1]) : C.Obj (sectionSpace q a) :=
+    C.obj_of_iso (asIso (sectionSpaceBaseChange p σ a (a ≫ σ) rfl))
+      (C.obj_sectionSpace_vertex hfib _)
+  have hpt (a : (Δ[0] : SSet.{v}) ⟶ Δ[1]) : C.Obj (Limits.pullback q a) :=
+    C.obj_of_iso (pointSectionSpaceIso q a) (hbc a)
+  obtain ⟨hSec, hdet⟩ := C.correspondenceSections_mem q (hp.isCocartesianFibration_pullback σ)
+    (hpt _) (hpt _) (hF σ)
+  let β := asIso (sectionSpaceBaseChange p σ (𝟙 _) σ (Category.id_comp σ))
+  have hObj : C.Obj (sectionSpace p σ) := C.obj_of_iso β.symm hSec
+  refine ⟨hObj, fun hZ f ↦ ?_⟩
+  have hev (i : Fin 2) : C.Mor (f ≫ β.hom ≫ correspondenceEvaluation q i) ↔
+      C.Mor (f ≫ sectionSpaceRestriction (stdSimplex.δ i.rev) p σ) := by
+    have hr := sectionSpaceRestriction_baseChange (stdSimplex.δ i.rev) p σ
+    rw [correspondenceEvaluation, edgeSectionEvaluation, pointSectionEvaluation]
+    simp only [← Category.assoc]
+    rw [C.mor_comp_isIso_iff _ (hpt _), C.mor_comp_isIso_iff _ (hbc _),
+      Category.assoc f, show β.hom = sectionSpaceBaseChange p σ (𝟙 _) σ (Category.id_comp σ) from rfl,
+      ← hr, ← Category.assoc, C.mor_comp_isIso_iff _ (C.obj_sectionSpace_vertex hfib _)]
+  rw [← C.mor_comp_iso_iff β hObj f, hdet hZ]
+  simp only [Category.assoc, hev]
+  refine ⟨fun h t ↦ ?_, fun h i ↦ ?_⟩
+  · rw [sectionVertexEvaluation, C.mor_comp_sectionSpaceRestrictTo_iff hfib]
+    rcases stdSimplex_one_vertex_cases (yonedaEquiv.symm t) with ht | ht
+    · rw [ht]
+      exact h 1
+    · rw [ht]
+      exact h 0
+  · have := h (yonedaEquiv (stdSimplex.δ i.rev))
+    rwa [sectionVertexEvaluation, C.mor_comp_sectionSpaceRestrictTo_iff hfib,
+      Equiv.symm_apply_apply] at this
+
+end LimitClosedCatSubcategory
 
 /-- [HTT Proposition 5.4.7.11](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=470), as
 printed, for a replete subcategory `C ⊆ Ĉat∞` satisfying (a)–(c).

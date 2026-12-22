@@ -948,6 +948,7 @@ public import HigherToposTheory.Chapter5.AssociatedRelativeOvercategory
 public import HigherToposTheory.Chapter5.CocartesianParametrizedOvercategories
 public import HigherToposTheory.Chapter5.CocartesianSectionPullback
 public import HigherToposTheory.Chapter5.CocartesianSectionEquivalence
+public import HigherToposTheory.Chapter5.CocartesianSectionTriangleEvaluation
 public import HigherToposTheory.Chapter5.SliceAdjunction
 public import HigherToposTheory.Chapter5.DiagramSliceAdjunction
 public import HigherToposTheory.Chapter5.DiagramSliceLimitComparisons
