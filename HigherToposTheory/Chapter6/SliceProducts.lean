@@ -18,10 +18,10 @@ morphism from an object `f : a ⟶ v` to the projection `v × w ⟶ v` is the sa
 `a ⟶ w` of `C`. We prove this on homotopy classes, for a product given by a limit cone on two
 points.
 
-* `sliceSource`: the morphism `a ⟶ b` of `C` under a homotopy class of morphisms of the slice from
-  `f : a ⟶ x` to `g : b ⟶ x`.
-* `IsLimitDiagram.exists_sliceSource_comp_eq`, `IsLimitDiagram.eq_of_sliceSource_comp_eq`: existence
-  and uniqueness of the morphism of the slice with a given component in `w`.
+* `sliceSourceHom`: the morphism `a ⟶ b` of `C` under a homotopy class of morphisms of the slice
+  from `f : a ⟶ x` to `g : b ⟶ x`.
+* `IsLimitDiagram.exists_sliceSourceHom_comp_eq`, `IsLimitDiagram.eq_of_sliceSourceHom_comp_eq`:
+  existence and uniqueness of the morphism of the slice with a given component in `w`.
 -/
 
 public section
@@ -126,7 +126,7 @@ variable {x a b c : C _⦋0⦌} {f : Edge a x} {g : Edge b x} {h : Edge c x}
 
 /-- The homotopy class of morphisms `a ⟶ b` of `C` under a homotopy class of morphisms from
 `f : a ⟶ x` to `g : b ⟶ x` in the slice over `x`. -/
-def sliceSource (k : HomotopyCategory.mk (overcategoryVertex f) ⟶
+def sliceSourceHom (k : HomotopyCategory.mk (overcategoryVertex f) ⟶
     HomotopyCategory.mk (overcategoryVertex g)) : HomotopyCategory.mk a ⟶ HomotopyCategory.mk b :=
   eqToHom (congrArg HomotopyCategory.mk
       (simplicialOvercategoryProjection_overcategoryVertex f).symm) ≫
@@ -140,24 +140,24 @@ private theorem eqToHom_homMk_eqToHom {a a' b b' : C _⦋0⦌} (ha : a' = a) (hb
   subst ha hb
   rw [Edge.ext he, eqToHom_refl, eqToHom_refl, Category.comp_id, Category.id_comp]
 
-theorem sliceSource_homMk {e : Edge (overcategoryVertex f) (overcategoryVertex g)} {e' : Edge a b}
-    (he : (e.map (simplicialOvercategoryProjection _)).edge = e'.edge) :
-    sliceSource (homMk e) = homMk e' :=
+theorem sliceSourceHom_homMk {e : Edge (overcategoryVertex f) (overcategoryVertex g)}
+    {e' : Edge a b} (he : (e.map (simplicialOvercategoryProjection _)).edge = e'.edge) :
+    sliceSourceHom (homMk e) = homMk e' :=
   eqToHom_homMk_eqToHom (simplicialOvercategoryProjection_overcategoryVertex f)
     (simplicialOvercategoryProjection_overcategoryVertex g) he
 
 @[simp]
-theorem sliceSource_id (f : Edge a x) :
-    sliceSource (𝟙 (HomotopyCategory.mk (overcategoryVertex f))) = 𝟙 _ := by
+theorem sliceSourceHom_id (f : Edge a x) :
+    sliceSourceHom (𝟙 (HomotopyCategory.mk (overcategoryVertex f))) = 𝟙 _ := by
   rw [← HomotopyCategory.homMk_id, ← HomotopyCategory.homMk_id]
-  exact sliceSource_homMk (by
+  exact sliceSourceHom_homMk (by
     rw [Edge.map_id, simplicialOvercategoryProjection_overcategoryVertex])
 
 @[simp]
-theorem sliceSource_comp
+theorem sliceSourceHom_comp
     (k : HomotopyCategory.mk (overcategoryVertex f) ⟶ HomotopyCategory.mk (overcategoryVertex g))
     (l : HomotopyCategory.mk (overcategoryVertex g) ⟶ HomotopyCategory.mk (overcategoryVertex h)) :
-    sliceSource (k ≫ l) = sliceSource k ≫ sliceSource l := by
+    sliceSourceHom (k ≫ l) = sliceSourceHom k ≫ sliceSourceHom l := by
   have key {A A' B B' D D' : HomotopyCategory C} (ha : A = A') (hb : B' = B) (hd : D' = D)
       (k : A' ⟶ B') (l : B' ⟶ D') : eqToHom ha ≫ (k ≫ l) ≫ eqToHom hd =
         (eqToHom ha ≫ k ≫ eqToHom hb) ≫ eqToHom hb.symm ≫ l ≫ eqToHom hd := by
@@ -172,9 +172,9 @@ theorem sliceSource_comp
     (key (hF f).symm (hF g) (hF h) (F.map k) (F.map l))
 
 /-- The morphism under a morphism of the slice commutes with the structure maps. -/
-theorem sliceSource_comp_homMk [C.Quasicategory]
+theorem sliceSourceHom_comp_homMk [C.Quasicategory]
     (k : HomotopyCategory.mk (overcategoryVertex f) ⟶ HomotopyCategory.mk (overcategoryVertex g)) :
-    sliceSource k ≫ homMk g = homMk f := by
+    sliceSourceHom k ≫ homMk g = homMk f := by
   let : (simplicialOvercategory (SSet.const x : (Δ[0] : SSet.{u}) ⟶ C)).Quasicategory :=
     quasicategory_simplicialOvercategory _
   obtain ⟨e, rfl⟩ := exists_edge_of_homotopyCategory_hom k
@@ -193,14 +193,14 @@ theorem sliceSource_comp_homMk [C.Quasicategory]
 
 /-- A morphism which commutes with the structure maps in the homotopy category comes from the
 slice. -/
-theorem exists_sliceSource_eq [C.Quasicategory]
+theorem exists_sliceSourceHom_eq [C.Quasicategory]
     (k : HomotopyCategory.mk a ⟶ HomotopyCategory.mk b) (hk : k ≫ homMk g = homMk f) :
     ∃ l : HomotopyCategory.mk (overcategoryVertex f) ⟶ HomotopyCategory.mk (overcategoryVertex g),
-      sliceSource l = k := by
+      sliceSourceHom l = k := by
   obtain ⟨e, rfl⟩ := exists_edge_of_homotopyCategory_hom k
   obtain ⟨c⟩ := compStruct_of_homMk_comp_eq (e := e) hk
   obtain ⟨l, hl⟩ := exists_edge_overcategoryVertex_of_compStruct c
-  exact ⟨homMk l, sliceSource_homMk hl⟩
+  exact ⟨homMk l, sliceSourceHom_homMk hl⟩
 
 end SliceSource
 
@@ -286,10 +286,10 @@ include hlim hq h₁ h₂
 /-- **Morphisms to a product over the first factor, existence.** Let `q` be a limit cone for the
 pair `(v, w)` with projections `ev₁` and `ev₂`. Every morphism `g : a ⟶ w` is the second component
 of a morphism from `f : a ⟶ v` to `ev₁` in the slice over `v`. -/
-theorem IsLimitDiagram.exists_sliceSource_comp_eq {a : C _⦋0⦌} (f : Edge a v)
+theorem IsLimitDiagram.exists_sliceSourceHom_comp_eq {a : C _⦋0⦌} (f : Edge a v)
     (g : HomotopyCategory.mk a ⟶ HomotopyCategory.mk w) :
     ∃ k : HomotopyCategory.mk (overcategoryVertex f) ⟶ HomotopyCategory.mk (overcategoryVertex ev₁),
-      sliceSource k ≫ homMk ev₂ = g := by
+      sliceSourceHom k ≫ homMk ev₂ = g := by
   obtain ⟨g, rfl⟩ : ∃ e : Edge a w, homMk e = g := exists_edge_of_homotopyCategory_hom g
   let r₁ := simplicialOvercategoryRestrict (p := coprod.desc (SSet.const v) (SSet.const w))
     (coprod.inl : (Δ[0] : SSet.{u}) ⟶ twoPoints) (coprod.inl_desc _ _)
@@ -325,8 +325,8 @@ theorem IsLimitDiagram.exists_sliceSource_comp_eq {a : C _⦋0⦌} (f : Edge a v
       (simplicialOvercategoryProjection_overcategoryVertex g)
       (simplicialOvercategoryProjection_overcategoryVertex ev₂)
   refine ⟨homMk m₁, ?_⟩
-  rw [sliceSource_homMk (e' := n) hm, ← sliceSource_homMk (e := m₂) (e' := n) rfl]
-  exact sliceSource_comp_homMk _
+  rw [sliceSourceHom_homMk (e' := n) hm, ← sliceSourceHom_homMk (e := m₂) (e' := n) rfl]
+  exact sliceSourceHom_comp_homMk _
 
 omit hlim hq h₁ h₂ [C.Quasicategory] in
 private theorem homMk_eq_of_comp {A B : SSet.{u}} (F : A ⟶ B) {c c' z : A _⦋0⦌} {e : Edge c z}
@@ -348,10 +348,10 @@ private theorem homMk_eq_of_comp {A B : SSet.{u}} (F : A ⟶ B) {c c' z : A _⦋
 /-- **Morphisms to a product over the first factor, uniqueness.** Let `q` be a limit cone for the
 pair `(v, w)` with projections `ev₁` and `ev₂`. A homotopy class of morphisms from `f : a ⟶ v` to
 `ev₁` in the slice over `v` is determined by its second component `a ⟶ w`. -/
-theorem IsLimitDiagram.eq_of_sliceSource_comp_eq {a : C _⦋0⦌} {f : Edge a v}
+theorem IsLimitDiagram.eq_of_sliceSourceHom_comp_eq {a : C _⦋0⦌} {f : Edge a v}
     {k k' : HomotopyCategory.mk (overcategoryVertex f) ⟶
       HomotopyCategory.mk (overcategoryVertex ev₁)}
-    (h : sliceSource k ≫ homMk ev₂ = sliceSource k' ≫ homMk ev₂) : k = k' := by
+    (h : sliceSourceHom k ≫ homMk ev₂ = sliceSourceHom k' ≫ homMk ev₂) : k = k' := by
   let r₁ := simplicialOvercategoryRestrict (p := coprod.desc (SSet.const v) (SSet.const w))
     (coprod.inl : (Δ[0] : SSet.{u}) ⟶ twoPoints) (coprod.inl_desc _ _)
   let r₂ := simplicialOvercategoryRestrict (p := coprod.desc (SSet.const v) (SSet.const w))
@@ -371,7 +371,7 @@ theorem IsLimitDiagram.eq_of_sliceSource_comp_eq {a : C _⦋0⦌} {f : Edge a v}
           (coprod.desc (SSet.const v) (SSet.const w) : twoPoints ⟶ C)) _⦋0⦌) (l : Edge c z),
         (l.map r₁).edge = m.edge ∧ r₁.app (op ⦋0⦌) c = overcategoryVertex f ∧
           r₂.app (op ⦋0⦌) c = overcategoryVertex g ∧
-            sliceSource (homMk m) ≫ homMk ev₂ = homMk g := by
+            sliceSourceHom (homMk m) ≫ homMk ev₂ = homMk g := by
     obtain ⟨c, l, hl⟩ : ∃ (c : _) (l : Edge c z), (l.map r₁).edge = m.edge := by
       obtain ⟨l, hl₀, hl, -⟩ := ((isRightFibration_iff_isCartesianFibration_and_isCartesianEdge
         r₁).1 hr).1.2 (SSet.yonedaEquiv.symm m.edge) (SSet.const z) (by
@@ -400,8 +400,8 @@ theorem IsLimitDiagram.eq_of_sliceSource_comp_eq {a : C _⦋0⦌} {f : Edge a v}
       change π₁.app (op ⦋1⦌) m.edge = _
       rw [← hl]
       exact hw _ l.edge
-    rw [sliceSource_homMk hn, ← sliceSource_homMk (e := m₂) (e' := n) rfl]
-    exact sliceSource_comp_homMk _
+    rw [sliceSourceHom_homMk hn, ← sliceSourceHom_homMk (e := m₂) (e' := n) rfl]
+    exact sliceSourceHom_comp_homMk _
   let : (simplicialOvercategory (SSet.const v : (Δ[0] : SSet.{u}) ⟶ C)).Quasicategory :=
     quasicategory_simplicialOvercategory _
   obtain ⟨m, rfl⟩ : ∃ m : Edge (overcategoryVertex f) (overcategoryVertex ev₁), homMk m = k :=

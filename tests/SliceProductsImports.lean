@@ -14,11 +14,11 @@ universe u
 example {C : SSet.{u}} {a b : C _⦋0⦌} {f : Edge a b}
     (k : HomotopyCategory.mk (overcategoryVertex (Edge.id b)) ⟶
       HomotopyCategory.mk (overcategoryVertex f)) [C.Quasicategory] :
-    sliceSource k ≫ homMk f = 𝟙 _ := by
-  rw [sliceSource_comp_homMk, HomotopyCategory.homMk_id]
+    sliceSourceHom k ≫ homMk f = 𝟙 _ := by
+  rw [sliceSourceHom_comp_homMk, HomotopyCategory.homMk_id]
 
 example : List Lean.Name := [
   ``HigherToposTheory.exists_edge_overcategoryVertex_of_compStruct,
-  ``HigherToposTheory.exists_sliceSource_eq,
-  ``HigherToposTheory.IsLimitDiagram.exists_sliceSource_comp_eq,
-  ``HigherToposTheory.IsLimitDiagram.eq_of_sliceSource_comp_eq]
+  ``HigherToposTheory.exists_sliceSourceHom_eq,
+  ``HigherToposTheory.IsLimitDiagram.exists_sliceSourceHom_comp_eq,
+  ``HigherToposTheory.IsLimitDiagram.eq_of_sliceSourceHom_comp_eq]

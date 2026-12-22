@@ -94,7 +94,7 @@ theorem isCotensorComponents_twoPoints_of_isLimitDiagram
           (m.map (simplicialOvercategoryProjection _)).edge = w₁.edge →
             IsLocalizationMorphism (truncatedObjectProperty 0 _) (SSet.yonedaEquiv.symm m.edge))
     {B : Edge (overcategoryVertex (Edge.id v)) (overcategoryVertex p₁)}
-    (hB : sliceSource (homMk B) ≫ homMk p₂ = homMk τ) :
+    (hB : sliceSourceHom (homMk B) ≫ homMk p₂ = homMk τ) :
     IsCotensorComponents (SSet.yonedaEquiv (coprod.inl : (Δ[0] : SSet.{u}) ⟶ twoPoints)) B := by
   let : (simplicialOvercategory (SSet.const v : (Δ[0] : SSet.{u}) ⟶ E)).Quasicategory :=
     quasicategory_simplicialOvercategory _
@@ -110,7 +110,7 @@ theorem isCotensorComponents_twoPoints_of_isLimitDiagram
   rw [const_yonedaEquiv] at he₁ he₂
   have hq' := hq.trans (const_eq_desc v)
   -- The map `v × v ⟶ v × T` over `v`.
-  obtain ⟨M, hM⟩ := hrlim.exists_sliceSource_comp_eq hr h₁ h₂ e₁ (homMk e₂ ≫ homMk τ)
+  obtain ⟨M, hM⟩ := hrlim.exists_sliceSourceHom_comp_eq hr h₁ h₂ e₁ (homMk e₂ ≫ homMk τ)
   -- The base change of `τ` along `p₂`.
   obtain ⟨W, w₁, w₂, s, hs, hsq⟩ := exists_isPullbackSquare_isSquareWithSides hE p₂ τ
   have hcomm := hsq.homMk_comp_eq
@@ -119,19 +119,19 @@ theorem isCotensorComponents_twoPoints_of_isLimitDiagram
   obtain ⟨c⟩ := compStruct_of_homMk_comp_eq hw.symm
   obtain ⟨m, hm⟩ := exists_edge_overcategoryVertex_of_compStruct c
   have hmloc := (isLocalizationMorphism_zero_iff_bijective m).1 (hloc hs hsq m hm)
-  have hm' : sliceSource (homMk m) = homMk w₁ := sliceSource_homMk hm
+  have hm' : sliceSourceHom (homMk m) = homMk w₁ := sliceSourceHom_homMk hm
   -- The two maps are retracts of each other.
   obtain ⟨j, hj₁, hj₂⟩ := hs.exists_hom hsq.left hsq.top hsq.bottom hsq.right
-    (sliceSource M) (homMk e₂) hM
-  obtain ⟨j, rfl⟩ := exists_sliceSource_eq (f := e₁) (g := w) j (by
-    rw [hw, reassoc_of% hj₁, sliceSource_comp_homMk])
-  obtain ⟨r', hr'⟩ := hlim.exists_sliceSource_comp_eq hq' he₁ he₂ w (homMk w₂)
-  have hrM : r' ≫ M = homMk m := hrlim.eq_of_sliceSource_comp_eq hr h₁ h₂ (by
-    rw [sliceSource_comp, Category.assoc, hM, reassoc_of% hr', hm', hcomm])
-  have hjm : j ≫ homMk m = M := hrlim.eq_of_sliceSource_comp_eq hr h₁ h₂ (by
-    rw [sliceSource_comp, hm', hj₁])
-  have hjr : j ≫ r' = 𝟙 _ := hlim.eq_of_sliceSource_comp_eq hq' he₁ he₂ (by
-    rw [sliceSource_comp, Category.assoc, hr', hj₂, sliceSource_id, Category.id_comp])
+    (sliceSourceHom M) (homMk e₂) hM
+  obtain ⟨j, rfl⟩ := exists_sliceSourceHom_eq (f := e₁) (g := w) j (by
+    rw [hw, reassoc_of% hj₁, sliceSourceHom_comp_homMk])
+  obtain ⟨r', hr'⟩ := hlim.exists_sliceSourceHom_comp_eq hq' he₁ he₂ w (homMk w₂)
+  have hrM : r' ≫ M = homMk m := hrlim.eq_of_sliceSourceHom_comp_eq hr h₁ h₂ (by
+    rw [sliceSourceHom_comp, Category.assoc, hM, reassoc_of% hr', hm', hcomm])
+  have hjm : j ≫ homMk m = M := hrlim.eq_of_sliceSourceHom_comp_eq hr h₁ h₂ (by
+    rw [sliceSourceHom_comp, hm', hj₁])
+  have hjr : j ≫ r' = 𝟙 _ := hlim.eq_of_sliceSourceHom_comp_eq hq' he₁ he₂ (by
+    rw [sliceSourceHom_comp, Category.assoc, hr', hj₂, sliceSourceHom_id, Category.id_comp])
   obtain ⟨M, rfl⟩ : ∃ M' : Edge (overcategoryVertex e₁) (overcategoryVertex p₁), homMk M' = M :=
     exists_edge_of_homotopyCategory_hom M
   have hMloc : IsLocalizationMorphism (truncatedObjectProperty 0 _)
@@ -152,14 +152,14 @@ theorem isCotensorComponents_twoPoints_of_isLimitDiagram
     (h.constantPoint _).ofEq rfl hc₁
   let P₂ : Edge (overcategoryVertex (Edge.id v)) (overcategoryVertex e₂) :=
     (h.constantPoint _).ofEq rfl hc₂
-  have hP₁ : sliceSource (homMk P₁) = homMk h.apexEdge :=
-    sliceSource_homMk (h.map_projection_constantPoint_edge _)
-  have hP₂ : sliceSource (homMk P₂) = homMk h.apexEdge :=
-    sliceSource_homMk (h.map_projection_constantPoint_edge _)
+  have hP₁ : sliceSourceHom (homMk P₁) = homMk h.apexEdge :=
+    sliceSourceHom_homMk (h.map_projection_constantPoint_edge _)
+  have hP₂ : sliceSourceHom (homMk P₂) = homMk h.apexEdge :=
+    sliceSourceHom_homMk (h.map_projection_constantPoint_edge _)
   have hP : homMk h.apexEdge ≫ homMk e₂ = 𝟙 _ := by
-    rw [← hP₂, sliceSource_comp_homMk, HomotopyCategory.homMk_id]
-  have hB' : homMk P₁ ≫ homMk M = homMk B := hrlim.eq_of_sliceSource_comp_eq hr h₁ h₂ (by
-    rw [sliceSource_comp, Category.assoc, hM, hP₁, reassoc_of% hP, hB])
+    rw [← hP₂, sliceSourceHom_comp_homMk, HomotopyCategory.homMk_id]
+  have hB' : homMk P₁ ≫ homMk M = homMk B := hrlim.eq_of_sliceSourceHom_comp_eq hr h₁ h₂ (by
+    rw [sliceSourceHom_comp, Category.assoc, hM, hP₁, reassoc_of% hP, hB])
   have hfin : IsPointedZeroTruncation P₁ B := ⟨M, hMloc, hB'⟩
   exact ⟨q, κ, h, hlim, hfin.of_edge_eq rfl rfl⟩
 
@@ -265,7 +265,7 @@ theorem isSphereHomotopyGroup_zero_overcategory {x y : X _⦋0⦌} (f : Edge x y
     (h₂ : SSet.yonedaEquiv.symm p₂.edge = (simplicialJoinStdIso 0 0).inv ≫
       simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u + 1}) ×ₘ coprod.inr) ≫ r)
     {B : Edge (overcategoryVertex (Edge.id (overcategoryVertex f))) (overcategoryVertex p₁)}
-    (hB : sliceSource (homMk B) ≫ homMk p₂ = homMk τ) (k : (∂Δ[0 + 1] : SSet.{u + 1}) _⦋0⦌) :
+    (hB : sliceSourceHom (homMk B) ≫ homMk p₂ = homMk τ) (k : (∂Δ[0 + 1] : SSet.{u + 1}) _⦋0⦌) :
     IsSphereHomotopyGroup 0 k B := by
   let : (simplicialOvercategory (SSet.const y : (Δ[0] : SSet.{u + 1}) ⟶ X)).Quasicategory :=
     quasicategory_simplicialOvercategory _
@@ -321,7 +321,7 @@ theorem exists_isRelativeSphereHomotopyGroup_zero {x y t z : X _⦋0⦌} {f : Ed
     {σ : (Δ[1] : SSet.{u + 1}) ⊗ Δ[1] ⟶ X} (hσ : IsPullbackSquare σ) {f' : Edge z x}
     {q' : Edge z t} (h : IsSquareWithSides σ f' q' f p) (k : (∂Δ[0 + 1] : SSet.{u + 1}) _⦋0⦌) :
     ∃ b : Edge (overcategoryVertex (Edge.id x)) (overcategoryVertex f'),
-      sliceSource (homMk b) ≫ homMk q' = sliceSource (homMk τ) ∧
+      sliceSourceHom (homMk b) ≫ homMk q' = sliceSourceHom (homMk τ) ∧
         IsRelativeSphereHomotopyGroup f 0 k b := by
   let : (simplicialOvercategory (SSet.const y : (Δ[0] : SSet.{u + 1}) ⟶ X)).Quasicategory :=
     quasicategory_simplicialOvercategory _
@@ -336,7 +336,7 @@ theorem exists_isRelativeSphereHomotopyGroup_zero {x y t z : X _⦋0⦌} {f : Ed
   have ht : π.app (op ⦋0⦌) (overcategoryVertex p) = t :=
     simplicialOvercategoryProjection_overcategoryVertex p
   obtain ⟨r, p₁, p₂, hrlim, hr, h₁, h₂, hp₁, hp₂⟩ := hσ.exists_isLimitDiagram_pair h
-  obtain ⟨B, hB⟩ := hrlim.exists_sliceSource_comp_eq hr h₁ h₂ (Edge.id v) (homMk τ)
+  obtain ⟨B, hB⟩ := hrlim.exists_sliceSourceHom_comp_eq hr h₁ h₂ (Edge.id v) (homMk τ)
   obtain ⟨B, rfl⟩ : ∃ B' : Edge (overcategoryVertex (Edge.id v)) (overcategoryVertex p₁),
     homMk B' = B := exists_edge_of_homotopyCategory_hom B
   have hS := hX.isSphereHomotopyGroup_zero_overcategory f hτ hrlim hr h₁ h₂ hB k
@@ -352,12 +352,12 @@ theorem exists_isRelativeSphereHomotopyGroup_zero {x y t z : X _⦋0⦌} {f : Ed
       (simplicialOvercategoryProjection_overcategoryVertex (Edge.id v))
       (simplicialOvercategoryProjection_overcategoryVertex p₁)
     have hB₀ : homMk B₀ ≫ homMk p₂ = homMk τ := by
-      rw [← hB, sliceSource_homMk (e := B) (e' := B₀) rfl]
+      rw [← hB, sliceSourceHom_homMk (e := B) (e' := B₀) rfl]
     let b₀ : Edge x z := (b.map (simplicialOvercategoryProjection _)).ofEq
       (simplicialOvercategoryProjection_overcategoryVertex (Edge.id x))
       (simplicialOvercategoryProjection_overcategoryVertex f')
     let τ₀ : Edge x t := (τ.map π).ofEq hv ht
-    rw [sliceSource_homMk (e := b) (e' := b₀) rfl, sliceSource_homMk (e := τ) (e' := τ₀) rfl]
+    rw [sliceSourceHom_homMk (e := b) (e' := b₀) rfl, sliceSourceHom_homMk (e := τ) (e' := τ₀) rfl]
     have hπ : homMk (B₀.map π) ≫ homMk (p₂.map π) = homMk (τ.map π) :=
       ((mapHomotopyCategory π).map_comp _ _).symm.trans (congrArg (mapHomotopyCategory π).map hB₀)
     have hΦ : Φ ≫ simplicialOvercategoryProjection _ = πE ≫ π :=
