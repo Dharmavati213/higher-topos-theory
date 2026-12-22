@@ -1494,7 +1494,8 @@ example : List Lean.Name := [
   ``isAccessibleLeftExactLocalization_id,
   ``essentialImageProperty_id,
   ``IsLeftExactReflection.isAccessibleLeftExactLocalization,
-  ``exists_isAccessibleLeftExactLocalization_localizationIntersection]
+  ``exists_isAccessibleLeftExactLocalization_localizationIntersection,
+  ``exists_isAccessibleLeftExactLocalization_localizationIntersection_of_isInfinityTopos]
 
 -- Filtered colimits in left exact localizations (HTT Example 7.3.4.6)
 example : List Lean.Name := [

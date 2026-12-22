@@ -4,6 +4,7 @@ import HigherToposTheory.Chapter6.LocalizationIntersectionTopos
 import HigherToposTheory.Chapter6.SliceTopoi
 import HigherToposTheory.Chapter7.InfinityToposPoints
 import HigherToposTheory.Chapter7.LeftExactFilteredColimits
+import HigherToposTheory.Chapter7.ToposFilteredColimits
 
 /-!
 Examples for [HTT Lemma 6.3.3.4](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=623).
@@ -77,3 +78,14 @@ theorem exists_isAccessibleLeftExactLocalization_spaces (A : Type u) :
 example (A : Type u) (y : spaces.{u}.HomotopyCategory) :
     localizationIntersection (fun _ : A ↦ 𝟙 spaces.{u}) y :=
   fun _ ↦ essentialImageProperty_id y
+
+/-- **HTT Lemma 6.3.3.4 on the family `{L₀, id}`, unconditionally.** For an ∞-topos in the
+Book's usual universe, the left exactness of filtered colimits is HTT Example 7.3.4.7. -/
+theorem exists_isAccessibleLeftExactLocalization_pair_of_isInfinityTopos {X : SSet.{u + 1}}
+    (hX : IsInfinityTopos.{u, u + 1} X) (L₀ : X ⟶ X)
+    (hL₀ : IsAccessibleLeftExactLocalization.{u} L₀) :
+    ∃ F : X ⟶ X, IsAccessibleLeftExactLocalization.{u} F ∧
+      essentialImageProperty F = essentialImageProperty L₀ ∧
+      IsInfinityTopos.{u, u + 1} (fullSubcategory X (essentialImageProperty L₀) : SSet) :=
+  exists_isAccessibleLeftExactLocalization_pair hX
+    (IsInfinityTopos.hasLeftExactFilteredColimits hX) L₀ hL₀

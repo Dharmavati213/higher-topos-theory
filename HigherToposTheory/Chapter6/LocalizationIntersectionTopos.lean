@@ -13,6 +13,7 @@ import HigherToposTheory.Chapter6.SliceTopoi
 import HigherToposTheory.Chapter6.ToposFibrations
 import HigherToposTheory.Chapter7.LocalSectionsEffectiveEpimorphisms
 import HigherToposTheory.Chapter7.ReflectiveTopos
+import HigherToposTheory.Chapter7.ToposFilteredColimits
 import Mathlib.CategoryTheory.Presentable.IsCardinalFiltered
 import Mathlib.Order.Prod.Lex.Basic
 import all HigherToposTheory.Chapter5.LocalizationUnitCriterion
@@ -46,9 +47,13 @@ elements of each colour are cofinal and `κ`-filtered, which is the cofinality a
   `κ`-filtered colimits preserves them.
 * `exists_isAccessibleLeftExactLocalization_localizationIntersection`: HTT Lemma 6.3.3.4,
   including "in particular an ∞-topos". The printed proof uses that filtered colimits
-  in `X` are left exact (HTT Example 7.3.4.7), which is not yet formalized for an arbitrary
-  ∞-topos. It enters as the explicit hypothesis `HasLeftExactFilteredColimits X`, exactly the
-  printed statement of Example 7.3.4.7 for `X`.
+  in `X` are left exact (HTT Example 7.3.4.7). For an arbitrary ambient universe this enters as
+  the explicit hypothesis `HasLeftExactFilteredColimits X`, exactly the printed statement of
+  Example 7.3.4.7 for `X`.
+* `exists_isAccessibleLeftExactLocalization_localizationIntersection_of_isInfinityTopos`: HTT
+  Lemma 6.3.3.4 without that hypothesis, for an ∞-topos `X : SSet.{u + 1}` with
+  `IsInfinityTopos.{u, u + 1} X`. Example 7.3.4.7 is then
+  `IsInfinityTopos.hasLeftExactFilteredColimits`.
 -/
 
 @[expose] public section
@@ -393,6 +398,19 @@ theorem exists_isAccessibleLeftExactLocalization_localizationIntersection
   have h₂ := adj₀.isColimitDiagram_comp_right hR₀ (fun d ↦ admitsSmallColimits_presheaves C d)
     (fun c' hc' ↦ hκ₀.preserves_colimit (hK.of_le hκ₀.isRegular hle₀) c' hc') (c ≫ i) h₁
   exact (congrArg IsColimitDiagram (Category.assoc c i R₀)).mp h₂
+
+/-- **HTT Lemma 6.3.3.4.** Let `X` be an ∞-topos and `{Lα}` a small family of accessible left
+exact localization endofunctors of `X`. Then the intersection `⋂ Lα X` is the essential image of
+an accessible left exact localization of `X`, and it is an ∞-topos. Filtered colimits in `X` are
+left exact by HTT Example 7.3.4.7 (`IsInfinityTopos.hasLeftExactFilteredColimits`). -/
+theorem exists_isAccessibleLeftExactLocalization_localizationIntersection_of_isInfinityTopos
+    {X : SSet.{u + 1}} (hX : IsInfinityTopos.{u, u + 1} X)
+    {A : Type u} (L : A → (X ⟶ X)) (hL : ∀ a, IsAccessibleLeftExactLocalization.{u} (L a)) :
+    ∃ F : X ⟶ X, IsAccessibleLeftExactLocalization.{u} F ∧
+      essentialImageProperty F = localizationIntersection L ∧
+      IsInfinityTopos.{u, u + 1} (fullSubcategory X (localizationIntersection L) : SSet.{u + 1}) :=
+  exists_isAccessibleLeftExactLocalization_localizationIntersection hX
+    hX.hasLeftExactFilteredColimits L hL
 
 end
 
