@@ -336,7 +336,8 @@ private theorem exists_diagonal (hC : ConnectivityAmbient C) {w y : C _⦋0⦌} 
     (and_congr_right fun _ ↦ isNConnective_iff_of_edge_eq he' _)
 
 /-- A step of the induction: a morphism with a section `s` is one degree more connective than `s`.
--/
+This is HTT Proposition 6.5.1.20 in finite degrees. It is private because issue 3230 of the
+planning repository is about that proposition. -/
 private theorem isNConnective_iff_section (hC : ConnectivityAmbient C) {w y : C _⦋0⦌}
     {s : Edge y w} {p : Edge w y} (hs : homMk s ≫ homMk p = 𝟙 _) (k : ℕ) :
     IsNConnective (shiftedDegree (k + 1)) p ↔ IsNConnective (shiftedDegree k) s := by

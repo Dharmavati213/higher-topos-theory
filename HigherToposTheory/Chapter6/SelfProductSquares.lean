@@ -2,13 +2,9 @@ module
 
 public import HigherToposTheory.Chapter6.ConnectivityBaseChange
 public import HigherToposTheory.Chapter7.PullbackSquareFibres
-import all HigherToposTheory.Chapter6.CechMonomorphism
 import all HigherToposTheory.Chapter6.IteratedConstantCones
-import all HigherToposTheory.Chapter6.MonomorphismCriteria
-import all HigherToposTheory.Chapter6.SlicePullbackSquares
 import all HigherToposTheory.Chapter6.SquareShapeComparison
 import HigherToposTheory.Chapter6.LeftExactLocalizations.ActualPullbackPrism
-import all HigherToposTheory.Chapter6.VanishingHomotopyTruncatedMaps
 import all HigherToposTheory.Chapter7.ProductFiniteLimits
 import all HigherToposTheory.Chapter7.PullbackSquareFibres
 
@@ -347,7 +343,8 @@ theorem IsSquareWithSides.homMk_comp_eq {s : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ C}
     (h : IsSquareWithSides s xa xb ac bc) : homMk xa ≫ homMk ac = homMk xb ≫ homMk bc :=
   homMk_comp_eq_of_square h.left h.top h.bottom h.right
 
-/-- Every cospan has a pullback square. -/
+/-- Every cospan has a pullback square. Compare `exists_pullbackSquare_two_legs`, which gives the
+square with its two legs in another form. -/
 theorem exists_isPullbackSquare_isSquareWithSides [C.Quasicategory]
     (hC : IsCartesianFibration (arrowEndpoint C 1)) {a b c : C _⦋0⦌} (ac : Edge a c)
     (bc : Edge b c) : ∃ (x : C _⦋0⦌) (xa : Edge x a) (xb : Edge x b)
