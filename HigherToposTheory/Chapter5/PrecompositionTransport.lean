@@ -14,7 +14,8 @@ For an arrow `f : a ⟶ b` and an object `z` of a quasicategory, `nativePrecompo
 `Map(b, z) ⟶ Map(a, z)`. We compare the condition that it is an equivalence along functors.
 
 * `isIso_nativePrecomposition_comp_iff_of_isFullyFaithful`: a fully faithful functor preserves and
-  detects the condition.
+  detects the condition. So does a trivial Kan fibration
+  (`isIso_nativePrecomposition_comp_iff_of_trivialKanFibrations`).
 * `IsQuasicategoryLeftAdjoint.isIso_nativePrecomposition_comp_iff`: if `F` is left adjoint to `G`,
   then `z` sees `F f` as an equivalence if and only if `G z` sees `f` as an equivalence.
 -/
@@ -56,6 +57,25 @@ theorem isIso_nativePrecomposition_comp_iff_of_isFullyFaithful {F : C ⟶ D}
     IsIso (preHom (eEdge e) (eVertex C z))
   exact (isIso_comp_left_iff _ _).symm.trans ((iff_of_eq (congrArg (fun k ↦ IsIso k) key.symm)).trans
     (isIso_comp_right_iff _ _))
+
+/-- Every map into the target of a trivial Kan fibration lifts to the source. -/
+theorem exists_comp_eq_of_trivialKanFibrations {X Y K : SSet.{u}} {F : X ⟶ Y}
+    (hF : trivialKanFibrations F) (g : K ⟶ Y) : ∃ l : K ⟶ X, l ≫ F = g := by
+  rw [trivialKanFibrations_eq_rlp_monomorphisms] at hF
+  have := hF (initial.to K) (inferInstanceAs (Mono (initial.to K)))
+  have sq : CommSq (initial.to X) (initial.to K) F g := ⟨initialIsInitial.hom_ext _ _⟩
+  exact ⟨sq.lift, sq.fac_right⟩
+
+/-- A trivial Kan fibration `F` preserves and detects the arrows `f` such that `Map(f, z)` is an
+equivalence. -/
+theorem isIso_nativePrecomposition_comp_iff_of_trivialKanFibrations {F : C ⟶ D}
+    (hF : trivialKanFibrations F) (z : C _⦋0⦌) (f : (Δ[1] : SSet.{u}) ⟶ C) :
+    IsIso (nativePrecomposition (F.app (op ⦋0⦌) z) (f ≫ F)) ↔ IsIso (nativePrecomposition z f) := by
+  rw [trivialKanFibrations_eq_rlp_monomorphisms] at hF
+  exact isIso_nativePrecomposition_comp_iff_of_isFullyFaithful
+    ((SimplicialMap.isGeometricEquivalence_iff F).1
+      (SimplicialMap.IsCategoricalEquivalence.of_categoricalEquivalences F
+        (categoricalEquivalence_of_rlp_monomorphisms hF))).1 z f
 
 set_option backward.isDefEq.respectTransparency false in
 /-- Let `F` be left adjoint to `G`. Then `Map(F f, z)` is an equivalence if and only if `Map(f, G z)`
