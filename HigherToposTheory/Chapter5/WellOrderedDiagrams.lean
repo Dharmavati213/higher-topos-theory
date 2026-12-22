@@ -439,11 +439,13 @@ theorem exists_nerve_hom_of_cone_of_edge {J : Type u} [LinearOrder J] [WellFound
           stdSimplex.δ (0 : Fin 3) ≫ σ = d → stdSimplex.δ (1 : Fin 3) ≫ σ ∈ P) :
     ∃ D : nerve J ⟶ E, nervePoint (⊥ : J) ≫ D = x₀ ∧
       ∀ j : J, nerveLEEdge (bot_le : ⊥ ≤ j) ≫ D ∈ P ∧ (⊥ < j → nervePoint j ≫ D ∈ Q j) := by
-  obtain ⟨D, hD⟩ := exists_nerve_hom_of_forall_exists_extension (J := J) (E := E)
-    (fun j D ↦ nervePoint (⟨⊥, bot_le⟩ : Set.Iic j) ≫ D = x₀ ∧
+  let R (j : J) (D : nerve (Set.Iic j) ⟶ E) : Prop :=
+    nervePoint (⟨⊥, bot_le⟩ : Set.Iic j) ≫ D = x₀ ∧
       nerveLEEdge (le_top : (⟨⊥, bot_le⟩ : Set.Iic j) ≤ ⊤) ≫ D ∈ P ∧
-      (⊥ < j → nervePoint (⊤ : Set.Iic j) ≫ D ∈ Q j)) ?_
-  · refine ⟨D, ?_, fun j ↦ ⟨?_, fun hj ↦ ?_⟩⟩
+      (⊥ < j → nervePoint (⊤ : Set.Iic j) ≫ D ∈ Q j)
+  suffices hext : ∃ D : nerve J ⟶ E, ∀ j, R j (nerveSubsetInclusion (Set.Iic j) ≫ D) by
+    obtain ⟨D, hD⟩ := hext
+    refine ⟨D, ?_, fun j ↦ ⟨?_, fun hj ↦ ?_⟩⟩
     · have h := (hD ⊥).1
       rw [← Category.assoc] at h
       exact h
@@ -456,6 +458,7 @@ theorem exists_nerve_hom_of_cone_of_edge {J : Type u} [LinearOrder J] [WellFound
     · have h := (hD j).2.2 hj
       rw [← Category.assoc] at h
       exact h
+  refine exists_nerve_hom_of_forall_exists_extension R fun j D hD ↦ ?_
   rcases eq_or_lt_of_le (bot_le : ⊥ ≤ j) with rfl | hj
   · refine ⟨stdSimplex.isTerminalObj₀.from _ ≫ x₀, ?_, ?_, ?_, fun h ↦ (lt_irrefl _ h).elim⟩
     · apply SSet.hom_ext
