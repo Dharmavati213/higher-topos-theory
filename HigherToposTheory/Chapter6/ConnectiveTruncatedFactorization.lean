@@ -103,6 +103,41 @@ theorem isNConnective_of_factorization (hC : ConnectivityAmbient C) {n : ℤ} (h
   refine (isNConnective_iff_of_commSq (Iso.refl _) i ?_ _).2 hg
   exact hfs.trans (Category.id_comp _).symm
 
+/-- **HTT Proposition 6.5.1.14 under a factorization.** Suppose that `f : x ⟶ y` has a factorization
+into an `(n + 1)`-connective morphism `g` and an `n`-truncated morphism `p`. Then `f` is
+`(n + 1)`-connective if and only if `Map_{/y}(id_y, w) ⟶ Map_{/y}(f, w)` is an equivalence for
+every `n`-truncated object `w` of the slice over `y`. -/
+theorem isNConnective_iff_of_factorization (hC : ConnectivityAmbient C) {n : ℤ} (hn : -2 ≤ n)
+    {x y z : C _⦋0⦌}
+    [(simplicialOvercategory (SSet.const y : (Δ[0] : SSet.{u}) ⟶ C)).Quasicategory]
+    {f : Edge x y} {g : Edge x z} {p : Edge z y} (hgp : homMk g ≫ homMk p = homMk f)
+    (hg : IsNConnective (connectivityDegree (n + 1)) g) (hp : IsTruncatedMorphism n p)
+    (e : Edge (overcategoryVertex f) (overcategoryVertex (Edge.id y))) :
+    IsNConnective (connectivityDegree (n + 1)) f ↔ ∀ w, IsTruncatedObject n w →
+      IsIso (nativePrecomposition w (SSet.yonedaEquiv.symm e.edge)) :=
+  ⟨fun hf _ hw ↦ hC.isIso_nativePrecomposition_overcategoryVertex hf e hw,
+    fun h ↦ hC.isNConnective_of_factorization hn hgp hg hp e
+      (h _ ((isTruncatedMorphism_iff_isTruncatedObject_overcategory n p).1 hp))⟩
+
+omit [C.Quasicategory] in
+private theorem isNConnective_neg_one_add_one_iff {x y : C _⦋0⦌} (f : Edge x y) :
+    IsNConnective (connectivityDegree (-1 + 1)) f ↔ IsEffectiveEpimorphism f := by
+  rw [show (-1 : ℤ) + 1 = (0 : ℕ) by norm_num, connectivityDegree_natCast]
+  exact isNConnective_zero_iff f
+
+/-- **HTT Proposition 6.5.1.14 in degree zero.** A morphism `f : x ⟶ y` with a Čech nerve is an
+effective epimorphism if and only if `Map_{/y}(id_y, w) ⟶ Map_{/y}(f, w)` is an equivalence for
+every `(-1)`-truncated object `w` of the slice over `y`. -/
+theorem isEffectiveEpimorphism_iff_nativePrecomposition (hC : ConnectivityAmbient C)
+    {x y : C _⦋0⦌} [(simplicialOvercategory (SSet.const y : (Δ[0] : SSet.{u}) ⟶ C)).Quasicategory]
+    {f : Edge x y} {V : AugmentedSimplicialObjectIn C} (hV : IsCechNerveOf V f)
+    (e : Edge (overcategoryVertex f) (overcategoryVertex (Edge.id y))) :
+    IsEffectiveEpimorphism f ↔ ∀ w, IsTruncatedObject (-1) w →
+      IsIso (nativePrecomposition w (SSet.yonedaEquiv.symm e.edge)) := by
+  obtain ⟨z, g, p, hgp, hg, hp⟩ := hC.exists_image_of_isCechNerveOf hV
+  rw [← isNConnective_neg_one_add_one_iff] at hg ⊢
+  exact hC.isNConnective_iff_of_factorization (by norm_num) hgp hg hp e
+
 /-! ### Pushouts -/
 
 omit [C.Quasicategory] in
@@ -235,6 +270,20 @@ theorem isNConnective_of_isPushout_of_factorization (hC : ConnectivityAmbient C)
   exact hC.isIso_nativePrecomposition_overcategory_of_isPushout hF hF₀ hf
     (SSet.yonedaEquiv.symm e.edge) (hF₁.trans he.symm)
     ((isTruncatedMorphism_iff_isTruncatedObject_overcategory n p).1 hp)
+
+/-- **HTT Corollary 6.5.1.17 in degree zero.** Let `g` be a pushout of an effective epimorphism `f`.
+If `g` has a Čech nerve, then `g` is an effective epimorphism. -/
+theorem isEffectiveEpimorphism_of_isPushout (hC : ConnectivityAmbient C)
+    {x x' y y' : C _⦋0⦌} {f : Edge x x'} {g : Edge y y'}
+    {F : (Δ[1] : SSet.{u}) ⟶ (ihom (Δ[1] : SSet.{u})).obj C}
+    (hF : IsColimitDiagram (arrowCoherentPushoutSquare F))
+    (hF₀ : edgeOfArrowVertex (edgeSource F) = SSet.yonedaEquiv.symm f.edge)
+    (hF₁ : edgeOfArrowVertex (edgeTarget F) = SSet.yonedaEquiv.symm g.edge)
+    {V : AugmentedSimplicialObjectIn C} (hV : IsCechNerveOf V g) (hf : IsEffectiveEpimorphism f) :
+    IsEffectiveEpimorphism g := by
+  obtain ⟨z, h, p, hhp, hh, hp⟩ := hC.exists_image_of_isCechNerveOf hV
+  rw [← isNConnective_neg_one_add_one_iff] at hf hh ⊢
+  exact hC.isNConnective_of_isPushout_of_factorization (by norm_num) hF hF₀ hF₁ hf hhp hh hp
 
 end ConnectivityAmbient
 
