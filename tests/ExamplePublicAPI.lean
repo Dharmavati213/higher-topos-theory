@@ -1508,4 +1508,8 @@ example : List Lean.Name :=
     ``HigherToposTheory.sectionEdge_eq_restrict_baseChange,
     ``HigherToposTheory.locallyCocartesianSectionsStatement,
     ``HigherToposTheory.cocartesianSectionTriangleToSections_correspondenceEvaluation_zero,
-    ``HigherToposTheory.cocartesianSectionTriangleToSections_correspondenceEvaluation_one]
+    ``HigherToposTheory.cocartesianSectionTriangleToSections_correspondenceEvaluation_one,
+    ``HigherToposTheory.IsLocallyCocartesianFibration,
+    ``HigherToposTheory.isCocartesianFibration_arrowEndpoint_one,
+    ``HigherToposTheory.categoricalFibrations_stdSimplex_of_quasicategory,
+    ``HigherToposTheory.PointwiseKanExtension.quasicategory_sectionSpace_of_innerFibration]
