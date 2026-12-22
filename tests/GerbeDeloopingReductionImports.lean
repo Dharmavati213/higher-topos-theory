@@ -17,14 +17,11 @@ example : List Lean.Name :=
     ``SimplicialMap.IsFullyFaithful.mem_essImage_of_isColimitDiagram,
     ``SimplicialMap.IsFullyFaithful.mem_essImage_of_isLimitDiagram,
     ``SimplicialMap.IsFullyFaithful.mem_essImage_of_isPullbackSquare,
-    ``ConnectivityAmbient.isEffectiveEpimorphism_of_isFinal_of_isNConnective_one,
     ``isTruncatedKanMap_const_of_isHomotopyTruncated_succ,
     ``isTruncatedMorphism_of_isFinal_of_isTruncatedObject_succ,
     ``IsCechNerveOf.isTruncatedObject_degree_one,
     ``SimplicialMap.IsFullyFaithful.mem_essImage_of_isEffectiveEpimorphism,
     ``SimplicialMap.IsFullyFaithful.mem_essImage_of_pointed_oneConnective,
-    ``ConnectivityAmbient.isNConnective_of_isPullbackSquare,
-    ``ConnectivityAmbient.isNConnective_of_isFinal_of_isNConnective_succ,
     ``SimplicialMap.IsFullyFaithful.mem_essImage_of_pointed_twoConnective,
     ``SimplicialMap.IsFullyFaithful.mem_essImage_of_gerbe_pullback]
 
@@ -46,17 +43,11 @@ example : List Lean.Name :=
     ``moorePostnikovEnrichedFunctor, ``spacesTrunc, ``spacesTruncUnit,
     ``spacesTruncUnit_component_edge]
 
--- Truncations in ∞-topoi
+-- Bounded-dimension lifting; `spaces` and presheaf ∞-categories are ∞-topoi
 example : List Lean.Name :=
   [``hasLiftingProperty_of_mono_of_hasDimensionLE,
-    ``isNConnective_spacesEdge_of_forall_boundary_lift,
-    ``isNConnective_spacesEdge_moorePostnikovProj,
     ``isInfinityTopos_spaces,
-    ``isInfinityTopos_printedPresheaves,
-    ``isNConnective_functorSpaces_of_forall,
-    ``IsQuasicategoryLeftAdjoint.isNConnective_map,
-    ``exists_truncation_edge_functorSpaces,
-    ``IsInfinityTopos.exists_truncation_edge]
+    ``isInfinityTopos_printedPresheaves]
 
 -- Eilenberg subcomplexes and boundary lifting in spaces
 example : List Lean.Name :=

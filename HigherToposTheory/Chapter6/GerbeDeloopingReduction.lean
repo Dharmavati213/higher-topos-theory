@@ -2,6 +2,9 @@ module
 
 public import HigherToposTheory.Chapter6.InfinityToposTruncations
 public import HigherToposTheory.Chapter6.SliceEssentialImageReduction
+public import HigherToposTheory.Chapter7.InfinityToposTruncationConnectivity
+
+import HigherToposTheory.Chapter6.LocalizationPrecomposition
 
 /-!
 # HTT Proposition 6.3.6.6 relative to gerbe delooping
@@ -16,7 +19,9 @@ The printed proof of
    the final object is the fiber of a pullback square `X → 1, 1 → K` with `K`
    `(n + 1)`-truncated and `2`-connective over `1`.
 
-This module discharges the first input for every ∞-topos (`IsInfinityTopos.exists_truncation_edge`)
+This module discharges the first input for every ∞-topos
+(`IsInfinityTopos.exists_truncation_edge_pred`, from
+`IsInfinityTopos.exists_isLocalizationMorphism_truncated`)
 and packages the second as the property `HasGerbeDelooping X`, the gerbe-delooping boundary.
 The theorem `GeometricMorphism.essSurj_truncated_of_hasGerbeDelooping` is HTT Proposition 6.3.6.6
 relative to the gerbe-delooping boundary: it applies to every geometric morphism whose source
@@ -66,12 +71,11 @@ theorem IsInfinityTopos.exists_truncation_edge_pred {X : SSet.{u + 1}}
     ∃ (u : X _⦋0⦌) (η : Edge x u),
       IsTruncatedObject ((k : ℤ) - 1) u ∧
       IsNConnective ((k : WithTop ℕ) : WithBot (WithTop ℕ)) η := by
-  obtain ⟨m, rfl⟩ : ∃ m, k = m + 1 := ⟨k - 1, by omega⟩
-  obtain ⟨u, η, hu, hη⟩ := hX.exists_truncation_edge m x
-  refine ⟨u, η, ?_, hη⟩
-  have hEq : (((m + 1 : ℕ) : ℤ) - 1) = (m : ℤ) := by omega
-  rw [hEq]
-  exact hu
+  let := hX.connectivityAmbient.quasicategory
+  obtain ⟨u, η, hτ, hη⟩ :=
+    hX.exists_isLocalizationMorphism_truncated (n := (k : ℤ) - 1) (by omega) x
+  refine ⟨u, η, ((isLocalizationMorphism_iff_forall_isIso_nativePrecomposition _ η).1 hτ).1, ?_⟩
+  rwa [sub_add_cancel, connectivityDegreeOfInt_natCast] at hη
 
 /-- **HTT Proposition 6.3.6.6, relative to the gerbe-delooping boundary.** Let
 `f : X → Y` be a geometric morphism of ∞-topoi whose inverse image is fully faithful and
