@@ -1083,3 +1083,9 @@ example : List Lean.Name :=
     ``HigherToposTheory.MarkedSimplicialPresheafDiagram.projectiveTrivialCofibrations,
     ``HigherToposTheory.coherentMarkedStraightening_map_projectiveTrivialCofibration,
     ``HigherToposTheory.identityStraighteningProjectiveLift_kan_exact]
+
+-- CombinatorialModelCategory (Corollary A.2.6.11)
+example : List Lean.Name :=
+  [``IsCombinatorialModelCategory.of_isAccessibleSubcategory_weakEquivalences,
+    ``isCombinatorialModelCategory_iff_isAccessibleSubcategory_weakEquivalences,
+    ``exists_generatingTrivialCofibrations_iff_isAccessibleSubcategory_weakEquivalences]
