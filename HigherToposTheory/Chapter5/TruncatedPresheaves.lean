@@ -17,6 +17,28 @@ import HigherToposTheory.Chapter5.PrintedPresheafEvaluation
 
 /-!
 # Truncated presheaves
+
+The truncated objects of `P_Σ(C)` in
+[HTT Remark 5.5.8.26](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=533), April 2017, printed
+p. 515. HTT writes `n` for the truncation level; here it is an integer `k`, with the conventions of
+`IsTruncatedObject`.
+
+* `isTruncatedObject_productPreservingPresheaves_iff`: an object of `P_Σ(C)` is `k`-truncated
+  exactly when its values are `k`-truncated spaces.
+* `isTruncatedObject_printedPresheaves_iff`: the same for the ∞-category `𝒫(A)` of all presheaves
+  on a small simplicial set `A`.
+* `isTruncatedObject_fullSubcategory_printedPresheaves_iff`: the same for every full subcategory of
+  `𝒫(A)` which contains the representable presheaves.
+
+If `F` is truncated, then so is the mapping space `Map(j(a), F)`, which is equivalent to `F(a)` by
+the Yoneda lemma. HTT proves the converse by writing each presheaf as a colimit of representable
+ones. Here it is the statement that a diagram with truncated values is a truncated object
+(`isTruncatedObject_functionSpaceVertexEquiv`), so no colimits are needed. Mapping spaces in a full
+subcategory are those of the ambient ∞-category.
+
+The remark also says that composition with the truncation functor of spaces gives the truncation
+functor of `P_Σ(C)`. That part is not proved here. It needs the left adjoint of the inclusion of the
+`k`-truncated spaces into all spaces, and that this left adjoint preserves finite products.
 -/
 
 public section
@@ -87,7 +109,8 @@ private theorem isTruncatedObject_spaces_iff_point (x : spaces.{u} _⦋0⦌) (k 
     ((isHomotopyTruncated_iff_of_geometricWeakEquivalence
       (simplicialGeometricWeakEquivalences.of_isIso i.hom) k).1 h₁)
 
-/-- **Yoneda lemma, truncated values.** -/
+/-- By the Yoneda lemma, the space of maps from the representable presheaf `j(a)` to a presheaf `F`
+is `k`-truncated exactly when the space `F(a)` is. -/
 theorem isHomotopyTruncated_rightMappingSpace_printedYonedaVertex_iff {A : SSet.{u}} (a : A _⦋0⦌)
     (F : (printedPresheaves A) _⦋0⦌) (k : ℤ) :
     IsHomotopyTruncated k (rightMappingSpace (printedYonedaVertex a) F) ↔
@@ -146,8 +169,9 @@ theorem isTruncatedObject_fullSubcategory_printedPresheaves_iff {A : SSet.{u}}
       (isHomotopyTruncated_iff_of_geometricWeakEquivalence
         (simplicialGeometricWeakEquivalences.of_isIso
           (LeanFormalizations.Quasicategories.rightMappingSpaceMap i G F)) k)).trans
-      (isHomotopyTruncated_iff_of_geometricWeakEquivalence (simplicialGeometricWeakEquivalences.of_isIso
-        (rightMappingSpaceIso (i.app (op ⦋0⦌) G) (i.app (op ⦋0⦌) F)).hom) k).symm
+      (isHomotopyTruncated_iff_of_geometricWeakEquivalence
+        (simplicialGeometricWeakEquivalences.of_isIso
+          (rightMappingSpaceIso (i.app (op ⦋0⦌) G) (i.app (op ⦋0⦌) F)).hom) k).symm
   constructor
   · intro h a
     let G : (fullSubcategory (printedPresheaves A) Q : SSet.{u + 1}) _⦋0⦌ :=

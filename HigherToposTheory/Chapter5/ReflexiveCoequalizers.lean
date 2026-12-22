@@ -9,6 +9,18 @@ import Mathlib.CategoryTheory.Limits.Final
 
 /-!
 # Geometric realizations in an ordinary category are reflexive coequalizers
+
+[HTT Remark 5.5.8.5](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=524), April 2017, printed
+p. 506, compares geometric realizations of simplicial objects with reflexive coequalizers. We prove
+that for an ordinary category `C` they agree. Let `F` be a simplicial object of `C`.
+
+* `isReflexivePair_faces`: the two faces `F₁ ⇉ F₀` form a reflexive pair.
+* `isColimitDiagram_nerveCoconeDiagram_iff_faceCofork`: a cocone on `F` gives a colimit diagram in
+  the ∞-category `N(C)` exactly when it is a coequalizer of this pair.
+* `nonempty_isColimit_iff_faceCofork`: the corresponding statement about colimits in `C`.
+
+The reason is that the inclusion of the two maps `[0] ⇉ [1]` in `Δ` is final after passing to
+opposite categories: any two vertices of a simplex are joined by an edge.
 -/
 
 public section
@@ -24,14 +36,17 @@ namespace HigherToposTheory
 private def facePair : WalkingParallelPair ⥤ SimplexCategoryᵒᵖ :=
   parallelPair (SimplexCategory.δ (n := 0) 1).op (SimplexCategory.δ (n := 0) 0).op
 
+/-- The object of the comma category given by an edge of the simplex `X`. -/
 private def edgeObj {X : SimplexCategoryᵒᵖ} (f : ⦋1⦌ ⟶ X.unop) : StructuredArrow X facePair :=
   StructuredArrow.mk (T := facePair) (Y := WalkingParallelPair.zero) (f.op : X ⟶ op ⦋1⦌)
 
+/-- The object of the comma category given by a vertex of the simplex `X`. -/
 private def vertexObj {X : SimplexCategoryᵒᵖ} (i : Fin (X.unop.len + 1)) :
     StructuredArrow X facePair :=
   StructuredArrow.mk (T := facePair) (Y := WalkingParallelPair.one)
     ((SimplexCategory.const ⦋0⦌ X.unop i).op : X ⟶ op ⦋0⦌)
 
+/-- An edge is joined to its two ends. -/
 private theorem zigzag_edge {X : SimplexCategoryᵒᵖ} (f : ⦋1⦌ ⟶ X.unop) :
     Zigzag (edgeObj f) (vertexObj (f 0)) ∧ Zigzag (edgeObj f) (vertexObj (f 1)) := by
   have h₀ : SimplexCategory.δ (n := 0) 1 ≫ f = SimplexCategory.const ⦋0⦌ X.unop (f 0) := by

@@ -15,6 +15,34 @@ import Mathlib.Data.ZMod.Basic
 
 /-!
 # Sifted categories and sifted nerves
+
+[HTT Warning 5.5.8.2](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=524), April 2017, printed
+p. 506. A small category `C` is sifted in the sense of ordinary category theory
+(`CategoryTheory.IsSifted`) if it is nonempty and its diagonal functor is final, that is, if the
+comma categories of the diagonal are connected. The nerve of `C` is sifted in the sense of HTT
+Definition 5.5.8.1 (`HigherToposTheory.IsSifted`) if these comma categories have weakly contractible
+nerves.
+
+* `isSifted_of_isSifted_nerve`: if `N(C)` is sifted, then `C` is sifted.
+* `isSifted_walkingReflexivePair` and `not_isSifted_nerve_walkingReflexivePair`: the converse is
+  false for the category which indexes reflexive pairs.
+
+## Functors to groupoids
+
+A category with weakly contractible nerve is connected
+(`isConnected_of_isWeaklyContractible_nerve`). More generally each functor `F` from it to a groupoid
+is isomorphic to a constant functor (`exists_iso_const_of_isWeaklyContractible_nerve`): the nerve of
+a groupoid is a Kan complex, so `N(F)` is homotopic to a constant map, and homotopies between nerves
+of functors are natural transformations.
+
+## The counterexample
+
+HTT gives no example. The category of reflexive pairs has objects `one` and `zero`, two maps
+`left, right : one ⟶ zero` and a common section. It is the opposite of the full subcategory of `Δ`
+on `[0]` and `[1]`. The comma category of the diagonal under `(one, one)` is the category of
+simplices of dimension at most one of the square `Δ¹ × Δ¹`. It is connected, but the loop formed by
+the diagonal and two sides of the square is not contractible. To see this, we use the functor to the
+group `ℤ/2` which counts the passages through the end `right` of the diagonal.
 -/
 
 public section
@@ -149,11 +177,13 @@ namespace ReflexivePair
 
 open WalkingReflexivePair WalkingReflexivePair.Hom
 
+/-- The value `1` on the diagonal edge of the square, and `0` on all other simplices. -/
 private def weight (k : WalkingReflexivePair) (f g : one ⟶ k) : ZMod 2 :=
   match k, f, g with
   | _, .id _, .id _ => 1
   | _, _, _ => 0
 
+/-- The label of a map out of an edge of weight `a`: it is `a` for the maps through `right`. -/
 private def label (k l : WalkingReflexivePair) (φ : k ⟶ l) (a : ZMod 2) : ZMod 2 :=
   match k, l, φ with
   | _, _, .right => a
@@ -173,6 +203,7 @@ private abbrev Square :=
 private def object {k : WalkingReflexivePair} (f g : one ⟶ k) : Square :=
   StructuredArrow.mk (Y := k) (⟨f, g⟩ : ((one, one) : _ × _) ⟶ (k, k))
 
+/-- The functor to the group `ℤ/2` given by the labels. -/
 private def monodromy : Square ⥤ SingleObj (Multiplicative (ZMod 2)) where
   obj _ := SingleObj.star _
   map {X Y} φ := Multiplicative.ofAdd (label _ _ φ.right (weight _ X.hom.1 X.hom.2))
@@ -185,6 +216,8 @@ private def monodromy : Square ⥤ SingleObj (Multiplicative (ZMod 2)) where
     refine (congrArg Multiplicative.ofAdd (label_comp φ.right ψ.right X.hom.1 X.hom.2)).trans ?_
     exact congrArg Multiplicative.ofAdd (add_comm _ _)
 
+/-- If the labels came from a function on objects, then going around the triangle formed by the
+diagonal and two sides of the square would give `1 = 0`. -/
 private theorem not_isWeaklyContractible_nerve_square : ¬ IsWeaklyContractible (nerve Square) := by
   intro h
   obtain ⟨d, ⟨e⟩⟩ := exists_iso_const_of_isWeaklyContractible_nerve h monodromy
@@ -285,7 +318,7 @@ theorem isSifted_walkingReflexivePair : CategoryTheory.IsSifted WalkingReflexive
 
 open ReflexivePair in
 /-- **HTT Warning 5.5.8.2, failure of the converse.** The nerve of the category indexing reflexive
-pairs is not sifted, although reflexive coequalizers of sets commute with finite products. -/
+pairs is not sifted, although the category is sifted by `isSifted_walkingReflexivePair`. -/
 theorem not_isSifted_nerve_walkingReflexivePair : ¬ IsSifted (nerve WalkingReflexivePair) :=
   fun h ↦ not_isWeaklyContractible_nerve_square (((isSifted_nerve_iff _).1 h).2
     (.one, .one))

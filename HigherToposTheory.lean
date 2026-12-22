@@ -891,6 +891,10 @@ public import HigherToposTheory.Chapter5.GeneratedCocompletion
 public import HigherToposTheory.Chapter5.FullSubcategoryCocompletion
 public import HigherToposTheory.Chapter5.SiftedCocompletion
 public import HigherToposTheory.Chapter5.SiftedColimitCriterion
+public import HigherToposTheory.Chapter5.FiniteCoproductCocompletion
+public import HigherToposTheory.Chapter5.OrdinarySiftedCategories
+public import HigherToposTheory.Chapter5.ReflexiveCoequalizers
+public import HigherToposTheory.Chapter5.TruncatedPresheaves
 public import HigherToposTheory.Chapter5.HomotopicCones
 public import HigherToposTheory.Chapter5.SiftedCorepresentables
 public import HigherToposTheory.Chapter5.CompactProjectiveObjects
@@ -1385,6 +1389,7 @@ public import HigherToposTheory.Chapter6.IteratedConstantCones
 public import HigherToposTheory.Chapter6.DiagonalConnectivity
 public import HigherToposTheory.Chapter6.ConnectivityBaseChange
 public import HigherToposTheory.Chapter7.InfinityToposConnectivity
+public import HigherToposTheory.Chapter7.InfinityToposSiftedColimits
 public import HigherToposTheory.Chapter7.GeometricMorphismHomotopyDimension
 public import HigherToposTheory.Chapter6.InfinityConnectiveLifting
 public import HigherToposTheory.Chapter7.LocalHomotopyDimensionHypercomplete

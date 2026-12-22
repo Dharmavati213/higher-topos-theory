@@ -22,7 +22,24 @@ import HigherToposTheory.Chapter5.SiftedColimitProducts
 import HigherToposTheory.Chapter7.InfinityToposConnectivity
 
 /-!
-# Sifted colimits in an ∞-topos
+# Sifted colimits in an ∞-topos preserve finite products
+
+[HTT Remark 5.5.8.12](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=526), April 2017, printed
+p. 508. The remark says that Lemma 5.5.8.11 applies to every ∞-topos `X`. We prove the conclusion of
+that lemma: colimits in `X` indexed by a sifted simplicial set preserve finite products.
+
+* `IsInfinityTopos.exists_colimitFunctor_isProductDiagram_of_sifted`: there is a colimit functor
+  `Fun(K, X) ⟶ X`, and it carries finite products to products.
+* `IsInfinityTopos.isProductDiagram_colimitFunctorFromSection_of_sifted`: this holds for each choice
+  of the colimit functor.
+* `IsInfinityTopos.isProductDiagram_colimitConeApex_of_sifted`: the form for a colimit of functors
+  `S ⟶ X` and a product cone in `S`.
+
+HTT refers to its Lemma 6.1.3.14, by which products in `X` preserve colimits in each variable. The
+route here is different. For spaces the result is `isProductDiagram_colimitConeApex_of_sifted`, and
+for presheaves of spaces it follows by evaluation. An ∞-topos is a left exact localization of such a
+presheaf ∞-category. A colimit in `X` is the localization of the colimit of the underlying
+presheaves, and the localization functor preserves finite products.
 -/
 
 public section
@@ -67,7 +84,8 @@ private theorem areHomotopic_counit {C X : SSet.{u}} {L : C ⟶ X} {R : X ⟶ C}
   obtain ⟨η, hη⟩ := (isQuasicategoryLeftAdjoint_iff_exists_unitTransformation _ _).1 hAdj.op
   have hE := η.isEquivalenceCylinder_whisker_opCounit hη hR (𝟙 X)
   have h := functionSpaceIsoClass_eq_of_cylinder _ fun t ↦
-    (isIso_homMk_iff_nonempty_invStruct _).1 ((EquivalenceCylinderBoundaryReduction.isEquivalenceCylinder_iff _).1 hE t)
+    (isIso_homMk_iff_nonempty_invStruct _).1
+      ((EquivalenceCylinderBoundaryReduction.isEquivalenceCylinder_iff _).1 hE t)
   rw [SSet.ι₀_comp_assoc, SSet.ι₁_comp_assoc, η.opCounit.h₀, η.opCounit.h₁] at h
   exact (areHomotopic_iff_functionSpaceIsoClass_eq _ _).2 h
 
@@ -93,6 +111,7 @@ section Localization
 variable {T X K : SSet.{u + 1}} {L : (ihom T).obj spaces.{u} ⟶ X}
   {R : X ⟶ (ihom T).obj spaces.{u}}
 
+/-- The result for a left exact localization of `Fun(T, 𝒮)` with finite limits. -/
 private theorem isProductDiagram_of_localization (hAdj : IsQuasicategoryLeftAdjoint L R)
     (hR : SimplicialMap.IsFullyFaithful R) (hL : IsLeftExact L)
     (hX : ∀ (B : SSet.{u + 1}) [B.Finite] (d : B ⟶ X), ∃ q : simplicialLeftCone B ⟶ X,
@@ -173,6 +192,7 @@ private theorem isProductDiagram_of_localization (hAdj : IsQuasicategoryLeftAdjo
   exact (isLimitDiagram_iff_of_areHomotopic (h.trans h')).1
     (hL.isLimitDiagram_postcomp inferInstance ha)
 
+/-- A localization of `Fun(T, 𝒮)` has small colimits. -/
 private theorem exists_colimitDiagram_of_localization (hAdj : IsQuasicategoryLeftAdjoint L R)
     (hR : SimplicialMap.IsFullyFaithful R) [FunctorToTypes.Small.{u} K] (d : K ⟶ X) :
     ∃ c : simplicialRightCone K ⟶ X, simplicialRightConeDiagram.app K ≫ c = d ∧
@@ -214,7 +234,8 @@ and degreewise `u`-small. Then each colimit functor `Fun(K, X) ⟶ X`, given by 
 colimit diagrams, carries finite products to products. -/
 theorem IsInfinityTopos.isProductDiagram_colimitFunctorFromSection_of_sifted {X : SSet.{u + 1}}
     (hX : IsInfinityTopos.{u, u + 1} X) {K : SSet.{u + 1}} [FunctorToTypes.Small.{u} K]
-    (hK : HigherToposTheory.IsSifted K) {s : functorSimplicialSet K X ⟶ (colimitDiagrams K X : SSet.{u + 1})}
+    (hK : HigherToposTheory.IsSifted K)
+    {s : functorSimplicialSet K X ⟶ (colimitDiagrams K X : SSet.{u + 1})}
     (hs : s ≫ colimitDiagramRestriction K X = 𝟙 _) {A : Type (u + 1)} [Finite A]
     (p : simplicialLeftCone (nerve (Discrete A)) ⟶ functorSimplicialSet K X)
     (hp : IsProductDiagram p) : IsProductDiagram (p ≫ colimitFunctorFromSection s) := by
@@ -227,7 +248,8 @@ degreewise `u`-small simplicial set `K`: there is a colimit functor `Fun(K, X) �
 finite products to products. -/
 theorem IsInfinityTopos.exists_colimitFunctor_isProductDiagram_of_sifted {X : SSet.{u + 1}}
     (hX : IsInfinityTopos.{u, u + 1} X) {K : SSet.{u + 1}} [FunctorToTypes.Small.{u} K]
-    (hK : HigherToposTheory.IsSifted K) : ∃ s : functorSimplicialSet K X ⟶ (colimitDiagrams K X : SSet.{u + 1}),
+    (hK : HigherToposTheory.IsSifted K) :
+    ∃ s : functorSimplicialSet K X ⟶ (colimitDiagrams K X : SSet.{u + 1}),
       s ≫ colimitDiagramRestriction K X = 𝟙 _ ∧
         ∀ (A : Type (u + 1)) [Finite A]
           (p : simplicialLeftCone (nerve (Discrete A)) ⟶ functorSimplicialSet K X),

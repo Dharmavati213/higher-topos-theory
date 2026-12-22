@@ -212,7 +212,8 @@ theorem isFreeCocompletion_productPreservingYoneda_finiteDiscreteShapes
       (productPreservingYoneda C) := by
   let : ((SSet.uliftFunctor.{u + 1, u}).obj C).Quasicategory :=
     (LeanFormalizations.Quasicategories.quasicategory_ulift_iff C).2 inferInstance
-  refine (isFreeCocompletion_productPreservingYoneda hC le_rfl filteredOrRealizationShapes_le).of_iff
+  refine (isFreeCocompletion_productPreservingYoneda hC le_rfl
+    filteredOrRealizationShapes_le).of_iff
     (fun K hK ↦ (filteredOrRealizationShapes_le K hK).1)
     (admitsColimitsIndexedBy_smallShapes_productPreservingPresheaves hC) fun D _ g _ hg ↦ ?_
   rw [carriesToColimits_colimitDiagramsIndexedBy,
