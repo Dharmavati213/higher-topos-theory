@@ -2,6 +2,7 @@ module
 
 public import Mathlib.AlgebraicTopology.SimplicialSet.Basic
 public import HigherToposTheory.Chapter1.ModelCategoryHomotopyExtension
+public import HigherToposTheory.Chapter1.ModelCategoryCobaseCodiagonal
 public import HigherToposTheory.Chapter1.ConjugationGroupoid
 public import HigherToposTheory.Chapter1.EndpointHomotopies
 public import HigherToposTheory.Chapter1.HomotopyClassUnits
@@ -576,6 +577,7 @@ public import HigherToposTheory.Chapter3.EnrichedModel.EnrichedHomHomotopyLimitR
 public import HigherToposTheory.Chapter3.EnrichedModel.BifibrantFullSubcategories
 public import HigherToposTheory.Chapter3.EnrichedModel.MappingCylinderSimplicial
 public import HigherToposTheory.Chapter3.EnrichedModel.InvertibleEdgeExtension
+public import HigherToposTheory.Chapter3.EnrichedModel.EnrichedLocalization
 public import HigherToposTheory.Chapter3.EnrichedModel.KanEnrichedWeakEquivalence
 public import HigherToposTheory.Chapter3.EnrichedModel.SquareZeroCofibrancyCounterexample
 public import HigherToposTheory.Chapter3.EnrichedModel.AllWeakModel
