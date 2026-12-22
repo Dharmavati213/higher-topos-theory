@@ -1565,3 +1565,4 @@ public import HigherToposTheory.Chapter6.InitialSheaves
 public import HigherToposTheory.Chapter7.SpacesConnectivity
 public import HigherToposTheory.Chapter7.SkeletonConnectivity
 public import HigherToposTheory.Chapter7.SliceHomotopyDimensionCW
+public import HigherToposTheory.Chapter5.IndYonedaColimits
