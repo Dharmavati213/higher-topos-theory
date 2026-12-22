@@ -1518,3 +1518,6 @@ public import HigherToposTheory.Chapter5.PrintedYonedaNaturality
 public import HigherToposTheory.Chapter5.LocallySmallYoneda
 public import HigherToposTheory.Chapter5.PresheafRestrictionAdjoint
 public import HigherToposTheory.Chapter5.PresheafColimitAdjunction
+public import HigherToposTheory.Chapter6.FiniteLimitStableSubcategories
+public import HigherToposTheory.Chapter6.AlgebraicGeometricMorphisms
+public import HigherToposTheory.Chapter6.GeometricMorphismImageFactorization
