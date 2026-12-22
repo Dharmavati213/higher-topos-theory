@@ -5,6 +5,7 @@ public import HigherToposTheory.Chapter2.SimplicialSubcategoryNerve
 public import HigherToposTheory.Chapter6.SlicePresentability
 public import LeanFormalizations.Quasicategories.RightExactColimits
 public import HigherToposTheory.Chapter5.TwoVariableHomEdges
+public import HigherToposTheory.Chapter5.SubcategoryLimitTransfer
 import all HigherToposTheory.Chapter5.TwoVariableHomEdges
 
 /-!
@@ -155,6 +156,22 @@ theorem range_le_catInfinitySubcategory_iff {P : SmallQuasicategory.{u} → Prop
         (ConcreteCategory.congr_hom (χ.naturality θ.op) τ).symm
       rw [hnat, ← SSet.yonedaEquiv_symm_comp]
       exact hR _
+
+/-- `catInfinitySubcategory P R` is edge-determined: a map into `Cat∞` factors through it as soon
+as each of its edges does. Limits in it are therefore computed by
+`isLimitDiagram_of_isEdgeDeterminedSubcomplex`. -/
+theorem catInfinitySubcategory_isEdgeDetermined (P : SmallQuasicategory.{u} → Prop)
+    (R : ∀ C D : SmallQuasicategory.{u}, (C.1 ⟶ D.1) → Prop) :
+    IsEdgeDeterminedSubcomplex (catInfinitySubcategory P R) := by
+  intro T χ h
+  rw [range_le_catInfinitySubcategory_iff]
+  refine ⟨fun x ↦ ?_, fun e ↦ ?_⟩
+  · have hx := ((range_le_catInfinitySubcategory_iff _).1
+      (h (SSet.const x))).1 (SSet.stdSimplex.obj₀Equiv.symm 0)
+    rwa [SSet.const_comp, SSet.const_app, SimplexCategory.const_eq_id, op_id,
+      map_id_apply'] at hx
+  · have he := ((range_le_catInfinitySubcategory_iff _).1 (h e)).2 (𝟙 _)
+    rwa [Category.id_comp] at he
 
 /-- The constant edge at a small quasicategory satisfies `R` when its identity functor does. -/
 theorem catInfinity.edgeSatisfies_const {R : ∀ C D : SmallQuasicategory.{u}, (C.1 ⟶ D.1) → Prop}
@@ -337,6 +354,12 @@ is the subcategory of `\widehat{Cat}_∞` of the source (`largePrRKappa`). -/
 /-- **HTT Definition 5.5.7.5 (large form)** `Pr^R_κ ⊆ \widehat{Cat}_∞`. -/
 abbrev largePrRKappa (κ : Cardinal.{u}) : (largeCatInfinity.{u}).Subcomplex :=
   prRKappa.{u, u + 1} κ
+
+/-- `Pr^R_κ` is edge-determined, so limits in it are transferred from `Cat∞` by
+`isLimitDiagram_of_isEdgeDeterminedSubcomplex`. -/
+theorem prRKappa_isEdgeDetermined (κ : Cardinal.{u}) :
+    IsEdgeDeterminedSubcomplex (prRKappa.{u, v} κ) :=
+  catInfinitySubcategory_isEdgeDetermined _ _
 
 /-- **HTT Notation 5.5.7.7.** `Pr^L_κ ⊆ Cat∞`: the subcategory of `catInfinity.{max u v}` whose
 objects are the `κ`-compactly generated quasicategories and whose morphisms are the functors

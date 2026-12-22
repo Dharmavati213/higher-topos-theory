@@ -197,6 +197,18 @@ theorem lowerEdge_mem_range_prLKappaSimplicial :
   rw [IsSimplicialSubcategoryData.range_simplicialNerve_simplicialSubcategoryInclusion]
   exact mem_prLKappa_lowerEdge
 
+/-- Every edge of `Δ[2] ⋆ X`, including the mixed edges from a vertex of `Δ[2]` to an object of
+`X`, lies in `∂Δ[2] ⋆ X`. -/
+theorem edge_mem_joinBoundary_X (e : (Δ[1] : SSet.{1}) ⟶ simplicialJoin (Δ[2] : SSet.{1}) X) :
+    ∃ e' : (Δ[1] : SSet.{1}) ⟶ simplicialJoin (∂Δ[2] : SSet.{1}) X,
+      e' ≫ joinBoundaryInclusion 2 X = e :=
+  exists_edge_joinBoundary_of_two_le 0 e
+
+/-- `Pr^R_ω`, which contains the non-identity edge `upperEdge`, is edge-determined. -/
+theorem prRKappa_isEdgeDetermined_omega :
+    IsEdgeDeterminedSubcomplex (prRKappa.{0, 1} Cardinal.aleph0) :=
+  prRKappa_isEdgeDetermined _
+
 end
 
 end HigherToposTheory.Examples.CompactlyGeneratedCategories

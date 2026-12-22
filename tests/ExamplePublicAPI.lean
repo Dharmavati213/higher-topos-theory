@@ -1485,7 +1485,19 @@ example : List Lean.Name :=
     ``HigherToposTheory.prLKappa,
     ``HigherToposTheory.prLKappaSimplicial,
     ``HigherToposTheory.prLKappaNerveIso,
-    ``HigherToposTheory.catInfinitySubcategory_nerveIso]
+    ``HigherToposTheory.catInfinitySubcategory_nerveIso,
+    ``HigherToposTheory.catInfinitySubcategory_isEdgeDetermined,
+    ``HigherToposTheory.prRKappa_isEdgeDetermined]
+
+-- SubcategoryLimitTransfer
+example : List Lean.Name :=
+  [``HigherToposTheory.joinBoundaryInclusion,
+    ``HigherToposTheory.exists_edge_joinBoundary_or_inl,
+    ``HigherToposTheory.exists_edge_joinBoundary_of_two_le,
+    ``HigherToposTheory.IsEdgeDeterminedSubcomplex,
+    ``HigherToposTheory.simplicialOvercategoryVertexEquiv_postcomp,
+    ``HigherToposTheory.isInfinityLimit_of_isEdgeDeterminedSubcomplex,
+    ``HigherToposTheory.isLimitDiagram_of_isEdgeDeterminedSubcomplex]
 
 -- SimplicialSubcategoryNerve
 example : List Lean.Name :=
