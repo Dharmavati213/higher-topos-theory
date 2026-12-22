@@ -9,7 +9,48 @@ import HigherToposTheory.Chapter5.FiniteKanHomotopyClasses
 import HigherToposTheory.Chapter5.SpacesCotensorPoints
 
 /-!
-# doc
+# A coherent space whose sheaves of spaces are not hypercomplete
+
+Let `S` be the space with three points `generic`, `left` and `right` and with the topology generated
+by the open subsets `{generic, left}` and `{generic, right}`, and let `X = S × S × ⋯` be a countable
+product of copies of `S`. The compact open subsets of `X` form a basis and are stable under finite
+intersections, so `X` is a coherent space. We show that the ∞-topos `Shv(X)` is not hypercomplete
+([HTT Counterexample 6.5.4.5](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=702)). So it does
+not have enough points, and Deligne's theorem on coherent topoi has no analogue for ∞-topoi
+([HTT Remark 6.5.4.7](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=703)).
+
+* `hypercompletion_sheavesOfSpace_sequences_ne_top`: `Shv(X)` is not hypercomplete.
+* `not_hasEnoughPoints_sheavesOfSpace_sequences`: `Shv(X)` does not have enough points.
+
+The other statements of the counterexample, that the global sections functor of the hypercompletion
+of `Shv(X)` does not commute with filtered colimits and that the final object of the hypercompletion
+is not compact, are not treated here.
+
+## Proof
+
+Instead of the sheaf of the source we use a sheaf of simplicial abelian groups. Let `A ≠ 0` be an
+abelian group and let `E` be the simplicial set whose `n`-simplices are the sequences `σ₀, …, σₙ` of
+finite subsets of `ℕ`. The point `cell σ` of `X` has the `i`-th coordinate `left` if `i` belongs to
+no `σⱼ`, `right` if `i` belongs to all `σⱼ`, and `generic` otherwise. The simplices with points
+outside an open subset `U` form a simplicial subset, and `G(U)` is the quotient of the simplicial
+group `A[E]` by the chains on it. Thus `G(U)ₙ` has the simplices over `U` as a basis.
+
+* The sections over `U ∪ V` are the pairs of sections over `U` and `V` with the same restriction to
+  `U ∩ V`, and all restriction maps are surjective, so they are Kan fibrations.
+* Let `s` be a point of `U`. There is a cylinder `s ∈ C ⊆ U`, and a coordinate `i` which does not
+  occur in the conditions of `C`. Let `V` be the subset of `C` given by the condition that the
+  `i`-th coordinate is not `right`, or that it is not `left`; one of the two contains `s`. Adding
+  `i` to the finite subsets in the first case, and removing it in the second, is a homotopy from
+  the restriction map `G(U) ⟶ G(V)` to zero. So all spheres in `G` can be filled locally.
+* The sum of the coefficients is a map from `G(X) = A[E]` to the constant simplicial group `A`. So
+  `G(X)` is not connected.
+
+By `hypercompletion_sheavesOfSpace_ne_top_of_strict` the ∞-topos `Shv(X)` is not hypercomplete.
+
+## Size
+
+`ThreePointSpace` lies in `Type u`. The sheaves are sheaves on its universe lift to `Type (u + 1)`
+with values in `spaces.{u}`, as in the rest of the library.
 -/
 
 public section
@@ -80,9 +121,11 @@ private theorem isTopologicalBasis_cylinders :
     · have h : i ∈ I := hi
       simpa only [h, ite_true] using ht i hi
 
+/-- The cylinders are compact, so the compact open subsets form a basis. -/
 instance : PrespectralSpace Sequences.{u} :=
   .of_isTopologicalBasis' isTopologicalBasis_cylinders fun _ ↦ isCompact_pi _ _
 
+/-- The intersection of two compact open subsets is compact. -/
 instance : QuasiSeparatedSpace Sequences.{u} :=
   .of_isTopologicalBasis isTopologicalBasis_cylinders fun p q ↦ by
     have h : (p.1.1 : Set ℕ).pi p.1.2 ∩ (q.1.1 : Set ℕ).pi q.1.2 =
@@ -327,7 +370,8 @@ private theorem isPullback_chainPresheaf (U V : CompactOpen Sequences.{u}) :
     have hc : c ∈ chains A (U ⊔ V).1 n := fun σ hσ ↦ by
       have hU : cell σ ∉ U.1 := fun h ↦ hσ (.inl h)
       have hV : cell σ ∉ V.1 := fun h ↦ hσ (.inr h)
-      rw [Finsupp.add_apply, Finsupp.filter_apply_pos (cell · ∉ U.1) _ hU, a.2 σ hU, b.2 σ hV, zero_add]
+      rw [Finsupp.add_apply, Finsupp.filter_apply_pos (cell · ∉ U.1) _ hU, a.2 σ hU, b.2 σ hV,
+        zero_add]
     refine ⟨⟨c, hc⟩, Subtype.ext (Finsupp.ext fun σ ↦ ?_), Subtype.ext (Finsupp.ext fun σ ↦ ?_)⟩
     · by_cases hU : cell σ ∈ U.1
       · exact (push_id_apply c σ hU).trans (hcU σ hU)
@@ -414,7 +458,8 @@ private theorem exists_local_filler (U : CompactOpen Sequences.{u}) (k : ℕ)
       ∃ (V : CompactOpen Sequences.{u}) (_ : V ≤ U), s ∈ V.1 ∧ (∀ t ∈ V.1, t i ∈ D) ∧
         ∀ t ∈ V.1, ∀ t' : Sequences.{u}, (∀ i' ≠ i, t' i' = t i') → t' ∈ U.1 := by
     let w' := Function.update w i D
-    have hw' (j) (hj : j ∈ I) : w' j = w j := Function.update_of_ne (fun h : j = i ↦ hi (h ▸ hj)) _ _
+    have hw' (j) (hj : j ∈ I) : w' j = w j :=
+      Function.update_of_ne (fun h : j = i ↦ hi (h ▸ hj)) _ _
     have hi' : w' i = D := Function.update_self _ _ _
     have hV (t) (ht : t ∈ ((insert i I : Finset ℕ) : Set ℕ).pi w') : t ∈ (I : Set ℕ).pi w :=
       fun j hj ↦ hw' j hj ▸ ht j (Finset.mem_insert_of_mem hj)
@@ -535,7 +580,9 @@ end ThreePointSpace
 
 open ThreePointSpace
 
-/-- **HTT Counterexample 6.5.4.5.** doc -/
+/-- **HTT Counterexample 6.5.4.5.** Let `X` be the product of countably many copies of the space
+with the points `generic`, `left`, `right` and the topology generated by `{generic, left}` and
+`{generic, right}`. The space `X` is coherent, but the `∞`-topos `Shv(X)` is not hypercomplete. -/
 theorem hypercompletion_sheavesOfSpace_sequences_ne_top :
     hypercompletion (sheavesOfSpace (ULift.{u + 1} ThreePointSpace.Sequences.{u}) spaces.{u} :
       SSet.{u + 1}) ≠ ⊤ :=
@@ -548,7 +595,8 @@ theorem hypercompletion_sheavesOfSpace_sequences_ne_top :
     (isPullback_chainPresheaf _) (fun _ _ ↦ fibration_chainPresheaf_map _ _) exists_local_filler
     not_isFinal_chainPresheaf_top
 
-/-- **HTT Remark 6.5.4.7.** doc -/
+/-- **HTT Remark 6.5.4.7.** For the coherent space `X` of HTT Counterexample 6.5.4.5, the `∞`-topos
+`Shv(X)` does not have enough points. -/
 theorem not_hasEnoughPoints_sheavesOfSpace_sequences :
     ¬ HasEnoughPoints (sheavesOfSpace (ULift.{u + 1} ThreePointSpace.Sequences.{u}) spaces.{u} :
       SSet.{u + 1}) := fun h ↦

@@ -87,7 +87,8 @@ private theorem δ_correct_of_ne {n : ℕ} (w : X _⦋n + 2⦌) (m : Fin (n + 3)
     refine (map_neg_add hX _ _ _).trans ?_
     have := hj (Fin.ne_last_of_lt hja) (Fin.ne_zero_of_lt hjm)
     rw [Fin.castPred_castSucc] at this
-    refine (congrArg (-· + _) ((ConcreteCategory.congr_hom (X.δ_comp_δ' hjm) w).trans this)).trans ?_
+    refine (congrArg (-· + _)
+      ((ConcreteCategory.congr_hom (X.δ_comp_δ' hjm) w).trans this)).trans ?_
     exact neg_add_cancel _
   · obtain ⟨j, rfl⟩ := j.eq_succ_of_ne_zero (Fin.ne_zero_of_lt hja)
     obtain ⟨a, rfl⟩ := a.eq_castSucc_of_ne_last (Fin.ne_last_of_lt (Fin.succ_lt_succ_iff.1 hja))

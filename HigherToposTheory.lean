@@ -1389,3 +1389,6 @@ public import HigherToposTheory.Chapter7.SievePresheaves
 public import HigherToposTheory.Chapter7.StalkFunctors
 public import HigherToposTheory.Chapter7.StalkwiseEquivalences
 public import HigherToposTheory.Chapter5.IndObjects
+public import HigherToposTheory.Chapter1.SimplicialGroupFibrations
+public import HigherToposTheory.Chapter7.StrictCompactOpenSheaves
+public import HigherToposTheory.Chapter7.NonHypercompleteCoherentSpace

@@ -20,7 +20,39 @@ import all HigherToposTheory.Chapter7.CoherentGlobalSections
 import all HigherToposTheory.Chapter7.CoherentSpaceSheaves
 
 /-!
-# doc
+# Strict sheaves on the compact open subsets of a coherent space
+
+Let `X` be a coherent space: a compact space whose compact open subsets form a basis and are stable
+under finite intersections. Sheaves of spaces on `X` are the same as presheaves on the compact open
+subsets which satisfy two finite conditions
+([HTT Theorem 7.3.5.2](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=796)). We use this to
+construct sheaves of spaces from presheaves `G` of Kan complexes on the compact open subsets.
+
+* `isCompactOpenSheaf_strictPresheafDiagram`: the two conditions hold if `G(∅)` is contractible, if
+  `G(U ∪ V)` is the pullback of `G(U)` and `G(V)` over `G(U ∩ V)` in simplicial sets, and if the
+  restriction maps `G(U) ⟶ G(U ∩ V)` are Kan fibrations.
+* `exists_sheafDiagram_eq_strictPresheafDiagram`: then there is a sheaf of spaces on `X` with the
+  restriction `G`.
+* `isNConnective_top_of_local_boundary_fillers`: suppose that every sphere in a value of `G` has a
+  filler after restriction to a neighbourhood of a given point. Then the morphism from the sheaf to
+  the final sheaf is `∞`-connective.
+* `hypercompletion_sheavesOfSpace_ne_top_of_strict`: if moreover `G(X)` is not contractible, then
+  `Shv(X)` is not hypercomplete.
+
+Two general statements about `spaces` are used:
+
+* `isFinal_ofKan_iff_forall_boundary`: a Kan complex is a final object exactly when all spheres in
+  it have fillers.
+* `isFinal_colimitConeApex_of_boundary_fillers`: a directed colimit is final if every sphere in a
+  term has a filler at a later stage.
+
+## Proof
+
+The `∞`-connective morphisms of `Shv(X)` are the morphisms which are equivalences on stalks. The
+compact open neighbourhoods of a point `x` are cofinal among all neighbourhoods, so the stalk is the
+colimit of the spaces `G(V)` over them. This filtered colimit can be formed in simplicial sets.
+Since the boundary of a simplex is finite, a sphere in the colimit comes from a sphere in some
+`G(V)`, and the filler exists by assumption.
 -/
 
 public section
@@ -254,7 +286,8 @@ end Coherent
 
 section Stalks
 
-variable {X : Type u} [TopologicalSpace X] (G : (CompactOpen X)ᵒᵖ ⥤ SSet.{u}) (hG : ∀ V, (G.obj V).KanComplex)
+variable {X : Type u} [TopologicalSpace X] (G : (CompactOpen X)ᵒᵖ ⥤ SSet.{u})
+  (hG : ∀ V, (G.obj V).KanComplex)
 
 /-- The compact open neighbourhoods of a point of the universe lift of `X`. -/
 private def compactNhdsIso (x : ULift.{u + 1} X) :
