@@ -1056,6 +1056,7 @@ public import HigherToposTheory.Chapter4.FirstFiberWeakEquivalence
 public import HigherToposTheory.Chapter4.HFinalVertexSubcategory
 public import HigherToposTheory.Chapter4.CofinalUndercategoryEquivalence
 public import HigherToposTheory.Chapter4.CofinalityColimitCharacterization
+public import HigherToposTheory.Chapter5.FilteredEquivalenceCores
 public import HigherToposTheory.Chapter5.SmallFunctorCoreColimits
 public import HigherToposTheory.Chapter5.FilteredHFinal
 public import HigherToposTheory.Chapter5.CompatibleKanFibrationReplacement
