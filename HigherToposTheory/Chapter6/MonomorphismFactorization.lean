@@ -106,7 +106,8 @@ private theorem exists_square [X.Quasicategory] (E : (Δ[1] : SSet.{u}) ⟶ (iho
               χ ≫ homMk t = φ ∧ χ ≫ homMk l = ψ) ∧
         (IsMonomorphism b → IsMonomorphism t)) := by
   let S := asCylinder E
-  have hrS : SSet.yonedaEquiv.symm r.edge = rightSide ≫ S := hr.symm.trans (cylinder_vertical 1 E).symm
+  have hrS : SSet.yonedaEquiv.symm r.edge = rightSide ≫ S :=
+    hr.symm.trans (cylinder_vertical 1 E).symm
   have hbS : SSet.yonedaEquiv.symm b.edge = bottomSide ≫ S :=
     hb.symm.trans (cylinder_horizontal 1 E).symm
   obtain ⟨w, l, t, hl, ht⟩ := exists_sides S r b hrS hbS
@@ -117,7 +118,8 @@ private theorem exists_square [X.Quasicategory] (E : (Δ[1] : SSet.{u}) ⟶ (iho
   refine ⟨fun v φ ψ h ↦ hS.exists_hom ht hl hrS hbS φ ψ h, fun hm ↦ ?_⟩
   let E' := asArrow ((β_ _ _).hom ≫ S)
   have hE' : IsCartesianEdge (arrowEndpoint X 1) E' :=
-    (isCartesianEdge_horizontalArrowDiagram_iff ((β_ _ _).hom ≫ S)).2 ((isPullbackSquare_swap S).2 hS)
+    (isCartesianEdge_horizontalArrowDiagram_iff ((β_ _ _).hom ≫ S)).2
+      ((isPullbackSquare_swap S).2 hS)
   have hcyl : asCylinder E' = (β_ _ _).hom ≫ S := asCylinder_asArrow _
   refine isTruncatedMorphism_of_same_edge (SSet.yonedaEquiv.symm.injective ?_)
     (((isCartesianEdge_arrowTarget_iff_isLimitDiagram _).1 hE').isTruncatedMorphism_of_pullback
@@ -133,7 +135,8 @@ private theorem constArrow_target {X : SSet.{u}} (f : (Δ[1] : SSet.{u}) ⟶ X) 
     edgeEndpointPoint_one]
 
 /-- A triangle over `c` is a morphism of `X_{/c}` lying over its first edge. -/
-private theorem exists_overcategoryEdge_of_compStruct {X : SSet.{u}} {a b c : X _⦋0⦌} {m : X.Edge a b}
+private theorem exists_overcategoryEdge_of_compStruct {X : SSet.{u}} {a b c : X _⦋0⦌}
+    {m : X.Edge a b}
     {w : X.Edge b c} {f : X.Edge a c} (cs : m.CompStruct w f) :
     ∃ k : (simplicialOvercategory (SSet.const c : (Δ[0] : SSet.{u}) ⟶ X)).Edge
       (overcategoryVertex f) (overcategoryVertex w),
@@ -287,7 +290,8 @@ theorem isMonomorphism_of_map {X Y : SSet.{u}} [X.Quasicategory] [Y.Quasicategor
       (hP _ ((isPullbackSquare_iff_isLimitDiagram_cospan _).2 ((isPullback_cylinder_iff E).2 hE))))
   obtain ⟨w', l', t', hl', ht', -, h'⟩ := exists_square E' (f.map F) (f.map F) (by
       refine (cylinder_vertical 1 E').symm.trans ?_
-      rw [hcyl, ← Category.assoc, cylinder_vertical, SSet.Edge.map_edge, ← SSet.yonedaEquiv_symm_comp]
+      rw [hcyl, ← Category.assoc, cylinder_vertical, SSet.Edge.map_edge,
+        ← SSet.yonedaEquiv_symm_comp]
       exact congrArg (· ≫ F) hr) (by
       refine (cylinder_horizontal 1 E').symm.trans ?_
       rw [hcyl, ← Category.assoc, cylinder_horizontal, SSet.Edge.map_edge,

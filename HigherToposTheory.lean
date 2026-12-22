@@ -1376,3 +1376,9 @@ public import HigherToposTheory.Chapter7.LocalHomotopyDimensionHypercomplete
 public import HigherToposTheory.Chapter5.IndObjects
 public import HigherToposTheory.Chapter6.PresheafMappingContractibility
 public import HigherToposTheory.Chapter6.InitialSheaves
+public import HigherToposTheory.Chapter6.MonomorphismFactorization
+public import HigherToposTheory.Chapter6.DisjointSummandMonomorphisms
+public import HigherToposTheory.Chapter6.PresheafConeComparison
+public import HigherToposTheory.Chapter6.RightKanExtensionLocality
+public import HigherToposTheory.Chapter6.SheavesOnDisjointFamilies
+public import HigherToposTheory.Chapter6.CanonicalSheafProducts

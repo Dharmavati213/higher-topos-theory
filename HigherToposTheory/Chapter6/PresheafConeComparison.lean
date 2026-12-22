@@ -184,13 +184,15 @@ private theorem isLimitDiagram_presheaf_iff {C : SSet.{u}} {K : SSet.{u + 1}}
 
 /-- The Yoneda lemma for cocones: a presheaf carries the opposite of a cocone in `C` to a limit
 cone exactly when maps into it satisfy the section test for the represented cocone. -/
-theorem isLimitDiagram_liftedOppositeCone_iff_sectionSpaceRestriction {C : SSet.{u}} {K : SSet.{u + 1}}
+theorem isLimitDiagram_liftedOppositeCone_iff_sectionSpaceRestriction {C : SSet.{u}}
+    {K : SSet.{u + 1}}
     (q : simplicialJoin K (Δ[0] : SSet.{u + 1}) ⟶ (SSet.uliftFunctor.{u + 1, u}).obj C)
     (F : (SSet.uliftFunctor.{u + 1, u}).obj C.op ⟶ spaces.{u}) :
     IsLimitDiagram (liftedOppositeCone q ≫ F) ↔
       simplicialGeometricWeakEquivalences (sectionSpaceRestriction (simplicialJoinInl K Δ[0])
         (simplicialOvercategoryProjection
-          (SSet.const (functionSpaceVertexEquiv _ _ F) : (Δ[0] : SSet.{u + 1}) ⟶ presheaves C)) (q ≫ printedYonedaEmbedding C)) := by
+          (SSet.const (functionSpaceVertexEquiv _ _ F) : (Δ[0] : SSet.{u + 1}) ⟶ presheaves C))
+          (q ≫ printedYonedaEmbedding C)) := by
   have h₁ : liftedOppositeCone q ≫ printedOppositeYonedaEmbedding C =
       oppositeCoconeDiagram (q ≫ printedYonedaEmbedding C) := by
     rw [liftedOppositeCone, show uliftOpIso C = liftedOpposite C from rfl,

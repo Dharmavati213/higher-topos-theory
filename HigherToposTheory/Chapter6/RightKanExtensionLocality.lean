@@ -16,7 +16,8 @@ import all HigherToposTheory.Chapter7.CoherentSpaceSheaves
 # Right Kan extensions and local equivalences
 
 Let `P` be a full subcategory of an ∞-category `B`, and let `F : B ⟶ C` be a right Kan extension of
-its restriction to `P` ([HTT Definition 4.3.2.2](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=289),
+its restriction to `P`
+([HTT Definition 4.3.2.2](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=289),
 April 2017).
 
 * `isIso_nativePrecomposition_of_isIso_restriction`: a morphism `f` of `Fun(B, C)` whose
@@ -95,7 +96,8 @@ section FinalValues
 
 open PointwiseKanExtension
 
-private theorem nonempty_edge_of_rightCommaLink {B : SSet.{u}} (P : ObjectProperty B.HomotopyCategory)
+private theorem nonempty_edge_of_rightCommaLink {B : SSet.{u}}
+    (P : ObjectProperty B.HomotopyCategory)
     (x : B _⦋0⦌) (k : (rightCommaLink P x) _⦋0⦌) :
     ∃ y : B _⦋0⦌, P (HomotopyCategory.mk y) ∧ Nonempty (B.Edge x y) := by
   let i := (fullSubcategory B P).ι
@@ -137,7 +139,8 @@ theorem isPointwiseRightKan_of_isFinal {B C : SSet.{u}} [B.Quasicategory] [C.Qua
     IsPointwiseRightKan P F := by
   let : (⊤_ SSet.{u}).Quasicategory :=
     (quasicategory_iff_of_isTerminal (𝟙 _) terminalIsTerminal).2 ⟨SSet.innerFibrations.id_mem _⟩
-  let : SSet.InnerFibration (terminal.from C) := (quasicategory_iff_innerFibration C).1 inferInstance
+  let : SSet.InnerFibration (terminal.from C) :=
+    (quasicategory_iff_innerFibration C).1 inferInstance
   intro x
   by_cases hx : P (HomotopyCategory.mk x)
   · refine (isRelativeLimitDiagram_terminal_iff _).1

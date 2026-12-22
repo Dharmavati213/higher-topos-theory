@@ -189,7 +189,8 @@ private theorem isMonomorphism_of_disjoint_aux : IsMonomorphism e := by
     have hc₂ : stdSimplex.δ 2 ≫ c = summand q i := by
       rw [stdSimplex.δ_comp_yonedaEquiv_symm]
       exact (congrArg SSet.yonedaEquiv.symm (ℓ.compStruct e).d₂).trans (edgeWithEndpoints_map _ _ _)
-    have hg : homMk g = homMk ℓ ≫ homMk e := (HomotopyCategory.homMk_comp_homMk (ℓ.compStruct e)).symm
+    have hg : homMk g = homMk ℓ ≫ homMk e :=
+      (HomotopyCategory.homMk_comp_homMk (ℓ.compStruct e)).symm
     obtain ⟨D, hDEnd, hDBase, hD⟩ := hp.2 (SSet.yonedaEquiv.symm g.edge)
       (SSet.const ((arrowVertexEquiv X).symm (SSet.yonedaEquiv.symm e.edge))) (by
         apply SSet.yonedaEquiv.injective
@@ -262,7 +263,8 @@ theorem isMonomorphism_of_disjoint_summands [X.Quasicategory]
     IsMonomorphism e := by
   subst hv
   obtain rfl : x = fun i ↦ SSet.yonedaEquiv (sourcePoint q i) := funext fun i ↦ by
-    rw [show sourcePoint q i = _ from (summand_source q i).symm, ← hℓ, stdSimplex.yonedaEquiv_δ_comp, Equiv.apply_symm_apply, (ℓ i).src_eq]
+    rw [show sourcePoint q i = _ from (summand_source q i).symm, ← hℓ,
+      stdSimplex.yonedaEquiv_δ_comp, Equiv.apply_symm_apply, (ℓ i).src_eq]
   obtain rfl : ℓ = fun i ↦ summandEdge q i := funext fun i ↦
     Edge.ext (SSet.yonedaEquiv.symm.injective
       ((hℓ i).trans (edgeWithEndpoints_map _ _ _).symm))

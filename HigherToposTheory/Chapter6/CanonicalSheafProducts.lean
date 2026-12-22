@@ -20,7 +20,47 @@ import all HigherToposTheory.Chapter6.TruncatedCoproductMorphisms
 import all HigherToposTheory.Chapter7.SpacesEffectiveEpimorphisms
 
 /-!
-DOC
+# Canonical sheaves carry coproducts to products
+
+[HTT, Lemma 6.2.4.4](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=615). Let `C` be a
+small ∞-category with finite limits, `X` a semitopos in which coproducts are disjoint, and
+`f : C ⟶ X` a fully faithful left exact functor. If a small family of morphisms `u a : x a ⟶ c` of
+`C` is such that the `f (u a)` exhibit `f c` as a coproduct of the `f (x a)`, then every sheaf `F`
+for the canonical topology exhibits `F c` as a product of the `F (x a)`.
+
+## Main declarations
+
+- `SiteSheaves.smallCanonicalTopology`: the canonical topology on `C`, for `C : SSet.{u}` and
+  `X : SSet.{u + 1}`. A sieve covers exactly when its lift is a canonical covering in the sense of
+  HTT Definition 6.2.4.1 (`mem_smallCanonicalTopology_iff`).
+- `SiteSheaves.isLimitDiagram_of_isCoproductDiagram_comp`: the lemma, for a cone `q` in `C`.
+- `SiteSheaves.isProductDiagram_familyValueCone`: the lemma, for a family of morphisms.
+- `SiteSheaves.isWeaklyContractible_kanValue_of_isInitial`: the empty family. If `f c` is initial,
+  then `F c` is contractible. This needs neither full faithfulness nor disjointness.
+- `IsInfinityTopos.isLimitDiagram_of_isCoproductDiagram_comp`: the case of an ∞-topos `X`.
+
+## Hypotheses
+
+The Book has no definition of a semitopos. The properties of `X` used here are: small colimits exist
+(`hColim`) and are universal (`hUniv`), and coproducts are disjoint (`hDis`). A semitopos has the
+first two. Effectiveness of groupoids and presentability are not used. Of `C` only pullbacks are
+used, and of `f` only that it is fully faithful and preserves pullbacks. Disjointness is a
+hypothesis of the printed lemma, and it stays a hypothesis in the case of an ∞-topos, where it holds
+by HTT Theorem 6.1.0.6.
+
+## Route
+
+`SiteSheaves.isLimitDiagram_of_disjoint_covering` is applied to the family `u`.
+
+- A sieve containing all `u a` is a canonical covering, by the criterion with subobjects of
+  `isCanonicalCovering_iff_forall_isIso`.
+- An object `d` over `x a` and `x b` with `a ≠ b` has initial image by disjointness
+  (`DisjointCoproductPullback.initial_of_off_diagonal_cone`), so the empty sieve covers `d`.
+- `f (u a)` is the inclusion of a summand, which is a monomorphism by disjointness. Since `f` is
+  fully faithful and preserves pullbacks, `u a` is a monomorphism (`isMonomorphism_of_map`).
+
+Private declarations of the files under `import all` are used for squares and cones over discrete
+diagrams.
 -/
 
 public section
@@ -116,7 +156,8 @@ theorem isCartesianFibration_arrowEndpoint_lift {C : SSet.{u}} [C.Quasicategory]
   let e := uliftHornIso.{u, u + 1} 2 2
   let p' := fullyFaithfulSSetULift.{u, u + 1}.preimage (e.hom ≫ p)
   obtain ⟨v, hv⟩ := isCartesianFibration_arrowTarget_iff_cospanLimits.1 hC p'
-  have hq := isLimitDiagram_printedYonedaLiftedCone _ ((isInfinityLimit_iff_isLimitDiagram _ v).1 hv)
+  have hq := isLimitDiagram_printedYonedaLiftedCone _
+    ((isInfinityLimit_iff_isLimitDiagram _ v).1 hv)
   let q := (simplicialOvercategoryVertexEquiv _ v).val
   have hp : simplicialJoinInr (Δ[0] : SSet.{u + 1}) (Λ[2, 2] : SSet.{u + 1}) ≫
       simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u + 1}) ×ₘ e.inv) ≫
@@ -226,7 +267,8 @@ private theorem admitsPushouts : AdmitsPushouts X := fun p ↦ by
 
 /-- A monomorphism into an initial object is an equivalence. -/
 private theorem isIso_of_isMonomorphism_of_isInitial {z x : X _⦋0⦌} {m : X.Edge z x}
-    (hm : IsMonomorphism m) (hx : LeanFormalizations.Quasicategories.IsInitial X x) : IsIso (homMk m) := by
+    (hm : IsMonomorphism m)
+    (hx : LeanFormalizations.Quasicategories.IsInitial X x) : IsIso (homMk m) := by
   obtain ⟨hI⟩ := ((SimplicialMap.isHInitial_iff_isInitial x).2 hx).isInitial_homotopyCategory
   refine ⟨hI.to _, hm.homMk_cancel ?_, hI.hom_ext _ _⟩
   rw [Category.assoc, hI.hom_ext (hI.to _ ≫ homMk m) (𝟙 _), Category.comp_id, Category.id_comp]
@@ -248,7 +290,8 @@ theorem bot_mem_smallCanonicalTopology {c : C _⦋0⦌}
     isCanonicalCovering_liftedSieve_iff f hUniv hColim]
   exact fun m _ ↦ isIso_of_isMonomorphism_of_isInitial m.isMonomorphism hc
 
-/-- **HTT Lemma 6.2.4.4 for the empty family.** -/
+/-- **HTT Lemma 6.2.4.4 for the empty family.** If the image of `c` in `X` is initial, then the
+value at `c` of every sheaf for the canonical topology is contractible. -/
 theorem isWeaklyContractible_kanValue_of_isInitial {c : C _⦋0⦌}
     (hc : LeanFormalizations.Quasicategories.IsInitial X (f.app (op ⦋0⦌) (ULift.up c)))
     {F : (presheaves C) _⦋0⦌}
@@ -259,7 +302,11 @@ theorem isWeaklyContractible_kanValue_of_isInitial {c : C _⦋0⦌}
     exact ⟨w, ⟨hm, d, ⊥, hd, hw⟩, hw⟩) ((mem_sheavesOnSite_iff _ _).1 hF)
       (bot_mem_smallCanonicalTopology f hC hf hUniv hColim hc)
 
-/-- **HTT Lemma 6.2.4.4.** -/
+/-- **HTT Lemma 6.2.4.4.** Let `f` be a fully faithful functor which preserves pullbacks, from a
+small ∞-category `C` with pullbacks to an ∞-category `X` with universal small colimits and disjoint
+coproducts. If `f` carries the cone `q` over a small discrete diagram of `C` to a coproduct diagram,
+then every sheaf `F` for the canonical topology carries `q` to a limit diagram. The empty family is
+included. -/
 theorem isLimitDiagram_of_isCoproductDiagram_comp (hfull : SimplicialMap.IsFullyFaithful f)
     (hDis : DisjointCoproductPullback.HasDisjointCoproducts X) {A : Type (u + 1)} [Small.{u} A]
     (q : simplicialJoin (nerve (Discrete A)) (Δ[0] : SSet.{u + 1}) ⟶
@@ -285,8 +332,9 @@ theorem isLimitDiagram_of_isCoproductDiagram_comp (hfull : SimplicialMap.IsFully
       SSet.yonedaEquiv (discreteNerveVertex A a ≫ simplicialJoinInl _ Δ[0] ≫ q ≫ f) := by
     rw [← Category.assoc (simplicialJoinInl _ _), SSet.yonedaEquiv_comp]
     rfl
-  refine isLimitDiagram_of_disjoint_covering (isCartesianFibration_arrowEndpoint_lift hC) g q rfl (fun a ↦ rfl) (fun S hS ↦ ?_)
-    (fun a b hab d p r hpr ↦ ?_) (fun a ↦ ?_) ((mem_sheavesOnSite_iff _ _).1 hF)
+  refine isLimitDiagram_of_disjoint_covering (isCartesianFibration_arrowEndpoint_lift hC) g q rfl
+    (fun a ↦ rfl) (fun S hS ↦ ?_) (fun a b hab d p r hpr ↦ ?_) (fun a ↦ ?_)
+      ((mem_sheavesOnSite_iff _ _).1 hF)
   · rw [mem_smallCanonicalTopology_iff, OrderIso.symm_apply_apply,
       isCanonicalCovering_liftedSieve_iff f hUniv hColim]
     intro m hm
@@ -394,7 +442,9 @@ theorem simplicialJoinInr_comp_familyValueCone
     Equiv.apply_symm_apply]
   rfl
 
-/-- **HTT Lemma 6.2.4.4, for a family of morphisms.** -/
+/-- **HTT Lemma 6.2.4.4, for a family of morphisms.** If the morphisms `f (g a)` exhibit `f c` as a
+coproduct of the `f (x a)`, then for every sheaf `F` for the canonical topology the maps `F (g a)`
+exhibit `F c` as a product of the `F (x a)`. -/
 theorem isProductDiagram_familyValueCone (hfull : SimplicialMap.IsFullyFaithful f)
     (hDis : DisjointCoproductPullback.HasDisjointCoproducts X) [Small.{u} A]
     (hg : IsCoproductDiagram (edgeFamilyCone fun a ↦ (liftedEdge (g a)).map f))
@@ -414,7 +464,8 @@ end SiteSheaves
 theorem IsInfinityTopos.smallColimits_universal {X : SSet.{u + 1}}
     (hX : IsInfinityTopos.{u, u + 1} X) :
     HasSmallUniversalColimits.{u + 1, u} X ∧
-      ∀ (K : SSet.{u + 1}) [FunctorToTypes.Small.{u} K] (d : K ⟶ X), ∃ c, IsInfinityColimit d c := by
+      ∀ (K : SSet.{u + 1}) [FunctorToTypes.Small.{u} K] (d : K ⟶ X),
+        ∃ c, IsInfinityColimit d c := by
   have := hX.connectivityAmbient.quasicategory
   obtain ⟨C, _, L, R, hAdj, hR, hL, -⟩ := hX
   let D := (ihom ((SSet.uliftFunctor.{u + 1, u}).obj C.op)).obj spaces.{u}
@@ -444,7 +495,10 @@ theorem IsInfinityTopos.smallColimits_universal {X : SSet.{u + 1}}
     (isInfinityColimit_iff_isColimitDiagram d _).2 ?_⟩
   rwa [Equiv.apply_symm_apply]
 
-/-- **HTT Lemma 6.2.4.4 for an ∞-topos.** -/
+/-- **HTT Lemma 6.2.4.4 for an ∞-topos.** Let `f : C ⟶ X` be a fully faithful left exact functor
+from a small ∞-category with pullbacks to an ∞-topos with disjoint coproducts. If `f` carries `q`
+to a coproduct diagram, then every sheaf for the canonical topology carries `q` to a limit
+diagram. -/
 theorem IsInfinityTopos.isLimitDiagram_of_isCoproductDiagram_comp {C : SSet.{u}} [C.Quasicategory]
     {X : SSet.{u + 1}} [X.Quasicategory] (hX : IsInfinityTopos.{u, u + 1} X)
     (hDis : DisjointCoproductPullback.HasDisjointCoproducts X)

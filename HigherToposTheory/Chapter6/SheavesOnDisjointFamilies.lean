@@ -22,7 +22,47 @@ import all HigherToposTheory.Chapter6.SubterminalPresheaves
 import all HigherToposTheory.Chapter7.SpacesEffectiveEpimorphisms
 
 /-!
-DOC
+# Sheaves carry disjoint covering families to products
+
+Let `J` be a Grothendieck topology on a small ∞-category `C` with pullbacks, and let `g a : x a ⟶ c`
+be a small family of morphisms of `C` such that
+
+- every sieve on `c` containing all `g a` covers `c`;
+- if `a ≠ b` and `d` maps to `x a` and to `x b` over `c`, then the empty sieve covers `d`;
+- every `g a` is a monomorphism.
+
+`SiteSheaves.isLimitDiagram_of_disjoint_covering` shows that a sheaf `F` exhibits `F c` as the
+product of the values `F (x a)`. This is the part of
+[HTT, Lemma 6.2.4.4](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=615) which concerns
+the site alone. The lemma follows in `HigherToposTheory.Chapter6.CanonicalSheafProducts`.
+
+## Route
+
+Let `y` be the Yoneda embedding, `P` the coproduct of the `y (x a)` in presheaves on `C`, and
+`φ : P ⟶ y c` the map given by the `g a`. The cone of values of `F` is a limit exactly when `F` is
+local for `φ` (`PresheafConeComparison`).
+
+1. `φ` factors as an effective epimorphism `P ⟶ R` followed by a monomorphism `R ⟶ y c`. The
+   monomorphism corresponds to the sieve of all morphisms whose Yoneda image factors through it
+   (`correspondsToSieve_factorizationSieve`). This sieve contains all `g a`, so it covers and `F` is
+   local for `R ⟶ y c`.
+2. On an object `d` which the empty sieve does not cover, two points of `P d` over the same
+   morphism `d ⟶ c` lie in the same summand by the second condition, and are equal by the third. So
+   `P d ⟶ y c d` is a monomorphism (`isMonomorphism_valueAt_comparison`), and `P d ⟶ R d` is an
+   equivalence.
+3. The values of `F` at the objects covered by the empty sieve are contractible. So `F` is the right
+   Kan extension of its restriction to the other objects
+   (`isPointwiseRightKan_nonemptyObjects`), and it is local for `P ⟶ R` by step 2 and
+   `isIso_nativePrecomposition_of_isIso_restriction`.
+
+HTT pulls `φ` back along itself and argues after sheafification. Sheafification is not used here.
+
+Sheaves are those of `HigherToposTheory.Chapter6.InitialSheaves` (HTT Definition 6.2.2.6). `C` lies
+in `SSet.{u}`, and its lift to the next universe is `(SSet.uliftFunctor.{u + 1, u}).obj C`;
+`liftedEdge` and `yonedaEdge` are the images of an edge of `C` in the lift and in presheaves.
+
+Private declarations of the files under `import all` are used for the Yoneda embedding on
+homotopy classes, the legs of a cone over a discrete diagram, and effective epimorphisms of spaces.
 -/
 
 public section
@@ -362,7 +402,8 @@ private theorem homMk_comp_homMk_congr' {X : SSet.{u}} [X.Quasicategory] {a b t 
   exact HomotopyCategory.homMk_comp_homMk
     (Edge.CompStruct.mk t.simplex (t.d₂.trans h₁) (t.d₀.trans h₂) (t.d₁.trans h₃))
 
-private theorem isMonomorphism_edgeOfMap {X : SSet.{u}} [X.Quasicategory] {a b : X _⦋0⦌} {w : X.Edge a b}
+private theorem isMonomorphism_edgeOfMap {X : SSet.{u}} [X.Quasicategory] {a b : X _⦋0⦌}
+    {w : X.Edge a b}
     (hw : IsMonomorphism w) : IsMonomorphism (edgeOfMap (SSet.yonedaEquiv.symm w.edge)) := by
   have (a' b' : X _⦋0⦌) (w' : X.Edge a' b') (h : w'.edge = w.edge) : IsMonomorphism w' := by
     obtain rfl : a = a' := by rw [← w.src_eq, ← h, w'.src_eq]
@@ -430,7 +471,11 @@ private theorem isPointwiseRightKan_nonemptyObjects
       ((isIso_toKanHomotopyCategory_map_iff_of_kan _).1
         ((isWeaklyContractible_iff_isIso_toKanHomotopyCategory_map _).1 h)))
 
-/-- **Sheaves carry disjoint covering families to products.** -/
+/-- **Sheaves carry disjoint covering families to products.** Let `C` have pullbacks and let `q` be
+the cone given by a small family of monomorphisms `g a : x a ⟶ c`. Suppose that every sieve on `c`
+containing all `g a` covers, and that the empty sieve covers every object which maps to `x a` and to
+`x b` over `c` for some `a ≠ b`. Then every sheaf `F` carries `q` to a limit diagram, that is, `F c`
+is the product of the values `F (x a)`. -/
 theorem isLimitDiagram_of_disjoint_covering
     [((SSet.uliftFunctor.{u + 1, u}).obj C).Quasicategory]
     (hC : IsCartesianFibration (arrowEndpoint ((SSet.uliftFunctor.{u + 1, u}).obj C) 1))
