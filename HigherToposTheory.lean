@@ -1611,3 +1611,5 @@ public import HigherToposTheory.Chapter6.ConnectiveObjects
 public import HigherToposTheory.Chapter6.ComponentsOfDiagrams
 public import HigherToposTheory.Chapter6.ConnectedObjects
 public import HigherToposTheory.Chapter7.EilenbergMacLaneObjects
+public import HigherToposTheory.Chapter5.ClassifiedRightExactness
+public import HigherToposTheory.Chapter5.LocalizationAtMorphisms
