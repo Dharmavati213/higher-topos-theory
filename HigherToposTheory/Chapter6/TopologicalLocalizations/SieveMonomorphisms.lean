@@ -4,7 +4,6 @@ public import HigherToposTheory.Chapter6.TopologicalLocalizations.RepresentableS
 
 import all HigherToposTheory.Chapter1.SpacesComponents
 import all HigherToposTheory.Chapter5.PrintedYoneda
-import all HigherToposTheory.Chapter1.SpacesComponents
 import all HigherToposTheory.Chapter5.PrintedYonedaMapping
 import HigherToposTheory.Chapter1.CoherentRealizationHoms
 import HigherToposTheory.Chapter1.DiscreteSimplicialCategory
@@ -393,7 +392,7 @@ def monoOfHomotopySieve {C : SSet.{u}} {c : C _⦋0⦌}
   MonoidalClosed.curry (sieveArrowUncurry S)
 
 /-- The canonical monomorphism `U_R ↪ j(c)` in `presheaves C` associated to an `ObjectSieve c`. -/
-def monoOfSieve {C : SSet.{u}} [C.Quasicategory] {c : C _⦋0⦌}
+@[expose] def monoOfSieve {C : SSet.{u}} [C.Quasicategory] {c : C _⦋0⦌}
     (R : ObjectSieve c) :
     (Δ[1] : SSet.{u + 1}) ⟶ presheaves C :=
   monoOfHomotopySieve ((sieveEquivObjectSieve c).symm R)
@@ -1230,7 +1229,7 @@ structure RepresentableSubobject {C : SSet.{u}} (c : C _⦋0⦌) where
 
 /-- Two monomorphisms `u₁, u₂` into `j(c)` are equivalent if they are isomorphic over `j(c)`
 in the homotopy category of `presheaves C`. -/
-def representableSubobjectSetoid {C : SSet.{u}} (c : C _⦋0⦌) :
+@[expose] def representableSubobjectSetoid {C : SSet.{u}} (c : C _⦋0⦌) :
     Setoid (RepresentableSubobject c) where
   r u₁ u₂ :=
     ∃ e : HomotopyCategory.mk (edgeSource u₁.arrow) ≅ HomotopyCategory.mk (edgeSource u₂.arrow),
@@ -1423,6 +1422,738 @@ theorem representableSubobjectClassesEquivSieve_symm_apply {C : SSet.{u}} [C.Qua
       representableSubobjectClass
         ⟨monoOfSieve R, monoOfSieve_target R, isMonomorphism_monoOfSieve R⟩ :=
   rfl
+
+/-! ### Section 4: Path-component comparisons for discrete-sheaf locality tests -/
+
+/-- For any simplicial set `A`, vertex `d`, and edge `f : Δ[1] ⟶ A`, the map on `π₀` induced
+by `printedYonedaEdge f ≫ evalAtVertex (printedYonedaEvaluationVertex d) spaces` is bijective if
+and only if postcomposition by `homMk (edgeOfMap f)` is bijective on `Hom_{hA}(d, -)`. -/
+theorem bijective_mapπ₀_printedYoneda_eval_edge_iff {A : SSet.{u}} (d : A _⦋0⦌)
+    (f : (Δ[1] : SSet.{u}) ⟶ A) :
+    Function.Bijective (mapπ₀ (spacesHom (Edge.mk' (SSet.yonedaEquiv
+      (printedYonedaEdge f ≫
+        (evalAtVertex (printedYonedaEvaluationVertex d) spaces.{u} :
+          presheaves A ⟶ spaces.{u}))))).hom) ↔
+    Function.Bijective (fun g : HomotopyCategory.mk d ⟶ HomotopyCategory.mk (edgeSource f) ↦
+      g ≫ homMk (edgeOfMap f)) := by
+  let ev : presheaves A ⟶ spaces.{u} := evalAtVertex (printedYonedaEvaluationVertex d) spaces.{u}
+  let e_f := edgeOfMap f
+  let e_ev : spaces.{u}.Edge (ev.app (op ⦋0⦌) (printedYonedaVertex (edgeSource f)))
+      (ev.app (op ⦋0⦌) (printedYonedaVertex (edgeTarget f))) :=
+    (Edge.mk (ULift.up.{u + 1} e_f.edge) (congrArg ULift.up e_f.src_eq)
+      (congrArg ULift.up e_f.tgt_eq)).map (printedYonedaEmbedding A ≫ ev)
+  let e_mk := Edge.mk' (SSet.yonedaEquiv (printedYonedaEdge f ≫ ev))
+  have hedge : e_mk.edge = e_ev.edge := by
+    change SSet.yonedaEquiv (printedYonedaEdge f ≫ ev) =
+      (printedYonedaEmbedding A ≫ ev).app (op ⦋1⦌) (ULift.up.{u + 1} (SSet.yonedaEquiv f))
+    rw [SSet.yonedaEquiv_comp]
+    have hpy : SSet.yonedaEquiv (printedYonedaEdge f) =
+        (printedYonedaEmbedding A).app (op ⦋1⦌) (ULift.up.{u + 1} (SSet.yonedaEquiv f)) := by
+      unfold printedYonedaEdge
+      rw [SSet.yonedaEquiv_comp]
+      rfl
+    rw [hpy]
+    rfl
+  have hbij_edge : Function.Bijective (mapπ₀ (spacesHom e_mk).hom) ↔
+      Function.Bijective (mapπ₀ (spacesHom e_ev).hom) := by
+    have hgen : ∀ {x₁ y₁ x₂ y₂ : spaces.{u} _⦋0⦌} (hx : x₁ = x₂) (hy : y₁ = y₂)
+        (a : spaces.{u}.Edge x₁ y₁) (b : spaces.{u}.Edge x₂ y₂), a.edge = b.edge →
+        (Function.Bijective (mapπ₀ (spacesHom a).hom) ↔
+          Function.Bijective (mapπ₀ (spacesHom b).hom)) := by
+      rintro _ _ _ _ rfl rfl a b hab; rw [Edge.ext hab]
+    exact hgen ((edge_δ_one (printedYonedaEdge f ≫ ev)).trans rfl)
+      ((edge_δ_zero (printedYonedaEdge f ≫ ev)).trans rfl) e_mk e_ev hedge
+  rw [hbij_edge]
+  let ψ (w : A _⦋0⦌) :
+      π₀ (spaces.vertexEquiv (ev.app (op ⦋0⦌) (printedYonedaVertex w))).obj ≃
+        (SimplicialComponents.of (printedYonedaObject d) ⟶
+          (rsComponentFunctor A).obj (HomotopyCategory.mk w)) :=
+    (Equiv.cast (congrArg (fun K : KanCat.{u} ↦ π₀ K.obj) (printedYoneda_eval_vertex d w))).trans
+      ((SimplicialComponents.homEquiv (printedYonedaObject d) (printedYonedaObject w)).symm.trans
+        (Iso.homCongr (Iso.refl _) (eqToIso (rsComponentFunctor_obj_mk A w).symm)))
+  have hcast_hom : ∀ {K₁ K₂ : KanCat.{u}} (hK : K₁ = K₂) (q : π₀ K₁.obj),
+      Equiv.cast (congrArg (fun K : KanCat.{u} ↦ π₀ K.obj) hK) q = mapπ₀ (eqToHom hK).hom q := by
+    rintro _ _ rfl _; simp
+  have hsq : (fun h ↦ h ≫ (rsComponentFunctor A).map (homMk e_f)) ∘ ψ (edgeSource f) =
+      ψ (edgeTarget f) ∘ mapπ₀ (spacesHom e_ev).hom := by
+    funext p
+    have hnat := printedYoneda_eval_edge_naturality d (edgeSource f) (edgeTarget f) e_f p
+    have hG : (printedYonedaHomotopyFunctor A ⋙ mapHomotopyCategory ev ⋙ spacesπ₀).map (homMk e_f) p =
+        mapπ₀ (spacesHom e_ev).hom p := by
+      have h1 : (printedYonedaHomotopyFunctor A ⋙ mapHomotopyCategory ev).map (homMk e_f) =
+          homMk e_ev := by
+        change (mapHomotopyCategory ev).map ((mapHomotopyCategory (printedYonedaEmbedding A)).map
+          ((uliftHomotopyFunctor A).map (homMk e_f))) = homMk e_ev
+        rw [uliftHomotopyFunctor_map_homMk, SSet.mapHomotopyCategory_map_homMk,
+          SSet.mapHomotopyCategory_map_homMk]
+        rfl
+      exact (congrArg (fun (g : HomotopyCategory.mk (ev.app (op ⦋0⦌) (printedYonedaVertex (edgeSource f))) ⟶
+          HomotopyCategory.mk (ev.app (op ⦋0⦌) (printedYonedaVertex (edgeTarget f)))) ↦
+          spacesπ₀.map g p) h1).trans (spacesπ₀_map_homMk e_ev p)
+    rw [hG] at hnat
+    have hψ (w : A _⦋0⦌) (q) :
+        ψ w q = (SimplicialComponents.homEquiv (printedYonedaObject d) (printedYonedaObject w)).symm
+          (mapπ₀ (eqToHom (printedYoneda_eval_vertex d w)).hom q) ≫
+          eqToHom (rsComponentFunctor_obj_mk A w).symm := by
+      change 𝟙 _ ≫ (SimplicialComponents.homEquiv (printedYonedaObject d) (printedYonedaObject w)).symm
+          (Equiv.cast (congrArg (fun K : KanCat.{u} ↦ π₀ K.obj) (printedYoneda_eval_vertex d w)) q) ≫
+          (eqToIso (rsComponentFunctor_obj_mk A w).symm).hom = _
+      rw [Category.id_comp, hcast_hom (printedYoneda_eval_vertex d w) q]
+      rfl
+    simp only [Function.comp_apply, hψ]
+    exact hnat.symm
+  obtain ⟨ff⟩ := rsComponentFunctor_fullyFaithful A
+  let χ (w : A _⦋0⦌) :
+      (HomotopyCategory.mk d ⟶ HomotopyCategory.mk w) ≃
+        (SimplicialComponents.of (printedYonedaObject d) ⟶
+          (rsComponentFunctor A).obj (HomotopyCategory.mk w)) :=
+    ff.homEquiv.trans (Iso.homCongr (eqToIso (rsComponentFunctor_obj_mk A d)) (Iso.refl _))
+  have hsq2 : (fun h ↦ h ≫ (rsComponentFunctor A).map (homMk e_f)) ∘ χ (edgeSource f) =
+      χ (edgeTarget f) ∘ (fun g ↦ g ≫ homMk e_f) := by
+    funext g
+    change (eqToHom (rsComponentFunctor_obj_mk A d).symm ≫ (rsComponentFunctor A).map g ≫ 𝟙 _) ≫
+        (rsComponentFunctor A).map (homMk e_f) =
+      eqToHom (rsComponentFunctor_obj_mk A d).symm ≫ (rsComponentFunctor A).map (g ≫ homMk e_f) ≫ 𝟙 _
+    rw [Functor.map_comp]; simp [Category.assoc]
+  have h1 : Function.Bijective (mapπ₀ (spacesHom e_ev).hom) ↔
+      Function.Bijective (fun h : SimplicialComponents.of (printedYonedaObject d) ⟶
+        (rsComponentFunctor A).obj (HomotopyCategory.mk (edgeSource f)) ↦
+          h ≫ (rsComponentFunctor A).map (homMk e_f)) := by
+    rw [← Function.Bijective.of_comp_iff' (ψ (edgeTarget f)).bijective, ← hsq,
+      Function.Bijective.of_comp_iff _ (ψ (edgeSource f)).bijective]
+  have h2 : Function.Bijective (fun g : HomotopyCategory.mk d ⟶ HomotopyCategory.mk (edgeSource f) ↦
+        g ≫ homMk e_f) ↔
+      Function.Bijective (fun h : SimplicialComponents.of (printedYonedaObject d) ⟶
+        (rsComponentFunctor A).obj (HomotopyCategory.mk (edgeSource f)) ↦
+          h ≫ (rsComponentFunctor A).map (homMk e_f)) := by
+    rw [← Function.Bijective.of_comp_iff' (χ (edgeTarget f)).bijective, ← hsq2,
+      Function.Bijective.of_comp_iff _ (χ (edgeSource f)).bijective]
+  exact h1.trans h2.symm
+
+private theorem injective_mapπ₀_componentSubcomplex_ι {Y : SSet.{u}} [Y.KanComplex]
+    (P : Set (π₀ Y)) :
+    Function.Injective (mapπ₀ (componentSubcomplex Y P).ι) := by
+  let Z : SSet.{u} := componentSubcomplex Y P
+  have hlift : ∀ {z : Y _⦋0⦌}, π₀.mk z ∈ P →
+      ∃ w : Z _⦋0⦌, w.val = z := by
+    intro z hz
+    refine ⟨⟨z, fun i ↦ ?_⟩, rfl⟩
+    have hc : SimplexCategory.const ⦋0⦌ ⦋0⦌ i = 𝟙 ⦋0⦌ := Subsingleton.elim _ _
+    rw [hc, op_id, CategoryTheory.Functor.map_id]
+    exact hz
+  have hmem_of_sub : ∀ (w : Z _⦋0⦌), π₀.mk w.val ∈ P := by
+    intro w
+    have hw := w.property 0
+    have hc : SimplexCategory.const ⦋0⦌ ⦋0⦌ 0 = 𝟙 ⦋0⦌ := Subsingleton.elim _ _
+    rw [hc, op_id, CategoryTheory.Functor.map_id] at hw
+    exact hw
+  have hgen : ∀ {u v : Y _⦋0⦌},
+      Relation.EqvGen (fun a b : Y _⦋0⦌ ↦ Nonempty (Y.Edge a b)) u v →
+      ∀ (x y : Z _⦋0⦌), x.val = u → y.val = v →
+      Relation.EqvGen (fun a b : Z _⦋0⦌ ↦ Nonempty (Z.Edge a b)) x y := by
+    intro u v huv
+    induction huv with
+    | refl _ =>
+      intro x y hx hy
+      rw [Subtype.ext (hx.trans hy.symm)]
+      exact Relation.EqvGen.refl _
+    | symm _ _ _ ih =>
+      intro x y hx hy
+      exact Relation.EqvGen.symm _ _ (ih y x hy hx)
+    | trans a b c hab hbc ih₁ ih₂ =>
+      intro x y hx hy
+      have hba : π₀.mk b = π₀.mk a := ((π₀.mk_eq_mk_iff a b).2 hab).symm
+      have hbP : π₀.mk b ∈ P := by
+        rw [hba, ← hx]
+        exact hmem_of_sub x
+      obtain ⟨w, hw⟩ := hlift hbP
+      exact Relation.EqvGen.trans _ w _ (ih₁ x w hx hw) (ih₂ w y hw hy)
+    | rel u v h =>
+      intro x y hx hy
+      obtain ⟨e⟩ := h
+      have hmem : ∀ i : Fin 2, π₀.mk (Y.map (SimplexCategory.const ⦋0⦌ ⦋1⦌ i).op e.edge) ∈ P := by
+        intro i
+        fin_cases i
+        · have h0 : Y.map (SimplexCategory.const ⦋0⦌ ⦋1⦌ ⟨0, by decide⟩).op e.edge = u := by
+            have : SimplexCategory.const ⦋0⦌ ⦋1⦌ ⟨0, by decide⟩ = SimplexCategory.δ (1 : Fin 2) := by
+              ext k; fin_cases k; rfl
+            rw [this]; exact e.src_eq
+          dsimp only; rw [h0, ← hx]; exact hmem_of_sub x
+        · have h1 : Y.map (SimplexCategory.const ⦋0⦌ ⦋1⦌ ⟨1, by decide⟩).op e.edge = v := by
+            have : SimplexCategory.const ⦋0⦌ ⦋1⦌ ⟨1, by decide⟩ = SimplexCategory.δ (0 : Fin 2) := by
+              ext k; fin_cases k; rfl
+            rw [this]; exact e.tgt_eq
+          dsimp only; rw [h1, ← hy]; exact hmem_of_sub y
+      exact Relation.EqvGen.rel _ _
+        ⟨Edge.mk ⟨e.edge, hmem⟩ (Subtype.ext (e.src_eq.trans hx.symm))
+          (Subtype.ext (e.tgt_eq.trans hy.symm))⟩
+  intro a b hab
+  obtain ⟨x, rfl⟩ := π₀.mk_surjective a
+  obtain ⟨y, rfl⟩ := π₀.mk_surjective b
+  rw [mapπ₀_mk, mapπ₀_mk, π₀.mk_eq_mk_iff] at hab
+  exact (π₀.mk_eq_mk_iff x y).2 (hgen hab x y rfl rfl)
+
+private theorem sieveEdge_simplicialNerveEdgeHom_props {C : SSet.{u}} {c : C _⦋0⦌}
+    (S : Sieve (HomotopyCategory.mk c))
+    (F : cosimplicialThickening.obj ⦋1⦌ ⟶ realizationSingularCategory C) :
+    let Fop : cosimplicialThickening.obj ⦋1⦌ ⟶ O (realizationSingularCategory C) :=
+      (reversedNerveIso (realizationSingularCategory C)).hom.app (op ⦋1⦌) (SSet.opObjEquiv.symm F)
+    let fF := thickeningFunctorHom
+      (C := ForgetEnrichment SSet.{u} (realizationSingularCategory C)) F thickenedIntervalPath
+    let σb : spaces.{u} _⦋1⦌ :=
+      (SimplicialCategoryProduct.pair Fop
+        (constantLabel (cosimplicialThickening.obj ⦋1⦌) I₂ (ULift.up (1 : Fin 2)))).comp SSet.{u}
+        (sieveArrowEnrichedFunctor S)
+    let σa : spaces.{u} _⦋1⦌ :=
+      (SimplicialCategoryProduct.pair Fop
+        (constantLabel (cosimplicialThickening.obj ⦋1⦌) I₂ (ULift.up (0 : Fin 2)))).comp SSet.{u}
+        (sieveArrowEnrichedFunctor S)
+    (∀ (h : (F.obj ⟨⟨1⟩⟩ ⟶[SSet.{u}] printedYonedaObject c) _⦋0⦌),
+      (simplicialNerveEdgeHom σb).hom.app (op ⦋0⦌) h =
+        (eComp SSet.{u} (F.obj ⟨⟨0⟩⟩) (F.obj ⟨⟨1⟩⟩) (printedYonedaObject c)).app (op ⦋0⦌)
+          ((eHomEquiv SSet.{u} fF).app (op ⦋0⦌) PUnit.unit, h)) ∧
+    ((simplicialNerveEdgeHom σa : sieveSubKan S (F.obj ⟨⟨1⟩⟩) ⟶ sieveSubKan S (F.obj ⟨⟨0⟩⟩)) ≫
+        ObjectProperty.homMk (sieveSubIncl S (F.obj ⟨⟨0⟩⟩)) =
+      ObjectProperty.homMk (sieveSubIncl S (F.obj ⟨⟨1⟩⟩)) ≫
+        (simplicialNerveEdgeHom σb : fullRepKan c (F.obj ⟨⟨1⟩⟩) ⟶ fullRepKan c (F.obj ⟨⟨0⟩⟩))) := by
+  intro Fop fF σb σa
+  have hFop_path : (Fop.map ⟨⟨0⟩⟩ ⟨⟨1⟩⟩).app (op ⦋0⦌)
+      ((eHomEquiv SSet.{u} thickenedIntervalPath).app (op ⦋0⦌) PUnit.unit) =
+      (eHomEquiv SSet.{u} fF).app (op ⦋0⦌) PUnit.unit := by
+    have hsub : Subsingleton (((⟨⟨0⟩⟩ : cosimplicialThickening.{u}.obj ⦋1⦌) ⟶[SSet.{u}] ⟨⟨1⟩⟩) _⦋0⦌) := by
+      have hpath : Subsingleton ((⟨⟨0⟩⟩ : SimplicialThickening (ULift.{u} (Fin 2))) ⟶ ⟨⟨1⟩⟩) := by
+        refine ⟨fun p q ↦ SimplicialThickening.hom_ext _ _ p q fun t ↦ ?_⟩
+        have hmem (r : (⟨⟨0⟩⟩ : SimplicialThickening (ULift.{u} (Fin 2))) ⟶ ⟨⟨1⟩⟩) : t ∈ r.I := by
+          obtain ⟨t⟩ := t
+          fin_cases t
+          · exact r.left
+          · exact r.right
+        exact iff_of_true (hmem p) (hmem q)
+      exact ⟨fun p q ↦ CategoryTheory.Functor.ext (fun _ ↦ Subsingleton.elim _ _)
+        fun _ _ _ ↦ InducedCategory.hom_ext (Subsingleton.elim _ _)⟩
+    have h1 := eHomEquiv_thickeningFunctorHom
+      (C := ForgetEnrichment SSet.{u} (realizationSingularCategory C)) F thickenedIntervalPath
+    have h2 : (F.map ⟨⟨0⟩⟩ ⟨⟨1⟩⟩).app (op ⦋0⦌)
+        ((eHomEquiv SSet.{u} thickenedIntervalPath).app (op ⦋0⦌) PUnit.unit) =
+        (eHomEquiv SSet.{u} fF).app (op ⦋0⦌) PUnit.unit :=
+      (ConcreteCategory.congr_hom (NatTrans.congr_app h1 (op ⦋0⦌)) PUnit.unit).symm
+    change (F.map ⟨⟨0⟩⟩ ⟨⟨1⟩⟩).app (op ⦋0⦌)
+        (((NativeCoherentOpposite.revForward ⦋1⦌).map ⟨⟨0⟩⟩ ⟨⟨1⟩⟩).app (op ⦋0⦌)
+          ((eHomEquiv SSet.{u} thickenedIntervalPath).app (op ⦋0⦌) PUnit.unit)) = _
+    rw [@Subsingleton.elim _ hsub
+      (((NativeCoherentOpposite.revForward ⦋1⦌).map ⟨⟨0⟩⟩ ⟨⟨1⟩⟩).app (op ⦋0⦌)
+        ((eHomEquiv SSet.{u} thickenedIntervalPath).app (op ⦋0⦌) PUnit.unit))
+      ((eHomEquiv SSet.{u} thickenedIntervalPath).app (op ⦋0⦌) PUnit.unit)]
+    exact h2
+  refine ⟨fun h ↦ ?_, ?_⟩
+  · have h1 : eHomEquiv SSet.{u} (simplicialNerveEdgeHom σb) =
+        eHomEquiv SSet.{u} thickenedIntervalPath ≫ σb.map ⟨⟨0⟩⟩ ⟨⟨1⟩⟩ :=
+      eHomEquiv_thickeningFunctorHom σb thickenedIntervalPath
+    have h2 := congrArg (fun k : 𝟙_ SSet.{u} ⟶ (σb.obj ⟨⟨0⟩⟩ ⟶[SSet.{u}] σb.obj ⟨⟨1⟩⟩) ↦
+      ((ihom.ev (σb.obj ⟨⟨0⟩⟩).obj).app (σb.obj ⟨⟨1⟩⟩).obj).app (op ⦋0⦌) (h, k.app (op ⦋0⦌) PUnit.unit)) h1
+    have hL : ((ihom.ev (σb.obj ⟨⟨0⟩⟩).obj).app (σb.obj ⟨⟨1⟩⟩).obj).app (op ⦋0⦌)
+        (h, (eHomEquiv SSet.{u} (simplicialNerveEdgeHom σb)).app (op ⦋0⦌) PUnit.unit) =
+        (simplicialNerveEdgeHom σb).hom.app (op ⦋0⦌) h := rfl
+    rw [hL] at h2
+    rw [h2]
+    refine (eval_curry (sieveArrowAction S (Fop.obj ⟨⟨0⟩⟩, ULift.up 1)
+        (Fop.obj ⟨⟨1⟩⟩, ULift.up 1)) h _).trans ?_
+    have hval := sieveArrowAction_val S (Fop.obj ⟨⟨0⟩⟩, ULift.up 1) (Fop.obj ⟨⟨1⟩⟩, ULift.up 1)
+      (op ⦋0⦌) h (((SimplicialCategoryProduct.pair Fop
+        (constantLabel (cosimplicialThickening.obj ⦋1⦌) I₂ (ULift.up (1 : Fin 2)))).map ⟨⟨0⟩⟩ ⟨⟨1⟩⟩).app (op ⦋0⦌)
+        ((eHomEquiv SSet.{u} thickenedIntervalPath).app (op ⦋0⦌) PUnit.unit))
+    refine hval.trans ?_
+    rw [show ((((SimplicialCategoryProduct.pair Fop
+        (constantLabel (cosimplicialThickening.obj ⦋1⦌) I₂ (ULift.up (1 : Fin 2)))).map ⟨⟨0⟩⟩ ⟨⟨1⟩⟩).app (op ⦋0⦌)
+        ((eHomEquiv SSet.{u} thickenedIntervalPath).app (op ⦋0⦌) PUnit.unit))).1 =
+        (Fop.map ⟨⟨0⟩⟩ ⟨⟨1⟩⟩).app (op ⦋0⦌)
+          ((eHomEquiv SSet.{u} thickenedIntervalPath).app (op ⦋0⦌) PUnit.unit) from rfl,
+      hFop_path]
+    rfl
+  · apply ObjectProperty.hom_ext; apply SSet.hom_ext; intro d'; apply ConcreteCategory.hom_ext; intro z
+    have h1a : eHomEquiv SSet.{u} (simplicialNerveEdgeHom σa) =
+        eHomEquiv SSet.{u} thickenedIntervalPath ≫ σa.map ⟨⟨0⟩⟩ ⟨⟨1⟩⟩ :=
+      eHomEquiv_thickeningFunctorHom σa thickenedIntervalPath
+    have h1b : eHomEquiv SSet.{u} (simplicialNerveEdgeHom σb) =
+        eHomEquiv SSet.{u} thickenedIntervalPath ≫ σb.map ⟨⟨0⟩⟩ ⟨⟨1⟩⟩ :=
+      eHomEquiv_thickeningFunctorHom σb thickenedIntervalPath
+    have h2a := congrArg (fun k : 𝟙_ SSet.{u} ⟶ (σa.obj ⟨⟨0⟩⟩ ⟶[SSet.{u}] σa.obj ⟨⟨1⟩⟩) ↦
+      (((ihom.ev (σa.obj ⟨⟨0⟩⟩).obj).app (σa.obj ⟨⟨1⟩⟩).obj).app d' (z, k.app d' PUnit.unit)).val) h1a
+    have h2b := congrArg (fun k : 𝟙_ SSet.{u} ⟶ (σb.obj ⟨⟨0⟩⟩ ⟶[SSet.{u}] σb.obj ⟨⟨1⟩⟩) ↦
+      ((ihom.ev (σb.obj ⟨⟨0⟩⟩).obj).app (σb.obj ⟨⟨1⟩⟩).obj).app d' (z.val, k.app d' PUnit.unit)) h1b
+    have hLa : (((ihom.ev (σa.obj ⟨⟨0⟩⟩).obj).app (σa.obj ⟨⟨1⟩⟩).obj).app d'
+        (z, (eHomEquiv SSet.{u} (simplicialNerveEdgeHom σa)).app d' PUnit.unit)).val =
+        ((simplicialNerveEdgeHom σa).hom.app d' z).val := rfl
+    have hLb : ((ihom.ev (σb.obj ⟨⟨0⟩⟩).obj).app (σb.obj ⟨⟨1⟩⟩).obj).app d'
+        (z.val, (eHomEquiv SSet.{u} (simplicialNerveEdgeHom σb)).app d' PUnit.unit) =
+        (simplicialNerveEdgeHom σb).hom.app d' z.val := rfl
+    rw [hLa] at h2a; rw [hLb] at h2b
+    change ((simplicialNerveEdgeHom σa).hom.app d' z).val = (simplicialNerveEdgeHom σb).hom.app d' z.val
+    rw [h2a, h2b]
+    have heva := congrArg Subtype.val (eval_curry (sieveArrowAction S (Fop.obj ⟨⟨0⟩⟩, ULift.up 0)
+        (Fop.obj ⟨⟨1⟩⟩, ULift.up 0)) z (((SimplicialCategoryProduct.pair Fop
+        (constantLabel (cosimplicialThickening.obj ⦋1⦌) I₂ (ULift.up (0 : Fin 2)))).map ⟨⟨0⟩⟩ ⟨⟨1⟩⟩).app d'
+        ((eHomEquiv SSet.{u} thickenedIntervalPath).app d' PUnit.unit)))
+    have hevb := eval_curry (sieveArrowAction S (Fop.obj ⟨⟨0⟩⟩, ULift.up 1)
+        (Fop.obj ⟨⟨1⟩⟩, ULift.up 1)) z.val (((SimplicialCategoryProduct.pair Fop
+        (constantLabel (cosimplicialThickening.obj ⦋1⦌) I₂ (ULift.up (1 : Fin 2)))).map ⟨⟨0⟩⟩ ⟨⟨1⟩⟩).app d'
+        ((eHomEquiv SSet.{u} thickenedIntervalPath).app d' PUnit.unit))
+    have hvala := sieveArrowAction_val S (Fop.obj ⟨⟨0⟩⟩, ULift.up 0) (Fop.obj ⟨⟨1⟩⟩, ULift.up 0) d' z
+      (((SimplicialCategoryProduct.pair Fop
+        (constantLabel (cosimplicialThickening.obj ⦋1⦌) I₂ (ULift.up (0 : Fin 2)))).map ⟨⟨0⟩⟩ ⟨⟨1⟩⟩).app d'
+        ((eHomEquiv SSet.{u} thickenedIntervalPath).app d' PUnit.unit))
+    have hvalb := sieveArrowAction_val S (Fop.obj ⟨⟨0⟩⟩, ULift.up 1) (Fop.obj ⟨⟨1⟩⟩, ULift.up 1) d' z.val
+      (((SimplicialCategoryProduct.pair Fop
+        (constantLabel (cosimplicialThickening.obj ⦋1⦌) I₂ (ULift.up (1 : Fin 2)))).map ⟨⟨0⟩⟩ ⟨⟨1⟩⟩).app d'
+        ((eHomEquiv SSet.{u} thickenedIntervalPath).app d' PUnit.unit))
+    exact (heva.trans hvala).trans (hevb.trans hvalb).symm
+
+/-- Natural identification of the path components of `U_S` (`edgeSource (monoOfHomotopySieve S)`)
+and `j(c)` (`edgeTarget (monoOfHomotopySieve S)`) with the sieve `S` and the representable
+functor `hC(-, c)`. -/
+theorem monoOfHomotopySieve_piZero_equiv {C : SSet.{u}} {c : C _⦋0⦌}
+    (S : Sieve (HomotopyCategory.mk c)) :
+    let u := monoOfHomotopySieve S
+    let a : SSet.uliftFunctor.obj C.op ⟶ spaces.{u} :=
+      (functionSpaceVertexEquiv (SSet.uliftFunctor.obj C.op) spaces.{u}).symm (edgeSource u)
+    let b : SSet.uliftFunctor.obj C.op ⟶ spaces.{u} :=
+      (functionSpaceVertexEquiv (SSet.uliftFunctor.obj C.op) spaces.{u}).symm (edgeTarget u)
+    ∃ (eSrc : ∀ d : C _⦋0⦌,
+        π₀ (spaces.vertexEquiv (a.app (op ⦋0⦌) (printedYonedaEvaluationVertex d))).obj ≃
+          { f : HomotopyCategory.mk d ⟶ HomotopyCategory.mk c // S.arrows f })
+      (eTgt : ∀ d : C _⦋0⦌,
+        π₀ (spaces.vertexEquiv (b.app (op ⦋0⦌) (printedYonedaEvaluationVertex d))).obj ≃
+          (HomotopyCategory.mk d ⟶ HomotopyCategory.mk c)),
+      (∀ d x,
+        eTgt d (spacesπ₀.map (homMk (((edgeOfMap u).map
+            (evalAtVertex (printedYonedaEvaluationVertex d) spaces.{u} :
+              presheaves C ⟶ spaces.{u})).ofEq
+          (by
+            change (evalAtVertex (printedYonedaEvaluationVertex d) spaces.{u}).app (op ⦋0⦌)
+                (edgeSource u) = a.app (op ⦋0⦌) (printedYonedaEvaluationVertex d)
+            rw [← (functionSpaceVertexEquiv (SSet.uliftFunctor.obj C.op) spaces.{u}).apply_symm_apply
+              (edgeSource u)]
+            rw [← Equiv.apply_symm_apply SSet.yonedaEquiv
+              (functionSpaceVertexEquiv (SSet.uliftFunctor.obj C.op) spaces.{u} a),
+              ← SSet.yonedaEquiv_comp, comp_evalAtVertex]
+            have hunc : uncurry (SSet.yonedaEquiv.symm
+                (functionSpaceVertexEquiv (SSet.uliftFunctor.obj C.op) spaces.{u} a)) =
+                fst _ _ ≫ a := by
+              have h0 : (SSet.const (stdSimplex.obj₀Equiv.symm 0) : (Δ[0] : SSet.{u + 1}) ⟶ Δ[0]) = 𝟙 _ :=
+                stdSimplex.isTerminalObj₀.hom_ext _ _
+              simpa only [h0, Category.id_comp] using uncurry_functionSpaceDiagramPoint a (Δ[0] : SSet.{u + 1})
+            rw [hunc, CartesianMonoidalCategory.lift_fst_assoc, SSet.const_comp, SSet.yonedaEquiv_const])
+          (by
+            change (evalAtVertex (printedYonedaEvaluationVertex d) spaces.{u}).app (op ⦋0⦌)
+                (edgeTarget u) = b.app (op ⦋0⦌) (printedYonedaEvaluationVertex d)
+            rw [← (functionSpaceVertexEquiv (SSet.uliftFunctor.obj C.op) spaces.{u}).apply_symm_apply
+              (edgeTarget u)]
+            rw [← Equiv.apply_symm_apply SSet.yonedaEquiv
+              (functionSpaceVertexEquiv (SSet.uliftFunctor.obj C.op) spaces.{u} b),
+              ← SSet.yonedaEquiv_comp, comp_evalAtVertex]
+            have hunc : uncurry (SSet.yonedaEquiv.symm
+                (functionSpaceVertexEquiv (SSet.uliftFunctor.obj C.op) spaces.{u} b)) =
+                fst _ _ ≫ b := by
+              have h0 : (SSet.const (stdSimplex.obj₀Equiv.symm 0) : (Δ[0] : SSet.{u + 1}) ⟶ Δ[0]) = 𝟙 _ :=
+                stdSimplex.isTerminalObj₀.hom_ext _ _
+              simpa only [h0, Category.id_comp] using uncurry_functionSpaceDiagramPoint b (Δ[0] : SSet.{u + 1})
+            rw [hunc, CartesianMonoidalCategory.lift_fst_assoc, SSet.const_comp, SSet.yonedaEquiv_const]))) x) =
+        (eSrc d x).val) ∧
+      (∀ {d₁ d₂ : C _⦋0⦌} (g : C.Edge d₁ d₂)
+        (e : (SSet.uliftFunctor.obj C.op).Edge (printedYonedaEvaluationVertex d₂) (printedYonedaEvaluationVertex d₁)),
+        e.edge = ULift.up.{u + 1} (SSet.opObjEquiv.symm g.edge) →
+        (∀ x, (eSrc d₁ (spacesπ₀.map (homMk (e.map a)) x)).val = homMk g ≫ (eSrc d₂ x).val) ∧
+        (∀ y, eTgt d₁ (spacesπ₀.map (homMk (e.map b)) y) = homMk g ≫ eTgt d₂ y)) := by
+  intro u a b
+  obtain ⟨ff⟩ := rsComponentFunctor_fullyFaithful C
+  have hunc_pt (f : UL.obj C.op ⟶ spaces.{u}) :
+      uncurry (SSet.yonedaEquiv.symm (functionSpaceVertexEquiv (UL.obj C.op) spaces.{u} f)) =
+        fst _ _ ≫ f := by
+    have h0 : (SSet.const (stdSimplex.obj₀Equiv.symm 0) : (Δ[0] : SSet.{u + 1}) ⟶ Δ[0]) = 𝟙 _ :=
+      stdSimplex.isTerminalObj₀.hom_ext _ _
+    simpa only [h0, Category.id_comp] using uncurry_functionSpaceDiagramPoint f (Δ[0] : SSet.{u + 1})
+  have heval_pt (f : UL.obj C.op ⟶ spaces.{u}) (x : (UL.obj C.op) _⦋0⦌) :
+      (evalAtVertex x spaces.{u}).app (op ⦋0⦌) (functionSpaceVertexEquiv (UL.obj C.op) spaces.{u} f) =
+        f.app (op ⦋0⦌) x := by
+    rw [← Equiv.apply_symm_apply SSet.yonedaEquiv (functionSpaceVertexEquiv _ _ f),
+      ← SSet.yonedaEquiv_comp, comp_evalAtVertex, hunc_pt,
+      CartesianMonoidalCategory.lift_fst_assoc, SSet.const_comp, SSet.yonedaEquiv_const]
+  have ha_eq : a = lift (𝟙 (UL.obj C.op)) (SSet.const (stdSimplex.obj₀Equiv.symm 0)) ≫ sieveArrowUncurry S := by
+    apply (functionSpaceVertexEquiv (UL.obj C.op) spaces.{u}).injective
+    rw [Equiv.apply_symm_apply]
+    apply SSet.yonedaEquiv.symm.injective
+    apply uncurry_injective
+    rw [hunc_pt]
+    have hδ1 : (SSet.yonedaEquiv.symm (edgeSource u) :
+        (Δ[0] : SSet.{u + 1}) ⟶ (ihom (UL.obj C.op)).obj spaces.{u}) =
+        stdSimplex.δ (1 : Fin 2) ≫ MonoidalClosed.curry (sieveArrowUncurry S) := by
+      apply SSet.yonedaEquiv.injective
+      rw [Equiv.apply_symm_apply, SSet.yonedaEquiv_comp]
+      have hδ : SSet.yonedaEquiv (stdSimplex.δ (1 : Fin 2) : (Δ[0] : SSet.{u + 1}) ⟶ Δ[1]) =
+          stdSimplex.obj₀Equiv.symm 0 := stdSimplex.obj₀Equiv.injective rfl
+      rw [hδ]
+      rfl
+    rw [hδ1, uncurry_natural_left, uncurry_curry, ← Category.assoc]
+    congr 1
+    apply CartesianMonoidalCategory.hom_ext
+    · simp
+    · simp [stdSimplex.δ_one_eq_const, SSet.comp_const]
+  have hb_eq : b = lift (𝟙 (UL.obj C.op)) (SSet.const (stdSimplex.obj₀Equiv.symm 1)) ≫ sieveArrowUncurry S := by
+    apply (functionSpaceVertexEquiv (UL.obj C.op) spaces.{u}).injective
+    rw [Equiv.apply_symm_apply]
+    apply SSet.yonedaEquiv.symm.injective
+    apply uncurry_injective
+    rw [hunc_pt]
+    have hδ0 : (SSet.yonedaEquiv.symm (edgeTarget u) :
+        (Δ[0] : SSet.{u + 1}) ⟶ (ihom (UL.obj C.op)).obj spaces.{u}) =
+        stdSimplex.δ (0 : Fin 2) ≫ MonoidalClosed.curry (sieveArrowUncurry S) := by
+      apply SSet.yonedaEquiv.injective
+      rw [Equiv.apply_symm_apply, SSet.yonedaEquiv_comp]
+      have hδ : SSet.yonedaEquiv (stdSimplex.δ (0 : Fin 2) : (Δ[0] : SSet.{u + 1}) ⟶ Δ[1]) =
+          stdSimplex.obj₀Equiv.symm 1 := stdSimplex.obj₀Equiv.injective rfl
+      rw [hδ]
+      rfl
+    rw [hδ0, uncurry_natural_left, uncurry_curry, ← Category.assoc]
+    congr 1
+    apply CartesianMonoidalCategory.hom_ext
+    · simp
+    · simp [stdSimplex.δ_zero_eq_const, SSet.comp_const]
+  have ha_val (d : C _⦋0⦌) :
+      spaces.vertexEquiv (a.app (op ⦋0⦌) (printedYonedaEvaluationVertex d)) =
+        sieveSubKan S (printedYonedaObject d) := by
+    have h1 := (heval_pt a (printedYonedaEvaluationVertex d)).symm.trans
+      (congrArg ((evalAtVertex (printedYonedaEvaluationVertex d) spaces.{u} :
+        presheaves C ⟶ spaces.{u}).app (op ⦋0⦌))
+        ((functionSpaceVertexEquiv (UL.obj C.op) spaces.{u}).apply_symm_apply (edgeSource u)))
+    have hσ := monoOfHomotopySieve_eval_simplicialNerveEdgeHom S d
+    obtain ⟨h0, _, _⟩ := hσ
+    let ev : presheaves C ⟶ spaces.{u} := evalAtVertex (printedYonedaEvaluationVertex d) spaces.{u}
+    have hsrc : spaces.{u}.δ 1 (SSet.yonedaEquiv (u ≫ ev)) = a.app (op ⦋0⦌) (printedYonedaEvaluationVertex d) :=
+      (edge_δ_one (u ≫ ev)).trans h1.symm
+    rw [← hsrc]
+    exact h0
+  have hb_val (d : C _⦋0⦌) :
+      spaces.vertexEquiv (b.app (op ⦋0⦌) (printedYonedaEvaluationVertex d)) =
+        fullRepKan c (printedYonedaObject d) := by
+    have h1 := (heval_pt b (printedYonedaEvaluationVertex d)).symm.trans
+      (congrArg ((evalAtVertex (printedYonedaEvaluationVertex d) spaces.{u} :
+        presheaves C ⟶ spaces.{u}).app (op ⦋0⦌))
+        ((functionSpaceVertexEquiv (UL.obj C.op) spaces.{u}).apply_symm_apply (edgeTarget u)))
+    obtain ⟨_, h1', _⟩ := monoOfHomotopySieve_eval_simplicialNerveEdgeHom S d
+    let ev : presheaves C ⟶ spaces.{u} := evalAtVertex (printedYonedaEvaluationVertex d) spaces.{u}
+    have htgt : spaces.{u}.δ 0 (SSet.yonedaEquiv (u ≫ ev)) = b.app (op ⦋0⦌) (printedYonedaEvaluationVertex d) :=
+      (edge_δ_zero (u ≫ ev)).trans h1.symm
+    rw [← htgt]
+    exact h1'
+  let χ (d : C _⦋0⦌) :
+      π₀ (fullRepKan c (printedYonedaObject d)).obj ≃
+        (HomotopyCategory.mk d ⟶ HomotopyCategory.mk c) :=
+    (SimplicialComponents.homEquiv (printedYonedaObject d) (printedYonedaObject c)).symm.trans
+      ((Iso.homCongr (eqToIso (rsComponentFunctor_obj_mk C d).symm)
+        (eqToIso (rsComponentFunctor_obj_mk C c).symm)).trans ff.homEquiv.symm)
+  have hχ_mem (d : C _⦋0⦌) (p : π₀ (fullRepKan c (printedYonedaObject d)).obj) :
+      p ∈ sieveComponentSet S (printedYonedaObject d) ↔ S.arrows (χ d p) := by
+    rw [← mem_sieveInRS_iff S d (χ d p)]
+    have heq : eqToHom (rsComponentFunctor_obj_mk C d).symm ≫
+        (rsComponentFunctor C).map (χ d p) ≫ eqToHom (rsComponentFunctor_obj_mk C c) =
+        (SimplicialComponents.homEquiv (printedYonedaObject d) (printedYonedaObject c)).symm p := by
+      have h1 : (rsComponentFunctor C).map (χ d p) =
+          eqToHom (rsComponentFunctor_obj_mk C d) ≫
+            (SimplicialComponents.homEquiv (printedYonedaObject d) (printedYonedaObject c)).symm p ≫
+            eqToHom (rsComponentFunctor_obj_mk C c).symm := by
+        have := ff.homEquiv.apply_symm_apply
+          ((Iso.homCongr (eqToIso (rsComponentFunctor_obj_mk C d).symm)
+            (eqToIso (rsComponentFunctor_obj_mk C c).symm))
+            ((SimplicialComponents.homEquiv (printedYonedaObject d) (printedYonedaObject c)).symm p))
+        exact this
+      rw [h1]; simp [Category.assoc]
+    rw [heq]; rfl
+  let eTgt (d : C _⦋0⦌) :
+      π₀ (spaces.vertexEquiv (b.app (op ⦋0⦌) (printedYonedaEvaluationVertex d))).obj ≃
+        (HomotopyCategory.mk d ⟶ HomotopyCategory.mk c) :=
+    (Equiv.cast (congrArg (fun K : KanCat.{u} ↦ π₀ K.obj) (hb_val d))).trans (χ d)
+  have (d : C _⦋0⦌) : (printedYonedaObject d ⟶[SSet.{u}] printedYonedaObject c).KanComplex :=
+    rsKan C (printedYonedaObject d) (printedYonedaObject c)
+  have hincl_range (d : C _⦋0⦌) (y : π₀ (fullRepKan c (printedYonedaObject d)).obj) :
+      (∃ x : π₀ (sieveSubKan S (printedYonedaObject d)).obj,
+        mapπ₀ (sieveSubIncl S (printedYonedaObject d)) x = y) ↔
+      y ∈ sieveComponentSet S (printedYonedaObject d) := by
+    have := range_mapπ₀_componentSubcomplex_ι (Y := printedYonedaObject d ⟶[SSet.{u}] printedYonedaObject c)
+      (sieveComponentSet S (printedYonedaObject d))
+      (ObjectProperty.homMk (sieveSubIncl S (printedYonedaObject d))) rfl rfl rfl y
+    simpa [mapπ₀_id_apply] using this
+  let eSub (d : C _⦋0⦌) :
+      π₀ (sieveSubKan S (printedYonedaObject d)).obj ≃
+        { f : HomotopyCategory.mk d ⟶ HomotopyCategory.mk c // S.arrows f } :=
+    Equiv.ofBijective
+      (fun x ↦ ⟨χ d (mapπ₀ (sieveSubIncl S (printedYonedaObject d)) x),
+        (hχ_mem d _).1 ((hincl_range d _).1 ⟨x, rfl⟩)⟩)
+      ⟨fun x₁ x₂ h ↦ injective_mapπ₀_componentSubcomplex_ι _ ((χ d).injective (congrArg Subtype.val h)),
+       fun ⟨f, hf⟩ ↦ by
+         obtain ⟨x, hx⟩ := (hincl_range d ((χ d).symm f)).2 ((hχ_mem d _).2 (by simpa using hf))
+         exact ⟨x, Subtype.ext (by dsimp only; rw [hx, (χ d).apply_symm_apply])⟩⟩
+  let eSrc (d : C _⦋0⦌) :
+      π₀ (spaces.vertexEquiv (a.app (op ⦋0⦌) (printedYonedaEvaluationVertex d))).obj ≃
+        { f : HomotopyCategory.mk d ⟶ HomotopyCategory.mk c // S.arrows f } :=
+    (Equiv.cast (congrArg (fun K : KanCat.{u} ↦ π₀ K.obj) (ha_val d))).trans (eSub d)
+  have hcast_hom : ∀ {K₁ K₂ : KanCat.{u}} (hK : K₁ = K₂) (q : π₀ K₁.obj),
+      Equiv.cast (congrArg (fun K : KanCat.{u} ↦ π₀ K.obj) hK) q = mapπ₀ (eqToHom hK).hom q := by
+    rintro _ _ rfl _; simp
+  have hsrc_eval (d : C _⦋0⦌) :
+      (evalAtVertex (printedYonedaEvaluationVertex d) spaces.{u}).app (op ⦋0⦌)
+        (edgeVertex u 0) = a.app (op ⦋0⦌) (printedYonedaEvaluationVertex d) := by
+    change (evalAtVertex (printedYonedaEvaluationVertex d) spaces.{u}).app (op ⦋0⦌)
+      (edgeSource u) = a.app (op ⦋0⦌) (printedYonedaEvaluationVertex d)
+    rw [← (functionSpaceVertexEquiv (UL.obj C.op) spaces.{u}).apply_symm_apply (edgeSource u)]
+    exact heval_pt a (printedYonedaEvaluationVertex d)
+  have htgt_eval (d : C _⦋0⦌) :
+      (evalAtVertex (printedYonedaEvaluationVertex d) spaces.{u}).app (op ⦋0⦌)
+        (edgeVertex u 1) = b.app (op ⦋0⦌) (printedYonedaEvaluationVertex d) := by
+    change (evalAtVertex (printedYonedaEvaluationVertex d) spaces.{u}).app (op ⦋0⦌)
+      (edgeTarget u) = b.app (op ⦋0⦌) (printedYonedaEvaluationVertex d)
+    rw [← (functionSpaceVertexEquiv (UL.obj C.op) spaces.{u}).apply_symm_apply (edgeTarget u)]
+    exact heval_pt b (printedYonedaEvaluationVertex d)
+  have hu_compat : ∀ d x,
+      eTgt d (spacesπ₀.map (homMk (((edgeOfMap u).map
+          (evalAtVertex (printedYonedaEvaluationVertex d) spaces.{u} :
+            presheaves C ⟶ spaces.{u})).ofEq (hsrc_eval d) (htgt_eval d))) x) = (eSrc d x).val := by
+    intro d x
+    let ev : presheaves C ⟶ spaces.{u} := evalAtVertex (printedYonedaEvaluationVertex d) spaces.{u}
+    let e_u := ((edgeOfMap u).map ev).ofEq (hsrc_eval d) (htgt_eval d)
+    rw [spacesπ₀_map_homMk e_u x]
+    dsimp only [eTgt, eSrc, eSub, Equiv.trans_apply, Equiv.ofBijective_apply]
+    rw [hcast_hom (hb_val d), hcast_hom (ha_val d)]
+    congr 1
+    rw [← mapπ₀_comp_apply, ← mapπ₀_comp_apply]
+    obtain ⟨h0, h1, hhom⟩ := monoOfHomotopySieve_eval_simplicialNerveEdgeHom S d
+    have he_edge : e_u.edge = SSet.yonedaEquiv (u ≫ ev) := (SSet.yonedaEquiv_comp u ev).symm
+    have hsp : spacesHom e_u ≫ eqToHom (hb_val d) =
+        eqToHom (ha_val d) ≫ ObjectProperty.homMk (sieveSubIncl S (printedYonedaObject d)) := by
+      unfold spacesHom
+      have hgen : ∀ (s₁ s₂ : spaces.{u} _⦋1⦌) (hs : s₁ = s₂),
+          simplicialNerveEdgeHom s₁ =
+            eqToHom (by rw [hs]) ≫ simplicialNerveEdgeHom s₂ ≫ eqToHom (by rw [hs]) := by
+        rintro _ _ rfl; simp
+      rw [hgen e_u.edge (SSet.yonedaEquiv (u ≫ ev)) he_edge]
+      have hmid : simplicialNerveEdgeHom (SSet.yonedaEquiv (u ≫ ev)) =
+          eqToHom h0 ≫ ObjectProperty.homMk (sieveSubIncl S (printedYonedaObject d)) ≫ eqToHom h1.symm := by
+        dsimp only [u, ev]; rw [← hhom]; simp
+      rw [hmid]; simp
+    exact congrArg (fun k : spaces.vertexEquiv (a.app (op ⦋0⦌) (printedYonedaEvaluationVertex d)) ⟶
+        fullRepKan c (printedYonedaObject d) ↦ mapπ₀ k.hom x) hsp
+  refine ⟨eSrc, eTgt, hu_compat, ?_⟩
+  intro d₁ d₂ g e he
+  let F : cosimplicialThickening.obj ⦋1⦌ ⟶ realizationSingularCategory C :=
+    (topUnit C).app (op ⦋1⦌) g.edge
+  have hF0 : F.obj ⟨⟨0⟩⟩ = printedYonedaObject d₁ := by
+    have hδ : (N.obj (realizationSingularCategory C)).δ 1 ((topUnit C).app (op ⦋1⦌) g.edge) =
+        (topUnit C).app (op ⦋0⦌) d₁ :=
+      ((SSet.δ_naturality_apply (topUnit C) 1 g.edge).symm).trans
+        (congrArg ((topUnit C).app (op ⦋0⦌)) g.src_eq)
+    exact (coherentNerveVertexEquiv_eval _).symm.trans
+      ((congrArg (coherentNerveVertexEquiv (realizationSingularCategory C)) hδ).trans
+        (printedYonedaObject_unit d₁))
+  have hF1 : F.obj ⟨⟨1⟩⟩ = printedYonedaObject d₂ := by
+    have hδ : (N.obj (realizationSingularCategory C)).δ 0 ((topUnit C).app (op ⦋1⦌) g.edge) =
+        (topUnit C).app (op ⦋0⦌) d₂ :=
+      ((SSet.δ_naturality_apply (topUnit C) 0 g.edge).symm).trans
+        (congrArg ((topUnit C).app (op ⦋0⦌)) g.tgt_eq)
+    exact (coherentNerveVertexEquiv_eval _).symm.trans
+      ((congrArg (coherentNerveVertexEquiv (realizationSingularCategory C)) hδ).trans
+        (printedYonedaObject_unit d₂))
+  let Fop : cosimplicialThickening.obj ⦋1⦌ ⟶ O (realizationSingularCategory C) :=
+    (reversedNerveIso (realizationSingularCategory C)).hom.app (op ⦋1⦌) (SSet.opObjEquiv.symm F)
+  let fF := thickeningFunctorHom
+    (C := ForgetEnrichment SSet.{u} (realizationSingularCategory C)) F thickenedIntervalPath
+  -- Compute `(e.map b).edge` and `(e.map a).edge` via `sieveArrowUncurry_simplex`.
+  have hb_edge : (e.map b).edge =
+      (SimplicialCategoryProduct.pair Fop
+        (constantLabel (cosimplicialThickening.obj ⦋1⦌) I₂ (ULift.up (1 : Fin 2)))).comp SSet.{u}
+        (sieveArrowEnrichedFunctor S) := by
+    change b.app (op ⦋1⦌) e.edge = _
+    rw [hb_eq]
+    change (sieveArrowUncurry S).app (op ⦋1⦌)
+        (e.edge, (SSet.const (stdSimplex.obj₀Equiv.symm 1)).app (op ⦋1⦌) e.edge) = _
+    rw [sieveArrowUncurry_simplex]
+    have h1 : (opFunctor.map (topUnit C) ≫ (reversedNerveIso _).hom).app (op ⦋1⦌) e.edge.down = Fop := by
+      rw [he]; rfl
+    have h2 : intervalToI₂Nerve.app (op ⦋1⦌)
+        (((uliftStdIso.{u, u + 1} ⦋1⦌).inv.app (op ⦋1⦌)
+          ((SSet.const (stdSimplex.obj₀Equiv.symm 1)).app (op ⦋1⦌) e.edge)).down) =
+        constantLabel (cosimplicialThickening.obj ⦋1⦌) I₂ (ULift.up (1 : Fin 2)) := by
+      refine EnrichedFunctor.ext SSet.{u} (fun i ↦ rfl) (fun i j ↦ ?_)
+      apply SSet.hom_ext; intro d'; apply ConcreteCategory.hom_ext; intro z
+      have hsub : Subsingleton (ULift.up (1 : Fin 2) ⟶ ULift.up (1 : Fin 2)) := inferInstance
+      exact @Subsingleton.elim _ hsub _ _
+    rw [h1, h2]
+  have ha_edge : (e.map a).edge =
+      (SimplicialCategoryProduct.pair Fop
+        (constantLabel (cosimplicialThickening.obj ⦋1⦌) I₂ (ULift.up (0 : Fin 2)))).comp SSet.{u}
+        (sieveArrowEnrichedFunctor S) := by
+    change a.app (op ⦋1⦌) e.edge = _
+    rw [ha_eq]
+    change (sieveArrowUncurry S).app (op ⦋1⦌)
+        (e.edge, (SSet.const (stdSimplex.obj₀Equiv.symm 0)).app (op ⦋1⦌) e.edge) = _
+    rw [sieveArrowUncurry_simplex]
+    have h1 : (opFunctor.map (topUnit C) ≫ (reversedNerveIso _).hom).app (op ⦋1⦌) e.edge.down = Fop := by
+      rw [he]; rfl
+    have h2 : intervalToI₂Nerve.app (op ⦋1⦌)
+        (((uliftStdIso.{u, u + 1} ⦋1⦌).inv.app (op ⦋1⦌)
+          ((SSet.const (stdSimplex.obj₀Equiv.symm 0)).app (op ⦋1⦌) e.edge)).down) =
+        constantLabel (cosimplicialThickening.obj ⦋1⦌) I₂ (ULift.up (0 : Fin 2)) := by
+      refine EnrichedFunctor.ext SSet.{u} (fun i ↦ rfl) (fun i j ↦ ?_)
+      apply SSet.hom_ext; intro d'; apply ConcreteCategory.hom_ext; intro z
+      have hsub : Subsingleton (ULift.up (0 : Fin 2) ⟶ ULift.up (0 : Fin 2)) := inferInstance
+      exact @Subsingleton.elim _ hsub _ _
+    rw [h1, h2]
+  let σb : spaces.{u} _⦋1⦌ :=
+    (SimplicialCategoryProduct.pair Fop
+      (constantLabel (cosimplicialThickening.obj ⦋1⦌) I₂ (ULift.up (1 : Fin 2)))).comp SSet.{u}
+      (sieveArrowEnrichedFunctor S)
+  let σa : spaces.{u} _⦋1⦌ :=
+    (SimplicialCategoryProduct.pair Fop
+      (constantLabel (cosimplicialThickening.obj ⦋1⦌) I₂ (ULift.up (0 : Fin 2)))).comp SSet.{u}
+      (sieveArrowEnrichedFunctor S)
+  obtain ⟨hσb_hom, hσ_comm⟩ := sieveEdge_simplicialNerveEdgeHom_props S F
+  have hcomp_tr : ∀ (u₀ u₁ : realizationSingularCategory C)
+      (hu₀ : u₀ = printedYonedaObject d₁) (hu₁ : u₁ = printedYonedaObject d₂)
+      (m : (fullRepKan c u₁ : KanCat.{u}) ⟶ (fullRepKan c u₀ : KanCat.{u}))
+      (f₀₁ : (u₀ ⟶[SSet.{u}] u₁) _⦋0⦌)
+      (hm : ∀ x, m.hom.app (op ⦋0⦌) x = (eComp SSet.{u} u₀ u₁ (printedYonedaObject c)).app (op ⦋0⦌) (f₀₁, x))
+      (z : (fullRepKan c (printedYonedaObject d₂)).obj _⦋0⦌),
+      SimplicialComponents.homMk (((eqToHom (show fullRepKan c (printedYonedaObject d₂) = fullRepKan c u₁ by rw [hu₁])) ≫
+        m ≫ (eqToHom (show fullRepKan c u₀ = fullRepKan c (printedYonedaObject d₁) by rw [hu₀]))).hom.app (op ⦋0⦌) z) =
+        (eqToHom (congrArg SimplicialComponents.of hu₀.symm) ≫
+          SimplicialComponents.homMk f₀₁ ≫
+          eqToHom (congrArg SimplicialComponents.of hu₁)) ≫
+        SimplicialComponents.homMk z := by
+    rintro _ _ rfl rfl m f₀₁ hm z
+    simp only [eqToHom_refl, Category.id_comp, Category.comp_id]
+    change SimplicialComponents.homMk (m.hom.app (op ⦋0⦌) z) = _
+    rw [hm z]
+    exact (SimplicialComponents.homMk_comp f₀₁ z).symm
+  have hTgt_nat : ∀ y, eTgt d₁ (spacesπ₀.map (homMk (e.map b)) y) = homMk g ≫ eTgt d₂ y := by
+    intro y
+    rw [spacesπ₀_map_homMk (e.map b) y]
+    dsimp only [eTgt, Equiv.trans_apply]
+    rw [hcast_hom (hb_val d₁), hcast_hom (hb_val d₂)]
+    have hmap_comp : mapπ₀ (eqToHom (hb_val d₁)).hom (mapπ₀ (spacesHom (e.map b)).hom y) =
+        mapπ₀ ((eqToHom (hb_val d₂).symm ≫ spacesHom (e.map b) ≫ eqToHom (hb_val d₁)).hom)
+          (mapπ₀ (eqToHom (hb_val d₂)).hom y) := by
+      rw [← mapπ₀_comp_apply, ← mapπ₀_comp_apply]
+      exact congrArg (fun k : spaces.vertexEquiv (b.app (op ⦋0⦌) (printedYonedaEvaluationVertex d₂)) ⟶
+          fullRepKan c (printedYonedaObject d₁) ↦ mapπ₀ k.hom y) (by simp)
+    rw [hmap_comp]
+    obtain ⟨z, hz⟩ := π₀.mk_surjective (mapπ₀ (eqToHom (hb_val d₂)).hom y)
+    rw [← hz, mapπ₀_mk]
+    have hsp : eqToHom (hb_val d₂).symm ≫ spacesHom (e.map b) ≫ eqToHom (hb_val d₁) =
+        eqToHom (show fullRepKan c (printedYonedaObject d₂) = fullRepKan c (F.obj ⟨⟨1⟩⟩) by rw [hF1]) ≫
+        simplicialNerveEdgeHom σb ≫
+        eqToHom (show fullRepKan c (F.obj ⟨⟨0⟩⟩) = fullRepKan c (printedYonedaObject d₁) by rw [hF0]) := by
+      unfold spacesHom
+      have hgen : ∀ (s₁ s₂ : spaces.{u} _⦋1⦌) (hs : s₁ = s₂),
+          simplicialNerveEdgeHom s₁ =
+            eqToHom (by rw [hs]) ≫ simplicialNerveEdgeHom s₂ ≫ eqToHom (by rw [hs]) := by
+        rintro _ _ rfl; simp
+      rw [hgen (e.map b).edge σb hb_edge]
+      simp [Category.assoc]
+    rw [hsp]
+    apply ff.map_injective
+    rw [Functor.map_comp]
+    have hχ_map (w : C _⦋0⦌) (q : π₀ (fullRepKan c (printedYonedaObject w)).obj) :
+        (rsComponentFunctor C).map (χ w q) =
+          eqToHom (rsComponentFunctor_obj_mk C w) ≫
+            (SimplicialComponents.homEquiv (printedYonedaObject w) (printedYonedaObject c)).symm q ≫
+            eqToHom (rsComponentFunctor_obj_mk C c).symm :=
+      ff.homEquiv.apply_symm_apply _
+    rw [hχ_map d₁, hχ_map d₂]
+    change eqToHom (rsComponentFunctor_obj_mk C d₁) ≫
+        SimplicialComponents.homMk _ ≫ eqToHom (rsComponentFunctor_obj_mk C c).symm = _
+    rw [hcomp_tr (F.obj ⟨⟨0⟩⟩) (F.obj ⟨⟨1⟩⟩) hF0 hF1 (simplicialNerveEdgeHom σb)
+      ((eHomEquiv SSet.{u} fF).app (op ⦋0⦌) PUnit.unit) hσb_hom z,
+      topUnit_edge_eq_rsComponentFunctor g]
+    simp [Category.assoc]
+    rfl
+  have hSrc_nat : ∀ x, (eSrc d₁ (spacesπ₀.map (homMk (e.map a)) x)).val = homMk g ≫ (eSrc d₂ x).val := by
+    intro x
+    rw [spacesπ₀_map_homMk (e.map a) x]
+    dsimp only [eSrc, eSub, Equiv.trans_apply, Equiv.ofBijective_apply]
+    rw [hcast_hom (ha_val d₁), hcast_hom (ha_val d₂)]
+    have hcomm_sub : eqToHom (ha_val d₂).symm ≫ spacesHom (e.map a) ≫ eqToHom (ha_val d₁) ≫
+        ObjectProperty.homMk (sieveSubIncl S (printedYonedaObject d₁)) =
+        ObjectProperty.homMk (sieveSubIncl S (printedYonedaObject d₂)) ≫
+        (eqToHom (hb_val d₂).symm ≫ spacesHom (e.map b) ≫ eqToHom (hb_val d₁)) := by
+      have hspA : eqToHom (ha_val d₂).symm ≫ spacesHom (e.map a) ≫ eqToHom (ha_val d₁) =
+          eqToHom (show sieveSubKan S (printedYonedaObject d₂) = sieveSubKan S (F.obj ⟨⟨1⟩⟩) by rw [hF1]) ≫
+          simplicialNerveEdgeHom σa ≫
+          eqToHom (show sieveSubKan S (F.obj ⟨⟨0⟩⟩) = sieveSubKan S (printedYonedaObject d₁) by rw [hF0]) := by
+        unfold spacesHom
+        have hgen : ∀ (s₁ s₂ : spaces.{u} _⦋1⦌) (hs : s₁ = s₂),
+            simplicialNerveEdgeHom s₁ =
+              eqToHom (by rw [hs]) ≫ simplicialNerveEdgeHom s₂ ≫ eqToHom (by rw [hs]) := by
+          rintro _ _ rfl; simp
+        rw [hgen (e.map a).edge σa ha_edge]
+        simp [Category.assoc]
+      have hspB : eqToHom (hb_val d₂).symm ≫ spacesHom (e.map b) ≫ eqToHom (hb_val d₁) =
+          eqToHom (show fullRepKan c (printedYonedaObject d₂) = fullRepKan c (F.obj ⟨⟨1⟩⟩) by rw [hF1]) ≫
+          simplicialNerveEdgeHom σb ≫
+          eqToHom (show fullRepKan c (F.obj ⟨⟨0⟩⟩) = fullRepKan c (printedYonedaObject d₁) by rw [hF0]) := by
+        unfold spacesHom
+        have hgen : ∀ (s₁ s₂ : spaces.{u} _⦋1⦌) (hs : s₁ = s₂),
+            simplicialNerveEdgeHom s₁ =
+              eqToHom (by rw [hs]) ≫ simplicialNerveEdgeHom s₂ ≫ eqToHom (by rw [hs]) := by
+          rintro _ _ rfl; simp
+        rw [hgen (e.map b).edge σb hb_edge]
+        simp [Category.assoc]
+      have hA_assoc :
+          eqToHom (ha_val d₂).symm ≫ spacesHom (e.map a) ≫ eqToHom (ha_val d₁) ≫
+            ObjectProperty.homMk (sieveSubIncl S (printedYonedaObject d₁)) =
+          (eqToHom (ha_val d₂).symm ≫ spacesHom (e.map a) ≫ eqToHom (ha_val d₁)) ≫
+            ObjectProperty.homMk (sieveSubIncl S (printedYonedaObject d₁)) := by
+        simp [Category.assoc]
+      rw [hA_assoc, hspA, hspB]
+      have hgen_sub : ∀ (u₀ u₁ : realizationSingularCategory C)
+          (hu₀ : u₀ = printedYonedaObject d₁) (hu₁ : u₁ = printedYonedaObject d₂)
+          (mA : sieveSubKan S u₁ ⟶ sieveSubKan S u₀) (mB : fullRepKan c u₁ ⟶ fullRepKan c u₀),
+          mA ≫ ObjectProperty.homMk (sieveSubIncl S u₀) = ObjectProperty.homMk (sieveSubIncl S u₁) ≫ mB →
+          (eqToHom (show sieveSubKan S (printedYonedaObject d₂) = sieveSubKan S u₁ by rw [hu₁]) ≫
+            mA ≫ eqToHom (show sieveSubKan S u₀ = sieveSubKan S (printedYonedaObject d₁) by rw [hu₀])) ≫
+            ObjectProperty.homMk (sieveSubIncl S (printedYonedaObject d₁)) =
+          ObjectProperty.homMk (sieveSubIncl S (printedYonedaObject d₂)) ≫
+            (eqToHom (show fullRepKan c (printedYonedaObject d₂) = fullRepKan c u₁ by rw [hu₁]) ≫
+            mB ≫ eqToHom (show fullRepKan c u₀ = fullRepKan c (printedYonedaObject d₁) by rw [hu₀])) := by
+        rintro _ _ rfl rfl mA mB hm; simpa using hm
+      exact hgen_sub (F.obj ⟨⟨0⟩⟩) (F.obj ⟨⟨1⟩⟩) hF0 hF1 _ _ hσ_comm
+    have hstep := congrArg (fun k : sieveSubKan S (printedYonedaObject d₂) ⟶
+        fullRepKan c (printedYonedaObject d₁) ↦ mapπ₀ k.hom (mapπ₀ (eqToHom (ha_val d₂)).hom x)) hcomm_sub
+    have hL : mapπ₀ (sieveSubIncl S (printedYonedaObject d₁))
+          (mapπ₀ (eqToHom (ha_val d₁)).hom (mapπ₀ (spacesHom (e.map a)).hom x)) =
+        mapπ₀ (eqToHom (ha_val d₂).symm ≫ spacesHom (e.map a) ≫ eqToHom (ha_val d₁) ≫
+          ObjectProperty.homMk (sieveSubIncl S (printedYonedaObject d₁))).hom
+          (mapπ₀ (eqToHom (ha_val d₂)).hom x) := by
+      rw [← mapπ₀_comp_apply, ← mapπ₀_comp_apply, ← mapπ₀_comp_apply]
+      exact congrArg (fun k : spaces.vertexEquiv (a.app (op ⦋0⦌) (printedYonedaEvaluationVertex d₂)) ⟶
+          fullRepKan c (printedYonedaObject d₁) ↦ mapπ₀ k.hom x) (by simp)
+    rw [hL, hstep]
+    have hR := hTgt_nat (mapπ₀ (eqToHom (hb_val d₂).symm).hom
+      (mapπ₀ (sieveSubIncl S (printedYonedaObject d₂)) (mapπ₀ (eqToHom (ha_val d₂)).hom x)))
+    rw [spacesπ₀_map_homMk (e.map b)] at hR
+    dsimp only [eTgt, Equiv.trans_apply] at hR
+    rw [hcast_hom (hb_val d₁), hcast_hom (hb_val d₂)] at hR
+    have hR1 : mapπ₀ (eqToHom (hb_val d₂)).hom (mapπ₀ (eqToHom (hb_val d₂).symm).hom
+        (mapπ₀ (sieveSubIncl S (printedYonedaObject d₂)) (mapπ₀ (eqToHom (ha_val d₂)).hom x))) =
+        mapπ₀ (sieveSubIncl S (printedYonedaObject d₂)) (mapπ₀ (eqToHom (ha_val d₂)).hom x) := by
+      rw [← mapπ₀_comp_apply]
+      have hid : eqToHom (hb_val d₂).symm ≫ eqToHom (hb_val d₂) = 𝟙 _ := by simp
+      exact (congrArg (fun k : fullRepKan c (printedYonedaObject d₂) ⟶
+          fullRepKan c (printedYonedaObject d₂) ↦ mapπ₀ k.hom _) hid).trans (mapπ₀_id_apply _)
+    rw [hR1] at hR
+    rw [← hR]
+    congr 1
+    rw [← mapπ₀_comp_apply, ← mapπ₀_comp_apply, ← mapπ₀_comp_apply, ← mapπ₀_comp_apply, ← mapπ₀_comp_apply]
+    exact congrArg (fun k : spaces.vertexEquiv (a.app (op ⦋0⦌) (printedYonedaEvaluationVertex d₂)) ⟶
+        fullRepKan c (printedYonedaObject d₁) ↦ mapπ₀ k.hom x) (by simp)
+  exact ⟨hSrc_nat, hTgt_nat⟩
 
 end
 
