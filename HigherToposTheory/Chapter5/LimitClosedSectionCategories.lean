@@ -1,0 +1,428 @@
+module
+
+public import HigherToposTheory.Chapter1.FullSubcategory
+public import HigherToposTheory.Chapter4.RelativeColimitEdgeTransport
+public import HigherToposTheory.Chapter4.SectionSpaceGluing
+public import HigherToposTheory.Chapter5.CocartesianSectionPullback
+import LeanFormalizations.Quasicategories.CategoricalAnodyneRestriction
+import Mathlib.CategoryTheory.LiftingProperties.ParametrizedAdjunction
+
+/-!
+# Sections of locally coCartesian fibrations in limit-closed subcategories of `Ĉat∞`
+
+[HTT Proposition 5.4.7.11](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=470)
+(April 2017, printed pp. 452–453). Let `C ⊆ Ĉat∞` be a subcategory such that
+
+* (a) `C` admits small limits and the inclusion `C ⊆ Ĉat∞` preserves them,
+* (b) `Fun(Δ¹, X)` belongs to `C` whenever `X` does,
+* (c) a functor `X ⟶ Fun(Δ¹, Y)` between objects of `C` is a morphism of `C` if and only if
+  both evaluations `X ⟶ Y` are.
+
+For a categorical and locally coCartesian fibration `p : X ⟶ S` over a small `S` whose fibers
+and associated functors lie in `C`, and a set `E` of edges of `S`, the full subcategory
+`Y ⊆ Map_S(S, X)` of sections carrying the edges in `E` to locally coCartesian edges belongs
+to `C`, and a functor `Z ⟶ Y` from an object of `C` is a morphism of `C` if and only if its
+composites with all the evaluations `Y ⟶ X_s` are.
+
+## The Lean presentation of `C`
+
+`LimitClosedCatSubcategory` presents `C` on quasicategories in `SSet.{v}`. Objects and
+morphisms are predicates `Obj` and `Mor`, closed under identities and composition.
+
+* Condition (a) enters through the strict models of the small limits used by the proof:
+  products indexed by `u`-small types, pullbacks along categorical fibrations between
+  quasicategories, and limits of towers of categorical fibrations between quasicategories.
+  Each of these strict limits is a homotopy limit in the Joyal model structure, hence a limit
+  in `Ĉat∞` (HTT Theorem 4.2.4.1 and Corollary 4.2.4.8). For each of them the field asks that
+  the limit belongs to `C`, that the projections are morphisms of `C`, and that a functor from
+  an object of `C` into the limit is a morphism of `C` if and only if its composites with the
+  projections are. This is what (a) says about them, so the fields follow from (a).
+* `C` is replete. Its objects are closed under categorical equivalence, and categorical
+  equivalences between objects of `C` are morphisms of `C`. The printed statement needs this.
+  Without it, `C` may contain a limit of the diagram of the proof without containing the
+  particular quasicategory `Y`, so that `Y ∉ C`. This is the same correction as the repleteness
+  hypothesis of HTT Proposition 5.4.7.10.
+* Conditions (b) and (c) are stated for the internal hom `(ihom Δ[1]).obj X` and the
+  evaluations `arrowEvaluation v` at the two vertices `v : Δ[0] ⟶ Δ[1]`.
+
+## Fibers
+
+The fiber over a vertex `s` of `S` is the section space `vertexSections p s = Map_S(Δ⁰, X)` over
+the vertex `s : Δ⁰ ⟶ S`. It is canonically isomorphic to the strict fiber `X ×_S {s}`. The
+evaluation of a family of sections at a vertex `t` of its shape is the restriction
+`sectionEvaluation p g t`.
+-/
+
+@[expose] public section
+
+open CategoryTheory Limits MonoidalCategory MonoidalClosed Opposite SSet
+open LeanFormalizations.Quasicategories
+open scoped Simplicial
+
+universe u v
+
+namespace HigherToposTheory
+
+noncomputable section
+
+/-! ### Restriction of sections is a categorical fibration -/
+
+section Restriction
+
+variable {A B X Y : SSet.{v}}
+
+/-- The Leibniz cotensor of a monomorphism with a categorical fibration is a categorical
+fibration: the Joyal model structure is Cartesian. -/
+theorem categoricalFibrations_pullbackObjObjπ {i : A ⟶ B} [Mono i] {p : X ⟶ Y}
+    (hp : categoricalFibrations p) (sq : internalHom.PullbackObjObj i p) :
+    categoricalFibrations sq.π := by
+  intro K L j hj
+  let : Mono j := hj.1
+  let prod := Functor.PushoutObjObj.ofHasPushout (curriedTensor SSet) i j
+  rw [← internalHomAdjunction₂.hasLiftingProperty_iff prod sq]
+  exact hp prod.ι (categoricalAnodyneExtensions_pushoutObjObjι prod (.inr hj.2))
+
+/-- Restriction of sections of a categorical fibration along a monomorphism of shapes is a
+categorical fibration. -/
+theorem categoricalFibrations_sectionSpaceRestrictTo {p : X ⟶ Y} (hp : categoricalFibrations p)
+    (k : A ⟶ B) [Mono k] {g : B ⟶ Y} {g' : A ⟶ Y} (h : k ≫ g = g') :
+    categoricalFibrations (sectionSpaceRestrictTo p k h) := by
+  subst h
+  obtain ⟨_, -, -, hpb⟩ := isPullback_sectionSpaceRestriction k p g
+    (Functor.PullbackObjObj.ofHasPullback internalHom k p)
+  exact categoricalFibrations.of_isPullback hpb (categoricalFibrations_pullbackObjObjπ hp _)
+
+end Restriction
+
+/-! ### Fibers and evaluations -/
+
+section Evaluation
+
+variable {T X S : SSet.{v}}
+
+/-- The fiber `Map_S(Δ⁰, X) ≅ X ×_S {s}` of `p` over a vertex `s`. -/
+abbrev vertexSections (p : X ⟶ S) (s : S _⦋0⦌) : SSet.{v} :=
+  sectionSpace p (yonedaEquiv.symm s)
+
+theorem yonedaEquiv_symm_comp_vertex (g : T ⟶ S) (t : T _⦋0⦌) :
+    yonedaEquiv.symm t ≫ g = yonedaEquiv.symm (g.app _ t) :=
+  yonedaEquiv_symm_comp t g
+
+/-- Evaluation of a family of sections at a vertex `t` of its shape. -/
+def sectionEvaluation (p : X ⟶ S) (g : T ⟶ S) (t : T _⦋0⦌) :
+    sectionSpace p g ⟶ vertexSections p (g.app _ t) :=
+  sectionSpaceRestrictTo p (yonedaEquiv.symm t) (yonedaEquiv_symm_comp_vertex g t)
+
+/-- Evaluation after restriction along `k` is evaluation at the image vertex. -/
+theorem sectionSpaceRestriction_sectionEvaluation (p : X ⟶ S) {A : SSet.{v}} (g : T ⟶ S)
+    (k : A ⟶ T) (a : A _⦋0⦌) :
+    sectionSpaceRestriction k p g ≫ sectionEvaluation p (k ≫ g) a =
+      sectionEvaluation p g (k.app _ a) := by
+  rw [← sectionSpaceRestrictTo_rfl, sectionEvaluation, sectionEvaluation,
+    sectionSpaceRestrictTo_comp]
+  exact sectionSpaceRestrictTo_congr p (yonedaEquiv_symm_comp a k) _ _
+
+/-- `sectionSpaceRestriction_sectionEvaluation` with an explicit identification of the
+restricted base diagram. -/
+theorem sectionSpaceRestrictTo_sectionEvaluation (p : X ⟶ S) {A : SSet.{v}} {g : T ⟶ S}
+    {g' : A ⟶ S} (k : A ⟶ T) (h : k ≫ g = g') (a : A _⦋0⦌) :
+    sectionSpaceRestrictTo p k h ≫ sectionEvaluation p g' a =
+      sectionEvaluation p g (k.app _ a) ≫ eqToHom (by subst h; rfl) := by
+  subst h
+  rw [eqToHom_refl, Category.comp_id, sectionSpaceRestrictTo_rfl]
+  exact sectionSpaceRestriction_sectionEvaluation p g k a
+
+end Evaluation
+
+/-- Every vertex of a pushout of simplicial sets comes from one of the two pieces. -/
+theorem isPushout_vertex_cases {A B T T' : SSet.{v}} {a : A ⟶ T} {i : A ⟶ B} {j : T ⟶ T'}
+    {b : B ⟶ T'} (h : IsPushout a i j b) (x : T' _⦋0⦌) :
+    (∃ t, j.app _ t = x) ∨ ∃ y, b.app _ y = x := by
+  have hc := (h.map ((evaluation SimplexCategoryᵒᵖ (Type v)).obj (op ⦋0⦌))).isColimit
+  obtain ⟨k, y, hy⟩ := Types.jointly_surjective_of_isColimit hc x
+  rcases k with (_ | (_ | _))
+  · left
+    refine ⟨a.app _ y, ?_⟩
+    rw [← hy]
+    rfl
+  · exact .inl ⟨y, hy⟩
+  · exact .inr ⟨y, hy⟩
+
+/-! ### Subcategories of `Ĉat∞` closed under small limits -/
+
+/-- Evaluation `Fun(Δ¹, Y) ⟶ Fun(Δ⁰, Y) ≅ Y` at a vertex `v` of `Δ¹`. -/
+abbrev arrowEvaluation (v : (Δ[0] : SSet.{v}) ⟶ Δ[1]) (Y : SSet.{v}) :
+    (ihom (Δ[1] : SSet.{v})).obj Y ⟶ Y :=
+  (pre v).app Y ≫ pointCotensorNatIso.hom.app Y
+
+/-- A replete subcategory `C` of `Ĉat∞` satisfying conditions (a), (b) and (c) of
+[HTT Proposition 5.4.7.11](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=470), presented
+on quasicategories in `SSet.{v}`. Small means `u`-small. Condition (a) is recorded through the
+strict models of the small limits used by the proof; see the module documentation. -/
+structure LimitClosedCatSubcategory where
+  /-- The objects of `C`. -/
+  Obj : SSet.{v} → Prop
+  /-- The morphisms of `C`. -/
+  Mor : ∀ {X Y : SSet.{v}}, (X ⟶ Y) → Prop
+  quasicategory_of_obj : ∀ {X : SSet.{v}}, Obj X → X.Quasicategory
+  mor_id : ∀ {X : SSet.{v}}, Obj X → Mor (𝟙 X)
+  mor_comp : ∀ {X Y Z : SSet.{v}} {f : X ⟶ Y} {g : Y ⟶ Z}, Mor f → Mor g → Mor (f ≫ g)
+  /-- Repleteness on objects. -/
+  obj_of_categoricalEquivalence : ∀ {X Y : SSet.{v}} (f : X ⟶ Y), Obj X → Y.Quasicategory →
+    categoricalEquivalences f → Obj Y
+  /-- Repleteness on morphisms. -/
+  mor_of_categoricalEquivalence : ∀ {X Y : SSet.{v}} (f : X ⟶ Y), Obj X → Obj Y →
+    categoricalEquivalences f → Mor f
+  /-- Morphisms of a subcategory of `Ĉat∞` are closed under natural equivalence. -/
+  mor_congr : ∀ {X Y : SSet.{v}} {f g : X ⟶ Y}, functionSpaceIsoClass f = functionSpaceIsoClass g →
+    Mor f → Mor g
+  /-- (a) for `u`-small products. -/
+  product : ∀ {I : Type v} [Small.{u} I] {D : I → SSet.{v}} {c : Fan D}, IsLimit c →
+    (∀ i, Obj (D i)) →
+      Obj c.pt ∧ (∀ i, Mor (c.proj i)) ∧
+        ∀ {Z : SSet.{v}}, Obj Z → ∀ f : Z ⟶ c.pt, Mor f ↔ ∀ i, Mor (f ≫ c.proj i)
+  /-- (a) for pullbacks along categorical fibrations. -/
+  pullback : ∀ {P A B Q : SSet.{v}} {fst : P ⟶ A} {snd : P ⟶ B} {f : A ⟶ Q} {g : B ⟶ Q},
+    IsPullback fst snd f g → categoricalFibrations g → Obj A → Obj B → Obj Q → Mor f → Mor g →
+      Obj P ∧ Mor fst ∧ Mor snd ∧
+        ∀ {Z : SSet.{v}}, Obj Z → ∀ h : Z ⟶ P, Mor h ↔ Mor (h ≫ fst) ∧ Mor (h ≫ snd)
+  /-- (a) for towers of categorical fibrations. -/
+  tower : ∀ {F : ℕᵒᵖ ⥤ SSet.{v}} {c : Cone F}, IsLimit c → (∀ n, Obj (F.obj (op n))) →
+    (∀ n, categoricalFibrations (F.map (homOfLE (Nat.le_succ n)).op)) →
+    (∀ n, Mor (F.map (homOfLE (Nat.le_succ n)).op)) →
+      Obj c.pt ∧ (∀ n, Mor (c.π.app (op n))) ∧
+        ∀ {Z : SSet.{v}}, Obj Z → ∀ h : Z ⟶ c.pt, Mor h ↔ ∀ n, Mor (h ≫ c.π.app (op n))
+  /-- (b) -/
+  obj_arrow : ∀ {X : SSet.{v}}, Obj X → Obj ((ihom (Δ[1] : SSet.{v})).obj X)
+  /-- (c) -/
+  mor_arrow_iff : ∀ {X Y : SSet.{v}}, Obj X → Obj Y → ∀ f : X ⟶ (ihom (Δ[1] : SSet.{v})).obj Y,
+    Mor f ↔ ∀ v : (Δ[0] : SSet.{v}) ⟶ Δ[1], Mor (f ≫ arrowEvaluation v Y)
+
+namespace LimitClosedCatSubcategory
+
+variable (C : LimitClosedCatSubcategory.{u, v})
+
+/-- An isomorphism out of an object of `C` lands in `C` and is a morphism of `C`. -/
+theorem obj_of_iso {X Y : SSet.{v}} (e : X ≅ Y) (hX : C.Obj X) : C.Obj Y := by
+  let := C.quasicategory_of_obj hX
+  have : Y.Quasicategory := by
+    refine (quasicategory_iff_categoricalFibrations_terminal_from Y).2 ?_
+    rw [show terminal.from Y = e.inv ≫ terminal.from X from Subsingleton.elim _ _]
+    exact categoricalFibrations.comp_mem _ _ (categoricalFibrations.of_isIso _)
+      ((quasicategory_iff_categoricalFibrations_terminal_from X).1 inferInstance)
+  exact C.obj_of_categoricalEquivalence e.hom hX inferInstance
+    (categoricalEquivalences.of_isIso _)
+
+theorem mor_of_iso {X Y : SSet.{v}} (e : X ≅ Y) (hX : C.Obj X) : C.Mor e.hom :=
+  C.mor_of_categoricalEquivalence e.hom hX (C.obj_of_iso e hX) (categoricalEquivalences.of_isIso _)
+
+theorem mor_eqToHom {X Y : SSet.{v}} (h : X = Y) (hX : C.Obj X) : C.Mor (eqToHom h) := by
+  subst h
+  exact C.mor_id hX
+
+/-- The family of sections of `p` over `g` belongs to `C`, and a functor from an object of `C`
+into it is a morphism of `C` if and only if all its vertex evaluations are. -/
+def SectionsIn {X S T : SSet.{v}} (p : X ⟶ S) (g : T ⟶ S) : Prop :=
+  C.Obj (sectionSpace p g) ∧
+    ∀ {Z : SSet.{v}}, C.Obj Z → ∀ f : Z ⟶ sectionSpace p g,
+      C.Mor f ↔ ∀ t : T _⦋0⦌, C.Mor (f ≫ sectionEvaluation p g t)
+
+variable {C}
+
+/-- The vertex evaluations of a family in `C` are morphisms of `C`. -/
+theorem SectionsIn.mor_sectionEvaluation {X S T : SSet.{v}} {p : X ⟶ S} {g : T ⟶ S}
+    (h : C.SectionsIn p g) (t : T _⦋0⦌) : C.Mor (sectionEvaluation p g t) := by
+  have := ((h.2 h.1 (𝟙 _)).1 (C.mor_id h.1)) t
+  rwa [Category.id_comp] at this
+
+variable (C)
+
+theorem mor_comp_eqToHom_iff {X S : SSet.{v}} {p : X ⟶ S}
+    (hfib : ∀ s, C.Obj (vertexSections p s)) {Z : SSet.{v}} {s s' : S _⦋0⦌}
+    (φ : Z ⟶ vertexSections p s) (e : vertexSections p s = vertexSections p s') :
+    C.Mor (φ ≫ eqToHom e) ↔ C.Mor φ := by
+  refine ⟨fun hφ ↦ ?_, fun hφ ↦ C.mor_comp hφ (C.mor_eqToHom e (hfib s))⟩
+  have := C.mor_comp hφ (C.mor_eqToHom e.symm (hfib s'))
+  rwa [Category.assoc, eqToHom_trans, eqToHom_refl, Category.comp_id] at this
+
+/-- A categorical equivalence `r : M ⟶ N` between objects of `C` detects morphisms of `C`. -/
+theorem mor_iff_comp_of_categoricalEquivalence {M N : SSet.{v}} (r : M ⟶ N) (hM : C.Obj M)
+    (hN : C.Obj N) (hr : categoricalEquivalences r) {Z : SSet.{v}} (f : Z ⟶ M) :
+    C.Mor f ↔ C.Mor (f ≫ r) := by
+  refine ⟨fun hf ↦ C.mor_comp hf (C.mor_of_categoricalEquivalence r hM hN hr), fun hf ↦ ?_⟩
+  let := C.quasicategory_of_obj hM
+  let := C.quasicategory_of_obj hN
+  obtain ⟨s, hrs, hsr⟩ := (categoricalEquivalences_iff_exists_inverse r).1 hr
+  have hs : categoricalEquivalences s :=
+    (categoricalEquivalences_iff_exists_inverse s).2 ⟨r, hsr, hrs⟩
+  have h := C.mor_comp hf (C.mor_of_categoricalEquivalence s hN hM hs)
+  refine C.mor_congr ?_ h
+  rw [Category.assoc, ← pre_functionSpaceIsoClass, hrs, pre_functionSpaceIsoClass,
+    Category.comp_id]
+
+/-- An object of `C` equivalent to `M` through `r : M ⟶ N` with `M` a quasicategory. -/
+theorem obj_of_categoricalEquivalence_source {M N : SSet.{v}} [M.Quasicategory] (r : M ⟶ N)
+    (hN : C.Obj N) (hr : categoricalEquivalences r) : C.Obj M := by
+  let := C.quasicategory_of_obj hN
+  obtain ⟨s, hrs, hsr⟩ := (categoricalEquivalences_iff_exists_inverse r).1 hr
+  exact C.obj_of_categoricalEquivalence s hN inferInstance
+    ((categoricalEquivalences_iff_exists_inverse s).2 ⟨r, hsr, hrs⟩)
+
+variable {C}
+
+/-- **Pushout step.** Sections over a pushout `T ⊔_A B` along a monomorphism `A ⟶ B` lie in
+`C` when the sections over `T`, `B` and `A` do. -/
+theorem SectionsIn.of_isPushout {X S A B T T' : SSet.{v}} {p : X ⟶ S}
+    (hp : categoricalFibrations p) (hfib : ∀ s, C.Obj (vertexSections p s))
+    {a : A ⟶ T} {i : A ⟶ B} {j : T ⟶ T'} {b : B ⟶ T'} (h : IsPushout a i j b) [Mono i]
+    (g : T' ⟶ S) (hT : C.SectionsIn p (j ≫ g)) (hB : C.SectionsIn p (b ≫ g))
+    (hA : C.SectionsIn p (a ≫ j ≫ g)) : C.SectionsIn p g := by
+  have hi : i ≫ b ≫ g = a ≫ j ≫ g := by rw [← Category.assoc, ← h.w, Category.assoc]
+  have sq := isPullback_sectionSpaceRestrictTo_of_isPushout h p (g := g) (gT := j ≫ g)
+    (gB := b ≫ g) (gA := a ≫ j ≫ g) rfl rfl rfl hi
+  have hMa : C.Mor (sectionSpaceRestrictTo p a (rfl : a ≫ j ≫ g = a ≫ j ≫ g)) := by
+    rw [hA.2 hT.1]
+    intro x
+    rw [sectionSpaceRestrictTo_sectionEvaluation, C.mor_comp_eqToHom_iff hfib]
+    exact hT.mor_sectionEvaluation _
+  have hMi : C.Mor (sectionSpaceRestrictTo p i hi) := by
+    rw [hA.2 hB.1]
+    intro x
+    rw [sectionSpaceRestrictTo_sectionEvaluation, C.mor_comp_eqToHom_iff hfib]
+    exact hB.mor_sectionEvaluation _
+  obtain ⟨hP, -, -, hdet⟩ := C.pullback sq (categoricalFibrations_sectionSpaceRestrictTo hp i hi)
+    hT.1 hB.1 hA.1 hMa hMi
+  refine ⟨hP, fun hZ f ↦ ?_⟩
+  rw [hdet hZ, hT.2 hZ, hB.2 hZ]
+  simp only [Category.assoc, sectionSpaceRestrictTo_sectionEvaluation]
+  refine ⟨fun ⟨h₁, h₂⟩ x ↦ ?_, fun hx ↦ ⟨fun t ↦ hx _, fun y ↦ hx _⟩⟩
+  obtain ⟨t, rfl⟩ | ⟨y, rfl⟩ := isPushout_vertex_cases h x
+  exacts [h₁ t, h₂ y]
+
+/-- **Equivalence step.** If restriction along `k : A ⟶ T` is a categorical equivalence of
+section spaces and every vertex of `T` comes from `A`, then sections over `T` lie in `C` when
+those over `A` do. -/
+theorem SectionsIn.of_restriction_categoricalEquivalence {X S A T : SSet.{v}} {p : X ⟶ S}
+    (k : A ⟶ T) (g : T ⟶ S)
+    [(sectionSpace p g).Quasicategory]
+    (hk : categoricalEquivalences (sectionSpaceRestriction k p g))
+    (hsurj : Function.Surjective (k.app (op ⦋0⦌))) (hA : C.SectionsIn p (k ≫ g)) :
+    C.SectionsIn p g := by
+  have hT : C.Obj (sectionSpace p g) :=
+    C.obj_of_categoricalEquivalence_source _ hA.1 hk
+  refine ⟨hT, fun hZ f ↦ ?_⟩
+  rw [C.mor_iff_comp_of_categoricalEquivalence _ hT hA.1 hk, hA.2 hZ]
+  simp only [Category.assoc, sectionSpaceRestriction_sectionEvaluation]
+  refine ⟨fun h x ↦ ?_, fun h a ↦ h _⟩
+  obtain ⟨a, rfl⟩ := hsurj x
+  exact h a
+
+/-- **Coproduct step.** Sections over a `u`-small coproduct of shapes lie in `C` when the
+sections over each summand do. -/
+theorem SectionsIn.of_isColimit_cofan {X S : SSet.{v}} {p : X ⟶ S}
+    {I : Type v} [Small.{u} I] {T : I → SSet.{v}} {c : Cofan T} (hc : IsColimit c)
+    (g : c.pt ⟶ S) (hT : ∀ i, C.SectionsIn p (c.inj i ≫ g)) : C.SectionsIn p g := by
+  obtain ⟨hP, -, hdet⟩ := C.product (isLimitSectionSpaceFan hc p g) (fun i ↦ (hT i).1)
+  refine ⟨hP, fun hZ f ↦ ?_⟩
+  have key (i : I) : C.Mor (f ≫ sectionSpaceRestriction (c.inj i) p g) ↔
+      ∀ t, C.Mor (f ≫ sectionEvaluation p g ((c.inj i).app _ t)) := by
+    rw [(hT i).2 hZ]
+    simp only [Category.assoc, sectionSpaceRestriction_sectionEvaluation]
+  refine (hdet hZ f).trans ((forall_congr' key).trans ?_)
+  refine ⟨fun h x ↦ ?_, fun h i t ↦ h _⟩
+  have hc₀ := isColimitOfPreserves ((evaluation SimplexCategoryᵒᵖ (Type v)).obj (op ⦋0⦌)) hc
+  obtain ⟨⟨i⟩, t, rfl⟩ := Types.jointly_surjective_of_isColimit hc₀ x
+  exact h i t
+
+/-- **Tower step.** Sections over a sequential colimit of monomorphisms of shapes lie in `C`
+when the sections over each stage do. -/
+theorem SectionsIn.of_isColimit_nat {X S : SSet.{v}} {p : X ⟶ S}
+    (hp : categoricalFibrations p) (hfib : ∀ s, C.Obj (vertexSections p s))
+    {D : ℕ ⥤ SSet.{v}} [∀ n, Mono (D.map (homOfLE (Nat.le_succ n)))] {c : Cocone D}
+    (hc : IsColimit c) (g : c.pt ⟶ S) (hD : ∀ n, C.SectionsIn p (c.ι.app n ≫ g)) :
+    C.SectionsIn p g := by
+  have hres (n : ℕ) : C.Mor ((sectionSpaceDiagram c p g).map (homOfLE (Nat.le_succ n)).op) := by
+    change C.Mor (sectionSpaceRestrictTo p (D.map (homOfLE (Nat.le_succ n))) (c.w_assoc _ g))
+    rw [(hD n).2 (hD (n + 1)).1]
+    intro x
+    rw [sectionSpaceRestrictTo_sectionEvaluation, C.mor_comp_eqToHom_iff hfib]
+    exact (hD (n + 1)).mor_sectionEvaluation _
+  obtain ⟨hP, -, hdet⟩ := C.tower (isLimitSectionSpaceCone hc p g) (fun n ↦ (hD n).1)
+    (fun n ↦ categoricalFibrations_sectionSpaceRestrictTo hp (D.map (homOfLE (Nat.le_succ n)))
+      (c.w_assoc _ g)) hres
+  refine ⟨hP, fun hZ f ↦ ?_⟩
+  have key (n : ℕ) : C.Mor (f ≫ sectionSpaceRestriction (c.ι.app n) p g) ↔
+      ∀ t, C.Mor (f ≫ sectionEvaluation p g ((c.ι.app n).app _ t)) := by
+    rw [(hD n).2 hZ]
+    simp only [Category.assoc, sectionSpaceRestriction_sectionEvaluation]
+  refine (hdet hZ f).trans ((forall_congr' key).trans ?_)
+  refine ⟨fun h x ↦ ?_, fun h n t ↦ h _⟩
+  have hc₀ := isColimitOfPreserves ((evaluation SimplexCategoryᵒᵖ (Type v)).obj (op ⦋0⦌)) hc
+  obtain ⟨n, t, rfl⟩ := Types.jointly_surjective_of_isColimit hc₀ x
+  exact h n t
+
+end LimitClosedCatSubcategory
+
+/-! ### The printed statement -/
+
+section Statement
+
+variable {X S : SSet.{v}}
+
+/-- The section `S ⟶ X` of `p` underlying a vertex of `Map_S(S, X)`. -/
+def sectionOfVertex (p : X ⟶ S) (σ : (sectionSpace p (𝟙 S)) _⦋0⦌) : S ⟶ X :=
+  CartesianMonoidalCategory.lift (𝟙 S) (SSet.const (stdSimplex.obj₀Equiv.symm 0)) ≫
+    (sectionSpaceHomEquiv p (𝟙 S) Δ[0] (yonedaEquiv.symm σ)).val
+
+theorem sectionOfVertex_comp (p : X ⟶ S) (σ : (sectionSpace p (𝟙 S)) _⦋0⦌) :
+    sectionOfVertex p σ ≫ p = 𝟙 S := by
+  rw [sectionOfVertex, Category.assoc, (sectionSpaceHomEquiv p (𝟙 S) Δ[0] _).property,
+    Category.comp_id, CartesianMonoidalCategory.lift_fst]
+
+/-- The edge of the pullback `Δ¹ ×_S X` traced out by a section along an edge `e` of `S`. -/
+def sectionEdge (p : X ⟶ S) (σ : (sectionSpace p (𝟙 S)) _⦋0⦌) (e : (Δ[1] : SSet.{v}) ⟶ S) :
+    (Δ[1] : SSet.{v}) ⟶ pullback p e :=
+  pullback.lift (e ≫ sectionOfVertex p σ) (𝟙 _) (by
+    rw [Category.assoc, sectionOfVertex_comp, Category.comp_id, Category.id_comp])
+
+/-- Condition (∗) of HTT Proposition 5.4.7.11: the section carries every edge `e ∈ E` to a
+`pₑ`-coCartesian edge of `Δ¹ ×_S X`. -/
+def cocartesianOnEdges (p : X ⟶ S) (E : Set ((Δ[1] : SSet.{v}) ⟶ S)) :
+    ObjectProperty (sectionSpace p (𝟙 S)).HomotopyCategory := fun x ↦
+  ∀ e ∈ E, HigherToposTheory.IsCocartesianEdge (pullback.snd p e)
+    (sectionEdge p (SSet.HomotopyCategory.objEquiv x) e)
+
+/-- The full subcategory `Y ⊆ Map_S(S, X)` of sections satisfying (∗) for the edges in `E`. -/
+abbrev cocartesianSections (p : X ⟶ S) (E : Set ((Δ[1] : SSet.{v}) ⟶ S)) :
+    (sectionSpace p (𝟙 S)).Subcomplex :=
+  fullSubcategory _ (cocartesianOnEdges p E)
+
+/-- The evaluation `Y ⟶ X_s` at a vertex `s` of `S`. -/
+abbrev cocartesianSectionsEvaluation (p : X ⟶ S) (E : Set ((Δ[1] : SSet.{v}) ⟶ S))
+    (s : S _⦋0⦌) : (cocartesianSections p E : SSet.{v}) ⟶ vertexSections p s :=
+  (cocartesianSections p E).ι ≫ sectionEvaluation p (𝟙 S) s
+
+end Statement
+
+/-- [HTT Proposition 5.4.7.11](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=470), as
+printed, for a replete subcategory `C ⊆ Ĉat∞` satisfying (a)–(c).
+
+Hypotheses on `p : X ⟶ S`: `S` is `u`-small, (i) `p` is a categorical fibration and a locally
+coCartesian fibration, (ii) every fiber belongs to `C`, and (iii) for every edge `e` of `S`, every
+functor associated to the coCartesian fibration `Δ¹ ×_S X ⟶ Δ¹` is a morphism of `C`. -/
+def LocallyCocartesianSectionsStatement : Prop :=
+  ∀ (C : LimitClosedCatSubcategory.{u, v}) {X S : SSet.{v}} (p : X ⟶ S),
+    (∀ n : SimplexCategoryᵒᵖ, Small.{u} (S.obj n)) →
+    categoricalFibrations p → IsLocallyCocartesianFibration p →
+    (∀ s : S _⦋0⦌, C.Obj (vertexSections p s)) →
+    (∀ (e : (Δ[1] : SSet.{v}) ⟶ S) (F : correspondenceFiber (pullback.snd p e) 0 ⟶
+        correspondenceFiber (pullback.snd p e) 1),
+      (strictSectionIntervalCorrespondence (pullback.snd p e)).IsAssociatedLeft F → C.Mor F) →
+    ∀ E : Set ((Δ[1] : SSet.{v}) ⟶ S),
+      C.Obj (cocartesianSections p E : SSet.{v}) ∧
+        ∀ {Z : SSet.{v}}, C.Obj Z → ∀ f : Z ⟶ (cocartesianSections p E : SSet.{v}),
+          C.Mor f ↔ ∀ s : S _⦋0⦌, C.Mor (f ≫ cocartesianSectionsEvaluation p E s)
+
+end
+
+end HigherToposTheory
