@@ -1419,3 +1419,4 @@ public import HigherToposTheory.Chapter6.EtaleGeometricMorphisms
 public import HigherToposTheory.Chapter6.SlicewiseEquivalences
 public import HigherToposTheory.Chapter6.EtaleComposites
 public import HigherToposTheory.Chapter6.SliceMappingSpaces
+public import HigherToposTheory.Chapter6.SlicePushouts
