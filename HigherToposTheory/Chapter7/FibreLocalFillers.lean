@@ -208,7 +208,7 @@ theorem exists_edge_isFinal_infSheaves {U : Opens X}
     ((infSheaves U spaces.{u}).app (op ⦋0⦌) G)
     ((sheafSectionsRestriction G (inf_le_right : ⊤ ⊓ U ≤ U)).app _ s)
   refine ⟨t, ht, h, fun V p ↦ ?_⟩
-  have : Subsingleton (π₀ (sheafSections t V)) := subsingleton_π₀_of_isFinal (by
+  have : Subsingleton (π₀ (sheafSections t V)) := subsingleton_π₀_of_isFinal_spaces (by
     have h := (isFinal_sheavesOfSpace_iff ⟨_, isFinal_onePointSpace⟩ t).1 ht V
     rwa [sheafEvaluation_app_vertex] at h)
   rw [Subsingleton.elim p (mapπ₀ (sheafSectionsRestriction t (le_top : V ≤ ⊤)) (π₀.mk p₀))]
