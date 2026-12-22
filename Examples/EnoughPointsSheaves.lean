@@ -15,9 +15,9 @@ import Mathlib.Topology.Separation.CompletelyRegular
 # Points of sheaf topoi
 
 1. The ∞-topos `Shv([0, 1])` has enough points. The points of the interval suffice.
-2. Let `S = {o, c}` be the Sierpinski space, with `{o}` open and `c` closed. It is neither Hausdorff
-   nor even a T₁ space. Let `f` be the morphism from the skyscraper sheaf at `c` with values in a set
-   with two elements to the final sheaf. The inverse image functor of the point `o` inverts `f`, and
+2. Let `S = {o, c}` be the Sierpinski space, with `{o}` open and `c` closed. It is not a T₁ space.
+   Let `f` be the morphism from the skyscraper sheaf at `c` with values in a set with two elements
+   to the final sheaf. The inverse image functor of the point `o` inverts `f`, and
    the one of `c` does not. So the point `o` alone does not detect equivalences. Since `f` is not
    `∞`-connective, the characterization of these morphisms by stalks needs both points.
 -/
@@ -61,7 +61,8 @@ theorem isFinal_sheafValue {t : (sheavesOfSpace S spaces.{0} : SSet.{1}) _⦋0�
   rwa [sheafEvaluation_app_vertex] at h
 
 /-- The open subset `{o}`. -/
-def openPoint : Opens S := ⟨ULift.down ⁻¹' {True}, isOpen_singleton_true.preimage continuous_uliftDown⟩
+def openPoint : Opens S :=
+  ⟨ULift.down ⁻¹' {True}, isOpen_singleton_true.preimage continuous_uliftDown⟩
 
 variable {t : (sheavesOfSpace S spaces.{0} : SSet.{1}) _⦋0⦌}
 
