@@ -16,6 +16,9 @@ public import HigherToposTheory.Chapter1.DiagramModelMorphismClasses
 public import HigherToposTheory.Chapter1.ProjectiveDiagramModel
 public import HigherToposTheory.Chapter1.ProjectiveDiagramCofibrationGeneration
 public import HigherToposTheory.Chapter1.CartesianKanMonoidalModel
+public import HigherToposTheory.Chapter1.LeftQuillenBifunctors
+public import HigherToposTheory.Chapter1.MonoidalModelCategories
+public import HigherToposTheory.Chapter1.EnrichedModelCategories
 public import HigherToposTheory.Chapter1.AccessibleSmithRecognition
 public import HigherToposTheory.Chapter1.SmithAccessibleArrowClasses
 public import HigherToposTheory.Chapter1.CardinalAccessibleSurjectivity
@@ -218,6 +221,7 @@ public import HigherToposTheory.Chapter1.CellTreeSaturation
 public import HigherToposTheory.Chapter1.CellTreeBaseChange
 public import HigherToposTheory.Chapter1.LabeledResolutionLatchingLifts
 public import HigherToposTheory.Chapter1.LinearCellTrees
+public import HigherToposTheory.Chapter1.CellTreeDefinition
 public import HigherToposTheory.Chapter1.ReedyStrictClosure
 public import HigherToposTheory.Chapter1.OrdinalDiagramWeakEquivalences
 public import HigherToposTheory.Chapter1.ModelCategoryAxioms
