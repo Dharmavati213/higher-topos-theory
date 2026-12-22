@@ -7,6 +7,7 @@ import HigherToposTheory.Chapter7.PostnikovTowerLimits
 import HigherToposTheory.Chapter7.PostnikovTowerShift
 import HigherToposTheory.Chapter7.PostnikovTowerLifts
 import HigherToposTheory.Chapter7.PostnikovDiagonalConnectivity
+import HigherToposTheory.Chapter7.PostnikovDiagonalSteps
 
 /-!
 # Postnikov pretowers of presheaves on a span
@@ -128,5 +129,22 @@ example (hCover : ∀ y : (presheaves span) _⦋0⦌, ∃ (W : (presheaves span)
     PostnikovTowersConverge (presheaves span) :=
   (isInfinityTopos_presheaves span).postnikovTowersConverge_of_covers (n := 0)
     (isLocallyOfHomotopyDimensionLE_zero_presheaves span) hCover hStep
+
+/-- The steps of diagonal towers of presheaves on `a ← x → b` are connective, given that squares with
+two parallel equivalences are pullback squares (Book PR #1147). -/
+example (hEq : PullbackOfParallelEquivalences (presheaves span)) :
+    DiagonalTowerStepsConnective (presheaves span) :=
+  diagonalTowerStepsConnective (isInfinityTopos_presheaves span).connectivityAmbient
+    (isInfinityTopos_presheaves span).exists_isLimitDiagram_horn22 hEq
+
+/-- HTT Proposition 7.2.1.10 for presheaves on `a ← x → b`, relative to covers by objects with lifts
+along `0`-connective morphisms and to Book PR #1147. -/
+example (hCover : ∀ y : (presheaves span) _⦋0⦌, ∃ (W : (presheaves span) _⦋0⦌) (c : Edge W y),
+      IsEffectiveEpimorphism c ∧ HasNConnectiveLifts (((0 : ℕ) : WithTop ℕ) : WithBot (WithTop ℕ)) W)
+    (hEq : PullbackOfParallelEquivalences (presheaves span)) :
+    letI := (isInfinityTopos_presheaves span).connectivityAmbient.quasicategory
+    PostnikovTowersConverge (presheaves span) :=
+  (isInfinityTopos_presheaves span).postnikovTowersConverge_of_covers_of_parallelEquivalences (n := 0)
+    (isLocallyOfHomotopyDimensionLE_zero_presheaves span) hCover hEq
 
 end HigherToposTheoryExamples.PostnikovTowerConvergence

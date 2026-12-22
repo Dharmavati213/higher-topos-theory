@@ -8,6 +8,7 @@ import HigherToposTheory.Chapter7.PostnikovTowerShift
 import HigherToposTheory.Chapter7.PostnikovTowerLifts
 import HigherToposTheory.Chapter7.PostnikovDiagonalTower
 import HigherToposTheory.Chapter7.PostnikovDiagonalConnectivity
+import HigherToposTheory.Chapter7.PostnikovDiagonalSteps
 
 open HigherToposTheory
 
@@ -118,3 +119,15 @@ example : List Lean.Name := [
   ``forall_limitTowerBaseConnective,
   ``IsInfinityTopos.exists_isLimitDiagram_horn22,
   ``IsInfinityTopos.postnikovTowersConverge_of_covers]
+
+-- PostnikovDiagonalSteps
+example : List Lean.Name := [
+  ``IsLimitDiagram.nonempty_iso_coneVertex,
+  ``diagonalStepCube,
+  ``diagonalStepDiagram,
+  ``PullbackOfParallelEquivalences,
+  ``isPullbackSquare_diagonalStepConePoint,
+  ``areHomotopic_towerStep_diagonalStepConePoint,
+  ``isNConnective_right_diagonalStepConePoint,
+  ``diagonalTowerStepsConnective,
+  ``IsInfinityTopos.postnikovTowersConverge_of_covers_of_parallelEquivalences]
