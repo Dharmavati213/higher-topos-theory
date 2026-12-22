@@ -1111,6 +1111,8 @@ public import HigherToposTheory.Chapter4.RelativeColimitEdgeTransport
 public import HigherToposTheory.Chapter4.RelativeColimitOverCone
 public import HigherToposTheory.Chapter4.RelativeColimitCocartesianConeEdges
 public import HigherToposTheory.Chapter4.PushoutPasting
+public import HigherToposTheory.Chapter2.UndercategoryPostcompLifting
+public import HigherToposTheory.Chapter5.UndercategoryCategoricalFibration
 public import HigherToposTheory.Chapter4.NatSpineCofinality
 public import HigherToposTheory.Chapter5.ArrowLimits
 public import HigherToposTheory.Chapter5.FactorizationLocalization
