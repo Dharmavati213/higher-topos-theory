@@ -9,7 +9,7 @@ import HigherToposTheory.Chapter6.LocalizationPrecomposition
 import HigherToposTheory.Chapter7.InfinityToposConnectiveTruncatedFactorization
 import HigherToposTheory.Chapter7.InfinityToposConnectivity
 import LeanFormalizations.Quasicategories.HomotopyCategoryEdges
-import all HigherToposTheory.Chapter6.SphereHomotopyGroups
+import HigherToposTheory.Chapter6.SphereHomotopyGroups
 
 /-!
 # Existence of homotopy groups in an ∞-topos

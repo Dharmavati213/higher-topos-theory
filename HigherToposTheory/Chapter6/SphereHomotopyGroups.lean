@@ -2,12 +2,12 @@ module
 
 public import HigherToposTheory.Chapter6.ConstantConeShapes
 public import HigherToposTheory.Chapter6.TrivialHomotopyGroupCriterion
-import all HigherToposTheory.Chapter1.SimplicialJoin
+import HigherToposTheory.Chapter1.SimplicialJoin
 import HigherToposTheory.Chapter2.SliceEquivalences
 import HigherToposTheory.Chapter5.ArrowLimits
 import HigherToposTheory.Chapter6.ConnectivityBaseChange
 import HigherToposTheory.Chapter7.LocalBoundaryFillers
-import all HigherToposTheory.Chapter5.TruncatedMorphisms
+import HigherToposTheory.Chapter5.TruncatedMorphisms
 import all HigherToposTheory.Chapter6.CechMonomorphism
 import all HigherToposTheory.Chapter6.SliceConnectivity
 import HigherToposTheory.Chapter6.LocalizationPrecomposition
