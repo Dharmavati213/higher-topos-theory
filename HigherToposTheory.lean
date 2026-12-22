@@ -1480,3 +1480,9 @@ public import HigherToposTheory.Chapter6.ToposAdjointFunctors
 public import HigherToposTheory.Chapter6.SliceGeometricMorphism
 public import HigherToposTheory.Chapter7.AdjunctionFullSubcategories
 public import HigherToposTheory.Chapter7.OpenSubsetSlices
+public import HigherToposTheory.Chapter1.SubquotientChains
+public import HigherToposTheory.Chapter7.ContinuousMapGeometricMorphism
+public import HigherToposTheory.Chapter7.SmallestNeighborhoodsHypercomplete
+public import HigherToposTheory.Chapter7.LocalizedColimitCones
+public import HigherToposTheory.Chapter7.StrictSheafDiagrams
+public import HigherToposTheory.Chapter7.HypercompleteGlobalSections
