@@ -1093,7 +1093,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 6.2.2.15,Remark,6.2.2,600,582,planned,,
 6.2.2.16,Lemma,6.2.2,601,583,planned,,
 6.2.2.17,Proposition,6.2.2,602,584,planned,,
-6.2.2.18,Proposition,6.2.2,603,585,planned,,
+6.2.2.18,Proposition,6.2.2,603,585,proved,HigherToposTheory.SiteSheaves.isInitial_sheavesOnSite_iff; HigherToposTheory.SiteSheaves.sheavesOnSite; HigherToposTheory.SiteSheaves.coveringSubobjectMaps; HigherToposTheory.SiteSheaves.emptyCoverSieve; HigherToposTheory.SiteSheaves.isInitial_emptyCoverSheaf; HigherToposTheory.SiteSheaves.isInitial_iff_of_correspondsToSieve,A sheaf on a small ∞-category with a Grothendieck topology is initial if and only if its value is weakly contractible at each object covered by the empty sieve and empty at the other objects. Sheaves are the presheaves local for the monomorphisms into Yoneda images which correspond to covering sieves. The proof does not use sheafification.
 6.2.3.1,Definition,6.2.3,604,586,planned,,
 6.2.3.2,Remark,6.2.3,604,586,planned,,
 6.2.3.3,Remark,6.2.3,604,586,planned,,
