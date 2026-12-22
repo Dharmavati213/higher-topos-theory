@@ -124,6 +124,7 @@ theorem kanQuillen_isMonoidalModelCategory :
   obtain ⟨hp, hl, hr, hu, _⟩ := kanQuillen_cartesian_monoidal_model.{w, w, w}
   refine ⟨⟨hl, hr, fun _ _ _ _ _ _ P hi hj ↦ hp P hi hj⟩, hu,
     fun a ↦ (ihom.adjunction a).isLeftAdjoint, fun a ↦ ?_⟩
-  exact ((ihom.adjunction a).ofNatIsoLeft (BraidedCategory.tensorLeftIsoTensorRight a)).isLeftAdjoint
+  exact ((ihom.adjunction a).ofNatIsoLeft
+    (BraidedCategory.tensorLeftIsoTensorRight a)).isLeftAdjoint
 
 end HigherToposTheory

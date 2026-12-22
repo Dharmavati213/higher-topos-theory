@@ -171,7 +171,8 @@ theorem map_weakEquivalence (X : A) [IsCofibrant X] {K L : B} [IsCofibrant K] [I
   have := hi.2
   have := hs.2
   have : WeakEquivalence ((F.obj X).map d.p) := weakEquivalence_of_precomp_of_fac (fg := 𝟙 _)
-    (f := (F.obj X).map d.s) (by rw [← CategoryTheory.Functor.map_comp, d.s_p, CategoryTheory.Functor.map_id])
+    (f := (F.obj X).map d.s) (by
+      rw [← CategoryTheory.Functor.map_comp, d.s_p, CategoryTheory.Functor.map_id])
   rw [← d.fac, CategoryTheory.Functor.map_comp]
   infer_instance
 

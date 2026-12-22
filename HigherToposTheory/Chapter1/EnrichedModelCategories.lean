@@ -303,7 +303,8 @@ theorem isModelCompatible_iff_pushoutProductModelAxiom [ModelCategory C] :
   let := kanQuillenModelCategory.{s}
   have hm {K L : SSet.{s}} (j : K ⟶ L) : Cofibration j ↔ Mono j :=
     SSet.modelCategoryQuillen.cofibration_iff j
-  have ha {K L : SSet.{s}} (j : K ⟶ L) (hj : Mono j) : SSet.anodyneExtensions j ↔ WeakEquivalence j :=
+  have ha {K L : SSet.{s}} (j : K ⟶ L) (hj : Mono j) :
+      SSet.anodyneExtensions j ↔ WeakEquivalence j :=
     (anodyneExtensions_iff_mono_and_simplicialGeometricWeakEquivalences j).trans
       ((and_iff_right hj).trans (weakEquivalence_iff j).symm)
   constructor

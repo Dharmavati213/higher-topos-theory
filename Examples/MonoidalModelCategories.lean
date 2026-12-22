@@ -46,7 +46,8 @@ end KanQuillen
 
 section Unit
 
-private instance : IsWeakFactorizationSystem (isomorphisms (Type 0)) (⊤ : MorphismProperty (Type 0)) :=
+private instance :
+    IsWeakFactorizationSystem (isomorphisms (Type 0)) (⊤ : MorphismProperty (Type 0)) :=
   have : HasFactorization (isomorphisms (Type 0)) (⊤ : MorphismProperty (Type 0)) :=
     ⟨fun {X _} f ↦ ⟨⟨X, 𝟙 X, f, Category.id_comp f, inferInstanceAs (IsIso (𝟙 X)), trivial⟩⟩⟩
   have : (⊤ : MorphismProperty (Type 0)).IsStableUnderRetracts := ⟨fun _ _ ↦ trivial⟩
