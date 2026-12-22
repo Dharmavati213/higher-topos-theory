@@ -265,7 +265,7 @@ section Truncated
 
 variable {C : SSet.{u}} [C.Quasicategory]
 
-/-- Base changes of `k`-truncated morphisms are `k`-truncated: the case of a square with given sides. -/
+/-- Base changes of `k`-truncated morphisms are `k`-truncated, for squares with given sides. -/
 theorem isTruncatedMorphism_left_of_isPullbackSquare {s : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ C}
     (hs : IsPullbackSquare s) {x a b c : C _⦋0⦌} {xa : Edge x a} {xb : Edge x b} {ac : Edge a c}
     {bc : Edge b c} (h : IsSquareWithSides s xa xb ac bc) {k : ℤ} (hbc : IsTruncatedMorphism k bc) :
