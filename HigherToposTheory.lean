@@ -721,6 +721,7 @@ public import HigherToposTheory.Chapter5.ProductPreservingDiagramModel
 public import HigherToposTheory.Chapter5.EnrichedProductExtensionCofibrancy
 public import HigherToposTheory.Chapter5.DetectQuasicategoryAdjunction
 public import HigherToposTheory.Chapter5.ProductExtensionAlpha
+public import HigherToposTheory.Chapter5.SimplicialPresheafProjectiveModel
 public import HigherToposTheory.Chapter5.ProductExtensionBeta
 public import HigherToposTheory.Chapter5.FiberInitialSectionAdjunction
 public import HigherToposTheory.Chapter5.CartesianCocartesianAdjoints

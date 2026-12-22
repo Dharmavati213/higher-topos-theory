@@ -163,7 +163,8 @@ private theorem enrich_projectivelyCofibrant (F : C ⥤ SSet.{u})
       rw [trivialFibrations_eq_boundaryRlp]
       exact hp (op c)
     refine ⟨?_, ?_⟩
-    · rw [projectiveKanQuillenModelCategory_fibrations_eq_hornRlp, ← modelCategoryQuillen.fibrations_eq]
+    · rw [projectiveKanQuillenModelCategory_fibrations_eq_hornRlp,
+        ← modelCategoryQuillen.fibrations_eq]
       exact fun c ↦ (h c).1
     · rw [projectiveKanQuillenModelCategory_geometricWeakEquivalences]
       exact fun c ↦ (h c).2

@@ -52,7 +52,8 @@ private abbrev freeMk {X : Family.NonemptyFamily C} {n : SimplexCategoryᵒᵖ} 
 /-- The maps from a singleton family to the members of a family, given by its universal arrow. -/
 private def legArrow (X : Family.NonemptyFamily C) (n : SimplexCategoryᵒᵖ) :
     Family.SurjArrow X ((θ C).obj (P.obj X.val)) n :=
-  ⟨⟨fun _ ↦ (0 : Fin 1), fun i ↦ P.leg X.val i n⟩, fun _ ↦ ⟨⟨0, X.property⟩, Subsingleton.elim (α := Fin 1) _ _⟩⟩
+  ⟨⟨fun _ ↦ (0 : Fin 1), fun i ↦ P.leg X.val i n⟩,
+    fun _ ↦ ⟨⟨0, X.property⟩, Subsingleton.elim (α := Fin 1) _ _⟩⟩
 
 private theorem legArrow_comp {X : Family.NonemptyFamily C} {d : C} {n : SimplexCategoryᵒᵖ}
     (h : Family.SurjArrow X ((θ C).obj d) n) :
