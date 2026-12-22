@@ -1083,3 +1083,19 @@ example : List Lean.Name :=
     ``HigherToposTheory.MarkedSimplicialPresheafDiagram.projectiveTrivialCofibrations,
     ``HigherToposTheory.coherentMarkedStraightening_map_projectiveTrivialCofibration,
     ``HigherToposTheory.identityStraighteningProjectiveLift_kan_exact]
+
+-- ReedyModelStructure and ReedyCoendQuillenBifunctor
+example : List Lean.Name :=
+  [``HigherToposTheory.ReedyCategory.HasTrivialEndomorphisms,
+    ``HigherToposTheory.ReedyCategory.relativeMatchingMap,
+    ``HigherToposTheory.ReedyCategory.reedyCofibrations,
+    ``HigherToposTheory.ReedyCategory.reedyFibrations,
+    ``HigherToposTheory.ReedyCategory.reedyTrivialCofibrations_iff,
+    ``HigherToposTheory.ReedyCategory.reedyTrivialFibrations_iff,
+    ``HigherToposTheory.ReedyCategory.reedyModelCategory,
+    ``HigherToposTheory.ReedyCategory.reedyModelCategoryAxioms,
+    ``HigherToposTheory.ReedyCategory.exists_reedyModelCategory,
+    ``HigherToposTheory.ReedyCategory.coendBifunctor,
+    ``HigherToposTheory.ReedyCategory.coendBifunctorIsoCoequalizer,
+    ``HigherToposTheory.ReedyCategory.pushoutProductModelAxiom_coendBifunctor,
+    ``HigherToposTheory.ReedyCategory.isLeftQuillenBifunctor_coendBifunctor]
