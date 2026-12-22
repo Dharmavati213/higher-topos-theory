@@ -1562,3 +1562,6 @@ public import HigherToposTheory.Chapter5.ClassifiedRightExactness
 public import HigherToposTheory.Chapter5.LocalizationAtMorphisms
 public import HigherToposTheory.Chapter6.PresheafMappingContractibility
 public import HigherToposTheory.Chapter6.InitialSheaves
+public import HigherToposTheory.Chapter7.SpacesConnectivity
+public import HigherToposTheory.Chapter7.SkeletonConnectivity
+public import HigherToposTheory.Chapter7.SliceHomotopyDimensionCW
