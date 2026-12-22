@@ -13,6 +13,21 @@ Its class does not depend on the lift or on the homotopy class of `β`
 (`BoundaryLift.mk_face_eq`), which defines the boundary map
 `∂ : π_{n+1}(B, b) → π_n(p⁻¹(b), e)` (`boundaryMap`). It is a group homomorphism for
 `n ≥ 1` (`boundaryMap_mul`, `boundaryMonoidHom`).
+
+For `B` a Kan complex this completes the long exact sequence
+`⋯ → π_{n+1}(E) → π_{n+1}(B) → π_n(p⁻¹(b)) → π_n(E) → π_n(B) → ⋯ → π₀(p⁻¹(b)) → π₀(E) → π₀(B)`:
+* exactness at `π_n(E, e)` for all `n ≥ 0` (`exists_map_fiber_iff'`; the case `n ≥ 1` is also
+  `exists_map_fiber_iff`);
+* exactness at `π_n(p⁻¹(b), e)` for all `n ≥ 0` (`map_fiber_ι_eq_one_iff`);
+* exactness at `π_{n+1}(B, b)` (`boundaryMap_eq_one_iff`).
+In degree `0` the terms are pointed sets and exactness means "preimage of the base point = image".
+
+Auxiliary results for a Kan complex `X`: a single `RelStruct` at the last index witnesses equality
+of classes in every degree, including `π₀` (`nonempty_relStruct_of_mk_eq`), and a null-homotopic
+pointed simplex is the face `d_0` of a simplex with all other faces at the basepoint
+(`exists_δ_zero_of_mk_eq_one`). The total space of a Kan fibration over a Kan complex is Kan
+(`kanComplex_of_fibration`). References: May, *Simplicial objects in algebraic topology*, §7;
+Goerss–Jardine, *Simplicial homotopy theory*, Lemma I.7.3.
 -/
 
 @[expose] public section
@@ -45,6 +60,138 @@ lemma δ_comp_δ_zero_comp {X : SSet.{u}} {N : ℕ} (Ω : Δ[N + 2] ⟶ X) (k : 
     stdSimplex.δ k ≫ stdSimplex.δ 0 ≫ Ω = stdSimplex.δ 0 ≫ stdSimplex.δ k.succ ≫ Ω := by
   rw [← Category.assoc, ← Category.assoc, stdSimplex.δ_comp_δ (Fin.zero_le k)]
   rfl
+
+section KanRelations
+
+variable {X : SSet.{u}} {x : X _⦋0⦌}
+
+/-- A pointed simplex given by an `(n+1)`-simplex all of whose faces are at the basepoint. -/
+def ptSimplexOfδ {n : ℕ} (f : Δ[n + 1] ⟶ X) (hf : ∀ j, stdSimplex.δ j ≫ f = const x) :
+    X.PtSimplex (n + 1) x where
+  map := f
+  comm := by
+    ext j : 1
+    simp only [boundary.ι_ι_assoc]
+    rw [hf j]
+    rfl
+
+@[simp]
+lemma ptSimplexOfδ_map {n : ℕ} (f : Δ[n + 1] ⟶ X) (hf : ∀ j, stdSimplex.δ j ≫ f = const x) :
+    (ptSimplexOfδ f hf).map = f := rfl
+
+lemma nonempty_relStruct₀_iff (p q : X.PtSimplex 0 x) :
+    Nonempty (p.RelStruct q (Fin.last 0)) ↔
+      Realizes (fun t : Fin 2 ↦ if t = 0 then p.map else q.map) := by
+  constructor
+  · rintro ⟨h⟩
+    refine ⟨h.map, fun t ↦ ?_⟩
+    fin_cases t
+    · exact h.δ_castSucc_map
+    · exact h.δ_succ_map
+  · rintro ⟨σ, hσ⟩
+    exact ⟨{
+      map := σ
+      δ_castSucc_map := hσ 0
+      δ_succ_map := hσ 1
+      δ_map_of_lt j hj := by
+        rw [Fin.lt_def] at hj
+        simp at hj
+      δ_map_of_gt j hj := by
+        rw [Fin.lt_def] at hj
+        have := j.isLt
+        simp at hj
+        omega }⟩
+
+variable [KanComplex X]
+
+lemma nonempty_relStruct₀_symm {p q : X.PtSimplex 0 x} (h : Nonempty (p.RelStruct q (Fin.last 0))) :
+    Nonempty (q.RelStruct p (Fin.last 0)) := by
+  let g : ℕ → (Δ[0] ⟶ X) := fun s ↦ if s = 2 then q.map else p.map
+  rw [nonempty_relStruct₀_iff] at h ⊢
+  have := Realizes.of_table (fun j k : Fin 3 ↦ g (j.val + k.val))
+    (fun j k ↦ by rw [Nat.add_comm]) 2 (fun j hj ↦ by
+      fin_cases j
+      · exact h.congr (fun t ↦ by fin_cases t <;> rfl)
+      · exact ((nonempty_relStruct₀_iff p p).1 ⟨PtSimplex.RelStruct.refl p _⟩).congr
+          (fun t ↦ by fin_cases t <;> rfl)
+      · exact absurd rfl hj)
+  exact this.congr (fun t ↦ by fin_cases t <;> rfl)
+
+lemma nonempty_relStruct₀_trans {p q r : X.PtSimplex 0 x}
+    (h : Nonempty (p.RelStruct q (Fin.last 0)))
+    (h' : Nonempty (q.RelStruct r (Fin.last 0))) :
+    Nonempty (p.RelStruct r (Fin.last 0)) := by
+  let g : ℕ → (Δ[0] ⟶ X) := fun s ↦ if s = 1 then p.map else if s = 2 then q.map else r.map
+  rw [nonempty_relStruct₀_iff] at h h' ⊢
+  have := Realizes.of_table (fun j k : Fin 3 ↦ g (j.val + k.val))
+    (fun j k ↦ by rw [Nat.add_comm]) 1 (fun j hj ↦ by
+      fin_cases j
+      · exact h.congr (fun t ↦ by fin_cases t <;> rfl)
+      · exact absurd rfl hj
+      · exact h'.congr (fun t ↦ by fin_cases t <;> rfl))
+  exact this.congr (fun t ↦ by fin_cases t <;> rfl)
+
+/-- In a Kan complex, two pointed simplices with the same class are related by a single
+homotopy `RelStruct` at the last index (in every degree, including `0`). -/
+lemma nonempty_relStruct_of_mk_eq {n : ℕ} {p q : X.PtSimplex n x} (h : mk p = mk q) :
+    Nonempty (p.RelStruct q (Fin.last n)) := by
+  rcases n with _ | n
+  · have key : ∀ a c : X.PtSimplex 0 x,
+        Relation.EqvGen (fun p q : X.PtSimplex 0 x ↦
+          Nonempty (p.RelStruct q (Fin.last 0))) a c →
+          Nonempty (a.RelStruct c (Fin.last 0)) := by
+      intro a c hac
+      induction hac with
+      | rel _ _ h => exact h
+      | refl a => exact ⟨PtSimplex.RelStruct.refl a _⟩
+      | symm _ _ _ ih => exact nonempty_relStruct₀_symm ih
+      | trans _ _ _ _ _ ih₁ ih₂ => exact nonempty_relStruct₀_trans ih₁ ih₂
+    exact key p q (Quot.eqvGen_exact h)
+  · exact (nonempty_relStruct_last_iff p q).2 ((mk_eq_mk_iff p q).1 h)
+
+/-- In a Kan complex, a null-homotopic pointed `n`-simplex `q` is the face `d_0` of an
+`(n+1)`-simplex whose other faces are at the basepoint. -/
+lemma exists_δ_zero_of_mk_eq_one {n : ℕ} (q : X.PtSimplex n x) (h : mk q = 1) :
+    ∃ ψ : Δ[n + 1] ⟶ X, stdSimplex.δ 0 ≫ ψ = q.map ∧
+      ∀ j : Fin (n + 2), j ≠ 0 → stdSimplex.δ j ≫ ψ = const x := by
+  obtain ⟨T⟩ := nonempty_relStruct_of_mk_eq h.symm
+  let E (j k : Fin (n + 3)) : Δ[n] ⟶ X :=
+    if (j = 0 ∧ k = Fin.last (n + 2)) ∨ (k = 0 ∧ j = Fin.last (n + 2)) then q.map else const x
+  have hE (j k) : E j k = E k j := by
+    simp only [E]
+    congr 1
+    exact propext ⟨fun h ↦ h.symm, fun h ↦ h.symm⟩
+  obtain ⟨ψ, hψ⟩ := Realizes.of_table E hE (Fin.last (n + 2)) (fun j hj ↦ by
+    by_cases hj₀ : j = 0
+    · subst hj₀
+      refine ⟨T.map, fun t ↦ ?_⟩
+      simp only [E, Fin.succAbove_zero, Fin.succ_ne_zero, false_and, true_and, or_false]
+      by_cases ht : t = Fin.last (n + 1)
+      · subst ht
+        simp only [Fin.succ_last, ↓reduceIte]
+        rw [← Fin.succ_last, T.δ_succ_map]
+      · have ht₁ : t.succ ≠ Fin.last (n + 2) :=
+          fun h ↦ ht (Fin.succ_injective _ (h.trans (Fin.succ_last _).symm))
+        simp only [ht₁, ↓reduceIte]
+        obtain ⟨t, rfl⟩ := Fin.eq_castSucc_of_ne_last ht
+        by_cases ht' : t = Fin.last n
+        · subst ht'
+          exact T.δ_castSucc_map
+        · exact T.δ_map_of_lt _ (by
+            rw [Fin.lt_def]
+            have := Fin.val_lt_last ht'
+            simp only [Fin.val_castSucc, Fin.val_last] at this ⊢
+            omega)
+    · refine ⟨const x, fun t ↦ ?_⟩
+      simp [E, hj₀, hj])
+  refine ⟨ψ, ?_, fun j hj ↦ ?_⟩
+  · rw [hψ]
+    simp [E]
+  · rw [hψ]
+    have : j.castSucc ≠ 0 := fun h ↦ hj (by simpa using h)
+    simp [E, Fin.succAbove_last, this]
+
+end KanRelations
 
 variable (p b) in
 /-- A map into `E` lying over the vertex `b`, as a map into the fiber `p⁻¹(b)`. -/
@@ -302,6 +449,257 @@ lemma boundaryMonoidHom_apply [KanComplex B] {m : ℕ} (g : SimplicialHomotopyGr
     boundaryMonoidHom he g = boundaryMap he g := rfl
 
 end BoundaryMap
+
+section Exactness
+
+variable [Fibration p] {e : E _⦋0⦌} (he : p.app _ e = b)
+
+/-- **Exactness at `π_n(E, e)`, in every degree `n ≥ 0`.** For a Kan fibration `p : E ⟶ B`
+with `B` a Kan complex, a class of `π_n(E, e)` comes from the fiber `p⁻¹(b)` iff its image in
+`π_n(B, b)` is trivial. For `n = 0` this is exactness of pointed sets
+`π₀(p⁻¹(b)) → π₀(E) → π₀(B)`. -/
+theorem exists_map_fiber_iff' [KanComplex B] {n : ℕ} (g : SimplicialHomotopyGroup E n e) :
+    (∃ s : SimplicialHomotopyGroup (fiber p b : SSet.{u}) n (fiberPt he),
+      map (fiber p b).ι e (fiber_ι_app_fiberPt he) s = g) ↔ map p b he g = 1 := by
+  constructor
+  · rintro ⟨s, rfl⟩
+    rw [← map_comp]
+    exact map_eq_one_of_eq_const _ fiber_ι_comp _ _
+  · induction g using induction_on with | h σ => ?_
+    intro hσ
+    rw [map_mk, one_def] at hσ
+    obtain ⟨H⟩ := nonempty_relStruct_of_mk_eq hσ
+    let α (j : Fin (n + 2)) (_ : j ≠ Fin.last (n + 1)) : Δ[n] ⟶ E :=
+      if j = (Fin.last n).castSucc then σ.map else const e
+    have hα : horn.IsCompatible α := by
+      rcases n with _ | n
+      · trivial
+      · rw [horn.isCompatible_iff]
+        intro j k hj hk hjk
+        simp only [α]
+        split_ifs <;> simp
+    obtain ⟨φ, hφ, hφp⟩ := hα.exists_lift p H.map (fun j hj ↦ by
+      simp only [α]
+      split_ifs with h₁
+      · rw [h₁, H.δ_castSucc_map]
+        rfl
+      · rw [const_comp, he, H.δ_map_of_lt j]
+        rw [Fin.lt_def]
+        have := j.isLt
+        simp only [ne_eq, Fin.ext_iff, Fin.val_castSucc, Fin.val_last] at h₁ hj ⊢
+        omega)
+    have hφα (j : Fin (n + 2)) (hj : j ≠ Fin.last (n + 1)) :
+        stdSimplex.δ j ≫ φ = α j hj := hφ j hj
+    let α' : E.PtSimplex n e :=
+      { map := stdSimplex.δ (Fin.last n).succ ≫ φ
+        comm := by
+          rcases n with _ | n
+          · exact boundary.hom_ext₀
+          · ext j : 1
+            simp only [boundary.ι_ι_assoc]
+            rw [stdSimplex.δ_comp_δ_assoc (Fin.le_last j),
+              hφα _ (by simp [Fin.ext_iff, Fin.val_castSucc]; omega)]
+            simp only [α]
+            split_ifs with h₁
+            · simp only [Fin.castSucc_inj] at h₁
+              subst h₁
+              simp
+            · simp }
+    have hα'p : α'.map ≫ p = const b := by
+      simp only [α', Category.assoc, hφp, H.δ_succ_map]
+      rfl
+    refine ⟨mk (α'.toFiber he hα'p), ?_⟩
+    rw [map_mk]
+    symm
+    apply mk_eq_mk_of_relStruct
+    exact
+      { map := φ
+        δ_castSucc_map := by
+          rw [hφα _ (by simp [Fin.ext_iff])]
+          simp [α]
+        δ_succ_map := by
+          simp only [PtSimplex.pushforward'_map, PtSimplex.toFiber_map_ι]
+          rfl
+        δ_map_of_lt j hj := by
+          rw [hφα _ (by
+            rw [Fin.lt_def] at hj
+            simp only [ne_eq, Fin.ext_iff, Fin.val_castSucc, Fin.val_last] at hj ⊢
+            omega)]
+          simp only [α]
+          rw [ite_eq_right_iff.2 (fun h ↦ absurd h (ne_of_lt hj))]
+        δ_map_of_gt j hj := by
+          rw [Fin.lt_def] at hj
+          have := j.isLt
+          simp at hj
+          omega }
+
+/-- **Exactness at `π_n(p⁻¹(b), e)`, in every degree `n ≥ 0`.** A class of the fiber becomes
+trivial in `π_n(E, e)` iff it is in the image of the boundary map `π_{n+1}(B, b) → π_n(p⁻¹(b), e)`.
+For `n = 0` this is exactness of pointed sets `π₁(B) → π₀(p⁻¹(b)) → π₀(E)`. -/
+theorem map_fiber_ι_eq_one_iff [KanComplex B] {n : ℕ}
+    (s : SimplicialHomotopyGroup (fiber p b : SSet.{u}) n (fiberPt he)) :
+    map (fiber p b).ι e (fiber_ι_app_fiberPt he) s = 1 ↔
+      ∃ g : SimplicialHomotopyGroup B (n + 1) b, boundaryMap he g = s := by
+  have := kanComplex_of_fibration p
+  constructor
+  · induction s using induction_on with | h σ => ?_
+    intro hσ
+    rw [map_mk] at hσ
+    obtain ⟨ψ, hψ₀, hψ⟩ := exists_δ_zero_of_mk_eq_one _ hσ
+    have hβ (j : Fin (n + 2)) : stdSimplex.δ j ≫ ψ ≫ p = const b := by
+      by_cases hj : j = 0
+      · subst hj
+        rw [← Category.assoc, hψ₀, PtSimplex.pushforward'_map, Category.assoc, fiber_ι_comp,
+          comp_const]
+      · rw [← Category.assoc, hψ j hj, const_comp, he]
+    let φ : BoundaryLift p e (ptSimplexOfδ (ψ ≫ p) hβ) := ⟨ψ, rfl, hψ⟩
+    refine ⟨mk (ptSimplexOfδ (ψ ≫ p) hβ), ?_⟩
+    rw [boundaryMap_mk he φ]
+    congr 1
+    ext : 1
+    rw [← cancel_mono (fiber p b).ι, BoundaryLift.face_map_ι]
+    exact hψ₀
+  · rintro ⟨g, rfl⟩
+    induction g using induction_on with | h β => ?_
+    obtain ⟨φ⟩ := BoundaryLift.nonempty (p := p) he (e := e) β
+    rw [boundaryMap_mk he φ, map_mk, one_def]
+    apply mk_eq_mk_of_relStruct_at (i := 0)
+    exact
+      { map := φ.map
+        δ_castSucc_map := by simp
+        δ_succ_map := by
+          rw [φ.δ_map _ (Fin.succ_ne_zero _)]
+          simp
+        δ_map_of_lt j hj := by
+          rw [Fin.lt_def] at hj
+          simp at hj
+        δ_map_of_gt j hj := by
+          rw [φ.δ_map _ (Fin.ne_zero_of_lt hj)] }
+
+/-- **Exactness at `π_{n+1}(B, b)`.** A class of the base is in the image of
+`π_{n+1}(E, e) → π_{n+1}(B, b)` iff the boundary map sends it to the trivial class. -/
+theorem boundaryMap_eq_one_iff [KanComplex B] {n : ℕ} (g : SimplicialHomotopyGroup B (n + 1) b) :
+    boundaryMap he g = 1 ↔ ∃ g' : SimplicialHomotopyGroup E (n + 1) e, map p b he g' = g := by
+  have := kanComplex_of_fibration p
+  constructor
+  · induction g using induction_on with | h β => ?_
+    intro hβ
+    obtain ⟨φ⟩ := BoundaryLift.nonempty (p := p) he (e := e) β
+    rw [boundaryMap_mk he φ, one_def] at hβ
+    obtain ⟨T⟩ := nonempty_relStruct_of_mk_eq hβ
+    have hT (t : Fin (n + 2)) : stdSimplex.δ t ≫ T.map ≫ (fiber p b).ι =
+        if t = (Fin.last n).castSucc then stdSimplex.δ 0 ≫ φ.map else const e := by
+      split_ifs with ht
+      · subst ht
+        rw [T.δ_castSucc_map_assoc, BoundaryLift.face_map_ι]
+      · by_cases ht' : t = (Fin.last n).succ
+        · subst ht'
+          rw [T.δ_succ_map_assoc, const_map_fiber_ι]
+        · rw [T.δ_map_of_lt_assoc t (by
+            rw [Fin.lt_def]
+            have := t.isLt
+            simp only [Fin.ext_iff, Fin.val_castSucc, Fin.val_succ, Fin.val_last] at ht ht' ⊢
+            omega)]
+          rfl
+    have hφ' (t : Fin (n + 2)) : stdSimplex.δ t ≫ φ.map =
+        if t = 0 then stdSimplex.δ 0 ≫ φ.map else const e := by
+      split_ifs with ht
+      · rw [ht]
+      · exact φ.δ_map t ht
+    let α (j : Fin (n + 3)) (_ : j ≠ Fin.last (n + 2)) : Δ[n + 1] ⟶ E :=
+      if j = 0 then T.map ≫ (fiber p b).ι
+      else if j = (Fin.last (n + 1)).castSucc then φ.map else const e
+    have hα : horn.IsCompatible α := by
+      rw [horn.isCompatible_iff]
+      intro j k hj hk hjk
+      have hk0 : k ≠ 0 := Fin.ne_zero_of_lt hjk
+      have hkl := k.isLt
+      rw [Fin.lt_def] at hjk
+      simp only [ne_eq, Fin.ext_iff, Fin.val_last] at hk
+      by_cases hj0 : j = 0
+      · subst hj0
+        simp only [α, hk0, ↓reduceIte]
+        rw [hT]
+        by_cases hkn : k = (Fin.last (n + 1)).castSucc
+        · have e₁ : k.pred hk0 = (Fin.last n).castSucc := by
+            simp only [Fin.ext_iff, Fin.val_castSucc, Fin.val_last] at hkn ⊢
+            simp only [Fin.val_pred]
+            omega
+          rw [e₁]
+          simp only [hkn, ↓reduceIte, Fin.castPred_zero]
+        · have e₁ : k.pred hk0 ≠ (Fin.last n).castSucc := by
+            simp only [ne_eq, Fin.ext_iff, Fin.val_castSucc, Fin.val_last] at hkn ⊢
+            simp only [Fin.val_pred]
+            omega
+          simp only [hkn, e₁, ↓reduceIte, comp_const]
+      · have hjn : j ≠ (Fin.last (n + 1)).castSucc := by
+          simp only [ne_eq, Fin.ext_iff, Fin.val_castSucc, Fin.val_last]
+          omega
+        simp only [α, hj0, hk0, hjn, ↓reduceIte, comp_const]
+        split_ifs
+        · rw [hφ']
+          have : j.castPred (Fin.ne_last_of_lt (Fin.lt_def.2 hjk)) ≠ 0 := by
+            intro h
+            apply hj0
+            rw [← Fin.castSucc_castPred j (Fin.ne_last_of_lt (Fin.lt_def.2 hjk)), h,
+              Fin.castSucc_zero]
+          simp only [this, ↓reduceIte]
+        · simp
+    let Ω := hα.liftOfKanComplex
+    have hΩ (j : Fin (n + 3)) (hj : j ≠ Fin.last (n + 2)) : stdSimplex.δ j ≫ Ω = α j hj :=
+      hα.δ_liftOfKanComplex j hj
+    have hα'' (k : Fin (n + 2)) :
+        stdSimplex.δ k ≫ stdSimplex.δ (Fin.last (n + 1)).succ ≫ Ω = const e := by
+      rw [stdSimplex.δ_comp_δ_assoc (Fin.le_last k), hΩ _ (by
+        simp only [ne_eq, Fin.ext_iff, Fin.val_castSucc, Fin.val_last]
+        omega)]
+      simp only [α]
+      split_ifs with h₁ h₂
+      · rw [hT]
+        simp [Fin.ext_iff]
+      · rw [hφ']
+        simp [Fin.ext_iff]
+      · simp
+    let α' : E.PtSimplex (n + 1) e := ptSimplexOfδ _ hα''
+    refine ⟨mk α', ?_⟩
+    rw [map_mk]
+    symm
+    apply mk_eq_mk_of_relStruct
+    exact
+      { map := Ω ≫ p
+        δ_castSucc_map := by
+          rw [← Category.assoc, hΩ _ (by simp [Fin.ext_iff])]
+          have h0 : (Fin.last (n + 1)).castSucc ≠ (0 : Fin (n + 3)) := by
+            simp [Fin.ext_iff]
+          simp only [α, h0, ↓reduceIte, φ.comp]
+        δ_succ_map := by
+          rw [PtSimplex.pushforward'_map, ptSimplexOfδ_map, Category.assoc]
+        δ_map_of_lt j hj := by
+          rw [Fin.lt_def] at hj
+          simp only [Fin.val_castSucc, Fin.val_last] at hj
+          rw [← Category.assoc, hΩ _ (by simp [Fin.ext_iff]; omega)]
+          simp only [α]
+          split_ifs with h₁ h₂
+          · rw [Category.assoc, fiber_ι_comp, comp_const]
+          · rw [Fin.ext_iff] at h₂
+            simp only [Fin.val_castSucc, Fin.val_last] at h₂
+            omega
+          · rw [const_comp, he]
+        δ_map_of_gt j hj := by
+          rw [Fin.lt_def] at hj
+          have := j.isLt
+          simp at hj
+          omega }
+  · rintro ⟨g', rfl⟩
+    induction g' using induction_on with | h α => ?_
+    rw [map_mk, boundaryMap_mk he (⟨α.map, rfl, fun j _ ↦ α.δ_map j⟩ :
+      BoundaryLift p e (α.pushforward' p b he)), one_def]
+    congr 1
+    ext : 1
+    rw [← cancel_mono (fiber p b).ι, BoundaryLift.face_map_ι, const_map_fiber_ι]
+    exact α.δ_map 0
+
+end Exactness
 
 end SimplicialHomotopyGroup
 

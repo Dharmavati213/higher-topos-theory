@@ -58,7 +58,12 @@ example : List Lean.Name :=
     ``SimplicialHomotopyGroup.BoundaryLift, ``SimplicialHomotopyGroup.BoundaryLift.nonempty,
     ``SimplicialHomotopyGroup.BoundaryLift.mk_face_eq, ``SimplicialHomotopyGroup.boundaryMap,
     ``SimplicialHomotopyGroup.boundaryMap_mk, ``SimplicialHomotopyGroup.boundaryMap_mul,
-    ``SimplicialHomotopyGroup.boundaryMonoidHom]
+    ``SimplicialHomotopyGroup.boundaryMonoidHom,
+    ``SimplicialHomotopyGroup.nonempty_relStruct_of_mk_eq,
+    ``SimplicialHomotopyGroup.exists_δ_zero_of_mk_eq_one,
+    ``SimplicialHomotopyGroup.exists_map_fiber_iff',
+    ``SimplicialHomotopyGroup.map_fiber_ι_eq_one_iff,
+    ``SimplicialHomotopyGroup.boundaryMap_eq_one_iff]
 
 open SSet.modelCategoryQuillen in
 /-- The boundary map `π₂(B, b) → π₁(p⁻¹(b), e)` of a Kan fibration is a group homomorphism. -/
@@ -94,6 +99,19 @@ example (X : SSet.{u}) [KanComplex X] (x : X _⦋0⦌) (a : Fin 4 → X.PtSimple
     (h : ∏ i, SimplicialHomotopyGroup.mk (a i) ^ ((-1 : ℤ) ^ (i : ℕ)) = 1) :
     ∃ σ : Δ[3] ⟶ X, ∀ i, stdSimplex.δ i ≫ σ = (a i).map :=
   SimplicialHomotopyGroup.exists_of_homotopyAddition a h
+
+open SSet.modelCategoryQuillen in
+/-- The `π₀` tail of the long exact sequence: a vertex of the fiber becomes connected to `e` in
+`E` iff it is hit by the boundary map from `π₁(B)`. -/
+example {E B : SSet.{u}} (p : E ⟶ B) [HomotopicalAlgebra.Fibration p] [KanComplex B]
+    (e : E _⦋0⦌)
+    (s : SimplicialHomotopyGroup (SimplicialHomotopyGroup.fiber p (p.app _ e) : SSet.{u}) 0
+      (SimplicialHomotopyGroup.fiberPt (p := p) rfl)) :
+    SimplicialHomotopyGroup.map (SimplicialHomotopyGroup.fiber p (p.app _ e)).ι e
+        (SimplicialHomotopyGroup.fiber_ι_app_fiberPt rfl) s = 1 ↔
+      ∃ g : SimplicialHomotopyGroup B 1 (p.app _ e),
+        SimplicialHomotopyGroup.boundaryMap rfl g = s :=
+  SimplicialHomotopyGroup.map_fiber_ι_eq_one_iff rfl s
 
 end
 
