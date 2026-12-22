@@ -6,7 +6,9 @@ public import HigherToposTheory.Chapter7.InfinityConnectiveSheaves
 import HigherToposTheory.Chapter2.HFinalInvariance
 import HigherToposTheory.Chapter7.FibreLocalFillers
 import HigherToposTheory.Chapter7.LocalCoveringDimension
+import HigherToposTheory.Chapter7.ParacompactOpenBasis
 import HigherToposTheory.Chapter7.PullbackSquareFibres
+import HigherToposTheory.Chapter7.SheafBasisEquivalences
 import HigherToposTheory.Chapter7.SheafLimits
 import HigherToposTheory.Chapter7.SheafSectionsMapClasses
 import HigherToposTheory.Chapter7.StrictSheafPresentations
@@ -18,19 +20,26 @@ import all HigherToposTheory.Chapter7.StrictSheafGlobalSections
 /-!
 # Sheaves on spaces of finite covering dimension are hypercomplete
 
-Let `X` be a topological space such that every open subset of `X` is paracompact and normal and has
-finite covering dimension. For example, `X` can be a metrizable space of finite covering dimension.
-We show that every `∞`-connective morphism of sheaves of spaces on `X` is an equivalence. In other
-words, the `∞`-topos `Shv(X)` is hypercomplete
-([HTT §6.5.2](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=687)).
+Let `X` be a paracompact Hausdorff space of finite covering dimension, for example a metrizable
+space of finite covering dimension. We show that every `∞`-connective morphism of sheaves of spaces
+on `X` is an equivalence. In other words, the `∞`-topos `Shv(X)` is hypercomplete ([HTT
+§6.5.2](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=687)). The open subsets of `X` need not
+be paracompact. We also prove the result for spaces, not necessarily Hausdorff, all of whose open
+subsets are paracompact and normal of finite covering dimension, without a common bound for the
+dimensions.
 
 ## Relation to the book
 
 [HTT Corollary 7.2.1.12](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=740), due to Jardine,
 says that an `∞`-topos which is locally of homotopy dimension `≤ n` for some integer `n` is
-hypercomplete. If the dimensions of the open subsets have a common bound, the result here is the
-case of `Shv(X)`. The general statement is not proved here. The book deduces it from the convergence
-of Postnikov towers. The proof below does not use them.
+hypercomplete. For a paracompact Hausdorff space `X` of covering dimension `≤ n` the open `Fσ`
+subsets are paracompact of covering dimension `≤ n`, and they generate `Shv(X)` under colimits. So
+`Shv(X)` is locally of homotopy dimension `≤ n` by [HTT Theorem
+7.2.3.6](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=757), and the result here is a special
+case of the corollary. The corollary covers more spaces, for example Heyting spaces of finite
+Heyting dimension ([HTT Remark 7.2.4.18](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=766)).
+The general statement is not proved here. The book deduces it from the convergence of Postnikov
+towers. The proof below does not use them.
 
 A condition on the dimension is needed. In
 [HTT Counterexample 6.5.4.8](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=704) Lurie
@@ -39,23 +48,33 @@ which is not hypercomplete.
 
 ## Proof
 
-Let `f : F ⟶ G` be `∞`-connective, `U` an open subset and `s` a section of `G` over `U`. The fibre
-`E` of `f` over `s` is a sheaf with local fillers for all maps `∂Δ[k] ⟶ E(V)` with `V ⊆ U`
-(`IsNConnective.exists_sheafFibre`). It is given by a strict simplicial sheaf with the same
-property, so `E(U)` is contractible (`rlp_monomorphisms_terminalFrom_of_hasLocalBoundaryFillers`).
-This is the step which uses the covering dimension of `U`. So all homotopy fibres of `F(U) ⟶ G(U)`
-are contractible, and `F(U) ⟶ G(U)` is an equivalence (`isIso_homMk_of_contractible_fibres`).
+Let `f : F ⟶ G` be `∞`-connective, let `U` be a paracompact normal open subset of finite covering
+dimension and `s` a section of `G` over `U`. The fibre `E` of `f` over `s` is a sheaf with local
+fillers for all maps `∂Δ[k] ⟶ E(V)` with `V ⊆ U` (`IsNConnective.exists_sheafFibre`). It is given by
+a strict simplicial sheaf with the same property, so `E(U)` is contractible
+(`rlp_monomorphisms_terminalFrom_of_hasLocalBoundaryFillers`). This is the step which uses the
+covering dimension of `U`. So all homotopy fibres of `F(U) ⟶ G(U)` are contractible, and
+`F(U) ⟶ G(U)` is an equivalence (`isIso_homMk_of_contractible_fibres`).
+
+If `X` is paracompact Hausdorff of finite covering dimension, this applies to the open `Fσ` subsets.
+They form a basis closed under intersections, so `f` is an equivalence
+(`isIso_homMk_of_forall_mem_basis`).
 
 ## Main results
 
-- `IsNConnective.isIso_homMk_sheavesOfSpace`: `∞`-connective morphisms are equivalences.
-- `isEquivalenceEdge_of_forall_isNConnective`: the same for morphisms which are `n`-connective for
-  all natural numbers `n`.
-- `hypercompletion_sheavesOfSpace_eq_top`: `Shv(X)` is hypercomplete.
+- `IsNConnective.isIso_homMk_sheafValueMap`: an `∞`-connective morphism is an equivalence on the
+  sections over a paracompact normal open subset of finite covering dimension.
+- `HasCoveringDimLE.isIso_homMk_of_isNConnective_top` and
+  `HasCoveringDimLE.hypercompletion_eq_top_of_paracompactSpace`: on a paracompact Hausdorff space of
+  finite covering dimension, `∞`-connective morphisms are equivalences and `Shv(X)` is
+  hypercomplete.
 - `HasCoveringDimLE.hypercompletion_sheavesOfSpace_eq_top` and
-  `HasCoveringDimLE.hypercompletion_sheavesOfSpace_eq_top_of_metrizableSpace`: the case where only
-  the covering dimension of `X` itself is bounded, for Hausdorff spaces with paracompact open
-  subsets and for metrizable spaces.
+  `HasCoveringDimLE.hypercompletion_sheavesOfSpace_eq_top_of_metrizableSpace`: the cases of
+  Hausdorff spaces with paracompact open subsets and of metrizable spaces.
+- `IsNConnective.isIso_homMk_sheavesOfSpace` and `hypercompletion_sheavesOfSpace_eq_top`: the same
+  statements when all open subsets are paracompact and normal of finite covering dimension.
+- `isEquivalenceEdge_of_forall_isNConnective`: the version for morphisms which are `n`-connective
+  for all natural numbers `n`.
 - `isNConnective_top_iff`: a morphism is `∞`-connective if it is `n`-connective for every natural
   number `n`.
 - `isFinal_sheafValue_of_local_boundary_fillers`: a criterion for contractible sections.
@@ -134,22 +153,63 @@ theorem isNConnective_top_iff {C : SSet.{u}} {x y : C _⦋0⦌} {f : Edge x y} :
   ⟨fun h n ↦ h.of_top n, fun h ↦ ⟨(h 0).1, fun k _ ↦ (h (k + 1)).2 k
     (WithTop.coe_lt_coe.2 k.lt_succ_self)⟩⟩
 
-/-- **Whitehead's theorem for sheaves on finite-dimensional spaces.** Let `X` be a space such that
-every open subset of `X` is paracompact and normal and has finite covering dimension. Then every
-`∞`-connective morphism of sheaves of spaces on `X` is an equivalence. The dimensions of the open
-subsets need not have a common bound. -/
+/-- **Infinitely connective morphisms on sections.** Let `f : F ⟶ G` be an `∞`-connective morphism
+of sheaves of spaces on `X`, and let `U` be an open subset of `X` which is paracompact and normal
+and has finite covering dimension. Then `F(U) ⟶ G(U)` is an equivalence. Nothing is assumed for the
+other open subsets of `X`. -/
+theorem IsNConnective.isIso_homMk_sheafValueMap
+    {F G : (sheavesOfSpace (ULift.{u + 1} X) spaces.{u} : SSet.{u + 1}) _⦋0⦌} {f : Edge F G}
+    (hf : IsNConnective ⊤ f) (U : Opens (ULift.{u + 1} X))
+    [NormalSpace ((Homeomorph.ulift.{u + 1, u} (X := X)).opensCongr U)]
+    [ParacompactSpace ((Homeomorph.ulift.{u + 1, u} (X := X)).opensCongr U)] {n : ℕ}
+    (hU : HasCoveringDimLE ((Homeomorph.ulift.{u + 1, u} (X := X)).opensCongr U) n) :
+    IsIso (homMk (sheafValueMap f U)) := by
+  refine isIso_homMk_of_contractible_fibres _ fun s ↦ ?_
+  obtain ⟨E, hE, hsq⟩ := hf.exists_sheafFibre (U := U) s
+  obtain ⟨T, hT, S, e₁, e₂, e₃, hS, h₁, h₂, h₃, h₄, hs⟩ := hsq U le_rfl
+  exact ⟨_, T, isFinal_sheafValue_of_local_boundary_fillers E U hU fun k ↦ hE k le_top, hT, S,
+    e₁, e₂, e₃, hS, ⟨h₁, h₂, h₃, h₄⟩,
+    fun m ↦ (hs m).trans (mapπ₀_sheafSectionsRestriction_refl G U _)⟩
+
+/-- **Whitehead's theorem for sheaves on spaces with finite-dimensional open subsets.** Let `X` be a
+space such that every open subset of `X` is paracompact and normal and has finite covering
+dimension. Then every `∞`-connective morphism of sheaves of spaces on `X` is an equivalence. The
+dimensions of the open subsets need not have a common bound. -/
 theorem IsNConnective.isIso_homMk_sheavesOfSpace [∀ U : Opens X, NormalSpace U]
     [∀ U : Opens X, ParacompactSpace U] (hX : ∀ U : Opens X, ∃ n : ℕ, HasCoveringDimLE U n)
     {F G : (sheavesOfSpace (ULift.{u + 1} X) spaces.{u} : SSet.{u + 1}) _⦋0⦌} {f : Edge F G}
+    (hf : IsNConnective ⊤ f) : IsIso (homMk f) :=
+  isIso_homMk_iff_forall_isIso_sheafValueMap.2 fun U ↦
+    have ⟨_, hn⟩ := hX ((Homeomorph.ulift.{u + 1, u} (X := X)).opensCongr U)
+    hf.isIso_homMk_sheafValueMap U hn
+
+/-- **Whitehead's theorem for sheaves on finite-dimensional spaces.** Let `X` be a paracompact
+Hausdorff space of finite covering dimension. Then every `∞`-connective morphism of sheaves of
+spaces on `X` is an equivalence. The open subsets of `X` need not be paracompact. -/
+theorem HasCoveringDimLE.isIso_homMk_of_isNConnective_top [T2Space X] [ParacompactSpace X] {n : ℕ}
+    (hX : HasCoveringDimLE X n)
+    {F G : (sheavesOfSpace (ULift.{u + 1} X) spaces.{u} : SSet.{u + 1}) _⦋0⦌} {f : Edge F G}
     (hf : IsNConnective ⊤ f) : IsIso (homMk f) := by
-  refine isIso_homMk_iff_forall_isIso_sheafValueMap.2 fun U ↦
-    isIso_homMk_of_contractible_fibres _ fun s ↦ ?_
-  obtain ⟨E, hE, hsq⟩ := hf.exists_sheafFibre (U := U) s
-  obtain ⟨T, hT, S, e₁, e₂, e₃, hS, h₁, h₂, h₃, h₄, hs⟩ := hsq U le_rfl
-  obtain ⟨n, hn⟩ := hX ((Homeomorph.ulift.{u + 1, u} (X := X)).opensCongr U)
-  exact ⟨_, T, isFinal_sheafValue_of_local_boundary_fillers E U hn fun k ↦ hE k le_top, hT, S,
-    e₁, e₂, e₃, hS, ⟨h₁, h₂, h₃, h₄⟩,
-    fun m ↦ (hs m).trans (mapπ₀_sheafSectionsRestriction_refl G U _)⟩
+  let φ := (Homeomorph.ulift.{u + 1, u} (X := X)).opensCongr
+  -- The open Fσ subsets form a basis closed under intersections, and they are paracompact.
+  let B : Set (Opens (ULift.{u + 1} X)) := Set.ofPred fun V ↦ (φ V : Set X) ∈ paracompactOpenBasis X
+  have hB : Opens.IsBasis B := by
+    refine Opens.isBasis_iff_nbhd.2 fun {U x} hx ↦ ?_
+    obtain ⟨V, hV, hxV, hVU⟩ := isTopologicalBasis_paracompactOpenBasis.exists_subset_of_mem_open
+      (show x.down ∈ (φ U : Set X) from hx) (φ U).isOpen
+    obtain ⟨W, hW⟩ := φ.surjective ⟨V, hV.1⟩
+    have hW' : (φ W : Set X) = V := congrArg _ hW
+    refine ⟨W, ?_, ?_, φ.le_iff_le.1 ?_⟩
+    · change (φ W : Set X) ∈ paracompactOpenBasis X
+      rwa [hW']
+    · change x.down ∈ (φ W : Set X)
+      rwa [hW']
+    · rw [hW]
+      exact hVU
+  refine isIso_homMk_of_forall_mem_basis hB
+    (fun V hV W hW ↦ inter_mem_paracompactOpenBasis hV hW) fun V hV ↦ ?_
+  have : ParacompactSpace (φ V) := paracompactSpace_of_mem_paracompactOpenBasis hV
+  exact hf.isIso_homMk_sheafValueMap V (hX.of_isOpen (φ V).isOpen)
 
 /-- The form of `IsNConnective.isIso_homMk_sheavesOfSpace` for morphisms which are `n`-connective
 for every natural number `n`, as a statement about edges of the simplicial set `Shv(X)`. -/
@@ -170,12 +230,22 @@ theorem hypercompletion_sheavesOfSpace_eq_top [∀ U : Opens X, NormalSpace U]
     hypercompletion (sheavesOfSpace (ULift.{u + 1} X) spaces.{u} : SSet.{u + 1}) = ⊤ :=
   hypercompletion_eq_top_iff.2 fun _ hf ↦ IsNConnective.isIso_homMk_sheavesOfSpace hX hf
 
-/-- **Hypercompleteness and covering dimension.** Let `X` be a Hausdorff space of finite covering
-dimension all of whose open subsets are paracompact. Then `Shv(X)` is hypercomplete. -/
+/-- **Hypercompleteness and covering dimension.** Let `X` be a paracompact Hausdorff space of finite
+covering dimension. Then the `∞`-topos `Shv(X)` is hypercomplete. The open subsets of `X` need not
+be paracompact. -/
+theorem HasCoveringDimLE.hypercompletion_eq_top_of_paracompactSpace [T2Space X] [ParacompactSpace X]
+    {n : ℕ} (hX : HasCoveringDimLE X n) :
+    hypercompletion (sheavesOfSpace (ULift.{u + 1} X) spaces.{u} : SSet.{u + 1}) = ⊤ :=
+  hypercompletion_eq_top_iff.2 fun _ hf ↦ hX.isIso_homMk_of_isNConnective_top hf
+
+/-- The case of `HasCoveringDimLE.hypercompletion_eq_top_of_paracompactSpace` where all open subsets
+of `X` are paracompact. -/
 theorem HasCoveringDimLE.hypercompletion_sheavesOfSpace_eq_top [T2Space X]
     [∀ U : Opens X, ParacompactSpace U] {n : ℕ} (hX : HasCoveringDimLE X n) :
     hypercompletion (sheavesOfSpace (ULift.{u + 1} X) spaces.{u} : SSet.{u + 1}) = ⊤ :=
-  HigherToposTheory.hypercompletion_sheavesOfSpace_eq_top fun U ↦ ⟨n, hX.opens U⟩
+  have : ParacompactSpace X :=
+    (Homeomorph.Set.univ X).symm.isClosedEmbedding.paracompactSpace (Y := (⊤ : Opens X))
+  hX.hypercompletion_eq_top_of_paracompactSpace
 
 /-- **Metrizable spaces.** Let `X` be a metrizable space of finite covering dimension. Then `Shv(X)`
 is hypercomplete. -/
