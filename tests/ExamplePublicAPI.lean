@@ -1432,7 +1432,6 @@ example : List Lean.Name :=
     ``HigherToposTheory.largeCatInfinityProductCone,
     ``HigherToposTheory.isLimitDiagram_largeCatInfinityProductCone,
     ``HigherToposTheory.admitsSmallProducts_largeCatInfinity,
-    ``HigherToposTheory.isInfinityTopos_pi,
     ``HigherToposTheory.isLTopMorphism_pi_proj,
     ``HigherToposTheory.isLTopMorphism_into_pi_iff,
     ``HigherToposTheory.exists_preserved_smallProduct_LTop,

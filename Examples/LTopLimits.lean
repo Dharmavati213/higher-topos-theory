@@ -149,8 +149,8 @@ example :
           IsLTopMorphism.{0} (f ≫ Pi.π (fun k : ULift.{1} (Fin 2) ↦ family01 k.down) j)) ∧
     AdmitsSmallProducts.{0} (LTop.{0} : SSet.{2}) ∧
     PreservesSmallProducts.{0} LTop.{0}.ι := by
-  refine ⟨isInfinityTopos_pi family01 family01_topos,
-    isInfinityTopos_pi family02 family02_topos,
+  refine ⟨isInfinityTopos_pi (X := fun j : ULift.{1} (Fin 2) ↦ family01 j.down) (fun j ↦ family01_topos j.down),
+    isInfinityTopos_pi (X := fun j : ULift.{1} (Fin 2) ↦ family02 j.down) (fun j ↦ family02_topos j.down),
     isLTopMorphism_pi_proj (fun j : ULift.{1} (Fin 2) ↦ family01 j.down) (ULift.up 0),
     isLTopMorphism_pi_proj (fun j : ULift.{1} (Fin 2) ↦ family01 j.down) (ULift.up 1),
     fun Z f ↦ isLTopMorphism_into_pi_iff (fun j : ULift.{1} (Fin 2) ↦ family01 j.down) f,
@@ -193,8 +193,8 @@ example :
     quasicategory_pi_of_factors (fun j ↦ family02_quasicategory j.down)
   have hp : SSet.categoricalFibrations p :=
     pi_proj_zero_categoricalFibration (fun j ↦ family01_quasicategory j.down)
-  have hXTop : IsInfinityTopos.{0, 1} Prod01 := isInfinityTopos_pi family01 family01_topos
-  have hBTop : IsInfinityTopos.{0, 1} Prod02 := isInfinityTopos_pi family02 family02_topos
+  have hXTop : IsInfinityTopos.{0, 1} Prod01 := isInfinityTopos_pi (X := fun j : ULift.{1} (Fin 2) ↦ family01 j.down) (fun j ↦ family01_topos j.down)
+  have hBTop : IsInfinityTopos.{0, 1} Prod02 := isInfinityTopos_pi (X := fun j : ULift.{1} (Fin 2) ↦ family02 j.down) (fun j ↦ family02_topos j.down)
   have hpL : IsLTopMorphism.{0} p :=
     isLTopMorphism_pi_proj (fun j : ULift.{1} (Fin 2) ↦ family01 j.down) (ULift.up 0)
   have hqL : IsLTopMorphism.{0} q :=
