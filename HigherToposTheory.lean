@@ -927,6 +927,8 @@ public import HigherToposTheory.Chapter5.ConeSimplexSubsetContractibility
 public import HigherToposTheory.Chapter5.LastHornCubeExtension
 public import HigherToposTheory.Chapter5.RightExactColimits
 public import HigherToposTheory.Chapter5.ProductColimits
+public import HigherToposTheory.Chapter5.ProductAdjunctions
+public import HigherToposTheory.Chapter5.ProductPresheaves
 public import HigherToposTheory.Chapter5.SiftedColimitPreservation
 public import HigherToposTheory.Chapter5.SpaceTensors
 public import HigherToposTheory.Chapter5.SpaceTensorNaturality
@@ -1589,3 +1591,7 @@ public import HigherToposTheory.Chapter3.RelativeNerveStraighteningEquivalence
 public import HigherToposTheory.Chapter5.CompactYonedaInInd
 public import HigherToposTheory.Chapter6.SelfProductSquares
 public import HigherToposTheory.Chapter6.ConnectiveMorphisms
+public import HigherToposTheory.Chapter6.ProductLimits
+public import HigherToposTheory.Chapter6.ProductInfinityTopos
+public import HigherToposTheory.Chapter6.ProductConnectivity
+public import HigherToposTheory.Chapter7.ProductHomotopyDimension
