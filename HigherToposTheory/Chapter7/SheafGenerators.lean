@@ -243,7 +243,7 @@ theorem exists_generators_sheavesOfSpace {X : Type (u + 1)} [TopologicalSpace X]
       (sheavesOfSpace X spaces.{u} : SSet.{u + 1}),
         IsQuasicategoryLeftAdjoint L (sheavesOfSpace X spaces.{u}).ι := by
     rw [sheavesOfSpace, sheafObjects_eq_latticeSheafObjects]
-    exact exists_leftAdjoint_latticeSheafObjects_ι (Opens X)
+    exact (exists_leftAdjoint_latticeSheafObjects_ι (Opens X)).imp fun _ h ↦ h.1
   obtain ⟨L, hL⟩ := hL
   exact exists_generators_of_leftAdjoint_ι (sheafObjects X spaces.{u}) hL B fun F hF ↦
     hB F ((mem_sheavesOfSpace_vertex F).1 ((mem_fullSubcategory_obj_zero _ _).2 hF))

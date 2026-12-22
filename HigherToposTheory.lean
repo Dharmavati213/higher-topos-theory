@@ -1453,3 +1453,12 @@ public import HigherToposTheory.Chapter7.PosetRestrictionAdjoint
 public import HigherToposTheory.Chapter7.SheafGenerators
 public import HigherToposTheory.Chapter7.SheafSectionsCoveringDimension
 public import HigherToposTheory.Chapter7.SheafLocalHomotopyDimension
+public import HigherToposTheory.Chapter1.SimplicialGroupFibrations
+public import HigherToposTheory.Chapter7.StrictCompactOpenSheaves
+public import HigherToposTheory.Chapter7.NonHypercompleteCoherentSpace
+public import HigherToposTheory.Chapter5.FullyFaithfulLeftAdjoints
+public import HigherToposTheory.Chapter5.LeftAdjointUniqueness
+public import HigherToposTheory.Chapter7.InverseImageSheaves
+public import HigherToposTheory.Chapter7.StrictSheafMorphisms
+public import HigherToposTheory.Chapter7.CellLikeSheafMaps
+public import HigherToposTheory.Chapter7.ContractibleSpaceShape

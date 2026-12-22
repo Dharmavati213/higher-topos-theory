@@ -5,14 +5,14 @@ public import HigherToposTheory.Chapter7.ConeLimitObjects
 public import HigherToposTheory.Chapter7.LeftExactReflections
 public import HigherToposTheory.Chapter7.SievePresheaves
 
-import HigherToposTheory.Chapter4.GeneralLeftKanExtensionAdjunction
+import HigherToposTheory.Chapter5.AdjunctionEquivalences
 import HigherToposTheory.Chapter5.PresheafSequentialColimits
 import HigherToposTheory.Chapter7.ColouredWellOrder
 import HigherToposTheory.Chapter7.DirectImageSheaves
 import HigherToposTheory.Chapter7.LeftExactFilteredColimits
 import HigherToposTheory.Chapter7.LeftExactReflectionIntersections
+import HigherToposTheory.Chapter7.MonotoneCollage
 import HigherToposTheory.Chapter7.PointwiseRightKanRestriction
-import HigherToposTheory.Chapter7.PosetRestrictionAdjoint
 import HigherToposTheory.Chapter7.PresheafReflections
 import HigherToposTheory.Chapter7.ReflectiveTopos
 import HigherToposTheory.Chapter7.SheafLimits
@@ -232,27 +232,6 @@ private def presheavesLowerSetIso [Small.{u} P] :
         rw [← NatTrans.comp_app, ← MonoidalClosed.pre_map, Iso.hom_inv_id,
           MonoidalClosed.pre_id, NatTrans.id_app] }
 
-/-- **Sheafification on a frame.** The inclusion of the sheaves of spaces on a small frame into the
-presheaves has a left adjoint. -/
-theorem exists_leftAdjoint_latticeSheafObjects_ι [Small.{u} P] :
-    ∃ L : (ihom (nerve Pᵒᵖ)).obj spaces.{u} ⟶
-        (fullSubcategory _ (latticeSheafObjects P spaces.{u}) : SSet.{u + 1}),
-      IsQuasicategoryLeftAdjoint L (fullSubcategory _ (latticeSheafObjects P spaces.{u})).ι := by
-  let : ((ihom (nerve (LowerSet P)ᵒᵖ)).obj spaces.{u}).Quasicategory :=
-    functorSimplicialSet_quasicategory _ _
-  obtain ⟨η, hη⟩ := exists_isLeftExactReflection_forall_bothObjects P
-  obtain ⟨L, hL, -, -⟩ := hη.exists_leftAdjoint
-    (admitsFiniteLimits_functor _ _ admitsFiniteColimits_op_spaces)
-  obtain ⟨s, hs, hsι⟩ := exists_trivialKanFibrations P
-  obtain ⟨σ, hσ⟩ := exists_section_of_trivialKanFibrations hs
-  obtain ⟨E, hE⟩ := exists_leftAdjoint_pre_nerveMap (principalLowerSet P)
-    (fun _ _ h ↦ LowerSet.Iic_le.1 h)
-    (D := spaces.{u}) fun d ↦ exists_colimitDiagram_spaces d
-  have h := isQuasicategoryLeftAdjoint_comp _ _ _ _ (isQuasicategoryLeftAdjoint_comp _ _ _ _ hE hL)
-    (isQuasicategoryLeftAdjoint_trivial_section hs σ hσ)
-  refine ⟨_, (congrArg (IsQuasicategoryLeftAdjoint _) ?_).mp h⟩
-  rw [← hsι, ← Category.assoc, hσ, Category.id_comp]
-
 /-- **Sheaves of spaces on a frame form an ∞-topos.** -/
 theorem isInfinityTopos_latticeSheafObjects [Small.{u} P] : IsInfinityTopos.{u, u + 1}
     (fullSubcategory _ (latticeSheafObjects P spaces.{u}) : SSet.{u + 1}) := by
@@ -273,6 +252,40 @@ theorem isInfinityTopos_latticeSheafObjects [Small.{u} P] : IsInfinityTopos.{u, 
   cases b
   · exact coneLimitObjects_of_iso _ e (hx false)
   · exact coneLimitObjects_of_iso _ e (hx true)
+
+/-- **Sheafification on a frame.** Let `P` be a small frame. The inclusion of the sheaves of spaces
+on `P` into the presheaves has a left exact left adjoint. -/
+theorem exists_leftAdjoint_latticeSheafObjects_ι [Small.{u} P] :
+    ∃ a : (ihom (nerve Pᵒᵖ)).obj spaces.{u} ⟶
+        (fullSubcategory _ (latticeSheafObjects P spaces.{u}) : SSet.{u + 1}),
+      IsQuasicategoryLeftAdjoint a (fullSubcategory _ (latticeSheafObjects P spaces.{u})).ι ∧
+        IsLeftExact a := by
+  let : ((ihom (nerve (LowerSet P)ᵒᵖ)).obj spaces.{u}).Quasicategory :=
+    functorSimplicialSet_quasicategory _ _
+  let : ((ihom (nerve Pᵒᵖ)).obj spaces.{u}).Quasicategory :=
+    functorSimplicialSet_quasicategory _ _
+  let : (fullSubcategory _ (latticeSheafObjects P spaces.{u}) : SSet.{u + 1}).Quasicategory :=
+    fullSubcategory_quasicategory _
+  let : (fullSubcategory _ (fun x ↦ ∀ b, bothObjects P b x) : SSet.{u + 1}).Quasicategory :=
+    fullSubcategory_quasicategory _
+  obtain ⟨η, hη⟩ := exists_isLeftExactReflection_forall_bothObjects P
+  obtain ⟨L, hL, hlex, -⟩ := hη.exists_leftAdjoint
+    (admitsFiniteLimits_functor _ _ admitsFiniteColimits_op_spaces)
+  obtain ⟨s, hs, hsι⟩ := exists_trivialKanFibrations P
+  have hs' : categoricalEquivalences s := categoricalEquivalences_of_trivialKanFibrations hs
+  obtain ⟨t, hst, hts⟩ := (categoricalEquivalences_iff_exists_inverse s).1 hs'
+  have hst := (areHomotopic_iff_functionSpaceIsoClass_eq _ _).2 hst
+  have hts := (areHomotopic_iff_functionSpaceIsoClass_eq _ _).2 hts
+  obtain ⟨E, hE, hElex⟩ := exists_leftAdjoint_pre_nerveMap_op (principalLowerSet P)
+    (fun S ↦ ⟨⊤, fun _ _ ↦ le_top⟩) fun S x y hx hy ↦
+      ⟨x ⊓ y, inf_le_left, inf_le_right, fun _ hz ↦ le_inf (hx hz) (hy hz)⟩
+  refine ⟨E ≫ L ≫ s, ?_, hElex.comp (hlex.comp (isLeftExact_of_isCategoricalEquivalence
+    (.of_categoricalEquivalences _ hs')))⟩
+  have h := isQuasicategoryLeftAdjoint_comp _ _ _ _ hE (isQuasicategoryLeftAdjoint_comp _ _ _ _ hL
+    (isQuasicategoryLeftAdjoint_of_areHomotopic_id hst hts))
+  refine h.of_areHomotopic_right ?_
+  rw [Category.assoc, ← hsι, ← Category.assoc]
+  simpa only [Category.id_comp] using hts.comp_right _
 
 end
 
