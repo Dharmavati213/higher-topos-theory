@@ -1397,3 +1397,6 @@ public import HigherToposTheory.Chapter7.ContinuousMapGeometricMorphism
 public import HigherToposTheory.Chapter7.SmallestNeighborhoodsHypercomplete
 public import HigherToposTheory.Chapter7.ChainSheaves
 public import HigherToposTheory.Chapter7.NonHypercompleteNoetherianSpace
+public import HigherToposTheory.Chapter7.LocalizedColimitCones
+public import HigherToposTheory.Chapter7.StrictSheafDiagrams
+public import HigherToposTheory.Chapter7.HypercompleteGlobalSections
