@@ -1472,3 +1472,14 @@ example : List Lean.Name :=
     ``isRightAnodyne_of_section_fixedHomotopy,
     ``exists_fiberwiseHomotopy_section_not_leftAnodyne,
     ``exists_fiberwiseHomotopy_section_not_rightAnodyne]
+
+-- Intersections of accessible left exact localizations (reduction in HTT Lemma 6.3.3.4)
+example : List Lean.Name := [
+  ``IsAccessibleLeftExactLocalization,
+  ``localizationIntersection,
+  ``localizationIntersection_unique,
+  ``LocalizationUnit.isIso_precompose_of_mem_localizationIntersection,
+  ``LocalizationUnit.bijective_homMk_comp_of_mem_localizationIntersection,
+  ``IsLocalizationMorphism.isIso_homMk_of_mem,
+  ``isLocalizationEndofunctor_of_isLocalizationMorphism,
+  ``isAccessibleLeftExactLocalization_of_suffices]
