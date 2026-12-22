@@ -6,6 +6,7 @@ public import HigherToposTheory.Chapter5.SiftedColimitCriterion
 public import HigherToposTheory.Chapter5.SiftedCorepresentables
 import HigherToposTheory.Chapter4.SpacesColimitExistence
 import HigherToposTheory.Chapter5.HomotopyReflection
+import HigherToposTheory.Chapter5.SiftedSimplexCategory
 import HigherToposTheory.Chapter6.UniversalColimits
 
 /-!
@@ -37,6 +38,7 @@ public section
 
 open CategoryTheory CartesianMonoidalCategory Limits MonoidalCategory MonoidalClosed Opposite SSet
 open HigherToposTheory.IndAmbient
+open LeanFormalizations.Quasicategories (uliftJoinStdIso)
 open scoped Simplicial CategoryTheory.Prod
 
 universe u v
@@ -74,6 +76,7 @@ section Closure
 
 variable {𝒦 : ObjectProperty SSet.{v}} {C : SSet.{v}} [C.Quasicategory]
 
+omit [C.Quasicategory] in
 theorem CorepresentedPreservesColimits.mono {𝒦' : ObjectProperty SSet.{v}} (h𝒦 : 𝒦' ≤ 𝒦)
     {x : C _⦋0⦌} (h : CorepresentedPreservesColimits 𝒦 x) : CorepresentedPreservesColimits 𝒦' x :=
   fun K hK ↦ h (h𝒦 K hK)
@@ -111,7 +114,7 @@ theorem IsProjectiveObject.coproduct (hC : AdmitsColimitsIndexedBy realizationSh
   quasicategory := inferInstance
   admits_realizations := hC
   preserves_realizations := .coproduct
-    (fun _ hK ↦ hK ▸ isSifted_op_nerve_asSmall_simplexCategory) hq fun a ↦ (h a).3
+    (fun K (hK : K = _) ↦ hK ▸ isSifted_op_nerve_asSmall_simplexCategory) hq fun a ↦ (h a).3
 
 end Closure
 
@@ -119,9 +122,14 @@ end Closure
 
 private abbrev L := SSet.uliftFunctor.{u + 2, u + 1}
 
-private theorem isColimitDiagram_lift {K C : SSet.{u + 1}} [C.Quasicategory]
-    {q : simplicialRightCone K ⟶ C} : IsColimitDiagram (liftCone.{u + 1, u + 2} q) ↔
-      IsColimitDiagram q := isColimitDiagram_liftCone_iff q
+private theorem isColimitDiagram_liftCone_comp_congr {K C : SSet.{u + 1}} [C.Quasicategory]
+    {E : SSet.{u + 2}} [E.Quasicategory] {q q' : simplicialRightCone K ⟶ C} (h : AreHomotopic q q')
+    (f : L.obj C ⟶ E) : IsColimitDiagram (liftCone.{u + 1, u + 2} q ≫ f) ↔
+      IsColimitDiagram (liftCone.{u + 1, u + 2} q' ≫ f) := by
+  have h₁ : AreHomotopic (L.map q ≫ f) (L.map q' ≫ f) :=
+    h.uliftFunctor_map.{u + 1, u + 2}.comp_right f
+  have h₂ := h₁.comp_left (uliftJoinStdIso.{u + 1, u + 2} K ⦋0⦌).inv
+  exact isColimitDiagram_iff_of_areHomotopic h₂
 
 /-- **HTT Corollary 5.5.8.17** for functors on the lift of an ∞-category `C` to a larger universe.
 Let `C` have small colimits and let `E` have small colimits. If the functor `f` carries the lifts of
@@ -149,7 +157,8 @@ theorem isColimitDiagram_liftCone_comp_of_sifted {C : SSet.{u + 1}} [C.Quasicate
       (fun K hK ↦ hC (filteredOrRealizationShapes_le K hK).1) (l ≫ F)
   have hL {K : SSet.{u + 1}} (q : simplicialRightCone K ⟶ (P : SSet.{u + 1})) :
       liftCone.{u + 1, u + 2} q ≫ L.map g ≫ f = liftCone.{u + 1, u + 2} (q ≫ g) ≫ f := by
-    simp only [liftCone, Category.assoc, Functor.map_comp]
+    unfold liftCone
+    rw [Functor.map_comp, Category.assoc, Category.assoc, Category.assoc]
   obtain ⟨t, ht, htc⟩ := admitsColimitsIndexedBy_productPreservingPresheaves (C := J) hK
     (s.inv ≫ k ≫ productPreservingYoneda J)
   have h₁ := preservesSmallSiftedColimits_of_filtered_of_realization hJ hg hK t htc
@@ -164,16 +173,13 @@ theorem isColimitDiagram_liftCone_comp_of_sifted {C : SSet.{u + 1}} [C.Quasicate
   have hqt : AreHomotopic (t ≫ g) q := h₁.areHomotopic hq (by
     rw [← Category.assoc, ht]
     simpa only [Category.assoc] using h₄)
-  let : (L.obj C).Quasicategory :=
-    (LeanFormalizations.Quasicategories.quasicategory_ulift_iff C).2 inferInstance
-  exact (isColimitDiagram_iff_of_areHomotopic
-    ((hqt.uliftFunctor_map.{u + 1, u + 2}.comp_right f).comp_left
-      (uliftJoinStdIso.{u + 1, u + 2} K ⦋0⦌).inv)).1 h₂
+  exact (isColimitDiagram_liftCone_comp_congr hqt f).1 h₂
 
 private theorem admitsColimits_spaces :
     AdmitsColimitsIndexedBy smallShapes.{u, u + 2} spaces.{u + 1} := fun K hK b ↦
   have : FunctorToTypes.Small.{u} K := hK
-  have : FunctorToTypes.Small.{u + 1} K := fun d ↦ small_lift.{u, _, u + 1} (K.obj d)
+  have : FunctorToTypes.Small.{u + 1} K := fun d ↦
+    Small.mk' ((equivShrink.{u} (K.obj d)).trans Equiv.ulift.{u + 1}.symm)
   exists_colimitDiagram_spaces b
 
 /-- Let `C` have small colimits. A corepresented functor on `C` preserves small sifted colimits
