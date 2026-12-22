@@ -1317,4 +1317,5 @@ public import HigherToposTheory.Chapter7.StrictSheafExtensions
 public import HigherToposTheory.Chapter7.LocalCoveringDimension
 public import HigherToposTheory.Chapter7.InfinityConnectiveSheaves
 public import HigherToposTheory.Chapter7.SheafSectionsMapClasses
+public import HigherToposTheory.Chapter7.PullbackSquareFibres
 public import HigherToposTheory.Chapter7.LocalSurjectivityOnSections
