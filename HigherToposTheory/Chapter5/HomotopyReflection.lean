@@ -3,6 +3,7 @@ module
 public import HigherToposTheory.Chapter2.HomotopicMorphisms
 public import HigherToposTheory.Chapter4.FullSubcategoryFactorization
 import all HigherToposTheory.Chapter3.CatInfinity
+import all HigherToposTheory.Chapter4.GeometricUniverseLift
 import HigherToposTheory.Chapter4.FilteredIdempotentCompleteness.FiniteCotensorSharpHom
 import HigherToposTheory.Chapter4.PointedMappingFiberComparison
 import HigherToposTheory.Chapter5.FreeCocompletionUniqueness
@@ -94,6 +95,13 @@ private theorem nonempty_iso_of_ulift {Z : SSet.{u}} [Z.Quasicategory] {x y : Z 
   have : IsIso (HomotopyCategory.homMk e') :=
     (isIso_homMk_iff_nonempty_invStruct _).2 ⟨I'.ofEq rfl⟩
   exact ⟨asIso (HomotopyCategory.homMk e')⟩
+
+/-- The universe lift of simplicial sets preserves homotopies between maps to a quasicategory. -/
+theorem AreHomotopic.uliftFunctor_map {X Y : SSet.{u}} [Y.Quasicategory] {f g : X ⟶ Y}
+    (h : AreHomotopic f g) : AreHomotopic ((SSet.uliftFunctor.{v, u}).map f)
+      ((SSet.uliftFunctor.{v, u}).map g) := by
+  rw [areHomotopic_iff_functionSpaceIsoClass_eq] at h ⊢
+  exact functionSpaceIsoClass_ulift_eq.{u, v} h
 
 /-- The universe lift of simplicial sets reflects homotopies between maps to a quasicategory. -/
 theorem AreHomotopic.of_uliftFunctor_map {X Y : SSet.{u}} [Y.Quasicategory] {f g : X ⟶ Y}
