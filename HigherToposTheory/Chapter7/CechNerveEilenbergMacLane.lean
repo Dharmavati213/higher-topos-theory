@@ -174,14 +174,14 @@ theorem squareVertex_δ_vertical (s : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ C) (i k :
     fin_cases k <;> simp [stdSimplex.δ_zero_eq_const, stdSimplex.δ_one_eq_const]
 
 /-- The side `(0, j) ⟶ (1, j)` of a square. -/
-@[expose] def squareHorizontal (s : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ C) (j : Fin 2) :
+@[expose] def cechSquareHorizontal (s : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ C) (j : Fin 2) :
     Edge (squareVertex s 0 j) (squareVertex s 1 j) :=
   Edge.mk (SSet.yonedaEquiv (lift (𝟙 (Δ[1] : SSet.{u}))
     (SSet.const (stdSimplex.obj₀Equiv.symm j)) ≫ s))
     (squareVertex_δ_horizontal s j 1) (squareVertex_δ_horizontal s j 0)
 
 /-- The side `(i, 0) ⟶ (i, 1)` of a square. -/
-@[expose] def squareVertical (s : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ C) (i : Fin 2) :
+@[expose] def cechSquareVertical (s : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ C) (i : Fin 2) :
     Edge (squareVertex s i 0) (squareVertex s i 1) :=
   Edge.mk (SSet.yonedaEquiv (lift (SSet.const (stdSimplex.obj₀Equiv.symm i))
     (𝟙 (Δ[1] : SSet.{u})) ≫ s))
@@ -189,8 +189,8 @@ theorem squareVertex_δ_vertical (s : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ C) (i k :
 
 /-- Every square has its four sides. -/
 theorem isSquareWithSides_square (s : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ C) :
-    IsSquareWithSides s (squareHorizontal s 0) (squareVertical s 0) (squareVertical s 1)
-      (squareHorizontal s 1) :=
+    IsSquareWithSides s (cechSquareHorizontal s 0) (cechSquareVertical s 0) (cechSquareVertical s 1)
+      (cechSquareHorizontal s 1) :=
   ⟨Equiv.symm_apply_apply _ _, Equiv.symm_apply_apply _ _, Equiv.symm_apply_apply _ _,
     Equiv.symm_apply_apply _ _⟩
 
@@ -227,7 +227,7 @@ theorem cechSquare_vertex_one_one (W : AugmentedSimplicialObjectIn C) (n : ℕ) 
 
 /-- The right side of `cechSquare W n` is the augmentation `W₀ ⟶ W₋₁`. -/
 theorem cechSquare_horizontal_one (W : AugmentedSimplicialObjectIn C) (n : ℕ) :
-    (squareHorizontal (cechSquare W n) 1).edge = W.app (op ⦋1⦌) augmentationEdge := by
+    (cechSquareHorizontal (cechSquare W n) 1).edge = W.app (op ⦋1⦌) augmentationEdge := by
   change SSet.yonedaEquiv (lift (𝟙 (Δ[1] : SSet.{u}))
     (SSet.const (stdSimplex.obj₀Equiv.symm 1)) ≫ cechSquare W n) = _
   rw [cechSquare, AugmentedSimplicialObjectIn.decalageTransformation,
@@ -239,7 +239,7 @@ theorem cechSquare_horizontal_one (W : AugmentedSimplicialObjectIn C) (n : ℕ) 
 
 /-- The bottom side of `cechSquare W 0` is the augmentation `W₀ ⟶ W₋₁`. -/
 theorem cechSquare_zero_vertical_one (W : AugmentedSimplicialObjectIn C) :
-    (squareVertical (cechSquare W 0) 1).edge = W.app (op ⦋1⦌) augmentationEdge := by
+    (cechSquareVertical (cechSquare W 0) 1).edge = W.app (op ⦋1⦌) augmentationEdge := by
   change SSet.yonedaEquiv (lift (SSet.const (stdSimplex.obj₀Equiv.symm 1))
     (𝟙 (Δ[1] : SSet.{u})) ≫ cechSquare W 0) = _
   rw [cechSquare, AugmentedSimplicialObjectIn.decalageTransformation,
@@ -274,11 +274,11 @@ theorem IsCechNerveOf.exists_isSquareWithSides_cechSquare {W : AugmentedSimplici
       IsSquareWithSides (cechSquare W n) L T B g := by
   have h0 := hW.app_augmentedSimplexVertex_zero
   obtain ⟨hl, ht, hb, hr⟩ := isSquareWithSides_square (cechSquare W n)
-  refine ⟨(squareHorizontal _ 0).ofEq (cechSquare_vertex_zero_zero W n)
+  refine ⟨(cechSquareHorizontal _ 0).ofEq (cechSquare_vertex_zero_zero W n)
       (cechSquare_vertex_one_zero W n),
-    (squareVertical _ 0).ofEq (cechSquare_vertex_zero_zero W n)
+    (cechSquareVertical _ 0).ofEq (cechSquare_vertex_zero_zero W n)
       ((cechSquare_vertex_zero_one W n).trans h0),
-    (squareVertical _ 1).ofEq (cechSquare_vertex_one_zero W n)
+    (cechSquareVertical _ 1).ofEq (cechSquare_vertex_one_zero W n)
       ((cechSquare_vertex_one_one W n).trans hW.augmentation), hl, ht, hb, ?_⟩
   rw [← hr, cechSquare_horizontal_one, hW.2]
 
@@ -290,9 +290,9 @@ theorem IsCechNerveOf.exists_isSquareWithSides_cechSquare_zero
       IsSquareWithSides (cechSquare W 0) f f' g g := by
   have h0 := hW.app_augmentedSimplexVertex_zero
   obtain ⟨hl, ht, hb, hr⟩ := isSquareWithSides_square (cechSquare W 0)
-  refine ⟨(squareHorizontal _ 0).ofEq (cechSquare_vertex_zero_zero W 0)
+  refine ⟨(cechSquareHorizontal _ 0).ofEq (cechSquare_vertex_zero_zero W 0)
       ((cechSquare_vertex_one_zero W 0).trans h0),
-    (squareVertical _ 0).ofEq (cechSquare_vertex_zero_zero W 0)
+    (cechSquareVertical _ 0).ofEq (cechSquare_vertex_zero_zero W 0)
       ((cechSquare_vertex_zero_one W 0).trans h0), hl, ht, ?_, ?_⟩
   · rw [← hb, cechSquare_zero_vertical_one, hW.2]
   · rw [← hr, cechSquare_horizontal_one, hW.2]
