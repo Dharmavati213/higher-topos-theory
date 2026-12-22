@@ -58,7 +58,7 @@ covering dimension of `U`. So all homotopy fibres of `F(U) ⟶ G(U)` are contrac
 
 If `X` is paracompact Hausdorff of finite covering dimension, this applies to the open `Fσ` subsets.
 They form a basis closed under intersections, so `f` is an equivalence
-(`isIso_homMk_of_forall_mem_basis`).
+(`isIso_homMk_of_forall_paracompactSpace`).
 
 ## Main results
 
@@ -78,6 +78,8 @@ They form a basis closed under intersections, so `f` is an equivalence
 - `isNConnective_top_iff`: a morphism is `∞`-connective if it is `n`-connective for every natural
   number `n`.
 - `isFinal_sheafValue_of_local_boundary_fillers`: a criterion for contractible sections.
+- `isIso_homMk_of_forall_paracompactSpace`: on a paracompact Hausdorff space, equivalences of
+  sheaves are detected on the paracompact open subsets.
 -/
 
 public section
@@ -183,13 +185,15 @@ theorem IsNConnective.isIso_homMk_sheavesOfSpace [∀ U : Opens X, NormalSpace U
     have ⟨_, hn⟩ := hX ((Homeomorph.ulift.{u + 1, u} (X := X)).opensCongr U)
     hf.isIso_homMk_sheafValueMap U hn
 
-/-- **Whitehead's theorem for sheaves on finite-dimensional spaces.** Let `X` be a paracompact
-Hausdorff space of finite covering dimension. Then every `∞`-connective morphism of sheaves of
-spaces on `X` is an equivalence. The open subsets of `X` need not be paracompact. -/
-theorem HasCoveringDimLE.isIso_homMk_of_isNConnective_top [T2Space X] [ParacompactSpace X] {n : ℕ}
-    (hX : HasCoveringDimLE X n)
+/-- **Equivalences on a paracompact space are detected on paracompact open subsets.** Let `X` be a
+paracompact Hausdorff space and `f : F ⟶ G` a morphism of sheaves of spaces on `X`. If
+`F(V) ⟶ G(V)` is an equivalence for every paracompact open subset `V`, then `f` is an equivalence.
+It would be enough to consider the open `Fσ` subsets. -/
+theorem isIso_homMk_of_forall_paracompactSpace [T2Space X] [ParacompactSpace X]
     {F G : (sheavesOfSpace (ULift.{u + 1} X) spaces.{u} : SSet.{u + 1}) _⦋0⦌} {f : Edge F G}
-    (hf : IsNConnective ⊤ f) : IsIso (homMk f) := by
+    (hf : ∀ V : Opens (ULift.{u + 1} X),
+      ParacompactSpace ((Homeomorph.ulift.{u + 1, u} (X := X)).opensCongr V) →
+        IsIso (homMk (sheafValueMap f V))) : IsIso (homMk f) := by
   let φ := (Homeomorph.ulift.{u + 1, u} (X := X)).opensCongr
   -- The open Fσ subsets form a basis closed under intersections, and they are paracompact.
   let B : Set (Opens (ULift.{u + 1} X)) := Set.ofPred fun V ↦ (φ V : Set X) ∈ paracompactOpenBasis X
@@ -206,10 +210,19 @@ theorem HasCoveringDimLE.isIso_homMk_of_isNConnective_top [T2Space X] [Paracompa
       rwa [hW']
     · rw [hW]
       exact hVU
-  refine isIso_homMk_of_forall_mem_basis hB
-    (fun V hV W hW ↦ inter_mem_paracompactOpenBasis hV hW) fun V hV ↦ ?_
-  have : ParacompactSpace (φ V) := paracompactSpace_of_mem_paracompactOpenBasis hV
-  exact hf.isIso_homMk_sheafValueMap V (hX.of_isOpen (φ V).isOpen)
+  exact isIso_homMk_of_forall_mem_basis hB
+    (fun V hV W hW ↦ inter_mem_paracompactOpenBasis hV hW) fun V hV ↦
+      hf V (paracompactSpace_of_mem_paracompactOpenBasis hV)
+
+/-- **Whitehead's theorem for sheaves on finite-dimensional spaces.** Let `X` be a paracompact
+Hausdorff space of finite covering dimension. Then every `∞`-connective morphism of sheaves of
+spaces on `X` is an equivalence. The open subsets of `X` need not be paracompact. -/
+theorem HasCoveringDimLE.isIso_homMk_of_isNConnective_top [T2Space X] [ParacompactSpace X] {n : ℕ}
+    (hX : HasCoveringDimLE X n)
+    {F G : (sheavesOfSpace (ULift.{u + 1} X) spaces.{u} : SSet.{u + 1}) _⦋0⦌} {f : Edge F G}
+    (hf : IsNConnective ⊤ f) : IsIso (homMk f) :=
+  isIso_homMk_of_forall_paracompactSpace fun V _ ↦ hf.isIso_homMk_sheafValueMap V
+    (hX.of_isOpen ((Homeomorph.ulift.{u + 1, u} (X := X)).opensCongr V).isOpen)
 
 /-- The form of `IsNConnective.isIso_homMk_sheavesOfSpace` for morphisms which are `n`-connective
 for every natural number `n`, as a statement about edges of the simplicial set `Shv(X)`. -/

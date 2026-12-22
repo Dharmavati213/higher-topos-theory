@@ -1320,4 +1320,8 @@ public import HigherToposTheory.Chapter7.SheafSectionsMapClasses
 public import HigherToposTheory.Chapter7.PullbackSquareFibres
 public import HigherToposTheory.Chapter7.SheafBasisEquivalences
 public import HigherToposTheory.Chapter7.HypercompleteSheaves
+public import HigherToposTheory.Chapter5.StrictArrowDiagrams
+public import HigherToposTheory.Chapter7.StrictSheafPullbacks
+public import HigherToposTheory.Chapter7.RelativeLocalFillers
+public import HigherToposTheory.Chapter7.SheafStalks
 public import HigherToposTheory.Chapter7.LocalSurjectivityOnSections
