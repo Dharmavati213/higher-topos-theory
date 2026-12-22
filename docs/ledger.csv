@@ -1130,8 +1130,8 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 6.3.1.7,Proposition,6.3.1,619,601,planned,,
 6.3.1.8,Corollary,6.3.1,619,601,planned,,
 6.3.1.9,Proposition,6.3.1,620,602,planned,,
-6.3.1.10,Definition,6.3.1,620,602,planned,,
-6.3.1.11,Remark,6.3.1,620,602,planned,,
+6.3.1.10,Definition,6.3.1,620,602,proved,HigherToposTheory.geometricMorphisms | HigherToposTheory.algebraicMorphisms | HigherToposTheory.IsGeometricMorphismMap | HigherToposTheory.IsAlgebraicMorphismMap,"Full subcategories of the functor quasicategory spanned by maps with a left exact left adjoint, and by left exact maps with a right adjoint; stated for arbitrary quasicategories, which contains the case of ∞-topoi."
+6.3.1.11,Remark,6.3.1,620,602,proved,HigherToposTheory.exists_algebraicToGeometricEquivalence | HigherToposTheory.exists_algebraicToGeometricEquivalence_of_section,"Restricts the antiequivalence of Proposition 5.2.6.2 to a categorical equivalence from the inverse images to the opposite of the pushforwards, for arbitrary quasicategories."
 6.3.1.12,Warning,6.3.1,620,602,planned,,
 6.3.1.13,Proposition,6.3.1,620,602,planned,,
 6.3.2.1,Proposition,6.3.2,621,603,planned,HigherToposTheory.isInfinityTopos_pi | HigherToposTheory.productGeometricMorphism | HigherToposTheory.isLeftExact_π | HigherToposTheory.isColimitDiagram_pi_iff | HigherToposTheory.isLimitDiagram_pi_iff | HigherToposTheory.isLeftExact_and_preservesColimits_pi_iff,"The product of a small family of ∞-topoi in SSet.{u + 1} is an ∞-topos, as an accessible left exact localization of the presheaves on the disjoint union. Each projection is left exact, preserves limits and colimits, and is the inverse image of a geometric morphism. A functor from an ∞-topos to the product is left exact and preserves small colimits exactly when its components do, which is the assertion to which the source reduces the universal property. The row stays planned: the ∞-category LTop is not defined in the library, so the product is not stated there."
