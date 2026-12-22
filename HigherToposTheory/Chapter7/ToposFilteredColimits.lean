@@ -74,7 +74,8 @@ theorem IsInfinityTopos.hasLeftExactFilteredColimits_of_presheaves {X : SSet.{ma
 
 /-- A left exact colimit functor of shape `I` transports along an isomorphism of quasicategories
 with finite limits. -/
-theorem FunctorFilteredColimits.LeftExactColimit.nonempty_of_iso {I C D : SSet.{u}} [C.Quasicategory] [D.Quasicategory]
+theorem FunctorFilteredColimits.LeftExactColimit.nonempty_of_iso {I C D : SSet.{u}}
+    [C.Quasicategory] [D.Quasicategory]
     (e : C ≅ D) (hD : AdmitsFiniteColimits D.op) (M : LeftExactColimit I C) :
     Nonempty (LeftExactColimit I D) := by
   have hcat : SimplicialMap.IsCategoricalEquivalence e.hom := .of_isIso e.hom
