@@ -2,6 +2,7 @@ module
 
 public import HigherToposTheory.Chapter6.ToposFibrations
 import HigherToposTheory.Chapter2.CartesianBaseChangePreservation
+import HigherToposTheory.Chapter2.LocallyCartesianFibrations
 import HigherToposTheory.Chapter3.CartesianCategoricalFibrations
 import HigherToposTheory.Chapter4.OppositeLimitDiagrams
 import HigherToposTheory.Chapter4.OppositeSectionSpaces
@@ -14,6 +15,7 @@ import HigherToposTheory.Chapter5.CartesianSectionColimits
 import HigherToposTheory.Chapter5.RightExactInvariance
 import HigherToposTheory.Chapter6.LeftExactLocalizations.Forward
 import LeanFormalizations.Quasicategories.CartesianFibrationOpposite
+import LeanFormalizations.Quasicategories.CategoricalEquivalenceCoproducts
 import LeanFormalizations.Quasicategories.CategoricalEquivalenceOpposite
 import LeanFormalizations.Quasicategories.CocartesianBaseChange
 import LeanFormalizations.Quasicategories.CocartesianTriangleCancellation
@@ -58,8 +60,9 @@ open CategoryTheory Limits MonoidalCategory CartesianMonoidalCategory MonoidalCl
 open LeanFormalizations.Quasicategories
   (sectionSpace sectionSpaceHomEquiv sectionSpaceHomEquiv_comp_parameter
     sectionSpaceHomEquiv_comp_restriction sectionSpaceRestriction
+    sectionSpacePostcompose sectionSpaceHomEquiv_comp_postcompose
     pointSectionEvaluation pointSectionSpaceIso pointSectionEvaluation_fst_eq_family
-    pullback_fst_after_point_cast
+    pullback_fst_after_point_cast rightAnodyneExtensions
     cocartesianFibrations_iff_op_cartesianFibrations
     isCocartesianEdge_last_iff_long_of_isCocartesianEdge_first)
 open HigherToposTheory.PointwiseKanExtension
@@ -1519,6 +1522,631 @@ theorem exists_geometricMorphism_cartesianSectionsEvaluation_of_localization
   exact cartesianSectionsEvaluation_factors_upperSet hp.isCartesian α
 
 end Assembly
+
+/-! ### Section 5: Unconditional bounded / greatest-element case -/
+
+section GreatestElement
+
+private def nerveOrderDualIso (A : Type w) [PartialOrder A] :
+    (nerve A).op ≅ nerve Aᵒᵈ where
+  hom :=
+    { app := fun d ↦ TypeCat.ofHom fun x ↦
+        { obj := fun i ↦ OrderDual.toDual (x.obj i.rev)
+          map := fun {i j} f ↦ homOfLE (leOfHom (x.map (homOfLE (Fin.rev_le_rev.2 (leOfHom f))))) }
+      naturality := fun {d e} f ↦ by
+        ext x i
+        change x.obj ((SimplexCategory.rev.map f.unop).toOrderHom i.rev) =
+          x.obj (f.unop.toOrderHom i).rev
+        exact congrArg (fun j ↦ x.obj (f.unop.toOrderHom j).rev) (Fin.rev_rev i) }
+  inv :=
+    { app := fun d ↦ TypeCat.ofHom fun y ↦
+        { obj := fun i ↦ OrderDual.ofDual (y.obj i.rev)
+          map := fun {i j} f ↦ homOfLE (leOfHom (y.map (homOfLE (Fin.rev_le_rev.2 (leOfHom f))))) }
+      naturality := fun {d e} f ↦ by
+        ext y
+        refine ComposableArrows.ext (fun i ↦ ?_) (fun _ _ ↦ Subsingleton.elim _ _)
+        change OrderDual.ofDual (y.obj (f.unop.toOrderHom i.rev)) =
+          OrderDual.ofDual (y.obj ((SimplexCategory.rev.map f.unop).toOrderHom i).rev)
+        exact congrArg (fun j ↦ OrderDual.ofDual (y.obj j)) (Fin.rev_rev (f.unop.toOrderHom i.rev)).symm }
+  hom_inv_id := by
+    ext d x
+    refine ComposableArrows.ext (fun i ↦ ?_) (fun _ _ ↦ Subsingleton.elim _ _)
+    change OrderDual.ofDual (OrderDual.toDual (x.obj i.rev.rev)) = x.obj i
+    simp
+  inv_hom_id := by
+    ext d y i
+    change OrderDual.ofDual (OrderDual.toDual (OrderDual.ofDual (y.obj i.rev.rev))) =
+      OrderDual.ofDual (y.obj i)
+    simp
+
+private theorem nerveOrderDualIso_app_vertex {A : Type w} [PartialOrder A] (ω : A) :
+    (nerveOrderDualIso A).hom.app (op ⦋0⦌) (opObjEquiv.symm (nerveVertex ω)) =
+      nerveVertex (OrderDual.toDual ω) :=
+  ComposableArrows.ext₀ rfl
+
+private def sectionSpaceBaseIso {X S S' : SSet.{w}} (p : X ⟶ S) (e : S ≅ S') :
+    sectionSpace (p ≫ e.hom) (𝟙 S') ≅ sectionSpace p (𝟙 S) where
+  hom := (sectionSpaceHomEquiv p (𝟙 S) _).symm
+    ⟨(e.hom ▷ _) ≫ (sectionSpaceHomEquiv (p ≫ e.hom) (𝟙 S') _ (𝟙 _)).val, by
+      rw [Category.assoc]
+      have hprop : (sectionSpaceHomEquiv (p ≫ e.hom) (𝟙 S') _ (𝟙 _)).val ≫ p ≫ e.hom =
+          fst S' _ :=
+        (sectionSpaceHomEquiv (p ≫ e.hom) (𝟙 S') _ (𝟙 _)).property.trans (Category.comp_id _)
+      have hp : (sectionSpaceHomEquiv (p ≫ e.hom) (𝟙 S') _ (𝟙 _)).val ≫ p = fst S' _ ≫ e.inv := by
+        rw [Iso.eq_comp_inv, Category.assoc, hprop]
+      rw [hp, whiskerRight_fst_assoc, Iso.hom_inv_id, Category.comp_id]⟩
+  inv := (sectionSpaceHomEquiv (p ≫ e.hom) (𝟙 S') _).symm
+    ⟨(e.inv ▷ _) ≫ (sectionSpaceHomEquiv p (𝟙 S) _ (𝟙 _)).val, by
+      rw [Category.assoc, ← Category.assoc _ p, (sectionSpaceHomEquiv p (𝟙 S) _ (𝟙 _)).property,
+        Category.comp_id, whiskerRight_fst_assoc, Iso.inv_hom_id, Category.comp_id]⟩
+  hom_inv_id := by
+    apply (sectionSpaceHomEquiv (p ≫ e.hom) (𝟙 S') _).injective
+    apply Subtype.ext
+    rw [sectionSpaceHomEquiv_comp_parameter (p ≫ e.hom) (𝟙 S') _ _, Equiv.apply_symm_apply]
+    rw [whisker_exchange_assoc, ← sectionSpaceHomEquiv_comp_parameter p (𝟙 S) _ _,
+      Category.comp_id ((sectionSpaceHomEquiv p (𝟙 S) _).symm _),
+      Equiv.apply_symm_apply, ← Category.assoc, ← comp_whiskerRight, Iso.inv_hom_id,
+      id_whiskerRight, Category.id_comp]
+  inv_hom_id := by
+    apply (sectionSpaceHomEquiv p (𝟙 S) _).injective
+    apply Subtype.ext
+    rw [sectionSpaceHomEquiv_comp_parameter p (𝟙 S) _ _, Equiv.apply_symm_apply]
+    rw [whisker_exchange_assoc, ← sectionSpaceHomEquiv_comp_parameter (p ≫ e.hom) (𝟙 S') _ _,
+      Category.comp_id ((sectionSpaceHomEquiv (p ≫ e.hom) (𝟙 S') _).symm _),
+      Equiv.apply_symm_apply, ← Category.assoc, ← comp_whiskerRight, Iso.hom_inv_id,
+      id_whiskerRight, Category.id_comp]
+
+private def fiberBaseIso {X S S' : SSet.{w}} (p : X ⟶ S) (e : S ≅ S')
+    (s : S _⦋0⦌) (s' : S' _⦋0⦌) (hs : e.hom.app (op ⦋0⦌) s = s') :
+    pullback (p ≫ e.hom) (SSet.const (X := (Δ[0] : SSet.{w})) s') ≅
+      pullback p (SSet.const (X := (Δ[0] : SSet.{w})) s) where
+  hom := pullback.lift (pullback.fst _ _) (pullback.snd _ _) (by
+    have h1 := pullback.condition (f := p ≫ e.hom) (g := SSet.const (X := (Δ[0] : SSet.{w})) s')
+    rw [← Category.assoc] at h1
+    have h2 : SSet.const (X := (Δ[0] : SSet.{w})) s ≫ e.hom =
+        SSet.const (X := (Δ[0] : SSet.{w})) s' := by
+      rw [SSet.const_comp, hs]
+    apply (cancel_mono e.hom).1
+    rw [h1, Category.assoc, h2])
+  inv := pullback.lift (pullback.fst _ _) (pullback.snd _ _) (by
+    have h2 : SSet.const (X := (Δ[0] : SSet.{w})) s ≫ e.hom =
+        SSet.const (X := (Δ[0] : SSet.{w})) s' := by
+      rw [SSet.const_comp, hs]
+    rw [← Category.assoc, pullback.condition, Category.assoc, h2])
+  hom_inv_id := by apply pullback.hom_ext <;> simp
+  inv_hom_id := by apply pullback.hom_ext <;> simp
+
+private theorem sectionSpaceBaseIso_eval {X S S' : SSet.{w}} (p : X ⟶ S) (e : S ≅ S')
+    (s : S _⦋0⦌) (s' : S' _⦋0⦌) (hs : e.hom.app (op ⦋0⦌) s = s') :
+    strictFiberSectionEvaluation (p ≫ e.hom) s' ≫ (fiberBaseIso p e s s' hs).hom =
+      (sectionSpaceBaseIso p e).hom ≫ strictFiberSectionEvaluation p s := by
+  apply pullback.hom_ext
+  · dsimp only [fiberBaseIso]
+    rw [Category.assoc, pullback.lift_fst, Category.assoc, comp_strictFiberSectionEvaluation_fst,
+      ← Category.id_comp (strictFiberSectionEvaluation (p ≫ e.hom) s'), Category.assoc,
+      comp_strictFiberSectionEvaluation_fst]
+    dsimp only [sectionSpaceBaseIso]
+    rw [Equiv.apply_symm_apply, ← Category.assoc]
+    congr 1
+    apply CartesianMonoidalCategory.hom_ext
+    · rw [Category.assoc, whiskerRight_fst, lift_fst_assoc, lift_fst, SSet.const_comp, hs]
+    · rw [Category.assoc, whiskerRight_snd, lift_snd, lift_snd]
+  · exact stdSimplex.isTerminalObj₀.hom_ext _ _
+
+private theorem rlp_monomorphisms_of_trivialKan' {A B : SSet.{w}} {e : A ⟶ B}
+    (h : trivialKanFibrations e) : (monomorphisms SSet.{w}).rlp e :=
+  trivialKanFibrations_eq_rlp_monomorphisms ▸ h
+
+private theorem isQuasicategoryLeftAdjoint_of_op_rev {C D : SSet.{w}}
+    [C.Quasicategory] [D.Quasicategory] {f : C ⟶ D} {g : D ⟶ C}
+    (h : IsQuasicategoryLeftAdjoint (SSet.opFunctor.map g) (SSet.opFunctor.map f)) :
+    IsQuasicategoryLeftAdjoint f g := by
+  let : C.op.Quasicategory := quasicategory_op
+  let : D.op.Quasicategory := quasicategory_op
+  let : C.op.op.Quasicategory := quasicategory_op
+  let : D.op.op.Quasicategory := quasicategory_op
+  have hop := h.op
+  let eC := SSet.opFunctorCompOpFunctorIso.app C
+  let eD := SSet.opFunctorCompOpFunctorIso.app D
+  have hf : AreHomotopic (f ≫ eD.inv) (eC.inv ≫ SSet.opFunctor.map (SSet.opFunctor.map f)) := by
+    have hnat := SSet.opFunctorCompOpFunctorIso.inv.naturality f
+    exact hnat.symm ▸ AreHomotopic.refl _
+  have hg : AreHomotopic (g ≫ eC.inv) (eD.inv ≫ SSet.opFunctor.map (SSet.opFunctor.map g)) := by
+    have hnat := SSet.opFunctorCompOpFunctorIso.inv.naturality g
+    exact hnat.symm ▸ AreHomotopic.refl _
+  let : ((𝟭 SSet.{w}).obj C).Quasicategory := ‹C.Quasicategory›
+  let : ((𝟭 SSet.{w}).obj D).Quasicategory := ‹D.Quasicategory›
+  exact hop.of_categoricalEquivalences
+    (SSet.categoricalEquivalence_of_rlp_monomorphisms
+      (rlp_monomorphisms_of_trivialKan' (trivialKanFibrations.of_isIso eC.inv)))
+    (SSet.categoricalEquivalence_of_rlp_monomorphisms
+      (rlp_monomorphisms_of_trivialKan' (trivialKanFibrations.of_isIso eD.inv)))
+    hf hg
+
+private theorem isLeftExact_of_categoricalEquivalences' {A B : SSet.{w}}
+    [A.Quasicategory] [B.Quasicategory] {f : A ⟶ B} (hf : SSet.categoricalEquivalences f) :
+    IsLeftExact f := by
+  let : A.op.Quasicategory := quasicategory_op
+  let : B.op.Quasicategory := quasicategory_op
+  change IsKappaLeftExact f Cardinal.aleph0.{w}
+  rw [isKappaLeftExact_iff_op]
+  exact isKappaRightExact_of_categoricalEquivalence Cardinal.isRegular_aleph0
+    ((SSet.categoricalEquivalences_op_iff f).2 hf)
+
+/-- When `A` has a greatest element `ω`, evaluation of Cartesian sections at `ω` is a trivial
+Kan fibration. -/
+theorem trivialKanFibrations_cartesianSectionsEvaluation_of_isTop
+    {A : Type w} [PartialOrder A] (ω : A) (hω : ∀ β : A, β ≤ ω)
+    {X : SSet.{w}} {p : X ⟶ nerve A} (hp : IsCartesianFibration p) :
+    trivialKanFibrations (cartesianSectionsEvaluation p (nerveVertex ω)) := by
+  let : IsDirected A (· ≤ ·) := ⟨fun a b ↦ ⟨ω, hω a, hω b⟩⟩
+  let eTop : (Δ[0] : SSet.{w}) ≅ nerve (UpperSet ω) :=
+    { hom := SSet.const (nerveVertex (⟨ω, le_rfl⟩ : UpperSet ω))
+      inv := stdSimplex.isTerminalObj₀.from _
+      hom_inv_id := stdSimplex.isTerminalObj₀.hom_ext _ _
+      inv_hom_id := by
+        ext n x i
+        exact le_antisymm (x.obj i).property (hω (x.obj i).val) }
+  have hconst : SSet.const (X := (Δ[0] : SSet.{w})) (nerveVertex ω) =
+      eTop.hom ≫ upperSetInclusion ω := by
+    dsimp only [eTop]
+    rw [SSet.const_comp]
+    rfl
+  have hRA : rightAnodyneExtensions (SSet.const (X := (Δ[0] : SSet.{w})) (nerveVertex ω)) := by
+    rw [hconst]
+    let : IsIso eTop.hom := Iso.isIso_hom eTop
+    exact LeanFormalizations.Quasicategories.rightFibrations.llp.comp_mem _ _
+      (llp_of_isIso _ _) (rightAnodyneExtensions_upperSetInclusion ω)
+  have hTrivRes : trivialKanFibrations
+      (cartesianSectionsRestriction p hp (SSet.const (X := (Δ[0] : SSet.{w})) (nerveVertex ω))) :=
+    trivialKanFibrations_cartesianSectionsRestriction_of_rightAnodyne p hp hRA
+  let p₀ := pullback.snd p (SSet.const (X := (Δ[0] : SSet.{w})) (nerveVertex ω))
+  have hp₀ : IsCartesianFibration p₀ :=
+    isCartesianFibration_of_isPullback (IsPullback.of_hasPullback p _) hp
+  have htop : cartesianSections p₀ = ⊤ := by
+    apply le_antisymm le_top
+    have hrange : SSet.Subcomplex.range (𝟙 (sectionSpace p₀ (𝟙 Δ[0]))) = ⊤ := by
+      ext d x
+      exact ⟨fun _ ↦ trivial, fun _ ↦ ⟨x, rfl⟩⟩
+    rw [← hrange]
+    refine (range_le_cartesianSections_iff p₀ (𝟙 _)).2 fun v e ↦ ?_
+    have he : e = SSet.const (stdSimplex.obj₀Equiv.symm 0) :=
+      stdSimplex.isTerminalObj₀.hom_ext _ _
+    rw [he, SSet.const_comp]
+    exact hp₀.isCartesianEdge_const _
+  let eSub : (cartesianSections p₀ : SSet.{w}) ≅ sectionSpace p₀ (𝟙 Δ[0]) :=
+    Subcomplex.eqToIso htop ≪≫ Subcomplex.topIso _
+  let eEval : sectionSpace p₀ (𝟙 Δ[0]) ≅
+      pullback p (SSet.const (X := (Δ[0] : SSet.{w})) (nerveVertex ω)) :=
+    pointSectionSpaceIso p₀ (𝟙 Δ[0]) ≪≫
+      { hom := pullback.fst p₀ (𝟙 Δ[0])
+        inv := pullback.lift (𝟙 _) p₀ (by simp)
+        hom_inv_id := by
+          apply pullback.hom_ext
+          · simp
+          · exact stdSimplex.isTerminalObj₀.hom_ext _ _
+        inv_hom_id := by simp }
+  have hfac : cartesianSectionsRestriction p hp (SSet.const (nerveVertex ω)) ≫
+      eSub.hom ≫ eEval.hom = cartesianSectionsEvaluation p (nerveVertex ω) := by
+    apply pullback.hom_ext
+    · dsimp only [cartesianSectionsEvaluation, eSub, eEval]
+      rw [Category.assoc (cartesianSections p).ι,
+        comp_strictFiberSectionEvaluation_fst p (nerveVertex ω) (cartesianSections p).ι]
+      have hpt : (pointSectionSpaceIso p₀ (𝟙 Δ[0])).hom ≫ pullback.fst p₀ (𝟙 Δ[0]) =
+          pointSectionEvaluation p₀ (𝟙 Δ[0]) (𝟙 Δ[0]) ≫
+            eqToHom (congrArg (fun g : (Δ[0] : SSet.{w}) ⟶ Δ[0] ↦ pullback p₀ g) (Category.id_comp _)) ≫
+            pullback.fst p₀ (𝟙 Δ[0]) := by
+        rw [pullback_fst_after_point_cast p₀ (Category.id_comp _)]
+        have hL := pointSectionEvaluation_fst_eq_family p₀ (𝟙 Δ[0]) (𝟙 Δ[0]) (𝟙 _)
+        rw [Category.id_comp] at hL
+        have hsec : sectionSpaceRestriction (𝟙 Δ[0]) p₀ (𝟙 Δ[0]) =
+            eqToHom (congrArg (sectionSpace p₀) (Category.id_comp (𝟙 Δ[0])).symm) := by
+          apply (sectionSpaceHomEquiv p₀ _ _).injective
+          apply Subtype.ext
+          rw [← Category.id_comp (sectionSpaceRestriction _ _ _),
+            sectionSpaceHomEquiv_comp_restriction]
+          have hcast : ∀ {b₁ b₂ : (Δ[0] : SSet.{w}) ⟶ Δ[0]} (hb : b₁ = b₂)
+              (f : sectionSpace p₀ (𝟙 Δ[0]) ⟶ sectionSpace p₀ b₁),
+              (sectionSpaceHomEquiv p₀ b₂ _ (f ≫ eqToHom (congrArg (sectionSpace p₀) hb))).val =
+                (sectionSpaceHomEquiv p₀ b₁ _ f).val := by
+            intro _ _ hb _; subst hb; simp
+          rw [← Category.id_comp (eqToHom _), hcast (Category.id_comp (𝟙 Δ[0])).symm,
+            id_whiskerRight, Category.id_comp]
+        have hR : pointSectionEvaluation p₀ (𝟙 Δ[0]) (𝟙 Δ[0]) ≫ pullback.fst p₀ (𝟙 Δ[0] ≫ 𝟙 Δ[0]) =
+            (pointSectionSpaceIso p₀ (𝟙 Δ[0])).hom ≫ pullback.fst p₀ (𝟙 Δ[0]) := by
+          dsimp only [pointSectionEvaluation]
+          rw [hsec, Category.assoc, ← Category.assoc (eqToHom _),
+            eqToHom_pointSectionSpaceIso p₀ (Category.id_comp (𝟙 Δ[0])).symm,
+            Category.assoc, pullback_fst_after_point_cast p₀ (Category.id_comp (𝟙 Δ[0])).symm]
+        exact hR.symm
+      have hres_eq : cartesianSectionsRestriction p hp (SSet.const (nerveVertex ω)) ≫
+          (Subcomplex.eqToIso htop ≪≫ Subcomplex.topIso _).hom =
+          cartesianSectionsRestriction p hp (SSet.const (nerveVertex ω)) ≫
+            (cartesianSections p₀).ι := by
+        simp
+      have hEv := pointSectionEvaluation_fst_eq_family p₀ (𝟙 Δ[0]) (𝟙 Δ[0])
+        (cartesianSectionsRestriction p hp (SSet.const (nerveVertex ω)) ≫ (cartesianSections p₀).ι)
+      have hLhs : (cartesianSectionsRestriction p hp (SSet.const (nerveVertex ω)) ≫
+            (Subcomplex.eqToIso htop ≪≫ Subcomplex.topIso _).hom ≫
+            (pointSectionSpaceIso p₀ (𝟙 Δ[0]) ≪≫
+              { hom := pullback.fst p₀ (𝟙 Δ[0])
+                inv := pullback.lift (𝟙 _) p₀ (by simp)
+                hom_inv_id := by
+                  apply pullback.hom_ext
+                  · simp
+                  · exact stdSimplex.isTerminalObj₀.hom_ext _ _
+                inv_hom_id := by simp }).hom) ≫
+            pullback.fst p (SSet.const (nerveVertex ω)) =
+          ((cartesianSectionsRestriction p hp (SSet.const (nerveVertex ω)) ≫ (cartesianSections p₀).ι) ≫
+            pointSectionEvaluation p₀ (𝟙 Δ[0]) (𝟙 Δ[0]) ≫ pullback.fst p₀ (𝟙 Δ[0] ≫ 𝟙 Δ[0])) ≫
+            pullback.fst p (SSet.const (nerveVertex ω)) := by
+        rw [Category.assoc, Category.assoc,
+          ← Category.assoc _ (Subcomplex.eqToIso htop ≪≫ Subcomplex.topIso _).hom, hres_eq,
+          Category.assoc, Iso.trans_hom, Category.assoc,
+          ← Category.assoc (pointSectionSpaceIso p₀ (𝟙 Δ[0])).hom, hpt,
+          Category.assoc, pullback_fst_after_point_cast p₀ (Category.id_comp _)]
+        simp only [Category.assoc]
+      rw [hLhs, hEv, Category.assoc, Category.assoc,
+        cartesianSectionsRestriction_ι_family p hp (SSet.const (nerveVertex ω)),
+        ← Category.assoc, ← Category.assoc]
+      congr 1
+    · exact stdSimplex.isTerminalObj₀.hom_ext _ _
+  rw [← hfac]
+  exact trivialKanFibrations.comp_mem _ _ hTrivRes
+    (trivialKanFibrations.of_isIso (eSub.hom ≫ eEval.hom))
+
+private theorem sectionSpaceOpIso_vertex_val {X S : SSet.{w}} (p : X ⟶ S)
+    (x : (sectionSpace p (𝟙 S)) _⦋0⦌) :
+    (sectionSpaceHomEquiv (SSet.opFunctor.map p) (SSet.opFunctor.map (𝟙 S)) Δ[0]
+      (SSet.yonedaEquiv.symm (opObjEquiv.symm x) ≫ (sectionSpaceOpIso p (𝟙 S)).hom)).val =
+      fst S.op Δ[0] ≫ SSet.opFunctor.map (strictSectionVertexEquiv p (𝟙 S) x).val := by
+  let F := (strictSectionVertexEquiv p (𝟙 S) x).val
+  have hF : F ≫ p = 𝟙 S := (strictSectionVertexEquiv p (𝟙 S) x).property
+  let u : (Δ[0] : SSet.{w}) ⟶ sectionSpace (𝟙 S) (𝟙 S) :=
+    (sectionSpaceHomEquiv (𝟙 S) (𝟙 S) Δ[0]).symm ⟨fst S Δ[0], by simp⟩
+  have huPost : u ≫ sectionSpacePostcompose (𝟙 S) p F hF (𝟙 S) = SSet.yonedaEquiv.symm x := by
+    apply (sectionSpaceHomEquiv p (𝟙 S) Δ[0]).injective
+    apply Subtype.ext
+    rw [sectionSpaceHomEquiv_comp_postcompose]
+    dsimp only [u]
+    rw [Equiv.apply_symm_apply]
+    have hxF : F = lift (𝟙 S) (stdSimplex.isTerminalObj₀.from _) ≫
+        (sectionSpaceHomEquiv p (𝟙 S) Δ[0] (SSet.yonedaEquiv.symm x)).val := by
+      change (strictSectionVertexEquiv p (𝟙 S) x).val = _
+      have hp0 := strictSectionVertexEquiv_parameter p (𝟙 S)
+        (SSet.yonedaEquiv.symm x) (stdSimplex.obj₀Equiv.symm 0)
+      have hxe : (SSet.yonedaEquiv.symm x).app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0) = x := by
+        rw [SSet.yonedaEquiv_symm_zero]; simp
+      rw [hxe, sectionSpaceParameterFamily_eq] at hp0
+      rw [hp0, ← Category.assoc]
+      refine congrArg (· ≫ _) ?_
+      apply CartesianMonoidalCategory.hom_ext
+      · rw [Category.assoc, braiding_hom_fst, lift_snd, lift_fst]
+      · exact stdSimplex.isTerminalObj₀.hom_ext _ _
+    rw [hxF, ← Category.assoc]
+    have h1 : fst S (Δ[0] : SSet.{w}) ≫ lift (𝟙 S) (stdSimplex.isTerminalObj₀.from S) =
+        𝟙 (S ⊗ Δ[0]) := by
+      apply CartesianMonoidalCategory.hom_ext
+      · rw [Category.assoc, lift_fst, Category.comp_id, Category.id_comp]
+      · exact stdSimplex.isTerminalObj₀.hom_ext _ _
+    rw [h1, Category.id_comp]
+  have h1 : SSet.yonedaEquiv.symm (opObjEquiv.symm x) =
+      (stdSimplex.opIso ⦋0⦌).inv ≫ SSet.opFunctor.map (SSet.yonedaEquiv.symm x) := by
+    rw [SSet.yonedaEquiv_symm_zero, SSet.yonedaEquiv_symm_zero]
+    exact (op_const_eq x).symm
+  rw [h1, ← huPost, SSet.opFunctor.map_comp, Category.assoc, Category.assoc,
+    sectionSpaceOpIso_postcompose, ← Category.assoc, ← Category.assoc,
+    sectionSpaceHomEquiv_comp_postcompose]
+  have hid : (sectionSpaceHomEquiv (SSet.opFunctor.map (𝟙 S)) (SSet.opFunctor.map (𝟙 S)) Δ[0]
+      (((stdSimplex.opIso ⦋0⦌).inv ≫ SSet.opFunctor.map u) ≫
+        (sectionSpaceOpIso (𝟙 S) (𝟙 S)).hom)).val = fst S.op Δ[0] := by
+    have hprop := (sectionSpaceHomEquiv (SSet.opFunctor.map (𝟙 S)) (SSet.opFunctor.map (𝟙 S)) Δ[0]
+      (((stdSimplex.opIso ⦋0⦌).inv ≫ SSet.opFunctor.map u) ≫
+        (sectionSpaceOpIso (𝟙 S) (𝟙 S)).hom)).property
+    have hmap : SSet.opFunctor.map (𝟙 S) = 𝟙 S.op := SSet.opFunctor.map_id S
+    calc (sectionSpaceHomEquiv (SSet.opFunctor.map (𝟙 S)) (SSet.opFunctor.map (𝟙 S)) Δ[0] _).val
+        = (sectionSpaceHomEquiv (SSet.opFunctor.map (𝟙 S)) (SSet.opFunctor.map (𝟙 S)) Δ[0] _).val ≫
+            𝟙 S.op := (Category.comp_id _).symm
+      _ = (sectionSpaceHomEquiv (SSet.opFunctor.map (𝟙 S)) (SSet.opFunctor.map (𝟙 S)) Δ[0] _).val ≫
+            SSet.opFunctor.map (𝟙 S) := congrArg (_ ≫ ·) hmap.symm
+      _ = fst S.op Δ[0] ≫ SSet.opFunctor.map (𝟙 S) := hprop
+      _ = fst S.op Δ[0] := by rw [hmap, Category.comp_id]
+  rw [hid]
+
+private theorem sectionSpaceBaseIso_vertex_val {X S S' : SSet.{w}} (p : X ⟶ S) (e : S ≅ S')
+    (y : (sectionSpace (p ≫ e.hom) (𝟙 S')) _⦋0⦌) :
+    (sectionSpaceHomEquiv p (𝟙 S) Δ[0]
+      (SSet.yonedaEquiv.symm y ≫ (sectionSpaceBaseIso p e).hom)).val =
+      (e.hom ▷ Δ[0]) ≫ fst S' Δ[0] ≫ (strictSectionVertexEquiv (p ≫ e.hom) (𝟙 S') y).val := by
+  rw [sectionSpaceHomEquiv_comp_parameter p (𝟙 S) _ _]
+  dsimp only [sectionSpaceBaseIso]
+  rw [Equiv.apply_symm_apply, whisker_exchange_assoc,
+    ← sectionSpaceHomEquiv_comp_parameter (p ≫ e.hom) (𝟙 S') (𝟙 _) _]
+  rw [Category.comp_id (SSet.yonedaEquiv.symm y)]
+  have hy := strictSectionVertexEquiv_parameter (p ≫ e.hom) (𝟙 S')
+    (SSet.yonedaEquiv.symm y) (stdSimplex.obj₀Equiv.symm 0)
+  have hye : (SSet.yonedaEquiv.symm y).app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0) = y := by
+    rw [SSet.yonedaEquiv_symm_zero]; simp
+  rw [hye, sectionSpaceParameterFamily_eq] at hy
+  rw [hy]
+  refine congrArg ((e.hom ▷ Δ[0]) ≫ ·) ?_
+  rw [← Category.assoc, ← Category.assoc]
+  have hid : (fst S' (Δ[0] : SSet.{w}) ≫ lift (SSet.const (stdSimplex.obj₀Equiv.symm 0)) (𝟙 S')) ≫
+      (β_ (Δ[0] : SSet.{w}) S').hom = 𝟙 (S' ⊗ Δ[0]) := by
+    apply CartesianMonoidalCategory.hom_ext
+    · rw [Category.assoc, braiding_hom_fst, Category.assoc, lift_snd, Category.comp_id, Category.id_comp]
+    · exact stdSimplex.isTerminalObj₀.hom_ext _ _
+  rw [hid, Category.id_comp]
+
+/-- **Unconditional Proposition 6.3.3.3 boundary for posets with a greatest element.**
+When `A` has a greatest element `ω` and `p : X ⟶ nerve A` is a topos fibration,
+`cartesianSections p` is an ∞-topos and its inclusion into `sectionSpace p (𝟙 (nerve A))`
+admits a left exact left adjoint. -/
+theorem exists_cartesianSectionsLocalization_of_isTop
+    {A : Type (max (u + 1) v)} [PartialOrder A] (ω : A) (hω : ∀ β : A, β ≤ ω)
+    {X : SSet.{max (u + 1) v}} {p : X ⟶ nerve A} (hp : IsToposFibration.{u, v} p) :
+    IsInfinityTopos.{u, v} (cartesianSections p : SSet.{max (u + 1) v}) ∧
+      ∃ L : sectionSpace p (𝟙 (nerve A)) ⟶ (cartesianSections p : SSet.{max (u + 1) v}),
+        IsQuasicategoryLeftAdjoint L (cartesianSections p).ι ∧ IsLeftExact L := by
+  let : InnerFibration p := hp.isCartesian.innerFibration
+  let : (sectionSpace p (𝟙 (nerve A))).Quasicategory :=
+    quasicategory_sectionSpace_of_innerFibration p (𝟙 (nerve A))
+  let : (pullback p (SSet.const (X := (Δ[0] : SSet.{max (u + 1) v})) (nerveVertex ω))).Quasicategory :=
+    SSet.quasicategory_of_innerFibration (pullback.snd p (SSet.const _))
+  have hTrivEv : trivialKanFibrations (cartesianSectionsEvaluation p (nerveVertex ω)) :=
+    trivialKanFibrations_cartesianSectionsEvaluation_of_isTop ω hω hp.isCartesian
+  have hTopos : IsInfinityTopos.{u, v} (cartesianSections p : SSet.{max (u + 1) v}) :=
+    (hp.fiberTopos (nerveVertex ω)).of_trivialKanFibrations hTrivEv
+  let : (cartesianSections p : SSet.{max (u + 1) v}).Quasicategory := hTopos.quasicategory
+  refine ⟨hTopos, ?_⟩
+  -- Dualize Step 3a via `opFunctor` and `nerveOrderDualIso A` to get a right adjoint to `ev_ω`
+  -- landing in `cartesianSections p`.
+  let eN := nerveOrderDualIso A
+  let pOp : X.op ⟶ nerve Aᵒᵈ := SSet.opFunctor.map p ≫ eN.hom
+  have hpOpCart : IsCocartesianFibration pOp := by
+    have h1 : IsCocartesianFibration (SSet.opFunctor.map p) :=
+      (isCocartesianFibration_iff_shared _).2
+        ((cocartesianFibrations_iff_op_cartesianFibrations _).2
+          (by
+            have h2 := (isCartesianFibration_iff_shared p).1 hp.isCartesian
+            let eX := SSet.opFunctorCompOpFunctorIso.app X
+            let eS := SSet.opFunctorCompOpFunctorIso.app (nerve A)
+            have hpb : IsPullback eX.hom (SSet.opFunctor.map (SSet.opFunctor.map p)) p eS.hom :=
+              IsPullback.of_horiz_isIso ⟨(SSet.opFunctorCompOpFunctorIso.hom.naturality p).symm⟩
+            exact (isCartesianFibration_iff_shared _).1
+              (isCartesianFibration_of_isPullback hpb hp.isCartesian)))
+    -- Postcomposition with the iso `eN.hom` preserves coCartesian fibrations.
+    have hpb : IsPullback (𝟙 X.op) pOp (SSet.opFunctor.map p) eN.inv :=
+      IsPullback.of_horiz_isIso ⟨by rw [Category.id_comp, Category.assoc, Iso.hom_inv_id, Category.comp_id]⟩
+    exact isCocartesianFibration_of_isPullback' hpb h1
+  obtain ⟨ψOp, hψOpAdj, hψOpSec, hψOpCoc⟩ :=
+    exists_leftAdjoint_leastVertexEvaluation (OrderDual.toDual ω)
+      (fun β ↦ hω (OrderDual.ofDual β)) hpOpCart
+  let eSec : sectionSpace pOp (𝟙 (nerve Aᵒᵈ)) ≅ (sectionSpace p (𝟙 (nerve A))).op :=
+    sectionSpaceBaseIso (SSet.opFunctor.map p) eN ≪≫
+      eqToIso (congrArg (sectionSpace (SSet.opFunctor.map p)) (SSet.opFunctor.map_id (nerve A)).symm) ≪≫
+      (sectionSpaceOpIso p (𝟙 (nerve A))).symm
+  let eFib : pullback pOp (SSet.const (X := (Δ[0] : SSet.{max (u + 1) v})) (nerveVertex (OrderDual.toDual ω))) ≅
+      (pullback p (SSet.const (X := (Δ[0] : SSet.{max (u + 1) v})) (nerveVertex ω))).op :=
+    fiberBaseIso (SSet.opFunctor.map p) eN (opObjEquiv.symm (nerveVertex ω))
+      (nerveVertex (OrderDual.toDual ω)) (nerveOrderDualIso_app_vertex ω) ≪≫
+      (opFiberIso p (nerveVertex ω)).symm
+  have hIntertwine : strictFiberSectionEvaluation pOp (nerveVertex (OrderDual.toDual ω)) ≫ eFib.hom =
+      eSec.hom ≫ SSet.opFunctor.map (strictFiberSectionEvaluation p (nerveVertex ω)) := by
+    dsimp only [eFib, eSec]
+    rw [Iso.trans_hom, ← Category.assoc,
+      sectionSpaceBaseIso_eval (SSet.opFunctor.map p) eN _ _ (nerveOrderDualIso_app_vertex ω),
+      Category.assoc]
+    rw [Iso.trans_hom, Iso.trans_hom, Category.assoc, Category.assoc]
+    congr 1
+    simp only [Iso.symm_hom]
+    rw [Iso.comp_inv_eq, Category.assoc, Category.assoc, opSecIso_eval p (nerveVertex ω),
+      Iso.inv_hom_id_assoc]
+    have hcast : (eqToIso (congrArg (sectionSpace (SSet.opFunctor.map p))
+        (SSet.opFunctor.map_id (nerve A)).symm)).hom ≫
+      (eqToIso (congrArg (sectionSpace (SSet.opFunctor.map p))
+        (SSet.opFunctor.map_id (nerve A)))).hom = 𝟙 _ := by
+      simp
+    rw [← Category.assoc (eqToIso _).hom (eqToIso _).hom, hcast, Category.id_comp]
+  let ρOp : (pullback p (SSet.const (X := (Δ[0] : SSet.{max (u + 1) v})) (nerveVertex ω))).op ⟶
+      (sectionSpace p (𝟙 (nerve A))).op :=
+    eFib.inv ≫ ψOp ≫ eSec.hom
+  let ρ : pullback p (SSet.const (X := (Δ[0] : SSet.{max (u + 1) v})) (nerveVertex ω)) ⟶
+      sectionSpace p (𝟙 (nerve A)) :=
+    SSet.opEquivalence.fullyFaithfulFunctor.preimage ρOp
+  have hρOp_eq : SSet.opFunctor.map ρ = ρOp :=
+    SSet.opEquivalence.fullyFaithfulFunctor.map_preimage ρOp
+  have hρOpAdj : IsQuasicategoryLeftAdjoint ρOp
+      (SSet.opFunctor.map (strictFiberSectionEvaluation p (nerveVertex ω))) := by
+    let : InnerFibration pOp := hpOpCart.innerFibration'
+    let : (sectionSpace pOp (𝟙 (nerve Aᵒᵈ))).Quasicategory :=
+      quasicategory_sectionSpace_of_innerFibration pOp (𝟙 (nerve Aᵒᵈ))
+    let : (pullback pOp (SSet.const (X := (Δ[0] : SSet.{max (u + 1) v})) (nerveVertex (OrderDual.toDual ω)))).Quasicategory :=
+      SSet.quasicategory_of_innerFibration (pullback.snd pOp (SSet.const _))
+    let : (sectionSpace p (𝟙 (nerve A))).op.Quasicategory := quasicategory_op
+    let : (pullback p (SSet.const (X := (Δ[0] : SSet.{max (u + 1) v})) (nerveVertex ω))).op.Quasicategory :=
+      quasicategory_op
+    exact hψOpAdj.of_categoricalEquivalences
+      (SSet.categoricalEquivalence_of_rlp_monomorphisms
+        (rlp_monomorphisms_of_trivialKan' (trivialKanFibrations.of_isIso eFib.inv)))
+      (SSet.categoricalEquivalence_of_rlp_monomorphisms
+        (rlp_monomorphisms_of_trivialKan' (trivialKanFibrations.of_isIso eSec.inv)))
+      (by
+        dsimp only [ρOp]
+        rw [Category.assoc, Category.assoc, Iso.hom_inv_id, Category.comp_id]
+        exact AreHomotopic.refl _)
+      (by
+        have h' : SSet.opFunctor.map (strictFiberSectionEvaluation p (nerveVertex ω)) ≫ eFib.inv =
+            eSec.inv ≫ strictFiberSectionEvaluation pOp (nerveVertex (OrderDual.toDual ω)) := by
+          rw [Iso.comp_inv_eq, Category.assoc, hIntertwine, Iso.inv_hom_id_assoc]
+        rw [h']
+        exact AreHomotopic.refl _)
+  have hAdj_ev_ρ : IsQuasicategoryLeftAdjoint (strictFiberSectionEvaluation p (nerveVertex ω)) ρ :=
+    isQuasicategoryLeftAdjoint_of_op_rev (hρOp_eq.symm ▸ hρOpAdj)
+  have hρSec : ρ ≫ strictFiberSectionEvaluation p (nerveVertex ω) = 𝟙 _ := by
+    apply SSet.opEquivalence.fullyFaithfulFunctor.map_injective
+    change SSet.opFunctor.map (ρ ≫ strictFiberSectionEvaluation p (nerveVertex ω)) =
+      SSet.opFunctor.map (𝟙 _)
+    rw [SSet.opFunctor.map_comp, SSet.opFunctor.map_id, hρOp_eq]
+    dsimp only [ρOp]
+    rw [Category.assoc, Category.assoc, ← hIntertwine, ← Category.assoc ψOp, hψOpSec,
+      Category.id_comp, Iso.inv_hom_id]
+  -- Show `SSet.Subcomplex.range ρ ≤ cartesianSections p`.
+  have hρCart : SSet.Subcomplex.range ρ ≤ cartesianSections p := by
+    refine (range_le_cartesianSections_iff p ρ).2 fun v e ↦ ?_
+    have hvOp : ρOp.app (op ⦋0⦌) (opObjEquiv.symm v) =
+        opObjEquiv.symm (ρ.app (op ⦋0⦌) v) := by
+      rw [← hρOp_eq]; rfl
+    have hCoc := (mem_cocartesianSections_vertex pOp _).1
+      (hψOpCoc (op ⦋0⦌) ⟨eFib.inv.app (op ⦋0⦌) (opObjEquiv.symm v), rfl⟩)
+      (LeanFormalizations.Quasicategories.opEdgeMap e ≫ eN.hom)
+    -- Compare the edge `e ≫ ρ(v)` in `X` with `(opEdgeMap e ≫ eN.hom) ≫ ψOp(...)` in `X.op`.
+    have hedge : LeanFormalizations.Quasicategories.opEdgeMap
+        (e ≫ (strictSectionVertexEquiv p (𝟙 (nerve A)) (ρ.app (op ⦋0⦌) v)).val) =
+        (LeanFormalizations.Quasicategories.opEdgeMap e ≫ eN.hom) ≫
+          (strictSectionVertexEquiv pOp (𝟙 (nerve Aᵒᵈ))
+            (ψOp.app (op ⦋0⦌) (eFib.inv.app (op ⦋0⦌) (opObjEquiv.symm v)))).val := by
+      -- Both sides are `Δ[1] ⟶ X.op` obtained by evaluating `eSec.hom` at the vertex `ψOp(...)`.
+      have hsec : (strictSectionVertexEquiv pOp (𝟙 (nerve Aᵒᵈ))
+          (ψOp.app (op ⦋0⦌) (eFib.inv.app (op ⦋0⦌) (opObjEquiv.symm v)))).val =
+          eN.inv ≫ SSet.opFunctor.map
+            (strictSectionVertexEquiv p (𝟙 (nerve A)) (ρ.app (op ⦋0⦌) v)).val := by
+        -- Compare via `eSec.hom` acting on vertices: `eSec.hom (ψOp(eFib.inv (op v))) = op (ρ v)`.
+        have hpt : eSec.hom.app (op ⦋0⦌)
+            (ψOp.app (op ⦋0⦌) (eFib.inv.app (op ⦋0⦌) (opObjEquiv.symm v))) =
+            opObjEquiv.symm (ρ.app (op ⦋0⦌) v) := by
+          rw [← hvOp]
+          rfl
+        have hsec_op : SSet.yonedaEquiv.symm (opObjEquiv.symm (ρ.app (op ⦋0⦌) v)) ≫
+            (sectionSpaceOpIso p (𝟙 (nerve A))).hom =
+            SSet.yonedaEquiv.symm (ψOp.app (op ⦋0⦌) (eFib.inv.app (op ⦋0⦌) (opObjEquiv.symm v))) ≫
+              (sectionSpaceBaseIso (SSet.opFunctor.map p) eN).hom ≫
+              (eqToIso (congrArg (sectionSpace (SSet.opFunctor.map p))
+                (SSet.opFunctor.map_id (nerve A)).symm)).hom := by
+          rw [← hpt]
+          have : SSet.yonedaEquiv.symm
+              (eSec.hom.app (op ⦋0⦌) (ψOp.app (op ⦋0⦌) (eFib.inv.app (op ⦋0⦌) (opObjEquiv.symm v)))) =
+              SSet.yonedaEquiv.symm (ψOp.app (op ⦋0⦌) (eFib.inv.app (op ⦋0⦌) (opObjEquiv.symm v))) ≫
+                eSec.hom := by
+            apply SSet.yonedaEquiv.injective
+            rw [SSet.yonedaEquiv_comp, Equiv.apply_symm_apply, Equiv.apply_symm_apply]
+          rw [this]
+          dsimp only [eSec]
+          simp
+        -- Extract the represented sections from `sectionSpaceHomEquiv` on `Δ[0]`.
+        have hfam := congrArg (fun f : (Δ[0] : SSet.{max (u + 1) v}) ⟶
+            sectionSpace (SSet.opFunctor.map p) (SSet.opFunctor.map (𝟙 (nerve A))) ↦
+            (sectionSpaceHomEquiv (SSet.opFunctor.map p) (SSet.opFunctor.map (𝟙 (nerve A))) Δ[0] f).val)
+          hsec_op
+        have hL := sectionSpaceOpIso_vertex_val p (ρ.app (op ⦋0⦌) v)
+        have hcastIso : ∀ {E' S' B' K' : SSet.{max (u + 1) v}} (q : E' ⟶ S') {b₁ b₂ : B' ⟶ S'}
+            (hb : b₁ = b₂) (f : K' ⟶ sectionSpace q b₁),
+            (sectionSpaceHomEquiv q b₂ K' (f ≫ (eqToIso (congrArg (sectionSpace q) hb)).hom)).val =
+              (sectionSpaceHomEquiv q b₁ K' f).val := by
+          intro _ _ _ _ _ _ _ hb _; subst hb; simp
+        have hR : (sectionSpaceHomEquiv (SSet.opFunctor.map p) (SSet.opFunctor.map (𝟙 (nerve A))) Δ[0]
+            (SSet.yonedaEquiv.symm (ψOp.app (op ⦋0⦌) (eFib.inv.app (op ⦋0⦌) (opObjEquiv.symm v))) ≫
+              (sectionSpaceBaseIso (SSet.opFunctor.map p) eN).hom ≫
+              (eqToIso (congrArg (sectionSpace (SSet.opFunctor.map p))
+                (SSet.opFunctor.map_id (nerve A)).symm)).hom)).val =
+            (eN.hom ▷ Δ[0]) ≫ fst (nerve Aᵒᵈ) Δ[0] ≫
+              (strictSectionVertexEquiv pOp (𝟙 (nerve Aᵒᵈ))
+                (ψOp.app (op ⦋0⦌) (eFib.inv.app (op ⦋0⦌) (opObjEquiv.symm v)))).val := by
+          rw [← Category.assoc, hcastIso _ (SSet.opFunctor.map_id (nerve A)).symm]
+          exact sectionSpaceBaseIso_vertex_val (SSet.opFunctor.map p) eN _
+        rw [hL, hR] at hfam
+        have hfam' := congrArg (lift eN.inv (stdSimplex.isTerminalObj₀.from (nerve Aᵒᵈ)) ≫ ·) hfam
+        have hL1 : lift eN.inv (stdSimplex.isTerminalObj₀.from (nerve Aᵒᵈ)) ≫
+            fst (nerve A).op Δ[0] = eN.inv := lift_fst _ _
+        have hR1 : lift eN.inv (stdSimplex.isTerminalObj₀.from (nerve Aᵒᵈ)) ≫
+            (eN.hom ▷ Δ[0]) ≫ fst (nerve Aᵒᵈ) Δ[0] = 𝟙 (nerve Aᵒᵈ) := by
+          rw [whiskerRight_fst, lift_fst_assoc, Iso.inv_hom_id]
+        have hR1' : lift eN.inv (stdSimplex.isTerminalObj₀.from (nerve Aᵒᵈ)) ≫
+            (eN.hom ▷ Δ[0]) ≫ fst (nerve Aᵒᵈ) Δ[0] ≫
+              (strictSectionVertexEquiv pOp (𝟙 (nerve Aᵒᵈ))
+                (ψOp.app (op ⦋0⦌) (eFib.inv.app (op ⦋0⦌) (opObjEquiv.symm v)))).val =
+            (strictSectionVertexEquiv pOp (𝟙 (nerve Aᵒᵈ))
+              (ψOp.app (op ⦋0⦌) (eFib.inv.app (op ⦋0⦌) (opObjEquiv.symm v)))).val := by
+          rw [← Category.assoc (eN.hom ▷ Δ[0]), ← Category.assoc (lift _ _), hR1, Category.id_comp]
+        rw [← Category.assoc, hL1, hR1'] at hfam'
+        exact hfam'.symm
+      rw [hsec, ← Category.assoc, Category.assoc _ eN.hom, Iso.hom_inv_id, Category.comp_id,
+        LeanFormalizations.Quasicategories.opEdgeMap_comp]
+    rw [isCartesianEdge_iff_isCocartesianEdge_op]
+    have hpb : IsPullback (𝟙 X.op) pOp (SSet.opFunctor.map p) eN.inv :=
+      IsPullback.of_horiz_isIso ⟨by rw [Category.id_comp, Category.assoc, Iso.hom_inv_id, Category.comp_id]⟩
+    rw [hedge]
+    have hcoc_eq := isCocartesianEdge_of_isPullback_iff' hpb
+      ((isCocartesianFibration_iff_shared _).2
+        ((cocartesianFibrations_iff_op_cartesianFibrations _).2
+          (by
+            let eX := SSet.opFunctorCompOpFunctorIso.app X
+            let eS := SSet.opFunctorCompOpFunctorIso.app (nerve A)
+            have hpb2 : IsPullback eX.hom (SSet.opFunctor.map (SSet.opFunctor.map p)) p eS.hom :=
+              IsPullback.of_horiz_isIso ⟨(SSet.opFunctorCompOpFunctorIso.hom.naturality p).symm⟩
+            exact (isCartesianFibration_iff_shared _).1
+              (isCartesianFibration_of_isPullback hpb2 hp.isCartesian))))
+      ((LeanFormalizations.Quasicategories.opEdgeMap e ≫ eN.hom) ≫
+        (strictSectionVertexEquiv pOp (𝟙 (nerve Aᵒᵈ))
+          (ψOp.app (op ⦋0⦌) (eFib.inv.app (op ⦋0⦌) (opObjEquiv.symm v)))).val)
+    simpa only [Category.comp_id] using hcoc_eq.1 hCoc
+  -- Lift `ρ` through `cartesianSections p` to `s_ω : F_ω ⟶ cartesianSections p`.
+  let sω : pullback p (SSet.const (X := (Δ[0] : SSet.{max (u + 1) v})) (nerveVertex ω)) ⟶
+      (cartesianSections p : SSet.{max (u + 1) v}) :=
+    Subcomplex.lift ρ hρCart
+  have hsω_ι : sω ≫ (cartesianSections p).ι = ρ := Subcomplex.lift_ι ρ hρCart
+  have hsω_sec : sω ≫ cartesianSectionsEvaluation p (nerveVertex ω) = 𝟙 _ := by
+    dsimp only [cartesianSectionsEvaluation]
+    rw [← Category.assoc, hsω_ι, hρSec]
+  have hEvCat : SSet.categoricalEquivalences (cartesianSectionsEvaluation p (nerveVertex ω)) :=
+    SSet.categoricalEquivalence_of_rlp_monomorphisms
+      (rlp_monomorphisms_of_trivialKan' hTrivEv)
+  have hsωCat : SSet.categoricalEquivalences sω :=
+    SSet.categoricalEquivalences.of_postcomp sω (cartesianSectionsEvaluation p (nerveVertex ω))
+      hEvCat (hsω_sec.symm ▸ SSet.categoricalEquivalences.id_mem _)
+  have hHom_ev_s : AreHomotopic (cartesianSectionsEvaluation p (nerveVertex ω) ≫ sω) (𝟙 _) := by
+    obtain ⟨H, h0, h1, _⟩ := SSet.exists_coherentHomotopy_over_of_rlp_monomorphisms
+      (rlp_monomorphisms_of_trivialKan' hTrivEv)
+      (show (cartesianSectionsEvaluation p (nerveVertex ω) ≫ sω) ≫
+          cartesianSectionsEvaluation p (nerveVertex ω) =
+          cartesianSectionsEvaluation p (nerveVertex ω) by
+        rw [Category.assoc, hsω_sec, Category.comp_id])
+      (Category.id_comp (cartesianSectionsEvaluation p (nerveVertex ω)))
+    exact (areHomotopic_iff_functionSpaceIsoClass_eq _ _).2
+      (LeanFormalizations.Quasicategories.functionSpaceIsoClass_eq_of_coherentCylinder H h0 h1)
+  have hsωAdj : IsQuasicategoryLeftAdjoint sω (cartesianSectionsEvaluation p (nerveVertex ω)) :=
+    isQuasicategoryLeftAdjoint_of_areHomotopic_id
+      (hsω_sec ▸ AreHomotopic.refl _) hHom_ev_s
+  let L : sectionSpace p (𝟙 (nerve A)) ⟶ (cartesianSections p : SSet.{max (u + 1) v}) :=
+    strictFiberSectionEvaluation p (nerveVertex ω) ≫ sω
+  refine ⟨L, ?_, ?_⟩
+  · have hcomp := isQuasicategoryLeftAdjoint_comp _ _ _ _ hAdj_ev_ρ hsωAdj
+    have hright : AreHomotopic (cartesianSectionsEvaluation p (nerveVertex ω) ≫ ρ)
+        (cartesianSections p).ι := by
+      rw [← hsω_ι, ← Category.assoc]
+      simpa only [Category.id_comp] using hHom_ev_s.comp_right (cartesianSections p).ι
+    exact hcomp.of_areHomotopic_right hright
+  · exact (hp.isCocartesian.isLeftExact_strictFiberSectionEvaluation p
+      (fun s ↦ (hp.fiberTopos s).admitsFiniteColimits_op) (nerveVertex ω)).comp
+      (isLeftExact_of_categoricalEquivalences' hsωCat)
+
+/-- **HTT Proposition 6.3.3.5 (unconditional for posets with a greatest element).**
+Let `A` be a partially ordered set with a greatest element `ω`, let `α : A`, and let
+`p : X ⟶ nerve A` be a topos fibration. Then the literal evaluation
+`cartesianSectionsEvaluation p (nerveVertex α) : cartesianSections p ⟶ pullback p (const α)`
+is the pushforward of a geometric morphism of ∞-topoi. -/
+theorem exists_geometricMorphism_cartesianSectionsEvaluation_of_isTop
+    {A : Type (max (u + 1) v)} [PartialOrder A] (ω : A) (hω : ∀ β : A, β ≤ ω) (α : A)
+    {X : SSet.{max (u + 1) v}} {p : X ⟶ nerve A} (hp : IsToposFibration.{u, v} p) :
+    ∃ g : GeometricMorphism.{u, v} (cartesianSections p : SSet.{max (u + 1) v})
+        (pullback p (SSet.const (X := (Δ[0] : SSet.{max (u + 1) v})) (nerveVertex α))),
+      g.pushforward = cartesianSectionsEvaluation p (nerveVertex α) := by
+  let : IsDirected A (· ≤ ·) := ⟨fun a b ↦ ⟨ω, hω a, hω b⟩⟩
+  obtain ⟨hTopos, hLoc⟩ := exists_cartesianSectionsLocalization_of_isTop
+    (A := UpperSet α) ⟨ω, hω α⟩ (fun β ↦ hω β.val) (hp.pullback (upperSetInclusion α))
+  exact exists_geometricMorphism_cartesianSectionsEvaluation_of_localization α hp hTopos hLoc
+
+end GreatestElement
 
 end
 
