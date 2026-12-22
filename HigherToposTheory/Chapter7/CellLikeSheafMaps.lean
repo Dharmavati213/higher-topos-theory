@@ -1,0 +1,300 @@
+module
+
+public import HigherToposTheory.Chapter7.ClosedBaseChange
+public import HigherToposTheory.Chapter7.CoveringDimension
+public import HigherToposTheory.Chapter7.InverseImageSheaves
+public import HigherToposTheory.Chapter7.SheafStalks
+
+import HigherToposTheory.Chapter5.AdjunctionComposition
+import HigherToposTheory.Chapter5.AdjunctionEquivalences
+import HigherToposTheory.Chapter5.FullyFaithfulLeftAdjoints
+import HigherToposTheory.Chapter5.RightAdjointUniqueness
+import HigherToposTheory.Chapter7.DirectImageStalks
+import HigherToposTheory.Chapter7.HypercompleteSheaves
+import HigherToposTheory.Chapter7.LeftAdjointableReflections
+import HigherToposTheory.Chapter7.StalkwiseEquivalences
+
+public section
+
+open CategoryTheory MonoidalCategory MonoidalClosed Opposite SSet TopologicalSpace Topology
+open HigherToposTheory.CompactOrOpen (sheavesToKSheaves)
+open HigherToposTheory.FunctorFilteredColimits
+open HigherToposTheory.KSheafLocality
+open SSet.HomotopyCategory (homMk)
+open LeanFormalizations.Quasicategories (exists_edge_of_homotopyCategory_hom)
+open scoped Simplicial
+
+universe v₁ v₂ v₃ v₄ u₁ u₂ u₃ u₄ u
+
+namespace HigherToposTheory
+
+noncomputable section
+
+/-! ### Units and left adjointable squares of categories -/
+
+section Categories
+
+variable {C' : Type u₁} [Category.{v₁} C'] {D' : Type u₂} [Category.{v₂} D']
+  {C : Type u₃} [Category.{v₃} C] {D : Type u₄} [Category.{v₄} D]
+
+/-- **Base change for units.** Consider a square of categories
+```
+C' --q'_*--> D'
+|             |
+p'_*          p_*
+v             v
+C  --q_*---> D
+```
+which commutes up to an isomorphism `η`, and suppose that all four functors have left adjoints. If
+the push-pull transformation `q^* p_* ⟶ p'_* q'^*` is an isomorphism, then `q^*` sends the unit
+`F ⟶ p_* p^* F` to an isomorphism if and only if the unit `K ⟶ p'_* p'^* K` is an isomorphism for
+`K = q^* F`. -/
+theorem isIso_map_unit_app_iff_of_isIso_pushPullTransform {p' : C' ⥤ C} {q' : C' ⥤ D'} {p : D' ⥤ D}
+    {q : C ⥤ D} {qL : D ⥤ C} {q'L : D' ⥤ C'} {pL : D ⥤ D'} {p'L : C ⥤ C'} (adjq : qL ⊣ q)
+    (adjq' : q'L ⊣ q') (adjp : pL ⊣ p) (adjp' : p'L ⊣ p') (η : q' ⋙ p ≅ p' ⋙ q)
+    [IsIso (pushPullTransform adjq adjq' η.hom)] (F : D) :
+    IsIso (qL.map (adjp.unit.app F)) ↔ IsIso (adjp'.unit.app (qL.obj F)) := by
+  let θ : pL ⋙ q'L ≅ qL ⋙ p'L :=
+    ((adjp.comp adjq').ofNatIsoRight η).leftAdjointUniq (adjq.comp adjp')
+  have key : qL.map (adjp.unit.app F) ≫ (pushPullTransform adjq adjq' η.hom).app (pL.obj F) ≫
+      p'.map (θ.hom.app F) = adjp'.unit.app (qL.obj F) := by
+    apply (adjq.homEquiv _ _).injective
+    have h₁ := adj_homEquiv_pushPullTransform adjq adjq' η.hom (pL.obj F)
+    have h₂ : ((adjp.comp adjq').ofNatIsoRight η).unit.app F ≫
+        (p' ⋙ q).map (θ.hom.app F) = (adjq.comp adjp').unit.app F :=
+      Adjunction.unit_leftAdjointUniq_hom_app _ _ F
+    rw [Adjunction.homEquiv_naturality_left, Adjunction.homEquiv_naturality_right, h₁]
+    rw [Adjunction.homEquiv_unit]
+    simpa using h₂
+  rw [← key]
+  exact (isIso_comp_right_iff _ _).symm
+
+end Categories
+
+/-! ### Trivial shape -/
+
+section TrivialShape
+
+variable (X : Type (u + 1)) [TopologicalSpace X]
+
+/-- **Trivial shape.** The ∞-topos `Shv(X)` has trivial shape if the global sections
+`Γ : Shv(X) ⟶ 𝒮` have a left exact and fully faithful left adjoint, the constant sheaf functor.
+Equivalently, `K ⟶ Γ(X, K)` is an equivalence for every constant sheaf `K`, see
+`hasTrivialSheafShape_iff_isIso_unit`. This is HTT Definition 7.1.6.11 for sheaves of spaces on a
+topological space. -/
+@[expose] def HasTrivialSheafShape : Prop :=
+  ∃ c : spaces.{u} ⟶ (sheavesOfSpace X spaces.{u} : SSet.{u + 1}),
+    IsQuasicategoryLeftAdjoint c (sheafGlobalSections X spaces.{u}) ∧ IsLeftExact c ∧
+      SimplicialMap.IsFullyFaithful c
+
+/-- A left adjoint is fully faithful if some left adjoint of the same functor is. -/
+theorem isFullyFaithful_of_common_rightAdjoint {C D : SSet.{u}} [C.Quasicategory]
+    [D.Quasicategory] {f f' : C ⟶ D} {g : D ⟶ C} (h : IsQuasicategoryLeftAdjoint f g)
+    (h' : IsQuasicategoryLeftAdjoint f' g) (hf : SimplicialMap.IsFullyFaithful f) :
+    SimplicialMap.IsFullyFaithful f' := by
+  obtain ⟨adj⟩ := h.nonempty_adjunction
+  obtain ⟨adj'⟩ := h'.nonempty_adjunction
+  obtain ⟨ff⟩ := hf.ordinary
+  exact h'.isFullyFaithful_iff_nonempty_fullyFaithful.2 ⟨ff.ofIso (adj.leftAdjointUniq adj')⟩
+
+variable [Small.{u} X]
+
+/-- `Shv(X)` has trivial shape if and only if the constant sheaf functor is fully faithful. -/
+theorem hasTrivialSheafShape_iff_isFullyFaithful :
+    HasTrivialSheafShape X ↔ SimplicialMap.IsFullyFaithful (constantSheafFunctor X) :=
+  ⟨fun ⟨_, hc, _, hff⟩ ↦
+      isFullyFaithful_of_common_rightAdjoint hc (constantSheafFunctor_isLeftAdjoint X) hff,
+    fun h ↦ ⟨_, constantSheafFunctor_isLeftAdjoint X, isLeftExact_constantSheafFunctor X, h⟩⟩
+
+variable {X} in
+/-- **Trivial shape and global sections of constant sheaves.** `Shv(X)` has trivial shape if and
+only if `K ⟶ Γ(X, K)` is an equivalence for every space `K`, where `K` also denotes the constant
+sheaf and the map is the unit of the adjunction. -/
+theorem hasTrivialSheafShape_iff_isIso_unit
+    (η : AdjunctionUnitTransformation (constantSheafFunctor X) (sheafGlobalSections X spaces.{u}))
+    (hη : η.IsUnit) :
+    HasTrivialSheafShape X ↔ ∀ K : spaces.{u} _⦋0⦌, IsIso (homMk (η.component K)) :=
+  (hasTrivialSheafShape_iff_isFullyFaithful X).trans (η.isFullyFaithful_iff_isIso_component hη)
+
+/-- Let `e` be an equivalence of ∞-categories and let `f` and `f'` be left adjoint to `g` and to
+`g ≫ e`. Then `f` is fully faithful if and only if `f'` is. -/
+theorem isFullyFaithful_iff_of_rightAdjoint_comp {C C₁ D : SSet.{u}} [C.Quasicategory]
+    [C₁.Quasicategory] [D.Quasicategory] {f : C ⟶ D} {g : D ⟶ C} {e : C ⟶ C₁} {f' : C₁ ⟶ D}
+    (he : SimplicialMap.IsCategoricalEquivalence e) (h : IsQuasicategoryLeftAdjoint f g)
+    (h' : IsQuasicategoryLeftAdjoint f' (g ≫ e)) :
+    SimplicialMap.IsFullyFaithful f ↔ SimplicialMap.IsFullyFaithful f' := by
+  obtain ⟨t, h₁, h₂⟩ := (categoricalEquivalences_iff_exists_inverse _).1 he.categoricalEquivalences
+  have h₁ := (areHomotopic_iff_functionSpaceIsoClass_eq _ _).2 h₁
+  have h₂ := (areHomotopic_iff_functionSpaceIsoClass_eq _ _).2 h₂
+  have ht : SimplicialMap.IsCategoricalEquivalence t :=
+    .of_categoricalEquivalences _ ((categoricalEquivalences_iff_exists_inverse _).2
+      ⟨_, (areHomotopic_iff_functionSpaceIsoClass_eq _ _).1 h₂,
+        (areHomotopic_iff_functionSpaceIsoClass_eq _ _).1 h₁⟩)
+  have heff := ((SimplicialMap.isGeometricEquivalence_iff e).1 he).1
+  have htff := ((SimplicialMap.isGeometricEquivalence_iff t).1 ht).1
+  have hte := isQuasicategoryLeftAdjoint_comp _ _ _ _
+    (isQuasicategoryLeftAdjoint_of_areHomotopic_id h₂ h₁) h
+  have het := (isQuasicategoryLeftAdjoint_comp _ _ _ _
+    (isQuasicategoryLeftAdjoint_of_areHomotopic_id h₁ h₂) h').of_areHomotopic_right (g' := g) (by
+      have := h₁.comp_left g
+      rwa [Category.comp_id, ← Category.assoc] at this)
+  exact ⟨fun hf ↦ isFullyFaithful_of_common_rightAdjoint hte h' (htff.comp hf),
+    fun hf ↦ isFullyFaithful_of_common_rightAdjoint het h (heff.comp hf)⟩
+
+variable {X} in
+/-- `Shv(X)` has trivial shape if and only if the inverse image functor `q^* : Shv(∗) ⟶ Shv(X)` is
+fully faithful, for the map `q` from `X` to a space `∗` with one point. -/
+theorem hasTrivialSheafShape_iff_isFullyFaithful_sheafPullback {T : Type (u + 1)}
+    [TopologicalSpace T] [Small.{u} T] [Subsingleton T] [Nonempty T] (q : C(X, T)) :
+    HasTrivialSheafShape X ↔ SimplicialMap.IsFullyFaithful (sheafPullback q) := by
+  rw [hasTrivialSheafShape_iff_isFullyFaithful]
+  refine (isFullyFaithful_iff_of_rightAdjoint_comp
+    isCategoricalEquivalence_sheafGlobalSections (sheafPullback_isLeftAdjoint q) ?_).symm
+  rw [sheafDirectImage_sheafGlobalSections]
+  exact constantSheafFunctor_isLeftAdjoint X
+
+end TrivialShape
+
+/-! ### The unit on the fibres -/
+
+section Fibre
+
+variable {Y : Type (u + 1)} [TopologicalSpace Y] [Small.{u} Y] [T2Space Y] [LocallyCompactSpace Y]
+
+/-- The inclusion of a point, as a map from the one-point space. -/
+private def pointMap (y : Y) : C(PUnit.{u + 2}, Y) := ⟨fun _ ↦ y, continuous_const⟩
+
+private theorem pointMap_isClosedEmbedding (y : Y) : IsClosedEmbedding (pointMap y) :=
+  (pointMap y).continuous.isClosedEmbedding fun _ _ _ ↦ rfl
+
+/-- The restriction to a point `y`, with values in sheaves on a point. -/
+private abbrev restrictPoint (y : Y) : (sheavesOfSpace Y spaces.{u} : SSet.{u + 1}) ⟶
+    (sheavesOfSpace PUnit.{u + 2} spaces.{u} : SSet.{u + 1}) :=
+  sheafInverseImage.{u + 1, u} hasLeftExactFilteredColimits_spaces admitsSmallLimits_spaces
+    (pointMap_isClosedEmbedding y).injective
+
+/-- The restriction of `f` to a point is an equivalence if and only if `f` is an equivalence on
+stalks. -/
+private theorem isIso_map_restrictPoint_iff {F G : (sheavesOfSpace Y spaces.{u} : SSet.{u + 1}) _⦋0⦌}
+    (f : Edge F G) (y : Y) :
+    IsIso (homMk (f.map (restrictPoint y))) ↔ IsStalkEquivalence f y := by
+  let k := sheavesToKSheaves Y spaces.{u} hasLeftExactFilteredColimits_spaces ≫
+    kSheafEvaluation spaces.{u} (pointCompact y)
+  have hk : restrictPoint y ≫ sheafGlobalSections _ spaces.{u} = k := by
+    rw [sheafInverseImage_sheafGlobalSections]
+    refine congrArg (fun K ↦ sheavesToKSheaves Y spaces.{u} hasLeftExactFilteredColimits_spaces ≫
+      kSheafEvaluation spaces.{u} K) (Subtype.ext ?_)
+    exact Set.image_univ.trans (Set.range_const (c := y))
+  have h₁ : IsIso (homMk (f.map (restrictPoint y))) ↔ IsIso (homMk (f.map k)) := by
+    obtain ⟨ff⟩ := ((SimplicialMap.isGeometricEquivalence_iff _).1
+      (isCategoricalEquivalence_sheafGlobalSections (X := PUnit.{u + 2}))).1.ordinary
+    rw [← hk]
+    exact ⟨fun h ↦ inferInstanceAs (IsIso ((mapHomotopyCategory _).map (homMk _))),
+      fun h ↦ ff.isIso_of_isIso_map (homMk (f.map (restrictPoint y))) (hf := h)⟩
+  have hsmall : FunctorToTypes.Small.{u} (nerve {V : Opens Y // y ∈ V}ᵒᵖ) := by
+    have : Small.{u} (Opens Y) :=
+      small_of_injective (β := Set Y) (f := fun U ↦ (U : Set Y)) SetLike.coe_injective
+    exact small_nerve_op
+  obtain ⟨Q, hQ, h⟩ := exists_isStalkTransformation_kSheafEvaluation
+    hasLeftExactFilteredColimits_spaces f y
+  have key : IsIso (homMk (f.map k)) ↔
+      IsEquivalenceEdge (transformationEdge Q (simplicialRightConeVertex _)) := by
+    rw [h]
+    exact ⟨isIso_homMk_of_edge_eq _ _ (Equiv.apply_symm_apply _ _).symm,
+      isIso_homMk_of_edge_eq _ _ (Equiv.apply_symm_apply _ _)⟩
+  exact h₁.trans (key.trans
+    ⟨fun h Q' hQ' ↦ (isEquivalenceEdge_transformationEdge_iff_of_isColimitDiagram
+      (hQ.base.trans hQ'.base.symm ▸ AreHomotopic.refl _) hQ.2 hQ.3 hQ'.2 hQ'.3).1 h,
+      fun h ↦ h Q hQ⟩)
+
+variable {X W : Type (u + 1)} [TopologicalSpace X] [Small.{u} X] [T2Space X] [LocallyCompactSpace X]
+  [TopologicalSpace W] [Small.{u} W] [T2Space W] [CompactSpace W] {p : C(X, Y)} {j : C(W, X)}
+  {y : Y}
+
+/-- Let `W` be the fibre of `p` over `y`, and let `q` be the map from `W` to a point. The unit
+`F ⟶ p_* p^* F` is an equivalence at `y` if and only if the unit `K ⟶ q_* q^* K` is an equivalence
+for the stalk `K` of `F` at `y`. -/
+private theorem isIso_map_unit_iff_fibre (hp : IsProperMap p) (hj : Function.Injective j)
+    (hW : Set.range j = p ⁻¹' {y}) (q : C(W, PUnit.{u + 2}))
+    (adjp : mapHomotopyCategory (sheafPullback p) ⊣
+      mapHomotopyCategory (sheafDirectImage p spaces.{u}))
+    (adjq : mapHomotopyCategory (sheafPullback q) ⊣
+      mapHomotopyCategory (sheafDirectImage q spaces.{u}))
+    (F : (sheavesOfSpace Y spaces.{u} : SSet.{u + 1}).HomotopyCategory) :
+    IsIso ((mapHomotopyCategory (restrictPoint y)).map (adjp.unit.app F)) ↔
+      IsIso (adjq.unit.app ((mapHomotopyCategory (restrictPoint y)).obj F)) := by
+  have hi := pointMap_isClosedEmbedding y
+  have hi' : IsClosedEmbedding j := j.continuous.isClosedEmbedding hj
+  have hq : IsProperMap q := q.continuous.isProperMap
+  have hsq : ∀ w, p (j w) = pointMap y (q w) := fun w ↦
+    (hW.subset (Set.mem_range_self w) : p (j w) ∈ ({y} : Set Y))
+  obtain ⟨adj⟩ := (sheafInverseImage_isLeftAdjoint.{u + 1, u} hasLeftExactFilteredColimits_spaces
+    admitsSmallLimits_spaces hi).nonempty_adjunction
+  obtain ⟨adj'⟩ := (sheafInverseImage_isLeftAdjoint.{u + 1, u} hasLeftExactFilteredColimits_spaces
+    admitsSmallLimits_spaces hi').nonempty_adjunction
+  have h := isLeftAdjointableSquare_sheafDirectImage.{u + 1, u} hasLeftExactFilteredColimits_spaces
+    admitsSmallLimits_spaces hp hq hi hi' hsq fun x z hx ↦ by
+      obtain ⟨w, hw⟩ := hW.superset (show x ∈ p ⁻¹' {y} from hx)
+      exact ⟨w, hw, rfl⟩
+  have := (isLeftAdjointable_iff_isIso_pushPullTransform adj adj' _).1 h
+  exact isIso_map_unit_app_iff_of_isIso_pushPullTransform adj adj' adjp adjq _ F
+
+/-- **The fibres of a map with fully faithful inverse image.** Let `p : X ⟶ Y` be a proper map of
+locally compact Hausdorff spaces, and suppose that `p^* : Shv(Y) ⟶ Shv(X)` is fully faithful. Then
+every fibre `W` of `p` has trivial shape. No condition on the dimension of `Y` is needed. -/
+theorem hasTrivialSheafShape_fibre_of_isFullyFaithful (hp : IsProperMap p)
+    (h : SimplicialMap.IsFullyFaithful (sheafPullback p)) (hj : Function.Injective j)
+    (hW : Set.range j = p ⁻¹' {y}) : HasTrivialSheafShape W := by
+  let q : C(W, PUnit.{u + 2}) := ⟨fun _ ↦ PUnit.unit, continuous_const⟩
+  have hq := sheafPullback_isLeftAdjoint q
+  obtain ⟨adjp⟩ := (sheafPullback_isLeftAdjoint p).nonempty_adjunction
+  obtain ⟨adjq⟩ := hq.nonempty_adjunction
+  refine (hasTrivialSheafShape_iff_isFullyFaithful_sheafPullback q).2
+    ((hq.isFullyFaithful_iff_isIso_unit adjq).2 fun K ↦ ?_)
+  have hunit := ((sheafPullback_isLeftAdjoint p).isFullyFaithful_iff_isIso_unit adjp).1 h
+  obtain ⟨e⟩ := (areHomotopic_sheafDirectImage_sheafInverseImage.{u + 1, u}
+    hasLeftExactFilteredColimits_spaces admitsSmallLimits_spaces
+    (pointMap_isClosedEmbedding y)).nonempty_mapHomotopyCategory_iso
+  let i : (mapHomotopyCategory (restrictPoint y)).obj
+      ((mapHomotopyCategory (sheafDirectImage (pointMap y) spaces.{u})).obj K) ≅ K := by
+    have h₁ := congrArg (fun G ↦ G.toFunctor.obj K)
+      (hoFunctor.map_comp (sheafDirectImage (pointMap y) spaces.{u}) (restrictPoint y))
+    have h₂ := congrArg (fun G ↦ G.toFunctor.obj K)
+      (hoFunctor.map_id (sheavesOfSpace PUnit.{u + 2} spaces.{u} : SSet.{u + 1}))
+    exact eqToIso h₁.symm ≪≫ e.app K ≪≫ eqToIso h₂
+  have h₁ := (isIso_map_unit_iff_fibre hp hj hW q adjp adjq
+    ((mapHomotopyCategory (sheafDirectImage (pointMap y) spaces.{u})).obj K)).1 (by
+      have := hunit ((mapHomotopyCategory (sheafDirectImage (pointMap y) spaces.{u})).obj K)
+      infer_instance)
+  exact (NatTrans.isIso_app_iff_of_iso adjq.unit i).1 h₁
+
+/-- **Maps with fibres of trivial shape.** Let `p : X ⟶ Y` be a proper map of locally compact
+Hausdorff spaces such that `Shv(Y)` is hypercomplete. If all fibres of `p` have trivial shape, then
+`p^* : Shv(Y) ⟶ Shv(X)` is fully faithful. -/
+theorem isFullyFaithful_sheafPullback_of_hasTrivialSheafShape_fibre
+    (hY : hypercompletion (sheavesOfSpace Y spaces.{u} : SSet.{u + 1}) = ⊤) (hp : IsProperMap p)
+    {W : Y → Type (u + 1)} [∀ y, TopologicalSpace (W y)] [∀ y, Small.{u} (W y)]
+    [∀ y, T2Space (W y)] [∀ y, CompactSpace (W y)] {j : ∀ y, C(W y, X)}
+    (hj : ∀ y, Function.Injective (j y)) (hW : ∀ y, Set.range (j y) = p ⁻¹' {y})
+    (h : ∀ y, HasTrivialSheafShape (W y)) : SimplicialMap.IsFullyFaithful (sheafPullback p) := by
+  obtain ⟨adjp⟩ := (sheafPullback_isLeftAdjoint p).nonempty_adjunction
+  refine ((sheafPullback_isLeftAdjoint p).isFullyFaithful_iff_isIso_unit adjp).2 fun F ↦ ?_
+  induction F using HomotopyCategory.rec with | mk F => ?_
+  obtain ⟨f, hf⟩ := exists_edge_of_homotopyCategory_hom (adjp.unit.app (HomotopyCategory.mk F))
+  rw [← hf]
+  refine hypercompletion_eq_top_iff.1 hY _
+    (isNConnective_top_iff_forall_isStalkEquivalence.2 fun y ↦ ?_)
+  let q : C(W y, PUnit.{u + 2}) := ⟨fun _ ↦ PUnit.unit, continuous_const⟩
+  obtain ⟨adjq⟩ := (sheafPullback_isLeftAdjoint q).nonempty_adjunction
+  have hq := ((sheafPullback_isLeftAdjoint q).isFullyFaithful_iff_isIso_unit adjq).1
+    ((hasTrivialSheafShape_iff_isFullyFaithful_sheafPullback q).1 (h y))
+  have h' := (isIso_map_unit_iff_fibre hp (hj y) (hW y) q adjp adjq (HomotopyCategory.mk F)).2
+    (hq _)
+  rw [← hf] at h'
+  exact (isIso_map_restrictPoint_iff f y).1 h'
+
+end Fibre
+
+end
+
+end HigherToposTheory
