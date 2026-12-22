@@ -21,9 +21,10 @@ function complexes `Y ^ D ⟶ Y ^ S`. For the horn `Λ[2, 1]` in `Δ[2]` this is
   an extension problem for `S × L ∪ D × T ⟶ D × L`.
 * `rlp_monomorphisms_terminalFrom_fillerSpace`: if all maps to `Y` extend along
   monomorphisms, then the same holds for the space of fillers.
-* `isLocallyConnective_localFillers`: if `G` is a presheaf on a space such that all maps from
-  boundaries of simplices to its sections extend locally, then the presheaf of local fillers has
-  the same property, for a subcomplex of a finite simplicial set.
+* `HasLocalBoundaryFillers.isLocallyConnective_localFillers`: if `G` is a presheaf on a space with
+  local boundary fillers below `U`, then all maps from boundaries of simplices to sections of the
+  presheaf of local fillers extend locally, for a subcomplex of a finite simplicial set. The case
+  where `G` has this property on the whole space is `isLocallyConnective_localFillers`.
 -/
 
 public section
@@ -242,12 +243,13 @@ theorem isRefinableOpenBasis_openOfIic (U : Opens X) :
       exact and_iff_left x.2
     exact ⟨W, by simp_rw [h', hcov], fun a ↦ (h' a).le⟩
 
-/-- **Local fillers can be filled locally.** Let `G` be a presheaf of simplicial sets on `X` such
-that all maps from boundaries of simplices to sections of `G` extend locally to the simplex. Let `S`
-be a subcomplex of a finite simplicial set `D`. Then the presheaf of local fillers of a map
-`g : S ⟶ G(U)` has the same property on the subspace `U`. -/
-theorem isLocallyConnective_localFillers (hG : ∀ n, IsLocallyConnective id G n) {D : SSet.{u}}
-    [D.Finite] {S : D.Subcomplex} {U : Opens X} (g : (S : SSet.{u}) ⟶ G.obj (op U)) (n : ℕ) :
+/-- **Local fillers can be filled locally.** Let `G` be a presheaf of simplicial sets on `X`
+with local boundary fillers below `U`. Let `S` be a subcomplex of a finite simplicial set `D`. Then
+all maps from boundaries of simplices to sections of the presheaf of local fillers of a map
+`g : S ⟶ G(U)` extend locally to the simplex. -/
+theorem HasLocalBoundaryFillers.isLocallyConnective_localFillers {U : Opens X}
+    (hG : HasLocalBoundaryFillers G U) {D : SSet.{u}} [D.Finite] {S : D.Subcomplex}
+    (g : (S : SSet.{u}) ⟶ G.obj (op U)) (n : ℕ) :
     IsLocallyConnective openOfIic (localFillers G g) n := by
   intro V k _ a
   have hp {W : Opens X} (hW : W ≤ V.1) :=
@@ -258,11 +260,20 @@ theorem isLocallyConnective_localFillers (hG : ∀ n, IsLocallyConnective id G n
     obtain ⟨ψ, hψ⟩ := exists_fillerSpace_extension.{u}
       (p := g ≫ G.map (homOfLE V.2).op) (SSet.boundary.{u} k) a
     obtain ⟨W, hW, hxW, χ, hχ⟩ :=
-      exists_local_extension hG (S.unionProd (SSet.boundary.{u} k)).ι ψ x.2
+      (hG.mono V.2).exists_local_extension (S.unionProd (SSet.boundary.{u} k)).ι ψ x.2
     exact ⟨W, hW, hxW, hψ _ (hp hW) ⟨χ, hχ⟩⟩
   choose W hW hxW b hb using key
   exact ⟨V.1, fun x ↦ ⟨W x, (hW x).trans V.2⟩, hW,
     fun x hx ↦ Set.mem_iUnion.2 ⟨⟨x.1, hx⟩, hxW ⟨x.1, hx⟩⟩, fun x ↦ ⟨b x, hb x⟩⟩
+
+/-- Let `G` be a presheaf of simplicial sets on `X` such that all maps from boundaries of simplices
+to sections of `G` extend locally to the simplex. Let `S` be a subcomplex of a finite simplicial set
+`D`. Then the presheaf of local fillers of a map `g : S ⟶ G(U)` has the same property on the
+subspace `U`. -/
+theorem isLocallyConnective_localFillers (hG : ∀ n, IsLocallyConnective id G n) {D : SSet.{u}}
+    [D.Finite] {S : D.Subcomplex} {U : Opens X} (g : (S : SSet.{u}) ⟶ G.obj (op U)) (n : ℕ) :
+    IsLocallyConnective openOfIic (localFillers G g) n :=
+  (hasLocalBoundaryFillers_of_isLocallyConnective hG U).isLocallyConnective_localFillers g n
 
 end Space
 
