@@ -19,6 +19,10 @@ equivalences when enriched categories form a left proper model category. A funct
 `C` to a fibrant `D` extends to `C[W⁻¹]` exactly when it carries every member of the
 family to an equivalence. If all members of the family are already equivalences, then
 `C ⟶ C[W⁻¹]` is a trivial cofibration.
+
+Newer revisions of lean-formalizations than the one pinned here contain a version of the
+attachment for an arbitrary model category and an abstract class of marks, in
+`LeanFormalizations.CategoryTheory.BatchInversion`. The proofs here are independent of it.
 -/
 
 @[expose] public section
