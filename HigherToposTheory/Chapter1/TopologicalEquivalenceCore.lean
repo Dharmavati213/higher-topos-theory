@@ -1,5 +1,6 @@
 module
 
+public import HigherToposTheory.Chapter1.StrictOvercategory
 public import HigherToposTheory.Chapter1.TopologicalHomotopyCategory
 import all HigherToposTheory.Chapter1.TopologicalHomotopyCategory
 import all HigherToposTheory.Chapter1.CompactlyGeneratedProducts
@@ -51,21 +52,6 @@ theorem cgUnderlyingMap_tensorHom {A B A' B' : CompactlyGeneratedWeakHausdorff.{
     cgUnderlyingMap (f ⊗ₘ g) a = (cgUnderlyingMap f a.1, cgUnderlyingMap g a.2) :=
   Prod.ext (congrArg (fun k ↦ cgUnderlyingMap k a) (tensorHom_fst f g))
     (congrArg (fun k ↦ cgUnderlyingMap k a) (tensorHom_snd f g))
-
-/-- The ordinary subspace of a weakly Hausdorff space is weakly Hausdorff. -/
-theorem IsWeakHausdorff.subspace {X : Type u} [TopologicalSpace X]
-    (hX : IsWeakHausdorff X) (S : Set X) : IsWeakHausdorff S := by
-  intro K f
-  let i : C(S, X) := ⟨Subtype.val, continuous_subtype_val⟩
-  have hi : Set.range f = Subtype.val ⁻¹' Set.range (i.comp f) := by
-    ext s
-    constructor
-    · rintro ⟨k, rfl⟩
-      exact ⟨k, rfl⟩
-    · rintro ⟨k, hk⟩
-      exact ⟨k, Subtype.ext hk⟩
-  rw [hi]
-  exact (hX K (i.comp f)).preimage continuous_subtype_val
 
 /-- The subspace in CGWH is the compact generation of the ordinary subspace. -/
 @[expose] def cgSubspace (X : CompactlyGeneratedWeakHausdorff.{u}) (S : Set X.obj) :
