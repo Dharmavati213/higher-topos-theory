@@ -1306,3 +1306,5 @@ public import HigherToposTheory.Chapter5.FilteredColimitLimitDiagrams
 public import HigherToposTheory.Chapter7.CoherentGlobalSections
 public import HigherToposTheory.Chapter7.LeftExactFilteredColimits
 public import HigherToposTheory.Chapter7.KSheavesToSheaves
+public import HigherToposTheory.Chapter7.PosetSquareFamilies
+public import HigherToposTheory.Chapter7.SheavesToKSheaves
