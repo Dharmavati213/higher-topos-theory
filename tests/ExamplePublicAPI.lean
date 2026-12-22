@@ -1083,3 +1083,21 @@ example : List Lean.Name :=
     ``HigherToposTheory.MarkedSimplicialPresheafDiagram.projectiveTrivialCofibrations,
     ``HigherToposTheory.coherentMarkedStraightening_map_projectiveTrivialCofibration,
     ``HigherToposTheory.identityStraighteningProjectiveLift_kan_exact]
+
+-- RightAnodynePushoutGluing
+example : List Lean.Name :=
+  [``HigherToposTheory.isCofinal_of_isPushout_of_isCofinal,
+    ``HigherToposTheory.isCofinal_of_isPushout_of_isRightAnodyne,
+    ``HigherToposTheory.isRightAnodyne_of_isPushout_of_isRightAnodyne_of_mono,
+    ``HigherToposTheory.isLeftAnodyne_of_isPushout_of_isLeftAnodyne_of_mono,
+    ``HigherToposTheory.exists_isPushout_isRightAnodyne_not_isRightAnodyne,
+    ``HigherToposTheory.mono_of_isPushout_of_isPullback,
+    ``HigherToposTheory.isRightAnodyne_of_isPushout_of_isRightAnodyne_of_isPullback,
+    ``HigherToposTheory.isLeftAnodyne_of_isPushout_of_isLeftAnodyne_of_isPullback,
+    ``HigherToposTheory.isLeftCofinal_of_isPushout_of_isLeftCofinal,
+    ``HigherToposTheory.isLeftCofinal_of_isPushout_of_isLeftAnodyne,
+    ``HigherToposTheory.contravariantHEquivalences_of_isPushout_of_isRightAnodyne,
+    ``HigherToposTheory.contravariantHEquivalences_of_isPushout_of_isRightAnodyne_over,
+    ``HigherToposTheory.contravariantTrivialCofibration_of_isPushout_of_isRightAnodyne_of_mono,
+    ``HigherToposTheory.contravariantTrivialCofibration_of_isPushout_of_isRightAnodyne_of_isPullback,
+    ``HigherToposTheory.exists_isPushout_mono_allLegs_isRightAnodyne_not_isRightAnodyne]
