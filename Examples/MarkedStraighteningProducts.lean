@@ -1,10 +1,9 @@
 module
 
-import HigherToposTheory.Chapter3.MarkedStraighteningCartesianEquivalence
-import HigherToposTheory.Chapter4.RightMappingComparisonConsequences
+import HigherToposTheory.Chapter3.MarkedStraighteningProductCorollaries
 
 /-!
-# Examples: marked straightening and products (HTT 3.2.1.12–3.2.1.16)
+# Examples: marked straightening and products (HTT 3.2.1.12–3.2.1.15)
 
 The examples straighten over the interval `Δ[1]`, whose simplicial category `C[Δ¹]` has two
 objects, so the straightened diagrams genuinely vary with the object.
@@ -63,29 +62,5 @@ example :
         (sharp.obj (Δ[1] : SSet.{0})) ≫
       markedDiagramTensorMap (𝟙 _) (sharp.map (stdSimplex.isTerminalObj₀.from (Δ[1] : SSet.{0}))) :=
   markedStraighteningProductPointComparison_natural_right _ _ _
-
-/-- The flat walking coherent isomorphism maps to the point by a Cartesian equivalence, although
-the map is not an isomorphism. -/
-private theorem coherentIso_toPoint :
-    absoluteCartesianEquivalences
-      (flat.map (stdSimplex.isTerminalObj₀.from SSet.coherentIso.{0})) := by
-  apply absoluteCartesianEquivalences_flat_map
-  rw [← SimplicialMap.isCategoricalEquivalence_iff_categoricalEquivalences]
-  have h : stdSimplex.isTerminalObj₀.from SSet.coherentIso.{0} =
-      terminal.from _ ≫ (terminalIsoIsTerminal stdSimplex.isTerminalObj₀).hom :=
-    stdSimplex.isTerminalObj₀.hom_ext _ _
-  rw [h]
-  exact (SimplicialMap.IsCategoricalEquivalence.of_rlp_monomorphisms
-    (fun _ _ j hj ↦ SSet.coherentIso.rlp_terminal_from j hj)).comp
-    (SimplicialMap.IsCategoricalEquivalence.of_isIso _)
-
--- Corollary 3.2.1.16 for the Cartesian equivalence `J♭ ⟶ Δ⁰♭` over the point, straightened along
--- the identity of `C[Δ⁰]`.
-example (x : coherentRealization.obj (Δ[0] : SSet.{0})) :
-    absoluteCartesianEquivalences (component
-      ((coherentMarkedStraighteningFunctor (𝟙 (coherentRealization.obj (Δ[0] : SSet.{0})))).map
-        (overPointFunctor.map (flat.map (stdSimplex.isTerminalObj₀.from SSet.coherentIso.{0}))))
-      x) :=
-  coherentMarkedStraightening_map_cartesianEquivalence _ _ coherentIso_toPoint x
 
 end HigherToposTheory.Examples

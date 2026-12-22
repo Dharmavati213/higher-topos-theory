@@ -1302,7 +1302,7 @@ namespace MarkedSimplicialPresheafDiagram
 variable {B D : SmallSimplicialCategory.{u}}
 
 /-- Every projective cofibration evaluates objectwise to a marked cofibration. -/
-theorem projectiveCofibrations_component_cofibration
+theorem cofibration_app_of_projectiveCofibrations
     {F G : MarkedSimplicialPresheafDiagram B} {f : F ⟶ G}
     (hf : projectiveCofibrations B f) (x : B) :
     MarkedSSet.cofibrations (component f x) := by

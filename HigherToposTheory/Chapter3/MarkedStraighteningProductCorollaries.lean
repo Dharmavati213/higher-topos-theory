@@ -52,7 +52,7 @@ private theorem restrict_presheaf_action (i : B ⟶ D) (F : MarkedSimplicialPres
   SimplicialPresheafDiagram.restrict_action i F.diagram x y
 
 /-- Restricting twice is restricting along the composite. -/
-def restrictCompIso (i : B ⟶ D) (j : D ⟶ E) :
+def restrictTransIso (i : B ⟶ D) (j : D ⟶ E) :
     restrict j ⋙ restrict i ≅ restrict (i ≫ j) :=
   NatIso.ofComponents (fun F ↦
     { hom := ⟨SimplicialPresheaf.Transformation.ofAction (fun x ↦ 𝟙 (F.diagram.presheaf.value (j.obj (i.obj x)))) (fun x y ↦ by
@@ -143,8 +143,8 @@ def restrictEquivalenceOfInverse (i : B ⟶ D) (j : D ⟶ B) (hij : i ≫ j = �
     (hji : j ≫ i = 𝟙 D) :
     MarkedSimplicialPresheafDiagram B ≌ MarkedSimplicialPresheafDiagram D :=
   CategoryTheory.Equivalence.mk (restrict j) (restrict i)
-    (restrictIdIso.symm ≪≫ eqToIso (congrArg restrict hij.symm) ≪≫ (restrictCompIso i j).symm)
-    (restrictCompIso j i ≪≫ eqToIso (congrArg restrict hji) ≪≫ restrictIdIso)
+    (restrictIdIso.symm ≪≫ eqToIso (congrArg restrict hij.symm) ≪≫ (restrictTransIso i j).symm)
+    (restrictTransIso j i ≪≫ eqToIso (congrArg restrict hji) ≪≫ restrictIdIso)
 
 /-- Left Kan extension along an isomorphism of simplicial categories is restriction along its
 inverse. -/
