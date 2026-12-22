@@ -16,8 +16,8 @@ import LeanFormalizations.Quasicategories.FilteredUniverse
 # The finite coproducts of a collection of objects
 
 Let `S` be a collection of objects of an ∞-category `C`. The objects of `C` which are coproducts of
-finitely many objects of `S` form a class `finiteCoproductsOf S`. It contains `S`, it is stable under
-isomorphism in the homotopy category, and it is stable under finite coproducts
+finitely many objects of `S` form a class `finiteCoproductsOf S`. It contains `S`, it is stable
+under isomorphism in the homotopy category, and it is stable under finite coproducts
 (`finiteCoproductsOf_coproduct`, from HTT Proposition 4.4.1.1).
 
 Suppose that `C` is locally small and has finite coproducts, and that the full subcategory on `S` is
@@ -65,7 +65,8 @@ theorem finiteCoproductsOf_of_iso {x y : C.HomotopyCategory} (e : x ≅ y)
   exact ⟨A, hA, q', hq', hy, hb ▸ hS⟩
 
 /-- The restriction of a colimit cone along an isomorphism of its shape. -/
-private theorem isColimitDiagram_reindex {K L : SSet.{v}} (e : L ≅ K) {q : simplicialRightCone K ⟶ C}
+private theorem isColimitDiagram_reindex {K L : SSet.{v}} (e : L ≅ K)
+    {q : simplicialRightCone K ⟶ C}
     (hq : IsColimitDiagram q) : IsColimitDiagram (simplicialRightConeFunctor.map e.hom ≫ q) :=
   (isColimitDiagram_restrict_iff (isCofinal_of_isIso e.hom) q).1 hq
 
@@ -166,7 +167,8 @@ theorem finiteCoproductsOf_coproduct {A : Type v} [Finite A]
       let e := (simplicialUndercategoryVertexEquiv _).symm ⟨q, hb⟩
       have he : (simplicialUndercategoryVertexEquiv _ e).val = q :=
         congrArg Subtype.val (Equiv.apply_symm_apply _ _)
-      exact ⟨e, (isInfinityColimit_iff_isColimitDiagram _ _).2 ((congrArg (IsColimitDiagram (K := nerve (Discrete A))) he).mpr hq),
+      exact ⟨e, (isInfinityColimit_iff_isColimitDiagram _ _).2
+        ((congrArg (IsColimitDiagram (K := nerve (Discrete A))) he).mpr hq),
         (vertex_apex _ e).symm.trans (congrArg _ he)⟩)
   let t := simplicialUndercategoryVertexEquiv _ d
   have ht : IsColimitDiagram t.val := (isInfinityColimit_iff_isColimitDiagram _ d).1 hd
@@ -197,7 +199,8 @@ theorem SimplicialMap.IsFullyFaithful.of_areHomotopic {A X : SSet.{v}} [A.Quasic
   let E := essentialImageSubcategory f
   let : (E : SSet.{v}).Quasicategory := fullSubcategory_quasicategory _
   let g' : A ⟶ (E : SSet.{v}) := Subcomplex.lift g
-    (range_le_fullSubcategory_of_vertices _ g fun a ↦ ⟨HomotopyCategory.mk a, h.nonempty_vertex_iso a⟩)
+    (range_le_fullSubcategory_of_vertices _ g fun a ↦
+      ⟨HomotopyCategory.mk a, h.nonempty_vertex_iso a⟩)
   have hg' : g' ≫ E.ι = g := Subcomplex.lift_ι _ _
   have hi : SimplicialMap.IsFullyFaithful E.ι := isFullyFaithful_fullSubcategory_ι _
   have hh : AreHomotopic (toEssentialImage f) g' :=
@@ -299,7 +302,8 @@ theorem exists_smallModel_finiteCoproductsOf {C : SSet.{u + 1}} [C.Quasicategory
       let y : (fullSubcategory C S : SSet.{u + 1}) _⦋0⦌ :=
         ⟨_, (mem_fullSubcategory_obj_zero S _).2 (hrS (pt (a.symm k)))⟩
       let i := (mapHomotopyCategory φ).objObjPreimageIso (HomotopyCategory.mk y)
-      exact ⟨HomotopyCategory.objEquiv ((mapHomotopyCategory φ).objPreimage (HomotopyCategory.mk y)),
+      exact ⟨HomotopyCategory.objEquiv
+        ((mapHomotopyCategory φ).objPreimage (HomotopyCategory.mk y)),
         ⟨(mapHomotopyCategory (fullSubcategory C S).ι).mapIso i⟩⟩
     choose d hd using hd
     let w : ULift.{u + 1} (Fin n) ≃ (nerve (Discrete A)) _⦋0⦌ :=
@@ -318,7 +322,8 @@ theorem exists_smallModel_finiteCoproductsOf {C : SSet.{u + 1}} [C.Quasicategory
       obtain ⟨k, rfl⟩ : ∃ k, pt k = y := ⟨_, point_eq y⟩
       have h₁ : (ε.hom ≫ simplicialRightConeDiagram.app _ ≫ r).app (op ⦋0⦌) (pt k) =
           (simplicialRightConeDiagram.app _ ≫ r).app (op ⦋0⦌) (pt (a.symm k.down)) :=
-        congrArg ((simplicialRightConeDiagram.app _ ≫ r).app (op ⦋0⦌)) (discreteDiagram_app_zero w k)
+        congrArg ((simplicialRightConeDiagram.app _ ≫ r).app (op ⦋0⦌))
+          (discreteDiagram_app_zero w k)
       exact (congrArg₂ (fun z w ↦ Nonempty (HomotopyCategory.mk z ≅ HomotopyCategory.mk w))
         (discreteDiagram_app_zero _ k) h₁).mpr (hd k.down))
     rw [reindex_apex, hrx] at g

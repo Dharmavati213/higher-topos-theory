@@ -146,7 +146,8 @@ private theorem isColimitDiagram_of_product {I : SSet.{u + 1}} [FunctorToTypes.S
   have h' : IsLimitDiagram t' := isLimitDiagram_functor_of_pointwise _ fun b ↦ by
     rcases rightCone_vertex_cases b with ⟨k, rfl⟩ | rfl
     · have he : ρ ≫ colimitExtension I ≫ evalAtVertex
-          ((simplicialRightConeDiagram.app I).app (op ⦋0⦌) k) spaces.{u} = evalAtVertex _ spaces.{u} :=
+          ((simplicialRightConeDiagram.app I).app (op ⦋0⦌) k) spaces.{u} =
+            evalAtVertex _ spaces.{u} :=
         (congrArg (ρ ≫ ·) (colimitExtension_base I k)).trans (evalAtVertex_pre _ _)
       exact (congrArg (fun f ↦ IsLimitDiagram (t ≫ f)) he).mpr (ht _)
     · change IsLimitDiagram (t ≫ ρ ≫ colimitExtension I ≫ evalAtVertex _ spaces.{u})
@@ -324,7 +325,8 @@ theorem isColimitDiagram_compactTestCone_of_retract {K C : SSet.{u}} [C.Quasicat
   let t' : Edge.CompStruct (up (opEdge r)) (up (opEdge i)) (up (opEdge (Edge.id x))) :=
     ⟨ULift.up (opTriangle t).simplex, ULift.ext (opTriangle t).d₂,
       ULift.ext (opTriangle t).d₀, ULift.ext (opTriangle t).d₁⟩
-  have hid : up (opEdge (Edge.id x)) = Edge.id (X := U.obj C.op) (ULift.up (opObjEquiv.symm x)) := by
+  have hid : up (opEdge (Edge.id x)) =
+      Edge.id (X := U.obj C.op) (ULift.up (opObjEquiv.symm x)) := by
     rw [opEdge_id]
     exact Edge.ext rfl
   have hret := HomotopyCategory.homMk_comp_homMk (t'.map f)

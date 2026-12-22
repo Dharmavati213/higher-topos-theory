@@ -13,10 +13,10 @@ import HigherToposTheory.Chapter6.UniversalColimits
 # Projective objects and compact projective objects
 
 This file formalizes
-[HTT Definition 5.5.8.18 and Remarks 5.5.8.19 and 5.5.8.20](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=530),
-April 2017, printed p. 512. Let `C` be an ∞-category with geometric realizations of simplicial
-objects. An object `P` of `C` is projective if the functor `Map(P, -)` with values in spaces
-preserves geometric realizations.
+[HTT Definition 5.5.8.18](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=530) and Remarks
+5.5.8.19 and 5.5.8.20, April 2017, printed p. 512. Let `C` be an ∞-category with geometric
+realizations of simplicial objects. An object `P` of `C` is projective if the functor `Map(P, -)`
+with values in spaces preserves geometric realizations.
 
 * `IsProjectiveObject`, Definition 5.5.8.18.
 * `IsProjectiveObject.coproduct`, Remark 5.5.8.19: projective objects are stable under the finite
@@ -89,7 +89,8 @@ theorem CorepresentedPreservesColimits.of_retract {x y : C _⦋0⦌}
 
 /-- The objects whose corepresented functor preserves the colimits indexed by certain sifted shapes
 are stable under finite coproducts. -/
-theorem CorepresentedPreservesColimits.coproduct (h𝒦 : ∀ K, 𝒦 K → IsSifted K) {A : Type v} [Finite A]
+theorem CorepresentedPreservesColimits.coproduct (h𝒦 : ∀ K, 𝒦 K → IsSifted K)
+    {A : Type v} [Finite A]
     {q : simplicialRightCone (nerve (Discrete A)) ⟶ C} (hq : IsCoproductDiagram q)
     (h : ∀ a, CorepresentedPreservesColimits 𝒦
       ((simplicialRightConeDiagram.app _ ≫ q).app (op ⦋0⦌) a)) :
@@ -201,8 +202,8 @@ theorem IsProjectiveObject.corepresentedPreservesColimits {C : SSet.{u + 1}} {x 
   · exact h'.2 hK c hc
   · exact h.3 hK c hc
 
-/-- Compactness and projectivity in terms of the shapes of HTT Proposition 5.5.8.15. The existence of
-the colimits is not a consequence of the condition on the right-hand side. -/
+/-- Compactness and projectivity in terms of the shapes of HTT Proposition 5.5.8.15. The existence
+of the colimits is not a consequence of the condition on the right-hand side. -/
 theorem isCompactObject_and_isProjectiveObject_iff_preserves {C : SSet.{u + 1}} [C.Quasicategory]
     (hC : AdmitsColimitsIndexedBy filteredOrRealizationShapes.{u} C) {x : C _⦋0⦌} :
     IsCompactObject.{u + 1, u} x ∧ IsProjectiveObject x ↔

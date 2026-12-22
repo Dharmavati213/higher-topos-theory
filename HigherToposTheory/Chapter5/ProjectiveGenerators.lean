@@ -16,10 +16,42 @@ import HigherToposTheory.Chapter7.LocalSectionsEffectiveEpimorphisms
 # Compact projective generators
 
 This file formalizes
-[HTT Proposition 5.5.8.22, Definition 5.5.8.23 and Proposition 5.5.8.25](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=531),
-April 2017, printed pp. 513-514. They recognize the ∞-categories of the form `P_Σ(C)`.
+[HTT Proposition 5.5.8.22](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=531), Definition
+5.5.8.23 and Proposition 5.5.8.25, April 2017, printed pp. 513-514. They
+recognize the ∞-categories of the form `P_Σ(C)`.
 
-* `isFullyFaithful_productPreservingPresheaves_iff_...`
+## Main definitions
+
+* `IsSetOfCompactProjectiveGenerators`: a collection of compact projective objects whose full
+  subcategory is essentially small and which generates under small colimits.
+* `IsProjectivelyGenerated`: small colimits exist and there is a set of compact projective
+  generators.
+
+## Main results
+
+* `isFullyFaithful_of_compactProjective`: a functor `F : P_Σ(C) ⟶ D` which preserves small filtered
+  colimits and geometric realizations is fully faithful, if its restriction `f` to `C` is fully
+  faithful with compact projective values.
+* `categoricalEquivalences_iff_compactProjective`: `F` is an equivalence exactly when moreover the
+  image of `f` generates `D`.
+* `IsSetOfCompactProjectiveGenerators.isEquivalence_of_isSmallModel`: the left derived functor
+  `P_Σ(D) ⟶ C` of a small model `D` of the finite coproducts of the generators is an equivalence.
+* `IsSetOfCompactProjectiveGenerators.exists_equivalence`: such a model exists if `C` is locally
+  small.
+* `IsSetOfCompactProjectiveGenerators.tfae`: the compact projective objects are the retracts of
+  finite coproducts of generators.
+
+## Sizes
+
+Corepresented functors are tested by mapping spaces in the large universe, as for compact objects in
+`CompactObjects`, so Proposition 5.5.8.22 does not need `D` to be locally small.
+
+In Proposition 5.5.8.25, HTT takes a minimal model `D` of the full subcategory `C⁰` on the finite
+coproducts of objects of `S`. For `P_Σ(D)` to make sense `D` has to be small. That the full
+subcategory on `S` is essentially small bounds the mapping spaces between objects of `S`. It says
+nothing about the mapping spaces from an object of `S` to a coproduct of objects of `S`. We
+therefore prove part (1) for a given small model, and assume that `C` is locally small where a model
+has to be found.
 -/
 
 public section
@@ -123,8 +155,8 @@ theorem categoricalEquivalences_iff_compactProjective
     refine ⟨isFullyFaithful_comp isFullyFaithful_productPreservingYoneda
       ((SimplicialMap.isGeometricEquivalence_iff F).1
         (SimplicialMap.IsCategoricalEquivalence.of_categoricalEquivalences F h)).1, fun c ↦ ?_,
-      hgen.comp_categoricalEquivalence (Or.inl ⟨?_, isKappaFiltered_point Cardinal.isRegular_aleph0⟩)
-        h⟩
+      hgen.comp_categoricalEquivalence
+        (Or.inl ⟨?_, isKappaFiltered_point Cardinal.isRegular_aleph0⟩) h⟩
     · exact (isCompactObject_and_isProjectiveObject_iff_preserves hD).2
         (((corepresentedPreservesColimits_productPreservingYoneda c).mono
           filteredOrRealizationShapes_le).map_categoricalEquivalence h)
@@ -157,8 +189,8 @@ structure IsSetOfCompactProjectiveGenerators {C : SSet.{u + 1}}
   /-- The generators generate `C` under small colimits. -/
   generates : IsGeneratedUnderColimits smallShapes.{u, u + 1} (fullSubcategory C S).ι
 
-/-- **HTT Definition 5.5.8.23.** An ∞-category is projectively generated if it has small colimits and
-a set of compact projective generators. -/
+/-- **HTT Definition 5.5.8.23.** An ∞-category is projectively generated if it has small colimits
+and a set of compact projective generators. -/
 structure IsProjectivelyGenerated (C : SSet.{u + 1}) : Prop where
   /-- The simplicial set is an ∞-category. -/
   quasicategory : C.Quasicategory
@@ -171,6 +203,7 @@ section Generators
 
 variable {C : SSet.{u + 1}} [C.Quasicategory] {S : ObjectProperty C.HomotopyCategory}
 
+/-- The nerve of a finite set is small. -/
 private theorem small_of_finite {A : Type (u + 1)} [Finite A] :
     smallShapes.{u, u + 1} (nerve (Discrete A)) :=
   @small_nerve_of_thin (Discrete A) _ _ (Countable.toSmall _)
@@ -189,7 +222,8 @@ theorem corepresentedPreservesColimits_of_finiteCoproductsOf
 private theorem isColimitDiagram_of_comp {K A : SSet.{u + 1}} [A.Quasicategory]
     {i : A ⟶ C} (hi : SimplicialMap.IsFullyFaithful i) {q : simplicialRightCone K ⟶ A}
     (hq : IsColimitDiagram (q ≫ i)) : IsColimitDiagram q := by
-  let : (essentialImageSubcategory i : SSet.{u + 1}).Quasicategory := fullSubcategory_quasicategory _
+  let : (essentialImageSubcategory i : SSet.{u + 1}).Quasicategory :=
+    fullSubcategory_quasicategory _
   have he := toEssentialImage_isCategoricalEquivalence i hi
   refine (isColimitDiagram_comp_iff_of_isCategoricalEquivalence he q).1
     (isColimitDiagram_of_fullSubcategory _ _ ?_)
@@ -298,7 +332,8 @@ theorem IsSetOfCompactProjectiveGenerators.isEquivalence_of_isSmallModel
     (isCompactObject_and_isProjectiveObject_iff hC).2
       (corepresentedPreservesColimits_of_finiteCoproductsOf hSp
         ((hi.mem_iff _).2 ⟨c, ⟨Iso.refl _⟩⟩))
-  suffices hgen : IsGeneratedUnderColimits smallShapes.{u, u + 1} (productPreservingYoneda D ≫ F) from
+  suffices hgen :
+      IsGeneratedUnderColimits smallShapes.{u, u + 1} (productPreservingYoneda D ≫ F) from
     categoricalEquivalences_of_isFullyFaithful hff
       (admitsSmallColimits_productPreservingPresheaves hD) hFs hgen
   intro T hT hcol x

@@ -44,7 +44,8 @@ theorem nonempty_iso_op {X : SSet.{v}} [X.Quasicategory] {x y : X _⦋0⦌}
   have h {a b : X _⦋0⦌} {f : X.Edge a b} {g : X.Edge b a}
       (h : HomotopyCategory.homMk f ≫ HomotopyCategory.homMk g = 𝟙 _) :
       HomotopyCategory.homMk (opEdge g) ≫ HomotopyCategory.homMk (opEdge f) = 𝟙 _ := by
-    obtain ⟨t⟩ := LeanFormalizations.Quasicategories.ArrowHomotopyComparison.compStruct_of_homMk_comp_eq
+    obtain ⟨t⟩ :=
+      LeanFormalizations.Quasicategories.ArrowHomotopyComparison.compStruct_of_homMk_comp_eq
       (h.trans (HomotopyCategory.homMk_id a).symm)
     refine (HomotopyCategory.homMk_comp_homMk (opTriangle t)).trans ?_
     rw [opEdge_id]
@@ -53,8 +54,8 @@ theorem nonempty_iso_op {X : SSet.{v}} [X.Quasicategory] {x y : X _⦋0⦌}
     h (by rw [hi, hr, e.hom_inv_id]), h (by rw [hi, hr, e.inv_hom_id])⟩⟩
 
 /-- The opposites of homotopic functors are homotopic. -/
-theorem AreHomotopic.opFunctor_map {K X : SSet.{v}} [X.Quasicategory] {f g : K ⟶ X} (h : AreHomotopic f g) :
-    AreHomotopic (opFunctor.map f) (opFunctor.map g) := by
+theorem AreHomotopic.opFunctor_map {K X : SSet.{v}} [X.Quasicategory] {f g : K ⟶ X}
+    (h : AreHomotopic f g) : AreHomotopic (opFunctor.map f) (opFunctor.map g) := by
   let : ((ihom K).obj X).Quasicategory := functorSimplicialSet_quasicategory K X
   unfold AreHomotopic at h ⊢
   rw [functorSimplicialSetVertexEquiv_symm_eq_functionSpaceVertexEquiv,
