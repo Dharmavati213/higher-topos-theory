@@ -13,7 +13,7 @@ import HigherToposTheory.Chapter7.InitialSourceMonomorphisms
 Let `X` be the ∞-topos of sheaves of spaces on the infinite pseudosphere. It is not hypercomplete.
 
 * Some morphism `f : x ⟶ 1` to a final object is not hypercomplete. So `f` is not `n`-truncated for
-  any `n`. By [HTT Remark 6.5.2.22](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=692), the
+  any `n`. By [HTT Remark 6.5.2.22](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=691), the
   projection `x × u ⟶ u` is not hypercomplete either for any effective epimorphism `u ⟶ 1`, so no
   cover makes `f` hypercomplete.
 * The morphism `0 ⟶ 1` from an initial object to a final object is a monomorphism, so it is

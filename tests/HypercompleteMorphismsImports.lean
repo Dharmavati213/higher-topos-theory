@@ -12,7 +12,6 @@ open HigherToposTheory
 
 example : List Lean.Name :=
   [``isIso_nativePrecomposition_comp_iff_of_isFullyFaithful,
-    ``exists_comp_eq_of_trivialKanFibrations,
     ``isIso_nativePrecomposition_comp_iff_of_trivialKanFibrations,
     ``IsQuasicategoryLeftAdjoint.isIso_nativePrecomposition_comp_iff,
     ``hypercompleteEdges, ``IsHypercompleteMorphism,
@@ -25,7 +24,7 @@ example : List Lean.Name :=
     ``isIso_homMk_of_isNConnective_top_of_isHypercompleteMorphism,
     ``ConnectivityAmbient.isHypercompleteMorphism_of_isTruncatedMorphism,
     ``exists_infinityConnective_hypercomplete_iff,
-    ``ConnectivityAmbient.isFactorizationSystem_infinityConnective_hypercomplete,
+    ``ConnectivityAmbient.isFactorizationSystem_infinityConnective_hypercomplete_iff,
     ``isFactorizationSystem_infinityConnective_hypercomplete_of_hypercompletion_eq_top,
     ``IsRightFibration.isHypercompleteMorphism_map_iff,
     ``isHypercompleteMorphism_map_sliceProjection_iff,
@@ -34,4 +33,5 @@ example : List Lean.Name :=
     ``IsInfinityTopos.isHypercompleteMorphism_iff_mem_hypercompletion,
     ``IsInfinityTopos.isHypercompleteMorphism_iff_of_isPullbackSquare,
     ``IsInfinityTopos.isHypercompleteMorphism_iff_of_coproduct,
-    ``IsInfinityTopos.isFactorizationSystem_infinityConnective_hypercomplete]
+    ``IsInfinityTopos.isSaturated_connectiveEdges,
+    ``IsInfinityTopos.isFactorizationSystem_infinityConnective_hypercomplete_iff]
