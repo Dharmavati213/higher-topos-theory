@@ -1472,3 +1472,11 @@ example : List Lean.Name :=
     ``isRightAnodyne_of_section_fixedHomotopy,
     ``exists_fiberwiseHomotopy_section_not_leftAnodyne,
     ``exists_fiberwiseHomotopy_section_not_rightAnodyne]
+
+-- The comparison functor in the proof of HTT Lemma 7.3.3.5
+example : List Lean.Name :=
+  [``leftExactFunctors, ``mem_leftExactFunctors_iff, ``quasicategory_leftExactFunctors,
+    ``productSliceLeft, ``productSliceRight, ``isLeftExact_productSliceLeft,
+    ``isLeftExact_productSliceRight, ``leftExactFunctorsPrecomp, ``leftExactFunctorsPrecomp_ι,
+    ``leftExactFunctorsPrecomp_vertex, ``productLeftExactRestriction,
+    ``productLeftExactRestriction_fst_vertex, ``productLeftExactRestriction_snd_vertex]
