@@ -156,7 +156,7 @@ theorem exists_paired_of_geometric {K M X : SSet.{u}} [M.Quasicategory] [X.Quasi
       hadj'.areHomotopic_leftAdjoint hadj
     change IsAlgebraicMorphismMap
       (functorSimplicialSetVertexEquiv X M ((p ≫ leftEndpoint X M).app (op ⦋0⦌) k).val)
-    exact ⟨⟨_, hadj⟩, hlex'.of_areHomotopic hHom⟩
+    exact ⟨⟨_, hadj⟩, hlex'.of_homotopic hHom⟩
   let eL : K.op ⟶ (algebraicMorphisms X M : SSet.{u}) :=
     Subcomplex.lift (p ≫ leftEndpoint X M ≫ (FunLeft X M).ι) hRange
   refine ⟨eL, p, ?_, hpR⟩

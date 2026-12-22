@@ -1768,7 +1768,7 @@ theorem isLeftExact_of_yoneda_spaces {D : SSet.{u}} [D.Quasicategory]
     rw [AreHomotopic, functorSimplicialSetVertexEquiv_symm_eq_functionSpaceVertexEquiv,
       functorSimplicialSetVertexEquiv_symm_eq_functionSpaceVertexEquiv]
     exact ⟨(mapHomotopyCategory Ccol.ι).mapIso hIsoCol⟩
-  exact IsLeftExact.of_areHomotopic hG_lex hGF
+  exact IsLeftExact.of_homotopic hG_lex hGF
 
 /-- **HTT Proposition 6.1.5.2 (printed presheaf target).** -/
 theorem isLeftExact_of_yoneda_printedPresheaves {D E : SSet.{u}} [D.Quasicategory]
@@ -2027,7 +2027,7 @@ theorem isLeftExact_of_yoneda_isInfinityTopos {D : SSet.{u}} [D.Quasicategory]
     -- Step 3: `Ftilde` is left exact by `isLeftExact_of_yoneda_presheaves`.
     have hFtilde_lex : IsLeftExact Ftilde :=
       isLeftExact_of_yoneda_presheaves hD hFtilde_colim
-        (IsLeftExact.of_areHomotopic hFR_lex hFtilde_restr.symm)
+        (IsLeftExact.of_homotopic hFR_lex hFtilde_restr.symm)
     -- Step 4: `Ftilde ≫ L` is left exact, preserves small colimits, and agrees with `F` on `D`.
     have hFL_lex : IsLeftExact (Ftilde ≫ L) := hFtilde_lex.comp hL
     have hFL_colim : PresheafAmbient.PreservesSmallColimits.{u} (Ftilde ≫ L) :=
@@ -2084,7 +2084,7 @@ theorem isLeftExact_of_yoneda_isInfinityTopos {D : SSet.{u}} [D.Quasicategory]
       rw [AreHomotopic, functorSimplicialSetVertexEquiv_symm_eq_functionSpaceVertexEquiv,
         functorSimplicialSetVertexEquiv_symm_eq_functionSpaceVertexEquiv]
       exact ⟨(mapHomotopyCategory CcolY.ι).mapIso hIsoY⟩
-    exact IsLeftExact.of_areHomotopic hFL_lex hFLF
+    exact IsLeftExact.of_homotopic hFL_lex hFLF
 
 end
 

@@ -2195,7 +2195,7 @@ theorem categoricalEquivalences_algebraicYonedaRestriction {D : SSet.{u}} [D.Qua
             functorSimplicialSetVertexEquiv_symm_eq_functionSpaceVertexEquiv, Equiv.apply_symm_apply]
           exact ⟨eqToIso (congrArg HomotopyCategory.mk hv.symm) ≪≫ e0⟩
         have hF_lex_yon : IsLeftExact (PresheafAmbient.yoneda.{u, v} D ≫ F) :=
-          IsLeftExact.of_areHomotopic hz_lex hRestrHom.symm
+          IsLeftExact.of_homotopic hz_lex hRestrHom.symm
         have hF_alg : IsAlgebraicMorphismMap F :=
           (isAlgebraicMorphismMap_presheaves_iff hD hY F).2 ⟨hF_colim, hF_lex_yon⟩
         let vAlg : (Alg : SSet.{max (u + 1) v}) _⦋0⦌ :=

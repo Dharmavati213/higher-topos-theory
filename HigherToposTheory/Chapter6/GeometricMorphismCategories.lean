@@ -94,7 +94,7 @@ theorem AreHomotopic.op {A B : SSet.{u}} [B.Quasicategory] {f g : A ⟶ B}
     by rw [← SSet.opFunctor.map_comp, h₀], by rw [← SSet.opFunctor.map_comp, h₁]⟩
 
 /-- Left exactness is invariant under homotopy of functors. -/
-theorem IsLeftExact.of_areHomotopic {A B : SSet.{u}} {f g : A ⟶ B}
+theorem IsLeftExact.of_homotopic {A B : SSet.{u}} {f g : A ⟶ B}
     (hf : IsLeftExact f) (h : AreHomotopic f g) : IsLeftExact g := by
   let : B.Quasicategory := hf.2.1
   unfold IsLeftExact at hf ⊢
@@ -169,7 +169,7 @@ theorem IsAlgebraicMorphismMap.of_areHomotopic {Y X : SSet.{u}} [X.Quasicategory
     [Y.Quasicategory] {f f' : Y ⟶ X} (hf : IsAlgebraicMorphismMap f) (h : AreHomotopic f f') :
     IsAlgebraicMorphismMap f' := by
   obtain ⟨⟨g, hadj⟩, hlex⟩ := hf
-  exact ⟨⟨g, hadj.of_areHomotopic_left h⟩, hlex.of_areHomotopic h⟩
+  exact ⟨⟨g, hadj.of_areHomotopic_left h⟩, hlex.of_homotopic h⟩
 
 /-- **HTT Definition 6.3.1.10.** The full subcategory `Fun_*(X, Y)` of `Fun(X, Y)` spanned by
 geometric morphisms `f_* : X ⟶ Y` (pushforward orientation). -/
@@ -633,7 +633,7 @@ theorem exists_algebraicToGeometricEquivalence_of_section {X Y : SSet.{u}}
         have hHomL : AreHomotopic f' (functorSimplicialSetVertexEquiv Y X xL.val) :=
           hadj'.areHomotopic_leftAdjoint hadj_y
         have hlex_xL : IsLeftExact (functorSimplicialSetVertexEquiv Y X xL.val) :=
-          hlex'.of_areHomotopic hHomL
+          hlex'.of_homotopic hHomL
         let xAlg : (algebraicMorphisms Y X : SSet.{u}) _⦋0⦌ :=
           ⟨xL.val, (mem_algebraicMorphisms_vertex xL.val).2 ⟨⟨_, hadj_y⟩, hlex_xL⟩⟩
         have hxAlg : (algebraicToFunLeft Y X).app (op ⦋0⦌) xAlg = xL := Subtype.ext rfl
