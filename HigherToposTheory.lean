@@ -1298,3 +1298,10 @@ public import HigherToposTheory.Chapter7.KSheafLocality
 public import HigherToposTheory.Chapter7.PosetConeCofinality
 public import HigherToposTheory.Chapter7.CompactOrOpenSubsets
 public import HigherToposTheory.Chapter7.CompactOpenNeighborhoods
+public import HigherToposTheory.Chapter5.FilteredSpaceColimits
+public import HigherToposTheory.Chapter5.FilteredSpaceLimitPreservation
+public import HigherToposTheory.Chapter5.FilteredSpaceLimitConverse
+public import HigherToposTheory.Chapter5.ColimitFunctorLimitDiagrams
+public import HigherToposTheory.Chapter5.FilteredColimitLimitDiagrams
+public import HigherToposTheory.Chapter7.CoherentGlobalSections
+public import HigherToposTheory.Chapter7.LeftExactFilteredColimits
