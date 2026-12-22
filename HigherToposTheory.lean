@@ -579,6 +579,7 @@ public import HigherToposTheory.Chapter3.EnrichedModel.InvertibleEdgeExtension
 public import HigherToposTheory.Chapter3.EnrichedModel.KanEnrichedWeakEquivalence
 public import HigherToposTheory.Chapter3.EnrichedModel.LocalFibrations
 public import HigherToposTheory.Chapter3.EnrichedModel.KanLocalFibrations
+public import HigherToposTheory.Chapter3.EnrichedModel.ExcellentModelCategory
 public import HigherToposTheory.Chapter3.EnrichedModel.SquareZeroCofibrancyCounterexample
 public import HigherToposTheory.Chapter3.EnrichedModel.AllWeakModel
 public import HigherToposTheory.Chapter3.CartesianMappingSimplexOpposite
