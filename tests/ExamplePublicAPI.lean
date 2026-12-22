@@ -1083,3 +1083,10 @@ example : List Lean.Name :=
     ``HigherToposTheory.MarkedSimplicialPresheafDiagram.projectiveTrivialCofibrations,
     ``HigherToposTheory.coherentMarkedStraightening_map_projectiveTrivialCofibration,
     ``HigherToposTheory.identityStraighteningProjectiveLift_kan_exact]
+
+-- SectionHomotopies
+example : List Lean.Name :=
+  [``isLeftAnodyne_of_section_fixedHomotopy,
+    ``isRightAnodyne_of_section_fixedHomotopy,
+    ``exists_fiberwiseHomotopy_section_not_leftAnodyne,
+    ``exists_fiberwiseHomotopy_section_not_rightAnodyne]
