@@ -5,10 +5,12 @@ public import HigherToposTheory.Chapter6.ProductLimits
 public import HigherToposTheory.Chapter5.ProductAdjunctions
 import HigherToposTheory.Chapter5.AdjointColimitPreservation
 import HigherToposTheory.Chapter5.ProductPresheaves
+import HigherToposTheory.Chapter5.KappaContinuity
 import HigherToposTheory.Chapter5.Presheaves
 import HigherToposTheory.Chapter5.QuasicategoryAdjunctionTransport
 import HigherToposTheory.Chapter4.FullVertexImageFunctor
 import HigherToposTheory.Chapter6.LeftExactLocalizations.Forward
+import HigherToposTheory.Chapter7.InfinityToposConnectivity
 import all HigherToposTheory.Chapter6.SubterminalPresheaves
 
 /-!
@@ -38,7 +40,7 @@ noncomputable section
 /-- The quasicategory underlying an ∞-topos. -/
 theorem IsInfinityTopos.quasicategory {X : SSet.{u + 1}} (hX : IsInfinityTopos.{u, u + 1} X) :
     X.Quasicategory := by
-  obtain ⟨-, -, -, -, ⟨M, -, -⟩, -⟩ := hX
+  obtain ⟨_, _, _, _, ⟨M, _, _⟩, _⟩ := hX
   exact M.targetQuasicategory
 
 private theorem IsKappaContinuousOfSize.of_le {C D : SSet.{u + 1}} {F : C ⟶ D}
@@ -47,8 +49,8 @@ private theorem IsKappaContinuousOfSize.of_le {C D : SSet.{u + 1}} {F : C ⟶ D}
   sourceQuasicategory := hF.sourceQuasicategory
   targetQuasicategory := hF.targetQuasicategory
   isRegular := hτ
-  exists_colimit hK d := hF.exists_colimit (hK.of_le hF.isRegular h) d
-  preserves_colimit hK c hc := hF.preserves_colimit (hK.of_le hF.isRegular h) c hc
+  exists_colimit hK d := hF.exists_colimit (IsKappaFiltered.of_le hK hF.isRegular h) d
+  preserves_colimit hK c hc := hF.preserves_colimit (IsKappaFiltered.of_le hK hF.isRegular h) c hc
 
 private theorem isLeftExact_of_isIso {C D : SSet.{u}} [C.Quasicategory] [D.Quasicategory]
     (F : C ⟶ D) [IsIso F] : IsLeftExact F := by
@@ -92,6 +94,7 @@ private theorem exists_regular_bound [Small.{u} ι] (κ : ι → Cardinal.{u}) :
   exact (le_ciSup (Cardinal.bddAbove_of_small) i).trans
     ((le_max_right _ _).trans (Order.le_succ _))
 
+set_option backward.isDefEq.respectTransparency false in
 /-- The product of functors which preserve small `κ`-filtered colimits preserves them. -/
 private theorem isKappaContinuousOfSize_piMap {C D : ι → SSet.{u + 1}} {F : ∀ i, C i ⟶ D i}
     {κ : Cardinal.{u}} (hκ : κ.IsRegular) (h : ∀ i, IsKappaContinuousOfSize (F i) κ) :
@@ -101,8 +104,8 @@ private theorem isKappaContinuousOfSize_piMap {C D : ι → SSet.{u + 1}} {F : �
   isRegular := hκ
   exists_colimit {K} _ hK d := by
     choose c hc hc' using fun i ↦ (h i).exists_colimit hK (d ≫ Pi.π C i)
-    refine ⟨Pi.lift c, ?_, (isColimitDiagram_pi_iff _).2 fun i ↦ by
-      rw [Pi.lift_comp_π]; exact hc' i⟩
+    refine ⟨Pi.lift c, ?_, (isColimitDiagram_pi_iff _).2 fun i ↦
+      (Pi.lift_comp_π c i).symm ▸ hc' i⟩
     apply Pi.hom_ext
     intro i
     rw [Category.assoc, Pi.lift_comp_π, hc]
@@ -111,6 +114,7 @@ private theorem isKappaContinuousOfSize_piMap {C D : ι → SSet.{u + 1}} {F : �
     rw [Category.assoc, Limits.Pi.map_π, ← Category.assoc]
     exact (h i).preserves_colimit hK _ ((isColimitDiagram_pi_iff c).1 hc i)
 
+set_option backward.isDefEq.respectTransparency false in
 /-- Conjugation by an isomorphism preserves continuity. -/
 private theorem IsKappaContinuousOfSize.conj_iso {C D : SSet.{u + 1}} [C.Quasicategory]
     [D.Quasicategory] {F : D ⟶ D} {κ : Cardinal.{u}} (h : IsKappaContinuousOfSize F κ) (e : C ≅ D) :
@@ -124,7 +128,7 @@ private theorem IsKappaContinuousOfSize.conj_iso {C D : SSet.{u + 1}} [C.Quasica
       (categoricalEquivalences.of_isIso e.inv) _).2 hc'⟩
     rw [← Category.assoc, hc, Category.assoc, e.hom_inv_id, Category.comp_id]
   preserves_colimit {K} _ hK c hc := by
-    rw [← Category.assoc, ← Category.assoc]
+    rw [← Category.assoc e.hom, ← Category.assoc c, ← Category.assoc c]
     exact (isColimitDiagram_comp_iff_of_categoricalEquivalences
       (categoricalEquivalences.of_isIso e.inv) _).2 (h.preserves_colimit hK _
         ((isColimitDiagram_comp_iff_of_categoricalEquivalences
@@ -158,6 +162,34 @@ theorem isInfinityTopos_pi [Small.{u} ι] (hX : ∀ i, IsInfinityTopos.{u, u + 1
     rwa [Category.id_comp] at this
   · have h := (isKappaContinuousOfSize_piMap hτ fun i ↦ (hκ i).of_le hτ (hle i)).conj_iso T
     rwa [← Limits.Pi.map_comp_map, Category.assoc, ← Category.assoc] at h
+
+/-- The projections from a product of ∞-topoi are left exact. -/
+theorem isLeftExact_π (hX : ∀ i, IsInfinityTopos.{u, u + 1} (X i)) (i : ι) :
+    IsLeftExact (Pi.π X i) := by
+  have hQ (j : ι) := (hX j).quasicategory
+  have := quasicategory_pi_of_factors hQ
+  have hfin (j : ι) : AdmitsFiniteColimits (X j).op := by
+    refine admitsFiniteColimits_op_iff_exists_isInfinityLimit.2 fun K _ p ↦ ?_
+    obtain ⟨q, hq, hlim⟩ := (hX j).connectivityAmbient.exists_isLimitDiagram K p
+    refine ⟨(simplicialOvercategoryVertexEquiv p).symm ⟨q, hq⟩,
+      (isInfinityLimit_iff_isLimitDiagram p _).2 ?_⟩
+    rwa [Equiv.apply_symm_apply]
+  have := (isLeftExact_pi_iff hQ (admitsFiniteLimits_pi hQ hfin) (𝟙 _)).1
+    (isLeftExact_of_isIso _) i
+  rwa [Category.id_comp] at this
+
+/-- **HTT Proposition 6.3.2.1, the projections.** The geometric morphism `Xᵢ → ∏ Xⱼ` whose inverse
+image is the projection. Its pushforward sends an object of `Xᵢ` to the family with this object in
+place `i` and the chosen final objects `tⱼ` elsewhere. -/
+def productGeometricMorphism [Small.{u} ι] (hX : ∀ i, IsInfinityTopos.{u, u + 1} (X i))
+    {t : ∀ j, X j _⦋0⦌} (ht : ∀ j, IsFinal (X j) (t j)) (i : ι) :
+    GeometricMorphism.{u, u + 1} (X i) (∏ᶜ X) where
+  sourceTopos := hX i
+  targetTopos := isInfinityTopos_pi hX
+  pushforward := factorInclusion t i
+  inverseImage := Pi.π X i
+  adjunction := isQuasicategoryLeftAdjoint_π (fun j ↦ (hX j).quasicategory) ht i
+  leftExact := isLeftExact_π hX i
 
 end
 

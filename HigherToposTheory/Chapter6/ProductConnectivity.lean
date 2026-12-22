@@ -124,7 +124,8 @@ theorem hasTrivialHomotopyGroup_pi_iff (hP : ConnectivityAmbient (∏ᶜ X))
       ((h.comp (pointSliceMap (Pi.π X i) y)).apexEdge.map
         (simplicialOvercategoryProjection _)).edge :=
     (ConcreteCategory.congr_hom (congr_app (pointSliceMap_projection (Pi.π X i) y) (op ⦋1⦌))
-      h.apexEdge.edge).symm
+      h.apexEdge.edge).symm.trans (congrArg ((simplicialOvercategoryProjection _).app (op ⦋1⦌))
+        (h.apexEdge_comp_edge (pointSliceMap (Pi.π X i) y)).symm)
   exact isEffectiveEpimorphism_iff_of_areHomotopic (he ▸ AreHomotopic.refl _)
 
 /-- **Connective morphisms in a product.** A morphism of the product is `n`-connective if and only
@@ -134,9 +135,9 @@ theorem isNConnective_pi_iff (hP : ConnectivityAmbient (∏ᶜ X))
     (n : WithBot (WithTop ℕ)) :
     IsNConnective n f ↔ ∀ i, IsNConnective n (f.map (Pi.π X i)) := by
   cases n with
-  | bot => exact ⟨fun _ _ ↦ trivial, fun _ ↦ trivial⟩
+  | bot => simp [IsNConnective]
   | coe n =>
-    change (IsEffectiveEpimorphism f ∧ _) ↔ ∀ i, (IsEffectiveEpimorphism _ ∧ _)
+    simp only [isNConnective_coe_iff]
     rw [forall_and, isEffectiveEpimorphism_pi_iff fun i ↦ (hX i).quasicategory]
     refine and_congr_right fun _ ↦ ?_
     simp only [hasTrivialHomotopyGroup_pi_iff hP hX, pointSliceMap_overcategoryVertex]
