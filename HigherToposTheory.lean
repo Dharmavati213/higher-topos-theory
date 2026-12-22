@@ -26,6 +26,7 @@ public import HigherToposTheory.Chapter1.SmithAccessibleArrowClasses
 public import HigherToposTheory.Chapter1.CardinalAccessibleSurjectivity
 public import HigherToposTheory.Chapter1.FundamentalComponents
 public import HigherToposTheory.Chapter1.PerfectIsomorphisms
+public import HigherToposTheory.Chapter1.PresentableArrowCategories
 public import HigherToposTheory.Chapter1.PerfectMorphismClassInverseImage
 public import HigherToposTheory.Chapter1.PerfectModelRecognition
 public import HigherToposTheory.Chapter1.CombinatorialModelCategory
@@ -1414,8 +1415,6 @@ public import HigherToposTheory.Chapter6.ConnectiveTruncatedFactorization
 public import HigherToposTheory.Chapter7.InfinityToposTruncatedLocality
 public import HigherToposTheory.Chapter6.InfinityConnectiveLifting
 public import HigherToposTheory.Chapter7.LocalHomotopyDimensionHypercomplete
-public import HigherToposTheory.Chapter6.SelfProductSquares
-public import HigherToposTheory.Chapter6.ConnectiveMorphisms
 public import HigherToposTheory.Chapter6.CotopologicalLocalizations
 public import HigherToposTheory.Chapter6.ProductLimits
 public import HigherToposTheory.Chapter6.ProductInfinityTopos
