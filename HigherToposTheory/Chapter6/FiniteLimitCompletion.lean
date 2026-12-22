@@ -511,6 +511,198 @@ theorem exists_finiteLimitCompletion (h : SmallColimitCompletionStatement.{u, w}
     _ hmem hFF₀
   exact ⟨hFF, fun f ↦ (hES f).trans (hES₀ _)⟩
 
+/-! ### Left exactness of lifted functors tested on small cocones -/
+
+/-- The empty simplicial set used as the shape of initial-object cocones. -/
+abbrev emptyShape : SSet.{u} := ((⊥ : (Δ[0] : SSet.{u}).Subcomplex) : SSet.{u})
+
+private def isInitial_of_isEmpty {K : SSet.{u}} (h : ∀ n, IsEmpty (K.obj n)) :
+    Limits.IsInitial K :=
+  Limits.IsInitial.ofUniqueHom
+    (fun _ ↦
+      { app := fun n ↦ TypeCat.ofHom fun x ↦ (h n).elim x
+        naturality := fun _ _ _ ↦ ConcreteCategory.hom_ext _ _ fun x ↦ (h _).elim x })
+    (fun _ _ ↦ SSet.hom_ext fun n ↦ ConcreteCategory.hom_ext _ _ fun x ↦ (h n).elim x)
+
+/-- Natural isomorphism `(U X)ᵒᵖ ≅ U (Xᵒᵖ)` for the universe lift `U`. -/
+def uliftOpIso (X : SSet.{u}) :
+    ((SSet.uliftFunctor.{w, u}).obj X).op ≅ (SSet.uliftFunctor.{w, u}).obj X.op :=
+  NatIso.ofComponents (fun _ ↦ Equiv.toIso
+    { toFun := fun x ↦ ULift.up (SSet.opObjEquiv.symm (SSet.opObjEquiv x).down)
+      invFun := fun x ↦ SSet.opObjEquiv.symm (ULift.up (SSet.opObjEquiv x.down))
+      left_inv := fun _ ↦ rfl
+      right_inv := fun _ ↦ rfl }) (fun _ ↦ rfl)
+
+private def isInitial_emptyShape : Limits.IsInitial (emptyShape.{u}) :=
+  isInitial_of_isEmpty fun _ ↦ ⟨fun x ↦ x.property⟩
+
+private def isInitial_lift_emptyShape :
+    Limits.IsInitial (IndAmbient.lift.{u, w}.obj emptyShape.{u}) :=
+  isInitial_of_isEmpty fun _ ↦ ⟨fun x ↦ x.down.property⟩
+
+/-- Small colimit cocones of initial and pushout shape in `B`. -/
+abbrev InitialPushoutCocone (B : SSet.{u}) : Type u :=
+  {q : simplicialRightCone emptyShape.{u} ⟶ B // IsColimitDiagram q} ⊕
+    {q : simplicialRightCone (Λ[2, 0] : SSet.{u}) ⟶ B // IsColimitDiagram q}
+
+/-- The shape of a cocone of initial or pushout shape. -/
+def InitialPushoutCocone.shape {B : SSet.{u}} (a : InitialPushoutCocone B) : SSet.{u} :=
+  Sum.elim (fun _ ↦ emptyShape.{u}) (fun _ ↦ (Λ[2, 0] : SSet.{u})) a
+
+/-- The underlying cocone. -/
+def InitialPushoutCocone.cone {B : SSet.{u}} (a : InitialPushoutCocone B) :
+    simplicialRightCone a.shape ⟶ B :=
+  match a with
+  | Sum.inl q => q.1
+  | Sum.inr q => q.1
+
+instance InitialPushoutCocone.finite {B : SSet.{u}} (a : InitialPushoutCocone B) :
+    a.shape.Finite := by
+  cases a with
+  | inl _ => change emptyShape.Finite; infer_instance
+  | inr _ => change (Λ[2, 0] : SSet.{u}).Finite; infer_instance
+
+theorem InitialPushoutCocone.isColimitDiagram {B : SSet.{u}} (a : InitialPushoutCocone B) :
+    IsColimitDiagram a.cone := by
+  cases a with
+  | inl q => exact q.2
+  | inr q => exact q.2
+
+set_option backward.isDefEq.respectTransparency false in
+/-- A map out of a universe lift preserving the lifts of the colimit cocones of a fixed
+small shape `K` preserves the colimit cocones of any shape isomorphic to the lift of `K`. -/
+theorem isColimitDiagram_comp_of_liftCone {B : SSet.{u}} {Z : SSet.{max u w}}
+    [(IndAmbient.lift.{u, w}.obj B).Quasicategory] [Z.Quasicategory]
+    (f : IndAmbient.lift.{u, w}.obj B ⟶ Z) {K : SSet.{u}} {K' : SSet.{max u w}}
+    (ε : IndAmbient.lift.{u, w}.obj K ≅ K')
+    (hf : ∀ q : simplicialRightCone K ⟶ B, IsColimitDiagram q →
+      IsColimitDiagram (IndAmbient.liftCone.{u, w} q ≫ f))
+    (pBar : simplicialJoin K' (Δ[0] : SSet.{max u w}) ⟶ IndAmbient.lift.{u, w}.obj B)
+    (hp : IsColimitDiagram pBar) : IsColimitDiagram (pBar ≫ f) := by
+  let V := IndAmbient.lift.{u, w}
+  let pBar' := simplicialRightConeFunctor.map ε.hom ≫ pBar
+  have hp' : IsColimitDiagram pBar' :=
+    (isColimitDiagram_restrict_iff (isCofinal_of_isIso ε.hom) pBar).1 hp
+  let j := LeanFormalizations.Quasicategories.uliftJoinStdIso.{u, w} K ⦋0⦌
+  let q₀ : simplicialRightCone K ⟶ B :=
+    LeanFormalizations.Quasicategories.fullyFaithfulSSetULift.{u, w}.preimage (j.hom ≫ pBar')
+  have hq₀ : IndAmbient.liftCone.{u, w} q₀ = pBar' := by
+    change j.inv ≫ V.map q₀ = pBar'
+    rw [LeanFormalizations.Quasicategories.fullyFaithfulSSetULift.{u, w}.map_preimage,
+      Iso.inv_hom_id_assoc]
+  have hq₀c : IsColimitDiagram q₀ := by
+    apply (IndAmbient.isColimitDiagram_liftCone_iff.{u, w} q₀).1
+    rw [hq₀]
+    exact hp'
+  have h := hf q₀ hq₀c
+  rw [hq₀, Category.assoc] at h
+  exact (isColimitDiagram_restrict_iff (isCofinal_of_isIso ε.hom) (pBar ≫ f)).2 h
+
+set_option backward.isDefEq.respectTransparency false in
+/-- For `B` small with finite colimits, a map `f : B ⟶ Z` out of the universe lift of `B`
+preserves finite colimits as soon as it preserves the lifts of the small colimit cocones of
+initial and pushout shape. -/
+theorem preservesFiniteColimits_lift_iff {B : SSet.{u}} [B.Quasicategory]
+    (hB : AdmitsFiniteColimits B) {Z : SSet.{max u w}} [Z.Quasicategory]
+    (f : IndAmbient.lift.{u, w}.obj B ⟶ Z) :
+    PreservesFiniteColimits f ↔
+      ∀ a : InitialPushoutCocone B, IsColimitDiagram (IndAmbient.liftCone.{u, w} a.cone ≫ f) := by
+  let V := IndAmbient.lift.{u, w}
+  let : (V.obj B).Quasicategory :=
+    (LeanFormalizations.Quasicategories.quasicategory_ulift_iff B).2 inferInstance
+  have hVB : AdmitsFiniteColimits (V.obj B) := admitsFiniteColimits_ulift hB
+  constructor
+  · intro hf a
+    have hfin : (V.obj a.shape).Finite := by
+      rw [← LeanFormalizations.Quasicategories.isKappaSmall_aleph0_iff.{max u w, u},
+        LeanFormalizations.Quasicategories.isKappaSmall_ulift_iff,
+        LeanFormalizations.Quasicategories.isKappaSmall_aleph0_iff]
+      infer_instance
+    exact hf (V.obj a.shape) _
+      ((IndAmbient.isColimitDiagram_liftCone_iff.{u, w} a.cone).2 a.isColimitDiagram)
+  · intro h
+    refine (preservesFiniteColimits_iff_preservesInitialObjects_and_preservesPushouts hVB f).2
+      ⟨?_, fun pBar hpBar ↦ isColimitDiagram_comp_of_liftCone f
+        (LeanFormalizations.Quasicategories.uliftHornIso.{u, w} 2 0)
+        (fun q hq ↦ h (.inr ⟨q, hq⟩)) pBar hpBar⟩
+    intro x hx
+    let E := V.obj emptyShape.{u}
+    have hE : Limits.IsInitial E := isInitial_lift_emptyShape
+    let p : E ⟶ V.obj B := hE.to _
+    have : IsIso (simplicialUndercategoryProjection p) :=
+      isIso_simplicialUndercategoryProjection_of_isInitial hE p
+    let c : (simplicialUndercategory p) _⦋0⦌ :=
+      (inv (simplicialUndercategoryProjection p)).app (op ⦋0⦌) x
+    have hproj : (simplicialUndercategoryProjection p).app (op ⦋0⦌) c = x := by
+      have hinv : inv (simplicialUndercategoryProjection p) ≫
+          simplicialUndercategoryProjection p = 𝟙 _ := IsIso.inv_hom_id _
+      exact ConcreteCategory.congr_hom (NatTrans.congr_app hinv (op ⦋0⦌)) x
+    let pBar : simplicialJoin E (Δ[0] : SSet.{max u w}) ⟶ V.obj B :=
+      (simplicialUndercategoryVertexEquiv p c).val
+    have hpBar : IsColimitDiagram pBar :=
+      (isInfinityColimit_iff_isColimitDiagram p c).1
+        ((isInfinityColimit_iff_isInitial_of_isInitial hE p c).2 (hproj.symm ▸ hx))
+    have hpost : IsColimitDiagram (pBar ≫ f) :=
+      isColimitDiagram_comp_of_liftCone f (Iso.refl _) (fun q hq ↦ h (.inl ⟨q, hq⟩)) pBar hpBar
+    have hvertex : SSet.yonedaEquiv
+        (simplicialJoinInr E (Δ[0] : SSet.{max u w}) ≫ pBar) = x := by
+      have h1 := simplicialUndercategoryProjection_homEquiv p
+        ((simplicialUndercategoryHomEquiv p Δ[0]).symm (simplicialUndercategoryVertexEquiv p c))
+      rw [Equiv.apply_symm_apply] at h1
+      have h2 : SSet.yonedaEquiv.symm c =
+          (simplicialUndercategoryHomEquiv p Δ[0]).symm (simplicialUndercategoryVertexEquiv p c) := by
+        apply SSet.yonedaEquiv.injective
+        rw [Equiv.apply_symm_apply]
+        exact (Equiv.symm_apply_apply (simplicialUndercategoryVertexEquiv p) c).symm.trans
+          (simplicialUndercategoryVertexEquiv_symm_apply p _)
+      have h3 : SSet.yonedaEquiv.symm ((simplicialUndercategoryProjection p).app (op ⦋0⦌) c) =
+          simplicialJoinInr E (Δ[0] : SSet.{max u w}) ≫ pBar := by
+        rw [← h1, ← h2]
+        apply SSet.yonedaEquiv.injective
+        rw [Equiv.apply_symm_apply, SSet.yonedaEquiv_comp, Equiv.apply_symm_apply]
+      exact ((Equiv.symm_apply_eq SSet.yonedaEquiv).1 h3).symm.trans hproj
+    have hinit' := (isColimitDiagram_iff_isInitial_of_isInitial hE (pBar ≫ f)).1 hpost
+    have hEq : SSet.yonedaEquiv (simplicialJoinInr E (Δ[0] : SSet.{max u w}) ≫ (pBar ≫ f)) =
+        f.app (op ⦋0⦌) x := by
+      rw [← Category.assoc, SSet.yonedaEquiv_comp, hvertex]
+    rwa [hEq] at hinit'
+
+set_option backward.isDefEq.respectTransparency false in
+/-- **Left exactness of a lifted functor, tested on small cocones.** For a small
+quasicategory `D` with finite limits, a map `g : D ⟶ Y` out of the universe lift of `D`
+is left exact if and only if its opposite sends the lift of every small colimit cocone
+of initial or pushout shape in `Dᵒᵖ` to a colimit cocone. -/
+theorem isLeftExact_lift_iff {D : SSet.{u}} [D.Quasicategory] (hD : AdmitsFiniteColimits D.op)
+    {Y : SSet.{max u w}} [Y.Quasicategory] (g : IndAmbient.lift.{u, w}.obj D ⟶ Y) :
+    IsLeftExact g ↔ ∀ a : InitialPushoutCocone D.op,
+      IsColimitDiagram (IndAmbient.liftCone.{u, w} a.cone ≫
+        (uliftOpIso.{u, w} D).inv ≫ SSet.opFunctor.map g) := by
+  let V := IndAmbient.lift.{u, w}
+  let : D.op.Quasicategory := quasicategory_op
+  let : (V.obj D).Quasicategory :=
+    (LeanFormalizations.Quasicategories.quasicategory_ulift_iff D).2 inferInstance
+  let : (V.obj D.op).Quasicategory :=
+    (LeanFormalizations.Quasicategories.quasicategory_ulift_iff D.op).2 inferInstance
+  let : (V.obj D).op.Quasicategory := quasicategory_op
+  let : Y.op.Quasicategory := quasicategory_op
+  let i := uliftOpIso.{u, w} D
+  have hκ : (Cardinal.aleph0.{max u w}).IsRegular := Cardinal.isRegular_aleph0
+  have hclosed : IsKappaClosed (V.obj D.op) Cardinal.aleph0.{max u w} :=
+    isKappaClosed_aleph0_of_admitsFiniteColimits (admitsFiniteColimits_ulift hD)
+  rw [IsLeftExact, isKappaLeftExact_iff_op, ← preservesFiniteColimits_lift_iff hD]
+  have hiff : IsRightExact (SSet.opFunctor.map g) ↔ IsRightExact (i.inv ≫ SSet.opFunctor.map g) := by
+    constructor
+    · intro h
+      exact (isKappaRightExact_of_isIso hκ i.inv).comp h
+    · intro h
+      have he : SSet.opFunctor.map g = i.hom ≫ (i.inv ≫ SSet.opFunctor.map g) := by
+        rw [Iso.hom_inv_id_assoc]
+      rw [he]
+      exact (isKappaRightExact_of_isIso hκ i.hom).comp h
+  change IsRightExact (SSet.opFunctor.map g) ↔ _
+  rw [hiff, isRightExact_iff_preservesFiniteColimits hclosed]
+  exact ⟨fun h K _ c hc ↦ h ‹_› hc, fun h K hK c hc ↦ let := hK; h K c hc⟩
+
 end
 
 end FiniteLimitCompletion
