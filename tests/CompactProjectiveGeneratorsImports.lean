@@ -60,7 +60,7 @@ example : List Lean.Name := [
   ``HigherToposTheory.isCompactObject_and_isProjectiveObject_iff_preserves,
   ``HigherToposTheory.isCompactObject_and_isProjectiveObject_iff,
   ``HigherToposTheory.isFullyFaithful_of_isGeneratedUnderColimits,
-  ``HigherToposTheory.categoricalEquivalences_of_isFullyFaithful,
+  ``HigherToposTheory.categoricalEquivalences_of_isGeneratedUnderColimits,
   ``HigherToposTheory.IsGeneratedUnderColimits.exists_retract,
   ``HigherToposTheory.finiteCoproductsOf_coproduct,
   ``HigherToposTheory.exists_smallModel_finiteCoproductsOf,

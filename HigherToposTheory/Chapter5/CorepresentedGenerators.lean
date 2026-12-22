@@ -18,7 +18,7 @@ let `F : P ⟶ D` preserve these colimits. Suppose that for every `s` the functo
 
 * `isFullyFaithful_of_isGeneratedUnderColimits`: if `j` and `j ≫ F` are fully faithful, then so is
   `F`.
-* `categoricalEquivalences_of_isFullyFaithful`: if moreover `P` has these colimits and
+* `categoricalEquivalences_of_isGeneratedUnderColimits`: if moreover `P` has these colimits and
   `j ≫ F` generates `D`, then `F` is a categorical equivalence.
 
 This is the argument in the proofs of HTT Propositions 5.1.6.10, 5.3.5.11 and
@@ -155,7 +155,7 @@ theorem isFullyFaithful_of_isGeneratedUnderColimits [S.Quasicategory]
 /-- Let `F` be fully faithful and preserve the colimits indexed by the shapes in `𝒦`, which exist in
 `P`. If the image of `j ≫ F` generates `D` under these colimits, then `F` is a categorical
 equivalence. -/
-theorem categoricalEquivalences_of_isFullyFaithful (hF : SimplicialMap.IsFullyFaithful F)
+theorem categoricalEquivalences_of_isGeneratedUnderColimits (hF : SimplicialMap.IsFullyFaithful F)
     (hP : AdmitsColimitsIndexedBy 𝒦 P) (hFp : PreservesColimitsIndexedBy 𝒦 F)
     (hgen : IsGeneratedUnderColimits 𝒦 (j ≫ F)) : categoricalEquivalences F := by
   refine (categoricalEquivalences_iff_essSurj_and_hasSimplicialHomotopyInverse

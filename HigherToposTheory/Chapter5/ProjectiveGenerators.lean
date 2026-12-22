@@ -163,7 +163,7 @@ theorem categoricalEquivalences_iff_compactProjective
     · intro n
       infer_instance
   · rintro ⟨h₁, h₂, h₃⟩
-    exact categoricalEquivalences_of_isFullyFaithful
+    exact categoricalEquivalences_of_isGeneratedUnderColimits
       (isFullyFaithful_of_compactProjective hC hF h₁ h₂)
       (fun K hK ↦ admitsColimitsIndexedBy_productPreservingPresheaves
         (filteredOrRealizationShapes_le K hK)) hF h₃
@@ -334,7 +334,7 @@ theorem IsSetOfCompactProjectiveGenerators.isEquivalence_of_isSmallModel
         ((hi.mem_iff _).2 ⟨c, ⟨Iso.refl _⟩⟩))
   suffices hgen :
       IsGeneratedUnderColimits smallShapes.{u, u + 1} (productPreservingYoneda D ≫ F) from
-    categoricalEquivalences_of_isFullyFaithful hff
+    categoricalEquivalences_of_isGeneratedUnderColimits hff
       (admitsSmallColimits_productPreservingPresheaves hD) hFs hgen
   intro T hT hcol x
   have hpt : smallShapes.{u, u + 1} (Δ[0] : SSet.{u + 1}) := fun n ↦ inferInstance
