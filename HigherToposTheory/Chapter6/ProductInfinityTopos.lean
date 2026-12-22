@@ -52,7 +52,7 @@ private theorem IsKappaContinuousOfSize.of_le {C D : SSet.{u + 1}} {F : C ⟶ D}
   exists_colimit hK d := hF.exists_colimit (IsKappaFiltered.of_le hK hF.isRegular h) d
   preserves_colimit hK c hc := hF.preserves_colimit (IsKappaFiltered.of_le hK hF.isRegular h) c hc
 
-private theorem isLeftExact_of_isIso {C D : SSet.{u}} [C.Quasicategory] [D.Quasicategory]
+private theorem isLeftExact_isIso_aux {C D : SSet.{u}} [C.Quasicategory] [D.Quasicategory]
     (F : C ⟶ D) [IsIso F] : IsLeftExact F := by
   have : C.op.Quasicategory := quasicategory_op
   have : D.op.Quasicategory := quasicategory_op
@@ -156,12 +156,12 @@ theorem isInfinityTopos_pi [Small.{u} ι] (hX : ∀ i, IsInfinityTopos.{u, u + 1
   · exact (isQuasicategoryLeftAdjoint_piMap hAdj).of_endpointIso T (Iso.refl _) (by simp) (by simp)
   · exact (isFullyFaithful_piMap hX hP hR).comp ((SimplicialFunctor.isGeometricEquivalence_iff _).1
       (SimplicialMap.IsCategoricalEquivalence.of_isIso T.inv)).1
-  · refine (isLeftExact_of_isIso T.hom).comp
+  · refine (isLeftExact_isIso_aux T.hom).comp
       ((isLeftExact_pi_iff hX (admitsFiniteLimits_pi hP hfin) _).2 fun i ↦ ?_)
     rw [Limits.Pi.map_π]
     refine IsKappaLeftExact.comp ?_ (hL i)
     have := (isLeftExact_pi_iff hP (admitsFiniteLimits_pi hP hfin) (𝟙 _)).1
-      (isLeftExact_of_isIso _) i
+      (isLeftExact_isIso_aux _) i
     rwa [Category.id_comp] at this
   · have h := (isKappaContinuousOfSize_piMap hτ fun i ↦ (hκ i).of_le hτ (hle i)).conj_iso T
     rwa [← Limits.Pi.map_comp_map, Category.assoc, ← Category.assoc] at h
@@ -182,7 +182,7 @@ theorem isLeftExact_π (hX : ∀ i, IsInfinityTopos.{u, u + 1} (X i)) (i : ι) :
   have := quasicategory_pi_of_factors hQ
   have := (isLeftExact_pi_iff hQ (admitsFiniteLimits_pi hQ fun j ↦
     admitsFiniteLimits (hX j)) (𝟙 _)).1
-    (isLeftExact_of_isIso _) i
+    (isLeftExact_isIso_aux _) i
   rwa [Category.id_comp] at this
 
 /-- **HTT Proposition 6.3.2.1, the projections.** The geometric morphism `Xᵢ → ∏ Xⱼ` whose inverse
