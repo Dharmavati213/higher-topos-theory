@@ -49,7 +49,8 @@ variable {C : Type u} [Category.{v} C] {D : Type u'} [Category.{v'} D]
 
 /-- The inverse image of an accessible full subcategory under an accessible functor is accessible.
 In contrast to HTT A.2.6.7 the two ranks need not agree. -/
-theorem IsAccessibleSubcategory.inverseImage [IsLocallyPresentable.{w} C] [IsLocallyPresentable.{w} D]
+theorem IsAccessibleSubcategory.inverseImage
+    [IsLocallyPresentable.{w} C] [IsLocallyPresentable.{w} D]
     {P : ObjectProperty D} (hP : IsAccessibleSubcategory.{w} P) (F : C ⥤ D)
     (κ : Cardinal.{w}) [Fact κ.IsRegular] [F.IsCardinalAccessible κ] :
     IsAccessibleSubcategory.{w} (P.inverseImage F) := by
@@ -119,7 +120,8 @@ simplicial model category. -/
 theorem exists_bousfieldLocalization_of_accessible [IsLocallyPresentable.{w} C]
     (hL : IsLeftProper C) (I : MorphismProperty C) [IsSmall.{w} I]
     (hI : cofibrations C = weakSaturation.{w} I) (S : MorphismProperty C)
-    (hS : IsAccessibleSubcategory.{w} (fun f : Arrow C ↦ bousfieldWeakEquivalences T hT S f.hom)) :
+    (hS : IsAccessibleSubcategory.{w}
+      (fun f : Arrow C ↦ bousfieldWeakEquivalences T hT S f.hom)) :
     ∃ M : ModelCategory C,
       modelCofibrations M = modelCofibrations original ∧
       modelWeakEquivalences M = bousfieldWeakEquivalences (A := original) T hT S ∧

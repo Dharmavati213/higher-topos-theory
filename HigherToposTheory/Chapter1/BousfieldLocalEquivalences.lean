@@ -204,7 +204,8 @@ theorem cofibrations_inf_bousfieldWeakEquivalences_eq_llp (hL : IsLeftProper C) 
     refine ⟨hc, (isDerivedLocalEquivalence_iff_mapping_trivialKanFibration T hT hL _ i).2 ?_⟩
     intro X _ hX K L j hj
     exact (hasLiftingProperty_pushoutProduct_terminal_iff T i j).1
-      ((T.hasLiftingProperty_cotensorComparison i j (terminal.from X)).2 (h _ (.cotensor X hX j hj)))
+      ((T.hasLiftingProperty_cotensorComparison i j (terminal.from X)).2
+        (h _ (.cotensor X hX j hj)))
 
 /-- The cofibrations which are `S`-equivalences form a weakly saturated class. -/
 theorem isWeaklySaturated_cofibrations_inf_bousfieldWeakEquivalences (hL : IsLeftProper C) :
