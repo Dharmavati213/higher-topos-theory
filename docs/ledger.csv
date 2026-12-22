@@ -1395,7 +1395,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 7.2.2.21,Remark,7.2.2,749,731,planned,,
 7.2.2.22,Notation,7.2.2,749,731,planned,,
 7.2.2.23,Remark,7.2.2,749,731,planned,,
-7.2.2.24,Lemma,7.2.2,750,732,planned,,
+7.2.2.24,Lemma,7.2.2,750,732,planned,HigherToposTheory.UndercategoryMappingFiber.summandPrecompositionMap | HigherToposTheory.UndercategoryMappingFiber.summandFiberIso | HigherToposTheory.UndercategoryMappingFiber.undercategorySummand | HigherToposTheory.UndercategoryMappingFiber.rlp_monomorphisms_summandPrecompositionMap | HigherToposTheory.UndercategoryMappingFiber.hasSimplicialHomotopyInverse_summandPrecompositionMap,"Homotopy-theoretic part only. For an arrow u of a quasicategory, a target y and a union P of components of the space modeling Map(K, y), precomposition with u restricted to P is a trivial Kan fibration onto Map(1, y) provided the P-summand of each undercategory mapping space Map_{C_{1/}}(u, g) is contractible (fibers via Lemma 5.5.5.12). The printed statement is not claimed: the homotopy sheaf of an n-gerbe as an abelian group object of Disc(X/X), Eilenberg-MacLane objects classified by A, and Proposition 7.2.2.12 (which makes the summand for id_A contractible) are not formalized."
 7.2.2.25,Lemma,7.2.2,751,733,planned,,
 7.2.2.26,Theorem,7.2.2,752,734,planned,,
 7.2.2.27,Corollary,7.2.2,753,735,planned,,
