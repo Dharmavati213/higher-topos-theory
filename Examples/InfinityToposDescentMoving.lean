@@ -33,7 +33,7 @@ example :
       IsCartesianTransformation (arrowSquareVertical 1 ≫ s) ∧ ¬ Mono (H.map squareNorth).left ∧
       HasSmallUniversalColimits.{1, 0} spaces.{0} := by
   have hp : IsCartesianFibration (arrowEndpoint spaces.{0} 1) :=
-    (spacesTopos.hasSmallUniversalColimits (Δ[0] : SSet.{1})).1
+    (spacesTopos.hasSmallUniversalColimits_anyUniverse (Δ[0] : SSet.{1})).1
   have hN' : Cartesian (horizontal 0 ≫ s) := moving_cartesian false 0
   have hW' : Cartesian (vertical 0 ≫ s) := moving_cartesian true 0
   have hN : IsCartesianTransformation (arrowSquareHorizontal 0 ≫ s) := by
@@ -44,7 +44,8 @@ example :
     exact hW'
   obtain ⟨hS, hE⟩ :=
     spacesTopos.isCartesianTransformation_of_pushoutSquare s moving_isPushout hN hW
-  exact ⟨moving_isPushout, hS, hE, north_not_mono, spacesTopos.hasSmallUniversalColimits⟩
+  exact ⟨moving_isPushout, hS, hE, north_not_mono,
+    spacesTopos.hasSmallUniversalColimits_anyUniverse⟩
 
 private theorem adjunction_of_iso' {X Y : SSet.{u}} [Y.Quasicategory] (e : X ≅ Y) :
     IsQuasicategoryLeftAdjoint e.hom e.inv := by

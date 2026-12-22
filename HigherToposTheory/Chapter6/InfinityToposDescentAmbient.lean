@@ -22,7 +22,7 @@ import LeanFormalizations.Quasicategories.FilteredUniverseTransfer
 [HTT Proposition 6.1.3.10](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=566)
 (printed pp. 548–549): in an ∞-topos `X`,
 
-1. colimits are universal (`IsInfinityTopos.hasSmallUniversalColimits`);
+1. colimits are universal (`IsInfinityTopos.hasSmallUniversalColimits_anyUniverse`);
 2. for every pushout square in the arrow ∞-category `Fun(Δ¹, X)` whose two incoming legs
    (`arrowSquareHorizontal 0` and `arrowSquareVertical 0`) are Cartesian transformations, the two
    outgoing legs (`arrowSquareHorizontal 1` and `arrowSquareVertical 1`) are Cartesian
@@ -600,9 +600,9 @@ theorem presheaves_hasCartesianArrowPushouts (C : SSet.{u}) :
 /-! ### HTT Proposition 6.1.3.10 -/
 
 /-- **HTT Proposition 6.1.3.10(1).** Small colimits in an ∞-topos are universal. -/
-theorem IsInfinityTopos.hasSmallUniversalColimits {X : SSet.{max (u + 1) v}}
+theorem IsInfinityTopos.hasSmallUniversalColimits_anyUniverse {X : SSet.{max (u + 1) v}}
     (hX : IsInfinityTopos.{u, v} X) : HasSmallUniversalColimits.{max (u + 1) v, u} X := by
-  let : X.Quasicategory := hX.quasicategory
+  let : X.Quasicategory := hX.quasicategory_of_descent
   obtain ⟨C, -, L, R, hAdj, hR, hL, -⟩ := id hX
   refine hAdj.hasUniversalColimits_smallShapes_of_leftExact hR hL (fun J _ p ↦ ?_)
     (presheaves_hasSmallUniversalColimits.{u, v} C)
@@ -617,7 +617,7 @@ and `arrowSquareVertical 0`) are Cartesian edges for target evaluation, then the
 (`arrowSquareHorizontal 1` and `arrowSquareVertical 1`) are also Cartesian. -/
 theorem IsInfinityTopos.hasCartesianArrowPushouts {X : SSet.{max (u + 1) v}}
     (hX : IsInfinityTopos.{u, v} X) : HasCartesianArrowPushouts X := by
-  let : X.Quasicategory := hX.quasicategory
+  let : X.Quasicategory := hX.quasicategory_of_descent
   obtain ⟨C, -, L, R, hAdj, hR, hL, -⟩ := id hX
   exact hAdj.hasCartesianArrowPushouts_of_leftExact hR hL
     (fun d ↦ presheaves_admitsSmallColimits.{u, v} C d)
@@ -634,9 +634,9 @@ theorem IsInfinityTopos.isCartesianTransformation_of_pushoutSquare {X : SSet.{ma
     (hWest : IsCartesianTransformation (arrowSquareVertical 0 ≫ s)) :
     IsCartesianTransformation (arrowSquareHorizontal 1 ≫ s) ∧
       IsCartesianTransformation (arrowSquareVertical 1 ≫ s) := by
-  let : X.Quasicategory := hX.quasicategory
+  let : X.Quasicategory := hX.quasicategory_of_descent
   have hp : IsCartesianFibration (arrowEndpoint X 1) :=
-    (hX.hasSmallUniversalColimits (Δ[0] : SSet.{max (u + 1) v})).1
+    (hX.hasSmallUniversalColimits_anyUniverse (Δ[0] : SSet.{max (u + 1) v})).1
   obtain ⟨hS, hE⟩ := hX.hasCartesianArrowPushouts s hs
     ((isCartesianTransformation_edge_iff hp _).1 hNorth)
     ((isCartesianTransformation_edge_iff hp _).1 hWest)
@@ -648,7 +648,7 @@ theorem IsInfinityTopos.isCartesianTransformation_of_pushoutSquare {X : SSet.{ma
 theorem IsInfinityTopos.universalColimits_and_cartesianArrowPushouts {X : SSet.{max (u + 1) v}}
     (hX : IsInfinityTopos.{u, v} X) :
     HasSmallUniversalColimits.{max (u + 1) v, u} X ∧ HasCartesianArrowPushouts X :=
-  ⟨hX.hasSmallUniversalColimits, hX.hasCartesianArrowPushouts⟩
+  ⟨hX.hasSmallUniversalColimits_anyUniverse, hX.hasCartesianArrowPushouts⟩
 
 end
 

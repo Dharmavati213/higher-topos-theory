@@ -1401,10 +1401,10 @@ example : List Lean.Name :=
 -- InfinityToposDescentMoving
 example : List Lean.Name :=
   [ ``IsInfinityTopos.universalColimits_and_cartesianArrowPushouts
-  , ``IsInfinityTopos.hasSmallUniversalColimits
+  , ``IsInfinityTopos.hasSmallUniversalColimits_anyUniverse
   , ``IsInfinityTopos.hasCartesianArrowPushouts
   , ``IsInfinityTopos.isCartesianTransformation_of_pushoutSquare
-  , ``IsInfinityTopos.quasicategory
+  , ``IsInfinityTopos.quasicategory_of_descent
   , ``IsQuasicategoryLeftAdjoint.hasCartesianArrowPushouts_of_leftExact
   , ``functorSpaces_hasCartesianArrowPushouts
   , ``isPushoutSquare_arrow_iff

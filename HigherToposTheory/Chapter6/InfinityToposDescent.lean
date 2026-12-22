@@ -37,7 +37,7 @@ import all LeanFormalizations.Quasicategories.CartesianTriangleCancellation
 [HTT Proposition 6.1.3.10](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=566)
 (printed pp. 548–549): in an ∞-topos `X`,
 
-1. colimits are universal (`IsInfinityTopos.hasSmallUniversalColimits`);
+1. colimits are universal (`IsInfinityTopos.hasSmallUniversalColimits_anyUniverse`);
 2. for every pushout square in the arrow ∞-category `Fun(Δ¹, X)` whose two incoming legs
    (`arrowSquareHorizontal 0` and `arrowSquareVertical 0`) are Cartesian transformations, the two
    outgoing legs (`arrowSquareHorizontal 1` and `arrowSquareVertical 1`) are Cartesian
@@ -486,7 +486,7 @@ theorem IsQuasicategoryLeftAdjoint.hasCartesianArrowPushouts_of_leftExact
 /-! ### Section 5: HTT Proposition 6.1.3.10 -/
 
 /-- Every ∞-topos is a quasicategory. -/
-theorem IsInfinityTopos.quasicategory {X : SSet.{max (u + 1) v}}
+theorem IsInfinityTopos.quasicategory_of_descent {X : SSet.{max (u + 1) v}}
     (hX : IsInfinityTopos.{u, v} X) : X.Quasicategory := by
   obtain ⟨_, _, _, _, ⟨M, -, -⟩, -, -, -⟩ := hX
   exact M.targetQuasicategory
