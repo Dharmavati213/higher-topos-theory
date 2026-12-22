@@ -1490,5 +1490,8 @@ example : List Lean.Name := [
   ``IsLocalizationEndofunctor.essentialImageProperty_colimitConeApex,
   ``IsLocalizationEndofunctor.exists_isLeftExactReflection,
   ``isColimitDiagram_comp_fullSubcategory_ι,
+  ``isLocalizationEndofunctor_id,
+  ``isAccessibleLeftExactLocalization_id,
+  ``essentialImageProperty_id,
   ``IsLeftExactReflection.isAccessibleLeftExactLocalization,
   ``exists_isAccessibleLeftExactLocalization_localizationIntersection]

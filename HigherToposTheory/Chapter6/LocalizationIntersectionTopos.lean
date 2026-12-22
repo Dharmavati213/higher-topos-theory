@@ -279,17 +279,33 @@ theorem IsLeftExactReflection.isAccessibleLeftExactLocalization [X.Quasicategory
 
 /-! ### HTT Lemma 6.3.3.4 -/
 
+/-- The identity is a localization endofunctor. -/
+theorem isLocalizationEndofunctor_id [X.Quasicategory] : IsLocalizationEndofunctor (𝟙 X) :=
+  ⟨X, inferInstance, 𝟙 X, 𝟙 X,
+    isQuasicategoryLeftAdjoint_of_areHomotopic_id ⟨Iso.refl _⟩ ⟨Iso.refl _⟩,
+    ((SimplicialMap.isGeometricEquivalence_iff _).1
+      (SimplicialMap.IsCategoricalEquivalence.id X)).1,
+    NaturallyEquivalent.refl _⟩
+
+/-- The identity of an ∞-category with small colimits is an accessible left exact
+localization. -/
+theorem isAccessibleLeftExactLocalization_id [X.Quasicategory]
+    (hC : PresheafAmbient.AdmitsSmallColimits.{u} X) :
+    IsAccessibleLeftExactLocalization.{u} (𝟙 X) :=
+  ⟨isLocalizationEndofunctor_id,
+    isLeftExact_of_isCategoricalEquivalence (SimplicialMap.IsCategoricalEquivalence.id X),
+    Cardinal.aleph0, inferInstance, inferInstance, Cardinal.isRegular_aleph0,
+    fun _ d ↦ hC d, fun _ c hc ↦ (congrArg IsColimitDiagram (Category.comp_id c)).mpr hc⟩
+
 /-- The identity is a left exact reflection onto all objects. -/
 private theorem exists_isLeftExactReflection_id [X.Quasicategory] :
     ∃ η : (Δ[1] : SSet.{v}) ⟶ (ihom X).obj X,
-      IsLeftExactReflection (essentialImageProperty (𝟙 X)) η := by
-  have hid := SimplicialMap.IsCategoricalEquivalence.id X
-  refine IsLocalizationEndofunctor.exists_isLeftExactReflection ⟨X, inferInstance, 𝟙 X, 𝟙 X,
-    isQuasicategoryLeftAdjoint_of_areHomotopic_id ⟨Iso.refl _⟩ ⟨Iso.refl _⟩,
-    ((SimplicialMap.isGeometricEquivalence_iff _).1 hid).1, NaturallyEquivalent.refl _⟩
-    (isLeftExact_of_isCategoricalEquivalence hid)
+      IsLeftExactReflection (essentialImageProperty (𝟙 X)) η :=
+  isLocalizationEndofunctor_id.exists_isLeftExactReflection
+    (isLeftExact_of_isCategoricalEquivalence (SimplicialMap.IsCategoricalEquivalence.id X))
 
-private theorem essentialImageProperty_id (y : X.HomotopyCategory) :
+/-- Every object lies in the essential image of the identity. -/
+theorem essentialImageProperty_id (y : X.HomotopyCategory) :
     essentialImageProperty (𝟙 X) y :=
   ⟨y, ⟨eqToIso (by
     induction y using SSet.HomotopyCategory.rec with
