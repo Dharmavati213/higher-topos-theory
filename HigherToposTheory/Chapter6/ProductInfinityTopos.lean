@@ -142,8 +142,10 @@ theorem isInfinityTopos_pi [Small.{u} ι] (hX : ∀ i, IsInfinityTopos.{u, u + 1
     IsInfinityTopos.{u, u + 1} (∏ᶜ X) := by
   choose C hC L R hAdj hR hL κ hκ using hX
   let P (i : ι) := PresheafAmbient.presheaves.{u, u + 1} (C i)
-  have hP (i : ι) : (P i).Quasicategory := by obtain ⟨M, -, -⟩ := hAdj i; exact M.sourceQuasicategory
-  have hX (i : ι) : (X i).Quasicategory := by obtain ⟨M, -, -⟩ := hAdj i; exact M.targetQuasicategory
+  have hP (i : ι) : (P i).Quasicategory := by
+    obtain ⟨M, -, -⟩ := hAdj i; exact M.sourceQuasicategory
+  have hX (i : ι) : (X i).Quasicategory := by
+    obtain ⟨M, -, -⟩ := hAdj i; exact M.targetQuasicategory
   have := quasicategory_pi_of_factors hP
   have := quasicategory_pi_of_factors hX
   have hS := quasicategory_smallSigma C hC
@@ -158,7 +160,8 @@ theorem isInfinityTopos_pi [Small.{u} ι] (hX : ∀ i, IsInfinityTopos.{u, u + 1
       ((isLeftExact_pi_iff hX (admitsFiniteLimits_pi hP hfin) _).2 fun i ↦ ?_)
     rw [Limits.Pi.map_π]
     refine IsKappaLeftExact.comp ?_ (hL i)
-    have := (isLeftExact_pi_iff hP (admitsFiniteLimits_pi hP hfin) (𝟙 _)).1 (isLeftExact_of_isIso _) i
+    have := (isLeftExact_pi_iff hP (admitsFiniteLimits_pi hP hfin) (𝟙 _)).1
+      (isLeftExact_of_isIso _) i
     rwa [Category.id_comp] at this
   · have h := (isKappaContinuousOfSize_piMap hτ fun i ↦ (hκ i).of_le hτ (hle i)).conj_iso T
     rwa [← Limits.Pi.map_comp_map, Category.assoc, ← Category.assoc] at h
@@ -177,7 +180,8 @@ theorem isLeftExact_π (hX : ∀ i, IsInfinityTopos.{u, u + 1} (X i)) (i : ι) :
     IsLeftExact (Pi.π X i) := by
   have hQ (j : ι) := (hX j).quasicategory
   have := quasicategory_pi_of_factors hQ
-  have := (isLeftExact_pi_iff hQ (admitsFiniteLimits_pi hQ fun j ↦ admitsFiniteLimits (hX j)) (𝟙 _)).1
+  have := (isLeftExact_pi_iff hQ (admitsFiniteLimits_pi hQ fun j ↦
+    admitsFiniteLimits (hX j)) (𝟙 _)).1
     (isLeftExact_of_isIso _) i
   rwa [Category.id_comp] at this
 

@@ -14,7 +14,8 @@ import HigherToposTheory.Chapter6.LeftExactLocalizations.Forward
 
 This is the dual of `Chapter5/ProductColimits.lean`. A cone in a strict product of quasicategories
 is a limit cone exactly when each projected cone is, as used in the proof of
-[HTT Proposition 6.3.2.1](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=621). A vertex is final
+[HTT Proposition 6.3.2.1](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=621).
+A vertex is final
 exactly when each component is, and left exact functors have left exact products.
 -/
 

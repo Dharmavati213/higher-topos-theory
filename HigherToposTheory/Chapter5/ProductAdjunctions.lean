@@ -23,8 +23,10 @@ import LeanFormalizations.Quasicategories.MappingSpaceCylinderOpposite
 # Products of adjunctions
 
 The strict product of a family of adjunctions between quasicategories is an adjunction, and the
-strict product of fully faithful functors between quasicategories is fully faithful. HTT uses both
-facts in the proof of [HTT Proposition 6.3.2.1](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=621).
+strict product of fully faithful functors between quasicategories is fully faithful. Together they
+show that a product of localizations is a localization. This is used for products of ∞-topoi,
+[HTT Proposition 6.3.2.1](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=621), where HTT argues
+differently, by the criterion 6.1.0.6 (2).
 
 An adjunction is presented by a correspondence `Mᵢ → Δ¹`. The correspondence of the product is the
 fibre product of the `Mᵢ` over `Δ¹`. A map into it is a map to `Δ¹` with a lift to each `Mᵢ`, so
@@ -400,7 +402,8 @@ theorem isQuasicategoryLeftAdjoint_const_of_isInitial {X : SSet.{u}} [X.Quasicat
     IsQuasicategoryLeftAdjoint (SSet.const x : (Δ[0] : SSet.{u}) ⟶ X)
       (stdSimplex.isTerminalObj₀.from X) := by
   have : (Δ[0] : SSet.{u}).Quasicategory := inferInstance
-  refine isQuasicategoryLeftAdjoint_of_fiberInitialSection (MarkedSSet.isCartesianFibration_toPoint X) _
+  refine isQuasicategoryLeftAdjoint_of_fiberInitialSection
+    (MarkedSSet.isCartesianFibration_toPoint X) _
     (stdSimplex.isTerminalObj₀.hom_ext _ _) fun v ↦ ?_
   let p := stdSimplex.isTerminalObj₀.from X
   let b := p.app (op ⦋0⦌) x
@@ -471,7 +474,8 @@ theorem isQuasicategoryLeftAdjoint_π (hX : ∀ j, (X j).Quasicategory) {t : ∀
     by_cases h : i = j
     · subst h
       exact ⟨X i, 𝟙 _, 𝟙 _, 𝟙 _, isQuasicategoryLeftAdjoint_of_areHomotopic_id
-        (by rw [Category.comp_id]; exact .refl _) (by rw [Category.comp_id]; exact .refl _), by simp,
+        (by rw [Category.comp_id]; exact .refl _) (by rw [Category.comp_id]; exact .refl _),
+        by simp,
         fun _ ↦ ⟨inferInstance, by simp⟩, fun h ↦ (h rfl).elim⟩
     · exact ⟨Δ[0], stdSimplex.isTerminalObj₀.from _, SSet.const (t j),
         stdSimplex.isTerminalObj₀.from _, isQuasicategoryLeftAdjoint_const_of_isFinal (ht j), by

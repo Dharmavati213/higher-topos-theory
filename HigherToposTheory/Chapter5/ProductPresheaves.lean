@@ -171,7 +171,8 @@ private theorem exists_glue (hk : ∀ d, Function.Bijective
 union of the `K' i`. -/
 theorem isIso_piLift_pre_of_bijective (hk : ∀ d, Function.Bijective
     fun x : Σ i, (K' i).obj d ↦ (k x.1).app d x.2) (T : SSet.{v}) :
-    IsIso (Pi.lift fun i ↦ (pre (k i)).app T : (ihom K).obj T ⟶ ∏ᶜ fun i ↦ (ihom (K' i)).obj T) := by
+    IsIso (Pi.lift fun i ↦ (pre (k i)).app T :
+      (ihom K).obj T ⟶ ∏ᶜ fun i ↦ (ihom (K' i)).obj T) := by
   apply isIso_of_yoneda_map_bijective
   intro Z
   have hu (x : Z ⟶ (ihom K).obj T) (i : ι) :
