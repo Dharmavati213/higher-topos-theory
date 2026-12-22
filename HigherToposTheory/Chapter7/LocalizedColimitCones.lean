@@ -66,7 +66,8 @@ private theorem exists_isIso_fullSubcategory_of_le {P W : ObjectProperty C.Homot
       IsIso ψ ∧ ψ ≫ (fullSubcategory C P).ι =
         (fullSubcategory (fullSubcategory C W : SSet.{u}) _).ι ≫ (fullSubcategory C W).ι := by
   let A := fullSubcategory C W
-  let P' : ObjectProperty (A : SSet.{u}).HomotopyCategory := P.inverseImage (mapHomotopyCategory A.ι)
+  let P' : ObjectProperty (A : SSet.{u}).HomotopyCategory :=
+    P.inverseImage (mapHomotopyCategory A.ι)
   have hle : fullSubcategory C P ≤ A := fun d x hx v ↦ h _ (hx v)
   let φ : (fullSubcategory C P : SSet.{u}) ⟶ (fullSubcategory (A : SSet.{u}) P' : SSet.{u}) :=
     Subcomplex.lift (Subcomplex.homOfLE hle) (range_le_fullSubcategory_of_vertices P' _ fun x ↦
@@ -94,7 +95,8 @@ consists of objects with a property `P`, and let `e` be a `P`-localization of it
 target `t`. Then the same diagram has a colimit cone in the full subcategory of the objects with the
 property `P`, with a cone point equivalent to `t`. -/
 theorem exists_isColimitDiagram_fullSubcategory_of_isLocalizationMorphism
-    {P : ObjectProperty C.HomotopyCategory} {q : simplicialRightCone K ⟶ C} (hq : IsColimitDiagram q)
+    {P : ObjectProperty C.HomotopyCategory} {q : simplicialRightCone K ⟶ C}
+    (hq : IsColimitDiagram q)
     (hK : ∀ k : K _⦋0⦌, P (HomotopyCategory.mk
       ((simplicialRightConeDiagram.app K ≫ q).app (op ⦋0⦌) k)))
     {t : C _⦋0⦌} (e : Edge (colimitConeApex q) t)
@@ -112,7 +114,8 @@ theorem exists_isColimitDiagram_fullSubcategory_of_isLocalizationMorphism
   let : (A : SSet.{u}).Quasicategory := fullSubcategory_quasicategory W
   have hi : SimplicialMap.IsFullyFaithful i := isFullyFaithful_fullSubcategory_ι W
   let P' : ObjectProperty (A : SSet.{u}).HomotopyCategory := P.inverseImage (mapHomotopyCategory i)
-  let : (fullSubcategory (A : SSet.{u}) P' : SSet.{u}).Quasicategory := fullSubcategory_quasicategory P'
+  let : (fullSubcategory (A : SSet.{u}) P' : SSet.{u}).Quasicategory :=
+    fullSubcategory_quasicategory P'
   have he' := (isLocalizationMorphism_iff_isIso_precompose_edge P e).1 he
   -- The localization `e` as an edge of `A`.
   have ht : t ∈ A.obj (op ⦋0⦌) := (mem_fullSubcategory_obj_zero W _).2 (.inl he'.1)
@@ -135,7 +138,9 @@ theorem exists_isColimitDiagram_fullSubcategory_of_isLocalizationMorphism
     by_cases hc : P (HomotopyCategory.mk c)
     · refine ⟨SSet.yonedaEquiv.symm (Edge.id (X := (A : SSet.{u})) ⟨c, hcA⟩).edge, edgeMap_source _,
         (isLocalizationMorphism_iff_isIso_precompose_edge P' _).2 ⟨hc, fun z _ ↦ ?_⟩⟩
-      have := (isIso_eEdge_iff (Edge.id (X := (A : SSet.{u})) ⟨c, hcA⟩)).2 (by rw [HomotopyCategory.homMk_id]; infer_instance)
+      have := (isIso_eEdge_iff (Edge.id (X := (A : SSet.{u})) ⟨c, hcA⟩)).2 (by
+        rw [HomotopyCategory.homMk_id]
+        infer_instance)
       exact isIso_preHom (eEdge (Edge.id (X := (A : SSet.{u})) ⟨c, hcA⟩)) _
     · obtain rfl : c = colimitConeApex q := congrArg HomotopyCategory.objEquiv
         (((mem_fullSubcategory_obj_zero W _).1 hcA).resolve_left hc)
@@ -169,7 +174,8 @@ theorem exists_isColimitDiagram_fullSubcategory_of_isLocalizationMorphism
   have hv : q'.app (op ⦋0⦌) v = ⟨x, hx⟩ := Subtype.ext (apex q).symm
   let t' : (fullSubcategory (A : SSet.{u}) P' : SSet.{u}) _⦋0⦌ :=
     ⟨⟨t, ht⟩, (mem_fullSubcategory_obj_zero P' _).2 he'.1⟩
-  have e₁ : HomotopyCategory.mk (L.app (op ⦋0⦌) ⟨x, hx⟩) ≅ HomotopyCategory.mk (r.app (op ⦋0⦌) v) := by
+  have e₁ : HomotopyCategory.mk (L.app (op ⦋0⦌) ⟨x, hx⟩) ≅
+      HomotopyCategory.mk (r.app (op ⦋0⦌) v) := by
     have := (EquivalenceCylinderBoundaryReduction.isEquivalenceCylinder_iff E).1 hE v
     have h₀ : L.app (op ⦋0⦌) ⟨x, hx⟩ = (SSet.ι₀ ≫ E).app (op ⦋0⦌) v := by
       rw [hE₀, ← hv]
@@ -184,7 +190,8 @@ theorem exists_isColimitDiagram_fullSubcategory_of_isLocalizationMorphism
         ((isLocalizationMorphism_iff_isIso_precompose_edge P' (ê hx)).1 (hê hx)).2 _
           ((mem_fullSubcategory_obj_zero P' _).1 y.property)
     exact asIso (homMk ((ê hx).map L))
-  obtain ⟨e₃⟩ : Nonempty (HomotopyCategory.mk (L.app (op ⦋0⦌) ⟨t, ht⟩) ≅ HomotopyCategory.mk t') := by
+  obtain ⟨e₃⟩ : Nonempty (HomotopyCategory.mk (L.app (op ⦋0⦌) ⟨t, ht⟩) ≅
+      HomotopyCategory.mk t') := by
     obtain ⟨hj⟩ := (isFullyFaithful_fullSubcategory_ι P').ordinary
     have h₁ : (mapHomotopyCategory (fullSubcategory (A : SSet.{u}) P').ι).Full := hj.full
     have h₂ : (mapHomotopyCategory (fullSubcategory (A : SSet.{u}) P').ι).Faithful := hj.faithful

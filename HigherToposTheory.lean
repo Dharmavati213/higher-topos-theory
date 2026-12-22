@@ -1392,3 +1392,9 @@ public import HigherToposTheory.Chapter5.IndObjects
 public import HigherToposTheory.Chapter1.SimplicialGroupFibrations
 public import HigherToposTheory.Chapter7.StrictCompactOpenSheaves
 public import HigherToposTheory.Chapter7.NonHypercompleteCoherentSpace
+public import HigherToposTheory.Chapter1.SubquotientChains
+public import HigherToposTheory.Chapter7.ContinuousMapGeometricMorphism
+public import HigherToposTheory.Chapter7.SmallestNeighborhoodsHypercomplete
+public import HigherToposTheory.Chapter7.LocalizedColimitCones
+public import HigherToposTheory.Chapter7.StrictSheafDiagrams
+public import HigherToposTheory.Chapter7.HypercompleteGlobalSections

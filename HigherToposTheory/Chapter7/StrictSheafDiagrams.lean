@@ -43,7 +43,8 @@ noncomputable section
 
 variable {X : Type u} [TopologicalSpace X] {C : Type u} [SmallCategory C]
 
-private theorem liftedNerveVertex_surjective (x : ((SSet.uliftFunctor.{u + 1, u}).obj (nerve C)) _⦋0⦌) :
+private theorem liftedNerveVertex_surjective
+    (x : ((SSet.uliftFunctor.{u + 1, u}).obj (nerve C)) _⦋0⦌) :
     ∃ c, x = liftedNerveVertex c :=
   ⟨nerveEquiv x.down, congrArg ULift.up (nerveEquiv.symm_apply_apply x.down).symm⟩
 
@@ -70,7 +71,8 @@ private theorem strictDiagram_vertex (c : C) :
     exact congrArg ULift.up (CategoryTheory.Functor.ext (fun _ ↦ rfl) fun _ _ _ ↦
       Prod.ext ((Category.id_comp _).trans (Category.comp_id _)).symm
         ((Category.id_comp _).trans (Category.id_comp _)).symm)
-  rw [strictDiagram, curry_vertex, ← Category.assoc, h, Category.assoc, strictKanDiagramNerve_restrict]
+  rw [strictDiagram, curry_vertex, ← Category.assoc, h, Category.assoc,
+    strictKanDiagramNerve_restrict]
   rfl
 
 private theorem strictDiagram_evalAtVertex (U : CompactOpen (ULift.{u + 1} X)) :
@@ -147,7 +149,8 @@ theorem exists_sheavesOfSpace_diagram_of_strict [PrespectralSpace (ULift.{u + 1}
 /-! ### Colimit cones -/
 
 /-- The apex of the right cone as a cocone on the inclusion of the original category. -/
-@[expose] def rightConeCocone (C : Type u) [SmallCategory C] : Cocone (OrdinaryRightCone.incl C) where
+@[expose] def rightConeCocone (C : Type u) [SmallCategory C] :
+    Cocone (OrdinaryRightCone.incl C) where
   pt := OrdinaryRightCone.apex C
   ι := { app := fun a ↦ Join.edge a (ULift.up 0) }
 

@@ -29,8 +29,8 @@ import all HigherToposTheory.Chapter7.InfinityToposPoints
 Let `p : Y ⟶ X` be a continuous map of small topological spaces. We show that the direct image
 `p_* : Shv(Y) ⟶ Shv(X)` of sheaves of spaces is the direct image of a geometric morphism: it has a
 left exact left adjoint `p^*` (`exists_inverseImage_sheavesOfSpace`,
-`geometricMorphismOfContinuousMap`). The global sections of sheaves, as a functor to `spaces`, have a
-left exact left adjoint too (`exists_leftAdjoint_sheafEvaluation_top`).
+`geometricMorphismOfContinuousMap`). The global sections functor from sheaves to `spaces` has a left
+exact left adjoint too (`exists_leftAdjoint_sheafEvaluation_top`).
 
 It follows that `p_*` preserves hypercomplete objects, because `p^*` preserves `∞`-connective
 morphisms (`GeometricMorphism.mem_hypercompletion_pushforward`,
@@ -48,7 +48,8 @@ adjoints; for the second see `Chapter7/MonotoneCollage.lean`.
 public section
 
 open CategoryTheory Limits MonoidalCategory MonoidalClosed Opposite SSet TopologicalSpace
-open HigherToposTheory.LocalizationLeftAdjoints HigherToposTheory.FunctorFilteredColimits HigherToposTheory.MonotoneCollage
+open HigherToposTheory.LocalizationLeftAdjoints HigherToposTheory.FunctorFilteredColimits
+open HigherToposTheory.MonotoneCollage
 open SSet.HomotopyCategory (homMk)
 open scoped Simplicial
 
@@ -75,7 +76,8 @@ private theorem isEquivalenceEdge_representedEdge_iff {C : SSet.{u}} [C.Quasicat
       IsEquivalenceEdge (representedEdge z f) ↔ IsIso (homotopyHomPrecompose
         (homotopyEnrichmentEdge e') (SimplicialMap.homotopyEnrichmentVertex C z)) := by
     subst a' b'
-    rw [← Edge.ext he', homotopyEnrichmentEdge_raw, ← isIso_nativePrecomposition_iff_representedEdge]
+    rw [← Edge.ext he', homotopyEnrichmentEdge_raw,
+      ← isIso_nativePrecomposition_iff_representedEdge]
     exact isIso_nativePrecomposition_iff_isIso_eHomWhiskerRight z f
   exact step e (edgeMap_source e) (edgeMap_target e) (Equiv.apply_symm_apply _ _)
 
@@ -142,7 +144,8 @@ theorem IsNConnective.isLocalizationMorphism_hypercompletion {C : SSet.{u}} [C.Q
     IsLocalizationMorphism (fun x ↦ LocalEquivalences.IsLocal (infinityConnectiveEdges C)
       (HomotopyCategory.objEquiv x)) (SSet.yonedaEquiv.symm e.edge) :=
   (isLocalizationMorphism_iff_isIso_precompose_edge _ e).2 ⟨(mem_hypercompletion_vertex_iff b).1 hb,
-    fun z hz ↦ (isEquivalenceEdge_representedEdge_iff e z).1 (hz _ (mem_infinityConnectiveEdges he))⟩
+    fun z hz ↦ (isEquivalenceEdge_representedEdge_iff e z).1
+      (hz _ (mem_infinityConnectiveEdges he))⟩
 
 /-- **The direct image of a geometric morphism preserves hypercomplete objects**, because the
 inverse image preserves `∞`-connective morphisms. -/
@@ -219,7 +222,8 @@ private theorem exists_leftAdjoint_lowerSets (P : Type (u + 1)) [Order.Frame P] 
 variable {X Y : Type (u + 1)} [TopologicalSpace X] [TopologicalSpace Y]
 
 /-- The sheafification of presheaves on the lower sets of open subsets. -/
-private theorem exists_sheafification_lowerSets (Y : Type (u + 1)) [TopologicalSpace Y] [Small.{u} Y] :
+private theorem exists_sheafification_lowerSets (Y : Type (u + 1)) [TopologicalSpace Y]
+    [Small.{u} Y] :
     ∃ (L : (ihom (nerve (LowerSet (Opens Y))ᵒᵖ)).obj spaces.{u} ⟶
         (sheavesOfSpace Y spaces.{u} : SSet.{u + 1}))
       (N : (sheavesOfSpace Y spaces.{u} : SSet.{u + 1}) ⟶
@@ -235,7 +239,8 @@ private theorem exists_sheafification_lowerSets (Y : Type (u + 1)) [TopologicalS
 /-- **The inverse image of sheaves of spaces.** The direct image along a continuous map `p` of small
 topological spaces has a left exact left adjoint. -/
 theorem exists_inverseImage_sheavesOfSpace [Small.{u} X] [Small.{u} Y] (p : C(Y, X)) :
-    ∃ L : (sheavesOfSpace X spaces.{u} : SSet.{u + 1}) ⟶ (sheavesOfSpace Y spaces.{u} : SSet.{u + 1}),
+    ∃ L : (sheavesOfSpace X spaces.{u} : SSet.{u + 1}) ⟶
+        (sheavesOfSpace Y spaces.{u} : SSet.{u + 1}),
       IsQuasicategoryLeftAdjoint L (sheafDirectImage p spaces.{u}) ∧ IsLeftExact L := by
   have : Small.{u} (Opens X) :=
     small_of_injective (β := Set X) (f := fun U ↦ (U : Set X)) SetLike.coe_injective
@@ -279,7 +284,8 @@ theorem exists_leftAdjoint_sheafEvaluation_top [Small.{u} Y] :
   let m : Q →o LowerSet (Opens Y) := ⟨fun _ ↦ q ⊤, fun _ _ _ ↦ le_rfl⟩
   obtain ⟨L, N, hLN, hL, hN⟩ := exists_sheafification_lowerSets Y
   obtain ⟨E, hE, hlex, -, -⟩ := exists_leftAdjoint_collage m
-    (fun S ↦ ⟨PUnit.unit, fun V _ ↦ (le_top : V ≤ ⊤)⟩) fun S _ _ hU _ ↦ ⟨PUnit.unit, le_rfl, le_rfl, hU⟩
+    (fun S ↦ ⟨PUnit.unit, fun V _ ↦ (le_top : V ≤ ⊤)⟩)
+    fun S _ _ hU _ ↦ ⟨PUnit.unit, le_rfl, le_rfl, hU⟩
   let v : (nerve Qᵒᵖ) _⦋0⦌ := posetOpVertex PUnit.unit
   have : ∀ d, Subsingleton ((nerve Qᵒᵖ).obj d) := fun d ↦
     ⟨fun x y ↦ ComposableArrows.ext

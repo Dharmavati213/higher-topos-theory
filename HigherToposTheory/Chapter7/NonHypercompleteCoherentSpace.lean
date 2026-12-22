@@ -146,7 +146,8 @@ instance : QuasiSeparatedSpace Sequences.{u} :=
 open Classical in
 /-- A chain `σ₀, …, σₙ` lies over the point whose `i`-th coordinate is `left` if `i` belongs to no
 `σⱼ`, is `right` if `i` belongs to every `σⱼ`, and is generic otherwise. -/
-private noncomputable def cell {n : SimplexCategoryᵒᵖ} (σ : Chain (Finset ℕ) n) : Sequences.{u} := fun i ↦
+private noncomputable def cell {n : SimplexCategoryᵒᵖ} (σ : Chain (Finset ℕ) n) :
+    Sequences.{u} := fun i ↦
   if ∀ j, i ∉ σ j then left else if ∀ j, i ∈ σ j then right else generic
 
 private theorem cell_of_forall_notMem {n : SimplexCategoryᵒᵖ} {σ : Chain (Finset ℕ) n} {i : ℕ}
@@ -254,8 +255,9 @@ private noncomputable def modifyHomotopy {K : SSet.{u}} {U V : (CompactOpen Sequ
         refine Subtype.ext ?_
         have h : (g.app n (K.map θ t)).1 = push (over U.unop.1 _) (Chain.map θ) (g.app m t).1 :=
           congrArg Subtype.val (ConcreteCategory.congr_hom (g.naturality θ) t)
-        change push (over V.unop.1 _) (modify e (vertices b ∘ θ.unop.toOrderHom)) (g.app n (K.map θ t)).1 =
-          push (over V.unop.1 _) (Chain.map θ) (push (over V.unop.1 _) (modify e (vertices b)) (g.app m t).1)
+        change push (over V.unop.1 _) (modify e (vertices b ∘ θ.unop.toOrderHom))
+            (g.app n (K.map θ t)).1 = push (over V.unop.1 _) (Chain.map θ)
+              (push (over V.unop.1 _) (modify e (vertices b)) (g.app m t).1)
         rw [h]
         exact (push_push (Chain.map θ) (modify e (vertices b ∘ θ.unop.toOrderHom)) _ fun σ _ h ↦
           hVU _ h _ fun i' hi ↦ (cell_modify (he i' hi) _ _).symm).trans

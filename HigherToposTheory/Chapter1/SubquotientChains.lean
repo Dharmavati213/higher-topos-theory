@@ -28,8 +28,8 @@ when omitting simplices is a functor on `J` (`chainDiagram`).
   smaller.
 * `isPullback_chainDiagram`: a square which corresponds to a union `p ∪ q` and the intersection
   `p ∩ q` is a pullback square.
-* `chainCoconeIsColimit`: a filtered union of sets of simplices corresponds to a colimit.
-* `coefficientSum_chainDiagram_map`: a map of the diagram which omits nothing preserves the sum of
+* `nonempty_isColimit_chainDiagram`: a filtered union of sets of simplices corresponds to a colimit.
+* `coefficientSum_push`: a map of the diagram which omits nothing preserves the sum of
   the coefficients.
 -/
 
@@ -321,7 +321,8 @@ theorem nonempty_isColimit_chainDiagram {I : Type u} [SmallCategory I] [Category
       have key (s : Finset (Chain T n)) (hs : ∀ σ ∈ s, σ ∈ p c.pt n) :
           ∃ a, ∀ σ ∈ s, σ ∈ p (F.obj a) n := by
         induction s using Finset.induction_on with
-        | empty => exact ⟨Classical.choice CategoryTheory.IsFiltered.nonempty, fun σ hσ ↦ by simp at hσ⟩
+        | empty =>
+          exact ⟨Classical.choice CategoryTheory.IsFiltered.nonempty, fun σ hσ ↦ by simp at hσ⟩
         | insert σ s _ ih =>
           obtain ⟨a, ha⟩ := ih fun σ hσ ↦ hs σ (Finset.mem_insert_of_mem hσ)
           obtain ⟨b, hb⟩ := Set.mem_iUnion.1 (h' n ▸ hs σ (Finset.mem_insert_self _ _))
