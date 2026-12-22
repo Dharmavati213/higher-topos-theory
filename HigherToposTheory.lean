@@ -1182,6 +1182,9 @@ public import HigherToposTheory.Chapter5.LocalizationUniversalProperty
 public import HigherToposTheory.Chapter5.RelativeColimitProductCones
 public import HigherToposTheory.Chapter5.IdempotentCompletionInitial
 public import HigherToposTheory.Chapter6.PresheafUniversalColimits
+public import HigherToposTheory.Chapter6.PresheafGiraudColimits
+public import HigherToposTheory.Chapter6.PresheafGiraudLimits
+public import HigherToposTheory.Chapter6.PresheafGiraudUniversality
 public import HigherToposTheory.Chapter6.GroupoidObjects
 public import HigherToposTheory.Chapter6.GroupoidResolutionMappings
 public import HigherToposTheory.Chapter6.GroupoidResolutionAugmentation
