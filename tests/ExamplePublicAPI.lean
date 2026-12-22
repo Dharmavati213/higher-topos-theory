@@ -1113,4 +1113,8 @@ example : List Lean.Name :=
     ``HigherToposTheory.isGermEquivalence_of_isFiberProductClosed,
     ``HigherToposTheory.ClosedGermDatum,
     ``HigherToposTheory.ClosedGermDatum.α,
-    ``HigherToposTheory.ClosedGermDatum.isGermEquivalence_of_isFiberProductClosed]
+    ``HigherToposTheory.ClosedGermDatum.isGermEquivalence_of_isFiberProductClosed,
+    ``HigherToposTheory.areHomotopic_transformationEdge_of_isColimitDiagram,
+    ``HigherToposTheory.LiftsSectionComponents,
+    ``HigherToposTheory.isEffectiveEpimorphism_germEdge,
+    ``HigherToposTheory.ClosedGermDatum.isGermEquivalence_of_liftsSectionComponents]
