@@ -13,7 +13,7 @@ open CategoryTheory MonoidalCategory MonoidalClosed Opposite SSet HigherToposThe
 open HigherToposTheory.FunctorFilteredColimits
 open scoped Simplicial
 
-universe u
+universe u v
 
 namespace HigherToposTheoryExamples.ToposFilteredColimits
 
@@ -32,5 +32,15 @@ theorem isPullbackSquare_colimitConeApex {X I : SSet.{u + 1}} [X.Quasicategory]
 /-- The ∞-topos of spaces has left exact filtered colimits. -/
 example : HasLeftExactFilteredColimits.{u + 1, u} spaces.{u} :=
   isInfinityTopos_spaces.hasLeftExactFilteredColimits
+
+/-- Presheaves have left exact filtered colimits in a strictly larger ambient universe as well. -/
+example (C : SSet.{u}) :
+    HasLeftExactFilteredColimits.{u + 2, u} (PresheafAmbient.presheaves.{u, u + 2} C) :=
+  PresheafAmbient.hasLeftExactFilteredColimits_presheaves C
+
+/-- An ∞-topos in an arbitrary ambient universe has left exact filtered colimits. -/
+example {X : SSet.{max (u + 1) v}} (hX : IsInfinityTopos.{u, v} X) :
+    HasLeftExactFilteredColimits.{max (u + 1) v, u} X :=
+  hX.hasLeftExactFilteredColimits
 
 end HigherToposTheoryExamples.ToposFilteredColimits

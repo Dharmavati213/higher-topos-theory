@@ -1483,6 +1483,8 @@ example : List Lean.Name := [
   ``IsQuasicategoryLeftAdjoint.leftExactColimitSection_of_reflective,
   ``IsQuasicategoryLeftAdjoint.admitsFiniteColimits_op_of_reflective,
   ``FunctorFilteredColimits.LeftExactColimit.nonempty_of_iso,
+  ``FunctorFilteredColimits.LeftExactColimit.nonempty_ulift,
+  ``isLeftExact_uliftFunctor_map,
   ``hasLeftExactFilteredColimits_printedPresheaves,
   ``PresheafAmbient.hasLeftExactFilteredColimits_presheaves,
   ``PresheafAmbient.hasLeftExactFilteredColimits_presheaves_self,
