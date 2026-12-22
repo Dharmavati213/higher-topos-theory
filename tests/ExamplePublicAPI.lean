@@ -1477,4 +1477,5 @@ example : List Lean.Name :=
 example : List Lean.Name :=
   [``HasLocalicEnvelope, ``IsNTopos.hasLocalicEnvelope_self, ``isNTopos_truncatedPresheaves,
     ``truncationRestriction, ``truncationRestriction_vertex, ``geometricVertex,
-    ``isGeometricPushforward_of_categoricalEquivalences]
+    ``isGeometricPushforward_of_categoricalEquivalences, ``IsNLocalic, ``IsLocalic,
+    ``IsNTopos.isNLocalic_self, ``IsNTopos.categoricalEquivalences_truncationRestriction]

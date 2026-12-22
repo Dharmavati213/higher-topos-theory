@@ -14,4 +14,7 @@ example : List Lean.Name :=
     ``IsGeometricPushforward.restrict_truncatedObjects, ``truncationRestriction,
     ``truncationRestriction_ι_map, ``truncationRestriction_vertex,
     ``LocalicRestrictionEquivalence, ``localicComparison, ``HasLocalicEnvelope,
-    ``IsNTopos.isIso_truncatedObjects_ι, ``IsNTopos.hasLocalicEnvelope_self]
+    ``IsNTopos.isIso_truncatedObjects_ι, ``IsNTopos.hasLocalicEnvelope_self,
+    ``geometricPostcomp_comp, ``geometricPostcomp_id, ``isIso_geometricPostcomp,
+    ``IsNLocalic, ``IsLocalic, ``IsLocalic.isInfinityTopos, ``IsNLocalic.isNTopos,
+    ``IsNTopos.categoricalEquivalences_truncationRestriction, ``IsNTopos.isNLocalic_self]

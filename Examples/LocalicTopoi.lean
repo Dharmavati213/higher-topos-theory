@@ -11,6 +11,8 @@ import HigherToposTheory.Chapter6.TruncatedObjectLocalizations
    satisfies Proposition 6.4.5.7 with `m = n`.
 2. Restriction to `k`-truncated objects sends the identity geometric morphism of an ∞-topos `Y` to
    the identity geometric morphism of `τ≤k Y`, for every `k`.
+3. For every `n` and every small ∞-category `C`, the `n`-topos `𝒫_{≤n-1}(C)` is `n`-localic
+   (Definition 6.4.5.8).
 -/
 
 open CategoryTheory Limits HigherToposTheory Opposite SSet
@@ -46,6 +48,12 @@ theorem truncationRestriction_id {Y : SSet.{max (u + 1) v}} (hY : IsInfinityTopo
   congr 1
   apply (cancel_mono (truncatedObjects k Y).ι).1
   simp
+
+/-- The `n`-topos of `(n-1)`-truncated presheaves on any small ∞-category is `n`-localic. -/
+theorem isNLocalic_truncatedPresheaves (C : SSet.{u}) [C.Quasicategory] (n : ℕ) :
+    IsNLocalic.{u, v} n n
+      (truncatedObjects ((n : ℤ) - 1) (PresheafAmbient.presheaves.{u, v} C)).toSSet :=
+  (isNTopos_truncatedPresheaves.{u, v} C n).isNLocalic_self
 
 end
 
