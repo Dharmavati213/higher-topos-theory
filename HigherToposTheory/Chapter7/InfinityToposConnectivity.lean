@@ -477,13 +477,6 @@ private theorem exists_isInfinityColimit_functorSpaces {J K : SSet.{u + 1}}
     (isInfinityColimit_iff_isColimitDiagram p _).2 ?_⟩
   rwa [Equiv.apply_symm_apply]
 
-private theorem exists_isInfinityColimit_spaces {J : SSet.{u + 1}} [FunctorToTypes.Small.{u} J]
-    (p : J ⟶ spaces.{u}) : ∃ c, IsInfinityColimit p c := by
-  obtain ⟨q, hq, hc⟩ := exists_colimitDiagram_spaces p
-  refine ⟨(simplicialUndercategoryVertexEquiv p).symm ⟨q, hq⟩,
-    (isInfinityColimit_iff_isColimitDiagram p _).2 ?_⟩
-  rwa [Equiv.apply_symm_apply]
-
 /-- **Small colimits of diagrams of spaces are universal.** Pullbacks and small colimits of diagrams
 are computed pointwise, and small colimits in `spaces` are universal (HTT Lemma 6.1.3.14). -/
 theorem functorSpaces_hasSmallUniversalColimits (K : SSet.{u + 1}) :
