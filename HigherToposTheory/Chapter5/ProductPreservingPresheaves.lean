@@ -58,21 +58,21 @@ noncomputable section
 /-- A map of simplicial sets preserves finite products if it carries every product diagram on a
 finite set of objects to a product diagram. -/
 @[expose]
-def PreservesFiniteProductDiagrams {X Y : SSet.{u}} (F : X ⟶ Y) : Prop :=
+def PreservesFiniteProductCones {X Y : SSet.{u}} (F : X ⟶ Y) : Prop :=
   ∀ (A : Type u) [Finite A] (q : simplicialJoin (Δ[0] : SSet.{u}) (nerve (Discrete A)) ⟶ X),
     IsProductDiagram q → IsProductDiagram (q ≫ F)
 
 /-- Preservation of finite products is invariant under equivalence of space-valued functors. -/
-theorem preservesFiniteProductDiagrams_iff_of_areHomotopic {X : SSet.{u + 1}}
+theorem preservesFiniteProductCones_iff_of_areHomotopic {X : SSet.{u + 1}}
     {F G : X ⟶ spaces.{u}} (h : AreHomotopic F G) :
-    PreservesFiniteProductDiagrams F ↔ PreservesFiniteProductDiagrams G :=
+    PreservesFiniteProductCones F ↔ PreservesFiniteProductCones G :=
   forall₄_congr fun _ _ q _ ↦ isLimitDiagram_iff_of_areHomotopic_spaces (h.comp_left q)
 
 /-- The presheaves on `C` that carry finite coproducts of `C` to finite products of spaces. -/
 @[expose]
 def productPreservingPresheafObjects (C : SSet.{u}) :
     ObjectProperty (printedPresheaves C).HomotopyCategory := fun F ↦
-  PreservesFiniteProductDiagrams
+  PreservesFiniteProductCones
     ((functionSpaceVertexEquiv _ _).symm (HomotopyCategory.objEquiv F))
 
 /-- HTT Definition 5.5.8.8. For a small ∞-category `C` with finite coproducts, `P_Σ(C)` is the
@@ -84,8 +84,8 @@ abbrev productPreservingPresheaves (C : SSet.{u}) : (printedPresheaves C).Subcom
 theorem productPreservingPresheafObjects_mk {C : SSet.{u}}
     (F : (SSet.uliftFunctor.{u + 1, u}).obj C.op ⟶ spaces.{u}) :
     productPreservingPresheafObjects C (HomotopyCategory.mk (functionSpaceVertexEquiv _ _ F)) ↔
-      PreservesFiniteProductDiagrams F := by
-  change PreservesFiniteProductDiagrams _ ↔ _
+      PreservesFiniteProductCones F := by
+  change PreservesFiniteProductCones _ ↔ _
   erw [Equiv.symm_apply_apply]
 
 namespace ProductPreservingPresheaves
@@ -123,7 +123,6 @@ private theorem double_op_diagram {J J' X : SSet.{u}} (e : J.op ≅ J') (q : J �
     (opFunctorCompOpFunctorIso.app J).hom ≫ q := opFunctorCompOpFunctorIso.hom.naturality q
   rw [h, Iso.inv_hom_id_assoc]
 
-set_option backward.isDefEq.respectTransparency false in
 /-- The section test for a cocone and an object is the section test for the opposite cone. -/
 private theorem overSections_iff_opUnder {K X : SSet.{u}} (z : X _⦋0⦌)
     (q : simplicialJoin K (Δ[0] : SSet.{u}) ⟶ X) :
@@ -297,7 +296,7 @@ private theorem isLimitDiagram_op_discrete_iff {A : Type u} {X : SSet.{u}}
 private theorem isLimitDiagram_presheafCone_comp {C : SSet.{u}} {A : Type (u + 1)} [Finite A]
     {q : simplicialJoin (nerve (Discrete A)) (Δ[0] : SSet.{u + 1}) ⟶ U.{u}.obj C}
     (hq : IsCoproductDiagram q) {F : U.{u}.obj C.op ⟶ spaces.{u}}
-    (hF : PreservesFiniteProductDiagrams F) : IsLimitDiagram (presheafCone q ≫ F) := by
+    (hF : PreservesFiniteProductCones F) : IsLimitDiagram (presheafCone q ≫ F) := by
   rw [isLimitDiagram_op_discrete_iff, ← Category.assoc]
   exact hF A _ ((isLimitDiagram_op_discrete_iff _).1 (isLimitDiagram_presheafCone hq))
 
@@ -313,9 +312,9 @@ private theorem exists_presheafCone_eq {C : SSet.{u}} {K : SSet.{u + 1}}
 
 /-- A presheaf preserves finite products exactly when it carries the opposite of every finite
 coproduct cocone of `C` to a limit cone. -/
-private theorem preservesFiniteProductDiagrams_iff {C : SSet.{u}}
+private theorem preservesFiniteProductCones_iff {C : SSet.{u}}
     (F : U.{u}.obj C.op ⟶ spaces.{u}) :
-    PreservesFiniteProductDiagrams F ↔ ∀ (A : Type (u + 1)) [Finite A]
+    PreservesFiniteProductCones F ↔ ∀ (A : Type (u + 1)) [Finite A]
       (q : simplicialJoin (nerve (Discrete A)) (Δ[0] : SSet.{u + 1}) ⟶ U.{u}.obj C),
       IsCoproductDiagram q → IsLimitDiagram (presheafCone q ≫ F) := by
   refine ⟨fun hF A _ q hq ↦ isLimitDiagram_presheafCone_comp hq hF, fun h A _ r hr ↦ ?_⟩

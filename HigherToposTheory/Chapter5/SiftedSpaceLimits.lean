@@ -28,9 +28,10 @@ The argument works with left fibrations. A family of functors `S ⟶ 𝒮` index
 fibration `m : E ⟶ S × I`, and its colimit is a left fibration `R ⟶ S` that receives a map from
 `E` which is a weak equivalence on the fibres over every vertex of `S`. A diagram in `S` of shape
 `A` gives the family `N` over `I` whose fibre at `i` is the space of sections of `m` over
-`A × {i}`. There is a pullback square from `N` and the sections of `R` to the diagonal
-`I ⟶ Fun(A, I)`. The other two sides are left fibrations, so `N` maps to the sections by a cofinal
-map when `A` is a finite set. For the cone over `A` the apex is an initial point, and evaluation
+`A × {i}`. It is the pullback of the space of sections of `E ⟶ S` over `A` along the diagonal
+`I ⟶ Fun(A, I)`. The projection of this space of sections to `Fun(A, I)` is a left fibration, and
+the diagonal is cofinal when `A` is a finite set, so `N` maps to the space of sections by a cofinal
+map. For the cone over `A` the apex is an initial point, and evaluation
 there gives the same comparison. Hence the section test for a limit cone holds for `R` when it
 holds over every index.
 -/
@@ -618,9 +619,9 @@ theorem isProductDiagram_colimitConeApex_of_sifted {S I : SSet.{u + 1}} [S.Quasi
   exact (congrArg (fun f ↦ IsLimitDiagram (q ≫ f)) (column_apex c)).mp hh
 
 open SiftedSpaceLimits in
-/-- HTT Remark 5.5.8.12. Let `I` be sifted: it has a vertex and its diagonal is cofinal. Then the
-colimit functor from diagrams of spaces indexed by `I` to spaces carries every finite product to a
-product. -/
+/-- The conclusion of HTT Lemma 5.5.8.11 for spaces (see Remark 5.5.8.12). Let `I` be sifted: it
+has a vertex and its diagonal is cofinal. Then the colimit functor from diagrams of spaces indexed
+by `I` to spaces carries every finite product to a product. -/
 theorem isProductDiagram_spaceColimitFunctor_of_sifted {I : SSet.{u + 1}}
     [FunctorToTypes.Small.{u} I] (hv : Nonempty (I _⦋0⦌))
     (hd : IsCofinal (lift (𝟙 I) (𝟙 I))) {A : Type (u + 1)} [Finite A]

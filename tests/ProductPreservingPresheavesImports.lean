@@ -18,7 +18,7 @@ universe u
 namespace ProductPreservingPresheavesImportTests
 
 -- The definition is exposed: it unfolds to one condition for each finite product diagram.
-example {X : SSet.{u + 1}} : PreservesFiniteProductDiagrams (𝟙 X) :=
+example {X : SSet.{u + 1}} : PreservesFiniteProductCones (𝟙 X) :=
   fun _ _ q hq ↦ (Category.comp_id q).symm ▸ hq
 
 -- Representable presheaves are vertices of `P_Σ(C)`, and the inclusion forgets nothing else.
@@ -43,7 +43,7 @@ end ProductPreservingPresheavesImportTests
 example : List Lean.Name := [
   ``HigherToposTheory.isProductDiagram_colimitConeApex_of_sifted,
   ``HigherToposTheory.isProductDiagram_spaceColimitFunctor_of_sifted,
-  ``HigherToposTheory.preservesFiniteProductDiagrams_iff_of_areHomotopic,
+  ``HigherToposTheory.preservesFiniteProductCones_iff_of_areHomotopic,
   ``HigherToposTheory.productPreservingPresheafObjects_mk,
   ``HigherToposTheory.isLimitDiagram_representedPresheaf,
   ``HigherToposTheory.productPreservingPresheafObjects_printedYoneda,
