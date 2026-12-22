@@ -16,13 +16,41 @@ import LeanFormalizations.Quasicategories.ArrowHomotopyFull
 
 /-!
 # Lifting along ∞-connective morphisms
+
+We say that an object `V` *has lifts along `∞`-connective morphisms* (`HasInfinityConnectiveLifts`)
+if for every `∞`-connective morphism `s : x ⟶ y` every morphism `V ⟶ y` factors through `s` up to
+homotopy. This is a condition in the homotopy category. We prove the following Whitehead type
+theorem, for a quasicategory `C` with the exactness properties `ConnectivityAmbient` of an ∞-topos.
+
+* `GeneratesUnderSmallColimits.isIso_homMk_of_isNConnective_top`: if `C` is generated under small
+  colimits by objects which have such lifts, then every `∞`-connective morphism of `C` is an
+  equivalence.
+
+## Method
+
+Let `s : x ⟶ y` be `∞`-connective, regarded as an object of the slice `C_{/y}`.
+
+1. The constant maps `s ⟶ s ^ ∂Δ[n + 1]` in `C_{/y}` are again `∞`-connective
+   (`ConnectivityAmbient.isNConnective_top_constantSpheres`). For `n = 0` this is the diagonal of
+   `s`, and the constant spheres of the diagonal are those of `s` in the next dimension.
+2. If `V` has lifts, then for every `g : V ⟶ y` the space of morphisms from `g` to `s` in `C_{/y}`
+   is contractible. Existence of a point is a lift along `s`, and the extension of a map from
+   `∂Δ[n + 1]` to `Δ[n + 1]` is a lift along the constant map of step 1.
+3. So the objects with lifts are stable under colimits. Given a colimit cone with apex `V` and a
+   morphism `g : V ⟶ y`, the cone lifts to `C_{/y}`. By step 2 the morphisms from the objects of the
+   diagram to `s` can be chosen compatibly, and they induce a morphism from `g` to `s`.
+4. If all objects have lifts, then `s` is a final object of `C_{/y}` by step 2, so `s` is an
+   equivalence.
+
+The argument does not use truncations or Postnikov towers.
 -/
 
 public section
 
 open CategoryTheory Limits MorphismProperty Opposite SSet
 open LeanFormalizations.Quasicategories (IsFinal exists_edge_of_homotopyCategory_hom
-  leftMappingSpace leftMappingSpaceHomEquiv)
+  leftMappingSpace leftMappingSpaceHomEquiv
+  rlp_monomorphisms_of_rightFibrations_of_trivial_vertexFibers)
 open LeanFormalizations.Quasicategories.ArrowHomotopyComparison (compStruct_of_homMk_comp_eq)
 open SSet.HomotopyCategory (homMk)
 open scoped CategoryTheory.Prod Simplicial
@@ -42,6 +70,13 @@ morphism. -/
     ∀ g : HomotopyCategory.mk V ⟶ HomotopyCategory.mk y,
       ∃ l : HomotopyCategory.mk V ⟶ HomotopyCategory.mk x, l ≫ homMk s = g
 
+/-- A morphism `f ⟶ g` of the slice over `y` gives a factorization of `f` through `g` in the
+homotopy category. The converse is `exists_edge_overcategoryVertex`. -/
+theorem exists_comp_homMk_eq_of_edge [C.Quasicategory] {a b y : C _⦋0⦌} {f : Edge a y}
+    {g : Edge b y} (e : Edge (overcategoryVertex f) (overcategoryVertex g)) :
+    ∃ l : HomotopyCategory.mk a ⟶ HomotopyCategory.mk b, l ≫ homMk g = homMk f :=
+  ⟨sourceHom (homMk e), sourceHom_comp_homMk _⟩
+
 /-! ### Constant spheres -/
 
 private theorem isNConnective_top_iff' {x y : C _⦋0⦌} {s : Edge x y} :
@@ -49,6 +84,7 @@ private theorem isNConnective_top_iff' {x y : C _⦋0⦌} {s : Edge x y} :
   ⟨fun h _ ↦ ⟨h.1, fun k _ ↦ h.2 k (WithTop.coe_lt_top k)⟩,
     fun h ↦ ⟨(h 0).1, fun k _ ↦ (h (k + 1)).2 k (by exact_mod_cast k.lt_succ_self)⟩⟩
 
+/-- The diagonal of an `∞`-connective morphism is `∞`-connective. -/
 theorem ConnectivityAmbient.isNConnective_top_diagonal (hC : ConnectivityAmbient C) {x y : C _⦋0⦌}
     {s : Edge x y} (hs : IsNConnective ⊤ s)
     {q : simplicialJoin (Δ[0] : SSet.{u}) twoPoints ⟶
@@ -60,6 +96,8 @@ theorem ConnectivityAmbient.isNConnective_top_diagonal (hC : ConnectivityAmbient
   isNConnective_top_iff'.2 fun m ↦
     ((hC.isNConnective_succ_iff h hlim m).1 (isNConnective_top_iff'.1 hs (m + 1))).2
 
+/-- Let `s : x ⟶ y` be an `∞`-connective morphism. Then the constant maps `s ⟶ s ^ ∂Δ[n + 1]`, for a
+cotensor in the slice over `y`, are given by `∞`-connective morphisms of `C`. -/
 theorem ConnectivityAmbient.isNConnective_top_constantSpheres (hC : ConnectivityAmbient C) (n : ℕ) :
     ∀ {x y : C _⦋0⦌} {s : Edge x y}, IsNConnective ⊤ s →
     ∀ {q : simplicialJoin (Δ[0] : SSet.{u}) (∂Δ[n + 1] : SSet.{u}) ⟶
@@ -124,10 +162,11 @@ private theorem lifts_of_edge_eq {X : SSet.{u}} {a x y x' y' : X _⦋0⦌} {f : 
   obtain rfl : f = f' := Edge.ext hf
   exact h g
 
-/-- Suppose that `C` has the cotensor `v ^ ∂Δ[n + 1]`, given by the limit cone `q`, and that the
-morphism `a ⟶ v ^ ∂Δ[n + 1]` given by a cone `F` on the constant diagram factors through the
-constant maps `v ⟶ v ^ ∂Δ[n + 1]`, after applying a right fibration `p`.
-Then the cone extends to a cone on the constant diagram of shape `Δ[n + 1]`. -/
+/-- **Extension of cones.** Let `i : K ⟶ L` be a monomorphism, and suppose that `D` has the cotensor
+`v ^ K`, given by the limit cone `q`. Let `F` be a cone on the constant diagram `K ⟶ D` at `v`, and
+let `p` be a right fibration out of `D`. If every morphism from the image of the apex of `F` to
+`p(v ^ K)` factors through the image of the constant map `v ⟶ v ^ K`, then `F` extends to a cone on
+the constant diagram `L ⟶ D` at `v`. -/
 theorem IsConstantConeMorphism.exists_cone_extension {D X K L : SSet.{u}} [D.Quasicategory]
     [X.Quasicategory] {p : D ⟶ X} (hp : IsRightFibration p) {v : D _⦋0⦌} (i : K ⟶ L) [Mono i]
     {q : simplicialJoin (Δ[0] : SSet.{u}) K ⟶ D} {κ : simplicialJoin (Δ[1] : SSet.{u}) K ⟶ D}
@@ -157,7 +196,8 @@ theorem IsConstantConeMorphism.exists_cone_extension {D X K L : SSet.{u}} [D.Qua
   have ha' : r.app (op ⦋0⦌) (e.symm ⟨F, hF⟩) = a := by
     apply SSet.yonedaEquiv.symm.injective
     rw [← SSet.yonedaEquiv_symm_comp, ← Category.assoc, simplicialOvercategoryProjection_homEquiv,
-      ← simplicialOvercategoryVertexEquiv_apply_val, Equiv.apply_symm_apply, SSet.yonedaEquiv_symm_zero,
+      ← simplicialOvercategoryVertexEquiv_apply_val, Equiv.apply_symm_apply,
+      SSet.yonedaEquiv_symm_zero,
       Category.assoc, ha]
   have hκ : (h.apexEdge.map p).edge = (κ'.map r).edge := by
     apply SSet.yonedaEquiv.symm.injective
@@ -202,9 +242,10 @@ private theorem nonempty_hom_leftMappingSpace {D : SSet.{u}} {a b : D _⦋0⦌} 
       e.δ_zero_yonedaEquiv_symm, SSet.yonedaEquiv_symm_zero]
   exact ⟨(leftMappingSpaceHomEquiv _ a b).symm ⟨_, h₁, h₂⟩⟩
 
-/-- **Contractible mapping spaces.** Let `V` lift along `∞`-connective morphisms, and let `s : x ⟶ y`
-be `∞`-connective. Then for every morphism `g : V ⟶ y` the space of lifts of `g` along `s`, which is
-the space of morphisms from `g` to `s` in the slice over `y`, is contractible. -/
+/-- **Contractible mapping spaces.** Let `V` lift along `∞`-connective morphisms, and let
+`s : x ⟶ y` be `∞`-connective. Then for every morphism `g : V ⟶ y` the space of lifts of
+`g` along `s`, which is the space of morphisms from `g` to `s` in the slice over `y`, is
+contractible. -/
 theorem HasInfinityConnectiveLifts.rlp_leftMappingSpace (hC : ConnectivityAmbient C) {V : C _⦋0⦌}
     (hV : HasInfinityConnectiveLifts V) {x y : C _⦋0⦌} {s : Edge x y} (hs : IsNConnective ⊤ s)
     (g : Edge V y) : (monomorphisms SSet.{u}).rlp
@@ -249,14 +290,15 @@ theorem HasInfinityConnectiveLifts.rlp_leftMappingSpace (hC : ConnectivityAmbien
         (simplicialJoinInl_naturality (𝟙 (Δ[0] : SSet.{u})) (SSet.boundary (n + 1)).ι).symm)
     · apply e.injective
       apply Subtype.ext
-      refine (LeanFormalizations.Quasicategories.leftMappingSpaceHomEquiv_naturality _ _ _ _).trans ?_
+      refine
+        (LeanFormalizations.Quasicategories.leftMappingSpaceHomEquiv_naturality _ _ _ _).trans ?_
       rw [Equiv.apply_symm_apply]
       exact hG'
 
 /-- The contractibility of `HasInfinityConnectiveLifts.rlp_leftMappingSpace` for the right mapping
 space of an arbitrary object `d` of the slice. -/
-theorem HasInfinityConnectiveLifts.trivialKanFibrations_rightMappingSpace (hC : ConnectivityAmbient C)
-    {x y : C _⦋0⦌} {s : Edge x y} (hs : IsNConnective ⊤ s)
+theorem HasInfinityConnectiveLifts.trivialKanFibrations_rightMappingSpace
+    (hC : ConnectivityAmbient C) {x y : C _⦋0⦌} {s : Edge x y} (hs : IsNConnective ⊤ s)
     (d : (simplicialOvercategory (SSet.const y : (Δ[0] : SSet.{u}) ⟶ C)) _⦋0⦌)
     (hd : HasInfinityConnectiveLifts ((simplicialOvercategoryProjection _).app (op ⦋0⦌) d)) :
     trivialKanFibrations (terminal.from (rightMappingSpace d (overcategoryVertex s))) := by
@@ -275,8 +317,8 @@ theorem HasInfinityConnectiveLifts.trivialKanFibrations_rightMappingSpace (hC : 
     ((isWeaklyContractible_iff_of_simplicialGeometricWeakEquivalences
       (simplicialGeometricWeakEquivalences_of_homotopyInverse hf)).2 h)
 
-/-- **Closure under colimits.** If the objects of a diagram lift along `∞`-connective morphisms, then
-so does its colimit. -/
+/-- **Closure under colimits.** If the objects of a diagram lift along `∞`-connective morphisms,
+then so does its colimit. -/
 theorem HasInfinityConnectiveLifts.of_isColimitDiagram (hC : ConnectivityAmbient C) {K : SSet.{u}}
     {c : simplicialJoin K (Δ[0] : SSet.{u}) ⟶ C} (hc : IsColimitDiagram c)
     (hK : ∀ k : K _⦋0⦌,
@@ -294,12 +336,14 @@ theorem HasInfinityConnectiveLifts.of_isColimitDiagram (hC : ConnectivityAmbient
   -- The colimit cone lifts to the slice over `y`.
   have : HasLiftingProperty (simplicialJoinInr K (Δ[0] : SSet.{u})) π :=
     isRightAnodyne_simplicialRightConePoint K π hπ
-  have sq : CommSq (SSet.const (overcategoryVertex g)) (simplicialJoinInr K (Δ[0] : SSet.{u})) π c :=
+  have sq : CommSq (SSet.const (overcategoryVertex g))
+      (simplicialJoinInr K (Δ[0] : SSet.{u})) π c :=
     ⟨by rw [SSet.const_comp, simplicialOvercategoryProjection_overcategoryVertex,
       ← SSet.yonedaEquiv_symm_zero, Equiv.symm_apply_apply]⟩
   let c' : simplicialJoin K (Δ[0] : SSet.{u}) ⟶ D := sq.lift
   have hc'π : c' ≫ π = c := sq.fac_right
-  have hc'v : simplicialJoinInr K (Δ[0] : SSet.{u}) ≫ c' = SSet.const (overcategoryVertex g) := sq.fac_left
+  have hc'v : simplicialJoinInr K (Δ[0] : SSet.{u}) ≫ c' = SSet.const (overcategoryVertex g) :=
+    sq.fac_left
   have hc' : IsColimitDiagram c' := by
     refine (isColimitDiagram_iff_isColimitDiagram_comp_projection _ c' ?_).2 (hc'π.symm ▸ hc)
     have h (d : simplicialJoin K (Δ[0] : SSet.{u}) ⟶ C) (hd : c = d) :
@@ -307,12 +351,12 @@ theorem HasInfinityConnectiveLifts.of_isColimitDiagram (hC : ConnectivityAmbient
       subst hd
       exact ⟨_, hc⟩
     exact h _ hc'π.symm
-  -- The spaces of lifts are contractible over the diagram, so there is a compatible family of lifts.
+  -- The spaces of lifts are contractible over the diagram, so the lifts form a compatible family.
   let p : K ⟶ D := simplicialJoinInl K (Δ[0] : SSet.{u}) ≫ c'
   let W := simplicialOvercategoryProjection (SSet.const v : (Δ[0] : SSet.{u}) ⟶ D)
   have hW : (monomorphisms SSet.{u}).rlp (pullback.snd W p) := by
-    refine LeanFormalizations.Quasicategories.rlp_monomorphisms_of_rightFibrations_of_trivial_vertexFibers
-      _ (MorphismProperty.pullback_snd _ _ ((isRightFibration_iff_rightFibrations _).1
+    refine rlp_monomorphisms_of_rightFibrations_of_trivial_vertexFibers _
+      (MorphismProperty.pullback_snd _ _ ((isRightFibration_iff_rightFibrations _).1
         (isRightFibration_simplicialOvercategoryProjection _))) fun k ↦ ?_
     obtain ⟨k, rfl⟩ : ∃ k' : K _⦋0⦌, SSet.const k' = k :=
       ⟨SSet.yonedaEquiv k, by rw [← SSet.yonedaEquiv_symm_zero, Equiv.symm_apply_apply]⟩
@@ -347,7 +391,7 @@ theorem HasInfinityConnectiveLifts.of_isColimitDiagram (hC : ConnectivityAmbient
       SSet.yonedaEquiv_symm_zero]
   let k := ((Edge.mk e he₁ he₀).map (simplicialUndercategoryProjection p)).ofEq
     (hproj ⟨c', rfl⟩ hc'v) (hproj ⟨F.val, hF⟩ F.property)
-  exact ⟨sourceHom (homMk k), sourceHom_comp_homMk _⟩
+  exact exists_comp_homMk_eq_of_edge k
 
 /-- If every object lifts along `∞`-connective morphisms, then `∞`-connective morphisms are
 equivalences. -/
@@ -357,7 +401,8 @@ theorem isIso_homMk_of_forall_hasInfinityConnectiveLifts (hC : ConnectivityAmbie
   let := hC.quasicategory
   let : (simplicialOvercategory (SSet.const y : (Δ[0] : SSet.{u}) ⟶ C)).Quasicategory :=
     quasicategory_simplicialOvercategory _
-  rw [← isTruncatedMorphism_neg_two_iff_isIso, isTruncatedMorphism_iff_isTruncatedObject_overcategory,
+  rw [← isTruncatedMorphism_neg_two_iff_isIso,
+    isTruncatedMorphism_iff_isTruncatedObject_overcategory,
     isTruncatedObject_neg_two_iff_isFinal,
     isFinal_iff_trivialKanFibrations_simplicialOvercategoryProjection,
     trivialKanFibrations_simplicialOvercategoryProjection_iff_rightMappingSpace]
