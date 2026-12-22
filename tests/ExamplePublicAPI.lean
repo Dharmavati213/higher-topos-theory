@@ -1482,3 +1482,11 @@ example : List Lean.Name :=
     ``cartesianClassifierCoefficientProvider,
     ``isColimitDiagram_iff_cartesianSectionRestriction,
     ``isLimitDiagram_opposite_iff_cartesianSectionPullbackRestriction]
+
+-- HTT 3.3.3.2
+example : List Lean.Name :=
+  [``MarkedSSet.categoricalEquivalences_markedMapOverPostcomp,
+    ``MarkedSSet.markedMapOverPointIso,
+    ``cartesianFibrationClassifiedBy_cartesianClassifierPullback,
+    ``cartesianClassifierPullbackRestrictionIso,
+    ``exists_categoricalEquivalence_limit_cartesianSections]
