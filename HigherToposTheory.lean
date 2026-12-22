@@ -1400,6 +1400,16 @@ public import HigherToposTheory.Chapter6.SliceTopoi
 public import HigherToposTheory.Chapter6.SliceProjectionAdjoint
 public import HigherToposTheory.Chapter6.ToposAdjointFunctors
 public import HigherToposTheory.Chapter6.SliceGeometricMorphism
+public import HigherToposTheory.Chapter6.ArrowSquares
+public import HigherToposTheory.Chapter6.AdjunctionCounits
+public import HigherToposTheory.Chapter6.SliceTautologicalArrow
+public import HigherToposTheory.Chapter6.SliceCounitSquares
+public import HigherToposTheory.Chapter6.SectionCylinders
+public import HigherToposTheory.Chapter6.FunctorFamilies
+public import HigherToposTheory.Chapter6.PointedObjectsFibration
+public import HigherToposTheory.Chapter6.InverseImageFunctors
+public import HigherToposTheory.Chapter6.SliceInverseImages
+public import HigherToposTheory.Chapter6.SliceClassifyingTopos
 public import HigherToposTheory.Chapter7.AdjunctionFullSubcategories
 public import HigherToposTheory.Chapter7.OpenSubsetSlices
 public import HigherToposTheory.Chapter2.CartesianMorphisms
