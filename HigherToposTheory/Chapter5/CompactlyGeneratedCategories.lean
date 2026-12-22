@@ -1,6 +1,7 @@
 module
 
 public import HigherToposTheory.Chapter3.CatInfinity
+public import HigherToposTheory.Chapter2.SimplicialSubcategoryNerve
 public import HigherToposTheory.Chapter6.SlicePresentability
 public import LeanFormalizations.Quasicategories.RightExactColimits
 public import HigherToposTheory.Chapter5.TwoVariableHomEdges
@@ -263,6 +264,65 @@ theorem mem_catInfinitySubcategory_one_iff {P : SmallQuasicategory.{u} → Prop}
         (catInfinity.{u}.map i.op (SSet.yonedaEquiv f.val))]
       exact catInfinity.edgeSatisfies_const _ (hid _ hv)
 
+/-! ### `catInfinitySubcategory` as the nerve of a simplicial subcategory -/
+
+/-- The predicate on vertices of the hom objects of `catInfinitySimplicial` induced by a
+predicate on functors. -/
+abbrev catInfinity.vertexPredicate (R : ∀ C D : SmallQuasicategory.{u}, (C.1 ⟶ D.1) → Prop) :
+    ∀ C D : catInfinitySimplicial.{u}, (C ⟶[SSet.{u + 1}] D) _⦋0⦌ → Prop :=
+  fun C D v ↦ R C D (catInfinity.homVertexEquiv C D v)
+
+/-- `catInfinitySubcategory P R` is the subcategory `nerveSubcategory` of the simplicial nerve
+`catInfinity` for the induced predicate on enriched vertices. -/
+theorem catInfinitySubcategory_eq_nerveSubcategory (P : SmallQuasicategory.{u} → Prop)
+    (R : ∀ C D : SmallQuasicategory.{u}, (C.1 ⟶ D.1) → Prop) :
+    catInfinitySubcategory P R =
+      nerveSubcategory (C := catInfinitySimplicial.{u}) P (catInfinity.vertexPredicate R) :=
+  rfl
+
+theorem catInfinity.homVertexEquiv_idVertex (C : SmallQuasicategory.{u}) :
+    catInfinity.homVertexEquiv C C (idVertex (C := catInfinitySimplicial.{u}) C) = 𝟙 C.1 := by
+  refine (Equiv.eq_symm_apply _).1 ?_
+  exact congrArg (SSet.unitHomEquiv _) (catInfinity.homPointEquiv_id C).symm
+
+theorem catInfinity.homVertexEquiv_compVertex {C D E : SmallQuasicategory.{u}}
+    (v : (C ⟶[SSet.{u + 1}] D) _⦋0⦌) (w : (D ⟶[SSet.{u + 1}] E) _⦋0⦌) :
+    catInfinity.homVertexEquiv C E (compVertex (C := catInfinitySimplicial.{u}) v w) =
+      catInfinity.homVertexEquiv C D v ≫ catInfinity.homVertexEquiv D E w := by
+  have h := catInfinity.homVertexEquiv_symm_comp (catInfinity.homVertexEquiv C D v)
+    (catInfinity.homVertexEquiv D E w)
+  rw [Equiv.symm_apply_apply, Equiv.symm_apply_apply] at h
+  exact (Equiv.eq_symm_apply _).1 h
+
+/-- A predicate on functors closed under identities and composition gives the data of a
+simplicial subcategory of `catInfinitySimplicial`. -/
+theorem catInfinity.isSimplicialSubcategoryData {P : SmallQuasicategory.{u} → Prop}
+    {R : ∀ C D : SmallQuasicategory.{u}, (C.1 ⟶ D.1) → Prop} (hid : ∀ C, P C → R C C (𝟙 C.1))
+    (hcomp : ∀ {C D E : SmallQuasicategory.{u}}, P C → P D → P E → ∀ (f : C.1 ⟶ D.1)
+      (g : D.1 ⟶ E.1), R C D f → R D E g → R C E (f ≫ g)) :
+    IsSimplicialSubcategoryData (C := catInfinitySimplicial.{u}) P
+      (catInfinity.vertexPredicate R) where
+  id C hC :=
+    (congrArg (R C C) (catInfinity.homVertexEquiv_idVertex C)).mpr (hid C hC)
+  comp {C _ E} hC hD hE v w hv hw :=
+    (congrArg (R C E) (catInfinity.homVertexEquiv_compVertex v w)).mpr
+      (hcomp hC hD hE _ _ hv hw)
+
+/-- **The simplicial subcategory of `Cat∞^Δ` and its nerve.** For predicates `P` on small
+quasicategories and `R` on functors, closed under identities and composition, the simplicial
+nerve of the simplicial subcategory of `catInfinitySimplicial` on `P` whose mapping spaces are
+spanned by the functors satisfying `R` is isomorphic to `catInfinitySubcategory P R`, compatibly
+with the inclusions into `catInfinity`. -/
+theorem catInfinitySubcategory_nerveIso {P : SmallQuasicategory.{u} → Prop}
+    {R : ∀ C D : SmallQuasicategory.{u}, (C.1 ⟶ D.1) → Prop}
+    (h : IsSimplicialSubcategoryData (C := catInfinitySimplicial.{u}) P
+      (catInfinity.vertexPredicate R)) :
+    ∃ e : simplicialNerveFunctor.obj h.simplicialSubcategory ≅
+        (catInfinitySubcategory P R : SSet.{u + 1}),
+      e.hom ≫ (catInfinitySubcategory P R).ι =
+        simplicialNerveFunctor.map h.simplicialSubcategoryInclusion :=
+  ⟨h.simplicialSubcategoryNerveIso, h.simplicialSubcategoryNerveIso_hom_ι⟩
+
 /-! ### Definition 5.5.7.5 and Notation 5.5.7.7 -/
 
 /-- **HTT Definition 5.5.7.5.** `Pr^R_κ ⊆ Cat∞`: the subcategory of `catInfinity.{max u v}`
@@ -287,6 +347,40 @@ preserving `u`-small colimits and `κ`-compact objects. -/
     (fun _ _ F ↦ PresheafAmbient.PreservesSmallColimits.{u} F ∧
       ∀ x, IsKappaCompactObject.{max u v, u, u} κ x →
         IsKappaCompactObject.{max u v, u, u} κ (F.app (op ⦋0⦌) x))
+
+/-- The objects and functors of `Pr^L_κ` are closed under identities and composition, so they
+form a simplicial subcategory of `catInfinitySimplicial.{max u v}`. -/
+theorem prLKappa_isSimplicialSubcategoryData (κ : Cardinal.{u}) :
+    IsSimplicialSubcategoryData (C := catInfinitySimplicial.{max u v})
+      (fun C ↦ IsKappaCompactlyGeneratedQuasicategory.{u, max u v} C.1 κ)
+      (catInfinity.vertexPredicate fun _ _ F ↦ PresheafAmbient.PreservesSmallColimits.{u} F ∧
+        ∀ x, IsKappaCompactObject.{max u v, u, u} κ x →
+          IsKappaCompactObject.{max u v, u, u} κ (F.app (op ⦋0⦌) x)) :=
+  catInfinity.isSimplicialSubcategoryData
+    (fun _ _ ↦ ⟨fun q hq ↦ (congrArg IsColimitDiagram (Category.comp_id q)).mpr hq,
+      fun _ hx ↦ hx⟩)
+    (fun _ _ _ _ _ hf hg ↦ ⟨fun q hq ↦
+      (congrArg IsColimitDiagram (Category.assoc q _ _)).mp (hg.1 _ (hf.1 _ hq)),
+      fun x hx ↦ hg.2 _ (hf.2 x hx)⟩)
+
+/-- **HTT Notation 5.5.7.7, simplicial form.** The simplicial subcategory of
+`catInfinitySimplicial` underlying `Pr^L_κ`: κ-compactly generated quasicategories, with mapping
+spaces spanned by the functors preserving small colimits and κ-compact objects. -/
+abbrev prLKappaSimplicial (κ : Cardinal.{u}) : SmallSimplicialCategory.{max u v + 1} :=
+  (prLKappa_isSimplicialSubcategoryData.{u, v} κ).simplicialSubcategory
+
+/-- The simplicial nerve of `prLKappaSimplicial κ` is `Pr^L_κ`, compatibly with the inclusions
+into `catInfinity`. -/
+@[expose] def prLKappaNerveIso (κ : Cardinal.{u}) :
+    simplicialNerveFunctor.obj (prLKappaSimplicial.{u, v} κ) ≅
+      (prLKappa.{u, v} κ : SSet.{max u v + 1}) :=
+  (prLKappa_isSimplicialSubcategoryData.{u, v} κ).simplicialSubcategoryNerveIso
+
+theorem prLKappaNerveIso_hom_ι (κ : Cardinal.{u}) :
+    (prLKappaNerveIso.{u, v} κ).hom ≫ (prLKappa.{u, v} κ).ι =
+      simplicialNerveFunctor.map
+        (prLKappa_isSimplicialSubcategoryData.{u, v} κ).simplicialSubcategoryInclusion :=
+  (prLKappa_isSimplicialSubcategoryData.{u, v} κ).simplicialSubcategoryNerveIso_hom_ι
 
 /-- **HTT Notation 5.5.7.7 (large form)** `Pr^L_κ ⊆ \widehat{Cat}_∞`. -/
 abbrev largePrLKappa (κ : Cardinal.{u}) : (largeCatInfinity.{u}).Subcomplex :=

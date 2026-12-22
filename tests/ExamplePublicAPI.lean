@@ -1482,4 +1482,15 @@ example : List Lean.Name :=
     ``HigherToposTheory.mem_catInfinitySubcategory_zero_iff,
     ``HigherToposTheory.mem_catInfinitySubcategory_one_iff,
     ``HigherToposTheory.prRKappa,
-    ``HigherToposTheory.prLKappa]
+    ``HigherToposTheory.prLKappa,
+    ``HigherToposTheory.prLKappaSimplicial,
+    ``HigherToposTheory.prLKappaNerveIso,
+    ``HigherToposTheory.catInfinitySubcategory_nerveIso]
+
+-- SimplicialSubcategoryNerve
+example : List Lean.Name :=
+  [``HigherToposTheory.vertexSpannedSubcomplex,
+    ``HigherToposTheory.IsSimplicialSubcategoryData.simplicialSubcategory,
+    ``HigherToposTheory.nerveSubcategory,
+    ``HigherToposTheory.IsSimplicialSubcategoryData.range_simplicialNerve_simplicialSubcategoryInclusion,
+    ``HigherToposTheory.IsSimplicialSubcategoryData.simplicialSubcategoryNerveIso]

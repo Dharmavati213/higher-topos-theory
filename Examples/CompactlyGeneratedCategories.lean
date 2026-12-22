@@ -187,6 +187,16 @@ theorem mem_prRKappa_upperEdge :
   rw [upperEdge, Equiv.apply_symm_apply]
   exact ⟨isSmallKappaContinuous_X _, preservesSmallLimitDiagrams_upperMap⟩
 
+/-- **HTT Notation 5.5.7.7, simplicial form.** The edge `lowerMap`, which is not the identity,
+lifts to an edge of the simplicial nerve of the simplicial subcategory `prLKappaSimplicial`
+underlying `Pr^L_ω`. -/
+theorem lowerEdge_mem_range_prLKappaSimplicial :
+    SSet.yonedaEquiv lowerEdge.val ∈ (Subcomplex.range (simplicialNerveFunctor.map
+      (prLKappa_isSimplicialSubcategoryData.{0, 1}
+        Cardinal.aleph0).simplicialSubcategoryInclusion)).obj (op ⦋1⦌) := by
+  rw [IsSimplicialSubcategoryData.range_simplicialNerve_simplicialSubcategoryInclusion]
+  exact mem_prLKappa_lowerEdge
+
 end
 
 end HigherToposTheory.Examples.CompactlyGeneratedCategories
