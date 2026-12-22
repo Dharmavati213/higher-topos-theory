@@ -16,9 +16,12 @@ have fewer than `κ` elements, then HTT Lemma 6.3.5.27 shows that the homotopy f
 are essentially `κ`-small.
 
 We apply this to `S = P(ℕ) × N(ℤ)`, the bar construction of the group `ℤ` in the family indexed by
-the subsets of `ℕ`. The realization is `P(ℕ) × Bℤ`, and the homotopy fibers of
-`P(ℕ) → P(ℕ) × Bℤ` are copies of `ℤ`. They are essentially `ℵ₁`-small, but the space `S₀` is not.
-So the lemma does not follow from a cardinality bound for the spaces of the diagram.
+the subsets of `ℕ`. We prove that the homotopy fibers of `S₀ → |S|` are essentially `ℵ₁`-small,
+while the space `S₀` is not. So the lemma does not follow from a cardinality bound for the spaces of
+the diagram.
+
+Informally, the realization is `P(ℕ) × Bℤ` and the homotopy fibers are copies of `ℤ`; this
+description is not proved here.
 -/
 
 open CategoryTheory HigherToposTheory Opposite SSet
@@ -57,7 +60,7 @@ private theorem discrete_vertex (S : SSet.{u}) (n : ℕ) :
   rw [h, discreteSpaces_vertex, spaces.vertexEquiv_ofKan]
 
 private theorem discrete_edge (S : SSet.{u}) {m n : ℕ} (φ : ⦋m⦌ ⟶ ⦋n⦌) :
-    ((degreeEdge φ).map (discrete S)).edge =
+    ((CechTruncation.degreeEdge φ).map (discrete S)).edge =
       (spacesEdgeOfHom (discreteKanFunctor.map (S.map φ.op))).edge := by
   refine (discrete_app S (ComposableArrows.mk₁ (AsSmall.up.map φ).op)).trans ?_
   let F : (AsSmall.{u + 1} SimplexCategory)ᵒᵖ ⥤ KanCat.{u} :=
@@ -116,7 +119,8 @@ private theorem exists_realization {κ : Cardinal.{v}} [Fact κ.IsRegular] (hκ 
     exact hasEssentiallyCardinalSmallComponents_of_vertexEquiv_eq_discreteKan hκ
       (discrete_vertex S n)
   · exact small_fibers_of_edge_eq hκ _ (hS φ)
-      ((congrArg (fun f ↦ f.app (op ⦋1⦌) (degreeEdge φ).edge) hq).trans (discrete_edge S φ))
+      ((congrArg (fun f ↦ f.app (op ⦋1⦌) (CechTruncation.degreeEdge φ).edge) hq).trans
+        (discrete_edge S φ))
 
 /-- The bar construction of `ℤ`, in the constant family indexed by the subsets of `ℕ`. -/
 private def bar : SSet.{0} where
