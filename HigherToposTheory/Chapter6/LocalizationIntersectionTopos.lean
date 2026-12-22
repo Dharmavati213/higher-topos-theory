@@ -51,9 +51,8 @@ elements of each colour are cofinal and `κ`-filtered, which is the cofinality a
   the explicit hypothesis `HasLeftExactFilteredColimits X`, exactly the printed statement of
   Example 7.3.4.7 for `X`.
 * `exists_isAccessibleLeftExactLocalization_localizationIntersection_of_isInfinityTopos`: HTT
-  Lemma 6.3.3.4 without that hypothesis, for an ∞-topos `X : SSet.{u + 1}` with
-  `IsInfinityTopos.{u, u + 1} X`. Example 7.3.4.7 is then
-  `IsInfinityTopos.hasLeftExactFilteredColimits`.
+  Lemma 6.3.3.4 without that hypothesis, for an ∞-topos `X` with `IsInfinityTopos.{u, v} X` in
+  any ambient universe. Example 7.3.4.7 is then `IsInfinityTopos.hasLeftExactFilteredColimits`.
 -/
 
 @[expose] public section
@@ -404,11 +403,12 @@ exact localization endofunctors of `X`. Then the intersection `⋂ Lα X` is the
 an accessible left exact localization of `X`, and it is an ∞-topos. Filtered colimits in `X` are
 left exact by HTT Example 7.3.4.7 (`IsInfinityTopos.hasLeftExactFilteredColimits`). -/
 theorem exists_isAccessibleLeftExactLocalization_localizationIntersection_of_isInfinityTopos
-    {X : SSet.{u + 1}} (hX : IsInfinityTopos.{u, u + 1} X)
+    {X : SSet.{max (u + 1) v}} (hX : IsInfinityTopos.{u, v} X)
     {A : Type u} (L : A → (X ⟶ X)) (hL : ∀ a, IsAccessibleLeftExactLocalization.{u} (L a)) :
     ∃ F : X ⟶ X, IsAccessibleLeftExactLocalization.{u} F ∧
       essentialImageProperty F = localizationIntersection L ∧
-      IsInfinityTopos.{u, u + 1} (fullSubcategory X (localizationIntersection L) : SSet.{u + 1}) :=
+      IsInfinityTopos.{u, v}
+        (fullSubcategory X (localizationIntersection L) : SSet.{max (u + 1) v}) :=
   exists_isAccessibleLeftExactLocalization_localizationIntersection hX
     hX.hasLeftExactFilteredColimits L hL
 
