@@ -43,11 +43,9 @@ example : List Lean.Name :=
     ``moorePostnikovEnrichedFunctor, ``spacesTrunc, ``spacesTruncUnit,
     ``spacesTruncUnit_component_edge]
 
--- Bounded-dimension lifting; `spaces` and presheaf ∞-categories are ∞-topoi
+-- Bounded-dimension lifting
 example : List Lean.Name :=
-  [``hasLiftingProperty_of_mono_of_hasDimensionLE,
-    ``isInfinityTopos_spaces,
-    ``isInfinityTopos_printedPresheaves]
+  [``hasLiftingProperty_of_mono_of_hasDimensionLE]
 
 -- Eilenberg subcomplexes and boundary lifting in spaces
 example : List Lean.Name :=

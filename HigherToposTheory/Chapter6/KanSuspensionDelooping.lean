@@ -24,6 +24,7 @@ import HigherToposTheory.Chapter6.SpacesDescent
 import HigherToposTheory.Chapter6.VanishingHomotopyTruncatedMaps
 import HigherToposTheory.Chapter7.LocalBoundaryFillers
 import HigherToposTheory.Chapter7.SpacesEffectiveEpimorphisms
+import HigherToposTheory.Chapter7.InfinityToposPoints
 import HigherToposTheory.Chapter7.SpacesPointClasses
 import LeanFormalizations.CompleteSegalSpaces.OrdinalGroupoidHorns
 import LeanFormalizations.Quasicategories.CylinderEndpointInnerFibration

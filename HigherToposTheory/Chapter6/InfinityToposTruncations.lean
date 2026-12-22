@@ -32,18 +32,19 @@ import all HigherToposTheory.Chapter6.LimitsInSlices
 import all HigherToposTheory.Chapter6.SubterminalPresheaves
 
 /-!
-# Bounded-dimension lifting, and `spaces` and presheaf ∞-categories as ∞-topoi
+# Bounded-dimension lifting
 
-Two inputs for the proof of HTT Proposition 6.3.6.6 that are not specific to it.
+An input for the proof of HTT Proposition 6.3.6.6 that is not specific to it.
 
 ## Main results
 
 - `hasLiftingProperty_of_mono_of_hasDimensionLE`: a map with the right lifting property against
   `(∂Δ[k]).ι` for all `k ≤ m` has the right lifting property against every monomorphism whose target
   has dimension `≤ m`.
-- `isInfinityTopos_spaces`: `spaces.{u}` is an ∞-topos.
-- `isInfinityTopos_printedPresheaves`: `printedPresheaves C` is an ∞-topos for every
-  quasicategory `C`.
+
+That `spaces.{u}` and presheaf ∞-categories are ∞-topoi is taken from
+`HigherToposTheory.Chapter7.InfinityToposPoints` (`isInfinityTopos_spaces`,
+`isInfinityTopos_of_iso_presheaves`).
 
 Truncations with connective units in an ∞-topos are taken from
 `HigherToposTheory.Chapter7.InfinityToposTruncationConnectivity`
@@ -195,99 +196,6 @@ theorem hasLiftingProperty_of_mono_of_hasDimensionLE
     exact (liftNatChainDim R.incl g (e0.inv ≫ f) hl0 hstep n).2
 
 end BoundedDimensionLifting
-
-
-/-! ### Section 2: `spaces` and presheaf ∞-categories are ∞-topoi -/
-
-section Topoi
-
-/-- `spaces.{u}` is an ∞-topos (via `PresheafAmbient.presheaves.{u, u + 1} Δ[0]`). -/
-theorem isInfinityTopos_spaces : IsInfinityTopos.{u, u + 1} spaces.{u} := by
-  let pt : SSet.{u} := Δ[0]
-  let : pt.Quasicategory := inferInstance
-  let P := PresheafAmbient.presheaves.{u, u + 1} pt
-  let e1 : P ≅ printedPresheaves pt := uliftFunctorSelfIso.{u + 1} _
-  let K : SSet.{u + 1} := (SSet.uliftFunctor.{u + 1, u}).obj pt.op
-  let k0 : K _⦋0⦌ := ULift.up (stdSimplex.obj₀Equiv.symm 0)
-  have hKSub : ∀ r : SimplexCategoryᵒᵖ, Subsingleton (K.obj r) := fun r ↦
-    ⟨fun a b ↦ ULift.ext (stdSimplex.objEquiv.injective (Subsingleton.elim _ _))⟩
-  let e2 : (ihom K).obj spaces.{u} ≅ spaces.{u} :=
-    { hom := evalAtVertex k0 spaces.{u}
-      inv := curry (snd K spaces.{u})
-      hom_inv_id := by
-        apply uncurry_injective
-        rw [uncurry_natural_left, uncurry_curry, uncurry_id_eq_ev]
-        apply SSet.hom_ext; intro r; apply ConcreteCategory.hom_ext; rintro ⟨k, f⟩
-        have hk : k = (SSet.const k0 : ((ihom K).obj spaces.{u}) ⟶ K).app r f :=
-          (hKSub r).elim _ _
-        change ((ihom.ev K).app spaces.{u}).app r
-            ((SSet.const k0 : ((ihom K).obj spaces.{u}) ⟶ K).app r f, f) =
-          ((ihom.ev K).app spaces.{u}).app r (k, f)
-        rw [← hk]
-      inv_hom_id := by
-        rw [comp_evalAtVertex, uncurry_curry]
-        simp }
-  let e : P ≅ spaces.{u} := e1 ≪≫ e2
-  let : (printedPresheaves pt).Quasicategory := functorSimplicialSet_quasicategory _ _
-  let : P.Quasicategory := quasicategory_of_iso e1
-  have hL : IsLeftExact e.hom := by
-    let : P.op.Quasicategory := quasicategory_op
-    let : spaces.{u}.op.Quasicategory := quasicategory_op
-    exact (isKappaLeftExact_iff_op _ _).2
-      (isKappaRightExact_of_isIso Cardinal.isRegular_aleph0 (SSet.opFunctor.map e.hom))
-  refine ⟨pt, inferInstance, e.hom, e.inv,
-    isQuasicategoryLeftAdjoint_of_areHomotopic_id
-      (e.hom_inv_id ▸ AreHomotopic.refl _) (e.inv_hom_id ▸ AreHomotopic.refl _),
-    ((SimplicialFunctor.isGeometricEquivalence_iff _).1
-      (SimplicialMap.IsCategoricalEquivalence.of_isIso e.inv)).1,
-    hL, Cardinal.aleph0, ?_⟩
-  refine ⟨inferInstance, inferInstance, Cardinal.isRegular_aleph0, fun {J} _ _ d ↦ ?_,
-    fun {J} _ _ c hc ↦ ?_⟩
-  · obtain ⟨c', hc'Fac, hc'⟩ := exists_colimitDiagram_functorSpaces (d ≫ e1.hom)
-    let c'' : simplicialRightCone J ⟶ printedPresheaves pt := c'
-    refine ⟨c'' ≫ e1.inv, ?_, ?_⟩
-    · rw [← Category.assoc]
-      change (simplicialRightConeDiagram.app J ≫ c') ≫ e1.inv = d
-      rw [hc'Fac]
-      exact (Category.assoc d e1.hom e1.inv).trans (by rw [Iso.hom_inv_id, Category.comp_id])
-    · exact (isColimitDiagram_comp_iff_of_categoricalEquivalences
-        (categoricalEquivalences.of_isIso e1.inv) _).2 hc'
-  · rw [Iso.hom_inv_id]
-    exact (Category.comp_id c).symm ▸ hc
-
-/-- For any `C : SSet.{u}` (`C.Quasicategory`), `printedPresheaves C` is an ∞-topos. -/
-theorem isInfinityTopos_printedPresheaves (C : SSet.{u}) [C.Quasicategory] :
-    IsInfinityTopos.{u, u + 1} (printedPresheaves C) := by
-  let P := PresheafAmbient.presheaves.{u, u + 1} C
-  let e : P ≅ printedPresheaves C := uliftFunctorSelfIso.{u + 1} _
-  let : (printedPresheaves C).Quasicategory := functorSimplicialSet_quasicategory _ _
-  let : P.Quasicategory := quasicategory_of_iso e
-  have hL : IsLeftExact e.hom := by
-    let : P.op.Quasicategory := quasicategory_op
-    let : (printedPresheaves C).op.Quasicategory := quasicategory_op
-    exact (isKappaLeftExact_iff_op _ _).2
-      (isKappaRightExact_of_isIso Cardinal.isRegular_aleph0 (SSet.opFunctor.map e.hom))
-  refine ⟨C, inferInstance, e.hom, e.inv,
-    isQuasicategoryLeftAdjoint_of_areHomotopic_id
-      (e.hom_inv_id ▸ AreHomotopic.refl _) (e.inv_hom_id ▸ AreHomotopic.refl _),
-    ((SimplicialFunctor.isGeometricEquivalence_iff _).1
-      (SimplicialMap.IsCategoricalEquivalence.of_isIso e.inv)).1,
-    hL, Cardinal.aleph0, ?_⟩
-  refine ⟨inferInstance, inferInstance, Cardinal.isRegular_aleph0, fun {J} _ _ d ↦ ?_,
-    fun {J} _ _ c hc ↦ ?_⟩
-  · obtain ⟨c', hc'Fac, hc'⟩ := exists_colimitDiagram_functorSpaces (d ≫ e.hom)
-    let c'' : simplicialRightCone J ⟶ printedPresheaves C := c'
-    refine ⟨c'' ≫ e.inv, ?_, ?_⟩
-    · rw [← Category.assoc]
-      change (simplicialRightConeDiagram.app J ≫ c') ≫ e.inv = d
-      rw [hc'Fac]
-      exact (Category.assoc d e.hom e.inv).trans (by rw [Iso.hom_inv_id, Category.comp_id])
-    · exact (isColimitDiagram_comp_iff_of_categoricalEquivalences
-        (categoricalEquivalences.of_isIso e.inv) _).2 hc'
-  · rw [Iso.hom_inv_id]
-    exact (Category.comp_id c).symm ▸ hc
-
-end Topoi
 
 end
 
