@@ -8,6 +8,14 @@ import HigherToposTheory.Chapter5.IndAmbientCones
 
 /-!
 # Slices of presheaf ∞-categories
+
+For a presheaf `X` on a small quasicategory `A`, the slice `𝒫(A)_{/X}` is equivalent to the
+presheaves on the ∞-category of elements of `X`, that is, on a small model of the fibre product
+`A ×_{𝒫(A)} 𝒫(A)_{/X}` (`exists_presheafEquivalence_slice`). This is a version of
+[HTT Corollary 5.1.6.12](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=351), which is also
+being formalized independently elsewhere in the Book for slices over diagrams.
+
+We also record that slices inherit small colimits, and that the projection preserves them.
 -/
 
 public section
@@ -25,7 +33,7 @@ namespace HigherToposTheory
 noncomputable section
 
 /-- The overcategory of a diagram inherits small colimits. -/
-theorem admitsSmallColimits_simplicialOvercategory {K C : SSet.{v}} [C.Quasicategory]
+theorem admitsSmallColimits_diagramSlice {K C : SSet.{v}} [C.Quasicategory]
     (hC : AdmitsSmallColimits.{u} C) (p : K ⟶ C) :
     AdmitsSmallColimits.{u} (simplicialOvercategory p) := by
   intro J _ d
@@ -74,6 +82,7 @@ theorem exists_smallModel_quasicategory (K : SSet.{max (u + 1) w}) [K.Quasicateg
   exact ⟨S, (LeanFormalizations.Quasicategories.quasicategory_ulift_iff _).1
     ((LeanFormalizations.Quasicategories.quasicategory_ulift_iff _).1 this), ⟨i⟩⟩
 
+/-- Presheaves on a small simplicial set have small colimits, in every ambient universe. -/
 theorem admitsSmallColimits_presheaves (A : SSet.{u}) :
     AdmitsSmallColimits.{u} (PresheafAmbient.presheaves.{u, w} A) :=
   fun {_} hK d ↦ admitsColimitsIndexedBy_presheaves A hK d
@@ -104,7 +113,7 @@ theorem exists_presheafEquivalence_simplicialOvercategory (A : SSet.{u}) [A.Quas
   obtain ⟨S, hS, ⟨i⟩⟩ :=
     exists_smallModel_quasicategory.{u, w} (relativeLink (PresheafAmbient.yoneda.{u, w} A) p)
   obtain ⟨F, hF, hF', h⟩ := exists_presheafEquivalence_of_isRightFibration A S hq
-    (admitsSmallColimits_simplicialOvercategory (admitsSmallColimits_presheaves A) p)
+    (admitsSmallColimits_diagramSlice (admitsSmallColimits_presheaves A) p)
     (preservesSmallColimits_simplicialOvercategoryProjection (admitsSmallColimits_presheaves A) p)
     i.hom (categoricalEquivalences.of_isIso i.hom)
   exact ⟨S, hS, i, F, hF, hF', h⟩

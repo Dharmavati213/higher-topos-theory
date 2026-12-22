@@ -15,6 +15,15 @@ import all HigherToposTheory.Chapter6.UniversalColimitsLocalization
 
 /-!
 # Right fibrations over presheaves
+
+Let `q : E ⟶ 𝒫(A)` be a right fibration such that `E` has small colimits and `q` preserves them.
+Then `E` is equivalent to the presheaves on any small model `S` of the base change of `q` to the
+representable presheaves (`exists_presheafEquivalence_of_isRightFibration`). The objects of `E` over
+representable presheaves are completely compact by `IsCompletelyCompact.of_isRightFibration`, and
+they generate `E` because colimit cones can be lifted along `q` with a prescribed apex.
+
+For the projection of an overcategory this is
+[HTT Corollary 5.1.6.12](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=351).
 -/
 
 public section
@@ -30,10 +39,12 @@ namespace HigherToposTheory
 
 noncomputable section
 
+/-- A right fibration is an inner fibration. -/
 theorem IsRightFibration.innerFibration {E D : SSet.{v}} {q : E ⟶ D} (hq : IsRightFibration q) :
     InnerFibration q :=
   ((isRightFibration_iff_isCartesianFibration_and_isCartesianEdge q).1 hq).1.innerFibration
 
+/-- The lift of a small quasicategory to the ambient universe is a quasicategory. -/
 theorem quasicategory_lifted (A : SSet.{u}) [A.Quasicategory] :
     (ambientLift.{u, w}.obj ((SSet.uliftFunctor.{u + 1, u}).obj A)).Quasicategory :=
   (LeanFormalizations.Quasicategories.quasicategory_ulift_iff _).2
@@ -59,7 +70,7 @@ theorem isColimitDiagram_of_comp_isRightFibration {K E D : SSet.{v}} [E.Quasicat
           ((LeanFormalizations.Quasicategories.edge_mem_equivalenceCore_iff_isIso_homMk _).2 h)))
   exact h₁ ▸ (colimitCones_iff_of_apexEquivalence H h').1 (h₀.symm ▸ hc)
 
-theorem geometric_cone_reindex {K K' E B : SSet.{v}} (p : E ⟶ B) (e : K' ≅ K)
+private theorem geometric_cone_reindex {K K' E B : SSet.{v}} (p : E ⟶ B) (e : K' ≅ K)
     (c : simplicialRightCone K ⟶ B)
     (h : simplicialGeometricWeakEquivalences (pullback.fst (pullback.snd p
       (simplicialRightConeFunctor.map e.hom ≫ c)) (simplicialRightConeDiagram.app K'))) :
@@ -77,7 +88,7 @@ theorem geometric_cone_reindex {K K' E B : SSet.{v}} (p : E ⟶ B) (e : K' ≅ K
     (Arrow.isoMk (asIso b) (asIso a) (by simp [b]))).1 h
 
 /-- Representable presheaves are completely compact in every ambient universe. -/
-theorem isCompletelyCompact_ambientYoneda (A : SSet.{u})
+private theorem isCompletelyCompact_ambientYoneda (A : SSet.{u})
     (a : (ambientLift.{u, w}.obj ((SSet.uliftFunctor.{u + 1, u}).obj A)) _⦋0⦌) :
     IsCompletelyCompact.{u} ((PresheafAmbient.yoneda.{u, w} A).app (op ⦋0⦌) a) := by
   intro K hK c' hc'
@@ -115,6 +126,7 @@ theorem exists_lift_rightCone_of_isRightFibration {K E D : SSet.{v}} {q : E ⟶ 
     ⟨by rw [hy, SSet.const_comp]⟩
   exact ⟨sq.lift, sq.fac_left, sq.fac_right⟩
 
+/-- Vertices with the same image determine a vertex of the pullback. -/
 theorem exists_pullback_vertex {X Y Z : SSet.{v}} (f : X ⟶ Z) (g : Y ⟶ Z) (x : X _⦋0⦌)
     (y : Y _⦋0⦌) (h : f.app (op ⦋0⦌) x = g.app (op ⦋0⦌) y) :
     ∃ z : (pullback f g) _⦋0⦌, (pullback.fst f g).app (op ⦋0⦌) z = x ∧
@@ -130,7 +142,8 @@ fibration, where `E` has small colimits and `q` preserves them. If the simplicia
 small model of the pullback of the Yoneda embedding along `q`, then `E` is equivalent to the
 presheaves on `S`, by a functor which extends the projection from that pullback to `E`. -/
 theorem exists_presheafEquivalence_of_isRightFibration (A S : SSet.{u})
-    [A.Quasicategory] [S.Quasicategory] {E : SSet.{max (u + 1) w}} [E.Quasicategory] {q : E ⟶ PresheafAmbient.presheaves.{u, w} A}
+    [A.Quasicategory] [S.Quasicategory] {E : SSet.{max (u + 1) w}} [E.Quasicategory]
+    {q : E ⟶ PresheafAmbient.presheaves.{u, w} A}
     (hq : IsRightFibration q) (hE : AdmitsSmallColimits.{u} E) (hqc : PreservesSmallColimits.{u} q)
     (e : ambientLift.{u, w}.obj ((SSet.uliftFunctor.{u + 1, u}).obj S) ⟶
       pullback q (PresheafAmbient.yoneda.{u, w} A)) (he : categoricalEquivalences e) :
@@ -143,7 +156,8 @@ theorem exists_presheafEquivalence_of_isRightFibration (A S : SSet.{u})
   have hge := (SimplicialMap.isGeometricEquivalence_iff _).1
     (SimplicialMap.IsCategoricalEquivalence.of_categoricalEquivalences _ he)
   have hg : SimplicialMap.IsFullyFaithful g :=
-    hge.1.comp (isFullyFaithful_pullback_fst_of_innerFibration q _ (isFullyFaithful_ambientYoneda A))
+    hge.1.comp (isFullyFaithful_pullback_fst_of_innerFibration q _
+      (isFullyFaithful_ambientYoneda A))
   have hgc (s : (ambientLift.{u, w}.obj ((SSet.uliftFunctor.{u + 1, u}).obj S)) _⦋0⦌) :
       IsCompletelyCompact.{u, max (u + 1) w} (g.app (op ⦋0⦌) s) := by
     refine IsCompletelyCompact.of_isRightFibration.{u, max (u + 1) w} hq (@hqc) (y := _) ?_
@@ -184,7 +198,8 @@ theorem exists_presheafEquivalence_of_isRightFibration (A S : SSet.{u})
     have h := hstable.mem_apex (K := densityIndex A (q.app (op ⦋0⦌) y))
       (Subcomplex.lift _ (range_le_fullSubcategory_of_vertices Q _ hv)) l
       (Subcomplex.lift_ι _ _).symm hlc
-    rwa [show l.app (op ⦋0⦌) (simplicialRightConeVertex (densityIndex A (q.app (op ⦋0⦌) y))) = y from
+    rwa [show l.app (op ⦋0⦌)
+        (simplicialRightConeVertex (densityIndex A (q.app (op ⦋0⦌) y))) = y from
       (SSet.yonedaEquiv_comp (simplicialRightConePoint.app
         (densityIndex A (q.app (op ⦋0⦌) y))) l).symm.trans
         ((congrArg SSet.yonedaEquiv hl).trans (SSet.yonedaEquiv_const y))] at h

@@ -14,6 +14,16 @@ import all HigherToposTheory.Chapter5.FixedShapeTowerColimits
 
 /-!
 # Right adjoints of colimit-preserving functors from presheaves
+
+Let `A` be a small quasicategory and let `T : 𝒫(A) ⟶ D` preserve small colimits. For an object `y`
+of `D`, the fibre product `𝒫(A) ×_D D_{/y}` is again an ∞-category of presheaves
+(`exists_presheafEquivalence_pullback`), provided that its restriction to the representable
+presheaves is small. In particular, it has a final object, so that `T` has a right adjoint
+(`exists_rightAdjoint_of_presheaves`). This is the case of a presheaf ∞-category in the source of
+[HTT Corollary 5.5.2.9(1)](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=484).
+
+The smallness condition holds if `D` embeds into an ∞-category of presheaves
+(`small_relativeLink_of_mono` and `small_relativeLink_presheaves`).
 -/
 
 public section
@@ -74,7 +84,8 @@ theorem small_relativeLink_printedPresheaves (A B : SSet.{u})
 
 /-- The same smallness in a common ambient universe. -/
 theorem small_relativeLink_presheaves (A B : SSet.{u})
-    (J : ambientLift.{u, w}.obj ((SSet.uliftFunctor.{u + 1, u}).obj A) ⟶ PresheafAmbient.presheaves.{u, w} B)
+    (J : ambientLift.{u, w}.obj ((SSet.uliftFunctor.{u + 1, u}).obj A) ⟶
+      PresheafAmbient.presheaves.{u, w} B)
     (X : (PresheafAmbient.presheaves.{u, w} B) _⦋0⦌) :
     FunctorToTypes.Small.{u} (relativeLink J (SSet.const X : Δ[0] ⟶ _)) := by
   let ff := LeanFormalizations.Quasicategories.fullyFaithfulSSetULift.{u + 1, w}
@@ -103,7 +114,8 @@ theorem small_relativeLink_of_mono {A B C : SSet.{v}} (J : A ⟶ B) (i : B ⟶ C
     apply linkMap_ext
     · have h := congrArg (· ≫ linkProjection _ _) hab
       simpa only [Category.assoc, m, linkMapFromCone_projection] using h
-    · have h := congrArg (fun z ↦ simplicialJoinBifunctor.map (z ×ₘ 𝟙 Δ[0]) ≫ linkEvaluation _ _) hab
+    · have h := congrArg
+        (fun z ↦ simplicialJoinBifunctor.map (z ×ₘ 𝟙 Δ[0]) ≫ linkEvaluation _ _) hab
       have hs {Z : SSet.{v}} (z : Z ⟶ relativeLink J (SSet.const y : Δ[0] ⟶ _)) :
           simplicialJoinBifunctor.map ((z ≫ m) ×ₘ 𝟙 Δ[0]) ≫ linkEvaluation _ _ =
           (simplicialJoinBifunctor.map (z ×ₘ 𝟙 Δ[0]) ≫ linkEvaluation J _) ≫ i := by
@@ -194,7 +206,7 @@ theorem exists_presheafEquivalence_pullback (A : SSet.{u}) [A.Quasicategory]
     small_of_injective ((k.app d).toEquiv.injective)
   obtain ⟨S, _, ⟨i⟩⟩ := exists_smallModel_quasicategory.{u, w} K
   have hDq : AdmitsSmallColimits.{u} (simplicialOvercategory y₀) :=
-    admitsSmallColimits_simplicialOvercategory (@hD) y₀
+    admitsSmallColimits_diagramSlice (@hD) y₀
   have hqc : PreservesSmallColimits.{u} q :=
     preservesSmallColimits_simplicialOvercategoryProjection (@hD) y₀
   obtain ⟨F, hF, hF', -⟩ := exists_presheafEquivalence_of_isRightFibration A S hq'

@@ -19,6 +19,17 @@ import all HigherToposTheory.Chapter5.IdempotentCompletionUniversalProperty
 
 /-!
 # Recognition of presheaf ∞-categories
+
+Let `A` be a small quasicategory and let `C` have small colimits. A colimit-preserving functor
+`F : 𝒫(A) ⟶ C` is an equivalence if its restriction to the representable presheaves is fully
+faithful with completely compact values which generate `C` under small colimits
+(`categoricalEquivalences_presheafFunctor`). Accordingly, a fully faithful functor `g : A ⟶ C` with
+these properties extends to an equivalence `𝒫(A) ⟶ C` (`exists_presheafEquivalence`).
+
+This is the sufficient direction of
+[HTT Corollary 5.1.6.11](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=351), stated for the
+presheaves in an arbitrary ambient universe, which is the form needed for ∞-topoi. The full
+criterion and the slices of HTT Corollary 5.1.6.12 are being formalized independently elsewhere in the Book.
 -/
 
 public section
@@ -77,7 +88,8 @@ theorem isStableUnderSmallColimits_essentialImageProperty {B C : SSet.{v}} [B.Qu
       exact (congrArg (fun z ↦ essentialImageProperty F (HomotopyCategory.mk z)) h).mpr
         ((mem_fullSubcategory_obj_zero _ _).1 (p.app (op ⦋0⦌) k).2)
     · have hy : c.app (op ⦋0⦌) ((simplicialJoinInr K Δ[0]).app (op ⦋0⦌) y) = colimitConeApex c :=
-        congrArg (fun z ↦ (simplicialJoinInr K Δ[0] ≫ c).app (op ⦋0⦌) z) (stdSimplex.objEquiv.injective
+        congrArg (fun z ↦ (simplicialJoinInr K Δ[0] ≫ c).app (op ⦋0⦌) z)
+          (stdSimplex.objEquiv.injective
           (SimplexCategory.Hom.ext_zero_left _ _ (Subsingleton.elim (α := Fin 1) _ _)))
       rw [hy]
       exact (essentialImageProperty F).prop_of_iso e ((mem_fullSubcategory_obj_zero _ _).1
@@ -105,7 +117,8 @@ theorem isFullyFaithful_of_areHomotopic {X Y : SSet.{u}} [X.Quasicategory] [Y.Qu
       W (HomotopyCategory.mk (H.app (op ⦋0⦌) z)) := by
     have := (SimplicialMap.IsCategoricalEquivalence.of_categoricalEquivalences _
       hi₀).isEquivalence_mapHomotopyCategory
-    obtain ⟨x, ⟨e⟩⟩ := Functor.EssSurj.mem_essImage (F := mapHomotopyCategory i₀) (HomotopyCategory.mk z)
+    obtain ⟨x, ⟨e⟩⟩ := Functor.EssSurj.mem_essImage
+      (F := mapHomotopyCategory i₀) (HomotopyCategory.mk z)
     refine ⟨x, ⟨?_ ≪≫ (mapHomotopyCategory H).mapIso e⟩⟩
     exact eqToIso (Functor.congr_obj ((congrArg mapHomotopyCategory h₀).symm.trans
       (congrArg Cat.Hom.toFunctor (hoFunctor.map_comp i₀ H))) x)

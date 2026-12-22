@@ -44,7 +44,8 @@ noncomputable section
 
 /-! ### Ordinary categories -/
 
-private theorem isIso_unit_app_of_isIso_unit_app {Q : Type u₁} {P : Type u₂} {E : Type u₃} {X : Type u₄}
+private theorem isIso_unit_app_of_isIso_unit_app {Q : Type u₁} {P : Type u₂} {E : Type u₃}
+    {X : Type u₄}
     [Category.{v₁} Q] [Category.{v₂} P] [Category.{v₃} E] [Category.{v₄} X]
     {l : P ⥤ X} {r : X ⥤ P} (adj : l ⊣ r) {l' : Q ⥤ E} {r' : E ⥤ Q} (adj' : l' ⊣ r')
     {p : Q ⥤ P} {q : E ⥤ X} (α : p ⋙ l ≅ l' ⋙ q) [p.ReflectsIsomorphisms]
@@ -102,7 +103,8 @@ theorem IsQuasicategoryLeftAdjoint.areHomotopic_counit {P X : SSet.{u}} [P.Quasi
   obtain ⟨η, hη⟩ := (isQuasicategoryLeftAdjoint_iff_exists_unitTransformation _ _).1 adj.op
   have h := η.isEquivalenceCylinder_whisker_opCounit hη hR (𝟙 X)
   have h' := functionSpaceIsoClass_eq_of_cylinder _ fun t ↦
-    (isIso_homMk_iff_nonempty_invStruct _).1 ((EquivalenceCylinderBoundaryReduction.isEquivalenceCylinder_iff _).1 h t)
+    (isIso_homMk_iff_nonempty_invStruct _).1
+      ((EquivalenceCylinderBoundaryReduction.isEquivalenceCylinder_iff _).1 h t)
   rw [SSet.ι₀_comp_assoc, SSet.ι₁_comp_assoc, η.opCounit.h₀, η.opCounit.h₁, Category.id_comp,
     Category.id_comp] at h'
   exact (areHomotopic_iff_functionSpaceIsoClass_eq _ _).2 h'
@@ -333,7 +335,8 @@ theorem IsQuasicategoryLeftAdjoint.exists_rightAdjoint_pullback_fst [E.Quasicate
     obtain ⟨A'⟩ := adj'.nonempty_adjunction
     obtain ⟨z', hz', ⟨i⟩⟩ := exists_vertex_iso_of_isRightFibration hq (z := z)
       (hRL.nonempty_iso_app (q.app (Opposite.op ⦋0⦌) z))
-    obtain ⟨w, hw₁, hw₂⟩ := exists_pullback_vertex q L z' (R.app (Opposite.op ⦋0⦌) (q.app (Opposite.op ⦋0⦌) z)) hz'
+    obtain ⟨w, hw₁, hw₂⟩ := exists_pullback_vertex q L z'
+      (R.app (Opposite.op ⦋0⦌) (q.app (Opposite.op ⦋0⦌) z)) hz'
     have hW : (mapHomotopyCategory R).essImage
         ((mapHomotopyCategory (pullback.snd q L)).obj (HomotopyCategory.mk w)) := by
       rw [mapHomotopyCategory_obj_mk, hw₂]
@@ -376,7 +379,8 @@ theorem IsQuasicategoryLeftAdjoint.exists_rightAdjoint_pullback_fst [E.Quasicate
       rfl
     rw [← hk]
     exact categoricalEquivalences.comp_mem _ _ (categoricalEquivalences.of_isIso _)
-      (((isRightFibration_iff_isCartesianFibration_and_isCartesianEdge q).1 hq).1.isCategoricalEquivalence_pullback_fst
+      (((isRightFibration_iff_isCartesianFibration_and_isCartesianEdge q).1 hq).1
+        |>.isCategoricalEquivalence_pullback_fst
         (.of_categoricalEquivalences _ hL)).categoricalEquivalences
   have hR' : SimplicialMap.IsFullyFaithful R' := by
     rw [← hg]

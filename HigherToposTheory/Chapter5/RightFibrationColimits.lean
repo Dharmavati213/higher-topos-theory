@@ -13,6 +13,11 @@ import all HigherToposTheory.Chapter6.UniversalColimitsLocalization
 
 /-!
 # Colimits in base changes of right fibrations
+
+Let `q : E ⟶ D` be a right fibration and `f : X ⟶ D` a functor such that `E` and `X` have small
+colimits which `q` and `f` preserve. Then the fibre product `X ×_D E` has small colimits, and both
+projections preserve them (`exists_isColimitDiagram_pullback`): a colimit cone in `X` is lifted by
+first lifting its image in `D` to a colimit cone in `E`.
 -/
 
 public section
@@ -92,7 +97,8 @@ theorem exists_isColimitDiagram_pullback {K X E D : SSet.{v}} [X.Quasicategory] 
   have := hq.innerFibration
   obtain ⟨a, ha, hac⟩ := hX (K := K) (d ≫ pullback.snd q f)
   obtain ⟨b, hb, hbc⟩ := hE (K := K) (d ≫ pullback.fst q f)
-  obtain ⟨l, hl, hlq, hlc⟩ := exists_isColimitDiagram_lift_of_isRightFibration hq hbc (hqc (K := K) b hbc)
+  obtain ⟨l, hl, hlq, hlc⟩ :=
+    exists_isColimitDiagram_lift_of_isRightFibration hq hbc (hqc (K := K) b hbc)
     (hf (K := K) a hac)
       (((Category.assoc _ _ _).symm.trans (congrArg (· ≫ f) ha)).trans
         (((Category.assoc _ _ _).trans (congrArg (d ≫ ·) pullback.condition.symm)).trans
@@ -112,6 +118,8 @@ theorem exists_isColimitDiagram_pullback {K X E D : SSet.{v}} [X.Quasicategory] 
   · exact (Category.assoc _ _ _).trans ((congrArg (_ ≫ ·) hcf).trans (hl.trans hb))
   · exact (Category.assoc _ _ _).trans ((congrArg (_ ≫ ·) hcs).trans ha)
 
+/-- The base change of a right fibration has small colimits, if both factors have small colimits
+which are preserved by the functors to the base. -/
 theorem admitsSmallColimits_pullback {X E D : SSet.{v}} [X.Quasicategory] [E.Quasicategory]
     [D.Quasicategory] {q : E ⟶ D} {f : X ⟶ D} (hq : IsRightFibration q)
     (hE : AdmitsSmallColimits.{u} E) (hqc : PreservesSmallColimits.{u} q)

@@ -46,6 +46,7 @@ def undercategoryPullbackComparison {K E D : SSet.{v}} (p : K ⟶ E) (q : E ⟶ 
     (simplicialUndercategoryChange (r := p ≫ q) p (𝟙 K) q (by simp))
     (simplicialUndercategoryChange_projection _ _ _ _).symm
 
+/-- The first component of the comparison map is the projection of the undercategory. -/
 @[reassoc (attr := simp)]
 theorem undercategoryPullbackComparison_fst {K E D : SSet.{v}} (p : K ⟶ E) (q : E ⟶ D) :
     undercategoryPullbackComparison p q ≫ pullback.fst _ _ = simplicialUndercategoryProjection p :=
