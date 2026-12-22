@@ -63,6 +63,11 @@ choices. -/
 def IsNConnectiveObject (n : WithBot (WithTop ℕ)) (x : C _⦋0⦌) : Prop :=
   ∃ (t : C _⦋0⦌) (f : Edge x t), IsFinal C t ∧ IsNConnective n f
 
+/-- Defining unfolding of `IsNConnectiveObject`. -/
+theorem isNConnectiveObject_iff_exists {n : WithBot (WithTop ℕ)} {x : C _⦋0⦌} :
+    IsNConnectiveObject n x ↔ ∃ (t : C _⦋0⦌) (f : Edge x t), IsFinal C t ∧ IsNConnective n f :=
+  Iff.rfl
+
 /-- The connectivity of `x` can be tested on any morphism from `x` to any final object. -/
 theorem isNConnectiveObject_iff [C.Quasicategory] {n : WithBot (WithTop ℕ)} {x t : C _⦋0⦌}
     (ht : IsFinal C t) (f : Edge x t) : IsNConnectiveObject n x ↔ IsNConnective n f := by

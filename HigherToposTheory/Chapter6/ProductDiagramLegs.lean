@@ -60,6 +60,18 @@ def limitConeLeg (q : simplicialJoin (Δ[0] : SSet.{u}) K ⟶ C) (k : K _⦋0⦌
         CechTruncation.δ_zero_comp_simplicialJoinStdIso_inv, ← Category.assoc,
         simplicialJoinInr_naturality, Category.assoc, SSet.const_comp, SSet.yonedaEquiv_const])
 
+/-- The leg at `k` is the restriction of the cone to the join of the cone point with `k`. -/
+theorem limitConeLeg_edge (q : simplicialJoin (Δ[0] : SSet.{u}) K ⟶ C) (k : K _⦋0⦌) :
+    (limitConeLeg q k).edge = SSet.yonedaEquiv ((simplicialJoinStdIso 0 0).inv ≫
+      simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u}) ×ₘ SSet.const k) ≫ q) := by
+  rfl
+
+/-- The legs of the image of a cone under a functor. -/
+theorem homMk_limitConeLeg_comp {J C D : SSet.{u}} (q : simplicialJoin (Δ[0] : SSet.{u}) J ⟶ C)
+    (F : C ⟶ D) (k : J _⦋0⦌) : homMk (limitConeLeg (q ≫ F) k) =
+      (mapHomotopyCategory F).map (homMk (limitConeLeg q k)) := by
+  rfl
+
 end Legs
 
 /-! ### Edges of the slice of a discrete diagram -/

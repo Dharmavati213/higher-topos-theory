@@ -1245,7 +1245,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 6.5.1.8,Remark,6.5.1,679,661,planned,,
 6.5.1.9,Lemma,6.5.1,679,661,planned,,
 6.5.1.10,Definition,6.5.1,679,661,planned,,
-6.5.1.11,Definition,6.5.1,679,661,planned,,
+6.5.1.11,Definition,6.5.1,679,661,proved,HigherToposTheory.IsConnectedObject | HigherToposTheory.IsInfinityTopos.isConnectedObject_iff_isFinal | HigherToposTheory.IsInfinityTopos.isConnectedObject_iff_exists | HigherToposTheory.IsInfinityTopos.exists_isLocalizationMorphism_truncatedObjectProperty_zero,"Connected means 1-connective. The printed reformulation is proved for every 0-truncation x ⟶ y, given by its universal property (a localization morphism for the 0-truncated objects), and every object of an ∞-topos has one. The truncation functor of 5.5.6.18 is not used."
 6.5.1.12,Proposition,6.5.1,679,661,planned,,
 6.5.1.13,Corollary,6.5.1,680,662,proved,HigherToposTheory.IsInfinityTopos.isNConnectiveObject_of_isProductDiagram | HigherToposTheory.IsInfinityTopos.exists_isProductDiagram_isNConnectiveObject,"Finite families in an ∞-topos, in every degree from −1 to ∞, including the empty family. The first declaration concerns every product diagram of n-connective objects and the second one adds the existence of the product. The proof uses 6.5.1.16 and stability under retracts in place of 6.5.1.2 and 6.5.1.12."
 6.5.1.14,Corollary,6.5.1,680,662,planned,,
