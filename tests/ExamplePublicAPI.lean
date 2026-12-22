@@ -1472,3 +1472,13 @@ example : List Lean.Name :=
     ``isRightAnodyne_of_section_fixedHomotopy,
     ``exists_fiberwiseHomotopy_section_not_leftAnodyne,
     ``exists_fiberwiseHomotopy_section_not_rightAnodyne]
+
+-- HTT 3.3.3.1
+example : List Lean.Name :=
+  [``rlp_markedAnodyne_ambientMarkedUniversalProjection,
+    ``isCartesianFibration_ambientUniversalProjection,
+    ``cartesianClassifierPullback_rlp,
+    ``rightFibrationPointwiseEquivalence_classifierCoefficientMap,
+    ``cartesianClassifierCoefficientProvider,
+    ``isColimitDiagram_iff_cartesianSectionRestriction,
+    ``isLimitDiagram_opposite_iff_cartesianSectionPullbackRestriction]
