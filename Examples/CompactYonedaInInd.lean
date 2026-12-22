@@ -3,7 +3,6 @@ module
 public import HigherToposTheory.Chapter5.CompactYonedaInInd
 import HigherToposTheory.Chapter2.CoherentNerveEdge
 import HigherToposTheory.Chapter4.CoherentNerveUnitEquivalence
-import HigherToposTheory.Chapter4.FiniteColimits
 import all HigherToposTheory.Chapter3.MarkedCartesianMappingSimplexEquivalence
 import LeanFormalizations.Quasicategories.HomotopyCategoryEdges
 import LeanFormalizations.Quasicategories.RightMappingSpaceStdSimplex
@@ -91,23 +90,32 @@ private theorem no_backward_enriched_vertex :
       ⟨(rightMappingSpaceVertexEquiv _ _).symm d⟩)
 
 /-- The walking-arrow restriction of the actual Ind Yoneda embedding takes
-distinct values at its endpoints and has an original filtered colimit cone
-preserved by both descriptions of its target corepresentable. -/
+distinct values at its endpoints, its target vertex is canonically `κ`-compact,
+and its filtered colimit cone is preserved by restricted evaluation, the
+canonical compact test cone, and the large corepresentable at the target. -/
 theorem compactYonedaWalkingArrow :
     diagram ≫ (indObjects ArrowShape κ).ι =
       (uliftStdIso.{0, 1} ⦋1⦌).inv ≫ printedYonedaEmbedding ArrowShape ∧
     IsEmpty ((evaluated 0) _⦋0⦌) ∧ Nonempty ((evaluated 1) _⦋0⦌) ∧
+    IsKappaCompactObject.{1, 1, 0} κ
+      (printedIndYonedaVertex (κ := κ) Cardinal.isRegular_aleph0 (endpoint 1)) ∧
     ∃ c : simplicialRightCone I ⟶ (indObjects ArrowShape κ : SSet.{1}),
       simplicialRightConeDiagram.app I ≫ c = diagram ∧ IsColimitDiagram c ∧
       IsColimitDiagram (c ≫ evaluation) ∧
+      IsColimitDiagram (compactTestCone
+        (printedIndYonedaVertex (κ := κ) Cardinal.isRegular_aleph0 (endpoint 1)) c) ∧
       IsColimitDiagram ((uliftJoinStdIso.{1, 2} I ⦋0⦌).inv ≫
         SSet.uliftFunctor.{2, 1}.map c ≫
           printedIndCorepresentable Cardinal.isRegular_aleph0 (endpoint 1)) := by
   have hI : IsKappaFiltered I κ :=
     (isKappaFiltered_iff_shared _ _).2 (isKappaFiltered_stdSimplexOne Cardinal.isRegular_aleph0)
   let : FunctorToTypes.Small.{0} I := fun d ↦ small_of_injective stdSimplex.objEquiv.injective
-  obtain ⟨c, hbase, hc⟩ := exists_isColimitDiagram_stdSimplex 1 diagram
-  refine ⟨?_, ?_, ?_, c, hbase, hc, isColimitDiagram_printedIndEvaluation hI c hc _, ?_⟩
+  have hcompact : IsKappaCompactObject.{1, 1, 0} κ
+      (printedIndYonedaVertex (κ := κ) Cardinal.isRegular_aleph0 (endpoint 1)) :=
+    isKappaCompactObject_printedIndYonedaVertex Cardinal.isRegular_aleph0 (endpoint 1)
+  obtain ⟨c, hbase, hc⟩ := hcompact.1.exists_colimit hI diagram
+  refine ⟨?_, ?_, ?_, hcompact, c, hbase, hc, isColimitDiagram_printedIndEvaluation hI c hc _,
+    hcompact.2 hI c hc, ?_⟩
   · rw [diagram, Category.assoc, printedIndYoneda_ι]
   · rw [evaluated_eq]
     exact no_backward_enriched_vertex

@@ -2,6 +2,7 @@ module
 
 public import HigherToposTheory.Chapter5.IndObjects
 public import HigherToposTheory.Chapter5.YonedaValueUniverse
+public import HigherToposTheory.Chapter5.AdjointCompactObjects
 import all HigherToposTheory.Chapter5.IndObjects
 import all HigherToposTheory.Chapter5.PrintedPresheafEvaluation
 import all HigherToposTheory.Chapter5.RepresentableSliceComparison
@@ -18,12 +19,14 @@ import LeanFormalizations.Quasicategories.LeftFibrationCategoricalEquivalence
 /-!
 # Compact Yoneda objects in Ind-categories
 
-[HTT Proposition 5.3.5.5, printed p. 404](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=422).
+[HTT Remark 5.3.5.2, printed p. 403](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=421)
+and [Proposition 5.3.5.5, printed p. 404](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=422).
 
 The representable classifier comes from the original point slice. The Yoneda
 embedding therefore lands in the literal full subcategory of Ind-objects.
 Its corepresentable is classified by evaluation restricted to this full
-subcategory. Pointwise colimits and closure of Ind-objects give compactness.
+subcategory. Pointwise colimits and closure of Ind-objects give small
+filtered colimits in Ind-objects and compactness of Yoneda objects.
 -/
 
 public section
@@ -311,6 +314,18 @@ private theorem exists_ambientColimit_lift {C : SSet.{u}} [C.Quasicategory]
   obtain ⟨a', ha', ha'col⟩ := exists_isInfinityColimit_of_fullSubcategory (indProperty C κ) p a hcol hm
   exact ⟨a', ha'col, ha'.symm ▸ hcol⟩
 
+/-- The full subcategory of Ind-objects admits all original small `κ`-filtered colimits. -/
+theorem hasSmallKappaFilteredColimits_indObjects (C : SSet.{u}) [C.Quasicategory]
+    {κ : Cardinal.{v}} (hκ : κ.IsRegular) :
+    HasSmallKappaFilteredColimits.{u + 1, v, u} (indObjects C κ : SSet.{u + 1}) κ where
+  quasicategory := inferInstance
+  isRegular := hκ
+  exists_colimit hK p := by
+    obtain ⟨a, ha, _⟩ := exists_ambientColimit_lift hK p
+    exact ⟨(simplicialUndercategoryVertexEquiv p a).val,
+      (simplicialUndercategoryVertexEquiv p a).property,
+      (isInfinityColimit_iff_isColimitDiagram p a).1 ha⟩
+
 set_option backward.isDefEq.respectTransparency false in
 /-- The literal full inclusion preserves any supplied small filtered colimit cone. -/
 theorem isColimitDiagram_indObjects_inclusion {C : SSet.{u}} [C.Quasicategory]
@@ -446,6 +461,40 @@ private def liftedConePullbackIso {I D E : SSet.{u + 1}} (p : E ⟶ D)
   exact Over.isoMk sq.isoPullback sq.isoPullback_hom_snd
 
 set_option backward.isDefEq.respectTransparency false in
+private theorem geometric_printedIndYoneda_cone {C : SSet.{u}} [C.Quasicategory]
+    {κ : Cardinal.{v}} (hκ : κ.IsRegular) (x : C _⦋0⦌) {I : SSet.{u + 1}}
+    [FunctorToTypes.Small.{u} I] (hI : IsKappaFiltered I κ)
+    (c : simplicialRightCone I ⟶ (indObjects C κ : SSet.{u + 1})) (hc : IsColimitDiagram c) :
+    simplicialGeometricWeakEquivalences (pullback.fst
+      (pullback.snd (simplicialUndercategoryProjection (indYonedaPoint hκ x)) c)
+      (simplicialRightConeDiagram.app I)) := by
+  let p := simplicialUndercategoryProjection (indYonedaPoint hκ x)
+  let q := printedIndEvaluation κ x
+  let V := Over.mk pointedSpacesProjection.{u}
+  have hp : leftFibrations p := (isLeftFibration_iff_leftFibrations _).1
+    (isLeftFibration_simplicialUndercategoryProjection (indYonedaPoint hκ x))
+  have hp' : leftFibrations (pullback.snd p c) := leftFibrations.pullback_snd _ _ hp
+  have hq : leftFibrations ((Over.pullback (c ≫ q)).obj V).hom :=
+    leftFibrations.pullback_snd _ _ leftFibrations_pointedSpacesProjection
+  have hs := zigzag_pullback c (printedIndEvaluation_corepresentable hκ x)
+  have hs' : LeftFibrationCovariantZigzag
+      (Over.mk (pullback.snd p c)) (Over.mk (pullback.snd pointedSpacesProjection (c ≫ q))) :=
+    Relation.EqvGen.trans _ _ _ hs
+      (LeftFibrationCovariantZigzag.of_iso ((Over.pullbackComp c q).app V).symm hq)
+  exact ((classifiedLeftFibrationColimitConditions_tfae (c ≫ q) _ hp' hs').out 1 3).1
+    (isColimitDiagram_printedIndEvaluation hI c hc x)
+
+set_option backward.isDefEq.respectTransparency false in
+/-- **HTT Proposition 5.3.5.5.** Every original Yoneda vertex is a `κ`-compact
+object of `Indκ(C)` with respect to the canonical compactness predicate. -/
+theorem isKappaCompactObject_printedIndYonedaVertex {C : SSet.{u}} [C.Quasicategory]
+    {κ : Cardinal.{v}} (hκ : κ.IsRegular) (x : C _⦋0⦌) :
+    IsKappaCompactObject.{u + 1, v, u} κ (printedIndYonedaVertex hκ x) :=
+  ⟨hasSmallKappaFilteredColimits_indObjects C hκ, fun hI c hc ↦
+    (isColimitDiagram_compactTestCone_iff (printedIndYonedaVertex hκ x) c).2
+      (geometric_printedIndYoneda_cone hκ x hI c hc)⟩
+
+set_option backward.isDefEq.respectTransparency false in
 /-- **HTT Proposition 5.3.5.5.** The actual corepresentable of a Yoneda
 vertex in Ind preserves every original small `κ`-filtered colimit cone.
 The filter cardinal has its own universe and the original smallness bound
@@ -458,23 +507,14 @@ theorem printedIndYoneda_isKappaCompact {C : SSet.{u}} [C.Quasicategory] {κ : C
     IsColimitDiagram ((uliftJoinStdIso.{u + 1, u + 2} I ⦋0⦌).inv ≫
       (SSet.uliftFunctor.{u + 2, u + 1}).map c ≫ printedIndCorepresentable hκ x) := by
   let p := simplicialUndercategoryProjection (indYonedaPoint hκ x)
-  let q := printedIndEvaluation κ x
   let r := printedIndCorepresentable hκ x
   let t := (uliftJoinStdIso.{u + 1, u + 2} I ⦋0⦌).inv ≫ LargeLift.map c
-  let V := Over.mk pointedSpacesProjection.{u}
   let W := Over.mk pointedSpacesProjection.{u + 1}
   have hp : leftFibrations p := (isLeftFibration_iff_leftFibrations _).1
     (isLeftFibration_simplicialUndercategoryProjection (indYonedaPoint hκ x))
   have hp' : leftFibrations (pullback.snd p c) := leftFibrations.pullback_snd _ _ hp
-  have hq : leftFibrations ((Over.pullback (c ≫ q)).obj V).hom :=
-    leftFibrations.pullback_snd _ _ leftFibrations_pointedSpacesProjection
   have hr : leftFibrations ((Over.pullback (t ≫ r)).obj W).hom :=
     leftFibrations.pullback_snd _ _ leftFibrations_pointedSpacesProjection
-  have hs := zigzag_pullback c (printedIndEvaluation_corepresentable hκ x)
-  have hs' : LeftFibrationCovariantZigzag
-      (Over.mk (pullback.snd p c)) (Over.mk (pullback.snd pointedSpacesProjection (c ≫ q))) :=
-    Relation.EqvGen.trans _ _ _ hs
-      (LeftFibrationCovariantZigzag.of_iso ((Over.pullbackComp c q).app V).symm hq)
   have hl := zigzag_pullback t (smallLeftFibration_classification p hp)
   have hl' : LeftFibrationCovariantZigzag
       (Over.mk (uliftRightConeProjection.{u + 1, u + 2} (pullback.snd p c)))
@@ -484,11 +524,9 @@ theorem printedIndYoneda_isKappaCompact {C : SSet.{u}} [C.Quasicategory] {κ : C
         (leftFibrations.pullback_snd _ _ (leftFibrations_largeLift hp)))
       (Relation.EqvGen.trans _ _ _ hl
         (LeftFibrationCovariantZigzag.of_iso ((Over.pullbackComp t r).app W).symm hr))
-  have hgeom := ((classifiedLeftFibrationColimitConditions_tfae (c ≫ q) _ hp' hs').out 1 3).1
-    (isColimitDiagram_printedIndEvaluation hI c hc x)
   rw [← Category.assoc]
   exact ((classifiedLeftFibrationColimitConditions_native_tfae.{u + 1, u + 1}
-    (t ≫ r) _ hp' hl').out 1 3).2 hgeom
+    (t ≫ r) _ hp' hl').out 1 3).2 (geometric_printedIndYoneda_cone hκ x hI c hc)
 
 end
 end HigherToposTheory
