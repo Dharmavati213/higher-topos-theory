@@ -99,7 +99,7 @@ section
 
 variable {J X Y : Type u} [SmallCategory J] [SmallCategory X] [SmallCategory Y]
 
-private theorem core_ext [Quiver.IsThin Y] {P Q : J ⥤ Core (X ⥤ Y)}
+theorem core_ext [Quiver.IsThin Y] {P Q : J ⥤ Core (X ⥤ Y)}
     (h : ∀ j, (P.obj j).of = (Q.obj j).of) : P = Q :=
   CategoryTheory.Functor.ext (fun j ↦ congrArg Core.mk (h j))
     (fun _ _ _ ↦ Core.hom_ext (Subsingleton.elim _ _))
