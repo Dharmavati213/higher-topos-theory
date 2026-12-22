@@ -1541,3 +1541,5 @@ public import HigherToposTheory.Chapter6.SlicewiseEquivalences
 public import HigherToposTheory.Chapter6.EtaleComposites
 public import HigherToposTheory.Chapter6.SliceMappingSpaces
 public import HigherToposTheory.Chapter6.SlicePushouts
+public import HigherToposTheory.Chapter5.ClassifiedRightExactness
+public import HigherToposTheory.Chapter5.LocalizationAtMorphisms
