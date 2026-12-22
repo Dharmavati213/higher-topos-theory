@@ -18,10 +18,10 @@ import LeanFormalizations.Quasicategories.HomotopyCategoryEdges
 
 We formalize
 [HTT Definition 6.5.1.1](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=676)
-in a quasicategory `C`. Let `x` be an object of `C`. The cotensor of `x` with the `n`-sphere `Sⁿ = ∂Δ[n + 1]` is the cone
-point of a limit cone on the constant diagram `Sⁿ ⟶ C` at `x`. Evaluation at a base point `k` of
-`Sⁿ` is an object of the slice `C_{/x}`, and `πₙ(x)` is its `0`-truncation. The constant map
-`x ⟶ x ^ Sⁿ` gives a base point `id_x ⟶ πₙ(x)`.
+in a quasicategory `C`. Let `x` be an object of `C`. The cotensor of `x` with the `n`-sphere `Sⁿ =
+∂Δ[n + 1]` is the cone point of a limit cone on the constant diagram `Sⁿ ⟶ C` at `x`. Evaluation at
+a base point `k` of `Sⁿ` is an object of the slice `C_{/x}`, and `πₙ(x)` is its `0`-truncation. The
+constant map `x ⟶ x ^ Sⁿ` gives a base point `id_x ⟶ πₙ(x)`.
 
 As everywhere in this library, the construction is a relation and not a chosen object: a pair of an
 object `t` of the slice and a point `b : id_x ⟶ t` either is the homotopy group or not. Existence
@@ -40,8 +40,8 @@ structure for `n > 0`, which HTT discusses after the definition, is not treated 
 
 ## Main results
 
-- `IsCotensorComponents.exists_iso` and `IsRelativeCotensorComponents.exists_iso`: the pair `(t, b)`
-  is unique up to equivalence.
+- `IsSphereHomotopyGroup.exists_iso` and `IsRelativeSphereHomotopyGroup.exists_iso`: the pair
+  `(t, b)` is unique up to equivalence.
 - `isSphereHomotopyGroup_iff_of_basePoint`: the choice of the base point `k` does not matter.
 - `IsSphereHomotopyGroup.isFinal_iff` and `IsRelativeSphereHomotopyGroup.isFinal_iff`: the homotopy
   group is trivial if and only if `HasTrivialHomotopyGroup` holds.
@@ -89,7 +89,7 @@ theorem isIso_homMk_of_isLocalizationMorphism_zero {D : SSet.{u}} [D.Quasicatego
 /-- Let `σ : o ⟶ s` be a morphism, regarded as a point of `s`. The morphism `b : o ⟶ t` is a
 *`0`-truncation* of `σ` if there is a `0`-truncation `τ : s ⟶ t` with `τ ∘ σ = b` in the homotopy
 category. Then `t` is the `0`-truncation of `s` and `b` is its induced point. -/
-def IsPointedZeroTruncation {o s t : D _⦋0⦌} (σ : Edge o s) (b : Edge o t) : Prop :=
+@[expose] def IsPointedZeroTruncation {o s t : D _⦋0⦌} (σ : Edge o s) (b : Edge o t) : Prop :=
   ∃ τ : Edge s t, IsLocalizationMorphism (truncatedObjectProperty 0 D)
     (SSet.yonedaEquiv.symm τ.edge) ∧ homMk σ ≫ homMk τ = homMk b
 
@@ -573,7 +573,7 @@ object of the slice `C_{/x}` and `b` a morphism from the final object `id_x` to 
 *represents the components of* `x ^ S` *over* `x` if `t` is the `0`-truncation in `C_{/x}` of the
 evaluation `x ^ S → x` at `k`, and if `b` is induced by the constant map `x → x ^ S`. The cotensor
 `x ^ S` is the limit of the constant diagram at `x` of shape `S`. -/
-def IsCotensorComponents (k : S _⦋0⦌)
+@[expose] def IsCotensorComponents (k : S _⦋0⦌)
     {t : (simplicialOvercategory (SSet.const x : (Δ[0] : SSet.{u}) ⟶ C)) _⦋0⦌}
     (b : Edge (overcategoryVertex (Edge.id x)) t) : Prop :=
   ∃ (q : simplicialJoin (Δ[0] : SSet.{u}) S ⟶ C) (κ : simplicialJoin (Δ[1] : SSet.{u}) S ⟶ C)
@@ -584,7 +584,7 @@ def IsCotensorComponents (k : S _⦋0⦌)
 and fix a base point `k` of the `n`-sphere `Sⁿ = ∂Δ[n + 1]`. The pair `(t, b)` is the homotopy group
 `πₙ(x)`: the object `t` of the slice over `x` is the `0`-truncation of the evaluation `x ^ Sⁿ ⟶ x`
 at `k`, and the point `b : id_x ⟶ t` comes from the constant map `x ⟶ x ^ Sⁿ`. -/
-def IsSphereHomotopyGroup (n : ℕ) (k : (∂Δ[n + 1] : SSet.{u}) _⦋0⦌)
+@[expose] def IsSphereHomotopyGroup (n : ℕ) (k : (∂Δ[n + 1] : SSet.{u}) _⦋0⦌)
     {t : (simplicialOvercategory (SSet.const x : (Δ[0] : SSet.{u}) ⟶ C)) _⦋0⦌}
     (b : Edge (overcategoryVertex (Edge.id x)) t) : Prop :=
   IsCotensorComponents k b
@@ -759,6 +759,23 @@ theorem isSphereHomotopyGroup_iff_of_basePoint {C : SSet.{u}} [C.Quasicategory] 
     IsSphereHomotopyGroup n k b ↔ IsSphereHomotopyGroup n k' b :=
   isCotensorComponents_boundary_iff k k' b
 
+/-- The homotopy group of an object, with its base point, is unique up to equivalence. -/
+theorem IsSphereHomotopyGroup.exists_iso {C : SSet.{u}} [C.Quasicategory] {x : C _⦋0⦌} {n : ℕ}
+    {k : (∂Δ[n + 1] : SSet.{u}) _⦋0⦌}
+    {t t' : (simplicialOvercategory (SSet.const x : (Δ[0] : SSet.{u}) ⟶ C)) _⦋0⦌}
+    {b : Edge (overcategoryVertex (Edge.id x)) t} {b' : Edge (overcategoryVertex (Edge.id x)) t'}
+    (hb : IsSphereHomotopyGroup n k b) (hb' : IsSphereHomotopyGroup n k b') :
+    ∃ i : HomotopyCategory.mk t ≅ HomotopyCategory.mk t', homMk b ≫ i.hom = homMk b' :=
+  IsCotensorComponents.exists_iso hb hb'
+
+/-- The homotopy group of `x` is a discrete object of the slice over `x`. -/
+theorem IsSphereHomotopyGroup.isTruncatedObject {C : SSet.{u}} [C.Quasicategory] {x : C _⦋0⦌}
+    {n : ℕ} {k : (∂Δ[n + 1] : SSet.{u}) _⦋0⦌}
+    {t : (simplicialOvercategory (SSet.const x : (Δ[0] : SSet.{u}) ⟶ C)) _⦋0⦌}
+    {b : Edge (overcategoryVertex (Edge.id x)) t} (hb : IsSphereHomotopyGroup n k b) :
+    IsTruncatedObject 0 t :=
+  IsCotensorComponents.isTruncatedObject hb
+
 end BasePoint
 
 /-! ### Trivial homotopy groups -/
@@ -856,7 +873,7 @@ theorem categoricalEquivalences_sliceMapOfEq [E.Quasicategory] [C.Quasicategory]
 /-- Let `F : E ⟶ C` be a right fibration, for example the projection of a slice, and `F v = x`. The
 pair `(t, b)` *represents the components of* `v ^ S` *over* `x` if it is equivalent to the image of
 the components of `v ^ S` over `v` under the equivalence `E_{/v} ≃ C_{/x}`. -/
-def IsRelativeCotensorComponents (F : E ⟶ C) {v : E _⦋0⦌} {x : C _⦋0⦌}
+@[expose] def IsRelativeCotensorComponents (F : E ⟶ C) {v : E _⦋0⦌} {x : C _⦋0⦌}
     (hv : F.app (op ⦋0⦌) v = x) (k : S _⦋0⦌)
     {t : (simplicialOvercategory (SSet.const x : (Δ[0] : SSet.{u}) ⟶ C)) _⦋0⦌}
     (b : Edge (overcategoryVertex (Edge.id x)) t) : Prop :=
@@ -962,7 +979,7 @@ of `(C_{/y})_{/f}`, which we carry to `C_{/x}` by the equivalence `(C_{/y})_{/f}
 is an object of `C_{/x}` and its base point is a morphism `b : id_x ⟶ t`. This is the definition in
 the paragraph before [HTT Remark 6.5.1.3](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=677)
 (printed p. 659). -/
-def IsRelativeSphereHomotopyGroup {x y : C _⦋0⦌} (f : Edge x y) (n : ℕ)
+@[expose] def IsRelativeSphereHomotopyGroup {x y : C _⦋0⦌} (f : Edge x y) (n : ℕ)
     (k : (∂Δ[n + 1] : SSet.{u}) _⦋0⦌)
     {t : (simplicialOvercategory (SSet.const x : (Δ[0] : SSet.{u}) ⟶ C)) _⦋0⦌}
     (b : Edge (overcategoryVertex (Edge.id x)) t) : Prop :=
@@ -987,6 +1004,29 @@ theorem isRelativeSphereHomotopyGroup_iff {x y : C _⦋0⦌} (f : Edge x y) (n :
                 (simplicialOvercategoryProjection_overcategoryVertex f))).ofEq
                   (sliceMapOfEq_id _ _ _) rfl) ≫ i.hom = homMk b :=
   Iff.rfl
+
+/-- The homotopy group of a morphism, with its base point, is unique up to equivalence. -/
+theorem IsRelativeSphereHomotopyGroup.exists_iso [C.Quasicategory] {x y : C _⦋0⦌} {f : Edge x y}
+    {n : ℕ} {k : (∂Δ[n + 1] : SSet.{u}) _⦋0⦌}
+    {t t' : (simplicialOvercategory (SSet.const x : (Δ[0] : SSet.{u}) ⟶ C)) _⦋0⦌}
+    {b : Edge (overcategoryVertex (Edge.id x)) t} {b' : Edge (overcategoryVertex (Edge.id x)) t'}
+    (hb : IsRelativeSphereHomotopyGroup f n k b) (hb' : IsRelativeSphereHomotopyGroup f n k b') :
+    ∃ i : HomotopyCategory.mk t ≅ HomotopyCategory.mk t', homMk b ≫ i.hom = homMk b' := by
+  let : (simplicialOvercategory (SSet.const y : (Δ[0] : SSet.{u}) ⟶ C)).Quasicategory :=
+    quasicategory_simplicialOvercategory _
+  exact IsRelativeCotensorComponents.exists_iso
+    (isRightFibration_simplicialOvercategoryProjection _) hb hb'
+
+/-- The homotopy group of a morphism is a discrete object of the slice over the source. -/
+theorem IsRelativeSphereHomotopyGroup.isTruncatedObject [C.Quasicategory] {x y : C _⦋0⦌}
+    {f : Edge x y} {n : ℕ} {k : (∂Δ[n + 1] : SSet.{u}) _⦋0⦌}
+    {t : (simplicialOvercategory (SSet.const x : (Δ[0] : SSet.{u}) ⟶ C)) _⦋0⦌}
+    {b : Edge (overcategoryVertex (Edge.id x)) t} (hb : IsRelativeSphereHomotopyGroup f n k b) :
+    IsTruncatedObject 0 t := by
+  let : (simplicialOvercategory (SSet.const y : (Δ[0] : SSet.{u}) ⟶ C)).Quasicategory :=
+    quasicategory_simplicialOvercategory _
+  exact IsRelativeCotensorComponents.isTruncatedObject
+    (isRightFibration_simplicialOvercategoryProjection _) hb
 
 /-- The homotopy groups of a morphism do not depend on the base point of the sphere. -/
 theorem isRelativeSphereHomotopyGroup_iff_of_basePoint [C.Quasicategory] {x y : C _⦋0⦌}

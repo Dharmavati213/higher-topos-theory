@@ -19,10 +19,10 @@ import all HigherToposTheory.Chapter6.SphereHomotopyGroups
 
 Let `f : x ⟶ y` be a morphism and let `δ : x ⟶ x ×_y x` be its diagonal. We prove the second part of
 [HTT Remark 6.5.1.3](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=677):
-for `n > 0` the homotopy group `πₙ(f)` is `πₙ₋₁(δ)`, as objects of the slice over `x` with their base points
-(`isRelativeSphereHomotopyGroup_diagonal_iff`). The reason is that `f ^ (K ⋆ L)` over `x` is the
-cotensor of the diagonal of `f ^ L` with `K`, and that `S⁰ ⋆ Sⁿ⁻¹` is a sphere of dimension `n`.
-Degree zero is in `HigherToposTheory.Chapter6.SphereHomotopyGroupsZero`.
+for `n > 0` the homotopy group `πₙ(f)` is `πₙ₋₁(δ)`, as objects of the slice over `x` with their
+base points (`isRelativeSphereHomotopyGroup_diagonal_iff`). The reason is that `f ^ (K ⋆ L)` over
+`x` is the cotensor of the diagonal of `f ^ L` with `K`, and that `S⁰ ⋆ Sⁿ⁻¹` is a sphere of
+dimension `n`. Degree zero is in `HigherToposTheory.Chapter6.SphereHomotopyGroupsZero`.
 
 As a consequence, the homotopy groups defined by spheres satisfy
 [HTT Proposition 6.5.1.7](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=678)

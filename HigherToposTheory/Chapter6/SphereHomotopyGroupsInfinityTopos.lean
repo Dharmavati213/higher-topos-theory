@@ -18,7 +18,7 @@ Let `X` be an ∞-topos. We show that the homotopy groups of
 [HTT Definition 6.5.1.1](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=676),
 defined by spheres, exist for every object (`IsInfinityTopos.exists_isSphereHomotopyGroup`) and for
 every morphism (`IsInfinityTopos.exists_isRelativeSphereHomotopyGroup`) of `X`. They are unique by
-`IsCotensorComponents.exists_iso` and `IsRelativeCotensorComponents.exists_iso`.
+`IsSphereHomotopyGroup.exists_iso` and `IsRelativeSphereHomotopyGroup.exists_iso`.
 
 The cotensor with a sphere is a finite limit. The truncation in the slice over `x` is the
 factorization of the structure map into a connective morphism followed by a truncated one
@@ -117,7 +117,7 @@ theorem exists_isCotensorComponents {S : SSet.{u + 1}} [S.Finite] (k : S _⦋0�
   exact ⟨t, b, q, κ, h, hlim, τ, hτ, hb.symm⟩
 
 /-- **HTT Definition 6.5.1.1, existence.** In an ∞-topos every object `x` has a homotopy group in
-every degree. By `IsCotensorComponents.exists_iso` it is unique up to equivalence. -/
+every degree. By `IsSphereHomotopyGroup.exists_iso` it is unique up to equivalence. -/
 theorem exists_isSphereHomotopyGroup (x : X _⦋0⦌) (n : ℕ)
     (k : (∂Δ[n + 1] : SSet.{u + 1}) _⦋0⦌) :
     ∃ (t : (simplicialOvercategory (SSet.const x : (Δ[0] : SSet.{u + 1}) ⟶ X)) _⦋0⦌)
