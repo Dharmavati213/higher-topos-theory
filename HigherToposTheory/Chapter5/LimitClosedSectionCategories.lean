@@ -7,7 +7,13 @@ public import HigherToposTheory.Chapter5.CocartesianSectionPullback
 public import HigherToposTheory.Chapter5.CocartesianSectionTriangleEvaluation
 import HigherToposTheory.Chapter4.PointwiseKanExtensionCocartesian
 import HigherToposTheory.Chapter5.EdgeFunctorAdjoints
-import LeanFormalizations.Quasicategories.CofinalComposition
+import all LeanFormalizations.Quasicategories.CofinalComposition
+import all LeanFormalizations.Quasicategories.CocartesianSectionEvaluation
+import all HigherToposTheory.Chapter5.FullFactorizationSystem
+import HigherToposTheory.Chapter2.LeftFibrationEquivalences
+import LeanFormalizations.Quasicategories.HomotopyCategoryEdges
+import LeanFormalizations.Quasicategories.CocartesianInverseEdges
+import LeanFormalizations.Quasicategories.CocartesianTriangleCancellation
 import LeanFormalizations.Quasicategories.CategoricalAnodyneRestriction
 import Mathlib.CategoryTheory.LiftingProperties.ParametrizedAdjunction
 import LeanFormalizations.Quasicategories.CategoricalTrivialFibrations
@@ -597,6 +603,113 @@ theorem functionSpaceIsoClass_whisker {Z A B W : SSet.{v}} {g g' : A ⟶ B}
     functionSpaceIsoClass (f ≫ g ≫ e) = functionSpaceIsoClass (f ≫ g' ≫ e) := by
   rw [← pre_functionSpaceIsoClass f, ← pre_functionSpaceIsoClass f, ← post_functionSpaceIsoClass,
     ← post_functionSpaceIsoClass g', h]
+
+section CocartesianClosure
+
+open CartesianMonoidalCategory
+
+/-- CoCartesian sections over `Δ¹` are closed under isomorphism in the section category: an
+equivalence of sections is a square whose vertical edges are equivalences, and its two triangles
+transport the coCartesian property from one horizontal edge to the other. -/
+theorem isCocartesianEdge_sectionEdge_of_iso {M : SSet.{v}} (q : M ⟶ Δ[1]) [InnerFibration q]
+    {x y : (sectionSpace q (𝟙 (Δ[1] : SSet.{v}))) _⦋0⦌}
+    (i : HomotopyCategory.mk x ≅ HomotopyCategory.mk y)
+    (hx : LeanFormalizations.Quasicategories.IsCocartesianEdge q
+      (LeanFormalizations.Quasicategories.sectionEdge q (𝟙 _) x)) :
+    LeanFormalizations.Quasicategories.IsCocartesianEdge q
+      (LeanFormalizations.Quasicategories.sectionEdge q (𝟙 _) y) := by
+  let : (Δ[1] : SSet.{v}).Quasicategory := quasicategory_stdSimplex 1
+  let : M.Quasicategory := quasicategory_of_innerFibration q
+  let : (sectionSpace q (𝟙 (Δ[1] : SSet.{v}))).Quasicategory :=
+    PointwiseKanExtension.quasicategory_sectionSpace_of_innerFibration q _
+  obtain ⟨f, hf⟩ := exists_edge_of_homotopyCategory_hom i.hom
+  have hI : Nonempty f.InvStruct := by
+    have : IsIso (HomotopyCategory.homMk f) := by rw [hf]; exact Iso.isIso_hom i
+    exact (isIso_homMk_iff_nonempty_invStruct f).1 this
+  let F : (Δ[1] : SSet.{v}) ⟶ sectionSpace q (𝟙 _) := SSet.yonedaEquiv.symm f.edge
+  let Φ := (sectionSpaceHomEquiv q (𝟙 _) Δ[1] F).val
+  have hFx : F.app _ (stdSimplex.obj₀Equiv.symm 0) = x := by
+    have h : (stdSimplex.objEquiv (stdSimplex.obj₀Equiv.symm (0 : Fin 2) : (Δ[1] : SSet.{v}) _⦋0⦌) : ⦋0⦌ ⟶ ⦋1⦌) =
+        SimplexCategory.δ 1 := by decide
+    rw [SSet.yonedaEquiv_symm_app, h]
+    exact f.src_eq
+  have hFy : F.app _ (stdSimplex.obj₀Equiv.symm 1) = y := by
+    have h : (stdSimplex.objEquiv (stdSimplex.obj₀Equiv.symm (1 : Fin 2) : (Δ[1] : SSet.{v}) _⦋0⦌) : ⦋0⦌ ⟶ ⦋1⦌) =
+        SimplexCategory.δ 0 := by decide
+    rw [SSet.yonedaEquiv_symm_app, h]
+    exact f.tgt_eq
+  have ex : LeanFormalizations.Quasicategories.sectionEdge q (𝟙 _) x =
+      lift (𝟙 _) (SSet.const (stdSimplex.obj₀Equiv.symm 0)) ≫ Φ := by
+    rw [← hFx, sectionEdge_vertex]
+  have ey : LeanFormalizations.Quasicategories.sectionEdge q (𝟙 _) y =
+      lift (𝟙 _) (SSet.const (stdSimplex.obj₀Equiv.symm 1)) ≫ Φ := by
+    rw [← hFy, sectionEdge_vertex]
+  have heq (j : Fin 2) : LeanFormalizations.Quasicategories.IsCocartesianEdge q
+      (lift (SSet.const (stdSimplex.obj₀Equiv.symm j)) (𝟙 _) ≫ Φ) := by
+    apply isCocartesianEdge_of_invStruct
+    let ev := edgeSectionEvaluation q (𝟙 _) j.rev ≫ pullback.fst _ _
+    refine ⟨(hI.some.map ev).ofEq ?_⟩
+    have hfe : f.edge = SSet.yonedaEquiv F := (Equiv.apply_symm_apply _ _).symm
+    rw [Edge.map_edge, hfe, ← SSet.yonedaEquiv_comp]
+    congr 1
+    have h := edgeSectionEvaluation_fst_eq_family q (𝟙 _) j.rev F
+    rw [h, ← Category.assoc]
+    congr 1
+    apply CartesianMonoidalCategory.hom_ext
+    · rw [Category.assoc, whiskerRight_fst, lift_fst_assoc, lift_fst, stdSimplex_δ_rev,
+        SSet.comp_const]
+    · rw [Category.assoc, whiskerRight_snd, lift_snd, lift_snd]
+  have face (k : Fin 3) (a b : Fin 2) (u w : (Δ[1] : SSet.{v}) ⟶ Δ[1])
+      (hu : stdSimplex.δ k ≫ stdSimplex.σ a = u) (hw : stdSimplex.δ k ≫ stdSimplex.σ b = w) :
+      stdSimplex.δ k ≫ lift (stdSimplex.σ a) (stdSimplex.σ b) ≫ Φ = lift u w ≫ Φ := by
+    rw [← Category.assoc, comp_lift, hu, hw]
+  have e (k : Fin 3) (a : Fin 2) (u : (Δ[1] : SSet.{v}) ⟶ Δ[1])
+      (h : SSet.yonedaEquiv (stdSimplex.δ k ≫ stdSimplex.σ a) = SSet.yonedaEquiv u) :
+      stdSimplex.δ k ≫ stdSimplex.σ a = u := SSet.yonedaEquiv.injective h
+  let v0 : (Δ[1] : SSet.{v}) ⟶ Δ[1] := SSet.const (stdSimplex.obj₀Equiv.symm 0)
+  let v1 : (Δ[1] : SSet.{v}) ⟶ Δ[1] := SSet.const (stdSimplex.obj₀Equiv.symm 1)
+  have h21 : stdSimplex.δ (2 : Fin 3) ≫ stdSimplex.σ (1 : Fin 2) = 𝟙 (Δ[1] : SSet.{v}) :=
+    e _ _ _ (by apply stdSimplex.ext; intro i; fin_cases i <;> rfl)
+  have h20 : stdSimplex.δ (2 : Fin 3) ≫ stdSimplex.σ (0 : Fin 2) = v0 :=
+    e _ _ _ (by apply stdSimplex.ext; intro i; fin_cases i <;> rfl)
+  have h01 : stdSimplex.δ (0 : Fin 3) ≫ stdSimplex.σ (1 : Fin 2) = v1 :=
+    e _ _ _ (by apply stdSimplex.ext; intro i; fin_cases i <;> rfl)
+  have h00 : stdSimplex.δ (0 : Fin 3) ≫ stdSimplex.σ (0 : Fin 2) = 𝟙 (Δ[1] : SSet.{v}) :=
+    e _ _ _ (by apply stdSimplex.ext; intro i; fin_cases i <;> rfl)
+  have h11 : stdSimplex.δ (1 : Fin 3) ≫ stdSimplex.σ (1 : Fin 2) = 𝟙 (Δ[1] : SSet.{v}) :=
+    e _ _ _ (by apply stdSimplex.ext; intro i; fin_cases i <;> rfl)
+  have h10 : stdSimplex.δ (1 : Fin 3) ≫ stdSimplex.σ (0 : Fin 2) = 𝟙 (Δ[1] : SSet.{v}) :=
+    e _ _ _ (by apply stdSimplex.ext; intro i; fin_cases i <;> rfl)
+  have hdiag := (isCocartesianEdge_last_iff_long_of_isCocartesianEdge_first q
+    (lift (stdSimplex.σ 1) (stdSimplex.σ 0) ≫ Φ)
+    (by rw [face 2 1 0 _ _ h21 h20, ← ex]; exact hx)).1
+    (by rw [face 0 1 0 _ _ h01 h00]; exact heq 1)
+  rw [face 1 1 0 _ _ h11 h10] at hdiag
+  have h := (isCocartesianEdge_last_iff_long_of_isCocartesianEdge_first q
+    (lift (stdSimplex.σ 0) (stdSimplex.σ 1) ≫ Φ)
+    (by rw [face 2 0 1 _ _ h20 h21]; exact heq 0)).2
+    (by rw [face 1 0 1 _ _ h10 h11]; exact hdiag)
+  rw [face 0 0 1 _ _ h00 h01, ← ey] at h
+  exact h
+
+/-- The inclusion of the coCartesian sections over `Δ¹` is a categorical fibration. -/
+theorem categoricalFibrations_cocartesianEdgeSections_ι {M : SSet.{v}} (q : M ⟶ Δ[1])
+    [InnerFibration q] : categoricalFibrations (cocartesianEdgeSections q (𝟙 Δ[1])).ι := by
+  let : (Δ[1] : SSet.{v}).Quasicategory := quasicategory_stdSimplex 1
+  let : M.Quasicategory := quasicategory_of_innerFibration q
+  let : (sectionSpace q (𝟙 (Δ[1] : SSet.{v}))).Quasicategory :=
+    PointwiseKanExtension.quasicategory_sectionSpace_of_innerFibration q _
+  let P : ObjectProperty (sectionSpace q (𝟙 (Δ[1] : SSet.{v}))).HomotopyCategory := fun w ↦
+    LeanFormalizations.Quasicategories.IsCocartesianEdge q
+      (LeanFormalizations.Quasicategories.sectionEdge q (𝟙 _) (HomotopyCategory.objEquiv w))
+  have hP : cocartesianEdgeSections q (𝟙 Δ[1]) = fullSubcategory _ P := rfl
+  rw [hP]
+  refine categoricalFibrations_fullSubcategory P (fun {v w} i hv ↦ ?_)
+  induction v
+  induction w
+  exact isCocartesianEdge_sectionEdge_of_iso q i hv
+
+end CocartesianClosure
 
 namespace LimitClosedCatSubcategory
 
