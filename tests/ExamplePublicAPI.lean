@@ -1465,3 +1465,10 @@ example : List Lean.Name :=
     ``HigherToposTheory.isFibrant_iff_rightFibrations,
     ``HigherToposTheory.isRightFibration_iff_isFibrant_overMk,
     ``HigherToposTheory.rightFibrations_iff_isFibrant_overMk ]
+
+-- SectionHomotopies
+example : List Lean.Name :=
+  [``isLeftAnodyne_of_section_fixedHomotopy,
+    ``isRightAnodyne_of_section_fixedHomotopy,
+    ``exists_fiberwiseHomotopy_section_not_leftAnodyne,
+    ``exists_fiberwiseHomotopy_section_not_rightAnodyne]
