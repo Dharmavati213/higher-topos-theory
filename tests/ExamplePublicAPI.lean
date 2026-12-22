@@ -1457,3 +1457,28 @@ example : List Lean.Name :=
     ``HigherToposTheory.preservesPullbacks_LTop_ι_of_pullbackTopos,
     ``HigherToposTheory.admitsSmallLimitsOfSize_LTop_of_pullbackTopos,
     ``HigherToposTheory.preservesSmallLimitsOfSize_LTop_ι_of_pullbackTopos]
+
+-- ToposSectionSpaces (HTT Def 6.3.1.6, Lemma 6.3.3.2)
+example : List Lean.Name :=
+  [``HigherToposTheory.IsToposFibration,
+    ``HigherToposTheory.IsLTopMorphism,
+    ``HigherToposTheory.IsToposFibration.baseChange,
+    ``HigherToposTheory.isInfinityTopos_stdSimplex_zero,
+    ``HigherToposTheory.isInfinityTopos_functorSimplicialSet,
+    ``HigherToposTheory.isInfinityTopos_pi,
+    ``HigherToposTheory.sectionSpaceBaseChangeIso,
+    ``HigherToposTheory.sectionEvaluation,
+    ``HigherToposTheory.IsCocartesianFibration.exists_limitDiagram_sectionSpace_id,
+    ``HigherToposTheory.IsCocartesianFibration.isLimitDiagram_sectionSpace_id_iff,
+    ``HigherToposTheory.isLTopMorphism_sectionEvaluation,
+    ``HigherToposTheory.isLTopMorphism_into_sectionSpace_iff,
+    ``HigherToposTheory.isLTopMorphism_sectionSpaceRestriction,
+    ``HigherToposTheory.categoricalFibrations_sectionSpaceRestriction,
+    ``HigherToposTheory.trivialKanFibrations_sectionSpaceRestriction_innerHorn,
+    ``HigherToposTheory.exists_categoricalEquivalence_towerLimit_homotopyEqualizer,
+    ``HigherToposTheory.isInfinityTopos_sectionSpace_of_isEmpty,
+    ``HigherToposTheory.isInfinityTopos_sectionSpace_of_discrete,
+    ``HigherToposTheory.isInfinityTopos_sectionSpace_of_trivialization,
+    ``HigherToposTheory.SectionPullbackToposHypothesis,
+    ``HigherToposTheory.isInfinityTopos_sectionSpace_of_pullbackTopos,
+    ``HigherToposTheory.isInfinityTopos_sectionSpace_id_of_pullbackTopos]
