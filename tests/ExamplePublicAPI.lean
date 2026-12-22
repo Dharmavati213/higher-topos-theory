@@ -1083,3 +1083,24 @@ example : List Lean.Name :=
     ``HigherToposTheory.MarkedSimplicialPresheafDiagram.projectiveTrivialCofibrations,
     ``HigherToposTheory.coherentMarkedStraightening_map_projectiveTrivialCofibration,
     ``HigherToposTheory.identityStraighteningProjectiveLift_kan_exact]
+
+-- TopologicalStronglySaturated
+example : List Lean.Name :=
+  [``HigherToposTheory.SubobjectVertex,
+    ``HigherToposTheory.Subobject,
+    ``HigherToposTheory.SubobjectVertex.arrow,
+    ``HigherToposTheory.SubobjectVertex.arrow_mem_monomorphismArrows,
+    ``HigherToposTheory.SubobjectVertex.ofArrow,
+    ``HigherToposTheory.IsTopologicalStronglySaturated,
+    ``HigherToposTheory.IsTopologicalStronglySaturated.stronglySaturatedClosure_inter_monomorphisms,
+    ``HigherToposTheory.IsTopologicalLocalization,
+    ``HigherToposTheory.isStableUnderSmallColimits_monomorphism_in_saturated,
+    ``HigherToposTheory.small_subobject_of_generatesUnderSmallColimits,
+    ``HigherToposTheory.IsTopologicalStronglySaturated.exists_small_monomorphism_generators_of_small_subobjects,
+    ``HigherToposTheory.IsTopologicalStronglySaturated.exists_small_monomorphism_generators,
+    ``HigherToposTheory.IsTopologicalStronglySaturated.exists_small_monomorphism_generators_of_locallySmall,
+    ``HigherToposTheory.IsTopologicalStronglySaturated.exists_small_monomorphism_generators_of_localization_printedPresheaves,
+    ``HigherToposTheory.IsInfinityTopos.hasSmallUniversalColimits,
+    ``HigherToposTheory.IsInfinityTopos.exists_small_monomorphism_generators,
+    ``HigherToposTheory.IsInfinityTopos.isSmallGeneratedStronglySaturated,
+    ``HigherToposTheory.IsInfinityTopos.exists_small_monomorphism_generators_of_topologicalLocalization]
