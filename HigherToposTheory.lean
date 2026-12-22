@@ -1309,5 +1309,6 @@ public import HigherToposTheory.Chapter7.KSheavesToSheaves
 public import HigherToposTheory.Chapter7.PosetSquareFamilies
 public import HigherToposTheory.Chapter7.SheavesToKSheaves
 public import HigherToposTheory.Chapter7.SheavesAndKSheaves
+public import HigherToposTheory.Chapter7.SmallColimitsLeftExact
 public import HigherToposTheory.Chapter5.PointwiseLeftKanRestriction
 public import HigherToposTheory.Chapter7.PointwiseRightKanRestriction

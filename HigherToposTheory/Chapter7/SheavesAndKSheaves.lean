@@ -20,8 +20,9 @@ set `K(X) ∪ U(X)` of compact and open subsets, the following are equivalent:
   colimit functor `Fun(I, C) ⟶ C`, by `HasLeftExactFilteredColimits`. This follows from the printed
   assumption: a presentable ∞-category has small colimits, so by HTT Proposition 4.3.2.15 the
   restriction from colimit diagrams of shape `I` to diagrams is a trivial Kan fibration. A section
-  of it gives a colimit functor, which is left exact by HTT Definition 7.3.4.2. Presentable
-  ∞-categories are not defined here, so this comparison is not formalized. Other colimits and limits
+  of it gives a colimit functor, which is left exact by HTT Definition 7.3.4.2. See
+  `SmallColimitsLeftExact` for the formal proof and for the theorem with small colimits as
+  assumption. Only the definition of presentable ∞-categories is missing. Other colimits and limits
   in `C`, and accessibility, are not used. The implication from (1) to (2) holds for every
   quasicategory.
 - *Universes.* In print `X` is small and `C` is large. Here `X` lies in the universe of the
