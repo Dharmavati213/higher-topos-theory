@@ -1233,6 +1233,7 @@ public import HigherToposTheory.Chapter6.SubterminalSpaceDiagrams
 public import HigherToposTheory.Chapter6.SliceConnectivity
 public import HigherToposTheory.Chapter6.ConnectivityInvariance
 public import HigherToposTheory.Chapter6.VanishingHomotopyTruncatedMaps
+public import HigherToposTheory.Chapter6.MapsToDiscreteObjects
 public import HigherToposTheory.Chapter6.SlicePullbacks
 public import HigherToposTheory.Chapter6.TrivialHomotopyGroupCriterion
 public import HigherToposTheory.Chapter6.HypercompletionWhitehead
@@ -1321,3 +1322,4 @@ public import HigherToposTheory.Chapter7.LocalSimplicialExtensions
 public import HigherToposTheory.Chapter7.FillerSpaces
 public import HigherToposTheory.Chapter7.StrictSheafExtensions
 public import HigherToposTheory.Chapter7.InfinityConnectiveSheaves
+public import HigherToposTheory.Chapter7.LocalSurjectivityOnSections
