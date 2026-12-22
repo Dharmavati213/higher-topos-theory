@@ -755,7 +755,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 5.3.5.5,Proposition,5.3.5,422,404,planned,,
 5.3.5.6,Remark,5.3.5,423,405,planned,,
 5.3.5.7,Lemma,5.3.5,423,405,proved,HigherToposTheory.exists_colimitCompleteEnlargement | HigherToposTheory.oppositeYonedaEnlargement_isFullyFaithful | HigherToposTheory.oppositePresheafEnlargement_admitsSmallColimits | HigherToposTheory.isColimitDiagram_oppositeYonedaEnlargement_lift_iff,Opposite Yoneda gives the fully faithful embedding and the actual opposite copresheaf category has small colimits. The comparison preserves and reflects each supplied cocone.
-5.3.5.8,Lemma,5.3.5,423,405,planned,,
+5.3.5.8,Lemma,5.3.5,423,405,proved,HigherToposTheory.hasPointwiseExtensions_indYonedaEssentialImage | HigherToposTheory.exists_isPointwiseLeftKan_indYonedaEssentialImage | HigherToposTheory.exists_leftExtension_indYonedaEssentialImage | HigherToposTheory.isPointwiseLeftKan_indYonedaEssentialImage_iff_isSmallKappaContinuous | HigherToposTheory.identityLeftExtension_indYonedaEssentialImage_isLeftKan_iff,"For a small quasicategory C, a regular cardinal κ in an independent universe, and the essential image C⁰ ⊆ Ind_κ(C) of the Yoneda embedding j : C ⟶ Ind_κ(C): (1) every functor f₀ : C⁰ ⟶ D into a target admitting small κ-filtered colimits admits a pointwise and general §4.3.3 left Kan extension f : Ind_κ(C) ⟶ D; (2) an arbitrary functor f : Ind_κ(C) ⟶ D is a pointwise (equivalently §4.3.3) left Kan extension of its restriction to C⁰ if and only if f is κ-continuous. Also includes the literal-representables variant and Ind_κ(C) colimit-closure corollaries."
 5.3.5.9,Remark,5.3.5,424,406,planned,,
 5.3.5.10,Proposition,5.3.5,424,406,planned,,
 5.3.5.11,Proposition,5.3.5,425,407,planned,,
