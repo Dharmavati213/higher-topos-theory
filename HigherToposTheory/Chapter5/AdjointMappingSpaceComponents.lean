@@ -48,11 +48,11 @@ abbrev realizationSingularUnit (A : SSet.{u}) : (R).obj A ⟶ RS A :=
   cgEnrichmentAdjunction.unit.app ((R).obj A)
 
 /-- The action of a simplicial map on realization–singular categories. -/
-abbrev realizationSingularMap {A B : SSet.{u}} (f : A ⟶ B) : RS A ⟶ RS B :=
+abbrev realizationSingularFunctor {A B : SSet.{u}} (f : A ⟶ B) : RS A ⟶ RS B :=
   cgSingularEnrichmentFunctor.map (topologicalCoherentRealization.map f)
 
 theorem realizationSingularUnit_naturality {A B : SSet.{u}} (f : A ⟶ B) :
-    realizationSingularUnit A ≫ realizationSingularMap f =
+    realizationSingularUnit A ≫ realizationSingularFunctor f =
       (R).map f ≫ realizationSingularUnit B :=
   (cgEnrichmentAdjunction.unit.naturality ((R).map f)).symm
 
@@ -108,8 +108,8 @@ def singularEdgePoint {A : SSet.{u}} {x y : A _⦋0⦌} (e : Edge x y) :
     𝟙_ SSet.{u} ⟶ (printedYonedaObject x ⟶[SSet.{u}] printedYonedaObject y) :=
   realizedEdgePoint e ≫ (realizationSingularUnit A).map (vertex R rv x) (vertex R rv y)
 
-theorem realizationSingularMap_obj {A B : SSet.{u}} (f : A ⟶ B) (x : A _⦋0⦌) :
-    (realizationSingularMap f).obj (printedYonedaObject x) =
+theorem realizationSingularFunctor_obj {A B : SSet.{u}} (f : A ⟶ B) (x : A _⦋0⦌) :
+    (realizationSingularFunctor f).obj (printedYonedaObject x) =
       printedYonedaObject (f.app (op ⦋0⦌) x) :=
   vertex_map R rv f x
 
@@ -119,8 +119,8 @@ variable {C D : SSet.{u}} {f : C ⟶ D} {g : D ⟶ C} (η : AdjunctionUnitTransf
 def unitMappingSpaceMap (x : C _⦋0⦌) (y : D _⦋0⦌) :
     (printedYonedaObject (f.app (op ⦋0⦌) x) ⟶[SSet.{u}] printedYonedaObject y) ⟶
       (printedYonedaObject x ⟶[SSet.{u}] printedYonedaObject (g.app (op ⦋0⦌) y)) :=
-  homMap (realizationSingularMap g) (realizationSingularMap_obj g _)
-      (realizationSingularMap_obj g y) ≫
+  homMap (realizationSingularFunctor g) (realizationSingularFunctor_obj g _)
+      (realizationSingularFunctor_obj g y) ≫
     precomposeVertex (singularEdgePoint (η.component x)) _
 
 /-- The unit of an adjunction induces weak homotopy equivalences of Kan mapping spaces. -/
@@ -131,23 +131,24 @@ theorem isIso_unitMappingSpaceMap [C.Quasicategory] [D.Quasicategory] (hη : η.
   have hu := isIso_realizationSingularUnit_map D a b
   have hu' := isIso_realizationSingularUnit_map C (vertex R rv x) (vertex R rv (g.app (op ⦋0⦌) y))
   have hg := η.isIso_geometricHomMap hη x y
-  have hnat : (realizationSingularUnit D).map a b ≫ homMap (realizationSingularMap g)
-      (realizationSingularMap_obj g _) (realizationSingularMap_obj g y) =
+  have hnat : (realizationSingularUnit D).map a b ≫ homMap (realizationSingularFunctor g)
+      (realizationSingularFunctor_obj g _) (realizationSingularFunctor_obj g y) =
       realizedHomMap R rv g (x := f.app (op ⦋0⦌) x) (y := y) rfl rfl ≫
         (realizationSingularUnit C).map _ _ := by
     have h := homMap_comp (realizationSingularUnit_naturality g) (a := a) (b := b) rfl rfl
-      (realizationSingularMap_obj g _) (realizationSingularMap_obj g y)
-      (realizationSingularMap_obj g _) (realizationSingularMap_obj g y)
+      (realizationSingularFunctor_obj g _) (realizationSingularFunctor_obj g y)
+      (realizationSingularFunctor_obj g _) (realizationSingularFunctor_obj g y)
     have h' := homMap_comp (F := (R).map g) (G := realizationSingularUnit C) rfl (a := a) (b := b)
       (vertex_map R rv g _) (vertex_map R rv g y) rfl rfl
-      (realizationSingularMap_obj g _) (realizationSingularMap_obj g y)
+      (realizationSingularFunctor_obj g _) (realizationSingularFunctor_obj g y)
     have e := h.trans h'.symm
     simp only [homMap, eqToHom_refl, Category.comp_id] at e
     exact e
   have key : (Q).map ((realizationSingularUnit D).map a b) ≫ (Q).map (unitMappingSpaceMap η x y) =
       η.geometricHomMap x y ≫ (Q).map ((realizationSingularUnit C).map (vertex R rv x)
         (vertex R rv (g.app (op ⦋0⦌) y))) := by
-    rw [AdjunctionUnitTransformation.geometricHomMap_eq, homotopyEnrichmentEdge_eq_realizedEdgePoint]
+    rw [AdjunctionUnitTransformation.geometricHomMap_eq,
+      homotopyEnrichmentEdge_eq_realizedEdgePoint]
     refine Eq.trans ?_ (congrArg (· ≫ _) (congrArg (homotopyHomMap g rfl rfl ≫ ·)
       (map_precomposeVertex_eq (realizedEdgePoint (η.component x))
         (vertex R rv (g.app (op ⦋0⦌) y)))))

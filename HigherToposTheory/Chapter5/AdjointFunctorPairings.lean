@@ -8,6 +8,36 @@ import all HigherToposTheory.Chapter5.PrintedYonedaMapping
 
 /-!
 # Naturality of the comparison of left and right adjoints
+
+This file proves HTT Remark 5.2.6.4. For ∞-categories `C` and `D`, let `E` be the full subcategory
+`BirepresentableDiagrams C D` of `Fun(C × Dᵒᵖ, spaces)` on the diagrams `G` such that every
+`G(c, -)` is representable and every `G(-, d)` is corepresentable. There are two functors into `E`:
+
+- `rightAdjointPairing C D : Funᴿ(C, D) ⟶ E`, which sends `r` to `(c, d) ↦ Map_D(d, r c)`;
+- `leftAdjointPairing C D : Funᴸ(D, C)ᵒᵖ ⟶ E`, which sends `l` to `(c, d) ↦ Map_C(l d, c)`.
+
+Let `f : D ⟶ D'` be left adjoint to `g : D' ⟶ D`, and let `E'` be the subcategory for `C` and `D'`.
+Composition with `g`, restriction along `id × fᵒᵖ` and composition with `f` are functors
+`Funᴿ(C, D') ⟶ Funᴿ(C, D)`, `E' ⟶ E` and `Funᴸ(D', C)ᵒᵖ ⟶ Funᴸ(D, C)ᵒᵖ`
+(`composeRightAdjoint`, `restrictBirepresentable`, `composeLeftAdjoint`).
+
+## Main results
+
+- `leftAdjointPairing_restrictBirepresentable`: the square with `Funᴸ` commutes strictly.
+- `areHomotopic_rightAdjointPairing_restrictBirepresentable`: the square with `Funᴿ` commutes up to
+  homotopy in `E`.
+- `IsQuasicategoryLeftAdjoint.areHomotopic_printedYonedaEmbedding`: the presheaf represented by
+  `g d'` is the restriction along `fᵒᵖ` of the presheaf represented by `d'`, naturally in `d'`.
+- `IsQuasicategoryLeftAdjoint.areHomotopic_toRepresentablePresheaves`: the same square with the
+  full subcategories of representable presheaves.
+
+## Differences from the book
+
+The book draws the vertical arrows from the row of `D` to the row of `D'`. Since `g` goes from `D'`
+to `D`, the functors go in the opposite direction. The book deduces the homotopy from the left
+adjoint `P(f)` of the restriction functor (HTT Proposition 5.2.6.3). Here it comes directly from
+the unit of the adjunction, by `AdjunctionUnitTransformation.areHomotopic_mappingSpaceDiagram`.
+Since `spaces` lives in the next universe, `Funᴿ` and `Funᴸ` appear with a universe lift.
 -/
 
 public section
@@ -42,7 +72,7 @@ private theorem coherentIso_vertex_cases (v : SSet.coherentIso.{u} _⦋0⦌) :
 
 /-- Two maps into a full subcategory are homotopic if they are homotopic in the ambient
 ∞-category. -/
-theorem areHomotopic_of_comp_fullSubcategory_ι {K C : SSet.{u}} [C.Quasicategory]
+private theorem areHomotopic_fullSubcategory_of_comp_ι {K C : SSet.{u}} [C.Quasicategory]
     {P : ObjectProperty C.HomotopyCategory} {f g : K ⟶ (fullSubcategory C P : SSet.{u})}
     (h : AreHomotopic (f ≫ (fullSubcategory C P).ι) (g ≫ (fullSubcategory C P).ι)) :
     AreHomotopic f g := by
@@ -165,6 +195,7 @@ abbrev BirepresentableDiagrams (C D : SSet.{u}) :
   fullSubcategory _ fun x ↦
     IsBirepresentable (functorSimplicialSetVertexEquiv _ _ (HomotopyCategory.objEquiv x))
 
+/-- If `r` has a left adjoint, then `(c, d) ↦ Map_D(d, r c)` is birepresentable. -/
 theorem IsBirepresentable.of_right [C.Quasicategory] [D.Quasicategory] {l : D ⟶ C} {r : C ⟶ D}
     (h : IsQuasicategoryLeftAdjoint l r) :
     IsBirepresentable (mappingSpaceDiagram (snd C D.op) (fst C D.op ≫ r)) := by
@@ -180,6 +211,7 @@ theorem IsBirepresentable.of_right [C.Quasicategory] [D.Quasicategory] {l : D �
     rw [SSet.const_comp] at h'
     exact h'
 
+/-- If `l` has a right adjoint, then `(c, d) ↦ Map_C(l d, c)` is birepresentable. -/
 theorem IsBirepresentable.of_left [C.Quasicategory] [D.Quasicategory] {l : D ⟶ C} {r : C ⟶ D}
     (h : IsQuasicategoryLeftAdjoint l r) :
     IsBirepresentable (mappingSpaceDiagram (snd C D.op ≫ opFunctor.map l) (fst C D.op)) := by
@@ -194,12 +226,25 @@ theorem IsBirepresentable.of_left [C.Quasicategory] [D.Quasicategory] {l : D ⟶
       CartesianMonoidalCategory.lift_fst, SSet.const_comp]
     exact AreHomotopic.refl _
 
+/-- For `f ⊣ g`, restricting the presheaf represented by `d'` along `fᵒᵖ` gives the presheaf
+represented by `g d'`. -/
+theorem IsQuasicategoryLeftAdjoint.areHomotopic_printedYonedaPresheaf [D.Quasicategory]
+    [D'.Quasicategory] {f : D ⟶ D'} {g : D' ⟶ D} (h : IsQuasicategoryLeftAdjoint f g)
+    (d' : D' _⦋0⦌) :
+    AreHomotopic ((SSet.uliftFunctor.{u + 1, u}).map (opFunctor.map f) ≫ printedYonedaPresheaf d')
+      (printedYonedaPresheaf (g.app (op ⦋0⦌) d')) := by
+  obtain ⟨η, hη⟩ := (isQuasicategoryLeftAdjoint_iff_exists_unitTransformation f g).1 h
+  rw [printedYonedaPresheaf_eq_mappingSpaceDiagram, printedYonedaPresheaf_eq_mappingSpaceDiagram,
+    map_mappingSpaceDiagram, Category.comp_id, SSet.comp_const]
+  have h₂ := η.areHomotopic_mappingSpaceDiagram hη (𝟙 D.op) (SSet.const d')
+  rw [Category.id_comp, SSet.const_comp] at h₂
+  exact h₂
+
 /-- Restriction along `id × fᵒᵖ` preserves birepresentable diagrams if `f` has a right adjoint. -/
 theorem IsBirepresentable.precomp [D.Quasicategory] [D'.Quasicategory] {f : D ⟶ D'} {g : D' ⟶ D}
     (h : IsQuasicategoryLeftAdjoint f g)
     {G : (SSet.uliftFunctor.{u + 1, u}).obj (C ⊗ D'.op) ⟶ spaces.{u}} (hG : IsBirepresentable G) :
     IsBirepresentable ((SSet.uliftFunctor.{u + 1, u}).map (C ◁ opFunctor.map f) ≫ G) := by
-  obtain ⟨η, hη⟩ := (isQuasicategoryLeftAdjoint_iff_exists_unitTransformation f g).1 h
   refine ⟨fun c ↦ ?_, fun d ↦ ?_⟩
   · obtain ⟨d', hd'⟩ := hG.representable c
     refine ⟨g.app (op ⦋0⦌) d', ?_⟩
@@ -210,12 +255,7 @@ theorem IsBirepresentable.precomp [D.Quasicategory] [D'.Quasicategory] {f : D �
       rw [← Functor.map_comp_assoc, ← Functor.map_comp_assoc]
       rfl
     rw [h₁]
-    refine (hd'.comp_left _).trans ?_
-    rw [printedYonedaPresheaf_eq_mappingSpaceDiagram, printedYonedaPresheaf_eq_mappingSpaceDiagram,
-      map_mappingSpaceDiagram, Category.comp_id, SSet.comp_const]
-    have h₂ := η.areHomotopic_mappingSpaceDiagram hη (𝟙 D.op) (SSet.const d')
-    rw [Category.id_comp, SSet.const_comp] at h₂
-    exact h₂
+    exact (hd'.comp_left _).trans (h.areHomotopic_printedYonedaPresheaf d')
   · obtain ⟨c, hc⟩ := hG.corepresentable ((opFunctor.map f).app (op ⦋0⦌) d)
     refine ⟨c, ?_⟩
     have h₁ : (SSet.uliftFunctor.{u + 1, u}).map (lift (𝟙 C) (SSet.const d)) ≫
@@ -257,6 +297,7 @@ theorem mem_birepresentableDiagrams_iff (x : (functorSimplicialSet
 private abbrev evalRight (C D : SSet.{u}) : C ⊗ (FunRight C D : SSet.{u}) ⟶ D :=
   C ◁ (FunRight C D).ι ≫ (ihom.ev C).app D
 
+/-- The universal functor `D × Funᴸ(D, C) ⟶ C`. -/
 private abbrev evalLeft (C D : SSet.{u}) : D ⊗ (FunLeft D C : SSet.{u}) ⟶ C :=
   D ◁ (FunLeft D C).ι ≫ (ihom.ev D).app C
 
@@ -298,7 +339,8 @@ private def leftFamily (C D : SSet.{u}) :
 
 private theorem rightFamily_vertex (r : (FunRight C D : SSet.{u}) _⦋0⦌) :
     functorSimplicialSetVertexEquiv _ _ ((rightFamily C D).app (op ⦋0⦌) (ULift.up r)) =
-      mappingSpaceDiagram (snd C D.op) (fst C D.op ≫ functorSimplicialSetVertexEquiv C D r.val) := by
+      mappingSpaceDiagram (snd C D.op)
+        (fst C D.op ≫ functorSimplicialSetVertexEquiv C D r.val) := by
   refine (mappingSpaceFamily_vertex _ _ r).trans (congrArg₂ mappingSpaceDiagram ?_ ?_)
   · rw [CartesianMonoidalCategory.lift_fst_assoc, Category.id_comp]
   · rw [← lift_const_evalRight, ← Category.assoc, CartesianMonoidalCategory.lift_whiskerRight,
@@ -463,7 +505,7 @@ theorem areHomotopic_rightAdjointPairing_restrictBirepresentable [C.Quasicategor
     ev_map_factor g _ _ _ (composeRightAdjoint_ι h C)
   have : (functorSimplicialSet ((SSet.uliftFunctor.{u + 1, u}).obj (C ⊗ D.op))
     spaces.{u}).Quasicategory := functorSimplicialSet_quasicategory _ _
-  apply areHomotopic_of_comp_fullSubcategory_ι
+  apply areHomotopic_fullSubcategory_of_comp_ι
   rw [comp_restrictBirepresentable_ι, Category.assoc, rightAdjointPairing, rightAdjointPairing,
     Subcomplex.lift_ι, Subcomplex.lift_ι]
   refine Eq.mpr (congrArg₂ AreHomotopic (mappingSpaceFamily_pre _ _ _)
@@ -503,6 +545,82 @@ theorem IsQuasicategoryLeftAdjoint.areHomotopic_printedYonedaEmbedding [D.Quasic
     (map_mappingSpaceFamily _ _ _)) ?_
   exact areHomotopic_mappingSpaceFamily
     (η.areHomotopic_mappingSpaceDiagram hη (fst D.op D') (snd D.op D'))
+
+/-- The full subcategory `P⁰(D)` of `P(D)` on the essential image of the Yoneda embedding. -/
+abbrev RepresentablePresheaves (D : SSet.{u}) :
+    (functorSimplicialSet ((SSet.uliftFunctor.{u + 1, u}).obj D.op) spaces.{u}).Subcomplex :=
+  essentialImageSubcategory (printedYonedaEmbedding D)
+
+private theorem vertexEquiv_symm_printedYonedaPresheaf {A : SSet.{u}} (x : A _⦋0⦌) :
+    (functorSimplicialSetVertexEquiv _ _).symm (printedYonedaPresheaf x) =
+      (printedYonedaEmbedding A).app (op ⦋0⦌) (ULift.up x) := by
+  rw [functorSimplicialSetVertexEquiv_symm_eq_functionSpaceVertexEquiv]
+  exact (printedYonedaPresheaf_asVertex x).symm
+
+private theorem pre_printedYonedaEmbedding_app (f : D ⟶ D') (d' : D' _⦋0⦌) :
+    ((pre ((SSet.uliftFunctor.{u + 1, u}).map (opFunctor.map f))).app spaces.{u}).app (op ⦋0⦌)
+        ((printedYonedaEmbedding D').app (op ⦋0⦌) (ULift.up d')) =
+      (functorSimplicialSetVertexEquiv _ _).symm
+        ((SSet.uliftFunctor.{u + 1, u}).map (opFunctor.map f) ≫ printedYonedaPresheaf d') := by
+  apply (Equiv.eq_symm_apply _).2
+  refine (functorSimplicialSetVertexEquiv_pre _ _).trans ?_
+  exact congrArg (_ ≫ ·)
+    ((Equiv.symm_apply_eq _).1 (vertexEquiv_symm_printedYonedaPresheaf d')).symm
+
+private theorem nonempty_iso_pre_printedYonedaEmbedding [D.Quasicategory] [D'.Quasicategory]
+    (h : IsQuasicategoryLeftAdjoint f g) (d' : D' _⦋0⦌) :
+    Nonempty (HomotopyCategory.mk ((printedYonedaEmbedding D).app (op ⦋0⦌)
+        (ULift.up (g.app (op ⦋0⦌) d'))) ≅
+      HomotopyCategory.mk (((pre ((SSet.uliftFunctor.{u + 1, u}).map (opFunctor.map f))).app
+        spaces.{u}).app (op ⦋0⦌) ((printedYonedaEmbedding D').app (op ⦋0⦌) (ULift.up d')))) := by
+  rw [pre_printedYonedaEmbedding_app, ← vertexEquiv_symm_printedYonedaPresheaf]
+  exact (h.areHomotopic_printedYonedaPresheaf d').symm
+
+private theorem essentialImageProperty_app {A X Y : SSet.{u}} {j : A ⟶ X} {j' : D ⟶ Y}
+    (ρ : X ⟶ Y) (φ : A _⦋0⦌ → D _⦋0⦌)
+    (h : ∀ a, Nonempty (HomotopyCategory.mk (j'.app (op ⦋0⦌) (φ a)) ≅
+      HomotopyCategory.mk (ρ.app (op ⦋0⦌) (j.app (op ⦋0⦌) a))))
+    (G : X _⦋0⦌) (hG : essentialImageProperty j (HomotopyCategory.mk G)) :
+    essentialImageProperty j' (HomotopyCategory.mk (ρ.app (op ⦋0⦌) G)) := by
+  obtain ⟨x, ⟨e⟩⟩ := hG
+  obtain ⟨a, rfl⟩ := HomotopyCategory.objEquiv.symm.surjective x
+  obtain ⟨e'⟩ := h a
+  exact ⟨HomotopyCategory.mk (φ a), ⟨e' ≪≫ (mapHomotopyCategory ρ).mapIso e⟩⟩
+
+/-- For `f ⊣ g`, restriction along `fᵒᵖ` carries `P⁰(D')` into `P⁰(D)`. -/
+def restrictRepresentable [D.Quasicategory] [D'.Quasicategory]
+    (h : IsQuasicategoryLeftAdjoint f g) :
+    (RepresentablePresheaves D' : SSet.{u + 1}) ⟶ (RepresentablePresheaves D : SSet.{u + 1}) :=
+  Subcomplex.lift ((RepresentablePresheaves D').ι ≫
+      (pre ((SSet.uliftFunctor.{u + 1, u}).map (opFunctor.map f))).app spaces.{u})
+    (range_le_fullSubcategory_of_vertices _ _ fun G ↦
+      essentialImageProperty_app (j := printedYonedaEmbedding D') (j' := printedYonedaEmbedding D)
+        ((pre ((SSet.uliftFunctor.{u + 1, u}).map (opFunctor.map f))).app spaces.{u})
+        (fun d' ↦ ULift.up (g.app (op ⦋0⦌) d'.down))
+        (fun d' ↦ nonempty_iso_pre_printedYonedaEmbedding h d'.down) G.val
+          ((mem_fullSubcategory_obj_zero _ _).1 G.property))
+
+@[reassoc]
+theorem restrictRepresentable_ι [D.Quasicategory] [D'.Quasicategory]
+    (h : IsQuasicategoryLeftAdjoint f g) :
+    restrictRepresentable h ≫ (RepresentablePresheaves D).ι =
+      (RepresentablePresheaves D').ι ≫
+        (pre ((SSet.uliftFunctor.{u + 1, u}).map (opFunctor.map f))).app spaces.{u} :=
+  Subcomplex.lift_ι _ _
+
+/-- The square of HTT Remark 5.2.6.4 on representable presheaves: for `f ⊣ g`, the functor
+`P⁰(D') ⟶ P⁰(D)` given by restriction along `fᵒᵖ` corresponds to `g` up to homotopy. -/
+theorem IsQuasicategoryLeftAdjoint.areHomotopic_toRepresentablePresheaves [D.Quasicategory]
+    [D'.Quasicategory] (h : IsQuasicategoryLeftAdjoint f g) :
+    AreHomotopic (toEssentialImage (printedYonedaEmbedding D') ≫ restrictRepresentable h)
+      ((SSet.uliftFunctor.{u + 1, u}).map g ≫ toEssentialImage (printedYonedaEmbedding D)) := by
+  have : (functorSimplicialSet ((SSet.uliftFunctor.{u + 1, u}).obj D.op)
+    spaces.{u}).Quasicategory := functorSimplicialSet_quasicategory _ _
+  apply areHomotopic_fullSubcategory_of_comp_ι
+  refine Eq.mpr (congrArg₂ AreHomotopic ?_ ?_) h.areHomotopic_printedYonedaEmbedding
+  · refine (Category.assoc _ _ _).trans ((congrArg (_ ≫ ·) (restrictRepresentable_ι h)).trans ?_)
+    exact (Category.assoc _ _ _).symm.trans (congrArg (· ≫ _) (toEssentialImage_ι _))
+  · exact (Category.assoc _ _ _).trans (congrArg (_ ≫ ·) (toEssentialImage_ι _))
 
 end Yoneda
 

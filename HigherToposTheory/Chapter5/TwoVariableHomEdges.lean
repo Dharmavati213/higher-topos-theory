@@ -34,7 +34,8 @@ namespace HigherToposTheory
 
 noncomputable section
 
-local instance (priority := 2000) : EnrichedCategory SSet.{u} SSet.{u} :=
+local instance (priority := 2000) twoVariableHomEdgesEnrichment :
+    EnrichedCategory SSet.{u} SSet.{u} :=
   MonoidalClosed.enrichedCategorySelf SSet.{u}
 
 local notation "O" => NativeCoherentOpposite.O
@@ -146,7 +147,8 @@ theorem liftedSimplicialNerveMap_edge {C : SmallSimplicialCategory.{u}}
   change _ = (ordinaryToSimplicialNerve KanCat.{u}).app (op ⦋1⦌) (ComposableArrows.mk₁ _)
   congr 2
   apply (eHomEquiv SSet.{u}).injective
-  refine (eHomEquiv_thickeningFunctorHom _ _).trans ?_
+  refine (eHomEquiv_thickeningFunctorHom (C := KanCat.{u}) (s.comp SSet.{u} G)
+    thickenedIntervalPath).trans ?_
   refine Eq.trans ?_ (Equiv.apply_symm_apply (eHomEquiv SSet.{u}) _).symm
   apply (SSet.unitHomEquiv _).injective
   refine Eq.trans ?_ (Equiv.apply_symm_apply (SSet.unitHomEquiv _) _).symm
@@ -225,7 +227,8 @@ def nerveHomDiagram {K : SSet.{u}} (p : K ⟶ (N).obj (O B)) (q : K ⟶ (N).obj 
 
 theorem map_nerveHomDiagram {K K' : SSet.{u}} (r : K' ⟶ K) (p : K ⟶ (N).obj (O B))
     (q : K ⟶ (N).obj B) :
-    (SSet.uliftFunctor.{u + 1, u}).map r ≫ nerveHomDiagram hB p q = nerveHomDiagram hB (r ≫ p) (r ≫ q) := by
+    (SSet.uliftFunctor.{u + 1, u}).map r ≫ nerveHomDiagram hB p q =
+      nerveHomDiagram hB (r ≫ p) (r ≫ q) := by
   rw [nerveHomDiagram, nerveHomDiagram, ← Functor.map_comp_assoc,
     CartesianMonoidalCategory.comp_lift_assoc]
 
@@ -235,7 +238,8 @@ private theorem nerveHomDiagram_comp {K : SSet.{u}}
     (h : (SimplicialCategoryProduct.map (NativeCoherentOpposite.opHom G) G').comp SSet.{u}
       (coherentTwoVariableHom B hB) = H) :
     nerveHomDiagram hB (p ≫ (N).map (NativeCoherentOpposite.opHom G)) (q ≫ (N).map G') =
-      (SSet.uliftFunctor.{u + 1, u}).map (lift p q ≫ nerveProductPair (O A) A) ≫ liftedSimplicialNerveMap H := by
+      (SSet.uliftFunctor.{u + 1, u}).map (lift p q ≫ nerveProductPair (O A) A) ≫
+        liftedSimplicialNerveMap H := by
   subst h
   rw [nerveHomDiagram, ← CartesianMonoidalCategory.lift_map_assoc, nerveProductPair_naturality]
   rfl
@@ -257,7 +261,8 @@ private theorem endpoint_whisker {K K' : SSet.{u}} (q : K ⟶ K') (i : Fin 2) :
 
 theorem nerveHomTransformation_source {K : SSet.{u}} (p : K ⟶ (N).obj (O A))
     (q : K ⟶ (N).obj A) :
-    (SSet.uliftFunctor.{u + 1, u}).map (coherentCylinderEndpoint K 0) ≫ nerveHomTransformation F hA hB p q =
+    (SSet.uliftFunctor.{u + 1, u}).map (coherentCylinderEndpoint K 0) ≫
+        nerveHomTransformation F hA hB p q =
       nerveHomDiagram hA p q := by
   rw [nerveHomTransformation, map_nerveHomDiagram, reassoc_of% endpoint_whisker q 0,
     coherentCollageCylinder_source, coherentCylinderEndpoint,
@@ -267,7 +272,8 @@ theorem nerveHomTransformation_source {K : SSet.{u}} (p : K ⟶ (N).obj (O A))
 
 theorem nerveHomTransformation_target {K : SSet.{u}} (p : K ⟶ (N).obj (O A))
     (q : K ⟶ (N).obj A) :
-    (SSet.uliftFunctor.{u + 1, u}).map (coherentCylinderEndpoint K 1) ≫ nerveHomTransformation F hA hB p q =
+    (SSet.uliftFunctor.{u + 1, u}).map (coherentCylinderEndpoint K 1) ≫
+        nerveHomTransformation F hA hB p q =
       nerveHomDiagram hB (p ≫ (N).map (NativeCoherentOpposite.opHom F)) (q ≫ (N).map F) := by
   rw [nerveHomTransformation, map_nerveHomDiagram, reassoc_of% endpoint_whisker q 1,
     coherentCollageCylinder_target, coherentCylinderEndpoint,

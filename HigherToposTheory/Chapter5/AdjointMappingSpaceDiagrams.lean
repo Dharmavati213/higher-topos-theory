@@ -316,20 +316,22 @@ variable {A B K K' : SSet.{u}}
 
 theorem realizationSingularNerveUnit_naturality (f : A ⟶ B) :
     f ≫ realizationSingularNerveUnit B =
-      realizationSingularNerveUnit A ≫ (N).map (realizationSingularMap f) :=
+      realizationSingularNerveUnit A ≫ (N).map (realizationSingularFunctor f) :=
   topologicalCoherentRealizationAdjunction.unit.naturality f
 
 theorem oppositeNerveUnit_naturality (f : A ⟶ B) :
     opFunctor.map f ≫ oppositeNerveUnit B =
-      oppositeNerveUnit A ≫ (N).map (NativeCoherentOpposite.opHom (realizationSingularMap f)) := by
+      oppositeNerveUnit A ≫
+        (N).map (NativeCoherentOpposite.opHom (realizationSingularFunctor f)) := by
   rw [oppositeNerveUnit, oppositeNerveUnit, Category.assoc,
-    ← reverseNerve_naturality (realizationSingularMap f), ← Category.assoc, ← Functor.map_comp,
+    ← reverseNerve_naturality (realizationSingularFunctor f), ← Category.assoc, ← Functor.map_comp,
     realizationSingularNerveUnit_naturality, Functor.map_comp, Category.assoc]
 
 /-- The diagram of spaces `k ↦ Map_A(a k, b k)` given by maps `a : K ⟶ Aᵒᵖ` and `b : K ⟶ A`. -/
 def mappingSpaceDiagram (a : K ⟶ A.op) (b : K ⟶ A) :
     (SSet.uliftFunctor.{u + 1, u}).obj K ⟶ spaces.{u} :=
-  nerveHomDiagram (realizationSingularCategory_kanComplex A) (a ≫ oppositeNerveUnit A) (b ≫ realizationSingularNerveUnit A)
+  nerveHomDiagram (realizationSingularCategory_kanComplex A) (a ≫ oppositeNerveUnit A)
+    (b ≫ realizationSingularNerveUnit A)
 
 theorem map_mappingSpaceDiagram (r : K' ⟶ K) (a : K ⟶ A.op) (b : K ⟶ A) :
     (SSet.uliftFunctor.{u + 1, u}).map r ≫ mappingSpaceDiagram a b =
@@ -347,17 +349,17 @@ theorem printedYonedaMap_eq_mappingSpaceDiagram (A : SSet.{u}) :
   exact printedYonedaMap_simplex A d s
 
 /-- The opposite of a cylinder `h : K × Δ¹ ⟶ A`, with the interval reversed. -/
-def reversedCylinder (h : K ⊗ Δ[1] ⟶ A) : K.op ⊗ Δ[1] ⟶ A.op :=
+def oppositeReversedCylinder (h : K ⊗ Δ[1] ⟶ A) : K.op ⊗ Δ[1] ⟶ A.op :=
   K.op ◁ (stdSimplex.opIso ⦋1⦌).inv ≫ opFunctor.map h
 
-private theorem reversedCylinder_edge (h : K ⊗ Δ[1] ⟶ A) (k : K _⦋0⦌) :
-    lift (SSet.const (SSet.opObjEquiv.symm k)) (𝟙 _) ≫ reversedCylinder h =
+private theorem oppositeReversedCylinder_edge (h : K ⊗ Δ[1] ⟶ A) (k : K _⦋0⦌) :
+    lift (SSet.const (SSet.opObjEquiv.symm k)) (𝟙 _) ≫ oppositeReversedCylinder h =
       opEdgeMap (lift (SSet.const k) (𝟙 _) ≫ h) := by
   rw [opEdgeMap_comp]
   exact (Category.assoc _ _ _).symm
 
-private theorem reversedCylinder_zero (h : K ⊗ Δ[1] ⟶ A) :
-    coherentCylinderEndpoint K.op 0 ≫ reversedCylinder h =
+private theorem oppositeReversedCylinder_zero (h : K ⊗ Δ[1] ⟶ A) :
+    coherentCylinderEndpoint K.op 0 ≫ oppositeReversedCylinder h =
       opFunctor.map (coherentCylinderEndpoint K 1 ≫ h) := by
   refine (Category.assoc _ _ _).symm.trans (Eq.trans (congrArg (· ≫ opFunctor.map h) ?_)
     (opFunctor.map_comp _ _).symm)
@@ -367,8 +369,8 @@ private theorem reversedCylinder_zero (h : K ⊗ Δ[1] ⟶ A) :
   intro x
   exact Prod.ext rfl (stdSimplex.ext _ _ fun _ ↦ rfl)
 
-private theorem reversedCylinder_one (h : K ⊗ Δ[1] ⟶ A) :
-    coherentCylinderEndpoint K.op 1 ≫ reversedCylinder h =
+private theorem oppositeReversedCylinder_one (h : K ⊗ Δ[1] ⟶ A) :
+    coherentCylinderEndpoint K.op 1 ≫ oppositeReversedCylinder h =
       opFunctor.map (coherentCylinderEndpoint K 0 ≫ h) := by
   refine (Category.assoc _ _ _).symm.trans (Eq.trans (congrArg (· ≫ opFunctor.map h) ?_)
     (opFunctor.map_comp _ _).symm)
@@ -421,10 +423,10 @@ theorem AdjunctionUnitTransformation.areHomotopic_mappingSpaceDiagram {C D : SSe
     (η : AdjunctionUnitTransformation f g) (hη : η.IsUnit) (a : K ⟶ C.op) (b : K ⟶ D) :
     AreHomotopic (mappingSpaceDiagram (a ≫ opFunctor.map f) b)
       (mappingSpaceDiagram a (b ≫ g)) := by
-  let h₁ := nerveHomTransformation (realizationSingularMap g)
+  let h₁ := nerveHomTransformation (realizationSingularFunctor g)
     (realizationSingularCategory_kanComplex D) (realizationSingularCategory_kanComplex C)
     ((a ≫ opFunctor.map f) ≫ oppositeNerveUnit D) (b ≫ realizationSingularNerveUnit D)
-  let h₂ := mappingSpaceDiagram (a ▷ _ ≫ reversedCylinder η.h) (fst K Δ[1] ≫ b ≫ g)
+  let h₂ := mappingSpaceDiagram (a ▷ _ ≫ oppositeReversedCylinder η.h) (fst K Δ[1] ≫ b ≫ g)
   refine areHomotopic_of_edges_comp (b := mappingSpaceDiagram (a ≫ opFunctor.map (f ≫ g)) (b ≫ g))
     h₁ h₂ ?_ ?_ ?_ ?_ fun k ↦ ?_
   · exact nerveHomTransformation_source _ _ _ _ _
@@ -435,11 +437,11 @@ theorem AdjunctionUnitTransformation.areHomotopic_mappingSpaceDiagram {C D : SSe
     rfl
   · refine (map_mappingSpaceDiagram _ _ _).trans ?_
     have h : coherentCylinderEndpoint C 1 ≫ η.h = f ≫ g := η.h₁
-    rw [reassoc_of% endpoint_whisker a 0, reversedCylinder_zero, h, coherentCylinderEndpoint,
-      CartesianMonoidalCategory.lift_fst_assoc, Category.id_comp]
+    rw [reassoc_of% endpoint_whisker a 0, oppositeReversedCylinder_zero, h,
+      coherentCylinderEndpoint, CartesianMonoidalCategory.lift_fst_assoc, Category.id_comp]
   · refine (map_mappingSpaceDiagram _ _ _).trans ?_
     have h : coherentCylinderEndpoint C 0 ≫ η.h = 𝟙 C := η.h₀
-    rw [reassoc_of% endpoint_whisker a 1, reversedCylinder_one, h, coherentCylinderEndpoint,
+    rw [reassoc_of% endpoint_whisker a 1, oppositeReversedCylinder_one, h, coherentCylinderEndpoint,
       CartesianMonoidalCategory.lift_fst_assoc, Category.id_comp]
     exact congrArg (mappingSpaceDiagram · _)
       ((congrArg (a ≫ ·) (opFunctor.map_id C)).trans (Category.comp_id a))
@@ -451,8 +453,8 @@ theorem AdjunctionUnitTransformation.areHomotopic_mappingSpaceDiagram {C D : SSe
       printedYonedaObject (g.app (op ⦋0⦌) y), realizationSingularCategory_kanComplex C _ _⟩
     let Z : KanCat.{u} := ⟨printedYonedaObject x ⟶[SSet.{u}]
       printedYonedaObject (g.app (op ⦋0⦌) y), realizationSingularCategory_kanComplex C _ _⟩
-    let m₁ : X ⟶ Y := ObjectProperty.homMk (homMap (realizationSingularMap g)
-      (realizationSingularMap_obj g _) (realizationSingularMap_obj g y))
+    let m₁ : X ⟶ Y := ObjectProperty.homMk (homMap (realizationSingularFunctor g)
+      (realizationSingularFunctor_obj g _) (realizationSingularFunctor_obj g y))
     let m₂ : Y ⟶ Z := ObjectProperty.homMk
       (precomposeVertex (singularEdgePoint (η.component x)) _)
     refine ⟨_, _, _, spacesEdgeOfHom m₁, spacesEdgeOfHom m₂, ?_, ?_, ?_⟩
@@ -462,12 +464,12 @@ theorem AdjunctionUnitTransformation.areHomotopic_mappingSpaceDiagram {C D : SSe
       · exact realizationSingularNerveUnit_vertex y
     · let r : (Δ[1] : SSet.{u}) ⟶ K ⊗ Δ[1] := lift (SSet.const k) (𝟙 _)
       let e := realizationSingularNerveEdge (η.component x)
-      have hr : r ≫ a ▷ _ ≫ reversedCylinder η.h =
+      have hr : r ≫ a ▷ _ ≫ oppositeReversedCylinder η.h =
           opEdgeMap (SSet.yonedaEquiv.symm (η.component x).edge) := by
-        rw [η.component_yoneda, ← reversedCylinder_edge, ← Category.assoc,
+        rw [η.component_yoneda, ← oppositeReversedCylinder_edge, ← Category.assoc,
           CartesianMonoidalCategory.lift_whiskerRight, SSet.const_comp]
         rfl
-      have hr' : (r ≫ a ▷ _ ≫ reversedCylinder η.h) ≫ oppositeNerveUnit C = e.op.val := by
+      have hr' : (r ≫ a ▷ _ ≫ oppositeReversedCylinder η.h) ≫ oppositeNerveUnit C = e.op.val := by
         rw [hr, oppositeNerveUnit, ← Category.assoc, ← opEdgeMap_comp]
         rfl
       have hs : (r ≫ fst K Δ[1] ≫ b ≫ g) ≫ realizationSingularNerveUnit C =
@@ -475,7 +477,7 @@ theorem AdjunctionUnitTransformation.areHomotopic_mappingSpaceDiagram {C D : SSe
             (printedYonedaObject (g.app (op ⦋0⦌) y))) := by
         rw [CartesianMonoidalCategory.lift_fst_assoc, SSet.const_comp, SSet.const_comp]
         exact congrArg SSet.const (realizationSingularNerveUnit_vertex (g.app (op ⦋0⦌) y))
-      have h := (map_mappingSpaceDiagram r (a ▷ _ ≫ reversedCylinder η.h)
+      have h := (map_mappingSpaceDiagram r (a ▷ _ ≫ oppositeReversedCylinder η.h)
         (fst K Δ[1] ≫ b ≫ g)).trans (congrArg₂ (nerveHomDiagram _) hr' hs)
       refine (congrArg (fun m ↦ m.app (op ⦋1⦌) (ULift.up (SSet.yonedaEquiv (𝟙 _)))) h).trans ?_
       exact nerveHomDiagram_edge_precompose _ _ e.op (singularEdgePoint (η.component x))
