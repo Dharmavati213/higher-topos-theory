@@ -60,7 +60,7 @@ theorem sierpinski_isNCategory_zero : IsNCategory 0 sierpinskiSSet :=
   (isNCategory_zero_nerve (ULift.{1} Sierpinski)).of_iso
     (EndpointChain.posetNerveULiftIso Sierpinski).symm
 
-theorem sierpinski_isPresentable : IsPresentableQuasicategory.{1, 0} sierpinskiSSet :=
+theorem sierpinski_isPresentable : IsPresentableQuasicategory.{0, 1} sierpinskiSSet :=
   (isPresentableQuasicategory_iff_exists_completeLattice sierpinski_isNCategory_zero).2
     ⟨Sierpinski, inferInstance, fun s ↦ ⟨sSup s, isLUB_sSup s⟩, ⟨Iso.refl _⟩⟩
 
@@ -373,7 +373,7 @@ presentable `0`-category (hence essentially small by Remark 6.4.2.2), yet it unc
 **fails** all four conditions `(1)`, `(2)`, `(3)`, `(4)` of Theorem 6.4.2.1. -/
 theorem diamondM3_presentable_zeroCat_fails_all_four :
     IsNCategory 0 diamondM3SSet ∧
-    IsPresentableQuasicategory.{1, 0} diamondM3SSet ∧
+    IsPresentableQuasicategory.{0, 1} diamondM3SSet ∧
     ¬ (∃ (C : SSet.{0}) (_ : C.Quasicategory), IsNCategory 0 C ∧
         AdmitsFiniteColimits C.op ∧
         ∃ (J : InfinityGrothendieckTopology C)
@@ -387,13 +387,14 @@ theorem diamondM3_presentable_zeroCat_fails_all_four :
   have h0 : IsNCategory 0 diamondM3SSet :=
     (isNCategory_zero_nerve (ULift.{1} DiamondM3)).of_iso
       (EndpointChain.posetNerveULiftIso DiamondM3).symm
-  have hPres : IsPresentableQuasicategory.{1, 0} diamondM3SSet :=
+  have hPres : IsPresentableQuasicategory.{0, 1} diamondM3SSet :=
     (isPresentableQuasicategory_iff_exists_completeLattice h0).2
       ⟨DiamondM3, inferInstance, fun s ↦ ⟨sSup s, isLUB_sSup s⟩, ⟨Iso.refl _⟩⟩
   have hNot4 : ¬ HasSmallUniversalColimits.{1, 0} diamondM3SSet := by
     intro h4
     have h4' : HasSmallUniversalColimits.{1, 0} (nerve (ULift.{1} DiamondM3)) :=
-      HasSmallUniversalColimits.of_iso (EndpointChain.posetNerveULiftIso DiamondM3) hPres.1 h4
+      HasSmallUniversalColimits.of_iso (EndpointChain.posetNerveULiftIso DiamondM3)
+        (hasSmallColimitsOfSize_iff_admitsSmallColimits.2 hPres.2) h4
     exact DiamondM3.not_isLocale
       ((hasSmallUniversalColimits_nerve_ulift_iff_isLocale
         (fun s ↦ ⟨sSup s, isLUB_sSup s⟩)).1 h4')

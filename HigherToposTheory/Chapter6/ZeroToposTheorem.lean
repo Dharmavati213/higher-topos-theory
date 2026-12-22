@@ -2,12 +2,14 @@ module
 
 public import HigherToposTheory.Chapter6.GeometricMorphismComposition
 public import HigherToposTheory.Chapter6.GrothendieckTopologies
+public import HigherToposTheory.Chapter6.SlicePresentability
 public import HigherToposTheory.Chapter6.SmallUniversalColimits
 public import HigherToposTheory.Chapter6.ZeroTopoiLocales
 public import HigherToposTheory.Chapter6.ZeroToposClassification
 public import HigherToposTheory.Chapter5.StronglySaturatedLocalEquivalences
 
 import all HigherToposTheory.Chapter2.LowKanTruncation
+import all HigherToposTheory.Chapter5.LocallySmallQuasicategories
 import HigherToposTheory.Chapter4.FullVertexImageFunctor
 import HigherToposTheory.Chapter5.AdjunctionMappingSpaceComposition
 import HigherToposTheory.Chapter5.OppositeYonedaColimitEnlargement
@@ -37,7 +39,9 @@ Formalization of [HTT §6.4.2](https://www.math.ias.edu/~lurie/papers/HTT.pdf#pa
 (April 9, 2017, printed pp. 642–644, PDF pp. 660–662):
 
 - **Definition 5.5.0.1 / Remark 6.4.2.2**: A presentable `0`-category `X : SSet.{u + 1}` is
-  accessible and admits `u`-small colimits (`IsPresentableQuasicategory.{u + 1, u} X`). Every
+  locally `u`-small, accessible and admits `u`-small colimits (`IsPresentableQuasicategory.{u, u + 1}
+  X` from `SlicePresentability`; local smallness is automatic for the small lattice nerves
+  below, `isLocallySmallQuasicategory_of_small`). Every
   presentable `0`-category is isomorphic to the universe lift of `nerve U` for a `u`-small complete
   lattice `U : Type u`, and is in particular essentially `u`-small
   (`isPresentableQuasicategory_iff_exists_completeLattice`,
@@ -86,11 +90,20 @@ theorem hasSmallColimitsOfSize_iff_exists_isInfinityColimit {X : SSet.{u}} :
       (simplicialUndercategoryVertexEquiv p c).property,
       (isInfinityColimit_iff_isColimitDiagram p c).1 hc⟩
 
-/-- **HTT Definition 5.5.0.1.** A quasicategory `X` is `w`-presentable if it admits all `w`-small
-colimits and is `κ`-accessible for some cardinal `κ` in universe `w`. -/
-def IsPresentableQuasicategory (X : SSet.{u}) : Prop :=
-  HasSmallColimitsOfSize.{u, w} X ∧
-    ∃ κ : Cardinal.{w}, IsKappaAccessibleQuasicategory.{u, w, w} X κ
+/-- `HasSmallColimitsOfSize` is the colimit clause `PresheafAmbient.AdmitsSmallColimits` of
+HTT Definition 5.5.0.1 (`IsPresentableQuasicategory`), with the diagram made explicit. -/
+theorem hasSmallColimitsOfSize_iff_admitsSmallColimits {X : SSet.{u}} :
+    HasSmallColimitsOfSize.{u, w} X ↔ PresheafAmbient.AdmitsSmallColimits.{w, u} X :=
+  ⟨fun h _ _ p ↦ h _ p, fun h _ _ p ↦ h p⟩
+
+/-- A degreewise `u`-small quasicategory is locally `u`-small: each right mapping space is
+itself degreewise `u`-small. -/
+theorem isLocallySmallQuasicategory_of_small {X : SSet.{v}} [X.Quasicategory]
+    (hX : FunctorToTypes.Small.{u} X) : IsLocallySmallQuasicategory.{u, v} X := by
+  intro x y
+  let : (rightMappingSpace x y).KanComplex := rightMappingSpace_kanComplex x y
+  exact ⟨rightMappingSpace x y, smallRightMappingSpace hX x y, inferInstance, 𝟙 _,
+    simplicialGeometricWeakEquivalences.id_mem _⟩
 
 theorem HasSmallColimitsOfSize.of_iso {X Y : SSet.{u}} (e : X ≅ Y)
     (hX : HasSmallColimitsOfSize.{u, w} X) : HasSmallColimitsOfSize.{u, w} Y := by
@@ -201,12 +214,13 @@ A `0`-category `X : SSet.{u + 1}` is `u`-presentable if and only if it is isomor
 universe lift of `nerve U` for some `u`-small complete lattice `U : Type u`. -/
 theorem isPresentableQuasicategory_iff_exists_completeLattice
     {X : SSet.{u + 1}} [X.Quasicategory] (h0 : IsNCategory 0 X) :
-    IsPresentableQuasicategory.{u + 1, u} X ↔
+    IsPresentableQuasicategory.{u, u + 1} X ↔
       ∃ (U : Type u) (_ : PartialOrder U),
         (∀ s : Set U, ∃ u : U, IsLUB s u) ∧
         Nonempty (X ≅ (SSet.uliftFunctor.{u + 1, u}).obj (nerve U)) := by
   constructor
-  · rintro ⟨hCol, κ, _, B, _, hSmallB, f, _, _, hGen⟩
+  · rintro ⟨⟨-, κ, _, B, _, hSmallB, f, _, _, hGen⟩, hCol⟩
+    replace hCol := hasSmallColimitsOfSize_iff_admitsSmallColimits.2 hCol
     obtain ⟨P, _, ⟨eXP⟩⟩ := h0.exists_iso_nerve_partialOrder
     have hColP : HasSmallColimitsOfSize.{u + 1, u} (nerve P) := hCol.of_iso eXP
     -- Every vertex of `nerve P` is the join of a subset of the `u`-small image of `B _⦋0⦌`.
@@ -292,14 +306,18 @@ theorem isPresentableQuasicategory_iff_exists_completeLattice
     obtain ⟨κ, hκ, hU⟩ := HasCardinalLT.exists_regular_cardinal.{u} U
     have hAcc : IsKappaAccessibleQuasicategory.{u + 1, u, u} X κ :=
       isKappaAccessibleQuasicategory_of_smallPoset hκ hU (categoricalEquivalences.of_isIso e'.hom)
-    exact ⟨hCol, κ, hAcc⟩
+    have hSmall : FunctorToTypes.Small.{u} X := fun d ↦
+      small_of_injective (f := fun x ↦ ((e.hom.app d x).down)) fun x y h ↦
+        (ConcreteCategory.bijective_of_isIso (e.hom.app d)).1 (ULift.ext h)
+    exact ⟨⟨isLocallySmallQuasicategory_of_small hSmall, κ, hAcc⟩,
+      hasSmallColimitsOfSize_iff_admitsSmallColimits.1 hCol⟩
 
 /-- **HTT Remark 6.4.2.2.** Every presentable `0`-category `X : SSet.{u + 1}` is essentially
 `u`-small (in fact degreewise `u`-small, being isomorphic to the universe lift of a small poset
 nerve). -/
 theorem essentiallySmall_of_isPresentableQuasicategory_zero
     {X : SSet.{u + 1}} [X.Quasicategory] (h0 : IsNCategory 0 X)
-    (hPres : IsPresentableQuasicategory.{u + 1, u} X) :
+    (hPres : IsPresentableQuasicategory.{u, u + 1} X) :
     FunctorToTypes.Small.{u} X := by
   obtain ⟨U, _, _, ⟨e⟩⟩ := (isPresentableQuasicategory_iff_exists_completeLattice h0).1 hPres
   intro d
@@ -874,7 +892,7 @@ HTT Theorem 6.4.2.1) are equivalent to being a `0`-topos (`(3)` of HTT Theorem 6
 and to being equivalent to the universe lift of the nerve of a small locale. -/
 theorem hasSmallUniversalColimits_iff_isLiteralZeroTopos_of_presentable_zeroCat
     {X : SSet.{u + 1}} [X.Quasicategory] (h0 : IsNCategory 0 X)
-    (hPres : IsPresentableQuasicategory.{u + 1, u} X) :
+    (hPres : IsPresentableQuasicategory.{u, u + 1} X) :
     HasSmallUniversalColimits.{u + 1, u} X ↔ IsLiteralZeroTopos X := by
   rw [isLiteralZeroTopos_iff_exists_locale]
   obtain ⟨U, _, hLUB, ⟨e⟩⟩ := (isPresentableQuasicategory_iff_exists_completeLattice h0).1 hPres
@@ -884,7 +902,7 @@ theorem hasSmallUniversalColimits_iff_isLiteralZeroTopos_of_presentable_zeroCat
   constructor
   · intro hUniv
     have hUnivU : HasSmallUniversalColimits.{u + 1, u} (nerve (ULift.{u + 1} U)) :=
-      hUniv.of_iso e' hPres.1
+      hUniv.of_iso e' (hasSmallColimitsOfSize_iff_admitsSmallColimits.2 hPres.2)
     have hLoc : IsLocale U := (hasSmallUniversalColimits_nerve_ulift_iff_isLocale hLUB).1 hUnivU
     exact ⟨U, inferInstance, hLoc, e.hom, categoricalEquivalences.of_isIso e.hom⟩
   · rintro ⟨P, _, hLoc, f, hf⟩
@@ -2573,7 +2591,7 @@ unconditionally equivalent:
 
 Furthermore, `(2) → (3)` (`isLiteralZeroTopos_of_exists_infinityTopos`) holds unconditionally. -/
 theorem zeroTopos_unconditional_tfae {X : SSet.{u + 1}} [X.Quasicategory]
-    (hPres : IsPresentableQuasicategory.{u + 1, u} X) (h0 : IsNCategory 0 X) :
+    (hPres : IsPresentableQuasicategory.{u, u + 1} X) (h0 : IsNCategory 0 X) :
     List.TFAE
       [ ∃ (C : SSet.{u}) (_ : C.Quasicategory), IsNCategory 0 C ∧
           AdmitsFiniteColimits C.op ∧
@@ -2602,7 +2620,7 @@ be a presentable `0`-category. Assuming HTT Proposition 6.2.2.7 for small `0`-ca
 
 Note: `(1) ↔ (3) ↔ (4)` and `(2) → (3)` are proved unconditionally without `hSheafTopos`. -/
 theorem zeroTopos_theorem_6421_tfae {X : SSet.{u + 1}} [X.Quasicategory]
-    (hPres : IsPresentableQuasicategory.{u + 1, u} X) (h0 : IsNCategory 0 X)
+    (hPres : IsPresentableQuasicategory.{u, u + 1} X) (h0 : IsNCategory 0 X)
     (hSheafTopos : ∀ (C : SSet.{u}) [C.Quasicategory], IsNCategory 0 C →
       AdmitsFiniteColimits C.op → ∀ J : InfinityGrothendieckTopology C,
         IsInfinityTopos.{u, u + 1} (grothendieckSheaves J).toSSet) :
