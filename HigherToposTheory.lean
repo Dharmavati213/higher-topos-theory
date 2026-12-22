@@ -1322,3 +1322,4 @@ public import HigherToposTheory.Chapter7.ProperDirectImage
 public import HigherToposTheory.Chapter5.AdjunctionEquivalences
 public import HigherToposTheory.Chapter7.LeftAdjointableReflections
 public import HigherToposTheory.Chapter7.PosetColimitTransitivity
+public import HigherToposTheory.Chapter7.KSheafRestriction
