@@ -52,6 +52,8 @@ public import HigherToposTheory.Chapter1.TopologicalCategories
 public import HigherToposTheory.Chapter1.ReedySkeletalEquivalence
 public import HigherToposTheory.Chapter1.ReedyCategory
 public import HigherToposTheory.Chapter1.ReedySieveColimitComparison
+public import HigherToposTheory.Chapter1.IdentityQuillenEquivalence
+public import HigherToposTheory.Chapter1.ReedyQuillenEquivalences
 public import HigherToposTheory.Chapter1.ReedyMatchingOpposite
 public import HigherToposTheory.Chapter1.ReedyLatchingEnlargement
 public import HigherToposTheory.Chapter1.SimplicialRelativeDegeneracies
