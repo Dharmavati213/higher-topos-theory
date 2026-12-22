@@ -495,7 +495,6 @@ public import HigherToposTheory.Chapter3.MarkedRelativeNerveMapping
 public import HigherToposTheory.Chapter3.MarkedRelativeNerveQuillenEquivalence
 public import HigherToposTheory.Chapter3.RelativeNerveCocartesian
 public import HigherToposTheory.Chapter3.RelativeNerveFibrations
-public import HigherToposTheory.Chapter3.MarkedRelativeNerve
 public import HigherToposTheory.Chapter3.MappingSimplexRelativeNerve
 public import HigherToposTheory.Chapter3.PrescribedMappingSimplexComparison
 public import HigherToposTheory.Chapter3.RelativeNerveMixedHoms
@@ -859,8 +858,6 @@ public import HigherToposTheory.Chapter3.CartesianJoyalHomotopyPullbacks
 public import HigherToposTheory.Chapter3.MarkedCartesianMappingSimplexEquivalence
 public import HigherToposTheory.Chapter3.CocartesianSliceExponentials
 public import HigherToposTheory.Chapter3.RelativeSliceExponentials
-public import HigherToposTheory.Chapter3.CartesianMappingSimplexOpposite
-public import HigherToposTheory.Chapter3.CartesianMappingSimplexOpposite
 public import HigherToposTheory.Chapter3.CartesianMappingSimplexFinalEdge
 public import HigherToposTheory.Chapter5.SmallFilteredPosets
 public import HigherToposTheory.Chapter5.Filtered
@@ -1191,10 +1188,8 @@ public import HigherToposTheory.Chapter6.SquareShapeComparison
 public import HigherToposTheory.Chapter6.CechShiftedSquares
 public import HigherToposTheory.Chapter6.EffectiveEpimorphismDescent
 public import HigherToposTheory.Chapter6.EffectiveGroupoidEfficiency
-public import HigherToposTheory.Chapter1.CellTreePairDescent
 public import HigherToposTheory.Chapter1.LowerSubtreeUnion
 public import HigherToposTheory.Chapter1.SplitIdempotentColimits
-public import HigherToposTheory.Chapter1.RelativeCellAttachmentDiagram
 public import HigherToposTheory.Chapter1.RelativeCellTree
 public import HigherToposTheory.Chapter1.RootedSingleCellPresentation
 public import HigherToposTheory.Chapter1.RebasedArrowColimits
@@ -1202,7 +1197,6 @@ public import HigherToposTheory.Chapter1.CellTreeIdempotents
 public import HigherToposTheory.Chapter1.CellTreeTransfiniteRetracts
 public import HigherToposTheory.Chapter1.InjectiveDiagramModel
 public import HigherToposTheory.Chapter1.InjectiveDiagramCofiberedRestriction
-public import HigherToposTheory.Chapter1.ProjectiveDiagramModel
 public import HigherToposTheory.Chapter1.DiagramGoodCellDescent
 public import HigherToposTheory.Chapter1.DiagramGoodCellIntersections
 public import HigherToposTheory.Chapter1.DiagramCompactPushouts
@@ -1299,7 +1293,6 @@ public import HigherToposTheory.Chapter7.SpacesEffectiveEpimorphisms
 public import HigherToposTheory.Chapter7.ExtensionSpaces
 public import HigherToposTheory.Chapter7.SphereMapExtension
 public import HigherToposTheory.Chapter7.SphereLocalExtension
-public import HigherToposTheory.Chapter7.SpacesEffectiveEpimorphisms
 public import HigherToposTheory.Chapter7.LocalSectionsEffectiveEpimorphisms
 public import HigherToposTheory.Chapter7.PresheafHomotopyDimension
 public import HigherToposTheory.Chapter1.HomotopyPullback
@@ -1311,15 +1304,9 @@ public import HigherToposTheory.Chapter7.SheafSliceLimits
 public import HigherToposTheory.Chapter7.SheafPullbackSections
 public import HigherToposTheory.Chapter7.FibreLocalFillers
 public import HigherToposTheory.Chapter7.LocalFillersHomotopyGroups
-public import HigherToposTheory.Chapter7.PresheafHomotopyDimension
-public import HigherToposTheory.Chapter7.SphereMapExtension
-public import HigherToposTheory.Chapter7.SphereLocalExtension
 public import HigherToposTheory.Chapter7.SphereExtensionHomotopyDimension
 public import HigherToposTheory.Chapter7.YonedaPathComponents
 public import HigherToposTheory.Chapter7.LocallyHomotopyDimension
-public import HigherToposTheory.Chapter5.FilteredSpaceColimits
-public import HigherToposTheory.Chapter5.FilteredSpaceLimitPreservation
-public import HigherToposTheory.Chapter5.FilteredSpaceLimitConverse
 public import HigherToposTheory.Chapter5.FilteredSpaceColimits
 public import HigherToposTheory.Chapter5.FilteredSpaceLimitPreservation
 public import HigherToposTheory.Chapter5.FilteredSpaceLimitConverse
@@ -1342,12 +1329,7 @@ public import HigherToposTheory.Chapter7.LocalSurjectivityOnSections
 public import HigherToposTheory.Chapter7.PosetConeCofinality
 public import HigherToposTheory.Chapter7.CompactOrOpenSubsets
 public import HigherToposTheory.Chapter7.CompactOpenNeighborhoods
-public import HigherToposTheory.Chapter5.FilteredSpaceColimits
-public import HigherToposTheory.Chapter5.FilteredSpaceLimitPreservation
-public import HigherToposTheory.Chapter5.FilteredSpaceLimitConverse
 public import HigherToposTheory.Chapter5.ColimitFunctorLimitDiagrams
-public import HigherToposTheory.Chapter5.FilteredColimitLimitDiagrams
-public import HigherToposTheory.Chapter7.CoherentGlobalSections
 public import HigherToposTheory.Chapter7.LeftExactFilteredColimits
 public import HigherToposTheory.Chapter7.KSheavesToSheaves
 public import HigherToposTheory.Chapter7.PosetSquareFamilies
