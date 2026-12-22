@@ -1372,3 +1372,6 @@ public import HigherToposTheory.Chapter6.InfinityConnectiveLifting
 public import HigherToposTheory.Chapter7.LocalHomotopyDimensionHypercomplete
 public import HigherToposTheory.Chapter5.IndObjects
 public import HigherToposTheory.Chapter6.TopologicalStronglySaturated
+public import HigherToposTheory.Chapter5.AccessibleCompactRanks
+public import HigherToposTheory.Chapter5.AccessibleLocalizations
+public import HigherToposTheory.Chapter6.TopologicalLocalizations

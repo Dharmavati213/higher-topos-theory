@@ -1121,3 +1121,17 @@ example : List Lean.Name :=
     ``HigherToposTheory.IsInfinityTopos.exists_small_monomorphism_generators,
     ``HigherToposTheory.IsInfinityTopos.isSmallGeneratedStronglySaturated,
     ``HigherToposTheory.IsInfinityTopos.exists_small_monomorphism_generators_of_topologicalLocalization]
+
+-- TopologicalLocalizations (HTT 6.2.1.6)
+example : List Lean.Name :=
+  [``HigherToposTheory.IsKappaAccessibleQuasicategory.exists_small_generators,
+    ``HigherToposTheory.IsTopologicalStronglySaturated.exists_small_monomorphism_generators_of_isKappaAccessible,
+    ``HigherToposTheory.isLeftExact_of_isTopologicalLocalization,
+    ``HigherToposTheory.isAccessible_of_isTopologicalLocalization,
+    ``HigherToposTheory.isAccessible_and_isLeftExact_of_isTopologicalLocalization,
+    ``HigherToposTheory.isAccessibleOfSize_and_isLeftExact_of_isTopologicalLocalization,
+    ``HigherToposTheory.isLocal_invertedArrows_iff_isIso_unit,
+    ``HigherToposTheory.isLocal_invertedArrows_iff_mem_essImage,
+    ``HigherToposTheory.isSmallKappaContinuous_of_isSmallGeneratedStronglySaturated,
+    ``HigherToposTheory.exists_isKappaCompactObject_of_isKappaAccessibleQuasicategory,
+    ``HigherToposTheory.exists_forall_isKappaCompactObject_of_small]
