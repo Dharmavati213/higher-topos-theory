@@ -23,6 +23,8 @@ Composition with `g`, restriction along `id × fᵒᵖ` and composition with `f`
 
 ## Main results
 
+- `rightAdjointPairing_ι`, `leftAdjointPairing_ι`, `mappingSpaceFamily_eq`: the two functors on all
+  simplices, in terms of the Yoneda maps of `D` and `C`.
 - `leftAdjointPairing_restrictBirepresentable`: the square with `Funᴸ` commutes strictly.
 - `areHomotopic_rightAdjointPairing_restrictBirepresentable`: the square with `Funᴿ` commutes up to
   homotopy in `E`.
@@ -37,6 +39,10 @@ The book draws the vertical arrows from the row of `D` to the row of `D'`. Since
 to `D`, the functors go in the opposite direction. The book deduces the homotopy from the left
 adjoint `P(f)` of the restriction functor (HTT Proposition 5.2.6.3). Here it comes directly from
 the unit of the adjunction, by `AdjunctionUnitTransformation.areHomotopic_mappingSpaceDiagram`.
+The book obtains `Funᴸ(D, C)ᵒᵖ ⟶ E` from the Yoneda embedding of `Cᵒᵖ`. Here it is defined directly
+by `Map_C(l d, c)`. That the two functors into `E` are equivalences is not proved here. The Book's
+proof of HTT Proposition 5.2.6.2, `exists_adjointFunctorEquivalence`, uses another construction, and
+the two are not compared.
 Since `spaces` lives in the next universe, `Funᴿ` and `Funᴸ` appear with a universe lift.
 -/
 
@@ -118,6 +124,15 @@ def mappingSpaceFamily (a : K ⊗ T ⟶ A.op) (b : K ⊗ T ⟶ A) :
     (SSet.uliftFunctor.{u + 1, u}).obj T ⟶
       functorSimplicialSet ((SSet.uliftFunctor.{u + 1, u}).obj K) spaces.{u} :=
   curry (Functor.LaxMonoidal.μ SSet.uliftFunctor.{u + 1, u} K T ≫ mappingSpaceDiagram a b)
+
+/-- The family `mappingSpaceFamily a b` on all simplices: the map `(k, t) ↦ (a (k, t), b (k, t))`
+followed by the Yoneda map `Aᵒᵖ × A ⟶ spaces`. -/
+theorem mappingSpaceFamily_eq (a : K ⊗ T ⟶ A.op) (b : K ⊗ T ⟶ A) :
+    mappingSpaceFamily a b = curry (Functor.LaxMonoidal.μ SSet.uliftFunctor.{u + 1, u} K T ≫
+      (SSet.uliftFunctor.{u + 1, u}).map (lift a b) ≫ printedYonedaMap A) := by
+  rw [printedYonedaMap_eq_mappingSpaceDiagram, map_mappingSpaceDiagram,
+    CartesianMonoidalCategory.lift_fst, CartesianMonoidalCategory.lift_snd]
+  rfl
 
 theorem map_mappingSpaceFamily (t : T' ⟶ T) (a : K ⊗ T ⟶ A.op) (b : K ⊗ T ⟶ A) :
     (SSet.uliftFunctor.{u + 1, u}).map t ≫ mappingSpaceFamily a b =
@@ -372,6 +387,24 @@ def leftAdjointPairing (C D : SSet.{u}) [C.Quasicategory] [D.Quasicategory] :
   Subcomplex.lift (leftFamily C D) (range_le_fullSubcategory_of_vertices _ _ fun l ↦ by
     obtain ⟨r, hr⟩ := (mem_funLeft_iff _).1 (SSet.opObjEquiv l.down).property
     exact (leftFamily_vertex l.down).symm ▸ IsBirepresentable.of_left hr)
+
+/-- `rightAdjointPairing` on all simplices: it is the family `(c, d, r) ↦ Map_D(d, r c)`. With
+`mappingSpaceFamily_eq` this expresses it by the Yoneda map of `D`. -/
+theorem rightAdjointPairing_ι (C D : SSet.{u}) [C.Quasicategory] [D.Quasicategory] :
+    rightAdjointPairing C D ≫ (BirepresentableDiagrams C D).ι =
+      mappingSpaceFamily (fst (C ⊗ D.op) (FunRight C D : SSet.{u}) ≫ snd C D.op)
+        (fst C D.op ▷ (FunRight C D : SSet.{u}) ≫ C ◁ (FunRight C D).ι ≫ (ihom.ev C).app D) :=
+  Subcomplex.lift_ι _ _
+
+/-- `leftAdjointPairing` on all simplices: it is the family `(c, d, l) ↦ Map_C(l d, c)`. With
+`mappingSpaceFamily_eq` this expresses it by the Yoneda map of `C`. -/
+theorem leftAdjointPairing_ι (C D : SSet.{u}) [C.Quasicategory] [D.Quasicategory] :
+    leftAdjointPairing C D ≫ (BirepresentableDiagrams C D).ι =
+      mappingSpaceFamily
+        (snd C D.op ▷ (FunLeft D C : SSet.{u}).op ≫
+          opFunctor.map (D ◁ (FunLeft D C).ι ≫ (ihom.ev D).app C))
+        (fst (C ⊗ D.op) (FunLeft D C : SSet.{u}).op ≫ fst C D.op) :=
+  Subcomplex.lift_ι _ _
 
 /-- On vertices, `rightAdjointPairing` sends `r` to the diagram `Map_D(d, r c)`. -/
 theorem rightAdjointPairing_vertex [C.Quasicategory] [D.Quasicategory]
