@@ -227,7 +227,7 @@ private theorem isLocalizationMorphism_of_isPullbackSquare {y : X _⦋0⦌}
     rfl
   have hw : IsNConnective (connectivityDegreeOfInt (0 + 1)) (w₁.map π) :=
     hX.connectivityAmbient.isNConnective_of_isPullbackSquare
-      ((hπ.isPullbackSquare_comp_iff s).2 hs)
+      ((isPullbackSquare_comp_iff_of_isRightFibration hπ s).2 hs)
       ⟨hside hsq.left, hside hsq.top, hside hsq.bottom, hside hsq.right⟩
       (hX.isNConnective_map_of_isLocalizationMorphism_zero τ hτ)
   have hedge : ((m.map Φ).map (simplicialOvercategoryProjection _)).edge = (w₁.map π).edge := by
