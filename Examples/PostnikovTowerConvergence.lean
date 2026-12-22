@@ -5,6 +5,7 @@ import all Examples.LocalHomotopyDimensionHypercomplete
 import Examples.PresheafHomotopyDimension
 import HigherToposTheory.Chapter7.PostnikovTowerLimits
 import HigherToposTheory.Chapter7.PostnikovTowerShift
+import HigherToposTheory.Chapter7.PostnikovTowerLifts
 
 /-!
 # Postnikov pretowers of presheaves on a span
@@ -81,5 +82,26 @@ example (h : ∀ m : ℕ, LimitTowerBaseConnective (presheaves span) m) :
     PostnikovTowersConverge (presheaves span) :=
   (isInfinityTopos_presheaves span).postnikovTowersConverge_of_limitTowerBaseConnective
     (isLocallyOfHomotopyDimensionLE_zero_presheaves span) h
+
+/-- Lifting through a limit tower of presheaves on `a ← x → b`: morphisms `x ⟶ F(k)` which are
+compatible up to homotopy with the steps of the tower come from one morphism `x ⟶ F(∞)`. -/
+example (F : postnikovIndex.{1} ⟶ presheaves span) (hF : IsLimitTower F)
+    {x : (presheaves span) _⦋0⦌}
+    (ψ : ∀ k : ℕ, Edge x (F.app (op ⦋0⦌) (postnikovNatVertex.{1} k)))
+    (hψ : ∀ k : ℕ, SSet.HomotopyCategory.homMk (ψ (k + 1)) ≫
+      SSet.HomotopyCategory.homMk (towerStep F k) = SSet.HomotopyCategory.homMk (ψ k)) :
+    ∃ φ : Edge x (F.app (op ⦋0⦌) postnikovTopVertex.{1}), ∀ k : ℕ,
+      SSet.HomotopyCategory.homMk φ ≫ SSet.HomotopyCategory.homMk (towerLeg F k) =
+        SSet.HomotopyCategory.homMk (ψ k) :=
+  letI := (isInfinityTopos_presheaves span).connectivityAmbient.quasicategory
+  hF.exists_lift ψ hψ
+
+/-- The case `m = 0` for presheaves on `a ← x → b`, relative to covers by objects with lifts along
+`0`-connective morphisms. -/
+example (hCover : ∀ y : (presheaves span) _⦋0⦌, ∃ (W : (presheaves span) _⦋0⦌) (c : Edge W y),
+      IsEffectiveEpimorphism c ∧ HasNConnectiveLifts (((0 : ℕ) : WithTop ℕ) : WithBot (WithTop ℕ)) W) :
+    LimitTowerBaseConnective (presheaves span) 0 :=
+  limitTowerBaseConnective_zero_of_covers (isInfinityTopos_presheaves span).connectivityAmbient 0
+    hCover
 
 end HigherToposTheoryExamples.PostnikovTowerConvergence

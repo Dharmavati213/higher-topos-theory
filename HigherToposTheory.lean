@@ -1392,3 +1392,4 @@ public import HigherToposTheory.Chapter7.PostnikovConvergenceCriterion
 public import HigherToposTheory.Chapter7.InfinityToposLimits
 public import HigherToposTheory.Chapter7.PostnikovTowerLimits
 public import HigherToposTheory.Chapter7.PostnikovTowerShift
+public import HigherToposTheory.Chapter7.PostnikovTowerLifts

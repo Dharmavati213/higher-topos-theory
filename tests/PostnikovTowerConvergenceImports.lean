@@ -5,6 +5,7 @@ import HigherToposTheory.Chapter7.PostnikovConvergenceCriterion
 import HigherToposTheory.Chapter7.InfinityToposLimits
 import HigherToposTheory.Chapter7.PostnikovTowerLimits
 import HigherToposTheory.Chapter7.PostnikovTowerShift
+import HigherToposTheory.Chapter7.PostnikovTowerLifts
 
 open HigherToposTheory
 
@@ -80,3 +81,16 @@ example : List Lean.Name := [
   ``LimitTowerBaseConnective,
   ``limitTowerLegsConnective_of_forall_limitTowerBaseConnective,
   ``IsInfinityTopos.postnikovTowersConverge_of_limitTowerBaseConnective]
+
+-- PostnikovTowerLifts
+example : List Lean.Name := [
+  ``natSpineOpEdge,
+  ``natSpineOpEdge_target_source,
+  ``natSpineOp_hom_ext,
+  ``natSpineOpEdge_comp_opFunctor_map,
+  ``exists_join_natSpineOp_of_cells,
+  ``IsLimitTower.exists_lift,
+  ``homMk_towerLeg_succ_comp_towerStep,
+  ``HasNConnectiveLifts,
+  ``HasHomotopyDimensionLE.hasNConnectiveLifts,
+  ``limitTowerBaseConnective_zero_of_covers]
