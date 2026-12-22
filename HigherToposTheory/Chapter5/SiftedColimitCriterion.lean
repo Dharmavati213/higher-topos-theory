@@ -12,7 +12,21 @@ import HigherToposTheory.Chapter6.UniversalColimits
 import LeanFormalizations.Quasicategories.FilteredUniverse
 
 /-!
-# Functors which preserve sifted colimits
+# Filtered colimits and geometric realizations detect sifted colimits
+
+[HTT Corollary 5.5.8.17](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=529), April 2017,
+printed p. 511: a functor on an ∞-category with small colimits preserves small sifted colimits if
+and only if it preserves small filtered colimits and geometric realizations
+(`preservesSmallSiftedColimits_iff`).
+
+As in HTT, a small sifted diagram `q : I ⟶ C` is written as a composite `I ⟶ P_Σ(J) ⟶ C`, where `J`
+is a small ∞-category with finite coproducts and the second functor `g` preserves filtered colimits
+and geometric realizations. For a functor `f` on `C` which preserves such colimits, HTT Proposition
+5.5.8.15 (2) applies to `g` and to `g ≫ f`. We do not need that `g` preserves all small colimits.
+
+For `J` we take a small model of the full subcategory of the presheaves on `I` whose objects are the
+iterated finite coproducts of representable presheaves
+(`SiftedColimitCriterion.exists_small_admitsFiniteCoproducts`).
 -/
 
 public section

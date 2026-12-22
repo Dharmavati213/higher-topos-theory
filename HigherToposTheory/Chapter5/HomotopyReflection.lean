@@ -17,7 +17,7 @@ import LeanFormalizations.Quasicategories.EquivalenceCoreCategoricalEquivalence
 # Functors which reflect homotopies
 
 Homotopic maps are the isomorphic objects of a functor category. A fully faithful functor
-reflects homotopies, and so does the universe lift of simplicial sets.
+reflects homotopies, and the universe lift of simplicial sets preserves and reflects them.
 -/
 
 public section

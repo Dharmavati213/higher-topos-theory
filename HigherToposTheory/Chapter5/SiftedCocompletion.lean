@@ -19,6 +19,34 @@ import LeanFormalizations.Quasicategories.FilteredUniverse
 
 /-!
 # The universal property of `P_Σ(C)`
+
+[HTT Proposition 5.5.8.15](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=528) and
+[Remark 5.5.8.16](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=529),
+April 2017, printed pp. 510 and 511.
+
+Let `C` be a small ∞-category with finite coproducts, and let `j : C ⟶ P_Σ(C)` be the Yoneda
+embedding.
+
+* `categoricalEquivalences_productPreservingYonedaRestriction`, part (1): restriction along `j` is
+  an equivalence from the functors which preserve small filtered colimits and geometric realizations
+  to all functors on `C`.
+* `preservesSmallSiftedColimits_of_filtered_of_realization`, part (2): such functors preserve all
+  small sifted colimits.
+* `preservesSmallColimits_iff_preservesFiniteCoproducts`, part (3): such a functor `g` preserves
+  small colimits exactly when `j ≫ g` preserves finite coproducts.
+* `isFreeCocompletion_productPreservingYoneda`, HTT Remark 5.5.8.16 (1) and (2).
+
+Parts (1) and (2) follow from HTT Lemma 5.5.8.14 and Remark 5.3.5.9
+(`HigherToposTheory.Chapter5.GeneratedCocompletion`). For part (3), embed the target in an
+∞-category `E` with small colimits as in HTT and let `F` be the extension of `j ≫ g` to a functor
+`𝒫(C) ⟶ E` which preserves small colimits. HTT uses a right adjoint of `F`. Here we show instead
+that the canonical transformation from `F` to its composite with the reflection `𝒫(C) ⟶ P_Σ(C)` is
+an equivalence. It is one on the representable presheaves, on their finite coproducts by the
+hypothesis on `j ≫ g`, and then on all presheaves, by HTT Lemma 5.5.8.13. A colimit cone in
+`P_Σ(C)` is the reflection of a colimit cone of presheaves, so `g` preserves it.
+
+The target `D` is any quasicategory in `SSet.{u + 1}`, for `C` in `SSet.{u}`. It need not be locally
+small. Diagram shapes lie in `SSet.{u + 1}` and are degreewise `u`-small.
 -/
 
 public section
@@ -57,7 +85,7 @@ theorem IsColimitDiagram.comp_iff_of_areHomotopic_base {K X Y : SSet.{v}} [X.Qua
   exact (isIso_homMk_iff_nonempty_invStruct _).2
     ⟨(I.map g).ofEq (SSet.yonedaEquiv_comp (simplicialJoinInr K Δ[1] ≫ T) g).symm⟩
 
-/-- The shapes of HTT Definition 5.5.8.8 and Proposition 5.5.8.15: small filtered simplicial sets,
+/-- The shapes of HTT Proposition 5.5.8.15: small filtered simplicial sets,
 and the shape `N(Δ)ᵒᵖ` of geometric realizations. -/
 @[expose] def filteredOrRealizationShapes : ObjectProperty SSet.{u + 1} := fun K ↦
   (FunctorToTypes.Small.{u} K ∧ IsKappaFiltered K Cardinal.aleph0.{u}) ∨
@@ -113,7 +141,8 @@ theorem categoricalEquivalences_productPreservingYonedaRestriction
     (hC : AdmitsKappaSmallCoproducts C Cardinal.aleph0.{u}) {D : SSet.{u + 1}} [D.Quasicategory]
     (hD : AdmitsColimitsIndexedBy filteredOrRealizationShapes.{u} D) :
     categoricalEquivalences ((functorsPreservingColimits filteredOrRealizationShapes.{u}
-      (productPreservingPresheaves C : SSet.{u + 1}) D).ι ≫ (pre (productPreservingYoneda C)).app D) :=
+      (productPreservingPresheaves C : SSet.{u + 1}) D).ι ≫
+        (pre (productPreservingYoneda C)).app D) :=
   let : (productPreservingPresheaves C : SSet.{u + 1}).Quasicategory :=
     fullSubcategory_quasicategory _
   (isGeneratedCocompletion_productPreservingYoneda hC le_rfl

@@ -29,6 +29,12 @@ namespace SiftedCocompletionExamples
 
 noncomputable section
 
+/-- Every vertex of the terminal simplicial set is initial. -/
+theorem isInitial_of_isTerminal {X : SSet.{u}} (hX : Limits.IsTerminal X) (x : X _⦋0⦌) :
+    LeanFormalizations.Quasicategories.IsInitial X x :=
+  LeanFormalizations.Quasicategories.isInitial_iff_boundary.2
+    fun _ _ _ ↦ ⟨hX.from _, hX.hom_ext _ _⟩
+
 /-- The one-point space is not an initial object of the ∞-category of spaces. -/
 theorem not_isInitial_onePointSpace :
     ¬ LeanFormalizations.Quasicategories.IsInitial spaces.{u} (spaces.ofKan onePointSpace) :=
@@ -58,12 +64,14 @@ theorem exists_preservesSmallSiftedColimits_not_preservesSmallColimits :
   let q : simplicialJoin (nerve (Discrete PEmpty.{u + 2})) (Δ[0] : SSet.{u + 1}) ⟶ U := hU.from _
   have hq : IsCoproductDiagram q :=
     (isColimitDiagram_iff_isInitial_of_isInitial isInitialNerveDiscretePEmpty _).2
-      fun _ _ _ ↦ ⟨hU.from _, hU.hom_ext _ _⟩
+      (isInitial_of_isTerminal hU _)
   have h₁ := (preservesSmallColimits_iff_preservesFiniteCoproducts hC hg).1 h _ q hq
   have h₂ := (isColimitDiagram_comp_iff_of_areHomotopic hgg q).1 h₁
-  rw [isColimitDiagram_iff_isInitial_of_isInitial isInitialNerveDiscretePEmpty, SSet.comp_const,
-    SSet.comp_const, SSet.yonedaEquiv_const] at h₂
-  exact not_isInitial_onePointSpace h₂
+  have h₃ := (isColimitDiagram_iff_isInitial_of_isInitial isInitialNerveDiscretePEmpty _).1 h₂
+  have h₄ : SSet.yonedaEquiv ((simplicialJoinInr (nerve (Discrete PEmpty.{u + 2})) Δ[0] ≫ q) ≫
+      (SSet.const (spaces.ofKan onePointSpace) : U ⟶ spaces.{u})) = spaces.ofKan onePointSpace := by
+    rw [SSet.comp_const, SSet.yonedaEquiv_const]
+  exact not_isInitial_onePointSpace (h₄ ▸ h₃)
 
 end
 
