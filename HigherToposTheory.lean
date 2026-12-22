@@ -1310,3 +1310,4 @@ public import HigherToposTheory.Chapter7.LocalSimplicialExtensions
 public import HigherToposTheory.Chapter7.FillerSpaces
 public import HigherToposTheory.Chapter7.StrictSheafExtensions
 public import HigherToposTheory.Chapter7.InfinityConnectiveSheaves
+public import HigherToposTheory.Chapter7.LocalSurjectivityOnSections
