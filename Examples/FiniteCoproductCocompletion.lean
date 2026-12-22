@@ -32,7 +32,8 @@ theorem not_isFreeCocompletion_without_relations :
     fullSubcategory_quasicategory _
   have hC := KappaSmallColimitsExamples.admitsKappaSmallCoproducts_deltaZero Cardinal.aleph0.{u}
   obtain ⟨g, hg, hgg⟩ := h.exists_extension (D := spaces.{u})
-    (fun K hK d ↦ let : FunctorToTypes.Small.{u} K := hK; exists_colimitDiagram_spaces d) (g := g₀) (fun _ _ h ↦ h.elim)
+    (fun K hK d ↦ let : FunctorToTypes.Small.{u} K := hK
+      exists_colimitDiagram_spaces d) (g := g₀) (fun _ _ h ↦ h.elim)
   have hU : Limits.IsTerminal U := stdSimplex.isTerminalObj₀.isTerminalObj SSet.uliftFunctor
   let q : simplicialJoin (nerve (Discrete PEmpty.{u + 2})) (Δ[0] : SSet.{u + 1}) ⟶ U := hU.from _
   have hq : IsColimitDiagram q :=
