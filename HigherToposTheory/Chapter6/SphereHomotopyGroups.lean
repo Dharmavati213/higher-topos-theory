@@ -313,7 +313,19 @@ theorem IsConstantConeMorphism.map_coneEdge_edge
     (SSet.yonedaEquiv_symm_comp _ _).symm
   rw [e, constantSliceRestrict, simplicialOvercategoryHomEquiv_restrict, h.homEquiv_coneEdge]
 
-private theorem isFinal_coneSliceVertex [C.Quasicategory] {p : S ⟶ C}
+/-- The morphism of the slice given by `κ` lies over the constant map `x → x ^ S`. -/
+theorem IsConstantConeMorphism.map_projection_coneEdge_edge
+    {q : simplicialJoin (Δ[0] : SSet.{u}) S ⟶ C} {κ : simplicialJoin (Δ[1] : SSet.{u}) S ⟶ C}
+    (h : IsConstantConeMorphism x q κ) :
+    (h.coneEdge.map (simplicialOvercategoryProjection _)).edge = h.apexEdge.edge := by
+  apply SSet.yonedaEquiv.symm.injective
+  have e : SSet.yonedaEquiv.symm (h.coneEdge.map (simplicialOvercategoryProjection _)).edge =
+      SSet.yonedaEquiv.symm h.coneEdge.edge ≫ simplicialOvercategoryProjection _ :=
+    (SSet.yonedaEquiv_symm_comp _ _).symm
+  rw [e, simplicialOvercategoryProjection_homEquiv, h.homEquiv_coneEdge,
+    h.yonedaEquiv_symm_apexEdge_edge]
+
+theorem isFinal_coneSliceVertex [C.Quasicategory] {p : S ⟶ C}
     {q : simplicialJoin (Δ[0] : SSet.{u}) S ⟶ C} (hlim : IsLimitDiagram q)
     (hq : simplicialJoinInr _ _ ≫ q = p) :
     IsFinal (simplicialOvercategory p) (coneSliceVertex q hq) := by
