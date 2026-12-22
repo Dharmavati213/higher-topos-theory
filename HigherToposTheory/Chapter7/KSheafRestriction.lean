@@ -4,10 +4,8 @@ public import HigherToposTheory.Chapter7.LeftAdjointableReflections
 public import HigherToposTheory.Chapter7.PosetColimitTransitivity
 public import HigherToposTheory.Chapter7.ProperDirectImage
 
-import HigherToposTheory.Chapter4.NerveHomotopyTheorems
 import all HigherToposTheory.Chapter7.IrreducibleSpaceShape
 import all HigherToposTheory.Chapter7.KSheafLocality
-import all LeanFormalizations.Quasicategories.KanPullbackHomotopyEquivalence
 
 /-!
 # Restriction of `K`-sheaves to closed subspaces
@@ -29,10 +27,10 @@ For sheaves see `ClosedBaseChange`.
 ## The third axiom
 
 We have to show that `G(i(K))` is the colimit of `G(i(K'))` over the compact sets `K'` of `Z` with
-`K ⋐ K'`. The sets `i(K')` are not neighbourhoods of `i(K)` in `Y`. Consider instead the partially
-ordered set of all compact subsets `K'` of `Z` and `L` of `Y`, where `K'` is smaller than `L` if
-`i(K') ⋐ L`. The value `G(i(K'))` is the colimit of the values `G(L)` with `i(K') ⋐ L`. So the
-colimits over the sets `L` with `i(K) ⋐ L`, and over these together with the sets `K'` with
+`K ⋐ K'`. The sets `i(K')` need not be neighbourhoods of `i(K)` in `Y`. Consider instead the
+partially ordered set of all compact subsets `K'` of `Z` and `L` of `Y`, where `K'` is smaller than
+`L` if `i(K') ⋐ L`. The value `G(i(K'))` is the colimit of the values `G(L)` with `i(K') ⋐ L`. So
+the colimits over the sets `L` with `i(K) ⋐ L`, and over these together with the sets `K'` with
 `K ⋐ K'`, agree by transitivity. The sets `K'` are cofinal among both kinds, because `Z` is locally
 compact.
 
