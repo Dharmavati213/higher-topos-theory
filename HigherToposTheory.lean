@@ -1655,3 +1655,5 @@ public import HigherToposTheory.Chapter6.GroupoidRealizationSquare
 public import HigherToposTheory.Chapter6.GiraudAxiomsFromDescent
 public import HigherToposTheory.Chapter6.GiraudDisjointnessFromDescent
 public import HigherToposTheory.Chapter6.GiraudFromDescent
+public import HigherToposTheory.Chapter6.RelativeNerveCartesianRealization
+public import HigherToposTheory.Chapter6.SpacesCartesianRealization
