@@ -1398,3 +1398,20 @@ example : List Lean.Name :=
     ``HigherToposTheory.RelativeNerve.isCartesianEquivalence_markedRelativeNerveToCoherentUnstraightening,
     ``HigherToposTheory.RelativeNerve.isCartesianEquivalence_markedRelativeNerveToCoherentUnstraightening_of_isFibrant,
     ``HigherToposTheory.RelativeNerve.isCategoricalEquivalence_markedRelativeNerveToCoherentUnstraightening]
+-- InfinityToposDescentMoving
+example : List Lean.Name :=
+  [ ``IsInfinityTopos.universalColimits_and_cartesianArrowPushouts
+  , ``IsInfinityTopos.hasSmallUniversalColimits
+  , ``IsInfinityTopos.hasCartesianArrowPushouts
+  , ``IsInfinityTopos.isCartesianTransformation_of_pushoutSquare
+  , ``IsInfinityTopos.quasicategory
+  , ``IsQuasicategoryLeftAdjoint.hasCartesianArrowPushouts_of_leftExact
+  , ``functorSpaces_hasCartesianArrowPushouts
+  , ``isPushoutSquare_arrow_iff
+  , ``isCartesianTransformation_edge_iff
+  , ``arrowSquareHorizontal_eq
+  , ``arrowSquareVertical_eq
+  , ``HasCartesianArrowPushouts
+  , ``arrowSquareHorizontal
+  , ``arrowSquareVertical
+  ]
