@@ -6,7 +6,7 @@ import HigherToposTheory.Chapter5.SiftedColimitCriterion
 Narrow-import witnesses for HTT Lemma 5.5.8.14, Proposition 5.5.8.15, Remark 5.3.5.9 and
 Corollary 5.5.8.17.
 
-`SiftedColimitCriterion` alone supplies the collections of shapes, the free cocompletions and the
+`SiftedColimitCriterion` supplies the collections of shapes, the free cocompletions and the
 comparison of sifted colimits with filtered colimits and geometric realizations. The shapes and the
 generated full subcategories are exposed, so a `module` importer can unfold them. The reflection of
 homotopies is in `HomotopyReflection`, which `SiftedColimitCriterion` imports privately.
@@ -19,11 +19,10 @@ universe u
 
 namespace SiftedCocompletionImportTests
 
--- Both collections of shapes unfold: the point is a small filtered shape, so it is small and sifted.
-example (h : FunctorToTypes.Small.{u} (Δ[0] : SSet.{u + 1}))
-    (hf : IsKappaFiltered (Δ[0] : SSet.{u + 1}) Cardinal.aleph0.{u}) :
-    IsSifted (Δ[0] : SSet.{u + 1}) :=
-  (filteredOrRealizationShapes_le _ (Or.inl ⟨h, hf⟩)).2
+-- Both collections of shapes unfold. The point is a filtered shape, so it is a sifted one.
+example : IsSifted (Δ[0] : SSet.{u + 1}) :=
+  (filteredOrRealizationShapes_le.{u} _
+    (Or.inl ⟨inferInstance, isKappaFiltered_point Cardinal.isRegular_aleph0⟩)).2
 
 -- A functor on `P_Σ(C)` is determined by its restriction to `C`, if it preserves small filtered
 -- colimits and geometric realizations. No colimits in the target are needed.
