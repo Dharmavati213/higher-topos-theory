@@ -703,6 +703,285 @@ theorem isLeftExact_lift_iff {D : SSet.{u}} [D.Quasicategory] (hD : AdmitsFinite
   rw [hiff, isRightExact_iff_preservesFiniteColimits hclosed]
   exact ⟨fun h K _ c hc ↦ h ‹_› hc, fun h K hK c hc ↦ let := hK; h K c hc⟩
 
+/-! ### Transport of restriction along isomorphisms of sources -/
+
+set_option backward.isDefEq.respectTransparency false in
+/-- Full faithfulness and essential images of restriction functors between full
+subcategories of function spaces are invariant under isomorphisms of the sources. -/
+theorem restriction_iso_transport {A B A' B' E : SSet.{u}} [E.Quasicategory]
+    (φ : A ⟶ B) (φ' : A' ⟶ B') (α : A' ≅ A) (β : B' ≅ B)
+    (hcomm : φ' ≫ β.hom = α.hom ≫ φ)
+    (PQ : ObjectProperty ((ihom B).obj E).HomotopyCategory)
+    (PQ' : ObjectProperty ((ihom B').obj E).HomotopyCategory)
+    (hmem : ∀ g : B ⟶ E, PQ (HomotopyCategory.mk (functionSpaceVertexEquiv B E g)) ↔
+      PQ' (HomotopyCategory.mk (functionSpaceVertexEquiv B' E (β.hom ≫ g))))
+    (hFF : SimplicialMap.IsFullyFaithful ((fullSubcategory _ PQ).ι ≫ (pre φ).app E)) :
+    SimplicialMap.IsFullyFaithful ((fullSubcategory _ PQ').ι ≫ (pre φ').app E) ∧
+      ∀ f : A' ⟶ E,
+        (mapHomotopyCategory ((fullSubcategory _ PQ').ι ≫ (pre φ').app E)).essImage
+            (HomotopyCategory.mk (functionSpaceVertexEquiv A' E f)) ↔
+          (mapHomotopyCategory ((fullSubcategory _ PQ).ι ≫ (pre φ).app E)).essImage
+            (HomotopyCategory.mk (functionSpaceVertexEquiv A E (α.inv ≫ f))) := by
+  let FA := (ihom A).obj E
+  let FB := (ihom B).obj E
+  let FA' := (ihom A').obj E
+  let FB' := (ihom B').obj E
+  let : FA.Quasicategory := functorSimplicialSet_quasicategory _ _
+  let : FB.Quasicategory := functorSimplicialSet_quasicategory _ _
+  let : FA'.Quasicategory := functorSimplicialSet_quasicategory _ _
+  let : FB'.Quasicategory := functorSimplicialSet_quasicategory _ _
+  let Q := fullSubcategory FB PQ
+  let Q' := fullSubcategory FB' PQ'
+  let : (Q : SSet.{u}).Quasicategory := fullSubcategory_quasicategory _
+  let : (Q' : SSet.{u}).Quasicategory := fullSubcategory_quasicategory _
+  let res := Q.ι ≫ (pre φ).app E
+  let res' := Q'.ι ≫ (pre φ').app E
+  let ΦB := preIso β E
+  let ΦA := preIso α E
+  have hvert : ∀ x : (Q : SSet.{u}) _⦋0⦌,
+      PQ' (HomotopyCategory.mk ((Q.ι ≫ ΦB.hom).app (op ⦋0⦌) x)) := by
+    intro x
+    let g := (functionSpaceVertexEquiv B E).symm x.val
+    have hg : functionSpaceVertexEquiv B E g = x.val := Equiv.apply_symm_apply _ _
+    have hx : (Q.ι ≫ ΦB.hom).app (op ⦋0⦌) x = functionSpaceVertexEquiv B' E (β.hom ≫ g) := by
+      rw [← functionSpaceVertexEquiv_pre, hg]
+      rfl
+    rw [hx]
+    exact (hmem g).1 (hg ▸ (mem_fullSubcategory_obj_zero _ _).1 x.property)
+  let θ : (Q : SSet.{u}) ⟶ (Q' : SSet.{u}) :=
+    Subcomplex.lift (Q.ι ≫ ΦB.hom) (range_le_fullSubcategory_of_vertices _ _ hvert)
+  have hθ : θ ≫ Q'.ι = Q.ι ≫ ΦB.hom := Subcomplex.lift_ι _ _
+  have hvert' : ∀ x : (Q' : SSet.{u}) _⦋0⦌,
+      PQ (HomotopyCategory.mk ((Q'.ι ≫ ΦB.inv).app (op ⦋0⦌) x)) := by
+    intro x
+    let g := (functionSpaceVertexEquiv B' E).symm x.val
+    have hg : functionSpaceVertexEquiv B' E g = x.val := Equiv.apply_symm_apply _ _
+    have hx : (Q'.ι ≫ ΦB.inv).app (op ⦋0⦌) x = functionSpaceVertexEquiv B E (β.inv ≫ g) := by
+      rw [← functionSpaceVertexEquiv_pre, hg]
+      rfl
+    rw [hx]
+    apply (hmem _).2
+    rw [Iso.hom_inv_id_assoc, hg]
+    exact (mem_fullSubcategory_obj_zero _ _).1 x.property
+  let θ' : (Q' : SSet.{u}) ⟶ (Q : SSet.{u}) :=
+    Subcomplex.lift (Q'.ι ≫ ΦB.inv) (range_le_fullSubcategory_of_vertices _ _ hvert')
+  have hθ' : θ' ≫ Q.ι = Q'.ι ≫ ΦB.inv := Subcomplex.lift_ι _ _
+  let Θ : (Q : SSet.{u}) ≅ (Q' : SSet.{u}) :=
+    { hom := θ
+      inv := θ'
+      hom_inv_id := by
+        apply (cancel_mono Q.ι).1
+        rw [Category.assoc, hθ', ← Category.assoc, hθ, Category.assoc, ΦB.hom_inv_id,
+          Category.comp_id, Category.id_comp]
+      inv_hom_id := by
+        apply (cancel_mono Q'.ι).1
+        rw [Category.assoc, hθ, ← Category.assoc, hθ', Category.assoc, ΦB.inv_hom_id,
+          Category.comp_id, Category.id_comp] }
+  have hsq : θ ≫ res' = res ≫ ΦA.hom := by
+    change θ ≫ Q'.ι ≫ (pre φ').app E = (Q.ι ≫ (pre φ).app E) ≫ (pre α.hom).app E
+    rw [← Category.assoc, hθ, Category.assoc, Category.assoc]
+    change Q.ι ≫ (pre β.hom).app E ≫ (pre φ').app E = Q.ι ≫ (pre φ).app E ≫ (pre α.hom).app E
+    rw [← NatTrans.comp_app, ← NatTrans.comp_app, ← pre_map, ← pre_map, hcomm]
+  have hres' : res' = Θ.inv ≫ res ≫ ΦA.hom := by
+    rw [← hsq, Iso.inv_hom_id_assoc]
+  refine ⟨?_, fun f ↦ ?_⟩
+  · change SimplicialMap.IsFullyFaithful res'
+    rw [hres']
+    exact isFullyFaithful_comp_of _ _ (isFullyFaithful_of_iso Θ.symm)
+      (isFullyFaithful_comp_of _ _ hFF (isFullyFaithful_of_iso ΦA))
+  have hf : ΦA.inv.app (op ⦋0⦌) (functionSpaceVertexEquiv A' E f) =
+      functionSpaceVertexEquiv A E (α.inv ≫ f) := functionSpaceVertexEquiv_pre _ _
+  have hpt : ∀ x : (Q : SSet.{u}) _⦋0⦌,
+      res'.app (op ⦋0⦌) (θ.app (op ⦋0⦌) x) = ΦA.hom.app (op ⦋0⦌) (res.app (op ⦋0⦌) x) := by
+    intro x
+    change (θ ≫ res').app (op ⦋0⦌) x = (res ≫ ΦA.hom).app (op ⦋0⦌) x
+    rw [hsq]
+  have hΦ : ∀ y : FA _⦋0⦌, ΦA.inv.app (op ⦋0⦌) (ΦA.hom.app (op ⦋0⦌) y) = y := by
+    intro y
+    change (ΦA.hom ≫ ΦA.inv).app (op ⦋0⦌) y = y
+    rw [ΦA.hom_inv_id]; rfl
+  have hΦ' : ∀ y : FA' _⦋0⦌, ΦA.hom.app (op ⦋0⦌) (ΦA.inv.app (op ⦋0⦌) y) = y := by
+    intro y
+    change (ΦA.inv ≫ ΦA.hom).app (op ⦋0⦌) y = y
+    rw [ΦA.inv_hom_id]; rfl
+  constructor
+  · rintro ⟨x, ⟨e⟩⟩
+    induction x using HomotopyCategory.rec with
+    | mk x =>
+      have hx : θ.app (op ⦋0⦌) (θ'.app (op ⦋0⦌) x) = x := by
+        change (Θ.inv ≫ Θ.hom).app (op ⦋0⦌) x = x
+        rw [Θ.inv_hom_id]; rfl
+      refine ⟨HomotopyCategory.mk (θ'.app (op ⦋0⦌) x), (nonempty_iso_mk_map_iff ΦA _ _).1 ?_⟩
+      show Nonempty (HomotopyCategory.mk (ΦA.hom.app (op ⦋0⦌) (res.app (op ⦋0⦌)
+          (θ'.app (op ⦋0⦌) x))) ≅
+        HomotopyCategory.mk (ΦA.hom.app (op ⦋0⦌) (functionSpaceVertexEquiv A E (α.inv ≫ f))))
+      rw [← hpt, hx, ← hf, hΦ']
+      exact ⟨e⟩
+  · rintro ⟨y, ⟨e⟩⟩
+    induction y using HomotopyCategory.rec with
+    | mk y =>
+      refine ⟨HomotopyCategory.mk (θ.app (op ⦋0⦌) y), ?_⟩
+      change Nonempty (HomotopyCategory.mk (res'.app (op ⦋0⦌) (θ.app (op ⦋0⦌) y)) ≅
+        HomotopyCategory.mk (functionSpaceVertexEquiv A' E f))
+      rw [hpt, ← hΦ' (functionSpaceVertexEquiv A' E f), hf]
+      exact (nonempty_iso_mk_map_iff ΦA _ _).2 ⟨e⟩
+
+private theorem quasicategory_tensor (A B : SSet.{u}) [A.Quasicategory] [B.Quasicategory] :
+    (A ⊗ B).Quasicategory :=
+  quasicategory_of_innerFibration (CartesianMonoidalCategory.snd A B)
+
+private theorem admitsFiniteColimits_of_iso {X X' : SSet.{u}} [X.Quasicategory]
+    [X'.Quasicategory] (i : X ≅ X') (hX : AdmitsFiniteColimits X) : AdmitsFiniteColimits X' := by
+  intro K _ p
+  obtain ⟨pBar, hpBar, hc⟩ := hX K (p ≫ i.inv)
+  refine ⟨pBar ≫ i.hom, by rw [← Category.assoc, hpBar, Category.assoc, i.inv_hom_id,
+    Category.comp_id], ?_⟩
+  exact (isColimitDiagram_comp_iff_of_isCategoricalEquivalence
+    (SimplicialMap.IsCategoricalEquivalence.of_isIso i.hom) _).2 hc
+
+private theorem isLeftExact_iso_comp_iff {X X' Y : SSet.{u}} [X.Quasicategory]
+    [X'.Quasicategory] [Y.Quasicategory] (i : X' ≅ X) (g : X ⟶ Y) :
+    IsLeftExact (i.hom ≫ g) ↔ IsLeftExact g := by
+  let : X.op.Quasicategory := quasicategory_op
+  let : X'.op.Quasicategory := quasicategory_op
+  let : Y.op.Quasicategory := quasicategory_op
+  have hκ : (Cardinal.aleph0.{u}).IsRegular := Cardinal.isRegular_aleph0
+  rw [IsLeftExact, IsLeftExact, isKappaLeftExact_iff_op, isKappaLeftExact_iff_op,
+    Functor.map_comp]
+  constructor
+  · intro h
+    have he : SSet.opFunctor.map g =
+        SSet.opFunctor.map i.inv ≫ (SSet.opFunctor.map i.hom ≫ SSet.opFunctor.map g) := by
+      rw [← Category.assoc, ← Functor.map_comp, i.inv_hom_id, CategoryTheory.Functor.map_id, Category.id_comp]
+    rw [he]
+    exact (isKappaRightExact_of_isIso hκ _).comp h
+  · intro h
+    exact (isKappaRightExact_of_isIso hκ _).comp h
+
+/-- The section `d ↦ (k, d)` of the projection `K × D ⟶ D` at a vertex `k`. -/
+def section_ {K D : SSet.{u}} (k : K _⦋0⦌) : D ⟶ K ⊗ D :=
+  CartesianMonoidalCategory.lift (SSet.const k) (𝟙 D)
+
+private theorem isLeftExact_id (X : SSet.{u}) [X.Quasicategory] : IsLeftExact (𝟙 X) := by
+  let : X.op.Quasicategory := quasicategory_op
+  rw [IsLeftExact, isKappaLeftExact_iff_op, CategoryTheory.Functor.map_id]
+  exact isKappaRightExact_of_isIso Cardinal.isRegular_aleph0 _
+
+/-! ### Levelwise left exact functors on `K × D` -/
+
+set_option linter.checkUnivs false in
+set_option backward.isDefEq.respectTransparency false in
+/-- **Levelwise left exact completion** (the instance of HTT Lemma 6.3.4.2 used in the
+proof of HTT Proposition 6.3.4.9, from the explicit hypothesis
+`SmallColimitCompletionStatement`). For small quasicategories `K` and `D`, with `D`
+admitting finite limits, there are a small quasicategory `D'` with finite limits and
+`e₀ : K × D ⟶ D'`, left exact in the second variable, such that for every quasicategory
+`Y` with finite limits (in the universe `max u w`) restriction along `e₀` from the left
+exact functors `D' ⟶ Y` to `Fun(K × D, Y)` is fully faithful with essential image the
+functors that are left exact in the second variable. -/
+theorem exists_levelwiseLexCompletion (h : SmallColimitCompletionStatement.{u, w})
+    (K D : SSet.{u}) [K.Quasicategory] [D.Quasicategory] (hD : AdmitsFiniteColimits D.op) :
+    ∃ (D' : SSet.{u}) (_ : D'.Quasicategory) (e₀ : K ⊗ D ⟶ D'), AdmitsFiniteColimits D'.op ∧
+      (∀ k : K _⦋0⦌, IsLeftExact (section_ k ≫ e₀)) ∧
+      ∀ (Y : SSet.{max u w}) [Y.Quasicategory], AdmitsFiniteColimits Y.op →
+        SimplicialMap.IsFullyFaithful ((leftExactFunctors (IndAmbient.lift.{u, w}.obj D') Y).ι ≫
+          (pre (IndAmbient.lift.{u, w}.map e₀)).app Y) ∧
+        ∀ f : IndAmbient.lift.{u, w}.obj (K ⊗ D) ⟶ Y,
+          (mapHomotopyCategory ((leftExactFunctors (IndAmbient.lift.{u, w}.obj D') Y).ι ≫
+              (pre (IndAmbient.lift.{u, w}.map e₀)).app Y)).essImage
+              (HomotopyCategory.mk (functionSpaceVertexEquiv _ Y f)) ↔
+            ∀ k : K _⦋0⦌, IsLeftExact (IndAmbient.lift.{u, w}.map (section_ k) ≫ f) := by
+  let : (K ⊗ D).Quasicategory := quasicategory_tensor K D
+  let : (K ⊗ D).op.Quasicategory := quasicategory_op
+  let : D.op.Quasicategory := quasicategory_op
+  let ι := K _⦋0⦌ × InitialPushoutCocone D.op
+  let shape : ι → SSet.{u} := fun a ↦ a.2.shape
+  let cone : ∀ a : ι, simplicialRightCone (shape a) ⟶ (K ⊗ D).op :=
+    fun a ↦ a.2.cone ≫ SSet.opFunctor.map (section_ a.1)
+  have : ∀ a, (shape a).Finite := fun a ↦ InitialPushoutCocone.finite a.2
+  obtain ⟨D₀, _, F, hD₀, -, huniv⟩ := exists_finiteLimitCompletion h (K ⊗ D).op ι shape cone
+  let : D₀.op.Quasicategory := quasicategory_op
+  let : D₀.op.op.Quasicategory := quasicategory_op
+  let e₀ : K ⊗ D ⟶ D₀.op := (opOpIso (K ⊗ D)).inv ≫ SSet.opFunctor.map F
+  have hD₀' : AdmitsFiniteColimits D₀.op.op := admitsFiniteColimits_of_iso (opOpIso D₀).symm hD₀
+  let V := IndAmbient.lift.{u, w}
+  have key : ∀ (Y : SSet.{max u w}) [Y.Quasicategory], AdmitsFiniteColimits Y.op →
+      SimplicialMap.IsFullyFaithful ((leftExactFunctors (V.obj D₀.op) Y).ι ≫
+        (pre (V.map e₀)).app Y) ∧
+      ∀ f : V.obj (K ⊗ D) ⟶ Y,
+        (mapHomotopyCategory ((leftExactFunctors (V.obj D₀.op) Y).ι ≫
+            (pre (V.map e₀)).app Y)).essImage
+            (HomotopyCategory.mk (functionSpaceVertexEquiv _ Y f)) ↔
+          ∀ k : K _⦋0⦌, IsLeftExact (V.map (section_ k) ≫ f) := by
+    intro Y _ hY
+    obtain ⟨hFF₀, hES₀⟩ := huniv Y hY
+    let : (V.obj D₀).Quasicategory :=
+      (LeanFormalizations.Quasicategories.quasicategory_ulift_iff D₀).2 inferInstance
+    let : (V.obj D₀).op.Quasicategory := quasicategory_op
+    let : (V.obj D₀.op).Quasicategory :=
+      (LeanFormalizations.Quasicategories.quasicategory_ulift_iff D₀.op).2 inferInstance
+    let A₀ := (K ⊗ D).op
+    let α : V.obj (K ⊗ D) ≅ (V.obj A₀).op :=
+      V.mapIso (opOpIso (K ⊗ D)).symm ≪≫ (uliftOpIso.{u, w} A₀).symm
+    let β : V.obj D₀.op ≅ (V.obj D₀).op := (uliftOpIso.{u, w} D₀).symm
+    have hcomm : V.map e₀ ≫ β.hom = α.hom ≫ SSet.opFunctor.map (V.map F) := by
+      apply SSet.hom_ext; intro d; apply ConcreteCategory.hom_ext; intro x; rfl
+    have hmem : ∀ g : (V.obj D₀).op ⟶ Y,
+        IsLeftExact ((functionSpaceVertexEquiv _ Y).symm (HomotopyCategory.objEquiv
+          (HomotopyCategory.mk (functionSpaceVertexEquiv _ Y g)))) ↔
+        IsLeftExact ((functionSpaceVertexEquiv _ Y).symm (HomotopyCategory.objEquiv
+          (HomotopyCategory.mk (functionSpaceVertexEquiv _ Y (β.hom ≫ g))))) := by
+      intro g
+      simp only [HomotopyCategory.objEquiv]
+      exact (isLeftExact_iso_comp_iff β g).symm
+    obtain ⟨hFF, hES⟩ := restriction_iso_transport (SSet.opFunctor.map (V.map F)) (V.map e₀)
+      α β hcomm
+      (fun v ↦ IsLeftExact ((functionSpaceVertexEquiv _ Y).symm (HomotopyCategory.objEquiv v)))
+      (fun v ↦ IsLeftExact ((functionSpaceVertexEquiv _ Y).symm (HomotopyCategory.objEquiv v)))
+      hmem hFF₀
+    refine ⟨hFF, fun f ↦ (hES f).trans ((hES₀ _).trans ?_)⟩
+    rw [Prod.forall]
+    refine forall_congr' fun k ↦ ?_
+    rw [isLeftExact_lift_iff hD]
+    refine forall_congr' fun q ↦ ?_
+    have hkey : V.map (SSet.opFunctor.map (section_ k)) ≫ (opOpIso (V.obj A₀)).inv ≫
+        SSet.opFunctor.map (α.inv ≫ f) =
+        (uliftOpIso.{u, w} D).inv ≫ SSet.opFunctor.map (V.map (section_ k) ≫ f) := by
+      apply SSet.hom_ext; intro d; apply ConcreteCategory.hom_ext; intro x; rfl
+    have hlift : IndAmbient.liftCone.{u, w} (cone (k, q)) =
+        IndAmbient.liftCone.{u, w} q.cone ≫ V.map (SSet.opFunctor.map (section_ k)) := by
+      change (LeanFormalizations.Quasicategories.uliftJoinStdIso.{u, w} _ ⦋0⦌).inv ≫
+          V.map (q.cone ≫ SSet.opFunctor.map (section_ k)) =
+        ((LeanFormalizations.Quasicategories.uliftJoinStdIso.{u, w} _ ⦋0⦌).inv ≫ V.map q.cone) ≫
+          V.map (SSet.opFunctor.map (section_ k))
+      rw [CategoryTheory.Functor.map_comp, Category.assoc]
+    rw [hlift, Category.assoc, hkey]
+  refine ⟨D₀.op, inferInstance, e₀, hD₀', ?_, key⟩
+  -- each `e₀ (k, -)` is left exact: test the identity of `V D₀ᵒᵖ`
+  intro k
+  let Y := V.obj D₀.op
+  let : Y.Quasicategory :=
+    (LeanFormalizations.Quasicategories.quasicategory_ulift_iff D₀.op).2 inferInstance
+  have hY : AdmitsFiniteColimits Y.op := admitsFiniteColimits_op_ulift hD₀'
+  obtain ⟨-, hES⟩ := key Y hY
+  have hmemId : functionSpaceVertexEquiv Y Y (𝟙 Y) ∈
+      (leftExactFunctors Y Y).obj (op ⦋0⦌) := by
+    have hP : IsLeftExact ((functionSpaceVertexEquiv Y Y).symm (HomotopyCategory.objEquiv
+        (HomotopyCategory.mk (functionSpaceVertexEquiv Y Y (𝟙 Y))))) := by
+      change IsLeftExact ((functionSpaceVertexEquiv Y Y).symm (functionSpaceVertexEquiv Y Y (𝟙 Y)))
+      rw [Equiv.symm_apply_apply]
+      exact isLeftExact_id Y
+    exact (mem_fullSubcategory_obj_zero (fun v ↦ IsLeftExact
+      ((functionSpaceVertexEquiv Y Y).symm (HomotopyCategory.objEquiv v))) _).2 hP
+  have hres : ((leftExactFunctors Y Y).ι ≫ (pre (V.map e₀)).app Y).app (op ⦋0⦌)
+      ⟨_, hmemId⟩ = functionSpaceVertexEquiv _ Y (V.map e₀) := by
+    change ((pre (V.map e₀)).app Y).app (op ⦋0⦌) (functionSpaceVertexEquiv Y Y (𝟙 Y)) = _
+    rw [functionSpaceVertexEquiv_pre, Category.comp_id]
+  have hess := (hES (V.map e₀)).1 ⟨HomotopyCategory.mk ⟨_, hmemId⟩,
+    ⟨eqToIso (congrArg HomotopyCategory.mk hres)⟩⟩ k
+  rw [← CategoryTheory.Functor.map_comp] at hess
+  exact (isLeftExact_ulift_iff _).1 hess
+
 end
 
 end FiniteLimitCompletion
