@@ -1247,7 +1247,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 6.5.1.10,Definition,6.5.1,679,661,planned,,
 6.5.1.11,Definition,6.5.1,679,661,planned,,
 6.5.1.12,Proposition,6.5.1,679,661,planned,,
-6.5.1.13,Corollary,6.5.1,680,662,planned,,
+6.5.1.13,Corollary,6.5.1,680,662,proved,HigherToposTheory.IsInfinityTopos.isNConnectiveObject_of_isProductDiagram | HigherToposTheory.IsInfinityTopos.exists_isProductDiagram_isNConnectiveObject,"Finite families in an ∞-topos, in every degree from −1 to ∞, including the empty family. The first declaration concerns every product diagram of n-connective objects and the second one adds the existence of the product. The proof uses 6.5.1.16 and stability under retracts in place of 6.5.1.2 and 6.5.1.12."
 6.5.1.14,Corollary,6.5.1,680,662,planned,,
 6.5.1.15,Remark,6.5.1,680,662,planned,,
 6.5.1.16,Proposition,6.5.1,680,662,planned,,

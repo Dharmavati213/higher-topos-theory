@@ -1361,3 +1361,5 @@ public import HigherToposTheory.Chapter7.InfinityToposConnectivity
 public import HigherToposTheory.Chapter7.GeometricMorphismHomotopyDimension
 public import HigherToposTheory.Chapter6.SelfProductSquares
 public import HigherToposTheory.Chapter6.ConnectiveMorphisms
+public import HigherToposTheory.Chapter6.ProductDiagramLegs
+public import HigherToposTheory.Chapter6.ConnectiveObjects
