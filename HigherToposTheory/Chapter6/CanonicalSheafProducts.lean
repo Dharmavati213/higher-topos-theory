@@ -3,9 +3,17 @@ module
 public import HigherToposTheory.Chapter6.CanonicalTopologies
 public import HigherToposTheory.Chapter6.DisjointCoproductPullback
 public import HigherToposTheory.Chapter6.SheavesOnDisjointFamilies
+public import HigherToposTheory.Chapter6.GeometricMorphismComposition
 public import HigherToposTheory.Chapter6.SmallUniversalColimits
+import HigherToposTheory.Chapter4.FullVertexImageFunctor
+import HigherToposTheory.Chapter5.PrintedYonedaLimits
+import HigherToposTheory.Chapter5.QuasicategoryAdjunctionTransport
+import HigherToposTheory.Chapter6.ArrowPullbacks
 import HigherToposTheory.Chapter6.MonomorphismCriteria
 import HigherToposTheory.Chapter6.MonomorphismFactorization
+import HigherToposTheory.Chapter6.UniversalColimitsLocalization
+import HigherToposTheory.Chapter7.InfinityToposConnectivity
+import all HigherToposTheory.Chapter4.PushoutPasting
 import all HigherToposTheory.Chapter6.DisjointCoproductPullback
 import all HigherToposTheory.Chapter6.SheavesOnDisjointFamilies
 import all HigherToposTheory.Chapter6.TruncatedCoproductMorphisms
@@ -98,6 +106,37 @@ private def loweredTopology {C : SSet.{u}} [C.Quasicategory]
       R.arrows ((loweringFunctor C).map l ≫ (loweringFunctor C).map k)
     rw [Functor.map_comp]
 
+/-- **Pullbacks in the lift of an ∞-category.** If `C` has pullbacks, so does its lift to the next
+universe. -/
+theorem isCartesianFibration_arrowEndpoint_lift {C : SSet.{u}} [C.Quasicategory]
+    (hC : IsCartesianFibration (arrowEndpoint C 1)) :
+    IsCartesianFibration (arrowEndpoint ((SSet.uliftFunctor.{u + 1, u}).obj C) 1) := by
+  have : ((SSet.uliftFunctor.{u + 1, u}).obj C).Quasicategory := (quasicategory_ulift_iff C).2 ‹_›
+  refine isCartesianFibration_arrowTarget_iff_cospanLimits.2 fun p ↦ ?_
+  let e := uliftHornIso.{u, u + 1} 2 2
+  let p' := fullyFaithfulSSetULift.{u, u + 1}.preimage (e.hom ≫ p)
+  obtain ⟨v, hv⟩ := isCartesianFibration_arrowTarget_iff_cospanLimits.1 hC p'
+  have hq := isLimitDiagram_printedYonedaLiftedCone _ ((isInfinityLimit_iff_isLimitDiagram _ v).1 hv)
+  let q := (simplicialOvercategoryVertexEquiv _ v).val
+  have hp : simplicialJoinInr (Δ[0] : SSet.{u + 1}) (Λ[2, 2] : SSet.{u + 1}) ≫
+      simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u + 1}) ×ₘ e.inv) ≫
+        (printedYonedaLiftedConeIso _).inv ≫ (SSet.uliftFunctor.{u + 1, u}).map q = p := by
+    have h : simplicialJoinInr (Δ[0] : SSet.{u + 1}) _ ≫
+        (printedYonedaLiftedConeIso (Λ[2, 2] : SSet.{u})).inv ≫
+          (SSet.uliftFunctor.{u + 1, u}).map q = e.hom ≫ p := by
+      rw [← Category.assoc]
+      refine (congrArg (· ≫ (SSet.uliftFunctor.{u + 1, u}).map q)
+        (printedYonedaLiftedConeIso_diagram.{u} (Λ[2, 2] : SSet.{u}))).trans ?_
+      refine ((SSet.uliftFunctor.{u + 1, u}).map_comp _ _).symm.trans ?_
+      exact (congrArg _ (simplicialOvercategoryVertexEquiv _ v).property).trans
+        (fullyFaithfulSSetULift.{u, u + 1}.map_preimage _)
+    rw [← Category.assoc, simplicialJoinInr_naturality, Category.assoc]
+    exact (congrArg (e.inv ≫ ·) h).trans (Iso.inv_hom_id_assoc e p)
+  refine ⟨(simplicialOvercategoryVertexEquiv p).symm ⟨_, hp⟩,
+    (isInfinityLimit_iff_isLimitDiagram p _).2 ?_⟩
+  rw [Equiv.apply_symm_apply]
+  exact (isLimitDiagram_iff_of_iso e.symm _).1 hq
+
 /-! ### The canonical topology on a small ∞-category -/
 
 private theorem quasicategory_lift (C : SSet.{u}) [C.Quasicategory] :
@@ -110,7 +149,7 @@ private theorem small_lift (C : SSet.{u}) :
 
 variable {C : SSet.{u}} [C.Quasicategory] {X : SSet.{u + 1}} [X.Quasicategory]
   (f : (SSet.uliftFunctor.{u + 1, u}).obj C ⟶ X)
-  (hC : IsCartesianFibration (arrowEndpoint ((SSet.uliftFunctor.{u + 1, u}).obj C) 1))
+  (hC : IsCartesianFibration (arrowEndpoint C 1))
   (hf : ∀ σ : (Δ[1] : SSet.{u + 1}) ⊗ Δ[1] ⟶ (SSet.uliftFunctor.{u + 1, u}).obj C,
     IsPullbackSquare σ → IsPullbackSquare (σ ≫ f))
   (hUniv : HasSmallUniversalColimits.{u + 1, u} X)
@@ -124,7 +163,8 @@ def smallCanonicalTopology : InfinityGrothendieckTopology C :=
   have := small_lift C
   have := small_simplexCategoryNerve_op.{u}
   (infinityGrothendieckTopologyEquivHomotopy C).symm
-    (loweredTopology (canonicalHomotopyGrothendieckTopology.{u} f hC hf (hUniv _)
+    (loweredTopology (canonicalHomotopyGrothendieckTopology.{u} f
+      (isCartesianFibration_arrowEndpoint_lift hC) hf (hUniv _)
       (fun d ↦ hColim _ d) (fun A _ ↦ have := small_nerve_discrete A; hUniv _)
       (fun A _ d ↦ have := small_nerve_discrete A; hColim _ d)))
 
@@ -134,7 +174,8 @@ theorem mem_smallCanonicalTopology_iff {c : C _⦋0⦌} (S : ObjectSieve c) :
   have := quasicategory_lift C
   have := small_lift C
   have := small_simplexCategoryNerve_op.{u}
-  exact mem_canonicalHomotopyGrothendieckTopology_iff.{u} f hC hf (hUniv _)
+  exact mem_canonicalHomotopyGrothendieckTopology_iff.{u} f
+    (isCartesianFibration_arrowEndpoint_lift hC) hf (hUniv _)
     (fun d ↦ hColim _ d) (fun A _ ↦ have := small_nerve_discrete A; hUniv _)
     (fun A _ d ↦ have := small_nerve_discrete A; hColim _ d) _
 
@@ -199,6 +240,25 @@ private theorem homMk_map_comp {Y Z : SSet.{u}} {a b c : Y _⦋0⦌} {k : Y.Edge
 
 end Initial
 
+/-- The empty sieve covers every object whose image is initial. -/
+theorem bot_mem_smallCanonicalTopology {c : C _⦋0⦌}
+    (hc : LeanFormalizations.Quasicategories.IsInitial X (f.app (op ⦋0⦌) (ULift.up c))) :
+    (⊥ : ObjectSieve c) ∈ (smallCanonicalTopology f hC hf hUniv hColim).sieves c := by
+  rw [mem_smallCanonicalTopology_iff, OrderIso.map_bot,
+    isCanonicalCovering_liftedSieve_iff f hUniv hColim]
+  exact fun m _ ↦ isIso_of_isMonomorphism_of_isInitial m.isMonomorphism hc
+
+/-- **HTT Lemma 6.2.4.4 for the empty family.** -/
+theorem isWeaklyContractible_kanValue_of_isInitial {c : C _⦋0⦌}
+    (hc : LeanFormalizations.Quasicategories.IsInitial X (f.app (op ⦋0⦌) (ULift.up c)))
+    {F : (presheaves C) _⦋0⦌}
+    (hF : F ∈ (sheavesOnSite (smallCanonicalTopology f hC hf hUniv hColim)).obj (op ⦋0⦌)) :
+    IsWeaklyContractible (presheaves.kanValue F c).obj :=
+  isWeaklyContractible_kanValue_of_isLocal (fun d hd ↦ by
+    obtain ⟨w, hm, hw⟩ := exists_correspondsToSieve_bot d
+    exact ⟨w, ⟨hm, d, ⊥, hd, hw⟩, hw⟩) ((mem_sheavesOnSite_iff _ _).1 hF)
+      (bot_mem_smallCanonicalTopology f hC hf hUniv hColim hc)
+
 /-- **HTT Lemma 6.2.4.4.** -/
 theorem isLimitDiagram_of_isCoproductDiagram_comp (hfull : SimplicialMap.IsFullyFaithful f)
     (hDis : DisjointCoproductPullback.HasDisjointCoproducts X) {A : Type (u + 1)} [Small.{u} A]
@@ -225,7 +285,7 @@ theorem isLimitDiagram_of_isCoproductDiagram_comp (hfull : SimplicialMap.IsFully
       SSet.yonedaEquiv (discreteNerveVertex A a ≫ simplicialJoinInl _ Δ[0] ≫ q ≫ f) := by
     rw [← Category.assoc (simplicialJoinInl _ _), SSet.yonedaEquiv_comp]
     rfl
-  refine isLimitDiagram_of_disjoint_covering hC g q rfl (fun a ↦ rfl) (fun S hS ↦ ?_)
+  refine isLimitDiagram_of_disjoint_covering (isCartesianFibration_arrowEndpoint_lift hC) g q rfl (fun a ↦ rfl) (fun S hS ↦ ?_)
     (fun a b hab d p r hpr ↦ ?_) (fun a ↦ ?_) ((mem_sheavesOnSite_iff _ _).1 hF)
   · rw [mem_smallCanonicalTopology_iff, OrderIso.symm_apply_apply,
       isCanonicalCovering_liftedSieve_iff f hUniv hColim]
@@ -244,9 +304,7 @@ theorem isLimitDiagram_of_isCoproductDiagram_comp (hfull : SimplicialMap.IsFully
     refine ⟨h, hh.trans ?_⟩
     rw [HomotopyCategory.homMk_id, Category.comp_id]
     exact congrArg homMk (Edge.ext (hleg a).symm)
-  · rw [mem_smallCanonicalTopology_iff, OrderIso.map_bot,
-      isCanonicalCovering_liftedSieve_iff f hUniv hColim]
-    refine fun m _ ↦ isIso_of_isMonomorphism_of_isInitial m.isMonomorphism ?_
+  · refine bot_mem_smallCanonicalTopology f hC hf hUniv hColim ?_
     refine DisjointCoproductPullback.initial_of_off_diagonal_cone (hasInitialObject hColim)
       (admitsPushouts hColim) (hUniv _) hDis (q ≫ f) hq hab
         (((liftedEdge p).map f).ofEq rfl (hsource a)) (((liftedEdge r).map f).ofEq rfl (hsource b))
@@ -259,7 +317,7 @@ theorem isLimitDiagram_of_isCoproductDiagram_comp (hfull : SimplicialMap.IsFully
       ((hleg a).symm.trans (joinConeLeg_vertex_edge _ a)) rfl h₁).trans
         (homMk_comp_homMk_congr' (f₃ := (liftedEdge (p.comp (g a))).map f) rfl
       ((hleg b).symm.trans (joinConeLeg_vertex_edge _ b)) rfl h₂).symm
-  · refine isMonomorphism_of_map hC hfull hf ?_
+  · refine isMonomorphism_of_map (isCartesianFibration_arrowEndpoint_lift hC) hfull hf ?_
     refine isMonomorphism_of_isCartesianEdge_minSquare _ ?_
     have h := TruncatedCoproductMorphisms.minSquare_cartesian_of_coproduct
       (fun d ↦ hColim _ d) (hasInitialObject hColim) (admitsPushouts hColim) (hUniv _) (hUniv _)
@@ -267,7 +325,140 @@ theorem isLimitDiagram_of_isCoproductDiagram_comp (hfull : SimplicialMap.IsFully
     rwa [← SSet.yonedaEquiv.symm_apply_apply (DisjointCoproductPullback.summand (q ≫ f) a),
       ← joinConeLeg_vertex_edge, hleg] at h
 
+/-! ### Families of morphisms -/
+
+section Families
+
+variable {A : Type (u + 1)} {c : C _⦋0⦌} {x : A → C _⦋0⦌} (g : ∀ a, C.Edge (x a) c)
+
+private theorem discreteNerve_ext {B : Type u} {Z : SSet.{u}} {h k : nerve (Discrete B) ⟶ Z}
+    (H : ∀ b, discreteNerveVertex B b ≫ h = discreteNerveVertex B b ≫ k) : h = k := by
+  rw [← cancel_epi (discreteNerveIsoCoproduct B).inv]
+  refine Sigma.hom_ext _ _ fun b ↦ ?_
+  rw [← Category.assoc, ← Category.assoc, discreteNerveIsoCoproduct_inv_comp_ι, H]
+
+private theorem discreteCone_ext {B : Type u} {Z : SSet.{u}} {z : Z _⦋0⦌}
+    {G G' : simplicialJoin (nerve (Discrete B)) (Δ[0] : SSet.{u}) ⟶ Z}
+    (h : simplicialJoinInr _ Δ[0] ≫ G = SSet.const z)
+    (h' : simplicialJoinInr _ Δ[0] ≫ G' = SSet.const z)
+    (H : ∀ b, DisjointCoproductPullback.summand G b = DisjointCoproductPullback.summand G' b) :
+    G = G' := by
+  let E := simplicialOvercategoryHomEquiv (SSet.const z : (Δ[0] : SSet.{u}) ⟶ Z)
+  suffices (E _).symm ⟨G, h⟩ = (E _).symm ⟨G', h'⟩ from
+    congrArg Subtype.val ((E _).symm.injective this)
+  refine discreteNerve_ext fun b ↦ (E _).injective (Subtype.ext ?_)
+  rw [simplicialOvercategoryHomEquiv_naturality, simplicialOvercategoryHomEquiv_naturality,
+    Equiv.apply_symm_apply, Equiv.apply_symm_apply]
+  exact (cancel_epi (simplicialJoinStdIso.{u} 0 0).inv).1 (H b)
+
+/-- The cone of a family of edges is compatible with maps of simplicial sets. -/
+theorem edgeFamilyCone_comp {Y Z : SSet.{u}} {B : Type u} {t : Y _⦋0⦌} {y : B → Y _⦋0⦌}
+    (e : ∀ b, Y.Edge (y b) t) (h : Y ⟶ Z) :
+    edgeFamilyCone e ≫ h = edgeFamilyCone fun b ↦ (e b).map h := by
+  refine discreteCone_ext (z := h.app _ t) ?_ (simplicialJoinInr_comp_edgeFamilyCone _) fun b ↦ ?_
+  · rw [← Category.assoc, simplicialJoinInr_comp_edgeFamilyCone, SSet.const_comp]
+  · apply SSet.yonedaEquiv.injective
+    rw [DisjointCoproductPullback.summand_comp, SSet.yonedaEquiv_comp, ← joinConeLeg_vertex_edge,
+      joinConeLeg_edgeFamilyCone_edge, ← joinConeLeg_vertex_edge, joinConeLeg_edgeFamilyCone_edge]
+    rfl
+
+/-- The cone in `spaces` over the values `F (x a)`, with cone point `F c`, given by the values of a
+presheaf `F` on the morphisms `g a : x a ⟶ c`. -/
+@[expose] def familyValueCone (F : (SSet.uliftFunctor.{u + 1, u}).obj C.op ⟶ spaces.{u}) :
+    simplicialJoin (Δ[0] : SSet.{u + 1}) (nerve (Discrete A)) ⟶ spaces.{u} :=
+  simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u + 1}) ×ₘ (discreteNerveOpIso A).inv) ≫
+    liftedOppositeCone (edgeFamilyCone fun a ↦ liftedEdge (g a)) ≫ F
+
+omit [C.Quasicategory] in
+/-- The diagram of `familyValueCone g F` is the family of the values `F (x a)`. -/
+theorem simplicialJoinInr_comp_familyValueCone
+    (F : (SSet.uliftFunctor.{u + 1, u}).obj C.op ⟶ spaces.{u}) :
+    simplicialJoinInr _ _ ≫ familyValueCone g F =
+      discreteDiagram fun a ↦ F.app (op ⦋0⦌) (ULift.up (SSet.opObjEquiv.symm (x a))) := by
+  have h : simplicialJoinInl _ Δ[0] ≫ edgeFamilyCone (fun a ↦ liftedEdge (g a)) =
+      discreteDiagram fun a ↦
+        (ULift.up (x a) : ((SSet.uliftFunctor.{u + 1, u}).obj C) _⦋0⦌) := by
+    refine discreteNerve_ext fun a ↦ SSet.yonedaEquiv.injective ?_
+    rw [SSet.yonedaEquiv_comp, edgeFamilyCone_app_discreteNerveVertex,
+      discreteNerveVertex_comp_discreteDiagram, Equiv.apply_symm_apply]
+  have h' : simplicialJoinInr _ _ ≫ familyValueCone g F =
+      ((discreteNerveOpIso A).inv ≫ SSet.opFunctor.map
+        (simplicialJoinInl _ Δ[0] ≫ edgeFamilyCone (fun a ↦ liftedEdge (g a)))) ≫
+          (uliftOpIso C).inv ≫ F := by
+    rw [familyValueCone, liftedOppositeCone, ← Category.assoc, simplicialJoinInr_naturality,
+      Category.assoc, Category.assoc, Category.assoc, ← oppositeCoconeDiagram_restrict_assoc]
+  rw [h', h, discreteNerveOpIso_inv_comp_op_discreteDiagram]
+  refine discreteNerve_ext fun a ↦ SSet.yonedaEquiv.injective ?_
+  rw [← Category.assoc, discreteNerveVertex_comp_discreteDiagram,
+    discreteNerveVertex_comp_discreteDiagram, SSet.yonedaEquiv_comp, Equiv.apply_symm_apply,
+    Equiv.apply_symm_apply]
+  rfl
+
+/-- **HTT Lemma 6.2.4.4, for a family of morphisms.** -/
+theorem isProductDiagram_familyValueCone (hfull : SimplicialMap.IsFullyFaithful f)
+    (hDis : DisjointCoproductPullback.HasDisjointCoproducts X) [Small.{u} A]
+    (hg : IsCoproductDiagram (edgeFamilyCone fun a ↦ (liftedEdge (g a)).map f))
+    {F : (SSet.uliftFunctor.{u + 1, u}).obj C.op ⟶ spaces.{u}}
+    (hF : functionSpaceVertexEquiv _ _ F ∈
+      (sheavesOnSite (smallCanonicalTopology f hC hf hUniv hColim)).obj (op ⦋0⦌)) :
+    IsProductDiagram (familyValueCone g F) := by
+  rw [← edgeFamilyCone_comp] at hg
+  exact (isLimitDiagram_iff_of_iso (discreteNerveOpIso A).symm _).1
+    (isLimitDiagram_of_isCoproductDiagram_comp f hC hf hUniv hColim hfull hDis _ hg hF)
+
+end Families
+
 end SiteSheaves
+
+/-- **Small colimits in an ∞-topos.** An ∞-topos has all small colimits, and they are universal. -/
+theorem IsInfinityTopos.smallColimits_universal {X : SSet.{u + 1}}
+    (hX : IsInfinityTopos.{u, u + 1} X) :
+    HasSmallUniversalColimits.{u + 1, u} X ∧
+      ∀ (K : SSet.{u + 1}) [FunctorToTypes.Small.{u} K] (d : K ⟶ X), ∃ c, IsInfinityColimit d c := by
+  have := hX.connectivityAmbient.quasicategory
+  obtain ⟨C, _, L, R, hAdj, hR, hL, -⟩ := hX
+  let D := (ihom ((SSet.uliftFunctor.{u + 1, u}).obj C.op)).obj spaces.{u}
+  let e : PresheafAmbient.presheaves.{u, u + 1} C ≅ D := uliftFunctorSelfIso.{u + 1} _
+  have : D.Quasicategory := functorSimplicialSet_quasicategory _ _
+  have : (PresheafAmbient.presheaves.{u, u + 1} C).Quasicategory := by
+    obtain ⟨M, -, -⟩ := hAdj; exact M.sourceQuasicategory
+  have he : IsLeftExact e.inv := by
+    have : D.op.Quasicategory := quasicategory_op
+    have : (PresheafAmbient.presheaves.{u, u + 1} C).op.Quasicategory := quasicategory_op
+    exact (isKappaLeftExact_iff_op _ _).2
+      (isKappaRightExact_of_isIso Cardinal.isRegular_aleph0 (SSet.opFunctor.map e.inv))
+  have hAdj' : IsQuasicategoryLeftAdjoint (e.inv ≫ L) (R ≫ e.hom) :=
+    hAdj.of_endpointIso e.symm (Iso.refl X) (by simp) (by simp)
+  have hR' : SimplicialMap.IsFullyFaithful (R ≫ e.hom) :=
+    SimplicialMap.IsFullyFaithful.comp hR ((SimplicialFunctor.isGeometricEquivalence_iff _).1
+      (SimplicialMap.IsCategoricalEquivalence.of_isIso e.hom)).1
+  have hColim (K : SSet.{u + 1}) [FunctorToTypes.Small.{u} K] (d : K ⟶ D) :
+      ∃ c, IsInfinityColimit d c := SiteSheaves.presheaves_exists_colimit (C := C) d
+  refine ⟨fun K _ ↦ hAdj'.hasUniversalColimitsOfShape_of_leftExact hR' (he.comp hL) (hColim K)
+    (functorSpaces_hasSmallUniversalColimits _ K), fun K _ d ↦ ?_⟩
+  obtain ⟨c, hc⟩ := hColim K (d ≫ R ≫ e.hom)
+  obtain ⟨-, -, -, E, -, -, -, hq, hcol⟩ := hAdj'.localizationColimit hR' d _
+    (simplicialUndercategoryVertexEquiv _ c).property
+    ((isInfinityColimit_iff_isColimitDiagram _ c).1 hc)
+  refine ⟨(simplicialUndercategoryVertexEquiv d).symm ⟨_, hq⟩,
+    (isInfinityColimit_iff_isColimitDiagram d _).2 ?_⟩
+  rwa [Equiv.apply_symm_apply]
+
+/-- **HTT Lemma 6.2.4.4 for an ∞-topos.** -/
+theorem IsInfinityTopos.isLimitDiagram_of_isCoproductDiagram_comp {C : SSet.{u}} [C.Quasicategory]
+    {X : SSet.{u + 1}} [X.Quasicategory] (hX : IsInfinityTopos.{u, u + 1} X)
+    (hDis : DisjointCoproductPullback.HasDisjointCoproducts X)
+    (f : (SSet.uliftFunctor.{u + 1, u}).obj C ⟶ X) (hC : IsCartesianFibration (arrowEndpoint C 1))
+    (hf : IsLeftExact f) (hfull : SimplicialMap.IsFullyFaithful f)
+    {A : Type (u + 1)} [Small.{u} A]
+    (q : simplicialJoin (nerve (Discrete A)) (Δ[0] : SSet.{u + 1}) ⟶
+      (SSet.uliftFunctor.{u + 1, u}).obj C) (hq : IsCoproductDiagram (q ≫ f))
+    {F : (SSet.uliftFunctor.{u + 1, u}).obj C.op ⟶ spaces.{u}}
+    (hF : functionSpaceVertexEquiv _ _ F ∈ (SiteSheaves.sheavesOnSite
+      (SiteSheaves.smallCanonicalTopology f hC hf.isPullbackSquare_comp hX.smallColimits_universal.1
+        hX.smallColimits_universal.2)).obj (op ⦋0⦌)) :
+    IsLimitDiagram (liftedOppositeCone q ≫ F) :=
+  SiteSheaves.isLimitDiagram_of_isCoproductDiagram_comp f hC _ _ _ hfull hDis q hq hF
 
 end
 
