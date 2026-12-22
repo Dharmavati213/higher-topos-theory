@@ -564,6 +564,7 @@ public import HigherToposTheory.Chapter3.EnrichedHomWordComparison
 public import HigherToposTheory.Chapter3.OrdinaryCatModel
 public import HigherToposTheory.Chapter3.EnrichedModel.EnrichedObjectFirstPresentation
 public import HigherToposTheory.Chapter3.EnrichedModel.FullModel
+public import HigherToposTheory.Chapter3.EnrichedModel.EnrichedLaxPerfectness
 public import HigherToposTheory.Chapter3.EnrichedModel.LargeEnrichedWeakEquivalences
 public import HigherToposTheory.Chapter3.EnrichedModel.LocalizedEnrichedEquivalence
 public import HigherToposTheory.Chapter3.EnrichedModel.ChangeOfBaseQuillen
