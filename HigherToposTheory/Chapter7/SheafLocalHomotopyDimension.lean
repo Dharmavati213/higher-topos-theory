@@ -47,8 +47,13 @@ of their points. The surjectivity for `n = 0` holds since every cover of `V` con
 is a right Kan extension from `B` by induction (`IsSheaf.isLimitDiagram_posetCone_smallest`): let
 `U` be a finite open subset which does not belong to `B`. The open subsets `W` of `U` with `W ≠ U`
 cover `U`, so `F(U)` is the limit of the `F(W)`, and each `F(W)` is the limit of `F` over the
-members of `B` contained in `W`. The induction needs a finiteness condition, and we do not treat
-general Alexandrov spaces.
+members of `B` contained in `W`.
+
+The finiteness condition cannot be dropped. Consider the points `aₙ`, `bₙ` for `n ≥ 0`, where the
+nonempty open subsets are `Pₙ = {aₘ, bₘ | m ≥ n}`, `Aₙ = {aₙ} ∪ Pₙ₊₁` and `Bₙ = {bₙ} ∪ Pₙ₊₁`. There
+is a sheaf with `F(Pₙ) = K(ℤ, n)` and contractible `F(Aₙ)` and `F(Bₙ)`, since the sheaf condition
+for `Pₙ = Aₙ ∪ Bₙ` is that `F(Pₙ)` is the loop space of `F(Pₙ₊₁)`. Its stalks `F(Aₙ)` and `F(Bₙ)`
+at the points are contractible, but `F` is not a final object.
 
 ## Main results
 
