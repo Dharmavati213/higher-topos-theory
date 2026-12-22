@@ -41,6 +41,11 @@ Heyting dimension ([HTT Remark 7.2.4.18](https://www.math.ias.edu/~lurie/papers/
 The general statement is not proved here. The book deduces it from the convergence of Postnikov
 towers. The proof below does not use them.
 
+The version without a common bound for the dimensions of the open subsets is not directly a case of
+the corollary, which assumes one integer `n` for all generators. It fits the remark (7) in [HTT
+§6.5.4](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=705) that `Shv(X)` is hypercomplete if
+`X` is finite-dimensional in a suitable sense.
+
 A condition on the dimension is needed. In
 [HTT Counterexample 6.5.4.8](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=704) Lurie
 describes a sheaf with values in `k`-modules on the Hilbert cube, given by Borel–Moore homology,
@@ -174,7 +179,8 @@ theorem IsNConnective.isIso_homMk_sheafValueMap
 /-- **Whitehead's theorem for sheaves on spaces with finite-dimensional open subsets.** Let `X` be a
 space such that every open subset of `X` is paracompact and normal and has finite covering
 dimension. Then every `∞`-connective morphism of sheaves of spaces on `X` is an equivalence. The
-dimensions of the open subsets need not have a common bound. -/
+dimensions of the open subsets need not have a common bound. This only matters if `X` is not
+Hausdorff: otherwise the dimension of `X` is a common bound (`HasCoveringDimLE.opens`). -/
 theorem IsNConnective.isIso_homMk_sheavesOfSpace [∀ U : Opens X, NormalSpace U]
     [∀ U : Opens X, ParacompactSpace U] (hX : ∀ U : Opens X, ∃ n : ℕ, HasCoveringDimLE U n)
     {F G : (sheavesOfSpace (ULift.{u + 1} X) spaces.{u} : SSet.{u + 1}) _⦋0⦌} {f : Edge F G}

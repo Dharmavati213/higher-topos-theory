@@ -102,8 +102,9 @@ theorem exists_restriction_mem_range_of_injective_comp
 
 /-- **Effective epimorphisms are locally surjective on components.** Let `f : F ⟶ G` be an effective
 epimorphism of sheaves of spaces. Every path component of `G(V)` is, on a neighborhood `W` of any
-point of `V`, the image of a path component of `F(W)`. If `G` is final, this is
-`IsEffectiveEpimorphism.exists_nonempty_sheafSections_of_isFinal`. -/
+point of `V`, the image of a path component of `F(W)`. If `G` is final, this implies
+`IsEffectiveEpimorphism.exists_nonempty_sheafSections_of_isFinal`, because the sections of a final
+sheaf over `X` have a component. -/
 theorem IsEffectiveEpimorphism.exists_restriction_mem_range
     {F G : (sheavesOfSpace X spaces.{u} : SSet.{u + 1}) _⦋0⦌} {f : Edge F G}
     (hf : IsEffectiveEpimorphism f) {V : Opens X} {x : X} (hx : x ∈ V)

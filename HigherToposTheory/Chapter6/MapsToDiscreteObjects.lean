@@ -28,7 +28,7 @@ discrete, so several universal properties of `C` can be read in its homotopy cat
   `C_{/y}` whose homotopy group in degree `n` is trivial, for example a morphism `x → y` with this
   property. Let `ev : a → v` be the evaluation of the sphere cotensor of `v` in `C_{/y}`. Then every
   morphism of `C` from the source of `a` to `T` factors through `ev` in the homotopy category of
-  `C`.
+  `C`. Here `C` is assumed to have pullbacks and a final object.
 - `HasTrivialHomotopyGroup.injective_constantSpheres_comp`: in the same situation, composition with
   the constant spheres `v → a` is injective on maps to `T`.
 

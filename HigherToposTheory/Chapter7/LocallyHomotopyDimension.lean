@@ -69,6 +69,10 @@ source speaks of a collection of objects and does not mention its size. For a pr
 large generating collection has a small generating subcollection: each object is obtained from a
 small part of it, and a small set of objects generates `C`. This remark is not proved here.
 
+No condition is imposed on the simplicial set `C`. HTT Definition 5.1.5.7 is stated for
+∞-categories with all small colimits, which every ∞-topos has. If `C` lacks some small colimits,
+then stability only concerns those which exist in `C`.
+
 The homotopy dimension of the slice is tested at its final object `id : U i ⟶ U i`. Any other
 final object gives the same condition, by `hasHomotopyDimensionLE_iff_of_isFinal`. As in
 `HasHomotopyDimensionLE`, the bound `n` is `⊥`, which stands for `−1`, or a natural number. -/

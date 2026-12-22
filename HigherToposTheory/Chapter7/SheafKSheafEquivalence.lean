@@ -182,7 +182,8 @@ it. -/
 
 /-- **HTT Corollary 7.3.4.10.** The full subcategory `Shv_KU(X; C)` of `Fun(N(K(X) ∪ U(X))ᵒᵖ, C)`
 on the presheaves which satisfy the equivalent conditions of HTT Theorem 7.3.4.9. The definition
-uses condition (2). See `mem_compactOrOpenSheaves_iff_isKSheaf` for condition (1). -/
+uses condition (2) and makes sense for every space `X` and every `C`. The two conditions are known
+to be equivalent only under the assumptions of `mem_compactOrOpenSheaves_iff_isKSheaf`. -/
 abbrev compactOrOpenSheaves : ((ihom (nerve (CompactOrOpen X)ᵒᵖ)).obj C).Subcomplex :=
   fullSubcategory _ (compactOrOpenSheafObjects X C)
 
@@ -259,7 +260,9 @@ private theorem small_compactOrOpen : Small.{v} (CompactOrOpen X) := by
 
 omit [T2Space X] [LocallyCompactSpace X] in
 /-- **HTT Corollary 7.3.4.10, open subsets.** The restriction `Shv_KU(X; C) ⟶ Shv(X; C)` is a
-trivial Kan fibration. This only uses that small filtered colimits exist in `C`. -/
+trivial Kan fibration. This only uses that small filtered colimits exist in `C`. The space `X` is
+arbitrary here, and `Shv_KU(X; C)` consists of the presheaves which satisfy condition (2) of HTT
+Theorem 7.3.4.9. -/
 theorem trivialKanFibrations_restrictionToSheaves (hC : HasLeftExactFilteredColimits.{u, v} C) :
     trivialKanFibrations (restrictionToSheaves X C) := by
   refine trivialKanFibrations_restriction_of_isPointwiseLeftKan (openIso X) (openIso_hom_ι X)
@@ -626,8 +629,9 @@ end Objects
 
 /-- **HTT Corollary 7.3.4.10** for a locally compact Hausdorff space `X` in the universe `v`, and a
 quasicategory `C` that has `v`-small limits and colimits and in which filtered colimits are left
-exact. This is the printed statement, except that `C` does not have to be accessible: both
-restrictions of `Shv_KU(X; C)` are equivalences. -/
+exact: both restrictions of `Shv_KU(X; C)` are equivalences. The printed statement concerns a
+presentable `C`. Accessibility is not needed here, but small limits are assumed, while the book
+obtains them for a presentable `C` from HTT Corollary 5.5.2.4. -/
 theorem categoricalEquivalences_restrictions_of_admitsSmallColimits (X : Type v)
     [TopologicalSpace X] [T2Space X] [LocallyCompactSpace X] (C : SSet.{max v w}) [C.Quasicategory]
     (hC : AdmitsSmallColimits.{v} C) (hLim : AdmitsSmallLimits.{max v w, v} C)

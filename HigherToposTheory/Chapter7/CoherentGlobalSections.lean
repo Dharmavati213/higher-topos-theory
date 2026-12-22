@@ -36,7 +36,8 @@ colimits.
 * `isSmallKappaContinuous_sheafGlobalSections` and its form
   `isSmallKappaContinuous_sheafGlobalSections_ulift` for `X : Type u` are HTT Corollary 7.3.5.4.
 
-The proof does not go through proper maps of ∞-topoi (HTT Corollary 7.3.5.3). Sheaves of spaces in
+The book states the corollary without proof. The proof here follows that of HTT Corollary 7.3.4.12,
+and does not use proper maps of ∞-topoi (HTT Corollary 7.3.5.3). Sheaves of spaces in
 `spaces.{u}` form a simplicial set in the universe `u + 1`, so `X` lives in `Type (u + 1)` here and
 its set of compact open subsets is assumed to be `u`-small.
 -/

@@ -21,8 +21,9 @@ PDF p. 735, printed p. 717): the ∞-category `spaces` has homotopy dimension `0
 
 ## Proof
 
-An object of homotopy dimension test degree `0` is an effective epimorphism `F ⟶ t` onto a final
-object `t` (`isNConnective_zero_iff`).
+Let `t` be a final object. The morphism `F ⟶ t` is `0`-connective if and only if it is an effective
+epimorphism (`isNConnective_zero_iff`). So homotopy dimension at most `0` means that there is a
+morphism `t ⟶ F` whenever `F ⟶ t` is an effective epimorphism.
 
 1. *Spaces.* By [HTT Corollary 7.2.1.15](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=741)
    the map `F ⟶ t` is surjective on path components. A final space has a point, so `F` has one,
