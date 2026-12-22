@@ -26,8 +26,8 @@ import all HigherToposTheory.Chapter6.SlicePullbackSquares
 /-!
 # Hypercomplete morphisms descend along effective epimorphisms
 
-[HTT Remark 6.5.2.22](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=692) (April 9, 2017,
-printed p. 674): whether a morphism `f : x ⟶ y` is hypercomplete can be checked after base change
+[HTT Remark 6.5.2.22](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=691) (April 9, 2017,
+printed p. 673): whether a morphism `f : x ⟶ y` is hypercomplete can be checked after base change
 along an effective epimorphism `y₀ ⟶ y`, or along a family `yᵢ ⟶ y` for which the induced morphism
 from the coproduct of the `yᵢ` to `y` is an effective epimorphism.
 
@@ -53,8 +53,9 @@ inverts the `∞`-connective morphisms of the slice over `y` whose target maps t
 3. For a family, the second step applies first to the coproduct of the `yᵢ`, and then to the Čech
    nerve of the effective epimorphism from the coproduct to `y`.
 
-The printed proof writes `f` as the totalization of its base changes to the Čech nerve. We do not
-use totalizations, a factorization of `f`, or the disjointness of coproducts.
+The printed proof writes the mapping space `Map(a, v)` of the slice over `y` as the totalization of
+the mapping spaces between the base changes of `a` and `v` to the Čech nerve. We do not use
+totalizations, a factorization of `f`, or the disjointness of coproducts.
 -/
 
 public section
@@ -107,7 +108,8 @@ theorem IsRightFibration.isHypercompleteMorphism_map_iff {D : SSet.{u}} [D.Quasi
     exact isNConnective_iff_of_edge_eq (SSet.yonedaEquiv_comp _ _) ⊤
   rw [isHypercompleteMorphism_iff_forall_isIso, isHypercompleteMorphism_iff_forall_isIso]
   refine ⟨fun H l ↦ (key l).1 (H _), fun H l ↦ ?_⟩
-  obtain ⟨l, rfl⟩ := exists_comp_eq_of_trivialKanFibrations hT l
+  obtain ⟨s, hs⟩ := exists_section_of_trivialKanFibrations hT
+  obtain ⟨l, rfl⟩ : ∃ l', l' ≫ T = l := ⟨l ≫ s, by rw [Category.assoc, hs, Category.comp_id]⟩
   exact (key l).2 (H l)
 
 /-- A morphism of a slice is hypercomplete if and only if its image in `C` is. -/

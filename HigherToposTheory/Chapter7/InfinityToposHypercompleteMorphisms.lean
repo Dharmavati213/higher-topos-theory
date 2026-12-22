@@ -1,11 +1,16 @@
 module
 
+public import HigherToposTheory.Chapter5.SaturatedArrowRetracts
 public import HigherToposTheory.Chapter6.GeometricMorphismComposition
 public import HigherToposTheory.Chapter6.HypercompleteMorphismDescent
 
+import HigherToposTheory.Chapter5.SaturatedClosure
+import HigherToposTheory.Chapter5.SaturatedClassExamples
 import HigherToposTheory.Chapter6.SliceGeometricMorphism
 import HigherToposTheory.Chapter6.SliceTopoi
+import HigherToposTheory.Chapter7.InfinityToposConnectiveTruncatedFactorization
 import HigherToposTheory.Chapter7.InfinityToposConnectivity
+import all HigherToposTheory.Chapter6.SliceConnectivity
 
 /-!
 # Hypercomplete morphisms of an ∞-topos
@@ -13,16 +18,18 @@ import HigherToposTheory.Chapter7.InfinityToposConnectivity
 Let `X` be an ∞-topos. We specialize the results on hypercomplete morphisms to `X`.
 
 * `IsInfinityTopos.isHypercompleteMorphism_iff_of_coproduct`:
-  [HTT Remark 6.5.2.22](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=692). A morphism
+  [HTT Remark 6.5.2.22](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=691). A morphism
   `f : x ⟶ y` is hypercomplete if its base changes along a small family of morphisms `yᵢ ⟶ y` are
   hypercomplete, provided that the induced morphism from the coproduct of the `yᵢ` to `y` is an
   effective epimorphism.
 * `IsInfinityTopos.isHypercompleteMorphism_iff_mem_hypercompletion`: a morphism is hypercomplete
   exactly when it is a hypercomplete object of the slice over its target, as in
   [HTT Remark 6.5.2.21](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=691).
-* `IsInfinityTopos.isFactorizationSystem_infinityConnective_hypercomplete`: the factorization system
-  of HTT Remark 6.5.2.21, under the hypothesis that the objects of the slices have reflections into
-  the hypercomplete objects with `∞`-connective units.
+* `IsInfinityTopos.isSaturated_connectiveEdges`: the `n`-connective morphisms form a saturated class
+  for every `n`. For `n = ∞` this is the first assertion of HTT Remark 6.5.2.21.
+* `IsInfinityTopos.isFactorizationSystem_infinityConnective_hypercomplete_iff`: the factorization
+  system of HTT Remark 6.5.2.21 exists if and only if the objects of the slices have localizations
+  to the hypercomplete objects with `∞`-connective units. We do not prove that it exists.
 -/
 
 public section
@@ -95,23 +102,57 @@ theorem IsInfinityTopos.isHypercompleteMorphism_iff_of_coproduct
       rw [isInfinityColimit_iff_isColimitDiagram, Equiv.apply_symm_apply]
       exact hk') hc hj hp hq hs h
 
-/-- **HTT Remark 6.5.2.21**, the factorization system, under a hypothesis. Let `X` be an ∞-topos.
-Suppose that for every morphism `f : x ⟶ y` the object `f` of the slice over `y` has a localization
-with respect to the hypercomplete objects of the slice, and that its unit is `∞`-connective. Then
-the `∞`-connective and the hypercomplete morphisms form a factorization system. In HTT the
-hypothesis follows from the small generation of the `∞`-connective morphisms
-([HTT Proposition 6.5.2.8](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=686)). -/
-theorem IsInfinityTopos.isFactorizationSystem_infinityConnective_hypercomplete
-    (hX : IsInfinityTopos.{u, u + 1} X)
-    (h : ∀ ⦃x y : X _⦋0⦌⦄ (f : Edge x y),
-      ∃ (w : (simplicialOvercategory (SSet.const y : (Δ[0] : SSet.{u + 1}) ⟶ X)) _⦋0⦌)
-        (e : Edge (overcategoryVertex f) w), IsNConnective ⊤ e ∧
-          IsLocalizationMorphism (fun z : (simplicialOvercategory
-            (SSet.const y : (Δ[0] : SSet.{u + 1}) ⟶ X)).HomotopyCategory ↦
-              IsLocal (infinityConnectiveEdges _) (HomotopyCategory.objEquiv z))
-            (SSet.yonedaEquiv.symm e.edge)) :
-    IsFactorizationSystem (connectiveEdges X ⊤) (hypercompleteEdges X) :=
-  hX.connectivityAmbient.isFactorizationSystem_infinityConnective_hypercomplete h
+omit [X.Quasicategory] in
+private theorem isNConnective_top_iff_forall {x y : X _⦋0⦌} (f : Edge x y) :
+    IsNConnective ⊤ f ↔ ∀ m : ℕ, IsNConnective ((m : WithTop ℕ) : WithBot (WithTop ℕ)) f :=
+  ⟨fun h _ ↦ h.mono le_top, fun h ↦ ⟨(h 0).1, fun k _ ↦
+    (h (k + 1)).2 k (by exact_mod_cast k.lt_succ_self)⟩⟩
+
+/-- **HTT Remark 6.5.2.21**, first assertion. The `∞`-connective morphisms of an ∞-topos form a
+saturated class. The same holds for the `n`-connective morphisms, for every `n`: they are the left
+class of a factorization system if `n` is finite, and the `∞`-connective morphisms are those which
+are `n`-connective for all finite `n`. -/
+theorem IsInfinityTopos.isSaturated_connectiveEdges (hX : IsInfinityTopos.{u, u + 1} X)
+    (n : WithBot (WithTop ℕ)) : IsSaturated.{u + 1, u} (connectiveEdges X n) := by
+  have key (k : ℤ) (hk : -2 ≤ k) :
+      IsSaturated.{u + 1, u} (connectiveEdges X (connectivityDegreeOfInt (k + 1))) :=
+    (hX.isFactorizationSystem_connective_truncated hk).isSaturated_left hX.admitsSmallColimits
+  have key' (m : ℕ) :
+      IsSaturated.{u + 1, u} (connectiveEdges X ((m : WithTop ℕ) : WithBot (WithTop ℕ))) := by
+    simpa using key (m - 1) (by lia)
+  induction n with
+  | bot => simpa [connectivityDegreeOfInt_of_neg] using key (-2) le_rfl
+  | coe n =>
+    induction n with
+    | top =>
+      have h : connectiveEdges X ⊤ =
+          ⋂ m : ℕ, connectiveEdges X ((m : WithTop ℕ) : WithBot (WithTop ℕ)) :=
+        Set.ext fun f ↦ by
+          rw [Set.mem_iInter]
+          exact isNConnective_top_iff_forall _
+      exact h ▸ isSaturated_iInter _ key'
+    | coe m => exact key' m
+
+/-- The factorization system of **HTT Remark 6.5.2.21** and localizations. In an ∞-topos the
+`∞`-connective and the hypercomplete morphisms form a factorization system if and only if for every
+morphism `f : x ⟶ y` the object `f` of the slice over `y` has a localization with respect to the
+hypercomplete objects of the slice whose unit is `∞`-connective. So this is a reformulation: it does
+not prove that the factorization system exists. HTT gets the factorization system from
+[HTT Proposition 5.5.5.7](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=504), because the
+class of `∞`-connective morphisms is saturated and of small generation
+([HTT Proposition 6.5.2.8](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=686)). Neither the
+small generation nor Proposition 5.5.5.7 is proved here. -/
+theorem IsInfinityTopos.isFactorizationSystem_infinityConnective_hypercomplete_iff
+    (hX : IsInfinityTopos.{u, u + 1} X) :
+    IsFactorizationSystem (connectiveEdges X ⊤) (hypercompleteEdges X) ↔
+      ∀ ⦃x y : X _⦋0⦌⦄ (f : Edge x y),
+        ∃ (w : (simplicialOvercategory (SSet.const y : (Δ[0] : SSet.{u + 1}) ⟶ X)) _⦋0⦌)
+          (e : Edge (overcategoryVertex f) w), IsNConnective ⊤ e ∧
+            IsLocalizationMorphism (fun z : (simplicialOvercategory
+              (SSet.const y : (Δ[0] : SSet.{u + 1}) ⟶ X)).HomotopyCategory ↦
+                IsLocal (infinityConnectiveEdges _) (HomotopyCategory.objEquiv z))
+              (SSet.yonedaEquiv.symm e.edge) :=
+  hX.connectivityAmbient.isFactorizationSystem_infinityConnective_hypercomplete_iff
 
 end
 

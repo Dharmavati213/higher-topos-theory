@@ -58,14 +58,6 @@ theorem isIso_nativePrecomposition_comp_iff_of_isFullyFaithful {F : C ⟶ D}
   exact (isIso_comp_left_iff _ _).symm.trans
     ((iff_of_eq (congrArg (fun k ↦ IsIso k) key.symm)).trans (isIso_comp_right_iff _ _))
 
-/-- Every map into the target of a trivial Kan fibration lifts to the source. -/
-theorem exists_comp_eq_of_trivialKanFibrations {X Y K : SSet.{u}} {F : X ⟶ Y}
-    (hF : trivialKanFibrations F) (g : K ⟶ Y) : ∃ l : K ⟶ X, l ≫ F = g := by
-  rw [trivialKanFibrations_eq_rlp_monomorphisms] at hF
-  have := hF (initial.to K) (inferInstanceAs (Mono (initial.to K)))
-  have sq : CommSq (initial.to X) (initial.to K) F g := ⟨initialIsInitial.hom_ext _ _⟩
-  exact ⟨sq.lift, sq.fac_right⟩
-
 /-- A trivial Kan fibration `F` preserves and detects the arrows `f` such that `Map(f, z)` is an
 equivalence. -/
 theorem isIso_nativePrecomposition_comp_iff_of_trivialKanFibrations {F : C ⟶ D}

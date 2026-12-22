@@ -30,11 +30,12 @@ printed p. 673). A morphism of an ∞-topos is *hypercomplete* if it is right or
   of [HTT Proposition 5.2.8.6](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=389).
 * `isIso_homMk_of_isNConnective_top_of_isHypercompleteMorphism`: a hypercomplete `∞`-connective
   morphism is an equivalence.
-* `ConnectivityAmbient.isFactorizationSystem_infinityConnective_hypercomplete`: if every object of
-  every slice has a reflection into the hypercomplete objects with an `∞`-connective unit, then the
-  `∞`-connective and the hypercomplete morphisms form a factorization system. The source gets the
-  reflections from the small generation of the `∞`-connective morphisms (HTT Proposition 6.5.2.8),
-  which is not proved here.
+* `ConnectivityAmbient.isFactorizationSystem_infinityConnective_hypercomplete_iff`: the
+  `∞`-connective and the hypercomplete morphisms form a factorization system if and only if every
+  object of every slice has a localization to the hypercomplete objects with an `∞`-connective unit.
+  We do not prove that these localizations exist. The source gets the factorization system from HTT
+  Proposition 5.5.5.7, because the class of `∞`-connective morphisms of an ∞-topos is saturated and
+  of small generation (HTT Proposition 6.5.2.8).
 -/
 
 public section
@@ -135,7 +136,8 @@ theorem mem_hypercompletion_iff_isHypercompleteMorphism {x t : C _⦋0⦌} (ht :
       simplicialOvercategoryProjection_overcategoryVertex f]
   rw [mem_hypercompletion_vertex_iff_nativePrecomposition, isHypercompleteMorphism_iff_forall_isIso]
   refine ⟨fun h l hl ↦ (key l).1 (h _ hl), fun h g hg ↦ ?_⟩
-  obtain ⟨l, rfl⟩ := exists_comp_eq_of_trivialKanFibrations hπ g
+  obtain ⟨s, hs⟩ := exists_section_of_trivialKanFibrations hπ
+  obtain ⟨l, rfl⟩ : ∃ l, l ≫ π = g := ⟨g ≫ s, by rw [Category.assoc, hs, Category.comp_id]⟩
   exact (key l).2 (h l hg)
 
 /-! ### Closure properties -/
@@ -302,20 +304,25 @@ theorem exists_infinityConnective_hypercomplete_iff
         overcategoryVertex_overVertexEdgeStruct]
       exact (mem_hypercompletion_vertex_iff w).2 hw'
 
-/-- **HTT Remark 6.5.2.21**, the factorization system, under a hypothesis. Suppose that for every
-morphism `f : x ⟶ y` the object `f` of the slice over `y` has a localization with respect to the
-hypercomplete objects of the slice, and that its unit is `∞`-connective. Then the `∞`-connective and
-the hypercomplete morphisms form a factorization system. -/
-theorem ConnectivityAmbient.isFactorizationSystem_infinityConnective_hypercomplete
-    (hC : ConnectivityAmbient C)
-    (h : ∀ ⦃x y : C _⦋0⦌⦄ (f : Edge x y),
+/-- The factorization system of **HTT Remark 6.5.2.21** and localizations. The `∞`-connective and
+the hypercomplete morphisms form a factorization system if and only if for every morphism
+`f : x ⟶ y` the object `f` of the slice over `y` has a localization with respect to the
+hypercomplete objects of the slice whose unit is `∞`-connective. This is a reformulation: it does
+not prove that the factorization system exists. -/
+theorem ConnectivityAmbient.isFactorizationSystem_infinityConnective_hypercomplete_iff
+    (hC : ConnectivityAmbient C) :
+    IsFactorizationSystem (connectiveEdges C ⊤) (hypercompleteEdges C) ↔
+      ∀ ⦃x y : C _⦋0⦌⦄ (f : Edge x y),
       ∃ (w : (simplicialOvercategory (SSet.const y : (Δ[0] : SSet.{u}) ⟶ C)) _⦋0⦌)
         (e : Edge (overcategoryVertex f) w), IsNConnective ⊤ e ∧
           IsLocalizationMorphism (fun z : (simplicialOvercategory
             (SSet.const y : (Δ[0] : SSet.{u}) ⟶ C)).HomotopyCategory ↦
               IsLocal (infinityConnectiveEdges _) (HomotopyCategory.objEquiv z))
-            (SSet.yonedaEquiv.symm e.edge)) :
-    IsFactorizationSystem (connectiveEdges C ⊤) (hypercompleteEdges C) := by
+            (SSet.yonedaEquiv.symm e.edge) := by
+  refine ⟨fun F x y f ↦ (exists_infinityConnective_hypercomplete_iff
+    hC.exists_isInfinityColimit f).1 ?_, fun h ↦ ?_⟩
+  · obtain ⟨z, g, p, hgp, hg, hp⟩ := F.exists_homMk_comp_eq f
+    exact ⟨z, g, p, hgp, (yonedaEquiv_symm_edge_mem_connectiveEdges_iff g).1 hg, hp⟩
   refine isFactorizationSystem_of_isOrthogonal_of_exists (fun hf hg ↦ hg _ hf) (fun f ↦ ?_)
     (fun σ h₂ h₀ ↦ ?_) fun σ h₀ h₂ ↦ ?_
   · obtain ⟨z, g, p, hgp, hg, hp⟩ := (exists_infinityConnective_hypercomplete_iff
