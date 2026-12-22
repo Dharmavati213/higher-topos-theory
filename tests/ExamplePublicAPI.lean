@@ -1324,3 +1324,20 @@ example : List Lean.Name :=
     ``HigherToposTheory.markedStraighteningFiberComparison_mappingSimplex_cartesianEquivalence,
     ``HigherToposTheory.isQuillenEquivalence_markedSimplexStraightening,
     ``HigherToposTheory.exists_quillenEquivalence_markedSimplexStraightening]
+-- CompactSubobjectStability (HTT Lemma 6.4.3.5)
+example : List Lean.Name :=
+  [``HigherToposTheory.IsPresentableQuasicategory,
+    ``HigherToposTheory.IsKappaCompactObject.of_isColimitDiagram,
+    ``HigherToposTheory.IsKappaCompactObject.of_isColimitDiagram_smallCardinal,
+    ``HigherToposTheory.small_subobjectIsoClasses,
+    ``HigherToposTheory.IsKappaAccessibleQuasicategory.exists_compact_rank,
+    ``HigherToposTheory.exists_retract_of_smallSubdiagramColimit,
+    ``HigherToposTheory.isCofinal_toSlicePullback_of_filteredColimit,
+    ``HigherToposTheory.locallySmall_of_isKappaAccessible,
+    ``HigherToposTheory.IsKappaAccessibleQuasicategory.of_hasSharpCardinalBound,
+    ``HigherToposTheory.isKappaCompactObject_iff_essentiallyCardinalSmallSpace,
+    ``HigherToposTheory.IsKappaCompactObject.of_isLimitDiagram_kappaSmall,
+    ``HigherToposTheory.IsKappaCompactObject.of_isLimitDiagram_finite,
+    ``HigherToposTheory.IsKappaCompactObject.of_monomorphism,
+    ``HigherToposTheory.exists_regularCardinal_accessible_stable_subobjects_finiteLimits,
+    ``HigherToposTheory.exists_regularCardinal_accessible_stable_subobjects_finiteLimits_of_hasUniversalColimits]
