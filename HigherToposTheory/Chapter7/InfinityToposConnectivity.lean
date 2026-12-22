@@ -510,7 +510,7 @@ private theorem exists_isInfinityColimit_spaces {J : SSet.{u + 1}} [FunctorToTyp
 
 /-- **Small colimits of diagrams of spaces are universal.** Pullbacks and small colimits of diagrams
 are computed pointwise, and small colimits in `spaces` are universal (HTT Lemma 6.1.3.14). -/
-theorem hasSmallUniversalColimits_functorSpaces (K : SSet.{u + 1}) :
+theorem functorSpaces_hasSmallUniversalColimits (K : SSet.{u + 1}) :
     HasSmallUniversalColimits.{u + 1, u} ((ihom K).obj spaces.{u}) := by
   intro J _
   let D := (ihom K).obj spaces.{u}
@@ -551,7 +551,7 @@ private theorem isEffectiveEpimorphism_of_injective_localization
   let : D.Quasicategory := functorSimplicialSet_quasicategory _ _
   let : FunctorToTypes.Small.{u} (simplexCategoryNerve.{u + 1}).op := small_simplexCategoryNerve_op
   have hD : IsCartesianFibration (arrowEndpoint D 1) :=
-    (hasSmallUniversalColimits_functorSpaces K (simplexCategoryNerve.{u + 1}).op).1
+    (functorSpaces_hasSmallUniversalColimits K (simplexCategoryNerve.{u + 1}).op).1
   have hlim : ∀ ⦃J : SSet.{u + 1}⦄, J.Finite → ∀ p : J ⟶ D, ∃ c, IsInfinityLimit p c :=
     fun _ hJ p ↦ presheaves.finiteLimits_functorSpace K hJ p
   -- The localization of `R f` is equivalent to `f`.
@@ -615,7 +615,7 @@ private theorem connectivityAmbient_of_localization
   let : FunctorToTypes.Small.{u} (simplexCategoryNerve.{u + 1}).op := small_simplexCategoryNerve_op
   have hU := hAdj.hasUniversalColimitsOfShape_of_leftExact hR hL
     exists_isInfinityColimit_functorSpaces
-    (hasSmallUniversalColimits_functorSpaces K (simplexCategoryNerve.{u + 1}).op)
+    (functorSpaces_hasSmallUniversalColimits K (simplexCategoryNerve.{u + 1}).op)
   obtain ⟨t, ht, -⟩ := exists_isFinal_functionSpace.{u} K
   refine ⟨inferInstance, hU.1, ⟨_, hL.isFinal_image ht⟩, fun J _ d ↦
     hAdj.exists_isLimitDiagram_of_leftExact hR hL d

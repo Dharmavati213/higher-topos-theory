@@ -21,7 +21,7 @@ example : List Lean.Name := [
   ``HasHomotopyDimensionLE.lowersConnectivityByLE,
   ``GeometricMorphism.hasHomotopyDimensionLE_iff,
   ``IsInfinityTopos.connectivityAmbient,
-  ``hasSmallUniversalColimits_functorSpaces,
+  ``functorSpaces_hasSmallUniversalColimits,
   ``isEffectiveEpimorphism_functorSpaces_of_forall,
   ``ConnectivityAmbient.isNConnective_succ_iff,
   ``ConnectivityAmbient.isNConnective_functor,
