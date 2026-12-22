@@ -1398,3 +1398,16 @@ example : List Lean.Name :=
     ``HigherToposTheory.RelativeNerve.isCartesianEquivalence_markedRelativeNerveToCoherentUnstraightening,
     ``HigherToposTheory.RelativeNerve.isCartesianEquivalence_markedRelativeNerveToCoherentUnstraightening_of_isFibrant,
     ``HigherToposTheory.RelativeNerve.isCategoricalEquivalence_markedRelativeNerveToCoherentUnstraightening]
+-- Enriched cofibrations pull back projective cofibrations (HTT Proposition A.3.3.9)
+example : List Lean.Name := [
+  ``EnrichedModel.cofibration_pullback_projective,
+  ``EnrichedModel.HasProjectiveUnit,
+  ``EnrichedModel.hasProjectiveUnit_of_isIso_map,
+  ``EnrichedModel.isIso_old_map,
+  ``EnrichedModel.restriction_old_preserves_projectiveCofibrations,
+  ``EnrichedModel.relativeCellComplex_hasProjectiveUnit,
+  ``EnrichedModel.attachCells_hasProjectiveUnit,
+  ``EnrichedModel.hasProjectiveUnit_of_transfiniteComposition,
+  ``EnrichedModel.restriction_preserves_projectiveCofibrations_of_hasProjectiveUnit,
+  ``EnrichedModel.restriction_preserves_projectiveCofibrations_of_representable,
+  ``EnrichedModel.unit_projectiveCofibration_of_representableUnit]
