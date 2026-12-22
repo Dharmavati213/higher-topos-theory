@@ -1,10 +1,13 @@
 module
 
+public import HigherToposTheory.Chapter6.HypercompletionWhitehead
 public import HigherToposTheory.Chapter7.CoherentGlobalSections
 public import HigherToposTheory.Chapter7.StalkwiseEquivalences
 public import HigherToposTheory.Chapter7.StrictSheavesOfSpace
 
+import HigherToposTheory.Chapter5.FactorizationHelpers
 import HigherToposTheory.Chapter5.StrictArrowDiagrams
+import HigherToposTheory.Chapter6.ConnectivityBaseChange
 import HigherToposTheory.Chapter6.ConnectivityInvariance
 import HigherToposTheory.Chapter7.InfinityConnectiveSheaves
 import HigherToposTheory.Chapter7.PosetConeCofinality
@@ -352,6 +355,48 @@ theorem isNConnective_top_of_local_boundary_fillers [QuasiSeparatedSpace X]
   obtain ⟨t₁⟩ := ((SimplicialMap.isHFinal_iff_isFinal _).2 hF').isTerminal_homotopyCategory
   obtain ⟨t₂⟩ := ((SimplicialMap.isHFinal_iff_isFinal _).2 ht').isTerminal_homotopyCategory
   exact Limits.isIso_of_isTerminal t₁ t₂ _
+
+/-- **A criterion for a coherent space whose sheaves of spaces are not hypercomplete.** Let `G` be a
+presheaf of Kan complexes on the compact open subsets of a coherent space `X` which satisfies the
+strict sheaf conditions. If spheres in `G` can be filled locally, but `G(X)` is not contractible,
+then the `∞`-topos `Shv(X)` is not hypercomplete. -/
+theorem hypercompletion_sheavesOfSpace_ne_top_of_strict [QuasiSeparatedSpace X]
+    [PrespectralSpace X] [CompactSpace X]
+    (h₀ : IsFinal spaces.{u} (spaces.ofKan ⟨G.obj (op ⊥), hG _⟩))
+    (hpb : ∀ U V : CompactOpen X,
+      IsPullback (G.map (homOfLE (le_sup_left : U ≤ U ⊔ V)).op)
+        (G.map (homOfLE (le_sup_right : V ≤ U ⊔ V)).op)
+        (G.map (homOfLE (inf_le_left : U ⊓ V ≤ U)).op)
+        (G.map (homOfLE (inf_le_right : U ⊓ V ≤ V)).op))
+    (hfib : ∀ U V : CompactOpen X, Fibration (G.map (homOfLE (inf_le_left : U ⊓ V ≤ U)).op))
+    (h : ∀ (U : CompactOpen X) (k : ℕ) (g : (∂Δ[k] : SSet.{u}) ⟶ G.obj (op U)), ∀ x ∈ U.1,
+      ∃ (V : CompactOpen X) (hV : V ≤ U), x ∈ V.1 ∧
+        ∃ l : (Δ[k] : SSet.{u}) ⟶ G.obj (op V),
+          (SSet.boundary k).ι ≫ l = g ≫ G.map (homOfLE hV).op)
+    (hX : ¬ IsFinal spaces.{u} (spaces.ofKan ⟨G.obj (op ⟨⊤, isCompact_univ⟩), hG _⟩)) :
+    hypercompletion (sheavesOfSpace (ULift.{u + 1} X) spaces.{u} : SSet.{u + 1}) ≠ ⊤ := by
+  intro htop
+  have : QuasiSeparatedSpace (ULift.{u + 1} X) :=
+    Homeomorph.ulift.isOpenEmbedding.quasiSeparatedSpace
+  have : PrespectralSpace (ULift.{u + 1} X) := Homeomorph.ulift.isOpenEmbedding.prespectralSpace
+  obtain ⟨F, hF⟩ := exists_sheafDiagram_eq_strictPresheafDiagram G hG
+    (isCompactOpenSheaf_strictPresheafDiagram G hG h₀ hpb hfib)
+  obtain ⟨t, ht⟩ := exists_isFinal_sheavesOfSpace (ULift.{u + 1} X)
+    ⟨spaces.ofKan onePointSpace.{u}, isFinal_onePointSpace⟩
+  obtain ⟨e, he₁, he₀⟩ := ht.exists_hom F
+  let f : Edge F t := Edge.mk e he₁ he₀
+  have hf := isNConnective_top_of_local_boundary_fillers G hG hF h ht f
+  have he : (Edge.mk' (SSet.yonedaEquiv (SSet.yonedaEquiv.symm f.edge))).edge = f.edge :=
+    Equiv.apply_symm_apply _ _
+  have : IsIso (homMk f) := isIso_homMk_of_edge_eq _ _ he (hypercompletion_eq_top_iff.1 htop
+    (SSet.yonedaEquiv.symm f.edge) ((isNConnective_iff_of_edge_eq he _).2 hf))
+  have hF' : IsFinal _ F := by
+    rw [← isTruncatedObject_neg_two_iff_isFinal, isTruncatedObject_iff_of_iso (asIso (homMk f)),
+      isTruncatedObject_neg_two_iff_isFinal]
+    exact ht
+  have h₁ := (isFinal_sheavesOfSpace_iff ⟨_, isFinal_onePointSpace⟩ F).1 hF' ⊤
+  rw [sheafEvaluation_app_vertex] at h₁
+  exact hX ((sheafValue_eq_of_strictPresheafDiagram G hG hF ⟨⊤, isCompact_univ⟩).symm ▸ h₁)
 
 end Stalks
 
