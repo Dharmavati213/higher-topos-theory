@@ -68,7 +68,7 @@ theorem IsQuasicategoryLeftAdjoint.restrict {C D : SSet.{u}} [C.Quasicategory] [
       AdjunctionUnitTransformation.geometricHomMap, Category.assoc]
     refine (congrArg (_ ≫ ·) (preHom_map i (θ.component x) (g.app (op ⦋0⦌) y))).trans ?_
     rw [hcomp]
-    exact (Category.assoc _ _ _).symm.trans (congrArg (· ≫ _) 
+    exact (Category.assoc _ _ _).symm.trans (congrArg (· ≫ _)
       (homotopyHomMap_comp g i _ rfl rfl rfl rfl rfl rfl rfl))
   refine (isIso_comp_right_iff _ (homotopyHomMap i (x := x) (y := g.app (op ⦋0⦌) y) rfl rfl)).1 ?_
   rwa [key]
