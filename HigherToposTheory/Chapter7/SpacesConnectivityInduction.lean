@@ -11,6 +11,7 @@ import HigherToposTheory.Chapter2.HFinalInvariance
 import HigherToposTheory.Chapter4.Cofinality
 import HigherToposTheory.Chapter4.FullVertexImageFunctor
 import HigherToposTheory.Chapter4.StrictKanPullbacks
+import HigherToposTheory.Chapter6.ConnectiveMorphisms
 import HigherToposTheory.Chapter6.InfinityToposTruncations
 import HigherToposTheory.Chapter5.AdjunctionEquivalences
 import HigherToposTheory.Chapter5.PointwiseLimitDiagrams
@@ -2848,28 +2849,6 @@ private theorem isNConnective_succ_toOnePoint_of_arrowEndpoints (F : SSet.{u}) [
   obtain ⟨⟨⟩, rfl⟩ := π₀.mk_surjective c
   exact ⟨π₀.mk x₀, rfl⟩
 
-/-- Pullback of an `n`-connective morphism in `spaces` is `n`-connective. -/
-private theorem isNConnective_spaces_of_isPullbackSquare {s : (Δ[1] : SSet.{u + 1}) ⊗ Δ[1] ⟶ spaces.{u}}
-    (hs : IsPullbackSquare s) {x a b c : spaces.{u} _⦋0⦌}
-    {xa : Edge x a} {xb : Edge x b} {ac : Edge a c} {bc : Edge b c}
-    (h : IsSquareWithSides s xa xb ac bc) {n : WithBot (WithTop ℕ)}
-    (hbc : IsNConnective n bc) : IsNConnective n xa := by
-  obtain ⟨P⟩ := nonempty_slicePullback isInfinityTopos_spaces.connectivityAmbient.isCartesianFibration ac
-  let xa' : Edge ((simplicialOvercategoryProjection (SSet.const a)).app (op ⦋0⦌)
-      (P.functor.app (op ⦋0⦌) (overcategoryVertex bc))) a :=
-    overVertexEdgeStruct a (P.functor.app (op ⦋0⦌) (overcategoryVertex bc))
-  have hxa' : IsNConnective n xa' :=
-    isInfinityTopos_spaces.connectivityAmbient.isNConnective_functor P (overcategoryVertex bc)
-      (by rwa [isNConnective_iff_of_edge_eq (overVertexEdgeStruct_overcategoryVertex bc) n])
-  have hPsq : IsSquareWithSides (P.objectSquare (overcategoryVertex bc)) xa'
-      ((P.edge (overcategoryVertex bc)).ofEq rfl
-        (simplicialOvercategoryProjection_overcategoryVertex bc)) ac bc := by
-    refine ⟨P.yonedaEquiv_symm_overVertexEdgeStruct_functor _,
-      (P.objectSquare_zero _).symm, (P.objectSquare_one _).symm, ?_⟩
-    rw [← P.yonedaEquiv_symm_overVertexEdgeStruct _, overVertexEdgeStruct_overcategoryVertex]
-  exact (isNConnective_pullback_same_right_iff hs (P.isPullbackSquare_objectSquare _)
-    h hPsq rfl n).2 hxa'
-
 /-- A Kan complex whose terminal map has the right lifting property against monomorphisms is final
 in `spaces`. -/
 private theorem isFinal_of_rlp {Z : KanCat.{u}}
@@ -3780,7 +3759,7 @@ theorem isNConnective_spaces_succ_of_forall_fiberProduct {a b : spaces.{u} _⦋0
   have hneFb : Nonempty (Fb _⦋0⦌) := by
     have h0Fb : IsEffectiveEpimorphism (spacesEdgeOfHom to1Fb) :=
       (isNConnective_zero_iff _).1
-        (isNConnective_spaces_of_isPullbackSquare hsFb_pb hsFb_sides
+        (isInfinityTopos_spaces.connectivityAmbient.isNConnective_of_isPullbackSquare hsFb_pb hsFb_sides
           ((isNConnective_zero_iff _).2 h0p))
     obtain ⟨z, _⟩ := (isEffectiveEpimorphism_spaces_iff_surjective_mapπ₀ _).1 h0Fb
       (π₀.mk PUnit.unit)
@@ -3833,7 +3812,7 @@ theorem isNConnective_spaces_succ_of_forall_fiberProduct {a b : spaces.{u} _⦋0
   have hCmFib_m : IsNConnective ((m : WithTop ℕ) : WithBot (WithTop ℕ))
       (spacesEdgeOfHom (X := KanCat.of (pullback cmMap.hom (SSet.const cB : (Δ[0] : SSet.{u}) ⟶ cmB.obj)))
         (Y := onePointSpace.{u}) (ObjectProperty.homMk (toOnePoint _))) :=
-    isNConnective_spaces_of_isPullbackSquare hsCm_pb hsCm_sides
+    isInfinityTopos_spaces.connectivityAmbient.isNConnective_of_isPullbackSquare hsCm_pb hsCm_sides
       (isNConnective_cylinderMappingFiberMap_of_cube fKan m R e e' hstep)
   have hiso_fib : IsIso (homMk (spacesEdgeOfHom (X := fibKan)
       (Y := KanCat.of (pullback cmMap.hom (SSet.const cB : (Δ[0] : SSet.{u}) ⟶ cmB.obj)))
