@@ -130,7 +130,8 @@ theorem paracompactSpace_opens_of_metrizableSpace [MetrizableSpace X] (U : Opens
 /-- **Infinitely connective sheaves on metrizable spaces.** Let `X` be a metrizable space such that
 every open subset of `X` has covering dimension at most `n`. Then every object `F` of `Shv(X)` for
 which the morphism to a final object is `∞`-connective is final. All subspaces of `X` are
-paracompact because they are metrizable. -/
+paracompact because they are metrizable. It is enough to bound the covering dimension of `X` itself,
+see `HasCoveringDimLE.isFinal_of_isNConnective_top_of_metrizableSpace`. -/
 theorem IsNConnective.isFinal_of_metrizableSpace [MetrizableSpace X] {n : ℕ}
     (hX : ∀ U : Opens X, HasCoveringDimLE U n)
     {F t : (sheavesOfSpace (ULift.{u + 1} X) spaces.{u} : SSet.{u + 1}) _⦋0⦌} (ht : IsFinal _ t)

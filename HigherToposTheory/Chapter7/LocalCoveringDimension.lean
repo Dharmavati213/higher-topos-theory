@@ -4,9 +4,11 @@ public import HigherToposTheory.Chapter7.CoveringDimension
 public import HigherToposTheory.Chapter7.CoveringDimensionSpheres
 
 import HigherToposTheory.Chapter7.SphereExtensionHomotopyDimension
+import Mathlib.Algebra.Order.Archimedean.Real.Basic
 import Mathlib.Order.Zorn
 import Mathlib.Topology.Compactness.Paracompact
 import Mathlib.Topology.LocallyFinite
+import Mathlib.Topology.UnitInterval
 
 /-!
 # Covering dimension is local
@@ -19,6 +21,8 @@ import Mathlib.Topology.LocallyFinite
 * `HasCoveringDimLE.of_isOpen`: let `X` be a regular Hausdorff space of covering dimension at most
   `n`. Then every paracompact open subset of `X` has covering dimension at most `n`.
 * `HasCoveringDimLE.opens`: the case where all open subsets of `X` are paracompact.
+* `coveringDim_real`: the real line has covering dimension `1`, by the sum theorem for the intervals
+  `[m, m + 1]` with `m` an integer.
 
 For the sum theorem we use the characterization of covering dimension by extension of maps to the
 sphere `Sⁿ` (`hasCoveringDimLE_iff_hasSphereExtensionProperty`). A map from a closed subset is
@@ -174,5 +178,29 @@ theorem HasCoveringDimLE.opens {X : Type u} [TopologicalSpace X] [T2Space X]
   have : ParacompactSpace X :=
     (Homeomorph.Set.univ X).symm.isClosedEmbedding.paracompactSpace (Y := (⊤ : Opens X))
   hX.of_isOpen U.isOpen
+
+/-- The real line has covering dimension at most `1`: it is the union of the locally finite family of
+the intervals `[m, m + 1]`, where `m` is an integer. -/
+theorem hasCoveringDimLE_one_real : HasCoveringDimLE ℝ 1 := by
+  refine .of_locallyFinite_isClosed (K := fun m : ℤ ↦ Icc (m : ℝ) (m + 1)) (fun x ↦ ?_)
+    (fun _ ↦ isClosed_Icc)
+    (iUnion_eq_univ_iff.2 fun x ↦ ⟨⌊x⌋, Int.floor_le x, (Int.lt_floor_add_one x).le⟩)
+    fun m ↦ hasCoveringDimLE_one_unitInterval.of_homeomorph
+      (iccHomeoI (m : ℝ) (m + 1) (by linarith)).symm
+  refine ⟨Ioo (x - 1) (x + 1), Ioo_mem_nhds (by linarith) (by linarith),
+    (Set.finite_Icc (⌊x⌋ - 3) (⌊x⌋ + 3)).subset ?_⟩
+  rintro m ⟨y, ⟨hmy, hym⟩, hxy, hyx⟩
+  have h₁ := Int.floor_le x
+  have h₂ := Int.lt_floor_add_one x
+  constructor
+  · have h : ((⌊x⌋ - 3 : ℤ) : ℝ) < m := by push_cast; linarith
+    exact (Int.cast_lt.1 h).le
+  · have h : (m : ℝ) < ((⌊x⌋ + 3 : ℤ) : ℝ) := by push_cast; linarith
+    exact (Int.cast_lt.1 h).le
+
+/-- The real line has covering dimension exactly `1`. -/
+theorem coveringDim_real : coveringDim ℝ = ((1 : ℕ∞) : WithBot ℕ∞) :=
+  coveringDim_eq_of_hasCoveringDimLE (n := 0) hasCoveringDimLE_one_real
+    fun h ↦ not_hasFiniteCoveringDimLE_zero ℝ h.toFinite
 
 end HigherToposTheory

@@ -12,14 +12,15 @@ import Mathlib.Topology.Separation.Regular
 /-!
 # Infinitely connective sheaves on the Cantor space, the rationals and the interval
 
-`IsNConnective.isFinal_of_metrizableSpace` needs a bound for the covering dimension of every open
-subset. Let `X` be a second countable Hausdorff space with a basis of clopen subsets. Every subspace
-of `X` has the same properties, and such a space has covering dimension `0`: an open cover has a
-countable refinement by clopen subsets, which can be made disjoint. So the theorem applies to `X`,
-for example to the Cantor space `ℕ → Bool` and to the space of rational numbers.
+Let `X` be a second countable Hausdorff space with a basis of clopen subsets. Every subspace of `X`
+has the same properties, and such a space has covering dimension at most `0`: an open cover has a
+countable refinement by clopen subsets, which can be made disjoint. So
+`IsNConnective.isFinal_of_metrizableSpace` applies to `X`, for example to the Cantor space `ℕ → Bool`
+and to the space of rational numbers.
 
-The Cantor space is compact, but the complement of a point is not. So the theorem on the covering
-dimension of compact totally disconnected spaces does not give the bound for all open subsets.
+For the Cantor space the bound for the open subsets also follows from the bound for the space, by
+`HasCoveringDimLE.opens`. It does not follow from the theorem on compact totally disconnected spaces
+alone, because the complement of a point is not compact.
 
 In positive dimension we consider the unit interval. It has covering dimension `1`, and the bound
 for its open subsets is `HasCoveringDimLE.opens`.
