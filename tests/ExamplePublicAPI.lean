@@ -1083,3 +1083,14 @@ example : List Lean.Name :=
     ``HigherToposTheory.MarkedSimplicialPresheafDiagram.projectiveTrivialCofibrations,
     ``HigherToposTheory.coherentMarkedStraightening_map_projectiveTrivialCofibration,
     ``HigherToposTheory.identityStraighteningProjectiveLift_kan_exact]
+
+-- CompactArrowObjects
+example : List Lean.Name :=
+  [``HigherToposTheory.hasSmallKappaFilteredColimits_functorSimplicialSet,
+    ``HigherToposTheory.isSmallKappaContinuous_evalAtVertex,
+    ``HigherToposTheory.arrowEndpoint_eq_evalAtVertex,
+    ``HigherToposTheory.isSmallKappaContinuous_arrowEndpoint,
+    ``HigherToposTheory.IsKappaCompactLeftFibration.of_isCovariantHomotopyCartesian,
+    ``HigherToposTheory.IsKappaCompactLeftFibration.of_isPullback,
+    ``HigherToposTheory.isKappaCompactObject_arrow_of_endpoints,
+    ``HigherToposTheory.isKappaCompactObject_functorSimplicialSet_stdSimplexOne]
