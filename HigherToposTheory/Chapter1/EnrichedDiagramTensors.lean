@@ -258,6 +258,16 @@ def diagramHomEquiv (F G : D) (K : V) : (K ⟶ diagramHom F G) ≃ Graded K F G 
     (gradedCondition (diagramHomGraded F G) y z).pre_vertical f⟩ x
   right_inv p := GradedNatTrans.ext (funext fun x ↦ diagramHomLift_π p x)
 
+@[simp]
+theorem diagramHomEquiv_apply_app (F G : D) {K : V} (f : K ⟶ diagramHom F G) (x : C) :
+    (diagramHomEquiv F G K f).app x = f ≫ diagramHomπ F G x := by
+  rw [diagramHomEquiv, Equiv.coe_fn_mk]
+
+@[simp]
+theorem diagramHomEquiv_symm_apply (F G : D) {K : V} (p : Graded K F G) :
+    (diagramHomEquiv F G K).symm p = diagramHomLift p := by
+  rw [diagramHomEquiv, Equiv.coe_fn_symm_mk]
+
 /-- The enriched identity of a diagram, induced by its component identities. -/
 def diagramId (F : D) : 𝟙_ V ⟶ diagramHom F F :=
   diagramHomLift ⟨fun x ↦ eId V (F.toEnrichedFunctor.obj x), fun x y ↦

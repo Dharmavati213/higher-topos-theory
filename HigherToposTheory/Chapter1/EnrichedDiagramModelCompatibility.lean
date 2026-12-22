@@ -34,7 +34,7 @@ variable (S : EnrichedCotensors V A) (T : EnrichedTensors V A)
 
 /-- Cotensoring is contravariant in the parameter. Its restriction maps are the
 right mates of the tensor parameter maps. -/
-@[expose] def cotensorBifunctor : Vᵒᵖ ⥤ A ⥤ A where
+@[expose] def cotensorMateBifunctor : Vᵒᵖ ⥤ A ⥤ A where
   obj K := S.cotensorCoefficient T K.unop
   map {K L} j := conjugateEquiv (S.tensorCotensorAdjunction T K.unop)
     (S.tensorCotensorAdjunction T L.unop) (T.tensorBifunctor.flip.map j.unop)
@@ -43,7 +43,7 @@ right mates of the tensor parameter maps. -/
 
 /-- The two-variable adjunction for the chosen tensors and cotensors. -/
 def tensorCotensorParametrizedAdjunction :
-    T.tensorBifunctor.flip ⊣₂ S.cotensorBifunctor T :=
+    T.tensorBifunctor.flip ⊣₂ S.cotensorMateBifunctor T :=
   ParametrizedAdjunction.mk' (S.tensorCotensorAdjunction T) (by
     intro K L j X Y f
     apply ((S.tensorCotensorAdjunction T K).homEquiv X Y).symm.injective
@@ -57,7 +57,7 @@ def tensorCotensorParametrizedAdjunction :
       ← Adjunction.homEquiv_counit, Equiv.symm_apply_apply])
 
 @[simp]
-theorem tensorCotensorAdjunction_homEquiv (K : V) (X Y : A) (f : T.tensor X K ⟶ Y) :
+theorem tensorCotensorAdjunction_homEquiv_apply (K : V) (X Y : A) (f : T.tensor X K ⟶ Y) :
     (S.tensorCotensorAdjunction T K).homEquiv X Y f = S.tensorCotensorHomEquiv T K X Y f := by
   unfold tensorCotensorAdjunction Adjunction.adjunctionOfEquivRight
   erw [Adjunction.mkOfHomEquiv_homEquiv]
@@ -65,11 +65,11 @@ theorem tensorCotensorAdjunction_homEquiv (K : V) (X Y : A) (f : T.tensor X K �
 
 /-- The restriction map is the transpose of tensoring the parameter map followed by
 the counit at the larger parameter. -/
-theorem cotensorBifunctor_map_app {K L : V} (j : K ⟶ L) (Y : A) :
-    ((S.cotensorBifunctor T).map j.op).app Y =
+theorem cotensorMateBifunctor_map_app {K L : V} (j : K ⟶ L) (Y : A) :
+    ((S.cotensorMateBifunctor T).map j.op).app Y =
       S.tensorCotensorHomEquiv T K (S.cotensor Y L) Y
         ((T.tensorParameter (S.cotensor Y L)).map j ≫ (S.tensorCotensorAdjunction T L).counit.app Y) := by
-  erw [← tensorCotensorAdjunction_homEquiv, ← Equiv.symm_apply_eq, Adjunction.homEquiv_counit]
+  erw [← tensorCotensorAdjunction_homEquiv_apply, ← Equiv.symm_apply_eq, Adjunction.homEquiv_counit]
   exact conjugateEquiv_counit _ _ _ _
 
 end EnrichedCotensors
@@ -82,7 +82,7 @@ variable [ModelCategory V] [ModelCategory A] {T : EnrichedTensors V A}
 /-- The cotensor form of the pushout-product axiom, for a supplied pullback square. -/
 theorem IsModelCompatible.cotensor_fibration (hT : T.IsModelCompatible)
     {K L : V} {X Y : A} (j : K ⟶ L) (p : X ⟶ Y)
-    (Q : (S.cotensorBifunctor T).PullbackObjObj j p)
+    (Q : (S.cotensorMateBifunctor T).PullbackObjObj j p)
     (hj : cofibrations V j) (hp : fibrations A p) :
     fibrations A Q.π ∧
       ((weakEquivalences V j ∨ weakEquivalences A p) → weakEquivalences A Q.π) := by
@@ -120,9 +120,9 @@ variable (T : EnrichedTensors V A) (S : EnrichedCotensors V A)
 /-- Evaluation carries a cotensor restriction map to the target restriction map. -/
 @[simp]
 theorem diagramCotensors_parameterMap_component {K L : V} (j : K ⟶ L) (G : D) (x : C) :
-    component ((((diagramCotensors S).cotensorBifunctor (diagramTensors T)).map j.op).app G) x =
-      ((S.cotensorBifunctor T).map j.op).app (G.toEnrichedFunctor.obj x) := by
-  erw [EnrichedCotensors.cotensorBifunctor_map_app, EnrichedCotensors.cotensorBifunctor_map_app,
+    component ((((diagramCotensors S).cotensorMateBifunctor (diagramTensors T)).map j.op).app G) x =
+      ((S.cotensorMateBifunctor T).map j.op).app (G.toEnrichedFunctor.obj x) := by
+  erw [EnrichedCotensors.cotensorMateBifunctor_map_app, EnrichedCotensors.cotensorMateBifunctor_map_app,
     diagramTensorCotensorHomEquiv_component, component_comp, diagramTensors_parameterMap_component]
   congr 2
   let F : D := (diagramCotensors S).cotensor G L
@@ -134,9 +134,9 @@ theorem diagramCotensors_parameterMap_component {K L : V} (j : K ⟶ L) (G : D) 
     ((adj'.homEquiv _ B).symm_apply_eq.mp (adj'.homEquiv_symm_id B)).symm
   have hd : (adj.homEquiv F G) (adj.counit.app G) = 𝟙 F :=
     ((adj.homEquiv F G).symm_apply_eq.mp (adj.homEquiv_symm_id G)).symm
-  erw [← EnrichedCotensors.tensorCotensorAdjunction_homEquiv (diagramCotensors S) (diagramTensors T)
+  erw [← EnrichedCotensors.tensorCotensorAdjunction_homEquiv_apply (diagramCotensors S) (diagramTensors T)
       L F G (adj.counit.app G),
-    ← EnrichedCotensors.tensorCotensorAdjunction_homEquiv S T L _ _ (component (adj.counit.app G) x),
+    ← EnrichedCotensors.tensorCotensorAdjunction_homEquiv_apply S T L _ _ (component (adj.counit.app G) x),
     hd, component_id] at eq
   exact eq.symm.trans (h (G.toEnrichedFunctor.obj x)).symm
 
@@ -184,8 +184,8 @@ def evaluateTensorPushout {F G : D} {K L : V} {i : F ⟶ G} {j : K ⟶ L}
 include T in
 /-- Evaluation of a supplied cotensor pullback square, using its original projections and comparison. -/
 def evaluateCotensorPullback {F G : D} {K L : V} {j : K ⟶ L} {p : F ⟶ G}
-    (Q : ((diagramCotensors S).cotensorBifunctor (diagramTensors T)).PullbackObjObj j p) (x : C) :
-    (S.cotensorBifunctor T).PullbackObjObj j (component p x) where
+    (Q : ((diagramCotensors S).cotensorMateBifunctor (diagramTensors T)).PullbackObjObj j p) (x : C) :
+    (S.cotensorMateBifunctor T).PullbackObjObj j (component p x) where
   pt := Q.pt.toEnrichedFunctor.obj x
   fst := component Q.fst x
   snd := component Q.snd x
@@ -197,7 +197,7 @@ def evaluateCotensorPullback {F G : D} {K L : V} {j : K ⟶ L} {p : F ⟶ G}
     have eq := Q.isPullback.map (evaluation x)
     change IsPullback (component Q.fst x) (component Q.snd x)
       (component (((diagramCotensors S).cotensorCoefficient (diagramTensors T) K).map p) x)
-      (component ((((diagramCotensors S).cotensorBifunctor (diagramTensors T)).map j.op).app G) x) at eq
+      (component ((((diagramCotensors S).cotensorMateBifunctor (diagramTensors T)).map j.op).app G) x) at eq
     erw [diagramCotensors_coefficientMap_component, diagramCotensors_parameterMap_component] at eq
     exact eq
   π := component Q.π x
@@ -231,7 +231,7 @@ theorem diagramCotensors_fibration_projective (hT : T.IsModelCompatible)
     (hfib : fibrations D = projectiveFibrations)
     (hweak : weakEquivalences D = diagramWeakEquivalences)
     {K L : V} {F G : D} (j : K ⟶ L) (p : F ⟶ G)
-    (Q : ((diagramCotensors S).cotensorBifunctor (diagramTensors T)).PullbackObjObj j p)
+    (Q : ((diagramCotensors S).cotensorMateBifunctor (diagramTensors T)).PullbackObjObj j p)
     (hj : cofibrations V j) (hp : fibrations D p) :
     fibrations D Q.π ∧
       ((weakEquivalences V j ∨ weakEquivalences D p) → weakEquivalences D Q.π) := by
@@ -253,7 +253,7 @@ theorem diagramTensors_isModelCompatible_projective (hT : T.IsModelCompatible)
     (hweak : weakEquivalences D = diagramWeakEquivalences) :
     (diagramTensors (C := C) T).IsModelCompatible := by
   intro F G K L i j P hi hj
-  let R := (diagramCotensors (C := C) S).cotensorBifunctor (diagramTensors T)
+  let R := (diagramCotensors (C := C) S).cotensorMateBifunctor (diagramTensors T)
   let adj := (diagramCotensors (C := C) S).tensorCotensorParametrizedAdjunction (diagramTensors T)
   constructor
   · rw [← trivialFibrations_llp]
