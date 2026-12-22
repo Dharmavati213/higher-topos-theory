@@ -1634,3 +1634,4 @@ public import HigherToposTheory.Chapter5.AdjunctionFullSubcategories
 public import HigherToposTheory.Chapter6.TruncatedObjectLocalizations
 public import HigherToposTheory.Chapter6.TruncatedPresheafColimits
 public import HigherToposTheory.Chapter6.NTopoi
+public import HigherToposTheory.Chapter5.FilteredRepresentableColimitRetracts
