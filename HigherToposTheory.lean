@@ -1650,3 +1650,7 @@ public import HigherToposTheory.Chapter7.HypercompleteGlobalSections
 public import HigherToposTheory.Chapter6.DescentToDiscreteObjects
 public import HigherToposTheory.Chapter6.DiscreteObjectLimits
 public import HigherToposTheory.Chapter7.EffectiveEpimorphismZeroTruncation
+public import HigherToposTheory.Chapter5.PrecompositionTransport
+public import HigherToposTheory.Chapter6.HypercompleteMorphisms
+public import HigherToposTheory.Chapter6.HypercompleteMorphismDescent
+public import HigherToposTheory.Chapter7.InfinityToposHypercompleteMorphisms

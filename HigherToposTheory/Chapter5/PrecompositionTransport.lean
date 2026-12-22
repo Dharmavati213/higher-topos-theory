@@ -55,8 +55,8 @@ theorem isIso_nativePrecomposition_comp_iff_of_isFullyFaithful {F : C ⟶ D}
   have h₁ := h (f.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 1))
   change IsIso (preHom (eEdge (e.map F)) (eVertex D (F.app (op ⦋0⦌) z))) ↔
     IsIso (preHom (eEdge e) (eVertex C z))
-  exact (isIso_comp_left_iff _ _).symm.trans ((iff_of_eq (congrArg (fun k ↦ IsIso k) key.symm)).trans
-    (isIso_comp_right_iff _ _))
+  exact (isIso_comp_left_iff _ _).symm.trans
+    ((iff_of_eq (congrArg (fun k ↦ IsIso k) key.symm)).trans (isIso_comp_right_iff _ _))
 
 /-- Every map into the target of a trivial Kan fibration lifts to the source. -/
 theorem exists_comp_eq_of_trivialKanFibrations {X Y K : SSet.{u}} {F : X ⟶ Y}
@@ -78,8 +78,8 @@ theorem isIso_nativePrecomposition_comp_iff_of_trivialKanFibrations {F : C ⟶ D
         (categoricalEquivalence_of_rlp_monomorphisms hF))).1 z f
 
 set_option backward.isDefEq.respectTransparency false in
-/-- Let `F` be left adjoint to `G`. Then `Map(F f, z)` is an equivalence if and only if `Map(f, G z)`
-is one. -/
+/-- Let `F` be left adjoint to `G`. Then `Map(F f, z)` is an equivalence if and only if
+`Map(f, G z)` is one. -/
 theorem IsQuasicategoryLeftAdjoint.isIso_nativePrecomposition_comp_iff {F : C ⟶ D} {G : D ⟶ C}
     (hF : IsQuasicategoryLeftAdjoint F G) (z : D _⦋0⦌) (f : (Δ[1] : SSet.{u}) ⟶ C) :
     IsIso (nativePrecomposition z (f ≫ F)) ↔

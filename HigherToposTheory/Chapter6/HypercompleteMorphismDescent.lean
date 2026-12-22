@@ -27,7 +27,34 @@ import all HigherToposTheory.Chapter6.SlicePullbackSquares
 # Hypercomplete morphisms descend along effective epimorphisms
 
 [HTT Remark 6.5.2.22](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=692) (April 9, 2017,
-printed p. 674).
+printed p. 674): whether a morphism `f : x ⟶ y` is hypercomplete can be checked after base change
+along an effective epimorphism `y₀ ⟶ y`, or along a family `yᵢ ⟶ y` for which the induced morphism
+from the coproduct of the `yᵢ` to `y` is an effective epimorphism.
+
+## Main results
+
+* `ConnectivityAmbient.isHypercompleteMorphism_iff_of_isPullbackSquare`: one effective epimorphism.
+* `ConnectivityAmbient.isHypercompleteMorphism_iff_of_coproduct`: a family whose coproduct exists
+  and is universal. In an `∞`-topos every small family is allowed, see
+  `IsInfinityTopos.isHypercompleteMorphism_iff_of_coproduct`.
+* `isHypercompleteMorphism_map_sliceProjection_iff`: a morphism of a slice is hypercomplete if and
+  only if its image in the ambient `∞`-category is.
+
+## Outline of the proof
+
+Let `v` be the object `f` of the slice over `y`. We call `v` local along `e : u ⟶ y` if
+`Map(-, v)` inverts the `∞`-connective morphisms of the slice over `y` whose target
+maps to `y` through `e`. So `f` is hypercomplete when `v` is local along the identity of `y`.
+
+1. If the base change of `f` along `e` is hypercomplete, then `v` is local along `e`.
+2. `v` is local along the morphism from a universal colimit to `y` when it is local along its
+   restriction to each term. For, an `∞`-connective morphism over the colimit is the colimit of its
+   base changes, which are `∞`-connective, and `Map(-, v)` takes this colimit to a limit.
+3. For a family, the second step applies first to the coproduct of the `yᵢ`, and then to the Čech
+   nerve of the effective epimorphism from the coproduct to `y`.
+
+The printed proof writes `f` as the totalization of its base changes to the Čech nerve. We do not
+use totalizations, a factorization of `f`, or the disjointness of coproducts.
 -/
 
 public section
@@ -169,7 +196,8 @@ private theorem isHypercompleteMorphism_evaluatedEdge {v w : ((ihom (Δ[1] : SSe
     exact Equiv.symm_apply_apply _ _
   rw [IsHypercompleteMorphism, hside] at h ⊢
   have := mem_rightOrthogonal_of_isPullback (S := connectiveEdges C ⊤)
-    ((isCartesianEdge_arrowTarget_iff_isLimitDiagram _).1 hF) (by rwa [show edgeTarget _ = w from edgeMap_target F])
+    ((isCartesianEdge_arrowTarget_iff_isLimitDiagram _).1 hF)
+    (by rwa [show edgeTarget _ = w from edgeMap_target F])
   rwa [show edgeSource _ = v from edgeMap_source F] at this
 
 /-- A Cartesian morphism `ψ` over `q` and a Cartesian morphism `φ` over `ρ ≫ q` differ by a
@@ -185,7 +213,8 @@ private theorem exists_isCartesianHom {E S : SSet.{u}} [E.Quasicategory] [S.Quas
   obtain ⟨g, rfl, hg⟩ := hψ
   obtain ⟨f, rfl, hf⟩ := hφ
   obtain ⟨r, rfl⟩ := exists_homMk_eq ρ
-  obtain ⟨t⟩ := compStruct_of_homMk_comp_eq (show homMk r ≫ homMk (g.map p) = homMk (f.map p) from h)
+  obtain ⟨t⟩ := compStruct_of_homMk_comp_eq
+    (show homMk r ≫ homMk (g.map p) = homMk (f.map p) from h)
   have hmap {x y : E _⦋0⦌} (e : Edge x y) : SSet.yonedaEquiv.symm (e.map p).edge =
       SSet.yonedaEquiv.symm e.edge ≫ p := (SSet.yonedaEquiv_symm_comp _ _).symm
   obtain ⟨σ, h₀, h₁, -⟩ := hg.exists_triangle (SSet.yonedaEquiv.symm f.edge)
@@ -210,8 +239,8 @@ private theorem exists_isCartesianHom {E S : SSet.{u}} [E.Quasicategory] [S.Quas
         g.δ_one_yonedaEquiv_symm, Equiv.apply_symm_apply])
   exact ⟨homMk e, e, rfl, (Equiv.symm_apply_apply SSet.yonedaEquiv _).symm ▸ hc⟩
 
-/-- Let `k` be a base change of `f'` along `β'`, let `f₀` be a base change of `f` along `q₀`, and let
-`(i, j)` be an equivalence from `f'` to `f`. If `β'` factors through `q₀`, then `k` is a base change
+/-- Let `k` be a base change of `f'` along `β'`, let `f₀` be a base change of `f` along `q₀`, and
+let `(i, j)` be an equivalence from `f'` to `f`. If `β'` factors through `q₀`, then `k` is a base change
 of `f₀`; so `k` is hypercomplete if `f₀` is. -/
 private theorem isHypercompleteMorphism_of_factorization
     (hX : IsCartesianFibration (arrowEndpoint C 1)) {p b x' y' x y x₀ y₀ : C _⦋0⦌}
@@ -454,8 +483,8 @@ private theorem homMk_comp_augmentation (V : AugmentedSimplicialObjectIn C)
       (augmentedEmptyIsTerminal.from augmentedZero)) = homMk (e.map V) := by
   have he : augmentedOrdinalEdge (r ≫ augmentedEmptyIsTerminal.from augmentedZero) = e :=
     nerve.homEquiv.injective (augmentedEmptyIsTerminal.hom_ext _ _)
-  rw [AugmentedSimplicialObjectIn.homMk_structureEdge_comp, AugmentedSimplicialObjectIn.structureEdge,
-    he]
+  rw [AugmentedSimplicialObjectIn.homMk_structureEdge_comp,
+    AugmentedSimplicialObjectIn.structureEdge, he]
   rfl
 
 omit [C.Quasicategory] in
@@ -542,15 +571,16 @@ private theorem localAlong_overcategoryVertex (hC : ConnectivityAmbient C) {x' x
     (q' := q'.ofEq rfl (simplicialOvercategoryProjection_overcategoryVertex f).symm) hs
     ⟨h.left, h.top, h.bottom, by rw [overVertexEdgeStruct_overcategoryVertex]; exact h.right⟩ hf'
 
-/-- **HTT Remark 6.5.2.22**, for one effective epimorphism. In a pullback square with left side `f'`,
-right side `f` and bottom side an effective epimorphism, `f'` is hypercomplete if and only if `f`
+/-- **HTT Remark 6.5.2.22**, for one effective epimorphism. In a pullback square with left side
+`f'`, right side `f` and bottom side an effective epimorphism, `f'` is hypercomplete if and only if `f`
 is. -/
 theorem ConnectivityAmbient.isHypercompleteMorphism_iff_of_isPullbackSquare
     (hC : ConnectivityAmbient C) {x' x y' y : C _⦋0⦌} {f' : Edge x' y'} {q' : Edge x' x}
     {q : Edge y' y} {f : Edge x y} {s : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ C} (hs : IsPullbackSquare s)
     (h : IsSquareWithSides s f' q' q f) (hq : IsEffectiveEpimorphism q) :
     IsHypercompleteMorphism f' ↔ IsHypercompleteMorphism f :=
-  ⟨fun hf' ↦ isHypercompleteMorphism_of_localAlong hC hq (localAlong_overcategoryVertex hC hs h hf'),
+  ⟨fun hf' ↦ isHypercompleteMorphism_of_localAlong hC hq
+    (localAlong_overcategoryVertex hC hs h hf'),
     hs.isHypercompleteMorphism_left h⟩
 
 /-- **HTT Remark 6.5.2.22.** Let `c` exhibit an object `t` as the coproduct of a family `(yᵢ)`, with
