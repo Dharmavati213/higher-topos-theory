@@ -25,8 +25,8 @@ import all HigherToposTheory.Chapter7.RelativeSingularSectionsSheaf
 
 Let `X` be a locally compact Hausdorff space of finite covering dimension whose open subsets are
 paracompact. We show that `X` has trivial shape if `X` is contractible and has a basis of
-contractible open subsets. In other words, `K ⟶ Γ(X, K)` is an equivalence for every space `K`, where
-the target is the space of global sections of the constant sheaf.
+contractible open subsets. In other words, `K ⟶ Γ(X, K)` is an equivalence for every space `K`,
+where the target is the space of global sections of the constant sheaf.
 
 * `hasTrivialSheafShape_of_contractibleSpace`: the statement above.
 * `hasTrivialSheafShape_of_convex`: locally compact convex subsets of finite covering dimension of a
@@ -42,8 +42,8 @@ morphism `e` from `G` to the direct image of the corresponding sheaf on a point,
 equivalence on the sections over contractible neighbourhoods of `x`. So `e` is an equivalence on
 global sections and on stalks at `x`. It follows formally that the counit `c(Γ(G)) ⟶ G` is an
 equivalence on stalks at `x`, where `c` is the constant sheaf functor
-(`isIso_map_counit_app`). Since the dimension is finite, the counit is an equivalence, and hence so is
-the unit at `Γ(G)`. For `T = |K|` the space `Γ(G)` is equivalent to `K`.
+(`isIso_map_counit_app`). Since the dimension is finite, the counit is an equivalence, and hence so
+is the unit at `Γ(G)`. For `T = |K|` the space `Γ(G)` is equivalent to `K`.
 
 The basis of contractible open subsets is used to compute the stalks of `G`.
 -/
@@ -70,8 +70,8 @@ section Categories
 variable {S : Type u₁} [Category.{v₁} S] {M : Type u₂} [Category.{v₂} M] {P : Type u₃}
   [Category.{v₃} P]
 
-/-- Let `c ⊣ Γ` and `T ⊣ R` be adjunctions, where `T` can be composed with `c`. Let `e : G ⟶ R(A)` be
-a morphism which `Γ` and `T` send to isomorphisms. If the counits of `T ⊣ R` and of the composite
+/-- Let `c ⊣ Γ` and `T ⊣ R` be adjunctions, where `T` can be composed with `c`. Let `e : G ⟶ R(A)`
+be a morphism which `Γ` and `T` send to isomorphisms. If the counits of `T ⊣ R` and of the composite
 adjunction are isomorphisms at `A`, then `T` sends the counit `c(Γ(G)) ⟶ G` to an isomorphism. -/
 private theorem isIso_map_counit_app {c : S ⥤ M} {Γ : M ⥤ S} {T : M ⥤ P} {R : P ⥤ M} (adj : c ⊣ Γ)
     (adj' : T ⊣ R) {G : M} {A : P} (e : G ⟶ R.obj A) [IsIso (Γ.map e)] [IsIso (T.map e)]
@@ -348,7 +348,8 @@ private theorem isIso_counit_singularSheaf {n : ℕ} (hX : HasCoveringDimLE X n)
   have := (ff.ofIso e₂).faithful
   let e : HomotopyCategory.mk (singularSheaf T X) ⟶
     R.obj (HomotopyCategory.mk (singularSheaf T PUnit.{u + 1})) := homMk f
-  have : IsIso ((mapHomotopyCategory (sheafGlobalSections (ULift.{u + 1} X) spaces.{u})).map e) := hΓ
+  have : IsIso ((mapHomotopyCategory (sheafGlobalSections (ULift.{u + 1} X) spaces.{u})).map e) :=
+    hΓ
   have : IsIso ((mapHomotopyCategory (sheafPullback i)).map e) := hT
   have h₂ := isIso_map_counit_app adj adj' e
   rw [← hε] at h₂
@@ -406,7 +407,8 @@ private theorem nonempty_iso_globalSections_singularSheaf [ContractibleSpace X] 
         ((simplicialGeometricWeakEquivalences_iff_isIso_toKanHomotopyCategory_map _).1
           (simplicialGeometricWeakEquivalences_unit A.obj)))
   let i₂ : HomotopyCategory.mk (spaces.ofKan B) ≅ HomotopyCategory.mk (spaces.ofKan C) :=
-    (nonempty_iso_of_hasSimplicialHomotopyInverse (A := B) (B := C) (singularPresheafPUnitIso T).hom (by
+    (nonempty_iso_of_hasSimplicialHomotopyInverse (A := B) (B := C)
+      (singularPresheafPUnitIso T).hom (by
       have : B.obj.KanComplex := B.property
       have : C.obj.KanComplex := C.property
       exact (isIso_toKanHomotopyCategory_map_iff_of_kan _).1 inferInstance)).some
@@ -443,8 +445,8 @@ theorem hasTrivialSheafShape_of_contractibleSpace {n : ℕ} (hX : HasCoveringDim
   have h := adj.right_triangle_components (HomotopyCategory.mk (singularSheaf |A.obj| X))
   exact IsIso.of_isIso_fac_right (hh := IsIso.id _) h
 
-/-- **Convex sets have trivial shape.** Let `s` be a nonempty convex subset of a normed space which is
-locally compact and of finite covering dimension. Then `s` has trivial shape. -/
+/-- **Convex sets have trivial shape.** Let `s` be a nonempty convex subset of a normed space which
+is locally compact and of finite covering dimension. Then `s` has trivial shape. -/
 theorem hasTrivialSheafShape_of_convex {E : Type u} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {s : Set E} (hs : Convex ℝ s) (hne : s.Nonempty) [LocallyCompactSpace s] {n : ℕ}
     (hn : HasCoveringDimLE s n) : HasTrivialSheafShape (ULift.{u + 1} s) := by

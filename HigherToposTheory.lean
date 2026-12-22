@@ -1389,3 +1389,9 @@ public import HigherToposTheory.Chapter7.SievePresheaves
 public import HigherToposTheory.Chapter7.StalkFunctors
 public import HigherToposTheory.Chapter7.StalkwiseEquivalences
 public import HigherToposTheory.Chapter5.IndObjects
+public import HigherToposTheory.Chapter5.FullyFaithfulLeftAdjoints
+public import HigherToposTheory.Chapter5.LeftAdjointUniqueness
+public import HigherToposTheory.Chapter7.InverseImageSheaves
+public import HigherToposTheory.Chapter7.StrictSheafMorphisms
+public import HigherToposTheory.Chapter7.CellLikeSheafMaps
+public import HigherToposTheory.Chapter7.ContractibleSpaceShape

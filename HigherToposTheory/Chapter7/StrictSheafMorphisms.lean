@@ -41,30 +41,30 @@ section Arrows
 variable {C : Type u} [SmallCategory C] {F F' : C ⥤ SSet.{u}} (τ : F ⟶ F')
 
 /-- A natural transformation of functors on `C` as a functor on `C × [1]`. -/
-private def natTransProdInterval : C × ULift.{u} (Fin 2) ⥤ SSet.{u} :=
+private def transfDiagram : C × ULift.{u} (Fin 2) ⥤ SSet.{u} :=
   CategoryTheory.Prod.swap _ _ ⋙ Functor.uncurry.obj
     ((show Monotone (ULift.down : ULift.{u} (Fin 2) → Fin 2) from fun _ _ h ↦ h).functor ⋙
       ComposableArrows.mk₁ τ)
 
-private theorem prodIntervalIncl_zero_natTransProdInterval : prodIntervalIncl C 0 ⋙ natTransProdInterval τ = F :=
+private theorem prodIntervalIncl_zero_transfDiagram : prodIntervalIncl C 0 ⋙ transfDiagram τ = F :=
   CategoryTheory.Functor.ext (fun _ ↦ rfl) fun c d f ↦ by
     change (((ComposableArrows.mk₁ τ).map (𝟙 0)).app c ≫ F.map f) = 𝟙 _ ≫ F.map f ≫ 𝟙 _
     rw [CategoryTheory.Functor.map_id, Category.comp_id]
     rfl
 
-private theorem prodIntervalIncl_one_natTransProdInterval : prodIntervalIncl C 1 ⋙ natTransProdInterval τ = F' :=
+private theorem prodIntervalIncl_one_transfDiagram : prodIntervalIncl C 1 ⋙ transfDiagram τ = F' :=
   CategoryTheory.Functor.ext (fun _ ↦ rfl) fun c d f ↦ by
     change (((ComposableArrows.mk₁ τ).map (𝟙 1)).app c ≫ F'.map f) = 𝟙 _ ≫ F'.map f ≫ 𝟙 _
     rw [CategoryTheory.Functor.map_id, Category.comp_id]
     rfl
 
-private theorem natTransProdInterval_map_prodIntervalArrow (c : C) :
-    (natTransProdInterval τ).map (prodIntervalArrow c) = τ.app c := by
+private theorem transfDiagram_map_prodIntervalArrow (c : C) :
+    (transfDiagram τ).map (prodIntervalArrow c) = τ.app c := by
   change τ.app c ≫ F'.map (𝟙 c) = τ.app c
   rw [CategoryTheory.Functor.map_id, Category.comp_id]
 
-private theorem natTransProdInterval_kanComplex (hF : ∀ c, (F.obj c).KanComplex)
-    (hF' : ∀ c, (F'.obj c).KanComplex) : ∀ a, ((natTransProdInterval τ).obj a).KanComplex := by
+private theorem transfDiagram_kanComplex (hF : ∀ c, (F.obj c).KanComplex)
+    (hF' : ∀ c, (F'.obj c).KanComplex) : ∀ a, ((transfDiagram τ).obj a).KanComplex := by
   rintro ⟨c, ⟨i⟩⟩
   fin_cases i
   · exact hF c
@@ -92,17 +92,17 @@ theorem exists_edge_sheafOfDiagram_of_natTrans (hF : ∀ V, (F.obj V).KanComplex
         (τ.app (op ((Homeomorph.ulift.{u + 1, u} (X := X)).opensCongr V))) →
       IsIso (homMk (sheafValueMap f V)) := by
   let φ := (Homeomorph.ulift.{u + 1, u} (X := X)).opensCongr
-  let K := natTransProdInterval τ
-  have hK := natTransProdInterval_kanComplex τ hF hF'
+  let K := transfDiagram τ
+  have hK := transfDiagram_kanComplex τ hF hF'
   let H : nerve (Opens (ULift.{u + 1} X))ᵒᵖ ⊗ (Δ[1] : SSet.{u + 1}) ⟶ spaces.{u} :=
     (nerveOpLiftIso φ).hom ▷ Δ[1] ≫ strictKanArrowDiagram K hK
   have h₀ : ι₀ ≫ H = strictPresheafDiagramOfSpace F hF := by
     rw [SSet.ι₀_comp_assoc, ι₀_strictKanArrowDiagram]
-    exact congrArg (_ ≫ ·) (strictKanDiagramNerve_eq_of_eq (prodIntervalIncl_zero_natTransProdInterval τ)
+    exact congrArg (_ ≫ ·) (strictKanDiagramNerve_eq_of_eq (prodIntervalIncl_zero_transfDiagram τ)
       _ _)
   have h₁ : ι₁ ≫ H = strictPresheafDiagramOfSpace F' hF' := by
     rw [SSet.ι₁_comp_assoc, ι₁_strictKanArrowDiagram]
-    exact congrArg (_ ≫ ·) (strictKanDiagramNerve_eq_of_eq (prodIntervalIncl_one_natTransProdInterval τ)
+    exact congrArg (_ ≫ ·) (strictKanDiagramNerve_eq_of_eq (prodIntervalIncl_one_transfDiagram τ)
       _ _)
   let : ((ihom (nerve (Opens (ULift.{u + 1} X))ᵒᵖ)).obj spaces.{u}).Quasicategory :=
     functorSimplicialSet_quasicategory _ _
@@ -131,7 +131,7 @@ theorem exists_edge_sheafOfDiagram_of_natTrans (hF : ∀ V, (F.obj V).KanComplex
     rw [h₂]
     refine isIso_homMk_of_edge_eq _ _ h₃.symm (isIso_homMk_spacesEdgeOfHom _ ?_)
     change HasSimplicialHomotopyInverse (K.map _)
-    rwa [natTransProdInterval_map_prodIntervalArrow]
+    rwa [transfDiagram_map_prodIntervalArrow]
   exact isIso_homMk_of_edge_eq _ _ rfl h₄
 
 end

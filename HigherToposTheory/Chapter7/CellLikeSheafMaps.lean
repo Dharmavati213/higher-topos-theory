@@ -38,6 +38,7 @@ This is a form for topological spaces of [HTT Corollary
   is hypercomplete, see `isFullyFaithful_sheafPullback_of_hasTrivialSheafShape_fibre`.
 * `isFullyFaithful_sheafPullback_fst`: the case of a projection `Y × K ⟶ Y`.
 * `isIso_map_sheafPullback_iff_isStalkEquivalence`: the inverse image to a point is the stalk.
+* `surjective_of_isFullyFaithful_sheafPullback`: if `p^*` is fully faithful, then `p` is surjective.
 * `isIso_unit_map_sheafEvaluation`: if `p^*` is fully faithful, then `Γ(V, F) ⟶ Γ(p⁻¹ V, p^* F)` is
   an equivalence (Vietoris–Begle).
 * `areHomotopic_shape_of_isFullyFaithful`: in this case `X` and `Y` have the same shape.
@@ -318,10 +319,10 @@ private abbrev restrictPoint (y : Y) : (sheavesOfSpace Y spaces.{u} : SSet.{u + 
   sheafInverseImage.{u + 1, u} hasLeftExactFilteredColimits_spaces admitsSmallLimits_spaces
     (pointMap_isClosedEmbedding y).injective
 
-/-- Let `i` be the inclusion of a point `y`. The restriction of `f` along `i` is an equivalence if and
-only if `f` is an equivalence on stalks at `y`. -/
-private theorem isIso_map_sheafInverseImage_iff {T : Type (u + 1)} [TopologicalSpace T] [Small.{u} T]
-    [Subsingleton T] [CompactSpace T] {i : C(T, Y)} (hi : Function.Injective i)
+/-- Let `i` be the inclusion of a point `y`. The restriction of `f` along `i` is an equivalence
+if and only if `f` is an equivalence on stalks at `y`. -/
+private theorem isIso_map_sheafInverseImage_iff {T : Type (u + 1)} [TopologicalSpace T]
+    [Small.{u} T] [Subsingleton T] [CompactSpace T] {i : C(T, Y)} (hi : Function.Injective i)
     {F G : (sheavesOfSpace Y spaces.{u} : SSet.{u + 1}) _⦋0⦌} (f : Edge F G) {y : Y} (t : T)
     (ht : i t = y) :
     IsIso (homMk (f.map (sheafInverseImage.{u + 1, u} hasLeftExactFilteredColimits_spaces
@@ -364,13 +365,15 @@ private theorem isIso_map_sheafInverseImage_iff {T : Type (u + 1)} [TopologicalS
       (hQ.base.trans hQ'.base.symm ▸ AreHomotopic.refl _) hQ.2 hQ.3 hQ'.2 hQ'.3).1 h,
       fun h ↦ h Q hQ⟩)
 
-/-- **The inverse image to a point is the stalk.** Let `i : T ⟶ Y` be a map from a space `T` with one
-point `t`. Then `i^* f` is an equivalence if and only if `f` is an equivalence on stalks at `i(t)`. -/
+/-- **The inverse image to a point is the stalk.** Let `i : T ⟶ Y` be a map from a space `T` with
+one point `t`. Then `i^* f` is an equivalence if and only if `f` is an equivalence on stalks at
+`i(t)`. -/
 theorem isIso_map_sheafPullback_iff_isStalkEquivalence {T : Type (u + 1)} [TopologicalSpace T]
     [Small.{u} T] [Subsingleton T] (i : C(T, Y))
     {F G : (sheavesOfSpace Y spaces.{u} : SSet.{u + 1}) _⦋0⦌} (f : Edge F G) (t : T) :
     IsIso (homMk (f.map (sheafPullback i))) ↔ IsStalkEquivalence f (i t) := by
-  have hi : IsClosedEmbedding i := i.continuous.isClosedEmbedding (Function.injective_of_subsingleton i)
+  have hi : IsClosedEmbedding i :=
+    i.continuous.isClosedEmbedding (Function.injective_of_subsingleton i)
   have h := (sheafPullback_isLeftAdjoint i).areHomotopic_leftAdjoint
     (sheafInverseImage_isLeftAdjoint.{u + 1, u} hasLeftExactFilteredColimits_spaces
       admitsSmallLimits_spaces hi)
@@ -509,8 +512,8 @@ theorem hasTrivialSheafShape_preimage_of_isFullyFaithful (hp : IsProperMap p)
   exact hasTrivialSheafShape_fibre_of_isFullyFaithful (isProperMap_uliftContinuousMap hp) h
     (injective_fibreInclusion p y) (range_fibreInclusion p ⟨y⟩)
 
-/-- A proper map `p` with fully faithful `p^*` is surjective. For example, `p^*` is not fully faithful
-if `p` is the inclusion of a proper closed subset. -/
+/-- A proper map `p` with fully faithful `p^*` is surjective. For example, `p^*` is not fully
+faithful if `p` is the inclusion of a proper closed subset. -/
 theorem surjective_of_isFullyFaithful_sheafPullback (hp : IsProperMap p)
     (h : SimplicialMap.IsFullyFaithful (sheafPullback (uliftContinuousMap.{u, u + 1} p))) :
     Function.Surjective p := fun y ↦

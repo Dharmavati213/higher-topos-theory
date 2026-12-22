@@ -209,7 +209,8 @@ private theorem exists_trivialKanFibrations [Small.{u} P] :
       ((forall_bothObjects_iff P F).1 ((mem_fullSubcategory_obj_zero _ _).1 hF)).2
   refine ⟨s, trivialKanFibrations_restriction_of_isPointwiseRightKan (principalIso P)
     (principalIso_hom_ι P) (forall_bothObjects_iff P)
-    (fun F₀ _ x ↦ exists_limit_rightCommaLink _ x _) (fullSubcategoryPre_ι _ _), fullSubcategoryPre_ι _ _⟩
+    (fun F₀ _ x ↦ exists_limit_rightCommaLink _ x _) (fullSubcategoryPre_ι _ _),
+    fullSubcategoryPre_ι _ _⟩
 
 private def presheavesLowerSetIso [Small.{u} P] :
     PresheafAmbient.presheaves.{u, u + 1} (nerve (Shrink.{u} (LowerSet P))) ≅
