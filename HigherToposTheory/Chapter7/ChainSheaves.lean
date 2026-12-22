@@ -53,21 +53,23 @@ variable {T : Type}
 /-! ### Homotopies -/
 
 /-- Apply `g` to the vertices `σⱼ` with `b j = 1` and `f` to the other vertices. -/
-@[expose] def prism (f g : T → T) {n : SimplexCategoryᵒᵖ} (b : Fin (n.unop.len + 1) → Fin 2)
-    (σ : Chain T n) : Chain T n := fun j ↦ if b j = 1 then g (σ j) else f (σ j)
+@[expose] def vertexPrism (f g : T → T) {n : SimplexCategoryᵒᵖ}
+    (b : Fin (n.unop.len + 1) → Fin 2) (σ : Chain T n) : Chain T n :=
+  fun j ↦ if b j = 1 then g (σ j) else f (σ j)
 
-theorem prism_zero (f g : T → T) {n : SimplexCategoryᵒᵖ} (σ : Chain T n) :
-    prism f g (fun _ ↦ 0) σ = f ∘ σ := funext fun _ ↦ ite_eq_right zero_ne_one
+theorem vertexPrism_zero (f g : T → T) {n : SimplexCategoryᵒᵖ} (σ : Chain T n) :
+    vertexPrism f g (fun _ ↦ 0) σ = f ∘ σ := funext fun _ ↦ ite_eq_right zero_ne_one
 
-theorem prism_one (f g : T → T) {n : SimplexCategoryᵒᵖ} (σ : Chain T n) :
-    prism f g (fun _ ↦ 1) σ = g ∘ σ := funext fun _ ↦ ite_eq_left rfl
+theorem vertexPrism_one (f g : T → T) {n : SimplexCategoryᵒᵖ} (σ : Chain T n) :
+    vertexPrism f g (fun _ ↦ 1) σ = g ∘ σ := funext fun _ ↦ ite_eq_left rfl
 
 /-- The condition under which `f` and `g`, applied to the vertices of simplices, induce homotopic
 maps from the chains on `p` to the chains on `q`. It says that omitting the simplices outside `p`
 and outside `q` is compatible with the faces and degeneracies of the simplices of a prism. -/
 @[expose] def IsChainHomotopy (p q : ∀ n, Set (Chain T n)) (f g : T → T) : Prop :=
   ∀ {m n : SimplexCategoryᵒᵖ} (θ : m ⟶ n) (b : Fin (m.unop.len + 1) → Fin 2), Monotone b →
-    ∀ σ ∈ p m, Chain.map θ (prism f g b σ) ∈ q n → Chain.map θ σ ∈ p n ∧ prism f g b σ ∈ q m
+    ∀ σ ∈ p m, Chain.map θ (vertexPrism f g b σ) ∈ q n →
+      Chain.map θ σ ∈ p n ∧ vertexPrism f g b σ ∈ q m
 
 /-- The simplices in `p` can be contracted in `q`: there is a map `f` which is homotopic to the
 identity and to a map `g` which sends no simplex of `p` into `q`. -/
@@ -105,14 +107,14 @@ private theorem IsChainHomotopy.left {p q : ∀ n, Set (Chain T n)} (h : IsChain
     {m n : SimplexCategoryᵒᵖ} (θ : m ⟶ n) (σ) (hσ : σ ∈ p m) (hf : Chain.map θ (f ∘ σ) ∈ q n) :
     Chain.map θ σ ∈ p n ∧ f ∘ σ ∈ q m := by
   have := h θ (fun _ ↦ 0) monotone_const σ hσ
-  rw [prism_zero] at this
+  rw [vertexPrism_zero] at this
   exact this hf
 
 private theorem IsChainHomotopy.right {p q : ∀ n, Set (Chain T n)} (h : IsChainHomotopy p q f g)
     {m n : SimplexCategoryᵒᵖ} (θ : m ⟶ n) (σ) (hσ : σ ∈ p m) (hg : Chain.map θ (g ∘ σ) ∈ q n) :
     Chain.map θ σ ∈ p n ∧ g ∘ σ ∈ q m := by
   have := h θ (fun _ ↦ 1) monotone_const σ hσ
-  rw [prism_one] at this
+  rw [vertexPrism_one] at this
   exact this hg
 
 /-- The prism homotopy. -/
@@ -121,29 +123,29 @@ private noncomputable def prismHomotopy (h : IsChainHomotopy (p i) (p j) f g) {K
     SSet.Homotopy (φ ≫ vertexMap (hp := hp) h.left) (φ ≫ vertexMap h.right) where
   h :=
     { app n := TypeCat.ofHom fun x ↦
-        (⟨push (p j n) (prism f g (edgeVertices x.2)) (φ.app n x.1).1, push_mem _ _⟩ :
+        (⟨push (p j n) (vertexPrism f g (edgeVertices x.2)) (φ.app n x.1).1, push_mem _ _⟩ :
           chains A (p j n))
       naturality m n θ := by
         ext ⟨t, b⟩
         refine Subtype.ext ?_
         have h' : (φ.app n (K.map θ t)).1 = push (p i n) (Chain.map θ) (φ.app m t).1 :=
           congrArg Subtype.val (ConcreteCategory.congr_hom (φ.naturality θ) t)
-        change push (p j n) (prism f g (edgeVertices b ∘ θ.unop.toOrderHom))
+        change push (p j n) (vertexPrism f g (edgeVertices b ∘ θ.unop.toOrderHom))
             (φ.app n (K.map θ t)).1 =
-          push (p j n) (Chain.map θ) (push (p j m) (prism f g (edgeVertices b)) (φ.app m t).1)
+          push (p j n) (Chain.map θ) (push (p j m) (vertexPrism f g (edgeVertices b)) (φ.app m t).1)
         rw [h']
-        exact (push_push (Chain.map θ) (prism f g (edgeVertices b ∘ θ.unop.toOrderHom)) _
+        exact (push_push (Chain.map θ) (vertexPrism f g (edgeVertices b ∘ θ.unop.toOrderHom)) _
           fun σ hσ h' ↦ (h θ _ (monotone_edgeVertices b) σ
             (mem_of_mem_support (φ.app m t).2 hσ) h').1).trans
-          (push_push (prism f g (edgeVertices b)) (Chain.map θ) _ fun σ hσ h' ↦
+          (push_push (vertexPrism f g (edgeVertices b)) (Chain.map θ) _ fun σ hσ h' ↦
             (h θ _ (monotone_edgeVertices b) σ
               (mem_of_mem_support (φ.app m t).2 hσ) h').2).symm }
   h₀ := by
     ext n t
-    exact Subtype.ext (push_congr _ _ _ fun σ _ ↦ prism_zero f g σ)
+    exact Subtype.ext (push_congr _ _ _ fun σ _ ↦ vertexPrism_zero f g σ)
   h₁ := by
     ext n t
-    exact Subtype.ext (push_congr _ _ _ fun σ _ ↦ prism_one f g σ)
+    exact Subtype.ext (push_congr _ _ _ fun σ _ ↦ vertexPrism_one f g σ)
   rel := by
     ext n ⟨⟨t, ht⟩, -⟩
     exact ht.elim

@@ -88,7 +88,7 @@ instance : PartialOrder PseudoSphere where
     rintro x y (rfl | h) (h' | h')
     exacts [rfl, rfl, h'.symm, (lt_asymm h h').elim]
 
-theorem le_iff {x y : PseudoSphere} : x ≤ y ↔ x = y ∨ y.level < x.level := Iff.rfl
+theorem le_iff_eq_or_level_lt {x y : PseudoSphere} : x ≤ y ↔ x = y ∨ y.level < x.level := Iff.rfl
 
 theorem level_le_of_le {x y : PseudoSphere} (h : x ≤ y) : y.level ≤ x.level := by
   rcases h with rfl | h
@@ -272,12 +272,12 @@ private theorem isChainHomotopy_nerveOver {U V : (CompactOpen (ULift.{u} PseudoS
     IsChainHomotopy (nerveOver U) (nerveOver V) f g := by
   rintro m n θ b hb σ ⟨hσ, -⟩ ⟨-, j, hj⟩
   refine ⟨⟨monotone_map θ hσ, j, hVU ?_⟩, fun i i' hi ↦ ?_, _, hj⟩
-  · change ULift.up (prism f g b σ (θ.unop.toOrderHom j)) ∈ _ at hj
-    unfold prism at hj
+  · change ULift.up (vertexPrism f g b σ (θ.unop.toOrderHom j)) ∈ _ at hj
+    unfold vertexPrism at hj
     split_ifs at hj
     exacts [hgV _ hj, hfV _ hj]
   · have := hb hi
-    unfold prism
+    unfold vertexPrism
     split_ifs
     · exact hg (hσ hi)
     · omega
