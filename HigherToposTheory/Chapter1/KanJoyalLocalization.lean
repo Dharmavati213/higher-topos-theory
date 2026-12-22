@@ -122,13 +122,13 @@ theorem isIso_toKanQuillenHoCat_map_iff {X Y : SSet.{u}} (f : X ⟶ Y) :
 /-- The left derived functor of the identity, from the homotopy category of `∞`-categories to
 that of spaces. -/
 noncomputable abbrev joyalToKanHoCat : JoyalHoCat.{u} ⥤ KanQuillenHoCat.{u} :=
-  @LeftBousfieldLocalization.derivedIdentity SSet.{u} _ joyalModelCategory.{u}
+  @LeftBousfieldLocalization.leftDerivedIdentity SSet.{u} _ joyalModelCategory.{u}
     kanQuillenBousfieldLocalization.{u}
 
 /-- The right derived functor of the identity, from the homotopy category of spaces to that of
 `∞`-categories. -/
 noncomputable abbrev kanToJoyalHoCat : KanQuillenHoCat.{u} ⥤ JoyalHoCat.{u} :=
-  @LeftBousfieldLocalization.derivedInclusion SSet.{u} _ joyalModelCategory.{u}
+  @LeftBousfieldLocalization.rightDerivedIdentity SSet.{u} _ joyalModelCategory.{u}
     kanQuillenBousfieldLocalization.{u}
 
 /-- The derived adjunction of the identity Quillen adjunction. -/
@@ -140,32 +140,32 @@ noncomputable abbrev joyalKanHoCatAdjunction :
 /-- The left derived functor does nothing to simplicial sets and maps between them. -/
 noncomputable def joyalToKanHoCatIso :
     toJoyalHoCat.{u} ⋙ joyalToKanHoCat.{u} ≅ toKanQuillenHoCat.{u} :=
-  @LeftBousfieldLocalization.derivedIdentityIso SSet.{u} _ joyalModelCategory.{u}
+  @LeftBousfieldLocalization.leftDerivedIdentityIso SSet.{u} _ joyalModelCategory.{u}
     kanQuillenBousfieldLocalization.{u}
 
 /-- The homotopy category of spaces is the localization of the homotopy category of
 `∞`-categories at the classes of the weak homotopy equivalences. -/
 instance joyalToKanHoCat_isLocalization : joyalToKanHoCat.{u}.IsLocalization
     (simplicialGeometricWeakEquivalences.{u}.map toJoyalHoCat.{u}) :=
-  @LeftBousfieldLocalization.derivedIdentity_isLocalization SSet.{u} _ joyalModelCategory.{u}
+  @LeftBousfieldLocalization.leftDerivedIdentity_isLocalization SSet.{u} _ joyalModelCategory.{u}
     kanQuillenBousfieldLocalization.{u}
 
 /-- The homotopy category of spaces embeds fully faithfully in that of `∞`-categories. -/
 noncomputable def kanToJoyalHoCatFullyFaithful : kanToJoyalHoCat.{u}.FullyFaithful :=
-  @LeftBousfieldLocalization.derivedInclusionFullyFaithful SSet.{u} _ joyalModelCategory.{u}
+  @LeftBousfieldLocalization.rightDerivedIdentityFullyFaithful SSet.{u} _ joyalModelCategory.{u}
     kanQuillenBousfieldLocalization.{u}
 
 /-- The embedding sends a Kan complex to itself, regarded as an `∞`-category. -/
 noncomputable def kanToJoyalHoCatIso (K : SSet.{u}) [hK : K.KanComplex] :
     toJoyalHoCat.obj K ≅ kanToJoyalHoCat.obj (toKanQuillenHoCat.obj K) :=
-  @LeftBousfieldLocalization.derivedInclusionIso SSet.{u} _ joyalModelCategory.{u}
+  @LeftBousfieldLocalization.rightDerivedIdentityIso SSet.{u} _ joyalModelCategory.{u}
     kanQuillenBousfieldLocalization.{u} K hK
 
 /-- The essential image of the embedding consists of the Kan complexes. -/
 theorem kanToJoyalHoCat_essImage_iff (X : JoyalHoCat.{u}) :
     kanToJoyalHoCat.essImage X ↔
       ∃ K : SSet.{u}, K.KanComplex ∧ Nonempty (toJoyalHoCat.obj K ≅ X) :=
-  @LeftBousfieldLocalization.derivedInclusion_essImage_iff SSet.{u} _ joyalModelCategory.{u}
+  @LeftBousfieldLocalization.rightDerivedIdentity_essImage_iff SSet.{u} _ joyalModelCategory.{u}
     kanQuillenBousfieldLocalization.{u} X
 
 /-- The reflection of `S` into spaces is `S ⟶ Sing |S|`: up to an isomorphism under `S`, this is

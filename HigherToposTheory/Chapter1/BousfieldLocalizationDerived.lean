@@ -11,13 +11,13 @@ Let `h` be a left Bousfield localization of a model category `A`: a second model
 the same cofibrations and more weak equivalences. The identity functor is a Quillen adjunction from
 the original structure to the localized one. We describe its two total derived functors.
 
-* The left derived functor `h.derivedIdentity` is the identity on objects and maps of `A`
-  (`derivedIdentityIso`). It is a localization functor at the classes of the new weak
-  equivalences (`derivedIdentity_isLocalization`).
-* The right derived functor `h.derivedInclusion` is fully faithful
-  (`derivedInclusionFullyFaithful`). It is the identity on the objects fibrant for the localized
-  structure (`derivedInclusionIso`), and these objects form its essential image
-  (`derivedInclusion_essImage_iff`).
+* The left derived functor `h.leftDerivedIdentity` is the identity on objects and maps of `A`
+  (`leftDerivedIdentityIso`). It is a localization functor at the classes of the new weak
+  equivalences (`leftDerivedIdentity_isLocalization`).
+* The right derived functor `h.rightDerivedIdentity` is fully faithful
+  (`rightDerivedIdentityFullyFaithful`). It is the identity on the objects fibrant for the localized
+  structure (`rightDerivedIdentityIso`), and these objects form its essential image
+  (`rightDerivedIdentity_essImage_iff`).
 * The unit of the derived adjunction at `X` is any new weak equivalence from `X` to an object
   fibrant for the localized structure (`exists_derivedUnit_iso`).
 
@@ -89,19 +89,19 @@ abbrev LocalHomotopyCategory : Type _ := (modelWeakEquivalences h.model).Localiz
 abbrev toLocal : A ⥤ h.LocalHomotopyCategory := (modelWeakEquivalences h.model).Q
 
 /-- The total left derived functor of the identity. -/
-abbrev derivedIdentity : (weakEquivalences A).Localization ⥤ h.LocalHomotopyCategory :=
+abbrev leftDerivedIdentity : (weakEquivalences A).Localization ⥤ h.LocalHomotopyCategory :=
   @IsQuillenAdjunction.leftDerived A A _ _ original h.model _ _ _ h.identityQuillen
 
 /-- The total right derived functor of the identity. -/
-abbrev derivedInclusion : h.LocalHomotopyCategory ⥤ (weakEquivalences A).Localization :=
+abbrev rightDerivedIdentity : h.LocalHomotopyCategory ⥤ (weakEquivalences A).Localization :=
   @IsQuillenAdjunction.rightDerived A A _ _ original h.model _ _ _ h.identityQuillen
 
 /-- The derived adjunction of the identity Quillen adjunction. -/
-abbrev derivedIdentityAdjunction : h.derivedIdentity ⊣ h.derivedInclusion :=
+abbrev derivedIdentityAdjunction : h.leftDerivedIdentity ⊣ h.rightDerivedIdentity :=
   @IsQuillenAdjunction.derivedAdjunction A A _ _ original h.model _ _ _ h.identityQuillen
 
 /-- The derived identity is the identity on underlying objects. -/
-def derivedIdentityIso : (weakEquivalences A).Q ⋙ h.derivedIdentity ≅ h.toLocal := by
+def leftDerivedIdentityIso : (weakEquivalences A).Q ⋙ h.leftDerivedIdentity ≅ h.toLocal := by
   let α := @IsQuillenAdjunction.leftComparison A A _ _ original h.model _ _ _ h.identityQuillen
   let := @IsQuillenAdjunction.isLeftDerivedFunctor A A _ _ original h.model _ _ _
     h.identityQuillen
@@ -112,24 +112,24 @@ def derivedIdentityIso : (weakEquivalences A).Q ⋙ h.derivedIdentity ≅ h.toLo
   exact @asIso _ _ _ _ α this ≪≫ Functor.leftUnitor _
 
 /-- The derived identity is a localization functor at the images of the new weak equivalences. -/
-instance derivedIdentity_isLocalization : h.derivedIdentity.IsLocalization
+instance leftDerivedIdentity_isLocalization : h.leftDerivedIdentity.IsLocalization
     ((modelWeakEquivalences h.model).map (weakEquivalences A).Q) := by
-  have : ((weakEquivalences A).Q ⋙ h.derivedIdentity).IsLocalization
+  have : ((weakEquivalences A).Q ⋙ h.leftDerivedIdentity).IsLocalization
       (modelWeakEquivalences h.model) :=
-    Functor.IsLocalization.of_iso _ h.derivedIdentityIso.symm
-  exact Functor.IsLocalization.of_comp (weakEquivalences A).Q h.derivedIdentity
+    Functor.IsLocalization.of_iso _ h.leftDerivedIdentityIso.symm
+  exact Functor.IsLocalization.of_comp (weakEquivalences A).Q h.leftDerivedIdentity
     (weakEquivalences A) _ (modelWeakEquivalences h.model) h.weakEquivalences_le rfl
 
 /-- The right derived functor is fully faithful. -/
-def derivedInclusionFullyFaithful : h.derivedInclusion.FullyFaithful :=
+def rightDerivedIdentityFullyFaithful : h.rightDerivedIdentity.FullyFaithful :=
   letI := isIso_counit_of_isLocalization h.derivedIdentityAdjunction
     ((modelWeakEquivalences h.model).map (weakEquivalences A).Q)
   h.derivedIdentityAdjunction.fullyFaithfulROfIsIsoCounit
 
 /-- At an object fibrant for the localized model structure the right derived functor is the
 identity on underlying objects. -/
-def derivedInclusionIso (Z : A) (hZ : modelIsFibrant h.model Z) :
-    (weakEquivalences A).Q.obj Z ≅ h.derivedInclusion.obj (h.toLocal.obj Z) :=
+def rightDerivedIdentityIso (Z : A) (hZ : modelIsFibrant h.model Z) :
+    (weakEquivalences A).Q.obj Z ≅ h.rightDerivedIdentity.obj (h.toLocal.obj Z) :=
   letI := @IsQuillenAdjunction.isIso_rightComparison A A _ _ original h.model _ _ _
     h.identityQuillen Z hZ
   @asIso _ _ _ _ ((@IsQuillenAdjunction.rightComparison A A _ _ original h.model _ _ _
@@ -137,32 +137,32 @@ def derivedInclusionIso (Z : A) (hZ : modelIsFibrant h.model Z) :
 
 /-- The essential image of the right derived functor consists of the objects fibrant for the
 localized model structure. -/
-theorem derivedInclusion_essImage_iff (X : (weakEquivalences A).Localization) :
-    h.derivedInclusion.essImage X ↔
+theorem rightDerivedIdentity_essImage_iff (X : (weakEquivalences A).Localization) :
+    h.rightDerivedIdentity.essImage X ↔
       ∃ Z : A, modelIsFibrant h.model Z ∧ Nonempty ((weakEquivalences A).Q.obj Z ≅ X) := by
   constructor
   · rintro ⟨B, ⟨e⟩⟩
     obtain ⟨Z, hZ, ⟨i⟩⟩ := @exists_fibrant_iso A _ h.model B
-    exact ⟨Z, hZ, ⟨h.derivedInclusionIso Z hZ ≪≫ h.derivedInclusion.mapIso i ≪≫ e⟩⟩
+    exact ⟨Z, hZ, ⟨h.rightDerivedIdentityIso Z hZ ≪≫ h.rightDerivedIdentity.mapIso i ≪≫ e⟩⟩
   · rintro ⟨Z, hZ, ⟨e⟩⟩
-    exact ⟨h.toLocal.obj Z, ⟨(h.derivedInclusionIso Z hZ).symm ≪≫ e⟩⟩
+    exact ⟨h.toLocal.obj Z, ⟨(h.rightDerivedIdentityIso Z hZ).symm ≪≫ e⟩⟩
 
 /-- A new weak equivalence `f : X ⟶ Z` whose target is fibrant for the localized model structure
 computes the reflection of `X`: up to an isomorphism under `X`, the unit of the derived adjunction
 is the class of `f`. -/
 theorem exists_derivedUnit_iso {X Z : A} (f : X ⟶ Z) (hf : modelWeakEquivalences h.model f)
     (hZ : modelIsFibrant h.model Z) :
-    ∃ e : h.derivedInclusion.obj (h.derivedIdentity.obj ((weakEquivalences A).Q.obj X)) ≅
+    ∃ e : h.rightDerivedIdentity.obj (h.leftDerivedIdentity.obj ((weakEquivalences A).Q.obj X)) ≅
         (weakEquivalences A).Q.obj Z,
       h.derivedIdentityAdjunction.unit.app _ ≫ e.hom = (weakEquivalences A).Q.map f := by
   let adj := h.derivedIdentityAdjunction
-  have := h.derivedInclusionFullyFaithful.full
-  have := h.derivedInclusionFullyFaithful.faithful
-  have : IsIso (h.derivedIdentity.map ((weakEquivalences A).Q.map f)) :=
-    Localization.inverts h.derivedIdentity _ _ (map_mem_map _ _ _ hf)
+  have := h.rightDerivedIdentityFullyFaithful.full
+  have := h.rightDerivedIdentityFullyFaithful.faithful
+  have : IsIso (h.leftDerivedIdentity.map ((weakEquivalences A).Q.map f)) :=
+    Localization.inverts h.leftDerivedIdentity _ _ (map_mem_map _ _ _ hf)
   have hu : IsIso (adj.unit.app ((weakEquivalences A).Q.obj Z)) :=
-    adj.isIso_unit_app_of_iso (h.derivedInclusionIso Z hZ)
-  refine ⟨h.derivedInclusion.mapIso (asIso (h.derivedIdentity.map
+    adj.isIso_unit_app_of_iso (h.rightDerivedIdentityIso Z hZ)
+  refine ⟨h.rightDerivedIdentity.mapIso (asIso (h.leftDerivedIdentity.map
     ((weakEquivalences A).Q.map f))) ≪≫ (@asIso _ _ _ _ _ hu).symm, ?_⟩
   rw [Iso.trans_hom, Iso.symm_hom, asIso_inv, ← Category.assoc, IsIso.comp_inv_eq]
   exact (adj.unit.naturality ((weakEquivalences A).Q.map f)).symm
@@ -173,12 +173,12 @@ theorem bijective_precomp_of_weakEquivalence {X Y Z : A} (f : X ⟶ Y)
     (hf : modelWeakEquivalences h.model f) (hZ : modelIsFibrant h.model Z) :
     Function.Bijective fun g : (weakEquivalences A).Q.obj Y ⟶ (weakEquivalences A).Q.obj Z ↦
       (weakEquivalences A).Q.map f ≫ g := by
-  let L := h.derivedIdentity
+  let L := h.leftDerivedIdentity
   let Q := (weakEquivalences A).Q
   have : IsIso (L.map (Q.map f)) :=
     Localization.inverts L ((modelWeakEquivalences h.model).map Q) _ (map_mem_map _ _ _ hf)
   let e (X : A) : (Q.obj X ⟶ Q.obj Z) ≃ (L.obj (Q.obj X) ⟶ h.toLocal.obj Z) :=
-    ((Iso.refl _).homCongr (h.derivedInclusionIso Z hZ)).trans
+    ((Iso.refl _).homCongr (h.rightDerivedIdentityIso Z hZ)).trans
       (h.derivedIdentityAdjunction.homEquiv _ _).symm
   have key (g : Q.obj Y ⟶ Q.obj Z) : e X (Q.map f ≫ g) = L.map (Q.map f) ≫ e Y g := by
     simp only [e, Equiv.trans_apply, Iso.homCongr_apply, Iso.refl_inv, Category.id_comp,

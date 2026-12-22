@@ -9,14 +9,14 @@ open HigherToposTheory
 example : List Lean.Name := [
   ``isIso_counit_of_isLocalization,
   ``exists_fibrant_iso,
-  ``LeftBousfieldLocalization.derivedIdentity,
-  ``LeftBousfieldLocalization.derivedInclusion,
+  ``LeftBousfieldLocalization.leftDerivedIdentity,
+  ``LeftBousfieldLocalization.rightDerivedIdentity,
   ``LeftBousfieldLocalization.derivedIdentityAdjunction,
-  ``LeftBousfieldLocalization.derivedIdentityIso,
-  ``LeftBousfieldLocalization.derivedIdentity_isLocalization,
-  ``LeftBousfieldLocalization.derivedInclusionFullyFaithful,
-  ``LeftBousfieldLocalization.derivedInclusionIso,
-  ``LeftBousfieldLocalization.derivedInclusion_essImage_iff,
+  ``LeftBousfieldLocalization.leftDerivedIdentityIso,
+  ``LeftBousfieldLocalization.leftDerivedIdentity_isLocalization,
+  ``LeftBousfieldLocalization.rightDerivedIdentityFullyFaithful,
+  ``LeftBousfieldLocalization.rightDerivedIdentityIso,
+  ``LeftBousfieldLocalization.rightDerivedIdentity_essImage_iff,
   ``LeftBousfieldLocalization.exists_derivedUnit_iso,
   ``LeftBousfieldLocalization.bijective_precomp_of_weakEquivalence,
   ``kanQuillen_isFibrant_iff_kanComplex,
@@ -40,7 +40,7 @@ example : List Lean.Name := [
 universe u v
 
 example {A : Type u} [CategoryTheory.Category.{v} A] [HomotopicalAlgebra.ModelCategory A]
-    (h : LeftBousfieldLocalization A) : h.derivedIdentity.IsLocalization
+    (h : LeftBousfieldLocalization A) : h.leftDerivedIdentity.IsLocalization
       ((modelWeakEquivalences h.model).map
         (HomotopicalAlgebra.weakEquivalences A).Q) := inferInstance
 
