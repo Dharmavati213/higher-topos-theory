@@ -61,7 +61,8 @@ section Classes
 
 variable [C.Quasicategory]
 
-private theorem homMk_liftedEdge_comp_iff {x y z : C _⦋0⦌} {a : C.Edge x y} {b : C.Edge y z}
+/-- The lift to the next universe preserves and reflects commutative triangles. -/
+theorem homMk_liftedEdge_comp_iff {x y z : C _⦋0⦌} {a : C.Edge x y} {b : C.Edge y z}
     {c : C.Edge x z} : homMk (liftedEdge a) ≫ homMk (liftedEdge b) = homMk (liftedEdge c) ↔
       homMk a ≫ homMk b = homMk c := by
   have : ((SSet.uliftFunctor.{u + 1, u}).obj C).Quasicategory := (quasicategory_ulift_iff _).2 ‹_›
@@ -76,7 +77,7 @@ private theorem homMk_liftedEdge_comp_iff {x y z : C _⦋0⦌} {a : C.Edge x y} 
       (congrArg ULift.up t.d₂) (congrArg ULift.up t.d₀) (congrArg ULift.up t.d₁))
 
 /-- The Yoneda embedding preserves and reflects commutative triangles. -/
-private theorem homMk_yonedaEdge_comp_iff {x y z : C _⦋0⦌} {a : C.Edge x y} {b : C.Edge y z}
+theorem homMk_yonedaEdge_comp_iff {x y z : C _⦋0⦌} {a : C.Edge x y} {b : C.Edge y z}
     {c : C.Edge x z} : homMk (yonedaEdge a) ≫ homMk (yonedaEdge b) = homMk (yonedaEdge c) ↔
       homMk a ≫ homMk b = homMk c := by
   obtain ⟨ff⟩ := (printedYonedaEmbedding_isFullyFaithful (A := C)).ordinary
@@ -241,6 +242,14 @@ private theorem exists_comp_eq_of_not_isInitial {d x y c : C _⦋0⦌} (g : C.Ed
 
 end Points
 
+/-- The leg of a cone over a discrete diagram, as a summand. -/
+private theorem joinConeLeg_vertex_edge {A : Type u} {X : SSet.{u}}
+    (t : simplicialJoin (nerve (Discrete A)) (Δ[0] : SSet.{u}) ⟶ X) (a : A) :
+    (joinConeLeg t (SSet.yonedaEquiv (discreteNerveVertex A a))).edge =
+      SSet.yonedaEquiv (DisjointCoproductPullback.summand t a) := by
+  rw [joinConeLeg_edge, DisjointCoproductPullback.summand, joinConeLegMap, Category.assoc,
+    ← SSet.yonedaEquiv_symm_zero, Equiv.symm_apply_apply]
+
 /-! ### The comparison map off the objects covered by the empty sieve -/
 
 section Comparison
@@ -325,8 +334,7 @@ private theorem isMonomorphism_valueAt_comparison (d : C _⦋0⦌)
         (valueAt d).app _ y := by
       rw [SSet.yonedaEquiv_comp, Equiv.apply_symm_apply]
     have h : SSet.yonedaEquiv.symm (ℓ a).edge = DisjointCoproductPullback.summand t a := by
-      rw [hℓ, joinConeLeg_edge, Equiv.symm_apply_apply, DisjointCoproductPullback.summand,
-        joinConeLegMap, Category.assoc, ← SSet.yonedaEquiv_symm_zero, Equiv.symm_apply_apply]
+      rw [hℓ, joinConeLeg_vertex_edge, Equiv.symm_apply_apply]
     apply SSet.yonedaEquiv.injective
     rw [Equiv.apply_symm_apply, DisjointCoproductPullback.summand_comp, ← h]
     exact (hF _).symm
