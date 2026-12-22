@@ -289,7 +289,7 @@ theorem IsKappaFiltered.isColimitDiagram_vertex_of_isLimitDiagram [FunctorToType
 /-! ### HTT Lemma 5.3.4.7 -/
 
 /-- Limits of small shape in a category of functors to spaces are computed pointwise. -/
-theorem isLimitDiagram_functorSpaces_iff {A L : SSet.{u + 1}} [FunctorToTypes.Small.{u} L]
+private theorem isLimitDiagram_spaceFunctors_iff_eval {A L : SSet.{u + 1}} [FunctorToTypes.Small.{u} L]
     (q : simplicialLeftCone L ⟶ (ihom A).obj spaces.{u}) :
     IsLimitDiagram q ↔ ∀ a : A _⦋0⦌, IsLimitDiagram (q ≫ evalAtVertex a spaces.{u}) :=
   isLimitDiagram_functor_iff q fun a ↦ by
@@ -324,7 +324,7 @@ theorem IsSmallKappaContinuous.of_isLimitDiagram [UnivLE.{w, u}] {C L : SSet.{u 
   have h := hK.isColimitDiagram_vertex_of_isLimitDiagram hL (q ≫ (pre c).app spaces.{u})
     (fun x ↦ by
       rw [Category.assoc, evalAtVertex_pre]
-      exact (isLimitDiagram_functorSpaces_iff q).1 hq _)
+      exact (isLimitDiagram_spaceFunctors_iff_eval q).1 hq _)
     (fun l ↦ (hpre _).symm ▸ (hc l).preserves_colimit hK c hcol)
   exact (hpre _) ▸ h
 

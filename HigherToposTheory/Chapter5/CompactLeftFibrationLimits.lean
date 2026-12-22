@@ -21,7 +21,8 @@ import HigherToposTheory.Chapter5.IndAmbientCones
 /-!
 # Homotopy limits of compact left fibrations
 
-[HTT Lemma 5.3.4.8 (3), April 2017, printed p. 397](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=415).
+[HTT Lemma 5.3.4.8 (3)](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=415),
+April 9, 2017, printed p. 397.
 For `C` with small `κ`-filtered colimits, `κ`-compact left fibrations over `C` are stable under
 `κ`-small homotopy limits for the covariant model structure on `Over C`.
 
@@ -289,7 +290,8 @@ private theorem isKappaCompactLeftFibration_rightKan_initial [UnivLE.{w, u}] {κ
     obtain ⟨x, rfl⟩ : ∃ x' : C _⦋0⦌, liftVertex x' = x := ⟨x.down, rfl⟩
     have h : liftedCone Q c ≫ evalAtVertex (liftVertex x) spaces.{u} =
         (liftLeftConeIso.{u, u + 1} (nerve J)).inv ≫
-          UL.map (c ≫ lift (stdSimplex.isTerminalObj₀.from _ ≫ SSet.const x) (𝟙 (nerve D))) ≫ Q := by
+          UL.map (c ≫ lift (stdSimplex.isTerminalObj₀.from _ ≫ SSet.const x) (𝟙 (nerve D))) ≫
+            Q := by
       rw [liftedCone, Category.assoc, Category.assoc, liftedFamily_evalAtVertex, Functor.map_comp,
         Category.assoc]
     refine (iff_of_eq (congrArg IsLimitDiagram h)).2 ?_

@@ -394,7 +394,8 @@ theorem trivialKanFibrations_sectionSpaceRestriction_relativeNerveOver
     Over.mk (fst (nerve D) Δ[n]) := Over.homMk (S.unionProd T).ι rfl
   have hv (j : J) := anodyneExtensions_leftAdjoint_unionProd S (ι.obj j)
     (anodyneExtensions_preimage_range ι j) T
-  have hv' (j : J) := (anodyneExtensions_iff_mono_and_simplicialGeometricWeakEquivalences _).1 (hv j)
+  have hv' (j : J) :=
+    (anodyneExtensions_iff_mono_and_simplicialGeometricWeakEquivalences _).1 (hv j)
   have hkp₁ : k ≫ relativeNerveBaseMap Φ =
       (S.unionProd T).ι ≫ stdSimplex.isTerminalObj₀.from _ ≫ x := by
     have h := hkp =≫ fst _ _

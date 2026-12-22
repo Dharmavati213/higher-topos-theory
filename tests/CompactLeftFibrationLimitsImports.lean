@@ -22,6 +22,20 @@ example {C : SSet.{1}} [HomotopicalAlgebra.ModelCategory (Over C)]
     ((isCovariantHomotopyLimit_iff_isHomotopyLimit hCof hW c).2 hc) hpt
   exact (Cardinal.lift_le.mpr Cardinal.mk_le_aleph0).trans_lt (by simpa using hκ)
 
+-- The index `ℕᵒᵖ` of a tower qualifies, raised to the universe of the base.
+example {κ : Cardinal.{2}} (hκ : Cardinal.aleph0 < κ) :
+    HasCardinalLT (nerve (AsSmall.{1} ℕᵒᵖ)).N κ := by
+  let e : Arrow (AsSmall.{1} ℕᵒᵖ) → ℕ × ℕ := fun f ↦
+    ((AsSmall.down.obj f.left).unop, (AsSmall.down.obj f.right).unop)
+  have he : Function.Injective e := by
+    rintro ⟨⟨a⟩, ⟨b⟩, f⟩ ⟨⟨a'⟩, ⟨b'⟩, g⟩ h
+    obtain rfl : a = a' := Opposite.unop_injective (congrArg Prod.fst h)
+    obtain rfl : b = b' := Opposite.unop_injective (congrArg Prod.snd h)
+    exact congrArg Arrow.mk (ULift.down_injective (Subsingleton.elim (α := a ⟶ b) f.down g.down))
+  have := he.countable
+  exact hasCardinalLT_nerve_nonDegenerate_of_arrow hκ
+    ((Cardinal.lift_le.mpr Cardinal.mk_le_aleph0).trans_lt (by simpa using hκ))
+
 example : List Lean.Name :=
   [``IsCovariantHomotopyLimit, ``isCovariantInjectivelyFibrant_iff,
     ``leftFibrations_of_isCovariantInjectivelyFibrant, ``IsKappaCompactLeftFibration.piObj,
