@@ -1093,3 +1093,21 @@ example : List Lean.Name :=
     ``HigherToposTheory.categoricalEquivalences_presheafFunctor_iff,
     ``HigherToposTheory.isCategoricalEquivalence_printedPresheafFunctor_iff,
     ``HigherToposTheory.categoricalEquivalences_printedPresheafFunctor_iff]
+
+-- PresheafOvercategoryEquivalence (HTT Corollary 5.1.6.12)
+example : List Lean.Name :=
+  [``HigherToposTheory.uliftSimplicialOvercategoryIso,
+    ``HigherToposTheory.uliftSimplicialOvercategoryIso_projection,
+    ``HigherToposTheory.isFullyFaithful_simplicialOvercategoryPostcomp,
+    ``HigherToposTheory.exists_iso_simplicialOvercategoryPostcomp_of_projection_mem_range,
+    ``HigherToposTheory.admitsSmallColimits_simplicialOvercategory,
+    ``HigherToposTheory.printedYonedaDiagram,
+    ``HigherToposTheory.printedYonedaOvercategoryMap,
+    ``HigherToposTheory.printedYonedaOvercategoryMap_projection,
+    ``HigherToposTheory.isFullyFaithful_printedYonedaOvercategoryMap,
+    ``HigherToposTheory.isCompletelyCompact_printedYonedaOvercategoryMap,
+    ``HigherToposTheory.generatesUnderSmallColimits_printedYonedaOvercategoryMap,
+    ``HigherToposTheory.exists_presheafOvercategoryFunctor,
+    ``HigherToposTheory.areHomotopic_presheafOvercategoryFunctor,
+    ``HigherToposTheory.isCategoricalEquivalence_presheafOvercategoryFunctor,
+    ``HigherToposTheory.categoricalEquivalences_presheafOvercategoryFunctor]
