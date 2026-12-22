@@ -1155,7 +1155,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 6.3.4.8,Remark,6.3.4,632,614,planned,,
 6.3.4.9,Proposition,6.3.4,632,614,planned,,
 6.3.4.10,Remark,6.3.4,633,615,planned,,
-6.3.5.1,Proposition,6.3.5,634,616,planned,,
+6.3.5.1,Proposition,6.3.5,634,616,proved,HigherToposTheory.isInfinityTopos_simplicialOvercategory | HigherToposTheory.IsInfinityTopos.exists_rightAdjoints_slice | HigherToposTheory.IsInfinityTopos.exists_geometricMorphism_slice | HigherToposTheory.IsInfinityTopos.exists_rightAdjoint | HigherToposTheory.categoricalEquivalences_slice_openSubterminal | HigherToposTheory.areHomotopic_slicePullback_openSubterminal,"For an ∞-topos X in SSet.{u + 1} the slice over a vertex is an ∞-topos. The projection has a right adjoint, which preserves small colimits and is left exact, and this right adjoint is the inverse image of a geometric morphism from the slice to X. The proof of (1) does not use Theorem 6.1.0.6: the slice is a left exact accessible localization of a slice of presheaves, which is an ∞-category of presheaves. For sheaves of spaces on a small topological space, the slice over the subterminal sheaf of an open subset is the ∞-topos of sheaves on the subset, and the pullback functor is the restriction."
 6.3.5.2,Remark,6.3.5,635,617,planned,,
 6.3.5.3,Remark,6.3.5,635,617,planned,,
 6.3.5.4,Definition,6.3.5,636,618,planned,,
