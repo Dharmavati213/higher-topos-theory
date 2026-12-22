@@ -26,7 +26,7 @@ the diagonal. All statements about squares hold in every quasicategory whose tar
   slice over `y` gives a pullback square in `C` with both sides the structure map of `v`.
 - `IsLimitDiagram.exists_isPullbackSquare_pair` and `IsPullbackSquare.exists_isLimitDiagram_pair`:
   products of two objects in the slice over `y` are the same as pullback squares over `y`.
-- `IsRightFibration.isPullbackSquare_comp_iff`: right fibrations detect pullback squares.
+- `isPullbackSquare_comp_iff_of_isRightFibration`: right fibrations detect pullback squares.
 - `IsConstantConeMorphism.exists_isPullbackSquare_diagonal`: the constant pair is a section of both
   projections of this square.
 - `exists_isPullbackSquare_isSquareWithSides`: every cospan has a pullback square.
@@ -477,8 +477,9 @@ theorem IsPullbackSquare.exists_isLimitDiagram_pair {σ : (Δ[1] : SSet.{u}) ⊗
 
 end SelfProduct
 
-/-- Right fibrations, for example projections of slices, preserve and detect pullback squares. -/
-theorem IsRightFibration.isPullbackSquare_comp_iff {D : SSet.{u}} [C.Quasicategory]
+/-- Right fibrations, for example projections of slices, preserve and detect pullback squares. The
+target is not assumed to have pullbacks. -/
+theorem isPullbackSquare_comp_iff_of_isRightFibration {D : SSet.{u}} [C.Quasicategory]
     [D.Quasicategory] {F : C ⟶ D} (hF : IsRightFibration F)
     (σ : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ C) : IsPullbackSquare (σ ≫ F) ↔ IsPullbackSquare σ := by
   rw [isPullbackSquare_iff_pairCone, isPullbackSquare_iff_pairCone, ← Category.assoc]
