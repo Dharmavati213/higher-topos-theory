@@ -109,7 +109,7 @@ private abbrev arrowImage (L : C ⟶ D) (p : ((ihom (Δ[1] : SSet.{u})).obj C) _
 private theorem arrowEndpoint_arrowImage (p : ((ihom (Δ[1] : SSet.{u})).obj C) _⦋0⦌) (i : Fin 2) :
     (arrowEndpoint D i).app (op ⦋0⦌) (arrowImage L p) =
       L.app (op ⦋0⦌) ((arrowEndpoint C i).app (op ⦋0⦌) p) :=
-  congrArg (fun g ↦ g.app (op ⦋0⦌) p) 
+  congrArg (fun g ↦ g.app (op ⦋0⦌) p)
     (LeanFormalizations.Quasicategories.arrowEndpoint_postcomp i L)
 
 private theorem isLoopObject_arrowImage (hL : IsLeftExact L)
@@ -205,13 +205,12 @@ theorem hasHomotopyDimensionLE_of_isFullyFaithful
   have := hY.quasicategory
   intro y g hg
   obtain ⟨ff⟩ := hf.ordinary
-  -- `f^* t'` is final, so a global section of `f^* y` over it exists.
-  have hfin := f.leftExact.isFinal_image ht'
   obtain ⟨e, he, he'⟩ := ht.exists_hom (f.inverseImage.app (op ⦋0⦌) y)
   obtain ⟨e₁, he₁, he₁'⟩ := ht.exists_hom (f.inverseImage.app (op ⦋0⦌) t')
   let s₁ : Edge (f.inverseImage.app (op ⦋0⦌) t') t := Edge.mk e₁ he₁ he₁'
   obtain ⟨s⟩ := hn _ (Edge.mk e he he') ((isNConnectiveObject_iff ht _).1
     (f.isNConnectiveObject_inverseImage ((isNConnectiveObject_iff ht' g).2 hg)))
+  -- The composite `f^* t' ⟶ t ⟶ f^* y` comes from a morphism `t' ⟶ y`.
   obtain ⟨s', -⟩ := exists_edge_of_homotopyCategory_hom
     (ff.preimage (X := HomotopyCategory.mk t') (Y := HomotopyCategory.mk y)
       (homMk s₁ ≫ homMk s))
