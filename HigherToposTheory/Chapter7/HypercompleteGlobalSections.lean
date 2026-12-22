@@ -449,9 +449,9 @@ theorem exists_isColimitDiagram_hypercompletion_sequences :
   have h₃ : IsFinal spaces.{u} (Γ.app (op ⦋0⦌) (colimitConeApex q)) := by
     refine isFinal_of_iso ((mapHomotopyCategory Γ).mapIso i.symm ≪≫ ?_) h₂
     refine eqToIso ?_ ≪≫ j.symm ≪≫ eqToIso (congrArg _ (colimitConeApex_comp q Γ))
-    exact congrArg HomotopyCategory.mk ((congrArg (Γ.app (op ⦋0⦌)) rfl).trans
+    exact congrArg HomotopyCategory.mk
       ((colimitConeApex_comp (r ≫ hypercompletionInclusion _) Γ).symm.trans
-        (congrArg colimitConeApex (Category.assoc _ _ _))))
+        (congrArg colimitConeApex (Category.assoc _ _ _)))
   refine not_isFinal_chainPresheaf_top (A := A) (Eq.mp (congrArg (IsFinal spaces.{u}) ?_) h₃)
   refine (sheafEvaluation_app_vertex _ ⊤).trans
     ((sheafValue_eq_of_strictPresheafDiagram _ _ hF ⟨⊤, hcompact⟩).trans ?_)
