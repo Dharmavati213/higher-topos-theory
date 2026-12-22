@@ -1181,7 +1181,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 6.3.5.24,Remark,6.3.5,648,630,planned,,
 6.3.5.25,Lemma,6.3.5,648,630,planned,,
 6.3.5.26,Remark,6.3.5,648,630,planned,,
-6.3.5.27,Lemma,6.3.5,649,631,proved,HigherToposTheory.HasEssentiallyCardinalSmallComponents | HigherToposTheory.HasEssentiallyCardinalSmallFibers | HigherToposTheory.hasEssentiallyCardinalSmallFibers_geometricRealization | HigherToposTheory.IsGeometricRealization.hasEssentiallyCardinalSmallFibers | HigherToposTheory.hasEssentiallyCardinalSmallFibers_colimitConeLeg,Hub #3633. Proved for any colimit cone on a simplicial object of spaces; the last declaration allows any κ-small indexing simplicial set and any leg.
+6.3.5.27,Lemma,6.3.5,649,631,proved,HigherToposTheory.HasEssentiallyCardinalSmallComponents | HigherToposTheory.HasEssentiallyCardinalSmallFibers | HigherToposTheory.hasEssentiallyCardinalSmallFibers_geometricRealization | HigherToposTheory.IsGeometricRealization.hasEssentiallyCardinalSmallFibers | HigherToposTheory.hasEssentiallyCardinalSmallFibers_colimitConeLeg,Hub #3633. Proved for any colimit cone on a simplicial object of spaces; the last declaration allows any leg and any κ-small indexing simplicial set with u-small sets of simplices.
 6.3.5.28,Lemma,6.3.5,650,632,planned,,
 6.3.6.1,Definition,6.3.6,653,635,planned,,
 6.3.6.2,Proposition,6.3.6,653,635,planned,,

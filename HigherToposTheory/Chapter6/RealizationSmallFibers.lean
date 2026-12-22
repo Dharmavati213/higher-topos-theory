@@ -50,8 +50,8 @@ realization `|X|`. [HTT Lemma 6.3.5.27](https://www.math.ias.edu/~lurie/papers/H
   simplicial object, and `IsGeometricRealization.hasEssentiallyCardinalSmallFibers` is its version
   for an augmented simplicial object.
 - `hasEssentiallyCardinalSmallFibers_colimitConeLeg` holds for every `κ`-small indexing simplicial
-  set `K` in place of `N(Δ)ᵒᵖ`, and for all legs of the colimit cone. In this generality, the
-  colimit also has essentially `κ`-small components
+  set `K` with `u`-small sets of simplices in place of `N(Δ)ᵒᵖ`, and for all legs of the colimit
+  cone. In this generality, the colimit also has essentially `κ`-small components
   (`hasEssentiallyCardinalSmallComponents_colimitConeApex`).
 - `hasEssentiallyCardinalSmallFibers_iff`: between spaces with essentially `κ`-small components,
   the condition on the homotopy fibers only concerns the map on components.
@@ -265,18 +265,10 @@ private theorem KS.exists_minimal {κ : Cardinal.{v}} [Fact κ.IsRegular] (hκ :
 
 /-! ### Universe lifts -/
 
-private theorem isKappaSmall_ulift_iff {X : SSet.{u}} {κ : Cardinal.{v}} [Fact κ.IsRegular]
-    (hκ : ℵ₀ < κ) : IsKappaSmall ((SSet.uliftFunctor.{w, u}).obj X) κ ↔ IsKappaSmall X κ := by
-  have e (n : ℕ) : X _⦋n⦌ ≃ ((SSet.uliftFunctor.{w, u}).obj X) _⦋n⦌ := Equiv.ulift.symm
-  exact ⟨fun h ↦ isKappaSmall_of_simplices hκ fun n ↦
-      (hasCardinalLT_iff_of_equiv (e n) κ).2 (hasCardinalLT_simplex h n),
-    fun h ↦ isKappaSmall_of_simplices hκ fun n ↦
-      (hasCardinalLT_iff_of_equiv (e n) κ).1 (hasCardinalLT_simplex h n)⟩
-
 private theorem KS.ulift {κ : Cardinal.{v}} [Fact κ.IsRegular] (hκ : ℵ₀ < κ)
     {A : SSet.{u}} [A.KanComplex] (h : KS κ A) : KS κ ((SSet.uliftFunctor.{w, u}).obj A) := by
   obtain ⟨M, -, hM, hι⟩ := h.exists_minimal hκ
-  exact KS.of_we ⟨_, (isKappaSmall_ulift_iff.{u, v, w} hκ).2 hM, ⟨Iso.refl _⟩⟩
+  exact KS.of_we ⟨_, (isKappaSmall_ulift_iff _ _).2 hM, ⟨Iso.refl _⟩⟩
     ((simplicialGeometricWeakEquivalences_uliftFunctor_map_iff.{u, w} M.ι).2 hι)
 
 private theorem KS.of_ulift {κ : Cardinal.{v}} [Fact κ.IsRegular] (hκ : ℵ₀ < κ)
@@ -297,7 +289,7 @@ private theorem KS.of_ulift {κ : Cardinal.{v}} [Fact κ.IsRegular] (hκ : ℵ�
     change W (e.hom ≫ M.ι)
     have := isIso_of_we hι
     exact we_of_isIso (by rw [Functor.map_comp]; infer_instance)
-  exact KS.of_we ⟨_, (isKappaSmall_ulift_iff.{u, v, w} hκ).1 (hM.of_mono e.hom), ⟨Iso.refl _⟩⟩ hN
+  exact KS.of_we ⟨_, (isKappaSmall_ulift_iff _ _).1 (hM.of_mono e.hom), ⟨Iso.refl _⟩⟩ hN
 
 private theorem isEssentiallyCardinalSmallSpace_iff {κ : Cardinal.{v}} [Fact κ.IsRegular]
     (hκ : ℵ₀ < κ) (x : spaces.{u} _⦋0⦌) :
@@ -305,7 +297,7 @@ private theorem isEssentiallyCardinalSmallSpace_iff {κ : Cardinal.{v}} [Fact κ
   let : (spaces.vertexEquiv x).obj.KanComplex := (spaces.vertexEquiv x).property
   constructor
   · rintro ⟨A, hA, ⟨e⟩⟩
-    exact KS.of_ulift.{u, v, u + 1} hκ ⟨_, (isKappaSmall_ulift_iff.{u, v, u + 1} hκ).2 hA, ⟨e⟩⟩
+    exact KS.of_ulift.{u, v, u + 1} hκ ⟨_, (isKappaSmall_ulift_iff _ _).2 hA, ⟨e⟩⟩
   · intro h
     obtain ⟨M, hMk, hM, hι⟩ := h.exists_minimal hκ
     have := isIso_of_we
@@ -1319,9 +1311,10 @@ theorem hasEssentiallyCardinalSmallComponents_of_vertexEquiv_eq_discreteKan {κ 
 /-! ### The main theorem -/
 
 /-- **Legs of small colimits have small fibers.** Let `κ` be an uncountable regular cardinal and
-`q` a colimit cone in `spaces` on a `κ`-small diagram. If all spaces of the diagram have
-essentially `κ`-small components and all its transition maps have essentially `κ`-small homotopy
-fibers, then every leg of `q` has essentially `κ`-small homotopy fibers. -/
+`q` a colimit cone in `spaces` on a diagram indexed by a `κ`-small simplicial set `K` whose sets of
+simplices are `u`-small (this is automatic if `κ` lies in the universe `u`). If all spaces of the
+diagram have essentially `κ`-small components and all its transition maps have essentially `κ`-small
+homotopy fibers, then every leg of `q` has essentially `κ`-small homotopy fibers. -/
 theorem hasEssentiallyCardinalSmallFibers_colimitConeLeg {K : SSet.{u + 1}}
     [FunctorToTypes.Small.{u} K] {κ : Cardinal.{v}} [Fact κ.IsRegular] (hκ : ℵ₀ < κ)
     (hK : IsKappaSmall K κ) (q : simplicialRightCone K ⟶ spaces.{u}) (hq : IsColimitDiagram q)
@@ -1354,7 +1347,8 @@ theorem hasEssentiallyCardinalSmallComponents_colimitConeApex {K : SSet.{u + 1}}
 
 /-! ### Simplicial objects -/
 
-open CechTruncation in
+namespace CechTruncation
+
 /-- The edge `[n] → [m]` of `N(Δ)ᵒᵖ` given by a map `φ : [m] → [n]`. -/
 @[expose] def degreeEdge {m n : ℕ} (φ : ⦋m⦌ ⟶ ⦋n⦌) :
     Edge (degreeVertex.{u} n) (degreeVertex.{u} m) :=
@@ -1367,6 +1361,10 @@ theorem degreeEdge_edge {m n : ℕ} (φ : ⦋m⦌ ⟶ ⦋n⦌) :
     (degreeEdge.{u} φ).edge = (nerveOpIso (AsSmall.{u} SimplexCategory)).hom.app (op ⦋1⦌)
       (ComposableArrows.mk₁ (AsSmall.up.map φ).op) :=
   rfl
+
+end CechTruncation
+
+open CechTruncation
 
 namespace RealizationSmallFibers
 
