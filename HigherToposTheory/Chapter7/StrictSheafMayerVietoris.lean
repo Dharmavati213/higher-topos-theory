@@ -17,7 +17,8 @@ infinity-category `spaces` is a sheaf. We show that for two open subsets `U` and
 the restriction maps between `G(U ∪ V)`, `G(U)`, `G(V)` and `G(U ∩ V)` is homotopy Cartesian for the
 Kan–Quillen model structure
 ([HTT Remark A.2.4.5](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=834)).
-So the sheaf condition in `spaces` implies the condition on simplicial sets which is used for sheaves on Heyting spaces in
+So the sheaf condition in `spaces` implies the condition on simplicial sets which is used for
+sheaves on Heyting spaces in
 [HTT §7.2.4](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=762).
 
 * `isPullbackSquare_strictKanSquareNerve_iff_isHomotopyCartesian`: a commutative square of Kan

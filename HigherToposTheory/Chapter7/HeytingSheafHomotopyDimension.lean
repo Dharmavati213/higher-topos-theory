@@ -28,8 +28,8 @@ it is locally of homotopy dimension at most `n`, that it is hypercomplete and th
 points. These are
 [HTT Corollary 7.2.4.17](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=766) and
 [HTT Remark 7.2.4.18](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=766)
-for the `∞`-topos `sheavesOfSpace (ULift X) spaces` of the Book. In `HigherToposTheory.Chapter7.HeytingVanishing` the
-corollary is proved for sheaves of Kan complexes on `X` in the sense of
+for the `∞`-topos `sheavesOfSpace (ULift X) spaces` of the Book. In `Chapter7/HeytingVanishing.lean`
+the corollary is proved for sheaves of Kan complexes on `X` in the sense of
 [HTT §7.2.4](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=762), that is, for presheaves of
 simplicial sets with Mayer–Vietoris squares for compact open subsets.
 
