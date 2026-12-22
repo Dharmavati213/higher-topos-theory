@@ -1483,3 +1483,12 @@ example : List Lean.Name := [
   ``IsLocalizationMorphism.isIso_homMk_of_mem,
   ``isLocalizationEndofunctor_of_isLocalizationMorphism,
   ``isAccessibleLeftExactLocalization_of_suffices]
+
+-- HTT Lemma 6.3.3.4: intersections of accessible left exact localizations of an ∞-topos
+example : List Lean.Name := [
+  ``exists_colouredWellOrder_of_small,
+  ``IsLocalizationEndofunctor.essentialImageProperty_colimitConeApex,
+  ``IsLocalizationEndofunctor.exists_isLeftExactReflection,
+  ``isColimitDiagram_comp_fullSubcategory_ι,
+  ``IsLeftExactReflection.isAccessibleLeftExactLocalization,
+  ``exists_isAccessibleLeftExactLocalization_localizationIntersection]
