@@ -1083,3 +1083,13 @@ example : List Lean.Name :=
     ``HigherToposTheory.MarkedSimplicialPresheafDiagram.projectiveTrivialCofibrations,
     ``HigherToposTheory.coherentMarkedStraightening_map_projectiveTrivialCofibration,
     ``HigherToposTheory.identityStraighteningProjectiveLift_kan_exact]
+
+-- PresheafEquivalenceCriterion (HTT Corollary 5.1.6.11)
+example : List Lean.Name :=
+  [``HigherToposTheory.IsCompletelyCompact.of_categoricalEquivalence,
+    ``HigherToposTheory.isCompletelyCompact_ambientYoneda,
+    ``HigherToposTheory.MapGeneratesUnderSmallColimits.comp_of_categoricalEquivalence,
+    ``HigherToposTheory.isCategoricalEquivalence_presheafFunctor_iff,
+    ``HigherToposTheory.categoricalEquivalences_presheafFunctor_iff,
+    ``HigherToposTheory.isCategoricalEquivalence_printedPresheafFunctor_iff,
+    ``HigherToposTheory.categoricalEquivalences_printedPresheafFunctor_iff]
