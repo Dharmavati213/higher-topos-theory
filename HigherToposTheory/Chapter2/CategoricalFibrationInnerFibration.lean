@@ -24,8 +24,14 @@ universe u
 namespace HigherToposTheory.SimplicialMap
 
 /-- The categorical-fibration lifting test of HTT for the Book's categorical equivalences. -/
+@[expose]
 def IsCategoricalFibration {X S : SSet.{u}} (p : X ⟶ S) : Prop :=
   ∀ {A B : SSet.{u}} (i : A ⟶ B) [Mono i], IsCategoricalEquivalence i → HasLiftingProperty i p
+
+/-- A Joyal categorical fibration satisfies the Book's lifting test. -/
+theorem IsCategoricalFibration.of_categoricalFibrations {X S : SSet.{u}} {p : X ⟶ S}
+    (hp : SSet.categoricalFibrations p) : IsCategoricalFibration p :=
+  fun i _ hi ↦ hp i ⟨inferInstance, hi.categoricalEquivalences⟩
 
 /-- Categorical fibrations lift against every inner horn inclusion over any base. -/
 theorem IsCategoricalFibration.innerFibration {X S : SSet.{u}} {p : X ⟶ S}
