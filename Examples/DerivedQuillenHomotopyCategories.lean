@@ -3,6 +3,7 @@ module
 import all Examples.DerivedQuillenAdjunction
 import HigherToposTheory.Chapter1.TrivialModelStructure
 import HigherToposTheory.Chapter5.DerivedQuillenHomotopyCategories
+import Mathlib.CategoryTheory.SingleObj
 
 /-!
 A complete lattice with the discrete simplicial enrichment is a simplicial model category in which
@@ -216,9 +217,11 @@ example : ∃ f g, (correspondence left).IsAssociatedLeft f ∧
         (originalInverse (Fin 2)).obj 1 := by
   obtain ⟨f, g, hf, hg⟩ := exists_originalDerivedTransitions latticeQuillen enrichedAdjunction
     latticeModel latticeModel
+  refine ⟨f, g, hf, hg, ?_⟩
+  obtain ⟨⟨K, hK⟩, ⟨J, hJ⟩⟩ := And.intro hf hg
   obtain ⟨α, β, -⟩ := exists_derivedFunctor_comparison latticeQuillen enrichedAdjunction
-    latticeModel latticeModel hf hg
-  refine ⟨f, g, hf, hg, fun x ↦ ?_, fun y ↦ ?_⟩
+    latticeModel latticeModel K hK J hJ
+  refine ⟨fun x ↦ ?_, fun y ↦ ?_⟩
   · let a : Underlying (Fin 2) := (originalInverse (Fin 2)).obj x
     have : IsCofibrant a := trivialModelStructure_cofibration _ _
     exact (eq_of_localized_iso (P := Bool) ((asIso (latticeQuillen.leftComparison.app a)).symm ≪≫
@@ -228,3 +231,41 @@ example : ∃ f g, (correspondence left).IsAssociatedLeft f ∧
     exact eq_of_localized_iso (P := Fin 2) (β.app (HomotopyCategory.mk
       (vertex.{0, 0, 0} _ (bifibrantObject b))) ≪≫
         (asIso (latticeQuillen.rightComparison.app b)).symm)
+
+/-! The compatibility of the two comparisons with the adjunctions excludes a wrong adjunction. On
+the one-object category of a commutative group, every element `z` gives an adjunction of the identity
+functor with itself, whose unit is `z`. If the comparisons of the functors are identities, then only
+the adjunction with `z = 1` corresponds to the identity adjunction. -/
+
+section WrongAdjunction
+
+variable {Z : Type} [CommGroup Z]
+
+private def centralIso (z : Z) : 𝟭 (SingleObj Z) ≅ 𝟭 (SingleObj Z) :=
+  NatIso.ofComponents (fun _ ↦ ⟨z, z⁻¹, inv_mul_cancel z, mul_inv_cancel z⟩)
+    fun _ ↦ mul_comm _ _
+
+private def centralAdjunction (z : Z) : 𝟭 (SingleObj Z) ⊣ 𝟭 (SingleObj Z) :=
+  (CategoryTheory.Adjunction.id (C := SingleObj Z)).ofNatIsoLeft (centralIso z)
+
+private theorem centralAdjunction_homEquiv (z : Z) {a b : SingleObj Z} (φ : a ⟶ b) :
+    (centralAdjunction z).homEquiv a b φ = (centralIso z).hom.app a ≫ φ := by
+  rw [centralAdjunction, CategoryTheory.Adjunction.homEquiv_ofNatIsoLeft_apply]
+  exact (CategoryTheory.Adjunction.homEquiv_unit _ _ _ _).trans (Category.id_comp _)
+
+example (z : Z) : (∀ (a b : SingleObj Z) (φ : a ⟶ b),
+    (CategoryTheory.Adjunction.id (C := SingleObj Z)).homEquiv a b (𝟙 a ≫ φ) =
+      (centralAdjunction z).homEquiv a b φ ≫ 𝟙 b) ↔ z = 1 := by
+  have key (a b : SingleObj Z) (φ : a ⟶ b) :
+      (CategoryTheory.Adjunction.id (C := SingleObj Z)).homEquiv a b φ = φ :=
+    (CategoryTheory.Adjunction.homEquiv_unit _ _ _ _).trans (Category.id_comp _)
+  refine ⟨fun h ↦ ?_, ?_⟩
+  · have h' := h (SingleObj.star Z) (SingleObj.star Z) (𝟙 _)
+    rw [key, centralAdjunction_homEquiv] at h'
+    have h' : (1 : Z) * 1 = 1 * (1 * z) := h'
+    simpa using h'.symm
+  · rintro rfl a b φ
+    rw [key, centralAdjunction_homEquiv]
+    exact (one_mul (φ * (1 : Z))).symm
+
+end WrongAdjunction
