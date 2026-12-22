@@ -172,8 +172,8 @@ private theorem weakEquivalence_of_isIso {X Y : SSet.{u}} (f : X ⟶ Y) [IsIso f
   rw [simplicialGeometricWeakEquivalences_eq_inverseImage_isomorphisms]
   exact inferInstanceAs (IsIso (toKanHomotopyCategory.map f))
 
-/-- The free extension maps to the finite-product extension by weak homotopy equivalences exactly
-when the diagram preserves nonempty finite products up to weak homotopy equivalence. -/
+/-- The free extension maps to the finite-product extension by weak homotopy equivalences if the
+diagram preserves nonempty finite products up to weak homotopy equivalence. -/
 private theorem freeToE_weakEquivalence
     (hw : ∀ X : Family.NonemptyFamily C,
       simplicialGeometricWeakEquivalences (productComparison P F X.val)) :

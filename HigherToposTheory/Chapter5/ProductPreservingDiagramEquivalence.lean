@@ -253,7 +253,10 @@ private theorem reflectionAdjunction_unit_app (F : C ⥤ SSet.{u}) :
 /-- HTT Lemma 5.5.9.9(2). If a simplicial diagram `F` on a small category with finite products is
 projectively cofibrant and preserves finite products up to weak homotopy equivalence, then the
 unit from `F` to its strictly product-preserving reflection is a weak equivalence. The first
-assertion of the lemma is `reflection_isQuillenAdjunction`. -/
+assertion of the lemma is `reflection_isQuillenAdjunction`. The source states the lemma for a
+simplicial category `C`, although it takes the adjunction from Proposition 5.5.9.2, where `C` is an
+ordinary category. For simplicial `C` see `unit_weakEquivalence_of_kanComplex`, which assumes that
+the value at the terminal object is a Kan complex. -/
 theorem unit_weakEquivalence (F : C ⥤ SSet.{u}) (hw : WeaklyPreservesFiniteProducts F) :
     letI := projectiveKanQuillenModelCategory C
     [IsCofibrant F] → WeakEquivalence ((reflectionAdjunction (C := C)).unit.app F) := by
