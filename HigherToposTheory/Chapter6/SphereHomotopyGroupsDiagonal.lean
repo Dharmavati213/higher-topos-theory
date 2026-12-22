@@ -2,15 +2,15 @@ module
 
 public import HigherToposTheory.Chapter6.SphereHomotopyGroups
 public import HigherToposTheory.Chapter6.RelativeHomotopyGroups
+public import HigherToposTheory.Chapter6.SelfProductSquares
 import HigherToposTheory.Chapter6.ConnectivityBaseChange
 import HigherToposTheory.Chapter6.IteratedConstantCones
 import HigherToposTheory.Chapter6.LeftExactDetection
-import HigherToposTheory.Chapter6.SelfProductSquares
 import HigherToposTheory.Chapter6.SquareShapeComparison
 import LeanFormalizations.Quasicategories.HomotopyCategoryEdges
 import all LeanFormalizations.Quasicategories.PointOvercategoryFinal
 import all HigherToposTheory.Chapter4.FiniteCofinalDesingularization
-import all HigherToposTheory.Chapter5.TruncatedMorphisms
+import HigherToposTheory.Chapter5.TruncatedMorphisms
 import all HigherToposTheory.Chapter6.SlicePullbackSquares
 import all HigherToposTheory.Chapter6.SphereHomotopyGroups
 
@@ -265,7 +265,8 @@ section Truncated
 
 variable {C : SSet.{u}} [C.Quasicategory]
 
-private theorem isTruncatedMorphism_left_of_isPullbackSquare {s : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ C}
+/-- Base changes of `k`-truncated morphisms are `k`-truncated: the case of a square with given sides. -/
+theorem isTruncatedMorphism_left_of_isPullbackSquare {s : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ C}
     (hs : IsPullbackSquare s) {x a b c : C _⦋0⦌} {xa : Edge x a} {xb : Edge x b} {ac : Edge a c}
     {bc : Edge b c} (h : IsSquareWithSides s xa xb ac bc) {k : ℤ} (hbc : IsTruncatedMorphism k bc) :
     IsTruncatedMorphism k xa := by

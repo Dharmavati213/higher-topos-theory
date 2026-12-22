@@ -10,7 +10,7 @@ import HigherToposTheory.Chapter6.SlicePullbacks
 import HigherToposTheory.Chapter7.InfinityToposConnectivity
 import LeanFormalizations.Quasicategories.ArrowHomotopyFull
 import LeanFormalizations.Quasicategories.HomotopyCategoryEdges
-import all HigherToposTheory.Chapter6.SphereHomotopyGroups
+import HigherToposTheory.Chapter6.SphereHomotopyGroups
 import all HigherToposTheory.Chapter6.SphereHomotopyGroupsDiagonal
 
 /-!

@@ -7,7 +7,7 @@ import HigherToposTheory.Chapter6.LeftExactDetection
 import HigherToposTheory.Chapter6.LimitsInSlices
 import HigherToposTheory.Chapter6.SliceConnectivity
 import HigherToposTheory.Chapter7.InfinityToposConnectivity
-import all HigherToposTheory.Chapter6.SphereHomotopyGroups
+import HigherToposTheory.Chapter6.SphereHomotopyGroups
 
 /-!
 # Inverse images of homotopy groups
