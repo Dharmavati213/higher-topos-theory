@@ -1083,3 +1083,10 @@ example : List Lean.Name :=
     ``HigherToposTheory.MarkedSimplicialPresheafDiagram.projectiveTrivialCofibrations,
     ``HigherToposTheory.coherentMarkedStraightening_map_projectiveTrivialCofibration,
     ``HigherToposTheory.identityStraighteningProjectiveLift_kan_exact]
+
+-- ParacompactConstantSheaf
+example : List Lean.Name :=
+  [``paracompact_constantSheaf_equiv, ``paracompact_constantSheaf_bijection,
+    ``ContinuousMapHomotopyClasses, ``projectionToPoint, ``constantSheafPullback,
+    ``isQuasicategoryLeftAdjoint_constantSheafPullback, ``pointSheafFunctor,
+    ``sheafValue_pointSheafFunctor_top]
