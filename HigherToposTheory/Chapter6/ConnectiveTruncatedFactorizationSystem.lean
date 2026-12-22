@@ -8,6 +8,7 @@ import HigherToposTheory.Chapter3.UniversalRightFibrationRepresentability
 import HigherToposTheory.Chapter4.Cofinality
 import HigherToposTheory.Chapter4.RightMappingComparisonConsequences
 import HigherToposTheory.Chapter6.ConnectivityInvariance
+import HigherToposTheory.Chapter6.LeftExactDetection
 import HigherToposTheory.Chapter6.LimitsInSlices
 import HigherToposTheory.Chapter6.OrthogonalityPrecomposition
 import all HigherToposTheory.Chapter5.FactorizationSystems
@@ -60,14 +61,6 @@ variable {C : SSet.{u}} [C.Quasicategory]
 
 /-! ### Truncated morphisms and compositions -/
 
-private theorem isTruncatedMorphism_congr {k : ℤ} {x y x' y' : C _⦋0⦌} {f : Edge x y}
-    {g : Edge x' y'} (h : f.edge = g.edge) :
-    IsTruncatedMorphism k f ↔ IsTruncatedMorphism k g := by
-  obtain rfl : x = x' := by rw [← f.src_eq, ← g.src_eq, h]
-  obtain rfl : y = y' := by rw [← f.tgt_eq, ← g.tgt_eq, h]
-  obtain rfl := Edge.ext h
-  rfl
-
 private theorem trivialKanFibrations_evaluation (v : coherentIso.{u} _⦋0⦌) :
     trivialKanFibrations (coherentIsoEvaluation C v) := by
   let c : (Δ[0] : SSet.{u}) ⟶ coherentIso := SSet.const v
@@ -99,8 +92,8 @@ private theorem isTruncatedMorphism_congr_of_areHomotopic {k : ℤ} {x y x' y' :
       SSet.yonedaEquiv (a ≫ coherentIsoEvaluation C v) := by
     rw [SSet.yonedaEquiv_comp]
     rfl
-  refine (isTruncatedMorphism_congr ?_).trans
-    ((key coherentIso.x₀).symm.trans ((key coherentIso.x₁).trans (isTruncatedMorphism_congr ?_)))
+  refine (isTruncatedMorphism_iff_of_edge ?_).trans ((key coherentIso.x₀).symm.trans
+    ((key coherentIso.x₁).trans (isTruncatedMorphism_iff_of_edge ?_)))
   · rw [he, h₀, Equiv.apply_symm_apply]
   · rw [he, h₁, Equiv.apply_symm_apply]
 
@@ -186,7 +179,7 @@ theorem yonedaEquiv_symm_edge_mem_connectiveEdges_iff {n : WithBot (WithTop ℕ)
 
 theorem yonedaEquiv_symm_edge_mem_truncatedEdges_iff {k : ℤ} {x y : C _⦋0⦌}
     (f : Edge x y) : SSet.yonedaEquiv.symm f.edge ∈ truncatedEdges C k ↔ IsTruncatedMorphism k f :=
-  isTruncatedMorphism_congr (Equiv.apply_symm_apply _ _)
+  isTruncatedMorphism_iff_of_edge (Equiv.apply_symm_apply _ _)
 
 private theorem isIso_homMk_mk'_iff {f : (Δ[1] : SSet.{u}) ⟶ C} {x y : C _⦋0⦌} {e : Edge x y}
     (h : e.edge = SSet.yonedaEquiv f) : IsEquivalenceEdge f ↔ IsIso (homMk e) :=
@@ -246,7 +239,7 @@ theorem isOrthogonal_of_mem (hC : ConnectivityAmbient C) {n : ℤ} {f g : (Δ[1]
       exact congrArg _ (overcategoryVertexToEdge_edgeToOvercategoryVertex g)
     rw [← overcategoryVertex_overVertexEdgeStruct _ (edgeToOvercategoryVertex g),
       ← isTruncatedMorphism_iff_isTruncatedObject_overcategory]
-    exact (isTruncatedMorphism_congr he).2 hg
+    exact (isTruncatedMorphism_iff_of_edge he).2 hg
 
 /-- A morphism which is `(n + 1)`-connective and `n`-truncated is an equivalence. -/
 theorem isIso_homMk_of_isNConnective_of_isTruncatedMorphism (hC : ConnectivityAmbient C) {n : ℤ}
