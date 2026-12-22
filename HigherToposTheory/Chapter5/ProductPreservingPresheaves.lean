@@ -5,6 +5,7 @@ public import HigherToposTheory.Chapter4.KappaSmallColimits
 public import HigherToposTheory.Chapter5.PrintedPresheafDensity
 public import HigherToposTheory.Chapter5.PrintedOppositeYonedaRestriction
 public import HigherToposTheory.Chapter5.FilteredSpaceColimits
+public import HigherToposTheory.Chapter5.SiftedSpaceLimits
 import HigherToposTheory.Chapter4.FullVertexImageFunctor
 import HigherToposTheory.Chapter4.PointedLimitSectionCriterion
 import HigherToposTheory.Chapter2.LeftMappingSpaceFullFaithfulness
@@ -23,7 +24,7 @@ import all HigherToposTheory.Chapter5.StronglySaturatedLocalEquivalences
 # Presheaves that preserve finite products
 
 [HTT Definition 5.5.8.8 and Proposition 5.5.8.10
-(2)](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=525), April 2017, printed pp. 507-508.
+(2), (4)](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=525), April 2017, printed pp. 507-508.
 
 For a small ∞-category `C` the ∞-category `P_Σ(C)` is the full subcategory of the presheaves on
 `C` spanned by the functors `Cᵒᵖ ⟶ 𝒮` that preserve finite products. The definition uses the
@@ -36,6 +37,9 @@ let `F` be a presheaf. Then `F` carries the opposite cone of `q` to a limit cone
 from the represented cocone into `F` satisfy the section test for a colimit. For a representable
 presheaf the test is the limit property of the cone in `Cᵒᵖ`. For `F` in `P_Σ(C)` it is the
 colimit property of the represented cocone in `P_Σ(C)`.
+
+Part (4) holds because colimits of presheaves are computed at each object and sifted colimits of
+spaces commute with finite products.
 -/
 
 public section
@@ -384,6 +388,20 @@ theorem isCoproductDiagram_productPreservingYoneda {C : SSet.{u}} [C.Quasicatego
   have hy := (mem_fullSubcategory_obj_zero _ y.val).1 y.property
   have h := (isLimitDiagram_presheafCone_iff q _).1 (isLimitDiagram_presheafCone_comp hq hy)
   rwa [Equiv.apply_symm_apply] at h
+
+/-- HTT Proposition 5.5.8.10 (4). The full subcategory `P_Σ(C)` is stable under sifted colimits of
+presheaves. Here `K` is sifted when it has a vertex and its diagonal is cofinal. -/
+theorem productPreservingPresheafObjects_colimitConeApex {C : SSet.{u}} [C.Quasicategory]
+    {K : SSet.{u + 1}} [FunctorToTypes.Small.{u} K] (hv : Nonempty (K _⦋0⦌))
+    (hd : IsCofinal (lift (𝟙 K) (𝟙 K))) {q : simplicialRightCone K ⟶ printedPresheaves C}
+    (hq : IsColimitDiagram q)
+    (h : ∀ k : K _⦋0⦌, productPreservingPresheafObjects C
+      (HomotopyCategory.mk ((simplicialRightConeDiagram.app K ≫ q).app (op ⦋0⦌) k))) :
+    productPreservingPresheafObjects C (HomotopyCategory.mk (colimitConeApex q)) := by
+  let : C.op.Quasicategory := quasicategory_op
+  let : ((SSet.uliftFunctor.{u + 1, u}).obj C.op).Quasicategory :=
+    (quasicategory_ulift_iff C.op).2 inferInstance
+  exact fun A _ r hr ↦ isProductDiagram_colimitConeApex_of_sifted hv hd hq r fun k ↦ h k A r hr
 
 end
 

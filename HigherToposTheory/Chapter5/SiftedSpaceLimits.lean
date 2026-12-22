@@ -563,7 +563,59 @@ private theorem geometric_restriction_apex [S.Quasicategory]
     rw [h]
     exact hColumns v
 
+private theorem column_apex {S I : SSet.{u + 1}}
+    (c : simplicialRightCone I ⟶ (ihom S).obj spaces.{u}) :
+    verticalColumn (simplicialRightConePoint.app I) ≫ uncurry c =
+      (SSet.functionSpaceVertexEquiv S spaces.{u}).symm (colimitConeApex c) :=
+  verticalColumn_uncurry c _
+
+private theorem column_index {S I : SSet.{u + 1}}
+    (c : simplicialRightCone I ⟶ (ihom S).obj spaces.{u}) (v : I _⦋0⦌) :
+    verticalColumn (SSet.const v ≫ simplicialRightConeDiagram.app I) ≫ uncurry c =
+      (SSet.functionSpaceVertexEquiv S spaces.{u}).symm
+        ((simplicialRightConeDiagram.app I ≫ c).app (op ⦋0⦌) v) := by
+  refine (verticalColumn_uncurry c _).trans ?_
+  rw [← SSet.yonedaEquiv_symm_zero, Category.assoc, SSet.yonedaEquiv_comp,
+    Equiv.apply_symm_apply]
+  rfl
+
 end SiftedSpaceLimits
+
+open SiftedSpaceLimits in
+/-- Let `I` be sifted: it has a vertex and its diagonal is cofinal. A colimit indexed by `I` of
+functors from an ∞-category `S` to spaces carries a finite product cone in `S` to a product, if
+each of the functors does. -/
+theorem isProductDiagram_colimitConeApex_of_sifted {S I : SSet.{u + 1}} [S.Quasicategory]
+    [FunctorToTypes.Small.{u} I] (hv : Nonempty (I _⦋0⦌)) (hd : IsCofinal (lift (𝟙 I) (𝟙 I)))
+    {c : simplicialRightCone I ⟶ functorSimplicialSet S spaces.{u}} (hc : IsColimitDiagram c)
+    {A : Type (u + 1)} [Finite A] (q : simplicialLeftCone (nerve (Discrete A)) ⟶ S)
+    (hq : ∀ v : I _⦋0⦌, IsProductDiagram (q ≫ (SSet.functionSpaceVertexEquiv S spaces.{u}).symm
+      ((simplicialRightConeDiagram.app I ≫ c).app (op ⦋0⦌) v))) :
+    IsProductDiagram
+      (q ≫ (SSet.functionSpaceVertexEquiv S spaces.{u}).symm (colimitConeApex c)) := by
+  let K := nerve (Discrete A)
+  let j := simplicialRightConePoint.app I
+  let e := discreteNerveIsoCoproduct A
+  let d : Cofan fun _ : A ↦ (Δ[0] : SSet.{u + 1}) := Cofan.mk K fun a ↦
+    Sigma.ι (fun _ : A ↦ (Δ[0] : SSet.{u + 1})) a ≫ e.inv
+  have hdc : IsColimit d := (coproductIsCoproduct _).ofIsoColimit
+    (Cofan.ext e.symm fun a ↦ rfl)
+  have hp := leftFibrations_pointedFamily (uncurry c)
+  have h := geometric_restriction_apex hp
+    (weaklyContractible_of_cofinal_diagonal hv hd) hd hdc (simplicialLeftConeDiagram.app K)
+    (simplicialJoinInl (Δ[0] : SSet.{u + 1}) K) (leftAnodyneExtensions_simplicialJoinInl_point K) q
+    (fun v ↦ geometric_row_of_isColimitDiagram c v ((isColimitDiagram_functorSpaces_iff c).1 hc v))
+    (fun v ↦ by
+      obtain ⟨v, rfl⟩ := SSet.yonedaEquiv.symm.surjective v
+      refine (LocalEquivalences.geometric_restrict_of_baseChange
+        (isPullback_verticalColumn _ _) q _).1 ((geometric_restriction_iff
+          (leftFibrations_columnObject hp _) q _).2
+            ((isLimitDiagram_iff_columnSectionRestriction (uncurry c) _ q).1 ?_))
+      rw [SSet.yonedaEquiv_symm_zero]
+      exact (congrArg (fun f ↦ IsLimitDiagram (q ≫ f)) (column_index c v)).mpr (hq v))
+  have hh := (isLimitDiagram_iff_columnSectionRestriction (uncurry c) j q).2
+    ((geometric_restriction_iff (leftFibrations_columnObject hp j) q _).1 h)
+  exact (congrArg (fun f ↦ IsLimitDiagram (q ≫ f)) (column_apex c)).mp hh
 
 open SiftedSpaceLimits in
 /-- HTT Remark 5.5.8.12. Let `I` be sifted: it has a vertex and its diagonal is cofinal. Then the
@@ -574,39 +626,16 @@ theorem isProductDiagram_spaceColimitFunctor_of_sifted {I : SSet.{u + 1}}
     (hd : IsCofinal (lift (𝟙 I) (𝟙 I))) {A : Type (u + 1)} [Finite A]
     (q : simplicialLeftCone (nerve (Discrete A)) ⟶ functorSimplicialSet I spaces.{u})
     (hq : IsProductDiagram q) : IsProductDiagram (q ≫ spaceColimitFunctor I) := by
-  let K := nerve (Discrete A)
-  let S := functorSimplicialSet I spaces.{u}
-  let : S.Quasicategory := functorSimplicialSet_quasicategory _ _
-  let c := spaceColimitCone I
-  let j := simplicialRightConePoint.app I
-  let e := discreteNerveIsoCoproduct A
-  let d : Cofan fun _ : A ↦ (Δ[0] : SSet.{u + 1}) := Cofan.mk K fun a ↦
-    Sigma.ι (fun _ : A ↦ (Δ[0] : SSet.{u + 1})) a ≫ e.inv
-  have hdc : IsColimit d := (coproductIsCoproduct _).ofIsoColimit
-    (Cofan.ext e.symm fun a ↦ rfl)
+  let : (functorSimplicialSet I spaces.{u}).Quasicategory := functorSimplicialSet_quasicategory _ _
   have : Finite (Discrete A) := Finite.of_equiv A discreteEquiv.symm
   have hA : Small.{u} (Discrete A) := Countable.toSmall _
-  let : FunctorToTypes.Small.{u} K := @small_nerve_of_thin (Discrete A) _ _ hA
-  have hp := leftFibrations_pointedFamily (uncurry c)
-  have h := geometric_restriction_apex hp
-    (weaklyContractible_of_cofinal_diagonal hv hd) hd hdc (simplicialLeftConeDiagram.app K)
-    (simplicialJoinInl (Δ[0] : SSet.{u + 1}) K) (leftAnodyneExtensions_simplicialJoinInl_point K) q
-    (fun v ↦ geometric_row_of_isColimitDiagram c v
-      ((isColimitDiagram_functorSpaces_iff c).1 (isColimitDiagram_spaceColimitCone I) v))
-    (fun v ↦ by
-      obtain ⟨v, rfl⟩ := SSet.yonedaEquiv.symm.surjective v
-      rw [SSet.yonedaEquiv_symm_zero]
-      refine (LocalEquivalences.geometric_restrict_of_baseChange
-        (isPullback_verticalColumn _ _) q _).1 ((geometric_restriction_iff
-          (leftFibrations_columnObject hp _) q _).2
-            ((isLimitDiagram_iff_columnSectionRestriction (uncurry c) _ q).1 ?_))
-      exact (congrArg (fun f : S ⟶ spaces.{u} ↦ IsLimitDiagram (q ≫ f))
-        (universalColimitColumn_base v)).mpr (isLimitDiagram_evalAtVertex_spaceFamily hq v))
-  have hh := (isLimitDiagram_iff_columnSectionRestriction (uncurry c) j q).2
-    ((geometric_restriction_iff (leftFibrations_columnObject hp j) q _).1 h)
-  have hApex : verticalColumn j ≫ uncurry c = spaceColimitFunctor I := verticalColumn_uncurry c j
-  change IsLimitDiagram _
-  simpa only [hApex] using hh
+  let : FunctorToTypes.Small.{u} (nerve (Discrete A)) :=
+    @small_nerve_of_thin (Discrete A) _ _ hA
+  refine isProductDiagram_colimitConeApex_of_sifted hv hd (isColimitDiagram_spaceColimitCone I) q
+    fun v ↦ ?_
+  have h := (column_index (spaceColimitCone I) v).symm.trans (universalColimitColumn_base v)
+  refine (congrArg (fun f ↦ IsLimitDiagram (q ≫ f)) h).mpr ?_
+  exact isLimitDiagram_evalAtVertex_spaceFamily hq v
 
 end
 
