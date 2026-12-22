@@ -1426,3 +1426,32 @@ example : List Lean.Name :=
   , ``HigherToposTheory.isPointwiseLeftKan_indYonedaRepresentables_iff_isSmallKappaContinuous
   , ``HigherToposTheory.exists_isPointwiseLeftKan_indYonedaRepresentables
   ]
+
+-- ReedyStageExtensionEquivalence (HTT Corollary A.2.9.15)
+example : List Lean.Name :=
+  [``HigherToposTheory.ReedyCategory.latchingToMatching_ι_π,
+    ``HigherToposTheory.ReedyCategory.enlargedStageFunctorEquivLatchingMatching,
+    ``HigherToposTheory.ReedyCategory.FiltrationStage,
+    ``HigherToposTheory.ReedyCategory.GoodFiltration.filtrationStage,
+    ``HigherToposTheory.ReedyCategory.GoodFiltration.stageExtension,
+    ``HigherToposTheory.ReedyCategory.notationLatchingIso,
+    ``HigherToposTheory.ReedyCategory.notationMatchingIso,
+    ``HigherToposTheory.ReedyCategory.latchingIndexToOver_final,
+    ``HigherToposTheory.ReedyCategory.stageMatchingIndexToUnder_initial,
+    ``HigherToposTheory.ReedyCategory.latchingIsoEnlargedOverColimit,
+    ``HigherToposTheory.ReedyCategory.matchingIsoEnlargedUnderLimit,
+    ``HigherToposTheory.ReedyCategory.latchingToMatching_naturality,
+    ``HigherToposTheory.ReedyCategory.stageNatTransEquiv,
+    ``HigherToposTheory.ReedyCategory.stageExtensionCatEquivalence,
+    ``HigherToposTheory.ReedyCategory.stageExtensionCatEquivalence_functor,
+    ``HigherToposTheory.ReedyCategory.GoodFiltration.stageExtensionCatEquivalence,
+    ``HigherToposTheory.ReedyCategory.GoodFiltration.stageExtensionEquiv,
+    ``HigherToposTheory.ReedyCategory.stageRelativeLatchingMap_inl,
+    ``HigherToposTheory.ReedyCategory.stageRelativeMatchingMap_fst,
+    ``HigherToposTheory.ReedyCategory.stageLiftSquare,
+    ``HigherToposTheory.ReedyCategory.stageLiftEquiv,
+    ``HigherToposTheory.ReedyCategory.stageFactorizationMap_inl_fst,
+    ``HigherToposTheory.ReedyCategory.stageFactorizationEquiv,
+    ``HigherToposTheory.ReedyCategory.endo_eq_id_iff_factors_through_earlier,
+    ``HigherToposTheory.ReedyCategory.bijective_enlargedStageExtraction_iff_endo_eq_id,
+    ``HigherToposTheory.ReedyCategory.GoodFiltration.bijective_enlargedStageExtraction_iff_endo_eq_id]
