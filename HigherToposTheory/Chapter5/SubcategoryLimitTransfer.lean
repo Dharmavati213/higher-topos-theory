@@ -137,6 +137,34 @@ private theorem boundaryLastVertex_ι :
   fin_cases i
   rfl
 
+/-- Both vertices of the apex edge of `F : Δ[1] ⋆ K ⟶ C` lie in a subcomplex `D` when the
+restrictions of `F` to the two endpoints of `Δ[1]` do. -/
+theorem simplicialJoinInl_app_mem_of_endpoints {C K : SSet.{u}} {D : C.Subcomplex}
+    (F : simplicialJoin (Δ[1] : SSet.{u}) K ⟶ C)
+    (h1 : Subcomplex.range (simplicialJoinBifunctor.map (SSet.stdSimplex.δ (1 : Fin 2) ×ₘ 𝟙 K) ≫ F)
+      ≤ D)
+    (h0 : Subcomplex.range (simplicialJoinBifunctor.map (SSet.stdSimplex.δ (0 : Fin 2) ×ₘ 𝟙 K) ≫ F)
+      ≤ D)
+    (x : (Δ[1] : SSet.{u}) _⦋0⦌) :
+    (simplicialJoinInl _ K ≫ F).app (op ⦋0⦌) x ∈ D.obj (op ⦋0⦌) := by
+  have key (i : Fin 2)
+      (hi : Subcomplex.range (simplicialJoinBifunctor.map (SSet.stdSimplex.δ i ×ₘ 𝟙 K) ≫ F) ≤ D) :
+      (simplicialJoinInl _ K ≫ F).app (op ⦋0⦌) (SSet.yonedaEquiv (SSet.stdSimplex.δ i)) ∈
+        D.obj (op ⦋0⦌) := by
+    rw [← SSet.yonedaEquiv_comp, ← Category.assoc, ← simplicialJoinInl_naturality,
+      Category.assoc, SSet.yonedaEquiv_comp]
+    exact hi _ ⟨_, rfl⟩
+  obtain ⟨j, rfl⟩ := SSet.stdSimplex.obj₀Equiv.symm.surjective x
+  fin_cases j
+  · have hv : (SSet.stdSimplex.obj₀Equiv.symm 0 : (Δ[1] : SSet.{u}) _⦋0⦌) =
+        SSet.yonedaEquiv (SSet.stdSimplex.δ (1 : Fin 2)) := by
+      ext i; fin_cases i; rfl
+    exact hv ▸ key 1 h1
+  · have hv : (SSet.stdSimplex.obj₀Equiv.symm 1 : (Δ[1] : SSet.{u}) _⦋0⦌) =
+        SSet.yonedaEquiv (SSet.stdSimplex.δ (0 : Fin 2)) := by
+      ext i; fin_cases i; rfl
+    exact hv ▸ key 0 h0
+
 /-- **Limit transfer to an edge-determined subcomplex.** Let `D ⊆ C` be edge-determined,
 `p : K ⟶ D` and `c` a vertex of `D_{/p}` whose image in `C_{/p}` is a limit of `p` in `C`.
 Suppose every edge of `C_{/p}` from a cone in `D` to `c`, given as `F : Δ[1] ⋆ K ⟶ C`, has its

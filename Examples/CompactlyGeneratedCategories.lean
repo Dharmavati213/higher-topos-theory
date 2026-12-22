@@ -1,4 +1,5 @@
 import HigherToposTheory.Chapter5.CompactlyGeneratedCategories
+import HigherToposTheory.Chapter5.PrRKappaLimits
 import HigherToposTheory.Chapter6.ZeroToposClassification
 import HigherToposTheory.Chapter6.ZeroTopoiLocales
 import HigherToposTheory.Chapter6.CompactSubobjectStability.CompactLimitStability
@@ -208,6 +209,18 @@ theorem edge_mem_joinBoundary_X (e : (Δ[1] : SSet.{1}) ⟶ simplicialJoin (Δ[2
 theorem prRKappa_isEdgeDetermined_omega :
     IsEdgeDeterminedSubcomplex (prRKappa.{0, 1} Cardinal.aleph0) :=
   prRKappa_isEdgeDetermined _
+
+/-- **HTT Definition 5.5.3.1.** `upperMap`, which is not the identity, is a morphism of `Pr^R`:
+it is accessible and preserves small limits. -/
+theorem mem_prR_upperEdge :
+    SSet.yonedaEquiv upperEdge.val ∈ (prR.{0, 1}).obj (op ⦋1⦌) :=
+  prRKappa_le_prR _ _ mem_prRKappa_upperEdge
+
+/-- `upperMap` is a morphism of the subcategory of `κ`-filtered colimits and `κ`-continuous
+functors at `κ = ω`. -/
+theorem mem_catKappaFiltered_upperEdge :
+    SSet.yonedaEquiv upperEdge.val ∈ (catKappaFiltered.{0, 1} Cardinal.aleph0).obj (op ⦋1⦌) :=
+  prRKappa_le_catKappaFiltered _ _ mem_prRKappa_upperEdge
 
 end
 
