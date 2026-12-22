@@ -196,10 +196,10 @@ theorem nonempty_iso_colimitConeApex_of_cofinal_natSpine {K L C : SSet.{u}} [C.Q
       (areHomotopic_of_natSpine_homMk_eq x d d' hd hd' h))
   exact ⟨eqToIso (congrArg _ (apex i c).symm) ≪≫ e ≪≫ eqToIso (congrArg _ (apex j c'))⟩
 
-/-! ### Cofinal sequences in directed posets -/
+/-! ### Cofinal sequences in posets -/
 
-/-- A monotone map out of a directed poset has a cofinal nerve as soon as its values are
-unbounded. -/
+/-- A monotone map out of a directed poset has a cofinal nerve as soon as every element of the
+target lies below one of its values. -/
 theorem isCofinal_nerveMap_of_isDirected {A B : Type u} [PartialOrder A] [PartialOrder B]
     [IsDirectedOrder A] {f : A → B} (hf : Monotone f) (h : ∀ b, ∃ a, b ≤ f a) :
     IsCofinal (nerveMap hf.functor) := by
@@ -231,7 +231,8 @@ theorem natSpineSucc_natSequenceFunctor {A : Type u} [PartialOrder A] {a : ℕ �
   rw [SSet.yonedaEquiv_comp, natSpineSucc, Equiv.apply_symm_apply, Equiv.apply_symm_apply]
   exact ComposableArrows.ext₁ rfl rfl (Subsingleton.elim _ _)
 
-/-- An unbounded monotone sequence in a directed poset is cofinal along the spine. -/
+/-- A monotone sequence in a poset is cofinal along the spine if every element of the poset lies
+below one of its terms. -/
 theorem isCofinal_natSpine_natSequenceFunctor {A : Type u} [PartialOrder A] {a : ℕ → A}
     (ha : Monotone a) (h : ∀ b, ∃ n, b ≤ a n) :
     IsCofinal (natSpine.{u}.ι ≫ nerveMap (natSequenceFunctor ha)) :=
