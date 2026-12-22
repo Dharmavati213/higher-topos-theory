@@ -1083,3 +1083,26 @@ example : List Lean.Name :=
     ``HigherToposTheory.MarkedSimplicialPresheafDiagram.projectiveTrivialCofibrations,
     ``HigherToposTheory.coherentMarkedStraightening_map_projectiveTrivialCofibration,
     ``HigherToposTheory.identityStraighteningProjectiveLift_kan_exact]
+
+-- StraighteningQuillenEquivalence (HTT Theorem 2.2.1.2)
+example : List Lean.Name :=
+  [``HigherToposTheory.SimplicialDiagramCategory,
+    ``HigherToposTheory.exists_simplicialDiagramProjectiveModel,
+    ``HigherToposTheory.simplicialPresheafDiagramEquiv,
+    ``HigherToposTheory.covariantDiagramEquiv,
+    ``HigherToposTheory.SimplicialPresheafDiagram.exists_projectiveModelCategory,
+    ``HigherToposTheory.SimplicialPresheafDiagram.isFibrant_iff_kanComplex,
+    ``HigherToposTheory.SimplicialPresheafDiagram.isQuillenAdjunction_extendAdjunction,
+    ``HigherToposTheory.SimplicialPresheafDiagram.extendAdjunction_weakEquivalenceCriterion,
+    ``HigherToposTheory.SimplicialPresheafDiagram.isQuillenEquivalence_extendAdjunction,
+    ``HigherToposTheory.coherentStraightening_preservesCofibrations,
+    ``HigherToposTheory.coherentStraightening_identity_preservesWeakEquivalences,
+    ``HigherToposTheory.isQuillenAdjunction_coherentStraightening,
+    ``HigherToposTheory.coherentStraightening_identity_weakEquivalenceCriterion,
+    ``HigherToposTheory.coherentStraightening_weakEquivalenceCriterion,
+    ``HigherToposTheory.isQuillenEquivalence_coherentStraightening,
+    ``HigherToposTheory.exists_coherentStraighteningQuillenEquivalence,
+    ``HigherToposTheory.covariantStraighteningFunctor,
+    ``HigherToposTheory.covariantUnstraighteningFunctor,
+    ``HigherToposTheory.covariantStraighteningAdjunction,
+    ``HigherToposTheory.exists_straighteningQuillenEquivalence]
