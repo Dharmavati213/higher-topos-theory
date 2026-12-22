@@ -1307,6 +1307,7 @@ public import HigherToposTheory.Chapter7.OpenInfSheaves
 public import HigherToposTheory.Chapter7.SpacesPointClasses
 public import HigherToposTheory.Chapter7.SheafSliceLimits
 public import HigherToposTheory.Chapter7.SheafPullbackSections
+public import HigherToposTheory.Chapter7.FibreLocalFillers
 public import HigherToposTheory.Chapter7.LocalFillersHomotopyGroups
 public import HigherToposTheory.Chapter7.PresheafHomotopyDimension
 public import HigherToposTheory.Chapter7.SphereMapExtension
