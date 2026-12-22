@@ -1161,3 +1161,13 @@ example : List Lean.Name :=
     ``HigherToposTheory.areHomotopic_presheafOvercategoryFunctor,
     ``HigherToposTheory.isCategoricalEquivalence_presheafOvercategoryFunctor,
     ``HigherToposTheory.categoricalEquivalences_presheafOvercategoryFunctor]
+-- CompactArrowObjects
+example : List Lean.Name :=
+  [``HigherToposTheory.hasSmallKappaFilteredColimits_functorSimplicialSet,
+    ``HigherToposTheory.isSmallKappaContinuous_evalAtVertex,
+    ``HigherToposTheory.arrowEndpoint_eq_evalAtVertex,
+    ``HigherToposTheory.isSmallKappaContinuous_arrowEndpoint,
+    ``HigherToposTheory.IsKappaCompactLeftFibration.of_isCovariantHomotopyCartesian,
+    ``HigherToposTheory.IsKappaCompactLeftFibration.of_isPullback,
+    ``HigherToposTheory.isKappaCompactObject_arrow_of_endpoints,
+    ``HigherToposTheory.isKappaCompactObject_functorSimplicialSet_stdSimplexOne]
