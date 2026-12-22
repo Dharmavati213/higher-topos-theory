@@ -71,7 +71,8 @@ private theorem rlp_undercategoryFiberRestrict_boundary {k : ℤ} {w : D _⦋0�
   let S := simplicialUndercategoryFiberHomEquiv ((boundary (m + 1)).ι ≫ g) z _ s
   have hTS : simplicialJoinBifunctor.map (𝟙 (∂Δ[m + 1] : SSet.{u}) ×ₘ (boundary r).ι) ≫ S.val =
       simplicialJoinBifunctor.map ((boundary (m + 1)).ι ×ₘ 𝟙 (∂Δ[r] : SSet.{u})) ≫ T.val := by
-    refine Eq.trans ?_ (simplicialUndercategoryFiberHomEquiv_restrict g (boundary (m + 1)).ι rfl z t)
+    refine Eq.trans ?_
+      (simplicialUndercategoryFiberHomEquiv_restrict g (boundary (m + 1)).ι rfl z t)
     rw [← fiberHomEquiv_naturality]
     exact congrArg (fun k ↦ (simplicialUndercategoryFiberHomEquiv _ z _ k).val) sq.w.symm
   -- The two cones agree on the common part, and together they form a boundary.

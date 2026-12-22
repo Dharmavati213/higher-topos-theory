@@ -10,9 +10,30 @@ import all HigherToposTheory.Chapter5.StronglySaturatedLocalEquivalences
 import all HigherToposTheory.Chapter6.VanishingHomotopyTruncatedMaps
 
 /-!
-# Morphisms connective by mapping spaces
+# Detecting connective morphisms by maps to truncated objects
 
-stub
+Let `C` be a quasicategory with the exactness properties of `ConnectivityAmbient`, for example an
+∞-topos. By `ConnectiveTruncatedOrthogonality`, an `(n + 1)`-connective morphism `f : x ⟶ y`
+satisfies
+
+`(∗)` the map `Map_{/y}(id_y, w) ⟶ Map_{/y}(f, w)` is an equivalence for every `n`-truncated object
+`w` of `C_{/y}`.
+
+[HTT Corollary 6.5.1.14](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=680) says that `(∗)`
+is also sufficient. We prove this for a morphism `f` which factors as an `(n + 1)`-connective
+morphism followed by an `n`-truncated morphism
+(`ConnectivityAmbient.isNConnective_iff_of_factorization`). In HTT the factorization is the
+`n`-truncation of `f` in `C_{/y}`. We do not construct it here for `n ≥ 0`. For `n = -1` it is the
+image of `f`, so `(∗)` characterizes effective epimorphisms with a Čech nerve
+(`ConnectivityAmbient.isEffectiveEpimorphism_iff_nativePrecomposition`).
+
+A pushout of an `(n + 1)`-connective morphism satisfies `(∗)` without any further hypothesis
+(`ConnectivityAmbient.isIso_nativePrecomposition_overcategory_of_isPushout`). Hence it is
+`(n + 1)`-connective if it has a factorization as above
+(`ConnectivityAmbient.isNConnective_of_isPushout_of_factorization`), and a pushout of an effective
+epimorphism is an effective epimorphism if it has a Čech nerve
+(`ConnectivityAmbient.isEffectiveEpimorphism_of_isPushout`). These are cases of
+[HTT Corollary 6.5.1.17](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=682).
 -/
 
 public section
@@ -77,17 +98,17 @@ private theorem exists_section {x y z : C _⦋0⦌} {f : Edge x y} {p : Edge z y
 
 namespace ConnectivityAmbient
 
-/-- A morphism `f : x ⟶ y` with a factorization `f = p ∘ g` into an `(n + 1)`-connective morphism `g`
-and an `n`-truncated morphism `p` is `(n + 1)`-connective, if the object `p` of the slice over `y`
-satisfies the mapping space condition of HTT Corollary 6.5.1.14 for `f`. -/
+/-- A morphism `f : x ⟶ y` with a factorization `f = p ∘ g` into an `(n + 1)`-connective morphism
+`g` and an `n`-truncated morphism `p` is `(n + 1)`-connective, if the object `p` of the slice over
+`y` satisfies the mapping space condition of HTT Corollary 6.5.1.14 for `f`. -/
 theorem isNConnective_of_factorization (hC : ConnectivityAmbient C) {n : ℤ} (hn : -2 ≤ n)
     {x y z : C _⦋0⦌}
     [(simplicialOvercategory (SSet.const y : (Δ[0] : SSet.{u}) ⟶ C)).Quasicategory]
     {f : Edge x y} {g : Edge x z} {p : Edge z y} (hgp : homMk g ≫ homMk p = homMk f)
-    (hg : IsNConnective (connectivityDegree (n + 1)) g) (hp : IsTruncatedMorphism n p)
+    (hg : IsNConnective (connectivityDegreeOfInt (n + 1)) g) (hp : IsTruncatedMorphism n p)
     (e : Edge (overcategoryVertex f) (overcategoryVertex (Edge.id y)))
     (he : IsIso (nativePrecomposition (overcategoryVertex p) (SSet.yonedaEquiv.symm e.edge))) :
-    IsNConnective (connectivityDegree (n + 1)) f := by
+    IsNConnective (connectivityDegreeOfInt (n + 1)) f := by
   -- The truncated part `p` has a section `s` with `s ∘ f = g`.
   obtain ⟨s, hsp, hfs, hs⟩ := exists_section e he (homMk g) hgp
   -- The section is `n`-truncated, so it has a section by the orthogonality with `g`.
@@ -111,9 +132,9 @@ theorem isNConnective_iff_of_factorization (hC : ConnectivityAmbient C) {n : ℤ
     {x y z : C _⦋0⦌}
     [(simplicialOvercategory (SSet.const y : (Δ[0] : SSet.{u}) ⟶ C)).Quasicategory]
     {f : Edge x y} {g : Edge x z} {p : Edge z y} (hgp : homMk g ≫ homMk p = homMk f)
-    (hg : IsNConnective (connectivityDegree (n + 1)) g) (hp : IsTruncatedMorphism n p)
+    (hg : IsNConnective (connectivityDegreeOfInt (n + 1)) g) (hp : IsTruncatedMorphism n p)
     (e : Edge (overcategoryVertex f) (overcategoryVertex (Edge.id y))) :
-    IsNConnective (connectivityDegree (n + 1)) f ↔ ∀ w, IsTruncatedObject n w →
+    IsNConnective (connectivityDegreeOfInt (n + 1)) f ↔ ∀ w, IsTruncatedObject n w →
       IsIso (nativePrecomposition w (SSet.yonedaEquiv.symm e.edge)) :=
   ⟨fun hf _ hw ↦ hC.isIso_nativePrecomposition_overcategoryVertex hf e hw,
     fun h ↦ hC.isNConnective_of_factorization hn hgp hg hp e
@@ -121,8 +142,8 @@ theorem isNConnective_iff_of_factorization (hC : ConnectivityAmbient C) {n : ℤ
 
 omit [C.Quasicategory] in
 private theorem isNConnective_neg_one_add_one_iff {x y : C _⦋0⦌} (f : Edge x y) :
-    IsNConnective (connectivityDegree (-1 + 1)) f ↔ IsEffectiveEpimorphism f := by
-  rw [show (-1 : ℤ) + 1 = (0 : ℕ) by norm_num, connectivityDegree_natCast]
+    IsNConnective (connectivityDegreeOfInt (-1 + 1)) f ↔ IsEffectiveEpimorphism f := by
+  rw [show (-1 : ℤ) + 1 = (0 : ℕ) by norm_num, connectivityDegreeOfInt_natCast]
   exact isNConnective_zero_iff f
 
 /-- **HTT Corollary 6.5.1.14 in degree zero.** A morphism `f : x ⟶ y` with a Čech nerve is an
@@ -187,7 +208,8 @@ private theorem exists_pushout_lift {z : C _⦋0⦌}
   refine (isColimitDiagram_iff_isColimitDiagram_comp_projection _ _ ?_).2 (by rwa [hs])
   · rw [Category.assoc, hs]
     let c := (simplicialUndercategoryVertexEquiv
-      (simplicialJoinInl _ _ ≫ arrowCoherentPushoutSquare F)).symm ⟨arrowCoherentPushoutSquare F, rfl⟩
+      (simplicialJoinInl _ _ ≫ arrowCoherentPushoutSquare F)).symm
+        ⟨arrowCoherentPushoutSquare F, rfl⟩
     refine ⟨c, (isInfinityColimit_iff_isColimitDiagram _ c).2 ?_⟩
     rwa [Equiv.apply_symm_apply]
 
@@ -201,7 +223,7 @@ theorem isIso_nativePrecomposition_overcategory_of_isPushout (hC : ConnectivityA
     {F : (Δ[1] : SSet.{u}) ⟶ (ihom (Δ[1] : SSet.{u})).obj C}
     (hF : IsColimitDiagram (arrowCoherentPushoutSquare F))
     (hF₀ : edgeOfArrowVertex (edgeSource F) = SSet.yonedaEquiv.symm f.edge)
-    (hf : IsNConnective (connectivityDegree (n + 1)) f)
+    (hf : IsNConnective (connectivityDegreeOfInt (n + 1)) f)
     (e : (Δ[1] : SSet.{u}) ⟶ simplicialOvercategory (SSet.const z : (Δ[0] : SSet.{u}) ⟶ C))
     (he : edgeOfArrowVertex (edgeTarget F) = e ≫ simplicialOvercategoryProjection _)
     {w : (simplicialOvercategory (SSet.const z : (Δ[0] : SSet.{u}) ⟶ C)) _⦋0⦌}
@@ -238,16 +260,17 @@ theorem isNConnective_of_isPushout_of_factorization (hC : ConnectivityAmbient C)
     (hF : IsColimitDiagram (arrowCoherentPushoutSquare F))
     (hF₀ : edgeOfArrowVertex (edgeSource F) = SSet.yonedaEquiv.symm f.edge)
     (hF₁ : edgeOfArrowVertex (edgeTarget F) = SSet.yonedaEquiv.symm g.edge)
-    (hf : IsNConnective (connectivityDegree (n + 1)) f)
+    (hf : IsNConnective (connectivityDegreeOfInt (n + 1)) f)
     {h : Edge y z} {p : Edge z y'} (hhp : homMk h ≫ homMk p = homMk g)
-    (hh : IsNConnective (connectivityDegree (n + 1)) h) (hp : IsTruncatedMorphism n p) :
-    IsNConnective (connectivityDegree (n + 1)) g := by
+    (hh : IsNConnective (connectivityDegreeOfInt (n + 1)) h) (hp : IsTruncatedMorphism n p) :
+    IsNConnective (connectivityDegreeOfInt (n + 1)) g := by
   let : (simplicialOvercategory (SSet.const y' : (Δ[0] : SSet.{u}) ⟶ C)).Quasicategory :=
     quasicategory_simplicialOvercategory _
   let π := simplicialOvercategoryProjection (SSet.const y' : (Δ[0] : SSet.{u}) ⟶ C)
   -- Lift `g` to a morphism `e` of the slice over `y'` with target the identity.
   obtain ⟨e, he, ht⟩ := exists_lift_with_target
-    (isRightFibration_simplicialOvercategoryProjection (SSet.const y')) (SSet.yonedaEquiv.symm g.edge) (overcategoryVertex (Edge.id y')) (by
+    (isRightFibration_simplicialOvercategoryProjection (SSet.const y'))
+    (SSet.yonedaEquiv.symm g.edge) (overcategoryVertex (Edge.id y')) (by
       rw [simplicialOvercategoryProjection_overcategoryVertex, edgeTarget_eq_d0,
         Equiv.apply_symm_apply, g.tgt_eq])
   obtain ⟨a, e, rfl⟩ : ∃ (a : _) (e' : Edge a (overcategoryVertex (Edge.id y'))),

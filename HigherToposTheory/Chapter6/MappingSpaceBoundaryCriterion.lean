@@ -19,7 +19,22 @@ import all HigherToposTheory.Chapter4.LimitSectionCriterion
 import all HigherToposTheory.Chapter5.StronglySaturatedLocalEquivalences
 
 /-!
-# Boundary tests for precomposition on mapping spaces
+# A boundary test for precomposition on mapping spaces
+
+Let `f : α ⟶ β` be a morphism and `w` an object of a quasicategory `D`. We give a test for the map
+`Map(β, w) ⟶ Map(α, w)` to be an equivalence, in terms of extensions of single morphisms along
+morphisms which lie over `f` (`isIso_nativePrecomposition_of_boundary`):
+
+- every morphism `α ⟶ w` extends along `f`, and
+- for every `n`, the same holds in the slice of `D` over the constant diagram `∂Δ[n + 1] ⟶ D` at
+  `w`, for the morphisms over `f` and for the constant cone at `w` (`constantConeVertex`).
+
+A morphism from an object `A` over `α` to the constant cone is a filling of the sphere in
+`Map(α, w)` which `A` represents. So the second condition says that a sphere in `Map(β, w)` can be
+filled if its image in `Map(α, w)` can be filled. No limits in `D` are used.
+
+Conversely, if `Map(β, w) ⟶ Map(α, w)` is an equivalence, then morphisms `α ⟶ w` extend along `f`
+(`exists_homMk_comp_eq_of_isIso_nativePrecomposition`).
 -/
 
 public section
@@ -189,7 +204,8 @@ theorem isIso_nativePrecomposition_of_boundary {w α β : D _⦋0⦌} (f : Edge 
         g).trans ?_
       rw [Equiv.apply_symm_apply]
       exact hG₄
-  have hTS : simplicialJoinBifunctor.map (stdSimplex.δ (1 : Fin 2) ×ₘ 𝟙 (∂Δ[n] : SSet.{u})) ≫ T.val =
+  have hTS :
+      simplicialJoinBifunctor.map (stdSimplex.δ (1 : Fin 2) ×ₘ 𝟙 (∂Δ[n] : SSet.{u})) ≫ T.val =
       simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u}) ×ₘ (SSet.boundary n).ι) ≫ S.val := by
     refine (simplicialUndercategoryFiberHomEquiv_restrict F (stdSimplex.δ (1 : Fin 2)) rfl z
       t).symm.trans ?_
@@ -222,13 +238,15 @@ theorem isIso_nativePrecomposition_of_boundary {w α β : D _⦋0⦌} (f : Edge 
     obtain ⟨v, hv⟩ := extends_of_edge_eq (f := f) (f' := f.ofEq hA.symm rfl) (z' :=
       (simplicialOvercategoryProjection c').app (op ⦋0⦌) (constantConeVertex (Δ[0] : SSet.{u}) w))
       rfl (constantConeVertex_projection _ w).symm h₀ (homMk (a.map _))
-    obtain ⟨e', h₁, h₂⟩ := (isRightFibration_simplicialOvercategoryProjection c').exists_lift_of_comp_eq
-      a (f.ofEq hA.symm rfl) hv
+    obtain ⟨e', h₁, h₂⟩ :=
+      (isRightFibration_simplicialOvercategoryProjection c').exists_lift_of_comp_eq
+        a (f.ofEq hA.symm rfl) hv
     refine ⟨e', h₁, h₂, ?_⟩
     let e₀ : (⊥_ SSet.{u}) ≅ (∂Δ[0] : SSet.{u}) := initialIsInitial.uniqueUpToIso
       (Subcomplex.isInitialBot.ofIso (Subcomplex.eqToIso boundary_zero.symm))
     have : IsIso (simplicialJoinInl (Δ[1] : SSet.{u}) (∂Δ[0] : SSet.{u})) := by
-      have h₁ := LeanFormalizations.Quasicategories.isIso_simplicialJoinInl_initial (Δ[1] : SSet.{u})
+      have h₁ :=
+        LeanFormalizations.Quasicategories.isIso_simplicialJoinInl_initial (Δ[1] : SSet.{u})
       have h₂ : IsIso (simplicialJoinBifunctor.map (𝟙 (Δ[1] : SSet.{u}) ×ₘ e₀.hom)) :=
         (simplicialJoinBifunctor.mapIso ((Iso.refl (Δ[1] : SSet.{u})).prod e₀)).isIso_hom
       rw [← Category.id_comp (simplicialJoinInl (Δ[1] : SSet.{u}) (∂Δ[0] : SSet.{u})),

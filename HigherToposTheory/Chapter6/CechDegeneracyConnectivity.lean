@@ -9,7 +9,16 @@ import HigherToposTheory.Chapter6.SquareShapeComparison
 /-!
 # Connectivity of the structure maps of a Čech nerve
 
-stub
+Let `V` be a Čech nerve of an `n`-connective morphism `f : x ⟶ y`, so that `Vₘ` is the
+`(m + 1)`-fold fiber product of `x` over `y`. We show that for every `m` there is an `n`-connective
+structure map `Vₘ ⟶ V₀` (`ConnectivityAmbient.exists_isNConnective_structureEdge`).
+
+The projection `Vₘ₊₁ ⟶ Vₘ` which omits the first factor is a base change of `f`, because the
+décalage of a Čech nerve is a Cartesian transformation. So it is `n`-connective
+(`ConnectivityAmbient.isNConnective_structureEdge_shiftProjection`), and one composes these maps.
+
+We write `V.value a` for the value of an augmented simplicial object at an ordinal `a` and
+`V.structureEdge g` for the structure map of a morphism `g` of `(Δ₊)ᵒᵖ`.
 -/
 
 public section
@@ -43,6 +52,7 @@ variable {C : SSet.{u}}
     {a b : (AsSmall.{u} AugmentedSimplexCategory)ᵒᵖ} (g : a ⟶ b) : Edge (V.value a) (V.value b) :=
   (ordinalEdge g).map V
 
+/-- The structure map as a map `Δ[1] ⟶ C`. -/
 theorem yonedaEquiv_symm_structureEdge (V : AugmentedSimplicialObjectIn C)
     {a b : (AsSmall.{u} AugmentedSimplexCategory)ᵒᵖ} (g : a ⟶ b) :
     SSet.yonedaEquiv.symm (V.structureEdge g).edge =
@@ -50,12 +60,14 @@ theorem yonedaEquiv_symm_structureEdge (V : AugmentedSimplicialObjectIn C)
   rw [SSet.yonedaEquiv_symm_comp]
   rfl
 
+/-- The structure map of an identity is an identity in the homotopy category. -/
 theorem homMk_structureEdge_id [C.Quasicategory] (V : AugmentedSimplicialObjectIn C)
     (a : (AsSmall.{u} AugmentedSimplexCategory)ᵒᵖ) : homMk (V.structureEdge (𝟙 a)) = 𝟙 _ := by
   have h : ordinalEdge (𝟙 a) = Edge.id (ordinalVertex a) := nerve.edgeMk_id a
   rw [structureEdge, h, Edge.map_id]
   exact HomotopyCategory.homMk_id _
 
+/-- The structure map of a composite is the composite in the homotopy category. -/
 theorem homMk_structureEdge_comp [C.Quasicategory] (V : AugmentedSimplicialObjectIn C)
     {a b c : (AsSmall.{u} AugmentedSimplexCategory)ᵒᵖ} (g : a ⟶ b) (h : b ⟶ c) :
     homMk (V.structureEdge g) ≫ homMk (V.structureEdge h) = homMk (V.structureEdge (g ≫ h)) := by
@@ -83,13 +95,16 @@ namespace ConnectivityAmbient
 variable {C : SSet.{u}} {V : AugmentedSimplicialObjectIn C} {c d : C _⦋0⦌} {f : Edge c d}
   {k : WithBot (WithTop ℕ)}
 
+/-- In a Čech nerve of a `k`-connective morphism, the projection `Vₙ₊₁ ⟶ Vₙ` which omits the first
+factor is `k`-connective. -/
 theorem isNConnective_structureEdge_shiftProjection (hC : ConnectivityAmbient C)
     (hV : IsCechNerveOf V f) (hf : IsNConnective k f) (n : ℕ) :
     IsNConnective k (V.structureEdge (augmentedShiftProjection.app (ordinalIndex n))) := by
   let := hC.quasicategory
   have hs := (isCartesianEdge_arrowTarget_iff_isPullbackSquare _).1
     (isCartesianEdge_decalageTransformation_of_isCechNerve hV.1 n)
-  let g : ordinalIndex.{u} n ⟶ op (AsSmall.up.obj WithInitial.star) := augmentedEmptyIsTerminal.from _
+  let g : ordinalIndex.{u} n ⟶ op (AsSmall.up.obj WithInitial.star) :=
+    augmentedEmptyIsTerminal.from _
   let s : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ C :=
     ((Δ[1] : SSet.{u}) ◁ SSet.yonedaEquiv.symm (ordinalEdge g).edge) ≫ augmentedShiftArrow ≫ V
   have hs' : IsPullbackSquare s := by
@@ -97,15 +112,16 @@ theorem isNConnective_structureEdge_shiftProjection (hC : ConnectivityAmbient C)
     rw [uncurry_natural_left, decalageTransformation, uncurry_curry]
     rfl
   have hfirst (i : Fin 2) (b : (AsSmall.{u} AugmentedSimplexCategory)ᵒᵖ)
-      (hb : (SSet.yonedaEquiv.symm (ordinalEdge g).edge).app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm i) =
-        ordinalVertex b) :
+      (hb : (SSet.yonedaEquiv.symm (ordinalEdge g).edge).app (op ⦋0⦌)
+        (stdSimplex.obj₀Equiv.symm i) = ordinalVertex b) :
       SSet.yonedaEquiv.symm (V.structureEdge (augmentedShiftProjection.app b)).edge =
         lift (𝟙 _) (SSet.const (stdSimplex.obj₀Equiv.symm i)) ≫ s := by
     dsimp only [s]
     rw [← Category.assoc, lift_whiskerLeft, SSet.const_comp, hb, ← Category.assoc,
       lift_const_comp_shiftArrow, yonedaEquiv_symm_structureEdge]
   have hsecond (i : Fin 2) :
-      SSet.yonedaEquiv.symm (V.structureEdge ((augmentedShiftArrowCurried.{u}.obj (ULift.up i)).map g)).edge =
+      SSet.yonedaEquiv.symm
+          (V.structureEdge ((augmentedShiftArrowCurried.{u}.obj (ULift.up i)).map g)).edge =
         lift (SSet.const (stdSimplex.obj₀Equiv.symm i)) (𝟙 _) ≫ s := by
     have h : lift (SSet.const (stdSimplex.obj₀Equiv.symm i)) (𝟙 _) ≫
         ((Δ[1] : SSet.{u}) ◁ SSet.yonedaEquiv.symm (ordinalEdge g).edge) =
@@ -129,6 +145,8 @@ theorem isNConnective_structureEdge_shiftProjection (hC : ConnectivityAmbient C)
   exact ComposableArrows.ext₁ rfl rfl
     (augmentedEmptyIsTerminal.hom_ext _ _)
 
+/-- In a Čech nerve of a `k`-connective morphism, there is a `k`-connective structure map
+`Vₙ ⟶ V₀` for every `n`. -/
 theorem exists_isNConnective_structureEdge (hC : ConnectivityAmbient C)
     (hV : IsCechNerveOf V f) (hf : IsNConnective k f) (n : ℕ) :
     ∃ g : ordinalIndex.{u} n ⟶ ordinalIndex 0, IsNConnective k (V.structureEdge g) := by

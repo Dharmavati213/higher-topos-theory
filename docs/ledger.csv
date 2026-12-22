@@ -1263,7 +1263,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 6.5.2.6,Lemma,6.5.2,685,667,planned,,
 6.5.2.7,Lemma,6.5.2,685,667,planned,,
 6.5.2.8,Proposition,6.5.2,686,668,planned,,
-6.5.2.9,Lemma,6.5.2,687,669,planned,,
+6.5.2.9,Lemma,6.5.2,687,669,proved,HigherToposTheory.IsInfinityTopos.mem_hypercompletion_of_isTruncatedObject | HigherToposTheory.ConnectivityAmbient.mem_hypercompletion_of_isTruncatedObject | HigherToposTheory.ConnectivityAmbient.isIso_nativePrecomposition,"Proved for every integer n and every n-truncated object of an ∞-topos X (IsInfinityTopos, X in the universe of spaces), and more generally for a quasicategory with the exactness properties of ConnectivityAmbient. Hypercomplete means a vertex of the full subcategory hypercompletion X, that is, local for the ∞-connective morphisms. As printed, the reason is that an n-truncated object is local for (n+1)-connective morphisms (the printed proof says n-connective, but 6.5.1.14 gives n+1). The source gets this locality from 6.5.1.14 and truncation functors. Here it is proved by induction on n, using the Čech nerve of the morphism and a boundary test for mapping spaces, without truncation functors. The converse in 6.5.1.14 is not used."
 6.5.2.10,Lemma,6.5.2,687,669,planned,,
 6.5.2.11,Remark,6.5.2,687,669,planned,,
 6.5.2.12,Lemma,6.5.2,687,669,planned,,

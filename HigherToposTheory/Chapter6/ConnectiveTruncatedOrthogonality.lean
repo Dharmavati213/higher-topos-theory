@@ -12,7 +12,33 @@ import HigherToposTheory.Chapter4.Idempotents
 /-!
 # Connective morphisms and truncated objects
 
-stub
+Let `C` be a quasicategory with the exactness properties of `ConnectivityAmbient`, for example an
+∞-topos. We show that `(n + 1)`-connective morphisms are orthogonal to `n`-truncated objects:
+
+- `ConnectivityAmbient.isIso_nativePrecomposition`: if `g : α ⟶ β` is `(n + 1)`-connective and `w`
+  is `n`-truncated, then `Map(β, w) ⟶ Map(α, w)` is an equivalence.
+- `ConnectivityAmbient.isIso_nativePrecomposition_overcategory`: the same in a slice `C_{/y}`.
+- `ConnectivityAmbient.isIso_nativePrecomposition_overcategoryVertex`: one direction of
+  [HTT Corollary 6.5.1.14](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=680).
+- `ConnectivityAmbient.mem_hypercompletion_of_isTruncatedObject`: truncated objects are
+  hypercomplete, [HTT Lemma 6.5.2.9](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=687).
+
+Here `n` is any integer, and `connectivityDegreeOfInt` turns integers into degrees of connectivity.
+
+## Proof
+
+HTT deduces 6.5.1.14 from the truncation functors. We use an induction on `n` and Čech nerves
+instead. The statement is proved for all right fibrations `ρ : E ⟶ C` such that `E` has colimits of
+simplicial objects and `ρ` reflects them, for the morphisms of `E` whose image in `C` is
+`(n + 1)`-connective. This class is closed under slices of `E`, which need not have finite limits.
+
+1. By the boundary test, it is enough to extend single morphisms `α ⟶ w` along `g`. The test passes
+   to slices over constant spheres at `w`, where the constant cone at `w` is `(n - 1)`-truncated.
+2. Lift the Čech nerve of `ρ(g)` to `E`, with augmentation `g`. The lift is a simplicial resolution.
+   So it is enough to prove the statement for the degeneracies `V₀ ⟶ Vₘ` in place of `g`.
+3. A degeneracy has a retraction `Vₘ ⟶ V₀` whose image is `(n + 1)`-connective. Thus the image of
+   the degeneracy is `n`-connective, and a morphism `V₀ ⟶ w` extends along it by the retraction. The
+   other extensions in the boundary test are given by the induction hypothesis.
 -/
 
 public section
@@ -50,7 +76,8 @@ private theorem HasReflectedRealizations.slice {E C K : SSet.{u}} [E.Quasicatego
     (h : HasReflectedRealizations ρ) (d : K ⟶ E) :
     HasReflectedRealizations (simplicialOvercategoryProjection d ≫ ρ) where
   isRightFibration := (isRightFibration_iff_rightFibrations _).2 (MorphismProperty.comp_mem _ _ _
-    ((isRightFibration_iff_rightFibrations _).1 (isRightFibration_simplicialOvercategoryProjection d))
+    ((isRightFibration_iff_rightFibrations _).1
+      (isRightFibration_simplicialOvercategoryProjection d))
     ((isRightFibration_iff_rightFibrations _).1 h.isRightFibration))
   exists_isInfinityColimit p := by
     obtain ⟨c, hc, -⟩ := exists_isInfinityColimit_of_exists_isInfinityColimit_postcomp d p
@@ -163,24 +190,32 @@ private theorem extensionProperty (hC : ConnectivityAmbient C) (k : ℕ) : Exten
 
 /-- The connectivity degree of an integer `n`. It is `n` for `n ≥ 0`. All negative integers go to
 the degree `-1`, because every morphism is `(-1)`-connective. -/
-@[expose] def connectivityDegree (n : ℤ) : WithBot (WithTop ℕ) :=
+@[expose] def connectivityDegreeOfInt (n : ℤ) : WithBot (WithTop ℕ) :=
   if 0 ≤ n then ((n.toNat : WithTop ℕ) : WithBot (WithTop ℕ)) else ⊥
 
+/-- The connectivity degree of a natural number is that number. -/
 @[simp]
-theorem connectivityDegree_natCast (n : ℕ) :
-    connectivityDegree n = ((n : WithTop ℕ) : WithBot (WithTop ℕ)) := by
-  simp [connectivityDegree]
+theorem connectivityDegreeOfInt_natCast (n : ℕ) :
+    connectivityDegreeOfInt n = ((n : WithTop ℕ) : WithBot (WithTop ℕ)) := by
+  simp [connectivityDegreeOfInt]
 
-theorem connectivityDegree_of_neg {n : ℤ} (hn : n < 0) : connectivityDegree n = ⊥ :=
+/-- The connectivity degree of a negative integer is the degree `-1` of all morphisms. -/
+theorem connectivityDegreeOfInt_of_neg {n : ℤ} (hn : n < 0) : connectivityDegreeOfInt n = ⊥ :=
   ite_eq_right (not_le.2 hn)
 
-private theorem connectivityDegree_eq_shiftedDegree (n : ℤ) :
-    connectivityDegree (n + 1) = ConnectivityAmbient.shiftedDegree (n + 2).toNat := by
+private theorem connectivityDegreeOfInt_le_top (n : ℤ) : connectivityDegreeOfInt n ≤ ⊤ := by
+  unfold connectivityDegreeOfInt
+  split_ifs
+  · exact WithBot.coe_le_coe.2 le_top
+  · exact bot_le
+
+private theorem connectivityDegreeOfInt_eq_shiftedDegree (n : ℤ) :
+    connectivityDegreeOfInt (n + 1) = ConnectivityAmbient.shiftedDegree (n + 2).toNat := by
   rcases lt_or_ge n (-1) with hn | hn
-  · rw [connectivityDegree_of_neg (by omega), show (n + 2).toNat = 0 by omega]
+  · rw [connectivityDegreeOfInt_of_neg (by omega), show (n + 2).toNat = 0 by omega]
     rfl
   · obtain ⟨m, rfl⟩ : ∃ m : ℕ, n = m - 1 := ⟨(n + 1).toNat, by omega⟩
-    rw [show (m : ℤ) - 1 + 1 = m by ring, connectivityDegree_natCast,
+    rw [show (m : ℤ) - 1 + 1 = m by ring, connectivityDegreeOfInt_natCast,
       show ((m : ℤ) - 1 + 2).toNat = m + 1 by omega]
     rfl
 
@@ -196,12 +231,13 @@ namespace ConnectivityAmbient
 let `w` be `n`-truncated. Then precomposition with `g` is an equivalence
 `Map(β, w) ⟶ Map(α, w)`. -/
 theorem isIso_nativePrecomposition [C.Quasicategory] (hC : ConnectivityAmbient C) {n : ℤ}
-    {α β : C _⦋0⦌} (g : Edge α β) (hg : IsNConnective (connectivityDegree (n + 1)) g) {w : C _⦋0⦌}
+    {α β : C _⦋0⦌} (g : Edge α β)
+    (hg : IsNConnective (connectivityDegreeOfInt (n + 1)) g) {w : C _⦋0⦌}
     (hw : IsTruncatedObject n w) :
     IsIso (nativePrecomposition w (SSet.yonedaEquiv.symm g.edge)) :=
   isIso_nativePrecomposition_of_extensionProperty (fun k _ ↦ extensionProperty hC k)
     (hasReflectedRealizations_id hC.exists_isInfinityColimit) g
-    (by rw [← connectivityDegree_eq_shiftedDegree]; exact hg) (isTruncatedObject_shift hw)
+    (by rw [← connectivityDegreeOfInt_eq_shiftedDegree]; exact hg) (isTruncatedObject_shift hw)
 
 /-- **Connective morphisms and truncated objects over a base.** Let `g : α ⟶ β` be a morphism of
 the slice `C_{/y}` whose image in `C` is `(n + 1)`-connective, and let `w` be an `n`-truncated
@@ -211,13 +247,14 @@ theorem isIso_nativePrecomposition_overcategory [C.Quasicategory] (hC : Connecti
     {n : ℤ} {y : C _⦋0⦌}
     [(simplicialOvercategory (SSet.const y : (Δ[0] : SSet.{u}) ⟶ C)).Quasicategory]
     {α β : (simplicialOvercategory (SSet.const y : (Δ[0] : SSet.{u}) ⟶ C)) _⦋0⦌} (g : Edge α β)
-    (hg : IsNConnective (connectivityDegree (n + 1)) (g.map (simplicialOvercategoryProjection _)))
+    (hg : IsNConnective (connectivityDegreeOfInt (n + 1))
+      (g.map (simplicialOvercategoryProjection _)))
     {w : (simplicialOvercategory (SSet.const y : (Δ[0] : SSet.{u}) ⟶ C)) _⦋0⦌}
     (hw : IsTruncatedObject n w) :
     IsIso (nativePrecomposition w (SSet.yonedaEquiv.symm g.edge)) :=
   isIso_nativePrecomposition_of_extensionProperty (fun k _ ↦ extensionProperty hC k)
     ((hasReflectedRealizations_id hC.exists_isInfinityColimit).slice _) g
-    (by rw [← connectivityDegree_eq_shiftedDegree, Category.comp_id]; exact hg)
+    (by rw [← connectivityDegreeOfInt_eq_shiftedDegree, Category.comp_id]; exact hg)
     (isTruncatedObject_shift hw)
 
 /-- The image in `C` of a morphism from `f : x ⟶ y` to the identity of `y` in the slice `C_{/y}` is
@@ -242,7 +279,7 @@ be an `n`-truncated object of the slice `C_{/y}`. Then the map
 theorem isIso_nativePrecomposition_overcategoryVertex [C.Quasicategory]
     (hC : ConnectivityAmbient C) {n : ℤ} {x y : C _⦋0⦌}
     [(simplicialOvercategory (SSet.const y : (Δ[0] : SSet.{u}) ⟶ C)).Quasicategory] {f : Edge x y}
-    (hf : IsNConnective (connectivityDegree (n + 1)) f)
+    (hf : IsNConnective (connectivityDegreeOfInt (n + 1)) f)
     (e : Edge (overcategoryVertex f) (overcategoryVertex (Edge.id y)))
     {w : (simplicialOvercategory (SSet.const y : (Δ[0] : SSet.{u}) ⟶ C)) _⦋0⦌}
     (hw : IsTruncatedObject n w) :
@@ -256,11 +293,8 @@ theorem mem_hypercompletion_of_isTruncatedObject [C.Quasicategory] (hC : Connect
     x ∈ (hypercompletion C).obj (op ⦋0⦌) := by
   rw [mem_hypercompletion_vertex_iff_nativePrecomposition]
   intro f hf
-  have h := hC.isIso_nativePrecomposition (Edge.mk' (SSet.yonedaEquiv f)) (IsNConnective.mono (show IsNConnective ⊤ (Edge.mk' _) from hf) (by
-    unfold connectivityDegree
-    split_ifs
-    · exact WithBot.coe_le_coe.2 le_top
-    · exact bot_le)) hx
+  have hf' : IsNConnective ⊤ (Edge.mk' (SSet.yonedaEquiv f)) := hf
+  have h := hC.isIso_nativePrecomposition _ (hf'.mono (connectivityDegreeOfInt_le_top (n + 1))) hx
   rwa [Edge.mk'_edge, Equiv.symm_apply_apply] at h
 
 end ConnectivityAmbient

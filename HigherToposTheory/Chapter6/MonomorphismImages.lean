@@ -9,7 +9,15 @@ import all HigherToposTheory.Chapter6.MapsToDiscreteObjects
 /-!
 # Images of morphisms
 
-stub
+Let `C` be a quasicategory with the exactness properties of `ConnectivityAmbient`. We show that a
+morphism `f : x ⟶ y` with a Čech nerve factors as an effective epimorphism `x ⟶ z` followed by a
+`(-1)`-truncated morphism `z ⟶ y` (`ConnectivityAmbient.exists_image_of_isCechNerveOf`). This is the
+factorization of [HTT Example 5.2.8.16](https://www.math.ias.edu/~lurie/papers/HTT.pdf), without a
+truncation functor.
+
+The object `z` is the geometric realization of the Čech nerve. It is `(-1)`-truncated over `y`
+because colimits are universal. Precomposition with `x ⟶ z` is injective on homotopy classes of maps
+to `0`-truncated objects, and in `C` this makes `x ⟶ z` an effective epimorphism.
 -/
 
 public section
@@ -37,6 +45,8 @@ private theorem colimitConeLeg_degreeVertex_zero {V : AugmentedSimplicialObjectI
     Equiv.symm_apply_apply, ← augmentationEdgeMap_comp, ← joinEdge_degreeVertex_zero_augmentation]
   simp only [augmentedSimplicialObjectConeEquiv_apply, Category.assoc]
 
+/-- A morphism `f : x ⟶ y` with a Čech nerve factors as an effective epimorphism followed by a
+`(-1)`-truncated morphism. -/
 theorem ConnectivityAmbient.exists_image_of_isCechNerveOf (hC : ConnectivityAmbient C)
     [C.Quasicategory]
     {x y : C _⦋0⦌} {f : Edge x y} {V : AugmentedSimplicialObjectIn C} (hV : IsCechNerveOf V f) :
@@ -79,7 +89,8 @@ theorem ConnectivityAmbient.exists_image_of_isCechNerveOf (hC : ConnectivityAmbi
     rw [← (overVertexEdgeStruct (target Φ) (base Φ k₀)).tgt_eq, hf, f.tgt_eq]
   obtain rfl : overVertexEdgeStruct (target Φ) (base Φ k₀) = f := Edge.ext hf
   refine ⟨_, l.map π, overVertexEdgeStruct (target Φ) (apex Φ), overEdge_comp_homMk _ l, hepi, ?_⟩
-  rw [isTruncatedMorphism_iff_isTruncatedObject_overcategory, overcategoryVertex_overVertexEdgeStruct]
+  rw [isTruncatedMorphism_iff_isTruncatedObject_overcategory,
+    overcategoryVertex_overVertexEdgeStruct]
   exact hT
 
 end

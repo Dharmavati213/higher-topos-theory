@@ -13,7 +13,20 @@ import HigherToposTheory.Chapter7.LocalSectionsEffectiveEpimorphisms
 /-!
 # Connective morphisms and truncated objects in an ∞-topos
 
-stub
+We specialize the results on connective morphisms and truncated objects to an ∞-topos `X`.
+
+- `IsInfinityTopos.isIso_nativePrecomposition_overcategoryVertex`: one direction of
+  [HTT Corollary 6.5.1.14](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=680), in all degrees.
+- `IsInfinityTopos.isEffectiveEpimorphism_iff_nativePrecomposition`: both directions for effective
+  epimorphisms, which are the `0`-connective morphisms.
+- `IsInfinityTopos.isEffectiveEpimorphism_of_isPushout`: effective epimorphisms are stable under
+  pushouts, the case `n = 0` of
+  [HTT Corollary 6.5.1.17](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=682).
+- `IsInfinityTopos.mem_hypercompletion_of_isTruncatedObject`: truncated objects are hypercomplete,
+  [HTT Lemma 6.5.2.9](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=687).
+
+For the second and third result we need Čech nerves. They exist because `X` has small limits
+(`IsInfinityTopos.exists_isLimitDiagram`).
 -/
 
 public section
@@ -75,7 +88,7 @@ theorem exists_isCechNerveOf (hX : IsInfinityTopos.{u, u + 1} X) {x y : X _⦋0�
 theorem isIso_nativePrecomposition_overcategoryVertex (hX : IsInfinityTopos.{u, u + 1} X) {n : ℤ}
     {x y : X _⦋0⦌}
     [(simplicialOvercategory (SSet.const y : (Δ[0] : SSet.{u + 1}) ⟶ X)).Quasicategory]
-    {f : Edge x y} (hf : IsNConnective (connectivityDegree (n + 1)) f)
+    {f : Edge x y} (hf : IsNConnective (connectivityDegreeOfInt (n + 1)) f)
     (e : Edge (overcategoryVertex f) (overcategoryVertex (Edge.id y)))
     {w : (simplicialOvercategory (SSet.const y : (Δ[0] : SSet.{u + 1}) ⟶ X)) _⦋0⦌}
     (hw : IsTruncatedObject n w) :

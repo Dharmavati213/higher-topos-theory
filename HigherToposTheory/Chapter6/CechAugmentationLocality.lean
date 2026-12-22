@@ -10,7 +10,17 @@ import all HigherToposTheory.Chapter4.NerveHomotopyTheorems
 /-!
 # Locality of the augmentation of a simplicial resolution
 
-stub
+Let `V` be an augmented simplicial object of a quasicategory `C` which is a simplicial resolution,
+so that `V₋₁` is the geometric realization of the simplicial object `V₀, V₁, …`. Let `w` be an
+object such that for every `n` precomposition with the degeneracy `V₀ ⟶ Vₙ` is an equivalence on
+mapping spaces into `w`. Then precomposition with the augmentation `V₀ ⟶ V₋₁` is an equivalence
+`Map(V₋₁, w) ⟶ Map(V₀, w)` (`isIso_nativePrecomposition_augmentation`).
+
+The ordinal `[0]` is an initial object of `N(Δ₊)ᵒᵖ`. The morphisms out of it give a transformation
+from the constant diagram at `V₀` to `V`. This is a colimit diagram of arrows: the constant diagram
+is a colimit diagram because `N(Δ)ᵒᵖ` is weakly contractible. The class of arrows `f` such that
+precomposition with `f` is an equivalence on mapping spaces into `w` is closed under colimits, and
+the value of the diagram at the cone point is the augmentation.
 -/
 
 public section
@@ -101,6 +111,9 @@ private theorem contraction_one :
   · rfl
   · rfl
 
+/-- Let `V` be a simplicial resolution such that precomposition with each degeneracy `V₀ ⟶ Vₙ` is an
+equivalence on mapping spaces into `w`. Then precomposition with the augmentation is an equivalence
+`Map(V₋₁, w) ⟶ Map(V₀, w)`. -/
 theorem isIso_nativePrecomposition_augmentation {C : SSet.{u}} [C.Quasicategory]
     (hC : ∀ p : (simplexCategoryNerve.{u}).op ⟶ C, ∃ c, IsInfinityColimit p c)
     {V : AugmentedSimplicialObjectIn C} (hV : IsSimplicialResolution V) (w : C _⦋0⦌)
