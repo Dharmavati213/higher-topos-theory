@@ -1083,3 +1083,13 @@ example : List Lean.Name :=
     ``HigherToposTheory.MarkedSimplicialPresheafDiagram.projectiveTrivialCofibrations,
     ``HigherToposTheory.coherentMarkedStraightening_map_projectiveTrivialCofibration,
     ``HigherToposTheory.identityStraighteningProjectiveLift_kan_exact]
+
+-- ContravariantFibrantObjects
+example : List Lean.Name :=
+  [ ``HigherToposTheory.fibrations_eq_contravariantHFibrations,
+    ``HigherToposTheory.contravariantHFibrations_terminal_iff_rightFibrations,
+    ``HigherToposTheory.contravariantHFibrations_terminal_iff_isRightFibration,
+    ``HigherToposTheory.isFibrant_iff_isRightFibration,
+    ``HigherToposTheory.isFibrant_iff_rightFibrations,
+    ``HigherToposTheory.isRightFibration_iff_isFibrant_overMk,
+    ``HigherToposTheory.rightFibrations_iff_isFibrant_overMk ]
