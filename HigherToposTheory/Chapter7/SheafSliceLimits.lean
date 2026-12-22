@@ -11,9 +11,9 @@ import all HigherToposTheory.Chapter5.LocallySmallQuasicategories
 Let `X` be a topological space and `G` a sheaf of spaces on `X`. Limits of sheaves of spaces are
 computed on sections, so both the sections over an open subset `V` and the functor `F ↦ F(- ∩ V)`
 ([HTT Definition 7.3.3.1](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=781)) preserve them.
-Since a limit in a slice is a limit in the ambient quasicategory (`Chapter6/LimitsInSlices`), the
-maps which these functors induce on the slice over `G` preserve limits too. In particular they
-preserve cotensors in `Shv(X)_{/G}`.
+A limit of a diagram in the slice over `G` is a limit in `Shv(X)` of the diagram extended by the
+base object `G` (`Chapter6/LimitsInSlices`). Hence the maps which these functors induce on the slice
+over `G` preserve limits too. In particular they preserve cotensors in `Shv(X)_{/G}`.
 
 ## Main results
 

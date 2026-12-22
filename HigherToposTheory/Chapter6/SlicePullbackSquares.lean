@@ -26,10 +26,11 @@ t ×_z a ⟶ a
 t ×_z b ⟶ b
 ```
 
-is a pullback square in `C`. The functor has a left adjoint, composition with `e`, so it preserves
-all limits. If `b` is the cotensor of `a` by a simplicial set in `C_{/z}` and `σ` its constant
-section, then `t ×_z b` is therefore the cotensor of `t ×_z a` in `C_{/t}`, and a point of
-`t ×_z b` is constant as soon as its image in `b` is.
+is a pullback square in `C`. The functor has a left adjoint, so it preserves all limits. We record
+only the existence of the left adjoint, not that it is composition with `e`. If `b` is the cotensor
+of `a` by a simplicial set in `C_{/z}` and `σ` its constant section, then `t ×_z b` is therefore the
+cotensor of `t ×_z a` in `C_{/t}`, and a point of `t ×_z b` is constant as soon as its image in `b`
+is.
 
 ## Main results
 
@@ -127,7 +128,8 @@ structure SlicePullback {C : SSet.{u}} (p₀ p₁ : (Δ[0] : SSet.{u}) ⟶ C)
   /-- Every square is a pullback square. -/
   isCartesianEdge_square (x : (simplicialOvercategory p₁) _⦋0⦌) :
     IsCartesianEdge (arrowEndpoint C 1) (IntervalCorrespondence.intervalEdge x ≫ square)
-  /-- The functor has a left adjoint, composition with `e`. -/
+  /-- The functor has some left adjoint. That it is given by composition with `e` is not
+  recorded. -/
   exists_leftAdjoint : ∃ f, IsQuasicategoryLeftAdjoint f functor
 
 private theorem nonempty_slicePullback_edgeEndpointPoint {C : SSet.{u}} [C.Quasicategory]
