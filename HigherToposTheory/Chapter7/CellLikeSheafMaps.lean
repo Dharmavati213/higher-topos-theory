@@ -4,17 +4,47 @@ public import HigherToposTheory.Chapter6.HypercompletionWhitehead
 public import HigherToposTheory.Chapter7.ClosedBaseChange
 public import HigherToposTheory.Chapter7.CoveringDimension
 public import HigherToposTheory.Chapter7.InverseImageSheaves
+public import HigherToposTheory.Chapter7.ProperDirectImage
 public import HigherToposTheory.Chapter7.SheafStalks
 
 import HigherToposTheory.Chapter5.AdjunctionComposition
 import HigherToposTheory.Chapter5.AdjunctionEquivalences
 import HigherToposTheory.Chapter5.FullyFaithfulLeftAdjoints
+import HigherToposTheory.Chapter5.LeftAdjointUniqueness
 import HigherToposTheory.Chapter5.RightAdjointUniqueness
 import HigherToposTheory.Chapter7.DirectImageStalks
 import HigherToposTheory.Chapter7.HypercompleteSheaves
 import HigherToposTheory.Chapter7.LeftAdjointableReflections
 import HigherToposTheory.Chapter7.StalkwiseEquivalences
 import Mathlib.CategoryTheory.Adjunction.Unique
+
+/-!
+# Proper maps with fibres of trivial shape
+
+Let `p : X ⟶ Y` be a proper map of locally compact Hausdorff spaces. We compare full faithfulness of
+the inverse image `p^* : Shv(Y) ⟶ Shv(X)` of sheaves of spaces with the shape of the fibres of `p`.
+This is a form for topological spaces of [HTT Corollary
+7.3.6.5](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=800) on cell-like maps.
+
+* `HasTrivialSheafShape X`: the constant sheaf functor `𝒮 ⟶ Shv(X)` is fully faithful. Equivalent
+  forms are `hasTrivialSheafShape_iff_isIso_unit` (`K ⟶ Γ(X, K)` is an equivalence for every space
+  `K`) and `hasTrivialSheafShape_iff_areHomotopic`.
+* `hasTrivialSheafShape_preimage_of_isFullyFaithful`: if `p^*` is fully faithful, then the fibres
+  have trivial shape. No condition on the dimension of `Y` is needed.
+* `isFullyFaithful_sheafPullback_iff_forall_hasTrivialSheafShape`: if `Y` is moreover paracompact of
+  finite covering dimension, then the converse holds as well. The converse only uses that `Shv(Y)`
+  is hypercomplete, see `isFullyFaithful_sheafPullback_of_hasTrivialSheafShape_fibre`.
+* `isIso_unit_map_sheafEvaluation`: if `p^*` is fully faithful, then `Γ(V, F) ⟶ Γ(p⁻¹ V, p^* F)` is
+  an equivalence (Vietoris–Begle).
+* `areHomotopic_shape_of_isFullyFaithful`: in this case `X` and `Y` have the same shape.
+
+## Proof
+
+By proper base change, the stalk at `y` of the unit `F ⟶ p_* p^* F` is the unit `K ⟶ Γ(X_y, K)` for
+the stalk `K` of `F` at `y` (`isIso_map_unit_app_iff_of_isIso_pushPullTransform`). If `p^*` is fully
+faithful, we take for `F` the skyscraper sheaf at `y` with value `K`. Conversely, equivalences of
+sheaves on `Y` are detected on stalks if `Shv(Y)` is hypercomplete.
+-/
 
 public section
 
@@ -144,6 +174,14 @@ theorem isFullyFaithful_iff_of_rightAdjoint_comp {C C₁ D : SSet.{u}} [C.Quasic
   exact ⟨fun hf ↦ isFullyFaithful_of_common_rightAdjoint hte h' (htff.comp hf),
     fun hf ↦ isFullyFaithful_of_common_rightAdjoint het h (heff.comp hf)⟩
 
+/-- `Shv(X)` has trivial shape if and only if its shape `K ↦ Γ(X, K)` is homotopic to the identity
+functor of `𝒮`. -/
+theorem hasTrivialSheafShape_iff_areHomotopic :
+    HasTrivialSheafShape X ↔
+      AreHomotopic (constantSheafFunctor X ≫ sheafGlobalSections X spaces.{u}) (𝟙 _) :=
+  (hasTrivialSheafShape_iff_isFullyFaithful X).trans
+    (constantSheafFunctor_isLeftAdjoint X).isFullyFaithful_iff_areHomotopic_id
+
 variable {X} in
 /-- `Shv(X)` has trivial shape if and only if the inverse image functor `q^* : Shv(∗) ⟶ Shv(X)` is
 fully faithful, for the map `q` from `X` to a space `∗` with one point. -/
@@ -157,6 +195,74 @@ theorem hasTrivialSheafShape_iff_isFullyFaithful_sheafPullback {T : Type (u + 1)
   exact constantSheafFunctor_isLeftAdjoint X
 
 end TrivialShape
+
+/-! ### Consequences of full faithfulness -/
+
+section Consequences
+
+variable {X Y : Type (u + 1)} [TopologicalSpace X] [TopologicalSpace Y] [Small.{u} X] [Small.{u} Y]
+  {p : C(X, Y)}
+
+/-- The sections of `p_* p^* F` over `V` are the sections of `p^* F` over the preimage of `V`. -/
+theorem sheafPullback_sheafDirectImage_sheafEvaluation (V : Opens Y) :
+    (sheafPullback p ≫ sheafDirectImage p spaces.{u}) ≫ sheafEvaluation spaces.{u} V =
+      sheafPullback p ≫ sheafEvaluation spaces.{u} (preimageOpens p V) := by
+  rw [Category.assoc, sheafDirectImage_sheafEvaluation]
+
+/-- **The Vietoris–Begle theorem for sheaves of spaces.** Suppose that `p^* : Shv(Y) ⟶ Shv(X)` is
+fully faithful. Then for every sheaf `F` on `Y` and every open subset `V` of `Y` the map
+`Γ(V, F) ⟶ Γ(p⁻¹ V, p^* F)` induced by the unit `η` is an equivalence. For its target see
+`sheafPullback_sheafDirectImage_sheafEvaluation`. -/
+theorem isIso_unit_map_sheafEvaluation (h : SimplicialMap.IsFullyFaithful (sheafPullback p))
+    (η : AdjunctionUnitTransformation (sheafPullback p) (sheafDirectImage p spaces.{u}))
+    (hη : η.IsUnit) (F : (sheavesOfSpace Y spaces.{u} : SSet.{u + 1}) _⦋0⦌) (V : Opens Y) :
+    IsIso (homMk ((η.component F).map (sheafEvaluation spaces.{u} V))) := by
+  have := (η.isFullyFaithful_iff_isIso_component hη).1 h F
+  exact inferInstanceAs (IsIso
+    ((mapHomotopyCategory (sheafEvaluation spaces.{u} V)).map (homMk (η.component F))))
+
+/-- **Sections of inverse images.** If `p^*` is fully faithful, then the functors
+`F ↦ Γ(p⁻¹ V, p^* F)` and `F ↦ Γ(V, F)` are homotopic. -/
+theorem areHomotopic_sheafPullback_sheafEvaluation
+    (h : SimplicialMap.IsFullyFaithful (sheafPullback p)) (V : Opens Y) :
+    AreHomotopic (sheafPullback p ≫ sheafEvaluation spaces.{u} (preimageOpens p V))
+      (sheafEvaluation spaces.{u} V) := by
+  have := ((sheafPullback_isLeftAdjoint p).areHomotopic_id_of_isFullyFaithful h).comp_right
+    (sheafEvaluation spaces.{u} V)
+  rwa [sheafPullback_sheafDirectImage_sheafEvaluation, Category.id_comp] at this
+
+/-- The inverse image of a constant sheaf is constant. -/
+theorem areHomotopic_constantSheafFunctor_sheafPullback (p : C(X, Y)) :
+    AreHomotopic (constantSheafFunctor Y ≫ sheafPullback p) (constantSheafFunctor X) := by
+  have h := isQuasicategoryLeftAdjoint_comp _ _ _ _ (constantSheafFunctor_isLeftAdjoint Y)
+    (sheafPullback_isLeftAdjoint p)
+  rw [sheafDirectImage_sheafGlobalSections] at h
+  exact h.areHomotopic_leftAdjoint (constantSheafFunctor_isLeftAdjoint X)
+
+/-- **Invariance of the shape.** If `p^* : Shv(Y) ⟶ Shv(X)` is fully faithful, then `X` and `Y` have
+the same shape: the functors `K ↦ Γ(X, K)` and `K ↦ Γ(Y, K)`, with values the global sections of
+constant sheaves, are homotopic. This is the case of topological spaces of [HTT Remark
+7.3.6.3](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=799). -/
+theorem areHomotopic_shape_of_isFullyFaithful
+    (h : SimplicialMap.IsFullyFaithful (sheafPullback p)) :
+    AreHomotopic (constantSheafFunctor X ≫ sheafGlobalSections X spaces.{u})
+      (constantSheafFunctor Y ≫ sheafGlobalSections Y spaces.{u}) := by
+  have h₁ := (areHomotopic_constantSheafFunctor_sheafPullback p).comp_right
+    (sheafGlobalSections X spaces.{u})
+  have h₂ := (areHomotopic_sheafPullback_sheafEvaluation h ⊤).comp_left (constantSheafFunctor Y)
+  rw [← Category.assoc] at h₂
+  exact h₁.symm.trans h₂
+
+/-- If `p^* : Shv(Y) ⟶ Shv(X)` is fully faithful, then `X` has trivial shape if and only if `Y`
+does. -/
+theorem hasTrivialSheafShape_iff_of_isFullyFaithful
+    (h : SimplicialMap.IsFullyFaithful (sheafPullback p)) :
+    HasTrivialSheafShape X ↔ HasTrivialSheafShape Y := by
+  rw [hasTrivialSheafShape_iff_areHomotopic, hasTrivialSheafShape_iff_areHomotopic]
+  have h' := areHomotopic_shape_of_isFullyFaithful h
+  exact ⟨h'.symm.trans, h'.trans⟩
+
+end Consequences
 
 /-! ### The unit on the fibres -/
 
@@ -305,6 +411,64 @@ theorem isFullyFaithful_sheafPullback_of_hasTrivialSheafShape_fibre
   exact (isIso_map_restrictPoint_iff f y).1 h'
 
 end Fibre
+
+/-! ### Spaces of finite covering dimension -/
+
+section FiniteDimension
+
+variable {X Y : Type u} [TopologicalSpace X] [TopologicalSpace Y] [T2Space X] [T2Space Y]
+  [LocallyCompactSpace Y] {p : C(X, Y)}
+
+private def fibreInclusion (p : C(X, Y)) (y : Y) :
+    C(ULift.{u + 1} (p ⁻¹' {y}), ULift.{u + 1} X) :=
+  uliftContinuousMap ⟨Subtype.val, continuous_subtype_val⟩
+
+omit [T2Space X] [T2Space Y] [LocallyCompactSpace Y] in
+private theorem range_fibreInclusion (p : C(X, Y)) (y : ULift.{u + 1} Y) :
+    Set.range (fibreInclusion p y.down) = uliftContinuousMap.{u, u + 1} p ⁻¹' {y} := by
+  ext x
+  constructor
+  · rintro ⟨w, rfl⟩
+    exact ULift.down_injective w.down.2
+  · intro hx
+    exact ⟨⟨⟨x.down, congrArg ULift.down hx⟩⟩, rfl⟩
+
+omit [T2Space X] [T2Space Y] [LocallyCompactSpace Y] in
+private theorem injective_fibreInclusion (p : C(X, Y)) (y : Y) :
+    Function.Injective (fibreInclusion p y) := fun _ _ h ↦
+  ULift.down_injective (Subtype.val_injective (congrArg ULift.down h))
+
+/-- Let `p : X ⟶ Y` be a proper map of Hausdorff spaces with `Y` locally compact. If
+`p^* : Shv(Y) ⟶ Shv(X)` is fully faithful, then every fibre of `p` has trivial shape. No condition
+on the dimension of `Y` is needed. As elsewhere in the Book, `Shv(X)` is formed on the copy of `X`
+in the next universe. -/
+theorem hasTrivialSheafShape_preimage_of_isFullyFaithful (hp : IsProperMap p)
+    (h : SimplicialMap.IsFullyFaithful (sheafPullback (uliftContinuousMap.{u, u + 1} p))) (y : Y) :
+    HasTrivialSheafShape (ULift.{u + 1} (p ⁻¹' {y})) := by
+  have := locallyCompactSpace_of_isProperMap hp
+  have : CompactSpace (p ⁻¹' {y}) := isCompact_iff_compactSpace.1
+    (hp.isCompact_preimage isCompact_singleton)
+  exact hasTrivialSheafShape_fibre_of_isFullyFaithful (isProperMap_uliftContinuousMap hp) h
+    (injective_fibreInclusion p y) (range_fibreInclusion p ⟨y⟩)
+
+/-- **Maps with fibres of trivial shape.** Let `p : X ⟶ Y` be a proper map of Hausdorff spaces, with
+`Y` locally compact, paracompact and of finite covering dimension. Then `p^* : Shv(Y) ⟶ Shv(X)` is
+fully faithful if and only if every fibre of `p` has trivial shape. Compare [HTT Corollary
+7.3.6.5](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=800). -/
+theorem isFullyFaithful_sheafPullback_iff_forall_hasTrivialSheafShape [ParacompactSpace Y] {n : ℕ}
+    (hY : HasCoveringDimLE Y n) (hp : IsProperMap p) :
+    SimplicialMap.IsFullyFaithful (sheafPullback (uliftContinuousMap.{u, u + 1} p)) ↔
+      ∀ y, HasTrivialSheafShape (ULift.{u + 1} (p ⁻¹' {y})) := by
+  refine ⟨hasTrivialSheafShape_preimage_of_isFullyFaithful hp, fun h ↦ ?_⟩
+  have := locallyCompactSpace_of_isProperMap hp
+  have (y : Y) : CompactSpace (p ⁻¹' {y}) := isCompact_iff_compactSpace.1
+    (hp.isCompact_preimage isCompact_singleton)
+  exact isFullyFaithful_sheafPullback_of_hasTrivialSheafShape_fibre
+    hY.hypercompletion_eq_top_of_paracompactSpace (isProperMap_uliftContinuousMap hp)
+    (W := fun y ↦ ULift.{u + 1} (p ⁻¹' {y.down})) (j := fun y ↦ fibreInclusion p y.down)
+    (fun y ↦ injective_fibreInclusion p y.down) (range_fibreInclusion p) fun y ↦ h y.down
+
+end FiniteDimension
 
 end
 

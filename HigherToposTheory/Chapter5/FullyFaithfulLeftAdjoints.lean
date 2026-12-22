@@ -6,6 +6,8 @@ public import HigherToposTheory.Chapter5.LocalizationUnitCriterion
 import HigherToposTheory.Chapter5.AdjunctionEquivalences
 import HigherToposTheory.Chapter5.FactorizationHelpers
 import HigherToposTheory.Chapter2.EquivalenceCylinderBoundaryReduction
+import HigherToposTheory.Chapter7.LeftAdjointableReflections
+import Mathlib.CategoryTheory.Adjunction.FullyFaithful
 import all HigherToposTheory.Chapter5.LocalizationUnitCriterion
 import all HigherToposTheory.Chapter5.LocalizationUniversalProperty
 
@@ -24,8 +26,8 @@ the description of localizations by the counit, [HTT Remark
   categories is, see `IsQuasicategoryLeftAdjoint.isFullyFaithful_iff_nonempty_fullyFaithful`.
 * `IsQuasicategoryLeftAdjoint.isCategoricalEquivalence_of_reflects`: if moreover `g ≫ f` is the
   identity and `f` detects equivalences, then `f` is an equivalence.
-* `IsQuasicategoryLeftAdjoint.areHomotopic_id_of_isFullyFaithful`: if `f` is fully faithful, then
-  `f ≫ g` is homotopic to the identity.
+* `IsQuasicategoryLeftAdjoint.isFullyFaithful_iff_areHomotopic_id`: `f` is fully faithful if and
+  only if `f ≫ g` is homotopic to the identity.
 -/
 
 public section
@@ -150,6 +152,20 @@ theorem IsQuasicategoryLeftAdjoint.areHomotopic_id_of_isFullyFaithful
   refine isIso_homMk_of_edge_eq _ _ ?_ (hiso x)
   exact SSet.yonedaEquiv.symm.injective ((η.component_yoneda x).trans
     (Equiv.symm_apply_apply _ _).symm)
+
+/-- **Homotopies of the unit.** A left adjoint `f` is fully faithful if and only if `f ≫ g` is
+homotopic to the identity. The homotopy is arbitrary: it need not be the unit. -/
+theorem IsQuasicategoryLeftAdjoint.isFullyFaithful_iff_areHomotopic_id
+    (h : IsQuasicategoryLeftAdjoint f g) :
+    SimplicialMap.IsFullyFaithful f ↔ AreHomotopic (f ≫ g) (𝟙 C) := by
+  refine ⟨h.areHomotopic_id_of_isFullyFaithful, fun h' ↦ ?_⟩
+  obtain ⟨adj⟩ := h.nonempty_adjunction
+  obtain ⟨e⟩ := h'.nonempty_mapHomotopyCategory_iso
+  let e' : mapHomotopyCategory f ⋙ mapHomotopyCategory g ≅ 𝟭 _ :=
+    eqToIso (congrArg Cat.Hom.toFunctor (hoFunctor.map_comp f g)).symm ≪≫ e ≪≫
+      eqToIso (congrArg Cat.Hom.toFunctor (hoFunctor.map_id C))
+  have := adj.isIso_unit_of_iso e'
+  exact (h.isFullyFaithful_iff_isIso_unit adj).2 fun x ↦ inferInstance
 
 end
 
