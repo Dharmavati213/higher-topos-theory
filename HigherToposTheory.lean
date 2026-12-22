@@ -131,6 +131,7 @@ public import HigherToposTheory.Chapter1.TopologicalNerveQuasicategory
 public import HigherToposTheory.Chapter1.InfinityCategoryOfSpaces
 public import HigherToposTheory.Chapter1.DiscreteSpaces
 public import HigherToposTheory.Chapter1.SpacesComponents
+public import HigherToposTheory.Chapter1.SimplicialNerveHomotopyCategory
 public import HigherToposTheory.Chapter1.TopologicalStrongEquivalence
 public import HigherToposTheory.Chapter1.EdgeHomotopies
 public import HigherToposTheory.Chapter1.EquivalenceCore
@@ -157,6 +158,7 @@ public import HigherToposTheory.Chapter1.QuillenEquivalenceCriterion
 public import HigherToposTheory.Chapter1.QuillenLocalizedCones
 public import HigherToposTheory.Chapter1.DiagramModelPostcomposition
 public import HigherToposTheory.Chapter1.BousfieldQuillenTransfer
+public import HigherToposTheory.Chapter1.BousfieldLocalizationDerived
 public import HigherToposTheory.Chapter1.EnrichedQuillenEquivalence
 public import HigherToposTheory.Chapter1.SimplicialGeometricComponents
 public import HigherToposTheory.Chapter1.SimplicialLocalizedVertices
@@ -900,6 +902,7 @@ public import HigherToposTheory.Chapter2.SimplicialBaseChangeComposition
 public import HigherToposTheory.Chapter4.InitialObjectDuality
 public import HigherToposTheory.Chapter4.InitialSimplexUndercategory
 public import HigherToposTheory.Chapter4.NerveFunctorInvariance
+public import HigherToposTheory.Chapter4.MixedNerveInvariance
 public import HigherToposTheory.Chapter2.CartesianBaseChangePreservation
 public import HigherToposTheory.Chapter2.CartesianFiberwiseEquivalence
 public import HigherToposTheory.Chapter4.CartesianPrismExtension
@@ -1045,6 +1048,7 @@ public import HigherToposTheory.Chapter2.JoyalFibrancy
 public import HigherToposTheory.Chapter2.JoyalModelCategory
 public import HigherToposTheory.Chapter2.BergnerEquivalenceLifting
 public import HigherToposTheory.Chapter1.KanJoyalModelComparison
+public import HigherToposTheory.Chapter1.KanJoyalLocalization
 public import HigherToposTheory.Chapter2.JoyalBergnerComparison
 public import HigherToposTheory.Chapter2.JoyalBergnerSmallGeneration
 public import HigherToposTheory.Chapter2.CategoricalFibrationInnerFibration
