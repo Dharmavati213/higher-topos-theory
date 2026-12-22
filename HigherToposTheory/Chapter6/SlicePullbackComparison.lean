@@ -305,7 +305,7 @@ theorem exists_arrowPullbackFunctor_with_component {C : SSet.{u}}
   refine ⟨g, G, x, hG, ?_⟩
   rw [← Category.assoc, hComp, pullback.lift_fst]
 
-theorem edgeEndpointPoint_comp {C D : SSet.{u}} (f : (Δ[1] : SSet.{u}) ⟶ C) (F : C ⟶ D)
+theorem edgeEndpointPoint_map_comp {C D : SSet.{u}} (f : (Δ[1] : SSet.{u}) ⟶ C) (F : C ⟶ D)
     (i : Fin 2) : edgeEndpointPoint (f ≫ F) i = edgeEndpointPoint f i ≫ F := by
   fin_cases i
   · change edgeEndpointPoint (f ≫ F) 0 = edgeEndpointPoint f 0 ≫ F
@@ -319,7 +319,7 @@ noncomputable def arrowEndpointSliceMap {C D : SSet.{u}} (f : (Δ[1] : SSet.{u})
     (F : C ⟶ D) (i : Fin 2) :
     fixedTargetArrowFiber (edgeEndpointPoint f i) ⟶ fixedTargetArrowFiber (edgeEndpointPoint (f ≫ F) i) :=
   SliceAdjunction.arrowSliceMap (edgeEndpointPoint f i) F ≫
-    eqToHom (congrArg fixedTargetArrowFiber (edgeEndpointPoint_comp f F i).symm)
+    eqToHom (congrArg fixedTargetArrowFiber (edgeEndpointPoint_map_comp f F i).symm)
 
 private theorem fixedTarget_transport_fst {D : SSet.{u}} {a b : (Δ[0] : SSet.{u}) ⟶ D} (h : a = b) :
     eqToHom (congrArg fixedTargetArrowFiber h) ≫ pullback.fst (arrowEndpoint D 1) b =
@@ -332,7 +332,7 @@ theorem arrowEndpointSliceMap_fst {C D : SSet.{u}} (f : (Δ[1] : SSet.{u}) ⟶ C
     (F : C ⟶ D) (i : Fin 2) :
     arrowEndpointSliceMap f F i ≫ pullback.fst (arrowEndpoint D 1) (edgeEndpointPoint (f ≫ F) i) =
       pullback.fst (arrowEndpoint C 1) (edgeEndpointPoint f i) ≫ (ihom (Δ[1] : SSet.{u})).map F := by
-  rw [arrowEndpointSliceMap, Category.assoc, fixedTarget_transport_fst (edgeEndpointPoint_comp f F i).symm]
+  rw [arrowEndpointSliceMap, Category.assoc, fixedTarget_transport_fst (edgeEndpointPoint_map_comp f F i).symm]
   exact SliceAdjunction.arrowSliceMap_fst _ _
 
 theorem arrowCoherentSquare_ihom_map {C D : SSet.{u}} (F : C ⟶ D)

@@ -122,10 +122,10 @@ private abbrev degreeZero : OrdinalIndex.{u} := op (AsSmall.up.obj ⦋0⦌)
 
 set_option backward.isDefEq.respectTransparency false in
 private theorem augmentationChart_edge :
-    liftedNerveEdge ((OrdinaryRightCone.apexIsTerminal OrdinalIndex.{u}).from
+    liftedNerveIndexEdge ((OrdinaryRightCone.apexIsTerminal OrdinalIndex.{u}).from
         (Join.left degreeZero.{u})) ≫ augmentationChart.{u}.hom =
       augmentedEdgeToEmpty (op (AsSmall.up.obj (WithInitial.of ⦋0⦌))) := by
-  let k := liftedNerveEdge ((OrdinaryRightCone.apexIsTerminal OrdinalIndex.{u}).from
+  let k := liftedNerveIndexEdge ((OrdinaryRightCone.apexIsTerminal OrdinalIndex.{u}).from
     (Join.left degreeZero.{u}))
   let m := augmentationChart.{u}.hom
   have h₀ : stdSimplex.δ (0 : Fin 2) ≫ k ≫ m = simplicialObjectAugmentationPoint := by

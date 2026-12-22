@@ -223,7 +223,7 @@ private theorem isColimitDiagram_endpointModel
   exact hcolim
 
 /-- The edge of an ordinary map in the lifted nerve. -/
-def liftedNerveEdge {a b : C} (f : a ⟶ b) :
+def liftedNerveIndexEdge {a b : C} (f : a ⟶ b) :
     (Δ[1] : SSet.{u+1}) ⟶ (SSet.uliftFunctor.{u+1,u}).obj (nerve C) := indexEdge f
 
 /-- The nerve of the ordinary cone, lifted to the universe of the space of
@@ -237,7 +237,7 @@ small Kan complexes. -/
 set_option backward.isDefEq.respectTransparency false in
 private theorem liftedNerveEdge_natural {D : Type u} [SmallCategory D] (G : C ⥤ D)
     {a b : C} (f : a ⟶ b) :
-    liftedNerveEdge (G.map f) = liftedNerveEdge f ≫ L.map (nerveMap G) := by
+    liftedNerveIndexEdge (G.map f) = liftedNerveIndexEdge f ≫ L.map (nerveMap G) := by
   have h : CechShiftedSquares.edgeFunctor (G.map f) = CechShiftedSquares.edgeFunctor f ⋙ G := by
     simp only [CechShiftedSquares.edgeFunctor, Functor.assoc]
     congr 1
@@ -245,7 +245,7 @@ private theorem liftedNerveEdge_natural {D : Type u} [SmallCategory D] (G : C �
   have hn : nerveMap (CechShiftedSquares.edgeFunctor f ⋙ G) =
       nerveMap (CechShiftedSquares.edgeFunctor f) ≫ nerveMap G :=
     nerveFunctor.map_comp (CechShiftedSquares.edgeFunctor f).toCatHom G.toCatHom
-  simp only [liftedNerveEdge, indexEdge, h, hn, Functor.map_comp, Category.assoc]
+  simp only [liftedNerveIndexEdge, indexEdge, h, hn, Functor.map_comp, Category.assoc]
 
 set_option backward.isDefEq.respectTransparency false in
 /-- Cartesian realization in spaces for the supplied cocone of arrows. If
@@ -257,14 +257,14 @@ theorem isCartesianEdge_liftedNerveCocone_spaces
     (h₁ : IsColimitDiagram ((liftedNerveRightConeIso C).inv ≫ s ≫ arrowEndpoint spaces.{u} 1))
     (hCart : IsCartesianTransformation ((SSet.uliftFunctor.{u+1,u}).map (nerveMap (OrdinaryRightCone.incl C)) ≫ s)) (a : C) :
     IsCartesianEdge (arrowEndpoint spaces.{u} 1)
-      (liftedNerveEdge ((OrdinaryRightCone.apexIsTerminal C).from (Join.left a)) ≫ s) := by
+      (liftedNerveIndexEdge ((OrdinaryRightCone.apexIsTerminal C).from (Join.left a)) ≫ s) := by
   obtain ⟨F, hF, hc⟩ := modelFamily_comparison s
   let H := modelArrows F
   let M := H ⋙ SSet.opFunctor.mapArrow
   let c := apexCocone M
   let p := (OrdinaryRightCone.apexIsTerminal C).from (Join.left a)
   have he {x y : OrdinaryRightCone C} (f : x ⟶ y) :
-      IsCartesianEdge (arrowEndpoint spaces.{u} 1) (liftedNerveEdge f ≫ s) ↔
+      IsCartesianEdge (arrowEndpoint spaces.{u} 1) (liftedNerveIndexEdge f ≫ s) ↔
         IsKanHomotopyCartesian (M.map f) :=
     (modelFamily_cartesian_iff F hF s hc f).trans
       (isKanHomotopyCartesian_iff_opMapArrow (H.map f))
@@ -281,7 +281,7 @@ theorem isCartesianEdge_liftedNerveCocone_spaces
       IsKanHomotopyCartesian ((OrdinaryRightCone.incl C ⋙ M).map f) := by
     apply (he ((OrdinaryRightCone.incl C).map f)).1
     rw [liftedNerveEdge_natural, Category.assoc]
-    exact (isCartesianTransformation_iff_cartesianEdges _).1 hCart (liftedNerveEdge f)
+    exact (isCartesianTransformation_iff_cartesianEdges _).1 hCart (liftedNerveIndexEdge f)
   have hL (a : C) : ((OrdinaryRightCone.incl C ⋙ M).obj a).left.KanComplex := by
     let : (F.obj (Join.left a, ULift.up 0)).KanComplex := hF _
     exact inferInstanceAs (F.obj (Join.left a, ULift.up 0)).op.KanComplex
