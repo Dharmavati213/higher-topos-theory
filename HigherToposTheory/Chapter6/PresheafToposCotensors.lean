@@ -25,6 +25,8 @@ limits of each `{c} × D`.
   `Fun(A, Y)`.
 - `areHomotopic_pre_app`, `areHomotopic_of_comp_fullSubcategory_ι`: homotopy invariance
   of restriction and of full subcategories.
+- `algebraicPrecomposition_restrict`: restricting `algebraicPrecomposition` along a functor
+  and uncurrying is restriction along the uncurried family.
 -/
 
 public section
@@ -397,6 +399,47 @@ theorem areHomotopic_of_comp_fullSubcategory_ι {A Z : SSet.{u}} [Z.Quasicategor
     rw [Category.assoc, Subcomplex.lift_ι, h₁]
 
 end Homotopies
+
+/-! ### Restricting precomposition with algebraic morphisms -/
+
+/-- Uncurrying restriction after internal composition (strict identity behind the
+comparison of `algebraicPrecomposition` with restriction along an uncurried family). -/
+theorem curry_internalComp_pre {K S X M Y B : SSet.{u}} (a : K ⟶ (ihom X).obj M)
+    (b : S ⟶ (ihom M).obj Y) (g : B ⟶ X) :
+    curry (lift (fst K S ≫ a) (snd K S ≫ b) ≫
+      curry (lift (lift (fst X _) (snd X _ ≫ fst _ _) ≫ (ihom.ev X).app M) (snd X _ ≫ snd _ _) ≫
+        (ihom.ev M).app Y) ≫ (pre g).app Y) ≫
+        ihomUncurry B K Y =
+      b ≫ (pre (uncurry (a ≫ (pre g).app M))).app Y := by
+  apply uncurry_injective
+  rw [uncurry_natural_left, uncurry_ihomUncurry, uncurry_natural_left, uncurry_pre]
+  rw [associator_naturality_right_assoc, ← MonoidalCategory.whiskerLeft_comp_assoc,
+    whiskerLeft_curry_ihom_ev_app, MonoidalCategory.whiskerLeft_comp_assoc,
+    MonoidalCategory.whiskerLeft_comp_assoc, id_tensor_pre_app_comp_ev]
+  have hx := whisker_exchange g (curry (lift (lift (fst X ((ihom X).obj M ⊗ (ihom M).obj Y))
+    (snd X _ ≫ fst _ _) ≫ (ihom.ev X).app M) (snd X _ ≫ snd _ _) ≫ (ihom.ev M).app Y))
+  dsimp only [Functor.id_obj] at hx
+  slice_lhs 3 4 => rw [hx]
+  rw [Category.assoc, whiskerLeft_curry_ihom_ev_app]
+  rw [uncurry_pre_app, uncurry_eq a]
+  simp only [← Category.assoc]
+  congr 1
+
+/-- **Restricted precomposition.** Restricting `algebraicPrecomposition eL Y` along
+`g : B ⟶ X` and uncurrying is restriction along the uncurried family
+`B × K ⟶ M`, `(b, k) ↦ eL(k)(g b)`. -/
+theorem algebraicPrecomposition_restrict {K X M B : SSet.{u}}
+    (eL : K ⟶ (algebraicMorphisms X M : SSet.{u})) (Y : SSet.{u}) (g : B ⟶ X) :
+    algebraicPrecomposition eL Y ≫
+        (ihom K).map ((algebraicMorphisms X Y).ι ≫ (pre g).app Y) ≫ ihomUncurry B K Y =
+      (algebraicMorphisms M Y).ι ≫
+        (pre (uncurry (eL ≫ (algebraicMorphisms X M).ι ≫ (pre g).app M))).app Y := by
+  unfold algebraicPrecomposition
+  dsimp only
+  refine (Category.assoc _ _ _).symm.trans ?_
+  refine (congrArg (· ≫ ihomUncurry B K Y) (curry_natural_right _ _).symm).trans ?_
+  refine (congrArg (fun t ↦ curry t ≫ ihomUncurry B K Y) (Subcomplex.lift_ι_assoc _ _ _)).trans ?_
+  exact curry_internalComp_pre _ _ g
 
 end
 
