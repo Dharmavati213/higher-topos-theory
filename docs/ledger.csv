@@ -743,7 +743,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 5.3.4.11,Lemma,5.3.4,416,398,proved,HigherToposTheory.covariantHEquivalences_limMap_of_leftFibrationTower | HigherToposTheory.exists_covariantFibrantTowerReplacement,"The actual limit comparison from a tower of left fibrations to any levelwise covariant-equivalent fibrant replacement is a covariant equivalence. A recursive factorization constructs such a replacement over the original arbitrary simplicial set."
 5.3.4.12,Lemma,5.3.4,416,398,planned,,
 5.3.4.13,Proposition,5.3.4,417,399,planned,,
-5.3.4.14,Corollary,5.3.4,419,401,planned,,
+5.3.4.14,Corollary,5.3.4,419,401,proved,HigherToposTheory.isKappaCompactLeftFibration_simplicialUndercategoryProjection | HigherToposTheory.isKappaCompactLeftFibration_fatUndercategoryProjection,"For any regular κ, any ∞-category with small κ-filtered colimits and any κ-small diagram whose vertices are κ-compact, both the actual undercategory projection and the fat undercategory projection are κ-compact left fibrations. The proof bypasses Proposition 5.3.4.13: it inducts over the skeletal cell decomposition of the diagram, using that undercategories send colimits of diagrams to strict limits and that κ-compact left fibrations are closed under κ-small products, pullbacks along left fibrations and, for uncountable κ, towers of left fibrations."
 5.3.4.15,Corollary,5.3.4,419,401,planned,,
 5.3.4.16,Remark,5.3.4,419,401,proved,HigherToposTheory.IsKappaCompactObject.of_retract | HigherToposTheory.IsKappaCompactObject.of_retractTriangle,Apply the printed covariant Yoneda family and Lemma 5.1.6.3 to the retract of tests on each original small κ-filtered colimit cone.
 5.3.4.17,Proposition,5.3.4,420,402,planned,,
