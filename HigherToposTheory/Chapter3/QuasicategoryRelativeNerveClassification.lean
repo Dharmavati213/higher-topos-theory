@@ -13,6 +13,7 @@ public import HigherToposTheory.Chapter3.RelativeNerveCocartesian
 public import HigherToposTheory.Chapter3.RelativeNerveFiberEquivalence
 public import HigherToposTheory.Chapter3.RelativeNerveJoinedEdge
 public import HigherToposTheory.Chapter3.RelativeNerveUnstraightening
+public import HigherToposTheory.Chapter6.UniversalCartesianTransport
 public import Mathlib.CategoryTheory.Category.Cat.AsSmall
 import all HigherToposTheory.Chapter2.CoherentUnstraighteningRightFibration
 import all HigherToposTheory.Chapter2.OrdinaryCoherentBase
@@ -1183,19 +1184,6 @@ private theorem isCartesianEquivalence_pullback_of_isIso {T S : SSet.{u}} (e : T
   apply SSet.categoricalEquivalences.of_postcomp _ isoY.hom (SSet.categoricalEquivalences.of_isIso _)
   rw [hcomm]
   exact SSet.categoricalEquivalences.comp_mem _ _ (SSet.categoricalEquivalences.of_isIso _) hfib
-
-/-- The ambient universal Cartesian projection `ambientMarkedUniversalProjection`
-has the right lifting property against all marked anodyne maps. -/
-public theorem rlp_markedAnodyne_ambientMarkedUniversalProjection :
-    markedAnodyne.rlp ambientMarkedUniversalProjection.{u}.hom := by
-  apply unstraightening_rlp_of_projectiveFibrantValues
-  · intro d
-    exact (LeanFormalizations.Quasicategories.quasicategory_ulift_iff _).2 d.unop.2
-  · intro d e
-    let : ((ambientMarkedEvaluation.{u}.value d).obj).Quasicategory :=
-      (LeanFormalizations.Quasicategories.quasicategory_ulift_iff _).2 d.unop.2
-    exact mem_natural_iff_invStruct_terminal _ (isCartesianFibration_toPoint _)
-      stdSimplex.isTerminalObj₀ e
 
 /-- The lifted opposite relative nerve projection is a Cartesian fibration. -/
 public theorem isCartesianFibration_opposite_ulift_relativeNerveProjection
