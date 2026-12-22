@@ -67,7 +67,7 @@ theorem not_isIso (ht : IsFinal _ t) (f : Edge skyscraper t) : ¬ IsIso (homMk f
     rw [← SimplicialMap.isHFinal_iff_isFinal, SimplicialMap.isHFinal_iff_of_homotopyCategoryIso
       (asIso (homMk (sheafValueMap f ⊤))), SimplicialMap.isHFinal_iff_isFinal]
     exact isFinal_sheafValue ht ⊤
-  have : Subsingleton (π₀ (sheafSections skyscraper ⊤)) := subsingleton_π₀_of_isFinal hs
+  have : Subsingleton (π₀ (sheafSections skyscraper ⊤)) := subsingleton_π₀_of_isFinal_spaces hs
   have h' := (skyscraperSectionsEquiv (ULift.up 0 : Line) Bool ⊤).symm.injective
     (Subsingleton.elim ((skyscraperSectionsEquiv _ _ _).symm fun _ ↦ true)
       ((skyscraperSectionsEquiv _ _ _).symm fun _ ↦ false))
