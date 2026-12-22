@@ -36,11 +36,12 @@ that lemma: colimits in `X` indexed by a sifted simplicial set preserve finite p
   `S ⟶ X` and a product cone in `S`.
 
 HTT refers to its Lemma 6.1.3.14 for the hypothesis that products preserve colimits separately in
-each variable. That hypothesis is not verified here, because the route is different. For spaces the
-result is `isProductDiagram_colimitConeApex_of_sifted`, and for presheaves of spaces it follows by
-evaluation. An ∞-topos is a left exact localization of such a presheaf ∞-category. A colimit in `X`
-is the localization of the colimit of the underlying presheaves, and the localization functor
-preserves finite products.
+each variable. That hypothesis is verified in `HigherToposTheory.Chapter7.UniversalColimitProducts`.
+It is not used here, because the route is different. For spaces the result is
+`isProductDiagram_colimitConeApex_of_sifted`, and for presheaves of spaces it follows by evaluation.
+An ∞-topos is a left exact localization of such a presheaf ∞-category. A colimit in `X` is the
+localization of the colimit of the underlying presheaves, and the localization functor preserves
+finite products.
 -/
 
 public section
