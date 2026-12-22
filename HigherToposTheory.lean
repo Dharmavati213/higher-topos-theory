@@ -1700,3 +1700,9 @@ public import HigherToposTheory.Chapter6.CanonicalSheafProducts
 public import HigherToposTheory.Chapter6.DescentToDiscreteObjects
 public import HigherToposTheory.Chapter6.DiscreteObjectLimits
 public import HigherToposTheory.Chapter7.EffectiveEpimorphismZeroTruncation
+public import HigherToposTheory.Chapter6.SliceProducts
+public import HigherToposTheory.Chapter6.SphereHomotopyGroups
+public import HigherToposTheory.Chapter6.SphereHomotopyGroupsDiagonal
+public import HigherToposTheory.Chapter6.SphereHomotopyGroupsInfinityTopos
+public import HigherToposTheory.Chapter6.SphereHomotopyGroupsInverseImage
+public import HigherToposTheory.Chapter6.SphereHomotopyGroupsZero
