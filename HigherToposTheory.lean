@@ -1312,3 +1312,4 @@ public import HigherToposTheory.Chapter7.SheavesAndKSheaves
 public import HigherToposTheory.Chapter7.SmallColimitsLeftExact
 public import HigherToposTheory.Chapter5.PointwiseLeftKanRestriction
 public import HigherToposTheory.Chapter7.PointwiseRightKanRestriction
+public import HigherToposTheory.Chapter7.SheafKSheafEquivalence
