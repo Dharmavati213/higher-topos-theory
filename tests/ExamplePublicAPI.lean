@@ -145,6 +145,11 @@ example : List Lean.Name := [
   ``sliceSimplicialCotensorEnrichedHomIso,
   ``isPushout_sliceSimplicialPushoutProduct]
 
+-- CovariantBaseChangeEquivalence
+example : List Lean.Name := [
+  ``exists_covariantQuillenEquivalence,
+  ``covariantHEquivalences_covariantBaseChange_counit]
+
 -- ContravariantModelCategory
 example : List Lean.Name := [
   ``exists_contravariantModelCategory,
