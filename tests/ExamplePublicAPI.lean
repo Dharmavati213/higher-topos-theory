@@ -1461,11 +1461,10 @@ example : List Lean.Name :=
 -- ToposSectionSpaces (HTT Def 6.3.1.6, Lemma 6.3.3.2)
 example : List Lean.Name :=
   [``HigherToposTheory.IsToposFibration,
-    ``HigherToposTheory.IsLTopMorphism,
     ``HigherToposTheory.IsToposFibration.baseChange,
     ``HigherToposTheory.isInfinityTopos_stdSimplex_zero,
     ``HigherToposTheory.isInfinityTopos_functorSimplicialSet,
-    ``HigherToposTheory.isInfinityTopos_pi,
+    ``HigherToposTheory.isInfinityTopos_pi_small,
     ``HigherToposTheory.sectionSpaceBaseChangeIso,
     ``HigherToposTheory.sectionEvaluation,
     ``HigherToposTheory.IsCocartesianFibration.exists_limitDiagram_sectionSpace_id,
@@ -1479,6 +1478,5 @@ example : List Lean.Name :=
     ``HigherToposTheory.isInfinityTopos_sectionSpace_of_isEmpty,
     ``HigherToposTheory.isInfinityTopos_sectionSpace_of_discrete,
     ``HigherToposTheory.isInfinityTopos_sectionSpace_of_trivialization,
-    ``HigherToposTheory.SectionPullbackToposHypothesis,
     ``HigherToposTheory.isInfinityTopos_sectionSpace_of_pullbackTopos,
     ``HigherToposTheory.isInfinityTopos_sectionSpace_id_of_pullbackTopos]

@@ -1,6 +1,7 @@
 module
 
 public import HigherToposTheory.Chapter6.ToposSectionLimits
+public import HigherToposTheory.Chapter6.LTopLimits
 public import HigherToposTheory.Chapter5.CocartesianSectionPullback
 public import HigherToposTheory.Chapter5.AdjointColimitPreservation
 public import Mathlib.AlgebraicTopology.SimplicialSet.Skeleton
@@ -39,9 +40,10 @@ simplicial set `K`, we assemble the complete proof of HTT Lemma 6.3.3.2
 HTT Lemma 5.4.7.15 (`exists_categoricalEquivalence_cocartesianSectionPullback`),
 inner-horn trivial fibrations, and the Joyal tower homotopy equalizer
 (`exists_categoricalEquivalence_towerLimit_homotopyEqualizer`), isolating the
-single unmerged upstream prerequisite `SectionPullbackToposHypothesis`
-(HTT Proposition 6.3.2.2(1): pullbacks of ∞-topoi along categorical fibrations
-in `LTop`).
+single upstream boundary `PullbackToposHypothesis` of
+`HigherToposTheory.Chapter6.LTopLimits` (HTT Proposition 6.3.2.2(1): pullbacks of
+∞-topoi along categorical fibrations in `LTop`), the same boundary as HTT
+Proposition 6.3.2.3.
 -/
 
 public section
@@ -181,7 +183,7 @@ theorem isInfinityTopos_sectionSpace_of_discrete {X S K : SSet.{u + 1}} {p : X �
     exact (hp.fiberTopos (f.app (op ⦋0⦌) (eV.symm v))).of_iso
       ((pointSectionSpaceIso p (inc v ≫ f)).trans
         (eqToIso (congrArg (fun i : (Δ[0] : SSet.{u + 1}) ⟶ S ↦ pullback p i) hpt))).symm
-  exact (isInfinityTopos_pi hFib).of_iso eProd.symm
+  exact (isInfinityTopos_pi_small hFib).of_iso eProd.symm
 
 /-- Sections of a trivializable fibration `p : X ⟶ S` (isomorphic over `S` to a
 product projection `Y ⊗ S ⟶ S` for an ∞-topos `Y`) over ANY degreewise `u`-small
@@ -223,43 +225,33 @@ theorem isInfinityTopos_sectionSpace_of_trivialization {X Y S K : SSet.{u + 1}}
 
 /-! ### Explicit upstream boundary: HTT Proposition 6.3.2.2(1) -/
 
-/-- **Upstream boundary (HTT Proposition 6.3.2.2(1)).**
-For `LTop`-morphisms `p : X ⟶ Y` and `q : Z ⟶ Y` between ∞-topoi in `SSet.{u + 1}`
-such that `p` is a categorical fibration, the strict pullback `pullback p q` (which
-computes the Joyal homotopy pullback) is an ∞-topos.
+/- The single upstream boundary is `PullbackToposHypothesis` (HTT Proposition 6.3.2.2(1)),
+stated in `HigherToposTheory.Chapter6.LTopLimits`: for `LTop`-morphisms `p : X ⟶ Y` and
+`q : Z ⟶ Y` between ∞-topoi in `SSet.{u + 1}` with `p` a categorical fibration, the strict
+pullback `pullback p q` (which computes the Joyal homotopy pullback) is an ∞-topos. -/
 
-In Lurie's development, this follows from Giraud's theorem (HTT Theorem 6.1.0.6)
-and pullbacks of presentable ∞-categories (HTT Proposition 5.5.3.12). -/
-def SectionPullbackToposHypothesis : Prop :=
-  ∀ ⦃X Y Z : SSet.{u + 1}⦄,
-    IsInfinityTopos.{u, u + 1} X →
-    IsInfinityTopos.{u, u + 1} Y →
-    IsInfinityTopos.{u, u + 1} Z →
-    ∀ (p : X ⟶ Y) (q : Z ⟶ Y),
-      categoricalFibrations p →
-      IsLTopMorphism.{u, u + 1} p →
-      IsLTopMorphism.{u, u + 1} q →
-      IsInfinityTopos.{u, u + 1} (pullback p q)
-
-private theorem SectionPullbackToposHypothesis.of_isPullback
-    (hPull : SectionPullbackToposHypothesis.{u})
+private theorem PullbackToposHypothesis.of_isPullback
+    (hPull : PullbackToposHypothesis.{u})
     {P X Y Z : SSet.{u + 1}} {a : P ⟶ X} {b : P ⟶ Z} {p : X ⟶ Y} {q : Z ⟶ Y}
     (hpb : IsPullback a b p q)
     (hX : IsInfinityTopos.{u, u + 1} X) (hY : IsInfinityTopos.{u, u + 1} Y)
     (hZ : IsInfinityTopos.{u, u + 1} Z)
     (hp_fib : categoricalFibrations p)
-    (hp_ltop : IsLTopMorphism.{u, u + 1} p) (hq_ltop : IsLTopMorphism.{u, u + 1} q) :
+    (hp_ltop : IsLTopMorphism.{u} p) (hq_ltop : IsLTopMorphism.{u} q) :
     IsInfinityTopos.{u, u + 1} P :=
-  (hPull hX hY hZ p q hp_fib hp_ltop hq_ltop).of_iso hpb.isoPullback.symm
+  have : X.Quasicategory := hX.quasicategory
+  have : Y.Quasicategory := hY.quasicategory
+  have : Z.Quasicategory := hZ.quasicategory
+  (hPull hX hZ hY p q hp_fib hp_ltop hq_ltop).of_iso hpb.isoPullback.symm
 
-private theorem SectionPullbackToposHypothesis.of_isPullback_right
-    (hPull : SectionPullbackToposHypothesis.{u})
+private theorem PullbackToposHypothesis.of_isPullback_right
+    (hPull : PullbackToposHypothesis.{u})
     {P X Y Z : SSet.{u + 1}} {a : P ⟶ X} {b : P ⟶ Z} {p : X ⟶ Y} {q : Z ⟶ Y}
     (hpb : IsPullback a b p q)
     (hX : IsInfinityTopos.{u, u + 1} X) (hY : IsInfinityTopos.{u, u + 1} Y)
     (hZ : IsInfinityTopos.{u, u + 1} Z)
     (hq_fib : categoricalFibrations q)
-    (hp_ltop : IsLTopMorphism.{u, u + 1} p) (hq_ltop : IsLTopMorphism.{u, u + 1} q) :
+    (hp_ltop : IsLTopMorphism.{u} p) (hq_ltop : IsLTopMorphism.{u} q) :
     IsInfinityTopos.{u, u + 1} P :=
   hPull.of_isPullback hpb.flip hZ hY hX hq_fib hq_ltop hp_ltop
 
@@ -278,7 +270,7 @@ private theorem isInfinityTopos_sectionSpace_stdSimplex_zero
 
 set_option backward.isDefEq.respectTransparency false in
 private theorem isInfinityTopos_sectionSpace_stdSimplex_one
-    (hPull : SectionPullbackToposHypothesis.{u})
+    (hPull : PullbackToposHypothesis.{u})
     {X S : SSet.{u + 1}} {p : X ⟶ S} (hp : IsToposFibration.{u, u + 1} p)
     (g : (Δ[1] : SSet.{u + 1}) ⟶ S) :
     IsInfinityTopos.{u, u + 1} (sectionSpace p g) := by
@@ -433,8 +425,10 @@ private theorem isInfinityTopos_sectionSpace_stdSimplex_one
       · rw [Category.assoc, show totIso.inv ≫ pullback.snd q (𝟙 _) = q from pullback.lift_snd _ _ _,
           l.fac_right]
     exact hq.edgeLeftExact (𝟙 (Δ[1] : SSet.{u + 1})) F hF'
-  have hF_ltop : IsLTopMorphism.{u, u + 1} F :=
-    ⟨hF_leftExact, fun {K} _ c hc ↦ hF_colim inferInstance hc⟩
+  have hF_ltop : IsLTopMorphism.{u} F :=
+    ⟨fun {_} _ c hc ↦ hF_colim inferInstance hc, fun _ hJ c hc ↦
+      (isLeftExact_iff_preservesFiniteLimits hTop0.exists_finiteLimitDiagram F).1 hF_leftExact
+        hJ hc⟩
   -- Show `targetFiberArrowSource q` is a categorical fibration and an `LTop`-morphism.
   have hSrc_fib : categoricalFibrations (targetFiberArrowSource q) :=
     categoricalFibrations_targetFiberArrowSource q inferInstance
@@ -451,7 +445,7 @@ private theorem isInfinityTopos_sectionSpace_stdSimplex_one
       uncurry_id_eq_ev, ← Category.assoc, ← Category.id_comp (evalAtVertex _ _), comp_evalAtVertex,
       uncurry_id_eq_ev]
     congr 1
-  have hSrc_ltop : IsLTopMorphism.{u, u + 1} (targetFiberArrowSource q) := by
+  have hSrc_ltop : IsLTopMorphism.{u} (targetFiberArrowSource q) := by
     rw [hSrc_eq]
     exact isLTopMorphism_evalAtVertex hTop1 (stdSimplex.obj₀Equiv.symm 0)
   have : FunctorToTypes.Small.{u} (Δ[1] : SSet.{u + 1}) :=
@@ -517,10 +511,10 @@ private theorem skeletonOfMono_bot_eq_top_of_hasDimensionLT (K : SSet.{u + 1}) (
 
 /-- **HTT Lemma 6.3.3.2 (general diagram form, modulo HTT Proposition 6.3.2.2(1)).**
 Let `p : X ⟶ S` be a topos fibration in `SSet.{u + 1}` and `f : K ⟶ S` a map
-from any degreewise `u`-small simplicial set `K`. Assuming `SectionPullbackToposHypothesis`
+from any degreewise `u`-small simplicial set `K`. Assuming `PullbackToposHypothesis`
 (HTT Proposition 6.3.2.2(1)), the section ∞-category `sectionSpace p f` is an ∞-topos. -/
 theorem isInfinityTopos_sectionSpace_of_pullbackTopos
-    (hPull : SectionPullbackToposHypothesis.{u})
+    (hPull : PullbackToposHypothesis.{u})
     {X S : SSet.{u + 1}} {p : X ⟶ S} (hp : IsToposFibration.{u, u + 1} p)
     {K : SSet.{u + 1}} [FunctorToTypes.Small.{u} K] (f : K ⟶ S) :
     IsInfinityTopos.{u, u + 1} (sectionSpace p f) := by
@@ -640,7 +634,7 @@ theorem isInfinityTopos_sectionSpace_of_pullbackTopos
         let eProd := (isLimitSectionSpaceFan hcBdy p gBdy).conePointUniqueUpToIso (limit.isLimit _)
         have : FunctorToTypes.Small.{u} (∂Δ[m] : SSet.{u + 1}) :=
           small_of_finite.{u, u + 1} _ inferInstance
-        exact (isInfinityTopos_pi (fun c : CellS ↦ ih (cBdy.inj c ≫ gBdy))).of_iso eProd.symm
+        exact (isInfinityTopos_pi_small (fun c : CellS ↦ ih (cBdy.inj c ≫ gBdy))).of_iso eProd.symm
       -- `sectionSpace p (sigmaStdSimplex ⟶ S)` is a `u`-small product of ∞-topoi.
       have hTopCell : IsInfinityTopos.{u, u + 1}
           (sectionSpace p (relativeCellComplexOfMono.b i0 m ≫ g')) := by
@@ -656,7 +650,7 @@ theorem isInfinityTopos_sectionSpace_of_pullbackTopos
               Limits.Sigma.hom_ext (f := fun _ : relativeCellComplexOfMono.Cell i0 m ↦ (Δ[m] : SSet.{u + 1})) m' _ fun c ↦ by
                 simpa [cCell, relativeCellComplexOfMono.Cell.ιSigmaStdSimplex] using hm (eCell c))
         let eProd := (isLimitSectionSpaceFan hcCell p gCell).conePointUniqueUpToIso (limit.isLimit _)
-        exact (isInfinityTopos_pi (fun c : CellS ↦ hSimplex (cCell.inj c ≫ gCell))).of_iso eProd.symm
+        exact (isInfinityTopos_pi_small (fun c : CellS ↦ hSimplex (cCell.inj c ≫ gCell))).of_iso eProd.symm
       -- Apply `hPull` to the pullback square `hPB`: the right vertical leg is a categorical fibration
       -- (since `l i0 m` is a monomorphism) and both legs are `LTop`-morphisms.
       have hMono_l : Mono (relativeCellComplexOfMono.l i0 m) := inferInstance
@@ -670,7 +664,7 @@ theorem isInfinityTopos_sectionSpace_of_pullbackTopos
         categoricalFibrations.comp_mem _ _
           (categoricalFibrations_sectionSpaceRestriction hp_fib _)
           (categoricalFibrations.of_isIso _)
-      have hLegR_ltop : IsLTopMorphism.{u, u + 1}
+      have hLegR_ltop : IsLTopMorphism.{u}
           (sectionSpaceRestriction (relativeCellComplexOfMono.l i0 m) p
             (relativeCellComplexOfMono.b i0 m ≫ g') ≫ eqToHom (congrArg (sectionSpace p) hW)) := by
         have : (sectionSpace p (relativeCellComplexOfMono.l i0 m ≫ relativeCellComplexOfMono.b i0 m ≫ g')).Quasicategory :=
@@ -678,8 +672,8 @@ theorem isInfinityTopos_sectionSpace_of_pullbackTopos
         have : (sectionSpace p (relativeCellComplexOfMono.t i0 m ≫ relativeCellComplexOfMono.r i0 m ≫ g')).Quasicategory :=
           hp.quasicategory_sectionSpace _
         exact (isLTopMorphism_sectionSpaceRestriction hp _ _).comp
-          (isLTopMorphism_of_categoricalEquivalences (categoricalEquivalences.of_isIso _))
-      have hLegL_ltop : IsLTopMorphism.{u, u + 1}
+          (isLTopMorphism_of_categoricalEquivalence (categoricalEquivalences.of_isIso _))
+      have hLegL_ltop : IsLTopMorphism.{u}
           (sectionSpaceRestriction (relativeCellComplexOfMono.t i0 m) p
             (relativeCellComplexOfMono.r i0 m ≫ g')) :=
         isLTopMorphism_sectionSpaceRestriction hp _ _
@@ -763,18 +757,18 @@ theorem isInfinityTopos_sectionSpace_of_pullbackTopos
     exact categoricalFibrations.comp_mem _ _
       (categoricalFibrations_sectionSpaceRestriction hp_fib _)
       (categoricalFibrations.of_isIso _)
-  have hY_ltop : ∀ n : ℕ, IsLTopMorphism.{u, u + 1} (Y.map (homOfLE (Nat.le_succ n)).op) := fun n ↦ by
-    change IsLTopMorphism.{u, u + 1}
+  have hY_ltop : ∀ n : ℕ, IsLTopMorphism.{u} (Y.map (homOfLE (Nat.le_succ n)).op) := fun n ↦ by
+    change IsLTopMorphism.{u}
       (sectionSpaceRestrictTo p (D.map (homOfLE (Nat.le_succ n))) (coc.w_assoc (homOfLE (Nat.le_succ n)) f))
     rw [sectionSpaceRestrictTo_eq]
     have : (sectionSpace p (coc.ι.app n ≫ f)).Quasicategory := hp.quasicategory_sectionSpace _
     have : (sectionSpace p (D.map (homOfLE (Nat.le_succ n)) ≫ coc.ι.app (n + 1) ≫ f)).Quasicategory :=
       hp.quasicategory_sectionSpace _
     exact (isLTopMorphism_sectionSpaceRestriction hp _ _).comp
-      (isLTopMorphism_of_categoricalEquivalences (categoricalEquivalences.of_isIso _))
+      (isLTopMorphism_of_categoricalEquivalence (categoricalEquivalences.of_isIso _))
   -- Apply `exists_categoricalEquivalence_towerLimit_homotopyEqualizer` and `hPull`!
   have hP_top : IsInfinityTopos.{u, u + 1} (towerProduct Y) :=
-    isInfinityTopos_pi (fun n ↦ hY_top n.down)
+    isInfinityTopos_pi_small (fun n ↦ hY_top n.down)
   have hPP_top : IsInfinityTopos.{u, u + 1} (towerProduct Y ⊗ towerProduct Y) := by
     let e : (towerProduct Y ⊗ towerProduct Y) ≅ ∏ᶜ (fun _ : ULift.{u} Bool ↦ towerProduct Y) :=
       { hom := Pi.lift fun b ↦ if b.down then fst _ _ else snd _ _
@@ -783,7 +777,7 @@ theorem isInfinityTopos_sectionSpace_of_pullbackTopos
         inv_hom_id := by
           apply Limits.Pi.hom_ext; intro ⟨b⟩
           cases b <;> simp }
-    exact (isInfinityTopos_pi (fun _ : ULift.{u} Bool ↦ hP_top)).of_iso e.symm
+    exact (isInfinityTopos_pi_small (fun _ : ULift.{u} Bool ↦ hP_top)).of_iso e.symm
   have : FunctorToTypes.Small.{u} SSet.coherentIso.{u + 1} := small_coherentIso
   have hJP_top : IsInfinityTopos.{u, u + 1}
       ((ihom SSet.coherentIso.{u + 1}).obj (towerProduct Y)) :=
@@ -808,11 +802,11 @@ theorem isInfinityTopos_sectionSpace_of_pullbackTopos
 
 /-- **HTT Lemma 6.3.3.2 (literal statement, modulo HTT Proposition 6.3.2.2(1)).**
 Let `p : X ⟶ S` be a topos fibration in `SSet.{u + 1}`, where `S` is a
-degreewise `u`-small simplicial set. Assuming `SectionPullbackToposHypothesis`
+degreewise `u`-small simplicial set. Assuming `PullbackToposHypothesis`
 (HTT Proposition 6.3.2.2(1)), the ∞-category `sectionSpace p (𝟙 S)` of sections
 of `p` is an ∞-topos. -/
 theorem isInfinityTopos_sectionSpace_id_of_pullbackTopos
-    (hPull : SectionPullbackToposHypothesis.{u})
+    (hPull : PullbackToposHypothesis.{u})
     {X S : SSet.{u + 1}} [FunctorToTypes.Small.{u} S] {p : X ⟶ S}
     (hp : IsToposFibration.{u, u + 1} p) :
     IsInfinityTopos.{u, u + 1} (sectionSpace p (𝟙 S)) :=

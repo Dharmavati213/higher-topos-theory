@@ -1,6 +1,7 @@
 module
 
 public import HigherToposTheory.Chapter6.ToposSectionProperties
+public import HigherToposTheory.Chapter6.LTopLimits
 public import HigherToposTheory.Chapter5.CartesianSectionColimits
 public import HigherToposTheory.Chapter3.FlatJoyalCartesianModel
 public import HigherToposTheory.Chapter2.InnerFibrationsJoyal
@@ -684,61 +685,49 @@ theorem IsToposFibration.exists_finiteLimitDiagram_sectionSpace {X S K : SSet.{u
 /-- Evaluation at a vertex of `K` on `sectionSpace p f` is an `LTop`-morphism. -/
 theorem isLTopMorphism_sectionEvaluation {X S K : SSet.{u + 1}} {p : X ⟶ S}
     (hp : IsToposFibration.{u, u + 1} p) (f : K ⟶ S) (k : K _⦋0⦌) :
-    IsLTopMorphism.{u, u + 1} (sectionEvaluation p f k) := by
+    IsLTopMorphism.{u} (sectionEvaluation p f k) := by
   have : (sectionSpace p f).Quasicategory := hp.quasicategory_sectionSpace f
   have : (pullback p (SSet.const (f.app (op ⦋0⦌) k))).Quasicategory :=
     (hp.fiberTopos _).quasicategory
-  refine ⟨?_, ?_⟩
-  · rw [isLeftExact_iff_preservesFiniteLimits (hp.exists_finiteLimitDiagram_sectionSpace f)]
-    intro J hJ c hc
-    have : FunctorToTypes.Small.{u} J := small_of_finite.{u, u + 1} J hJ
-    exact (hp.isLimitDiagram_sectionSpace_iff f c).1 hc k
-  · intro J hSmall c hc
-    have : FunctorToTypes.Small.{u} J := hSmall
+  refine ⟨fun {J} hSmall c hc ↦ ?_, fun J hJ c hc ↦ ?_⟩
+  · have : FunctorToTypes.Small.{u} J := hSmall
     exact (hp.isColimitDiagram_sectionSpace_iff f c).1 hc k
+  · have : FunctorToTypes.Small.{u} J := small_of_finite.{u, u + 1} J hJ
+    exact (hp.isLimitDiagram_sectionSpace_iff f c).1 hc k
 
 /-- A functor `G : Z ⟶ sectionSpace p f` from a finitely complete quasicategory
 is an `LTop`-morphism iff every vertex evaluation `G ≫ sectionEvaluation p f k`
 is an `LTop`-morphism. -/
 theorem isLTopMorphism_into_sectionSpace_iff {Z X S K : SSet.{u + 1}} {p : X ⟶ S}
-    [Z.Quasicategory]
-    (hZ : ∀ ⦃J : SSet.{u + 1}⦄, J.Finite → ∀ q : J ⟶ Z,
-      ∃ c : simplicialLeftCone J ⟶ Z,
-        simplicialLeftConeDiagram.app J ≫ c = q ∧ IsLimitDiagram c)
     (hp : IsToposFibration.{u, u + 1} p) (f : K ⟶ S) (G : Z ⟶ sectionSpace p f) :
-    IsLTopMorphism.{u, u + 1} G ↔
-      ∀ k : K _⦋0⦌, IsLTopMorphism.{u, u + 1} (G ≫ sectionEvaluation p f k) := by
+    IsLTopMorphism.{u} G ↔
+      ∀ k : K _⦋0⦌, IsLTopMorphism.{u} (G ≫ sectionEvaluation p f k) := by
   have : (sectionSpace p f).Quasicategory := hp.quasicategory_sectionSpace f
   constructor
   · intro hG k
     exact hG.comp (isLTopMorphism_sectionEvaluation hp f k)
   · intro h
-    refine ⟨?_, ?_⟩
-    · rw [isLeftExact_iff_preservesFiniteLimits hZ]
-      intro J hJ c hc
-      have : FunctorToTypes.Small.{u} J := small_of_finite.{u, u + 1} J hJ
-      change IsLimitDiagram (c ≫ G : simplicialLeftCone J ⟶ sectionSpace p f)
-      rw [hp.isLimitDiagram_sectionSpace_iff f]
-      intro k
-      have : (pullback p (SSet.const (f.app (op ⦋0⦌) k))).Quasicategory :=
-        (hp.fiberTopos _).quasicategory
-      have h1 : (c ≫ G) ≫ sectionEvaluation p f k = c ≫ (G ≫ sectionEvaluation p f k) :=
-        Category.assoc c G _
-      exact h1.symm ▸ (isLeftExact_iff_preservesFiniteLimits hZ _).1 (h k).leftExact hJ hc
-    · intro J hSmall c hc
-      have : FunctorToTypes.Small.{u} J := hSmall
+    refine ⟨fun {J} hSmall c hc ↦ ?_, fun J hJ c hc ↦ ?_⟩
+    · have : FunctorToTypes.Small.{u} J := hSmall
       exact (hp.isColimitDiagram_sectionSpace_iff f (c ≫ G)).2 (fun k ↦ by
         have h1 : (c ≫ G) ≫ sectionEvaluation p f k = c ≫ (G ≫ sectionEvaluation p f k) :=
           Category.assoc c G _
-        exact h1.symm ▸ (h k).preservesSmallColimits c hc)
+        exact h1.symm ▸ (h k).1 c hc)
+    · have : FunctorToTypes.Small.{u} J := small_of_finite.{u, u + 1} J hJ
+      change IsLimitDiagram (c ≫ G : simplicialLeftCone J ⟶ sectionSpace p f)
+      rw [hp.isLimitDiagram_sectionSpace_iff f]
+      intro k
+      have h1 : (c ≫ G) ≫ sectionEvaluation p f k = c ≫ (G ≫ sectionEvaluation p f k) :=
+        Category.assoc c G _
+      exact h1.symm ▸ (h k).2 J c hc
 
 /-- Restriction of sections of a topos fibration along any simplicial map
 `i : K' ⟶ K` is an `LTop`-morphism. -/
 theorem isLTopMorphism_sectionSpaceRestriction {X S K K' : SSet.{u + 1}} {p : X ⟶ S}
     (hp : IsToposFibration.{u, u + 1} p) (f : K ⟶ S) (i : K' ⟶ K) :
-    IsLTopMorphism.{u, u + 1} (sectionSpaceRestriction i p f) := by
+    IsLTopMorphism.{u} (sectionSpaceRestriction i p f) := by
   have : (sectionSpace p f).Quasicategory := hp.quasicategory_sectionSpace f
-  rw [isLTopMorphism_into_sectionSpace_iff (hp.exists_finiteLimitDiagram_sectionSpace f) hp (i ≫ f)]
+  rw [isLTopMorphism_into_sectionSpace_iff hp (i ≫ f)]
   intro k'
   rw [sectionSpaceRestriction_comp_sectionEvaluation]
   exact isLTopMorphism_sectionEvaluation hp f (i.app (op ⦋0⦌) k')
@@ -1073,10 +1062,10 @@ theorem categoricalFibrations_towerCoherentEval (Y : ℕᵒᵖ ⥤ SSet.{u + 1})
 /-- When `Y` is a tower of ∞-topoi and `LTop`-morphisms, `towerDiagShift Y` is an `LTop`-morphism. -/
 theorem isLTopMorphism_towerDiagShift (Y : ℕᵒᵖ ⥤ SSet.{u + 1})
     (hY : ∀ n, IsInfinityTopos.{u, u + 1} (Y.obj (op n)))
-    (hf : ∀ n, IsLTopMorphism.{u, u + 1} (Y.map (homOfLE (Nat.le_succ n)).op)) :
-    IsLTopMorphism.{u, u + 1} (towerDiagShift Y) := by
+    (hf : ∀ n, IsLTopMorphism.{u} (Y.map (homOfLE (Nat.le_succ n)).op)) :
+    IsLTopMorphism.{u} (towerDiagShift Y) := by
   have hP : IsInfinityTopos.{u, u + 1} (towerProduct Y) :=
-    isInfinityTopos_pi (fun n ↦ hY n.down)
+    isInfinityTopos_pi_small (fun n ↦ hY n.down)
   let e : (towerProduct Y ⊗ towerProduct Y) ≅ ∏ᶜ (fun _ : ULift.{u} Bool ↦ towerProduct Y) :=
     { hom := Pi.lift fun b ↦ if b.down then fst _ _ else snd _ _
       inv := lift (Pi.π _ ⟨true⟩) (Pi.π _ ⟨false⟩)
@@ -1085,20 +1074,18 @@ theorem isLTopMorphism_towerDiagShift (Y : ℕᵒᵖ ⥤ SSet.{u + 1})
         apply Limits.Pi.hom_ext; intro ⟨b⟩
         cases b <;> simp }
   have hPP : IsInfinityTopos.{u, u + 1} (towerProduct Y ⊗ towerProduct Y) :=
-    (isInfinityTopos_pi (fun _ : ULift.{u} Bool ↦ hP)).of_iso e.symm
+    (isInfinityTopos_pi_small (fun _ : ULift.{u} Bool ↦ hP)).of_iso e.symm
   have : (towerProduct Y).Quasicategory := hP.quasicategory
   have : (towerProduct Y ⊗ towerProduct Y).Quasicategory := hPP.quasicategory
   have : (∏ᶜ fun _ : ULift.{u} Bool ↦ towerProduct Y).Quasicategory :=
     quasicategory_pi_of_factors_poly (fun _ ↦ inferInstance)
-  have hShift : IsLTopMorphism.{u, u + 1} (towerShift Y) := by
-    rw [isLTopMorphism_into_pi_iff (hP.exists_finiteLimitDiagram)
-      (fun n : ULift.{u} ℕ ↦ hY n.down) (towerShift Y)]
+  have hShift : IsLTopMorphism.{u} (towerShift Y) := by
+    rw [isLTopMorphism_into_pi_iff_small (fun n : ULift.{u} ℕ ↦ hY n.down) (towerShift Y)]
     intro ⟨n⟩
     rw [towerShift, Pi.lift_comp_π]
-    exact (isLTopMorphism_pi_proj (fun m : ULift.{u} ℕ ↦ hY m.down) ⟨n + 1⟩).comp (hf n)
-  have hComp : IsLTopMorphism.{u, u + 1} (towerDiagShift Y ≫ e.hom) := by
-    rw [isLTopMorphism_into_pi_iff (fun J hJ q ↦ hP.exists_finiteLimitDiagram hJ q)
-      (fun _ : ULift.{u} Bool ↦ hP)]
+    exact (isLTopMorphism_pi_proj_small (fun m : ULift.{u} ℕ ↦ hY m.down) ⟨n + 1⟩).comp (hf n)
+  have hComp : IsLTopMorphism.{u} (towerDiagShift Y ≫ e.hom) := by
+    rw [isLTopMorphism_into_pi_iff_small (fun _ : ULift.{u} Bool ↦ hP)]
     intro ⟨b⟩
     cases b
     · have hπ : (towerDiagShift Y ≫ e.hom) ≫ Pi.π _ ⟨false⟩ = towerShift Y := by
@@ -1106,18 +1093,18 @@ theorem isLTopMorphism_towerDiagShift (Y : ℕᵒᵖ ⥤ SSet.{u + 1})
       rw [hπ]; exact hShift
     · have hπ : (towerDiagShift Y ≫ e.hom) ≫ Pi.π _ ⟨true⟩ = 𝟙 (towerProduct Y) := by
         simp [e, towerDiagShift]
-      rw [hπ]; exact isLTopMorphism_id
+      rw [hπ]; exact isLTopMorphism_id _
   have : IsIso e.inv := Iso.isIso_inv e
   have hEq : towerDiagShift Y = (towerDiagShift Y ≫ e.hom) ≫ e.inv := by simp
   rw [hEq]
-  exact hComp.comp (isLTopMorphism_of_categoricalEquivalences (categoricalEquivalences.of_isIso e.inv))
+  exact hComp.comp (isLTopMorphism_of_categoricalEquivalence (categoricalEquivalences.of_isIso e.inv))
 
 /-- When `Y` is a tower of ∞-topoi, `towerCoherentEval Y` is an `LTop`-morphism. -/
 theorem isLTopMorphism_towerCoherentEval (Y : ℕᵒᵖ ⥤ SSet.{u + 1})
     (hY : ∀ n, IsInfinityTopos.{u, u + 1} (Y.obj (op n))) :
-    IsLTopMorphism.{u, u + 1} (towerCoherentEval Y) := by
+    IsLTopMorphism.{u} (towerCoherentEval Y) := by
   have hP : IsInfinityTopos.{u, u + 1} (towerProduct Y) :=
-    isInfinityTopos_pi (fun n ↦ hY n.down)
+    isInfinityTopos_pi_small (fun n ↦ hY n.down)
   have : FunctorToTypes.Small.{u} SSet.coherentIso.{u + 1} := small_coherentIso
   have hJP : IsInfinityTopos.{u, u + 1} ((ihom SSet.coherentIso.{u + 1}).obj (towerProduct Y)) :=
     isInfinityTopos_functorSimplicialSet hP
@@ -1133,9 +1120,8 @@ theorem isLTopMorphism_towerCoherentEval (Y : ℕᵒᵖ ⥤ SSet.{u + 1})
         apply Limits.Pi.hom_ext; intro ⟨b⟩
         cases b <;> simp }
   have : (towerProduct Y ⊗ towerProduct Y).Quasicategory := quasicategory_of_iso e
-  have hComp : IsLTopMorphism.{u, u + 1} (towerCoherentEval Y ≫ e.hom) := by
-    rw [isLTopMorphism_into_pi_iff (fun J hJ q ↦ hJP.exists_finiteLimitDiagram hJ q)
-      (fun _ : ULift.{u} Bool ↦ hP)]
+  have hComp : IsLTopMorphism.{u} (towerCoherentEval Y ≫ e.hom) := by
+    rw [isLTopMorphism_into_pi_iff_small (fun _ : ULift.{u} Bool ↦ hP)]
     intro ⟨b⟩
     cases b
     · have hπ : (towerCoherentEval Y ≫ e.hom) ≫ Pi.π _ ⟨false⟩ =
@@ -1149,7 +1135,7 @@ theorem isLTopMorphism_towerCoherentEval (Y : ℕᵒᵖ ⥤ SSet.{u + 1})
   have : IsIso e.inv := Iso.isIso_inv e
   have hEq : towerCoherentEval Y = (towerCoherentEval Y ≫ e.hom) ≫ e.inv := by simp
   rw [hEq]
-  exact hComp.comp (isLTopMorphism_of_categoricalEquivalences (categoricalEquivalences.of_isIso e.inv))
+  exact hComp.comp (isLTopMorphism_of_categoricalEquivalence (categoricalEquivalences.of_isIso e.inv))
 
 /-- The subcomplex `A = ({x₀} × J) ∪ (J × {x₀}) ∪ ({x₁} × J) ⊆ J × J` includes
 into `J × J` by a Joyal trivial cofibration. -/

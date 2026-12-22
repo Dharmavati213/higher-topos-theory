@@ -1,6 +1,7 @@
 module
 
 public import HigherToposTheory.Chapter6.GeometricMorphismComposition
+public import HigherToposTheory.Chapter6.LTopProducts
 public import HigherToposTheory.Chapter5.CartesianCocartesianAdjoints
 public import HigherToposTheory.Chapter5.RightExactInvariance
 public import HigherToposTheory.Chapter5.RightExactColimits
@@ -41,8 +42,9 @@ and establishes the unconditional closure properties of `IsInfinityTopos` needed
 for [HTT Lemma 6.3.3.2](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=622):
 invariance under categorical equivalences, base change of topos fibrations,
 the terminal ∞-topos `Δ[0]`, functor ∞-topoi `Fun(K, X)` for degreewise-small `K`
-(conditions (b) and (c) of Proposition 5.4.7.11 for `LTop`), and small products
-of ∞-topoi (HTT Proposition 6.3.2.1).
+(conditions (b) and (c) of Proposition 5.4.7.11 for `LTop`), and `Type u`-indexed
+products of ∞-topoi, transported from `isInfinityTopos_pi` (HTT Proposition 6.3.2.1).
+The morphism predicate `IsLTopMorphism` is the one of `HigherToposTheory.Chapter6.LTopSubcategory`.
 -/
 
 public section
@@ -122,32 +124,7 @@ structure IsToposFibration {X S : SSet.{max (u + 1) v}} (p : X ⟶ S) : Prop whe
       pullback p (SSet.const (e.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 1)) : Δ[0] ⟶ S)),
     (IntervalCorrespondence.ofEdge p e).IsAssociatedLeft F → IsLeftExact F
 
-/-! ### Morphisms of `LTop` (left exact and small-colimit-preserving functors) -/
-
-/-- A functor between quasicategories that is left exact and preserves all
-`u`-small colimit diagrams (the morphisms of `LTop`, HTT Definition 6.3.1.5(2)). -/
-structure IsLTopMorphism {X Y : SSet.{v}} (F : X ⟶ Y) : Prop where
-  /-- The functor is left exact. -/
-  leftExact : IsLeftExact F
-  /-- The functor preserves all degreewise `u`-small colimit diagrams. -/
-  preservesSmallColimits : ∀ {K : SSet.{v}} [FunctorToTypes.Small.{u} K]
-    (c : simplicialJoin K (Δ[0] : SSet.{v}) ⟶ X), IsColimitDiagram c → IsColimitDiagram (c ≫ F)
-
-theorem isLTopMorphism_id {X : SSet.{v}} [X.Quasicategory] :
-    IsLTopMorphism.{u, v} (𝟙 X) where
-  leftExact := by
-    let : X.op.Quasicategory := quasicategory_op
-    exact (isKappaLeftExact_iff_op _ _).2
-      (isKappaRightExact_of_isIso Cardinal.isRegular_aleph0 (opFunctor.map (𝟙 X)))
-  preservesSmallColimits c hc := by simpa only [Category.comp_id] using hc
-
-theorem IsLTopMorphism.comp {X Y Z : SSet.{v}} {F : X ⟶ Y} {G : Y ⟶ Z}
-    (hF : IsLTopMorphism.{u, v} F) (hG : IsLTopMorphism.{u, v} G) :
-    IsLTopMorphism.{u, v} (F ≫ G) where
-  leftExact := hF.leftExact.comp hG.leftExact
-  preservesSmallColimits c hc := by
-    rw [← Category.assoc]
-    exact hG.preservesSmallColimits _ (hF.preservesSmallColimits c hc)
+/-! ### Left exactness of categorical equivalences -/
 
 theorem isLeftExact_of_categoricalEquivalences {X Y : SSet.{v}}
     [X.Quasicategory] [Y.Quasicategory] {F : X ⟶ Y}
@@ -157,25 +134,6 @@ theorem isLeftExact_of_categoricalEquivalences {X Y : SSet.{v}}
   exact (isKappaLeftExact_iff_op F Cardinal.aleph0).2
     (isKappaRightExact_of_categoricalEquivalence Cardinal.isRegular_aleph0
       ((categoricalEquivalences_op_iff F).2 hF))
-
-theorem isLTopMorphism_of_categoricalEquivalences {X Y : SSet.{v}}
-    [X.Quasicategory] [Y.Quasicategory] {F : X ⟶ Y}
-    (hF : SSet.categoricalEquivalences F) : IsLTopMorphism.{u, v} F where
-  leftExact := isLeftExact_of_categoricalEquivalences hF
-  preservesSmallColimits c hc :=
-    (isColimitDiagram_comp_iff_of_isCategoricalEquivalence
-      ((SimplicialMap.isCategoricalEquivalence_iff_categoricalEquivalences F).2 hF) c).2 hc
-
-theorem isLTopMorphism_of_isIso {X Y : SSet.{v}}
-    [X.Quasicategory] [Y.Quasicategory] (F : X ⟶ Y) [IsIso F] :
-    IsLTopMorphism.{u, v} F :=
-  isLTopMorphism_of_categoricalEquivalences (categoricalEquivalences.of_isIso F)
-
-theorem isLTopMorphism_of_isQuasicategoryLeftAdjoint {X Y : SSet.{v}}
-    {F : X ⟶ Y} {G : Y ⟶ X} (hAdj : IsQuasicategoryLeftAdjoint F G)
-    (hL : IsLeftExact F) : IsLTopMorphism.{u, v} F where
-  leftExact := hL
-  preservesSmallColimits c hc := hAdj.isColimitDiagram_comp c hc
 
 /-! ### Invariance of `IsInfinityTopos` under categorical equivalences -/
 
@@ -745,54 +703,41 @@ theorem isInfinityTopos_stdSimplex_zero :
 `X` is an ∞-topos. -/
 theorem isLTopMorphism_evalAtVertex {K X : SSet.{u + 1}}
     (hX : IsInfinityTopos.{u, u + 1} X) (k : K _⦋0⦌) :
-    IsLTopMorphism.{u, u + 1} (evalAtVertex k X : (ihom K).obj X ⟶ X) := by
+    IsLTopMorphism.{u} (evalAtVertex k X : (ihom K).obj X ⟶ X) := by
   let : X.Quasicategory := hX.quasicategory
   let : ((ihom K).obj X).Quasicategory := functorSimplicialSet_quasicategory K X
-  refine ⟨?_, ?_⟩
-  · rw [isLeftExact_iff_preservesFiniteLimits (fun J hJ q ↦ by
-      obtain ⟨c, hc, hlim, _⟩ := exists_pointwiseLimitDiagram q (fun a ↦
-        hX.exists_finiteLimitDiagram hJ (q ≫ evalAtVertex a X))
-      exact ⟨c, hc, hlim⟩)]
-    intro J hJ c hc
-    exact (isLimitDiagram_functor_iff c (fun a ↦
-      hX.exists_finiteLimitDiagram hJ ((simplicialLeftConeDiagram.app J ≫ c) ≫ evalAtVertex a X))).1
-      hc k
-  · intro J hSmall c hc
-    have : FunctorToTypes.Small.{u} J := hSmall
+  refine ⟨fun {J} hSmall c hc ↦ ?_, fun J hJ c hc ↦ ?_⟩
+  · have : FunctorToTypes.Small.{u} J := hSmall
     exact (isColimitDiagram_functorSimplicialSet_iff c (fun a ↦
       hX.exists_smallColimitDiagram (K := J)
         ((simplicialRightConeDiagram.app J ≫ c) ≫ evalAtVertex a X))).1 hc k
+  · exact (isLimitDiagram_functor_iff c (fun a ↦
+      hX.exists_finiteLimitDiagram hJ ((simplicialLeftConeDiagram.app J ≫ c) ≫ evalAtVertex a X))).1
+      hc k
 
 /-- A functor `G : Z ⟶ Fun(K, X)` from a finitely complete quasicategory into
 `Fun(K, X)` for an ∞-topos `X` is an `LTop`-morphism iff every vertex
 evaluation `G ≫ evalAtVertex k X` is an `LTop`-morphism. -/
 theorem isLTopMorphism_into_functorSimplicialSet_iff {Z K X : SSet.{u + 1}}
-    [Z.Quasicategory]
-    (hZ : ∀ ⦃J : SSet.{u + 1}⦄, J.Finite → ∀ q : J ⟶ Z,
-      ∃ c : simplicialLeftCone J ⟶ Z,
-        simplicialLeftConeDiagram.app J ≫ c = q ∧ IsLimitDiagram c)
     (hX : IsInfinityTopos.{u, u + 1} X) (G : Z ⟶ (ihom K).obj X) :
-    IsLTopMorphism.{u, u + 1} G ↔
-      ∀ k : K _⦋0⦌, IsLTopMorphism.{u, u + 1} (G ≫ evalAtVertex k X) := by
+    IsLTopMorphism.{u} G ↔
+      ∀ k : K _⦋0⦌, IsLTopMorphism.{u} (G ≫ evalAtVertex k X) := by
   let : X.Quasicategory := hX.quasicategory
   let : ((ihom K).obj X).Quasicategory := functorSimplicialSet_quasicategory K X
   constructor
   · intro hG k
     exact hG.comp (isLTopMorphism_evalAtVertex hX k)
   · intro h
-    refine ⟨?_, ?_⟩
-    · rw [isLeftExact_iff_preservesFiniteLimits hZ]
-      intro J hJ c hc
-      apply isLimitDiagram_functor_of_pointwise
-      intro k
-      have h1 : (c ≫ G) ≫ evalAtVertex k X = c ≫ (G ≫ evalAtVertex k X) := Category.assoc c G _
-      exact h1.symm ▸ (isLeftExact_iff_preservesFiniteLimits hZ _).1 (h k).leftExact hJ hc
-    · intro J hSmall c hc
-      have : FunctorToTypes.Small.{u} J := hSmall
+    refine ⟨fun {J} hSmall c hc ↦ ?_, fun J _ c hc ↦ ?_⟩
+    · have : FunctorToTypes.Small.{u} J := hSmall
       refine (isColimitDiagram_functorSimplicialSet_iff (c ≫ G) (fun k ↦
         hX.exists_smallColimitDiagram (K := J) _)).2 (fun k ↦ ?_)
       have h1 : (c ≫ G) ≫ evalAtVertex k X = c ≫ (G ≫ evalAtVertex k X) := Category.assoc c G _
-      exact h1.symm ▸ (h k).preservesSmallColimits c hc
+      exact h1.symm ▸ (h k).1 c hc
+    · apply isLimitDiagram_functor_of_pointwise
+      intro k
+      have h1 : (c ≫ G) ≫ evalAtVertex k X = c ≫ (G ≫ evalAtVertex k X) := Category.assoc c G _
+      exact h1.symm ▸ (h k).2 J c hc
 
 /-- Postcomposition by a categorical equivalence on `Fun(K, -)` is a categorical
 equivalence of quasicategories. -/
@@ -1554,7 +1499,7 @@ theorem isEquivalenceEdge_pi_iff {ι : Type v} {C : ι → SSet.{w}} [∀ i, (C 
               Equiv.symm_apply_apply] using h' } }⟩
 
 /-- Limits in a `u`-small product of quasicategories in `SSet.{u + 1}` are pointwise. -/
-theorem isLimitDiagram_pi_iff {ι : Type u} {K : SSet.{u + 1}} {C : ι → SSet.{u + 1}}
+theorem isLimitDiagram_pi_iff_small {ι : Type u} {K : SSet.{u + 1}} {C : ι → SSet.{u + 1}}
     [∀ i, (C i).Quasicategory] (c : simplicialLeftCone K ⟶ ∏ᶜ C) :
     IsLimitDiagram c ↔ ∀ i : ι, IsLimitDiagram (c ≫ Pi.π C i) := by
   let : (∏ᶜ C).Quasicategory := quasicategory_pi_of_factors_poly (fun _ ↦ inferInstance)
@@ -1598,684 +1543,49 @@ theorem exists_limitDiagram_pi {ι : Type u} {K : SSet.{u + 1}} {C : ι → SSet
     ∃ c : simplicialLeftCone K ⟶ ∏ᶜ C,
       simplicialLeftConeDiagram.app K ≫ c = q ∧ IsLimitDiagram c := by
   choose c hc hlim using h
-  refine ⟨Pi.lift c, ?_, (isLimitDiagram_pi_iff _).2 (fun i ↦ ?_)⟩
+  refine ⟨Pi.lift c, ?_, (isLimitDiagram_pi_iff_small _).2 (fun i ↦ ?_)⟩
   · apply Limits.Pi.hom_ext; intro i
     rw [Category.assoc, Pi.lift_comp_π, hc i]
   · have hπ : (Pi.lift c : simplicialLeftCone K ⟶ ∏ᶜ C) ≫ Pi.π C i = c i := Pi.lift_comp_π c i
     exact hπ.symm ▸ hlim i
 
 /-- Each projection from a product of ∞-topoi is an `LTop`-morphism. -/
-theorem isLTopMorphism_pi_proj {ι : Type u} {X : ι → SSet.{u + 1}}
+theorem isLTopMorphism_pi_proj_small {ι : Type u} {X : ι → SSet.{u + 1}}
     (hX : ∀ i, IsInfinityTopos.{u, u + 1} (X i)) (i : ι) :
-    IsLTopMorphism.{u, u + 1} (Pi.π X i) := by
+    IsLTopMorphism.{u} (Pi.π X i) := by
   let : ∀ j, (X j).Quasicategory := fun j ↦ (hX j).quasicategory
   let : (∏ᶜ X).Quasicategory := quasicategory_pi_of_factors_poly (fun _ ↦ inferInstance)
-  refine ⟨?_, ?_⟩
-  · rw [isLeftExact_iff_preservesFiniteLimits (fun J hJ q ↦
-      exists_limitDiagram_pi q (fun j ↦ (hX j).exists_finiteLimitDiagram hJ _))]
-    intro J hJ c hc
-    exact (isLimitDiagram_pi_iff c).1 hc i
-  · intro J _ c hc
-    exact (isColimitDiagram_pi_iff_small c).1 hc i
+  exact ⟨fun {_} _ c hc ↦ (isColimitDiagram_pi_iff_small c).1 hc i,
+    fun _ _ c hc ↦ (isLimitDiagram_pi_iff_small c).1 hc i⟩
 
 /-- A functor into a product of ∞-topoi is an `LTop`-morphism iff every
 projection is an `LTop`-morphism. -/
-theorem isLTopMorphism_into_pi_iff {ι : Type u} {Z : SSet.{u + 1}} {X : ι → SSet.{u + 1}}
-    [Z.Quasicategory]
-    (hZ : ∀ ⦃J : SSet.{u + 1}⦄, J.Finite → ∀ q : J ⟶ Z,
-      ∃ c : simplicialLeftCone J ⟶ Z,
-        simplicialLeftConeDiagram.app J ≫ c = q ∧ IsLimitDiagram c)
+theorem isLTopMorphism_into_pi_iff_small {ι : Type u} {Z : SSet.{u + 1}} {X : ι → SSet.{u + 1}}
     (hX : ∀ i, IsInfinityTopos.{u, u + 1} (X i)) (G : Z ⟶ ∏ᶜ X) :
-    IsLTopMorphism.{u, u + 1} G ↔ ∀ i : ι, IsLTopMorphism.{u, u + 1} (G ≫ Pi.π X i) := by
+    IsLTopMorphism.{u} G ↔ ∀ i : ι, IsLTopMorphism.{u} (G ≫ Pi.π X i) := by
   let : ∀ j, (X j).Quasicategory := fun j ↦ (hX j).quasicategory
   let : (∏ᶜ X).Quasicategory := quasicategory_pi_of_factors_poly (fun _ ↦ inferInstance)
   constructor
   · intro hG i
-    exact hG.comp (isLTopMorphism_pi_proj hX i)
+    exact hG.comp (isLTopMorphism_pi_proj_small hX i)
   · intro h
-    refine ⟨?_, ?_⟩
-    · rw [isLeftExact_iff_preservesFiniteLimits hZ]
-      intro J hJ c hc
-      change IsLimitDiagram (c ≫ G : simplicialLeftCone J ⟶ ∏ᶜ X)
-      rw [isLimitDiagram_pi_iff]
+    refine ⟨fun {_} _ c hc ↦ ?_, fun J _ c hc ↦ ?_⟩
+    · rw [isColimitDiagram_pi_iff_small]
       intro i
       have h1 : (c ≫ G) ≫ Pi.π X i = c ≫ (G ≫ Pi.π X i) := Category.assoc c G _
-      exact h1.symm ▸ (isLeftExact_iff_preservesFiniteLimits hZ _).1 (h i).leftExact hJ hc
-    · intro J _ c hc
-      rw [isColimitDiagram_pi_iff_small]
+      exact h1.symm ▸ (h i).1 c hc
+    · change IsLimitDiagram (c ≫ G : simplicialLeftCone J ⟶ ∏ᶜ X)
+      rw [isLimitDiagram_pi_iff_small]
       intro i
-      rw [Category.assoc]
-      exact (h i).preservesSmallColimits c hc
+      have h1 : (c ≫ G) ≫ Pi.π X i = c ≫ (G ≫ Pi.π X i) := Category.assoc c G _
+      exact h1.symm ▸ (h i).2 J c hc
 
-set_option backward.isDefEq.respectTransparency false in
-private theorem areHomotopic_pi_of_components {ι : Type v} {A : SSet.{w}} {C : ι → SSet.{w}}
-    [∀ i, (C i).Quasicategory] [HasProduct C] {f g : A ⟶ ∏ᶜ C}
-    (h : ∀ i : ι, AreHomotopic (f ≫ Pi.π C i) (g ≫ Pi.π C i)) :
-    AreHomotopic f g := by
-  let : (∏ᶜ C).Quasicategory := quasicategory_pi_of_factors_poly (fun _ ↦ inferInstance)
-  choose β hβ using fun i ↦ (h i).exists_homotopy
-  let H : A ⊗ (Δ[1] : SSet.{w}) ⟶ ∏ᶜ C := Pi.lift fun i ↦ (β i).h
-  have hH0 : SSet.ι₀ ≫ H = f := by
-    apply Limits.Pi.hom_ext; intro i
-    rw [Category.assoc, Pi.lift_comp_π, (β i).h₀]
-  have hH1 : SSet.ι₁ ≫ H = g := by
-    apply Limits.Pi.hom_ext; intro i
-    rw [Category.assoc, Pi.lift_comp_π, (β i).h₁]
-  have hEq : IsEquivalenceEdge (curry H) := by
-    rw [isEquivalenceEdge_iff_pointwise]
-    intro a
-    rw [uncurry_curry, isEquivalenceEdge_pi_iff]
-    intro i
-    have hcomp : lift (SSet.const a) (𝟙 (Δ[1] : SSet.{w})) ≫ H ≫ Pi.π C i =
-        SSet.yonedaEquiv.symm (Edge.ofSimplicialObjectHomotopy (β i).toSimplicialObjectHomotopy a).edge := by
-      rw [Pi.lift_comp_π]
-      exact (simplicialHomotopy_component_yoneda (β i) a).symm
-    have h1 : (lift (SSet.const a) (𝟙 (Δ[1] : SSet.{w})) ≫ H) ≫ Pi.π C i =
-        SSet.yonedaEquiv.symm (Edge.ofSimplicialObjectHomotopy (β i).toSimplicialObjectHomotopy a).edge := by
-      rw [Category.assoc, hcomp]
-    rw [h1, isEquivalenceEdge_of_edge]
-    exact hβ i a
-  rw [areHomotopic_iff_exists_equivalenceEdge]
-  refine ⟨SSet.yonedaEquiv (curry H), ?_, ?_, ?_⟩
-  · apply (functorSimplicialSetVertexEquiv A (∏ᶜ C)).injective
-    rw [Equiv.apply_symm_apply]
-    have hδ : SSet.yonedaEquiv.symm (((ihom A).obj (∏ᶜ C)).δ (1 : Fin 2) (SSet.yonedaEquiv (curry H))) =
-        stdSimplex.δ (1 : Fin 2) ≫ curry H := by
-      rw [yonedaEquiv_symm_δ, Equiv.symm_apply_apply]
-    have hval : SSet.yonedaEquiv.symm (((ihom A).obj (∏ᶜ C)).δ (1 : Fin 2) (SSet.yonedaEquiv (curry H))) =
-        functionSpaceDiagramPoint f := by
-      apply uncurry_injective
-      rw [hδ, uncurry_natural_left, uncurry_curry]
-      have h0 : A ◁ stdSimplex.δ (1 : Fin 2) = fst A (Δ[0] : SSet.{w}) ≫ SSet.ι₀ := by
-        apply CartesianMonoidalCategory.hom_ext
-        · simp [SSet.ι₀]
-        · simp [SSet.ι₀, stdSimplex.δ_one_eq_const, SSet.comp_const]
-      rw [h0, Category.assoc, hH0]
-      have h1 := uncurry_functionSpaceDiagramPoint f (Δ[0] : SSet.{w})
-      have hconst : (SSet.const (stdSimplex.obj₀Equiv.symm 0) : (Δ[0] : SSet.{w}) ⟶ Δ[0]) = 𝟙 _ :=
-        stdSimplex.isTerminalObj₀.hom_ext _ _
-      rw [hconst, Category.id_comp] at h1
-      exact h1.symm
-    have hveq : ((ihom A).obj (∏ᶜ C)).δ (1 : Fin 2) (SSet.yonedaEquiv (curry H)) =
-        functionSpaceVertexEquiv A (∏ᶜ C) f := by
-      have := congrArg SSet.yonedaEquiv hval
-      simpa only [functionSpaceDiagramPoint, Equiv.apply_symm_apply] using this
-    change (functionSpaceVertexEquiv A (∏ᶜ C)).symm
-      (((ihom A).obj (∏ᶜ C)).δ (1 : Fin 2) (SSet.yonedaEquiv (curry H))) = f
-    rw [hveq]
-    exact (Equiv.symm_apply_apply (functionSpaceVertexEquiv A (∏ᶜ C)) f)
-  · apply (functorSimplicialSetVertexEquiv A (∏ᶜ C)).injective
-    rw [Equiv.apply_symm_apply]
-    have hδ : SSet.yonedaEquiv.symm (((ihom A).obj (∏ᶜ C)).δ (0 : Fin 2) (SSet.yonedaEquiv (curry H))) =
-        stdSimplex.δ (0 : Fin 2) ≫ curry H := by
-      rw [yonedaEquiv_symm_δ, Equiv.symm_apply_apply]
-    have hval : SSet.yonedaEquiv.symm (((ihom A).obj (∏ᶜ C)).δ (0 : Fin 2) (SSet.yonedaEquiv (curry H))) =
-        functionSpaceDiagramPoint g := by
-      apply uncurry_injective
-      rw [hδ, uncurry_natural_left, uncurry_curry]
-      have h1 : A ◁ stdSimplex.δ (0 : Fin 2) = fst A (Δ[0] : SSet.{w}) ≫ SSet.ι₁ := by
-        apply CartesianMonoidalCategory.hom_ext
-        · simp [SSet.ι₁]
-        · simp [SSet.ι₁, stdSimplex.δ_zero_eq_const, SSet.comp_const]
-      rw [h1, Category.assoc, hH1]
-      have h2 := uncurry_functionSpaceDiagramPoint g (Δ[0] : SSet.{w})
-      have hconst : (SSet.const (stdSimplex.obj₀Equiv.symm 0) : (Δ[0] : SSet.{w}) ⟶ Δ[0]) = 𝟙 _ :=
-        stdSimplex.isTerminalObj₀.hom_ext _ _
-      rw [hconst, Category.id_comp] at h2
-      exact h2.symm
-    have hveq : ((ihom A).obj (∏ᶜ C)).δ (0 : Fin 2) (SSet.yonedaEquiv (curry H)) =
-        functionSpaceVertexEquiv A (∏ᶜ C) g := by
-      have := congrArg SSet.yonedaEquiv hval
-      simpa only [functionSpaceDiagramPoint, Equiv.apply_symm_apply] using this
-    change (functionSpaceVertexEquiv A (∏ᶜ C)).symm
-      (((ihom A).obj (∏ᶜ C)).δ (0 : Fin 2) (SSet.yonedaEquiv (curry H))) = g
-    rw [hveq]
-    exact (Equiv.symm_apply_apply (functionSpaceVertexEquiv A (∏ᶜ C)) g)
-  · exact hEq
-
-/-- A product of categorical equivalences between quasicategories is a
-categorical equivalence. -/
-private theorem categoricalEquivalences_pi_map {ι : Type v} {C D : ι → SSet.{w}}
-    [∀ i, (C i).Quasicategory] [∀ i, (D i).Quasicategory] [HasProduct C] [HasProduct D]
-    {f : ∀ i, C i ⟶ D i} (hf : ∀ i, categoricalEquivalences (f i)) :
-    categoricalEquivalences (Limits.Pi.map f) := by
-  let : (∏ᶜ C).Quasicategory := quasicategory_pi_of_factors_poly (fun _ ↦ inferInstance)
-  let : (∏ᶜ D).Quasicategory := quasicategory_pi_of_factors_poly (fun _ ↦ inferInstance)
-  choose g hg1 hg2 using fun i ↦ (categoricalEquivalences_iff_exists_inverse (f i)).1 (hf i)
-  refine (categoricalEquivalences_iff_exists_inverse (Limits.Pi.map f)).2 ⟨Limits.Pi.map g, ?_, ?_⟩
-  · apply (areHomotopic_iff_functionSpaceIsoClass_eq _ _).1
-    apply areHomotopic_pi_of_components
-    intro i
-    have h1 : (Limits.Pi.map f ≫ Limits.Pi.map g) ≫ Pi.π C i = Pi.π C i ≫ (f i ≫ g i) := by
-      simp only [Category.assoc, Limits.Pi.map_π, Limits.Pi.map_π_assoc]
-    have h2 : 𝟙 (∏ᶜ C) ≫ Pi.π C i = Pi.π C i ≫ 𝟙 (C i) := by simp
-    rw [h1, h2]
-    exact ((areHomotopic_iff_functionSpaceIsoClass_eq _ _).2 (hg1 i)).comp_left (Pi.π C i)
-  · apply (areHomotopic_iff_functionSpaceIsoClass_eq _ _).1
-    apply areHomotopic_pi_of_components
-    intro i
-    have h1 : (Limits.Pi.map g ≫ Limits.Pi.map f) ≫ Pi.π D i = Pi.π D i ≫ (g i ≫ f i) := by
-      simp only [Category.assoc, Limits.Pi.map_π, Limits.Pi.map_π_assoc]
-    have h2 : 𝟙 (∏ᶜ D) ≫ Pi.π D i = Pi.π D i ≫ 𝟙 (D i) := by simp
-    rw [h1, h2]
-    exact ((areHomotopic_iff_functionSpaceIsoClass_eq _ _).2 (hg2 i)).comp_left (Pi.π D i)
-
-/-- Explicit degreewise coproduct of a small family of simplicial sets. -/
-private def rawSigma {ι : Type u} (C : ι → SSet.{u}) : SSet.{u} where
-  obj d := Σ j : ι, (C j).obj d
-  map f := TypeCat.ofHom fun x ↦ ⟨x.1, (C x.1).map f x.2⟩
-  map_id d := by
-    apply ConcreteCategory.hom_ext; intro ⟨j, y⟩
-    exact Sigma.ext rfl (by simp)
-  map_comp f g := by
-    apply ConcreteCategory.hom_ext; intro ⟨j, y⟩
-    exact Sigma.ext rfl (by simp)
-
-private def rawSigmaIso {ι : Type u} (C : ι → SSet.{u}) : (∐ C) ≅ rawSigma C := by
-  let inl (j : ι) : C j ⟶ rawSigma C :=
-    { app := fun d ↦ TypeCat.ofHom fun y ↦ ⟨j, y⟩, naturality := fun _ _ _ ↦ rfl }
-  let c : Cofan C := Cofan.mk (rawSigma C) inl
-  let hc : IsColimit c :=
-    { desc := fun s ↦
-        { app := fun d ↦ TypeCat.ofHom fun x ↦ (s.ι.app ⟨x.1⟩).app d x.2
-          naturality := fun d₁ d₂ φ ↦ by
-            ext ⟨j, y⟩
-            exact ConcreteCategory.congr_hom ((s.ι.app ⟨j⟩).naturality φ) y }
-      fac := fun s j ↦ by ext d y; rfl
-      uniq := fun s m hm ↦ by
-        ext d ⟨j, y⟩
-        exact ConcreteCategory.congr_hom (congr_app (hm ⟨j⟩) d) y }
-  exact colimit.isoColimitCocone ⟨c, hc⟩
-
-/-- A small coproduct of quasicategories is a quasicategory. -/
-theorem quasicategory_sigma {ι : Type u} (C : ι → SSet.{u}) [∀ j, (C j).Quasicategory] :
-    (∐ C).Quasicategory := by
-  suffices (rawSigma C).Quasicategory from quasicategory_of_iso (rawSigmaIso C)
-  refine ⟨fun n i σ hi0 hin ↦ ?_⟩
-  let tag {d : SimplexCategoryᵒᵖ} (x : (rawSigma C).obj d) : ι := x.1
-  have htag_nat {d₁ d₂ : SimplexCategoryᵒᵖ} (φ : d₁ ⟶ d₂) (x : (horn (n + 2) i : SSet.{u}).obj d₁) :
-      tag (σ.app d₂ ((horn (n + 2) i : SSet.{u}).map φ x)) = tag (σ.app d₁ x) := by
-    have hnat : σ.app d₂ ((horn (n + 2) i : SSet.{u}).map φ x) = (rawSigma C).map φ (σ.app d₁ x) := by
-      simpa only [ConcreteCategory.comp_apply] using ConcreteCategory.congr_hom (σ.naturality φ) x
-    rw [hnat]
-    rfl
-  let j₀ : ι := tag (σ.app (op ⦋0⦌) (hornVertex i hi0 hin i))
-  have htag_vertex (v : Fin (n + 3)) : tag (σ.app (op ⦋0⦌) (hornVertex i hi0 hin v)) = j₀ := by
-    by_cases hv : v = i
-    · subst hv; rfl
-    · obtain ⟨k, hk1, hk2⟩ : ∃ k : Fin (n + 3), k ≠ i ∧ k ≠ v := by
-        by_cases h0 : (0 : Fin (n + 3)) ≠ v
-        · exact ⟨0, Fin.ne_of_val_ne (by omega), h0⟩
-        · have hv0 : v = 0 := (not_ne_iff.1 h0).symm
-          exact ⟨Fin.last (n + 2), Fin.ne_of_val_ne (Nat.ne_of_gt hin),
-            by rw [hv0]; exact Fin.ne_of_val_ne (by simp)⟩
-      let a := min v i
-      let b := max v i
-      let edgeMap : ⦋1⦌ ⟶ ⦋n + 2⦌ :=
-        SimplexCategory.Hom.mk ⟨fun t ↦ if t = 0 then a else b, fun t₁ t₂ ht ↦ by
-          fin_cases t₁ <;> fin_cases t₂
-          · exact le_rfl
-          · simpa only [Fin.zero_eta, Fin.mk_one, ↓reduceIte, one_ne_zero] using min_le_max
-          · exact absurd ht (by decide)
-          · exact le_rfl⟩
-      have hedge_mem : stdSimplex.objEquiv.symm edgeMap ∈ (horn (n + 2) i).obj (op ⦋1⦌) := by
-        rw [SSet.mem_horn_iff_notMem_range]
-        refine ⟨k, hk1, ?_⟩
-        rintro ⟨t, ht⟩
-        fin_cases t
-        · have ha : min v i = k := ht
-          rcases min_choice v i with h | h <;> rw [h] at ha
-          · exact hk2 ha.symm
-          · exact hk1 ha.symm
-        · have hb : max v i = k := ht
-          rcases max_choice v i with h | h <;> rw [h] at hb
-          · exact hk2 hb.symm
-          · exact hk1 hb.symm
-      let e : (horn (n + 2) i : SSet.{u}) _⦋1⦌ := ⟨stdSimplex.objEquiv.symm edgeMap, hedge_mem⟩
-      have h0 : tag (σ.app (op ⦋0⦌) (hornVertex i hi0 hin a)) = tag (σ.app (op ⦋1⦌) e) := by
-        have hface : (horn (n + 2) i : SSet.{u}).map (SimplexCategory.const ⦋0⦌ ⦋1⦌ 0).op e =
-            hornVertex i hi0 hin a := by
-          apply Subtype.ext; apply stdSimplex.ext; intro t; fin_cases t; rfl
-        rw [← hface]
-        exact htag_nat _ e
-      have h1 : tag (σ.app (op ⦋0⦌) (hornVertex i hi0 hin b)) = tag (σ.app (op ⦋1⦌) e) := by
-        have hface : (horn (n + 2) i : SSet.{u}).map (SimplexCategory.const ⦋0⦌ ⦋1⦌ 1).op e =
-            hornVertex i hi0 hin b := by
-          apply Subtype.ext; apply stdSimplex.ext; intro t; fin_cases t; rfl
-        rw [← hface]
-        exact htag_nat _ e
-      rcases le_total v i with hle | hle
-      · have ha : a = v := min_eq_left hle
-        have hb : b = i := max_eq_right hle
-        rw [← ha, h0, ← h1, hb]
-      · have ha : a = i := min_eq_right hle
-        have hb : b = v := max_eq_left hle
-        rw [← hb, h1, ← h0, ha]
-  have htag_all {d : SimplexCategoryᵒᵖ} (x : (horn (n + 2) i : SSet.{u}).obj d) :
-      tag (σ.app d x) = j₀ := by
-    obtain ⟨m⟩ := d
-    let v : Fin (n + 3) := stdSimplex.obj₀Equiv
-      (((horn (n + 2) i : SSet.{u}).map (SimplexCategory.const ⦋0⦌ m 0).op x).val)
-    have hv : (horn (n + 2) i : SSet.{u}).map (SimplexCategory.const ⦋0⦌ m 0).op x =
-        hornVertex i hi0 hin v := by
-      apply Subtype.ext
-      exact (stdSimplex.obj₀Equiv.symm_apply_apply _).symm
-    have h1 := htag_nat (SimplexCategory.const ⦋0⦌ m 0).op x
-    rw [hv] at h1
-    exact h1.symm.trans (htag_vertex v)
-  have hsigma_eq : ∀ {d : SimplexCategoryᵒᵖ} {a : ι} (p : Σ j : ι, (C j).obj d) (hp : p.1 = a),
-      (⟨a, hp ▸ p.2⟩ : Σ j, (C j).obj d) = p := by
-    rintro d a ⟨j, y⟩ rfl; rfl
-  have hsigma_map : ∀ {d₁ d₂ : SimplexCategoryᵒᵖ} {a : ι} (φ : d₁ ⟶ d₂)
-      (p : Σ j : ι, (C j).obj d₁) (hp : p.1 = a),
-      (⟨a, (C a).map φ (hp ▸ p.2)⟩ : Σ j, (C j).obj d₂) = (rawSigma C).map φ p := by
-    rintro d₁ d₂ a φ ⟨j, y⟩ rfl; rfl
-  let σ₀ : (horn (n + 2) i : SSet.{u}) ⟶ C j₀ :=
-    { app := fun d ↦ TypeCat.ofHom fun x ↦ (htag_all x ▸ (σ.app d x).2 : (C j₀).obj d)
-      naturality := fun d₁ d₂ φ ↦ by
-        apply ConcreteCategory.hom_ext; intro x
-        have hnat : σ.app d₂ ((horn (n + 2) i : SSet.{u}).map φ x) =
-            (rawSigma C).map φ (σ.app d₁ x) := by
-          simpa only [ConcreteCategory.comp_apply] using ConcreteCategory.congr_hom (σ.naturality φ) x
-        change htag_all _ ▸ (σ.app d₂ ((horn (n + 2) i : SSet.{u}).map φ x)).2 =
-          (C j₀).map φ (htag_all x ▸ (σ.app d₁ x).2)
-        have hEq : (⟨j₀, htag_all _ ▸ (σ.app d₂ ((horn (n + 2) i : SSet.{u}).map φ x)).2⟩ :
-              Σ j, (C j).obj d₂) =
-            ⟨j₀, (C j₀).map φ (htag_all x ▸ (σ.app d₁ x).2)⟩ :=
-          (hsigma_eq _ (htag_all _)).trans (hnat.trans (hsigma_map φ _ (htag_all x)).symm)
-        exact eq_of_heq (Sigma.mk.inj hEq).2 }
-  let inl₀ : C j₀ ⟶ rawSigma C :=
-    { app := fun _ ↦ TypeCat.ofHom fun y ↦ ⟨j₀, y⟩, naturality := fun _ _ _ ↦ rfl }
-  have hσ₀ : σ₀ ≫ inl₀ = σ := by
-    ext d x
-    exact hsigma_eq (σ.app d x) (htag_all x)
-  obtain ⟨τ₀, hτ₀⟩ := (inferInstance : (C j₀).Quasicategory).hornFilling hi0 hin σ₀
-  exact ⟨τ₀ ≫ inl₀, by rw [← Category.assoc, ← hτ₀, hσ₀]⟩
-
-/-- Presheaves on a small coproduct are isomorphic to the product of presheaves. -/
-private def presheavesSigmaIso {ι : Type u} (C : ι → SSet.{u}) :
-    PresheafAmbient.presheaves.{u, u + 1} (∐ C) ≅
-      ∏ᶜ (fun i : ι ↦ PresheafAmbient.presheaves.{u, u + 1} (C i)) := by
-  let L : SSet.{u} ⥤ SSet.{u + 1} := SSet.opFunctor ⋙ SSet.uliftFunctor.{u + 1, u}
-  let T := ∏ᶜ (fun i : ι ↦ printedPresheaves (C i))
-  let homP : printedPresheaves (∐ C) ⟶ T :=
-    Pi.lift fun i ↦ (pre (L.map (Sigma.ι C i))).app spaces.{u}
-  let eRaw := rawSigmaIso C
-  let Lraw : SSet.{u + 1} := L.obj (rawSigma C)
-  let uncurryRaw : Lraw ⊗ T ⟶ spaces.{u} :=
-    { app := fun d ↦ TypeCat.ofHom fun x ↦
-        (uncurry (Pi.π (fun j ↦ printedPresheaves (C j)) x.1.down.1)).app d
-          ((ULift.up x.1.down.2, x.2) : (L.obj (C x.1.down.1) ⊗ T).obj d)
-      naturality := fun d₁ d₂ φ ↦ by
-        apply ConcreteCategory.hom_ext; intro x
-        obtain ⟨⟨⟨j, y⟩⟩, t⟩ := x
-        exact ConcreteCategory.congr_hom
-          ((uncurry (Pi.π (fun k ↦ printedPresheaves (C k)) j)).naturality φ)
-          ((ULift.up y, t) : (L.obj (C j) ⊗ T).obj d₁) }
-  let invP : T ⟶ printedPresheaves (∐ C) :=
-    curry ((L.map eRaw.hom ▷ T) ≫ uncurryRaw)
-  have hrawInl (i : ι) : Sigma.ι C i ≫ eRaw.hom =
-      ({ app := fun _ ↦ TypeCat.ofHom fun z ↦ ⟨i, z⟩, naturality := fun _ _ _ ↦ rfl } :
-        C i ⟶ rawSigma C) :=
-    colimit.isoColimitCocone_ι_hom _ (Discrete.mk i)
-  have hinl (i : ι) : (L.map (Sigma.ι C i) ▷ T) ≫ (L.map eRaw.hom ▷ T) ≫ uncurryRaw =
-      uncurry (Pi.π (fun j ↦ printedPresheaves (C j)) i) := by
-    ext d x
-    obtain ⟨⟨y⟩, t⟩ := x
-    have hcomp : (Sigma.ι C i ≫ eRaw.hom).app (SimplexCategory.rev.op.obj d) y =
-        (⟨i, y⟩ : (rawSigma C).obj (SimplexCategory.rev.op.obj d)) :=
-      ConcreteCategory.congr_hom (congr_app (hrawInl i) _) y
-    change (uncurry (Pi.π (fun j ↦ printedPresheaves (C j))
-        ((Sigma.ι C i ≫ eRaw.hom).app (SimplexCategory.rev.op.obj d) y).1)).app d
-        ((ULift.up ((Sigma.ι C i ≫ eRaw.hom).app (SimplexCategory.rev.op.obj d) y).2, t) :
-          (L.obj (C ((Sigma.ι C i ≫ eRaw.hom).app (SimplexCategory.rev.op.obj d) y).1) ⊗ T).obj d) = _
-    rw [hcomp]
-    rfl
-  have hhom_inv : homP ≫ invP = 𝟙 (printedPresheaves (∐ C)) := by
-    apply uncurry_injective
-    rw [uncurry_natural_left]
-    have hId : uncurry (𝟙 (printedPresheaves (∐ C))) = (ihom.ev _).app spaces.{u} := by
-      rw [uncurry_eq, whiskerLeft_id, Category.id_comp]
-    rw [hId]
-    change (L.obj (∐ C) ◁ homP) ≫ uncurry (curry ((L.map eRaw.hom ▷ T) ≫ uncurryRaw)) = _
-    rw [uncurry_curry]
-    ext d x
-    obtain ⟨⟨x⟩, f⟩ := x
-    cases hx : eRaw.hom.app (SimplexCategory.rev.op.obj d) x with
-    | mk j y =>
-      have hx' : (Sigma.ι C j).app (SimplexCategory.rev.op.obj d) y = x := by
-        have h2 : eRaw.hom.app (SimplexCategory.rev.op.obj d)
-            ((Sigma.ι C j).app (SimplexCategory.rev.op.obj d) y) =
-            (⟨j, y⟩ : (rawSigma C).obj (SimplexCategory.rev.op.obj d)) :=
-          ConcreteCategory.congr_hom (congr_app (hrawInl j) _) y
-        exact (ConcreteCategory.bijective_of_isIso
-          (eRaw.hom.app (SimplexCategory.rev.op.obj d))).1 (h2.trans hx.symm)
-      have hpre : uncurry (homP ≫ Pi.π (fun k ↦ printedPresheaves (C k)) j) =
-          (L.map (Sigma.ι C j) ▷ printedPresheaves (∐ C)) ≫ (ihom.ev _).app spaces.{u} := by
-        rw [Pi.lift_comp_π, ← Category.id_comp ((pre _).app _), uncurry_pre_app, uncurry_eq]
-        exact congrArg (L.map (Sigma.ι C j) ▷ printedPresheaves (∐ C) ≫ ·)
-          ((congrArg (· ≫ (ihom.ev (L.obj (∐ C))).app spaces.{u})
-            (whiskerLeft_id (L.obj (∐ C)) (printedPresheaves (∐ C)))).trans (Category.id_comp _))
-      have hstep2 := ConcreteCategory.congr_hom (congr_app hpre d)
-        ((ULift.up y, f) : (L.obj (C j) ⊗ printedPresheaves (∐ C)).obj d)
-      have hlhs : ((L.obj (∐ C) ◁ homP) ≫ (L.map eRaw.hom ▷ T) ≫ uncurryRaw).app d
-            ((ULift.up x, f) : (L.obj (∐ C) ⊗ printedPresheaves (∐ C)).obj d) =
-          (uncurry (Pi.π (fun k ↦ printedPresheaves (C k)) j)).app d
-            ((ULift.up y, homP.app d f) : (L.obj (C j) ⊗ T).obj d) := by
-        change (uncurry (Pi.π (fun k ↦ printedPresheaves (C k))
-            (eRaw.hom.app (SimplexCategory.rev.op.obj d) x).1)).app d
-          ((ULift.up (eRaw.hom.app (SimplexCategory.rev.op.obj d) x).2, homP.app d f) :
-            (L.obj (C (eRaw.hom.app (SimplexCategory.rev.op.obj d) x).1) ⊗ T).obj d) = _
-        rw [hx]
-      have hrhs : (uncurry (Pi.π (fun k ↦ printedPresheaves (C k)) j)).app d
-            ((ULift.up y, homP.app d f) : (L.obj (C j) ⊗ T).obj d) =
-          ((ihom.ev _).app spaces.{u}).app d
-            ((ULift.up x, f) : (L.obj (∐ C) ⊗ printedPresheaves (∐ C)).obj d) := by
-        have h3 : (uncurry (Pi.π (fun k ↦ printedPresheaves (C k)) j)).app d
-              ((ULift.up y, homP.app d f) : (L.obj (C j) ⊗ T).obj d) =
-            (uncurry (homP ≫ Pi.π (fun k ↦ printedPresheaves (C k)) j)).app d
-              ((ULift.up y, f) : (L.obj (C j) ⊗ printedPresheaves (∐ C)).obj d) :=
-          ConcreteCategory.congr_hom (congr_app (uncurry_natural_left homP
-            (Pi.π (fun k ↦ printedPresheaves (C k)) j)).symm d)
-            ((ULift.up y, f) : (L.obj (C j) ⊗ printedPresheaves (∐ C)).obj d)
-        rw [h3, hstep2]
-        change ((ihom.ev _).app spaces.{u}).app d
-          ((ULift.up ((Sigma.ι C j).app (SimplexCategory.rev.op.obj d) y), f) :
-            (L.obj (∐ C) ⊗ printedPresheaves (∐ C)).obj d) = _
-        rw [hx']
-      exact hlhs.trans hrhs
-  have hinv_hom : invP ≫ homP = 𝟙 T := by
-    apply Limits.Pi.hom_ext; intro i
-    rw [Category.assoc]
-    have hπ : homP ≫ Pi.π (fun j ↦ printedPresheaves (C j)) i =
-        (pre (L.map (Sigma.ι C i))).app spaces.{u} := Pi.lift_comp_π _ i
-    rw [hπ, Category.id_comp]
-    apply uncurry_injective
-    rw [uncurry_natural_left, ← Category.id_comp ((pre _).app _), uncurry_pre_app, uncurry_eq]
-    have hpreI : (L.map (Sigma.ι C i) ▷ printedPresheaves (∐ C)) ≫
-        (L.obj (∐ C) ◁ 𝟙 ((ihom (L.obj (∐ C))).obj spaces.{u})) ≫
-          (ihom.ev (L.obj (∐ C))).app spaces.{u} =
-        (L.map (Sigma.ι C i) ▷ printedPresheaves (∐ C)) ≫ (ihom.ev _).app spaces.{u} :=
-      congrArg (L.map (Sigma.ι C i) ▷ printedPresheaves (∐ C) ≫ ·)
-        ((congrArg (· ≫ (ihom.ev (L.obj (∐ C))).app spaces.{u})
-          (whiskerLeft_id (L.obj (∐ C)) (printedPresheaves (∐ C)))).trans (Category.id_comp _))
-    rw [hpreI]
-    have hcomm : (L.obj (C i) ◁ invP) ≫ (L.map (Sigma.ι C i) ▷ printedPresheaves (∐ C)) =
-        (L.map (Sigma.ι C i) ▷ T) ≫ (L.obj (∐ C) ◁ invP) := by simp [whisker_exchange]
-    calc (L.obj (C i) ◁ invP) ≫ (L.map (Sigma.ι C i) ▷ printedPresheaves (∐ C)) ≫
-          (ihom.ev _).app spaces.{u}
-        = ((L.obj (C i) ◁ invP) ≫ (L.map (Sigma.ι C i) ▷ printedPresheaves (∐ C))) ≫
-            (ihom.ev _).app spaces.{u} := (Category.assoc _ _ _).symm
-      _ = ((L.map (Sigma.ι C i) ▷ T) ≫ (L.obj (∐ C) ◁ invP)) ≫
-            (ihom.ev _).app spaces.{u} := by rw [hcomm]
-      _ = (L.map (Sigma.ι C i) ▷ T) ≫ uncurry invP := by rw [Category.assoc]; rfl
-      _ = (L.map (Sigma.ι C i) ▷ T) ≫ (L.map eRaw.hom ▷ T) ≫ uncurryRaw := by rw [uncurry_curry]
-      _ = uncurry (Pi.π (fun j ↦ printedPresheaves (C j)) i) := hinl i
-  let ePrint : printedPresheaves (∐ C) ≅ T :=
-    { hom := homP, inv := invP, hom_inv_id := hhom_inv, inv_hom_id := hinv_hom }
-  exact presheavesAmbientSelfIso (∐ C) ≪≫ ePrint ≪≫
-    Pi.mapIso (fun i ↦ (presheavesAmbientSelfIso (C i)).symm)
-
-set_option backward.isDefEq.respectTransparency false in
-/-- **HTT Proposition 6.3.2.1 (object part).** A `u`-small product of ∞-topoi in
-`SSet.{u + 1}` is an ∞-topos. -/
-theorem isInfinityTopos_pi {ι : Type u} {X : ι → SSet.{u + 1}}
+/-- **HTT Proposition 6.3.2.1** for a product indexed by `ι : Type u`, transported from
+`isInfinityTopos_pi` (whose index is `ULift.{u + 1} ι`). -/
+theorem isInfinityTopos_pi_small {ι : Type u} {X : ι → SSet.{u + 1}}
     (hX : ∀ i, IsInfinityTopos.{u, u + 1} (X i)) :
-    IsInfinityTopos.{u, u + 1} (∏ᶜ X) := by
-  have hXQ : ∀ i, (X i).Quasicategory := fun i ↦ (hX i).quasicategory
-  choose C hC L R hAdj hR hL κ hκ using hX
-  let : ∀ i, (X i).Quasicategory := hXQ
-  let : (∏ᶜ X).Quasicategory := quasicategory_pi_of_factors_poly (fun _ ↦ inferInstance)
-  let P : ι → SSet.{u + 1} := fun i ↦ PresheafAmbient.presheaves.{u, u + 1} (C i)
-  let : ∀ i, (P i).Quasicategory := fun i ↦ by
-    obtain ⟨M, _, _⟩ := hAdj i; exact M.sourceQuasicategory
-  let : (∏ᶜ P).Quasicategory := quasicategory_pi_of_factors_poly (fun _ ↦ inferInstance)
-  have hLocEnd (i : ι) : IsLocalizationEndofunctor (L i ≫ R i) :=
-    ⟨X i, inferInstance, L i, R i, hAdj i, hR i, NaturallyEquivalent.refl _⟩
-  choose η hη using fun i ↦ ((localizationUnitCriterion (L i ≫ R i)).out 1 3).1 (hLocEnd i)
-  choose qX hqX_ι hqX using fun i ↦
-    exists_equivalence_to_essentialImage_of_localization (hAdj i) (hR i) (NaturallyEquivalent.refl _)
-  let M : ∏ᶜ P ⟶ ∏ᶜ P := Limits.Pi.map fun i ↦ L i ≫ R i
-  let ηPi : LocalizationUnit M :=
-    simplicialHomotopyOfCylinder
-      (Pi.lift fun i ↦ (Pi.π P i ▷ (Δ[1] : SSet.{u + 1})) ≫ (η i).h)
-      (by
-        apply Limits.Pi.hom_ext; intro i
-        rw [Category.assoc, Pi.lift_comp_π, ← Category.assoc]
-        have h0 : SSet.ι₀ ≫ (Pi.π P i ▷ (Δ[1] : SSet.{u + 1})) = Pi.π P i ≫ SSet.ι₀ := by
-          apply CartesianMonoidalCategory.hom_ext <;> simp [SSet.ι₀]
-        rw [h0, Category.assoc, (η i).h₀, Category.comp_id, Category.id_comp])
-      (by
-        apply Limits.Pi.hom_ext; intro i
-        rw [Category.assoc, Pi.lift_comp_π, ← Category.assoc]
-        have h1 : SSet.ι₁ ≫ (Pi.π P i ▷ (Δ[1] : SSet.{u + 1})) = Pi.π P i ≫ SSet.ι₁ := by
-          apply CartesianMonoidalCategory.hom_ext <;> simp [SSet.ι₁]
-        rw [h1, Category.assoc, (η i).h₁, Limits.Pi.map_π])
-  have hηPi_h : ηPi.h = Pi.lift fun i ↦ (Pi.π P i ▷ (Δ[1] : SSet.{u + 1})) ≫ (η i).h := rfl
-  have hηPi : ηPi.HasInvertibleWhiskerings := by
-    intro x
-    constructor
-    · rw [← isEquivalenceEdge_of_edge, isEquivalenceEdge_pi_iff]
-      intro i
-      have heq : SSet.yonedaEquiv.symm ((ηPi.app x).map M).edge ≫ Pi.π P i =
-          SSet.yonedaEquiv.symm (((η i).app ((Pi.π P i).app (op ⦋0⦌) x)).map (L i ≫ R i)).edge := by
-        rw [Edge.map_edge, Edge.map_edge, ← SSet.yonedaEquiv_symm_comp, ← SSet.yonedaEquiv_symm_comp]
-        dsimp only [LocalizationUnit.app]
-        rw [simplicialHomotopy_component_yoneda, simplicialHomotopy_component_yoneda]
-        have hIE : IntervalCorrespondence.intervalEdge x ≫ (Pi.π P i ▷ (Δ[1] : SSet.{u + 1})) =
-            IntervalCorrespondence.intervalEdge ((Pi.π P i).app (op ⦋0⦌) x) := by
-          apply CartesianMonoidalCategory.hom_ext <;>
-            simp [IntervalCorrespondence.intervalEdge, SSet.const_comp]
-        calc (IntervalCorrespondence.intervalEdge x ≫ ηPi.h ≫ M) ≫ Pi.π P i
-            = IntervalCorrespondence.intervalEdge x ≫ (ηPi.h ≫ Pi.π P i) ≫ (L i ≫ R i) := by
-                simp only [M, Category.assoc, Limits.Pi.map_π]
-          _ = (IntervalCorrespondence.intervalEdge x ≫ (Pi.π P i ▷ (Δ[1] : SSet.{u + 1}))) ≫
-                (η i).h ≫ (L i ≫ R i) := by
-                rw [hηPi_h, Pi.lift_comp_π, Category.assoc, Category.assoc]
-          _ = IntervalCorrespondence.intervalEdge ((Pi.π P i).app (op ⦋0⦌) x) ≫
-                (η i).h ≫ (L i ≫ R i) := by rw [hIE]
-      rw [heq, isEquivalenceEdge_of_edge]
-      exact (hη i ((Pi.π P i).app (op ⦋0⦌) x)).1
-    · rw [← isEquivalenceEdge_of_edge, isEquivalenceEdge_pi_iff]
-      intro i
-      have heq : SSet.yonedaEquiv.symm (ηPi.app (M.app (op ⦋0⦌) x)).edge ≫ Pi.π P i =
-          SSet.yonedaEquiv.symm ((η i).app ((L i ≫ R i).app (op ⦋0⦌)
-            ((Pi.π P i).app (op ⦋0⦌) x))).edge := by
-        dsimp only [LocalizationUnit.app]
-        rw [simplicialHomotopy_component_yoneda, simplicialHomotopy_component_yoneda]
-        have hv : (Pi.π P i).app (op ⦋0⦌) (M.app (op ⦋0⦌) x) =
-            (L i ≫ R i).app (op ⦋0⦌) ((Pi.π P i).app (op ⦋0⦌) x) :=
-          ConcreteCategory.congr_hom (congr_app (Limits.Pi.map_π (fun j ↦ L j ≫ R j) i) (op ⦋0⦌)) x
-        have hIE : IntervalCorrespondence.intervalEdge (M.app (op ⦋0⦌) x) ≫
-              (Pi.π P i ▷ (Δ[1] : SSet.{u + 1})) =
-            IntervalCorrespondence.intervalEdge
-              ((L i ≫ R i).app (op ⦋0⦌) ((Pi.π P i).app (op ⦋0⦌) x)) := by
-          apply CartesianMonoidalCategory.hom_ext
-          · simp [IntervalCorrespondence.intervalEdge, SSet.const_comp, hv]
-          · dsimp only [IntervalCorrespondence.intervalEdge]
-            rw [Category.assoc, whiskerRight_snd, lift_snd, lift_snd]
-        calc (IntervalCorrespondence.intervalEdge (M.app (op ⦋0⦌) x) ≫ ηPi.h) ≫ Pi.π P i
-            = (IntervalCorrespondence.intervalEdge (M.app (op ⦋0⦌) x) ≫
-                (Pi.π P i ▷ (Δ[1] : SSet.{u + 1}))) ≫ (η i).h := by
-                rw [Category.assoc, hηPi_h, Pi.lift_comp_π, Category.assoc]
-          _ = _ := by rw [hIE]
-      rw [heq, isEquivalenceEdge_of_edge]
-      exact (hη i ((Pi.π P i).app (op ⦋0⦌) x)).2
-  have hAdjPi : IsQuasicategoryLeftAdjoint (toEssentialImage M) (essentialImageSubcategory M).ι :=
-    ((localizationUnitCriterion M).out 3 2).1
-      (⟨ηPi, hηPi⟩ : ∃ η' : LocalizationUnit M, η'.HasInvertibleWhiskerings)
-  have hmem (x : (∏ᶜ P) _⦋0⦌) :
-      essentialImageProperty M (SSet.HomotopyCategory.mk x) ↔
-        ∀ i : ι, essentialImageProperty (L i ≫ R i)
-          (SSet.HomotopyCategory.mk ((Pi.π P i).app (op ⦋0⦌) x)) := by
-    rw [mem_essentialImageProperty_iff_isIso_app ηPi hηPi x,
-      ← isEquivalenceEdge_of_edge, isEquivalenceEdge_pi_iff]
-    refine forall_congr' fun i ↦ ?_
-    rw [mem_essentialImageProperty_iff_isIso_app (η i) (hη i),
-      ← isEquivalenceEdge_of_edge]
-    have heq : SSet.yonedaEquiv.symm (ηPi.app x).edge ≫ Pi.π P i =
-        SSet.yonedaEquiv.symm ((η i).app ((Pi.π P i).app (op ⦋0⦌) x)).edge := by
-      dsimp only [LocalizationUnit.app]
-      rw [simplicialHomotopy_component_yoneda, simplicialHomotopy_component_yoneda]
-      have hIE : IntervalCorrespondence.intervalEdge x ≫ (Pi.π P i ▷ (Δ[1] : SSet.{u + 1})) =
-          IntervalCorrespondence.intervalEdge ((Pi.π P i).app (op ⦋0⦌) x) := by
-        apply CartesianMonoidalCategory.hom_ext <;>
-          simp [IntervalCorrespondence.intervalEdge, SSet.const_comp]
-      calc (IntervalCorrespondence.intervalEdge x ≫ ηPi.h) ≫ Pi.π P i
-          = (IntervalCorrespondence.intervalEdge x ≫ (Pi.π P i ▷ (Δ[1] : SSet.{u + 1}))) ≫
-              (η i).h := by rw [Category.assoc, hηPi_h, Pi.lift_comp_π, Category.assoc]
-        _ = _ := by rw [hIE]
-    rw [heq]
-  let toSub : (∏ᶜ fun i ↦ (essentialImageSubcategory (L i ≫ R i) : SSet.{u + 1})) ⟶
-      (essentialImageSubcategory M : SSet.{u + 1}) :=
-    Subcomplex.lift (Limits.Pi.map fun i ↦ (essentialImageSubcategory (L i ≫ R i)).ι) (by
-      intro d x ⟨y, hy⟩
-      subst hy
-      obtain ⟨n⟩ := d
-      rw [mem_fullSubcategory_obj]
-      intro j
-      have hv : ((∏ᶜ P).map j.op
-          ((Limits.Pi.map fun i ↦ (essentialImageSubcategory (L i ≫ R i)).ι).app (op n) y)) =
-          (Limits.Pi.map fun i ↦ (essentialImageSubcategory (L i ≫ R i)).ι).app (op ⦋0⦌)
-            ((∏ᶜ fun i ↦ (essentialImageSubcategory (L i ≫ R i) : SSet.{u + 1})).map j.op y) :=
-        (ConcreteCategory.congr_hom
-          ((Limits.Pi.map fun i ↦ (essentialImageSubcategory (L i ≫ R i)).ι).naturality j.op) y).symm
-      rw [hv, hmem]
-      intro i
-      have hπ : (Pi.π P i).app (op ⦋0⦌)
-          ((Limits.Pi.map fun i ↦ (essentialImageSubcategory (L i ≫ R i)).ι).app (op ⦋0⦌)
-            ((∏ᶜ fun i ↦ (essentialImageSubcategory (L i ≫ R i) : SSet.{u + 1})).map j.op y)) =
-          (essentialImageSubcategory (L i ≫ R i)).ι.app (op ⦋0⦌)
-            ((Pi.π (fun i ↦ (essentialImageSubcategory (L i ≫ R i) : SSet.{u + 1})) i).app (op ⦋0⦌)
-              ((∏ᶜ fun i ↦ (essentialImageSubcategory (L i ≫ R i) : SSet.{u + 1})).map j.op y)) := by
-        simpa only [NatTrans.comp_app, ConcreteCategory.comp_apply] using ConcreteCategory.congr_hom
-          (congr_app (Limits.Pi.map_π (fun i ↦ (essentialImageSubcategory (L i ≫ R i)).ι) i) (op ⦋0⦌))
-          ((∏ᶜ fun i ↦ (essentialImageSubcategory (L i ≫ R i) : SSet.{u + 1})).map j.op y)
-      rw [hπ]
-      exact (mem_fullSubcategory_obj_zero _ _).1
-        (((Pi.π (fun i ↦ (essentialImageSubcategory (L i ≫ R i) : SSet.{u + 1})) i).app
-          (op ⦋0⦌) _).property))
-  have htoSub_iso : IsIso toSub := by
-    let invSub : (essentialImageSubcategory M : SSet.{u + 1}) ⟶
-        (∏ᶜ fun i ↦ (essentialImageSubcategory (L i ≫ R i) : SSet.{u + 1})) :=
-      Pi.lift fun i ↦ Subcomplex.lift ((essentialImageSubcategory M).ι ≫ Pi.π P i) (by
-        intro d x ⟨y, hy⟩
-        subst hy
-        obtain ⟨n⟩ := d
-        rw [mem_fullSubcategory_obj]
-        intro j
-        have h1 := ((mem_fullSubcategory_obj _ _).1 y.property) j
-        have h2 := (hmem _).1 h1 i
-        have hnat := ConcreteCategory.congr_hom
-          ((Pi.π P i).naturality j.op) y.val
-        exact hnat ▸ h2)
-    refine ⟨invSub, ?_, ?_⟩
-    · apply Limits.Pi.hom_ext; intro i
-      apply (cancel_mono (essentialImageSubcategory (L i ≫ R i)).ι).1
-      dsimp only [toSub, invSub]
-      simp only [Category.assoc, Category.id_comp, Pi.lift_comp_π_assoc, Subcomplex.lift_ι]
-      rw [← Category.assoc, Subcomplex.lift_ι, Limits.Pi.map_π]
-    · apply (cancel_mono (essentialImageSubcategory M).ι).1
-      apply Limits.Pi.hom_ext; intro i
-      dsimp only [toSub, invSub]
-      simp only [Category.assoc, Category.id_comp, Subcomplex.lift_ι_assoc]
-      rw [Limits.Pi.map_π, ← Category.assoc, Pi.lift_comp_π, Subcomplex.lift_ι]
-  let eX : (∏ᶜ X) ⟶ (essentialImageSubcategory M : SSet.{u + 1}) :=
-    Limits.Pi.map qX ≫ toSub
-  have heX : categoricalEquivalences eX :=
-    categoricalEquivalences.comp_mem _ _
-      (categoricalEquivalences_pi_map (fun i ↦ (hqX i).categoricalEquivalences))
-      (categoricalEquivalences.of_isIso toSub)
-  suffices hSub : IsInfinityTopos.{u, u + 1} (essentialImageSubcategory M : SSet.{u + 1}) by
-    obtain ⟨eXInv, h1, h2⟩ := (categoricalEquivalences_iff_exists_inverse eX).1 heX
-    exact hSub.of_categoricalEquivalences
-      ((categoricalEquivalences_iff_exists_inverse eXInv).2 ⟨eX, h2, h1⟩)
-  let D : SSet.{u} := ∐ C
-  have hD : D.Quasicategory := quasicategory_sigma C
-  let ePres : PresheafAmbient.presheaves.{u, u + 1} D ≅ ∏ᶜ P := presheavesSigmaIso C
-  let : (PresheafAmbient.presheaves.{u, u + 1} D).Quasicategory := quasicategory_of_iso ePres
-  have hP_fin (i : ι) : ∀ ⦃J : SSet.{u + 1}⦄, J.Finite → ∀ q : J ⟶ P i,
-      ∃ c : simplicialLeftCone J ⟶ P i,
-        simplicialLeftConeDiagram.app J ≫ c = q ∧ IsLimitDiagram c := by
-    intro J hJ q
-    let : FunctorToTypes.Small.{u} J := small_of_finite.{u, u + 1} J hJ
-    let ePi := presheavesAmbientSelfIso (C i)
-    let : (printedPresheaves (C i)).Quasicategory := quasicategory_of_iso ePi.symm
-    obtain ⟨c, hc, hlim⟩ := (exists_limitAndColimitDiagrams_presheaves (q ≫ ePi.hom)).1
-    refine ⟨c ≫ ePi.inv, ?_,
-      (isLimitDiagram_comp_iff_of_isCategoricalEquivalence
-        (SimplicialMap.IsCategoricalEquivalence.of_isIso ePi.inv) c).2 hlim⟩
-    exact (Category.assoc _ _ _).symm.trans
-      ((congrArg (· ≫ ePi.inv) hc).trans (by rw [Category.assoc, ePi.hom_inv_id, Category.comp_id]))
-  have hPi_fin : ∀ ⦃J : SSet.{u + 1}⦄, J.Finite → ∀ q : J ⟶ ∏ᶜ P,
-      ∃ c : simplicialLeftCone J ⟶ ∏ᶜ P,
-        simplicialLeftConeDiagram.app J ≫ c = q ∧ IsLimitDiagram c :=
-    fun J hJ q ↦ exists_limitDiagram_pi q (fun i ↦ hP_fin i hJ _)
-  have hToEss_leftExact : IsLeftExact (toEssentialImage M) := by
-    rw [isLeftExact_iff_preservesFiniteLimits hPi_fin]
-    intro J hJ c hc
-    apply isLimitDiagram_of_fullyFaithful (isFullyFaithful_fullSubcategory_ι _)
-    have hcomp : (c ≫ toEssentialImage M) ≫ (essentialImageSubcategory M).ι = c ≫ M := by
-      rw [Category.assoc, toEssentialImage_ι]
-    rw [hcomp, isLimitDiagram_pi_iff]
-    intro i
-    have hci : IsLimitDiagram (c ≫ Pi.π P i) := (isLimitDiagram_pi_iff c).1 hc i
-    have hciL : IsLimitDiagram ((c ≫ Pi.π P i) ≫ L i) :=
-      (isLeftExact_iff_preservesFiniteLimits (hP_fin i) (L i)).1 (hL i) hJ hci
-    have heq : (c ≫ M) ≫ Pi.π P i = ((c ≫ Pi.π P i) ≫ L i) ≫ R i := by
-      simp only [M, Category.assoc, Limits.Pi.map_π]
-    exact heq.symm ▸ (hAdj i).isLimitDiagram_comp _ hciL
-  let τ : Cardinal.{u} := Order.succ (max Cardinal.aleph0.{u} (⨆ i : ι, κ i))
-  have hτ_reg : τ.IsRegular := Cardinal.isRegular_succ (le_max_left _ _)
-  have hκ_le (i : ι) : κ i ≤ τ :=
-    (le_ciSup (Cardinal.bddAbove_of_small (s := Set.range κ)) i).trans
-      ((le_max_right _ _).trans (Order.le_succ _))
-  have hAdjPres : IsQuasicategoryLeftAdjoint ePres.hom ePres.inv :=
-    isQuasicategoryLeftAdjoint_of_areHomotopic_id
-      (by rw [ePres.hom_inv_id]; exact AreHomotopic.refl _)
-      (by rw [ePres.inv_hom_id]; exact AreHomotopic.refl _)
-  have hePresInvFF : SimplicialMap.IsFullyFaithful ePres.inv :=
-    ((SimplicialMap.isGeometricEquivalence_iff ePres.inv).1
-      (SimplicialMap.IsCategoricalEquivalence.of_isIso ePres.inv)).1
-  refine ⟨D, hD, ePres.hom ≫ toEssentialImage M, (essentialImageSubcategory M).ι ≫ ePres.inv,
-    isQuasicategoryLeftAdjoint_comp ePres.hom (toEssentialImage M) ePres.inv
-      (essentialImageSubcategory M).ι hAdjPres hAdjPi,
-    SimplicialMap.IsFullyFaithful.comp (isFullyFaithful_fullSubcategory_ι _) hePresInvFF,
-    (isLeftExact_of_categoricalEquivalences (categoricalEquivalences.of_isIso ePres.hom)).comp
-      hToEss_leftExact, τ, ?_⟩
-  refine ⟨inferInstance, inferInstance, hτ_reg, ?_, ?_⟩
-  · intro J hSmall hJ d
-    have : FunctorToTypes.Small.{u} J := hSmall
-    let : (printedPresheaves D).Quasicategory :=
-      quasicategory_of_iso (presheavesAmbientSelfIso D).symm
-    obtain ⟨c, hc, hcol⟩ := (exists_limitAndColimitDiagrams_presheaves
-      (d ≫ (presheavesAmbientSelfIso D).hom)).2
-    refine ⟨c ≫ (presheavesAmbientSelfIso D).inv, ?_,
-      (isColimitDiagram_comp_iff_of_isCategoricalEquivalence
-        (SimplicialMap.IsCategoricalEquivalence.of_isIso (presheavesAmbientSelfIso D).inv) c).2
-        hcol⟩
-    exact (Category.assoc _ _ _).symm.trans
-      ((congrArg (· ≫ (presheavesAmbientSelfIso D).inv) hc).trans
-        (by rw [Category.assoc, Iso.hom_inv_id, Category.comp_id]))
-  · intro J hSmall hJ c hc
-    have : FunctorToTypes.Small.{u} J := hSmall
-    have hc1 : IsColimitDiagram (c ≫ ePres.hom) :=
-      (isColimitDiagram_comp_iff_of_isCategoricalEquivalence
-        (SimplicialMap.IsCategoricalEquivalence.of_isIso ePres.hom) c).2 hc
-    have hc2 : IsColimitDiagram ((c ≫ ePres.hom) ≫ M) := by
-      rw [isColimitDiagram_pi_iff_small]
-      intro i
-      have hci : IsColimitDiagram ((c ≫ ePres.hom) ≫ Pi.π P i) :=
-        (isColimitDiagram_pi_iff_small (c ≫ ePres.hom)).1 hc1 i
-      have hJ_i : IsKappaFiltered J (κ i) := hJ.of_le (hκ i).isRegular (hκ_le i)
-      have heq : ((c ≫ ePres.hom) ≫ M) ≫ Pi.π P i = ((c ≫ ePres.hom) ≫ Pi.π P i) ≫ (L i ≫ R i) := by
-        simp only [M, Category.assoc, Limits.Pi.map_π]
-      exact heq.symm ▸ (hκ i).preserves_colimit hJ_i _ hci
-    have hcomp : c ≫ (ePres.hom ≫ toEssentialImage M) ≫ (essentialImageSubcategory M).ι ≫ ePres.inv =
-        ((c ≫ ePres.hom) ≫ M) ≫ ePres.inv := by
-      simp only [Category.assoc, toEssentialImage_ι_assoc]
-    exact hcomp.symm ▸ (isColimitDiagram_comp_iff_of_isCategoricalEquivalence
-      (SimplicialMap.IsCategoricalEquivalence.of_isIso ePres.inv) _).2 hc2
+    IsInfinityTopos.{u, u + 1} (∏ᶜ X) :=
+  (isInfinityTopos_pi X hX).of_iso (Pi.reindex Equiv.ulift X)
 
 end
 

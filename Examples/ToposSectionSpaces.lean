@@ -22,7 +22,7 @@ of `Δ[1]`), whose evaluations at the two endpoints of `Δ[1]` are the distinct 
 presheaves.  Finally we instantiate the general theorem
 `isInfinityTopos_sectionSpace_of_pullbackTopos` for any topos fibration over `Δ[1]` and the
 non-constant diagram `Δ[2] ⟶ Δ[1]`, modulo the explicit hypothesis
-`SectionPullbackToposHypothesis`.
+`PullbackToposHypothesis`.
 -/
 
 open CategoryTheory Limits MonoidalCategory CartesianMonoidalCategory MonoidalClosed
@@ -188,13 +188,13 @@ example :
 /-- **General theorem on a non-constant diagram:** for every topos fibration over `Δ[1]`, the
 section space over the non-constant collapse `Δ[2] ⟶ Δ[1]` is an ∞-topos, and evaluation at
 each vertex and restriction along a face are `LTop`-morphisms (the topos statements modulo
-`SectionPullbackToposHypothesis`). -/
-example (hPull : SectionPullbackToposHypothesis.{0}) {X : SSet.{1}}
+`PullbackToposHypothesis`). -/
+example (hPull : PullbackToposHypothesis.{0}) {X : SSet.{1}}
     {p : X ⟶ (Δ[1] : SSet.{1})} (hp : IsToposFibration.{0, 1} p) :
     IsInfinityTopos.{0, 1} (sectionSpace p collapse2) ∧
     IsInfinityTopos.{0, 1} (sectionSpace p (𝟙 (Δ[1] : SSet.{1}))) ∧
-    (∀ k : (Δ[2] : SSet.{1}) _⦋0⦌, IsLTopMorphism.{0, 1} (sectionEvaluation p collapse2 k)) ∧
-    IsLTopMorphism.{0, 1} (sectionSpaceRestriction (stdSimplex.δ (1 : Fin 2)) p
+    (∀ k : (Δ[2] : SSet.{1}) _⦋0⦌, IsLTopMorphism.{0} (sectionEvaluation p collapse2 k)) ∧
+    IsLTopMorphism.{0} (sectionSpaceRestriction (stdSimplex.δ (1 : Fin 2)) p
       (𝟙 (Δ[1] : SSet.{1}))) := by
   have : FunctorToTypes.Small.{0} (Δ[1] : SSet.{1}) := small_of_finite.{0, 1} Δ[1] inferInstance
   have : FunctorToTypes.Small.{0} (Δ[2] : SSet.{1}) := small_of_finite.{0, 1} Δ[2] inferInstance
