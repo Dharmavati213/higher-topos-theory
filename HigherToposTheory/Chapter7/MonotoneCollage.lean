@@ -270,18 +270,24 @@ theorem isQuasicategoryLeftAdjoint_pre_nerveMap_op_of_le {D : SSet.{u + 1}} [D.Q
       IsIso.eq_comp_inv, fullSubcategoryPre_ι]
 
 /-- **Left exactness of a left Kan extension.** Let `f : Q →o P` be a monotone map such that for
-every `p` in `P` the set of all `q` with `p ≤ f q` is nonempty and directed downwards. Then
-restriction along `f` of presheaves of spaces has a left exact left adjoint. -/
-theorem exists_leftAdjoint_pre_nerveMap_op (hp : ∀ p, ∃ q, p ≤ f q)
+every `p` in `P` the set of all `q` with `p ≤ f q` is nonempty and directed downwards. Then the left
+Kan extension of presheaves of spaces to the collage of `f`, restricted to `P`, is a left exact left
+adjoint of the restriction along `f`. -/
+theorem exists_leftAdjoint_collage (hp : ∀ p, ∃ q, p ≤ f q)
     (hdir : ∀ p q₁ q₂, p ≤ f q₁ → p ≤ f q₂ → ∃ q, q ≤ q₁ ∧ q ≤ q₂ ∧ p ≤ f q) :
-    ∃ L : (ihom (nerve Qᵒᵖ)).obj spaces.{u} ⟶ (ihom (nerve Pᵒᵖ)).obj spaces.{u},
-      IsQuasicategoryLeftAdjoint L ((pre (nerveMap f.monotone.functor.op)).app spaces.{u}) ∧
-        IsLeftExact L := by
+    ∃ E : (ihom (nerve Qᵒᵖ)).obj spaces.{u} ⟶ (ihom (nerve (MonotoneCollage f)ᵒᵖ)).obj spaces.{u},
+      IsQuasicategoryLeftAdjoint
+        (E ≫ (pre (nerveMap (targetHom f).monotone.functor.op)).app spaces.{u})
+        ((pre (nerveMap f.monotone.functor.op)).app spaces.{u}) ∧
+      IsLeftExact (E ≫ (pre (nerveMap (targetHom f).monotone.functor.op)).app spaces.{u}) ∧
+      E ≫ (pre (nerveMap (sourceHom f).monotone.functor.op)).app spaces.{u} = 𝟙 _ ∧
+      ∀ v x, IsColimitDiagram (posetCocone (IsSource f) x ≫
+        (functionSpaceVertexEquiv _ spaces.{u}).symm (E.app (op ⦋0⦌) v)) := by
   let : ((ihom (nerve Qᵒᵖ)).obj spaces.{u}).Quasicategory := functorSimplicialSet_quasicategory _ _
   let : ((ihom (nerve Pᵒᵖ)).obj spaces.{u}).Quasicategory := functorSimplicialSet_quasicategory _ _
   obtain ⟨E, hE, hs, hc⟩ := exists_leftAdjoint_sourceHom f
     (D := spaces.{u}) exists_colimitDiagram_spaces
-  refine ⟨E ≫ (pre (nerveMap (targetHom f).monotone.functor.op)).app spaces.{u}, ?_, ?_⟩
+  refine ⟨E, ?_, ?_, hs, hc⟩
   · have h₁ : IsQuasicategoryLeftAdjoint
         ((pre (nerveMap (targetHom f).monotone.functor.op)).app spaces.{u})
         ((pre (nerveMap (collapse f).monotone.functor.op)).app spaces.{u}) :=
@@ -298,6 +304,17 @@ theorem exists_leftAdjoint_pre_nerveMap_op (hp : ∀ p, ∃ q, p ≤ f q)
       rw [Category.assoc, Category.assoc, evalAtVertex_pre]
       refine Eq.mp (congrArg (fun x ↦ IsLimitDiagram (t ≫ E ≫ evalAtVertex x spaces.{u})) ?_) h
       exact ComposableArrows.ext₀ rfl
+
+/-- **Left exactness of a left Kan extension.** Let `f : Q →o P` be a monotone map such that for
+every `p` in `P` the set of all `q` with `p ≤ f q` is nonempty and directed downwards. Then
+restriction along `f` of presheaves of spaces has a left exact left adjoint. -/
+theorem exists_leftAdjoint_pre_nerveMap_op (hp : ∀ p, ∃ q, p ≤ f q)
+    (hdir : ∀ p q₁ q₂, p ≤ f q₁ → p ≤ f q₂ → ∃ q, q ≤ q₁ ∧ q ≤ q₂ ∧ p ≤ f q) :
+    ∃ L : (ihom (nerve Qᵒᵖ)).obj spaces.{u} ⟶ (ihom (nerve Pᵒᵖ)).obj spaces.{u},
+      IsQuasicategoryLeftAdjoint L ((pre (nerveMap f.monotone.functor.op)).app spaces.{u}) ∧
+        IsLeftExact L :=
+  let ⟨_, h, h', _⟩ := exists_leftAdjoint_collage f hp hdir
+  ⟨_, h, h'⟩
 
 end Extension
 
