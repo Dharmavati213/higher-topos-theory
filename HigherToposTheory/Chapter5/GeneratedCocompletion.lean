@@ -159,16 +159,13 @@ private theorem isColimitDiagram_liftCone_comp {K : SSet.{u + 1}} (hK : FunctorT
 private def liftShapes (𝒦 : ObjectProperty SSet.{u + 1}) : ObjectProperty SSet.{u + 2} :=
   fun K ↦ ∃ K₀, 𝒦 K₀ ∧ K = L.obj K₀
 
-omit [D.Quasicategory] in
-private theorem areHomotopic_lift (h : IsGeneratedCocompletion 𝒦 j i) {E : SSet.{u + 2}}
-    [E.Quasicategory] {e : L.obj D ⟶ E}
-    (he : ∀ {K : SSet.{u + 1}} (q : simplicialRightCone K ⟶ D),
-      IsColimitDiagram (liftCone.{u + 1, u + 2} q ≫ e) ↔ IsColimitDiagram q)
-    {F : PresheafAmbient.presheaves.{u, u + 2} A ⟶ E}
-    (hF : PreservesColimitsIndexedBy smallShapes.{u, u + 2} F) {g : P ⟶ D}
-    (hg : PreservesColimitsIndexedBy 𝒦 g)
-    (hgF : AreHomotopic (PresheafAmbient.yoneda.{u, u + 2} A ≫ F) (L.map (j ≫ g) ≫ e)) :
-    AreHomotopic (L.map i ≫ F) (L.map g ≫ e) := by
+private theorem areHomotopic_lift_of_preserves (h : IsGeneratedCocompletion 𝒦 j i)
+    {E : SSet.{u + 2}} [E.Quasicategory] {F : PresheafAmbient.presheaves.{u, u + 2} A ⟶ E}
+    (hF : PreservesColimitsIndexedBy smallShapes.{u, u + 2} F) {f : L.obj P ⟶ E}
+    (hf : ∀ K, 𝒦 K → ∀ q : simplicialRightCone K ⟶ P, IsColimitDiagram q →
+      IsColimitDiagram (liftCone.{u + 1, u + 2} q ≫ f))
+    (hfF : AreHomotopic (PresheafAmbient.yoneda.{u, u + 2} A ≫ F) (L.map j ≫ f)) :
+    AreHomotopic (L.map i ≫ F) f := by
   let : (L.obj P).Quasicategory :=
     (LeanFormalizations.Quasicategories.quasicategory_ulift_iff P).2 inferInstance
   have hgen : IsGeneratedUnderColimits (liftShapes 𝒦) (L.map j) := by
@@ -198,10 +195,41 @@ private theorem areHomotopic_lift (h : IsGeneratedCocompletion 𝒦 j i) {E : SS
       (h.preserves hK q ((isColimitDiagram_liftCone_iff.{u + 1, u + 2} q).1 hq)) hF
   · rintro _ ⟨K, hK, rfl⟩ q hq
     obtain ⟨q, rfl⟩ : ∃ q', liftCone.{u + 1, u + 2} q' = q := ⟨_, liftCone_descendCone q⟩
-    rw [← Category.assoc, ← liftCone_comp]
-    exact (he _).2 (hg hK q ((isColimitDiagram_liftCone_iff.{u + 1, u + 2} q).1 hq))
-  · rw [← Category.assoc, ← Category.assoc, ← Functor.map_comp, ← Functor.map_comp, h.comp_eq]
-    exact hgF.symm
+    exact hf K hK q ((isColimitDiagram_liftCone_iff.{u + 1, u + 2} q).1 hq)
+  · rw [← Category.assoc, ← Functor.map_comp, h.comp_eq]
+    exact hfF.symm
+
+omit [D.Quasicategory] in
+private theorem areHomotopic_lift (h : IsGeneratedCocompletion 𝒦 j i) {E : SSet.{u + 2}}
+    [E.Quasicategory] {e : L.obj D ⟶ E}
+    (he : ∀ {K : SSet.{u + 1}} (q : simplicialRightCone K ⟶ D),
+      IsColimitDiagram (liftCone.{u + 1, u + 2} q ≫ e) ↔ IsColimitDiagram q)
+    {F : PresheafAmbient.presheaves.{u, u + 2} A ⟶ E}
+    (hF : PreservesColimitsIndexedBy smallShapes.{u, u + 2} F) {g : P ⟶ D}
+    (hg : PreservesColimitsIndexedBy 𝒦 g)
+    (hgF : AreHomotopic (PresheafAmbient.yoneda.{u, u + 2} A ≫ F) (L.map (j ≫ g) ≫ e)) :
+    AreHomotopic (L.map i ≫ F) (L.map g ≫ e) := by
+  refine h.areHomotopic_lift_of_preserves hF (fun K hK q hq ↦ ?_) (by
+    rwa [← Category.assoc, ← Functor.map_comp])
+  rw [← Category.assoc, ← liftCone_comp]
+  exact (he _).2 (hg hK q hq)
+
+/-- **Colimits which are computed in the presheaves are preserved**, for a target in the next
+universe. Let `f` be a functor on `P` with values in an ∞-category `E` which has small colimits. If
+`f` preserves the colimits indexed by `𝒦`, then it preserves every small colimit in `P` which is
+preserved by `i`. The main example is a corepresented functor on `P`, whose values are spaces in the
+universe of the mapping spaces of `P`. -/
+theorem isColimitDiagram_liftCone_comp_of_preserves (h : IsGeneratedCocompletion 𝒦 j i)
+    {E : SSet.{u + 2}} [E.Quasicategory] (hE : AdmitsColimitsIndexedBy smallShapes.{u, u + 2} E)
+    {f : (SSet.uliftFunctor.{u + 2, u + 1}).obj P ⟶ E}
+    (hf : ∀ K, 𝒦 K → ∀ q : simplicialRightCone K ⟶ P, IsColimitDiagram q →
+      IsColimitDiagram (liftCone.{u + 1, u + 2} q ≫ f))
+    {K : SSet.{u + 1}} [hK : FunctorToTypes.Small.{u} K] {q : simplicialRightCone K ⟶ P}
+    (hq : IsColimitDiagram (q ≫ i)) : IsColimitDiagram (liftCone.{u + 1, u + 2} q ≫ f) := by
+  obtain ⟨F, hF, hFf⟩ := (isFreeCocompletion_yoneda.{u, u + 2} A).exists_extension hE
+    (g := L.map j ≫ f) (fun _ _ h ↦ h.elim)
+  exact (isColimitDiagram_comp_iff_of_areHomotopic (h.areHomotopic_lift_of_preserves hF hf hFf) _).1
+    (isColimitDiagram_liftCone_comp inferInstance hq hF)
 
 private theorem exists_ambient (D : SSet.{u + 1}) [D.Quasicategory]
     (g₀ : (SSet.uliftFunctor.{u + 1, u}).obj A ⟶ D) :
