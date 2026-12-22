@@ -5,6 +5,8 @@ public import HigherToposTheory.Chapter5.PresheafAmbient
 public import HigherToposTheory.Chapter5.FilteredSpaceLimitPreservation
 public import HigherToposTheory.Chapter5.IndObjects
 public import HigherToposTheory.Chapter6.LeftExactLocalizations.Forward
+public import HigherToposTheory.Chapter5.PresheafSlices
+public import HigherToposTheory.Chapter6.SliceTopoi
 import HigherToposTheory.Chapter2.EquivalenceCylinderBoundaryReduction
 import HigherToposTheory.Chapter2.LeftFibrationEquivalences
 import HigherToposTheory.Chapter2.OneSidedFibrationDuality
@@ -1617,41 +1619,6 @@ theorem admitsSmallColimits_printedPresheaves (A : SSet.{u}) :
   fun {_} _ d ↦ exists_colimitDiagram_functorSimplicialSet d
     (fun _ ↦ exists_colimitDiagram_spaces _)
 
-/-- `PresheafAmbient.presheaves.{u, v} A` admits all `u`-small colimits. -/
-theorem admitsSmallColimits_presheaves (A : SSet.{u}) :
-    PresheafAmbient.AdmitsSmallColimits.{u} (PresheafAmbient.presheaves.{u, v} A) := by
-  intro K hK d
-  let : FunctorToTypes.Small.{u + 1} K := fun m ↦ by
-    let : Small.{u} (K.obj m) := hK m
-    exact Small.mk' ((equivShrink (K.obj m)).trans Equiv.ulift.{u + 1}.symm)
-  let J := FunctorToTypes.shrink.{u + 1} K
-  let e := IndAmbient.shrinkLiftIso.{u + 1, v} K
-  let : FunctorToTypes.Small.{u} J := fun m ↦
-    small_of_injective ((e.app m).toEquiv.injective.comp ULift.up_injective)
-  let d₀ : J ⟶ printedPresheaves A :=
-    fullyFaithfulSSetULift.{u + 1, v}.preimage (e.hom ≫ d)
-  have hd₀ : PresheafAmbient.ambientLift.{u, v}.map d₀ = e.hom ≫ d :=
-    fullyFaithfulSSetULift.{u + 1, v}.map_preimage (e.hom ≫ d)
-  obtain ⟨q₀, hq₀_base, hq₀_colim⟩ := admitsSmallColimits_printedPresheaves A d₀
-  refine ⟨simplicialRightConeFunctor.map e.inv ≫ IndAmbient.liftCone.{u + 1, v} q₀, ?_, ?_⟩
-  · rw [← Category.assoc, ← simplicialRightConeDiagram.naturality e.inv, Category.assoc,
-      IndAmbient.liftCone_diagram, hq₀_base, hd₀]
-    exact e.inv_hom_id_assoc d
-  · exact (isColimitDiagram_restrict_iff (isCofinal_of_isIso e.inv)
-      (IndAmbient.liftCone.{u + 1, v} q₀)).1
-      ((IndAmbient.isColimitDiagram_liftCone_iff.{u + 1, v} q₀).2 hq₀_colim)
-
-/-- Every ∞-topos `IsInfinityTopos.{u, v} Y` admits all `u`-small colimits. -/
-theorem admitsSmallColimits_isInfinityTopos {Y : SSet.{max (u + 1) v}} [Y.Quasicategory]
-    (hY : IsInfinityTopos.{u, v} Y) :
-    PresheafAmbient.AdmitsSmallColimits.{u} Y := by
-  obtain ⟨E, _, L, R, adj, hR, _, _, _⟩ := hY
-  let : (PresheafAmbient.presheaves.{u, v} E).Quasicategory :=
-    (quasicategory_ulift_iff (printedPresheaves E)).2 (functorSimplicialSet_quasicategory _ _)
-  intro K _ d
-  exact IsLocalizationFunctor.hasColimitsOfShape ⟨R, adj, hR⟩
-    (fun p ↦ admitsSmallColimits_presheaves E p) d
-
 private theorem pre_app_evalAtVertex {I J C : SSet.{v}} (p : I ⟶ J) (i : I _⦋0⦌) :
     (pre p).app C ≫ evalAtVertex i C = evalAtVertex (p.app (op ⦋0⦌) i) C := by
   apply SSet.hom_ext; intro d; apply ConcreteCategory.hom_ext; intro f
@@ -1973,7 +1940,7 @@ theorem isLeftExact_of_yoneda_isInfinityTopos {D : SSet.{u}} [D.Quasicategory]
     (hF : PresheafAmbient.PreservesSmallColimits.{u} F)
     (hlex : IsLeftExact (PresheafAmbient.yoneda.{u, v} D ≫ F)) :
     IsLeftExact F := by
-  have hYColim : PresheafAmbient.AdmitsSmallColimits.{u} Y := admitsSmallColimits_isInfinityTopos hY
+  have hYColim : PresheafAmbient.AdmitsSmallColimits.{u} Y := hY.admitsSmallColimits
   obtain ⟨E, _, L, R, adj, hR, hL, _, _⟩ := hY
   let PD := PresheafAmbient.presheaves.{u, v} D
   let PE := PresheafAmbient.presheaves.{u, v} E

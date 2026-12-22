@@ -6,6 +6,7 @@ public import HigherToposTheory.Chapter5.AdjunctionEquivalences
 public import HigherToposTheory.Chapter5.RightAdjointUniqueness
 public import HigherToposTheory.Chapter5.RightExactInvariance
 public import HigherToposTheory.Chapter3.OppositeFunctorSimplicialSets
+public import HigherToposTheory.Chapter6.CompactSubobjectStability.CompactLimitStability
 import HigherToposTheory.Chapter4.CategoricalEquivalenceConverse
 import HigherToposTheory.Chapter4.FullSubcategoryFactorization
 import HigherToposTheory.Chapter5.AdjointColimitPreservation
@@ -53,46 +54,6 @@ set_option backward.isDefEq.respectTransparency false
 
 /-! ### Homotopy invariance of left exactness and left adjoints -/
 
-/-- Opposite maps of homotopic morphisms are homotopic. -/
-theorem AreHomotopic.op {A B : SSet.{u}} [B.Quasicategory] {f g : A ⟶ B}
-    (h : AreHomotopic f g) : AreHomotopic (SSet.opFunctor.map f) (SSet.opFunctor.map g) := by
-  let : B.op.Quasicategory := HigherToposTheory.quasicategory_op
-  obtain ⟨I, H, h₀, h₁⟩ := (areHomotopic_iff_areLeftHomotopic f g).1 h
-  apply (areHomotopic_iff_areLeftHomotopic _ _).2
-  let : SSet.opFunctor.{u}.IsEquivalence := SSet.opEquivalence.isEquivalence_functor
-  have hMonoDesc : Mono (coprod.desc (SSet.opFunctor.map I.i₀) (SSet.opFunctor.map I.i₁)) := by
-    let eCoprod : A.op ⨿ A.op ≅ (A ⨿ A).op := Limits.PreservesColimitPair.iso SSet.opFunctor A A
-    have hFac : coprod.desc (SSet.opFunctor.map I.i₀) (SSet.opFunctor.map I.i₁) =
-        eCoprod.hom ≫ SSet.opFunctor.map (coprod.desc I.i₀ I.i₁) := by
-      apply Limits.coprod.hom_ext
-      · rw [coprod.inl_desc, ← Category.assoc]
-        have hl : (coprod.inl : A.op ⟶ A.op ⨿ A.op) ≫ eCoprod.hom =
-            SSet.opFunctor.map (coprod.inl : A ⟶ A ⨿ A) := by
-          change coprod.inl ≫ Limits.coprodComparison SSet.opFunctor A A = _
-          exact coprod.inl_desc _ _
-        rw [hl, ← SSet.opFunctor.map_comp, coprod.inl_desc]
-      · rw [coprod.inr_desc, ← Category.assoc]
-        have hr : (coprod.inr : A.op ⟶ A.op ⨿ A.op) ≫ eCoprod.hom =
-            SSet.opFunctor.map (coprod.inr : A ⟶ A ⨿ A) := by
-          change coprod.inr ≫ Limits.coprodComparison SSet.opFunctor A A = _
-          exact coprod.inr_desc _ _
-        rw [hr, ← SSet.opFunctor.map_comp, coprod.inr_desc]
-    rw [hFac]
-    let : Mono (coprod.desc I.i₀ I.i₁) := I.mono_desc
-    have : Mono (SSet.opFunctor.map (coprod.desc I.i₀ I.i₁)) :=
-      Functor.map_mono SSet.opFunctor _
-    exact mono_comp _ _
-  have hEquivR : SimplicialMap.IsCategoricalEquivalence (SSet.opFunctor.map I.r) := by
-    rw [SimplicialMap.isCategoricalEquivalence_iff_categoricalEquivalences]
-    exact (SSet.categoricalEquivalences_op_iff I.r).2
-      ((SimplicialMap.isCategoricalEquivalence_iff_categoricalEquivalences I.r).1
-        I.isCategoricalEquivalence_r)
-  refine ⟨⟨I.obj.op, SSet.opFunctor.map I.i₀, SSet.opFunctor.map I.i₁, SSet.opFunctor.map I.r,
-    by rw [← SSet.opFunctor.map_comp, I.i₀_comp_r, SSet.opFunctor.map_id],
-    by rw [← SSet.opFunctor.map_comp, I.i₁_comp_r, SSet.opFunctor.map_id],
-    hMonoDesc, hEquivR⟩, SSet.opFunctor.map H,
-    by rw [← SSet.opFunctor.map_comp, h₀], by rw [← SSet.opFunctor.map_comp, h₁]⟩
-
 /-- Left exactness is invariant under homotopy of functors. -/
 theorem IsLeftExact.of_homotopic {A B : SSet.{u}} {f g : A ⟶ B}
     (hf : IsLeftExact f) (h : AreHomotopic f g) : IsLeftExact g := by
@@ -102,8 +63,11 @@ theorem IsLeftExact.of_homotopic {A B : SSet.{u}} {f g : A ⟶ B}
   exact hf.of_functionSpaceIsoClass_eq
     ((areHomotopic_iff_functionSpaceIsoClass_eq _ _).1 h.op)
 
-/-- Uniqueness of left adjoints up to homotopy (dual of HTT Remark 5.2.2.2). -/
-theorem IsQuasicategoryLeftAdjoint.areHomotopic_leftAdjoint {C D : SSet.{u}}
+/-- Uniqueness of left adjoints up to homotopy (dual of HTT Remark 5.2.2.2), for
+quasicategories in an arbitrary universe. This strengthens
+`IsQuasicategoryLeftAdjoint.areHomotopic_leftAdjoint`, which is stated only for
+quasicategories in a successor universe `SSet.{u + 1}`. -/
+theorem IsQuasicategoryLeftAdjoint.areHomotopic_leftAdjoint_of_universe {C D : SSet.{u}}
     [C.Quasicategory] [D.Quasicategory] {f f' : C ⟶ D} {g : D ⟶ C}
     (h : IsQuasicategoryLeftAdjoint f g) (h' : IsQuasicategoryLeftAdjoint f' g) :
     AreHomotopic f f' := by
@@ -631,7 +595,7 @@ theorem exists_algebraicToGeometricEquivalence_of_section {X Y : SSet.{u}}
             (geometricVertexFunctor (SSet.opObjEquiv y)) :=
           hadj_xL.of_areHomotopic_right hHomR
         have hHomL : AreHomotopic f' (functorSimplicialSetVertexEquiv Y X xL.val) :=
-          hadj'.areHomotopic_leftAdjoint hadj_y
+          hadj'.areHomotopic_leftAdjoint_of_universe hadj_y
         have hlex_xL : IsLeftExact (functorSimplicialSetVertexEquiv Y X xL.val) :=
           hlex'.of_homotopic hHomL
         let xAlg : (algebraicMorphisms Y X : SSet.{u}) _⦋0⦌ :=

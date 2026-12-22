@@ -2150,7 +2150,7 @@ theorem categoricalEquivalences_algebraicYonedaRestriction {D : SSet.{u}} [D.Qua
   have hYonEq : SimplicialMap.IsCategoricalEquivalence (PresheafAmbient.yonedaRestriction.{u, v} D Y) :=
     (SimplicialMap.isCategoricalEquivalence_iff_categoricalEquivalences _).2
       (PresheafAmbient.categoricalEquivalences_yonedaRestriction D
-        (admitsSmallColimits_isInfinityTopos hY))
+        (hY.admitsSmallColimits))
   -- Factor `Alg.ι` through `Col.ι` via `inc : Alg ⟶ Col`.
   let inc : (Alg : SSet.{max (u + 1) v}) ⟶ (Col : SSet.{max (u + 1) v}) :=
     Subcomplex.lift Alg.ι (range_le_fullSubcategory_of_vertices _ Alg.ι fun x ↦ by

@@ -153,7 +153,7 @@ theorem exists_paired_of_geometric {K M X : SSet.{u}} [M.Quasicategory] [X.Quasi
       isGeometricMorphismMap_geometricVertexFunctor (e.app (op ⦋0⦌) (SSet.opObjEquiv k))
     have hHom : AreHomotopic f'
         (functorSimplicialSetVertexEquiv X M ((p ≫ leftEndpoint X M).app (op ⦋0⦌) k).val) :=
-      hadj'.areHomotopic_leftAdjoint hadj
+      hadj'.areHomotopic_leftAdjoint_of_universe hadj
     change IsAlgebraicMorphismMap
       (functorSimplicialSetVertexEquiv X M ((p ≫ leftEndpoint X M).app (op ⦋0⦌) k).val)
     exact ⟨⟨_, hadj⟩, hlex'.of_homotopic hHom⟩
