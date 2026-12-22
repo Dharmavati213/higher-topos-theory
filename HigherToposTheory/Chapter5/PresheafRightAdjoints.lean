@@ -161,18 +161,18 @@ theorem preservesSmallColimits_pullback_snd {X E D : SSet.{v}} [X.Quasicategory]
     (simplicialRightConeDiagram.app K ≫ c)
   exact isColimitDiagram_map_of_shared_colimit _ _ c₀ c h₀ rfl hc₀ hc hc₀'
 
-/-- **Right adjoints of functors out of presheaves.** Let `T : 𝒫(A) ⟶ D` preserve small colimits,
-where `A` is a small quasicategory and `D` has small colimits. If the comma categories of the
-representable presheaves over the objects of `D` are small, then `T` has a right adjoint. -/
-theorem exists_rightAdjoint_of_presheaves (A : SSet.{u}) [A.Quasicategory]
+/-- **Slices of the target of a functor out of presheaves.** Let `T : 𝒫(A) ⟶ D` preserve small
+colimits, where `A` is a small quasicategory and `D` has small colimits, and let `y` be an object of
+`D`. If the comma category of the representable presheaves over `y` is small, then the fibre product
+`𝒫(A) ×_D D_{/y}` is again equivalent to an ∞-category of presheaves on a small quasicategory. -/
+theorem exists_presheafEquivalence_pullback (A : SSet.{u}) [A.Quasicategory]
     {D : SSet.{max (u + 1) w}} [D.Quasicategory] (hD : AdmitsSmallColimits.{u} D)
-    {T : PresheafAmbient.presheaves.{u, w} A ⟶ D} (hT : PreservesSmallColimits.{u} T)
-    (hsmall : ∀ y : D _⦋0⦌, FunctorToTypes.Small.{u}
-      (relativeLink (yoneda.{u, w} A ≫ T) (SSet.const y : Δ[0] ⟶ _))) :
-    ∃ G : D ⟶ PresheafAmbient.presheaves.{u, w} A, IsQuasicategoryLeftAdjoint T G := by
-  rw [exists_rightAdjoint_iff_pullback_preservesRepresentability,
-    preservesRepresentableRightFibrations_iff_pointOvercategories]
-  intro y
+    {T : PresheafAmbient.presheaves.{u, w} A ⟶ D} (hT : PreservesSmallColimits.{u} T) (y : D _⦋0⦌)
+    [FunctorToTypes.Small.{u} (relativeLink (yoneda.{u, w} A ≫ T) (SSet.const y : Δ[0] ⟶ _))] :
+    ∃ (S : SSet.{u}) (_ : S.Quasicategory)
+      (F : PresheafAmbient.presheaves.{u, w} S ⟶
+        pullback (simplicialOvercategoryProjection (SSet.const y : Δ[0] ⟶ D)) T),
+      PreservesSmallColimits.{u} F ∧ categoricalEquivalences F := by
   let y₀ : (Δ[0] : SSet.{max (u + 1) w}) ⟶ D := SSet.const y
   let q := simplicialOvercategoryProjection y₀
   have hq : IsRightFibration q := isRightFibration_simplicialOvercategoryProjection y₀
@@ -190,7 +190,6 @@ theorem exists_rightAdjoint_of_presheaves (A : SSet.{u}) [A.Quasicategory]
   have : K.Quasicategory :=
     quasicategory_of_innerFibration (pullback.snd (pullback.snd q T) (yoneda.{u, w} A))
   let k : K ≅ relativeLink (yoneda.{u, w} A ≫ T) y₀ := pullbackLeftPullbackSndIso q T _
-  have := hsmall y
   have : FunctorToTypes.Small.{u} K := fun d ↦
     small_of_injective ((k.app d).toEquiv.injective)
   obtain ⟨S, _, ⟨i⟩⟩ := exists_smallModel_quasicategory.{u, w} K
@@ -198,10 +197,33 @@ theorem exists_rightAdjoint_of_presheaves (A : SSet.{u}) [A.Quasicategory]
     admitsSmallColimits_simplicialOvercategory (@hD) y₀
   have hqc : PreservesSmallColimits.{u} q :=
     preservesSmallColimits_simplicialOvercategoryProjection (@hD) y₀
-  obtain ⟨F, -, hF, -⟩ := exists_presheafEquivalence_of_isRightFibration A S hq'
+  obtain ⟨F, hF, hF', -⟩ := exists_presheafEquivalence_of_isRightFibration A S hq'
     (admitsSmallColimits_pullback hq (@hDq) (@hqc) (admitsSmallColimits_presheaves A) (@hT))
     (preservesSmallColimits_pullback_snd hq (@hDq) (@hqc) (admitsSmallColimits_presheaves A) (@hT))
     i.hom (categoricalEquivalences.of_isIso i.hom)
+  exact ⟨S, inferInstance, F, hF, hF'⟩
+
+/-- **Right adjoints of functors out of presheaves.** Let `T : 𝒫(A) ⟶ D` preserve small colimits,
+where `A` is a small quasicategory and `D` has small colimits. If the comma categories of the
+representable presheaves over the objects of `D` are small, then `T` has a right adjoint. -/
+theorem exists_rightAdjoint_of_presheaves (A : SSet.{u}) [A.Quasicategory]
+    {D : SSet.{max (u + 1) w}} [D.Quasicategory] (hD : AdmitsSmallColimits.{u} D)
+    {T : PresheafAmbient.presheaves.{u, w} A ⟶ D} (hT : PreservesSmallColimits.{u} T)
+    (hsmall : ∀ y : D _⦋0⦌, FunctorToTypes.Small.{u}
+      (relativeLink (yoneda.{u, w} A ≫ T) (SSet.const y : Δ[0] ⟶ _))) :
+    ∃ G : D ⟶ PresheafAmbient.presheaves.{u, w} A, IsQuasicategoryLeftAdjoint T G := by
+  rw [exists_rightAdjoint_iff_pullback_preservesRepresentability,
+    preservesRepresentableRightFibrations_iff_pointOvercategories]
+  intro y
+  have := hsmall y
+  let q := simplicialOvercategoryProjection (SSet.const y : (Δ[0] : SSet.{max (u + 1) w}) ⟶ D)
+  have hq' : IsRightFibration (pullback.snd q T) := (isRightFibration_iff_rightFibrations _).2
+    (LeanFormalizations.Quasicategories.rightFibrations.of_isPullback
+      (IsPullback.of_hasPullback q T) ((isRightFibration_iff_rightFibrations _).1
+        (isRightFibration_simplicialOvercategoryProjection _)))
+  have := hq'.innerFibration
+  have := quasicategory_of_innerFibration (pullback.snd q T)
+  obtain ⟨S, _, F, -, hF⟩ := exists_presheafEquivalence_pullback A (@hD) (@hT) y
   obtain ⟨t, ht⟩ := exists_isFinal_presheaves S
   exact ⟨hq', _, (isFinal_iff_of_isCategoricalEquivalence
     (SimplicialMap.IsCategoricalEquivalence.of_categoricalEquivalences _ hF) (ULift.up t)).2
