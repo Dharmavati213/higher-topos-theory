@@ -883,6 +883,7 @@ public import HigherToposTheory.Chapter5.SiftedColimitProducts
 public import HigherToposTheory.Chapter5.SiftedSpaceLimits
 public import HigherToposTheory.Chapter5.LocalizationMorphismColimits
 public import HigherToposTheory.Chapter5.ProductPreservingPresheaves
+public import HigherToposTheory.Chapter5.ProductPreservingLocalization
 public import HigherToposTheory.Chapter5.AssociatedRelativeOvercategory
 public import HigherToposTheory.Chapter5.CocartesianParametrizedOvercategories
 public import HigherToposTheory.Chapter5.CocartesianSectionPullback

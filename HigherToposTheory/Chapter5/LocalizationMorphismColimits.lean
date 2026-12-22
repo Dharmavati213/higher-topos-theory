@@ -10,6 +10,7 @@ import HigherToposTheory.Chapter4.WeaklyContractibleRightAnodyneJoins
 import HigherToposTheory.Chapter5.KappaCofinalUndercategories
 import all HigherToposTheory.Chapter5.ContravariantColimitRestriction
 import all HigherToposTheory.Chapter4.LimitSectionCriterion
+import all HigherToposTheory.Chapter4.KappaSmallColimitStableSubcategory
 import all HigherToposTheory.Chapter5.LocalizationUnitCriterion
 import all HigherToposTheory.Chapter5.FactorizationLocalization
 import all HigherToposTheory.Chapter5.StronglySaturatedLocalEquivalences
@@ -34,8 +35,14 @@ which have this property (`HasLocalizationMorphism`).
 * `hasLocalizationMorphism_colimitConeApex`: if `P` is closed under the colimits of a small shape
   `K` in `X`, so is the class of sources of localization morphisms.
 
-They reduce the construction of a reflection to a class of objects which generates `X` under the
-colimits which `P` admits. No set of generating morphisms and no small object argument is
+* `isColimitDiagram_fullSubcategory_ι`: the inclusion of the full subcategory on `P` preserves the
+  colimits under which it is closed.
+* `sectionSpaceRestriction_map_iff_of_leftAdjoint`: let `F` be left adjoint to `G` and let `s` be a
+  cone over a diagram with a colimit. The maps from `s` to `G z` satisfy the limit condition
+  exactly when the maps from `F s` to `z` do.
+
+The first two reduce the construction of a reflection to a class of objects which generates `X`
+under the colimits which `P` admits. No set of generating morphisms and no small object argument is
 needed. The argument for the second statement: a diagram of sources of localization morphisms
 lifts to a diagram of localization morphisms, by HTT Proposition 5.2.7.8 for the full subcategory
 of these sources. Its colimit in the arrow category is a morphism which the objects of `P` see
@@ -86,6 +93,16 @@ private theorem isIso_nativePrecomposition_iff (z : X _⦋0⦌) (f : (Δ[1] : SS
 private def localEdges : Set ((Δ[1] : SSet.{u}) ⟶ X) :=
   {f | ∀ z : X _⦋0⦌, P (HomotopyCategory.mk z) → IsIso (nativePrecomposition z f)}
 
+private theorem isIso_preHom_iff (z : X _⦋0⦌) (f : (Δ[1] : SSet.{u}) ⟶ X) :
+    IsIso (preHom (eEdge (edgeOfSimplicialMap f)) (eVertex X z)) ↔
+      IsIso (nativePrecomposition z f) := by
+  refine Iff.trans ?_ (isIso_nativePrecomposition_iff z f).symm
+  refine Iff.trans ?_ (geometric_restrict_iff_of_right (rightFibrations_overProjection z) f _)
+  refine Iff.trans ?_ (isIso_map_edgePrecomp_iff_representableSectionRestriction f z)
+  refine Iff.of_eq (congrArg (fun g ↦ IsIso g) ?_)
+  rw [eEdge, homotopyEnrichmentEdge_raw]
+  exact (map_edgePrecomp_eq_eHomWhiskerRight f z).symm
+
 /-- A localization morphism is a local edge with target in `P`. -/
 private theorem isLocalizationMorphism_iff_localEdges (f : (Δ[1] : SSet.{u}) ⟶ X) :
     IsLocalizationMorphism P f ↔
@@ -93,10 +110,7 @@ private theorem isLocalizationMorphism_iff_localEdges (f : (Δ[1] : SSet.{u}) �
         f ∈ localEdges P := by
   rw [isLocalizationMorphism_iff]
   refine and_congr Iff.rfl (forall₂_congr fun z _ ↦ ?_)
-  refine Iff.trans ?_ (isIso_nativePrecomposition_iff z f).symm
-  refine Iff.trans ?_ (geometric_restrict_iff_of_right (rightFibrations_overProjection z) f _)
-  refine Iff.trans ?_ (isIso_map_edgePrecomp_iff_representableSectionRestriction f z)
-  exact Iff.of_eq (congrArg (fun g ↦ IsIso g) (map_edgePrecomp_eq_eHomWhiskerRight f z).symm)
+  exact Iff.trans (Iff.of_eq (by rw [eEdge, homotopyEnrichmentEdge_raw])) (isIso_preHom_iff z f)
 
 private theorem isStronglySaturated_localEdges (hX : PresheafAmbient.AdmitsSmallColimits.{w, u} X) :
     IsStronglySaturated.{u, w} (localEdges P) := by
@@ -156,6 +170,51 @@ private theorem exists_joinInterval {K : SSet.{u}}
       Equiv.apply_symm_apply]
   exact ⟨hface 1 t rfl he₁, hface 0 s h.symm he₀⟩
 
+/-- Let `T` be a diagram on the join of `K` with an interval, seen as a map of cones, and let `z`
+be an object which sees the first cone as a colimit cone. Then `z` sees the second cone as a
+colimit cone exactly when it sees the map between the apexes as an equivalence. -/
+private theorem joinInterval_test_iff {K : SSet.{u}} (T : simplicialJoin K (Δ[1] : SSet.{u}) ⟶ X)
+    (z : X _⦋0⦌) (h₁ : W (sectionSpaceRestriction (simplicialJoinInl K Δ[0]) (overProjection z)
+      (simplicialJoinBifunctor.map (𝟙 K ×ₘ stdSimplex.δ (1 : Fin 2)) ≫ T))) :
+    W (sectionSpaceRestriction (simplicialJoinInl K Δ[0]) (overProjection z)
+      (simplicialJoinBifunctor.map (𝟙 K ×ₘ stdSimplex.δ (0 : Fin 2)) ≫ T)) ↔
+        IsIso (nativePrecomposition z (simplicialJoinInr K Δ[1] ≫ T)) := by
+  have hp := rightFibrations_overProjection z
+  let E := overProjection z
+  let j (i : Fin 2) : simplicialJoin K (Δ[0] : SSet.{u}) ⟶ simplicialJoin K Δ[1] :=
+    simplicialJoinBifunctor.map (𝟙 K ×ₘ stdSimplex.δ i)
+  have hn (i : Fin 2) : simplicialJoinInr K Δ[0] ≫ j i =
+      stdSimplex.δ i ≫ simplicialJoinInr K (Δ[1] : SSet.{u}) := simplicialJoinInr_naturality _ _
+  have hl (i : Fin 2) : simplicialJoinInl K Δ[0] ≫ j i = simplicialJoinInl K (Δ[1] : SSet.{u}) :=
+    (simplicialJoinInl_naturality _ _).trans (Category.id_comp _)
+  have hr (n : ℕ) (b : simplicialJoin K (Δ[n] : SSet.{u}) ⟶ X) :
+      W (sectionSpaceRestriction (simplicialJoinInr K Δ[n]) E b) :=
+    geometric_restriction_of_isRightAnodyne hp _
+      (isRightAnodyne_simplicialJoinInr_of_isWeaklyContractible (isWeaklyContractible_stdSimplex _))
+  have hj₀ : W (sectionSpaceRestriction (j 0) E T) :=
+    geometric_restriction_of_isRightAnodyne hp _ (isRightAnodyne_simplicialJoin_map_id
+      ((isRightAnodyne_iff_rightAnodyneExtensions _).2 rightAnodyneExtensions_terminalEndpoint))
+  rw [isIso_nativePrecomposition_iff]
+  calc
+    _ ↔ W (sectionSpaceRestriction (simplicialJoinInl K Δ[0] ≫ j 0) E T) :=
+      (W.precomp_iff _ _ hj₀).symm.trans (geometric_restriction_comp_iff _ _ _ _).symm
+    _ ↔ W (sectionSpaceRestriction (simplicialJoinInl K Δ[0] ≫ j 1) E T) :=
+      Iff.of_eq (congrArg (fun k ↦ W (sectionSpaceRestriction k E T)) ((hl 0).trans (hl 1).symm))
+    _ ↔ W (sectionSpaceRestriction (j 1) E T) :=
+      (geometric_restriction_comp_iff _ _ _ _).trans (W.postcomp_iff _ _ h₁)
+    _ ↔ W (sectionSpaceRestriction (simplicialJoinInr K Δ[0] ≫ j 1) E T) :=
+      (W.postcomp_iff _ _ (hr 0 _)).symm.trans (geometric_restriction_comp_iff _ _ _ _).symm
+    _ ↔ W (sectionSpaceRestriction (stdSimplex.δ (1 : Fin 2) ≫
+        simplicialJoinInr K (Δ[1] : SSet.{u})) E T) :=
+      Iff.of_eq (congrArg (fun k ↦ W (sectionSpaceRestriction k E T)) (hn 1))
+    _ ↔ _ := (geometric_restriction_comp_iff _ _ _ _).trans (W.precomp_iff _ _ (hr 1 T))
+
+private theorem isColimitDiagram_iff_test {K : SSet.{u}}
+    (t : simplicialJoin K (Δ[0] : SSet.{u}) ⟶ X) : IsColimitDiagram t ↔ ∀ z : X _⦋0⦌,
+      W (sectionSpaceRestriction (simplicialJoinInl K Δ[0]) (overProjection z) t) :=
+  (isColimitDiagram_iff_representableSectionRestriction t).trans
+    (forall_congr' fun z ↦ geometric_restrict_iff_of_right (rightFibrations_overProjection z) _ _)
+
 /-- The apex of a colimit cone maps to the apex of any cone over the same diagram which the
 objects of `P` see as a colimit cone; this map is local. -/
 private theorem exists_localEdge_of_isColimitDiagram {K : SSet.{u}}
@@ -165,53 +224,15 @@ private theorem exists_localEdge_of_isColimitDiagram {K : SSet.{u}}
     ∃ f : (Δ[1] : SSet.{u}) ⟶ X, f ∈ localEdges P ∧
       stdSimplex.δ (1 : Fin 2) ≫ f = simplicialJoinInr K Δ[0] ≫ t ∧
       stdSimplex.δ (0 : Fin 2) ≫ f = simplicialJoinInr K Δ[0] ≫ s := by
-  obtain ⟨T, h₁, h₀⟩ := exists_joinInterval t s ht h
+  obtain ⟨T, rfl, rfl⟩ := exists_joinInterval t s ht h
   have hn (i : Fin 2) : simplicialJoinInr K Δ[0] ≫
       simplicialJoinBifunctor.map (𝟙 K ×ₘ stdSimplex.δ i) =
         stdSimplex.δ i ≫ simplicialJoinInr K (Δ[1] : SSet.{u}) :=
     simplicialJoinInr_naturality _ _
-  have hl (i : Fin 2) : simplicialJoinInl K Δ[0] ≫
-      simplicialJoinBifunctor.map (𝟙 K ×ₘ stdSimplex.δ i) =
-        simplicialJoinInl K (Δ[1] : SSet.{u}) :=
-    (simplicialJoinInl_naturality _ _).trans (Category.id_comp _)
-  refine ⟨simplicialJoinInr K Δ[1] ≫ T, ?_, ?_, ?_⟩
-  · intro z hz
-    refine (isIso_nativePrecomposition_iff z _).2 ?_
-    have hp := rightFibrations_overProjection z
-    let E := overProjection z
-    let j (i : Fin 2) : simplicialJoin K (Δ[0] : SSet.{u}) ⟶ simplicialJoin K Δ[1] :=
-      simplicialJoinBifunctor.map (𝟙 K ×ₘ stdSimplex.δ i)
-    have hj₀ : W (sectionSpaceRestriction (j 0) E T) :=
-      geometric_restriction_of_isRightAnodyne hp _ (isRightAnodyne_simplicialJoin_map_id
-        ((isRightAnodyne_iff_rightAnodyneExtensions _).2
-          rightAnodyneExtensions_terminalEndpoint))
-    have hK₀ : W (sectionSpaceRestriction (simplicialJoinInl K Δ[0]) E (j 0 ≫ T)) :=
-      (congrArg (fun b ↦ W (sectionSpaceRestriction (simplicialJoinInl K Δ[0]) E b)) h₀).mpr
-        (hs z hz)
-    have hK₁ : W (sectionSpaceRestriction (simplicialJoinInl K Δ[0]) E (j 1 ≫ T)) :=
-      (congrArg (fun b ↦ W (sectionSpaceRestriction (simplicialJoinInl K Δ[0]) E b)) h₁).mpr
-        ((geometric_restrict_iff_of_right hp _ _).1
-          ((isColimitDiagram_iff_representableSectionRestriction t).1 ht z))
-    have hK : W (sectionSpaceRestriction (simplicialJoinInl K Δ[0] ≫ j 0) E T) :=
-      (geometric_restriction_comp_iff _ _ _ _).2 (W.comp_mem _ _ hj₀ hK₀)
-    have hK' : W (sectionSpaceRestriction (simplicialJoinInl K Δ[0] ≫ j 1) E T) :=
-      (congrArg (fun k ↦ W (sectionSpaceRestriction k E T)) ((hl 0).trans (hl 1).symm)).mp hK
-    have hj₁ : W (sectionSpaceRestriction (j 1) E T) :=
-      W.of_postcomp _ _ hK₁ ((geometric_restriction_comp_iff _ _ _ _).1 hK')
-    have hv : W (sectionSpaceRestriction (simplicialJoinInr K Δ[0] ≫ j 1) E T) :=
-      (geometric_restriction_comp_iff _ _ _ _).2 (W.comp_mem _ _ hj₁
-        (geometric_restriction_of_isRightAnodyne hp _
-          (isRightAnodyne_simplicialJoinInr_of_isWeaklyContractible
-            (isWeaklyContractible_stdSimplex _))))
-    have hv' : W (sectionSpaceRestriction (stdSimplex.δ (1 : Fin 2) ≫
-        simplicialJoinInr K (Δ[1] : SSet.{u})) E T) :=
-      (congrArg (fun k ↦ W (sectionSpaceRestriction k E T)) (hn 1)).mp hv
-    exact W.of_precomp _ _ (geometric_restriction_of_isRightAnodyne hp _
-      (isRightAnodyne_simplicialJoinInr_of_isWeaklyContractible
-        (isWeaklyContractible_stdSimplex _)))
-      ((geometric_restriction_comp_iff _ _ _ _).1 hv')
-  · rw [← Category.assoc, ← hn, Category.assoc, h₁]
-  · rw [← Category.assoc, ← hn, Category.assoc, h₀]
+  refine ⟨simplicialJoinInr K Δ[1] ≫ T, fun z hz ↦ ?_, ?_, ?_⟩
+  · exact (joinInterval_test_iff T z ((isColimitDiagram_iff_test _).1 ht z)).1 (hs z hz)
+  · rw [← Category.assoc, ← hn, Category.assoc]
+  · rw [← Category.assoc, ← hn, Category.assoc]
 
 /-! ## Objects which admit a localization morphism -/
 
@@ -394,8 +415,7 @@ private theorem exists_localizationDiagram (hX : PresheafAmbient.AdmitsSmallColi
 private theorem isLocalRestriction_of_isColimitDiagram {K : SSet.{u}}
     {t : simplicialJoin K (Δ[0] : SSet.{u}) ⟶ X} (ht : IsColimitDiagram t) :
     IsLocalRestriction P (simplicialJoinInl K Δ[0]) t := fun z _ ↦
-  (geometric_restrict_iff_of_right (rightFibrations_overProjection z) _ _).1
-    ((isColimitDiagram_iff_representableSectionRestriction t).1 ht z)
+  (isColimitDiagram_iff_test t).1 ht z
 
 omit [X.Quasicategory] in
 private theorem edge_source_eq {f : (Δ[1] : SSet.{u}) ⟶ X} {t : simplicialRightCone K ⟶ X}
@@ -467,6 +487,110 @@ theorem hasLocalizationMorphism_colimitConeApex
       fun k ↦ ?_
     rw [hc]
     exact ((isLocalizationMorphism_iff_localEdges P _).1 (hloc k)).2
+
+/-- If the full subcategory on `P` is closed under the colimits of shape `K` in `X`, and the
+diagram of a colimit cone in this subcategory has a colimit in `X`, then the inclusion preserves
+this colimit cone. -/
+theorem isColimitDiagram_fullSubcategory_ι
+    (hP : ∀ q : simplicialRightCone K ⟶ X, IsColimitDiagram q →
+      (∀ k, P (HomotopyCategory.mk ((simplicialRightConeDiagram.app K ≫ q).app (op ⦋0⦌) k))) →
+        P (HomotopyCategory.mk (colimitConeApex q)))
+    {q : simplicialRightCone K ⟶ (fullSubcategory X P : SSet.{u})} (hq : IsColimitDiagram q)
+    (h : ∃ t : simplicialRightCone K ⟶ X, simplicialRightConeDiagram.app K ≫ t =
+      simplicialRightConeDiagram.app K ≫ q ≫ (fullSubcategory X P).ι ∧ IsColimitDiagram t) :
+    IsColimitDiagram (q ≫ (fullSubcategory X P).ι) := by
+  let i := (fullSubcategory X P).ι
+  let p := simplicialRightConeDiagram.app K ≫ q
+  obtain ⟨t, ht, htc⟩ := h
+  let c := (simplicialUndercategoryVertexEquiv (p ≫ i)).symm
+    ⟨t, ht.trans (Category.assoc _ _ _).symm⟩
+  have hct : (simplicialUndercategoryVertexEquiv (p ≫ i) c).val = t :=
+    congrArg Subtype.val (Equiv.apply_symm_apply _ _)
+  have hc : IsInfinityColimit (p ≫ i) c := by
+    rw [isInfinityColimit_iff_isColimitDiagram, hct]
+    exact htc
+  have hcP : P (HomotopyCategory.mk
+      ((simplicialUndercategoryProjection (p ≫ i)).app (op ⦋0⦌) c)) := by
+    refine (congrArg (fun x ↦ P (HomotopyCategory.mk x))
+      ((congrArg rightConePoint hct).symm.trans (vertex_apex _ c))).mp (hP t htc fun k ↦ ?_)
+    rw [ht]
+    exact (mem_fullSubcategory_obj_zero P _).1 (p.app (op ⦋0⦌) k).2
+  obtain ⟨d, hd, hdc⟩ := exists_isInfinityColimit_of_fullSubcategory P p c hc hcP
+  let e := (simplicialUndercategoryVertexEquiv p).symm ⟨q, rfl⟩
+  have he : IsInfinityColimit p e := hq
+  obtain ⟨iso⟩ := colimit_iso p hdc he
+  have hM : IsInfinityColimit (p ≫ i)
+      ((simplicialUndercategoryPostcomp p i).app (op ⦋0⦌) d) := hd.symm ▸ hc
+  have hE := colimit_of_iso (p ≫ i) ((SSet.mapHomotopyCategory
+    (simplicialUndercategoryPostcomp p i)).mapIso iso) hM
+  change IsInfinityColimit (p ≫ i) ((simplicialUndercategoryPostcomp p i).app (op ⦋0⦌) e) at hE
+  rw [isInfinityColimit_iff_isColimitDiagram, simplicialUndercategoryVertexEquiv_postcomp,
+    Equiv.apply_symm_apply] at hE
+  exact hE
+
+/-! ## Adjoint functors -/
+
+section Adjunction
+
+variable {Y : SSet.{u}} [Y.Quasicategory] {F : X ⟶ Y} {G : Y ⟶ X}
+
+omit [X.Quasicategory] [Y.Quasicategory] in
+/-- The unit of an adjunction is natural in the enriched homotopy category. -/
+private theorem eEdge_comp_unit (η : AdjunctionUnitTransformation F G) {a b : X _⦋0⦌}
+    (e : Edge a b) : eEdge e ≫ eEdge (η.component b) =
+      eEdge (η.component a) ≫ eEdge ((e.map F).map G) := by
+  apply (eHomEquiv SimplicialGeometricHomotopyCategory).injective
+  rw [← LeanFormalizations.Quasicategories.EnrichedEquivalence.postcomp,
+    ← LeanFormalizations.Quasicategories.EnrichedEquivalence.precomp]
+  change homotopyEnrichmentEdge e ≫ _ = homotopyEnrichmentEdge (e.map (F ≫ G)) ≫ _
+  rw [← homotopyEnrichmentEdge_map, Category.assoc]
+  exact congrArg _ (preHom_naturality (L := F ≫ G) η a b)
+
+/-- For a left adjoint `F` of `G`, the object `G z` sees an edge as an equivalence exactly when `z`
+sees its image under `F` as an equivalence. -/
+private theorem isIso_nativePrecomposition_map_iff (hF : IsQuasicategoryLeftAdjoint F G)
+    (z : Y _⦋0⦌) (f : (Δ[1] : SSet.{u}) ⟶ X) :
+    IsIso (nativePrecomposition (G.app (op ⦋0⦌) z) f) ↔ IsIso (nativePrecomposition z (f ≫ F)) := by
+  obtain ⟨η, hη⟩ := (isQuasicategoryLeftAdjoint_iff_exists_unitTransformation _ _).1 hF
+  rw [← isIso_preHom_iff, ← isIso_preHom_iff]
+  let e := edgeOfSimplicialMap f
+  let Gz := eVertex X (G.app (op ⦋0⦌) z)
+  change IsIso (preHom (eEdge e) Gz) ↔ IsIso (preHom (eEdge (e.map F)) (eVertex Y z))
+  have hu := η.isUnit_iff_isIso_geometricHomMap.1 hη
+  have ha := hu (f.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0)) z
+  have hb := hu (f.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 1)) z
+  have h : η.geometricHomMap _ z ≫ preHom (eEdge e) Gz =
+      preHom (eEdge (e.map F)) (eVertex Y z) ≫ η.geometricHomMap _ z := by
+    have hw := congrArg (fun k ↦ preHom k Gz) (eEdge_comp_unit η e)
+    rw [eHomWhiskerRight_comp, eHomWhiskerRight_comp] at hw
+    have hm := preHom_map G (e.map F) z
+    rw [η.geometricHomMap_eq, η.geometricHomMap_eq, Category.assoc]
+    exact (congrArg (homotopyHomMap G rfl rfl ≫ ·) hw).trans ((Category.assoc _ _ _).symm.trans
+      ((congrArg (· ≫ _) hm.symm).trans (Category.assoc _ _ _)))
+  rw [← isIso_comp_left_iff (η.geometricHomMap _ z), h, isIso_comp_right_iff]
+
+/-- Let `F` be left adjoint to `G`, let `t` be a colimit cone and `s` a cone over the same diagram.
+An object `G z` sees `s` as a colimit cone exactly when `z` sees the image of `s` under `F` as a
+colimit cone. -/
+theorem sectionSpaceRestriction_map_iff_of_leftAdjoint (hF : IsQuasicategoryLeftAdjoint F G)
+    {t s : simplicialRightCone K ⟶ X} (ht : IsColimitDiagram t)
+    (h : simplicialRightConeDiagram.app K ≫ t = simplicialRightConeDiagram.app K ≫ s)
+    (z : Y _⦋0⦌) :
+    simplicialGeometricWeakEquivalences (sectionSpaceRestriction (simplicialJoinInl K Δ[0])
+        (simplicialOvercategoryProjection
+          (SSet.const (G.app (op ⦋0⦌) z) : (Δ[0] : SSet.{u}) ⟶ X)) s) ↔
+      simplicialGeometricWeakEquivalences (sectionSpaceRestriction (simplicialJoinInl K Δ[0])
+        (simplicialOvercategoryProjection (SSet.const z : (Δ[0] : SSet.{u}) ⟶ Y)) (s ≫ F)) := by
+  obtain ⟨T, rfl, rfl⟩ := exists_joinInterval t s ht h
+  have h₁ := (isColimitDiagram_iff_test _).1 ht (G.app (op ⦋0⦌) z)
+  have h₂ := (isColimitDiagram_iff_test _).1 (hF.isColimitDiagram_comp _ ht) z
+  rw [Category.assoc] at h₂
+  refine (joinInterval_test_iff T _ h₁).trans
+    ((isIso_nativePrecomposition_map_iff hF z _).trans ?_)
+  rw [Category.assoc, Category.assoc]
+  exact (joinInterval_test_iff (T ≫ F) z h₂).symm
+
+end Adjunction
 
 end LocalizationMorphismColimits
 

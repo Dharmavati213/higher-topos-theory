@@ -3,7 +3,9 @@ module
 public import HigherToposTheory.Chapter5.ProductPreservingPresheaves
 public import HigherToposTheory.Chapter4.KappaSmallColimits
 public import HigherToposTheory.Chapter5.Localizations
-import HigherToposTheory.Chapter5.LocalizationMorphismColimits
+public import HigherToposTheory.Chapter5.SiftedSimplicialSets
+public import HigherToposTheory.Chapter6.GeometricMorphismComposition
+import all HigherToposTheory.Chapter5.LocalizationMorphismColimits
 import all HigherToposTheory.Chapter5.PresheafSimplicialResolution
 import all HigherToposTheory.Chapter5.PresheafLimitsColimits
 import HigherToposTheory.Chapter5.IndAmbientCones
@@ -14,6 +16,38 @@ import HigherToposTheory.Chapter5.SiftedSimplexCategory
 import all HigherToposTheory.Chapter5.FilteredSpaceColimits
 import all HigherToposTheory.Chapter4.KappaSmallColimitStableSubcategory
 import all HigherToposTheory.Chapter5.ProductPreservingPresheaves
+
+/-!
+# Product-preserving presheaves form an accessible localization
+
+[HTT Proposition 5.5.8.10 (1), (3),
+(5)](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=525), April 2017, printed pp. 507-509.
+Parts (2) and (4) are in `HigherToposTheory.Chapter5.ProductPreservingPresheaves`.
+
+Let `C` be a small ∞-category with finite coproducts. We show that `P_Σ(C)` is an accessible
+localization of the presheaves on `C`. HTT deduces this from Lemmas 5.5.4.17, 5.5.4.18 and 5.5.4.19
+on strongly reflective subcategories. We use a different route, which needs neither these lemmas
+nor a small set of morphisms with `P_Σ(C)` as its class of local objects. By HTT Proposition
+5.2.7.8 it is enough that every presheaf is the source of a localization morphism, and we find
+these morphisms in four steps.
+
+1. Let `c` be the coproduct in `C` of a finite family `c_i`. The map from the coproduct of the
+   presheaves represented by the `c_i` to the presheaf represented by `c` is a localization
+   morphism.
+2. The class of sources of localization morphisms is closed under small sifted colimits, because
+   `P_Σ(C)` is (`HigherToposTheory.Chapter5.LocalizationMorphismColimits`).
+3. A small coproduct of representable presheaves is the filtered colimit of its finite
+   subcoproducts.
+4. Every presheaf is the colimit of a simplicial diagram of small coproducts of representable
+   presheaves (HTT Lemma 5.5.8.13), and `N(Δ)ᵒᵖ` is sifted (HTT Lemma 5.5.8.4).
+
+Filtered simplicial sets are sifted, so part (5) shows that the localization preserves filtered
+colimits. This is the accessibility in part (1). In part (3) the target of the left adjoint can be
+any ∞-category.
+
+As in the definition of `P_Σ(C)`, the shapes of diagrams of presheaves lie in the universe `u + 1`
+of the presheaves and are degreewise `u`-small.
+-/
 
 public section
 
@@ -89,7 +123,8 @@ private theorem IsConstant.subcomplex {Y : SSet.{u}} (hY : IsConstant Y) (A : Y.
     IsConstant (A : SSet.{u}) := fun n s ↦ Subtype.ext (hY n s.val)
 
 private theorem IsConstant.lift {Y : SSet.{u}} (hY : IsConstant Y) :
-    IsConstant ((SSet.uliftFunctor.{u + 1, u}).obj Y) := fun n s ↦ ULift.down_injective (hY n s.down)
+    IsConstant ((SSet.uliftFunctor.{u + 1, u}).obj Y) := fun n s ↦
+  ULift.down_injective (hY n s.down)
 
 private theorem IsConstant.hom_ext {Y Z : SSet.{u}} (hY : IsConstant Y) {f g : Y ⟶ Z}
     (h : ∀ y : Y _⦋0⦌, f.app (op ⦋0⦌) y = g.app (op ⦋0⦌) y) : f = g := by
@@ -113,7 +148,8 @@ private theorem point_eq {T : Type u} (v : (nerve (Discrete T)) _⦋0⦌) : poin
 variable {C : SSet.{u}} [C.Quasicategory]
 
 /-- The universe lift of an ∞-category with finite coproducts has finite coproducts. -/
-private theorem exists_isCoproductDiagram_lift (hC : AdmitsKappaSmallCoproducts C Cardinal.aleph0.{u})
+private theorem exists_isCoproductDiagram_lift
+    (hC : AdmitsKappaSmallCoproducts C Cardinal.aleph0.{u})
     {A : Type (u + 1)} [Finite A] (d : nerve (Discrete A) ⟶ U.{u}.obj C) :
     ∃ q : simplicialRightCone (nerve (Discrete A)) ⟶ U.{u}.obj C,
       simplicialRightConeDiagram.app _ ≫ q = d ∧ IsCoproductDiagram q := by
@@ -126,7 +162,8 @@ private theorem exists_isCoproductDiagram_lift (hC : AdmitsKappaSmallCoproducts 
   have hc : IsColimitDiagram c.val := (isInfinityColimit_iff_isColimitDiagram _ c₀).1 hc₀
   let v (a : A) : (U.{u}.obj (nerve (Discrete B))) _⦋0⦌ := ULift.up (point (equivShrink A a))
   have hv : Function.Bijective v := by
-    refine ⟨fun a b h ↦ (equivShrink A).injective ?_, fun ⟨w⟩ ↦ ⟨(equivShrink A).symm (w.obj 0).as, ?_⟩⟩
+    refine ⟨fun a b h ↦ (equivShrink A).injective ?_, fun ⟨w⟩ ↦
+      ⟨(equivShrink A).symm (w.obj 0).as, ?_⟩⟩
     · exact congrArg (fun w : (U.{u}.obj (nerve (Discrete B))) _⦋0⦌ ↦ (w.down.obj 0).as) h
     · refine congrArg ULift.up ?_
       rw [Equiv.apply_symm_apply]
@@ -332,14 +369,98 @@ private theorem hasLocalizationMorphism (hC : AdmitsKappaSmallCoproducts C Cardi
 
 end ProductPreservingLocalization
 
-open ProductPreservingLocalization
+open ProductPreservingLocalization LocalizationMorphismColimits ProductPreservingPresheaves
 
-theorem isReflectiveSubcategory_productPreservingPresheafObjects {C : SSet.{u}} [C.Quasicategory]
+variable {C : SSet.{u}} [C.Quasicategory]
+
+/-- The presheaves which preserve finite products form a reflective subcategory of the
+presheaves on `C`, if `C` has finite coproducts. -/
+theorem isReflectiveSubcategory_productPreservingPresheafObjects
     (hC : AdmitsKappaSmallCoproducts C Cardinal.aleph0.{u}) :
     IsReflectiveSubcategory (productPreservingPresheafObjects C) := by
   let : (printedPresheaves C).Quasicategory := quasicategory_ihom _ _
   exact isReflectiveSubcategory_of_forall_exists_isLocalizationMorphism _
     (hasLocalizationMorphism hC)
+
+/-- The inclusion of `P_Σ(C)` into the presheaves on `C` preserves small sifted colimits. This is
+a form of HTT Proposition 5.5.8.10 (4). -/
+theorem isColimitDiagram_productPreservingPresheaves_ι {K : SSet.{u + 1}}
+    [FunctorToTypes.Small.{u} K] (hK : IsSifted K)
+    {q : simplicialRightCone K ⟶ (productPreservingPresheaves C : SSet.{u + 1})}
+    (hq : IsColimitDiagram q) : IsColimitDiagram (q ≫ (productPreservingPresheaves C).ι) := by
+  let : (printedPresheaves C).Quasicategory := quasicategory_ihom _ _
+  exact isColimitDiagram_fullSubcategory_ι
+    (fun q hq hP ↦ productPreservingPresheafObjects_colimitConeApex hK.1 hK.2 hq hP) hq
+    (admitsSmallColimits (K := K) _)
+
+/-- HTT Proposition 5.5.8.10 (5). A left adjoint `L` of the inclusion of `P_Σ(C)` preserves small
+sifted colimits, when it is regarded as a functor from the presheaves on `C` to themselves. -/
+theorem isColimitDiagram_comp_productPreservingReflector
+    {L : printedPresheaves C ⟶ (productPreservingPresheaves C : SSet.{u + 1})}
+    (hL : IsQuasicategoryLeftAdjoint L (productPreservingPresheaves C).ι) {K : SSet.{u + 1}}
+    [FunctorToTypes.Small.{u} K] (hK : IsSifted K)
+    {q : simplicialRightCone K ⟶ printedPresheaves C} (hq : IsColimitDiagram q) :
+    IsColimitDiagram (q ≫ L ≫ (productPreservingPresheaves C).ι) := by
+  exact (congrArg (fun f : simplicialRightCone K ⟶ printedPresheaves C ↦ IsColimitDiagram f)
+    (Category.assoc _ _ _)).mp
+      (isColimitDiagram_productPreservingPresheaves_ι hK (hL.isColimitDiagram_comp q hq))
+
+/-- HTT Proposition 5.5.8.10 (1). Let `C` be a small ∞-category with finite coproducts. Then
+`P_Σ(C)` is an accessible localization of the presheaves on `C`: the inclusion has a left adjoint
+`L`, and `L`, regarded as an endofunctor of the presheaves, preserves small filtered colimits. -/
+theorem exists_accessibleLocalization_productPreservingPresheaves
+    (hC : AdmitsKappaSmallCoproducts C Cardinal.aleph0.{u}) :
+    ∃ L : printedPresheaves C ⟶ (productPreservingPresheaves C : SSet.{u + 1}),
+      IsQuasicategoryLeftAdjoint L (productPreservingPresheaves C).ι ∧
+        IsKappaContinuousOfSize (L ≫ (productPreservingPresheaves C).ι) Cardinal.aleph0.{u} := by
+  obtain ⟨L, hL⟩ := isReflectiveSubcategory_productPreservingPresheafObjects hC
+  have hP : (printedPresheaves C).Quasicategory := quasicategory_ihom _ _
+  exact ⟨L, hL, hP, hP, Cardinal.isRegular_aleph0, fun _ d ↦ admitsSmallColimits d,
+    fun hK _ hq ↦ isColimitDiagram_comp_productPreservingReflector hL hK.isSifted hq⟩
+
+omit [C.Quasicategory] in
+/-- HTT Proposition 5.5.8.10 (3). Let `F` be left adjoint to `G`, where `F` is defined on the
+presheaves on `C`. Then `G` factors through `P_Σ(C)` exactly when the composite of `F` with the
+Yoneda embedding preserves finite coproducts. HTT assumes that the target `D` of `F` is
+presentable; here it can be any ∞-category. -/
+theorem range_le_productPreservingPresheaves_iff {D : SSet.{u + 1}} [D.Quasicategory]
+    {F : printedPresheaves C ⟶ D} {G : D ⟶ printedPresheaves C}
+    (hF : IsQuasicategoryLeftAdjoint F G) :
+    Subcomplex.range G ≤ productPreservingPresheaves C ↔
+      ∀ (A : Type (u + 1)) [Finite A]
+        (q : simplicialJoin (nerve (Discrete A)) (Δ[0] : SSet.{u + 1}) ⟶
+          (SSet.uliftFunctor.{u + 1, u}).obj C), IsCoproductDiagram q →
+          IsCoproductDiagram (q ≫ printedYonedaEmbedding C ≫ F) := by
+  let : (printedPresheaves C).Quasicategory := quasicategory_ihom _ _
+  have key (A : Type (u + 1)) [Finite A]
+      (q : simplicialJoin (nerve (Discrete A)) (Δ[0] : SSet.{u + 1}) ⟶ U.{u}.obj C) (d : D _⦋0⦌) :
+      IsLimitDiagram (presheafCone q ≫
+          (functionSpaceVertexEquiv _ _).symm (G.app (op ⦋0⦌) d)) ↔
+        simplicialGeometricWeakEquivalences (sectionSpaceRestriction
+          (simplicialJoinInl (nerve (Discrete A)) Δ[0]) (overProjection d)
+            (q ≫ printedYonedaEmbedding C ≫ F)) := by
+    have : FunctorToTypes.Small.{u} (nerve (Discrete A)) :=
+      @small_nerve_of_thin (Discrete A) _ _ (Countable.toSmall _)
+    obtain ⟨t, ht, htc⟩ := admitsSmallColimits (C := C) (K := nerve (Discrete A))
+      (simplicialRightConeDiagram.app (nerve (Discrete A)) ≫ q ≫ printedYonedaEmbedding C)
+    rw [isLimitDiagram_presheafCone_iff, Equiv.apply_symm_apply]
+    refine (sectionSpaceRestriction_map_iff_of_leftAdjoint hF htc ht d).trans ?_
+    exact Iff.of_eq (congrArg (fun f : simplicialRightCone (nerve (Discrete A)) ⟶ D ↦
+      simplicialGeometricWeakEquivalences (sectionSpaceRestriction
+        (simplicialJoinInl (nerve (Discrete A)) Δ[0]) (overProjection d) f))
+          (Category.assoc _ _ _))
+  have hmem (d : D _⦋0⦌) : productPreservingPresheafObjects C (HomotopyCategory.mk
+      (G.app (op ⦋0⦌) d)) ↔ ∀ (A : Type (u + 1)) [Finite A]
+        (q : simplicialJoin (nerve (Discrete A)) (Δ[0] : SSet.{u + 1}) ⟶ U.{u}.obj C),
+          IsCoproductDiagram q → simplicialGeometricWeakEquivalences (sectionSpaceRestriction
+            (simplicialJoinInl (nerve (Discrete A)) Δ[0]) (overProjection d)
+              (q ≫ printedYonedaEmbedding C ≫ F)) := by
+    refine (preservesFiniteProductDiagrams_iff _).trans ?_
+    exact forall₄_congr fun A _ q _ ↦ key A q d
+  refine ⟨fun h A _ q hq ↦ (isColimitDiagram_iff_test _).2 fun d ↦ ?_, fun h ↦ ?_⟩
+  · exact (hmem d).1 ((mem_fullSubcategory_obj_zero _ _).1 (h _ ⟨d, rfl⟩)) A q hq
+  · refine range_le_fullSubcategory_of_vertices _ G fun d ↦ (hmem d).2 fun A _ q hq ↦ ?_
+    exact (isColimitDiagram_iff_test _).1 (h A q hq) d
 
 end
 
