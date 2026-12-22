@@ -1083,3 +1083,21 @@ example : List Lean.Name :=
     ``HigherToposTheory.MarkedSimplicialPresheafDiagram.projectiveTrivialCofibrations,
     ``HigherToposTheory.coherentMarkedStraightening_map_projectiveTrivialCofibration,
     ``HigherToposTheory.identityStraighteningProjectiveLift_kan_exact]
+
+-- UniversalColimitsClassification (HTT Proposition 6.1.1.4)
+example : List Lean.Name :=
+  [``HigherToposTheory.isCartesianFibration_ambientUniversalProjection,
+    ``HigherToposTheory.categoricalEquivalences_ambientUniversalFiberComparison,
+    ``HigherToposTheory.ambientUniversalEdgePullback_areHomotopic,
+    ``HigherToposTheory.IsPresentableQuasicategory.simplicialOvercategory,
+    ``HigherToposTheory.IsPresentableQuasicategory.fixedTargetArrowFiber,
+    ``HigherToposTheory.ClassifiesCartesianFibration,
+    ``HigherToposTheory.prLOp,
+    ``HigherToposTheory.largePrLOp,
+    ``HigherToposTheory.FactorsThroughPrLOp,
+    ``HigherToposTheory.ClassifiesCartesianFibration.factorsThroughPrLOp_iff,
+    ``HigherToposTheory.presentable_and_universalColimits_iff_fiberwise,
+    ``HigherToposTheory.presentable_and_universalColimits_iff_factorsThroughPrLOp,
+    ``HigherToposTheory.presentable_and_universalColimits_of_exists_classifying_prLOp,
+    ``HigherToposTheory.presentable_and_universalColimits_iff_exists_classifying_prLOp,
+    ``HigherToposTheory.presentable_and_universalColimits_iff_exists_classifying_largePrLOp]

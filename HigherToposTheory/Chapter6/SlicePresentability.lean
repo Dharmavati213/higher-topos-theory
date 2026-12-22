@@ -853,7 +853,7 @@ theorem preservesSmallColimits_ulift_iff {C D : SSet.{max u v}}
 
 set_option backward.isDefEq.respectTransparency false in
 /-- Existence of `u`-small `κ`-filtered colimits is invariant under the one-step universe lift. -/
-theorem hasSmallKappaFilteredColimits_ulift_iff (C : SSet.{max u v}) [C.Quasicategory]
+private theorem hasSmallKappaFilteredColimits_ulift_iff_local (C : SSet.{max u v}) [C.Quasicategory]
     (κ : Cardinal.{w}) :
     HasSmallKappaFilteredColimits.{max u v + 1, w, u}
       ((SSet.uliftFunctor.{max u v + 1, max u v}).obj C) κ ↔
@@ -990,7 +990,7 @@ theorem isKappaCompactObject_ulift_iff (C : SSet.{max u v}) [C.Quasicategory]
   let : (L.obj C).Quasicategory := (quasicategory_ulift_iff C).2 inferInstance
   constructor
   · rintro ⟨hFiltL, hCompL⟩
-    refine ⟨(hasSmallKappaFilteredColimits_ulift_iff.{u, v, w} C κ).1 hFiltL, ?_⟩
+    refine ⟨(hasSmallKappaFilteredColimits_ulift_iff_local.{u, v, w} C κ).1 hFiltL, ?_⟩
     intro K hKs hK c hc
     let : FunctorToTypes.Small.{u} K := hKs
     let : FunctorToTypes.Small.{u} (L.obj K) := IndAmbient.small_lift.{max u v, max u v + 1, u} K
@@ -1011,7 +1011,7 @@ theorem isKappaCompactObject_ulift_iff (C : SSet.{max u v}) [C.Quasicategory]
       (simplicialUndercategoryProjection (SSet.const (ULift.up x) : (Δ[0] : SSet.{max u v + 1}) ⟶ L.obj C))
       (liftPointSliceIso x) (liftPointSliceIso_projection x)).1 hG
   · rintro ⟨hFilt, hComp⟩
-    refine ⟨(hasSmallKappaFilteredColimits_ulift_iff.{u, v, w} C κ).2 hFilt, ?_⟩
+    refine ⟨(hasSmallKappaFilteredColimits_ulift_iff_local.{u, v, w} C κ).2 hFilt, ?_⟩
     intro K hKs hK c hc
     let : FunctorToTypes.Small.{u} K := hKs
     let K₀ := (SSet.uliftFunctor.{max u v, u}).obj (FunctorToTypes.shrink.{u} K)
@@ -1102,7 +1102,7 @@ theorem isKappaAccessibleQuasicategory_ulift_iff (C : SSet.{max u v}) [C.Quasica
       exact isFullyFaithful_comp ((SimplicialMap.isGeometricEquivalence_iff eB.hom).1
         (SimplicialMap.IsCategoricalEquivalence.of_categoricalEquivalences _
           (SSet.categoricalEquivalences.of_isIso eB.hom))).1 hfFF
-    refine ⟨(hasSmallKappaFilteredColimits_ulift_iff.{u, v, w} C κ).1 hFiltL,
+    refine ⟨(hasSmallKappaFilteredColimits_ulift_iff_local.{u, v, w} C κ).1 hFiltL,
       B₀, hB₀q, small_shrinkAmbient.{u, v} B, f₀, hf₀FF, ?_, ?_⟩
     · intro b₀
       have hComp := hfComp (eB.hom.app (op ⦋0⦌) (ULift.up b₀))
@@ -1154,7 +1154,7 @@ theorem isKappaAccessibleQuasicategory_ulift_iff (C : SSet.{max u v}) [C.Quasica
   · rintro ⟨hFilt, B, hBq, hBs, f, hfFF, hfComp, hGen⟩
     let : B.Quasicategory := hBq
     let : FunctorToTypes.Small.{u} B := hBs
-    refine ⟨(hasSmallKappaFilteredColimits_ulift_iff.{u, v, w} C κ).2 hFilt,
+    refine ⟨(hasSmallKappaFilteredColimits_ulift_iff_local.{u, v, w} C κ).2 hFilt,
       L.obj B, (quasicategory_ulift_iff B).2 hBq, IndAmbient.small_lift.{max u v, max u v + 1, u} B,
       L.map f, (isFullyFaithful_ulift_iff.{max u v, max u v + 1} f).2 hfFF, ?_, ?_⟩
     · intro b
@@ -1776,25 +1776,6 @@ theorem IsPresentableQuasicategory.fixedTargetArrowFiber {C : SSet.{v}} [C.Quasi
     (categoricalEquivalences_overcategoryToFixedTargetArrowFiber p)
 
 /-! ### Section 5: Terminal slice equivalence and presentability recovery -/
-
-/-- A quasicategory admitting finite limits has a final object. -/
-theorem exists_isFinal_of_admitsFiniteColimits_op {C : SSet.{v}} [C.Quasicategory]
-    (hC : AdmitsFiniteColimits C.op) : ∃ t : C _⦋0⦌, IsFinal C t := by
-  have : C.op.Quasicategory := quasicategory_op
-  obtain ⟨x, hx⟩ := ((admitsFiniteColimits_iff_hasInitialObject_and_admitsPushouts C.op).1 hC).1
-  refine ⟨SSet.opObjEquiv x, ?_⟩
-  change IsFinal C.op.op (SSet.opObjEquiv.symm x) at hx
-  let e := (SSet.opFunctorCompOpFunctorIso.app C).symm
-  intro n f hf
-  have hf' : (f ≫ e.hom).app (op ⦋0⦌) (LeanFormalizations.Quasicategories.boundaryLastVertex n) =
-      SSet.opObjEquiv.symm x := by
-    change e.hom.app (op ⦋0⦌) (f.app (op ⦋0⦌) _) = _
-    rw [hf]
-    change SSet.opObjEquiv.symm (SSet.opObjEquiv.symm (SSet.opObjEquiv x)) = _
-    rw [Equiv.symm_apply_apply]
-  obtain ⟨g, hg⟩ := hx n (f ≫ e.hom) hf'
-  refine ⟨g ≫ e.inv, ?_⟩
-  rw [← Category.assoc, hg, Category.assoc, Iso.hom_inv_id, Category.comp_id]
 
 /-- Projection from the slice over a final object is a categorical equivalence. -/
 theorem categoricalEquivalences_simplicialOvercategoryProjection_of_isFinal

@@ -5,6 +5,7 @@ public import HigherToposTheory.Chapter6.SlicePresentability
 public import HigherToposTheory.Chapter6.SmallUniversalColimits
 public import HigherToposTheory.Chapter4.FiniteColimits
 import HigherToposTheory.Chapter6.LeftExactLocalizations.Forward
+import HigherToposTheory.Chapter7.ProductFiniteLimits
 import HigherToposTheory.Chapter3.CartesianFibrationEquivalenceCriteria
 import HigherToposTheory.Chapter2.CartesianBaseChangeEquivalence
 import HigherToposTheory.Chapter2.CartesianBaseChangePreservation
