@@ -1,8 +1,8 @@
 module
 
-import Examples.LocalHomotopyDimensionHypercomplete
-import all Examples.LocalHomotopyDimensionHypercomplete
 import Examples.PresheafHomotopyDimension
+import all Examples.PresheafHomotopyDimension
+import HigherToposTheory.Chapter7.InfinityToposPoints
 import HigherToposTheory.Chapter7.PostnikovTowerLimits
 import HigherToposTheory.Chapter7.PostnikovTowerShift
 import HigherToposTheory.Chapter7.PostnikovTowerLifts
@@ -32,11 +32,17 @@ most `0`. We check, for this `X`:
 
 open CategoryTheory Opposite SSet HigherToposTheory
 open HigherToposTheoryExamples.PresheafHomotopyDimension
-open HigherToposTheoryExamples.LocalHomotopyDimensionHypercomplete
 open LeanFormalizations.Quasicategories (IsFinal)
 open scoped Simplicial
 
 namespace HigherToposTheoryExamples.PostnikovTowerConvergence
+
+universe u
+
+private theorem isInfinityTopos_presheaves (C : SSet.{u}) [C.Quasicategory] :
+    IsInfinityTopos.{u, u + 1} (presheaves C) :=
+  let : (presheaves C).Quasicategory := functorSimplicialSet_quasicategory _ _
+  isInfinityTopos_of_iso_presheaves (Iso.refl _)
 
 /-- Every pretower of presheaves on `a ← x → b` has a limit. -/
 example (G : pretowerIndex.{1} ⟶ presheaves span) :

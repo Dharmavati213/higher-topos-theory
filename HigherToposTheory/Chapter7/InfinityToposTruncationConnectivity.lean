@@ -157,8 +157,9 @@ theorem isNConnective_iff_forall_isIso_nativePrecomposition (hX : IsInfinityTopo
 localization of ∞-topoi and let `f` be an `n`-connective morphism of `Y`, for an integer `n`. Then
 `f` is equivalent in `Fun(Δ¹, Y)` to `L f₀` for an `n`-connective morphism `f₀` of `X`. The printed
 remark does not restrict `n`, and it fails for `n = ∞`: in `X = Fun(K, 𝒮)` every `∞`-connective
-morphism is an equivalence, but not in an ∞-topos `Y` which is not hypercomplete. This
-counterexample is not formalized here. -/
+morphism is an equivalence, but not in an ∞-topos `Y` which is not hypercomplete. See
+`IsInfinityTopos.not_forall_exists_isNConnective_top_map_areHomotopic` in
+`HigherToposTheory/Chapter7/PresheavesHypercomplete.lean`. -/
 theorem exists_isNConnective_map_areHomotopic (hX : IsInfinityTopos.{u, u + 1} X)
     {Y : SSet.{u + 1}} [Y.Quasicategory] (hY : IsInfinityTopos.{u, u + 1} Y) {L : X ⟶ Y}
     {R : Y ⟶ X} (hAdj : IsQuasicategoryLeftAdjoint L R) (hR : SimplicialMap.IsFullyFaithful R)
