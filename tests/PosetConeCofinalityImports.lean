@@ -15,6 +15,7 @@ universe u
 example : List Lean.Name :=
   [``posetCocone_inl, ``posetCocone_inr, ``posetCommaIso_evaluation,
     ``isColimitDiagram_inducedCommaCone_iff_posetCocone, ``isColimitDiagram_posetCocone_congr,
+    ``isLimitDiagram_posetCone_congr, ``small_nerve_op,
     ``isLimitDiagram_posetCone_comp_iff_of_embedding,
     ``isColimitDiagram_posetCocone_comp_iff_of_embedding, ``isPointwiseRightKan_posetObjProp_iff]
 

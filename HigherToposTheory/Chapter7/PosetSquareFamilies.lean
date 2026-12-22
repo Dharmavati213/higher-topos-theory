@@ -66,11 +66,8 @@ theorem isFiltered_nerve_op_posetSubAbove {Q : R → Prop} {r : R}
 
 /-- The shape of the colimits is as small as `R`. -/
 theorem small_nerve_op_posetSubAbove [Small.{v} R] (Q : R → Prop) (r : R) :
-    FunctorToTypes.Small.{v} (nerve (posetSubAbove Q r)ᵒᵖ) := fun d ↦ by
-  change Small.{v} (ComposableArrows (posetSubAbove Q r)ᵒᵖ d.unop.len)
-  refine small_of_injective (f := fun x (i : Fin (d.unop.len + 1)) ↦ (x.obj i).unop) fun a b h ↦ ?_
-  exact CategoryTheory.Functor.ext (fun i ↦ unop_injective (congrFun h i))
-    fun _ _ _ ↦ Subsingleton.elim _ _
+    FunctorToTypes.Small.{v} (nerve (posetSubAbove Q r)ᵒᵖ) :=
+  small_nerve_op
 
 /-! ### Families of squares -/
 

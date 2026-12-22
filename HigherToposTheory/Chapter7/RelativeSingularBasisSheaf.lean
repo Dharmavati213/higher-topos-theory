@@ -8,6 +8,7 @@ public import HigherToposTheory.Chapter7.SkyscraperSheaves
 
 import HigherToposTheory.Chapter1.RealizationHausdorff
 import HigherToposTheory.Chapter4.SpacesLimitExistence
+import HigherToposTheory.Chapter7.PosetConeCofinality
 import all HigherToposTheory.Chapter7.EffectiveEpimorphismLocalSections
 import all HigherToposTheory.Chapter7.RelativeSingularSectionsSheaf
 
@@ -65,15 +66,6 @@ noncomputable section
 section Spaces
 
 variable {X : Type (u + 1)} [TopologicalSpace X]
-
-/-- The nerve of a `u`-small partial order in the next universe is degreewise `u`-small. -/
-private theorem small_nerve_op {P : Type (u + 1)} [PartialOrder P] [Small.{u} P] :
-    FunctorToTypes.Small.{u} (nerve Pᵒᵖ) := fun d ↦ by
-  change Small.{u} (ComposableArrows Pᵒᵖ d.unop.len)
-  apply small_of_injective (f := fun (x : ComposableArrows Pᵒᵖ d.unop.len)
-    (i : Fin (d.unop.len + 1)) ↦ (x.obj i).unop)
-  intro x y h
-  exact ComposableArrows.ext (fun i ↦ congrArg op (congrFun h i)) (by subsingleton)
 
 /-- **Sheaves of spaces from descent on a basis.** Let `B` be a `u`-small basis of a space `X`
 in `Type (u + 1)`, and let `G : N(Bᵒᵖ) ⟶ spaces` satisfy descent on `B`. Then `G` is the

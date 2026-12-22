@@ -106,13 +106,6 @@ private theorem small_of_iso {K K' : SSet.{u}} (e : K ≅ K') [FunctorToTypes.Sm
     FunctorToTypes.Small.{v} K' := fun n ↦
   small_of_injective (ConcreteCategory.bijective_of_isIso (e.inv.app n)).1
 
-private theorem small_nerve_op {P : Type u} [PartialOrder P] [Small.{v} P] :
-    FunctorToTypes.Small.{v} (nerve Pᵒᵖ) := fun d ↦ by
-  change Small.{v} (ComposableArrows Pᵒᵖ d.unop.len)
-  refine small_of_injective (f := fun x (i : Fin (d.unop.len + 1)) ↦ (x.obj i).unop) fun a b h ↦ ?_
-  exact CategoryTheory.Functor.ext (fun i ↦ unop_injective (congrFun h i))
-    fun _ _ _ ↦ Subsingleton.elim _ _
-
 /-- An isomorphism of partially ordered sets induces an isomorphism of the nerves of their
 opposites. -/
 private def nerveOpOrderIso {P P' : Type u} [PartialOrder P] [PartialOrder P'] (e : P ≃o P') :

@@ -10,7 +10,7 @@ import all HigherToposTheory.Chapter7.EffectiveEpimorphismLocalSections
 import all HigherToposTheory.Chapter7.SpacesEffectiveEpimorphisms
 import all HigherToposTheory.Chapter1.SpacesComponents
 import all HigherToposTheory.Chapter7.LocalBoundaryFillers
-import all HigherToposTheory.Chapter5.SpacesCotensorPoints
+import all HigherToposTheory.Chapter7.KSheafLocality
 import all HigherToposTheory.Chapter6.VanishingHomotopyTruncatedMaps
 import all HigherToposTheory.Chapter6.SubterminalSpaceDiagrams
 import all HigherToposTheory.Chapter7.LocalSectionsEffectiveEpimorphisms
@@ -264,7 +264,7 @@ theorem exists_edge_isFinal_sheafSections_top
     rw [functionSpaceCylinderEdge_map_edge, hy₁]
     have hcyl : CartesianMonoidalCategory.lift (SSet.const (posetOpVertex ⊤)) (𝟙 _) ≫
         nerveNatTransCylinder κ = SSet.const (posetOpVertex (⊤ : Opens X)) := by
-      refine thin_nerve_hom_ext fun t ↦ ?_
+      refine KSheafLocality.nerve_hom_ext_of_thin_apply fun t ↦ ?_
       obtain ⟨i, rfl⟩ := stdSimplex.obj₀Equiv.symm.surjective t
       fin_cases i <;> exact ComposableArrows.ext₀ rfl
     change SSet.yonedaEquiv ((CartesianMonoidalCategory.lift (SSet.const (posetOpVertex ⊤))

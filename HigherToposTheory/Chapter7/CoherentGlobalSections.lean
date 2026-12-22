@@ -10,6 +10,7 @@ import all HigherToposTheory.Chapter5.FilteredSpaceColimits
 import HigherToposTheory.Chapter5.PointwiseColimitDiagrams
 import all HigherToposTheory.Chapter7.CoherentSpaceSheaves
 import HigherToposTheory.Chapter7.LocalSectionsEffectiveEpimorphisms
+import HigherToposTheory.Chapter7.PosetConeCofinality
 
 /-!
 # Global sections on a coherent space commute with filtered colimits
@@ -105,8 +106,7 @@ private theorem exists_compactOpenLimit [Small.{u} (CompactOpen X)]
   have : Small.{u} (posetSubBelow Q U.unop) :=
     small_of_injective (f := fun W ↦ (⟨W.1, W.2.2⟩ : CompactOpen X)) fun _ _ h ↦
       Subtype.ext (congrArg (fun V : CompactOpen X ↦ V.1) h)
-  have : Small.{u} (posetSubBelow Q U.unop)ᵒᵖ := small_of_injective unop_injective
-  have : FunctorToTypes.Small.{u} (nerve (posetSubBelow Q U.unop)ᵒᵖ) := small_nerve_of_thin _
+  have : FunctorToTypes.Small.{u} (nerve (posetSubBelow Q U.unop)ᵒᵖ) := small_nerve_op
   have : FunctorToTypes.Small.{u} (rightCommaLink (compactOpenProperty X) (nerveVertex U)) :=
     fun n ↦ small_of_injective (f := e.inv.app n) ((mono_iff_injective _).1 inferInstance)
   obtain ⟨q, hq, _, hlim⟩ := exists_limitDiagram_spaces d

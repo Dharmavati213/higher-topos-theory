@@ -40,9 +40,6 @@ continuous extension `X → Sᵐ` of `f₀`.
   `f₀ : A → Sᵐ` has local boundary fillers in degrees `k ≤ m` over every open subset.
 - `exists_local_boundary_filler_of_isBasis`: local boundary fillers over the members of a basis
   give local boundary fillers over every open subset.
-- `simplicialMapClasses_map_sheafSectionsRestriction_comp`: for a sheaf of spaces `F`, the maps
-  induced by restriction on homotopy classes of maps `∂Δ[j + 1] ⟶ F(V)` compose as restrictions
-  do. The restriction maps of `F` themselves compose only up to homotopy.
 
 ## Proof of (2) ⇒ (3)
 
@@ -74,29 +71,6 @@ noncomputable section
 section Basis
 
 variable {X : Type (u + 1)} [TopologicalSpace X]
-
-/-- **Restriction of sphere classes is functorial.** For a sheaf of spaces `F`, restricting a
-homotopy class of maps `∂Δ[j + 1] ⟶ F(U)` first to `V` and then to `W` gives its restriction to
-`W`. The classes are the path components of the sections of the cotensor of `F` by the sphere, on
-which the restriction maps compose. -/
-theorem simplicialMapClasses_map_sheafSectionsRestriction_comp
-    {F : (sheavesOfSpace X spaces.{u} : SSet.{u + 1}) _⦋0⦌} (j : ℕ) {U V W : Opens X}
-    (hWV : W ≤ V) (hVU : V ≤ U)
-    (γ : (simplicialMapClasses (∂Δ[j + 1] : SSet.{u})).obj (sheafSections F U)) :
-    (simplicialMapClasses (∂Δ[j + 1] : SSet.{u})).map (sheafSectionsRestriction F hWV)
-        ((simplicialMapClasses (∂Δ[j + 1] : SSet.{u})).map (sheafSectionsRestriction F hVU) γ) =
-      (simplicialMapClasses (∂Δ[j + 1] : SSet.{u})).map
-        (sheafSectionsRestriction F (hWV.trans hVU)) γ := by
-  let : FunctorToTypes.Small.{u} (∂Δ[j + 1] : SSet.{u + 1}) := fun _ ↦ inferInstance
-  obtain ⟨q, hF, hlim, -⟩ := exists_limitDiagram_sheavesOfSpace_spaces
-    (SSet.const F : (∂Δ[j + 1] : SSet.{u + 1}) ⟶ (sheavesOfSpace X spaces.{u} : SSet.{u + 1}))
-  let a := SSet.yonedaEquiv (simplicialJoinInl _ _ ≫ q)
-  have ha : simplicialLeftConePoint.app _ ≫ q = SSet.const a := by
-    apply SSet.yonedaEquiv.injective
-    exact (SSet.yonedaEquiv_const a).symm
-  obtain ⟨c, rfl⟩ := sphereClass_surjective q ha hF hlim U γ
-  rw [← sphereClass_restriction, ← sphereClass_restriction, ← sphereClass_restriction,
-    mapπ₀_sheafSectionsRestriction_comp]
 
 /-- **Local fillers from a basis.** Let `B` be a basis of `X` and `F` a sheaf of spaces on `X`.
 If maps `∂Δ[k] ⟶ F(V)` extend to `Δ[k]` near each point of `V` whenever `V ∈ B`, then they do so

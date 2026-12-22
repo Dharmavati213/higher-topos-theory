@@ -9,17 +9,8 @@ public import HigherToposTheory.Chapter5.PrintedYonedaMapping
 
 import all HigherToposTheory.Chapter6.SubterminalPresheaves
 import all HigherToposTheory.Chapter7.SpacesEffectiveEpimorphisms
-import HigherToposTheory.Chapter5.PresheafSequentialColimits
-import HigherToposTheory.Chapter6.LeftExactAt
 import all HigherToposTheory.Chapter7.SheafLimits
-import all HigherToposTheory.Chapter5.PrintedYonedaLimits
-import all HigherToposTheory.Chapter5.CompletelyCompactPresheaves
-import HigherToposTheory.Chapter5.PrintedPresheafEvaluation
-import HigherToposTheory.Chapter4.ClassifiedLeftFibrationLimits
-import HigherToposTheory.Chapter4.PointwiseKanExtensionRestriction
-import HigherToposTheory.Chapter1.SimplicialLocalizedVertices
-import HigherToposTheory.Chapter1.GeometricKanComparison
-import HigherToposTheory.Chapter3.UniversalRightFibrationRepresentability
+import HigherToposTheory.Chapter7.YonedaPathComponents
 
 /-!
 # Spaces and presheaves have homotopy dimension zero
@@ -64,7 +55,7 @@ in the docstring of `presheaves`.
 public section
 
 open CategoryTheory Limits Opposite SSet
-open LeanFormalizations.Quasicategories (IsFinal)
+open LeanFormalizations.Quasicategories (IsFinal exists_edge_of_homotopyCategory_hom)
 open scoped Simplicial
 
 universe u
@@ -130,20 +121,6 @@ theorem IsEffectiveEpimorphism.nonempty_value_of_isFinal {D : SSet.{u + 1}}
 
 /-! ### The Yoneda embedding -/
 
-/-- An edge out of `y` gives a vertex of the undercategory of `y`. -/
-private theorem exists_underSection_of_edge {C : SSet.{u + 1}} {p : (Δ[0] : SSet.{u + 1}) ⟶ C}
-    {y z : C _⦋0⦌} (hp : p = SSet.const y) (e : Edge y z) :
-    ∃ a : (Δ[0] : SSet.{u + 1}) ⟶ simplicialUndercategory p,
-      a ≫ simplicialUndercategoryProjection p = SSet.const z := by
-  subst hp
-  exact ⟨underPointOfEdge e, underPointOfEdge_projection e⟩
-
-/-- The vertex classifying pointed spaces is the one-point space. -/
-private theorem onePointSpaceVertex_eq :
-    onePointSpaceVertex.{u} = SSet.const (spaces.ofKan onePointSpace.{u}) := by
-  rw [← SSet.yonedaEquiv_symm_zero]
-  rfl
-
 /-- **Yoneda lemma, existence of maps.** A point of the value `F(x)` of a presheaf gives a
 morphism `j(x) ⟶ F` out of the Yoneda image of `x` (HTT Lemma 5.1.5.2). -/
 theorem nonempty_edge_printedYonedaVertex {A : SSet.{u}} (x : A _⦋0⦌)
@@ -151,19 +128,10 @@ theorem nonempty_edge_printedYonedaVertex {A : SSet.{u}} (x : A _⦋0⦌)
     (h : Nonempty ((spaces.vertexEquiv ((evalAtVertex (printedYonedaEvaluationVertex x)
       spaces.{u}).app (op ⦋0⦌) F)).obj _⦋0⦌)) :
     Nonempty (Edge (printedYonedaVertex x) F) := by
-  let ev := evalAtVertex (printedYonedaEvaluationVertex x) spaces.{u}
-  let b : (Δ[0] : SSet.{u + 1}) ⟶ printedPresheaves A := SSet.const F
-  obtain ⟨iso⟩ := (printedYonedaEvaluation_corepresentable x).nonempty_sectionIso b
-  obtain ⟨e⟩ := (nonempty_edge_onePointSpace_iff (ev.app (op ⦋0⦌) F)).2 h
-  obtain ⟨a, ha⟩ := exists_underSection_of_edge onePointSpaceVertex_eq e
-  let s : (Δ[0] : SSet.{u + 1}) ⟶ pullback pointedSpacesProjection ev :=
-    pullback.lift a b (ha.trans (SSet.const_comp F ev).symm)
-  let v := (PointwiseKanExtension.strictSectionVertexEquiv _ b).symm ⟨s, pullback.lift_snd _ _ _⟩
-  let L := LeanFormalizations.Quasicategories.toKanHomotopyCategory.{u + 1}
-  obtain ⟨w, -⟩ := π₀.mk_surjective ((localizedSimplexEquiv L ⦋0⦌ _).symm
-    (localizedSimplexEquiv L ⦋0⦌ _ (π₀.mk v) ≫ iso.inv))
-  obtain ⟨a', ha'⟩ := PointwiseKanExtension.strictSectionVertexEquiv _ b w
-  exact ⟨underArrow a' ha'⟩
+  obtain ⟨v⟩ := h
+  obtain ⟨Y⟩ := nonempty_corepresentableBy_printedYonedaVertex x
+  exact (exists_edge_of_homotopyCategory_hom
+    ((Y.homEquiv (Y := HomotopyCategory.mk F)).symm (π₀.mk v))).nonempty
 
 /-- The Yoneda image of a final object is final: the Yoneda embedding preserves the limit of
 the empty diagram (HTT Proposition 5.1.3.2). -/
@@ -177,12 +145,13 @@ theorem isFinal_printedYonedaVertex {A : SSet.{u}} [A.Quasicategory] {c : A _⦋
 
 /-! ### Presheaves -/
 
-/-- For a small ∞-category `C` with a final object, the Yoneda image of a final object is a
-final object of `P(C)`. -/
-theorem exists_isFinal_presheaves {C : SSet.{u}} [C.Quasicategory] (hC : ∃ c, IsFinal C c) :
+/-- For every small simplicial set `C`, the ∞-category `P(C)` has a final object, the constant
+presheaf at the one-point space. If `C` has a final object `c`, then `j(c)` is another one, by
+`isFinal_printedYonedaVertex`. -/
+theorem exists_isFinal_presheaves (C : SSet.{u}) :
     ∃ t : (presheaves C) _⦋0⦌, IsFinal (presheaves C) t :=
-  let ⟨_, hc⟩ := hC
-  ⟨_, isFinal_printedYonedaVertex hc⟩
+  ⟨_, isFinal_functionSpace_of_forall (SSet.const (spaces.ofKan onePointSpace))
+    fun _ ↦ isFinal_onePointSpace⟩
 
 /-- **HTT Example 7.2.1.3, second part.** If the small ∞-category `C` has a final object, then
 `P(C)` has homotopy dimension at most `0`. An effective epimorphism `F ⟶ t` onto a final

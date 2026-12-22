@@ -42,6 +42,9 @@ colimits over compact and over open subsets of a space.
   special case of two subsets of the same partially ordered set.
 - `isLimitDiagram_posetCone_comp_iff_of_embedding` and
   `isColimitDiagram_posetCocone_comp_iff_of_embedding`: the special case of an order embedding.
+- `isLimitDiagram_posetCone_congr` and `isColimitDiagram_posetCocone_congr`: only the elements of
+  `Q` below, respectively above, `u` matter.
+- `small_nerve_op`: the size of the diagrams.
 -/
 
 public section
@@ -53,7 +56,7 @@ open LeanFormalizations.Quasicategories
   (IsFinal nerveJoinIso nerveJoinIso_inl nerveJoinIso_inr)
 open scoped Simplicial CategoryTheory.Prod
 
-universe u
+universe u v
 
 namespace HigherToposTheory
 
@@ -144,6 +147,13 @@ end Cofinal
 
 variable {P P' : Type u} [PartialOrder P] [PartialOrder P']
 
+/-- The nerve of the opposite of a small partially ordered set is small in each degree. -/
+theorem small_nerve_op [Small.{v} P] : FunctorToTypes.Small.{v} (nerve Pᵒᵖ) := fun d ↦ by
+  change Small.{v} (ComposableArrows Pᵒᵖ d.unop.len)
+  refine small_of_injective (f := fun x (i : Fin (d.unop.len + 1)) ↦ (x.obj i).unop) fun a b h ↦ ?_
+  exact CategoryTheory.Functor.ext (fun i ↦ unop_injective (congrFun h i))
+    fun _ _ _ ↦ Subsingleton.elim _ _
+
 /-! ### Limits -/
 
 /-- **Changing the index set of a limit along a monotone map.** Let `f : P →o P'` be monotone, `F`
@@ -207,6 +217,12 @@ theorem isLimitDiagram_posetCone_comp_iff_of_embedding (f : P →o P')
   obtain ⟨a, rfl⟩ := hsurj b hb hb'
   exact ⟨⟨a, hf hb, (hQ a (hf hb)).2 hb', le_rfl⟩, .inr fun x hx y hy ↦
     ⟨a, ⟨hf hb, (hQ a (hf hb)).2 hb', le_rfl⟩, hf hx.2.2, hf hy.2.2⟩⟩
+
+/-- The cone `posetCone Q u ≫ F` depends only on the elements of `Q` below `u`. -/
+theorem isLimitDiagram_posetCone_congr {C : SSet.{u}} [C.Quasicategory] {Q Q' : P → Prop} {u : P}
+    (h : ∀ v ≤ u, (Q v ↔ Q' v)) (F : nerve Pᵒᵖ ⟶ C) :
+    IsLimitDiagram (posetCone Q u ≫ F) ↔ IsLimitDiagram (posetCone Q' u ≫ F) :=
+  isLimitDiagram_posetCone_comp_iff_of_embedding OrderHom.id id F h fun b _ _ ↦ ⟨b, rfl⟩
 
 /-- If `u` itself lies in `Q`, then `F(u)` is the limit of `F` over the elements of `Q` below
 `u`. -/
