@@ -73,25 +73,26 @@ set_option backward.isDefEq.respectTransparency false in
 /-- To be left exact at a presheaf, it suffices to preserve the supplied
 pullbacks there in which both legs into the presheaf have representable
 domains. The condition uses the original Yoneda map on both legs. -/
-theorem isLeftExactAt_of_printedYoneda {A : SSet.{u}} {D : SSet.{u+1}} [D.Quasicategory]
-    (F : printedPresheaves A ⟶ D) (hF : PresheafAmbient.PreservesSmallColimits.{u,u+1} F)
-    (hC : HasSmallUniversalColimits.{u+1,u} (printedPresheaves A))
-    (hD : HasSmallUniversalColimits.{u+1,u} D)
-    (z : (printedPresheaves A) _⦋0⦌)
-    (hRep : ∀ s : (Δ[1] : SSet.{u+1}) ⊗ Δ[1] ⟶ printedPresheaves A,
+theorem isLeftExactAt_of_smallDensityCones {B C D : SSet.{v}} [C.Quasicategory] [D.Quasicategory]
+    (j : B ⟶ C) (hJ : HasSmallDensityCones.{u,v} j)
+    (hColC : PresheafAmbient.AdmitsSmallColimits.{u,v} C)
+    (F : C ⟶ D) (hF : PresheafAmbient.PreservesSmallColimits.{u,v} F)
+    (hC : HasSmallUniversalColimits.{v,u} (C))
+    (hD : HasSmallUniversalColimits.{v,u} D)
+    (z : (C) _⦋0⦌)
+    (hRep : ∀ s : (Δ[1] : SSet.{v}) ⊗ Δ[1] ⟶ C,
       IsPullbackSquare s → s.app (op ⦋0⦌) (squareShapeVertex 1 1) = z →
-      s.app (op ⦋0⦌) (squareShapeVertex 0 1) ∈ Set.range ((printedYonedaEmbedding A).app (op ⦋0⦌)) →
-      s.app (op ⦋0⦌) (squareShapeVertex 1 0) ∈ Set.range ((printedYonedaEmbedding A).app (op ⦋0⦌)) →
+      s.app (op ⦋0⦌) (squareShapeVertex 0 1) ∈ Set.range (j.app (op ⦋0⦌)) →
+      s.app (op ⦋0⦌) (squareShapeVertex 1 0) ∈ Set.range (j.app (op ⦋0⦌)) →
       IsPullbackSquare (s ≫ F)) : IsLeftExactAt F z := by
   rw [isLeftExactAt_iff_isPullbackSquare]
   intro s hs hz
-  let C := printedPresheaves A
   let e := curry s
   let f := e ≫ arrowEndpoint C 1
   have hf : SSet.yonedaEquiv (edgeEndpointPoint f 1) = z := by
     rw [pullbackSquare_vertex, show uncurry e = s from uncurry_curry s, hz]
   have hc := (isCartesianEdge_arrowTarget_iff_isPullbackSquare e).2 (by rwa [uncurry_curry])
-  have hPres := isLimitDiagram_pullbackAlong_of_printedYoneda F hF hC hD f ?_ e rfl hc
+  have hPres := isLimitDiagram_pullbackAlong_of_smallDensityCones j hJ hColC F hF hC hD f ?_ e rfl hc
   · rw [arrowCoherentSquare_eq_horn22LeftConeIsoSquare, uncurry_curry, Category.assoc] at hPres
     exact hPres
   intro b hb hCart hOther
@@ -104,27 +105,45 @@ theorem isLeftExactAt_of_printedYoneda {A : SSet.{u}} {D : SSet.{u+1}} [D.Quasic
   have hz' : SSet.yonedaEquiv (edgeEndpointPoint f' 1) = z := by
     rw [hf', ← pullbackSquare_vertex b 1 1, hb, hf]
   have hOther' : SSet.yonedaEquiv (edgeEndpointPoint f' 0) ∈
-      Set.range ((printedYonedaEmbedding A).app (op ⦋0⦌)) := by
+      Set.range (j.app (op ⦋0⦌)) := by
     rwa [hf', ← pullbackOtherLegSource_eq b]
   have hc' : IsCartesianEdge (arrowEndpoint C 1) b' :=
     (isCartesianEdge_arrowTarget_iff_isLimitDiagram b').2
       ((isLimitDiagram_arrowCoherentSquare_transpose b).2
         ((isCartesianEdge_arrowTarget_iff_isLimitDiagram b).1 hCart))
   apply (pullbackImage_transpose F b).1
-  refine isLimitDiagram_pullbackAlong_of_printedYoneda F hF hC hD f' ?_ b' rfl hc'
+  refine isLimitDiagram_pullbackAlong_of_smallDensityCones j hJ hColC F hF hC hD f' ?_ b' rfl hc'
   intro a ha hCartA hOtherA
   have hApex : (uncurry a).app (op ⦋0⦌) (squareShapeVertex 1 1) = z := by
     rw [← pullbackSquare_vertex a 1 1, ha, hz']
   have hLeft : (uncurry a).app (op ⦋0⦌) (squareShapeVertex 0 1) ∈
-      Set.range ((printedYonedaEmbedding A).app (op ⦋0⦌)) :=
+      Set.range (j.app (op ⦋0⦌)) :=
     pullbackOtherLegSource_eq a ▸ hOtherA
   have hRight : (uncurry a).app (op ⦋0⦌) (squareShapeVertex 1 0) ∈
-      Set.range ((printedYonedaEmbedding A).app (op ⦋0⦌)) := by
+      Set.range (j.app (op ⦋0⦌)) := by
     rwa [← pullbackSquare_vertex a 1 0, ha]
   have hImage := hRep _ ((isCartesianEdge_arrowTarget_iff_isPullbackSquare a).1 hCartA)
     hApex hLeft hRight
   rw [arrowCoherentSquare_eq_horn22LeftConeIsoSquare, Category.assoc]
   exact hImage
+
+set_option backward.isDefEq.respectTransparency false in
+/-- To be left exact at a presheaf, it suffices to preserve the supplied
+pullbacks there in which both legs into the presheaf have representable
+domains. The condition uses the original Yoneda map on both legs. -/
+theorem isLeftExactAt_of_printedYoneda {A : SSet.{u}} {D : SSet.{u+1}} [D.Quasicategory]
+    (F : printedPresheaves A ⟶ D) (hF : PresheafAmbient.PreservesSmallColimits.{u,u+1} F)
+    (hC : HasSmallUniversalColimits.{u+1,u} (printedPresheaves A))
+    (hD : HasSmallUniversalColimits.{u+1,u} D)
+    (z : (printedPresheaves A) _⦋0⦌)
+    (hRep : ∀ s : (Δ[1] : SSet.{u+1}) ⊗ Δ[1] ⟶ printedPresheaves A,
+      IsPullbackSquare s → s.app (op ⦋0⦌) (squareShapeVertex 1 1) = z →
+      s.app (op ⦋0⦌) (squareShapeVertex 0 1) ∈ Set.range ((printedYonedaEmbedding A).app (op ⦋0⦌)) →
+      s.app (op ⦋0⦌) (squareShapeVertex 1 0) ∈ Set.range ((printedYonedaEmbedding A).app (op ⦋0⦌)) →
+      IsPullbackSquare (s ≫ F)) : IsLeftExactAt F z :=
+  isLeftExactAt_of_smallDensityCones (printedYonedaEmbedding A)
+    (hasSmallDensityCones_printedYoneda A) (fun d ↦ exists_colimitDiagram_functorSpaces d)
+    F hF hC hD z hRep
 
 /-- The final-object cone on the original empty diagram remains limiting at
 the representable object and at its image under the supplied functor. -/

@@ -33,7 +33,7 @@ universe u v
 namespace HigherToposTheory
 
 open IntervalCorrespondence (intervalFace intervalEdge)
-open PointwiseKanExtension (linkProjection)
+open PointwiseKanExtension (relativeLink linkProjection linkEvaluation linkEvaluation_inl linkEvaluation_inr)
 
 /-- A cone in the base lifts to the literal slice with any prescribed arrow at
 its apex. The source diagram of the lift is the entire prescribed cone. -/
@@ -134,6 +134,63 @@ theorem isIso_intervalComponent_at_colimitCone {A K D : SSet.{v}} [D.Quasicatego
   have h' := (hAt (SSet.yonedaEquiv.symm x ≫ simplicialRightConeDiagram.app K)).2 hbase
   rwa [Category.assoc, SSet.yonedaEquiv_comp, Equiv.apply_symm_apply] at h'
 
+/-- Every vertex has its literal comma colimit cone at the specified bound. -/
+@[expose] def HasSmallDensityCones {B C : SSet.{v}} (j : B ⟶ C) : Prop :=
+  ∀ x : C _⦋0⦌, FunctorToTypes.Small.{u} (relativeLink j (SSet.const (X := Δ[0]) x)) ∧
+    IsColimitDiagram (linkEvaluation j (SSet.const (X := Δ[0]) x))
+
+/-- The original printed Yoneda density cones have the original smallness bound. -/
+theorem hasSmallDensityCones_printedYoneda (A : SSet.{u}) :
+    HasSmallDensityCones.{u,u+1} (printedYonedaEmbedding A) :=
+  fun x ↦ ⟨printedYonedaDensityIndex_degreewiseSmall A x, isColimitDiagram_printedYonedaDensityCone A x⟩
+
+/-- The ambient Yoneda density cones retain the original smallness bound. -/
+theorem hasSmallDensityCones_ambientYoneda (A : SSet.{u}) :
+    HasSmallDensityCones.{u,max (u+1) v} (PresheafAmbient.yoneda.{u,v} A) :=
+  fun x ↦ ⟨PresheafAmbient.densityIndex_small A x, PresheafAmbient.isColimitDiagram_densityCone A x⟩
+
+set_option backward.isDefEq.respectTransparency false in
+/-- Equivalence of a comparison between small-colimit-preserving functors on a
+literal presheaf slice is detected on the objects whose domains are representable.
+The detection uses the original small Yoneda density cone at each domain. -/
+theorem isIso_intervalComponent_of_smallDensityCones {B C D : SSet.{v}}
+    [C.Quasicategory] [D.Quasicategory] (j : B ⟶ C)
+    (hJ : HasSmallDensityCones.{u,v} j) (z : (Δ[0] : SSet.{v}) ⟶ C)
+    (T : fixedTargetArrowFiber z ⊗ (Δ[1] : SSet.{v}) ⟶ D)
+    (hT : ∀ i : Fin 2, PresheafAmbient.PreservesSmallColimits.{u,v}
+      (intervalFace (fixedTargetArrowFiber z) i ≫ T))
+    (hRep : ∀ x : (fixedTargetArrowFiber z) _⦋0⦌,
+      (fixedTargetSource z).app (op ⦋0⦌) x ∈ Set.range (j.app (op ⦋0⦌)) →
+      IsIso (HomotopyCategory.homMk (Edge.mk' (SSet.yonedaEquiv (intervalEdge x ≫ T))))) :
+    ∀ x : (fixedTargetArrowFiber z) _⦋0⦌,
+      IsIso (HomotopyCategory.homMk (Edge.mk' (SSet.yonedaEquiv (intervalEdge x ≫ T)))) := by
+  intro x
+  let b : (Δ[0] : SSet.{v}) ⟶ fixedTargetArrowFiber z := SSet.yonedaEquiv.symm x
+  let X := (fixedTargetSource z).app (op ⦋0⦌) x
+  let K := relativeLink j (SSet.const (X := Δ[0]) X)
+  let c : simplicialRightCone K ⟶ C := linkEvaluation j (SSet.const (X := Δ[0]) X)
+  obtain ⟨hK, hc⟩ := hJ X
+  have hb : b ≫ fixedTargetSource z = simplicialRightConePoint.app K ≫ c := by
+    have hA : simplicialRightConePoint.app K ≫ c = SSet.const X := linkEvaluation_inr _ _
+    rw [hA, ← SSet.yonedaEquiv_symm_zero]
+    apply SSet.yonedaEquiv.injective
+    rw [Equiv.apply_symm_apply, SSet.yonedaEquiv_comp, Equiv.apply_symm_apply]
+  obtain ⟨q, hApex, hq⟩ := exists_fixedTargetArrowFiber_cone (K := K) z b c hb
+  have hCol := isColimitDiagram_of_isColimitDiagram_comp_fixedTargetSource z q
+    (hq.symm ▸ hc)
+  let : FunctorToTypes.Small.{u} K := hK
+  have hLast := isIso_intervalComponent_at_colimitCone q T
+    (by rw [← Category.assoc q]; exact hT 0 q hCol)
+    (by rw [← Category.assoc q]; exact hT 1 q hCol) (fun k ↦ hRep _ (by
+      refine ⟨(linkProjection j (SSet.const X)).app (op ⦋0⦌) k, ?_⟩
+      change (linkProjection j (SSet.const X) ≫ j).app (op ⦋0⦌) k =
+        ((simplicialRightConeDiagram.app K ≫ q) ≫ fixedTargetSource z).app (op ⦋0⦌) k
+      have hBase : simplicialRightConeDiagram.app K ≫ c = linkProjection j (SSet.const X) ≫ j :=
+        linkEvaluation_inl _ _
+      rw [Category.assoc, hq, hBase]
+      rfl))
+  rwa [hApex, Equiv.apply_symm_apply] at hLast
+
 set_option backward.isDefEq.respectTransparency false in
 /-- Equivalence of a comparison between small-colimit-preserving functors on a
 literal presheaf slice is detected on the objects whose domains are representable.
@@ -147,29 +204,9 @@ theorem isIso_intervalComponent_of_printedYonedaDensity {A : SSet.{u}} {D : SSet
       (fixedTargetSource z).app (op ⦋0⦌) x ∈ Set.range ((printedYonedaEmbedding A).app (op ⦋0⦌)) →
       IsIso (HomotopyCategory.homMk (Edge.mk' (SSet.yonedaEquiv (intervalEdge x ≫ T))))) :
     ∀ x : (fixedTargetArrowFiber z) _⦋0⦌,
-      IsIso (HomotopyCategory.homMk (Edge.mk' (SSet.yonedaEquiv (intervalEdge x ≫ T)))) := by
-  intro x
-  let b : (Δ[0] : SSet.{u+1}) ⟶ fixedTargetArrowFiber z := SSet.yonedaEquiv.symm x
-  let X := (fixedTargetSource z).app (op ⦋0⦌) x
-  let K := printedYonedaDensityIndex A X
-  let c := printedYonedaDensityCone A X
-  have hb : b ≫ fixedTargetSource z = simplicialRightConePoint.app K ≫ c := by
-    rw [printedYonedaDensityCone_apex, ← SSet.yonedaEquiv_symm_zero]
-    apply SSet.yonedaEquiv.injective
-    rw [Equiv.apply_symm_apply, SSet.yonedaEquiv_comp, Equiv.apply_symm_apply]
-  obtain ⟨q, hApex, hq⟩ := exists_fixedTargetArrowFiber_cone z b c hb
-  have hCol := isColimitDiagram_of_isColimitDiagram_comp_fixedTargetSource z q
-    (hq.symm ▸ isColimitDiagram_printedYonedaDensityCone A X)
-  let : FunctorToTypes.Small.{u} K := printedYonedaDensityIndex_degreewiseSmall A X
-  have hLast := isIso_intervalComponent_at_colimitCone q T
-    (by rw [← Category.assoc q]; exact hT 0 q hCol)
-    (by rw [← Category.assoc q]; exact hT 1 q hCol) (fun k ↦ hRep _ (by
-      refine ⟨(linkProjection (printedYonedaEmbedding A) (SSet.const X)).app (op ⦋0⦌) k, ?_⟩
-      change (printedYonedaDensityDiagram A X).app (op ⦋0⦌) k =
-        ((simplicialRightConeDiagram.app K ≫ q) ≫ fixedTargetSource z).app (op ⦋0⦌) k
-      rw [Category.assoc, hq, printedYonedaDensityCone_diagram]
-      rfl))
-  rwa [hApex, Equiv.apply_symm_apply] at hLast
+      IsIso (HomotopyCategory.homMk (Edge.mk' (SSet.yonedaEquiv (intervalEdge x ≫ T)))) :=
+  isIso_intervalComponent_of_smallDensityCones (printedYonedaEmbedding A)
+    (hasSmallDensityCones_printedYoneda A) z T hT hRep
 
 /-- The domain of the terminal arrow of a square, i.e. the source of the leg
 opposite its projection under arrow target evaluation. -/
@@ -211,38 +248,37 @@ set_option backward.isDefEq.respectTransparency false in
 /-- The first detection in Proposition 6.1.5.2. For the literal edge `f`,
 preservation of its pullbacks can be checked against arrows whose domain is
 representable. The conclusion concerns the image of the supplied entire square. -/
-theorem isLimitDiagram_pullbackAlong_of_printedYoneda {A : SSet.{u}} {D : SSet.{u+1}} [D.Quasicategory]
-    (F : printedPresheaves A ⟶ D) (hF : PresheafAmbient.PreservesSmallColimits.{u,u+1} F)
-    (hC : HasSmallUniversalColimits.{u+1,u} (printedPresheaves A))
-    (hD : HasSmallUniversalColimits.{u+1,u} D)
-    (f : (Δ[1] : SSet.{u+1}) ⟶ printedPresheaves A)
-    (hRep : ∀ e : (Δ[1] : SSet.{u+1}) ⟶ (ihom (Δ[1] : SSet.{u+1})).obj (printedPresheaves A),
+theorem isLimitDiagram_pullbackAlong_of_smallDensityCones {B C D : SSet.{v}} [C.Quasicategory] [D.Quasicategory]
+    (j : B ⟶ C) (hJ : HasSmallDensityCones.{u,v} j)
+    (hColC : PresheafAmbient.AdmitsSmallColimits.{u,v} C)
+    (F : C ⟶ D) (hF : PresheafAmbient.PreservesSmallColimits.{u,v} F)
+    (hC : HasSmallUniversalColimits.{v,u} (C))
+    (hD : HasSmallUniversalColimits.{v,u} D)
+    (f : (Δ[1] : SSet.{v}) ⟶ C)
+    (hRep : ∀ e : (Δ[1] : SSet.{v}) ⟶ (ihom (Δ[1] : SSet.{v})).obj (C),
       e ≫ arrowEndpoint _ 1 = f → IsCartesianEdge (arrowEndpoint _ 1) e →
-      pullbackOtherLegSource e ∈ Set.range ((printedYonedaEmbedding A).app (op ⦋0⦌)) →
+      pullbackOtherLegSource e ∈ Set.range (j.app (op ⦋0⦌)) →
       IsLimitDiagram (arrowCoherentSquare e ≫ F))
-    (e : (Δ[1] : SSet.{u+1}) ⟶ (ihom (Δ[1] : SSet.{u+1})).obj (printedPresheaves A))
+    (e : (Δ[1] : SSet.{v}) ⟶ (ihom (Δ[1] : SSet.{v})).obj (C))
     (he : e ≫ arrowEndpoint _ 1 = f) (hc : IsCartesianEdge (arrowEndpoint _ 1) e) :
     IsLimitDiagram (arrowCoherentSquare e ≫ F) := by
-  let C := printedPresheaves A
-  have hpC := (hC (Δ[0] : SSet.{u+1})).1
-  have hpD := (hD (Δ[0] : SSet.{u+1})).1
+  have hpC := (hC (Δ[0] : SSet.{v})).1
+  have hpD := (hD (Δ[0] : SSet.{v})).1
   let : InnerFibration (arrowEndpoint D 1) := hpD.innerFibration
   let : (fixedTargetArrowFiber (edgeEndpointPoint (f ≫ F) 0)).Quasicategory :=
     quasicategory_of_innerFibration (pullback.snd (arrowEndpoint D 1) (edgeEndpointPoint (f ≫ F) 0))
   obtain ⟨g, G, x, hG, hComp⟩ := exists_arrowPullbackFunctor_with_component hpC e he hc
   obtain ⟨g', G', hG'⟩ := exists_arrowPullbackFunctor hpD (f ≫ F)
   obtain ⟨T, h₀, h₁, hT⟩ := exists_arrowSlicePullbackComparison hpD f F G G' hG'
-  have hExist {K : SSet.{u+1}} [FunctorToTypes.Small.{u} K] {E : SSet.{u+1}}
-      (h : PresheafAmbient.AdmitsSmallColimits.{u,u+1} E) (d : K ⟶ E) :
+  have hExist {K : SSet.{v}} [FunctorToTypes.Small.{u} K] {E : SSet.{v}}
+      (h : PresheafAmbient.AdmitsSmallColimits.{u,v} E) (d : K ⟶ E) :
       ∃ c, IsInfinityColimit d c := by
     obtain ⟨q, hq, hCol⟩ := h d
     refine ⟨(simplicialUndercategoryVertexEquiv d).symm ⟨q, hq⟩,
       (isInfinityColimit_iff_isColimitDiagram _ _).2 ?_⟩
     rw [Equiv.apply_symm_apply]
     exact hCol
-  have hColC : PresheafAmbient.AdmitsSmallColimits.{u,u+1} C :=
-    fun d ↦ exists_colimitDiagram_functorSpaces d
-  have hPres : ∀ i : Fin 2, PresheafAmbient.PreservesSmallColimits.{u,u+1} (intervalFace _ i ≫ T) := by
+  have hPres : ∀ i : Fin 2, PresheafAmbient.PreservesSmallColimits.{u,v} (intervalFace _ i ≫ T) := by
     intro i K _ q hq
     fin_cases i
     · change IsColimitDiagram (q ≫ (intervalFace _ 0 ≫ T))
@@ -255,7 +291,7 @@ theorem isLimitDiagram_pullbackAlong_of_printedYoneda {A : SSet.{u}} {D : SSet.{
         (isColimitDiagram_comp_arrowEndpointSliceMap f F 1 (hExist hColC) hF hq)
   have hIso (y : (fixedTargetArrowFiber (edgeEndpointPoint f 1)) _⦋0⦌)
       (hy : (fixedTargetSource (edgeEndpointPoint f 1)).app (op ⦋0⦌) y ∈
-        Set.range ((printedYonedaEmbedding A).app (op ⦋0⦌))) :
+        Set.range (j.app (op ⦋0⦌))) :
       IsIso (HomotopyCategory.homMk (Edge.mk' (SSet.yonedaEquiv (intervalEdge y ≫ T)))) := by
     let a := intervalEdge y ≫ G.hom ≫ pullback.fst (arrowEndpoint C 1) f
     apply (hT y).2
@@ -267,7 +303,27 @@ theorem isLimitDiagram_pullbackAlong_of_printedYoneda {A : SSet.{u}} {D : SSet.{
     have hCart : IsCartesianEdge (arrowEndpoint C 1) a :=
       (hpC.isCartesianEdge_iff_of_isPullback (IsPullback.of_hasPullback (arrowEndpoint C 1) f) _).1 (hG y)
     exact hRep a hb hCart ((pullbackOtherLegSource_component G y).symm ▸ hy)
-  have hh := (hT x).1 (isIso_intervalComponent_of_printedYonedaDensity _ T hPres hIso x)
+  have hh := (hT x).1 (isIso_intervalComponent_of_smallDensityCones j hJ _ T hPres hIso x)
   rwa [hComp] at hh
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The first detection in Proposition 6.1.5.2. For the literal edge `f`,
+preservation of its pullbacks can be checked against arrows whose domain is
+representable. The conclusion concerns the image of the supplied entire square. -/
+theorem isLimitDiagram_pullbackAlong_of_printedYoneda {A : SSet.{u}} {D : SSet.{u+1}} [D.Quasicategory]
+    (F : printedPresheaves A ⟶ D) (hF : PresheafAmbient.PreservesSmallColimits.{u,u+1} F)
+    (hC : HasSmallUniversalColimits.{u+1,u} (printedPresheaves A))
+    (hD : HasSmallUniversalColimits.{u+1,u} D)
+    (f : (Δ[1] : SSet.{u+1}) ⟶ printedPresheaves A)
+    (hRep : ∀ e : (Δ[1] : SSet.{u+1}) ⟶ (ihom (Δ[1] : SSet.{u+1})).obj (printedPresheaves A),
+      e ≫ arrowEndpoint _ 1 = f → IsCartesianEdge (arrowEndpoint _ 1) e →
+      pullbackOtherLegSource e ∈ Set.range ((printedYonedaEmbedding A).app (op ⦋0⦌)) →
+      IsLimitDiagram (arrowCoherentSquare e ≫ F))
+    (e : (Δ[1] : SSet.{u+1}) ⟶ (ihom (Δ[1] : SSet.{u+1})).obj (printedPresheaves A))
+    (he : e ≫ arrowEndpoint _ 1 = f) (hc : IsCartesianEdge (arrowEndpoint _ 1) e) :
+    IsLimitDiagram (arrowCoherentSquare e ≫ F) :=
+  isLimitDiagram_pullbackAlong_of_smallDensityCones (printedYonedaEmbedding A)
+    (hasSmallDensityCones_printedYoneda A) (fun d ↦ exists_colimitDiagram_functorSpaces d)
+    F hF hC hD f hRep e he hc
 
 end HigherToposTheory
