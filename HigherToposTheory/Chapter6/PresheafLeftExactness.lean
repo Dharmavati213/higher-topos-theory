@@ -58,6 +58,11 @@ Formalization of [HTT Proposition 6.1.5.2](https://www.math.ias.edu/~lurie/paper
 if `D` is a small quasicategory admitting finite limits (`AdmitsFiniteColimits D.op`) and `Y`
 is an ∞-topos, then a small-colimit-preserving functor `F : P(D) ⟶ Y` is left exact whenever
 `yoneda D ≫ F` is left exact.
+
+The printed statement (targets satisfying the Giraud axioms) is
+`HigherToposTheory.PresheafAmbient.isLeftExact_of_yoneda_giraud`, which is the canonical
+ledger entry for 6.1.5.2. The ∞-topos form here is kept because the implication from
+Definition 6.1.0.4 to the Giraud axioms (part of Theorem 6.1.0.6) is not yet formalized.
 -/
 
 public section
