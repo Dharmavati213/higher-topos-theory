@@ -1620,7 +1620,8 @@ theorem cartesianClassifierCoefficientProvider_of_ambientFibrant
 /-- The pullback of the actual ambient marked projection is Cartesian fibrant. -/
 theorem cartesianClassifierPullback_rlp (p : S ⟶ catInfinity.{u}.op) :
     MarkedSSet.markedAnodyne.rlp (cartesianClassifierPullback p).hom :=
-  MarkedSSet.markedAnodyne.rlp.pullback_snd _ _ rlp_markedAnodyne_ambientMarkedUniversalProjection
+  MarkedSSet.markedAnodyne.rlp.pullback_snd _ _
+    rlp_markedAnodyne_ambientMarkedUniversalProjection_classifier
 
 /-- The literal classifier point-slice comparison is a simplicial homotopy
 equivalence on every strict vertex fiber. -/

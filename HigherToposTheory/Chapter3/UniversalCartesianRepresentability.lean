@@ -116,7 +116,7 @@ private def unstraighteningTerminalIso {S : SSet.{v}} {B : SmallSimplicialCatego
 
 /-- Marked coherent unstraightening of an objectwise naturally marked quasicategory diagram
 has the right lifting property against all marked anodyne maps. -/
-theorem rlp_markedAnodyne_coherentMarkedUnstraightening
+theorem rlp_markedAnodyne_coherentMarkedUnstraightening_of_naturalValues
     {S : SSet.{v}} {B : SmallSimplicialCategory.{v}}
     (φ : coherentRealization.obj S ⟶ B) (F : MarkedSimplicialPresheafDiagram B)
     (hF : ∀ b : B, (F.value b).obj.Quasicategory ∧
@@ -164,9 +164,9 @@ theorem rlp_markedAnodyne_coherentMarkedUnstraightening
   exact Category.comp_id b
 
 /-- The ambient universal marked projection lifts against all marked anodyne maps. -/
-theorem rlp_markedAnodyne_ambientMarkedUniversalProjection :
+theorem rlp_markedAnodyne_ambientMarkedUniversalProjection_classifier :
     MarkedSSet.markedAnodyne.rlp ambientMarkedUniversalProjection.{u}.hom := by
-  apply rlp_markedAnodyne_coherentMarkedUnstraightening
+  apply rlp_markedAnodyne_coherentMarkedUnstraightening_of_naturalValues
   intro b
   let C := (show SmallQuasicategory.{u}ᵒᵖ from b).unop
   let K := (SSet.uliftFunctor.{u + 1, u}).obj C.1
@@ -186,18 +186,18 @@ theorem rlp_markedAnodyne_ambientMarkedUniversalProjection :
   exact key e
 
 /-- The ambient universal projection is a Cartesian fibration over `ambientOppositeCatInfinity`. -/
-theorem isCartesianFibration_ambientUniversalProjection :
+theorem isCartesianFibration_ambientUniversalProjection_classifier :
     IsCartesianFibration ambientUniversalProjection.{u}.hom :=
   ((MarkedSSet.rlp_markedAnodyne_toSharp_iff _ _).1
-    rlp_markedAnodyne_ambientMarkedUniversalProjection.{u}).1
+    rlp_markedAnodyne_ambientMarkedUniversalProjection_classifier.{u}).1
 
 /-- The ambient marked universal projection carries precisely the natural Cartesian marking. -/
-theorem ambientMarkedUniversalProjection_eq_natural :
+theorem ambientMarkedUniversalProjection_eq_natural_classifier :
     ambientMarkedUniversalProjection.{u}.left =
       MarkedSSet.natural ambientUniversalProjection.{u}.hom
-        isCartesianFibration_ambientUniversalProjection.{u} := by
+        isCartesianFibration_ambientUniversalProjection_classifier.{u} := by
   obtain ⟨hp, hEq⟩ := (MarkedSSet.rlp_markedAnodyne_toSharp_iff_eq_natural _ _).1
-    rlp_markedAnodyne_ambientMarkedUniversalProjection.{u}
+    rlp_markedAnodyne_ambientMarkedUniversalProjection_classifier.{u}
   exact hEq
 
 /-! ### Fibrewise sharp mapping spaces `fibrewiseSharpMap` -/
