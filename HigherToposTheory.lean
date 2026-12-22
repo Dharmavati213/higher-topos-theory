@@ -880,6 +880,7 @@ public import HigherToposTheory.Chapter5.SpaceTensors
 public import HigherToposTheory.Chapter5.SpaceTensorNaturality
 public import HigherToposTheory.Chapter5.SpaceTensorRepresentingIso
 public import HigherToposTheory.Chapter5.SiftedColimitProducts
+public import HigherToposTheory.Chapter5.SiftedSpaceLimits
 public import HigherToposTheory.Chapter5.AssociatedRelativeOvercategory
 public import HigherToposTheory.Chapter5.CocartesianParametrizedOvercategories
 public import HigherToposTheory.Chapter5.CocartesianSectionPullback
