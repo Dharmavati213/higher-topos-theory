@@ -1,21 +1,51 @@
 module
 
 public import HigherToposTheory.Chapter7.CellLikeSheafMaps
+public import Mathlib.Analysis.Normed.Module.Basic
+public import Mathlib.Analysis.Convex.Basic
 public import Mathlib.Topology.Homotopy.Contractible
+public import Mathlib.Topology.UnitInterval
 
 import HigherToposTheory.Chapter1.SingularKanComplex
 import HigherToposTheory.Chapter1.SingularWeakEquivalences
 import HigherToposTheory.Chapter5.FullyFaithfulLeftAdjoints
 import HigherToposTheory.Chapter5.LeftAdjointUniqueness
+import HigherToposTheory.Chapter7.HypercompleteSheaves
 import HigherToposTheory.Chapter7.LeftAdjointableReflections
 import HigherToposTheory.Chapter7.SpacesPointClasses
 import HigherToposTheory.Chapter7.StrictSheafMorphisms
+import HigherToposTheory.Chapter7.CoveringDimensionSpheres
+import Mathlib.Analysis.Convex.Contractible
 import Mathlib.CategoryTheory.Adjunction.FullyFaithful
 import all HigherToposTheory.Chapter7.EffectiveEpimorphismLocalSections
 import all HigherToposTheory.Chapter7.RelativeSingularSectionsSheaf
 
 /-!
 # Contractible spaces have trivial shape
+
+Let `X` be a locally compact Hausdorff space of finite covering dimension whose open subsets are
+paracompact. We show that `X` has trivial shape if `X` is contractible and has a basis of
+contractible open subsets. In other words, `K ⟶ Γ(X, K)` is an equivalence for every space `K`, where
+the target is the space of global sections of the constant sheaf.
+
+* `hasTrivialSheafShape_of_contractibleSpace`: the statement above.
+* `hasTrivialSheafShape_of_convex`: locally compact convex subsets of finite covering dimension of a
+  normed space have trivial shape.
+* `hasTrivialSheafShape_unitInterval`: the unit interval has trivial shape.
+
+## Proof
+
+Let `T` be a topological space. By [HTT Proposition
+7.1.3.14](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=715) the simplicial presheaf
+`V ↦ Sing Map(V, T)` is a sheaf `G` on `X`. Let `x` be a point of `X`. Restriction to `x` is a
+morphism `e` from `G` to the direct image of the corresponding sheaf on a point, and `e` is an
+equivalence on the sections over contractible neighbourhoods of `x`. So `e` is an equivalence on
+global sections and on stalks at `x`. It follows formally that the counit `c(Γ(G)) ⟶ G` is an
+equivalence on stalks at `x`, where `c` is the constant sheaf functor
+(`isIso_map_counit_app`). Since the dimension is finite, the counit is an equivalence, and hence so is
+the unit at `Γ(G)`. For `T = |K|` the space `Γ(G)` is equivalent to `K`.
+
+The basis of contractible open subsets is used to compute the stalks of `G`.
 -/
 
 public section
@@ -412,6 +442,31 @@ theorem hasTrivialSheafShape_of_contractibleSpace {n : ℕ} (hX : HasCoveringDim
   have := isIso_counit_singularSheaf |A.obj| hX hB adj
   have h := adj.right_triangle_components (HomotopyCategory.mk (singularSheaf |A.obj| X))
   exact IsIso.of_isIso_fac_right (hh := IsIso.id _) h
+
+/-- **Convex sets have trivial shape.** Let `s` be a nonempty convex subset of a normed space which is
+locally compact and of finite covering dimension. Then `s` has trivial shape. -/
+theorem hasTrivialSheafShape_of_convex {E : Type u} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {s : Set E} (hs : Convex ℝ s) (hne : s.Nonempty) [LocallyCompactSpace s] {n : ℕ}
+    (hn : HasCoveringDimLE s n) : HasTrivialSheafShape (ULift.{u + 1} s) := by
+  have := paracompactSpace_opens_of_metrizableSpace s
+  have := hs.contractibleSpace hne
+  refine hasTrivialSheafShape_of_contractibleSpace hn fun x U hx ↦ ?_
+  obtain ⟨ε, hε, hU⟩ := Metric.isOpen_iff.1 U.isOpen x hx
+  let V : Opens s := ⟨Metric.ball x ε, Metric.isOpen_ball⟩
+  let e : V ≃ₜ (Metric.ball (x : E) ε ∩ s : Set E) :=
+    { toFun v := ⟨v.1.1, v.2, v.1.2⟩
+      invFun v := ⟨⟨v.1, v.2.2⟩, v.2.1⟩
+      left_inv _ := rfl
+      right_inv _ := rfl
+      continuous_toFun := by fun_prop
+      continuous_invFun := by fun_prop }
+  have := ((convex_ball (x : E) ε).inter hs).contractibleSpace ⟨x, Metric.mem_ball_self hε, x.2⟩
+  exact ⟨V, hU, Metric.mem_ball_self hε, e.contractibleSpace⟩
+
+/-- The unit interval has trivial shape. -/
+theorem hasTrivialSheafShape_unitInterval : HasTrivialSheafShape (ULift.{1} I) :=
+  hasTrivialSheafShape_of_convex (convex_Icc 0 1) ⟨0, unitInterval.zero_mem⟩
+    hasCoveringDimLE_one_unitInterval
 
 end Contractible
 

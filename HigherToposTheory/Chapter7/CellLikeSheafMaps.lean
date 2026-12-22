@@ -12,6 +12,8 @@ import HigherToposTheory.Chapter5.AdjunctionEquivalences
 import HigherToposTheory.Chapter5.FullyFaithfulLeftAdjoints
 import HigherToposTheory.Chapter5.LeftAdjointUniqueness
 import HigherToposTheory.Chapter5.RightAdjointUniqueness
+import HigherToposTheory.Chapter6.SubterminalSpaceDiagrams
+import HigherToposTheory.Chapter7.ClosedSubspaceSheaves
 import HigherToposTheory.Chapter7.DirectImageStalks
 import HigherToposTheory.Chapter7.HypercompleteSheaves
 import HigherToposTheory.Chapter7.LeftAdjointableReflections
@@ -34,6 +36,7 @@ This is a form for topological spaces of [HTT Corollary
 * `isFullyFaithful_sheafPullback_iff_forall_hasTrivialSheafShape`: if `Y` is moreover paracompact of
   finite covering dimension, then the converse holds as well. The converse only uses that `Shv(Y)`
   is hypercomplete, see `isFullyFaithful_sheafPullback_of_hasTrivialSheafShape_fibre`.
+* `isFullyFaithful_sheafPullback_fst`: the case of a projection `Y × K ⟶ Y`.
 * `isIso_map_sheafPullback_iff_isStalkEquivalence`: the inverse image to a point is the stalk.
 * `isIso_unit_map_sheafEvaluation`: if `p^*` is fully faithful, then `Γ(V, F) ⟶ Γ(p⁻¹ V, p^* F)` is
   an equivalence (Vietoris–Begle).
@@ -54,7 +57,7 @@ open HigherToposTheory.CompactOrOpen (sheavesToKSheaves)
 open HigherToposTheory.FunctorFilteredColimits
 open HigherToposTheory.KSheafLocality
 open SSet.HomotopyCategory (homMk)
-open LeanFormalizations.Quasicategories (exists_edge_of_homotopyCategory_hom)
+open LeanFormalizations.Quasicategories (IsFinal exists_edge_of_homotopyCategory_hom)
 open scoped Simplicial
 
 universe v₁ v₂ v₃ v₄ u₁ u₂ u₃ u₄ u
@@ -182,6 +185,37 @@ theorem hasTrivialSheafShape_iff_areHomotopic :
       AreHomotopic (constantSheafFunctor X ≫ sheafGlobalSections X spaces.{u}) (𝟙 _) :=
   (hasTrivialSheafShape_iff_isFullyFaithful X).trans
     (constantSheafFunctor_isLeftAdjoint X).isFullyFaithful_iff_areHomotopic_id
+
+variable {X} in
+omit [Small.{u} X] in
+private theorem isFinal_globalSections_of_isEmpty [IsEmpty X]
+    (F : (sheavesOfSpace X spaces.{u} : SSet.{u + 1}) _⦋0⦌) :
+    IsFinal spaces.{u} ((sheafGlobalSections X spaces.{u}).app (op ⦋0⦌) F) := by
+  have h : (sheafGlobalSections X spaces.{u}).app (op ⦋0⦌) F = sheafValue F ⊤ := by
+    refine Eq.trans ?_ (evalAtVertex_functionSpaceVertexEquiv (sheafDiagram F) (posetOpVertex ⊤))
+    rw [sheafDiagram, Equiv.apply_symm_apply]
+    rfl
+  have h' : (⊤ : Opens X) = ⊥ := Opens.ext (Set.eq_empty_of_isEmpty _)
+  rw [h, h']
+  exact (isSheaf_sheafDiagram F).isFinal_bot
+
+variable {X} in
+/-- A space of trivial shape is nonempty. -/
+theorem HasTrivialSheafShape.nonempty (h : HasTrivialSheafShape X) : Nonempty X := by
+  by_contra hX
+  rw [not_nonempty_iff] at hX
+  obtain ⟨e⟩ := ((hasTrivialSheafShape_iff_areHomotopic X).1 h).nonempty_mapHomotopyCategory_iso
+  let K : spaces.{u} _⦋0⦌ := spaces.ofKan (discreteKan PEmpty.{u + 1})
+  let K' := (constantSheafFunctor X ≫ sheafGlobalSections X spaces.{u}).app (op ⦋0⦌) K
+  let a : HomotopyCategory.mk K' ⟶ HomotopyCategory.mk K :=
+    e.hom.app (HomotopyCategory.mk K) ≫
+      eqToHom (congrArg (fun G ↦ G.toFunctor.obj (HomotopyCategory.mk K)) (hoFunctor.map_id _))
+  obtain ⟨f, -⟩ := exists_edge_of_homotopyCategory_hom a
+  have f : Edge K' K := f
+  obtain ⟨g⟩ := (nonempty_edge_onePointSpace_iff K').2
+    (nonempty_vertex_of_isFinal_spaces (isFinal_globalSections_of_isEmpty _))
+  obtain ⟨k⟩ := (nonempty_edge_onePointSpace_iff K).1 ⟨g.comp f⟩
+  exact k.elim
 
 variable {X} in
 /-- `Shv(X)` has trivial shape if and only if the inverse image functor `q^* : Shv(∗) ⟶ Shv(X)` is
@@ -475,6 +509,14 @@ theorem hasTrivialSheafShape_preimage_of_isFullyFaithful (hp : IsProperMap p)
   exact hasTrivialSheafShape_fibre_of_isFullyFaithful (isProperMap_uliftContinuousMap hp) h
     (injective_fibreInclusion p y) (range_fibreInclusion p ⟨y⟩)
 
+/-- A proper map `p` with fully faithful `p^*` is surjective. For example, `p^*` is not fully faithful
+if `p` is the inclusion of a proper closed subset. -/
+theorem surjective_of_isFullyFaithful_sheafPullback (hp : IsProperMap p)
+    (h : SimplicialMap.IsFullyFaithful (sheafPullback (uliftContinuousMap.{u, u + 1} p))) :
+    Function.Surjective p := fun y ↦
+  have ⟨⟨x⟩⟩ := (hasTrivialSheafShape_preimage_of_isFullyFaithful hp h y).nonempty
+  ⟨x.1, x.2⟩
+
 /-- **Maps with fibres of trivial shape.** Let `p : X ⟶ Y` be a proper map of Hausdorff spaces, with
 `Y` locally compact, paracompact and of finite covering dimension. Then `p^* : Shv(Y) ⟶ Shv(X)` is
 fully faithful if and only if every fibre of `p` has trivial shape. Compare [HTT Corollary
@@ -491,6 +533,28 @@ theorem isFullyFaithful_sheafPullback_iff_forall_hasTrivialSheafShape [Paracompa
     hY.hypercompletion_eq_top_of_paracompactSpace (isProperMap_uliftContinuousMap hp)
     (W := fun y ↦ ULift.{u + 1} (p ⁻¹' {y.down})) (j := fun y ↦ fibreInclusion p y.down)
     (fun y ↦ injective_fibreInclusion p y.down) (range_fibreInclusion p) fun y ↦ h y.down
+
+omit [T2Space X] in
+/-- **Homotopy invariance.** Let `Y` be a locally compact and paracompact Hausdorff space of finite
+covering dimension, and let `K` be a compact Hausdorff space of trivial shape, for example the unit
+interval. Then the inverse image along the projection `Y × K ⟶ Y` is fully faithful. -/
+theorem isFullyFaithful_sheafPullback_fst [ParacompactSpace Y] {n : ℕ} (hY : HasCoveringDimLE Y n)
+    {K : Type u} [TopologicalSpace K] [T2Space K] [CompactSpace K]
+    (hK : HasTrivialSheafShape (ULift.{u + 1} K)) :
+    SimplicialMap.IsFullyFaithful
+      (sheafPullback (uliftContinuousMap.{u, u + 1} (.fst : C(Y × K, Y)))) := by
+  refine isFullyFaithful_sheafPullback_of_hasTrivialSheafShape_fibre
+    hY.hypercompletion_eq_top_of_paracompactSpace (isProperMap_uliftContinuousMap
+      (p := (.fst : C(Y × K, Y))) isProperMap_fst_of_compactSpace) (W := fun _ ↦ ULift.{u + 1} K)
+    (j := fun y ↦ uliftContinuousMap ⟨fun k ↦ (y.down, k), by fun_prop⟩) (fun y a b h ↦ ?_)
+    (fun y ↦ ?_) fun _ ↦ hK
+  · exact ULift.down_injective (congrArg (fun z ↦ z.down.2) h)
+  · ext z
+    constructor
+    · rintro ⟨w, rfl⟩
+      rfl
+    · intro hz
+      exact ⟨⟨z.down.2⟩, ULift.down_injective (Prod.ext (congrArg ULift.down hz).symm rfl)⟩
 
 end FiniteDimension
 
