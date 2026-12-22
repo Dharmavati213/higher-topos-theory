@@ -1626,3 +1626,6 @@ public import HigherToposTheory.Chapter6.PresheafConeComparison
 public import HigherToposTheory.Chapter6.RightKanExtensionLocality
 public import HigherToposTheory.Chapter6.SheavesOnDisjointFamilies
 public import HigherToposTheory.Chapter6.CanonicalSheafProducts
+public import HigherToposTheory.Chapter6.DescentToDiscreteObjects
+public import HigherToposTheory.Chapter6.DiscreteObjectLimits
+public import HigherToposTheory.Chapter7.EffectiveEpimorphismZeroTruncation
