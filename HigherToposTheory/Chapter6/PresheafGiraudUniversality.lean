@@ -1,6 +1,7 @@
 module
 
-public import HigherToposTheory.Chapter6.PresheafUniversalColimits
+public import HigherToposTheory.Chapter6.PresheafDisjointCoproducts
+public import HigherToposTheory.Chapter6.TopologicalLocalizations.PresheafUniversalColimits
 public import HigherToposTheory.Chapter6.SpacesUniversalColimits
 public import HigherToposTheory.Chapter6.SpacesDisjointCoproducts
 public import HigherToposTheory.Chapter6.PresheafGiraudLimits
@@ -171,7 +172,7 @@ theorem PresheafAmbient.hasSmallUniversalColimits (A : SSet.{u}) :
   let V := ambientLift.{u,w}
   let P := presheaves.{u,w} A
   have hNative : HasSmallUniversalColimits.{u+1,u} C :=
-    hasSmallUniversalColimits_printedPresheaves A spaces_hasSmallUniversalColimits_original
+    presheaves_hasSmallUniversalColimits A
   have hp : IsCartesianFibration (arrowEndpoint P 1) := by
     apply isCartesianFibration_arrowTarget_iff_cospanLimits.2
     intro d
