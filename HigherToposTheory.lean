@@ -1301,3 +1301,4 @@ public import HigherToposTheory.Chapter5.FilteredSpaceLimitConverse
 public import HigherToposTheory.Chapter5.ColimitFunctorLimitDiagrams
 public import HigherToposTheory.Chapter5.FilteredColimitLimitDiagrams
 public import HigherToposTheory.Chapter7.CoherentGlobalSections
+public import HigherToposTheory.Chapter7.LeftExactFilteredColimits
