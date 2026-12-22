@@ -1338,6 +1338,7 @@ public import HigherToposTheory.Chapter6.GeometricMorphismDuality
 public import HigherToposTheory.Chapter6.PresheafLeftExactness
 public import HigherToposTheory.Chapter6.PresheafRightAdjoints
 public import HigherToposTheory.Chapter6.ToposCotensors
+public import HigherToposTheory.Chapter6.FiniteLimitCompletion
 public import HigherToposTheory.Chapter6.SubterminalPresheaves
 public import HigherToposTheory.Chapter6.SubterminalSpaceDiagrams
 public import HigherToposTheory.Chapter6.SliceConnectivity
