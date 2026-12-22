@@ -6,7 +6,9 @@ import HigherToposTheory.Chapter4.Cofinality
 import HigherToposTheory.Chapter5.SpacesEdgeTransport
 import HigherToposTheory.Chapter5.StrictArrowDiagrams
 import HigherToposTheory.Chapter6.EffectiveEpimorphisms
+import HigherToposTheory.Chapter7.DirectImageSheaves
 import HigherToposTheory.Chapter7.LeftAdjointableReflections
+import HigherToposTheory.Chapter7.SkyscraperSheaves
 import HigherToposTheory.Chapter7.SpacesEffectiveEpimorphisms
 import HigherToposTheory.Chapter7.StrictSheavesOfSpace
 import LeanFormalizations.Quasicategories.FilteredColimitKanHomotopyEquivalences
@@ -48,7 +50,12 @@ isomorphism of functors on homotopy categories given by the homotopy between the
 - `isEffectiveEpimorphism_germEdge`: the map of germs is an effective epimorphism if `f` lifts path
   components of sections near `Y`.
 - `ClosedGermDatum.isGermEquivalence_of_liftsSectionComponents`: HTT Corollary 7.1.5.6 with the
-  case `n = 0` replaced by the path-lifting condition of HTT Corollary 7.1.5.5.
+  case `n = 0` replaced by the path-lifting condition.
+- `ClosedGermDatum.ExtendsSectionComponents`, `liftsSectionComponents_of_extendsSectionComponents`:
+  the conclusion of HTT Corollary 7.1.5.5 (as stated in Book PR #1441) implies the path-lifting
+  condition; `ClosedGermDatum.extendsSectionComponents_mk` checks that it is that statement.
+- `ClosedGermDatum.isGermEquivalence_of_extendsSectionComponents`: HTT Corollary 7.1.5.6 with the
+  case `n = 0` given by the conclusion of HTT Corollary 7.1.5.5.
 -/
 
 public section
@@ -415,6 +422,148 @@ theorem ClosedGermDatum.isGermEquivalence_of_liftsSectionComponents (S : Set Clo
     IsGermEquivalence d.u d.liftedY :=
   ClosedGermDatum.isGermEquivalence_of_isFiberProductClosed S hW
     (fun d hd ↦ isEffectiveEpimorphism_germEdge (h0 d hd)) hstep hd
+
+/-! ### HTT Corollary 7.1.5.5 as path lifting -/
+
+/-- An edge of `spaces` whose simplex is degenerate at `c` is, up to the identifications of its
+endpoints with `c`, the identity. -/
+private theorem spacesHom_app_of_edge_eq_id {a b c : spaces.{u} _⦋0⦌} (e : Edge a b)
+    (h : e.edge = (Edge.id c).edge) (ha : a = c) (hb : b = c)
+    (x : (spaces.vertexEquiv a).obj _⦋0⦌) :
+    (eqToHom (congrArg (fun z ↦ (spaces.vertexEquiv z).obj) hb)).app _ ((spacesHom e).hom.app _ x) =
+      (eqToHom (congrArg (fun z ↦ (spaces.vertexEquiv z).obj) ha)).app _ x := by
+  subst ha hb
+  obtain rfl : e = Edge.id _ := Edge.ext h
+  rw [spacesHom_id]
+  rfl
+
+/-- A sheaf takes a morphism `op A ⟶ op B` between two copies of the whole space to the identity
+edge. -/
+private theorem sheafDiagram_mk₁_eq_id {Z : Type v} [TopologicalSpace Z] {C : SSet.{v}}
+    (G : (sheavesOfSpace Z C : SSet.{v}) _⦋0⦌) {A B : Opens Z} (g : op A ⟶ op B) (hA : A = ⊤)
+    (hB : B = ⊤) :
+    (sheafDiagram G).app (op ⦋1⦌) (ComposableArrows.mk₁ g) = (Edge.id (sheafValue G ⊤)).edge := by
+  subst hA hB
+  obtain rfl : g = 𝟙 _ := Subsingleton.elim _ _
+  exact congrArg Edge.edge ((congrArg (fun e ↦ Edge.map e (sheafDiagram G))
+    (nerve.edgeMk_id (op (⊤ : Opens Z)))).trans (Edge.map_id _ _))
+
+/-- Equal path components after an identification of simplicial sets. -/
+private theorem π₀_mk_eq_of_eqToHom {A B : SSet.{u}} (p : A = B) {x y : A _⦋0⦌}
+    (h : π₀.mk ((eqToHom p).app _ x) = π₀.mk ((eqToHom p).app _ y)) : π₀.mk x = π₀.mk y := by
+  subst p
+  exact h
+
+namespace ClosedGermDatum
+
+/-- The inclusion `i : Y ⟶ X` of a datum, on universe lifts. -/
+abbrev incl (d : ClosedGermDatum.{u}) : C(ULift.{u + 1} d.Y, ULift.{u + 1} d.X) :=
+  uliftContinuousMap.{u, u + 1} (⟨Subtype.val, continuous_subtype_val⟩ : C(d.Y, d.X))
+
+/-- The conclusion of
+[HTT Corollary 7.1.5.5](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=725) for a datum:
+every global section `η₀` of `G` is, up to a path, the image under `u` of a section `η ∈ F(U)` on
+an open neighbourhood `U` of `Y`. Here `(i_* G)(U) = G(i⁻¹ U) = G(Y)`. This is
+the statement of `exists_open_section_samePathComponent_of_cellularRepresentation` in Book PR
+#1441, which derives it from HTT Corollary 7.1.4.4 and Proposition 7.1.5.1. -/
+@[expose] def ExtendsSectionComponents (d : ClosedGermDatum.{u}) : Prop :=
+  ∀ η₀ : (sheafSections d.G ⊤) _⦋0⦌,
+    ∃ (U : Opens (ULift.{u + 1} d.X)) (hpre : preimageOpens d.incl U = ⊤)
+      (η : (sheafSections d.F U) _⦋0⦌),
+      π₀.mk ((eqToHom (by rw [sheafSections, sheafValue_sheafDirectImage, hpre]) :
+          sheafSections ((sheafDirectImage d.incl spaces.{u}).app (op ⦋0⦌) d.G) U ⟶
+            sheafSections d.G ⊤).app (op ⦋0⦌)
+        ((spacesHom (sheafValueMap d.u U)).hom.app (op ⦋0⦌) η)) = π₀.mk η₀
+
+private theorem preimageOpens_incl_eq_top (d : ClosedGermDatum.{u})
+    {U : Opens (ULift.{u + 1} d.X)} (hU : d.liftedY ⊆ U) : preimageOpens d.incl U = ⊤ := by
+  ext ⟨y⟩
+  exact ⟨fun _ ↦ trivial, fun _ ↦ hU (show y.1 ∈ d.Y from y.2)⟩
+
+private theorem liftedY_subset_of_preimageOpens_incl_eq_top (d : ClosedGermDatum.{u})
+    {U : Opens (ULift.{u + 1} d.X)} (hU : preimageOpens d.incl U = ⊤) : d.liftedY ⊆ U :=
+  fun x hx ↦ (show (⟨⟨x.down, hx⟩⟩ : ULift.{u + 1} d.Y) ∈ preimageOpens d.incl U from
+    hU ▸ trivial)
+
+/-- **HTT Corollary 7.1.5.5 gives path lifting near `Y`.** If every global section of `G` is, up
+to a path, the image of a section of `F` near `Y`, then `u : F ⟶ i_* G` lifts path components of
+sections near `Y`. -/
+theorem liftsSectionComponents_of_extendsSectionComponents (d : ClosedGermDatum.{u})
+    (h : d.ExtendsSectionComponents) : LiftsSectionComponents d.u d.liftedY := by
+  let H := (sheafDirectImage d.incl spaces.{u}).app (op ⦋0⦌) d.G
+  have hval {U : Opens (ULift.{u + 1} d.X)} (hU : preimageOpens d.incl U = ⊤) :
+      sheafValue H U = sheafValue d.G ⊤ := by
+    rw [sheafValue_sheafDirectImage, hU]
+  have hres {W V : Opens (ULift.{u + 1} d.X)} (hWV : W ≤ V) (hV : preimageOpens d.incl V = ⊤)
+      (hW : preimageOpens d.incl W = ⊤) (x : (sheafSections H V) _⦋0⦌) :
+      (eqToHom (congrArg (fun z ↦ (spaces.vertexEquiv z).obj) (hval hW))).app _
+          ((spacesHom (sheafRestriction H hWV)).hom.app _ x) =
+        (eqToHom (congrArg (fun z ↦ (spaces.vertexEquiv z).obj) (hval hV))).app _ x := by
+    refine spacesHom_app_of_edge_eq_id _ ?_ (hval hV) (hval hW) x
+    change (sheafDiagram H).app (op ⦋1⦌) (ComposableArrows.mk₁ (homOfLE hWV).op) = _
+    rw [sheafDiagram_sheafDirectImage]
+    let P := (preimageOpens d.incl).monotone.functor.op
+    have e : (nerveMap P).app (op ⦋1⦌) (ComposableArrows.mk₁ (homOfLE hWV).op) =
+        ComposableArrows.mk₁ (P.map (homOfLE hWV).op) :=
+      ComposableArrows.ext₁ rfl rfl rfl
+    exact (congrArg ((sheafDiagram d.G).app (op ⦋1⦌)) e).trans
+      (sheafDiagram_mk₁_eq_id d.G (P.map (homOfLE hWV).op) hV hW)
+  intro V hV η₀
+  have hpreV := d.preimageOpens_incl_eq_top hV
+  obtain ⟨U, hpre, η, hη⟩ := h ((eqToHom (congrArg (fun z ↦ (spaces.vertexEquiv z).obj)
+    (hval hpreV))).app _ η₀)
+  have hYU := d.liftedY_subset_of_preimageOpens_incl_eq_top hpre
+  have hYW : d.liftedY ⊆ (U ⊓ V : Opens (ULift.{u + 1} d.X)) := fun x hx ↦ ⟨hYU hx, hV hx⟩
+  have hpreW := d.preimageOpens_incl_eq_top hYW
+  refine ⟨U ⊓ V, inf_le_right, hYW,
+    (sheafSectionsRestriction d.F (inf_le_left : U ⊓ V ≤ U)).app _ η, ?_⟩
+  refine π₀_mk_eq_of_eqToHom (congrArg (fun z ↦ (spaces.vertexEquiv z).obj) (hval hpreW)) ?_
+  rw [hres inf_le_right hpreV hpreW, ← hη, ← hres inf_le_left hpre hpreW, ← mapπ₀_mk,
+    ← mapπ₀_mk (eqToHom _)]
+  refine congrArg _ ?_
+  have hnat := mapπ₀_sheafSectionsMap_restriction d.u (inf_le_left : U ⊓ V ≤ U) (π₀.mk η)
+  rw [mapπ₀_mk, mapπ₀_mk, mapπ₀_mk, mapπ₀_mk] at hnat
+  exact hnat
+
+/-- The conclusion of `exists_open_section_samePathComponent_of_cellularRepresentation` (HTT
+Corollary 7.1.5.5 in Book PR #1441), stated verbatim for its variables, is the condition
+`ExtendsSectionComponents` for the corresponding datum. -/
+theorem extendsSectionComponents_mk {X : Type u} [TopologicalSpace X] [T2Space X]
+    [ParacompactSpace X] {Y : Set X} (hY : IsClosed Y)
+    {F : (sheavesOfSpace (ULift.{u + 1} X) spaces.{u} : SSet.{u + 1}) _⦋0⦌}
+    {iStarF : (sheavesOfSpace (ULift.{u + 1} (TopCat.of Y)) spaces.{u} : SSet.{u + 1}) _⦋0⦌}
+    {r : SSet.Edge F
+      ((sheafDirectImage
+        (uliftContinuousMap.{u, u + 1} (⟨Subtype.val, continuous_subtype_val⟩ : C(TopCat.of Y, X)))
+        spaces.{u}).app (op ⦋0⦌) iStarF)}
+    (h : ∀ η₀ : (sheafSections iStarF ⊤) _⦋0⦌,
+      ∃ (U : Opens (ULift.{u + 1} X))
+        (hpre : preimageOpens
+          (uliftContinuousMap.{u, u + 1}
+            (⟨Subtype.val, continuous_subtype_val⟩ : C(TopCat.of Y, X))) U = ⊤)
+        (η : (sheafSections F U) _⦋0⦌),
+        π₀.mk ((eqToHom (by
+          rw [sheafSections, sheafValue_sheafDirectImage, hpre]) :
+            sheafSections ((sheafDirectImage _ spaces.{u}).app (op ⦋0⦌) iStarF) U ⟶
+              sheafSections iStarF ⊤).app (op ⦋0⦌)
+          ((spacesHom (sheafValueMap r U)).hom.app (op ⦋0⦌) η)) = π₀.mk η₀) :
+    (ClosedGermDatum.mk X Y hY F iStarF r).ExtendsSectionComponents :=
+  h
+
+/-- **HTT Corollary 7.1.5.6, with the case `n = 0` given by HTT Corollary 7.1.5.5.** Let `S` be a
+class of data as in the corollary. Suppose that every datum in `S` satisfies the conclusion of HTT
+Corollary 7.1.5.5 (`ExtendsSectionComponents`) and that the maps `α_F` for data in `S` are closed
+under fibre products. Then for every datum in `S` the map `α_F : colim_{Y ⊆ U} F(U) ⟶ G(Y)` is an
+equivalence. The hypothesis `hW` is Whitehead's theorem in `spaces`. -/
+theorem isGermEquivalence_of_extendsSectionComponents (S : Set ClosedGermDatum.{u})
+    (hW : ∀ {x y : spaces.{u} _⦋0⦌} {f : Edge x y}, IsNConnective ⊤ f → IsIso (homMk f))
+    (h0 : ∀ d ∈ S, d.ExtendsSectionComponents)
+    (hstep : IsFiberProductClosed fun d : S ↦ d.1.α) {d : ClosedGermDatum.{u}} (hd : d ∈ S) :
+    IsGermEquivalence d.u d.liftedY :=
+  isGermEquivalence_of_liftsSectionComponents S hW
+    (fun d hd ↦ d.liftsSectionComponents_of_extendsSectionComponents (h0 d hd)) hstep hd
+
+end ClosedGermDatum
 
 end
 
