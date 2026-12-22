@@ -28,7 +28,9 @@ obtained from `A` by freely adjoining these colimits.
 * `generatedPresheafObjects` is the smallest one, defined as an intersection, and
   `isFreeCocompletion_generatedYoneda` is its universal property.
 
-The first section shows how colimit cones lift to a stable full subcategory.
+The first section shows how colimit cones lift to a stable full subcategory. The proof of the
+private lemma `isIso_linkPostcomp_ι` is adapted from pull request 977 of this repository, which
+treats HTT Proposition 5.3.5.10.
 -/
 
 public section

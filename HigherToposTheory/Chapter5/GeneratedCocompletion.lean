@@ -239,7 +239,7 @@ theorem isColimitDiagram_linkEvaluation (h : IsGeneratedCocompletion 𝒦 j i) {
     (hg : PreservesColimitsIndexedBy 𝒦 g) (x : P _⦋0⦌) :
     IsColimitDiagram (linkEvaluation j (SSet.const x : (Δ[0] : SSet.{u + 1}) ⟶ P) ≫ g) :=
   h.isColimitDiagram_comp
-    (K := relativeLink j (SSet.const x : (Δ[0] : SSet.{u + 1}) ⟶ P)) 
+    (K := relativeLink j (SSet.const x : (Δ[0] : SSet.{u + 1}) ⟶ P))
     (hK := h.small x) hg (h.density x)
 
 omit [P.Quasicategory] in
