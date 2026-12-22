@@ -1647,3 +1647,6 @@ public import HigherToposTheory.Chapter7.PresheavesHypercomplete
 public import HigherToposTheory.Chapter7.LocalizedColimitCones
 public import HigherToposTheory.Chapter7.StrictSheafDiagrams
 public import HigherToposTheory.Chapter7.HypercompleteGlobalSections
+public import HigherToposTheory.Chapter6.DescentToDiscreteObjects
+public import HigherToposTheory.Chapter6.DiscreteObjectLimits
+public import HigherToposTheory.Chapter7.EffectiveEpimorphismZeroTruncation
