@@ -1304,6 +1304,7 @@ public import HigherToposTheory.Chapter7.ClosedComplementLocality
 public import HigherToposTheory.Chapter7.ClosedSubtoposSubterminals
 public import HigherToposTheory.Chapter7.ClosedComplementClassOrder
 public import HigherToposTheory.Chapter7.HomotopyDimension
+public import HigherToposTheory.Chapter7.HeytingVanishing
 public import HigherToposTheory.Chapter7.CoveringDimension
 public import HigherToposTheory.Chapter7.CoveringDimensionHomotopyDim
 public import HigherToposTheory.Chapter7.CoveringDimensionSpheres
@@ -1472,6 +1473,8 @@ public import HigherToposTheory.Chapter7.SheafLocalHomotopyDimension
 public import HigherToposTheory.Chapter7.CoveringDimensionUnions
 public import HigherToposTheory.Chapter7.CoveringDimensionEuclidean
 public import HigherToposTheory.Chapter7.ManifoldSheaves
+public import HigherToposTheory.Chapter7.StrictSheafMayerVietoris
+public import HigherToposTheory.Chapter7.HeytingSheafHomotopyDimension
 public import HigherToposTheory.Chapter1.SimplicialGroupFibrations
 public import HigherToposTheory.Chapter7.StrictCompactOpenSheaves
 public import HigherToposTheory.Chapter7.NonHypercompleteCoherentSpace
