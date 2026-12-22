@@ -27,6 +27,28 @@ import all HigherToposTheory.Chapter7.SheafLimits
 
 /-!
 # Slices of ∞-topoi
+
+Let `X` be an ∞-topos and let `y` be an object of `X`. We show that `X_{/y}` is an ∞-topos
+(`isInfinityTopos_simplicialOvercategory`). This is
+[HTT Proposition 6.3.5.1(1)](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=634).
+
+The source verifies the characterization of ∞-topoi by descent (Theorem 6.1.0.6). Here we use the
+definition: `X` is a left exact accessible localization `L ⊣ R` of `𝒫(C)`, where `C` is small. The
+base change of `L` along `X_{/y} ⟶ X` is a localization
+```
+  𝒫(C) ×_X X_{/y} ⟶ X_{/y}.
+```
+The fibre product is the slice of `𝒫(C)` over `R(y)`, so it is an ∞-category of presheaves on a
+small ∞-category. The localization is left exact by `isLimitDiagram_comp_pullback_fst`, because
+finite limits in a slice are limits of cones in the ambient ∞-category. Its right adjoint preserves
+`κ`-filtered colimits if `R` does, because the projections of slices preserve and reflect colimits.
+
+## Main results
+
+- `isInfinityTopos_of_presheafEquivalence`: a left exact accessible localization of an ∞-category
+  which is equivalent to one of presheaves is an ∞-topos.
+- `IsInfinityTopos.of_categoricalEquivalences`: being an ∞-topos is invariant under equivalences.
+- `isInfinityTopos_simplicialOvercategory`: slices of ∞-topoi are ∞-topoi.
 -/
 
 public section
@@ -273,7 +295,7 @@ private theorem isInfinityTopos_slice_of_mono {X : SSet.{u + 1}} (hX : IsInfinit
 
 /-- **HTT Proposition 6.3.5.1(1).** Let `X` be an ∞-topos and let `y` be an object of `X`. Then the
 slice `X_{/y}` is an ∞-topos. -/
-theorem IsInfinityTopos.simplicialOvercategory {X : SSet.{u + 1}}
+theorem isInfinityTopos_simplicialOvercategory {X : SSet.{u + 1}}
     (hX : IsInfinityTopos.{u, u + 1} X) (y : X _⦋0⦌) :
     IsInfinityTopos.{u, u + 1}
       (simplicialOvercategory (SSet.const y : (Δ[0] : SSet.{u + 1}) ⟶ X)) := by
