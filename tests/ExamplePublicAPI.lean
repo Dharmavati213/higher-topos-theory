@@ -1385,3 +1385,16 @@ example : List Lean.Name :=
   [``HigherToposTheory.isKappaCompactLeftFibration_limit_of_tower,
     ``HigherToposTheory.isKappaCompactObject_limit_categoricalFibrationTower,
     ``HigherToposTheory.hasSmallKappaFilteredColimits_and_isKappaCompactObject_limit_categoricalFibrationTower]
+-- MarkedRelativeNerveUnstraightening
+example : List Lean.Name :=
+  [``HigherToposTheory.RelativeNerve.mem_markedRelativeNerve_op_iff_coherentMarkedUnstraightening,
+    ``HigherToposTheory.RelativeNerve.markedRelativeNerveToCoherentUnstraightening,
+    ``HigherToposTheory.RelativeNerve.markedRelativeNerveToCoherentUnstraightening_left_hom,
+    ``HigherToposTheory.RelativeNerve.markedRelativeNerveToCoherentUnstraighteningNat,
+    ``HigherToposTheory.RelativeNerve.markedRelativeNerveStraighteningComparison,
+    ``HigherToposTheory.RelativeNerve.markedRelativeNerveToCoherentUnstraightening_eq_mate,
+    ``HigherToposTheory.RelativeNerve.isCategoricalEquivalence_projectionMate_of_quasicategory,
+    ``HigherToposTheory.RelativeNerve.rlp_markedAnodyne_coherentMarkedUnstraightening_ordinaryOpposite,
+    ``HigherToposTheory.RelativeNerve.isCartesianEquivalence_markedRelativeNerveToCoherentUnstraightening,
+    ``HigherToposTheory.RelativeNerve.isCartesianEquivalence_markedRelativeNerveToCoherentUnstraightening_of_isFibrant,
+    ``HigherToposTheory.RelativeNerve.isCategoricalEquivalence_markedRelativeNerveToCoherentUnstraightening]
