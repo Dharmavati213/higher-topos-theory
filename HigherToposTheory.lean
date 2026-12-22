@@ -1222,6 +1222,8 @@ public import HigherToposTheory.Chapter5.CoherentCovariantYoneda
 public import HigherToposTheory.Chapter5.RealizationSingularYoneda
 public import HigherToposTheory.Chapter5.ColimitConeRetracts
 public import HigherToposTheory.Chapter5.CompletelyCompactPresheaves
+public import HigherToposTheory.Chapter5.SequentialDiagramComparison
+public import HigherToposTheory.Chapter5.CompactDiagramInterleaving
 public import HigherToposTheory.Chapter5.CompletelyCompactSpaces
 public import HigherToposTheory.Chapter5.FullyFaithfulPresheafFunctors
 public import HigherToposTheory.Chapter5.PresheafEquivalenceCriterion
