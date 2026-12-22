@@ -153,7 +153,7 @@ private theorem postnikovTopHomotopy_app (v : postnikovIndex.{u} _⦋0⦌) (κ :
 /-- Along the first coordinate at `y = 0`, the cube is the homotopy from `∞` restricted to the
 edge `j + 1 ⟶ j`. -/
 theorem whiskerRight_diagonalStepCube (j : ℕ) :
-    (lift (𝟙 _) (SSet.const (iv 0)) ▷ (Δ[1] : SSet.{u})) ≫ diagonalStepCube.{u} j =
+    ((SSet.ι₀ : (Δ[1] : SSet.{u}) ⟶ _) ▷ (Δ[1] : SSet.{u})) ≫ diagonalStepCube.{u} j =
       (postnikovNatToNatEdge j.le_succ ▷ (Δ[1] : SSet.{u})) ≫ postnikovTopHomotopy.{u} := by
   apply nerveOp_hom_ext_of_thin
   rintro ⟨a, b⟩
@@ -274,6 +274,81 @@ theorem isPullbackSquare_diagonalStepConePoint [X.Quasicategory]
     congrArg (fun f ↦ f.app (op ⦋0⦌) k) hq
   rw [hk]
   exact isPullbackSquare_diagonalStepDiagram_vertex hEq F j k
+
+/-! ### The step of the diagonal tower is the left side of the square of pullbacks -/
+
+private theorem yonedaEquiv_inl_comp {Z : SSet.{u}}
+    (q : simplicialJoin (Δ[0] : SSet.{u}) S ⟶ Z) :
+    SSet.yonedaEquiv (simplicialJoinInl _ _ ≫ q) = q.app (op ⦋0⦌) (simplicialLeftConeVertex S) := by
+  rw [simplicialLeftConeVertex_eq, SSet.yonedaEquiv_comp]
+  congr 1
+  conv_lhs => rw [← Category.id_comp (simplicialJoinInl _ _), SSet.yonedaEquiv_comp]
+  congr 1
+  exact stdSimplex.obj₀Equiv.injective (Subsingleton.elim (α := Fin 1) _ _)
+
+private theorem functionSpaceVertexEquiv_symm_pre {A B Z : SSet.{u}} (φ : Z ⟶ (ihom A).obj X)
+    (g : B ⟶ A) (z : Z _⦋0⦌) :
+    (functionSpaceVertexEquiv B X).symm ((φ ≫ (MonoidalClosed.pre g).app X).app (op ⦋0⦌) z) =
+      g ≫ (functionSpaceVertexEquiv A X).symm (φ.app (op ⦋0⦌) z) := by
+  rw [← slice_uncurry, ← slice_uncurry, uncurry_pre_app, ← Category.assoc, ← Category.assoc]
+  congr 1
+
+private theorem pre_app_comp_evalAtVertex {A B Z : SSet.{u}} (φ : Z ⟶ (ihom A).obj X) (g : B ⟶ A)
+    (b : B _⦋0⦌) :
+    (φ ≫ (MonoidalClosed.pre g).app X) ≫ evalAtVertex b X = φ ≫ evalAtVertex (g.app (op ⦋0⦌) b) X := by
+  rw [comp_evalAtVertex, comp_evalAtVertex, uncurry_pre_app, ← Category.assoc]
+  congr 1
+  apply CartesianMonoidalCategory.hom_ext <;> simp
+
+/-- The restriction of the cospan `F(∞) ⟶ F ⟵ F(∞)` of towers to the step `j + 1 ⟶ j` is the
+restriction of the cospan of squares to the side `y = 0`. -/
+theorem diagonalTowerCospan_comp_pre (F : postnikovIndex.{u} ⟶ X) (j : ℕ) :
+    diagonalTowerCospan F ≫ (MonoidalClosed.pre (postnikovNatToNatEdge.{u} j.le_succ)).app X =
+      diagonalStepDiagram F j ≫ (MonoidalClosed.pre (SSet.ι₀ : (Δ[1] : SSet.{u}) ⟶ _)).app X := by
+  apply uncurry_injective
+  rw [uncurry_pre_app, uncurry_pre_app, diagonalStepDiagram, uncurry_curry, diagonalTowerCospan,
+    towerTopEdge, ← Category.assoc (Λ[2, 2].ι), uncurry_natural_left, uncurry_curry]
+  simp only [← whisker_exchange_assoc]
+  rw [reassoc_of% whiskerRight_diagonalStepCube]
+
+/-- **The step of the diagonal tower.** Let `c` be a pointwise pullback over
+`F(∞) ⟶ F ⟵ F(∞)` with cone point the diagonal tower `G`, and let `q` be a pointwise pullback of
+the cospan of squares at `j`, with cone point the square `T`. Then the step `G(j + 1) ⟶ G(j)` is
+equivalent to the side `T(0, 0) ⟶ T(1, 0)`. -/
+theorem areHomotopic_towerStep_diagonalStepConePoint [X.Quasicategory] (F : postnikovIndex.{u} ⟶ X)
+    (j : ℕ)
+    {c : simplicialLeftCone (Λ[2, 2] : SSet.{u}) ⟶ (ihom postnikovIndex.{u}).obj X}
+    (hc : simplicialLeftConeDiagram.app _ ≫ c = diagonalTowerCospan F)
+    (hpt : ∀ a, IsLimitDiagram (c ≫ evalAtVertex a X))
+    {q : simplicialLeftCone (Λ[2, 2] : SSet.{u}) ⟶ (ihom ((Δ[1] : SSet.{u}) ⊗ Δ[1])).obj X}
+    (hq : simplicialLeftConeDiagram.app _ ≫ q = diagonalStepDiagram F j)
+    (hqpt : ∀ v, IsLimitDiagram (q ≫ evalAtVertex v X)) :
+    AreHomotopic (SSet.yonedaEquiv.symm (towerStep ((functionSpaceVertexEquiv postnikovIndex.{u} X).symm
+        (c.app (op ⦋0⦌) (simplicialLeftConeVertex _))) j).edge)
+      (SSet.ι₀ ≫ (functionSpaceVertexEquiv _ X).symm (q.app (op ⦋0⦌) (simplicialLeftConeVertex _))) := by
+  let : ((ihom (Δ[1] : SSet.{u})).obj X).Quasicategory := functorSimplicialSet_quasicategory _ X
+  have h₁ : IsLimitDiagram (c ≫ (MonoidalClosed.pre (postnikovNatToNatEdge.{u} j.le_succ)).app X) :=
+    isLimitDiagram_functor_of_pointwise _ (fun b ↦ by
+      exact (congrArg IsLimitDiagram (pre_app_comp_evalAtVertex c _ b)).mpr (hpt _))
+  have h₂ : IsLimitDiagram (q ≫ (MonoidalClosed.pre (SSet.ι₀ : (Δ[1] : SSet.{u}) ⟶ _)).app X) :=
+    isLimitDiagram_functor_of_pointwise _ (fun b ↦ by
+      exact (congrArg IsLimitDiagram (pre_app_comp_evalAtVertex q _ b)).mpr (hqpt _))
+  have hbase : simplicialJoinInr _ _ ≫ c ≫ (MonoidalClosed.pre (postnikovNatToNatEdge.{u} j.le_succ)).app X =
+      simplicialJoinInr _ _ ≫ q ≫ (MonoidalClosed.pre (SSet.ι₀ : (Δ[1] : SSet.{u}) ⟶ _)).app X := by
+    exact (congrArg (· ≫ (MonoidalClosed.pre (postnikovNatToNatEdge.{u} j.le_succ)).app X) hc).trans
+      ((diagonalTowerCospan_comp_pre F j).trans
+        (congrArg (· ≫ (MonoidalClosed.pre (SSet.ι₀ : (Δ[1] : SSet.{u}) ⟶ _)).app X) hq).symm)
+  obtain ⟨θ⟩ := h₁.nonempty_iso_coneVertex h₂ hbase
+  rw [yonedaEquiv_inl_comp, yonedaEquiv_inl_comp] at θ
+  refine ⟨?_⟩
+  rw [functorSimplicialSetVertexEquiv_symm_eq_functionSpaceVertexEquiv,
+    functorSimplicialSetVertexEquiv_symm_eq_functionSpaceVertexEquiv, yonedaEquiv_symm_towerStep_edge]
+  have k₁ := functionSpaceVertexEquiv_symm_pre c (postnikovNatToNatEdge.{u} j.le_succ)
+    (simplicialLeftConeVertex _)
+  have k₂ := functionSpaceVertexEquiv_symm_pre q (SSet.ι₀ : (Δ[1] : SSet.{u}) ⟶ _)
+    (simplicialLeftConeVertex _)
+  rw [← k₁, ← k₂, Equiv.apply_symm_apply, Equiv.apply_symm_apply]
+  exact θ
 
 end
 
