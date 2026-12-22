@@ -1372,3 +1372,4 @@ public import HigherToposTheory.Foundations.SimplicialHomotopyGroups
 public import HigherToposTheory.Foundations.HomotopyAdditionTheorem
 public import HigherToposTheory.Foundations.SimplicialHomotopyInvariance
 public import HigherToposTheory.Foundations.SimplicialHomotopyFibration
+public import HigherToposTheory.Foundations.SimplicialHomotopyExactSequence
