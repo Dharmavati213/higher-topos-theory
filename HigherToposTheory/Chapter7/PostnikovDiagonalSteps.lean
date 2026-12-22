@@ -4,6 +4,9 @@ public import HigherToposTheory.Chapter7.PostnikovDiagonalConnectivity
 import all HigherToposTheory.Chapter6.ConstantConeShapes
 import all HigherToposTheory.Chapter7.KSheafLocality
 import all HigherToposTheory.Chapter7.PostnikovDiagonalTower
+import all HigherToposTheory.Chapter5.PointwiseLimitDiagrams
+import HigherToposTheory.Chapter5.FactorizationLocalization
+import HigherToposTheory.Chapter6.LeftExactLocalizations.ActualPullbackPrism
 
 /-!
 # The steps of the diagonal tower
@@ -182,6 +185,95 @@ theorem lift_const_corner11_comp_diagonalStepCube (j : ℕ) :
   change (diagonalStepCube j).app _ ((iv 1, iv 1), iv κ) = (postnikovIndexEdge _).app _ (iv κ)
   rw [diagonalStepCube_vertex, postnikovIndexEdge_app]
   fin_cases κ <;> rfl
+
+/-! ### The cospan of squares and its pointwise pullback -/
+
+variable {X : SSet.{u}}
+
+/-- Squares with two parallel equivalences along the first factor are pullback squares. This is
+the exact statement `isPullbackSquare_of_isEquivalenceEdge_ι` of Book PR #1147 (by another
+contributor), specialized to `X`; we take it as an explicit hypothesis. -/
+def PullbackOfParallelEquivalences (X : SSet.{u}) : Prop :=
+  ∀ σ : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ X, IsEquivalenceEdge (SSet.ι₀ ≫ σ) →
+    IsEquivalenceEdge (SSet.ι₁ ≫ σ) → IsPullbackSquare σ
+
+/-- A square constant along the first factor is a pullback square. -/
+theorem PullbackOfParallelEquivalences.isPullbackSquare_snd [X.Quasicategory]
+    (hEq : PullbackOfParallelEquivalences X) (e : (Δ[1] : SSet.{u}) ⟶ X) :
+    IsPullbackSquare (snd (Δ[1] : SSet.{u}) Δ[1] ≫ e) := by
+  apply hEq
+  · rw [← Category.assoc, SSet.ι₀_snd, SSet.const_comp]
+    exact isEquivalenceEdge_const _
+  · rw [← Category.assoc, SSet.ι₁_snd, SSet.const_comp]
+    exact isEquivalenceEdge_const _
+
+/-- A square constant along the second factor is a pullback square. -/
+theorem PullbackOfParallelEquivalences.isPullbackSquare_fst [X.Quasicategory]
+    (hEq : PullbackOfParallelEquivalences X) (e : (Δ[1] : SSet.{u}) ⟶ X) :
+    IsPullbackSquare (fst (Δ[1] : SSet.{u}) Δ[1] ≫ e) := by
+  rw [← isPullbackSquare_swap, ← Category.assoc]
+  have h : (β_ (Δ[1] : SSet.{u}) Δ[1]).hom ≫ fst _ _ = snd _ _ := rfl
+  rw [h]
+  exact hEq.isPullbackSquare_snd e
+
+/-- The cospan `S₀ ⟶ S₂ ⟵ S₀` of squares of the tower `F` at `j`. -/
+def diagonalStepDiagram (F : postnikovIndex.{u} ⟶ X) (j : ℕ) :
+    (Λ[2, 2] : SSet.{u}) ⟶ (ihom ((Δ[1] : SSet.{u}) ⊗ Δ[1])).obj X :=
+  curry ((((Δ[1] : SSet.{u}) ⊗ Δ[1]) ◁ (Λ[2, 2].ι ≫ stdSimplex.map (SimplexCategory.σ 0))) ≫
+    diagonalStepCube.{u} j ≫ F)
+
+theorem diagonalStepDiagram_vertex (F : postnikovIndex.{u} ⟶ X) (j : ℕ)
+    (k : (Λ[2, 2] : SSet.{u}) _⦋0⦌) :
+    (functionSpaceVertexEquiv _ X).symm ((diagonalStepDiagram F j).app (op ⦋0⦌) k) =
+      lift (𝟙 _) (SSet.const ((Λ[2, 2].ι ≫ stdSimplex.map (SimplexCategory.σ 0)).app (op ⦋0⦌) k)) ≫
+        diagonalStepCube.{u} j ≫ F := by
+  rw [← slice_uncurry, diagonalStepDiagram, uncurry_curry, ← Category.assoc, lift_whiskerLeft,
+    SSet.const_comp]
+
+theorem diagonalStepDiagram_comp_evalAtVertex (F : postnikovIndex.{u} ⟶ X) (j : ℕ)
+    (v : ((Δ[1] : SSet.{u}) ⊗ Δ[1]) _⦋0⦌) :
+    diagonalStepDiagram F j ≫ evalAtVertex v X =
+      Λ[2, 2].ι ≫ stdSimplex.map (SimplexCategory.σ 0) ≫
+        (lift (SSet.const v) (𝟙 _) ≫ diagonalStepCube.{u} j) ≫ F := by
+  rw [comp_evalAtVertex, diagonalStepDiagram, uncurry_curry, ← Category.assoc,
+    lift_whiskerLeft, Category.id_comp]
+  have h : lift (SSet.const v) (Λ[2, 2].ι ≫ stdSimplex.map (SimplexCategory.σ 0)) =
+      (Λ[2, 2].ι ≫ stdSimplex.map (SimplexCategory.σ 0)) ≫ lift (SSet.const v) (𝟙 (Δ[1] : SSet.{u})) := by
+    rw [comp_lift, SSet.comp_const, Category.comp_id]
+  rw [h]
+  simp only [Category.assoc]
+
+/-- The squares of the cospan are pullback squares. -/
+theorem isPullbackSquare_diagonalStepDiagram_vertex [X.Quasicategory]
+    (hEq : PullbackOfParallelEquivalences X) (F : postnikovIndex.{u} ⟶ X) (j : ℕ)
+    (k : (Λ[2, 2] : SSet.{u}) _⦋0⦌) :
+    IsPullbackSquare ((functionSpaceVertexEquiv _ X).symm ((diagonalStepDiagram F j).app (op ⦋0⦌) k)) := by
+  rw [diagonalStepDiagram_vertex]
+  obtain ⟨κ, hκ⟩ := iv_cases ((Λ[2, 2].ι ≫ stdSimplex.map (SimplexCategory.σ 0)).app (op ⦋0⦌) k)
+  rw [hκ]
+  fin_cases κ
+  · rw [← Category.assoc, show ((⟨0, by omega⟩ : Fin 2)) = 0 from rfl,
+      lift_const_zero_comp_diagonalStepCube, Category.assoc]
+    exact hEq.isPullbackSquare_snd _
+  · rw [← Category.assoc, show ((⟨1, by omega⟩ : Fin 2)) = 1 from rfl,
+      lift_const_one_comp_diagonalStepCube, Category.assoc]
+    exact hEq.isPullbackSquare_fst _
+
+/-- **The square of pullbacks.** The cone point of a pointwise pullback of the cospan of squares is
+a pullback square (limits commute with limits). -/
+theorem isPullbackSquare_diagonalStepConePoint [X.Quasicategory]
+    (hEq : PullbackOfParallelEquivalences X) (F : postnikovIndex.{u} ⟶ X) (j : ℕ)
+    {q : simplicialLeftCone (Λ[2, 2] : SSet.{u}) ⟶ (ihom ((Δ[1] : SSet.{u}) ⊗ Δ[1])).obj X}
+    (hq : simplicialLeftConeDiagram.app _ ≫ q = diagonalStepDiagram F j)
+    (hpt : ∀ v, IsLimitDiagram (q ≫ evalAtVertex v X)) :
+    IsPullbackSquare ((functionSpaceVertexEquiv _ X).symm
+      (q.app (op ⦋0⦌) (simplicialLeftConeVertex _))) := by
+  refine isLimitDiagram_comp_of_pointwise horn22LeftConeIsoSquare.hom q (fun _ ↦ hpt _)
+    (fun k ↦ ?_)
+  have hk : q.app (op ⦋0⦌) (leftConeBaseVertex k) = (diagonalStepDiagram F j).app (op ⦋0⦌) k :=
+    congrArg (fun f ↦ f.app (op ⦋0⦌) k) hq
+  rw [hk]
+  exact isPullbackSquare_diagonalStepDiagram_vertex hEq F j k
 
 end
 
