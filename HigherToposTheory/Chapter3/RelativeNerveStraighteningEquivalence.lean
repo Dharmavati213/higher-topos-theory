@@ -33,9 +33,10 @@ follows by giving `X` the maximal marking, since a Cartesian equivalence over a 
 homotopy equivalence of underlying simplicial sets.
 
 The comparisons are the mates `relativeNerveStraighteningComparison` and
-`markedRelativeNerveStraighteningComparison`. The first is the map of Remark 3.2.5.10 by
-`straighteningSimplexValue_comparison` and `eq_relativeNerveStraighteningComparison`. The second
-has the first as its underlying map by `markedRelativeNerveStraighteningComparison_app_hom`.
+`markedRelativeNerveStraighteningComparison`. The first sends a chain to its smallest element, as
+Remark 3.2.5.10 asks, by `straighteningSimplexValue_comparison`, and
+`eq_relativeNerveStraighteningComparison` shows that this determines it. The second has the first
+as its underlying map by `markedRelativeNerveStraighteningComparison_app_hom`.
 -/
 
 public section
