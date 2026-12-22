@@ -99,7 +99,15 @@ theorem quasicategory_smallSigma (h : ∀ i, (C i).Quasicategory) :
         smallSigmaIndex C (f.app d x) = i := by
       have h₁ : (smallSigmaToDiscrete C).app d (f.app d x) = g.app d (Λ[n + 2, k].ι.app d x) :=
         ConcreteCategory.congr_hom (congr_app hg d) x
-      sorry
+      let y := Λ[n + 2, k].ι.app d x
+      have h₂ : g.app d y = (nerve (Discrete (Shrink.{u} ι))).map (stdSimplex.objEquiv y).op G := by
+        conv_lhs => rw [← SSet.yonedaEquiv.symm_apply_apply g]
+        exact SSet.yonedaEquiv_symm_app G y
+      have h₃ := congrArg (fun F : ComposableArrows (Discrete (Shrink.{u} ι)) d.unop.len ↦
+        (F.obj 0).as) (h₁.trans h₂)
+      have h₄ (j : Fin (n + 3)) : (G.obj j).as = (G.obj 0).as :=
+        (Discrete.eq_of_hom (G.map (homOfLE (Fin.zero_le j)))).symm
+      exact (Equiv.eq_symm_apply _).2 (h₃.trans (h₄ _))
     have hinj (d : SimplexCategoryᵒᵖ) :
         Function.Injective fun c : (C i).obj d ↦ (smallSigmaι C i).app d c := fun a b hab ↦ by
       have := (bijective_smallSigmaι C d).1 (a₁ := ⟨i, a⟩) (a₂ := ⟨i, b⟩) hab
@@ -177,7 +185,7 @@ theorem isIso_piLift_pre_of_bijective (hk : ∀ d, Function.Bijective
     obtain ⟨⟨i, a⟩, rfl⟩ := (hk d).2 a
     have h := (hu x i).symm.trans ((congrArg (fun f ↦ uncurry (f ≫
       Pi.π (fun i ↦ (ihom (K' i)).obj T) i)) hxy).trans (hu y i))
-    exact ConcreteCategory.congr_hom (congr_app h d) (a, z)
+    exact ConcreteCategory.congr_hom (congr_app h d) ((a, z) : (K' i).obj d × Z.obj d)
   · intro x
     obtain ⟨g, hg⟩ := exists_glue k hk fun i ↦ uncurry (x ≫ Pi.π _ i)
     refine ⟨curry g, ?_⟩
