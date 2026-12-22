@@ -1498,7 +1498,10 @@ example : List Lean.Name :=
     ``HigherToposTheory.simplicialOvercategoryVertexEquiv_postcomp,
     ``HigherToposTheory.isInfinityLimit_of_isEdgeDeterminedSubcomplex,
     ``HigherToposTheory.isLimitDiagram_of_isEdgeDeterminedSubcomplex,
-    ``HigherToposTheory.simplicialJoinInl_app_mem_of_endpoints]
+    ``HigherToposTheory.simplicialJoinInl_app_mem_of_endpoints,
+    ``HigherToposTheory.isFinal_iff_isInitial_op,
+    ``HigherToposTheory.isFinal_app_iff_of_isFinal,
+    ``HigherToposTheory.isLimitDiagram_comp_ι_of_isLimitDiagram]
 
 -- PrRKappaLimits
 example : List Lean.Name :=
@@ -1514,7 +1517,9 @@ example : List Lean.Name :=
     ``HigherToposTheory.IsClosedUnderSmallLimitDiagrams,
     ``HigherToposTheory.LimitOfPrRKappaIsKappaAccessible,
     ``HigherToposTheory.prRKappa_isClosedUnderSmallLimitDiagrams,
-    ``HigherToposTheory.exists_isLimitDiagram_largePrRKappa]
+    ``HigherToposTheory.exists_isLimitDiagram_largePrRKappa,
+    ``HigherToposTheory.preservesSmallLimitDiagrams_largePrRKappa_ι,
+    ``HigherToposTheory.largePrRKappa_hasSmallLimits_and_preserves]
 
 -- SimplicialSubcategoryNerve
 example : List Lean.Name :=

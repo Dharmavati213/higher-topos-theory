@@ -3,6 +3,8 @@ module
 public import HigherToposTheory.Chapter2.InfinityColimits
 public import HigherToposTheory.Chapter2.RelativeOvercategories
 import all HigherToposTheory.Chapter4.WeaklyContractibleColimits
+import LeanFormalizations.Quasicategories.FibrationDuality
+import LeanFormalizations.Quasicategories.LeftMappingSpaceContractions
 
 /-!
 # Limits in subcategories determined by their edges
@@ -249,6 +251,66 @@ theorem isLimitDiagram_of_isEdgeDeterminedSubcomplex {C K : SSet.{u}} {D : C.Sub
   · intro F hF h1 h0
     rw [hval] at h0
     exact hedge F (hF.trans (Category.assoc _ _ _)) h1 h0
+
+/-! ### Uniqueness of limits under a map into a quasicategory -/
+
+/-- In a simplicial set, a vertex is final exactly when it is initial in the opposite. -/
+theorem isFinal_iff_isInitial_op {Y : SSet.{u}} (y : Y _⦋0⦌) :
+    LeanFormalizations.Quasicategories.IsFinal Y y ↔
+      LeanFormalizations.Quasicategories.IsInitial Y.op (SSet.opObjEquiv.symm y) :=
+  ⟨LeanFormalizations.Quasicategories.isInitial_op_of_isFinal,
+    fun h ↦ LeanFormalizations.Quasicategories.IsFinal.map_iso h
+      (SSet.opFunctorCompOpFunctorIso.app Y)⟩
+
+/-- The dual of `isInitial_app_iff_of_isInitial`. Let `f : X ⟶ Y` be a map into a
+quasicategory and `a`, `b` final vertices of `X`. Then `f a` is final in `Y` exactly when `f b`
+is. -/
+theorem isFinal_app_iff_of_isFinal {X Y : SSet.{u}} [Y.Quasicategory] (f : X ⟶ Y)
+    {a b : X _⦋0⦌} (ha : LeanFormalizations.Quasicategories.IsFinal X a)
+    (hb : LeanFormalizations.Quasicategories.IsFinal X b) :
+    LeanFormalizations.Quasicategories.IsFinal Y (f.app (op ⦋0⦌) a) ↔
+      LeanFormalizations.Quasicategories.IsFinal Y (f.app (op ⦋0⦌) b) := by
+  let : Y.op.Quasicategory := LeanFormalizations.Quasicategories.quasicategory_op
+  rw [isFinal_iff_isInitial_op, isFinal_iff_isInitial_op]
+  exact isInitial_app_iff_of_isInitial (SSet.opFunctor.map f)
+    (LeanFormalizations.Quasicategories.isInitial_op_of_isFinal ha)
+    (LeanFormalizations.Quasicategories.isInitial_op_of_isFinal hb)
+
+/-- **Limits in a subcomplex go to limits once one does.** Let `D ⊆ C` with `C` a
+quasicategory, and let `q`, `c : Δ⁰ ⋆ K ⟶ D` be limit diagrams in `D` of the same diagram.
+If `c` is a limit diagram in `C`, so is `q`. Both are final in `D_{/p}`, so they are joined by
+an invertible edge, whose image in the quasicategory `C_{/p}` is an invertible edge into a final
+vertex. -/
+theorem isLimitDiagram_comp_ι_of_isLimitDiagram {C K : SSet.{u}} [C.Quasicategory]
+    {D : C.Subcomplex} (q c : simplicialJoin (Δ[0] : SSet.{u}) K ⟶ (D : SSet.{u}))
+    (hqc : simplicialJoinInr _ K ≫ q = simplicialJoinInr _ K ≫ c) (hq : IsLimitDiagram q)
+    (hc : IsLimitDiagram c) (hcC : IsLimitDiagram (c ≫ D.ι)) :
+    IsLimitDiagram (q ≫ D.ι) := by
+  let p := simplicialJoinInr (Δ[0] : SSet.{u}) K ≫ c
+  let : (simplicialOvercategory (p ≫ D.ι)).Quasicategory :=
+    quasicategory_simplicialOvercategory _
+  let q₀ := (simplicialOvercategoryVertexEquiv p).symm ⟨q, hqc⟩
+  let c₀ := (simplicialOvercategoryVertexEquiv p).symm ⟨c, rfl⟩
+  have hq₀ : (simplicialOvercategoryVertexEquiv p q₀).val = q := by
+    rw [Equiv.apply_symm_apply]
+  have hc₀ : (simplicialOvercategoryVertexEquiv p c₀).val = c := by
+    rw [Equiv.apply_symm_apply]
+  have hq' : IsInfinityLimit p q₀ := by
+    rw [isInfinityLimit_iff_isLimitDiagram, hq₀]
+    exact hq
+  have hc' : IsInfinityLimit p c₀ := by
+    rw [isInfinityLimit_iff_isLimitDiagram, hc₀]
+    exact hc
+  have key := isFinal_app_iff_of_isFinal (simplicialOvercategoryPostcomp p D.ι) hq' hc'
+  have hcC' : IsInfinityLimit (p ≫ D.ι)
+      ((simplicialOvercategoryPostcomp p D.ι).app (op ⦋0⦌) c₀) := by
+    rw [isInfinityLimit_iff_isLimitDiagram, simplicialOvercategoryVertexEquiv_postcomp, hc₀]
+    exact hcC
+  have hqC := key.2 hcC'
+  change IsInfinityLimit (p ≫ D.ι) _ at hqC
+  rw [isInfinityLimit_iff_isLimitDiagram, simplicialOvercategoryVertexEquiv_postcomp, hq₀]
+    at hqC
+  exact hqC
 
 end
 
