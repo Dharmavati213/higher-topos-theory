@@ -571,6 +571,58 @@ theorem isNConnective_right_diagonalStepConePoint (hC : ConnectivityAmbient X)
   rw [show SSet.yonedaEquiv.symm rE.edge = L' from yonedaEquiv_symm_sqEdge _ _, hr]
   exact hsl
 
+/-! ### The steps of diagonal towers -/
+
+/-- **The steps of the diagonal tower are connective.** In a quasicategory with a connectivity
+structure and pullbacks, in which squares with two parallel equivalences are pullback squares (Book
+PR #1147), the step `G(j + 1) ⟶ G(j)` of a diagonal tower `G(a) = F(∞) ×_{F(a)} F(∞)` is
+`k`-connective whenever `F(j + 1) ⟶ F(j)` is `(k + 1)`-connective: it is a base change of the
+diagonal of `F(j + 1) ⟶ F(j)` (HTT Propositions 6.5.1.16(6) and 6.5.1.18). -/
+theorem diagonalTowerStepsConnective (hC : ConnectivityAmbient X)
+    (hpb : ∀ d : (Λ[2, 2] : SSet.{u}) ⟶ X, ∃ c : simplicialLeftCone (Λ[2, 2] : SSet.{u}) ⟶ X,
+      simplicialLeftConeDiagram.app _ ≫ c = d ∧ IsLimitDiagram c)
+    (hEq : PullbackOfParallelEquivalences X) : DiagonalTowerStepsConnective X := by
+  let := hC.quasicategory
+  intro F c hc hpt k j hf
+  obtain ⟨q, hq, -, hqpt⟩ := exists_pointwiseLimitDiagram (diagonalStepDiagram F j)
+    (fun _ ↦ hpb _)
+  have hT := isPullbackSquare_diagonalStepConePoint hEq F j hq hqpt
+  let T := (functionSpaceVertexEquiv _ X).symm (q.app (op ⦋0⦌) (simplicialLeftConeVertex _))
+  let L := lift (𝟙 _) (SSet.const (iv 0)) ≫ T
+  let R := lift (𝟙 _) (SSet.const (iv 1)) ≫ T
+  let Tp := lift (SSet.const (iv 0)) (𝟙 _) ≫ T
+  let B := lift (SSet.const (iv 1)) (𝟙 _) ≫ T
+  let xa : Edge (edgeVertex L 0) (edgeVertex L 1) := sqEdge (f := L) rfl rfl
+  let xb : Edge (edgeVertex L 0) (edgeVertex R 0) := sqEdge (f := Tp) rfl rfl
+  let ac : Edge (edgeVertex L 1) (edgeVertex R 1) := sqEdge (f := B) rfl rfl
+  let bc : Edge (edgeVertex R 0) (edgeVertex R 1) := sqEdge (f := R) rfl rfl
+  have hsq : IsSquareWithSides T xa xb ac bc :=
+    ⟨yonedaEquiv_symm_sqEdge _ _, yonedaEquiv_symm_sqEdge _ _, yonedaEquiv_symm_sqEdge _ _,
+      yonedaEquiv_symm_sqEdge _ _⟩
+  have hbc := isNConnective_right_diagonalStepConePoint hC F j hq hqpt hf (r := bc)
+    (yonedaEquiv_symm_sqEdge _ _)
+  have hxa := hC.isNConnective_of_isPullbackSquare hT hsq hbc
+  have hh := areHomotopic_towerStep_diagonalStepConePoint F j hc hpt hq hqpt
+  have hL : SSet.ι₀ ≫ T = SSet.yonedaEquiv.symm xa.edge := (yonedaEquiv_symm_sqEdge _ _).symm
+  rw [hL] at hh
+  exact (isNConnective_iff_of_areHomotopic hh _).2 hxa
+
+/-- **HTT Proposition 7.2.1.10, relative to covers.** Let `X` be an ∞-topos which is locally of
+homotopy dimension `≤ n`, in which squares with two parallel equivalences are pullback squares
+(Book PR #1147). Suppose that every object `y` admits an effective epimorphism `W ⟶ y` along which
+`n`-connective morphisms have lifts (for example a coproduct of the generators `U` mapping to `y`).
+Then Postnikov towers in `X` are convergent. -/
+theorem IsInfinityTopos.postnikovTowersConverge_of_covers_of_parallelEquivalences
+    {X : SSet.{u + 1}} (hX : IsInfinityTopos.{u, u + 1} X) {n : ℕ}
+    (hn : IsLocallyOfHomotopyDimensionLE.{u} X n)
+    (hCover : ∀ y : X _⦋0⦌, ∃ (W : X _⦋0⦌) (c : Edge W y), IsEffectiveEpimorphism c ∧
+      HasNConnectiveLifts (((n : ℕ) : WithTop ℕ) : WithBot (WithTop ℕ)) W)
+    (hEq : PullbackOfParallelEquivalences X) :
+    letI := hX.connectivityAmbient.quasicategory
+    PostnikovTowersConverge X :=
+  hX.postnikovTowersConverge_of_covers hn hCover
+    (diagonalTowerStepsConnective hX.connectivityAmbient hX.exists_isLimitDiagram_horn22 hEq)
+
 end
 
 end HigherToposTheory
