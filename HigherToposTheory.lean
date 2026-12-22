@@ -1521,3 +1521,7 @@ public import HigherToposTheory.Chapter5.PresheafColimitAdjunction
 public import HigherToposTheory.Chapter6.FiniteLimitStableSubcategories
 public import HigherToposTheory.Chapter6.AlgebraicGeometricMorphisms
 public import HigherToposTheory.Chapter6.GeometricMorphismImageFactorization
+public import HigherToposTheory.Chapter6.SlicewiseEquivalences
+public import HigherToposTheory.Chapter6.EtaleComposites
+public import HigherToposTheory.Chapter6.SliceMappingSpaces
+public import HigherToposTheory.Chapter6.SlicePushouts
