@@ -19,8 +19,9 @@ import LeanFormalizations.Quasicategories.ArrowHomotopyFull
 
 We say that an object `V` *has lifts along `∞`-connective morphisms* (`HasInfinityConnectiveLifts`)
 if for every `∞`-connective morphism `s : x ⟶ y` every morphism `V ⟶ y` factors through `s` up to
-homotopy. This is a condition in the homotopy category. We prove the following Whitehead type
-theorem, for a quasicategory `C` with the exactness properties `ConnectivityAmbient` of an ∞-topos.
+homotopy. The factorization is an equation in the homotopy category. We prove the following
+Whitehead type theorem, for a quasicategory `C` with the exactness properties `ConnectivityAmbient`
+of an ∞-topos.
 
 * `GeneratesUnderSmallColimits.isIso_homMk_of_isNConnective_top`: if `C` is generated under small
   colimits by objects which have such lifts, then every `∞`-connective morphism of `C` is an

@@ -36,8 +36,9 @@ subsets are paracompact of covering dimension `≤ n`, and they generate `Shv(X)
 7.2.3.6](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=757), and the result here is a special
 case of the corollary. The corollary covers more spaces, for example Heyting spaces of finite
 Heyting dimension ([HTT Remark 7.2.4.18](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=766)).
-The general statement is not proved here. The book deduces it from the convergence of Postnikov
-towers. The proof below does not use them.
+The general statement is proved in `HigherToposTheory.Chapter7.LocalHomotopyDimensionHypercomplete`.
+The proof below is independent of it and works with local fillers. The book uses the convergence of
+Postnikov towers.
 
 The version without a common bound for the dimensions of the open subsets is not directly a case of
 the corollary, which assumes one integer `n` for all generators. It fits the remark (7) in [HTT

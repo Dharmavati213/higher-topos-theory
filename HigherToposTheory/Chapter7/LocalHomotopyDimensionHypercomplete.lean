@@ -27,16 +27,20 @@ equivalence.
 
 ## Method
 
-The proof is different from the one in the book, which shows that Postnikov towers in `X` converge
-(HTT Proposition 7.2.1.10) and uses the existence of Postnikov towers (HTT Lemma 7.2.1.11). We use
-neither.
+The book shows that Postnikov towers in `X` converge (HTT Proposition 7.2.1.10) and uses their
+existence (HTT Lemma 7.2.1.11). We use neither. At the end of its proof of Proposition 7.2.1.10 the
+book shows that one particular `∞`-connective morphism `α` is an equivalence: the objects `U` for
+which composition with `α` is an equivalence on the mapping spaces from `U` are closed under small
+colimits, and for the generators one uses the homotopy dimension of `X_{/U}`. We apply this strategy
+to an arbitrary `∞`-connective morphism, so that Postnikov towers are not needed.
 
 Let `s : x ⟶ y` be `∞`-connective, and let `U` be an object such that `X_{/U}` has homotopy
 dimension `≤ n`. The pullback of `s` along a morphism `g : U ⟶ y` is an `∞`-connective morphism with
 target `U`, hence an `n`-connective object of `X_{/U}`, so it has a section. The section gives a
-lift of `g` along `s`. So `U` has the lifting property `HasInfinityConnectiveLifts`. By
-`GeneratesUnderSmallColimits.isIso_homMk_of_isNConnective_top` this property is stable under small
-colimits, and if all objects have it, then every `∞`-connective morphism is an equivalence.
+lift of `g` along `s`. So `U` has the lifting property `HasInfinityConnectiveLifts`. This property
+is stable under small colimits (`HasInfinityConnectiveLifts.of_isColimitDiagram`), and if all
+objects have it, then every `∞`-connective morphism is an equivalence
+(`GeneratesUnderSmallColimits.isIso_homMk_of_isNConnective_top`).
 -/
 
 public section
