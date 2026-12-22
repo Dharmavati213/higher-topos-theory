@@ -1466,4 +1466,5 @@ public import HigherToposTheory.Chapter7.StrictSheafMorphisms
 public import HigherToposTheory.Chapter7.CellLikeSheafMaps
 public import HigherToposTheory.Chapter7.ContractibleSpaceShape
 public import HigherToposTheory.Chapter7.CohomologicalDimension
+public import HigherToposTheory.Chapter7.FullyFaithfulInverseImageDimension
 public import HigherToposTheory.Chapter7.GrothendieckVanishing

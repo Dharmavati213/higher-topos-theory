@@ -3,9 +3,9 @@ module
 public import HigherToposTheory.Chapter7.CellLikeSheafMaps
 public import HigherToposTheory.Chapter7.CohomologicalDimension
 
+import HigherToposTheory.Chapter3.UniversalRightFibrationRepresentability
 import HigherToposTheory.Chapter4.FullVertexImageFunctor
 import HigherToposTheory.Chapter7.InfinityToposPoints
-import HigherToposTheory.Chapter7.SpacesPointClasses
 import HigherToposTheory.Chapter7.SphereExtensionHomotopyDimension
 import all HigherToposTheory.Chapter6.HypercompletionWhitehead
 import all HigherToposTheory.Chapter6.InfinityConnectiveLifting
@@ -58,7 +58,6 @@ public section
 
 open CategoryTheory Limits MonoidalCategory MonoidalClosed Opposite SSet
 open LeanFormalizations.Quasicategories (IsFinal arrowEndpoint exists_edge_of_homotopyCategory_hom)
-open LeanFormalizations.Quasicategories.ArrowHomotopyComparison (evaluatedEdge)
 open SSet.HomotopyCategory (homMk)
 open scoped Simplicial
 
@@ -113,10 +112,6 @@ private theorem arrowEndpoint_arrowImage (p : ((ihom (Δ[1] : SSet.{u})).obj C) 
   congrArg (fun g ↦ g.app (op ⦋0⦌) p) 
     (LeanFormalizations.Quasicategories.arrowEndpoint_postcomp i L)
 
-private theorem evaluatedEdge_arrowImage (p : ((ihom (Δ[1] : SSet.{u})).obj C) _⦋0⦌) :
-    (evaluatedEdge (arrowImage L p)).edge = L.app (op ⦋1⦌) (evaluatedEdge p).edge := by
-  rfl
-
 private theorem isLoopObject_arrowImage (hL : IsLeftExact L)
     {p : ((ihom (Δ[1] : SSet.{u})).obj C) _⦋0⦌} {x : C _⦋0⦌} (h : IsLoopObject p x) :
     IsLoopObject (arrowImage L p) (L.app (op ⦋0⦌) x) := by
@@ -126,7 +121,8 @@ private theorem isLoopObject_arrowImage (hL : IsLeftExact L)
       (hi : SSet.yonedaEquiv.symm e = i ≫ s) :
       SSet.yonedaEquiv.symm (L.app (op ⦋1⦌) e) = i ≫ s ≫ L := by
     rw [← SSet.yonedaEquiv_symm_comp, hi, Category.assoc]
-  exact isLoopObject_iff.2 ⟨Edge.mk (q.map L).edge (q.map L).src_eq ((q.map L).tgt_eq.trans h₀.symm),
+  exact isLoopObject_iff.2 ⟨
+    Edge.mk (q.map L).edge (q.map L).src_eq ((q.map L).tgt_eq.trans h₀.symm),
     Edge.mk (q'.map L).edge (q'.map L).src_eq ((q'.map L).tgt_eq.trans h₀.symm), s ≫ L,
     hL.isPullbackSquare_comp hs, key hsq.left, key hsq.top, key hsq.bottom, key hsq.right⟩
 
@@ -239,9 +235,11 @@ theorem hasCohomologicalDimensionLE_of_isFullyFaithful
 
 /-- Let `f : X → Y` be a geometric morphism with `f^*` fully faithful. If `X` is hypercomplete, then
 `Y` is hypercomplete. It suffices that `f^*` detects equivalences. -/
-theorem hypercompletion_eq_top_of_isFullyFaithful [X.Quasicategory] [Y.Quasicategory]
+theorem hypercompletion_eq_top_of_isFullyFaithful
     (hf : SimplicialMap.IsFullyFaithful f.inverseImage) (hX : hypercompletion X = ⊤) :
     hypercompletion Y = ⊤ := by
+  have := f.sourceTopos.connectivityAmbient.quasicategory
+  have := f.targetTopos.connectivityAmbient.quasicategory
   obtain ⟨ff⟩ := hf.ordinary
   refine hypercompletion_eq_top_iff.2 fun g hg ↦ ?_
   let e := Edge.mk' (SSet.yonedaEquiv g)
