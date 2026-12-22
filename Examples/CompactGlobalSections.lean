@@ -79,7 +79,8 @@ def initialSegments : N →o Opens N where
 theorem mem_initialSegments {n x : N} : x ∈ initialSegments n ↔ x.down < n.down := Iff.rfl
 
 /-- On the discrete space of natural numbers, `Γ` does not preserve filtered colimits. -/
-example : ¬ IsSmallKappaContinuous.{1, 0, 0} (sheafGlobalSections N spaces.{0})
+theorem not_isSmallKappaContinuous_sheafGlobalSections_nat :
+    ¬ IsSmallKappaContinuous.{1, 0, 0} (sheafGlobalSections N spaces.{0})
     Cardinal.aleph0 := by
   have : PrespectralSpace N := ⟨isTopologicalBasis_of_isOpen_of_nhds (fun _ h ↦ h.1)
     fun x _ hx _ ↦ ⟨{x}, ⟨isOpen_discrete _, isCompact_singleton⟩, rfl,

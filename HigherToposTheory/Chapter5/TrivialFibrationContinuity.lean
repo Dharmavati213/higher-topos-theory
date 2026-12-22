@@ -9,7 +9,8 @@ import HigherToposTheory.Chapter5.AdjointColimitPreservation
 
 Let `r : E ⟶ D` be a trivial Kan fibration of quasicategories. A functor `G : D ⟶ C` preserves small
 `κ`-filtered colimits exactly when `r ≫ G` does. The proof lifts diagrams and their colimit cocones
-along `r`, so no inverse of `r` has to be chosen.
+along `r`, so no inverse of `r` has to be chosen. In the same way, a functor `G : C ⟶ E` preserves
+small `κ`-filtered colimits exactly when `G ≫ r` does.
 
 This is used to compare the global sections of sheaves and of `K`-sheaves, as in
 [HTT Corollary 7.3.4.12](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=794).
@@ -65,5 +66,21 @@ theorem isSmallKappaContinuous_comp_iff_of_trivialKanFibrations (hr : trivialKan
     obtain ⟨q', hq', rfl⟩ := hcone p q hq
     exact ⟨q', hq', (hcolim q').1 hc⟩
   · exact (hassoc q).1 (h.preserves_colimit hK (q ≫ r) ((hcolim q).2 hq))
+
+/-- Let `r` be a trivial Kan fibration. Then a functor `G` to its source preserves small
+`κ`-filtered colimits, and its source and target are as in `IsSmallKappaContinuous`, exactly when
+the same holds for `G ≫ r`. -/
+theorem isSmallKappaContinuous_comp_trivialKanFibrations_iff (hr : trivialKanFibrations r)
+    (G : C ⟶ E) :
+    IsSmallKappaContinuous.{u, v, w} (G ≫ r) κ ↔ IsSmallKappaContinuous.{u, v, w} G κ := by
+  rw [trivialKanFibrations_eq_rlp_monomorphisms] at hr
+  have hcolim {K : SSet.{u}} (q : simplicialRightCone K ⟶ C) :
+      IsColimitDiagram (q ≫ G ≫ r) ↔ IsColimitDiagram (q ≫ G) :=
+    (Iff.of_eq (congrArg (fun f : simplicialRightCone K ⟶ D ↦ IsColimitDiagram f)
+      (Category.assoc q G r).symm)).trans (isColimitDiagram_comp_iff_of_categoricalEquivalences
+        (SSet.categoricalEquivalence_of_rlp_monomorphisms hr) _)
+  exact ⟨fun h ↦ ⟨h.domain, inferInstance, fun hK q hq ↦
+      (hcolim q).1 (h.preserves_colimit hK q hq)⟩,
+    fun h ↦ ⟨h.domain, inferInstance, fun hK q hq ↦ (hcolim q).2 (h.preserves_colimit hK q hq)⟩⟩
 
 end HigherToposTheory

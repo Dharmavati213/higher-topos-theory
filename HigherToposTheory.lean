@@ -1355,3 +1355,7 @@ public import HigherToposTheory.Chapter7.PointwiseRightKanRestriction
 public import HigherToposTheory.Chapter7.SheafKSheafEquivalence
 public import HigherToposTheory.Chapter7.KSheafFilteredColimits
 public import HigherToposTheory.Chapter7.CompactGlobalSections
+public import HigherToposTheory.Chapter7.DirectImageSheaves
+public import HigherToposTheory.Chapter7.ProperDirectImage
+public import HigherToposTheory.Chapter7.ClosedSubspaceSheaves
+public import HigherToposTheory.Chapter7.ClosedSubspaceClosedComplement
