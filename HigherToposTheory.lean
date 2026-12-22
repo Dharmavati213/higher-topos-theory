@@ -715,6 +715,7 @@ public import HigherToposTheory.Chapter5.AssociatedIntervalComposition
 public import HigherToposTheory.Chapter5.AdjunctionUnitCriterion
 public import HigherToposTheory.Chapter5.AdjointFunctorCategories
 public import HigherToposTheory.Chapter5.RightAdjointUniqueness
+public import HigherToposTheory.Chapter5.LeftAdjointUniqueness
 public import HigherToposTheory.Chapter5.AdjointKanExtension
 public import HigherToposTheory.Chapter5.CartesianCorrespondenceRepresentability
 public import HigherToposTheory.Chapter5.EnrichedHomotopyAdjunction
@@ -1230,6 +1231,7 @@ public import HigherToposTheory.Chapter6.EffectiveEpimorphismBaseChange
 public import HigherToposTheory.Chapter6.GrothendieckTopologies
 public import HigherToposTheory.Chapter6.CoveringSievePlusConstruction
 public import HigherToposTheory.Chapter6.GeometricMorphismComposition
+public import HigherToposTheory.Chapter6.GeometricMorphismUniqueness
 public import HigherToposTheory.Chapter6.SubterminalPresheaves
 public import HigherToposTheory.Chapter6.SubterminalSpaceDiagrams
 public import HigherToposTheory.Chapter6.SliceConnectivity
