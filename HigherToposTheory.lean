@@ -1374,3 +1374,5 @@ public import HigherToposTheory.Chapter7.GeometricMorphismHomotopyDimension
 public import HigherToposTheory.Chapter6.InfinityConnectiveLifting
 public import HigherToposTheory.Chapter7.LocalHomotopyDimensionHypercomplete
 public import HigherToposTheory.Chapter5.IndObjects
+public import HigherToposTheory.Chapter6.PresheafMappingContractibility
+public import HigherToposTheory.Chapter6.InitialSheaves
