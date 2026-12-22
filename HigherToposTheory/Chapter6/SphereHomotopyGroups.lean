@@ -15,6 +15,36 @@ import LeanFormalizations.Quasicategories.HomotopyCategoryEdges
 
 /-!
 # Homotopy groups defined by spheres
+
+We formalize
+[HTT Definition 6.5.1.1](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=676)
+in a quasicategory `C`. Let `x` be an object of `C`. The cotensor of `x` with the `n`-sphere `Sⁿ = ∂Δ[n + 1]` is the cone
+point of a limit cone on the constant diagram `Sⁿ ⟶ C` at `x`. Evaluation at a base point `k` of
+`Sⁿ` is an object of the slice `C_{/x}`, and `πₙ(x)` is its `0`-truncation. The constant map
+`x ⟶ x ^ Sⁿ` gives a base point `id_x ⟶ πₙ(x)`.
+
+As everywhere in this library, the construction is a relation and not a chosen object: a pair of an
+object `t` of the slice and a point `b : id_x ⟶ t` either is the homotopy group or not. Existence
+in every ∞-topos is in `HigherToposTheory.Chapter6.SphereHomotopyGroupsInfinityTopos`. The group
+structure for `n > 0`, which HTT discusses after the definition, is not treated here.
+
+## Main definitions
+
+- `IsPointedZeroTruncation σ b`: the pointed object `b : o ⟶ t` is the `0`-truncation of
+  `σ : o ⟶ s`.
+- `IsCotensorComponents k b`: the pair `(t, b)` is the `0`-truncation of the evaluation
+  `x ^ S ⟶ x` at the vertex `k` of an arbitrary simplicial set `S`.
+- `IsSphereHomotopyGroup n k b`: the case `S = ∂Δ[n + 1]`, that is, `(t, b) = πₙ(x)`.
+- `IsRelativeSphereHomotopyGroup f n k b`: the pair `(t, b)` in the slice over `x` is `πₙ(f)`, for a
+  morphism `f : x ⟶ y`.
+
+## Main results
+
+- `IsCotensorComponents.exists_iso` and `IsRelativeCotensorComponents.exists_iso`: the pair `(t, b)`
+  is unique up to equivalence.
+- `isSphereHomotopyGroup_iff_of_basePoint`: the choice of the base point `k` does not matter.
+- `IsSphereHomotopyGroup.isFinal_iff` and `IsRelativeSphereHomotopyGroup.isFinal_iff`: the homotopy
+  group is trivial if and only if `HasTrivialHomotopyGroup` holds.
 -/
 
 public section
@@ -175,7 +205,8 @@ theorem isPointedZeroTruncation_map_iff [D.Quasicategory] [E.Quasicategory] {F :
           simp [Iso.homToEquiv]
         exact he ▸ i.homToEquiv.bijective.comp
           (((h₁ w).1 (h w hw)).comp i.symm.homToEquiv.bijective)
-    · exact fun h z hz ↦ (h₁ z).2 (h _ ((isTruncatedObject_iff_of_categoricalEquivalence hF z).2 hz))
+    · exact fun h z hz ↦ (h₁ z).2 (h _
+        ((isTruncatedObject_iff_of_categoricalEquivalence hF z).2 hz))
   constructor
   · rintro ⟨τ, h, hτ⟩
     obtain ⟨τ, rfl⟩ := G.map_surjective (X := HomotopyCategory.mk s) (Y := HomotopyCategory.mk t) τ
@@ -481,7 +512,8 @@ theorem IsConstantConeMorphism.exists_iso_constantPoint_of_edge [C.Quasicategory
   let g : (Δ[1] : SSet.{u}) ⟶ S := SSet.yonedaEquiv.symm e.edge
   let h' := h.precomp g
   have ho : c.app (op ⦋0⦌) (overcategoryVertex (Edge.id x)) =
-      coneSliceVertex (SSet.const x) (SSet.comp_const (simplicialJoinInr _ (Δ[1] : SSet.{u})) x) := by
+      coneSliceVertex (SSet.const x)
+        (SSet.comp_const (simplicialJoinInr _ (Δ[1] : SSet.{u})) x) := by
     rw [← coneSliceVertex_const]
     refine (constantSliceRestrict_coneSliceVertex _ _).trans ?_
     congr 1
@@ -513,8 +545,8 @@ theorem IsConstantConeMorphism.exists_iso_constantPoint_of_edge [C.Quasicategory
       refine homMk_comp_of_edge_eq (e := h'.coneEdge.map r) (e' := ((φ.map c).ofEq ho rfl).map r)
         ((h'.map_coneEdge_edge (SSet.const i)).trans (h.precomp_constantPoint_edge g i)) ?_
         ((mapHomotopyCategory r).mapIso j.symm) ?_
-      · exact ConcreteCategory.congr_hom (NatTrans.congr_app (constantInterval_restrict x i) (op ⦋1⦌))
-          φ.edge
+      · exact ConcreteCategory.congr_hom
+          (NatTrans.congr_app (constantInterval_restrict x i) (op ⦋1⦌)) φ.edge
       · exact ((mapHomotopyCategory r).map_comp _ _).symm.trans
           (congrArg (mapHomotopyCategory r).map hφ')
     obtain ⟨a, ha⟩ := res (stdSimplex.obj₀Equiv.symm 0) k (by
@@ -548,8 +580,10 @@ def IsCotensorComponents (k : S _⦋0⦌)
     (h : IsConstantConeMorphism x q κ), IsLimitDiagram q ∧
       IsPointedZeroTruncation (h.constantPoint k) b
 
-/-- **HTT Definition 6.5.1.1.** Let `x` be an object of `C` and fix a base point `k` of the
-`n`-sphere `∂Δ[n + 1]`. -/
+/-- **HTT Definition 6.5.1.1**, printed p. 658. Let `x` be an object of `C`
+and fix a base point `k` of the `n`-sphere `Sⁿ = ∂Δ[n + 1]`. The pair `(t, b)` is the homotopy group
+`πₙ(x)`: the object `t` of the slice over `x` is the `0`-truncation of the evaluation `x ^ Sⁿ ⟶ x`
+at `k`, and the point `b : id_x ⟶ t` comes from the constant map `x ⟶ x ^ Sⁿ`. -/
 def IsSphereHomotopyGroup (n : ℕ) (k : (∂Δ[n + 1] : SSet.{u}) _⦋0⦌)
     {t : (simplicialOvercategory (SSet.const x : (Δ[0] : SSet.{u}) ⟶ C)) _⦋0⦌}
     (b : Edge (overcategoryVertex (Edge.id x)) t) : Prop :=
@@ -762,7 +796,8 @@ theorem hasTrivialHomotopyGroup_iff_exists_isFinal [C.Quasicategory] (n : ℕ)
     obtain ⟨b, hb⟩ := exists_edge_of_homotopyCategory_hom
       (homMk (h.constantPoint (boundaryLastVertex n)) ≫ homMk (τ.ofEq he.symm rfl))
     exact ⟨t, b, (isSphereHomotopyGroup_iff_of_basePoint (boundaryLastVertex n) k b).1
-      ⟨q, κ, h, hlim, τ.ofEq he.symm rfl, hτ, hb.symm⟩, (isTruncatedObject_neg_two_iff_isFinal t).1 ht⟩
+      ⟨q, κ, h, hlim, τ.ofEq he.symm rfl, hτ, hb.symm⟩,
+        (isTruncatedObject_neg_two_iff_isFinal t).1 ht⟩
   · rintro ⟨t, b, hb, ht⟩
     obtain ⟨q, κ, h, hlim, τ, hτ, -⟩ :=
       (isSphereHomotopyGroup_iff_of_basePoint k (boundaryLastVertex n) b).1 hb

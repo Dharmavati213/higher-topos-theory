@@ -16,6 +16,18 @@ import all HigherToposTheory.Chapter6.SphereHomotopyGroups
 
 /-!
 # Homotopy groups of a morphism and of its diagonal
+
+Let `f : x ⟶ y` be a morphism and let `δ : x ⟶ x ×_y x` be its diagonal. We prove the second part of
+[HTT Remark 6.5.1.3](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=677):
+for `n > 0` the homotopy group `πₙ(f)` is `πₙ₋₁(δ)`, as objects of the slice over `x` with their base points
+(`isRelativeSphereHomotopyGroup_diagonal_iff`). The reason is that `f ^ (K ⋆ L)` over `x` is the
+cotensor of the diagonal of `f ^ L` with `K`, and that `S⁰ ⋆ Sⁿ⁻¹` is a sphere of dimension `n`.
+Degree zero is in `HigherToposTheory.Chapter6.SphereHomotopyGroupsZero`.
+
+As a consequence, the homotopy groups defined by spheres satisfy
+[HTT Proposition 6.5.1.7](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=678)
+(`sphereHomotopyGroups_of_isTruncatedMorphism`). They vanish exactly when the recursively defined
+`RelativeHomotopyGroup` vanishes (`IsRelativeSphereHomotopyGroup.isFinal_iff_isTrivial`).
 -/
 
 public section
@@ -172,7 +184,8 @@ theorem isRelativeCotensorComponents_apexEdge_iff [C.Quasicategory] {x y p : C _
   obtain ⟨q', κ', h', R, ρ, hρ, hq', hR', -, hκ'⟩ := h.exists_iterated_restrict hlim hR
   let π := simplicialOvercategoryProjection (SSet.const y : (Δ[0] : SSet.{u}) ⟶ C)
   have hπ : IsRightFibration π := isRightFibration_simplicialOvercategoryProjection _
-  obtain rfl : p = π.app (op ⦋0⦌) (SSet.yonedaEquiv (simplicialJoinInl (Δ[0] : SSet.{u}) L ≫ q)) := by
+  obtain rfl : p = π.app (op ⦋0⦌)
+      (SSet.yonedaEquiv (simplicialJoinInl (Δ[0] : SSet.{u}) L ≫ q)) := by
     rw [← δ.tgt_eq, hδ, (h.apexEdge.map π).tgt_eq]
   let F := pointSliceMap π (SSet.yonedaEquiv (simplicialJoinInl (Δ[0] : SSet.{u}) L ≫ q))
   let : (simplicialOvercategory (SSet.const (SSet.yonedaEquiv
@@ -309,7 +322,8 @@ private theorem hasTrivialHomotopyGroup_zero_iff_of_isTruncatedMorphism
       overcategoryVertex_overVertexEdgeStruct]
     exact (isTruncatedMorphism_iff_isTruncatedObject_overcategory 0 f).1 hf
   have hevT : IsTruncatedObject 0 (cotensorEvaluation q hq k) := by
-    rw [he, ← isTruncatedMorphism_iff_isTruncatedObject_overcategory, hπ.isTruncatedMorphism_map_iff]
+    rw [he, ← isTruncatedMorphism_iff_isTruncatedObject_overcategory,
+      hπ.isTruncatedMorphism_map_iff]
     exact isTruncatedMorphism_left_of_isPullbackSquare hS hsq hv
   -- The evaluation is final if and only if the diagonal is an equivalence.
   have hfin : IsFinal _ (cotensorEvaluation q hq k) ↔ IsTruncatedMorphism (-1) f := by
@@ -354,8 +368,8 @@ private theorem hasTrivialHomotopyGroup_zero_iff_of_isTruncatedMorphism
       exact Function.bijective_id
     · rw [HomotopyCategory.homMk_id, Category.comp_id]
 
-variable (hC : ∀ (K : SSet.{u}) [K.Finite] (d : K ⟶ C), ∃ q : simplicialJoin (Δ[0] : SSet.{u}) K ⟶ C,
-  simplicialJoinInr _ _ ≫ q = d ∧ IsLimitDiagram q)
+variable (hC : ∀ (K : SSet.{u}) [K.Finite] (d : K ⟶ C),
+  ∃ q : simplicialJoin (Δ[0] : SSet.{u}) K ⟶ C, simplicialJoinInr _ _ ≫ q = d ∧ IsLimitDiagram q)
 
 include hC
 
