@@ -11,6 +11,7 @@ import HigherToposTheory.Chapter2.HFinalInvariance
 import HigherToposTheory.Chapter4.Cofinality
 import HigherToposTheory.Chapter4.FullVertexImageFunctor
 import HigherToposTheory.Chapter4.StrictKanPullbacks
+import HigherToposTheory.Chapter6.InfinityToposTruncations
 import HigherToposTheory.Chapter5.AdjunctionEquivalences
 import HigherToposTheory.Chapter5.PointwiseLimitDiagrams
 import HigherToposTheory.Chapter5.PresheafSequentialColimits
@@ -40,15 +41,15 @@ import all HigherToposTheory.Chapter6.SliceConnectivity
 import all HigherToposTheory.Chapter7.PullbackSquareFibres
 
 /-!
-# Connectivity induction and hypercompleteness in spaces
+# Connectivity induction in spaces
 
-We record three general facts about `n`-connective morphisms in the ∞-category `spaces` of Kan
-complexes:
+We record general facts about `n`-connective morphisms in the ∞-category `spaces` of Kan
+complexes. They use that `spaces` is an ∞-topos (`isInfinityTopos_spaces`, from
+`HigherToposTheory.Chapter6.InfinityToposTruncations`).
 
-1. **Hypercompleteness of `spaces`** (`isInfinityTopos_spaces`, `connectivityAmbient_spaces`,
-   `isIso_homMk_of_isNConnective_top_spaces`): `spaces` is isomorphic to presheaves on `Δ[0]`, hence
-   is an ∞-topos locally of homotopy dimension `0` and therefore hypercomplete. Every morphism of
-   spaces which is `n`-connective for all `n : ℕ` is an equivalence.
+1. **Pullback invariance** (`IsPullbackSquare.areHomotopic_left_of_iso_cospan`,
+   `IsPullbackSquare.isNConnective_iff_of_iso_cospan`, `IsPullbackSquare.iso_apex_of_equiv_cospan`):
+   pullback squares over equivalent cospans have equivalent left sides and apexes.
 2. **Fiber detection of connectivity** (`isNConnective_spaces_of_forall_fiber`): a morphism `g : X ⟶ Y`
    of spaces is `m`-connective if every homotopy fiber `fib_y(g) ⟶ *` over a point `y` of `Y` is
    `m`-connective.
@@ -81,203 +82,6 @@ universe u
 namespace HigherToposTheory
 
 noncomputable section
-
-/-! ### Section 1: `spaces` as an ∞-topos and its hypercompleteness -/
-
-private def uliftPointOpTerminal :
-    IsTerminal ((SSet.uliftFunctor.{u + 1, u}).obj (Δ[0] : SSet.{u}).op) :=
-  IsTerminal.ofUniqueHom
-    (fun X ↦
-      { app n := TypeCat.ofHom fun _ ↦ ULift.up (SSet.opObjEquiv.symm
-          (stdSimplex.objEquiv.symm (SimplexCategory.const _ ⦋0⦌ 0)))
-        naturality _ _ _ := by
-          ext x
-          apply ULift.ext
-          apply SSet.opObjEquiv.injective
-          apply stdSimplex.objEquiv.injective
-          apply SimplexCategory.Hom.ext
-          ext i
-          exact congrArg Fin.val ((Fin.eq_zero _).trans (Fin.eq_zero _).symm) })
-    (fun X m ↦ by
-      ext n x
-      apply ULift.ext
-      apply SSet.opObjEquiv.injective
-      apply stdSimplex.objEquiv.injective
-      apply SimplexCategory.Hom.ext
-      ext i
-      exact congrArg Fin.val ((Fin.eq_zero _).trans (Fin.eq_zero _).symm))
-
-/-- The canonical isomorphism `spaces ≅ P(Δ[0])` between spaces and presheaves on the point. -/
-def spacesPrintedPresheavesIso : spaces.{u} ≅ printedPresheaves (Δ[0] : SSet.{u}) :=
-  let P : SSet.{u + 1} := (SSet.uliftFunctor.{u + 1, u}).obj (Δ[0] : SSet.{u}).op
-  let eP : P ≅ 𝟙_ SSet.{u + 1} :=
-    uliftPointOpTerminal.uniqueUpToIso CartesianMonoidalCategory.isTerminalTensorUnit
-  let e1 : spaces.{u} ≅ (ihom (𝟙_ SSet.{u + 1})).obj spaces.{u} :=
-    { hom := curry (snd (𝟙_ SSet.{u + 1}) spaces.{u})
-      inv := lift (toUnit _) (𝟙 _) ≫ (ihom.ev (𝟙_ SSet.{u + 1})).app spaces.{u}
-      hom_inv_id := by
-        have h : curry (snd (𝟙_ SSet.{u + 1}) spaces.{u}) ≫
-            lift (toUnit ((ihom (𝟙_ SSet.{u + 1})).obj spaces.{u}))
-              (𝟙 ((ihom (𝟙_ SSet.{u + 1})).obj spaces.{u})) =
-            lift (toUnit spaces.{u}) (𝟙 spaces.{u}) ≫
-              (𝟙_ SSet.{u + 1} ◁ curry (snd (𝟙_ SSet.{u + 1}) spaces.{u})) := by
-          apply CartesianMonoidalCategory.hom_ext
-          · exact toUnit_unique _ _
-          · simp
-        rw [← Category.assoc, h, Category.assoc, whiskerLeft_curry_ihom_ev_app, lift_snd]
-      inv_hom_id := by
-        apply uncurry_injective
-        rw [uncurry_natural_left, uncurry_curry, uncurry_id_eq_ev, whiskerLeft_snd]
-        rw [← Category.assoc]
-        have hs : snd (𝟙_ SSet.{u + 1}) ((ihom (𝟙_ SSet.{u + 1})).obj spaces.{u}) ≫
-            lift (toUnit _) (𝟙 _) = 𝟙 _ := by
-          apply CartesianMonoidalCategory.hom_ext
-          · exact toUnit_unique _ _
-          · simp
-        rw [hs, Category.id_comp] }
-  let e2 : (ihom (𝟙_ SSet.{u + 1})).obj spaces.{u} ≅ (ihom P).obj spaces.{u} :=
-    { hom := (MonoidalClosed.pre eP.hom).app spaces.{u}
-      inv := (MonoidalClosed.pre eP.inv).app spaces.{u}
-      hom_inv_id := by
-        rw [← NatTrans.comp_app, ← MonoidalClosed.pre_map, eP.inv_hom_id,
-          MonoidalClosed.pre_id, NatTrans.id_app]
-      inv_hom_id := by
-        rw [← NatTrans.comp_app, ← MonoidalClosed.pre_map, eP.hom_inv_id,
-          MonoidalClosed.pre_id, NatTrans.id_app] }
-  e1 ≪≫ e2
-
-/-- `printedPresheaves A` is an ∞-topos for every small quasicategory `A`. -/
-theorem isInfinityTopos_printedPresheaves (A : SSet.{u}) [A.Quasicategory] :
-    IsInfinityTopos.{u, u + 1} (printedPresheaves A) := by
-  let e : PresheafAmbient.presheaves.{u, u + 1} A ≅ printedPresheaves A :=
-    uliftFunctorSelfIso.{u + 1} _
-  let : (printedPresheaves A).Quasicategory := functorSimplicialSet_quasicategory _ _
-  let : (PresheafAmbient.presheaves.{u, u + 1} A).Quasicategory :=
-    (LeanFormalizations.Quasicategories.quasicategory_ulift_iff _).2 inferInstance
-  have hAdj : IsQuasicategoryLeftAdjoint e.hom e.inv :=
-    isQuasicategoryLeftAdjoint_of_areHomotopic_id
-      (e.hom_inv_id ▸ AreHomotopic.refl _) (e.inv_hom_id ▸ AreHomotopic.refl _)
-  have hFF : SimplicialMap.IsFullyFaithful e.inv :=
-    ((SimplicialFunctor.isGeometricEquivalence_iff _).1
-      (SimplicialMap.IsCategoricalEquivalence.of_isIso e.inv)).1
-  have hLE : IsLeftExact e.hom := by
-    let : (printedPresheaves A).op.Quasicategory := quasicategory_op
-    let : (PresheafAmbient.presheaves.{u, u + 1} A).op.Quasicategory := quasicategory_op
-    exact (isKappaLeftExact_iff_op _ _).2
-      (isKappaRightExact_of_isIso Cardinal.isRegular_aleph0 (SSet.opFunctor.map e.hom))
-  refine ⟨A, inferInstance, e.hom, e.inv, hAdj, hFF, hLE, Cardinal.aleph0.{u}, ?_⟩
-  refine ⟨inferInstance, inferInstance, Cardinal.isRegular_aleph0, ?_, ?_⟩
-  · intro K _ _ d
-    obtain ⟨q, hq, hcol⟩ := exists_colimitDiagram_functorSpaces (d ≫ e.hom)
-    let q' : simplicialRightCone K ⟶ printedPresheaves A := q
-    refine ⟨q' ≫ e.inv, ?_, ?_⟩
-    · exact (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ e.inv) hq).trans
-        ((Category.assoc d e.hom e.inv).trans (by rw [e.hom_inv_id, Category.comp_id])))
-    · exact (isColimitDiagram_comp_iff_of_categoricalEquivalences
-        (categoricalEquivalences.of_isIso e.inv) q').2 hcol
-  · intro K _ _ c hc
-    exact (isColimitDiagram_comp_iff_of_categoricalEquivalences
-      (categoricalEquivalences.of_isIso (e.hom ≫ e.inv)) c).2 hc
-
-/-- `spaces` is an ∞-topos (via `spaces ≅ P(Δ[0])`). -/
-theorem isInfinityTopos_spaces : IsInfinityTopos.{u, u + 1} spaces.{u} := by
-  obtain ⟨A, hA, L, R, hAdj, hFF, hLE, κ, hκ⟩ :=
-    isInfinityTopos_printedPresheaves (Δ[0] : SSet.{u})
-  let e := spacesPrintedPresheavesIso.{u}
-  have hLE' : IsLeftExact e.inv := by
-    let : (printedPresheaves (Δ[0] : SSet.{u})).Quasicategory :=
-      functorSimplicialSet_quasicategory _ _
-    let : (printedPresheaves (Δ[0] : SSet.{u})).op.Quasicategory := quasicategory_op
-    let : (spaces.{u}).op.Quasicategory := quasicategory_op
-    exact (isKappaLeftExact_iff_op _ _).2
-      (isKappaRightExact_of_isIso Cardinal.isRegular_aleph0 (SSet.opFunctor.map e.inv))
-  have heFF : SimplicialMap.IsFullyFaithful e.hom :=
-    ((SimplicialFunctor.isGeometricEquivalence_iff _).1
-      (SimplicialMap.IsCategoricalEquivalence.of_isIso e.hom)).1
-  refine ⟨A, hA, L ≫ e.inv, e.hom ≫ R,
-    IsQuasicategoryLeftAdjoint.of_endpointIso hAdj (Iso.refl _) e (by simp) (by simp),
-    heFF.comp hFF, hLE.comp hLE', κ, ?_⟩
-  have hcomp : (L ≫ e.inv) ≫ (e.hom ≫ R) = L ≫ R := by
-    rw [Category.assoc, e.inv_hom_id_assoc]
-  rwa [hcomp]
-
-/-- `spaces` has all exactness properties of `ConnectivityAmbient`. -/
-theorem connectivityAmbient_spaces : ConnectivityAmbient spaces.{u} :=
-  isInfinityTopos_spaces.connectivityAmbient
-
-/-- An isomorphism of quasicategories preserves `n`-connective edges. -/
-private theorem isNConnective_map_of_iso {C D : SSet.{u}} [C.Quasicategory] [D.Quasicategory]
-    (e : C ≅ D) {x y : C _⦋0⦌} {f : Edge x y} {n : WithBot (WithTop ℕ)}
-    (hf : IsNConnective n f) : IsNConnective n (f.map e.hom) := by
-  cases n with
-  | bot => exact isNConnective_bot _
-  | coe n =>
-    refine ⟨?_, fun k hk ↦ ?_⟩
-    · have hLE : IsLeftExact e.hom := by
-        let : C.op.Quasicategory := quasicategory_op
-        let : D.op.Quasicategory := quasicategory_op
-        exact (isKappaLeftExact_iff_op _ _).2
-          (isKappaRightExact_of_isIso Cardinal.isRegular_aleph0 (SSet.opFunctor.map e.hom))
-      exact hf.1.map (hLE.isLeftExactAt _) (hLE.isLeftExactAt _)
-        fun q hq ↦ (isColimitDiagram_comp_iff_of_categoricalEquivalences
-          (categoricalEquivalences.of_isIso e.hom) q).2 hq
-    · let : (simplicialOvercategory (SSet.const y : (Δ[0] : SSet.{u}) ⟶ C)).Quasicategory :=
-        quasicategory_simplicialOvercategory _
-      let : (simplicialOvercategory (SSet.const (e.hom.app (op ⦋0⦌) y) :
-          (Δ[0] : SSet.{u}) ⟶ D)).Quasicategory := quasicategory_simplicialOvercategory _
-      have hQ : categoricalEquivalences (pointSliceMap e.hom y) := by
-        have hs := categoricalEquivalences_simplicialOvercategoryPostcomp
-          (SSet.const y : (Δ[0] : SSet.{u}) ⟶ C) e.hom (categoricalEquivalences.of_isIso e.hom)
-        rw [pointSliceMap_eq]
-        exact categoricalEquivalences.comp_mem _ _ hs (categoricalEquivalences.of_isIso _)
-      have htriv := (hf.2 k hk).map hQ
-      rwa [pointSliceMap_overcategoryVertex e.hom f] at htriv
-
-/-- **Whitehead's theorem in `spaces`.** Every `∞`-connective morphism of spaces is an
-equivalence. -/
-theorem isIso_homMk_of_isNConnective_top_spaces {a b : spaces.{u} _⦋0⦌} {f : Edge a b}
-    (hf : IsNConnective ⊤ f) : IsIso (homMk f) := by
-  let e := spacesPrintedPresheavesIso.{u}
-  let : (printedPresheaves (Δ[0] : SSet.{u})).Quasicategory :=
-    functorSimplicialSet_quasicategory _ _
-  have hf' : IsNConnective ⊤ (f.map e.hom) := isNConnective_map_of_iso e hf
-  have hiso : IsIso (homMk (f.map e.hom)) :=
-    (isLocallyOfHomotopyDimensionLE_zero_presheaves (Δ[0] : SSet.{u})).isIso_homMk_of_isNConnective_top
-      (isInfinityTopos_printedPresheaves (Δ[0] : SSet.{u})) hf'
-  have hmap := (SSet.mapHomotopyCategory e.inv).map_isIso (homMk (f.map e.hom))
-  have heq : ((f.map e.hom).map e.inv).edge = f.edge := by
-    change (e.hom ≫ e.inv).app (op ⦋1⦌) f.edge = f.edge
-    rw [e.hom_inv_id]
-    rfl
-  have hmap' : IsIso (homMk ((f.map e.hom).map e.inv)) := by
-    rwa [← SSet.mapHomotopyCategory_map_homMk]
-  exact isIso_homMk_of_edge_eq ((f.map e.hom).map e.inv) f heq hmap'
-
-/-- A morphism of spaces which is `n`-connective for every `n : ℕ` is an equivalence. -/
-theorem isIso_homMk_of_forall_isNConnective_spaces {a b : spaces.{u} _⦋0⦌} {f : Edge a b}
-    (hf : ∀ n : ℕ, IsNConnective ((n : WithTop ℕ) : WithBot (WithTop ℕ)) f) :
-    IsIso (homMk f) :=
-  isIso_homMk_of_isNConnective_top_spaces (isNConnective_top_iff.2 hf)
-
-/-- A morphism of spaces which is `n`-connective for every `n : ℕ` has a simplicial homotopy
-inverse on underlying Kan complexes. -/
-theorem hasSimplicialHomotopyInverse_of_forall_isNConnective_spaces {a b : spaces.{u} _⦋0⦌}
-    {f : Edge a b} (hf : ∀ n : ℕ, IsNConnective ((n : WithTop ℕ) : WithBot (WithTop ℕ)) f) :
-    HasSimplicialHomotopyInverse (spacesHom f).hom := by
-  obtain ⟨A, rfl⟩ := spaces.vertexEquiv.symm.surjective a
-  obtain ⟨B, rfl⟩ := spaces.vertexEquiv.symm.surjective b
-  change Edge (spaces.ofKan A) (spaces.ofKan B) at f
-  obtain ⟨p, rfl⟩ : ∃ p : A ⟶ B, f = spacesEdgeOfHom p := ⟨_, (spacesEdgeOfHom_spacesHom f).symm⟩
-  let : A.obj.KanComplex := A.property
-  let : B.obj.KanComplex := B.property
-  have hiso : IsIso (homMk (spacesEdge p.hom)) := by
-    rw [spacesEdge_eq_spacesEdgeOfHom p.hom]
-    exact isIso_homMk_of_forall_isNConnective_spaces hf
-  have hiso' := (isTruncatedMorphism_neg_two_iff_isIso (spacesEdge p.hom)).2 hiso
-  rw [isTruncatedMorphism_spacesEdge_iff (-2), isTruncatedKanMap_neg_two_iff] at hiso'
-  have hp : (spacesHom (spacesEdgeOfHom p)).hom = p.hom :=
-    congrArg (fun g : A ⟶ B ↦ g.hom) (spacesHom_spacesEdgeOfHom p)
-  exact hp.symm ▸ hiso'
 
 /-! ### Section 2: Pullback invariance and fiber detection of `IsNConnective` in `spaces` -/
 
@@ -404,7 +208,7 @@ theorem IsPullbackSquare.areHomotopic_left_pasting {C : SSet.{u}} [C.Quasicatego
   rwa [harr h₁₀, harr h₃₀] at hkey
 
 /-- Pullback squares over equivalent cospans have homotopic left sides. -/
-theorem IsPullbackSquare.areHomotopic_left {C : SSet.{u}} [C.Quasicategory]
+theorem IsPullbackSquare.areHomotopic_left_of_iso_cospan {C : SSet.{u}} [C.Quasicategory]
     {s₁ s₂ s₃ : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ C} (hs₁ : IsPullbackSquare s₁)
     (hs₃ : IsPullbackSquare s₃) {x a b c b' c' x' : C _⦋0⦌}
     {xa : Edge x a} {xb : Edge x b} {ac : Edge a c} {bc : Edge b c}
@@ -479,7 +283,7 @@ theorem IsPullbackSquare.areHomotopic_left {C : SSet.{u}} [C.Quasicategory]
   rwa [harr h₁₀, harr h₃₀] at hkey
 
 /-- Pullback squares over equivalent cospans have `n`-connective left sides at the same time. -/
-theorem IsPullbackSquare.isNConnective_iff {C : SSet.{u}} [C.Quasicategory]
+theorem IsPullbackSquare.isNConnective_iff_of_iso_cospan {C : SSet.{u}} [C.Quasicategory]
     {s₁ s₂ s₃ : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ C} (hs₁ : IsPullbackSquare s₁)
     (hs₃ : IsPullbackSquare s₃) {x a b c b' c' x' : C _⦋0⦌}
     {xa : Edge x a} {xb : Edge x b} {ac : Edge a c} {bc : Edge b c}
@@ -490,7 +294,8 @@ theorem IsPullbackSquare.isNConnective_iff {C : SSet.{u}} [C.Quasicategory]
     (hbb : IsIso (homMk bb)) (hcc : IsIso (homMk cc))
     (hac : homMk ac ≫ homMk cc = homMk ac') (n : WithBot (WithTop ℕ)) :
     IsNConnective n xa ↔ IsNConnective n xa' :=
-  isNConnective_iff_of_areHomotopic (hs₁.areHomotopic_left hs₃ h₁ h₂ h₃ hbb hcc hac) n
+  isNConnective_iff_of_areHomotopic
+    (hs₁.areHomotopic_left_of_iso_cospan hs₃ h₁ h₂ h₃ hbb hcc hac) n
 
 /-- Two pullbacks of the same morphism along homotopic edges have `n`-connective left sides at the
 same time. -/
@@ -528,7 +333,7 @@ private theorem isNConnective_pullback_same_right_iff {C : SSet.{u}} [C.Quasicat
           Category.assoc, bc.δ_zero_yonedaEquiv_symm, SSet.yonedaEquiv_symm_zero, SSet.comp_const]
       exact h1.symm
     · rw [← Category.assoc, lift_fst, Category.id_comp]
-  exact hs₁.isNConnective_iff hs₃ h₁ h₂ h₃
+  exact hs₁.isNConnective_iff_of_iso_cospan hs₃ h₁ h₂ h₃
     (by rw [HomotopyCategory.homMk_id]; infer_instance)
     (by rw [HomotopyCategory.homMk_id]; infer_instance)
     (by rw [HomotopyCategory.homMk_id, Category.comp_id]; exact hac) n
@@ -570,7 +375,7 @@ theorem isNConnective_spaces_of_forall_fiber (m : ℕ) :
     rw [← hπ, hz, hy]
   | succ m ih =>
     intro X Y g h
-    have hC := connectivityAmbient_spaces.{u}
+    have hC := isInfinityTopos_spaces.{u}.connectivityAmbient
     have h0 : IsEffectiveEpimorphism g := by
       rw [isEffectiveEpimorphism_spaces_iff_surjective_mapπ₀]
       intro c
@@ -3036,7 +2841,7 @@ private theorem isNConnective_succ_toOnePoint_of_arrowEndpoints (F : SSet.{u}) [
         simp [← homMk_spacesEdgeOfHom_comp, hcomp])
     exact (isNConnective_iff_of_areHomotopic hare _).2 hdiag
   -- Conclude `IsNConnective (m + 1) tF` from `isNConnective_succ_iff`.
-  refine (connectivityAmbient_spaces.isNConnective_succ_iff hκ_morph hlim_q m).2 ⟨?_, hdiag_lift⟩
+  refine (isInfinityTopos_spaces.connectivityAmbient.isNConnective_succ_iff hκ_morph hlim_q m).2 ⟨?_, hdiag_lift⟩
   rw [isEffectiveEpimorphism_spaces_iff_surjective_mapπ₀]
   obtain ⟨x₀⟩ := hne
   intro c
@@ -3049,12 +2854,12 @@ private theorem isNConnective_spaces_of_isPullbackSquare {s : (Δ[1] : SSet.{u +
     {xa : Edge x a} {xb : Edge x b} {ac : Edge a c} {bc : Edge b c}
     (h : IsSquareWithSides s xa xb ac bc) {n : WithBot (WithTop ℕ)}
     (hbc : IsNConnective n bc) : IsNConnective n xa := by
-  obtain ⟨P⟩ := nonempty_slicePullback connectivityAmbient_spaces.isCartesianFibration ac
+  obtain ⟨P⟩ := nonempty_slicePullback isInfinityTopos_spaces.connectivityAmbient.isCartesianFibration ac
   let xa' : Edge ((simplicialOvercategoryProjection (SSet.const a)).app (op ⦋0⦌)
       (P.functor.app (op ⦋0⦌) (overcategoryVertex bc))) a :=
     overVertexEdgeStruct a (P.functor.app (op ⦋0⦌) (overcategoryVertex bc))
   have hxa' : IsNConnective n xa' :=
-    connectivityAmbient_spaces.isNConnective_functor P (overcategoryVertex bc)
+    isInfinityTopos_spaces.connectivityAmbient.isNConnective_functor P (overcategoryVertex bc)
       (by rwa [isNConnective_iff_of_edge_eq (overVertexEdgeStruct_overcategoryVertex bc) n])
   have hPsq : IsSquareWithSides (P.objectSquare (overcategoryVertex bc)) xa'
       ((P.edge (overcategoryVertex bc)).ofEq rfl

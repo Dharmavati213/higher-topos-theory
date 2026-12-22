@@ -2,6 +2,8 @@ module
 
 public import HigherToposTheory.Chapter7.SpacesConnectivityInduction
 
+import HigherToposTheory.Chapter7.HypercompleteSheaves
+
 /-!
 # Connectivity induction for families of comparison maps
 
@@ -24,7 +26,8 @@ of morphisms of spaces indexed by an arbitrary type. Suppose that
    index `j`.
 
 Then every `α i` is `n`-connective for every `n` (`IsFiberProductClosed.isNConnective`), hence an
-equivalence because `spaces` is hypercomplete (`IsFiberProductClosed.isIso_homMk`).
+equivalence because `spaces` is hypercomplete (`IsFiberProductClosed.isIso_homMk`, which takes
+Whitehead's theorem in `spaces` as the explicit hypothesis `hW`).
 
 ## Main results
 
@@ -109,10 +112,15 @@ theorem isNConnective (hα : IsFiberProductClosed α) (h0 : ∀ i, IsEffectiveEp
 /-- **Equivalence by connectivity induction.** Every member of a family of morphisms of spaces
 which is closed under fibre products and consists of effective epimorphisms is an equivalence. This
 is the formal structure of the proof of
-[HTT Corollary 7.1.5.6](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=726). -/
-theorem isIso_homMk (hα : IsFiberProductClosed α) (h0 : ∀ i, IsEffectiveEpimorphism (α i))
+[HTT Corollary 7.1.5.6](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=726).
+
+The hypothesis `hW` is Whitehead's theorem in `spaces` (every `∞`-connective morphism of spaces is
+an equivalence), taken in the form in which it is stated elsewhere in the Book. -/
+theorem isIso_homMk
+    (hW : ∀ {x y : spaces.{u} _⦋0⦌} {f : Edge x y}, IsNConnective ⊤ f → IsIso (homMk f))
+    (hα : IsFiberProductClosed α) (h0 : ∀ i, IsEffectiveEpimorphism (α i))
     (i : ι) : IsIso (homMk (α i)) :=
-  isIso_homMk_of_forall_isNConnective_spaces fun n ↦ hα.isNConnective h0 n i
+  hW (isNConnective_top_iff.2 fun n ↦ hα.isNConnective h0 n i)
 
 end IsFiberProductClosed
 
