@@ -150,7 +150,9 @@ section Truncated
 
 variable [C.Quasicategory] [D.Quasicategory]
 
-private theorem isTruncatedMorphism_iff_of_edge {k : ℤ} {x y x' y' : D _⦋0⦌} {f : Edge x y}
+/-- Whether a morphism is `k`-truncated depends only on its edge, not on the names of its
+endpoints. -/
+theorem isTruncatedMorphism_iff_of_edge {k : ℤ} {x y x' y' : D _⦋0⦌} {f : Edge x y}
     {g : Edge x' y'} (h : f.edge = g.edge) :
     IsTruncatedMorphism k f ↔ IsTruncatedMorphism k g := by
   obtain rfl : x = x' := by rw [← f.src_eq, ← g.src_eq, h]

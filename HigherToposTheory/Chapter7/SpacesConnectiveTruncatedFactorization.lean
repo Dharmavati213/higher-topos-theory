@@ -26,9 +26,8 @@ import all HigherToposTheory.Chapter7.SheafLimits
 # The connective-truncated factorization of maps of spaces
 
 Every map of spaces factors as an `(n + 1)`-connective map followed by an `n`-truncated map, for
-every `n ≥ -2` ([HTT Example
-5.2.8.16](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=391), and [HTT Proposition
-6.5.1.12](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=679) for the ∞-topos of spaces).
+every `n ≥ -2`. These are the factorizations in [HTT Example
+5.2.8.16](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=391) for the ∞-topos of spaces.
 
 The factorization is the relative coskeleton of a Kan fibration
 (`exists_connective_truncated_factorization_spaces`). Its first map has the right lifting property
@@ -184,7 +183,7 @@ private theorem isTruncatedMorphism_spacesEdgeOfHom_of_hasLiftingProperty {X Z :
 
 /-! ### The factorization -/
 
-/-- **HTT Example 5.2.8.16** and **HTT Proposition 6.5.1.12** for spaces. For `n ≥ -2`, every
+/-- **Factorizations for HTT Example 5.2.8.16** in the ∞-topos of spaces. For `n ≥ -2`, every
 morphism of the ∞-category of spaces is the composition of an `(n + 1)`-connective morphism and an
 `n`-truncated morphism. -/
 theorem exists_connective_truncated_factorization_spaces {n : ℤ} (hn : -2 ≤ n)

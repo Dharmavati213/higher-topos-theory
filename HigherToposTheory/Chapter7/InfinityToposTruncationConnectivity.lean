@@ -33,8 +33,9 @@ Let `X` be an ∞-topos. We draw the consequences of the factorization of a morp
   every `n`-truncated object `w` of `X_{/y}` ([HTT Corollary
   6.5.1.14](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=680)).
 * `IsInfinityTopos.exists_isNConnective_map_areHomotopic`: a connective morphism of a left exact
-  localization comes from a connective morphism ([HTT Remark
-  6.5.1.15](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=680)).
+  localization comes from a connective morphism of the same finite degree. [HTT Remark
+  6.5.1.15](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=680) does not exclude the degree
+  `∞`, where the statement fails.
 * `IsInfinityTopos.isNConnective_of_isPushout`: the pushout of an `n`-connective morphism is
   `n`-connective, for `-1 ≤ n ≤ ∞` ([HTT Corollary
   6.5.1.17](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=682)).
@@ -152,10 +153,12 @@ theorem isNConnective_iff_forall_isIso_nativePrecomposition (hX : IsInfinityTopo
   obtain ⟨z, g, p, hgp, hg, hp⟩ := hX.exists_connective_truncated_factorization hn f
   exact hX.connectivityAmbient.isNConnective_iff_of_factorization hn hgp hg hp e
 
-/-- **HTT Remark 6.5.1.15.** Let `L : X ⟶ Y` be a left exact localization of ∞-topoi and let `f` be
-an `n`-connective morphism of `Y`, for an integer `n`. Then `f` is equivalent in `Fun(Δ¹, Y)` to
-`L f₀` for an `n`-connective morphism `f₀` of `X`. The degree has to be finite: in `X = Fun(K, 𝒮)`
-every `∞`-connective morphism is an equivalence, and this can fail in `Y`. -/
+/-- **HTT Remark 6.5.1.15**, corrected to finite degrees. Let `L : X ⟶ Y` be a left exact
+localization of ∞-topoi and let `f` be an `n`-connective morphism of `Y`, for an integer `n`. Then
+`f` is equivalent in `Fun(Δ¹, Y)` to `L f₀` for an `n`-connective morphism `f₀` of `X`. The printed
+remark does not restrict `n`, and it fails for `n = ∞`: in `X = Fun(K, 𝒮)` every `∞`-connective
+morphism is an equivalence, but not in an ∞-topos `Y` which is not hypercomplete. This
+counterexample is not formalized here. -/
 theorem exists_isNConnective_map_areHomotopic (hX : IsInfinityTopos.{u, u + 1} X)
     {Y : SSet.{u + 1}} [Y.Quasicategory] (hY : IsInfinityTopos.{u, u + 1} Y) {L : X ⟶ Y}
     {R : Y ⟶ X} (hAdj : IsQuasicategoryLeftAdjoint L R) (hR : SimplicialMap.IsFullyFaithful R)
