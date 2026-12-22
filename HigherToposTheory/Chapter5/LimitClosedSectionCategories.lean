@@ -7,9 +7,11 @@ public import HigherToposTheory.Chapter5.CocartesianSectionPullback
 public import HigherToposTheory.Chapter5.CocartesianSectionTriangleEvaluation
 import HigherToposTheory.Chapter4.PointwiseKanExtensionCocartesian
 import HigherToposTheory.Chapter5.EdgeFunctorAdjoints
+public import LeanFormalizations.Quasicategories.CofinalComposition
 import all LeanFormalizations.Quasicategories.CofinalComposition
 import all LeanFormalizations.Quasicategories.CocartesianSectionEvaluation
 import all HigherToposTheory.Chapter5.FullFactorizationSystem
+import all HigherToposTheory.Chapter5.CocartesianSectionPullback
 import HigherToposTheory.Chapter2.LeftFibrationEquivalences
 import LeanFormalizations.Quasicategories.HomotopyCategoryEdges
 import LeanFormalizations.Quasicategories.CocartesianInverseEdges
@@ -871,6 +873,223 @@ def LocallyCocartesianSectionsStatement : Prop :=
       C.Obj (edgeCocartesianSections p E : SSet.{v}) ∧
         ∀ {Z : SSet.{v}}, C.Obj Z → ∀ f : Z ⟶ (edgeCocartesianSections p E : SSet.{v}),
           C.Mor f ↔ ∀ s : S _⦋0⦌, C.Mor (f ≫ edgeCocartesianSectionsEvaluation p E s)
+
+
+/-! ### The general case -/
+
+namespace LimitClosedCatSubcategory
+
+variable (C : LimitClosedCatSubcategory.{u, v})
+
+/-- The fibers of the pullback of `p` along an edge lie in `C`. -/
+theorem obj_pullback_edge_vertex {X S : SSet.{v}} {p : X ⟶ S}
+    (hfib : ∀ s, C.Obj (vertexSections p s)) (σ : (Δ[1] : SSet.{v}) ⟶ S)
+    (a : (Δ[0] : SSet.{v}) ⟶ Δ[1]) : C.Obj (Limits.pullback (pullback.snd p σ) a) :=
+  C.obj_of_iso (pointSectionSpaceIso _ a)
+    (C.obj_of_iso (asIso (sectionSpaceBaseChange p σ a (a ≫ σ) rfl))
+      (C.obj_sectionSpace_vertex hfib _))
+
+/-- **CoCartesian sections over `Δ¹` (HTT Remark 5.4.7.16 applied in `C`).** They form an object
+of `C`, their inclusion into all sections is a morphism of `C`, and a functor into them from an
+object of `C` is a morphism of `C` if and only if its composite with the inclusion is. -/
+theorem cocartesianSections_mem {M : SSet.{v}} (q : M ⟶ Δ[1]) (hq : IsCocartesianFibration q)
+    (h₀ : C.Obj (correspondenceFiber q 0)) (h₁ : C.Obj (correspondenceFiber q 1))
+    (hF : ∀ F : correspondenceFiber q 0 ⟶ correspondenceFiber q 1,
+      (strictSectionIntervalCorrespondence q).IsAssociatedLeft F → C.Mor F) :
+    C.Obj (markedCocartesianSections q) ∧ C.Mor (cocartesianEdgeSections q (𝟙 _)).ι ∧
+      ∀ {Z : SSet.{v}}, C.Obj Z → ∀ k : Z ⟶ markedCocartesianSections q,
+        C.Mor k ↔ C.Mor (k ≫ (cocartesianEdgeSections q (𝟙 _)).ι) := by
+  obtain ⟨hSec, hdet⟩ := C.correspondenceSections_mem q hq h₀ h₁ hF
+  let := C.quasicategory_of_obj h₀
+  let := C.quasicategory_of_obj h₁
+  have hf₀ := trivialKanFibrations_markedCocartesianSectionEvaluation_source q hq
+  rw [trivialKanFibrations_eq_rlp_monomorphisms,
+    ← categoricalFibrations_inf_categoricalEquivalences] at hf₀
+  let : InnerFibration (markedCocartesianSectionEvaluation q 0) :=
+    ((quasicategoryIsofibrations_iff _).1
+      ((categoricalFibrations_iff_quasicategoryIsofibrations _).1 hf₀.1)).1
+  let : (markedCocartesianSections q).Quasicategory :=
+    quasicategory_of_innerFibration (markedCocartesianSectionEvaluation q 0)
+  have hCoc : C.Obj (markedCocartesianSections q) :=
+    C.obj_of_categoricalEquivalence_source _ h₀ hf₀.2
+  have hev (i : Fin 2) : C.Mor (correspondenceEvaluation q i) := by
+    have := (hdet hSec (𝟙 _)).1 (C.mor_id hSec) i
+    rwa [Category.id_comp] at this
+  obtain ⟨F, hFa⟩ := (strictSectionIntervalCorrespondence q).exists_isAssociatedLeft hq
+  obtain ⟨s, hs₀, hs₁⟩ := exists_markedCocartesianSectionChoice q F hFa
+  obtain ⟨g, hg, -⟩ := (categoricalEquivalences_iff_exists_inverse _).1 hf₀.2
+  have hs : functionSpaceIsoClass (markedCocartesianSectionEvaluation q 0 ≫ s) =
+      functionSpaceIsoClass (𝟙 _) := by
+    have h := functionSpaceIsoClass_whisker hg.symm
+      (markedCocartesianSectionEvaluation q 0 ≫ s) (𝟙 _)
+    simp only [Category.comp_id, Category.assoc] at h
+    rw [h, ← Category.assoc s, hs₀, Category.id_comp, hg]
+  have h₁' : C.Mor (markedCocartesianSectionEvaluation q 1) := by
+    have h := functionSpaceIsoClass_whisker hs (𝟙 _) (markedCocartesianSectionEvaluation q 1)
+    simp only [Category.id_comp, Category.assoc, hs₁] at h
+    exact C.mor_congr h (C.mor_comp (C.mor_of_categoricalEquivalence _ hCoc h₀ hf₀.2) (hF F hFa))
+  have e (i : Fin 2) : markedCocartesianSectionEvaluation q i =
+      (cocartesianEdgeSections q (𝟙 _)).ι ≫ correspondenceEvaluation q i := rfl
+  have h₀' := C.mor_of_categoricalEquivalence _ hCoc h₀ hf₀.2
+  rw [e] at h₀' h₁'
+  have hι : C.Mor (cocartesianEdgeSections q (𝟙 _)).ι := by
+    rw [hdet hCoc, Fin.forall_fin_two]
+    exact ⟨h₀', h₁'⟩
+  refine ⟨hCoc, hι, fun hZ k ↦ ⟨fun h ↦ C.mor_comp h hι, fun h ↦ ?_⟩⟩
+  rw [C.mor_iff_comp_of_categoricalEquivalence _ hCoc h₀ hf₀.2 k, e, ← Category.assoc]
+  exact C.mor_comp h (hev 0)
+
+end LimitClosedCatSubcategory
+
+section Comparison
+
+variable {X S : SSet.{v}}
+
+/-- The section edge of a section of `p` along `e` is the section edge, in the sense of the shared
+library, of its restriction to `e` transported to the pullback `Δ¹ ×_S X`. -/
+theorem sectionEdge_eq_restrict_baseChange (p : X ⟶ S) (σ : (sectionSpace p (𝟙 S)) _⦋0⦌)
+    (e : (Δ[1] : SSet.{v}) ⟶ S) :
+    LeanFormalizations.Quasicategories.sectionEdge (pullback.snd p e) (𝟙 _)
+      ((sectionSpaceRestrictTo p e (Category.comp_id e) ≫
+        sectionSpaceBaseChange p e (𝟙 _) e (Category.id_comp e)).app _ σ) =
+      HigherToposTheory.sectionEdge p σ e := by
+  rw [LeanFormalizations.Quasicategories.sectionEdge, ← SSet.yonedaEquiv_symm_comp,
+    ← Category.assoc, sectionSpaceBaseChange_val, HigherToposTheory.sectionEdge]
+  apply pullback.hom_ext
+  · rw [Category.assoc, pullback.lift_fst, pullback.lift_fst, sectionSpaceHomEquiv_restrictTo]
+    simp only [sectionOfVertex, ← Category.assoc]
+    congr 1
+  · simp
+
+end Comparison
+
+
+open LimitClosedCatSubcategory in
+/-- **[HTT Proposition 5.4.7.11](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=470).**
+Let `C ⊆ Ĉat∞` be a replete subcategory satisfying (a)–(c), and let `p : X ⟶ S` be a categorical
+and locally coCartesian fibration over a small `S` whose fibers and associated functors lie in
+`C`. For every set `E` of edges of `S`, the full subcategory `Y ⊆ Map_S(S, X)` of sections carrying
+the edges of `E` to locally coCartesian edges belongs to `C`, and a functor `Z ⟶ Y` from an object
+of `C` is a morphism of `C` if and only if its composites with the evaluations `Y ⟶ X_s` are.
+
+The case `E = ∅` is the skeletal induction `sectionsIn_of_edges` with the edge case
+`sectionsIn_edge` (HTT Lemma 5.4.7.15). For general `E`, `Y` is the strict pullback of the
+products of the coCartesian section categories over the edges in `E` along the restrictions; the
+inclusions are categorical fibrations because coCartesian sections are closed under equivalence. -/
+theorem locallyCocartesianSectionsStatement : LocallyCocartesianSectionsStatement.{u, v} := by
+  intro C X S p hS hp hlc hfib hF E
+  have hedge : ∀ σ : (Δ[1] : SSet.{v}) ⟶ S, C.SectionsIn p σ :=
+    fun σ ↦ C.sectionsIn_edge hlc hfib hF σ
+  have : ∀ n : SimplexCategoryᵒᵖ, Small.{u} (S.obj n) := hS
+  have hA : C.SectionsIn p (𝟙 S) := sectionsIn_of_edges hp hfib hedge S (𝟙 S)
+  have : Small.{u} (S _⦋1⦌) := hS _
+  have : Small.{u} E := small_of_injective (f := fun e : E ↦ SSet.yonedaEquiv e.1)
+    (fun a b h ↦ Subtype.ext (SSet.yonedaEquiv.injective h))
+  let qq (e : E) := pullback.snd p e.1
+  have hinner (e : E) : InnerFibration (qq e) :=
+    ((isCocartesianFibration_iff_exists_isCocartesianEdge _).1
+      (hlc.isCocartesianFibration_pullback e.1)).1
+  let Coc (e : E) : SSet.{v} := markedCocartesianSections (qq e)
+  let cι (e : E) : Coc e ⟶ correspondenceSections (qq e) := (cocartesianEdgeSections (qq e) (𝟙 _)).ι
+  let bc (e : E) := sectionSpaceBaseChange p e.1 (𝟙 _) e.1 (Category.id_comp _)
+  let ιe (e : E) : Coc e ⟶ sectionSpace p e.1 := cι e ≫ inv (bc e)
+  let re (e : E) : sectionSpace p (𝟙 S) ⟶ sectionSpace p e.1 :=
+    sectionSpaceRestrictTo p e.1 (Category.comp_id _)
+  let Y := edgeCocartesianSections p E
+  have hcoc (e : E) := C.cocartesianSections_mem (qq e) (hlc.isCocartesianFibration_pullback e.1)
+    (C.obj_pullback_edge_vertex hfib _ _) (C.obj_pullback_edge_vertex hfib _ _) (hF e.1)
+  have hSecq (e : E) : C.Obj (correspondenceSections (qq e)) :=
+    C.obj_of_iso (asIso (bc e)) (hedge e.1).1
+  have hιbc (e : E) : ιe e ≫ bc e = cι e := by simp [ιe]
+  have hvert (w : (sectionSpace p (𝟙 S)) _⦋0⦌) (e : E)
+      (hw : HigherToposTheory.IsCocartesianEdge (qq e) (HigherToposTheory.sectionEdge p w e.1)) :
+      (re e ≫ bc e).app _ w ∈ (cocartesianEdgeSections (qq e) (𝟙 _)).obj (op ⦋0⦌) := by
+    rw [mem_cocartesianEdgeSections_obj_zero, sectionEdge_eq_restrict_baseChange]
+    exact (isCocartesianEdge_iff_shared _ _).1 hw
+  have hvert' (w : (sectionSpace p (𝟙 S)) _⦋0⦌) (e : E)
+      (hw : (re e ≫ bc e).app _ w ∈ (cocartesianEdgeSections (qq e) (𝟙 _)).obj (op ⦋0⦌)) :
+      HigherToposTheory.IsCocartesianEdge (qq e) (HigherToposTheory.sectionEdge p w e.1) := by
+    rw [mem_cocartesianEdgeSections_obj_zero, sectionEdge_eq_restrict_baseChange] at hw
+    exact (isCocartesianEdge_iff_shared _ _).2 hw
+  have hrange (e : E) : Subcomplex.range (Y.ι ≫ re e ≫ bc e) ≤
+      cocartesianEdgeSections (qq e) (𝟙 _) := by
+    apply range_le_cocartesianEdgeSections
+    intro w
+    rw [← mem_cocartesianEdgeSections_obj_zero]
+    exact hvert w.1 e (((mem_fullSubcategory_obj_zero _ _).1 w.2) e.1 e.2)
+  let toB : (Y : SSet.{v}) ⟶ ∏ᶜ Coc :=
+    Pi.lift fun e ↦ Subcomplex.lift (Y.ι ≫ re e ≫ bc e) (hrange e)
+  let f : sectionSpace p (𝟙 S) ⟶ ∏ᶜ fun e : E ↦ sectionSpace p e.1 := Pi.lift re
+  let g : ∏ᶜ Coc ⟶ ∏ᶜ fun e : E ↦ sectionSpace p e.1 := Limits.Pi.map ιe
+  have htoB (e : E) : toB ≫ Pi.π Coc e ≫ cι e = Y.ι ≫ re e ≫ bc e := by
+    rw [Limits.Pi.lift_comp_π_assoc]
+    exact Subcomplex.lift_ι _ _
+  have hcond {W : SSet.{v}} (a : W ⟶ sectionSpace p (𝟙 S)) (b : W ⟶ ∏ᶜ Coc)
+      (h : a ≫ f = b ≫ g) (e : E) : a ≫ re e ≫ bc e = b ≫ Pi.π Coc e ≫ cι e := by
+    have := congrArg (· ≫ Pi.π (fun e : E ↦ sectionSpace p e.1) e ≫ bc e) h
+    simpa [f, g, ιe] using this
+  have hpb : IsPullback Y.ι toB f g := by
+    refine ⟨⟨?_⟩, ⟨PullbackCone.IsLimit.mk _ (fun s ↦ ?_) (fun s ↦ ?_) (fun s ↦ ?_)
+      (fun s m hm _ ↦ ?_)⟩⟩
+    · apply Pi.hom_ext
+      intro e
+      rw [← cancel_mono (bc e)]
+      simp only [Category.assoc, f, g, Limits.Pi.lift_comp_π_assoc, Limits.Pi.map_π_assoc, hιbc]
+      exact (htoB e).symm
+    · refine Subcomplex.lift s.fst (range_le_fullSubcategory_of_vertices _ _ fun w e he ↦ ?_)
+      apply hvert' _ ⟨e, he⟩
+      have h := congrArg (fun k ↦ k.app (op ⦋0⦌) w) (hcond s.fst s.snd s.condition ⟨e, he⟩)
+      have h' : (re ⟨e, he⟩ ≫ bc ⟨e, he⟩).app _ (s.fst.app _ w) =
+          (cι ⟨e, he⟩).app _ ((Pi.π Coc ⟨e, he⟩).app _ (s.snd.app _ w)) := h
+      change (re ⟨e, he⟩ ≫ bc ⟨e, he⟩).app _ (s.fst.app _ w) ∈ _
+      rw [h']
+      exact ((Pi.π Coc ⟨e, he⟩).app _ (s.snd.app _ w)).2
+    · exact Subcomplex.lift_ι _ _
+    · apply Pi.hom_ext
+      intro e
+      rw [← cancel_mono (cι e)]
+      simp only [Category.assoc]
+      rw [htoB, ← Category.assoc, Subcomplex.lift_ι]
+      exact hcond _ _ s.condition e
+    · rw [← cancel_mono Y.ι]
+      exact hm.trans (Subcomplex.lift_ι _ _).symm
+  have hg : categoricalFibrations g := by
+    intro A B i hi
+    have := fun e : E ↦ (categoricalFibrations.comp_mem _ _
+      (categoricalFibrations_cocartesianEdgeSections_ι (qq e))
+      (categoricalFibrations.of_isIso (inv (bc e)))) i hi
+    infer_instance
+  obtain ⟨hQ, -, hQdet⟩ := C.product (productIsProduct fun e : E ↦ sectionSpace p e.1)
+    (fun e ↦ (hedge e.1).1)
+  obtain ⟨hB, hBπ, hBdet⟩ := C.product (productIsProduct Coc) (fun e ↦ (hcoc e).1)
+  have hre (e : E) : C.Mor (re e) := by
+    rw [(hedge e.1).2 hA.1]
+    intro t
+    rw [sectionSpaceRestrictTo_sectionVertexEvaluation, C.mor_comp_eqToHom_iff hfib]
+    exact hA.mor_sectionVertexEvaluation _
+  have hfM : C.Mor f := by
+    rw [hQdet hA.1]
+    intro e
+    simpa [f] using hre e
+  have hgM : C.Mor g := by
+    rw [hQdet hB]
+    intro e
+    have h₁ : C.Mor (Pi.π Coc e) := hBπ e
+    simpa [g, ιe] using C.mor_comp h₁ (C.mor_comp (hcoc e).2.1
+      (C.mor_of_iso (asIso (bc e)).symm (hSecq e)))
+  obtain ⟨hY, -, -, hdetY⟩ := C.pullback hpb hg hA.1 hB hQ hfM hgM
+  refine ⟨hY, fun hZ h ↦ ?_⟩
+  rw [hdetY hZ]
+  have hto : C.Mor (h ≫ Y.ι) → C.Mor (h ≫ toB) := fun hh ↦ by
+    rw [hBdet hZ]
+    intro e
+    change C.Mor (h ≫ toB ≫ Pi.π Coc e)
+    rw [(hcoc e).2.2 hZ, Category.assoc, Category.assoc, htoB, ← Category.assoc,
+      ← Category.assoc]
+    exact C.mor_comp (C.mor_comp hh (hre e)) (C.mor_of_iso (asIso (bc e)) (hedge e.1).1)
+  rw [hA.2 hZ]
+  simp only [Category.assoc]
+  exact ⟨fun h' ↦ h'.1, fun h' ↦ ⟨h', hto ((hA.2 hZ _).2 (by simpa only [Category.assoc] using h'))⟩⟩
 
 end
 
