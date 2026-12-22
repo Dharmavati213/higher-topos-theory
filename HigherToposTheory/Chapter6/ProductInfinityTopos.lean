@@ -163,18 +163,21 @@ theorem isInfinityTopos_pi [Small.{u} ι] (hX : ∀ i, IsInfinityTopos.{u, u + 1
   · have h := (isKappaContinuousOfSize_piMap hτ fun i ↦ (hκ i).of_le hτ (hle i)).conj_iso T
     rwa [← Limits.Pi.map_comp_map, Category.assoc, ← Category.assoc] at h
 
+private theorem admitsFiniteLimits {Y : SSet.{u + 1}} (hY : IsInfinityTopos.{u, u + 1} Y) :
+    AdmitsFiniteColimits Y.op := by
+  have := hY.quasicategory
+  refine admitsFiniteColimits_op_iff_exists_isInfinityLimit.2 fun K _ p ↦ ?_
+  obtain ⟨q, hq, hlim⟩ := hY.connectivityAmbient.exists_isLimitDiagram K p
+  refine ⟨(simplicialOvercategoryVertexEquiv p).symm ⟨q, hq⟩,
+    (isInfinityLimit_iff_isLimitDiagram p _).2 ?_⟩
+  rwa [Equiv.apply_symm_apply]
+
 /-- The projections from a product of ∞-topoi are left exact. -/
 theorem isLeftExact_π (hX : ∀ i, IsInfinityTopos.{u, u + 1} (X i)) (i : ι) :
     IsLeftExact (Pi.π X i) := by
   have hQ (j : ι) := (hX j).quasicategory
   have := quasicategory_pi_of_factors hQ
-  have hfin (j : ι) : AdmitsFiniteColimits (X j).op := by
-    refine admitsFiniteColimits_op_iff_exists_isInfinityLimit.2 fun K _ p ↦ ?_
-    obtain ⟨q, hq, hlim⟩ := (hX j).connectivityAmbient.exists_isLimitDiagram K p
-    refine ⟨(simplicialOvercategoryVertexEquiv p).symm ⟨q, hq⟩,
-      (isInfinityLimit_iff_isLimitDiagram p _).2 ?_⟩
-    rwa [Equiv.apply_symm_apply]
-  have := (isLeftExact_pi_iff hQ (admitsFiniteLimits_pi hQ hfin) (𝟙 _)).1
+  have := (isLeftExact_pi_iff hQ (admitsFiniteLimits_pi hQ fun j ↦ admitsFiniteLimits (hX j)) (𝟙 _)).1
     (isLeftExact_of_isIso _) i
   rwa [Category.id_comp] at this
 
@@ -190,6 +193,31 @@ def productGeometricMorphism [Small.{u} ι] (hX : ∀ i, IsInfinityTopos.{u, u +
   inverseImage := Pi.π X i
   adjunction := isQuasicategoryLeftAdjoint_π (fun j ↦ (hX j).quasicategory) ht i
   leftExact := isLeftExact_π hX i
+
+/-- **HTT Proposition 6.3.2.1, the universal property.** Let `Y` and all `Xᵢ` be ∞-topoi. A functor
+`F : Y ⟶ ∏ Xᵢ` is left exact and preserves small colimits if and only if each of its components
+`Y ⟶ Xᵢ` does. Functors `Y ⟶ ∏ Xᵢ` are families of functors `Y ⟶ Xᵢ`, so this says that inverse
+images into the product are families of inverse images. It is the assertion to which the proof of
+6.3.2.1 reduces the universal property in `LTop`. -/
+theorem isLeftExact_and_preservesColimits_pi_iff {Y : SSet.{u + 1}}
+    (hY : IsInfinityTopos.{u, u + 1} Y) (hX : ∀ i, IsInfinityTopos.{u, u + 1} (X i))
+    (F : Y ⟶ ∏ᶜ X) :
+    (IsLeftExact F ∧ ∀ (K : SSet.{u + 1}) [FunctorToTypes.Small.{u} K]
+      (c : simplicialJoin K (Δ[0] : SSet.{u + 1}) ⟶ Y),
+        IsColimitDiagram c → IsColimitDiagram (c ≫ F)) ↔
+    ∀ i, IsLeftExact (F ≫ Pi.π X i) ∧ ∀ (K : SSet.{u + 1}) [FunctorToTypes.Small.{u} K]
+      (c : simplicialJoin K (Δ[0] : SSet.{u + 1}) ⟶ Y),
+        IsColimitDiagram c → IsColimitDiagram (c ≫ F ≫ Pi.π X i) := by
+  have hQ (j : ι) := (hX j).quasicategory
+  have := hY.quasicategory
+  have := quasicategory_pi_of_factors hQ
+  rw [forall_and, isLeftExact_pi_iff hQ (admitsFiniteLimits hY)]
+  refine and_congr_right fun _ ↦ ⟨fun h i K _ c hc ↦ ?_, fun h K _ c hc ↦ ?_⟩
+  · rw [← Category.assoc]
+    exact (isColimitDiagram_pi_iff _).1 (h K c hc) i
+  · refine (isColimitDiagram_pi_iff _).2 fun i ↦ ?_
+    rw [Category.assoc]
+    exact h i K c hc
 
 end
 

@@ -6,6 +6,7 @@ import HigherToposTheory.Chapter5.ProductColimits
 import HigherToposTheory.Chapter6.ConnectivityBaseChange
 import HigherToposTheory.Chapter6.LeftExactAt
 import HigherToposTheory.Chapter6.LimitsInSlices
+import HigherToposTheory.Chapter7.HomotopyDimension
 
 /-!
 # Connectivity in products of ∞-categories
@@ -120,12 +121,15 @@ theorem hasTrivialHomotopyGroup_pi_iff (hP : ConnectivityAmbient (∏ᶜ X))
   have hlim' := isLimitDiagram_comp_pointSliceMap (Pi.π X i) y hlim fun r hr ↦
     (isLimitDiagram_pi_iff hQ r).1 hr i
   rw [(hX i).hasTrivialHomotopyGroup_iff (h.comp (pointSliceMap (Pi.π X i) y)) hlim']
-  have he : ((h.apexEdge.map (simplicialOvercategoryProjection _)).map (Pi.π X i)).edge =
-      ((h.comp (pointSliceMap (Pi.π X i) y)).apexEdge.map
-        (simplicialOvercategoryProjection _)).edge :=
+  let F := pointSliceMap (Pi.π X i) y
+  have h₁ : ((h.apexEdge.map (simplicialOvercategoryProjection _)).map (Pi.π X i)).edge =
+      ((h.apexEdge.map F).map (simplicialOvercategoryProjection _)).edge :=
     (ConcreteCategory.congr_hom (congr_app (pointSliceMap_projection (Pi.π X i) y) (op ⦋1⦌))
-      h.apexEdge.edge).symm.trans (congrArg ((simplicialOvercategoryProjection _).app (op ⦋1⦌))
-        (h.apexEdge_comp_edge (pointSliceMap (Pi.π X i) y)).symm)
+      h.apexEdge.edge).symm
+  have h₂ : ((h.apexEdge.map F).map (simplicialOvercategoryProjection _)).edge =
+      ((h.comp F).apexEdge.map (simplicialOvercategoryProjection _)).edge :=
+    congrArg ((simplicialOvercategoryProjection _).app (op ⦋1⦌)) (h.apexEdge_comp_edge F).symm
+  have he := h₁.trans h₂
   exact isEffectiveEpimorphism_iff_of_areHomotopic (he ▸ AreHomotopic.refl _)
 
 /-- **Connective morphisms in a product.** A morphism of the product is `n`-connective if and only
@@ -135,7 +139,7 @@ theorem isNConnective_pi_iff (hP : ConnectivityAmbient (∏ᶜ X))
     (n : WithBot (WithTop ℕ)) :
     IsNConnective n f ↔ ∀ i, IsNConnective n (f.map (Pi.π X i)) := by
   cases n with
-  | bot => simp [IsNConnective]
+  | bot => exact ⟨fun _ _ ↦ isNConnective_bot _, fun _ ↦ isNConnective_bot _⟩
   | coe n =>
     simp only [isNConnective_coe_iff]
     rw [forall_and, isEffectiveEpimorphism_pi_iff fun i ↦ (hX i).quasicategory]

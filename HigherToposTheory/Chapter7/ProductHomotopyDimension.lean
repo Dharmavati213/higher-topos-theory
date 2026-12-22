@@ -3,6 +3,7 @@ module
 public import HigherToposTheory.Chapter6.ProductInfinityTopos
 public import HigherToposTheory.Chapter6.ProductConnectivity
 public import HigherToposTheory.Chapter7.HomotopyDimension
+import HigherToposTheory.Chapter6.ConnectivityBaseChange
 import HigherToposTheory.Chapter6.SubterminalSpaceDiagrams
 import HigherToposTheory.Chapter6.TrivialHomotopyGroupCriterion
 import HigherToposTheory.Chapter7.InfinityToposConnectivity
@@ -36,9 +37,9 @@ theorem ConnectivityAmbient.isNConnective_id {C : SSet.{u}} (hC : ConnectivityAm
     (x : C _⦋0⦌) (n : WithBot (WithTop ℕ)) : IsNConnective n (Edge.id x) := by
   let := hC.quasicategory
   cases n with
-  | bot => simp [IsNConnective]
+  | bot => exact isNConnective_bot _
   | coe n =>
-    refine (isNConnective_coe_iff _).2 ⟨isEffectiveEpimorphism_id x, fun k _ ↦ ?_⟩
+    refine (isNConnective_coe_iff _ _).2 ⟨isEffectiveEpimorphism_id x, fun k _ ↦ ?_⟩
     let : (simplicialOvercategory (SSet.const x : (Δ[0] : SSet.{u}) ⟶ C)).Quasicategory :=
       quasicategory_simplicialOvercategory _
     let v := overcategoryVertex (Edge.id x)
@@ -47,10 +48,24 @@ theorem ConnectivityAmbient.isNConnective_id {C : SSet.{u}} (hC : ConnectivityAm
         (SSet.const v : simplicialJoin (Δ[0] : SSet.{u}) (∂Δ[k + 1] : SSet.{u}) ⟶ _)
         (SSet.const v) := ⟨SSet.comp_const _ _, SSet.comp_const _ _⟩
     refine (hC.hasTrivialHomotopyGroup_iff h
-      (isLimitDiagram_of_forall_isFinal _ fun _ ↦ isFinal_overcategoryVertex_id x)).2 ?_
-    refine isEffectiveEpimorphism_of_isIso _ ?_
-    have := isFinal_overcategoryVertex_id x
-    sorry
+      (isLimitDiagram_of_forall_isFinal _ fun z ↦ ?_)).2 ?_
+    · have hz : (SSet.const v : simplicialJoin (Δ[0] : SSet.{u}) (∂Δ[k + 1] : SSet.{u}) ⟶
+          _).app (op ⦋0⦌) z = v := by
+        simp [SimplexCategory.const_eq_id]
+      exact Eq.mpr (congrArg (IsFinal _) hz) (isFinal_overcategoryVertex_id x)
+    let p := simplicialOvercategoryProjection (SSet.const x : (Δ[0] : SSet.{u}) ⟶ C)
+    have he : (SSet.yonedaEquiv.symm (h.apexEdge.map p).edge : (Δ[1] : SSet.{u}) ⟶ C) =
+        SSet.yonedaEquiv.symm (Edge.id (p.app (op ⦋0⦌) v)).edge := by
+      calc _ = SSet.yonedaEquiv.symm h.apexEdge.edge ≫ p := (SSet.yonedaEquiv_symm_comp _ _).symm
+        _ = SSet.const (p.app (op ⦋0⦌) v) := by
+          rw [h.yonedaEquiv_symm_apexEdge_edge, SSet.comp_const, SSet.const_comp]
+        _ = _ := by
+          rw [Edge.id_edge, ← stdSimplex.σ_comp_yonedaEquiv_symm, SSet.yonedaEquiv_symm_zero,
+            SSet.comp_const]
+    refine (isEffectiveEpimorphism_iff_of_areHomotopic ?_).2
+      (isEffectiveEpimorphism_id (p.app (op ⦋0⦌) v))
+    rw [he]
+    exact AreHomotopic.refl _
 
 section Products
 
@@ -85,8 +100,7 @@ theorem hasHomotopyDimensionLE_pi_iff_of_connectivityAmbient (hP : ConnectivityA
     exact hy i rfl ⟨s.map (Pi.π X i)⟩
   · intro h x f hf
     have hs (i : ι) := h i _ (f.map (Pi.π X i)) ((isNConnective_pi_iff hP hX f _).1 hf i)
-    choose s using hs
-    exact ⟨(exists_pi_edge s).choose⟩
+    exact ⟨(exists_pi_edge fun i ↦ (hs i).some).choose⟩
 
 end Products
 
