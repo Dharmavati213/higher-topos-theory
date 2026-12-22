@@ -1308,6 +1308,7 @@ public import HigherToposTheory.Chapter7.OpenInfSheaves
 public import HigherToposTheory.Chapter7.SpacesPointClasses
 public import HigherToposTheory.Chapter7.SpacesConnectivityInduction
 public import HigherToposTheory.Chapter7.GermComparisonInduction
+public import HigherToposTheory.Chapter7.SheafGerms
 public import HigherToposTheory.Chapter7.SheafSliceLimits
 public import HigherToposTheory.Chapter7.SheafPullbackSections
 public import HigherToposTheory.Chapter7.FibreLocalFillers
