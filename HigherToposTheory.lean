@@ -1585,3 +1585,4 @@ public import HigherToposTheory.Chapter3.OrdinaryOppositeMarkedEquivalence
 public import HigherToposTheory.Chapter3.RelativeNerveStraighteningMate
 public import HigherToposTheory.Chapter3.RelativeNerveStraighteningFormula
 public import HigherToposTheory.Chapter3.RelativeNerveStraighteningEquivalence
+public import HigherToposTheory.Chapter5.CompactYonedaInInd
