@@ -1497,3 +1497,7 @@ public import HigherToposTheory.Chapter6.GiraudAxioms
 public import HigherToposTheory.Chapter6.OrdinaryToposCharacterization
 public import HigherToposTheory.Chapter6.ToposFibrations
 public import HigherToposTheory.Chapter6.FilteredToposEvaluation
+public import HigherToposTheory.Chapter2.CartesianMorphisms
+public import HigherToposTheory.Chapter5.ExponentialAdjunctions
+public import HigherToposTheory.Chapter6.ArrowsOfRightFibrations
+public import HigherToposTheory.Chapter6.EtaleGeometricMorphisms
