@@ -62,6 +62,18 @@ theorem exists_smallModel (K : SSet.{max (u + 1) w}) [FunctorToTypes.Small.{u} K
         ext x
         exact Equiv.symm_apply_apply (equivShrink (K.obj e)) _)⟩⟩
 
+/-- A small quasicategory in the ambient universe is isomorphic to the lift of a quasicategory in
+universe `u`. -/
+theorem exists_smallModel_quasicategory (K : SSet.{max (u + 1) w}) [K.Quasicategory]
+    [FunctorToTypes.Small.{u} K] : ∃ (S : SSet.{u}) (_ : S.Quasicategory),
+      Nonempty (ambientLift.{u, w}.obj ((SSet.uliftFunctor.{u + 1, u}).obj S) ≅ K) := by
+  obtain ⟨S, ⟨i⟩⟩ := exists_smallModel.{u, w} K
+  have : (ambientLift.{u, w}.obj ((SSet.uliftFunctor.{u + 1, u}).obj S)).Quasicategory :=
+    have : InnerFibration i.hom := (innerFibration_iff _).2 (innerFibrations.of_isIso _)
+    quasicategory_of_innerFibration i.hom
+  exact ⟨S, (LeanFormalizations.Quasicategories.quasicategory_ulift_iff _).1
+    ((LeanFormalizations.Quasicategories.quasicategory_ulift_iff _).1 this), ⟨i⟩⟩
+
 theorem admitsSmallColimits_presheaves (A : SSet.{u}) :
     AdmitsSmallColimits.{u} (PresheafAmbient.presheaves.{u, w} A) :=
   fun {_} hK d ↦ admitsColimitsIndexedBy_presheaves A hK d
@@ -83,18 +95,14 @@ theorem exists_presheafEquivalence_simplicialOvercategory (A : SSet.{u}) [A.Quas
   have := quasicategory_simplicialOvercategory p
   have := hq.innerFibration
   have := quasicategory_lifted.{u, w} A
-  obtain ⟨S, ⟨i⟩⟩ := exists_smallModel.{u, w} (relativeLink (PresheafAmbient.yoneda.{u, w} A) p)
   have : InnerFibration (pullback.snd (simplicialOvercategoryProjection p)
       (PresheafAmbient.yoneda.{u, w} A)) := (innerFibration_iff _).2
     (innerFibrations.of_isPullback (IsPullback.of_hasPullback _ _)
       ((innerFibration_iff _).1 inferInstance))
   have : (relativeLink (PresheafAmbient.yoneda.{u, w} A) p).Quasicategory :=
     quasicategory_of_innerFibration (pullback.snd _ _)
-  have : (ambientLift.{u, w}.obj ((SSet.uliftFunctor.{u + 1, u}).obj S)).Quasicategory :=
-    have : InnerFibration i.hom := (innerFibration_iff _).2 (innerFibrations.of_isIso _)
-    quasicategory_of_innerFibration i.hom
-  have hS : S.Quasicategory := (LeanFormalizations.Quasicategories.quasicategory_ulift_iff _).1
-    ((LeanFormalizations.Quasicategories.quasicategory_ulift_iff _).1 this)
+  obtain ⟨S, hS, ⟨i⟩⟩ :=
+    exists_smallModel_quasicategory.{u, w} (relativeLink (PresheafAmbient.yoneda.{u, w} A) p)
   obtain ⟨F, hF, hF', h⟩ := exists_presheafEquivalence_of_isRightFibration A S hq
     (admitsSmallColimits_simplicialOvercategory (admitsSmallColimits_presheaves A) p)
     (preservesSmallColimits_simplicialOvercategoryProjection (admitsSmallColimits_presheaves A) p)
