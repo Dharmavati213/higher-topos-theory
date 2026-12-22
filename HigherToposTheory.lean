@@ -1525,3 +1525,9 @@ public import HigherToposTheory.Chapter6.SlicewiseEquivalences
 public import HigherToposTheory.Chapter6.EtaleComposites
 public import HigherToposTheory.Chapter6.SliceMappingSpaces
 public import HigherToposTheory.Chapter6.SlicePushouts
+public import HigherToposTheory.Chapter3.MarkedUnstraighteningDetection
+public import HigherToposTheory.Chapter3.MarkedProjectiveEnrichedModel
+public import HigherToposTheory.Chapter3.MarkedStraighteningQuillen
+public import HigherToposTheory.Chapter3.MarkedStraighteningExtension
+public import HigherToposTheory.Chapter3.MarkedMappingSimplexStraightening
+public import HigherToposTheory.Chapter3.MarkedSimplexStraighteningQuillen
