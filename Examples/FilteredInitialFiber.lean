@@ -2,7 +2,6 @@ import HigherToposTheory.Chapter1.NerveOuterHorns
 import HigherToposTheory.Chapter2.PosetNerveFibers
 import HigherToposTheory.Chapter5.FilteredInitialFiber
 import HigherToposTheory.Chapter5.RightExact
-import Mathlib.AlgebraicTopology.SimplicialSet.CategoryWithFibrations
 
 /-!
 # Examples and negative controls for HTT Lemma 5.3.2.6
