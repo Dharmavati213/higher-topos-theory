@@ -1,6 +1,7 @@
 module
 
 import HigherToposTheory.Foundations.SimplicialHomotopyGroups
+import HigherToposTheory.Foundations.HomotopyAdditionTheorem
 
 /-!
 Narrow-import witnesses for the simplicial homotopy groups of Kan complexes: the group and
@@ -35,7 +36,27 @@ example : List Lean.Name :=
     ``SimplicialHomotopyGroup.mk_eq_mk_of_mulStruct₀_of_mulStruct₁,
     ``SimplicialHomotopyGroup.mk_mul_mk_eq_of_window,
     ``SimplicialHomotopyGroup.homotopyAddition_two,
-    ``SimplicialHomotopyGroup.homotopyAddition_three]
+    ``SimplicialHomotopyGroup.homotopyAddition_three,
+    ``SimplicialHomotopyGroup.homotopyAddition,
+    ``SimplicialHomotopyGroup.exists_of_homotopyAddition,
+    ``SimplicialHomotopyGroup.homotopyAddition_iff,
+    ``SimplicialHomotopyGroup.Realizes.of_table,
+    ``SimplicialHomotopyGroup.HomotopyAddition.Window.fill,
+    ``SimplicialHomotopyGroup.HomotopyAddition.Window.push,
+    ``SimplicialHomotopyGroup.HomotopyAddition.mk_mul_mk_of_mulStruct_at]
+
+/-- The homotopy addition theorem in dimension `4`: a `5`-simplex with pointed faces. -/
+example (X : SSet.{u}) [KanComplex X] (x : X _⦋0⦌) (σ : Δ[5] ⟶ X)
+    (a : Fin 6 → X.PtSimplex 4 x) (h : ∀ i, stdSimplex.δ i ≫ σ = (a i).map) :
+    ∏ i, SimplicialHomotopyGroup.mk (a i) ^ ((-1 : ℤ) ^ (i : ℕ)) = 1 :=
+  SimplicialHomotopyGroup.homotopyAddition σ a h
+
+/-- Its converse: a sphere `∂Δ[3] → X` of pointed `2`-simplices whose alternating sum of
+classes vanishes extends to a `3`-simplex. -/
+example (X : SSet.{u}) [KanComplex X] (x : X _⦋0⦌) (a : Fin 4 → X.PtSimplex 2 x)
+    (h : ∏ i, SimplicialHomotopyGroup.mk (a i) ^ ((-1 : ℤ) ^ (i : ℕ)) = 1) :
+    ∃ σ : Δ[3] ⟶ X, ∀ i, stdSimplex.δ i ≫ σ = (a i).map :=
+  SimplicialHomotopyGroup.exists_of_homotopyAddition a h
 
 end
 
