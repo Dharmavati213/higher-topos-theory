@@ -105,7 +105,7 @@ theorem foldFunctor_isCofibrant (x : U (Collage F)) :
   · exact h.1
 
 /-- The comparison of the homotopy category of the collage with the localization of the target. -/
-def collageToLocalization : (nerve (Collage F)).HomotopyCategory ⥤
+@[expose] def collageToLocalization : (nerve (Collage F)).HomotopyCategory ⥤
     (weakEquivalences (U D)).Localization :=
   nerveToLocalization (foldFunctor F) hD (foldFunctor_isCofibrant q)
 
