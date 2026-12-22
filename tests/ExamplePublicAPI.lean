@@ -1472,3 +1472,13 @@ example : List Lean.Name :=
     ``isRightAnodyne_of_section_fixedHomotopy,
     ``exists_fiberwiseHomotopy_section_not_leftAnodyne,
     ``exists_fiberwiseHomotopy_section_not_rightAnodyne]
+
+-- Gerbes and cohomological dimension (HTT 7.2.2.20, 7.2.2.29)
+example : List Lean.Name := [
+  ``IsGerbe,
+  ``HasTruncatedGlobalSections,
+  ``HasTruncatedGlobalSections.mono,
+  ``HasHomotopyDimensionLE.hasTruncatedGlobalSections,
+  ``HasTruncatedGlobalSections.subsingleton_of_isEilenbergMacLaneObject,
+  ``hasHomotopyDimensionLE_zero_spaces,
+  ``isEilenbergMacLaneObject_arrowVertexOfEdge_iff]

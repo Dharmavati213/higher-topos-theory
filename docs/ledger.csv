@@ -1391,7 +1391,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 7.2.2.17,Remark,7.2.2,747,729,planned,,
 7.2.2.18,Definition,7.2.2,748,730,planned,,
 7.2.2.19,Remark,7.2.2,748,730,planned,,
-7.2.2.20,Definition,7.2.2,748,730,planned,,
+7.2.2.20,Definition,7.2.2,748,730,proved,HigherToposTheory.IsGerbe | HigherToposTheory.isGerbe_iff,"An n-gerbe is an object which is n-connective and n-truncated (IsGerbe). The discussion of bands after the definition (the abelian group object A with πₙ X ≃ f*A for n ≥ 2, via Proposition 7.2.1.13) is not formalized."
 7.2.2.21,Remark,7.2.2,749,731,planned,,
 7.2.2.22,Notation,7.2.2,749,731,planned,,
 7.2.2.23,Remark,7.2.2,749,731,planned,,
@@ -1400,7 +1400,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 7.2.2.26,Theorem,7.2.2,752,734,planned,,
 7.2.2.27,Corollary,7.2.2,753,735,planned,,
 7.2.2.28,Remark,7.2.2,753,735,planned,,
-7.2.2.29,Theorem,7.2.2,753,735,planned,,
+7.2.2.29,Theorem,7.2.2,753,735,planned,HigherToposTheory.HasTruncatedGlobalSections | HigherToposTheory.HasTruncatedGlobalSections.homMk_eq | HigherToposTheory.HasTruncatedGlobalSections.subsingleton_of_isEilenbergMacLaneObject | HigherToposTheory.GerbeObstructionClasses | HigherToposTheory.IsInfinityTopos.hasTruncatedGlobalSections_of_subsingleton | HigherToposTheory.IsInfinityTopos.subsingleton_iff_hasTruncatedGlobalSections | HigherToposTheory.HasHomotopyDimensionLE.hasTruncatedGlobalSections,"Cohomological dimension ≤ n is stated, for n ≥ 2, as: every Eilenberg-MacLane object of degree k > n has at most one global section up to homotopy (for n ≥ 1 this is the unfolded HasCohomologicalDimensionLE of the open PR on Definition 7.2.2.18; K(A, k) of 7.2.2.12 is not constructed). The implication from global sections of n-connective truncated objects to vanishing is proved unconditionally, for every n ≥ 0. The converse, by induction on the truncation level through the connective-truncated factorization, is proved under the explicit hypothesis GerbeObstructionClasses, the consequence of Corollary 7.2.2.27 with Remark 7.2.2.28 used in the source: every k-gerbe (k ≥ 2) has a class in π₀ Map(1, E) for an Eilenberg-MacLane object E of degree k + 1 which is the base point exactly when the gerbe has a global section. Corollary 7.2.2.27 is not formalized, so the row stays planned."
 7.2.2.30,Corollary,7.2.2,754,736,planned,,
 7.2.2.31,Warning,7.2.2,754,736,planned,,
 7.2.3.1,Definition,7.2.3,755,737,proved,HigherToposTheory.HasCoverOrderLE | HigherToposTheory.HasCoveringDimLE | HigherToposTheory.HasFiniteCoveringDimLE | HigherToposTheory.hasCoveringDimLE_iff_exists_refinement | HigherToposTheory.HasCoveringDimLE.exists_refinement | HigherToposTheory.HasCoveringDimLE.sameIndex_univ_poly | HigherToposTheory.coveringDim | HigherToposTheory.coveringDim_eq_bot_iff | HigherToposTheory.coveringDim_le_nat_iff,"Covering dimension ≤ n via same-index open refinements of order ≤ n + 1 (empty (n+2)-fold intersections of distinct members), proved equivalent to arbitrary index-set refinements and universe-polymorphic in cover index sets, together with coveringDim : WithBot ℕ∞, monotonicity, homeomorphism invariance, and closed-subspace heredity."
