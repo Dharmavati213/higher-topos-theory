@@ -27,10 +27,11 @@ containments between classes of cofibrations.
 * A map with condition (C) is an objectwise cofibration, by the corrected HTT Lemma
   A.2.9.20. This uses that distinguished right endomorphisms are identities.
 
-A Reedy model structure enters as any model structure `M` with the cofibrations (C) and the
-objectwise weak equivalences (W). These two classes determine it. Its existence is the
-corrected HTT Proposition A.2.9.19, which also needs trivial distinguished left
-endomorphisms. For the printed definition of a Reedy category it can fail, see
+The Reedy model structure enters as any model structure `M` with the cofibrations (C) and the
+objectwise weak equivalences (W). These two classes determine `M`. If all distinguished
+endomorphisms are identities, the corrected HTT Proposition A.2.9.19 says that `M` exists and
+that its fibrations are given by the matching condition (F). For the printed definition of a
+Reedy category there may be no model structure with (C), (F) and (W), see
 `Examples/ReedyModelCounterexample.lean` and
 [Hub #2852](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/2852).
 -/

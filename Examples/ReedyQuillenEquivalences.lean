@@ -202,13 +202,16 @@ section Bisimplicial
 
 open BisimplicialReedy
 
-/-- The Book's Reedy model structure on bisimplicial sets has the required classes, and the
-identities compare it with the projective and the injective structures. -/
+/-- The Book's Reedy model structure `M` on bisimplicial sets has the Reedy cofibrations and the
+objectwise weak equivalences, and the identities compare it with the projective and the injective
+structures. -/
 example : ∃ P M N : ModelCategory (SimplicialObject SSet.{0}),
     (letI := P; fibrations (SimplicialObject SSet.{0}) =
       projectiveFibrations SimplexCategoryᵒᵖ SSet.{0}) ∧
-    (letI := M; ∀ ⦃X Y : SimplicialObject SSet.{0}⦄ (f : X ⟶ Y),
+    (letI := M; (∀ ⦃X Y : SimplicialObject SSet.{0}⦄ (f : X ⟶ Y),
       Cofibration f ↔ ∀ j, Cofibration (relativeLatchingMap f R j)) ∧
+      weakEquivalences (SimplicialObject SSet.{0}) =
+        diagramWeakEquivalences SimplexCategoryᵒᵖ SSet.{0}) ∧
     (letI := N; fibrations (SimplicialObject SSet.{0}) =
       injectiveFibrations SimplexCategoryᵒᵖ SSet.{0}) ∧
     (∃ q : @IsQuillenAdjunction _ _ _ _ P M _ _ Adjunction.id,
@@ -237,7 +240,7 @@ example : ∃ P M N : ModelCategory (SimplicialObject SSet.{0}),
   obtain ⟨P, N, hP, hN, h⟩ := exists_projective_injective_reedyQuillenEquivalences R hEnd
     SSet.modelCategoryQuillen.I SSet.modelCategoryQuillen.J hI
     SSet.modelCategoryQuillen.fibrations_eq.symm
-  exact ⟨P, M, N, hP.2.2, hM, hN.2.2, h M ⟨hM, hW⟩⟩
+  exact ⟨P, M, N, hP.2.2, ⟨hM, hW⟩, hN.2.2, h M ⟨hM, hW⟩⟩
 
 end Bisimplicial
 
