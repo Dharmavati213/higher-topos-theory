@@ -1487,7 +1487,7 @@ example : List Lean.Name :=
     ``HigherToposTheory.isJoyalHomotopyCartesian_intersection,
     ``HigherToposTheory.IsAccessibleFullSubcategory.iInter]
 
--- LimitClosedSectionCategories (HTT Proposition 5.4.7.11, reduction to edges)
+-- LimitClosedSectionCategories (HTT Proposition 5.4.7.11)
 example : List Lean.Name :=
   [``HigherToposTheory.LimitClosedCatSubcategory,
     ``HigherToposTheory.LimitClosedCatSubcategory.SectionsIn,
@@ -1500,4 +1500,12 @@ example : List Lean.Name :=
     ``HigherToposTheory.categoricalFibrations_sectionSpaceRestrictTo,
     ``HigherToposTheory.sectionVertexEvaluation,
     ``HigherToposTheory.edgeCocartesianSections,
-    ``HigherToposTheory.LocallyCocartesianSectionsStatement]
+    ``HigherToposTheory.LocallyCocartesianSectionsStatement,
+    ``HigherToposTheory.LimitClosedCatSubcategory.sectionsIn_edge,
+    ``HigherToposTheory.LimitClosedCatSubcategory.cocartesianSections_mem,
+    ``HigherToposTheory.isCocartesianEdge_sectionEdge_of_iso,
+    ``HigherToposTheory.categoricalFibrations_cocartesianEdgeSections_ι,
+    ``HigherToposTheory.sectionEdge_eq_restrict_baseChange,
+    ``HigherToposTheory.locallyCocartesianSectionsStatement,
+    ``HigherToposTheory.cocartesianSectionTriangleToSections_correspondenceEvaluation_zero,
+    ``HigherToposTheory.cocartesianSectionTriangleToSections_correspondenceEvaluation_one]
