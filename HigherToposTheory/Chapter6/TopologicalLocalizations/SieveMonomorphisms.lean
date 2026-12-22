@@ -41,7 +41,7 @@ noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
 
-local instance (priority := 2000) : EnrichedCategory SSet.{u} SSet.{u} :=
+private local instance (priority := 2000) instSieveMonoEnrichedSSet : EnrichedCategory SSet.{u} SSet.{u} :=
   MonoidalClosed.enrichedCategorySelf SSet.{u}
 
 private abbrev UL := SSet.uliftFunctor.{u + 1, u}
