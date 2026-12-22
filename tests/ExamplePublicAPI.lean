@@ -1458,11 +1458,9 @@ example : List Lean.Name :=
     ``HigherToposTheory.admitsSmallLimitsOfSize_LTop_of_pullbackTopos,
     ``HigherToposTheory.preservesSmallLimitsOfSize_LTop_ι_of_pullbackTopos]
 
--- ToposSectionSpaces (HTT Def 6.3.1.6, Lemma 6.3.3.2)
+-- ToposSectionProperties, ToposSectionLimits, ToposSectionSpaces (HTT Lemma 6.3.3.2)
 example : List Lean.Name :=
-  [``HigherToposTheory.IsToposFibration,
-    ``HigherToposTheory.IsToposFibration.baseChange,
-    ``HigherToposTheory.isInfinityTopos_stdSimplex_zero,
+  [``HigherToposTheory.isInfinityTopos_stdSimplex_zero,
     ``HigherToposTheory.isInfinityTopos_functorSimplicialSet,
     ``HigherToposTheory.isInfinityTopos_pi_small,
     ``HigherToposTheory.sectionSpaceBaseChangeIso,

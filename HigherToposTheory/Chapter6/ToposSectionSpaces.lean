@@ -76,7 +76,7 @@ theorem isInfinityTopos_sectionSpace_of_isEmpty {X S K : SSet.{u + 1}} {p : X �
     ext d x
     exact False.elim ((hK d).false x.1)
   exact isInfinityTopos_stdSimplex_zero.of_iso
-    (hTerm.uniqueUpToIso stdSimplex.isTerminalObj₀).symm
+    (hTerm.uniqueUpToIso stdSimplex.isTerminalObj₀)
 
 /-- Sections of a topos fibration over a 0-skeletal (`K.HasDimensionLT 1`)
 degreewise `u`-small simplicial set `K` form an ∞-topos (unconditionally). -/
@@ -182,8 +182,8 @@ theorem isInfinityTopos_sectionSpace_of_discrete {X S K : SSet.{u + 1}} {p : X �
     have hpt : inc v ≫ f = SSet.const (f.app (op ⦋0⦌) (eV.symm v)) := SSet.const_comp _ f
     exact (hp.fiberTopos (f.app (op ⦋0⦌) (eV.symm v))).of_iso
       ((pointSectionSpaceIso p (inc v ≫ f)).trans
-        (eqToIso (congrArg (fun i : (Δ[0] : SSet.{u + 1}) ⟶ S ↦ pullback p i) hpt))).symm
-  exact (isInfinityTopos_pi_small hFib).of_iso eProd.symm
+        (eqToIso (congrArg (fun i : (Δ[0] : SSet.{u + 1}) ⟶ S ↦ pullback p i) hpt)))
+  exact (isInfinityTopos_pi_small hFib).of_iso eProd
 
 /-- Sections of a trivializable fibration `p : X ⟶ S` (isomorphic over `S` to a
 product projection `Y ⊗ S ⟶ S` for an ∞-topos `Y`) over ANY degreewise `u`-small
@@ -221,7 +221,7 @@ theorem isInfinityTopos_sectionSpace_of_trivialization {X Y S K : SSet.{u + 1}}
           ← Category.assoc, ← sectionSpaceHomEquiv_comp_parameter,
           Category.comp_id (f := (sectionSpaceHomEquiv p f ((ihom K).obj Y)).symm _),
           Equiv.apply_symm_apply, Category.assoc, e.inv_hom_id_assoc, lift_fst] }
-  exact (isInfinityTopos_functorSimplicialSet hY).of_iso eSec.symm
+  exact (isInfinityTopos_functorSimplicialSet hY).of_iso eSec
 
 /-! ### Explicit upstream boundary: HTT Proposition 6.3.2.2(1) -/
 
@@ -242,7 +242,7 @@ private theorem PullbackToposHypothesis.of_isPullback
   have : X.Quasicategory := hX.quasicategory
   have : Y.Quasicategory := hY.quasicategory
   have : Z.Quasicategory := hZ.quasicategory
-  (hPull hX hZ hY p q hp_fib hp_ltop hq_ltop).of_iso hpb.isoPullback.symm
+  (hPull hX hZ hY p q hp_fib hp_ltop hq_ltop).of_iso hpb.isoPullback
 
 private theorem PullbackToposHypothesis.of_isPullback_right
     (hPull : PullbackToposHypothesis.{u})
@@ -266,7 +266,7 @@ private theorem isInfinityTopos_sectionSpace_stdSimplex_zero
     rw [SSet.yonedaEquiv_const]
   exact (hp.fiberTopos (SSet.yonedaEquiv g)).of_iso
     ((pointSectionSpaceIso p g).trans
-      (eqToIso (congrArg (fun i : (Δ[0] : SSet.{u + 1}) ⟶ S ↦ pullback p i) hg))).symm
+      (eqToIso (congrArg (fun i : (Δ[0] : SSet.{u + 1}) ⟶ S ↦ pullback p i) hg)))
 
 set_option backward.isDefEq.respectTransparency false in
 private theorem isInfinityTopos_sectionSpace_stdSimplex_one
@@ -275,13 +275,13 @@ private theorem isInfinityTopos_sectionSpace_stdSimplex_one
     (g : (Δ[1] : SSet.{u + 1}) ⟶ S) :
     IsInfinityTopos.{u, u + 1} (sectionSpace p g) := by
   let q : pullback p g ⟶ (Δ[1] : SSet.{u + 1}) := pullback.snd p g
-  let hq : IsToposFibration.{u, u + 1} q := hp.baseChange g
+  let hq : IsToposFibration.{u, u + 1} q := hp.pullback g
   suffices hSec : IsInfinityTopos.{u, u + 1} (correspondenceSections q) from
-    hSec.of_iso (sectionSpaceBaseChangeIso p g).symm
+    hSec.of_iso (sectionSpaceBaseChangeIso p g)
   -- Produce a section `s` of the trivial Kan fibration `markedCocartesianSectionEvaluation q 0`,
   -- yielding an associated left functor `F : correspondenceFiber q 0 ⟶ correspondenceFiber q 1`.
   have htriv : trivialKanFibrations (markedCocartesianSectionEvaluation q 0) :=
-    trivialKanFibrations_markedCocartesianSectionEvaluation_source q hq.cocartesian
+    trivialKanFibrations_markedCocartesianSectionEvaluation_source q hq.isCocartesian
   rw [trivialKanFibrations_eq_rlp_monomorphisms] at htriv
   let botIncl : ((⊥ : (correspondenceFiber q 0).Subcomplex) : SSet.{u + 1}) ⟶
       correspondenceFiber q 0 := (⊥ : (correspondenceFiber q 0).Subcomplex).ι
@@ -329,102 +329,14 @@ private theorem isInfinityTopos_sectionSpace_stdSimplex_one
     hq.fiberTopos (stdSimplex.obj₀Equiv.symm 1)
   have : (correspondenceFiber q 0).Quasicategory := hTop0.quasicategory
   have : (correspondenceFiber q 1).Quasicategory := hTop1.quasicategory
-  -- Show `F` is an `LTop`-morphism: left exact from `hq.edgeLeftExact` and colimit-preserving
-  -- from `hF.isColimitDiagram_comp hq.cartesian`.
+  -- Show `F` is an `LTop`-morphism: left exact from `hp.edgeLeftExact` and colimit-preserving
+  -- from `hF.isColimitDiagram_comp hq.isCartesian`.
   have hF_colim : ∀ ⦃J : SSet.{u + 1}⦄, FunctorToTypes.Small.{u} J →
       ∀ ⦃c : simplicialRightCone J ⟶ correspondenceFiber q 0⦄,
         IsColimitDiagram c → IsColimitDiagram (c ≫ F) := by
     intro J _ c hc
-    exact hF.isColimitDiagram_comp hq.cartesian c hc
-  have hF_leftExact : IsLeftExact F := by
-    -- Transfer `hF` to `(IntervalCorrespondence.ofEdge q (𝟙 Δ[1])).IsAssociatedLeft F`.
-    let totIso : pullback q (𝟙 (Δ[1] : SSet.{u + 1})) ≅ pullback p g :=
-      { hom := pullback.fst q (𝟙 _)
-        inv := pullback.lift (𝟙 _) q (by simp)
-        hom_inv_id := by apply pullback.hom_ext <;> simp [pullback.condition]
-        inv_hom_id := by simp }
-    obtain ⟨cyl, hcyl⟩ := hF
-    have hF' : (IntervalCorrespondence.ofEdge q (𝟙 (Δ[1] : SSet.{u + 1}))).IsAssociatedLeft F := by
-      refine ⟨{
-        hom := cyl.hom ≫ totIso.inv
-        over := by
-          dsimp only [IntervalCorrespondence.ofEdge]
-          have h1 : totIso.inv ≫ pullback.snd q (𝟙 _) = q := pullback.lift_snd _ _ _
-          have h2 : cyl.hom ≫ q = snd _ _ := cyl.over
-          rw [Category.assoc, h1]; exact h2
-        atSource := by
-          have hc0 : IntervalCorrespondence.intervalFace (correspondenceFiber q 0) 0 ≫ cyl.hom =
-              (strictSectionIntervalCorrespondence q).sourceInclusion := cyl.atSource
-          change (IntervalCorrespondence.intervalFace (correspondenceFiber q 0) 0 ≫ cyl.hom) ≫
-            totIso.inv = (IntervalCorrespondence.ofEdge q (𝟙 (Δ[1] : SSet.{u + 1}))).sourceInclusion
-          rw [hc0]
-          have hEdge0 := congrArg
-            ((SimplicialCorrespondence.edgeEndpointFiberIso q (𝟙 (Δ[1] : SSet.{u + 1})) 0).inv ≫ ·)
-            (SimplicialCorrespondence.edgeEndpointFiberIso_hom_fst q (𝟙 (Δ[1] : SSet.{u + 1})) 0)
-          simp only [Iso.inv_hom_id_assoc] at hEdge0
-          apply pullback.hom_ext
-          · simp only [Category.assoc, totIso, pullback.lift_fst, Category.comp_id,
-              IntervalCorrespondence.ofEdge, IntervalCorrespondence.sourceInclusion,
-              strictSectionIntervalCorrespondence, Category.id_comp]
-            exact hEdge0
-          · simp only [Category.assoc, totIso, pullback.lift_snd,
-              IntervalCorrespondence.ofEdge, IntervalCorrespondence.sourceInclusion,
-              strictSectionIntervalCorrespondence, Category.id_comp]
-            rw [pullback.condition, pullback.condition, ← Category.assoc]
-            exact congrArg (· ≫ SSet.const (stdSimplex.obj₀Equiv.symm 0))
-              (stdSimplex.isTerminalObj₀.hom_ext _ _)
-        atTarget := by
-          have hc1 : IntervalCorrespondence.intervalFace (correspondenceFiber q 0) 1 ≫ cyl.hom =
-              F ≫ (strictSectionIntervalCorrespondence q).targetInclusion := cyl.atTarget
-          change (IntervalCorrespondence.intervalFace (correspondenceFiber q 0) 1 ≫ cyl.hom) ≫
-            totIso.inv = F ≫ (IntervalCorrespondence.ofEdge q (𝟙 (Δ[1] : SSet.{u + 1}))).targetInclusion
-          rw [hc1]
-          have hEdge1 := congrArg
-            ((SimplicialCorrespondence.edgeEndpointFiberIso q (𝟙 (Δ[1] : SSet.{u + 1})) 1).inv ≫ ·)
-            (SimplicialCorrespondence.edgeEndpointFiberIso_hom_fst q (𝟙 (Δ[1] : SSet.{u + 1})) 1)
-          simp only [Iso.inv_hom_id_assoc] at hEdge1
-          apply pullback.hom_ext
-          · simp only [Category.assoc, totIso, pullback.lift_fst, Category.comp_id,
-              IntervalCorrespondence.ofEdge, IntervalCorrespondence.targetInclusion,
-              strictSectionIntervalCorrespondence, Category.id_comp]
-            exact congrArg (F ≫ ·) hEdge1
-          · simp only [Category.assoc, totIso, pullback.lift_snd,
-              IntervalCorrespondence.ofEdge, IntervalCorrespondence.targetInclusion,
-              strictSectionIntervalCorrespondence, Category.id_comp]
-            rw [pullback.condition, pullback.condition, ← Category.assoc, ← Category.assoc,
-              ← Category.assoc]
-            exact congrArg (· ≫ SSet.const (stdSimplex.obj₀Equiv.symm 1))
-              (stdSimplex.isTerminalObj₀.hom_ext _ _) },
-        fun x ↦ ?_⟩
-      change IsCocartesianEdge (pullback.snd q (𝟙 _)) (IntervalCorrespondence.intervalEdge x ≫ cyl.hom ≫ totIso.inv)
-      rw [isCocartesianEdge_iff_hasLift_firstOuterHorn]
-      intro n top bot hSq hInit
-      have hEdge : IsCocartesianEdge q (IntervalCorrespondence.intervalEdge x ≫ cyl.hom) := hcyl x
-      rw [isCocartesianEdge_iff_hasLift_firstOuterHorn] at hEdge
-      have hSq' : CommSq (top ≫ totIso.hom) (horn (0 + n + 2) 0).ι q bot :=
-        ⟨by
-          rw [Category.assoc, show totIso.hom ≫ q = pullback.snd q (𝟙 _) by
-            simp [totIso, pullback.condition], hSq.w]⟩
-      let ch : correspondenceFiber q 0 ⊗ (Δ[1] : SSet.{u + 1}) ⟶ pullback p g := cyl.hom
-      have hcyl_id : (ch ≫ totIso.inv) ≫ totIso.hom = ch := by
-        rw [Category.assoc, totIso.inv_hom_id]
-        exact Category.comp_id _
-      have hInit' : LeanFormalizations.Quasicategories.firstOuterHornInitialEdge n ≫ top ≫ totIso.hom =
-          IntervalCorrespondence.intervalEdge x ≫ ch := by
-        calc LeanFormalizations.Quasicategories.firstOuterHornInitialEdge n ≫ top ≫ totIso.hom
-            = (LeanFormalizations.Quasicategories.firstOuterHornInitialEdge n ≫ top) ≫ totIso.hom :=
-              (Category.assoc _ _ _).symm
-          _ = (IntervalCorrespondence.intervalEdge x ≫ ch ≫ totIso.inv) ≫ totIso.hom := by
-              rw [hInit]
-          _ = IntervalCorrespondence.intervalEdge x ≫ (ch ≫ totIso.inv) ≫ totIso.hom := by
-              simp only [Category.assoc]
-          _ = IntervalCorrespondence.intervalEdge x ≫ ch := by rw [hcyl_id]
-      obtain ⟨l⟩ := (hEdge n hSq' hInit').exists_lift
-      refine CommSq.HasLift.mk' ⟨l.l ≫ totIso.inv, ?_, ?_⟩
-      · rw [← Category.assoc, l.fac_left, Category.assoc, totIso.hom_inv_id, Category.comp_id]
-      · rw [Category.assoc, show totIso.inv ≫ pullback.snd q (𝟙 _) = q from pullback.lift_snd _ _ _,
-          l.fac_right]
-    exact hq.edgeLeftExact (𝟙 (Δ[1] : SSet.{u + 1})) F hF'
+    exact hF.isColimitDiagram_comp hq.isCartesian c hc
+  have hF_leftExact : IsLeftExact F := hp.edgeLeftExact g F hF
   have hF_ltop : IsLTopMorphism.{u} F :=
     ⟨fun {_} _ c hc ↦ hF_colim inferInstance hc, fun _ hJ c hc ↦
       (isLeftExact_iff_preservesFiniteLimits hTop0.exists_finiteLimitDiagram F).1 hF_leftExact
@@ -459,8 +371,9 @@ private theorem isInfinityTopos_sectionSpace_stdSimplex_one
       hTop0 hTop1 hArrTop hSrc_fib hF_ltop hSrc_ltop
   -- Transport via HTT Lemma 5.4.7.15 (`exists_categoricalEquivalence_cocartesianSectionPullback`).
   have : (correspondenceSections q).Quasicategory := hq.quasicategory_sectionSpace (𝟙 _)
-  obtain ⟨_, aEq, haEq⟩ := exists_categoricalEquivalence_cocartesianSectionPullback q hq.cocartesian F hF
-  exact hPBTop.of_categoricalEquivalences haEq
+  obtain ⟨_, aEq, haEq⟩ := exists_categoricalEquivalence_cocartesianSectionPullback q hq.isCocartesian F hF
+  have : (cocartesianSectionPullback q F).Quasicategory := hPBTop.quasicategory
+  exact isInfinityTopos_of_categoricalEquivalence haEq hPBTop
 
 /-! ### Full HTT Lemma 6.3.3.2 via skeletal induction and tower homotopy equalizer -/
 
@@ -545,7 +458,7 @@ theorem isInfinityTopos_sectionSpace_of_pullbackTopos
             have hi0 : (0 : Fin (k + 3)) < 1 := by rw [Fin.lt_def]; simp
             have hin : (1 : Fin (k + 3)) < Fin.last (k + 2) := by
               rw [Fin.lt_def]; simp
-            have : InnerFibration p := hp.cartesian.innerFibration
+            have : InnerFibration p := hp.isCartesian.innerFibration
             have hTriv : trivialKanFibrations (sectionSpaceRestriction (horn (k + 2) 1).ι p h) :=
               trivialKanFibrations_sectionSpaceRestriction_innerHorn hi0 hin h
             have hEq : categoricalEquivalences (sectionSpaceRestriction (horn (k + 2) 1).ι p h) :=
@@ -559,9 +472,7 @@ theorem isInfinityTopos_sectionSpace_of_pullbackTopos
             have : (sectionSpace p h).Quasicategory := hp.quasicategory_sectionSpace h
             have : (sectionSpace p ((horn (k + 2) 1).ι ≫ h)).Quasicategory :=
               hHornTop.quasicategory
-            obtain ⟨inv, h1, h2⟩ := (categoricalEquivalences_iff_exists_inverse _).1 hEq
-            exact hHornTop.of_categoricalEquivalences
-              ((categoricalEquivalences_iff_exists_inverse inv).2 ⟨_, h2, h1⟩)
+            exact hHornTop.of_categoricalEquivalences_target hEq
       -- Substep 1b: For any `u`-small `L` with `L.HasDimensionLT (m + 1)`, use the
       -- skeletal attachment pushout from `skeletonOfMono (⊥).ι m` to `skeletonOfMono (⊥).ι (m + 1) = ⊤`.
       intro L _ _ g
@@ -601,7 +512,7 @@ theorem isInfinityTopos_sectionSpace_of_pullbackTopos
                   ← Category.id_comp (sectionSpaceRestriction eTop.inv p (eTop.hom ≫ g)),
                   sectionSpaceHomEquiv_comp_restriction, ← Category.assoc,
                   ← comp_whiskerRight, eTop.hom_inv_id, id_whiskerRight, Category.id_comp] }
-        exact hSk.of_iso hIso.symm
+        exact hSk.of_iso hIso
       let po := relativeCellComplexOfMono.isPushout i0 m
       let g' : (skeletonOfMono i0 (m + 1) : SSet.{u + 1}) ⟶ S := (skeletonOfMono i0 (m + 1)).ι ≫ g
       let hPB := isPullback_sectionSpaceRestriction_of_isPushout po p g'
@@ -634,7 +545,7 @@ theorem isInfinityTopos_sectionSpace_of_pullbackTopos
         let eProd := (isLimitSectionSpaceFan hcBdy p gBdy).conePointUniqueUpToIso (limit.isLimit _)
         have : FunctorToTypes.Small.{u} (∂Δ[m] : SSet.{u + 1}) :=
           small_of_finite.{u, u + 1} _ inferInstance
-        exact (isInfinityTopos_pi_small (fun c : CellS ↦ ih (cBdy.inj c ≫ gBdy))).of_iso eProd.symm
+        exact (isInfinityTopos_pi_small (fun c : CellS ↦ ih (cBdy.inj c ≫ gBdy))).of_iso eProd
       -- `sectionSpace p (sigmaStdSimplex ⟶ S)` is a `u`-small product of ∞-topoi.
       have hTopCell : IsInfinityTopos.{u, u + 1}
           (sectionSpace p (relativeCellComplexOfMono.b i0 m ≫ g')) := by
@@ -650,11 +561,11 @@ theorem isInfinityTopos_sectionSpace_of_pullbackTopos
               Limits.Sigma.hom_ext (f := fun _ : relativeCellComplexOfMono.Cell i0 m ↦ (Δ[m] : SSet.{u + 1})) m' _ fun c ↦ by
                 simpa [cCell, relativeCellComplexOfMono.Cell.ιSigmaStdSimplex] using hm (eCell c))
         let eProd := (isLimitSectionSpaceFan hcCell p gCell).conePointUniqueUpToIso (limit.isLimit _)
-        exact (isInfinityTopos_pi_small (fun c : CellS ↦ hSimplex (cCell.inj c ≫ gCell))).of_iso eProd.symm
+        exact (isInfinityTopos_pi_small (fun c : CellS ↦ hSimplex (cCell.inj c ≫ gCell))).of_iso eProd
       -- Apply `hPull` to the pullback square `hPB`: the right vertical leg is a categorical fibration
       -- (since `l i0 m` is a monomorphism) and both legs are `LTop`-morphisms.
       have hMono_l : Mono (relativeCellComplexOfMono.l i0 m) := inferInstance
-      have hp_fib : categoricalFibrations p := hp.cartesian.categoricalFibrations_of_arbitrary_base
+      have hp_fib : categoricalFibrations p := hp.isCartesian.categoricalFibrations_of_arbitrary_base
       have hW : relativeCellComplexOfMono.l i0 m ≫ relativeCellComplexOfMono.b i0 m ≫ g' =
           relativeCellComplexOfMono.t i0 m ≫ relativeCellComplexOfMono.r i0 m ≫ g' := by
         rw [← Category.assoc, ← po.w, Category.assoc]
@@ -748,7 +659,7 @@ theorem isInfinityTopos_sectionSpace_of_pullbackTopos
       hasDimensionLT_skeletonOfMono_bot K n
     exact hDim n (coc.ι.app n ≫ f)
   have : ∀ n : ℕ, (Y.obj (op n)).Quasicategory := fun n ↦ (hY_top n).quasicategory
-  have hp_fib : categoricalFibrations p := hp.cartesian.categoricalFibrations_of_arbitrary_base
+  have hp_fib : categoricalFibrations p := hp.isCartesian.categoricalFibrations_of_arbitrary_base
   have hY_fib : ∀ n : ℕ, categoricalFibrations (Y.map (homOfLE (Nat.le_succ n)).op) := fun n ↦ by
     change categoricalFibrations
       (sectionSpaceRestrictTo p (D.map (homOfLE (Nat.le_succ n))) (coc.w_assoc (homOfLE (Nat.le_succ n)) f))
@@ -777,7 +688,7 @@ theorem isInfinityTopos_sectionSpace_of_pullbackTopos
         inv_hom_id := by
           apply Limits.Pi.hom_ext; intro ⟨b⟩
           cases b <;> simp }
-    exact (isInfinityTopos_pi_small (fun _ : ULift.{u} Bool ↦ hP_top)).of_iso e.symm
+    exact (isInfinityTopos_pi_small (fun _ : ULift.{u} Bool ↦ hP_top)).of_iso e
   have : FunctorToTypes.Small.{u} SSet.coherentIso.{u + 1} := small_coherentIso
   have hJP_top : IsInfinityTopos.{u, u + 1}
       ((ihom SSet.coherentIso.{u + 1}).obj (towerProduct Y)) :=
@@ -794,11 +705,9 @@ theorem isInfinityTopos_sectionSpace_of_pullbackTopos
     have : (sectionSpace p f).Quasicategory := hp.quasicategory_sectionSpace f
     exact quasicategory_of_iso eLim.symm
   have : (towerHomotopyEqualizer Y).Quasicategory := hE_top.quasicategory
-  obtain ⟨invT, hT1, hT2⟩ := (categoricalEquivalences_iff_exists_inverse _).1 hEqTower
   have hLim_top : IsInfinityTopos.{u, u + 1} (limit Y) :=
-    hE_top.of_categoricalEquivalences
-      ((categoricalEquivalences_iff_exists_inverse invT).2 ⟨_, hT2, hT1⟩)
-  exact hLim_top.of_iso eLim.symm
+    hE_top.of_categoricalEquivalences_target hEqTower
+  exact hLim_top.of_iso eLim
 
 /-- **HTT Lemma 6.3.3.2 (literal statement, modulo HTT Proposition 6.3.2.2(1)).**
 Let `p : X ⟶ S` be a topos fibration in `SSet.{u + 1}`, where `S` is a

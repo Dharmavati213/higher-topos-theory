@@ -123,7 +123,7 @@ theorem sectionSpaceBaseChangeIso_hom_strictFiberSectionEvaluation {X S K : SSet
   · have hpbFst : (strictFiberPullbackIso p f k).hom ≫
         pullback.fst p (SSet.const (f.app (op ⦋0⦌) k)) =
         pullback.fst (pullback.snd p f) (SSet.const k) ≫ pullback.fst p f :=
-      pullback.lift_fst _ _ _
+      strictFiberPullbackIso_hom_fst p f k
     rw [Category.assoc, Category.assoc, hpbFst,
       ← Category.assoc (strictFiberSectionEvaluation _ _), ← Category.assoc,
       comp_strictFiberSectionEvaluation_fst,
@@ -497,7 +497,7 @@ theorem IsCocartesianFibration.isLimitDiagram_sectionSpace_id_iff {X S K : SSet.
 theorem IsToposFibration.quasicategory_sectionSpace {X S K : SSet.{u + 1}} {p : X ⟶ S}
     (hp : IsToposFibration.{u, u + 1} p) (f : K ⟶ S) :
     (sectionSpace p f).Quasicategory := by
-  have : InnerFibration p := hp.cartesian.innerFibration
+  have : InnerFibration p := hp.isCartesian.innerFibration
   have : InnerFibration (sectionSpaceRestriction (⊥ : K.Subcomplex).ι p f) := by
     have hq := Functor.PullbackObjObj.ofHasPullback internalHom (⊥ : K.Subcomplex).ι p
     obtain ⟨k, _, _, hpb⟩ := isPullback_sectionSpaceRestriction (⊥ : K.Subcomplex).ι p f hq
@@ -524,7 +524,7 @@ theorem IsToposFibration.exists_smallColimitDiagram_sectionSpace {X S K J : SSet
     ∃ c : simplicialRightCone J ⟶ sectionSpace p f,
       simplicialRightConeDiagram.app J ≫ c = q ∧ IsColimitDiagram c ∧
         ∀ k : K _⦋0⦌, IsColimitDiagram (c ≫ sectionEvaluation p f k) := by
-  let hp' := hp.baseChange f
+  let hp' := hp.pullback f
   let e := sectionSpaceBaseChangeIso p f
   have : (sectionSpace p f).Quasicategory := hp.quasicategory_sectionSpace f
   have : (sectionSpace (pullback.snd p f) (𝟙 K)).Quasicategory :=
@@ -533,7 +533,7 @@ theorem IsToposFibration.exists_smallColimitDiagram_sectionSpace {X S K J : SSet
       ((q ≫ e.hom) ≫ strictFiberSectionEvaluation (pullback.snd p f) k)) _⦋0⦌,
       IsInfinityColimit _ v := by
     intro k
-    have : (pullback (pullback.snd p f) (SSet.const k)).Quasicategory :=
+    have : (Limits.pullback (pullback.snd p f) (SSet.const k)).Quasicategory :=
       (hp'.fiberTopos k).quasicategory
     obtain ⟨c, hc, hcol⟩ := (hp'.fiberTopos k).exists_smallColimitDiagram
       ((q ≫ e.hom) ≫ strictFiberSectionEvaluation (pullback.snd p f) k)
@@ -541,16 +541,16 @@ theorem IsToposFibration.exists_smallColimitDiagram_sectionSpace {X S K J : SSet
       (isInfinityColimit_iff_isColimitDiagram _ _).2 ?_⟩
     simpa only [Equiv.apply_symm_apply] using hcol
   obtain ⟨c', hc', hcol', heval'⟩ :=
-    IsCartesianFibration.exists_colimitDiagram_sectionSpace (pullback.snd p f) hp'.cartesian
+    IsCartesianFibration.exists_colimitDiagram_sectionSpace (pullback.snd p f) hp'.isCartesian
       (q ≫ e.hom) hfib
   refine ⟨c' ≫ e.inv, ?_,
     (isColimitDiagram_comp_iff_of_isCategoricalEquivalence
       (SimplicialMap.IsCategoricalEquivalence.of_isIso e.inv) c').2 hcol',
     fun k ↦ ?_⟩
   · rw [← Category.assoc, hc', Category.assoc, e.hom_inv_id, Category.comp_id]
-  · have : (pullback (pullback.snd p f) (SSet.const k)).Quasicategory :=
+  · have : (Limits.pullback (pullback.snd p f) (SSet.const k)).Quasicategory :=
       (hp'.fiberTopos k).quasicategory
-    have : (pullback p (SSet.const (f.app (op ⦋0⦌) k))).Quasicategory :=
+    have : (Limits.pullback p (SSet.const (f.app (op ⦋0⦌) k))).Quasicategory :=
       (hp.fiberTopos _).quasicategory
     have hcomp : (c' ≫ e.inv) ≫ sectionEvaluation p f k =
         (c' ≫ strictFiberSectionEvaluation (pullback.snd p f) k) ≫
@@ -567,7 +567,7 @@ theorem IsToposFibration.isColimitDiagram_sectionSpace_iff {X S K J : SSet.{u + 
     {p : X ⟶ S} (hp : IsToposFibration.{u, u + 1} p) (f : K ⟶ S)
     [FunctorToTypes.Small.{u} J] (c : simplicialRightCone J ⟶ sectionSpace p f) :
     IsColimitDiagram c ↔ ∀ k : K _⦋0⦌, IsColimitDiagram (c ≫ sectionEvaluation p f k) := by
-  let hp' := hp.baseChange f
+  let hp' := hp.pullback f
   let e := sectionSpaceBaseChangeIso p f
   have : (sectionSpace p f).Quasicategory := hp.quasicategory_sectionSpace f
   have : (sectionSpace (pullback.snd p f) (𝟙 K)).Quasicategory :=
@@ -577,7 +577,7 @@ theorem IsToposFibration.isColimitDiagram_sectionSpace_iff {X S K J : SSet.{u + 
         strictFiberSectionEvaluation (pullback.snd p f) k)) _⦋0⦌,
       IsInfinityColimit _ v := by
     intro k
-    have : (pullback (pullback.snd p f) (SSet.const k)).Quasicategory :=
+    have : (Limits.pullback (pullback.snd p f) (SSet.const k)).Quasicategory :=
       (hp'.fiberTopos k).quasicategory
     obtain ⟨c', hc', hcol'⟩ := (hp'.fiberTopos k).exists_smallColimitDiagram (K := J)
       ((simplicialRightConeDiagram.app J ≫ (c ≫ e.hom)) ≫
@@ -591,13 +591,13 @@ theorem IsToposFibration.isColimitDiagram_sectionSpace_iff {X S K J : SSet.{u + 
           (SimplicialMap.IsCategoricalEquivalence.of_isIso e.hom) c).symm
     _ ↔ ∀ k : K _⦋0⦌,
         IsColimitDiagram ((c ≫ e.hom) ≫ strictFiberSectionEvaluation (pullback.snd p f) k) :=
-        IsCartesianFibration.isColimitDiagram_sectionSpace_iff (pullback.snd p f) hp'.cartesian
+        IsCartesianFibration.isColimitDiagram_sectionSpace_iff (pullback.snd p f) hp'.isCartesian
           (c ≫ e.hom) hfib
     _ ↔ ∀ k : K _⦋0⦌, IsColimitDiagram (c ≫ sectionEvaluation p f k) := by
         refine forall_congr' fun k ↦ ?_
-        have : (pullback (pullback.snd p f) (SSet.const k)).Quasicategory :=
+        have : (Limits.pullback (pullback.snd p f) (SSet.const k)).Quasicategory :=
           (hp'.fiberTopos k).quasicategory
-        have : (pullback p (SSet.const (f.app (op ⦋0⦌) k))).Quasicategory :=
+        have : (Limits.pullback p (SSet.const (f.app (op ⦋0⦌) k))).Quasicategory :=
           (hp.fiberTopos _).quasicategory
         have hcomp : ((c ≫ e.hom) ≫ strictFiberSectionEvaluation (pullback.snd p f) k) ≫
               (strictFiberPullbackIso p f k).hom = c ≫ sectionEvaluation p f k := by
@@ -614,21 +614,21 @@ theorem IsToposFibration.exists_smallLimitDiagram_sectionSpace {X S K J : SSet.{
     ∃ c : simplicialLeftCone J ⟶ sectionSpace p f,
       simplicialLeftConeDiagram.app J ≫ c = q ∧ IsLimitDiagram c ∧
         ∀ k : K _⦋0⦌, IsLimitDiagram (c ≫ sectionEvaluation p f k) := by
-  let hp' := hp.baseChange f
+  let hp' := hp.pullback f
   let e := sectionSpaceBaseChangeIso p f
   have : (sectionSpace p f).Quasicategory := hp.quasicategory_sectionSpace f
   have : (sectionSpace (pullback.snd p f) (𝟙 K)).Quasicategory :=
     hp'.quasicategory_sectionSpace (𝟙 K)
-  obtain ⟨c', hc', hlim', heval'⟩ := hp'.cocartesian.exists_limitDiagram_sectionSpace_id
+  obtain ⟨c', hc', hlim', heval'⟩ := hp'.isCocartesian.exists_limitDiagram_sectionSpace_id
     (q ≫ e.hom) (fun k ↦ (hp'.fiberTopos k).exists_smallLimitDiagram _)
   refine ⟨c' ≫ e.inv, ?_,
     (isLimitDiagram_comp_iff_of_isCategoricalEquivalence
       (SimplicialMap.IsCategoricalEquivalence.of_isIso e.inv) c').2 hlim',
     fun k ↦ ?_⟩
   · rw [← Category.assoc, hc', Category.assoc, e.hom_inv_id, Category.comp_id]
-  · have : (pullback (pullback.snd p f) (SSet.const k)).Quasicategory :=
+  · have : (Limits.pullback (pullback.snd p f) (SSet.const k)).Quasicategory :=
       (hp'.fiberTopos k).quasicategory
-    have : (pullback p (SSet.const (f.app (op ⦋0⦌) k))).Quasicategory :=
+    have : (Limits.pullback p (SSet.const (f.app (op ⦋0⦌) k))).Quasicategory :=
       (hp.fiberTopos _).quasicategory
     have hcomp : (c' ≫ e.inv) ≫ sectionEvaluation p f k =
         (c' ≫ strictFiberSectionEvaluation (pullback.snd p f) k) ≫
@@ -645,7 +645,7 @@ theorem IsToposFibration.isLimitDiagram_sectionSpace_iff {X S K J : SSet.{u + 1}
     {p : X ⟶ S} (hp : IsToposFibration.{u, u + 1} p) (f : K ⟶ S)
     [FunctorToTypes.Small.{u} J] (c : simplicialLeftCone J ⟶ sectionSpace p f) :
     IsLimitDiagram c ↔ ∀ k : K _⦋0⦌, IsLimitDiagram (c ≫ sectionEvaluation p f k) := by
-  let hp' := hp.baseChange f
+  let hp' := hp.pullback f
   let e := sectionSpaceBaseChangeIso p f
   have : (sectionSpace p f).Quasicategory := hp.quasicategory_sectionSpace f
   have : (sectionSpace (pullback.snd p f) (𝟙 K)).Quasicategory :=
@@ -656,13 +656,13 @@ theorem IsToposFibration.isLimitDiagram_sectionSpace_iff {X S K J : SSet.{u + 1}
           (SimplicialMap.IsCategoricalEquivalence.of_isIso e.hom) c).symm
     _ ↔ ∀ k : K _⦋0⦌,
         IsLimitDiagram ((c ≫ e.hom) ≫ strictFiberSectionEvaluation (pullback.snd p f) k) :=
-        hp'.cocartesian.isLimitDiagram_sectionSpace_id_iff (c ≫ e.hom)
+        hp'.isCocartesian.isLimitDiagram_sectionSpace_id_iff (c ≫ e.hom)
           (fun k ↦ (hp'.fiberTopos k).exists_smallLimitDiagram (K := J) _)
     _ ↔ ∀ k : K _⦋0⦌, IsLimitDiagram (c ≫ sectionEvaluation p f k) := by
         refine forall_congr' fun k ↦ ?_
-        have : (pullback (pullback.snd p f) (SSet.const k)).Quasicategory :=
+        have : (Limits.pullback (pullback.snd p f) (SSet.const k)).Quasicategory :=
           (hp'.fiberTopos k).quasicategory
-        have : (pullback p (SSet.const (f.app (op ⦋0⦌) k))).Quasicategory :=
+        have : (Limits.pullback p (SSet.const (f.app (op ⦋0⦌) k))).Quasicategory :=
           (hp.fiberTopos _).quasicategory
         have hcomp : ((c ≫ e.hom) ≫ strictFiberSectionEvaluation (pullback.snd p f) k) ≫
               (strictFiberPullbackIso p f k).hom = c ≫ sectionEvaluation p f k := by
@@ -687,7 +687,7 @@ theorem isLTopMorphism_sectionEvaluation {X S K : SSet.{u + 1}} {p : X ⟶ S}
     (hp : IsToposFibration.{u, u + 1} p) (f : K ⟶ S) (k : K _⦋0⦌) :
     IsLTopMorphism.{u} (sectionEvaluation p f k) := by
   have : (sectionSpace p f).Quasicategory := hp.quasicategory_sectionSpace f
-  have : (pullback p (SSet.const (f.app (op ⦋0⦌) k))).Quasicategory :=
+  have : (Limits.pullback p (SSet.const (f.app (op ⦋0⦌) k))).Quasicategory :=
     (hp.fiberTopos _).quasicategory
   refine ⟨fun {J} hSmall c hc ↦ ?_, fun J hJ c hc ↦ ?_⟩
   · have : FunctorToTypes.Small.{u} J := hSmall
@@ -1074,7 +1074,7 @@ theorem isLTopMorphism_towerDiagShift (Y : ℕᵒᵖ ⥤ SSet.{u + 1})
         apply Limits.Pi.hom_ext; intro ⟨b⟩
         cases b <;> simp }
   have hPP : IsInfinityTopos.{u, u + 1} (towerProduct Y ⊗ towerProduct Y) :=
-    (isInfinityTopos_pi_small (fun _ : ULift.{u} Bool ↦ hP)).of_iso e.symm
+    (isInfinityTopos_pi_small (fun _ : ULift.{u} Bool ↦ hP)).of_iso e
   have : (towerProduct Y).Quasicategory := hP.quasicategory
   have : (towerProduct Y ⊗ towerProduct Y).Quasicategory := hPP.quasicategory
   have : (∏ᶜ fun _ : ULift.{u} Bool ↦ towerProduct Y).Quasicategory :=

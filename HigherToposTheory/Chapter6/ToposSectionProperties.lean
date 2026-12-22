@@ -2,6 +2,7 @@ module
 
 public import HigherToposTheory.Chapter6.GeometricMorphismComposition
 public import HigherToposTheory.Chapter6.LTopProducts
+public import HigherToposTheory.Chapter6.FilteredToposEvaluation
 public import HigherToposTheory.Chapter5.CartesianCocartesianAdjoints
 public import HigherToposTheory.Chapter5.RightExactInvariance
 public import HigherToposTheory.Chapter5.RightExactColimits
@@ -34,17 +35,18 @@ import Mathlib.SetTheory.Cardinal.Regular
 import Mathlib.CategoryTheory.Monoidal.Closed.InternalCurrying
 
 /-!
-# Topos fibrations and closure properties of ∞-topoi
+# Closure properties of ∞-topoi for section spaces of topos fibrations
 
-This module defines topos fibrations
-([HTT Definition 6.3.1.6](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=619))
-and establishes the unconditional closure properties of `IsInfinityTopos` needed
+This module establishes the unconditional closure properties of `IsInfinityTopos` needed
 for [HTT Lemma 6.3.3.2](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=622):
-invariance under categorical equivalences, base change of topos fibrations,
 the terminal ∞-topos `Δ[0]`, functor ∞-topoi `Fun(K, X)` for degreewise-small `K`
 (conditions (b) and (c) of Proposition 5.4.7.11 for `LTop`), and `Type u`-indexed
 products of ∞-topoi, transported from `isInfinityTopos_pi` (HTT Proposition 6.3.2.1).
-The morphism predicate `IsLTopMorphism` is the one of `HigherToposTheory.Chapter6.LTopSubcategory`.
+Topos fibrations (`IsToposFibration`, HTT Definition 6.3.1.6), their base change
+`IsToposFibration.pullback`, and equivalence invariance of `IsInfinityTopos` come from
+`HigherToposTheory.Chapter6.ToposFibrations` and
+`HigherToposTheory.Chapter6.FilteredToposEvaluation`. The morphism predicate
+`IsLTopMorphism` is the one of `HigherToposTheory.Chapter6.LTopSubcategory`.
 -/
 
 public section
@@ -102,28 +104,6 @@ private theorem isIso_homMk_ofEq_iff {C : SSet.{w}} {x y x' y' : C _⦋0⦌}
       IsIso (SSet.HomotopyCategory.homMk e) := by
   subst hx; subst hy; rfl
 
-/-! ### Topos fibrations (HTT Definition 6.3.1.6) -/
-
-set_option linter.checkUnivs false in
-/-- **HTT Definition 6.3.1.6.** A map `p : X ⟶ S` of simplicial sets is a
-*topos fibration* if it is both a Cartesian fibration and a coCartesian
-fibration, every strict fiber `X ×_S {s}` is an ∞-topos, and every associated
-coCartesian pushforward functor along an edge of `S` is left exact. -/
-structure IsToposFibration {X S : SSet.{max (u + 1) v}} (p : X ⟶ S) : Prop where
-  /-- The map is a Cartesian fibration. -/
-  cartesian : IsCartesianFibration p
-  /-- The map is a coCartesian fibration. -/
-  cocartesian : IsCocartesianFibration p
-  /-- Every strict fiber is an ∞-topos. -/
-  fiberTopos : ∀ s : S _⦋0⦌,
-    IsInfinityTopos.{u, v} (pullback p (SSet.const s : (Δ[0] : SSet.{max (u + 1) v}) ⟶ S))
-  /-- For every edge of the base, every associated coCartesian pushforward functor
-  between the strict endpoint fibers is left exact. -/
-  edgeLeftExact : ∀ (e : (Δ[1] : SSet.{max (u + 1) v}) ⟶ S)
-    (F : pullback p (SSet.const (e.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0)) : Δ[0] ⟶ S) ⟶
-      pullback p (SSet.const (e.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 1)) : Δ[0] ⟶ S)),
-    (IntervalCorrespondence.ofEdge p e).IsAssociatedLeft F → IsLeftExact F
-
 /-! ### Left exactness of categorical equivalences -/
 
 theorem isLeftExact_of_categoricalEquivalences {X Y : SSet.{v}}
@@ -137,11 +117,6 @@ theorem isLeftExact_of_categoricalEquivalences {X Y : SSet.{v}}
 
 /-! ### Invariance of `IsInfinityTopos` under categorical equivalences -/
 
-theorem IsInfinityTopos.quasicategory {X : SSet.{max (u + 1) v}}
-    (hX : IsInfinityTopos.{u, v} X) : X.Quasicategory := by
-  obtain ⟨_, _, _, _, ⟨M, _, _⟩, _⟩ := hX
-  exact M.targetQuasicategory
-
 theorem IsKappaContinuousOfSize.of_areHomotopic {C D : SSet.{w}} {F G : C ⟶ D}
     {κ : Cardinal.{u}} (hF : IsKappaContinuousOfSize F κ) (h : AreHomotopic F G) :
     IsKappaContinuousOfSize G κ where
@@ -152,350 +127,6 @@ theorem IsKappaContinuousOfSize.of_areHomotopic {C D : SSet.{w}} {F G : C ⟶ D}
   preserves_colimit hK c hc := by
     let := hF.targetQuasicategory
     exact (isColimitDiagram_iff_of_areHomotopic (h.comp_left c)).1 (hF.preserves_colimit hK c hc)
-
-theorem IsInfinityTopos.of_categoricalEquivalences {X Y : SSet.{max (u + 1) v}}
-    [Y.Quasicategory] (hX : IsInfinityTopos.{u, v} X) {e : X ⟶ Y}
-    (he : SSet.categoricalEquivalences e) : IsInfinityTopos.{u, v} Y := by
-  let : X.Quasicategory := hX.quasicategory
-  obtain ⟨C, hC, L, R, hAdj, hR, hL, κ, hκ⟩ := hX
-  let : (PresheafAmbient.presheaves.{u, v} C).Quasicategory := by
-    obtain ⟨M, _, _⟩ := hAdj; exact M.sourceQuasicategory
-  obtain ⟨eInv, he₁, he₂⟩ := (categoricalEquivalences_iff_exists_inverse e).1 he
-  have hAdjE : IsQuasicategoryLeftAdjoint e eInv :=
-    isQuasicategoryLeftAdjoint_of_areHomotopic_id
-      ((areHomotopic_iff_functionSpaceIsoClass_eq _ _).2 he₁)
-      ((areHomotopic_iff_functionSpaceIsoClass_eq _ _).2 he₂)
-  have heInvCat : SSet.categoricalEquivalences eInv :=
-    (categoricalEquivalences_iff_exists_inverse eInv).2 ⟨e, he₂, he₁⟩
-  have heInvFF : SimplicialMap.IsFullyFaithful eInv :=
-    ((SimplicialMap.isGeometricEquivalence_iff eInv).1
-      ((SimplicialMap.isCategoricalEquivalence_iff_categoricalEquivalences eInv).2 heInvCat)).1
-  refine ⟨C, hC, L ≫ e, eInv ≫ R,
-    isQuasicategoryLeftAdjoint_comp L e R eInv hAdj hAdjE,
-    SimplicialMap.IsFullyFaithful.comp heInvFF hR,
-    hL.comp (isLeftExact_of_categoricalEquivalences he), κ, ?_⟩
-  have hHom : AreHomotopic (L ≫ R) ((L ≫ e) ≫ (eInv ≫ R)) := by
-    have h1 : AreHomotopic (𝟙 X) (e ≫ eInv) :=
-      ((areHomotopic_iff_functionSpaceIsoClass_eq _ _).2 he₁).symm
-    have h2 : AreHomotopic ((𝟙 X) ≫ R) ((e ≫ eInv) ≫ R) := h1.comp_right R
-    have h3 : AreHomotopic (L ≫ (𝟙 X ≫ R)) (L ≫ ((e ≫ eInv) ≫ R)) := h2.comp_left L
-    simpa only [Category.id_comp, Category.assoc] using h3
-  exact hκ.of_areHomotopic hHom
-
-theorem IsInfinityTopos.of_isCategoricalEquivalence {X Y : SSet.{max (u + 1) v}}
-    [Y.Quasicategory] (hX : IsInfinityTopos.{u, v} X) {e : X ⟶ Y}
-    (he : SimplicialMap.IsCategoricalEquivalence e) : IsInfinityTopos.{u, v} Y :=
-  hX.of_categoricalEquivalences he.categoricalEquivalences
-
-theorem IsInfinityTopos.of_iso {X Y : SSet.{max (u + 1) v}}
-    (hX : IsInfinityTopos.{u, v} X) (e : X ≅ Y) : IsInfinityTopos.{u, v} Y := by
-  let : X.Quasicategory := hX.quasicategory
-  let : Y.Quasicategory := quasicategory_of_iso e.symm
-  exact hX.of_categoricalEquivalences (categoricalEquivalences.of_isIso e.hom)
-
-theorem IsInfinityTopos.of_trivialKanFibrations {X Y : SSet.{max (u + 1) v}}
-    [Y.Quasicategory] (hX : IsInfinityTopos.{u, v} X) {e : X ⟶ Y}
-    (he : trivialKanFibrations e) : IsInfinityTopos.{u, v} Y :=
-  hX.of_categoricalEquivalences
-    (categoricalEquivalence_of_rlp_monomorphisms
-      (by rwa [← trivialKanFibrations_eq_rlp_monomorphisms]))
-
-/-! ### Base change of a topos fibration -/
-
-/-- The canonical isomorphism between the strict fiber of a pulled-back map and
-the strict fiber of the original map over the image vertex. -/
-def strictFiberPullbackIso {X S T : SSet.{w}} (p : X ⟶ S) (g : T ⟶ S) (t : T _⦋0⦌) :
-    pullback (pullback.snd p g) (SSet.const t : (Δ[0] : SSet.{w}) ⟶ T) ≅
-      pullback p (SSet.const (g.app (op ⦋0⦌) t) : (Δ[0] : SSet.{w}) ⟶ S) where
-  hom := pullback.lift (pullback.fst _ _ ≫ pullback.fst p g) (pullback.snd _ _) (by
-    rw [Category.assoc, pullback.condition, ← Category.assoc, pullback.condition, Category.assoc,
-      SSet.const_comp])
-  inv := pullback.lift
-    (pullback.lift (pullback.fst _ _) (pullback.snd _ _ ≫ SSet.const t) (by
-      rw [pullback.condition, Category.assoc, SSet.const_comp]))
-    (pullback.snd _ _) (by simp)
-  hom_inv_id := by
-    apply pullback.hom_ext
-    · apply pullback.hom_ext
-      · simp
-      · simp [pullback.condition]
-    · simp
-  inv_hom_id := by
-    apply pullback.hom_ext <;> simp
-
-private theorem isCocartesianFibration_of_isPullback_local {X' X S' S : SSet.{w}}
-    {fst : X' ⟶ X} {p' : X' ⟶ S'} {p : X ⟶ S} {g : S' ⟶ S}
-    (sq : IsPullback fst p' p g) (hp : IsCocartesianFibration p) :
-    IsCocartesianFibration p' :=
-  (isCocartesianFibration_iff_shared p').2
-    (cocartesianFibrations_of_isPullback sq ((isCocartesianFibration_iff_shared p).1 hp))
-
-private theorem edgeEndpointFiberIso_inv_fst_fst {X S : SSet.{w}} (p : X ⟶ S)
-    (e : (Δ[1] : SSet.{w}) ⟶ S) (i : Fin 2) :
-    (SimplicialCorrespondence.edgeEndpointFiberIso p e i).inv ≫
-        pullback.fst (pullback.snd p e) (SSet.const (stdSimplex.obj₀Equiv.symm i)) ≫
-        pullback.fst p e =
-      pullback.fst p (SSet.const (e.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm i))) := by
-  have h := congrArg ((SimplicialCorrespondence.edgeEndpointFiberIso p e i).inv ≫ ·)
-    (SimplicialCorrespondence.edgeEndpointFiberIso_hom_fst p e i)
-  simpa only [Iso.inv_hom_id_assoc, Category.assoc] using h.symm
-
-set_option backward.isDefEq.respectTransparency false in
-theorem IsToposFibration.baseChange {X S T : SSet.{max (u + 1) v}} {p : X ⟶ S}
-    (hp : IsToposFibration.{u, v} p) (g : T ⟶ S) :
-    IsToposFibration.{u, v} (pullback.snd p g) where
-  cartesian := isCartesianFibration_of_isPullback (IsPullback.of_hasPullback p g) hp.cartesian
-  cocartesian := isCocartesianFibration_of_isPullback_local
-    (IsPullback.of_hasPullback p g) hp.cocartesian
-  fiberTopos t := (hp.fiberTopos (g.app (op ⦋0⦌) t)).of_iso (strictFiberPullbackIso p g t).symm
-  edgeLeftExact e F hF := by
-    let p' : pullback p g ⟶ T := pullback.snd p g
-    let e₀ := strictFiberPullbackIso p g (e.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0))
-    let e₁ := strictFiberPullbackIso p g (e.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 1))
-    let totalIso : pullback p' e ≅ pullback p (e ≫ g) :=
-      { hom := pullback.lift (pullback.fst p' e ≫ pullback.fst p g) (pullback.snd p' e) (by
-          rw [Category.assoc, pullback.condition, ← Category.assoc, pullback.condition,
-            Category.assoc])
-        inv := pullback.lift
-          (pullback.lift (pullback.fst p (e ≫ g)) (pullback.snd p (e ≫ g) ≫ e) (by
-            rw [pullback.condition, Category.assoc]))
-          (pullback.snd p (e ≫ g)) (by simp [p'])
-        hom_inv_id := by
-          apply pullback.hom_ext
-          · apply pullback.hom_ext
-            · simp
-            · rw [Category.assoc, Category.assoc, pullback.lift_fst_assoc, pullback.lift_snd,
-                pullback.lift_snd_assoc, Category.id_comp]
-              exact (pullback.condition (f := p') (g := e)).symm
-          · simp
-        inv_hom_id := by
-          apply pullback.hom_ext <;> simp }
-    have hsrc : e₀.inv ≫ (IntervalCorrespondence.ofEdge p' e).sourceInclusion ≫ totalIso.hom =
-        (IntervalCorrespondence.ofEdge p (e ≫ g)).sourceInclusion := by
-      apply pullback.hom_ext
-      · have h1 := edgeEndpointFiberIso_inv_fst_fst p' e 0
-        have h2 := edgeEndpointFiberIso_inv_fst_fst p (e ≫ g) 0
-        have ht : totalIso.hom ≫ pullback.fst p (e ≫ g) = pullback.fst p' e ≫ pullback.fst p g :=
-          pullback.lift_fst _ _ _
-        have he0 : e₀.inv ≫ pullback.fst p' _ ≫ pullback.fst p g =
-            pullback.fst p (SSet.const ((e ≫ g).app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0))) := by
-          dsimp only [e₀, strictFiberPullbackIso, p']
-          rw [pullback.lift_fst_assoc, pullback.lift_fst]
-          rfl
-        calc (e₀.inv ≫ (IntervalCorrespondence.ofEdge p' e).sourceInclusion ≫ totalIso.hom) ≫
-              pullback.fst p (e ≫ g)
-            = e₀.inv ≫ ((SimplicialCorrespondence.edgeEndpointFiberIso p' e 0).inv ≫
-                pullback.fst (pullback.snd p' e) (SSet.const (stdSimplex.obj₀Equiv.symm 0)) ≫
-                (totalIso.hom ≫ pullback.fst p (e ≫ g))) := by
-                  simp only [IntervalCorrespondence.ofEdge, IntervalCorrespondence.sourceInclusion,
-                    Category.assoc]
-          _ = e₀.inv ≫ (((SimplicialCorrespondence.edgeEndpointFiberIso p' e 0).inv ≫
-                pullback.fst (pullback.snd p' e) (SSet.const (stdSimplex.obj₀Equiv.symm 0)) ≫
-                pullback.fst p' e) ≫ pullback.fst p g) := by rw [ht]; simp only [Category.assoc]
-          _ = e₀.inv ≫ pullback.fst p' _ ≫ pullback.fst p g := by rw [h1]
-          _ = pullback.fst p (SSet.const ((e ≫ g).app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0))) := he0
-          _ = (SimplicialCorrespondence.edgeEndpointFiberIso p (e ≫ g) 0).inv ≫
-                pullback.fst (pullback.snd p (e ≫ g)) (SSet.const (stdSimplex.obj₀Equiv.symm 0)) ≫
-                pullback.fst p (e ≫ g) := h2.symm
-          _ = _ := by simp only [IntervalCorrespondence.ofEdge,
-                IntervalCorrespondence.sourceInclusion, Category.assoc]
-      · have hsnd1 : (e₀.inv ≫ (SimplicialCorrespondence.edgeEndpointFiberIso p' e 0).inv ≫
-            pullback.fst (pullback.snd p' e) (SSet.const (stdSimplex.obj₀Equiv.symm 0)) ≫
-            pullback.snd p' e) =
-            pullback.snd p _ ≫ SSet.const (stdSimplex.obj₀Equiv.symm 0) := by
-          rw [pullback.condition]
-          have hterm : (e₀.inv ≫ (SimplicialCorrespondence.edgeEndpointFiberIso p' e 0).inv ≫
-              pullback.snd (pullback.snd p' e) (SSet.const (stdSimplex.obj₀Equiv.symm 0))) =
-              pullback.snd p _ := stdSimplex.isTerminalObj₀.hom_ext _ _
-          simpa only [Category.assoc] using
-            congrArg (· ≫ SSet.const (stdSimplex.obj₀Equiv.symm 0)) hterm
-        have hsnd2 : ((SimplicialCorrespondence.edgeEndpointFiberIso p (e ≫ g) 0).inv ≫
-            pullback.fst (pullback.snd p (e ≫ g)) (SSet.const (stdSimplex.obj₀Equiv.symm 0)) ≫
-            pullback.snd p (e ≫ g)) =
-            pullback.snd p _ ≫ SSet.const (stdSimplex.obj₀Equiv.symm 0) := by
-          rw [pullback.condition]
-          have hterm : ((SimplicialCorrespondence.edgeEndpointFiberIso p (e ≫ g) 0).inv ≫
-              pullback.snd (pullback.snd p (e ≫ g)) (SSet.const (stdSimplex.obj₀Equiv.symm 0))) =
-              pullback.snd p _ := stdSimplex.isTerminalObj₀.hom_ext _ _
-          simpa only [Category.assoc] using
-            congrArg (· ≫ SSet.const (stdSimplex.obj₀Equiv.symm 0)) hterm
-        have ht : totalIso.hom ≫ pullback.snd p (e ≫ g) = pullback.snd p' e :=
-          pullback.lift_snd _ _ _
-        calc (e₀.inv ≫ (IntervalCorrespondence.ofEdge p' e).sourceInclusion ≫ totalIso.hom) ≫
-              pullback.snd p (e ≫ g)
-            = e₀.inv ≫ (SimplicialCorrespondence.edgeEndpointFiberIso p' e 0).inv ≫
-                pullback.fst (pullback.snd p' e) (SSet.const (stdSimplex.obj₀Equiv.symm 0)) ≫
-                (totalIso.hom ≫ pullback.snd p (e ≫ g)) := by
-                  simp only [IntervalCorrespondence.ofEdge, IntervalCorrespondence.sourceInclusion,
-                    Category.assoc]
-          _ = e₀.inv ≫ (SimplicialCorrespondence.edgeEndpointFiberIso p' e 0).inv ≫
-                pullback.fst (pullback.snd p' e) (SSet.const (stdSimplex.obj₀Equiv.symm 0)) ≫
-                pullback.snd p' e := by rw [ht]
-          _ = pullback.snd p _ ≫ SSet.const (stdSimplex.obj₀Equiv.symm 0) := hsnd1
-          _ = (SimplicialCorrespondence.edgeEndpointFiberIso p (e ≫ g) 0).inv ≫
-                pullback.fst (pullback.snd p (e ≫ g)) (SSet.const (stdSimplex.obj₀Equiv.symm 0)) ≫
-                pullback.snd p (e ≫ g) := hsnd2.symm
-          _ = _ := by simp only [IntervalCorrespondence.ofEdge,
-                IntervalCorrespondence.sourceInclusion, Category.assoc]
-    have htgt : e₁.inv ≫ (IntervalCorrespondence.ofEdge p' e).targetInclusion ≫ totalIso.hom =
-        (IntervalCorrespondence.ofEdge p (e ≫ g)).targetInclusion := by
-      apply pullback.hom_ext
-      · have h1 := edgeEndpointFiberIso_inv_fst_fst p' e 1
-        have h2 := edgeEndpointFiberIso_inv_fst_fst p (e ≫ g) 1
-        have ht : totalIso.hom ≫ pullback.fst p (e ≫ g) = pullback.fst p' e ≫ pullback.fst p g :=
-          pullback.lift_fst _ _ _
-        have he1 : e₁.inv ≫ pullback.fst p' _ ≫ pullback.fst p g =
-            pullback.fst p (SSet.const ((e ≫ g).app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 1))) := by
-          dsimp only [e₁, strictFiberPullbackIso, p']
-          rw [pullback.lift_fst_assoc, pullback.lift_fst]
-          rfl
-        calc (e₁.inv ≫ (IntervalCorrespondence.ofEdge p' e).targetInclusion ≫ totalIso.hom) ≫
-              pullback.fst p (e ≫ g)
-            = e₁.inv ≫ ((SimplicialCorrespondence.edgeEndpointFiberIso p' e 1).inv ≫
-                pullback.fst (pullback.snd p' e) (SSet.const (stdSimplex.obj₀Equiv.symm 1)) ≫
-                (totalIso.hom ≫ pullback.fst p (e ≫ g))) := by
-                  simp only [IntervalCorrespondence.ofEdge, IntervalCorrespondence.targetInclusion,
-                    Category.assoc]
-          _ = e₁.inv ≫ (((SimplicialCorrespondence.edgeEndpointFiberIso p' e 1).inv ≫
-                pullback.fst (pullback.snd p' e) (SSet.const (stdSimplex.obj₀Equiv.symm 1)) ≫
-                pullback.fst p' e) ≫ pullback.fst p g) := by rw [ht]; simp only [Category.assoc]
-          _ = e₁.inv ≫ pullback.fst p' _ ≫ pullback.fst p g := by rw [h1]
-          _ = pullback.fst p (SSet.const ((e ≫ g).app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 1))) := he1
-          _ = (SimplicialCorrespondence.edgeEndpointFiberIso p (e ≫ g) 1).inv ≫
-                pullback.fst (pullback.snd p (e ≫ g)) (SSet.const (stdSimplex.obj₀Equiv.symm 1)) ≫
-                pullback.fst p (e ≫ g) := h2.symm
-          _ = _ := by simp only [IntervalCorrespondence.ofEdge,
-                IntervalCorrespondence.targetInclusion, Category.assoc]
-      · have hsnd1 : (e₁.inv ≫ (SimplicialCorrespondence.edgeEndpointFiberIso p' e 1).inv ≫
-            pullback.fst (pullback.snd p' e) (SSet.const (stdSimplex.obj₀Equiv.symm 1)) ≫
-            pullback.snd p' e) =
-            pullback.snd p _ ≫ SSet.const (stdSimplex.obj₀Equiv.symm 1) := by
-          rw [pullback.condition]
-          have hterm : (e₁.inv ≫ (SimplicialCorrespondence.edgeEndpointFiberIso p' e 1).inv ≫
-              pullback.snd (pullback.snd p' e) (SSet.const (stdSimplex.obj₀Equiv.symm 1))) =
-              pullback.snd p _ := stdSimplex.isTerminalObj₀.hom_ext _ _
-          simpa only [Category.assoc] using
-            congrArg (· ≫ SSet.const (stdSimplex.obj₀Equiv.symm 1)) hterm
-        have hsnd2 : ((SimplicialCorrespondence.edgeEndpointFiberIso p (e ≫ g) 1).inv ≫
-            pullback.fst (pullback.snd p (e ≫ g)) (SSet.const (stdSimplex.obj₀Equiv.symm 1)) ≫
-            pullback.snd p (e ≫ g)) =
-            pullback.snd p _ ≫ SSet.const (stdSimplex.obj₀Equiv.symm 1) := by
-          rw [pullback.condition]
-          have hterm : ((SimplicialCorrespondence.edgeEndpointFiberIso p (e ≫ g) 1).inv ≫
-              pullback.snd (pullback.snd p (e ≫ g)) (SSet.const (stdSimplex.obj₀Equiv.symm 1))) =
-              pullback.snd p _ := stdSimplex.isTerminalObj₀.hom_ext _ _
-          simpa only [Category.assoc] using
-            congrArg (· ≫ SSet.const (stdSimplex.obj₀Equiv.symm 1)) hterm
-        have ht : totalIso.hom ≫ pullback.snd p (e ≫ g) = pullback.snd p' e :=
-          pullback.lift_snd _ _ _
-        calc (e₁.inv ≫ (IntervalCorrespondence.ofEdge p' e).targetInclusion ≫ totalIso.hom) ≫
-              pullback.snd p (e ≫ g)
-            = e₁.inv ≫ (SimplicialCorrespondence.edgeEndpointFiberIso p' e 1).inv ≫
-                pullback.fst (pullback.snd p' e) (SSet.const (stdSimplex.obj₀Equiv.symm 1)) ≫
-                (totalIso.hom ≫ pullback.snd p (e ≫ g)) := by
-                  simp only [IntervalCorrespondence.ofEdge, IntervalCorrespondence.targetInclusion,
-                    Category.assoc]
-          _ = e₁.inv ≫ (SimplicialCorrespondence.edgeEndpointFiberIso p' e 1).inv ≫
-                pullback.fst (pullback.snd p' e) (SSet.const (stdSimplex.obj₀Equiv.symm 1)) ≫
-                pullback.snd p' e := by rw [ht]
-          _ = pullback.snd p _ ≫ SSet.const (stdSimplex.obj₀Equiv.symm 1) := hsnd1
-          _ = (SimplicialCorrespondence.edgeEndpointFiberIso p (e ≫ g) 1).inv ≫
-                pullback.fst (pullback.snd p (e ≫ g)) (SSet.const (stdSimplex.obj₀Equiv.symm 1)) ≫
-                pullback.snd p (e ≫ g) := hsnd2.symm
-          _ = _ := by simp only [IntervalCorrespondence.ofEdge,
-                IntervalCorrespondence.targetInclusion, Category.assoc]
-    obtain ⟨cyl, hcyl⟩ := hF
-    let F' := e₀.inv ≫ F ≫ e₁.hom
-    have hF' : (IntervalCorrespondence.ofEdge p (e ≫ g)).IsAssociatedLeft F' := by
-      refine ⟨{
-        hom := (e₀.inv ▷ (Δ[1] : SSet.{max (u + 1) v})) ≫ cyl.hom ≫ totalIso.hom
-        over := by
-          dsimp only [IntervalCorrespondence.ofEdge]
-          have hov : totalIso.hom ≫ pullback.snd p (e ≫ g) = pullback.snd p' e :=
-            pullback.lift_snd _ _ _
-          have hcylOver : cyl.hom ≫ pullback.snd p' e = snd _ _ := cyl.over
-          rw [Category.assoc, Category.assoc, hov, hcylOver, whiskerRight_snd]
-          rfl
-        atSource := by
-          have hface : IntervalCorrespondence.intervalFace _ 0 ≫
-              e₀.inv ▷ (Δ[1] : SSet.{max (u + 1) v}) =
-              e₀.inv ≫ IntervalCorrespondence.intervalFace _ 0 := by
-            apply CartesianMonoidalCategory.hom_ext <;> simp [IntervalCorrespondence.intervalFace]
-          have hcs : IntervalCorrespondence.intervalFace _ 0 ≫ cyl.hom =
-              (IntervalCorrespondence.ofEdge p' e).sourceInclusion := cyl.atSource
-          calc IntervalCorrespondence.intervalFace _ 0 ≫
-                (e₀.inv ▷ (Δ[1] : SSet.{max (u + 1) v})) ≫ cyl.hom ≫ totalIso.hom
-              = (IntervalCorrespondence.intervalFace _ 0 ≫
-                  e₀.inv ▷ (Δ[1] : SSet.{max (u + 1) v})) ≫ cyl.hom ≫ totalIso.hom :=
-                    (Category.assoc _ _ _).symm
-            _ = (e₀.inv ≫ IntervalCorrespondence.intervalFace _ 0) ≫ cyl.hom ≫ totalIso.hom := by
-                  rw [hface]
-            _ = e₀.inv ≫ (IntervalCorrespondence.intervalFace _ 0 ≫ cyl.hom) ≫ totalIso.hom := by
-                  simp only [Category.assoc]
-            _ = e₀.inv ≫ (IntervalCorrespondence.ofEdge p' e).sourceInclusion ≫ totalIso.hom := by
-                  rw [hcs]
-            _ = (IntervalCorrespondence.ofEdge p (e ≫ g)).sourceInclusion := hsrc
-        atTarget := by
-          have hface : IntervalCorrespondence.intervalFace _ 1 ≫
-              e₀.inv ▷ (Δ[1] : SSet.{max (u + 1) v}) =
-              e₀.inv ≫ IntervalCorrespondence.intervalFace _ 1 := by
-            apply CartesianMonoidalCategory.hom_ext <;> simp [IntervalCorrespondence.intervalFace]
-          have hct : IntervalCorrespondence.intervalFace _ 1 ≫ cyl.hom =
-              F ≫ (IntervalCorrespondence.ofEdge p' e).targetInclusion := cyl.atTarget
-          calc IntervalCorrespondence.intervalFace _ 1 ≫
-                (e₀.inv ▷ (Δ[1] : SSet.{max (u + 1) v})) ≫ cyl.hom ≫ totalIso.hom
-              = (IntervalCorrespondence.intervalFace _ 1 ≫
-                  e₀.inv ▷ (Δ[1] : SSet.{max (u + 1) v})) ≫ cyl.hom ≫ totalIso.hom :=
-                    (Category.assoc _ _ _).symm
-            _ = (e₀.inv ≫ IntervalCorrespondence.intervalFace _ 1) ≫ cyl.hom ≫ totalIso.hom := by
-                  rw [hface]
-            _ = e₀.inv ≫ (IntervalCorrespondence.intervalFace _ 1 ≫ cyl.hom) ≫ totalIso.hom := by
-                  simp only [Category.assoc]
-            _ = e₀.inv ≫ (F ≫ (IntervalCorrespondence.ofEdge p' e).targetInclusion) ≫ totalIso.hom := by
-                  rw [hct]
-            _ = (e₀.inv ≫ F ≫ e₁.hom) ≫ (e₁.inv ≫
-                  (IntervalCorrespondence.ofEdge p' e).targetInclusion ≫ totalIso.hom) := by
-                    simp only [Category.assoc, Iso.hom_inv_id_assoc]
-            _ = F' ≫ (IntervalCorrespondence.ofEdge p (e ≫ g)).targetInclusion := by rw [htgt] },
-        fun x ↦ ?_⟩
-      have hedge : IntervalCorrespondence.intervalEdge x ≫
-          (e₀.inv ▷ (Δ[1] : SSet.{max (u + 1) v})) ≫ cyl.hom ≫ totalIso.hom =
-          (IntervalCorrespondence.intervalEdge (e₀.inv.app (op ⦋0⦌) x) ≫ cyl.hom) ≫ totalIso.hom := by
-        calc IntervalCorrespondence.intervalEdge x ≫
-              (e₀.inv ▷ (Δ[1] : SSet.{max (u + 1) v})) ≫ cyl.hom ≫ totalIso.hom
-            = ((IntervalCorrespondence.intervalEdge x ≫
-                e₀.inv ▷ (Δ[1] : SSet.{max (u + 1) v})) ≫ cyl.hom) ≫ totalIso.hom := by
-                  simp only [Category.assoc]
-          _ = (IntervalCorrespondence.intervalEdge (e₀.inv.app (op ⦋0⦌) x) ≫ cyl.hom) ≫
-                totalIso.hom := by
-                  congr 2
-                  apply CartesianMonoidalCategory.hom_ext <;>
-                    simp [IntervalCorrespondence.intervalEdge, SSet.const_comp]
-      change IsCocartesianEdge (pullback.snd p (e ≫ g))
-        (IntervalCorrespondence.intervalEdge x ≫
-          (e₀.inv ▷ (Δ[1] : SSet.{max (u + 1) v})) ≫ cyl.hom ≫ totalIso.hom)
-      rw [hedge]
-      have : IsIso totalIso.inv := Iso.isIso_inv totalIso
-      have hpb : IsPullback totalIso.inv (pullback.snd p (e ≫ g)) (pullback.snd p' e) (𝟙 _) :=
-        IsPullback.of_horiz_isIso ⟨by simp [totalIso]⟩
-      have hc := (isCocartesianEdge_iff_shared _ _).1 (hcyl (e₀.inv.app (op ⦋0⦌) x))
-      dsimp only [IntervalCorrespondence.ofEdge, p'] at hc
-      apply (isCocartesianEdge_iff_shared _ _).2
-      refine LeanFormalizations.Quasicategories.isCocartesianEdge_of_isPullback hpb _ ?_
-      simpa only [Category.assoc, Iso.hom_inv_id, Category.comp_id] using hc
-    have hLF' : IsLeftExact F' := hp.edgeLeftExact (e ≫ g) F' hF'
-    have : (pullback p' (SSet.const (e.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0)))).Quasicategory :=
-      ((hp.fiberTopos _).of_iso e₀.symm).quasicategory
-    have : (pullback p' (SSet.const (e.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 1)))).Quasicategory :=
-      ((hp.fiberTopos _).of_iso e₁.symm).quasicategory
-    have : (pullback p (SSet.const (g.app (op ⦋0⦌) (e.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0))))).Quasicategory :=
-      (hp.fiberTopos _).quasicategory
-    have : (pullback p (SSet.const (g.app (op ⦋0⦌) (e.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 1))))).Quasicategory :=
-      (hp.fiberTopos _).quasicategory
-    have hF_eq : F = e₀.hom ≫ F' ≫ e₁.inv := by simp [F']
-    rw [hF_eq]
-    exact (isLeftExact_of_categoricalEquivalences (categoricalEquivalences.of_isIso e₀.hom)).comp
-      (hLF'.comp (isLeftExact_of_categoricalEquivalences (categoricalEquivalences.of_isIso e₁.inv)))
 
 /-! ### Limits and colimits in ∞-topoi (at ambient level `u + 1`) -/
 
@@ -1169,9 +800,7 @@ theorem isInfinityTopos_functorSimplicialSet {K X : SSet.{u + 1}}
       (categoricalEquivalences_ihom_map hqX.categoricalEquivalences)
       (categoricalEquivalences.of_isIso _)
   suffices hSub : IsInfinityTopos.{u, u + 1} (essentialImageSubcategory M : SSet.{u + 1}) by
-    obtain ⟨eXInv, h1, h2⟩ := (categoricalEquivalences_iff_exists_inverse eX).1 heX
-    exact hSub.of_categoricalEquivalences
-      ((categoricalEquivalences_iff_exists_inverse eXInv).2 ⟨eX, h2, h1⟩)
+    exact hSub.of_categoricalEquivalences_target heX
   have hP_fin : ∀ ⦃J : SSet.{u + 1}⦄, J.Finite → ∀ q : J ⟶ P,
       ∃ c : simplicialLeftCone J ⟶ P,
         simplicialLeftConeDiagram.app J ≫ c = q ∧ IsLimitDiagram c := by
@@ -1581,11 +1210,12 @@ theorem isLTopMorphism_into_pi_iff_small {ι : Type u} {Z : SSet.{u + 1}} {X : �
       exact h1.symm ▸ (h i).2 J c hc
 
 /-- **HTT Proposition 6.3.2.1** for a product indexed by `ι : Type u`, transported from
-`isInfinityTopos_pi` (whose index is `ULift.{u + 1} ι`). -/
+`isInfinityTopos_pi` applied to the index `ULift.{u + 1} ι`. -/
 theorem isInfinityTopos_pi_small {ι : Type u} {X : ι → SSet.{u + 1}}
     (hX : ∀ i, IsInfinityTopos.{u, u + 1} (X i)) :
     IsInfinityTopos.{u, u + 1} (∏ᶜ X) :=
-  (isInfinityTopos_pi X hX).of_iso (Pi.reindex Equiv.ulift X)
+  (isInfinityTopos_pi (X := fun j : ULift.{u + 1} ι ↦ X j.down) fun j ↦ hX j.down).of_iso
+    (Pi.reindex Equiv.ulift X).symm
 
 end
 
