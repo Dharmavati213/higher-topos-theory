@@ -1477,3 +1477,16 @@ example : List Lean.Name :=
 example : List Lean.Name := [
   ``IsLocalizationEndofunctor.leftExactColimitSection,
   ``IsLocalizationEndofunctor.leftExactFilteredColimits_essentialImage]
+
+-- Filtered colimits in ∞-topoi (HTT Example 7.3.4.7)
+example : List Lean.Name := [
+  ``IsQuasicategoryLeftAdjoint.leftExactColimitSection_of_reflective,
+  ``IsQuasicategoryLeftAdjoint.admitsFiniteColimits_op_of_reflective,
+  ``FunctorFilteredColimits.LeftExactColimit.nonempty_of_iso,
+  ``hasLeftExactFilteredColimits_printedPresheaves,
+  ``PresheafAmbient.hasLeftExactFilteredColimits_presheaves,
+  ``PresheafAmbient.hasLeftExactFilteredColimits_presheaves_self,
+  ``IsInfinityTopos.leftExactColimit_of_presheaves,
+  ``IsInfinityTopos.hasLeftExactFilteredColimits_of_presheaves,
+  ``IsInfinityTopos.hasLeftExactFilteredColimits,
+  ``IsInfinityTopos.hasLeftExactFilteredColimits_self]

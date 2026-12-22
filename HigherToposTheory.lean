@@ -1384,6 +1384,7 @@ public import HigherToposTheory.Chapter7.LeftAdjointableSquares
 public import HigherToposTheory.Chapter7.ProductFiniteLimits
 public import HigherToposTheory.Chapter7.SpacesOverBaseModel
 public import HigherToposTheory.Chapter7.FilteredColimitsOfLocalizations
+public import HigherToposTheory.Chapter7.ToposFilteredColimits
 public import HigherToposTheory.Chapter1.KappaGoodCellTreePresentation
 public import HigherToposTheory.Chapter6.FiberwiseLocalization
 public import HigherToposTheory.Chapter5.QuasicategoryAdjunctionTransport

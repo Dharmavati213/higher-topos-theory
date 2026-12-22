@@ -150,6 +150,14 @@ private theorem localization_admits_finite_limits {C D : SSet.{u}}
   apply (isInfinityLimit_iff_isLimitDiagram _ _).2
   simpa only [Equiv.apply_symm_apply] using hcol
 
+/-- A reflective subcategory with a left exact reflector inherits finite limits. -/
+theorem IsQuasicategoryLeftAdjoint.admitsFiniteColimits_op_of_reflective {C D : SSet.{u}}
+    [C.Quasicategory] [D.Quasicategory] {L : C ⟶ D} {G : D ⟶ C}
+    (hAdj : IsQuasicategoryLeftAdjoint L G) (hG : SimplicialMap.IsFullyFaithful G)
+    (hL : IsLeftExact L) (hC : AdmitsFiniteColimits C.op) :
+    AdmitsFiniteColimits D.op :=
+  localization_admits_finite_limits hAdj hG hL hC
+
 set_option backward.isDefEq.respectTransparency false in
 private theorem limitDiagram_postcomp_rightAdjoint {I K C D : SSet.{u}} [C.Quasicategory]
     [D.Quasicategory] [K.Finite] {L : C ⟶ D} {G : D ⟶ C}
@@ -321,6 +329,40 @@ private theorem localization_colimit_family {I C D : SSet.{u}} [C.Quasicategory]
     exact hApex.symm
 
 set_option backward.isDefEq.respectTransparency false in
+/-- Let `L ⊣ G` with `G : D ⟶ C` fully faithful and `L` left exact, where `C` has finite
+limits. A left exact colimit section of shape `I` in `C` gives one in `D`. Its colimit
+functor is naturally equivalent to postcomposition with `G`, followed by the ambient colimit
+functor and by `L`. This is the argument of HTT Example 7.3.4.6 for an arbitrary
+reflective left exact localization, without passing through the essential image. -/
+theorem IsQuasicategoryLeftAdjoint.leftExactColimitSection_of_reflective {I C D : SSet.{u}}
+    [C.Quasicategory] [D.Quasicategory] {L : C ⟶ D} {G : D ⟶ C}
+    (hAdj : IsQuasicategoryLeftAdjoint L G) (hG : SimplicialMap.IsFullyFaithful G)
+    (hL : IsLeftExact L) (hC : AdmitsFiniteColimits C.op)
+    (s : functorSimplicialSet I C ⟶ (colimitDiagrams I C : SSet.{u}))
+    (hs : s ≫ colimitDiagramRestriction I C = 𝟙 _)
+    (hColim : IsLeftExact (colimitFunctorFromSection s)) :
+    ∃ t : functorSimplicialSet I D ⟶ (colimitDiagrams I D : SSet.{u}),
+      t ≫ colimitDiagramRestriction I D = 𝟙 _ ∧ IsLeftExact (colimitFunctorFromSection t) ∧
+      ∃ H : functorSimplicialSet I D ⊗ (Δ[1] : SSet.{u}) ⟶ D, IsEquivalenceCylinder H ∧
+        ι₀ ≫ H = (ihom I).map G ≫ colimitFunctorFromSection s ≫ L ∧
+        ι₁ ≫ H = colimitFunctorFromSection t := by
+  let : (functorSimplicialSet I D).Quasicategory := functorSimplicialSet_quasicategory I D
+  have hD := localization_admits_finite_limits hAdj hG hL hC
+  have hFun := functor_admits_finite_limits (S := I) hD
+  obtain ⟨t, ht, H, hH, h₀, h₁⟩ := localization_colimit_family hAdj hG s hs
+  refine ⟨t, ht, ?_, H, hH, h₀, h₁⟩
+  rw [← h₁]
+  apply leftExact_of_equivalenceCylinder hFun hH
+  rw [h₀]
+  apply (isLeftExact_iff_preservesFiniteLimitDiagrams hFun _).2
+  intro K hK q hq
+  rw [← Category.assoc q, ← Category.assoc]
+  have hqG := limitDiagram_postcomp_rightAdjoint hAdj hC hD q hq
+  have hqColim := (isLeftExact_iff_preservesFiniteLimitDiagrams
+    (functor_admits_finite_limits (S := I) hC) _).1 hColim K _ hqG
+  exact (isLeftExact_iff_preservesFiniteLimitDiagrams hC L).1 hL K _ hqColim
+
+set_option backward.isDefEq.respectTransparency false in
 /-- The left exact colimit functor on the essential image of a localization is
 computed, up to natural equivalence, by inclusion of diagrams, ambient colimit
 and reflection. The resulting colimit section extends the original diagrams. -/
@@ -350,20 +392,7 @@ theorem IsLocalizationEndofunctor.leftExactColimitSection {I C : SSet.{u}}
     apply isLimitDiagram_of_fullyFaithful hG
     rw [Category.assoc, toEssentialImage_ι]
     exact (isLeftExact_iff_preservesFiniteLimitDiagrams hC E).1 hExact K q hq
-  have hD := localization_admits_finite_limits hAdj hG hL hC
-  have hFun := functor_admits_finite_limits (S := I) hD
-  obtain ⟨t, ht, H, hH, h₀, h₁⟩ := localization_colimit_family hAdj hG s hs
-  refine ⟨t, ht, ?_, H, hH, h₀, h₁⟩
-  rw [← h₁]
-  apply leftExact_of_equivalenceCylinder hFun hH
-  rw [h₀]
-  apply (isLeftExact_iff_preservesFiniteLimitDiagrams hFun _).2
-  intro K hK q hq
-  rw [← Category.assoc q, ← Category.assoc]
-  have hqG := limitDiagram_postcomp_rightAdjoint hAdj hC hD q hq
-  have hqColim := (isLeftExact_iff_preservesFiniteLimitDiagrams
-    (functor_admits_finite_limits (S := I) hC) _).1 hColim K _ hqG
-  exact (isLeftExact_iff_preservesFiniteLimitDiagrams hC L).1 hL K _ hqColim
+  exact hAdj.leftExactColimitSection_of_reflective hG hL hC s hs hColim
 
 /-- **HTT Example 7.3.4.6.** For every filtered index small in the original
 universe, the essential image admits a left exact colimit section. The proof
