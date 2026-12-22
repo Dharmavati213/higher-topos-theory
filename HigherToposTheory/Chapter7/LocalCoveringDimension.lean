@@ -2,11 +2,15 @@ module
 
 public import HigherToposTheory.Chapter7.CoveringDimension
 public import HigherToposTheory.Chapter7.CoveringDimensionSpheres
+public import Mathlib.Topology.InductiveDimension.Classes
 
 import HigherToposTheory.Chapter7.SphereExtensionHomotopyDimension
+import Mathlib.Algebra.Order.Archimedean.Real.Basic
+import Mathlib.Order.Disjointed
 import Mathlib.Order.Zorn
 import Mathlib.Topology.Compactness.Paracompact
 import Mathlib.Topology.LocallyFinite
+import Mathlib.Topology.UnitInterval
 
 /-!
 # Covering dimension is local
@@ -19,6 +23,10 @@ import Mathlib.Topology.LocallyFinite
 * `HasCoveringDimLE.of_isOpen`: let `X` be a regular Hausdorff space of covering dimension at most
   `n`. Then every paracompact open subset of `X` has covering dimension at most `n`.
 * `HasCoveringDimLE.opens`: the case where all open subsets of `X` are paracompact.
+* `hasCoveringDimLE_zero_of_zeroDimensionalSpace`: a second countable space with a basis of clopen
+  subsets has covering dimension at most `0`.
+* `coveringDim_real`: the real line has covering dimension `1`, by the sum theorem for the intervals
+  `[m, m + 1]` with `m` an integer.
 
 For the sum theorem we use the characterization of covering dimension by extension of maps to the
 sphere `Sⁿ` (`hasCoveringDimLE_iff_hasSphereExtensionProperty`). A map from a closed subset is
@@ -174,5 +182,71 @@ theorem HasCoveringDimLE.opens {X : Type u} [TopologicalSpace X] [T2Space X]
   have : ParacompactSpace X :=
     (Homeomorph.Set.univ X).symm.isClosedEmbedding.paracompactSpace (Y := (⊤ : Opens X))
   hX.of_isOpen U.isOpen
+
+/-- A second countable space with a basis of clopen subsets has covering dimension at most `0`. -/
+theorem hasCoveringDimLE_zero_of_zeroDimensionalSpace (Y : Type u) [TopologicalSpace Y]
+    [SecondCountableTopology Y] [ZeroDimensionalSpace Y] : HasCoveringDimLE Y 0 := by
+  intro α U hU hcov
+  cases isEmpty_or_nonempty Y with
+  | inl h => exact ⟨U, hU, hcov, fun _ ↦ subset_rfl, fun _ _ ↦ Set.eq_empty_of_isEmpty _⟩
+  | inr h =>
+    have key (y : Y) : ∃ (a : α) (C : Set Y), IsClopen C ∧ y ∈ C ∧ C ⊆ U a := by
+      obtain ⟨a, ha⟩ := Set.mem_iUnion.1 (hcov.ge (Set.mem_univ y))
+      obtain ⟨C, hC, hyC, hCU⟩ := exists_isClopen_mem_of_isOpen (hU a) ha
+      exact ⟨a, C, hC, hyC, hCU⟩
+    choose a C hC hyC hCU using key
+    obtain ⟨s, hs, hsC⟩ :=
+      TopologicalSpace.countable_cover_nhds fun y ↦ (hC y).isOpen.mem_nhds (hyC y)
+    have hne : s.Nonempty := by
+      by_contra hs'
+      rw [Set.not_nonempty_iff_eq_empty.1 hs', Set.biUnion_empty] at hsC
+      exact Set.empty_ne_univ hsC
+    obtain ⟨y, rfl⟩ := hs.exists_eq_range hne
+    let D : ℕ → Set Y := disjointed fun n ↦ C (y n)
+    have hD (n : ℕ) : IsOpen (D n) := by
+      simp only [D, disjointed_apply, Finset.sup_eq_iSup]
+      exact (hC _).isOpen.sdiff ((Finset.finite_toSet (Finset.Iio n)).isClosed_biUnion
+        fun i _ ↦ (hC (y i)).isClosed)
+    refine ⟨fun b ↦ ⋃ (n : ℕ) (_ : a (y n) = b), D n,
+      fun b ↦ isOpen_iUnion fun n ↦ isOpen_iUnion fun _ ↦ hD n, ?_, fun b ↦ ?_, fun f hf ↦ ?_⟩
+    · refine Set.eq_univ_of_forall fun z ↦ ?_
+      have hz : z ∈ ⋃ n, D n := by
+        rw [iUnion_disjointed, ← Set.biUnion_range (f := y) (g := C), hsC]
+        trivial
+      obtain ⟨n, hn⟩ := Set.mem_iUnion.1 hz
+      exact Set.mem_iUnion.2 ⟨a (y n), Set.mem_iUnion₂.2 ⟨n, rfl, hn⟩⟩
+    · refine Set.iUnion₂_subset fun n hn ↦ ?_
+      exact ((disjointed_subset _ n).trans (hCU (y n))).trans (hn ▸ subset_rfl)
+    · refine Set.eq_empty_of_forall_notMem fun z hz ↦ ?_
+      obtain ⟨m, hm, hzm⟩ := Set.mem_iUnion₂.1 (Set.mem_iInter.1 hz 0)
+      obtain ⟨n, hn, hzn⟩ := Set.mem_iUnion₂.1 (Set.mem_iInter.1 hz 1)
+      obtain rfl : m = n := by
+        by_contra hmn
+        exact Set.disjoint_left.1 (disjoint_disjointed _ hmn) hzm hzn
+      exact Fin.zero_ne_one (hf (hm.symm.trans hn))
+
+/-- The real line has covering dimension at most `1`: it is the union of the locally finite family
+of the intervals `[m, m + 1]`, where `m` is an integer. -/
+theorem hasCoveringDimLE_one_real : HasCoveringDimLE ℝ 1 := by
+  refine .of_locallyFinite_isClosed (K := fun m : ℤ ↦ Icc (m : ℝ) (m + 1)) (fun x ↦ ?_)
+    (fun _ ↦ isClosed_Icc)
+    (iUnion_eq_univ_iff.2 fun x ↦ ⟨⌊x⌋, Int.floor_le x, (Int.lt_floor_add_one x).le⟩)
+    fun m ↦ hasCoveringDimLE_one_unitInterval.of_homeomorph
+      (iccHomeoI (m : ℝ) (m + 1) (by linarith)).symm
+  refine ⟨Ioo (x - 1) (x + 1), Ioo_mem_nhds (by linarith) (by linarith),
+    (Set.finite_Icc (⌊x⌋ - 3) (⌊x⌋ + 3)).subset ?_⟩
+  rintro m ⟨y, ⟨hmy, hym⟩, hxy, hyx⟩
+  have h₁ := Int.floor_le x
+  have h₂ := Int.lt_floor_add_one x
+  constructor
+  · have h : ((⌊x⌋ - 3 : ℤ) : ℝ) < m := by push_cast; linarith
+    exact (Int.cast_lt.1 h).le
+  · have h : (m : ℝ) < ((⌊x⌋ + 3 : ℤ) : ℝ) := by push_cast; linarith
+    exact (Int.cast_lt.1 h).le
+
+/-- The real line has covering dimension exactly `1`. -/
+theorem coveringDim_real : coveringDim ℝ = ((1 : ℕ∞) : WithBot ℕ∞) :=
+  coveringDim_eq_of_hasCoveringDimLE (n := 0) hasCoveringDimLE_one_real
+    fun h ↦ not_hasFiniteCoveringDimLE_zero ℝ h.toFinite
 
 end HigherToposTheory

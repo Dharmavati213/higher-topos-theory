@@ -106,6 +106,29 @@ theorem IsTruncatedMorphism.isTruncatedKanMap_sheafSectionsMap
     exact (isTruncatedMorphism_ofEq_iff _ _ _).2 h
   exact (isTruncatedMorphism_spaces_iff _ k).1 h'
 
+/-- **Equivalences of sheaves are detected on sections.** A morphism `f : F ⟶ G` of sheaves of
+spaces is an equivalence exactly when `F(V) ⟶ G(V)` is an equivalence for every open subset `V`. -/
+theorem isIso_homMk_iff_forall_isIso_sheafValueMap
+    {F G : (sheavesOfSpace X spaces.{u} : SSet.{u + 1}) _⦋0⦌} {f : Edge F G} :
+    IsIso (homMk f) ↔ ∀ V : Opens X, IsIso (homMk (sheafValueMap f V)) := by
+  refine ⟨fun hf V ↦ ?_, fun hV ↦ ?_⟩
+  · unfold sheafValueMap
+    rw [isIso_homMk_ofEq_iff, ← SSet.mapHomotopyCategory_map_homMk]
+    exact Functor.map_isIso _ (homMk f)
+  have hι : IsIso (homMk (f.map (sheavesOfSpace X spaces.{u}).ι)) := by
+    refine (LeanFormalizations.Quasicategories.PointwiseIsomorphisms.isIso_homMk_iff _).2
+      fun p ↦ ?_
+    obtain ⟨V, rfl⟩ : ∃ V, posetOpVertex V = p := ⟨(nerveEquiv p).unop, ComposableArrows.ext₀ rfl⟩
+    have h := hV V
+    unfold sheafValueMap at h
+    rw [isIso_homMk_ofEq_iff] at h
+    exact h
+  obtain ⟨ff⟩ := (isFullyFaithful_fullSubcategory_ι (sheafObjects X spaces.{u})).ordinary
+  have : IsIso ((mapHomotopyCategory (sheavesOfSpace X spaces.{u}).ι).map (homMk f)) := by
+    rw [SSet.mapHomotopyCategory_map_homMk]
+    exact hι
+  exact ff.isIso_of_isIso_map (homMk f)
+
 /-- **Monomorphisms of sheaves surjective on sections are equivalences.** A `(-1)`-truncated
 morphism of sheaves of spaces which is surjective on the path components of the sections over every
 open subset is an equivalence. -/
@@ -122,19 +145,7 @@ theorem isIso_homMk_of_surjective_mapπ₀
     rw [← isTruncatedMorphism_neg_two_iff_isIso, isTruncatedMorphism_spaces_iff]
     exact isTruncatedKanMap_neg_two_of_neg_one_of_surjective_mapπ₀
       (hf.isTruncatedKanMap_sheafSectionsMap V) (hs V)
-  have hι : IsIso (homMk (f.map (sheavesOfSpace X spaces.{u}).ι)) := by
-    refine (LeanFormalizations.Quasicategories.PointwiseIsomorphisms.isIso_homMk_iff _).2
-      fun p ↦ ?_
-    obtain ⟨V, rfl⟩ : ∃ V, posetOpVertex V = p := ⟨(nerveEquiv p).unop, ComposableArrows.ext₀ rfl⟩
-    have h := hV V
-    unfold sheafValueMap at h
-    rw [isIso_homMk_ofEq_iff] at h
-    exact h
-  obtain ⟨ff⟩ := (isFullyFaithful_fullSubcategory_ι (sheafObjects X spaces.{u})).ordinary
-  have : IsIso ((mapHomotopyCategory (sheavesOfSpace X spaces.{u}).ι).map (homMk f)) := by
-    rw [SSet.mapHomotopyCategory_map_homMk]
-    exact hι
-  exact ff.isIso_of_isIso_map (homMk f)
+  exact isIso_homMk_iff_forall_isIso_sheafValueMap.2 hV
 
 /-! ### Global sections as morphisms from a final sheaf -/
 
