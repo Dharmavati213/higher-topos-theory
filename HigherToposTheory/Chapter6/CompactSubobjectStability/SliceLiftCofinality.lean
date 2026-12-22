@@ -980,14 +980,20 @@ private theorem simplicialGeometricWeakEquivalences_rightMappingSpaceMap_coneRet
         HigherToposTheory.rightMappingSpaceMap_homEquiv,
         HigherToposTheory.rightMappingSpaceHomEquiv_val,
         HigherToposTheory.rightMappingSpaceHomEquiv_val]
-      have h1 : ∀ {z₁ z₂ : (Δ[0] : SSet.{u}) ⟶ B.op} (hz : z₁ = z₂)
-          (g : _ ⟶ simplicialOvercategoryFiber (SSet.const (ρOp.app (op ⦋0⦌) w)) z₁),
-          (simplicialOvercategoryFiberHomEquiv (SSet.const (ρOp.app (op ⦋0⦌) w)) z₂ _
-            (g ≫ eqToHom (congrArg (simplicialOvercategoryFiber _) hz))).val =
-          (simplicialOvercategoryFiberHomEquiv (SSet.const (ρOp.app (op ⦋0⦌) w)) z₁ _ g).val := by
-        rintro _ _ rfl g; simp
-      rw [h1]
-      exact simplicialOvercategoryFiberHomEquiv_change _ _ _ _ _ _
+      have h1 : ∀ {T : SSet.{u}} {z₁ z₂ : (Δ[0] : SSet.{u}) ⟶ B.op} (hz : z₁ = z₂)
+          (g : T ⟶ simplicialOvercategoryFiber
+            (SSet.const (ρOp.app (op ⦋0⦌) w) : (Δ[0] : SSet.{u}) ⟶ B.op) z₁),
+          (simplicialOvercategoryFiberHomEquiv
+            (SSet.const (ρOp.app (op ⦋0⦌) w) : (Δ[0] : SSet.{u}) ⟶ B.op) z₂ T
+            (g ≫ eqToHom (congrArg (simplicialOvercategoryFiber
+              (SSet.const (ρOp.app (op ⦋0⦌) w) : (Δ[0] : SSet.{u}) ⟶ B.op)) hz))).val =
+          (simplicialOvercategoryFiberHomEquiv
+            (SSet.const (ρOp.app (op ⦋0⦌) w) : (Δ[0] : SSet.{u}) ⟶ B.op) z₁ T g).val := by
+        rintro _ _ _ rfl g; simp
+      rw [h1 hρe, ← Category.id_comp (simplicialOvercategoryFiberChange (SSet.const w) (𝟙 Δ[0]) ρOp
+        (by rw [Category.id_comp, hρw]) (SSet.const eOp)),
+        simplicialOvercategoryFiberHomEquiv_change, ← prod_id,
+        CategoryTheory.Functor.map_id, Category.id_comp]
     exact hAux αOp wB hα hw' hρOp_e hw
   have hRightRung : simplicialGeometricWeakEquivalences
       (HigherToposTheory.rightMappingSpaceMap ρOp eOp vOp) := by
@@ -1006,24 +1012,29 @@ private theorem simplicialGeometricWeakEquivalences_rightMappingSpaceMap_coneRet
       simplicialOvercategoryFiberChange (r := SSet.const ρvOp) (SSet.const vOp) (𝟙 Δ[0]) ρOp
         (by rw [Category.id_comp, hρOp_v]) (SSet.const eOp) ≫
         eqToHom (congrArg (simplicialOvercategoryFiber (SSet.const ρvOp)) hρOp_e)
-    have hEqVal : ∀ {T Z : SSet.{u}} {p : _ ⟶ Z} {a₁ a₂ : (Δ[0] : SSet.{u}) ⟶ Z} (ha : a₁ = a₂)
+    have hEqVal : ∀ {T K Z : SSet.{u}} {p : K ⟶ Z} {a₁ a₂ : (Δ[0] : SSet.{u}) ⟶ Z} (ha : a₁ = a₂)
         (g : T ⟶ simplicialOvercategoryFiber p a₁),
         (simplicialOvercategoryFiberHomEquiv p a₂ T
           (g ≫ eqToHom (congrArg (simplicialOvercategoryFiber p) ha))).val =
         (simplicialOvercategoryFiberHomEquiv p a₁ T g).val := by
-      rintro _ _ _ _ _ rfl g; simp
+      rintro _ _ _ _ _ _ rfl g; simp
     have hSqL : mMid ≫ simplicialOvercategoryFiberRestrict (p := γOp ≫ ρOp) (r := SSet.const β'Op)
           (stdSimplex.δ 1) (by rw [← Category.assoc, hγOp1, hρOp_v']) (SSet.const αOp) =
         simplicialOvercategoryFiberRestrict (p := γOp) (r := SSet.const v'Op)
           (stdSimplex.δ 1) hγOp1 (SSet.const eOp) ≫ mL := by
       apply (simplicialOvercategoryFiberHomEquiv (SSet.const β'Op) (SSet.const αOp) _).injective
       apply Subtype.ext
-      dsimp only [mMid, mL, simplicialOvercategoryFiberRestrict]
-      rw [simplicialOvercategoryFiberHomEquiv_change, hEqVal,
+      dsimp only [mMid, mL]
+      rw [simplicialOvercategoryFiberHomEquiv_restrict, hEqVal hρOp_e,
+        ← Category.id_comp (simplicialOvercategoryFiberChange γOp (𝟙 Δ[1]) ρOp _ _),
         simplicialOvercategoryFiberHomEquiv_change,
-        ← Category.assoc, hEqVal, simplicialOvercategoryFiberHomEquiv_change,
-        simplicialOvercategoryFiberHomEquiv_change]
-      simp only [Category.comp_id, Category.assoc, ← prod_id, CategoryTheory.Functor.map_id,
+        ← Category.assoc (simplicialOvercategoryFiberRestrict (p := γOp) (r := SSet.const v'Op)
+          (stdSimplex.δ 1) hγOp1 (SSet.const eOp)),
+        hEqVal hρOp_e, simplicialOvercategoryFiberHomEquiv_change,
+        ← Category.id_comp (simplicialOvercategoryFiberRestrict (p := γOp) (r := SSet.const v'Op)
+          (stdSimplex.δ 1) hγOp1 (SSet.const eOp)),
+        simplicialOvercategoryFiberHomEquiv_restrict]
+      simp only [Category.assoc, ← prod_id, CategoryTheory.Functor.map_id,
         Category.id_comp]
     have hSqR : mMid ≫ simplicialOvercategoryFiberRestrict (p := γOp ≫ ρOp) (r := SSet.const ρvOp)
           (stdSimplex.δ 0) (by rw [← Category.assoc, hγOp0, hρOp_v]) (SSet.const αOp) =
@@ -1031,12 +1042,17 @@ private theorem simplicialGeometricWeakEquivalences_rightMappingSpaceMap_coneRet
           (stdSimplex.δ 0) hγOp0 (SSet.const eOp) ≫ mR := by
       apply (simplicialOvercategoryFiberHomEquiv (SSet.const ρvOp) (SSet.const αOp) _).injective
       apply Subtype.ext
-      dsimp only [mMid, mR, simplicialOvercategoryFiberRestrict]
-      rw [simplicialOvercategoryFiberHomEquiv_change, hEqVal,
+      dsimp only [mMid, mR]
+      rw [simplicialOvercategoryFiberHomEquiv_restrict, hEqVal hρOp_e,
+        ← Category.id_comp (simplicialOvercategoryFiberChange γOp (𝟙 Δ[1]) ρOp _ _),
         simplicialOvercategoryFiberHomEquiv_change,
-        ← Category.assoc, hEqVal, simplicialOvercategoryFiberHomEquiv_change,
-        simplicialOvercategoryFiberHomEquiv_change]
-      simp only [Category.comp_id, Category.assoc, ← prod_id, CategoryTheory.Functor.map_id,
+        ← Category.assoc (simplicialOvercategoryFiberRestrict (p := γOp) (r := SSet.const vOp)
+          (stdSimplex.δ 0) hγOp0 (SSet.const eOp)),
+        hEqVal hρOp_e, simplicialOvercategoryFiberHomEquiv_change,
+        ← Category.id_comp (simplicialOvercategoryFiberRestrict (p := γOp) (r := SSet.const vOp)
+          (stdSimplex.δ 0) hγOp0 (SSet.const eOp)),
+        simplicialOvercategoryFiberHomEquiv_restrict]
+      simp only [Category.assoc, ← prod_id, CategoryTheory.Functor.map_id,
         Category.id_comp]
     have hmL : W mL := by
       rw [show mL = _ from hFiberChangeEq v'Op β'Op hρOp_v']
@@ -1504,13 +1520,19 @@ theorem isCofinal_toSlicePullback_of_compactTestCone
               pullback.lift_snd_assoc]
             have h2 := congrArg (· ≫ pullback.snd _ _) s.condition
             simp only [toBase, compE, Category.assoc, pullback.lift_snd] at h2
-            rw [← Category.assoc, ← h2, Category.assoc, Category.assoc]
+            have h2' := congrArg (· ≫ (eqToIso (congrArg simplicialOvercategory hqCone)).hom) h2
             have hAux : ∀ {p₁ p₂ : (Δ[0] : SSet.{u}) ⟶ simplicialRightCone K} (hp : p₁ = p₂)
                 (u : s.pt ⟶ simplicialOvercategory p₂),
                 u ≫ (eqToIso (congrArg simplicialOvercategory hp.symm)).hom ≫
                   (eqToIso (congrArg simplicialOvercategory hp)).hom = u := by
               rintro _ _ rfl u; simp
-            exact hAux hqCone _
+            simpa only [Category.assoc] using h2'.symm.trans (by
+              simp only [← Category.assoc]
+              have := hAux hqCone (s.fst ≫
+                pullback.snd (pullback.snd (simplicialUndercategoryProjection (SSet.const b)) d) pK ≫
+                pullback.fst (simplicialOvercategoryProjection (SSet.const apex))
+                  (simplicialRightConeDiagram.app K))
+              simpa only [Category.assoc] using this)
           · simp only [l, rToM, Category.assoc, pullback.lift_snd, pullback.lift_fst_assoc]
             exact congrArg (s.fst ≫ ·) (pullback.condition (f := pullback.snd _ d) (g := pK))
       · dsimp only [PullbackCone.mk_fst, PullbackCone.mk_snd] at hm1 hm2
@@ -1658,9 +1680,11 @@ theorem isCofinal_toSlicePullback_of_compactTestCone
                 simplicialUndercategoryProjection (SSet.const (f.app (op ⦋0⦌) b)) from by
               rw [← heU_proj, Iso.inv_hom_id_assoc],
             pullback.condition, ← Category.assoc _ (pullback.snd _ c), hCone_eq,
+            simplicialOvercategoryHomEquiv_naturality,
             simplicialOvercategoryHomEquiv_naturality]
           dsimp only [cOver]
-          rw [Equiv.apply_symm_apply]
+          rw [Equiv.apply_symm_apply, ← Category.assoc, ← simplicialJoinBifunctor.map_comp,
+            prod_comp, Category.comp_id]
         · simp only [φ, Category.assoc, pullback.lift_snd]
           rw [← Category.assoc tU, simplicialUndercategoryProjection_homEquiv]
           dsimp only [tU, tU_join]
@@ -1715,7 +1739,7 @@ theorem isCofinal_toSlicePullback_of_compactTestCone
               simp only [← Category.assoc]
               rw [hT']
               dsimp only [tUX]
-              rw [Category.assoc, Iso.inv_hom_id_assoc]
+              rw [Category.assoc tO, Iso.inv_hom_id, Category.comp_id]
             rw [hlR, simplicialOvercategoryHomEquiv_postcomp]
             dsimp only [tO]
             rw [Equiv.apply_symm_apply, Category.assoc, Category.assoc, Iso.inv_hom_id,
@@ -1743,18 +1767,20 @@ theorem isCofinal_toSlicePullback_of_compactTestCone
               rw [Category.assoc, hlToRHS_snd, simplicialOvercategoryHomEquiv_naturality,
                 Category.assoc, ← Category.assoc _ (pullback.fst _ c)] at h2
               dsimp only [PullbackCone.mk_pt] at h2
-              rw [hL1, ← simplicialOvercategoryHomEquiv_naturality] at h2
+              rw [hL1, ← Category.assoc, ← simplicialOvercategoryHomEquiv_naturality] at h2
               have hO_eq : (m ≫ pullback.snd φ _ ≫ simplicialUndercategoryPostcomp (SSet.const e) πOver ≫
                   (eqToIso (congrArg simplicialUndercategory (SSet.const_comp e πOver))).hom ≫
                   (simplicialUndercategoryOvercategoryIso (SSet.const y) (SSet.const eX)).hom) = tO := by
                 apply (simplicialOvercategoryHomEquiv r0 s.pt).injective
                 apply Subtype.ext
                 dsimp only [tO]
-                rw [Equiv.apply_symm_apply, ← h2]
+                rw [Equiv.apply_symm_apply]
+                dsimp only
+                rw [← h2]
                 dsimp only [lOverR]
-                rw [← Category.assoc, ← Category.assoc, ← Category.assoc, ← Category.assoc,
-                  simplicialOvercategoryHomEquiv_postcomp, Category.assoc, Iso.hom_inv_id,
-                  Category.comp_id]
+                simp only [← Category.assoc]
+                rw [simplicialOvercategoryHomEquiv_postcomp, Category.assoc _ eU.hom eU.inv,
+                  Iso.hom_inv_id, Category.comp_id]
               have hUX_eq : (m ≫ pullback.snd φ _ ≫ simplicialUndercategoryPostcomp (SSet.const e) πOver ≫
                   (eqToIso (congrArg simplicialUndercategory (SSet.const_comp e πOver))).hom) = tUX := by
                 dsimp only [tUX]
@@ -1833,20 +1859,24 @@ theorem isCofinal_toSlicePullback_of_compactTestCone
     have hΨ_fib : ∀ v : (Δ[0] : SSet.{u}) ⟶ E_cone,
         simplicialGeometricWeakEquivalences (((Over.pullback v).map Ψ).left) := by
       have hMain (v0 : E_cone _⦋0⦌) :
-          simplicialGeometricWeakEquivalences (((Over.pullback (SSet.const v0)).map Ψ).left) := by
+          simplicialGeometricWeakEquivalences
+            (((Over.pullback (SSet.const v0 : (Δ[0] : SSet.{u}) ⟶ E_cone)).map Ψ).left) := by
+        let αc : (Δ[0] : SSet.{u}) ⟶ B_cone := SSet.const α
+        let v0c : (Δ[0] : SSet.{u}) ⟶ E_cone := SSet.const v0
         -- Identify the fiber map with `HigherToposTheory.rightMappingSpaceMap ρ v0 eCone`!
         have hCore := simplicialGeometricWeakEquivalences_rightMappingSpaceMap_coneRetraction
           q hq ρ hιρ α v0
-        let eTgt : ((Over.pullback (SSet.const v0)).obj Q_ov).left ≅
+        have hαEq : α = ρ.app (op ⦋0⦌) eCone := by
+          change α = (ι ≫ ρ).app (op ⦋0⦌) α; rw [hιρ]; rfl
+        let eTgt : ((Over.pullback v0c).obj Q_ov).left ≅
             HigherToposTheory.rightMappingSpace (ρ.app (op ⦋0⦌) v0) (ρ.app (op ⦋0⦌) eCone) := by
-          let e1 : pullback (pullback.snd (simplicialOvercategoryProjection (SSet.const α)) ρ) (SSet.const v0) ≅
-              pullback (simplicialOvercategoryProjection (SSet.const α)) (SSet.const v0 ≫ ρ) :=
-            (pullbackLeftPullbackSndIso (simplicialOvercategoryProjection (SSet.const α)) ρ (SSet.const v0)).symm
-          have hαEq : α = ρ.app (op ⦋0⦌) eCone := by
-            change α = (ι ≫ ρ).app (op ⦋0⦌) α; rw [hιρ]; rfl
+          let e1 : pullback (pullback.snd (simplicialOvercategoryProjection αc) ρ) v0c ≅
+              pullback (simplicialOvercategoryProjection αc) (v0c ≫ ρ) :=
+            pullbackLeftPullbackSndIso (simplicialOvercategoryProjection αc) ρ v0c
           exact e1 ≪≫ eqToIso (congrArg₂ simplicialOvercategoryFiber
-            (congrArg SSet.const hαEq) (SSet.const_comp v0 ρ))
-        have hSq : (((Over.pullback (SSet.const v0)).map Ψ).left) ≫ eTgt.hom =
+            (congrArg (fun x : B_cone _⦋0⦌ ↦ (SSet.const x : (Δ[0] : SSet.{u}) ⟶ B_cone)) hαEq)
+            (SSet.const_comp v0 ρ))
+        have hSq : (((Over.pullback v0c).map Ψ).left) ≫ eTgt.hom =
             HigherToposTheory.rightMappingSpaceMap ρ v0 eCone := by
           apply (HigherToposTheory.rightMappingSpaceHomEquiv _ _ _).injective
           apply Subtype.ext
@@ -1854,33 +1884,50 @@ theorem isCofinal_toSlicePullback_of_compactTestCone
             HigherToposTheory.rightMappingSpaceMap_homEquiv,
             HigherToposTheory.rightMappingSpaceHomEquiv_val,
             HigherToposTheory.rightMappingSpaceHomEquiv_val]
-          have hAuxF : ∀ {p₁ p₂ a₁ a₂ : (Δ[0] : SSet.{u}) ⟶ B_cone} (hp : p₁ = p₂) (ha : a₁ = a₂)
-              (g : _ ⟶ simplicialOvercategoryFiber p₁ a₁),
-              (simplicialOvercategoryFiberHomEquiv p₂ a₂ _
+          have hAuxF : ∀ {T : SSet.{u}} {p₁ p₂ a₁ a₂ : (Δ[0] : SSet.{u}) ⟶ B_cone} (hp : p₁ = p₂)
+              (ha : a₁ = a₂) (g : T ⟶ simplicialOvercategoryFiber p₁ a₁),
+              (simplicialOvercategoryFiberHomEquiv p₂ a₂ T
                 (g ≫ (eqToIso (congrArg₂ simplicialOvercategoryFiber hp ha)).hom)).val =
-              (simplicialOvercategoryFiberHomEquiv p₁ a₁ _ g).val := by
-            rintro _ _ _ _ rfl rfl g; simp
+              (simplicialOvercategoryFiberHomEquiv p₁ a₁ T g).val := by
+            rintro _ _ _ _ _ rfl rfl g; simp
           dsimp only [eTgt, Iso.trans_hom]
-          rw [← Category.assoc, hAuxF]
+          rw [← Category.assoc,
+            hAuxF (congrArg (fun x : B_cone _⦋0⦌ ↦ (SSet.const x : (Δ[0] : SSet.{u}) ⟶ B_cone)) hαEq)
+              (SSet.const_comp v0 ρ)]
           have hAuxO : ∀ {T : SSet.{u}} {p₁ p₂ : (Δ[0] : SSet.{u}) ⟶ B_cone} (hp : p₁ = p₂)
               (u : T ⟶ simplicialOvercategory p₁),
               (simplicialOvercategoryHomEquiv p₂ T
                 (u ≫ (eqToIso (congrArg simplicialOvercategory hp)).hom)).val =
               (simplicialOvercategoryHomEquiv p₁ T u).val := by
             rintro _ _ _ rfl u; simp
-          change (simplicialOvercategoryHomEquiv (SSet.const α) _
-            ((((Over.pullback (SSet.const v0)).map Ψ).left ≫
-              (pullbackLeftPullbackSndIso (simplicialOvercategoryProjection (SSet.const α)) ρ (SSet.const v0)).inv) ≫
+          change (simplicialOvercategoryHomEquiv αc _
+            ((((Over.pullback v0c).map Ψ).left ≫
+              (pullbackLeftPullbackSndIso (simplicialOvercategoryProjection αc) ρ v0c).hom) ≫
               pullback.fst _ _)).val = _
-          have hFst : (((Over.pullback (SSet.const v0)).map Ψ).left ≫
-              (pullbackLeftPullbackSndIso (simplicialOvercategoryProjection (SSet.const α)) ρ (SSet.const v0)).inv) ≫
+          have hFst : (((Over.pullback v0c).map Ψ).left ≫
+              (pullbackLeftPullbackSndIso (simplicialOvercategoryProjection αc) ρ v0c).hom) ≫
               pullback.fst _ _ =
-            pullback.fst _ (SSet.const v0) ≫ simplicialOvercategoryPostcomp (SSet.const eCone) ρ ≫
+            pullback.fst _ v0c ≫
+              simplicialOvercategoryPostcomp (SSet.const eCone) ρ ≫
               (eqToIso (congrArg simplicialOvercategory hρ_eCone)).hom := by
-            simp [Ψ, Over.pullback_map_left]
-          rw [hFst, simplicialOvercategoryHomEquiv_naturality, hAuxO,
-            simplicialOvercategoryHomEquiv_postcomp]
-          rfl
+            rw [Category.assoc, pullbackLeftPullbackSndIso_hom_fst]
+            simp only [Over.pullback_map_left]
+            rw [← Category.assoc]
+            have h1 : pullback.lift (pullback.fst P_ov.hom v0c ≫ Ψ.left)
+                (pullback.snd P_ov.hom v0c)
+                (by rw [Category.assoc, Over.w, pullback.condition]) ≫
+                pullback.fst Q_ov.hom v0c =
+                pullback.fst P_ov.hom v0c ≫ Ψ.left :=
+              pullback.lift_fst _ _ _
+            exact (congrArg (· ≫ pullback.fst (simplicialOvercategoryProjection αc) ρ) h1).trans
+              (by
+                rw [Category.assoc]
+                exact congrArg (pullback.fst P_ov.hom v0c ≫ ·) (pullback.lift_fst _ _ _))
+          rw [hFst, ← Category.assoc, hAuxO hρ_eCone, simplicialOvercategoryHomEquiv_postcomp,
+            simplicialOvercategoryFiberHomEquiv_val]
+          exact congrArg
+            (fun u ↦ (simplicialOvercategoryHomEquiv (SSet.const eCone) _ u).val ≫ ρ)
+            (Category.id_comp _).symm
         exact simplicialGeometricWeakEquivalences.of_postcomp _ eTgt.hom
           (simplicialGeometricWeakEquivalences.of_isIso _) (by rw [hSq]; exact hCore)
       intro v
@@ -1908,43 +1955,48 @@ theorem isCofinal_toSlicePullback_of_compactTestCone
     have hgEB_K_weak : simplicialGeometricWeakEquivalences gEB_K := by
       have hFF := simplicialGeometricWeakEquivalences_pullback_undercategory_of_fullyFaithful
         f hf d b
+      let bc : (Δ[0] : SSet.{u}) ⟶ B := SSet.const b
+      let fbc : (Δ[0] : SSet.{u}) ⟶ X := SSet.const (f.app (op ⦋0⦌) b)
       have hChgEq : uB_to_uX =
-          simplicialUndercategoryChange (r := SSet.const (f.app (op ⦋0⦌) b))
-            (SSet.const b) (𝟙 Δ[0]) f (by rw [Category.id_comp, SSet.const_comp]) := by
-        apply (simplicialUndercategoryHomEquiv (SSet.const (f.app (op ⦋0⦌) b)) _).injective
+          simplicialUndercategoryChange (r := fbc)
+            bc (𝟙 Δ[0]) f (by rw [Category.id_comp, SSet.const_comp]) := by
+        apply (simplicialUndercategoryHomEquiv fbc _).injective
         apply Subtype.ext
-        have hAux2 : ∀ {p₁ p₂ : (Δ[0] : SSet.{u}) ⟶ X} (hp : p₁ = p₂)
-            (m : simplicialUndercategory (SSet.const b) ⟶ simplicialUndercategory p₁),
-            (simplicialUndercategoryHomEquiv p₂ _ (m ≫ (eqToIso (congrArg simplicialUndercategory hp)).hom)).val =
-            (simplicialUndercategoryHomEquiv p₁ _ m).val := by
-          rintro _ _ rfl m; simp
+        have hAux2 : ∀ {T : SSet.{u}} {p₁ p₂ : (Δ[0] : SSet.{u}) ⟶ X} (hp : p₁ = p₂)
+            (m : T ⟶ simplicialUndercategory p₁),
+            (simplicialUndercategoryHomEquiv p₂ T (m ≫ (eqToIso (congrArg simplicialUndercategory hp)).hom)).val =
+            (simplicialUndercategoryHomEquiv p₁ T m).val := by
+          rintro _ _ _ rfl m; simp
         dsimp only [uB_to_uX]
-        rw [hAux2 hPostB_eq, ← Category.id_comp (simplicialUndercategoryPostcomp (SSet.const b) f),
+        rw [hAux2 hPostB_eq, ← Category.id_comp (simplicialUndercategoryPostcomp bc f),
           simplicialUndercategoryHomEquiv_postcomp,
-          ← Category.id_comp (simplicialUndercategoryChange (SSet.const b) (𝟙 Δ[0]) f _),
+          ← Category.id_comp (simplicialUndercategoryChange (r := fbc) bc (𝟙 Δ[0]) f _),
           simplicialUndercategoryHomEquiv_change, ← prod_id, CategoryTheory.Functor.map_id,
           Category.id_comp]
       have hEq : gEB_K ≫ eEK.hom =
           pullback.lift
-            (pullback.fst _ d ≫ simplicialUndercategoryChange (r := SSet.const (f.app (op ⦋0⦌) b))
-              (SSet.const b) (𝟙 Δ[0]) f (by rw [Category.id_comp, SSet.const_comp]))
+            (pullback.fst _ d ≫ simplicialUndercategoryChange (r := fbc)
+              bc (𝟙 Δ[0]) f (by rw [Category.id_comp, SSet.const_comp]))
             (pullback.snd _ d)
             (by rw [Category.assoc, simplicialUndercategoryChange_projection,
               pullback.condition_assoc]) := by
         have hAux : ∀ {p₁ p₂ : K ⟶ X} (hp : p₁ = p₂)
-            (m : E_B ⟶ pullback (simplicialUndercategoryProjection (SSet.const (f.app (op ⦋0⦌) b))) p₁),
+            (m : E_B ⟶ pullback (simplicialUndercategoryProjection fbc) p₁),
             m ≫ (eqToIso (congrArg (fun g : K ⟶ X ↦ pullback
-              (simplicialUndercategoryProjection (SSet.const (f.app (op ⦋0⦌) b))) g) hp)).hom =
+              (simplicialUndercategoryProjection fbc) g) hp)).hom =
             pullback.lift (m ≫ pullback.fst _ _) (m ≫ pullback.snd _ _)
               (by cases hp; rw [Category.assoc, pullback.condition, Category.assoc]) := by
           rintro _ _ rfl m; apply pullback.hom_ext <;> simp
         dsimp only [eEK, Iso.trans_hom]
         rw [← Category.assoc, hAux hc_eq]
         apply pullback.hom_ext
-        · simp only [pullback.lift_fst, Category.assoc, pullbackLeftPullbackSndIso_hom_fst]
-          simp only [gEB_K, pullback.lift_fst_assoc, gEB, pullback.lift_fst, hChgEq]
-        · simp only [pullback.lift_snd, Category.assoc, pullbackLeftPullbackSndIso_hom_snd]
-          simp only [gEB_K, pullback.lift_snd]
+        · rw [pullback.lift_fst, pullback.lift_fst]
+          dsimp only [fbc, bc, gEB_K, gEB]
+          rw [Category.assoc, pullbackLeftPullbackSndIso_hom_fst, pullback.lift_fst_assoc,
+            pullback.lift_fst, hChgEq]
+        · rw [pullback.lift_snd, pullback.lift_snd]
+          dsimp only [fbc, bc, gEB_K]
+          rw [Category.assoc, pullbackLeftPullbackSndIso_hom_snd, pullback.lift_snd]
       exact simplicialGeometricWeakEquivalences.of_postcomp gEB_K eEK.hom
         (simplicialGeometricWeakEquivalences.of_isIso _) (by rw [hEq]; exact hFF)
     have hgEB_weak : simplicialGeometricWeakEquivalences gEB := by
@@ -1956,8 +2008,7 @@ theorem isCofinal_toSlicePullback_of_compactTestCone
       pullbackSymmetry _ _
     have hQ_iso : ((Over.pullback gEB).obj Q_ov).left ≅
         pullback (gEB ≫ ρ) (simplicialOvercategoryProjection (SSet.const α)) :=
-      pullbackSymmetry _ _ ≪≫
-        pullbackLeftPullbackSndIso (simplicialOvercategoryProjection (SSet.const α)) ρ gEB ≪≫
+      pullbackLeftPullbackSndIso (simplicialOvercategoryProjection (SSet.const α)) ρ gEB ≪≫
         pullbackSymmetry _ _
     have hRHS_to_PB : simplicialGeometricWeakEquivalences
         (hRHS_iso.inv ≫ ((Over.pullback gEB).map Ψ).left ≫ hQ_iso.hom) :=
@@ -1966,12 +2017,13 @@ theorem isCofinal_toSlicePullback_of_compactTestCone
           (simplicialGeometricWeakEquivalences.of_isIso _))
     let : HomotopicalAlgebra.Fibration
         (simplicialOvercategoryProjection (SSet.const α : (Δ[0] : SSet.{u}) ⟶ B_cone)) :=
-      fibration_of_isRightFibration_of_kanComplex
+      fibration_of_isRightFibration_of_kanComplex _
         (isRightFibration_simplicialOvercategoryProjection (SSet.const α))
     have hPB_to_Ov : simplicialGeometricWeakEquivalences
-        (pullback.snd (gEB ≫ ρ) (simplicialOvercategoryProjection (SSet.const α))) :=
+        (pullback.snd (gEB ≫ ρ)
+          (simplicialOvercategoryProjection (SSet.const α : (Δ[0] : SSet.{u}) ⟶ B_cone))) :=
       simplicialGeometricWeakEquivalences_pullback_snd_of_fibration (gEB ≫ ρ)
-        (simplicialOvercategoryProjection (SSet.const α))
+        (simplicialOvercategoryProjection (SSet.const α : (Δ[0] : SSet.{u}) ⟶ B_cone))
         (simplicialGeometricWeakEquivalences.comp_mem _ _ hgEB_weak hρWeak)
     exact (isWeaklyContractible_iff_of_simplicialGeometricWeakEquivalences
       (simplicialGeometricWeakEquivalences.comp_mem _ _ hRHS_to_PB hPB_to_Ov)).2
