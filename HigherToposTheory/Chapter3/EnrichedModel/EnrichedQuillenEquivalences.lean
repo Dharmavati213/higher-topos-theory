@@ -272,9 +272,9 @@ end EnrichedModelCategories
 
 section Simplicial
 
-local instance : ModelCategory SSet.{s} := kanQuillenModelCategory
+local instance enrichedQuillenKanModel : ModelCategory SSet.{s} := kanQuillenModelCategory
 
-local instance : (weakEquivalences SSet.{s}).IsMonoidal :=
+local instance enrichedQuillenKanMonoidal : (weakEquivalences SSet.{s}).IsMonoidal :=
   inferInstanceAs simplicialGeometricWeakEquivalences.{s}.IsMonoidal
 
 variable {C : Type u₁} [Category.{v₁} C] [ModelCategory C] [EnrichedOrdinaryCategory SSet.{s} C]
