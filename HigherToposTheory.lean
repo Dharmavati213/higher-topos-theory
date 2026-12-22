@@ -472,6 +472,7 @@ public import HigherToposTheory.Chapter3.MarkedStraighteningAnodyne
 public import HigherToposTheory.Chapter3.MarkedCartesianFibrations
 public import HigherToposTheory.Chapter3.RelativeNerve
 public import HigherToposTheory.Chapter3.RelativeNerveBaseChange
+public import HigherToposTheory.Chapter3.RelativeNerveFreeDiagram
 public import HigherToposTheory.Chapter3.RelativeNerveLeftAdjoint
 public import HigherToposTheory.Chapter3.RelativeNerveLeftAdjointFiber
 public import HigherToposTheory.Chapter3.RelativeNerveQuillen
@@ -1236,6 +1237,7 @@ public import HigherToposTheory.Chapter6.GeometricMorphismComposition
 public import HigherToposTheory.Chapter6.SubterminalPresheaves
 public import HigherToposTheory.Chapter6.SubterminalSpaceDiagrams
 public import HigherToposTheory.Chapter6.SliceConnectivity
+public import HigherToposTheory.Chapter6.RealizationConnectivitySpaces
 public import HigherToposTheory.Chapter6.ConnectivityInvariance
 public import HigherToposTheory.Chapter6.VanishingHomotopyTruncatedMaps
 public import HigherToposTheory.Chapter6.MapsToDiscreteObjects
