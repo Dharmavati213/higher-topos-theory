@@ -1874,4 +1874,176 @@ theorem relativeCellComplex_hasProjectiveUnit
 
 end CellAttachment
 
+/-! ### Section 5: The object-adjoining leg and the main theorem -/
+
+section MainTheorem
+
+open ObjectFirst
+
+variable {V : Type u} [Category.{w} V] [MonoidalCategory V] [MonoidalClosed V]
+  [IsLocallyPresentable.{w} V] [ModelCategory V]
+
+omit [IsLocallyPresentable.{w} V] [ModelCategory V] in
+/-- Maps into an internal hom out of an initial object are all equal. -/
+private theorem eHom_ext_of_isInitial (hR : ∀ K : V, (tensorRight K).IsLeftAdjoint)
+    {a b K : V} (ha : IsInitial a) (φ ψ : K ⟶ (ihom a).obj b) : φ = ψ := by
+  have hI : IsInitial (a ⊗ K) := ha.isInitialObj (tensorRight K) _
+  apply ((ihom.adjunction a).homEquiv K b).symm.injective
+  exact hI.hom_ext _ _
+
+omit [IsLocallyPresentable.{w} V] in
+/-- A diagram all of whose values are initial objects is projectively cofibrant. -/
+private theorem isProjectivelyCofibrant_of_isInitial_components
+    (hR : ∀ K : V, (tensorRight K).IsLeftAdjoint) {C : EnrichedCat.{w, u, w} V}
+    (P : EnrichedFunctorCategory V C V) (hP : ∀ x : C, IsInitial (P.toEnrichedFunctor.obj x)) :
+    IsProjectivelyCofibrant P := by
+  have hPI : IsInitial P := IsInitial.ofUniqueHom
+    (fun G ↦ homOfOrdinaryComponents (fun x ↦ (hP x).to _)
+      (fun x _ ↦ eHom_ext_of_isInitial hR (hP x) _ _))
+    (fun _ _ ↦ ordinaryComponent_ext (fun x ↦ (hP x).hom_ext _ _))
+  intro I₀ hI₀
+  have : IsIso (hI₀.to P) := ⟨⟨hPI.to I₀, hI₀.hom_ext _ _, hPI.hom_ext _ _⟩⟩
+  exact (EnrichedFunctorCategory.projectiveCofibrations (V := V) (C := C) (A := V)).of_isIso _
+
+/-- Statement `(2)` of HTT Proposition A.3.3.9 for an enriched functor that is an isomorphism
+on every Hom object (for instance the inclusion of a summand of an enriched coproduct). -/
+theorem hasProjectiveUnit_of_isIso_map
+    (hR : ∀ K : V, (tensorRight K).IsLeftAdjoint)
+    (productCof : ∀ (P Q : Arrow V), Cofibration P.hom → Cofibration Q.hom →
+      Cofibration (P □ Q).hom)
+    (I_V : MorphismProperty V) [IsSmall.{w} I_V] (hI : I_V.rlp = trivialFibrations V)
+    {C D : EnrichedCat.{w, u, w} V} (f : C ⟶ D) (hf : ∀ x y : C, IsIso (f.map x y)) :
+    HasProjectiveUnit f := by
+  intro L adj F hF
+  refine unit_projectiveCofibration_of_representableUnit hR productCof I_V hI f (fun x ↦ ?_) adj hF
+  have (y : C) : IsIso (component
+      (WalkingRightModule.enrichedRepresentableUnit (WalkingRightModule.toOver f) x) y) := by
+    rw [WalkingRightModule.enrichedRepresentableUnit_component]
+    exact hf x y
+  have := isIso_of_components
+    (WalkingRightModule.enrichedRepresentableUnit (WalkingRightModule.toOver f) x)
+  exact (EnrichedFunctorCategory.projectiveCofibrations (V := V) (C := C) (A := V)).of_isIso _
+
+omit [ModelCategory V] in
+/-- The object-adjoining leg `old G : A ⟶ adjoined G` is an isomorphism on Hom objects. -/
+theorem isIso_old_map (hR : ∀ K : V, (tensorRight K).IsLeftAdjoint)
+    {A B : EnrichedCat.{w, u, w} V} (G : A ⟶ B) (x y : A) :
+    IsIso ((old G).map x y) := by
+  change IsIso (eqToHom (EnrichedCoproducts.hom_same (objectFamily G) none x y).symm)
+  infer_instance
+
+/-- Every representable diagram of `adjoined G` restricts along `old G` to a projectively
+cofibrant diagram: old objects give representables, new objects give initial diagrams. -/
+theorem isProjectivelyCofibrant_restriction_old_representable
+    (hR : ∀ K : V, (tensorRight K).IsLeftAdjoint) (allCofibrant : ∀ K : V, IsCofibrant K)
+    {A B : EnrichedCat.{w, u, w} V} (G : A ⟶ B) (X : adjoined G) :
+    IsProjectivelyCofibrant ((restriction V (old G)).obj (representableDiagram X)) := by
+  let : IsCofibrant (𝟙_ V) := allCofibrant _
+  rcases X with ⟨_ | b, p⟩
+  · have (y : A) : IsIso (component
+        (WalkingRightModule.enrichedRepresentableUnit (WalkingRightModule.toOver (old G)) p) y) := by
+      rw [WalkingRightModule.enrichedRepresentableUnit_component]
+      exact isIso_old_map hR G p y
+    have := isIso_of_components
+      (WalkingRightModule.enrichedRepresentableUnit (WalkingRightModule.toOver (old G)) p)
+    exact (isProjectivelyCofibrant_representableDiagram p).of_iso
+      (asIso (WalkingRightModule.enrichedRepresentableUnit (WalkingRightModule.toOver (old G)) p))
+  · refine isProjectivelyCofibrant_of_isInitial_components hR _ (fun y ↦ ?_)
+    change IsInitial (EnrichedCoproducts.hom (objectFamily G) ⟨some b, p⟩ ⟨none, y⟩)
+    exact EnrichedCoproducts.homInitial (objectFamily G) (i := some b) (j := none) p y (by simp)
+
+/-- Statement `(1)` of HTT Proposition A.3.3.9 for the object-adjoining leg `old G`. -/
+theorem restriction_old_preserves_projectiveCofibrations (allCofibrant : ∀ K : V, IsCofibrant K)
+    (hR : ∀ K : V, (tensorRight K).IsLeftAdjoint)
+    {A₀ B : EnrichedCat.{w, u, w} V} (G : A₀ ⟶ B)
+    {A : Type a} [Category.{h} A] [EnrichedOrdinaryCategory V A]
+    [ModelCategory A] [IsLocallyPresentable.{w} A]
+    (T : EnrichedTensors V A) (S : EnrichedCotensors V A)
+    (hT : ∀ ⦃X Y : A⦄ ⦃K L : V⦄ (i : X ⟶ Y) (j : K ⟶ L) (P : T.tensorBifunctor.PushoutObjObj i j),
+      cofibrations A i → cofibrations V j → cofibrations A P.ι)
+    (I_A : MorphismProperty A) [IsSmall.{w} I_A] (hI : I_A.rlp = trivialFibrations A) :
+    EnrichedFunctorCategory.projectiveCofibrations (V := V) (C := adjoined G) (A := A) ≤
+      (EnrichedFunctorCategory.projectiveCofibrations (V := V) (C := A₀) (A := A)).inverseImage
+        (restriction A (old G)) := by
+  let : HasColimitsOfSize.{w, w} (EnrichedFunctorCategory V A₀ V) := hasColimits_selfDiagrams' hR A₀
+  exact restriction_preserves_projectiveCofibrations_of_representable (old G)
+    (isProjectivelyCofibrant_restriction_old_representable hR allCofibrant G) T S hT I_A hI
+
+/-- **HTT Proposition A.3.3.9.** Let `V` be an excellent model category (here: locally
+presentable, monoidal closed with right tensor adjoints, every object cofibrant, the
+pushout-product axiom, a small set `I_V` generating trivial fibrations, and the A.3.2.4 model
+structure on `EnrichedCat V` whose cofibrations are generated by the Hom cells of the
+cofibrations `g` together with the object-adjoining map) and let `f : C ⟶ D` be a cofibration
+of small `V`-enriched categories. Then both statements hold:
+1. for every combinatorial `V`-enriched model category `A`, `f^* : A^D ⥤ A^C` preserves
+   projective cofibrations;
+2. for every projectively cofibrant `F : V^C`, the unit `F ⟶ f^* f_! F` is a projective
+   cofibration. -/
+theorem cofibration_pullback_projective
+    (hR : ∀ K : V, (tensorRight K).IsLeftAdjoint) (allCofibrant : ∀ K : V, IsCofibrant K)
+    (productCof : ∀ (P Q : Arrow V), Cofibration P.hom → Cofibration Q.hom →
+      Cofibration (P □ Q).hom)
+    (I_V : MorphismProperty V) [IsSmall.{w} I_V] (hI : I_V.rlp = trivialFibrations V)
+    {I : Type w} {S T : I → V} (g : ∀ t, S t ⟶ T t) (hg : ∀ t, Cofibration (g t))
+    [ModelCategory (EnrichedCat.{w, u, w} V)]
+    (hE : cofibrations (EnrichedCat.{w, u, w} V) = weakSaturation.{w} (mixedGenerators g))
+    {C D : EnrichedCat.{w, u, w} V} (f : C ⟶ D) [Cofibration f] :
+    (∀ {A : Type a} [Category.{h} A] [EnrichedOrdinaryCategory V A]
+      [ModelCategory A] [IsLocallyPresentable.{w} A]
+      (T_A : EnrichedTensors V A) (_ : EnrichedCotensors V A)
+      (_ : ∀ ⦃X Y : A⦄ ⦃K L : V⦄ (i : X ⟶ Y) (j : K ⟶ L)
+        (P : T_A.tensorBifunctor.PushoutObjObj i j),
+        cofibrations A i → cofibrations V j → cofibrations A P.ι)
+      (I_A : MorphismProperty A) [IsSmall.{w} I_A] (_ : I_A.rlp = trivialFibrations A),
+      EnrichedFunctorCategory.projectiveCofibrations (V := V) (C := D) (A := A) ≤
+        (EnrichedFunctorCategory.projectiveCofibrations (V := V) (C := C) (A := A)).inverseImage
+          (restriction A f)) ∧
+    HasProjectiveUnit f := by
+  let := hasColimits_enrichedCat hR
+  let (Z : V) : PreservesColimitsOfSize.{w, w} (tensorLeft Z) :=
+    (ihom.adjunction Z).leftAdjoint_preservesColimits
+  let (Z : V) : PreservesColimitsOfSize.{w, w} (tensorRight Z) :=
+    letI := hR Z; (Adjunction.ofIsLeftAdjoint (tensorRight Z)).leftAdjoint_preservesColimits
+  let : IsLocallyPresentable.{w} (EnrichedCat.{w, u, w} V) :=
+    EnrichedCocompleteness.locallyPresentable
+  let : IsCofibrant (𝟙_ V) := allCofibrant _
+  obtain ⟨-, -, hBijRem, κ, _, _, E, k, c, r, hil, hrl, hkr, -, -, -, -, -, -⟩ :=
+    objectFirst_presentation f g hE
+  have hk := (relativeCellComplex_hasProjectiveUnit hR allCofibrant productCof I_V hI g hg c).1
+  -- The remaining leg is a retract of `k` under `adjoined f`.
+  have hik : remaining f ≫ r.i.right = k := by
+    have h := r.i.w
+    simp only [Arrow.mk_hom, hil] at h
+    rw [← h]
+    exact Category.id_comp k
+  have hip : r.i.right ≫ r.r.right = 𝟙 _ := by
+    simp
+  let T_V := selfEnrichedTensors (V := V)
+  let S_V := selfEnrichedCotensors hR
+  let : HasColimitsOfSize.{w, w} (EnrichedFunctorCategory V C V) := hasColimits_selfDiagrams' hR C
+  let : HasColimitsOfSize.{w, w} (EnrichedFunctorCategory V (adjoined f) V) :=
+    hasColimits_selfDiagrams' hR _
+  have hRem : HasProjectiveUnit (remaining f) :=
+    hasProjectiveUnit_retract_idLeft r.i.right r.r.right hik hkr hip
+      (extensionLeftAdjunction T_V S_V (remaining f)) (extensionLeftAdjunction T_V S_V k) hk
+  have hOld : HasProjectiveUnit (old f) :=
+    hasProjectiveUnit_of_isIso_map hR productCof I_V hI (old f) (isIso_old_map hR f)
+  have hOldRes := restriction_old_preserves_projectiveCofibrations allCofibrant hR f T_V S_V
+    (fun _ _ _ _ i j P hi hj ↦ selfEnrichedTensors_pushoutCofibration productCof i j P hi hj)
+    I_V hI
+  refine ⟨?_, ?_⟩
+  · intro A _ _ _ _ T_A S_A hT I_A _ hI_A φ_src φ_tgt φ hφ
+    have h₁ := restriction_preserves_projectiveCofibrations_of_unit (remaining f) hBijRem.2
+      (extensionLeftAdjunction T_V S_V (remaining f)) (fun F hF ↦ hRem _ _ F hF) T_A S_A hT I_A hI_A
+      _ hφ
+    have h₂ := restriction_old_preserves_projectiveCofibrations allCofibrant hR f T_A S_A hT I_A
+      hI_A _ h₁
+    exact ((EnrichedFunctorCategory.projectiveCofibrations (V := V) (C := C) (A := A)).arrow_mk_iso_iff
+      (Arrow.isoOfNatIso (restrictionCompEqIso A (old_remaining f)) (Arrow.mk φ))).1 h₂
+  · have h := hasProjectiveUnit_comp (old f) (remaining f) hOldRes hOld hRem
+      (extensionLeftAdjunction T_V S_V (old f)) (extensionLeftAdjunction T_V S_V (remaining f))
+    rwa [old_remaining] at h
+
+end MainTheorem
+
 end HigherToposTheory.EnrichedModel

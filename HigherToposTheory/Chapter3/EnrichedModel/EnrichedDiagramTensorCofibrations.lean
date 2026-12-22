@@ -830,6 +830,53 @@ theorem isWeaklySaturated_inverseImage_of_preservesColimits
       (isColimitOfPreserves F h₂) (Functor.whiskerRight f F) hf (F.map g) (fun j ↦ by
         simp only [Functor.mapCocone_ι_app, Functor.whiskerRight_app, ← F.map_comp, hg])
 
+/-- A criterion for statement `(1)` of HTT Proposition A.3.3.9: if the restriction along
+`f : C ⟶ D` of every representable diagram of `D` is projectively cofibrant, then
+`restriction A f` preserves projective cofibrations for every combinatorial `V`-enriched
+model category `A`. -/
+theorem restriction_preserves_projectiveCofibrations_of_representable
+    [ModelCategory V] [HasInitial (EnrichedFunctorCategory V C V)]
+    {D : Type w} [EnrichedCategory V D] (f : EnrichedFunctor V C D)
+    (hRep : ∀ x : D, IsProjectivelyCofibrant ((restriction V f).obj (representableDiagram x)))
+    {A : Type a} [Category.{h} A] [EnrichedOrdinaryCategory V A]
+    [ModelCategory A] [IsLocallyPresentable.{w} A]
+    (T : EnrichedTensors V A) (S : EnrichedCotensors V A)
+    (hT : ∀ ⦃X Y : A⦄ ⦃K L : V⦄ (i : X ⟶ Y) (j : K ⟶ L) (P : T.tensorBifunctor.PushoutObjObj i j),
+      cofibrations A i → cofibrations V j → cofibrations A P.ι)
+    (I_A : MorphismProperty A) [IsSmall.{w} I_A] (hI : I_A.rlp = trivialFibrations A) :
+    EnrichedFunctorCategory.projectiveCofibrations (V := V) (C := D) (A := A) ≤
+      (EnrichedFunctorCategory.projectiveCofibrations (V := V) (C := C) (A := A)).inverseImage
+        (restriction A f) := by
+  let : PreservesColimitsOfSize.{w, w} (restriction A f) := restriction_preservesColimits S f
+  let : IsWeaklySaturated.{w}
+      ((EnrichedFunctorCategory.projectiveCofibrations (V := V) (C := C) (A := A)).inverseImage
+        (restriction A f)) :=
+    isWeaklySaturated_inverseImage_of_preservesColimits (restriction A f) _
+  rw [projectiveCofibrations_eq_weakSaturation_free (C := D) T S I_A hI]
+  apply weakSaturation_le
+  rintro _ _ _ ⟨⟨x, g⟩⟩
+  have hRestrCof := hRep x
+  have hTens := projectiveCofibration_diagramTensor_of_cofibrant T hT g.prop hRestrCof
+  let e₁ : Arrow.mk ((T.freeEvaluation x).map g.val.hom) ≅
+      Arrow.mk (((diagramTensorBifunctor (C := D) T).map g.val.hom).app
+        (representableDiagram x)) :=
+    Arrow.isoMk ((freeEvaluationIsoDiagramTensor T x).app g.val.left)
+      ((freeEvaluationIsoDiagramTensor T x).app g.val.right)
+      ((freeEvaluationIsoDiagramTensor T x).hom.naturality g.val.hom).symm
+  let e₂ : Arrow.mk (((diagramTensorBifunctor (C := C) T).map g.val.hom).app
+        ((restriction V f).obj (representableDiagram x))) ≅
+      Arrow.mk ((restriction A f).map (((diagramTensorBifunctor (C := D) T).map g.val.hom).app
+        (representableDiagram x))) :=
+    Arrow.isoMk (diagramTensorRestrictionIso T f g.val.left _)
+      (diagramTensorRestrictionIso T f g.val.right _)
+      (diagramTensorRestrictionIso_naturality_left T f g.val.hom _).symm
+  let e : Arrow.mk (((diagramTensorBifunctor (C := C) T).map g.val.hom).app
+        ((restriction V f).obj (representableDiagram x))) ≅
+      Arrow.mk ((restriction A f).map ((T.freeEvaluation x).map g.val.hom)) :=
+    e₂ ≪≫ (restriction A f).mapArrow.mapIso e₁.symm
+  exact ((EnrichedFunctorCategory.projectiveCofibrations (V := V) (C := C) (A := A)).arrow_mk_iso_iff e).1 hTens
+
+
 /-- The `(2) ⇒ (1)` step in the proof of HTT Proposition A.3.3.9:
 if `f : C ⟶ D` is surjective on objects and the unit `F ⟶ f^* L F` is a projective
 cofibration for every projectively cofibrant `F : V^C`, then `restriction A f`
@@ -851,42 +898,14 @@ theorem restriction_preserves_projectiveCofibrations_of_unit
     EnrichedFunctorCategory.projectiveCofibrations (V := V) (C := D) (A := A) ≤
       (EnrichedFunctorCategory.projectiveCofibrations (V := V) (C := C) (A := A)).inverseImage
         (restriction A f) := by
-  let : PreservesColimitsOfSize.{w, w} (restriction A f) := restriction_preservesColimits S f
-  let : IsWeaklySaturated.{w}
-      ((EnrichedFunctorCategory.projectiveCofibrations (V := V) (C := C) (A := A)).inverseImage
-        (restriction A f)) :=
-    isWeaklySaturated_inverseImage_of_preservesColimits (restriction A f) _
-  rw [projectiveCofibrations_eq_weakSaturation_free (C := D) T S I_A hI]
-  apply weakSaturation_le
-  rintro _ _ _ ⟨⟨x, g⟩⟩
+  refine restriction_preserves_projectiveCofibrations_of_representable f (fun x ↦ ?_) T S hT I_A hI
   obtain ⟨x₀, rfl⟩ := hf x
   have hR₀ : IsProjectivelyCofibrant (representableDiagram (V := V) x₀) :=
     isProjectivelyCofibrant_representableDiagram x₀
   have hUnit : EnrichedFunctorCategory.projectiveCofibrations (V := V) (C := C) (A := V)
       (adj.unit.app (representableDiagram x₀)) := h2 _ hR₀
-  have hRestrCof : IsProjectivelyCofibrant
-      ((restriction V f).obj (representableDiagram (f.obj x₀))) :=
-    (hR₀.of_cofibration hUnit).of_iso
-      ((restriction V f).mapIso (leftAdjoint_representableIso f adj x₀))
-  have hTens := projectiveCofibration_diagramTensor_of_cofibrant T hT g.prop hRestrCof
-  let e₁ : Arrow.mk ((T.freeEvaluation (f.obj x₀)).map g.val.hom) ≅
-      Arrow.mk (((diagramTensorBifunctor (C := D) T).map g.val.hom).app
-        (representableDiagram (f.obj x₀))) :=
-    Arrow.isoMk ((freeEvaluationIsoDiagramTensor T (f.obj x₀)).app g.val.left)
-      ((freeEvaluationIsoDiagramTensor T (f.obj x₀)).app g.val.right)
-      ((freeEvaluationIsoDiagramTensor T (f.obj x₀)).hom.naturality g.val.hom).symm
-  let e₂ : Arrow.mk (((diagramTensorBifunctor (C := C) T).map g.val.hom).app
-        ((restriction V f).obj (representableDiagram (f.obj x₀)))) ≅
-      Arrow.mk ((restriction A f).map (((diagramTensorBifunctor (C := D) T).map g.val.hom).app
-        (representableDiagram (f.obj x₀)))) :=
-    Arrow.isoMk (diagramTensorRestrictionIso T f g.val.left _)
-      (diagramTensorRestrictionIso T f g.val.right _)
-      (diagramTensorRestrictionIso_naturality_left T f g.val.hom _).symm
-  let e : Arrow.mk (((diagramTensorBifunctor (C := C) T).map g.val.hom).app
-        ((restriction V f).obj (representableDiagram (f.obj x₀)))) ≅
-      Arrow.mk ((restriction A f).map ((T.freeEvaluation (f.obj x₀)).map g.val.hom)) :=
-    e₂ ≪≫ (restriction A f).mapArrow.mapIso e₁.symm
-  exact ((EnrichedFunctorCategory.projectiveCofibrations (V := V) (C := C) (A := A)).arrow_mk_iso_iff e).1 hTens
+  exact (hR₀.of_cofibration hUnit).of_iso
+    ((restriction V f).mapIso (leftAdjoint_representableIso f adj x₀))
 
 end FreeAndRepresentable
 
@@ -1487,18 +1506,18 @@ private theorem leftAdjoint_freeEvaluationIso_unit
 
 variable [ModelCategory V]
 
-/-- Statement `(3)` in the proof of HTT Proposition A.3.3.9 (p. 875) for a single walking-arrow
-pushout `f : C ⟶ D`: for every projective cofibration `φ : F' ⟶ F` in `V^C`, the pushout-corner
-map `F ⊔_{F'} f^* L F' ⟶ f^* L F` is a projective cofibration in `V^C`. -/
-theorem walkingAttachment_unit_pushoutCorner_projectiveCofibration
+/-- Statement `(3)` in the proof of HTT Proposition A.3.3.9 (p. 875) for any enriched functor
+`f : C ⟶ D` whose units at representable diagrams are projective cofibrations: for every
+projective cofibration `φ : F' ⟶ F` in `V^C`, the pushout-corner map
+`F ⊔_{F'} f^* L F' ⟶ f^* L F` is a projective cofibration in `V^C`. -/
+theorem unit_pushoutCorner_projectiveCofibration_of_representableUnit
     (hR : ∀ K : V, (tensorRight K).IsLeftAdjoint)
-    (allCofibrant : ∀ K : V, IsCofibrant K)
     (productCof : ∀ (P Q : Arrow V), Cofibration P.hom → Cofibration Q.hom →
       Cofibration (P □ Q).hom)
     (I_V : MorphismProperty V) [IsSmall.{w} I_V] (hI : I_V.rlp = trivialFibrations V)
-    {S T : V} (j : S ⟶ T) [Cofibration j]
-    {C D : EnrichedCat.{w, u, w} V} (p : walkingArrow S ⟶ C) {f : C ⟶ D} {g : walkingArrow T ⟶ D}
-    (sq : IsPushout (walkingArrowMap j) p g f)
+    {C D : EnrichedCat.{w, u, w} V} (f : C ⟶ D)
+    (hu : ∀ x : C, EnrichedFunctorCategory.projectiveCofibrations (V := V) (C := C) (A := V)
+      (WalkingRightModule.enrichedRepresentableUnit (WalkingRightModule.toOver f) x))
     {L : EnrichedFunctorCategory V C V ⥤ EnrichedFunctorCategory V D V}
     (adj : L ⊣ restriction V f) :
     EnrichedFunctorCategory.projectiveCofibrations (V := V) (C := C) (A := V) ≤
@@ -1596,13 +1615,8 @@ theorem walkingAttachment_unit_pushoutCorner_projectiveCofibration
     · rw [P_tens.inr_ι]
       change ((eR k.val.left).inv ≫ pushout.inr φ _) ≫ _ = _
       rw [Category.assoc, sqφ.inr_desc_assoc, hnatR, Iso.inv_hom_id_assoc]
-  have hu_proj : EnrichedFunctorCategory.projectiveCofibrations (V := V) (C := C) (A := V) u := by
-    let (K : V) : PreservesColimitsOfSize.{w, w} (tensorLeft K) :=
-      (ihom.adjunction K).leftAdjoint_preservesColimits
-    let (K : V) : PreservesColimitsOfSize.{w, w} (tensorRight K) :=
-      letI := hR K; (Adjunction.ofIsLeftAdjoint (tensorRight K)).leftAdjoint_preservesColimits
-    exact WalkingRightModule.enrichedProjectiveCofibration_walkingAttachmentUnit
-      j allCofibrant productCof p sq x
+  have hu_proj : EnrichedFunctorCategory.projectiveCofibrations (V := V) (C := C) (A := V) u :=
+    hu x
   have hP := projectiveCofibration_diagramTensor_pushoutObjObj T_V
     (selfEnrichedTensors_pushoutCofibration productCof) k.prop hu_proj P_tens
   let ea : Arrow.mk (sqφ.desc (adj.unit.app ((T_V.freeEvaluation x).obj k.val.right))
@@ -1612,6 +1626,65 @@ theorem walkingAttachment_unit_pushoutCorner_projectiveCofibration
       rw [Category.id_comp]
       exact hι.symm)
   exact ((EnrichedFunctorCategory.projectiveCofibrations (V := V) (C := C) (A := V)).arrow_mk_iso_iff ea).2 hP
+
+/-- Statement `(2)` of HTT Proposition A.3.3.9 for any enriched functor `f : C ⟶ D` whose
+units at representable diagrams are projective cofibrations: for every projectively cofibrant
+`F : V^C`, the unit `F ⟶ f^* L F` is a projective cofibration. -/
+theorem unit_projectiveCofibration_of_representableUnit
+    (hR : ∀ K : V, (tensorRight K).IsLeftAdjoint)
+    (productCof : ∀ (P Q : Arrow V), Cofibration P.hom → Cofibration Q.hom →
+      Cofibration (P □ Q).hom)
+    (I_V : MorphismProperty V) [IsSmall.{w} I_V] (hI : I_V.rlp = trivialFibrations V)
+    {C D : EnrichedCat.{w, u, w} V} (f : C ⟶ D)
+    (hu : ∀ x : C, EnrichedFunctorCategory.projectiveCofibrations (V := V) (C := C) (A := V)
+      (WalkingRightModule.enrichedRepresentableUnit (WalkingRightModule.toOver f) x))
+    {L : EnrichedFunctorCategory V C V ⥤ EnrichedFunctorCategory V D V}
+    (adj : L ⊣ restriction V f)
+    {F : EnrichedFunctorCategory V C V} (hF : IsProjectivelyCofibrant F) :
+    EnrichedFunctorCategory.projectiveCofibrations (V := V) (C := C) (A := V) (adj.unit.app F) := by
+  let : HasColimitsOfSize.{w, w} (EnrichedFunctorCategory V C V) := hasColimits_selfDiagrams hR C
+  let S_V := selfEnrichedCotensors hR
+  let : L.IsLeftAdjoint := adj.isLeftAdjoint
+  let : PreservesColimitsOfSize.{w, w} (restriction V f) := restriction_preservesColimits S_V f
+  have hI0 : IsInitial ((L ⋙ restriction V f).obj (⊥_ _)) :=
+    initialIsInitial.isInitialObj (L ⋙ restriction V f) _
+  have hpush : IsPushout (initial.to F) (adj.unit.app (⊥_ _)) (𝟙 F) (hI0.to F) := by
+    refine IsPushout.of_isColimit' ⟨initialIsInitial.hom_ext _ _⟩ ?_
+    refine PushoutCocone.IsColimit.mk _ (fun s ↦ s.inl) (fun _ ↦ Category.id_comp _)
+      (fun s ↦ hI0.hom_ext _ _) (fun s m hm _ ↦ by simpa only [Category.id_comp] using hm)
+  have hpc := unit_pushoutCorner_projectiveCofibration_of_representableUnit
+    hR productCof I_V hI f hu adj (initial.to F) (hF initialIsInitial) hpush
+  have hdesc : hpush.desc (adj.unit.app F) ((L ⋙ restriction V f).map (initial.to F))
+      (adj.unit.naturality (initial.to F)) = adj.unit.app F := by
+    simpa only [Category.id_comp] using hpush.inl_desc (adj.unit.app F)
+      ((L ⋙ restriction V f).map (initial.to F)) (adj.unit.naturality (initial.to F))
+  rwa [hdesc] at hpc
+
+/-- Statement `(3)` in the proof of HTT Proposition A.3.3.9 (p. 875) for a single walking-arrow
+pushout `f : C ⟶ D`: for every projective cofibration `φ : F' ⟶ F` in `V^C`, the pushout-corner
+map `F ⊔_{F'} f^* L F' ⟶ f^* L F` is a projective cofibration in `V^C`. -/
+theorem walkingAttachment_unit_pushoutCorner_projectiveCofibration
+    (hR : ∀ K : V, (tensorRight K).IsLeftAdjoint)
+    (allCofibrant : ∀ K : V, IsCofibrant K)
+    (productCof : ∀ (P Q : Arrow V), Cofibration P.hom → Cofibration Q.hom →
+      Cofibration (P □ Q).hom)
+    (I_V : MorphismProperty V) [IsSmall.{w} I_V] (hI : I_V.rlp = trivialFibrations V)
+    {S T : V} (j : S ⟶ T) [Cofibration j]
+    {C D : EnrichedCat.{w, u, w} V} (p : walkingArrow S ⟶ C) {f : C ⟶ D} {g : walkingArrow T ⟶ D}
+    (sq : IsPushout (walkingArrowMap j) p g f)
+    {L : EnrichedFunctorCategory V C V ⥤ EnrichedFunctorCategory V D V}
+    (adj : L ⊣ restriction V f) :
+    EnrichedFunctorCategory.projectiveCofibrations (V := V) (C := C) (A := V) ≤
+      pushoutCornerProp
+        (EnrichedFunctorCategory.projectiveCofibrations (V := V) (C := C) (A := V)) adj.unit := by
+  refine unit_pushoutCorner_projectiveCofibration_of_representableUnit hR productCof I_V hI f
+    (fun x ↦ ?_) adj
+  let (K : V) : PreservesColimitsOfSize.{w, w} (tensorLeft K) :=
+    (ihom.adjunction K).leftAdjoint_preservesColimits
+  let (K : V) : PreservesColimitsOfSize.{w, w} (tensorRight K) :=
+    letI := hR K; (Adjunction.ofIsLeftAdjoint (tensorRight K)).leftAdjoint_preservesColimits
+  exact WalkingRightModule.enrichedProjectiveCofibration_walkingAttachmentUnit
+    j allCofibrant productCof p sq x
 
 /-- Statement `(2)` of HTT Proposition A.3.3.9 for a single walking-arrow pushout `f : C ⟶ D`:
 for every projectively cofibrant `F : V^C`, the unit `F ⟶ f^* L F` is a projective cofibration. -/
@@ -1628,23 +1701,14 @@ theorem walkingAttachment_unit_projectiveCofibration
     (adj : L ⊣ restriction V f)
     {F : EnrichedFunctorCategory V C V} (hF : IsProjectivelyCofibrant F) :
     EnrichedFunctorCategory.projectiveCofibrations (V := V) (C := C) (A := V) (adj.unit.app F) := by
-  let : HasColimitsOfSize.{w, w} (EnrichedFunctorCategory V C V) := hasColimits_selfDiagrams hR C
-  let S_V := selfEnrichedCotensors hR
-  let : L.IsLeftAdjoint := adj.isLeftAdjoint
-  let : PreservesColimitsOfSize.{w, w} (restriction V f) := restriction_preservesColimits S_V f
-  have hI0 : IsInitial ((L ⋙ restriction V f).obj (⊥_ _)) :=
-    initialIsInitial.isInitialObj (L ⋙ restriction V f) _
-  have hpush : IsPushout (initial.to F) (adj.unit.app (⊥_ _)) (𝟙 F) (hI0.to F) := by
-    refine IsPushout.of_isColimit' ⟨initialIsInitial.hom_ext _ _⟩ ?_
-    refine PushoutCocone.IsColimit.mk _ (fun s ↦ s.inl) (fun _ ↦ Category.id_comp _)
-      (fun s ↦ hI0.hom_ext _ _) (fun s m hm _ ↦ by simpa only [Category.id_comp] using hm)
-  have hpc := walkingAttachment_unit_pushoutCorner_projectiveCofibration
-    hR allCofibrant productCof I_V hI j p sq adj (initial.to F) (hF initialIsInitial) hpush
-  have hdesc : hpush.desc (adj.unit.app F) ((L ⋙ restriction V f).map (initial.to F))
-      (adj.unit.naturality (initial.to F)) = adj.unit.app F := by
-    simpa only [Category.id_comp] using hpush.inl_desc (adj.unit.app F)
-      ((L ⋙ restriction V f).map (initial.to F)) (adj.unit.naturality (initial.to F))
-  rwa [hdesc] at hpc
+  refine unit_projectiveCofibration_of_representableUnit hR productCof I_V hI f
+    (fun x ↦ ?_) adj hF
+  let (K : V) : PreservesColimitsOfSize.{w, w} (tensorLeft K) :=
+    (ihom.adjunction K).leftAdjoint_preservesColimits
+  let (K : V) : PreservesColimitsOfSize.{w, w} (tensorRight K) :=
+    letI := hR K; (Adjunction.ofIsLeftAdjoint (tensorRight K)).leftAdjoint_preservesColimits
+  exact WalkingRightModule.enrichedProjectiveCofibration_walkingAttachmentUnit
+    j allCofibrant productCof p sq x
 
 end SingleWalkingAttachment
 
