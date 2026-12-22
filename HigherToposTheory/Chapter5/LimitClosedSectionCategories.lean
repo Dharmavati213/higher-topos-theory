@@ -422,6 +422,111 @@ theorem SectionsIn.of_isColimit_nat {X S : SSet.{v}} {p : X ⟶ S}
   obtain ⟨n, t, rfl⟩ := Types.jointly_surjective_of_isColimit hc₀ x
   exact h n t
 
+/-! ### Skeletal induction -/
+
+/-- The empty cofan on the empty subcomplex is a colimit. -/
+def isColimitBotCofan (T : SSet.{v}) :
+    IsColimit (Cofan.mk (f := fun _ : PEmpty.{v + 1} ↦ ((⊥ : T.Subcomplex) : SSet.{v}))
+      ((⊥ : T.Subcomplex) : SSet.{v}) (fun i ↦ i.elim)) :=
+  Cofan.IsColimit.mk _ (fun s ↦ Subcomplex.isInitialBot.to s.pt) (fun _ i ↦ i.elim)
+    (fun _ _ _ ↦ Subcomplex.isInitialBot.hom_ext _ _)
+
+/-- Sections over the empty shape. -/
+theorem sectionsIn_bot {X S T : SSet.{v}} {p : X ⟶ S} (g : ((⊥ : T.Subcomplex) : SSet.{v}) ⟶ S) :
+    C.SectionsIn p g :=
+  have : Small.{u} PEmpty.{v + 1} := ⟨⟨PEmpty.{u + 1}, ⟨Equiv.equivPEmpty _⟩⟩⟩
+  SectionsIn.of_isColimit_cofan (I := PEmpty.{v + 1}) (isColimitBotCofan T) g
+    (fun i : PEmpty.{v + 1} ↦ i.elim)
+
+/-- The `d`-skeleton, as the stages of the relative cell complex of `∅ ⟶ T`. -/
+abbrev skeletonStage (T : SSet.{v}) (d : ℕ) : T.Subcomplex :=
+  skeletonOfMono (⊥ : T.Subcomplex).ι d
+
+/-- **Skeletal step.** If sections over every `d`-simplex and over the `d`-skeleta of all small
+shapes lie in `C`, so do the sections over the `(d+1)`-skeleta. -/
+theorem sectionsIn_skeletonStage_succ {X S : SSet.{v}} {p : X ⟶ S}
+    (hp : categoricalFibrations p) (hfib : ∀ s, C.Obj (vertexSections p s)) (d : ℕ)
+    (hsimplex : ∀ σ : (Δ[d] : SSet.{v}) ⟶ S, C.SectionsIn p σ)
+    (hboundary : ∀ σ : (boundary.{v} d : SSet.{v}) ⟶ S, C.SectionsIn p σ)
+    (hskel : ∀ (T : SSet.{v}) [∀ n : SimplexCategoryᵒᵖ, Small.{u} (T.obj n)] (g : T ⟶ S),
+      C.SectionsIn p ((skeletonStage T d).ι ≫ g))
+    (T : SSet.{v}) [∀ n : SimplexCategoryᵒᵖ, Small.{u} (T.obj n)] (g : T ⟶ S) :
+    C.SectionsIn p ((skeletonStage T (d + 1)).ι ≫ g) := by
+  let i := (⊥ : T.Subcomplex).ι
+  have : Small.{u} (relativeCellComplexOfMono.Cell i d) :=
+    small_of_injective (f := fun c ↦ c.simplex) (fun c c' h ↦ relativeCellComplexOfMono.Cell.ext h)
+  refine SectionsIn.of_isPushout hp hfib (relativeCellComplexOfMono.isPushout i d) _ ?_ ?_ ?_
+  · rw [← Category.assoc, Subcomplex.homOfLE_ι]
+    exact hskel T g
+  · exact SectionsIn.of_isColimit_cofan (coproductIsCoproduct _) _ (fun _ ↦ hsimplex _)
+  · exact SectionsIn.of_isColimit_cofan (coproductIsCoproduct _) _ (fun _ ↦ hboundary _)
+
+/-- Sections over all `d`-skeleta from sections over simplices of dimension `< d` and over
+boundaries of dimension `< d`. -/
+theorem sectionsIn_skeletonStage {X S : SSet.{v}} {p : X ⟶ S}
+    (hp : categoricalFibrations p) (hfib : ∀ s, C.Obj (vertexSections p s)) (d : ℕ)
+    (hsimplex : ∀ e < d, ∀ σ : (Δ[e] : SSet.{v}) ⟶ S, C.SectionsIn p σ)
+    (hboundary : ∀ e < d, ∀ σ : (boundary.{v} e : SSet.{v}) ⟶ S,
+      C.SectionsIn p σ)
+    (T : SSet.{v}) [∀ n : SimplexCategoryᵒᵖ, Small.{u} (T.obj n)] (g : T ⟶ S) :
+    C.SectionsIn p ((skeletonStage T d).ι ≫ g) := by
+  induction d generalizing T with
+  | zero =>
+    have h : skeletonStage T 0 = ⊥ := by simp [skeletonStage]
+    refine SectionsIn.of_iso (Subcomplex.eqToIso h.symm) _ ?_
+    exact sectionsIn_bot _
+  | succ d ih =>
+    exact sectionsIn_skeletonStage_succ hp hfib d (hsimplex d (by lia)) (hboundary d (by lia))
+      (fun T _ g ↦ ih (fun e he ↦ hsimplex e (by lia)) (fun e he ↦ hboundary e (by lia)) T g) T g
+
+/-- A shape of dimension `< d` is its own `d`-skeleton. -/
+theorem SectionsIn.of_skeletonStage {X S : SSet.{v}} {p : X ⟶ S} {T : SSet.{v}} (d : ℕ)
+    [T.HasDimensionLT d] (g : T ⟶ S) (h : C.SectionsIn p ((skeletonStage T d).ι ≫ g)) :
+    C.SectionsIn p g := by
+  have htop : skeletonStage T d = ⊤ := by
+    rw [Subcomplex.eq_top_iff_of_hasDimensionLT _ d]
+    intro e he x _
+    rw [skeletonOfMono_obj_eq_top _ he]
+    trivial
+  refine SectionsIn.of_iso (Subcomplex.eqToIso htop ≪≫ Subcomplex.topIso T) g ?_
+  exact h
+
+/-- **Reduction to edges (the case `E = ∅` of HTT Proposition 5.4.7.11).** If the sections over
+every edge of `S` lie in `C`, then so do the sections over every small shape. -/
+theorem sectionsIn_of_edges {X S : SSet.{v}} {p : X ⟶ S}
+    (hp : categoricalFibrations p) (hfib : ∀ s, C.Obj (vertexSections p s))
+    (hedge : ∀ σ : (Δ[1] : SSet.{v}) ⟶ S, C.SectionsIn p σ)
+    (T : SSet.{v}) [∀ n : SimplexCategoryᵒᵖ, Small.{u} (T.obj n)] (g : T ⟶ S) :
+    C.SectionsIn p g := by
+  have key : ∀ d, (∀ e < d, ∀ σ : (Δ[e] : SSet.{v}) ⟶ S, C.SectionsIn p σ) ∧
+      ∀ e < d, ∀ σ : (boundary.{v} e : SSet.{v}) ⟶ S, C.SectionsIn p σ := by
+    intro d
+    induction d with
+    | zero => exact ⟨fun e he ↦ absurd he (by lia), fun e he ↦ absurd he (by lia)⟩
+    | succ d ih =>
+      have hsk : ∀ (T : SSet.{v}) [∀ n : SimplexCategoryᵒᵖ, Small.{u} (T.obj n)] (g : T ⟶ S),
+          C.SectionsIn p ((skeletonStage T d).ι ≫ g) :=
+        fun T _ g ↦ sectionsIn_skeletonStage hp hfib d ih.1 ih.2 T g
+      have hb : ∀ σ : (boundary.{v} d : SSet.{v}) ⟶ S, C.SectionsIn p σ :=
+        fun σ ↦ SectionsIn.of_skeletonStage d σ (hsk _ σ)
+      have hs : ∀ σ : (Δ[d] : SSet.{v}) ⟶ S, C.SectionsIn p σ := by
+        intro σ
+        match d, σ, hsk with
+        | 0, σ, _ => exact sectionsIn_vertex C hfib σ
+        | 1, σ, _ => exact hedge σ
+        | n + 2, σ, hsk =>
+          exact SectionsIn.of_horn hp n σ (SectionsIn.of_skeletonStage (n + 2) _ (hsk _ _))
+      refine ⟨fun e he ↦ ?_, fun e he ↦ ?_⟩
+      · rcases Nat.lt_succ_iff_lt_or_eq.1 he with he | rfl
+        exacts [ih.1 e he, hs]
+      · rcases Nat.lt_succ_iff_lt_or_eq.1 he with he | rfl
+        exacts [ih.2 e he, hb]
+  have hc := (relativeCellComplex T).isColimit
+  have : ∀ n, Mono ((relativeCellComplex T).F.map (homOfLE (Nat.le_succ n))) := fun n ↦ by
+    exact Subcomplex.mono_homOfLE ((skeletonOfMono _).monotone (Nat.le_succ n))
+  exact SectionsIn.of_isColimit_nat hp hfib hc g
+    (fun n ↦ sectionsIn_skeletonStage hp hfib n (key n).1 (key n).2 T g)
+
 end LimitClosedCatSubcategory
 
 /-! ### The printed statement -/
