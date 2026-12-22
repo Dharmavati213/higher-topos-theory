@@ -1370,3 +1370,4 @@ public import HigherToposTheory.Chapter7.LocalHomotopyDimensionHypercomplete
 public import HigherToposTheory.Chapter5.IndObjects
 public import HigherToposTheory.Foundations.SimplicialHomotopyGroups
 public import HigherToposTheory.Foundations.HomotopyAdditionTheorem
+public import HigherToposTheory.Foundations.SimplicialHomotopyInvariance

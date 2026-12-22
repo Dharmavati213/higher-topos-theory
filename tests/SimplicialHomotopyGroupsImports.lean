@@ -2,6 +2,7 @@ module
 
 import HigherToposTheory.Foundations.SimplicialHomotopyGroups
 import HigherToposTheory.Foundations.HomotopyAdditionTheorem
+import HigherToposTheory.Foundations.SimplicialHomotopyInvariance
 
 /-!
 Narrow-import witnesses for the simplicial homotopy groups of Kan complexes: the group and
@@ -43,7 +44,18 @@ example : List Lean.Name :=
     ``SimplicialHomotopyGroup.Realizes.of_table,
     ``SimplicialHomotopyGroup.HomotopyAddition.Window.fill,
     ``SimplicialHomotopyGroup.HomotopyAddition.Window.push,
-    ``SimplicialHomotopyGroup.HomotopyAddition.mk_mul_mk_of_mulStruct_at]
+    ``SimplicialHomotopyGroup.HomotopyAddition.mk_mul_mk_of_mulStruct_at,
+    ``SimplicialHomotopyGroup.mk_eq_mk_of_relStruct_at,
+    ``SimplicialHomotopyGroup.mk_eq_mk_of_homotopy,
+    ``SimplicialHomotopyGroup.ofHomotopyClass_surjective,
+    ``SimplicialHomotopyGroup.map_eq_map_of_homotopy,
+    ``SimplicialHomotopyGroup.map_bijective_of_homotopyEquiv]
+
+/-- A homotopy `Δ[2] ⊗ Δ[1] ⟶ X` relative to `∂Δ[2]` identifies classes in `π₂`. -/
+example (X : SSet.{u}) [KanComplex X] (x : X _⦋0⦌) (p q : X.PtSimplex 2 x)
+    (H : RelativeMorphism.Homotopy p q) :
+    SimplicialHomotopyGroup.mk p = SimplicialHomotopyGroup.mk q :=
+  SimplicialHomotopyGroup.mk_eq_mk_of_homotopy H
 
 /-- The homotopy addition theorem in dimension `4`: a `5`-simplex with pointed faces. -/
 example (X : SSet.{u}) [KanComplex X] (x : X _⦋0⦌) (σ : Δ[5] ⟶ X)
