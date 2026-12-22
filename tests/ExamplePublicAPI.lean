@@ -1472,3 +1472,14 @@ example : List Lean.Name :=
     ``isRightAnodyne_of_section_fixedHomotopy,
     ``exists_fiberwiseHomotopy_section_not_leftAnodyne,
     ``exists_fiberwiseHomotopy_section_not_rightAnodyne]
+
+-- CompactlyGeneratedCategories
+example : List Lean.Name :=
+  [``HigherToposTheory.IsKappaCompactlyGeneratedQuasicategory,
+    ``HigherToposTheory.PreservesSmallLimitDiagrams,
+    ``HigherToposTheory.catInfinity.edgeSatisfies_iff,
+    ``HigherToposTheory.catInfinity.edgeEquiv_constantNerveEdge,
+    ``HigherToposTheory.mem_catInfinitySubcategory_zero_iff,
+    ``HigherToposTheory.mem_catInfinitySubcategory_one_iff,
+    ``HigherToposTheory.prRKappa,
+    ``HigherToposTheory.prLKappa]
