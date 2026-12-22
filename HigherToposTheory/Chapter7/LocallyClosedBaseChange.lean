@@ -334,15 +334,15 @@ closed embeddings, with more general coefficients). Let
 ```
 be a commutative square of topological spaces such that `W` maps onto the fibre product, where `X`
 and `Y` are locally compact Hausdorff spaces, `p` is proper, and `i` and `i'` are embeddings.
-Suppose that the image of `i` is locally closed. Then `Z` and `W` are locally compact Hausdorff
-spaces, `p'` is proper, and the square of direct images
+Suppose that the image of `i` is locally closed. Then the square of direct images
 ```
   Shv(W; C) --i'_*--> Shv(X; C)
      |p'_*               |p_*
   Shv(Z; C) --i_*-->  Shv(Y; C)
 ```
 is left adjointable: the canonical map `i^* p_* ⟶ p'_* i'^*`, the mate of `p_* i'_* = i_* p'_*`, is
-an equivalence. -/
+an equivalence. The assumptions of the source on `Z`, `W` and `p'` follow from the others: `Z` and
+`W` are locally compact Hausdorff spaces, and `p'` is proper. -/
 theorem isLeftAdjointableSquare_sheafDirectImage_locallyClosed {i : C(Z, Y)} {p' : C(W, Z)}
     {i' : C(W, X)} {C : SSet.{u}} [C.Quasicategory] (hC : HasLeftExactFilteredColimits.{u, v} C)
     (hLim : AdmitsSmallLimits.{u, v} C) (hp : IsProperMap p) (hi : IsEmbedding i)

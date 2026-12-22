@@ -555,15 +555,9 @@ theorem kSheafDirectImage_square [LocallyCompactSpace X]
     (hp : IsProperMap p) (hp' : IsProperMap p') (hi : IsProperMap i) (hi' : IsProperMap i')
     (h : ∀ w, p (i' w) = i (p' w)) : kSheafDirectImage hi' C ≫ kSheafDirectImage hp C =
       kSheafDirectImage hp' C ≫ kSheafDirectImage hi C := by
-  have hset : (preimageCompacts hi').comp (preimageCompacts hp) =
-      (preimageCompacts hp').comp (preimageCompacts hi) :=
-    OrderHom.ext _ _ (funext fun K ↦ Subtype.ext (Set.ext fun w ↦
-      iff_of_eq (congrArg (· ∈ K.1) (h w))))
-  apply (cancel_mono (kSheaves Y C).ι).1
-  rw [Category.assoc, Category.assoc, kSheafDirectImage_ι, kSheafDirectImage_ι,
-    kSheafDirectImage_ι_assoc, kSheafDirectImage_ι_assoc, ← NatTrans.comp_app,
-    ← NatTrans.comp_app, ← MonoidalClosed.pre_map, ← MonoidalClosed.pre_map, opNerve_comp,
-    opNerve_comp, hset]
+  have hc : p.comp i' = i.comp p' := ContinuousMap.ext h
+  rw [← kSheafDirectImage_comp hi' C hp, ← kSheafDirectImage_comp hp' C hi]
+  simp only [hc]
 
 /-- **Proper base change for `K`-sheaves along a closed embedding**
 ([HTT Corollary 7.3.1.18](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=774)). Let

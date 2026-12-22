@@ -47,7 +47,7 @@ column preserves them, and hence so does the left column. For a point `Y` this i
 
 - `kSheafDirectImage hp C : Shv_K(X; C) ⟶ Shv_K(Y; C)`, with the sheaf condition
   `KSheafLocality.IsKSheaf.comp_preimageCompactsNerve`. It exists for every quasicategory `C`.
-  `kSheafDirectImage_comp`: it is functorial in `p`.
+  `kSheafDirectImage_comp`: it is compatible with composition in `p`.
 - `compactOrOpenDirectImage hp C : Shv_KU(X; C) ⟶ Shv_KU(Y; C)`, with the two commutative squares
   `compactOrOpenDirectImage_restrictionToSheaves` and
   `compactOrOpenDirectImage_restrictionToKSheaves`.
