@@ -1308,3 +1308,4 @@ public import HigherToposTheory.Chapter7.LeftExactFilteredColimits
 public import HigherToposTheory.Chapter7.KSheavesToSheaves
 public import HigherToposTheory.Chapter7.PosetSquareFamilies
 public import HigherToposTheory.Chapter7.SheavesToKSheaves
+public import HigherToposTheory.Chapter7.SheavesAndKSheaves
