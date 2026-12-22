@@ -1,10 +1,12 @@
 module
 
-public import HigherToposTheory.Chapter5.CompactLeftFibrationLimits
+public import HigherToposTheory.Chapter5.CompactLeftFibrationProducts
 public import LeanFormalizations.Quasicategories.CardinalSmallness
 public import HigherToposTheory.Chapter2.UndercategoryLeftFibration
 public import HigherToposTheory.Chapter4.FatUndercategoryEquivalence
 import HigherToposTheory.Chapter5.CorepresentableDiagramComparison
+import HigherToposTheory.Chapter5.CompactArrowObjects
+import HigherToposTheory.Chapter5.CompactObjectsInTowers
 import HigherToposTheory.Chapter2.CovariantGeometricEquivalence
 import HigherToposTheory.Chapter2.CartesianMappingFibers
 import HigherToposTheory.Chapter2.UndercategoryFibers
@@ -43,11 +45,12 @@ We argue directly on the skeletal cell decomposition `SSet.relativeCellComplex K
 2. By induction on `n`, every `κ`-small simplicial set `K` of dimension `< n` satisfies the
    conclusion: `n = 0` gives the identity left fibration `C ⟶ C`, and the cell attachment
    pushout for `n + 1` writes `C_{p/}` as a pullback along a left fibration of `κ`-small
-   products of already-compact left fibrations, closed by `CompactLeftFibrationLimits`.
+   products of already-compact left fibrations, closed by `IsKappaCompactLeftFibration.pi`
+   and `IsKappaCompactLeftFibration.of_isPullback`.
 3. If `κ = ℵ₀`, every `κ`-small simplicial set is finite and hence finite-dimensional.
    If `ℵ₀ < κ`, `K` is the sequential colimit of its skeleta, expressing `C_{p/}` as the
    strict inverse limit of a tower of `κ`-compact left fibrations with left-fibration
-   transitions, closed by `IsKappaCompactLeftFibration.limit_tower`.
+   transitions, closed by `isKappaCompactLeftFibration_limit_of_tower`.
 -/
 
 @[expose] public section
@@ -363,7 +366,7 @@ private theorem isKappaCompactLeftFibration_pushout {A B D E C : SSet.{u}} {κ :
     (U.rightOp.map_isPushout hpoOver).unop
   have hlLeft : leftFibrations (U.map g₀.op).left := leftFibrations_overRestrict (b ≫ p) l hw
   have hpbC : IsKappaCompactLeftFibration.{u, v, w} κ (pullback (U.map g₀.op) (U.map f₀.op)) :=
-    IsKappaCompactLeftFibration.pullback_of_leftFibrations (U.map g₀.op) (U.map f₀.op) hD hB hA hlLeft
+    IsKappaCompactLeftFibration.of_isPullback (IsPullback.of_hasPullback _ _) hlLeft hD hB hA
   exact isKappaCompactLeftFibration_of_iso hpb.isoPullback.symm hpbC
 
 private theorem hasDimensionLT_skeletonOfMono_bot (K : SSet.{u}) (n : ℕ) :
@@ -540,7 +543,7 @@ theorem isKappaCompactLeftFibration_simplicialUndercategoryProjection
           (Subcomplex.homOfLE ((SSet.skeletonOfMono i).monotone (Nat.le_add_right n 1)))
           ((SSet.skeletonOfMono i (n + 1)).ι ≫ p))
     exact isKappaCompactLeftFibration_of_iso e.symm
-      (IsKappaCompactLeftFibration.limit_tower hκUnc T hTobj hTstep)
+      (isKappaCompactLeftFibration_limit_of_tower hκUnc T (hTobj 0).2.1 hTstep hTobj)
 
 /-- Equivalent fat-undercategory formulation of HTT Corollary 5.3.4.14: under the same
 hypotheses, the left fibration `C^{p/} ⟶ C` is `κ`-compact. -/
