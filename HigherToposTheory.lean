@@ -1192,6 +1192,7 @@ public import HigherToposTheory.Chapter6.CechMonomorphism
 public import HigherToposTheory.Chapter6.CechDecalage
 public import HigherToposTheory.Chapter6.SquareShapeComparison
 public import HigherToposTheory.Chapter6.CechShiftedSquares
+public import HigherToposTheory.Chapter6.InfinitySubobjects
 public import HigherToposTheory.Chapter6.EffectiveEpimorphismDescent
 public import HigherToposTheory.Chapter6.EffectiveGroupoidEfficiency
 public import HigherToposTheory.Chapter1.LowerSubtreeUnion
