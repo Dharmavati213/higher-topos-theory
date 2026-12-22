@@ -96,7 +96,9 @@ theorem eilenbergMacLaneObjects_le_pointedObjects (n : ℕ) :
 
 /-! ### Finite products -/
 
-private theorem exists_eval_limits (hC : ConnectivityAmbient C) {K : SSet.{u}} [K.Finite]
+/-- The two evaluations `Fun(Δ¹, C) ⟶ C` take finite limit diagrams to limit diagrams. -/
+theorem ConnectivityAmbient.isLimitDiagram_comp_arrowEndpoint (hC : ConnectivityAmbient C)
+    {K : SSet.{u}} [K.Finite]
     {q : simplicialJoin (Δ[0] : SSet.{u}) K ⟶ (ihom (Δ[1] : SSet.{u})).obj C}
     (hq : IsLimitDiagram q) (i : Fin 2) : IsLimitDiagram (q ≫ arrowEndpoint C i) := by
   let := hC.quasicategory
@@ -104,8 +106,8 @@ private theorem exists_eval_limits (hC : ConnectivityAmbient C) {K : SSet.{u}} [
     (stdSimplex.obj₀Equiv.symm i)
 
 /-- **HTT Remark 7.2.2.3**, for the exactness properties used in the proof. The cone point of a
-finite product diagram of Eilenberg-MacLane objects of degree `n` is an Eilenberg-MacLane object of degree
-`n`. The family may be empty. -/
+finite product diagram of Eilenberg-MacLane objects of degree `n` is an Eilenberg-MacLane object of
+degree `n`. The family may be empty. -/
 theorem ConnectivityAmbient.isEilenbergMacLaneObject_of_isProductDiagram
     (hC : ConnectivityAmbient C) {n : ℕ} {A : Type u} [Finite A]
     {q : simplicialJoin (Δ[0] : SSet.{u}) (nerve (Discrete A)) ⟶ (ihom (Δ[1] : SSet.{u})).obj C}
@@ -114,8 +116,8 @@ theorem ConnectivityAmbient.isEilenbergMacLaneObject_of_isProductDiagram
     IsEilenbergMacLaneObject n (limitConeApex q) := by
   let := hC.quasicategory
   have : (nerve (Discrete A)).Finite := SSet.finite_of_iso (discreteNerveIsoCoproduct A).symm
-  have h₀ := exists_eval_limits hC hq 0
-  have h₁ := exists_eval_limits hC hq 1
+  have h₀ := hC.isLimitDiagram_comp_arrowEndpoint hq 0
+  have h₁ := hC.isLimitDiagram_comp_arrowEndpoint hq 1
   have hv (v : (nerve (Discrete A)) _⦋0⦌) : ∃ a, discreteVertex a = v :=
     ⟨(nerveEquiv v).as, ComposableArrows.ext₀ rfl⟩
   refine ⟨(isTruncatedObject_neg_two_iff_isFinal _).1 (h₀.isTruncatedObject fun v ↦ ?_),
