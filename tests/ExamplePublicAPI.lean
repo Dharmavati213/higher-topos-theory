@@ -6,6 +6,15 @@ import HigherToposTheory
 
 open CategoryTheory HigherToposTheory SSet
 
+-- CoherentUnstraighteningMovingHom
+example : List Lean.Name := [
+  ``coherentUnstraighteningRightFibrationFunctor_isEquivalence,
+  ``sliceEnrichedMappingRestrictionTo_eq,
+  ``coherentUnstraighteningEnrichedHom_isPullback,
+  ``coherentUnstraighteningEnrichedHom_gluing_fibration,
+  ``coherentUnstraighteningEnrichedHomOnBaseChange,
+  ``coherentUnstraighteningEnrichedHom_glue_parameter]
+
 -- The original pushout and its undercategory mapping comparison
 example : List Lean.Name :=
   [``PushoutUndercategoryMapping.mappingIso, ``PushoutUndercategoryMapping.top_eq_arrowCone,
