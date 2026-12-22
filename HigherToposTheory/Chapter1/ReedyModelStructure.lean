@@ -56,16 +56,16 @@ section RelativeMatching
 variable {A : Type w} [Category.{z} A] (R : ReedyCategory J)
 
 /-- The map on matching objects induced by a natural transformation of diagrams. -/
-noncomputable def matchingLimitMap {F G : J ⥤ A} (f : F ⟶ G) (j : J)
+noncomputable def matchingObjectMap {F G : J ⥤ A} (f : F ⟶ G) (j : J)
     [HasLimit (R.matchingDiagram F j)] [HasLimit (R.matchingDiagram G j)] :
     R.matchingObject F j ⟶ R.matchingObject G j :=
   limMap (Functor.whiskerLeft (R.matchingIndexToBase j) f)
 
 @[reassoc (attr := simp)]
-theorem matchingLimitMap_π {F G : J ⥤ A} (f : F ⟶ G) (j : J)
+theorem matchingObjectMap_π {F G : J ⥤ A} (f : F ⟶ G) (j : J)
     [HasLimit (R.matchingDiagram F j)] [HasLimit (R.matchingDiagram G j)]
     (a : R.MatchingIndex j) :
-    R.matchingLimitMap f j ≫ limit.π (R.matchingDiagram G j) a =
+    R.matchingObjectMap f j ≫ limit.π (R.matchingDiagram G j) a =
       limit.π (R.matchingDiagram F j) a ≫ f.app a.obj.right :=
   limMap_π _ _
 
@@ -73,31 +73,31 @@ set_option backward.isDefEq.respectTransparency false in
 /-- Naturality of the canonical matching map with respect to a natural transformation. -/
 theorem matchingSquare {F G : J ⥤ A} (f : F ⟶ G) (j : J)
     [HasLimit (R.matchingDiagram F j)] [HasLimit (R.matchingDiagram G j)] :
-    f.app j ≫ R.matchingMap G j = R.matchingMap F j ≫ R.matchingLimitMap f j := by
+    f.app j ≫ R.matchingMap G j = R.matchingMap F j ≫ R.matchingObjectMap f j := by
   apply limit.hom_ext
   intro a
-  rw [Category.assoc, matchingMap_π, Category.assoc, matchingLimitMap_π,
+  rw [Category.assoc, matchingMap_π, Category.assoc, matchingObjectMap_π,
     ← Category.assoc, matchingMap_π]
   exact (f.naturality a.obj.hom).symm
 
 /-- The original relative matching map `F(j) ⟶ G(j) ×_{M_j(G)} M_j(F)` of HTT A.2.9.19. -/
 noncomputable def relativeMatchingMap {F G : J ⥤ A} (f : F ⟶ G) (j : J)
     [HasLimit (R.matchingDiagram F j)] [HasLimit (R.matchingDiagram G j)]
-    [HasPullback (R.matchingMap G j) (R.matchingLimitMap f j)] :
-    F.obj j ⟶ pullback (R.matchingMap G j) (R.matchingLimitMap f j) :=
+    [HasPullback (R.matchingMap G j) (R.matchingObjectMap f j)] :
+    F.obj j ⟶ pullback (R.matchingMap G j) (R.matchingObjectMap f j) :=
   pullback.lift (f.app j) (R.matchingMap F j) (R.matchingSquare f j)
 
 @[reassoc (attr := simp)]
 theorem relativeMatchingMap_fst {F G : J ⥤ A} (f : F ⟶ G) (j : J)
     [HasLimit (R.matchingDiagram F j)] [HasLimit (R.matchingDiagram G j)]
-    [HasPullback (R.matchingMap G j) (R.matchingLimitMap f j)] :
+    [HasPullback (R.matchingMap G j) (R.matchingObjectMap f j)] :
     R.relativeMatchingMap f j ≫ pullback.fst _ _ = f.app j :=
   pullback.lift_fst _ _ _
 
 @[reassoc (attr := simp)]
 theorem relativeMatchingMap_snd {F G : J ⥤ A} (f : F ⟶ G) (j : J)
     [HasLimit (R.matchingDiagram F j)] [HasLimit (R.matchingDiagram G j)]
-    [HasPullback (R.matchingMap G j) (R.matchingLimitMap f j)] :
+    [HasPullback (R.matchingMap G j) (R.matchingObjectMap f j)] :
     R.relativeMatchingMap f j ≫ pullback.snd _ _ = R.matchingMap F j :=
   pullback.lift_snd _ _ _
 
@@ -107,31 +107,31 @@ variable [HasLimitsOfSize.{v, max u v} A] [HasPullbacks A]
 
 omit [HasPullbacks A] in
 set_option backward.isDefEq.respectTransparency false in
-private theorem matchingLimitMap_comp_iso {F G : J ⥤ A} (f : F ⟶ G) (j : J) :
-    (R.matchingIsoOppositeLatching F j).inv ≫ R.matchingLimitMap f j ≫
+private theorem matchingObjectMap_comp_iso {F G : J ⥤ A} (f : F ⟶ G) (j : J) :
+    (R.matchingIsoOppositeLatching F j).inv ≫ R.matchingObjectMap f j ≫
         (R.matchingIsoOppositeLatching G j).hom =
       (rightSieveColimitMap (NatTrans.op f) (R.op.latchingObjects (Opposite.op j))).unop := by
   apply (cancel_mono (R.matchingIsoOppositeLatching G j).inv).1
   rw [Category.assoc, Category.assoc, Iso.hom_inv_id, Category.comp_id]
   apply limit.hom_ext
   intro a
-  rw [Category.assoc, Category.assoc, matchingLimitMap_π, ← Category.assoc,
+  rw [Category.assoc, Category.assoc, matchingObjectMap_π, ← Category.assoc,
     matchingIsoOppositeLatching_inv_π, matchingIsoOppositeLatching_inv_π,
     ← unop_comp, rightSieveColimitMap_ι]
   rfl
 
 omit [HasPullbacks A] in
-theorem matchingLimitMap_op_iso {F G : J ⥤ A} (f : F ⟶ G) (j : J) :
-    (R.matchingIsoOppositeLatching G j).hom.op ≫ (R.matchingLimitMap f j).op =
+theorem matchingObjectMap_op_iso {F G : J ⥤ A} (f : F ⟶ G) (j : J) :
+    (R.matchingIsoOppositeLatching G j).hom.op ≫ (R.matchingObjectMap f j).op =
       rightSieveColimitMap (NatTrans.op f) (R.op.latchingObjects (Opposite.op j)) ≫
         (R.matchingIsoOppositeLatching F j).hom.op := by
   apply Quiver.Hom.unop_inj
   simp only [unop_comp, Quiver.Hom.unop_op]
-  have h := matchingLimitMap_comp_iso R f j
+  have h := matchingObjectMap_comp_iso R f j
   calc
-    R.matchingLimitMap f j ≫ (R.matchingIsoOppositeLatching G j).hom
+    R.matchingObjectMap f j ≫ (R.matchingIsoOppositeLatching G j).hom
         = (R.matchingIsoOppositeLatching F j).hom ≫
-            ((R.matchingIsoOppositeLatching F j).inv ≫ R.matchingLimitMap f j ≫
+            ((R.matchingIsoOppositeLatching F j).inv ≫ R.matchingObjectMap f j ≫
               (R.matchingIsoOppositeLatching G j).hom) := by
           simp only [Iso.hom_inv_id_assoc]
     _ = (R.matchingIsoOppositeLatching F j).hom ≫
@@ -142,19 +142,19 @@ set_option backward.isDefEq.respectTransparency false in
 /-- The pullback in the relative matching map corresponds oppositely to the pushout in
 the relative latching map of the opposite natural transformation. -/
 noncomputable def relativeMatchingPullbackOpIso {F G : J ⥤ A} (f : F ⟶ G) (j : J) :
-    Opposite.op (pullback (R.matchingMap G j) (R.matchingLimitMap f j)) ≅
+    Opposite.op (pullback (R.matchingMap G j) (R.matchingObjectMap f j)) ≅
       pushout (latchingMap G.op R.op (Opposite.op j))
         (rightSieveColimitMap (NatTrans.op f) (R.op.latchingObjects (Opposite.op j))) := by
-  let hp : IsPushout (R.matchingMap G j).op (R.matchingLimitMap f j).op
-      (pullback.fst (R.matchingMap G j) (R.matchingLimitMap f j)).op
-      (pullback.snd (R.matchingMap G j) (R.matchingLimitMap f j)).op :=
-    (IsPullback.of_hasPullback (R.matchingMap G j) (R.matchingLimitMap f j)).op.flip
+  let hp : IsPushout (R.matchingMap G j).op (R.matchingObjectMap f j).op
+      (pullback.fst (R.matchingMap G j) (R.matchingObjectMap f j)).op
+      (pullback.snd (R.matchingMap G j) (R.matchingObjectMap f j)).op :=
+    (IsPullback.of_hasPullback (R.matchingMap G j) (R.matchingObjectMap f j)).op.flip
   let eG : colimit (R.oppositeLatchingDiagram G j) ≅ Opposite.op (R.matchingObject G j) :=
     (R.matchingIsoOppositeLatching G j).op
   let eF : colimit (R.oppositeLatchingDiagram F j) ≅ Opposite.op (R.matchingObject F j) :=
     (R.matchingIsoOppositeLatching F j).op
   refine hp.isoPushout ≪≫
-    asIso (pushout.map (R.matchingMap G j).op (R.matchingLimitMap f j).op
+    asIso (pushout.map (R.matchingMap G j).op (R.matchingObjectMap f j).op
       (latchingMap G.op R.op (Opposite.op j))
       (rightSieveColimitMap (NatTrans.op f) (R.op.latchingObjects (Opposite.op j)))
       (𝟙 (Opposite.op (G.obj j))) eF.inv eG.inv ?_ ?_)
@@ -168,7 +168,7 @@ noncomputable def relativeMatchingPullbackOpIso {F G : J ⥤ A} (f : F ⟶ G) (j
     rw [Iso.hom_inv_id_assoc]
     apply (cancel_mono eF.hom).1
     rw [Category.assoc, Category.assoc, Iso.inv_hom_id, Category.comp_id]
-    exact matchingLimitMap_op_iso R f j
+    exact matchingObjectMap_op_iso R f j
 
 set_option backward.isDefEq.respectTransparency false in
 /-- The opposite of the relative matching map is isomorphic in `Arrow Aᵒᵖ` to the
@@ -178,12 +178,12 @@ noncomputable def relativeMatchingMapOpIso {F G : J ⥤ A} (f : F ⟶ G) (j : J)
       Arrow.mk (relativeLatchingMap (NatTrans.op f) R.op (Opposite.op j)) := by
   refine Arrow.isoMk (R.relativeMatchingPullbackOpIso f j) (Iso.refl _) ?_
   rw [Iso.refl_hom, Category.comp_id]
-  let hp : IsPushout (R.matchingMap G j).op (R.matchingLimitMap f j).op
-      (pullback.fst (R.matchingMap G j) (R.matchingLimitMap f j)).op
-      (pullback.snd (R.matchingMap G j) (R.matchingLimitMap f j)).op :=
-    (IsPullback.of_hasPullback (R.matchingMap G j) (R.matchingLimitMap f j)).op.flip
+  let hp : IsPushout (R.matchingMap G j).op (R.matchingObjectMap f j).op
+      (pullback.fst (R.matchingMap G j) (R.matchingObjectMap f j)).op
+      (pullback.snd (R.matchingMap G j) (R.matchingObjectMap f j)).op :=
+    (IsPullback.of_hasPullback (R.matchingMap G j) (R.matchingObjectMap f j)).op.flip
   apply hp.hom_ext
-  · have h1 : (pullback.fst (R.matchingMap G j) (R.matchingLimitMap f j)).op ≫
+  · have h1 : (pullback.fst (R.matchingMap G j) (R.matchingObjectMap f j)).op ≫
         (R.relativeMatchingPullbackOpIso f j).hom = pushout.inl _ _ := by
       simp only [relativeMatchingPullbackOpIso, Iso.trans_hom, IsPushout.inl_isoPushout_hom_assoc,
         asIso_hom, pushout.inl_desc, Category.id_comp]
@@ -193,7 +193,7 @@ noncomputable def relativeMatchingMapOpIso {F G : J ⥤ A} (f : F ⟶ G) (j : J)
     rw [← Category.assoc, h1, relativeLatchingMap, pushout.inl_desc, ← op_comp,
       relativeMatchingMap_fst]
     rfl
-  · have h2 : (pullback.snd (R.matchingMap G j) (R.matchingLimitMap f j)).op ≫
+  · have h2 : (pullback.snd (R.matchingMap G j) (R.matchingObjectMap f j)).op ≫
         (R.relativeMatchingPullbackOpIso f j).hom =
         (R.matchingIsoOppositeLatching F j).op.inv ≫ pushout.inr _ _ := by
       simp only [relativeMatchingPullbackOpIso, Iso.trans_hom, IsPushout.inr_isoPushout_hom_assoc,
@@ -579,10 +579,10 @@ theorem hasLiftingProperty_of_relativeLatching_relativeMatching
     have gM_π (b : R.MatchingIndex j) :
         gM ≫ limit.π (R.matchingDiagram X j) b = G.map b.obj.hom ≫ s.app b.obj.right (hMdom b) :=
       limit.lift_π _ _
-    have hbot : bot.app j ≫ R.matchingMap Y j = gM ≫ R.matchingLimitMap g j := by
+    have hbot : bot.app j ≫ R.matchingMap Y j = gM ≫ R.matchingObjectMap g j := by
       apply limit.hom_ext
       intro b
-      rw [Category.assoc, matchingMap_π, Category.assoc, matchingLimitMap_π,
+      rw [Category.assoc, matchingMap_π, Category.assoc, matchingObjectMap_π,
         ← Category.assoc, gM_π, Category.assoc, s.right, bot.naturality]
     let lbot := pullback.lift (bot.app j) gM hbot
     let lsq : CommSq ltop (relativeLatchingMap f R j) (R.relativeMatchingMap g j) lbot :=
