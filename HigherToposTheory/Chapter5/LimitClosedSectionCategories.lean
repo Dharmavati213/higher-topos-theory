@@ -6,6 +6,7 @@ public import HigherToposTheory.Chapter4.SectionSpaceGluing
 public import HigherToposTheory.Chapter5.CocartesianSectionPullback
 import LeanFormalizations.Quasicategories.CategoricalAnodyneRestriction
 import Mathlib.CategoryTheory.LiftingProperties.ParametrizedAdjunction
+import LeanFormalizations.Quasicategories.CategoricalTrivialFibrations
 
 /-!
 # Sections of locally coCartesian fibrations in limit-closed subcategories of `Ĉat∞`
@@ -299,23 +300,83 @@ theorem SectionsIn.of_isPushout {X S A B T T' : SSet.{v}} {p : X ⟶ S}
   obtain ⟨t, rfl⟩ | ⟨y, rfl⟩ := isPushout_vertex_cases h x
   exacts [h₁ t, h₂ y]
 
-/-- **Equivalence step.** If restriction along `k : A ⟶ T` is a categorical equivalence of
+/-- **Equivalence step.** If restriction along `k : A ⟶ T` is a trivial Kan fibration of
 section spaces and every vertex of `T` comes from `A`, then sections over `T` lie in `C` when
 those over `A` do. -/
-theorem SectionsIn.of_restriction_categoricalEquivalence {X S A T : SSet.{v}} {p : X ⟶ S}
-    (k : A ⟶ T) (g : T ⟶ S)
-    [(sectionSpace p g).Quasicategory]
-    (hk : categoricalEquivalences (sectionSpaceRestriction k p g))
+theorem SectionsIn.of_restriction_trivialKanFibration {X S A T : SSet.{v}} {p : X ⟶ S}
+    (k : A ⟶ T) (g : T ⟶ S) (hk : trivialKanFibrations (sectionSpaceRestriction k p g))
     (hsurj : Function.Surjective (k.app (op ⦋0⦌))) (hA : C.SectionsIn p (k ≫ g)) :
     C.SectionsIn p g := by
+  let := C.quasicategory_of_obj hA.1
+  rw [trivialKanFibrations_eq_rlp_monomorphisms, ← categoricalFibrations_inf_categoricalEquivalences]
+    at hk
+  let : InnerFibration (sectionSpaceRestriction k p g) :=
+    ((quasicategoryIsofibrations_iff _).1
+      ((categoricalFibrations_iff_quasicategoryIsofibrations _).1 hk.1)).1
+  let : (sectionSpace p g).Quasicategory := quasicategory_of_innerFibration (sectionSpaceRestriction k p g)
   have hT : C.Obj (sectionSpace p g) :=
-    C.obj_of_categoricalEquivalence_source _ hA.1 hk
+    C.obj_of_categoricalEquivalence_source _ hA.1 hk.2
   refine ⟨hT, fun hZ f ↦ ?_⟩
-  rw [C.mor_iff_comp_of_categoricalEquivalence _ hT hA.1 hk, hA.2 hZ]
+  rw [C.mor_iff_comp_of_categoricalEquivalence _ hT hA.1 hk.2, hA.2 hZ]
   simp only [Category.assoc, sectionSpaceRestriction_sectionEvaluation]
   refine ⟨fun h x ↦ ?_, fun h a ↦ h _⟩
   obtain ⟨a, rfl⟩ := hsurj x
   exact h a
+
+/-- Sections over isomorphic shapes. -/
+theorem SectionsIn.of_iso {X S T T' : SSet.{v}} {p : X ⟶ S} (e : T ≅ T') (g : T' ⟶ S)
+    (h : C.SectionsIn p (e.hom ≫ g)) : C.SectionsIn p g := by
+  refine h.of_restriction_trivialKanFibration e.hom g ?_ ?_
+  · have : IsIso (sectionSpaceRestriction e.hom p g) := by
+      refine ⟨sectionSpaceRestrictTo p e.inv (by simp), ?_, ?_⟩
+      · rw [← sectionSpaceRestrictTo_rfl, sectionSpaceRestrictTo_comp]
+        exact (sectionSpaceRestrictTo_congr p e.inv_hom_id _ (Category.id_comp g)).trans
+          (sectionSpaceRestrictTo_id p g _)
+      · rw [← sectionSpaceRestrictTo_rfl, sectionSpaceRestrictTo_comp]
+        exact (sectionSpaceRestrictTo_congr p e.hom_inv_id _ (Category.id_comp _)).trans
+          (sectionSpaceRestrictTo_id p _ _)
+    exact trivialKanFibrations.of_isIso _
+  · intro x
+    exact ⟨e.inv.app _ x, by simp⟩
+
+variable (C) in
+/-- Sections over a vertex: the fiber. -/
+theorem sectionsIn_vertex {X S : SSet.{v}} {p : X ⟶ S} (hfib : ∀ s, C.Obj (vertexSections p s))
+    (σ : (Δ[0] : SSet.{v}) ⟶ S) : C.SectionsIn p σ := by
+  obtain ⟨s, rfl⟩ := yonedaEquiv.symm.surjective σ
+  refine ⟨hfib s, fun hZ f ↦ ?_⟩
+  have key (t : (Δ[0] : SSet.{v}) _⦋0⦌) : C.Mor (f ≫ sectionEvaluation p (yonedaEquiv.symm s) t) ↔
+      C.Mor f := by
+    have ht : yonedaEquiv.symm t = 𝟙 (Δ[0] : SSet.{v}) := stdSimplex.isTerminalObj₀.hom_ext _ _
+    have hst : yonedaEquiv.symm ((yonedaEquiv.symm s).app _ t) = yonedaEquiv.symm s := by
+      rw [← yonedaEquiv_symm_comp, ht, Category.id_comp]
+    have he : sectionEvaluation p (yonedaEquiv.symm s) t =
+        eqToHom (congrArg (sectionSpace p) hst.symm) := by
+      rw [sectionEvaluation, sectionSpaceRestrictTo_congr p ht _ (Category.id_comp _ |>.trans hst.symm),
+        sectionSpaceRestrictTo_eq, ← sectionSpaceRestrictTo_rfl, sectionSpaceRestrictTo_id,
+        Category.id_comp]
+    rw [he, ← Category.comp_id f, Category.assoc, Category.id_comp]
+    exact C.mor_comp_eqToHom_iff hfib f _
+  simp only [key]
+  exact ⟨fun h _ ↦ h, fun h ↦ h (yonedaEquiv (𝟙 _))⟩
+
+/-- **Inner horn step.** For `n ≥ 2`, sections over `Δⁿ` lie in `C` when the sections over the
+inner horn `Λⁿ₁` do. -/
+theorem SectionsIn.of_horn {X S : SSet.{v}} {p : X ⟶ S} (hp : categoricalFibrations p) (n : ℕ)
+    (σ : (Δ[n + 2] : SSet.{v}) ⟶ S) (h : C.SectionsIn p (Λ[n + 2, 1].ι ≫ σ)) :
+    C.SectionsIn p σ := by
+  refine h.of_restriction_trivialKanFibration _ σ ?_ ?_
+  · obtain ⟨_, -, -, hpb⟩ := isPullback_sectionSpaceRestriction Λ[n + 2, 1].ι p σ
+      (Functor.PullbackObjObj.ofHasPullback internalHom Λ[n + 2, 1].ι p)
+    have hi : categoricalAnodyneExtensions Λ[n + 2, 1].ι :=
+      ⟨inferInstanceAs (Mono _), (innerAnodyneExtensions.horn_ι (n := n + 2) (i := 1)
+        (by rw [Fin.lt_def]; simp) (by rw [Fin.lt_def]; simp)).categoricalEquivalence⟩
+    rw [trivialKanFibrations_eq_rlp_monomorphisms]
+    exact MorphismProperty.of_isPullback hpb (hi.rlp_pullbackObjObjπ hp _)
+  · intro x
+    refine ⟨⟨x, ?_⟩, rfl⟩
+    rw [horn_obj_zero]
+    trivial
 
 /-- **Coproduct step.** Sections over a `u`-small coproduct of shapes lie in `C` when the
 sections over each summand do. -/
