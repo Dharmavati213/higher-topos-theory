@@ -149,7 +149,7 @@ variable {P : Type u} [CompleteLattice P]
   ⟨fun S ↦ sSup S, fun _ _ h ↦ sSup_le_sSup h⟩
 
 theorem galoisConnection_lowerSetSup :
-    GaloisConnection (lowerSetSup P) (principalLowerSet P) := fun S x ↦
+    GaloisConnection (lowerSetSup P) (principalLowerSet P) := fun _ _ ↦
   ⟨fun h _ hy ↦ (le_sSup hy).trans h, fun h ↦ sSup_le fun _ hy ↦ h hy⟩
 
 theorem lowerSetSup_principalLowerSet (x : P) :
