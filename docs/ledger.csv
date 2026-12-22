@@ -1292,7 +1292,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 6.5.3.13,Corollary,6.5.3,698,680,planned,,
 6.5.3.14,Remark,6.5.3,698,680,planned,,
 6.5.4.1,Warning,6.5.4,699,681,planned,,
-6.5.4.2,Counterexample,6.5.4,700,682,planned,,
+6.5.4.2,Counterexample,6.5.4,700,682,proved,HigherToposTheory.not_isLeftAdjointableSquare_hypercompletion_sheafDirectImage | HigherToposTheory.hypercompletion_sheavesOfSpace_hilbertCube_ne_top | HigherToposTheory.counterexampleSheaf | HigherToposTheory.mem_hypercompletion_counterexampleSheaf | HigherToposTheory.isNConnective_top_sheafInverseImage_counterexampleSheaf | HigherToposTheory.isLeftAdjointableSquare_nonHypercomplete_properBaseChange,Constructs the countable product of closed pushforwards of relative singular sheaves on finite cubes embedded at heights 1/(n+1) in Q x unitInterval using affine F2-chains on boundary spheres. Proves the product is hypercomplete and has empty sections on every open strip around Q x {0} so the stalk of the direct image at 0 is not final while its pullback to the Hilbert cube Q is infinity-connective via open-strip local boundary fillers and closed restriction connectivity preservation; hence the hypercomplete proper base change square fails to be left adjointable and Shv(Q) is not hypercomplete.
 6.5.4.3,Remark,6.5.4,700,682,planned,,
 6.5.4.4,Proposition,6.5.4,701,683,planned,,
 6.5.4.5,Counterexample,6.5.4,702,684,planned,,
