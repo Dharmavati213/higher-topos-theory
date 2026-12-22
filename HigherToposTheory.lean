@@ -850,6 +850,7 @@ public import HigherToposTheory.Chapter2.SimplicialBaseChangeComposition
 public import HigherToposTheory.Chapter4.InitialObjectDuality
 public import HigherToposTheory.Chapter4.InitialSimplexUndercategory
 public import HigherToposTheory.Chapter4.NerveFunctorInvariance
+public import HigherToposTheory.Chapter4.MixedNerveInvariance
 public import HigherToposTheory.Chapter2.CartesianBaseChangePreservation
 public import HigherToposTheory.Chapter2.CartesianFiberwiseEquivalence
 public import HigherToposTheory.Chapter4.CartesianPrismExtension
