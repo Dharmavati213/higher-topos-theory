@@ -73,7 +73,7 @@ theorem exists_isLimitDiagram (hX : IsInfinityTopos.{u, u + 1} X) {K : SSet.{u +
     exists_isLimitDiagram_functorSpaces d
 
 /-- Every morphism of an ∞-topos has a Čech nerve. -/
-theorem exists_isCechNerveOf (hX : IsInfinityTopos.{u, u + 1} X) {x y : X _⦋0⦌} (f : Edge x y) :
+private theorem exists_cechNerve (hX : IsInfinityTopos.{u, u + 1} X) {x y : X _⦋0⦌} (f : Edge x y) :
     ∃ V : AugmentedSimplicialObjectIn X, IsCechNerveOf V f :=
   exists_isCechNerveOf_of_hasZeroTruncationLimits
     (GroupoidResolution.hasZeroTruncationLimits_of_smallLimits fun K hK D ↦ by
@@ -104,7 +104,7 @@ theorem isEffectiveEpimorphism_iff_nativePrecomposition (hX : IsInfinityTopos.{u
     {f : Edge x y} (e : Edge (overcategoryVertex f) (overcategoryVertex (Edge.id y))) :
     IsEffectiveEpimorphism f ↔ ∀ w, IsTruncatedObject (-1) w →
       IsIso (nativePrecomposition w (SSet.yonedaEquiv.symm e.edge)) := by
-  obtain ⟨V, hV⟩ := hX.exists_isCechNerveOf f
+  obtain ⟨V, hV⟩ := hX.exists_cechNerve f
   exact hX.connectivityAmbient.isEffectiveEpimorphism_iff_nativePrecomposition hV e
 
 /-- **HTT Corollary 6.5.1.17 in degree zero.** In an ∞-topos, a pushout `g` of an effective
@@ -116,7 +116,7 @@ theorem isEffectiveEpimorphism_of_isPushout (hX : IsInfinityTopos.{u, u + 1} X)
     (hF₀ : edgeOfArrowVertex (edgeSource F) = SSet.yonedaEquiv.symm f.edge)
     (hF₁ : edgeOfArrowVertex (edgeTarget F) = SSet.yonedaEquiv.symm g.edge)
     (hf : IsEffectiveEpimorphism f) : IsEffectiveEpimorphism g := by
-  obtain ⟨V, hV⟩ := hX.exists_isCechNerveOf g
+  obtain ⟨V, hV⟩ := hX.exists_cechNerve g
   exact hX.connectivityAmbient.isEffectiveEpimorphism_of_isPushout hF hF₀ hF₁ hV hf
 
 /-- **HTT Lemma 6.5.2.9.** Every truncated object of an ∞-topos is hypercomplete. -/

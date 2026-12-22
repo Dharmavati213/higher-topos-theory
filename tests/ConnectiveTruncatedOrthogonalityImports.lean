@@ -26,7 +26,7 @@ example : List Lean.Name :=
     ``ConnectivityAmbient.isNConnective_iff_of_factorization,
     ``ConnectivityAmbient.isIso_nativePrecomposition_overcategory_of_isPushout,
     ``ConnectivityAmbient.isNConnective_of_isPushout_of_factorization,
-    ``IsInfinityTopos.exists_isLimitDiagram, ``IsInfinityTopos.exists_isCechNerveOf,
+    ``IsInfinityTopos.exists_isLimitDiagram,
     ``IsInfinityTopos.isIso_nativePrecomposition_overcategoryVertex,
     ``IsInfinityTopos.isEffectiveEpimorphism_iff_nativePrecomposition,
     ``IsInfinityTopos.isEffectiveEpimorphism_of_isPushout,
