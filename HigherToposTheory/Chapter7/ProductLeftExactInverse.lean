@@ -369,6 +369,90 @@ theorem areHomotopic_productApex_of_squareFamily (hb : IsBinaryProductFamily b) 
     rw [productSpanShape_comp] at hp
     exact (congrArg IsLimitDiagram hp).mpr (hS v)
 
+omit [X.Quasicategory] in
+/-- Every base vertex of the binary product cone shape is one of the two feet. -/
+theorem exists_leftConeBaseVertex_eq_binaryProductFoot
+    (k : (binaryProductShape.{u}) _⦋0⦌) : ∃ i : Bool,
+      (simplicialJoinInr (Δ[0] : SSet.{u}) binaryProductShape).app (op ⦋0⦌) k =
+        binaryProductFoot i := by
+  let : Subsingleton ((Δ[0] : SSet.{u}) _⦋0⦌) :=
+    ⟨fun x y ↦ SSet.yonedaEquiv.symm.injective
+      (SSet.stdSimplex.isTerminalObj₀.hom_ext _ _)⟩
+  let A : SSet.{u} := Δ[0]
+  let d := op ⦋0⦌
+  let F := (evaluation SimplexCategoryᵒᵖ (Type u)).obj d
+  let e : (A ⨿ A).obj d ≅ (A.obj d ⊕ A.obj d) :=
+    (PreservesColimitPair.iso F A A).symm ≪≫ Types.binaryCoproductIso (A.obj d) (A.obj d)
+  have h₀ : (↾Sum.inl : A.obj d ⟶ (A.obj d ⊕ A.obj d)) ≫ e.inv =
+      (coprod.inl : A ⟶ A ⨿ A).app d := by
+    change ↾Sum.inl ≫ (Types.binaryCoproductIso (A.obj d) (A.obj d)).inv ≫
+      coprodComparison F A A = _
+    rw [← Category.assoc, Types.binaryCoproductIso_inl_comp_inv]
+    exact inl_coprodComparison F A A
+  have h₁ : (↾Sum.inr : A.obj d ⟶ (A.obj d ⊕ A.obj d)) ≫ e.inv =
+      (coprod.inr : A ⟶ A ⨿ A).app d := by
+    change ↾Sum.inr ≫ (Types.binaryCoproductIso (A.obj d) (A.obj d)).inv ≫
+      coprodComparison F A A = _
+    rw [← Category.assoc, Types.binaryCoproductIso_inr_comp_inv]
+    exact inr_coprodComparison F A A
+  have hk : k = e.inv (e.hom k) := by
+    simpa only [types_comp_apply, types_id_apply] using
+      (ConcreteCategory.congr_hom e.hom_inv_id k).symm
+  cases hcase : e.hom k with
+  | inl y =>
+    refine ⟨false, ?_⟩
+    have ha : k = (coprod.inl : A ⟶ A ⨿ A).app d zeroVertex := by
+      rw [hcase, Subsingleton.elim y zeroVertex] at hk
+      exact hk.trans (ConcreteCategory.congr_hom h₀ zeroVertex)
+    rw [ha]
+    exact congrArg ((simplicialJoinInr (Δ[0] : SSet.{u}) binaryProductShape).app d)
+      ((SSet.yonedaEquiv_comp (𝟙 (Δ[0] : SSet.{u})) (coprod.inl : A ⟶ A ⨿ A)).symm.trans
+        (by rw [Category.id_comp])) |>.trans
+        (SSet.yonedaEquiv_comp (coprod.inl : A ⟶ A ⨿ A)
+          (simplicialJoinInr (Δ[0] : SSet.{u}) binaryProductShape)).symm
+  | inr y =>
+    refine ⟨true, ?_⟩
+    have ha : k = (coprod.inr : A ⟶ A ⨿ A).app d zeroVertex := by
+      rw [hcase, Subsingleton.elim y zeroVertex] at hk
+      exact hk.trans (ConcreteCategory.congr_hom h₁ zeroVertex)
+    rw [ha]
+    exact congrArg ((simplicialJoinInr (Δ[0] : SSet.{u}) binaryProductShape).app d)
+      ((SSet.yonedaEquiv_comp (𝟙 (Δ[0] : SSet.{u})) (coprod.inr : A ⟶ A ⨿ A)).symm.trans
+        (by rw [Category.id_comp])) |>.trans
+        (SSet.yonedaEquiv_comp (coprod.inr : A ⟶ A ⨿ A)
+          (simplicialJoinInr (Δ[0] : SSet.{u}) binaryProductShape)).symm
+
+/-- **Binary products commute with finite limits.** If `X` admits finite limits, the product
+functor `X × X ⟶ X` of a family of binary product cones is left exact. This is HTT Lemma 5.5.2.3
+(limits commute with limits, `isLimitDiagram_comp_of_pointwise`) applied to the transposed family
+of product cones. -/
+theorem isLeftExact_productApex (hX : AdmitsFiniteColimits X.op) (hb : IsBinaryProductFamily b) :
+    IsLeftExact (productApex b) := by
+  let : (X ⊗ X).Quasicategory := quasicategory_of_innerFibration (snd X X)
+  rw [isLeftExact_iff_preservesFiniteLimitDiagrams (admitsFiniteColimits_op_prod hX hX)]
+  intro K _ p hp
+  rw [isLimitDiagram_prod_iff] at hp
+  have hvert (t : (simplicialLeftCone binaryProductShape) _⦋0⦌) :
+      (SSet.functionSpaceVertexEquiv (X ⊗ X) X).symm ((swapDiagrams b).app (op ⦋0⦌) t) =
+        b ≫ evalAtVertex t X := by
+    apply (SSet.functionSpaceVertexEquiv (X ⊗ X) X).injective
+    rw [Equiv.apply_symm_apply, ← functorSimplicialSetVertexEquiv_symm_eq_functionSpaceVertexEquiv,
+      ← swapDiagrams_point b t]
+    exact ((functorSimplicialSetVertexEquiv (X ⊗ X) X).symm_apply_apply _).symm
+  have h := isLimitDiagram_comp_of_pointwise p (swapDiagrams b)
+    (fun x ↦ by
+      rw (config := {transparency := .default}) [swapDiagrams_evaluation]
+      exact hb.isLimit _) (fun k ↦ by
+      obtain ⟨i, hi⟩ := exists_leftConeBaseVertex_eq_binaryProductFoot k
+      change IsLimitDiagram (p ≫ (SSet.functionSpaceVertexEquiv (X ⊗ X) X).symm
+        ((swapDiagrams b).app (op ⦋0⦌)
+          ((simplicialJoinInr (Δ[0] : SSet.{u}) binaryProductShape).app (op ⦋0⦌) k)))
+      rw [hi, hvert]
+      cases i
+      · rw [hb.fst_eq]; exact hp.1
+      · rw [hb.snd_eq]; exact hp.2)
+  rwa [hvert] at h
+
 end ProductApex
 
 /-! ### Homotopies of transposed families -/
@@ -757,38 +841,35 @@ theorem areHomotopic_comp_productLeftExactInverse (hX : AdmitsFiniteColimits X.o
   exact (congrArg₂ (fun f g ↦ AreHomotopic f g)
     (uncurry_restriction_productFunctorFamily (b := b) ι c₀ d₀) rfl).mpr hS
 
-/-- **HTT Lemma 7.3.3.5, core, given left exact binary products.** Let `C` and `D` admit finite
-limits, with final objects `c₀` and `d₀`, and let `X` admit finite limits. If `b` is a family of
-binary product cones in `X` whose product functor `X × X ⟶ X` is left exact, then the comparison
-functor `[C × D, X] → [C, X] × [D, X]` is a categorical equivalence, with inverse
-`(f, g) ↦ ((c, d) ↦ g(d) × f(c))`. -/
-theorem categoricalEquivalences_productLeftExactRestriction_of_isLeftExact_productApex
-    (hX : AdmitsFiniteColimits X.op) (hb : IsBinaryProductFamily b)
-    (hπ : IsLeftExact (productApex b)) :
+/-- **HTT Lemma 7.3.3.5, core.** Let `C` and `D` admit finite limits, with final objects `c₀`
+and `d₀`, and let `X` admit finite limits. Then the comparison functor
+`[C × D, X] → [C, X] × [D, X]` is a categorical equivalence. An inverse is
+`(f, g) ↦ ((c, d) ↦ g(d) × f(c))` for any family `b` of binary product cones in `X`; the product
+functor of `b` is left exact by `isLeftExact_productApex`. -/
+theorem categoricalEquivalences_productLeftExactRestriction (hX : AdmitsFiniteColimits X.op) :
     categoricalEquivalences (productLeftExactRestriction hC hD hc₀ hd₀ X) := by
   let := quasicategory_leftExactFunctors (C ⊗ D) X
   let := quasicategory_leftExactFunctors C X
   let := quasicategory_leftExactFunctors D X
   let : ((leftExactFunctors C X : SSet.{u}) ⊗ (leftExactFunctors D X : SSet.{u})).Quasicategory :=
     quasicategory_of_innerFibration (snd _ _)
+  let hprod := exists_binaryProduct_of_admitsFiniteColimits_op hX
+  have hb := isBinaryProductFamily_binaryProductFamily hprod
+  have hπ := isLeftExact_productApex hX hb
   exact (categoricalEquivalences_iff_exists_inverse _).2 ⟨productLeftExactInverse hC hD hπ,
     (areHomotopic_iff_functionSpaceIsoClass_eq _ _).1
       (areHomotopic_comp_productLeftExactInverse hC hD hc₀ hd₀ hX hb hπ),
     (areHomotopic_iff_functionSpaceIsoClass_eq _ _).1
       (areHomotopic_productLeftExactInverse_comp hC hD hc₀ hd₀ hb hπ)⟩
 
-/-- **The boundary restriction `φ` of HTT Lemma 7.3.3.5, given left exact binary products.**
-Under the hypotheses of `categoricalEquivalences_productLeftExactRestriction_of_isLeftExact_productApex`,
-restriction `[C × D, X] → Fun(K, X)'` to `K = (C₀ × D) ∪ (C × D₀)` is a categorical
-equivalence. -/
-theorem categoricalEquivalences_productBoundaryRestriction_of_isLeftExact_productApex
-    (hX : AdmitsFiniteColimits X.op) (hb : IsBinaryProductFamily b)
-    (hπ : IsLeftExact (productApex b)) :
+/-- **The boundary restriction `φ` of HTT Lemma 7.3.3.5.** Under the hypotheses of
+`categoricalEquivalences_productLeftExactRestriction`, restriction `[C × D, X] → Fun(K, X)'` to
+`K = (C₀ × D) ∪ (C × D₀)` is a categorical equivalence. -/
+theorem categoricalEquivalences_productBoundaryRestriction (hX : AdmitsFiniteColimits X.op) :
     categoricalEquivalences (productBoundaryRestriction hc₀ hd₀ X hC hD) :=
   (categoricalEquivalences_productLeftExactRestriction_iff_boundary hc₀ hd₀ X hC hD
     (exists_isFinal_of_admitsFiniteColimits_op hX)).1
-      (categoricalEquivalences_productLeftExactRestriction_of_isLeftExact_productApex hC hD hc₀ hd₀
-        hX hb hπ)
+      (categoricalEquivalences_productLeftExactRestriction hC hD hc₀ hd₀ hX)
 
 end Inverse
 

@@ -11,8 +11,9 @@ Moving instances of the binary-product inverse in the proof of **HTT Lemma 7.3.3
   (`exists_binaryProduct_of_admitsFiniteColimits_op`).
 * `areHomotopic_deltaOneProducts_final`: `x × 1 ≃ x` naturally in `x`
   (`areHomotopic_productApex_lift_final_right`).
-* `productLeftExactRestriction_deltaOne_of_isLeftExact`: if the chosen product functor
-  `Δ[1] × Δ[1] ⟶ Δ[1]` is left exact, the comparison functor
+* `isLeftExact_deltaOneProducts`: the chosen product functor `Δ[1] × Δ[1] ⟶ Δ[1]` is left
+  exact (`isLeftExact_productApex`).
+* `productLeftExactRestriction_deltaOne`: the comparison functor
   `[Δ[1] × Δ[1], Δ[1]] → [Δ[1], Δ[1]] × [Δ[1], Δ[1]]` is a categorical equivalence.
 -/
 
@@ -43,15 +44,17 @@ theorem areHomotopic_deltaOneProducts_final :
   areHomotopic_productApex_lift_final_right isBinaryProductFamily_deltaOneProducts _ _
     fun v ↦ by rw [const_app_zero_vertex]; exact isFinal_v1
 
-/-- For `C = D = X = Δ[1]`, the comparison functor is an equivalence once the product functor
-is left exact. -/
-theorem productLeftExactRestriction_deltaOne_of_isLeftExact
-    (hπ : IsLeftExact (productApex deltaOneProducts)) :
+/-- The chosen product functor of `Δ[1]` is left exact. -/
+theorem isLeftExact_deltaOneProducts : IsLeftExact (productApex deltaOneProducts) :=
+  isLeftExact_productApex admitsFiniteColimits_op_deltaOne isBinaryProductFamily_deltaOneProducts
+
+/-- For `C = D = X = Δ[1]`, the comparison functor is a categorical equivalence. -/
+theorem productLeftExactRestriction_deltaOne :
     categoricalEquivalences (productLeftExactRestriction admitsFiniteColimits_op_deltaOne
       admitsFiniteColimits_op_deltaOne isFinal_v1 isFinal_v1 (Δ[1] : SSet.{0})) :=
-  categoricalEquivalences_productLeftExactRestriction_of_isLeftExact_productApex
+  categoricalEquivalences_productLeftExactRestriction
     admitsFiniteColimits_op_deltaOne admitsFiniteColimits_op_deltaOne isFinal_v1 isFinal_v1
-    admitsFiniteColimits_op_deltaOne isBinaryProductFamily_deltaOneProducts hπ
+    admitsFiniteColimits_op_deltaOne
 
 end
 

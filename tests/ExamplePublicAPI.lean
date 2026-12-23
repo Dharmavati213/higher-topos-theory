@@ -1528,8 +1528,9 @@ example : List Lean.Name :=
     ``productFunctorFamily, ``productFunctorFamily_vertex, ``isLeftExact_lift_snd_fst,
     ``productLeftExactInverse, ``areHomotopic_productLeftExactInverse_comp,
     ``areHomotopic_comp_productLeftExactInverse,
-    ``categoricalEquivalences_productLeftExactRestriction_of_isLeftExact_productApex,
-    ``categoricalEquivalences_productBoundaryRestriction_of_isLeftExact_productApex]
+    ``exists_leftConeBaseVertex_eq_binaryProductFoot, ``isLeftExact_productApex,
+    ``categoricalEquivalences_productLeftExactRestriction,
+    ``categoricalEquivalences_productBoundaryRestriction]
 
 -- LocalicTopoi
 example : List Lean.Name :=
