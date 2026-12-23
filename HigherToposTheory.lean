@@ -1620,6 +1620,8 @@ public import HigherToposTheory.Chapter6.LocalModelStructure.BooleanEquivalence
 public import HigherToposTheory.Chapter6.LocalModelStructure.Assembly
 public import HigherToposTheory.Chapter6.LocalModelStructure.PushoutStability
 public import HigherToposTheory.Chapter6.LocalModelStructure.Main
+public import HigherToposTheory.Chapter6.LocalModelStructure.SheafToposPoints
+public import HigherToposTheory.Chapter6.LocalModelStructure.Stalks
 public import HigherToposTheory.Chapter5.CompactYonedaInInd
 public import HigherToposTheory.Chapter6.SelfProductSquares
 public import HigherToposTheory.Chapter6.ConnectiveMorphisms
