@@ -11,7 +11,16 @@ import HigherToposTheory.Chapter5.TruncatedMorphisms
 import HigherToposTheory.Chapter6.AlgebraicGeometricMorphisms
 import HigherToposTheory.Chapter6.EffectiveEpimorphisms
 import HigherToposTheory.Chapter6.SliceTopoi
+import HigherToposTheory.Chapter6.ConnectiveTruncatedFactorizationSystem
+import HigherToposTheory.Chapter6.LeftExactLocalizations.ActualPullbackPrism
+import HigherToposTheory.Chapter6.ToposFibrations
+import HigherToposTheory.Chapter7.ClosedSubspaceClosedComplement
+import HigherToposTheory.Chapter7.InverseImageSheaves
+import HigherToposTheory.Chapter7.EnoughPointsSheaves
+import HigherToposTheory.Chapter7.MonomorphismPullbackSquares
 import HigherToposTheory.Chapter7.ProductFiniteLimits
+import all HigherToposTheory.Chapter7.CellLikeProperMorphisms
+import all HigherToposTheory.Chapter7.ClosedSubtoposFiberProduct
 
 /-!
 # Cell-like morphisms and the fibres over the points of an ∞-topos
@@ -24,7 +33,12 @@ open HigherToposTheory.ProperGeometricMorphisms
 open HigherToposTheory.CellLikeFiberVsToposComparison
 open HigherToposTheory.CellLikeProperMorphisms
 open HigherToposTheory.CellLikeShapeEquivalence
-open LeanFormalizations.Quasicategories (IsFinal exists_edge_of_homotopyCategory_hom)
+open HigherToposTheory.ClosedSubtoposFiberProduct
+open HigherToposTheory.ClosedSubtoposPullback
+open HigherToposTheory.ClosedComplementSubtopos
+open HigherToposTheory.ClosedSubtoposLocalization (isGeometricMorphism_closedSubtopos_ι
+  isInfinityTopos_closedSubtopos)
+open LeanFormalizations.Quasicategories (IsFinal leftCylinderEndpoint exists_edge_of_homotopyCategory_hom)
 open SSet.HomotopyCategory (homMk)
 open scoped Simplicial
 
@@ -186,6 +200,137 @@ theorem isToposCellLike_iff_forall_hasTrivialShape {p : GeometricMorphism.{u, u 
     isToposCellLike_of_forall_hasTrivialShape hp id (fun _ _ f hf ↦ hY f hf) fun q ↦
       let ⟨X', q', s, hs⟩ := hex q
       ⟨X', q', s, hs, h q X' q' s hs⟩⟩
+
+/-! ### Fiber products along closed immersions -/
+
+private theorem swap_top (σ : (Δ[1] : SSet.{u + 2}) ⊗ Δ[1] ⟶ rTop.{u}) :
+    squareTopEdge ((β_ Δ[1] Δ[1]).hom ≫ σ) = squareLeftEdge σ := by
+  rw [squareTopEdge, squareLeftEdge, ← Category.assoc]
+  congr 1
+
+private theorem swap_bottom (σ : (Δ[1] : SSet.{u + 2}) ⊗ Δ[1] ⟶ rTop.{u}) :
+    squareBottomEdge ((β_ Δ[1] Δ[1]).hom ≫ σ) = squareRightEdge σ := by
+  rw [squareBottomEdge, squareRightEdge, ← Category.assoc]
+  congr 1
+
+private theorem swap_left (σ : (Δ[1] : SSet.{u + 2}) ⊗ Δ[1] ⟶ rTop.{u}) :
+    squareLeftEdge ((β_ Δ[1] Δ[1]).hom ≫ σ) = squareTopEdge σ := by
+  rw [squareTopEdge, squareLeftEdge, ← Category.assoc]
+  congr 1
+
+private theorem swap_right (σ : (Δ[1] : SSet.{u + 2}) ⊗ Δ[1] ⟶ rTop.{u}) :
+    squareRightEdge ((β_ Δ[1] Δ[1]).hom ≫ σ) = squareBottomEdge σ := by
+  rw [squareBottomEdge, squareRightEdge, ← Category.assoc]
+  congr 1
+
+private theorem isIso_homMk_side {A B : SSet.{u + 1}} (e : GeometricMorphism.{u, u + 1} A B)
+    (he : SSet.categoricalEquivalences e.pushforward) : IsIso (homMk (side e)) := by
+  rw [← isIso_homMk_mk'_iff, isIso_homMk_rTop_iff]
+  change SSet.categoricalEquivalences (edgeFunctor (SSet.yonedaEquiv (geometricMorphismEdge e)).1)
+  rw [yonedaEquiv_ι]
+  obtain ⟨_, _, h⟩ := edgeFunctor_geometricMorphismEdge e
+  rw [h]
+  exact SSet.categoricalEquivalences.comp_mem _ _ (categoricalEquivalences_eqToHom _)
+    (SSet.categoricalEquivalences.comp_mem _ _ he (categoricalEquivalences_eqToHom _))
+
+private theorem homMk_side_naturality {A B : SSet.{u + 1}} (f : GeometricMorphism.{u, u + 1} A B) :
+    homMk (side f) ≫ homMk (side (identityGeometricMorphism f.targetTopos)) =
+      homMk (side (identityGeometricMorphism f.sourceTopos)) ≫ homMk (side f) :=
+  homMk_side_comp_eq f _ _ f (by
+    rw [identityGeometricMorphism_pushforward, identityGeometricMorphism_pushforward,
+      Category.comp_id, Category.id_comp]
+    exact AreHomotopic.refl _)
+
+private theorem homMk_side_comp {A B C : SSet.{u + 1}} (f : GeometricMorphism.{u, u + 1} A B)
+    (g : GeometricMorphism.{u, u + 1} B C) :
+    homMk (side f) ≫ homMk (side g) =
+      homMk (side (f.comp g)) ≫ homMk (side (identityGeometricMorphism g.targetTopos)) :=
+  homMk_side_comp_eq f (f.comp g) g _ (by
+    rw [identityGeometricMorphism_pushforward, Category.comp_id]
+    exact AreHomotopic.refl _)
+
+section ClosedImmersion
+
+variable {X Y Y' : SSet.{u + 1}} [X.Quasicategory] [Y.Quasicategory]
+
+/-- **Fiber products along a closed immersion.** -/
+theorem exists_isToposFiberProduct_comp_closedSubtopos (p : GeometricMorphism.{u, u + 1} X Y)
+    (U : Y _⦋0⦌) {j : GeometricMorphism.{u, u + 1} (closedSubtopos Y U : SSet.{u + 1}) Y}
+    (hj : j.pushforward = (closedSubtopos Y U).ι)
+    (e : GeometricMorphism.{u, u + 1} Y' (closedSubtopos Y U : SSet.{u + 1}))
+    (he : SSet.categoricalEquivalences e.pushforward) :
+    ∃ (X' : SSet.{u + 1}) (q' : GeometricMorphism.{u, u + 1} X' X)
+      (s : GeometricMorphism.{u, u + 1} X' Y'), IsToposFiberProduct q' s p (e.comp j) := by
+  have hX := p.sourceTopos
+  have hY := p.targetTopos
+  have : Y'.Quasicategory := e.sourceTopos.quasicategory
+  have : (closedSubtopos Y U : SSet.{u + 1}).Quasicategory := j.sourceTopos.quasicategory
+  let V := p.inverseImage.app (op ⦋0⦌) U
+  obtain ⟨iL, hiL, hiL'⟩ := isGeometricMorphism_closedSubtopos_ι hX V
+  obtain ⟨rL, hrL, hrL'⟩ := isGeometricMorphism_closedSubtoposDirectImage
+    (exists_isInfinityLimit_of_isInfinityTopos hY) p.adjunction p.leftExact U
+  let i : GeometricMorphism.{u, u + 1} (closedSubtopos X V : SSet.{u + 1}) X :=
+    ⟨isInfinityTopos_closedSubtopos hX V, hX, _, iL, hiL, hiL'⟩
+  let r : GeometricMorphism.{u, u + 1} (closedSubtopos X V : SSet.{u + 1})
+      (closedSubtopos Y U : SSet.{u + 1}) := ⟨i.sourceTopos, j.sourceTopos, _, rL, hrL, hrL'⟩
+  have w : r.pushforward ≫ j.pushforward = i.pushforward ≫ p.pushforward :=
+    hj ▸ closedSubtoposDirectImage_ι p.adjunction U
+  -- the square of the closed subtopoi
+  obtain ⟨σ₀, h₁, h₂, h₃, h₄⟩ := exists_toposSquare_of_areHomotopic r i j p
+    (w ▸ AreHomotopic.refl _)
+  have hσ₀ := isPullbackSquare_of_closedSubtopos_sides p U rfl hj h₁ h₂ h₃ h₄
+  have hi := isMonomorphism_side_closedSubtopos V i rfl
+  have hj' := isMonomorphism_side_closedSubtopos U j hj
+  -- replace the closed subtopos of `Y` by the equivalent ∞-topos `Y'`
+  obtain ⟨g, hg₁, hg₂⟩ := (SSet.categoricalEquivalences_iff_exists_inverse _).1 he
+  have hg : SSet.categoricalEquivalences g :=
+    (SSet.categoricalEquivalences_iff_exists_inverse _).2 ⟨_, hg₂, hg₁⟩
+  let g' := GeometricMorphism.ofCategoricalEquivalences e.sourceTopos hg
+  have hg' : g'.pushforward = g := GeometricMorphism.ofCategoricalEquivalences_pushforward _ _
+  let s := r.comp g'
+  have hs : AreHomotopic (s.pushforward ≫ (e.comp j).pushforward)
+      (i.pushforward ≫ p.pushforward) := by
+    rw [← w]
+    have := (((areHomotopic_iff_functionSpaceIsoClass_eq _ _).2 hg₂).comp_left
+      r.pushforward).comp_right j.pushforward
+    rw [Category.comp_id, ← hg'] at this
+    exact this
+  obtain ⟨σ, h₁', h₂', h₃', h₄'⟩ := exists_toposSquare_of_areHomotopic s i (e.comp j) p hs
+  refine ⟨_, i, s, (β_ Δ[1] Δ[1]).hom ≫ σ, (isPullbackSquare_swap σ).2 ?_,
+    (swap_top σ).trans h₃', (swap_bottom σ).trans h₄', (swap_left σ).trans h₁',
+    (swap_right σ).trans h₂'⟩
+  have := isIso_homMk_side e he
+  have := isIso_homMk_side_identity j.targetTopos
+  have hm {A B : (rTop.{u} : SSet.{u + 2}) _⦋0⦌} (f : Edge A B) (hf : IsIso (homMk f)) :
+      IsMonomorphism f :=
+    ((isTruncatedMorphism_neg_two_iff_isIso f).2 hf).mono (by norm_num)
+  have hq : IsMonomorphism (side (e.comp j)) := by
+    obtain ⟨m, hm'⟩ : ∃ m : Edge (toposVertex e.sourceTopos) (toposVertex j.targetTopos),
+        homMk m = homMk (side e) ≫ homMk (side j) :=
+      exists_edge_of_homotopyCategory_hom (x := HomotopyCategory.mk (toposVertex e.sourceTopos))
+        (y := HomotopyCategory.mk (toposVertex j.targetTopos)) _
+    exact (isTruncatedMorphism_iff_of_homMk_comp_eq
+      ((homMk_side_comp e j).symm.trans hm'.symm) (hm _ inferInstance)).2
+        ((isTruncatedMorphism_iff_of_homMk_comp_eq hm'.symm hj').1 (hm _ inferInstance))
+  refine (((isSquareWithSides_iff s i (e.comp j) p).2
+    ⟨h₁', h₂', h₃', h₄'⟩).isPullbackSquare_iff_of_isMonomorphism hi hq).2 ?_
+  intro z za zb h
+  obtain ⟨Z, hZ, rfl⟩ := exists_eq_toposVertex z
+  obtain ⟨b, rfl⟩ := exists_eq_side zb
+  have := isIso_homMk_side_identity b.sourceTopos
+  obtain ⟨za', hza'⟩ : ∃ za' : Edge (toposVertex b.sourceTopos) (toposVertex j.sourceTopos),
+      homMk za' = inv (homMk (side (identityGeometricMorphism b.sourceTopos))) ≫
+        homMk za ≫ homMk (side e) :=
+    exists_edge_of_homotopyCategory_hom (x := HomotopyCategory.mk (toposVertex b.sourceTopos))
+      (y := HomotopyCategory.mk (toposVertex j.sourceTopos)) _
+  refine (((isSquareWithSides_iff r i j p).2
+    ⟨h₁, h₂, h₃, h₄⟩).isPullbackSquare_iff_of_isMonomorphism hi hj').1 hσ₀ za' (side b) ?_
+  have hp := homMk_side_naturality p
+  have hb := homMk_side_naturality b
+  rw [hza', Category.assoc, IsIso.inv_comp_eq, Category.assoc, homMk_side_comp, ← Category.assoc,
+    h, Category.assoc, hp, ← Category.assoc, hb, Category.assoc]
+
+end ClosedImmersion
 
 end
 
