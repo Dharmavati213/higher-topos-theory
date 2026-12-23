@@ -1,0 +1,624 @@
+module
+
+public import Mathlib.CategoryTheory.ConcreteCategory.Forget
+public import Mathlib.CategoryTheory.Presentable.Finite
+public import Mathlib.ModelTheory.Semantics
+import Mathlib.CategoryTheory.Presentable.Retracts
+import Mathlib.CategoryTheory.Presentable.Type
+import Mathlib.Data.Set.Finite.Range
+
+/-!
+# Finitary equational theories and their finitely presented models
+
+[HTT Example 5.3.0.1](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=398), April 9, 2017,
+printed p. 380, mentions the structures given by algebraic operations subject to equational axioms.
+
+An `EquationalTheory` consists of a set of operation symbols of finite arities and of a set of
+equations between terms in finitely many variables. Its models form the category
+`EquationalTheory.Model T`, whose morphisms are the maps compatible with the operations.
+
+* `EquationalTheory.presented R`: the model with generators `X` and relations `R`, with its
+  universal property `EquationalTheory.presentedHomEquiv`.
+* `EquationalTheory.hasFilteredColimitsOfSize_model` and
+  `EquationalTheory.preservesFilteredColimitsOfSize_forget`: models have filtered colimits, which
+  are computed on the underlying sets. This is where the finiteness of the arities enters.
+* `EquationalTheory.isFinitelyPresentable_iff`: a model is a finitely presentable object if and only
+  if it has a presentation with finitely many generators and relations.
+* `EquationalTheory.exists_isColimit_finitelyPresented`: every model is a small filtered colimit of
+  finitely presented ones.
+
+The terms and structures are those of Mathlib's model theory, for a language without relation
+symbols.
+For the last statement we index the finite presentations over `M` by a finite set `S` of elements
+and a finite set of pairs of terms with the same value in `M`; these pairs may involve elements
+outside `S`, and then they do not contribute.
+-/
+
+public section
+
+open CategoryTheory CategoryTheory.Limits FirstOrder Language Opposite
+
+universe u w
+
+namespace HigherToposTheory
+
+/-- A (single-sorted) finitary equational theory: operation symbols with finite arities, and
+equations between terms in finitely many variables. -/
+structure EquationalTheory : Type (u + 1) where
+  /-- The operation symbols, as a first-order language without relation symbols. -/
+  signature : Language.{u, 0}
+  /-- There are no relation symbols. -/
+  isAlgebraic : signature.IsAlgebraic
+  /-- The equations in `n` variables. -/
+  equations (n : ℕ) : Set (signature.Term (Fin n) × signature.Term (Fin n))
+
+namespace EquationalTheory
+
+attribute [instance] isAlgebraic
+
+/-- A model of an equational theory: a set with operations which satisfy all the equations. -/
+structure Model (T : EquationalTheory.{u}) : Type (u + 1) where
+  /-- The underlying set. -/
+  carrier : Type u
+  /-- The operations. -/
+  [str : T.signature.Structure carrier]
+  /-- The equations hold for all values of the variables. -/
+  realize_eq {n : ℕ} {e : T.signature.Term (Fin n) × T.signature.Term (Fin n)}
+    (he : e ∈ T.equations n) (v : Fin n → carrier) : e.1.realize v = e.2.realize v
+
+variable {T : EquationalTheory.{u}}
+
+namespace Model
+
+instance : CoeSort T.Model (Type u) := ⟨carrier⟩
+
+attribute [instance] str
+
+/-- Morphisms of models are the maps which commute with the operations. -/
+instance : Category.{u} T.Model where
+  Hom M N := M →[T.signature] N
+  id M := Hom.id T.signature M
+  comp f g := g.comp f
+
+instance : ConcreteCategory T.Model (fun M N ↦ M →[T.signature] N) where
+  hom f := f
+  ofHom f := f
+
+/-- A homomorphism of structures as a morphism of models. -/
+abbrev ofHom {M N : T.Model} (f : M →[T.signature] N) : M ⟶ N := f
+
+theorem map_funMap {M N : T.Model} (f : M ⟶ N) {n : ℕ} (o : T.signature.Functions n)
+    (x : Fin n → M) : f (Structure.funMap o x) = Structure.funMap o (fun i ↦ f (x i)) :=
+  FirstOrder.Language.Hom.map_fun f o x
+
+theorem map_realize {M N : T.Model} (f : M ⟶ N) {X : Type w} (t : T.signature.Term X)
+    (v : X → M) : f (t.realize v) = t.realize (fun x ↦ f (v x)) :=
+  (HomClass.realize_term (F := M →[T.signature] N) f).symm
+
+/-- A bijective morphism of models is an isomorphism. -/
+theorem isIso_of_bijective {M N : T.Model} (f : M ⟶ N) (hf : Function.Bijective f) : IsIso f := by
+  let e := Equiv.ofBijective f hf
+  have he (y : N) : f (e.symm y) = y := e.apply_symm_apply y
+  refine ⟨ofHom ⟨e.symm, fun o x ↦ hf.1 ?_, fun r ↦ isEmptyElim r⟩, ?_, ?_⟩
+  · refine (he _).trans ((congrArg _ (funext fun i ↦ (he (x i)).symm)).trans
+      (map_funMap f o _).symm)
+  · exact ConcreteCategory.hom_ext _ _ fun x ↦ e.symm_apply_apply x
+  · exact ConcreteCategory.hom_ext _ _ fun y ↦ he y
+
+instance : (forget T.Model).ReflectsIsomorphisms where
+  reflects f _ := isIso_of_bijective f ((isIso_iff_bijective ((forget T.Model).map f)).1 ‹_›)
+
+end Model
+
+/-! ### Presentations -/
+
+section Presentation
+
+variable {X : Type u} (R : Set (T.signature.Term X × T.signature.Term X))
+
+/-- The congruence on terms generated by the relations `R` and by the equations of the theory. -/
+inductive PresentedRel : T.signature.Term X → T.signature.Term X → Prop
+  | of {p} (hp : p ∈ R) : PresentedRel p.1 p.2
+  | equation {n : ℕ} {e : T.signature.Term (Fin n) × T.signature.Term (Fin n)}
+      (he : e ∈ T.equations n) (v : Fin n → T.signature.Term X) :
+      PresentedRel (e.1.subst v) (e.2.subst v)
+  | func {n : ℕ} (o : T.signature.Functions n) {a b : Fin n → T.signature.Term X}
+      (h : ∀ i, PresentedRel (a i) (b i)) : PresentedRel (Term.func o a) (Term.func o b)
+  | refl (t) : PresentedRel t t
+  | symm {s t} (h : PresentedRel s t) : PresentedRel t s
+  | trans {s t r} (h : PresentedRel s t) (h' : PresentedRel t r) : PresentedRel s r
+
+/-- Terms up to the congruence generated by the relations and the equations. -/
+@[expose, implicit_reducible] def presentedSetoid : Setoid (T.signature.Term X) :=
+  ⟨PresentedRel R, .refl, .symm, .trans⟩
+
+private theorem rel_out (t : T.signature.Term X) :
+    PresentedRel R (Quotient.mk (presentedSetoid R) t).out t :=
+  Quotient.exact (s := presentedSetoid R) (Quotient.out_eq (Quotient.mk (presentedSetoid R) t))
+
+noncomputable instance : T.signature.Structure (Quotient (presentedSetoid R)) where
+  funMap o x := Quotient.mk _ (Term.func o fun i ↦ (x i).out)
+  RelMap r := isEmptyElim r
+
+private theorem funMap_mk {n : ℕ} (o : T.signature.Functions n) (a : Fin n → T.signature.Term X) :
+    Structure.funMap o (fun i ↦ Quotient.mk (presentedSetoid R) (a i)) =
+      Quotient.mk _ (Term.func o a) :=
+  Quotient.sound (PresentedRel.func o fun i ↦ rel_out R (a i))
+
+private theorem realize_mk {Y : Type w} (t : T.signature.Term Y) (v : Y → T.signature.Term X) :
+    t.realize (fun y ↦ Quotient.mk (presentedSetoid R) (v y)) = Quotient.mk _ (t.subst v) := by
+  induction t with
+  | var => rfl
+  | func o a ih =>
+      rw [Term.realize_func, funext ih]
+      exact funMap_mk R o _
+
+/-- The model with generators `X` and relations `R`. -/
+noncomputable def presented : T.Model where
+  carrier := Quotient (presentedSetoid R)
+  realize_eq {n e} he v := by
+    have hv : v = fun i ↦ Quotient.mk (presentedSetoid R) (v i).out :=
+      funext fun i ↦ (Quotient.out_eq _).symm
+    rw [hv, realize_mk, realize_mk]
+    exact Quotient.sound (.equation he _)
+
+/-- The element of the presented model given by a generator. -/
+noncomputable def generator (x : X) : presented R :=
+  Quotient.mk (presentedSetoid R) (Term.var x)
+
+private theorem realize_generator (t : T.signature.Term X) :
+    t.realize (generator R) = (Quotient.mk (presentedSetoid R) t : presented R) := by
+  refine (realize_mk R t Term.var).trans (congrArg _ ?_)
+  induction t with
+  | var => rfl
+  | func o a ih => exact congrArg _ (funext ih)
+
+/-- Every element of a presented model is the value of a term in the generators. -/
+theorem exists_realize_generator (m : presented R) :
+    ∃ t : T.signature.Term X, t.realize (generator R) = m := by
+  obtain ⟨t, rfl⟩ := Quotient.exists_rep m
+  exact ⟨t, realize_generator R t⟩
+
+/-- The relations hold in the presented model. -/
+theorem realize_generator_eq {p : T.signature.Term X × T.signature.Term X} (hp : p ∈ R) :
+    p.1.realize (generator R) = p.2.realize (generator R) := by
+  rw [realize_generator, realize_generator]
+  exact Quotient.sound (.of hp)
+
+private theorem realize_eq_of_rel {M : T.Model} (f : X → M)
+    (hf : ∀ p ∈ R, p.1.realize f = p.2.realize f) {s t : T.signature.Term X}
+    (h : PresentedRel R s t) : s.realize f = t.realize f := by
+  induction h with
+  | of hp => exact hf _ hp
+  | equation he v =>
+      rw [Term.realize_subst, Term.realize_subst]
+      exact M.realize_eq he _
+  | func o _ ih => exact congrArg (Structure.funMap o) (funext ih)
+  | refl => rfl
+  | symm _ ih => exact ih.symm
+  | trans _ _ ih ih' => exact ih.trans ih'
+
+variable {R}
+
+/-- A choice of elements of `M` which satisfies the relations defines a morphism. -/
+noncomputable def presentedDesc {M : T.Model} (f : X → M)
+    (hf : ∀ p ∈ R, p.1.realize f = p.2.realize f) : presented R ⟶ M :=
+  Model.ofHom
+    { toFun := Quotient.lift (fun t ↦ t.realize f) fun _ _ h ↦ realize_eq_of_rel R f hf h
+      map_fun' o x := by
+        have hx : x = fun i ↦ Quotient.mk (presentedSetoid R) (x i).out :=
+          funext fun i ↦ (Quotient.out_eq _).symm
+        rw [hx]
+        exact congrArg (Quotient.lift _ _) (funMap_mk R o _)
+      map_rel' r := isEmptyElim r }
+
+@[simp]
+theorem presentedDesc_generator {M : T.Model} (f : X → M)
+    (hf : ∀ p ∈ R, p.1.realize f = p.2.realize f) (x : X) :
+    presentedDesc f hf (generator R x) = f x := by
+  rfl
+
+/-- Morphisms from a presented model are determined by their values on the generators. -/
+theorem presented_hom_ext {M : T.Model} {f g : presented R ⟶ M}
+    (h : ∀ x, f (generator R x) = g (generator R x)) : f = g := by
+  refine ConcreteCategory.hom_ext _ _ fun m ↦ ?_
+  obtain ⟨t, rfl⟩ := exists_realize_generator R m
+  rw [Model.map_realize, Model.map_realize, funext h]
+
+/-- The universal property of the model with generators `X` and relations `R`. -/
+noncomputable def presentedHomEquiv (M : T.Model) :
+    (presented R ⟶ M) ≃ {f : X → M // ∀ p ∈ R, p.1.realize f = p.2.realize f} where
+  toFun φ := ⟨fun x ↦ φ (generator R x), fun p hp ↦ by
+    rw [← Model.map_realize, ← Model.map_realize, realize_generator_eq R hp]⟩
+  invFun f := presentedDesc f.1 f.2
+  left_inv φ := presented_hom_ext fun _ ↦ rfl
+  right_inv f := rfl
+
+end Presentation
+
+/-- A model is finitely presented if it is isomorphic to a model given by finitely many generators
+and finitely many relations. -/
+def IsFinitelyPresented (M : T.Model) : Prop :=
+  ∃ (n : ℕ) (R : Set (T.signature.Term (ULift.{u} (Fin n)) × T.signature.Term (ULift.{u} (Fin n)))),
+    R.Finite ∧ Nonempty (presented R ≅ M)
+
+/-- The generators of a presentation may be renamed along a bijection. -/
+theorem nonempty_presented_iso_of_equiv {X Y : Type u} (e : X ≃ Y)
+    (R : Set (T.signature.Term X × T.signature.Term X)) :
+    Nonempty (presented (Prod.map (Term.relabel e) (Term.relabel e) '' R) ≅ presented R) := by
+  refine ⟨⟨presentedDesc (fun y ↦ generator R (e.symm y)) ?_, presentedDesc (fun x ↦
+    generator _ (e x)) ?_, ?_, ?_⟩⟩
+  · rintro _ ⟨p, hp, rfl⟩
+    have h : (fun y ↦ generator R (e.symm y)) ∘ e = generator R :=
+      funext fun x ↦ congrArg _ (e.symm_apply_apply x)
+    simp only [Prod.map_fst, Prod.map_snd, Term.realize_relabel, h]
+    exact realize_generator_eq R hp
+  · intro p hp
+    have h := realize_generator_eq _ (Set.mem_image_of_mem
+      (Prod.map (Term.relabel e) (Term.relabel (L := T.signature) e)) hp)
+    simpa only [Prod.map_fst, Prod.map_snd, Term.realize_relabel, Function.comp_def] using h
+  · refine presented_hom_ext fun y ↦ ?_
+    simp
+  · refine presented_hom_ext fun x ↦ ?_
+    simp
+
+theorem isFinitelyPresented_presented {X : Type u} [Finite X]
+    {R : Set (T.signature.Term X × T.signature.Term X)} (hR : R.Finite) :
+    IsFinitelyPresented (presented R) := by
+  obtain ⟨n, ⟨e⟩⟩ := Finite.exists_equiv_fin X
+  exact ⟨n, _, hR.image _, nonempty_presented_iso_of_equiv (e.trans Equiv.ulift.symm) R⟩
+
+theorem IsFinitelyPresented.of_iso {M N : T.Model} (h : IsFinitelyPresented M) (e : M ≅ N) :
+    IsFinitelyPresented N := by
+  obtain ⟨n, R, hR, ⟨e'⟩⟩ := h
+  exact ⟨n, R, hR, ⟨e' ≪≫ e⟩⟩
+
+/-- Up to isomorphism there is only a set of finitely presented models. -/
+instance : ObjectProperty.EssentiallySmall.{u} (IsFinitelyPresented (T := T)) where
+  exists_small_le' := by
+    let f (d : (n : ℕ) × Set (T.signature.Term (ULift.{u} (Fin n)) ×
+      T.signature.Term (ULift.{u} (Fin n)))) : T.Model := presented d.2
+    exact ⟨.ofObj f, inferInstance, fun _ ⟨n, R, _, ⟨e⟩⟩ ↦
+      ⟨presented R, ObjectProperty.ofObj_apply f ⟨n, R⟩, ⟨e.symm⟩⟩⟩
+
+/-! ### Filtered colimits of models -/
+
+section FilteredColimits
+
+variable {J : Type u} [SmallCategory J] [IsFiltered J]
+
+private theorem isFinitelyPresentable_of_finite (A : Type u) [Finite A] :
+    IsFinitelyPresentable.{u} A :=
+  have : Fact (Cardinal.aleph0.{u}).IsRegular := ⟨Cardinal.isRegular_aleph0⟩
+  HasCardinalLT.isCardinalPresentable ((hasCardinalLT_aleph0_iff A).2 inferInstance)
+
+private theorem exists_common_lift {F : J ⥤ Type u} {c : Cocone F} (hc : IsColimit c)
+    {A : Type u} [Finite A] (x : A → c.pt) :
+    ∃ (j : J) (y : A → F.obj j), ∀ a, c.ι.app j (y a) = x a := by
+  have := isFinitelyPresentable_of_finite A
+  obtain ⟨j, p, hp⟩ := IsFinitelyPresentable.exists_hom_of_isColimit hc (↾x)
+  exact ⟨j, p, fun a ↦ ConcreteCategory.congr_hom hp a⟩
+
+private theorem exists_common_eq {F : J ⥤ Type u} {c : Cocone F} (hc : IsColimit c)
+    {A : Type u} [Finite A] {j k : J} (x : A → F.obj j) (y : A → F.obj k)
+    (h : ∀ a, c.ι.app j (x a) = c.ι.app k (y a)) :
+    ∃ (l : J) (f : j ⟶ l) (g : k ⟶ l), ∀ a, F.map f (x a) = F.map g (y a) := by
+  have := isFinitelyPresentable_of_finite A
+  obtain ⟨l, f, g, hfg⟩ := IsFinitelyPresentable.exists_eq_of_isColimit hc (↾x) (↾y) (by
+    ext a
+    exact h a)
+  exact ⟨l, f, g, fun a ↦ ConcreteCategory.congr_hom hfg a⟩
+
+variable {F : J ⥤ T.Model} {t : Cocone (F ⋙ forget T.Model)}
+
+omit [IsFiltered J] in
+private theorem cocone_w (t : Cocone (F ⋙ forget T.Model)) {j k : J} (f : j ⟶ k) (x : F.obj j) :
+    t.ι.app k (F.map f x) = t.ι.app j x :=
+  ConcreteCategory.congr_hom (t.w f) x
+
+private theorem exists_common_lift_fin (ht : IsColimit t) {n : ℕ} (x : Fin n → t.pt) :
+    ∃ (j : J) (y : Fin n → F.obj j), ∀ i, t.ι.app j (y i) = x i := by
+  obtain ⟨j, y, hy⟩ := exists_common_lift ht (A := ULift.{u} (Fin n)) (fun i ↦ x i.down)
+  exact ⟨j, fun i ↦ y ⟨i⟩, fun i ↦ hy ⟨i⟩⟩
+
+private noncomputable def colimitOperation (ht : IsColimit t) {n : ℕ} (o : T.signature.Functions n)
+    (x : Fin n → t.pt) : t.pt :=
+  t.ι.app (exists_common_lift_fin ht x).choose
+    (Structure.funMap o (exists_common_lift_fin ht x).choose_spec.choose :
+      F.obj (exists_common_lift_fin ht x).choose)
+
+private theorem colimitOperation_eq (ht : IsColimit t) {n : ℕ} (o : T.signature.Functions n) {j : J}
+    (y : Fin n → F.obj j) :
+    colimitOperation ht o (fun i ↦ t.ι.app j (y i)) =
+      t.ι.app j (Structure.funMap o y : F.obj j) := by
+  let x := fun i ↦ t.ι.app j (y i)
+  let z := (exists_common_lift_fin ht x).choose_spec.choose
+  have hz (i) : t.ι.app _ (z i) = t.ι.app j (y i) :=
+    (exists_common_lift_fin ht x).choose_spec.choose_spec i
+  obtain ⟨l, f, g, h⟩ := exists_common_eq ht (A := ULift.{u} (Fin n)) (fun i ↦ z i.down)
+    (fun i ↦ y i.down) (fun i ↦ hz i.down)
+  have h' : (fun i ↦ F.map f (z i)) = fun i ↦ F.map g (y i) := funext fun i ↦ h ⟨i⟩
+  change t.ι.app _ (Structure.funMap o z : F.obj _) = _
+  rw [← cocone_w t f, ← cocone_w t g, Model.map_funMap, Model.map_funMap, h']
+
+/-- The colimit of the underlying sets with the operations induced by the finite stages. -/
+private noncomputable abbrev colimitStructure (ht : IsColimit t) : T.signature.Structure t.pt where
+  funMap := colimitOperation ht
+  RelMap r := isEmptyElim r
+
+private theorem realize_colimit (ht : IsColimit t) {n : ℕ} (s : T.signature.Term (Fin n)) {j : J}
+    (y : Fin n → F.obj j) :
+    letI := colimitStructure ht
+    s.realize (M := t.pt) (fun i ↦ t.ι.app j (y i)) = t.ι.app j (s.realize y : F.obj j) := by
+  let := colimitStructure ht
+  induction s with
+  | var => rfl
+  | func o a ih =>
+      rw [Term.realize_func, funext ih]
+      exact colimitOperation_eq ht o _
+
+private noncomputable def filteredColimitModel (ht : IsColimit t) : T.Model where
+  carrier := t.pt
+  str := colimitStructure ht
+  realize_eq {n e} he v := by
+    obtain ⟨j, y, hy⟩ := exists_common_lift_fin ht v
+    obtain rfl := funext hy
+    rw [realize_colimit, realize_colimit, (F.obj j).realize_eq he]
+
+private noncomputable def filteredColimitCocone (ht : IsColimit t) : Cocone F where
+  pt := filteredColimitModel ht
+  ι :=
+    { app j := Model.ofHom (N := filteredColimitModel ht)
+        { toFun := t.ι.app j
+          map_fun' o y := (colimitOperation_eq ht o y).symm
+          map_rel' r := isEmptyElim r }
+      naturality _ _ f := ConcreteCategory.hom_ext _ _ fun x ↦ cocone_w t f x }
+
+private noncomputable def filteredColimitDesc (ht : IsColimit t) (s : Cocone F) :
+    filteredColimitModel ht ⟶ s.pt :=
+  Model.ofHom (M := filteredColimitModel ht)
+    { toFun := ht.desc ((forget T.Model).mapCocone s)
+      map_fun' o x := by
+        obtain ⟨j, y, hy⟩ := exists_common_lift_fin ht x
+        obtain rfl := funext hy
+        have h (z : F.obj j) : ht.desc ((forget T.Model).mapCocone s) (t.ι.app j z) =
+            s.ι.app j z :=
+          ConcreteCategory.congr_hom (ht.fac ((forget T.Model).mapCocone s) j) z
+        refine (congrArg _ (colimitOperation_eq ht o y)).trans ((h _).trans ?_)
+        refine (Model.map_funMap (s.ι.app j) o y).trans (congrArg _ (funext fun i ↦ ?_))
+        exact (h (y i)).symm
+      map_rel' r := isEmptyElim r }
+
+private noncomputable def filteredColimitIsColimit (ht : IsColimit t) :
+    IsColimit (filteredColimitCocone ht) where
+  desc := filteredColimitDesc ht
+  fac s j := ConcreteCategory.hom_ext _ _ fun x ↦
+    ConcreteCategory.congr_hom (ht.fac ((forget T.Model).mapCocone s) j) x
+  uniq s m h := (forget T.Model).map_injective
+    (ht.uniq ((forget T.Model).mapCocone s) ((forget T.Model).map m) fun j ↦
+      congrArg (forget T.Model).map (h j))
+
+end FilteredColimits
+
+/-- The category of models has small filtered colimits. -/
+instance hasFilteredColimitsOfSize_model : HasFilteredColimitsOfSize.{u, u} T.Model where
+  HasColimitsOfShape _ _ _ :=
+    ⟨fun F ↦ ⟨_, filteredColimitIsColimit (colimit.isColimit (F ⋙ forget T.Model))⟩⟩
+
+/-- Filtered colimits of models are computed on the underlying sets. -/
+instance preservesFilteredColimitsOfSize_forget :
+    PreservesFilteredColimitsOfSize.{u, u} (forget T.Model) where
+  preserves_filtered_colimits _ _ _ := ⟨fun {F} ↦
+    preservesColimit_of_preserves_colimit_cocone
+      (filteredColimitIsColimit (colimit.isColimit (F ⋙ forget T.Model)))
+      (colimit.isColimit (F ⋙ forget T.Model))⟩
+
+/-! ### Compactness of finite presentations -/
+
+section Compact
+
+variable {X : Type u} [Finite X] {R : Set (T.signature.Term X × T.signature.Term X)}
+
+/-- A model with finitely many generators and relations is a finitely presentable object. -/
+theorem isFinitelyPresentable_presented (hR : R.Finite) :
+    IsFinitelyPresentable.{u} (presented R) := by
+  refine isFinitelyPresentable_iff_preservesFilteredColimits.2
+    ⟨fun J _ _ ↦ ⟨fun {F} ↦ ⟨fun {c} hc ↦ ⟨?_⟩⟩⟩⟩
+  have ht : IsColimit ((forget T.Model).mapCocone c) := isColimitOfPreserves _ hc
+  have : Finite R := hR
+  refine Types.FilteredColimit.isColimitOf' _ _ (fun φ ↦ ?_) fun j φ ψ h ↦ ?_
+  · change presented R ⟶ c.pt at φ
+    obtain ⟨j, y, hy⟩ := exists_common_lift ht (fun x ↦ φ (generator R x))
+    have hy' : (fun x ↦ c.ι.app j (y x)) = fun x ↦ φ (generator R x) := funext hy
+    obtain ⟨k, f, hf⟩ : ∃ (k : J) (f : j ⟶ k), ∀ p : R,
+        F.map f (p.1.1.realize y) = F.map f (p.1.2.realize y) := by
+      obtain ⟨l, f, g, h⟩ := exists_common_eq ht (A := R) (j := j) (k := j)
+        (fun p ↦ (p.1.1.realize y : F.obj j)) (fun p ↦ (p.1.2.realize y : F.obj j)) fun p ↦ by
+          change c.ι.app j _ = c.ι.app j _
+          rw [Model.map_realize, Model.map_realize, hy', ← Model.map_realize, ← Model.map_realize,
+            realize_generator_eq R p.2]
+      refine ⟨IsFiltered.coeq f g, f ≫ IsFiltered.coeqHom f g, fun p ↦ ?_⟩
+      nth_rewrite 2 [IsFiltered.coeq_condition f g]
+      rw [F.map_comp, F.map_comp]
+      exact congrArg (F.map (IsFiltered.coeqHom f g)) (h p)
+    refine ⟨k, presentedDesc (fun x ↦ F.map f (y x)) fun p hp ↦ ?_, ?_⟩
+    · rw [← Model.map_realize, ← Model.map_realize]
+      exact hf ⟨p, hp⟩
+    · refine presented_hom_ext fun x ↦ (hy x).symm.trans ?_
+      exact (ConcreteCategory.congr_hom (c.w f) (y x)).symm
+  · change presented R ⟶ F.obj j at φ ψ
+    obtain ⟨l, f, g, h'⟩ := exists_common_eq ht (j := j) (k := j) (fun x ↦ φ (generator R x))
+      (fun x ↦ ψ (generator R x)) fun x ↦ ConcreteCategory.congr_hom h (generator R x)
+    refine ⟨IsFiltered.coeq f g, f ≫ IsFiltered.coeqHom f g, presented_hom_ext fun x ↦ ?_⟩
+    change F.map (f ≫ IsFiltered.coeqHom f g) (φ (generator R x)) =
+      F.map (f ≫ IsFiltered.coeqHom f g) (ψ (generator R x))
+    nth_rewrite 2 [IsFiltered.coeq_condition f g]
+    rw [F.map_comp, F.map_comp]
+    exact congrArg (F.map (IsFiltered.coeqHom f g)) (h' x)
+
+/-- A retract of a model with finitely many generators and relations is finitely presented: add the
+relations saying that the idempotent fixes the generators. -/
+private theorem isFinitelyPresented_of_retract (hR : R.Finite) {M : T.Model}
+    (i : M ⟶ presented R) (r : presented R ⟶ M) (h : i ≫ r = 𝟙 M) : IsFinitelyPresented M := by
+  have hr (m : M) : r (i m) = m := ConcreteCategory.congr_hom h m
+  choose s hs using fun x ↦ exists_realize_generator R (i (r (generator R x)))
+  let R' := R ∪ Set.range fun x ↦ (Term.var x, s x)
+  have hR' : R'.Finite := hR.union (Set.finite_range _)
+  let q : presented R ⟶ presented R' :=
+    presentedDesc (generator R') fun p hp ↦ realize_generator_eq R' (.inl hp)
+  let r' : presented R' ⟶ M := presentedDesc (fun x ↦ r (generator R x)) (by
+    rintro p (hp | ⟨x, rfl⟩)
+    · rw [← Model.map_realize, ← Model.map_realize, realize_generator_eq R hp]
+    · rw [← Model.map_realize, ← Model.map_realize, hs]
+      exact (hr _).symm)
+  have hq : q ≫ r' = r := presented_hom_ext fun x ↦ rfl
+  refine (isFinitelyPresented_presented hR').of_iso ⟨r', i ≫ q, ?_, ?_⟩
+  · refine presented_hom_ext fun x ↦ ?_
+    change q (i (r (generator R x))) = generator R' x
+    rw [← hs, Model.map_realize]
+    exact (realize_generator_eq R' (.inr ⟨x, rfl⟩)).symm
+  · rw [Category.assoc, hq, h]
+
+end Compact
+
+/-! ### Every model is a filtered colimit of finitely presented ones -/
+
+section Exhaustion
+
+variable (M : T.Model)
+
+/-- The equations between terms in the elements of `M` which hold in `M`. -/
+private abbrev TrueEquation : Type u :=
+  {p : T.signature.Term M × T.signature.Term M // p.1.realize id = p.2.realize id}
+
+/-- Finite sets of elements and of true equations. -/
+private structure FiniteStage : Type u where
+  elements : Finset M
+  equations : Finset (TrueEquation M)
+
+private instance : PartialOrder (FiniteStage M) :=
+  PartialOrder.lift (fun I ↦ (I.elements, I.equations)) fun ⟨_, _⟩ ⟨_, _⟩ h ↦ by
+    obtain ⟨rfl, rfl⟩ := Prod.mk.inj h
+    rfl
+
+private instance : IsFiltered (FiniteStage M) := by
+  classical
+  have : Nonempty (FiniteStage M) := ⟨⟨∅, ∅⟩⟩
+  have : IsDirectedOrder (FiniteStage M) := ⟨fun I I' ↦
+    ⟨⟨I.elements ∪ I'.elements, I.equations ∪ I'.equations⟩,
+      ⟨Finset.subset_union_left, Finset.subset_union_left⟩,
+      ⟨Finset.subset_union_right, Finset.subset_union_right⟩⟩⟩
+  infer_instance
+
+variable {M}
+
+/-- The chosen equations which only involve the chosen elements. -/
+private def stageRelations (I : FiniteStage M) :
+    Set (T.signature.Term I.elements × T.signature.Term I.elements) :=
+  Prod.map (Term.relabel Subtype.val) (Term.relabel Subtype.val) ⁻¹'
+    (Subtype.val '' (I.equations : Set (TrueEquation M)))
+
+private theorem relabel_injective {X Y : Type u} {f : X → Y} (hf : Function.Injective f) :
+    Function.Injective (Term.relabel (L := T.signature) f) := by
+  intro s
+  induction s with
+  | var x =>
+      rintro (y | _) h
+      · exact congrArg _ (hf (Term.var.inj h))
+      · cases h
+  | func o a ih =>
+      rintro (_ | ⟨o', b⟩) h
+      · cases h
+      · obtain ⟨rfl, h₁, h₂⟩ := Term.func.inj h
+        obtain rfl := eq_of_heq h₁
+        exact congrArg _ (funext fun i ↦ ih i (congrFun (eq_of_heq h₂) i))
+
+private theorem finite_stageRelations (I : FiniteStage M) : (stageRelations I).Finite :=
+  (I.equations.finite_toSet.image _).preimage
+    ((relabel_injective Subtype.val_injective).prodMap
+      (relabel_injective Subtype.val_injective)).injOn
+
+private noncomputable def stageMap {I I' : FiniteStage M} (h : I ≤ I') :
+    presented (stageRelations I) ⟶ presented (stageRelations I') :=
+  presentedDesc (generator (stageRelations I') ∘ Set.inclusion h.1) (by
+    rintro p ⟨q, hq, hqp⟩
+    rw [← Term.realize_relabel, ← Term.realize_relabel]
+    refine realize_generator_eq (stageRelations I')
+      (p := (p.1.relabel (Set.inclusion h.1), p.2.relabel (Set.inclusion h.1))) ⟨q, h.2 hq, ?_⟩
+    rw [hqp]
+    simp only [Prod.map, Term.relabel_relabel]
+    rfl)
+
+private noncomputable def stageDiagram (M : T.Model) : FiniteStage M ⥤ T.Model where
+  obj I := presented (stageRelations I)
+  map h := stageMap (leOfHom h)
+  map_id _ := presented_hom_ext fun _ ↦ rfl
+  map_comp _ _ := presented_hom_ext fun _ ↦ rfl
+
+private noncomputable def stageDesc (I : FiniteStage M) : presented (stageRelations I) ⟶ M :=
+  presentedDesc (id ∘ Subtype.val) (by
+    rintro p ⟨q, _, hqp⟩
+    have hq := q.2
+    rw [hqp] at hq
+    simpa only [Prod.map_fst, Prod.map_snd, Term.realize_relabel] using hq)
+
+private noncomputable def stageCocone (M : T.Model) :
+    stageDiagram M ⟶ (Functor.const (FiniteStage M)).obj M where
+  app I := stageDesc I
+  naturality _ _ _ := presented_hom_ext fun _ ↦ rfl
+
+private theorem nonempty_isColimit_stageCocone (M : T.Model) :
+    Nonempty (IsColimit (Cocone.mk M (stageCocone M))) := by
+  classical
+  have : ReflectsColimit (stageDiagram M) (forget T.Model) :=
+    reflectsColimit_of_reflectsIsomorphisms _ _
+  refine ⟨isColimitOfReflects (forget T.Model) (Types.FilteredColimit.isColimitOf' _ _
+    (fun m ↦ ?_) fun I a b h ↦ ?_)⟩
+  · change M at m
+    let I : FiniteStage M := ⟨{m}, ∅⟩
+    exact ⟨I, generator (stageRelations I) ⟨m, Finset.mem_singleton_self m⟩, rfl⟩
+  · change presented (stageRelations I) at a b
+    obtain ⟨s, rfl⟩ := exists_realize_generator _ a
+    obtain ⟨s', rfl⟩ := exists_realize_generator _ b
+    change stageDesc I _ = stageDesc I _ at h
+    rw [Model.map_realize, Model.map_realize] at h
+    let q : TrueEquation M := ⟨(s.relabel Subtype.val, s'.relabel Subtype.val), by
+      rw [Term.realize_relabel, Term.realize_relabel]
+      exact h⟩
+    let I' : FiniteStage M := ⟨I.elements, insert q I.equations⟩
+    have hI : I ≤ I' := ⟨le_rfl, Finset.subset_insert _ _⟩
+    refine ⟨I', homOfLE hI, ?_⟩
+    change stageMap hI _ = stageMap hI _
+    rw [Model.map_realize, Model.map_realize]
+    exact realize_generator_eq (stageRelations I') (p := (s, s'))
+      ⟨q, Finset.mem_insert_self _ _, rfl⟩
+
+/-- Every model is a small filtered colimit of finitely presented models. -/
+theorem exists_isColimit_finitelyPresented (M : T.Model) :
+    ∃ (J : Type u) (_ : SmallCategory J) (_ : IsFiltered J) (F : J ⥤ T.Model)
+      (α : F ⟶ (Functor.const J).obj M),
+      (∀ j, IsFinitelyPresented (F.obj j)) ∧ Nonempty (IsColimit (Cocone.mk M α)) :=
+  ⟨FiniteStage M, inferInstance, inferInstance, stageDiagram M, stageCocone M,
+    fun I ↦ isFinitelyPresented_presented (finite_stageRelations I),
+    nonempty_isColimit_stageCocone M⟩
+
+end Exhaustion
+
+/-- The finitely presentable objects of the category of models are the models which have a
+presentation by finitely many generators and relations. -/
+theorem isFinitelyPresentable_iff (M : T.Model) :
+    IsFinitelyPresentable.{u} M ↔ IsFinitelyPresented M := by
+  have : Fact (Cardinal.aleph0.{u}).IsRegular := ⟨Cardinal.isRegular_aleph0⟩
+  constructor
+  · intro _
+    obtain ⟨J, _, _, F, α, hF, ⟨hα⟩⟩ := exists_isColimit_finitelyPresented M
+    obtain ⟨j, p, hp⟩ := IsFinitelyPresentable.exists_hom_of_isColimit hα (𝟙 M)
+    obtain ⟨n, R, hR, ⟨e⟩⟩ := hF j
+    exact isFinitelyPresented_of_retract hR (p ≫ e.inv) (e.hom ≫ α.app j) (by simpa using hp)
+  · rintro ⟨n, R, hR, ⟨e⟩⟩
+    have := isFinitelyPresentable_presented hR
+    exact isCardinalPresentable_of_iso e Cardinal.aleph0.{u}
+
+end EquationalTheory
+
+end HigherToposTheory
