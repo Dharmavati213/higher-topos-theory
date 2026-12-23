@@ -171,6 +171,11 @@ example : List Lean.Name := [
   ``sliceSimplicialCotensorEnrichedHomIso,
   ``isPushout_sliceSimplicialPushoutProduct]
 
+-- CovariantBaseChangeEquivalence
+example : List Lean.Name := [
+  ``exists_covariantQuillenEquivalence,
+  ``covariantHEquivalences_covariantBaseChange_counit]
+
 -- ContravariantModelCategory
 example : List Lean.Name := [
   ``exists_contravariantModelCategory,
@@ -1483,7 +1488,7 @@ example : List Lean.Name :=
 
 -- The wedge inside the final-object boundary (proof of HTT Lemma 7.3.3.5)
 example : List Lean.Name :=
-  [``categoricalEquivalences_of_isIso, ``categoricalEquivalences_homOfLE_sup_left,
+  [``categoricalEquivalences_homOfLE_sup_left,
     ``categoricalEquivalences_homOfLE_prod, ``vertexSubcomplex, ``vertexSubcomplex_le_iff,
     ``mem_vertexSubcomplex_zero_iff, ``categoricalEquivalences_vertexSubcomplex_le,
     ``productWedge, ``productFinalBoundary_eq, ``mem_finalObjectsSubcategory,
@@ -1496,7 +1501,7 @@ example : List Lean.Name :=
   [``stdSimplex_zero_eq, ``range_productSliceLeft, ``range_productSliceRight,
     ``wedgeInl, ``wedgeInr, ``isPushout_productWedge, ``hasLiftingProperty_of_comp_mono,
     ``quasicategoryIsofibrations_of_comp_mono, ``isPullback_restrict,
-    ``functorSimplicialSetPointIso, ``pointIso, ``pointIso_inv_vertex, ``preF, ``preF_comp,
+    ``pointCotensorNatIso_hom_app_vertex, ``preF, ``preF_comp,
     ``functorSimplicialSetVertexEquiv_preF, ``isPullback_preF_of_isPushout,
     ``finalPointFunctors, ``finalPointFunctorsIso,
     ``categoricalEquivalences_finalPointFunctors_terminal, ``isLeftExact_of_areHomotopic,

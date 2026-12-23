@@ -28,8 +28,9 @@ This file constructs that comparison functor at full source scope:
   `[C × D, X] → [C, X] × [D, X]`, with its effect on vertices recorded by
   `productLeftExactRestriction_fst_vertex` and `productLeftExactRestriction_snd_vertex`.
 
-That this functor is a categorical equivalence, and the passage from it to geometric
-morphisms into `P(C × D)` (Propositions 5.2.6.2 and 6.2.3.20), are not formalized here.
+`ProductLeftExactInverse` proves that this functor is a categorical equivalence
+(`categoricalEquivalences_productLeftExactRestriction`). The passage from it to geometric
+morphisms into `P(C × D)` (Propositions 5.2.6.2 and 6.2.3.20) is not formalized here.
 -/
 
 @[expose] public section

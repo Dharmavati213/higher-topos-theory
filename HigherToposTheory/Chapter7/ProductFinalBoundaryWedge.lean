@@ -38,11 +38,6 @@ namespace HigherToposTheory
 
 noncomputable section
 
-/-- Isomorphisms of simplicial sets are categorical equivalences. -/
-theorem categoricalEquivalences_of_isIso {A B : SSet.{u}} (f : A ⟶ B) [IsIso f] :
-    categoricalEquivalences f :=
-  categoricalEquivalence_of_rlp_monomorphisms fun _ _ _ _ ↦ inferInstance
-
 private theorem categoricalEquivalences_homOfLE_congr {Z : SSet.{u}} {A A' B B' : Z.Subcomplex}
     (hA : A = A') (hB : B = B') (h : A ≤ B) (h' : A' ≤ B')
     (H : categoricalEquivalences (Subcomplex.homOfLE h')) :
@@ -89,9 +84,9 @@ theorem categoricalEquivalences_homOfLE_prod {X Y : SSet.{u}} {A A' : X.Subcompl
       (Subcomplex.prodIso A B).hom ≫ (Subcomplex.homOfLE hA ⊗ₘ Subcomplex.homOfLE hB) ≫
         (Subcomplex.prodIso A' B').inv := rfl
   rw [e]
-  exact categoricalEquivalences.comp_mem _ _ (categoricalEquivalences_of_isIso _)
+  exact categoricalEquivalences.comp_mem _ _ (categoricalEquivalences.of_isIso _)
     (categoricalEquivalences.comp_mem _ _ (categoricalEquivalences.tensorHom h₁ h₂)
-      (categoricalEquivalences_of_isIso _))
+      (categoricalEquivalences.of_isIso _))
 
 private theorem prod_inf_prod {X Y : SSet.{u}} (A A' : X.Subcomplex) (B B' : Y.Subcomplex) :
     A.prod B ⊓ A'.prod B' = (A ⊓ A').prod (B ⊓ B') := by
@@ -140,9 +135,9 @@ theorem categoricalEquivalences_vertexSubcomplex_le {X : SSet.{u}} (A : X.Subcom
     have : IsIso ((Subcomplex.toRange f ≫ Subcomplex.homOfLE ((vertexSubcomplex_le_iff x A).2 hx)) ≫
         terminal.from (A : SSet.{u})) :=
       isIso_of_isTerminal SSet.stdSimplex.isTerminalObj₀ terminalIsTerminal _
-    exact categoricalEquivalences_of_isIso _
+    exact categoricalEquivalences.of_isIso _
   have hs := categoricalEquivalences.of_postcomp _ _ ht hst
-  exact categoricalEquivalences.of_precomp _ _ (categoricalEquivalences_of_isIso _) hs
+  exact categoricalEquivalences.of_precomp _ _ (categoricalEquivalences.of_isIso _) hs
 
 /-- The wedge `({c₀} × D) ∪ (C × {d₀}) ⊆ C × D`. -/
 abbrev productWedge {C D : SSet.{u}} (c₀ : C _⦋0⦌) (d₀ : D _⦋0⦌) : (C ⊗ D).Subcomplex :=

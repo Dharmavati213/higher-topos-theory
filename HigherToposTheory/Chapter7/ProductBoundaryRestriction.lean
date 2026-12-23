@@ -26,9 +26,10 @@ pieces.
   trivial Kan fibration.
 * `categoricalEquivalences_productLeftExactRestriction_iff_boundary`: the comparison functor is
   a categorical equivalence iff restriction `[C × D, X] → Fun(K, X)'` is one. That last map is
-  the trivial Kan fibration `φ` of the printed proof, which the source obtains from
-  HTT Lemma 7.3.3.4 and Proposition 4.3.2.15. Since `K` is not a full subcategory of `C × D`,
-  Proposition 4.3.2.15 does not apply as stated, and this step is not formalized here.
+  the map `φ` of the printed proof. `ProductLeftExactInverse` proves that `φ` is a categorical
+  equivalence (`categoricalEquivalences_productBoundaryRestriction`), by way of an explicit
+  inverse of the comparison functor. The printed appeal to Proposition 4.3.2.15 is not used:
+  `K` is not a full subcategory of `C × D`.
 -/
 
 @[expose] public section

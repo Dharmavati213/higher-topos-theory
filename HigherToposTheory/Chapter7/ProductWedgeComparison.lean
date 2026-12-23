@@ -6,6 +6,7 @@ public import HigherToposTheory.Chapter2.PullbackCategoricalEquivalence
 public import HigherToposTheory.Chapter5.DiagonalCofinal
 public import HigherToposTheory.Chapter2.HomotopicMorphisms
 public import LeanFormalizations.Quasicategories.InternalHomPushout
+public import LeanFormalizations.Quasicategories.EdgeSectionEvaluation
 
 import all HigherToposTheory.Chapter5.AdjointFunctorPairings
 import all HigherToposTheory.Chapter5.FullFactorizationSystem
@@ -40,7 +41,7 @@ step of that factorization.
 
 open CategoryTheory Limits MonoidalCategory MonoidalClosed MorphismProperty Opposite SSet
 open CartesianMonoidalCategory (fst snd lift)
-open LeanFormalizations.Quasicategories (IsFinal)
+open LeanFormalizations.Quasicategories (IsFinal pointCotensorNatIso pointCotensorNatIso_hom_app)
 open scoped Simplicial
 
 universe u
@@ -271,55 +272,36 @@ theorem isPullback_restrict {P A B S : SSet.{u}} {πA : P ⟶ A} {πB : P ⟶ B}
     · rw [hl₀A, Category.assoc, h₁]
     · rw [hl₀B, Category.assoc, h₂]
 
-/-- `Fun(Δ⁰, X) ≅ X`, through the constant-diagram map. -/
-def functorSimplicialSetPointIso (X : SSet.{u}) : X ≅ (ihom (Δ[0] : SSet.{u})).obj X where
-  hom := functorDiagonal (Δ[0] : SSet.{u}) X
-  inv := lift (stdSimplex.isTerminalObj₀.from _) (𝟙 _) ≫ (ihom.ev (Δ[0] : SSet.{u})).app X
-  hom_inv_id := by
-    rw [← Category.assoc, CartesianMonoidalCategory.comp_lift, Category.comp_id]
-    have h : lift (functorDiagonal (Δ[0] : SSet.{u}) X ≫ stdSimplex.isTerminalObj₀.from _)
-        (functorDiagonal (Δ[0] : SSet.{u}) X) =
-        lift (stdSimplex.isTerminalObj₀.from X) (𝟙 X) ≫
-          ((Δ[0] : SSet.{u}) ◁ functorDiagonal (Δ[0] : SSet.{u}) X) := by
-      rw [CartesianMonoidalCategory.lift_whiskerLeft, Category.id_comp]
-      congr 1
-    rw [h, Category.assoc, ← uncurry_eq, uncurry_functorDiagonal,
-      CartesianMonoidalCategory.lift_snd]
-  inv_hom_id := by
-    apply uncurry_injective
-    rw [uncurry_natural_left, uncurry_functorDiagonal, CartesianMonoidalCategory.whiskerLeft_snd,
-      uncurry_id_eq_ev, ← Category.assoc]
-    have h : snd (Δ[0] : SSet.{u}) ((ihom (Δ[0] : SSet.{u})).obj X) ≫
-        lift (stdSimplex.isTerminalObj₀.from _) (𝟙 _) = 𝟙 _ := by
-      apply CartesianMonoidalCategory.hom_ext
-      · exact stdSimplex.isTerminalObj₀.hom_ext _ _
-      · simp
-    rw [h, Category.id_comp]
+private theorem functorDiagonal_comp_pointCotensorNatIso_hom (X : SSet.{u}) :
+    functorDiagonal (Δ[0] : SSet.{u}) X ≫ pointCotensorNatIso.hom.app X = 𝟙 X := by
+  rw [pointCotensorNatIso_hom_app, ← Category.assoc, CartesianMonoidalCategory.comp_lift,
+    Category.comp_id]
+  have h : lift (functorDiagonal (Δ[0] : SSet.{u}) X ≫ SSet.const (stdSimplex.obj₀Equiv.symm 0))
+      (functorDiagonal (Δ[0] : SSet.{u}) X) =
+      lift (stdSimplex.isTerminalObj₀.from X) (𝟙 X) ≫
+        ((Δ[0] : SSet.{u}) ◁ functorDiagonal (Δ[0] : SSet.{u}) X) := by
+    rw [CartesianMonoidalCategory.lift_whiskerLeft, Category.id_comp]
+    congr 1
+  rw [h, Category.assoc, ← uncurry_eq, uncurry_functorDiagonal]
+  exact CartesianMonoidalCategory.lift_snd _ _
 
-theorem functorSimplicialSetVertexEquiv_pointIso_hom {X : SSet.{u}} (x : X _⦋0⦌) :
-    functorSimplicialSetVertexEquiv (Δ[0] : SSet.{u}) X
-        ((functorSimplicialSetPointIso X).hom.app (op ⦋0⦌) x) =
-      SSet.yonedaEquiv.symm x :=
-  (functorSimplicialSetVertexEquiv_functorDiagonal _ _ x).trans (yonedaEquiv_symm_eq_const' x).symm
-
-theorem pointIso_inv_vertex₀ {X : SSet.{u}} (G : ((ihom (Δ[0] : SSet.{u})).obj X) _⦋0⦌) :
-    (functorSimplicialSetPointIso X).inv.app (op ⦋0⦌) G =
+/-- On vertices, the isomorphism `Fun(Δ⁰, X) ≅ X` takes the value of a functor. -/
+theorem pointCotensorNatIso_hom_app_vertex {X : SSet.{u}}
+    (G : (functorSimplicialSet (Δ[0] : SSet.{u}) X) _⦋0⦌) :
+    (pointCotensorNatIso.hom.app X).app (op ⦋0⦌) G =
       SSet.yonedaEquiv (functorSimplicialSetVertexEquiv (Δ[0] : SSet.{u}) X G) := by
-  have hG : (functorSimplicialSetPointIso X).hom.app (op ⦋0⦌)
-      ((functorSimplicialSetPointIso X).inv.app (op ⦋0⦌) G) = G := by
-    simp
+  have hinv : pointCotensorNatIso.inv.app X = functorDiagonal (Δ[0] : SSet.{u}) X := by
+    rw [← cancel_mono (pointCotensorNatIso.hom.app X), Iso.inv_hom_id_app]
+    exact (functorDiagonal_comp_pointCotensorNatIso_hom X).symm
+  have hG : (functorDiagonal (Δ[0] : SSet.{u}) X).app (op ⦋0⦌)
+      ((pointCotensorNatIso.hom.app X).app (op ⦋0⦌) G) = G := by
+    rw [← hinv]
+    exact ConcreteCategory.congr_hom
+      (NatTrans.congr_app (pointCotensorNatIso.hom_inv_id_app X) (op ⦋0⦌)) G
   have key := (congrArg (functorSimplicialSetVertexEquiv (Δ[0] : SSet.{u}) X) hG).symm.trans
-    (functorSimplicialSetVertexEquiv_pointIso_hom ((functorSimplicialSetPointIso X).inv.app (op ⦋0⦌) G))
+    ((functorSimplicialSetVertexEquiv_functorDiagonal _ _
+      ((pointCotensorNatIso.hom.app X).app (op ⦋0⦌) G)).trans (yonedaEquiv_symm_eq_const' _).symm)
   rw [key, Equiv.apply_symm_apply]
-
-/-- `X ≅ Fun(Δ⁰, X)`, with `Fun(Δ⁰, X)` written as `functorSimplicialSet`. -/
-def pointIso (X : SSet.{u}) : X ≅ functorSimplicialSet (Δ[0] : SSet.{u}) X :=
-  functorSimplicialSetPointIso X
-
-theorem pointIso_inv_vertex {X : SSet.{u}} (G : (functorSimplicialSet (Δ[0] : SSet.{u}) X) _⦋0⦌) :
-    (pointIso X).inv.app (op ⦋0⦌) G =
-      SSet.yonedaEquiv (functorSimplicialSetVertexEquiv (Δ[0] : SSet.{u}) X G) :=
-  pointIso_inv_vertex₀ G
 
 /-- Precomposition `Fun(B, X) → Fun(A, X)`, typed with `functorSimplicialSet`. -/
 def preF {A B : SSet.{u}} (i : A ⟶ B) (X : SSet.{u}) :
@@ -356,28 +338,30 @@ theorem isPullback_preF_of_isPushout {A B E F : SSet.{u}} {f : A ⟶ B} {g : A �
 
 /-- The full subcategory of `Fun(Δ⁰, X)` on the functors whose value is final. -/
 abbrev finalPointFunctors (X : SSet.{u}) : (functorSimplicialSet (Δ[0] : SSet.{u}) X).Subcomplex :=
-  fullSubcategory _ fun v ↦ IsFinal X ((pointIso X).inv.app (op ⦋0⦌) (HomotopyCategory.objEquiv v))
+  fullSubcategory _ fun v ↦ IsFinal X
+    ((pointCotensorNatIso.hom.app X).app (op ⦋0⦌) (HomotopyCategory.objEquiv v))
 
 /-- `finalPointFunctors X ≅ X₀`. -/
 def finalPointFunctorsIso (X : SSet.{u}) :
-    (finalPointFunctors X : SSet.{u}) ≅ (finalObjectsSubcategory X : SSet.{u}) where
-  hom := Subcomplex.lift ((finalPointFunctors X).ι ≫ (pointIso X).inv)
-    (range_le_fullSubcategory_of_vertices _ _ fun x ↦ by
-      rw [stronglyFinal_iff_isFinal]
-      exact (mem_fullSubcategory_obj_zero _ _).1 x.2)
-  inv := Subcomplex.lift ((finalObjectsSubcategory X).ι ≫ (pointIso X).hom)
-    (range_le_fullSubcategory_of_vertices _ _ fun x ↦ by
-      change IsFinal X ((pointIso X).inv.app (op ⦋0⦌) ((pointIso X).hom.app (op ⦋0⦌) x.1))
-      rw [← NatTrans.comp_app_apply, Iso.hom_inv_id]
-      exact (stronglyFinal_iff_isFinal _).1 ((mem_fullSubcategory_obj_zero _ _).1 x.2))
-  hom_inv_id := by
-    apply (cancel_mono (finalPointFunctors X).ι).1
-    rw [Category.assoc, Subcomplex.lift_ι, ← Category.assoc, Subcomplex.lift_ι, Category.assoc,
-      Iso.inv_hom_id, Category.comp_id, Category.id_comp]
-  inv_hom_id := by
-    apply (cancel_mono (finalObjectsSubcategory X).ι).1
-    rw [Category.assoc, Subcomplex.lift_ι, ← Category.assoc, Subcomplex.lift_ι, Category.assoc,
-      Iso.hom_inv_id, Category.comp_id, Category.id_comp]
+    (finalPointFunctors X : SSet.{u}) ≅ (finalObjectsSubcategory X : SSet.{u}) :=
+  let e : functorSimplicialSet (Δ[0] : SSet.{u}) X ≅ X := pointCotensorNatIso.app X
+  { hom := Subcomplex.lift ((finalPointFunctors X).ι ≫ e.hom)
+      (range_le_fullSubcategory_of_vertices _ _ fun x ↦ by
+        rw [stronglyFinal_iff_isFinal]
+        exact (mem_fullSubcategory_obj_zero _ _).1 x.2)
+    inv := Subcomplex.lift ((finalObjectsSubcategory X).ι ≫ e.inv)
+      (range_le_fullSubcategory_of_vertices _ _ fun x ↦ by
+        change IsFinal X (e.hom.app (op ⦋0⦌) (e.inv.app (op ⦋0⦌) x.1))
+        rw [← NatTrans.comp_app_apply, Iso.inv_hom_id]
+        exact (stronglyFinal_iff_isFinal _).1 ((mem_fullSubcategory_obj_zero _ _).1 x.2))
+    hom_inv_id := by
+      apply (cancel_mono (finalPointFunctors X).ι).1
+      rw [Category.assoc, Subcomplex.lift_ι, ← Category.assoc, Subcomplex.lift_ι, Category.assoc,
+        Iso.hom_inv_id, Category.comp_id, Category.id_comp]
+    inv_hom_id := by
+      apply (cancel_mono (finalObjectsSubcategory X).ι).1
+      rw [Category.assoc, Subcomplex.lift_ι, ← Category.assoc, Subcomplex.lift_ι, Category.assoc,
+        Iso.inv_hom_id, Category.comp_id, Category.id_comp] }
 
 private theorem quasicategory_terminal : (⊤_ SSet.{u}).Quasicategory := by
   let : IsIso (terminal.from (⊤_ SSet.{u})) :=
@@ -396,7 +380,7 @@ theorem categoricalEquivalences_finalPointFunctors_terminal {X : SSet.{u}}
       (finalPointFunctorsIso X).hom ≫ terminal.from (finalObjectsSubcategory X : SSet.{u}) :=
     terminal.hom_ext _ _
   rw [e]
-  refine categoricalEquivalences.comp_mem _ _ (categoricalEquivalences_of_isIso _) ?_
+  refine categoricalEquivalences.comp_mem _ _ (categoricalEquivalences.of_isIso _) ?_
   apply categoricalEquivalence_of_rlp_monomorphisms
   rw [SSet.rlp_monomorphisms]
   exact h
@@ -438,9 +422,9 @@ theorem range_leftExactFunctors_preF_le_finalPointFunctors {Y : SSet.{u}} [Y.Qua
       preF (SSet.yonedaEquiv.symm y : (Δ[0] : SSet.{u}) ⟶ Y) X) ≤ finalPointFunctors X := by
   apply range_le_fullSubcategory_of_vertices
   intro F
-  change IsFinal X ((pointIso X).inv.app (op ⦋0⦌)
+  change IsFinal X ((pointCotensorNatIso.hom.app X).app (op ⦋0⦌)
     ((preF (SSet.yonedaEquiv.symm y : (Δ[0] : SSet.{u}) ⟶ Y) X).app (op ⦋0⦌) F.1))
-  rw [pointIso_inv_vertex, functorSimplicialSetVertexEquiv_preF, SSet.yonedaEquiv_comp,
+  rw [pointCotensorNatIso_hom_app_vertex, functorSimplicialSetVertexEquiv_preF, SSet.yonedaEquiv_comp,
     Equiv.apply_symm_apply]
   exact isFinal_of_isLeftExact hY ((mem_leftExactFunctors_iff F.1).1 F.2) hy
 
