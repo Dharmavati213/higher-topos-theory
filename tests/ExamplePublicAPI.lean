@@ -1551,3 +1551,25 @@ example : List Lean.Name :=
     ``isLeftExact_pre_printedPresheaves,
     ``presheafGeometricMorphismOfAdjunction,
     ``exists_largeGeometricMorphism_of_adjunction]
+-- Filtered colimits in left exact localizations (HTT Example 7.3.4.6)
+example : List Lean.Name := [
+  ``IsLocalizationEndofunctor.leftExactColimitSection,
+  ``IsLocalizationEndofunctor.hasLeftExactFilteredColimits_essentialImage,
+  ``IsLocalizationEndofunctor.admitsFiniteColimits_op_essentialImage,
+  ``IsLocalizationEndofunctor.filteredColimitsAreLeftExact_essentialImage]
+
+-- Filtered colimits in ∞-topoi (HTT Example 7.3.4.7)
+example : List Lean.Name := [
+  ``IsQuasicategoryLeftAdjoint.leftExactColimitSection_of_reflective,
+  ``IsQuasicategoryLeftAdjoint.admitsFiniteColimits_op_of_reflective,
+  ``FunctorFilteredColimits.LeftExactColimit.nonempty_of_iso,
+  ``FunctorFilteredColimits.LeftExactColimit.nonempty_ulift,
+  ``isLeftExact_uliftFunctor_map,
+  ``hasLeftExactFilteredColimits_printedPresheaves,
+  ``PresheafAmbient.hasLeftExactFilteredColimits_presheaves,
+  ``PresheafAmbient.hasLeftExactFilteredColimits_presheaves_self,
+  ``IsInfinityTopos.leftExactColimit_of_presheaves,
+  ``IsInfinityTopos.hasLeftExactFilteredColimits_of_presheaves,
+  ``IsInfinityTopos.hasLeftExactFilteredColimits,
+  ``IsInfinityTopos.hasLeftExactFilteredColimits_self,
+  ``IsInfinityTopos.filteredColimitsAreLeftExact]
