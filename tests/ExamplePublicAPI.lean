@@ -1477,3 +1477,26 @@ example : List Lean.Name :=
     ``isRightAnodyne_of_section_fixedHomotopy,
     ``exists_fiberwiseHomotopy_section_not_leftAnodyne,
     ``exists_fiberwiseHomotopy_section_not_rightAnodyne]
+
+-- DyadicGroupoidTower (HTT Example 7.1.6.9(1))
+example : List Lean.Name :=
+  [``HigherToposTheory.DyadicTower.stageEquivalence,
+    ``HigherToposTheory.DyadicTower.original_one_object,
+    ``HigherToposTheory.DyadicTower.base_square,
+    ``HigherToposTheory.DyadicTower.lift_bond,
+    ``HigherToposTheory.DyadicTower.lift_bond_target,
+    ``HigherToposTheory.DyadicTower.tower_square,
+    ``HigherToposTheory.DyadicTower.atStage_naturality,
+    ``HigherToposTheory.DyadicTower.finitePrefixCoord_bond,
+    ``HigherToposTheory.DyadicTower.exists_finitePrefix_hom,
+    ``HigherToposTheory.DyadicTower.iso_every_stage,
+    ``HigherToposTheory.DyadicTower.not_hom,
+    ``HigherToposTheory.DyadicTower.not_iso,
+    ``HigherToposTheory.DyadicTower.liftTower_eval,
+    ``HigherToposTheory.DyadicTower.joint,
+    ``HigherToposTheory.DyadicTower.existsUnique_lift,
+    ``HigherToposTheory.DyadicTower.simplex_existsUnique,
+    ``HigherToposTheory.DyadicTower.nerve_component_iff,
+    ``HigherToposTheory.DyadicTower.stage_connected,
+    ``HigherToposTheory.DyadicTower.comparison_not_injective,
+    ``HigherToposTheory.DyadicTower.components_limit_singleton]
