@@ -1,6 +1,7 @@
 module
 
 public import HigherToposTheory.Chapter1.EnrichedRightKanHomTest
+public import HigherToposTheory.Chapter1.EnrichedDiagramMorphismClasses
 public import Mathlib.CategoryTheory.Enriched.Opposite
 public import Mathlib.CategoryTheory.Monoidal.Cartesian.Basic
 
@@ -126,11 +127,122 @@ theorem canonicalRepresentedKanMap_recoversLeg (a : A)
   rw [Equiv.symm_apply_apply]
   exact representedKan_originalLeg a θ x
 
+omit [BraidedCategory V] in
+/-- A replacement does not erase the sectionwise leg: after transposing back,
+it is exactly the original postcomposition followed by the component of i. -/
+theorem representedKan_replacementLeg (a : A) (θ : (homTestRestriction A f).obj G ⟶ F)
+    {P : EnrichedFunctorCategory V C V} (i : (representedHom a).obj F ⟶ P) (x : C) :
+    component (((Adjunction.ofIsLeftAdjoint (homTestRestriction V f)).homEquiv _ _).symm
+      (canonicalRepresentedKanMap a θ ≫ (homTestRestriction V f).rightAdjoint.map i)) x =
+        eHomWhiskerLeft V a (component θ x) ≫ component i x := by
+  unfold canonicalRepresentedKanMap
+  rw [← Adjunction.homEquiv_naturality_right, Equiv.symm_apply_apply, component_comp,
+    representedKan_originalLeg]
+  rfl
+
 end Transpose
+
+section LocalFibrancy
+
+open HomotopicalAlgebra Limits
+open scoped MonoidalClosed
+
+variable [MonoidalClosed V] [CategoryWithFibrations V] [HasTerminal V]
+
+omit [BraidedCategory V] in
+/-- For locally fibrant A, every represented diagram is objectwise fibrant already.
+The hypothesis is the defining formula of Book's IsLocallyFibrant; it does not
+assert that A itself has a model structure. It does not make the diagram
+injectively fibrant, so the injective replacement in the Kan test still matters. -/
+theorem representedDiagram_objectwiseFibrant
+    (hA : ∀ a b : A, Fibration (terminal.from (a ⟶[V] b)))
+    (a : A) (P : EnrichedFunctorCategory V C A) (x : C) :
+    Fibration (terminal.from (((representedHom a).obj P).toEnrichedFunctor.obj x)) :=
+  hA a (P.toEnrichedFunctor.obj x)
+
+/-- For the contravariant represented diagram, use the same original local
+fibrancy hypothesis with its two arguments in their original order. -/
+theorem representedOppositeDiagram_objectwiseFibrant
+    (hA : ∀ a b : A, Fibration (terminal.from (a ⟶[V] b)))
+    (a : A) (P : EnrichedFunctorCategory V C A) (x : C) :
+    Fibration (terminal.from (((representedHom (op a)).obj (oppositeEnrichedDiagram P)).toEnrichedFunctor.obj (op x))) :=
+  hA (P.toEnrichedFunctor.obj x) a
+
+end LocalFibrancy
+
+section InjectiveTest
+
+open HomotopicalAlgebra Limits
+open scoped MonoidalClosed
+
+variable [MonoidalClosed V] [CategoryWithCofibrations V] [CategoryWithWeakEquivalences V]
+
+/-- The actual injective fibrancy test: a lift in the diagram category against
+every original map which is both a cofibration and a weak equivalence at each index. -/
+def representedInjectivelyFibrant [HasTerminal (EnrichedFunctorCategory V C V)]
+    (P : EnrichedFunctorCategory V C V) : Prop :=
+  ∀ ⦃X Y : EnrichedFunctorCategory V C V⦄ (i : X ⟶ Y),
+    componentwise (cofibrations V) i → componentwise (weakEquivalences V) i →
+      HasLiftingProperty i (terminal.from P)
+
+variable {D : Type*} [EnrichedCategory V D] {f : EnrichedFunctor V C D}
+  {F : EnrichedFunctorCategory V C A} {G : EnrichedFunctorCategory V D A}
+  [(homTestRestriction V f).IsLeftAdjoint] [HasTerminal (EnrichedFunctorCategory V C V)]
+
+/-- HTT A.3.3.13, the all-probes test with the weak equivalences and cofibrations
+of the base. In the excellent case, the componentwise cofibration/weak-equivalence
+classes are those of the injective model structure, and the right adjoint here
+is to the actual V-valued restriction. No model structure on A is required.
+
+The formula makes sense even before asserting local fibrancy of A; the printed
+terminology is used for locally fibrant A. -/
+def IsRepresentedHomotopyRightKan (θ : (homTestRestriction A f).obj G ⟶ F) : Prop :=
+  ∀ a : A, ∃ (P : EnrichedFunctorCategory V C V) (_ : representedInjectivelyFibrant P)
+    (i : (representedHom a).obj F ⟶ P), componentwise (weakEquivalences V) i ∧
+      componentwise (weakEquivalences V)
+        ((Adjunction.ofIsLeftAdjoint (homTestRestriction V f)).homEquiv _ _
+          (representedHomKanTransformation a θ ≫ i))
+
+omit [BraidedCategory V] in
+/-- Explicitly identifies the tested map **after replacement** with the original
+right-Kan transpose followed by the image of the same replacement map. -/
+theorem representedHomotopyRightKan_iff_postcompose (θ : (homTestRestriction A f).obj G ⟶ F) :
+    IsRepresentedHomotopyRightKan θ ↔ ∀ a : A,
+      ∃ (P : EnrichedFunctorCategory V C V) (_ : representedInjectivelyFibrant P)
+        (i : (representedHom a).obj F ⟶ P), componentwise (weakEquivalences V) i ∧
+          componentwise (weakEquivalences V) (canonicalRepresentedKanMap a θ ≫
+            (homTestRestriction V f).rightAdjoint.map i) := by
+  unfold IsRepresentedHomotopyRightKan canonicalRepresentedKanMap
+  simp only [Adjunction.homEquiv_naturality_right]
+
+omit [BraidedCategory V] in
+/-- Change from the intrinsic componentwise formulation to any realization of the
+injective V-diagram classes. The two weak-equivalence equations and the lifting
+description of fibrations are requirements on the *V-valued diagram structures*,
+not on A. The right-hand side is precisely the fibrant-replacement formula of
+Book's IsHomotopyRightKan applied at every probe. -/
+theorem representedHomotopyRightKan_iff_injectiveRealization
+    [CategoryWithFibrations (EnrichedFunctorCategory V C V)]
+    [CategoryWithWeakEquivalences (EnrichedFunctorCategory V C V)]
+    [CategoryWithWeakEquivalences (EnrichedFunctorCategory V D V)]
+    (wC : weakEquivalences (EnrichedFunctorCategory V C V) = componentwise (weakEquivalences V))
+    (wD : weakEquivalences (EnrichedFunctorCategory V D V) = componentwise (weakEquivalences V))
+    (fibC : ∀ (P : EnrichedFunctorCategory V C V), Fibration (terminal.from P) ↔
+      representedInjectivelyFibrant P)
+    (θ : (homTestRestriction A f).obj G ⟶ F) :
+    IsRepresentedHomotopyRightKan θ ↔ ∀ a : A,
+      ∃ (P : EnrichedFunctorCategory V C V) (_ : Fibration (terminal.from P))
+        (i : (representedHom a).obj F ⟶ P), WeakEquivalence i ∧
+          WeakEquivalence ((Adjunction.ofIsLeftAdjoint (homTestRestriction V f)).homEquiv _ _
+            (representedHomKanTransformation a θ ≫ i)) := by
+  unfold IsRepresentedHomotopyRightKan
+  simp only [weakEquivalence_iff, wC, wD, fibC]
+
+end InjectiveTest
 
 section Conical
 
-open CategoryTheory.Limits
+open HomotopicalAlgebra CategoryTheory.Limits
 
 /-- The one-object indexing category enriched in a base with terminal tensor unit. -/
 @[reducible] def conicalPointEnrichment (t : IsTerminal (𝟙_ V)) :
@@ -206,6 +318,24 @@ theorem representedConicalCocone_leg {P : EnrichedFunctorCategory W J B} {a : B}
   change eHomWhiskerLeft W (op b) (component (oppositeEnrichedDiagramMap θ) (op x)) = _
   rw [component_oppositeEnrichedDiagramMap]
   exact whiskerLeft_opposite (component θ x) b
+
+variable [CategoryWithCofibrations W] [CategoryWithWeakEquivalences W]
+
+/-- The conical homotopy-limit test on the given cone, not a predicate on its vertex alone. -/
+def IsRepresentedConicalHomotopyLimit
+    [HasTerminal (EnrichedFunctorCategory W J W)]
+    [(homTestRestriction W (conicalIndexToPoint (W := W) (J := J))).IsLeftAdjoint]
+    {P : EnrichedFunctorCategory W J B} {a : B} (θ : conicalConstantDiagram a ⟶ P) : Prop :=
+  IsRepresentedHomotopyRightKan (f := conicalIndexToPoint) (G := conicalPointDiagram a) θ
+
+/-- For the homotopy colimit, test the opposite of the very same cocone over Jᵒᵖ.
+There is still no model structure, terminal object or cotensor hypothesis on B. -/
+def IsRepresentedConicalHomotopyColimit
+    [HasTerminal (EnrichedFunctorCategory W Jᵒᵖ W)]
+    [(homTestRestriction W (conicalIndexToPoint (W := W) (J := Jᵒᵖ))).IsLeftAdjoint]
+    {P : EnrichedFunctorCategory W J B} {a : B} (θ : P ⟶ conicalConstantDiagram a) : Prop :=
+  IsRepresentedHomotopyRightKan (f := conicalIndexToPoint) (G := conicalPointDiagram (op a))
+    (oppositeConicalCocone θ)
 
 end Conical
 end HigherToposTheory.EnrichedFunctorCategory
