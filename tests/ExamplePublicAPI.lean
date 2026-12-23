@@ -1477,3 +1477,29 @@ example : List Lean.Name :=
     ``isRightAnodyne_of_section_fixedHomotopy,
     ``exists_fiberwiseHomotopy_section_not_leftAnodyne,
     ``exists_fiberwiseHomotopy_section_not_rightAnodyne]
+
+-- RelativeSingularNotHypercomplete (HTT Remark 7.1.3.15)
+example : List Lean.Name :=
+  [``HigherToposTheory.RelativeSingularNotHypercomplete.LiftedInterval,
+    ``HigherToposTheory.RelativeSingularNotHypercomplete.HilbertCube,
+    ``HigherToposTheory.RelativeSingularNotHypercomplete.FinCube,
+    ``HigherToposTheory.RelativeSingularNotHypercomplete.FinSeq,
+    ``HigherToposTheory.RelativeSingularNotHypercomplete.hasTrivialSheafShape_liftedInterval,
+    ``HigherToposTheory.RelativeSingularNotHypercomplete.hasCoveringDimLE_finCube,
+    ``HigherToposTheory.RelativeSingularNotHypercomplete.isIso_pushPullTransform_closed,
+    ``HigherToposTheory.RelativeSingularNotHypercomplete.isEquivalenceEdge_apex_of_pointwise_isEquivalenceEdge,
+    ``HigherToposTheory.RelativeSingularNotHypercomplete.isFullyFaithful_sheafPullback_finCubeToFinSeq,
+    ``HigherToposTheory.RelativeSingularNotHypercomplete.exists_nonHypercomplete_hilbertCube,
+    ``HigherToposTheory.RelativeSingularNotHypercomplete.hilbertCubeSheaf,
+    ``HigherToposTheory.RelativeSingularNotHypercomplete.hilbertCubeSheaf_not_mem_hypercompletion,
+    ``HigherToposTheory.RelativeSingularNotHypercomplete.hypercompletion_sheavesOfSpace_hilbertCube_ne_top,
+    ``HigherToposTheory.RelativeSingularNotHypercomplete.simplicialGeometricWeakEquivalences_of_forall_boundary_homotopy_lift,
+    ``HigherToposTheory.RelativeSingularNotHypercomplete.singularToRelativeSingular,
+    ``HigherToposTheory.RelativeSingularNotHypercomplete.isWeakEquivalence_singularToRelativeSingular,
+    ``HigherToposTheory.RelativeSingularNotHypercomplete.exists_iso_relativeSingularSheaf,
+    ``HigherToposTheory.RelativeSingularNotHypercomplete.exists_relativeSingularSheaf_not_mem_hypercompletion_hilbertCube,
+    ``HigherToposTheory.RelativeSingularNotHypercomplete.exists_relativeSingularSheaf_not_mem_hypercompletion,
+    ``HigherToposTheory.RelativeSingularNotHypercomplete.exists_isSimplicialPresheafSheaf_relativeSingular_not_hypercomplete,
+    ``HigherToposTheory.RelativeSingularNotHypercomplete.relativeSingularSheaf_mem_hypercompletion_of_hasCoveringDimLE,
+    ``HigherToposTheory.RelativeSingularNotHypercomplete.relativeSingularSheaf_mem_hypercompletion_punit,
+    ``HigherToposTheory.RelativeSingularNotHypercomplete.relativeSingularSheaf_mem_hypercompletion_liftedInterval]
