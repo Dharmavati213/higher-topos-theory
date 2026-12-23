@@ -63,7 +63,7 @@ theorem exists_leftKanSection {B D : SSet.{u + 1}} [B.Quasicategory] [D.Quasicat
   let : InnerFibration p := (quasicategory_iff_innerFibration D).1 inferInstance
   have hp := (quasicategory_iff_categoricalFibrations_terminal_from D).1 inferInstance
   obtain ⟨s, hAdj, hs, hImage⟩ := exists_pointwiseKanExtensionSection_leftAdjoint P p G hp
-    (hasPointwiseExtensions_of_smallColimits P hD)
+    (SmallLeftKanAdjoint.hasPointwiseExtensions_of_admitsSmallColimits P hD)
   let eA := terminalSectionSpaceIso (D := D) (i ≫ G)
   let eB := terminalSectionSpaceIso (D := D) G
   let R := sectionSpaceRestriction i p G

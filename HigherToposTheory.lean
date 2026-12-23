@@ -1794,6 +1794,9 @@ public import HigherToposTheory.Chapter6.PosetNerveFunctors
 public import HigherToposTheory.Chapter6.ZeroTopoiGeometricMorphisms
 public import HigherToposTheory.Chapter1.ReedyModelStructure
 public import HigherToposTheory.Chapter1.ReedyCoendQuillenBifunctor
+public import HigherToposTheory.Chapter5.SmallLeftKanAdjoint
+public import HigherToposTheory.Chapter5.SmallSetLocalityTransfer
+public import HigherToposTheory.Chapter6.GroupoidObjectsLocality
 public import HigherToposTheory.Chapter6.CotopologicalLocalizations
 public import HigherToposTheory.Chapter6.CotopologicalEffectiveEpimorphisms
 public import HigherToposTheory.Chapter6.SliceProducts
