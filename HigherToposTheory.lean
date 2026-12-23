@@ -617,6 +617,7 @@ public import HigherToposTheory.Chapter3.EnrichedModel.EnrichedLocalizationUnive
 public import HigherToposTheory.Chapter3.EnrichedModel.CylinderLocalization
 public import HigherToposTheory.Chapter3.EnrichedModel.FilteredHomotopyColimit
 public import HigherToposTheory.Chapter3.EnrichedModel.FilteredLocalization
+public import HigherToposTheory.Chapter3.EnrichedModel.FilteredCofibrantResolution
 public import HigherToposTheory.Chapter3.EnrichedModel.KanEnrichedWeakEquivalence
 public import HigherToposTheory.Chapter3.EnrichedModel.LocalFibrations
 public import HigherToposTheory.Chapter3.EnrichedModel.KanLocalFibrations
