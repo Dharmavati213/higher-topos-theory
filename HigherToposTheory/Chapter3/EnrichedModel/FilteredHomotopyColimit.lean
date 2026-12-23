@@ -13,7 +13,9 @@ Lemma A.3.5.9 provides, for an `A`-filtered enriched category `C`, a functor `C'
 bijective on objects and a trivial fibration on Hom objects, such that the induced filtration of
 `C'` has a projectively cofibrant diagram of stages. The structure `CofibrantResolution` records
 exactly this conclusion. Its existence, which the source obtains from the small object argument,
-is not proved here.
+is `FilteredResolution.cofibrantResolutionsExist` in the module `FilteredStageCofibrancy`. There
+`FilteredResolution.isHomotopyColimit_localizedCocone` states Proposition A.3.5.10 with the
+resolution supplied.
 
 Given such a resolution, Proposition A.3.5.10 is proved: the cocone `χ_W ⟶ C[W⁻¹]` is a homotopy
 colimit. The proof follows the source. We show that `χ_{W'}` is projectively cofibrant whenever
@@ -474,6 +476,15 @@ theorem isHomotopyColimit_localizedCocone (h : CofibrantResolutionsExist V A) :
     IsHomotopyColimit (F.localizedCocone i ψ) := by
   obtain ⟨R⟩ := h F
   exact R.isHomotopyColimit_localizedCocone ψ hψ i hW hProper
+
+include hW hProper in
+/-- HTT Proposition A.3.5.10, assuming the statement of Lemma A.3.5.9, when the unit of `V`
+admits no map to an initial object: no condition on the family is needed. -/
+theorem isHomotopyColimit_localizedCocone_of_unit
+    (hUnit : ∀ X : V, IsInitial X → IsEmpty (𝟙_ V ⟶ X)) (h : CofibrantResolutionsExist V A) :
+    IsHomotopyColimit (F.localizedCocone i ψ) :=
+  isHomotopyColimit_localizedCocone ψ
+    (fun w ↦ F.rank_source_le_rank_target hUnit (ψ w)) i hW hProper h
 
 end Proposition
 

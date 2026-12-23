@@ -668,11 +668,6 @@ section Cofibrancy
 variable {V : Type u} [Category.{w} V] [MonoidalCategory V]
 
 omit [MonoidalCategory V] in
-theorem rlp_weakSaturation' (G : MorphismProperty V) : (weakSaturation.{w} G).rlp = G.rlp :=
-  le_antisymm (antitone_rlp (le_weakSaturation G))
-    ((le_llp_iff_le_rlp _ _).1 (weakSaturation_le (le_llp_rlp G)))
-
-omit [MonoidalCategory V] in
 /-- The preimage of a weakly saturated class under a functor preserving colimits is weakly
 saturated. -/
 theorem isWeaklySaturated_inverseImage_of_preserves {D : Type*} [Category D] (G : D ⥤ V)
@@ -711,7 +706,7 @@ enriched categories are the functors surjective on objects whose Hom maps lift a
 generators of `V`. -/
 theorem trivialFibrations_iff {X Y : EnrichedCat.{w,u,w} V} (p : X ⟶ Y) :
     trivialFibrations _ p ↔ Function.Surjective p.obj ∧ ∀ x y, (ofHoms i).rlp (p.map x y) := by
-  rw [← cofibrations_rlp, hC, rlp_weakSaturation']
+  rw [← cofibrations_rlp, hC, rlp_weakSaturation]
   exact ObjectFirst.mixedGenerators_rlp i p
 
 /-- A discrete enriched category is cofibrant. -/

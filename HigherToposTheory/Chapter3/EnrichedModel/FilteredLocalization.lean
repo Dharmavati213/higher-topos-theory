@@ -504,6 +504,13 @@ def isColimitLocalizedCocone : IsColimit (F.localizedCocone i ψ) where
           (w := ⟨w, memStage_rank_target hψ w⟩)]
       rfl
 
+variable (F i ψ) in
+/-- HTT Remark A.3.5.8 when the unit of `V` admits no map to an initial object: `C[W⁻¹]` is the
+colimit of the diagram `χ_W`, for every family. -/
+def isColimitLocalizedCoconeOfUnit (hUnit : ∀ X : V, IsInitial X → IsEmpty (𝟙_ V ⟶ X)) :
+    IsColimit (F.localizedCocone i ψ) :=
+  F.isColimitLocalizedCocone i ψ fun w ↦ F.rank_source_le_rank_target hUnit (ψ w)
+
 end Localization
 
 end EnrichedFiltration

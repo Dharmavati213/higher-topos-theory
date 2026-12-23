@@ -514,6 +514,15 @@ theorem isHomotopyColimit_localizedCocone :
   EnrichedFiltration.isHomotopyColimit_localizedCocone ψ hψ j hW hProper
     (cofibrantResolutionsExist i hC hI)
 
+include hI hC hW hProper in
+/-- HTT Proposition A.3.5.10 when the unit of `V` admits no map to an initial object: no
+condition on the family is needed. -/
+theorem isHomotopyColimit_localizedCocone_of_unit
+    (hUnit : ∀ X : V, IsInitial X → IsEmpty (𝟙_ V ⟶ X)) :
+    IsHomotopyColimit (F.localizedCocone j ψ) :=
+  isHomotopyColimit_localizedCocone i hI hC F ψ
+    (fun w ↦ F.rank_source_le_rank_target hUnit (ψ w)) j hW hProper
+
 end FilteredResolution
 
 end HomotopyColimit

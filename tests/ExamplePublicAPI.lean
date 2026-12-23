@@ -1486,7 +1486,8 @@ example : List Lean.Name := [
   ``HigherToposTheory.EnrichedModel.EnrichedFiltration.stageCocone,
   ``HigherToposTheory.EnrichedModel.EnrichedFiltration.isColimitStageCocone,
   ``HigherToposTheory.EnrichedModel.EnrichedFiltration.localizedCocone,
-  ``HigherToposTheory.EnrichedModel.EnrichedFiltration.isColimitLocalizedCocone]
+  ``HigherToposTheory.EnrichedModel.EnrichedFiltration.isColimitLocalizedCocone,
+  ``HigherToposTheory.EnrichedModel.EnrichedFiltration.isColimitLocalizedCoconeOfUnit]
 
 -- The Grothendieck construction of a poset-indexed diagram of enriched categories
 example : List Lean.Name := [
@@ -1521,4 +1522,6 @@ example : List Lean.Name := [
 
 -- Filtered enriched localizations are homotopy colimits (HTT Proposition A.3.5.10)
 example : List Lean.Name := [
-  ``HigherToposTheory.EnrichedModel.FilteredResolution.isHomotopyColimit_localizedCocone]
+  ``HigherToposTheory.EnrichedModel.FilteredResolution.isHomotopyColimit_localizedCocone,
+  ``HigherToposTheory.EnrichedModel.FilteredResolution.isHomotopyColimit_localizedCocone_of_unit,
+  ``HigherToposTheory.EnrichedModel.EnrichedFiltration.isHomotopyColimit_localizedCocone_of_unit]
