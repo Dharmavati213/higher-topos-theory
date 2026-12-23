@@ -1666,3 +1666,8 @@ public import HigherToposTheory.Chapter6.SphereHomotopyGroupsZero
 public import HigherToposTheory.Chapter7.BoundedMultiplicativeSeminorms
 public import HigherToposTheory.Chapter7.QuotientSeminormSpectrum
 public import HigherToposTheory.Chapter7.NormedQuotientSpectrum
+public import HigherToposTheory.Chapter7.RationalSpectrumComparison
+public import HigherToposTheory.Chapter7.SeminormResidueField
+public import HigherToposTheory.Chapter7.GaussPolynomialCompletion
+public import HigherToposTheory.Chapter7.RationalFractionRelations
+public import HigherToposTheory.Chapter7.RationalFractionSpectrum
