@@ -1605,3 +1605,15 @@ example : List Lean.Name :=
     ``LocalEquivalences.exists_accessibleSmallSetLocalization,
     ``LocalEquivalences.exists_smallSetLocalization, ``LocalEquivalences.localSubcategory,
     ``LocalEquivalences.HasLocalReplacements]
+
+-- Base change of compact generators (HTT 6.2.1.2, assertions (*) and (*′))
+example : List Lean.Name :=
+  [``PullbackStableSaturation.CompactGenerators,
+    ``PullbackStableSaturation.compactGenerators_strongClosure_le,
+    ``PullbackStableSaturation.strongClosure_eq_stronglySaturatedClosure,
+    ``PullbackStableSaturation.pullbackStableClosure,
+    ``PullbackStableSaturation.FixedBase.pullback_mem,
+    ``PullbackStableSaturation.FixedBase.pullback_pushout_mem,
+    ``PullbackStableSaturation.FixedBase.pullback_mem_of_ind,
+    ``PullbackStableSaturation.FixedBase.pullback_pushout_mem_of_ind,
+    ``PullbackStableSaturation.FixedBase.pullback_regular_tower_mem]
