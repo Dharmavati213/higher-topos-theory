@@ -1655,3 +1655,4 @@ public import HigherToposTheory.Chapter6.DiscreteObjectLimits
 public import HigherToposTheory.Chapter7.EffectiveEpimorphismZeroTruncation
 public import HigherToposTheory.Chapter6.SaturatedPushoutSquares
 public import HigherToposTheory.Chapter7.ClosedSubtoposLocalization
+public import HigherToposTheory.Chapter7.ClosedSubtoposSheaves
