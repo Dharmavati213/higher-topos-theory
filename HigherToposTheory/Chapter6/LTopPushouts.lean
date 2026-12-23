@@ -45,6 +45,12 @@ theorem LTopStrict.eHomEquiv_hom {X Y : LTopStrict.{u}} {f : X.val.1 ⟶ Y.val.1
   unfold LTopStrict.hom
   exact Equiv.apply_symm_apply _ _
 
+theorem LTopStrict.hom_id (X : LTopStrict.{u}) (h : IsInverseImageFunctor (𝟙 X.val.1)) :
+    LTopStrict.hom h = 𝟙 X := by
+  apply (eHomEquiv SSet.{u + 2}).injective
+  exact (LTopStrict.eHomEquiv_hom h).trans
+    ((lTopArrow_id X h).trans (eHomEquiv_id SSet.{u + 2} X).symm)
+
 theorem LTopStrict.hom_comp {X Y Z : LTopStrict.{u}} {f : X.val.1 ⟶ Y.val.1} {g : Y.val.1 ⟶ Z.val.1}
     (hf : IsInverseImageFunctor f) (hg : IsInverseImageFunctor g) :
     LTopStrict.hom hf ≫ LTopStrict.hom hg = LTopStrict.hom (X := X) (Y := Z) (hf.comp hg) := by

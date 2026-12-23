@@ -1,11 +1,15 @@
 module
 
+public import HigherToposTheory.Chapter6.LTopEdges
 public import HigherToposTheory.Chapter6.LTopPushouts
 public import HigherToposTheory.Chapter6.SlicePushouts
 public import HigherToposTheory.Chapter6.SliceClassifyingTopos
 import HigherToposTheory.Chapter6.SliceInverseImages
 import HigherToposTheory.Chapter6.LTopLimits
+import HigherToposTheory.Chapter6.SelfProductSquares
+import HigherToposTheory.Chapter6.SquareCorners
 import HigherToposTheory.Chapter6.TrivialHomotopyGroupCriterion
+import HigherToposTheory.Chapter6.UniversalColimits
 import LeanFormalizations.Quasicategories.EquivalenceCoreCategoricalEquivalence
 import HigherToposTheory.Chapter2.SimplicialFactorizations
 import HigherToposTheory.Chapter5.ArrowLimits
@@ -658,6 +662,59 @@ theorem exists_isPushoutSquare_slice (f : GeometricMorphism.{u, u + 1} Y X)
   rw [sectionComparison_congr hr (α := squareSection w α') (β := sliceUnitSection θ)
     ((squareSection_edge w α').trans hkα) (hk.isFinal ho') ho₁]
   exact categoricalEquivalences_sectionComparison_slice hY ρ θ hθ _ rfl ho₁ hW
+
+/-- **[HTT Remark 6.3.5.8](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=637), in `LTop`.**
+Let `f* : X ⟶ Y` be the inverse image functor of a geometric morphism, let `U` be an object of `X`,
+and let `π* : X ⟶ X_{/U}` and `ρ* : Y ⟶ Y_{/f*(U)}` be right adjoint to the projections. There is a
+pushout square of `LTop`
+```
+  X ⟶ X_{/U}
+  ↓     ↓
+  Y ⟶ Y_{/f*(U)}
+```
+with left side `f*`, upper side `π*` and lower side `ρ*`. -/
+theorem exists_isPushoutSquare_lTop_slice (f : GeometricMorphism.{u, u + 1} Y X)
+    {U : X _⦋0⦌} (π : GeometricMorphism.{u, u + 1}
+      (simplicialOvercategory (SSet.const U : (Δ[0] : SSet.{u + 1}) ⟶ X)) X)
+    (hπ : IsQuasicategoryLeftAdjoint (simplicialOvercategoryProjection _) π.inverseImage)
+    (ρ : GeometricMorphism.{u, u + 1} (simplicialOvercategory
+      (SSet.const (f.inverseImage.app (op ⦋0⦌) U) : (Δ[0] : SSet.{u + 1}) ⟶ Y)) Y)
+    (hρ : IsQuasicategoryLeftAdjoint (simplicialOvercategoryProjection _) ρ.inverseImage) :
+    ∃ (σ : (Δ[1] : SSet.{u + 2}) ⊗ Δ[1] ⟶ (LTop.{u} : SSet.{u + 2}))
+      (k : Edge (lTopVertex (.of π.sourceTopos)) (lTopVertex (.of ρ.sourceTopos))),
+      IsPushoutSquare σ ∧ IsSquareWithSides σ
+        (lTopEdge (X := .of π.targetTopos) (Y := .of ρ.targetTopos) (.of_geometricMorphism f))
+        (lTopEdge (X := .of π.targetTopos) (Y := .of π.sourceTopos) (.of_geometricMorphism π))
+        (lTopEdge (X := .of ρ.targetTopos) (Y := .of ρ.sourceTopos) (.of_geometricMorphism ρ)) k := by
+  have : (LTop.{u} : SSet.{u + 2}).Quasicategory := quasicategory_LTop
+  have hA := π.sourceTopos
+  have := hA.quasicategory_ambient
+  have := π.targetTopos.quasicategory_ambient
+  obtain ⟨M, hM, i, t, k, hi, hk, w, -, ht, hit, hσ⟩ := exists_isPushoutSquare_slice f π hπ ρ hρ
+  have := IsInfinityTopos.quasicategory_ambient hM
+  have htc : categoricalEquivalences t := categoricalEquivalence_of_rlp_monomorphisms (by
+    rw [SSet.rlp_monomorphisms]
+    exact ht)
+  obtain ⟨s, hs⟩ := exists_section_of_trivialKanFibrations ht
+  have hsc : categoricalEquivalences s := categoricalEquivalences.of_postcomp s t htc
+    (hs ▸ categoricalEquivalences.id_mem _)
+  have hti : IsInverseImageFunctor t := (isInverseImageFunctor_iff_isLTopMorphism hM t).2
+    (isLTopMorphism_of_categoricalEquivalence htc)
+  have hsi : IsInverseImageFunctor s := (isInverseImageFunctor_iff_isLTopMorphism hA s).2
+    (isLTopMorphism_of_categoricalEquivalence hsc)
+  have hr : categoricalEquivalences (inverseImageRestriction hti M) :=
+    categoricalEquivalences_inverseImageRestriction hM hA htc hti
+  have he := isIso_homMk_lTopEdge (X := .of hM) (Y := .of hA) hti hsi hs hr
+  have hcomp : HomotopyCategory.homMk (lTopEdge (X := .of π.targetTopos) (Y := .of hM) hi) ≫
+      HomotopyCategory.homMk (lTopEdge (X := .of hM) (Y := .of hA) hti) =
+        HomotopyCategory.homMk (lTopEdge (X := .of π.targetTopos) (Y := .of hA)
+          (IsInverseImageFunctor.of_geometricMorphism π)) := by
+    refine (homMk_lTopEdge_comp (X := .of π.targetTopos) (Y := .of hM) (Z := .of hA) hi hti).trans ?_
+    congr
+  obtain ⟨σ, k', hσ', hsides, -⟩ := (isSquareWithSides_lTopSquare (X := .of π.targetTopos)
+    (Y := .of ρ.targetTopos) (M := .of hM) (D := .of ρ.sourceTopos) (.of_geometricMorphism f) hi
+      (.of_geometricMorphism ρ) hk w).exists_replace_corner he hcomp
+  exact ⟨σ, k', (isColimitDiagram_iff_of_areHomotopic (hσ'.comp_left _)).1 hσ, hsides⟩
 
 end Slice
 

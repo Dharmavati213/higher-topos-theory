@@ -377,6 +377,14 @@ theorem lTopArrow_ι {X Y : lTopSimplicial.{u}} {f : X.val.1 ⟶ Y.val.1}
       catInfinity.homPointEquiv X.val Y.val f :=
   Subcomplex.lift_ι _ _
 
+/-- The arrow of `lTopSimplicial` given by the identity functor is the enriched identity. -/
+theorem lTopArrow_id (X : lTopSimplicial.{u}) (h : IsInverseImageFunctor (𝟙 X.val.1)) :
+    lTopArrow h = eId SSet.{u + 2} X := by
+  have hm : Mono (lTopSubcategory.{u}.hom X.val X.val).ι := inferInstance
+  refine (@cancel_mono _ _ _ _ _ _ hm _ _).1 ?_
+  exact (lTopArrow_ι h).trans ((catInfinity.homPointEquiv_id X.val).trans
+    (lTopSubcategory.{u}.inclusion.map_id X).symm)
+
 private theorem comp_homPointEquiv {X Y Z : SmallQuasicategory.{u + 1}} {f : X.1 ⟶ Y.1}
     {g : Y.1 ⟶ Z.1} (a : 𝟙_ SSet.{u + 2} ⟶ (lTopSubcategory.{u}.hom X Y : SSet.{u + 2}))
     (b : 𝟙_ SSet.{u + 2} ⟶ (lTopSubcategory.{u}.hom Y Z : SSet.{u + 2}))
