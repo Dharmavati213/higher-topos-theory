@@ -7,6 +7,44 @@ import Mathlib.CategoryTheory.Topos.Sheaf
 
 /-!
 # Ordinary topoi and subobject classifiers
+
+This module proves the last sentence of
+[HTT Remark 6.4.1.8](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=660) (April 9, 2017,
+printed p. 642): an ordinary category is a topos if and only if it is presentable, colimits in it
+are universal, and it has a subobject classifier.
+
+The remark calls this a classical description of ordinary topoi, so "category" means an ordinary
+category and "topos" means `IsOrdinaryTopos` (Definition 6.1.0.2: a category of sheaves of sets on a
+small site). The other notions are
+
+- `IsLocallyPresentable.{w}` of Mathlib for presentability;
+- `HasUniversalOrdinarySmallColimits.{w}`, the second of Giraud's axioms, for universal colimits;
+- `HasSubobjectClassifier` of Mathlib.
+
+## Main results
+
+- `isOrdinaryTopos_iff_hasSubobjectClassifier`: the characterization.
+- `hasDisjointBinaryCoproducts_of_hasSubobjectClassifier`: with a subobject classifier and strict
+  initial objects, binary coproducts are disjoint.
+- `hasEffectiveEquivalenceRelations_of_hasSubobjectClassifier`: with a subobject classifier and
+  universal small colimits, equivalence relations are effective.
+
+## Proof
+
+The source deduces the characterization from condition (5) of Theorem 6.4.1.5. The proof here does
+not use that theorem. A topos has a subobject classifier, the sheaf of closed sieves
+(`CategoryTheory.Sheaf.classifier` in Mathlib). For the converse, two of Giraud's axioms are to be
+shown. Let `t : 1 ⟶ Ω` be the classifier.
+
+*Coproducts.* Let `φ : X ⨿ Y ⟶ Ω` be `t` on `X` and the classifying map of `∅ ⟶ Y` on `Y`. If
+`a : T ⟶ X` and `b : T ⟶ Y` agree in `X ⨿ Y`, then `φ` shows that `b` factors through `∅`. So `T` is
+initial.
+
+*Equivalence relations.* Let `R ⟶ X ⨯ X` be an equivalence relation with classifying map `χ`, and
+let `π : X ⟶ Q` be the coequalizer of `R ⇉ X`. Since colimits are universal, `π ⨯ X` is the
+coequalizer of `R ⨯ X ⇉ X ⨯ X`. By symmetry and transitivity `χ` coequalizes the two maps. Hence
+`χ = (π ⨯ X) ≫ k` for some `k : Q ⨯ X ⟶ Ω`. If `a ≫ π = b ≫ π`, then `(a, b) ≫ χ = (b, b) ≫ χ`,
+which is true by reflexivity. So `(a, b)` factors through `R`.
 -/
 
 public section
@@ -30,11 +68,13 @@ private noncomputable def overTerminal : C ⥤ Over (⊤_ C) where
   obj A := Over.mk (terminal.from A)
   map f := Over.homMk f (Subsingleton.elim _ _)
 
+/-- The product of `A` and `Y` as a pullback over the terminal object. -/
 private noncomputable def pullbackTerminalIso (A Y : C) :
     pullback (terminal.from A) (terminal.from Y) ≅ A ⨯ Y where
   hom := prod.lift (pullback.fst _ _) (pullback.snd _ _)
   inv := pullback.lift prod.fst prod.snd (Subsingleton.elim _ _)
 
+/-- The functor `A ↦ A ⨯ Y` is the base change along `Y ⟶ ⊤`. -/
 private noncomputable def prodRightIso (Y : C) :
     overTerminal ⋙ Over.pullback (terminal.from Y) ⋙ Over.forget Y ≅ prod.functor.flip.obj Y :=
   NatIso.ofComponents (fun A ↦ pullbackTerminalIso A Y) (fun {A B} f ↦ by
