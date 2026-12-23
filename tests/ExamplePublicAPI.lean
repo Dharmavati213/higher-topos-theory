@@ -1536,3 +1536,208 @@ example : List Lean.Name :=
     ``CyclicPeriodicInflation.periodicModuleMap_homology_odd_eq_zero,
     ``CyclicPeriodicInflation.groupCohomology_map_even_eq_zero,
     ``CyclicPeriodicInflation.groupCohomology_map_odd_eq_zero]
+-- WielandProfiniteSite
+example : List Lean.Name :=
+  [``HigherToposTheory.WielandProfiniteSite.WielandObj,
+    ``HigherToposTheory.WielandProfiniteSite.WielandHom,
+    ``HigherToposTheory.WielandProfiniteSite.le_of_hom,
+    ``HigherToposTheory.WielandProfiniteSite.hom_apply_eq_castHom_add_zero,
+    ``HigherToposTheory.WielandProfiniteSite.hom_ext_zero,
+    ``HigherToposTheory.WielandProfiniteSite.homOf,
+    ``HigherToposTheory.WielandProfiniteSite.proj,
+    ``HigherToposTheory.WielandProfiniteSite.translate,
+    ``HigherToposTheory.WielandProfiniteSite.translateIso,
+    ``HigherToposTheory.WielandProfiniteSite.homEquiv,
+    ``HigherToposTheory.WielandProfiniteSite.isEmpty_hom_of_lt,
+    ``HigherToposTheory.WielandProfiniteSite.nonempty_hom_iff,
+    ``HigherToposTheory.WielandProfiniteSite.card_hom,
+    ``HigherToposTheory.WielandProfiniteSite.surjective_hom,
+    ``HigherToposTheory.WielandProfiniteSite.wielandRightOre,
+    ``HigherToposTheory.WielandProfiniteSite.wielandTopology,
+    ``HigherToposTheory.WielandProfiniteSite.mem_wielandTopology_iff,
+    ``HigherToposTheory.WielandProfiniteSite.bot_not_mem_wielandTopology,
+    ``HigherToposTheory.WielandProfiniteSite.exists_proj_mem_of_mem_wielandTopology,
+    ``HigherToposTheory.WielandProfiniteSite.wielandInfinityTopology,
+    ``HigherToposTheory.WielandProfiniteSite.wielandInfinitySheaves,
+    ``HigherToposTheory.WielandProfiniteSite.emptyCoverSieve_wielandInfinityTopology_eq_bot,
+    ``HigherToposTheory.WielandProfiniteSite.isInitial_wielandInfinitySheaves_iff,
+    ``HigherToposTheory.WielandProfiniteSite.isSheaf_wielandTopology_iff,
+    ``HigherToposTheory.WielandProfiniteSite.wielandTopology_subcanonical,
+    ``HigherToposTheory.WielandProfiniteSite.isOpen_stabilizer_iff_exists_level,
+    ``HigherToposTheory.WielandProfiniteSite.isOpen_stabilizer_iff_continuous_vadd,
+    ``HigherToposTheory.WielandProfiniteSite.ContinuousZpSet,
+    ``HigherToposTheory.WielandProfiniteSite.ContinuousZpSet.Hom,
+    ``HigherToposTheory.WielandProfiniteSite.ContinuousZpSet.isoOfBijective,
+    ``HigherToposTheory.WielandProfiniteSite.ContinuousZpSet.exists_level_fixed,
+    ``HigherToposTheory.WielandProfiniteSite.ContinuousZpSet.continuous_vadd,
+    ``HigherToposTheory.WielandProfiniteSite.quotientContinuousZpSet,
+    ``HigherToposTheory.WielandProfiniteSite.trivialContinuousZpSet,
+    ``HigherToposTheory.WielandProfiniteSite.fixedPoints,
+    ``HigherToposTheory.WielandProfiniteSite.continuousZpSetToSheaf,
+    ``HigherToposTheory.WielandProfiniteSite.Stalk,
+    ``HigherToposTheory.WielandProfiniteSite.stalkMk,
+    ``HigherToposTheory.WielandProfiniteSite.sheafToContinuousZpSet,
+    ``HigherToposTheory.WielandProfiniteSite.wielandSheafEquivContinuousZpSet,
+    ``HigherToposTheory.WielandProfiniteSite.yonedaContinuousZpSetIso]
+
+-- PadicFiniteCochains
+example : List Lean.Name :=
+  [``WielandProfiniteSite.reduceTuple,
+    ``WielandProfiniteSite.reduceTuple_surjective,
+    ``WielandProfiniteSite.reduction_eq_of_le,
+    ``WielandProfiniteSite.continuous_padicReduction,
+    ``WielandProfiniteSite.continuous_reduceTuple,
+    ``WielandProfiniteSite.exists_level_const_on_fibers,
+    ``WielandProfiniteSite.factorAtLevel,
+    ``WielandProfiniteSite.continuous_iff_factorsThroughReduction,
+    ``WielandProfiniteSite.exists_common_level_fixed,
+    ``WielandProfiniteSite.exists_factorization_fixed_values]
+
+-- PadicCarryCocycle
+example : List Lean.Name :=
+  [``WielandProfiniteSite.residue,
+    ``WielandProfiniteSite.residue_zero,
+    ``WielandProfiniteSite.residue_one,
+    ``WielandProfiniteSite.residue_add,
+    ``WielandProfiniteSite.continuous_residue,
+    ``WielandProfiniteSite.carry,
+    ``WielandProfiniteSite.mul_carry,
+    ``WielandProfiniteSite.continuous_carry,
+    ``WielandProfiniteSite.carryCochain,
+    ``WielandProfiniteSite.carry_zero_left,
+    ``WielandProfiniteSite.carry_zero_right,
+    ``WielandProfiniteSite.carry_cocycle,
+    ``WielandProfiniteSite.addHom_int_eq_zero_of_compact,
+    ``WielandProfiniteSite.carry_not_coboundary]
+
+-- PadicContinuousH2
+example : List Lean.Name :=
+  [``WielandProfiniteSite.integralTrivialRep,
+    ``WielandProfiniteSite.homogeneousCarryMap,
+    ``WielandProfiniteSite.homogeneousCarryMap_apply,
+    ``WielandProfiniteSite.homogeneousCarry,
+    ``WielandProfiniteSite.degreeOneHomogeneousDifferential_apply,
+    ``WielandProfiniteSite.degreeTwoHomogeneousDifferential_apply,
+    ``WielandProfiniteSite.homogeneousCarry_closed,
+    ``WielandProfiniteSite.degreeTwoCyclesIso,
+    ``WielandProfiniteSite.carryCycle,
+    ``WielandProfiniteSite.carryCycle_iCycles,
+    ``WielandProfiniteSite.carryClass,
+    ``WielandProfiniteSite.degreeOneHomogeneousCochain_shift,
+    ``WielandProfiniteSite.homogeneousCarry_not_boundary,
+    ``WielandProfiniteSite.carryClass_ne_zero,
+    ``WielandProfiniteSite.nontrivial_continuousH2]
+
+-- PadicHomogeneousDescent
+example : List Lean.Name :=
+  [``WielandProfiniteSite.evalPadicResolution,
+    ``WielandProfiniteSite.continuous_evalPadicResolution,
+    ``WielandProfiniteSite.evalPadicResolution_injective,
+    ``WielandProfiniteSite.evalPadicResolution_action,
+    ``WielandProfiniteSite.evalHomogeneous_translate,
+    ``WielandProfiniteSite.representationContinuousZpSet,
+    ``WielandProfiniteSite.exists_finiteLevel_homogeneous]
+
+-- PadicFiniteRepresentation
+example : List Lean.Name :=
+  [``WielandProfiniteSite.padicReductionHom,
+    ``WielandProfiniteSite.padicReductionHom_ofAdd,
+    ``WielandProfiniteSite.padicReductionHom_surjective,
+    ``WielandProfiniteSite.kernelFixedSubmodule,
+    ``WielandProfiniteSite.mem_kernelFixedSubmodule_iff,
+    ``WielandProfiniteSite.kernelFixedSubmodule_invariant,
+    ``WielandProfiniteSite.kernelFixedRepresentation,
+    ``WielandProfiniteSite.kernelFixedRepresentation_kernel,
+    ``WielandProfiniteSite.padicReductionEquiv,
+    ``WielandProfiniteSite.finiteQuotientRepresentation,
+    ``WielandProfiniteSite.finiteQuotientRepresentation_apply,
+    ``WielandProfiniteSite.finiteQuotientTopRep,
+    ``WielandProfiniteSite.finiteQuotientInclusion,
+    ``WielandProfiniteSite.finiteQuotientInclusion_apply,
+    ``WielandProfiniteSite.exists_finiteRepresentation_factor]
+
+-- PadicCochainInflation
+example : List Lean.Name :=
+  [``WielandProfiniteSite.discreteZModGroupTopology,
+    ``WielandProfiniteSite.discreteZModGroup,
+    ``WielandProfiniteSite.padicReductionContinuousHom,
+    ``WielandProfiniteSite.finiteInflationInclusion,
+    ``WielandProfiniteSite.finiteInflationCochains,
+    ``WielandProfiniteSite.finiteTupleCochain,
+    ``WielandProfiniteSite.finiteTupleCochain_action,
+    ``WielandProfiniteSite.finiteTupleInvariant,
+    ``WielandProfiniteSite.evalResolutionInflation,
+    ``WielandProfiniteSite.inflationResolution_injective,
+    ``WielandProfiniteSite.finiteInflationCochains_injective,
+    ``WielandProfiniteSite.exists_finiteInflation_cochain,
+    ``WielandProfiniteSite.exists_finiteInflation_closed]
+
+-- PadicCohomologyRefinement
+example : List Lean.Name :=
+  [``WielandProfiniteSite.finiteLevelReductionHom,
+    ``WielandProfiniteSite.finiteLevelReductionHom_apply,
+    ``WielandProfiniteSite.finiteLevelReductionContinuousHom,
+    ``WielandProfiniteSite.kernelFixedSubmodule_mono,
+    ``WielandProfiniteSite.finiteRefinementInclusion,
+    ``WielandProfiniteSite.finiteRefinementCochains,
+    ``WielandProfiniteSite.finiteRefinementCochains_comp_inflation,
+    ``WielandProfiniteSite.finiteRefinementCochains_refl,
+    ``WielandProfiniteSite.finiteRefinementCochains_comp,
+    ``WielandProfiniteSite.finiteRefinementClassMap,
+    ``WielandProfiniteSite.finiteInflationClassMap,
+    ``WielandProfiniteSite.finiteRefinementClassMap_comp_inflation,
+    ``WielandProfiniteSite.finiteRefinementClassMap_refl,
+    ``WielandProfiniteSite.finiteRefinementClassMap_comp,
+    ``WielandProfiniteSite.topModuleHomologyπ_surjective,
+    ``WielandProfiniteSite.exists_finiteInflation_cycle,
+    ``WielandProfiniteSite.exists_finiteInflation_class,
+    ``WielandProfiniteSite.exists_refinement_zero_of_inflation_zero,
+    ``WielandProfiniteSite.finiteInflationClassMap_eq_iff_exists_refinement,
+    ``WielandProfiniteSite.finiteCohomologyDiagram,
+    ``WielandProfiniteSite.finiteCohomologyCocone,
+    ``WielandProfiniteSite.isColimit_finiteCohomologyUnderlying,
+    ``WielandProfiniteSite.isColimit_finiteCohomologyModules]
+
+-- DiscreteGroupContinuousCohomology
+example : List Lean.Name :=
+  [``DiscreteGroupContinuousCohomology.resolutionEval,
+    ``DiscreteGroupContinuousCohomology.resolutionCurry,
+    ``DiscreteGroupContinuousCohomology.resolutionEval_injective,
+    ``DiscreteGroupContinuousCohomology.resolutionEval_curry,
+    ``DiscreteGroupContinuousCohomology.resolutionTupleEquiv,
+    ``DiscreteGroupContinuousCohomology.resolutionEval_action,
+    ``DiscreteGroupContinuousCohomology.resolutionEval_d,
+    ``DiscreteGroupContinuousCohomology.homogeneousEval_translate,
+    ``DiscreteGroupContinuousCohomology.homogeneousCochainOfFunction,
+    ``DiscreteGroupContinuousCohomology.inhomogeneousCochainEquiv,
+    ``DiscreteGroupContinuousCohomology.ordinaryRep,
+    ``DiscreteGroupContinuousCohomology.inhomogeneousCochainEquiv_d,
+    ``DiscreteGroupContinuousCohomology.underlyingHomogeneousCochains,
+    ``DiscreteGroupContinuousCohomology.continuousOrdinaryCochainsIso,
+    ``DiscreteGroupContinuousCohomology.continuousOrdinaryCohomologyIso]
+
+-- DiscreteCohomologyNaturality
+example : List Lean.Name :=
+  [``DiscreteGroupContinuousCohomology.ordinaryIntertwiner,
+    ``DiscreteGroupContinuousCohomology.resolutionEval_map,
+    ``DiscreteGroupContinuousCohomology.partialProd_map,
+    ``DiscreteGroupContinuousCohomology.inhomogeneousCochainEquiv_map,
+    ``DiscreteGroupContinuousCohomology.continuousOrdinaryCochainsIso_natural,
+    ``DiscreteGroupContinuousCohomology.continuousOrdinaryCohomologyIso_natural]
+
+-- PadicOrdinaryFiniteCohomology
+example : List Lean.Name :=
+  [``WielandProfiniteSite.ordinaryFiniteRep,
+    ``WielandProfiniteSite.ordinaryFiniteClassMap,
+    ``WielandProfiniteSite.finiteStageComparison,
+    ``WielandProfiniteSite.finiteStageComparison_natural,
+    ``WielandProfiniteSite.ordinaryFiniteCohomologyDiagram,
+    ``WielandProfiniteSite.ordinaryFiniteCohomologyDiagram_map,
+    ``WielandProfiniteSite.finiteCohomologyDiagramComparison,
+    ``WielandProfiniteSite.ordinaryFiniteInflation,
+    ``WielandProfiniteSite.ordinaryFiniteCohomologyCocone,
+    ``WielandProfiniteSite.ordinaryFiniteCohomologyCocone_ι_app,
+    ``WielandProfiniteSite.isColimit_ordinaryFiniteCohomology,
+    ``WielandProfiniteSite.exists_ordinaryFiniteInflation_class,
+    ``WielandProfiniteSite.ordinaryFiniteInflation_eq_zero_iff,
+    ``WielandProfiniteSite.continuousCohomology_subsingleton_iff_eventualOrdinary]
