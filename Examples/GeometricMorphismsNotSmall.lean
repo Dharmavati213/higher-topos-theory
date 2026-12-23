@@ -15,8 +15,9 @@ Non-vacuous positive and negative witnesses for HTT Warning 6.3.1.12:
    `geometricMorphismOfType PEmpty` and `geometricMorphismOfType PUnit` (and `geometricMorphismOfType Bool`
    and `geometricMorphismOfType ℕ`) have non-homotopic pushforwards and inverse images, distinguished
    by evaluating on `universalObject` and taking `spacesπ₀`.
-3. **Classical classifying-topos witnesses**:
-   neither `AddCommGrpCat.{0}` nor `Type 0` is essentially `0`-small.
+3. **Classical abelian-group witness and additional fact for `Type 0`**:
+   neither `AddCommGrpCat.{0}` (cited in Warning 6.3.1.12) nor `Type 0` (additional fact) is
+   essentially `0`-small.
 4. **Positive contrast (`Fun_*(𝒮, 𝒮)`)**:
    geometric morphisms `spaces.{0} ⟶ spaces.{0}` exist (via `idGeometricMorphismSpaces`),
    every geometric morphism `spaces.{0} ⟶ spaces.{0}` is homotopic to `𝟙 spaces.{0}`, and both
@@ -71,7 +72,7 @@ example :
       ((inverseImageOfType Bool).app (op ⦋0⦌) universalObject)) ≃ Bool) :=
   nonempty_spacesπ₀Equiv_inverseImageOfType Bool
 
--- 3. Classical classifying-topos witnesses cited in Warning 6.3.1.12.
+-- 3. Classical abelian-group witness cited in Warning 6.3.1.12, plus the additional fact for Type 0.
 example : ¬ EssentiallySmall.{0} AddCommGrpCat.{0} ∧ ¬ EssentiallySmall.{0} (Type 0) :=
   ⟨not_essentiallySmall_addCommGrpCat.{0}, not_essentiallySmall_type.{0}⟩
 

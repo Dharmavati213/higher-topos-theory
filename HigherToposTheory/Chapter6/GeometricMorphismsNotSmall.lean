@@ -75,9 +75,9 @@ geometric morphisms from `X` to `Y` is not necessarily small or even equivalent 
   `exists_infinityTopoi_not_essentiallySmall_geometricMorphisms`: the literal negative statement of
   HTT Warning 6.3.1.12, proving that neither `Fun_*(𝒮, 𝒫(N(FinSetᵒᵖ)))` nor its homotopy category
   (nor the antiequivalent `Fun^*(𝒫(N(FinSetᵒᵖ)), 𝒮)`) is essentially `u`-small.
-* `not_essentiallySmall_addCommGrpCat` and `not_essentiallySmall_type`: the classical
-  classifying-topos witnesses cited in Warning 6.3.1.12 (`AddCommGrpCat.{u}` and `Type u` are not
-  essentially `u`-small).
+* `not_essentiallySmall_addCommGrpCat`: the classical abelian-group witness cited in
+  Warning 6.3.1.12 (`AddCommGrpCat.{u}` is not essentially `u`-small); and
+  `not_essentiallySmall_type`: the additional fact that `Type u` is not essentially `u`-small.
 * `idGeometricMorphismSpaces`, `areHomotopic_inverseImage_id_of_spaces`,
   `areHomotopic_pushforward_id_of_spaces`, `isEssentiallySmallQuasicategory_funLower_spaces`, and
   `isEssentiallySmallQuasicategory_inverseImageFunctors_spaces`: positive contrast showing that for
@@ -270,7 +270,8 @@ instance : SmallCategory FinSetOpCat.{u} where
 /-- The nerve of `FinSetOpCat.{u}`, a small quasicategory in `SSet.{u}`. -/
 abbrev finSetOpNerve : SSet.{u} := nerve FinSetOpCat.{u}
 
-/-- The classifying ∞-topos for sets: presheaves of `u`-small spaces on `N(FinSetᵒᵖ)`. -/
+/-- Presheaves of `u`-small spaces on `N(FinSetᵒᵖ)` (named `classifyingToposOfSets` by convention;
+no classifying universal property is proved here). -/
 abbrev classifyingToposOfSets : SSet.{u + 1} :=
   presheaves finSetOpNerve.{u}
 
@@ -786,7 +787,7 @@ theorem exists_infinityTopoi_not_essentiallySmall_geometricMorphisms :
     not_isEssentiallySmallQuasicategory_funLower.{u},
     not_essentiallySmall_homotopyCategory_funLower.{u}⟩
 
-/-! ### Section 7: Classical classifying-topos witnesses (sets and abelian groups) -/
+/-! ### Section 7: Classical abelian-group witness and additional non-smallness of `Type u` -/
 
 /-- The ordinary category `Type u` of `u`-small sets is not essentially `u`-small. -/
 theorem not_essentiallySmall_type : ¬ EssentiallySmall.{u} (Type u) :=
