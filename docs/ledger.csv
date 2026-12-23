@@ -1113,7 +1113,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 6.2.3.17,Proposition,6.2.3,610,592,planned,,
 6.2.3.18,Lemma,6.2.3,611,593,planned,,
 6.2.3.19,Lemma,6.2.3,611,593,planned,,
-6.2.3.20,Proposition,6.2.3,612,594,planned,,
+6.2.3.20,Proposition,6.2.3,612,594,planned,,"Partial: for the trivial topology the statement is proved: HigherToposTheory.PresheafAmbient.isFullyFaithful_leftExactYonedaRestriction, HigherToposTheory.PresheafAmbient.mem_essImage_leftExactYonedaRestriction_iff and HigherToposTheory.PresheafAmbient.isCategoricalEquivalence_leftExactYonedaCorestriction, with X given by the Giraud axioms used in Proposition 6.1.5.2. For an arbitrary topology HigherToposTheory.PresheafAmbient.isFullyFaithful_sheafYonedaRestriction proves full faithfulness for every reflection L : P(C) → S onto a full subcategory. HigherToposTheory.PresheafAmbient.mem_essImage_sheafYonedaRestriction_iff reduces the essential image to the input of Lemma 6.2.3.19, taken as a hypothesis. Lemma 6.2.3.19, a formal condition (2), left exactness of sheafification (6.2.2.7) and the topos-to-Giraud direction of Theorem 6.1.0.6 are missing."
 6.2.3.21,Remark,6.2.3,613,595,planned,,
 6.2.4.1,Definition,6.2.4,613,595,planned,,
 6.2.4.2,Proposition,6.2.4,614,596,planned,,
