@@ -1608,3 +1608,14 @@ example : List Lean.Name :=
     ``HigherToposTheory.AccessibleFunctorsDefinition.not_hasSmallKappaFilteredColimits_nerve_noColimitPoset,
     ``HigherToposTheory.AccessibleFunctorsDefinition.not_isAccessible_nerve_noColimitPoset,
     ``HigherToposTheory.AccessibleFunctorsDefinition.exists_accessibleFunctor_to_nonAccessible]
+
+-- HTT Proposition 5.5.3.11: presentable undercategories
+example : List Lean.Name :=
+  [``HigherToposTheory.admitsSmallColimits_simplicialUndercategory,
+    ``HigherToposTheory.IsPresentableQuasicategory.simplicialUndercategory,
+    ``HigherToposTheory.isIndAccessible_and_admitsSmallColimits_simplicialUndercategory,
+    ``HigherToposTheory.IsPresentableQuasicategory.fatUndercategory,
+    ``HigherToposTheory.isPresentableQuasicategory_printedPresheaves,
+    ``HigherToposTheory.isPresentableQuasicategory_spaces,
+    ``HigherToposTheory.isPresentableQuasicategory_iff_isIndAccessible,
+    ``HigherToposTheory.printedYonedaEmbedding_isFullyFaithful]
