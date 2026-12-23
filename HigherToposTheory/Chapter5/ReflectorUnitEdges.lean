@@ -51,7 +51,8 @@ theorem IsQuasicategoryLeftAdjoint.exists_unitCylinder {X : SSet.{u}} [X.Quasica
   rw [he]
   constructor
   · refine ((isLocalizationMorphism_iff_mem_arrowsInvertedBy P _).1
-      ((isLocalizationMorphism_iff_isIso_precompose_edge P (η.component x)).2 ⟨?_, fun z hz ↦ ?_⟩)).2
+      ((isLocalizationMorphism_iff_isIso_precompose_edge P (η.component x)).2
+        ⟨?_, fun z hz ↦ ?_⟩)).2
     · exact (mem_fullSubcategory_obj_zero P _).1 (L.app (op ⦋0⦌) x).property
     · exact hu x ⟨z, (mem_fullSubcategory_obj_zero P _).2 hz⟩
   · let lx := (L ≫ i).app (op ⦋0⦌) x

@@ -118,7 +118,8 @@ theorem admitsColimitsIndexedBy_colimitClosure (hW : AdmitsColimitsIndexedBy �
 theorem preservesColimitsIndexedBy_colimitClosure_ι [W.Quasicategory]
     (hW : AdmitsColimitsIndexedBy 𝒦 W) (j : C ⟶ W) :
     PreservesColimitsIndexedBy 𝒦 (fullSubcategory W (colimitClosure 𝒦 j)).ι :=
-  fun _ hK _ hq ↦ (stableUnderColimitsOfShape_colimitClosure j hK).isColimitDiagram_comp_ι (hW hK) hq
+  fun _ hK _ hq ↦
+    (stableUnderColimitsOfShape_colimitClosure j hK).isColimitDiagram_comp_ι (hW hK) hq
 
 /-- If `j` carries `R` to colimit diagrams, then so does the corestriction of `j`. -/
 theorem carriesToColimits_toColimitClosure {R : DiagramCollection C} {j : C ⟶ W}

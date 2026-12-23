@@ -58,7 +58,8 @@ private theorem flipFamily_eval {X C D : SSet.{v}} (b : X ⟶ (ihom C).obj D) (x
   obtain ⟨f, hf⟩ := (functionSpaceVertexEquiv C D).surjective (b.app (op ⦋0⦌) x)
   rw [← hf, Equiv.symm_apply_apply, comp_evalAtVertex, flipFamily, uncurry_curry, ← Category.assoc]
   have h : lift (SSet.const x) (𝟙 C) ≫ (β_ X C).hom =
-      lift (𝟙 C) (stdSimplex.isTerminalObj₀.from C) ≫ C ◁ (SSet.const x : (Δ[0] : SSet.{v}) ⟶ X) := by
+      lift (𝟙 C) (stdSimplex.isTerminalObj₀.from C) ≫
+        C ◁ (SSet.const x : (Δ[0] : SSet.{v}) ⟶ X) := by
     apply CartesianMonoidalCategory.hom_ext <;> simp [SSet.comp_const]
   have hu := LeanFormalizations.Quasicategories.uncurry_functionSpaceDiagramPoint f Δ[0]
   have hc : (SSet.const x : (Δ[0] : SSet.{v}) ⟶ X) ≫ b =
