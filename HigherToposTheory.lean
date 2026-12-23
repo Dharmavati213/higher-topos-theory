@@ -1672,3 +1672,5 @@ public import HigherToposTheory.Chapter7.WielandSingularCircleCover
 public import HigherToposTheory.Chapter7.WielandSingularHomotopyQuotient
 public import HigherToposTheory.Chapter1.RealizedAdditiveCircle
 public import HigherToposTheory.Chapter7.WielandCircleRealization
+public import HigherToposTheory.Chapter1.SingularCompactOpenComparison
+public import HigherToposTheory.Chapter7.WielandLoopMappingComparison
