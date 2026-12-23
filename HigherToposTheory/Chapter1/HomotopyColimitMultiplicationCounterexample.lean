@@ -98,18 +98,21 @@ cofibration, `x ≤ y` is a weak equivalence when `l x = l y`, and it is a fibra
       hi := hC f
       hp := ⟨(hF _).2 inf_le_right, (hW _).2 rfl⟩ }⟩⟩ }
 
+/-- Every map is a cofibration. -/
 theorem cofibration (gc : GaloisConnection l r) {x y : A} (f : x ⟶ y) :
     letI := modelStructure gc
     Cofibration f :=
   letI := modelStructure gc
   ⟨trivial⟩
 
+/-- The weak equivalences are the maps which `l` makes invertible. -/
 theorem weakEquivalence_iff (gc : GaloisConnection l r) {x y : A} (f : x ⟶ y) :
     letI := modelStructure gc
     WeakEquivalence f ↔ l x = l y :=
   letI := modelStructure gc
   ⟨fun h ↦ h.mem, fun h ↦ ⟨h⟩⟩
 
+/-- The fibrations are the maps `x ≤ y` with `r (l x) ⊓ y ≤ x`. -/
 theorem fibration_iff (gc : GaloisConnection l r) {x y : A} (f : x ⟶ y) :
     letI := modelStructure gc
     Fibration f ↔ r (l x) ⊓ y ≤ x :=
@@ -157,8 +160,8 @@ theorem isEquivalence_leftDerived (gi : GaloisInsertion l r) :
   exact le_antisymm (leOfHom ((gi.gc.adjunction.homEquiv x y).symm f)) (leOfHom (inv
     ((gi.gc.adjunction.homEquiv x y).symm f)))
 
-/-- In a model category where every map is a cofibration, every diagram in a poset is
-projectively cofibrant. -/
+/-- If the trivial fibrations of a poset are the isomorphisms, every diagram is projectively
+cofibrant. -/
 private theorem projectivelyCofibrant {J : Type u} [PartialOrder J] [ModelCategory A]
     (hA : ∀ {x y : A} (f : x ⟶ y), trivialFibrations A f → y ≤ x) (F : J ⥤ A) :
     ProjectivelyCofibrant F := by
@@ -169,6 +172,8 @@ private theorem projectivelyCofibrant {J : Type u} [PartialOrder J] [ModelCatego
   · ext j
     exact Subsingleton.elim _ _
 
+/-- Every diagram on a poset is projectively cofibrant, because every map is a cofibration and
+the trivial fibrations are the isomorphisms. -/
 theorem projectivelyCofibrant_modelStructure (gc : GaloisConnection l r) {J : Type u}
     [PartialOrder J] (F : J ⥤ A) :
     letI := modelStructure gc
