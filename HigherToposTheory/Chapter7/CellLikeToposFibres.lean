@@ -17,6 +17,8 @@ import HigherToposTheory.Chapter6.ToposFibrations
 import HigherToposTheory.Chapter7.ClosedSubspaceClosedComplement
 import HigherToposTheory.Chapter7.InverseImageSheaves
 import HigherToposTheory.Chapter7.EnoughPointsSheaves
+import HigherToposTheory.Chapter7.HypercompleteSheaves
+import HigherToposTheory.Chapter7.StalkwiseEquivalences
 import HigherToposTheory.Chapter7.MonomorphismPullbackSquares
 import HigherToposTheory.Chapter7.ProductFiniteLimits
 import all HigherToposTheory.Chapter7.CellLikeProperMorphisms
@@ -28,7 +30,7 @@ import all HigherToposTheory.Chapter7.ClosedSubtoposFiberProduct
 
 public section
 
-open CategoryTheory Limits MonoidalCategory Opposite SSet
+open CategoryTheory Limits MonoidalCategory Opposite SSet TopologicalSpace
 open HigherToposTheory.ProperGeometricMorphisms
 open HigherToposTheory.CellLikeFiberVsToposComparison
 open HigherToposTheory.CellLikeProperMorphisms
@@ -331,6 +333,77 @@ theorem exists_isToposFiberProduct_comp_closedSubtopos (p : GeometricMorphism.{u
     h, Category.assoc, hp, ← Category.assoc, hb, Category.assoc]
 
 end ClosedImmersion
+
+/-! ### Sheaves on a space with closed points -/
+
+section Space
+
+variable {X : SSet.{u + 1}} {Y : Type (u + 1)} [TopologicalSpace Y] [Small.{u} Y] [T1Space Y]
+
+omit [Small.{u} Y] in
+/-- For a closed point `y` of `Y`, the closed subtopos of `Shv(Y)` for the open subset `Y ∖ {y}` is
+equivalent to the ∞-topos of spaces. -/
+private theorem exists_equivalence_closedSubtopos (y : Y) :
+    ∃ e : spaces.{u} ⟶ (closedSubtopos (sheavesOfSpace Y spaces.{u} : SSet.{u + 1})
+      (openSubterminal (pointCompl y)) : SSet.{u + 1}), SSet.categoricalEquivalences e := by
+  let i : C(PUnit.{u + 2}, Y) := ⟨fun _ ↦ y, continuous_const⟩
+  have hi : Topology.IsInducing i := (Topology.IsEmbedding.of_subsingleton i).isInducing
+  have hiU : Set.range i = ((pointCompl y : Opens Y) : Set Y)ᶜ := by
+    rw [pointCompl, Opens.coe_mk, compl_compl]
+    exact Set.range_const
+  have : (sheavesOfSpace PUnit.{u + 2} spaces.{u} : SSet.{u + 1}).Quasicategory :=
+    (isInfinityTopos_sheavesOfSpace _).quasicategory
+  obtain ⟨g, hg₁, hg₂⟩ := (SSet.categoricalEquivalences_iff_exists_inverse _).1
+    (isCategoricalEquivalence_sheafGlobalSections (X := PUnit.{u + 2})).categoricalEquivalences
+  rw [closedSubtopos_eq_closedComplement]
+  exact ⟨g ≫ _, SSet.categoricalEquivalences.comp_mem _ _
+    ((SSet.categoricalEquivalences_iff_exists_inverse _).2 ⟨_, hg₂, hg₁⟩)
+    (categoricalEquivalences_lift_sheafDirectImage i _ hi hiU)⟩
+
+/-- **HTT Proposition 7.3.6.4 for sheaves on a space with closed points.** -/
+theorem isToposCellLike_iff_of_t1Space
+    {p : GeometricMorphism.{u, u + 1} X (sheavesOfSpace Y spaces.{u} : SSet.{u + 1})}
+    (hp : IsProperGeometricMorphism p)
+    (hY : HasEnoughPoints (sheavesOfSpace Y spaces.{u} : SSet.{u + 1})) :
+    IsToposCellLike IsProperGeometricMorphism p ↔
+      ∀ (q : InfinityToposPoint (sheavesOfSpace Y spaces.{u} : SSet.{u + 1})) (X' : SSet.{u + 1})
+        (q' : GeometricMorphism.{u, u + 1} X' X) (s : GeometricMorphism.{u, u + 1} X' spaces.{u}),
+        IsToposFiberProduct q' s p q → HasTrivialShape s := by
+  refine ⟨fun h _ _ _ _ hs ↦ hasTrivialShape_of_isToposCellLike h hs, fun h ↦ ?_⟩
+  have hS := isInfinityTopos_sheavesOfSpace Y
+  have : X.Quasicategory := p.sourceTopos.quasicategory
+  have : (sheavesOfSpace Y spaces.{u} : SSet.{u + 1}).Quasicategory := hS.quasicategory
+  choose e he using exists_equivalence_closedSubtopos (Y := Y)
+  choose jL hjL hjl using fun y : Y ↦
+    isGeometricMorphism_closedSubtopos_ι hS (openSubterminal.{u} (pointCompl y))
+  let j (y : Y) : GeometricMorphism.{u, u + 1} (closedSubtopos
+      (sheavesOfSpace Y spaces.{u} : SSet.{u + 1}) (openSubterminal (pointCompl y)) : SSet.{u + 1})
+      (sheavesOfSpace Y spaces.{u} : SSet.{u + 1}) :=
+    ⟨isInfinityTopos_closedSubtopos hS _, hS, _, jL y, hjL y, hjl y⟩
+  let E (y : Y) := GeometricMorphism.ofCategoricalEquivalences (j y).sourceTopos (he y)
+  have hE (y : Y) : SSet.categoricalEquivalences (E y).pushforward := by
+    rw [GeometricMorphism.ofCategoricalEquivalences_pushforward]
+    exact he y
+  refine isToposCellLike_of_forall_hasTrivialShape hp (fun y ↦ (E y).comp (j y)) (fun F G f hf ↦ ?_)
+    fun y ↦ ?_
+  · have hpt (y : Y) : IsIso (homMk (f.map (pointOfSpace y).inverseImage)) := by
+      refine isIso_map_pointOfSpace_of_closedSubtopos y (hjL y) (homMk f) ?_
+      obtain ⟨ff⟩ := (hasFullyFaithfulInverseImage_of_categoricalEquivalence (E y)
+        (.of_categoricalEquivalences _ (hE y))).ordinary
+      have := ff.full
+      have := ff.faithful
+      refine @isIso_of_reflects_iso _ _ _ _ _ _ _ (mapHomotopyCategory (E y).inverseImage) ?_ _
+      exact hf y
+    have he : (Edge.mk' (SSet.yonedaEquiv (SSet.yonedaEquiv.symm f.edge))).edge = f.edge :=
+      Equiv.apply_symm_apply _ _
+    exact isIso_homMk_of_edge_eq _ _ he (hypercompletion_eq_top_iff.1 hY.hypercompletion_eq_top
+      (SSet.yonedaEquiv.symm f.edge) ((isNConnective_iff_of_edge_eq he _).2
+        (isNConnective_top_iff_forall_isIso_map.2 hpt)))
+  · obtain ⟨X', q', s, hs⟩ := exists_isToposFiberProduct_comp_closedSubtopos p _ (j := j y) rfl
+      (E y) (hE y)
+    exact ⟨X', q', s, hs, h _ X' q' s hs⟩
+
+end Space
 
 end
 
