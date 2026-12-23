@@ -1071,6 +1071,12 @@ example : List Lean.Name := [
   ``IsKappaCompactObject,
   ``IsQuasicategoryLeftAdjoint.isKappaCompactObject_image]
 
+-- Compact small colimits
+example : List Lean.Name := [
+  ``IsColimitDiagram.isKappaCompactObject_of_vertexwise,
+  ``IsColimitDiagram.isKappaCompactObject_and_lift_of_vertexwise,
+  ``IsColimitDiagram.isKappaCompactObject_pushout]
+
 -- Raw coherent boundary homotopy
 example : List Lean.Name := [
   ``CoherentBoundaryHomotopy.nerve_relativeLeftHomotopy_of_endpoint_raw,
@@ -1700,3 +1706,110 @@ example : List Lean.Name :=
     ``HigherToposTheory.nerveSubcategory,
     ``HigherToposTheory.IsSimplicialSubcategoryData.range_simplicialNerve_simplicialSubcategoryInclusion,
     ``HigherToposTheory.IsSimplicialSubcategoryData.simplicialSubcategoryNerveIso]
+
+-- TopologicalStronglySaturated
+example : List Lean.Name :=
+  [``HigherToposTheory.SubobjectVertex,
+    ``HigherToposTheory.Subobject,
+    ``HigherToposTheory.SubobjectVertex.arrow,
+    ``HigherToposTheory.SubobjectVertex.arrow_mem_monomorphismArrows,
+    ``HigherToposTheory.SubobjectVertex.ofArrow,
+    ``HigherToposTheory.IsTopologicalStronglySaturated,
+    ``HigherToposTheory.IsTopologicalStronglySaturated.stronglySaturatedClosure_inter_monomorphisms,
+    ``HigherToposTheory.IsTopologicalLocalization,
+    ``HigherToposTheory.isStableUnderSmallColimits_monomorphism_in_saturated,
+    ``HigherToposTheory.small_subobject_of_generatesUnderSmallColimits,
+    ``HigherToposTheory.IsTopologicalStronglySaturated.exists_small_monomorphism_generators_of_small_subobjects,
+    ``HigherToposTheory.IsTopologicalStronglySaturated.exists_small_monomorphism_generators,
+    ``HigherToposTheory.IsTopologicalStronglySaturated.exists_small_monomorphism_generators_of_locallySmall,
+    ``HigherToposTheory.IsTopologicalStronglySaturated.exists_small_monomorphism_generators_of_localization_printedPresheaves,
+    ``HigherToposTheory.exists_small_generators_of_accessible,
+    ``HigherToposTheory.IsTopologicalStronglySaturated.exists_small_monomorphism_generators_of_accessible,
+    ``HigherToposTheory.IsTopologicalStronglySaturated.exists_small_monomorphism_generators_of_presentable,
+    ``HigherToposTheory.IsInfinityTopos.exists_small_monomorphism_generators,
+    ``HigherToposTheory.IsInfinityTopos.isSmallGeneratedStronglySaturated,
+    ``HigherToposTheory.IsInfinityTopos.exists_small_monomorphism_generators_of_topologicalLocalization]
+
+-- TopologicalLocalizations (HTT 6.2.1.6)
+example : List Lean.Name :=
+  [``HigherToposTheory.IsKappaAccessibleQuasicategory.exists_small_generators,
+    ``HigherToposTheory.IsTopologicalStronglySaturated.exists_small_monomorphism_generators_of_isKappaAccessible,
+    ``HigherToposTheory.isLeftExact_of_isTopologicalLocalization,
+    ``HigherToposTheory.isAccessible_of_isTopologicalLocalization,
+    ``HigherToposTheory.isAccessible_and_isLeftExact_of_isTopologicalLocalization,
+    ``HigherToposTheory.isAccessibleOfSize_and_isLeftExact_of_isTopologicalLocalization,
+    ``HigherToposTheory.isLocal_invertedArrows_iff_isIso_unit,
+    ``HigherToposTheory.isLocal_invertedArrows_iff_mem_essImage,
+    ``HigherToposTheory.isSmallKappaContinuous_of_isSmallGeneratedStronglySaturated,
+    ``HigherToposTheory.exists_isKappaCompactObject_of_isKappaAccessibleQuasicategory,
+    ``HigherToposTheory.exists_forall_isKappaCompactObject_of_small]
+
+-- LocalObjectsAndEquivalences (HTT Definition 5.5.4.1)
+example : List Lean.Name :=
+  [``IsSLocalObject,
+    ``IsSEquivalence,
+    ``localObjectProperty,
+    ``localObjectsSubcategory,
+    ``isSLocalObject_iff_isLocal,
+    ``isSEquivalence_iff_isLocalEquivalence,
+    ``isSLocalObject_iff_nativePrecomposition,
+    ``isSEquivalence_iff_nativePrecomposition,
+    ``isSLocalObject_iff_eHomWhiskerRight,
+    ``isSEquivalence_iff_eHomWhiskerRight,
+    ``isSLocalObject_range_iff_localizationLeftAdjoints,
+    ``sEquivalences_eq_arrowsInvertedBy,
+    ``isLocalizationMorphism_localObjectProperty_iff,
+    ``IsSLocalObject.of_iso,
+    ``isSLocalObject_iff_of_iso,
+    ``isClosedUnderIsomorphisms_localObjectProperty,
+    ``isSEquivalence_of_mem,
+    ``isSEquivalence_of_isEquivalenceEdge,
+    ``isSEquivalence_empty_iff,
+    ``isSEquivalence_twoOfThree,
+    ``IsSEquivalence.of_isEdgeRetract,
+    ``isSEquivalence_iff_of_homMk_eq,
+    ``isEquivalenceEdge_of_isSEquivalence,
+    ``isSEquivalence_iff_isEquivalenceEdge_of_isSLocalObject,
+    ``IsSLocalObject.anti,
+    ``localObjects_anti,
+    ``IsSEquivalence.mono,
+    ``sEquivalences_mono,
+    ``isSLocalObject_sEquivalences_iff,
+    ``localObjects_sEquivalences,
+    ``isSEquivalence_sEquivalences_iff,
+    ``galoisConnection_localObjects]
+
+-- Topological localizations and sheaves on a site (HTT §6.2.2)
+example : List Lean.Name :=
+  [``IsTopologicalReflectiveSubcategory,
+    ``representableSubobjectClassesEquivSieve,
+    ``monoOfSieve,
+    ``coveringMonos,
+    ``IsSiteSheaf,
+    ``siteSheaves,
+    ``siteSheaves_eq_sheavesOnSite,
+    ``topologyOfClass,
+    ``stronglySaturatedClosure_coveringMonos_topologyOfClass,
+    ``mem_isLocalEquivalence_coveringMonos_monoOfSieve_iff,
+    ``mem_invertedArrows_iff_mem_sieves,
+    ``eq_of_isSiteSheaf_iff,
+    ``isLocalEquivalence_coveringMonos_iff_mem_stronglySaturatedClosure,
+    ``isLocalEquivalence_iff_mem_stronglySaturatedClosure_presheaves,
+    ``isLeftExact_plus]
+
+-- Accessibility through a compact generator and through an Ind-presentation
+example : List Lean.Name :=
+  [``isKappaAccessibleQuasicategory_iff_inAmbient,
+    ``isAccessibleQuasicategory_iff_isIndAccessibleQuasicategory, ``isAccessibleQuasicategory_ihom]
+
+-- Small limits in presheaves and in their reflective localizations
+example : List Lean.Name :=
+  [``PresheafAmbient.exists_limitDiagram, ``PresheafAmbient.AdmitsSmallColimits.ulift,
+    ``HasPresheafLocalization, ``HasPresheafLocalization.exists_limitDiagram,
+    ``HasPresheafLocalization.exists_limitDiagram_empty, ``HasPresheafLocalization.exists_final,
+    ``isFinal_apex_of_empty_limit]
+
+-- Small limits in presentable quasicategories (HTT 5.5.1.1, 5.5.2.4)
+example : List Lean.Name :=
+  [``isPresentableQuasicategory_tfae, ``IsPresentableQuasicategory.exists_limitDiagram,
+    ``IsPresentableQuasicategory.exists_final, ``isQuasicategoryLeftAdjoint_of_areHomotopic_id]
