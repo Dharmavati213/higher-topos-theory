@@ -43,4 +43,10 @@ example {X : SSet.{max (u + 1) v}} (hX : IsInfinityTopos.{u, v} X) :
     HasLeftExactFilteredColimits.{max (u + 1) v, u} X :=
   hX.hasLeftExactFilteredColimits
 
+/-- In an ∞-topos every colimit functor of a small filtered shape is left exact
+(HTT Definition 7.3.4.2). -/
+example {X : SSet.{max (u + 1) v}} (hX : IsInfinityTopos.{u, v} X) :
+    FilteredColimitsAreLeftExact.{max (u + 1) v, u} X :=
+  hX.filteredColimitsAreLeftExact
+
 end HigherToposTheoryExamples.ToposFilteredColimits

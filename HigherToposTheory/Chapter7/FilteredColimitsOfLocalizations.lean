@@ -4,6 +4,7 @@ public import HigherToposTheory.Chapter2.EquivalenceCylinderBoundaryReduction
 public import HigherToposTheory.Chapter5.ColimitDiagramRestriction
 public import HigherToposTheory.Chapter5.LocalizationUnitCriterion
 public import HigherToposTheory.Chapter6.LeftExactLocalizations.Forward
+public import HigherToposTheory.Chapter7.SmallColimitsLeftExact
 
 import all HigherToposTheory.Chapter5.ColimitDiagramRestriction
 import HigherToposTheory.Chapter5.LocalizationColimits
@@ -13,6 +14,8 @@ import HigherToposTheory.Chapter5.SmallLimitsOpposite
 import HigherToposTheory.Chapter6.LeftExactLocalizations.LimitComparisonTransport
 import HigherToposTheory.Chapter6.LeftExactLocalizations.LocalizationLimitReflection
 import all HigherToposTheory.Chapter6.UniversalColimitsLocalization
+import all HigherToposTheory.Chapter7.FunctorFilteredColimits
+import HigherToposTheory.Chapter7.InfinityToposConnectivity
 import LeanFormalizations.Quasicategories.PrescribedEquivalenceExtension
 import all LeanFormalizations.Quasicategories.SimplicialJoinQuasicategory
 
@@ -35,75 +38,13 @@ open CartesianMonoidalCategory
 open LeanFormalizations.Quasicategories
 open scoped Simplicial
 
-universe u
+universe u v
 
 namespace HigherToposTheory
 
 open EquivalenceCylinderBoundaryReduction
 
 noncomputable section
-
-private theorem finite_opposite {K : SSet.{u}} [K.Finite] : K.op.Finite :=
-  ⟨Finite.of_injective _ (SSet.N.opEquiv (X := K)).injective⟩
-
-private theorem eval_postcomp {S C D : SSet.{u}} (i : C ⟶ D) (s : S _⦋0⦌) :
-    (ihom S).map i ≫ evalAtVertex s D = evalAtVertex s C ≫ i := by
-  rw [comp_evalAtVertex, ← Category.id_comp (evalAtVertex s C), comp_evalAtVertex,
-    Category.assoc]
-  exact congrArg (lift (SSet.const s) (𝟙 ((ihom S).obj C)) ≫ ·) (by
-    simpa only [Category.id_comp] using (uncurry_natural_right (𝟙 ((ihom S).obj C)) i))
-
-private theorem colimit_cones_of_finite_limits {C K : SSet.{u}} [K.Finite]
-    (hC : AdmitsFiniteColimits C.op) (p : K ⟶ C.op) :
-    ∃ c : simplicialRightCone K ⟶ C.op,
-      simplicialRightConeDiagram.app K ≫ c = p ∧ IsColimitDiagram c := by
-  obtain ⟨x, hx⟩ := (admitsFiniteColimits_iff_exists_isInfinityColimit _).1 hC K p
-  exact ⟨(simplicialUndercategoryVertexEquiv p x).val,
-    (simplicialUndercategoryVertexEquiv p x).property,
-    (isInfinityColimit_iff_isColimitDiagram _ _).1 hx⟩
-
-set_option backward.isDefEq.respectTransparency false in
-private theorem limitDiagram_functor_iff {K S D : SSet.{u}} [D.Quasicategory] [K.Finite]
-    (hD : AdmitsFiniteColimits D.op) (p : simplicialLeftCone K ⟶ (ihom S).obj D) :
-    IsLimitDiagram p ↔ ∀ s : S _⦋0⦌, IsLimitDiagram (p ≫ evalAtVertex s D) := by
-  let : K.op.Finite := finite_opposite
-  let : D.op.Quasicategory := quasicategory_op
-  let : ((ihom S).obj D).Quasicategory := functorSimplicialSet_quasicategory S D
-  let : ((ihom S).obj D).op.Quasicategory := quasicategory_op
-  let : ((ihom S.op).obj D.op).Quasicategory := functorSimplicialSet_quasicategory S.op D.op
-  rw [isLimitDiagram_iff_isColimitDiagram_opposite,
-    ← isColimitDiagram_comp_iff_of_isCategoricalEquivalence
-      (SimplicialMap.IsCategoricalEquivalence.of_isIso (functorOppositeIso S D).hom)]
-  refine (isColimitDiagram_functorSimplicialSet_iff _
-    (fun _ ↦ colimit_cones_of_finite_limits hD _)).trans ?_
-  refine (opObjEquiv.forall_congr' (fun s ↦ ?_))
-  rw [Category.assoc, ← show opObjEquiv.symm (opObjEquiv s) = s from Equiv.symm_apply_apply _ _,
-    functorOppositeIso_evaluation, Equiv.symm_apply_apply]
-  have h : oppositeLimitConeDiagram p ≫ opFunctor.map (evalAtVertex s D) =
-      oppositeLimitConeDiagram (p ≫ evalAtVertex s D) := by
-    unfold oppositeLimitConeDiagram
-    rw [Functor.map_comp, Category.assoc]
-  rw [h, ← isLimitDiagram_iff_isColimitDiagram_opposite]
-
-set_option backward.isDefEq.respectTransparency false in
-private theorem functor_admits_finite_limits {S D : SSet.{u}} [D.Quasicategory]
-    (hD : AdmitsFiniteColimits D.op) : AdmitsFiniteColimits ((ihom S).obj D).op := by
-  let : D.op.Quasicategory := quasicategory_op
-  let e := functorOppositeIso S D
-  let : ((ihom S.op).obj D.op).Quasicategory := functorSimplicialSet_quasicategory S.op D.op
-  let : ((ihom S).obj D).Quasicategory := functorSimplicialSet_quasicategory S D
-  let : ((ihom S).obj D).op.Quasicategory := quasicategory_op
-  apply (admitsFiniteColimits_iff_exists_isInfinityColimit _).2
-  intro K _ p
-  obtain ⟨q, hq, hcol⟩ := exists_colimitDiagram_functorSimplicialSet (p ≫ e.hom)
-    (fun _ ↦ colimit_cones_of_finite_limits hD _)
-  have hbase : simplicialRightConeDiagram.app K ≫ (q ≫ e.inv) = p := by
-    rw [← Category.assoc, hq, Category.assoc, e.hom_inv_id, Category.comp_id]
-  refine ⟨(simplicialUndercategoryVertexEquiv p).symm ⟨q ≫ e.inv, hbase⟩, ?_⟩
-  apply (isInfinityColimit_iff_isColimitDiagram _ _).2
-  rw [Equiv.apply_symm_apply]
-  exact (isColimitDiagram_comp_iff_of_isCategoricalEquivalence
-    (SimplicialMap.IsCategoricalEquivalence.of_isIso e.inv) q).2 hcol
 
 private theorem extend_counit {A B C D : SSet.{u}} [C.Quasicategory] [D.Quasicategory]
     {L : C ⟶ D} {G : D ⟶ C} (hAdj : IsQuasicategoryLeftAdjoint L G)
@@ -126,37 +67,17 @@ private theorem extend_counit {A B C D : SSet.{u}} [C.Quasicategory] [D.Quasicat
   dsimp only [ε]
   rw [SSet.ι₁_comp_assoc, η.opCounit.h₁, Category.comp_id]
 
-private theorem localization_admits_finite_limits {C D : SSet.{u}}
-    [C.Quasicategory] [D.Quasicategory] {L : C ⟶ D} {G : D ⟶ C}
-    (hAdj : IsQuasicategoryLeftAdjoint L G) (hG : SimplicialMap.IsFullyFaithful G)
-    (hL : IsLeftExact L) (hC : AdmitsFiniteColimits C.op) :
-    AdmitsFiniteColimits D.op := by
-  apply admitsFiniteColimits_op_iff_exists_isInfinityLimit.2
-  intro K hK p
-  obtain ⟨z, hz⟩ := admitsFiniteColimits_op_iff_exists_isInfinityLimit.1 hC K (p ≫ G)
-  let q := (simplicialOvercategoryVertexEquiv (p ≫ G) z).val
-  let i := simplicialLeftConeDiagram.app K
-  have hi : Mono i := by
-    change Mono (HigherToposTheory.simplicialJoinInr Δ[0] K)
-    exact LeanFormalizations.Quasicategories.mono_inr Δ[0] K
-  obtain ⟨H, hH, h₀, h₁⟩ := extend_counit hAdj hG i p q
-    (simplicialOvercategoryVertexEquiv (p ≫ G) z).property
-  have hq : IsLimitDiagram (q ≫ L) :=
-    (isLeftExact_iff_preservesFiniteLimitDiagrams hC L).1 hL K q
-      ((isInfinityLimit_iff_isLimitDiagram _ _).1 hz)
-  have hcol : IsLimitDiagram (ι₁ ≫ H) :=
-    (isLimitDiagram_iff_of_equivalenceCylinder H hH).1 (h₀.symm ▸ hq)
-  refine ⟨(simplicialOvercategoryVertexEquiv p).symm ⟨ι₁ ≫ H, h₁⟩, ?_⟩
-  apply (isInfinityLimit_iff_isLimitDiagram _ _).2
-  simpa only [Equiv.apply_symm_apply] using hcol
-
 /-- A reflective subcategory with a left exact reflector inherits finite limits. -/
 theorem IsQuasicategoryLeftAdjoint.admitsFiniteColimits_op_of_reflective {C D : SSet.{u}}
     [C.Quasicategory] [D.Quasicategory] {L : C ⟶ D} {G : D ⟶ C}
     (hAdj : IsQuasicategoryLeftAdjoint L G) (hG : SimplicialMap.IsFullyFaithful G)
     (hL : IsLeftExact L) (hC : AdmitsFiniteColimits C.op) :
-    AdmitsFiniteColimits D.op :=
-  localization_admits_finite_limits hAdj hG hL hC
+    AdmitsFiniteColimits D.op := by
+  refine admitsFiniteColimits_op_iff_exists_isInfinityLimit.2 fun K _ p ↦ ?_
+  obtain ⟨q, hq, hlim⟩ := hAdj.exists_isLimitDiagram_of_leftExact hG hL p
+    (admitsFiniteColimits_op_iff_exists_isInfinityLimit.1 hC K _)
+  refine ⟨(simplicialOvercategoryVertexEquiv p).symm ⟨q, hq⟩, ?_⟩
+  rwa [isInfinityLimit_iff_isLimitDiagram, Equiv.apply_symm_apply]
 
 set_option backward.isDefEq.respectTransparency false in
 private theorem limitDiagram_postcomp_rightAdjoint {I K C D : SSet.{u}} [C.Quasicategory]
@@ -165,10 +86,10 @@ private theorem limitDiagram_postcomp_rightAdjoint {I K C D : SSet.{u}} [C.Quasi
     (hD : AdmitsFiniteColimits D.op)
     (q : simplicialLeftCone K ⟶ (ihom I).obj D) (hq : IsLimitDiagram q) :
     IsLimitDiagram (q ≫ (ihom I).map G) := by
-  apply (limitDiagram_functor_iff hC _).2
+  apply (FunctorFilteredColimits.isFiniteLimitDiagram_functor_iff hC _).2
   intro s
-  rw [Category.assoc, eval_postcomp, ← Category.assoc]
-  exact hAdj.isLimitDiagram_comp _ ((limitDiagram_functor_iff hD q).1 hq s)
+  rw [Category.assoc, ihom_map_comp_evalAtVertex, ← Category.assoc]
+  exact hAdj.isLimitDiagram_comp _ ((FunctorFilteredColimits.isFiniteLimitDiagram_functor_iff hD q).1 hq s)
 
 private theorem equivalenceCylinder_precomp {A B D : SSet.{u}} [D.Quasicategory]
     (i : A ⟶ B) {H : B ⊗ (Δ[1] : SSet.{u}) ⟶ D} (h : IsEquivalenceCylinder H) :
@@ -347,8 +268,8 @@ theorem IsQuasicategoryLeftAdjoint.leftExactColimitSection_of_reflective {I C D 
         ι₀ ≫ H = (ihom I).map G ≫ colimitFunctorFromSection s ≫ L ∧
         ι₁ ≫ H = colimitFunctorFromSection t := by
   let : (functorSimplicialSet I D).Quasicategory := functorSimplicialSet_quasicategory I D
-  have hD := localization_admits_finite_limits hAdj hG hL hC
-  have hFun := functor_admits_finite_limits (S := I) hD
+  have hD := hAdj.admitsFiniteColimits_op_of_reflective hG hL hC
+  have hFun := FunctorFilteredColimits.admitsFiniteLimits_functor I D hD
   obtain ⟨t, ht, H, hH, h₀, h₁⟩ := localization_colimit_family hAdj hG s hs
   refine ⟨t, ht, ?_, H, hH, h₀, h₁⟩
   rw [← h₁]
@@ -359,10 +280,29 @@ theorem IsQuasicategoryLeftAdjoint.leftExactColimitSection_of_reflective {I C D 
   rw [← Category.assoc q, ← Category.assoc]
   have hqG := limitDiagram_postcomp_rightAdjoint hAdj hC hD q hq
   have hqColim := (isLeftExact_iff_preservesFiniteLimitDiagrams
-    (functor_admits_finite_limits (S := I) hC) _).1 hColim K _ hqG
+    (FunctorFilteredColimits.admitsFiniteLimits_functor I C hC) _).1 hColim K _ hqG
   exact (isLeftExact_iff_preservesFiniteLimitDiagrams hC L).1 hL K _ hqColim
 
 set_option backward.isDefEq.respectTransparency false in
+/-- The reflection onto the essential image of a left exact localization endofunctor is a left
+exact left adjoint of the fully faithful inclusion. -/
+private theorem essentialImage_reflective {C : SSet.{u}} [C.Quasicategory] {E : C ⟶ C}
+    (hE : IsLocalizationEndofunctor E) (hExact : IsLeftExact E) (hC : AdmitsFiniteColimits C.op) :
+    let : (essentialImageSubcategory E : SSet.{u}).Quasicategory :=
+      fullSubcategory_quasicategory _
+    IsQuasicategoryLeftAdjoint (toEssentialImage E) (essentialImageSubcategory E).ι ∧
+      SimplicialMap.IsFullyFaithful (essentialImageSubcategory E).ι ∧
+      IsLeftExact (toEssentialImage E) := by
+  intro
+  have hG : SimplicialMap.IsFullyFaithful (essentialImageSubcategory E).ι :=
+    isFullyFaithful_fullSubcategory_ι _
+  refine ⟨((localizationUnitCriterion E).out 1 2).1 hE, hG, ?_⟩
+  apply (isLeftExact_iff_preservesFiniteLimitDiagrams hC _).2
+  intro K hK q hq
+  apply isLimitDiagram_of_fullyFaithful hG
+  rw [Category.assoc, toEssentialImage_ι]
+  exact (isLeftExact_iff_preservesFiniteLimitDiagrams hC E).1 hExact K q hq
+
 /-- The left exact colimit functor on the essential image of a localization is
 computed, up to natural equivalence, by inclusion of diagrams, ambient colimit
 and reflection. The resulting colimit section extends the original diagrams. -/
@@ -379,40 +319,49 @@ theorem IsLocalizationEndofunctor.leftExactColimitSection {I C : SSet.{u}}
         ι₀ ≫ H = (ihom I).map (essentialImageSubcategory E).ι ≫
           colimitFunctorFromSection s ≫ toEssentialImage E ∧
         ι₁ ≫ H = colimitFunctorFromSection t := by
-  let D : SSet.{u} := essentialImageSubcategory E
-  let L := toEssentialImage E
-  let G := (essentialImageSubcategory E).ι
-  let : D.Quasicategory := fullSubcategory_quasicategory _
-  let : (functorSimplicialSet I D).Quasicategory := functorSimplicialSet_quasicategory I D
-  have hAdj : IsQuasicategoryLeftAdjoint L G := ((localizationUnitCriterion E).out 1 2).1 hE
-  have hG : SimplicialMap.IsFullyFaithful G := isFullyFaithful_fullSubcategory_ι _
-  have hL : IsLeftExact L := by
-    apply (isLeftExact_iff_preservesFiniteLimitDiagrams hC L).2
-    intro K hK q hq
-    apply isLimitDiagram_of_fullyFaithful hG
-    rw [Category.assoc, toEssentialImage_ι]
-    exact (isLeftExact_iff_preservesFiniteLimitDiagrams hC E).1 hExact K q hq
+  let : (essentialImageSubcategory E : SSet.{u}).Quasicategory := fullSubcategory_quasicategory _
+  obtain ⟨hAdj, hG, hL⟩ := essentialImage_reflective hE hExact hC
   exact hAdj.leftExactColimitSection_of_reflective hG hL hC s hs hColim
 
-/-- **HTT Example 7.3.4.6.** For every filtered index small in the original
-universe, the essential image admits a left exact colimit section. The proof
-uses the finite limits of the ambient presentable quasicategory (HTT
-Corollary 5.5.2.4) and its left exact filtered colimit functors. The argument
-applies to any left exact localization with these ambient inputs. -/
-theorem IsLocalizationEndofunctor.leftExactFilteredColimits_essentialImage
-    {C : SSet.{u+1}} [C.Quasicategory] {E : C ⟶ C} (hE : IsLocalizationEndofunctor E)
+/-- **HTT Example 7.3.4.6, existence form.** If `C` has finite limits and a left exact colimit
+functor for every small filtered shape, then so does the essential image of a left exact
+localization `E` of `C`. -/
+theorem IsLocalizationEndofunctor.hasLeftExactFilteredColimits_essentialImage {C : SSet.{u}}
+    [C.Quasicategory] {E : C ⟶ C} (hE : IsLocalizationEndofunctor E)
     (hExact : IsLeftExact E) (hC : AdmitsFiniteColimits C.op)
-    (hFiltered : ∀ {I : SSet.{u+1}} [FunctorToTypes.Small.{u} I], IsFiltered I →
-      ∃ s : functorSimplicialSet I C ⟶ (colimitDiagrams I C : SSet.{u+1}),
-        s ≫ colimitDiagramRestriction I C = 𝟙 _ ∧ IsLeftExact (colimitFunctorFromSection s)) :
-    let D : SSet.{u+1} := essentialImageSubcategory E
-    ∀ {I : SSet.{u+1}} [FunctorToTypes.Small.{u} I], IsFiltered I →
-      ∃ t : functorSimplicialSet I D ⟶ (colimitDiagrams I D : SSet.{u+1}),
-        t ≫ colimitDiagramRestriction I D = 𝟙 _ ∧ IsLeftExact (colimitFunctorFromSection t) := by
-  intro D I hSmall hI
-  obtain ⟨s, hs, hColim⟩ := hFiltered hI
-  obtain ⟨t, ht, hLex, _⟩ := hE.leftExactColimitSection hExact hC s hs hColim
-  exact ⟨t, ht, hLex⟩
+    (hFiltered : FunctorFilteredColimits.HasLeftExactFilteredColimits.{u, v} C) :
+    FunctorFilteredColimits.HasLeftExactFilteredColimits.{u, v}
+      (essentialImageSubcategory E : SSet.{u}) := by
+  intro I _ hI
+  obtain ⟨M⟩ := hFiltered I hI
+  obtain ⟨t, ht, hLex, -⟩ :=
+    hE.leftExactColimitSection hExact hC M.chooseCone M.restrict_chooseCone M.leftExact
+  exact ⟨⟨t, ht, hLex⟩⟩
+
+/-- The essential image of a left exact localization of a quasicategory with finite limits has
+finite limits. -/
+theorem IsLocalizationEndofunctor.admitsFiniteColimits_op_essentialImage {C : SSet.{u}}
+    [C.Quasicategory] {E : C ⟶ C} (hE : IsLocalizationEndofunctor E)
+    (hExact : IsLeftExact E) (hC : AdmitsFiniteColimits C.op) :
+    AdmitsFiniteColimits (essentialImageSubcategory E : SSet.{u}).op := by
+  let : (essentialImageSubcategory E : SSet.{u}).Quasicategory := fullSubcategory_quasicategory _
+  obtain ⟨hAdj, hG, hL⟩ := essentialImage_reflective hE hExact hC
+  exact hAdj.admitsFiniteColimits_op_of_reflective hG hL hC
+
+/-- **HTT Example 7.3.4.6.** Let `C` have finite limits (a consequence of presentability by HTT
+Corollary 5.5.2.4) and a left exact colimit functor for every small filtered shape. Then in the
+essential image of a left exact localization `E` of `C`, filtered colimits are left exact in the
+sense of HTT Definition 7.3.4.2: every colimit functor of a small filtered shape is left exact.
+Such colimit functors exist by `hasLeftExactFilteredColimits_essentialImage`. -/
+theorem IsLocalizationEndofunctor.filteredColimitsAreLeftExact_essentialImage {C : SSet.{u}}
+    [C.Quasicategory] {E : C ⟶ C} (hE : IsLocalizationEndofunctor E)
+    (hExact : IsLeftExact E) (hC : AdmitsFiniteColimits C.op)
+    (hFiltered : FunctorFilteredColimits.HasLeftExactFilteredColimits.{u, v} C) :
+    FunctorFilteredColimits.FilteredColimitsAreLeftExact.{u, v}
+      (essentialImageSubcategory E : SSet.{u}) := by
+  let : (essentialImageSubcategory E : SSet.{u}).Quasicategory := fullSubcategory_quasicategory _
+  exact (hE.hasLeftExactFilteredColimits_essentialImage hExact hC hFiltered
+    ).filteredColimitsAreLeftExact (hE.admitsFiniteColimits_op_essentialImage hExact hC)
 
 end
 
