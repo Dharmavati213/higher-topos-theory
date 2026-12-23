@@ -1,6 +1,7 @@
 module
 
 public import HigherToposTheory.Chapter5.CartesianSectionColimits
+public import HigherToposTheory.Chapter5.QuasicategoryAdjunction
 public import HigherToposTheory.Chapter5.ReflectiveCartesianSections
 public import HigherToposTheory.Chapter6.FilteredToposEvaluation
 public import HigherToposTheory.Chapter6.SlicePresentability
@@ -73,9 +74,14 @@ All declarations are cleanly scoped inside `HigherToposTheory.PresentableSection
      (`isPresentableQuasicategory_sectionSpace_point`,
      `isStronglyReflectiveSubcategory_cartesianSections_point`).
 6. **Assembly of HTT Proposition 5.5.3.17 (`proposition_5_5_3_17_of_upstream`)**:
-   combines all unconditional ingredients above with the exact upstream accessibility and
-   localization-stability premises not yet mounted on `origin/main` (HTT Corollary 5.4.7.17,
-   Lemma 5.5.4.17, and Lemma 5.5.4.18).
+   combines all unconditional ingredients above with the upstream premises not yet mounted on
+   `origin/main`: accessibility of section spaces (HTT Corollary 5.4.7.17), existence of a left
+   adjoint to each edge restriction `θ_e` (HTT Corollary 5.5.2.9, from preservation of small limits
+   and accessibility), preimage stability of strongly reflective subcategories under right adjoints
+   between presentable ∞-categories (HTT Lemma 5.5.4.17), and small-intersection stability
+   (HTT Lemma 5.5.4.18). Note that `IsStronglyReflectiveSubcategory` encodes the equivalent
+   presentable-subcategory description on p. 483 ("Equivalently, …"); its comparison with
+   "accessible localization" is not yet on `main`.
 -/
 
 public section
@@ -2245,11 +2251,13 @@ end EdgeIntersection
 
 section BaseCases
 
-/-- **HTT §5.5.4 (printed p. 483), strongly reflective / accessible localization subcategory**
+/-- **HTT §5.5.4 (printed p. 483), strongly reflective subcategory**
 (scoped for Proposition 5.5.3.17).
 A full subcategory `fullSubcategory C P ⊆ C` is strongly reflective if it is reflective
 (`IsReflectiveSubcategory P`), replete (`P.IsClosedUnderIsomorphisms`), and presentable
-(`IsPresentableQuasicategory.{u, v} (fullSubcategory C P : SSet.{v})`). -/
+(`IsPresentableQuasicategory.{u, v} (fullSubcategory C P : SSet.{v})`).
+Note: for a presentable ∞-category `C`, this is the second description on printed p. 483
+("Equivalently, …"); the comparison with "accessible localization" is not yet on `main`. -/
 @[expose]
 def IsStronglyReflectiveSubcategory {C : SSet.{v}}
     (P : ObjectProperty C.HomotopyCategory) : Prop :=
@@ -2502,7 +2510,7 @@ theorem isPresentableQuasicategory_sectionSpace_of_exists_isKappaAccessible
   ⟨⟨hp.isLocallySmallQuasicategory_sectionSpace, hAcc⟩, hp.admitsSmallColimits_sectionSpace⟩
 
 /-- **HTT Proposition 5.5.3.17(2) assembly.**
-Follows Lurie's edge-intersection proof verbatim:
+Follows Lurie's edge-intersection proof:
 1. Each edge `e : Δ[1] ⟶ S` yields a pulled-back presentable fibration `p_e = pullback.snd p e`
    (`IsPresentableFibration.pullback`), whose Cartesian sections are unconditionally strongly
    reflective (`isStronglyReflectiveSubcategory_cartesianSections_interval`).
@@ -2513,8 +2521,13 @@ Follows Lurie's edge-intersection proof verbatim:
 3. `cartesianSectionsProperty p` is the `u`-small intersection over all `e : Δ[1] ⟶ S`
    (`small_edges_of_small`, `cartesianSectionsProperty_iff_forall_edge`) of `edgeCartesianProperty p e`.
 
-The two residual upstream premises `hPullback` (HTT Lemma 5.5.4.17) and `hInter`
-(HTT Lemma 5.5.4.18) are stated explicitly and discharged as soon as §5.5.4 is mounted. -/
+The upstream premises not yet mounted on `origin/main` are stated explicitly:
+- `hAcc` and `hAccEdge`: accessibility of the section spaces (HTT Corollary 5.4.7.17);
+- `hLeft`: existence of a left adjoint to `θ_e = edgeRestriction p e` (HTT Corollary 5.5.2.9,
+  from limit preservation and accessibility);
+- `h17`: preimage of a strongly reflective subcategory under a right adjoint `g` between
+  presentable ∞-categories (HTT Lemma 5.5.4.17);
+- `hInter`: small intersection of strongly reflective subcategories (HTT Lemma 5.5.4.18). -/
 theorem isStronglyReflectiveSubcategory_cartesianSections_of_upstream
     {X S : SSet.{v}} {p : X ⟶ S} (hp : IsPresentableFibration.{u, v} p)
     [FunctorToTypes.Small.{u} S]
@@ -2522,12 +2535,13 @@ theorem isStronglyReflectiveSubcategory_cartesianSections_of_upstream
     (hAccEdge : ∀ e : (Δ[1] : SSet.{v}) ⟶ S,
       ∃ κ : Cardinal.{u},
         IsKappaAccessibleQuasicategory.{v, u, u} (sectionSpace (pullback.snd p e) (𝟙 Δ[1])) κ)
-    (hPullback : ∀ (e : (Δ[1] : SSet.{v}) ⟶ S),
-      IsPresentableQuasicategory.{u, v} (sectionSpace p (𝟙 S)) →
-      IsPresentableQuasicategory.{u, v} (sectionSpace (pullback.snd p e) (𝟙 Δ[1])) →
-      PresheafAmbient.PreservesSmallColimits.{u, v} (edgeRestriction p e) →
-      IsStronglyReflectiveSubcategory.{u, v} (cartesianSectionsProperty (pullback.snd p e)) →
-      IsStronglyReflectiveSubcategory.{u, v} (edgeCartesianProperty p e))
+    (hLeft : ∀ e : (Δ[1] : SSet.{v}) ⟶ S,
+      ∃ L, IsQuasicategoryLeftAdjoint L (edgeRestriction p e))
+    (h17 : ∀ {C D : SSet.{v}} [C.Quasicategory] [D.Quasicategory] {f : C ⟶ D} {g : D ⟶ C},
+      IsPresentableQuasicategory.{u, v} C → IsPresentableQuasicategory.{u, v} D →
+      IsQuasicategoryLeftAdjoint f g → ∀ P : ObjectProperty C.HomotopyCategory,
+      IsStronglyReflectiveSubcategory.{u, v} P →
+      IsStronglyReflectiveSubcategory.{u, v} (P.inverseImage (mapHomotopyCategory g)))
     (hInter : ∀ {I : Type v} [Small.{u} I]
       (P : I → ObjectProperty (sectionSpace p (𝟙 S)).HomotopyCategory),
       IsPresentableQuasicategory.{u, v} (sectionSpace p (𝟙 S)) →
@@ -2541,13 +2555,23 @@ theorem isStronglyReflectiveSubcategory_cartesianSections_of_upstream
       IsStronglyReflectiveSubcategory.{u, v} (edgeCartesianProperty p e) := by
     have hpe : IsPresentableFibration.{u, v} (pullback.snd p e) := hp.pullback e
     have : FunctorToTypes.Small.{u} (Δ[1] : SSet.{v}) := small_stdSimplex' ⦋1⦌
+    let : (sectionSpace p (𝟙 S)).Quasicategory := hp.quasicategory_sectionSpace
+    let : (sectionSpace (pullback.snd p e) (𝟙 Δ[1])).Quasicategory :=
+      hpe.quasicategory_sectionSpace
     have hPresEdge : IsPresentableQuasicategory.{u, v} (sectionSpace (pullback.snd p e) (𝟙 Δ[1])) :=
       isPresentableQuasicategory_sectionSpace_of_exists_isKappaAccessible hpe (hAccEdge e)
-    exact hPullback e hPresC hPresEdge (preservesSmallColimits_edgeRestriction hp e)
+    obtain ⟨L, hL⟩ := hLeft e
+    have hEq : edgeCartesianProperty p e =
+        (cartesianSectionsProperty (pullback.snd p e)).inverseImage
+          (mapHomotopyCategory (edgeRestriction p e)) := by
+      ext x
+      exact edgeCartesianProperty_iff_cartesianSectionsProperty_edgeRestriction p hp.isCartesian e x
+    rw [hEq]
+    exact h17 hPresEdge hPresC hL (cartesianSectionsProperty (pullback.snd p e))
       (isStronglyReflectiveSubcategory_cartesianSections_interval hpe)
   exact hInter (edgeCartesianProperty p) hPresC hEdgeStrong
 
-/-- **HTT Proposition 5.5.3.17 (full two-clause assembly modulo upstream §5.4.7 / §5.5.4).** -/
+/-- **HTT Proposition 5.5.3.17 (two-clause assembly modulo upstream §5.4.7 / §5.5.2 / §5.5.4).** -/
 theorem proposition_5_5_3_17_of_upstream
     {X S : SSet.{v}} {p : X ⟶ S} (hp : IsPresentableFibration.{u, v} p)
     [FunctorToTypes.Small.{u} S]
@@ -2555,12 +2579,13 @@ theorem proposition_5_5_3_17_of_upstream
     (hAccEdge : ∀ e : (Δ[1] : SSet.{v}) ⟶ S,
       ∃ κ : Cardinal.{u},
         IsKappaAccessibleQuasicategory.{v, u, u} (sectionSpace (pullback.snd p e) (𝟙 Δ[1])) κ)
-    (hPullback : ∀ (e : (Δ[1] : SSet.{v}) ⟶ S),
-      IsPresentableQuasicategory.{u, v} (sectionSpace p (𝟙 S)) →
-      IsPresentableQuasicategory.{u, v} (sectionSpace (pullback.snd p e) (𝟙 Δ[1])) →
-      PresheafAmbient.PreservesSmallColimits.{u, v} (edgeRestriction p e) →
-      IsStronglyReflectiveSubcategory.{u, v} (cartesianSectionsProperty (pullback.snd p e)) →
-      IsStronglyReflectiveSubcategory.{u, v} (edgeCartesianProperty p e))
+    (hLeft : ∀ e : (Δ[1] : SSet.{v}) ⟶ S,
+      ∃ L, IsQuasicategoryLeftAdjoint L (edgeRestriction p e))
+    (h17 : ∀ {C D : SSet.{v}} [C.Quasicategory] [D.Quasicategory] {f : C ⟶ D} {g : D ⟶ C},
+      IsPresentableQuasicategory.{u, v} C → IsPresentableQuasicategory.{u, v} D →
+      IsQuasicategoryLeftAdjoint f g → ∀ P : ObjectProperty C.HomotopyCategory,
+      IsStronglyReflectiveSubcategory.{u, v} P →
+      IsStronglyReflectiveSubcategory.{u, v} (P.inverseImage (mapHomotopyCategory g)))
     (hInter : ∀ {I : Type v} [Small.{u} I]
       (P : I → ObjectProperty (sectionSpace p (𝟙 S)).HomotopyCategory),
       IsPresentableQuasicategory.{u, v} (sectionSpace p (𝟙 S)) →
@@ -2569,7 +2594,7 @@ theorem proposition_5_5_3_17_of_upstream
     IsPresentableQuasicategory.{u, v} (sectionSpace p (𝟙 S)) ∧
       IsStronglyReflectiveSubcategory.{u, v} (cartesianSectionsProperty p) :=
   ⟨isPresentableQuasicategory_sectionSpace_of_exists_isKappaAccessible hp hAcc,
-    isStronglyReflectiveSubcategory_cartesianSections_of_upstream hp hAcc hAccEdge hPullback hInter⟩
+    isStronglyReflectiveSubcategory_cartesianSections_of_upstream hp hAcc hAccEdge hLeft h17 hInter⟩
 
 end Assembly
 
