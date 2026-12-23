@@ -1573,3 +1573,12 @@ example : List Lean.Name := [
   ``IsInfinityTopos.hasLeftExactFilteredColimits,
   ``IsInfinityTopos.hasLeftExactFilteredColimits_self,
   ``IsInfinityTopos.filteredColimitsAreLeftExact]
+-- EssentiallySmallRealizationFibers
+example : List Lean.Name :=
+  [``isRegular_univ,
+    ``hasCardinalLT_univ_iff_small,
+    ``isKappaSmall_univ_iff,
+    ``isEssentiallyCardinalSmallSpace_univ_iff,
+    ``hasEssentiallyCardinalSmallComponents_univ_iff,
+    ``hasEssentiallyCardinalSmallFibers_univ_iff,
+    ``hasEssentiallySmallFibers_geometricRealization]
