@@ -14,8 +14,8 @@ import HigherToposTheory.Chapter5.OrdinaryNerveAdjunction
 printed p. 380. The category of groups is the Ind-category of the category of finitely presented
 groups, and "group" may be replaced by any structure given by algebraic operations which satisfy
 equational axioms. The case of groups is `groupsEquivIndFinitelyPresented`. This file treats an
-arbitrary finitary equational theory `T`, and relates both to the Ind-categories of HTT
-Definition 5.3.5.1.
+arbitrary finitary equational theory `T` with a set of sorts, and relates both to the Ind-categories
+of HTT Definition 5.3.5.1.
 
 * `EquationalTheory.modelsEquivIndFinitelyPresented`: the category of models of `T` is equivalent
   to `Ind` of its finitely presented models, by restricted Yoneda, and this equivalence extends the
@@ -27,9 +27,10 @@ Definition 5.3.5.1.
   `exists_isCategoricalEquivalence_indObjects_nerve_groups`: this applies to small models of the
   categories of finitely presented models of `T` and of finitely presented groups.
 
-A theory here has one sort and operations of finite arity. Finite arity is part of the meaning of
-"algebraic operation" in the example: filtered colimits are computed on underlying sets because of
-it.
+A theory has a set of sorts, for example one sort for groups and two sorts for a ring together with
+a module. Each operation has finitely many arguments. We read this as part of the meaning of
+"algebraic operation" in the example: it makes filtered colimits of models agree with those of the
+underlying sets.
 -/
 
 public section
@@ -114,9 +115,9 @@ theorem isOrdinaryIndCompletion_finitelyPresentedModelsInclusion :
     obtain ⟨J, _, _, F, α, hF, hα⟩ := exists_isColimit_finitelyPresented M
     exact ⟨J, inferInstance, inferInstance, ObjectProperty.lift _ F hF, α, hα⟩
 
-/-- **HTT Example 5.3.0.1**, the general form. For structures given by finitary operations which
-satisfy equations, the category of all structures is the Ind-category of the category of finitely
-presented structures. The functor is restricted Yoneda. -/
+/-- **HTT Example 5.3.0.1**, the general form. For structures with a set of sorts, given by
+finitary operations which satisfy equations, the category of all structures is the
+Ind-category of the category of finitely presented structures. The functor is restricted Yoneda. -/
 def modelsEquivIndFinitelyPresented : T.Model ≌ Ind (FinitelyPresentedModels T) :=
   (isOrdinaryIndCompletion_finitelyPresentedModelsInclusion T).equivalence
 
