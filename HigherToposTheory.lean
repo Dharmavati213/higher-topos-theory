@@ -941,6 +941,9 @@ public import HigherToposTheory.Chapter5.SiftedColimitPreservation
 public import HigherToposTheory.Chapter5.SpaceTensors
 public import HigherToposTheory.Chapter5.SpaceTensorNaturality
 public import HigherToposTheory.Chapter5.SpaceTensorRepresentingIso
+public import HigherToposTheory.Chapter5.CylinderCompositionSquares
+public import HigherToposTheory.Chapter5.ConstantConeFamilies
+public import HigherToposTheory.Chapter5.SpaceCotensors
 public import HigherToposTheory.Chapter5.LeftFibrationTransport
 public import HigherToposTheory.Chapter5.LeftFibrationHomotopyFunctors
 public import HigherToposTheory.Chapter5.SiftedColimitProducts
