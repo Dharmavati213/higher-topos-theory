@@ -6,8 +6,10 @@ public import HigherToposTheory.Chapter5.PresentableSectionLocalization
 public import HigherToposTheory.Chapter5.PresentableSubcategories
 public import Mathlib.AlgebraicTopology.SimplicialSet.SubcomplexOp
 public import HigherToposTheory.Chapter4.OppositeLimitDiagrams
+public import HigherToposTheory.Chapter5.SpacesCotensorPoints
 import all HigherToposTheory.Chapter6.ToposFibrations
 import all HigherToposTheory.Chapter3.FlatJoyalCartesianModel
+import all LeanFormalizations.Quasicategories.JoinTriangleEquivalence
 import HigherToposTheory.Chapter3.MarkedAnodyneOvercategories
 import HigherToposTheory.Chapter6.SlicePresentability
 
@@ -227,19 +229,146 @@ theorem conePoint_mem_prR (h3 : PresentableFibrationClassification.{u})
   have := (catInfinity.vertexEquiv (q.app (op ⦋0⦌) (simplicialLeftConeVertex K))).2
   exact (IsPresentableQuasicategory.ulift_iff.{u, u + 1} _).1 hlift
 
+/-! ### Cones in `Pr^R` -/
+
+private theorem eq_of_stdSimplex_zero {Y : SSet.{u}} (f g : Y ⟶ (Δ[0] : SSet.{u})) : f = g := by
+  ext
+
+/-- Every simplex in the image of a map from `Δ[m]` lies in a subcomplex containing the
+corresponding `m`-simplex. -/
+private theorem app_mem_of_simplex_mem {X : SSet.{u}} (A : X.Subcomplex) {m : ℕ}
+    (f : (Δ[m] : SSet.{u}) ⟶ X) (hf : SSet.yonedaEquiv f ∈ A.obj (op ⦋m⦌))
+    (n : SimplexCategoryᵒᵖ) (a : (Δ[m] : SSet.{u}).obj n) :
+    f.app n a ∈ A.obj n := by
+  rw [← Equiv.symm_apply_apply SSet.yonedaEquiv f, SSet.yonedaEquiv_symm_app]
+  exact A.map _ hf
+
+/-- **The second step of the printed proof of HTT Theorem 5.5.3.18.** A cone in `Ĉat∞` over a
+diagram in `Pr^R` factors through `Pr^R` as soon as its cone point is presentable and each of its
+legs is an accessible, limit-preserving functor between presentable ∞-categories: these are the
+only edges of the cone which do not belong to the diagram or are degenerate. -/
+theorem exists_lift_prR_of_legs {K : SSet.{u + 2}}
+    (q : simplicialLeftCone K ⟶ largeCatInfinity.{u}) (d : K ⟶ (prR.{u} : SSet.{u + 2}))
+    (hd : simplicialLeftConeDiagram.app K ≫ q = d ≫ prR.{u}.ι)
+    (hpt : q.app (op ⦋0⦌) (simplicialLeftConeVertex K) ∈ prR.{u}.obj (op ⦋0⦌))
+    (hleg : ∀ k : K _⦋0⦌, SSet.yonedaEquiv (simplicialLeftConeLeg k ≫ q) ∈ prR.{u}.obj (op ⦋1⦌)) :
+    ∃ q₀ : simplicialLeftCone K ⟶ (prR.{u} : SSet.{u + 2}), q₀ ≫ prR.{u}.ι = q := by
+  refine ⟨Subcomplex.lift q ?_, Subcomplex.lift_ι _ _⟩
+  rintro n _ ⟨z, rfl⟩
+  refine isEdgeDeterminedSubcomplex_prR.mem_of_forall_edge q (fun e ↦ ?_) n z
+  rcases simplicialJoin_edge_cases e with ⟨a, rfl⟩ | ⟨b, rfl⟩ | ⟨x, k, w, rfl⟩
+  · -- An edge at the cone point.
+    have h : SSet.yonedaEquiv (simplicialLeftConePoint.app K ≫ q) ∈ prR.{u}.obj (op ⦋0⦌) := by
+      rw [SSet.yonedaEquiv_comp]
+      exact hpt
+    exact app_mem_of_simplex_mem prR.{u} _ h _ a
+  · -- An edge of the diagram.
+    have h := ConcreteCategory.congr_hom (congr_app hd (op ⦋1⦌)) b
+    change q.app _ ((simplicialJoinInr (Δ[0] : SSet.{u + 2}) K).app _ b) = _ at h
+    erw [h]
+    exact (d.app _ b).2
+  · -- A leg of the cone.
+    have hx : (SSet.const x : (Δ[0] : SSet.{u + 2}) ⟶ Δ[0]) = 𝟙 _ := eq_of_stdSimplex_zero _ _
+    rw [hx]
+    let i := LeanFormalizations.Quasicategories.simplicialJoinStdIso.{u + 2} 0 0
+    have hg : simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u + 2}) ×ₘ SSet.const k) ≫ q =
+        i.hom ≫ (simplicialLeftConeLeg k ≫ q) := by
+      rw [simplicialLeftConeLeg]
+      exact (i.hom_inv_id_assoc _).symm.trans (Category.assoc _ _ _).symm
+    change (simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u + 2}) ×ₘ SSet.const k) ≫ q).app _ w ∈ _
+    rw [hg]
+    exact app_mem_of_simplex_mem prR.{u} _ (hleg k) _ (i.hom.app _ w)
+
+/-- The triangle `{0 < 1} ⋆ {k}` in `Δ[1] ⋆ K`. -/
+private abbrev joinTriangle {K X : SSet.{u + 1}} (r : simplicialJoin (Δ[1] : SSet.{u + 1}) K ⟶ X)
+    (k : K _⦋0⦌) : (Δ[2] : SSet.{u + 1}) ⟶ X :=
+  (LeanFormalizations.Quasicategories.simplicialJoinStdIso.{u + 1} 1 0).inv ≫
+    simplicialJoinBifunctor.map (𝟙 (Δ[1] : SSet.{u + 1}) ×ₘ SSet.const k) ≫ r
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem joinTriangle_leftFace {K X : SSet.{u + 1}} (r : simplicialJoin (Δ[1] : SSet.{u + 1}) K ⟶ X)
+    (k : K _⦋0⦌) (i : Fin 2) :
+    stdSimplex.δ i.castSucc ≫ joinTriangle r k =
+      simplicialLeftConeLeg k ≫ (simplicialJoinBifunctor.map (stdSimplex.δ i ×ₘ 𝟙 K) ≫ r :
+        simplicialLeftCone K ⟶ X) := by
+  have h1 := LeanFormalizations.Quasicategories.joinTriangle_leftCoface.{u + 1} i
+  have h2 : simplicialJoinBifunctor.map (stdSimplex.δ i ×ₘ 𝟙 (Δ[0] : SSet.{u + 1})) ≫
+      simplicialJoinBifunctor.map (𝟙 (Δ[1] : SSet.{u + 1}) ×ₘ SSet.const k) =
+      simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u + 1}) ×ₘ SSet.const k) ≫
+        simplicialJoinBifunctor.map (stdSimplex.δ i ×ₘ 𝟙 K) := by
+    rw [← Functor.map_comp, ← Functor.map_comp, prod_comp, prod_comp, Category.comp_id,
+      Category.id_comp, Category.comp_id, Category.id_comp]
+  calc stdSimplex.δ i.castSucc ≫ joinTriangle r k
+      = (stdSimplex.δ i.castSucc ≫
+          (LeanFormalizations.Quasicategories.simplicialJoinStdIso.{u + 1} 1 0).inv) ≫
+          simplicialJoinBifunctor.map (𝟙 (Δ[1] : SSet.{u + 1}) ×ₘ SSet.const k) ≫ r :=
+        (Category.assoc _ _ _).symm
+    _ = ((LeanFormalizations.Quasicategories.simplicialJoinStdIso.{u + 1} 0 0).inv ≫
+          LeanFormalizations.Quasicategories.simplicialJoinBifunctor.map
+            (stdSimplex.δ i ×ₘ 𝟙 (Δ[0] : SSet.{u + 1}))) ≫
+          simplicialJoinBifunctor.map (𝟙 (Δ[1] : SSet.{u + 1}) ×ₘ SSet.const k) ≫ r := by
+        rw [h1]
+    _ = (LeanFormalizations.Quasicategories.simplicialJoinStdIso.{u + 1} 0 0).inv ≫
+          (simplicialJoinBifunctor.map (stdSimplex.δ i ×ₘ 𝟙 (Δ[0] : SSet.{u + 1})) ≫
+          simplicialJoinBifunctor.map (𝟙 (Δ[1] : SSet.{u + 1}) ×ₘ SSet.const k)) ≫ r :=
+        (Category.assoc _ _ _).trans (congrArg _ (Category.assoc _ _ _).symm)
+    _ = (LeanFormalizations.Quasicategories.simplicialJoinStdIso.{u + 1} 0 0).inv ≫
+          (simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u + 1}) ×ₘ SSet.const k) ≫
+            simplicialJoinBifunctor.map (stdSimplex.δ i ×ₘ 𝟙 K)) ≫ r := by
+        rw [h2]
+    _ = _ := (congrArg _ (Category.assoc _ _ _)).trans (Category.assoc _ _ _).symm
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem joinTriangle_lastFace {K X : SSet.{u + 1}} (r : simplicialJoin (Δ[1] : SSet.{u + 1}) K ⟶ X)
+    (k : K _⦋0⦌) :
+    stdSimplex.δ (2 : Fin 3) ≫ joinTriangle r k = simplicialJoinInl (Δ[1] : SSet.{u + 1}) K ≫ r := by
+  have h1 := LeanFormalizations.Quasicategories.joinTriangle_lastCoface.{u + 1}
+  have h2 := simplicialJoinInl_naturality (𝟙 (Δ[1] : SSet.{u + 1}))
+    (SSet.const k : (Δ[0] : SSet.{u + 1}) ⟶ K)
+  rw [Category.id_comp] at h2
+  calc stdSimplex.δ (2 : Fin 3) ≫ joinTriangle r k
+      = (stdSimplex.δ (2 : Fin 3) ≫
+          (LeanFormalizations.Quasicategories.simplicialJoinStdIso.{u + 1} 1 0).inv) ≫
+          simplicialJoinBifunctor.map (𝟙 (Δ[1] : SSet.{u + 1}) ×ₘ SSet.const k) ≫ r :=
+        (Category.assoc _ _ _).symm
+    _ = (simplicialJoinInl (Δ[1] : SSet.{u + 1}) Δ[0] ≫
+          simplicialJoinBifunctor.map (𝟙 (Δ[1] : SSet.{u + 1}) ×ₘ SSet.const k)) ≫ r := by
+        rw [h1, Category.assoc]; rfl
+    _ = _ := by rw [h2]
+
+/-- **The comparison assertion of the printed proof of HTT Theorem 5.5.3.18**, for a small limit
+cone `q` in `Ĉat∞` over a diagram in `Pr^R`, with cone point `C`: if `D` is a presentable
+∞-category and `F : D → C` is a functor such that each composite of `F` with a leg `C → X_s` of
+the cone is accessible and preserves small limits, then `F` is accessible and preserves small
+limits. The composites are represented by 2-simplices of `Ĉat∞` whose faces are `F` and the leg. -/
+@[expose] def LimitConeComparison : Prop :=
+  ∀ {K : SSet.{u + 2}} [FunctorToTypes.Small.{u} K]
+    (q : simplicialLeftCone K ⟶ largeCatInfinity.{u}) (d : K ⟶ (prR.{u} : SSet.{u + 2})),
+    simplicialLeftConeDiagram.app K ≫ q = d ≫ prR.{u}.ι → IsLimitDiagram q →
+    ∀ f : (Δ[1] : SSet.{u + 2}) ⟶ largeCatInfinity.{u},
+      stdSimplex.δ 0 ≫ f = simplicialLeftConePoint.app K ≫ q →
+      IsPresentableQuasicategory.{u, u + 1} (catInfinityEdgeSource f).1 →
+      (∀ k : K _⦋0⦌, ∃ σ : (Δ[2] : SSet.{u + 2}) ⟶ largeCatInfinity.{u},
+        stdSimplex.δ 2 ≫ σ = f ∧ stdSimplex.δ 0 ≫ σ = simplicialLeftConeLeg k ≫ q ∧
+          SSet.yonedaEquiv (stdSimplex.δ 1 ≫ σ) ∈ prR.{u}.obj (op ⦋1⦌)) →
+      SSet.yonedaEquiv f ∈ prR.{u}.obj (op ⦋1⦌)
+
+/-- **The leg assertion of the printed proof of HTT Theorem 5.5.3.18**: each leg `C → X_s` of a
+small limit cone in `Ĉat∞` over a diagram in `Pr^R` is an accessible functor which preserves
+small limits. -/
+@[expose] def LimitConeLegs : Prop :=
+  ∀ {K : SSet.{u + 2}} [FunctorToTypes.Small.{u} K]
+    (q : simplicialLeftCone K ⟶ largeCatInfinity.{u}) (d : K ⟶ (prR.{u} : SSet.{u + 2})),
+    simplicialLeftConeDiagram.app K ≫ q = d ≫ prR.{u}.ι → IsLimitDiagram q →
+    ∀ k : K _⦋0⦌, IsAccessibleFunctor.{u, u + 1} (catInfinityEdgeFunctor (simplicialLeftConeLeg k ≫ q)) ∧
+      PreservesSmallLimits.{u, u + 1} (catInfinityEdgeFunctor (simplicialLeftConeLeg k ≫ q))
+
 /-! ### The reduction of the printed proof -/
 
-/-- **HTT Corollary 4.2.4.8, as used in HTT §3.3.3** (printed p. 214: "It follows from
-Corollary 4.2.4.8 that `Cat∞` admits (small) limits"), for the ∞-category
-`Ĉat∞ = largeCatInfinity.{u} = catInfinity.{u + 1}` and its own smallness universe `u + 1`. -/
+/-- **HTT Corollary 4.2.4.8, as used in the printed proof of HTT Theorem 5.5.3.18**: the
+∞-category `Ĉat∞ = largeCatInfinity.{u}` admits small (that is, `u`-small) limits. -/
 @[expose] def LargeCatInfinityAdmitsSmallLimits : Prop :=
-  PresentableSectionLocalization.AdmitsSmallLimits.{u + 1, u + 2} (largeCatInfinity.{u} : SSet.{u + 2})
-
-private theorem small_succ_of_small {K : SSet.{u + 2}} (hK : FunctorToTypes.Small.{u} K) :
-    FunctorToTypes.Small.{u + 1} K :=
-  fun j ↦ by
-    have := hK j
-    exact small_lift.{u + 2, u + 1, u} (K.obj j)
+  PresentableSectionLocalization.AdmitsSmallLimits.{u, u + 2} (largeCatInfinity.{u} : SSet.{u + 2})
 
 /-- The reduction made at the start and at the end of the printed proof of HTT Theorem 5.5.3.18.
 Suppose that every small limit cone in `Ĉat∞` over a diagram in `Pr^R` factors through `Pr^R`,
@@ -266,7 +395,6 @@ theorem prR_admitsSmallLimits_and_preservesSmallLimits_of_cones
         simplicialLeftConeDiagram.app K ≫ q₀ = d ∧ IsLimitDiagram q₀ ∧
           IsLimitDiagram (q₀ ≫ prR.{u}.ι) := by
     intro K hK d
-    have : FunctorToTypes.Small.{u + 1} K := small_succ_of_small hK
     obtain ⟨q, hqd, hq⟩ := hLim (d ≫ prR.{u}.ι)
     obtain ⟨⟨q₀, rfl⟩, hedge⟩ := hcone q d hqd hq
     refine ⟨q₀, ?_, ?_, hq⟩
@@ -281,6 +409,78 @@ theorem prR_admitsSmallLimits_and_preservesSmallLimits_of_cones
   · have : FunctorToTypes.Small.{u} ((𝟭 SSet.{u + 2}).obj K) := ‹FunctorToTypes.Small.{u} K›
     obtain ⟨q₀, hd, hq₀, hq₀S⟩ := hExists (simplicialLeftConeDiagram.app K ≫ q')
     exact isLimitDiagram_comp_ι_of_isLimitDiagram q₀ q' hd.symm hq₀ hq₀S hq'
+
+/-! ### HTT Theorem 5.5.3.18 -/
+
+private theorem vertex_mem_prR_of_comp_ι {T : SSet.{u + 2}} (x : (Δ[0] : SSet.{u + 2}) ⟶ T)
+    (g : T ⟶ (prR.{u} : SSet.{u + 2})) :
+    SSet.yonedaEquiv (x ≫ g ≫ prR.{u}.ι) ∈ prR.{u}.obj (op ⦋0⦌) := by
+  rw [← Category.assoc, SSet.yonedaEquiv_comp]
+  exact (SSet.yonedaEquiv (x ≫ g)).2
+
+private theorem edge_mem_prR_of_comp_ι {T : SSet.{u + 2}} (e : (Δ[1] : SSet.{u + 2}) ⟶ T)
+    (g : T ⟶ (prR.{u} : SSet.{u + 2})) :
+    SSet.yonedaEquiv (e ≫ g ≫ prR.{u}.ι) ∈ prR.{u}.obj (op ⦋1⦌) := by
+  rw [← Category.assoc, SSet.yonedaEquiv_comp]
+  exact (SSet.yonedaEquiv (e ≫ g)).2
+
+/-- The legs of a small limit cone in `Ĉat∞` over a diagram in `Pr^R` are morphisms of `Pr^R`,
+given that its cone point is presentable and the leg functors are accessible and preserve
+small limits. -/
+theorem simplicialLeftConeLeg_mem_prR {K : SSet.{u + 2}}
+    (q : simplicialLeftCone K ⟶ largeCatInfinity.{u}) (d : K ⟶ (prR.{u} : SSet.{u + 2}))
+    (hd : simplicialLeftConeDiagram.app K ≫ q = d ≫ prR.{u}.ι)
+    (hpt : q.app (op ⦋0⦌) (simplicialLeftConeVertex K) ∈ prR.{u}.obj (op ⦋0⦌)) (k : K _⦋0⦌)
+    (hk : IsAccessibleFunctor.{u, u + 1} (catInfinityEdgeFunctor (simplicialLeftConeLeg k ≫ q)) ∧
+      PreservesSmallLimits.{u, u + 1} (catInfinityEdgeFunctor (simplicialLeftConeLeg k ≫ q))) :
+    SSet.yonedaEquiv (simplicialLeftConeLeg k ≫ q) ∈ prR.{u}.obj (op ⦋1⦌) := by
+  refine (mem_prR_obj_one_iff _).2 ⟨?_, ?_, hk⟩
+  · rw [← mem_prR_obj_zero_iff, edgeEndpointPoint_zero, ← Category.assoc,
+      simplicialLeftConeLeg_source, SSet.yonedaEquiv_comp]
+    exact hpt
+  · rw [← mem_prR_obj_zero_iff, edgeEndpointPoint_one, ← Category.assoc,
+      simplicialLeftConeLeg_target, Category.assoc, hd]
+    exact vertex_mem_prR_of_comp_ι _ d
+
+/-- **HTT Theorem 5.5.3.18 (conditional).** The ∞-category `Pr^R` admits small limits, and the
+inclusion `Pr^R ⊆ Ĉat∞` preserves small limits.
+
+The proof follows the printed one. The results it cites which are not yet formalized are
+explicit hypotheses: HTT Corollary 4.2.4.8 (`Ĉat∞` admits small limits), HTT Proposition
+5.5.3.3(1) and HTT Proposition 5.5.3.17 (see `sectionPresentability_of_upstream` for the
+results this one depends on). The two assertions of the printed proof about the legs of a limit
+cone, which identify each leg with an evaluation functor `C ⊆ Map_S(S, X) → X_s` on Cartesian
+sections, are the hypotheses `LimitConeLegs` and `LimitConeComparison`. -/
+theorem prR_admitsSmallLimits_and_preservesSmallLimits
+    (hLim : LargeCatInfinityAdmitsSmallLimits.{u})
+    (h3 : PresentableFibrationClassification.{u}) (h17 : SectionPresentability.{u})
+    (hLegs : LimitConeLegs.{u}) (hComp : LimitConeComparison.{u}) :
+    PresentableSectionLocalization.AdmitsSmallLimits.{u, u + 2} (prR.{u} : SSet.{u + 2}) ∧
+      PreservesSmallLimits.{u, u + 2} prR.{u}.ι := by
+  refine prR_admitsSmallLimits_and_preservesSmallLimits_of_cones hLim ?_
+  intro K _ q d hd hq
+  have hpt := conePoint_mem_prR h3 h17 q d hd hq
+  refine ⟨exists_lift_prR_of_legs q d hd hpt
+    (fun k ↦ simplicialLeftConeLeg_mem_prR q d hd hpt k (hLegs q d hd hq k)), ?_⟩
+  intro r r₀ h₀ h₁
+  refine hComp q d hd hq _ ?_ ?_ fun k ↦ ⟨joinTriangle r k, joinTriangle_lastFace r k, ?_, ?_⟩
+  · change stdSimplex.δ 0 ≫ simplicialJoinInl (Δ[1] : SSet.{u + 2}) K ≫ r =
+      simplicialJoinInl (Δ[0] : SSet.{u + 2}) K ≫ q
+    rw [← h₀, ← Category.assoc, ← Category.assoc, simplicialJoinInl_naturality]
+  · rw [← mem_prR_obj_zero_iff, edgeEndpointPoint_zero]
+    have h : stdSimplex.δ (1 : Fin 2) ≫ simplicialJoinInl (Δ[1] : SSet.{u + 2}) K ≫ r =
+        simplicialLeftConePoint.app K ≫ r₀ ≫ prR.{u}.ι := by
+      rw [← h₁]
+      change _ = simplicialJoinInl (Δ[0] : SSet.{u + 2}) K ≫
+        simplicialJoinBifunctor.map (stdSimplex.δ 1 ×ₘ 𝟙 K) ≫ r
+      rw [← Category.assoc, ← Category.assoc, simplicialJoinInl_naturality]
+    rw [h]
+    exact vertex_mem_prR_of_comp_ι _ r₀
+  · exact (joinTriangle_leftFace r k 0).trans (congrArg (simplicialLeftConeLeg k ≫ ·) h₀)
+  · have h := (joinTriangle_leftFace r k 1).trans (congrArg (simplicialLeftConeLeg k ≫ ·) h₁)
+    change SSet.yonedaEquiv (stdSimplex.δ (1 : Fin 2).castSucc ≫ joinTriangle r k) ∈ _
+    rw [h, ← Category.assoc]
+    exact edge_mem_prR_of_comp_ι _ r₀
 
 end
 
