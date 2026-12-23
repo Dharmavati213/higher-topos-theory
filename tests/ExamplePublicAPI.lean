@@ -1494,3 +1494,13 @@ example : List Lean.Name :=
 example : List Lean.Name :=
   [``isPresentableQuasicategory_tfae, ``IsPresentableQuasicategory.exists_limitDiagram,
     ``IsPresentableQuasicategory.exists_final, ``isQuasicategoryLeftAdjoint_of_areHomotopic_id]
+
+-- Representability on a presentable quasicategory (HTT 5.5.2.2)
+example : List Lean.Name :=
+  [``PresentableRepresentability.representable_iff_preservesSmallLimits,
+    ``PresentableRepresentability.representable_iff_preservesSmallLimits_inAmbient,
+    ``PresentableRepresentability.IsRepresented,
+    ``PresentableRepresentability.IsRepresented.preservesSmallLimits,
+    ``PresentableRepresentability.IsRepresentedInAmbient,
+    ``PresentableRepresentability.IsRepresentedInAmbient.preservesLimitsOfSmallShapes,
+    ``PresentableRepresentability.ambientSmallSpacesInclusion]
