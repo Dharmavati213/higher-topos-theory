@@ -255,7 +255,6 @@ public import HigherToposTheory.Chapter1.SimplicialGeometricEnrichment
 public import HigherToposTheory.Chapter1.KanFibrationComponentLifting
 public import HigherToposTheory.Chapter1.SimplicialGeometricOrdinaryAction
 public import HigherToposTheory.Chapter1.SimplicialGeometricEquivalenceCriterion
-public import HigherToposTheory.Chapter1.WalkingCellPresentationBook
 public import HigherToposTheory.Chapter1.HigherHornTrivialKan
 public import HigherToposTheory.Chapter1.GeometricFunctorInvariance
 public import HigherToposTheory.Chapter1.SingularOrdinaryComparison
@@ -1390,6 +1389,7 @@ public import HigherToposTheory.Chapter7.LeftAdjointableSquares
 public import HigherToposTheory.Chapter7.ProductFiniteLimits
 public import HigherToposTheory.Chapter7.SpacesOverBaseModel
 public import HigherToposTheory.Chapter1.KappaGoodCellTreePresentation
+public import HigherToposTheory.Chapter1.WalkingCellPresentationBook
 public import HigherToposTheory.Chapter6.FiberwiseLocalization
 public import HigherToposTheory.Chapter5.QuasicategoryAdjunctionTransport
 public import HigherToposTheory.Chapter5.OrdinaryNerveAdjunction
