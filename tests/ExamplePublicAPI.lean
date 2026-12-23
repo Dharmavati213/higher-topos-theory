@@ -1518,6 +1518,19 @@ example : List Lean.Name :=
     ``productBoundaryRestriction_comp_boundaryToWedgeRestriction,
     ``categoricalEquivalences_productLeftExactRestriction_iff_boundary]
 
+-- Binary-product inverse for HTT Lemma 7.3.3.5
+example : List Lean.Name :=
+  [``areHomotopic_apex_of_limitConeFamilies, ``productSpanShape, ``exists_edgeFamily_of_isFinal,
+    ``productApex, ``areHomotopic_productApex_lift_final_right,
+    ``areHomotopic_productApex_lift_final_left, ``areHomotopic_productApex_of_squareFamily,
+    ``areHomotopic_of_areHomotopic_uncurry, ``AreHomotopic.lift,
+    ``exists_binaryProduct_of_admitsFiniteColimits_op, ``const_app_zero_vertex, ``squareFamily,
+    ``productFunctorFamily, ``productFunctorFamily_vertex, ``isLeftExact_lift_snd_fst,
+    ``productLeftExactInverse, ``areHomotopic_productLeftExactInverse_comp,
+    ``areHomotopic_comp_productLeftExactInverse,
+    ``categoricalEquivalences_productLeftExactRestriction_of_isLeftExact_productApex,
+    ``categoricalEquivalences_productBoundaryRestriction_of_isLeftExact_productApex]
+
 -- LocalicTopoi
 example : List Lean.Name :=
   [``HasLocalicEnvelope, ``IsNTopos.hasLocalicEnvelope_self, ``isNTopos_truncatedPresheaves,

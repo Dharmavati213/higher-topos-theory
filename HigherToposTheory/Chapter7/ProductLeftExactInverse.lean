@@ -342,6 +342,33 @@ theorem areHomotopic_productApex_lift_final_left (hb : IsBinaryProductFamily b) 
     · rw [Category.assoc, hb.snd_eq, lift_snd]
       exact he₀.symm
 
+/-- **A product decomposition from a family of product squares.** If every square of a family `S`
+is a limit span on its corner `(0, 0)`, then that corner is the product of the corners `(1, 0)`
+and `(0, 1)`. -/
+theorem areHomotopic_productApex_of_squareFamily (hb : IsBinaryProductFamily b) {V : SSet.{u}}
+    (S : V ⟶ (ihom ((Δ[1] : SSet.{u}) ⊗ Δ[1])).obj X)
+    (hS : ∀ v : V _⦋0⦌, IsLimitDiagram
+      (productSpanOfSquare (functorSimplicialSetVertexEquiv _ X (S.app (op ⦋0⦌) v)))) :
+    AreHomotopic (lift (S ≫ evalAtVertex (squareShapeVertex 1 0) X)
+        (S ≫ evalAtVertex (squareShapeVertex 0 1) X) ≫ productApex b)
+      (S ≫ evalAtVertex (squareShapeVertex 0 0) X) := by
+  have key := areHomotopic_apex_of_limitConeFamilies
+    (a := lift (S ≫ evalAtVertex (squareShapeVertex 1 0) X)
+      (S ≫ evalAtVertex (squareShapeVertex 0 1) X) ≫ b)
+    (a' := S ≫ (pre productSpanShape).app X) (binaryConeFamily_base_eq fun i ↦ ?_)
+    (fun v ↦ hb.isLimit _) (fun v ↦ ?_)
+  · rw [Category.assoc S, pre_evaluation, productSpanShape_app_vertex] at key
+    exact key
+  · rw [Category.assoc S, pre_evaluation, productSpanShape_app_foot]
+    cases i
+    · rw [Category.assoc, hb.fst_eq, lift_fst]
+      rfl
+    · rw [Category.assoc, hb.snd_eq, lift_snd]
+      rfl
+  · have hp := functorSimplicialSetVertexEquiv_preF (X := X) productSpanShape (S.app (op ⦋0⦌) v)
+    rw [productSpanShape_comp] at hp
+    exact (congrArg IsLimitDiagram hp).mpr (hS v)
+
 end ProductApex
 
 /-! ### Homotopies of transposed families -/
@@ -364,6 +391,13 @@ theorem lift_const_comp_ihom_ev {K X : SSet.{u}} (x : ((ihom K).obj X) _⦋0⦌)
     lift (𝟙 K) (SSet.const x) ≫ (ihom.ev K).app X = functorSimplicialSetVertexEquiv K X x := by
   rw [← uncurry_id_eq_ev, ← functorSimplicialSetVertexEquiv_curry_app, curry_uncurry]
   rfl
+
+theorem uncurry_eq_lift_ev' {K W X : SSet.{u}} (f : W ⟶ (ihom K).obj X) :
+    uncurry f = lift (fst K W) (snd K W ≫ f) ≫ (ihom.ev K).app X := by
+  have h := uncurry_natural_left (A := K) f (𝟙 _)
+  rw [Category.comp_id, uncurry_id_eq_ev] at h
+  rw [h]
+  congr 1
 
 /-- Families of functors are equivalent if their transposes are. -/
 theorem areHomotopic_of_areHomotopic_uncurry {A W X : SSet.{u}} [X.Quasicategory]
@@ -400,6 +434,70 @@ theorem AreHomotopic.lift {K A B : SSet.{u}} [A.Quasicategory] [B.Quasicategory]
     coherentIso_isWeaklyContractible coherentIso_x₀_ne_x₁ _ _).2
       ⟨CartesianMonoidalCategory.lift H₁ H₂, by rw [comp_lift, h₁₀, h₂₀],
         by rw [comp_lift, h₁₁, h₂₁]⟩
+
+/-- Evaluating a transposed family at a constant vertex of the source. -/
+theorem lift_const_comp_uncurry {K Y Z X : SSet.{u}} (k : K _⦋0⦌) (g : Y ⟶ Z)
+    (e : Z ⟶ (ihom K).obj X) :
+    lift (SSet.const k) g ≫ uncurry e = g ≫ e ≫ evalAtVertex k X := by
+  rw [comp_evalAtVertex, ← Category.assoc, comp_lift, SSet.comp_const, Category.comp_id]
+
+/-- Evaluating a transposed family at a constant family of functors. -/
+theorem lift_comp_const_uncurry {K Y Z X : SSet.{u}} (f : Y ⟶ K) (z : Z _⦋0⦌)
+    (e : Z ⟶ (ihom K).obj X) :
+    lift f (SSet.const z) ≫ uncurry e = f ≫ functorSimplicialSetVertexEquiv K X (e.app _ z) := by
+  rw [uncurry_eq_lift_ev', ← lift_const_comp_ihom_ev, ← Category.assoc, ← Category.assoc,
+    comp_lift, comp_lift]
+  congr 1
+  simp
+
+/-- Evaluation after restriction. -/
+theorem lift_comp_pre_ev {A B Y Z X : SSet.{u}} (a : Y ⟶ A) (k : Y ⟶ Z)
+    (g : Z ⟶ (ihom B).obj X) (f : A ⟶ B) :
+    lift a (k ≫ g ≫ (pre f).app X) ≫ (ihom.ev A).app X =
+      lift (a ≫ f) (k ≫ g) ≫ (ihom.ev B).app X := by
+  have h := MonoidalClosed.uncurry_pre_app (f := g) (g := f)
+  rw [uncurry_eq_lift_ev', uncurry_eq_lift_ev'] at h
+  have h' := lift a k ≫= h
+  simp only [← Category.assoc, comp_lift, lift_fst, lift_snd] at h'
+  simp only [Category.assoc] at h' ⊢
+  rw [h']
+  congr 1
+
+/-- A constant map takes the value `y` at every vertex. -/
+theorem const_app_zero_vertex {A Y : SSet.{u}} (y : Y _⦋0⦌) (a : A _⦋0⦌) :
+    (SSet.const y : A ⟶ Y).app (op ⦋0⦌) a = y :=
+  (congrArg (fun f : ⦋0⦌ ⟶ ⦋0⦌ ↦ Y.map f.op y) (Subsingleton.elim _ (𝟙 ⦋0⦌))).trans
+    (by rw [op_id, Y.map_id]; rfl)
+
+/-- The family of squares `((s, t), (c, d), y) ↦ E(η_C(s, c), η_D(t, d), y)` built from families
+of edges `η_C` in `C` and `η_D` in `D`. -/
+def squareFamily {C D Y X : SSet.{u}} (eC : C ⟶ (ihom (Δ[1] : SSet.{u})).obj C)
+    (eD : D ⟶ (ihom (Δ[1] : SSet.{u})).obj D) (E : (C ⊗ D) ⊗ Y ⟶ X) :
+    (((Δ[1] : SSet.{u}) ⊗ Δ[1]) ⊗ ((C ⊗ D) ⊗ Y)) ⟶ X :=
+  lift (lift (lift (fst _ _ ≫ fst _ _) (snd _ _ ≫ fst _ _ ≫ fst _ _) ≫ uncurry eC)
+    (lift (fst _ _ ≫ snd _ _) (snd _ _ ≫ fst _ _ ≫ snd _ _) ≫ uncurry eD)) (snd _ _ ≫ snd _ _) ≫ E
+
+theorem squareFamily_evaluation {C D Y X : SSet.{u}} (eC : C ⟶ (ihom (Δ[1] : SSet.{u})).obj C)
+    (eD : D ⟶ (ihom (Δ[1] : SSet.{u})).obj D) (E : (C ⊗ D) ⊗ Y ⟶ X) (i j : Fin 2) :
+    curry (squareFamily eC eD E) ≫ evalAtVertex (squareShapeVertex i j) X =
+      lift (lift (fst _ _ ≫ fst _ _ ≫ eC ≫ evalAtVertex (stdSimplex.obj₀Equiv.symm i) C)
+        (fst _ _ ≫ snd _ _ ≫ eD ≫ evalAtVertex (stdSimplex.obj₀Equiv.symm j) D)) (snd _ _) ≫ E := by
+  rw [comp_evalAtVertex, uncurry_curry, squareFamily, ← Category.assoc]
+  congr 1
+
+theorem squareFamily_vertex {C D Y X : SSet.{u}} (eC : C ⟶ (ihom (Δ[1] : SSet.{u})).obj C)
+    (eD : D ⟶ (ihom (Δ[1] : SSet.{u})).obj D) (ι : Y ⟶ (ihom (C ⊗ D)).obj X)
+    (v : ((C ⊗ D) ⊗ Y) _⦋0⦌) :
+    functorSimplicialSetVertexEquiv _ X ((curry (squareFamily eC eD (uncurry ι))).app (op ⦋0⦌) v) =
+      (functorSimplicialSetVertexEquiv _ C (eC.app (op ⦋0⦌) ((fst (C ⊗ D) Y ≫ fst C D).app (op ⦋0⦌) v)) ⊗ₘ
+        functorSimplicialSetVertexEquiv _ D
+          (eD.app (op ⦋0⦌) ((fst (C ⊗ D) Y ≫ snd C D).app (op ⦋0⦌) v))) ≫
+        functorSimplicialSetVertexEquiv _ X (ι.app (op ⦋0⦌) ((snd (C ⊗ D) Y).app (op ⦋0⦌) v)) := by
+  rw [functorSimplicialSetVertexEquiv_curry_app, squareFamily, ← Category.assoc]
+  simp only [comp_lift, ← Category.assoc, lift_fst, lift_snd, SSet.const_comp]
+  rw [lift_comp_const_uncurry, lift_comp_const_uncurry, lift_comp_const_uncurry,
+    Category.id_comp, Category.id_comp, lift_fst_comp_snd_comp]
+  rfl
 
 /-! ### The inverse functor -/
 
@@ -589,6 +687,108 @@ theorem areHomotopic_productLeftExactInverse_comp (hb : IsBinaryProductFamily b)
       (uncurry_productFunctorFamily_pre_right (b := b) (leftExactFunctors C X).ι
         (leftExactFunctors D X).ι c₀)
       (uncurry_eq_lift_ev (snd _ _ ≫ (leftExactFunctors D X).ι))).mpr h
+
+omit [C.Quasicategory] [D.Quasicategory] [X.Quasicategory] in
+/-- The inverse after the comparison functor, transposed: `((c, d), H) ↦ H(c₀, d) × H(c, d₀)`. -/
+theorem uncurry_restriction_productFunctorFamily {W : SSet.{u}} (i : W ⟶ (ihom (C ⊗ D)).obj X)
+    (c₀ : C _⦋0⦌) (d₀ : D _⦋0⦌) :
+    uncurry (CartesianMonoidalCategory.lift (i ≫ (pre (productSliceLeft C d₀)).app X)
+        (i ≫ (pre (productSliceRight c₀ D)).app X) ≫ productFunctorFamily b) =
+      CartesianMonoidalCategory.lift
+        (CartesianMonoidalCategory.lift
+          (CartesianMonoidalCategory.lift (SSet.const c₀) (fst _ _ ≫ snd C D)) (snd _ _) ≫
+            uncurry i)
+        (CartesianMonoidalCategory.lift
+          (CartesianMonoidalCategory.lift (fst _ _ ≫ fst C D) (SSet.const d₀)) (snd _ _) ≫
+            uncurry i) ≫ productApex b := by
+  rw [uncurry_natural_left, productFunctorFamily, uncurry_curry, productFunctorFamilyUncurried,
+    uncurry_eq_lift_ev' i]
+  simp only [← Category.assoc]
+  congr 2
+
+/-- The value of a family of edges to a final object at its target. -/
+private theorem isFinal_edgeFamily_target {C : SSet.{u}} {c₀ : C _⦋0⦌} (hc₀ : IsFinal C c₀)
+    {e : C ⟶ (ihom (Δ[1] : SSet.{u})).obj C}
+    (he : e ≫ evalAtVertex (stdSimplex.obj₀Equiv.symm 1) C = SSet.const c₀) (c : C _⦋0⦌) :
+    IsFinal C ((functorSimplicialSetVertexEquiv _ C (e.app (op ⦋0⦌) c)).app (op ⦋0⦌)
+      (stdSimplex.obj₀Equiv.symm 1)) := by
+  have h := hc₀
+  rw [← const_app_zero_vertex c₀ c, ← he, NatTrans.comp_app, types_comp_apply,
+    evalAtVertex_app_eq] at h
+  exact h
+
+/-- The inverse after the comparison functor is equivalent to the identity. -/
+theorem areHomotopic_comp_productLeftExactInverse (hX : AdmitsFiniteColimits X.op)
+    (hb : IsBinaryProductFamily b) (hπ : IsLeftExact (productApex b)) :
+    AreHomotopic (productLeftExactRestriction hC hD hc₀ hd₀ X ≫ productLeftExactInverse hC hD hπ)
+      (𝟙 _) := by
+  let := quasicategory_leftExactFunctors (C ⊗ D) X
+  let := functorSimplicialSet_quasicategory (C ⊗ D) X
+  apply areHomotopic_of_comp_fullSubcategory_ι ⟨_, rfl⟩
+  rw [Category.assoc, productLeftExactInverse_ι, Category.id_comp]
+  have hΦ : productLeftExactRestriction hC hD hc₀ hd₀ X ≫
+      ((leftExactFunctors C X).ι ⊗ₘ (leftExactFunctors D X).ι) =
+      lift ((leftExactFunctors (C ⊗ D) X).ι ≫ (pre (productSliceLeft C d₀)).app X)
+        ((leftExactFunctors (C ⊗ D) X).ι ≫ (pre (productSliceRight c₀ D)).app X) := by
+    rw [productLeftExactRestriction, lift_map, leftExactFunctorsPrecomp_ι,
+      leftExactFunctorsPrecomp_ι]
+    rfl
+  refine (congrArg (fun f ↦ AreHomotopic f _)
+    ((Category.assoc _ _ _).symm.trans (hΦ =≫ productFunctorFamily b))).mpr ?_
+  apply areHomotopic_of_areHomotopic_uncurry
+  obtain ⟨eC, heC₀, heC₁⟩ := exists_edgeFamily_of_isFinal (𝟙 C) (SSet.const c₀)
+    (fun c ↦ by rw [const_app_zero_vertex]; exact hc₀)
+  obtain ⟨eD, heD₀, heD₁⟩ := exists_edgeFamily_of_isFinal (𝟙 D) (SSet.const d₀)
+    (fun d ↦ by rw [const_app_zero_vertex]; exact hd₀)
+  let ι : (leftExactFunctors (C ⊗ D) X : SSet.{u}) ⟶ (ihom (C ⊗ D)).obj X :=
+    (leftExactFunctors (C ⊗ D) X).ι
+  have hS := areHomotopic_productApex_of_squareFamily hb
+    (curry (squareFamily eC eD (uncurry ι))) (fun v ↦ by
+      rw [squareFamily_vertex]
+      have hH := (mem_leftExactFunctors_iff _).1 ((snd (C ⊗ D) _).app (op ⦋0⦌) v).property
+      have h2 := ((productFiniteLimits_isLeftExact_tfae hC hD hX (functorSimplicialSetVertexEquiv
+        (C ⊗ D) X ((snd (C ⊗ D) _).app (op ⦋0⦌) v).val)).out 1 2).1 hH
+      exact h2.2.2 _ _ (isFinal_edgeFamily_target hc₀ heC₁ _)
+        (isFinal_edgeFamily_target hd₀ heD₁ _))
+  rw [squareFamily_evaluation, squareFamily_evaluation, squareFamily_evaluation, heC₀, heC₁,
+    heD₀, heD₁] at hS
+  simp only [Category.comp_id, SSet.comp_const, lift_comp_fst_snd, lift_fst_snd,
+    Category.id_comp] at hS
+  exact (congrArg₂ (fun f g ↦ AreHomotopic f g)
+    (uncurry_restriction_productFunctorFamily (b := b) ι c₀ d₀) rfl).mpr hS
+
+/-- **HTT Lemma 7.3.3.5, core, given left exact binary products.** Let `C` and `D` admit finite
+limits, with final objects `c₀` and `d₀`, and let `X` admit finite limits. If `b` is a family of
+binary product cones in `X` whose product functor `X × X ⟶ X` is left exact, then the comparison
+functor `[C × D, X] → [C, X] × [D, X]` is a categorical equivalence, with inverse
+`(f, g) ↦ ((c, d) ↦ g(d) × f(c))`. -/
+theorem categoricalEquivalences_productLeftExactRestriction_of_isLeftExact_productApex
+    (hX : AdmitsFiniteColimits X.op) (hb : IsBinaryProductFamily b)
+    (hπ : IsLeftExact (productApex b)) :
+    categoricalEquivalences (productLeftExactRestriction hC hD hc₀ hd₀ X) := by
+  let := quasicategory_leftExactFunctors (C ⊗ D) X
+  let := quasicategory_leftExactFunctors C X
+  let := quasicategory_leftExactFunctors D X
+  let : ((leftExactFunctors C X : SSet.{u}) ⊗ (leftExactFunctors D X : SSet.{u})).Quasicategory :=
+    quasicategory_of_innerFibration (snd _ _)
+  exact (categoricalEquivalences_iff_exists_inverse _).2 ⟨productLeftExactInverse hC hD hπ,
+    (areHomotopic_iff_functionSpaceIsoClass_eq _ _).1
+      (areHomotopic_comp_productLeftExactInverse hC hD hc₀ hd₀ hX hb hπ),
+    (areHomotopic_iff_functionSpaceIsoClass_eq _ _).1
+      (areHomotopic_productLeftExactInverse_comp hC hD hc₀ hd₀ hb hπ)⟩
+
+/-- **The boundary restriction `φ` of HTT Lemma 7.3.3.5, given left exact binary products.**
+Under the hypotheses of `categoricalEquivalences_productLeftExactRestriction_of_isLeftExact_productApex`,
+restriction `[C × D, X] → Fun(K, X)'` to `K = (C₀ × D) ∪ (C × D₀)` is a categorical
+equivalence. -/
+theorem categoricalEquivalences_productBoundaryRestriction_of_isLeftExact_productApex
+    (hX : AdmitsFiniteColimits X.op) (hb : IsBinaryProductFamily b)
+    (hπ : IsLeftExact (productApex b)) :
+    categoricalEquivalences (productBoundaryRestriction hc₀ hd₀ X hC hD) :=
+  (categoricalEquivalences_productLeftExactRestriction_iff_boundary hc₀ hd₀ X hC hD
+    (exists_isFinal_of_admitsFiniteColimits_op hX)).1
+      (categoricalEquivalences_productLeftExactRestriction_of_isLeftExact_productApex hC hD hc₀ hd₀
+        hX hb hπ)
 
 end Inverse
 
