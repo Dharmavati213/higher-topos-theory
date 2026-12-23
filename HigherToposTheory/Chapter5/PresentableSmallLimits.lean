@@ -55,8 +55,10 @@ theorem IsPresentableQuasicategory.hasAccessiblePresheafLocalization
     HasAccessiblePresheafLocalization.{u, w} C :=
   ((isPresentableQuasicategory_iff_isIndPresentableQuasicategory C).1 h).hasAccessiblePresheafLocalization
 
-/-- **HTT Theorem 5.5.1.1, (1) ⇒ (5)**: a presentable quasicategory is a
-reflective localization of small-space presheaves on a small quasicategory. -/
+/-- The reflective-localization part of **HTT Theorem 5.5.1.1, (1) ⇒ (5)**: a
+presentable quasicategory is a reflective localization of small-space presheaves on a
+small quasicategory. This forgets the accessibility of the localization; the full
+clause (5) is `IsPresentableQuasicategory.hasAccessiblePresheafLocalization`. -/
 theorem IsPresentableQuasicategory.hasPresheafLocalization
     {C : SSet.{max (u + 1) w}} [C.Quasicategory]
     (h : IsPresentableQuasicategory.{u, max (u + 1) w} C) :
