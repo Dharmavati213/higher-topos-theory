@@ -1671,3 +1671,7 @@ public import HigherToposTheory.Chapter7.SeminormResidueField
 public import HigherToposTheory.Chapter7.GaussPolynomialCompletion
 public import HigherToposTheory.Chapter7.RationalFractionRelations
 public import HigherToposTheory.Chapter7.RationalFractionSpectrum
+public import HigherToposTheory.Chapter7.NormalizedRealCoarsening
+public import HigherToposTheory.Chapter7.TopologicalValuationCoarsening
+public import HigherToposTheory.Chapter7.RealValuationWeight
+public import HigherToposTheory.Chapter7.CalibratedValuationSpectrum
