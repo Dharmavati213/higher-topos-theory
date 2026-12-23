@@ -363,7 +363,8 @@ theorem IsSquareWithSides.overEdge_map_source (hs : IsSquareWithSides s f h e g)
     (hs.overEdge.map (ArrowsOver.source e)).edge = h.edge := by
   apply SSet.yonedaEquiv.symm.injective
   rw [hs.top]
-  rw [Edge.map_edge, ← SSet.yonedaEquiv_symm_comp, hs.yonedaEquiv_symm_overEdge, ArrowsOver.source, pullback.lift_fst_assoc,
+  rw [Edge.map_edge, ← SSet.yonedaEquiv_symm_comp, hs.yonedaEquiv_symm_overEdge,
+    ArrowsOver.source, pullback.lift_fst_assoc,
     LeanFormalizations.Quasicategories.curry_arrowEndpoint]
   rfl
 
@@ -426,7 +427,8 @@ theorem overEdge_map_source
     (v : (simplicialOvercategory (SSet.const z₁ : (Δ[0] : SSet.{u}) ⟶ C)) _⦋0⦌) :
     ((P.overEdge v).map (ArrowsOver.source e)).edge = (P.edge v).edge := by
   apply SSet.yonedaEquiv.symm.injective
-  rw [Edge.map_edge, ← SSet.yonedaEquiv_symm_comp, yonedaEquiv_symm_overEdge, yonedaEquiv_symm_edge, Category.assoc, overMap, ArrowsOver.source,
+  rw [Edge.map_edge, ← SSet.yonedaEquiv_symm_comp, yonedaEquiv_symm_overEdge,
+    yonedaEquiv_symm_edge, Category.assoc, overMap, ArrowsOver.source,
     pullback.lift_fst_assoc, projection]
 
 /-- The projection `z₀ ×_{z₁} v ⟶ v` is a Cartesian morphism of arrows over `e`. -/

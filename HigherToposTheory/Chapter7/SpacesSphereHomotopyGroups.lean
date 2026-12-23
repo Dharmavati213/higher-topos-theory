@@ -34,11 +34,14 @@ and `b : id_X ⟶ t` is its base point. We pull back along the point `x : * ⟶ 
   category, such that `E` is `equivPointedSphereMapSpace` followed by the map induced by `κ`.
 - `nonempty_unique_spacesπ₀_functor_id`: the pullback of `id_X` is a point, so that `b` does
   determine one base point of `x^* t`.
+- `IsSphereHomotopyGroup.exists_truncationEdge`: the `0`-truncation `Fun(∂Δ[n + 1], X) ⟶ t` in the
+  slice over `X`, compatible with `b`.
 
 Only the existence of `ρ` and `κ` is stated, so these clauses do not determine `E`. The group
 structure on `t` for `n ≥ 1`, which HTT obtains from the pinch map of the sphere, is not treated
-here. A comparison of the group structures needs a stronger statement: the truncation edge in the
-slice over `X`, compatible with `b`, and the comparison of the fibres relative to `x`.
+here. A comparison of the group structures needs a stronger statement. The module
+`HigherToposTheory.Chapter7.SpacesSphereHomotopyGroupsDetermined` gives a bijection which is
+determined by the truncation edge.
 
 ## Method
 
