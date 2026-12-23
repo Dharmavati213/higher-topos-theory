@@ -10,7 +10,7 @@ import HigherToposTheory.Chapter6.CompactSubobjectStability
 import HigherToposTheory.Chapter6.SliceGeometricMorphism
 import HigherToposTheory.Chapter6.SliceTopoi
 import HigherToposTheory.Chapter6.ToposFibrations
-import HigherToposTheory.Chapter7.LeftExactLocalizationFilteredColimits
+import HigherToposTheory.Chapter7.ToposFilteredColimits
 
 /-!
 # The image of a geometric morphism is presentable
