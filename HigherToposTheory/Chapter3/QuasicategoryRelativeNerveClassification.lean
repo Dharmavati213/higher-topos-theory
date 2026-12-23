@@ -59,6 +59,15 @@ of HTT §3.3.2 (`IsCartesianClassifiedBy`) by
 shows that `op (strictQuasicategoryDiagramNerve F hF) ≫ catInfinity.oppositeIso.hom`
 classifies `(relativeNerveProjection (F ⋙ SSet.opFunctor))↑.op`.
 
+Clause (3) therefore follows the printed proof of Proposition 3.2.5.21 and the
+corrected coCartesian clause of HTT Definition 3.3.2.2 (source erratum, Hub
+#3655): `p` is classified by `N(f)` when `pᵒᵖ` is classified by the opposite of
+the nerve of the objectwise opposite diagram `f ⋙ SSet.opFunctor`. Read
+literally, Definition 3.3.2.2 asks `N(f)ᵒᵖ` itself to classify `pᵒᵖ`; that fails
+whenever some `f(c)` and `f(c)ᵒᵖ` are inequivalent, and
+`Examples/QuasicategoryRelativeNerveClassification.lean` checks this for a
+constant diagram whose value has a greatest but no least vertex.
+
 [April 9, 2017 source, PDF p. 222](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=222)
 -/
 
@@ -284,7 +293,6 @@ namespace HigherToposTheory.RelativeNerve
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 1700000
 set_option quotPrecheck false
 
 local notation "Q" => HigherToposTheory.rightMappingRealization
@@ -488,7 +496,6 @@ open MarkedSSet
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 1700000
 
 variable {C : Type u} [SmallCategory C]
 
@@ -1311,7 +1318,12 @@ public theorem isCartesianEquivalence_markedRelativeNerveUniversalComparison
     (fun c ↦ letI := hF c; quasicategory_op) (Iso.refl (F ⋙ SSet.opFunctor))
 
 /-- HTT Proposition 3.2.5.21(3): the lifted opposite relative nerve is
-classified in the sense of HTT §3.3.2 by `strictQuasicategoryDiagramOppositeNerve F hF`. -/
+classified in the sense of HTT §3.3.2 by `strictQuasicategoryDiagramOppositeNerve F hF`,
+the opposite of the nerve of the objectwise opposite diagram `F ⋙ SSet.opFunctor`.
+This follows the printed proof (`Un⁺_φ(fᵒᵖ)`) and the corrected coCartesian clause
+of HTT Definition 3.3.2.2 (source erratum, Hub #3655). With that clause read
+literally, `op (strictQuasicategoryDiagramNerve F hF) ≫ catInfinity.oppositeIso.hom`
+does not classify this fibration when some `F c` and `(F c)ᵒᵖ` are inequivalent. -/
 public theorem isCartesianClassifiedBy_opposite_relativeNerve (F : C ⥤ SSet.{u})
     (hF : ∀ c, (F.obj c).Quasicategory) :
     IsCartesianClassifiedBy
@@ -1351,7 +1363,13 @@ quasicategories:
 3. the lifted opposite Cartesian fibration is classified in the sense of HTT
    §3.3.2 (`IsCartesianClassifiedBy`) by `strictQuasicategoryDiagramOppositeNerve F hF`,
    targeting Book `main`'s `ambientOppositeCatInfinity` via `HigherToposTheory.catInfinity`
-   and `catInfinity.oppositeIso`. -/
+   and `catInfinity.oppositeIso`.
+
+Clause (3) follows the printed proof: `pᵒᵖ` is classified by the opposite of the
+nerve of the objectwise opposite diagram `F ⋙ SSet.opFunctor`, which is the
+corrected coCartesian clause of HTT Definition 3.3.2.2 (source erratum, Hub #3655).
+With the coCartesian clause of 3.3.2.2 read literally, `N(F)ᵒᵖ` does not classify
+`pᵒᵖ` when some `F c` and `(F c)ᵒᵖ` are inequivalent. -/
 public theorem relativeNerve_quasicategoryDiagram (F : C ⥤ SSet.{u})
     (hF : ∀ c, (F.obj c).Quasicategory) :
     IsCocartesianFibration (relativeNerveProjection F) ∧
