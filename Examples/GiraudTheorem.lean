@@ -16,8 +16,9 @@ open scoped Simplicial
 larger than `1`. The four Giraud axioms are supplied by the Book's results on presheaves, and
 presentability is HTT Definition 5.5.0.1.
 
-For (1) ⇒ (3), the slice of spaces over a point is an ∞-topos by HTT Proposition 6.3.5.1, so it
-satisfies the four Giraud axioms. No disjointness or effectiveness result for slices is used. -/
+The slice of spaces over a point is an ∞-topos by HTT Proposition 6.3.5.1, so it satisfies
+conditions (2) and (3) of Theorem 6.1.0.6. No descent, disjointness or effectiveness result for
+slices is used. In the ambient universe `2`, (2) ⇒ (1) is applied to P(Δ¹). -/
 
 namespace HigherToposTheory.Examples.GiraudTheorem
 
@@ -47,16 +48,27 @@ example : ∃ (C : SSet.{0}) (_ : C.Quasicategory), AdmitsFiniteColimits C.op �
     (PresheafAmbient.hasSmallUniversalColimits A) (PresheafAmbient.hasDisjointCoproducts A)
     (PresheafAmbient.isEffectiveGroupoid A)
 
-/-- The slice of spaces over a point satisfies the four Giraud axioms. -/
+/-- The slice of spaces over a point satisfies conditions (2) and (3) of HTT Theorem 6.1.0.6. -/
 example (y : spaces.{0} _⦋0⦌) :
     let S := simplicialOvercategory (SSet.const y : (Δ[0] : SSet.{1}) ⟶ spaces.{0})
-    ∃ _ : S.Quasicategory, IsPresentableQuasicategory.{0, 1} S ∧
+    ∃ _ : S.Quasicategory, HasColimitDescent.{0, 1} S ∧ IsPresentableQuasicategory.{0, 1} S ∧
       HasSmallUniversalColimits.{1, 0} S ∧ DisjointCoproductPullback.HasDisjointCoproducts S ∧
         ∀ U : SimplicialObjectIn S, IsGroupoidObject U → IsEffectiveGroupoid U := by
   intro S
-  have hS : IsInfinityTopos.{0, 1} S := isInfinityTopos_simplicialOvercategory isInfinityTopos_spaces y
-  let : S.Quasicategory := hS.quasicategory_ambient
-  exact ⟨inferInstance, isInfinityTopos_iff_giraudAxioms.1 hS⟩
+  have hS : IsInfinityTopos.{0, 1} S :=
+    isInfinityTopos_simplicialOvercategory isInfinityTopos_spaces y
+  let : S.Quasicategory := IsInfinityTopos.quasicategory_ambient hS
+  have h₂ : IsPresentableQuasicategory.{0, 1} S ∧ HasColimitDescent.{0, 1} S :=
+    (isInfinityTopos_tfae.out 1 2).1 hS
+  exact ⟨inferInstance, h₂.2, (isInfinityTopos_tfae.out 1 3).1 hS⟩
+
+/-- Presheaves on `Δ[1]` in the ambient universe `2` satisfy descent for small colimits, hence
+condition (2) of HTT Theorem 6.1.0.6, and condition (2) gives back the ∞-topos. -/
+example : IsInfinityTopos.{0, 2} X :=
+  have hX : IsInfinityTopos.{0, 2} X :=
+    isInfinityTopos_of_giraudAxioms presentable (PresheafAmbient.hasSmallUniversalColimits A)
+      (PresheafAmbient.hasDisjointCoproducts A) (PresheafAmbient.isEffectiveGroupoid A)
+  isInfinityTopos_of_hasColimitDescent presentable hX.hasColimitDescent
 
 end
 

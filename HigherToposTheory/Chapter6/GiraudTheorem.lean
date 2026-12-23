@@ -5,6 +5,7 @@ public import HigherToposTheory.Chapter6.GiraudTopos
 public import HigherToposTheory.Chapter6.InfinityToposGiraudAxioms
 public import HigherToposTheory.Chapter6.PresentableFullSubcategories
 public import HigherToposTheory.Chapter6.SliceGeometricMorphism
+import Mathlib.Tactic.TFAE
 
 /-!
 # Giraud's theorem for ∞-topoi
@@ -31,29 +32,26 @@ the hypothesis used is that `X` satisfies the four axioms above, and so it is he
   localization `P(C) → X`. The quasicategory `X` lies in any ambient universe `max (u + 1) w`;
   smallness and presentability are measured by `u`.
 * `isInfinityTopos_of_giraudAxioms`: **HTT Theorem 6.1.0.6, (3) ⇒ (1)**, in any ambient universe.
-* `IsInfinityTopos.hasSmallUniversalColimits_anyUniverse`, `IsInfinityTopos.hasDisjointCoproducts`
-  and `IsInfinityTopos.isEffectiveGroupoid`: the axioms (ii), (iii) and (iv) for an ∞-topos in any
-  ambient universe.
-* `isInfinityTopos_iff_giraudAxioms`: **HTT Theorem 6.1.0.6, (1) ⇔ (3)**, for `X : SSet.{u + 1}`.
-  Here presentability of an ∞-topos is `IsInfinityTopos.isPresentableQuasicategory`.
+* `giraudAxioms_of_hasColimitDescent`: **(2) ⇒ (3)**, in any ambient universe. This is HTT
+  Proposition 6.1.3.19 (`htt61319`), whose pullback hypothesis is discharged by HTT Corollary
+  5.5.2.4 (`presentableHasPullbacks`).
+* `isInfinityTopos_of_hasColimitDescent`: **(2) ⇒ (1)**, in any ambient universe.
+* `isInfinityTopos_tfae`: **HTT Theorem 6.1.0.6**, the equivalence of (1), (2) and (3), for
+  `X : SSet.{u + 1}`. Condition (2) is presentability together with `HasColimitDescent`, which is
+  the descent condition as printed. The universe `u + 1` is the one at which the Book proves that
+  an ∞-topos is presentable (`IsInfinityTopos.isPresentableQuasicategory`). This is used only in
+  (1) ⇒ (2) and (1) ⇒ (3). Every other implication, and the axioms (ii), (iii) and (iv) for an
+  ∞-topos, hold in every ambient universe.
+* `isInfinityTopos_iff_giraudAxioms`: (1) ⇔ (3) for `X : SSet.{u + 1}`.
 
 The direction (3) ⇒ (1) applies the construction in `Chapter6/GiraudTopos`, which uses
 accessibility in the form of HTT Definition 5.4.2.1. The two forms of presentability agree by
 `isPresentableQuasicategory_iff_isIndPresentableQuasicategory` (HTT Theorem 5.5.1.1).
-
-* `IsInfinityTopos.isPresentableQuasicategory_and_descent`: **HTT Theorem 6.1.0.6, (1) ⇒ (2)**,
-  for `X : SSet.{u + 1}`. Condition (2) is stated as printed: `X` is presentable, and for every
-  transformation `α : p → q` of small cone diagrams such that `q` is a colimit diagram and `α|K`
-  is Cartesian, `p` is a colimit diagram if and only if `α` is Cartesian.
-
-The implication (2) ⇒ (3) is HTT Proposition 6.1.3.19 and is not proved here.
 -/
 
 public section
 
-open CategoryTheory MonoidalClosed
-open LeanFormalizations.Quasicategories (arrowEndpoint)
-open scoped Simplicial
+open CategoryTheory
 
 universe u w
 
@@ -72,11 +70,13 @@ theorem exists_finiteLimitPresheafLocalization_of_giraudAxioms
     (hDisjoint : DisjointCoproductPullback.HasDisjointCoproducts X)
     (hEffective : ∀ U : SimplicialObjectIn X, IsGroupoidObject U → IsEffectiveGroupoid U) :
     ∃ (C : SSet.{u}) (_ : C.Quasicategory), AdmitsFiniteColimits C.op ∧
-      ∃ (L : PresheafAmbient.presheaves.{u, w} C ⟶ X) (G : X ⟶ PresheafAmbient.presheaves.{u, w} C),
+      ∃ (L : PresheafAmbient.presheaves.{u, w} C ⟶ X)
+        (G : X ⟶ PresheafAmbient.presheaves.{u, w} C),
         IsQuasicategoryLeftAdjoint L G ∧ SimplicialMap.IsFullyFaithful G ∧ IsLeftExact L ∧
           ∃ τ : Cardinal.{u}, IsKappaContinuousOfSize (L ≫ G) τ :=
   GiraudPresheafPresentation.exists_finiteLimitPresheafLocalization
-    ((isPresentableQuasicategory_iff_isIndPresentableQuasicategory X).1 hX) hUniversal hDisjoint hEffective
+    ((isPresentableQuasicategory_iff_isIndPresentableQuasicategory X).1 hX) hUniversal hDisjoint
+    hEffective
 
 /-- **HTT Theorem 6.1.0.6, (3) ⇒ (1).** A quasicategory satisfying the ∞-categorical Giraud axioms
 is an ∞-topos. The ambient universe `max (u + 1) w` of `X` is arbitrary. -/
@@ -86,7 +86,8 @@ theorem isInfinityTopos_of_giraudAxioms {X : SSet.{max (u + 1) w}} [X.Quasicateg
     (hDisjoint : DisjointCoproductPullback.HasDisjointCoproducts X)
     (hEffective : ∀ U : SimplicialObjectIn X, IsGroupoidObject U → IsEffectiveGroupoid U) :
     IsInfinityTopos.{u, w} X :=
-  isInfinityTopos_of_giraud ((isPresentableQuasicategory_iff_isIndPresentableQuasicategory X).1 hX) hUniversal hDisjoint hEffective
+  isInfinityTopos_of_giraud ((isPresentableQuasicategory_iff_isIndPresentableQuasicategory X).1 hX)
+    hUniversal hDisjoint hEffective
 
 /-- **HTT Theorem 6.1.0.6, (1) ⇔ (3).** A quasicategory `X : SSet.{u + 1}` is an ∞-topos if and
 only if it satisfies the ∞-categorical Giraud axioms: `X` is presentable, colimits in `X` are
@@ -100,19 +101,44 @@ theorem isInfinityTopos_iff_giraudAxioms {X : SSet.{u + 1}} [X.Quasicategory] :
       hX.hasDisjointCoproducts, hX.isEffectiveGroupoid⟩,
     fun ⟨hP, hU, hD, hE⟩ ↦ isInfinityTopos_of_giraudAxioms.{u, u + 1} hP hU hD hE⟩
 
-/-- **HTT Theorem 6.1.0.6, (1) ⇒ (2).** An ∞-topos `X : SSet.{u + 1}` is presentable, and for every
-transformation `α : p → q` of diagrams `K^▷ → X` over a small simplicial set `K` such that `q` is a
-colimit diagram and `α|K` is a Cartesian transformation, `p` is a colimit diagram if and only if
-`α` is a Cartesian transformation. -/
-theorem IsInfinityTopos.isPresentableQuasicategory_and_descent {X : SSet.{u + 1}}
-    (hX : IsInfinityTopos.{u, u + 1} X) :
-    IsPresentableQuasicategory.{u, u + 1} X ∧
-      ∀ (K : SSet.{u + 1}) [FunctorToTypes.Small.{u} K]
-        (α : simplicialRightCone K ⟶ (ihom (Δ[1] : SSet.{u + 1})).obj X),
-        IsColimitDiagram (α ≫ arrowEndpoint X 1) →
-          IsCartesianTransformation (simplicialRightConeDiagram.app K ≫ α) →
-            (IsColimitDiagram (α ≫ arrowEndpoint X 0) ↔ IsCartesianTransformation α) :=
-  ⟨hX.isPresentableQuasicategory, fun _ _ _ hq hK ↦
-    hX.isColimitDiagram_iff_isCartesianTransformation hq hK⟩
+/-- **HTT Theorem 6.1.0.6, (2) ⇒ (3).** A presentable quasicategory satisfying descent for small
+colimits satisfies the ∞-categorical Giraud axioms. The ambient universe `max (u + 1) w` of `X` is
+arbitrary. -/
+theorem giraudAxioms_of_hasColimitDescent {X : SSet.{max (u + 1) w}} [X.Quasicategory]
+    (hX : IsPresentableQuasicategory.{u, max (u + 1) w} X)
+    (hDesc : HasColimitDescent.{u, max (u + 1) w} X) :
+    IsPresentableQuasicategory.{u, max (u + 1) w} X ∧
+      HasSmallUniversalColimits.{max (u + 1) w, u} X ∧
+        DisjointCoproductPullback.HasDisjointCoproducts X ∧
+          ∀ U : SimplicialObjectIn X, IsGroupoidObject U → IsEffectiveGroupoid U :=
+  htt61319 presentableHasPullbacks.{u, w} hX hDesc
+
+/-- **HTT Theorem 6.1.0.6, (2) ⇒ (1).** A presentable quasicategory satisfying descent for small
+colimits is an ∞-topos. The ambient universe `max (u + 1) w` of `X` is arbitrary. -/
+theorem isInfinityTopos_of_hasColimitDescent {X : SSet.{max (u + 1) w}} [X.Quasicategory]
+    (hX : IsPresentableQuasicategory.{u, max (u + 1) w} X)
+    (hDesc : HasColimitDescent.{u, max (u + 1) w} X) : IsInfinityTopos.{u, w} X :=
+  let ⟨hP, hU, hD, hE⟩ := giraudAxioms_of_hasColimitDescent hX hDesc
+  isInfinityTopos_of_giraudAxioms hP hU hD hE
+
+/-- **HTT Theorem 6.1.0.6.** For a quasicategory `X : SSet.{u + 1}` the following are equivalent:
+1. `X` is an ∞-topos;
+2. `X` is presentable, and for every transformation `α : p → q` of diagrams `K^▷ → X` over a small
+   simplicial set `K` such that `q` is a colimit diagram and `α|K` is a Cartesian transformation,
+   `p` is a colimit diagram if and only if `α` is a Cartesian transformation
+   (`HasColimitDescent`);
+3. `X` satisfies the ∞-categorical Giraud axioms: it is presentable, colimits in `X` are universal,
+   coproducts in `X` are disjoint, and every groupoid object of `X` is effective. -/
+theorem isInfinityTopos_tfae {X : SSet.{u + 1}} [X.Quasicategory] :
+    List.TFAE
+      [IsInfinityTopos.{u, u + 1} X,
+        IsPresentableQuasicategory.{u, u + 1} X ∧ HasColimitDescent.{u, u + 1} X,
+        IsPresentableQuasicategory.{u, u + 1} X ∧ HasSmallUniversalColimits.{u + 1, u} X ∧
+          DisjointCoproductPullback.HasDisjointCoproducts X ∧
+            ∀ U : SimplicialObjectIn X, IsGroupoidObject U → IsEffectiveGroupoid U] := by
+  tfae_have 1 → 2 := fun hX ↦ ⟨hX.isPresentableQuasicategory, hX.hasColimitDescent⟩
+  tfae_have 2 → 3 := fun ⟨hP, hD⟩ ↦ giraudAxioms_of_hasColimitDescent.{u, u + 1} hP hD
+  tfae_have 3 → 1 := isInfinityTopos_iff_giraudAxioms.2
+  tfae_finish
 
 end HigherToposTheory
