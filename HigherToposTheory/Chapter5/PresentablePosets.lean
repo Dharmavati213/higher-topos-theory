@@ -2,6 +2,7 @@ module
 
 public import HigherToposTheory.Chapter6.SlicePresentability
 public import HigherToposTheory.Chapter7.SheafKSheafEquivalence
+import HigherToposTheory.Chapter4.FilteredIdempotentCompleteness.FilteredPosetConeChart
 import LeanFormalizations.Quasicategories.FilteredUniverse
 
 /-!
@@ -13,6 +14,10 @@ import LeanFormalizations.Quasicategories.FilteredUniverse
 In that case every subset of `A` also has a greatest lower bound, namely a least upper
 bound of the set of its lower bounds. This is HTT Corollary 5.5.2.4 (a presentable
 ∞-category has small limits) for the ∞-category `nerve A`.
+
+Accessibility is `IsAccessibleQuasicategory`: local smallness and generation under filtered colimits
+by a small set of compact objects, as in HTT Proposition 5.4.2.2(3). HTT Definition 5.4.2.1 asks for
+an equivalence with an ∞-category of Ind-objects. The comparison of the two forms is not proved here.
 
 ## Main statements
 
@@ -48,16 +53,6 @@ variable {A : Type u} [PartialOrder A]
 /-! ### Accessibility -/
 
 variable (A) in
-/-- The lifted nerve of a poset is the nerve of the lifted poset. -/
-private def uliftNervePosetIso :
-    (SSet.uliftFunctor.{u + 1, u}).obj (nerve A) ≅ nerve (ULift.{u + 1} A) :=
-  NatIso.ofComponents (fun _ ↦ Equiv.toIso
-    { toFun := fun x ↦ x.down ⋙ Monotone.functor (f := ULift.up) fun _ _ h ↦ h
-      invFun := fun y ↦ ULift.up (y ⋙ Monotone.functor (f := ULift.down) fun _ _ h ↦ h)
-      left_inv := fun _ ↦ rfl
-      right_inv := fun _ ↦ rfl }) fun _ ↦ rfl
-
-variable (A) in
 /-- The nerve of a small partially ordered set is accessible. At a regular cardinal above the
 size of `A`, every object is compact. -/
 theorem isAccessibleQuasicategory_nerve_poset :
@@ -70,7 +65,7 @@ theorem isAccessibleQuasicategory_nerve_poset :
     refine (isKappaAccessibleQuasicategory_ulift_iff.{u, u, u} (nerve A) _).1
       (isKappaAccessibleQuasicategory_of_smallPoset
         (Cardinal.isRegular_succ (le_max_left _ _)) ?_
-        (categoricalEquivalences.of_isIso (uliftNervePosetIso A).hom))
+        (categoricalEquivalences.of_isIso (EndpointChain.posetNerveULiftIso A).hom))
     rw [hasCardinalLT_iff_cardinal_mk_lt]
     exact Order.lt_succ_of_le (le_max_right _ _)
 
@@ -122,7 +117,7 @@ theorem isPresentableQuasicategory_nerve_ulift_iff_isLUB :
   have : ((SSet.uliftFunctor.{u + 1, u}).obj (nerve A)).Quasicategory :=
     (LeanFormalizations.Quasicategories.quasicategory_ulift_iff _).2 inferInstance
   exact (isPresentableQuasicategory_iff_of_categoricalEquivalences
-    (categoricalEquivalences.of_isIso (uliftNervePosetIso A).hom)).symm.trans
+    (categoricalEquivalences.of_isIso (EndpointChain.posetNerveULiftIso A).hom)).symm.trans
       isPresentableQuasicategory_ulift_nerve_iff_isLUB
 
 /-- The nerve of a small complete lattice is presentable. -/
