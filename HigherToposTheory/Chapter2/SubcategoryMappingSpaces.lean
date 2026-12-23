@@ -6,7 +6,12 @@ public import HigherToposTheory.Chapter2.CoherentNerveMappingVertices
 /-!
 # Mapping spaces of subcategories
 
-A subcategory of an ∞-category (HTT §1.2.11) contains a simplex as soon as it contains its edges.
+A subcategory `A` of an ∞-category `C`, in the sense of
+[HTT §1.2.11](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=61), contains a simplex of `C` as
+soon as it contains its edges. We show that the right mapping space `Hom^R_A(x, y)` is then the
+union of those components of `Hom^R_C(x, y)` whose vertices are edges in `A`
+(`range_rightMappingSpaceMap_ι`, `mono_rightMappingSpaceMap_ι`). Only the condition on edges is
+used, and `C` may be any simplicial set.
 -/
 
 public section
@@ -22,8 +27,8 @@ noncomputable section
 
 variable {C : SSet.{u}}
 
-local notation "inl₀" n => AugmentedSimplexCategory.inl' (SimplexCategory.mk n) (SimplexCategory.mk 0)
-local notation "inr₀" n => AugmentedSimplexCategory.inr' (SimplexCategory.mk n) (SimplexCategory.mk 0)
+local notation "inl₀" n => AugmentedSimplexCategory.inl' ⦋n⦌ (SimplexCategory.mk 0)
+local notation "inr₀" n => AugmentedSimplexCategory.inr' ⦋n⦌ (SimplexCategory.mk 0)
 
 /-- An edge of the cone on `Δⁿ` lies in the base, is degenerate at the cone point, or joins a
 vertex of the base to the cone point. -/
@@ -98,7 +103,8 @@ theorem range_rightMappingSpaceMap_ι (A : C.Subcomplex)
         · have h := simplicialJoinStdIso_naturality.{u} i (𝟙 ⦋0⦌)
           rw [CategoryTheory.Functor.map_id] at h
           have hi := hσ i
-          change (rightMappingSpaceEdgeEquiv _ _ ((rightMappingSpace _ _).map i.op σ)).edge ∈ _ at hi
+          change
+            (rightMappingSpaceEdgeEquiv _ _ ((rightMappingSpace _ _).map i.op σ)).edge ∈ _ at hi
           have hf : SSet.yonedaEquiv.symm ((rightMappingSpace _ _).map i.op σ) =
               SSet.stdSimplex.map i ≫ f :=
             SSet.yonedaEquiv.injective (by

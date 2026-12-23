@@ -10,8 +10,20 @@ import all HigherToposTheory.Chapter1.SimplicialJoin
 /-!
 # The comparison of enriched Homs with right mapping spaces, on vertices
 
-[HTT Proposition 2.2.2.13](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=94) identifies the
+[HTT Proposition 2.2.2.13](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=96) identifies the
 right mapping space `Hom^R(x, y)` of a coherent nerve with a singular complex of the enriched Hom.
+We compose this with the canonical map from the Hom to its singular complex, and compute the
+composite on vertices.
+
+- `rightMappingSpaceEdgeEquiv x y`: the vertices of `Hom^R(x, y)`, for any simplicial set, are the
+  edges from `x` to `y`.
+- `homToRightMappingSpace x y`: the canonical map from the enriched Hom to `Hom^R(x, y)`. It is
+  natural in the simplicial category (`homToRightMappingSpace_naturality`), and a homotopy
+  equivalence if the Hom is a Kan complex and the nerve is an ∞-category
+  (`hasSimplicialHomotopyInverse_homToRightMappingSpace`).
+- `rightMappingSpaceEdgeEquiv_homToRightMappingSpace`: the canonical map sends an enriched arrow to
+  the edge which it defines. By naturality it suffices to treat the arrow of the simplicial category
+  of `Δ¹`, where there is only one edge from `0` to `1`.
 -/
 
 public section
@@ -35,6 +47,7 @@ def rightMappingSpaceEdgeEquiv (x y : X _⦋0⦌) : (rightMappingSpace x y) _⦋
   ((rightMappingSpaceIso x y).app (op ⦋0⦌)).toEquiv.trans
     (LeanFormalizations.Quasicategories.rightMappingSpaceVertexEquiv x y)
 
+/-- The map `Δ⁰ ⋆ Δ⁰ ⟶ X` given by a vertex of `Hom^R(x, y)` is the corresponding edge. -/
 theorem rightMappingSpaceHomEquiv_vertex {x y : X _⦋0⦌} (v : (rightMappingSpace x y) _⦋0⦌) :
     (rightMappingSpaceHomEquiv Δ[0] x y (SSet.yonedaEquiv.symm v)).val =
       (simplicialJoinStdIso 0 0).hom ≫
@@ -68,6 +81,7 @@ def homToRightMappingSpace (x y : (simplicialNerveFunctor.obj C) _⦋0⦌) :
   (projectionMate coherentRightMappingAdjunction coherentRightMappingProjection).app _ ≫
     (coherentNerveRightMappingIso x y).inv
 
+/-- The canonical map is natural under simplicial functors. -/
 theorem homToRightMappingSpace_naturality (F : C ⟶ D)
     (x y : (simplicialNerveFunctor.obj C) _⦋0⦌) :
     homToRightMappingSpace x y ≫ rightMappingSpaceMap (simplicialNerveFunctor.map F) x y =
@@ -103,11 +117,13 @@ theorem hasSimplicialHomotopyInverse_homToRightMappingSpace
     rw [← SSet.yonedaEquiv_naturality, ← SSet.yonedaEquiv_naturality, Equiv.apply_symm_apply]
     exact ⟨congrArg _ e.src_eq, congrArg _ e.tgt_eq⟩⟩
 
-theorem _root_.SSet.Edge.toCoherentNerveEdge_injective {x y : (simplicialNerveFunctor.obj C) _⦋0⦌} :
+theorem _root_.SSet.Edge.toCoherentNerveEdge_injective
+    {x y : (simplicialNerveFunctor.obj C) _⦋0⦌} :
     Function.Injective (Edge.toCoherentNerveEdge : Edge x y → _) := fun _ _ h ↦
   Edge.ext (SSet.yonedaEquiv.symm.injective (congrArg Subtype.val h))
 
-theorem _root_.SSet.Edge.toCoherentNerveEdge_surjective {x y : (simplicialNerveFunctor.obj C) _⦋0⦌} :
+theorem _root_.SSet.Edge.toCoherentNerveEdge_surjective
+    {x y : (simplicialNerveFunctor.obj C) _⦋0⦌} :
     Function.Surjective (Edge.toCoherentNerveEdge : Edge x y → _) := by
   intro f
   refine ⟨Edge.mk (SSet.yonedaEquiv f.val) ?_ ?_, Subtype.ext (Equiv.symm_apply_apply _ _)⟩

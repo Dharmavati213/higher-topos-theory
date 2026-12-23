@@ -15,6 +15,26 @@ import all HigherToposTheory.Chapter7.GeometricMorphismClasses
 
 /-!
 # Mapping spaces of `RTop`
+
+The ∞-category `RTop` of
+[HTT Definition 6.3.1.5](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=619) is the subcomplex
+`rTop` of the ∞-category `largeCatInfinity` of large ∞-categories, whose vertices are the ∞-topoi
+and whose edges are the direct images of geometric morphisms. Here we compute its mapping spaces.
+
+- `mem_rTop_of_edges`: a simplex of `largeCatInfinity` lies in `rTop` as soon as its edges do.
+- `edge_mem_rTop_iff`: an edge between ∞-topoi lies in `rTop` if and only if its functor is the
+  direct image of a geometric morphism.
+- `exists_equivalence_geometricMorphismCore_rightMappingSpace`: the right mapping space
+  `Hom^R(X, Y)` of `rTop` is equivalent to the largest Kan complex in `Fun_*(X, Y)`. A geometric
+  morphism goes to the edge which it defines.
+
+`Fun_*(X, Y)` is the full subcategory `ClosedComplementSubtopos.geometricMorphisms X Y` of
+`Fun(X, Y)`. The equivalence is stated for each pair of objects. Its naturality, and the comparison
+with the inverse images, are not stated here.
+
+For the proof, `Hom^R(X, Y)` is the full subcomplex of the mapping space of `largeCatInfinity` on
+the edges of `rTop` (`range_rightMappingSpaceMap_ι`). So it is the base change of the equivalence
+`catInfinity.coreToRightMappingSpace` along a Kan fibration.
 -/
 
 public section
@@ -39,7 +59,8 @@ theorem mem_geometricMorphisms_iff {X Y : SSet.{u + 1}} (hX : IsInfinityTopos.{u
     functionSpaceVertexEquiv X Y f ∈ (geometricMorphisms X Y).obj (op ⦋0⦌) ↔
       IsRightGeometricMorphism.{u, u + 1} f := by
   rw [geometricMorphisms, mem_fullSubcategory_obj_zero]
-  change IsGeometricMorphism ((functionSpaceVertexEquiv X Y).symm (functionSpaceVertexEquiv X Y f)) ↔ _
+  change IsGeometricMorphism
+    ((functionSpaceVertexEquiv X Y).symm (functionSpaceVertexEquiv X Y f)) ↔ _
   rw [Equiv.symm_apply_apply]
   constructor
   · rintro ⟨g, hadj, hlex⟩
@@ -91,6 +112,8 @@ theorem edge_mem_rTop_iff {v w : (rTop.{u} : SSet.{u + 2}) _⦋0⦌} (e : Edge v
     rw [← h]
     exact e'.edge.property
 
+/-- A square of monomorphisms `i` and `j` over `f : B ⟶ D` is a pullback if the preimage of the
+range of `j` is the range of `i`. -/
 private theorem isPullback_of_range {A B C D : SSet.{u}} (i : A ⟶ B) (j : C ⟶ D) (f : B ⟶ D)
     [Mono i] [Mono j] (h : ∀ n (x : B.obj n),
       f.app n x ∈ (Subcomplex.range j).obj n ↔ x ∈ (Subcomplex.range i).obj n) :
@@ -115,7 +138,9 @@ private theorem isPullback_of_range {A B C D : SSet.{u}} (i : A ⟶ B) (j : C �
   exact (Category.assoc _ _ _).trans ((congrArg _ hc).trans
     ((Category.assoc _ _ _).symm.trans ((congrArg (· ≫ f) hl).trans s.condition)))
 
-/-- **Mapping spaces of `RTop`.** -/
+/-- **Mapping spaces of `RTop`.** For ∞-topoi `X` and `Y`, the largest Kan complex in `Fun_*(X, Y)`
+is equivalent to the mapping space from `X` to `Y` in `RTop`. The equivalence sends the direct image
+of a geometric morphism to its edge. -/
 theorem exists_equivalence_geometricMorphismCore_rightMappingSpace
     (v w : (rTop.{u} : SSet.{u + 2}) _⦋0⦌) :
     ∃ c : (SSet.uliftFunctor.{u + 2, u + 1}).obj
@@ -193,7 +218,8 @@ theorem exists_equivalence_geometricMorphismCore_rightMappingSpace
     have : (rightMappingSpace v w).KanComplex := rightMappingSpace_kanComplex _ _
     have := innerFibration_rTop_ι.{u}
     have : HomotopicalAlgebra.Fibration j := fibration_rightMappingSpaceMap _ _ _
-    have h := LeanFormalizations.Quasicategories.hasSimplicialHomotopyInverse_pullback_snd_of_fibration
+    have h :=
+      LeanFormalizations.Quasicategories.hasSimplicialHomotopyInverse_pullback_snd_of_fibration
       f j (catInfinity.hasSimplicialHomotopyInverse_coreToRightMappingSpace.{u + 1} v.1 w.1)
     have := equivalenceCore_kanComplex (geometricMorphisms X Y : SSet.{u + 1})
     have : (L.obj (equivalenceCore (geometricMorphisms X Y : SSet.{u + 1}) :

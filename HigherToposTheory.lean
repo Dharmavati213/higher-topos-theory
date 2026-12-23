@@ -1672,3 +1672,7 @@ public import HigherToposTheory.Chapter7.GeometricMorphismClasses
 public import HigherToposTheory.Chapter7.CoproductHomotopyDimension
 public import HigherToposTheory.Chapter6.EtaleSliceFibration
 public import HigherToposTheory.Chapter6.EtaleToposSubcategory
+public import HigherToposTheory.Chapter2.CoherentNerveMappingVertices
+public import HigherToposTheory.Chapter2.SubcategoryMappingSpaces
+public import HigherToposTheory.Chapter3.CatInfinityMappingSpaces
+public import HigherToposTheory.Chapter7.RTopMappingSpaces
