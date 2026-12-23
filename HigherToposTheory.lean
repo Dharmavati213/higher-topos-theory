@@ -1687,3 +1687,4 @@ public import HigherToposTheory.Chapter7.PadicOrdinaryFiniteCohomology
 public import HigherToposTheory.Chapter7.PadicFiniteFixedInjective
 public import HigherToposTheory.Chapter7.PadicInjectiveStalkAcyclicity
 public import HigherToposTheory.Chapter7.PadicSheafContinuousCohomology
+public import HigherToposTheory.Chapter7.SheafCohomologyInjectiveComparison
