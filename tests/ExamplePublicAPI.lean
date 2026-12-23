@@ -1230,6 +1230,24 @@ example : List Lean.Name :=
     ``HigherToposTheory.isOrdinaryTopos_iff_isLeftExactPresheafLocalization,
     ``HigherToposTheory.isOrdinaryTopos_iff_satisfiesGiraudAxioms,
     ``HigherToposTheory.isOrdinaryTopos_of_equivalence ]
+-- ToposFibrationClassification (HTT Proposition 6.3.1.7)
+example : List Lean.Name :=
+  [``HigherToposTheory.IsCartesianClassifiedByCatInfinity,
+    ``HigherToposTheory.IsCocartesianClassifiedByCatInfinity,
+    ``HigherToposTheory.IsToposFibrationInAmbient,
+    ``HigherToposTheory.isToposFibrationInAmbient_iff_isToposFibration,
+    ``HigherToposTheory.RTopInAmbient,
+    ``HigherToposTheory.LTopInAmbient,
+    ``HigherToposTheory.RTopInAmbient_eq_rTop,
+    ``HigherToposTheory.LTopInAmbient_eq_LTop,
+    ``HigherToposTheory.factorsThrough_rTop_iff_factorsThrough_RTopInAmbient,
+    ``HigherToposTheory.factorsThrough_LTop_iff_factorsThrough_LTopInAmbient,
+    ``HigherToposTheory.isToposFibration_iff_cartesianClassifier_factorsThrough_rTop,
+    ``HigherToposTheory.isToposFibration_iff_cocartesianClassifier_factorsThrough_LTop,
+    ``HigherToposTheory.isToposFibration_iff_cartesianClassifier_factorsThrough_RTopInAmbient,
+    ``HigherToposTheory.isToposFibration_iff_cocartesianClassifier_factorsThrough_LTopInAmbient,
+    ``HigherToposTheory.CatInfinityObjectwiseOpposite.objectwiseOpposite,
+    ``HigherToposTheory.CatInfinityObjectwiseOpposite.objectwiseOpposite_vertex]
 -- ToposFibrations and FilteredToposEvaluation
 example : List Lean.Name :=
   [``HigherToposTheory.IsToposFibration,

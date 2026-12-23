@@ -552,6 +552,7 @@ public import HigherToposTheory.Chapter3.UniversalRightFibrationAmbient
 public import HigherToposTheory.Chapter3.SmallUniversalCartesianPullback
 public import HigherToposTheory.Chapter3.CatInfinity
 public import HigherToposTheory.Chapter3.CatInfinityTriangles
+public import HigherToposTheory.Chapter3.CatInfinityObjectwiseOpposite
 public import HigherToposTheory.Chapter3.NaturallyMarkedTotalNonfibrancy
 public import HigherToposTheory.Chapter3.UniversalRightFibrationRepresentability
 public import HigherToposTheory.Chapter3.SmallLeftFibrationClassification
@@ -1584,6 +1585,8 @@ public import HigherToposTheory.Chapter6.LeftExactPresheafLocalizations
 public import HigherToposTheory.Chapter6.GiraudAxioms
 public import HigherToposTheory.Chapter6.OrdinaryToposCharacterization
 public import HigherToposTheory.Chapter6.ToposFibrations
+public import HigherToposTheory.Chapter6.ToposFibrationClassification
+public import HigherToposTheory.Chapter6.ToposFibrationClassification.Complete
 public import HigherToposTheory.Chapter6.FilteredToposEvaluation
 public import HigherToposTheory.Chapter2.CartesianMorphisms
 public import HigherToposTheory.Chapter5.ExponentialAdjunctions
