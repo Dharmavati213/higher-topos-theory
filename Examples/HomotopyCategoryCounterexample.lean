@@ -1,13 +1,12 @@
 module
 
 import HigherToposTheory.Chapter4.HomotopyCategoryCounterexample
-import all HigherToposTheory.Chapter1.SignTwistedCrossedModule
 
 /-!
 The equivalence of H-enriched homotopy categories in the counterexample to HTT Remark 1.1.3.8 is not
-induced by a functor of topological categories, in either direction. The sign action is needed for
-the counterexample: for multiplication by two on `ℤ/4` with trivial action, the odd object `1`
-passes the test which every odd object fails when the action is by the sign.
+induced by a functor of topological categories, in either direction. The proof uses
+the sign action: for multiplication by two on `ℤ/4` with trivial action, the odd object `1` passes
+the test which every odd object fails when the action is by the sign.
 -/
 
 open CategoryTheory HigherToposTheory HigherToposTheory.AbelianCrossedModule

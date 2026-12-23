@@ -23,11 +23,11 @@ An involution `e` in an ordinary category gives a simplex `(e, e, e)` of dimensi
 nerve. Its shape is recorded in `IsInvolutionSimplex` and is preserved by all maps of simplicial
 sets. In the coherent nerve of `K` such a simplex on an edge with object `g` gives an arrow
 `x : 0 ⟶ g + g` with `g • x = x` (`exists_boundary_of_isInvolutionSimplex`). This is a condition on
-`g`: for a general choice of `x`, the arrows `x` and `g • x` differ by the associator of the
-monoidal groupoid at `(g, g, g)`. The result `exists_nontrivial_fixed_of_faithful`
-compares two crossed modules. It is used for
-[HTT Remark 1.1.3.8](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=36), April 2017, printed
-p. 18, in `HigherToposTheory.Chapter4.HomotopyCategoryCounterexample`.
+`g`: for a general choice of `x`, the arrows `x` and `g • x` differ by an element of the kernel of
+the boundary map. It is the value at `(g, g, g)` of the associator of an equivalent skeletal
+monoidal groupoid. The result `exists_nontrivial_fixed_of_faithful` compares two crossed modules. It
+is used for [HTT Remark 1.1.3.8](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=36), April
+2017, printed p. 18, in `HigherToposTheory.Chapter4.HomotopyCategoryCounterexample`.
 -/
 
 public section

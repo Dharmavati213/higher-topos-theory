@@ -131,8 +131,8 @@ instance : Neg (K.Simplex ι) :=
 @[simp] theorem neg_fiber (s : K.Simplex ι) (i j : ι) :
     (-s).fiber i j = -K.act (-s.base i) (s.fiber i j) := rfl
 
-/-- The multiplication of the groupoid makes the simplices with vertices `ι` a group. It is not
-commutative unless the action is trivial. -/
+/-- The multiplication of the groupoid makes the simplices with vertices `ι` a group. It need
+not be commutative when the action is nontrivial. -/
 instance : AddGroup (K.Simplex ι) :=
   AddGroup.ofLeftAxioms
     (fun a b c ↦ by ext <;> simp [add_assoc, K.act_add])
