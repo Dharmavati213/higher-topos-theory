@@ -1518,9 +1518,8 @@ example : List Lean.Name :=
     ``productBoundaryRestriction_comp_boundaryToWedgeRestriction,
     ``categoricalEquivalences_productLeftExactRestriction_iff_boundary]
 
--- The ∞-category of geometric morphisms (HTT Definition 6.3.1.10)
+-- LocalicTopoi
 example : List Lean.Name :=
-  [``IsGeometricMorphismFunctor, ``geometricMorphismFunctors,
-    ``mem_geometricMorphismFunctors_iff, ``quasicategory_geometricMorphismFunctors,
-    ``pushforward_mem_geometricMorphismFunctors,
-    ``exists_geometricMorphism_of_mem_geometricMorphismFunctors]
+  [``HasLocalicEnvelope, ``IsNTopos.hasLocalicEnvelope_self, ``isNTopos_truncatedPresheaves,
+    ``truncationRestriction, ``truncationRestriction_vertex, ``geometricVertex,
+    ``isGeometricPushforward_of_categoricalEquivalences]
