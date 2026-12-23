@@ -40,15 +40,17 @@ The printed proposition assumes that `K` is `κ`-small for some `κ ≪ τ`. Onl
 
 ## Proof
 
-The book combines Proposition 5.4.5.12 with the pullback description of `C^{p/}`. Here generators
-are found directly. Let `x` be an object of `C_{p/}`, and write its image in `C` as the colimit of a
-small `τ`-filtered cone `c` on compact generators, of shape `L`. Since `K` is `τ`-small and `p` has
-`τ`-compact values, `x` receives an arrow in `C_{p/}` from an object `a` over a leg
-`c(l) ⟶ colim c`. The restriction of `c` to `L_{l/}` is still a `τ`-filtered colimit cone, because
-`L_{l/} ⟶ L` is cofinal. The initial object of `L_{l/}` lies over `l`, so the restricted cone lifts
-to a colimit cone of `C_{p/}` starting from `a`, and the lifted apex is equivalent to `x`. The
-diagram of this cone takes values in the full subcategory of `C_{p/}` on the objects over the
-generators of `C` and the values of `p`, which has a small model because `C` is locally small.
+The book shows that the full subcategory of `C_{p/}` on the objects with `τ`-compact image in `C`
+generates `C_{p/}` under `τ`-filtered colimits, and concludes with 5.3.5.11. Here a colimit
+presentation in `C` is lifted to `C_{p/}`. Let `x` be an object of `C_{p/}`, and write its image in
+`C` as the colimit of a small `τ`-filtered cone `c` on compact generators, of shape `L`. Since `K`
+is `τ`-small and `p` has `τ`-compact values, `x` receives an arrow in `C_{p/}` from an object `a`
+over a leg `c(l) ⟶ colim c`. The restriction of `c` to `L_{l/}` is still a `τ`-filtered colimit
+cone, because `L_{l/} ⟶ L` is cofinal (HTT Lemma 5.4.5.12, which uses the corrected form of
+5.4.5.11(1)). The initial object of `L_{l/}` lies over `l`, so the restricted cone lifts to a
+colimit cone of `C_{p/}` starting from `a`, and the lifted apex is equivalent to `x`. The diagram of
+this cone takes values in the full subcategory of `C_{p/}` on the objects over the generators of `C`
+and the values of `p`, which has a small model because `C` is locally small.
 -/
 
 public section
@@ -650,7 +652,8 @@ theorem IsAccessibleQuasicategory.simplicialUndercategory {K C : SSet.{u + 1}}
     rwa [Equiv.symm_apply_apply] at h).1
   exact ⟨locallySmall_of_isKappaAccessible hacc, τ, hacc⟩
 
-/-- **HTT Proposition 5.4.5.15** for the fat undercategory `C^{p/}`. -/
+/-- The accessibility in **HTT Proposition 5.4.5.15** for the fat undercategory `C^{p/}`. The
+description of the `τ`-compact objects is not stated here. -/
 theorem IsKappaAccessibleQuasicategory.fatUndercategory {K C : SSet.{u + 1}}
     {τ : Cardinal.{u}} (hC : IsKappaAccessibleQuasicategory.{u + 1, u, u} C τ)
     (hK : HasCardinalLT K.N τ) (p : K ⟶ C)

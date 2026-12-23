@@ -18,8 +18,8 @@ import HigherToposTheory.Chapter6.RelativelyCompactFilteredApex
 /-!
 # Compact objects of fat undercategories
 
-[HTT Lemma 5.4.5.13](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=460)
-(April 9, 2017, printed p. 442) on the fat undercategory `C^{p/}` of HTT §4.2.1.
+[HTT Lemma 5.4.5.13](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=459)
+(April 9, 2017, printed p. 441) on the fat undercategory `C^{p/}` of HTT §4.2.1.
 
 Let `C` have small `κ`-filtered colimits, let `K` be a `κ`-small simplicial set, and let
 `p : K ⟶ C` have `κ`-compact values.
@@ -32,10 +32,11 @@ Let `C` have small `κ`-filtered colimits, let `K` be a `κ`-small simplicial se
 * `HasSmallKappaFilteredColimits.of_isLeftFibration`: the source of a left fibration has the small
   `κ`-filtered colimits of its target.
 
-The proof presents `C^{p/}` as the pullback of the restriction `C^(K × Δ¹) ⟶ C^(K ⨿ K)` to both
-ends along `c ↦ (p, c)`, as in the printed argument. The constant right end is part of the pullback
-condition. For the second statement, the cylinder `K × Δ¹ ⟶ C` given by `x` is an arrow in `C^K`
-from the compact object `p` to the constant diagram at the apex of `c`.
+The proof presents `C^{p/}` as the pullback of the restriction `C^(K × Δ¹) ⟶ C^(K ⨿ K)` to both ends
+along `c ↦ (p, c)`, as in the printed argument. The constant right end, which is missing from the
+printed square, is part of the pullback condition. For the second statement, the cylinder
+`K × Δ¹ ⟶ C` given by `x` is an arrow in `C^K` from the compact object `p` to the constant diagram
+at the apex of `c`.
 -/
 
 public section
