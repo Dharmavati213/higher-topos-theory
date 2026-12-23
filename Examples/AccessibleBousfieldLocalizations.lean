@@ -58,7 +58,8 @@ private theorem enrichment_ext {V C : Type*} [Category* V] [MonoidalCategory V] 
 
 set_option backward.isDefEq.respectTransparency false in
 private theorem enrichment_eq : (SimplicialObject.instSimplicialCategorySSet :
-    EnrichedOrdinaryCategory SSet.{0} SSet.{0}) = MonoidalClosed.enrichedOrdinaryCategorySelf _ := by
+    EnrichedOrdinaryCategory SSet.{0} SSet.{0}) =
+      MonoidalClosed.enrichedOrdinaryCategorySelf _ := by
   refine enrichment_ext rfl ?_ ?_ ?_
   · refine heq_of_eq (funext fun x ↦ ?_)
     rfl
@@ -154,7 +155,7 @@ private theorem combinatorial : IsCombinatorialModelCategory.{0} SSet.{0} := by
 private theorem isCofibrant (X : SSet.{0}) : IsCofibrant X :=
   (isCofibrant_iff X).2 ((SSet.modelCategoryQuillen.cofibration_iff _).2 inferInstance)
 
-private theorem kanComplex_eq_bifibrant :
+private theorem kan_eq :
     (SSet.KanComplex : ObjectProperty SSet.{0}) = bifibrantObjects SSet.{0} := by
   ext X
   exact ⟨fun h ↦ ⟨isCofibrant X, (isFibrant_iff X).2 h⟩, fun h ↦ (isFibrant_iff X).1 h.2⟩
@@ -176,12 +177,11 @@ private theorem isAccessible (n : ℤ) {L : bifibrantNerve SSet.{0} ⟶
       (L ≫ (fullSubcategory (bifibrantNerve SSet.{0}) (P n)).ι) Cardinal.aleph0 := by
   have : (bifibrantNerve SSet.{0}).Quasicategory := quasicategory simplicial
   have hc : PresheafAmbient.AdmitsSmallColimits.{0, 1} (bifibrantNerve SSet.{0}) :=
-    admitsSmallColimits_nerve enrichment_eq kanComplex_eq_bifibrant
+    admitsSmallColimits_nerve enrichment_eq kan_eq
   refine ⟨⟨this, Cardinal.isRegular_aleph0, fun _ p ↦ hc p⟩, this, fun hK c h ↦ ?_⟩
   have hn : TruncatedClosedUnderFilteredColimits.{0} (bifibrantNerve SSet.{0}) n Cardinal.aleph0 :=
-    closed_nerve enrichment_eq kanComplex_eq_bifibrant n _
-  have := hn.isColimitDiagram_comp_ι hK _
-    (hL.isColimitDiagram_comp c h) (hc _)
+    closed_nerve enrichment_eq kan_eq n _
+  have := hn.isColimitDiagram_comp_ι hK _ (hL.isColimitDiagram_comp c h) (hc _)
   exact (congrArg IsColimitDiagram (Category.assoc _ _ _)).mp this
 
 private theorem P_inv_iff (n : ℤ) (X : SSet.{0}) [hX : X.KanComplex] :
@@ -193,7 +193,7 @@ private theorem P_inv_iff (n : ℤ) (X : SSet.{0}) [hX : X.KanComplex] :
   let e : (toLocalization simplicial).inv.obj ((weakEquivalences SSet.{0}).Q.obj X) ≅
       HomotopyCategory.mk z :=
     ((toLocalization simplicial).asEquivalence.unitIso.app (HomotopyCategory.mk z)).symm
-  exact ((P n).prop_iff_of_iso e).trans (isTruncatedObject_nerve_iff enrichment_eq kanComplex_eq_bifibrant n z)
+  exact ((P n).prop_iff_of_iso e).trans (isTruncatedObject_nerve_iff enrichment_eq kan_eq n z)
 
 /-- For every `n ≥ -2` there is a localization of the Kan–Quillen model structure whose fibrant
 objects are the `n`-truncated Kan complexes. -/
@@ -205,11 +205,11 @@ example {n : ℤ} (hn : -2 ≤ n) : ∃ A' : LeftBousfieldLocalization SSet.{0},
     ∀ ⦃X Y : SSet.{0}⦄ (f : X ⟶ Y), modelWeakEquivalences A'.model f ↔
       ∀ Z : SSet.{0}, Z.KanComplex → IsHomotopyTruncated n Z →
         weakEquivalences SSet.{0} (eHomWhiskerRight SSet.{0} f Z) := by
-  obtain ⟨L, hL⟩ := isReflective_nerve enrichment_eq kanComplex_eq_bifibrant hn
+  obtain ⟨L, hL⟩ := isReflective_nerve enrichment_eq kan_eq hn
   have := isClosedUnderIsomorphisms n
   obtain ⟨A', h₁, h₂, h₃, hfib, hweak⟩ := exists_bousfieldLocalization_of_isAccessibleLocalization
     combinatorial KanModelStructure.leftProper simplicial
-    (isIndAccessible_nerve enrichment_eq kanComplex_eq_bifibrant) (P n) hL (.inr ⟨_, isAccessible n hL⟩)
+    (isIndAccessible_nerve enrichment_eq kan_eq) (P n) hL (.inr ⟨_, isAccessible n hL⟩)
   refine ⟨A', h₁, h₂, h₃, fun X ↦ ?_, fun X Y f ↦ ?_⟩
   · refine (hfib X).trans ((and_congr_left' (isFibrant_iff X)).trans (and_congr_right fun hX ↦ ?_))
     have : X.KanComplex := hX
@@ -221,10 +221,10 @@ example {n : ℤ} (hn : -2 ≤ n) : ∃ A' : LeftBousfieldLocalization SSet.{0},
     refine (forall₂_congr fun z _ ↦ isIso_derivedMappingInto_map_iff simplicialSetTensorCotensor.{0}
       simplicialSetTensorCotensor_isModelCompatible (object z) f).trans ⟨fun h Z hZ hn ↦ ?_,
         fun h z hz ↦ h _ ((isFibrant_iff _).1 inferInstance)
-          ((isTruncatedObject_nerve_iff enrichment_eq kanComplex_eq_bifibrant n z).1 hz)⟩
+          ((isTruncatedObject_nerve_iff enrichment_eq kan_eq n z).1 hz)⟩
     exact h ((simplicialNerveVertexEquiv (BifibrantObject SSet.{0})).symm
       ⟨Z, isCofibrant Z, (isFibrant_iff Z).2 hZ⟩)
-      ((isTruncatedObject_nerve_iff enrichment_eq kanComplex_eq_bifibrant n _).2 hn)
+      ((isTruncatedObject_nerve_iff enrichment_eq kan_eq n _).2 hn)
 
 /-! ### Two points -/
 
