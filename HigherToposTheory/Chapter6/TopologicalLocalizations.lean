@@ -1,6 +1,6 @@
 module
 
-public import HigherToposTheory.Chapter5.AccessibleLocalizations
+public import HigherToposTheory.Chapter5.SmallGeneratorLocalizations
 public import HigherToposTheory.Chapter6.LeftExactLocalizations
 public import HigherToposTheory.Chapter6.TopologicalStronglySaturated
 
