@@ -1632,6 +1632,7 @@ public import HigherToposTheory.Chapter5.AccessibleFunctorFiberTransport
 public import HigherToposTheory.Chapter5.AccessibleFunctorPresentations
 public import HigherToposTheory.Chapter5.AccessibleFunctorIndExtension
 public import HigherToposTheory.Chapter5.AccessibleQuasicategoryComparison
+public import HigherToposTheory.Chapter5.AccessibilityOfAdjoints
 public import HigherToposTheory.Chapter5.PresentableSmallLimits
 public import HigherToposTheory.Chapter5.PresentableRepresentability
 public import HigherToposTheory.Chapter5.PresentableRepresentability.Ambient

@@ -1513,3 +1513,10 @@ example : List Lean.Name :=
     ``PresentableCorepresentability.initial_ambientClassifier_iff,
     ``PresentableCorepresentability.ambientClassifierPullback,
     ``PresentableCorepresentability.ambientCorepresentingMap]
+
+-- Accessibility of adjoints (HTT 5.4.7.7)
+example : List Lean.Name :=
+  [``exists_isSmallKappaContinuous_of_hasAdjoint,
+    ``IsQuasicategoryLeftAdjoint.exists_isSmallKappaContinuous_rightAdjoint,
+    ``IsQuasicategoryLeftAdjoint.isSmallKappaContinuous_of_accessibleSource,
+    ``isQuasicategoryLeftAdjoint_of_iso]
