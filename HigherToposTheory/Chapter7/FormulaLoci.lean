@@ -1,3 +1,10 @@
+/-
+The proof of `compactSpace_completeType` is adapted from the `CompactSpace` instance in
+`Mathlib/ModelTheory/Topology/Types.lean` at fc4f59e577feb1a4956671bc04ac18aaaf8cd842.
+Copyright (c) 2025 Jonas van der Schaaf. All rights reserved.
+Authors: Jonas van der Schaaf, Anish Rajeev
+Used under Apache 2.0, see LICENSES/Mathlib-Apache-2.0.txt.
+-/
 module
 
 public import Mathlib.Topology.Compactness.Bases

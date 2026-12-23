@@ -16,8 +16,11 @@ models satisfy `Language.order.dlo`, the complete-type space `T.CompleteType (Fi
 its coarse uniformly-open topology has Heyting dimension at most `n`.
 
 Source: Lurie, *Higher Topos Theory* (IAS April 2017), Example 7.2.4.21, printed p. 748 /
-PDF p. 766. Source handoff: Hub #3760. Pure DLO specialization only; does not cover arbitrary
-o-minimal expansions, exact dimension equality for all theories, or the real-variety clause.
+PDF p. 766. Source handoff: Hub #3760. Pure DLO specialization only (note that any satisfiable
+pure-order theory `T` whose models satisfy `dlo` is equivalent to `dlo`, and the upper bound `≤ n`
+is not sharp for `n ≥ 1`, where `T.CompleteType (Fin n)` has Heyting dimension `n - 1`); does not
+cover arbitrary o-minimal expansions, exact dimension equality for all theories, or the real-variety
+clause.
 -/
 
 @[expose] public section
