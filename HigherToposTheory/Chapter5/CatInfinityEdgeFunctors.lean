@@ -13,11 +13,11 @@ import all HigherToposTheory.Chapter1.CoherentRealizationOpposite
 /-!
 # The functors given by the edges of `Cat_∞`
 
-An edge of `Cat_∞` is a functor `F : C ⟶ D` (`functorEdge F`). `AreEquivalentFunctors` is the
+An edge of `Cat_∞` is a functor `F : C ⟶ D` (`catInfinityEdgeOf F`). `AreEquivalentFunctors` is the
 relation between functors of being conjugate, up to homotopy, by categorical equivalences.
 
-* `AreEquivalentFunctors.of_functorEdge_areHomotopic`: homotopic edges `Δ[1] ⟶ Cat_∞` are given by
-  equivalent functors.
+* `AreEquivalentFunctors.of_catInfinityEdgeOf_areHomotopic`: homotopic edges
+  `Δ[1] ⟶ Cat_∞` are given by equivalent functors.
 * `areEquivalentFunctors_ambientOppositeEdgeFunctor`: the functor that
   `ambientOppositeEdgeFunctor` assigns to the opposite of the edge `F` is equivalent to `F`.
 * `AreEquivalentFunctors.of_opposite`: the functor `C ↦ Cᵒᵖ` on `Cat_∞` sends `F` to a functor that
@@ -220,17 +220,17 @@ end AreEquivalentFunctors
 /-! ### Edges of `Cat∞` -/
 
 /-- The edge of `Cat∞` given by a functor. -/
-abbrev functorEdge {C D : SmallQuasicategory.{u}} (F : C.1 ⟶ D.1) :
+abbrev catInfinityEdgeOf {C D : SmallQuasicategory.{u}} (F : C.1 ⟶ D.1) :
     (Δ[1] : SSet.{u + 1}) ⟶ catInfinity.{u} :=
   ((catInfinity.edgeEquiv C D).symm F).val
 
 /-- Every edge of `Cat∞` is given by a functor, whose source and target are the values at the
 endpoints. -/
-theorem exists_eq_functorEdge (e : (Δ[1] : SSet.{u + 1}) ⟶ catInfinity.{u})
+theorem exists_eq_catInfinityEdgeOf (e : (Δ[1] : SSet.{u + 1}) ⟶ catInfinity.{u})
     {C D : SmallQuasicategory.{u}}
     (hC : catInfinity.vertexEquiv (SSet.yonedaEquiv (stdSimplex.δ (1 : Fin 2) ≫ e)) = C)
     (hD : catInfinity.vertexEquiv (SSet.yonedaEquiv (stdSimplex.δ (0 : Fin 2) ≫ e)) = D) :
-    ∃ F : C.1 ⟶ D.1, e = functorEdge F :=
+    ∃ F : C.1 ⟶ D.1, e = catInfinityEdgeOf F :=
   ⟨catInfinity.edgeEquiv C D ⟨e, hC, hD⟩,
     (congrArg Subtype.val ((catInfinity.edgeEquiv C D).symm_apply_apply ⟨e, hC, hD⟩)).symm⟩
 
@@ -290,8 +290,8 @@ private theorem exists_component {X : SSet.{u + 1}} {f g : X ⟶ catInfinity.{u}
     (hC : endpoint (lift (SSet.const x) (𝟙 (Δ[1] : SSet.{u + 1})) ≫ β.h) 1 = C)
     (hD : endpoint (lift (SSet.const x) (𝟙 (Δ[1] : SSet.{u + 1})) ≫ β.h) 0 = D) :
     ∃ F : C.1 ⟶ D.1, categoricalEquivalences F ∧
-      lift (SSet.const x) (𝟙 (Δ[1] : SSet.{u + 1})) ≫ β.h = functorEdge F := by
-  obtain ⟨F, hF⟩ := exists_eq_functorEdge _ hC hD
+      lift (SSet.const x) (𝟙 (Δ[1] : SSet.{u + 1})) ≫ β.h = catInfinityEdgeOf F := by
+  obtain ⟨F, hF⟩ := exists_eq_catInfinityEdgeOf _ hC hD
   refine ⟨F, (isIso_homMk_catInfinity_iff_categoricalEquivalences F).1 ?_, hF⟩
   obtain ⟨I⟩ := (isIso_homMk_iff_nonempty_invStruct _).1 (hβ x)
   refine (isIso_homMk_iff_nonempty_invStruct _).2 ⟨I.ofEq ?_⟩
@@ -300,12 +300,13 @@ private theorem exists_component {X : SSet.{u + 1}} {f g : X ⟶ catInfinity.{u}
   exact (SSet.yonedaEquiv.symm_apply_apply _).symm
 
 /-- Homotopic edges of `Cat∞` are given by equivalent functors. -/
-theorem AreEquivalentFunctors.of_functorEdge_areHomotopic {C D C' D' : SmallQuasicategory.{u}}
-    {F : C.1 ⟶ D.1} {F' : C'.1 ⟶ D'.1} (h : AreHomotopic (functorEdge F) (functorEdge F')) :
+theorem AreEquivalentFunctors.of_catInfinityEdgeOf_areHomotopic {C D C' D' : SmallQuasicategory.{u}}
+    {F : C.1 ⟶ D.1} {F' : C'.1 ⟶ D'.1}
+    (h : AreHomotopic (catInfinityEdgeOf F) (catInfinityEdgeOf F')) :
     AreEquivalentFunctors F F' := by
   obtain ⟨β, hβ⟩ := h.exists_homotopy
-  have h₀ : lift (𝟙 (Δ[1] : SSet.{u + 1})) (vtx 0) ≫ β.h = functorEdge F := β.h₀
-  have h₁ : lift (𝟙 (Δ[1] : SSet.{u + 1})) (vtx 1) ≫ β.h = functorEdge F' := β.h₁
+  have h₀ : lift (𝟙 (Δ[1] : SSet.{u + 1})) (vtx 0) ≫ β.h = catInfinityEdgeOf F := β.h₀
+  have h₁ : lift (𝟙 (Δ[1] : SSet.{u + 1})) (vtx 1) ≫ β.h = catInfinityEdgeOf F' := β.h₁
   have hF := ((catInfinity.edgeEquiv C D).symm F).property
   have hF' := ((catInfinity.edgeEquiv C' D').symm F').property
   have corner (i j : Fin 2) (h : (Δ[1] : SSet.{u + 1}) ⊗ Δ[1] ⟶ catInfinity.{u}) :
@@ -326,7 +327,7 @@ theorem AreEquivalentFunctors.of_functorEdge_areHomotopic {C D C' D' : SmallQuas
       stdSimplex.δ i ≫ lift (𝟙 _) (vtx i.rev) := by
     rw [lowerTriangle, comp_lift, comp_lift, comp_lift]
     congr 1 <;> refine intervalMap_ext fun k ↦ ?_ <;> fin_cases k <;> fin_cases i <;> rfl
-  obtain ⟨K, hK⟩ := exists_eq_functorEdge
+  obtain ⟨K, hK⟩ := exists_eq_catInfinityEdgeOf
     (stdSimplex.δ (1 : Fin 3) ≫ lowerTriangle ≫ β.h) (C := C) (D := D') (by
       rw [← Category.assoc, ← Category.assoc, Category.assoc (stdSimplex.δ 1), diagonal,
         Category.assoc]
@@ -383,8 +384,8 @@ edge functor equivalent to `F`. -/
 theorem areEquivalentFunctors_ambientOppositeEdgeFunctor {C D : SmallQuasicategory.{w}}
     (F : C.1 ⟶ D.1) :
     AreEquivalentFunctors (ambientOppositeEdgeFunctor ((stdSimplex.opIso ⦋1⦌).inv ≫
-      opFunctor.map (functorEdge F) ≫ catInfinity.oppositeIso.{w}.hom)) F := by
-  let e := functorEdge F
+      opFunctor.map (catInfinityEdgeOf F) ≫ catInfinity.oppositeIso.{w}.hom)) F := by
+  let e := catInfinityEdgeOf F
   let n : CoherentNerveEdge (show catInfinitySimplicial.{w} from C) D :=
     (catInfinity.edgeEquiv C D).symm F
   let e' : (Δ[1] : SSet.{w + 1}) ⟶ ambientOppositeCatInfinity.{w} :=
@@ -446,9 +447,9 @@ theorem areEquivalentFunctors_ambientOppositeEdgeFunctor {C D : SmallQuasicatego
 equivalent to the opposite of `F`. -/
 theorem AreEquivalentFunctors.of_opposite {C D C' D' : SmallQuasicategory.{u}}
     {F : C.1 ⟶ D.1} {F' : C'.1 ⟶ D'.1}
-    (h : functorEdge F ≫ catInfinityOpposite = functorEdge F') :
+    (h : catInfinityEdgeOf F ≫ catInfinityOpposite = catInfinityEdgeOf F') :
     AreEquivalentFunctors F' (opFunctor.map F) :=
-  .of_functorEdge_areHomotopic (D' := oppositeQuasicategory D) (C' := oppositeQuasicategory C)
+  .of_catInfinityEdgeOf_areHomotopic (D' := oppositeQuasicategory D) (C' := oppositeQuasicategory C)
     (h ▸ areHomotopic_edge_catInfinityOpposite F)
 
 end

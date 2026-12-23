@@ -1614,7 +1614,7 @@ example : List Lean.Name :=
     ``HigherToposTheory.catInfinityOpposite_equivalence,
     ``HigherToposTheory.catInfinityOpposite_unit,
     ``HigherToposTheory.areHomotopic_edge_catInfinityOpposite,
-    ``HigherToposTheory.AreEquivalentFunctors.of_functorEdge_areHomotopic,
+    ``HigherToposTheory.AreEquivalentFunctors.of_catInfinityEdgeOf_areHomotopic,
     ``HigherToposTheory.AreEquivalentFunctors.of_opposite,
     ``HigherToposTheory.ClassifiesCocartesianFibration,
     ``HigherToposTheory.ClassifiesCocartesianFibration.areEquivalentFunctors,

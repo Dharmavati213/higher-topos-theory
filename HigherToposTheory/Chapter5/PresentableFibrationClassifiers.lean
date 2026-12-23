@@ -35,10 +35,11 @@ printed p. 467, PDF p. 485).
 
 HTT Definition 3.3.2.2 says that `χ` classifies the coCartesian fibration `p` if `χᵒᵖ` classifies
 the Cartesian fibration `pᵒᵖ`. Read literally, the value of `χ` at `s` is then the opposite of the
-fiber of `p` at `s`, and Proposition 5.5.3.3 (2) is false. `ClassifiesCocartesianFibration` contains
-the correction: `(r ∘ χ)ᵒᵖ` classifies `pᵒᵖ`, where `r : Ĉat_∞ ⟶ Ĉat_∞` is the functor `C ↦ Cᵒᵖ`
-(`catInfinityOpposite`). Then `χ` sends an edge `e` to a functor equivalent to the pushforward of
-`p` along `e` (`ClassifiesCocartesianFibration.areEquivalentFunctors`).
+fiber of `p` at `s`, and Proposition 5.5.3.3 (2) is false (this failure is not formalized).
+`ClassifiesCocartesianFibration` contains the correction: `(r ∘ χ)ᵒᵖ` classifies `pᵒᵖ`, where
+`r : Ĉat_∞ ⟶ Ĉat_∞` is the functor `C ↦ Cᵒᵖ` (`catInfinityOpposite`). Then `χ` sends an
+edge `e` to a functor equivalent to the pushforward of `p` along `e`
+(`ClassifiesCocartesianFibration.areEquivalentFunctors`).
 
 ## Method
 
@@ -151,7 +152,8 @@ end Opposite
 
 /-- The functor `Sᵒᵖ → Cat∞ᵒᵖ` obtained from `χ : S → Cat∞` by composition with the opposite
 functor of `Cat∞` and passage to opposites. -/
-@[expose] def oppositeClassifier {S : SSet.{v}} (χ : (SSet.uliftFunctor.{v + 1, v}).obj S ⟶ catInfinity.{v}) :
+@[expose] def oppositeClassifier {S : SSet.{v}}
+    (χ : (SSet.uliftFunctor.{v + 1, v}).obj S ⟶ catInfinity.{v}) :
     (SSet.uliftFunctor.{v + 1, v}).obj S.op ⟶ ambientOppositeCatInfinity.{v} :=
   opFunctor.map (χ ≫ catInfinityOpposite) ≫ catInfinity.oppositeIso.hom
 
@@ -193,7 +195,7 @@ theorem ClassifiesCocartesianFibration.areEquivalentFunctors {X S : SSet.{v}} {p
     (hχ : ClassifiesCocartesianFibration p χ) (e : (Δ[1] : SSet.{v}) ⟶ S)
     {g : pullback p (edgeEndpointPoint e 0) ⟶ pullback p (edgeEndpointPoint e 1)}
     (hg : (IntervalCorrespondence.ofEdge p e).IsAssociatedLeft g)
-    {C D : SmallQuasicategory.{v}} {F : C.1 ⟶ D.1} (hF : classifierEdge χ e = functorEdge F) :
+    {C D : SmallQuasicategory.{v}} {F : C.1 ⟶ D.1} (hF : classifierEdge χ e = catInfinityEdgeOf F) :
     AreEquivalentFunctors g F := by
   have := C.2
   have := D.2
@@ -208,7 +210,7 @@ theorem ClassifiesCocartesianFibration.areEquivalentFunctors {X S : SSet.{v}} {p
       ((SSet.uliftFunctor.{v + 1, v}).obj A).Quasicategory :=
     (quasicategory_ulift_iff A).2 inferInstance
   obtain ⟨g', hg', hgg'⟩ := exists_isAssociatedRight_op p e hg
-  obtain ⟨F', hF'⟩ := exists_eq_functorEdge (classifierEdge χ e ≫ catInfinityOpposite) rfl rfl
+  obtain ⟨F', hF'⟩ := exists_eq_catInfinityEdgeOf (classifierEdge χ e ≫ catInfinityOpposite) rfl rfl
   have hFF' : AreEquivalentFunctors F' (opFunctor.map F) := .of_opposite
     ((congrArg (· ≫ catInfinityOpposite) hF).symm.trans hF')
   have := (catInfinity.vertexEquiv (SSet.yonedaEquiv (stdSimplex.δ (1 : Fin 2) ≫
@@ -352,10 +354,11 @@ theorem areHomotopic_of_comp_prLAt_ι {T : SSet.{max u v + 1}}
         (SSet.const coherentIso.x₀)
       rwa [he] at h
     obtain ⟨C, D, F, hF⟩ : ∃ (C D : SmallQuasicategory.{max u v}) (F : C.1 ⟶ D.1),
-      e ≫ H = functorEdge F := ⟨_, _, exists_eq_functorEdge _ rfl rfl⟩
+      e ≫ H = catInfinityEdgeOf F := ⟨_, _, exists_eq_catInfinityEdgeOf _ rfl rfl⟩
     obtain ⟨C', D', F', hF'⟩ : ∃ (C D : SmallQuasicategory.{max u v}) (F : C.1 ⟶ D.1),
-      e₀ ≫ H = functorEdge F := ⟨_, _, exists_eq_functorEdge _ rfl rfl⟩
-    have hFF : AreEquivalentFunctors F F' := .of_functorEdge_areHomotopic (by rwa [← hF, ← hF'])
+      e₀ ≫ H = catInfinityEdgeOf F := ⟨_, _, exists_eq_catInfinityEdgeOf _ rfl rfl⟩
+    have hFF : AreEquivalentFunctors F F' :=
+      .of_catInfinityEdgeOf_areHomotopic (by rwa [← hF, ← hF'])
     have := C.2
     have := D.2
     have := C'.2
@@ -398,7 +401,7 @@ theorem ClassifiesCocartesianFibration.factorsThrough_prLAt_iff {X S : SSet.{max
         IsPresentableQuasicategory.{u, max u v} (pullback p (edgeEndpointPoint e 1)) ∧
         PresheafAmbient.PreservesSmallColimits.{u, max u v} g := by
     obtain ⟨C, D, F, hF⟩ : ∃ (C D : SmallQuasicategory.{max u v}) (F : C.1 ⟶ D.1),
-      classifierEdge χ e = functorEdge F := ⟨_, _, exists_eq_functorEdge _ rfl rfl⟩
+      classifierEdge χ e = catInfinityEdgeOf F := ⟨_, _, exists_eq_catInfinityEdgeOf _ rfl rfl⟩
     have h := hχ.areEquivalentFunctors e hg hF
     have := C.2
     have := D.2
@@ -572,7 +575,7 @@ private theorem ClassifiesCartesianFibration.areEquivalentFunctors {X S : SSet.{
     {g : pullback p (edgeEndpointPoint e 1) ⟶ pullback p (edgeEndpointPoint e 0)}
     (hg : (IntervalCorrespondence.ofEdge p e).IsAssociatedRight g)
     {C D : SmallQuasicategory.{v}} {F : C.1 ⟶ D.1}
-    (hF : oppositeClassifierEdge χ e = functorEdge F) : AreEquivalentFunctors g F := by
+    (hF : oppositeClassifierEdge χ e = catInfinityEdgeOf F) : AreEquivalentFunctors g F := by
   have hp : InnerFibration p := hχ.1.innerFibration
   have := C.2
   have := D.2
@@ -617,7 +620,8 @@ theorem ClassifiesCartesianFibration.factorsThrough_prRAt_iff {X S : SSet.{max u
         IsPresentableQuasicategory.{u, max u v} (pullback p (edgeEndpointPoint e 0)) ∧
         IsAccessibleFunctor.{u, max u v} g ∧ PreservesSmallLimits.{u, max u v} g := by
     obtain ⟨C, D, F, hF⟩ : ∃ (C D : SmallQuasicategory.{max u v}) (F : C.1 ⟶ D.1),
-      oppositeClassifierEdge χ e = functorEdge F := ⟨_, _, exists_eq_functorEdge _ rfl rfl⟩
+      oppositeClassifierEdge χ e = catInfinityEdgeOf F :=
+    ⟨_, _, exists_eq_catInfinityEdgeOf _ rfl rfl⟩
     have h := hχ.areEquivalentFunctors e hg hF
     have := C.2
     have := D.2
