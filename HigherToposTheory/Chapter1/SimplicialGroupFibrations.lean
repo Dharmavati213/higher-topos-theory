@@ -213,11 +213,15 @@ private theorem exists_horn_lift (hY : ∀ {m n} (f : m ⟶ n) (a b : Y.obj m),
     rw [yonedaEquiv_comp, Equiv.apply_symm_apply, hw']
 
 open modelCategoryQuillen in
-/-- **Surjective homomorphisms of simplicial groups are Kan fibrations.** -/
-theorem fibration_of_surjective_of_map_add (hY : ∀ {m n} (f : m ⟶ n) (a b : Y.obj m),
-      Y.map f (a + b) = Y.map f a + Y.map f b) (p : X ⟶ Y)
+/-- **Surjective homomorphisms of simplicial groups are Kan fibrations.** The structure maps of `Y`
+are homomorphisms too, because `p` is surjective. -/
+theorem fibration_of_surjective_of_map_add (p : X ⟶ Y)
     (hp : ∀ n (a b : X.obj n), p.app n (a + b) = p.app n a + p.app n b)
     (hs : ∀ n, Function.Surjective (p.app n)) : Fibration p := by
+  have hY {m n} (f : m ⟶ n) (a b : Y.obj m) : Y.map f (a + b) = Y.map f a + Y.map f b := by
+    obtain ⟨a, rfl⟩ := hs m a
+    obtain ⟨b, rfl⟩ := hs m b
+    rw [← hp, ← p.naturality_apply, ← p.naturality_apply, ← p.naturality_apply, hX, hp]
   rw [fibration_iff]
   intro A B k hf
   simp only [J, MorphismProperty.iSup_iff] at hf
