@@ -582,6 +582,7 @@ public import HigherToposTheory.Chapter3.MarkedAnodyneReplacement
 public import HigherToposTheory.Chapter3.FiniteMarkedPresentability
 public import HigherToposTheory.Chapter3.TransfiniteCoproducts
 public import HigherToposTheory.Chapter1.ReedyFiltrationExistence
+public import HigherToposTheory.Chapter1.ReedyGoodFiltrations
 public import HigherToposTheory.Chapter3.CoherentRealizationCobaseChange
 public import HigherToposTheory.Chapter1.CompactUnderAttachments
 public import HigherToposTheory.Chapter1.CompactCellSubtrees
