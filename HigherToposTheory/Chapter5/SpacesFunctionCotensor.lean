@@ -9,6 +9,27 @@ import LeanFormalizations.Quasicategories.TriangleSectionFamilies
 
 /-!
 # The function complex as a limit in the ∞-category of spaces
+
+Let `Y` be a space and `K` a small simplicial set. The limit `A` of the constant diagram
+`K ⟶ spaces` with value `Y` is a model of the space of maps from `K` to `Y`
+(the dual of [HTT Corollary 4.4.4.9](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=320)).
+`HigherToposTheory.Chapter5.SpacesCotensorPoints` describes its path components. Here we compare the
+whole space `A` with the function complex `Fun(K, Y)`.
+
+## Main result
+
+- `exists_functionComplex_homotopyEquivalence`: for every limit cone over the constant diagram there
+  is a homotopy equivalence from `Fun(K, Y)` to the apex. It carries evaluation at a vertex of `K`
+  to the leg of the cone, and it induces the bijection of `conePointClass` on path components.
+
+## The construction
+
+As in `SpacesCotensorPoints`, points of spaces are sections of the left fibration of pointed spaces.
+We do the same with a simplicial set `T` of parameters: a family `T × K ⟶ Y` and a map `T ⟶ A`
+correspond to each other if a section over `T × q` restricts to both, up to homotopy
+(`FamilyCorresponds`). Restriction of sections along the shape of a limit cone is a homotopy
+equivalence of section spaces, so this correspondence is bijective on homotopy classes, for every
+`T`. The universal family over `T = Fun(K, Y)` gives the equivalence.
 -/
 
 public section
@@ -170,15 +191,15 @@ private theorem FamilyCorresponds.evaluation {a : Δ[0] ⊗ T ⟶ lifted A} {g :
       point S ▷ T := by
     rw [← h₀]
     apply CartesianMonoidalCategory.hom_ext
-    · rw [Category.assoc, lift_fst, SSet.ι₀_snd_assoc, whiskerRight_fst, SSet.stdSimplex.δ_one_eq_const,
-        SSet.const_comp, SSet.const_comp, SSet.comp_const]
+    · rw [Category.assoc, lift_fst, SSet.ι₀_snd_assoc, whiskerRight_fst,
+        SSet.stdSimplex.δ_one_eq_const, SSet.const_comp, SSet.const_comp, SSet.comp_const]
     · rw [Category.assoc, lift_snd, SSet.ι₀_fst_assoc, whiskerRight_snd]
   have hι₁ : (SSet.ι₁ : (Δ[0] ⊗ T) ⟶ (Δ[0] ⊗ T) ⊗ Δ[1]) ≫ lift (snd _ _ ≫ k) (fst _ _ ≫ snd _ _) =
       (s ▷ T) ≫ (base S ▷ T) := by
     rw [← comp_whiskerRight, ← h₁]
     apply CartesianMonoidalCategory.hom_ext
-    · rw [Category.assoc, lift_fst, SSet.ι₁_snd_assoc, whiskerRight_fst, SSet.stdSimplex.δ_zero_eq_const,
-        SSet.const_comp, SSet.const_comp, SSet.comp_const]
+    · rw [Category.assoc, lift_fst, SSet.ι₁_snd_assoc, whiskerRight_fst,
+        SSet.stdSimplex.δ_zero_eq_const, SSet.const_comp, SSet.const_comp, SSet.comp_const]
     · rw [Category.assoc, lift_snd, SSet.ι₁_fst_assoc, whiskerRight_snd]
   have h₄ := family_transport e a (l := lift (snd _ _ ≫ k) (fst _ _ ≫ snd _ _) ≫ t)
     (by rw [Category.assoc, ht, lift_fst_assoc, Category.assoc, he])
@@ -186,6 +207,21 @@ private theorem FamilyCorresponds.evaluation {a : Δ[0] ⊗ T ⟶ lifted A} {g :
   rw [← Category.assoc, hι₁, Category.assoc] at h₄
   rw [← family_homotopic_iff, ← comp_family]
   exact ((h₃.restrict (s ▷ T) (SSet.comp_const _ _)).symm hproj).trans hproj h₄
+
+/-- The member of a family at a point of the parameters. -/
+private theorem FamilyCorresponds.atPoint {a : Δ[0] ⊗ T ⟶ lifted A} {g : S ⊗ T ⟶ lifted Y}
+    (h : FamilyCorresponds q a g) (z : T _⦋0⦌) :
+    Corresponds q (lift (𝟙 _) (SSet.const z) ≫ a) (lift (𝟙 _) (SSet.const z) ≫ g) := by
+  obtain ⟨t, ht, h₁, h₂⟩ := h
+  have hz {L L' : SSet.{u + 1}} (f : L ⟶ L') :
+      f ≫ lift (𝟙 L') (SSet.const z) = lift (𝟙 L) (SSet.const z) ≫ (f ▷ T) := by
+    apply CartesianMonoidalCategory.hom_ext <;> simp
+  refine ⟨lift (𝟙 _) (SSet.const z) ≫ t, by rw [Category.assoc, ht, lift_fst_assoc,
+    Category.id_comp], ?_, ?_⟩
+  · rw [← Category.assoc, hz, Category.assoc, ← comp_family]
+    exact h₁.restrict _ (SSet.comp_const _ _)
+  · rw [← Category.assoc, hz, Category.assoc, ← comp_family]
+    exact h₂.restrict _ (SSet.comp_const _ _)
 
 end Cones
 
@@ -277,16 +313,20 @@ private theorem homotopy_of_uncurry {Z X : SSet.{u}} {h h' : Z ⟶ (ihom K).obj 
 ∞-category of spaces with apex `A` over the constant diagram with value `Y`, on a shape `S` which is
 the universe lift of a small simplicial set `K`. There is a homotopy equivalence `φ` from the
 function complex `Fun(K, Y)` to `A`, and the leg of `q` at a vertex `s` corresponds to the
-evaluation at `s`. -/
+evaluation at `s`. The component of `A` which `φ` assigns to a map `g : K ⟶ Y` is the one of class
+`g` in the sense of `conePointClass`. -/
 theorem exists_functionComplex_homotopyEquivalence (q : simplicialLeftCone S ⟶ spaces.{u})
     (hA : simplicialLeftConePoint.app S ≫ q = SSet.const (spaces.ofKan A))
     (hY : simplicialLeftConeDiagram.app S ≫ q = SSet.const (spaces.ofKan Y))
     (hq : IsLimitDiagram q) :
     ∃ φ : (ihom K).obj Y.obj ⟶ A.obj, HasSimplicialHomotopyInverse φ ∧
-      ∀ (s : K _⦋0⦌) (e : SSet.Edge (spaces.ofKan A) (spaces.ofKan Y)),
+      (∀ (s : K _⦋0⦌) (e : SSet.Edge (spaces.ofKan A) (spaces.ofKan Y)),
         SSet.yonedaEquiv.symm e.edge =
           simplicialLeftConeLeg (j.hom.app (op ⦋0⦌) (ULift.up s)) ≫ q →
-        Nonempty (SSet.Homotopy (φ ≫ (spacesHom e).hom) (evalAtVertex s Y.obj)) := by
+        Nonempty (SSet.Homotopy (φ ≫ (spacesHom e).hom) (evalAtVertex s Y.obj))) ∧
+      ∀ g : K ⟶ Y.obj, conePointClass (a := spaces.ofKan A) (y := spaces.ofKan Y) j q hA hY
+        (SSet.π₀.mk (φ.app (op ⦋0⦌) (SSet.functionSpaceVertexEquiv K Y.obj g))) =
+          simplicialMapClass g := by
   let U := SSet.uliftFunctor.{u + 1, u}
   let M : SSet.{u} := (ihom K).obj Y.obj
   let : A.obj.KanComplex := A.property
@@ -324,7 +364,7 @@ theorem exists_functionComplex_homotopyEquivalence (q : simplicialLeftCone S ⟶
     obtain ⟨g, rfl⟩ := exists_liftFamily j g
     refine ⟨curry g, hl.1 (FamilyCorresponds.homotopic_point hA hY hq (hφ _) hg ?_)⟩
     rw [uncurry_curry, liftFamily_homotopic_iff, ← toKanHomotopyCategory_map_eq_iff_homotopy]
-  refine ⟨φ, ⟨ψ, hinj ?_, hψ⟩, fun s e he ↦ ?_⟩
+  refine ⟨φ, ⟨ψ, hinj ?_, hψ⟩, fun s e he ↦ ?_, fun g ↦ ?_⟩
   · obtain ⟨H⟩ := hψ
     simpa only [Category.assoc, Category.id_comp, Category.comp_id] using
       KanHomotopyCategory.homotopy_precomp φ H
@@ -341,6 +381,33 @@ theorem exists_functionComplex_homotopyEquivalence (q : simplicialLeftCone S ⟶
     replace h' := hl.1 h'
     exact (toKanHomotopyCategory_map_eq_iff_homotopy (Y := Y.obj) _ _).1
       ((toKanHomotopyCategory_map_eq_iff_homotopy _ _).2 h').symm
+  · let v : M _⦋0⦌ := SSet.functionSpaceVertexEquiv K Y.obj g
+    have h := ha₀.atPoint (ULift.up v : (U.obj M) _⦋0⦌)
+    refine conePointClass_eq (a := spaces.ofKan A) (y := spaces.ofKan Y) j q hA hY ?_
+    have h₁ : lift (𝟙 _) (SSet.const (ULift.up v : (U.obj M) _⦋0⦌)) ≫ (l M).hom ≫ U.map φ =
+        vertexMap (φ.app (op ⦋0⦌) v) :=
+      (lift_snd_assoc _ _ _).trans (SSet.const_comp _ _)
+    have h₂ : lift (𝟙 _) (SSet.const (ULift.up v : (U.obj M) _⦋0⦌)) ≫ liftFamily j g₀ =
+        liftMap j g := by
+      have h₃ : lift (𝟙 K) (SSet.const v) ≫ g₀ = g := by
+        have h₄ := congrArg
+          (lift (𝟙 K) (SSet.const (X := K) (SSet.stdSimplex.obj₀Equiv.symm 0)) ≫ ·)
+          (uncurry_const_functionSpaceVertex (T := Δ[0]) g)
+        rw [lift_fst_assoc, Category.id_comp, uncurry_eq, lift_whiskerLeft_assoc,
+          SSet.const_comp] at h₄
+        exact h₄
+      have h₅ : lift (𝟙 S) (SSet.const (ULift.up v : (U.obj M) _⦋0⦌)) ≫ (j.inv ▷ _) =
+          j.inv ≫ lift (U.map (𝟙 K)) (U.map (SSet.const v)) := by
+        apply CartesianMonoidalCategory.hom_ext
+        · simp only [Category.assoc, whiskerRight_fst, lift_fst_assoc, lift_fst,
+            CategoryTheory.Functor.map_id, Category.id_comp]
+          exact (Category.comp_id _).symm
+        · rw [Category.assoc, whiskerRight_snd, lift_snd, Category.assoc, lift_snd]
+          rfl
+      rw [liftFamily, ← Category.assoc, h₅, Category.assoc, Functor.Monoidal.lift_μ_assoc,
+        ← Functor.map_comp, h₃]
+    rw [h₁, h₂] at h
+    exact h
 
 end FunctionComplex
 
