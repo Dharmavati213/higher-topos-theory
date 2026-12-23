@@ -29,7 +29,7 @@ import all HigherToposTheory.Chapter4.RepresentableRightFibrations
 import all HigherToposTheory.Chapter5.PresheafAmbient
 import all HigherToposTheory.Chapter5.PrintedOppositeYonedaRestriction
 import all HigherToposTheory.Chapter5.PrintedPresheafEvaluation
-import all HigherToposTheory.Chapter6.GeometricMorphismCategories
+import all HigherToposTheory.Chapter6.AlgebraicMorphismCategories
 import all HigherToposTheory.Chapter6.PresheafLeftExactness
 
 /-!
@@ -44,7 +44,7 @@ Combined with `isLeftExact_of_yoneda_isInfinityTopos` (HTT Proposition 6.1.5.2) 
 `PresheafAmbient.categoricalEquivalences_yonedaRestriction` (HTT Theorem 5.1.5.6), when `D`
 is a small quasicategory admitting finite limits (`AdmitsFiniteColimits D.op`), restriction
 along `PresheafAmbient.yoneda.{u, v} D` yields a categorical equivalence between
-`algebraicMorphisms (PresheafAmbient.presheaves.{u, v} D) Y` and `leftExactFunctors _ Y`
+`algebraicMorphisms (PresheafAmbient.presheaves.{u, v} D) Y` and `leftExactFunctionSpace _ Y`
 (`categoricalEquivalences_algebraicYonedaRestriction`).
 -/
 
@@ -2055,7 +2055,7 @@ theorem exists_rightAdjoint_of_preservesSmallColimits_isInfinityTopos
 /-! ### Section 4: Algebraic universal property of presheaf ∞-categories -/
 
 /-- The full subcategory of left exact functors `C ⟶ D`. -/
-@[expose] def leftExactFunctors (C D : SSet.{u}) : ((ihom C).obj D).Subcomplex :=
+@[expose] def leftExactFunctionSpace (C D : SSet.{u}) : ((ihom C).obj D).Subcomplex :=
   fullSubcategory _ (fun v ↦ IsLeftExact ((SSet.functionSpaceVertexEquiv C D).symm
     (SSet.HomotopyCategory.objEquiv v)))
 
@@ -2099,7 +2099,7 @@ theorem isAlgebraicMorphismMap_presheaves_iff {D : SSet.{u}} [D.Quasicategory]
 def algebraicYonedaRestriction {D : SSet.{u}} [D.Quasicategory] (hD : AdmitsFiniteColimits D.op)
     (Y : SSet.{max (u + 1) v}) [Y.Quasicategory] :
     (algebraicMorphisms (PresheafAmbient.presheaves.{u, v} D) Y : SSet.{max (u + 1) v}) ⟶
-      (leftExactFunctors
+      (leftExactFunctionSpace
         (PresheafAmbient.ambientLift.{u, v}.obj ((SSet.uliftFunctor.{u + 1, u}).obj D)) Y :
         SSet.{max (u + 1) v}) := by
   let p := (algebraicMorphisms (PresheafAmbient.presheaves.{u, v} D) Y).ι ≫
@@ -2120,7 +2120,7 @@ def algebraicYonedaRestriction {D : SSet.{u}} [D.Quasicategory] (hD : AdmitsFini
 @[reassoc (attr := simp)]
 theorem algebraicYonedaRestriction_ι {D : SSet.{u}} [D.Quasicategory]
     (hD : AdmitsFiniteColimits D.op) (Y : SSet.{max (u + 1) v}) [Y.Quasicategory] :
-    algebraicYonedaRestriction hD Y ≫ (leftExactFunctors _ Y).ι =
+    algebraicYonedaRestriction hD Y ≫ (leftExactFunctionSpace _ Y).ι =
       (algebraicMorphisms (PresheafAmbient.presheaves.{u, v} D) Y).ι ≫
         (pre (PresheafAmbient.yoneda.{u, v} D)).app Y :=
   Subcomplex.lift_ι _ _
@@ -2129,7 +2129,7 @@ theorem algebraicYonedaRestriction_ι {D : SSet.{u}} [D.Quasicategory]
 When `D` is a small quasicategory admitting finite limits (`AdmitsFiniteColimits D.op`) and `Y`
 is an ∞-topos (`IsInfinityTopos.{u, v} Y`), precomposition with `PresheafAmbient.yoneda.{u, v} D`
 is a categorical equivalence from `algebraicMorphisms (presheaves D) Y` to
-`leftExactFunctors (U_v (U D)) Y`. -/
+`leftExactFunctionSpace (U_v (U D)) Y`. -/
 theorem categoricalEquivalences_algebraicYonedaRestriction {D : SSet.{u}} [D.Quasicategory]
     (hD : AdmitsFiniteColimits D.op) {Y : SSet.{max (u + 1) v}} [Y.Quasicategory]
     (hY : IsInfinityTopos.{u, v} Y) :
@@ -2143,7 +2143,7 @@ theorem categoricalEquivalences_algebraicYonedaRestriction {D : SSet.{u}} [D.Qua
   let : ((ihom D').obj Y).Quasicategory := functorSimplicialSet_quasicategory _ _
   let Alg := algebraicMorphisms PD Y
   let Col := PresheafAmbient.colimitPreservingFunctors.{u, v} D Y
-  let Lex := leftExactFunctors D' Y
+  let Lex := leftExactFunctionSpace D' Y
   let : (Alg : SSet.{max (u + 1) v}).Quasicategory := fullSubcategory_quasicategory _
   let : (Col : SSet.{max (u + 1) v}).Quasicategory := fullSubcategory_quasicategory _
   let : (Lex : SSet.{max (u + 1) v}).Quasicategory := fullSubcategory_quasicategory _

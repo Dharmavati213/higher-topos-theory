@@ -1,6 +1,6 @@
 module
 
-import HigherToposTheory.Chapter6.GeometricMorphismCategories
+import HigherToposTheory.Chapter6.AlgebraicMorphismCategories
 import HigherToposTheory.Chapter6.GeometricMorphismDuality
 
 open HigherToposTheory

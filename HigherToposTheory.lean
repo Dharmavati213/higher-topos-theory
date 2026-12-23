@@ -1325,6 +1325,7 @@ public import HigherToposTheory.Chapter6.GrothendieckTopologies
 public import HigherToposTheory.Chapter6.CoveringSievePlusConstruction
 public import HigherToposTheory.Chapter6.GeometricMorphismComposition
 public import HigherToposTheory.Chapter6.GeometricMorphismUniqueness
+public import HigherToposTheory.Chapter6.GeometricMorphismCategories
 public import HigherToposTheory.Chapter6.SubterminalPresheaves
 public import HigherToposTheory.Chapter6.SubterminalSpaceDiagrams
 public import HigherToposTheory.Chapter6.SliceConnectivity
@@ -1675,7 +1676,7 @@ public import HigherToposTheory.Chapter6.PresheafDisjointCoproducts
 public import HigherToposTheory.Chapter6.GiraudLeftExactness
 public import HigherToposTheory.Chapter6.GiraudTopos
 public import HigherToposTheory.Chapter6.PresheafGiraudPointwise
-public import HigherToposTheory.Chapter6.GeometricMorphismCategories
+public import HigherToposTheory.Chapter6.AlgebraicMorphismCategories
 public import HigherToposTheory.Chapter6.GeometricMorphismDuality
 public import HigherToposTheory.Chapter6.PresheafLeftExactness
 public import HigherToposTheory.Chapter6.PresheafRightAdjoints

@@ -116,10 +116,10 @@ theorem exists_ambientLevelwiseLexCompletion
       AdmitsFiniteColimits D'.op ∧
       (∀ k : (ambientSmall.{u, v} C).op _⦋0⦌, IsLeftExact (sectionRight k ≫ e₀)) ∧
       ∀ (Y : SSet.{max (u + 1) v}) [Y.Quasicategory], AdmitsFiniteColimits Y.op →
-        SimplicialMap.IsFullyFaithful ((leftExactFunctors (ambientSmall.{u, v} D') Y).ι ≫
+        SimplicialMap.IsFullyFaithful ((leftExactFunctionSpace (ambientSmall.{u, v} D') Y).ι ≫
           (pre e₀).app Y) ∧
         ∀ f : ambientSmall.{u, v} D ⊗ (ambientSmall.{u, v} C).op ⟶ Y,
-          (mapHomotopyCategory ((leftExactFunctors (ambientSmall.{u, v} D') Y).ι ≫
+          (mapHomotopyCategory ((leftExactFunctionSpace (ambientSmall.{u, v} D') Y).ι ≫
               (pre e₀).app Y)).essImage
               (HomotopyCategory.mk (functionSpaceVertexEquiv _ Y f)) ↔
             ∀ k : (ambientSmall.{u, v} C).op _⦋0⦌, IsLeftExact (sectionRight k ≫ f) := by
@@ -140,10 +140,10 @@ theorem exists_ambientLevelwiseLexCompletion
   let : (L.obj D).Quasicategory :=
     (LeanFormalizations.Quasicategories.quasicategory_ulift_iff D).2 inferInstance
   have key : ∀ (Y : SSet.{max (u + 1) v}) [Y.Quasicategory], AdmitsFiniteColimits Y.op →
-      SimplicialMap.IsFullyFaithful ((leftExactFunctors (ambientSmall.{u, v} D') Y).ι ≫
+      SimplicialMap.IsFullyFaithful ((leftExactFunctionSpace (ambientSmall.{u, v} D') Y).ι ≫
         (pre e₀).app Y) ∧
       ∀ f : ambientSmall.{u, v} D ⊗ (ambientSmall.{u, v} C).op ⟶ Y,
-        (mapHomotopyCategory ((leftExactFunctors (ambientSmall.{u, v} D') Y).ι ≫
+        (mapHomotopyCategory ((leftExactFunctionSpace (ambientSmall.{u, v} D') Y).ι ≫
             (pre e₀).app Y)).essImage
             (HomotopyCategory.mk (functionSpaceVertexEquiv _ Y f)) ↔
           ∀ k : (ambientSmall.{u, v} C).op _⦋0⦌, IsLeftExact (sectionRight k ≫ f) := by
@@ -188,7 +188,7 @@ theorem exists_ambientLevelwiseLexCompletion
   let Y := ambientSmall.{u, v} D'
   obtain ⟨-, hES⟩ := key Y hD''
   have hmemId : functionSpaceVertexEquiv Y Y (𝟙 Y) ∈
-      (leftExactFunctors Y Y).obj (op ⦋0⦌) := by
+      (leftExactFunctionSpace Y Y).obj (op ⦋0⦌) := by
     have hP : IsLeftExact ((functionSpaceVertexEquiv Y Y).symm (HomotopyCategory.objEquiv
         (HomotopyCategory.mk (functionSpaceVertexEquiv Y Y (𝟙 Y))))) := by
       change IsLeftExact ((functionSpaceVertexEquiv Y Y).symm (functionSpaceVertexEquiv Y Y (𝟙 Y)))
@@ -196,7 +196,7 @@ theorem exists_ambientLevelwiseLexCompletion
       exact isLeftExact_id Y
     exact (mem_fullSubcategory_obj_zero (fun v ↦ IsLeftExact
       ((functionSpaceVertexEquiv Y Y).symm (HomotopyCategory.objEquiv v))) _).2 hP
-  have hres : ((leftExactFunctors Y Y).ι ≫ (pre e₀).app Y).app (op ⦋0⦌)
+  have hres : ((leftExactFunctionSpace Y Y).ι ≫ (pre e₀).app Y).app (op ⦋0⦌)
       ⟨_, hmemId⟩ = functionSpaceVertexEquiv _ Y e₀ := by
     change ((pre e₀).app Y).app (op ⦋0⦌) (functionSpaceVertexEquiv Y Y (𝟙 Y)) = _
     rw [functionSpaceVertexEquiv_pre, Category.comp_id]
