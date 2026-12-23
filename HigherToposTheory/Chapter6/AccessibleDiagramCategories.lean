@@ -4,7 +4,6 @@ public import HigherToposTheory.Chapter5.IndFinitePosetDiagrams
 public import HigherToposTheory.Chapter6.SlicePresentability
 
 import HigherToposTheory.Chapter5.CompactArrowObjects
-import HigherToposTheory.Chapter5.PresheafSlices
 import HigherToposTheory.Chapter6.CompactObjectsEssentiallySmall
 import HigherToposTheory.Chapter6.CompactSubobjectStability.CompactLimitStability
 import LeanFormalizations.InfinityCosmos.QuasicategoryRepresentableEquivalences
