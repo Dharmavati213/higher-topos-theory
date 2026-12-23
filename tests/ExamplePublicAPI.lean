@@ -1482,6 +1482,8 @@ example : List Lean.Name :=
 example : List Lean.Name :=
   [``HigherToposTheory.RestrictionEquivalence.isQuillenEquivalence_projective,
     ``HigherToposTheory.RestrictionEquivalence.isQuillenEquivalence_injective,
+    ``HigherToposTheory.RestrictionEquivalence.isQuillenEquivalence_projective_of_isCombinatorial,
+    ``HigherToposTheory.RestrictionEquivalence.isQuillenEquivalence_injective_of_isCombinatorial,
     ``HigherToposTheory.RestrictionEquivalence.extensionLeft_weakEquivalenceCriterion,
     ``HigherToposTheory.RestrictionEquivalence.restriction_weakEquivalenceCriterion_injective,
     ``HigherToposTheory.RestrictionEquivalence.restrictionLocalization,

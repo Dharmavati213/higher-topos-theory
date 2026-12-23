@@ -2,6 +2,7 @@ module
 
 public import HigherToposTheory.Chapter2.SimplicialPresheafChangeOfBaseEquivalence
 public import HigherToposTheory.Chapter1.EnrichedModelCategories
+public import HigherToposTheory.Chapter1.CombinatorialModelCategory
 public import HigherToposTheory.Chapter1.EnrichedQuillenAdjunctions
 public import HigherToposTheory.Chapter1.EnrichedDiagramQuillenRestriction
 public import HigherToposTheory.Chapter1.EnrichedDiagramCofibrationGeneration
@@ -27,7 +28,10 @@ combinatorial `V`-enriched model category, and let `f : B ⟶ D` be an equivalen
   model structures (`isQuillenEquivalence_injective`),
 
 are Quillen equivalences. Restriction induces an equivalence of the localizations at the
-componentwise weak equivalences (`restrictionLocalization_isEquivalence`).
+componentwise weak equivalences (`restrictionLocalization_isEquivalence`). Both clauses are
+also stated for `A` given by the predicates `IsEnrichedModelCategory` (A.3.1.5) and
+`IsCombinatorialModelCategory` (A.2.6.1) (`isQuillenEquivalence_projective_of_isCombinatorial`,
+`isQuillenEquivalence_injective_of_isCombinatorial`).
 
 In the case `(∗)`, where `f` is a cofibration and a weak
 equivalence on each mapping object and its target is locally fibrant, the unit is a
@@ -1434,6 +1438,60 @@ theorem isQuillenEquivalence_injective (h : IsExcellentModelCategory V)
   have hq := q.left_isEquivalence_iff_criterion.2
     (restriction_weakEquivalenceCriterion_injective T S h hT I J hI hJ f hf cB cD wB wD)
   exact ⟨hq, q.left_isEquivalence_iff_right.1 hq⟩
+
+omit [∀ X : V, PreservesColimit (Functor.empty.{0} V) (tensorLeft X)]
+  [∀ X : V, PreservesColimit (Functor.empty.{0} V) (tensorRight X)]
+  [IsLocallyPresentable.{w} A] in
+/-- **HTT Proposition A.3.3.8 (1)** for a combinatorial `V`-enriched model category `A` in the
+sense of HTT Definitions A.3.1.5 and A.2.6.1, with any choice of tensors and cotensors. -/
+theorem isQuillenEquivalence_projective_of_isCombinatorial [IsMonoidalModelCategory V]
+    (h : IsExcellentModelCategory V) (hA : IsEnrichedModelCategory V A)
+    (hAc : IsCombinatorialModelCategory.{w} A)
+    {B D : EnrichedCat.{w, u, w} V} (f : B ⟶ D) (hf : enrichedWeakEquivalences V f)
+    [ModelCategory (EnrichedFunctorCategory V B A)] [ModelCategory (EnrichedFunctorCategory V D A)]
+    (hcB : cofibrations (EnrichedFunctorCategory V B A) =
+      EnrichedFunctorCategory.projectiveCofibrations)
+    (hcD : cofibrations (EnrichedFunctorCategory V D A) =
+      EnrichedFunctorCategory.projectiveCofibrations)
+    (fB : fibrations (EnrichedFunctorCategory V B A) = EnrichedFunctorCategory.projectiveFibrations)
+    (fD : fibrations (EnrichedFunctorCategory V D A) = EnrichedFunctorCategory.projectiveFibrations)
+    (wB : weakEquivalences (EnrichedFunctorCategory V B A) =
+      EnrichedFunctorCategory.diagramWeakEquivalences)
+    (wD : weakEquivalences (EnrichedFunctorCategory V D A) =
+      EnrichedFunctorCategory.diagramWeakEquivalences) :
+    haveI := hAc.isLocallyPresentable
+    let q := extensionLeft_isQuillen_projective T S f fB fD wB wD
+    q.leftDerived.IsEquivalence ∧ q.rightDerived.IsEquivalence := by
+  have := hAc.isLocallyPresentable
+  obtain ⟨I, J, _, _, -, -, hI, hJ⟩ := hAc.exists_generators
+  exact isQuillenEquivalence_projective T S h ((T.isLeftQuillenBifunctor_iff S).1 (hA.tensor T))
+    I J hI hJ f hf hcB hcD fB fD wB wD
+
+omit [∀ X : V, PreservesColimit (Functor.empty.{0} V) (tensorLeft X)]
+  [∀ X : V, PreservesColimit (Functor.empty.{0} V) (tensorRight X)]
+  [IsLocallyPresentable.{w} A] in
+/-- **HTT Proposition A.3.3.8 (2)** for a combinatorial `V`-enriched model category `A` in the
+sense of HTT Definitions A.3.1.5 and A.2.6.1, with any choice of tensors and cotensors. -/
+theorem isQuillenEquivalence_injective_of_isCombinatorial [IsMonoidalModelCategory V]
+    (h : IsExcellentModelCategory V) (hA : IsEnrichedModelCategory V A)
+    (hAc : IsCombinatorialModelCategory.{w} A)
+    {B D : EnrichedCat.{w, u, w} V} (f : B ⟶ D) (hf : enrichedWeakEquivalences V f)
+    [ModelCategory (EnrichedFunctorCategory V B A)] [ModelCategory (EnrichedFunctorCategory V D A)]
+    (cB : cofibrations (EnrichedFunctorCategory V B A) =
+      EnrichedFunctorCategory.injectiveCofibrations)
+    (cD : cofibrations (EnrichedFunctorCategory V D A) =
+      EnrichedFunctorCategory.injectiveCofibrations)
+    (wB : weakEquivalences (EnrichedFunctorCategory V B A) =
+      EnrichedFunctorCategory.diagramWeakEquivalences)
+    (wD : weakEquivalences (EnrichedFunctorCategory V D A) =
+      EnrichedFunctorCategory.diagramWeakEquivalences) :
+    haveI := hAc.isLocallyPresentable
+    let q := extensionRight_isQuillen_injective T S f cB cD wB wD
+    q.leftDerived.IsEquivalence ∧ q.rightDerived.IsEquivalence := by
+  have := hAc.isLocallyPresentable
+  obtain ⟨I, J, _, _, -, -, hI, hJ⟩ := hAc.exists_generators
+  exact isQuillenEquivalence_injective T S h ((T.isLeftQuillenBifunctor_iff S).1 (hA.tensor T))
+    I J hI hJ f hf cB cD wB wD
 
 end GeneralCase
 

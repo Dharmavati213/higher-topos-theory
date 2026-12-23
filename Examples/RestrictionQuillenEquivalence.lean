@@ -13,6 +13,11 @@ Witnesses for HTT Proposition A.3.3.8.
   combinatorial enriched coefficient category, with independent universes.
 * The same holds for simplicial sets with the Kan–Quillen model structure as both the base and the
   coefficients, so the hypotheses are satisfiable.
+* Restriction along the collapse of the enriched walking isomorphism to the point with unit hom
+  object, a weak equivalence that is not an isomorphism, is a Quillen equivalence in both clauses,
+  for every excellent base and every combinatorial enriched coefficient category, also in the form
+  stated with `IsEnrichedModelCategory` and `IsCombinatorialModelCategory`, and for simplicial
+  sets with the Kan–Quillen model structure.
 * Restriction along a cofibrant replacement of an arbitrary small enriched category is a Quillen
   equivalence of the projective structures.
 -/
@@ -127,6 +132,103 @@ example (h : IsExcellentModelCategory V) (hT : T.IsModelCompatible) (I J : Morph
 
 end Swap
 
+section Collapse
+
+variable (V : Type u) [Category.{w} V] [MonoidalCategory V]
+
+/-- The enriched category with one object and the unit as its hom object. -/
+@[instance_reducible] def unitPointEnrichment : EnrichedCategory V PUnit.{w + 1} where
+  Hom _ _ := 𝟙_ V
+  id _ := 𝟙 _
+  comp _ _ _ := (λ_ (𝟙_ V)).hom
+  id_comp := by intros; simp
+  comp_id := by intros; simp [unitors_equal]
+  assoc := by intros; monoidal
+
+/-- The point with unit hom object, as an object of `EnrichedCat`. -/
+def unitPoint : EnrichedCat.{w, u, w} V :=
+  @EnrichedCat.of V _ _ PUnit.{w + 1} (unitPointEnrichment V)
+
+/-- The collapse of the enriched walking isomorphism to the point. -/
+def collapse : walkingIsomorphism V ⟶ unitPoint V where
+  obj _ := PUnit.unit
+  map _ _ := 𝟙 (𝟙_ V)
+  map_id x := by
+    rw [walkingIsomorphism_eId V x]
+    exact Category.comp_id _
+  map_comp x y z := by
+    rw [walkingIsomorphism_eComp V x y z]
+    exact leftUnitor_comp_id V
+
+/-- The collapse is not an isomorphism of enriched categories: it identifies the two objects. -/
+theorem not_isIso_collapse : ¬ IsIso (collapse V) := by
+  intro hiso
+  have hobj : ∀ x : WalkingIsomorphismObject.{w} V,
+      (inv (collapse V)).obj ((collapse V).obj x) = x := fun x ↦
+    congrArg (fun F : walkingIsomorphism V ⟶ walkingIsomorphism V ↦ F.obj x)
+      (IsIso.hom_inv_id (collapse V))
+  exact walkingIsomorphism_source_ne_target V
+    ((hobj .source).symm.trans (hobj .target))
+
+theorem collapse_surjective : Function.Surjective (collapse V).obj := fun _ ↦
+  ⟨.source, rfl⟩
+
+variable {V} [ModelCategory V] [(weakEquivalences V).IsMonoidal]
+
+theorem collapse_enrichedWeakEquivalence : enrichedWeakEquivalences V (collapse V) :=
+  enrichedWeakEquivalences_of_surjective V (collapse V) (collapse_surjective V) (fun _ _ ↦ by
+    change WeakEquivalence (𝟙 (𝟙_ V))
+    infer_instance)
+
+variable [SymmetricCategory V] [∀ X : V, PreservesColimit (Functor.empty.{0} V) (tensorLeft X)]
+  [∀ X : V, PreservesColimit (Functor.empty.{0} V) (tensorRight X)]
+  {A : Type a} [Category.{h} A] [EnrichedOrdinaryCategory V A] [ModelCategory A]
+  (T : EnrichedTensors V A) (S : EnrichedCotensors V A)
+
+/-- Both clauses of HTT Proposition A.3.3.8 for the collapse of the walking isomorphism, which is
+not an isomorphism, for an arbitrary excellent base and a combinatorial enriched model category
+given by the predicates of HTT Definitions A.3.1.5 and A.2.6.1. -/
+example [IsMonoidalModelCategory V] (h : IsExcellentModelCategory V)
+    (hA : IsEnrichedModelCategory V A) (hAc : IsCombinatorialModelCategory.{w} A) :
+    ¬ IsIso (collapse V) ∧
+    (∀ (_ : ModelCategory (EnrichedFunctorCategory V (walkingIsomorphism V) A))
+      (_ : ModelCategory (EnrichedFunctorCategory V (unitPoint V) A))
+      (_ : cofibrations (EnrichedFunctorCategory V (walkingIsomorphism V) A) =
+        EnrichedFunctorCategory.projectiveCofibrations)
+      (_ : cofibrations (EnrichedFunctorCategory V (unitPoint V) A) =
+        EnrichedFunctorCategory.projectiveCofibrations)
+      (fB : fibrations (EnrichedFunctorCategory V (walkingIsomorphism V) A) =
+        EnrichedFunctorCategory.projectiveFibrations)
+      (fD : fibrations (EnrichedFunctorCategory V (unitPoint V) A) =
+        EnrichedFunctorCategory.projectiveFibrations)
+      (wB : weakEquivalences (EnrichedFunctorCategory V (walkingIsomorphism V) A) =
+        EnrichedFunctorCategory.diagramWeakEquivalences)
+      (wD : weakEquivalences (EnrichedFunctorCategory V (unitPoint V) A) =
+        EnrichedFunctorCategory.diagramWeakEquivalences),
+      haveI := hAc.isLocallyPresentable
+      let q := extensionLeft_isQuillen_projective T S (collapse V) fB fD wB wD
+      q.leftDerived.IsEquivalence ∧ q.rightDerived.IsEquivalence) ∧
+    (∀ (_ : ModelCategory (EnrichedFunctorCategory V (walkingIsomorphism V) A))
+      (_ : ModelCategory (EnrichedFunctorCategory V (unitPoint V) A))
+      (cB : cofibrations (EnrichedFunctorCategory V (walkingIsomorphism V) A) =
+        EnrichedFunctorCategory.injectiveCofibrations)
+      (cD : cofibrations (EnrichedFunctorCategory V (unitPoint V) A) =
+        EnrichedFunctorCategory.injectiveCofibrations)
+      (wB : weakEquivalences (EnrichedFunctorCategory V (walkingIsomorphism V) A) =
+        EnrichedFunctorCategory.diagramWeakEquivalences)
+      (wD : weakEquivalences (EnrichedFunctorCategory V (unitPoint V) A) =
+        EnrichedFunctorCategory.diagramWeakEquivalences),
+      haveI := hAc.isLocallyPresentable
+      let q := extensionRight_isQuillen_injective T S (collapse V) cB cD wB wD
+      q.leftDerived.IsEquivalence ∧ q.rightDerived.IsEquivalence) :=
+  ⟨not_isIso_collapse V,
+    fun _ _ hcB hcD fB fD wB wD ↦ isQuillenEquivalence_projective_of_isCombinatorial T S h hA hAc
+      (collapse V) collapse_enrichedWeakEquivalence hcB hcD fB fD wB wD,
+    fun _ _ cB cD wB wD ↦ isQuillenEquivalence_injective_of_isCombinatorial T S h hA hAc
+      (collapse V) collapse_enrichedWeakEquivalence cB cD wB wD⟩
+
+end Collapse
+
 section KanQuillen
 
 open scoped SimplicialSelfEnrichment
@@ -151,6 +253,25 @@ example : (restrictionLocalization (A := SSet.{u}) (exchange SSet.{u})).IsEquiva
     simplicialEnrichedCotensors isExcellentModelCategory_kan
     simplicialEnrichedTensors_isModelCompatible SSet.modelCategoryQuillen.I
     SSet.modelCategoryQuillen.J hI hJ (exchange SSet.{u}) exchange_enrichedWeakEquivalence
+
+/-- Simplicial sets with the Kan–Quillen model structure as base and as coefficients: restriction
+along the collapse of the walking isomorphism, which is not an isomorphism, induces an equivalence
+of the localized diagram categories. -/
+example : (restrictionLocalization (A := SSet.{u}) (collapse SSet.{u})).IsEquivalence := by
+  have := isExcellentModelCategory_kan.{u}.isLocallyPresentable
+  let : IsSmall.{u} SSet.modelCategoryQuillen.I.{u} := isSmall_ofHoms _
+  have hI : SSet.modelCategoryQuillen.I.rlp = trivialFibrations SSet.{u} := by
+    rw [← SSet.rlp_monomorphisms, ← SSet.modelCategoryQuillen.cofibrations_eq, cofibrations_rlp]
+  have hJ : SSet.modelCategoryQuillen.J.rlp = fibrations SSet.{u} :=
+    SSet.modelCategoryQuillen.fibrations_eq.symm
+  have : ∀ X : SSet.{u}, PreservesColimit (Functor.empty.{0} SSet.{u}) (tensorLeft X) :=
+    fun X ↦ have := isExcellentModelCategory_kan.preservesColimits_tensorLeft X; inferInstance
+  have : ∀ X : SSet.{u}, PreservesColimit (Functor.empty.{0} SSet.{u}) (tensorRight X) :=
+    fun X ↦ have := isExcellentModelCategory_kan.preservesColimits_tensorRight X; inferInstance
+  exact restrictionLocalization_isEquivalence simplicialEnrichedTensors
+    simplicialEnrichedCotensors isExcellentModelCategory_kan
+    simplicialEnrichedTensors_isModelCompatible SSet.modelCategoryQuillen.I
+    SSet.modelCategoryQuillen.J hI hJ (collapse SSet.{u}) collapse_enrichedWeakEquivalence
 
 end KanQuillen
 
