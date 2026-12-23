@@ -1,8 +1,10 @@
 module
 
-public import HigherToposTheory.Chapter4.WeakExponentialLimit.QuillenConeTransfer
+public import HigherToposTheory.Chapter1.SmallObjectPreservation
+public import HigherToposTheory.Chapter1.QuillenEquivalenceCriterion
 public import HigherToposTheory.Chapter1.ProperModelCategories
 public import HigherToposTheory.Chapter1.AccessibleSubcategories
+import HigherToposTheory.Chapter1.WeakSaturationMinimality
 import all HigherToposTheory.Chapter1.AccessibleSmithRecognition
 import all HigherToposTheory.Chapter1.HomotopyPushout
 import HigherToposTheory.Chapter1.EnrichedQuillenEquivalence
@@ -27,6 +29,49 @@ universe u v w v' w'
 namespace HigherToposTheory.WeakExponentialLimit
 
 noncomputable section
+
+section Replacement
+
+variable {M : Type v} [Category.{w} M] [ModelCategory M]
+
+private def fromInitial : M ⥤ Arrow M where
+  obj X := Arrow.mk (initial.to X)
+  map f := Arrow.homMk (𝟙 _) f (initial.hom_ext _ _)
+  map_id _ := Arrow.hom_ext _ _ rfl rfl
+  map_comp _ _ := Arrow.hom_ext _ _ (Category.id_comp _).symm rfl
+
+variable [IsLocallyPresentable.{u} M] {I : MorphismProperty M} [IsSmall.{u} I]
+  (hI : I.rlp = trivialFibrations M)
+
+private def cofFactor : FunctorialFactorizationData (cofibrations M) (trivialFibrations M) := by
+  let data := (exists_smallObjectFactorization I).choose
+  have hL : weakSaturation.{u} I = cofibrations M := by
+    rw [weakSaturation_eq_llp_rlp_of_isLocallyPresentable, hI, trivialFibrations_llp]
+  exact
+    { Z := data.Z
+      i := data.i
+      p := data.p
+      fac := data.fac
+      hi a := hL.le _ (data.hi a)
+      hp a := hI.le _ (data.hp a) }
+
+/-- The middle objects in the factorizations of `∅ ⟶ X`. -/
+def cofReplacement : M ⥤ M := fromInitial ⋙ (cofFactor hI).Z
+
+/-- The natural trivial fibration from the cofibrant replacement. -/
+def cofProjection : cofReplacement hI ⟶ 𝟭 M where
+  app X := (cofFactor hI).p.app (fromInitial.obj X)
+  naturality _ _ f := (cofFactor hI).p.naturality (fromInitial.map f)
+
+theorem cofReplacement_cofibrant (X : M) : IsCofibrant ((cofReplacement hI).obj X) :=
+  (isCofibrant_iff_of_isInitial ((cofFactor hI).i.app (fromInitial.obj X)) initialIsInitial).2
+    ((cofibration_iff _).2 ((cofFactor hI).hi _))
+
+theorem cofProjection_trivial (X : M) :
+    Fibration ((cofProjection hI).app X) ∧ WeakEquivalence ((cofProjection hI).app X) :=
+  (mem_trivialFibrations_iff _).1 ((cofFactor hI).hp (fromInitial.obj X))
+
+end Replacement
 
 variable {M : Type v} [Category.{w} M] [ModelCategory M]
   {N : Type v'} [Category.{w'} N] [ModelCategory N]

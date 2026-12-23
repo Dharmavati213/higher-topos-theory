@@ -259,13 +259,15 @@ private theorem mono_valueTensorParameter (P : Over S) (b : coherentRealization.
   let : Mono f := Over.mono_of_mono_left f
   let := preservesMonomorphisms_twoConeStraighteningValueFunctor s
   have h := (coherentStraighteningEvaluationIso s).hom.naturality f
-  let hn : Mono (((St) ⋙ SimplicialPresheafDiagram.valueFunctor
-      (coherentUnstraighteningLabel φ s)).map f ≫ (coherentStraighteningEvaluationIso s).hom.app _) := by
+  let hn : Mono ((identityLabelStraightening S ⋙ actualValueFunctor s).map f ≫
+      (coherentStraighteningEvaluationIso s).hom.app _) := by
     rw [h]
     infer_instance
   let := hn
-  have hm : Mono (((St) ⋙ SimplicialPresheafDiagram.valueFunctor
-      (coherentUnstraighteningLabel φ s)).map f) := mono_of_mono _ ((coherentStraighteningEvaluationIso s).hom.app _)
+  have hm : Mono ((identityLabelStraightening S ⋙ actualValueFunctor s).map f) :=
+    mono_of_mono _ ((coherentStraighteningEvaluationIso s).hom.app _)
+  change Mono (((St) ⋙ SimplicialPresheafDiagram.valueFunctor
+    (coherentUnstraighteningLabel φ s)).map f) at hm
   rw [hs] at hm
   exact hm
 

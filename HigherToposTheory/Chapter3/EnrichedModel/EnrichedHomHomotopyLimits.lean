@@ -58,7 +58,8 @@ def walkingArrowFunctor : V ⥤ Enr (V := V) where
     exact comp_id _
 
 
-private theorem walkingArrow_lifting_of_hom_lifting {K L : V} (i : K ⟶ L)
+/-- Lifting on the actual Hom maps gives a lift against the corresponding walking-arrow map. -/
+theorem walkingArrow_lifting_of_hom_lifting {K L : V} (i : K ⟶ L)
     {B C : Enr (V := V)} (p : B ⟶ C)
     (hp : ∀ x y : B, HasLiftingProperty i (p.map x y)) : HasLiftingProperty (walkingArrowMap i) p where
   sq_hasLift {a b} s := by

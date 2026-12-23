@@ -78,7 +78,7 @@ theorem coherentUnstraighteningEnrichedFunctor_map_weakEquivalence (F G : D)
     (hFKan : ∀ b, (F.presheaf.value b).KanComplex)
     (hGKan : ∀ b, (G.presheaf.value b).KanComplex) :
     simplicialGeometricWeakEquivalences ((coherentUnstraighteningEnrichedFunctor φ).map F G) := by
-  obtain ⟨M, hC, hW, _, q, hq⟩ := exists_coherentStraighteningQuillenEquivalence S
+  obtain ⟨M, hC, hW, _, q, hq⟩ := exists_coherentStraighteningQuillenEquivalence_id S
   let := M
   let := SimplicialPresheafDiagram.projectiveModelCategory (coherentRealization.obj S)
   let := kanQuillenModelCategory.{u}
@@ -87,7 +87,7 @@ theorem coherentUnstraighteningEnrichedFunctor_map_weakEquivalence (F G : D)
   let P := (Un).obj F
   let R := (Un).obj G
   let : IsCofibrant P := slice_isCofibrant hC P
-  let : IsFibrant R := rightFibrant q G
+  let : IsFibrant R := IsQuillenAdjunction.isFibrant_obj q G
   let qa := SimplicialPresheafDiagram.isQuillenAdjunction_tensorHom F hF
   let qb := isQuillenAdjunction_sliceTensorHom P hC hW
     SSet.modelCategoryQuillen.cofibrations_eq rfl
@@ -103,7 +103,7 @@ theorem coherentUnstraighteningEnrichedFunctor_map_weakEquivalence (F G : D)
   intro K hK
   let : IsCofibrant ((sliceSimplicialTensor S K).obj P) := slice_isCofibrant hC _
   let : IsFibrant (SimplicialPresheaf.enrichedMapping F.presheaf G.presheaf) :=
-    rightFibrant qa G
+    IsQuillenAdjunction.isFibrant_obj qa G
   let t := coherentStraighteningTensorMate P K ≫ SimplicialPresheafDiagram.tensorMap c (𝟙 K)
   have ht : WeakEquivalence t := by
     apply (weakEquivalence_iff _).2
@@ -116,26 +116,26 @@ theorem coherentUnstraighteningEnrichedFunctor_map_weakEquivalence (F G : D)
       (coherentStraighteningTensorMate_weakEquivalence P K x)
       (simplicialGeometricWeakEquivalences_tensor _ _ (hwc x) (simplicialGeometricWeakEquivalences.id_mem _))
   let : IsIso ((Q[D]).map t) := (weakEquivalence_iff_localization_isIso _).1 ht
-  let e := (quillenLocalizedHomEquiv qa K G).symm.trans
+  let e := (localizedHomEquiv qa K G).symm.trans
     ((Iso.homCongr (asIso ((Q[D]).map t)).symm (Iso.refl _)).trans
-      ((quillenLocalizedHomEquiv q ((sliceSimplicialTensor S K).obj P) G).trans
-        (quillenLocalizedHomEquiv qb K R)))
+      ((localizedHomEquiv q ((sliceSimplicialTensor S K).obj P) G).trans
+        (localizedHomEquiv qb K R)))
   suffices he : (fun g : (Q[SSet.{u}]).obj K ⟶ (Q[SSet.{u}]).obj
       (SimplicialPresheaf.enrichedMapping F.presheaf G.presheaf) ↦
       g ≫ (Q[SSet.{u}]).map m) = e from he ▸ e.bijective
   funext g
   obtain ⟨f, rfl⟩ := map_surjective_of_isLocalization (Q[SSet.{u}]) K _ g
   let v := (SimplicialPresheafDiagram.tensorMappingHomEquiv F G K).symm f
-  have hv : quillenLocalizedHomEquiv qa K G ((Q[D]).map v) = (Q[SSet.{u}]).map f := by
-    rw [quillenLocalizedHomEquiv_map, SimplicialPresheafDiagram.tensorHomAdjunction_homEquiv]
+  have hv : localizedHomEquiv qa K G ((Q[D]).map v) = (Q[SSet.{u}]).map f := by
+    rw [localizedHomEquiv_map, SimplicialPresheafDiagram.tensorHomAdjunction_homEquiv]
     exact congrArg ((Q[SSet.{u}]).map) (Equiv.apply_symm_apply _ _)
   rw [← hv]
   simp only [e, Equiv.trans_apply, Equiv.symm_apply_apply]
-  change _ = quillenLocalizedHomEquiv qb K R
-    (quillenLocalizedHomEquiv q ((sliceSimplicialTensor S K).obj P) G
+  change _ = localizedHomEquiv qb K R
+    (localizedHomEquiv q ((sliceSimplicialTensor S K).obj P) G
       ((Q[D]).map t ≫ (Q[D]).map v ≫ 𝟙 _))
-  rw [Category.comp_id, ← (Q[D]).map_comp, hv, quillenLocalizedHomEquiv_map q,
-    quillenLocalizedHomEquiv_map qb, ← (Q[SSet.{u}]).map_comp]
+  rw [Category.comp_id, ← (Q[D]).map_comp, hv, localizedHomEquiv_map q,
+    localizedHomEquiv_map qb, ← (Q[SSet.{u}]).map_comp]
   congr 1
   rw [sliceTensorHomAdjunction_homEquiv]
   apply (Equiv.eq_symm_apply (sliceSimplicialMappingHomEquiv P R K)).2

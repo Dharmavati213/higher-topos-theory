@@ -1,8 +1,9 @@
 module
 
 public import HigherToposTheory.Chapter4.WeakExponentialLimit.DuggerComparison
-import all HigherToposTheory.Chapter4.WeakExponentialLimit.BifibrantRealization
+import all HigherToposTheory.Chapter4.WeakExponentialLimit.DuggerComparison
 import HigherToposTheory.Chapter3.EnrichedModel.CardinalSurjectivity
+import HigherToposTheory.Chapter3.EnrichedModel.BaseWeakTests
 
 /-!
 # Accessibility for the localization step of HTT A.3.6.15

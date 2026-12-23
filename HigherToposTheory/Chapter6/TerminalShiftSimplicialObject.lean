@@ -88,7 +88,7 @@ abbrev indexShift : Index.{u} ⥤ Index.{u} :=
 /-- Compare the nerve of the opposite ordinal category with the opposite nerve. -/
 abbrev indexIso := nerveOpIso (AsSmall.{u} SimplexCategory)
 
-open CechShiftedSquares (Interval edgeFunctor yonedaEquiv_symm_mk₁)
+open CechShiftedSquares (edgeFunctor yonedaEquiv_symm_mk₁)
 
 /-- The ordinary comparison as an interval of endofunctors of the ordinal index. -/
 @[expose] def arrowCurried : ULift.{u} (Fin 2) ⥤ (Index.{u} ⥤ Index.{u}) :=
@@ -108,7 +108,7 @@ private theorem arrow_restrict (i : Fin 2) :
   apply ConcreteCategory.hom_ext
   intro x
   refine ComposableArrows.ext (fun _ ↦ rfl) (fun a ha ↦ ?_)
-  have h (g : (ULift.up i : Interval.{u}) ⟶ ULift.up i) :
+  have h (g : (ULift.up i : ULift.{u} (Fin 2)) ⟶ ULift.up i) :
       arrowCurried.{u}.map g = 𝟙 _ := by
     rw [Subsingleton.elim g (𝟙 _), CategoryTheory.Functor.map_id]
   change (arrowCurried.{u}.map (_ : ULift.up i ⟶ ULift.up i)).app _ ≫
@@ -126,7 +126,7 @@ private abbrev FaceCone := Join PointCat.{u} FaceCospan.{u}
 private def squareFunctor {a b : Index.{u}} (g : a ⟶ b) :
     FaceCone.{u} ⥤ Index.{u} :=
   coneToSquarePoset ⋙ squarePosetToProd ⋙
-    (𝟭 Interval.{u}).prod (edgeFunctor g) ⋙ Functor.uncurry.obj arrowCurried.{u}
+    (𝟭 (ULift.{u} (Fin 2))).prod (edgeFunctor g) ⋙ Functor.uncurry.obj arrowCurried.{u}
 
 private abbrev edge {a b : Index.{u}} (g : a ⟶ b) : (Δ[1] : SSet.{u}) ⟶ nerve Index.{u} :=
   SSet.yonedaEquiv.symm (ComposableArrows.mk₁ g)
@@ -140,8 +140,9 @@ private theorem square_eq {a b : Index.{u}} (g : a ⟶ b) :
       ((Δ[1] : SSet.{u}) ◁ ((stdSimplex.isoNerve.{u} 1).hom ≫ nerveMap (edgeFunctor g))) ≫
           arrow =
         ((stdSimplex.isoNerve.{u} 1).hom ⊗ₘ (stdSimplex.isoNerve.{u} 1).hom) ≫
-          nerveProdComparison Interval.{u} Interval.{u} ≫
-            nerveMap ((𝟭 Interval.{u}).prod (edgeFunctor g) ⋙ Functor.uncurry.obj arrowCurried.{u}) :=
+          nerveProdComparison (ULift.{u} (Fin 2)) (ULift.{u} (Fin 2)) ≫
+            nerveMap ((𝟭 (ULift.{u} (Fin 2))).prod (edgeFunctor g) ⋙
+              Functor.uncurry.obj arrowCurried.{u}) :=
     rfl
   rw [h, ← Category.assoc ((stdSimplex.isoNerve.{u} 1).hom ⊗ₘ (stdSimplex.isoNerve.{u} 1).hom),
     tensorHom_isoNerve_comp_nerveProdComparison, Category.assoc]
@@ -412,10 +413,12 @@ theorem terminalShift_augmentationVertex (U : SimplicialObjectIn C) :
   rw [hp]
   rfl
 
-private theorem terminalShift_vertex_cartesian [C.Quasicategory] {U : SimplicialObjectIn C}
-    (hU : IsGroupoidObject U) (n : ℕ) (j : Fin (n + 1)) :
+private theorem terminalShift_vertex_cartesian_iff [C.Quasicategory] (U : SimplicialObjectIn C)
+    (n : ℕ) (j : Fin (n + 1)) :
     IsCartesianEdge (arrowEndpoint C 1)
-      (edge (vertex n j) ≫ curry (arrow ≫ TerminalShift.indexIso.hom ≫ U)) := by
+        (edge (vertex n j) ≫ curry (arrow ≫ TerminalShift.indexIso.hom ≫ U)) ↔
+      IsLimitDiagram (SimplicialObjectRestriction.faceSquareDiagram U
+        (CechShiftedSquares.initialFace n) (vertexFace j) j.castSucc (vertexFace_inter j)) := by
   rw [isCartesianEdge_arrowTarget_iff_isLimitDiagram_faceSquareShapeIso,
     uncurry_natural_left, uncurry_curry]
   have h := congrArg (· ≫ TerminalShift.indexIso.hom ≫ U) (square_eq (vertex n j))
@@ -423,8 +426,14 @@ private theorem terminalShift_vertex_cartesian [C.Quasicategory] {U : Simplicial
   rw [← Category.assoc (faceSquareShapeIso.hom), Category.assoc,
     h, ← faceVertexFunctor_eq, ← faceFunctor_eq_diagram,
     isLimitDiagram_mySquare_iff_faceSquareDiagram U _ _ _ (vertexFace_inter j)]
-  exact (isGroupoidObject_iff_faceSquare U).1 hU (n + 1) _ _ _ (vertexFace_union j)
-    (vertexFace_inter j)
+
+private theorem terminalShift_vertex_cartesian [C.Quasicategory] {U : SimplicialObjectIn C}
+    (hU : IsGroupoidObject U) (n : ℕ) (j : Fin (n + 1)) :
+    IsCartesianEdge (arrowEndpoint C 1)
+      (edge (vertex n j) ≫ curry (arrow ≫ TerminalShift.indexIso.hom ≫ U)) :=
+  (terminalShift_vertex_cartesian_iff U n j).2
+    ((isGroupoidObject_iff_faceSquare U).1 hU (n + 1) _ _ _ (vertexFace_union j)
+      (vertexFace_inter j))
 
 set_option backward.isDefEq.respectTransparency false in
 /-- HTT Lemma 6.1.3.17(2). The inclusion-induced transformation of a shifted

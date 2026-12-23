@@ -2,6 +2,7 @@ module
 
 public import HigherToposTheory.Chapter4.WeakExponentialLimit.DuggerAccessibility
 public import HigherToposTheory.Chapter1.LocalEquivalenceMappingFibrations
+public import HigherToposTheory.Chapter1.EnrichedQuillenEquivalence
 import all HigherToposTheory.Chapter1.LocalEquivalenceMappingFibrations
 import all HigherToposTheory.Chapter1.LabeledResolutionLatchingLifts
 import all HigherToposTheory.Chapter1.DiagramModelPostcomposition
