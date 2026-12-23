@@ -6,7 +6,6 @@ import HigherToposTheory.Chapter5.ReedyInfinityLatching
 import HigherToposTheory.Chapter5.ReedyInfinityStageExtension
 import LeanFormalizations.Quasicategories.HomotopyCategoryEdges
 import LeanFormalizations.InfinityCosmos.QuasicategoryHomotopyCategories
-import Mathlib.CategoryTheory.SingleObj
 
 /-!
 # Simplicial objects of an ∞-category up to a finite degree
@@ -17,10 +16,11 @@ simplicial object up to degree `n` of an ∞-category is a simplicial object up 
 with a factorization of the canonical edge from its `n`-th latching object to its `n`-th matching
 object.
 
-The hypothesis on endomorphisms cannot be dropped. For the additive monoid of natural numbers as a
-category with one object, with every map on the left and the identity on the right, restriction to
-the join is not a categorical equivalence: the diagrams with the value `1` and with the value `0`
-on the generator have the same restriction.
+The hypothesis on endomorphisms cannot be dropped, even for diagrams of sets. For the additive
+monoid of natural numbers as a category with one object, with every map on the left and the
+identity on the right, restriction to the join is not a categorical equivalence. The trivial action
+on a set with two elements and the action that exchanges them have the same restriction, but there
+is no equivariant map from the first to the second.
 -/
 
 namespace HigherToposTheory.Examples.ReedyInfinityStageExtension
@@ -132,17 +132,27 @@ end SimplicialObjects
 
 section Counterexample
 
-private abbrev NatEnd := SingleObj (Multiplicative ℕ)
+/-- The additive monoid of natural numbers as a category with one object. -/
+private def NatEnd : Type 1 := PUnit
+
+private instance : Unique NatEnd := inferInstanceAs (Unique PUnit)
+
+private instance : SmallCategory NatEnd where
+  Hom _ _ := ULift.{1} ℕ
+  id _ := ⟨0⟩
+  comp f g := ⟨f.down + g.down⟩
+  id_comp f := congrArg ULift.up (Nat.zero_add f.down)
+  comp_id f := congrArg ULift.up (Nat.add_zero f.down)
+  assoc f g h := congrArg ULift.up (Nat.add_assoc f.down g.down h.down)
 
 private def natEndReedy : ReedyCategory NatEnd where
   left := ⊤
   right := MorphismProperty.isomorphisms NatEnd
   factorizationSystem := IsOrthogonalFactorizationSystem.top_isomorphisms
   iso_eqToHom {a b} f h := by
-    have eq := IsIso.hom_inv_id f
-    change Multiplicative.toAdd (inv f : Multiplicative ℕ) + Multiplicative.toAdd f = 0 at eq
-    cases a; cases b
-    exact ⟨rfl, (Nat.add_eq_zero_iff.mp eq).2⟩
+    have eq : f.down + (inv f).down = 0 := congrArg ULift.down (IsIso.hom_inv_id f)
+    obtain rfl := Subsingleton.elim a b
+    exact ⟨rfl, congrArg ULift.up (Nat.add_eq_zero_iff.mp eq).1⟩
   wellFounded_step := ⟨fun X ↦ ⟨X, fun Y h ↦ ((reedyStep_iff.mp h).1 (Subsingleton.elim Y X)).elim⟩⟩
 
 private def natEndFiltration : GoodFiltration natEndReedy where
@@ -162,34 +172,49 @@ private theorem not_earlier (X : NatEnd) : ¬ natEndFiltration.earlier stageZero
   change (natEndFiltration.stage X).val < 0 at h
   exact not_lt_bot h
 
-/-- The number that labels an edge of the nerve. -/
-private def label (e : (nerve NatEnd) _⦋1⦌) : ℕ :=
-  Multiplicative.toAdd (e.hom : Multiplicative ℕ)
+/-- The category of sets, with its sets of maps lifted to the universe of its objects. -/
+private abbrev Sets : Type 1 := ULiftHom.{1} Type
 
-private theorem label_face (s : (nerve NatEnd) _⦋2⦌) :
-    label ((nerve NatEnd).δ 1 s) = label ((nerve NatEnd).δ 2 s) + label ((nerve NatEnd).δ 0 s) := by
-  let s' : ComposableArrows NatEnd 2 := s
-  have h : s'.map (homOfLE (show (0 : Fin 3) ≤ 2 by decide)) =
-      s'.map (homOfLE (show (0 : Fin 3) ≤ 1 by decide)) ≫
-        s'.map (homOfLE (show (1 : Fin 3) ≤ 2 by decide)) := by
-    rw [← Functor.map_comp]
-    rfl
-  exact (congrArg (fun x : Multiplicative ℕ ↦ Multiplicative.toAdd x) h).trans (Nat.add_comm _ _)
+/-- The set with two elements on which the generator acts by `f`. -/
+private def action (f : Bool → Bool) : NatEnd ⥤ Sets where
+  obj _ := ULiftHom.objUp Bool
+  map n := ⟨↾(f^[n.down])⟩
+  map_id _ := rfl
+  map_comp m n := by
+    apply ULift.ext
+    ext x
+    change f^[m.down + n.down] x = f^[n.down] (f^[m.down] x)
+    rw [Nat.add_comm]
+    exact Function.iterate_add_apply f n.down m.down x
 
-/-- The unique vertex of the point. -/
-private def pt : (Δ[0] : SSet.{0}) _⦋0⦌ := yonedaEquiv (𝟙 _)
+/-- The arrow of sets given by an edge of the nerve. -/
+private def arrow (e : (nerve Sets) _⦋1⦌) : Arrow Type :=
+  Arrow.mk (ULiftHom.down.map (ComposableArrows.hom e))
 
-private theorem label_prism {Z : SSet.{0}} (H : (Δ[1] : SSet.{0}) ⊗ Z ⟶ nerve NatEnd)
-    (t : Z _⦋1⦌) (ht : Z.δ 0 t = Z.δ 1 t) :
-    label (((stdSimplex.δ (1 : Fin 2) ▷ Z) ≫ H).app _ ((Δ[0] : SSet.{0}).σ 0 pt, t)) =
-      label (((stdSimplex.δ (0 : Fin 2) ▷ Z) ≫ H).app _ ((Δ[0] : SSet.{0}).σ 0 pt, t)) := by
-  let D := (Δ[1] : SSet.{0})
+private theorem no_square {A B D A' B' D' : Type} (f : A ⟶ B) (g : B ⟶ D) (f' : A' ⟶ B')
+    (g' : B' ⟶ D') (h₁ : Arrow.mk f = Arrow.mk (↾(id : Bool → Bool)))
+    (h₂ : Arrow.mk g = Arrow.mk f') (h₃ : Arrow.mk (f ≫ g) = Arrow.mk (f' ≫ g'))
+    (h₄ : Arrow.mk g' = Arrow.mk (↾not)) : False := by
+  cases h₁
+  cases h₄
+  cases h₂
+  have h := (Arrow.mk_inj _ _).1 h₃
+  have h' : f' true = !(f' true) := congrArg (fun k : Bool ⟶ Bool ↦ k true) h
+  cases h'' : f' true <;> simp [h''] at h'
+
+/-- A prism over an edge cannot have the identity and the exchange of two elements as its ends. -/
+private theorem no_prism {Z : SSet.{1}} (H : (Δ[1] : SSet.{1}) ⊗ Z ⟶ nerve Sets)
+    (t : Z _⦋1⦌) (ht : Z.δ 0 t = Z.δ 1 t)
+    (h₀ : arrow (((stdSimplex.δ (1 : Fin 2) ▷ Z) ≫ H).app _
+      ((Δ[0] : SSet.{1}).σ 0 (yonedaEquiv (𝟙 _)), t)) =
+      Arrow.mk (↾(id : Bool → Bool)))
+    (h₁ : arrow (((stdSimplex.δ (0 : Fin 2) ▷ Z) ≫ H).app _
+      ((Δ[0] : SSet.{1}).σ 0 (yonedaEquiv (𝟙 _)), t)) =
+      Arrow.mk (↾not)) : False := by
+  let D := (Δ[1] : SSet.{1})
   let ι : D _⦋1⦌ := yonedaEquiv (𝟙 _)
   let s₁ : (D ⊗ Z) _⦋2⦌ := (D.σ 0 ι, Z.σ 1 t)
   let s₂ : (D ⊗ Z) _⦋2⦌ := (D.σ 1 ι, Z.σ 0 t)
-  have h₁ := label_face (H.app _ s₁)
-  have h₂ := label_face (H.app _ s₂)
-  simp only [← δ_naturality_apply] at h₁ h₂
   have e₁₁ : (D ⊗ Z).δ 1 s₁ = (ι, t) :=
     Prod.ext (D.δ_comp_σ_succ_apply 0 ι) (Z.δ_comp_σ_self_apply 1 t)
   have e₁₂ : (D ⊗ Z).δ 2 s₁ = (D.σ 0 (D.δ 1 ι), t) :=
@@ -202,23 +227,35 @@ private theorem label_prism {Z : SSet.{0}} (H : (Δ[1] : SSet.{0}) ⊗ Z ⟶ ner
     Prod.ext (D.δ_comp_σ_succ_apply 1 ι) (Z.δ_comp_σ_of_gt_apply (i := 1) (j := 0) (by decide) t)
   have e₂₀ : (D ⊗ Z).δ 0 s₂ = (D.σ 0 (D.δ 0 ι), t) :=
     Prod.ext (D.δ_comp_σ_of_le_apply (i := 0) (j := 0) (by decide) ι) (Z.δ_comp_σ_self_apply 0 t)
-  rw [e₁₁, e₁₂, e₁₀] at h₁
-  rw [e₂₁, e₂₂, e₂₀] at h₂
-  rw [ht] at h₁
-  have h := h₁.symm.trans (h₂.trans (Nat.add_comm _ _))
-  exact Nat.add_right_cancel h
+  obtain ⟨A, B, E, f, g, h⟩ := ComposableArrows.mk₂_surjective (H.app _ s₁)
+  obtain ⟨A', B', E', f', g', h'⟩ := ComposableArrows.mk₂_surjective (H.app _ s₂)
+  have k (s : (D ⊗ Z) _⦋2⦌) (i : Fin 3) : (nerve Sets).δ i (H.app _ s) =
+      H.app _ ((D ⊗ Z).δ i s) := (δ_naturality_apply H i s).symm
+  refine no_square (ULiftHom.down.map f) (ULiftHom.down.map g) (ULiftHom.down.map f')
+    (ULiftHom.down.map g') ?_ ?_ ?_ ?_
+  · refine Eq.trans ?_ h₀
+    change arrow ((nerve Sets).δ 2 (ComposableArrows.mk₂ f g)) = _
+    rw [← h, k, e₁₂]
+    rfl
+  · change arrow ((nerve Sets).δ 0 (ComposableArrows.mk₂ f g)) =
+      arrow ((nerve Sets).δ 2 (ComposableArrows.mk₂ f' g'))
+    rw [← h, ← h', k, k, e₁₀, e₂₂, ht]
+  · change arrow ((nerve Sets).δ 1 (ComposableArrows.mk₂ f g)) =
+      arrow ((nerve Sets).δ 1 (ComposableArrows.mk₂ f' g'))
+    rw [← h, ← h', k, k, e₁₁, e₂₁]
+  · refine Eq.trans ?_ h₁
+    change arrow ((nerve Sets).δ 0 (ComposableArrows.mk₂ f' g')) = _
+    rw [← h', k, e₂₀]
+    rfl
 
-private abbrev stageInclusion : natEndFiltration.Stage stageZero ⥤ NatEnd :=
-  (natEndFiltration.atStage stageZero).ι
-
-private abbrev stageConstant : natEndFiltration.Stage stageZero ⥤ NatEnd :=
-  (Functor.const _).obj (SingleObj.star _)
+private abbrev stageAction (f : Bool → Bool) : natEndFiltration.Stage stageZero ⥤ Sets :=
+  (natEndFiltration.atStage stageZero).ι ⋙ action f
 
 /-- The empty diagram on the earlier subcategory. -/
-private abbrev emptyDiagram : nerve (natEndFiltration.Lower stageZero) ⟶ nerve NatEnd :=
-  nerveMap (natEndFiltration.earlier stageZero).ι
+private abbrev emptyDiagram : nerve (natEndFiltration.Lower stageZero) ⟶ nerve Sets :=
+  nerveMap ((natEndFiltration.earlier stageZero).ι ⋙ action id)
 
-private theorem lower_hom_ext {Z : SSet.{0}} (f g : nerve (natEndFiltration.Lower stageZero) ⟶ Z) :
+private theorem lower_hom_ext {Z : SSet.{1}} (f g : nerve (natEndFiltration.Lower stageZero) ⟶ Z) :
     f = g := by
   apply SSet.hom_ext
   intro d
@@ -226,9 +263,9 @@ private theorem lower_hom_ext {Z : SSet.{0}} (f g : nerve (natEndFiltration.Lowe
   intro s
   exact (not_earlier _ (s.obj 0).property).elim
 
-private theorem join_functor_eq :
-    natEndFiltration.stageJoinFunctor stageZero ⋙ stageInclusion =
-      natEndFiltration.stageJoinFunctor stageZero ⋙ stageConstant := by
+private theorem join_functor_eq (f g : Bool → Bool) :
+    natEndFiltration.stageJoinFunctor stageZero ⋙ stageAction f =
+      natEndFiltration.stageJoinFunctor stageZero ⋙ stageAction g := by
   refine CategoryTheory.Functor.ext (fun _ ↦ rfl) fun a b k ↦ ?_
   rcases a with (a | a) | a
   · exact (not_earlier _ a.property).elim
@@ -238,14 +275,14 @@ private theorem join_functor_eq :
     · exact (not_earlier _ b.property).elim
   · exact (not_earlier _ a.property).elim
 
-private theorem join_eq :
-    natEndFiltration.stageJoinMap stageZero ≫ nerveMap stageInclusion =
-      natEndFiltration.stageJoinMap stageZero ≫ nerveMap stageConstant := by
-  have h := congrArg (fun G ↦ nerveMap G) join_functor_eq
+private theorem join_eq (f g : Bool → Bool) :
+    natEndFiltration.stageJoinMap stageZero ≫ nerveMap (stageAction f) =
+      natEndFiltration.stageJoinMap stageZero ≫ nerveMap (stageAction g) := by
+  have h := congrArg (fun G ↦ nerveMap G) (join_functor_eq f g)
   simp only [ReedyCategory.GoodFiltration.stageJoinMap, Category.assoc]
   congr 2
 
-private theorem exists_edge_of_map_eq {A B : SSet.{0}} [A.Quasicategory] [B.Quasicategory]
+private theorem exists_edge_of_map_eq {A B : SSet.{1}} [A.Quasicategory] [B.Quasicategory]
     {f : A ⟶ B} (hf : categoricalEquivalences f) {x y : A _⦋0⦌} (h : f.app _ x = f.app _ y) :
     Nonempty (A.Edge x y) := by
   have := isEquivalence_hoFunctor_map_of_categoricalEquivalences hf
@@ -256,17 +293,19 @@ private theorem exists_edge_of_map_eq {A B : SSet.{0}} [A.Quasicategory] [B.Quas
   exact ⟨e⟩
 
 /-- Without the hypothesis on endomorphisms, restriction to the join is not a categorical
-equivalence, even with values in the nerve of a category. -/
-theorem not_categoricalEquivalences_stageExtensionsRestrict :
-    ¬ ∀ {J : Type} [SmallCategory J] {R : ReedyCategory J} (F : GoodFiltration R)
-      (β : Set.Iio F.length) {C : SSet.{0}} [C.Quasicategory] (X : nerve (F.Lower β) ⟶ C),
-        categoricalEquivalences (F.stageExtensionsRestrict β X) := by
+equivalence, even for diagrams with values in the category of sets, which has all small limits and
+colimits. -/
+theorem exists_not_categoricalEquivalences_stageExtensionsRestrict :
+    ∃ (J : Type 1) (_ : SmallCategory J) (R : ReedyCategory J) (F : GoodFiltration R)
+      (β : Set.Iio F.length) (X : nerve (F.Lower β) ⟶ nerve Sets),
+        ¬ categoricalEquivalences (F.stageExtensionsRestrict β X) := by
+  refine ⟨NatEnd, inferInstance, natEndReedy, natEndFiltration, stageZero, emptyDiagram, ?_⟩
   intro h
   let F := natEndFiltration
   let β := stageZero
   let e := diagramExtensionsVertexEquiv (nerveMap (F.lowerToStage β)) emptyDiagram
-  let x₀ := e.symm ⟨nerveMap stageInclusion, lower_hom_ext _ _⟩
-  let x₁ := e.symm ⟨nerveMap stageConstant, lower_hom_ext _ _⟩
+  let x₀ := e.symm ⟨nerveMap (stageAction id), lower_hom_ext _ _⟩
+  let x₁ := e.symm ⟨nerveMap (stageAction not), lower_hom_ext _ _⟩
   have hx : (F.stageExtensionsRestrict β emptyDiagram).app _ x₀ =
       (F.stageExtensionsRestrict β emptyDiagram).app _ x₁ := by
     apply (diagramExtensionsVertexEquiv _ _).injective
@@ -274,10 +313,10 @@ theorem not_categoricalEquivalences_stageExtensionsRestrict :
     rw [F.stageExtensionsRestrict_vertex, F.stageExtensionsRestrict_vertex]
     change F.stageJoinMap β ≫ (e x₀).val = F.stageJoinMap β ≫ (e x₁).val
     rw [Equiv.apply_symm_apply, Equiv.apply_symm_apply]
-    exact join_eq
+    exact join_eq id not
   have := F.quasicategory_stageExtensions β emptyDiagram
   have := F.quasicategory_joinExtensions β (F.lowerJoinMap β ≫ emptyDiagram)
-  obtain ⟨k⟩ := exists_edge_of_map_eq (h F β emptyDiagram) hx
+  obtain ⟨k⟩ := exists_edge_of_map_eq h hx
   let H := (diagramExtensionsHomEquiv (nerveMap (F.lowerToStage β)) emptyDiagram Δ[1]
     (yonedaEquiv.symm k.edge)).val
   have hH (i : Fin 2) (x : (F.stageExtensions β emptyDiagram) _⦋0⦌)
@@ -286,11 +325,13 @@ theorem not_categoricalEquivalences_stageExtensionsRestrict :
     rw [← diagramExtensionsHomEquiv_naturality, ← diagramExtensionsHomEquiv_vertex, ← hi]
     congr 2
     exact stdSimplex.δ_comp_yonedaEquiv_symm _ _
-  let s : F.stageStar β ⟶ F.stageStar β := ObjectProperty.homMk (Multiplicative.ofAdd 1)
+  let s : F.stageStar β ⟶ F.stageStar β := ObjectProperty.homMk (ULift.up 1)
   let t : (nerve (F.Stage β)) _⦋1⦌ := ComposableArrows.mk₁ s
-  have hp := label_prism H t (nerveEquiv.injective rfl)
-  rw [hH 1 x₀ k.src_eq, hH 0 x₁ k.tgt_eq, Equiv.apply_symm_apply, Equiv.apply_symm_apply] at hp
-  exact Nat.one_ne_zero hp
+  refine no_prism H t (nerveEquiv.injective rfl) ?_ ?_
+  · rw [hH 1 x₀ k.src_eq, Equiv.apply_symm_apply]
+    rfl
+  · rw [hH 0 x₁ k.tgt_eq, Equiv.apply_symm_apply]
+    rfl
 
 end Counterexample
 
