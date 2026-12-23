@@ -15,13 +15,16 @@ to concrete non-trivial inputs:
 
 1. `ℚ × ℚ` over trivially valued `ℚ`: `ProductPoints (trivialLaws ℚ)` is homeomorphic to `Bool`.
 2. Non-trivial contravariant pullback: the coordinate swap automorphism of `ℚ × ℚ` pulls
-   `leftPoint` to `rightPoint` and `rightPoint` to `leftPoint`, with strict composition `pull_comp`.
+   `leftPoint` to `rightPoint` and `rightPoint` to `leftPoint` via `pull`.
 3. Clipped separation: on `ℚ × ℚ`, `(1, 0)` agrees on both points at threshold `(1/2)^0 = 1`
    and separates them at threshold `(1/2)^3 = 1/8`.
 4. Split zero-dimensional spectrum on `Fin 3 → K` (for arbitrary control `N`) and nilpotent killing
    on the nonreduced ring `ZMod 4` (`2 ≠ 0` and `p 2 = 0`).
-5. General nonsplit Artinian finite-dimensional witness on `ℚ_[2] × ℚ_[2]` (over the complete
-   nontrivially normed nonarchimedean field `ℚ_[2]`), which is nonempty, finite, discrete, and of
+5. Nonempty split test of the finite-dimensional Artinian theorem
+   (`ResidueSupport.finite_discrete_of_finiteDimensional`,
+   `ResidueSupport.hasCoveringDimLE_zero_of_finiteDimensional`) on `ℚ_[2] × ℚ_[2]` over the
+   complete nontrivially normed nonarchimedean field `ℚ_[2]` (`ℚ_[2] × ℚ_[2]` is split and reduced,
+   though the theorem itself requires neither): the spectrum is nonempty, finite, discrete, and of
    covering dimension `≤ 0`.
 -/
 
@@ -86,10 +89,12 @@ example {p : ZMod 4 → ℝ} (L : Laws (RingHom.id (ZMod 4)) p p) :
   · decide
   · exact ResidueSupport.nil_eval L (show IsNilpotent (2 : ZMod 4) from ⟨2, by decide⟩)
 
-/-- Nonempty witness for the general finite-dimensional Artinian theorem over a complete
-nontrivially normed nonarchimedean field `ℚ_[2]`: the `2`-adic absolute value satisfies `Laws`,
-giving a real point in `Points (algebraMap ℚ_[2] (ℚ_[2] × ℚ_[2])) norm N`, and the spectrum is
-finite, discrete, and has covering dimension `≤ 0`. -/
+/-- Nonempty split test of the general finite-dimensional Artinian theorem
+(`ResidueSupport.finite_discrete_of_finiteDimensional`,
+`ResidueSupport.hasCoveringDimLE_zero_of_finiteDimensional`) over the complete nontrivially
+normed nonarchimedean field `ℚ_[2]`: `ℚ_[2] × ℚ_[2]` is split and reduced, the `2`-adic absolute
+value satisfies `Laws` giving a real point in `Points (algebraMap ℚ_[2] (ℚ_[2] × ℚ_[2])) norm N`,
+and the spectrum is finite, discrete, and has covering dimension `≤ 0`. -/
 example :
     letI : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     let l : Laws (RingHom.id ℚ_[2]) (fun c => ‖c‖) (fun c => ‖c‖) :=

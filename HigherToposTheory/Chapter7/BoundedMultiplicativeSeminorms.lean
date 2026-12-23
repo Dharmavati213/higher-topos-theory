@@ -29,7 +29,7 @@ import Mathlib.Topology.Order.Compact
 Reusable topological and analytic ingredients for the Berkovich description `(B2)` preceding
 [HTT Proposition 7.3.6.10](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=802)
 (April 9, 2017 IAS PDF pp. 801–802, printed pp. 783–784; cf. also Achinger,
-*Introduction to Non-Archimedean Geometry*, §7):
+*Introduction to Non-Archimedean Geometry*, §12.5.1, Def. 12.5.12, p. 105):
 
 1. **Compact Hausdorff space of bounded multiplicative seminorms (`Points`)**:
    For a ring `A` equipped with a nonnegative submultiplicative real control `N : Control A`
