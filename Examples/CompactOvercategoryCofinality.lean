@@ -11,9 +11,11 @@ import HigherToposTheory.Chapter6.ZeroTopoiLocales
 /-!
 HTT Lemma 5.4.6.1 for the poset `Set ℕ` of subsets of `ℕ`, at `κ = τ = ℵ₀`. The compact objects
 of its nerve are the finite subsets, and every subset is the filtered colimit of its finite
-subsets, so the nerve is `ℵ₀`-accessible. The functor `A ↦ {2 n | n ∈ A}` preserves unions and
-finite subsets. At the noncompact object `ℕ`, the lemma says that finite subsets of `ℕ` are cofinal
-among finite sets of even numbers. The colimit over the latter is then computed on the former.
+subsets, so the nerve is `ℵ₀`-accessible. The functor `A ↦ {n | ⌊n / 2⌋ ∈ A}` preserves unions and
+finite subsets, and its values are the unions of pairs `{2 k, 2 k + 1}`. At the noncompact object
+`ℕ`, the lemma says that finite unions of pairs are cofinal among all finite subsets of `ℕ`. They
+form a proper part, since `{0}` is not a union of pairs. As a consequence, the colimit over all
+finite subsets of a functor that does not preserve unions is computed on the unions of pairs.
 -/
 
 open CategoryTheory Limits Opposite SSet
@@ -202,112 +204,161 @@ private theorem compact_iff_finite (A : Set ℕ) :
   refine (forget_property F).1.subset ((leOfHom u).trans (le_of_eq ?_))
   exact congrArg nerveEquiv hF
 
-/-! ### Doubling -/
+/-! ### Unions of pairs -/
 
-/-- The functor `A ↦ {2 n | n ∈ A}` on subsets of `ℕ`. -/
-private abbrev double : Subsets ⟶ Subsets :=
-  nerveMap (Set.monotone_image (f := fun n : ℕ ↦ 2 * n)).functor
+/-- The functor `A ↦ {n | ⌊n / 2⌋ ∈ A}`, whose values are unions of pairs `{2 k, 2 k + 1}`. -/
+private abbrev pairs : Subsets ⟶ Subsets :=
+  nerveMap (Set.monotone_preimage (f := fun n : ℕ ↦ n / 2)).functor
 
-private theorem double_colimit {K : SSet.{0}} (c : simplicialRightCone K ⟶ Subsets)
-    (hc : IsColimitDiagram c) : IsColimitDiagram (c ≫ double) := by
-  refine (isColimit_iff _).2 ?_
-  have h := congrArg (Set.image fun n : ℕ ↦ 2 * n) ((isColimit_iff c).1 hc)
-  rw [Set.image_iUnion] at h
-  exact h
-
-private theorem double_continuous :
-    IsSmallKappaContinuous.{0, 0, 0} double Cardinal.aleph0 where
+private theorem pairs_continuous :
+    IsSmallKappaContinuous.{0, 0, 0} pairs Cardinal.aleph0 where
   domain := hasFilteredColimits
   codomain := inferInstance
-  preserves_colimit _ c hc := double_colimit c hc
+  preserves_colimit _ c hc := by
+    refine (isColimit_iff _).2 ?_
+    have h := congrArg (Set.preimage fun n : ℕ ↦ n / 2) ((isColimit_iff c).1 hc)
+    rw [Set.preimage_iUnion] at h
+    exact h
 
-private theorem double_compact (c : Subsets _⦋0⦌)
+private theorem pairs_compact (c : Subsets _⦋0⦌)
     (hc : IsKappaCompactObject.{0, 0, 0} Cardinal.aleph0 c) :
-    IsKappaCompactObject.{0, 0, 0} Cardinal.aleph0 (double.app (op ⦋0⦌) c) :=
+    IsKappaCompactObject.{0, 0, 0} Cardinal.aleph0 (pairs.app (op ⦋0⦌) c) :=
   compact_vertex _ (((compact_iff_finite (nerveEquiv c)).1
-    ((nerveEquiv.symm_apply_apply c).symm ▸ hc)).image fun n ↦ 2 * n)
+    ((nerveEquiv.symm_apply_apply c).symm ▸ hc)).preimage' fun b _ ↦
+      (Set.finite_Iic (2 * b + 1)).subset fun n (hn : n / 2 = b) ↦ by
+        change n ≤ 2 * b + 1
+        omega)
 
 private theorem sharp_aleph0 : HasSharpCardinalBound Cardinal.aleph0.{0} Cardinal.aleph0 :=
   fun _ ha _ hb ↦ Cardinal.power_lt_aleph0 ha hb
 
-/-- The even numbers. -/
-private abbrev evens : Set ℕ := (fun n ↦ 2 * n) '' Set.univ
-
 private abbrev all : (Δ[0] : SSet.{0}) ⟶ Subsets := SSet.const (nerveVertex Set.univ)
 
-private abbrev evenPoint : (Δ[0] : SSet.{0}) ⟶ Subsets := SSet.const (nerveVertex evens)
+/-- The ∞-category of finite subsets of `ℕ`, as compact objects over the object `ℕ`. -/
+private abbrev CompactOverAll : SSet.{0} := compactOvercategory.{0, 0, 0} Cardinal.aleph0 all
 
-/-- HTT Lemma 5.4.6.1 applies to doubling: finite subsets of `ℕ` are cofinal in finite sets of even
-numbers. Neither `ℕ` nor the set of even numbers is compact. -/
-example : ¬ IsKappaCompactObject.{0, 0, 0} Cardinal.aleph0 (nerveVertex Set.univ : Subsets _⦋0⦌) ∧
-    ¬ IsKappaCompactObject.{0, 0, 0} Cardinal.aleph0 (nerveVertex evens : Subsets _⦋0⦌) ∧
-    IsKappaCofinal (compactOvercategoryMap.{0, 0, 0} double double_compact all
-      (SSet.const_comp _ _ : _ = evenPoint)) Cardinal.aleph0.{0} := by
-  refine ⟨?_, ?_, (isKappaCofinal_compactOvercategoryMap_of_accessible sharp_aleph0 accessible
-    accessible double_continuous double_compact (nerveVertex Set.univ)).2.2⟩
-  · rw [compact_iff_finite]
-    exact Set.infinite_univ
-  · rw [compact_iff_finite]
-    exact Set.infinite_univ.image fun _ _ _ _ h ↦ by simpa using h
+/-- The functor on compact objects over `ℕ` induced by `pairs`, which sends `ℕ` to `ℕ`. -/
+private abbrev pairsOverAll : CompactOverAll ⟶ CompactOverAll :=
+  compactOvercategoryMap.{0, 0, 0} pairs pairs_compact all (SSet.const_comp _ _ : _ = all)
 
-/-- The canonical cone from the compact objects over a point to that point. -/
-private abbrev canonicalCone (p : (Δ[0] : SSet.{0}) ⟶ Subsets) :
-    simplicialRightCone (compactOvercategory.{0, 0, 0} Cardinal.aleph0 p : SSet.{0}) ⟶ Subsets :=
-  (simplicialOvercategoryHomEquiv p _ (compactOvercategory.{0, 0, 0} Cardinal.aleph0 p).ι).val
+/-- The finite subset underlying a compact object over `ℕ`. -/
+private abbrev underlying : CompactOverAll ⟶ Subsets :=
+  (compactOvercategory.{0, 0, 0} Cardinal.aleph0 all).ι ≫ simplicialOvercategoryProjection all
 
-private theorem inl_canonicalCone (p : (Δ[0] : SSet.{0}) ⟶ Subsets) :
-    simplicialJoinInl _ _ ≫ canonicalCone p =
-      (compactOvercategory.{0, 0, 0} Cardinal.aleph0 p).ι ≫ simplicialOvercategoryProjection p :=
-  (simplicialOvercategoryProjection_homEquiv p _).symm
-
-private theorem apex_canonicalCone (A : Set ℕ) :
-    rightConeApex (canonicalCone (SSet.const (nerveVertex A))) = A :=
-  congrArg (fun t ↦ posetNerveEval t (stdSimplex.obj₀Equiv.symm 0))
-    (simplicialOvercategoryHomEquiv (SSet.const (nerveVertex A)) _ _).property
-
-/-- `ℕ` is the colimit of the canonical diagram of its finite subsets: each singleton occurs. -/
-private theorem isColimit_canonicalCone_all : IsColimitDiagram (canonicalCone all) := by
-  refine (isColimit_iff _).2 ?_
-  rw [apex_canonicalCone, Set.eq_univ_iff_forall]
-  intro n
-  obtain ⟨c, hc, hc', -⟩ := exists_cone (SSet.const (nerveVertex {n}) : (Δ[0] : SSet.{0}) ⟶ _)
+private theorem exists_underlying_eq {A : Set ℕ} (hA : A.Finite) :
+    ∃ y, posetNerveEval underlying y = A := by
+  obtain ⟨c, hc, hc', -⟩ := exists_cone (SSet.const (nerveVertex A) : (Δ[0] : SSet.{0}) ⟶ _)
     Set.univ fun _ ↦ Set.subset_univ _
   let y := (simplicialOvercategoryHomEquiv all Δ[0]).symm ⟨c, hc'⟩
-  have hy : y ≫ simplicialOvercategoryProjection all = SSet.const (nerveVertex {n}) := by
+  have hy : y ≫ simplicialOvercategoryProjection all = SSet.const (nerveVertex A) := by
     rw [simplicialOvercategoryProjection_homEquiv, Equiv.apply_symm_apply, hc]
   have hr : Subcomplex.range y ≤ compactOvercategory.{0, 0, 0} Cardinal.aleph0 all :=
     range_le_compactOvercategory y fun v ↦ by
       rw [hy]
-      exact compact_of_finite (Set.finite_singleton n)
-  refine Set.mem_iUnion.2 ⟨SSet.yonedaEquiv (Subcomplex.lift y hr), ?_⟩
-  have h : posetNerveEval ((compactOvercategory.{0, 0, 0} Cardinal.aleph0 all).ι ≫
-      simplicialOvercategoryProjection all) (SSet.yonedaEquiv (Subcomplex.lift y hr)) = {n} := by
-    rw [posetNerveEval, ← SSet.yonedaEquiv_comp, ← Category.assoc, Subcomplex.lift_ι, hy]
-    rfl
-  exact (congrArg (fun t ↦ posetNerveEval t _) (inl_canonicalCone all)).trans h ▸
-    Set.mem_singleton n
+      exact compact_of_finite hA
+  refine ⟨SSet.yonedaEquiv (Subcomplex.lift y hr), ?_⟩
+  rw [posetNerveEval, ← SSet.yonedaEquiv_comp, ← Category.assoc, Subcomplex.lift_ι, hy]
+  rfl
 
-/-- The colimit over all finite sets of even numbers is computed on the doubles of finite subsets
-of `ℕ`, by the cofinality of the functor of HTT Lemma 5.4.6.1. It is the set of even numbers. -/
-example : IsColimitDiagram (canonicalCone evenPoint) ∧
-    rightConeApex (canonicalCone evenPoint) = {n | Even n} := by
-  let F := compactOvercategoryMap.{0, 0, 0} double double_compact all
-    (SSet.const_comp _ _ : _ = evenPoint)
-  have hF : IsCofinal F := isCofinal_compactOvercategoryMap double_continuous double_compact
-    hasFilteredColimits all _ (accessible.isFilteredColimitOfCompactObjects _)
-  have h : simplicialRightConeFunctor.map F ≫ canonicalCone evenPoint =
-      canonicalCone all ≫ double := by
-    refine (simplicialOvercategoryHomEquiv_naturality evenPoint F _).symm.trans ?_
-    refine (congrArg (fun t ↦ (simplicialOvercategoryHomEquiv evenPoint _ t).val)
+private theorem underlying_pairsOverAll (x : CompactOverAll _⦋0⦌) :
+    posetNerveEval underlying (pairsOverAll.app (op ⦋0⦌) x) =
+      (fun n ↦ n / 2) ⁻¹' posetNerveEval underlying x := by
+  have h : pairsOverAll ≫ underlying = underlying ≫ pairs := by
+    refine (compactOvercategoryMap_ι_assoc pairs pairs_compact all _ _).trans ?_
+    rw [simplicialOvercategoryChange_projection, Category.assoc]
+  exact congrArg (fun t ↦ posetNerveEval t x) h
+
+/-- The object `{0}` is not in the image of `pairsOverAll`, even up to equivalence: its underlying
+subset is not a union of pairs, and equivalent objects of the poset `Set ℕ` are equal. -/
+private theorem exists_not_mem_image : ∃ y, posetNerveEval underlying y = {0} ∧
+    ∀ x, posetNerveEval underlying (pairsOverAll.app (op ⦋0⦌) x) ≠ posetNerveEval underlying y := by
+  obtain ⟨y, hy⟩ := exists_underlying_eq (Set.finite_singleton 0)
+  refine ⟨y, hy, fun x hx ↦ ?_⟩
+  rw [underlying_pairsOverAll, hy] at hx
+  have h₀ : (0 : ℕ) ∈ (fun n ↦ n / 2) ⁻¹' posetNerveEval underlying x := hx ▸ rfl
+  have h₁ : (1 : ℕ) ∈ (fun n ↦ n / 2) ⁻¹' posetNerveEval underlying x := h₀
+  rw [hx] at h₁
+  exact one_ne_zero h₁
+
+/-- The object `ℕ` is not compact, and the functor induced by `pairs` on compact objects over it is
+not surjective on objects. By HTT Lemma 5.4.6.1 it is cofinal: every finite subset of `ℕ` is
+contained in a finite union of pairs, compatibly with finite diagrams. -/
+example : ¬ IsKappaCompactObject.{0, 0, 0} Cardinal.aleph0 (nerveVertex Set.univ : Subsets _⦋0⦌) ∧
+    ¬ Function.Surjective (pairsOverAll.app (op ⦋0⦌)) ∧
+    IsKappaCofinal pairsOverAll Cardinal.aleph0.{0} := by
+  refine ⟨fun h ↦ Set.infinite_univ ((compact_iff_finite _).1 h), fun h ↦ ?_,
+    (isKappaCofinal_compactOvercategoryMap_of_accessible sharp_aleph0 accessible accessible
+      pairs_continuous pairs_compact (nerveVertex Set.univ)).2.2⟩
+  obtain ⟨y, -, hy⟩ := exists_not_mem_image
+  obtain ⟨x, hx⟩ := h y
+  exact hy x (congrArg (posetNerveEval underlying) hx)
+
+/-! ### A colimit computed on unions of pairs -/
+
+/-- The canonical cone from the finite subsets of `ℕ` to `ℕ`. -/
+private abbrev canonicalCone : simplicialRightCone CompactOverAll ⟶ Subsets :=
+  (simplicialOvercategoryHomEquiv all _ (compactOvercategory.{0, 0, 0} Cardinal.aleph0 all).ι).val
+
+private theorem apex_canonicalCone : rightConeApex canonicalCone = Set.univ :=
+  congrArg (fun t ↦ posetNerveEval t (stdSimplex.obj₀Equiv.symm 0))
+    (simplicialOvercategoryHomEquiv all _ _).property
+
+private theorem inl_canonicalCone : simplicialJoinInl _ _ ≫ canonicalCone = underlying :=
+  (simplicialOvercategoryProjection_homEquiv all _).symm
+
+/-- `ℕ` is the colimit of its finite subsets: each singleton occurs. -/
+private theorem isColimit_canonicalCone : IsColimitDiagram canonicalCone := by
+  refine (isColimit_iff _).2 ?_
+  rw [apex_canonicalCone, Set.eq_univ_iff_forall]
+  intro n
+  obtain ⟨y, hy⟩ := exists_underlying_eq (Set.finite_singleton n)
+  exact Set.mem_iUnion.2 ⟨y, (congrArg (fun t ↦ posetNerveEval t y) inl_canonicalCone).trans hy ▸
+    Set.mem_singleton n⟩
+
+private theorem monotone_fullPairs :
+    Monotone fun A : Set ℕ ↦ {k | 2 * k ∈ A ∧ 2 * k + 1 ∈ A} :=
+  fun _ _ h _ hk ↦ ⟨h hk.1, h hk.2⟩
+
+/-- The functor sending `A` to the set of `k` whose pair `{2 k, 2 k + 1}` is contained in `A`. -/
+private abbrev fullPairs : Subsets ⟶ Subsets := nerveMap monotone_fullPairs.functor
+
+/-- The functor `fullPairs` does not preserve the union `{0} ∪ {1}`. -/
+example : (∀ n : ℕ, posetNerveEval fullPairs (nerveVertex {n}) = ∅) ∧
+    0 ∈ posetNerveEval fullPairs (nerveVertex ({0} ∪ {1})) := by
+  refine ⟨fun n ↦ Set.eq_empty_of_forall_notMem fun k hk ↦ ?_, Or.inl rfl, Or.inr rfl⟩
+  have h₀ : 2 * k = n := hk.1
+  have h₁ : 2 * k + 1 = n := hk.2
+  omega
+
+private theorem pairs_fullPairs : pairs ≫ fullPairs = 𝟙 Subsets := by
+  have h : (Set.monotone_preimage (f := fun n : ℕ ↦ n / 2)).functor ⋙
+      monotone_fullPairs.functor = 𝟭 (Set ℕ) := by
+    refine CategoryTheory.Functor.ext (fun A ↦ ?_) fun _ _ _ ↦ Subsingleton.elim _ _
+    ext k
+    change (2 * k / 2 ∈ A ∧ (2 * k + 1) / 2 ∈ A) ↔ k ∈ A
+    rw [show 2 * k / 2 = k by omega, show (2 * k + 1) / 2 = k by omega, and_self]
+  exact congrArg nerveMap h
+
+/-- The functor `fullPairs` does not preserve unions, and it is empty on singletons. Its colimit
+over all finite subsets of `ℕ` is nevertheless `ℕ`: by cofinality it can be computed on the finite
+unions of pairs, where the diagram becomes the diagram of all finite subsets of `ℕ`. -/
+example : IsColimitDiagram (canonicalCone ≫ fullPairs) ∧
+    rightConeApex (canonicalCone ≫ fullPairs) = Set.univ := by
+  have h : simplicialRightConeFunctor.map pairsOverAll ≫ canonicalCone = canonicalCone ≫ pairs := by
+    refine (simplicialOvercategoryHomEquiv_naturality all pairsOverAll _).symm.trans ?_
+    refine (congrArg (fun t ↦ (simplicialOvercategoryHomEquiv all _ t).val)
       (compactOvercategoryMap_ι _ _ _ _)).trans ?_
     refine (simplicialOvercategoryHomEquiv_change _ _ _ _ _).trans ?_
     exact (congrArg (· ≫ _) (simplicialJoinBifunctor.map_id _)).trans (Category.id_comp _)
-  refine ⟨(hF.isColimitDiagram_reindex_iff _).1 (h ▸ double_colimit _ isColimit_canonicalCone_all),
-    ?_⟩
+  have h' : simplicialRightConeFunctor.map pairsOverAll ≫ canonicalCone ≫ fullPairs =
+      canonicalCone := by
+    rw [← Category.assoc, h, Category.assoc, pairs_fullPairs, Category.comp_id]
+  have hF : IsCofinal pairsOverAll := isCofinal_compactOvercategoryMap pairs_continuous
+    pairs_compact hasFilteredColimits all _ (accessible.isFilteredColimitOfCompactObjects _)
+  refine ⟨(hF.isColimitDiagram_reindex_iff _).1 (h'.symm ▸ isColimit_canonicalCone), ?_⟩
+  change {k | 2 * k ∈ rightConeApex canonicalCone ∧
+    2 * k + 1 ∈ rightConeApex canonicalCone} = _
   rw [apex_canonicalCone]
-  ext n
-  exact ⟨fun ⟨m, _, hm⟩ ↦ ⟨m, by rw [← hm]; ring⟩, fun ⟨m, hm⟩ ↦ ⟨m, Set.mem_univ m, by
-    change 2 * m = n
-    omega⟩⟩
+  exact Set.eq_univ_of_forall fun _ ↦ ⟨trivial, trivial⟩
 
 end CompactOvercategoryCofinalityExamples

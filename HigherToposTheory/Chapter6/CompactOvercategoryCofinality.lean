@@ -24,9 +24,8 @@ import LeanFormalizations.Quasicategories.SimplicialJoinSmallness
 ∞-categories that preserves `τ`-compact objects. For an object `x` of `C`, let `C^τ_{/x}` be the
 full subcategory of `C_{/x}` on the arrows with `τ`-compact source (`compactOvercategory`). Then
 the functor `C^τ_{/x} ⟶ D^τ_{/f(x)}` induced by `f` (`compactOvercategoryMap`) is `κ`-cofinal for
-`κ ≪ τ`. This is `isKappaCofinal_compactOvercategoryMap_of_accessible`. It includes the
-`τ`-filteredness of both ∞-categories, since HTT Definition 5.4.5.8 concerns functors between
-filtered ∞-categories.
+`κ ≪ τ`. This is `isKappaCofinal_compactOvercategoryMap_of_accessible`. It also states that both
+∞-categories are `τ`-filtered. HTT Definition 5.4.5.8 only requires them to be filtered.
 
 ## Hypotheses
 
