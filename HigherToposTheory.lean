@@ -326,6 +326,7 @@ public import HigherToposTheory.Chapter2.StrictSliceComparison
 public import HigherToposTheory.Chapter2.OvercategoryChange
 public import HigherToposTheory.Chapter2.OvercategoryFiberPushouts
 public import HigherToposTheory.Chapter2.OvercategoryCoproducts
+public import HigherToposTheory.Chapter2.DiagramSliceAdjunction
 public import HigherToposTheory.Chapter2.RelativeOvercategories
 public import HigherToposTheory.Chapter2.RelativeOvercategoryRightFibration
 public import HigherToposTheory.Chapter2.RelativeSliceFibrations
