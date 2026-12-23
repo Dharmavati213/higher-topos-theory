@@ -28,6 +28,9 @@ and its restriction to the full subcategory of `κ`-compact objects preserves `�
 second condition refers to colimits formed among the `κ`-compact objects; we show that they exist,
 and that they are the colimits formed in `C` (**HTT Corollary 5.3.4.15**).
 
+Presentable and `κ`-accessible are taken with accessibility in the form of HTT Proposition 5.4.2.2(3)
+(`IsKappaAccessibleQuasicategory`), not of Definition 5.4.2.1.
+
 The printed proof extends `f` from the compact generators to all presheaves and compares the
 extension with `f` along a localization. We argue without a localization functor. A small-colimit
 preserving functor `R` from presheaves on a small ∞-category of compact generators to `C` restricts
