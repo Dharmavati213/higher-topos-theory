@@ -24,7 +24,7 @@ import Mathlib.CategoryTheory.RestrictedYoneda
 3. **Ordinary-category positive and negative witnesses on `nerve (AsSmall (Type u))`**:
    we prove `Type u ≌ Ind FinCat.{u}` and combine with `Ind(N(FinCat)) ≃ N(AsSmall (Ind FinCat))`
    to show that `nerve (AsSmall.{u + 1} (Type u))` is literally accessible
-   (`IsAccessible.{u, u} (nerve (AsSmall.{u + 1} (Type u)))`). Its identity functor is accessible,
+   (`IsAccessible.{u} (nerve (AsSmall.{u + 1} (Type u)))`). Its identity functor is accessible,
    whereas the nerve of the covariant power set functor `X ↦ Set X` fails `κ`-continuity for every
    regular cardinal `κ : Cardinal.{u}` and is therefore a genuinely non-accessible functor between
    accessible ∞-categories.
@@ -46,16 +46,16 @@ private abbrev indPoint : SSet.{1} :=
   (indObjects (Δ[0] : SSet.{0}) Cardinal.aleph0.{0} : SSet.{1})
 
 /-- The identity functor on `Ind_{ℵ₀}(Δ[0])` is accessible. -/
-example : IsAccessibleFunctor.{0, 0} (𝟙 indPoint) :=
+example : IsAccessibleFunctor.{0} (𝟙 indPoint) :=
   IsAccessibleFunctor.id (IsAccessible.indObjects Δ[0] Cardinal.isRegular_aleph0)
 
 /-- The canonical inclusion `Ind_{ℵ₀}(Δ[0]) ↪ P(Δ[0])` is accessible and satisfies
 cardinal monotonicity (`ℵ₀` → `ℵ₁`). -/
 example :
-    IsAccessibleFunctor.{0, 0} (indObjects (Δ[0] : SSet.{0}) Cardinal.aleph0.{0}).ι ∧
+    IsAccessibleFunctor.{0} (indObjects (Δ[0] : SSet.{0}) Cardinal.aleph0.{0}).ι ∧
       IsSmallKappaContinuous.{1, 0, 0}
         (indObjects (Δ[0] : SSet.{0}) Cardinal.aleph0.{0}).ι (ℵ₁ : Cardinal.{0}) := by
-  have hAcc : IsAccessibleFunctor.{0, 0}
+  have hAcc : IsAccessibleFunctor.{0}
       (indObjects (Δ[0] : SSet.{0}) Cardinal.aleph0.{0}).ι :=
     IsAccessibleFunctor.indObjects_inclusion Δ[0] Cardinal.isRegular_aleph0
   have hCont0 : IsSmallKappaContinuous.{1, 0, 0}
@@ -68,7 +68,7 @@ example :
 /-- Composing an `ℵ₀`-continuous functor with an `ℵ₁`-continuous functor gives an
 `ℵ₁`-continuous functor, and evaluation at the unique vertex of `Δ[0]` is accessible. -/
 example :
-    IsAccessibleFunctor.{0, 0}
+    IsAccessibleFunctor.{0}
         (printedIndEvaluation (C := (Δ[0] : SSet.{0})) Cardinal.aleph0.{0}
           (stdSimplex.obj₀Equiv.symm 0)) ∧
       IsSmallKappaContinuous.{1, 0, 0}
@@ -78,7 +78,7 @@ example :
         (ℵ₁ : Cardinal.{0}) := by
   let x₀ : (Δ[0] : SSet.{0}) _⦋0⦌ := stdSimplex.obj₀Equiv.symm 0
   let ev := printedIndEvaluation (C := (Δ[0] : SSet.{0})) Cardinal.aleph0.{0} x₀
-  have hAcc : IsAccessibleFunctor.{0, 0} ev :=
+  have hAcc : IsAccessibleFunctor.{0} ev :=
     IsAccessibleFunctor.indObjects_evaluation Δ[0] Cardinal.isRegular_aleph0 x₀
   have hId0 : IsSmallKappaContinuous.{1, 0, 0} (𝟙 indPoint) Cardinal.aleph0.{0} :=
     isSmallKappaContinuous_id
@@ -96,7 +96,7 @@ example :
 
 /-- Accessibility of functors is preserved by natural equivalence (`AreHomotopic`). -/
 example {F G : indPoint ⟶ spaces.{0}} (h : AreHomotopic F G)
-    (hF : IsAccessibleFunctor.{0, 0} F) : IsAccessibleFunctor.{0, 0} G :=
+    (hF : IsAccessibleFunctor.{0} F) : IsAccessibleFunctor.{0} G :=
   hF.of_areHomotopic h
 
 /-! ### 2. Remark 5.4.2.6 witness: accessible functor into a non-accessible quasicategory -/
@@ -106,7 +106,7 @@ quasicategory is provably not accessible (admitting no small `κ`-filtered colim
 cardinal `κ`). -/
 example :
     ∃ F : indPoint ⟶ nerve NoColimitPoset.{0},
-      IsAccessibleFunctor.{0, 0} F ∧ ¬ IsAccessible.{0, 0} (nerve NoColimitPoset.{0}) ∧
+      IsAccessibleFunctor.{0} F ∧ ¬ IsAccessible.{0} (nerve NoColimitPoset.{0}) ∧
         ∀ κ : Cardinal.{0},
           ¬ HasSmallKappaFilteredColimits.{1, 0, 0} (nerve NoColimitPoset.{0}) κ := by
   have hEmpty : HasCardinalLT (∅ : Set (Cardinal.aleph0.{0}).out) Cardinal.aleph0.{0} := by
@@ -329,8 +329,8 @@ private theorem isKappaAccessible_nerve_type :
 
 /-- `nerve (AsSmall.{u + 1} (Type u))` is accessible, and its identity functor is accessible. -/
 example :
-    IsAccessible.{u, u} (nerve (AsSmall.{u + 1} (Type u))) ∧
-      IsAccessibleFunctor.{u, u} (𝟙 (nerve (AsSmall.{u + 1} (Type u)))) :=
+    IsAccessible.{u} (nerve (AsSmall.{u + 1} (Type u))) ∧
+      IsAccessibleFunctor.{u} (𝟙 (nerve (AsSmall.{u + 1} (Type u)))) :=
   ⟨⟨Cardinal.aleph0.{u}, isKappaAccessible_nerve_type⟩,
     IsAccessibleFunctor.id ⟨Cardinal.aleph0.{u}, isKappaAccessible_nerve_type⟩⟩
 
@@ -515,12 +515,13 @@ private theorem not_isSmallKappaContinuous_nerveMap_powerSetFunctor (κ : Cardin
 
 /-- Negative witness for HTT Definition 5.4.2.5: `nerveMap smallPowerSetFunctor` is a functor
 between accessible ∞-categories (`nerve (AsSmall.{u + 1} (Type u))`) that is not `κ`-continuous
-for any regular cardinal `κ`, hence neither eventually small-`κ`-continuous nor accessible. -/
+for any `u`-small regular cardinal `κ`, hence neither eventually small-`κ`-continuous nor
+accessible. -/
 example :
-    IsAccessible.{u, u} (nerve (AsSmall.{u + 1} (Type u))) ∧
-      ¬ IsEventuallySmallKappaContinuous.{u + 1, u, u} (nerveMap smallPowerSetFunctor.{u}) ∧
-      ¬ IsAccessibleFunctor.{u, u} (nerveMap smallPowerSetFunctor.{u}) := by
-  have hNotEv : ¬ IsEventuallySmallKappaContinuous.{u + 1, u, u}
+    IsAccessible.{u} (nerve (AsSmall.{u + 1} (Type u))) ∧
+      ¬ IsEventuallySmallKappaContinuous.{u + 1, u} (nerveMap smallPowerSetFunctor.{u}) ∧
+      ¬ IsAccessibleFunctor.{u} (nerveMap smallPowerSetFunctor.{u}) := by
+  have hNotEv : ¬ IsEventuallySmallKappaContinuous.{u + 1, u}
       (nerveMap smallPowerSetFunctor.{u}) := by
     rintro ⟨κ, hκ⟩
     exact not_isSmallKappaContinuous_nerveMap_powerSetFunctor κ hκ

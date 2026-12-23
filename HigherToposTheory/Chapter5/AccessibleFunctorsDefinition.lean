@@ -21,9 +21,17 @@ import Mathlib.SetTheory.Cardinal.Regular
 (April 9, 2017, printed p. 425).
 
 If `C` is an accessible ∞-category (in the literal sense of HTT Definition 5.4.2.1: there exist a
-regular cardinal `κ`, a small ∞-category `C₀`, and a categorical equivalence `Ind_κ(C₀) → C`),
-then a functor `F : C ⟶ C'` into an arbitrary ∞-category `C'` is **accessible** if it is
-`κ`-continuous for some regular cardinal `κ` (and therefore for all regular cardinals `τ ≥ κ`).
+small regular cardinal `κ : Cardinal.{u}`, a `u`-small ∞-category `C₀ : SSet.{u}`, and a
+categorical equivalence `Ind_κ(C₀) → C`), then a functor `F : C ⟶ C'` into an arbitrary
+∞-category `C'` is **accessible** if it is `κ`-continuous for some `u`-small regular cardinal
+`κ : Cardinal.{u}` (and therefore for all `u`-small regular cardinals `τ ≥ κ`).
+
+Binding the cardinal universe of `κ` to the smallness universe `u` (matching `C₀` and the
+`u`-small filtered diagrams) is essential: allowing `κ : Cardinal.{u + 1}` makes `κ`-filtered
+`u`-small diagrams have absolute colimits and trivializes continuity. Note also that the locally
+scoped predicate `IsAccessible` here is the literal Definition 5.4.2.1 notion, separate from the
+compact-generation predicate `IsAccessibleQuasicategory` on `main`; no comparison theorem between
+them is proved in this module.
 
 As noted in Remark 5.4.2.6, the definition does not require the target `C'` to be accessible.
 We verify cardinal monotonicity, closure under identities, composition, natural equivalence
@@ -61,9 +69,9 @@ def IsKappaAccessible (C : SSet.{u + 1}) (κ : Cardinal.{v}) : Prop :=
       ∃ e : (indObjects C₀ κ : SSet.{u + 1}) ⟶ C, SSet.categoricalEquivalences e
 
 /-- Literal HTT Definition 5.4.2.1: `C : SSet.{u + 1}` is accessible if it is `κ`-accessible
-for some regular cardinal `κ : Cardinal.{v}`. -/
+for some `u`-small regular cardinal `κ : Cardinal.{u}`. -/
 def IsAccessible (C : SSet.{u + 1}) : Prop :=
-  ∃ κ : Cardinal.{v}, IsKappaAccessible.{u, v} C κ
+  ∃ κ : Cardinal.{u}, IsKappaAccessible.{u, u} C κ
 
 /-- Every `Ind_κ(C₀)` is `κ`-accessible via the identity equivalence. -/
 theorem IsKappaAccessible.indObjects (C₀ : SSet.{u}) [C₀.Quasicategory] {κ : Cardinal.{v}}
@@ -71,10 +79,10 @@ theorem IsKappaAccessible.indObjects (C₀ : SSet.{u}) [C₀.Quasicategory] {κ 
     IsKappaAccessible.{u, v} (indObjects C₀ κ : SSet.{u + 1}) κ :=
   ⟨inferInstance, hκ, C₀, inferInstance, 𝟙 _, SSet.categoricalEquivalences.id_mem _⟩
 
-/-- Every `Ind_κ(C₀)` is accessible. -/
-theorem IsAccessible.indObjects (C₀ : SSet.{u}) [C₀.Quasicategory] {κ : Cardinal.{v}}
+/-- Every `Ind_κ(C₀)` (for a `u`-small regular cardinal `κ`) is accessible. -/
+theorem IsAccessible.indObjects (C₀ : SSet.{u}) [C₀.Quasicategory] {κ : Cardinal.{u}}
     (hκ : κ.IsRegular) :
-    IsAccessible.{u, v} (indObjects C₀ κ : SSet.{u + 1}) :=
+    IsAccessible.{u} (indObjects C₀ κ : SSet.{u + 1}) :=
   ⟨κ, IsKappaAccessible.indObjects C₀ hκ⟩
 
 /-- `κ`-accessibility is invariant under categorical equivalences of quasicategories. -/
@@ -88,8 +96,8 @@ theorem IsKappaAccessible.of_categoricalEquivalences {C D : SSet.{u + 1}} [D.Qua
 /-- Accessibility is invariant under categorical equivalences of quasicategories. -/
 theorem IsAccessible.of_categoricalEquivalences {C D : SSet.{u + 1}} [D.Quasicategory]
     {f : C ⟶ D} (hf : SSet.categoricalEquivalences f)
-    (hC : IsAccessible.{u, v} C) :
-    IsAccessible.{u, v} D :=
+    (hC : IsAccessible.{u} C) :
+    IsAccessible.{u} D :=
   hC.imp fun _ hκ ↦ hκ.of_categoricalEquivalences hf
 
 /-- Every `κ`-accessible quasicategory unconditionally admits all `u`-small `κ`-filtered
@@ -103,11 +111,11 @@ theorem IsKappaAccessible.hasSmallKappaFilteredColimits {C : SSet.{u + 1}} {κ :
   exact hasSmallKappaFilteredColimits_of_categoricalEquivalences he
     (hasSmallKappaFilteredColimits_indObjects C₀ hκ)
 
-/-- Every accessible quasicategory admits `u`-small `κ`-filtered colimits for some regular
-cardinal `κ`. -/
+/-- Every accessible quasicategory admits `u`-small `κ`-filtered colimits for some `u`-small
+regular cardinal `κ`. -/
 theorem IsAccessible.exists_hasSmallKappaFilteredColimits {C : SSet.{u + 1}}
-    (hC : IsAccessible.{u, v} C) :
-    ∃ κ : Cardinal.{v}, HasSmallKappaFilteredColimits.{u + 1, v, u} C κ :=
+    (hC : IsAccessible.{u} C) :
+    ∃ κ : Cardinal.{u}, HasSmallKappaFilteredColimits.{u + 1, u, u} C κ :=
   hC.imp fun _ hκ ↦ hκ.hasSmallKappaFilteredColimits
 
 private theorem indObjects_lift_eq (C₀ : SSet.{u}) (κ : Cardinal.{v}) :
@@ -268,24 +276,25 @@ theorem isSmallKappaContinuous_lift_iff {C C' : SSet.{u}} {F : C ⟶ C'} {κ : C
 
 /-! ### Section 3: Eventual small `κ`-continuity (unrestricted domain and codomain) -/
 
-/-- A functor `F : C ⟶ C'` is eventually small-`κ`-continuous if it is `κ`-continuous for
-some regular cardinal `κ : Cardinal.{v}` (without imposing accessibility on either `C` or
-`C'`). -/
+/-- A functor `F : C ⟶ C'` is eventually small-`κ`-continuous (for `w`-small diagrams) if it is
+`κ`-continuous for some `w`-small regular cardinal `κ : Cardinal.{w}` (without imposing
+accessibility on either `C` or `C'`). The cardinal universe is bound to the diagram smallness
+universe `w` so that `κ`-filteredness on `w`-small diagrams remains non-degenerate. -/
 def IsEventuallySmallKappaContinuous {C C' : SSet.{u}} (F : C ⟶ C') : Prop :=
-  ∃ κ : Cardinal.{v}, IsSmallKappaContinuous.{u, v, w} F κ
+  ∃ κ : Cardinal.{w}, IsSmallKappaContinuous.{u, w, w} F κ
 
 /-- Explicit regular-cardinal form of `IsEventuallySmallKappaContinuous`. -/
 theorem isEventuallySmallKappaContinuous_iff_exists_regular {C C' : SSet.{u}} (F : C ⟶ C') :
-    IsEventuallySmallKappaContinuous.{u, v, w} F ↔
-      ∃ κ : Cardinal.{v}, κ.IsRegular ∧ IsSmallKappaContinuous.{u, v, w} F κ :=
+    IsEventuallySmallKappaContinuous.{u, w} F ↔
+      ∃ κ : Cardinal.{w}, κ.IsRegular ∧ IsSmallKappaContinuous.{u, w, w} F κ :=
   ⟨fun ⟨κ, hF⟩ ↦ ⟨κ, hF.domain.isRegular, hF⟩, fun ⟨κ, _, hF⟩ ↦ ⟨κ, hF⟩⟩
 
 /-- Eventual small-`κ`-continuity is equivalent to `τ`-continuity for all sufficiently large
-regular cardinals `τ`. -/
+`w`-small regular cardinals `τ`. -/
 theorem isEventuallySmallKappaContinuous_iff_eventually_forall {C C' : SSet.{u}} (F : C ⟶ C') :
-    IsEventuallySmallKappaContinuous.{u, v, w} F ↔
-      ∃ κ : Cardinal.{v}, κ.IsRegular ∧
-        ∀ τ : Cardinal.{v}, τ.IsRegular → κ ≤ τ → IsSmallKappaContinuous.{u, v, w} F τ := by
+    IsEventuallySmallKappaContinuous.{u, w} F ↔
+      ∃ κ : Cardinal.{w}, κ.IsRegular ∧
+        ∀ τ : Cardinal.{w}, τ.IsRegular → κ ≤ τ → IsSmallKappaContinuous.{u, w, w} F τ := by
   constructor
   · rintro ⟨κ, hF⟩
     exact ⟨κ, hF.domain.isRegular, fun _ hτ h ↦ isSmallKappaContinuous_of_le hF hτ h⟩
@@ -293,17 +302,17 @@ theorem isEventuallySmallKappaContinuous_iff_eventually_forall {C C' : SSet.{u}}
     exact ⟨κ, h κ hκ le_rfl⟩
 
 /-- The identity functor on a quasicategory admitting small `κ`-filtered colimits for some
-`κ` is eventually small-`κ`-continuous. -/
-theorem IsEventuallySmallKappaContinuous.id {C : SSet.{u}} {κ : Cardinal.{v}}
-    (hC : HasSmallKappaFilteredColimits.{u, v, w} C κ) :
-    IsEventuallySmallKappaContinuous.{u, v, w} (𝟙 C) :=
+`w`-small `κ` is eventually small-`κ`-continuous. -/
+theorem IsEventuallySmallKappaContinuous.id {C : SSet.{u}} {κ : Cardinal.{w}}
+    (hC : HasSmallKappaFilteredColimits.{u, w, w} C κ) :
+    IsEventuallySmallKappaContinuous.{u, w} (𝟙 C) :=
   ⟨κ, isSmallKappaContinuous_id hC⟩
 
 /-- Eventual small-`κ`-continuity is closed under composition. -/
 theorem IsEventuallySmallKappaContinuous.comp {C D E : SSet.{u}} {F : C ⟶ D} {G : D ⟶ E}
-    (hF : IsEventuallySmallKappaContinuous.{u, v, w} F)
-    (hG : IsEventuallySmallKappaContinuous.{u, v, w} G) :
-    IsEventuallySmallKappaContinuous.{u, v, w} (F ≫ G) := by
+    (hF : IsEventuallySmallKappaContinuous.{u, w} F)
+    (hG : IsEventuallySmallKappaContinuous.{u, w} G) :
+    IsEventuallySmallKappaContinuous.{u, w} (F ≫ G) := by
   obtain ⟨κ, hFκ⟩ := hF
   obtain ⟨τ, hGτ⟩ := hG
   exact ⟨max κ τ, isSmallKappaContinuous_comp_max hFκ hGτ⟩
@@ -311,45 +320,45 @@ theorem IsEventuallySmallKappaContinuous.comp {C D E : SSet.{u}} {F : C ⟶ D} {
 /-- Eventual small-`κ`-continuity is invariant under natural equivalence (`AreHomotopic`). -/
 theorem isEventuallySmallKappaContinuous_iff_of_areHomotopic {C C' : SSet.{u}} {F G : C ⟶ C'}
     (h : AreHomotopic F G) :
-    IsEventuallySmallKappaContinuous.{u, v, w} F ↔
-      IsEventuallySmallKappaContinuous.{u, v, w} G :=
+    IsEventuallySmallKappaContinuous.{u, w} F ↔
+      IsEventuallySmallKappaContinuous.{u, w} G :=
   exists_congr fun _ ↦ isSmallKappaContinuous_iff_of_areHomotopic h
 
 /-- Forward transport of eventual small-`κ`-continuity along a natural equivalence. -/
 theorem IsEventuallySmallKappaContinuous.of_areHomotopic {C C' : SSet.{u}} {F G : C ⟶ C'}
-    (h : AreHomotopic F G) (hF : IsEventuallySmallKappaContinuous.{u, v, w} F) :
-    IsEventuallySmallKappaContinuous.{u, v, w} G :=
+    (h : AreHomotopic F G) (hF : IsEventuallySmallKappaContinuous.{u, w} F) :
+    IsEventuallySmallKappaContinuous.{u, w} G :=
   (isEventuallySmallKappaContinuous_iff_of_areHomotopic h).1 hF
 
 /-- Eventual small-`κ`-continuity is invariant across an equivalence cylinder. -/
 theorem isEventuallySmallKappaContinuous_iff_of_isEquivalenceCylinder {C C' : SSet.{u}}
     [C'.Quasicategory] {F G : C ⟶ C'} (H : C ⊗ (Δ[1] : SSet.{u}) ⟶ C')
     (hH : IsEquivalenceCylinder H) (h₀ : SSet.ι₀ ≫ H = F) (h₁ : SSet.ι₁ ≫ H = G) :
-    IsEventuallySmallKappaContinuous.{u, v, w} F ↔
-      IsEventuallySmallKappaContinuous.{u, v, w} G :=
+    IsEventuallySmallKappaContinuous.{u, w} F ↔
+      IsEventuallySmallKappaContinuous.{u, w} G :=
   exists_congr fun _ ↦ isSmallKappaContinuous_iff_of_isEquivalenceCylinder H hH h₀ h₁
 
 /-- Forward transport of eventual small-`κ`-continuity across an equivalence cylinder. -/
 theorem IsEventuallySmallKappaContinuous.of_isEquivalenceCylinder {C C' : SSet.{u}}
     [C'.Quasicategory] {F G : C ⟶ C'} (H : C ⊗ (Δ[1] : SSet.{u}) ⟶ C')
     (hH : IsEquivalenceCylinder H) (h₀ : SSet.ι₀ ≫ H = F) (h₁ : SSet.ι₁ ≫ H = G)
-    (hF : IsEventuallySmallKappaContinuous.{u, v, w} F) :
-    IsEventuallySmallKappaContinuous.{u, v, w} G :=
+    (hF : IsEventuallySmallKappaContinuous.{u, w} F) :
+    IsEventuallySmallKappaContinuous.{u, w} G :=
   (isEventuallySmallKappaContinuous_iff_of_isEquivalenceCylinder H hH h₀ h₁).1 hF
 
 /-- Every categorical equivalence out of a quasicategory admitting small `κ`-filtered
 colimits is eventually small-`κ`-continuous. -/
 theorem IsEventuallySmallKappaContinuous.of_categoricalEquivalences {C C' : SSet.{u}}
-    [C'.Quasicategory] {e : C ⟶ C'} (he : SSet.categoricalEquivalences e) {κ : Cardinal.{v}}
-    (hC : HasSmallKappaFilteredColimits.{u, v, w} C κ) :
-    IsEventuallySmallKappaContinuous.{u, v, w} e :=
+    [C'.Quasicategory] {e : C ⟶ C'} (he : SSet.categoricalEquivalences e) {κ : Cardinal.{w}}
+    (hC : HasSmallKappaFilteredColimits.{u, w, w} C κ) :
+    IsEventuallySmallKappaContinuous.{u, w} e :=
   ⟨κ, isSmallKappaContinuous_of_categoricalEquivalences he hC⟩
 
 /-- Every constant functor out of a quasicategory admitting small `κ`-filtered colimits into
 an arbitrary quasicategory is eventually small-`κ`-continuous. -/
 theorem IsEventuallySmallKappaContinuous.const {C C' : SSet.{u}} [C'.Quasicategory]
-    {κ : Cardinal.{v}} (hC : HasSmallKappaFilteredColimits.{u, v, w} C κ) (y : C' _⦋0⦌) :
-    IsEventuallySmallKappaContinuous.{u, v, w} (SSet.const (X := C) y) :=
+    {κ : Cardinal.{w}} (hC : HasSmallKappaFilteredColimits.{u, w, w} C κ) (y : C' _⦋0⦌) :
+    IsEventuallySmallKappaContinuous.{u, w} (SSet.const (X := C) y) :=
   ⟨κ, isSmallKappaContinuous_const hC y⟩
 
 /-! ### Section 4: Accessible functors (HTT Definition 5.4.2.5 and Remark 5.4.2.6) -/
@@ -357,50 +366,50 @@ theorem IsEventuallySmallKappaContinuous.const {C C' : SSet.{u}} [C'.Quasicatego
 /-- **HTT Definition 5.4.2.5 and Remark 5.4.2.6** (April 9, 2017, printed p. 425, PDF p. 443).
 If `C : SSet.{u + 1}` is an accessible ∞-category (Definition 5.4.2.1), then a functor
 `F : C ⟶ C'` into an arbitrary ∞-category `C' : SSet.{u + 1}` (not required to be accessible,
-per Remark 5.4.2.6) is **accessible** if it is `κ`-continuous for some regular cardinal
-`κ : Cardinal.{v}`. -/
+per Remark 5.4.2.6) is **accessible** if it is `κ`-continuous for some `u`-small regular cardinal
+`κ : Cardinal.{u}`. -/
 def IsAccessibleFunctor {C C' : SSet.{u + 1}} (F : C ⟶ C') : Prop :=
-  IsAccessible.{u, v} C ∧ IsEventuallySmallKappaContinuous.{u + 1, v, u} F
+  IsAccessible.{u} C ∧ IsEventuallySmallKappaContinuous.{u + 1, u} F
 
 /-- Explicit regular-cardinal form of HTT Definition 5.4.2.5. -/
 theorem isAccessibleFunctor_iff_exists_regular {C C' : SSet.{u + 1}} (F : C ⟶ C') :
-    IsAccessibleFunctor.{u, v} F ↔
-      IsAccessible.{u, v} C ∧
-        ∃ κ : Cardinal.{v}, κ.IsRegular ∧ IsSmallKappaContinuous.{u + 1, v, u} F κ :=
+    IsAccessibleFunctor.{u} F ↔
+      IsAccessible.{u} C ∧
+        ∃ κ : Cardinal.{u}, κ.IsRegular ∧ IsSmallKappaContinuous.{u + 1, u, u} F κ :=
   and_congr_right fun _ ↦ isEventuallySmallKappaContinuous_iff_exists_regular F
 
 /-- **Parenthetical assertion of HTT Definition 5.4.2.5**: `F : C ⟶ C'` is accessible if and
-only if `C` is accessible and there exists a regular cardinal `κ` such that `F` is
-`τ`-continuous for every regular cardinal `τ ≥ κ`. -/
+only if `C` is accessible and there exists a `u`-small regular cardinal `κ` such that `F` is
+`τ`-continuous for every `u`-small regular cardinal `τ ≥ κ`. -/
 theorem isAccessibleFunctor_iff_eventually_forall {C C' : SSet.{u + 1}} (F : C ⟶ C') :
-    IsAccessibleFunctor.{u, v} F ↔
-      IsAccessible.{u, v} C ∧
-        ∃ κ : Cardinal.{v}, κ.IsRegular ∧
-          ∀ τ : Cardinal.{v}, τ.IsRegular → κ ≤ τ → IsSmallKappaContinuous.{u + 1, v, u} F τ :=
+    IsAccessibleFunctor.{u} F ↔
+      IsAccessible.{u} C ∧
+        ∃ κ : Cardinal.{u}, κ.IsRegular ∧
+          ∀ τ : Cardinal.{u}, τ.IsRegular → κ ≤ τ → IsSmallKappaContinuous.{u + 1, u, u} F τ :=
   and_congr_right fun _ ↦ isEventuallySmallKappaContinuous_iff_eventually_forall F
 
 /-- Extracting the cardinal-monotonicity witness from an accessible functor. -/
 theorem IsAccessibleFunctor.forall_of_le {C C' : SSet.{u + 1}} {F : C ⟶ C'}
-    (hF : IsAccessibleFunctor.{u, v} F) :
-    ∃ κ : Cardinal.{v}, κ.IsRegular ∧
-      ∀ τ : Cardinal.{v}, τ.IsRegular → κ ≤ τ → IsSmallKappaContinuous.{u + 1, v, u} F τ :=
+    (hF : IsAccessibleFunctor.{u} F) :
+    ∃ κ : Cardinal.{u}, κ.IsRegular ∧
+      ∀ τ : Cardinal.{u}, τ.IsRegular → κ ≤ τ → IsSmallKappaContinuous.{u + 1, u, u} F τ :=
   ((isAccessibleFunctor_iff_eventually_forall F).1 hF).2
 
 /-- A functor out of a `μ`-accessible quasicategory `C` into an arbitrary quasicategory `C'`
-is accessible as soon as it preserves `u`-small `κ`-filtered colimits for some regular
+is accessible as soon as it preserves `u`-small `κ`-filtered colimits for some `u`-small regular
 cardinal `κ ≥ μ`. -/
 theorem IsAccessibleFunctor.of_preserves_colimits {C C' : SSet.{u + 1}} [C'.Quasicategory]
-    {μ κ : Cardinal.{v}} (hC : IsKappaAccessible.{u, v} C μ) (hκ : κ.IsRegular) (hμκ : μ ≤ κ)
+    {μ κ : Cardinal.{u}} (hC : IsKappaAccessible.{u, u} C μ) (hκ : κ.IsRegular) (hμκ : μ ≤ κ)
     {F : C ⟶ C'}
     (hpres : ∀ {K : SSet.{u + 1}} [FunctorToTypes.Small.{u} K], IsKappaFiltered K κ →
       ∀ c : simplicialRightCone K ⟶ C, IsColimitDiagram c → IsColimitDiagram (c ≫ F)) :
-    IsAccessibleFunctor.{u, v} F :=
+    IsAccessibleFunctor.{u} F :=
   ⟨⟨μ, hC⟩, ⟨κ, ⟨hC.hasSmallKappaFilteredColimits.of_le hκ hμκ, inferInstance,
     fun hK c hc ↦ hpres hK c hc⟩⟩⟩
 
 /-- The identity functor on any accessible ∞-category is accessible. -/
-theorem IsAccessibleFunctor.id {C : SSet.{u + 1}} (hC : IsAccessible.{u, v} C) :
-    IsAccessibleFunctor.{u, v} (𝟙 C) := by
+theorem IsAccessibleFunctor.id {C : SSet.{u + 1}} (hC : IsAccessible.{u} C) :
+    IsAccessibleFunctor.{u} (𝟙 C) := by
   obtain ⟨κ, hκ⟩ := hC.exists_hasSmallKappaFilteredColimits
   exact ⟨hC, IsEventuallySmallKappaContinuous.id hκ⟩
 
@@ -408,71 +417,72 @@ theorem IsAccessibleFunctor.id {C : SSet.{u + 1}} (hC : IsAccessible.{u, v} C) :
 be accessible) followed by any eventually `κ`-continuous functor `G : D ⟶ E` is accessible. -/
 theorem IsAccessibleFunctor.comp_eventuallyContinuous {C D E : SSet.{u + 1}}
     {F : C ⟶ D} {G : D ⟶ E}
-    (hF : IsAccessibleFunctor.{u, v} F)
-    (hG : IsEventuallySmallKappaContinuous.{u + 1, v, u} G) :
-    IsAccessibleFunctor.{u, v} (F ≫ G) :=
+    (hF : IsAccessibleFunctor.{u} F)
+    (hG : IsEventuallySmallKappaContinuous.{u + 1, u} G) :
+    IsAccessibleFunctor.{u} (F ≫ G) :=
   ⟨hF.1, hF.2.comp hG⟩
 
 /-- The composite of two accessible functors is accessible. -/
 theorem IsAccessibleFunctor.comp {C D E : SSet.{u + 1}} {F : C ⟶ D} {G : D ⟶ E}
-    (hF : IsAccessibleFunctor.{u, v} F) (hG : IsAccessibleFunctor.{u, v} G) :
-    IsAccessibleFunctor.{u, v} (F ≫ G) :=
+    (hF : IsAccessibleFunctor.{u} F) (hG : IsAccessibleFunctor.{u} G) :
+    IsAccessibleFunctor.{u} (F ≫ G) :=
   hF.comp_eventuallyContinuous hG.2
 
 /-- Accessibility of functors is invariant under natural equivalence (`AreHomotopic`). -/
 theorem isAccessibleFunctor_iff_of_areHomotopic {C C' : SSet.{u + 1}} {F G : C ⟶ C'}
     (h : AreHomotopic F G) :
-    IsAccessibleFunctor.{u, v} F ↔ IsAccessibleFunctor.{u, v} G :=
+    IsAccessibleFunctor.{u} F ↔ IsAccessibleFunctor.{u} G :=
   and_congr_right fun _ ↦ isEventuallySmallKappaContinuous_iff_of_areHomotopic h
 
 /-- Forward transport of functor accessibility along a natural equivalence. -/
 theorem IsAccessibleFunctor.of_areHomotopic {C C' : SSet.{u + 1}} {F G : C ⟶ C'}
-    (h : AreHomotopic F G) (hF : IsAccessibleFunctor.{u, v} F) :
-    IsAccessibleFunctor.{u, v} G :=
+    (h : AreHomotopic F G) (hF : IsAccessibleFunctor.{u} F) :
+    IsAccessibleFunctor.{u} G :=
   (isAccessibleFunctor_iff_of_areHomotopic h).1 hF
 
 /-- Accessibility of functors is invariant across an equivalence cylinder. -/
 theorem isAccessibleFunctor_iff_of_isEquivalenceCylinder {C C' : SSet.{u + 1}} [C'.Quasicategory]
     {F G : C ⟶ C'} (H : C ⊗ (Δ[1] : SSet.{u + 1}) ⟶ C') (hH : IsEquivalenceCylinder H)
     (h₀ : SSet.ι₀ ≫ H = F) (h₁ : SSet.ι₁ ≫ H = G) :
-    IsAccessibleFunctor.{u, v} F ↔ IsAccessibleFunctor.{u, v} G :=
+    IsAccessibleFunctor.{u} F ↔ IsAccessibleFunctor.{u} G :=
   and_congr_right fun _ ↦ isEventuallySmallKappaContinuous_iff_of_isEquivalenceCylinder H hH h₀ h₁
 
 /-- Forward transport of functor accessibility across an equivalence cylinder. -/
 theorem IsAccessibleFunctor.of_isEquivalenceCylinder {C C' : SSet.{u + 1}} [C'.Quasicategory]
     {F G : C ⟶ C'} (H : C ⊗ (Δ[1] : SSet.{u + 1}) ⟶ C') (hH : IsEquivalenceCylinder H)
-    (h₀ : SSet.ι₀ ≫ H = F) (h₁ : SSet.ι₁ ≫ H = G) (hF : IsAccessibleFunctor.{u, v} F) :
-    IsAccessibleFunctor.{u, v} G :=
+    (h₀ : SSet.ι₀ ≫ H = F) (h₁ : SSet.ι₁ ≫ H = G) (hF : IsAccessibleFunctor.{u} F) :
+    IsAccessibleFunctor.{u} G :=
   (isAccessibleFunctor_iff_of_isEquivalenceCylinder H hH h₀ h₁).1 hF
 
 /-- Every categorical equivalence out of an accessible ∞-category is an accessible functor. -/
 theorem IsAccessibleFunctor.of_categoricalEquivalences {C C' : SSet.{u + 1}} [C'.Quasicategory]
-    {e : C ⟶ C'} (he : SSet.categoricalEquivalences e) (hC : IsAccessible.{u, v} C) :
-    IsAccessibleFunctor.{u, v} e := by
+    {e : C ⟶ C'} (he : SSet.categoricalEquivalences e) (hC : IsAccessible.{u} C) :
+    IsAccessibleFunctor.{u} e := by
   obtain ⟨κ, hκ⟩ := hC.exists_hasSmallKappaFilteredColimits
   exact ⟨hC, IsEventuallySmallKappaContinuous.of_categoricalEquivalences he hκ⟩
 
 /-- Remark 5.4.2.6: every constant functor from an accessible ∞-category `C` into an arbitrary
 quasicategory `C'` (not required to be accessible) is an accessible functor. -/
 theorem IsAccessibleFunctor.const {C C' : SSet.{u + 1}} [C'.Quasicategory]
-    (hC : IsAccessible.{u, v} C) (y : C' _⦋0⦌) :
-    IsAccessibleFunctor.{u, v} (SSet.const (X := C) y) := by
+    (hC : IsAccessible.{u} C) (y : C' _⦋0⦌) :
+    IsAccessibleFunctor.{u} (SSet.const (X := C) y) := by
   obtain ⟨κ, hκ⟩ := hC.exists_hasSmallKappaFilteredColimits
   exact ⟨hC, IsEventuallySmallKappaContinuous.const hκ y⟩
 
-/-- The canonical inclusion `Ind_κ(C₀) ↪ P(C₀)` is an accessible functor. -/
+/-- The canonical inclusion `Ind_κ(C₀) ↪ P(C₀)` (for a `u`-small regular cardinal `κ`) is an
+accessible functor. -/
 theorem IsAccessibleFunctor.indObjects_inclusion (C₀ : SSet.{u}) [C₀.Quasicategory]
-    {κ : Cardinal.{v}} (hκ : κ.IsRegular) :
-    IsAccessibleFunctor.{u, v} (indObjects C₀ κ).ι :=
+    {κ : Cardinal.{u}} (hκ : κ.IsRegular) :
+    IsAccessibleFunctor.{u} (indObjects C₀ κ).ι :=
   ⟨IsAccessible.indObjects C₀ hκ,
     ⟨κ, ⟨hasSmallKappaFilteredColimits_indObjects C₀ hκ, inferInstance,
       fun hI c hc ↦ isColimitDiagram_indObjects_inclusion hI c hc⟩⟩⟩
 
-/-- Evaluation of `Ind_κ(C₀)` at any vertex `x : C₀ _⦋0⦌` is an accessible functor into
-`spaces.{u}`. -/
+/-- Evaluation of `Ind_κ(C₀)` (for a `u`-small regular cardinal `κ`) at any vertex `x : C₀ _⦋0⦌`
+is an accessible functor into `spaces.{u}`. -/
 theorem IsAccessibleFunctor.indObjects_evaluation (C₀ : SSet.{u}) [C₀.Quasicategory]
-    {κ : Cardinal.{v}} (hκ : κ.IsRegular) (x : C₀ _⦋0⦌) :
-    IsAccessibleFunctor.{u, v} (printedIndEvaluation κ x) :=
+    {κ : Cardinal.{u}} (hκ : κ.IsRegular) (x : C₀ _⦋0⦌) :
+    IsAccessibleFunctor.{u} (printedIndEvaluation κ x) :=
   ⟨IsAccessible.indObjects C₀ hκ,
     ⟨κ, ⟨hasSmallKappaFilteredColimits_indObjects C₀ hκ, inferInstance,
       fun hI c hc ↦ isColimitDiagram_printedIndEvaluation hI c hc x⟩⟩⟩
@@ -643,7 +653,7 @@ theorem not_hasSmallKappaFilteredColimits_nerve_noColimitPoset (κ : Cardinal.{u
 
 /-- `nerve NoColimitPoset` is not accessible (in the literal sense of HTT Definition 5.4.2.1). -/
 theorem not_isAccessible_nerve_noColimitPoset :
-    ¬ IsAccessible.{u, u} (nerve NoColimitPoset.{u}) := by
+    ¬ IsAccessible.{u} (nerve NoColimitPoset.{u}) := by
   rintro ⟨κ, hκ⟩
   exact not_hasSmallKappaFilteredColimits_nerve_noColimitPoset κ hκ.hasSmallKappaFilteredColimits
 
@@ -651,8 +661,8 @@ theorem not_isAccessible_nerve_noColimitPoset :
 quasicategory `C'` that is not accessible, and an accessible functor `F : C ⟶ C'`. -/
 theorem exists_accessibleFunctor_to_nonAccessible :
     ∃ (C C' : SSet.{u + 1}) (F : C ⟶ C'),
-      IsAccessible.{u, u} C ∧ C'.Quasicategory ∧ ¬ IsAccessible.{u, u} C' ∧
-        IsAccessibleFunctor.{u, u} F := by
+      IsAccessible.{u} C ∧ C'.Quasicategory ∧ ¬ IsAccessible.{u} C' ∧
+        IsAccessibleFunctor.{u} F := by
   let C : SSet.{u + 1} := (indObjects (Δ[0] : SSet.{u}) Cardinal.aleph0.{u} : SSet.{u + 1})
   let C' : SSet.{u + 1} := nerve NoColimitPoset.{u}
   have hEmpty : HasCardinalLT (∅ : Set (Cardinal.aleph0.{u}).out) Cardinal.aleph0.{u} := by
@@ -660,7 +670,7 @@ theorem exists_accessibleFunctor_to_nonAccessible :
     simpa using Cardinal.aleph0_pos
   let y₀ : NoColimitPoset.{u} := ⟨⟨Cardinal.aleph0.{u}, Cardinal.isRegular_aleph0⟩, ⟨∅, hEmpty⟩⟩
   let y₀v : C' _⦋0⦌ := nerveEquiv.symm y₀
-  have hC : IsAccessible.{u, u} C := IsAccessible.indObjects Δ[0] Cardinal.isRegular_aleph0
+  have hC : IsAccessible.{u} C := IsAccessible.indObjects Δ[0] Cardinal.isRegular_aleph0
   exact ⟨C, C', SSet.const y₀v, hC, inferInstance,
     not_isAccessible_nerve_noColimitPoset, IsAccessibleFunctor.const hC y₀v⟩
 
