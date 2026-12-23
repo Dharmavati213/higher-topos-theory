@@ -146,16 +146,15 @@ example {A : Type 1} [Category.{0} A] [EnrichedOrdinaryCategory SSet.{0} A] [Mod
   (fullyFaithful_classes isExcellentModelCategory_kan _
     (smallMap_bifibrantInclusion_map_weakEquivalence h) D).1
 
-/-- Proposition A.3.4.12 for cofibrant simplicial categories over Kan complexes:
+/-- Proposition A.3.4.12 for simplicial categories over Kan complexes:
 `π₀ A^C ≃ Hom_{hCat_Δ}(C, A°)`. -/
 example {A : Type 1} [Category.{0} A] [EnrichedOrdinaryCategory SSet.{0} A] [ModelCategory A]
     (hA : IsCombinatorialModelCategory.{0} A) (hAe : IsEnrichedModelCategory SSet.{0} A)
     (C : EnrichedCat.{0, 1, 0} SSet.{0})
-    [ModelCategory (EnrichedFunctorCategory SSet.{0} C A)] (hP : IsProjectiveModel SSet.{0} C A)
-    (hC : letI := isExcellentModelCategory_kan.{0}.enrichedModel; IsCofibrant C) :
+    [ModelCategory (EnrichedFunctorCategory SSet.{0} C A)] (hP : IsProjectiveModel SSet.{0} C A) :
     Nonempty (DiagramClasses SSet.{0} C A ≃
       BifibrantHom SSet.{0} isExcellentModelCategory_kan C A) :=
-  ⟨(exists_diagramClasses_equiv isExcellentModelCategory_kan hA hAe C hP hC).choose⟩
+  ⟨(exists_diagramClasses_equiv isExcellentModelCategory_kan hA hAe C hP).choose⟩
 
 /-- Theorem A.3.4.8 for simplicially enriched categories over Kan complexes. -/
 example : PathObjectTheorem.{0, 1, 1} SSet.{0} isExcellentModelCategory_kan :=
