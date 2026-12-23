@@ -2,17 +2,21 @@ module
 
 public import HigherToposTheory.Chapter5.AccessibleCoproducts
 public import HigherToposTheory.Chapter5.AccessibleFunctorsDefinition
+public import HigherToposTheory.Chapter5.FactorizationSystems
 public import HigherToposTheory.Chapter5.QuasicategoryAdjunction
 
 import HigherToposTheory.Chapter5.AccessibleLocalizations
+import HigherToposTheory.Chapter5.PresheafSequentialColimits
 import HigherToposTheory.Chapter6.AccessibleInvertedObjects
 import HigherToposTheory.Chapter6.ColimitTransformations
 import HigherToposTheory.Chapter6.LeftExactLocalizations.UnitComparisonDescent
 import HigherToposTheory.Chapter6.LiteralAccessibility
 import HigherToposTheory.Chapter6.PresentableFullSubcategories
 import HigherToposTheory.Chapter6.UniversalColimits
+import HigherToposTheory.Chapter7.LocalSectionsEffectiveEpimorphisms
 import all HigherToposTheory.Chapter5.AdjunctionUnit
 import all HigherToposTheory.Chapter5.LocalizationUnitCriterion
+import all HigherToposTheory.Chapter6.FiniteLimitStableSubcategories
 
 /-!
 # Preimages of reflective subcategories under accessible functors
@@ -104,8 +108,6 @@ private theorem edgeOfArrowVertex_app {A C : SSet.{v}} (N : A ⟶ (ihom (Δ[1] :
   rw [edgeOfArrowVertex, comparisonArrowAt, h, uncurry_natural_left, ← Category.assoc,
     ← Category.assoc]
   congr 1
-  apply CartesianMonoidalCategory.hom_ext <;>
-    simp [IntervalCorrespondence.intervalEdge, SSet.yonedaEquiv_symm_zero, SSet.comp_const]
 
 /-- **The unit of a reflection as a test.** Let `Q` be a reflective full subcategory of `C` whose
 inclusion commutes with small `κ`-filtered colimits. Then there is a functor `N : C ⟶ Fun(Δ¹, C)`
@@ -125,10 +127,14 @@ theorem exists_unitTest_of_reflective {C : SSet.{v}} [C.Quasicategory] {κ : Car
     fun y ↦ ?_⟩
   · fin_cases i
     · have h := unitArrowDiagram_zero η (𝟙 C)
-      exact h ▸ AccessibleFunctorsDefinition.isSmallKappaContinuous_id hC
+      change IsSmallKappaContinuous.{v, w, x} (unitArrowDiagram η (𝟙 C) ≫ arrowEndpoint C 0) κ
+      rw [h]
+      exact AccessibleFunctorsDefinition.isSmallKappaContinuous_id hC
     · have h := unitArrowDiagram_one η (𝟙 C)
       rw [Category.id_comp] at h
-      exact h ▸ AccessibleFunctorsDefinition.isSmallKappaContinuous_comp
+      change IsSmallKappaContinuous.{v, w, x} (unitArrowDiagram η (𝟙 C) ≫ arrowEndpoint C 1) κ
+      rw [h]
+      exact AccessibleFunctorsDefinition.isSmallKappaContinuous_comp
         (adj.isSmallKappaContinuous hC) hι
   · have he : edgeOfArrowVertex ((unitArrowDiagram η (𝟙 C)).app (op ⦋0⦌) y) =
         SSet.yonedaEquiv.symm (η.component y).edge :=
