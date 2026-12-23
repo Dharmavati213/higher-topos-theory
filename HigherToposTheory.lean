@@ -960,6 +960,7 @@ public import HigherToposTheory.Chapter5.AdjointCompactObjects
 public import HigherToposTheory.Chapter5.CompactArrowObjects
 public import HigherToposTheory.Chapter5.CompactObjectRetracts
 public import HigherToposTheory.Chapter5.CompactObjectsInProducts
+public import HigherToposTheory.Chapter5.AccessibleProducts
 public import HigherToposTheory.Chapter5.CompactDiagramObjectsRelative
 public import HigherToposTheory.Chapter5.UndercategoryFilteredColimits
 public import HigherToposTheory.Chapter5.UndercategoryMappingFiber
