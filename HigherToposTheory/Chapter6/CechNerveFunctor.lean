@@ -1564,5 +1564,3 @@ theorem isCategoricalEquivalence_cechUnderlyingGroupoid_groupoidObjects
 end
 
 end HigherToposTheory
-
-

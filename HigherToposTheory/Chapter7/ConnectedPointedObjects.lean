@@ -387,7 +387,7 @@ private theorem simplicialJoin_collapse_eq_σ0_lf :
       have htr : LeanFormalizations.Quasicategories.simplicialJoinInr (Δ[0] : SSet.{u}) Δ[0] ≫
           stdSimplex.isTerminalObj₀.from (LeanFormalizations.Quasicategories.simplicialJoin (Δ[0] : SSet.{u}) Δ[0]) = 𝟙 _ :=
         stdSimplex.isTerminalObj₀.hom_ext _ _
-      simp only [Category.assoc, reassoc_of% hv0, 
+      simp only [Category.assoc, reassoc_of% hv0,
         reassoc_of% LeanFormalizations.Quasicategories.simplicialJoinInl_naturality,
         reassoc_of% LeanFormalizations.Quasicategories.simplicialJoinInr_naturality, Category.id_comp,
         reassoc_of% simplicialJoinAssociator_inv_inl_lf, reassoc_of% simplicialJoinAssociator_inv_mid_lf,
@@ -1270,5 +1270,3 @@ theorem IsInfinityTopos.isCategoricalEquivalence_cechUnderlyingGroupoid_connecte
 end
 
 end HigherToposTheory
-
-
