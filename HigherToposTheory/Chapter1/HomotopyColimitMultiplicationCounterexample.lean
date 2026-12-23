@@ -21,7 +21,8 @@ The adjunction `l ⊣ u` is a Quillen equivalence to `B` with the trivial model 
 If multiplication by `u y` preserves homotopy colimits in `A`, then `l (x ⊓ u y) = l x ⊓ y` for
 every `x`: the strict product `x ⊓ u y` has to be a homotopy product also when `x` is not fibrant.
 For a distributive lattice `B`, multiplication in `B` always preserves homotopy colimits.
-So every Galois insertion for which `l` does not preserve binary meets is a counterexample.
+So a Galois insertion onto a distributive lattice is a counterexample if `l (x ⊓ u y) ≠ l x ⊓ y` for
+some `x` and `y`.
 The smallest one is a reflection of the four-element Boolean algebra onto a chain of length three.
 -/
 
