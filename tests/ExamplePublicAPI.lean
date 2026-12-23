@@ -1741,3 +1741,14 @@ example : List Lean.Name :=
     ``WielandProfiniteSite.exists_ordinaryFiniteInflation_class,
     ``WielandProfiniteSite.ordinaryFiniteInflation_eq_zero_iff,
     ``WielandProfiniteSite.continuousCohomology_subsingleton_iff_eventualOrdinary]
+
+-- PadicContinuousDimension
+example : List Lean.Name :=
+  [``WielandProfiniteSite.finiteLevelReductionHom_surjective,
+    ``WielandProfiniteSite.finiteQuotient_generator,
+    ``WielandProfiniteSite.card_finiteQuotient,
+    ``WielandProfiniteSite.card_finiteLevelReductionKer,
+    ``WielandProfiniteSite.finiteLevelReduction_double_map_eq_zero,
+    ``WielandProfiniteSite.ordinaryFiniteClassMap_double_eq_zero,
+    ``WielandProfiniteSite.continuousCohomology_subsingleton_of_three_le,
+    ``WielandProfiniteSite.continuousIntegralCohomologicalDimensionTwo]
