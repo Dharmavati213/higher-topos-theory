@@ -1687,6 +1687,7 @@ public import HigherToposTheory.Chapter6.TopologicalStronglySaturated
 public import HigherToposTheory.Chapter6.TopologicalStronglySaturated
 
 public import HigherToposTheory.Chapter6.EffectiveGroupoidsInSpaces
+public import HigherToposTheory.Chapter6.LocalicTopoi
 public import HigherToposTheory.Chapter6.CotopologicalLocalizations
 public import HigherToposTheory.Chapter6.CotopologicalEffectiveEpimorphisms
 public import HigherToposTheory.Chapter6.SliceProducts
