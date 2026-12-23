@@ -1534,3 +1534,38 @@ example : List Lean.Name :=
     ``WielandProfiniteSite.continuous_iff_factorsThroughReduction,
     ``WielandProfiniteSite.exists_common_level_fixed,
     ``WielandProfiniteSite.exists_factorization_fixed_values]
+
+-- PadicCarryCocycle
+example : List Lean.Name :=
+  [``WielandProfiniteSite.residue,
+    ``WielandProfiniteSite.residue_zero,
+    ``WielandProfiniteSite.residue_one,
+    ``WielandProfiniteSite.residue_add,
+    ``WielandProfiniteSite.continuous_residue,
+    ``WielandProfiniteSite.carry,
+    ``WielandProfiniteSite.mul_carry,
+    ``WielandProfiniteSite.continuous_carry,
+    ``WielandProfiniteSite.carryCochain,
+    ``WielandProfiniteSite.carry_zero_left,
+    ``WielandProfiniteSite.carry_zero_right,
+    ``WielandProfiniteSite.carry_cocycle,
+    ``WielandProfiniteSite.addHom_int_eq_zero_of_compact,
+    ``WielandProfiniteSite.carry_not_coboundary]
+
+-- PadicContinuousH2
+example : List Lean.Name :=
+  [``WielandProfiniteSite.integralTrivialRep,
+    ``WielandProfiniteSite.homogeneousCarryMap,
+    ``WielandProfiniteSite.homogeneousCarryMap_apply,
+    ``WielandProfiniteSite.homogeneousCarry,
+    ``WielandProfiniteSite.degreeOneHomogeneousDifferential_apply,
+    ``WielandProfiniteSite.degreeTwoHomogeneousDifferential_apply,
+    ``WielandProfiniteSite.homogeneousCarry_closed,
+    ``WielandProfiniteSite.degreeTwoCyclesIso,
+    ``WielandProfiniteSite.carryCycle,
+    ``WielandProfiniteSite.carryCycle_iCycles,
+    ``WielandProfiniteSite.carryClass,
+    ``WielandProfiniteSite.degreeOneHomogeneousCochain_shift,
+    ``WielandProfiniteSite.homogeneousCarry_not_boundary,
+    ``WielandProfiniteSite.carryClass_ne_zero,
+    ``WielandProfiniteSite.nontrivial_continuousH2]
