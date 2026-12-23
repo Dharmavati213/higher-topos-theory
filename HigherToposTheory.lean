@@ -1677,3 +1677,4 @@ public import HigherToposTheory.Chapter7.MonomorphismPullbackSquares
 public import HigherToposTheory.Chapter7.CoherentNerveMonomorphisms
 public import HigherToposTheory.Chapter7.RTopMonomorphisms
 public import HigherToposTheory.Chapter7.ClosedSubtoposFiberProduct
+public import HigherToposTheory.Chapter7.CellLikeFiberVsToposComparison
