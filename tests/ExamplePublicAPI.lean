@@ -1513,3 +1513,10 @@ example : List Lean.Name :=
     ``HigherToposTheory.FilteredToposCartesianSections.isReflectiveSubcategory_cartesianSections_filteredTopos,
     ``HigherToposTheory.FilteredToposCartesianSections.isInfinityTopos_cartesianSections_of_isInfinityTopos_sectionSpace,
     ``HigherToposTheory.FilteredToposCartesianSections.exists_geometricMorphism_cartesianSectionsEvaluation_of_sectionSpaceTopos]
+
+-- FilteredToposEvaluationAssembly (HTT Proposition 6.3.3.5 over a filtered poset)
+example : List Lean.Name :=
+  [``HigherToposTheory.IsInfinityTopos.cartesianSections_upperSet,
+    ``HigherToposTheory.exists_geometricMorphism_cartesianSectionsEvaluation_of_isInfinityTopos,
+    ``HigherToposTheory.isInfinityTopos_cartesianSections_filtered,
+    ``HigherToposTheory.exists_geometricMorphism_cartesianSectionsEvaluation_filtered]
