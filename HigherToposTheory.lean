@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.AlgebraicTopology.SimplicialSet.Basic
+public import HigherToposTheory.Chapter1.JoyalTerminologyComparison
 public import HigherToposTheory.Chapter1.ModelCategoryHomotopyExtension
 public import HigherToposTheory.Chapter1.ModelCategoryCobaseCodiagonal
 public import HigherToposTheory.Chapter1.ConjugationGroupoid
