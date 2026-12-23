@@ -1002,6 +1002,7 @@ public import HigherToposTheory.Chapter5.TopologicalNerveSpherePostcomposition
 public import HigherToposTheory.Chapter5.TopologicalNerveFilteredness
 public import HigherToposTheory.Chapter5.AbelianRepresentability
 public import HigherToposTheory.Chapter5.AbelianGroupIndCompletion
+public import HigherToposTheory.Chapter5.FlatModuleIndCompletion
 public import HigherToposTheory.Chapter5.CompactGroups
 public import HigherToposTheory.Chapter5.GroupIndCompletion
 public import HigherToposTheory.Chapter5.CofinalLinearOrderGluing

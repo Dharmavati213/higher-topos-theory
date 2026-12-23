@@ -1477,3 +1477,19 @@ example : List Lean.Name :=
     ``isRightAnodyne_of_section_fixedHomotopy,
     ``exists_fiberwiseHomotopy_section_not_leftAnodyne,
     ``exists_fiberwiseHomotopy_section_not_rightAnodyne]
+
+-- FlatModuleIndCompletion
+example : List Lean.Name := [
+  ``HigherToposTheory.FlatModuleIndCompletion.BalancedTensor,
+  ``HigherToposTheory.FlatModuleIndCompletion.IsFlatModule,
+  ``HigherToposTheory.FlatModuleIndCompletion.isFlatModule_tfae,
+  ``HigherToposTheory.FlatModuleIndCompletion.isFlatModule_iff_moduleFlat,
+  ``HigherToposTheory.FlatModuleIndCompletion.flatModuleIndEquivalence,
+  ``HigherToposTheory.FlatModuleIndCompletion.flatModuleIndCompInclusion,
+  ``HigherToposTheory.FlatModuleIndCompletion.flatModuleIndOnGenerators,
+  ``HigherToposTheory.FlatModuleIndCompletion.isFinitelyPresentable_flatModuleCat_iff,
+  ``HigherToposTheory.FlatModuleIndCompletion.isFinitelyPresentable_indFiniteFree_iff,
+  ``HigherToposTheory.FlatModuleIndCompletion.firstFactorFlat_isFinitelyPresentable,
+  ``HigherToposTheory.FlatModuleIndCompletion.firstFactor_not_free,
+  ``HigherToposTheory.FlatModuleIndCompletion.firstFactorFlat_not_mem_essImage_finiteFree,
+  ``HigherToposTheory.FlatModuleIndCompletion.exists_compact_flatModule_not_free]
