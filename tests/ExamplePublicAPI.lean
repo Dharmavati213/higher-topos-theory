@@ -1477,3 +1477,21 @@ example : List Lean.Name :=
     ``isRightAnodyne_of_section_fixedHomotopy,
     ``exists_fiberwiseHomotopy_section_not_leftAnodyne,
     ``exists_fiberwiseHomotopy_section_not_rightAnodyne]
+
+-- DiscreteGroupContinuousCohomology
+example : List Lean.Name :=
+  [``DiscreteGroupContinuousCohomology.resolutionEval,
+    ``DiscreteGroupContinuousCohomology.resolutionCurry,
+    ``DiscreteGroupContinuousCohomology.resolutionEval_injective,
+    ``DiscreteGroupContinuousCohomology.resolutionEval_curry,
+    ``DiscreteGroupContinuousCohomology.resolutionTupleEquiv,
+    ``DiscreteGroupContinuousCohomology.resolutionEval_action,
+    ``DiscreteGroupContinuousCohomology.resolutionEval_d,
+    ``DiscreteGroupContinuousCohomology.homogeneousEval_translate,
+    ``DiscreteGroupContinuousCohomology.homogeneousCochainOfFunction,
+    ``DiscreteGroupContinuousCohomology.inhomogeneousCochainEquiv,
+    ``DiscreteGroupContinuousCohomology.ordinaryRep,
+    ``DiscreteGroupContinuousCohomology.inhomogeneousCochainEquiv_d,
+    ``DiscreteGroupContinuousCohomology.underlyingHomogeneousCochains,
+    ``DiscreteGroupContinuousCohomology.continuousOrdinaryCochainsIso,
+    ``DiscreteGroupContinuousCohomology.continuousOrdinaryCohomologyIso]
