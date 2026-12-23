@@ -1477,3 +1477,27 @@ example : List Lean.Name :=
     ``isRightAnodyne_of_section_fixedHomotopy,
     ``exists_fiberwiseHomotopy_section_not_leftAnodyne,
     ``exists_fiberwiseHomotopy_section_not_rightAnodyne]
+
+-- MarkedCartesianExcellentModel
+example : List Lean.Name :=
+  [``HigherToposTheory.MarkedCartesianExcellentModel.changeBaseWalkingIsomorphismIso,
+    ``HigherToposTheory.MarkedCartesianExcellentModel.changeBaseWalkingArrowIso,
+    ``HigherToposTheory.MarkedCartesianExcellentModel.changeBaseWalkingArrowIso_inv_comp_walkingArrowToIsomorphism,
+    ``HigherToposTheory.MarkedCartesianExcellentModel.invertibilityHypothesis_of_monoidal_isQuillenAdjunction,
+    ``HigherToposTheory.MarkedCartesianExcellentModel.isSmall_cofibrationGenerators,
+    ``HigherToposTheory.MarkedCartesianExcellentModel.cofibrations_eq_monomorphisms,
+    ``HigherToposTheory.MarkedCartesianExcellentModel.exists_absoluteCartesianModelCategory,
+    ``HigherToposTheory.MarkedCartesianExcellentModel.absoluteCartesianModelCategory,
+    ``HigherToposTheory.MarkedCartesianExcellentModel.absoluteCartesianModelCategory_cofibrations,
+    ``HigherToposTheory.MarkedCartesianExcellentModel.absoluteCartesianModelCategory_weakEquivalences,
+    ``HigherToposTheory.MarkedCartesianExcellentModel.absoluteCartesianModelCategory_exists_trivialCofibrationGenerators,
+    ``HigherToposTheory.MarkedCartesianExcellentModel.isStableUnderFilteredColimits_absoluteCartesianEquivalences,
+    ``HigherToposTheory.MarkedCartesianExcellentModel.isLeftQuillenBifunctor_tensor_markedCartesian,
+    ``HigherToposTheory.MarkedCartesianExcellentModel.allCofibrant_markedCartesian,
+    ``HigherToposTheory.MarkedCartesianExcellentModel.sharpMonoidal,
+    ``HigherToposTheory.MarkedCartesianExcellentModel.sharpCoreAdjunction_isQuillenAdjunction,
+    ``HigherToposTheory.MarkedCartesianExcellentModel.exists_trivialCofibrationGenerators_of_classes,
+    ``HigherToposTheory.MarkedCartesianExcellentModel.isMonoidal_weakEquivalences_markedCartesian,
+    ``HigherToposTheory.MarkedCartesianExcellentModel.invertibilityHypothesis_markedCartesian,
+    ``HigherToposTheory.MarkedCartesianExcellentModel.isExcellentModelCategory_markedCartesian_of_classes,
+    ``HigherToposTheory.MarkedCartesianExcellentModel.isExcellentModelCategory_markedCartesian]
