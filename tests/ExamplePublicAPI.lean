@@ -2339,3 +2339,11 @@ example : List Lean.Name :=
     ``HigherToposTheory.EssentiallySmallInfinityCategories.not_isEssentiallyKappaSmall_nerve_discrete_out,
     ``HigherToposTheory.EssentiallySmallInfinityCategories.not_isEssentiallySmall_nerve_discrete_of_not_small,
     ``HigherToposTheory.EssentiallySmallInfinityCategories.not_isEssentiallySmall_nerve_discrete_type]
+-- TerminalExtension (HTT Remark A.1.2.1)
+example : List Lean.Name :=
+  [``HigherToposTheory.TerminalExtension.HasExtensionProperty,
+    ``HigherToposTheory.TerminalExtension.hasExtensionProperty_iff_surjective_precomp,
+    ``HigherToposTheory.TerminalExtension.liftEquivExtension,
+    ``HigherToposTheory.TerminalExtension.hasLiftingProperty_iff_hasExtensionProperty,
+    ``HigherToposTheory.TerminalExtension.hasLiftingProperty_iff_surjective_precomp,
+    ``HigherToposTheory.TerminalExtension.hasLiftingProperty_iff_of_isTerminal]
