@@ -53,7 +53,7 @@ noncomputable section
 
 /-- A union of components is carried by an isomorphism to the union of the corresponding
 components. -/
-def componentSubcomplexIso {A B : SSet.{u}} (e : A ≅ B) (R : π₀ A → Prop) :
+private def componentSubcomplexIso {A B : SSet.{u}} (e : A ≅ B) (R : π₀ A → Prop) :
     (componentSubcomplex R : SSet.{u}) ≅
       (componentSubcomplex (fun c ↦ R (mapπ₀ e.inv c)) : SSet.{u}) where
   hom := componentSubcomplexMap e.hom R _ (fun c hc ↦ by
@@ -67,12 +67,12 @@ def componentSubcomplexIso {A B : SSet.{u}} (e : A ≅ B) (R : π₀ A → Prop)
       Category.assoc, e.inv_hom_id, Category.comp_id, Category.id_comp])
 
 /-- Contractibility, in the form of the right lifting property against monomorphisms, is
-invariant under isomorphism. -/
-theorem rlp_monomorphisms_terminal_from_of_iso {A B : SSet.{u}} (e : A ≅ B)
+invariant under isomorphism (`rlp` respects isomorphisms). -/
+private theorem rlp_terminal_of_iso {A B : SSet.{u}} (e : A ≅ B)
     (h : (monomorphisms SSet.{u}).rlp (terminal.from A)) :
     (monomorphisms SSet.{u}).rlp (terminal.from B) := by
   rw [show terminal.from B = e.inv ≫ terminal.from A from terminal.hom_ext _ _]
-  exact (monomorphisms SSet.{u}).rlp.comp_mem _ _ (rlp_of_isIso _ _) h
+  exact RespectsIso.precomp _ e.inv _ h
 
 variable {C : SSet.{u}} (f : ArrowShape.{u} ⟶ C) (y : (Δ[0] : SSet.{u}) ⟶ C)
 
@@ -85,7 +85,8 @@ def summandPrecompositionMap (P : π₀ (CompositionSpace f y) → Prop) :
 
 /-- The restriction of the precomposition fibration to a union of components is a Kan
 fibration. -/
-theorem fibration_summandPrecompositionMap [C.Quasicategory] (P : π₀ (CompositionSpace f y) → Prop) :
+theorem fibration_summandPrecompositionMap [C.Quasicategory]
+    (P : π₀ (CompositionSpace f y) → Prop) :
     Fibration (summandPrecompositionMap f y P) := by
   let := componentSubcomplex_fibration P
   let := fibration_precompositionMap f y
@@ -117,55 +118,6 @@ def undercategorySummand (P : π₀ (CompositionSpace f y) → Prop) (g : ArrowS
     pullback.fst (precompositionMap f (targetPoint ≫ g)) (originalPoint f g h) ≫
       eqToHom (by rw [hy])) c)
 
-private theorem pointFiberIso_eqToHom {a y y' : (Δ[0] : SSet.{u}) ⟶ C} (e : y' = y) :
-    (pointFiberIso a y').hom ≫ eqToHom (by rw [e]) =
-      eqToHom (by rw [e]) ≫ (pointFiberIso a y).hom := by
-  subst e
-  simp
-
-private theorem eqToHom_fst {p : (Δ[0] : SSet.{u}) ⟶ C} {y y' : (Δ[0] : SSet.{u}) ⟶ C}
-    (e : y' = y) :
-    eqToHom (by rw [e]) ≫ pullback.fst (simplicialUndercategoryProjection p) y =
-      pullback.fst (simplicialUndercategoryProjection p) y' := by
-  subst e
-  simp
-
-/-- Every point of the source mapping space `Map(x, y)` is represented by an actual arrow
-`g : x ⟶ y`. -/
-theorem exists_eq_originalPoint
-    (v : (Δ[0] : SSet.{u}) ⟶
-      leftMappingSpace (SSet.yonedaEquiv (sourcePoint ≫ f)) (SSet.yonedaEquiv y)) :
-    ∃ (g : ArrowShape.{u} ⟶ C) (h : sourcePoint ≫ g = sourcePoint ≫ f)
-      (hy : targetPoint ≫ g = y), v = originalPoint f g h ≫ eqToHom (by rw [hy]) := by
-  let w := v ≫ (pointFiberIso (sourcePoint ≫ f) y).inv
-  let c := SSet.yonedaEquiv (w ≫ pullback.fst _ _)
-  let gh := simplicialUndercategoryVertexEquiv (sourcePoint ≫ f) c
-  have hc : SSet.const c = w ≫ pullback.fst _ _ := by
-    apply SSet.yonedaEquiv.injective
-    rw [SSet.yonedaEquiv_const]
-  have hslice : sliceArrow f gh.1 gh.2 = c := by
-    rw [sliceArrow]
-    exact (simplicialUndercategoryVertexEquiv (sourcePoint ≫ f)).symm_apply_apply c
-  have hy : targetPoint ≫ gh.1 = y := by
-    have h₁ : (SSet.const c : (Δ[0] : SSet.{u}) ⟶ _) ≫
-        simplicialUndercategoryProjection (sourcePoint ≫ f) = targetPoint ≫ gh.1 := by
-      rw [simplicialUndercategoryProjection_homEquiv]
-      have he : (simplicialUndercategoryHomEquiv (sourcePoint ≫ f) Δ[0]
-          (SSet.const c)).val = gh.1 := by
-        rw [← SSet.yonedaEquiv_symm_zero, ← simplicialUndercategoryVertexEquiv_apply_val]
-      rw [he]
-    rw [← h₁, hc, Category.assoc, pullback.condition, ← Category.assoc w]
-    rw [show (w ≫ pullback.snd _ _ : (Δ[0] : SSet.{u}) ⟶ Δ[0]) = 𝟙 _ from
-      stdSimplex.isTerminalObj₀.hom_ext _ _, Category.id_comp]
-  refine ⟨gh.1, gh.2, hy, ?_⟩
-  have hw : w = originalPointStrict f gh.1 gh.2 ≫ eqToHom (by rw [hy]) := by
-    apply pullback.hom_ext
-    · rw [Category.assoc (originalPointStrict _ _ _), eqToHom_fst hy, originalPointStrict_fst,
-        hslice, hc]
-    · exact stdSimplex.isTerminalObj₀.hom_ext _ _
-  rw [originalPoint, Category.assoc, pointFiberIso_eqToHom hy, ← Category.assoc, ← hw]
-  simp [w]
-
 /-- **HTT Lemma 7.2.2.24, homotopy-theoretic part.** Let `f : x ⟶ k` be an arrow of a
 quasicategory (in the source: `u : 1 ⟶ K(A, n)`), let `y` be an object (the gerbe `X`), and
 let `P` select a union of components of the space `CompositionSpace f y` modeling `Map(k, y)`
@@ -186,8 +138,8 @@ theorem rlp_monomorphisms_summandPrecompositionMap [C.Quasicategory]
   obtain ⟨g, h, hy, rfl⟩ := exists_eq_originalPoint f y v
   subst hy
   rw [eqToHom_refl, Category.comp_id]
-  refine rlp_monomorphisms_terminal_from_of_iso (summandFiberIso f _ P _).symm ?_
-  refine rlp_monomorphisms_terminal_from_of_iso
+  refine rlp_terminal_of_iso (summandFiberIso f _ P _).symm ?_
+  refine rlp_terminal_of_iso
     (componentSubcomplexIso (precompositionFiberIso f g h) _).symm ?_
   have hsub : componentSubcomplex (fun c ↦ P (mapπ₀ (pullback.fst
       (precompositionMap f (targetPoint ≫ g)) (originalPoint f g h))

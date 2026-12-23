@@ -1473,12 +1473,11 @@ example : List Lean.Name :=
     ``exists_fiberwiseHomotopy_section_not_leftAnodyne,
     ``exists_fiberwiseHomotopy_section_not_rightAnodyne]
 
--- BandedMappingSummand (HTT Lemma 7.2.2.24, homotopy-theoretic part)
+-- ContractibleFiberSummands (HTT Lemma 7.2.2.24, homotopy-theoretic part)
 example : List Lean.Name :=
   [``UndercategoryMappingFiber.summandPrecompositionMap,
     ``UndercategoryMappingFiber.fibration_summandPrecompositionMap,
     ``UndercategoryMappingFiber.summandFiberIso,
     ``UndercategoryMappingFiber.undercategorySummand,
-    ``UndercategoryMappingFiber.exists_eq_originalPoint,
     ``UndercategoryMappingFiber.rlp_monomorphisms_summandPrecompositionMap,
     ``UndercategoryMappingFiber.hasSimplicialHomotopyInverse_summandPrecompositionMap]
