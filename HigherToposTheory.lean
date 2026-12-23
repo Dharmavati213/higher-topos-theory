@@ -1724,3 +1724,13 @@ public import HigherToposTheory.Chapter5.PrecompositionTransport
 public import HigherToposTheory.Chapter6.HypercompleteMorphisms
 public import HigherToposTheory.Chapter6.HypercompleteMorphismDescent
 public import HigherToposTheory.Chapter7.InfinityToposHypercompleteMorphisms
+public import HigherToposTheory.Chapter7.ToposShape.PointInitiality
+public import HigherToposTheory.Chapter7.ToposShape.ProSpaces
+public import HigherToposTheory.Chapter7.ToposShape.Accessibility
+public import HigherToposTheory.Chapter7.ToposShape.BicategoryCalculus
+public import HigherToposTheory.Chapter7.ToposShape.HomotopyBicategory
+public import HigherToposTheory.Chapter7.ToposShape.ProSpaceMorphisms
+public import HigherToposTheory.Chapter7.ToposShape.ShapeMorphism
+public import HigherToposTheory.Chapter7.ToposShape.ShapeEquivalence
+public import HigherToposTheory.Chapter7.ToposShape.SheafShape
+public import HigherToposTheory.Chapter7.ToposShape.PowerShape
