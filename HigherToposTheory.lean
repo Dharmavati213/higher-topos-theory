@@ -1619,7 +1619,7 @@ public import HigherToposTheory.Chapter6.InfinityToposDescent
 public import HigherToposTheory.Chapter6.InfinityToposDescentAmbient
 public import HigherToposTheory.Chapter6.CartesianEdgeColimits
 public import HigherToposTheory.Chapter6.SmallColimitDescent
-public import HigherToposTheory.Chapter6.LocalMorphismClasses
+public import HigherToposTheory.Chapter6.LocalClassesEffectiveEpimorphisms
 public import HigherToposTheory.Chapter5.CompactYonedaInInd
 public import HigherToposTheory.Chapter6.SelfProductSquares
 public import HigherToposTheory.Chapter6.ConnectiveMorphisms
