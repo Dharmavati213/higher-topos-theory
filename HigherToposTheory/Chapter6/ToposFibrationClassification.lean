@@ -3337,6 +3337,12 @@ private theorem actualNativeCatOpposition : NativeCatOpposition objectwiseOpposi
 /-- A coCartesian fibration classified by a map to the native Cat∞, via the
 marked Cartesian unstraightening of its opposite and literal objectwise opposition.
 
+**Source erratum for HTT Definition 3.3.2.2** (coCartesian clause, printed p. 211; Hub #3655).
+As printed, `χ` classifies the coCartesian fibration `p` when `χᵒᵖ` classifies the Cartesian
+fibration `pᵒᵖ`. That makes the fibre of `p` over `s` equivalent to `χ(s)ᵒᵖ`, not `χ(s)`. This
+definition uses the corrected clause: with `r : Cat∞ → Cat∞` the equivalence `C ↦ Cᵒᵖ`, the map
+`χ` classifies `p` when `(r ∘ χ)ᵒᵖ` classifies `pᵒᵖ`. Here `r` is `objectwiseOpposite`.
+
 The predicate uses the fixed representative
 `CatInfinityObjectwiseOpposite.objectwiseOpposite`, a section chosen by `Classical.choose`.
 No lemma here shows that it is independent of that choice. The representative is computed on
@@ -3351,7 +3357,8 @@ def IsCocartesianClassifiedByCatInfinity {X S : SSet.{u+1}} {p : X ⟶ S} (hp : 
     (cartesianClassifierOfOpposite CatInfinityObjectwiseOpposite.objectwiseOpposite.{u+1} χ)
 
 /-- The forward implication of HTT Proposition 6.3.1.7(2), with the literal
-coCartesian classifier in the chosen ambient. -/
+coCartesian classifier in the chosen ambient. Classification is meant in the corrected form of
+HTT Definition 3.3.2.2 (source erratum, Hub #3655; see `IsCocartesianClassifiedByCatInfinity`). -/
 theorem cocartesianClassifier_factorsThrough_LTopInAmbient_of_isToposFibration
     {X S : SSet.{max u w + 1}} {p : X ⟶ S} (hp : IsCocartesianFibration p)
     (χ : largeClassifierBase S ⟶ largeCatInfinity.{max u w}) (hχ : IsCocartesianClassifiedByCatInfinity hp χ)

@@ -20,7 +20,9 @@ universe u w
 namespace HigherToposTheory
 
 /-- HTT Proposition 6.3.1.7(2) for the actual coCartesian classifier, with
-smallness `u` fixed independently of the ambient universe. -/
+smallness `u` fixed independently of the ambient universe. Classification is meant in the
+corrected form of HTT Definition 3.3.2.2 (source erratum, Hub #3655; see
+`IsCocartesianClassifiedByCatInfinity`). -/
 theorem isToposFibrationInAmbient_iff_cocartesianClassifier_factorsThrough_LTop
     {X S : SSet.{max u w + 1}} {p : X ⟶ S} (hp : IsCocartesianFibration p)
     (χ : largeClassifierBase S ⟶ largeCatInfinity.{max u w})
@@ -36,7 +38,8 @@ theorem isToposFibrationInAmbient_iff_cocartesianClassifier_factorsThrough_LTop
 /-- **HTT Proposition 6.3.1.7(2)** with the small diagram universe `u` fixed independently of the
 ambient universe of the projection: `IsToposFibration.{u,w+1} p` iff the coCartesian classifier
 factors through the ambient subcomplex `LTopInAmbient.{u,w}` (equal to `LTop.{u}` when `w = u`,
-`LTopInAmbient_eq_LTop`). -/
+`LTopInAmbient_eq_LTop`). Classification is meant in the corrected form of HTT Definition 3.3.2.2
+(source erratum, Hub #3655; see `IsCocartesianClassifiedByCatInfinity`). -/
 theorem isToposFibration_iff_cocartesianClassifier_factorsThrough_LTopInAmbient
     {X S : SSet.{max u w + 1}} {p : X ⟶ S} (hp : IsCocartesianFibration p)
     (χ : largeClassifierBase S ⟶ largeCatInfinity.{max u w})
@@ -49,7 +52,10 @@ theorem isToposFibration_iff_cocartesianClassifier_factorsThrough_LTopInAmbient
 
 /-- **HTT Proposition 6.3.1.7(2)**, adjacent universe. A coCartesian fibration `p : X ⟶ S` in
 `SSet.{u+1}` classified by `χ : S ⟶ Cat∞` is a topos fibration (HTT Definition 6.3.1.6,
-`IsToposFibration`) exactly when `χ` factors through `LTop.{u} ⊆ Cat∞`. -/
+`IsToposFibration`) exactly when `χ` factors through `LTop.{u} ⊆ Cat∞`.
+
+"Classified" is meant in the corrected form of HTT Definition 3.3.2.2, not the printed one (source
+erratum, Hub #3655; see `IsCocartesianClassifiedByCatInfinity`). -/
 theorem isToposFibration_iff_cocartesianClassifier_factorsThrough_LTop
     {X S : SSet.{u+1}} {p : X ⟶ S} (hp : IsCocartesianFibration p)
     (χ : largeClassifierBase S ⟶ largeCatInfinity.{u})
