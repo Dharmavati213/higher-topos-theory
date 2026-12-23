@@ -1635,6 +1635,8 @@ public import HigherToposTheory.Chapter5.AccessibleQuasicategoryComparison
 public import HigherToposTheory.Chapter5.PresentableSmallLimits
 public import HigherToposTheory.Chapter5.PresentableRepresentability
 public import HigherToposTheory.Chapter5.PresentableRepresentability.Ambient
+public import HigherToposTheory.Chapter5.PresentableCorepresentability
+public import HigherToposTheory.Chapter5.PresentableCorepresentability.Ambient
 public import HigherToposTheory.Chapter5.IndNCategories
 public import HigherToposTheory.Chapter5.IndOrdinaryCategories
 public import HigherToposTheory.Chapter4.RightAnodynePushoutGluing
