@@ -207,6 +207,19 @@ theorem isLocalFibration_derived_iff (F : EnrichedFunctor V C D) (hD : IsLocally
       HasHomFibrations F ∧ HasEquivalenceLifts (DerivedMonoidalLocalization.homotopyBase V) F :=
   isLocalFibration_iff_hasEquivalenceLifts _ F hD
 
+/-- HTT Definition A.3.2.1 for the derived right-lax homotopy category of an arbitrary
+monoidal model category with cofibrant unit (the correction of Hub #3356): the induced
+functor of homotopy enrichments is an equivalence of enriched categories exactly when
+(1) every map of mapping objects is a weak equivalence and (2) every object of `hC'` is
+isomorphic to the image of an object of `C`. -/
+theorem derivedEnrichedEquivalence_iff (F : EnrichedFunctor V C D) :
+    LeanFormalizations.Quasicategories.EnrichedEquivalence.IsEquivalence
+        (LeanFormalizations.Quasicategories.enrichedFunctorTransport
+          (DerivedMonoidalLocalization.homotopyBase V) F) ↔
+      (∀ x y, WeakEquivalence (F.map x y)) ∧
+        (homotopyFunctor (DerivedMonoidalLocalization.homotopyBase V) F).EssSurj :=
+  localizedEnrichedEquivalence_iff _ F
+
 end Derived
 
 section AllCofibrant
@@ -386,6 +399,36 @@ theorem isLocalFibration_derived_iff_strong (allCofibrant : ∀ X : V, IsCofibra
       rw [hΦC.map_preimage]
       exact hg
   exact ⟨fun h ↦ ⟨h.1, key.1 h.2⟩, fun h ↦ ⟨h.1, key.2 h.2⟩⟩
+
+omit [IsCofibrant (𝟙_ V)] in
+/-- On an all-cofibrant base, condition (2) of HTT Definition A.3.2.1 is the same for the
+derived and the strong homotopy categories. -/
+theorem essSurj_homotopyFunctor_derived_iff (allCofibrant : ∀ X : V, IsCofibrant X)
+    (F : EnrichedFunctor V C D) :
+    (homotopyFunctor Qm F).EssSurj ↔ (homotopyFunctor Qs F).EssSurj := by
+  let hΦD : (homotopyCategoryToStrong D allCofibrant).FullyFaithful :=
+    Functor.FullyFaithful.ofFullyFaithful _
+  constructor
+  · intro h
+    exact ⟨fun y ↦ ⟨(homotopyFunctor Qm F).objPreimage y,
+      ⟨(homotopyCategoryToStrong D allCofibrant).mapIso
+        ((homotopyFunctor Qm F).objObjPreimageIso y)⟩⟩⟩
+  · intro h
+    exact ⟨fun y ↦ ⟨(homotopyFunctor Qs F).objPreimage y,
+      ⟨hΦD.preimageIso ((homotopyFunctor Qs F).objObjPreimageIso y)⟩⟩⟩
+
+omit [IsCofibrant (𝟙_ V)] in
+attribute [local instance] enrichedCategory in
+/-- On an all-cofibrant base, the Book's enriched weak equivalences of A.3.2.1, formed
+with the strong monoidal localization, are the functors inducing an equivalence of the
+derived homotopy enrichments. -/
+theorem enrichedWeakEquivalences_iff_derived (allCofibrant : ∀ X : V, IsCofibrant X)
+    {C D : EnrichedCat.{w, u, o} V} (F : C ⟶ D) :
+    enrichedWeakEquivalences V F ↔
+      LeanFormalizations.Quasicategories.EnrichedEquivalence.IsEquivalence
+        (LeanFormalizations.Quasicategories.enrichedFunctorTransport Qm F) := by
+  rw [derivedEnrichedEquivalence_iff, enrichedWeakEquivalences_iff_homotopyFunctor,
+    essSurj_homotopyFunctor_derived_iff allCofibrant]
 
 end AllCofibrant
 

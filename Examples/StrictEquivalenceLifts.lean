@@ -3,6 +3,8 @@ module
 import HigherToposTheory.Chapter1.CartesianKanMonoidalModel
 import HigherToposTheory.Chapter3.EnrichedModel.ExcellentModelCategory
 import HigherToposTheory.Chapter3.EnrichedModel.StrictEquivalenceLifts
+import HigherToposTheory.Chapter3.EnrichedModel.DerivedEnrichedWeakEquivalences
+import HigherToposTheory.Chapter3.EnrichedModel.KanExcellentModelCategory
 import HigherToposTheory.Chapter3.EnrichedModel.CylinderLocalization
 import HigherToposTheory.Chapter3.EnrichedModel.KanLocalFibrations
 
@@ -122,5 +124,40 @@ example : HasHomFibrations atSource ∧ ¬ HasEquivalenceLifts (DerivedMonoidalL
   refine ⟨hi, hii, fun hs ↦ hii ?_⟩
   have := (isLocalFibration_derived_iff_strong allCofibrant atSource).2 hs
   exact ((isLocalFibration_derived_iff atSource iso_locallyFibrant).1 this).2
+
+/-- HTT Definition A.3.2.1 with the derived homotopy category: the inclusion of the source
+of `[1]^~` misses the target object, but it is a weak equivalence, since the target is
+isomorphic to the source in the homotopy category. -/
+example : (∃ y : Iso1, ∀ x, atSource.obj x ≠ y) ∧
+    LeanFormalizations.Quasicategories.EnrichedEquivalence.IsEquivalence
+      (LeanFormalizations.Quasicategories.enrichedFunctorTransport
+        (DerivedMonoidalLocalization.homotopyBase SSet.{0}) atSource) := by
+  refine ⟨⟨tgt, fun _ h ↦ src_ne_tgt h⟩, (derivedEnrichedEquivalence_iff atSource).2
+    ⟨fun _ _ ↦ inferInstanceAs (WeakEquivalence (𝟙 _)), ⟨fun y ↦ ⟨PUnit.unit, ⟨?_⟩⟩⟩⟩⟩
+  exact @asIso _ _ _ _ (homotopyArrow (C := Iso1) (DerivedMonoidalLocalization.homotopyBase SSet.{0})
+    (arrow src (show Iso1 from y))) (arrow_isEquivalence _ src _)
+
+/-- HTT Remark A.3.2.3 for simplicial sets with the derived homotopy category: the weak
+equivalences of simplicial categories are stable under filtered colimits and perfect, and
+the inclusion of the source of `[1]^~`, which is not surjective on objects, is one. -/
+example : enrichedWeakEquivalencesAlong (DerivedMonoidalLocalization.homotopyBase SSet.{0})
+      atSource ∧
+    (enrichedWeakEquivalencesAlong
+      (DerivedMonoidalLocalization.homotopyBase SSet.{0})).IsStableUnderFilteredColimits.{0, 0} ∧
+    IsPerfectMorphismClass.{0}
+      (enrichedWeakEquivalencesAlong (DerivedMonoidalLocalization.homotopyBase SSet.{0})) := by
+  have h := isExcellentModelCategory_kan.{0}
+  have := h.isLocallyPresentable
+  have := h.preservesColimits_tensorLeft
+  have := h.preservesColimits_tensorRight
+  have := h.weakEquivalences_isStableUnderFilteredColimits
+  obtain ⟨I, A, B, i, J, _, -, hI, -, hJ⟩ := h.exists_generators
+  refine ⟨(enrichedWeakEquivalencesAlong_derived_iff atSource).2 ?_,
+    derivedEnrichedWeakEquivalences_isStableUnderFilteredColimits,
+    derivedEnrichedWeakEquivalences_perfect (MorphismProperty.ofHoms i) J hI hJ⟩
+  refine (derivedEnrichedEquivalence_iff atSource).2
+    ⟨fun _ _ ↦ inferInstanceAs (WeakEquivalence (𝟙 _)), ⟨fun y ↦ ⟨PUnit.unit, ⟨?_⟩⟩⟩⟩
+  exact @asIso _ _ _ _ (homotopyArrow (C := Iso1) (DerivedMonoidalLocalization.homotopyBase SSet.{0})
+    (arrow src (show Iso1 from y))) (arrow_isEquivalence _ src _)
 
 end StrictEquivalenceLiftsExamples

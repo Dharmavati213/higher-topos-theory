@@ -1158,11 +1158,40 @@ example : List Lean.Name := [
   ``homotopyFunctor_comp_toStrong,
   ``isEnrichedEquivalence_derived_iff,
   ``isLocalFibration_derived_iff_strong,
+  ``derivedEnrichedEquivalence_iff,
+  ``essSurj_homotopyFunctor_derived_iff,
+  ``enrichedWeakEquivalences_iff_derived,
+  ``enrichedWeakEquivalencesAlong_derived_iff,
+  ``derivedEnrichedWeakEquivalences_isStableUnderFilteredColimits,
+  ``derivedEnrichedWeakEquivalences_perfect,
+  ``IsExcellentModelCategory.exists_generators,
   ``isEnrichedEquivalence_of_inverse,
   ``walkingIsomorphismToPoint,
   ``selectObject,
   ``walkingIsomorphism_source_ne_target,
   ``isMonoidal_weakEquivalences_kan]
+-- InvertibilityFibrantReduction
+open HigherToposTheory.EnrichedModel in
+example : List Lean.Name := [
+  ``isPushout_derivedInversionMap,
+  ``weakEquivalence_inr_iff_of_trivialCofibration,
+  ``enrichedInvertibility_iff_fibrant,
+  ``invertibilityHypothesis_iff_fibrant,
+  ``point_hom_ext,
+  ``selectObject_comp,
+  ``weakEquivalence_walkingIsomorphismToPoint,
+  ``walkingCylinder,
+  ``nonempty_leftHomotopy_of_isEnrichedEquivalence,
+  ``leftHomotopyRel_of_isEnrichedEquivalence,
+  ``walkingCylinderOver,
+  ``nonempty_leftHomotopy_over_of_isEnrichedEquivalence,
+  ``enrichedInvertibility_iff_derived,
+  ``IsExcellentModelCategory.enrichedModel_isLeftProper,
+  ``IsExcellentModelCategory.enrichedModel_enrichedInvertibility,
+  ``enrichedCells_rlp_iff,
+  ``identityEdge,
+  ``invertibilityHypothesis_kan,
+  ``isExcellentModelCategory_kan]
 -- DuggerPresheafPresentation
 example : List Lean.Name :=
   [ ``HigherToposTheory.WeakExponentialLimit.cofReplacement
