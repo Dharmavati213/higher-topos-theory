@@ -18,7 +18,8 @@ strict transition map sends both points to `0`. The point is sent to `0`.
   element. So enlarging the set to a directed one is not enough: a finite set of real numbers with
   its greatest element is directed, but the map of colimits is the inclusion of `0` into `{0, 1}`.
 * For `J = κ`, an uncountable regular cardinal, the map of colimits is an equivalence, but it is not
-  an equivalence over any `κ`-filtered subset with fewer than `κ` elements. So the hypothesis
+  an equivalence over any `κ`-filtered subset with fewer than `κ` elements. If `κ` is strongly
+  inaccessible, then `κ` and `τ = κ` satisfy the cardinal bound of the lemma. So the hypothesis
   `κ < τ` cannot be replaced by `κ ≤ τ`.
 -/
 
