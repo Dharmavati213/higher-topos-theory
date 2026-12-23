@@ -1681,3 +1681,8 @@ public import HigherToposTheory.Chapter7.WielandExactPoint
 public import HigherToposTheory.Chapter7.PadicExactCoinduction
 public import HigherToposTheory.Chapter7.PadicExactHomogeneousCochains
 public import HigherToposTheory.Chapter7.PadicSheafInvariantResolution
+public import HigherToposTheory.Chapter7.DiscreteGroupContinuousCohomology
+public import HigherToposTheory.Chapter7.DiscreteCohomologyNaturality
+public import HigherToposTheory.Chapter7.PadicOrdinaryFiniteCohomology
+public import HigherToposTheory.Chapter7.PadicFiniteFixedInjective
+public import HigherToposTheory.Chapter7.PadicInjectiveStalkAcyclicity

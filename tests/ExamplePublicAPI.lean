@@ -1759,3 +1759,72 @@ example : List Lean.Name :=
     ``WielandProfiniteSite.wielandSheafCohomologyInvariantResolutionEquiv,
     ``WielandProfiniteSite.wielandSheafCohomologyInvariantResolutionEquiv_natural,
     ``WielandProfiniteSite.wielandSheafH0ContinuousEquiv]
+-- DiscreteGroupContinuousCohomology
+example : List Lean.Name :=
+  [``DiscreteGroupContinuousCohomology.resolutionEval,
+    ``DiscreteGroupContinuousCohomology.resolutionCurry,
+    ``DiscreteGroupContinuousCohomology.resolutionEval_injective,
+    ``DiscreteGroupContinuousCohomology.resolutionEval_curry,
+    ``DiscreteGroupContinuousCohomology.resolutionTupleEquiv,
+    ``DiscreteGroupContinuousCohomology.resolutionEval_action,
+    ``DiscreteGroupContinuousCohomology.resolutionEval_d,
+    ``DiscreteGroupContinuousCohomology.homogeneousEval_translate,
+    ``DiscreteGroupContinuousCohomology.homogeneousCochainOfFunction,
+    ``DiscreteGroupContinuousCohomology.inhomogeneousCochainEquiv,
+    ``DiscreteGroupContinuousCohomology.ordinaryRep,
+    ``DiscreteGroupContinuousCohomology.inhomogeneousCochainEquiv_d,
+    ``DiscreteGroupContinuousCohomology.underlyingHomogeneousCochains,
+    ``DiscreteGroupContinuousCohomology.continuousOrdinaryCochainsIso,
+    ``DiscreteGroupContinuousCohomology.continuousOrdinaryCohomologyIso]
+
+-- DiscreteCohomologyNaturality
+example : List Lean.Name :=
+  [``DiscreteGroupContinuousCohomology.ordinaryIntertwiner,
+    ``DiscreteGroupContinuousCohomology.resolutionEval_map,
+    ``DiscreteGroupContinuousCohomology.partialProd_map,
+    ``DiscreteGroupContinuousCohomology.inhomogeneousCochainEquiv_map,
+    ``DiscreteGroupContinuousCohomology.continuousOrdinaryCochainsIso_natural,
+    ``DiscreteGroupContinuousCohomology.continuousOrdinaryCohomologyIso_natural]
+
+-- PadicOrdinaryFiniteCohomology
+example : List Lean.Name :=
+  [``WielandProfiniteSite.ordinaryFiniteRep,
+    ``WielandProfiniteSite.ordinaryFiniteClassMap,
+    ``WielandProfiniteSite.finiteStageComparison,
+    ``WielandProfiniteSite.finiteStageComparison_natural,
+    ``WielandProfiniteSite.ordinaryFiniteCohomologyDiagram,
+    ``WielandProfiniteSite.ordinaryFiniteCohomologyDiagram_map,
+    ``WielandProfiniteSite.finiteCohomologyDiagramComparison,
+    ``WielandProfiniteSite.ordinaryFiniteInflation,
+    ``WielandProfiniteSite.ordinaryFiniteCohomologyCocone,
+    ``WielandProfiniteSite.ordinaryFiniteCohomologyCocone_ι_app,
+    ``WielandProfiniteSite.isColimit_ordinaryFiniteCohomology,
+    ``WielandProfiniteSite.exists_ordinaryFiniteInflation_class,
+    ``WielandProfiniteSite.ordinaryFiniteInflation_eq_zero_iff,
+    ``WielandProfiniteSite.continuousCohomology_subsingleton_iff_eventualOrdinary]
+
+-- PadicFiniteFixedInjective
+example : List Lean.Name :=
+  [``WielandProfiniteSite.inflateFiniteTopRep,
+    ``WielandProfiniteSite.inflateFiniteTopRep_apply,
+    ``WielandProfiniteSite.inflateFiniteDiscreteRep,
+    ``WielandProfiniteSite.inflateFiniteDiscreteRepMap,
+    ``WielandProfiniteSite.inflateFiniteDiscreteRepMap_apply,
+    ``WielandProfiniteSite.finiteIntegralInflation,
+    ``WielandProfiniteSite.finiteFixedIntegralRepMap,
+    ``WielandProfiniteSite.finiteFixedIntegralRepMap_val,
+    ``WielandProfiniteSite.finiteFixedIntegralRep,
+    ``WielandProfiniteSite.inflatedHomToFixed,
+    ``WielandProfiniteSite.inflatedHomToFixed_val,
+    ``WielandProfiniteSite.fixedHomToInflated,
+    ``WielandProfiniteSite.fixedHomToInflated_apply,
+    ``WielandProfiniteSite.finiteIntegralInflationHomEquiv,
+    ``WielandProfiniteSite.finiteIntegralInflationAdjunction,
+    ``WielandProfiniteSite.finiteIntegralInflationSheaf_preservesMonomorphisms,
+    ``WielandProfiniteSite.finiteIntegralSheafAdjunction,
+    ``WielandProfiniteSite.injective_ordinaryFiniteRep_abelianStalk]
+
+-- PadicInjectiveStalkAcyclicity
+example : List Lean.Name :=
+  [``WielandProfiniteSite.groupCohomology_succ_subsingleton_injective,
+    ``WielandProfiniteSite.stalk_continuousCohomology_succ_subsingleton]
