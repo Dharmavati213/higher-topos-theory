@@ -1708,3 +1708,4 @@ public import HigherToposTheory.Chapter5.AccessibleFunctorsDefinition
 public import HigherToposTheory.Chapter6.LiteralAccessibility
 public import HigherToposTheory.Chapter5.PresentableFibrations
 public import HigherToposTheory.Chapter5.PresheafPresentabilityUniversal
+public import HigherToposTheory.Chapter6.InfinityToposIsSemitopos
