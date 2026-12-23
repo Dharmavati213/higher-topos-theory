@@ -1163,31 +1163,6 @@ open SimplicialPresheaf.Correspondence
 
 variable {S : SSet.{u}} {B : SmallSimplicialCategory.{u}}
 
-/-- A morphism of marked diagrams is an isomorphism at `u : B` if precomposition with it is a
-bijection on maps into `(rightAdj u).obj K` for every `K : MarkedSSet`. -/
-private theorem isIso_component_of_rightAdj_bijective (u : B)
-    {F G : MarkedSimplicialPresheafDiagram B} (f : F ⟶ G)
-    (h : ∀ K : MarkedSSet.{u}, Function.Bijective (fun g : G ⟶ (MarkedSimplicialPresheafDiagram.rightAdj u).obj K ↦ f ≫ g)) :
-    IsIso (MarkedSimplicialPresheafDiagram.component f u) := by
-  let adj := MarkedSimplicialPresheafDiagram.evalAdjunction u
-  have hcomp (K : MarkedSSet.{u}) :
-      Function.Bijective (fun a : (MarkedSimplicialPresheafDiagram.evaluateAt u).obj G ⟶ K ↦
-        MarkedSimplicialPresheafDiagram.component f u ≫ a) := by
-    have heq : (fun a : (MarkedSimplicialPresheafDiagram.evaluateAt u).obj G ⟶ K ↦
-          MarkedSimplicialPresheafDiagram.component f u ≫ a) =
-        (adj.homEquiv F K).symm ∘ (fun g ↦ f ≫ g) ∘ (adj.homEquiv G K) := by
-      funext a
-      change ((MarkedSimplicialPresheafDiagram.evaluateAt u).map f ≫ a) =
-        (adj.homEquiv F K).symm (f ≫ adj.homEquiv G K a)
-      rw [← adj.homEquiv_naturality_left, Equiv.symm_apply_apply]
-    rw [heq]
-    exact (adj.homEquiv F K).symm.bijective.comp ((h K).comp (adj.homEquiv G K).bijective)
-  obtain ⟨inv, hinv⟩ := (hcomp ((MarkedSimplicialPresheafDiagram.evaluateAt u).obj F)).2 (𝟙 _)
-  refine ⟨⟨inv, hinv, ?_⟩⟩
-  apply (hcomp ((MarkedSimplicialPresheafDiagram.evaluateAt u).obj G)).1
-  dsimp only at hinv ⊢
-  rw [← Category.assoc, hinv, Category.id_comp, Category.comp_id]
-
 private def mapIsInitial {C D : Type*} [Category C] [Category D] (F : C ⥤ D)
     [PreservesColimitsOfShape (Discrete PEmpty.{1}) F] {X : C} (h : IsInitial X) :
     IsInitial (F.obj X) :=
@@ -1199,23 +1174,6 @@ private def mapIsInitial {C D : Type*} [Category C] [Category D] (F : C ⥤ D)
 private theorem isEmpty_of_isInitial_sset {X : SSet.{u}} (hinit : IsInitial X) (n : SimplexCategoryᵒᵖ) :
     IsEmpty (X.obj n) :=
   ⟨fun x ↦ ((hinit.to (⊥ : (Δ[0] : SSet.{u}).Subcomplex)).app n x).property⟩
-
-/-- When `u ⟶[SSet] w` is initial, `((rightAdj u).obj K).value w` is terminal in `MarkedSSet`. -/
-private def isTerminal_rightAdj_value_of_isInitial {u w : B}
-    (hinit : IsInitial (u ⟶[SSet.{u}] w)) (K : MarkedSSet.{u}) :
-    IsTerminal (((MarkedSimplicialPresheafDiagram.rightAdj u).obj K).value w) := by
-  let H := MarkedSSet.sharp.obj (u ⟶[SSet.{u}] w)
-  have hH : IsInitial H := IsInitial.ofUniqueHom
-    (fun X ↦ ⟨hinit.to X.obj, fun {e} _ ↦
-      ((isEmpty_of_isInitial_sset hinit (op ⦋1⦌)).false (SSet.yonedaEquiv e)).elim⟩)
-    (fun X m ↦ MarkedSSet.hom_ext (hinit.hom_ext _ _))
-  have hHX (X : MarkedSSet.{u}) : IsInitial (H ⊗ X) :=
-    mapIsInitial (MonoidalCategory.tensorRight X) hH
-  refine IsTerminal.ofUniqueHom
-    (fun X ↦ (ihom.adjunction H).homEquiv X K ((hHX X).to K))
-    (fun X m ↦ ?_)
-  apply ((ihom.adjunction H).homEquiv X K).symm.injective
-  exact (hHX X).hom_ext _ _
 
 /-- When `M.value w` is terminal in `MarkedSSet`, its underlying simplicial set is terminal. -/
 private def isTerminal_obj_of_isTerminal_marked {X : MarkedSSet.{u}} (hX : IsTerminal X) :
@@ -1310,10 +1268,8 @@ private theorem isIso_coherentMarkedStraightening_boundary_succ_component
   let w := straighteningLabel α φ (stdSimplex.obj₀Equiv.symm 0)
   let j := MarkedSSet.sliceCell (MarkedSSet.flat.map (SSet.boundary (n + 1)).ι) α
   let b := (SSet.boundary (n + 1)).ι
-  apply isIso_component_of_rightAdj_bijective u
-  intro K
-  let R := (MarkedSimplicialPresheafDiagram.rightAdj u).obj K
-  have hTermM : IsTerminal (R.value w) := isTerminal_rightAdj_value_of_isInitial hinit K
+  apply MarkedSimplicialPresheafDiagram.isIso_component_of_bijective_of_isTerminal_value hinit
+  intro R hTermM
   have hTermS : IsTerminal (R.diagram.presheaf.value w) :=
     isTerminal_obj_of_isTerminal_marked hTermM
   -- Reduce to bijection on underlying simplicial straightening maps into `R.diagram`,
@@ -1801,10 +1757,8 @@ theorem isIso_coherentMarkedStraightening_markEdge_component
         (MarkedSSet.sliceCell (MarkedSSet.flatToSharp.app (Δ[1] : SSet.{u})) α)) u) := by
   let w := straighteningLabel α φ (stdSimplex.obj₀Equiv.symm 0)
   let j := MarkedSSet.sliceCell (MarkedSSet.flatToSharp.app (Δ[1] : SSet.{u})) α
-  apply isIso_component_of_rightAdj_bijective u
-  intro K
-  let R := (MarkedSimplicialPresheafDiagram.rightAdj u).obj K
-  have hTermM : IsTerminal (R.value w) := isTerminal_rightAdj_value_of_isInitial hinit K
+  apply MarkedSimplicialPresheafDiagram.isIso_component_of_bijective_of_isTerminal_value hinit
+  intro R hTermM
   have hα : (MarkedSSet.flatToSharp.app (Δ[1] : SSet.{u})).hom ≫ α = α := Category.id_comp α
   have hComp : ((coherentMarkedStraighteningFunctor φ).map j).hom =
       eqToHom (congrArg (fun p ↦ (coherentStraighteningFunctor φ).obj (Over.mk p)) hα) :=

@@ -2897,9 +2897,9 @@ theorem coherentMarkedStraighteningProductComparison_flat_flat_v₀v₀ :
       MarkedSSet.markedAnodyne_flat_map
         (SSet.innerAnodyneExtensions.horn_ι (by decide) (by decide))
     have hTopEquiv : MarkedSSet.absoluteCartesianEquivalences (G.map hornToSigma) :=
-      (MarkedSimplicialPresheafDiagram.projectiveTrivialCofibrations_component
+      (projectiveTrivialCofibrations_le_objectwiseCartesianEquivalences _
         (coherentMarkedStraightening_map_projectiveTrivialCofibration extL hornToSigma hHornAnodyne)
-        p00).1
+        p00)
     have hBotEquiv : MarkedSSet.absoluteCartesianEquivalences
         (eH.hom ≫ MarkedSSet.flat.map (horn.{u} 2 1).ι) :=
       MarkedSSet.absoluteCartesianEquivalences.comp_mem _ _

@@ -1258,13 +1258,13 @@ theorem coherentMarkedStraighteningProductComparison_cartesianEquivalence_left
     (fun {A C} i hi ↦ cofibrations_whiskerRight _
       (projectiveCofibrations_component_cofibration _
         (coherentMarkedStraightening_map_projectiveCofibration _ i hi) x.1) K)
-    (fun {A C} i hi ↦ (MarkedSimplicialPresheafDiagram.projectiveTrivialCofibrations_component
+    (fun {A C} i hi ↦ (projectiveTrivialCofibrations_le_objectwiseCartesianEquivalences _
       (coherentMarkedStraightening_map_projectiveTrivialCofibration _
         ((MarkedSSet.exteriorProduct M').map i)
-        (MarkedSSet.markedAnodyne_whiskerRight hi M'.left)) x).1)
+        (MarkedSSet.markedAnodyne_whiskerRight hi M'.left)) x))
     (fun {A C} i hi ↦ MarkedSSet.absoluteCartesianEquivalences_whiskerRight
-      (MarkedSimplicialPresheafDiagram.projectiveTrivialCofibrations_component
-        (coherentMarkedStraightening_map_projectiveTrivialCofibration _ i hi) x.1).1 K)
+      (projectiveTrivialCofibrations_le_objectwiseCartesianEquivalences _
+        (coherentMarkedStraightening_map_projectiveTrivialCofibration _ i hi) x.1) K)
     h0 h1flat h1sharp M
 
 /-- Reduction of HTT Proposition 3.2.1.13 in the second variable `M'`: for fixed `M` and
@@ -1317,13 +1317,13 @@ theorem coherentMarkedStraighteningProductComparison_cartesianEquivalence_right
     (fun {A C} i hi ↦ cofibrations_whiskerLeft K _
       (projectiveCofibrations_component_cofibration _
         (coherentMarkedStraightening_map_projectiveCofibration _ i hi) x.2))
-    (fun {A C} i hi ↦ (MarkedSimplicialPresheafDiagram.projectiveTrivialCofibrations_component
+    (fun {A C} i hi ↦ (projectiveTrivialCofibrations_le_objectwiseCartesianEquivalences _
       (coherentMarkedStraightening_map_projectiveTrivialCofibration _
         ((markedExteriorProductRightFunctor M).map i)
-        (MarkedSSet.markedAnodyne_whiskerLeft hi M.left)) x).1)
+        (MarkedSSet.markedAnodyne_whiskerLeft hi M.left)) x))
     (fun {A C} i hi ↦ MarkedSSet.absoluteCartesianEquivalences_whiskerLeft K
-      (MarkedSimplicialPresheafDiagram.projectiveTrivialCofibrations_component
-        (coherentMarkedStraightening_map_projectiveTrivialCofibration _ i hi) x.2).1)
+      (projectiveTrivialCofibrations_le_objectwiseCartesianEquivalences _
+        (coherentMarkedStraightening_map_projectiveTrivialCofibration _ i hi) x.2))
     h0 h1flat h1sharp M'
 
 /-- Full two-variable reduction of HTT Proposition 3.2.1.13: it suffices to verify the

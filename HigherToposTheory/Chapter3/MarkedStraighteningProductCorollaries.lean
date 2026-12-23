@@ -10,6 +10,12 @@ import all HigherToposTheory.Chapter3.MarkedDiagramExteriorProduct
 import all HigherToposTheory.Chapter3.MarkedStraighteningProductPointCases
 import all HigherToposTheory.Chapter3.MarkedPointStraighteningQuillen
 public import HigherToposTheory.Chapter3.MarkedPointStraighteningQuillen
+public import HigherToposTheory.Chapter3.MarkedEvaluationFree
+public import HigherToposTheory.Chapter3.MarkedPresheafProjectiveTargetChange
+public import HigherToposTheory.Chapter3.MarkedPresheafProjectiveModel
+import HigherToposTheory.Chapter3.MarkedPresheafBarFreeExtensionRelabel
+import all HigherToposTheory.Chapter3.MarkedStraighteningPointAdjunction
+import all HigherToposTheory.Chapter3.MarkedPresheafFullyFaithfulExtension
 
 /-!
 # Products with a fixed marked simplicial set (HTT Corollary 3.2.1.15)
@@ -413,7 +419,80 @@ theorem markedStraighteningProductPointComparison_natural_right
   rw [reassoc_of% hs, Category.assoc, exteriorProductMap_comp', exteriorProductMap_comp',
     pointComparison_natural]
 
+/-- **Bridge to `main`'s special case of Corollary 3.2.1.15.** `main`'s
+`projectiveWeakEquivalences_markedStraighteningTensorComparison` treats the identity label and a
+maximally marked parameter `K♯`, comparing with the product of the constant parameter diagram.
+Corollary 3.2.1.15 above specializes to that case as a projective weak equivalence. -/
+theorem projectiveWeakEquivalences_markedStraighteningProductPointComparison_sharp
+    (M : MarkedSSetOver S) (K : SSet.{u}) :
+    MarkedSimplicialPresheafDiagram.projectiveWeakEquivalences (coherentRealization.obj S)
+      (markedStraighteningProductPointComparison (𝟙 (coherentRealization.obj S)) M
+        (MarkedSSet.sharp.obj K)) :=
+  markedStraighteningProductPointComparison_cartesianEquivalence _ M _
+
 end Corollary
+
+/-! ### Agreement with `main`'s free-diagram extension isomorphism -/
+
+namespace MarkedSimplicialPresheafDiagram
+
+variable {B D : SmallSimplicialCategory.{u}}
+
+/-- `main`'s two free marked diagram functors at `x` (`freeMarkedDiagramFunctor x` from
+`MarkedStraighteningExtension` and `freeMarkedEvaluation x` from `MarkedEvaluationFree`) are both
+left adjoint to evaluation at `x`, hence canonically isomorphic. -/
+def freeMarkedDiagramFunctorIsoFreeMarkedEvaluation (x : B) :
+    freeMarkedDiagramFunctor x ≅ freeMarkedEvaluation x :=
+  (freeMarkedDiagramAdjunction x).leftAdjointUniq (freeMarkedEvaluationAdjunction x)
+
+/-- `extendFreeIso` is `main`'s `extendFreeMarkedEvaluationIso`, transported along the canonical
+isomorphism between `main`'s two free functors. -/
+theorem extendFreeIso_hom_eq (i : B ⟶ D) (x : B) :
+    (extendFreeIso i x).hom =
+      Functor.whiskerRight (freeMarkedDiagramFunctorIsoFreeMarkedEvaluation x).hom (extend i) ≫
+        (extendFreeMarkedEvaluationIso i x).hom ≫
+        (freeMarkedDiagramFunctorIsoFreeMarkedEvaluation (i.obj x)).inv := by
+  let aF := freeMarkedDiagramAdjunction x
+  let aM := freeMarkedEvaluationAdjunction x
+  let aF' := freeMarkedDiagramAdjunction (i.obj x)
+  let aM' := freeMarkedEvaluationAdjunction (i.obj x)
+  let e := extendAdjunction i
+  let u := freeMarkedDiagramFunctorIsoFreeMarkedEvaluation x
+  let u' := freeMarkedDiagramFunctorIsoFreeMarkedEvaluation (i.obj x)
+  ext K
+  apply ((aF.comp e).homEquiv K ((freeMarkedDiagramFunctor (i.obj x)).obj K)).injective
+  refine (Adjunction.homEquiv_leftAdjointUniq_hom_app (aF.comp e) aF' K).trans ?_
+  let g := (extendFreeMarkedEvaluationIso i x).hom.app K ≫ u'.inv.app K
+  have hu : aF.unit.app K ≫ (evaluateAt x).map (u.hom.app K) = aM.unit.app K :=
+    Adjunction.unit_leftAdjointUniq_hom_app aF aM K
+  have hu' : aF'.unit.app K ≫ (evaluateAt (i.obj x)).map (u'.hom.app K) = aM'.unit.app K :=
+    Adjunction.unit_leftAdjointUniq_hom_app aF' aM' K
+  have hA (Z : MarkedSimplicialPresheafDiagram B) (h : (freeMarkedEvaluation x).obj K ⟶ Z) :
+      aF.homEquiv K Z (u.hom.app K ≫ h) = aM.homEquiv K Z h := by
+    rw [aF.homEquiv_unit, aM.homEquiv_unit, Functor.map_comp, ← Category.assoc]
+    exact congrArg (· ≫ (evaluateAt x).map h) hu
+  have hB := extendFreeMarkedEvaluationIso_homEquiv i x (u'.inv.app K)
+  have hR : (restrictionValueNatIso i x).inv.app ((freeMarkedDiagramFunctor (i.obj x)).obj K) =
+      𝟙 _ := rfl
+  have hC : aM'.homEquiv K _ (u'.inv.app K) = aF'.unit.app K := by
+    rw [aM'.homEquiv_unit, ← hu', Category.assoc]
+    refine (congrArg (aF'.unit.app K ≫ ·) ?_).trans (Category.comp_id _)
+    exact ((evaluateAt (i.obj x)).map_comp _ _).symm.trans
+      ((congrArg (evaluateAt (i.obj x)).map (u'.hom_inv_id_app K)).trans
+        ((evaluateAt (i.obj x)).map_id _))
+  have hF (f : (freeMarkedDiagramFunctor x ⋙ extend i).obj K ⟶
+      (freeMarkedDiagramFunctor (i.obj x)).obj K) :
+      (aF.comp e).homEquiv _ _ f = aF.homEquiv _ _ (e.homEquiv _ _ f) := by
+    rw [Adjunction.comp_homEquiv]; rfl
+  have hM (f : (freeMarkedEvaluation x ⋙ extend i).obj K ⟶
+      (freeMarkedDiagramFunctor (i.obj x)).obj K) :
+      (aM.comp e).homEquiv _ _ f = aM.homEquiv _ _ (e.homEquiv _ _ f) := by
+    rw [Adjunction.comp_homEquiv]; rfl
+  change aF'.unit.app K = (aF.comp e).homEquiv _ _ ((extend i).map (u.hom.app K) ≫ g)
+  rw [hF, e.homEquiv_naturality_left, hA, ← hM]
+  exact (hB.trans ((congrArg (_ ≫ ·) hR).trans ((Category.comp_id _).trans hC))).symm
+
+end MarkedSimplicialPresheafDiagram
 
 end
 

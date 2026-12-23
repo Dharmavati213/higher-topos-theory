@@ -8,6 +8,7 @@ public import HigherToposTheory.Chapter3.MarkedStraighteningAnodyne.ProjectiveLi
 public import HigherToposTheory.Chapter3.MarkedStraighteningCofibrations
 public import HigherToposTheory.Chapter3.MarkedStraighteningFormalProperties
 public import HigherToposTheory.Chapter3.MarkedStraighteningExtension
+public import HigherToposTheory.Chapter3.MarkedDiagramEvaluationColimits
 import all HigherToposTheory.Chapter2.CoherentStraighteningAdjunction
 import all HigherToposTheory.Chapter2.CoherentStraighteningChangeOfBase
 import all HigherToposTheory.Chapter2.CoherentUnstraighteningProducts
@@ -32,13 +33,15 @@ This file formalizes:
   [PDF p. 194](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=194)):
   the exterior product `F ⊠ F'` of two marked simplicial presheaf diagrams,
   with `(F ⊠ F')(x, x') = F(x) × F'(x')`.
-* A right adjoint `rightAdj x` to `main`'s evaluation functor `evaluateAt x`, showing that
-  evaluation preserves colimits of every size and that projective trivial cofibrations
-  evaluate objectwise to Cartesian trivial cofibrations. The free functor
-  `freeMarkedDiagramFunctor x ⊣ evaluateAt x`, the objectwise-cofibration lemma
-  `projectiveCofibrations_component_cofibration` and `restrictCompIso` are reused from
-  `main` (`MarkedStraighteningExtension`); this file only adds computation rules for them and
-  `extendFreeIso`.
+* Reuse of `main`'s evaluation API: `evaluateAt x` preserves colimits of every size via
+  `main`'s `cofreeMarkedEvaluationAdjunction` (`MarkedEvaluationCotensor`); projective trivial
+  cofibrations evaluate to Cartesian equivalences by `main`'s
+  `absoluteCartesianEquivalences_evaluate`; the free functor
+  `freeMarkedDiagramFunctor x ⊣ evaluateAt x`, `projectiveCofibrations_component_cofibration`
+  and `restrictCompIso` come from `MarkedStraighteningExtension`. This file only adds
+  computation rules for them and `extendFreeIso` (uniqueness of left adjoints applied to these
+  adjunctions; it agrees with `main`'s `extendFreeMarkedEvaluationIso` by
+  `extendFreeIso_hom_eq`).
 * Filtered-colimit, pushout-gluing, and coproduct closure of
   `MarkedSSet.absoluteCartesianEquivalences`.
 * The natural comparison morphism `s_{M, M'}` of **HTT Proposition 3.2.1.13**,
@@ -296,389 +299,6 @@ def exteriorProductRight (F : MarkedSimplicialPresheafDiagram B) :
     rw [component_comp, exteriorProductMap_component, exteriorProductMap_component,
       exteriorProductMap_component, component_id, component_comp,
       tensorHom_comp_tensorHom, Category.comp_id]
-
-/-! ### The right adjoint of evaluation on marked diagrams -/
-
-/-- Lift a simplicial map `X ⊗ Y ⟶ Z` to a marked map `X♯ ⊗ Y♯ ⟶ Z♯`. -/
-private def sharpMapBin {X Y Z : SSet.{u}} (f : X ⊗ Y ⟶ Z) :
-    MarkedSSet.sharp.obj X ⊗ MarkedSSet.sharp.obj Y ⟶ MarkedSSet.sharp.obj Z where
-  hom := f
-  map_mem _ := trivial
-
-private abbrev rightAdjVal (x : B) (K : MarkedSSet.{u}) (y : B) : MarkedSSet.{u} :=
-  MarkedSSet.ihomObj (MarkedSSet.sharp.obj (x ⟶[SSet.{u}] y)) K
-
-/-- The action map for the right adjoint of evaluation at `x`: precomposition with
-enriched composition inside the marked internal hom `ihomObj`. -/
-private def rightAdjAction (x : B) (K : MarkedSSet.{u}) (y z : B) :
-    MarkedSSet.sharp.obj (y ⟶[SSet.{u}] z) ⊗ rightAdjVal x K z ⟶ rightAdjVal x K y :=
-  MarkedSSet.curryHom
-    ((α_ (MarkedSSet.sharp.obj (x ⟶[SSet.{u}] y)) (MarkedSSet.sharp.obj (y ⟶[SSet.{u}] z))
-        (rightAdjVal x K z)).inv ≫
-      (sharpMapBin (eComp SSet.{u} x y z) ▷ rightAdjVal x K z) ≫
-      MarkedSSet.uncurryHom (𝟙 (rightAdjVal x K z)))
-
-private theorem uncurryHom_rightAdjAction (x : B) (K : MarkedSSet.{u}) (y z : B) :
-    MarkedSSet.uncurryHom (rightAdjAction x K y z) =
-      (α_ (MarkedSSet.sharp.obj (x ⟶[SSet.{u}] y)) (MarkedSSet.sharp.obj (y ⟶[SSet.{u}] z))
-        (rightAdjVal x K z)).inv ≫
-      (sharpMapBin (eComp SSet.{u} x y z) ▷ rightAdjVal x K z) ≫
-      MarkedSSet.uncurryHom (𝟙 (rightAdjVal x K z)) :=
-  (MarkedSSet.ihomEquiv _).left_inv _
-
-private theorem uncurryHom_comp {X Y Z W : MarkedSSet.{u}} (f : Z ⟶ W)
-    (ψ : W ⟶ MarkedSSet.ihomObj X Y) :
-    MarkedSSet.uncurryHom (f ≫ ψ) = X ◁ f ≫ MarkedSSet.uncurryHom ψ := by
-  apply (MarkedSSet.ihomEquiv Z).injective
-  have hnat := MarkedSSet.ihomEquiv_naturality (X := X) (Y := Y) f (MarkedSSet.uncurryHom ψ)
-  exact ((MarkedSSet.ihomEquiv Z).apply_symm_apply (f ≫ ψ)).trans
-    ((congrArg (f ≫ ·) ((MarkedSSet.ihomEquiv W).apply_symm_apply ψ).symm).trans hnat.symm)
-
-private theorem rightAdjAction_id (x : B) (K : MarkedSSet.{u}) (y : B) :
-    (λ_ (rightAdjVal x K y).obj).inv ≫
-      eId SSet.{u} y ▷ (rightAdjVal x K y).obj ≫ (rightAdjAction x K y y).hom = 𝟙 _ := by
-  have h : (λ_ (rightAdjVal x K y)).inv ≫
-      MarkedSSet.sharp.map (eId SSet.{u} y) ▷ rightAdjVal x K y ≫ rightAdjAction x K y y =
-      𝟙 (rightAdjVal x K y) := by
-    apply (MarkedSSet.ihomEquiv (rightAdjVal x K y)).symm.injective
-    change MarkedSSet.uncurryHom _ = MarkedSSet.uncurryHom (𝟙 (rightAdjVal x K y))
-    rw [uncurryHom_comp, uncurryHom_comp, uncurryHom_rightAdjAction]
-    have hcomp :
-        (MarkedSSet.sharp.obj (x ⟶[SSet.{u}] y) ◁ (λ_ (rightAdjVal x K y)).inv) ≫
-          (MarkedSSet.sharp.obj (x ⟶[SSet.{u}] y) ◁
-            (MarkedSSet.sharp.map (eId SSet.{u} y) ▷ rightAdjVal x K y)) ≫
-          (α_ (MarkedSSet.sharp.obj (x ⟶[SSet.{u}] y))
-            (MarkedSSet.sharp.obj (y ⟶[SSet.{u}] y)) (rightAdjVal x K y)).inv ≫
-          (sharpMapBin (eComp SSet.{u} x y y) ▷ rightAdjVal x K y) =
-        𝟙 (MarkedSSet.sharp.obj (x ⟶[SSet.{u}] y) ⊗ rightAdjVal x K y) := by
-      apply MarkedSSet.hom_ext
-      apply SSet.hom_ext
-      intro d
-      apply ConcreteCategory.hom_ext
-      rintro ⟨f, u⟩
-      refine Prod.ext ?_ rfl
-      exact ConcreteCategory.congr_hom (NatTrans.congr_app (e_comp_id SSet.{u} x y) d) f
-    simpa only [Category.assoc, Category.id_comp] using
-      congrArg (· ≫ MarkedSSet.uncurryHom (𝟙 (rightAdjVal x K y))) hcomp
-  exact congrArg MarkedSSet.Hom.hom h
-
-private theorem rightAdjAction_comp (x : B) (K : MarkedSSet.{u}) (y z w : B) :
-    (α_ (y ⟶[SSet.{u}] z) (z ⟶[SSet.{u}] w) (rightAdjVal x K w).obj).inv ≫
-      eComp SSet.{u} y z w ▷ (rightAdjVal x K w).obj ≫ (rightAdjAction x K y w).hom =
-    (y ⟶[SSet.{u}] z) ◁ (rightAdjAction x K z w).hom ≫ (rightAdjAction x K y z).hom := by
-  let U := rightAdjVal x K w
-  let V := rightAdjVal x K z
-  let Hxy := MarkedSSet.sharp.obj (x ⟶[SSet.{u}] y)
-  let Hyz := MarkedSSet.sharp.obj (y ⟶[SSet.{u}] z)
-  let Hzw := MarkedSSet.sharp.obj (z ⟶[SSet.{u}] w)
-  let Hxz := MarkedSSet.sharp.obj (x ⟶[SSet.{u}] z)
-  let Hxw := MarkedSSet.sharp.obj (x ⟶[SSet.{u}] w)
-  have h :
-      (α_ Hyz Hzw U).inv ≫ sharpMapBin (eComp SSet.{u} y z w) ▷ U ≫ rightAdjAction x K y w =
-      Hyz ◁ rightAdjAction x K z w ≫ rightAdjAction x K y z := by
-    apply (MarkedSSet.ihomEquiv (Hyz ⊗ Hzw ⊗ U)).symm.injective
-    change MarkedSSet.uncurryHom _ = MarkedSSet.uncurryHom _
-    simp only [uncurryHom_comp, uncurryHom_rightAdjAction]
-    have hrhs :
-        (Hxy ◁ (Hyz ◁ rightAdjAction x K z w)) ≫
-          (α_ Hxy Hyz V).inv ≫ (sharpMapBin (eComp SSet.{u} x y z) ▷ V) ≫
-            MarkedSSet.uncurryHom (𝟙 V) =
-        (α_ Hxy Hyz (Hzw ⊗ U)).inv ≫ (sharpMapBin (eComp SSet.{u} x y z) ▷ (Hzw ⊗ U)) ≫
-          (α_ Hxz Hzw U).inv ≫ (sharpMapBin (eComp SSet.{u} x z w) ▷ U) ≫
-            MarkedSSet.uncurryHom (𝟙 U) := by
-      rw [associator_inv_naturality_right_assoc, whisker_exchange_assoc,
-        ← uncurryHom_comp, Category.comp_id, uncurryHom_rightAdjAction]
-    rw [hrhs]
-    have hassoc :
-        (Hxy ◁ (α_ Hyz Hzw U).inv) ≫
-          (Hxy ◁ (sharpMapBin (eComp SSet.{u} y z w) ▷ U)) ≫
-          (α_ Hxy (MarkedSSet.sharp.obj (y ⟶[SSet.{u}] w)) U).inv ≫
-          (sharpMapBin (eComp SSet.{u} x y w) ▷ U) =
-        (α_ Hxy Hyz (Hzw ⊗ U)).inv ≫ (sharpMapBin (eComp SSet.{u} x y z) ▷ (Hzw ⊗ U)) ≫
-          (α_ Hxz Hzw U).inv ≫ (sharpMapBin (eComp SSet.{u} x z w) ▷ U) := by
-      apply MarkedSSet.hom_ext
-      apply SSet.hom_ext
-      intro d
-      apply ConcreteCategory.hom_ext
-      rintro ⟨f, g, h', u⟩
-      refine Prod.ext ?_ rfl
-      exact (ConcreteCategory.congr_hom (NatTrans.congr_app (e_assoc SSet.{u} x y z w) d)
-        ⟨f, g, h'⟩).symm
-    simpa only [Category.assoc] using congrArg (· ≫ MarkedSSet.uncurryHom (𝟙 U)) hassoc
-  exact congrArg MarkedSSet.Hom.hom h
-
-private def rightAdjPresheaf (x : B) (K : MarkedSSet.{u}) : SimplicialPresheaf B :=
-  SimplicialPresheaf.ofAction
-    (fun y ↦ (rightAdjVal x K y).obj)
-    (fun y z ↦ (rightAdjAction x K y z).hom)
-    (rightAdjAction_id x K)
-    (rightAdjAction_comp x K)
-
-private theorem rightAdjPresheaf_action (x : B) (K : MarkedSSet.{u}) (y z : B) :
-    (rightAdjPresheaf x K).action y z = (rightAdjAction x K y z).hom :=
-  SimplicialPresheaf.ofAction_action _ _ _ _ y z
-
-/-- Right adjoint to evaluation at `x` on objects. -/
-private def rightAdjObj (x : B) (K : MarkedSSet.{u}) : MarkedSimplicialPresheafDiagram B where
-  diagram := ⟨rightAdjPresheaf x K⟩
-  marked y := (rightAdjVal x K y).marked
-  const_mem y := (rightAdjVal x K y).const_mem
-  action_mem {y z} g {e} he := by
-    change lift g e ≫ (rightAdjPresheaf x K).action y z ∈ _
-    rw [rightAdjPresheaf_action]
-    exact (rightAdjAction x K y z).map_mem (show lift g e ∈
-      (MarkedSSet.sharp.obj (y ⟶[SSet.{u}] z) ⊗ rightAdjVal x K z).marked from ⟨trivial, he⟩)
-
-private def rightAdjValMap (x : B) {K L : MarkedSSet.{u}} (f : K ⟶ L) (y : B) :
-    rightAdjVal x K y ⟶ rightAdjVal x L y :=
-  MarkedSSet.curryHom (MarkedSSet.uncurryHom (𝟙 (rightAdjVal x K y)) ≫ f)
-
-private theorem uncurryHom_rightAdjValMap (x : B) {K L : MarkedSSet.{u}} (f : K ⟶ L) (y : B) :
-    MarkedSSet.uncurryHom (rightAdjValMap x f y) =
-      MarkedSSet.uncurryHom (𝟙 (rightAdjVal x K y)) ≫ f :=
-  (MarkedSSet.ihomEquiv _).left_inv _
-
-private theorem rightAdjValMap_eq_ihom (x : B) {K L : MarkedSSet.{u}} (f : K ⟶ L) (y : B) :
-    rightAdjValMap x f y = (ihom (MarkedSSet.sharp.obj (x ⟶[SSet.{u}] y))).map f := by
-  let H := MarkedSSet.sharp.obj (x ⟶[SSet.{u}] y)
-  apply ((ihom.adjunction H).homEquiv (rightAdjVal x K y) L).symm.injective
-  rw [MarkedSSet.ihom_adjunction_homEquiv]
-  change MarkedSSet.uncurryHom (rightAdjValMap x f y) =
-    MarkedSSet.uncurryHom ((ihom H).map f)
-  rw [uncurryHom_rightAdjValMap]
-  have h : ((ihom.adjunction H).homEquiv (rightAdjVal x K y) L).symm ((ihom H).map f) =
-      ((ihom.adjunction H).homEquiv (rightAdjVal x K y) K).symm (𝟙 _) ≫ f := by
-    rw [← Adjunction.homEquiv_naturality_right_symm, Category.id_comp]
-  rw [MarkedSSet.ihom_adjunction_homEquiv, MarkedSSet.ihom_adjunction_homEquiv] at h
-  exact h.symm
-
-private theorem rightAdjMap_action (x : B) {K L : MarkedSSet.{u}} (f : K ⟶ L) (y z : B) :
-    (rightAdjPresheaf x K).action y z ≫ (rightAdjValMap x f y).hom =
-      (y ⟶[SSet.{u}] z) ◁ (rightAdjValMap x f z).hom ≫ (rightAdjPresheaf x L).action y z := by
-  rw [rightAdjPresheaf_action, rightAdjPresheaf_action]
-  have h : rightAdjAction x K y z ≫ rightAdjValMap x f y =
-      MarkedSSet.sharp.obj (y ⟶[SSet.{u}] z) ◁ rightAdjValMap x f z ≫ rightAdjAction x L y z := by
-    apply (MarkedSSet.ihomEquiv
-      (MarkedSSet.sharp.obj (y ⟶[SSet.{u}] z) ⊗ rightAdjVal x K z)).symm.injective
-    change MarkedSSet.uncurryHom _ = MarkedSSet.uncurryHom _
-    rw [uncurryHom_comp, uncurryHom_rightAdjValMap, ← Category.assoc,
-      ← uncurryHom_comp, Category.comp_id, uncurryHom_rightAdjAction,
-      uncurryHom_comp, uncurryHom_rightAdjAction,
-      associator_inv_naturality_right_assoc, whisker_exchange_assoc,
-      ← uncurryHom_comp, Category.comp_id, uncurryHom_rightAdjValMap]
-    simp only [Category.assoc]
-  exact congrArg MarkedSSet.Hom.hom h
-
-private def rightAdjMapData (x : B) {K L : MarkedSSet.{u}} (f : K ⟶ L) :
-    { a : rightAdjObj x K ⟶ rightAdjObj x L //
-      ∀ y : B, SimplicialPresheafDiagram.component a.hom y = (rightAdjValMap x f y).hom } := by
-  let comp (y : B) : (rightAdjPresheaf x K).value y ⟶ (rightAdjPresheaf x L).value y :=
-    (rightAdjValMap x f y).hom
-  have ha : ∀ y z : B, (rightAdjPresheaf x K).action y z ≫ comp y =
-      (y ⟶[SSet.{u}] z) ◁ comp z ≫ (rightAdjPresheaf x L).action y z :=
-    rightAdjMap_action x f
-  refine ⟨⟨SimplicialPresheaf.Transformation.ofAction comp ha, ?_⟩,
-    SimplicialPresheaf.Transformation.mapValue_ofAction comp ha⟩
-  intro y e he
-  have h := SimplicialPresheaf.Transformation.mapValue_ofAction comp ha y
-  exact (congrArg (fun k ↦ e ≫ k ∈ (rightAdjObj x L).marked y) h).mpr
-    ((rightAdjValMap x f y).map_mem he)
-
-/-- The right adjoint to evaluation at `x : B`. -/
-private def rightAdj (x : B) : MarkedSSet.{u} ⥤ MarkedSimplicialPresheafDiagram B where
-  obj := rightAdjObj x
-  map f := (rightAdjMapData x f).val
-  map_id K := by
-    apply Hom.ext
-    apply SimplicialPresheafDiagram.hom_ext
-    intro y
-    refine ((rightAdjMapData x (𝟙 K)).property y).trans ?_
-    rw [rightAdjValMap_eq_ihom, CategoryTheory.Functor.map_id]
-    exact (SimplicialPresheafDiagram.component_id (rightAdjObj x K).diagram y).symm
-  map_comp f g := by
-    apply Hom.ext
-    apply SimplicialPresheafDiagram.hom_ext
-    intro y
-    refine ((rightAdjMapData x (f ≫ g)).property y).trans ?_
-    rw [rightAdjValMap_eq_ihom, CategoryTheory.Functor.map_comp]
-    refine (congrArg MarkedSSet.Hom.hom rfl).trans ?_
-    rw [MarkedSSet.comp_hom, ← rightAdjValMap_eq_ihom, ← rightAdjValMap_eq_ihom,
-      ← (rightAdjMapData x f).property y, ← (rightAdjMapData x g).property y]
-    exact (SimplicialPresheafDiagram.component_comp _ _ y).symm
-
-private theorem rightAdj_component (x : B) {K L : MarkedSSet.{u}} (f : K ⟶ L) (y : B) :
-    component ((rightAdj x).map f) y = (ihom (MarkedSSet.sharp.obj (x ⟶[SSet.{u}] y))).map f := by
-  apply MarkedSSet.hom_ext
-  rw [component_hom]
-  exact ((rightAdjMapData x f).property y).trans
-    (congrArg MarkedSSet.Hom.hom (rightAdjValMap_eq_ihom x f y))
-
-private def evalRightAdjToFunData (x : B) (F : MarkedSimplicialPresheafDiagram B)
-    (K : MarkedSSet.{u}) (α : (evaluateAt x).obj F ⟶ K) :
-    { a : F ⟶ (rightAdj x).obj K //
-      ∀ y : B, SimplicialPresheafDiagram.component a.hom y =
-        (MarkedSSet.curryHom (F.action x y ≫ α)).hom } := by
-  let comp (y : B) : F.diagram.presheaf.value y ⟶ (rightAdjPresheaf x K).value y :=
-    (MarkedSSet.curryHom (F.action x y ≫ α)).hom
-  have ha : ∀ y z : B, F.diagram.presheaf.action y z ≫ comp y =
-      (y ⟶[SSet.{u}] z) ◁ comp z ≫ (rightAdjPresheaf x K).action y z := fun y z ↦ by
-    rw [rightAdjPresheaf_action]
-    have h : F.action y z ≫ MarkedSSet.curryHom (F.action x y ≫ α) =
-        MarkedSSet.sharp.obj (y ⟶[SSet.{u}] z) ◁ MarkedSSet.curryHom (F.action x z ≫ α) ≫
-          rightAdjAction x K y z := by
-      apply (MarkedSSet.ihomEquiv _).symm.injective
-      change MarkedSSet.uncurryHom _ = MarkedSSet.uncurryHom _
-      rw [uncurryHom_comp, uncurryHom_comp,
-        show MarkedSSet.uncurryHom (MarkedSSet.curryHom (F.action x y ≫ α)) =
-          F.action x y ≫ α from (MarkedSSet.ihomEquiv _).left_inv _,
-        uncurryHom_rightAdjAction, associator_inv_naturality_right_assoc,
-        whisker_exchange_assoc, ← uncurryHom_comp, Category.comp_id,
-        show MarkedSSet.uncurryHom (MarkedSSet.curryHom (F.action x z ≫ α)) =
-          F.action x z ≫ α from (MarkedSSet.ihomEquiv _).left_inv _]
-      have hact : (α_ (MarkedSSet.sharp.obj (x ⟶[SSet.{u}] y))
-          (MarkedSSet.sharp.obj (y ⟶[SSet.{u}] z)) (F.value z)).inv ≫
-          sharpMapBin (eComp SSet.{u} x y z) ▷ F.value z ≫ F.action x z =
-        MarkedSSet.sharp.obj (x ⟶[SSet.{u}] y) ◁ F.action y z ≫ F.action x y :=
-        MarkedSSet.hom_ext (F.diagram.presheaf.action_comp x y z)
-      simpa only [Category.assoc] using congrArg (· ≫ α) hact.symm
-    exact congrArg MarkedSSet.Hom.hom h
-  refine ⟨⟨SimplicialPresheaf.Transformation.ofAction comp ha, ?_⟩,
-    SimplicialPresheaf.Transformation.mapValue_ofAction comp ha⟩
-  intro y e he
-  have h := SimplicialPresheaf.Transformation.mapValue_ofAction comp ha y
-  exact (congrArg (fun k ↦ e ≫ k ∈ ((rightAdj x).obj K).marked y) h).mpr
-    ((MarkedSSet.curryHom (F.action x y ≫ α)).map_mem he)
-
-private def evalRightAdjHomEquiv (x : B) (F : MarkedSimplicialPresheafDiagram B)
-    (K : MarkedSSet.{u}) :
-    ((evaluateAt x).obj F ⟶ K) ≃ (F ⟶ (rightAdj x).obj K) where
-  toFun α := (evalRightAdjToFunData x F K α).val
-  invFun β :=
-    (λ_ (F.value x)).inv ≫ (MarkedSSet.sharp.map (eId SSet.{u} x) ▷ F.value x) ≫
-      MarkedSSet.uncurryHom (component β x : F.value x ⟶ rightAdjVal x K x)
-  left_inv α := by
-    dsimp only
-    have hcomp : (component (evalRightAdjToFunData x F K α).val x :
-        F.value x ⟶ rightAdjVal x K x) = MarkedSSet.curryHom (F.action x x ≫ α) := by
-      apply MarkedSSet.hom_ext
-      rw [component_hom]
-      exact (evalRightAdjToFunData x F K α).property x
-    rw [hcomp, show MarkedSSet.uncurryHom (MarkedSSet.curryHom (F.action x x ≫ α)) =
-      F.action x x ≫ α from (MarkedSSet.ihomEquiv _).left_inv _]
-    have hid : (λ_ (F.value x)).inv ≫ (MarkedSSet.sharp.map (eId SSet.{u} x) ▷ F.value x) ≫
-        F.action x x = 𝟙 (F.value x) := by
-      apply MarkedSSet.hom_ext
-      exact F.diagram.presheaf.action_id x
-    change (λ_ (F.value x)).inv ≫ (MarkedSSet.sharp.map (eId SSet.{u} x) ▷ F.value x) ≫
-      F.action x x ≫ α = α
-    rw [← Category.assoc, ← Category.assoc, Category.assoc (λ_ (F.value x)).inv,
-      hid, Category.id_comp]
-  right_inv β := by
-    apply Hom.ext
-    apply SimplicialPresheafDiagram.hom_ext
-    intro y
-    refine ((evalRightAdjToFunData x F K _).property y).trans ?_
-    rw [← component_hom]
-    apply congrArg MarkedSSet.Hom.hom
-    apply (MarkedSSet.ihomEquiv (F.value y)).symm.injective
-    change MarkedSSet.uncurryHom (MarkedSSet.curryHom _) =
-      MarkedSSet.uncurryHom (component β y : F.value y ⟶ rightAdjVal x K y)
-    rw [show MarkedSSet.uncurryHom (MarkedSSet.curryHom _) = _ from (MarkedSSet.ihomEquiv _).left_inv _]
-    have hnat : F.action x y ≫ (component β x : F.value x ⟶ rightAdjVal x K x) =
-        MarkedSSet.sharp.obj (x ⟶[SSet.{u}] y) ◁ (component β y : F.value y ⟶ rightAdjVal x K y) ≫
-          rightAdjAction x K x y := by
-      apply MarkedSSet.hom_ext
-      rw [MarkedSSet.comp_hom, MarkedSSet.comp_hom, MarkedSSet.whiskerLeft_hom,
-        component_hom, component_hom, action_hom]
-      refine (β.hom.action_naturality x y).trans ?_
-      change (x ⟶[SSet.{u}] y) ◁ SimplicialPresheafDiagram.component β.hom y ≫
-          (rightAdjPresheaf x K).action x y = _
-      rw [rightAdjPresheaf_action]
-    have hstep :
-        F.action x y ≫ (λ_ (F.value x)).inv ≫
-          MarkedSSet.sharp.map (eId SSet.{u} x) ▷ F.value x ≫
-          MarkedSSet.uncurryHom (component β x : F.value x ⟶ rightAdjVal x K x) =
-        (λ_ _).inv ≫ (MarkedSSet.sharp.map (eId SSet.{u} x) ▷ _) ≫
-          (MarkedSSet.sharp.obj (x ⟶[SSet.{u}] x) ◁ F.action x y) ≫
-          MarkedSSet.uncurryHom (component β x : F.value x ⟶ rightAdjVal x K x) := by
-      rw [leftUnitor_inv_naturality_assoc, ← whisker_exchange_assoc]
-      rfl
-    have hassoc :
-        MarkedSSet.sharp.obj (x ⟶[SSet.{u}] x) ◁ MarkedSSet.sharp.obj (x ⟶[SSet.{u}] y) ◁
-            (component β y : F.value y ⟶ rightAdjVal x K y) ≫
-          (α_ (MarkedSSet.sharp.obj (x ⟶[SSet.{u}] x)) (MarkedSSet.sharp.obj (x ⟶[SSet.{u}] y))
-            (rightAdjVal x K y)).inv =
-        (α_ (MarkedSSet.sharp.obj (x ⟶[SSet.{u}] x)) (MarkedSSet.sharp.obj (x ⟶[SSet.{u}] y))
-            (F.value y)).inv ≫
-          (MarkedSSet.sharp.obj (x ⟶[SSet.{u}] x) ⊗ MarkedSSet.sharp.obj (x ⟶[SSet.{u}] y)) ◁
-            (component β y : F.value y ⟶ rightAdjVal x K y) :=
-      associator_inv_naturality_right _ _ _
-    have hw :
-        (MarkedSSet.sharp.obj (x ⟶[SSet.{u}] x) ⊗ MarkedSSet.sharp.obj (x ⟶[SSet.{u}] y)) ◁
-            (component β y : F.value y ⟶ rightAdjVal x K y) ≫
-          sharpMapBin (eComp SSet.{u} x x y) ▷ rightAdjVal x K y =
-        sharpMapBin (eComp SSet.{u} x x y) ▷ F.value y ≫
-          MarkedSSet.sharp.obj (x ⟶[SSet.{u}] y) ◁
-            (component β y : F.value y ⟶ rightAdjVal x K y) :=
-      (whisker_exchange (sharpMapBin (eComp SSet.{u} x x y))
-        (component β y : F.value y ⟶ rightAdjVal x K y)).symm
-    rw [hstep, ← uncurryHom_comp, hnat, uncurryHom_comp, uncurryHom_rightAdjAction,
-      reassoc_of% hassoc, reassoc_of% hw]
-    have hid : (λ_ (MarkedSSet.sharp.obj (x ⟶[SSet.{u}] y) ⊗ F.value y)).inv ≫
-        (MarkedSSet.sharp.map (eId SSet.{u} x) ▷ _) ≫
-        (α_ (MarkedSSet.sharp.obj (x ⟶[SSet.{u}] x)) (MarkedSSet.sharp.obj (x ⟶[SSet.{u}] y))
-          (F.value y)).inv ≫
-        (sharpMapBin (eComp SSet.{u} x x y) ▷ F.value y) = 𝟙 _ := by
-      apply MarkedSSet.hom_ext
-      apply SSet.hom_ext
-      intro d
-      apply ConcreteCategory.hom_ext
-      rintro ⟨f, v⟩
-      refine Prod.ext ?_ rfl
-      exact ConcreteCategory.congr_hom (NatTrans.congr_app (e_id_comp SSet.{u} x y) d) f
-    simpa only [Category.assoc] using
-      (congrArg (· ≫ MarkedSSet.sharp.obj (x ⟶[SSet.{u}] y) ◁
-          (component β y : F.value y ⟶ rightAdjVal x K y) ≫
-          MarkedSSet.uncurryHom (𝟙 (rightAdjVal x K y))) hid).trans
-        (by
-          rw [Category.id_comp, ← uncurryHom_comp]
-          exact congrArg MarkedSSet.uncurryHom (Category.comp_id _))
-
-/-- Evaluation at `x : B` is left adjoint to `rightAdj x`. -/
-private def evalAdjunction (x : B) : evaluateAt x ⊣ rightAdj x :=
-  Adjunction.mkOfHomEquiv {
-    homEquiv := evalRightAdjHomEquiv x
-    homEquiv_naturality_left_symm := fun {F G K} f β ↦ by
-      dsimp [evalRightAdjHomEquiv, evaluateAt]
-      have hcomp : (component (f ≫ β) x : F.value x ⟶ rightAdjVal x K x) =
-          component f x ≫ (component β x : G.value x ⟶ rightAdjVal x K x) :=
-        component_comp f β x
-      rw [hcomp, uncurryHom_comp, leftUnitor_inv_naturality_assoc, ← whisker_exchange_assoc]
-      rfl
-    homEquiv_naturality_right := fun {F K L} α g ↦ by
-      apply Hom.ext
-      apply SimplicialPresheafDiagram.hom_ext
-      intro y
-      refine ((evalRightAdjToFunData x F L (α ≫ g)).property y).trans ?_
-      refine Eq.trans ?_ (SimplicialPresheafDiagram.component_comp _ _ y).symm
-      change _ = SimplicialPresheafDiagram.component (evalRightAdjToFunData x F K α).val.hom y ≫
-        SimplicialPresheafDiagram.component (rightAdjMapData x g).val.hom y
-      rw [(evalRightAdjToFunData x F K α).property y, (rightAdjMapData x g).property y,
-        ← MarkedSSet.comp_hom]
-      apply congrArg MarkedSSet.Hom.hom
-      apply (MarkedSSet.ihomEquiv (F.value y)).symm.injective
-      change MarkedSSet.uncurryHom (MarkedSSet.curryHom (F.action x y ≫ α ≫ g)) =
-        MarkedSSet.uncurryHom (MarkedSSet.curryHom (F.action x y ≫ α) ≫ rightAdjValMap x g y)
-      rw [uncurryHom_comp, uncurryHom_rightAdjValMap, ← Category.assoc, ← Category.assoc,
-        ← uncurryHom_comp, Category.comp_id,
-        show MarkedSSet.uncurryHom (MarkedSSet.curryHom (F.action x y ≫ α)) =
-          F.action x y ≫ α from (MarkedSSet.ihomEquiv _).left_inv _]
-      exact (MarkedSSet.ihomEquiv _).left_inv _ }
-
-/-- Evaluation at any object preserves all colimits. -/
-instance preservesColimitsOfSize_evaluateAt (x : B) :
-    PreservesColimitsOfSize.{v, w} (evaluateAt x) :=
-  (evalAdjunction x).leftAdjoint_preservesColimits
 
 end MarkedSimplicialPresheafDiagram
 
@@ -1299,36 +919,6 @@ namespace MarkedSimplicialPresheafDiagram
 
 variable {B D : SmallSimplicialCategory.{u}}
 
-/-- Every projective trivial cofibration evaluates objectwise to a Cartesian
-trivial cofibration in `MarkedSSet`. -/
-theorem projectiveTrivialCofibrations_component
-    {F G : MarkedSimplicialPresheafDiagram B} {f : F ⟶ G}
-    (hf : projectiveTrivialCofibrations B f) (x : B) :
-    (MarkedSSet.absoluteCartesianEquivalences ⊓ MarkedSSet.cofibrations) (component f x) := by
-  obtain ⟨M, hC, hW, hF, _⟩ := MarkedSSet.exists_absoluteMarkedModelCategory.{u}
-  let : HomotopicalAlgebra.ModelCategory MarkedSSet.{u} := M
-  have htc : HomotopicalAlgebra.trivialCofibrations MarkedSSet.{u} =
-      MarkedSSet.absoluteCartesianEquivalences ⊓ MarkedSSet.cofibrations := by
-    rw [HomotopicalAlgebra.trivialCofibrations, hC, hW, inf_comm]
-  rw [← htc, ← HomotopicalAlgebra.fibrations_llp, hF]
-  intro K L p hp
-  apply ((evalAdjunction x).hasLiftingProperty_iff f p).2
-  apply hf
-  intro y
-  rw [rightAdj_component]
-  intro A C i hi
-  apply ((ihom.adjunction (MarkedSSet.sharp.obj (x ⟶[SSet.{u}] y))).hasLiftingProperty_iff i p).1
-  apply hp
-  refine ⟨?_, ?_⟩
-  · change Mono (MarkedSSet.sharp.obj (x ⟶[SSet.{u}] y) ◁ i).hom
-    rw [MarkedSSet.whiskerLeft_hom]
-    have : Mono i.hom := (MarkedSSet.cofibrations_iff i).1 hi.2
-    exact ⟨fun g h heq ↦ CartesianMonoidalCategory.hom_ext g h
-      (by simpa using congrArg (· ≫ fst _ _) heq)
-      ((cancel_mono i.hom).1 (by simpa using congrArg (· ≫ snd _ _) heq))⟩
-  · exact MarkedSSet.absoluteCartesianEquivalences_whiskerLeft
-      (MarkedSSet.sharp.obj (x ⟶[SSet.{u}] y)) hi.1
-
 /-! The free marked diagram functor `freeMarkedDiagramFunctor x ⊣ evaluateAt x` is `main`'s
 (`MarkedStraighteningExtension`). We only record computation rules for it. -/
 
@@ -1377,7 +967,9 @@ theorem freeMarkedDiagramAdjunction_homEquiv_hom (x : B) (A : MarkedSSet.{u})
   rw [MarkedSSet.comp_hom, component_hom, ← Category.assoc]
   congr 1
 
-/-- Enriched left Kan extension sends the free diagram at `x` to the free diagram at `i x`. -/
+/-- Enriched left Kan extension sends the free diagram at `x` to the free diagram at `i x`.
+It agrees with `main`'s `extendFreeMarkedEvaluationIso` under the canonical identification of
+`main`'s two free functors (`extendFreeIso_hom_eq` in `MarkedStraighteningProductCorollaries`). -/
 def extendFreeIso (i : B ⟶ D) (x : B) :
     freeMarkedDiagramFunctor x ⋙ extend i ≅ freeMarkedDiagramFunctor (i.obj x) :=
   ((freeMarkedDiagramAdjunction x).comp (extendAdjunction i)).leftAdjointUniq
