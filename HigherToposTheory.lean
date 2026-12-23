@@ -1626,6 +1626,7 @@ public import HigherToposTheory.Chapter7.EilenbergMacLaneObjects
 public import HigherToposTheory.Chapter5.ClassifiedRightExactness
 public import HigherToposTheory.Chapter5.LocalizationAtMorphisms
 public import HigherToposTheory.Chapter5.IndKanExtension
+public import HigherToposTheory.Chapter5.AccessibleFunctorSmallData
 public import HigherToposTheory.Chapter5.RelativeCoskeletonFactorization
 public import HigherToposTheory.Chapter5.FibrewisePathObject
 public import HigherToposTheory.Chapter6.OrthogonalityPrecomposition
