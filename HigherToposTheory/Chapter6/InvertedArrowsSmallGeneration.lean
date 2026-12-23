@@ -30,14 +30,14 @@ strongly saturated. The functor `G` need not preserve other colimits.
 
 ## Outline
 
-For large `κ`, the quasicategory `E` is equivalent to `Ind_κ` of a small quasicategory `S`. So an
-arrow of `E` is an equivalence exactly when its images under a small family of `κ`-continuous
-functors `H s : E ⟶ spaces` are equivalences, one for each object `s` of `S`. Each composite
-`G ≫ H s` defines a transformation of space-valued functors on the quasicategory of arrows of `C`,
-whose value at an arrow `m` is the map of spaces `H s (G m)`. A map from a `κ`-compact arrow to an
-arrow inverted by `G` then factors through a `τ`-compact arrow inverted by `G`, for a suitable `τ`
-(`exists_compact_factorization_of_equivalenceTests`). The `τ`-compact arrows form a small set up to
-equivalence, and `isSmallGeneratedStronglySaturated_of_compact_factorizations` applies.
+For arbitrarily large `κ`, the quasicategory `E` is equivalent to `Ind_κ` of a small quasicategory
+`S`. So an arrow of `E` is an equivalence exactly when its images under a small family of
+`κ`-continuous functors `H s : E ⟶ spaces` are equivalences, one for each object `s` of `S`. Each
+composite `G ≫ H s` defines a transformation of space-valued functors on the quasicategory of arrows
+of `C`, whose value at an arrow `m` is the map of spaces `H s (G m)`. A map from a `κ`-compact arrow
+to an arrow inverted by `G` then factors through a `τ`-compact arrow inverted by `G`, for a suitable
+`τ` (`exists_compact_factorization_of_equivalenceTests`). The `τ`-compact arrows form a small set up
+to equivalence, and `isSmallGeneratedStronglySaturated_of_compact_factorizations` applies.
 
 ## Main result
 
