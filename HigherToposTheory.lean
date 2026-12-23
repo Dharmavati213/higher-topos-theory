@@ -1676,3 +1676,7 @@ public import HigherToposTheory.Chapter7.NormalizedRealCoarsening
 public import HigherToposTheory.Chapter7.TopologicalValuationCoarsening
 public import HigherToposTheory.Chapter7.RealValuationWeight
 public import HigherToposTheory.Chapter7.CalibratedValuationSpectrum
+public import HigherToposTheory.Chapter7.RationalValuationTopology
+public import HigherToposTheory.Chapter7.RankOneRationalTopology
+public import HigherToposTheory.Chapter7.RankOneAdditiveValuation
+public import HigherToposTheory.Chapter7.CalibratedValuativeQuotient
