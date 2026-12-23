@@ -38,6 +38,9 @@ The general form `isKappaCofinal_compactOvercategoryMap` assumes less.
   objects (`IsFilteredColimitOfCompactObjects`).
 * Of the accessibility of `D`, only the existence of small `τ`-filtered colimits is used.
 
+`τ`-accessible ∞-categories are taken in the form of HTT Proposition 5.4.2.2(3)
+(`IsKappaAccessibleQuasicategory`), not of Definition 5.4.2.1.
+
 ## Proof
 
 The source replaces `C` by an undercategory `C_{p/}` through HTT Proposition 5.4.5.15, which
