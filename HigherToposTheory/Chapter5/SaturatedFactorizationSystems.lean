@@ -2,6 +2,7 @@ module
 
 public import HigherToposTheory.Chapter5.FactorizationSystems
 public import HigherToposTheory.Chapter5.SaturatedClosure
+public import HigherToposTheory.Chapter5.StronglySaturatedLocalEquivalences
 public import HigherToposTheory.Chapter6.SlicePresentability
 
 import HigherToposTheory.Chapter5.ArrowsInvertedByObjects
@@ -17,7 +18,40 @@ import HigherToposTheory.Chapter5.PresheafSlices
 import LeanFormalizations.Quasicategories.ArrowHomotopyFull
 
 /-!
-# Factorization systems from saturated classes
+# Factorization systems from saturated classes of small generation
+
+HTT [Proposition 5.5.5.7, Corollary
+5.5.5.8](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=504) and [Lemma
+5.5.5.14](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=509): for a saturated class `S` of
+small generation in a presentable quasicategory `C`,
+
+* `IsPresentableQuasicategory.isFactorizationSystem_of_isSmallGeneratedSaturated`: `S` and its right
+  orthogonal class form a factorization system;
+* `IsPresentableQuasicategory.mem_of_isSmallGeneratedSaturated`: if `f` and `g ∘ f` belong to `S`,
+  then so does `g`;
+* `IsPresentableQuasicategory.exists_edge_mem_isLocal`: every object has an arrow in `S` to an
+  `S`-local object.
+
+The general form is `isFactorizationSystem_saturatedClosure`. It needs only small colimits, local
+smallness, and a small generating set `T` of arrows whose endpoints are `κ`-compact for one small
+regular cardinal `κ`.
+
+Presentability is `IsPresentableQuasicategory`: small colimits, local smallness, and accessibility
+in the form of HTT Proposition 5.4.2.2 (3) (every object is a small `κ`-filtered colimit of objects
+from a small full subcategory of `κ`-compact objects). It is not stated through `Ind`-categories as
+in HTT Definition 5.4.2.1.
+
+## Proof
+
+The printed proof uses Lemma 5.5.5.10, which claims that the arrows of `C_{/Z}` over `S` form a
+strongly saturated class. This is false for the surjections of sets. Here the factorization comes
+from a small object argument in `C_{/Z}`. The inverse image of `S` in `C_{/Z}` is saturated
+(`IsSaturated.preimage`). The arrows of `C_{/Z}` over `T` are represented by a small set, because
+the maps to `Z` from the targets of `T` form a small set up to homotopy. By
+`IsSaturated.exists_edge_forall_isIso_nativePrecomposition`, every object of `C_{/Z}` has an arrow
+over `S` to an object that is local for these representatives. This object is an arrow of `C` right
+orthogonal to `T`. It is right orthogonal to `S`, because the class left orthogonal to a given arrow
+is saturated.
 -/
 
 public section
@@ -148,7 +182,8 @@ section Lifting
 
 variable {E X : SSet.{u}} {r : E ⟶ X}
 
-private theorem exists_lift [X.Quasicategory] (hr : IsRightFibration r) {x y z : E _⦋0⦌} (e : Edge x z)
+private theorem exists_lift [X.Quasicategory] (hr : IsRightFibration r) {x y z : E _⦋0⦌}
+    (e : Edge x z)
     (d : Edge y z)
     (v : HomotopyCategory.mk (r.app (op ⦋0⦌) x) ⟶ HomotopyCategory.mk (r.app (op ⦋0⦌) y))
     (h : v ≫ homMk (d.map r) = homMk (e.map r)) :
@@ -205,7 +240,8 @@ private theorem exists_lift [X.Quasicategory] (hr : IsRightFibration r) {x y z :
   · rw [← stdSimplex.yonedaEquiv_δ_comp, h₀, Equiv.apply_symm_apply]
   · rw [← stdSimplex.yonedaEquiv_δ_comp, h₁, Equiv.apply_symm_apply]
 
-private theorem isIso_of_isIso_map [X.Quasicategory] (hr : IsRightFibration r) {x y : E _⦋0⦌} (e : Edge x y)
+private theorem isIso_of_isIso_map [X.Quasicategory] (hr : IsRightFibration r)
+    {x y : E _⦋0⦌} (e : Edge x y)
     (h : IsIso (homMk (e.map r))) : IsIso (homMk e) := by
   have hid (z : E _⦋0⦌) : homMk ((Edge.id z).map r) = 𝟙 _ :=
     congrArg (mapHomotopyCategory r).map (HomotopyCategory.homMk_id z)
@@ -229,7 +265,8 @@ private theorem homMk_comp_eqToHom {x y x' y' : X _⦋0⦌} (e : Edge x y) (e' :
 
 /-- Two arrows of `E` over one arrow of `X`, whose targets have maps to an object `t` in the same
 class over `X`, are equivalent. -/
-private theorem exists_iso_square [E.Quasicategory] [X.Quasicategory] (hr : IsRightFibration r) {a b a' b' t : E _⦋0⦌}
+private theorem exists_iso_square [E.Quasicategory] [X.Quasicategory]
+    (hr : IsRightFibration r) {a b a' b' t : E _⦋0⦌}
     (e : Edge a b) (e' : Edge a' b') (he : (e.map r).edge = (e'.map r).edge)
     (d : Edge b t) (d' : Edge b' t)
     (hb : HomotopyCategory.mk (r.app (op ⦋0⦌) b) = HomotopyCategory.mk (r.app (op ⦋0⦌) b'))
@@ -278,7 +315,8 @@ private theorem mem_of_square {E : SSet.{u}} [E.Quasicategory] (hE : HasInitialO
 private theorem isStronglySaturated_isIso_nativePrecomposition {E : SSet.{u}} [E.Quasicategory]
     (hE : PresheafAmbient.AdmitsSmallColimits.{w, u} E) (y : E _⦋0⦌) :
     LocalEquivalences.IsStronglySaturated.{u, w} {l | IsIso (nativePrecomposition y l)} := by
-  have h : {l | IsIso (nativePrecomposition y l)} = arrowsInvertedBy (· = HomotopyCategory.mk y) := by
+  have h : {l | IsIso (nativePrecomposition y l)} =
+      arrowsInvertedBy (· = HomotopyCategory.mk y) := by
     ext l
     refine (LocalEquivalences.isIso_nativePrecomposition_iff_representedEdge y l).trans
       ⟨fun h z hz ↦ ?_, fun h ↦ h y rfl⟩
@@ -438,7 +476,8 @@ private theorem exists_filtered_wellOrder {κ : Cardinal.{w}} (hκ : κ.IsRegula
   · exact ⟨fun a ↦ (exists_gt a.down).imp' ULift.up fun _ h ↦ h⟩
   · rw [isKappaFiltered_nerve_iff hκ]
     exact fun S hS ↦ ⟨⟨IsCardinalFiltered.max (fun a : S ↦ a.val.down) hS⟩,
-      fun a ha ↦ ULift.down_le.1 <| leOfHom (IsCardinalFiltered.toMax (fun a : S ↦ a.val.down) hS ⟨a, ha⟩)⟩
+      fun a ha ↦ ULift.down_le.1 <| leOfHom
+        (IsCardinalFiltered.toMax (fun a : S ↦ a.val.down) hS ⟨a, ha⟩)⟩
 
 private theorem δ_zero_comp {C : SSet.{u}} (f : (Δ[1] : SSet.{u}) ⟶ C) :
     stdSimplex.δ (0 : Fin 2) ≫ f = SSet.const (edgeTarget f) := by
@@ -509,7 +548,9 @@ theorem rightOrthogonal_saturatedClosure {C : SSet.{u}} [C.Quasicategory]
       (isSaturated_leftOrthogonal hC _)).2 (subset_leftOrthogonal_iff.2 subset_rfl)))
 
 open SaturatedFactorization in
-/-- **Small object argument for orthogonality.** -/
+/-- Let `C` be a locally small quasicategory with small colimits and `T` a small set of arrows whose
+endpoints are `κ`-compact. The saturated class generated by `T` and the class of arrows right
+orthogonal to `T` form a factorization system. -/
 theorem isFactorizationSystem_saturatedClosure {C : SSet.{max v w}} [C.Quasicategory]
     (hC : PresheafAmbient.AdmitsSmallColimits.{w, max v w} C)
     (hsmall : IsLocallySmallQuasicategory.{w, max v w} C) {κ : Cardinal.{w}} (hκ : κ.IsRegular)
@@ -557,35 +598,73 @@ private theorem exists_isKappaCompactObject {C : SSet.{max v w}} [C.Quasicategor
       exact isKappaCompactObject_lift_iff.2 ((hf _).of_le hτ hκτ)
   exact h
 
+/-- The endpoints of a small set of arrows of an accessible quasicategory are compact for one small
+regular cardinal. -/
+private theorem exists_isKappaCompactObject_endpoints {C : SSet.{max v w}} [C.Quasicategory]
+    (hC : IsAccessibleQuasicategory.{w, max v w} C)
+    (hC' : PresheafAmbient.AdmitsSmallColimits.{w, max v w} C)
+    (T : Set ((Δ[1] : SSet.{max v w}) ⟶ C)) [Small.{w} T] :
+    ∃ κ : Cardinal.{w}, κ.IsRegular ∧ ∀ f ∈ T, ∀ i : (Δ[1] : SSet.{max v w}) _⦋0⦌,
+      IsKappaCompactObject.{max v w, w, w} κ (f.app (op ⦋0⦌) i) := by
+  choose κ hκ using exists_isKappaCompactObject.{v, w} hC hC'
+  let I := Shrink.{w} (T × (Δ[1] : SSet.{max v w}) _⦋0⦌)
+  let g (i : I) : Cardinal.{w} :=
+    κ (((equivShrink _).symm i).1.val.app (op ⦋0⦌) ((equivShrink _).symm i).2)
+  have hτ := Cardinal.isRegular_succ (le_max_left Cardinal.aleph0 (Cardinal.sum g))
+  refine ⟨_, hτ, fun f hf i ↦
+    (hκ _).of_le hτ (le_trans ?_ ((le_max_right _ _).trans (Order.le_succ _)))⟩
+  have h := Cardinal.le_sum g (equivShrink _ (⟨f, hf⟩, i))
+  simpa only [g, Equiv.symm_apply_apply] using h
+
 end SaturatedFactorization
 
-/-- **HTT Proposition 5.5.5.7.** -/
+open SaturatedFactorization
+
+/-- **HTT Proposition 5.5.5.7.** Let `C` be a presentable quasicategory and `S` a saturated class of
+arrows of small generation. Then `S` and the class of arrows right orthogonal to `S` form a
+factorization system. -/
 theorem IsPresentableQuasicategory.isFactorizationSystem_of_isSmallGeneratedSaturated
     {C : SSet.{max v w}} [C.Quasicategory] (hC : IsPresentableQuasicategory.{w, max v w} C)
     {S : Set ((Δ[1] : SSet.{max v w}) ⟶ C)} (hS : IsSmallGeneratedSaturated.{max v w, w} S) :
     IsFactorizationSystem S (rightOrthogonal S) := by
   obtain ⟨T, _, -, rfl⟩ := hS
-  choose κ hκ using SaturatedFactorization.exists_isKappaCompactObject.{v, w} hC.1 hC.2
-  let I := Shrink.{w} (T × (Δ[1] : SSet.{max v w}) _⦋0⦌)
-  let g (i : I) : Cardinal.{w} :=
-    κ (((equivShrink _).symm i).1.val.app (op ⦋0⦌) ((equivShrink _).symm i).2)
-  let τ : Cardinal.{w} := Order.succ (max Cardinal.aleph0 (Cardinal.sum g))
-  have hτ : τ.IsRegular := Cardinal.isRegular_succ (le_max_left _ _)
+  obtain ⟨κ, hκ, hT⟩ := exists_isKappaCompactObject_endpoints.{v, w} hC.1 hC.2 T
   rw [rightOrthogonal_saturatedClosure.{max v w, w} hC.2]
-  refine isFactorizationSystem_saturatedClosure.{v, w} hC.2 hC.1.1 hτ T fun f hf i ↦
-    (hκ _).of_le hτ (le_trans ?_ ((le_max_right _ _).trans (Order.le_succ _)))
-  have h := Cardinal.le_sum g (equivShrink _ (⟨f, hf⟩, i))
-  simpa only [g, Equiv.symm_apply_apply] using h
+  exact isFactorizationSystem_saturatedClosure.{v, w} hC.2 hC.1.1 hκ T hT
 
-/-- **HTT Corollary 5.5.5.8.** -/
-theorem IsPresentableQuasicategory.mem_iff_of_isSmallGeneratedSaturated
+/-- **HTT Corollary 5.5.5.8.** Let `S` be a saturated class of small generation in a presentable
+quasicategory, and let `σ` be a triangle with edges `f : X → Y`, `g : Y → Z` and `h : X → Z`. If `f`
+and `h` belong to `S`, then so does `g`. -/
+theorem IsPresentableQuasicategory.mem_of_isSmallGeneratedSaturated
     {C : SSet.{max v w}} [C.Quasicategory] (hC : IsPresentableQuasicategory.{w, max v w} C)
     {S : Set ((Δ[1] : SSet.{max v w}) ⟶ C)} (hS : IsSmallGeneratedSaturated.{max v w, w} S)
-    (σ : (Δ[2] : SSet.{max v w}) ⟶ C) (hf : stdSimplex.δ (2 : Fin 3) ≫ σ ∈ S) :
-    stdSimplex.δ (0 : Fin 3) ≫ σ ∈ S ↔ stdSimplex.δ (1 : Fin 3) ≫ σ ∈ S := by
+    (σ : (Δ[2] : SSet.{max v w}) ⟶ C) (hf : stdSimplex.δ (2 : Fin 3) ≫ σ ∈ S)
+    (hh : stdSimplex.δ (1 : Fin 3) ≫ σ ∈ S) : stdSimplex.δ (0 : Fin 3) ≫ σ ∈ S := by
   have h := (hC.isFactorizationSystem_of_isSmallGeneratedSaturated hS).left_eq_leftOrthogonal
-  rw [h] at hf ⊢
-  exact mem_leftOrthogonal_triangle_iff σ hf
+  rw [h] at hf hh ⊢
+  exact (mem_leftOrthogonal_triangle_iff σ hf).2 hh
+
+/-- **HTT Lemma 5.5.5.14.** Let `S` be a saturated class of small generation in a presentable
+quasicategory. Every object has an arrow in `S` to an `S`-local object. -/
+theorem IsPresentableQuasicategory.exists_edge_mem_isLocal
+    {C : SSet.{max v w}} [C.Quasicategory] (hC : IsPresentableQuasicategory.{w, max v w} C)
+    {S : Set ((Δ[1] : SSet.{max v w}) ⟶ C)} (hS : IsSmallGeneratedSaturated.{max v w, w} S)
+    (x : C _⦋0⦌) :
+    ∃ (y : C _⦋0⦌) (e : Edge x y),
+      SSet.yonedaEquiv.symm e.edge ∈ S ∧ LocalEquivalences.IsLocal S y := by
+  obtain ⟨T, _, -, rfl⟩ := hS
+  obtain ⟨κ, hκ, hT⟩ := exists_isKappaCompactObject_endpoints.{v, w} hC.1 hC.2 T
+  obtain ⟨J, _, _, _, _, _, hJ⟩ := exists_filtered_wellOrder.{v, w} hκ
+  have hJ' : IsKappaFiltered (nerve J) (Cardinal.lift.{max v w} κ) :=
+    (isKappaFiltered_lift_iff _ _).2 hJ
+  obtain ⟨y, e, he, hy⟩ :=
+    (isSaturated_saturatedClosure.{max v w, w} T).exists_edge_forall_isIso_nativePrecomposition
+      hC.2 (small_hom hC.1.1) hJ' (fun f : T ↦ f.val) (fun f ↦ subset_saturatedClosure T f.2)
+      (fun f i ↦ isKappaCompactObject_lift_iff.2 (hT _ f.2 i)) x
+  refine ⟨y, e, he, (LocalEquivalences.isLocal_iff_nativePrecomposition _ _).2 fun f hf ↦ ?_⟩
+  have h := (isStronglySaturated_isIso_nativePrecomposition hC.2 y).isSaturated
+    (hasInitialObject hC.2)
+  exact (saturatedClosure_subset_iff h).2 (fun f hf ↦ hy ⟨f, hf⟩) hf
 
 end
 

@@ -14,7 +14,20 @@ import LeanFormalizations.Quasicategories.ArrowHomotopyFull
 import all LeanFormalizations.Quasicategories.PosetNerveSubsets
 
 /-!
-# Transfinite absorption
+# A small object argument for saturated classes
+
+Let `S` be a saturated class of arrows ([HTT Definition
+5.5.5.1](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=503)) in a quasicategory `D` with small
+colimits and small sets of morphisms in the homotopy category, and let `t i : a i → b i` be a small
+family of arrows in `S` whose sources are `κ`-compact.
+`IsSaturated.exists_edge_forall_exists_extension` gives, for every object `x`, an arrow `x → y` in
+`S` such that each `a i → y` extends along `t i` in the homotopy category.
+
+The object `y` is the colimit of a chain indexed by a well-ordered set `J` whose nerve is
+`κ`-filtered. Each step is a pushout of a coproduct of arrows `t i`, one for each class of maps
+`a i → z`. The chain is built by transfinite recursion on initial segments of `J`.
+Compactness lets every map `a i → y` factor through some stage of the chain, and the next stage
+contains the extension.
 -/
 
 public section
@@ -81,7 +94,8 @@ private theorem ar_refl {A : Type u} [PartialOrder A] (G : nerve A ⟶ D) (a : A
       fin_cases i <;> rfl)
   rw [ar, h, HomotopyCategory.homMk_id]
 
-private theorem ar_nerveMap {A B : Type u} [PartialOrder A] [PartialOrder B] (g : A →o B) (G : nerve B ⟶ D)
+private theorem ar_nerveMap {A B : Type u} [PartialOrder A] [PartialOrder B] (g : A →o B)
+    (G : nerve B ⟶ D)
     {a b : A} (h : a ≤ b) :
     ar (nerveMap g.monotone.functor ≫ G) h = ar G (g.monotone h) := by
   refine congrArg homMk (Edge.ext ?_)
@@ -141,7 +155,8 @@ private theorem Cls.of_isIso (hS : IsSaturated.{u, w} S) {x y : D _⦋0⦌}
   refine ⟨e, hS.equivalence ?_, rfl⟩
   exact isIso_homMk_of_edge_eq e _ (Equiv.apply_symm_apply _ _).symm ‹_›
 
-private theorem mem_of_triangle (hS : IsSaturated.{u, w} S) {x y z : D _⦋0⦌} {e : Edge x y} {d : Edge y z}
+private theorem mem_of_triangle (hS : IsSaturated.{u, w} S) {x y z : D _⦋0⦌}
+    {e : Edge x y} {d : Edge y z}
     {c : Edge x z} (he : SSet.yonedaEquiv.symm e.edge ∈ S) (hd : SSet.yonedaEquiv.symm d.edge ∈ S)
     (h : homMk e ≫ homMk d = homMk c) : SSet.yonedaEquiv.symm c.edge ∈ S := by
   obtain ⟨σ⟩ := compStruct_of_homMk_comp_eq h
@@ -160,7 +175,8 @@ private theorem Cls.comp (hS : IsSaturated.{u, w} S) {x y z : D _⦋0⦌}
   exact ⟨c, mem_of_triangle hS he hd hc.symm, hc⟩
 
 /-- Membership in a saturated class depends only on the class in the homotopy category. -/
-private theorem Cls.mem (hS : IsSaturated.{u, w} S) {x y : D _⦋0⦌} {e : Edge x y} (h : Cls S (homMk e)) :
+private theorem Cls.mem (hS : IsSaturated.{u, w} S) {x y : D _⦋0⦌} {e : Edge x y}
+    (h : Cls S (homMk e)) :
     SSet.yonedaEquiv.symm e.edge ∈ S := by
   obtain ⟨d, hd, h⟩ := h
   obtain ⟨i, hi, hi'⟩ := Cls.of_isIso hS (𝟙 (HomotopyCategory.mk y))
@@ -243,8 +259,10 @@ private theorem exists_attach (hS : IsSaturated.{u, w} S)
     fin_cases i <;> rfl
   have hmem := hS.pushout (hs ▸ hc) (hs₀ ▸ ht' ▸ ht)
   rw [hs₁] at hmem
-  have e₁ : t.edge = (ed P h₁).edge := SSet.yonedaEquiv.symm.injective (ht'.symm.trans (symm_ed ..).symm)
-  have e₂ : u.edge = (ed P h₂).edge := SSet.yonedaEquiv.symm.injective (hu'.symm.trans (symm_ed ..).symm)
+  have e₁ : t.edge = (ed P h₁).edge :=
+    SSet.yonedaEquiv.symm.injective (ht'.symm.trans (symm_ed ..).symm)
+  have e₂ : u.edge = (ed P h₂).edge :=
+    SSet.yonedaEquiv.symm.injective (hu'.symm.trans (symm_ed ..).symm)
   have hx : x = pt P ⟨(0, 1)⟩ := by rw [← u.tgt_eq, e₂, (ed P h₂).tgt_eq]
   have hb : b = pt P ⟨(1, 0)⟩ := by rw [← t.tgt_eq, e₁, (ed P h₁).tgt_eq]
   refine ⟨pt P ⟨(1, 1)⟩, eqToHom (by rw [hx]) ≫ ar P h₄, eqToHom (by rw [hb]) ≫ ar P h₃,
@@ -343,7 +361,8 @@ private abbrev Step (J : Type u) (x₀ : D _⦋0⦌) : Type u :=
     (y : D _⦋0⦌) (_ : HomotopyCategory.mk x ⟶ HomotopyCategory.mk y), Prop
 
 /-- The conditions on the diagrams on `{i | i ≤ j}` in the transfinite construction. -/
-private def Good (S : Set ((Δ[1] : SSet.{u}) ⟶ D)) {J : Type u} [LinearOrder J] [OrderBot J] (x₀ : D _⦋0⦌)
+private def Good (S : Set ((Δ[1] : SSet.{u}) ⟶ D)) {J : Type u} [LinearOrder J] [OrderBot J]
+    (x₀ : D _⦋0⦌)
     (Q : Step J x₀)
     (j : J) (F : nerve (Set.Iic j) ⟶ D) : Prop :=
   ∃ e : x₀ = pt F ⟨⊥, bot_le⟩, Cls S (ar F (le_top : (⟨⊥, bot_le⟩ : Set.Iic j) ≤ ⊤)) ∧
@@ -402,7 +421,8 @@ private theorem exists_good_extension (hS : IsSaturated.{u, w} S)
         (hσ₂.trans (symm_ed _ _).symm) hσ₀ (hσ₁.trans (symm_ed _ _).symm)
     refine ⟨F₂, ?_, hbot.trans (hpt hj).symm, ?_, fun _ ↦ ⟨pt F₁ ⊤,
       eqToHom (by rw [hbot]) ≫ ar F₁ le_top, homMk d ≫ eqToHom (by rw [hy]),
-      fun i hi ↦ eqToHom (by rw [hpt hi]) ≫ ar F₁ (le_top : (⟨i, hi.le⟩ : Set.Iic j) ≤ ⊤), ?_, fun i hi ↦ ?_,
+      fun i hi ↦ eqToHom (by rw [hpt hi]) ≫ ar F₁ (le_top : (⟨i, hi.le⟩ : Set.Iic j) ≤ ⊤),
+      ?_, fun i hi ↦ ?_,
       eqToHom_trans_assoc _ _ _⟩⟩
     · let m : Set.Iio j →o CofinalLinearOrderGluing.belowTop (Set.Iic j) :=
         ⟨fun i ↦ ⟨⟨i.val, i.property.le⟩, hne i.property⟩, fun _ _ h ↦ h⟩
@@ -553,7 +573,8 @@ private theorem coneLeg_eq {J : Type u} [LinearOrder J] (G : nerve (WithTop J) �
         _ = simplicialRightConePoint.app (nerve J) ≫ (nerveWithTopIso J).hom :=
           congrArg (· ≫ (nerveWithTopIso J).hom) (h'.symm.trans (Category.id_comp _))
         _ = _ := inr_nerveWithTopIso J
-    exact nerve_edge_ext (h₁.trans (δ_one_nerveLEEdge _).symm) (h₀.trans (δ_zero_nerveLEEdge _).symm)
+    exact nerve_edge_ext (h₁.trans (δ_one_nerveLEEdge _).symm)
+      (h₀.trans (δ_zero_nerveLEEdge _).symm)
   exact congrArg (· ≫ G) hf
 
 end Cls
@@ -562,7 +583,11 @@ end SaturatedAbsorption
 
 set_option backward.isDefEq.respectTransparency false in
 open SaturatedAbsorption in
-/-- **The small object argument for a saturated class.** -/
+/-- **The small object argument for a saturated class.** Let `S` be a saturated class of arrows in a
+quasicategory with small colimits and small morphism sets in the homotopy category, and let `t` be a
+small family of arrows in `S` with `κ`-compact sources. Every object `x` has an arrow in `S` to an
+object `y` such that every map from the source of `t i` to `y` extends along `t i` up to
+homotopy. -/
 theorem IsSaturated.exists_edge_forall_exists_extension [D.Quasicategory]
     {S : Set ((Δ[1] : SSet.{u}) ⟶ D)} (hS : IsSaturated.{u, w} S)
     (hC : PresheafAmbient.AdmitsSmallColimits.{w, u} D)
