@@ -1498,3 +1498,10 @@ example : List Lean.Name :=
     ``infinityConnectiveObjects,
     ``IsInfinityTopos.isStableUnderFiniteLimits_infinityConnectiveObjects,
     ``IsInfinityTopos.isEffectiveEpimorphism_of_isNConnectiveObject]
+
+-- ConstantHypercoverings
+example : List Lean.Name :=
+  [``Hypercovering.exists_finite_weakEquivalence_rightCommaLink,
+    ``Hypercovering.matchingEdge_target,
+    ``Hypercovering.exists_isLimitDiagram_const,
+    ``IsInfinityTopos.isHypercovering_const]
