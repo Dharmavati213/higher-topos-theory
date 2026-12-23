@@ -1343,6 +1343,7 @@ public import HigherToposTheory.Chapter6.RelativeHomotopyGroups
 public import HigherToposTheory.Chapter6.RealizationSmallFibers
 public import HigherToposTheory.Chapter7.HeytingDimension
 public import HigherToposTheory.Chapter7.OrderedFrontierRanks
+public import HigherToposTheory.Chapter7.OrderComparisonFrontiers
 public import HigherToposTheory.Chapter7.StrictInitialTruncation
 public import HigherToposTheory.Chapter7.InitialSourceMonomorphisms
 public import HigherToposTheory.Chapter7.EckmannHiltonGroupObjects
