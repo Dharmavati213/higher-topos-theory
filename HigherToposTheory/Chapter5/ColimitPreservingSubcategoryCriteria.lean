@@ -54,19 +54,23 @@ import all HigherToposTheory.Chapter7.LeftAdjointableSquares
 ## Contents
 
 1. **Subcategories of `Cat∞` and Proposition 5.4.7.11 hypotheses**:
-   `CatInfinitySubcategory` packages a replete subcategory of `catInfinity.{v}` (specializing to
-   `largeCatInfinity.{u} = catInfinity.{u + 1}` for `v = u + 1`) and constructs its actual
-   simplicial subcomplex `CatInfinitySubcategory.subcomplex : catInfinity.{v}.Subcomplex` via
-   `homotopySubcategory` (HTT §1.2.11). We formulate hypotheses `(b)`, `(c)`, and the product and
-   Joyal homotopy pullback clauses of `(a)` on `CatInfinitySubcategory`, as well as hypotheses
-   `(i)`–`(iii)` (`SatisfiesSectionLimitHypotheses`) on a map `p : X ⟶ S`.
+   `CatInfinitySubcategory` packages a **replete** subcategory of `catInfinity.{v}` (objects closed
+   under categorical equivalence and equivalences between objects included as morphisms — an added
+   hypothesis beyond a general HTT §1.2.11 subcategory, needed to transfer membership across fiber
+   equivalences; specializing to `largeCatInfinity.{u} = catInfinity.{u + 1}` for `v = u + 1`) and
+   constructs its actual simplicial subcomplex
+   `CatInfinitySubcategory.subcomplex : catInfinity.{v}.Subcomplex` via `homotopySubcategory`
+   (HTT §1.2.11). We formulate hypotheses `(b)`, `(c)`, and the product and Joyal homotopy pullback
+   clauses of `(a)` on `CatInfinitySubcategory`, as well as hypotheses `(i)`–`(iii)`
+   (`SatisfiesSectionLimitHypotheses`) on a map `p : X ⟶ S`.
 2. **HTT Remark 5.4.7.12**:
    Every coCartesian fibration `p : X ⟶ S` is both a categorical fibration (HTT 3.3.1.7) and a
    locally coCartesian fibration (`isLocallyCocartesianFibration_of_isCocartesianFibration`).
    Consequently, any coCartesian fibration whose strict fibers and associated edge functors lie
-   in `C` — in particular any coCartesian fibration classified by a functor
-   `S↑ ⟶ C.subcomplex ⊆ catInfinity` (`satisfiesSectionLimitHypotheses_of_classified`) — satisfies
-   hypotheses `(i)`–`(iii)` of Proposition 5.4.7.11.
+   in `C` — in particular any coCartesian fibration satisfying the necessary classification
+   condition `IsClassifiedByCocartesianFibration p F` for a functor
+   `F : S↑ ⟶ C.subcomplex ⊆ catInfinity` (`satisfiesSectionLimitHypotheses_of_classified`) —
+   satisfies hypotheses `(i)`–`(iii)` of Proposition 5.4.7.11.
 3. **HTT Remark 5.4.7.13 (first bullet)**:
    For any class `𝒦 : ObjectProperty SSet.{v}` of indexing simplicial sets (in particular any
    indexed family `indexedShapes K`), the subcategories `colimitSubcategory 𝒦` and
@@ -492,10 +496,11 @@ theorem homMk_edgeOfFunctor_comp {x y z : catInfinity.{v} _⦋0⦌}
       (by rw [hd 1, hb 1]; exact Equiv.apply_symm_apply _ _)
   exact HomotopyCategory.homMk_comp_homMk cs
 
-/-- A replete subcategory specification of `catInfinity.{v}` (with `v = u + 1` giving
+/-- A **replete** subcategory specification of `catInfinity.{v}` (with `v = u + 1` giving
 `largeCatInfinity.{u} = catInfinity.{u + 1}`), consisting of an equivalence-invariant class of
 quasicategories and a homotopy-invariant class of functors closed under identities, composition,
-and categorical equivalences. -/
+and categorical equivalences. Note that repleteness is an added hypothesis beyond a general
+HTT §1.2.11 subcategory (needed so that membership transfers across fiber equivalences). -/
 structure CatInfinitySubcategory where
   /-- Membership of a quasicategory in the subcategory. -/
   obj : SSet.{v} → Prop
@@ -987,9 +992,12 @@ encoded by a classifying functor `F : S↑ ⟶ catInfinity.{v}` on an edge `e : 
       (catInfinity.vertexEquiv (classifiedVertex F (e.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 1)))).1 :=
   edgeFunctor (classifiedEdge F e)
 
-/-- A coCartesian fibration `p : X ⟶ S` is classified by a functor `F : S↑ ⟶ catInfinity.{v}`
-when `p` is a coCartesian fibration equipped with fiberwise categorical equivalences
-`φ s : X_s ≃ F(s)` intertwining associated edge transport functors with `F(e)` up to homotopy. -/
+/-- Necessary condition for a coCartesian fibration `p : X ⟶ S` to be classified by a functor
+`F : S↑ ⟶ catInfinity.{v}`: `p` is a coCartesian fibration equipped with fiberwise categorical
+equivalences `φ s : X_s ≃ F(s)` intertwining associated edge transport functors with `F(e)` up to
+homotopy over every `1`-simplex `e`. (This is a necessary condition for straightening/unstraightening
+classification rather than a full characterization, since it records only `0`- and `1`-simplex data;
+theorems below that assume `IsClassifiedByCocartesianFibration p F` are therefore stronger.) -/
 structure IsClassifiedByCocartesianFibration {X S : SSet.{v}} (p : X ⟶ S)
     (F : (SSet.uliftFunctor.{v + 1, v}).obj S ⟶ catInfinity.{v}) : Prop where
   /-- The map `p` is a coCartesian fibration. -/
@@ -1005,9 +1013,11 @@ structure IsClassifiedByCocartesianFibration {X S : SSet.{v}} (p : X ⟶ S)
         AreHomotopic (g ≫ φ (e.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 1)))
           (φ (e.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0)) ≫ classifiedEdgeFunctor F e)
 
-/-- **HTT Remark 5.4.7.12.** If `p : X ⟶ S` is a coCartesian fibration classified by a functor
-`F : S↑ ⟶ catInfinity.{v}` that factors through `C.subcomplex ⊆ catInfinity.{v}`, then `p`
-satisfies hypotheses `(i)` through `(iii)` of Proposition 5.4.7.11. -/
+/-- **HTT Remark 5.4.7.12.** If `p : X ⟶ S` is a coCartesian fibration satisfying the necessary
+classification condition `IsClassifiedByCocartesianFibration p F` for a functor
+`F : S↑ ⟶ catInfinity.{v}` that factors through the replete subcategory
+`C.subcomplex ⊆ catInfinity.{v}`, then `p` satisfies hypotheses `(i)` through `(iii)` of
+Proposition 5.4.7.11. -/
 theorem satisfiesSectionLimitHypotheses_of_classified (C : CatInfinitySubcategory.{v})
     {X S : SSet.{v}} {p : X ⟶ S}
     {F : (SSet.uliftFunctor.{v + 1, v}).obj S ⟶ catInfinity.{v}}
@@ -1076,10 +1086,11 @@ theorem satisfiesSectionLimitHypotheses_of_classified (C : CatInfinitySubcategor
     exact h1.trans h3
   exact C.hom_of_areHomotopic (hfib s₀) (hfib s₁) hhom hcomp_hom
 
-/-- **HTT Remark 5.4.7.12 (biconditional classification characterization).** Let `p : X ⟶ S` be a
-coCartesian fibration classified by a functor `F : S↑ ⟶ Cat∞`. Then `p` satisfies hypotheses
-`(i)`–`(iii)` of Proposition 5.4.7.11 relative to `C` if and only if `F` factors through the
-subcategory `C.subcomplex ⊆ Cat∞`. -/
+/-- **HTT Remark 5.4.7.12 (biconditional factorization criterion).** Let `p : X ⟶ S` be a
+coCartesian fibration satisfying the necessary classification condition
+`IsClassifiedByCocartesianFibration p F` for `F : S↑ ⟶ Cat∞`, and let `C` be a replete subcategory
+of `Cat∞`. Then `p` satisfies hypotheses `(i)`–`(iii)` of Proposition 5.4.7.11 relative to `C` if
+and only if `F` factors through `C.subcomplex ⊆ Cat∞`. -/
 theorem satisfiesSectionLimitHypotheses_iff_factors_through_subcomplex
     (C : CatInfinitySubcategory.{v}) {X S : SSet.{v}} {p : X ⟶ S}
     {F : (SSet.uliftFunctor.{v + 1, v}).obj S ⟶ catInfinity.{v}}
