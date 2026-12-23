@@ -1,6 +1,6 @@
 module
 
-import HigherToposTheory.Chapter4.WeakExponentialLimit.DuggerSimplicial
+import HigherToposTheory.Chapter4.WeakExponentialLimit.DuggerLocalizedPresentation
 import HigherToposTheory.Chapter1.AllCofibrantLeftProper
 import all HigherToposTheory.Chapter4.WeakExponentialLimit.ModelInput
 import HigherToposTheory.Chapter1.InjectiveDiagramModel

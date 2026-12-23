@@ -66,7 +66,7 @@ private theorem tensorHom_unit (X : A) (K : SSet.{u}) :
 
 private theorem cotensor_evaluation (Y : A) (K : SSet.{u}) :
     (tensorHomAdjunction T).homEquiv
-      (((S.tensorCotensorParametrizedAdjunction T).adj K).counit.app Y) = S.counit Y K := by
+      (((S.tensorCotensorBifunctorAdjunction T).adj K).counit.app Y) = S.counit Y K := by
   let X := S.cotensor Y K
   let f := (S.tensorCotensorAdjunction T K).counit.app Y
   change (T.tensorParameterAdjunction X).homEquiv K Y f = _
@@ -83,7 +83,7 @@ private def simplicialTensorData : SimplicialTensorCotensor (C := A) where
   tensor := T.tensorBifunctor
   cotensor := S.cotensorBifunctor T
   tensorHom := tensorHomAdjunction T
-  tensorCotensor := S.tensorCotensorParametrizedAdjunction T
+  tensorCotensor := S.tensorCotensorBifunctorAdjunction T
   isIso_tensor X Y K := by
     rw [tensorHom_unit]
     change IsIso (curry ((T.unit X K ⊗ₘ 𝟙 (T.tensor X K ⟶[SSet.{u}] Y)) ≫ eComp SSet.{u} X (T.tensor X K) Y))

@@ -1,6 +1,7 @@
 module
 
 public import HigherToposTheory.Chapter4.WeakExponentialLimit.DuggerSimplicial
+public import HigherToposTheory.Chapter4.WeakExponentialLimit.QuillenConeTransfer
 import HigherToposTheory.Chapter4.MarkedProjectiveColimitRecognition
 import HigherToposTheory.Chapter4.OriginalModelSmallLimits
 

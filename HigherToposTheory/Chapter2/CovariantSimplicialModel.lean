@@ -168,7 +168,7 @@ theorem sliceSimplicialTensorMap_comp {A B C : Over S} {K L M : SSet.{u}}
   rw [tensorHom_comp_tensorHom]
 
 /-- The ordinary tensor bifunctor uses the original product in both variables. -/
-@[expose] def sliceSimplicialTensorBifunctor (S : SSet.{u}) : Over S × SSet.{u} ⥤ Over S where
+def sliceSimplicialTensorBifunctor (S : SSet.{u}) : Over S × SSet.{u} ⥤ Over S where
   obj A := (sliceSimplicialTensor S A.2).obj A.1
   map f := sliceSimplicialTensorMap f.1 f.2
   map_id _ := by

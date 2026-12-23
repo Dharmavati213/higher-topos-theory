@@ -41,8 +41,7 @@ variable {A : Type u₁} {B : Type u₂} [Category.{v₁} A] [Category.{v₂} B]
   [ModelCategory A] [ModelCategory B] {L : A ⥤ B} {R : B ⥤ A}
   {adj : L ⊣ R} (q : IsQuillenAdjunction adj)
 
-/-- The derived hom bijection using an actual cofibrant source and fibrant target. -/
-noncomputable def quillenLocalizedHomEquiv (X : A) (Y : B)
+private noncomputable def localizedHomEquiv (X : A) (Y : B)
     [IsCofibrant X] [IsFibrant Y] :
     ((Q[B]).obj (L.obj X) ⟶ (Q[B]).obj Y) ≃
       ((Q[A]).obj X ⟶ (Q[A]).obj (R.obj Y)) where
@@ -53,11 +52,10 @@ noncomputable def quillenLocalizedHomEquiv (X : A) (Y : B)
   left_inv z := by simp [Category.assoc]
   right_inv z := by simp [← Category.assoc]
 
-/-- The localized hom bijection agrees with the original adjunction on maps. -/
-theorem quillenLocalizedHomEquiv_map {X : A} {Y : B}
+private theorem localizedHomEquiv_map {X : A} {Y : B}
     [IsCofibrant X] [IsFibrant Y] (f : L.obj X ⟶ Y) :
-    quillenLocalizedHomEquiv q X Y ((Q[B]).map f) = (Q[A]).map (adj.homEquiv X Y f) := by
-  simp [quillenLocalizedHomEquiv, q.derived_homEquiv]
+    localizedHomEquiv q X Y ((Q[B]).map f) = (Q[A]).map (adj.homEquiv X Y f) := by
+  simp [localizedHomEquiv, q.derived_homEquiv]
 
 end LocalizedHomEquiv
 
@@ -125,13 +123,6 @@ theorem IsQuillenAdjunction.isFibrant_obj {A : Type u₁} {B : Type u₂} [Categ
     from terminalIsTerminal.hom_ext _ _]
   infer_instance
 
--- `CoherentUnstraighteningEquivalence` uses this name via `import all`.
-private theorem rightFibrant {A : Type u₁} {B : Type u₂} [Category.{v₁} A]
-    [Category.{v₂} B] [ModelCategory A] [ModelCategory B] {L : A ⥤ B} {R : B ⥤ A}
-    {a : L ⊣ R} (q : IsQuillenAdjunction a) (Y : B) [IsFibrant Y] :
-    IsFibrant (R.obj Y) :=
-  IsQuillenAdjunction.isFibrant_obj q Y
-
 theorem IsQuillenAdjunction.map_weakEquivalence_of_cofibrant {A : Type u₁} {B : Type u₂}
     [Category.{v₁} A] [Category.{v₂} B] [ModelCategory A] [ModelCategory B]
     {L : A ⥤ B} {R : B ⥤ A} {a : L ⊣ R} (q : IsQuillenAdjunction a)
@@ -144,8 +135,7 @@ theorem IsQuillenAdjunction.map_weakEquivalence_of_cofibrant {A : Type u₁} {B 
   apply (weakEquivalence_iff_localization_isIso _).2
   exact (isIso_comp_left_iff (q.leftComparison.app X) _).1 (by rw [← h]; infer_instance)
 
-/-- Cofibrant objects suffice to detect an isomorphism by the localized Yoneda test. -/
-theorem isIso_of_cofibrant_test {M : Type u₀} [Category.{v₀} M] [ModelCategory M]
+private theorem isIso_of_cofibrant_test {M : Type u₀} [Category.{v₀} M] [ModelCategory M]
     {A B : (weakEquivalences M).Localization} (f : A ⟶ B)
     (h : ∀ (X : M) [IsCofibrant X],
       Function.Bijective (fun g : (Q[M]).obj X ⟶ A => g ≫ f)) : IsIso f := by
@@ -185,26 +175,26 @@ private theorem precomposition_weakEquivalence {X X' Y : C}
   have hf := IsQuillenAdjunction.map_weakEquivalence_of_cofibrant ha f
   let : IsIso ((Q[C]).map ((M.tensor.obj S).map f)) :=
     (weakEquivalence_iff_localization_isIso _).1 hf
-  let e := ((quillenLocalizedHomEquiv q' S Y).symm.trans
+  let e := ((localizedHomEquiv q' S Y).symm.trans
       (Iso.homCongr (asIso ((Q[C]).map ((M.tensor.obj S).map f))).symm (Iso.refl _))).trans
-      (quillenLocalizedHomEquiv q S Y)
+      (localizedHomEquiv q S Y)
   suffices he : (fun g : (Q[V]).obj S ⟶ (Q[V]).obj (X' ⟶[V] Y) =>
       g ≫ (Q[V]).map (eHomWhiskerRight V f Y)) = e from he ▸ e.bijective
   funext g
   obtain ⟨k, hk⟩ := map_surjective_of_isLocalization (Q[V]) S (X' ⟶[V] Y) g
   let b := ((M.tensorHom X').homEquiv S Y).symm k
-  have hb : quillenLocalizedHomEquiv q' S Y ((Q[C]).map b) = g := by
-    rw [quillenLocalizedHomEquiv_map]
+  have hb : localizedHomEquiv q' S Y ((Q[C]).map b) = g := by
+    rw [localizedHomEquiv_map]
     dsimp only [b]
     rw [Equiv.apply_symm_apply]
     exact hk
   rw [← hb]
   simp only [e, Equiv.trans_apply, Equiv.symm_apply_apply, Iso.homCongr_apply, Iso.symm_inv,
     Iso.refl_hom, Category.comp_id, asIso_hom]
-  rw [← Functor.map_comp, quillenLocalizedHomEquiv_map]
+  rw [← Functor.map_comp, localizedHomEquiv_map]
   exact (Functor.map_comp (Q[V]) _ _).symm.trans
     ((congrArg ((Q[V]).map) (M.hom_naturality f b).symm).trans
-      (quillenLocalizedHomEquiv_map q (X := S) (Y := Y) ((M.tensor.obj S).map f ≫ b)).symm)
+      (localizedHomEquiv_map q (X := S) (Y := Y) ((M.tensor.obj S).map f ≫ b)).symm)
 
 
 variable {D : Type u₂} [Category.{v₂} D] [ModelCategory D] [EnrichedOrdinaryCategory V D]
@@ -390,25 +380,25 @@ private theorem mixedMap_weakEquivalence
   have hb := mateWE X S
   let : IsIso ((Q[D]).map (enrichedTensorMate M adj N X S)) :=
     (weakEquivalence_iff_localization_isIso _).1 hb
-  let e := (((quillenLocalizedHomEquiv qD S Y).symm.trans
+  let e := (((localizedHomEquiv qD S Y).symm.trans
       (Iso.homCongr (asIso ((Q[D]).map (enrichedTensorMate M adj N X S))).symm
-        (Iso.refl _))).trans (quillenLocalizedHomEquiv q ((M.tensor.obj S).obj X) Y)).trans
-          (quillenLocalizedHomEquiv qC S (G.obj Y))
+        (Iso.refl _))).trans (localizedHomEquiv q ((M.tensor.obj S).obj X) Y)).trans
+          (localizedHomEquiv qC S (G.obj Y))
   suffices he : (fun g : (Q[V]).obj S ⟶ (Q[V]).obj (F.obj X ⟶[V] Y) =>
       g ≫ (Q[V]).map (enrichedAdjunctionHom adj X Y)) = e from he ▸ e.bijective
   funext g
   obtain ⟨k, hk⟩ := map_surjective_of_isLocalization (Q[V]) S (F.obj X ⟶[V] Y) g
   let b := ((N.tensorHom (F.obj X)).homEquiv S Y).symm k
-  have hb : quillenLocalizedHomEquiv qD S Y ((Q[D]).map b) = g := by
-    rw [quillenLocalizedHomEquiv_map]
+  have hb : localizedHomEquiv qD S Y ((Q[D]).map b) = g := by
+    rw [localizedHomEquiv_map]
     dsimp only [b]
     rw [Equiv.apply_symm_apply]
     exact hk
   rw [← hb]
   simp only [e, Equiv.trans_apply, Equiv.symm_apply_apply, Iso.homCongr_apply, Iso.symm_inv,
     Iso.refl_hom, Category.comp_id, asIso_hom]
-  rw [← Functor.map_comp, quillenLocalizedHomEquiv_map, quillenLocalizedHomEquiv_map]
-  have h := quillenLocalizedHomEquiv_map qC (X := S) (Y := G.obj Y)
+  rw [← Functor.map_comp, localizedHomEquiv_map, localizedHomEquiv_map]
+  have h := localizedHomEquiv_map qC (X := S) (Y := G.obj Y)
     ((adj.homEquiv ((M.tensor.obj S).obj X) Y) (enrichedTensorMate M adj N X S ≫ b))
   have htest := enrichedTensorMate_comp_homEquiv M adj N X Y S b
   exact (Functor.map_comp (Q[V]) _ _).symm.trans
@@ -465,15 +455,15 @@ noncomputable def EnrichedModelTensors.unitLocalizedHomEquiv (X Y : C) [IsCofibr
     [IsCofibrant (𝟙_ V)] :
     ((Q[C]).obj X ⟶ (Q[C]).obj Y) ≃ ((Q[V]).obj (𝟙_ V) ⟶ (Q[V]).obj (X ⟶[V] Y)) :=
   (Iso.homCongr ((Q[C]).mapIso (M.unitIso.app X)).symm (Iso.refl _)).trans
-    (quillenLocalizedHomEquiv (M.tensorHomQuillen X) _ Y)
+    (localizedHomEquiv (M.tensorHomQuillen X) _ Y)
 
 theorem EnrichedModelTensors.unitLocalizedHomEquiv_map {X Y : C} [IsCofibrant X] [IsFibrant Y]
     [IsCofibrant (𝟙_ V)] (f : X ⟶ Y) :
     EnrichedModelTensors.unitLocalizedHomEquiv M X Y ((Q[C]).map f) = (Q[V]).map (eHomEquiv V f) := by
-  change quillenLocalizedHomEquiv (M.tensorHomQuillen X) (𝟙_ V) Y
+  change localizedHomEquiv (M.tensorHomQuillen X) (𝟙_ V) Y
     ((Q[C]).map (M.unitIso.hom.app X) ≫ (Q[C]).map f ≫ 𝟙 _) = _
   rw [Category.comp_id, ← Functor.map_comp]
-  exact (quillenLocalizedHomEquiv_map (M.tensorHomQuillen X)
+  exact (localizedHomEquiv_map (M.tensorHomQuillen X)
       (X := 𝟙_ V) (Y := Y) (M.unitIso.hom.app X ≫ f)).trans
     (congrArg ((Q[V]).map) (M.unit_homEquiv f))
 

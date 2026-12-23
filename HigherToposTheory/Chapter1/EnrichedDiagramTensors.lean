@@ -398,8 +398,10 @@ private theorem cotensorHomMap_condition (K : V) {H : V} {X Y : A}
   unfold Commutes
   rw [eq, Iso.hom_inv_id_assoc]
 
-/-- Tensor a diagram pointwise, with the action obtained by transposing the tensor units. -/
-@[expose] def pointwiseTensor (F : D) (K : V) : D :=
+/-- Tensor a diagram pointwise, with the action obtained by transposing the tensor units.
+Unlike `EnrichedFunctorCategory.pointwiseTensor` (the functor `K ↦ a ⊗ K` out of `V` for a
+fixed object `a`), this tensors a whole diagram `F` by a fixed `K`. -/
+@[expose] def diagramPointwiseTensor (F : D) (K : V) : D :=
   of {
     obj x := T.tensor (F.toEnrichedFunctor.obj x) K
     map x y := tensorHomMap T K (F.toEnrichedFunctor.map x y)
@@ -444,8 +446,8 @@ private theorem cotensorHomMap_condition (K : V) {H : V} {X Y : A}
 
 @[simp]
 theorem pointwiseTensor_obj (F : D) (K : V) (x : C) :
-    (pointwiseTensor T F K).toEnrichedFunctor.obj x = T.tensor (F.toEnrichedFunctor.obj x) K := by
-  unfold pointwiseTensor
+    (diagramPointwiseTensor T F K).toEnrichedFunctor.obj x = T.tensor (F.toEnrichedFunctor.obj x) K := by
+  unfold diagramPointwiseTensor
   rfl
 
 @[simp]
@@ -455,7 +457,7 @@ theorem pointwiseCotensor_obj (F : D) (K : V) (x : C) :
   rfl
 
 /-- The components of the tensor unit form a graded enriched transformation. -/
-def pointwiseTensorUnit (F : D) (K : V) : Graded K F (pointwiseTensor T F K) where
+def pointwiseTensorUnit (F : D) (K : V) : Graded K F (diagramPointwiseTensor T F K) where
   app x := T.unit (F.toEnrichedFunctor.obj x) K
   naturality x y := tensorHomMap_condition T K (F.toEnrichedFunctor.map x y)
 
@@ -466,7 +468,7 @@ def pointwiseCotensorCounit (F : D) (K : V) : Graded K (pointwiseCotensor S F K)
 
 /-- The enriched tensor action is characterized by the graded naturality of its unit. -/
 theorem pointwiseTensor_map_transpose (F : D) (K : V) (x y : C) :
-    T.equiv (F.toEnrichedFunctor.obj x) ((pointwiseTensor T F K).toEnrichedFunctor.map x y) =
+    T.equiv (F.toEnrichedFunctor.obj x) ((diagramPointwiseTensor T F K).toEnrichedFunctor.map x y) =
       (β_ K (x ⟶[V] y)).hom ≫
         (F.toEnrichedFunctor.map x y ⊗ₘ T.unit (F.toEnrichedFunctor.obj y) K) ≫ eComp V _ _ _ := by
   exact (tensorHomMap_condition T K (F.toEnrichedFunctor.map x y)).symm
@@ -488,9 +490,9 @@ variable [MonoidalClosed V] [HasProductsOfShape C V] [HasProductsOfShape (C × C
   [HasEqualizers V]
 
 private theorem tensorTranspose_π (T : EnrichedTensors V A) (F G : D) (K L : V)
-    (f : L ⟶ diagramHom (pointwiseTensor T F K) G) (x : C) :
+    (f : L ⟶ diagramHom (diagramPointwiseTensor T F K) G) (x : C) :
     (diagramHomLift (pointwiseTensorUnit T F K) ⊗ₘ f) ≫ eComp V _ _ G ≫ diagramHomπ F G x =
-      T.unit _ K ⋆ (f ≫ diagramHomπ (pointwiseTensor T F K) G x) := by
+      T.unit _ K ⋆ (f ≫ diagramHomπ (diagramPointwiseTensor T F K) G x) := by
   rw [diagram_eComp_π, tensorHom_comp_tensorHom_assoc, diagramHomLift_π]
   rfl
 
@@ -503,7 +505,7 @@ private theorem cotensorTranspose_π (S : EnrichedCotensors V A) (F G : D) (K L 
 
 /-- The actual enriched tensor of diagrams, with its pointwise unit. -/
 @[expose] def diagramTensors (T : EnrichedTensors V A) : EnrichedTensors V D where
-  tensor := pointwiseTensor T
+  tensor := diagramPointwiseTensor T
   unit F K := diagramHomLift (pointwiseTensorUnit T F K)
   represents F G K L := by
     constructor
@@ -518,7 +520,7 @@ private theorem cotensorTranspose_π (S : EnrichedCotensors V A) (F G : D) (K L 
       let p := diagramHomEquiv F G (K ⊗ L) f
       let q (x : C) := (T.equiv (F.toEnrichedFunctor.obj x)).symm (p.app x)
       have eq (x : C) : T.unit _ K ⋆ q x = p.app x := (T.equiv _).apply_symm_apply _
-      let r : Graded L (pointwiseTensor T F K) G :=
+      let r : Graded L (diagramPointwiseTensor T F K) G :=
         ⟨q, fun x y ↦ (gradedCondition (pointwiseTensorUnit T F K) x y).cancel_tensor
           (by
             change Commutes _ _ (T.unit _ K ⋆ q x) (T.unit _ K ⋆ q y)
@@ -527,7 +529,7 @@ private theorem cotensorTranspose_π (S : EnrichedCotensors V A) (F G : D) (K L 
           (T.equiv (F.toEnrichedFunctor.obj x)).injective⟩
       refine ⟨diagramHomLift r, diagramHom_ext fun x ↦ ?_⟩
       change ((diagramHomLift (pointwiseTensorUnit T F K) ⊗ₘ diagramHomLift r) ≫
-        eComp V F (pointwiseTensor T F K) G) ≫ diagramHomπ F G x = f ≫ diagramHomπ F G x
+        eComp V F (diagramPointwiseTensor T F K) G) ≫ diagramHomπ F G x = f ≫ diagramHomπ F G x
       rw [assoc, tensorTranspose_π, diagramHomLift_π]
       exact eq x
 

@@ -1,6 +1,7 @@
 module
 
 public import HigherToposTheory.Chapter4.WeakExponentialLimit.ModelPresentation
+public import HigherToposTheory.Chapter4.WeakExponentialLimit.DuggerComparison
 public import HigherToposTheory.Chapter4.BifibrantDiagramNerves
 public import HigherToposTheory.Chapter3.EnrichedModel.BaseWeakTests
 import HigherToposTheory.Chapter4.StrictEnrichedDiagramChunkExistence
@@ -38,37 +39,12 @@ section Replacement
 
 variable {M : Type v} [Category.{w} M] [ModelCategory M]
 
-private def fromInitial : M ⥤ Arrow M where
-  obj X := Arrow.mk (initial.to X)
-  map f := Arrow.homMk (𝟙 _) f (initial.hom_ext _ _)
-  map_id _ := Arrow.hom_ext _ _ rfl rfl
-  map_comp _ _ := Arrow.hom_ext _ _ (Category.id_comp _).symm rfl
-
 variable [IsLocallyPresentable.{s} M] {I G : MorphismProperty M}
   [IsSmall.{s} I] [IsSmall.{s} G]
   (hI : I.rlp = trivialFibrations M) (hG : G.rlp = fibrations M)
 
-private def cofFactor : FunctorialFactorizationData (cofibrations M) (trivialFibrations M) :=
-  (StrictSimplicialDiagrams.nonempty_functorialFactorizationOfGenerators I hI).some
-
 private def fibFactor : FunctorialFactorizationData (trivialCofibrations M) (fibrations M) :=
   (StrictSimplicialDiagrams.nonempty_functorialFactorizationOfGenerators G hG).some
-
-/-- The middle objects in the factorizations of `∅ ⟶ X`. -/
-def cofReplacement : M ⥤ M := fromInitial ⋙ (cofFactor hI).Z
-
-/-- The natural trivial fibration from the cofibrant replacement. -/
-def cofProjection : cofReplacement hI ⟶ 𝟭 M where
-  app X := (cofFactor hI).p.app (fromInitial.obj X)
-  naturality _ _ f := (cofFactor hI).p.naturality (fromInitial.map f)
-
-theorem cofReplacement_cofibrant (X : M) : IsCofibrant ((cofReplacement hI).obj X) :=
-  (isCofibrant_iff_of_isInitial ((cofFactor hI).i.app (fromInitial.obj X)) initialIsInitial).2
-    ((cofibration_iff _).2 ((cofFactor hI).hi _))
-
-theorem cofProjection_trivial (X : M) :
-    Fibration ((cofProjection hI).app X) ∧ WeakEquivalence ((cofProjection hI).app X) :=
-  (mem_trivialFibrations_iff _).1 ((cofFactor hI).hp (fromInitial.obj X))
 
 /-- The middle objects in the factorizations of `X ⟶ *`. -/
 def fibReplacement : M ⥤ M := EnrichedModel.replacement (fibFactor hG)
