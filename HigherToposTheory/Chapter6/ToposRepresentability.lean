@@ -18,7 +18,7 @@ import all HigherToposTheory.Chapter6.SpacesUniverseEmbedding
 /-!
 # Representability in ∞-topoi (HTT Proposition 5.5.2.2)
 
-This module proves [HTT Proposition 5.5.2.2](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=480)
+This module proves [HTT Proposition 5.5.2.2](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=481)
 for presheaf ∞-categories `P(A)`, arbitrary localizations of presheaf ∞-categories, and in
 particular every ∞-topos `X` (`IsInfinityTopos`), together with the large-space sheaf
 specialization used in Steps 2–3 of HTT Lemma 6.3.5.25:
@@ -56,6 +56,8 @@ noncomputable section
 private abbrev U₀ := SSet.uliftFunctor.{u + 1, u}
 private abbrev V := SSet.uliftFunctor.{u + 2, u + 1}
 
+namespace ToposRepresentability
+
 /-- Canonical isomorphism `(Xᵒᵖ)↑ ≅ (X↑)ᵒᵖ` commuting with `uliftFunctor` and `opFunctor`. -/
 def uliftOpIso (X : SSet.{u}) :
     (SSet.uliftFunctor.{v, u}).obj X.op ≅ ((SSet.uliftFunctor.{v, u}).obj X).op :=
@@ -65,6 +67,8 @@ theorem uliftOpIso_naturality {X Y : SSet.{u}} (f : X ⟶ Y) :
     (SSet.uliftFunctor.{v, u}).map (SSet.opFunctor.map f) ≫ (uliftOpIso.{u, v} Y).hom =
       (uliftOpIso.{u, v} X).hom ≫ SSet.opFunctor.map ((SSet.uliftFunctor.{v, u}).map f) := by
   apply SSet.hom_ext; intro d; apply ConcreteCategory.hom_ext; intro x; rfl
+
+end ToposRepresentability
 
 private theorem isIso_homMk_of_same_edge_aux {B : SSet.{v}} [B.Quasicategory]
     {x₁ y₁ x₂ y₂ : B _⦋0⦌} {e₁ : B.Edge x₁ y₁} (e₂ : B.Edge x₂ y₂)
@@ -354,7 +358,8 @@ theorem exists_representingObject_printedPresheaves (A : SSet.{u})
   have hG₂ : PreservesSmallLimits.{u, u + 2} G₂ :=
     preservesSmallLimits_printedCovariantYonedaRestriction (SSet.opObjEquiv.symm x)
   let eP : PresheafAmbient.presheaves.{u, u + 2} A ≅ (V.{u}.obj P.op).op :=
-    V.{u}.mapIso (SSet.opFunctorCompOpFunctorIso.app P).symm ≪≫ uliftOpIso.{u + 1, u + 2} P.op
+    V.{u}.mapIso (SSet.opFunctorCompOpFunctorIso.app P).symm ≪≫
+      ToposRepresentability.uliftOpIso.{u + 1, u + 2} P.op
   let H₁ : PresheafAmbient.presheaves.{u, u + 2} A ⟶ spaces.{u + 1}.op :=
     eP.hom ≫ SSet.opFunctor.map G₁
   let H₂ : PresheafAmbient.presheaves.{u, u + 2} A ⟶ spaces.{u + 1}.op :=
@@ -367,7 +372,8 @@ theorem exists_representingObject_printedPresheaves (A : SSet.{u})
       (PresheafAmbient.yoneda.{u, u + 2} A ≫ H₂) := by
     let eA : V.{u}.obj (U₀.{u}.obj A) ≅ (V.{u}.obj (U₀.{u}.obj A.op)).op :=
       V.{u}.mapIso (U₀.{u}.mapIso (SSet.opFunctorCompOpFunctorIso.app A).symm ≪≫
-        uliftOpIso.{u, u + 1} A.op) ≪≫ uliftOpIso.{u + 1, u + 2} (U₀.{u}.obj A.op)
+        ToposRepresentability.uliftOpIso.{u, u + 1} A.op) ≪≫
+        ToposRepresentability.uliftOpIso.{u + 1, u + 2} (U₀.{u}.obj A.op)
     have hcomm : PresheafAmbient.yoneda.{u, u + 2} A ≫ eP.hom =
         eA.hom ≫ SSet.opFunctor.map (V.{u}.map (printedOppositeYonedaEmbedding A)) := by
       apply SSet.hom_ext; intro d; apply ConcreteCategory.hom_ext; intro s; rfl
@@ -1270,16 +1276,16 @@ theorem exists_representingObject_largeSpaceSheaf_of_essentiallySmall
       IsEssentiallySmallSpace.{u}
         (spaces.vertexEquiv (F.app (op ⦋0⦌) (SSet.opObjEquiv.symm (ULift.up x)))).obj) :
     ∃ U : X _⦋0⦌,
-      AreHomotopic ((uliftOpIso.{u + 1, u + 2} X).hom ≫ F)
+      AreHomotopic ((ToposRepresentability.uliftOpIso.{u + 1, u + 2} X).hom ≫ F)
         (printedCovariantYonedaRestriction (SSet.opObjEquiv.symm U)) := by
   obtain ⟨F₀, hF₀Lim, hF₀Hom⟩ := exists_smallSpaceSheafFactorization_of_essentiallySmall F hLim hSmall
   obtain ⟨U, hU⟩ := exists_representingObject_of_isInfinityTopos hX F₀ hF₀Lim
   refine ⟨U, ?_⟩
-  have h1 : AreHomotopic ((uliftOpIso.{u + 1, u + 2} X).hom ≫
+  have h1 : AreHomotopic ((ToposRepresentability.uliftOpIso.{u + 1, u + 2} X).hom ≫
       ((SSet.uliftFunctor.{u + 2, u + 1}).map F₀ ≫ spacesValueUniverseLift.{u}))
-      ((uliftOpIso.{u + 1, u + 2} X).hom ≫ F) :=
-    hF₀Hom.comp_left (uliftOpIso.{u + 1, u + 2} X).hom
-  have heq : (uliftOpIso.{u + 1, u + 2} X).hom ≫
+      ((ToposRepresentability.uliftOpIso.{u + 1, u + 2} X).hom ≫ F) :=
+    hF₀Hom.comp_left (ToposRepresentability.uliftOpIso.{u + 1, u + 2} X).hom
+  have heq : (ToposRepresentability.uliftOpIso.{u + 1, u + 2} X).hom ≫
       ((SSet.uliftFunctor.{u + 2, u + 1}).map F₀ ≫ spacesValueUniverseLift.{u}) =
       (SSet.uliftFunctor.{u + 2, u + 1}).map F₀ ≫ spacesValueUniverseLift.{u} := rfl
   rw [heq] at h1

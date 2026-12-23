@@ -23,19 +23,18 @@ import LeanFormalizations.Quasicategories.ArrowHomotopyComparison
 import LeanFormalizations.Quasicategories.PointwiseIsomorphisms
 
 /-!
-# Pullback stability, fiberwise equivalences, and pointwise equivalences of sheaves
+# Pullback apex comparisons, fiberwise equivalences, and pointwise equivalences of sheaves
 
 This module provides the pullback, fiberwise, and pointwise equivalence criteria used in Steps 4–5
 of [HTT Lemma 6.3.5.25](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=648):
 
-- `isIso_homMk_of_pullback_right_isIso`, `isIso_homMk_of_pullback_bottom_isIso`: in any
-  quasicategory, the pullback of an equivalence is an equivalence.
 - `IsPullbackSquare.exists_iso_apex`: two pullback squares over equivalent legs of the same target
   morphism have equivalent apexes, compatibly with the projections to the fixed leg.
 - `isIso_homMk_pullback_comparison_of_leftExact`: pullback-pasting comparison for a left-exact
   functor `L : C ⟶ D`.
-- `isIso_homMk_of_fiber_equivalences_spaces`: a morphism `φ : a ⟶ b` over `c` in `spaces` whose
-  induced maps on homotopy fibers over every point of `c` are equivalences is an equivalence.
+- `isIso_homMk_of_fiber_equivalences_spaces`: a morphism `φ : a ⟶ b` in `spaces`, together with
+  `q : b ⟶ c`, whose induced maps on homotopy fibers over every point of `c` are equivalences is
+  an equivalence.
 - `isIso_homMk_limitPreservingFunctors_iff`: a morphism in
   `Shv_C(X) = UniversalToposSheafMorphisms.limitPreservingFunctors X C` (in particular in
   `Shv_{Ŝ}(X) = LargeUniverseToposSheaves.largeSheaves X`) is an equivalence iff its evaluation
@@ -60,133 +59,6 @@ open UniversalToposSheafMorphisms (limitPreservingFunctors isPullbackSquare_post
 noncomputable section
 
 /-! ### Left exactness and symmetry of pullback squares -/
-
-/-! ### Pullback of an equivalence -/
-
-/-- The coordinatewise maximum map `Δ¹ ⊗ Δ¹ ⟶ Δ¹`. -/
-private def maxSquare : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ Δ[1] where
-  app _ := TypeCat.ofHom fun p ↦
-    stdSimplex.objEquiv.symm (SimplexCategory.Hom.mk
-      ⟨fun k ↦ max (stdSimplex.asOrderHom p.1 k) (stdSimplex.asOrderHom p.2 k),
-       fun _ _ hij ↦ max_le_max ((stdSimplex.asOrderHom p.1).monotone hij)
-         ((stdSimplex.asOrderHom p.2).monotone hij)⟩)
-  naturality _ _ _ := by
-    apply ConcreteCategory.hom_ext; intro p
-    apply stdSimplex.ext; intro k; rfl
-
-private theorem isPullbackSquare_snd_edge {C : SSet.{u}} [C.Quasicategory]
-    {a c : C _⦋0⦌} (ac : Edge a c) :
-    IsPullbackSquare (snd (Δ[1] : SSet.{u}) Δ[1] ≫ SSet.yonedaEquiv.symm ac.edge) := by
-  rw [← isPullbackSquare_swap]
-  have hswap : (β_ (Δ[1] : SSet.{u}) Δ[1]).hom ≫ snd (Δ[1] : SSet.{u}) Δ[1] ≫
-      SSet.yonedaEquiv.symm ac.edge =
-      fst (Δ[1] : SSet.{u}) Δ[1] ≫ SSet.yonedaEquiv.symm ac.edge := by
-    rw [← Category.assoc]; rfl
-  rw [hswap]
-  let s := fst (Δ[1] : SSet.{u}) Δ[1] ≫ SSet.yonedaEquiv.symm ac.edge
-  have hcur : curry s = SSet.const (SSet.yonedaEquiv (curry (fst (Δ[1] : SSet.{u}) Δ[0] ≫
-      SSet.yonedaEquiv.symm ac.edge))) := by
-    apply uncurry_injective
-    rw [uncurry_curry]
-    apply SSet.hom_ext; intro d; apply ConcreteCategory.hom_ext; intro p
-    rfl
-  have : InnerFibration (arrowEndpoint C 1) := arrowTarget_innerFibration
-  have hE : IsEquivalenceEdge (curry s) := by
-    rw [hcur]
-    exact isEquivalenceEdge_const _
-  have hcart := ((isIso_homMk_iff_isPCartesianEdge_and_isIso_homMk_map (arrowEndpoint C 1)
-    (SSet.Edge.mk' (SSet.yonedaEquiv (curry s)))).1 hE).1
-  rw [SSet.Edge.mk'_edge, Equiv.symm_apply_apply] at hcart
-  have hcart' : IsCartesianEdge (arrowEndpoint C 1) (curry s) := hcart
-  rw [isCartesianEdge_arrowTarget_iff_isPullbackSquare, uncurry_curry] at hcart'
-  exact hcart'
-
-private theorem edge_id_eq_const_comp {C : SSet.{u}} {a b : C _⦋0⦌} (e : Edge a b) :
-    SSet.yonedaEquiv.symm (Edge.id a).edge =
-      SSet.const (stdSimplex.obj₀Equiv.symm (0 : Fin 2)) ≫ SSet.yonedaEquiv.symm e.edge ∧
-    SSet.yonedaEquiv.symm (Edge.id b).edge =
-      SSet.const (stdSimplex.obj₀Equiv.symm (1 : Fin 2)) ≫ SSet.yonedaEquiv.symm e.edge := by
-  constructor
-  · apply SSet.yonedaEquiv.injective
-    rw [Equiv.apply_symm_apply]
-    have h0 : (SSet.const (stdSimplex.obj₀Equiv.symm (0 : Fin 2)) : (Δ[1] : SSet.{u}) ⟶ Δ[1]) =
-        SSet.stdSimplex.map (SimplexCategory.σ (0 : Fin 1) ≫ SimplexCategory.δ (1 : Fin 2)) := by
-      apply SSet.yonedaEquiv.injective; apply stdSimplex.ext; intro j; fin_cases j <;> rfl
-    rw [h0, SSet.yonedaEquiv_comp, SSet.yonedaEquiv_map]
-    change C.σ 0 a = C.map (SimplexCategory.σ (0 : Fin 1) ≫ SimplexCategory.δ (1 : Fin 2)).op e.edge
-    rw [op_comp, C.map_comp]
-    exact congrArg (C.σ 0) e.src_eq.symm
-  · apply SSet.yonedaEquiv.injective
-    rw [Equiv.apply_symm_apply]
-    have h1 : (SSet.const (stdSimplex.obj₀Equiv.symm (1 : Fin 2)) : (Δ[1] : SSet.{u}) ⟶ Δ[1]) =
-        SSet.stdSimplex.map (SimplexCategory.σ (0 : Fin 1) ≫ SimplexCategory.δ (0 : Fin 2)) := by
-      apply SSet.yonedaEquiv.injective; apply stdSimplex.ext; intro j; fin_cases j <;> rfl
-    rw [h1, SSet.yonedaEquiv_comp, SSet.yonedaEquiv_map]
-    change C.σ 0 b = C.map (SimplexCategory.σ (0 : Fin 1) ≫ SimplexCategory.δ (0 : Fin 2)).op e.edge
-    rw [op_comp, C.map_comp]
-    exact congrArg (C.σ 0) e.tgt_eq.symm
-
-private theorem isSquareWithSides_snd_edge {C : SSet.{u}} {a c : C _⦋0⦌} (ac : Edge a c) :
-    IsSquareWithSides (snd (Δ[1] : SSet.{u}) Δ[1] ≫ SSet.yonedaEquiv.symm ac.edge)
-      (Edge.id a) ac ac (Edge.id c) := by
-  refine ⟨?_, ?_, ?_, ?_⟩
-  · rw [← Category.assoc, CartesianMonoidalCategory.lift_snd]
-    exact (edge_id_eq_const_comp ac).1
-  · rw [← Category.assoc, CartesianMonoidalCategory.lift_snd, Category.id_comp]
-  · rw [← Category.assoc, CartesianMonoidalCategory.lift_snd, Category.id_comp]
-  · rw [← Category.assoc, CartesianMonoidalCategory.lift_snd]
-    exact (edge_id_eq_const_comp ac).2
-
-private theorem isSquareWithSides_maxSquare_edge {C : SSet.{u}} {b c : C _⦋0⦌} (bc : Edge b c) :
-    IsSquareWithSides (maxSquare ≫ SSet.yonedaEquiv.symm bc.edge)
-      bc bc (Edge.id c) (Edge.id c) := by
-  refine ⟨?_, ?_, ?_, ?_⟩
-  · have h : lift (𝟙 (Δ[1] : SSet.{u})) (SSet.const (stdSimplex.obj₀Equiv.symm 0)) ≫ maxSquare = 𝟙 _ := by
-      apply SSet.hom_ext; intro d; apply ConcreteCategory.hom_ext; intro s
-      apply stdSimplex.ext; intro j
-      exact max_eq_left (Fin.zero_le _)
-    rw [← Category.assoc, h, Category.id_comp]
-  · have h : lift (SSet.const (stdSimplex.obj₀Equiv.symm 0)) (𝟙 (Δ[1] : SSet.{u})) ≫ maxSquare = 𝟙 _ := by
-      apply SSet.hom_ext; intro d; apply ConcreteCategory.hom_ext; intro s
-      apply stdSimplex.ext; intro j
-      exact max_eq_right (Fin.zero_le _)
-    rw [← Category.assoc, h, Category.id_comp]
-  · have h : lift (SSet.const (stdSimplex.obj₀Equiv.symm 1)) (𝟙 (Δ[1] : SSet.{u})) ≫ maxSquare =
-        SSet.const (stdSimplex.obj₀Equiv.symm (1 : Fin 2)) := by
-      apply SSet.hom_ext; intro d; apply ConcreteCategory.hom_ext; intro s
-      apply stdSimplex.ext; intro j
-      exact max_eq_left (Fin.le_last _)
-    rw [← Category.assoc, h]
-    exact (edge_id_eq_const_comp bc).2
-  · have h : lift (𝟙 (Δ[1] : SSet.{u})) (SSet.const (stdSimplex.obj₀Equiv.symm 1)) ≫ maxSquare =
-        SSet.const (stdSimplex.obj₀Equiv.symm (1 : Fin 2)) := by
-      apply SSet.hom_ext; intro d; apply ConcreteCategory.hom_ext; intro s
-      apply stdSimplex.ext; intro j
-      exact max_eq_right (Fin.le_last _)
-    rw [← Category.assoc, h]
-    exact (edge_id_eq_const_comp bc).2
-
-/-- In any ∞-category, the pullback of an equivalence along an arbitrary morphism is an equivalence
-(right side to left side). -/
-theorem isIso_homMk_of_pullback_right_isIso {C : SSet.{u}} [C.Quasicategory]
-    {s : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ C} (hs : IsPullbackSquare s)
-    {x a b c : C _⦋0⦌} {xa : Edge x a} {xb : Edge x b} {ac : Edge a c} {bc : Edge b c}
-    (hsides : IsSquareWithSides s xa xb ac bc) (hbc : IsIso (homMk bc)) :
-    IsIso (homMk xa) := by
-  have hiff := hs.isIso_homMk_iff (isPullbackSquare_snd_edge ac) hsides
-    (isSquareWithSides_maxSquare_edge bc) (isSquareWithSides_snd_edge ac) hbc
-    (by rw [HomotopyCategory.homMk_id]; infer_instance)
-    (by rw [HomotopyCategory.homMk_id, Category.comp_id])
-  exact hiff.2 (by rw [HomotopyCategory.homMk_id]; infer_instance)
-
-/-- In any ∞-category, the pullback of an equivalence along an arbitrary morphism is an equivalence
-(bottom side to top side). -/
-theorem isIso_homMk_of_pullback_bottom_isIso {C : SSet.{u}} [C.Quasicategory]
-    {s : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ C} (hs : IsPullbackSquare s)
-    {x a b c : C _⦋0⦌} {xa : Edge x a} {xb : Edge x b} {ac : Edge a c} {bc : Edge b c}
-    (hsides : IsSquareWithSides s xa xb ac bc) (hac : IsIso (homMk ac)) :
-    IsIso (homMk xb) :=
-  isIso_homMk_of_pullback_right_isIso ((isPullbackSquare_swap s).2 hs) hsides.swap hac
 
 /-! ### Uniqueness of pullback apexes up to equivalence -/
 
@@ -332,16 +204,15 @@ private theorem fibration_of_isPullback' {P A B S : SSet.{u}} {fst' : P ⟶ A} {
     ((modelCategoryQuillen.fibration_iff f).1 inferInstance))
 
 set_option backward.isDefEq.respectTransparency false in
-/-- **Fiberwise equivalence detection in `spaces`.** Let `φ : a ⟶ b`, `p : a ⟶ c`, and `q : b ⟶ c`
-be morphisms in `spaces.{u}` with `homMk φ ≫ homMk q = homMk p`. Suppose that for every point
-`y` of `c`, there is a pasting prism `σ : Δ[2] ⊗ Δ[1] ⟶ spaces.{u}` whose right square computes
-the homotopy fiber `fib_b` of `q` at `y` (over a final space `t` picking the component of `y`),
-whose outer square computes the homotopy fiber `fib_a` of `p` at `y`, and whose left square has
+/-- **Fiberwise equivalence detection in `spaces`.** Let `φ : a ⟶ b` and `q : b ⟶ c` be morphisms
+in `spaces.{u}`. Suppose that for every point `y` of `c`, there is a pasting prism
+`σ : Δ[2] ⊗ Δ[1] ⟶ spaces.{u}` whose right square computes the homotopy fiber `fib_b` of `q` at
+`y` (over a final space `t` picking the component of `y`), whose outer square computes the
+homotopy fiber `fib_a` of the composite `a ⟶ b ⟶ c` at `y`, and whose left square has
 right side `φ` and left side an equivalence `fib_a ⟶ fib_b`. Then `φ` is an equivalence in
 `spaces.{u}`. -/
 theorem isIso_homMk_of_fiber_equivalences_spaces {a b c : spaces.{u} _⦋0⦌}
-    (φ : Edge a b) (p : Edge a c) (q : Edge b c)
-    (_ : homMk φ ≫ homMk q = homMk p)
+    (φ : Edge a b) (q : Edge b c)
     (hfib : ∀ y : (spaces.vertexEquiv c).obj _⦋0⦌,
       ∃ (fibA fibB t : spaces.{u} _⦋0⦌) (_ : IsFinal spaces.{u} t)
         (σ : (Δ[2] : SSet.{u + 1}) ⊗ Δ[1] ⟶ spaces.{u})
@@ -358,7 +229,6 @@ theorem isIso_homMk_of_fiber_equivalences_spaces {a b c : spaces.{u} _⦋0⦌}
   obtain ⟨B, rfl⟩ := spaces.vertexEquiv.symm.surjective b
   obtain ⟨C, rfl⟩ := spaces.vertexEquiv.symm.surjective c
   change Edge (spaces.ofKan A) (spaces.ofKan B) at φ
-  change Edge (spaces.ofKan A) (spaces.ofKan C) at p
   change Edge (spaces.ofKan B) (spaces.ofKan C) at q
   obtain ⟨φh, rfl⟩ : ∃ φh : A ⟶ B, φ = spacesEdgeOfHom φh := ⟨_, (spacesEdgeOfHom_spacesHom φ).symm⟩
   obtain ⟨qh, rfl⟩ : ∃ qh : B ⟶ C, q = spacesEdgeOfHom qh := ⟨_, (spacesEdgeOfHom_spacesHom q).symm⟩

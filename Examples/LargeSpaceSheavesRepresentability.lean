@@ -717,7 +717,7 @@ example :
         ((SSet.uliftFunctor.{2, 1}).map F₀ ≫ spacesValueUniverseLift.{0})
         probeLargeSheaf) ∧
     (∃ U : P _⦋0⦌,
-      AreHomotopic ((uliftOpIso.{1, 2} P).hom ≫ probeLargeSheaf)
+      AreHomotopic ((ToposRepresentability.uliftOpIso.{1, 2} P).hom ≫ probeLargeSheaf)
         (printedCovariantYonedaRestriction (SSet.opObjEquiv.symm U))) := by
   refine ⟨(mem_largeSheaves_obj_zero _ _).2 preservesSmallLimits_probeLargeSheaf,
     ⟨fun e ↦ no_hom_probeLargeSheaf_yoneda_one_zero.false e.inv⟩,
