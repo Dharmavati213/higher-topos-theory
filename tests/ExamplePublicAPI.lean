@@ -1588,3 +1588,28 @@ example : List Lean.Name :=
     ``HigherToposTheory.PresentableSectionLocalization.isPresentableQuasicategory_sectionSpace_of_exists_isKappaAccessible,
     ``HigherToposTheory.PresentableSectionLocalization.isStronglyReflectiveSubcategory_cartesianSections_of_upstream,
     ``HigherToposTheory.PresentableSectionLocalization.proposition_5_5_3_17_of_upstream]
+
+-- SubcategoryLimits and PresentableRightLimits (HTT Theorem 5.5.3.18)
+example : List Lean.Name :=
+  [``HigherToposTheory.IsEdgeDeterminedSubcomplex,
+    ``HigherToposTheory.IsEdgeDeterminedSubcomplex.mem_of_forall_edge,
+    ``HigherToposTheory.simplicialJoin_mem_range_of_le,
+    ``HigherToposTheory.simplicialJoin_mem_range_or_inl,
+    ``HigherToposTheory.simplicialJoin_edge_cases,
+    ``HigherToposTheory.simplicialOvercategoryPostcomp_app_vertexEquiv_symm,
+    ``HigherToposTheory.isLimitDiagram_of_isLimitDiagram_comp_ι,
+    ``HigherToposTheory.isLimitDiagram_comp_ι_of_isLimitDiagram,
+    ``HigherToposTheory.isEdgeDeterminedSubcomplex_prRAt,
+    ``HigherToposTheory.isEdgeDeterminedSubcomplex_prR,
+    ``HigherToposTheory.PresentableFibrationClassification,
+    ``HigherToposTheory.SectionPresentability,
+    ``HigherToposTheory.sectionPresentability_of_upstream,
+    ``HigherToposTheory.oppositeLimitConeDiagram_app_vertex,
+    ``HigherToposTheory.conePoint_mem_prR,
+    ``HigherToposTheory.exists_lift_prR_of_legs,
+    ``HigherToposTheory.LimitConeComparison,
+    ``HigherToposTheory.LimitConeLegs,
+    ``HigherToposTheory.LargeCatInfinityAdmitsSmallLimits,
+    ``HigherToposTheory.prR_admitsSmallLimits_and_preservesSmallLimits_of_cones,
+    ``HigherToposTheory.simplicialLeftConeLeg_mem_prR,
+    ``HigherToposTheory.prR_admitsSmallLimits_and_preservesSmallLimits]
