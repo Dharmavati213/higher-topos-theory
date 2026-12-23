@@ -2,7 +2,7 @@ module
 
 public import HigherToposTheory.Chapter4.PushoutPasting
 public import HigherToposTheory.Chapter5.TruncatedMorphisms
-public import HigherToposTheory.Chapter6.CategoryValuedSheaves
+public import HigherToposTheory.Chapter6.UniversalToposSheafMorphisms
 public import HigherToposTheory.Chapter7.PullbackSquareFibres
 
 import HigherToposTheory.Chapter2.CartesianFibrations
@@ -28,7 +28,6 @@ import LeanFormalizations.Quasicategories.PointwiseIsomorphisms
 This module provides the pullback, fiberwise, and pointwise equivalence criteria used in Steps 4–5
 of [HTT Lemma 6.3.5.25](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=648):
 
-- `isPullbackSquare_comp_of_isLeftExact`: left-exact functors preserve pullback squares.
 - `isIso_homMk_of_pullback_right_isIso`, `isIso_homMk_of_pullback_bottom_isIso`: in any
   quasicategory, the pullback of an equivalence is an equivalence.
 - `IsPullbackSquare.exists_iso_apex`: two pullback squares over equivalent legs of the same target
@@ -37,8 +36,10 @@ of [HTT Lemma 6.3.5.25](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=648)
   functor `L : C ⟶ D`.
 - `isIso_homMk_of_fiber_equivalences_spaces`: a morphism `φ : a ⟶ b` over `c` in `spaces` whose
   induced maps on homotopy fibers over every point of `c` are equivalences is an equivalence.
-- `isIso_homMk_sheavesOn_iff`, `isIso_homMk_largeSheaves_iff`: a morphism in `Shv_C(X)` or
-  `Shv_{Ŝ}(X) = LargeUniverseToposSheaves.largeSheaves X` is an equivalence iff its evaluation at every vertex `x : X` is an equivalence.
+- `isIso_homMk_limitPreservingFunctors_iff`: a morphism in
+  `Shv_C(X) = UniversalToposSheafMorphisms.limitPreservingFunctors X C` (in particular in
+  `Shv_{Ŝ}(X) = LargeUniverseToposSheaves.largeSheaves X`) is an equivalence iff its evaluation
+  at every vertex of `Xᵒᵖ` is an equivalence.
 -/
 
 public section
@@ -54,21 +55,11 @@ universe u v
 
 namespace HigherToposTheory
 
-open LargeUniverseToposSheaves (largeSheaves)
+open UniversalToposSheafMorphisms (limitPreservingFunctors isPullbackSquare_postcomp_of_isLeftExact)
 
 noncomputable section
 
 /-! ### Left exactness and symmetry of pullback squares -/
-
-/-- A left-exact functor between ∞-categories preserves pullback squares. -/
-theorem isPullbackSquare_comp_of_isLeftExact {C D : SSet.{u}} {F : C ⟶ D} (hF : IsLeftExact F)
-    {s : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ C} (hs : IsPullbackSquare s) :
-    IsPullbackSquare (s ≫ F) := by
-  unfold IsPullbackSquare at hs ⊢
-  rw [← Category.assoc]
-  have hfin : (horn 2 (2 : Fin 3) : SSet.{u}).Finite :=
-    inferInstanceAs (Λ[2, 2] : SSet.{u}).Finite
-  exact hF.isLimitDiagram_postcomp hfin hs
 
 /-! ### Pullback of an equivalence -/
 
@@ -314,7 +305,7 @@ theorem isIso_homMk_pullback_comparison_of_leftExact {C D : SSet.{u}} [C.Quasica
     obtain ⟨t₁⟩ := ((SimplicialMap.isHFinal_iff_isFinal tD).2 htD).isTerminal_homotopyCategory
     obtain ⟨t₂⟩ := ((SimplicialMap.isHFinal_iff_isFinal (L.app (op ⦋0⦌) tC)).2 hLtC).isTerminal_homotopyCategory
     exact isIso_of_isTerminal t₁ t₂ _
-  have hLs₀ : IsPullbackSquare (s₀ ≫ L) := isPullbackSquare_comp_of_isLeftExact hL hs₀
+  have hLs₀ : IsPullbackSquare (s₀ ≫ L) := isPullbackSquare_postcomp_of_isLeftExact hL hs₀
   have hLs₀Sides : IsSquareWithSides (s₀ ≫ L) (p₀t.map L) (p₀f.map L) (tg.map L) (fg.map L) := by
     refine ⟨?_, ?_, ?_, ?_⟩
     · apply SSet.yonedaEquiv.injective
@@ -506,55 +497,35 @@ theorem isIso_homMk_of_fiber_equivalences_spaces {a b c : spaces.{u} _⦋0⦌}
   rw [SimplexCategory.const_eq_id, op_id, CategoryTheory.Functor.map_id]
   exact hu_xtilde
 
-/-! ### Pointwise equivalence detection in `Shv_C(X)` and `Shv_{Ŝ}(X)` -/
+/-! ### Pointwise equivalence detection in `Shv_C(X)` -/
 
-/-- An edge in `Shv_C(X)` is an equivalence if and only if its evaluation at every vertex `x` of
-`X` is an equivalence in `C`. -/
-theorem isIso_homMk_sheavesOn_iff {X C : SSet.{v}} [C.Quasicategory]
-    {F G : (sheavesOn.{u} X C : SSet.{v}) _⦋0⦌}
-    (e : (sheavesOn.{u} X C : SSet.{v}).Edge F G) :
-    IsIso (homMk e) ↔ ∀ x : X _⦋0⦌, IsIso (homMk (e.map (sheavesOnEvaluation.{u} X C x))) := by
+/-- An edge in `Shv_C(X) = limitPreservingFunctors X C` is an equivalence if and only if its
+evaluation at every vertex `a` of `Xᵒᵖ` is an equivalence in `C`. -/
+theorem isIso_homMk_limitPreservingFunctors_iff {X C : SSet.{v}} [C.Quasicategory]
+    {F G : (limitPreservingFunctors.{u} X C : SSet.{v}) _⦋0⦌}
+    (e : (limitPreservingFunctors.{u} X C : SSet.{v}).Edge F G) :
+    IsIso (homMk e) ↔ ∀ a : X.op _⦋0⦌,
+      IsIso (homMk (e.map ((limitPreservingFunctors.{u} X C).ι ≫ evalAtVertex a C))) := by
   let : ((ihom X.op).obj C).Quasicategory := functorSimplicialSet_quasicategory X.op C
-  have hff : SimplicialMap.IsFullyFaithful (sheavesOn.{u} X C).ι :=
+  have hff : SimplicialMap.IsFullyFaithful (limitPreservingFunctors.{u} X C).ι :=
     isFullyFaithful_fullSubcategory_ι _
   obtain ⟨ff⟩ := hff.ordinary
-  have hι_iff : IsIso (homMk e) ↔ IsIso (homMk (e.map (sheavesOn.{u} X C).ι)) := by
+  have hι_iff : IsIso (homMk e) ↔ IsIso (homMk (e.map (limitPreservingFunctors.{u} X C).ι)) := by
     constructor
     · intro h
       let : IsIso (homMk e) := h
-      exact (mapHomotopyCategory (sheavesOn.{u} X C).ι).map_isIso (homMk e)
+      exact (mapHomotopyCategory (limitPreservingFunctors.{u} X C).ι).map_isIso (homMk e)
     · intro h
-      let : IsIso ((mapHomotopyCategory (sheavesOn.{u} X C).ι).map (homMk e)) := h
+      let : IsIso ((mapHomotopyCategory (limitPreservingFunctors.{u} X C).ι).map (homMk e)) := h
       exact ff.isIso_of_isIso_map (homMk e)
   rw [hι_iff]
   have hpw := LeanFormalizations.Quasicategories.PointwiseIsomorphisms.isIso_homMk_iff
-    (e.map (sheavesOn.{u} X C).ι)
+    (e.map (limitPreservingFunctors.{u} X C).ι)
   rw [hpw]
-  constructor
-  · intro h x
-    have hx := h (opObjEquiv.symm x)
-    exact isIso_homMk_of_edge_eq _ _ (by
-      rw [Edge.map_edge, Edge.map_edge, Edge.map_edge, sheavesOnEvaluation]
-      rfl) hx
-  · intro h y
-    have hy := h (opObjEquiv y)
-    exact isIso_homMk_of_edge_eq _ _ (by
-      rw [Edge.map_edge, Edge.map_edge, Edge.map_edge, sheavesOnEvaluation,
-        Equiv.symm_apply_apply]
-      rfl) hy
-
-/-- An edge in `Shv_{Ŝ}(X)` is an equivalence if and only if its evaluation at every vertex `x` of
-`X` is an equivalence in `spaces.{u + 1}`. -/
-theorem isIso_homMk_largeSheaves_iff {X : SSet.{u + 1}}
-    {F G : (largeSheaves.{u} X : SSet.{u + 2}) _⦋0⦌}
-    (e : (largeSheaves.{u} X : SSet.{u + 2}).Edge F G) :
-    IsIso (homMk e) ↔ ∀ x : X _⦋0⦌,
-      IsIso (homMk (e.map (largeSheavesEvaluation.{u} X x))) := by
-  refine (isIso_homMk_sheavesOn_iff (X := (SSet.uliftFunctor.{u + 2, u + 1}).obj X)
-    (C := spaces.{u + 1}) e).trans ?_
-  constructor
-  · intro h x; exact h (ULift.up x)
-  · intro h x; exact h x.down
+  refine forall_congr' fun a ↦ ⟨fun h ↦ isIso_homMk_of_edge_eq _ _ ?_ h,
+    fun h ↦ isIso_homMk_of_edge_eq _ _ ?_ h⟩
+  · rw [Edge.map_edge, Edge.map_edge, Edge.map_edge]; rfl
+  · rw [Edge.map_edge, Edge.map_edge, Edge.map_edge]; rfl
 
 end
 

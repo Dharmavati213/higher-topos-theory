@@ -32,6 +32,11 @@ specialization used in Steps 2–3 of HTT Lemma 6.3.5.25:
 - `exists_representingObject_largeSpaceSheaf_of_essentiallySmall`: every large-space-valued sheaf
   `F ∈ LargeUniverseToposSheaves.largeSheaves.{u} X` on an ∞-topos `X` whose values are
   essentially `u`-small is represented by an object `U ∈ X`.
+
+The draft Book PR #1696 proves HTT Proposition 5.5.2.2 for presentable quasicategories
+(`PresentableRepresentability.representable_iff_preservesSmallLimits`). Once it lands, together
+with the presentability of ∞-topoi, `exists_representingObject_of_isInfinityTopos` should become
+its corollary.
 -/
 
 public section

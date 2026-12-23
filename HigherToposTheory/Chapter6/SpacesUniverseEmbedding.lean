@@ -3,11 +3,12 @@ module
 public import HigherToposTheory.Chapter5.LocallySmallQuasicategories
 public import HigherToposTheory.Chapter5.YonedaValueUniverse
 public import HigherToposTheory.Chapter5.LocallySmallYoneda
-public import HigherToposTheory.Chapter6.CategoryValuedSheaves
+public import HigherToposTheory.Chapter6.LargeUniverseToposSheaves
 
 import HigherToposTheory.Chapter4.PointedLimitSectionCriterion
 import HigherToposTheory.Chapter4.RelativeColimits
 import HigherToposTheory.Chapter5.IndAmbientCones
+import HigherToposTheory.Chapter7.CoherentSpaceSheaves
 import HigherToposTheory.Chapter7.SpacesPointClasses
 import all HigherToposTheory.Chapter5.LocallySmallYoneda
 import all HigherToposTheory.Chapter5.PrintedYonedaFullFaithfulness.LiftedNerveMapping

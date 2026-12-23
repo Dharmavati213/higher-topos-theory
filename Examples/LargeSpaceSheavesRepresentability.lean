@@ -39,8 +39,9 @@ On the presheaf ∞-topos `P = P(Fin 3)` of space-valued presheaves on three dis
    sheaf `F₀ : Pᵒᵖ ⟶ spaces.{0}`, and `exists_representingObject_largeSpaceSheaf_of_essentiallySmall`
    recovers a representing object `U ∈ P` directly from the ∞-topos structure on `P`.
 4. **Pullback stability & pointwise equivalences (`FiberwiseEquivalences`)**:
-   the non-trivial inverse image `swap01.inverseImage` preserves pullback squares in `P`, and
-   equivalences in `largeSheaves.{0} P` are detected pointwise in `largeSpaces.{0}`.
+   the non-trivial inverse image `swap01.inverseImage` preserves pullback squares in `P`,
+   equivalences in `largeSheaves.{0} P` are detected pointwise in `largeSpaces.{0}`, and
+   `largeSheaves.{0} P` has a final object.
 -/
 
 open CategoryTheory Limits MonoidalCategory MonoidalClosed Opposite SSet HigherToposTheory
@@ -726,18 +727,23 @@ example :
       probeLargeSheaf preservesSmallLimits_probeLargeSheaf
       isEssentiallySmallSpace_probeLargeSheaf⟩
 
-/-- Witness 3 (`FiberwiseEquivalences`): the non-trivial left-exact inverse image
-`swap01.inverseImage` preserves pullback squares in `P`, and equivalences in
-`largeSheaves.{0} P` are detected pointwise in `largeSpaces.{0}`. -/
+/-- Witness 3 (`FiberwiseEquivalences`, `CategoryValuedSheaves`): the non-trivial left-exact
+inverse image `swap01.inverseImage` preserves pullback squares in `P`, equivalences in
+`largeSheaves.{0} P` are detected pointwise in `largeSpaces.{0}`, and `largeSheaves.{0} P` has a
+final object. -/
 example :
     (∀ (s : (Δ[1] ⊗ Δ[1] : SSet.{1}) ⟶ P),
       IsPullbackSquare s → IsPullbackSquare (s ≫ swap01.inverseImage)) ∧
     (∀ {F G : (largeSheaves.{0} P : SSet.{2}) _⦋0⦌} (e : SSet.Edge F G),
       IsIso (SSet.HomotopyCategory.homMk e) ↔
-        ∀ x : P _⦋0⦌, IsIso (SSet.HomotopyCategory.homMk
-          (e.map (largeSheavesEvaluation.{0} P x)))) :=
-  ⟨fun _ hs ↦ isPullbackSquare_comp_of_isLeftExact swap01.leftExact hs,
-   fun e ↦ isIso_homMk_largeSheaves_iff e⟩
+        ∀ x : ((SSet.uliftFunctor.{2, 1}).obj P.op) _⦋0⦌, IsIso (SSet.HomotopyCategory.homMk
+          (e.map ((largeSheaves.{0} P).ι ≫ evalAtVertex x largeSpaces.{0})))) ∧
+    (∃ F, LeanFormalizations.Quasicategories.IsFinal (largeSheaves.{0} P : SSet.{2}) F) :=
+  ⟨fun _ hs ↦ UniversalToposSheafMorphisms.isPullbackSquare_postcomp_of_isLeftExact
+      swap01.leftExact hs,
+   fun e ↦ isIso_homMk_limitPreservingFunctors_iff
+      (X := (SSet.uliftFunctor.{2, 1}).obj P) (C := spaces.{1}) e,
+   exists_isFinal_largeSheaves P⟩
 
 end
 

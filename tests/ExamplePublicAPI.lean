@@ -1619,19 +1619,19 @@ example : List Lean.Name :=
     ``exists_largeGeometricMorphism_of_adjunction]
 
 -- CategoryValuedSheaves, SpacesUniverseEmbedding, LeftFibrationUniqueness, ToposRepresentability,
--- FiberwiseEquivalences, RTopMembership (HTT Notation 6.3.5.16 for general C, Prop 5.5.2.2 for
+-- FiberwiseEquivalences, RTopMembership (HTT Notation 6.3.5.16 complements, Prop 5.5.2.2 for
 -- ∞-topoi, Definition 6.3.1.5(1),(3) for `rTop`)
 example : List Lean.Name := [
-  ``HigherToposTheory.sheavesOn,
+  ``HigherToposTheory.universalToposSheafMorphisms_preservesSmallLimits_iff,
+  ``HigherToposTheory.isLeftExact_limitPreservingFunctors_evaluation,
+  ``HigherToposTheory.isLeftExact_limitPreservingFunctors_ι,
+  ``HigherToposTheory.isFinal_limitPreservingFunctors_iff,
+  ``HigherToposTheory.preservesSmallLimits_const_of_isFinal,
+  ``HigherToposTheory.exists_isFinal_limitPreservingFunctors,
   ``HigherToposTheory.smallSpaceSheaves,
-  ``HigherToposTheory.largeSheaves_eq_sheavesOn,
-  ``HigherToposTheory.largeSheavesEvaluation,
-  ``HigherToposTheory.largeSheavesEvaluation_eq,
-  ``HigherToposTheory.exists_limitDiagram_sheavesOn,
-  ``HigherToposTheory.isLimitDiagram_sheavesOn_iff,
-  ``HigherToposTheory.isLeftExact_sheavesOnEvaluation,
-  ``HigherToposTheory.isPullbackSquare_largeSheaves_iff,
+  ``HigherToposTheory.largeSheaves_eq_limitPreservingFunctors,
   ``HigherToposTheory.isFinal_largeSheaves_iff,
+  ``HigherToposTheory.exists_isFinal_largeSheaves,
   ``HigherToposTheory.preservesSmallLimits_spacesValueUniverseLift,
   ``HigherToposTheory.exists_smallSpaceSheafFactorization_of_essentiallySmall,
   ``HigherToposTheory.areHomotopic_printedOppositeYonedaRepresentedDiagram,
@@ -1641,11 +1641,9 @@ example : List Lean.Name := [
   ``HigherToposTheory.exists_representingObject_of_localization,
   ``HigherToposTheory.exists_representingObject_of_isInfinityTopos,
   ``HigherToposTheory.exists_representingObject_largeSpaceSheaf_of_essentiallySmall,
-  ``HigherToposTheory.isPullbackSquare_comp_of_isLeftExact,
   ``HigherToposTheory.isIso_homMk_pullback_comparison_of_leftExact,
   ``HigherToposTheory.isIso_homMk_of_fiber_equivalences_spaces,
-  ``HigherToposTheory.isIso_homMk_sheavesOn_iff,
-  ``HigherToposTheory.isIso_homMk_largeSheaves_iff,
+  ``HigherToposTheory.isIso_homMk_limitPreservingFunctors_iff,
   ``HigherToposTheory.ProperGeometricMorphisms.mem_rTop_vertex_iff,
   ``HigherToposTheory.ProperGeometricMorphisms.isGeometricMorphismEdge_iff,
   ``HigherToposTheory.ProperGeometricMorphisms.mem_rTop_edge_iff,
