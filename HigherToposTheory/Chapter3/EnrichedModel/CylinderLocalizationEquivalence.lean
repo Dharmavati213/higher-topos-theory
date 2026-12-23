@@ -372,6 +372,29 @@ private def gradedPostcomp {X Y Z : Type*} [EnrichedCategory V X] [EnrichedCateg
     rw [← tensorHom_comp_tensorHom_assoc, ← tensorHom_comp_tensorHom_assoc,
       ← K.map_comp, ← K.map_comp, reassoc_of% (f.naturality x y)]
 
+omit [MonoidalClosed V] [SymmetricCategory V] [HasInitial V] in
+private theorem graded_naturality {X Y : Type*} [EnrichedCategory V X] [Category* Y]
+    [EnrichedOrdinaryCategory V Y] {P Q : EnrichedFunctor V X Y}
+    (u : GradedNatTrans (𝟙_ (Center V)) P Q) (x y : X) :
+    P.map x y ≫ eHomWhiskerLeft V (P.obj x) ((eHomEquiv V).symm (u.app y)) =
+      Q.map x y ≫ eHomWhiskerRight V ((eHomEquiv V).symm (u.app x)) (Q.obj y) := by
+  have h := whisker_eq (λ_ (x ⟶[V] y)).inv (u.naturality x y)
+  simp only [Center.tensorUnit_β, Iso.trans_hom, Iso.symm_hom] at h
+  erw [Category.assoc, Iso.inv_hom_id_assoc, rightUnitor_inv_comp_tensorHom_assoc,
+    leftUnitor_inv_comp_tensorHom_assoc] at h
+  have e (z : X) : eHomEquiv V ((eHomEquiv V).symm (u.app z)) = u.app z :=
+    (eHomEquiv V).apply_symm_apply _
+  simp only [eHomWhiskerLeft, eHomWhiskerRight, e]
+  exact h
+
+omit [SymmetricCategory V] [HasInitial V] in
+private theorem unitor_uncurry_curry {X A B D Y : V} (a : 𝟙_ V ⟶ A) (b : A ⟶ B) (c : B ⟶ D)
+    (g : X ⊗ D ⟶ Y) :
+    (ρ_ X).inv ≫ MonoidalClosed.uncurry (a ≫ b ≫ c ≫ MonoidalClosed.curry g) =
+      (ρ_ X).inv ≫ X ◁ ((a ≫ b) ≫ c) ≫ g := by
+  rw [← Category.assoc b, ← Category.assoc a, MonoidalClosed.uncurry_natural_left,
+    MonoidalClosed.uncurry_curry, Category.assoc]
+
 /-- The arrow `m ⟶ j m` of the mapping cylinder: the canonical arrow `c ⟶ F c` for an object
 of `C` and an identity for an object of `D`. -/
 def cylinderUnit (m : cylinder F) :
@@ -383,37 +406,140 @@ def cylinderUnitImage (m : cylinder F) :
     𝟙_ V ⟶ (J.obj m ⟶[V] (cylinderRetraction F ≫ cylinderSection F ≫ J).obj m) :=
   cylinderUnit F m ≫ J.map _ _
 
-/-- For a functor `J : M ⟶ N` on the mapping cylinder with retraction `j` and section `s`, and a
-diagram `H` in `V` corepresented by an object of `N'`, postcomposition with the arrows
-`m ⟶ j m` is a strict transformation from `J ≫ H` to `j ≫ s ≫ J ≫ H`. -/
-private def cylinderTransformation (d : N') :
-    of (EnrichedFunctor.comp V J (EnrichedFunctor.comp V q (corepresentedDiagram d))) ⟶
-      of (EnrichedFunctor.comp V (cylinderRetraction F ≫ cylinderSection F ≫ J)
-        (EnrichedFunctor.comp V q (corepresentedDiagram d))) :=
-  let K : EnrichedFunctor V (cylinder F) V :=
-    EnrichedFunctor.comp V (J ≫ q) (corepresentedDiagram d)
-  let β : of (EnrichedFunctor.comp V (EnrichedFunctor.id V _) K) ⟶
+/-- Postcomposition with the arrows `m ⟶ j m` on a diagram on the mapping cylinder. -/
+private def cylinderDiagramUnit (K : EnrichedFunctor V (cylinder F) V) :
+    of (EnrichedFunctor.comp V (EnrichedFunctor.id V _) K) ⟶
       of (EnrichedFunctor.comp V (cylinderRetraction F ≫ cylinderSection F) K) :=
-    (homEquiv _ _).symm (gradedPostcomp K (EnrichedMappingCylinder.collapseUnit F))
-  homOfOrdinaryComponents (fun m ↦ component β m) fun x y ↦ by
-    have h := component_naturality β x y
-    refine Eq.trans (eq_whisker ?_ _) (h.trans (eq_whisker ?_ _))
-    · exact (Category.assoc _ _ _).symm.trans (Category.id_comp _).symm
-    · exact (Category.assoc _ _ _).trans ((whisker_eq _ ((whisker_eq _ (Category.assoc _ _ _)).trans
-        (Category.assoc _ _ _).symm)).trans (Category.assoc _ _ _).symm)
+  homOfOrdinaryComponents _
+    (graded_naturality (gradedPostcomp K (EnrichedMappingCylinder.collapseUnit F)))
+
+private theorem cylinderDiagramUnit_naturality (H : EnrichedFunctor V N V) (x y : cylinder F) :
+    (of (EnrichedFunctor.comp V J H)).toEnrichedFunctor.map x y ≫ eHomWhiskerLeft V _
+        (component (cylinderDiagramUnit F (EnrichedFunctor.comp V J H)) y) =
+      (of (EnrichedFunctor.comp V (cylinderRetraction F ≫ cylinderSection F ≫ J)
+        H)).toEnrichedFunctor.map x y ≫ eHomWhiskerRight V
+          (component (cylinderDiagramUnit F (EnrichedFunctor.comp V J H)) x) _ := by
+  have h := component_naturality (cylinderDiagramUnit F (EnrichedFunctor.comp V J H)) x y
+  refine Eq.trans (eq_whisker ?_ _) (h.trans (eq_whisker ?_ _))
+  · exact (Category.id_comp _).symm
+  · exact (Category.assoc _ _ _).trans ((whisker_eq _ (Category.assoc _ _ _).symm).trans
+      (Category.assoc _ _ _).symm)
+
+/-- For a functor `J : M ⟶ N` on the mapping cylinder with retraction `j` and section `s`, and a
+diagram `H` in `V` on `N`, postcomposition with the arrows `m ⟶ j m` is a strict transformation
+from `J ≫ H` to `j ≫ s ≫ J ≫ H`. -/
+private def cylinderTransformation (H : EnrichedFunctor V N V) :
+    of (EnrichedFunctor.comp V J H) ⟶
+      of (EnrichedFunctor.comp V (cylinderRetraction F ≫ cylinderSection F ≫ J) H) :=
+  homOfOrdinaryComponents
+    (fun m ↦ component (cylinderDiagramUnit F (EnrichedFunctor.comp V J H)) m)
+    (cylinderDiagramUnit_naturality F J H)
 
 private theorem component_cylinderTransformation (d : N') (m : cylinder F) :
-    component (cylinderTransformation F J q d) m =
+    component (cylinderTransformation F J
+      (EnrichedFunctor.comp V q (corepresentedDiagram d))) m =
       (ρ_ (d ⟶[V] q.obj (J.obj m))).inv ≫ (_ ◁ (cylinderUnitImage F J m ≫ q.map _ _)) ≫
-        eComp V d (q.obj (J.obj m)) (q.obj ((cylinderRetraction F ≫ cylinderSection F ≫ J).obj m)) := by
-  refine (component_homOfOrdinaryComponents _ _ _).trans ?_
-  change (ρ_ _).inv ≫ MonoidalClosed.uncurry (cylinderUnit F m ≫
-    ((J.map _ _ ≫ q.map _ _) ≫ MonoidalClosed.curry (eComp V d _ _))) = _
-  rw [← Category.assoc (cylinderUnit F m), MonoidalClosed.uncurry_natural_left,
-    MonoidalClosed.uncurry_curry, cylinderUnitImage, Category.assoc]
-  rfl
+        eComp V d (q.obj (J.obj m))
+          (q.obj ((cylinderRetraction F ≫ cylinderSection F ≫ J).obj m)) := by
+  have h₁ (K : EnrichedFunctor V (cylinder F) V) : component (cylinderDiagramUnit F K) m =
+    (eHomEquiv V).symm (cylinderUnit F m ≫ K.map _ _) :=
+    component_homOfOrdinaryComponents _ _ m
+  refine (component_homOfOrdinaryComponents _
+    (cylinderDiagramUnit_naturality F J _) m).trans ((h₁ _).trans ?_)
+  exact unitor_uncurry_curry (cylinderUnit F m) (J.map _ _) (q.map _ _) (eComp V d _ _)
 
 end Transformation
+
+variable [ModelCategory V] (hV : IsExcellentModelCategory V)
+  [∀ X : V, PreservesColimit (Functor.empty.{0} V) (tensorLeft X)]
+  [∀ X : V, PreservesColimit (Functor.empty.{0} V) (tensorRight X)]
+  [(weakEquivalences V).IsMonoidal] [ModelCategory (EnrichedCat.{w, u, w} V)]
+  [HasCoproducts.{w} (EnrichedCat.{w, u, w} V)]
+  (hC : cofibrations (EnrichedCat.{w, u, w} V) = enrichedCofibrations V)
+  (hW : weakEquivalences (EnrichedCat.{w, u, w} V) = enrichedWeakEquivalences V)
+  (hProper : IsLeftProper (EnrichedCat.{w, u, w} V)) (hInvert : EnrichedInvertibility (V := V))
+  (hLF : ∀ A : EnrichedCat.{w, u, w} V, IsFibrant A → IsLocallyFibrant V A)
+  {C D E : EnrichedCat.{w, u, w} V} (F : C ⟶ D) (i : walkingArrow (𝟙_ V) ⟶ E)
+  (e : E ⟶ walkingIsomorphism V) (he : i ≫ e = walkingArrowToIsomorphism V)
+  [Cofibration i] [WeakEquivalence e] [IsCofibrant (walkingArrow.{w} (𝟙_ V))]
+  {W : Type w} (ψ : W → (walkingArrow (𝟙_ V) ⟶ cylinder F)) (d : W → D)
+  (hj : ∀ w, ψ w ≫ cylinderRetraction F = identityEdge (d w))
+  (hb : ∀ c, ∃ w, ψ w = cylinderEdge F c)
+
+omit [Cofibration i] [IsCofibrant (walkingArrow.{w} (𝟙_ V))] in
+include hW he hb in
+private theorem isEnrichedEquivalence_cylinderUnitImage (m : cylinder F) :
+    IsEnrichedEquivalence (homotopyBase V)
+      (cylinderUnitImage F (toEnrichedLocalization i ψ) m) := by
+  rcases m with c | b
+  · obtain ⟨w, hw⟩ := hb c
+    have h := isIso_localizedClassifiedEdge_toEnrichedLocalization i ψ hW e he w
+    rw [hw] at h
+    exact (isEnrichedEquivalence_iff_localizedClassifiedEdge _).2 h
+  · exact (isEnrichedEquivalence_eId (L := homotopyBase V)
+      (EnrichedMappingCylinder.target F b)).map (toEnrichedLocalization i ψ)
+
+include hV hC hW hProper hInvert hLF he hj hb in
+private theorem weakEquivalence_section_map (b b' : D) :
+    WeakEquivalence ((cylinderSection F ≫ toEnrichedLocalization i ψ).map b b') := by
+  let L := toHoEnrichedCat V
+  let J := toEnrichedLocalization i ψ
+  let r := retractionLocalization (i := i) (ψ := ψ) e he (cylinderRetraction F) d hj
+  let s' := cylinderSection F ≫ J
+  have hJr : J ≫ r = cylinderRetraction F := toEnrichedLocalization_retractionLocalization _ _ _ _ _
+  have hs' : s' ≫ r = 𝟙 D := by rw [Category.assoc, hJr, cylinderSection_retraction]
+  have : Epi (L.map J) :=
+    epi_toHoEnrichedCat_map_toEnrichedLocalization hW hProper hInvert i e he ψ
+  let S := factorizationData (trivialCofibrations _) (fibrations _)
+    (terminal.from (enrichedLocalization i ψ))
+  let q := S.i
+  have : Fibration S.p := (fibration_iff _).2 S.hp
+  have : WeakEquivalence q := (weakEquivalence_iff _).2 S.hi.2
+  have hS : IsLocallyFibrant V S.Z :=
+    hLF _ ((isFibrant_iff_of_isTerminal S.p terminalIsTerminal).2 inferInstance)
+  let H := EnrichedFunctor.comp V q (corepresentedDiagram (q.obj (s'.obj b)))
+  obtain ⟨P, hP⟩ := exists_toHoEnrichedCat_map_eq hV hW H (fun x ↦ hS _ _) J
+    (cylinderRetraction F ≫ cylinderSection F ≫ J)
+    (cylinderTransformation F J H) fun m ↦ by
+      rw [component_cylinderTransformation]
+      exact ((isEnrichedEquivalence_cylinderUnitImage hW F i e he ψ hb m).map
+        q).weakEquivalence_postcomp _
+  have hG : L.map (diagramToFull H P) = L.map (r ≫ s' ≫ diagramToFull H P) := by
+    rw [← cancel_epi (L.map J), ← L.map_comp, ← L.map_comp, reassoc_of% hJr]
+    simpa only [s', Category.assoc] using hP
+  have hm : HoMono (diagramToFull H P) (s'.obj b) (s'.obj b') := by
+    have hq := weakEquivalence_map hW q (s'.obj b) (s'.obj b')
+    have : IsIso ((weakEquivalences V).Q.map (q.map (s'.obj b) (s'.obj b'))) :=
+      (weakEquivalence_iff_localization_isIso _).1 hq
+    have : IsSplitMono (MonoidalClosed.curry
+        (eComp V (q.obj (s'.obj b)) (q.obj (s'.obj b)) (q.obj (s'.obj b')))) :=
+      ⟨⟨_, corepresentedDiagram_map_eval _ _⟩⟩
+    have h : (diagramToFull H P).map (s'.obj b) (s'.obj b') =
+      q.map (s'.obj b) (s'.obj b') ≫ MonoidalClosed.curry
+        (eComp V (q.obj (s'.obj b)) (q.obj (s'.obj b)) (q.obj (s'.obj b'))) := Category.comp_id _
+    have h' := (congrArg (weakEquivalences V).Q.map h).trans ((weakEquivalences V).Q.map_comp _ _)
+    have hc : Mono ((weakEquivalences V).Q.map (q.map (s'.obj b) (s'.obj b')) ≫
+      (weakEquivalences V).Q.map (MonoidalClosed.curry
+        (eComp V (q.obj (s'.obj b)) (q.obj (s'.obj b)) (q.obj (s'.obj b'))))) := inferInstance
+    change Mono ((weakEquivalences V).Q.map ((diagramToFull H P).map (s'.obj b) (s'.obj b')))
+    exact (congrArg Mono h').mpr hc
+  have hr : HoMono r (s'.obj b) (s'.obj b') := (hm.of_map_eq hC hW hG).of_comp
+  have : Mono ((weakEquivalences V).Q.map (r.map (s'.obj b) (s'.obj b'))) := hr
+  have h₁ : WeakEquivalence ((s' ≫ r).map b b') := by
+    rw [hs']
+    exact inferInstanceAs (WeakEquivalence (𝟙 (b ⟶[V] b')))
+  have h₂ : IsIso ((weakEquivalences V).Q.map (s'.map b b') ≫
+      (weakEquivalences V).Q.map (r.map (s'.obj b) (s'.obj b'))) := by
+    rw [← Functor.map_comp]
+    exact (weakEquivalence_iff_localization_isIso _).1 h₁
+  have : IsSplitEpi ((weakEquivalences V).Q.map (r.map (s'.obj b) (s'.obj b'))) :=
+    ⟨⟨inv ((weakEquivalences V).Q.map (s'.map b b') ≫
+      (weakEquivalences V).Q.map (r.map (s'.obj b) (s'.obj b'))) ≫
+        (weakEquivalences V).Q.map (s'.map b b'), by rw [Category.assoc, IsIso.inv_hom_id]⟩⟩
+  have : IsIso ((weakEquivalences V).Q.map (r.map (s'.obj b) (s'.obj b'))) :=
+    isIso_of_mono_of_isSplitEpi _
+  exact (weakEquivalence_iff_localization_isIso _).2 (IsIso.of_isIso_comp_right _
+    ((weakEquivalences V).Q.map (r.map (s'.obj b) (s'.obj b'))))
 
 end Cylinder
 
