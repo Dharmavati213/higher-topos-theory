@@ -1575,7 +1575,52 @@ example : List Lean.Name :=
     ``exists_fiberwiseHomotopy_section_not_leftAnodyne,
     ``exists_fiberwiseHomotopy_section_not_rightAnodyne]
 
--- ChunkEnlargement (HTT Example A.3.4.4 as a statement, Lemma A.3.4.15)
+-- TensoredEnrichedRepresentable, EnrichedTensorConicalLimits
+example : List Lean.Name :=
+  [``HigherToposTheory.EnrichedTensors.tensorRepresentable,
+    ``HigherToposTheory.EnrichedTensors.tensorRepresentable_coefficient_naturality,
+    ``HigherToposTheory.EnrichedTensors.tensorRepresentable_evaluation_naturality,
+    ``HigherToposTheory.EnrichedTensors.hasConicalLimit,
+    ``HigherToposTheory.EnrichedCotensors.preservesLimit_op,
+    ``HigherToposTheory.EnrichedTensors.enrichedFunctor_hasLimitsOfShape,
+    ``HigherToposTheory.EnrichedCotensors.enrichedFunctor_hasColimitsOfShape,
+    ``HigherToposTheory.EnrichedCotensors.evaluation_preservesColimitsOfShape]
+
+-- EnrichedArrows, EnrichedSmallObject (the enriched small object argument)
+example : List Lean.Name :=
+  [``HigherToposTheory.EnrichedSmallObject.Arrows,
+    ``HigherToposTheory.EnrichedSmallObject.originalArrow,
+    ``HigherToposTheory.EnrichedSmallObject.arrowDiagram,
+    ``HigherToposTheory.EnrichedSmallObject.squareLift,
+    ``HigherToposTheory.EnrichedSmallObject.squareIsLimit,
+    ``HigherToposTheory.EnrichedSmallObject.arrowFamily,
+    ``HigherToposTheory.EnrichedSmallObject.EnrichedArrowFactorization,
+    ``HigherToposTheory.EnrichedSmallObject.squareWeight,
+    ``HigherToposTheory.EnrichedSmallObject.exists_vertex_of_square,
+    ``HigherToposTheory.EnrichedSmallObject.weightedCell_cofibration,
+    ``HigherToposTheory.EnrichedSmallObject.attached,
+    ``HigherToposTheory.EnrichedSmallObject.attachLeft_mem,
+    ``HigherToposTheory.EnrichedSmallObject.attach_lifts,
+    ``HigherToposTheory.EnrichedSmallObject.weightedSuccessor,
+    ``HigherToposTheory.EnrichedSmallObject.factorizationAtCardinal,
+    ``HigherToposTheory.EnrichedSmallObject.exists_generatorCardinal,
+    ``HigherToposTheory.EnrichedSmallObject.ofFamily]
+
+-- AmbientChunk (HTT Example A.3.4.4)
+example : List Lean.Name :=
+  [``HigherToposTheory.EnrichedSmallObject.ofGenerators,
+    ``HigherToposTheory.EnrichedSmallObject.ChunkFactorizations,
+    ``HigherToposTheory.EnrichedSmallObject.chunkFactorizations,
+    ``HigherToposTheory.EnrichedSmallObject.EnrichedArrowFactorization.factorFamily,
+    ``HigherToposTheory.EnrichedSmallObject.familyProduct,
+    ``HigherToposTheory.EnrichedSmallObject.familyCoproduct,
+    ``HigherToposTheory.EnrichedModel.fanFactorization,
+    ``HigherToposTheory.EnrichedModel.cofanFactorization,
+    ``HigherToposTheory.EnrichedModel.isChunk_top_of_chunkFactorizations,
+    ``HigherToposTheory.EnrichedModel.isChunk_top_of_isCofibrant,
+    ``HigherToposTheory.EnrichedModel.isChunk_top]
+
+-- ChunkEnlargement (HTT Lemma A.3.4.15)
 example : List Lean.Name :=
   [``HigherToposTheory.EnrichedChunk.exists_small_closure,
     ``HigherToposTheory.EnrichedChunk.small_families,
@@ -1584,7 +1629,6 @@ example : List Lean.Name :=
     ``HigherToposTheory.EnrichedChunk.CofanFactorization.restrictOfMem,
     ``HigherToposTheory.EnrichedChunk.exists_simultaneousChunk,
     ``HigherToposTheory.EnrichedChunk.exists_smallChunk,
-    ``HigherToposTheory.EnrichedModel.AmbientChunk,
     ``HigherToposTheory.EnrichedModel.chunkEnlargement]
 
 -- ChunkReplacement (HTT Lemma A.3.4.6)
