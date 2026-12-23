@@ -1557,6 +1557,7 @@ example : List Lean.Name :=
 -- The plus construction for sites (HTT §6.2.2)
 example : List Lean.Name :=
   [``isCocartesianFibration_projection,
+    ``isCofinal_plusFiberToOverPullback,
     ``areHomotopic_plusComparisonLeft,
     ``plusUnit_triangle,
     ``isLocalEquivalence_plusUnitAt,

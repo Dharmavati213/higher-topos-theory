@@ -2,6 +2,7 @@ module
 
 public import HigherToposTheory.Chapter6.TopologicalLocalizations.PlusConstructionFibers
 public import HigherToposTheory.Chapter6.TopologicalLocalizations.PlusConstructionKanEdges
+public import HigherToposTheory.Chapter4.PointwiseKanExtensionProduct
 
 import HigherToposTheory.Chapter1.EnrichedFinality
 import HigherToposTheory.Chapter2.HFinalContractibility
@@ -14,6 +15,7 @@ import HigherToposTheory.Chapter4.OppositeLimitDiagrams
 import HigherToposTheory.Chapter4.PointwiseKanExtensionEquivalences
 import HigherToposTheory.Chapter4.RightMappingComparisonConsequences
 import HigherToposTheory.Chapter4.SpacesLimitExistence
+import HigherToposTheory.Chapter4.SmoothMaps
 import HigherToposTheory.Chapter5.AdjunctionEquivalences
 import HigherToposTheory.Chapter5.LocalizationUnitCriterion
 import HigherToposTheory.Chapter5.RightAdjointUniqueness
@@ -49,10 +51,13 @@ natural transformation `𝟙 ⟶ F†` in
 - `projectionRightExtensionModel`: an explicit right Kan extension model homotopic to
   `CoveringSievePlus.projectionRightExtension J`, equipped with an explicit cylinder counit
   `projectionRightExtensionModel_counit J`.
-- `isLeftKan_projectionRightExtensionModel_fiber` (**HTT Remark 6.2.2.10**):
+- `isLeftKan_projectionRightExtensionModel_fiber` (internal, toward **HTT Remark 6.2.2.10**):
   for every `G ∈ P(C⁺)` and `y ∈ Cov(C)`, the fiber restriction of the cylinder of
-  `projectionRightExtensionModel J` at `G` over `y` is a left Kan extension to the point in
-  `spaces.{u}.op`, hence computes `(π_* G)(y)` as the limit of `G` over `Fiber (projection J) y`.
+  `projectionRightExtensionModel J` at `G` over each strict fiber of the opposite indexing map is a
+  left Kan extension to the point in `spaces.{u}.op`. The printed limit formula over the sieve is
+  not yet stated publicly.
+- `isCofinal_plusFiberToOverPullback` (**HTT Remark 6.2.2.10**, cofinality): the inclusion
+  `π⁻¹{y} ⟶ C⁺ ×_{Cov(C)} Cov(C)_{/y}` is cofinal.
 - `isIso_projectionRightExtensionModel_counit_maxPlusSection` and
   `areHomotopic_projectionRightExtension_maxSection` (**HTT Remark 6.2.2.13**): the counit
   restricted along `s⁺` exhibits `s^* ∘ π_* ≃ (s⁺)^*`.
@@ -1421,6 +1426,78 @@ theorem plusUnit_triangle {C : SSet.{u}} [C.Quasicategory]
       (Edge.ofSimplicialObjectHomotopy (maxSectionToForgetLeft J).toSimplicialObjectHomotopy
         ((sourceRestriction J ≫ CoveringSievePlus.projectionRightExtension J).app (op ⦋0⦌) F)) :=
   (exists_plusUnit_data J).choose_spec.choose_spec.2 F
+
+
+/-! ### Cofinality of the fiber inclusion (HTT Remark 6.2.2.10) -/
+
+/-- The identity point of `T_{/t}` lies over `t`. -/
+theorem parameterOvercategoryIdentity_projection {T : SSet.{u}} (t : T _⦋0⦌) :
+    parameterOvercategoryIdentity t ≫ simplicialOvercategoryProjection (SSet.const t) =
+      SSet.const t := by
+  rw [simplicialOvercategoryProjection_homEquiv, parameterOvercategoryIdentity_evaluation,
+    SSet.comp_const]
+
+/-- The pullback `C⁺ ×_{Cov(C)} Cov(C)_{/y}` of the sieve projection `π` along the overcategory
+projection of a vertex `y` of `Cov(C)`. -/
+abbrev plusOverPullback {C : SSet.{u}} [C.Quasicategory]
+    (J : InfinityGrothendieckTopology C) (y : (covInfinityCat J) _⦋0⦌) : SSet.{u} :=
+  pullback (CoveringSievePlus.projection J)
+    (simplicialOvercategoryProjection (SSet.const y : (Δ[0] : SSet.{u}) ⟶ covInfinityCat J))
+
+/-- The inclusion `i : π⁻¹{y} ⟶ C⁺ ×_{Cov(C)} Cov(C)_{/y}` of the strict fiber, sending a vertex
+of the fiber to itself paired with the identity of `y`. -/
+def plusFiberToOverPullback {C : SSet.{u}} [C.Quasicategory]
+    (J : InfinityGrothendieckTopology C) (y : (covInfinityCat J) _⦋0⦌) :
+    FiberwiseKanMap.Fiber (CoveringSievePlus.projection J) y ⟶ plusOverPullback J y :=
+  pullback.lift (FiberwiseKanMap.fiberIn (CoveringSievePlus.projection J) y)
+    (stdSimplex.isTerminalObj₀.from _ ≫ parameterOvercategoryIdentity y) (by
+      rw [Category.assoc, parameterOvercategoryIdentity_projection, SSet.comp_const,
+        FiberwiseKanMap.fiberIn, pullback.condition, SSet.comp_const])
+
+@[reassoc (attr := simp)]
+theorem plusFiberToOverPullback_fst {C : SSet.{u}} [C.Quasicategory]
+    (J : InfinityGrothendieckTopology C) (y : (covInfinityCat J) _⦋0⦌) :
+    plusFiberToOverPullback J y ≫ pullback.fst _ _ =
+      FiberwiseKanMap.fiberIn (CoveringSievePlus.projection J) y :=
+  pullback.lift_fst _ _ _
+
+/-- **HTT Remark 6.2.2.10 (cofinality).** For every vertex `y = (C, C⁽⁰⁾_{/C})` of `Cov(C)`, the
+inclusion `π⁻¹{y} ⟶ C⁺ ×_{Cov(C)} Cov(C)_{/y}` is cofinal. Together with
+`categoricalEquivalences_plusFiberComparison` (`C⁽⁰⁾_{/C} ≃ π⁻¹{y}`) this is the printed inclusion
+`C⁽⁰⁾_{/C} ≃ π⁻¹{y} ⊆ C⁺ ×_{Cov(C)} Cov(C)_{/y}`. The proof pulls back the cofinal identity point
+`{y} ⟶ Cov(C)_{/y}` along the coCartesian fibration `C⁺ ×_{Cov(C)} Cov(C)_{/y} ⟶ Cov(C)_{/y}`. -/
+theorem isCofinal_plusFiberToOverPullback {C : SSet.{u}} [C.Quasicategory]
+    (J : InfinityGrothendieckTopology C) (y : (covInfinityCat J) _⦋0⦌) :
+    IsCofinal (plusFiberToOverPullback J y) := by
+  let : (covInfinityCat J).Quasicategory := quasicategory_covInfinityCat J
+  let σ : (Δ[0] : SSet.{u}) ⟶ covInfinityCat J := SSet.const y
+  have hRight : IsPullback (pullback.snd (CoveringSievePlus.projection J)
+        (simplicialOvercategoryProjection σ))
+      (pullback.fst (CoveringSievePlus.projection J) (simplicialOvercategoryProjection σ))
+      (simplicialOvercategoryProjection σ) (CoveringSievePlus.projection J) :=
+    (IsPullback.of_hasPullback _ _).flip
+  have hBig : IsPullback
+      (pullback.snd (CoveringSievePlus.projection J) (FiberwiseKanMap.point y))
+      (plusFiberToOverPullback J y ≫ pullback.fst _ _)
+      (parameterOvercategoryIdentity y ≫ simplicialOvercategoryProjection σ)
+      (CoveringSievePlus.projection J) := by
+    rw [plusFiberToOverPullback_fst, parameterOvercategoryIdentity_projection]
+    exact (IsPullback.of_hasPullback _ _).flip
+  have hTop : IsPullback
+      (pullback.snd (CoveringSievePlus.projection J) (FiberwiseKanMap.point y))
+      (plusFiberToOverPullback J y) (parameterOvercategoryIdentity y)
+      (pullback.snd (CoveringSievePlus.projection J) (simplicialOvercategoryProjection σ)) := by
+    refine IsPullback.of_bot hBig ?_ hRight
+    unfold plusFiberToOverPullback
+    rw [pullback.lift_snd]
+    congr 1
+    exact stdSimplex.isTerminalObj₀.hom_ext _ _
+  have hCocart : IsCocartesianFibration
+      (pullback.snd (CoveringSievePlus.projection J) (simplicialOvercategoryProjection σ)) :=
+    isCocartesianFibration_of_isPullback (IsPullback.of_hasPullback _ _)
+      (isCocartesianFibration_projection J)
+  exact IsCofinal.of_isPullback_isCocartesianFibration hTop
+    (isCofinal_parameterOvercategoryIdentity y) hCocart
 
 end
 
