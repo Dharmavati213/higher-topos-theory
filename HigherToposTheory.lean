@@ -1751,3 +1751,5 @@ public import HigherToposTheory.Chapter7.ToposShape.ShapeMorphism
 public import HigherToposTheory.Chapter7.ToposShape.ShapeEquivalence
 public import HigherToposTheory.Chapter7.ToposShape.SheafShape
 public import HigherToposTheory.Chapter7.ToposShape.PowerShape
+public import HigherToposTheory.Chapter5.CompactSpacesFiniteRetracts
+public import HigherToposTheory.Chapter5.FiniteKanComplexLoops
