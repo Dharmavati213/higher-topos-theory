@@ -39,7 +39,7 @@ open PointwiseKanExtension (quasicategory_sectionSpace_of_innerFibration)
 
 noncomputable section
 
-/-- The map of nerves given by an order embedding of posets. -/
+/-- The map of nerves given by a monotone map of posets. -/
 abbrev orderNerveMap {P Q : Type u} [PartialOrder P] [PartialOrder Q] (f : P →o Q) :
     nerve P ⟶ nerve Q :=
   nerveMap f.monotone.functor
