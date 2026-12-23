@@ -112,7 +112,8 @@ abbrev coendPairDiagram (F : J ⥤ A) (G : Jᵒᵖ ⥤ B) : Jᵒᵖ ⥤ J ⥤ C 
   map_id i := by simp
   map_comp f g := by simp
 
-def coendPairDiagramMapLeft {F F' : J ⥤ A}
+/-- The map of coend diagrams induced by a map in the covariant variable. -/
+@[expose] def coendPairDiagramMapLeft {F F' : J ⥤ A}
     (f : F ⟶ F') (G : Jᵒᵖ ⥤ B) :
     coendPairDiagram T F G ⟶ coendPairDiagram T F' G where
   app i := whiskerRight f (T.flip.obj (G.obj i))
@@ -120,7 +121,8 @@ def coendPairDiagramMapLeft {F F' : J ⥤ A}
     ext j
     simp [coendPairDiagram]
 
-def coendPairDiagramMapRight (F : J ⥤ A) {G G' : Jᵒᵖ ⥤ B}
+/-- The map of coend diagrams induced by a map in the contravariant variable. -/
+@[expose] def coendPairDiagramMapRight (F : J ⥤ A) {G G' : Jᵒᵖ ⥤ B}
     (g : G ⟶ G') : coendPairDiagram T F G ⟶ coendPairDiagram T F G' where
   app i := whiskerLeft F (T.flip.map (g.app i))
   naturality _ _ f := by
@@ -129,7 +131,8 @@ def coendPairDiagramMapRight (F : J ⥤ A) {G G' : Jᵒᵖ ⥤ B}
       (T.obj (F.obj j)).map (g.app _) ≫ (T.obj (F.obj j)).map (G'.map f)
     simp only [← Functor.map_comp, g.naturality]
 
-def coendPairDiagramBifunctor :
+/-- The coend diagrams as a functor of both diagram variables. -/
+@[expose] def coendPairDiagramBifunctor :
     (J ⥤ A) ⥤ (Jᵒᵖ ⥤ B) ⥤ Jᵒᵖ ⥤ J ⥤ C where
   obj F :=
     { obj := coendPairDiagram T F
