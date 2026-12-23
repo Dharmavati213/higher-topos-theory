@@ -11,8 +11,7 @@ Positive and negative witnesses for HTT Definition 6.1.3.8 (`IsLocalMorphismClas
 
 * Positive: `equivalenceArrows spaces.{0}` is local, `Set.univ` in `spaces.{0}` is local (via HTT
   Lemma 6.1.3.14 and the `6.1.3.7(3)` equivalence) and strictly larger than `equivalenceArrows`,
-  and local classes are closed under nonempty intersections and preimages along inverse image
-  functors.
+  and the intersection of local classes is local.
 * Negative: the class `isoOrInitialSourceArrows` of morphisms in `spaces.{0}` that are either
   equivalences or have initial source is nonempty, contains all equivalences/identities, and is
   pullback-stable (`IsPullbackStableArrowClass`), yet is NOT local (failing on the binary coproduct
@@ -263,8 +262,7 @@ theorem not_isLocalMorphismClass_isoOrInitialSourceArrows_spaces :
 1. `equivalenceArrows spaces.{0}` is local and contains `id_*`.
 2. `Set.univ` in `spaces.{0}` is local (from HTT Lemma 6.1.3.14) and strictly larger than
    `equivalenceArrows spaces.{0}` (contains a non-equivalence `∅ → *`).
-3. The intersection of two local classes is local, and the preimage of a local class along an
-   inverse image functor is local.
+3. The intersection of two local classes is local.
 4. `isoOrInitialSourceArrows spaces.{0}` contains all equivalences and is pullback-stable, yet
    fails to be local. -/
 example :
