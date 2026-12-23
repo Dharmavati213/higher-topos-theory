@@ -797,7 +797,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 5.4.2.12,Notation,5.4.2,444,426,planned,,
 5.4.2.13,Remark,5.4.2,444,426,planned,,
 5.4.2.14,Definition,5.4.2,445,427,planned,,
-5.4.2.15,Proposition,5.4.2,445,427,planned,,
+5.4.2.15,Proposition,5.4.2,445,427,proved,HigherToposTheory.AccessibleCompactEmbedding.accKappaSimplicial | HigherToposTheory.AccessibleCompactEmbedding.accKappa | HigherToposTheory.AccessibleCompactEmbedding.compactObjectsFunctorSimplicial | HigherToposTheory.AccessibleCompactEmbedding.compactObjectsFunctor | HigherToposTheory.AccessibleCompactEmbedding.compactObjectsFunctorSimplicial_obj | HigherToposTheory.AccessibleCompactEmbedding.isFullyFaithful_compactObjectsFunctorSimplicial | HigherToposTheory.AccessibleCompactEmbedding.isFullyFaithful_compactObjectsFunctor | HigherToposTheory.AccessibleCompactEmbedding.exists_categoricalEquivalence_kappaCompactObjects_iff | HigherToposTheory.AccessibleCompactEmbedding.mem_essImage_compactObjectsFunctor_iff,"HigherToposTheory/Chapter5/AccessibleCompactEmbedding.lean: constructs the locally Kan simplicial category accKappaSimplicial and coherent nerve accKappa of kappa-accessible infinity-categories and kappa-continuous kappa-compact-preserving functors; proves compactObjectsFunctorSimplicial and compactObjectsFunctor are fully faithful and characterizes their essential image as essentially small idempotent complete quasicategories, together with the idempotent-completion identification indYonedaToCompact and isIdempotentCompletion_indYonedaToCompact."
 5.4.2.16,Proposition,5.4.2,445,427,planned,,
 5.4.2.17,Proposition,5.4.2,445,427,planned,,
 5.4.2.18,Remark,5.4.2,446,428,planned,,
