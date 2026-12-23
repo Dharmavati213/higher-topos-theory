@@ -838,6 +838,7 @@ public import HigherToposTheory.Chapter4.OrdinaryNerveUniverse
 public import HigherToposTheory.Chapter4.InjectiveSimplexPullback
 public import HigherToposTheory.Chapter4.FunctorialCofinalPoset
 public import HigherToposTheory.Chapter4.SimplexCategoryCardinality
+public import HigherToposTheory.Chapter4.SmallCofinalPoset
 public import HigherToposTheory.Chapter4.NecklaceRightMapping
 public import HigherToposTheory.Chapter4.NecklaceReplacement
 public import HigherToposTheory.Chapter4.LastVertexMap

@@ -279,6 +279,13 @@ example : List Lean.Name := [
   ``HigherToposTheory.isKappaFiltered_iff_poset_cone_extension,
   ``HigherToposTheory.IsKappaFiltered.extend_posetNerve,
   ``HigherToposTheory.isKappaFiltered_of_poset_cone_extension]
+-- SmallCofinalPoset
+example : List Lean.Name := [
+  ``HigherToposTheory.exists_isCofinal_nerve_hasCardinalLT,
+  ``HigherToposTheory.hasCardinalLT_cofinalPoset,
+  ``HigherToposTheory.InjectiveSimplexCategory.hasCardinalLT_op,
+  ``HigherToposTheory.EndpointChain.topFlagRightConeChart_base,
+  ``HigherToposTheory.nerve_hom_ext_of_vertices]
 
 -- HFinalContractibility
 example : List Lean.Name := [
