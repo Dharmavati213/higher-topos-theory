@@ -1477,3 +1477,33 @@ example : List Lean.Name :=
     ``isRightAnodyne_of_section_fixedHomotopy,
     ``exists_fiberwiseHomotopy_section_not_leftAnodyne,
     ``exists_fiberwiseHomotopy_section_not_rightAnodyne]
+
+-- SplitHomotopyIdempotents (HTT 4.4.5.1 positive-case prerequisite)
+example : List Lean.Name :=
+  [``HigherToposTheory.SplitHomotopyIdempotents.harmonic,
+    ``HigherToposTheory.SplitHomotopyIdempotents.d_harmonic,
+    ``HigherToposTheory.SplitHomotopyIdempotents.harmonic_d,
+    ``HigherToposTheory.SplitHomotopyIdempotents.harmonic_harmonic,
+    ``HigherToposTheory.SplitHomotopyIdempotents.id_homotopy,
+    ``HigherToposTheory.SplitHomotopyIdempotents.strictify,
+    ``HigherToposTheory.SplitHomotopyIdempotents.strictify_idem,
+    ``HigherToposTheory.SplitHomotopyIdempotents.strictify_homotopic,
+    ``HigherToposTheory.SplitHomotopyIdempotents.d_inc,
+    ``HigherToposTheory.SplitHomotopyIdempotents.ret_d,
+    ``HigherToposTheory.SplitHomotopyIdempotents.ret_inc,
+    ``HigherToposTheory.SplitHomotopyIdempotents.image_subsingleton,
+    ``HigherToposTheory.SplitHomotopyIdempotents.image_finite_coords,
+    ``HigherToposTheory.SplitHomotopyIdempotents.image_moduleFinite,
+    ``HigherToposTheory.SplitHomotopyIdempotents.innerInverse_from_range,
+    ``HigherToposTheory.SplitHomotopyIdempotents.exists_innerInverse_of_divisionRing,
+    ``HigherToposTheory.SplitHomotopyIdempotents.strictifyHom,
+    ``HigherToposTheory.SplitHomotopyIdempotents.strictifyHom_idem,
+    ``HigherToposTheory.SplitHomotopyIdempotents.strictifyHomotopy,
+    ``HigherToposTheory.SplitHomotopyIdempotents.imageComplex,
+    ``HigherToposTheory.SplitHomotopyIdempotents.imageInc_comp_imageRet,
+    ``HigherToposTheory.SplitHomotopyIdempotents.homotopyCategory_splitting,
+    ``HigherToposTheory.SplitHomotopyIdempotents.exists_zeroDifferential_splitting_of_divisionRing,
+    ``HigherToposTheory.SplitHomotopyIdempotents.zeroDifferential_homotopy_necessary,
+    ``HigherToposTheory.SplitHomotopyIdempotents.zeroDifferential_id_obstruction,
+    ``HigherToposTheory.SplitHomotopyIdempotents.no_innerInverse_twice,
+    ``HigherToposTheory.SplitHomotopyIdempotents.no_zeroDifferential_homotopyRetract_twice]
