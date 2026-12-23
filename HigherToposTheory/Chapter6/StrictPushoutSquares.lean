@@ -17,9 +17,8 @@ square of the Kan complexes `Hom(-, z)` is a homotopy pullback square. The form
 
 This is one direction of
 [HTT Theorem 4.2.4.1](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=275), for colimits over
-the span. The proof passes to the opposite simplicial category
-(`isPushoutSquare_iff_isPullbackSquare_op`) and detects the pullback square by the corepresentable
-functors.
+the span. The proof passes to the opposite simplicial category and detects the pullback square by the
+corepresentable functors.
 -/
 
 public section
@@ -61,7 +60,7 @@ private theorem squareDoubleOp_eq : squareDoubleOp.{u} = 𝟙 _ := by
   · exact Fin.rev_rev (stdSimplex.asOrderHom y 0)
 
 /-- A square is a pushout square if and only if the opposite square is a pullback square. -/
-theorem isPushoutSquare_iff_isPullbackSquare_op {C : SSet.{u}} [C.Quasicategory]
+private theorem isPushoutSquare_iff_isPullbackSquare_opposite {C : SSet.{u}} [C.Quasicategory]
     (σ : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ C) :
     IsPushoutSquare σ ↔ IsPullbackSquare (squareOpIso.inv ≫ opFunctor.map σ) := by
   rw [isPullbackSquare_iff_isPushoutSquare_op]
@@ -223,7 +222,7 @@ theorem isPushoutSquare_of_homotopyPullback (hKan : ∀ x y : B, (x ⟶[SSet.{u}
   let τ : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ N := squareIsoNerve.hom ≫ nerveMap G ≫
     ordinaryToSimplicialNerve (ForgetEnrichment SSet.{u} B)
   change IsPushoutSquare τ
-  rw [isPushoutSquare_iff_isPullbackSquare_op, IsPullbackSquare]
+  rw [isPushoutSquare_iff_isPullbackSquare_opposite, IsPullbackSquare]
   refine (isLimitDiagram_comp_iff_of_isCategoricalEquivalence he _).1 ?_
   let F := squarePosetRev.{u} ⋙ oppositeDiagram G
   have h : (horn22LeftConeIsoSquare.hom ≫ squareOpIso.inv ≫ opFunctor.map τ) ≫ e.hom =

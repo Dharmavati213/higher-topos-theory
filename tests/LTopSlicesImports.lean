@@ -2,10 +2,11 @@ module
 
 import HigherToposTheory.Chapter6.LTopSliceMappingSpaces
 import HigherToposTheory.Chapter6.LTopSlicePushouts
+import HigherToposTheory.Chapter6.SquareCorners
 
 /-!
 Narrow import test for slices in `LTop`: the public names, seen from a module that imports only the
-two final files.
+final files.
 -/
 
 open CategoryTheory EnrichedCategory MonoidalCategory Opposite SSet HigherToposTheory
@@ -28,7 +29,6 @@ example : List Lean.Name := [
   ``lTopArrow_ι,
   ``lTopArrow_eComp_lTopHomIso,
   ``lTopHomIso_lTopArrow,
-  ``isPushoutSquare_iff_isPullbackSquare_op,
   ``isPushoutSquare_of_homotopyPullback,
   ``isPushoutSquare_commSquareDiagram,
   ``LTopStrict.eHomWhiskerRight_hom,
