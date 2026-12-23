@@ -1666,3 +1666,4 @@ public import HigherToposTheory.Chapter6.SphereHomotopyGroupsZero
 public import HigherToposTheory.Chapter7.SieveSubobjects
 public import HigherToposTheory.Chapter7.HomotopyCategorySheaves
 public import HigherToposTheory.Chapter7.HomotopyCategorySheavesPullback
+public import HigherToposTheory.Chapter7.OrdinarySieveComparison
