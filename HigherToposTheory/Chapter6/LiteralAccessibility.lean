@@ -27,9 +27,9 @@ of `κ`-compact objects generates `C` under them (`IsKappaAccessibleQuasicategor
 `IsAccessibleQuasicategory`).
 
 Here the two forms are shown to be equivalent for a quasicategory `C : SSet.{u + 1}`, where small
-means `u`-small. Both implications are proved elsewhere: (1) ⇒ (3) in `Chapter5/AccessibleCoproducts`
-and (3) ⇒ (1) in `Chapter6/AccessibleDiagramCategories`. Condition (2) of HTT Proposition 5.4.2.2 is
-not treated here.
+means `u`-small. Both implications are proved elsewhere: (1) ⇒ (3) in
+`Chapter5/AccessibleCoproducts` and (3) ⇒ (1) in `Chapter6/AccessibleDiagramCategories`. Condition
+(2) of HTT Proposition 5.4.2.2 is not treated here.
 
 ## Main statements
 
@@ -38,8 +38,8 @@ not treated here.
   if `C` is accessible in the sense of Definition 5.4.2.1 and has small colimits. This is
   HTT Definition 5.5.0.1.
 * `AccessibleFunctorsDefinition.isKappaAccessible_iff_isIndKappaAccessible`,
-  `AccessibleFunctorsDefinition.isAccessible_iff_isIndAccessible`: the comparison with the predicates
-  that `Chapter5/AccessibleFunctorsDefinition` uses for Definition 5.4.2.1.
+  `AccessibleFunctorsDefinition.isAccessible_iff_isIndAccessible`: the comparison with the
+  predicates that `Chapter5/AccessibleFunctorsDefinition` uses for Definition 5.4.2.1.
 
 The other theorems state results of the Book with Definition 5.4.2.1 in the hypotheses and in the
 conclusion:
@@ -179,9 +179,9 @@ theorem IsIndKappaAccessible.isKappaCofinal_compactOvercategoryMap {D : SSet.{u 
 
 /-! ### Accessible localizations -/
 
-/-- **HTT Proposition 5.5.1.2.** Let `C` be accessible and let `L : C ⟶ C` be a localization functor,
-that is, a functor with the equivalent properties of HTT Proposition 5.2.7.4. The following are
-equivalent: the essential image of `L` is accessible; `L` is equivalent to `f ≫ g` for a
+/-- **HTT Proposition 5.5.1.2.** Let `C` be accessible and let `L : C ⟶ C` be a localization
+functor, that is, a functor with the equivalent properties of HTT Proposition 5.2.7.4. The following
+are equivalent: the essential image of `L` is accessible; `L` is equivalent to `f ≫ g` for a
 localization `f : C ⟶ D` with right adjoint `g`, where `D` is accessible; `L` is accessible. -/
 theorem isIndAccessible_essentialImageSubcategory_tfae (hC : IsIndAccessible.{u} C) (L : C ⟶ C)
     (hL : IsLocalizationEndofunctor L) :
@@ -245,8 +245,8 @@ theorem IsLocalizationEndofunctor.isIndAccessible_tfae {L : C ⟶ C}
 /-! ### Partially ordered sets -/
 
 /-- **HTT Remark 5.5.2.5.** The nerve of a small partially ordered set `A` is presentable, that is,
-accessible with small colimits, if and only if every subset of `A` has a least upper bound. The nerve
-is taken in the universe of `C` in HTT Definition 5.4.2.1. -/
+accessible with small colimits, if and only if every subset of `A` has a least upper bound. The
+nerve is taken in `SSet.{u + 1}`, where HTT Definition 5.4.2.1 is formulated. -/
 theorem isIndAccessible_and_admitsSmallColimits_nerve_iff_isLUB (A : Type u) [PartialOrder A] :
     IsIndAccessible.{u} (nerve (ULift.{u + 1} A)) ∧
         AdmitsSmallColimits.{u, u + 1} (nerve (ULift.{u + 1} A)) ↔
