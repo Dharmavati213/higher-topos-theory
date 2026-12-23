@@ -36,6 +36,15 @@ example (x : SimplicialCategoryProduct.obj Interval Interval) :
         intervalFlatOver intervalSharpOver) x) :=
   coherentMarkedStraighteningProductComparison_cartesianEquivalence _ _ _ _ x
 
+-- Proposition 3.2.1.13 with different bases `S = Δ¹`, `S' = Δ⁰` and a non-identity label
+-- `φ' : C[Δ⁰] ⟶ C[Δ¹]` (the realized vertex inclusion `δ 0`), for `M' = Δ¹♯` over the point.
+example (x : SimplicialCategoryProduct.obj Interval Interval) :
+    absoluteCartesianEquivalences (component
+      (coherentMarkedStraighteningProductComparison (𝟙 Interval)
+        (coherentRealization.map (stdSimplex.δ 0 : (Δ[0] : SSet.{0}) ⟶ Δ[1]))
+        intervalFlatOver (sharpOverPoint (Δ[1] : SSet.{0}))) x) :=
+  coherentMarkedStraighteningProductComparison_cartesianEquivalence _ _ _ _ x
+
 -- Corollary 3.2.1.15 for `M = Δ¹♭` over `Δ¹` and the parameter `K = Δ¹♯`: the value of the target
 -- at `x` is `St⁺(Δ¹♭)(x) × Δ¹♯`, and the natural map is an objectwise Cartesian equivalence.
 example (x : Interval) :

@@ -879,27 +879,27 @@ private def isColimit_mapCocone_of_isPushout {C D : Type*} [Category C] [Categor
 theorem isPushout_intervalDiagram (F : MarkedSimplicialPresheafDiagram intervalCat.{u}) :
     let K₁ : MarkedSSet.{u} := F.value intervalV₁
     let K₀ : MarkedSSet.{u} := F.value intervalV₀
-    let i₁ : (MarkedSimplicialPresheafDiagram.free intervalV₁).obj K₁ ⟶ F :=
-      (MarkedSimplicialPresheafDiagram.freeAdjunction intervalV₁).homEquiv K₁ F |>.symm (𝟙 K₁)
-    let i₀ : (MarkedSimplicialPresheafDiagram.free intervalV₀).obj K₀ ⟶ F :=
-      (MarkedSimplicialPresheafDiagram.freeAdjunction intervalV₀).homEquiv K₀ F |>.symm (𝟙 K₀)
-    let g_v₀v₁ : (MarkedSimplicialPresheafDiagram.free intervalV₀).obj K₁ ⟶
-        (MarkedSimplicialPresheafDiagram.free intervalV₁).obj K₁ :=
-      (MarkedSimplicialPresheafDiagram.freeAdjunction intervalV₀).homEquiv K₁ _ |>.symm
+    let i₁ : (freeMarkedDiagramFunctor intervalV₁).obj K₁ ⟶ F :=
+      (freeMarkedDiagramAdjunction intervalV₁).homEquiv K₁ F |>.symm (𝟙 K₁)
+    let i₀ : (freeMarkedDiagramFunctor intervalV₀).obj K₀ ⟶ F :=
+      (freeMarkedDiagramAdjunction intervalV₀).homEquiv K₀ F |>.symm (𝟙 K₀)
+    let g_v₀v₁ : (freeMarkedDiagramFunctor intervalV₀).obj K₁ ⟶
+        (freeMarkedDiagramFunctor intervalV₁).obj K₁ :=
+      (freeMarkedDiagramAdjunction intervalV₀).homEquiv K₁ _ |>.symm
         (({ hom := (λ_ K₁.obj).inv ≫
               ((isTerminal_intervalCat_hom intervalV₀ intervalV₁ (Or.inl rfl)).from (𝟙_ SSet.{u}) ▷
                 K₁.obj)
             map_mem := fun {e} he ↦ ⟨trivial, by simpa [Category.assoc] using he⟩ } :
             K₁ ⟶ MarkedSSet.sharp.obj (intervalV₀.{u} ⟶[SSet.{u}] intervalV₁.{u}) ⊗ K₁) ≫
-          eqToHom (MarkedSimplicialPresheafDiagram.free_obj_value intervalV₁ K₁ intervalV₀).symm)
+          eqToHom (MarkedSimplicialPresheafDiagram.freeMarkedDiagramFunctor_obj_value intervalV₁ K₁ intervalV₀).symm)
     let a₀ : K₁ ⟶ K₀ :=
-      (MarkedSimplicialPresheafDiagram.freeAdjunction intervalV₀).homEquiv K₁ F (g_v₀v₁ ≫ i₁)
-    IsPushout g_v₀v₁ ((MarkedSimplicialPresheafDiagram.free intervalV₀).map a₀) i₁ i₀ := by
+      (freeMarkedDiagramAdjunction intervalV₀).homEquiv K₁ F (g_v₀v₁ ≫ i₁)
+    IsPushout g_v₀v₁ ((freeMarkedDiagramFunctor intervalV₀).map a₀) i₁ i₀ := by
   intro K₁ K₀ i₁ i₀ g_v₀v₁ a₀
-  have hw : g_v₀v₁ ≫ i₁ = (MarkedSimplicialPresheafDiagram.free intervalV₀).map a₀ ≫ i₀ := by
-    apply ((MarkedSimplicialPresheafDiagram.freeAdjunction intervalV₀).homEquiv K₁ F).injective
+  have hw : g_v₀v₁ ≫ i₁ = (freeMarkedDiagramFunctor intervalV₀).map a₀ ≫ i₀ := by
+    apply ((freeMarkedDiagramAdjunction intervalV₀).homEquiv K₁ F).injective
     rw [Adjunction.homEquiv_naturality_left]
-    change a₀ = a₀ ≫ (MarkedSimplicialPresheafDiagram.freeAdjunction intervalV₀).homEquiv K₀ F i₀
+    change a₀ = a₀ ≫ (freeMarkedDiagramAdjunction intervalV₀).homEquiv K₀ F i₀
     rw [Equiv.apply_symm_apply, Category.comp_id]
   refine IsPushout.of_isColimit (MarkedSimplicialPresheafDiagram.isColimitOfEval
     (c := PushoutCocone.mk i₁ i₀ hw) (fun x ↦ ?_))
@@ -911,8 +911,8 @@ theorem isPushout_intervalDiagram (F : MarkedSimplicialPresheafDiagram intervalC
       have h1 : IsTerminal (intervalV₀.{u} ⟶[SSet.{u}] intervalV₁.{u}) :=
         isTerminal_intervalCat_hom intervalV₀ intervalV₁ (Or.inl rfl)
       let eIso (w : intervalCat.{u}) (hTw : IsTerminal (intervalV₀.{u} ⟶[SSet.{u}] w)) :
-          ((MarkedSimplicialPresheafDiagram.free w).obj K₁).value intervalV₀ ≅ K₁ :=
-        eqToIso (MarkedSimplicialPresheafDiagram.free_obj_value w K₁ intervalV₀) ≪≫
+          ((freeMarkedDiagramFunctor w).obj K₁).value intervalV₀ ≅ K₁ :=
+        eqToIso (MarkedSimplicialPresheafDiagram.freeMarkedDiagramFunctor_obj_value w K₁ intervalV₀) ≪≫
         { hom := { hom := snd _ _, map_mem := fun he ↦ he.2 }
           inv :=
             { hom := (λ_ K₁.obj).inv ≫ (hTw.from (𝟙_ SSet.{u}) ▷ K₁.obj)
@@ -926,17 +926,17 @@ theorem isPushout_intervalDiagram (F : MarkedSimplicialPresheafDiagram intervalC
           MarkedSimplicialPresheafDiagram.component g_v₀v₁ intervalV₀ =
           (eIso intervalV₁ h1).inv := by
         apply MarkedSSet.hom_ext
-        have hu := MarkedSimplicialPresheafDiagram.freeAdjunction_homEquiv_hom
-          intervalV₀ K₁ ((MarkedSimplicialPresheafDiagram.free intervalV₁).obj K₁) g_v₀v₁
-        have h1s : ((MarkedSimplicialPresheafDiagram.freeAdjunction intervalV₀).homEquiv K₁ _
+        have hu := MarkedSimplicialPresheafDiagram.freeMarkedDiagramAdjunction_homEquiv_hom
+          intervalV₀ K₁ ((freeMarkedDiagramFunctor intervalV₁).obj K₁) g_v₀v₁
+        have h1s : ((freeMarkedDiagramAdjunction intervalV₀).homEquiv K₁ _
             g_v₀v₁).hom = (eIso intervalV₁ h1).inv.hom := by
           dsimp only [g_v₀v₁, eIso]
           rw [Equiv.apply_symm_apply]
           have heq1 : (isTerminal_intervalCat_hom intervalV₀ intervalV₁ (Or.inl rfl)).from (𝟙_ SSet.{u}) =
               h1.from (𝟙_ SSet.{u}) := h1.hom_ext _ _
           exact congrArg (fun m ↦ ((λ_ K₁.obj).inv ≫ (m ▷ K₁.obj)) ≫
-            (eqToHom (MarkedSimplicialPresheafDiagram.free_obj_value intervalV₁ K₁ intervalV₀).symm).hom) heq1
-        have h0eq : (eqToHom (MarkedSimplicialPresheafDiagram.free_obj_value intervalV₀ K₁ intervalV₀).symm).hom =
+            (eqToHom (MarkedSimplicialPresheafDiagram.freeMarkedDiagramFunctor_obj_value intervalV₁ K₁ intervalV₀).symm).hom) heq1
+        have h0eq : (eqToHom (MarkedSimplicialPresheafDiagram.freeMarkedDiagramFunctor_obj_value intervalV₀ K₁ intervalV₀).symm).hom =
             𝟙 _ := by
           rw [MarkedSimplicialPresheafDiagram.eqToHom_hom_eq_id]; rfl
         have heid : h0.from (𝟙_ SSet.{u}) = eId SSet.{u} intervalV₀ := h0.hom_ext _ _
@@ -958,7 +958,7 @@ theorem isPushout_intervalDiagram (F : MarkedSimplicialPresheafDiagram intervalC
     have hi₀_iso : IsIso (MarkedSimplicialPresheafDiagram.component i₀ intervalV₀) := by
       have h0 : IsTerminal (intervalV₀.{u} ⟶[SSet.{u}] intervalV₀.{u}) :=
         isTerminal_intervalCat_hom intervalV₀ intervalV₀ (Or.inl rfl)
-      let eIdIso : K₀ ≅ ((MarkedSimplicialPresheafDiagram.free intervalV₀).obj K₀).value intervalV₀ :=
+      let eIdIso : K₀ ≅ ((freeMarkedDiagramFunctor intervalV₀).obj K₀).value intervalV₀ :=
         ({ hom :=
             { hom := (λ_ K₀.obj).inv ≫ (eId SSet.{u} intervalV₀ ▷ K₀.obj)
               map_mem := fun {e} he ↦ ⟨trivial, by simpa [Category.assoc] using he⟩ }
@@ -968,19 +968,19 @@ theorem isPushout_intervalDiagram (F : MarkedSimplicialPresheafDiagram intervalC
              apply CartesianMonoidalCategory.hom_ext
              · exact h0.hom_ext _ _
              · simp) } : K₀ ≅ MarkedSSet.sharp.obj (intervalV₀.{u} ⟶[SSet.{u}] intervalV₀.{u}) ⊗ K₀) ≪≫
-        eqToIso (MarkedSimplicialPresheafDiagram.free_obj_value intervalV₀ K₀ intervalV₀).symm
+        eqToIso (MarkedSimplicialPresheafDiagram.freeMarkedDiagramFunctor_obj_value intervalV₀ K₀ intervalV₀).symm
       have hcomp : eIdIso.hom ≫ MarkedSimplicialPresheafDiagram.component i₀ intervalV₀ = 𝟙 K₀ := by
         apply MarkedSSet.hom_ext
-        have hu := MarkedSimplicialPresheafDiagram.freeAdjunction_homEquiv_hom intervalV₀ K₀ F i₀
-        have h1 : ((MarkedSimplicialPresheafDiagram.freeAdjunction intervalV₀).homEquiv K₀ F i₀).hom =
+        have hu := MarkedSimplicialPresheafDiagram.freeMarkedDiagramAdjunction_homEquiv_hom intervalV₀ K₀ F i₀
+        have h1 : ((freeMarkedDiagramAdjunction intervalV₀).homEquiv K₀ F i₀).hom =
             𝟙 K₀.obj := by
           dsimp only [i₀]; rw [Equiv.apply_symm_apply]; rfl
         rw [h1] at hu
-        have h0eq : (eqToHom (MarkedSimplicialPresheafDiagram.free_obj_value intervalV₀ K₀ intervalV₀).symm).hom =
+        have h0eq : (eqToHom (MarkedSimplicialPresheafDiagram.freeMarkedDiagramFunctor_obj_value intervalV₀ K₀ intervalV₀).symm).hom =
             𝟙 _ := by
           rw [MarkedSimplicialPresheafDiagram.eqToHom_hom_eq_id]; rfl
         have hstep : (((λ_ K₀.obj).inv ≫ (eId SSet.{u} intervalV₀ ▷ K₀.obj)) ≫
-            (eqToHom (MarkedSimplicialPresheafDiagram.free_obj_value intervalV₀ K₀ intervalV₀).symm).hom) ≫
+            (eqToHom (MarkedSimplicialPresheafDiagram.freeMarkedDiagramFunctor_obj_value intervalV₀ K₀ intervalV₀).symm).hom) ≫
             (MarkedSimplicialPresheafDiagram.component i₀ intervalV₀).hom =
             (λ_ K₀.obj).inv ≫ (eId SSet.{u} intervalV₀ ▷ K₀.obj) ≫
               SimplicialPresheafDiagram.component i₀.hom intervalV₀ := by
@@ -994,18 +994,18 @@ theorem isPushout_intervalDiagram (F : MarkedSimplicialPresheafDiagram intervalC
       exact IsIso.of_isIso_comp_left eIdIso.hom _
     have hsq : CommSq
         (MarkedSimplicialPresheafDiagram.component g_v₀v₁ intervalV₀)
-        (MarkedSimplicialPresheafDiagram.component ((MarkedSimplicialPresheafDiagram.free intervalV₀).map a₀) intervalV₀)
+        (MarkedSimplicialPresheafDiagram.component ((freeMarkedDiagramFunctor intervalV₀).map a₀) intervalV₀)
         (MarkedSimplicialPresheafDiagram.component i₁ intervalV₀)
         (MarkedSimplicialPresheafDiagram.component i₀ intervalV₀) :=
       ⟨(MarkedSimplicialPresheafDiagram.component_comp _ _ _).symm.trans
         ((congrArg (fun k ↦ MarkedSimplicialPresheafDiagram.component k intervalV₀) hw).trans
           (MarkedSimplicialPresheafDiagram.component_comp _ _ _))⟩
-    have : IsIso ((MarkedSimplicialPresheafDiagram.eval intervalV₀).map g_v₀v₁) := hg_iso
-    have : IsIso ((MarkedSimplicialPresheafDiagram.eval intervalV₀).map i₀) := hi₀_iso
-    exact isColimit_mapCocone_of_isPushout (MarkedSimplicialPresheafDiagram.eval intervalV₀) hw
+    have : IsIso ((MarkedSimplicialPresheafDiagram.evaluateAt intervalV₀).map g_v₀v₁) := hg_iso
+    have : IsIso ((MarkedSimplicialPresheafDiagram.evaluateAt intervalV₀).map i₀) := hi₀_iso
+    exact isColimit_mapCocone_of_isPushout (MarkedSimplicialPresheafDiagram.evaluateAt intervalV₀) hw
       (IsPushout.of_horiz_isIso hsq)
-  · -- At `v₁`: `((free v₀).obj K)(v₁)` is initial, and `i₁(v₁)` is an isomorphism!
-    have hInit1 : IsInitial (((MarkedSimplicialPresheafDiagram.free intervalV₀).obj K₁).value intervalV₁) :=
+  · -- At `v₁`: `((freeMarkedDiagramFunctor v₀).obj K)(v₁)` is initial, and `i₁(v₁)` is an isomorphism!
+    have hInit1 : IsInitial (((freeMarkedDiagramFunctor intervalV₀).obj K₁).value intervalV₁) :=
       IsInitial.ofIso
         (IsInitial.ofUniqueHom
           (fun Y ↦
@@ -1016,8 +1016,8 @@ theorem isPushout_intervalDiagram (F : MarkedSimplicialPresheafDiagram intervalC
                     (op ⦋0⦌) (e.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0))).property.elim })
           (fun Y m ↦ MarkedSSet.hom_ext
             ((isInitial_tensor_left isInitial_intervalCat_hom_v₁_v₀).hom_ext _ _)))
-        (eqToIso (MarkedSimplicialPresheafDiagram.free_obj_value intervalV₀ K₁ intervalV₁).symm)
-    have hInit0 : IsInitial (((MarkedSimplicialPresheafDiagram.free intervalV₀).obj K₀).value intervalV₁) :=
+        (eqToIso (MarkedSimplicialPresheafDiagram.freeMarkedDiagramFunctor_obj_value intervalV₀ K₁ intervalV₁).symm)
+    have hInit0 : IsInitial (((freeMarkedDiagramFunctor intervalV₀).obj K₀).value intervalV₁) :=
       IsInitial.ofIso
         (IsInitial.ofUniqueHom
           (fun Y ↦
@@ -1028,14 +1028,14 @@ theorem isPushout_intervalDiagram (F : MarkedSimplicialPresheafDiagram intervalC
                     (op ⦋0⦌) (e.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0))).property.elim })
           (fun Y m ↦ MarkedSSet.hom_ext
             ((isInitial_tensor_left isInitial_intervalCat_hom_v₁_v₀).hom_ext _ _)))
-        (eqToIso (MarkedSimplicialPresheafDiagram.free_obj_value intervalV₀ K₀ intervalV₁).symm)
+        (eqToIso (MarkedSimplicialPresheafDiagram.freeMarkedDiagramFunctor_obj_value intervalV₀ K₀ intervalV₁).symm)
     have hf_iso : IsIso (MarkedSimplicialPresheafDiagram.component
-        ((MarkedSimplicialPresheafDiagram.free intervalV₀).map a₀) intervalV₁) :=
+        ((freeMarkedDiagramFunctor intervalV₀).map a₀) intervalV₁) :=
       ⟨⟨hInit0.to _, hInit1.hom_ext _ _, hInit0.hom_ext _ _⟩⟩
     have hi₁_iso : IsIso (MarkedSimplicialPresheafDiagram.component i₁ intervalV₁) := by
       have h1 : IsTerminal (intervalV₁.{u} ⟶[SSet.{u}] intervalV₁.{u}) :=
         isTerminal_intervalCat_hom intervalV₁ intervalV₁ (Or.inr rfl)
-      let eIdIso : K₁ ≅ ((MarkedSimplicialPresheafDiagram.free intervalV₁).obj K₁).value intervalV₁ :=
+      let eIdIso : K₁ ≅ ((freeMarkedDiagramFunctor intervalV₁).obj K₁).value intervalV₁ :=
         ({ hom :=
             { hom := (λ_ K₁.obj).inv ≫ (eId SSet.{u} intervalV₁ ▷ K₁.obj)
               map_mem := fun {e} he ↦ ⟨trivial, by simpa [Category.assoc] using he⟩ }
@@ -1045,19 +1045,19 @@ theorem isPushout_intervalDiagram (F : MarkedSimplicialPresheafDiagram intervalC
              apply CartesianMonoidalCategory.hom_ext
              · exact h1.hom_ext _ _
              · simp) } : K₁ ≅ MarkedSSet.sharp.obj (intervalV₁.{u} ⟶[SSet.{u}] intervalV₁.{u}) ⊗ K₁) ≪≫
-        eqToIso (MarkedSimplicialPresheafDiagram.free_obj_value intervalV₁ K₁ intervalV₁).symm
+        eqToIso (MarkedSimplicialPresheafDiagram.freeMarkedDiagramFunctor_obj_value intervalV₁ K₁ intervalV₁).symm
       have hcomp : eIdIso.hom ≫ MarkedSimplicialPresheafDiagram.component i₁ intervalV₁ = 𝟙 K₁ := by
         apply MarkedSSet.hom_ext
-        have hu := MarkedSimplicialPresheafDiagram.freeAdjunction_homEquiv_hom intervalV₁ K₁ F i₁
-        have h1' : ((MarkedSimplicialPresheafDiagram.freeAdjunction intervalV₁).homEquiv K₁ F i₁).hom =
+        have hu := MarkedSimplicialPresheafDiagram.freeMarkedDiagramAdjunction_homEquiv_hom intervalV₁ K₁ F i₁
+        have h1' : ((freeMarkedDiagramAdjunction intervalV₁).homEquiv K₁ F i₁).hom =
             𝟙 K₁.obj := by
           dsimp only [i₁]; rw [Equiv.apply_symm_apply]; rfl
         rw [h1'] at hu
-        have h0eq : (eqToHom (MarkedSimplicialPresheafDiagram.free_obj_value intervalV₁ K₁ intervalV₁).symm).hom =
+        have h0eq : (eqToHom (MarkedSimplicialPresheafDiagram.freeMarkedDiagramFunctor_obj_value intervalV₁ K₁ intervalV₁).symm).hom =
             𝟙 _ := by
           rw [MarkedSimplicialPresheafDiagram.eqToHom_hom_eq_id]; rfl
         have hstep : (((λ_ K₁.obj).inv ≫ (eId SSet.{u} intervalV₁ ▷ K₁.obj)) ≫
-            (eqToHom (MarkedSimplicialPresheafDiagram.free_obj_value intervalV₁ K₁ intervalV₁).symm).hom) ≫
+            (eqToHom (MarkedSimplicialPresheafDiagram.freeMarkedDiagramFunctor_obj_value intervalV₁ K₁ intervalV₁).symm).hom) ≫
             (MarkedSimplicialPresheafDiagram.component i₁ intervalV₁).hom =
             (λ_ K₁.obj).inv ≫ (eId SSet.{u} intervalV₁ ▷ K₁.obj) ≫
               SimplicialPresheafDiagram.component i₁.hom intervalV₁ := by
@@ -1071,16 +1071,16 @@ theorem isPushout_intervalDiagram (F : MarkedSimplicialPresheafDiagram intervalC
       exact IsIso.of_isIso_comp_left eIdIso.hom _
     have hsq : CommSq
         (MarkedSimplicialPresheafDiagram.component g_v₀v₁ intervalV₁)
-        (MarkedSimplicialPresheafDiagram.component ((MarkedSimplicialPresheafDiagram.free intervalV₀).map a₀) intervalV₁)
+        (MarkedSimplicialPresheafDiagram.component ((freeMarkedDiagramFunctor intervalV₀).map a₀) intervalV₁)
         (MarkedSimplicialPresheafDiagram.component i₁ intervalV₁)
         (MarkedSimplicialPresheafDiagram.component i₀ intervalV₁) :=
       ⟨(MarkedSimplicialPresheafDiagram.component_comp _ _ _).symm.trans
         ((congrArg (fun k ↦ MarkedSimplicialPresheafDiagram.component k intervalV₁) hw).trans
           (MarkedSimplicialPresheafDiagram.component_comp _ _ _))⟩
-    have : IsIso ((MarkedSimplicialPresheafDiagram.eval intervalV₁).map
-        ((MarkedSimplicialPresheafDiagram.free intervalV₀).map a₀)) := hf_iso
-    have : IsIso ((MarkedSimplicialPresheafDiagram.eval intervalV₁).map i₁) := hi₁_iso
-    exact isColimit_mapCocone_of_isPushout (MarkedSimplicialPresheafDiagram.eval intervalV₁) hw
+    have : IsIso ((MarkedSimplicialPresheafDiagram.evaluateAt intervalV₁).map
+        ((freeMarkedDiagramFunctor intervalV₀).map a₀)) := hf_iso
+    have : IsIso ((MarkedSimplicialPresheafDiagram.evaluateAt intervalV₁).map i₁) := hi₁_iso
+    exact isColimit_mapCocone_of_isPushout (MarkedSimplicialPresheafDiagram.evaluateAt intervalV₁) hw
       (IsPushout.of_vert_isIso hsq)
 
 /-- `extendExteriorProductComparison φ φ'` is an isomorphism on `St⁺_{idI}(E) ⊠ St⁺_{idI}(E')`
@@ -1093,11 +1093,11 @@ theorem isIso_extendExteriorProductComparison_interval
       ((coherentMarkedStraighteningFunctor idI).obj E')) := by
   have hfree (c : intervalCat.{u}) (K : MarkedSSet.{u}) :
       IsIso (MarkedSimplicialPresheafDiagram.extendExteriorProductComparison φ φ'
-        ((MarkedSimplicialPresheafDiagram.free c).obj K)
+        ((freeMarkedDiagramFunctor c).obj K)
         ((coherentMarkedStraighteningFunctor idI).obj E')) := by
     have := MarkedSimplicialPresheafDiagram.isIso_extendExteriorProductComparison_free φ φ' c
     exact MarkedSimplicialPresheafDiagram.isIso_extendExteriorProductComparison_of_isPushout_right φ φ'
-      ((MarkedSimplicialPresheafDiagram.free c).obj K)
+      ((freeMarkedDiagramFunctor c).obj K)
       (isPushout_intervalDiagram ((coherentMarkedStraighteningFunctor idI).obj E'))
   have := hfree
   exact MarkedSimplicialPresheafDiagram.isIso_extendExteriorProductComparison_of_isPushout_left φ φ'
@@ -1130,20 +1130,20 @@ private def II_obj_psum (x : II.{u}) :
   · exact PSum.inr (PSum.inr (PSum.inr rfl))
 
 /-- For any `x, y : II` with `IsTerminal (x ⟶[SSet] y)` and any `K : MarkedSSet`, the canonical
-map `(free x).obj K ⟶ (free y).obj K`. -/
+map `(freeMarkedDiagramFunctor x).obj K ⟶ (freeMarkedDiagramFunctor y).obj K`. -/
 private def freeCornerMap {x y : II.{u}} (hT : IsTerminal (x ⟶[SSet.{u}] y)) (K : MarkedSSet.{u}) :
-    (MarkedSimplicialPresheafDiagram.free x).obj K ⟶
-      (MarkedSimplicialPresheafDiagram.free y).obj K :=
-  ((MarkedSimplicialPresheafDiagram.freeAdjunction x).homEquiv K _).symm
+    (freeMarkedDiagramFunctor x).obj K ⟶
+      (freeMarkedDiagramFunctor y).obj K :=
+  ((freeMarkedDiagramAdjunction x).homEquiv K _).symm
     (({ hom := (λ_ K.obj).inv ≫ (hT.from (𝟙_ SSet.{u}) ▷ K.obj)
         map_mem := fun {e} he ↦ ⟨trivial, by simpa [Category.assoc] using he⟩ } :
         K ⟶ MarkedSSet.sharp.obj (x ⟶[SSet.{u}] y) ⊗ K) ≫
-      eqToHom (MarkedSimplicialPresheafDiagram.free_obj_value y K x).symm)
+      eqToHom (MarkedSimplicialPresheafDiagram.freeMarkedDiagramFunctor_obj_value y K x).symm)
 
-/-- Evaluation of `((free c).obj K)` at `z` is initial when `z ⟶ c` is initial. -/
+/-- Evaluation of `((freeMarkedDiagramFunctor c).obj K)` at `z` is initial when `z ⟶ c` is initial. -/
 private def isInitial_free_eval {B : SmallSimplicialCategory.{u}} {c z : B}
     (hI : IsInitial (z ⟶[SSet.{u}] c)) (K : MarkedSSet.{u}) :
-    IsInitial (((MarkedSimplicialPresheafDiagram.free c).obj K).value z) :=
+    IsInitial (((freeMarkedDiagramFunctor c).obj K).value z) :=
   IsInitial.ofIso
     (IsInitial.ofUniqueHom
       (fun Y ↦
@@ -1152,18 +1152,18 @@ private def isInitial_free_eval {B : SmallSimplicialCategory.{u}} {c z : B}
             (((isInitial_tensor_left hI).to (⊥ : (𝟙_ SSet.{u}).Subcomplex).toSSet).app (op ⦋0⦌)
               (e.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0))).property.elim })
       (fun _ _ ↦ MarkedSSet.hom_ext ((isInitial_tensor_left hI).hom_ext _ _)))
-    (eqToIso (MarkedSimplicialPresheafDiagram.free_obj_value c K z).symm)
+    (eqToIso (MarkedSimplicialPresheafDiagram.freeMarkedDiagramFunctor_obj_value c K z).symm)
 
-/-- The counit `((free c).obj (F.value c)) ⟶ F` evaluated at `c` is an isomorphism when
+/-- The counit `((freeMarkedDiagramFunctor c).obj (F.value c)) ⟶ F` evaluated at `c` is an isomorphism when
 `c ⟶ c` is terminal. -/
 private theorem isIso_freeCounit_eval {B : SmallSimplicialCategory.{u}} (c : B)
     (hT : IsTerminal (c ⟶[SSet.{u}] c)) (F : MarkedSimplicialPresheafDiagram B) :
     IsIso (MarkedSimplicialPresheafDiagram.component
-      (((MarkedSimplicialPresheafDiagram.freeAdjunction c).homEquiv (F.value c) F).symm
+      (((freeMarkedDiagramAdjunction c).homEquiv (F.value c) F).symm
         (𝟙 (F.value c))) c) := by
-  let i := ((MarkedSimplicialPresheafDiagram.freeAdjunction c).homEquiv (F.value c) F).symm
+  let i := ((freeMarkedDiagramAdjunction c).homEquiv (F.value c) F).symm
     (𝟙 (F.value c))
-  let eIdIso : F.value c ≅ ((MarkedSimplicialPresheafDiagram.free c).obj (F.value c)).value c :=
+  let eIdIso : F.value c ≅ ((freeMarkedDiagramFunctor c).obj (F.value c)).value c :=
     ({ hom :=
         { hom := (λ_ (F.value c).obj).inv ≫ (eId SSet.{u} c ▷ (F.value c).obj)
           map_mem := fun {e} he ↦ ⟨trivial, by simpa [Category.assoc] using he⟩ }
@@ -1173,19 +1173,19 @@ private theorem isIso_freeCounit_eval {B : SmallSimplicialCategory.{u}} (c : B)
          apply CartesianMonoidalCategory.hom_ext
          · exact hT.hom_ext _ _
          · simp) } : F.value c ≅ MarkedSSet.sharp.obj (c ⟶[SSet.{u}] c) ⊗ F.value c) ≪≫
-    eqToIso (MarkedSimplicialPresheafDiagram.free_obj_value c (F.value c) c).symm
+    eqToIso (MarkedSimplicialPresheafDiagram.freeMarkedDiagramFunctor_obj_value c (F.value c) c).symm
   have hcomp : eIdIso.hom ≫ MarkedSimplicialPresheafDiagram.component i c = 𝟙 (F.value c) := by
     apply MarkedSSet.hom_ext
-    have hu := MarkedSimplicialPresheafDiagram.freeAdjunction_homEquiv_hom c (F.value c) F i
-    have h1 : ((MarkedSimplicialPresheafDiagram.freeAdjunction c).homEquiv (F.value c) F i).hom =
+    have hu := MarkedSimplicialPresheafDiagram.freeMarkedDiagramAdjunction_homEquiv_hom c (F.value c) F i
+    have h1 : ((freeMarkedDiagramAdjunction c).homEquiv (F.value c) F i).hom =
         𝟙 (F.value c).obj := by
       dsimp only [i]; rw [Equiv.apply_symm_apply]; rfl
     rw [h1] at hu
-    have h0eq : (eqToHom (MarkedSimplicialPresheafDiagram.free_obj_value c (F.value c) c).symm).hom =
+    have h0eq : (eqToHom (MarkedSimplicialPresheafDiagram.freeMarkedDiagramFunctor_obj_value c (F.value c) c).symm).hom =
         𝟙 _ := by
       rw [MarkedSimplicialPresheafDiagram.eqToHom_hom_eq_id]; rfl
     have hstep : (((λ_ (F.value c).obj).inv ≫ (eId SSet.{u} c ▷ (F.value c).obj)) ≫
-        (eqToHom (MarkedSimplicialPresheafDiagram.free_obj_value c (F.value c) c).symm).hom) ≫
+        (eqToHom (MarkedSimplicialPresheafDiagram.freeMarkedDiagramFunctor_obj_value c (F.value c) c).symm).hom) ≫
         (MarkedSimplicialPresheafDiagram.component i c).hom =
         (λ_ (F.value c).obj).inv ≫ (eId SSet.{u} c ▷ (F.value c).obj) ≫
           SimplicialPresheafDiagram.component i.hom c := by
@@ -1860,18 +1860,18 @@ private theorem latchingDiagMap_component_p00 (F : MarkedSimplicialPresheafDiagr
 /-- Every diagram `F` on `I × I` is a pushout of `latchingDiag F` and `free (v₀, v₀) (F(v₀, v₀))`
 along `free (v₀, v₀) ((latchingDiag F)(v₀, v₀))`. -/
 theorem isPushout_latchingDiag (F : MarkedSimplicialPresheafDiagram II.{u}) :
-    let jU : (MarkedSimplicialPresheafDiagram.free p00).obj ((latchingDiag F).value p00) ⟶
+    let jU : (freeMarkedDiagramFunctor p00).obj ((latchingDiag F).value p00) ⟶
         latchingDiag F :=
-      ((MarkedSimplicialPresheafDiagram.freeAdjunction p00).homEquiv _ _).symm (𝟙 _)
-    let i00 : (MarkedSimplicialPresheafDiagram.free p00).obj (F.value p00) ⟶ F :=
-      ((MarkedSimplicialPresheafDiagram.freeAdjunction p00).homEquiv _ _).symm (𝟙 _)
+      ((freeMarkedDiagramAdjunction p00).homEquiv _ _).symm (𝟙 _)
+    let i00 : (freeMarkedDiagramFunctor p00).obj (F.value p00) ⟶ F :=
+      ((freeMarkedDiagramAdjunction p00).homEquiv _ _).symm (𝟙 _)
     IsPushout jU
-      ((MarkedSimplicialPresheafDiagram.free p00).map (latchingComponentMap F))
+      ((freeMarkedDiagramFunctor p00).map (latchingComponentMap F))
       (latchingDiagMap F) i00 := by
   intro jU i00
   have hw : jU ≫ latchingDiagMap F =
-      (MarkedSimplicialPresheafDiagram.free p00).map (latchingComponentMap F) ≫ i00 := by
-    apply ((MarkedSimplicialPresheafDiagram.freeAdjunction p00).homEquiv _ F).injective
+      (freeMarkedDiagramFunctor p00).map (latchingComponentMap F) ≫ i00 := by
+    apply ((freeMarkedDiagramAdjunction p00).homEquiv _ F).injective
     rw [Adjunction.homEquiv_naturality_right, Adjunction.homEquiv_naturality_left]
     dsimp only [jU, i00]
     rw [Equiv.apply_symm_apply, Equiv.apply_symm_apply, Category.id_comp, Category.comp_id]
@@ -1879,60 +1879,60 @@ theorem isPushout_latchingDiag (F : MarkedSimplicialPresheafDiagram II.{u}) :
   refine IsPushout.of_isColimit (MarkedSimplicialPresheafDiagram.isColimitOfEval
     (c := PushoutCocone.mk (latchingDiagMap F) i00 hw) (fun x ↦ ?_))
   have hsq (z : II.{u}) : CommSq
-      ((MarkedSimplicialPresheafDiagram.eval z).map jU)
-      ((MarkedSimplicialPresheafDiagram.eval z).map
-        ((MarkedSimplicialPresheafDiagram.free p00).map (latchingComponentMap F)))
-      ((MarkedSimplicialPresheafDiagram.eval z).map (latchingDiagMap F))
-      ((MarkedSimplicialPresheafDiagram.eval z).map i00) :=
+      ((MarkedSimplicialPresheafDiagram.evaluateAt z).map jU)
+      ((MarkedSimplicialPresheafDiagram.evaluateAt z).map
+        ((freeMarkedDiagramFunctor p00).map (latchingComponentMap F)))
+      ((MarkedSimplicialPresheafDiagram.evaluateAt z).map (latchingDiagMap F))
+      ((MarkedSimplicialPresheafDiagram.evaluateAt z).map i00) :=
     ⟨(MarkedSimplicialPresheafDiagram.component_comp _ _ _).symm.trans
       ((congrArg (fun k ↦ MarkedSimplicialPresheafDiagram.component k z) hw).trans
         (MarkedSimplicialPresheafDiagram.component_comp _ _ _))⟩
   rcases II_obj_psum x with rfl | rfl | rfl | rfl
-  · have : IsIso ((MarkedSimplicialPresheafDiagram.eval p00).map jU) :=
+  · have : IsIso ((MarkedSimplicialPresheafDiagram.evaluateAt p00).map jU) :=
       isIso_freeCounit_eval p00 (isTerminal_IProdI_hom p00 p00 (Or.inl rfl) (Or.inl rfl))
         (latchingDiag F)
-    have : IsIso ((MarkedSimplicialPresheafDiagram.eval p00).map i00) :=
+    have : IsIso ((MarkedSimplicialPresheafDiagram.evaluateAt p00).map i00) :=
       isIso_freeCounit_eval p00 (isTerminal_IProdI_hom p00 p00 (Or.inl rfl) (Or.inl rfl)) F
-    exact isColimit_mapCocone_of_isPushout (MarkedSimplicialPresheafDiagram.eval p00) hw
+    exact isColimit_mapCocone_of_isPushout (MarkedSimplicialPresheafDiagram.evaluateAt p00) hw
       (IsPushout.of_horiz_isIso (hsq p00))
   · have hInit1 := isInitial_free_eval (isInitial_IProdI_hom_snd (x := p01) (y := p00) rfl rfl)
       ((latchingDiag F).value p00)
     have hInit2 := isInitial_free_eval (isInitial_IProdI_hom_snd (x := p01) (y := p00) rfl rfl)
       (F.value p00)
-    have : IsIso ((MarkedSimplicialPresheafDiagram.eval p01).map
-        ((MarkedSimplicialPresheafDiagram.free p00).map (latchingComponentMap F))) :=
+    have : IsIso ((MarkedSimplicialPresheafDiagram.evaluateAt p01).map
+        ((freeMarkedDiagramFunctor p00).map (latchingComponentMap F))) :=
       ⟨⟨hInit2.to _, hInit1.hom_ext _ _, hInit2.hom_ext _ _⟩⟩
-    have : IsIso ((MarkedSimplicialPresheafDiagram.eval p01).map (latchingDiagMap F)) := by
-      have heq : (MarkedSimplicialPresheafDiagram.eval p01).map (latchingDiagMap F) =
+    have : IsIso ((MarkedSimplicialPresheafDiagram.evaluateAt p01).map (latchingDiagMap F)) := by
+      have heq : (MarkedSimplicialPresheafDiagram.evaluateAt p01).map (latchingDiagMap F) =
           latchingDiagMap_comp F p01 := MarkedSSet.hom_ext rfl
       rw [heq, latchingDiagMap_comp_p01]; infer_instance
-    exact isColimit_mapCocone_of_isPushout (MarkedSimplicialPresheafDiagram.eval p01) hw
+    exact isColimit_mapCocone_of_isPushout (MarkedSimplicialPresheafDiagram.evaluateAt p01) hw
       (IsPushout.of_vert_isIso (hsq p01))
   · have hInit1 := isInitial_free_eval (isInitial_IProdI_hom_fst (x := p10) (y := p00) rfl rfl)
       ((latchingDiag F).value p00)
     have hInit2 := isInitial_free_eval (isInitial_IProdI_hom_fst (x := p10) (y := p00) rfl rfl)
       (F.value p00)
-    have : IsIso ((MarkedSimplicialPresheafDiagram.eval p10).map
-        ((MarkedSimplicialPresheafDiagram.free p00).map (latchingComponentMap F))) :=
+    have : IsIso ((MarkedSimplicialPresheafDiagram.evaluateAt p10).map
+        ((freeMarkedDiagramFunctor p00).map (latchingComponentMap F))) :=
       ⟨⟨hInit2.to _, hInit1.hom_ext _ _, hInit2.hom_ext _ _⟩⟩
-    have : IsIso ((MarkedSimplicialPresheafDiagram.eval p10).map (latchingDiagMap F)) := by
-      have heq : (MarkedSimplicialPresheafDiagram.eval p10).map (latchingDiagMap F) =
+    have : IsIso ((MarkedSimplicialPresheafDiagram.evaluateAt p10).map (latchingDiagMap F)) := by
+      have heq : (MarkedSimplicialPresheafDiagram.evaluateAt p10).map (latchingDiagMap F) =
           latchingDiagMap_comp F p10 := MarkedSSet.hom_ext rfl
       rw [heq, latchingDiagMap_comp_p10]; infer_instance
-    exact isColimit_mapCocone_of_isPushout (MarkedSimplicialPresheafDiagram.eval p10) hw
+    exact isColimit_mapCocone_of_isPushout (MarkedSimplicialPresheafDiagram.evaluateAt p10) hw
       (IsPushout.of_vert_isIso (hsq p10))
   · have hInit1 := isInitial_free_eval (isInitial_IProdI_hom_fst (x := p11) (y := p00) rfl rfl)
       ((latchingDiag F).value p00)
     have hInit2 := isInitial_free_eval (isInitial_IProdI_hom_fst (x := p11) (y := p00) rfl rfl)
       (F.value p00)
-    have : IsIso ((MarkedSimplicialPresheafDiagram.eval p11).map
-        ((MarkedSimplicialPresheafDiagram.free p00).map (latchingComponentMap F))) :=
+    have : IsIso ((MarkedSimplicialPresheafDiagram.evaluateAt p11).map
+        ((freeMarkedDiagramFunctor p00).map (latchingComponentMap F))) :=
       ⟨⟨hInit2.to _, hInit1.hom_ext _ _, hInit2.hom_ext _ _⟩⟩
-    have : IsIso ((MarkedSimplicialPresheafDiagram.eval p11).map (latchingDiagMap F)) := by
-      have heq : (MarkedSimplicialPresheafDiagram.eval p11).map (latchingDiagMap F) =
+    have : IsIso ((MarkedSimplicialPresheafDiagram.evaluateAt p11).map (latchingDiagMap F)) := by
+      have heq : (MarkedSimplicialPresheafDiagram.evaluateAt p11).map (latchingDiagMap F) =
           latchingDiagMap_comp F p11 := MarkedSSet.hom_ext rfl
       rw [heq, latchingDiagMap_comp_p11]; infer_instance
-    exact isColimit_mapCocone_of_isPushout (MarkedSimplicialPresheafDiagram.eval p11) hw
+    exact isColimit_mapCocone_of_isPushout (MarkedSimplicialPresheafDiagram.evaluateAt p11) hw
       (IsPushout.of_vert_isIso (hsq p11))
 
 /-- Componentwise map `latchingDiag X ⟶ latchingDiag Y` induced by `f : X ⟶ Y`. -/
@@ -2234,13 +2234,13 @@ private theorem mono_tensorHom_sset {A₁ A₂ B₁ B₂ : SSet.{u}}
 
 private theorem free_map_component_eqToHom {C : SmallSimplicialCategory.{u}} (x y : C)
     {K L : MarkedSSet.{u}} (k : K ⟶ L) :
-    (MarkedSimplicialPresheafDiagram.eval y).map ((MarkedSimplicialPresheafDiagram.free x).map k) ≫
-      eqToHom (MarkedSimplicialPresheafDiagram.free_obj_value x L y) =
-    eqToHom (MarkedSimplicialPresheafDiagram.free_obj_value x K y) ≫
+    (MarkedSimplicialPresheafDiagram.evaluateAt y).map ((freeMarkedDiagramFunctor x).map k) ≫
+      eqToHom (MarkedSimplicialPresheafDiagram.freeMarkedDiagramFunctor_obj_value x L y) =
+    eqToHom (MarkedSimplicialPresheafDiagram.freeMarkedDiagramFunctor_obj_value x K y) ≫
       (MarkedSSet.sharp.obj (y ⟶[SSet.{u}] x) ◁ k) := by
-  change MarkedSimplicialPresheafDiagram.component ((MarkedSimplicialPresheafDiagram.free x).map k) y ≫
-    eqToHom (MarkedSimplicialPresheafDiagram.free_obj_value x L y) = _
-  rw [MarkedSimplicialPresheafDiagram.free_map_component, Category.assoc, Category.assoc,
+  change MarkedSimplicialPresheafDiagram.component ((freeMarkedDiagramFunctor x).map k) y ≫
+    eqToHom (MarkedSimplicialPresheafDiagram.freeMarkedDiagramFunctor_obj_value x L y) = _
+  rw [MarkedSimplicialPresheafDiagram.freeMarkedDiagramFunctor_map_component, Category.assoc, Category.assoc,
     eqToHom_trans, eqToHom_refl]
   exact congrArg (_ ≫ ·) (Category.comp_id _)
 
@@ -2263,7 +2263,7 @@ theorem absoluteCartesianEquivalences_extend_of_IProdI
         ((MarkedSimplicialPresheafDiagram.extend ψ).map f) d) := by
   have : IsIso (latchingDiagMapMor f) := isIso_latchingDiagMapMor f h11 h01 h10
   have : IsIso (MarkedSimplicialPresheafDiagram.component (latchingDiagMapMor f) p00) :=
-    (MarkedSimplicialPresheafDiagram.eval p00).map_isIso (latchingDiagMapMor f)
+    (MarkedSimplicialPresheafDiagram.evaluateAt p00).map_isIso (latchingDiagMapMor f)
   have hnat_comp : latchingComponentMap X ≫ MarkedSimplicialPresheafDiagram.component f p00 =
       MarkedSimplicialPresheafDiagram.component (latchingDiagMapMor f) p00 ≫
         latchingComponentMap Y := by
@@ -2286,61 +2286,61 @@ theorem absoluteCartesianEquivalences_extend_of_IProdI
       exact mono_comp _ _
     exact mono_of_mono_fac hfac
   let G : MarkedSimplicialPresheafDiagram II.{u} ⥤ MarkedSSet.{u} :=
-    MarkedSimplicialPresheafDiagram.extend ψ ⋙ MarkedSimplicialPresheafDiagram.eval d
+    MarkedSimplicialPresheafDiagram.extend ψ ⋙ MarkedSimplicialPresheafDiagram.evaluateAt d
   have : PreservesColimitsOfSize.{u, u} (MarkedSimplicialPresheafDiagram.extend ψ) :=
     (MarkedSimplicialPresheafDiagram.extendAdjunction ψ).leftAdjoint_preservesColimits
   have hpoX := (isPushout_latchingDiag X).map G
   have hpoY := (isPushout_latchingDiag Y).map G
   let eFree (K : MarkedSSet.{u}) :
-      G.obj ((MarkedSimplicialPresheafDiagram.free p00).obj K) ≅
+      G.obj ((freeMarkedDiagramFunctor p00).obj K) ≅
         MarkedSSet.sharp.obj (d ⟶[SSet.{u}] ψ.obj p00) ⊗ K :=
-    (MarkedSimplicialPresheafDiagram.eval d).mapIso
+    (MarkedSimplicialPresheafDiagram.evaluateAt d).mapIso
       ((MarkedSimplicialPresheafDiagram.extendFreeIso ψ p00).app K) ≪≫
-    eqToIso (MarkedSimplicialPresheafDiagram.free_obj_value (ψ.obj p00) K d)
+    eqToIso (MarkedSimplicialPresheafDiagram.freeMarkedDiagramFunctor_obj_value (ψ.obj p00) K d)
   have hFreeNat {K L : MarkedSSet.{u}} (k : K ⟶ L) :
-      G.map ((MarkedSimplicialPresheafDiagram.free p00).map k) ≫ (eFree L).hom =
+      G.map ((freeMarkedDiagramFunctor p00).map k) ≫ (eFree L).hom =
         (eFree K).hom ≫ (MarkedSSet.sharp.obj (d ⟶[SSet.{u}] ψ.obj p00) ◁ k) := by
-    have hnat : G.map ((MarkedSimplicialPresheafDiagram.free p00).map k) ≫
-        (MarkedSimplicialPresheafDiagram.eval d).map
+    have hnat : G.map ((freeMarkedDiagramFunctor p00).map k) ≫
+        (MarkedSimplicialPresheafDiagram.evaluateAt d).map
           ((MarkedSimplicialPresheafDiagram.extendFreeIso ψ p00).hom.app L) =
-        (MarkedSimplicialPresheafDiagram.eval d).map
+        (MarkedSimplicialPresheafDiagram.evaluateAt d).map
           ((MarkedSimplicialPresheafDiagram.extendFreeIso ψ p00).hom.app K) ≫
-        (MarkedSimplicialPresheafDiagram.eval d).map
-          ((MarkedSimplicialPresheafDiagram.free (ψ.obj p00)).map k) := by
-      have h := congrArg (MarkedSimplicialPresheafDiagram.eval d).map
+        (MarkedSimplicialPresheafDiagram.evaluateAt d).map
+          ((freeMarkedDiagramFunctor (ψ.obj p00)).map k) := by
+      have h := congrArg (MarkedSimplicialPresheafDiagram.evaluateAt d).map
         ((MarkedSimplicialPresheafDiagram.extendFreeIso ψ p00).hom.naturality k)
       simp only [Functor.map_comp] at h
       exact h
     have hfree := free_map_component_eqToHom (ψ.obj p00) d k
-    calc G.map ((MarkedSimplicialPresheafDiagram.free p00).map k) ≫ (eFree L).hom
-        = (G.map ((MarkedSimplicialPresheafDiagram.free p00).map k) ≫
-            (MarkedSimplicialPresheafDiagram.eval d).map
+    calc G.map ((freeMarkedDiagramFunctor p00).map k) ≫ (eFree L).hom
+        = (G.map ((freeMarkedDiagramFunctor p00).map k) ≫
+            (MarkedSimplicialPresheafDiagram.evaluateAt d).map
               ((MarkedSimplicialPresheafDiagram.extendFreeIso ψ p00).hom.app L)) ≫
-            eqToHom (MarkedSimplicialPresheafDiagram.free_obj_value (ψ.obj p00) L d) :=
+            eqToHom (MarkedSimplicialPresheafDiagram.freeMarkedDiagramFunctor_obj_value (ψ.obj p00) L d) :=
           (Category.assoc _ _ _).symm
-      _ = ((MarkedSimplicialPresheafDiagram.eval d).map
+      _ = ((MarkedSimplicialPresheafDiagram.evaluateAt d).map
               ((MarkedSimplicialPresheafDiagram.extendFreeIso ψ p00).hom.app K) ≫
-            (MarkedSimplicialPresheafDiagram.eval d).map
-              ((MarkedSimplicialPresheafDiagram.free (ψ.obj p00)).map k)) ≫
-            eqToHom (MarkedSimplicialPresheafDiagram.free_obj_value (ψ.obj p00) L d) :=
+            (MarkedSimplicialPresheafDiagram.evaluateAt d).map
+              ((freeMarkedDiagramFunctor (ψ.obj p00)).map k)) ≫
+            eqToHom (MarkedSimplicialPresheafDiagram.freeMarkedDiagramFunctor_obj_value (ψ.obj p00) L d) :=
           congrArg (· ≫ _) hnat
-      _ = (MarkedSimplicialPresheafDiagram.eval d).map
+      _ = (MarkedSimplicialPresheafDiagram.evaluateAt d).map
               ((MarkedSimplicialPresheafDiagram.extendFreeIso ψ p00).hom.app K) ≫
-            ((MarkedSimplicialPresheafDiagram.eval d).map
-              ((MarkedSimplicialPresheafDiagram.free (ψ.obj p00)).map k) ≫
-              eqToHom (MarkedSimplicialPresheafDiagram.free_obj_value (ψ.obj p00) L d)) :=
+            ((MarkedSimplicialPresheafDiagram.evaluateAt d).map
+              ((freeMarkedDiagramFunctor (ψ.obj p00)).map k) ≫
+              eqToHom (MarkedSimplicialPresheafDiagram.freeMarkedDiagramFunctor_obj_value (ψ.obj p00) L d)) :=
           Category.assoc _ _ _
-      _ = (MarkedSimplicialPresheafDiagram.eval d).map
+      _ = (MarkedSimplicialPresheafDiagram.evaluateAt d).map
               ((MarkedSimplicialPresheafDiagram.extendFreeIso ψ p00).hom.app K) ≫
-            (eqToHom (MarkedSimplicialPresheafDiagram.free_obj_value (ψ.obj p00) K d) ≫
+            (eqToHom (MarkedSimplicialPresheafDiagram.freeMarkedDiagramFunctor_obj_value (ψ.obj p00) K d) ≫
               (MarkedSSet.sharp.obj (d ⟶[SSet.{u}] ψ.obj p00) ◁ k)) :=
           congrArg (_ ≫ ·) hfree
       _ = (eFree K).hom ≫ (MarkedSSet.sharp.obj (d ⟶[SSet.{u}] ψ.obj p00) ◁ k) :=
           (Category.assoc _ _ _).symm
   have hFreeCof {K L : MarkedSSet.{u}} (k : K ⟶ L) (hk : MarkedSSet.cofibrations k) :
-      MarkedSSet.cofibrations (G.map ((MarkedSimplicialPresheafDiagram.free p00).map k)) := by
+      MarkedSSet.cofibrations (G.map ((freeMarkedDiagramFunctor p00).map k)) := by
     rw [MarkedSSet.cofibrations_iff] at hk ⊢
-    have heq : G.map ((MarkedSimplicialPresheafDiagram.free p00).map k) =
+    have heq : G.map ((freeMarkedDiagramFunctor p00).map k) =
         (eFree K).hom ≫ (MarkedSSet.sharp.obj (d ⟶[SSet.{u}] ψ.obj p00) ◁ k) ≫ (eFree L).inv := by
       have h := congrArg (· ≫ (eFree L).inv) (hFreeNat k)
       simpa only [Category.assoc, Iso.hom_inv_id, Category.comp_id] using h
@@ -2356,8 +2356,8 @@ theorem absoluteCartesianEquivalences_extend_of_IProdI
   have hFreeEquiv {K L : MarkedSSet.{u}} (k : K ⟶ L)
       (hk : MarkedSSet.absoluteCartesianEquivalences k) :
       MarkedSSet.absoluteCartesianEquivalences
-        (G.map ((MarkedSimplicialPresheafDiagram.free p00).map k)) := by
-    have heq : G.map ((MarkedSimplicialPresheafDiagram.free p00).map k) =
+        (G.map ((freeMarkedDiagramFunctor p00).map k)) := by
+    have heq : G.map ((freeMarkedDiagramFunctor p00).map k) =
         (eFree K).hom ≫ (MarkedSSet.sharp.obj (d ⟶[SSet.{u}] ψ.obj p00) ◁ k) ≫ (eFree L).inv := by
       have h := congrArg (· ≫ (eFree L).inv) (hFreeNat k)
       simpa only [Category.assoc, Iso.hom_inv_id, Category.comp_id] using h
@@ -2370,24 +2370,24 @@ theorem absoluteCartesianEquivalences_extend_of_IProdI
   -- Apply pushout cube to the flipped squares (with vertical cofibrations on top)!
   refine MarkedSSet.absoluteCartesianEquivalences_of_isPushout_cube hpoX.flip hpoY.flip
     (hFreeCof _ hCofX) (hFreeCof _ hCofY)
-    (a := G.map ((MarkedSimplicialPresheafDiagram.free p00).map
+    (a := G.map ((freeMarkedDiagramFunctor p00).map
       (MarkedSimplicialPresheafDiagram.component (latchingDiagMapMor f) p00)))
-    (b := G.map ((MarkedSimplicialPresheafDiagram.free p00).map
+    (b := G.map ((freeMarkedDiagramFunctor p00).map
       (MarkedSimplicialPresheafDiagram.component f p00)))
     (c := G.map (latchingDiagMapMor f))
     ?_ ?_ ?_ ?_ ?_ ?_ ?_
   · rw [← G.map_comp, ← G.map_comp, ← Functor.map_comp, ← Functor.map_comp, hnat_comp]
   · rw [← G.map_comp, ← G.map_comp]
     congr 1
-    apply ((MarkedSimplicialPresheafDiagram.freeAdjunction p00).homEquiv _ _).injective
+    apply ((freeMarkedDiagramAdjunction p00).homEquiv _ _).injective
     rw [Adjunction.homEquiv_naturality_right, Adjunction.homEquiv_naturality_left,
       Equiv.apply_symm_apply, Equiv.apply_symm_apply, Category.id_comp, Category.comp_id]
     rfl
-  · change G.map (((MarkedSimplicialPresheafDiagram.freeAdjunction p00).homEquiv (X.value p00) X).symm
+  · change G.map (((freeMarkedDiagramAdjunction p00).homEquiv (X.value p00) X).symm
         (𝟙 (X.value p00))) ≫ G.map f = _
     rw [← G.map_comp, ← G.map_comp]
     congr 1
-    apply ((MarkedSimplicialPresheafDiagram.freeAdjunction p00).homEquiv _ _).injective
+    apply ((freeMarkedDiagramAdjunction p00).homEquiv _ _).injective
     rw [Adjunction.homEquiv_naturality_right, Adjunction.homEquiv_naturality_left,
       Equiv.apply_symm_apply, Equiv.apply_symm_apply, Category.id_comp, Category.comp_id]
     rfl
@@ -2566,7 +2566,7 @@ theorem isIso_coherentMarkedStraightening_cosieve_component
     IsIso (MarkedSimplicialPresheafDiagram.component
       ((coherentMarkedStraighteningFunctor φ).map i) u) := by
   let G : MarkedSSetOver S ⥤ MarkedSSet.{u} :=
-    coherentMarkedStraighteningFunctor φ ⋙ MarkedSimplicialPresheafDiagram.eval u
+    coherentMarkedStraighteningFunctor φ ⋙ MarkedSimplicialPresheafDiagram.evaluateAt u
   have : PreservesColimitsOfSize.{u, u} G := inferInstance
   let e : A.left.obj ⟶ M.left.obj := i.left.hom
   let p : M.left.obj ⟶ S := M.hom.hom
@@ -3257,7 +3257,7 @@ private theorem isIso_universal_edge_comparison_v₁_left_aux
   have h2 : IsIso (MarkedSimplicialPresheafDiagram.component
       (coherentMarkedStraighteningProductComparison idI idI pointOneOver E') (intervalV₁, y')) := by
     have : IsIso (coherentMarkedStraighteningProductComparison idI idI pointOneOver E') := hPt
-    exact (MarkedSimplicialPresheafDiagram.eval (B := II.{u}) (intervalV₁, y')).map_isIso _
+    exact (MarkedSimplicialPresheafDiagram.evaluateAt (B := II.{u}) (intervalV₁, y')).map_isIso _
   have hId : IsIso (MarkedSimplicialPresheafDiagram.component
       (𝟙 ((coherentMarkedStraighteningFunctor idI).obj E')) y') := by
     rw [MarkedSimplicialPresheafDiagram.component_id]; infer_instance
@@ -3440,7 +3440,7 @@ private theorem isIso_universal_edge_comparison_p01_aux
     isIso_coherentMarkedStraighteningProductComparison_point_right idI idI E (stdSimplex.δ (0 : Fin 2))
   have : IsIso (MarkedSimplicialPresheafDiagram.component
       (coherentMarkedStraighteningProductComparison idI idI E pointOneOver) p01) :=
-    (MarkedSimplicialPresheafDiagram.eval p01).map_isIso
+    (MarkedSimplicialPresheafDiagram.evaluateAt p01).map_isIso
       (coherentMarkedStraighteningProductComparison idI idI E pointOneOver)
   have : IsIso (MarkedSimplicialPresheafDiagram.component
       (𝟙 ((coherentMarkedStraighteningFunctor idI).obj E)) intervalV₀) := by
@@ -4031,18 +4031,18 @@ theorem coherentMarkedStraighteningProductComparison_edge_of_v₀v₀
       (MarkedSimplicialPresheafDiagram.extendExteriorProductComparison φ φ'
         ((coherentMarkedStraighteningFunctor idI).obj E)
         ((coherentMarkedStraighteningFunctor idI).obj E')) x) :=
-    (MarkedSimplicialPresheafDiagram.eval x).map_isIso _
+    (MarkedSimplicialPresheafDiagram.evaluateAt x).map_isIso _
   have : IsIso (MarkedSimplicialPresheafDiagram.component
       (MarkedSimplicialPresheafDiagram.exteriorProductMap
         ((coherentMarkedStraighteningTargetChange idI φ).inv.app E)
         ((coherentMarkedStraighteningTargetChange idI φ').inv.app E')) x) := by
     have : IsIso (MarkedSimplicialPresheafDiagram.component
         ((coherentMarkedStraighteningTargetChange idI φ).inv.app E) x.1) :=
-      (MarkedSimplicialPresheafDiagram.eval x.1).map_isIso
+      (MarkedSimplicialPresheafDiagram.evaluateAt x.1).map_isIso
         ((coherentMarkedStraighteningTargetChange idI φ).inv.app E)
     have : IsIso (MarkedSimplicialPresheafDiagram.component
         ((coherentMarkedStraighteningTargetChange idI φ').inv.app E') x.2) :=
-      (MarkedSimplicialPresheafDiagram.eval x.2).map_isIso
+      (MarkedSimplicialPresheafDiagram.evaluateAt x.2).map_isIso
         ((coherentMarkedStraighteningTargetChange idI φ').inv.app E')
     exact isIso_component_exteriorProductMap _ _ x.1 x.2
   have hLHS : MarkedSSet.absoluteCartesianEquivalences
@@ -4072,7 +4072,7 @@ theorem coherentMarkedStraighteningProductComparison_edge_of_v₀v₀
         ((coherentMarkedStraighteningTargetChange (exteriorProductLabel idI idI)
           (SimplicialCategoryProduct.map φ φ')).inv.app
             ((MarkedSSet.exteriorProduct E').obj E)) x) :=
-      (MarkedSimplicialPresheafDiagram.eval x).map_isIso _
+      (MarkedSimplicialPresheafDiagram.evaluateAt x).map_isIso _
     have hlabel : exteriorProductLabel (idI ≫ φ) (idI ≫ φ') = exteriorProductLabel idI idI ≫ i := by
       apply simCatProd_hom_ext
       · dsimp only [exteriorProductLabel, i]
@@ -4084,7 +4084,7 @@ theorem coherentMarkedStraighteningProductComparison_edge_of_v₀v₀
     have : IsIso (MarkedSimplicialPresheafDiagram.component
         ((straighteningLabelEqIso hlabel).inv.app
             ((MarkedSSet.exteriorProduct E').obj E)) x) :=
-      (MarkedSimplicialPresheafDiagram.eval x).map_isIso _
+      (MarkedSimplicialPresheafDiagram.evaluateAt x).map_isIso _
     have h2 := MarkedSSet.absoluteCartesianEquivalences.of_precomp _ _
       (MarkedSSet.absoluteCartesianEquivalences.of_isIso _) hLHS
     exact MarkedSSet.absoluteCartesianEquivalences.of_precomp _ _

@@ -233,15 +233,15 @@ theorem extendExteriorProductComparison_natural_right (φ : C ⟶ B) (φ' : C' �
 
 private def freeExteriorProductToComp (c : C) (c' : C') (K K' : MarkedSSet.{u})
     (x : SimplicialCategoryProduct.obj C C') :
-    (((free c).obj K).exteriorProduct ((free c').obj K')).diagram.presheaf.value x ⟶
-      ((free (B := SimplicialCategoryProduct.obj C C') (c, c')).obj (K ⊗ K')).diagram.presheaf.value x :=
+    (((freeMarkedDiagramFunctor c).obj K).exteriorProduct ((freeMarkedDiagramFunctor c').obj K')).diagram.presheaf.value x ⟶
+      ((freeMarkedDiagramFunctor (D := SimplicialCategoryProduct.obj C C') (c, c')).obj (K ⊗ K')).diagram.presheaf.value x :=
   lift (lift (fst _ _ ≫ fst _ _) (snd _ _ ≫ fst _ _))
     (lift (fst _ _ ≫ snd _ _) (snd _ _ ≫ snd _ _))
 
 private def freeExteriorProductInvComp (c : C) (c' : C') (K K' : MarkedSSet.{u})
     (x : SimplicialCategoryProduct.obj C C') :
-    ((free (B := SimplicialCategoryProduct.obj C C') (c, c')).obj (K ⊗ K')).diagram.presheaf.value x ⟶
-      (((free c).obj K).exteriorProduct ((free c').obj K')).diagram.presheaf.value x :=
+    ((freeMarkedDiagramFunctor (D := SimplicialCategoryProduct.obj C C') (c, c')).obj (K ⊗ K')).diagram.presheaf.value x ⟶
+      (((freeMarkedDiagramFunctor c).obj K).exteriorProduct ((freeMarkedDiagramFunctor c').obj K')).diagram.presheaf.value x :=
   lift (lift (fst _ _ ≫ fst _ _) (snd _ _ ≫ fst _ _))
     (lift (fst _ _ ≫ snd _ _) (snd _ _ ≫ snd _ _))
 
@@ -257,50 +257,50 @@ private theorem freeExteriorProduct_inv_to (c : C) (c' : C') (K K' : MarkedSSet.
 
 private theorem freeExteriorProduct_to_action (c : C) (c' : C') (K K' : MarkedSSet.{u})
     (x y : SimplicialCategoryProduct.obj C C') :
-    (((free c).obj K).exteriorProduct ((free c').obj K')).diagram.presheaf.action x y ≫
+    (((freeMarkedDiagramFunctor c).obj K).exteriorProduct ((freeMarkedDiagramFunctor c').obj K')).diagram.presheaf.action x y ≫
         freeExteriorProductToComp c c' K K' x =
       (x ⟶[SSet.{u}] y) ◁ freeExteriorProductToComp c c' K K' y ≫
-        ((free (B := SimplicialCategoryProduct.obj C C') (c, c')).obj (K ⊗ K')).diagram.presheaf.action x y := by
-  change (SimplicialPresheaf.exteriorProduct ((free c).obj K).diagram.presheaf
-      ((free c').obj K').diagram.presheaf).action x y ≫ freeExteriorProductToComp c c' K K' x =
-    (x ⟶[SSet.{u}] y) ◁ freeExteriorProductToComp c c' K K' y ≫ (freePresheaf (c, c') (K ⊗ K')).action x y
-  rw [SimplicialPresheaf.exteriorProduct_action, freePresheaf_action]
+        ((freeMarkedDiagramFunctor (D := SimplicialCategoryProduct.obj C C') (c, c')).obj (K ⊗ K')).diagram.presheaf.action x y := by
+  change (SimplicialPresheaf.exteriorProduct ((freeMarkedDiagramFunctor c).obj K).diagram.presheaf
+      ((freeMarkedDiagramFunctor c').obj K').diagram.presheaf).action x y ≫ freeExteriorProductToComp c c' K K' x =
+    (x ⟶[SSet.{u}] y) ◁ freeExteriorProductToComp c c' K K' y ≫ (freeMarkedPresheaf (c, c') (K ⊗ K')).action x y
+  rw [SimplicialPresheaf.exteriorProduct_action, freeMarkedPresheaf_action]
   apply CartesianMonoidalCategory.hom_ext <;> apply CartesianMonoidalCategory.hom_ext
   · simp only [freeExteriorProductToComp, Category.assoc, lift_fst]
     rw [← Category.assoc (lift _ _), lift_fst, Category.assoc]
-    change ((fst _ _ ⊗ₘ fst _ _) ≫ (freePresheaf c K).action x.1 y.1) ≫ fst _ _ = _
-    rw [freePresheaf_action]
+    change ((fst _ _ ⊗ₘ fst _ _) ≫ (freeMarkedPresheaf c K).action x.1 y.1) ≫ fst _ _ = _
+    rw [freeMarkedPresheaf_action]
     apply SSet.hom_ext; intro d; apply ConcreteCategory.hom_ext
     rintro ⟨⟨f₁, f₂⟩, ⟨⟨g₁, k⟩, ⟨g₂, k'⟩⟩⟩
     rfl
   · simp only [freeExteriorProductToComp, Category.assoc, lift_fst, lift_snd]
     rw [← Category.assoc (lift _ _), lift_snd, Category.assoc]
-    change ((snd _ _ ⊗ₘ snd _ _) ≫ (freePresheaf c' K').action x.2 y.2) ≫ fst _ _ = _
-    rw [freePresheaf_action]
+    change ((snd _ _ ⊗ₘ snd _ _) ≫ (freeMarkedPresheaf c' K').action x.2 y.2) ≫ fst _ _ = _
+    rw [freeMarkedPresheaf_action]
     apply SSet.hom_ext; intro d; apply ConcreteCategory.hom_ext
     rintro ⟨⟨f₁, f₂⟩, ⟨⟨g₁, k⟩, ⟨g₂, k'⟩⟩⟩
     rfl
   · simp only [freeExteriorProductToComp, Category.assoc, lift_snd, lift_fst]
     rw [← Category.assoc (lift _ _), lift_fst, Category.assoc]
-    change ((fst _ _ ⊗ₘ fst _ _) ≫ (freePresheaf c K).action x.1 y.1) ≫ snd _ _ = _
-    rw [freePresheaf_action]
+    change ((fst _ _ ⊗ₘ fst _ _) ≫ (freeMarkedPresheaf c K).action x.1 y.1) ≫ snd _ _ = _
+    rw [freeMarkedPresheaf_action]
     apply SSet.hom_ext; intro d; apply ConcreteCategory.hom_ext
     rintro ⟨⟨f₁, f₂⟩, ⟨⟨g₁, k⟩, ⟨g₂, k'⟩⟩⟩
     rfl
   · simp only [freeExteriorProductToComp, Category.assoc, lift_snd]
     rw [← Category.assoc (lift _ _), lift_snd, Category.assoc]
-    change ((snd _ _ ⊗ₘ snd _ _) ≫ (freePresheaf c' K').action x.2 y.2) ≫ snd _ _ = _
-    rw [freePresheaf_action]
+    change ((snd _ _ ⊗ₘ snd _ _) ≫ (freeMarkedPresheaf c' K').action x.2 y.2) ≫ snd _ _ = _
+    rw [freeMarkedPresheaf_action]
     apply SSet.hom_ext; intro d; apply ConcreteCategory.hom_ext
     rintro ⟨⟨f₁, f₂⟩, ⟨⟨g₁, k⟩, ⟨g₂, k'⟩⟩⟩
     rfl
 
 private theorem freeExteriorProduct_inv_action (c : C) (c' : C') (K K' : MarkedSSet.{u})
     (x y : SimplicialCategoryProduct.obj C C') :
-    ((free (B := SimplicialCategoryProduct.obj C C') (c, c')).obj (K ⊗ K')).diagram.presheaf.action x y ≫
+    ((freeMarkedDiagramFunctor (D := SimplicialCategoryProduct.obj C C') (c, c')).obj (K ⊗ K')).diagram.presheaf.action x y ≫
         freeExteriorProductInvComp c c' K K' x =
       (x ⟶[SSet.{u}] y) ◁ freeExteriorProductInvComp c c' K K' y ≫
-        (((free c).obj K).exteriorProduct ((free c').obj K')).diagram.presheaf.action x y := by
+        (((freeMarkedDiagramFunctor c).obj K).exteriorProduct ((freeMarkedDiagramFunctor c').obj K')).diagram.presheaf.action x y := by
   have h1 := congrArg (fun k ↦ (x ⟶[SSet.{u}] y) ◁ freeExteriorProductInvComp c c' K K' y ≫
       k ≫ freeExteriorProductInvComp c c' K K' x)
     (freeExteriorProduct_to_action c c' K K' x y)
@@ -309,14 +309,14 @@ private theorem freeExteriorProduct_inv_action (c : C) (c' : C') (K K' : MarkedS
   exact h1.symm
 
 private def freeExteriorProductToDiag (c : C) (c' : C') (K K' : MarkedSSet.{u}) :
-    (((free c).obj K).exteriorProduct ((free c').obj K')).diagram ⟶
-      ((free (B := SimplicialCategoryProduct.obj C C') (c, c')).obj (K ⊗ K')).diagram :=
+    (((freeMarkedDiagramFunctor c).obj K).exteriorProduct ((freeMarkedDiagramFunctor c').obj K')).diagram ⟶
+      ((freeMarkedDiagramFunctor (D := SimplicialCategoryProduct.obj C C') (c, c')).obj (K ⊗ K')).diagram :=
   SimplicialPresheaf.Transformation.ofAction
     (freeExteriorProductToComp c c' K K') (freeExteriorProduct_to_action c c' K K')
 
 private def freeExteriorProductInvDiag (c : C) (c' : C') (K K' : MarkedSSet.{u}) :
-    ((free (B := SimplicialCategoryProduct.obj C C') (c, c')).obj (K ⊗ K')).diagram ⟶
-      (((free c).obj K).exteriorProduct ((free c').obj K')).diagram :=
+    ((freeMarkedDiagramFunctor (D := SimplicialCategoryProduct.obj C C') (c, c')).obj (K ⊗ K')).diagram ⟶
+      (((freeMarkedDiagramFunctor c).obj K).exteriorProduct ((freeMarkedDiagramFunctor c').obj K')).diagram :=
   SimplicialPresheaf.Transformation.ofAction
     (freeExteriorProductInvComp c c' K K') (freeExteriorProduct_inv_action c c' K K')
 
@@ -335,8 +335,8 @@ private theorem freeExteriorProductInvDiag_component (c : C) (c' : C') (K K' : M
 /-- Exterior product of two free marked diagrams is canonically isomorphic to the free marked
 diagram on the product object and tensor product of values. -/
 def freeExteriorProductIso (c : C) (c' : C') (K K' : MarkedSSet.{u}) :
-    ((free c).obj K).exteriorProduct ((free c').obj K') ≅
-      (free (B := SimplicialCategoryProduct.obj C C') (c, c')).obj (K ⊗ K') where
+    ((freeMarkedDiagramFunctor c).obj K).exteriorProduct ((freeMarkedDiagramFunctor c').obj K') ≅
+      (freeMarkedDiagramFunctor (D := SimplicialCategoryProduct.obj C C') (c, c')).obj (K ⊗ K') where
   hom := ⟨freeExteriorProductToDiag c c' K K', fun x e he ↦ by
     rw [freeExteriorProductToDiag_component]
     refine ⟨trivial, ?_, ?_⟩
@@ -403,26 +403,26 @@ private theorem adjComp_homEquiv_apply {C₁ C₂ C₃ : Type*} [Category C₁] 
 private theorem extendFreeIso_unit_component (φ : C ⟶ B) (c : C) (K : MarkedSSet.{u}) :
     ((λ_ K.obj).inv ≫ (eId SSet.{u} c ▷ K.obj)) ≫
       SimplicialPresheafDiagram.component
-        ((extendAdjunction φ).unit.app ((free c).obj K) ≫
+        ((extendAdjunction φ).unit.app ((freeMarkedDiagramFunctor c).obj K) ≫
           (restrict φ).map ((extendFreeIso φ c).hom.app K)).hom c =
     (λ_ K.obj).inv ≫ (eId SSet.{u} (φ.obj c) ▷ K.obj) := by
-  let adjF := freeAdjunction c
+  let adjF := freeMarkedDiagramAdjunction c
   let adjE := extendAdjunction φ
-  let adjB := freeAdjunction (φ.obj c)
-  have hU : (adjF.comp adjE).homEquiv K ((free (φ.obj c)).obj K)
+  let adjB := freeMarkedDiagramAdjunction (φ.obj c)
+  have hU : (adjF.comp adjE).homEquiv K ((freeMarkedDiagramFunctor (φ.obj c)).obj K)
       ((extendFreeIso φ c).hom.app K) = adjB.unit.app K :=
     Adjunction.homEquiv_leftAdjointUniq_hom_app (adjF.comp adjE) adjB K
-  have h1 : ((adjF.comp adjE).homEquiv K ((free (φ.obj c)).obj K)
+  have h1 : ((adjF.comp adjE).homEquiv K ((freeMarkedDiagramFunctor (φ.obj c)).obj K)
       ((extendFreeIso φ c).hom.app K)).hom =
       ((λ_ K.obj).inv ≫ (eId SSet.{u} c ▷ K.obj)) ≫
         SimplicialPresheafDiagram.component
-          ((adjE.unit.app ((free c).obj K) ≫
+          ((adjE.unit.app ((freeMarkedDiagramFunctor c).obj K) ≫
             (restrict φ).map ((extendFreeIso φ c).hom.app K))).hom c := by
-    rw [adjComp_homEquiv_apply adjF adjE, freeAdjunction_homEquiv_hom, adjE.homEquiv_unit,
+    rw [adjComp_homEquiv_apply adjF adjE, freeMarkedDiagramAdjunction_homEquiv_hom, adjE.homEquiv_unit,
       Category.assoc]
   have h2 : (adjB.unit.app K).hom = (λ_ K.obj).inv ≫ (eId SSet.{u} (φ.obj c) ▷ K.obj) := by
-    rw [show adjB.unit.app K = adjB.homEquiv K ((free (φ.obj c)).obj K) (𝟙 _) from rfl,
-      freeAdjunction_homEquiv_hom, id_hom, SimplicialPresheafDiagram.component_id]
+    rw [show adjB.unit.app K = adjB.homEquiv K ((freeMarkedDiagramFunctor (φ.obj c)).obj K) (𝟙 _) from rfl,
+      freeMarkedDiagramAdjunction_homEquiv_hom, id_hom, SimplicialPresheafDiagram.component_id]
     exact congrArg ((λ_ K.obj).inv ≫ ·) (Category.comp_id _)
   exact h1.symm.trans ((congrArg MarkedSSet.Hom.hom hU).trans h2)
 
@@ -463,30 +463,30 @@ private theorem freeExteriorProduct_unit_eq (φ : C ⟶ B) (φ' : C' ⟶ B')
 /-- `extendExteriorProductComparison` is an isomorphism on pairs of free marked diagrams. -/
 theorem isIso_extendExteriorProductComparison_free (φ : C ⟶ B) (φ' : C' ⟶ B')
     (c : C) (c' : C') (K K' : MarkedSSet.{u}) :
-    IsIso (extendExteriorProductComparison φ φ' ((free c).obj K) ((free c').obj K')) := by
+    IsIso (extendExteriorProductComparison φ φ' ((freeMarkedDiagramFunctor c).obj K) ((freeMarkedDiagramFunctor c').obj K')) := by
   let i := SimplicialCategoryProduct.map φ φ'
   let p : SimplicialCategoryProduct.obj B B' := (φ.obj c, φ'.obj c')
-  let e1 : (extend i).obj (((free c).obj K).exteriorProduct ((free c').obj K')) ≅
-      (free p).obj (K ⊗ K') :=
+  let e1 : (extend i).obj (((freeMarkedDiagramFunctor c).obj K).exteriorProduct ((freeMarkedDiagramFunctor c').obj K')) ≅
+      (freeMarkedDiagramFunctor p).obj (K ⊗ K') :=
     (extend i).mapIso (freeExteriorProductIso c c' K K') ≪≫
       (extendFreeIso i (c, c')).app (K ⊗ K')
-  let e2' : ((extend φ).obj ((free c).obj K)).exteriorProduct
-      ((extend φ').obj ((free c').obj K')) ≅
-      (free p).obj (K ⊗ K') :=
-    (((extend φ').obj ((free c').obj K')).exteriorProductLeft.mapIso ((extendFreeIso φ c).app K)) ≪≫
-      (((free (φ.obj c)).obj K).exteriorProductRight.mapIso ((extendFreeIso φ' c').app K')) ≪≫
+  let e2' : ((extend φ).obj ((freeMarkedDiagramFunctor c).obj K)).exteriorProduct
+      ((extend φ').obj ((freeMarkedDiagramFunctor c').obj K')) ≅
+      (freeMarkedDiagramFunctor p).obj (K ⊗ K') :=
+    (((extend φ').obj ((freeMarkedDiagramFunctor c').obj K')).exteriorProductLeft.mapIso ((extendFreeIso φ c).app K)) ≪≫
+      (((freeMarkedDiagramFunctor (φ.obj c)).obj K).exteriorProductRight.mapIso ((extendFreeIso φ' c').app K')) ≪≫
       freeExteriorProductIso (φ.obj c) (φ'.obj c') K K'
-  suffices h : extendExteriorProductComparison φ φ' ((free c).obj K) ((free c').obj K') ≫
+  suffices h : extendExteriorProductComparison φ φ' ((freeMarkedDiagramFunctor c).obj K) ((freeMarkedDiagramFunctor c').obj K') ≫
       e2'.hom = e1.hom by
-    have : IsIso (extendExteriorProductComparison φ φ' ((free c).obj K) ((free c').obj K') ≫
+    have : IsIso (extendExteriorProductComparison φ φ' ((freeMarkedDiagramFunctor c).obj K) ((freeMarkedDiagramFunctor c').obj K') ≫
         e2'.hom) := h.symm ▸ inferInstance
     exact IsIso.of_isIso_comp_right _ e2'.hom
-  let adj := (freeAdjunction (B := SimplicialCategoryProduct.obj C C') (c, c')).comp
+  let adj := (freeMarkedDiagramAdjunction (D := SimplicialCategoryProduct.obj C C') (c, c')).comp
     (extendAdjunction i)
   apply (cancel_epi ((extend i).map (freeExteriorProductIso c c' K K').inv)).1
-  apply (adj.homEquiv (K ⊗ K') ((free p).obj (K ⊗ K'))).injective
+  apply (adj.homEquiv (K ⊗ K') ((freeMarkedDiagramFunctor p).obj (K ⊗ K'))).injective
   have hRHS :
-      ((adj.homEquiv (K ⊗ K') ((free p).obj (K ⊗ K')))
+      ((adj.homEquiv (K ⊗ K') ((freeMarkedDiagramFunctor p).obj (K ⊗ K')))
         ((extend i).map (freeExteriorProductIso c c' K K').inv ≫ e1.hom)).hom =
       (λ_ (K ⊗ K').obj).inv ≫ (eId SSet.{u} p ▷ (K ⊗ K').obj) := by
     have he1 : (extend i).map (freeExteriorProductIso c c' K K').inv ≫ e1.hom =
@@ -495,18 +495,18 @@ theorem isIso_extendExteriorProductComparison_free (φ : C ⟶ B) (φ' : C' ⟶ 
       rw [← (extend i).map_comp_assoc, Iso.inv_hom_id, (extend i).map_id, Category.id_comp]
       rfl
     rw [he1]
-    have hU := Adjunction.homEquiv_leftAdjointUniq_hom_app adj (freeAdjunction p) (K ⊗ K')
-    have h2 : ((freeAdjunction p).unit.app (K ⊗ K')).hom =
+    have hU := Adjunction.homEquiv_leftAdjointUniq_hom_app adj (freeMarkedDiagramAdjunction p) (K ⊗ K')
+    have h2 : ((freeMarkedDiagramAdjunction p).unit.app (K ⊗ K')).hom =
         (λ_ (K ⊗ K').obj).inv ≫ (eId SSet.{u} p ▷ (K ⊗ K').obj) := by
-      rw [show (freeAdjunction p).unit.app (K ⊗ K') =
-        (freeAdjunction p).homEquiv _ _ (𝟙 _) from rfl,
-        freeAdjunction_homEquiv_hom, id_hom, SimplicialPresheafDiagram.component_id]
+      rw [show (freeMarkedDiagramAdjunction p).unit.app (K ⊗ K') =
+        (freeMarkedDiagramAdjunction p).homEquiv _ _ (𝟙 _) from rfl,
+        freeMarkedDiagramAdjunction_homEquiv_hom, id_hom, SimplicialPresheafDiagram.component_id]
       exact congrArg ((λ_ (K ⊗ K').obj).inv ≫ ·) (Category.comp_id _)
     exact (congrArg MarkedSSet.Hom.hom hU).trans h2
   apply MarkedSSet.hom_ext
-  rw [hRHS, adjComp_homEquiv_apply (freeAdjunction (B := SimplicialCategoryProduct.obj C C') (c, c'))
+  rw [hRHS, adjComp_homEquiv_apply (freeMarkedDiagramAdjunction (D := SimplicialCategoryProduct.obj C C') (c, c'))
       (extendAdjunction i),
-    freeAdjunction_homEquiv_hom,
+    freeMarkedDiagramAdjunction_homEquiv_hom,
     (extendAdjunction i).homEquiv_naturality_left,
     (extendAdjunction i).homEquiv_naturality_right,
     extendExteriorProductComparison_adj]
@@ -527,16 +527,16 @@ theorem isIso_extendExteriorProductComparison_free (φ : C ⟶ B) (φ' : C' ⟶ 
   rw [he2_comp, exteriorProductMap_component_hom]
   have hcid :
       (SimplicialPresheafDiagram.component
-          ((extendAdjunction φ).unit.app ((free c).obj K)).hom (c, c').1 ⊗ₘ
+          ((extendAdjunction φ).unit.app ((freeMarkedDiagramFunctor c).obj K)).hom (c, c').1 ⊗ₘ
         SimplicialPresheafDiagram.component
-          ((extendAdjunction φ').unit.app ((free c').obj K')).hom (c, c').2) ≫
-        𝟙 ((((restrict φ).obj ((extend φ).obj ((free c).obj K))).exteriorProduct
-            ((restrict φ').obj ((extend φ').obj ((free c').obj K')))).diagram.presheaf.value
+          ((extendAdjunction φ').unit.app ((freeMarkedDiagramFunctor c').obj K')).hom (c, c').2) ≫
+        𝟙 ((((restrict φ).obj ((extend φ).obj ((freeMarkedDiagramFunctor c).obj K))).exteriorProduct
+            ((restrict φ').obj ((extend φ').obj ((freeMarkedDiagramFunctor c').obj K')))).diagram.presheaf.value
             (c, c')) =
       (SimplicialPresheafDiagram.component
-          ((extendAdjunction φ).unit.app ((free c).obj K)).hom (c, c').1 ⊗ₘ
+          ((extendAdjunction φ).unit.app ((freeMarkedDiagramFunctor c).obj K)).hom (c, c').1 ⊗ₘ
         SimplicialPresheafDiagram.component
-          ((extendAdjunction φ').unit.app ((free c').obj K')).hom (c, c').2) :=
+          ((extendAdjunction φ').unit.app ((freeMarkedDiagramFunctor c').obj K')).hom (c, c').2) :=
     Category.comp_id _
   rw [hcid, tensorHom_comp_tensorHom_assoc,
     freeExteriorProductIso_hom_component]
@@ -547,21 +547,21 @@ theorem isIso_extendExteriorProductComparison_free (φ : C ⟶ B) (φ' : C' ⟶ 
 
 private theorem isColimitOfEvalDesc_action {J : Type*} [Category J]
     {D : J ⥤ MarkedSimplicialPresheafDiagram B} {c : Cocone D}
-    (hc : ∀ x : B, IsColimit ((eval x).mapCocone c)) (s : Cocone D) (x y : B) :
-    c.pt.diagram.presheaf.action x y ≫ ((hc x).desc ((eval x).mapCocone s)).hom =
-      (x ⟶[SSet.{u}] y) ◁ ((hc y).desc ((eval y).mapCocone s)).hom ≫
+    (hc : ∀ x : B, IsColimit ((evaluateAt x).mapCocone c)) (s : Cocone D) (x y : B) :
+    c.pt.diagram.presheaf.action x y ≫ ((hc x).desc ((evaluateAt x).mapCocone s)).hom =
+      (x ⟶[SSet.{u}] y) ◁ ((hc y).desc ((evaluateAt y).mapCocone s)).hom ≫
         s.pt.diagram.presheaf.action x y := by
-  let hy : IsColimit ((eval y ⋙ MarkedSSet.forget).mapCocone c) :=
+  let hy : IsColimit ((evaluateAt y ⋙ MarkedSSet.forget).mapCocone c) :=
     isColimitOfPreserves MarkedSSet.forget (hc y)
-  let hL : IsColimit (((eval y ⋙ MarkedSSet.forget) ⋙
+  let hL : IsColimit (((evaluateAt y ⋙ MarkedSSet.forget) ⋙
       MonoidalCategory.tensorLeft (x ⟶[SSet.{u}] y)).mapCocone c) :=
     isColimitOfPreserves (MonoidalCategory.tensorLeft (x ⟶[SSet.{u}] y)) hy
   apply hL.hom_ext
   intro j
   change (x ⟶[SSet.{u}] y) ◁ SimplicialPresheafDiagram.component (c.ι.app j).hom y ≫
-      c.pt.diagram.presheaf.action x y ≫ ((hc x).desc ((eval x).mapCocone s)).hom =
+      c.pt.diagram.presheaf.action x y ≫ ((hc x).desc ((evaluateAt x).mapCocone s)).hom =
     (x ⟶[SSet.{u}] y) ◁ SimplicialPresheafDiagram.component (c.ι.app j).hom y ≫
-      (x ⟶[SSet.{u}] y) ◁ ((hc y).desc ((eval y).mapCocone s)).hom ≫
+      (x ⟶[SSet.{u}] y) ◁ ((hc y).desc ((evaluateAt y).mapCocone s)).hom ≫
         s.pt.diagram.presheaf.action x y
   have hnat_c : (D.obj j).diagram.presheaf.action x y ≫
       SimplicialPresheafDiagram.component (c.ι.app j).hom x =
@@ -571,49 +571,49 @@ private theorem isColimitOfEvalDesc_action {J : Type*} [Category J]
   rw [← Category.assoc, ← hnat_c, Category.assoc, ← whiskerLeft_comp_assoc]
   have hfac (z : B) :
       SimplicialPresheafDiagram.component (c.ι.app j).hom z ≫
-          ((hc z).desc ((eval z).mapCocone s)).hom =
+          ((hc z).desc ((evaluateAt z).mapCocone s)).hom =
         SimplicialPresheafDiagram.component (s.ι.app j).hom z :=
-    congrArg MarkedSSet.Hom.hom ((hc z).fac ((eval z).mapCocone s) j)
+    congrArg MarkedSSet.Hom.hom ((hc z).fac ((evaluateAt z).mapCocone s) j)
   rw [hfac x, hfac y]
   exact (s.ι.app j).hom.action_naturality x y
 
 private def isColimitOfEvalDescDiag {J : Type*} [Category J]
     {D : J ⥤ MarkedSimplicialPresheafDiagram B} {c : Cocone D}
-    (hc : ∀ x : B, IsColimit ((eval x).mapCocone c)) (s : Cocone D) :
+    (hc : ∀ x : B, IsColimit ((evaluateAt x).mapCocone c)) (s : Cocone D) :
     c.pt.diagram ⟶ s.pt.diagram :=
   SimplicialPresheaf.Transformation.ofAction
-    (fun x ↦ ((hc x).desc ((eval x).mapCocone s)).hom)
+    (fun x ↦ ((hc x).desc ((evaluateAt x).mapCocone s)).hom)
     (isColimitOfEvalDesc_action hc s)
 
 private theorem isColimitOfEvalDescDiag_component {J : Type*} [Category J]
     {D : J ⥤ MarkedSimplicialPresheafDiagram B} {c : Cocone D}
-    (hc : ∀ x : B, IsColimit ((eval x).mapCocone c)) (s : Cocone D) (x : B) :
+    (hc : ∀ x : B, IsColimit ((evaluateAt x).mapCocone c)) (s : Cocone D) (x : B) :
     SimplicialPresheafDiagram.component (isColimitOfEvalDescDiag hc s) x =
-      ((hc x).desc ((eval x).mapCocone s)).hom :=
+      ((hc x).desc ((evaluateAt x).mapCocone s)).hom :=
   SimplicialPresheaf.Transformation.mapValue_ofAction _ _ x
 
 /-- A cocone in `MarkedSimplicialPresheafDiagram B` whose evaluation at every object is a colimit
 in `MarkedSSet` is a colimit cocone. -/
 def isColimitOfEval {J : Type*} [Category J]
     {D : J ⥤ MarkedSimplicialPresheafDiagram B} {c : Cocone D}
-    (hc : ∀ x : B, IsColimit ((eval x).mapCocone c)) : IsColimit c where
+    (hc : ∀ x : B, IsColimit ((evaluateAt x).mapCocone c)) : IsColimit c where
   desc s := ⟨isColimitOfEvalDescDiag hc s, fun x e he ↦ by
     rw [isColimitOfEvalDescDiag_component]
-    exact ((hc x).desc ((eval x).mapCocone s)).map_mem he⟩
+    exact ((hc x).desc ((evaluateAt x).mapCocone s)).map_mem he⟩
   fac s j := by
     apply Hom.ext; apply SimplicialPresheafDiagram.hom_ext; intro x
     rw [comp_hom, SimplicialPresheafDiagram.component_comp]
     change SimplicialPresheafDiagram.component (c.ι.app j).hom x ≫
       SimplicialPresheafDiagram.component (isColimitOfEvalDescDiag hc s) x = _
     rw [isColimitOfEvalDescDiag_component]
-    exact congrArg MarkedSSet.Hom.hom ((hc x).fac ((eval x).mapCocone s) j)
+    exact congrArg MarkedSSet.Hom.hom ((hc x).fac ((evaluateAt x).mapCocone s) j)
   uniq s m hm := by
     apply Hom.ext; apply SimplicialPresheafDiagram.hom_ext; intro x
     change SimplicialPresheafDiagram.component m.hom x =
       SimplicialPresheafDiagram.component (isColimitOfEvalDescDiag hc s) x
     rw [isColimitOfEvalDescDiag_component]
-    exact congrArg MarkedSSet.Hom.hom ((hc x).uniq ((eval x).mapCocone s) ((eval x).map m)
-      (fun j ↦ congrArg (fun k ↦ (eval x).map k) (hm j)))
+    exact congrArg MarkedSSet.Hom.hom ((hc x).uniq ((evaluateAt x).mapCocone s) ((evaluateAt x).map m)
+      (fun j ↦ congrArg (fun k ↦ (evaluateAt x).map k) (hm j)))
 
 /-- `exteriorProductLeft F'` preserves all small colimits. -/
 instance preservesColimitsOfSize_exteriorProductLeft (F' : MarkedSimplicialPresheafDiagram B') :
@@ -621,9 +621,9 @@ instance preservesColimitsOfSize_exteriorProductLeft (F' : MarkedSimplicialPresh
   preservesColimitsOfShape {J} _ :=
     { preservesColimit := fun {D} ↦
         { preserves := fun {c} hc ↦ ⟨isColimitOfEval (fun x ↦ by
-            have h1 : IsColimit ((eval x.1).mapCocone c) := isColimitOfPreserves (eval x.1) hc
+            have h1 : IsColimit ((evaluateAt x.1).mapCocone c) := isColimitOfPreserves (evaluateAt x.1) hc
             have h2 : IsColimit ((MonoidalCategory.tensorRight (F'.value x.2)).mapCocone
-                ((eval x.1).mapCocone c)) :=
+                ((evaluateAt x.1).mapCocone c)) :=
               isColimitOfPreserves (MonoidalCategory.tensorRight (F'.value x.2)) h1
             exact h2)⟩ } }
 
@@ -633,9 +633,9 @@ instance preservesColimitsOfSize_exteriorProductRight (F : MarkedSimplicialPresh
   preservesColimitsOfShape {J} _ :=
     { preservesColimit := fun {D} ↦
         { preserves := fun {c} hc ↦ ⟨isColimitOfEval (fun x ↦ by
-            have h1 : IsColimit ((eval x.2).mapCocone c) := isColimitOfPreserves (eval x.2) hc
+            have h1 : IsColimit ((evaluateAt x.2).mapCocone c) := isColimitOfPreserves (evaluateAt x.2) hc
             have h2 : IsColimit ((MonoidalCategory.tensorLeft (F.value x.1)).mapCocone
-                ((eval x.2).mapCocone c)) :=
+                ((evaluateAt x.2).mapCocone c)) :=
               isColimitOfPreserves (MonoidalCategory.tensorLeft (F.value x.1)) h1
             exact h2)⟩ } }
 
@@ -863,7 +863,7 @@ private theorem straighteningLabelEqIso_inv_component {T : SSet.{u}}
     (b := coherentRelativeConeApex P.hom.hom φ₁) rfl rfl
   simp [homMap]; rfl
 
-set_option maxHeartbeats 600000 in
+set_option maxHeartbeats 400000 in
 /-- Target-change compatibility of `coherentMarkedStraighteningProductComparison` along
 `φ : C ⟶ B` and `φ' : C' ⟶ B'`. -/
 theorem coherentMarkedStraighteningProductComparison_targetChange
@@ -1171,20 +1171,20 @@ private theorem isIso_component_of_rightAdj_bijective (u : B)
     IsIso (MarkedSimplicialPresheafDiagram.component f u) := by
   let adj := MarkedSimplicialPresheafDiagram.evalAdjunction u
   have hcomp (K : MarkedSSet.{u}) :
-      Function.Bijective (fun a : (MarkedSimplicialPresheafDiagram.eval u).obj G ⟶ K ↦
+      Function.Bijective (fun a : (MarkedSimplicialPresheafDiagram.evaluateAt u).obj G ⟶ K ↦
         MarkedSimplicialPresheafDiagram.component f u ≫ a) := by
-    have heq : (fun a : (MarkedSimplicialPresheafDiagram.eval u).obj G ⟶ K ↦
+    have heq : (fun a : (MarkedSimplicialPresheafDiagram.evaluateAt u).obj G ⟶ K ↦
           MarkedSimplicialPresheafDiagram.component f u ≫ a) =
         (adj.homEquiv F K).symm ∘ (fun g ↦ f ≫ g) ∘ (adj.homEquiv G K) := by
       funext a
-      change ((MarkedSimplicialPresheafDiagram.eval u).map f ≫ a) =
+      change ((MarkedSimplicialPresheafDiagram.evaluateAt u).map f ≫ a) =
         (adj.homEquiv F K).symm (f ≫ adj.homEquiv G K a)
       rw [← adj.homEquiv_naturality_left, Equiv.symm_apply_apply]
     rw [heq]
     exact (adj.homEquiv F K).symm.bijective.comp ((h K).comp (adj.homEquiv G K).bijective)
-  obtain ⟨inv, hinv⟩ := (hcomp ((MarkedSimplicialPresheafDiagram.eval u).obj F)).2 (𝟙 _)
+  obtain ⟨inv, hinv⟩ := (hcomp ((MarkedSimplicialPresheafDiagram.evaluateAt u).obj F)).2 (𝟙 _)
   refine ⟨⟨inv, hinv, ?_⟩⟩
-  apply (hcomp ((MarkedSimplicialPresheafDiagram.eval u).obj G)).1
+  apply (hcomp ((MarkedSimplicialPresheafDiagram.evaluateAt u).obj G)).1
   dsimp only at hinv ⊢
   rw [← Category.assoc, hinv, Category.id_comp, Category.comp_id]
 
@@ -1247,7 +1247,7 @@ private theorem isIso_coherentMarkedStraightening_boundary_zero_component
       ((coherentMarkedStraighteningFunctor φ).map
         (MarkedSSet.sliceCell (MarkedSSet.flat.map (SSet.boundary 0).ι) α)) u) := by
   let w := straighteningLabel α φ (stdSimplex.obj₀Equiv.symm 0)
-  have hDom : IsInitial ((MarkedSimplicialPresheafDiagram.eval u).obj
+  have hDom : IsInitial ((MarkedSimplicialPresheafDiagram.evaluateAt u).obj
       ((coherentMarkedStraighteningFunctor φ).obj
         (MarkedSSetOver.mk (MarkedSSet.flat.obj (∂Δ[0] : SSet.{u})) ((SSet.boundary 0).ι ≫ α)))) := by
     let h0 : IsInitial (∂Δ[0] : SSet.{u}) := LeanFormalizations.CompleteSegalSpaces.initialBoundaryZero
@@ -1261,16 +1261,16 @@ private theorem isIso_coherentMarkedStraightening_boundary_zero_component
         (fun Y ↦ Over.homMk (hFlat.to Y.left) (hFlat.hom_ext _ _))
         (fun Y m ↦ Over.OverMorphism.ext (hFlat.hom_ext _ _))
     let : PreservesColimitsOfSize.{0, 0}
-        (coherentMarkedStraighteningFunctor φ ⋙ MarkedSimplicialPresheafDiagram.eval u) :=
+        (coherentMarkedStraighteningFunctor φ ⋙ MarkedSimplicialPresheafDiagram.evaluateAt u) :=
       inferInstanceAs (PreservesColimitsOfSize.{0, 0}
-        (coherentMarkedStraighteningFunctor φ ⋙ MarkedSimplicialPresheafDiagram.eval u))
+        (coherentMarkedStraighteningFunctor φ ⋙ MarkedSimplicialPresheafDiagram.evaluateAt u))
     exact mapIsInitial
-      (coherentMarkedStraighteningFunctor φ ⋙ MarkedSimplicialPresheafDiagram.eval u) hOver
-  have hCod : IsInitial ((MarkedSimplicialPresheafDiagram.eval u).obj
+      (coherentMarkedStraighteningFunctor φ ⋙ MarkedSimplicialPresheafDiagram.evaluateAt u) hOver
+  have hCod : IsInitial ((MarkedSimplicialPresheafDiagram.evaluateAt u).obj
       ((coherentMarkedStraighteningFunctor φ).obj
         (MarkedSSetOver.mk (MarkedSSet.flat.obj (Δ[0] : SSet.{u})) α))) := by
     let e := coherentMarkedStraighteningPointIso φ α
-    have hFree : IsInitial (((MarkedSimplicialPresheafDiagram.free w).obj
+    have hFree : IsInitial (((freeMarkedDiagramFunctor w).obj
         MarkedSimplicialPresheafDiagram.flatPoint).value u) := by
       have hT : IsInitial ((u ⟶[SSet.{u}] w) ⊗ (Δ[0] : SSet.{u})) :=
         mapIsInitial (MonoidalCategory.tensorRight (Δ[0] : SSet.{u})) hinit
@@ -1288,8 +1288,8 @@ private theorem isIso_coherentMarkedStraightening_boundary_zero_component
           (vertex coherentRealization coherentRealizationObjectsIso (SSet.yonedaEquiv (𝟙 _))))
       rw [h0]
       exact congrArg φ.obj (vertex_map coherentRealization coherentRealizationObjectsIso α _).symm
-    exact (IsInitial.ofIso hFree ((MarkedSimplicialPresheafDiagram.eval u).mapIso
-      (eqToIso (congrArg (fun t ↦ (MarkedSimplicialPresheafDiagram.free t).obj
+    exact (IsInitial.ofIso hFree ((MarkedSimplicialPresheafDiagram.evaluateAt u).mapIso
+      (eqToIso (congrArg (fun t ↦ (freeMarkedDiagramFunctor t).obj
         MarkedSimplicialPresheafDiagram.flatPoint) hw) ≪≫ e.symm)))
   have hIso : IsIso (hDom.to _) :=
     ⟨⟨hCod.to _, hDom.hom_ext _ _, hCod.hom_ext _ _⟩⟩
@@ -1300,7 +1300,7 @@ private theorem isIso_coherentMarkedStraightening_boundary_zero_component
   rw [hEq]
   exact hIso
 
-set_option maxHeartbeats 600000 in
+set_option maxHeartbeats 400000 in
 private theorem isIso_coherentMarkedStraightening_boundary_succ_component
     (φ : coherentRealization.obj S ⟶ B) (u : B) (n : ℕ) (α : (Δ[n + 1] : SSet.{u}) ⟶ S)
     (hinit : IsInitial (u ⟶[SSet.{u}] straighteningLabel α φ (stdSimplex.obj₀Equiv.symm 0))) :

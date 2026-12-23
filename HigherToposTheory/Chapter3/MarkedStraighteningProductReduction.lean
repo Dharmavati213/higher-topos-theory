@@ -1233,11 +1233,11 @@ theorem coherentMarkedStraighteningProductComparison_cartesianEquivalence_left
   let F : MarkedSSetOver S ⥤ MarkedSSet.{u} :=
     MarkedSSet.exteriorProduct M' ⋙
       coherentMarkedStraighteningFunctor (exteriorProductLabel φ φ') ⋙
-      MarkedSimplicialPresheafDiagram.eval x
+      MarkedSimplicialPresheafDiagram.evaluateAt x
   let K : MarkedSSet.{u} := ((coherentMarkedStraighteningFunctor φ').obj M').value x.2
   let G : MarkedSSetOver S ⥤ MarkedSSet.{u} :=
     coherentMarkedStraighteningFunctor φ ⋙
-      MarkedSimplicialPresheafDiagram.eval x.1 ⋙
+      MarkedSimplicialPresheafDiagram.evaluateAt x.1 ⋙
       MonoidalCategory.tensorRight K
   let η : F ⟶ G :=
     { app := fun M ↦ MarkedSimplicialPresheafDiagram.component
@@ -1251,12 +1251,12 @@ theorem coherentMarkedStraighteningProductComparison_cartesianEquivalence_left
           MarkedSimplicialPresheafDiagram.component_id, tensorHom_id] at h
         exact h }
   exact MarkedSSet.absoluteCartesianEquivalences_markedOver_of_edge η
-    (fun {A C} i hi ↦ MarkedSimplicialPresheafDiagram.cofibration_app_of_projectiveCofibrations
+    (fun {A C} i hi ↦ projectiveCofibrations_component_cofibration _
       (coherentMarkedStraightening_map_projectiveCofibration _
         ((MarkedSSet.exteriorProduct M').map i)
         (cofibrations_whiskerRight i.left hi M'.left)) x)
     (fun {A C} i hi ↦ cofibrations_whiskerRight _
-      (MarkedSimplicialPresheafDiagram.cofibration_app_of_projectiveCofibrations
+      (projectiveCofibrations_component_cofibration _
         (coherentMarkedStraightening_map_projectiveCofibration _ i hi) x.1) K)
     (fun {A C} i hi ↦ (MarkedSimplicialPresheafDiagram.projectiveTrivialCofibrations_component
       (coherentMarkedStraightening_map_projectiveTrivialCofibration _
@@ -1290,11 +1290,11 @@ theorem coherentMarkedStraighteningProductComparison_cartesianEquivalence_right
   let F : MarkedSSetOver S' ⥤ MarkedSSet.{u} :=
     markedExteriorProductRightFunctor M ⋙
       coherentMarkedStraighteningFunctor (exteriorProductLabel φ φ') ⋙
-      MarkedSimplicialPresheafDiagram.eval x
+      MarkedSimplicialPresheafDiagram.evaluateAt x
   let K : MarkedSSet.{u} := ((coherentMarkedStraighteningFunctor φ).obj M).value x.1
   let G : MarkedSSetOver S' ⥤ MarkedSSet.{u} :=
     coherentMarkedStraighteningFunctor φ' ⋙
-      MarkedSimplicialPresheafDiagram.eval x.2 ⋙
+      MarkedSimplicialPresheafDiagram.evaluateAt x.2 ⋙
       MonoidalCategory.tensorLeft K
   let η : F ⟶ G :=
     { app := fun M' ↦ MarkedSimplicialPresheafDiagram.component
@@ -1310,12 +1310,12 @@ theorem coherentMarkedStraighteningProductComparison_cartesianEquivalence_right
   let : PreservesColimitsOfSize.{u, u} (MonoidalCategory.tensorLeft K) :=
     (ihom.adjunction K).leftAdjoint_preservesColimits
   exact MarkedSSet.absoluteCartesianEquivalences_markedOver_of_edge η
-    (fun {A C} i hi ↦ MarkedSimplicialPresheafDiagram.cofibration_app_of_projectiveCofibrations
+    (fun {A C} i hi ↦ projectiveCofibrations_component_cofibration _
       (coherentMarkedStraightening_map_projectiveCofibration _
         ((markedExteriorProductRightFunctor M).map i)
         (cofibrations_whiskerLeft M.left i.left hi)) x)
     (fun {A C} i hi ↦ cofibrations_whiskerLeft K _
-      (MarkedSimplicialPresheafDiagram.cofibration_app_of_projectiveCofibrations
+      (projectiveCofibrations_component_cofibration _
         (coherentMarkedStraightening_map_projectiveCofibration _ i hi) x.2))
     (fun {A C} i hi ↦ (MarkedSimplicialPresheafDiagram.projectiveTrivialCofibrations_component
       (coherentMarkedStraightening_map_projectiveTrivialCofibration _

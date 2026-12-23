@@ -4,6 +4,7 @@ public import HigherToposTheory.Chapter3.MarkedStraighteningProducts
 public import Mathlib.CategoryTheory.Adjunction.Unique
 import all HigherToposTheory.Chapter2.CoherentStraighteningChangeOfBase
 import all HigherToposTheory.Chapter3.MarkedPresheafChangeOfBase
+import all HigherToposTheory.Chapter3.MarkedStraighteningExtension
 import all HigherToposTheory.Chapter3.MarkedQRealizationEquivalence
 import all HigherToposTheory.Chapter3.MarkedDiagramExteriorProduct
 import all HigherToposTheory.Chapter3.MarkedStraighteningProductPointCases
@@ -51,49 +52,23 @@ private theorem restrict_presheaf_action (i : B ⟶ D) (F : MarkedSimplicialPres
         F.diagram.presheaf.action (i.obj x) (i.obj y) :=
   SimplicialPresheafDiagram.restrict_action i F.diagram x y
 
-/-- Restricting twice is restricting along the composite. -/
-def restrictTransIso (i : B ⟶ D) (j : D ⟶ E) :
-    restrict j ⋙ restrict i ≅ restrict (i ≫ j) :=
-  NatIso.ofComponents (fun F ↦
-    { hom := ⟨SimplicialPresheaf.Transformation.ofAction (fun x ↦ 𝟙 (F.diagram.presheaf.value (j.obj (i.obj x)))) (fun x y ↦ by
-          simp only [Functor.comp_obj, restrict_presheaf_action]
-          apply NatTrans.ext; funext n; apply ConcreteCategory.hom_ext; rintro ⟨f, v⟩; rfl), fun x e he ↦ by
-          simp only [SimplicialPresheafDiagram.component,
-            SimplicialPresheaf.Transformation.mapValue_ofAction]
-          erw [Category.comp_id]
-          exact he⟩
-      inv := ⟨SimplicialPresheaf.Transformation.ofAction (fun x ↦ 𝟙 (F.diagram.presheaf.value (j.obj (i.obj x)))) (fun x y ↦ by
-          simp only [Functor.comp_obj, restrict_presheaf_action]
-          apply NatTrans.ext; funext n; apply ConcreteCategory.hom_ext; rintro ⟨f, v⟩; rfl), fun x e he ↦ by
-          simp only [SimplicialPresheafDiagram.component,
-            SimplicialPresheaf.Transformation.mapValue_ofAction]
-          erw [Category.comp_id]
-          exact he⟩
-      hom_inv_id := by
-        apply Hom.ext
-        apply SimplicialPresheafDiagram.hom_ext
-        intro x
-        refine (SimplicialPresheafDiagram.component_comp _ _ x).trans ?_
-        simp only [SimplicialPresheafDiagram.component,
-          SimplicialPresheaf.Transformation.mapValue_ofAction]
-        exact (SimplicialPresheafDiagram.component_id _ x).symm
-      inv_hom_id := by
-        apply Hom.ext
-        apply SimplicialPresheafDiagram.hom_ext
-        intro x
-        refine (SimplicialPresheafDiagram.component_comp _ _ x).trans ?_
-        simp only [SimplicialPresheafDiagram.component,
-          SimplicialPresheaf.Transformation.mapValue_ofAction]
-        exact (SimplicialPresheafDiagram.component_id _ x).symm })
-    (fun {F G} a ↦ by
-      apply Hom.ext
-      apply SimplicialPresheafDiagram.hom_ext
-      intro x
-      refine (SimplicialPresheafDiagram.component_comp _ _ x).trans
-        (Eq.trans ?_ (SimplicialPresheafDiagram.component_comp _ _ x).symm)
-      simp only [SimplicialPresheafDiagram.component,
-        SimplicialPresheaf.Transformation.mapValue_ofAction]
-      rfl)
+/-- Functor-level packaging of `main`'s objectwise `restrictCompIso`; only its naturality is
+added here. -/
+private def restrictCompNatIso (i : B ⟶ D) (j : D ⟶ E) :
+    restrict (i ≫ j) ≅ restrict j ⋙ restrict i :=
+  NatIso.ofComponents (fun F ↦ restrictCompIso i j F) (fun {F G} a ↦ by
+    have h : ∀ (H : MarkedSimplicialPresheafDiagram E) (x : B),
+        SimplicialPresheafDiagram.component (restrictCompIso i j H).hom.hom x = 𝟙 _ :=
+      fun H x ↦ by
+        dsimp only [restrictCompIso, restrictCompHom]
+        exact SimplicialPresheaf.Transformation.mapValue_ofAction _ _ x
+    apply Hom.ext
+    apply SimplicialPresheafDiagram.hom_ext
+    intro x
+    refine (SimplicialPresheafDiagram.component_comp _ _ x).trans
+      (Eq.trans ?_ (SimplicialPresheafDiagram.component_comp _ _ x).symm)
+    rw [h, h, Category.comp_id, Category.id_comp]
+    rfl)
 
 /-- Restriction along the identity is the identity. -/
 def restrictIdIso : restrict (𝟙 B) ≅ 𝟭 (MarkedSimplicialPresheafDiagram B) :=
@@ -143,8 +118,8 @@ def restrictEquivalenceOfInverse (i : B ⟶ D) (j : D ⟶ B) (hij : i ≫ j = �
     (hji : j ≫ i = 𝟙 D) :
     MarkedSimplicialPresheafDiagram B ≌ MarkedSimplicialPresheafDiagram D :=
   CategoryTheory.Equivalence.mk (restrict j) (restrict i)
-    (restrictIdIso.symm ≪≫ eqToIso (congrArg restrict hij.symm) ≪≫ (restrictTransIso i j).symm)
-    (restrictTransIso j i ≪≫ eqToIso (congrArg restrict hji) ≪≫ restrictIdIso)
+    (restrictIdIso.symm ≪≫ eqToIso (congrArg restrict hij.symm) ≪≫ restrictCompNatIso i j)
+    ((restrictCompNatIso j i).symm ≪≫ eqToIso (congrArg restrict hji) ≪≫ restrictIdIso)
 
 /-- Left Kan extension along an isomorphism of simplicial categories is restriction along its
 inverse. -/
@@ -314,7 +289,7 @@ theorem markedStraighteningProductPointComparison_cartesianEquivalence
     MarkedSimplicialPresheafDiagram.component_id]
   have hIso : IsIso (MarkedSimplicialPresheafDiagram.component
       (markedStraighteningProductPointIso φ M K).hom x) :=
-    inferInstanceAs (IsIso ((MarkedSimplicialPresheafDiagram.eval x).map
+    inferInstanceAs (IsIso ((MarkedSimplicialPresheafDiagram.evaluateAt x).map
       (markedStraighteningProductPointIso φ M K).hom))
   have hK : MarkedSimplicialPresheafDiagram.component
       (pointEvaluationAssemble (markedPointStraighteningComparison K))
