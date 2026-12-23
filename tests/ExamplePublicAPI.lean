@@ -1477,3 +1477,17 @@ example : List Lean.Name :=
     ``isRightAnodyne_of_section_fixedHomotopy,
     ``exists_fiberwiseHomotopy_section_not_leftAnodyne,
     ``exists_fiberwiseHomotopy_section_not_rightAnodyne]
+
+-- OpposedUnstraighteningQuillen (HTT Remark 3.2.5.1)
+example : List Lean.Name :=
+  [``HigherToposTheory.RelativeNerve.straighteningDiagram,
+    ``HigherToposTheory.RelativeNerve.unstraighteningDiagram,
+    ``HigherToposTheory.RelativeNerve.straighteningDiagramAdjunction,
+    ``HigherToposTheory.RelativeNerve.unstraighteningDiagramOppositeIso,
+    ``HigherToposTheory.RelativeNerve.unstraighteningDiagramLeftIso,
+    ``HigherToposTheory.RelativeNerve.isQuillenAdjunction_straighteningDiagram,
+    ``HigherToposTheory.RelativeNerve.exists_straighteningDiagramQuillenAdjunction,
+    ``HigherToposTheory.RelativeNerve.relativeNerveToUnstraighteningDiagram,
+    ``HigherToposTheory.RelativeNerve.oppositeOver_map_relativeNerveToUnstraighteningDiagram,
+    ``HigherToposTheory.RelativeNerve.relativeNerveToUnstraighteningDiagram_cocartesianEquivalence,
+    ``HigherToposTheory.RelativeNerve.relativeNerveToUnstraighteningDiagram_cocartesianEquivalence_of_isFibrant]
