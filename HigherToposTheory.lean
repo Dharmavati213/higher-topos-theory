@@ -1399,6 +1399,8 @@ public import HigherToposTheory.Chapter7.SimplicialPresheafCellularModel
 public import HigherToposTheory.Chapter7.LeftAdjointableSquares
 public import HigherToposTheory.Chapter7.ProductFiniteLimits
 public import HigherToposTheory.Chapter7.SpacesOverBaseModel
+public import HigherToposTheory.Chapter7.FilteredColimitsOfLocalizations
+public import HigherToposTheory.Chapter7.ToposFilteredColimits
 public import HigherToposTheory.Chapter1.KappaGoodCellTreePresentation
 public import HigherToposTheory.Chapter5.SiftedSimplicialSets
 public import HigherToposTheory.Chapter5.SiftedSimplexCategory
@@ -1690,3 +1692,12 @@ public import HigherToposTheory.Chapter5.PrecompositionTransport
 public import HigherToposTheory.Chapter6.HypercompleteMorphisms
 public import HigherToposTheory.Chapter6.HypercompleteMorphismDescent
 public import HigherToposTheory.Chapter7.InfinityToposHypercompleteMorphisms
+public import HigherToposTheory.Chapter5.PresheafPresentability
+public import HigherToposTheory.Chapter5.CompactFilteredLifts
+public import HigherToposTheory.Chapter5.KappaFilteredColimitObjects
+public import HigherToposTheory.Chapter6.PullbackObjects
+public import HigherToposTheory.Chapter6.FiniteLimitsFromPullbacks
+public import HigherToposTheory.Chapter6.PresentableFullSubcategories
+public import HigherToposTheory.Chapter7.FilteredColimitPullbacks
+public import HigherToposTheory.Chapter7.KappaFilteredColimitPullbacks
+public import HigherToposTheory.Chapter7.GeometricMorphismImagePresentable
