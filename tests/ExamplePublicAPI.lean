@@ -1472,3 +1472,19 @@ example : List Lean.Name :=
     ``isRightAnodyne_of_section_fixedHomotopy,
     ``exists_fiberwiseHomotopy_section_not_leftAnodyne,
     ``exists_fiberwiseHomotopy_section_not_rightAnodyne]
+
+-- SemitoposSlices (HTT Definition 6.2.3.1, Remark 6.2.3.3)
+example : List Lean.Name :=
+  [``IsSemitopos,
+    ``isSemitopos_iff,
+    ``IsSemitopos.isEffectiveGroupoid_of_isCechNerve,
+    ``IsSemitopos.admitsSmallColimits,
+    ``IsSemitopos.isCartesianFibration_arrowTarget,
+    ``IsRightFibration.isLimitDiagram_iff_comp_horn₂₂,
+    ``IsRightFibration.isLimitDiagram_iff_comp_faceCospan,
+    ``IsRightFibration.isCartesianTransformation_iff_comp,
+    ``IsRightFibration.isCechNerve_iff_comp,
+    ``HasSmallUniversalColimits.simplicialOvercategory,
+    ``effectiveCechNerves_simplicialOvercategory,
+    ``IsSemitopos.simplicialOvercategory_of_point,
+    ``IsSemitopos.simplicialOvercategory]
