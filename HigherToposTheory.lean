@@ -1792,6 +1792,8 @@ public import HigherToposTheory.Chapter7.ClosedSubtoposPullbackSheaves
 public import HigherToposTheory.Chapter6.LocalicTopoi
 public import HigherToposTheory.Chapter6.PosetNerveFunctors
 public import HigherToposTheory.Chapter6.ZeroTopoiGeometricMorphisms
+public import HigherToposTheory.Chapter1.ReedyModelStructure
+public import HigherToposTheory.Chapter1.ReedyCoendQuillenBifunctor
 public import HigherToposTheory.Chapter6.CotopologicalLocalizations
 public import HigherToposTheory.Chapter6.CotopologicalEffectiveEpimorphisms
 public import HigherToposTheory.Chapter6.SliceProducts

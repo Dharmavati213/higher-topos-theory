@@ -1719,3 +1719,20 @@ example : List Lean.Name :=
     ``isGeometricPushforward_of_categoricalEquivalences,
     ``isGeometricPushforward_iff_exists_geometricMorphism, ``functorOfVertex_geometricVertex,
     ``productGeometricMorphism, ``factorInclusion]
+-- ReedyModelStructure and ReedyCoendQuillenBifunctor
+example : List Lean.Name :=
+  [``HigherToposTheory.ReedyCategory.HasTrivialEndomorphisms,
+    ``HigherToposTheory.ReedyCategory.hasTrivialEndomorphisms_toBookReedyCategory,
+    ``HigherToposTheory.ReedyCategory.simplexReedyCategory_hasTrivialEndomorphisms,
+    ``HigherToposTheory.ReedyCategory.relativeMatchingMap,
+    ``HigherToposTheory.ReedyCategory.reedyCofibrations,
+    ``HigherToposTheory.ReedyCategory.reedyFibrations,
+    ``HigherToposTheory.ReedyCategory.reedyTrivialCofibrations_iff,
+    ``HigherToposTheory.ReedyCategory.reedyTrivialFibrations_iff,
+    ``HigherToposTheory.ReedyCategory.reedyModelCategory,
+    ``HigherToposTheory.ReedyCategory.reedyModelCategoryAxioms,
+    ``HigherToposTheory.ReedyCategory.exists_reedyModelCategory,
+    ``HigherToposTheory.ReedyCategory.coendBifunctor,
+    ``HigherToposTheory.ReedyCategory.coendBifunctorIsoCoequalizer,
+    ``HigherToposTheory.ReedyCategory.pushoutProductModelAxiom_coendBifunctor,
+    ``HigherToposTheory.ReedyCategory.isLeftQuillenBifunctor_coendBifunctor]
