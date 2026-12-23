@@ -69,7 +69,7 @@ theorem mono_of_fullyFaithful (i : A ⟶ D) (hi : ∀ x y, IsIso (i.map x y))
   rfl
 
 /-- The vertices of the unit are the objects of the realization. -/
-theorem coherentNerveVertexEquiv_unit {X : SSet.{u}} (x : X _⦋0⦌) :
+theorem coherentNerveVertexEquiv_realizationUnit {X : SSet.{u}} (x : X _⦋0⦌) :
     coherentNerveVertexEquiv (coherentRealization.obj X)
       ((coherentRealizationAdjunction.unit.app X).app (op ⦋0⦌) x) =
       RightMappingComparison.vertex coherentRealization coherentRealizationObjectsIso x := by
@@ -95,7 +95,7 @@ theorem exists_nerve_lift (i : A ⟶ D) (hi : ∀ x y, IsIso (i.map x y)) {X : S
   have hΦ (x : X _⦋0⦌) : coherentNerveVertexEquiv D (χ.app (op ⦋0⦌) x) =
       Φ.obj (RightMappingComparison.vertex coherentRealization
         coherentRealizationObjectsIso x) := by
-    rw [← coherentNerveVertexEquiv_unit, ← coherentNerveVertexEquiv_naturality]
+    rw [← coherentNerveVertexEquiv_realizationUnit, ← coherentNerveVertexEquiv_naturality]
     exact congrArg _ (congrArg (fun f : X ⟶ _ ↦ f.app (op ⦋0⦌) x) hχ)
   have ho (b : coherentRealization.obj X) : ∃ a : A, Φ.obj b = i.obj a := by
     let x := coherentRealizationObjectsIso.hom.app X b

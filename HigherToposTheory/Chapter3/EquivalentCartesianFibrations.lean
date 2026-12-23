@@ -3,7 +3,8 @@ module
 public import HigherToposTheory.Chapter2.CartesianFibrations
 public import HigherToposTheory.Chapter2.HomotopicMorphisms
 public import HigherToposTheory.Chapter2.SimplicialFactorizations
-import HigherToposTheory.Chapter3.CartesianFibrationEquivalenceCriteria
+import all HigherToposTheory.Chapter3.CartesianFibrationEquivalenceCriteria
+import HigherToposTheory.Chapter3.CartesianCategoricalFibrationsArbitraryBase
 import HigherToposTheory.Chapter3.CartesianStrongInverse
 import HigherToposTheory.Chapter3.CartesianCategoricalEquivalenceBaseChange
 import HigherToposTheory.Chapter3.MarkedCartesianMaps
@@ -72,6 +73,16 @@ theorem of_iso {p : X ⟶ S} {q : Y ⟶ S} (e : X ≅ Y) (h : e.hom ≫ q = p) :
     CartesianFibrationsEquivalent p q :=
   ⟨e.hom, h, fun a ha ↦ MarkedSSet.isCartesianEdge_iso_hom (Over.isoMk e h) a ha,
     .of_isIso e.hom⟩
+
+/-- Equivalent Cartesian fibrations have equivalent pullbacks. -/
+theorem pullback_snd {p : X ⟶ S} {q : Y ⟶ S} (hp : IsCartesianFibration p)
+    (hq : IsCartesianFibration q) (h : CartesianFibrationsEquivalent p q) {T : SSet.{u}}
+    (g : T ⟶ S) : CartesianFibrationsEquivalent (pullback.snd p g) (pullback.snd q g) := by
+  obtain ⟨f, hf, hfe, hfc⟩ := h
+  exact ⟨baseChangeMap hf g, baseChangeMap_snd hf g, hp.isCartesianEdge_comp_baseChangeMap hf g hfe,
+    .of_categoricalEquivalences _ (categoricalEquivalences_baseChangeMap_of_categoricalFibrations
+      hp.categoricalFibrations_of_arbitrary_base hq.categoricalFibrations_of_arbitrary_base
+      hf hfc.categoricalEquivalences g)⟩
 
 /-- Pullbacks of a Cartesian fibration along homotopic maps are equivalent. -/
 theorem pullback_of_areHomotopic {E T : SSet.{u}} [T.Quasicategory] {q : E ⟶ T}

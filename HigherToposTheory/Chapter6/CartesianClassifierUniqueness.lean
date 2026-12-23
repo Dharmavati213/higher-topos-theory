@@ -34,6 +34,8 @@ printed p. 211, PDF p. 229) for Cartesian fibrations. `Cat_∞ᵒᵖ` is `ambien
   simplicial sets in the larger universe is classified by a functor to `Cat_∞ᵒᵖ` if and only if its
   fibers are essentially small, and `ClassifiesLargeCartesianFibration.areHomotopic` is the
   uniqueness.
+* `IsUniversalCartesianFibration.exists_equivalence`: the property (∗') determines `Cat_∞ᵒᵖ` and
+  the universal Cartesian fibration up to equivalence.
 
 ## Method
 
@@ -198,7 +200,7 @@ private theorem nerveVertex_homEquiv {S : SSet.{u}} {D : SmallSimplicialCategory
     coherentNerveVertexEquiv D
       ((coherentRealizationAdjunction.homEquiv S D Φ).app (op ⦋0⦌) x) =
       Φ.obj (realizationVertex (SSet.yonedaEquiv.symm x)) := by
-  rw [unit_comp_nerve, realizationVertex_eq, ← coherentNerveVertexEquiv_unit,
+  rw [unit_comp_nerve, realizationVertex_eq, ← coherentNerveVertexEquiv_realizationUnit,
     ← coherentNerveVertexEquiv_naturality]
   rfl
 
@@ -373,6 +375,64 @@ theorem exists_classifiesLargeCartesianFibration_iff {X S : SSet.{v + 1}} {p : X
       obtain ⟨Q, f, hf⟩ := (isEssentiallySmallQuasicategory_iff_exists_ulift _).1 (h s)
       exact ⟨Q, trivial, f, hf⟩
     exact ⟨χ, hp, hχ⟩
+
+/-! ### The universal property determines `Cat_∞ᵒᵖ` -/
+
+/-- The property (∗') of a map `r : Z ⟶ T`: it is a Cartesian fibration, a Cartesian fibration `p`
+is equivalent to a pullback of `r` if and only if the fibers of `p` are essentially small, and the
+map along which `r` is pulled back is unique up to homotopy. -/
+@[expose] def IsUniversalCartesianFibration {Z T : SSet.{v + 1}} (r : Z ⟶ T) : Prop :=
+  IsCartesianFibration r ∧ ∀ ⦃X S : SSet.{v + 1}⦄ (p : X ⟶ S), IsCartesianFibration p →
+    ((∃ χ : S ⟶ T, CartesianFibrationsEquivalent p (pullback.snd r χ)) ↔
+      ∀ s : (Δ[0] : SSet.{v + 1}) ⟶ S, IsEssentiallySmallQuasicategory.{v} (pullback p s)) ∧
+    ∀ χ₀ χ₁ : S ⟶ T, CartesianFibrationsEquivalent p (pullback.snd r χ₀) →
+      CartesianFibrationsEquivalent p (pullback.snd r χ₁) → AreHomotopic χ₀ χ₁
+
+/-- The universal Cartesian fibration over `Cat_∞ᵒᵖ` has the property (∗'). -/
+theorem isUniversalCartesianFibration_ambient :
+    IsUniversalCartesianFibration.{v} ambientUniversalProjection.{v}.hom :=
+  ⟨isCartesianFibration_ambientUniversalProjection, fun _ _ _ hp ↦
+    ⟨(exists_congr fun _ ↦ ⟨fun h ↦ ⟨hp, h⟩, fun h ↦ h.2⟩).trans
+      (exists_classifiesLargeCartesianFibration_iff hp),
+    fun _ _ h₀ h₁ ↦ ClassifiesLargeCartesianFibration.areHomotopic ⟨hp, h₀⟩ ⟨hp, h₁⟩⟩⟩
+
+namespace IsUniversalCartesianFibration
+
+variable {Z T Z' T' : SSet.{v + 1}} {r : Z ⟶ T} {r' : Z' ⟶ T'}
+
+private theorem equivalent_pullback_id {X S : SSet.{u}} (p : X ⟶ S) :
+    CartesianFibrationsEquivalent p (pullback.snd p (𝟙 S)) :=
+  .of_iso (asIso (pullback.fst p (𝟙 S))).symm (by
+    rw [Iso.symm_hom, asIso_inv, IsIso.inv_comp_eq, pullback.condition, Category.comp_id])
+
+private theorem exists_classifier (hr : IsUniversalCartesianFibration.{v} r)
+    (hr' : IsUniversalCartesianFibration.{v} r') :
+    ∃ f : T ⟶ T', CartesianFibrationsEquivalent r (pullback.snd r' f) :=
+  ((hr'.2 r hr.1).1).2 (((hr.2 r hr.1).1).1 ⟨𝟙 T, equivalent_pullback_id r⟩)
+
+private theorem comp_areHomotopic_id (hr : IsUniversalCartesianFibration.{v} r)
+    (hr' : IsUniversalCartesianFibration.{v} r') {f : T ⟶ T'} {g : T' ⟶ T}
+    (hf : CartesianFibrationsEquivalent r (pullback.snd r' f))
+    (hg : CartesianFibrationsEquivalent r' (pullback.snd r g)) : AreHomotopic (f ≫ g) (𝟙 T) := by
+  have hg' := isCartesianFibration_of_isPullback (IsPullback.of_hasPullback r g) hr.1
+  refine (hr.2 r hr.1).2 _ _ ?_ (equivalent_pullback_id r)
+  exact (hf.trans (hg.pullback_snd hr'.1 hg' f)).trans
+    (.of_iso (pullbackLeftPullbackSndIso r g f) (pullbackLeftPullbackSndIso_hom_snd r g f))
+
+/-- **The last statement of HTT Remark 3.3.2.3.** The property (∗') determines the base and the
+fibration up to equivalence. In particular it characterizes `Cat_∞ᵒᵖ` and the universal Cartesian
+fibration, by `isUniversalCartesianFibration_ambient`. -/
+theorem exists_equivalence [T.Quasicategory] [T'.Quasicategory]
+    (hr : IsUniversalCartesianFibration.{v} r) (hr' : IsUniversalCartesianFibration.{v} r') :
+    ∃ f : T ⟶ T', SimplicialMap.IsCategoricalEquivalence f ∧
+      CartesianFibrationsEquivalent r (pullback.snd r' f) := by
+  obtain ⟨f, hf⟩ := hr.exists_classifier hr'
+  obtain ⟨g, hg⟩ := hr'.exists_classifier hr
+  exact ⟨f, .of_categoricalEquivalences _ ((categoricalEquivalences_iff_exists_inverse f).2 ⟨g,
+    (areHomotopic_iff_functionSpaceIsoClass_eq _ _).1 (hr.comp_areHomotopic_id hr' hf hg),
+    (areHomotopic_iff_functionSpaceIsoClass_eq _ _).1 (hr'.comp_areHomotopic_id hr hg hf)⟩), hf⟩
+
+end IsUniversalCartesianFibration
 
 /-! ### Small Cartesian fibrations -/
 

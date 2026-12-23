@@ -74,7 +74,7 @@ abbrev labelCategory : SmallSimplicialCategory.{u} := EnrichedCat.of SSet.{u} (L
 variable {val}
 
 /-- The object of `labelCategory val` given by an index. -/
-abbrev label (t : T) : labelCategory val := op (show LabelObj val from t)
+abbrev memberLabel (t : T) : labelCategory val := op (show LabelObj val from t)
 
 /-- The marked simplicial set at an object of `labelCategory val`. -/
 abbrev labelValue (x : labelCategory val) : MarkedSSet.{u} :=

@@ -141,7 +141,7 @@ variable (val) (R : MarkedSimplicialPresheafDiagram B)
 
 /-- The object given by the value of a diagram. -/
 private abbrev valueLabel (b : B) : labelCategory (Sum.elim val R.value) :=
-  label (val := Sum.elim val R.value) (Sum.inr b)
+  memberLabel (val := Sum.elim val R.value) (Sum.inr b)
 
 private abbrev valueLabelMap (x y : B) :
     (x ⟶[SSet.{u}] y) ⟶ (valueLabel val R x ⟶[SSet.{u}] valueLabel val R y) :=
@@ -158,9 +158,9 @@ private theorem lact_valueLabelMap (x y : B) {d : SimplexCategoryᵒᵖ}
 set_option backward.isDefEq.respectTransparency false in
 /-- A marked diagram as a functor to the category of its values, enlarged by a further family. -/
 def diagramLabel : B ⟶ labelCategory (Sum.elim val R.value) where
-  obj b := label (val := Sum.elim val R.value) (Sum.inr b)
-  map x y := labelHom (val := Sum.elim val R.value) (x := label (Sum.inr x))
-    (y := label (Sum.inr y)) (K := x ⟶[SSet.{u}] y) (R.action x y)
+  obj b := memberLabel (val := Sum.elim val R.value) (Sum.inr b)
+  map x y := labelHom (val := Sum.elim val R.value) (x := memberLabel (Sum.inr x))
+    (y := memberLabel (Sum.inr y)) (K := x ⟶[SSet.{u}] y) (R.action x y)
   map_id x := by
     apply hom_ext_lact
     rintro d ⟨⟩ v
@@ -180,7 +180,7 @@ def diagramLabel : B ⟶ labelCategory (Sum.elim val R.value) where
     rw [lact_valueLabelMap val R y z, lact_valueLabelMap val R x y] at h₃
     exact h₁.trans (h₂.trans h₃.symm)
 
-/-- The diagram of a label functor is the original diagram. -/
+/-- The diagram of the functor `diagramLabel val R` is the original diagram. -/
 def restrictDiagramLabelIso : (MarkedSimplicialPresheafDiagram.restrict (diagramLabel val R)).obj
     (labelEvaluation (Sum.elim val R.value)) ≅ R :=
   MarkedSimplicialPresheafDiagram.isoOfValues _ _ (fun b ↦ Iso.refl (R.value b)) fun x y ↦ by
@@ -209,7 +209,8 @@ set_option backward.isDefEq.respectTransparency false in
 /-- The fully faithful inclusion of the opposite of the simplicial category of small
 quasicategories into its enlargement by a further family of marked simplicial sets. -/
 def ambientInclusion : ambientOppositeQuasicategories.{u} ⟶ labelCategory (ambientSum.{u} val) where
-  obj x := label (val := ambientSum.{u} val) (Sum.inl (show SmallQuasicategory.{u}ᵒᵖ from x).unop)
+  obj x := memberLabel (val := ambientSum.{u} val)
+    (Sum.inl (show SmallQuasicategory.{u}ᵒᵖ from x).unop)
   map x y := 𝟙 (x ⟶[SSet.{u + 1}] y)
   map_id x := Category.comp_id _
   map_comp x y z := by
