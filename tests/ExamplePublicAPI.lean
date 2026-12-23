@@ -1720,5 +1720,26 @@ example : List Lean.Name :=
     ``HigherToposTheory.EnrichedModel.exists_diagram_iso_underlyingDiagram,
     ``HigherToposTheory.EnrichedModel.rel_ofFunctor_of_diagram_iso,
     ``HigherToposTheory.EnrichedModel.diagram_iso_of_rel,
+    ``HigherToposTheory.EnrichedModel.restrictionLocalization_isEquivalence_of_isCombinatorial,
+    ``HigherToposTheory.EnrichedModel.nonempty_iso_restriction_iff,
+    ``HigherToposTheory.EnrichedModel.exists_iso_restriction,
+    ``HigherToposTheory.EnrichedModel.exists_diagramClasses_equiv_of_isCofibrant,
     ``HigherToposTheory.EnrichedModel.exists_diagramClasses_equiv,
     ``HigherToposTheory.EnrichedModel.exists_diagramClasses_equiv_of_restriction]
+
+-- RestrictionQuillenEquivalence (HTT Proposition A.3.3.8)
+example : List Lean.Name :=
+  [``HigherToposTheory.RestrictionEquivalence.isQuillenEquivalence_projective,
+    ``HigherToposTheory.RestrictionEquivalence.isQuillenEquivalence_injective,
+    ``HigherToposTheory.RestrictionEquivalence.isQuillenEquivalence_projective_of_isCombinatorial,
+    ``HigherToposTheory.RestrictionEquivalence.isQuillenEquivalence_injective_of_isCombinatorial,
+    ``HigherToposTheory.RestrictionEquivalence.extensionLeft_weakEquivalenceCriterion,
+    ``HigherToposTheory.RestrictionEquivalence.restriction_weakEquivalenceCriterion_injective,
+    ``HigherToposTheory.RestrictionEquivalence.restrictionLocalization,
+    ``HigherToposTheory.RestrictionEquivalence.restrictionLocalization_isEquivalence,
+    ``HigherToposTheory.RestrictionEquivalence.extensionLeft_weakEquivalenceCriterion_of_hom,
+    ``HigherToposTheory.RestrictionEquivalence.unit_mem_diagramWeakEquivalences,
+    ``HigherToposTheory.RestrictionEquivalence.weakEquivalence_component_of_essSurj,
+    ``HigherToposTheory.RestrictionEquivalence.restrictionCompIso,
+    ``HigherToposTheory.RestrictionEquivalence.prodEnrichment,
+    ``HigherToposTheory.IsQuillenAdjunction.weakEquivalenceCriterion_of_comp_right]
