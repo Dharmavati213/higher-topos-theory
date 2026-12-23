@@ -17,6 +17,7 @@ import HigherToposTheory.Chapter5.SiftedPresheafGeneration
 import HigherToposTheory.Chapter5.AdjointColimitPreservation
 import HigherToposTheory.Chapter5.PrintedYonedaFullFaithfulness
 import HigherToposTheory.Chapter7.SheafStalks
+import all HigherToposTheory.Chapter5.FactorizationSystems
 import all HigherToposTheory.Chapter5.FreeCocompletionProperty
 import all HigherToposTheory.Chapter5.GeneratedCocompletion
 import all HigherToposTheory.Chapter5.FullSubcategoryCocompletion
@@ -100,6 +101,29 @@ private theorem liftEdge_comp {X Y : SSet.{u + 1}} (f : (Δ[1] : SSet.{u + 1}) �
     uliftStdMapEquiv.{u + 1, u + 2} ⦋1⦌ X f ≫ Up.map g =
       uliftStdMapEquiv.{u + 1, u + 2} ⦋1⦌ Y (f ≫ g) := by
   rw [uliftStdMapEquiv_apply, uliftStdMapEquiv_apply, Category.assoc, Functor.map_comp]
+
+/-- An isomorphism in the homotopy category is represented by an equivalence. -/
+private theorem exists_equivalenceEdge {X : SSet.{v}} [X.Quasicategory] {x y : X.HomotopyCategory}
+    (t : x ≅ y) : ∃ f : (Δ[1] : SSet.{v}) ⟶ X, IsEquivalenceEdge f ∧
+      edgeSource f = HomotopyCategory.objEquiv x ∧ edgeTarget f = HomotopyCategory.objEquiv y := by
+  obtain ⟨w, hw⟩ :=
+    LeanFormalizations.Quasicategories.exists_edge_of_homotopyCategory_hom t.hom
+  have hi : IsIso (HomotopyCategory.homMk w) := by rw [hw]; infer_instance
+  have hf : SSet.yonedaEquiv (SSet.yonedaEquiv.symm w.edge) = w.edge :=
+    Equiv.apply_symm_apply _ _
+  refine ⟨SSet.yonedaEquiv.symm w.edge, isIso_homMk_of_edge_eq w _ hf.symm hi, ?_, ?_⟩
+  · exact (edgeSource_eq_d1 _).trans ((congrArg _ hf).trans w.src_eq)
+  · exact (edgeTarget_eq_d0 _).trans ((congrArg _ hf).trans w.tgt_eq)
+
+private theorem edge_cylinder {X Y : SSet.{v}} (U : X ⊗ (Δ[1] : SSet.{v}) ⟶ Y) (x : X _⦋0⦌) :
+    edgeSource (lift (SSet.const x) (𝟙 (Δ[1] : SSet.{v})) ≫ U) = (ι₀ ≫ U).app (op ⦋0⦌) x ∧
+      edgeTarget (lift (SSet.const x) (𝟙 (Δ[1] : SSet.{v})) ≫ U) = (ι₁ ≫ U).app (op ⦋0⦌) x := by
+  have h (i : Fin 2) : (SSet.const x : (Δ[1] : SSet.{v}) ⟶ X).app (op ⦋0⦌)
+      (stdSimplex.obj₀Equiv.symm i) = x := by
+    simp [SSet.const]
+  constructor
+  · exact congrArg (U.app (op ⦋0⦌)) (Prod.ext (h 0) rfl)
+  · exact congrArg (U.app (op ⦋0⦌)) (Prod.ext (h 1) rfl)
 
 variable {A : SSet.{u}} {R : DiagramCollection ((SSet.uliftFunctor.{u + 1, u}).obj A)}
   {S : Set ((Δ[1] : SSet.{u + 1}) ⟶ printedPresheaves A)} {E : SSet.{u + 2}} [E.Quasicategory]
@@ -294,6 +318,327 @@ private theorem carriesToColimits_reflector (hS : PresentsRelations R S)
     hm.diagram_eq z).1 ?_
   exact (hm.sectionSpaceRestriction_iff hc _).2
     ((mem_fullSubcategory_obj_zero _ _).1 z.property f hf)
+
+/-- A functor with values in an enlargement `E` of `D` which carries `j` into `D` and preserves the
+colimits indexed by `𝒦` comes from a functor with values in `D`, when these colimits generate its
+source. -/
+private theorem exists_descend {C P D : SSet.{u + 1}} [P.Quasicategory] [D.Quasicategory]
+    {j : C ⟶ P} (hgen : IsColimitGenerated 𝒦 j) (hD : AdmitsColimitsIndexedBy 𝒦 D)
+    {e : Up.obj D ⟶ E} (hff : SimplicialMap.IsFullyFaithful e)
+    (he : ∀ {K : SSet.{u + 1}} (q : simplicialRightCone K ⟶ D),
+      IsColimitDiagram (liftCone.{u + 1, u + 2} q ≫ e) ↔ IsColimitDiagram q)
+    {Φ : Up.obj P ⟶ E}
+    (hΦ : ∀ ⦃K⦄, 𝒦 K → ∀ q : simplicialRightCone K ⟶ P, IsColimitDiagram q →
+      IsColimitDiagram (liftCone.{u + 1, u + 2} q ≫ Φ))
+    {g₀ : C ⟶ D} (hg : AreHomotopic (Up.map j ≫ Φ) (Up.map g₀ ≫ e)) :
+    ∃ g : P ⟶ D, PreservesColimitsIndexedBy 𝒦 g ∧ AreHomotopic (j ≫ g) g₀ := by
+  let : (Up.obj D).Quasicategory :=
+    (LeanFormalizations.Quasicategories.quasicategory_ulift_iff D).2 inferInstance
+  let T : ObjectProperty P.HomotopyCategory := fun x ↦ ∃ a : (Up.obj D) _⦋0⦌,
+      Nonempty (HomotopyCategory.mk (e.app (op ⦋0⦌) a) ≅ HomotopyCategory.mk
+        (Φ.app (op ⦋0⦌) (ULift.up (HomotopyCategory.objEquiv x))))
+  have hT : T.IsClosedUnderIsomorphisms := ⟨by
+    rintro x y t ⟨a, ⟨s⟩⟩
+    obtain ⟨f, hf, hx, hy⟩ := exists_equivalenceEdge t
+    let : (Up.obj P).Quasicategory :=
+      (LeanFormalizations.Quasicategories.quasicategory_ulift_iff P).2 inferInstance
+    obtain ⟨r⟩ := edgeIso_of_invStruct _
+      ((isIso_homMk_iff_nonempty_invStruct _).1
+        (mapEdge_equivalence (isEquivalenceEdge_lift hf) Φ))
+    rw [← hx] at s
+    refine ⟨a, ⟨s ≪≫ r ≪≫ eqToIso ?_⟩⟩
+    rw [← hy]
+    rfl⟩
+  have hv : ∀ x, T x := by
+    refine hgen T (fun s ↦ ?_) (fun K hK ↦ stableUnderColimitsOfShape_iff.2 fun q hq hk ↦ ?_)
+    · obtain ⟨t⟩ := hg.nonempty_vertex_iso (ULift.up s)
+      exact ⟨(Up.map g₀).app (op ⦋0⦌) (ULift.up s), ⟨t.symm⟩⟩
+    · obtain ⟨d', hd'⟩ := exists_areHomotopic_comp_of_forall_iso hff
+        (Up.map (simplicialRightConeDiagram.app K ≫ q) ≫ Φ) fun k ↦ hk k.down
+      obtain ⟨d, rfl⟩ :=
+        (LeanFormalizations.Quasicategories.fullyFaithfulSSetULift.{u + 1, u + 2}).map_surjective d'
+      obtain ⟨c, hc, hcol⟩ := hD hK d
+      have h₁ := (he c).2 hcol
+      have h₂ := hΦ hK q hq
+      obtain ⟨t⟩ := h₁.nonempty_apex_iso h₂ (by
+        rw [liftCone_diagram_assoc, liftCone_diagram_assoc, hc]
+        exact hd')
+      refine ⟨ULift.up (colimitConeApex c), ⟨eqToIso (congrArg HomotopyCategory.mk ?_) ≪≫ t ≪≫
+        eqToIso (congrArg HomotopyCategory.mk ?_)⟩⟩
+      · rw [← colimitConeApex_liftCone]
+        exact (SSet.yonedaEquiv_comp _ _).symm
+      · refine (SSet.yonedaEquiv_comp _ _).trans ?_
+        exact congrArg (Φ.app (op ⦋0⦌)) (colimitConeApex_liftCone q)
+  obtain ⟨g', hg'⟩ := exists_areHomotopic_comp_of_forall_iso hff Φ
+    fun x ↦ hv (HomotopyCategory.mk x.down)
+  obtain ⟨g, rfl⟩ :=
+    (LeanFormalizations.Quasicategories.fullyFaithfulSSetULift.{u + 1, u + 2}).map_surjective g'
+  refine ⟨g, fun K hK q hq ↦ ?_, ?_⟩
+  · have h₃ := (isColimitDiagram_comp_iff_of_areHomotopic hg' _).2 (hΦ hK q hq)
+    rw [← Category.assoc, ← liftCone_comp] at h₃
+    exact (he _).1 h₃
+  · apply AreHomotopic.of_uliftFunctor_map
+    apply AreHomotopic.of_comp_isFullyFaithful hff
+    refine AreHomotopic.trans ?_ hg
+    have := hg'.comp_left (Up.map j)
+    rw [← Category.assoc, ← Functor.map_comp] at this
+    exact this
+
+/-- The localized Yoneda embedding. -/
+private abbrev localYoneda (L : printedPresheaves A ⟶ (locals S : SSet.{u + 1})) :
+    (SSet.uliftFunctor.{u + 1, u}).obj A ⟶ (locals S : SSet.{u + 1}) :=
+  printedYonedaEmbedding A ≫ L
+
+/-- The subcategory of the local presheaves generated by the localized representable ones. -/
+private abbrev generated (𝒦 : ObjectProperty SSet.{u + 1})
+    (L : printedPresheaves A ⟶ (locals S : SSet.{u + 1})) :
+    (locals S : SSet.{u + 1}).Subcomplex :=
+  fullSubcategory (locals S : SSet.{u + 1}) (colimitClosure 𝒦 (localYoneda L))
+
+/-- The inclusion of the generated subcategory in the presheaves. -/
+private abbrev generatedι (𝒦 : ObjectProperty SSet.{u + 1})
+    (L : printedPresheaves A ⟶ (locals S : SSet.{u + 1})) :
+    (generated 𝒦 L : SSet.{u + 1}) ⟶ printedPresheaves A :=
+  (generated 𝒦 L).ι ≫ (locals S).ι
+
+private theorem isColimitDiagram_generatedι (h𝒦 : ∀ K, 𝒦 K → FunctorToTypes.Small.{u} K)
+    (hL : IsQuasicategoryLeftAdjoint L (locals S).ι)
+    (hF : PreservesColimitsIndexedBy smallShapes.{u, u + 2} F) (hFS : Inverts S F)
+    ⦃K : SSet.{u + 1}⦄ (hK : 𝒦 K) (q : simplicialRightCone K ⟶ (generated 𝒦 L : SSet.{u + 1}))
+    (hq : IsColimitDiagram q) :
+    IsColimitDiagram (liftCone.{u + 1, u + 2} q ≫ Up.map (generatedι 𝒦 L) ≫ F) := by
+  let : (printedPresheaves A).Quasicategory := quasicategory_ihom _ _
+  let : (locals S : SSet.{u + 1}).Quasicategory := fullSubcategory_quasicategory _
+  have h := preservesColimitsIndexedBy_colimitClosure_ι (admits_locals h𝒦 hL) (localYoneda L)
+    hK q hq
+  have := isColimitDiagram_liftCone_local hL hF hFS (h𝒦 K hK) h
+  rwa [Category.assoc, liftCone_comp, Category.assoc] at this
+
+/-- Every functor carrying the relations to colimit diagrams extends to the generated
+subcategory. -/
+private theorem exists_extension {D : SSet.{u + 1}} [D.Quasicategory]
+    (h𝒦 : ∀ K, 𝒦 K → FunctorToTypes.Small.{u} K)
+    (hL : IsQuasicategoryLeftAdjoint L (locals S).ι) (hD : AdmitsColimitsIndexedBy 𝒦 D)
+    {g : (SSet.uliftFunctor.{u + 1, u}).obj A ⟶ D} {e : Up.obj D ⟶ E}
+    (hff : SimplicialMap.IsFullyFaithful e)
+    (he : ∀ {K : SSet.{u + 1}} (q : simplicialRightCone K ⟶ D),
+      IsColimitDiagram (liftCone.{u + 1, u + 2} q ≫ e) ↔ IsColimitDiagram q)
+    (hF : PreservesColimitsIndexedBy smallShapes.{u, u + 2} F) (hFS : Inverts S F)
+    (hFg : AreHomotopic (PresheafAmbient.yoneda.{u, u + 2} A ≫ F) (Up.map g ≫ e)) :
+    ∃ f : (generated 𝒦 L : SSet.{u + 1}) ⟶ D, PreservesColimitsIndexedBy 𝒦 f ∧
+      AreHomotopic (toColimitClosure 𝒦 (localYoneda L) ≫ f) g := by
+  let : (printedPresheaves A).Quasicategory := quasicategory_ihom _ _
+  let : (locals S : SSet.{u + 1}).Quasicategory := fullSubcategory_quasicategory _
+  let : (generated 𝒦 L : SSet.{u + 1}).Quasicategory := fullSubcategory_quasicategory _
+  refine exists_descend (isColimitGenerated_toColimitClosure _) hD hff he
+    (isColimitDiagram_generatedι h𝒦 hL hF hFS) ?_
+  refine AreHomotopic.trans ?_ hFg
+  have := ((areHomotopic_reflector_comp hL hFS).comp_left (PresheafAmbient.yoneda.{u, u + 2} A))
+  rw [← Category.assoc, ← Functor.map_comp, toColimitClosure_ι_assoc, Category.assoc,
+    Functor.map_comp, Category.assoc]
+  exact this.symm
+
+/-- The presheaves whose localization lies in the generated subcategory. -/
+private abbrev preimage (𝒦 : ObjectProperty SSet.{u + 1})
+    (L : printedPresheaves A ⟶ (locals S : SSet.{u + 1})) :
+    ObjectProperty (printedPresheaves A).HomotopyCategory := fun x ↦
+  colimitClosure 𝒦 (localYoneda L)
+    (HomotopyCategory.mk (L.app (op ⦋0⦌) (HomotopyCategory.objEquiv x)))
+
+/-- The presheaves whose localization lies in the generated subcategory contain the representable
+ones and retract by localization onto the generated subcategory. The unit of the localization joins
+the two images of an object of `A`. -/
+private theorem exists_preimage_maps (𝒦 : ObjectProperty SSet.{u + 1})
+    (hL : IsQuasicategoryLeftAdjoint L (locals S).ι) :
+    ∃ (yB : (SSet.uliftFunctor.{u + 1, u}).obj A ⟶
+        (fullSubcategory (printedPresheaves A) (preimage 𝒦 L) : SSet.{u + 1}))
+      (q : (fullSubcategory (printedPresheaves A) (preimage 𝒦 L) : SSet.{u + 1}) ⟶
+        (generated 𝒦 L : SSet.{u + 1}))
+      (κ : (generated 𝒦 L : SSet.{u + 1}) ⟶
+        (fullSubcategory (printedPresheaves A) (preimage 𝒦 L) : SSet.{u + 1})),
+      yB ≫ (fullSubcategory (printedPresheaves A) (preimage 𝒦 L)).ι = printedYonedaEmbedding A ∧
+        κ ≫ (fullSubcategory (printedPresheaves A) (preimage 𝒦 L)).ι = generatedι 𝒦 L ∧
+        yB ≫ q = toColimitClosure 𝒦 (localYoneda L) ∧ AreHomotopic (κ ≫ q) (𝟙 _) ∧
+        ∀ a, ∃ w, edgeSource w = yB.app (op ⦋0⦌) a ∧
+          edgeTarget w =
+            κ.app (op ⦋0⦌) ((toColimitClosure 𝒦 (localYoneda L)).app (op ⦋0⦌) a) ∧
+          LocalEquivalences.IsLocalEquivalence S
+            (w ≫ (fullSubcategory (printedPresheaves A) (preimage 𝒦 L)).ι) ∧
+          IsEquivalenceEdge (w ≫ q) := by
+  let : (printedPresheaves A).Quasicategory := quasicategory_ihom _ _
+  let : (locals S : SSet.{u + 1}).Quasicategory := fullSubcategory_quasicategory _
+  let P := generated 𝒦 L
+  let : (P : SSet.{u + 1}).Quasicategory := fullSubcategory_quasicategory _
+  let B := fullSubcategory (printedPresheaves A) (preimage 𝒦 L)
+  let : (B : SSet.{u + 1}).Quasicategory := fullSubcategory_quasicategory _
+  have hιL := areHomotopic_ι_comp_reflector hL
+  let yB : (SSet.uliftFunctor.{u + 1, u}).obj A ⟶ (B : SSet.{u + 1}) :=
+    Subcomplex.lift (printedYonedaEmbedding A)
+      (range_le_fullSubcategory_of_vertices _ _ fun a ↦ colimitClosure_app _ a)
+  have hyB : yB ≫ B.ι = printedYonedaEmbedding A := Subcomplex.lift_ι _ _
+  let q : (B : SSet.{u + 1}) ⟶ (P : SSet.{u + 1}) := Subcomplex.lift (B.ι ≫ L)
+    (range_le_fullSubcategory_of_vertices _ _ fun b ↦
+      (mem_fullSubcategory_obj_zero (preimage 𝒦 L) _).1 b.property)
+  have hq : q ≫ P.ι = B.ι ≫ L := Subcomplex.lift_ι _ _
+  let κ : (P : SSet.{u + 1}) ⟶ (B : SSet.{u + 1}) := Subcomplex.lift (generatedι 𝒦 L)
+    (range_le_fullSubcategory_of_vertices _ _ fun p ↦ by
+      obtain ⟨t⟩ := hιL.nonempty_vertex_iso (P.ι.app (op ⦋0⦌) p)
+      exact (colimitClosure 𝒦 (localYoneda L)).prop_of_iso t.symm
+        ((mem_fullSubcategory_obj_zero _ _).1 p.property))
+  have hκ : κ ≫ B.ι = generatedι 𝒦 L := Subcomplex.lift_ι _ _
+  have hyq : yB ≫ q = toColimitClosure 𝒦 (localYoneda L) := by
+    rw [← cancel_mono P.ι, Category.assoc, hq, ← Category.assoc, hyB, toColimitClosure_ι]
+  have hκq : AreHomotopic (κ ≫ q) (𝟙 _) := by
+    apply AreHomotopic.of_comp_isFullyFaithful (isFullyFaithful_fullSubcategory_ι _)
+    rw [Category.assoc, hq, ← Category.assoc, hκ, Category.id_comp, Category.assoc]
+    have := hιL.comp_left P.ι
+    rwa [Category.comp_id] at this
+  refine ⟨yB, q, κ, hyB, hκ, hyq, hκq, fun a ↦ ?_⟩
+  obtain ⟨U, hU₀, hU₁, hU⟩ := hL.exists_unitCylinder
+  let x := (printedYonedaEmbedding A).app (op ⦋0⦌) a
+  let w := lift (SSet.const x) (𝟙 (Δ[1] : SSet.{u + 1})) ≫ U
+  have hw₀ : edgeSource w = x := by
+    exact (edge_cylinder U x).1.trans (by rw [hU₀]; rfl)
+  have hw₁ : edgeTarget w = (locals S).ι.app (op ⦋0⦌) (L.app (op ⦋0⦌) x) := by
+    exact (edge_cylinder U x).2.trans (by rw [hU₁]; rfl)
+  have hκa : (κ.app (op ⦋0⦌) ((toColimitClosure 𝒦 (localYoneda L)).app (op ⦋0⦌) a)).val =
+      (locals S).ι.app (op ⦋0⦌) (L.app (op ⦋0⦌) x) := by
+    have h : toColimitClosure 𝒦 (localYoneda L) ≫ κ ≫ B.ι =
+        (printedYonedaEmbedding A ≫ L) ≫ (locals S).ι := by
+      rw [hκ, toColimitClosure_ι_assoc]
+    exact ConcreteCategory.congr_hom (congr_app h (op ⦋0⦌)) a
+  have hx₁ := (mem_fullSubcategory_obj_zero _ _).1
+    (κ.app (op ⦋0⦌) ((toColimitClosure 𝒦 (localYoneda L)).app (op ⦋0⦌) a)).property
+  let w' : (Δ[1] : SSet.{u + 1}) ⟶ (B : SSet.{u + 1}) := Subcomplex.lift w
+    (range_le_fullSubcategory_of_vertices _ _ fun v ↦ by
+      obtain ⟨i, rfl⟩ := stdSimplex.obj₀Equiv.symm.surjective v
+      fin_cases i
+      · change preimage 𝒦 L (HomotopyCategory.mk (edgeSource w))
+        rw [hw₀]
+        exact colimitClosure_app _ a
+      · change preimage 𝒦 L (HomotopyCategory.mk (edgeTarget w))
+        rw [hw₁]
+        rwa [hκa] at hx₁)
+  have hw' : w' ≫ B.ι = w := Subcomplex.lift_ι _ _
+  have hs : edgeSource w' = yB.app (op ⦋0⦌) a := Subtype.ext hw₀
+  have ht : edgeTarget w' =
+      κ.app (op ⦋0⦌) ((toColimitClosure 𝒦 (localYoneda L)).app (op ⦋0⦌) a) :=
+    Subtype.ext (hw₁.trans hκa.symm)
+  refine ⟨w', hs, ht, ?_, isEquivalenceEdge_of_comp_ι ?_⟩
+  · rw [hw']
+    exact (hU x).1
+  · rw [Category.assoc, hq, ← Category.assoc, hw']
+    exact (hU x).2
+
+private theorem isIsoAt_whiskerRight {X Y Z : SSet.{v}} (κ : X ⟶ Y)
+    (H : Y ⊗ (Δ[1] : SSet.{v}) ⟶ Z) (p : X _⦋0⦌) :
+    IsIsoAt (κ ▷ (Δ[1] : SSet.{v}) ≫ H) p ↔ IsIsoAt H (κ.app (op ⦋0⦌) p) := by
+  have h : lift (SSet.const p) (𝟙 (Δ[1] : SSet.{v})) ≫ κ ▷ (Δ[1] : SSet.{v}) ≫ H =
+      lift (SSet.const (κ.app (op ⦋0⦌) p)) (𝟙 (Δ[1] : SSet.{v})) ≫ H := by
+    rw [← Category.assoc, lift_whiskerRight, SSet.const_comp]
+  change IsEquivalenceEdge (lift (SSet.const p) (𝟙 (Δ[1] : SSet.{v})) ≫ κ ▷ _ ≫ H) ↔
+    IsEquivalenceEdge (lift (SSet.const (κ.app (op ⦋0⦌) p)) (𝟙 (Δ[1] : SSet.{v})) ≫ H)
+  rw [h]
+
+/-- A transformation between functors which preserve the colimits indexed by `𝒦` is an
+equivalence, when it is one on objects which generate its source under these colimits. -/
+private theorem areHomotopic_of_isColimitGenerated {C P : SSet.{u + 1}} [P.Quasicategory]
+    {j : C ⟶ P} (hgen : IsColimitGenerated 𝒦 j)
+    {H : Up.obj P ⊗ (Δ[1] : SSet.{u + 2}) ⟶ E}
+    (h₀ : ∀ ⦃K⦄, 𝒦 K → ∀ q : simplicialRightCone K ⟶ P, IsColimitDiagram q →
+      IsColimitDiagram (liftCone.{u + 1, u + 2} q ≫ ι₀ ≫ H))
+    (h₁ : ∀ ⦃K⦄, 𝒦 K → ∀ q : simplicialRightCone K ⟶ P, IsColimitDiagram q →
+      IsColimitDiagram (liftCone.{u + 1, u + 2} q ≫ ι₁ ≫ H))
+    (hj : ∀ a, IsIsoAt H (ULift.up (j.app (op ⦋0⦌) a))) :
+    AreHomotopic (ι₀ ≫ H) (ι₁ ≫ H) := by
+  let : (Up.obj P).Quasicategory :=
+    (LeanFormalizations.Quasicategories.quasicategory_ulift_iff _).2 inferInstance
+  let T : ObjectProperty P.HomotopyCategory := fun x ↦
+    IsIsoAt H (ULift.up (HomotopyCategory.objEquiv x))
+  have hT : T.IsClosedUnderIsomorphisms := ⟨by
+    rintro x y t hx
+    obtain ⟨w, hw, hwx, hwy⟩ := exists_equivalenceEdge t
+    have h := isEquivalenceEdge_lift hw
+    have := isIsoAt_source_iff_target (H := H) (mapEdge_equivalence h _)
+      (mapEdge_equivalence h _)
+    change IsIsoAt H (ULift.up (edgeSource w)) ↔ IsIsoAt H (ULift.up (edgeTarget w)) at this
+    rw [hwx, hwy] at this
+    exact this.1 hx⟩
+  have hall : ∀ x, T x := by
+    refine hgen T hj fun K hK ↦ stableUnderColimitsOfShape_iff.2 fun c hc hk ↦ ?_
+    have := isIsoAt_colimitConeApex (H := H) (q := liftCone.{u + 1, u + 2} c)
+      (h₀ hK c hc) (h₁ hK c hc) (by
+        rw [liftCone_diagram]
+        exact fun k ↦ hk k.down)
+    rwa [colimitConeApex_liftCone] at this
+  exact areHomotopic_of_forall_isIsoAt (H := H) fun x ↦ hall (HomotopyCategory.mk x.down)
+
+/-- A functor on the generated subcategory which preserves the colimits indexed by `𝒦` is the
+restriction of the functor on presheaves which it determines. -/
+private theorem areHomotopic_generatedι {D : SSet.{u + 1}} [D.Quasicategory]
+    (h𝒦 : ∀ K, 𝒦 K → FunctorToTypes.Small.{u} K)
+    (hL : IsQuasicategoryLeftAdjoint L (locals S).ι) {e : Up.obj D ⟶ E}
+    (he : ∀ {K : SSet.{u + 1}} (q : simplicialRightCone K ⟶ D),
+      IsColimitDiagram (liftCone.{u + 1, u + 2} q ≫ e) ↔ IsColimitDiagram q)
+    (hF : PreservesColimitsIndexedBy smallShapes.{u, u + 2} F) (hFS : Inverts S F)
+    {f : (generated 𝒦 L : SSet.{u + 1}) ⟶ D} (hf : PreservesColimitsIndexedBy 𝒦 f)
+    (hFf : AreHomotopic (PresheafAmbient.yoneda.{u, u + 2} A ≫ F)
+      (Up.map (toColimitClosure 𝒦 (localYoneda L) ≫ f) ≫ e)) :
+    AreHomotopic (Up.map (generatedι 𝒦 L) ≫ F) (Up.map f ≫ e) := by
+  let : (printedPresheaves A).Quasicategory := quasicategory_ihom _ _
+  let : (locals S : SSet.{u + 1}).Quasicategory := fullSubcategory_quasicategory _
+  let P := generated 𝒦 L
+  let : (P : SSet.{u + 1}).Quasicategory := fullSubcategory_quasicategory _
+  let B := fullSubcategory (printedPresheaves A) (preimage 𝒦 L)
+  let : (B : SSet.{u + 1}).Quasicategory := fullSubcategory_quasicategory _
+  let : (Up.obj (B : SSet.{u + 1})).Quasicategory :=
+    (LeanFormalizations.Quasicategories.quasicategory_ulift_iff _).2 inferInstance
+  let : (Up.obj (P : SSet.{u + 1})).Quasicategory :=
+    (LeanFormalizations.Quasicategories.quasicategory_ulift_iff _).2 inferInstance
+  let : (Up.obj D).Quasicategory :=
+    (LeanFormalizations.Quasicategories.quasicategory_ulift_iff _).2 inferInstance
+  obtain ⟨yB, q, κ, hyB, hκ, hyq, hκq, hw⟩ := exists_preimage_maps 𝒦 hL
+  -- the comparison transformation on `B`
+  obtain ⟨H, h₀, h₁, hH⟩ := exists_cylinder
+    (categoricalEquivalences_toFullVertexImage_lift (fullSubcategory_density hyB).1)
+    (G := Up.map B.ι ≫ F) (h := Up.map q ≫ Up.map f ≫ e)
+    (isColimitDiagram_linkEvaluation_lift hyB hF) (by
+      rw [← Category.assoc, ← Category.assoc, ← Category.assoc, ← Functor.map_comp,
+        ← Functor.map_comp, ← Functor.map_comp, hyq, hyB]
+      exact hFf.symm)
+  -- its restriction to the generated subcategory
+  let H' := Up.map κ ▷ (Δ[1] : SSet.{u + 2}) ≫ H
+  have h₀' : ι₀ ≫ H' = Up.map (generatedι 𝒦 L) ≫ F := by
+    rw [← hκ, Functor.map_comp, Category.assoc, ← h₀]
+    rfl
+  have h₁' : AreHomotopic (ι₁ ≫ H') (Up.map f ≫ e) := by
+    have h := (h₁.symm.comp_left (Up.map κ)).trans (by
+      have := (hκq.uliftFunctor_map.{u + 1, u + 2}).comp_right (Up.map f ≫ e)
+      rwa [Functor.map_comp, Category.assoc, CategoryTheory.Functor.map_id, Category.id_comp]
+        at this)
+    exact h
+  have := areHomotopic_of_isColimitGenerated (H := H')
+    (isColimitGenerated_toColimitClosure (𝒦 := 𝒦) (localYoneda L)) (fun K hK c hc ↦ by
+      rw [h₀']
+      exact isColimitDiagram_generatedι h𝒦 hL hF hFS hK c hc) (fun K hK c hc ↦
+        (isColimitDiagram_comp_iff_of_areHomotopic h₁' _).2 (by
+          rw [← Category.assoc, ← liftCone_comp]
+          exact (he _).2 (hf hK c hc))) (fun a ↦ ?_)
+  · rw [h₀'] at this
+    exact this.trans h₁'
+  · refine (isIsoAt_whiskerRight _ _ _).2 ?_
+    obtain ⟨w', hs, ht, hwS, hwq⟩ := hw a
+    have h := isIsoAt_source_iff_target (H := H)
+      (e := uliftStdMapEquiv.{u + 1, u + 2} ⦋1⦌ _ w')
+      (by
+        rw [h₀, ← Category.assoc, liftEdge_comp]
+        exact hFS _ hwS)
+      ((isEquivalenceEdge_iff_of_areHomotopic (h₁.comp_left _)).1 (by
+        rw [← Category.assoc, liftEdge_comp]
+        exact mapEdge_equivalence (isEquivalenceEdge_lift hwq) _))
+    change IsIsoAt H (ULift.up (edgeSource w')) ↔ IsIsoAt H (ULift.up (edgeTarget w')) at h
+    rw [hs, ht] at h
+    exact h.1 (hH (ULift.up a))
 
 end RelationLocalization
 
