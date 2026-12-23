@@ -1683,3 +1683,6 @@ public import HigherToposTheory.Chapter6.LocalMorphismClasses.Core
 public import HigherToposTheory.Chapter6.LocalMorphismClasses.ShapeHelpers
 public import HigherToposTheory.Chapter6.LocalMorphismClasses
 public import HigherToposTheory.Chapter6.ElementaryToposCartesianClosed
+public import HigherToposTheory.Chapter6.CartesianSectionDescent
+public import HigherToposTheory.Chapter6.UniversalColimitsLocalClass
+public import HigherToposTheory.Chapter6.UniversalColimitsClassifier
