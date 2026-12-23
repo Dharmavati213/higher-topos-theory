@@ -63,8 +63,10 @@ Definition A.1.1.2. On `main`, Proposition 5.5.6.18 is mounted only for
   ∞-topos and `k ≥ -2` (`IsInfinityTopos.admitsSmallColimits_truncatedObjects`).
 * `τ≤k C` is locally small whenever `C` is
   (`isLocallySmallQuasicategory_truncatedObjects`).
-* Hence `τ≤k C` is presentable as soon as it is `κ`-accessible for some small
-  regular `κ` (`isPresentableQuasicategory_truncatedObjects_of_isKappaAccessible`).
+* Hence `τ≤k C` is presentable when `C` admits small colimits and a
+  `k`-truncation functor (`HasTruncationFunctor k C`) and `τ≤k C` is
+  `κ`-accessible for some small regular `κ`
+  (`isPresentableQuasicategory_truncatedObjects_of_isKappaAccessible`).
 * For the second sentence of Remark 5.5.6.21, every ordinary category `D` whose
   nerve is a presentable quasicategory is ordinary presentable in the sense of
   Definition A.1.1.2 (`isOrdinaryPresentable_of_isPresentableQuasicategory_nerve`).
@@ -77,7 +79,8 @@ Definition A.1.1.2. On `main`, Proposition 5.5.6.18 is mounted only for
   (`isOrdinaryPresentable_discreteObjectsCategory_of_isPresentableQuasicategory`,
   `isLocallyPresentable_discreteObjectsCategory_of_isPresentableQuasicategory`).
 
-The accessibility of `τ≤k C` from Proposition 5.5.6.18 remains open.
+Both the existence of a `k`-truncation functor for general presentable `C` and
+the accessibility of `τ≤k C` from Proposition 5.5.6.18 remain open.
 -/
 
 public section
