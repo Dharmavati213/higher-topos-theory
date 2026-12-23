@@ -1691,3 +1691,4 @@ public import HigherToposTheory.Chapter7.HomotopyCategorySheavesPullback
 public import HigherToposTheory.Chapter7.OrdinarySieveComparison
 public import HigherToposTheory.Chapter7.OrdinaryTruncatedPresheaves
 public import HigherToposTheory.Chapter6.OrdinaryPrintedYonedaDensity
+public import HigherToposTheory.Chapter6.OrdinarySieveDensity
