@@ -1491,6 +1491,22 @@ example : List Lean.Name :=
     ``categoricalEquivalences_productWedge_le_productFinalBoundary,
     ``trivialKanFibrations_pre_productWedge_le_productFinalBoundary]
 
+-- From the wedge to the product of left exact functor categories (proof of HTT Lemma 7.3.3.5)
+example : List Lean.Name :=
+  [``stdSimplex_zero_eq, ``range_productSliceLeft, ``range_productSliceRight,
+    ``wedgeInl, ``wedgeInr, ``isPushout_productWedge, ``hasLiftingProperty_of_comp_mono,
+    ``quasicategoryIsofibrations_of_comp_mono, ``isPullback_restrict,
+    ``functorSimplicialSetPointIso, ``pointIso, ``pointIso_inv_vertex, ``preF, ``preF_comp,
+    ``functorSimplicialSetVertexEquiv_preF, ``isPullback_preF_of_isPushout,
+    ``finalPointFunctors, ``finalPointFunctorsIso,
+    ``categoricalEquivalences_finalPointFunctors_terminal, ``isLeftExact_of_areHomotopic,
+    ``categoricalFibrations_leftExactFunctors_ι, ``isFinal_of_isLeftExact,
+    ``leftExactFunctorsEval, ``quasicategoryIsofibrations_leftExactFunctorsEval,
+    ``wedgeLeftExactFunctors, ``mem_wedgeLeftExactFunctors_iff, ``wedgeLeftExactRestriction,
+    ``categoricalEquivalences_wedgeLeftExactRestriction, ``productWedgeRestriction,
+    ``productWedgeRestriction_comp_wedgeLeftExactRestriction,
+    ``categoricalEquivalences_productLeftExactRestriction_iff]
+
 -- The ∞-category of geometric morphisms (HTT Definition 6.3.1.10)
 example : List Lean.Name :=
   [``IsGeometricMorphismFunctor, ``geometricMorphismFunctors,
