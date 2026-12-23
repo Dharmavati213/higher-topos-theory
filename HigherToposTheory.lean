@@ -1656,6 +1656,8 @@ public import HigherToposTheory.Chapter6.UniversalCartesianTransport
 public import HigherToposTheory.Chapter6.SlicePresentability
 public import HigherToposTheory.Chapter5.ColimitPreservationOnCompacts
 public import HigherToposTheory.Chapter5.PresentablePosets
+public import HigherToposTheory.Chapter5.IndFreeCocompletion
+public import HigherToposTheory.Chapter5.IndSmallColimitCocompletion
 public import HigherToposTheory.Chapter6.UniversalColimitsClassification
 public import HigherToposTheory.Chapter5.PrintedYonedaNaturality
 public import HigherToposTheory.Chapter5.LocallySmallYoneda
