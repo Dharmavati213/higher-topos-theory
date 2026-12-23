@@ -46,6 +46,11 @@ import HigherToposTheory.Chapter5.FilteredLeftFibrationSquares
 import HigherToposTheory.Chapter5.AdjointColimitPreservation
 import HigherToposTheory.Chapter5.PresheafSequentialColimits
 import HigherToposTheory.Chapter1.SimplicialJoinStructure
+import HigherToposTheory.Chapter5.CompactLeftFibrationComparison
+import HigherToposTheory.Chapter5.CompactDiagramDiagonalComparison
+import HigherToposTheory.Chapter5.CompactDiagramShapes
+import all HigherToposTheory.Chapter5.CorepresentingCylinderFamily
+import HigherToposTheory.Chapter4.FatUndercategoryEquivalence
 import HigherToposTheory.Chapter5.FilteredSpaceColimits
 import HigherToposTheory.Chapter5.FilteredContractible
 import HigherToposTheory.Chapter5.FilteredRestriction
@@ -67,6 +72,84 @@ universe u v w
 namespace HigherToposTheory
 
 noncomputable section
+
+section CompactDiagramPoints
+
+open LeanFormalizations.Quasicategories
+
+/-- The constant-diagram functor preserves small filtered colimit cones. -/
+private theorem preservesSmallFilteredColimits_functorDiagonal.{a, b, c} {C : SSet.{a}}
+    [C.Quasicategory] {κ : Cardinal.{b}}
+    (hC : CompactObjectsHomotopyPullbacks.HasSmallKappaFilteredColimits.{a, b, c} C κ)
+    (K : SSet.{a}) :
+    PreservesSmallKappaFilteredColimits.{a, b, c} (functorDiagonal K C) κ := by
+  intro L _ hL d hd
+  apply (isColimitDiagram_functorSimplicialSet_iff (d ≫ functorDiagonal K C)
+    (fun _ ↦ hC hL _)).2
+  intro x
+  have he : functorDiagonal K C ≫ evalAtVertex x C = 𝟙 C := by
+    rw [comp_evalAtVertex, uncurry_functorDiagonal, CartesianMonoidalCategory.lift_snd]
+  have he' : (d ≫ functorDiagonal K C) ≫ evalAtVertex x C = d :=
+    (Category.assoc _ _ _).trans ((congrArg (d ≫ ·) he).trans (Category.comp_id d))
+  exact (congrArg IsColimitDiagram he').mpr hd
+
+/-- HTT Proposition 5.3.4.13 in the space-valued form, from the Book's
+`isSmallKappaCompact_diagramPoint_of_vertexwise`. -/
+private theorem isSmallKappaCompact_diagramPoint_of_vertexwise_spaces.{a, b, c} {K C : SSet.{a}}
+    [C.Quasicategory] {κ : Cardinal.{b}} (hκ : κ.IsRegular)
+    (hC : CompactObjectsHomotopyPullbacks.HasSmallKappaFilteredColimits.{a, b, c} C κ)
+    (hK : LeanFormalizations.Quasicategories.IsKappaSmall K κ) (p : K ⟶ C)
+    (hp : ∀ x : K _⦋0⦌, IsSmallKappaCompact.{a, b, c} (SSet.const x ≫ p) κ) :
+    IsSmallKappaCompact.{a, b, c} (diagramPoint p) κ := by
+  have hC' := (CompactObjectsHomotopyPullbacks.hasSmallKappaFilteredColimits_iff hκ).2 hC
+  have hD := hC'.diagramCategory K
+  apply (isSmallKappaCompact_iff_isKappaCompactObject hD _).2
+  rw [diagramPoint_eq_functionSpaceDiagramPoint]
+  refine isSmallKappaCompact_diagramPoint_of_vertexwise hC' hK p fun x ↦ ?_
+  have h := (isSmallKappaCompact_iff_isKappaCompactObject hC' _).1 (hp x)
+  simpa only [SSet.yonedaEquiv_comp, ← SSet.yonedaEquiv_symm_zero, Equiv.apply_symm_apply] using h
+
+/-- Compactness of the diagram point gives compactness of the undercategory
+projection, by base change along the constant-diagram diagonal. -/
+private theorem isSmallKappaCompactLeftFibration_diagramUndercategory_of_diagramPoint.{a, b, c}
+    {K C : SSet.{a}} [C.Quasicategory] {κ : Cardinal.{b}}
+    (hC : CompactObjectsHomotopyPullbacks.HasSmallKappaFilteredColimits.{a, b, c} C κ)
+    (p : K ⟶ C) (hP : IsSmallKappaCompact.{a, b, c} (diagramPoint p) κ) :
+    IsSmallKappaCompactLeftFibration.{a, b, c} (Over.mk (simplicialUndercategoryProjection p)) κ := by
+  let D := (ihom K).obj C
+  let : D.Quasicategory := quasicategory_ihom _ _
+  let P := functionSpaceDiagramPoint p
+  have hP' : IsSmallKappaCompact.{a, b, c} P κ := by
+    change IsSmallKappaCompact.{a, b, c} (functionSpaceDiagramPoint p) κ
+    rw [← diagramPoint_eq_functionSpaceDiagramPoint]
+    exact hP
+  let x := SSet.yonedaEquiv P
+  have hPconst : P = SSet.const x :=
+    (SSet.yonedaEquiv.symm_apply_apply P).symm.trans (SSet.yonedaEquiv_symm_zero x)
+  let E := Over.mk (simplicialUndercategoryProjection P)
+  let E' := Over.mk (fixedSourceArrowsTarget x)
+  let m : E ⟶ E' := Over.homMk (undercategoryToFixedSource hPconst)
+    (undercategoryToFixedSource_projection hPconst)
+  have hE : IsSmallKappaCompactLeftFibration.{a, b, c} E κ :=
+    (isSmallKappaCompactLeftFibration_point_iff P κ).2 hP'
+  have hE' := (isSmallKappaCompactLeftFibration_iff_of_categoricalEquivalence m hE.isLeftFibration
+    ((isLeftFibration_iff_leftFibrations _).2 (leftFibrations_fixedSourceArrowsTarget x))
+    (categoricalEquivalences_undercategoryToFixedSource hPconst) κ).1 hE
+  have hPull : IsSmallKappaCompactLeftFibration.{a, b, c} (diagonalCylinder p) κ :=
+    hE'.pullback (preservesSmallFilteredColimits_functorDiagonal hC K)
+  let e := fatDiagramDiagonalIso p
+  let : IsIso e.hom.left := inferInstanceAs (IsIso ((Over.forget C).map e.hom))
+  have hFat := (isSmallKappaCompactLeftFibration_iff_of_categoricalEquivalence e.hom
+    (isLeftFibration_fatUndercategoryProjection p) hPull.isLeftFibration
+    (categoricalEquivalences.of_isIso _) κ).2 hPull
+  let comparison : Over.mk (simplicialUndercategoryProjection p) ⟶
+      Over.mk (fatUndercategoryProjection p) :=
+    Over.homMk (fatUndercategoryComparison p) (fatUndercategoryComparison_projection p)
+  exact (isSmallKappaCompactLeftFibration_iff_of_categoricalEquivalence comparison
+    (isLeftFibration_simplicialUndercategoryProjection p) hFat.isLeftFibration
+    (categoricalEquivalences_fatUndercategoryComparison p) κ).2 hFat
+
+end CompactDiagramPoints
 
 private theorem regular_max {κ τ : Cardinal.{v}} (hκ : κ.IsRegular) (hτ : τ.IsRegular) :
     (max κ τ).IsRegular := by
@@ -631,7 +714,7 @@ private theorem fatUndercategoryEndpointValues_preservesSmallFilteredColimits
   · rw [fatUndercategoryEndpointValues, lift_fst, ← const_diagramPoint t]
     exact preservesSmallFilteredColimits_const _
   · rw [fatUndercategoryEndpointValues, lift_snd]
-    exact HasSmallKappaFilteredColimits.preserves_functorDiagonal hC K
+    exact preservesSmallFilteredColimits_functorDiagonal hC K
 
 private theorem fatSliceEndpointRestrictions_preservesSmallFilteredColimits
     (K : SSet.{v}) {C : SSet.{v}} [C.Quasicategory] {τ : Cardinal.{u}}
