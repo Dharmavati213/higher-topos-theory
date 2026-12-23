@@ -1477,3 +1477,20 @@ example : List Lean.Name :=
     ``isRightAnodyne_of_section_fixedHomotopy,
     ``exists_fiberwiseHomotopy_section_not_leftAnodyne,
     ``exists_fiberwiseHomotopy_section_not_rightAnodyne]
+
+-- StablyFreeFromFreeComplex
+example : List Lean.Name :=
+  [``HigherToposTheory.ParityContraction.flip,
+    ``HigherToposTheory.ParityContraction.unflip,
+    ``HigherToposTheory.ParityContraction.contractibleEquiv,
+    ``HigherToposTheory.ParityContraction.retractEquiv,
+    ``HigherToposTheory.ParityContraction.gradedFoldEquiv,
+    ``HigherToposTheory.ParityContraction.evenOddFoldEquiv,
+    ``HigherToposTheory.ParityContraction.boundedCoordinatePresentation,
+    ``HigherToposTheory.ParityContraction.isStablyFree_of_boundedCoordinate,
+    ``HigherToposTheory.chainComplexEvenOddEquiv,
+    ``HigherToposTheory.stableFreePresentation_of_homotopyEquiv_single,
+    ``HigherToposTheory.stableFreePresentation_of_homotopyEquiv_single_of_bounds,
+    ``HigherToposTheory.isStablyFree_of_homotopyEquiv_single,
+    ``HigherToposTheory.isStablyFree_of_homotopyEquiv_single_of_bounds,
+    ``HigherToposTheory.isEmpty_homotopyEquiv_single_of_not_isStablyFree]
