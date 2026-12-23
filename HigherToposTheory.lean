@@ -1674,3 +1674,5 @@ public import HigherToposTheory.Chapter1.RealizedAdditiveCircle
 public import HigherToposTheory.Chapter7.WielandCircleRealization
 public import HigherToposTheory.Chapter1.SingularCompactOpenComparison
 public import HigherToposTheory.Chapter7.WielandLoopMappingComparison
+public import HigherToposTheory.Chapter7.WielandHomogeneousAction
+public import HigherToposTheory.Chapter7.WielandHomotopyFixedPoints
