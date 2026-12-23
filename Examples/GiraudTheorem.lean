@@ -18,7 +18,8 @@ presentability is HTT Definition 5.5.0.1.
 
 The slice of spaces over a point is an ∞-topos by HTT Proposition 6.3.5.1, so it satisfies
 conditions (2) and (3) of Theorem 6.1.0.6. No descent, disjointness or effectiveness result for
-slices is used. In the ambient universe `2`, (2) ⇒ (1) is applied to P(Δ¹). -/
+slices is used. In the ambient universe `2`, (2) ⇒ (1) is applied to P(Δ¹), and Theorem 6.1.0.6
+(1) ⇒ (2) and (1) ⇒ (3) are applied to P(Δ¹) as an ∞-topos. -/
 
 namespace HigherToposTheory.Examples.GiraudTheorem
 
@@ -59,8 +60,8 @@ example (y : spaces.{0} _⦋0⦌) :
     isInfinityTopos_simplicialOvercategory isInfinityTopos_spaces y
   let : S.Quasicategory := IsInfinityTopos.quasicategory_ambient hS
   have h₂ : IsPresentableQuasicategory.{0, 1} S ∧ HasColimitDescent.{0, 1} S :=
-    (isInfinityTopos_tfae.out 1 2).1 hS
-  exact ⟨inferInstance, h₂.2, (isInfinityTopos_tfae.out 1 3).1 hS⟩
+    (isInfinityTopos_tfae.{0, 1}.out 1 2).1 hS
+  exact ⟨inferInstance, h₂.2, (isInfinityTopos_tfae.{0, 1}.out 1 3).1 hS⟩
 
 /-- Presheaves on `Δ[1]` in the ambient universe `2` satisfy descent for small colimits, hence
 condition (2) of HTT Theorem 6.1.0.6, and condition (2) gives back the ∞-topos. -/
@@ -69,6 +70,17 @@ example : IsInfinityTopos.{0, 2} X :=
     isInfinityTopos_of_giraudAxioms presentable (PresheafAmbient.hasSmallUniversalColimits A)
       (PresheafAmbient.hasDisjointCoproducts A) (PresheafAmbient.isEffectiveGroupoid A)
   isInfinityTopos_of_hasColimitDescent presentable hX.hasColimitDescent
+
+/-- HTT Theorem 6.1.0.6 in the ambient universe `2`, larger than `1`: the ∞-topos `P(Δ[1])`
+satisfies condition (2) and the Giraud axioms (3), read off from (1) alone. -/
+example : (IsPresentableQuasicategory.{0, 2} X ∧ HasColimitDescent.{0, 2} X) ∧
+    IsPresentableQuasicategory.{0, 2} X ∧ HasSmallUniversalColimits.{2, 0} X ∧
+      DisjointCoproductPullback.HasDisjointCoproducts X ∧
+        ∀ U : SimplicialObjectIn X, IsGroupoidObject U → IsEffectiveGroupoid U :=
+  have hX : IsInfinityTopos.{0, 2} X :=
+    isInfinityTopos_of_giraudAxioms presentable (PresheafAmbient.hasSmallUniversalColimits A)
+      (PresheafAmbient.hasDisjointCoproducts A) (PresheafAmbient.isEffectiveGroupoid A)
+  ⟨(isInfinityTopos_tfae.{0, 2}.out 1 2).1 hX, isInfinityTopos_iff_giraudAxioms.{0, 2}.1 hX⟩
 
 end
 

@@ -1732,7 +1732,8 @@ example : List Lean.Name :=
     ``HigherToposTheory.AccessibleFunctorsDefinition.exists_accessibleFunctor_to_nonAccessible]
 
 -- GiraudTheorem (HTT Proposition 6.1.5.3, Theorem 6.1.0.6) and
--- InfinityToposGiraudAxioms (HTT 5.5.2.4 pullbacks, 6.1.3.9 (4) and 6.1.0.6 (1) ⇒ (3) for ∞-topoi)
+-- InfinityToposGiraudAxioms (HTT 5.5.2.4 pullbacks, 6.1.3.9 (1) ⇔ (4) for presentable
+-- quasicategories, presentability of ∞-topoi, 6.1.3.9 (4) and 6.1.0.6 (1) ⇒ (3) for ∞-topoi)
 example : List Lean.Name :=
   [``HigherToposTheory.exists_finiteLimitPresheafLocalization_of_giraudAxioms,
     ``HigherToposTheory.isInfinityTopos_of_giraudAxioms,
@@ -1741,6 +1742,8 @@ example : List Lean.Name :=
     ``HigherToposTheory.isInfinityTopos_tfae,
     ``HigherToposTheory.isInfinityTopos_iff_giraudAxioms,
     ``HigherToposTheory.presentableHasPullbacks,
+    ``HigherToposTheory.IsPresentableQuasicategory.universal_and_cartesianArrowPushouts_iff_hasColimitDescent,
+    ``HigherToposTheory.IsInfinityTopos.isPresentableQuasicategory_anyUniverse,
     ``HigherToposTheory.IsInfinityTopos.hasColimitDescent,
     ``HigherToposTheory.IsInfinityTopos.isCartesianFibration_arrowTarget,
     ``HigherToposTheory.IsInfinityTopos.hasDisjointCoproducts,

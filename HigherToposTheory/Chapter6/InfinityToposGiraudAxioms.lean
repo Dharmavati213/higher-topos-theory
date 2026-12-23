@@ -12,9 +12,15 @@ import HigherToposTheory.Chapter6.SliceTopoi
 * `presentableHasPullbacks`: the hypothesis `PresentableHasPullbacks` of `htt61319` holds, by
   [HTT Corollary 5.5.2.4](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=482)
   (`IsPresentableQuasicategory.exists_limitDiagram`) applied to cospans.
-* `IsInfinityTopos.hasColimitDescent`: an ∞-topos satisfies condition (4) of
-  [HTT Theorem 6.1.3.9](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=566), restating
-  `IsInfinityTopos.isColimitDiagram_iff_isCartesianTransformation`.
+* `IsPresentableQuasicategory.universal_and_cartesianArrowPushouts_iff_hasColimitDescent`: the
+  equivalence (1) ⇔ (4) of
+  [HTT Theorem 6.1.3.9](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=566) for a presentable
+  quasicategory, with the pullbacks supplied by `presentableHasPullbacks`.
+* `IsInfinityTopos.isPresentableQuasicategory_anyUniverse`: an ∞-topos is presentable, by
+  [HTT Theorem 5.5.1.1](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=475) (5) ⇒ (1)
+  (`isPresentableQuasicategory_tfae`).
+* `IsInfinityTopos.hasColimitDescent`: an ∞-topos satisfies condition (4) of HTT Theorem 6.1.3.9,
+  restating `IsInfinityTopos.isColimitDiagram_iff_isCartesianTransformation`.
 * `IsInfinityTopos.hasDisjointCoproducts` and `IsInfinityTopos.isEffectiveGroupoid`: the axioms
   (iii) and (iv) of [HTT Theorem 6.1.0.6](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=547)
   (3) for an ∞-topos, from HTT Proposition 6.1.3.19 (`HasColimitDescent.hasDisjointCoproducts`,
@@ -48,6 +54,28 @@ theorem presentableHasPullbacks : PresentableHasPullbacks.{u, max (u + 1) v} := 
   exact hl
 
 variable {X : SSet.{max (u + 1) v}}
+
+/-- **HTT Theorem 6.1.3.9, (1) ⇔ (4), for a presentable quasicategory.** In a presentable
+quasicategory `X`, colimits are universal and pushouts of Cartesian arrows are Cartesian if and only
+if `X` satisfies descent for small colimits (`HasColimitDescent`). -/
+theorem IsPresentableQuasicategory.universal_and_cartesianArrowPushouts_iff_hasColimitDescent
+    [X.Quasicategory] (hX : IsPresentableQuasicategory.{u, max (u + 1) v} X) :
+    HasSmallUniversalColimits.{max (u + 1) v, u} X ∧ HasCartesianArrowPushouts X ↔
+      HasColimitDescent.{u, max (u + 1) v} X :=
+  SmallColimitDescent.universal_and_cartesianArrowPushouts_iff_hasColimitDescent
+    (presentableHasPullbacks.{u, v} X hX) hX.2
+
+/-- **An ∞-topos is presentable**, in every ambient universe `max (u + 1) v`. An ∞-topos is an
+accessible left exact localization of presheaves on a small quasicategory, which is condition (5)
+of HTT Theorem 5.5.1.1 (`isPresentableQuasicategory_tfae`); condition (1) is presentability in the
+sense of HTT Definition 5.5.0.1. -/
+theorem IsInfinityTopos.isPresentableQuasicategory_anyUniverse (hX : IsInfinityTopos.{u, v} X) :
+    IsPresentableQuasicategory.{u, max (u + 1) v} X := by
+  have : X.Quasicategory := IsInfinityTopos.quasicategory_ambient hX
+  obtain ⟨C, hC, L, R, hAdj, hR, -, κ, hκ⟩ := hX
+  have h5 : HasKappaContinuousPresheafLocalization.{u, v} X :=
+    ⟨C, hC, L, R, hAdj, hR, κ, hκ.isRegular, fun hK c hc ↦ hκ.preserves_colimit hK c hc⟩
+  exact ((isPresentableQuasicategory_tfae.{u, v} X).out 1 5).2 h5
 
 /-- **HTT Theorem 6.1.3.9 (4) for an ∞-topos**, as the predicate `HasColimitDescent`. -/
 theorem IsInfinityTopos.hasColimitDescent (hX : IsInfinityTopos.{u, v} X) :
