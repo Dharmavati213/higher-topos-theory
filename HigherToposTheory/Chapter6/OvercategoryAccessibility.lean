@@ -125,8 +125,9 @@ private theorem exists_categoricalEquivalences_overcategory {K K' C : SSet.{v}} 
     have hop : IsCofinal (opFunctor.map k) := isCofinal_of_isCategoricalEquivalence
       (.of_categoricalEquivalences _
         ((categoricalEquivalences_op_iff k).2 hk))
-    have h := SimplicialObjectRestriction.categoricalEquivalences_overcategoryRestrict_of_iso_op_cofinal
-      (i.app L).symm (opFunctor.map k) (i.hom.app K ≫ p) hop
+    have h :=
+      SimplicialObjectRestriction.categoricalEquivalences_overcategoryRestrict_of_iso_op_cofinal
+        (i.app L).symm (opFunctor.map k) (i.hom.app K ≫ p) hop
     have hkp : ((i.app L).symm.hom ≫ opFunctor.map (opFunctor.map k)) ≫ i.hom.app K ≫ p =
         k ≫ p := by
       have hn : opFunctor.map (opFunctor.map k) ≫ i.hom.app K = i.hom.app L ≫ k :=

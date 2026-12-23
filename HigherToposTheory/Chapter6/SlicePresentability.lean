@@ -41,6 +41,10 @@ Formalization of the presentability definitions and slice stability needed for H
   colimits (`PresheafAmbient.AdmitsSmallColimits`).
 - **Invariance**: presentability and small-colimit preservation are invariant under categorical
   equivalences and under universe lifts `SSet.uliftFunctor` at fixed smallness universe `u`.
+- **HTT Corollary 5.4.6.7 (`isKappaAccessibleQuasicategory_simplicialOvercategory_of_small`)**: if
+  `C` is locally small and `κ`-accessible, then so is `simplicialOvercategory p` for every small
+  diagram `p : K ⟶ C`. Accessibility has the form (3) of HTT Proposition 5.4.2.2;
+  `Chapter6/OvercategoryAccessibility` states the corollary with HTT Definition 5.4.2.1.
 - **HTT Proposition 5.5.3.10 (for a vertex `p : Δ[0] ⟶ C`)**: if `C` is presentable, then
   `simplicialOvercategory p` and `fixedTargetArrowFiber p` are presentable.
 - **Terminal slice equivalence**: if `C` admits finite limits (`AdmitsFiniteColimits C.op`), then
@@ -1201,7 +1205,7 @@ theorem IsPresentableQuasicategory.ulift_iff (C : SSet.{max u v}) [C.Quasicatego
   and_congr (IsAccessibleQuasicategory.ulift_iff.{u, v} C)
     (admitsSmallColimits_ulift_iff.{u, v} C)
 
-/-! ### Section 4: HTT Proposition 5.5.3.10 for slice quasicategories over a vertex -/
+/-! ### Section 4: Slices of small diagrams, and HTT Proposition 5.5.3.10 over a vertex -/
 
 /-- Overcategories inherit `u`-small `κ`-filtered colimits from the ambient quasicategory. -/
 theorem hasSmallKappaFilteredColimits_simplicialOvercategory {S C : SSet.{v}} [C.Quasicategory]
