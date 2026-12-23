@@ -32,7 +32,8 @@ the only condition is the existence of a right adjoint, which is then automatica
 * `IsLocalizationAt.isLocalizationFunctor_of_isLocalizationAt`: the property of being a
   localization functor depends only on `S`. It suffices to find one localization functor which is
   obtained by inverting `S`. For a presentable ∞-category `C` and a strongly saturated class `S` of
-  small generation, Proposition 5.5.4.15 asserts that there is one; it is not treated here.
+  small generation there is one by Proposition 5.5.4.15, see
+  `Chapter5/SmallSetLocalizationUniversalProperty.lean`.
 * `IsQuasicategoryLeftAdjoint.isFullyFaithful_right_of_precomposition` is the general statement. It
   only uses the functor `h Fun(D, D) ⟶ h Fun(C, D)` given by precomposition with `f`: it has to be
   full and to reflect isomorphisms.
