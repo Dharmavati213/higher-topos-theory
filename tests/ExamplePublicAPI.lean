@@ -1549,3 +1549,8 @@ example : List Lean.Name :=
    ``HigherToposTheory.PostnikovTowers.categoricalEquivalences_postnikovPretowersMap,
    ``HigherToposTheory.PostnikovTowers.hasConvergentPostnikovTowers_iff_of_categoricalEquivalence,
    ``HigherToposTheory.PostnikovTowers.hasConvergentPostnikovTowers_point]
+
+-- PostnikovTowerLimits
+example : List Lean.Name :=
+  [``towerConeChart,
+    ``isLimitDiagram_towerConeChart_of_isPostnikovTower_of_isTruncatedObject]
