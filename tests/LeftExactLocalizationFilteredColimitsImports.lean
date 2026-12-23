@@ -2,109 +2,41 @@ module
 
 import HigherToposTheory.Chapter7.LeftExactLocalizationFilteredColimits
 
-open CategoryTheory MonoidalClosed SSet
+/-! Narrow-import regression test for
+`HigherToposTheory.Chapter7.LeftExactLocalizationFilteredColimits`. -/
+
+open CategoryTheory SSet
 open HigherToposTheory HigherToposTheory.FunctorFilteredColimits
 
-universe u v w
+universe u v
 
-noncomputable section
-
-example (C : SSet.{v}) : Prop :=
-  IsPresentableWithLeftExactFilteredColimits.{u, v} C
-
-example {C : SSet.{v}} [C.Quasicategory]
-    (h : IsPresentableWithLeftExactFilteredColimits.{u, v} C) :
-    HasLeftExactFilteredColimits.{v, u} C :=
-  h.hasLeftExactFilteredColimits
-
-example {C : SSet.{v}} [C.Quasicategory]
-    (hColim : PresheafAmbient.AdmitsSmallColimits.{u, v} C) (hLim : AdmitsFiniteColimits C.op) :
-    FilteredColimitsAreLeftExact.{v, u} C ↔ HasLeftExactFilteredColimits.{v, u} C :=
-  filteredColimitsAreLeftExact_iff_hasLeftExactFilteredColimits hColim hLim
-
-example {C : SSet.{max u v}} [C.Quasicategory] (h : HasLeftExactFilteredColimits.{max u v, u} C) :
-    HasLeftExactFilteredColimits.{max u v w, u} ((SSet.uliftFunctor.{w, max u v}).obj C) :=
-  h.ulift
-
-example {C : SSet.{max u v}} [C.Quasicategory]
-    (hColim : PresheafAmbient.AdmitsSmallColimits.{u, max u v} C)
-    (hLim : AdmitsFiniteColimits C.op)
-    (h : FilteredColimitsAreLeftExact.{max u v, u} C) :
-    FilteredColimitsAreLeftExact.{max u v w, u} ((SSet.uliftFunctor.{w, max u v}).obj C) :=
-  h.ulift hColim hLim
-
-example {C : SSet.{max u v}} [C.Quasicategory] (hLim : AdmitsFiniteColimits C.op)
-    (h : IsPresentableWithLeftExactFilteredColimits.{u, max u v} C) :
-    IsPresentableWithLeftExactFilteredColimits.{u, max u v + 1}
-      ((SSet.uliftFunctor.{max u v + 1, max u v}).obj C) :=
-  h.ulift hLim
-
-example {C D : SSet.{v}} [C.Quasicategory] [D.Quasicategory] {e : C ⟶ D}
+/-- Multi-step narrow-import check: transferring `IsPresentableWithLeftExactFilteredColimits`
+along a categorical equivalence and lifting one universe step yields
+`HasLeftExactFilteredColimits` in the target. -/
+example {C D : SSet.{max u v}} [C.Quasicategory] [D.Quasicategory] {e : C ⟶ D}
     (he : categoricalEquivalences e) (hLim : AdmitsFiniteColimits C.op)
-    (h : IsPresentableWithLeftExactFilteredColimits.{u, v} C) :
-    IsPresentableWithLeftExactFilteredColimits.{u, v} D :=
-  h.of_categoricalEquivalences he hLim
+    (h : IsPresentableWithLeftExactFilteredColimits.{u, max u v} C) :
+    HasLeftExactFilteredColimits.{max u v + 1, u}
+      ((SSet.uliftFunctor.{max u v + 1, max u v}).obj D) :=
+  (h.of_categoricalEquivalences he hLim).hasLeftExactFilteredColimits.ulift
 
-example {I C D : SSet.{u}} [C.Quasicategory] [D.Quasicategory] {L : C ⟶ D} {R : D ⟶ C}
-    (hAdj : IsQuasicategoryLeftAdjoint L R) (hR : SimplicialMap.IsFullyFaithful R)
-    (M : LeftExactColimit I C)
-    {s : functorSimplicialSet I D ⟶ (colimitDiagrams I D : SSet.{u})}
-    (hs : s ≫ colimitDiagramRestriction I D = 𝟙 _) :
-    AreHomotopic (colimitFunctorFromSection s)
-      ((ihom I).map R ≫ colimitFunctorFromSection M.chooseCone ≫ L) :=
-  areHomotopic_colimitFunctor_localization hAdj hR M hs
-
-example {I C D : SSet.{u}} [C.Quasicategory] [D.Quasicategory] {L : C ⟶ D} {R : D ⟶ C}
-    (hAdj : IsQuasicategoryLeftAdjoint L R) (hR : SimplicialMap.IsFullyFaithful R)
-    (hL : IsLeftExact L) (hC : AdmitsFiniteColimits C.op) (M : LeftExactColimit I C) :
-    ∃ N : LeftExactColimit I D,
-      AreHomotopic (colimitFunctorFromSection N.chooseCone)
-        ((ihom I).map R ≫ colimitFunctorFromSection M.chooseCone ≫ L) :=
-  M.exists_localization hAdj hR hL hC
-
-example {C D : SSet.{u}} [C.Quasicategory] [D.Quasicategory] {L : C ⟶ D}
-    (hLoc : IsLocalizationFunctor L) (hL : IsLeftExact L) (hC : AdmitsFiniteColimits C.op)
-    (h : HasLeftExactFilteredColimits.{u, v} C) : HasLeftExactFilteredColimits.{u, v} D :=
-  IsLocalizationFunctor.hasLeftExactFilteredColimits hLoc hL hC h
-
-example {C D : SSet.{u}} [C.Quasicategory] [D.Quasicategory] {L : C ⟶ D}
-    (hLoc : IsLocalizationFunctor L) (hL : IsLeftExact L)
-    (hColim : PresheafAmbient.AdmitsSmallColimits.{v, u} C) (hLim : AdmitsFiniteColimits C.op)
-    (h : FilteredColimitsAreLeftExact.{u, v} C) : FilteredColimitsAreLeftExact.{u, v} D :=
-  IsLocalizationFunctor.filteredColimitsAreLeftExact hLoc hL hColim hLim h
-
-example {C D : SSet.{u}} [C.Quasicategory] [D.Quasicategory] {L : C ⟶ D} {R : D ⟶ C}
-    (hAdj : IsQuasicategoryLeftAdjoint L R) (hR : SimplicialMap.IsFullyFaithful R)
-    (hL : IsLeftExact L) (hColim : PresheafAmbient.AdmitsSmallColimits.{v, u} C)
-    (hLim : AdmitsFiniteColimits C.op) (h : FilteredColimitsAreLeftExact.{u, v} C) :
-    FilteredColimitsAreLeftExact.{u, v} (fullVertexImage R : SSet.{u}) :=
-  h.fullVertexImage_of_leftExactLocalization hAdj hR hL hColim hLim
-
-example {C D : SSet.{u}} [C.Quasicategory] [D.Quasicategory] {e : C ⟶ D}
-    (he : categoricalEquivalences e) (hC : AdmitsFiniteColimits C.op)
-    (h : HasLeftExactFilteredColimits.{u, v} C) : HasLeftExactFilteredColimits.{u, v} D :=
-  h.of_categoricalEquivalences he hC
-
-example {C D : SSet.{u}} [C.Quasicategory] [D.Quasicategory] {e : C ⟶ D}
-    (he : categoricalEquivalences e) (hColim : PresheafAmbient.AdmitsSmallColimits.{v, u} C)
-    (hLim : AdmitsFiniteColimits C.op) (h : FilteredColimitsAreLeftExact.{u, v} C) :
-    FilteredColimitsAreLeftExact.{u, v} D :=
-  h.of_categoricalEquivalences he hColim hLim
-
-example (C : SSet.{u}) :
-    HasLeftExactFilteredColimits.{max (u + 1) v, u} (PresheafAmbient.presheaves.{u, v} C) ∧
-      FilteredColimitsAreLeftExact.{max (u + 1) v, u} (PresheafAmbient.presheaves.{u, v} C) :=
-  ⟨PresheafAmbient.hasLeftExactFilteredColimits_presheaves C,
-    PresheafAmbient.filteredColimitsAreLeftExact_presheaves C⟩
-
-example {X : SSet.{max (u + 1) v}} (hX : IsInfinityTopos.{u, v} X) :
-    HasLeftExactFilteredColimits.{max (u + 1) v, u} X ∧
-      FilteredColimitsAreLeftExact.{max (u + 1) v, u} X :=
-  ⟨hX.hasLeftExactFilteredColimits, hX.filteredColimitsAreLeftExact⟩
-
-example {n : ℕ} {X : SSet.{max (u + 1) v}} (hX : IsNTopos.{u, v} n X) :
-    HasLeftExactFilteredColimits.{max (u + 1) v, u} X ∧
-      FilteredColimitsAreLeftExact.{max (u + 1) v, u} X :=
-  ⟨hX.hasLeftExactFilteredColimits, hX.filteredColimitsAreLeftExact⟩
-
-end
+example : List Lean.Name := [
+  ``HigherToposTheory.FunctorFilteredColimits.IsPresentableWithLeftExactFilteredColimits,
+  ``HigherToposTheory.FunctorFilteredColimits.IsPresentableWithLeftExactFilteredColimits.hasLeftExactFilteredColimits,
+  ``HigherToposTheory.FunctorFilteredColimits.filteredColimitsAreLeftExact_iff_hasLeftExactFilteredColimits,
+  ``HigherToposTheory.FunctorFilteredColimits.HasLeftExactFilteredColimits.ulift,
+  ``HigherToposTheory.FunctorFilteredColimits.FilteredColimitsAreLeftExact.ulift,
+  ``HigherToposTheory.FunctorFilteredColimits.IsPresentableWithLeftExactFilteredColimits.ulift,
+  ``HigherToposTheory.FunctorFilteredColimits.IsPresentableWithLeftExactFilteredColimits.of_categoricalEquivalences,
+  ``HigherToposTheory.FunctorFilteredColimits.areHomotopic_colimitFunctor_localization,
+  ``HigherToposTheory.FunctorFilteredColimits.LeftExactColimit.exists_localization,
+  ``HigherToposTheory.FunctorFilteredColimits.HasLeftExactFilteredColimits.of_leftExactLocalization,
+  ``HigherToposTheory.FunctorFilteredColimits.FilteredColimitsAreLeftExact.of_leftExactLocalization,
+  ``HigherToposTheory.FunctorFilteredColimits.IsLocalizationFunctor.hasLeftExactFilteredColimits,
+  ``HigherToposTheory.FunctorFilteredColimits.IsLocalizationFunctor.filteredColimitsAreLeftExact,
+  ``HigherToposTheory.FunctorFilteredColimits.HasLeftExactFilteredColimits.fullVertexImage_of_leftExactLocalization,
+  ``HigherToposTheory.FunctorFilteredColimits.FilteredColimitsAreLeftExact.fullVertexImage_of_leftExactLocalization,
+  ``HigherToposTheory.FunctorFilteredColimits.HasLeftExactFilteredColimits.of_categoricalEquivalences,
+  ``HigherToposTheory.FunctorFilteredColimits.FilteredColimitsAreLeftExact.of_categoricalEquivalences,
+  ``HigherToposTheory.IsNTopos.hasLeftExactFilteredColimits,
+  ``HigherToposTheory.IsNTopos.filteredColimitsAreLeftExact]

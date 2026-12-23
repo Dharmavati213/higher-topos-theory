@@ -11,13 +11,10 @@ import HigherToposTheory.Chapter7.LeftExactLocalizationFilteredColimits
 # Examples for HTT Definition 7.3.4.2, Example 7.3.4.6, and Example 7.3.4.7
 
 Positive witnesses:
-1. The presheaf ∞-topos `𝒫(Δ[1])` on the walking arrow is an ∞-topos, so filtered colimits in
-   `𝒫(Δ[1])` are left exact (`IsInfinityTopos.hasLeftExactFilteredColimits` and
-   `IsInfinityTopos.filteredColimitsAreLeftExact`).
-2. The ∞-category `τ≤0 𝒮` of discrete spaces is a `1`-topos, so filtered colimits in `τ≤0 𝒮` are
+1. The ∞-category `τ≤0 𝒮` of discrete spaces is a `1`-topos, so filtered colimits in `τ≤0 𝒮` are
    left exact (`IsNTopos.hasLeftExactFilteredColimits` and
    `IsNTopos.filteredColimitsAreLeftExact`).
-3. For the non-distributive complete lattice `BadLattice`, the locale `LowerSet BadLattice` of
+2. For the non-distributive complete lattice `BadLattice`, the locale `LowerSet BadLattice` of
    downward-closed subsets yields a `0`-topos `nerve (ULift (LowerSet BadLattice))`, so filtered
    colimits in it are left exact.
 
@@ -60,30 +57,9 @@ def BadLattice.le (x y : BadLattice) : Prop :=
 
 noncomputable section
 
-/-! ### Positive witnesses: ∞-topoi and `1`-topoi -/
+/-! ### Positive witnesses: `1`-topoi and `0`-topoi -/
 
 private local instance : (Δ[0] : SSet.{0}).Quasicategory := quasicategory_stdSimplex 0
-private local instance : (Δ[1] : SSet.{0}).Quasicategory := quasicategory_stdSimplex 1
-
-/-- The presheaf ∞-category `𝒫(Δ[1])` on the walking arrow is an ∞-topos. -/
-theorem isInfinityTopos_presheaves_arrow :
-    IsInfinityTopos.{0, 1} (PresheafAmbient.presheaves.{0, 1} (Δ[1] : SSet.{0})) := by
-  let P := PresheafAmbient.presheaves.{0, 1} (Δ[1] : SSet.{0})
-  refine ⟨Δ[1], inferInstance, 𝟙 P, 𝟙 P, isQuasicategoryLeftAdjoint_of_iso (Iso.refl P),
-    ((SimplicialMap.isGeometricEquivalence_iff _).1
-      (SimplicialMap.IsCategoricalEquivalence.of_isIso (𝟙 P))).1,
-    isLeftExact_of_isIso (𝟙 P), Cardinal.aleph0, ?_⟩
-  rw [Category.comp_id]
-  exact ⟨inferInstance, inferInstance, Cardinal.isRegular_aleph0,
-    fun {K} _ _ d ↦ PresheafAmbient.exists_colimitDiagram_presheaves_of_small (Δ[1] : SSet.{0}) d,
-    fun {K} _ _ c hc ↦ (congrArg (IsColimitDiagram (K := K)) (Category.comp_id c)).mpr hc⟩
-
-/-- Filtered colimits in `𝒫(Δ[1])` are left exact (HTT Example 7.3.4.7, `n = ∞`). -/
-theorem filteredColimitsAreLeftExact_presheaves_arrow :
-    HasLeftExactFilteredColimits.{1, 0} (PresheafAmbient.presheaves.{0, 1} (Δ[1] : SSet.{0})) ∧
-      FilteredColimitsAreLeftExact.{1, 0} (PresheafAmbient.presheaves.{0, 1} (Δ[1] : SSet.{0})) :=
-  ⟨isInfinityTopos_presheaves_arrow.hasLeftExactFilteredColimits,
-    isInfinityTopos_presheaves_arrow.filteredColimitsAreLeftExact⟩
 
 /-- The ∞-category `τ≤0 𝒮` of discrete spaces is a `1`-topos, so filtered colimits in it are left
 exact (HTT Example 7.3.4.7, `n = 1`). -/

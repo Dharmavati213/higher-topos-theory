@@ -24,24 +24,24 @@ This file formalizes
 [HTT Example 7.3.4.7](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=788)
 (April 9, 2017, printed pp. 769–770):
 
-- **HTT Definition 7.3.4.2** (`IsPresentableWithLeftExactFilteredColimits`): a presentable
-  ∞-category `C` whose small filtered colimit functors all preserve finite limits. When `C` has
-  small colimits and finite limits, this agrees with `HasLeftExactFilteredColimits`
-  (`filteredColimitsAreLeftExact_iff_hasLeftExactFilteredColimits`). We also prove invariance under
-  categorical equivalences and simplicial universe lifts.
+- **HTT Definition 7.3.4.2** (`IsPresentableWithLeftExactFilteredColimits`): combines
+  `IsPresentableQuasicategory` (in the compact-generation form of HTT Proposition 5.4.2.2(3) on
+  `origin/main`, pending `5.4.2.2 (3) ⇒ (1)`) with `FilteredColimitsAreLeftExact`, proves
+  equivalence with `HasLeftExactFilteredColimits` under small colimits and finite limits, and
+  proves invariance under categorical equivalences and simplicial universe lifts (assuming
+  `AdmitsFiniteColimits C.op` pending Cor. 5.5.2.4).
 - **HTT Example 7.3.4.6** (`LeftExactColimit.exists_localization`,
   `HasLeftExactFilteredColimits.of_leftExactLocalization`,
   `IsLocalizationFunctor.hasLeftExactFilteredColimits`): if `C` has finite limits and left exact
   filtered colimits and `L : C ⟶ D` is a left exact localization (left adjoint to a fully faithful
   functor `R : D ⟶ C`), then `D` (and the full vertex image of `R`) also has left exact filtered
-  colimits. For every shape `I` carrying a left exact colimit functor on `C`, every colimit functor
-  `Fun(I, D) ⟶ D` is homotopic to the composite
-  `Fun(I, D) →[R_*] Fun(I, C) →[colim] C →[L] D`.
-- **HTT Example 7.3.4.7** (`IsInfinityTopos.hasLeftExactFilteredColimits`,
-  `IsInfinityTopos.filteredColimitsAreLeftExact`, `IsNTopos.hasLeftExactFilteredColimits`,
-  `IsNTopos.filteredColimitsAreLeftExact`): every `n`-topos for `0 ≤ n ≤ ∞` has left exact
-  filtered colimits, obtained by combining the results for spaces, truncated spaces, functor
-  categories, and left exact localizations.
+  colimits (omitting presentability of `D` pending Prop. 5.5.4.15). For every shape `I` carrying a
+  left exact colimit functor on `C`, every colimit functor `Fun(I, D) ⟶ D` is homotopic to the
+  composite `Fun(I, D) →[R_*] Fun(I, C) →[colim] C →[L] D`.
+- **HTT Example 7.3.4.7 (`0 ≤ n < ∞`)** (`IsNTopos.hasLeftExactFilteredColimits`,
+  `IsNTopos.filteredColimitsAreLeftExact`): every `n`-topos for finite `n` has left exact filtered
+  colimits (without asserting presentability of `X`), complementing PR `#1500` which handles
+  `n = ∞` (`IsInfinityTopos`).
 -/
 
 public section
@@ -968,54 +968,16 @@ theorem IsPresentableWithLeftExactFilteredColimits.of_categoricalEquivalences {C
 
 end FunctorFilteredColimits
 
-/-! ### Section 3: HTT Example 7.3.4.7 (Presheaves, ∞-topoi, and `n`-topoi) -/
+/-! ### Section 3: HTT Example 7.3.4.7 (Finite `n`-topoi, `0 ≤ n < ∞`) -/
 
 open FunctorFilteredColimits
 
-/-- Filtered colimits are left exact in the presheaf ∞-category `𝒫(C)` in any common ambient
-universe (combining HTT Examples 7.3.4.4 and 7.3.4.5 with universe-lift invariance). -/
-theorem PresheafAmbient.hasLeftExactFilteredColimits_presheaves (C : SSet.{u}) :
+private theorem hasLeftExactFilteredColimits_presheaves_local (C : SSet.{u}) :
     HasLeftExactFilteredColimits.{max (u + 1) v, u} (PresheafAmbient.presheaves.{u, v} C) := by
   have hPrinted : HasLeftExactFilteredColimits.{u + 1, u} (printedPresheaves C) :=
     hasLeftExactFilteredColimits_functorCategory _ spaces.{u}
       admitsFiniteColimits_op_spaces hasLeftExactFilteredColimits_spaces
   exact hPrinted.ulift.{u, u + 1, v}
-
-/-- `FilteredColimitsAreLeftExact` for the presheaf ∞-category `𝒫(C)` in any common ambient
-universe. -/
-theorem PresheafAmbient.filteredColimitsAreLeftExact_presheaves (C : SSet.{u}) :
-    FilteredColimitsAreLeftExact.{max (u + 1) v, u} (PresheafAmbient.presheaves.{u, v} C) :=
-  (PresheafAmbient.hasLeftExactFilteredColimits_presheaves C).filteredColimitsAreLeftExact
-    (PresheafAmbient.admitsFiniteColimits_op_presheaves C)
-
-private theorem isInfinityTopos_quasicategory {X : SSet.{max (u + 1) v}}
-    (hX : IsInfinityTopos.{u, v} X) : X.Quasicategory := by
-  obtain ⟨_, _, _, _, _, _, hL, _⟩ := hX
-  exact hL.2.1
-
-private theorem isInfinityTopos_admitsFiniteColimits_op {X : SSet.{max (u + 1) v}}
-    (hX : IsInfinityTopos.{u, v} X) : AdmitsFiniteColimits X.op := by
-  obtain ⟨C, _, L, R, hAdj, hR, hL, _⟩ := hX
-  have : X.Quasicategory := hL.2.1
-  exact FunctorFilteredColimits.admitsFiniteColimits_op_of_leftExactLocalization
-    hAdj hR hL (PresheafAmbient.admitsFiniteColimits_op_presheaves C)
-
-/-- **HTT Example 7.3.4.7 (`n = ∞`).** Filtered colimits in an ∞-topos are left exact
-(`HasLeftExactFilteredColimits`). -/
-theorem IsInfinityTopos.hasLeftExactFilteredColimits {X : SSet.{max (u + 1) v}}
-    (hX : IsInfinityTopos.{u, v} X) : HasLeftExactFilteredColimits.{max (u + 1) v, u} X := by
-  obtain ⟨C, _, L, R, hAdj, hR, hL, _⟩ := hX
-  have : X.Quasicategory := hL.2.1
-  exact (PresheafAmbient.hasLeftExactFilteredColimits_presheaves C).of_leftExactLocalization
-    hAdj hR hL (PresheafAmbient.admitsFiniteColimits_op_presheaves C)
-
-/-- **HTT Example 7.3.4.7 (`n = ∞`, HTT Definition 7.3.4.2 form).** Every small filtered colimit
-functor `Fun(I, X) ⟶ X` in an ∞-topos is left exact. -/
-theorem IsInfinityTopos.filteredColimitsAreLeftExact {X : SSet.{max (u + 1) v}}
-    (hX : IsInfinityTopos.{u, v} X) : FilteredColimitsAreLeftExact.{max (u + 1) v, u} X :=
-  have := isInfinityTopos_quasicategory hX
-  hX.hasLeftExactFilteredColimits.filteredColimitsAreLeftExact
-    (isInfinityTopos_admitsFiniteColimits_op hX)
 
 /-- **HTT Example 7.3.4.7 (`0 ≤ n < ∞`).** Filtered colimits in an `n`-topos are left exact
 (`HasLeftExactFilteredColimits`). -/
@@ -1028,7 +990,7 @@ theorem IsNTopos.hasLeftExactFilteredColimits {n : ℕ} {X : SSet.{max (u + 1) v
       HasLeftExactFilteredColimits.{max (u + 1) v, u}
         (truncatedObjects ((n : ℤ) - 1) (PresheafAmbient.presheaves.{u, v} C) : SSet.{max (u + 1) v}) :=
     hasLeftExactFilteredColimits_truncatedObjects hP
-      (PresheafAmbient.hasLeftExactFilteredColimits_presheaves C) ((n : ℤ) - 1)
+      (hasLeftExactFilteredColimits_presheaves_local C) ((n : ℤ) - 1)
   exact hTruncColim.of_leftExactLocalization hAdj hR hL
     (admitsFiniteColimits_op_truncatedObjects hP ((n : ℤ) - 1))
 
