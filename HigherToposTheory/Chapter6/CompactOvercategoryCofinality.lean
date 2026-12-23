@@ -9,6 +9,7 @@ import HigherToposTheory.Chapter1.SimplicialJoinMonomorphisms
 import HigherToposTheory.Chapter4.FullSubcategoryFactorization
 import HigherToposTheory.Chapter5.CompactArrowObjects
 import HigherToposTheory.Chapter5.CompactDiagramUndercategories
+import HigherToposTheory.Chapter5.CompactLeftFibrationStages
 import HigherToposTheory.Chapter5.DiagramCorepresentingCones
 import HigherToposTheory.Chapter5.KappaCofinalImpliesCofinal
 import LeanFormalizations.Quasicategories.JoinExtensions

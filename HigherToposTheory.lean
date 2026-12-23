@@ -1240,6 +1240,7 @@ public import HigherToposTheory.Chapter5.CompletelyCompactPresheaves
 public import HigherToposTheory.Chapter5.SequentialDiagramComparison
 public import HigherToposTheory.Chapter5.CompactDiagramInterleaving
 public import HigherToposTheory.Chapter5.CompactDiagramUndercategories
+public import HigherToposTheory.Chapter5.CompactLeftFibrationStages
 public import HigherToposTheory.Chapter5.CompletelyCompactSpaces
 public import HigherToposTheory.Chapter5.FullyFaithfulPresheafFunctors
 public import HigherToposTheory.Chapter5.PresheafEquivalenceCriterion
