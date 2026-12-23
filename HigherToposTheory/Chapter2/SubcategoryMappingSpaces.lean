@@ -7,11 +7,12 @@ public import HigherToposTheory.Chapter2.CoherentNerveMappingVertices
 # Mapping spaces of subcategories
 
 A subcategory `A` of an ∞-category `C`, in the sense of
-[HTT §1.2.11](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=61), contains a simplex of `C` as
+[HTT §1.2.11](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=62), contains a simplex of `C` as
 soon as it contains its edges. We show that the right mapping space `Hom^R_A(x, y)` is then the
-union of those components of `Hom^R_C(x, y)` whose vertices are edges in `A`
+full simplicial subset of `Hom^R_C(x, y)` on the vertices which are edges in `A`
 (`range_rightMappingSpaceMap_ι`, `mono_rightMappingSpaceMap_ι`). Only the condition on edges is
-used, and `C` may be any simplicial set.
+used, and `C` may be any simplicial set. If the edges in `A` are closed under homotopy, this is a
+union of components.
 -/
 
 public section
