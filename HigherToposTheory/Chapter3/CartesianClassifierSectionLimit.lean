@@ -1269,7 +1269,7 @@ abbrev classifierCoefficientOver {S : SSet.{u + 1}} (p : S ⟶ catInfinity.{u}.o
 classification. At each coefficient, compare the two concrete right
 fibrations over the original base by a map inducing equivalences on
 strict vertex fibers. -/
-def CartesianClassifierCoefficientComparison {S : SSet.{u + 1}}
+@[expose] def CartesianClassifierCoefficientComparison {S : SSet.{u + 1}}
     (p : S ⟶ catInfinity.{u}.op) (Z : MarkedSSetOver S) : Prop :=
   ∀ C : SmallQuasicategory.{u},
     ∃ m : classifierCoefficientOver p C ⟶ Over.mk (MarkedSSet.coefficientProjection (catInfinity.lift C) Z),
@@ -1341,16 +1341,22 @@ abbrev cartesianClassifierPullback {S : SSet.{u + 1}} (p : S ⟶ catInfinity.{u}
 
 /-- Classification of the given marked fibration by the specified diagram,
 via Cartesian equivalences over the given base. -/
-def CartesianFibrationClassifiedBy {S : SSet.{u + 1}}
+@[expose] def CartesianFibrationClassifiedBy {S : SSet.{u + 1}}
     (Z : MarkedSSetOver S) (p : S ⟶ catInfinity.{u}.op) : Prop :=
   Relation.EqvGen (fun X Y : MarkedSSetOver S ↦ ∃ f : X ⟶ Y, MarkedSSet.IsCartesianEquivalence f)
     Z (cartesianClassifierPullback p)
 
+/-- A marked object with a Cartesian equivalence to the classifier pullback is classified by
+the diagram. -/
+theorem cartesianFibrationClassifiedBy_of_isCartesianEquivalence {S : SSet.{u + 1}}
+    {Z : MarkedSSetOver S} {p : S ⟶ catInfinity.{u}.op} (f : Z ⟶ cartesianClassifierPullback p)
+    (hf : MarkedSSet.IsCartesianEquivalence f) : CartesianFibrationClassifiedBy Z p :=
+  Relation.EqvGen.rel _ _ ⟨f, hf⟩
 
 /-- A coefficient comparison for each Cartesian classification. It relates
 the representable right fibration of every small coefficient to the
 coefficient cotensor right fibration of the classified marked object. -/
-def CartesianClassifierCoefficientProvider : Prop :=
+@[expose] def CartesianClassifierCoefficientProvider : Prop :=
   ∀ {S : SSet.{u + 1}} (p : S ⟶ catInfinity.{u}.op) (Z : MarkedSSetOver S),
     MarkedSSet.markedAnodyne.rlp Z.hom → CartesianFibrationClassifiedBy Z p →
       CartesianClassifierCoefficientComparison p Z

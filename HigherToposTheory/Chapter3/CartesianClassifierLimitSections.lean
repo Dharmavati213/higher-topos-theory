@@ -299,7 +299,7 @@ abbrev rightConePointMap : (Δ[0] : SSet.{v}) ⟶ simplicialRightCone K :=
   SSet.const (simplicialRightConeVertex K)
 
 /-- The inclusion `{v}♯ ⟶ (K▷)♯` over `(K▷)♯`. -/
-def rightConePointSection :
+@[expose] def rightConePointSection :
     MarkedSSet.sharpDiagram (rightConePointMap K) ⟶
       MarkedSSet.sharpDiagram (𝟙 (simplicialRightCone K)) :=
   Over.homMk (MarkedSSet.sharp.map (rightConePointMap K)) (by
@@ -319,7 +319,7 @@ theorem markedAnodyne_rightConePointSection :
 fibrant object over `K▷` whose Cartesian sections restrict to `K` by a categorical
 equivalence. By HTT Proposition 3.3.3.1 these are the fibrations classified by limit
 cones (`limitSectionCondition_of_isLimitDiagram`). -/
-def LimitSectionCondition : ObjectProperty (MarkedSSetOver (simplicialRightCone K)) :=
+@[expose] def LimitSectionCondition : ObjectProperty (MarkedSSetOver (simplicialRightCone K)) :=
   fun Z ↦ MarkedSSet.markedAnodyne.rlp Z.hom ∧
     categoricalEquivalences
       (MarkedSSet.markedSectionRestriction (simplicialRightConeDiagram.app K) Z).hom
@@ -357,6 +357,41 @@ def coneSectionRestriction : coneSectionsFunctor K ⟶ restrictedSectionsFunctor
   app Z := (MarkedSSet.markedSectionRestriction (simplicialRightConeDiagram.app K) Z.obj).hom
   naturality _ _ φ := congrArg MarkedSSet.Hom.hom
     (MarkedSSet.markedSectionRestriction_naturality (simplicialRightConeDiagram.app K) φ.hom).symm
+
+/-! Unfolding equations for the functors and transformations above, usable from importing
+modules (the definitions themselves stay unexposed). -/
+
+theorem coneSectionsFunctor_obj (Z : LimitSectionFibrations K) :
+    (coneSectionsFunctor K).obj Z =
+      (MarkedSSet.flatMapOver (MarkedSSet.sharpDiagram (𝟙 (simplicialRightCone K))) Z.obj :
+        SSet.{v}) :=
+  by rfl
+
+theorem coneVertexSectionsFunctor_obj (Z : LimitSectionFibrations K) :
+    (coneVertexSectionsFunctor K).obj Z =
+      (MarkedSSet.flatMapOver (MarkedSSet.sharpDiagram (rightConePointMap K)) Z.obj : SSet.{v}) :=
+  by rfl
+
+theorem restrictedSectionsFunctor_obj (Z : LimitSectionFibrations K) :
+    (restrictedSectionsFunctor K).obj Z =
+      (MarkedSSet.flatMapOver (MarkedSSet.sharpDiagram (𝟙 K))
+        ((Over.pullback (MarkedSSet.sharp.map (simplicialRightConeDiagram.app K))).obj Z.obj) :
+        SSet.{v}) :=
+  by rfl
+
+/-- The component of `coneVertexEvaluation` is precomposition with the cone point inclusion
+(stated as an equality of arrows, since its endpoints are only propositionally the `Map♭`
+objects outside this module). -/
+theorem coneVertexEvaluation_app (Z : LimitSectionFibrations K) :
+    Arrow.mk ((coneVertexEvaluation K).app Z) =
+      Arrow.mk (MarkedSSet.flatMapOverPrecomp (rightConePointSection K) Z.obj) :=
+  by rfl
+
+/-- The component of `coneSectionRestriction` is restriction of Cartesian sections to `K`. -/
+theorem coneSectionRestriction_app (Z : LimitSectionFibrations K) :
+    Arrow.mk ((coneSectionRestriction K).app Z) =
+      Arrow.mk (MarkedSSet.markedSectionRestriction (simplicialRightConeDiagram.app K) Z.obj).hom :=
+  by rfl
 
 theorem categoricalEquivalences_coneVertexEvaluation (Z : LimitSectionFibrations K) :
     categoricalEquivalences ((coneVertexEvaluation K).app Z) := by
