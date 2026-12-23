@@ -7,6 +7,8 @@ open scoped CategoryTheory.Prod Simplicial
 
 namespace DiagramSlicePairingExamples
 
+noncomputable section
+
 private abbrev X := (Δ[0] : SSet.{0})
 private abbrev K := (Δ[1] : SSet.{0})
 private abbrev S := simplicialJoin X K
@@ -41,5 +43,7 @@ example (i : Fin 2) :
   change _ ≫ (simplicialOvercategoryHomEquiv p.hom X cone.left).val = _
   rw [cone_join]
   exact Category.comp_id (simplicialJoinBifunctor.map (𝟙 X ×ₘ SSet.stdSimplex.δ i))
+
+end
 
 end DiagramSlicePairingExamples
