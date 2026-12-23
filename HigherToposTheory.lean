@@ -1646,6 +1646,7 @@ public import HigherToposTheory.Chapter6.ProductConnectivity
 public import HigherToposTheory.Chapter7.ProductHomotopyDimension
 public import HigherToposTheory.Chapter6.ProductDiagramLegs
 public import HigherToposTheory.Chapter6.ConnectiveObjects
+public import HigherToposTheory.Chapter6.ConnectiveProductMorphisms
 public import HigherToposTheory.Chapter6.ComponentsOfDiagrams
 public import HigherToposTheory.Chapter6.ConnectedObjects
 public import HigherToposTheory.Chapter7.EilenbergMacLaneObjects
@@ -1661,6 +1662,7 @@ public import HigherToposTheory.Chapter6.LocalizationPrecomposition
 public import HigherToposTheory.Chapter7.SpacesConnectiveTruncatedFactorization
 public import HigherToposTheory.Chapter7.InfinityToposConnectiveTruncatedFactorization
 public import HigherToposTheory.Chapter7.InfinityToposTruncationConnectivity
+public import HigherToposTheory.Chapter7.ProductPreservingPresheafTruncation
 public import HigherToposTheory.Chapter5.AdjunctionFullSubcategories
 public import HigherToposTheory.Chapter6.TruncatedObjectLocalizations
 public import HigherToposTheory.Chapter6.TruncatedPresheafColimits
