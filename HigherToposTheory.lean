@@ -1711,3 +1711,6 @@ public import HigherToposTheory.Chapter5.AccessibleLocalizations
 public import HigherToposTheory.Chapter5.AccessibleFunctorsDefinition
 public import HigherToposTheory.Chapter6.LiteralAccessibility
 public import HigherToposTheory.Chapter6.PresentableOrdinaryCategories
+public import HigherToposTheory.Chapter7.GrothendieckAbelianPresentability
+public import HigherToposTheory.Chapter7.OrdinaryNerveFilteredColimits
+public import HigherToposTheory.Chapter7.GrothendieckAbelianCategories
