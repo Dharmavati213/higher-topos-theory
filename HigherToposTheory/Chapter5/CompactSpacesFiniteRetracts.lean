@@ -59,6 +59,13 @@ finite colimit of points, and compact objects are closed under finite colimits a
 `FiniteKanComplexLoops` shows that `Y` cannot always be chosen to be a Kan complex. The remaining
 claims of the remark, on the case that `i` is a weak homotopy equivalence and on the Wall finiteness
 obstruction, are not treated.
+
+## Credits
+
+The lemmas on the fibre of the universal left fibration over the point (`geometric_pointFiber` and
+`geometric_pullback_constPoint`) and the proof of `exists_isColimitDiagram_constPoint_of_geometric`
+are adapted from Book PR #1389 (`Chapter5/CompactProjectiveSpaces`), which treats the diagram
+indexed by the Kan complex itself.
 -/
 
 public section
@@ -185,15 +192,6 @@ theorem homMk_spacesEdgeOfHom_eq_iff_homotopy {A B : KanCat.{u}} (f g : A ⟶ B)
   exact (homMk_simplicialNerveEdge_eq_iff f g).trans
     (simplicialMapClass_eq_iff_homotopy f.hom g.hom)
 
-private theorem homMk_spacesEdge_comp {A B D : KanCat.{u}} (f : A ⟶ B) (g : B ⟶ D) :
-    HomotopyCategory.homMk (spacesEdgeOfHom f) ≫ HomotopyCategory.homMk (spacesEdgeOfHom g) =
-      HomotopyCategory.homMk (spacesEdgeOfHom (f ≫ g)) :=
-  homMk_simplicialNerveEdge_comp f g
-
-private theorem homMk_spacesEdge_id (A : KanCat.{u}) :
-    HomotopyCategory.homMk (spacesEdgeOfHom (𝟙 A)) = 𝟙 _ :=
-  (congrArg HomotopyCategory.homMk (simplicialNerveEdge_id A)).trans (HomotopyCategory.homMk_id _)
-
 /-- A triangle of `spaces` whose last two edges come from maps `f` and `g` factors `g` through `f`
 up to homotopy. -/
 private theorem exists_homotopy_factorization {A B D : KanCat.{u}} (f : B ⟶ D) (g : A ⟶ D)
@@ -215,7 +213,7 @@ private theorem exists_homotopy_factorization {A B D : KanCat.{u}} (f : B ⟶ D)
       exact SSet.δ_comp_δ_apply (i := (0 : Fin 2)) (j := 1) (by decide) σ)
   let s : A ⟶ B := spacesHom e
   refine ⟨s, (homMk_spacesEdgeOfHom_eq_iff_homotopy (s ≫ f) g).1 ?_⟩
-  rw [← homMk_spacesEdge_comp]
+  refine (homMk_simplicialNerveEdge_comp s f).symm.trans ?_
   refine HomotopyCategory.homMk_comp_homMk (Edge.CompStruct.mk σ ?_ d₀ d₁)
   exact (congrArg Edge.edge (spacesEdgeOfHom_spacesHom e)).symm
 
@@ -254,9 +252,10 @@ private theorem nonempty_retract_spaces {A B : KanCat.{u}} (i : A ⟶ B) (r : B 
     Nonempty (Retract (HomotopyCategory.mk (spaces.ofKan A))
       (HomotopyCategory.mk (spaces.ofKan B))) :=
   ⟨⟨HomotopyCategory.homMk (spacesEdgeOfHom i), HomotopyCategory.homMk (spacesEdgeOfHom r),
-    (homMk_spacesEdge_comp i r).trans
+    (homMk_simplicialNerveEdge_comp i r).trans
       (((homMk_spacesEdgeOfHom_eq_iff_homotopy (i ≫ r) (𝟙 A)).2 h).trans
-        (homMk_spacesEdge_id A))⟩⟩
+        ((congrArg HomotopyCategory.homMk (simplicialNerveEdge_id A)).trans
+          (HomotopyCategory.homMk_id _)))⟩⟩
 
 /-! ### A finite simplicial set is compact -/
 

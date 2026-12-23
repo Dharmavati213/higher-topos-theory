@@ -14,5 +14,7 @@ example : List Lean.Name := [
   ``finite_π₀_of_isCompactObject_spaces,
   ``nonempty_retract_toKanHomotopyCategory_iff,
   ``homMk_spacesEdgeOfHom_eq_iff_homotopy,
+  ``simplicialLoopCircle,
+  ``exists_geometricWeakEquivalence_circleKan,
   ``isCompactObject_circleKan,
   ``isEmpty_retract_circleKan_of_finite_kanComplex]

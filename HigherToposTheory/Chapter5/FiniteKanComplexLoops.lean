@@ -18,6 +18,9 @@ homotopy category of spaces. [HTT Remark
 5.4.1.6](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=441), April 2017, printed p. 423, adds
 that one cannot in general assume that `Y` is a Kan complex. The circle is an example.
 
+* `simplicialLoopCircle`: the quotient of `Δ[1]` which identifies its two ends.
+* `exists_geometricWeakEquivalence_circleKan`: the Kan complex `circleKan` has the homotopy type of
+  `simplicialLoopCircle`.
 * `isCompactObject_circleKan`: the homotopy type of the circle is a compact object.
 * `isEmpty_retract_circleKan_of_finite_kanComplex`: it is not a retract of any Kan complex with
   finitely many nondegenerate simplices.
@@ -150,7 +153,7 @@ private theorem isEmpty_retract_of_label {X Y : SSet.{u}} [X.KanComplex] [Y.KanC
 /-! ### The circle -/
 
 /-- The simplicial circle `Δ[1]/∂Δ[1]`, obtained by identifying the two ends of `Δ[1]`. -/
-def simplicialLoopCircle : SSet.{u} :=
+@[expose] def simplicialLoopCircle : SSet.{u} :=
   coequalizer (stdSimplex.δ (0 : Fin 2) : (Δ[0] : SSet.{u}) ⟶ Δ[1]) (stdSimplex.δ 1)
 
 /-- The simplicial circle is finite. -/
@@ -158,14 +161,22 @@ instance finite_simplicialLoopCircle : SSet.Finite simplicialLoopCircle.{u} := b
   unfold simplicialLoopCircle
   exact finite_of_epi (coequalizer.π _ _)
 
-/-- The homotopy type of the circle, as an object of the ∞-category of spaces. -/
+/-- The homotopy type of the circle, as an object of the ∞-category of spaces: a Kan complex with a
+weak homotopy equivalence from the simplicial circle, by
+`exists_geometricWeakEquivalence_circleKan`. -/
 def circleKan : KanCat.{u} := ⟨kanReplacement.obj simplicialLoopCircle, kanComplex_kanReplacement _⟩
+
+/-- The Kan complex `circleKan` has the homotopy type of the circle: it receives a weak homotopy
+equivalence from the simplicial circle. -/
+theorem exists_geometricWeakEquivalence_circleKan :
+    ∃ f : simplicialLoopCircle.{u} ⟶ circleKan.{u}.obj, simplicialGeometricWeakEquivalences f :=
+  ⟨kanReplacementUnit.app _, simplicialGeometricWeakEquivalences_of_anodyneExtensions
+    (anodyneExtensions_kanReplacementUnit _)⟩
 
 /-- The circle is a compact object of the ∞-category of spaces. -/
 theorem isCompactObject_circleKan : IsCompactObject.{u + 1, u} (spaces.ofKan circleKan.{u}) :=
-  isCompactObject_spaces_of_finite (Y := simplicialLoopCircle) _ (kanReplacementUnit.app _)
-    (simplicialGeometricWeakEquivalences_of_anodyneExtensions
-      (anodyneExtensions_kanReplacementUnit _))
+  let ⟨f, hf⟩ := exists_geometricWeakEquivalence_circleKan
+  isCompactObject_spaces_of_finite _ f hf
 
 /-- **HTT Remark 5.4.1.6**: the finite simplicial set cannot in general be a Kan complex. The circle
 is a compact space, but it is not a retract of a finite Kan complex in the homotopy category of
