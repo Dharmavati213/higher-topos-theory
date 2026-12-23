@@ -1664,3 +1664,6 @@ public import HigherToposTheory.Chapter6.SphereHomotopyGroupsInfinityTopos
 public import HigherToposTheory.Chapter6.SphereHomotopyGroupsInverseImage
 public import HigherToposTheory.Chapter6.SphereHomotopyGroupsZero
 public import HigherToposTheory.Chapter7.ProperGeometricMorphisms
+public import HigherToposTheory.Chapter6.CoproductDiagramLegs
+public import HigherToposTheory.Chapter7.GeometricMorphismClasses
+public import HigherToposTheory.Chapter7.CoproductHomotopyDimension
