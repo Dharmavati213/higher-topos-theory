@@ -42,8 +42,10 @@ In an `∞`-topos `X` with final object `t`:
    - `HasPointedEMVanishingLE X t n`: for every `k > n` and every Eilenberg-MacLane object
      `p : t ⟶ x` of degree `k`, `π₀ Map_X(t, x)` is a singleton (subsingleton in `hX`).
 2. **Main `∞`-topos theorems (valid for all `n : ℕ`, including `n < 2`)**:
-   - `hasStrongCohomologicalDimLE_iff_hasTruncatedSectionProperty`: the extension of
-     **HTT Theorem 7.2.2.29** to all `n : ℕ` (including `n = 0, 1`) stated in Remark 7.2.2.19.
+   - `hasStrongCohomologicalDimLE_iff_hasTruncatedSectionProperty`: the `k`-gerbe-vanishing
+     extension of **HTT Theorem 7.2.2.29** to all `n : ℕ` (including `n = 0, 1`) stated in
+     Remark 7.2.2.19 (for `n ≥ 2`, deducing the printed cohomological statement of Theorem 7.2.2.29
+     requires Corollary 7.2.2.27, which is not yet mounted on `main`).
    - `hasStrongCohomologicalDimLE_of_hasHomotopyDimensionLE` and
      `HasStrongCohomologicalDimLE.hasPointedEMVanishingLE`: the hierarchy
      `homotopy dim ≤ n ⟹ strong cohomological dim ≤ n ⟹ pointed EM vanishing in degrees > n`.
@@ -62,14 +64,20 @@ In an `∞`-topos `X` with final object `t`:
    - `GroupExtension Γ G E`: concrete `1`-gerbes over `BΓ` with fiber group `G`; conjugation
      induces a canonical `GroupBand Γ G` well-defined up to `GroupBand.Equiv`, and admitting a
      section (`HasSection`) implies representability of the band.
-   - **Concrete low-degree separations**:
+   - **Concrete witnesses**:
      - `exists_conj_ne_one_permFin3`: inner automorphisms are nontrivial for `S₃`, in contrast to
        every abelian group (`conj_eq_one_of_commGroup`).
      - `subsingleton_nonabelianH1_alternatingFive_of_commGroup` vs.
-       `not_subsingleton_nonabelianH1_alternatingFive_self`: `H¹(B A₅; A) = *` for every abelian
-       group `A`, while `H¹(B A₅; A₅)` is nontrivial.
-     - `zmodTwoFourExtension_not_hasSection`: the extension `1 → ℤ/2 → ℤ/4 → ℤ/2 → 1` is a
-       concrete `1`-gerbe over `B(ℤ/2)` admitting no global section.
+       `not_subsingleton_nonabelianH1_alternatingFive_self`: for constant (trivial-action)
+       coefficients, `H¹(B A₅; A) = *` for every abelian group `A`, while `H¹(B A₅; A₅)` is
+       nontrivial.
+     - `zmodTwoFourExtension_not_hasSection`: the central extension `1 → ℤ/2 → ℤ/4 → ℤ/2 → 1`
+       is a non-neutral (non-split) `1`-gerbe over `B(ℤ/2)` with abelian band `ℤ/2` admitting no
+       global section.
+
+Note on concurrent PRs: `IsGerbe` and `HasTruncatedSectionProperty` overlap with PR `#1506`
+(`HasTruncatedGlobalSections`), and `HasTruncatedConnectiveGlobalSections` / finite homotopy
+dimension truncation arguments overlap with PR `#1705`.
 
 All declarations are scoped inside `HigherToposTheory.LowDegreeNonabelianCohomologyDim` with no
 global instances.
@@ -325,7 +333,9 @@ admits a global section.
 The proof is the descending Postnikov induction of HTT Theorem 7.2.2.29: given an `n`-connective
 `k`-truncated object `x` with `k ≥ n`, the `(k - 1)`-truncation `τ : x ⟶ y` is `k`-connective,
 the inductive hypothesis supplies a global section `s : t ⟶ y`, and the pullback `x' = x ×_y t`
-is a `k`-gerbe whose global section lifts to `x`. -/
+is a `k`-gerbe whose global section lifts to `x`. Note that for `n ≥ 2`, deducing the printed
+cohomological form of HTT Theorem 7.2.2.29 from this `k`-gerbe formulation requires Corollary
+7.2.2.27 (not yet mounted on `main`). -/
 theorem hasStrongCohomologicalDimLE_iff_hasTruncatedSectionProperty
     (hX : IsInfinityTopos.{u, u + 1} X) {t : X _⦋0⦌} (ht : IsFinal X t) (n : ℕ) :
     HasStrongCohomologicalDimLE X t n ↔ HasTruncatedSectionProperty X t n := by
@@ -898,7 +908,8 @@ theorem subsingleton_nonabelianH1_alternatingFive_of_commGroup (A : Type v) [Com
 /-- In contrast, `H¹(B A₅; A₅)` is NOT a singleton: the identity homomorphism represents a
 nontrivial nonabelian cohomology class. Together with
 `subsingleton_nonabelianH1_alternatingFive_of_commGroup`, this separates abelian from nonabelian
-degree-1 vanishing (`n = 0`). -/
+degree-1 vanishing for constant (trivial-action) coefficients (over all `ℤ[A₅]`-module sheaves,
+the augmentation ideal `I` already has `H¹(A₅; I) = ℤ/60 ≠ 0`). -/
 theorem not_subsingleton_nonabelianH1_alternatingFive_self :
     ¬ Subsingleton (NonabelianH1 (alternatingGroup (Fin 5)) (alternatingGroup (Fin 5))) := by
   intro hsub

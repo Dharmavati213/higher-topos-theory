@@ -31,13 +31,13 @@ Concrete positive, negative, and boundary witnesses exercising
    `HasTruncatedSectionProperty _ t 0`, `HasStrongCohomologicalDimLE _ t 0` (by generalized
    Theorem 7.2.2.29), and `HasHomotopyDimensionLE _ t 0`.
 5. **Concrete Giraud [31] band and nonabelian `H¹` witnesses**:
-   - Abelian vs. nonabelian degree-1 separation on `B A₅`: `H¹(B A₅; A) = *` for every abelian
-     group `A` (instantiated concretely on `Multiplicative (ZMod 2)`), while `H¹(B A₅; A₅)` is
-     nontrivial.
+   - Abelian vs. nonabelian degree-1 separation on `B A₅` for constant (trivial-action)
+     coefficients: `H¹(B A₅; A) = *` for every constant abelian group `A` (instantiated concretely
+     on `Multiplicative (ZMod 2)`), while `H¹(B A₅; A₅)` is nontrivial.
    - Positive vs. negative concrete `1`-gerbes: the split product extension
      `1 → S₃ → ℤ/2 × S₃ → ℤ/2 → 1` admits a section and a representable band (with nontrivial
      inner automorphisms in `S₃`), whereas the central extension `1 → ℤ/2 → ℤ/4 → ℤ/2 → 1`
-     admits no section.
+     is a non-neutral `1`-gerbe with abelian band `ℤ/2` admitting no section.
 -/
 
 open CategoryTheory HigherToposTheory HigherToposTheory.LowDegreeNonabelianCohomologyDim
@@ -208,8 +208,9 @@ example :
 
 /-! ### 5. Concrete Giraud [31] band, `1`-gerbe, and nonabelian `H¹` witnesses -/
 
-/-- Abelian vs. nonabelian `H¹` separation on `B A₅`: degree-1 cohomology with abelian
-coefficients `ℤ/2` is trivial, whereas nonabelian `H¹(B A₅; A₅)` is nontrivial. -/
+/-- Abelian vs. nonabelian `H¹` separation on `B A₅` for constant (trivial-action) coefficients:
+degree-1 cohomology with constant abelian coefficients `ℤ/2` is trivial, whereas nonabelian
+`H¹(B A₅; A₅)` is nontrivial. -/
 example :
     Subsingleton (NonabelianH1 (alternatingGroup (Fin 5)) (Multiplicative (ZMod 2))) ∧
       ¬ Subsingleton (NonabelianH1 (alternatingGroup (Fin 5)) (alternatingGroup (Fin 5))) :=
