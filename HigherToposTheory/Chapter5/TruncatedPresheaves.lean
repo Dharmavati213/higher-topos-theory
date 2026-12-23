@@ -37,8 +37,7 @@ ones. Here it is the statement that a diagram with truncated values is a truncat
 subcategory are those of the ambient ∞-category.
 
 The remark also says that composition with the truncation functor of spaces gives the truncation
-functor of `P_Σ(C)`. That part is not proved here. It needs the left adjoint of the inclusion of the
-`k`-truncated spaces into all spaces, and that this left adjoint preserves finite products.
+functor of `P_Σ(C)`. See `HigherToposTheory/Chapter7/ProductPreservingPresheafTruncation.lean`.
 -/
 
 public section
