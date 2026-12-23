@@ -131,6 +131,7 @@ public import HigherToposTheory.Chapter1.TopologicalNerveQuasicategory
 public import HigherToposTheory.Chapter1.InfinityCategoryOfSpaces
 public import HigherToposTheory.Chapter1.DiscreteSpaces
 public import HigherToposTheory.Chapter1.SpacesComponents
+public import HigherToposTheory.Chapter1.NerveEnrichedCat
 public import HigherToposTheory.Chapter1.SimplicialNerveHomotopyCategory
 public import HigherToposTheory.Chapter1.TopologicalStrongEquivalence
 public import HigherToposTheory.Chapter1.EdgeHomotopies
