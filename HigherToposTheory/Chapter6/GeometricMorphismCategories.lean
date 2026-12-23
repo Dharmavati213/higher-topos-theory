@@ -4,6 +4,7 @@ public import HigherToposTheory.Chapter1.FunctorSimplicialSetEdges
 public import HigherToposTheory.Chapter5.AdjointFunctorCategories
 public import HigherToposTheory.Chapter6.GeometricMorphismUniqueness
 public import HigherToposTheory.Chapter6.ToposAdjointFunctors
+public import HigherToposTheory.Chapter7.ClosedComplementSubtopos
 
 import HigherToposTheory.Chapter2.CategoricalEquivalenceComparison
 import HigherToposTheory.Chapter4.FullSubcategoryFactorization
@@ -56,6 +57,15 @@ For ∞-topoi `X` and `Y`:
   match any prescribed geometric morphism strictly on vertices
   (`exists_funInverseImages_antiequivalence_at`,
   `exists_funGeometricMorphisms_antiequivalence_at`).
+
+* **Comparison with `ClosedComplementSubtopos.geometricMorphisms`.**
+  For ∞-topoi `X` and `Y`, `funGeometricMorphisms X Y` coincides strictly as a subcomplex of
+  `Fun(X, Y)` with the general full subcategory `ClosedComplementSubtopos.geometricMorphisms X Y`
+  (`funGeometricMorphisms_eq_geometricMorphisms`, with canonical isomorphism
+  `funGeometricMorphismsIsoClosedComplement`), so the Remark 6.3.1.11 antiequivalence applies
+  directly to `ClosedComplementSubtopos.geometricMorphisms X Y`
+  (`exists_funInverseImages_antiequivalence_closedComplement`,
+  `exists_closedComplementGeometricMorphisms_antiequivalence`).
 -/
 
 public section
@@ -224,6 +234,60 @@ theorem mem_funGeometricMorphisms_symm_iff_exists_leftExact_leftAdjoint
     exact ⟨φ.inverseImage, φ.adjunction, φ.leftExact⟩
   · rintro ⟨g, hadj, hlex⟩
     exact ⟨⟨hX, hY, f, g, hadj, hlex⟩, rfl⟩
+
+/-- For ∞-topoi `X` and `Y`, `funGeometricMorphisms X Y` coincides strictly with
+`ClosedComplementSubtopos.geometricMorphisms X Y` as subcomplexes of `Fun(X, Y)`. -/
+theorem funGeometricMorphisms_eq_geometricMorphisms
+    (hX : IsInfinityTopos.{u, v} X) (hY : IsInfinityTopos.{u, v} Y) :
+    funGeometricMorphisms.{u, v} X Y = ClosedComplementSubtopos.geometricMorphisms X Y := by
+  ext d x
+  refine forall_congr' fun w ↦ ⟨?_, fun ⟨g, hadj, hlex⟩ ↦ ⟨⟨hX, hY, _, g, hadj, hlex⟩, rfl⟩⟩
+  rintro ⟨φ, hφ⟩
+  have h := φ.adjunction
+  rw [hφ] at h
+  exact ⟨φ.inverseImage, h, φ.leftExact⟩
+
+/-- The canonical isomorphism between `funGeometricMorphisms X Y` and
+`ClosedComplementSubtopos.geometricMorphisms X Y` for ∞-topoi `X` and `Y`. -/
+@[expose]
+def funGeometricMorphismsIsoClosedComplement
+    (hX : IsInfinityTopos.{u, v} X) (hY : IsInfinityTopos.{u, v} Y) :
+    (funGeometricMorphisms.{u, v} X Y : SSet) ≅
+      (ClosedComplementSubtopos.geometricMorphisms X Y : SSet) where
+  hom := Subcomplex.homOfLE (X := functorSimplicialSet X Y)
+    (funGeometricMorphisms_eq_geometricMorphisms hX hY).le
+  inv := Subcomplex.homOfLE (X := functorSimplicialSet X Y)
+    (funGeometricMorphisms_eq_geometricMorphisms hX hY).ge
+  hom_inv_id := by
+    apply SSet.hom_ext
+    intro d
+    apply ConcreteCategory.hom_ext
+    intro x
+    rfl
+  inv_hom_id := by
+    apply SSet.hom_ext
+    intro d
+    apply ConcreteCategory.hom_ext
+    intro x
+    rfl
+
+@[reassoc (attr := simp)]
+theorem funGeometricMorphismsIsoClosedComplement_hom_ι
+    (hX : IsInfinityTopos.{u, v} X) (hY : IsInfinityTopos.{u, v} Y) :
+    (funGeometricMorphismsIsoClosedComplement hX hY).hom ≫
+        (ClosedComplementSubtopos.geometricMorphisms X Y).ι =
+      (funGeometricMorphisms.{u, v} X Y).ι :=
+  Subcomplex.homOfLE_ι (X := functorSimplicialSet X Y)
+    (funGeometricMorphisms_eq_geometricMorphisms hX hY).le
+
+@[reassoc (attr := simp)]
+theorem funGeometricMorphismsIsoClosedComplement_inv_ι
+    (hX : IsInfinityTopos.{u, v} X) (hY : IsInfinityTopos.{u, v} Y) :
+    (funGeometricMorphismsIsoClosedComplement hX hY).inv ≫
+        (funGeometricMorphisms.{u, v} X Y).ι =
+      (ClosedComplementSubtopos.geometricMorphisms X Y).ι :=
+  Subcomplex.homOfLE_ι (X := functorSimplicialSet X Y)
+    (funGeometricMorphisms_eq_geometricMorphisms hX hY).ge
 
 /-- A vertex of `Fun(Y, X)` belongs to `Fun^*(Y, X)` if and only if its functor is the inverse
 image of a geometric morphism from `X` to `Y`. -/
@@ -859,6 +923,92 @@ theorem exists_funGeometricMorphisms_antiequivalence
       SSet.opFunctor.map (t ≫ pairedGeometricMorphismsLeft.{u, v} X Y),
     categoricalEquivalences_of_section_pairedGeometricMorphismsRight ht⟩
 
+/-- **[HTT Remark 6.3.1.11](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=620)**
+applied directly to `ClosedComplementSubtopos.geometricMorphisms X Y`: for ∞-topoi `X` and `Y`,
+there is a categorical equivalence
+`Fun^*(Y, X) ⟶ (ClosedComplementSubtopos.geometricMorphisms X Y)ᵒᵖ` sending each inverse image
+functor `f^*` to a right adjoint geometric morphism `f_*`. -/
+theorem exists_funInverseImages_antiequivalence_closedComplement
+    (hX : IsInfinityTopos.{u, v} X) (hY : IsInfinityTopos.{u, v} Y) :
+    ∃ F : (funInverseImages.{u, v} Y X : SSet) ⟶
+        (ClosedComplementSubtopos.geometricMorphisms X Y : SSet).op,
+      SSet.categoricalEquivalences F ∧
+      ∀ v : (funInverseImages.{u, v} Y X : SSet) _⦋0⦌,
+        IsQuasicategoryLeftAdjoint
+          (functorSimplicialSetVertexEquiv Y X v.val)
+          (ClosedComplementSubtopos.functorOfVertex (SSet.opObjEquiv (F.app (op ⦋0⦌) v)).val) := by
+  obtain ⟨F, hF, hadj⟩ := exists_funInverseImages_antiequivalence hX hY
+  let e := funGeometricMorphismsIsoClosedComplement hX hY
+  refine ⟨F ≫ SSet.opFunctor.map e.hom,
+    SSet.categoricalEquivalences.comp_mem _ _ hF
+      ((SSet.categoricalEquivalences_op_iff e.hom).2 (SSet.categoricalEquivalences.of_isIso e.hom)),
+    fun v ↦ ?_⟩
+  exact hadj v
+
+/-- **[HTT Remark 6.3.1.11](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=620)**
+applied directly to `ClosedComplementSubtopos.geometricMorphisms X Y`: for ∞-topoi `X` and `Y`,
+there is a categorical equivalence
+`ClosedComplementSubtopos.geometricMorphisms X Y ⟶ Fun^*(Y, X)ᵒᵖ` sending each geometric morphism
+`f_*` to a left exact left adjoint `f^*`. -/
+theorem exists_closedComplementGeometricMorphisms_antiequivalence
+    (hX : IsInfinityTopos.{u, v} X) (hY : IsInfinityTopos.{u, v} Y) :
+    ∃ G : (ClosedComplementSubtopos.geometricMorphisms X Y : SSet) ⟶
+        (funInverseImages.{u, v} Y X : SSet).op,
+      SSet.categoricalEquivalences G ∧
+      ∀ v : (ClosedComplementSubtopos.geometricMorphisms X Y : SSet) _⦋0⦌,
+        IsQuasicategoryLeftAdjoint
+          (functorSimplicialSetVertexEquiv Y X (SSet.opObjEquiv (G.app (op ⦋0⦌) v)).val)
+          (ClosedComplementSubtopos.functorOfVertex v.val) := by
+  obtain ⟨G, hG, hadj⟩ := exists_funGeometricMorphisms_antiequivalence hX hY
+  let e := funGeometricMorphismsIsoClosedComplement hX hY
+  refine ⟨e.inv ≫ G,
+    SSet.categoricalEquivalences.comp_mem _ _ (SSet.categoricalEquivalences.of_isIso e.inv) hG,
+    fun v ↦ ?_⟩
+  exact hadj (e.inv.app (op ⦋0⦌) v)
+
+/-- **[HTT Remark 6.3.1.11](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=620), restriction
+from Proposition 5.2.6.2 (every section).** For every section `s` of `leftEndpoint Y X`, the
+induced canonical antiequivalence `s ≫ rightEndpoint Y X : Fun^L(Y, X) ⟶ Fun^R(X, Y)ᵒᵖ` of HTT
+Proposition 5.2.6.2 restricts to a categorical equivalence `Fun^*(Y, X) ⟶ Fun_*(X, Y)ᵒᵖ`
+identifying each inverse image functor with a right adjoint. -/
+theorem adjointFunctorEquivalence_of_section_restricts_geometricMorphisms
+    [X.Quasicategory] [Y.Quasicategory]
+    {s : (FunLeft Y X : SSet) ⟶ Paired Y X}
+    (hs : s ≫ leftEndpoint Y X = 𝟙 _) :
+    ∃ F_geom : (funInverseImages.{u, v} Y X : SSet) ⟶
+        (funGeometricMorphisms.{u, v} X Y : SSet).op,
+      SSet.categoricalEquivalences F_geom ∧
+      F_geom ≫ SSet.opFunctor.map (funGeometricMorphismsToFunRight.{u, v} X Y) =
+        funInverseImagesToFunLeft.{u, v} Y X ≫ (s ≫ rightEndpoint Y X) ∧
+      ∀ v : (funInverseImages.{u, v} Y X : SSet) _⦋0⦌,
+        IsQuasicategoryLeftAdjoint
+          (functorSimplicialSetVertexEquiv Y X v.val)
+          (functorSimplicialSetVertexEquiv X Y (SSet.opObjEquiv (F_geom.app (op ⦋0⦌) v)).val) := by
+  let s_geom : (funInverseImages.{u, v} Y X : SSet) ⟶
+      (pairedGeometricMorphisms.{u, v} X Y : SSet) :=
+    Subcomplex.lift (funInverseImagesToFunLeft.{u, v} Y X ≫ s) (by
+      rintro d _ ⟨x, rfl⟩
+      change ((leftEndpoint Y X).app d
+        (s.app d ((funInverseImagesToFunLeft.{u, v} Y X).app d x))).val ∈
+          (funInverseImages.{u, v} Y X).obj d
+      have hsec := ConcreteCategory.congr_hom (NatTrans.congr_app hs d)
+        ((funInverseImagesToFunLeft.{u, v} Y X).app d x)
+      change (leftEndpoint Y X).app d
+        (s.app d ((funInverseImagesToFunLeft.{u, v} Y X).app d x)) =
+        (funInverseImagesToFunLeft.{u, v} Y X).app d x at hsec
+      rw [hsec]
+      exact x.property)
+  have hs_geom_ι : s_geom ≫ (pairedGeometricMorphisms.{u, v} X Y).ι =
+      funInverseImagesToFunLeft Y X ≫ s := Subcomplex.lift_ι _ _
+  have hs_geom : s_geom ≫ pairedGeometricMorphismsLeft.{u, v} X Y = 𝟙 _ := by
+    apply (cancel_mono (funInverseImagesToFunLeft.{u, v} Y X)).1
+    rw [Category.id_comp, Category.assoc, pairedGeometricMorphismsLeft_comm,
+      ← Category.assoc, hs_geom_ι, Category.assoc, hs, Category.comp_id]
+  obtain ⟨hFgeom, hadj⟩ := categoricalEquivalences_of_section_pairedGeometricMorphismsLeft hs_geom
+  refine ⟨s_geom ≫ pairedGeometricMorphismsRight X Y, hFgeom, ?_, hadj⟩
+  rw [Category.assoc, pairedGeometricMorphismsRight_comm, ← Category.assoc, hs_geom_ι,
+    Category.assoc]
+
 /-- **[HTT Remark 6.3.1.11](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=620), restriction
 from Proposition 5.2.6.2.** The canonical antiequivalence
 `Fun^L(Y, X) ⟶ Fun^R(X, Y)ᵒᵖ` of HTT Proposition 5.2.6.2 restricts to a categorical equivalence
@@ -881,31 +1031,9 @@ theorem exists_adjointFunctorEquivalence_restricts_geometricMorphisms
   let B := (⊥ : (FunLeft Y X : SSet).Subcomplex)
   obtain ⟨s, hs, _, hF⟩ := TwistedAttachment.relativeComparison B.ι
     (Subcomplex.isInitialBot.to (Paired Y X)) (Subcomplex.isInitialBot.hom_ext _ _)
-  let s_geom : (funInverseImages.{u, v} Y X : SSet) ⟶
-      (pairedGeometricMorphisms.{u, v} X Y : SSet) :=
-    Subcomplex.lift (funInverseImagesToFunLeft.{u, v} Y X ≫ s) (by
-      rintro d _ ⟨x, rfl⟩
-      change ((leftEndpoint Y X).app d
-        (s.app d ((funInverseImagesToFunLeft.{u, v} Y X).app d x))).val ∈
-          (funInverseImages.{u, v} Y X).obj d
-      have hsec := ConcreteCategory.congr_hom (NatTrans.congr_app hs d)
-        ((funInverseImagesToFunLeft.{u, v} Y X).app d x)
-      change (leftEndpoint Y X).app d
-        (s.app d ((funInverseImagesToFunLeft.{u, v} Y X).app d x)) =
-        (funInverseImagesToFunLeft.{u, v} Y X).app d x at hsec
-      rw [hsec]
-      exact x.property)
-  have hs_geom_ι : s_geom ≫ (pairedGeometricMorphisms.{u, v} X Y).ι =
-      funInverseImagesToFunLeft Y X ≫ s := Subcomplex.lift_ι _ _
-  have hs_geom : s_geom ≫ pairedGeometricMorphismsLeft.{u, v} X Y = 𝟙 _ := by
-    apply (cancel_mono (funInverseImagesToFunLeft.{u, v} Y X)).1
-    rw [Category.id_comp, Category.assoc, pairedGeometricMorphismsLeft_comm,
-      ← Category.assoc, hs_geom_ι, Category.assoc, hs, Category.comp_id]
-  obtain ⟨hFgeom, hadj⟩ := categoricalEquivalences_of_section_pairedGeometricMorphismsLeft hs_geom
-  refine ⟨s ≫ rightEndpoint Y X, s_geom ≫ pairedGeometricMorphismsRight X Y,
-    hF, hFgeom, ?_, hadj⟩
-  rw [Category.assoc, pairedGeometricMorphismsRight_comm, ← Category.assoc, hs_geom_ι,
-    Category.assoc]
+  obtain ⟨F_geom, hFgeom, hcomm, hadj⟩ :=
+    adjointFunctorEquivalence_of_section_restricts_geometricMorphisms.{u, v} hs
+  exact ⟨s ≫ rightEndpoint Y X, F_geom, hF, hFgeom, hcomm, hadj⟩
 
 /-- Given a geometric morphism `φ : X ⟶ Y`, there is an antiequivalence
 `Fun^*(Y, X) ⟶ Fun_*(X, Y)ᵒᵖ` sending `φ.inverseImageVertex` strictly to `φ.pushforwardVertex`. -/

@@ -24,6 +24,10 @@ example : List Lean.Name :=
    ``mem_funGeometricMorphisms_obj_zero_iff,
    ``mem_funGeometricMorphisms_symm_iff,
    ``mem_funGeometricMorphisms_symm_iff_exists_leftExact_leftAdjoint,
+   ``funGeometricMorphisms_eq_geometricMorphisms,
+   ``funGeometricMorphismsIsoClosedComplement,
+   ``funGeometricMorphismsIsoClosedComplement_hom_ι,
+   ``funGeometricMorphismsIsoClosedComplement_inv_ι,
    ``mem_funInverseImages_obj_zero_iff,
    ``mem_funInverseImages_symm_iff,
    ``mem_funInverseImages_symm_iff_exists_rightAdjoint_and_isLeftExact,
@@ -65,6 +69,9 @@ example : List Lean.Name :=
    ``areHomotopic_of_sections_pairedGeometricMorphismsRight,
    ``exists_funInverseImages_antiequivalence,
    ``exists_funGeometricMorphisms_antiequivalence,
+   ``exists_funInverseImages_antiequivalence_closedComplement,
+   ``exists_closedComplementGeometricMorphisms_antiequivalence,
+   ``adjointFunctorEquivalence_of_section_restricts_geometricMorphisms,
    ``exists_adjointFunctorEquivalence_restricts_geometricMorphisms,
    ``exists_funInverseImages_antiequivalence_at,
    ``exists_funGeometricMorphisms_antiequivalence_at]
@@ -87,4 +94,12 @@ example (Y X : SSet.{max (u + 1) v}) :
       fullSubcategory (functorSimplicialSet Y X) fun x ↦
         ∃ φ : GeometricMorphism.{u, v} X Y,
           φ.inverseImage = functorSimplicialSetVertexEquiv Y X (HomotopyCategory.objEquiv x) :=
+  rfl
+
+/-- `funGeometricMorphismsIsoClosedComplement` exposes its `hom` and `inv` as `Subcomplex.homOfLE`
+commuting with the inclusions into `Fun(X, Y)`. -/
+example {X Y : SSet.{max (u + 1) v}}
+    (hX : IsInfinityTopos.{u, v} X) (hY : IsInfinityTopos.{u, v} Y) :
+    (funGeometricMorphismsIsoClosedComplement hX hY).hom =
+      Subcomplex.homOfLE (funGeometricMorphisms_eq_geometricMorphisms hX hY).le :=
   rfl

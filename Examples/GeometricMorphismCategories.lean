@@ -28,9 +28,9 @@ antiequivalence:
    * Dually, `π^*` is a right adjoint (`π^* ∈ Fun^R(spaces, spaces_{/∅})`), yet `π^* ∉
      Fun_*(spaces, spaces_{/∅})` because its left adjoint `π_!` is not left exact.
    Thus both inclusions `Fun^* ⊆ Fun^L` and `Fun_* ⊆ Fun^R` are strict for ∞-topoi.
-3. **Non-right-adjoint functors excluded from `Fun_*`**: the constant functor at the empty space
+3. **Functors excluded from the geometric direct images**: the constant functor at the empty space
    `Δ[0] ⟶ spaces` is excluded from `Fun_*(Δ[0], spaces)`, and the projection `spaces ⟶ Δ[0]`
-   belongs to `Fun^*(spaces, Δ[0])` but not to `Fun_*(spaces, Δ[0])`.
+   belongs to `Fun^*(spaces, Δ[0])` (and is a right adjoint) but not to `Fun_*(spaces, Δ[0])`.
 -/
 
 open CategoryTheory Opposite SSet HigherToposTheory
@@ -210,7 +210,7 @@ example :
   · obtain ⟨G, hG, hpt, _⟩ := exists_funGeometricMorphisms_antiequivalence_at π
     exact ⟨G, hG, hpt⟩
 
-/-! ### 3. Non-right-adjoint functors excluded from `Fun_*` -/
+/-! ### 3. Functors excluded from the geometric direct images -/
 
 -- The constant functor `Δ[0] ⟶ spaces` picking out `∅` is not in `Fun_*(Δ[0], spaces)`,
 -- and `toPoint : spaces ⟶ Δ[0]` is in `Fun^*(spaces, Δ[0])` but not in `Fun_*(spaces, Δ[0])`.
