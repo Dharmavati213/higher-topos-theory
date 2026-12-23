@@ -1,3 +1,5 @@
+module
+
 import HigherToposTheory.Chapter7.WeakOrderPatterns
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
