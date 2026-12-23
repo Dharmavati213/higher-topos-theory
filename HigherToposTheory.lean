@@ -1257,6 +1257,8 @@ public import HigherToposTheory.Chapter5.PrintedYonedaStrictSectionEndpoint
 public import HigherToposTheory.Chapter5.PrintedYonedaStrictSectionEquivalence
 public import HigherToposTheory.Chapter5.PresheafUniversalProperty
 public import HigherToposTheory.Chapter5.PresheafAmbient
+public import HigherToposTheory.Chapter5.PresheafSmallLimits
+public import HigherToposTheory.Chapter5.PresheafLocalizationLimits
 public import HigherToposTheory.Chapter5.CoherentHomotopyFibers
 public import HigherToposTheory.Chapter5.FreeCocompletionProperty
 public import HigherToposTheory.Chapter5.FreeCocompletionUniqueness
@@ -1625,6 +1627,7 @@ public import HigherToposTheory.Chapter5.AccessibleFunctorFiberTransport
 public import HigherToposTheory.Chapter5.AccessibleFunctorPresentations
 public import HigherToposTheory.Chapter5.AccessibleFunctorIndExtension
 public import HigherToposTheory.Chapter5.AccessibleQuasicategoryComparison
+public import HigherToposTheory.Chapter5.PresentableSmallLimits
 public import HigherToposTheory.Chapter5.IndNCategories
 public import HigherToposTheory.Chapter5.IndOrdinaryCategories
 public import HigherToposTheory.Chapter4.RightAnodynePushoutGluing
