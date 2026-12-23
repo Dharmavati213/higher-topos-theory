@@ -1502,7 +1502,8 @@ example : List Lean.Name := [
   ``closedComplementLocaleOrderIso, ``closedComplementLocaleOrderIso_apply,
   ``subterminalClass_surjective, ``orderIsoIci, ``orderIsoIci_apply_val,
   ``IsInfinityTopos.closedComplement_locale,
-  ``IsInfinityTopos.closedComplement_zeroLocalic_locale]
+  ``IsInfinityTopos.exists_isTopologicalLocalization_closedComplement,
+  ``IsLocalic.closedComplement_zeroLocalic_locale]
 
 -- LocalicTopoi
 example : List Lean.Name :=
