@@ -3,6 +3,10 @@ module
 public import HigherToposTheory.Chapter2.SimplicialCorrespondences
 public import HigherToposTheory.Chapter2.HomotopicMorphisms
 public import HigherToposTheory.Chapter1.InfinityCategoryOfSpaces
+public import HigherToposTheory.Chapter1.CoherentRealization
+public import HigherToposTheory.Chapter1.SimplicialGeometricComponents
+import HigherToposTheory.Chapter1.CoherentPosetHom
+import HigherToposTheory.Chapter3.CovariantMappingSimplexComparisons
 import HigherToposTheory.Chapter2.JoyalModelCategory
 import HigherToposTheory.Chapter2.JoyalBergnerComparison
 import all HigherToposTheory.Chapter2.InftyCorrespondences.BimoduleCollage
@@ -34,6 +38,14 @@ This module formalizes [HTT Remark 2.3.1.4](https://www.math.ias.edu/~lurie/pape
 2. Equivalence classes of functors `Cᵒᵖ × D ⟶ S`
    (`(SSet.uliftFunctor.{u + 1, u}).obj (C.op ⊗ D) ⟶ spaces.{u}`) up to equivalence in the
    functor ∞-category (`AreHomotopic`).
+
+The theorem `correspondenceToSpacesFunctor_exists_mappingSpace_weakEquiv` identifies the bijection
+on vertices as a generalization of Fact 2.3.1.2: for every correspondence `M` from `C` to `D`, the
+assigned class has a representative `F` whose value `F(c, d)` admits a weak homotopy equivalence
+from the mapping space `Hom_{C[M]}(c, d)` in `coherentRealization.obj M.total`.
+
+The final sentence of HTT Remark 2.3.1.4 (noting that a more precise Quillen equivalence between
+certain model categories can be proved, which HTT states will not be needed) is not formalized.
 -/
 
 public section
@@ -2493,6 +2505,158 @@ private theorem equivalent_ofSpacesFunctor_toSpacesFunctor
 
 end InverseLaws
 
+section MappingSpaceIdentification
+
+set_option backward.isDefEq.respectTransparency false
+
+private theorem unitVertex_eq_inv {X : SSet.{u}} (x : X _⦋0⦌) :
+    EndpointChain.unitVertex x = coherentRealizationObjectsIso.inv.app X x := by
+  have h := congrArg (coherentRealizationObjectsIso.inv.app X) (EndpointChain.unitVertex_eq x)
+  have hid := ConcreteCategory.congr_hom
+    (NatTrans.congr_app coherentRealizationObjectsIso.hom_inv_id X)
+    (EndpointChain.unitVertex x)
+  exact hid.symm.trans h
+
+private theorem presheafToDiagram_vertex {S : SSet.{u}}
+    (Φ : SimplicialPresheafDiagram (coherentRealization.obj S.op))
+    (hΦ : ∀ x, (Φ.presheaf.value x).KanComplex) (s : S _⦋0⦌) :
+    (spaces.vertexEquiv ((presheafToDiagram Φ hΦ).app (op ⦋0⦌) (ULift.up s))).obj =
+      Φ.presheaf.value (EndpointChain.unitVertex (SSet.opObjEquiv.symm s)) := by
+  have hdiag : presheafToDiagram Φ hΦ =
+      U.map (index S) ≫ liftedSimplicialNerveMap (kanLabel Φ.presheaf hΦ) :=
+    SSet.opFunctor.{u + 1}.map_injective
+      ((presheafToDiagram_op Φ hΦ).trans (preimage_diagram Φ hΦ).symm)
+  rw [hdiag]
+  rfl
+
+private theorem gamma_unitVertex (X Y : SSet.{u}) (x : X _⦋0⦌) (y : Y _⦋0⦌) :
+    (gamma X Y).obj
+        (EndpointChain.unitVertex (X := (X.op ⊗ Y).op)
+          (SSet.opObjEquiv.symm (SSet.opObjEquiv.symm x, y))) =
+      (EndpointChain.unitVertex x, Opposite.op (EndpointChain.unitVertex y)) := by
+  dsimp only [gamma]
+  change ((SimplicialCategoryProduct.map (kanCatUnit (coherentRealization.obj X))
+      (NativeCoherentOpposite.coherentRealizationOpIso.hom.app Y ≫
+        NativeCoherentOpposite.opHom (kanCatUnit (coherentRealization.obj Y)))).obj
+      ((coherentRealizationProductComparison X Y.op).obj
+        ((coherentRealization.map (opTensorIso X Y).hom).obj
+          (EndpointChain.unitVertex (X := (X.op ⊗ Y).op)
+            (SSet.opObjEquiv.symm (SSet.opObjEquiv.symm x, y)))))) = _
+  have h1 : (coherentRealization.map (opTensorIso X Y).hom).obj
+      (EndpointChain.unitVertex (X := (X.op ⊗ Y).op)
+        (SSet.opObjEquiv.symm (SSet.opObjEquiv.symm x, y))) =
+      EndpointChain.unitVertex (X := X ⊗ Y.op) (x, SSet.opObjEquiv.symm y) :=
+    (EndpointChain.unitVertex_naturality (opTensorIso X Y).hom
+      (SSet.opObjEquiv.symm (SSet.opObjEquiv.symm x, y))).symm
+  rw [h1]
+  have h2a : (coherentRealization.map (fst X Y.op)).obj
+      (EndpointChain.unitVertex (X := X ⊗ Y.op) (x, SSet.opObjEquiv.symm y)) =
+      EndpointChain.unitVertex x :=
+    (EndpointChain.unitVertex_naturality (fst X Y.op) (x, SSet.opObjEquiv.symm y)).symm
+  have h2b : (coherentRealization.map (snd X Y.op)).obj
+      (EndpointChain.unitVertex (X := X ⊗ Y.op) (x, SSet.opObjEquiv.symm y)) =
+      EndpointChain.unitVertex (SSet.opObjEquiv.symm y) :=
+    (EndpointChain.unitVertex_naturality (snd X Y.op) (x, SSet.opObjEquiv.symm y)).symm
+  have hprod : (coherentRealizationProductComparison X Y.op).obj
+      (EndpointChain.unitVertex (X := X ⊗ Y.op) (x, SSet.opObjEquiv.symm y)) =
+      (EndpointChain.unitVertex x, EndpointChain.unitVertex (SSet.opObjEquiv.symm y)) :=
+    Prod.ext h2a h2b
+  rw [hprod]
+  refine Prod.ext rfl ?_
+  change Opposite.op ((kanCatUnit (coherentRealization.obj Y)).obj
+    ((NativeCoherentOpposite.coherentRealizationOpIso.hom.app Y).obj
+      (EndpointChain.unitVertex (SSet.opObjEquiv.symm y))).unop) = _
+  rw [unitVertex_eq_inv (SSet.opObjEquiv.symm y), unitVertex_eq_inv y]
+  exact congrArg (fun z : NativeCoherentOpposite.O (coherentRealization.obj Y) ↦
+      Opposite.op ((kanCatUnit (coherentRealization.obj Y)).obj z.unop))
+    (coherentRealizationOpIso_hom_vertex y)
+
+private theorem toSpacesFunctorAux_vertex_eq
+    {C D : SSet.{u}} [C.Quasicategory] [D.Quasicategory]
+    (M : SimplicialCorrespondence C D) (c : C _⦋0⦌) (d : D _⦋0⦌) :
+    (spaces.vertexEquiv
+        ((toSpacesFunctorAux M).app (op ⦋0⦌) (ULift.up (SSet.opObjEquiv.symm c, d)))).obj =
+      ((kanCatUnit (coherentRealization.obj M.total)).obj
+          (coherentRealizationObjectsIso.inv.app M.total
+            ((M.sourceIdentification ≫
+              pullback.fst M.projection (SSet.const (stdSimplex.obj₀Equiv.symm 0))).app (op ⦋0⦌) c))
+        ⟶[SSet.{u}]
+        (kanCatUnit (coherentRealization.obj M.total)).obj
+          (coherentRealizationObjectsIso.inv.app M.total
+            ((M.targetIdentification ≫
+              pullback.fst M.projection (SSet.const (stdSimplex.obj₀Equiv.symm 1))).app (op ⦋0⦌) d))) := by
+  let c₀ : (correspondenceFiber M.projection 0) _⦋0⦌ := M.sourceIdentification.app (op ⦋0⦌) c
+  let d₁ : (correspondenceFiber M.projection 1) _⦋0⦌ := M.targetIdentification.app (op ⦋0⦌) d
+  have heval : (toSpacesFunctorAux M).app (op ⦋0⦌) (ULift.up (SSet.opObjEquiv.symm c, d)) =
+      (rawSpacesFunctor M).app (op ⦋0⦌) (ULift.up (SSet.opObjEquiv.symm c₀, d₁)) := rfl
+  rw [heval, rawSpacesFunctor, presheafToDiagram_vertex]
+  change (correspondenceMixedPresheaf M).presheaf.value
+      ((gamma (correspondenceFiber M.projection 0) (correspondenceFiber M.projection 1)).obj
+        (EndpointChain.unitVertex (SSet.opObjEquiv.symm (SSet.opObjEquiv.symm c₀, d₁)))) = _
+  rw [gamma_unitVertex]
+  have hc₀ : ((fiberKanZeroIso M.projection).hom.obj (EndpointChain.unitVertex c₀)).val =
+      (kanCatUnit (coherentRealization.obj M.total)).obj
+        (coherentRealizationObjectsIso.inv.app M.total
+          ((M.sourceIdentification ≫
+            pullback.fst M.projection (SSet.const (stdSimplex.obj₀Equiv.symm 0))).app (op ⦋0⦌) c)) := by
+    have h1 := congrArg (fun F : kanCatObj (coherentRealization.obj (correspondenceFiber M.projection 0)) ⟶
+        kanCatObj (coherentRealization.obj M.total) ↦ F.obj (EndpointChain.unitVertex c₀))
+      (fiberKanZeroIso_hom_incl M.projection)
+    have h2 : (coherentRealization.map
+        (pullback.fst M.projection (SSet.const (stdSimplex.obj₀Equiv.symm 0) : (Δ[0] : SSet.{u}) ⟶ Δ[1]))).obj
+          (EndpointChain.unitVertex c₀) =
+        EndpointChain.unitVertex
+          ((M.sourceIdentification ≫
+            pullback.fst M.projection (SSet.const (stdSimplex.obj₀Equiv.symm 0))).app (op ⦋0⦌) c) :=
+      (EndpointChain.unitVertex_naturality
+        (pullback.fst M.projection (SSet.const (stdSimplex.obj₀Equiv.symm 0) : (Δ[0] : SSet.{u}) ⟶ Δ[1])) c₀).symm
+    exact h1.trans (h2.trans (unitVertex_eq_inv _))
+  have hd₁ : ((fiberKanOneIso M.projection).hom.obj (EndpointChain.unitVertex d₁)).val =
+      (kanCatUnit (coherentRealization.obj M.total)).obj
+        (coherentRealizationObjectsIso.inv.app M.total
+          ((M.targetIdentification ≫
+            pullback.fst M.projection (SSet.const (stdSimplex.obj₀Equiv.symm 1))).app (op ⦋0⦌) d)) := by
+    have h1 := congrArg (fun F : kanCatObj (coherentRealization.obj (correspondenceFiber M.projection 1)) ⟶
+        kanCatObj (coherentRealization.obj M.total) ↦ F.obj (EndpointChain.unitVertex d₁))
+      (fiberKanOneIso_hom_incl M.projection)
+    have h2 : (coherentRealization.map
+        (pullback.fst M.projection (SSet.const (stdSimplex.obj₀Equiv.symm 1) : (Δ[0] : SSet.{u}) ⟶ Δ[1]))).obj
+          (EndpointChain.unitVertex d₁) =
+        EndpointChain.unitVertex
+          ((M.targetIdentification ≫
+            pullback.fst M.projection (SSet.const (stdSimplex.obj₀Equiv.symm 1))).app (op ⦋0⦌) d) :=
+      (EndpointChain.unitVertex_naturality
+        (pullback.fst M.projection (SSet.const (stdSimplex.obj₀Equiv.symm 1) : (Δ[0] : SSet.{u}) ⟶ Δ[1])) d₁).symm
+    exact h1.trans (h2.trans (unitVertex_eq_inv _))
+  change (((fiberKanZeroIso M.projection).hom.obj (EndpointChain.unitVertex c₀)).val ⟶[SSet.{u}]
+      ((fiberKanOneIso M.projection).hom.obj (EndpointChain.unitVertex d₁)).val) = _
+  rw [hc₀, hd₁]
+
+private theorem toSpacesFunctorAux_mappingSpace_weakEquiv
+    {C D : SSet.{u}} [C.Quasicategory] [D.Quasicategory]
+    (M : SimplicialCorrespondence C D) (c : C _⦋0⦌) (d : D _⦋0⦌) :
+    let x : coherentRealization.obj M.total :=
+      coherentRealizationObjectsIso.inv.app M.total
+        ((M.sourceIdentification ≫
+          pullback.fst M.projection (SSet.const (stdSimplex.obj₀Equiv.symm 0))).app (op ⦋0⦌) c)
+    let y : coherentRealization.obj M.total :=
+      coherentRealizationObjectsIso.inv.app M.total
+        ((M.targetIdentification ≫
+          pullback.fst M.projection (SSet.const (stdSimplex.obj₀Equiv.symm 1))).app (op ⦋0⦌) d)
+    ∃ w : (x ⟶[SSet.{u}] y) ⟶
+      (spaces.vertexEquiv
+        ((toSpacesFunctorAux M).app (op ⦋0⦌) (ULift.up (SSet.opObjEquiv.symm c, d)))).obj,
+      simplicialGeometricWeakEquivalences w := by
+  intro x y
+  refine ⟨(kanCatUnit (coherentRealization.obj M.total)).map x y ≫
+      eqToHom (toSpacesFunctorAux_vertex_eq M c d).symm, ?_⟩
+  exact simplicialGeometricWeakEquivalences.comp_mem _ _
+    (((JoyalBergner.bergnerWeakEquivalences_iff _).2
+      (cgEnrichmentUnit_isGeometricEquivalence (coherentRealization.obj M.total))).1 x y)
+    (simplicialGeometricWeakEquivalences.of_isIso _)
+
+end MappingSpaceIdentification
+
 end
 end HigherToposTheory
 end
@@ -2501,8 +2665,8 @@ end
 
 public section
 
-open CategoryTheory Opposite SSet
-open scoped MonoidalCategory
+open CategoryTheory EnrichedCategory Limits Opposite SSet
+open scoped Simplicial MonoidalCategory
 
 universe u
 
@@ -2540,11 +2704,41 @@ theorem correspondenceToSpacesFunctor_spacesFunctorToCorrespondence
     correspondenceToSpacesFunctor C D (spacesFunctorToCorrespondence C D q) = q :=
   Quotient.inductionOn q fun F ↦ Quotient.sound (areHomotopic_toSpacesFunctor_ofSpacesFunctor F)
 
+/-- **Mapping-space identification for HTT Remark 2.3.1.4 (generalizing Fact 2.3.1.2).**
+For any correspondence `M` from `C` to `D`, the class `correspondenceToSpacesFunctor C D ⟦M⟧`
+has a representative `F : (SSet.uliftFunctor.{u + 1, u}).obj (C.op ⊗ D) ⟶ spaces.{u}` such that,
+for all vertices `c : C _⦋0⦌` and `d : D _⦋0⦌`, there is a weak homotopy equivalence
+(`simplicialGeometricWeakEquivalences`) from the simplicial set of morphisms from `c` to `d` in
+`coherentRealization.obj M.total` (transported along `M.sourceIdentification` and
+`M.targetIdentification`) to the Kan complex `F(c, d)`. -/
+theorem correspondenceToSpacesFunctor_exists_mappingSpace_weakEquiv
+    {C D : SSet.{u}} [C.Quasicategory] [D.Quasicategory]
+    (M : SimplicialCorrespondence C D) :
+    ∃ F : (SSet.uliftFunctor.{u + 1, u}).obj (C.op ⊗ D) ⟶ spaces.{u},
+      correspondenceToSpacesFunctor C D (Quotient.mk (SimplicialCorrespondence.setoid C D) M) =
+          Quotient.mk (spacesFunctorSetoid C D) F ∧
+        ∀ (c : C _⦋0⦌) (d : D _⦋0⦌),
+          let x : coherentRealization.obj M.total :=
+            coherentRealizationObjectsIso.inv.app M.total
+              ((M.sourceIdentification ≫
+                pullback.fst M.projection (SSet.const (stdSimplex.obj₀Equiv.symm 0))).app (op ⦋0⦌) c)
+          let y : coherentRealization.obj M.total :=
+            coherentRealizationObjectsIso.inv.app M.total
+              ((M.targetIdentification ≫
+                pullback.fst M.projection (SSet.const (stdSimplex.obj₀Equiv.symm 1))).app (op ⦋0⦌) d)
+          ∃ w : (x ⟶[SSet.{u}] y) ⟶
+            (spaces.vertexEquiv
+              (F.app (op ⦋0⦌) (ULift.up (SSet.opObjEquiv.symm c, d)))).obj,
+            simplicialGeometricWeakEquivalences w :=
+  ⟨toSpacesFunctorAux M, rfl, fun c d ↦ toSpacesFunctorAux_mappingSpace_weakEquiv M c d⟩
+
 /-- **HTT Remark 2.3.1.4 (April 9, 2017, printed p. 97, PDF p. 115).**
 For any small ∞-categories `C` and `D`, there is a canonical bijection between equivalence classes
 of correspondences from `C` to `D` (`SimplicialCorrespondence C D` up to categorical equivalence
 over `Δ¹` commuting with both endpoint identifications up to equivalence) and equivalence classes
-of functors `Cᵒᵖ × D ⟶ S` (`AreHomotopic` classes of maps `L(Cᵒᵖ × D) ⟶ spaces.{u}`). -/
+of functors `Cᵒᵖ × D ⟶ S` (`AreHomotopic` classes of maps `L(Cᵒᵖ × D) ⟶ spaces.{u}`).
+The final sentence of Remark 2.3.1.4 (that a more precise Quillen equivalence between certain model
+categories can be proved) is not formalized. -/
 @[expose]
 def correspondenceEquivSpacesFunctor (C D : SSet.{u}) [C.Quasicategory] [D.Quasicategory] :
     CorrespondenceClass C D ≃ SpacesFunctorClass C D where

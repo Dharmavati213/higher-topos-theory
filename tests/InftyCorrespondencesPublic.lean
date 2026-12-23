@@ -30,6 +30,7 @@ example : List Lean.Name := [
   ``spacesFunctorToCorrespondence,
   ``spacesFunctorToCorrespondence_correspondenceToSpacesFunctor,
   ``correspondenceToSpacesFunctor_spacesFunctorToCorrespondence,
+  ``correspondenceToSpacesFunctor_exists_mappingSpace_weakEquiv,
   ``correspondenceEquivSpacesFunctor,
   ``correspondenceEquivSpacesFunctor_apply,
   ``correspondenceEquivSpacesFunctor_symm_apply,

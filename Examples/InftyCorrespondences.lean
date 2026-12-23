@@ -1,13 +1,19 @@
 module
 
 import HigherToposTheory.Chapter2.InftyCorrespondences
+import HigherToposTheory.Chapter4.CoherentRealizationProducts
+import HigherToposTheory.Chapter1.CoherentPosetHom
+import HigherToposTheory.Chapter2.JoyalBergnerComparison
 
 /-!
 # Examples for HTT Remark 2.3.1.4 (`InftyCorrespondences`)
 
-1. **Non-discrete round-trip**: for the non-discrete ∞-categories `C = Δ[1]` and `D = Δ[1]`,
-   the product correspondence `Δ[1] ⊗ Δ[1] ⟶ Δ[1]` round-trips under
-   `correspondenceEquivSpacesFunctor` and `correspondenceEquivFunctorIsoClasses`.
+1. **Non-discrete round-trip & Hom-functor identification**: for the non-discrete ∞-categories
+   `C = Δ[1]` and `D = Δ[1]`, the product correspondence `Δ[1] ⊗ Δ[1] ⟶ Δ[1]` round-trips under
+   `correspondenceEquivSpacesFunctor` and `correspondenceEquivFunctorIsoClasses`, and via
+   `correspondenceToSpacesFunctor_exists_mappingSpace_weakEquiv` its assigned spaces functor
+   `F : (Δ[1]ᵒᵖ × Δ[1]) ⟶ S` matches the Hom functor `Hom_{Δ[1]}(-, -)` on every pair of vertices:
+   `F(i, j)` is weakly contractible whenever `i ≤ j` and empty when `(i, j) = (1, 0)`.
 2. **Separation of non-equivalent correspondences `Δ[0]` to `Δ[0]`**: the correspondence with empty
    mixed mapping space (`nerve (Discrete (Fin 2)) ⟶ Δ[1]`) and the correspondence with contractible
    mixed mapping space (`𝟙 Δ[1] : Δ[1] ⟶ Δ[1]`) are not `SimplicialCorrespondence.Equivalent` and
@@ -19,7 +25,7 @@ import HigherToposTheory.Chapter2.InftyCorrespondences
    and map to **distinct** elements of `SpacesFunctorClass`.
 -/
 
-open CategoryTheory Limits MonoidalCategory Opposite SSet HigherToposTheory
+open CategoryTheory EnrichedCategory Limits MonoidalCategory Opposite SSet HigherToposTheory
 open CartesianMonoidalCategory (fst snd lift lift_fst lift_snd)
 open scoped Simplicial MonoidalCategory
 
@@ -167,6 +173,313 @@ example :
         (Quotient.mk (SimplicialCorrespondence.setoid _ _) nonDiscreteCorrespondence)) =
       Quotient.mk (SimplicialCorrespondence.setoid _ _) nonDiscreteCorrespondence :=
   (correspondenceEquivFunctorIsoClasses (Δ[1] : SSet.{0}) Δ[1]).symm_apply_apply _
+
+private theorem stdSimplex1_obj_eq (i : Fin 2) :
+    ((coherentRealizationStdSimplexIso.{0}.hom.app ⦋1⦌).obj
+      (coherentRealizationObjectsIso.inv.app (Δ[1] : SSet.{0}) (vtx i))) = ⟨ULift.up i⟩ := by
+  have h := coherentRealizationObjectsIso_stdSimplex.{0} ⦋1⦌
+    (coherentRealizationObjectsIso.inv.app (Δ[1] : SSet.{0}) (vtx i))
+  have hinv : coherentRealizationObjectsIso.hom.app (Δ[1] : SSet.{0})
+      (coherentRealizationObjectsIso.inv.app (Δ[1] : SSet.{0}) (vtx i)) = vtx i :=
+    ConcreteCategory.congr_hom
+      (NatTrans.congr_app coherentRealizationObjectsIso.inv_hom_id (Δ[1] : SSet.{0}))
+      (vtx i)
+  have heq : vtx i = SSet.stdSimplex.objEquiv.{0}.symm
+      (SimplexCategory.const ⦋0⦌ ⦋1⦌
+        (((coherentRealizationStdSimplexIso.{0}.hom.app ⦋1⦌).obj
+          (coherentRealizationObjectsIso.inv.app (Δ[1] : SSet.{0}) (vtx i))).as.down)) :=
+    hinv.symm.trans h
+  have h0 : i = (((coherentRealizationStdSimplexIso.{0}.hom.app ⦋1⦌).obj
+      (coherentRealizationObjectsIso.inv.app (Δ[1] : SSet.{0}) (vtx i))).as.down) :=
+    congrArg (fun s : (Δ[1] : SSet.{0}) _⦋0⦌ ↦ (SSet.stdSimplex.objEquiv s).toOrderHom 0) heq
+  cases hobj : ((coherentRealizationStdSimplexIso.{0}.hom.app ⦋1⦌).obj
+      (coherentRealizationObjectsIso.inv.app (Δ[1] : SSet.{0}) (vtx i))) with
+  | mk as =>
+    cases as with
+    | up a =>
+      rw [hobj] at h0
+      change i = a at h0
+      subst h0
+      rfl
+
+private theorem coherentRealization_stdSimplex1_hom_contractible {i j : Fin 2} (h : i ≤ j) :
+    let xi : coherentRealization.obj (Δ[1] : SSet.{0}) :=
+      coherentRealizationObjectsIso.inv.app (Δ[1] : SSet.{0}) (vtx i)
+    let xj : coherentRealization.obj (Δ[1] : SSet.{0}) :=
+      coherentRealizationObjectsIso.inv.app (Δ[1] : SSet.{0}) (vtx j)
+    IsWeaklyContractible (xi ⟶[SSet.{0}] xj) := by
+  intro xi xj
+  let e := coherentRealizationStdSimplexIso.{0}.app ⦋1⦌
+  have : IsIso (e.hom.map xi xj) := EndpointChain.homMap_isIso e xi xj
+  let p0 : SimplicialThickening.Path (ULift.up i) (ULift.up j) :=
+    { I := {ULift.up i, ULift.up j}
+      left := Set.mem_insert _ _
+      right := Set.mem_insert_of_mem _ (Set.mem_singleton _)
+      left_le := fun x hx ↦ by
+        rcases hx with rfl | hx
+        · exact le_rfl
+        · rw [Set.mem_singleton_iff.mp hx]; exact h
+      le_right := fun x hx ↦ by
+        rcases hx with rfl | hx
+        · exact h
+        · rw [Set.mem_singleton_iff.mp hx] }
+  have : Subsingleton (SimplicialThickening.Path (ULift.up i) (ULift.up j)) := by
+    refine ⟨fun p q ↦ SimplicialThickening.Path.ext (Set.ext fun x ↦ ?_)⟩
+    constructor <;> intro hx
+    · have h1 : i ≤ x.down := p.left_le x hx
+      have h2 : x.down ≤ j := p.le_right x hx
+      have hcases : x.down = i ∨ x.down = j := by omega
+      rcases hcases with hxi | hxj
+      · have hx' : x = ULift.up i := ULift.ext hxi; rw [hx']; exact q.left
+      · have hx' : x = ULift.up j := ULift.ext hxj; rw [hx']; exact q.right
+    · have h1 : i ≤ x.down := q.left_le x hx
+      have h2 : x.down ≤ j := q.le_right x hx
+      have hcases : x.down = i ∨ x.down = j := by omega
+      rcases hcases with hxi | hxj
+      · have hx' : x = ULift.up i := ULift.ext hxi; rw [hx']; exact p.left
+      · have hx' : x = ULift.up j := ULift.ext hxj; rw [hx']; exact p.right
+  have hterm : IsTerminal (nerve (SimplicialThickening.Path (ULift.up i) (ULift.up j))) :=
+    IsTerminal.ofUniqueHom
+      (fun X ↦
+        { app := fun n ↦ ↾fun _ ↦ { obj := fun _ ↦ p0, map := fun _ ↦ 𝟙 _ }
+          naturality := fun _ _ _ ↦ by
+            apply ConcreteCategory.hom_ext; intro _
+            exact ComposableArrows.ext (fun _ ↦ Subsingleton.elim _ _)
+              (fun _ _ ↦ Subsingleton.elim _ _) })
+      (fun X f ↦ by
+        apply SSet.hom_ext; intro n; apply ConcreteCategory.hom_ext; intro x
+        exact ComposableArrows.ext (fun _ ↦ Subsingleton.elim _ _)
+          (fun _ _ ↦ Subsingleton.elim _ _))
+  have : IsIso (stdSimplex.isTerminalObj₀.from
+      (nerve (SimplicialThickening.Path (ULift.up i) (ULift.up j)))) :=
+    isIso_of_isTerminal hterm stdSimplex.isTerminalObj₀ _
+  have hwe_path : IsWeaklyContractible (nerve (SimplicialThickening.Path (ULift.up i) (ULift.up j))) :=
+    simplicialGeometricWeakEquivalences.of_isIso _
+  let hcast : (e.hom.obj xi ⟶[SSet.{0}] e.hom.obj xj) =
+      nerve (SimplicialThickening.Path (ULift.up i) (ULift.up j)) :=
+    congrArg₂ (fun a b : SimplicialThickening (ULift.{0} (Fin 2)) ↦ (a ⟶[SSet.{0}] b))
+      (stdSimplex1_obj_eq i) (stdSimplex1_obj_eq j)
+  have hwe : simplicialGeometricWeakEquivalences (e.hom.map xi xj ≫ eqToHom hcast) :=
+    simplicialGeometricWeakEquivalences.comp_mem _ _
+      (simplicialGeometricWeakEquivalences.of_isIso _)
+      (simplicialGeometricWeakEquivalences.of_isIso _)
+  exact (isWeaklyContractible_iff_of_simplicialGeometricWeakEquivalences hwe).2 hwe_path
+
+private theorem coherentRealization_stdSimplex1_hom_empty :
+    let x1 : coherentRealization.obj (Δ[1] : SSet.{0}) :=
+      coherentRealizationObjectsIso.inv.app (Δ[1] : SSet.{0}) (vtx 1)
+    let x0 : coherentRealization.obj (Δ[1] : SSet.{0}) :=
+      coherentRealizationObjectsIso.inv.app (Δ[1] : SSet.{0}) (vtx 0)
+    IsEmpty ((x1 ⟶[SSet.{0}] x0) _⦋0⦌) := by
+  intro x1 x0
+  let e := coherentRealizationStdSimplexIso.{0}.app ⦋1⦌
+  let hcast : (e.hom.obj x1 ⟶[SSet.{0}] e.hom.obj x0) =
+      nerve (SimplicialThickening.Path (ULift.up (1 : Fin 2)) (ULift.up (0 : Fin 2))) :=
+    congrArg₂ (fun a b : SimplicialThickening (ULift.{0} (Fin 2)) ↦ (a ⟶[SSet.{0}] b))
+      (stdSimplex1_obj_eq 1) (stdSimplex1_obj_eq 0)
+  refine ⟨fun z ↦ ?_⟩
+  let p : SimplicialThickening.Path (ULift.up (1 : Fin 2)) (ULift.up (0 : Fin 2)) :=
+    ((e.hom.map x1 x0 ≫ eqToHom hcast).app (op ⦋0⦌) z).obj 0
+  have hle : (1 : Fin 2) ≤ 0 := p.left_le (ULift.up 0) p.right
+  exact absurd hle (by decide)
+
+private theorem isEmpty_of_simplicialGeometricWeakEquivalences {X Y : SSet.{0}} {f : X ⟶ Y}
+    (hf : simplicialGeometricWeakEquivalences f) (hX : IsEmpty (X _⦋0⦌)) :
+    IsEmpty (Y _⦋0⦌) := by
+  refine ⟨fun y ↦ ?_⟩
+  have hbij : Function.Bijective (mapπ₀ f) :=
+    (isIso_iff_bijective _).1 (simplicialGeometricWeakEquivalences_invertedBy_components f hf)
+  obtain ⟨a, _⟩ := hbij.2 (π₀.mk y)
+  induction a using π₀.rec with
+  | mk x => exact hX.false x
+
+private theorem isEmpty_of_map_to_empty {X Y : SSet.{0}} (f : X ⟶ Y) (hY : IsEmpty (Y _⦋0⦌)) :
+    IsEmpty (X _⦋0⦌) :=
+  ⟨fun x ↦ hY.false (f.app (op ⦋0⦌) x)⟩
+
+/-- **Mapping-space identification for `Δ[1] ⊗ Δ[1] ⟶ Δ[1]` (HTT Remark 2.3.1.4 & Fact 2.3.1.2)**:
+the spaces functor class assigned to `nonDiscreteCorrespondence` has a representative `F` whose
+values match the Hom functor `Hom_{Δ[1]}(-, -)`: `F(i, j)` is weakly contractible whenever `i ≤ j`
+and empty when `(i, j) = (1, 0)`. -/
+example :
+    ∃ F : (SSet.uliftFunctor.{1, 0}).obj ((Δ[1] : SSet.{0}).op ⊗ Δ[1]) ⟶ spaces.{0},
+      correspondenceToSpacesFunctor (Δ[1] : SSet.{0}) Δ[1]
+          (Quotient.mk (SimplicialCorrespondence.setoid _ _) nonDiscreteCorrespondence) =
+        Quotient.mk (spacesFunctorSetoid _ _) F ∧
+      (∀ i j : Fin 2, i ≤ j →
+        IsWeaklyContractible
+          (spaces.vertexEquiv
+            (F.app (op ⦋0⦌) (ULift.up (SSet.opObjEquiv.symm (vtx i), vtx j)))).obj) ∧
+      IsEmpty
+        ((spaces.vertexEquiv
+          (F.app (op ⦋0⦌) (ULift.up (SSet.opObjEquiv.symm (vtx 1), vtx 0)))).obj _⦋0⦌) := by
+  obtain ⟨F, hF, hmap⟩ :=
+    correspondenceToSpacesFunctor_exists_mappingSpace_weakEquiv nonDiscreteCorrespondence
+  refine ⟨F, hF, ?_, ?_⟩
+  · intro i j hij
+    obtain ⟨w, hw⟩ := hmap (vtx i) (vtx j)
+    let P := coherentRealizationProductComparison (Δ[1] : SSet.{0}) Δ[1]
+    have hP_ge := isGeometricEquivalence_coherentRealizationProductComparison (Δ[1] : SSet.{0}) Δ[1]
+    have hsrc_v : ((nonDiscreteCorrespondence.sourceIdentification ≫
+        pullback.fst nonDiscreteCorrespondence.projection
+          (SSet.const (stdSimplex.obj₀Equiv.symm 0))).app (op ⦋0⦌) (vtx i)) =
+        (vtx i, vtx 0) := by
+      change ((prodFiberIso 0).hom ≫ pullback.fst _ _).app (op ⦋0⦌) (vtx i) = (vtx i, vtx 0)
+      rw [prodFiberIso, pullback.lift_fst]
+      rfl
+    have htgt_v : ((nonDiscreteCorrespondence.targetIdentification ≫
+        pullback.fst nonDiscreteCorrespondence.projection
+          (SSet.const (stdSimplex.obj₀Equiv.symm 1))).app (op ⦋0⦌) (vtx j)) =
+        (vtx j, vtx 1) := by
+      change ((prodFiberIso 1).hom ≫ pullback.fst _ _).app (op ⦋0⦌) (vtx j) = (vtx j, vtx 1)
+      rw [prodFiberIso, pullback.lift_fst]
+      rfl
+    let x : coherentRealization.obj ((Δ[1] : SSet.{0}) ⊗ Δ[1]) :=
+      coherentRealizationObjectsIso.inv.app ((Δ[1] : SSet.{0}) ⊗ Δ[1])
+        ((nonDiscreteCorrespondence.sourceIdentification ≫
+          pullback.fst nonDiscreteCorrespondence.projection
+            (SSet.const (stdSimplex.obj₀Equiv.symm 0))).app (op ⦋0⦌) (vtx i))
+    let y : coherentRealization.obj ((Δ[1] : SSet.{0}) ⊗ Δ[1]) :=
+      coherentRealizationObjectsIso.inv.app ((Δ[1] : SSet.{0}) ⊗ Δ[1])
+        ((nonDiscreteCorrespondence.targetIdentification ≫
+          pullback.fst nonDiscreteCorrespondence.projection
+            (SSet.const (stdSimplex.obj₀Equiv.symm 1))).app (op ⦋0⦌) (vtx j))
+    have hP_w : simplicialGeometricWeakEquivalences (P.map x y) :=
+      ((JoyalBergner.bergnerWeakEquivalences_iff P).2 hP_ge).1 x y
+    have hinv_nat : ∀ {A B : SSet.{0}} (f : A ⟶ B) (a : A _⦋0⦌),
+        (coherentRealization.map f).obj (coherentRealizationObjectsIso.inv.app A a) =
+          coherentRealizationObjectsIso.inv.app B (f.app (op ⦋0⦌) a) := fun f a ↦
+      (ConcreteCategory.congr_hom (coherentRealizationObjectsIso.inv.naturality f) a).symm
+    have hP1 (z : coherentRealization.obj ((Δ[1] : SSet.{0}) ⊗ Δ[1])) :
+        (P.obj z).1 = (coherentRealization.map (fst (Δ[1] : SSet.{0}) Δ[1])).obj z :=
+      congrArg (fun F : coherentRealization.obj ((Δ[1] : SSet.{0}) ⊗ Δ[1]) ⟶ _ ↦ F.obj z)
+        (coherentRealizationProductComparison_π₁ (Δ[1] : SSet.{0}) Δ[1])
+    have hP2 (z : coherentRealization.obj ((Δ[1] : SSet.{0}) ⊗ Δ[1])) :
+        (P.obj z).2 = (coherentRealization.map (snd (Δ[1] : SSet.{0}) Δ[1])).obj z :=
+      congrArg (fun F : coherentRealization.obj ((Δ[1] : SSet.{0}) ⊗ Δ[1]) ⟶ _ ↦ F.obj z)
+        (coherentRealizationProductComparison_π₂ (Δ[1] : SSet.{0}) Δ[1])
+    have hPx : P.obj x =
+        (coherentRealizationObjectsIso.inv.app (Δ[1] : SSet.{0}) (vtx i),
+          coherentRealizationObjectsIso.inv.app (Δ[1] : SSet.{0}) (vtx 0)) := by
+      refine Prod.ext ?_ ?_
+      · exact (hP1 x).trans ((hinv_nat (fst (Δ[1] : SSet.{0}) Δ[1]) _).trans
+          (congrArg (coherentRealizationObjectsIso.inv.app (Δ[1] : SSet.{0}))
+            (congrArg Prod.fst hsrc_v)))
+      · exact (hP2 x).trans ((hinv_nat (snd (Δ[1] : SSet.{0}) Δ[1]) _).trans
+          (congrArg (coherentRealizationObjectsIso.inv.app (Δ[1] : SSet.{0}))
+            (congrArg Prod.snd hsrc_v)))
+    have hPy : P.obj y =
+        (coherentRealizationObjectsIso.inv.app (Δ[1] : SSet.{0}) (vtx j),
+          coherentRealizationObjectsIso.inv.app (Δ[1] : SSet.{0}) (vtx 1)) := by
+      refine Prod.ext ?_ ?_
+      · exact (hP1 y).trans ((hinv_nat (fst (Δ[1] : SSet.{0}) Δ[1]) _).trans
+          (congrArg (coherentRealizationObjectsIso.inv.app (Δ[1] : SSet.{0}))
+            (congrArg Prod.fst htgt_v)))
+      · exact (hP2 y).trans ((hinv_nat (snd (Δ[1] : SSet.{0}) Δ[1]) _).trans
+          (congrArg (coherentRealizationObjectsIso.inv.app (Δ[1] : SSet.{0}))
+            (congrArg Prod.snd htgt_v)))
+    have hprod_contr : IsWeaklyContractible (P.obj x ⟶[SSet.{0}] P.obj y) := by
+      rw [hPx, hPy]
+      let ai : coherentRealization.obj (Δ[1] : SSet.{0}) :=
+        coherentRealizationObjectsIso.inv.app (Δ[1] : SSet.{0}) (vtx i)
+      let aj : coherentRealization.obj (Δ[1] : SSet.{0}) :=
+        coherentRealizationObjectsIso.inv.app (Δ[1] : SSet.{0}) (vtx j)
+      let a0 : coherentRealization.obj (Δ[1] : SSet.{0}) :=
+        coherentRealizationObjectsIso.inv.app (Δ[1] : SSet.{0}) (vtx 0)
+      let a1 : coherentRealization.obj (Δ[1] : SSet.{0}) :=
+        coherentRealizationObjectsIso.inv.app (Δ[1] : SSet.{0}) (vtx 1)
+      change IsWeaklyContractible ((ai ⟶[SSet.{0}] aj) ⊗ (a0 ⟶[SSet.{0}] a1))
+      have hc1 := coherentRealization_stdSimplex1_hom_contractible hij
+      have hc2 := coherentRealization_stdSimplex1_hom_contractible (by decide : (0 : Fin 2) ≤ 1)
+      have htens : simplicialGeometricWeakEquivalences
+          (stdSimplex.isTerminalObj₀.from _ ⊗ₘ stdSimplex.isTerminalObj₀.from _) :=
+        simplicialGeometricWeakEquivalences_tensor _ _ hc1 hc2
+      have : IsIso (stdSimplex.isTerminalObj₀.from ((Δ[0] : SSet.{0}) ⊗ Δ[0])) :=
+        isIso_of_isTerminal
+          (IsTerminal.ofUniqueHom
+            (fun X ↦ lift (stdSimplex.isTerminalObj₀.from X) (stdSimplex.isTerminalObj₀.from X))
+            (fun X g ↦ by
+              apply CartesianMonoidalCategory.hom_ext
+              · exact stdSimplex.isTerminalObj₀.hom_ext _ _
+              · exact stdSimplex.isTerminalObj₀.hom_ext _ _))
+          stdSimplex.isTerminalObj₀ _
+      have hcomp := simplicialGeometricWeakEquivalences.comp_mem _ _ htens
+        (simplicialGeometricWeakEquivalences.of_isIso
+          (stdSimplex.isTerminalObj₀.from ((Δ[0] : SSet.{0}) ⊗ Δ[0])))
+      have hterm_eq :
+          (stdSimplex.isTerminalObj₀.from (ai ⟶[SSet.{0}] aj) ⊗ₘ
+            stdSimplex.isTerminalObj₀.from (a0 ⟶[SSet.{0}] a1)) ≫
+          stdSimplex.isTerminalObj₀.from ((Δ[0] : SSet.{0}) ⊗ Δ[0]) =
+          stdSimplex.isTerminalObj₀.from ((ai ⟶[SSet.{0}] aj) ⊗ (a0 ⟶[SSet.{0}] a1)) :=
+        stdSimplex.isTerminalObj₀.hom_ext _ _
+      rwa [hterm_eq] at hcomp
+    have hxy_contr : IsWeaklyContractible (x ⟶[SSet.{0}] y) :=
+      (isWeaklyContractible_iff_of_simplicialGeometricWeakEquivalences hP_w).2 hprod_contr
+    exact (isWeaklyContractible_iff_of_simplicialGeometricWeakEquivalences hw).1 hxy_contr
+  · obtain ⟨w, hw⟩ := hmap (vtx 1) (vtx 0)
+    let P := coherentRealizationProductComparison (Δ[1] : SSet.{0}) Δ[1]
+    have hsrc_v : ((nonDiscreteCorrespondence.sourceIdentification ≫
+        pullback.fst nonDiscreteCorrespondence.projection
+          (SSet.const (stdSimplex.obj₀Equiv.symm 0))).app (op ⦋0⦌) (vtx 1)) =
+        (vtx 1, vtx 0) := by
+      change ((prodFiberIso 0).hom ≫ pullback.fst _ _).app (op ⦋0⦌) (vtx 1) = (vtx 1, vtx 0)
+      rw [prodFiberIso, pullback.lift_fst]
+      rfl
+    have htgt_v : ((nonDiscreteCorrespondence.targetIdentification ≫
+        pullback.fst nonDiscreteCorrespondence.projection
+          (SSet.const (stdSimplex.obj₀Equiv.symm 1))).app (op ⦋0⦌) (vtx 0)) =
+        (vtx 0, vtx 1) := by
+      change ((prodFiberIso 1).hom ≫ pullback.fst _ _).app (op ⦋0⦌) (vtx 0) = (vtx 0, vtx 1)
+      rw [prodFiberIso, pullback.lift_fst]
+      rfl
+    let x : coherentRealization.obj ((Δ[1] : SSet.{0}) ⊗ Δ[1]) :=
+      coherentRealizationObjectsIso.inv.app ((Δ[1] : SSet.{0}) ⊗ Δ[1])
+        ((nonDiscreteCorrespondence.sourceIdentification ≫
+          pullback.fst nonDiscreteCorrespondence.projection
+            (SSet.const (stdSimplex.obj₀Equiv.symm 0))).app (op ⦋0⦌) (vtx 1))
+    let y : coherentRealization.obj ((Δ[1] : SSet.{0}) ⊗ Δ[1]) :=
+      coherentRealizationObjectsIso.inv.app ((Δ[1] : SSet.{0}) ⊗ Δ[1])
+        ((nonDiscreteCorrespondence.targetIdentification ≫
+          pullback.fst nonDiscreteCorrespondence.projection
+            (SSet.const (stdSimplex.obj₀Equiv.symm 1))).app (op ⦋0⦌) (vtx 0))
+    have hinv_nat : ∀ {A B : SSet.{0}} (f : A ⟶ B) (a : A _⦋0⦌),
+        (coherentRealization.map f).obj (coherentRealizationObjectsIso.inv.app A a) =
+          coherentRealizationObjectsIso.inv.app B (f.app (op ⦋0⦌) a) := fun f a ↦
+      (ConcreteCategory.congr_hom (coherentRealizationObjectsIso.inv.naturality f) a).symm
+    have hP1 (z : coherentRealization.obj ((Δ[1] : SSet.{0}) ⊗ Δ[1])) :
+        (P.obj z).1 = (coherentRealization.map (fst (Δ[1] : SSet.{0}) Δ[1])).obj z :=
+      congrArg (fun F : coherentRealization.obj ((Δ[1] : SSet.{0}) ⊗ Δ[1]) ⟶ _ ↦ F.obj z)
+        (coherentRealizationProductComparison_π₁ (Δ[1] : SSet.{0}) Δ[1])
+    have hP2 (z : coherentRealization.obj ((Δ[1] : SSet.{0}) ⊗ Δ[1])) :
+        (P.obj z).2 = (coherentRealization.map (snd (Δ[1] : SSet.{0}) Δ[1])).obj z :=
+      congrArg (fun F : coherentRealization.obj ((Δ[1] : SSet.{0}) ⊗ Δ[1]) ⟶ _ ↦ F.obj z)
+        (coherentRealizationProductComparison_π₂ (Δ[1] : SSet.{0}) Δ[1])
+    have hPx : P.obj x =
+        (coherentRealizationObjectsIso.inv.app (Δ[1] : SSet.{0}) (vtx 1),
+          coherentRealizationObjectsIso.inv.app (Δ[1] : SSet.{0}) (vtx 0)) := by
+      refine Prod.ext ?_ ?_
+      · exact (hP1 x).trans ((hinv_nat (fst (Δ[1] : SSet.{0}) Δ[1]) _).trans
+          (congrArg (coherentRealizationObjectsIso.inv.app (Δ[1] : SSet.{0}))
+            (congrArg Prod.fst hsrc_v)))
+      · exact (hP2 x).trans ((hinv_nat (snd (Δ[1] : SSet.{0}) Δ[1]) _).trans
+          (congrArg (coherentRealizationObjectsIso.inv.app (Δ[1] : SSet.{0}))
+            (congrArg Prod.snd hsrc_v)))
+    have hPy : P.obj y =
+        (coherentRealizationObjectsIso.inv.app (Δ[1] : SSet.{0}) (vtx 0),
+          coherentRealizationObjectsIso.inv.app (Δ[1] : SSet.{0}) (vtx 1)) := by
+      refine Prod.ext ?_ ?_
+      · exact (hP1 y).trans ((hinv_nat (fst (Δ[1] : SSet.{0}) Δ[1]) _).trans
+          (congrArg (coherentRealizationObjectsIso.inv.app (Δ[1] : SSet.{0}))
+            (congrArg Prod.fst htgt_v)))
+      · exact (hP2 y).trans ((hinv_nat (snd (Δ[1] : SSet.{0}) Δ[1]) _).trans
+          (congrArg (coherentRealizationObjectsIso.inv.app (Δ[1] : SSet.{0}))
+            (congrArg Prod.snd htgt_v)))
+    have hprod_empty : IsEmpty ((P.obj x ⟶[SSet.{0}] P.obj y) _⦋0⦌) := by
+      rw [hPx, hPy]
+      exact ⟨fun p ↦ coherentRealization_stdSimplex1_hom_empty.false p.1⟩
+    have hxy_empty : IsEmpty ((x ⟶[SSet.{0}] y) _⦋0⦌) :=
+      isEmpty_of_map_to_empty (P.map x y) hprod_empty
+    exact isEmpty_of_simplicialGeometricWeakEquivalences hw hxy_empty
 
 /-! ### Example 2: Separating two non-equivalent correspondences from `Δ[0]` to `Δ[0]` -/
 
