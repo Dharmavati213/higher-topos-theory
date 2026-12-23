@@ -123,6 +123,7 @@ public import HigherToposTheory.Chapter1.EnrichedDiagramModelCompatibility
 public import HigherToposTheory.Chapter1.EnrichedDiagramCofibrationGeneration
 public import HigherToposTheory.Chapter1.EnrichedDiagramQuillenPostcomposition
 public import HigherToposTheory.Chapter1.EnrichedRightKanHomTest
+public import HigherToposTheory.Chapter1.EnrichedRightKanCanonical
 public import HigherToposTheory.Chapter1.EndpointChain
 public import HigherToposTheory.Chapter1.CoherentPosetHom
 public import HigherToposTheory.Chapter1.TopologicalNerve
