@@ -1818,6 +1818,9 @@ public import HigherToposTheory.Chapter5.SmallSetLocalityTransfer
 public import HigherToposTheory.Chapter6.GroupoidObjectsLocality
 public import HigherToposTheory.Chapter6.ZeroToposTheorem
 public import HigherToposTheory.Chapter6.TopologicalStronglySaturated
+public import HigherToposTheory.Chapter6.EffectiveGroupoidsInSpaces
+public import HigherToposTheory.Chapter6.RelativeNerveCartesianRealization
+public import HigherToposTheory.Chapter6.SpacesCartesianRealization
 public import HigherToposTheory.Chapter6.CotopologicalLocalizations
 public import HigherToposTheory.Chapter6.CotopologicalEffectiveEpimorphisms
 public import HigherToposTheory.Chapter6.SliceProducts

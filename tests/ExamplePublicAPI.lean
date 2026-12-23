@@ -1909,3 +1909,16 @@ example : List Lean.Name :=
     ``HigherToposTheory.IsInfinityTopos.exists_small_monomorphism_generators,
     ``HigherToposTheory.IsInfinityTopos.isSmallGeneratedStronglySaturated,
     ``HigherToposTheory.IsInfinityTopos.exists_small_monomorphism_generators_of_topologicalLocalization]
+-- EffectiveGroupoidsInSpaces
+example : List Lean.Name :=
+  [``HigherToposTheory.htt61320,
+    ``HigherToposTheory.IsGeometricRealization.isCechNerve_spaces,
+    ``HigherToposTheory.IsGeometricRealization.isLimitDiagram_augmentationPullbackSquare_spaces,
+    ``HigherToposTheory.AugmentedSimplicialObjectIn.isCartesianEdge_decalage_augmentation_iff,
+    ``HigherToposTheory.AugmentedSimplicialObjectIn.decalageTransformation_restrict,
+    ``HigherToposTheory.RelativeNerve.isKanHomotopyCartesian_relativeNerveArrowFiber,
+    ``HigherToposTheory.RelativeNerve.isKanHomotopyCartesian_relativeNerveArrowFiber_of_kan,
+    ``HigherToposTheory.RelativeNerve.isKanHomotopyCartesian_relativeNerveCocone,
+    ``HigherToposTheory.liftedNerveEdgeHom,
+    ``HigherToposTheory.liftedNerveRightConeIso,
+    ``HigherToposTheory.isCartesianEdge_liftedNerveCocone_spaces]
