@@ -179,7 +179,7 @@ private theorem isAccessible (n : ℤ) {L : bifibrantNerve SSet.{0} ⟶
     closed_nerve enrichment_eq kanComplex_eq_bifibrant n _
   have := hn.isColimitDiagram_comp_ι hK _
     (hL.isColimitDiagram_comp c h) (hc _)
-  rwa [Category.assoc] at this
+  exact (congrArg IsColimitDiagram (Category.assoc _ _ _)).mp this
 
 private theorem P_inv_iff (n : ℤ) (X : SSet.{0}) [hX : X.KanComplex] :
     P n ((toLocalization simplicial).inv.obj ((weakEquivalences SSet.{0}).Q.obj X)) ↔
