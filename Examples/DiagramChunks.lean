@@ -15,9 +15,12 @@ of `Type`. A map of spans from `ℕ ← ℕ → ℕ` (legs `id` and `succ`) to i
 of maps commuting with both legs. Shifting every object by two is such a map, and the
 three projections recover it. Shifting only the apex is not.
 
-Lemma A.3.4.10, Corollary A.3.4.11 and Proposition A.3.4.12 are then instantiated for the
-Kan–Quillen model structure on simplicial sets, with Theorem A.3.4.8, the "if" direction of
-Theorem A.3.2.24 (1) and Lemma A.3.4.15 as the named hypotheses of the general statements.
+Theorem A.3.4.8, Lemma A.3.4.10, Corollary A.3.4.11 and Proposition A.3.4.12 are then
+instantiated for the Kan–Quillen model structure on simplicial sets, with Lemma A.3.4.15 as the
+remaining named hypothesis of the general statements. Theorem A.3.4.8 is applied to the full
+subcategory `{*}` of `sSet` on the terminal simplicial set, with the self-enrichment, whose
+enriched factorizations of pairs are isomorphisms followed by the diagonal, and whose path
+category `P(U)` is nonempty.
 Corollary A.3.4.11 is applied to the inclusion `V° → U°` of nested full subcategories, which is
 the identity on mapping spaces but in general not surjective on objects.
 -/
@@ -104,9 +107,7 @@ local instance : HasLimitsOfSize.{0, 0} SSet.{0} :=
   isExcellentModelCategory_kan.{0}.hasLimitsOfSize₀
 
 /-- Lemma A.3.4.10 for simplicially enriched categories over Kan complexes. -/
-example (h8 : PathObjectTheorem.{0, 1, 1} SSet.{0} isExcellentModelCategory_kan)
-    (h24 : LocallyFibrantIsFibrant SSet.{0} isExcellentModelCategory_kan)
-    {A : Type 1} [Category.{0} A] [EnrichedOrdinaryCategory SSet.{0} A] [ModelCategory A]
+example {A : Type 1} [Category.{0} A] [EnrichedOrdinaryCategory SSet.{0} A] [ModelCategory A]
     (hA : IsCombinatorialModelCategory.{0} A) (hAe : IsEnrichedModelCategory SSet.{0} A)
     (C : EnrichedCat.{0, 1, 0} SSet.{0}) [ModelCategory (EnrichedFunctorCategory SSet.{0} C A)]
     (hP : IsProjectiveModel SSet.{0} C A)
@@ -120,12 +121,10 @@ example (h8 : PathObjectTheorem.{0, 1, 1} SSet.{0} isExcellentModelCategory_kan)
           (underlyingDiagram SSet.{0} f) ≅
         (weakEquivalences (EnrichedFunctorCategory SSet.{0} C A)).Q.obj
           (underlyingDiagram SSet.{0} f')) :=
-  localized_eq_iff_diagram_iso isExcellentModelCategory_kan h8 h24 hA hAe C hP hC U hU f f'
+  localized_eq_iff_diagram_iso isExcellentModelCategory_kan hA hAe C hP hC U hU f f'
 
 /-- Corollary A.3.4.11 for simplicially enriched categories over Kan complexes. -/
-example (h8 : PathObjectTheorem.{0, 1, 1} SSet.{0} isExcellentModelCategory_kan)
-    (h24 : LocallyFibrantIsFibrant SSet.{0} isExcellentModelCategory_kan)
-    (hChunk : ChunkEnlargement SSet.{0})
+example (hChunk : ChunkEnlargement SSet.{0})
     (h15 : DiagramChunkEnlargement.{0, 1, 1} SSet.{0} isExcellentModelCategory_kan)
     {C C' : EnrichedCat.{0, 1, 0} SSet.{0}} (f : C ⟶ C')
     (hf : ∀ x y, WeakEquivalence (f.map x y)) (D : EnrichedCat.{0, 1, 0} SSet.{0})
@@ -135,13 +134,11 @@ example (h8 : PathObjectTheorem.{0, 1, 1} SSet.{0} isExcellentModelCategory_kan)
     (∃ φ, φ ≫ (toHoEnrichedCat SSet.{0}).map f = g) ↔
       (inducedHoFunctor isExcellentModelCategory_kan.enrichedModel_weakEquivalences
         g).essImage ≤ (forgetHo f).essImage :=
-  (fullyFaithful_classes isExcellentModelCategory_kan h8 h24 hChunk h15 f hf D).2 g
+  (fullyFaithful_classes isExcellentModelCategory_kan hChunk h15 f hf D).2 g
 
 /-- The inclusion `V° → U°` of nested full subcategories is the identity on mapping spaces, so
 by Corollary A.3.4.11 composition with it is injective on maps out of any `D` in `hCat_Δ`. -/
-example (h8 : PathObjectTheorem.{0, 1, 1} SSet.{0} isExcellentModelCategory_kan)
-    (h24 : LocallyFibrantIsFibrant SSet.{0} isExcellentModelCategory_kan)
-    (hChunk : ChunkEnlargement SSet.{0})
+example (hChunk : ChunkEnlargement SSet.{0})
     (h15 : DiagramChunkEnlargement.{0, 1, 1} SSet.{0} isExcellentModelCategory_kan)
     {A : Type 1} [Category.{0} A] [EnrichedOrdinaryCategory SSet.{0} A] [ModelCategory A]
     {U V : ObjectProperty A} [Small.{0} U.FullSubcategory] [Small.{0} V.FullSubcategory]
@@ -150,14 +147,12 @@ example (h8 : PathObjectTheorem.{0, 1, 1} SSet.{0} isExcellentModelCategory_kan)
     Function.Injective (fun φ : (toHoEnrichedCat SSet.{0}).obj D ⟶
         (toHoEnrichedCat SSet.{0}).obj (smallModel SSet.{0} (bifibrantPart V).FullSubcategory) ↦
       φ ≫ (toHoEnrichedCat SSet.{0}).map (smallMap (bifibrantInclusion SSet.{0} h))) :=
-  (fullyFaithful_classes isExcellentModelCategory_kan h8 h24 hChunk h15 _
+  (fullyFaithful_classes isExcellentModelCategory_kan hChunk h15 _
     (smallMap_bifibrantInclusion_map_weakEquivalence h) D).1
 
 /-- Proposition A.3.4.12 for cofibrant simplicial categories over Kan complexes, with the named
-inputs of Lemma A.3.4.10 and Lemma A.3.4.15: `π₀ A^C ≃ Hom_{hCat_Δ}(C, A°)`. -/
-example (h8 : PathObjectTheorem.{0, 1, 1} SSet.{0} isExcellentModelCategory_kan)
-    (h24 : LocallyFibrantIsFibrant SSet.{0} isExcellentModelCategory_kan)
-    (h15 : DiagramChunkEnlargement.{0, 1, 1} SSet.{0} isExcellentModelCategory_kan)
+input Lemma A.3.4.15: `π₀ A^C ≃ Hom_{hCat_Δ}(C, A°)`. -/
+example (h15 : DiagramChunkEnlargement.{0, 1, 1} SSet.{0} isExcellentModelCategory_kan)
     {A : Type 1} [Category.{0} A] [EnrichedOrdinaryCategory SSet.{0} A] [ModelCategory A]
     (hA : IsCombinatorialModelCategory.{0} A) (hAe : IsEnrichedModelCategory SSet.{0} A)
     (C : EnrichedCat.{0, 1, 0} SSet.{0})
@@ -165,7 +160,106 @@ example (h8 : PathObjectTheorem.{0, 1, 1} SSet.{0} isExcellentModelCategory_kan)
     (hC : letI := isExcellentModelCategory_kan.{0}.enrichedModel; IsCofibrant C) :
     Nonempty (DiagramClasses SSet.{0} C A ≃
       BifibrantHom SSet.{0} isExcellentModelCategory_kan C A) :=
-  ⟨(exists_diagramClasses_equiv isExcellentModelCategory_kan hA hAe C hP h8 h24 h15 hC).choose⟩
+  ⟨(exists_diagramClasses_equiv isExcellentModelCategory_kan hA hAe C hP h15 hC).choose⟩
+
+/-- Theorem A.3.4.8 for simplicially enriched categories over Kan complexes. -/
+example : PathObjectTheorem.{0, 1, 1} SSet.{0} isExcellentModelCategory_kan :=
+  pathObjectTheorem isExcellentModelCategory_kan
+
+/-- The "if" direction of Theorem A.3.2.24 (1) over Kan complexes. -/
+example : LocallyFibrantIsFibrant SSet.{0} isExcellentModelCategory_kan :=
+  locallyFibrantIsFibrant isExcellentModelCategory_kan
+
+section Point
+
+open EnrichedChunk
+open scoped EnrichedChunk
+
+-- `sSet` is enriched over itself by its internal hom here, not by Mathlib's simplicial
+-- structure `[n] ↦ Hom(X ⊗ Δ[n], Y)`; the `attribute [-instance]` ends with the section.
+attribute [-instance] SimplicialObject.instSimplicialCategorySSet
+  SimplicialObject.instSimplicialCategory SimplicialObject.instEnrichedCategorySSet
+  Enriched.Functor.instEnrichedCategoryFunctorType
+attribute [local instance] MonoidalClosed.enrichedOrdinaryCategorySelf
+
+/-- The full subcategory `{*}` of `sSet` on the chosen terminal simplicial set `* = Δ[0]`. -/
+def pointU : ObjectProperty SSet.{0} := fun X ↦ X = ⊤_ SSet.{0}
+
+instance : Small.{0} pointU.FullSubcategory :=
+  small_of_injective (f := fun _ : pointU.FullSubcategory ↦ PUnit.unit.{1})
+    (fun X Y _ ↦ ObjectProperty.FullSubcategory.ext (X.property.trans Y.property.symm))
+
+/-- The object of `{*}` is terminal. -/
+def isTerminal_of_pointU {X : SSet.{0}} (h : pointU X) : IsTerminal X :=
+  h ▸ terminalIsTerminal
+
+/-- Mapping spaces into a terminal simplicial set are terminal. -/
+def isTerminal_eHom (X : SSet.{0}) {Y : SSet.{0}} (hY : IsTerminal Y) :
+    IsTerminal ((ihom X).obj Y) :=
+  have := (ihom.adjunction X).rightAdjoint_preservesLimits
+  hY.isTerminalObj (ihom X) Y
+
+theorem trivialCofibrations_of_isTerminal {X Y : SSet.{0}} (hX : IsTerminal X)
+    (hY : IsTerminal Y) (f : X ⟶ Y) : trivialCofibrations SSet.{0} f := by
+  have := isIso_of_isTerminal hX hY f
+  exact ⟨(cofibration_iff _).1 inferInstance, (weakEquivalence_iff _).1 inferInstance⟩
+
+theorem fibrations_of_isTerminal {X Y : SSet.{0}} (hX : IsTerminal X) (hY : IsTerminal Y)
+    (f : X ⟶ Y) : fibrations SSet.{0} f := by
+  have := isIso_of_isTerminal hX hY f
+  exact (fibration_iff _).1 inferInstance
+
+/-- A product of terminal simplicial sets is terminal. -/
+def isTerminalPi {ι : Type} (f : ι → SSet.{0}) (h : ∀ i, IsTerminal (f i)) :
+    IsTerminal (∏ᶜ f) :=
+  IsTerminal.ofUniqueHom (fun Y ↦ Pi.lift fun i ↦ (h i).from Y)
+    (fun _ _ ↦ Pi.hom_ext _ _ fun i ↦ (h i).hom_ext _ _)
+
+/-- The enriched functorial factorization of A.3.4.1(a) for pairs in `{*}`: every family is
+`* → *, * → *`, factored as `* → * → * × *` (an isomorphism followed by the diagonal). -/
+def pointFanFactorization : FanFactorization SSet.{0} pointU 2 where
+  middle :=
+    { obj _ := ⊤_ SSet.{0}
+      map _ _ := (isTerminal_eHom _ terminalIsTerminal).from _
+      map_id _ := (isTerminal_eHom _ terminalIsTerminal).hom_ext _ _
+      map_comp _ _ _ := (isTerminal_eHom _ terminalIsTerminal).hom_ext _ _ }
+  middle_mem _ := rfl
+  left :=
+    { app _ := (isTerminal_eHom _ terminalIsTerminal).from _
+      naturality _ _ := (isTerminal_eHom _ terminalIsTerminal).hom_ext _ _ }
+  right _ :=
+    { app D := (isTerminal_eHom _ (isTerminal_of_pointU (D.property _))).from _
+      naturality _ E := (isTerminal_eHom _ (isTerminal_of_pointU (E.property _))).hom_ext _ _ }
+  factors D _ := (isTerminal_of_pointU (D.property _)).hom_ext _ _
+  trivialCofibration D :=
+    trivialCofibrations_of_isTerminal (isTerminal_of_pointU (D.property _)) terminalIsTerminal _
+  fibration D := fibrations_of_isTerminal terminalIsTerminal
+    (isTerminalPi _ fun _ ↦ isTerminal_of_pointU (D.property _)) _
+
+/-- **Theorem A.3.4.8** for the full subcategory `{*}` of `sSet`: `τ` is a weak equivalence
+and `π × π'` is a fibration of `Cat_Δ`. -/
+example : letI := isExcellentModelCategory_kan.{0}.enrichedModel
+    WeakEquivalence (smallMap (pathSection SSet.{0} pointU pointFanFactorization)) ∧
+      Fibration (prod.lift (smallMap (pathLeft SSet.{0} pointU))
+        (smallMap (pathRight SSet.{0} pointU))) :=
+  pathObject_of_fanFactorization isExcellentModelCategory_kan isEnrichedModelCategory_self
+    pointU pointFanFactorization
+
+/-- The path category `P({*})` is nonempty: it contains the diagonal `* → * × *`. -/
+example : Nonempty (ChunkPaths SSet.{0} pointU) := by
+  have : IsCofibrant (⊤_ SSet.{0}) := isExcellentModelCategory_kan.{0}.allCofibrant _
+  have : IsFibrant (⊤_ SSet.{0}) :=
+    (isFibrant_iff_of_isTerminal (𝟙 _) terminalIsTerminal).2 inferInstance
+  let hT : IsTerminal ((⊤_ SSet.{0}) ⨯ (⊤_ SSet.{0})) :=
+    IsTerminal.ofUniqueHom (fun Y ↦ prod.lift (terminal.from Y) (terminal.from Y))
+      (fun _ _ ↦ prod.hom_ext (terminalIsTerminal.hom_ext _ _) (terminalIsTerminal.hom_ext _ _))
+  have : Fibration (prod.lift (𝟙 (⊤_ SSet.{0})) (𝟙 (⊤_ SSet.{0}))) :=
+    (fibration_iff _).2 (fibrations_of_isTerminal terminalIsTerminal hT _)
+  exact ⟨⟨⟨⊤_ SSet.{0}, ⊤_ SSet.{0}, ⊤_ SSet.{0}, 𝟙 _, 𝟙 _⟩,
+    ⟨⟨rfl, inferInstance, inferInstance⟩, ⟨rfl, inferInstance, inferInstance⟩,
+      ⟨rfl, inferInstance, inferInstance⟩, inferInstance, inferInstance, inferInstance⟩⟩⟩
+
+end Point
 
 end Kan
 
