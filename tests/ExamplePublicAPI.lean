@@ -1478,7 +1478,7 @@ example : List Lean.Name :=
     ``exists_fiberwiseHomotopy_section_not_leftAnodyne,
     ``exists_fiberwiseHomotopy_section_not_rightAnodyne]
 
--- SmallSetLocalityTransfer and GroupoidObjectsLocality (HTT Lemmas 5.5.4.17-5.5.4.19, Prop. 6.1.2.9)
+-- SmallLeftKanAdjoint, SmallSetLocalityTransfer and GroupoidObjectsLocality (locality parts of HTT Lemmas 5.5.4.17-5.5.4.19, Prop. 6.1.2.9)
 example : List Lean.Name :=
   [``HigherToposTheory.SmallSetLocality.isIso_geometricPrecompose_iff_representedEdge,
     ``HigherToposTheory.SmallSetLocality.isEquivalenceEdge_representedEdge_rightAdjoint_iff,
@@ -1501,6 +1501,10 @@ example : List Lean.Name :=
     ``HigherToposTheory.SmallSetLocality.constDiagramFunctor_evalAtVertex,
     ``HigherToposTheory.SmallSetLocality.constDiagramFunctor_pre,
     ``HigherToposTheory.SmallSetLocality.exists_small_local_set_limitConeObjects,
+    ``HigherToposTheory.SmallSetLocality.limitConeObjects_eq_isLocal,
+    ``HigherToposTheory.SmallSetLocality.exists_small_local_set_iInf,
+    ``HigherToposTheory.SmallLeftKanAdjoint.exists_pointwiseLeftKanExtension_leftAdjoint,
+    ``HigherToposTheory.SmallLeftKanAdjoint.hasPointwiseExtensions_of_admitsSmallColimits,
     ``HigherToposTheory.exists_small_local_set_groupoidObjects,
     ``HigherToposTheory.exists_small_local_set_groupoidObjects_of_isKappaAccessible,
     ``HigherToposTheory.HasAccessibleSmallSetLocalizations,

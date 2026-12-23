@@ -5,6 +5,7 @@ public import HigherToposTheory.Chapter5.QuasicategoryAdjunction
 public import HigherToposTheory.Chapter5.PresheafAmbient
 public import HigherToposTheory.Chapter5.FixedShapeLimitCompletion
 public import HigherToposTheory.Chapter6.ZeroToposClassification
+public import HigherToposTheory.Chapter5.SmallLeftKanAdjoint
 
 import all HigherToposTheory.Chapter5.StronglySaturatedLocalEquivalences
 import all HigherToposTheory.Chapter5.LocalizationUnitCriterion
@@ -36,23 +37,36 @@ import Mathlib.CategoryTheory.Limits.Types.Pushouts
 
 Reusable small-set locality infrastructure supporting
 [HTT Lemmas 5.5.4.17–5.5.4.19](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=501)
-and [HTT Proposition 6.1.2.9](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=559):
+and [HTT Proposition 6.1.2.9](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=559).
 
-- **Lemma 5.5.4.17 (locality transfer)**: `isLocal_rightAdjoint_iff` proves that for a
+HTT Lemmas 5.5.4.17–5.5.4.19 conclude that certain full subcategories of presentable
+∞-categories are *strongly reflective*. Their proofs identify each subcategory with the
+`S`-local objects for a small set `S` of morphisms and then invoke HTT Proposition 5.5.4.15. This
+file formalizes only that **small-set locality part** of each lemma; strong reflectivity
+additionally needs HTT 5.5.4.15 (and, for 5.5.4.17, HTT 5.5.2.9), which are not on `main`.
+
+- **Locality part of Lemma 5.5.4.17**: `isLocal_rightAdjoint_iff` proves that for a
   quasicategory adjunction `L ⊣ R`, a vertex `d` has `R d` local for `S` if and only if `d`
-  is local for `(· ≫ L) '' S`, preserving smallness.
-- **Lemma 5.5.4.18 (small intersections)**: `isLocal_iUnion_iff` proves that intersecting a
+  is local for `(· ≫ L) '' S`, preserving smallness. The adjunction is taken as given; HTT starts
+  from a colimit-preserving functor between presentable ∞-categories and obtains `R` from the
+  adjoint functor theorem (HTT Corollary 5.5.2.9).
+- **Locality part of Lemma 5.5.4.18**: `isLocal_iUnion_iff` proves that intersecting a
   small family of small-set local subcategories produces the local subcategory of the small
-  union.
-- **Left Kan extension left adjoints**: `exists_leftKanExtension_leftAdjoint_of_admitsSmallColimits`
-  constructs a left adjoint to `(pre δ).app D` for any map `δ : A ⟶ B` between `w`-small
-  simplicial sets into a quasicategory `D` admitting `w`-small colimits, in arbitrary universes
-  `u, w`.
-- **Lemma 5.5.4.19 (limit-cone locality)**: `exists_small_local_set_limitConeObjects` proves
+  union; `exists_small_local_set_iInf` packages this for a small family of object properties.
+- **Left Kan extension left adjoints in arbitrary universes**:
+  `exists_leftKanExtension_leftAdjoint_of_admitsSmallColimits` gives a left adjoint to
+  `(pre δ).app D` for any map `δ : A ⟶ B` between `w`-small simplicial sets into a quasicategory
+  `D` admitting `w`-small colimits. It is a corollary of the shared construction
+  `SmallLeftKanAdjoint.exists_pointwiseLeftKanExtension_leftAdjoint`, whose adjunction is the
+  Book's HTT Proposition 4.3.3.7 (`LeftKanExtension.leftKanExtension_isLeftAdjoint`).
+- **Locality part of Lemma 5.5.4.19**: `exists_small_local_set_limitConeObjects` proves
   that for any `w`-small shape `K` and any quasicategory `C` admitting `w`-small colimits and
   generated under `w`-small colimits by a `w`-small set of vertices (`HasSmallColimitGenerators`),
   there exists a `w`-small set `S` of edges in `Fun(Δ⁰ ⋆ K, C)` whose `S`-local objects are
-  precisely the limit cones (`IsLimitDiagram`).
+  precisely the limit cones (`IsLimitDiagram`); `limitConeObjects_eq_isLocal` restates this for
+  the object property `limitConeObjects K C` of `FixedShapeLimitCompletion`, whose
+  `exists_fixedShapeLimitCompletion` already gives the reflection onto limit cones when `C` has
+  the relevant limits.
 -/
 
 public section
@@ -183,7 +197,7 @@ private theorem isIso_eEdge_preHom_iff_representedEdge {C : SSet.{u}} [C.Quasica
     rfl
   exact aux (SSet.yonedaEquiv.symm e.edge) (edgeYoneda_source e) (edgeYoneda_target e) e rfl
 
-/-! ### Section 2: HTT Lemma 5.5.4.17 and Lemma 5.5.4.18 (locality transfer and intersections) -/
+/-! ### Section 2: Locality parts of HTT Lemmas 5.5.4.17 and 5.5.4.18 -/
 
 set_option backward.isDefEq.respectTransparency false in
 private theorem unitHom_precomp {C D : SSet.{u}} {F : C ⟶ D} {G : D ⟶ C}
@@ -233,9 +247,11 @@ theorem isEquivalenceEdge_representedEdge_rightAdjoint_iff {C D : SSet.{u}}
   rw [← isIso_comp_right_iff _ (η.geometricHomMap (C.δ 1 (SSet.yonedaEquiv f)) d), h,
     isIso_comp_left_iff]
 
-/-- **HTT Lemma 5.5.4.17 (small-set locality transfer).** For a quasicategory adjunction
-`L ⊣ R`, a vertex `d` has `R d` local with respect to `S` if and only if `d` is local with
-respect to `(· ≫ L) '' S`. -/
+/-- **Locality part of HTT Lemma 5.5.4.17 (small-set locality transfer).** For a quasicategory
+adjunction `L ⊣ R`, a vertex `d` has `R d` local with respect to `S` if and only if `d` is local
+with respect to `(· ≫ L) '' S`. The adjunction is a hypothesis here (HTT obtains `R` from a
+colimit-preserving functor via HTT Corollary 5.5.2.9), and strong reflectivity of the preimage
+subcategory is not concluded. -/
 theorem isLocal_rightAdjoint_iff {C D : SSet.{u}} [C.Quasicategory] [D.Quasicategory]
     {L : C ⟶ D} {R : D ⟶ C} (adj : IsQuasicategoryLeftAdjoint L R)
     (S : Set ((Δ[1] : SSet.{u}) ⟶ C)) (d : D _⦋0⦌) :
@@ -250,8 +266,9 @@ theorem small_postcomp_image {C D : SSet.{u}} (L : C ⟶ D) (S : Set ((Δ[1] : S
     [Small.{w} S] : Small.{w} ((· ≫ L) '' S) :=
   small_image (· ≫ L) S
 
-/-- **HTT Lemma 5.5.4.18 (small intersections of local classes).** A vertex is local for every
-class `S i` in a family if and only if it is local for the union `⋃ i, S i`. -/
+/-- **Locality part of HTT Lemma 5.5.4.18 (small intersections of local classes).** A vertex is
+local for every class `S i` in a family if and only if it is local for the union `⋃ i, S i`.
+Strong reflectivity of the intersection is not concluded. -/
 theorem isLocal_iUnion_iff {C : SSet.{u}} {ι : Type v}
     (S : ι → Set ((Δ[1] : SSet.{u}) ⟶ C)) (z : C _⦋0⦌) :
     (∀ i, IsLocal (S i) z) ↔ IsLocal (⋃ i, S i) z := by
@@ -262,6 +279,24 @@ theorem small_iUnion_edges {C : SSet.{u}} {ι : Type v}
     (S : ι → Set ((Δ[1] : SSet.{u}) ⟶ C)) [Small.{w} ι] [∀ i, Small.{w} (S i)] :
     Small.{w} (⋃ i, S i) :=
   small_iUnion S
+
+/-- **Locality part of HTT Lemma 5.5.4.18 for object properties.** If each member of a
+`w`-small family of object properties of `C` is the class of `S i`-local objects for a `w`-small
+set `S i` of edges, then their intersection is the class of `S`-local objects for a single
+`w`-small set `S`. -/
+theorem exists_small_local_set_iInf {C : SSet.{u}} {ι : Type v} [Small.{w} ι]
+    (P : ι → ObjectProperty C.HomotopyCategory)
+    (hP : ∀ i, ∃ S : Set ((Δ[1] : SSet.{u}) ⟶ C), Small.{w} S ∧
+      P i = fun X ↦ IsLocal S (HomotopyCategory.objEquiv X)) :
+    ∃ S : Set ((Δ[1] : SSet.{u}) ⟶ C), Small.{w} S ∧
+      (fun X ↦ ∀ i, P i X) = fun X ↦ IsLocal S (HomotopyCategory.objEquiv X) := by
+  choose S hS hPS using hP
+  let : ∀ i, Small.{w} (S i) := hS
+  refine ⟨⋃ i, S i, small_iUnion_edges S, ?_⟩
+  funext X
+  apply propext
+  rw [← isLocal_iUnion_iff S]
+  exact forall_congr' fun i ↦ by rw [hPS i]
 
 /-- For any fixed vertex `z` of a quasicategory admitting `w`-small colimits, the class of edges
 carried to equivalences by `representedEdge z` is strongly saturated. -/
@@ -279,212 +314,18 @@ theorem isStronglySaturated_representedEquivalences {C : SSet.{u}} [C.Quasicateg
 
 /-! ### Section 3: Left Kan extension left adjoints in arbitrary universes -/
 
-section LeftKanAdjoint
-
-open PointwiseKanExtension LeftKanExtension
-open FullInclusionKanExtension (terminalSectionSpaceIso)
-
-private theorem small_commaLink {Q : SSet.{u}} [hQ : FunctorToTypes.Small.{w} Q]
-    (P : ObjectProperty Q.HomotopyCategory) (x : Q _⦋0⦌) :
-    FunctorToTypes.Small.{w} (commaLink P x) := by
-  rintro ⟨d⟩
-  induction d using SimplexCategory.rec with
-  | _ n =>
-    let i := (fullSubcategory Q P).ι
-    let σ := SSet.yonedaEquiv.symm x
-    let p := simplicialOvercategoryProjection σ
-    let e := simplicialOvercategoryHomEquiv σ (Δ[n] : SSet.{u})
-    let j := simplicialJoinStdIso.{u} n 0
-    let : Small.{w} (Q _⦋n⦌) := hQ _
-    let : Small.{w} ((fullSubcategory Q P : SSet.{u}) _⦋n⦌) :=
-      small_of_injective Subtype.val_injective
-    let : Small.{w} (Q _⦋n + 0 + 1⦌) := hQ _
-    refine small_of_injective (f := fun (z : (commaLink P x) _⦋n⦌) ↦
-      (SSet.yonedaEquiv (j.inv ≫ (e (SSet.yonedaEquiv.symm z ≫ pullback.fst p i)).val),
-        (pullback.snd p i).app (op ⦋n⦌) z)) ?_
-    intro a b h
-    apply SSet.yonedaEquiv.symm.injective
-    apply pullback.hom_ext
-    · apply e.injective
-      apply Subtype.ext
-      exact (cancel_epi j.inv).1 (SSet.yonedaEquiv.injective (congrArg Prod.fst h))
-    · apply SSet.yonedaEquiv.injective
-      simpa only [SSet.yonedaEquiv_comp, Equiv.apply_symm_apply] using congrArg Prod.snd h
-
-private theorem small_cylinder {A B : SSet.{u}} [hA : FunctorToTypes.Small.{w} A]
-    [hB : FunctorToTypes.Small.{w} B] (δ : A ⟶ B) :
-    FunctorToTypes.Small.{w} (LeftExtensionCylinder δ) := by
-  intro d
-  let L := LeftExtensionCylinder δ
-  let : Small.{w} (A.obj d) := hA d
-  let : Small.{w} ((Δ[1] : SSet.{u}).obj d) :=
-    small_of_injective (f := SSet.stdSimplex.objEquiv) SSet.stdSimplex.objEquiv.injective
-  let : Small.{w} ((A ⊗ (Δ[1] : SSet.{u})).obj d) := inferInstanceAs (Small.{w} (A.obj d × _))
-  let : Small.{w} (B.obj d) := hB d
-  let f : (A ⊗ (Δ[1] : SSet.{u})).obj d ⊕ B.obj d → L.obj d :=
-    Sum.elim ((LeftExtensionCylinder.prismIn δ).app d) ((LeftExtensionCylinder.targetIn δ).app d)
-  apply small_of_surjective (f := f)
-  intro x
-  obtain ⟨y, hy⟩ | ⟨y, hy⟩ :=
-    Types.eq_or_eq_of_isPushout ((LeftExtensionCylinder.isPushout δ).map ((evaluation _ _).obj d)) x
-  · exact ⟨Sum.inl y, hy⟩
-  · exact ⟨Sum.inr y, hy⟩
-
-private theorem small_N_of_small {K : SSet.{u}} [hK : FunctorToTypes.Small.{w} K] :
-    Small.{w} K.N := by
-  let : ∀ n : ℕ, Small.{w} (K _⦋n⦌) := fun n ↦ hK (op ⦋n⦌)
-  let : Small.{w} (Σ n : ℕ, K _⦋n⦌) := inferInstance
-  refine small_of_injective (f := fun x : K.N ↦ (⟨x.dim, x.simplex⟩ : Σ n : ℕ, K _⦋n⦌)) ?_
-  intro a b h
-  cases a with | mk n s =>
-  cases b with | mk m t =>
-  dsimp only at h
-  obtain ⟨h1, h2⟩ := Sigma.mk.inj_iff.1 h
-  subst h1
-  congr 1
-  exact eq_of_heq h2
-
-private theorem small_of_isKappaSmall {K : SSet.{u}} {κ : Cardinal.{w}}
-    (h : IsKappaSmall K κ) : FunctorToTypes.Small.{w} K := by
-  let : Small.{w} K.N := (show HasCardinalLT K.N κ from h).small
-  intro d
-  let f : (Σ x : K.N, d.unop ⟶ ⦋x.dim⦌) → K.obj d :=
-    fun ⟨x, a⟩ ↦ K.map a.op x.simplex
-  apply small_of_surjective (f := f)
-  obtain ⟨⟨n⟩⟩ := d
-  intro x
-  obtain ⟨m, a, _, y, hy⟩ := K.exists_nonDegenerate x
-  exact ⟨⟨SSet.N.mk y.val y.property, a⟩, hy.symm⟩
-
-private theorem exists_small_kanShape {A B : SSet.{u}} [FunctorToTypes.Small.{w} A]
-    [FunctorToTypes.Small.{w} B] (δ : A ⟶ B) :
-    ∃ (Q : SSet.{u}) (_ : Q.Quasicategory) (_ : FunctorToTypes.Small.{w} Q)
-      (p : Q ⟶ Δ[1]) (k : LeftExtensionCylinder δ ⟶ Q),
-      innerAnodyneExtensions k ∧ k ≫ p = LeftExtensionCylinder.projection δ := by
-  let L := LeftExtensionCylinder δ
-  let : FunctorToTypes.Small.{w} L := small_cylinder δ
-  let : Small.{w} L.N := small_N_of_small
-  let κ : Cardinal.{w} := Order.succ (max Cardinal.aleph0.{w} (Cardinal.mk (Shrink.{w} L.N)))
-  have hκreg : κ.IsRegular := Cardinal.isRegular_succ (le_max_left _ _)
-  have hκgt : Cardinal.aleph0.{w} < κ := lt_of_le_of_lt (le_max_left _ _) (Order.lt_succ _)
-  have hLκ : IsKappaSmall L κ := by
-    change HasCardinalLT L.N κ
-    exact ((hasCardinalLT_iff_cardinal_mk_lt (Shrink.{w} L.N) κ).2
-      (lt_of_le_of_lt (le_max_right _ _) (Order.lt_succ _))).of_injective
-      (equivShrink.{w} L.N) (equivShrink.{w} L.N).injective
-  let Q := smallQuasicategoryReplacement L
-  let k : L ⟶ Q := smallQuasicategoryReplacementUnit L
-  have hk : innerAnodyneExtensions k := innerAnodyneExtensions_smallQuasicategoryReplacementUnit L
-  have hQsmall : FunctorToTypes.Small.{w} Q :=
-    small_of_isKappaSmall (isKappaSmall_smallQuasicategoryReplacement hκreg hκgt hLκ)
-  let : (Δ[1] : SSet.{u}).Quasicategory := quasicategory_stdSimplex 1
-  let sq : CommSq (LeftExtensionCylinder.projection δ) k
-      (terminal.from (Δ[1] : SSet.{u})) (terminal.from Q) := ⟨terminal.hom_ext _ _⟩
-  let : HasLiftingProperty k (terminal.from (Δ[1] : SSet.{u})) :=
-    hk _ (mem_innerFibrations _)
-  exact ⟨Q, inferInstance, hQsmall, sq.lift, k, hk, sq.fac_left⟩
-
-private theorem hasPointwiseExtensions_of_smallColimits {Q D : SSet.{u}}
-    [Q.Quasicategory] [D.Quasicategory] [FunctorToTypes.Small.{w} Q]
-    (P : ObjectProperty Q.HomotopyCategory)
-    (hD : PresheafAmbient.AdmitsSmallColimits.{w, u} D) :
-    HasPointwiseExtensions P (terminal.from D) (terminal.from Q) := by
-  let : (⊤_ SSet.{u}).Quasicategory :=
-    (quasicategory_iff_of_isTerminal (𝟙 _) terminalIsTerminal).2 ⟨innerFibrations.id_mem _⟩
-  intro F hF
-  apply (exists_pointwiseRelativeLeftKanExtension_iff P F (terminal.from D) (terminal.from Q)
-    ((quasicategory_iff_categoricalFibrations_terminal_from D).1 inferInstance) hF).2
-  intro x
-  let : FunctorToTypes.Small.{w} (commaLink P x) := small_commaLink P x
-  obtain ⟨q, hq, hcol⟩ := hD (linkProjection (fullSubcategory Q P).ι (SSet.yonedaEquiv.symm x) ≫ F)
-  let q' : simplicialJoin (commaLink P x) (Δ[0] : SSet.{u}) ⟶ D := q
-  refine ⟨q', hq, terminal.hom_ext _ _, ?_⟩
-  rw [PointwiseKanExtension.isRelativeColimitDiagram_iff_rlp,
-    ← isRelativeColimitDiagram_iff_shared, isRelativeColimitDiagram_terminal_iff]
-  exact hcol
-
-set_option backward.isDefEq.respectTransparency false in
-private def liftPointwiseFamily {Q D : SSet.{u}} [D.Quasicategory] (p : Q ⟶ Δ[1]) :
-    (pointwiseExtensions (zeroVertices p) (terminal.from D) (terminal.from Q) : SSet.{u}) ⟶
-      zeroFiberLeftKanDiagrams p D :=
-  Subcomplex.lift (_ ≫ (terminalSectionSpaceIso (D := D) (terminal.from Q)).hom) (by
-    apply range_le_fullSubcategory_of_vertices
-    intro z
-    let w := (pointwiseExtensions (zeroVertices p) (terminal.from D) (terminal.from Q)).ι.app
-      (op ⦋0⦌) z
-    have hw := (mem_pointwiseExtensions_vertex (zeroVertices p) (terminal.from D)
-      (terminal.from Q) w).1 z.property
-    change IsLeftKanFromZeroFiber p
-      ((functionSpaceVertexEquiv Q D).symm ((terminalSectionSpaceIso (D := D)
-        (terminal.from Q)).hom.app (op ⦋0⦌) w))
-    rw [show (terminalSectionSpaceIso (D := D) (terminal.from Q)).hom =
-      pullback.fst ((ihom Q).map (terminal.from D))
-        (functionSpaceDiagramPoint (terminal.from Q)) from rfl]
-    rw [← strictSectionVertex_projection (terminal.from D) (terminal.from Q), Equiv.symm_apply_apply]
-    exact (isLeftKanFromZeroFiber_iff_pointwise p _).2 (hw.prefix_eq.symm ▸ hw))
-
-private theorem exists_leftKanFamily {A B Q D : SSet.{u}} [Q.Quasicategory] [D.Quasicategory]
-    {δ : A ⟶ B} (p : Q ⟶ Δ[1]) (k : LeftExtensionCylinder δ ⟶ Q)
-    (hi : innerAnodyneExtensions k) (hk : k ≫ p = LeftExtensionCylinder.projection δ)
-    (h : HasPointwiseExtensions (zeroVertices p) (terminal.from D) (terminal.from Q)) :
-    ∃ l : (ihom A).obj D ⟶ zeroFiberLeftKanDiagrams p D,
-      l ≫ diagramRestriction p D k = 𝟙 _ := by
-  let P := zeroVertices p
-  let f := terminal.from D
-  let G := terminal.from Q
-  let X := pointwiseExtensions P f G
-  let j := (fullSubcategory Q P).ι
-  let r := sectionSpaceRestriction j f G
-  let e := terminalSectionSpaceIso (D := D) G
-  let e₀ := terminalSectionSpaceIso (D := D) (j ≫ G)
-  let q := e₀.hom ≫ (pre (sourceComparison k hk)).app D
-  let : (⊤_ SSet.{u}).Quasicategory :=
-    (quasicategory_iff_of_isTerminal (𝟙 _) terminalIsTerminal).2 ⟨innerFibrations.id_mem _⟩
-  have hp := (quasicategory_iff_categoricalFibrations_terminal_from D).1 inferInstance
-  have hq : trivialKanFibrations q :=
-    trivialKanFibrations.comp_mem _ _ (trivialKanFibrations.of_isIso e₀.hom)
-      (trivial_of_innerAnodyne_pre (innerAnodyne_sourceComparison k hk hi))
-  have hr : trivialKanFibrations (X.ι ≫ r) := by
-    change trivialKanFibrations ((pointwiseExtensions P f G).ι ≫
-      sectionSpaceRestriction (fullSubcategory Q P).ι f G)
-    rw [← pointwiseRestriction_ι]
-    exact trivialKanFibrations.comp_mem _ _ (trivialKanFibrations_pointwiseRestriction P f G hp)
-      (trivialKanFibrations.of_isIso (commaColimitDiagramsIso P f G h).hom)
-  have hm : trivialKanFibrations ((X.ι ≫ r) ≫ q) :=
-    trivialKanFibrations.comp_mem _ _ hr hq
-  have hrlp : (monomorphisms SSet.{u}).rlp ((X.ι ≫ r) ≫ q) := by
-    change SSet.modelCategoryQuillen.I.rlp _ at hm
-    rwa [SSet.rlp_monomorphisms]
-  obtain ⟨s, _, hs, _, _, _⟩ := SSet.exists_coherentSection_of_rlp_monomorphisms hrlp
-  refine ⟨s ≫ liftPointwiseFamily p, ?_⟩
-  have hcomp : e.hom ≫ (pre k).app D ≫ (pre (LeftExtensionCylinder.sourceIn δ)).app D =
-      r ≫ q := by
-    change e.hom ≫ _ = r ≫ e₀.hom ≫ _
-    rw [← NatTrans.comp_app, ← pre_map, ← sourceComparison_ι k hk, pre_map, NatTrans.comp_app,
-      ← Category.assoc, ← FullInclusionKanExtension.terminalSectionSpaceIso_restriction j G,
-      Category.assoc]
-  unfold diagramRestriction cylinderFamily liftPointwiseFamily
-  simp only [Category.assoc, Subcomplex.lift_ι_assoc]
-  change s ≫ X.ι ≫ e.hom ≫ (pre k).app D ≫ (pre (LeftExtensionCylinder.sourceIn δ)).app D = _
-  rw [hcomp, ← Category.assoc X.ι]
-  rwa [Category.assoc] at hs
-
 /-- Precomposition `(pre δ).app D` along a map between `w`-small simplicial sets admits a left
-adjoint whenever the target quasicategory `D` admits `w`-small colimits (HTT Proposition 4.3.3.7). -/
+adjoint whenever the target quasicategory `D` admits `w`-small colimits. This is the existence
+part of `SmallLeftKanAdjoint.exists_pointwiseLeftKanExtension_leftAdjoint`, which also records
+that the left adjoint is computed by pointwise left Kan extensions; the adjunction is supplied
+by the Book's HTT Proposition 4.3.3.7 (`LeftKanExtension.leftKanExtension_isLeftAdjoint`). -/
 theorem exists_leftKanExtension_leftAdjoint_of_admitsSmallColimits {A B D : SSet.{u}}
     [FunctorToTypes.Small.{w} A] [FunctorToTypes.Small.{w} B] [D.Quasicategory]
     (δ : A ⟶ B) (hD : PresheafAmbient.AdmitsSmallColimits.{w, u} D) :
     ∃ L : (ihom A).obj D ⟶ (ihom B).obj D,
-      IsQuasicategoryLeftAdjoint L ((pre δ).app D) := by
-  obtain ⟨Q, hQ, hsmall, p, k, hi, hk⟩ := exists_small_kanShape.{u, w} δ
-  let : Q.Quasicategory := hQ
-  let : FunctorToTypes.Small.{w} Q := hsmall
-  obtain ⟨l, hl⟩ := exists_leftKanFamily p k hi hk
-    (hasPointwiseExtensions_of_smallColimits (zeroVertices p) hD)
-  exact ⟨(l ≫ cylinderFamily p D k) ≫ (pre (LeftExtensionCylinder.targetIn δ)).app D,
-    leftKanExtension_isLeftAdjoint hi hk l hl⟩
-
-end LeftKanAdjoint
+      IsQuasicategoryLeftAdjoint L ((pre δ).app D) :=
+  let ⟨L, hL, _⟩ := SmallLeftKanAdjoint.exists_pointwiseLeftKanExtension_leftAdjoint.{u, w} δ hD
+  ⟨L, hL⟩
 
 /-! ### Section 4: Counit locality vs right-adjoint action on mapping spaces -/
 
@@ -1043,10 +884,11 @@ theorem isLimitDiagram_iff_forall_isIso_homotopyHomMap_const {K C : SSet.{u}} [C
       simplicialGeometricWeakEquivalences.cancel_right_of_respectsIso]
   exact hA.trans (hasSimplicialHomotopyInverse_cylinderMappingFiberMap_iff_isIso_hMap r cy cq)
 
-/-! ### Section 6: Small colimit generators and limit-cone small-set locality (HTT Lemma 5.5.4.19) -/
+/-! ### Section 6: Small colimit generators and the locality part of HTT Lemma 5.5.4.19 -/
 
 /-- A quasicategory `C` has `w`-small colimit generators if there is a `w`-small set `G` of
-vertices of `C` such that every vertex of `C` is equivalent in `hC` to the apex of a `w`-small
+vertices of `C` such that every vertex of `C` is equivalent in the homotopy category to the
+apex of a `w`-small
 colimit cone whose base vertices lie in `G`. -/
 @[expose]
 def HasSmallColimitGenerators (C : SSet.{u}) : Prop :=
@@ -1141,11 +983,12 @@ private theorem mem_stronglySaturated_of_colimit_and_iso {C E J : SSet.{u}} [C.Q
 
 set_option maxHeartbeats 400000 in
 set_option backward.isDefEq.respectTransparency false in
-/-- **HTT Lemma 5.5.4.19 (small-set locality characterization of limit cones).**
+/-- **Locality part of HTT Lemma 5.5.4.19 (small-set locality of limit cones).**
 Let `K` be a `w`-small simplicial set, and let `C` be a quasicategory admitting `w`-small colimits
 with a `w`-small colimit-generating set of vertices. Then there exists a `w`-small set `S` of
 edges in `Fun(Δ⁰ ⋆ K, C)` such that a cone `p : Δ⁰ ⋆ K ⟶ C` is a limit diagram if and only if it
-is `S`-local. -/
+is `S`-local. Strong reflectivity of the limit cones (which HTT deduces from HTT 5.5.4.15) is not
+concluded. -/
 theorem exists_small_local_set_limitConeObjects {K C : SSet.{u}}
     [FunctorToTypes.Small.{w} K] [C.Quasicategory]
     (hC : PresheafAmbient.AdmitsSmallColimits.{w, u} C)
@@ -1240,6 +1083,23 @@ theorem exists_small_local_set_limitConeObjects {K C : SSet.{u}}
     exact mem_stronglySaturated_of_colimit_and_iso
       (isStronglySaturated_representedEquivalences hEcol vp) Φ hJsmall c hcΦ_col
       (fun j ↦ hp _ ⟨_, hBaseG j, rfl⟩) hiso
+
+/-- `exists_small_local_set_limitConeObjects` stated for the object property
+`limitConeObjects K C` of `FixedShapeLimitCompletion` (the limit cones in `Fun(Δ⁰ ⋆ K, C)`):
+it is the class of `S`-local objects for a `w`-small set `S` of edges. -/
+theorem limitConeObjects_eq_isLocal {K C : SSet.{u}}
+    [FunctorToTypes.Small.{w} K] [C.Quasicategory]
+    (hC : PresheafAmbient.AdmitsSmallColimits.{w, u} C)
+    (hGen : HasSmallColimitGenerators.{u, w} C) :
+    ∃ S : Set ((Δ[1] : SSet.{u}) ⟶ (ihom (simplicialJoin (Δ[0] : SSet.{u}) K)).obj C),
+      Small.{w} S ∧
+      limitConeObjects K C = fun X ↦ IsLocal S (HomotopyCategory.objEquiv X) := by
+  obtain ⟨S, hS, hLim⟩ := exists_small_local_set_limitConeObjects.{u, w} (K := K) hC hGen
+  refine ⟨S, hS, ?_⟩
+  funext X
+  apply propext
+  change IsLimitDiagram _ ↔ _
+  rw [hLim, Equiv.apply_symm_apply]
 
 end
 

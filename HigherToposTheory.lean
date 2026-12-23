@@ -1655,6 +1655,7 @@ public import HigherToposTheory.Chapter7.HypercompleteGlobalSections
 public import HigherToposTheory.Chapter6.DescentToDiscreteObjects
 public import HigherToposTheory.Chapter6.DiscreteObjectLimits
 public import HigherToposTheory.Chapter7.EffectiveEpimorphismZeroTruncation
+public import HigherToposTheory.Chapter5.SmallLeftKanAdjoint
 public import HigherToposTheory.Chapter5.SmallSetLocalityTransfer
 public import HigherToposTheory.Chapter6.GroupoidObjectsLocality
 public import HigherToposTheory.Chapter6.CotopologicalLocalizations
