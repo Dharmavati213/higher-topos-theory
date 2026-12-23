@@ -633,10 +633,12 @@ public import HigherToposTheory.Chapter3.EnrichedModel.KanExcellentModelCategory
 public import HigherToposTheory.Chapter3.EnrichedModel.SquareZeroCofibrancyCounterexample
 public import HigherToposTheory.Chapter3.EnrichedModel.AllWeakModel
 public import HigherToposTheory.Chapter3.EnrichedModel.EnrichedYonedaEmbedding
+public import HigherToposTheory.Chapter3.EnrichedModel.ChunkEnlargement
 public import HigherToposTheory.Chapter3.EnrichedModel.ChunkReplacement
 public import HigherToposTheory.Chapter3.EnrichedModel.ChunkPathCategory
 public import HigherToposTheory.Chapter3.EnrichedModel.ChunkPathObject
 public import HigherToposTheory.Chapter3.EnrichedModel.DiagramChunks
+public import HigherToposTheory.Chapter3.EnrichedModel.DiagramChunkEnlargement
 public import HigherToposTheory.Chapter3.EnrichedModel.DiagramChunkInclusion
 public import HigherToposTheory.Chapter3.EnrichedModel.FullyFaithfulClasses
 public import HigherToposTheory.Chapter3.EnrichedModel.DiagramClasses

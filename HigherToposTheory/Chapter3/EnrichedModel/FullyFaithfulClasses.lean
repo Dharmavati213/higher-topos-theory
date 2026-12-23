@@ -1,7 +1,7 @@
 module
 
 public import HigherToposTheory.Chapter3.EnrichedModel.DiagramChunkInclusion
-public import HigherToposTheory.Chapter3.EnrichedModel.ChunkReplacement
+public import HigherToposTheory.Chapter3.EnrichedModel.DiagramChunkEnlargement
 public import HigherToposTheory.Chapter3.EnrichedModel.HomotopyCategoryFunctor
 public import HigherToposTheory.Chapter1.EnrichedDiagramModelCompatibility
 
@@ -24,11 +24,10 @@ objects weakly equivalent to the image of `f` give `V ⊆ U`, and Lemma A.3.4.15
 statement then follows from the nested-chunk case (`comp_bifibrantInclusion_injective`,
 `exists_comp_bifibrantInclusion_eq`), that is, from Lemma A.3.4.10.
 
-The inputs that are not formalized enter as named hypotheses:
-
-* `ChunkEnlargement`, as in Lemma A.3.4.6 (Lemma A.3.4.15 for `[0]_S`);
-* `DiagramChunkEnlargement`: Lemma A.3.4.15 for the collection consisting of one cofibrant
-  `D` (together with `[0]_S`, since a `D`-chunk is in particular a chunk).
+Lemma A.3.4.15 is used as `chunkEnlargement` (for `[0]_S`, through Lemma A.3.4.6) and
+`diagramChunkEnlargement` (for the collection consisting of one cofibrant `D`, together with
+`[0]_S`, since a `D`-chunk is in particular a chunk). Their input, Example A.3.4.4 (`A` is a
+chunk of itself), enters as the named hypothesis `AmbientChunk`.
 
 An isomorphism in the homotopy category of `U°` between bifibrant objects comes from an
 isomorphism in `hA` (`nonempty_localizedIso_of_iso`); this is the converse of
@@ -124,26 +123,9 @@ variable {S : Type u} [Category.{w} S] [MonoidalCategory S] [SymmetricCategory S
   [∀ X : S, PreservesColimit (Functor.empty.{0} S) (tensorRight X)]
   [(weakEquivalences S).IsMonoidal]
 
-variable (S) in
-/-- **HTT Lemma A.3.4.15**, for the collection consisting of one cofibrant small `S`-enriched
-category `D` (as an explicit hypothesis). Every small family of objects of a combinatorial
-`S`-enriched model category `A` is contained in a `D`-chunk with a small set of objects and the
-same essential image in `hA`. Here `A^D` carries its projective model structure (supplied as an
-instance, see `IsProjectiveModel`). Since a `D`-chunk is a chunk, this covers the collection
-`{D, [0]_S}`. -/
-def DiagramChunkEnlargement (hS : IsExcellentModelCategory S) [MonoidalClosed S] : Prop :=
-  letI := hS.enrichedModel
-  ∀ (A : Type a) [Category.{w} A] [EnrichedOrdinaryCategory S A] [ModelCategory A],
-    IsCombinatorialModelCategory.{w} A → IsEnrichedModelCategory S A →
-    ∀ D : EnrichedCat.{w, u, w} S, IsCofibrant D →
-    ∀ [ModelCategory (EnrichedFunctorCategory S D A)], IsProjectiveModel S D A →
-    ∀ (ι : Type w) (X : ι → A), ∃ U : ObjectProperty A, Small.{w} U.FullSubcategory ∧
-      (∀ i, U (X i)) ∧ IsDiagramChunk S D U ∧
-      ∀ Y, U Y → ∃ i, Nonempty ((weakEquivalences A).Q.obj Y ≅ (weakEquivalences A).Q.obj (X i))
-
 /-- **HTT Corollary A.3.4.11** for a cofibrant `D`. -/
 theorem fullyFaithful_classes_of_isCofibrant (hS : IsExcellentModelCategory S) [MonoidalClosed S]
-    (hChunk : ChunkEnlargement S) (h15 : DiagramChunkEnlargement.{w, u, max u w} S hS)
+    (h44 : AmbientChunk.{w, u, max u w} S)
     {C C' : EnrichedCat.{w, u, w} S} (f : C ⟶ C') (hf : ∀ x y, WeakEquivalence (f.map x y))
     (D : EnrichedCat.{w, u, w} S) (hD : letI := hS.enrichedModel; IsCofibrant D) :
     letI := hS.enrichedModel
@@ -157,9 +139,10 @@ theorem fullyFaithful_classes_of_isCofibrant (hS : IsExcellentModelCategory S) [
   have hW := hS.enrichedModel_weakEquivalences
   let L := toHoEnrichedCat S
   have : IsCofibrant (𝟙_ S) := hS.allCofibrant _
+  have h15 := diagramChunkEnlargement.{w, u, max u w} hS h44 h44
   -- Lemma A.3.4.6: `C'` is weakly equivalent to the bifibrant part of a chunk.
   obtain ⟨A, _, _, _, hA, hAe, U₀, -, F, hF⟩ :=
-    exists_enrichedWeakEquivalence_bifibrantChunk hS hChunk C'
+    exists_enrichedWeakEquivalence_bifibrantChunk hS h44 C'
   -- The projective model structure on `A^D` (Proposition A.3.3.2).
   obtain ⟨T⟩ := hAe.tensored
   obtain ⟨R⟩ := hAe.cotensored
@@ -274,10 +257,10 @@ category. Then
 2. its image consists of the maps `g : D → C'` in `hCat_S` such that the essential image of the
    induced functor `hD → hC'` is contained in the essential image of `hf : hC → hC'`.
 
-Lemma A.3.4.15 enters as the named hypotheses `ChunkEnlargement` and
-`DiagramChunkEnlargement`. -/
+Example A.3.4.4, used through Lemma A.3.4.15, enters as the named hypothesis
+`AmbientChunk`. -/
 theorem fullyFaithful_classes (hS : IsExcellentModelCategory S) [MonoidalClosed S]
-    (hChunk : ChunkEnlargement S) (h15 : DiagramChunkEnlargement.{w, u, max u w} S hS)
+    (h44 : AmbientChunk.{w, u, max u w} S)
     {C C' : EnrichedCat.{w, u, w} S} (f : C ⟶ C') (hf : ∀ x y, WeakEquivalence (f.map x y))
     (D : EnrichedCat.{w, u, w} S) :
     letI := hS.enrichedModel
@@ -297,7 +280,7 @@ theorem fullyFaithful_classes (hS : IsExcellentModelCategory S) [MonoidalClosed 
     rw [isCofibrant_iff, Subsingleton.elim (initial.to h.Z) h.i, cofibration_iff]
     exact h.hi
   have hp : weakEquivalences _ h.p := h.hp.2
-  obtain ⟨h₁, h₂⟩ := fullyFaithful_classes_of_isCofibrant hS hChunk h15 f hf h.Z hZ
+  obtain ⟨h₁, h₂⟩ := fullyFaithful_classes_of_isCofibrant hS h44 f hf h.Z hZ
   have : IsIso (L.map h.p) := Localization.inverts L _ _ hp
   refine ⟨fun φ ψ hφψ ↦ ?_, fun g ↦ ?_⟩
   · have e : φ ≫ L.map f = ψ ≫ L.map f := hφψ

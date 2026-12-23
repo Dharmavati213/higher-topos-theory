@@ -1575,6 +1575,18 @@ example : List Lean.Name :=
     ``exists_fiberwiseHomotopy_section_not_leftAnodyne,
     ``exists_fiberwiseHomotopy_section_not_rightAnodyne]
 
+-- ChunkEnlargement (HTT Example A.3.4.4 as a statement, Lemma A.3.4.15)
+example : List Lean.Name :=
+  [``HigherToposTheory.EnrichedChunk.exists_small_closure,
+    ``HigherToposTheory.EnrichedChunk.small_families,
+    ``HigherToposTheory.EnrichedChunk.small_enrichedFunctors,
+    ``HigherToposTheory.EnrichedChunk.FanFactorization.restrictOfMem,
+    ``HigherToposTheory.EnrichedChunk.CofanFactorization.restrictOfMem,
+    ``HigherToposTheory.EnrichedChunk.exists_simultaneousChunk,
+    ``HigherToposTheory.EnrichedChunk.exists_smallChunk,
+    ``HigherToposTheory.EnrichedModel.AmbientChunk,
+    ``HigherToposTheory.EnrichedModel.chunkEnlargement]
+
 -- ChunkReplacement (HTT Lemma A.3.4.6)
 example : List Lean.Name :=
   [``HigherToposTheory.EnrichedModel.exists_enrichedWeakEquivalence_bifibrantChunk,
@@ -1667,6 +1679,13 @@ example : List Lean.Name :=
     ``HigherToposTheory.EnrichedModel.fibration_prod_lift_smallMap_path,
     ``HigherToposTheory.EnrichedModel.pathObject_of_fanFactorization]
 
+-- DiagramChunkEnlargement (HTT Lemma A.3.4.15 for C-chunks)
+example : List Lean.Name :=
+  [``HigherToposTheory.EnrichedModel.isChunk_top_of_isProjectiveModel,
+    ``HigherToposTheory.EnrichedModel.exists_diagramChunks,
+    ``HigherToposTheory.EnrichedModel.DiagramChunkEnlargement,
+    ``HigherToposTheory.EnrichedModel.diagramChunkEnlargement]
+
 -- DiagramChunkInclusion (HTT Corollary A.3.4.11 for nested diagram chunks)
 example : List Lean.Name :=
   [``HigherToposTheory.EnrichedModel.bifibrantInclusion,
@@ -1687,7 +1706,6 @@ example : List Lean.Name :=
   [``HigherToposTheory.EnrichedModel.nonempty_localizedIso_of_iso,
     ``HigherToposTheory.EnrichedModel.shrinkTarget_weakEquivalence,
     ``HigherToposTheory.EnrichedModel.comp_shrinkTarget,
-    ``HigherToposTheory.EnrichedModel.DiagramChunkEnlargement,
     ``HigherToposTheory.EnrichedModel.fullyFaithful_classes_of_isCofibrant,
     ``HigherToposTheory.EnrichedModel.fullyFaithful_classes]
 
