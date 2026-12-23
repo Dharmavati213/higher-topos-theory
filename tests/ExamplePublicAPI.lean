@@ -1513,3 +1513,7 @@ example : List Lean.Name := [
   ``HigherToposTheory.EnrichedModel.FilteredResolution.trivialFibrations_grothMap,
   ``HigherToposTheory.EnrichedModel.FilteredResolution.stageCofibrancy,
   ``HigherToposTheory.EnrichedModel.FilteredResolution.cofibrantResolutionsExist]
+
+-- Filtered enriched localizations are homotopy colimits (HTT Proposition A.3.5.10)
+example : List Lean.Name := [
+  ``HigherToposTheory.EnrichedModel.FilteredResolution.isHomotopyColimit_localizedCocone]

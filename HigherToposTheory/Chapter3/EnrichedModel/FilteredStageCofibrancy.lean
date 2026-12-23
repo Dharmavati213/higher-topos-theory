@@ -478,6 +478,46 @@ end FilteredResolution
 
 end Lifting
 
+section HomotopyColimit
+
+namespace FilteredResolution
+
+variable {V : Type u} [Category.{w} V] [MonoidalCategory V] [HasInitial V]
+  [∀ X : V, PreservesColimit (Functor.empty.{0} V) (tensorLeft X)]
+  [∀ X : V, PreservesColimit (Functor.empty.{0} V) (tensorRight X)]
+  [ModelCategory V] [ModelCategory (EnrichedCat.{w,u,w} V)]
+  [IsLocallyPresentable.{w} V] [HasColimitsOfSize.{w,w} V]
+  [∀ Z : V, PreservesColimitsOfSize.{w,w} (tensorLeft Z)]
+  [∀ Z : V, PreservesColimitsOfSize.{w,w} (tensorRight Z)]
+  {I : Type w} {S T : I → V} (i : ∀ k, S k ⟶ T k)
+  (hI : weakSaturation.{w} (ofHoms i) = cofibrations V)
+  (hC : cofibrations (EnrichedCat.{w,u,w} V) =
+    weakSaturation.{w} (ofHoms (enrichedGenerator.{w,w,u} S T i)))
+  {A : Type w} [PartialOrder A] {C : EnrichedCat.{w,u,w} V} (F : EnrichedFiltration A C)
+  [IsCofibrant (𝟙_ V)] {W : Type w} (ψ : W → (walkingArrow (𝟙_ V) ⟶ C))
+  (hψ : ∀ w, F.rank ((ψ w).obj EnrichedFiltration.arrowSource) ≤
+    F.rank ((ψ w).obj EnrichedFiltration.arrowTarget))
+  [HasCoproducts.{w} (EnrichedCat.{w,u,w} V)] [HasPushouts (EnrichedCat.{w,u,w} V)]
+  {E : EnrichedCat.{w,u,w} V} (j : walkingArrow (𝟙_ V) ⟶ E)
+  [(weakEquivalences V).IsMonoidal]
+  (hW : weakEquivalences (EnrichedCat.{w,u,w} V) = enrichedWeakEquivalences V)
+  (hProper : IsLeftProper (EnrichedCat.{w,u,w} V)) [Cofibration j]
+  [HasColimitsOfShape A (EnrichedCat.{w,u,w} V)]
+
+include hI hC hψ hW hProper in
+/-- HTT Proposition A.3.5.10: for an `A`-filtered enriched category `C` and a family `ψ` of
+morphisms of `C`, the cocone `χ_W ⟶ C[W⁻¹]` of Remark A.3.5.8 exhibits `C[W⁻¹]` as a homotopy
+colimit of `χ_W`. The cofibrant resolution of Lemma A.3.5.9 is supplied by
+`cofibrantResolutionsExist`. -/
+theorem isHomotopyColimit_localizedCocone :
+    IsHomotopyColimit (F.localizedCocone j ψ) :=
+  EnrichedFiltration.isHomotopyColimit_localizedCocone ψ hψ j hW hProper
+    (cofibrantResolutionsExist i hC hI)
+
+end FilteredResolution
+
+end HomotopyColimit
+
 end
 
 end HigherToposTheory.EnrichedModel
