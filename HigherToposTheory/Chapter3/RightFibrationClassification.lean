@@ -7,6 +7,7 @@ import HigherToposTheory.Chapter4.FirstFiberWeakEquivalence
 import HigherToposTheory.Chapter3.CartesianFibrationEquivalenceCriteria
 import HigherToposTheory.Chapter2.RightFibrationPointwiseEquivalences
 import HigherToposTheory.Chapter4.GeometricUniverseLift
+import HigherToposTheory.Chapter6.UniversalColimitsUnconditional
 import LeanFormalizations.Quasicategories.KanCategoricalEquivalences
 import LeanFormalizations.InfinityCosmos.QuasicategoryHomotopyCategories
 
@@ -29,8 +30,12 @@ full simplicial inclusion of opposite Kan complexes.
 The implications (1) ⇒ (2), (1) ⇒ (3) and (3) ⇒ (1) are proved for every
 Cartesian fibration in the working universe. The printed proof of (2) ⇒ (1)
 uses that `p` has some classifying functor (HTT Remark 3.3.2.3, which rests on
-HTT Theorem 3.2.0.1); the full equivalence `rightFibrationClassification_tfae`
-takes exactly that existence statement as its hypothesis.
+HTT Theorem 3.2.0.1). `rightFibrationClassification_tfae` takes that existence
+statement for `p` as a hypothesis; `rightFibrationClassification_tfae_of_classifiers`
+takes it for all Cartesian fibrations (`CartesianFibrationsAdmitClassifiers`).
+The existence statement is discharged by `exists_classifiesCartesianFibration`
+(HTT Remark 3.3.2.3 via HTT Theorem 3.2.0.1), giving the unconditional printed
+statement `rightFibrationClassification_tfae_of_isCartesianFibration`.
 -/
 
 public section
@@ -429,6 +434,30 @@ theorem rightFibrationClassification_tfae_of_classifiers
         ∃ g : (SSet.uliftFunctor.{u + 1, u}).obj S ⟶ spaces.{u}.op,
           ClassifiesCartesianFibration p (g ≫ spacesOppositeToAmbient.{u})] :=
   rightFibrationClassification_tfae p (hClass p hp)
+
+/-- **HTT Remark 3.3.2.3** (existence): every Cartesian fibration of simplicial sets
+admits a classifying functor. This is `exists_classifiesCartesianFibration`, which
+rests on HTT Theorem 3.2.0.1. -/
+theorem cartesianFibrationsAdmitClassifiers : CartesianFibrationsAdmitClassifiers.{u} :=
+  fun _ _ _ hp ↦ exists_classifiesCartesianFibration hp
+
+/-- **HTT Proposition 3.3.2.5.** Let `p : E ⟶ S` be a Cartesian fibration of
+simplicial sets. The following are equivalent:
+
+1. `p` is a right fibration;
+2. every functor `S ⟶ Cat∞ᵒᵖ` classifying `p` factors through `Sᵒᵖ ⊆ Cat∞ᵒᵖ`;
+3. there exists a functor `S ⟶ Sᵒᵖ` which classifies `p`. -/
+theorem rightFibrationClassification_tfae_of_isCartesianFibration {E S : SSet.{u}}
+    (p : E ⟶ S) (hp : IsCartesianFibration p) :
+    List.TFAE
+      [rightFibrations p,
+        ∀ χ : (SSet.uliftFunctor.{u + 1, u}).obj S ⟶ ambientOppositeCatInfinity.{u},
+          ClassifiesCartesianFibration p χ →
+            ∃ g : (SSet.uliftFunctor.{u + 1, u}).obj S ⟶ spaces.{u}.op,
+              g ≫ spacesOppositeToAmbient.{u} = χ,
+        ∃ g : (SSet.uliftFunctor.{u + 1, u}).obj S ⟶ spaces.{u}.op,
+          ClassifiesCartesianFibration p (g ≫ spacesOppositeToAmbient.{u})] :=
+  rightFibrationClassification_tfae_of_classifiers cartesianFibrationsAdmitClassifiers p hp
 
 end
 

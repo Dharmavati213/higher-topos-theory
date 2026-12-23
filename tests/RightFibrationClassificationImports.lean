@@ -21,4 +21,6 @@ example : List Lean.Name :=
     ``rightFibrations_iff_exists_spaces_classifier,
     ``rightFibrationClassification_tfae,
     ``CartesianFibrationsAdmitClassifiers,
-    ``rightFibrationClassification_tfae_of_classifiers]
+    ``rightFibrationClassification_tfae_of_classifiers,
+    ``cartesianFibrationsAdmitClassifiers,
+    ``rightFibrationClassification_tfae_of_isCartesianFibration]

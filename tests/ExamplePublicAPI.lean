@@ -123,7 +123,9 @@ example : List Lean.Name := [
   ``ClassifiesCartesianFibration.rightFibrations_of_spaces,
   ``rightFibrations_iff_exists_spaces_classifier,
   ``rightFibrationClassification_tfae,
-  ``rightFibrationClassification_tfae_of_classifiers]
+  ``rightFibrationClassification_tfae_of_classifiers,
+  ``cartesianFibrationsAdmitClassifiers,
+  ``rightFibrationClassification_tfae_of_isCartesianFibration]
 
 -- LeftConeCartesianRestriction (HTT Proposition 3.3.4.2, (2) ⇔ (3))
 example : List Lean.Name := [

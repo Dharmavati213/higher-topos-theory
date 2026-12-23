@@ -59,6 +59,19 @@ example : List.TFAE
   rightFibrationClassification_tfae p
     ⟨_, classifiesCartesianFibration_rightFibrationSpacesDiagram p p_rightFibration⟩
 
+-- The unconditional printed form, for `p` as a Cartesian fibration.
+example : List.TFAE
+    [rightFibrations p,
+      ∀ χ : (SSet.uliftFunctor.{1, 0}).obj (nerve (Fin 2)).op ⟶ ambientOppositeCatInfinity.{0},
+        ClassifiesCartesianFibration p χ →
+          ∃ g : (SSet.uliftFunctor.{1, 0}).obj (nerve (Fin 2)).op ⟶ spaces.{0}.op,
+            g ≫ spacesOppositeToAmbient = χ,
+      ∃ g : (SSet.uliftFunctor.{1, 0}).obj (nerve (Fin 2)).op ⟶ spaces.{0}.op,
+        ClassifiesCartesianFibration p (g ≫ spacesOppositeToAmbient)] :=
+  rightFibrationClassification_tfae_of_isCartesianFibration p
+    ((isRightFibration_iff_isCartesianFibration_and_isCartesianEdge p).1
+      ((isRightFibration_iff_rightFibrations p).2 p_rightFibration)).1
+
 end
 
 end RightFibrationClassificationExamples
