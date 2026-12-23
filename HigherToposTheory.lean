@@ -1906,3 +1906,4 @@ public import HigherToposTheory.Chapter7.BoundedMultiplicativeSeminorms
 public import HigherToposTheory.Chapter5.EssentiallySmallInfinityCategories
 public import HigherToposTheory.Appendix.TerminalExtension
 public import HigherToposTheory.Chapter5.PresentableFibrations
+public import HigherToposTheory.Chapter3.MarkedCartesianExcellentModel
