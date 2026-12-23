@@ -1703,3 +1703,4 @@ public import HigherToposTheory.Chapter7.FilteredColimitPullbacks
 public import HigherToposTheory.Chapter7.KappaFilteredColimitPullbacks
 public import HigherToposTheory.Chapter7.GeometricMorphismImagePresentable
 public import HigherToposTheory.Chapter5.AccessibleLocalizations
+public import HigherToposTheory.Chapter5.AccessibleFunctorsDefinition
