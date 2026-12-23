@@ -1758,3 +1758,29 @@ example : List Lean.Name :=
 example : List Lean.Name :=
   [``isPresentableQuasicategory_tfae, ``IsPresentableQuasicategory.exists_limitDiagram,
     ``IsPresentableQuasicategory.exists_final, ``isQuasicategoryLeftAdjoint_of_areHomotopic_id]
+
+-- EffectiveGroupoidsInSpaces
+example : List Lean.Name :=
+  [``HigherToposTheory.htt61320,
+    ``HigherToposTheory.IsGeometricRealization.isCechNerve_spaces,
+    ``HigherToposTheory.IsGeometricRealization.isLimitDiagram_augmentationPullbackSquare_spaces,
+    ``HigherToposTheory.AugmentedSimplicialObjectIn.isCartesianEdge_decalage_augmentation_iff,
+    ``HigherToposTheory.AugmentedSimplicialObjectIn.decalageTransformation_restrict,
+    ``HigherToposTheory.RelativeNerve.isKanHomotopyCartesian_relativeNerveArrowFiber,
+    ``HigherToposTheory.RelativeNerve.isKanHomotopyCartesian_relativeNerveArrowFiber_of_kan,
+    ``HigherToposTheory.RelativeNerve.isKanHomotopyCartesian_relativeNerveCocone,
+    ``HigherToposTheory.liftedNerveEdgeHom,
+    ``HigherToposTheory.liftedNerveRightConeIso,
+    ``HigherToposTheory.isCartesianEdge_liftedNerveCocone_spaces]
+-- GiraudFromDescent
+example : List Lean.Name :=
+  [``HigherToposTheory.htt61319,
+    ``HigherToposTheory.PresentableHasPullbacks,
+    ``HigherToposTheory.HasColimitDescent,
+    ``HigherToposTheory.HasColimitDescent.hasSmallUniversalColimits,
+    ``HigherToposTheory.HasColimitDescent.hasDisjointCoproducts,
+    ``HigherToposTheory.HasColimitDescent.isEffectiveGroupoid,
+    ``HigherToposTheory.IsGeometricRealization.isCechNerve_of_hasColimitDescent,
+    ``HigherToposTheory.GiraudDisjointness.isPushoutSquare_snd_comp,
+    ``HigherToposTheory.GiraudDisjointness.isPullbackSquare_snd_comp,
+    ``HigherToposTheory.DisjointCoproductPullback.upperLeftCorner]
