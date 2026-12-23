@@ -2,11 +2,14 @@ module
 
 public import HigherToposTheory.Chapter6.DisjointCoproductPullback
 public import HigherToposTheory.Chapter6.EffectiveGroupoidEfficiency
+public import HigherToposTheory.Chapter6.InitialSheaves
 public import HigherToposTheory.Chapter6.NTopoi
 public import HigherToposTheory.Chapter6.ZeroToposClassification
 
 import all HigherToposTheory.Chapter6.DisjointCoproductPullback
+import HigherToposTheory.Chapter1.MappingSpaces
 import HigherToposTheory.Chapter2.HFinalInvariance
+import HigherToposTheory.Chapter4.FullSubcategoryFactorization
 import HigherToposTheory.Chapter5.AdjointColimitPreservation
 import HigherToposTheory.Chapter6.TruncatedPresheafColimits
 
@@ -37,14 +40,19 @@ Formalization of [HTT Remark 6.4.3.7](https://www.math.ias.edu/~lurie/papers/HTT
    holds unconditionally, and `IsNTopos.exists_isNCategory` identifies `X` up to categorical
    equivalence with a `0`-category (hence a poset nerve). Combining these yields the unconditional
    biconditional `HasDisjointCoproducts X ↔ categoricalEquivalences (stdSimplex.isTerminalObj₀.from X)`
-   (and similarly for `IsLiteralZeroTopos` and `IsZeroTopos`), together with the vacuous `n = 0`
-   case of Proposition 6.4.3.6.
+   (and similarly for `IsLiteralZeroTopos` and `IsZeroTopos`), together with the almost vacuous
+   `n = 0` case of Proposition 6.4.3.6 — including the literal sheaf-category conclusion
+   `X ≃ Shv_{≤-1}(Δ[0], J)` for the chaotic topology `J` on the small `0`-category `Δ[0]` (which
+   admits finite limits). (Note: `not_disjoint_coproducts_of_nontrivial_locale` in
+   `HigherToposTheory.Chapter6.ZeroToposClassification` gives the locale special case of
+   `selfCoproductSquare`.)
 -/
 
 public section
 
 open CategoryTheory Limits Opposite Order SSet
 open HigherToposTheory.DisjointCoproductPullback
+open HigherToposTheory.SiteSheaves
 open scoped MonoidalCategory Simplicial
 
 universe u v w
@@ -613,6 +621,124 @@ theorem isNTopos_zero_and_trivial_of_effectiveGroupoidsAreZeroEfficient
     (hasDisjointCoproducts_iff_categoricalEquivalences_toPoint_of_exists_isNCategory_zero
       h0 hInit).1 hDis
   exact ⟨hTriv, isNTopos_zero_of_categoricalEquivalences_toPoint hTriv⟩
+
+/-- The chaotic (indiscrete) Grothendieck topology on the small `0`-category `Δ[0]`, in which
+every sieve (in particular the empty sieve) covers. -/
+@[expose]
+def chaoticTopologyPoint : InfinityGrothendieckTopology (Δ[0] : SSet.{u}) where
+  sieves _ := Set.univ
+  top_mem' _ := trivial
+  pullback_stable' _ _ _ := trivial
+  transitive' _ _ _ _ _ := trivial
+
+/-- Under the chaotic topology on `Δ[0]`, every sheaf in `sheavesOnSite chaoticTopologyPoint` is
+strongly initial (since the empty sieve covers the unique vertex of `Δ[0]`). -/
+theorem isInitial_sheavesOnSite_chaoticTopologyPoint
+    (F : (sheavesOnSite chaoticTopologyPoint.{u} : SSet.{u + 1}) _⦋0⦌) :
+    LeanFormalizations.Quasicategories.IsInitial
+      (sheavesOnSite chaoticTopologyPoint.{u} : SSet.{u + 1}) F := by
+  refine (isInitial_sheavesOnSite_iff F).2 ⟨fun c _ ↦ ?_, fun c hc ↦ ?_⟩
+  · exact isWeaklyContractible_kanValue_of_isLocal (J := chaoticTopologyPoint.{u})
+      (fun d _ ↦ by
+        obtain ⟨w, hm, hw⟩ := exists_correspondsToSieve_bot d
+        exact ⟨w, ⟨hm, d, ⊥, trivial, hw⟩, hw⟩)
+      ((mem_sheavesOnSite_iff _ _).1 F.property) trivial
+  · exact absurd (show (⊥ : ObjectSieve c) ∈ chaoticTopologyPoint.{u}.sieves c from trivial) hc
+
+/-- The `(-1)`-truncated sheaves on `Δ[0]` for the chaotic topology are categorically equivalent
+to `Δ[0]`. -/
+theorem categoricalEquivalences_toPoint_truncatedSheaves_chaoticTopologyPoint :
+    categoricalEquivalences (stdSimplex.isTerminalObj₀.from
+      (truncatedObjects (-1) (sheavesOnSite chaoticTopologyPoint.{u} : SSet.{u + 1}) :
+        SSet.{u + 1})) := by
+  let S : SSet.{u + 1} := (sheavesOnSite chaoticTopologyPoint.{u} : SSet.{u + 1})
+  let : S.Quasicategory := fullSubcategory_quasicategory _
+  have hAllInit : ∀ F : S _⦋0⦌, LeanFormalizations.Quasicategories.IsInitial S F :=
+    isInitial_sheavesOnSite_chaoticTopologyPoint
+  have hTr : ∀ F G : S _⦋0⦌, IsHomotopyTruncated (-1) (HigherToposTheory.rightMappingSpace F G) := by
+    intro F G
+    have hL : IsWeaklyContractible (LeanFormalizations.Quasicategories.leftMappingSpace F G) :=
+      (isInitial_iff_isWeaklyContractible_leftMappingSpace F).1 (hAllInit F) G
+    obtain ⟨fRL, hfRL⟩ :=
+      exists_hasSimplicialHomotopyInverse_rightMappingSpace_leftMappingSpace F G
+    have hR : IsWeaklyContractible (HigherToposTheory.rightMappingSpace F G) :=
+      (isWeaklyContractible_iff_of_simplicialGeometricWeakEquivalences
+        (simplicialGeometricWeakEquivalences_of_homotopyInverse hfRL)).2 hL
+    have : (HigherToposTheory.rightMappingSpace F G).KanComplex := rightMappingSpace_kanComplex F G
+    have hNeg2 : IsHomotopyTruncated (-2) (HigherToposTheory.rightMappingSpace F G) := by
+      simpa [IsHomotopyTruncated] using hR
+    exact hNeg2.mono (by omega)
+  have h0 : ∃ (D : SSet.{u + 1}) (f : D ⟶ S),
+      IsNCategory 0 D ∧ SimplicialMap.IsCategoricalEquivalence f :=
+    ((tfae_categoricalEquivalence_isNCategory (C := S) (n := 0) (by omega)).out 3 2).1 hTr
+  obtain ⟨D, f, hD, hf⟩ := h0
+  let : D.Quasicategory := hD.quasicategory
+  obtain ⟨P, _, ⟨eDP⟩⟩ := hD.exists_iso_nerve_partialOrder
+  let g : nerve P ⟶ S := eDP.inv ≫ f
+  have hg : categoricalEquivalences g :=
+    categoricalEquivalences.comp_mem _ _ (categoricalEquivalences.of_isIso eDP.inv)
+      hf.categoricalEquivalences
+  obtain ⟨gInv, h₁, h₂⟩ := (categoricalEquivalences_iff_exists_inverse g).1 hg
+  have hgInv : categoricalEquivalences gInv :=
+    (categoricalEquivalences_iff_exists_inverse gInv).2 ⟨g, h₂, h₁⟩
+  have hNonemptyP : Nonempty P :=
+    ⟨nerveEquiv (gInv.app (op ⦋0⦌) (emptyCoverSheaf chaoticTopologyPoint.{u}))⟩
+  have hSubP : Subsingleton P := ⟨fun a b ↦ by
+    have haInit : LeanFormalizations.Quasicategories.IsInitial (nerve P) (nerveEquiv.symm a) :=
+      (isInitial_iff_of_categoricalEquivalences hg _).2 (hAllInit _)
+    have hbInit : LeanFormalizations.Quasicategories.IsInitial (nerve P) (nerveEquiv.symm b) :=
+      (isInitial_iff_of_categoricalEquivalences hg _).2 (hAllInit _)
+    obtain ⟨ha⟩ := (isInitial_nerve_iff_nonempty_isInitial a).1 haInit
+    obtain ⟨hb⟩ := (isInitial_nerve_iff_nonempty_isInitial b).1 hbInit
+    exact le_antisymm (leOfHom (ha.to b)) (leOfHom (hb.to a))⟩
+  have hIsoP : IsIso (stdSimplex.isTerminalObj₀.from (nerve P)) :=
+    isIso_toPoint_nerve_of_unique
+  have hToPointS : categoricalEquivalences (stdSimplex.isTerminalObj₀.from S) := by
+    have hEq : stdSimplex.isTerminalObj₀.from S =
+        gInv ≫ stdSimplex.isTerminalObj₀.from (nerve P) :=
+      stdSimplex.isTerminalObj₀.hom_ext _ _
+    rw [hEq]
+    exact categoricalEquivalences.comp_mem _ _ hgInv (categoricalEquivalences.of_isIso _)
+  have hIsoι : IsIso (truncatedObjects (-1) S).ι := by
+    apply (NatTrans.isIso_iff_isIso_app _).2
+    rintro ⟨d⟩
+    rw [isIso_iff_bijective]
+    refine ⟨fun x y h ↦ Subtype.ext h, fun x ↦ ⟨⟨x, ?_⟩, rfl⟩⟩
+    rw [mem_fullSubcategory_obj]
+    intro a G
+    exact hTr G _
+  have hEqT : stdSimplex.isTerminalObj₀.from (truncatedObjects (-1) S : SSet.{u + 1}) =
+      (truncatedObjects (-1) S).ι ≫ stdSimplex.isTerminalObj₀.from S :=
+    stdSimplex.isTerminalObj₀.hom_ext _ _
+  rw [hEqT]
+  exact categoricalEquivalences.comp_mem _ _ (categoricalEquivalences.of_isIso _) hToPointS
+
+/-- **HTT Remark 6.4.3.7 (literal sheaf-category conclusion of Proposition 6.4.3.6 for `n = 0`).**
+Any quasicategory `X : SSet.{u + 1}` admitting an initial object, disjoint coproducts, and
+`0`-efficient effective groupoid objects admits a Grothendieck topology `J` on the small
+`0`-category `Δ[0] : SSet.{u}` (which admits all finite limits) and a categorical equivalence
+`X ⟶ Shv_{≤-1}(Δ[0], J)`. -/
+theorem exists_sheafEquivalence_of_effectiveGroupoidsAreZeroEfficient
+    {X : SSet.{u + 1}} [X.Quasicategory]
+    (hInit : HasInitialObject X) (hDis : HasDisjointCoproducts X)
+    (hEff : EffectiveGroupoidsAreNEfficient X 0) :
+    ∃ (J : InfinityGrothendieckTopology (Δ[0] : SSet.{u}))
+      (f : X ⟶ (truncatedObjects (-1) (sheavesOnSite J : SSet.{u + 1}) : SSet.{u + 1})),
+      categoricalEquivalences f := by
+  have hTriv : categoricalEquivalences (stdSimplex.isTerminalObj₀.from X) :=
+    (isNTopos_zero_and_trivial_of_effectiveGroupoidsAreZeroEfficient.{u, u + 1}
+      hInit hDis hEff).1
+  have hShv := categoricalEquivalences_toPoint_truncatedSheaves_chaoticTopologyPoint.{u}
+  let : (sheavesOnSite chaoticTopologyPoint.{u} : SSet.{u + 1}).Quasicategory :=
+    fullSubcategory_quasicategory _
+  let : (truncatedObjects (-1) (sheavesOnSite chaoticTopologyPoint.{u} : SSet.{u + 1}) :
+      SSet.{u + 1}).Quasicategory :=
+    fullSubcategory_quasicategory _
+  obtain ⟨invShv, h₁, h₂⟩ := (categoricalEquivalences_iff_exists_inverse _).1 hShv
+  have hInv : categoricalEquivalences invShv :=
+    (categoricalEquivalences_iff_exists_inverse invShv).2 ⟨_, h₂, h₁⟩
+  exact ⟨chaoticTopologyPoint.{u}, stdSimplex.isTerminalObj₀.from X ≫ invShv,
+    categoricalEquivalences.comp_mem _ _ hTriv hInv⟩
 
 /-- Canonical isomorphism `Δ[1] ≅ nerve (ULift (Fin 2))`. -/
 @[expose]
