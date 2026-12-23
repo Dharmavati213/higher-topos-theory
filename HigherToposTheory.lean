@@ -1670,3 +1670,5 @@ public import HigherToposTheory.Chapter6.SphereHomotopyGroupsZero
 public import HigherToposTheory.Chapter7.UnaryOMinimalTransfer
 public import HigherToposTheory.Chapter7.UnaryOMinimalTypeSpace
 public import HigherToposTheory.Chapter7.WeakOrderPatterns
+public import HigherToposTheory.Chapter7.OrderPatternTypes
+public import HigherToposTheory.Chapter7.ParameterFreeOrderTypes
