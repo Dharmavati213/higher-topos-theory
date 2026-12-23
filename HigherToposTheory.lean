@@ -1572,6 +1572,7 @@ public import HigherToposTheory.Chapter6.EtaleGeometricMorphisms
 public import HigherToposTheory.Chapter6.UniversalCartesianTransport
 public import HigherToposTheory.Chapter6.SlicePresentability
 public import HigherToposTheory.Chapter6.UniversalColimitsClassification
+public import HigherToposTheory.Chapter6.UniversalColimitsUnconditional
 public import HigherToposTheory.Chapter5.PrintedYonedaNaturality
 public import HigherToposTheory.Chapter5.LocallySmallYoneda
 public import HigherToposTheory.Chapter5.PresheafRestrictionAdjoint
