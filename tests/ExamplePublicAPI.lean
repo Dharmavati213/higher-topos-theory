@@ -1477,3 +1477,31 @@ example : List Lean.Name :=
     ``isRightAnodyne_of_section_fixedHomotopy,
     ``exists_fiberwiseHomotopy_section_not_leftAnodyne,
     ``exists_fiberwiseHomotopy_section_not_rightAnodyne]
+
+-- SheafLimitEquivalence (HTT 7.3.3.2, 7.3.3.3)
+example : List Lean.Name :=
+  [ ``HigherToposTheory.limitConeApex
+  , ``HigherToposTheory.coneVertex
+  , ``HigherToposTheory.coneComparisonApexEdge
+  , ``HigherToposTheory.exists_coneComparisonEdge
+  , ``HigherToposTheory.coneComparisonApexEdge_homMk_unique
+  , ``HigherToposTheory.isLimitDiagram_iff_isEquivalence_coneComparison
+  , ``HigherToposTheory.isLimitDiagram_iff_isEquivalenceEdge_coneComparison
+  , ``HigherToposTheory.posetRightCone
+  , ``HigherToposTheory.presheafOp
+  , ``HigherToposTheory.isSheaf_iff_isColimitDiagram_op
+  , ``HigherToposTheory.isLimitDiagram_posetCone_iff_isEquivalence_comparison
+  , ``HigherToposTheory.isSheaf_iff_comparisonMap_isEquivalence
+  , ``HigherToposTheory.isSheaf_iff_exists_limit_and_comparison
+  , ``HigherToposTheory.openGrothendieckTopology
+  , ``HigherToposTheory.mem_openGrothendieckTopology_iff_isCoveringSieve
+  , ``HigherToposTheory.nerveOpensOpLiftIso
+  , ``HigherToposTheory.presheavesOpensIso
+  , ``HigherToposTheory.presheavesOpensIso_hom_vertex
+  , ``HigherToposTheory.mem_sheavesOnSite_iff_isSheaf
+  , ``HigherToposTheory.sheavesOnSite_eq_preimage_sheavesOfSpace
+  , ``HigherToposTheory.sheavesOnSiteIsoSheavesOfSpace
+  , ``HigherToposTheory.sheavesOnSiteIsoSheavesOfSpace_hom_ι
+  , ``HigherToposTheory.sheavesOnSiteIsoSheavesOfSpace_inv_ι
+  , ``HigherToposTheory.sheavesOnSiteIsoSheavesOfSpaceULift
+  , ``HigherToposTheory.categoricalEquivalences_sheavesOnSiteToSheavesOfSpace ]
