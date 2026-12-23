@@ -125,6 +125,13 @@ example : List Lean.Name := [
   ``rightFibrationClassification_tfae,
   ``rightFibrationClassification_tfae_of_classifiers]
 
+-- LeftConeCartesianRestriction (HTT Proposition 3.3.4.2, (2) ⇔ (3))
+example : List Lean.Name := [
+  ``MarkedSSet.overTest_markedAnodyne_of_isPullback_final,
+  ``MarkedSSet.markedAnodyne_baseChangeTotal_leftConeBase,
+  ``MarkedSSet.leftConeRestrictionInclusion,
+  ``MarkedSSet.isCartesianEquivalence_leftConeRestrictionInclusion_iff]
+
 -- CatInfinity
 example : List Lean.Name := [
   ``catInfinity.vertexEquiv,
