@@ -50,7 +50,7 @@ abbrev sharpDiagram (b : B ⟶ S) : MarkedSSetOver S :=
   Over.mk (sharp.map b)
 
 /-- The map in the marked slice induced by an inclusion of indexing shapes. -/
-def sharpDiagramRestriction (i : A ⟶ B) (b : B ⟶ S) :
+@[expose] def sharpDiagramRestriction (i : A ⟶ B) (b : B ⟶ S) :
     sharpDiagram (i ≫ b) ⟶ sharpDiagram b :=
   Over.homMk (sharp.map i) (sharp.map_comp i b).symm
 

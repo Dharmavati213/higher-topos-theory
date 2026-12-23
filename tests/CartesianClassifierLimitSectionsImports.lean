@@ -1,5 +1,6 @@
 module
 
+import HigherToposTheory
 import HigherToposTheory.Chapter3.CartesianClassifierLimitSections
 
 /-!
@@ -10,7 +11,8 @@ public imports export.
 It checks that a caller can build `CartesianFibrationClassifiedBy Z p` from a Cartesian
 equivalence `Z ⟶ cartesianClassifierPullback p`, and that the functors and natural
 transformations of `limitSectionsNatIso` are identified with the printed `Map♭` constructions
-through public equations.
+through public equations, including their morphism actions. The root import checks that the
+root re-exports the same API.
 -/
 
 open CategoryTheory SSet HigherToposTheory
@@ -91,4 +93,70 @@ example (Z : LimitSectionFibrations K) :
 example : (rightConePointSection K).left = MarkedSSet.sharp.map (rightConePointMap K) :=
   rfl
 
+/-- The morphism actions are postcomposition of sections, as arrows. -/
+example {Z Z' : LimitSectionFibrations K} (φ : Z ⟶ Z') :
+    Arrow.mk ((coneVertexSectionsFunctor K).map φ) =
+      Arrow.mk (MarkedSSet.markedMapOverPostcomp
+        (MarkedSSet.sharpDiagram (rightConePointMap K)) φ.hom).hom :=
+  coneVertexSectionsFunctor_map K φ
+
+example {Z Z' : LimitSectionFibrations K} (φ : Z ⟶ Z') :
+    Arrow.mk ((restrictedSectionsFunctor K).map φ) =
+      Arrow.mk (MarkedSSet.markedMapOverPostcomp (MarkedSSet.sharpDiagram (𝟙 K))
+        ((Over.pullback (MarkedSSet.sharp.map (simplicialRightConeDiagram.app K))).map
+          φ.hom)).hom :=
+  restrictedSectionsFunctor_map K φ
+
+example {Z Z' : LimitSectionFibrations K} (φ : Z ⟶ Z') :
+    Arrow.mk ((coneSectionsFunctor K).map φ) =
+      Arrow.mk (MarkedSSet.markedMapOverPostcomp
+        (MarkedSSet.sharpDiagram (𝟙 (simplicialRightCone K))) φ.hom).hom :=
+  coneSectionsFunctor_map K φ
+
+/-- The same as morphisms, by `simp`. -/
+example {Z Z' : LimitSectionFibrations K} (φ : Z ⟶ Z') :
+    (coneVertexSectionsFunctor K).map φ =
+      eqToHom (coneVertexSectionsFunctor_obj K Z) ≫
+        (MarkedSSet.markedMapOverPostcomp
+          (MarkedSSet.sharpDiagram (rightConePointMap K)) φ.hom).hom ≫
+        eqToHom (coneVertexSectionsFunctor_obj K Z').symm := by
+  simp
+
+/-- A morphism action is a categorical equivalence exactly when postcomposition is. -/
+example {Z Z' : LimitSectionFibrations K} (φ : Z ⟶ Z') :
+    categoricalEquivalences ((restrictedSectionsFunctor K).map φ) ↔
+      categoricalEquivalences (MarkedSSet.markedMapOverPostcomp (MarkedSSet.sharpDiagram (𝟙 K))
+        ((Over.pullback (MarkedSSet.sharp.map (simplicialRightConeDiagram.app K))).map
+          φ.hom)).hom := by
+  have h := congrArg (fun f : Arrow SSet.{v} ↦ categoricalEquivalences f.hom)
+    (restrictedSectionsFunctor_map K φ)
+  dsimp only [Arrow.mk_hom] at h
+  exact Iff.of_eq h
+
 end Naturality
+
+section LimitValue
+
+/-- The value of a cone at its vertex maps by a categorical equivalence to the fiber over the
+cone point, and through it `limitSectionsNatIso` starts at that value. -/
+example {K : SSet.{u + 1}} (pbar : simplicialRightCone K ⟶ catInfinity.{u}.op) :
+    categoricalEquivalences (limitValueToConeVertexSections pbar) :=
+  categoricalEquivalences_limitValueToConeVertexSections pbar
+
+example {K : SSet.{u + 1}} (pbar : simplicialRightCone K ⟶ catInfinity.{u}.op)
+    (hlim : IsLimitDiagram (oppositeCoconeDiagram pbar)) :
+    (limitConeFibration pbar hlim).obj = cartesianClassifierPullback pbar :=
+  rfl
+
+example {K : SSet.{u + 1}} (pbar : simplicialRightCone K ⟶ catInfinity.{u}.op)
+    (hlim : IsLimitDiagram (oppositeCoconeDiagram pbar)) :
+    (limitValueSectionsIso pbar hlim).hom =
+      categoricalEquivalences.Q.map (limitValueToConeVertexSections pbar) ≫
+        eqToHom (congrArg categoricalEquivalences.Q.obj
+          (coneVertexSectionsFunctor_obj K (limitConeFibration pbar hlim)).symm) ≫
+        (limitSectionsNatIso K).hom.app (limitConeFibration pbar hlim) ≫
+        eqToHom (congrArg categoricalEquivalences.Q.obj
+          (restrictedSectionsFunctor_obj K (limitConeFibration pbar hlim))) :=
+  limitValueSectionsIso_hom pbar hlim
+
+end LimitValue
