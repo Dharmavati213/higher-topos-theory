@@ -26,6 +26,10 @@ when `c` is a homotopy limit in the sense of HTT §A.2.8. This is the limit form
 April 9, 2017, printed p. 257, for the simplicial category of Kan complexes and an ordinary index
 category. The colimit form is in `HigherToposTheory.Chapter4.StrictKanHomotopyColimits`.
 
+The printed theorem uses homotopy colimits, and dually homotopy limits, which are tested on mapping
+spaces (HTT Remark A.3.3.13). The comparison of that notion with the one of §A.2.8 used here is not
+proved.
+
 The proof does not follow the printed one. Extend `c` to a diagram on the left cone of `C` and
 replace that diagram by an injectively fibrant one, `G`. The cone in `spaces` is a limit exactly
 when restriction to `nerve C` is an equivalence on sections of the relative nerve of `G`. Such
@@ -164,6 +168,18 @@ theorem strictKanConeNerve_base (c : Cone F) (hF : ∀ a, (F.obj a).KanComplex)
   rw [strictKanConeNerve, simplicialLeftConeDiagram_strictKanCone,
     simplicialLeftConeDiagram_nerveLeftCone, strictKanDiagramNerve_restrict]
   rfl
+
+/-- The cone point is the vertex of the strict cone, as an object of `spaces`. -/
+theorem strictKanConeNerve_point (c : Cone F) (hF : ∀ a, (F.obj a).KanComplex)
+    (hc : c.pt.KanComplex) :
+    simplicialLeftConePoint.app ((SSet.uliftFunctor.{u + 1, u}).obj (nerve C)) ≫
+      strictKanConeNerve c hF hc = SSet.yonedaEquiv.symm (spaces.ofKan ⟨c.pt, hc⟩) := by
+  rw [strictKanConeNerve, simplicialLeftConePoint_strictKanCone,
+    simplicialLeftConePoint_nerveLeftCone]
+  apply SSet.yonedaEquiv.injective
+  rw [Equiv.apply_symm_apply]
+  exact strictKanDiagramNerve_vertex (coneExtendToLeftCone c)
+    (coneExtendToLeftCone_kanComplex c hF hc) (OrdinaryLeftCone.apex C)
 
 /-! ### Diagrams supported on a set of objects -/
 

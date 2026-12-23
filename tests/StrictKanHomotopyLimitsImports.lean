@@ -11,6 +11,7 @@ example : List Lean.Name := [
   ``coneExtendToLeftCone,
   ``strictKanConeNerve,
   ``strictKanConeNerve_base,
+  ``strictKanConeNerve_point,
   ``isHomotopyLimit_kanQuillen_iff,
   ``isLimitDiagram_strictKanConeNerve_iff_isHomotopyLimit,
   ``kanComplex_obj_of_isInjectivelyFibrant,

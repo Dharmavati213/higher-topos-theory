@@ -22,6 +22,10 @@ exactly when `c` is a homotopy colimit cocone for the Kan–Quillen model struct
 [HTT Theorem 4.2.4.1](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=275) for the
 simplicial category of Kan complexes and an ordinary indexing category.
 
+Here homotopy colimits are those of HTT §A.2.8. The printed theorem uses homotopy colimits which
+are tested on mapping spaces (HTT Remark A.3.3.13). The comparison of the two notions is not
+proved.
+
 Both conditions say that the relative nerve of `F` maps to the vertex of `c` by a weak
 equivalence. For the colimit in `spaces` this is
 `isColimitDiagram_strictKanCoconeNerve_iff_relativeNerveCoconeMap`. For the homotopy colimit, the
