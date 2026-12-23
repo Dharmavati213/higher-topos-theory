@@ -1665,3 +1665,6 @@ public import HigherToposTheory.Chapter6.SphereHomotopyGroupsInverseImage
 public import HigherToposTheory.Chapter6.SphereHomotopyGroupsZero
 public import HigherToposTheory.Chapter7.NormalizedRealCoarsening
 public import HigherToposTheory.Chapter7.BoundedMultiplicativeSeminorms
+public import HigherToposTheory.Chapter7.TopologicalValuationCoarsening
+public import HigherToposTheory.Chapter7.RealValuationWeight
+public import HigherToposTheory.Chapter7.CalibratedValuationSpectrum
