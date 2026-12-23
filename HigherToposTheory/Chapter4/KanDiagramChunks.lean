@@ -12,7 +12,7 @@ import Mathlib.Tactic.IntervalCases
 
 [HTT Theorem A.3.2.24 (1), Theorem A.3.4.8 and Lemma A.3.4.10]
 (https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=904), April 9, 2017, printed
-pp. 875 and 886–889, for the excellent model category of Kan complexes.
+pp. 865 and 886–889, for the excellent model category of Kan complexes.
 
 The model structure of HTT Proposition A.3.2.4 on simplicial categories, obtained from
 the excellence of the Kan–Quillen model structure, has the Bergner cofibrations and the

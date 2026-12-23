@@ -22,6 +22,9 @@ these factorizations become the enriched functorial factorizations of Definition
 * `modelCategory_eq_of_classes`: a model structure is determined by its fibrations and weak
   equivalences, so every model structure on `A^D` satisfying `IsProjectiveModel` is the
   projective model structure used for the simultaneous chunks.
+* `diagramChunkEnlargement_family_kan` is Lemma A.3.4.15 for simplicial sets: a small full
+  subcategory lies in one small full subcategory that is a chunk and a `C α`-chunk for every
+  member of a small family of small simplicial categories, with the same essential image.
 * `chunkEnlargement_kan` and `diagramChunkEnlargement_kan` discharge `ChunkEnlargement` and
   `DiagramChunkEnlargement` for simplicial sets.
 * `exists_enrichedWeakEquivalence_bifibrantChunk_kan` (Lemma A.3.4.6) and
@@ -33,7 +36,7 @@ public section
 open CategoryTheory Limits MonoidalCategory HomotopicalAlgebra MorphismProperty
 open HigherToposTheory.EnrichedFunctorCategory HigherToposTheory.SimplicialArrowFactorization
 
-universe s a h
+universe s a h i
 
 namespace HigherToposTheory.EnrichedModel
 
@@ -271,6 +274,39 @@ theorem diagramChunkEnlargement_kan :
     ⟨isChunk_of_simplicialChunk T R C, hM ▸ hD⟩, exists_iso_of_essImage_eq _ X hess⟩
   exact small_map (α := V.FullSubcategory) (β := Subtype V)
     ⟨fun Y ↦ ⟨Y.obj, Y.property⟩, fun Y ↦ ⟨Y.1, Y.2⟩, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
+/-- **HTT Lemma A.3.4.15** over the excellent model category of Kan complexes. Let `A` be a
+combinatorial simplicial model category, `{C α}` a small family of small simplicial categories
+and `U` a small full subcategory of `A`. Then there is a small full subcategory `V ⊇ U` that is a
+chunk of `A` and a `C α`-chunk for every `α` (Definitions A.3.4.1 and A.3.4.9), with the same
+essential image as `U` in `hA`. Each `A^{C α}` carries a model structure satisfying
+`IsProjectiveModel`. The printed cofibrancy of the `C α` is not used. -/
+theorem diagramChunkEnlargement_family_kan {A : Type a} [Category.{s} A]
+    [EnrichedOrdinaryCategory SSet.{s} A] [ModelCategory A]
+    (hA : IsCombinatorialModelCategory.{s} A) (hAe : IsEnrichedModelCategory SSet.{s} A)
+    {ι : Type i} [Small.{s} ι] (C : ι → SmallSimplicialCategory.{s})
+    [MC : ∀ α, ModelCategory (EnrichedFunctorCategory SSet.{s} (C α) A)]
+    (hP : ∀ α, IsProjectiveModel SSet.{s} (C α) A)
+    (U : ObjectProperty A) [ObjectProperty.Small.{s} U] :
+    ∃ V : ObjectProperty A, U ≤ V ∧ ObjectProperty.Small.{s} V ∧ IsChunk SSet.{s} V ∧
+      (∀ α, IsDiagramChunk SSet.{s} (C α) V) ∧
+      (V.ι ⋙ (weakEquivalences A).Q).essImage = (U.ι ⋙ (weakEquivalences A).Q).essImage := by
+  obtain ⟨⟨R⟩, T, hT⟩ := isEnrichedModelCategory_iff_exists.1 hAe
+  have := hA.isLocallyPresentable
+  obtain ⟨I, K, _, _, -, -, hI, hK⟩ := hA.exists_generators
+  obtain ⟨V, hUV, hVs, ⟨K₀⟩, hF, hess⟩ :=
+    exists_small_simultaneous_simplicial_chunks.{s, a, s, i, s} C T R hT I K hI hK U
+  have hV : IsChunk SSet.{s} V := isChunk_of_simplicialChunk T R K₀
+  refine ⟨V, hUV, hVs, hV, fun α ↦ ⟨hV, ?_⟩, hess⟩
+  let M := projectiveModel (C α) T R hT I K hI hK
+  have hM : M.model = MC α := modelCategory_eq_of_classes
+    (M.fibrations_eq.trans (hP α).fibrations_eq.symm)
+    (M.weakEquivalences_eq.trans (hP α).weakEquivalences_eq.symm)
+  obtain ⟨Kα⟩ := hF α
+  have hD : letI := M.model; IsChunk SSet.{s} (diagramsIn SSet.{s} (C α) V) :=
+    letI := M.model
+    isChunk_of_simplicialChunk (diagramTensors T) (diagramCotensors R) Kα
+  exact hM ▸ hD
 
 /-- **HTT Lemma A.3.4.6** for simplicial categories, with no hypotheses: every small simplicial
 category is weakly equivalent to the fibrant-cofibrant part of a chunk of a combinatorial

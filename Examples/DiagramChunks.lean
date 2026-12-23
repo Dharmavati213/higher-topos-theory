@@ -8,6 +8,7 @@ import HigherToposTheory.Chapter4.KanDiagramClasses
 import HigherToposTheory.Chapter4.KanEvaluationClasses
 import HigherToposTheory.Chapter3.EnrichedModel.FullyFaithfulClasses
 import HigherToposTheory.Chapter1.KanModelStructure
+import HigherToposTheory.Chapter3.EnrichedModel.EnrichedGenerators
 import Mathlib.CategoryTheory.Monoidal.Closed.Types
 
 /-!
@@ -31,6 +32,12 @@ simultaneous `D`-chunks, and Corollary A.3.4.11 holds outright.
 Proposition A.3.4.13 for Kan complexes: composition with the evaluation is a bijection
 `Hom_{hCat_Δ}(D, (A^C)°) → Hom_{hCat_Δ}(C ⊗ D, A°)`, and it sends the class of a family
 `g : D → U°` of fibrant-cofibrant diagrams to the class of its evaluation `C ⊗ D → W°`.
+Lemma A.3.4.15 holds for a whole small family of simplicial categories at once.
+
+Finally, `A = sSet` with its self-enrichment meets the hypotheses. Proposition A.3.4.12 holds for
+the walking arrow with mapping space `Δ[1]`, and Proposition A.3.4.13 for that arrow and the one
+with mapping space `∂Δ[1]`. For both arrows, one small chunk of `sSet` containing `Δ[1]` and
+`Δ[0]` is a diagram chunk for each, and its objects are weakly equivalent to `Δ[1]` or `Δ[0]`.
 -/
 
 open CategoryTheory Limits MonoidalCategory MonoidalClosed TypeCat HomotopicalAlgebra
@@ -275,6 +282,20 @@ example {A : Type 1} [Category.{0} A] [EnrichedOrdinaryCategory SSet.{0} A] [Mod
         (g.obj d).obj.toEnrichedFunctor.obj x :=
   ⟨congrArg (Quot.mk _) (compEvaluationRep_ofFunctor hA hAe C hP U hU g), rfl⟩
 
+/-- Lemma A.3.4.15 for simplicial sets, for a countable family `C n` of small simplicial
+categories: one small `V ⊇ U` is a chunk and a `C n`-chunk for every `n`, with the essential
+image of `U` in `hA`. -/
+example {A : Type 1} [Category.{0} A] [EnrichedOrdinaryCategory SSet.{0} A] [ModelCategory A]
+    (hA : IsCombinatorialModelCategory.{0} A) (hAe : IsEnrichedModelCategory SSet.{0} A)
+    (C : ℕ → EnrichedCat.{0, 1, 0} SSet.{0})
+    [∀ n, ModelCategory (EnrichedFunctorCategory SSet.{0} (C n) A)]
+    (hP : ∀ n, IsProjectiveModel SSet.{0} (C n) A)
+    (U : ObjectProperty A) [ObjectProperty.Small.{0} U] :
+    ∃ V : ObjectProperty A, U ≤ V ∧ ObjectProperty.Small.{0} V ∧
+      EnrichedChunk.IsChunk SSet.{0} V ∧ (∀ n, IsDiagramChunk SSet.{0} (C n) V) ∧
+      (V.ι ⋙ (weakEquivalences A).Q).essImage = (U.ι ⋙ (weakEquivalences A).Q).essImage :=
+  diagramChunkEnlargement_family_kan hA hAe C hP U
+
 end Kan
 
 section KanSpans
@@ -304,6 +325,93 @@ example : (fanDiagram collapseSpan).map (WithInitial.homTo (⟨1⟩ : Discrete (
   fanDiagram_map_right _
 
 end KanSpans
+
+section KanWitness
+
+/-! ### The hypotheses are met: `A = sSet`
+
+Simplicial sets with the Kan–Quillen model structure and the self-enrichment by internal homs
+form a combinatorial simplicial model category, so `A = sSet` is an input to all the results
+above. Mathlib's `SimplicialCategory SSet` enriches `SSet` by `[n] ↦ Hom(X ⊗ Δ[n], Y)`, which is
+not definitionally the internal hom, so this section switches it off and uses the
+self-enrichment instead. The `attribute [-instance]` is undone at the end of the section. -/
+
+open scoped Simplicial
+
+attribute [local instance] kanQuillenModelCategory isMonoidal_weakEquivalences_kan
+
+local instance : IsMonoidalModelCategory SSet.{0} := kanQuillen_isMonoidalModelCategory.{0}
+
+attribute [-instance] SimplicialObject.instSimplicialCategorySSet
+  SimplicialObject.instSimplicialCategory SimplicialObject.instEnrichedCategorySSet
+  Enriched.Functor.instEnrichedCategoryFunctorType
+
+attribute [local instance] MonoidalClosed.enrichedOrdinaryCategorySelf
+
+/-- The Kan–Quillen model structure on simplicial sets is combinatorial. -/
+theorem sSet_isCombinatorial : IsCombinatorialModelCategory.{0} SSet.{0} :=
+  ⟨KanModelStructure.combinatorial.1,
+    ⟨_, KanModelStructure.combinatorial.2.1, KanModelStructure.combinatorial.2.2.2.1⟩,
+    ⟨_, KanModelStructure.combinatorial.2.2.1, KanModelStructure.combinatorial.2.2.2.2⟩⟩
+
+/-- Simplicial sets, self-enriched, form a simplicial model category. -/
+theorem sSet_isEnriched : IsEnrichedModelCategory SSet.{0} SSet.{0} := isEnrichedModelCategory_self
+
+/-- The projective model structure on `sSet^C`, from HTT Proposition A.3.3.2. -/
+@[instance_reducible] def sSetProjective (C : SmallSimplicialCategory.{0}) :
+    ModelCategory (EnrichedFunctorCategory SSet.{0} C SSet.{0}) :=
+  (exists_projectiveModel_kan sSet_isCombinatorial sSet_isEnriched C).choose
+
+local instance (C : SmallSimplicialCategory.{0}) :
+    ModelCategory (EnrichedFunctorCategory SSet.{0} C SSet.{0}) := sSetProjective C
+
+theorem sSetProjective_isProjective (C : SmallSimplicialCategory.{0}) :
+    IsProjectiveModel SSet.{0} C SSet.{0} :=
+  (exists_projectiveModel_kan sSet_isCombinatorial sSet_isEnriched C).choose_spec
+
+/-- Proposition A.3.4.12 for `A = sSet` and the walking arrow with mapping space `Δ[1]`:
+`π₀ sSet^C ≃ Hom_{hCat_Δ}(C, Kan)`. -/
+example : Nonempty (DiagramClasses SSet.{0} (walkingArrow (Δ[1] : SSet.{0})) SSet.{0} ≃
+    BifibrantHom SSet.{0} isExcellentModelCategory_kan (walkingArrow (Δ[1] : SSet.{0}))
+      SSet.{0}) :=
+  ⟨(exists_diagramClasses_equiv_kan sSet_isCombinatorial sSet_isEnriched _
+    (sSetProjective_isProjective _)).choose⟩
+
+/-- Proposition A.3.4.13 for `A = sSet`, `C` the walking arrow with mapping space `Δ[1]` and `D`
+the walking arrow with mapping space `∂Δ[1]`. -/
+example : Function.Bijective (compEvaluation sSet_isCombinatorial sSet_isEnriched
+    (walkingArrow (Δ[1] : SSet.{0})) (sSetProjective_isProjective _)
+    (walkingArrow (∂Δ[1] : SSet.{0}))) :=
+  bijective_compEvaluation_kan sSet_isCombinatorial sSet_isEnriched _
+    (sSetProjective_isProjective _) _
+
+/-- The walking arrows with mapping spaces `Δ[1]` and `∂Δ[1]`. -/
+def arrowPair (b : Bool) : SmallSimplicialCategory.{0} :=
+  cond b (walkingArrow (Δ[1] : SSet.{0})) (walkingArrow (∂Δ[1] : SSet.{0}))
+
+/-- Lemma A.3.4.15 for `A = sSet`, the seed `{Δ[1], Δ[0]}` and the two walking arrows with mapping
+spaces `Δ[1]` and `∂Δ[1]`: one small chunk of `sSet` contains both seeds, is an
+`arrowPair b`-chunk for both `b`, and each of its objects is weakly equivalent to `Δ[1]` or `Δ[0]`. -/
+example : ∃ V : ObjectProperty SSet.{0}, V Δ[1] ∧ V Δ[0] ∧ ObjectProperty.Small.{0} V ∧
+    EnrichedChunk.IsChunk SSet.{0} V ∧
+    (∀ b : Bool, IsDiagramChunk SSet.{0} (arrowPair b) V) ∧
+    ∀ Y, V Y → Nonempty ((weakEquivalences SSet.{0}).Q.obj Y ≅
+        (weakEquivalences SSet.{0}).Q.obj Δ[1]) ∨
+      Nonempty ((weakEquivalences SSet.{0}).Q.obj Y ≅ (weakEquivalences SSet.{0}).Q.obj Δ[0]) := by
+  let X : Bool → SSet.{0} := fun b ↦ if b then Δ[1] else Δ[0]
+  obtain ⟨V, hUV, hVs, hV, hD, hess⟩ := diagramChunkEnlargement_family_kan sSet_isCombinatorial
+    sSet_isEnriched arrowPair (fun b ↦ sSetProjective_isProjective _) (ObjectProperty.ofObj X)
+  refine ⟨V, hUV _ (ObjectProperty.ofObj_apply X true), hUV _ (ObjectProperty.ofObj_apply X false),
+    hVs, hV, hD, fun Y hY ↦ ?_⟩
+  obtain ⟨b, e⟩ := exists_iso_of_essImage_eq _ X hess Y hY
+  cases b
+  · exact Or.inr e
+  · exact Or.inl e
+
+end KanWitness
+
+/-- Mathlib's simplicial structure on `SSet` is available again outside `KanWitness`. -/
+example : SimplicialCategory SSet.{0} := inferInstance
 
 end
 

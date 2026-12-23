@@ -1561,6 +1561,7 @@ example : List Lean.Name :=
     ``HigherToposTheory.EnrichedModel.modelCategory_eq_of_classes,
     ``HigherToposTheory.EnrichedModel.chunkEnlargement_kan,
     ``HigherToposTheory.EnrichedModel.diagramChunkEnlargement_kan,
+    ``HigherToposTheory.EnrichedModel.diagramChunkEnlargement_family_kan,
     ``HigherToposTheory.EnrichedModel.exists_enrichedWeakEquivalence_bifibrantChunk_kan,
     ``HigherToposTheory.EnrichedModel.fullyFaithful_classes_sSet]
 
