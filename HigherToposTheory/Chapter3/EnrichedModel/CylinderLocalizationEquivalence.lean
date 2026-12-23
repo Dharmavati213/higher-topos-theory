@@ -541,7 +541,146 @@ private theorem weakEquivalence_section_map (b b' : D) :
   exact (weakEquivalence_iff_localization_isIso _).2 (IsIso.of_isIso_comp_right _
     ((weakEquivalences V).Q.map (r.map (s'.obj b) (s'.obj b'))))
 
+omit [∀ X : V, PreservesColimit (Functor.empty.{0} V) (tensorLeft X)]
+  [∀ X : V, PreservesColimit (Functor.empty.{0} V) (tensorRight X)] [MonoidalClosed V]
+  [SymmetricCategory V] [HasCoproducts.{w} (EnrichedCat.{w, u, w} V)] in
+include hW in
+/-- An enriched weak equivalence reflects isomorphisms of the homotopy category. -/
+private theorem nonempty_iso_of_obj_eq {A B : EnrichedCat.{w, u, w} V} (p : A ⟶ B)
+    [WeakEquivalence p] {x y : A} (h : p.obj x = p.obj y) :
+    Nonempty (homotopyObject (homotopyBase V) x ≅ homotopyObject (homotopyBase V) y) := by
+  have hp : enrichedWeakEquivalences V p := by
+    rw [← hW]
+    exact (weakEquivalence_iff p).1 inferInstance
+  have := isEquivalence_forgetHo p hp
+  let a : (forgetHo p).obj (homotopyObject (homotopyBase V) x) ≅
+    (forgetHo p).obj (homotopyObject (homotopyBase V) y) := eqToIso h
+  exact ⟨(forgetHo p).preimageIso a⟩
+
+omit [Cofibration i] [IsCofibrant (walkingArrow.{w} (𝟙_ V))] in
+include hW he hb in
+/-- Every object of the localized mapping cylinder is equivalent to an object of the target. -/
+private theorem exists_iso_section (x : enrichedLocalization i ψ) :
+    ∃ b : D, Nonempty (homotopyObject (homotopyBase V)
+      ((cylinderSection F ≫ toEnrichedLocalization i ψ).obj b) ≅
+        homotopyObject (homotopyBase V) x) := by
+  let J := toEnrichedLocalization i ψ
+  have hM (m : cylinder F) : ∃ b : D, Nonempty (homotopyObject (homotopyBase V)
+      ((cylinderSection F ≫ J).obj b) ≅ homotopyObject (homotopyBase V) (J.obj m)) := by
+    have : IsIso (homotopyArrow (homotopyBase V) (cylinderUnitImage F J m)) :=
+      isEnrichedEquivalence_cylinderUnitImage hW F i e he ψ hb m
+    exact ⟨(cylinderRetraction F).obj m,
+      ⟨(asIso (homotopyArrow (homotopyBase V) (cylinderUnitImage F J m))).symm⟩⟩
+  refine enrichedLocalization_obj_induction i ψ (P := fun x ↦ ∃ b : D, Nonempty
+    (homotopyObject (homotopyBase V) ((cylinderSection F ≫ J).obj b) ≅
+      homotopyObject (homotopyBase V) x)) hM (fun w z ↦ ?_) x
+  have hz : ∃ t, e.obj (i.obj t) = e.obj z := by
+    have h (t) : e.obj (i.obj t) = (walkingArrowToIsomorphism V).obj t :=
+      congrArg (fun K : walkingArrow (𝟙_ V) ⟶ walkingIsomorphism V ↦ K.obj t) he
+    rcases walkingIsomorphism_obj_eq (V := V) (e.obj z) with hz | hz
+    · exact ⟨WalkingArrow.Obj.source, (h _).trans hz.symm⟩
+    · exact ⟨WalkingArrow.Obj.target, (h _).trans hz.symm⟩
+  obtain ⟨t, ht⟩ := hz
+  obtain ⟨a⟩ := nonempty_iso_of_obj_eq hW e ht
+  obtain ⟨b, ⟨k⟩⟩ := hM ((ψ w).obj t)
+  have hc : J.obj ((ψ w).obj t) = (enrichedLocalizationCell i ψ w).obj (i.obj t) :=
+    (congrArg (fun K : walkingArrow (𝟙_ V) ⟶ enrichedLocalization i ψ ↦ K.obj t)
+      (enrichedLocalizationCell_condition i ψ w)).symm
+  let a' : homotopyObject (homotopyBase V) ((enrichedLocalizationCell i ψ w).obj (i.obj t)) ≅
+      homotopyObject (homotopyBase V) ((enrichedLocalizationCell i ψ w).obj z) :=
+    (forgetHo (enrichedLocalizationCell i ψ w)).mapIso a
+  exact ⟨b, ⟨k ≪≫ eqToIso (congrArg (homotopyObject (homotopyBase V)) hc) ≪≫ a'⟩⟩
+
+include hV hC hW hProper hInvert hLF he hj hb in
+private theorem weakEquivalence_section :
+    WeakEquivalence (cylinderSection F ≫ toEnrichedLocalization i ψ) := by
+  rw [weakEquivalence_iff, hW]
+  refine ⟨weakEquivalence_section_map hV hC hW hProper hInvert hLF F i e he ψ d hj hb,
+    ⟨fun x ↦ ?_⟩⟩
+  obtain ⟨b, h⟩ := exists_iso_section hW F i e he ψ hb x
+  exact ⟨homotopyObject (homotopyBase V) b, h⟩
+
 end Cylinder
+
+/-- Small coproducts of categories enriched in an excellent model category exist. -/
+theorem IsExcellentModelCategory.hasCoproducts_enrichedCat {V : Type u} [Category.{w} V]
+    [MonoidalCategory V] [SymmetricCategory V] [ModelCategory V]
+    (h : IsExcellentModelCategory V) : HasCoproducts.{w} (EnrichedCat.{w, u, w} V) := by
+  have := h.isLocallyPresentable
+  have := h.preservesColimits_tensorLeft
+  have := h.preservesColimits_tensorRight
+  have : IsLocallyPresentable.{w} (EnrichedCat.{w, u, w} V) :=
+    EnrichedCocompleteness.locallyPresentable
+  infer_instance
+
+/-- HTT Lemma A.3.5.6. Let `S` be an excellent model category, `F : C ⟶ D` a functor of
+`S`-enriched categories and `M` its categorical mapping cylinder, with the canonical retraction
+`j : M ⟶ D`. Let `W` be a family of morphisms of `M` which `j` sends to identities and which
+contains the canonical morphism `c ⟶ F c` for every object `c` of `C`. Then the extension
+`M[W⁻¹] ⟶ D` of `j` is a weak equivalence of `S`-enriched categories. -/
+theorem IsExcellentModelCategory.weakEquivalence_cylinderLocalization {V : Type u}
+    [Category.{w} V] [MonoidalCategory V] [MonoidalClosed V] [SymmetricCategory V]
+    [ModelCategory V] (h : IsExcellentModelCategory V)
+    [∀ X : V, PreservesColimit (Functor.empty.{0} V) (tensorLeft X)]
+    [∀ X : V, PreservesColimit (Functor.empty.{0} V) (tensorRight X)]
+    [(weakEquivalences V).IsMonoidal] [HasCoproducts.{w} (EnrichedCat.{w, u, w} V)] :
+    letI := h.enrichedModel
+    ∀ {C D E : EnrichedCat.{w, u, w} V} (F : C ⟶ D) (i : walkingArrow (𝟙_ V) ⟶ E)
+      (e : E ⟶ walkingIsomorphism V) (he : i ≫ e = walkingArrowToIsomorphism V)
+      [Cofibration i] [WeakEquivalence e] {W : Type w}
+      (ψ : W → (walkingArrow (𝟙_ V) ⟶ cylinder F)) (d : W → D)
+      (hj : ∀ w, ψ w ≫ cylinderRetraction F = identityEdge (d w))
+      (_ : ∀ c, ∃ w, ψ w = cylinderEdge F c),
+      WeakEquivalence (retractionLocalization (i := i) (ψ := ψ) e he
+        (cylinderRetraction F) d hj) := by
+  let := h.enrichedModel
+  intro C D E F i e he _ _ W ψ d hj hb
+  have := h.isLocallyPresentable
+  have := h.preservesColimits_tensorLeft
+  have := h.preservesColimits_tensorRight
+  have := h.allCofibrant (𝟙_ V)
+  obtain ⟨I, A, B, k, _, _, hI, _⟩ := h.exists_generators
+  have : IsCofibrant (walkingArrow.{w} (𝟙_ V)) := isCofibrant_walkingArrow_unit k hI
+    (h.enrichedModel_cofibrations.trans (weakSaturation_eq_enrichedCofibrations k hI).symm)
+  have := weakEquivalence_section h h.enrichedModel_cofibrations h.enrichedModel_weakEquivalences
+    h.enrichedModel_isLeftProper h.enrichedModel_enrichedInvertibility
+    h.isLocallyFibrant_of_isFibrant F i e he ψ d hj hb
+  refine weakEquivalence_of_precomp_of_fac (f := cylinderSection F ≫ toEnrichedLocalization i ψ)
+    (fg := 𝟙 D) ?_
+  rw [Category.assoc, toEnrichedLocalization_retractionLocalization, cylinderSection_retraction]
+
+/-- The equality behind HTT Lemma A.3.5.6. A functor `g` on the mapping cylinder which carries
+the family `W` to equivalences has the same class in `hCat_S` as its composite with the
+retraction and the inclusion of the target. -/
+theorem IsExcellentModelCategory.toHoEnrichedCat_map_cylinderRetraction {V : Type u}
+    [Category.{w} V] [MonoidalCategory V] [MonoidalClosed V] [SymmetricCategory V]
+    [ModelCategory V] (h : IsExcellentModelCategory V)
+    [∀ X : V, PreservesColimit (Functor.empty.{0} V) (tensorLeft X)]
+    [∀ X : V, PreservesColimit (Functor.empty.{0} V) (tensorRight X)]
+    [(weakEquivalences V).IsMonoidal] :
+    letI := h.enrichedModel
+    ∀ {C D A : EnrichedCat.{w, u, w} V} (F : C ⟶ D) (g : cylinder F ⟶ A)
+      (_ : ∀ c, IsIso (localizedClassifiedEdge (cylinderEdge F c ≫ g))),
+      (toHoEnrichedCat V).map (cylinderRetraction F ≫ cylinderSection F ≫ g) =
+        (toHoEnrichedCat V).map g := by
+  let := h.enrichedModel
+  intro C D A F g hg
+  have := h.hasCoproducts_enrichedCat
+  have := h.isLocallyPresentable
+  have := h.preservesColimits_tensorLeft
+  have := h.preservesColimits_tensorRight
+  have := h.allCofibrant (𝟙_ V)
+  obtain ⟨I, A, B, k, _, _, hI, _⟩ := h.exists_generators
+  have : IsCofibrant (walkingArrow.{w} (𝟙_ V)) := isCofibrant_walkingArrow_unit k hI
+    (h.enrichedModel_cofibrations.trans (weakSaturation_eq_enrichedCofibrations k hI).symm)
+  let S := factorizationData (cofibrations _) (trivialFibrations _) (walkingArrowToIsomorphism V)
+  have : Cofibration S.i := (cofibration_iff _).2 S.hi
+  have : WeakEquivalence S.p := (weakEquivalence_iff _).2 S.hp.2
+  exact (weakEquivalence_retractionLocalization_iff h.enrichedModel_weakEquivalences
+    h.enrichedModel_isLeftProper h.enrichedModel_enrichedInvertibility S.i S.p S.fac
+    (cylinderEdge F) (cylinderRetraction F) F.obj (cylinderEdge_retraction F) (cylinderSection F)
+    (cylinderSection_retraction F)).1 (h.weakEquivalence_cylinderLocalization F S.i S.p S.fac
+      (cylinderEdge F) F.obj (cylinderEdge_retraction F) fun c ↦ ⟨c, rfl⟩) g hg
 
 end
 
