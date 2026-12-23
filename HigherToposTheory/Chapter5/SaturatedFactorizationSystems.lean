@@ -8,7 +8,6 @@ public import HigherToposTheory.Chapter6.SlicePresentability
 import HigherToposTheory.Chapter5.ArrowsInvertedByObjects
 import HigherToposTheory.Chapter5.SaturatedClassExamples
 import HigherToposTheory.Chapter5.SaturatedCodiagonals
-import all HigherToposTheory.Chapter5.StronglySaturatedLocalEquivalences
 import all HigherToposTheory.Chapter5.StronglySaturatedPreimages
 import HigherToposTheory.Chapter6.CompactSubobjectStability.CompactColimitClosure
 import HigherToposTheory.Chapter6.ConnectiveTruncatedFactorizationSystem

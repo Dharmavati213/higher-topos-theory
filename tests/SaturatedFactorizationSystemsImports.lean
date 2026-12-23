@@ -19,4 +19,5 @@ example : List Lean.Name :=
 example {C : SSet.{u + 1}} [C.Quasicategory] (hC : IsPresentableQuasicategory.{u, u + 1} C)
     {S : Set ((Δ[1] : SSet.{u + 1}) ⟶ C)} (hS : IsSmallGeneratedSaturated.{u + 1, u} S) :
     S = leftOrthogonal (rightOrthogonal S) :=
-  (hC.isFactorizationSystem_of_isSmallGeneratedSaturated hS).left_eq_leftOrthogonal
+  (IsPresentableQuasicategory.isFactorizationSystem_of_isSmallGeneratedSaturated.{u + 1, u}
+    hC hS).left_eq_leftOrthogonal

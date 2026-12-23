@@ -2,16 +2,11 @@ module
 
 public import HigherToposTheory.Chapter5.ArrowsInvertedByObjects
 public import HigherToposTheory.Chapter5.AdjointCompactObjects
-public import HigherToposTheory.Chapter5.SaturatedClosure
 
-import all HigherToposTheory.Chapter4.PushoutPasting
 import all HigherToposTheory.Chapter5.ArrowsInvertedByObjects
-import all HigherToposTheory.Chapter5.FactorizationHelpers
-import all HigherToposTheory.Chapter5.FactorizationSystems
 import all HigherToposTheory.Chapter5.SaturatedOrdinaryNervePushout
 import HigherToposTheory.Chapter6.RelativelyCompactFilteredApex
 import LeanFormalizations.Quasicategories.ArrowHomotopyFull
-import all LeanFormalizations.Quasicategories.PosetNerveSubsets
 
 /-!
 # A small object argument for saturated classes

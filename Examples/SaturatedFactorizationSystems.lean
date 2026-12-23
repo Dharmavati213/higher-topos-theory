@@ -79,7 +79,8 @@ private theorem exists_triangle (σ : (Δ[2] : SSet.{1}) ⟶ nerve P) :
       stdSimplex.δ (1 : Fin 3) ≫ σ = arrow (h.trans h') := by
   obtain ⟨⟨a⟩, ⟨b⟩, ⟨c⟩, f, g, h⟩ := ComposableArrows.mk₂_surjective (SSet.yonedaEquiv σ)
   obtain rfl := SSet.yonedaEquiv.eq_symm_apply.2 h
-  refine ⟨a, b, c, ULift.down_le.2 (leOfHom f), ULift.down_le.2 (leOfHom g), ?_, ?_, ?_⟩ <;> apply SSet.yonedaEquiv.injective <;>
+  refine ⟨a, b, c, ULift.down_le.2 (leOfHom f), ULift.down_le.2 (leOfHom g), ?_, ?_, ?_⟩ <;>
+    apply SSet.yonedaEquiv.injective <;>
     exact ComposableArrows.ext₁ rfl rfl (Subsingleton.elim _ _)
 
 private theorem arrow_injective {a b a' b' : ℕ∞} {h : a ≤ b} {h' : a' ≤ b'}
