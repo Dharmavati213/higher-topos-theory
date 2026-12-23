@@ -203,6 +203,147 @@ private theorem nonempty_homotopy_of_relStruct {p q : X.PtSimplex n x}
       exact congrArg (fun f : Δ[n] ⟶ X ↦ f.app (op ⦋d⦌) w) (h.δ_map_of_lt _
         (Fin.castSucc_lt_castSucc_iff.2 (Fin.lt_last_iff_ne_last.2 hj')))
 
+/-! ### Function complexes -/
+
+private theorem symm_curry_app {A T : SSet.{u}} (φ : A ⊗ T ⟶ X)
+    (t : T _⦋0⦌) : (functionSpaceVertexEquiv A X).symm ((curry φ).app (op ⦋0⦌) t) =
+      lift (𝟙 A) (SSet.const t) ≫ φ := by
+  apply (functionSpaceVertexEquiv A X).injective
+  rw [Equiv.apply_symm_apply]
+  apply SSet.yonedaEquiv.symm.injective
+  rw [← SSet.yonedaEquiv_symm_comp]
+  let e := isTerminalTensorUnit.uniqueUpToIso SSet.stdSimplex.isTerminalObj₀
+  change _ = SSet.yonedaEquiv.symm (SSet.yonedaEquiv
+    (e.inv ≫ curry' (lift (𝟙 A) (SSet.const t) ≫ φ) ≫ 𝟙 _))
+  rw [Equiv.symm_apply_apply, Category.comp_id]
+  apply uncurry_injective
+  rw [uncurry_natural_left, uncurry_curry, uncurry_natural_left, curry', uncurry_curry]
+  simp only [← Category.assoc]
+  congr 1
+  apply CartesianMonoidalCategory.hom_ext
+  · simp [rightUnitor_hom]
+  · simp [SSet.yonedaEquiv_symm_zero, SSet.comp_const]
+
+private theorem uncurry_const (K T : SSet.{u}) (f : K ⟶ X) :
+    uncurry (SSet.const (functionSpaceVertexEquiv K X f) : T ⟶ (ihom K).obj X) = fst K T ≫ f := by
+  let e := CartesianMonoidalCategory.isTerminalTensorUnit.uniqueUpToIso
+    SSet.stdSimplex.isTerminalObj₀.{u}
+  have h : (SSet.const (SSet.functionSpaceVertexEquiv K X f) : (Δ[0] : SSet.{u}) ⟶ _) =
+      e.inv ≫ curry' f := by
+    rw [← SSet.yonedaEquiv_symm_zero]
+    simp [SSet.functionSpaceVertexEquiv, e]
+  let t := SSet.stdSimplex.isTerminalObj₀.from T
+  have ht : (SSet.const (SSet.functionSpaceVertexEquiv K X f) : T ⟶ _) =
+      t ≫ SSet.const (SSet.functionSpaceVertexEquiv K X f) := (SSet.comp_const _ _).symm
+  rw [ht, h, uncurry_natural_left, uncurry_natural_left, curry', uncurry_curry,
+    ← Category.assoc, ← Category.assoc]
+  congr 1
+
+private theorem const_ofSimplex_ι (K : SSet.{u}) (x : X _⦋0⦌) :
+    (SSet.const ⟨x, Subcomplex.mem_ofSimplex_obj x⟩ : K ⟶ Subcomplex.ofSimplex x) ≫
+      (Subcomplex.ofSimplex x).ι = SSet.const x := by
+  simp
+
+private theorem app_vertex_of_mem_fiber {E B : SSet.{u}} {p : E ⟶ B} {b : B _⦋0⦌}
+    (v : (fiber p b : SSet.{u}) _⦋0⦌) : p.app (op ⦋0⦌) v.1 = b :=
+  (congrArg (fun f : (fiber p b : SSet.{u}) ⟶ B ↦ f.app (op ⦋0⦌) v) fiber_ι_comp).trans (by simp)
+
+variable (X n) in
+/-- The restriction of maps to the boundary of a simplex. -/
+private abbrev boundaryRestriction :
+    (ihom (Δ[n] : SSet.{u})).obj X ⟶ (ihom (∂Δ[n] : SSet.{u})).obj X :=
+  (pre (∂Δ[n]).ι).app X
+
+variable (X n x) in
+/-- The space of simplices whose boundary is constant. -/
+private abbrev relativeSimplices : ((ihom (Δ[n] : SSet.{u})).obj X).Subcomplex :=
+  fiber (boundaryRestriction X n) (functionSpaceVertexEquiv _ X (SSet.const x))
+
+private def ptOfVertex (v : (relativeSimplices X n x : SSet.{u}) _⦋0⦌) : X.PtSimplex n x where
+  map := (functionSpaceVertexEquiv _ X).symm v.1
+  comm := by
+    apply (functionSpaceVertexEquiv _ X).injective
+    rw [← functionSpaceVertexEquiv_pre, Equiv.apply_symm_apply]
+    exact (app_vertex_of_mem_fiber v).trans (congrArg _ (const_ofSimplex_ι _ x).symm)
+
+private def vertexOfPt (p : X.PtSimplex n x) : (relativeSimplices X n x : SSet.{u}) _⦋0⦌ :=
+  ⟨functionSpaceVertexEquiv _ X p.map, mem_fiber (by
+    rw [functionSpaceVertexEquiv_pre, p.comm]
+    exact congrArg _ (const_ofSimplex_ι _ x))⟩
+
+private theorem ptOfVertex_vertexOfPt (p : X.PtSimplex n x) : ptOfVertex (vertexOfPt p) = p := by
+  ext : 1
+  exact Equiv.symm_apply_apply _ _
+
+private theorem vertexOfPt_ptOfVertex (v : (relativeSimplices X n x : SSet.{u}) _⦋0⦌) :
+    vertexOfPt (ptOfVertex v) = v :=
+  Subtype.ext (Equiv.apply_symm_apply _ _)
+
+/-- Edges of the space of simplices with constant boundary are homotopies relative to the
+boundary. -/
+private theorem mk_eq_of_map [X.KanComplex] (φ : Δ[1] ⟶ (relativeSimplices X n x : SSet.{u}))
+    {t₀ t₁ : (relativeSimplices X n x : SSet.{u}) _⦋0⦌}
+    (h₀ : φ.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0) = t₀)
+    (h₁ : φ.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 1) = t₁) :
+    mk (ptOfVertex t₀) = mk (ptOfVertex t₁) := by
+  subst h₀ h₁
+  have h (i : Fin 2) : lift (𝟙 _) (SSet.const (stdSimplex.obj₀Equiv.symm i)) ≫
+      uncurry (φ ≫ (relativeSimplices X n x).ι) =
+        (ptOfVertex (φ.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm i))).map := by
+    rw [← symm_curry_app, curry_uncurry]
+    rfl
+  refine mk_eq_mk_of_homotopy ⟨uncurry (φ ≫ (relativeSimplices X n x).ι), h 0, h 1, ?_⟩
+  rw [← uncurry_pre_app, Category.assoc, fiber_ι_comp, SSet.comp_const, uncurry_const]
+  exact congrArg _ (const_ofSimplex_ι _ x).symm
+
+private theorem mk_eq_of_edge [X.KanComplex] {a b : (relativeSimplices X n x : SSet.{u}) _⦋0⦌}
+    (e : Edge a b) : mk (ptOfVertex a) = mk (ptOfVertex b) := by
+  refine mk_eq_of_map (SSet.yonedaEquiv.symm e.edge) ?_ ?_
+  · have h := e.δ_one_yonedaEquiv_symm
+    rw [stdSimplex.δ_one_eq_const, SSet.const_comp] at h
+    have h' := congrArg SSet.yonedaEquiv h
+    rwa [SSet.yonedaEquiv_const, Equiv.apply_symm_apply] at h'
+  · have h := e.δ_zero_yonedaEquiv_symm
+    rw [stdSimplex.δ_zero_eq_const, SSet.const_comp] at h
+    have h' := congrArg SSet.yonedaEquiv h
+    rwa [SSet.yonedaEquiv_const, Equiv.apply_symm_apply] at h'
+
+private theorem mk_vertexOfPt_eq {p q : X.PtSimplex n x} (H : RelativeMorphism.Homotopy p q) :
+    π₀.mk (vertexOfPt p) = π₀.mk (vertexOfPt q) := by
+  have h : curry H.h ≫ boundaryRestriction X n = SSet.const
+      (functionSpaceVertexEquiv _ X (SSet.const x)) := by
+    apply uncurry_injective
+    rw [uncurry_pre_app, uncurry_curry, H.rel, uncurry_const, const_ofSimplex_ι]
+  let φ : (Δ[1] : SSet.{u}) ⟶ (relativeSimplices X n x : SSet.{u}) :=
+    Subcomplex.lift (curry H.h) (range_le_fiber _ h)
+  have hφ (i : Fin 2) (r : X.PtSimplex n x)
+      (hr : lift (𝟙 _) (SSet.const (stdSimplex.obj₀Equiv.symm i)) ≫ H.h = r.map) :
+      φ.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm i) = vertexOfPt r := by
+    apply Subtype.ext
+    apply (functionSpaceVertexEquiv _ X).symm.injective
+    exact (symm_curry_app _ _).trans (hr.trans (Equiv.symm_apply_apply _ _).symm)
+  rw [← hφ 0 p H.h₀, ← hφ 1 q H.h₁]
+  refine π₀.sound (Edge.mk (SSet.yonedaEquiv φ) ?_ ?_)
+  · rw [← stdSimplex.yonedaEquiv_δ_comp, stdSimplex.δ_one_eq_const, SSet.const_comp,
+      SSet.yonedaEquiv_const]
+  · rw [← stdSimplex.yonedaEquiv_δ_comp, stdSimplex.δ_zero_eq_const, SSet.const_comp,
+      SSet.yonedaEquiv_const]
+
+variable (X n x) in
+/-- The simplicial homotopy group as the components of the space of simplices with constant
+boundary. -/
+private def equivRelativeSimplices [X.KanComplex] :
+    SimplicialHomotopyGroup X n x ≃ π₀ (relativeSimplices X n x : SSet.{u}) where
+  toFun := Quot.lift (fun p ↦ π₀.mk (vertexOfPt p)) fun p q ⟨h⟩ ↦
+    (mk_vertexOfPt_eq (nonempty_homotopy_of_relStruct h).some).symm
+  invFun := π₀.lift (fun v ↦ mk (ptOfVertex v)) fun _ _ e ↦ mk_eq_of_edge e
+  left_inv g := by
+    induction g using induction_on with | h p =>
+    exact congrArg mk (ptOfVertex_vertexOfPt p)
+  right_inv c := by
+    obtain ⟨v, rfl⟩ := c.mk_surjective
+    exact congrArg π₀.mk (vertexOfPt_ptOfVertex v)
+
 end
 
 end SimplicialHomotopyGroup
