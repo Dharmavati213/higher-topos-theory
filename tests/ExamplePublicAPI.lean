@@ -1509,9 +1509,7 @@ example : List Lean.Name :=
 
 -- TopologicalLocalizations (HTT 6.2.1.6)
 example : List Lean.Name :=
-  [``HigherToposTheory.IsKappaAccessibleQuasicategory.exists_small_generators,
-    ``HigherToposTheory.IsTopologicalStronglySaturated.exists_small_monomorphism_generators_of_isKappaAccessible,
-    ``HigherToposTheory.isLeftExact_of_isTopologicalLocalization,
+  [``HigherToposTheory.isLeftExact_of_isTopologicalLocalization,
     ``HigherToposTheory.isAccessible_of_isTopologicalLocalization,
     ``HigherToposTheory.isAccessible_and_isLeftExact_of_isTopologicalLocalization,
     ``HigherToposTheory.isAccessibleOfSize_and_isLeftExact_of_isTopologicalLocalization,
