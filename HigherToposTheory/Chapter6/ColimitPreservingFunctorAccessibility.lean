@@ -5,7 +5,10 @@ public import HigherToposTheory.Chapter5.AccessibleFunctorsDefinition
 public import HigherToposTheory.Chapter5.ColimitPreservingFunctorPresentability
 public import HigherToposTheory.Chapter6.GeometricMorphismComposition
 
+import HigherToposTheory.Chapter2.MinimalModels
+import HigherToposTheory.Chapter5.AccessibleLocalizations
 import HigherToposTheory.Chapter5.LocalizationColimits
+import HigherToposTheory.Chapter5.PresheafPresentability
 import HigherToposTheory.Chapter5.StronglySaturatedPreimages
 import HigherToposTheory.Chapter6.AccessibleInvertedObjects
 import HigherToposTheory.Chapter6.AccessibleLimitConeFunctors
@@ -92,6 +95,20 @@ private theorem edgeOfArrowVertex_pre {B X : SSet.{v}} (s : (Δ[1] : SSet.{v}) �
   rw [functionSpaceVertexEquiv_pre, Equiv.symm_apply_apply]
   exact edgeOfArrowVertex_arrowVertex _
 
+private theorem edgeOfArrowVertex_comp_pre {E B X : SSet.{v}} (F : E ⟶ (ihom B).obj X)
+    (s : (Δ[1] : SSet.{v}) ⟶ B) (x : E _⦋0⦌) :
+    edgeOfArrowVertex ((F ≫ (pre s).app X).app (op ⦋0⦌) x) =
+      s ≫ (functionSpaceVertexEquiv B X).symm (F.app (op ⦋0⦌) x) :=
+  edgeOfArrowVertex_pre s (F.app (op ⦋0⦌) x)
+
+private theorem preservesSmallColimits_comp_pre {E A B X : SSet.{v}} [X.Quasicategory]
+    (hX : AdmitsSmallColimits.{u, v} X) {F : E ⟶ (ihom B).obj X}
+    (hF : PreservesSmallColimits.{u, v} F) (s : A ⟶ B) :
+    PreservesSmallColimits.{u, v} (F ≫ (pre s).app X) := by
+  have h : PreservesSmallColimits.{u, v} ((pre s).app X) := preservesSmallColimits_pre hX s
+  intro K _ c hc
+  exact (congrArg IsColimitDiagram (Category.assoc c F _)).mp (h _ (hF c hc))
+
 /-- A functor takes an edge to an equivalence if and only if it takes the corresponding arrow to
 an equivalence. -/
 private theorem isEquivalenceEdge_comp_iff_map {C D : SSet.{v}} [D.Quasicategory] (F : C ⟶ D)
@@ -110,7 +127,8 @@ private theorem isEquivalenceEdge_comp {C D : SSet.{v}} [C.Quasicategory] [D.Qua
     change IsIso ((mapHomotopyCategory F).map (homMk (Edge.mk' (SSet.yonedaEquiv m))))
     rw [IsEquivalenceEdge] at hm
     infer_instance
-  exact isIso_homMk_of_edge_eq _ _ rfl h
+  exact isIso_homMk_of_edge_eq ((Edge.mk' (SSet.yonedaEquiv m)).map F)
+    (Edge.mk' (SSet.yonedaEquiv (m ≫ F))) rfl h
 
 private theorem isPresentableQuasicategory_presheaves (A : SSet.{u}) [A.Quasicategory] :
     IsPresentableQuasicategory.{u, u + 1} (PresheafAmbient.presheaves.{u, u + 1} A) := by
@@ -128,21 +146,21 @@ theorem IsQuasicategoryLeftAdjoint.preservesSmallColimits_comp_iff {P Y X : SSet
     (adj : IsQuasicategoryLeftAdjoint R G) (hG : SimplicialMap.IsFullyFaithful G)
     (hP : AdmitsSmallColimits.{u, v} P) {f : Y ⟶ X} :
     PreservesSmallColimits.{u, v} (R ≫ f) ↔ PreservesSmallColimits.{u, v} f := by
-  refine ⟨fun h K _ q hq ↦ ?_, fun h K _ q hq ↦ ?_⟩
-  · obtain ⟨c, hcb, hc⟩ := hP ((simplicialRightConeDiagram.app K ≫ q) ≫ G)
+  refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
+  · intro K _ q hq
+    obtain ⟨c, hcb, hc⟩ := hP (K := K) ((simplicialRightConeDiagram.app K ≫ q) ≫ G)
     obtain ⟨hcR, _, _, E, hE, hE₀, _, hE₁, hEc⟩ := adj.localizationColimit hG _ c hcb hc
-    have h₁ : AreHomotopic (c ≫ R) (ι₁ ≫ E) := by
-      rw [← hE₀]
-      exact (areHomotopic_iff_functionSpaceIsoClass_eq _ _).2
-        (functionSpaceIsoClass_eq_of_cylinder E fun t ↦
-          (isIso_homMk_iff_nonempty_invStruct _).1 ((isEquivalenceCylinder_iff E).1 hE t))
+    have h₀ : AreHomotopic (ι₀ ≫ E) (ι₁ ≫ E) :=
+      (areHomotopic_iff_functionSpaceIsoClass_eq _ _).2 (functionSpaceIsoClass_eq_of_cylinder E
+        fun t ↦ (isIso_homMk_iff_nonempty_invStruct _).1 ((isEquivalenceCylinder_iff E).1 hE t))
+    have h₁ : AreHomotopic (c ≫ R) (ι₁ ≫ E) := hE₀ ▸ h₀
     have h₂ : AreHomotopic (c ≫ R) q :=
       h₁.trans (areHomotopic_of_isColimitDiagram_same_base hEc hq hE₁)
-    have h₃ := h c hc
-    rw [← Category.assoc] at h₃
+    have h₃ := (congrArg IsColimitDiagram (Category.assoc c R f)).mpr (h c hc)
     exact (isColimitDiagram_iff_of_areHomotopic (h₂.comp_right f)).1 h₃
-  · have h₁ := h _ (adj.isColimitDiagram_comp q hq)
-    rwa [Category.assoc] at h₁
+  · intro K _ q hq
+    exact (congrArg IsColimitDiagram (Category.assoc q R f)).mp
+      (h _ (adj.isColimitDiagram_comp q hq))
 
 /-- A functor which preserves small colimits commutes with small `κ`-filtered colimits. -/
 theorem isSmallKappaContinuous_of_preservesSmallColimits {C D : SSet.{v}} [C.Quasicategory]
@@ -150,6 +168,26 @@ theorem isSmallKappaContinuous_of_preservesSmallColimits {C D : SSet.{v}} [C.Qua
     (hF : PreservesSmallColimits.{u, v} F) {κ : Cardinal.{u}} (hκ : κ.IsRegular) :
     IsSmallKappaContinuous.{v, u, u} F κ :=
   ⟨⟨inferInstance, hκ, fun _ d ↦ hC d⟩, inferInstance, fun _ c hc ↦ hF c hc⟩
+
+/-- The functors in `Fun^L(P, X)` which take every arrow in `S` to an equivalence. -/
+private def invertingFunctors {P : SSet.{v}} (S : Set ((Δ[1] : SSet.{v}) ⟶ P)) (X : SSet.{v}) :
+    ObjectProperty (colimitPreservingFunctors.{u, v} P X : SSet.{v}).HomotopyCategory := fun x ↦
+  ∀ m ∈ S, IsEquivalenceEdge
+    (m ≫ (functionSpaceVertexEquiv P X).symm (HomotopyCategory.objEquiv x).val)
+
+private theorem invertingFunctors_mk {P X : SSet.{v}} {S : Set ((Δ[1] : SSet.{v}) ⟶ P)}
+    (x : (colimitPreservingFunctors.{u, v} P X : SSet.{v}) _⦋0⦌) :
+    invertingFunctors S X (HomotopyCategory.mk x) ↔
+      ∀ m ∈ S, IsEquivalenceEdge (m ≫ (functionSpaceVertexEquiv P X).symm x.val) :=
+  Iff.rfl
+
+private theorem precomp_app_val {P Y X : SSet.{v}} [P.Quasicategory] [Y.Quasicategory] {R : P ⟶ Y}
+    (hR : PreservesSmallColimits.{u, v} R)
+    (x : (colimitPreservingFunctors.{u, v} Y X : SSet.{v}) _⦋0⦌) :
+    (functionSpaceVertexEquiv P X).symm ((precomp R hR).app (op ⦋0⦌) x).val =
+      R ≫ (functionSpaceVertexEquiv Y X).symm x.val := by
+  have h : ((precomp R hR).app (op ⦋0⦌) x).val = ((pre R).app X).app (op ⦋0⦌) x.val := rfl
+  rw [h, Equiv.symm_apply_eq, ← functionSpaceVertexEquiv_pre, Equiv.apply_symm_apply]
 
 section
 
@@ -161,7 +199,7 @@ private theorem isIndAccessible_colimitPreservingFunctors_presheaves (A : SSet.{
     [A.Quasicategory] : IsIndAccessible.{u} (colimitPreservingFunctors.{u, u + 1}
       (PresheafAmbient.presheaves.{u, u + 1} A) X : SSet.{u + 1}) := by
   have := hX.quasicategory_ambient
-  have := colimitPreservingFunctors_quasicategory.{u, u + 1}
+  have hQ := colimitPreservingFunctors_quasicategory.{u, u + 1}
     (PresheafAmbient.presheaves.{u, u + 1} A) X
   let A' : SSet.{u + 1} := PresheafAmbient.ambientLift.{u, u + 1}.obj
     ((SSet.uliftFunctor.{u + 1, u}).obj A)
@@ -171,10 +209,114 @@ private theorem isIndAccessible_colimitPreservingFunctors_presheaves (A : SSet.{
   have h := (hX.functorSimplicialSet_of_small A').isPresentableQuasicategory.1
   have he := PresheafAmbient.categoricalEquivalences_yonedaRestriction.{u, u + 1} A
     (C := X) hX.admitsSmallColimits
-  rw [← colimitPreservingFunctors_presheaves_eq.{u, u + 1}] at he
+  rw [colimitPreservingFunctors_presheaves_eq.{u, u + 1}] at hQ ⊢
   obtain ⟨s, h₁, h₂⟩ := (categoricalEquivalences_iff_exists_inverse _).1 he
   exact isIndAccessible_iff.2 (h.of_categoricalEquivalences
     ((categoricalEquivalences_iff_exists_inverse s).2 ⟨_, h₂, h₁⟩))
+
+/-- The functors in `Fun^L(P, X)` which invert a small set of arrows form an accessible ∞-category,
+if `Fun^L(P, X)` is accessible. -/
+private theorem isIndAccessible_invertingFunctors {P : SSet.{u + 1}} [P.Quasicategory]
+    (hE : IsIndAccessible.{u} (colimitPreservingFunctors.{u, u + 1} P X : SSet.{u + 1}))
+    (S : Set ((Δ[1] : SSet.{u + 1}) ⟶ P)) [Small.{u} S] :
+    IsIndAccessible.{u} (fullSubcategory (colimitPreservingFunctors.{u, u + 1} P X : SSet.{u + 1})
+      (invertingFunctors S X) : SSet.{u + 1}) := by
+  have := hX.quasicategory_ambient
+  have hXc : AdmitsSmallColimits.{u} X := hX.admitsSmallColimits
+  have : (colimitPreservingFunctors.{u, u + 1} P X : SSet.{u + 1}).Quasicategory :=
+    colimitPreservingFunctors_quasicategory _ _
+  have hι : PreservesSmallColimits.{u} (colimitPreservingFunctors.{u, u + 1} P X).ι :=
+    preservesSmallColimits_colimitPreservingFunctors_ι P hXc
+  have hc (j : Shrink.{u} S) : PreservesSmallColimits.{u}
+      ((colimitPreservingFunctors.{u, u + 1} P X).ι ≫ (pre ((equivShrink S).symm j).1).app X) :=
+    preservesSmallColimits_comp_pre hXc hι _
+  have hP (x : (colimitPreservingFunctors.{u, u + 1} P X : SSet.{u + 1}) _⦋0⦌) :
+      invertingFunctors S X (HomotopyCategory.mk x) ↔ ∀ j : Shrink.{u} S,
+        IsEquivalenceEdge (edgeOfArrowVertex (((colimitPreservingFunctors.{u, u + 1} P X).ι ≫
+          (pre ((equivShrink S).symm j).1).app X).app (op ⦋0⦌) x)) := by
+    have h (m : (Δ[1] : SSet.{u + 1}) ⟶ P) : edgeOfArrowVertex
+        (((colimitPreservingFunctors.{u, u + 1} P X).ι ≫ (pre m).app X).app (op ⦋0⦌) x) =
+          m ≫ (functionSpaceVertexEquiv P X).symm x.val := edgeOfArrowVertex_comp_pre _ m x
+    rw [invertingFunctors_mk, (equivShrink S).symm.forall_congr_left, Subtype.forall]
+    simp only [h, Equiv.symm_symm, Equiv.symm_apply_apply]
+  exact (isIndAccessible_fullSubcategory_and_isAccessibleFunctor_ι_of_isEquivalenceEdge hE
+    (fun _ ↦ isIndAccessible_iff.2 hX.isPresentableQuasicategory.1)
+    (fun j ↦ ⟨AccessibleFunctorsDefinition.isAccessible_iff_isIndAccessible.2 hE, _,
+      isSmallKappaContinuous_of_preservesSmallColimits
+        (admitsSmallColimits_colimitPreservingFunctors P hXc) (hc j)
+        Cardinal.isRegular_aleph0⟩) hP).1
+
+omit hX in
+/-- A functor which preserves small colimits and inverts generators of the class inverted by the
+localization `R` factors through `R`, by a functor which preserves small colimits. -/
+private theorem exists_comp_areHomotopic {P : SSet.{u + 1}} [P.Quasicategory] [X.Quasicategory]
+    (hP : AdmitsSmallColimits.{u} P) (hXc : AdmitsSmallColimits.{u} X) {R : P ⟶ Y} {G : Y ⟶ P}
+    (adj : IsQuasicategoryLeftAdjoint R G) (hG : SimplicialMap.IsFullyFaithful G)
+    {S : Set ((Δ[1] : SSet.{u + 1}) ⟶ P)}
+    (hS : stronglySaturatedClosure.{u + 1, u} S = {m | IsEquivalenceEdge (m ≫ R)}) {t : P ⟶ X}
+    (ht : PreservesSmallColimits.{u} t) (htS : S ⊆ {m | IsEquivalenceEdge (m ≫ t)}) :
+    ∃ f : Y ⟶ X, PreservesSmallColimits.{u} f ∧ AreHomotopic (R ≫ f) t := by
+  have hL : IsLocalizationFunctor R := ⟨G, adj, hG⟩
+  have htR : InvertsLocalizationEdges R t := fun x y e he ↦ by
+    have h : SSet.yonedaEquiv.symm e.edge ∈ stronglySaturatedClosure.{u + 1, u} S := by
+      rw [hS]
+      exact (isEquivalenceEdge_comp_iff_map R e).2 he
+    exact (isEquivalenceEdge_comp_iff_map t e).1 (mem_stronglySaturatedClosure_iff.1 h _
+      (isStronglySaturated_equivalenceKernel t hP hXc ht) htS)
+  obtain ⟨y, ⟨e⟩⟩ := (hL.mem_essImage_precomposition_iff t).2 htR
+  obtain ⟨y, rfl⟩ := HomotopyCategory.objEquiv.symm.surjective y
+  obtain ⟨f, rfl⟩ := (functionSpaceVertexEquiv Y X).surjective y
+  have he : AreHomotopic (R ≫ f) t := by
+    refine (areHomotopic_iff_functionSpaceIsoClass_eq _ _).2 (Quotient.sound ⟨?_⟩)
+    have h := congrArg HomotopyCategory.mk (functionSpaceVertexEquiv_pre (C := X) R f)
+    exact (eqToIso h).symm ≪≫ e
+  refine ⟨f, (adj.preservesSmallColimits_comp_iff hG hP).1 ?_, he⟩
+  intro K _ c hc
+  exact (isColimitDiagram_iff_of_areHomotopic (he.comp_left c)).2 (ht c hc)
+
+/-- Composition with `R` is an equivalence onto the functors which invert the arrows in `S`, if every
+such functor factors through `R` up to homotopy. -/
+private theorem exists_categoricalEquivalences_invertingFunctors {P : SSet.{u + 1}} [P.Quasicategory]
+    {R : P ⟶ Y} (hR : PreservesSmallColimits.{u} R)
+    {S : Set ((Δ[1] : SSet.{u + 1}) ⟶ P)} (hSR : S ⊆ {m | IsEquivalenceEdge (m ≫ R)})
+    (hff : SimplicialMap.IsFullyFaithful ((pre R).app X))
+    (hf : ∀ t : P ⟶ X, PreservesSmallColimits.{u} t → S ⊆ {m | IsEquivalenceEdge (m ≫ t)} →
+      ∃ f : Y ⟶ X, PreservesSmallColimits.{u} f ∧ AreHomotopic (R ≫ f) t) :
+    ∃ g : (colimitPreservingFunctors.{u, u + 1} Y X : SSet.{u + 1}) ⟶
+      (fullSubcategory (colimitPreservingFunctors.{u, u + 1} P X : SSet.{u + 1})
+        (invertingFunctors S X) : SSet.{u + 1}), categoricalEquivalences g := by
+  have := hX.quasicategory_ambient
+  let E := colimitPreservingFunctors.{u, u + 1} P X
+  let F := colimitPreservingFunctors.{u, u + 1} Y X
+  let B := fullSubcategory (E : SSet.{u + 1}) (invertingFunctors S X)
+  have : (E : SSet.{u + 1}).Quasicategory := colimitPreservingFunctors_quasicategory _ _
+  have : (F : SSet.{u + 1}).Quasicategory := colimitPreservingFunctors_quasicategory _ _
+  have : (B : SSet.{u + 1}).Quasicategory := fullSubcategory_quasicategory _
+  have : ((ihom P).obj X).Quasicategory := functorSimplicialSet_quasicategory _ _
+  have : ((ihom Y).obj X).Quasicategory := functorSimplicialSet_quasicategory _ _
+  have hRB (x : (F : SSet.{u + 1}) _⦋0⦌) :
+      invertingFunctors S X (HomotopyCategory.mk ((precomp R hR).app (op ⦋0⦌) x)) := by
+    refine (invertingFunctors_mk _).2 fun m hm ↦ ?_
+    rw [precomp_app_val, ← Category.assoc]
+    exact isEquivalenceEdge_comp _ (hSR hm)
+  let g : (F : SSet.{u + 1}) ⟶ B := Subcomplex.lift (precomp R hR)
+    (range_le_fullSubcategory_of_vertices _ _ hRB)
+  have hg : g ≫ B.ι ≫ E.ι = F.ι ≫ (pre R).app X := by
+    rw [← Category.assoc, Subcomplex.lift_ι, precomp_ι]
+  refine ⟨g, categoricalEquivalences_of_isFullyFaithful_comp (i := B.ι ≫ E.ι)
+    (.comp (isFullyFaithful_fullSubcategory_ι _) (isFullyFaithful_fullSubcategory_ι _)) ?_
+    fun b ↦ ?_⟩
+  · rw [hg]
+    exact .comp (isFullyFaithful_fullSubcategory_ι _) hff
+  · obtain ⟨f, hfc, he⟩ := hf ((functionSpaceVertexEquiv P X).symm b.val.val)
+      ((mem_colimitPreservingFunctors_zero _).1 b.val.2)
+      fun m hm ↦ (mem_fullSubcategory_obj_zero (invertingFunctors S X) _).1 b.2 m hm
+    obtain ⟨e⟩ := nonempty_iso_functionSpaceVertexEquiv he
+    refine ⟨⟨functionSpaceVertexEquiv Y X f, (mem_colimitPreservingFunctors_zero _).2
+      ((Equiv.symm_apply_apply _ f).symm ▸ hfc)⟩, ?_⟩
+    rw [hg]
+    refine ⟨eqToIso (congrArg HomotopyCategory.mk (functionSpaceVertexEquiv_pre (C := X) R f)) ≪≫
+      e ≪≫ eqToIso (congrArg HomotopyCategory.mk (Equiv.apply_symm_apply _ _))⟩
 
 /-- **HTT Proposition 5.5.3.8, for functors from a localization of presheaves to an ∞-topos.** Let
 `X` be an ∞-topos, and let the accessible ∞-category `Y` be a localization of the presheaves on a
@@ -190,98 +332,32 @@ theorem IsInfinityTopos.isIndAccessible_colimitPreservingFunctors (hY : IsIndAcc
         (colimitPreservingFunctors.{u, u + 1} Y X).ι := by
   have := hX.quasicategory_ambient
   have hXc : AdmitsSmallColimits.{u} X := hX.admitsSmallColimits
-  let P := PresheafAmbient.presheaves.{u, u + 1} A
-  have hP : IsPresentableQuasicategory.{u, u + 1} P := isPresentableQuasicategory_presheaves A
-  let E := colimitPreservingFunctors.{u, u + 1} P X
-  let F := colimitPreservingFunctors.{u, u + 1} Y X
-  have : (E : SSet.{u + 1}).Quasicategory := colimitPreservingFunctors_quasicategory _ _
-  have : (F : SSet.{u + 1}).Quasicategory := colimitPreservingFunctors_quasicategory _ _
-  have : ((ihom P).obj X).Quasicategory := functorSimplicialSet_quasicategory _ _
-  have : ((ihom Y).obj X).Quasicategory := functorSimplicialSet_quasicategory _ _
-  have hE : IsIndAccessible.{u} (E : SSet.{u + 1}) :=
-    isIndAccessible_colimitPreservingFunctors_presheaves hX A
-  have hEι : PreservesSmallColimits.{u} E.ι :=
-    preservesSmallColimits_colimitPreservingFunctors_ι P hXc
+  have hP : IsPresentableQuasicategory.{u, u + 1} (PresheafAmbient.presheaves.{u, u + 1} A) :=
+    isPresentableQuasicategory_presheaves A
   have hR : PreservesSmallColimits.{u} R := fun q hq ↦ adj.isColimitDiagram_comp q hq
-  have hYc : AdmitsSmallColimits.{u} Y := admitsSmallColimits_of_isLocalizationFunctor
-    ⟨G, adj, hG⟩ hP.2
+  have hYc : AdmitsSmallColimits.{u} Y :=
+    admitsSmallColimits_of_isLocalizationFunctor adj hG hP.2
   -- The arrows inverted by `R` are generated by a small set `S`.
   obtain ⟨S, _, hSR, hS⟩ := isSmallGeneratedStronglySaturated_of_mem_iff_isEquivalenceEdge_comp hP
     (isIndAccessible_iff.1 hY) (G := R) ⟨Cardinal.aleph0, ⟨inferInstance, inferInstance,
       Cardinal.isRegular_aleph0, fun _ d ↦ hP.2 d, fun _ c hc ↦ hR c hc⟩⟩
     (W := {m | IsEquivalenceEdge (m ≫ R)}) (fun _ ↦ Iff.rfl)
-    (isStronglySaturated_equivalenceKernel hP.2 hYc hR)
-  let s (j : Shrink.{u} S) : (Δ[1] : SSet.{u + 1}) ⟶ P := ((equivShrink S).symm j).1
-  let M (j : Shrink.{u} S) : (E : SSet.{u + 1}) ⟶ (ihom (Δ[1] : SSet.{u + 1})).obj X :=
-    E.ι ≫ (pre (s j)).app X
-  have hM (j) (x : (E : SSet.{u + 1}) _⦋0⦌) : edgeOfArrowVertex ((M j).app (op ⦋0⦌) x) =
-      s j ≫ (functionSpaceVertexEquiv P X).symm x.val := edgeOfArrowVertex_pre _ _
-  let Q : ObjectProperty (E : SSet.{u + 1}).HomotopyCategory := fun x ↦
-    ∀ j, IsEquivalenceEdge (edgeOfArrowVertex ((M j).app (op ⦋0⦌) (HomotopyCategory.objEquiv x)))
-  let B := fullSubcategory (E : SSet.{u + 1}) Q
-  have : (B : SSet.{u + 1}).Quasicategory := fullSubcategory_quasicategory _
-  have hB : IsIndAccessible.{u} (B : SSet.{u + 1}) :=
-    (isIndAccessible_fullSubcategory_and_isAccessibleFunctor_ι_of_isEquivalenceEdge hE
-      (fun _ ↦ isIndAccessible_iff.2 hX.isPresentableQuasicategory.1) (M := M)
-      (fun j ↦ ⟨AccessibleFunctorsDefinition.isAccessible_iff_isIndAccessible.2 hE, _,
-        isSmallKappaContinuous_of_preservesSmallColimits
-          (admitsSmallColimits_colimitPreservingFunctors P hXc)
-          (fun c hc ↦ preservesSmallColimits_pre hXc (s j) _ (hEι c hc))
-          Cardinal.isRegular_aleph0⟩) fun _ ↦ Iff.rfl).1
-  -- Composition with `R` lands in the subcategory `B`.
-  have hRB (x : (F : SSet.{u + 1}) _⦋0⦌) :
-      (precomp R hR).app (op ⦋0⦌) x ∈ B.obj (op ⦋0⦌) := by
-    refine (mem_fullSubcategory_obj_zero Q _).2 fun j ↦ ?_
-    change IsEquivalenceEdge (edgeOfArrowVertex ((M j).app (op ⦋0⦌) _))
-    have h : ((precomp R hR).app (op ⦋0⦌) x).val =
-        functionSpaceVertexEquiv P X (R ≫ (functionSpaceVertexEquiv Y X).symm x.val) := by
-      rw [← functionSpaceVertexEquiv_pre, Equiv.apply_symm_apply]
-      exact ConcreteCategory.congr_hom (congr_app (precomp_ι R hR) (op ⦋0⦌)) x
-    rw [hM, h, Equiv.symm_apply_apply, ← Category.assoc]
-    exact isEquivalenceEdge_comp _ (hSR ((equivShrink S).symm j).2)
-  let g : (F : SSet.{u + 1}) ⟶ B := Subcomplex.lift (precomp R hR)
-    (range_le_fullSubcategory_of_vertices _ _ fun x ↦
-      (mem_fullSubcategory_obj_zero Q _).1 (hRB x))
-  have hg : g ≫ B.ι ≫ E.ι = F.ι ≫ (pre R).app X := by
-    rw [← Category.assoc, Subcomplex.lift_ι, precomp_ι]
-  have hL : IsLocalizationFunctor R := ⟨G, adj, hG⟩
-  have hgeq : categoricalEquivalences g := by
-    refine categoricalEquivalences_of_isFullyFaithful_comp (i := B.ι ≫ E.ι)
-      (.comp (isFullyFaithful_fullSubcategory_ι _) (isFullyFaithful_fullSubcategory_ι _)) ?_
-      fun b ↦ ?_
-    · rw [hg]
-      exact .comp (isFullyFaithful_fullSubcategory_ι _) (hL.precomposition_isFullyFaithful X)
-    · let t := (functionSpaceVertexEquiv P X).symm b.val.val
-      have ht : functionSpaceVertexEquiv P X t = b.val.val := Equiv.apply_symm_apply _ _
-      have htc : PreservesSmallColimits.{u} t := (mem_colimitPreservingFunctors_zero _).1 b.val.2
-      have htS : S ⊆ {m | IsEquivalenceEdge (m ≫ t)} := fun m hm ↦ by
-        have h := (mem_fullSubcategory_obj_zero Q _).1 b.2 (equivShrink S ⟨m, hm⟩)
-        change IsEquivalenceEdge (edgeOfArrowVertex ((M _).app (op ⦋0⦌) b.val)) at h
-        rw [hM] at h
-        simpa only [s, Equiv.symm_apply_apply] using h
-      have htR : InvertsLocalizationEdges R t := fun x y e he ↦ by
-        have h : SSet.yonedaEquiv.symm e.edge ∈ stronglySaturatedClosure.{u + 1, u} S := by
-          rw [hS]
-          exact (isEquivalenceEdge_comp_iff_map R e).2 he
-        exact (isEquivalenceEdge_comp_iff_map t e).1 (mem_stronglySaturatedClosure_iff.1 h _
-          (isStronglySaturated_equivalenceKernel hP.2 hXc htc) htS)
-      obtain ⟨y, ⟨e⟩⟩ := (hL.mem_essImage_precomposition_iff t).2 htR
-      obtain ⟨y, rfl⟩ := HomotopyCategory.objEquiv.symm.surjective y
-      obtain ⟨f, rfl⟩ := (functionSpaceVertexEquiv Y X).surjective y
-      have he : AreHomotopic (R ≫ f) t := by
-        refine (areHomotopic_iff_functionSpaceIsoClass_eq _ _).2 (Quotient.sound ⟨?_⟩)
-        have h := congrArg HomotopyCategory.mk (functionSpaceVertexEquiv_pre (K := X) R f)
-        exact (eqToIso h).symm ≪≫ e
-      have hf : PreservesSmallColimits.{u} f :=
-        (adj.preservesSmallColimits_comp_iff hG hP.2).1 fun c hc ↦
-          (isColimitDiagram_iff_of_areHomotopic (he.comp_left c)).2 (htc c hc)
-      refine ⟨⟨functionSpaceVertexEquiv Y X f, (mem_colimitPreservingFunctors_zero _).2
-        ((Equiv.symm_apply_apply _ f).symm ▸ hf)⟩, ?_⟩
-      rw [hg]
-      exact ⟨e ≪≫ eqToIso (congrArg HomotopyCategory.mk ht)⟩
-  obtain ⟨g', h₁, h₂⟩ := (categoricalEquivalences_iff_exists_inverse g).1 hgeq
-  have hF : IsIndAccessible.{u} (F : SSet.{u + 1}) := isIndAccessible_iff.2
-    ((isIndAccessible_iff.1 hB).of_categoricalEquivalences
+    (isStronglySaturated_equivalenceKernel R hP.2 hYc hR)
+  have hB := isIndAccessible_invertingFunctors hX
+    (isIndAccessible_colimitPreservingFunctors_presheaves hX A) S
+  have : (colimitPreservingFunctors.{u, u + 1} Y X : SSet.{u + 1}).Quasicategory :=
+    colimitPreservingFunctors_quasicategory _ _
+  obtain ⟨g, hg⟩ := exists_categoricalEquivalences_invertingFunctors hX hR hSR
+    (IsLocalizationFunctor.precomposition_isFullyFaithful ⟨G, adj, hG⟩ X)
+    fun t ht htS ↦ exists_comp_areHomotopic hP.2 hXc adj hG hS ht htS
+  have : (fullSubcategory (colimitPreservingFunctors.{u, u + 1} _ X : SSet.{u + 1})
+      (invertingFunctors S X) : SSet.{u + 1}).Quasicategory := by
+    have := colimitPreservingFunctors_quasicategory.{u, u + 1}
+      (PresheafAmbient.presheaves.{u, u + 1} A) X
+    exact fullSubcategory_quasicategory _
+  obtain ⟨g', h₁, h₂⟩ := (categoricalEquivalences_iff_exists_inverse g).1 hg
+  have hF : IsIndAccessible.{u} (colimitPreservingFunctors.{u, u + 1} Y X : SSet.{u + 1}) :=
+    isIndAccessible_iff.2 ((isIndAccessible_iff.1 hB).of_categoricalEquivalences
       ((categoricalEquivalences_iff_exists_inverse g').2 ⟨g, h₂, h₁⟩))
   exact ⟨hF, AccessibleFunctorsDefinition.isAccessible_iff_isIndAccessible.2 hF, _,
     isSmallKappaContinuous_of_preservesSmallColimits
