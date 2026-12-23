@@ -1666,3 +1666,4 @@ public import HigherToposTheory.Chapter6.SphereHomotopyGroupsZero
 public import HigherToposTheory.Chapter6.LocalMorphismClasses.Core
 public import HigherToposTheory.Chapter6.LocalMorphismClasses.ShapeHelpers
 public import HigherToposTheory.Chapter6.LocalMorphismClasses
+public import HigherToposTheory.Chapter6.ElementaryToposCartesianClosed
