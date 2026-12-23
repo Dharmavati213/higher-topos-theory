@@ -1665,3 +1665,4 @@ public import HigherToposTheory.Chapter6.SphereHomotopyGroupsInverseImage
 public import HigherToposTheory.Chapter6.SphereHomotopyGroupsZero
 public import HigherToposTheory.Chapter6.ElementaryToposCartesianClosed
 public import HigherToposTheory.Chapter5.PresentableSubcategories
+public import HigherToposTheory.Chapter5.PresentableFibrations
