@@ -17,6 +17,31 @@ import LeanFormalizations.Quasicategories.SubcomplexRangePushout
 
 /-!
 # Simplicial homotopy groups and pointed spheres
+
+Let `X` be a Kan complex, `x` a vertex of `X` and `n : ℕ`. The simplicial homotopy group
+`SimplicialHomotopyGroup X n x` consists of the classes of `n`-simplices with boundary at `x`. We
+compare it with the maps `∂Δ[n + 1] ⟶ X` which send the last vertex to `x`.
+
+- `fibration_evalAtVertex`: evaluation of maps into a Kan complex at a vertex is a Kan fibration.
+- `SimplicialHomotopyGroup.pointedSpheres`: the space of maps `∂Δ[n + 1] ⟶ X` which send the last
+  vertex to `x`, as the fibre of the evaluation.
+- `SimplicialHomotopyGroup.equivPointedSpheres`: the bijection of `πₙ(X, x)` with the set of path
+  components of this space.
+- `SimplicialHomotopyGroup.equivPointedSpheres_mk`: it sends the class of a simplex `p` to the
+  sphere whose last face is `p` and whose other faces are constant
+  (`SimplicialHomotopyGroup.exists_pointedSphereMap`).
+- `SimplicialHomotopyGroup.eq_equivPointedSpheres_one`: a pointed sphere which is freely homotopic
+  to a constant map corresponds to the neutral element.
+
+## Method
+
+A combinatorial homotopy, that is, an `(n + 1)`-simplex, gives a homotopy relative to the boundary
+along a map `Δ[n] ⊗ Δ[1] ⟶ Δ[n + 1]`. The converse is
+`SimplicialHomotopyGroup.mk_eq_mk_of_homotopy`. So `πₙ(X, x)` is the set of components of the space
+of simplices with constant boundary. The boundary `∂Δ[n + 1]` is the union of the last horn and the
+last face. Hence this space is the fibre of the restriction from pointed spheres to pointed maps of
+the horn. The restriction is a Kan fibration over a contractible Kan complex, because the last
+vertex is anodyne in the horn.
 -/
 
 public section
@@ -121,7 +146,8 @@ private theorem boundary_isPushout (n : ℕ) :
     infer_instance
   refine Subcomplex.isPushout_of_range_sup_inf w (horn_sup_face n) ?_
   rw [w.w, show Subcomplex.range (SSet.horn.{u} (n + 1) (Fin.last (n + 1))).ι = _ from
-    Subfunctor.range_ι _, ← LeanFormalizations.Quasicategories.image_preimage_eq_inf_range, horn_preimage_face,
+    Subfunctor.range_ι _, ←
+    LeanFormalizations.Quasicategories.image_preimage_eq_inf_range, horn_preimage_face,
     Subcomplex.image_eq_range]
 
 private theorem isPullback_pre {A B C D : SSet.{u}} {f : A ⟶ B} {g : A ⟶ C} {a : B ⟶ D}
@@ -387,8 +413,9 @@ private theorem pre_evalAtVertex {A A' T : SSet.{u}} (i : A ⟶ A') (k : A _⦋0
 
 private theorem bijective_mapπ₀ {X Y : SSet.{u}} {f : X ⟶ Y}
     (hf : HasSimplicialHomotopyInverse f) : Function.Bijective (mapπ₀ f) :=
-  (isIso_iff_bijective (π₀Functor.map f)).mp (simplicialGeometricWeakEquivalences_invertedBy_components f
-    (simplicialGeometricWeakEquivalences_of_homotopyInverse hf))
+  (isIso_iff_bijective (π₀Functor.map f)).mp
+    (simplicialGeometricWeakEquivalences_invertedBy_components f
+      (simplicialGeometricWeakEquivalences_of_homotopyInverse hf))
 
 /-- The last vertex of the last horn. -/
 private def hornVertex (n : ℕ) : (Λ[n + 1, Fin.last (n + 1)] : SSet.{u}) _⦋0⦌ :=

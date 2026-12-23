@@ -1405,6 +1405,7 @@ public import HigherToposTheory.Chapter5.JoyalHomotopyPullbacks
 public import HigherToposTheory.Chapter7.KSheafLocality
 public import HigherToposTheory.Chapter7.OpenInfSheaves
 public import HigherToposTheory.Chapter7.SpacesPointClasses
+public import HigherToposTheory.Chapter7.SpacesSphereHomotopyGroups
 public import HigherToposTheory.Chapter7.SheafSliceLimits
 public import HigherToposTheory.Chapter7.SheafPullbackSections
 public import HigherToposTheory.Chapter7.FibreLocalFillers
@@ -1499,6 +1500,7 @@ public import HigherToposTheory.Chapter7.StalkFunctors
 public import HigherToposTheory.Chapter7.StalkwiseEquivalences
 public import HigherToposTheory.Chapter5.IndObjects
 public import HigherToposTheory.Foundations.SimplicialHomotopyGroups
+public import HigherToposTheory.Foundations.SimplicialHomotopyGroupsPointedSpheres
 public import HigherToposTheory.Foundations.HomotopyAdditionTheorem
 public import HigherToposTheory.Foundations.SimplicialHomotopyInvariance
 public import HigherToposTheory.Foundations.SimplicialHomotopyFibration
