@@ -1063,6 +1063,7 @@ public import HigherToposTheory.Chapter2.UndercategoryFiberFullFaithfulness
 public import HigherToposTheory.Chapter4.EquivalenceCoreAdjunction
 public import HigherToposTheory.Chapter4.CoherentRealizationProducts
 public import HigherToposTheory.Chapter4.FullSubcategoryFactorization
+public import HigherToposTheory.Chapter4.FullSubcategoryIsofibration
 public import HigherToposTheory.Chapter4.FullVertexImageFunctor
 public import HigherToposTheory.Chapter4.NecklaceMaps
 public import HigherToposTheory.Chapter4.NecklaceCubes
@@ -1451,6 +1452,7 @@ public import HigherToposTheory.Chapter7.ClosedSubspaceSheaves
 public import HigherToposTheory.Chapter7.ClosedSubspaceClosedComplement
 public import HigherToposTheory.Chapter5.AdjunctionEquivalences
 public import HigherToposTheory.Chapter7.LeftAdjointableReflections
+public import HigherToposTheory.Chapter7.LeftAdjointableFullSubcategories
 public import HigherToposTheory.Chapter7.PosetColimitTransitivity
 public import HigherToposTheory.Chapter7.KSheafRestriction
 public import HigherToposTheory.Chapter7.ClosedBaseChange
@@ -1660,6 +1662,8 @@ public import HigherToposTheory.Chapter7.EffectiveEpimorphismZeroTruncation
 public import HigherToposTheory.Chapter6.SaturatedPushoutSquares
 public import HigherToposTheory.Chapter7.ClosedSubtoposLocalization
 public import HigherToposTheory.Chapter7.ClosedSubtoposSheaves
+public import HigherToposTheory.Chapter7.ClosedSubtoposPullback
+public import HigherToposTheory.Chapter7.ClosedSubtoposPullbackSheaves
 public import HigherToposTheory.Chapter6.CotopologicalLocalizations
 public import HigherToposTheory.Chapter6.CotopologicalEffectiveEpimorphisms
 public import HigherToposTheory.Chapter6.SliceProducts
