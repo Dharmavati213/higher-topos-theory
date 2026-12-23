@@ -1121,40 +1121,6 @@ example : List Lean.Name :=
     ``HigherToposTheory.coherentMarkedStraightening_map_projectiveTrivialCofibration,
     ``HigherToposTheory.identityStraighteningProjectiveLift_kan_exact]
 
--- TopologicalStronglySaturated
-example : List Lean.Name :=
-  [``HigherToposTheory.SubobjectVertex,
-    ``HigherToposTheory.Subobject,
-    ``HigherToposTheory.SubobjectVertex.arrow,
-    ``HigherToposTheory.SubobjectVertex.arrow_mem_monomorphismArrows,
-    ``HigherToposTheory.SubobjectVertex.ofArrow,
-    ``HigherToposTheory.IsTopologicalStronglySaturated,
-    ``HigherToposTheory.IsTopologicalStronglySaturated.stronglySaturatedClosure_inter_monomorphisms,
-    ``HigherToposTheory.IsTopologicalLocalization,
-    ``HigherToposTheory.isStableUnderSmallColimits_monomorphism_in_saturated,
-    ``HigherToposTheory.small_subobject_of_generatesUnderSmallColimits,
-    ``HigherToposTheory.IsTopologicalStronglySaturated.exists_small_monomorphism_generators_of_small_subobjects,
-    ``HigherToposTheory.IsTopologicalStronglySaturated.exists_small_monomorphism_generators,
-    ``HigherToposTheory.IsTopologicalStronglySaturated.exists_small_monomorphism_generators_of_locallySmall,
-    ``HigherToposTheory.IsTopologicalStronglySaturated.exists_small_monomorphism_generators_of_localization_printedPresheaves,
-    ``HigherToposTheory.IsInfinityTopos.hasSmallUniversalColimits,
-    ``HigherToposTheory.IsInfinityTopos.exists_small_monomorphism_generators,
-    ``HigherToposTheory.IsInfinityTopos.isSmallGeneratedStronglySaturated,
-    ``HigherToposTheory.IsInfinityTopos.exists_small_monomorphism_generators_of_topologicalLocalization]
-
--- TopologicalLocalizations (HTT 6.2.1.6)
-example : List Lean.Name :=
-  [``HigherToposTheory.IsKappaAccessibleQuasicategory.exists_small_generators,
-    ``HigherToposTheory.IsTopologicalStronglySaturated.exists_small_monomorphism_generators_of_isKappaAccessible,
-    ``HigherToposTheory.isLeftExact_of_isTopologicalLocalization,
-    ``HigherToposTheory.isAccessible_of_isTopologicalLocalization,
-    ``HigherToposTheory.isAccessible_and_isLeftExact_of_isTopologicalLocalization,
-    ``HigherToposTheory.isAccessibleOfSize_and_isLeftExact_of_isTopologicalLocalization,
-    ``HigherToposTheory.isLocal_invertedArrows_iff_isIso_unit,
-    ``HigherToposTheory.isLocal_invertedArrows_iff_mem_essImage,
-    ``HigherToposTheory.isSmallKappaContinuous_of_isSmallGeneratedStronglySaturated,
-    ``HigherToposTheory.exists_isKappaCompactObject_of_isKappaAccessibleQuasicategory,
-    ``HigherToposTheory.exists_forall_isKappaCompactObject_of_small]
 -- DuggerPresheafPresentation
 example : List Lean.Name :=
   [ ``HigherToposTheory.WeakExponentialLimit.cofReplacement
@@ -1517,3 +1483,40 @@ example : List Lean.Name :=
     ``isRightAnodyne_of_section_fixedHomotopy,
     ``exists_fiberwiseHomotopy_section_not_leftAnodyne,
     ``exists_fiberwiseHomotopy_section_not_rightAnodyne]
+
+-- TopologicalStronglySaturated
+example : List Lean.Name :=
+  [``HigherToposTheory.SubobjectVertex,
+    ``HigherToposTheory.Subobject,
+    ``HigherToposTheory.SubobjectVertex.arrow,
+    ``HigherToposTheory.SubobjectVertex.arrow_mem_monomorphismArrows,
+    ``HigherToposTheory.SubobjectVertex.ofArrow,
+    ``HigherToposTheory.IsTopologicalStronglySaturated,
+    ``HigherToposTheory.IsTopologicalStronglySaturated.stronglySaturatedClosure_inter_monomorphisms,
+    ``HigherToposTheory.IsTopologicalLocalization,
+    ``HigherToposTheory.isStableUnderSmallColimits_monomorphism_in_saturated,
+    ``HigherToposTheory.small_subobject_of_generatesUnderSmallColimits,
+    ``HigherToposTheory.IsTopologicalStronglySaturated.exists_small_monomorphism_generators_of_small_subobjects,
+    ``HigherToposTheory.IsTopologicalStronglySaturated.exists_small_monomorphism_generators,
+    ``HigherToposTheory.IsTopologicalStronglySaturated.exists_small_monomorphism_generators_of_locallySmall,
+    ``HigherToposTheory.IsTopologicalStronglySaturated.exists_small_monomorphism_generators_of_localization_printedPresheaves,
+    ``HigherToposTheory.exists_small_generators_of_accessible,
+    ``HigherToposTheory.IsTopologicalStronglySaturated.exists_small_monomorphism_generators_of_accessible,
+    ``HigherToposTheory.IsTopologicalStronglySaturated.exists_small_monomorphism_generators_of_presentable,
+    ``HigherToposTheory.IsInfinityTopos.exists_small_monomorphism_generators,
+    ``HigherToposTheory.IsInfinityTopos.isSmallGeneratedStronglySaturated,
+    ``HigherToposTheory.IsInfinityTopos.exists_small_monomorphism_generators_of_topologicalLocalization]
+
+-- TopologicalLocalizations (HTT 6.2.1.6)
+example : List Lean.Name :=
+  [``HigherToposTheory.IsKappaAccessibleQuasicategory.exists_small_generators,
+    ``HigherToposTheory.IsTopologicalStronglySaturated.exists_small_monomorphism_generators_of_isKappaAccessible,
+    ``HigherToposTheory.isLeftExact_of_isTopologicalLocalization,
+    ``HigherToposTheory.isAccessible_of_isTopologicalLocalization,
+    ``HigherToposTheory.isAccessible_and_isLeftExact_of_isTopologicalLocalization,
+    ``HigherToposTheory.isAccessibleOfSize_and_isLeftExact_of_isTopologicalLocalization,
+    ``HigherToposTheory.isLocal_invertedArrows_iff_isIso_unit,
+    ``HigherToposTheory.isLocal_invertedArrows_iff_mem_essImage,
+    ``HigherToposTheory.isSmallKappaContinuous_of_isSmallGeneratedStronglySaturated,
+    ``HigherToposTheory.exists_isKappaCompactObject_of_isKappaAccessibleQuasicategory,
+    ``HigherToposTheory.exists_forall_isKappaCompactObject_of_small]
