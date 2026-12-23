@@ -32,7 +32,7 @@ example (X : Type (u + 1)) [TopologicalSpace X] [Small.{u} X]
 /-- The finite matching shapes: in every degree some finite simplicial set is weakly equivalent
 to the outgoing comma shape of the coskeleton. -/
 example (n : ℕ) : ∃ (K : SSet.{u}) (_ : K.Finite) (g : K ⟶
-    PointwiseKanExtension.rightCommaLink (diagramDegreeAtMost.{u} (matchingDegree n))
+    PointwiseKanExtension.rightCommaLink (diagramDegreeAtMost.{u} (coskeletonPrevDegree n))
       (CechTruncation.degreeVertex.{u} n)), simplicialGeometricWeakEquivalences g :=
   exists_finite_weakEquivalence_rightCommaLink _ n
 

@@ -1478,15 +1478,48 @@ example : List Lean.Name :=
     ``exists_fiberwiseHomotopy_section_not_leftAnodyne,
     ``exists_fiberwiseHomotopy_section_not_rightAnodyne]
 
--- Hypercoverings
+-- Hypercoverings (HTT Definition 6.5.3.2 & Remark 6.5.3.3)
 example : List Lean.Name :=
-  [``Hypercovering.matchingDegree,
-    ``Hypercovering.matchingEdge,
-    ``Hypercovering.matchingEdge_source,
-    ``Hypercovering.nonempty_unit,
-    ``IsInfinityTopos.admitsCountableLimits,
-    ``IsHypercovering,
-    ``IsEffectiveHypercovering]
+  [``HigherToposTheory.coskeletonPrevDegree,
+    ``HigherToposTheory.simplexVertex,
+    ``HigherToposTheory.evalAtDegree,
+    ``HigherToposTheory.SimplicialObjectIn.faceMap,
+    ``HigherToposTheory.SimplicialObjectIn.face₀,
+    ``HigherToposTheory.SimplicialObjectIn.face₁,
+    ``HigherToposTheory.SimplicialObjectIn.edgeAtDegree,
+    ``HigherToposTheory.IsCoskeletonUnit,
+    ``HigherToposTheory.IsCoskeletonUnit.exists_iso_comp,
+    ``HigherToposTheory.IsCoskeletonUnit.areHomotopic_degree,
+    ``HigherToposTheory.IsCoskeletonUnit.isEffectiveEpimorphism_degree_iff,
+    ``HigherToposTheory.isCoskeletonUnit_adjunctionUnit,
+    ``HigherToposTheory.IsHypercovering,
+    ``HigherToposTheory.IsEffectiveHypercovering,
+    ``HigherToposTheory.IsEffectiveHypercovering.isHypercovering,
+    ``HigherToposTheory.isHypercovering_iff_of_units,
+    ``HigherToposTheory.isHypercovering_iff_forall_rightExtension,
+    ``HigherToposTheory.IsInfinityTopos.admitsCountableLimits,
+    ``HigherToposTheory.IsEffectiveHypercovering.isFinal_of_isGeometricRealization,
+    ``HigherToposTheory.isEffectiveHypercovering_iff_of_isGeometricRealization,
+    ``HigherToposTheory.isPointwiseRightKan_bot_iff,
+    ``HigherToposTheory.isCoskeletonUnit_bot_iff,
+    ``HigherToposTheory.isFinal_of_isCoskeletonUnit_bot,
+    ``HigherToposTheory.isFinal_coskeleton_bot_degree_zero,
+    ``HigherToposTheory.isHypercovering_degree_zero_iff,
+    ``HigherToposTheory.IsHypercovering.isEffectiveEpimorphism_to_isFinal,
+    ``HigherToposTheory.zeroProductConeIndex,
+    ``HigherToposTheory.simplicialProductCone,
+    ``HigherToposTheory.isPointwiseRightKan_zero_iff,
+    ``HigherToposTheory.isProductDiagram_and_isIso_degree_zero_of_isCoskeletonUnit_zero,
+    ``HigherToposTheory.areHomotopic_coskeletonUnit_zero_degree_one,
+    ``HigherToposTheory.IsHypercovering.isEffectiveEpimorphism_to_binaryProduct,
+    ``HigherToposTheory.isHypercovering_degree_one_iff,
+    ``HigherToposTheory.IsPointwiseRightKan.precomp_of_range_eq_fullSubcategory,
+    ``HigherToposTheory.isPointwiseRightKan_iff_of_middleExtension,
+    ``HigherToposTheory.IsPointwiseRightKan.of_le,
+    ``HigherToposTheory.isPointwiseRightKan_zero_of_isCechNerve_isFinal,
+    ``HigherToposTheory.isHypercovering_of_isCechNerveOf_isFinal,
+    ``HigherToposTheory.isEffectiveHypercovering_of_isCechNerveOf_isFinal,
+    ``HigherToposTheory.isEffectiveHypercovering_const_of_isFinal]
 
 -- InfinityConnectiveFiniteLimits
 example : List Lean.Name :=
@@ -1502,6 +1535,7 @@ example : List Lean.Name :=
 -- ConstantHypercoverings
 example : List Lean.Name :=
   [``Hypercovering.exists_finite_weakEquivalence_rightCommaLink,
-    ``Hypercovering.matchingEdge_target,
+    ``Hypercovering.simplexVertex_eq_degreeVertex,
+    ``Hypercovering.evalAtDegree_coskeleton,
     ``Hypercovering.exists_isLimitDiagram_const,
     ``IsInfinityTopos.isHypercovering_const]

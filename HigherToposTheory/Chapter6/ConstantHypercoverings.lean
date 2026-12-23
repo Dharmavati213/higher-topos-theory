@@ -25,7 +25,8 @@ simplicial object at `U` is a hypercovering.
   set.
 - `Hypercovering.exists_isLimitDiagram_const`: for a constant simplicial object at `U`, the target
   of `Uₙ ⟶ (coskₙ₋₁ U•)ₙ` is the cone point of a limit cone over a finite diagram constant at `U`.
-- `IsInfinityTopos.isHypercovering_const`: HTT Lemma 6.5.3.5.
+- `IsInfinityTopos.isHypercovering_const`: HTT Lemma 6.5.3.5, for the hypercoverings of
+  `HigherToposTheory.IsHypercovering`.
 
 ## Proof
 
@@ -204,33 +205,43 @@ theorem exists_finite_weakEquivalence_rightCommaLink (k : WithBot ℕ) (n : ℕ)
       (simplicialGeometricWeakEquivalences_nerveMap_of_isEquivalence _)
       (MorphismProperty.of_isIso _ _)
 
-/-- The target of the unit map `Uₙ ⟶ (coskₙ₋₁ U•)ₙ` is the value at `[n]` of the right extension
-of the truncation of `U•`. -/
-theorem matchingEdge_target {X : SSet.{u}} (n : ℕ) (R : RightExtension (matchingDegree n) X)
+/-- The vertex `[n]` of `N(Δ)ᵒᵖ`, in the two forms used by the coskeleton and by `evalAtDegree`. -/
+theorem simplexVertex_eq_degreeVertex (n : ℕ) :
+    simplexVertex.{u} n = CechTruncation.degreeVertex.{u} n := by
+  apply SSet.opObjEquiv.injective
+  unfold simplexVertex
+  erw [Equiv.apply_symm_apply]
+  exact (ComposableArrows.ext₀ (nerveOpIso_hom_app_obj _ _ 0)).symm
+
+/-- The degree-`n` value of the coskeleton of a simplicial object is the value at `[n]` of the
+right extension of its truncation. -/
+theorem evalAtDegree_coskeleton {X : SSet.{u}} (n : ℕ) (R : RightExtension (coskeletonPrevDegree n) X)
     (U : SimplicialObjectIn X) :
-    (evalAtVertex (CechTruncation.degreeVertex.{u} n) X).app (op ⦋0⦌)
-        ((restriction (matchingDegree n) X ≫ R.extension).app (op ⦋0⦌) (vertex U)) =
+    (evalAtDegree X n).app (op ⦋0⦌)
+        ((restriction (coskeletonPrevDegree n) X ≫ R.extension).app (op ⦋0⦌)
+          (functionSpaceVertexEquiv _ X U)) =
       (R.diagram (inclusion _ ≫ U)).app (op ⦋0⦌) (CechTruncation.degreeVertex.{u} n) := by
-  have hv : (restriction (matchingDegree n) X ≫ R.extension).app (op ⦋0⦌) (vertex U) =
+  have hv : (restriction (coskeletonPrevDegree n) X ≫ R.extension).app (op ⦋0⦌)
+      (functionSpaceVertexEquiv _ X U) =
       functionSpaceVertexEquiv _ X (R.diagram (inclusion _ ≫ U)) := by
     change _ = functionSpaceVertexEquiv _ X ((functionSpaceVertexEquiv _ X).symm _)
     rw [Equiv.apply_symm_apply, ← functionSpaceVertexEquiv_pre, NatTrans.comp_app,
       ConcreteCategory.comp_apply]
-  rw [hv, evalAtVertex_functionSpaceVertexEquiv]
+  rw [hv, evalAtDegree, evalAtVertex_functionSpaceVertexEquiv, simplexVertex_eq_degreeVertex]
 
 /-- **The matching object of a constant simplicial object.** If `U` is an object of an ∞-topos,
 the value at `[n]` of the coskeleton of the constant simplicial object at `U` is the cone point of a
 limit cone over a finite diagram which is constant at `U`. -/
 theorem exists_isLimitDiagram_const {X : SSet.{u}} [X.Quasicategory] (n : ℕ)
-    (R : RightExtension (matchingDegree n) X) (U : X _⦋0⦌) :
+    (R : RightExtension (coskeletonPrevDegree n) X) (U : X _⦋0⦌) :
     ∃ (K : SSet.{u}) (_ : K.Finite) (q : simplicialLeftCone K ⟶ X), IsLimitDiagram q ∧
       simplicialLeftConeDiagram.app K ≫ q = SSet.const U ∧
       q.app (op ⦋0⦌) (simplicialLeftConeVertex K) =
         (R.diagram (inclusion _ ≫ (SSet.const U : SimplicialObjectIn X))).app (op ⦋0⦌)
           (CechTruncation.degreeVertex.{u} n) := by
-  let F : truncatedIndex.{u} (matchingDegree n) ⟶ X := inclusion _ ≫ SSet.const U
+  let F : truncatedIndex.{u} (coskeletonPrevDegree n) ⟶ X := inclusion _ ≫ SSet.const U
   let G := R.diagram F
-  let P := diagramDegreeAtMost.{u} (matchingDegree n)
+  let P := diagramDegreeAtMost.{u} (coskeletonPrevDegree n)
   let x := CechTruncation.degreeVertex.{u} n
   let q := PointwiseKanExtension.inducedRightCommaCone P G x
   have hlim : IsLimitDiagram q := R.pointwise _ x
@@ -241,7 +252,7 @@ theorem exists_isLimitDiagram_const {X : SSet.{u}} [X.Quasicategory] (n : ℕ)
     rw [R.inclusion_diagram F]
     change _ ≫ inclusion _ ≫ SSet.const U = _
     rw [SSet.comp_const, SSet.comp_const]
-  obtain ⟨K, hK, g, hg⟩ := exists_finite_weakEquivalence_rightCommaLink (matchingDegree n) n
+  obtain ⟨K, hK, g, hg⟩ := exists_finite_weakEquivalence_rightCommaLink (coskeletonPrevDegree n) n
   refine ⟨K, hK, _, hlim.precomp_of_weakEquivalence hq g hg, ?_, ?_⟩
   · change simplicialJoinInr _ _ ≫ simplicialJoinBifunctor.map _ ≫ q = _
     rw [← Category.assoc, simplicialJoinInr_naturality, Category.assoc, hq]
@@ -267,12 +278,13 @@ map `U ⟶ (coskₙ₋₁ U)ₙ` is a finite limit of copies of `U` (HTT Lemma 6
 theorem IsInfinityTopos.isHypercovering_const {X : SSet.{u + 1}} [X.Quasicategory]
     (hX : IsInfinityTopos.{u, u + 1} X) {U : X _⦋0⦌} (hU : IsNConnectiveObject ⊤ U) :
     IsHypercovering (SSet.const U : SimplicialObjectIn X) := by
+  rw [isHypercovering_iff_forall_rightExtension hX.admitsCountableLimits]
   intro n R η _
   obtain ⟨K, hK, q, hlim, hbase, happ⟩ := exists_isLimitDiagram_const n R U
   refine hX.isEffectiveEpimorphism_of_isNConnectiveObject _ ?_ ?_
-  · rw [matchingEdge_source, const_app_zero]
+  · rw [evalAtDegree, evalAtVertex_functionSpaceVertexEquiv, const_app_zero]
     exact hU
-  · rw [matchingEdge_target, ← happ]
+  · rw [evalAtDegree_coskeleton, ← happ]
     refine hX.isStableUnderFiniteLimits_infinityConnectiveObjects q hlim fun k ↦ ?_
     rw [hbase, const_app_zero]
     exact hU

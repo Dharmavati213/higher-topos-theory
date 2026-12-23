@@ -827,6 +827,7 @@ public import HigherToposTheory.Chapter6.SemiSimplexCoskeletal
 public import HigherToposTheory.Chapter6.FiniteSemisimplexMatching
 public import HigherToposTheory.Chapter6.OrdinarySimplicialObjects
 public import HigherToposTheory.Chapter6.SimplicialCoskeleton
+public import HigherToposTheory.Chapter6.Hypercoverings
 public import HigherToposTheory.Chapter6.SimplicialObjectFaceSquare
 public import HigherToposTheory.Chapter6.PullbackStableArrowClasses
 public import HigherToposTheory.Chapter6.ClassifyingObjects
@@ -1337,7 +1338,6 @@ public import HigherToposTheory.Chapter6.LimitsInSlices
 public import HigherToposTheory.Chapter6.SlicePullbackSquares
 public import HigherToposTheory.Chapter6.TrivialHomotopyGroupCriterion
 public import HigherToposTheory.Chapter6.HypercompletionWhitehead
-public import HigherToposTheory.Chapter6.Hypercoverings
 public import HigherToposTheory.Chapter6.InfinityConnectiveFiniteLimits
 public import HigherToposTheory.Chapter6.ConstantHypercoverings
 public import HigherToposTheory.Chapter6.ZeroTopoiLocales
