@@ -274,6 +274,227 @@ coherent (`IsCoherentToposPrism`). This module uses it only as a hypothesis. -/
 @[expose] def ToposPrismCoherence : Prop :=
   ∀ P : (Δ[1] : SSet.{u + 2}) ⊗ Δ[2] ⟶ rTop.{u}, IsCoherentToposPrism P
 
+/-! ### Shared corners and horizontal edges of the squares of a prism
+
+The three squares of a prism share corners and horizontal edges. The lemmas below identify them,
+and transport the shared horizontal functors to natural isomorphisms of homotopy categories along
+equivalences. They supply the data `e₀₀, …, f₁₁` and `τ₀, τ₁, τ₂` of `IsCoherentToposPrism`. The
+remaining part of that predicate, the equation between comparison isomorphisms, is not proved
+here. -/
+
+section PrismFaces
+
+variable (P : (Δ[1] : SSet.{u + 2}) ⊗ Δ[2] ⟶ rTop.{u})
+
+/-- Row `0` of the outer square of a prism is row `0` of its upper square. -/
+theorem squareCornerVertex_prismOuterSquare_zero (i : Fin 2) :
+    squareCornerVertex (prismOuterSquare P) i 0 = squareCornerVertex (prismTopSquare P) i 0 := by
+  unfold squareCornerVertex prismOuterSquare prismTopSquare
+  simp only [Category.assoc]
+  change (P ≫ rTop.ι).app (op ⦋0⦌)
+      (((Δ[1] : SSet.{u + 2}) ◁ stdSimplex.δ (1 : Fin 3)).app (op ⦋0⦌) _) =
+    (P ≫ rTop.ι).app (op ⦋0⦌)
+      (((Δ[1] : SSet.{u + 2}) ◁ stdSimplex.δ (2 : Fin 3)).app (op ⦋0⦌) _)
+  apply congrArg ((P ≫ rTop.ι).app (op ⦋0⦌))
+  apply Prod.ext <;> apply stdSimplex.ext <;> intro k <;> fin_cases k <;> rfl
+
+/-- Row `1` of the upper square of a prism is row `0` of its lower square. -/
+theorem squareCornerVertex_prismTopSquare_one (i : Fin 2) :
+    squareCornerVertex (prismTopSquare P) i 1 = squareCornerVertex (prismBottomSquare P) i 0 := by
+  unfold squareCornerVertex prismTopSquare prismBottomSquare
+  simp only [Category.assoc]
+  change (P ≫ rTop.ι).app (op ⦋0⦌)
+      (((Δ[1] : SSet.{u + 2}) ◁ stdSimplex.δ (2 : Fin 3)).app (op ⦋0⦌) _) =
+    (P ≫ rTop.ι).app (op ⦋0⦌)
+      (((Δ[1] : SSet.{u + 2}) ◁ stdSimplex.δ (0 : Fin 3)).app (op ⦋0⦌) _)
+  apply congrArg ((P ≫ rTop.ι).app (op ⦋0⦌))
+  apply Prod.ext <;> apply stdSimplex.ext <;> intro k <;> fin_cases k <;> rfl
+
+/-- Row `1` of the lower square of a prism is row `1` of its outer square. -/
+theorem squareCornerVertex_prismBottomSquare_one (i : Fin 2) :
+    squareCornerVertex (prismBottomSquare P) i 1 =
+      squareCornerVertex (prismOuterSquare P) i 1 := by
+  unfold squareCornerVertex prismBottomSquare prismOuterSquare
+  simp only [Category.assoc]
+  change (P ≫ rTop.ι).app (op ⦋0⦌)
+      (((Δ[1] : SSet.{u + 2}) ◁ stdSimplex.δ (0 : Fin 3)).app (op ⦋0⦌) _) =
+    (P ≫ rTop.ι).app (op ⦋0⦌)
+      (((Δ[1] : SSet.{u + 2}) ◁ stdSimplex.δ (1 : Fin 3)).app (op ⦋0⦌) _)
+  apply congrArg ((P ≫ rTop.ι).app (op ⦋0⦌))
+  apply Prod.ext <;> apply stdSimplex.ext <;> intro k <;> fin_cases k <;> rfl
+
+private theorem ι₀_whiskerLeft_δ_one :
+    (SSet.ι₀ : (Δ[1] : SSet.{u + 2}) ⟶ _) ≫ ((Δ[1] : SSet.{u + 2}) ◁ stdSimplex.δ (1 : Fin 3)) =
+      SSet.ι₀ ≫ ((Δ[1] : SSet.{u + 2}) ◁ stdSimplex.δ (2 : Fin 3)) := by
+  apply CartesianMonoidalCategory.hom_ext
+  · simp
+  · simp only [Category.assoc, CartesianMonoidalCategory.whiskerLeft_snd, SSet.ι₀_snd_assoc]
+    apply SSet.yonedaEquiv.injective
+    apply stdSimplex.ext; intro k; fin_cases k <;> rfl
+
+private theorem ι₁_whiskerLeft_δ_two :
+    (SSet.ι₁ : (Δ[1] : SSet.{u + 2}) ⟶ _) ≫ ((Δ[1] : SSet.{u + 2}) ◁ stdSimplex.δ (2 : Fin 3)) =
+      SSet.ι₀ ≫ ((Δ[1] : SSet.{u + 2}) ◁ stdSimplex.δ (0 : Fin 3)) := by
+  apply CartesianMonoidalCategory.hom_ext
+  · simp
+  · simp only [Category.assoc, CartesianMonoidalCategory.whiskerLeft_snd, SSet.ι₀_snd_assoc,
+      SSet.ι₁_snd_assoc]
+    apply SSet.yonedaEquiv.injective
+    apply stdSimplex.ext; intro k; fin_cases k <;> rfl
+
+private theorem ι₁_whiskerLeft_δ_zero :
+    (SSet.ι₁ : (Δ[1] : SSet.{u + 2}) ⟶ _) ≫ ((Δ[1] : SSet.{u + 2}) ◁ stdSimplex.δ (0 : Fin 3)) =
+      SSet.ι₁ ≫ ((Δ[1] : SSet.{u + 2}) ◁ stdSimplex.δ (1 : Fin 3)) := by
+  apply CartesianMonoidalCategory.hom_ext
+  · simp
+  · simp only [Category.assoc, CartesianMonoidalCategory.whiskerLeft_snd, SSet.ι₁_snd_assoc]
+    apply SSet.yonedaEquiv.injective
+    apply stdSimplex.ext; intro k; fin_cases k <;> rfl
+
+/-- The top edge of the outer square of a prism is the top edge of its upper square. -/
+theorem squareTopEdge_prismOuterSquare :
+    squareTopEdge (prismOuterSquare P) = squareTopEdge (prismTopSquare P) := by
+  unfold squareTopEdge prismOuterSquare prismTopSquare
+  rw [← Category.assoc, ← Category.assoc, ι₀_whiskerLeft_δ_one]
+
+/-- The bottom edge of the upper square of a prism is the top edge of its lower square. -/
+theorem squareBottomEdge_prismTopSquare :
+    squareBottomEdge (prismTopSquare P) = squareTopEdge (prismBottomSquare P) := by
+  unfold squareBottomEdge squareTopEdge prismTopSquare prismBottomSquare
+  rw [← Category.assoc, ← Category.assoc, ι₁_whiskerLeft_δ_two]
+
+/-- The bottom edge of the lower square of a prism is the bottom edge of its outer square. -/
+theorem squareBottomEdge_prismBottomSquare :
+    squareBottomEdge (prismBottomSquare P) = squareBottomEdge (prismOuterSquare P) := by
+  unfold squareBottomEdge prismBottomSquare prismOuterSquare
+  rw [← Category.assoc, ← Category.assoc, ι₁_whiskerLeft_δ_zero]
+
+end PrismFaces
+
+section Transport
+
+/-- The functor represented by a 1-simplex of `largeCatInfinity.{u}` only depends on the 1-simplex,
+up to the identifications of the endpoints. -/
+theorem edgeFunctor_eq_of_eq {e e' : (largeCatInfinity.{u}) _⦋1⦌} (h : e = e') :
+    edgeFunctor e =
+      eqToHom (congrArg (fun x ↦ vertexCarrier ((largeCatInfinity.{u}).δ 1 x)) h) ≫
+        edgeFunctor e' ≫
+        eqToHom (congrArg (fun x ↦ vertexCarrier ((largeCatInfinity.{u}).δ 0 x)) h).symm := by
+  subst h
+  simp
+
+/-- Squares in `rTop.{u}` with the same top edge have the same top functor, up to the
+identifications of their top corners. -/
+theorem squareTop_eq_of_squareTopEdge_eq {σ σ' : (Δ[1] : SSet.{u + 2}) ⊗ Δ[1] ⟶ rTop.{u}}
+    (h : squareTopEdge σ = squareTopEdge σ')
+    (h₀ : squareCornerVertex σ 0 0 = squareCornerVertex σ' 0 0)
+    (h₁ : squareCornerVertex σ 1 0 = squareCornerVertex σ' 1 0) :
+    squareTop σ = eqToHom (congrArg vertexCarrier h₀) ≫ squareTop σ' ≫
+      eqToHom (congrArg vertexCarrier h₁).symm := by
+  unfold squareTop
+  rw [edgeFunctor_eq_of_eq (congrArg (fun s ↦ SSet.yonedaEquiv (s ≫ rTop.ι)) h)]
+  simp only [Category.assoc, eqToHom_trans, eqToHom_trans_assoc]
+
+/-- A square in `rTop.{u}` whose bottom edge is the top edge of another square has its bottom
+functor equal to the other top functor, up to the identifications of the corners. -/
+theorem squareBottom_eq_of_squareBottomEdge_eq_squareTopEdge
+    {σ σ' : (Δ[1] : SSet.{u + 2}) ⊗ Δ[1] ⟶ rTop.{u}}
+    (h : squareBottomEdge σ = squareTopEdge σ')
+    (h₀ : squareCornerVertex σ 0 1 = squareCornerVertex σ' 0 0)
+    (h₁ : squareCornerVertex σ 1 1 = squareCornerVertex σ' 1 0) :
+    squareBottom σ = eqToHom (congrArg vertexCarrier h₀) ≫ squareTop σ' ≫
+      eqToHom (congrArg vertexCarrier h₁).symm := by
+  unfold squareBottom squareTop
+  rw [edgeFunctor_eq_of_eq (congrArg (fun s ↦ SSet.yonedaEquiv (s ≫ rTop.ι)) h)]
+  simp only [Category.assoc, eqToHom_trans, eqToHom_trans_assoc]
+
+/-- Squares in `rTop.{u}` with the same bottom edge have the same bottom functor, up to the
+identifications of their bottom corners. -/
+theorem squareBottom_eq_of_squareBottomEdge_eq {σ σ' : (Δ[1] : SSet.{u + 2}) ⊗ Δ[1] ⟶ rTop.{u}}
+    (h : squareBottomEdge σ = squareBottomEdge σ')
+    (h₀ : squareCornerVertex σ 0 1 = squareCornerVertex σ' 0 1)
+    (h₁ : squareCornerVertex σ 1 1 = squareCornerVertex σ' 1 1) :
+    squareBottom σ = eqToHom (congrArg vertexCarrier h₀) ≫ squareBottom σ' ≫
+      eqToHom (congrArg vertexCarrier h₁).symm := by
+  unfold squareBottom
+  rw [edgeFunctor_eq_of_eq (congrArg (fun s ↦ SSet.yonedaEquiv (s ≫ rTop.ι)) h)]
+  simp only [Category.assoc, eqToHom_trans, eqToHom_trans_assoc]
+
+/-- A functor `F` that agrees with `G` up to equalities of source and target becomes, on homotopy
+categories, isomorphic to `G` along equivalences of homotopy categories. -/
+theorem exists_isEquivalence_mapHomotopyCategory_iso {X X' Y Y' : SSet.{u + 1}}
+    (hX : X = X') (hY : Y = Y') (F : X ⟶ Y) (G : X' ⟶ Y')
+    (hF : F = eqToHom hX ≫ G ≫ eqToHom hY.symm) :
+    ∃ (e₀ : X.HomotopyCategory ⥤ X'.HomotopyCategory)
+      (e₁ : Y.HomotopyCategory ⥤ Y'.HomotopyCategory),
+      e₀.IsEquivalence ∧ e₁.IsEquivalence ∧
+        Nonempty (mapHomotopyCategory F ⋙ e₁ ≅ e₀ ⋙ mapHomotopyCategory G) := by
+  subst hX hY
+  simp only [eqToHom_refl, Category.id_comp, Category.comp_id] at hF
+  subst hF
+  exact ⟨𝟭 _, 𝟭 _, inferInstance, inferInstance,
+    ⟨Functor.rightUnitor _ ≪≫ (Functor.leftUnitor _).symm⟩⟩
+
+end Transport
+
+section PrismTransport
+
+variable (P : (Δ[1] : SSet.{u + 2}) ⊗ Δ[2] ⟶ rTop.{u})
+
+/-- The data `e₀₀, e₁₀, τ₀` of `IsCoherentToposPrism`: the top functor of the outer square of a
+prism agrees with that of its upper square along equivalences of homotopy categories. -/
+theorem exists_prism_τ₀ :
+    ∃ (e₀₀ : (squareCorner (prismOuterSquare P) 0 0).HomotopyCategory ⥤
+        (squareCorner (prismTopSquare P) 0 0).HomotopyCategory)
+      (e₁₀ : (squareCorner (prismOuterSquare P) 1 0).HomotopyCategory ⥤
+        (squareCorner (prismTopSquare P) 1 0).HomotopyCategory),
+      e₀₀.IsEquivalence ∧ e₁₀.IsEquivalence ∧
+        Nonempty (mapHomotopyCategory (squareTop (prismOuterSquare P)) ⋙ e₁₀ ≅
+          e₀₀ ⋙ mapHomotopyCategory (squareTop (prismTopSquare P))) :=
+  exists_isEquivalence_mapHomotopyCategory_iso
+    (congrArg vertexCarrier (squareCornerVertex_prismOuterSquare_zero P 0))
+    (congrArg vertexCarrier (squareCornerVertex_prismOuterSquare_zero P 1)) _ _
+    (squareTop_eq_of_squareTopEdge_eq (squareTopEdge_prismOuterSquare P)
+      (squareCornerVertex_prismOuterSquare_zero P 0)
+      (squareCornerVertex_prismOuterSquare_zero P 1))
+
+/-- The data `e₀₁, e₁₁, τ₁` of `IsCoherentToposPrism`: the bottom functor of the upper square of a
+prism agrees with the top functor of its lower square along equivalences of homotopy
+categories. -/
+theorem exists_prism_τ₁ :
+    ∃ (e₀₁ : (squareCorner (prismTopSquare P) 0 1).HomotopyCategory ⥤
+        (squareCorner (prismBottomSquare P) 0 0).HomotopyCategory)
+      (e₁₁ : (squareCorner (prismTopSquare P) 1 1).HomotopyCategory ⥤
+        (squareCorner (prismBottomSquare P) 1 0).HomotopyCategory),
+      e₀₁.IsEquivalence ∧ e₁₁.IsEquivalence ∧
+        Nonempty (mapHomotopyCategory (squareBottom (prismTopSquare P)) ⋙ e₁₁ ≅
+          e₀₁ ⋙ mapHomotopyCategory (squareTop (prismBottomSquare P))) :=
+  exists_isEquivalence_mapHomotopyCategory_iso
+    (congrArg vertexCarrier (squareCornerVertex_prismTopSquare_one P 0))
+    (congrArg vertexCarrier (squareCornerVertex_prismTopSquare_one P 1)) _ _
+    (squareBottom_eq_of_squareBottomEdge_eq_squareTopEdge (squareBottomEdge_prismTopSquare P)
+      (squareCornerVertex_prismTopSquare_one P 0)
+      (squareCornerVertex_prismTopSquare_one P 1))
+
+/-- The data `f₀₁, f₁₁, τ₂` of `IsCoherentToposPrism`: the bottom functor of the lower square of a
+prism agrees with that of its outer square along equivalences of homotopy categories. -/
+theorem exists_prism_τ₂ :
+    ∃ (f₀₁ : (squareCorner (prismBottomSquare P) 0 1).HomotopyCategory ⥤
+        (squareCorner (prismOuterSquare P) 0 1).HomotopyCategory)
+      (f₁₁ : (squareCorner (prismBottomSquare P) 1 1).HomotopyCategory ⥤
+        (squareCorner (prismOuterSquare P) 1 1).HomotopyCategory),
+      f₀₁.IsEquivalence ∧ f₁₁.IsEquivalence ∧
+        Nonempty (mapHomotopyCategory (squareBottom (prismBottomSquare P)) ⋙ f₁₁ ≅
+          f₀₁ ⋙ mapHomotopyCategory (squareBottom (prismOuterSquare P))) :=
+  exists_isEquivalence_mapHomotopyCategory_iso
+    (congrArg vertexCarrier (squareCornerVertex_prismBottomSquare_one P 0))
+    (congrArg vertexCarrier (squareCornerVertex_prismBottomSquare_one P 1)) _ _
+    (squareBottom_eq_of_squareBottomEdge_eq (squareBottomEdge_prismBottomSquare P)
+      (squareCornerVertex_prismBottomSquare_one P 0)
+      (squareCornerVertex_prismBottomSquare_one P 1))
+
+end PrismTransport
+
 /-! ### Grids in `rTop` -/
 
 section Grid

@@ -71,6 +71,16 @@ example {X Y : SSet.{u + 1}} (p : GeometricMorphism.{u, u + 1} X Y)
     IsProperGeometricMorphism (p.comp (identityGeometricMorphism p.targetTopos)) :=
   isProperGeometricMorphism_comp hp (isProperGeometricMorphism_id p.targetTopos) hGrid hCoh
 
+/-- In a prism, the top functor of the outer square is the top functor of the upper square, up to
+the identifications of the shared corners. -/
+example (P : (Δ[1] : SSet.{u + 2}) ⊗ Δ[2] ⟶ rTop.{u}) :
+    squareTop (prismOuterSquare P) =
+      eqToHom (congrArg vertexCarrier (squareCornerVertex_prismOuterSquare_zero P 0)) ≫
+        squareTop (prismTopSquare P) ≫
+        eqToHom (congrArg vertexCarrier (squareCornerVertex_prismOuterSquare_zero P 1)).symm :=
+  squareTop_eq_of_squareTopEdge_eq (squareTopEdge_prismOuterSquare P)
+    (squareCornerVertex_prismOuterSquare_zero P 0) (squareCornerVertex_prismOuterSquare_zero P 1)
+
 /-- The left square of the outer rectangle of a grid is the outer square of its left prism. -/
 example (G : (Δ[2] : SSet.{u + 2}) ⊗ Δ[2] ⟶ rTop.{u}) :
     leftSquareInclusion ≫ gridOuterRectangle G = prismOuterSquare (gridLeftPrism G) :=
