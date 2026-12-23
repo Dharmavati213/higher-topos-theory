@@ -1124,6 +1124,20 @@ example : List Lean.Name :=
     ``HigherToposTheory.IsInfinityTopos,
     ``HigherToposTheory.SimplicialMap.IsCategoricalEquivalence.of_isIso,
     ``HigherToposTheory.SimplicialMap.isGeometricEquivalence_iff]
+-- KanEilenbergMacLaneDelooping
+example : List Lean.Name :=
+  [``HigherToposTheory.SimplicialEilenbergMacLane.cocycles,
+    ``HigherToposTheory.SimplicialEilenbergMacLane.zeroVertex,
+    ``HigherToposTheory.SimplicialEilenbergMacLane.kanComplex_cocycles,
+    ``HigherToposTheory.SimplicialEilenbergMacLane.cobdry,
+    ``HigherToposTheory.SimplicialEilenbergMacLane.isNormalized_cobdry,
+    ``HigherToposTheory.SimplicialEilenbergMacLane.isNormalized_restrictCochain,
+    ``HigherToposTheory.SimplicialEilenbergMacLane.exists_cocycle_extension,
+    ``HigherToposTheory.SimplicialEilenbergMacLane.exists_boundary_extension_cocycles,
+    ``HigherToposTheory.isNConnective_spacesEdgeOfHom_of_hasLiftingProperty,
+    ``HigherToposTheory.spacesEdge_eq_spacesEdgeOfHom,
+    ``HigherToposTheory.isHomotopyTruncated_iff_exists_simplex_extension,
+    ``HigherToposTheory.exists_isPullbackSquare_kanDelooping]
 -- DuggerPresheafPresentation
 example : List Lean.Name :=
   [ ``HigherToposTheory.WeakExponentialLimit.cofReplacement

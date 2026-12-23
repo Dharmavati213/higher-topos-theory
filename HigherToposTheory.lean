@@ -1517,6 +1517,8 @@ public import HigherToposTheory.Foundations.HomotopyAdditionTheorem
 public import HigherToposTheory.Foundations.SimplicialHomotopyInvariance
 public import HigherToposTheory.Foundations.SimplicialHomotopyFibration
 public import HigherToposTheory.Foundations.SimplicialHomotopyExactSequence
+public import HigherToposTheory.Foundations.SimplicialEilenbergMacLane
+public import HigherToposTheory.Foundations.EilenbergMacLaneComparison
 public import HigherToposTheory.Chapter4.WeakExponentialLimit.DuggerComparison
 public import HigherToposTheory.Chapter4.WeakExponentialLimit.DuggerAccessibility
 public import HigherToposTheory.Chapter4.WeakExponentialLimit.DuggerSaturation
@@ -1552,6 +1554,7 @@ public import HigherToposTheory.Chapter6.MoorePostnikovTruncation
 public import HigherToposTheory.Chapter6.InfinityToposTruncations
 public import HigherToposTheory.Chapter6.KanSuspensionDelooping
 public import HigherToposTheory.Chapter6.GerbeDeloopingReduction
+public import HigherToposTheory.Chapter6.KanEilenbergMacLaneDelooping
 public import HigherToposTheory.Chapter5.PresheafRecognition
 public import HigherToposTheory.Chapter5.RightFibrationCompleteCompactness
 public import HigherToposTheory.Chapter5.RightFibrationPresheaves
