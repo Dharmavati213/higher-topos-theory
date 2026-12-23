@@ -11,6 +11,13 @@ import HigherToposTheory.Chapter6.SliceTopoi
 import HigherToposTheory.Chapter7.InfinityToposConnectivity
 import HigherToposTheory.Chapter5.QuasicategoryAdjunctionTransport
 import HigherToposTheory.Chapter5.RightExact
+import HigherToposTheory.Chapter6.SliceConnectivity
+import HigherToposTheory.Chapter6.SubterminalSpaceDiagrams
+import HigherToposTheory.Chapter6.EffectiveEpimorphismBaseChange
+import HigherToposTheory.Chapter6.CotopologicalEffectiveEpimorphisms
+import HigherToposTheory.Chapter7.InfinityToposConnectiveTruncatedFactorization
+import LeanFormalizations.Quasicategories.ArrowHomotopyFull
+import LeanFormalizations.Quasicategories.HomotopyCategoryEdges
 import all HigherToposTheory.Chapter6.InitialSheaves
 import all HigherToposTheory.Chapter6.GeneratedSieveImage
 import all HigherToposTheory.Chapter6.VanishingHomotopyTruncatedMaps
@@ -26,7 +33,8 @@ printed pp. 593–594).
 Let `X` be an ∞-topos, `C` a small ∞-category with a Grothendieck topology, and
 `f_* : X ⟶ 𝒫(C)` a functor with a left exact left adjoint `f^*`. If `f^*` carries the map
 `∐ j(C_α) ⟶ j(C)` to an effective epimorphism for every family generating a covering sieve,
-then `f_*` takes values in sheaves. This file proves this direction (2) ⇒ (1).
+then `f_*` takes values in sheaves, and conversely
+(`mem_sheavesOnSite_iff_isEffectiveEpimorphism`).
 
 ## Models
 
@@ -38,7 +46,7 @@ the two are isomorphic (`presheavesIso`). A map `w` corresponding to a sieve `R`
 triangle through it in the presheaf slice of 6.2.3.18
 (`nonempty_edge_ambientEdge`).
 
-## Proof
+## Proof of (2) ⇒ (1)
 
 Let `w : U ⟶ j(C)` be a monomorphism corresponding to a covering sieve `R`, and take for the
 family all the arrows of `R`. The induced map `u : ∐ j(C_α) ⟶ j(C)` factors as `w ∘ s` in the
@@ -49,15 +57,30 @@ monomorphism makes it an equivalence (`IsEffectiveEpimorphism.isIso_of_isTruncat
 adjunction `f_* x` is then local for `w`.
 
 HTT uses Corollary 6.2.3.12 for the cancellation step; the extremality of effective epimorphisms
-replaces it here. Condition (2) is stated for `f^*` applied to the coproduct map in `𝒫(C)`. It is
-equivalent to the printed condition on `∐ f^* j(C_α) ⟶ f^* j(C)`, because the left adjoint `f^*`
-preserves coproducts.
+replaces it here.
+
+## Proof of (1) ⇒ (2)
+
+HTT factors `f^*` through the sheafification. Instead, factor the coproduct map `u` as an
+effective epimorphism `g` followed by a monomorphism `p`
+(`IsInfinityTopos.exists_connective_truncated_factorization`). Lifting against the monomorphism of
+the generated sieve shows that `p` corresponds to the generated sieve (HTT Lemma 6.2.3.18), so it
+is a covering monomorphism (`exists_triangle_of_hom`, `nonempty_edge_of_triangle`). Since every
+`f_* x` is a sheaf, `f^* p` is an equivalence by adjunction, and `f^* g` is an effective
+epimorphism by HTT Remark 6.2.3.6.
+
+## The form of condition (2)
+
+Condition (2) is stated for `f^*` applied to the coproduct map in `𝒫(C)`, for every coproduct cone
+of the Yoneda arrows. It is equivalent to the printed condition on `∐ f^* j(C_α) ⟶ f^* j(C)`,
+because the left adjoint `f^*` preserves coproducts.
 -/
 
 public section
 
 open CategoryTheory Limits Opposite SSet MorphismProperty
 open SSet.HomotopyCategory (homMk)
+open LeanFormalizations.Quasicategories (exists_edge_of_homotopyCategory_hom)
 open scoped Simplicial
 
 universe u a
@@ -120,28 +143,69 @@ def ambientEdge {C : SSet.{u}} {c : C _⦋0⦌} {R : ObjectSieve c}
     Edge ((presheavesIso C).inv.app (op ⦋0⦌) (edgeVertex w 0)) (representable.{u, u + 1} c) :=
   ((edgeOfMap w).map (presheavesIso C).inv).ofEq rfl (by rw [hc.1]; rfl)
 
+/-- A triangle of `presheaves C` through a map whose ambient image is `i` gives a map of the
+presheaf slice from the Yoneda arrow. -/
+theorem nonempty_edge_of_triangle {C : SSet.{u}} [C.Quasicategory] {c : C _⦋0⦌}
+    {U : (PresheafAmbient.presheaves.{u, u + 1} C) _⦋0⦌} (i : Edge U (representable.{u, u + 1} c))
+    {v : (pointSlice c) _⦋0⦌} (σ : (Δ[2] : SSet.{u + 1}) ⟶ presheaves C)
+    (h₀ : stdSimplex.δ (0 : Fin 3) ≫ σ ≫ (presheavesIso C).inv = SSet.yonedaEquiv.symm i.edge)
+    (h₁ : stdSimplex.δ (1 : Fin 3) ≫ σ = yonedaArrow (overVertexEdge c v)) :
+    Nonempty (Edge (yonedaSliceVertex.{u, u + 1} c v) (overcategoryVertex i)) := by
+  let : (PresheafAmbient.presheaves.{u, u + 1} C).Quasicategory :=
+    (LeanFormalizations.Quasicategories.quasicategory_ulift_iff _).2 (presheaves.quasicategory C)
+  obtain ⟨h, hh⟩ := exists_homMk_comp_of_simplex (σ ≫ (presheavesIso C).inv)
+    (sliceArrow (yonedaSliceVertex.{u, u + 1} c v)) i (by
+      rw [← Category.assoc, h₁]
+      apply SSet.yonedaEquiv.injective
+      rw [Equiv.apply_symm_apply, SSet.yonedaEquiv_comp, yonedaSliceVertex_arrow,
+        yonedaEquiv_yonedaArrow, sliceArrow_edge_eq_overVertexEdge]
+      rfl) h₀
+  obtain ⟨E, -⟩ := exists_edge_overcategoryVertex hh
+  exact ⟨E.ofEq (overcategoryVertex_sliceArrow _) rfl⟩
+
+/-- A map of the presheaf slice from a Yoneda arrow gives a triangle of `presheaves C`. -/
+theorem exists_triangle_of_hom {C : SSet.{u}} [C.Quasicategory] {c : C _⦋0⦌}
+    {U : (PresheafAmbient.presheaves.{u, u + 1} C) _⦋0⦌} (p : Edge U (representable.{u, u + 1} c))
+    {v : (pointSlice c) _⦋0⦌}
+    (k : HomotopyCategory.mk (yonedaSliceVertex.{u, u + 1} c v) ⟶
+      HomotopyCategory.mk (overcategoryVertex p)) :
+    ∃ σ : (Δ[2] : SSet.{u + 1}) ⟶ presheaves C,
+      stdSimplex.δ (0 : Fin 3) ≫ σ = SSet.yonedaEquiv.symm p.edge ≫ (presheavesIso C).hom ∧
+        stdSimplex.δ (1 : Fin 3) ≫ σ = yonedaArrow (overVertexEdge c v) := by
+  let : (PresheafAmbient.presheaves.{u, u + 1} C).Quasicategory :=
+    (LeanFormalizations.Quasicategories.quasicategory_ulift_iff _).2 (presheaves.quasicategory C)
+  let : (presheafSlice.{u, u + 1} c).Quasicategory := quasicategory_simplicialOvercategory _
+  obtain ⟨E, -⟩ := exists_edge_of_homotopyCategory_hom k
+  obtain ⟨s, hs⟩ := exists_comp_homMk_of_edge (g := p)
+    (f := sliceArrow (yonedaSliceVertex.{u, u + 1} c v))
+    (E.ofEq (overcategoryVertex_sliceArrow _).symm rfl)
+  obtain ⟨h, rfl⟩ := exists_edge_of_homotopyCategory_hom s
+  obtain ⟨T⟩ :=
+    LeanFormalizations.Quasicategories.ArrowHomotopyComparison.compStruct_of_homMk_comp_eq hs
+  refine ⟨SSet.yonedaEquiv.symm T.simplex ≫ (presheavesIso C).hom, ?_, ?_⟩
+  · rw [← Category.assoc, stdSimplex.δ_comp_yonedaEquiv_symm]
+    erw [T.d₀]
+    rfl
+  · rw [← Category.assoc, stdSimplex.δ_comp_yonedaEquiv_symm]
+    erw [T.d₁]
+    apply SSet.yonedaEquiv.injective
+    rw [SSet.yonedaEquiv_comp, Equiv.apply_symm_apply]
+    erw [yonedaSliceVertex_arrow.{u, u + 1}]
+    rw [yonedaEquiv_yonedaArrow, sliceArrow_edge_eq_overVertexEdge]
+    rfl
+
 /-- **Comparison of the sieve correspondences.** Each arrow of the sieve has a triangle through
 the ambient edge in the presheaf slice of HTT Lemma 6.2.3.18. -/
 theorem nonempty_edge_ambientEdge {C : SSet.{u}} [C.Quasicategory]
     {c : C _⦋0⦌} {R : ObjectSieve c} {w : (Δ[1] : SSet.{u + 1}) ⟶ presheaves C}
     (hc : CorrespondsToSieve R w) {v : (pointSlice c) _⦋0⦌} (hv : R.obj (HomotopyCategory.mk v)) :
     Nonempty (Edge (yonedaSliceVertex.{u, u + 1} c v) (overcategoryVertex (ambientEdge hc))) := by
-  let : (PresheafAmbient.presheaves.{u, u + 1} C).Quasicategory :=
-    (LeanFormalizations.Quasicategories.quasicategory_ulift_iff _).2 (presheaves.quasicategory C)
   obtain ⟨σ, h₀, h₁⟩ := (hc.2 v).1 hv
-  obtain ⟨h, hh⟩ := exists_homMk_comp_of_simplex (σ ≫ (presheavesIso C).inv)
-    (sliceArrow (yonedaSliceVertex.{u, u + 1} c v)) (ambientEdge hc) (by
-      rw [← Category.assoc, h₁]
-      apply SSet.yonedaEquiv.injective
-      rw [Equiv.apply_symm_apply, SSet.yonedaEquiv_comp, yonedaSliceVertex_arrow,
-        yonedaEquiv_yonedaArrow, sliceArrow_edge_eq_overVertexEdge]
-      rfl) (by
-      rw [← Category.assoc, h₀]
-      apply SSet.yonedaEquiv.injective
-      rw [Equiv.apply_symm_apply, SSet.yonedaEquiv_comp]
-      rfl)
-  obtain ⟨E, -⟩ := exists_edge_overcategoryVertex hh
-  exact ⟨E.ofEq (overcategoryVertex_sliceArrow _) rfl⟩
+  refine nonempty_edge_of_triangle _ σ ?_ h₁
+  rw [← Category.assoc, h₀]
+  apply SSet.yonedaEquiv.injective
+  rw [Equiv.apply_symm_apply, SSet.yonedaEquiv_comp]
+  rfl
 
 /-! ### The criterion -/
 
@@ -223,6 +287,127 @@ theorem mem_sheavesOnSite_of_isEffectiveEpimorphism {C : SSet.{u}} [C.Quasicateg
     (edgeOfMap w)).1 hIso x
   have := (isEquivalenceEdge_representedEdge_iff (edgeOfMap w) _).2 hloc
   rwa [show SSet.yonedaEquiv.symm (edgeOfMap w).edge = w from Equiv.symm_apply_apply _ _] at this
+
+/-- **HTT Lemma 6.2.3.19, (1) ⇒ (2).** If `f_*` takes values in sheaves, then for every small
+family of arrows `C_α ⟶ C` which generates a covering sieve, `f^*` carries the induced map
+`∐ j(C_α) ⟶ j(C)` to an effective epimorphism. The coproduct map factors as an effective
+epimorphism followed by the monomorphism of the generated sieve (HTT Lemma 6.2.3.18). The left
+adjoint `f^*` preserves effective epimorphisms (HTT Remark 6.2.3.6), and it inverts the covering
+monomorphism because every `f_* x` is local for it. No sheafification functor is used. -/
+theorem isEffectiveEpimorphism_of_mem_sheavesOnSite {C : SSet.{u}} [C.Quasicategory]
+    (J : InfinityGrothendieckTopology C) {X : SSet.{u + 1}} (hX : IsInfinityTopos.{u, u + 1} X)
+    {fStar : X ⟶ PresheafAmbient.presheaves.{u, u + 1} C}
+    {fInv : PresheafAmbient.presheaves.{u, u + 1} C ⟶ X}
+    (hAdj : IsQuasicategoryLeftAdjoint fInv fStar) (hLex : IsLeftExact fInv)
+    (h1 : ∀ x : X _⦋0⦌, ULift.down (fStar.app (op ⦋0⦌) x) ∈ (sheavesOnSite J).obj (op ⦋0⦌))
+    (c : C _⦋0⦌) {A : Type a} [Small.{u} A] (f : A → (pointSlice c) _⦋0⦌)
+    (hf : generated f ∈ J.sieves c) (q : CoproductCone.{u, u + 1} f) :
+    IsEffectiveEpimorphism (q.arrow.map fInv) := by
+  let : X.Quasicategory := hX.quasicategory_ambient
+  let e := presheavesIso C
+  have hP : IsInfinityTopos.{u, u + 1} (PresheafAmbient.presheaves.{u, u + 1} C) :=
+    isInfinityTopos_presheaves' C
+  let : (PresheafAmbient.presheaves.{u, u + 1} C).Quasicategory := hP.quasicategory_ambient
+  let : (presheafSlice.{u, u + 1} c).Quasicategory := quasicategory_simplicialOvercategory _
+  have hPc := hP.connectivityAmbient
+  have hlim : ∀ ⦃K : SSet.{u + 1}⦄, K.Finite → ∀ p : K ⟶ PresheafAmbient.presheaves.{u, u + 1} C,
+      ∃ c, IsInfinityLimit p c := fun K _ p ↦ by
+    obtain ⟨q, hq, hl⟩ := hPc.exists_isLimitDiagram K p
+    exact ⟨(simplicialOvercategoryVertexEquiv p).symm ⟨q, hq⟩,
+      (isInfinityLimit_iff_isLimitDiagram p _).2 (by rwa [Equiv.apply_symm_apply])⟩
+  have he : IsLeftExact e.hom := by
+    let : (presheaves C).op.Quasicategory := quasicategory_op
+    let : (PresheafAmbient.presheaves.{u, u + 1} C).op.Quasicategory := quasicategory_op
+    exact (isKappaLeftExact_iff_op _ _).2
+      (isKappaRightExact_of_isIso Cardinal.isRegular_aleph0 (SSet.opFunctor.map e.hom))
+  let F' := e.inv ≫ fInv
+  have hAdj' : IsQuasicategoryLeftAdjoint F' (fStar ≫ e.hom) :=
+    hAdj.of_endpointIso e.symm (Iso.refl X) (by simp [F']) (by simp)
+  -- The connective–truncated factorization `u = p ∘ g` of the coproduct map.
+  obtain ⟨z, g, p, hgp, hg, hp⟩ :=
+    hP.exists_connective_truncated_factorization (n := -1) (by norm_num) q.arrow
+  have hg' : IsEffectiveEpimorphism g := by
+    rw [show (-1 : ℤ) + 1 = ((0 : ℕ) : ℤ) by norm_num, connectivityDegreeOfInt_natCast,
+      isNConnective_coe_iff] at hg
+    exact hg.1
+  -- `p` is the monomorphism of the generated sieve.
+  have hm := characteristicMono_isMonomorphism.{u, u + 1} f
+  have hsub : subobjectsEquivSieve c (ofMonomorphism (characteristicMono.{u, u + 1} f) hm) =
+      generated f :=
+    (congrArg (subobjectsEquivSieve c) (characteristicMono_subobject f)).trans
+      ((subobjectsEquivSieve c).apply_symm_apply _)
+  obtain ⟨G, hG⟩ := exists_edge_overcategoryVertex (f := q.arrow) (g := p) (h := g) hgp
+  have hGe : IsEffectiveEpimorphism G :=
+    (isEffectiveEpimorphism_iff_map_sliceProjection _ hPc.exists_isInfinityColimit G).2
+      ((isEffectiveEpimorphism_iff_of_areHomotopic hG).2 hg')
+  obtain ⟨T⟩ := hGe.nonempty_edge_of_isTruncatedObject
+    ((isTruncatedMorphism_iff_isTruncatedObject_overcategory (-1) _).1 hm)
+    ⟨(q.factorization _ hm hsub).ofEq (overcategoryVertex_sliceArrow _).symm rfl⟩
+  have hsupp : support c (overcategoryVertex p) = generated f := by
+    refine le_antisymm (fun k hk ↦ ?_) ((generated_le_iff f _).2 fun α ↦ ?_)
+    · obtain ⟨v, rfl⟩ := SSet.HomotopyCategory.objEquiv.symm.surjective k
+      rw [homotopyCategory_objEquiv_symm] at hk ⊢
+      obtain ⟨k⟩ := hk
+      rw [← hsub]
+      exact ⟨k ≫ homMk T⟩
+    · exact ⟨homMk (q.leg α) ≫ homMk (G.ofEq (overcategoryVertex_sliceArrow _) rfl)⟩
+  -- The corresponding map of `presheaves C` is a covering monomorphism.
+  let w : (Δ[1] : SSet.{u + 1}) ⟶ presheaves C := SSet.yonedaEquiv.symm p.edge ≫ e.hom
+  have hw0 : edgeVertex w 0 = e.hom.app (op ⦋0⦌) z := by
+    rw [← edge_δ_one, SSet.yonedaEquiv_comp, Equiv.apply_symm_apply]
+    exact congrArg ULift.down p.src_eq
+  have hw1 : edgeVertex w 1 = printedYonedaVertex c := by
+    rw [← edge_δ_zero, SSet.yonedaEquiv_comp, Equiv.apply_symm_apply]
+    exact congrArg ULift.down p.tgt_eq
+  have hwe : edgeOfMap w = (p.map e.hom).ofEq hw0.symm hw1.symm :=
+    Edge.ext (by simp only [edgeOfMap, w, SSet.yonedaEquiv_comp, Equiv.apply_symm_apply]; rfl)
+  have hcor : CorrespondsToSieve (generated f) w := by
+    refine ⟨hw1, fun v ↦ ⟨fun hv ↦ ?_, fun ⟨σ, h₀, h₁⟩ ↦ ?_⟩⟩
+    · rw [← hsupp] at hv
+      obtain ⟨k⟩ := hv
+      exact exists_triangle_of_hom p k
+    · rw [← hsupp]
+      obtain ⟨E⟩ := nonempty_edge_of_triangle p σ
+        (by rw [← Category.assoc, h₀, Category.assoc, Iso.hom_inv_id, Category.comp_id]) h₁
+      exact ⟨homMk E⟩
+  have hwm : IsMonomorphism (edgeOfMap w) := by
+    rw [hwe]
+    exact (edge_ofEq_iff (fun _ _ k ↦ IsTruncatedMorphism (-1) k) _ _ _).2
+      (IsLeftExact.isTruncatedMorphism_map (F := e.hom) he hlim (-1) p hp)
+  -- `f^* p` is an equivalence, since every `f_* x` is local for `w`.
+  have hIso : IsIso (homMk ((edgeOfMap w).map F')) := by
+    refine (LocalizationLeftAdjoints.isIso_map_edge_iff_preHom_rightAdjoint hAdj'
+      (edgeOfMap w)).2 fun x ↦ ?_
+    have hx := (mem_sheavesOnSite_iff J _).1 (h1 x) w ⟨hwm, c, generated f, hf, hcor⟩
+    rw [show w = SSet.yonedaEquiv.symm (edgeOfMap w).edge from
+      (Equiv.symm_apply_apply _ _).symm] at hx
+    exact (isEquivalenceEdge_representedEdge_iff (edgeOfMap w) _).1 hx
+  have hpe : (edgeOfMap w).map F' = (p.map fInv).ofEq (congrArg (F'.app (op ⦋0⦌)) hw0).symm
+      (congrArg (F'.app (op ⦋0⦌)) hw1).symm := by
+    rw [hwe]; exact Edge.ext rfl
+  rw [hpe] at hIso
+  replace hIso := (edge_ofEq_iff (fun _ _ k ↦ IsIso (homMk k)) (p.map fInv) _ _).1 hIso
+  exact (IsEffectiveEpimorphism.comp_monomorphism_iff_isIso
+    hX.connectivityAmbient.exists_isInfinityColimit (hAdj.isEffectiveEpimorphism_map hLex hg')
+    (IsLeftExact.isTruncatedMorphism_map (F := fInv) hLex hlim (-1) p hp)
+    (((mapHomotopyCategory fInv).map_comp _ _).symm.trans
+      (congrArg (mapHomotopyCategory fInv).map hgp))).2 hIso
+
+/-- **HTT Lemma 6.2.3.19.** Let `X` be an ∞-topos, `C` a small ∞-category with a Grothendieck
+topology `J`, and `f_* : X ⟶ 𝒫(C)` a functor with a left exact left adjoint `f^*`. Then `f_*`
+factors through `Shv(C) ⊆ 𝒫(C)` if and only if, for every family of arrows `C_α ⟶ C` which
+generates a covering sieve, `f^*` carries the induced map `∐ j(C_α) ⟶ j(C)` to an effective
+epimorphism of `X`. -/
+theorem mem_sheavesOnSite_iff_isEffectiveEpimorphism {C : SSet.{u}} [C.Quasicategory]
+    (J : InfinityGrothendieckTopology C) {X : SSet.{u + 1}} (hX : IsInfinityTopos.{u, u + 1} X)
+    {fStar : X ⟶ PresheafAmbient.presheaves.{u, u + 1} C}
+    {fInv : PresheafAmbient.presheaves.{u, u + 1} C ⟶ X}
+    (hAdj : IsQuasicategoryLeftAdjoint fInv fStar) (hLex : IsLeftExact fInv) :
+    (∀ x : X _⦋0⦌, ULift.down (fStar.app (op ⦋0⦌) x) ∈ (sheavesOnSite J).obj (op ⦋0⦌)) ↔
+      ∀ (c : C _⦋0⦌) (A : Type u) (f : A → (pointSlice c) _⦋0⦌), generated f ∈ J.sieves c →
+        ∀ q : CoproductCone.{u, u + 1} f, IsEffectiveEpimorphism (q.arrow.map fInv) :=
+  ⟨fun h1 c _ f hf q ↦ isEffectiveEpimorphism_of_mem_sheavesOnSite J hX hAdj hLex h1 c f hf q,
+    fun h2 x ↦ mem_sheavesOnSite_of_isEffectiveEpimorphism J hX hAdj hLex h2 x⟩
 
 end
 end HigherToposTheory.SheafPushforwardCriterion
