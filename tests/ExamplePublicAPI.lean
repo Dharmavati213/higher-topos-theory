@@ -1594,3 +1594,13 @@ example : List Lean.Name :=
     ``HigherToposTheory.isKappaAccessibleQuasicategory_indObjects,
     ``HigherToposTheory.IsIndKappaAccessible.isKappaAccessibleQuasicategory,
     ``HigherToposTheory.IsIndAccessible.isAccessibleQuasicategory]
+-- TruncatedHomotopyDetection
+example : List Lean.Name :=
+  [``HigherToposTheory.isTruncatedMorphism_iff_forall_hasTrivialHomotopyGroup,
+    ``HigherToposTheory.isTruncatedMorphism_neg_two_iff_isNConnective_top,
+    ``HigherToposTheory.IsInfinityTopos.isTruncatedMorphism_iff_forall_hasTrivialHomotopyGroup,
+    ``HigherToposTheory.IsInfinityTopos.isTruncatedMorphism_iff_forall_isFinal_of_isRelativeSphereHomotopyGroup,
+    ``HigherToposTheory.IsInfinityTopos.isTruncatedMorphism_neg_two_iff_isEffectiveEpimorphism_and_forall,
+    ``HigherToposTheory.exists_truncatedMorphism_spaces_trivialHomotopyGroups_not_equiv,
+    ``HigherToposTheory.exists_infinityConnective_not_isTruncatedMorphism_sheavesOfSpace_pseudoSphere,
+    ``HigherToposTheory.exists_infinityTopos_infinityConnective_not_isTruncatedMorphism]
