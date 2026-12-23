@@ -1336,6 +1336,7 @@ public import HigherToposTheory.Chapter6.LimitsInSlices
 public import HigherToposTheory.Chapter6.SlicePullbackSquares
 public import HigherToposTheory.Chapter6.TrivialHomotopyGroupCriterion
 public import HigherToposTheory.Chapter6.HypercompletionWhitehead
+public import HigherToposTheory.Chapter6.TCompleteness
 public import HigherToposTheory.Chapter6.ZeroTopoiLocales
 public import HigherToposTheory.Chapter6.ZeroToposClassification
 public import HigherToposTheory.Chapter6.PushoutSubsetDescent
