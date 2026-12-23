@@ -1692,3 +1692,4 @@ public import HigherToposTheory.Chapter7.PadicFiniteFixedInjective
 public import HigherToposTheory.Chapter7.PadicInjectiveStalkAcyclicity
 public import HigherToposTheory.Chapter7.PadicSheafContinuousCohomology
 public import HigherToposTheory.Chapter7.PadicContinuousDimension
+public import HigherToposTheory.Chapter7.WielandOrdinaryCohomologicalDimension
