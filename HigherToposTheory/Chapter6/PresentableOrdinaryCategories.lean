@@ -27,7 +27,8 @@ that enter in the two definitions, for the same regular cardinal `κ`.
 
 Small means `u`-small. The objects of `C` form a type in the universe `u + 1`. The theorems are
 stated for morphisms in the universe `u + 1`, where the smallness of the sets of morphisms is a part
-of the conclusion, and again for morphisms in the universe `u`, with `largeCategory` in the name.
+of the presentability of `C`, and again for morphisms in the universe `u`, with `largeCategory` in
+the name.
 
 ## Main statements
 
@@ -481,8 +482,8 @@ private theorem nerveCoconeDiagram_vertex {J : Type (u + 1)} [SmallCategory J] {
     (SSet.yonedaEquiv.apply_symm_apply _)
 
 /-- `N(C)` has small `κ`-filtered colimits and is generated under them by a small full subcategory
-of `κ`-compact objects if and only if `C` is a `κ`-accessible category. That the sets of morphisms of
-`C` are small is a part of the conclusion. -/
+of `κ`-compact objects if and only if `C` is a `κ`-accessible category. That the sets of morphisms
+of `C` are small is a part of the conclusion. -/
 theorem isKappaAccessibleQuasicategory_nerve_iff :
     IsKappaAccessibleQuasicategory.{u + 1, u, u} (nerve C) κ ↔
       IsCardinalAccessibleCategory C κ := by
