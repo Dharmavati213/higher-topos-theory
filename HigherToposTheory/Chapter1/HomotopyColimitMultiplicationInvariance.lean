@@ -154,7 +154,8 @@ namespace IsProjectiveModel
 variable {J : Type s} [SmallCategory J] [ModelCategory (J ⥤ C)]
 
 omit [IsLocallyPresentable.{s} C] in
-private theorem isCofibrant_iff (P : IsProjectiveModel J C) (X : J ⥤ C) : ProjectivelyCofibrant X ↔ IsCofibrant X := by
+private theorem isCofibrant_iff
+    (P : IsProjectiveModel J C) (X : J ⥤ C) : ProjectivelyCofibrant X ↔ IsCofibrant X := by
   rw [HomotopicalAlgebra.isCofibrant_iff, cofibration_iff, P.cof]
 
 omit [IsLocallyPresentable.{s} C] in
@@ -164,13 +165,15 @@ private theorem weakEquivalence_iff (P : IsProjectiveModel J C) {X Y : J ⥤ C} 
   rfl
 
 omit [IsLocallyPresentable.{s} C] in
-private theorem isCofibrant_obj (P : IsProjectiveModel J C) (X : J ⥤ C) [IsCofibrant X] (j : J) : IsCofibrant (X.obj j) := by
+private theorem isCofibrant_obj
+    (P : IsProjectiveModel J C) (X : J ⥤ C) [IsCofibrant X] (j : J) : IsCofibrant (X.obj j) := by
   have h := P.cof_le _ ((P.isCofibrant_iff X).2 inferInstance)
   exact (isCofibrant_iff_of_isInitial (initial.to X |>.app j)
     (initialIsInitial.isInitialObj ((evaluation J C).obj j))).2 ((cofibration_iff _).2 (h j))
 
 omit [IsLocallyPresentable.{s} C] in
-private theorem isFibrant_iff (P : IsProjectiveModel J C) (X : J ⥤ C) : IsFibrant X ↔ ∀ j, IsFibrant (X.obj j) := by
+private theorem isFibrant_iff
+    (P : IsProjectiveModel J C) (X : J ⥤ C) : IsFibrant X ↔ ∀ j, IsFibrant (X.obj j) := by
   rw [HomotopicalAlgebra.isFibrant_iff, fibration_iff, P.fib]
   refine forall_congr' fun j ↦ ?_
   rw [isFibrant_iff_of_isTerminal (terminal.from X |>.app j)
@@ -191,16 +194,19 @@ private theorem colim_isQuillenAdjunction (P : IsProjectiveModel J C) :
     refine (colimConstAdj.hasLiftingProperty_iff i p).2 (hi _ ?_)
     rw [P.fib]; exact fun _ ↦ hp
 
-private theorem isCofibrant_colimit (P : IsProjectiveModel J C) (X : J ⥤ C) [IsCofibrant X] : IsCofibrant (colimit X) :=
+private theorem isCofibrant_colimit
+    (P : IsProjectiveModel J C) (X : J ⥤ C) [IsCofibrant X] : IsCofibrant (colimit X) :=
   P.colim_isQuillenAdjunction.isCofibrant_obj X
 
-private theorem weakEquivalence_colimMap (P : IsProjectiveModel J C) {X Y : J ⥤ C} [IsCofibrant X] [IsCofibrant Y]
+private theorem weakEquivalence_colimMap
+    (P : IsProjectiveModel J C) {X Y : J ⥤ C} [IsCofibrant X] [IsCofibrant Y]
     (f : X ⟶ Y) [WeakEquivalence f] : WeakEquivalence (colimMap f) :=
   P.colim_isQuillenAdjunction.map_weakEquivalence_of_cofibrant f
 
 /-- The homotopy product condition on colimits only depends on the diagrams up to objectwise
 weak equivalence. -/
-private theorem presentsHomotopyProduct_colimit_iff (P : IsProjectiveModel J C) {Y : C} {E E' R R' : J ⥤ C} [IsCofibrant E]
+private theorem presentsHomotopyProduct_colimit_iff
+    (P : IsProjectiveModel J C) {Y : C} {E E' R R' : J ⥤ C} [IsCofibrant E]
     [IsCofibrant E'] [IsCofibrant R] [IsCofibrant R'] {a : E' ⟶ E}
     {b : E' ⟶ (Functor.const J).obj Y} {a' : R' ⟶ R} {b' : R' ⟶ (Functor.const J).obj Y}
     (i' : E' ⟶ R') (i : E ⟶ R) [WeakEquivalence i'] [WeakEquivalence i] (ha : a ≫ i = i' ≫ a')

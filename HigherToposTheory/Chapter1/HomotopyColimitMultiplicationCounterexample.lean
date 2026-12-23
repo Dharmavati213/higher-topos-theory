@@ -139,7 +139,8 @@ theorem isQuillenAdjunction (gc : GaloisConnection l r) :
   let := trivialModelStructure B
   refine ⟨fun _ _ _ _ ↦ (cofibration_iff _).1 (trivialModelStructure_cofibration _ _),
     fun x y f hf ↦ ⟨(cofibration_iff _).1 (trivialModelStructure_cofibration _ _), ?_⟩⟩
-  have h : l x = l y := (weakEquivalence_iff gc f).1 ((HomotopicalAlgebra.weakEquivalence_iff _).2 hf.2)
+  have h : l x = l y := (weakEquivalence_iff gc f).1
+    ((HomotopicalAlgebra.weakEquivalence_iff _).2 hf.2)
   refine (HomotopicalAlgebra.weakEquivalence_iff _).1
     ((trivialModelStructure_weakEquivalence_iff _ _).2 ?_)
   exact ⟨homOfLE h.ge, Subsingleton.elim _ _, Subsingleton.elim _ _⟩
@@ -210,13 +211,13 @@ theorem map_inf_of_multiplicationPreservesHomotopyColimits (gi : GaloisInsertion
   let s : Q.obj z ⟶ Q.obj (colimit F') := BinaryFan.IsLimit.lift hp
     (Q.map (homOfLE inf_le_left : z ⟶ r (l x)) ≫ inv (Q.map i)) (Q.map (homOfLE inf_le_right))
   -- `l` factors through the homotopy category.
+  have hl : (weakEquivalences A).IsInvertedBy gi.gc.monotone_l.functor := fun _ _ f hf ↦
+    ⟨homOfLE ((weakEquivalence_iff gi.gc f).1
+      ((HomotopicalAlgebra.weakEquivalence_iff _).2 hf)).ge,
+      Subsingleton.elim _ _, Subsingleton.elim _ _⟩
   let L : (weakEquivalences A).Localization ⥤ B :=
-    Localization.lift gi.gc.monotone_l.functor (fun _ _ f hf ↦
-      ⟨homOfLE ((weakEquivalence_iff gi.gc f).1 ((HomotopicalAlgebra.weakEquivalence_iff _).2 hf)).ge,
-        Subsingleton.elim _ _, Subsingleton.elim _ _⟩) Q
-  let e := Localization.fac gi.gc.monotone_l.functor (fun _ _ f hf ↦
-      ⟨homOfLE ((weakEquivalence_iff gi.gc f).1 ((HomotopicalAlgebra.weakEquivalence_iff _).2 hf)).ge,
-        Subsingleton.elim _ _, Subsingleton.elim _ _⟩) Q
+    Localization.lift gi.gc.monotone_l.functor hl Q
+  let e := Localization.fac gi.gc.monotone_l.functor hl Q
   have hs : l z ≤ l (colimit F') := leOfHom (e.inv.app z ≫ L.map s ≫ e.hom.app _)
   rw [hF'] at hs
   refine le_antisymm (le_inf (gi.gc.monotone_l inf_le_left)
@@ -296,7 +297,8 @@ theorem exists_quillenEquivalence_not_multiplicationPreservesHomotopyColimits :
     GaloisModel.isQuillenAdjunction gc, isCombinatorialModelCategory_of_small,
     isCombinatorialModelCategory_of_small, GaloisModel.isEquivalence_leftDerived chainReflection,
     multiplicationPreservesHomotopyColimits_trivialModelStructure, 1, hY,
-    (GaloisModel.isFibrant_iff gc _).2 (congrArg chainInclusion (chainReflection.l_u_eq 1)), fun h ↦ ?_⟩
+    (GaloisModel.isFibrant_iff gc _).2
+      (congrArg chainInclusion (chainReflection.l_u_eq 1)), fun h ↦ ?_⟩
   have := GaloisModel.map_inf_of_multiplicationPreservesHomotopyColimits chainReflection 1 h
     (true, false)
   revert this
