@@ -148,8 +148,8 @@ theorem isPresentableQuasicategory_truncatedObjects_presheaves (A : SSet.{u}) [A
   have hP := isInfinityTopos_ambientPresheaves A
   have hPres := hP.isPresentableQuasicategory
   obtain ⟨T, hT⟩ := hP.isReflectiveSubcategory_truncated hk
-  let : (truncatedObjects k (PresheafAmbient.presheaves.{u, u + 1} A) : SSet.{u + 1}).Quasicategory :=
-    fullSubcategory_quasicategory _
+  have : (truncatedObjects k (PresheafAmbient.presheaves.{u, u + 1} A) :
+      SSet.{u + 1}).Quasicategory := fullSubcategory_quasicategory _
   refine .of_isLocalizationFunctor_isSmallKappaContinuous (κ := Cardinal.aleph0) hT
     (isFullyFaithful_fullSubcategory_ι _) hPres
     ⟨⟨inferInstance, Cardinal.isRegular_aleph0, fun _ p ↦ hPres.2 p⟩, inferInstance,

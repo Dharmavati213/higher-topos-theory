@@ -43,8 +43,8 @@ example : IsPresentableQuasicategory.{0, 1} (nerve Lifted) ∧
     fun h ↦ not_isPresentableWithLeftExactFilteredColimits_lifted
       h.isPresentableWithLeftExactFilteredColimits⟩
 
-/-- The `(n - 1)`-truncated presheaves on a small ∞-category are accessible, and every small filtered
-∞-category has a left exact colimit functor with values in them. -/
+/-- The `(n - 1)`-truncated presheaves on a small ∞-category are accessible, and every small
+filtered ∞-category has a left exact colimit functor with values in them. -/
 example (A : SSet.{u}) [A.Quasicategory] (n : ℕ) :
     let X : SSet.{u + 1} :=
       truncatedObjects ((n : ℤ) - 1) (PresheafAmbient.presheaves.{u, u + 1} A)
