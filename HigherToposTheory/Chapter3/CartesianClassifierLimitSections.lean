@@ -152,6 +152,82 @@ def cartesianClassifierPullbackRestrictionIso {K : SSet.{u + 1}}
     eqToIso (congrArg (fun m ↦ (Over.pullback m).obj ambientMarkedUniversalProjection)
       (by rw [← Functor.map_comp, Category.assoc]))
 
+section ConePoint
+
+variable (K : SSet.{v})
+
+/-- The cone point `{v} ⟶ K▷`. -/
+abbrev rightConePointMap : (Δ[0] : SSet.{v}) ⟶ simplicialRightCone K :=
+  SSet.const (simplicialRightConeVertex K)
+
+/-- The inclusion `{v}♯ ⟶ (K▷)♯` over `(K▷)♯`. -/
+@[expose] def rightConePointSection :
+    MarkedSSet.sharpDiagram (rightConePointMap K) ⟶
+      MarkedSSet.sharpDiagram (𝟙 (simplicialRightCone K)) :=
+  Over.homMk (MarkedSSet.sharp.map (rightConePointMap K)) (by
+    change MarkedSSet.sharp.map _ ≫ MarkedSSet.sharp.map (𝟙 _) = MarkedSSet.sharp.map _
+    rw [MarkedSSet.sharp.map_id, Category.comp_id])
+
+theorem markedAnodyne_rightConePointSection :
+    MarkedSSet.markedAnodyne (rightConePointSection K).left := by
+  have hb : rightConePointMap K = simplicialRightConePoint.app K :=
+    SSet.yonedaEquiv.injective (SSet.yonedaEquiv_const _)
+  change MarkedSSet.markedAnodyne (MarkedSSet.sharp.map (rightConePointMap K))
+  rw [hb]
+  exact MarkedSSet.markedAnodyne_sharp_map_of_rightAnodyne
+    ((isRightAnodyne_iff_rightAnodyneExtensions _).1 (isRightAnodyne_simplicialRightConePoint K))
+
+end ConePoint
+
+/-- The first steps of the printed proof of HTT Corollary 3.3.3.2: for a cone
+`p̄ : K▷ → Cat∞ᵒᵖ` with classifier pullback `X' → K▷`, the value `p̄(v)` of the cone at its
+vertex maps to `Map♭_{K▷}({v}♯, X')`, the fiber of `X'` over the cone point. It is the
+comparison of `p̄(v)` with the fiber of the evaluation fibration over `v`, followed by the
+identifications of that fiber with the pullback of `X'` along the cone point, with sections of
+that pullback over the point, and with sections of `X'` over `{v}♯`. It is a categorical
+equivalence (`categoricalEquivalences_limitValueToConeVertexSections`). -/
+def limitValueToConeVertexSections {K : SSet.{u + 1}}
+    (pbar : simplicialRightCone K ⟶ catInfinity.{u}.op) :
+    catInfinity.lift (catInfinity.vertexEquiv
+        (opObjEquiv (pbar.app (op ⦋0⦌) (simplicialRightConeVertex K)))) ⟶
+      (MarkedSSet.flatMapOver (MarkedSSet.sharpDiagram (rightConePointMap K))
+        (cartesianClassifierPullback pbar) : SSet.{u + 1}) :=
+  eqToHom (congrArg (fun x ↦ (ambientMarkedValue x).obj)
+      (evaluatedLabel_eq pbar (simplicialRightConeVertex K))).symm ≫
+    valueToEvaluationVertexFiber pbar (simplicialRightConeVertex K) ≫
+    (MarkedSSet.forget.mapIso ((Over.forget _).mapIso
+      ((Over.pullback (MarkedSSet.sharp.map (rightConePointMap K))).mapIso
+        (cartesianClassifierPullbackIso pbar)).symm)).hom ≫
+    (MarkedSSet.forget.mapIso (MarkedSSet.markedMapOverPointIso
+      ((Over.pullback (MarkedSSet.sharp.map (rightConePointMap K))).obj
+        (cartesianClassifierPullback pbar))).symm).hom ≫
+    (MarkedSSet.forget.mapIso (MarkedSSet.markedSectionPullbackIso (rightConePointMap K)
+      (cartesianClassifierPullback pbar)).symm).hom
+
+/-- The value of a cone at its vertex is categorically equivalent to the fiber of its
+classifier pullback over the cone point. -/
+theorem categoricalEquivalences_limitValueToConeVertexSections {K : SSet.{u + 1}}
+    (pbar : simplicialRightCone K ⟶ catInfinity.{u}.op) :
+    categoricalEquivalences (limitValueToConeVertexSections pbar) := by
+  let v := simplicialRightConeVertex K
+  let b := rightConePointMap K
+  let Z := cartesianClassifierPullback pbar
+  let W := (Over.pullback (MarkedSSet.sharp.map b)).obj Z
+  let e₀ : catInfinity.lift (catInfinity.vertexEquiv (opObjEquiv (pbar.app (op ⦋0⦌) v))) ≅
+      (ambientMarkedValue (evaluatedLabel pbar v)).obj :=
+    eqToIso (congrArg (fun x ↦ (ambientMarkedValue x).obj) (evaluatedLabel_eq pbar v)).symm
+  let i₁ := MarkedSSet.forget.mapIso ((Over.forget _).mapIso
+    ((Over.pullback (MarkedSSet.sharp.map b)).mapIso (cartesianClassifierPullbackIso pbar)).symm)
+  let i₂ := MarkedSSet.forget.mapIso (MarkedSSet.markedMapOverPointIso W).symm
+  let i₃ := MarkedSSet.forget.mapIso (MarkedSSet.markedSectionPullbackIso b Z).symm
+  have h₀ := categoricalEquivalences.of_isIso e₀.hom
+  have h₁ := categoricalEquivalences.of_isIso i₁.hom
+  have h₂ := categoricalEquivalences.of_isIso i₂.hom
+  have h₃ := categoricalEquivalences.of_isIso i₃.hom
+  exact categoricalEquivalences.comp_mem _ _ h₀ (categoricalEquivalences.comp_mem _ _
+    (categoricalEquivalence_valueToEvaluationVertexFiber pbar v)
+    (categoricalEquivalences.comp_mem _ _ h₁ (categoricalEquivalences.comp_mem _ _ h₂ h₃)))
+
 /-- HTT Corollary 3.3.3.2. Let `p : K → Cat∞ᵒᵖ` be a diagram and `X → K` a
 naturally marked Cartesian fibration classified by `p`. For any limit of `p` in
 `Cat∞`, given as a colimit cone `p̄ : K▷ → Cat∞ᵒᵖ` extending `p`, the value of
@@ -170,8 +246,6 @@ theorem exists_categoricalEquivalence_limit_cartesianSections
       categoricalEquivalences f := by
   subst hpbar
   let ι := simplicialRightConeDiagram.app K
-  let v := simplicialRightConeVertex K
-  let b : (Δ[0] : SSet.{u + 1}) ⟶ simplicialRightCone K := SSet.const v
   let Z := cartesianClassifierPullback pbar
   have hZ : MarkedSSet.markedAnodyne.rlp Z.hom := cartesianClassifierPullback_rlp pbar
   -- HTT Proposition 3.3.3.1: restriction of sections from `K▷` to `K`.
@@ -179,53 +253,27 @@ theorem exists_categoricalEquivalence_limit_cartesianSections
     (isLimitDiagram_opposite_iff_cartesianSectionPullbackRestriction pbar Z hZ
       (Relation.EqvGen.refl _)).1 hlim
   -- Restriction to the cone point is a trivial Kan fibration.
-  have hb : b = simplicialRightConePoint.app K :=
-    SSet.yonedaEquiv.injective (SSet.yonedaEquiv_const _)
-  have hbA : MarkedSSet.markedAnodyne (MarkedSSet.sharp.map b) := by
-    rw [hb]
-    exact MarkedSSet.markedAnodyne_sharp_map_of_rightAnodyne
-      ((isRightAnodyne_iff_rightAnodyneExtensions _).1 (isRightAnodyne_simplicialRightConePoint K))
-  let j : MarkedSSet.sharpDiagram b ⟶ MarkedSSet.sharpDiagram (𝟙 (simplicialRightCone K)) :=
-    Over.homMk (MarkedSSet.sharp.map b) (by
-      change MarkedSSet.sharp.map b ≫ MarkedSSet.sharp.map (𝟙 _) = MarkedSSet.sharp.map b
-      rw [MarkedSSet.sharp.map_id, Category.comp_id])
-  have hev := MarkedSSet.trivialKanFibrations_flatMapOverPrecomp j hbA hZ
+  have hev := MarkedSSet.trivialKanFibrations_flatMapOverPrecomp (rightConePointSection K)
+    (markedAnodyne_rightConePointSection K) hZ
   rw [trivialKanFibrations_eq_rlp_monomorphisms] at hev
   obtain ⟨sec, _, hsec, _, _, _⟩ := exists_coherentSection_of_rlp_monomorphisms hev
   have hsecE : categoricalEquivalences sec :=
     categoricalEquivalences.of_postcomp sec _ (categoricalEquivalence_of_rlp_monomorphisms hev)
       (hsec.symm ▸ categoricalEquivalences.id_mem _)
-  -- The fiber over the cone point is the value of the diagram there.
-  let W := (Over.pullback (MarkedSSet.sharp.map b)).obj Z
-  let eW : W ≅ evaluationVertexFiber pbar v :=
-    (Over.pullback (MarkedSSet.sharp.map b)).mapIso (cartesianClassifierPullbackIso pbar)
-  let e₀ : catInfinity.lift (catInfinity.vertexEquiv (opObjEquiv (pbar.app (op ⦋0⦌) v))) ≅
-      (ambientMarkedValue (evaluatedLabel pbar v)).obj :=
-    eqToIso (congrArg (fun x ↦ (ambientMarkedValue x).obj) (evaluatedLabel_eq pbar v)).symm
   -- The restricted classifier pullback is Cartesian equivalent to `X`.
   let T := cartesianClassifierTransport (ι ≫ pbar) X hX hp
   have hT := MarkedSSet.categoricalEquivalences_markedMapOverPostcomp
     (MarkedSSet.sharpDiagram (𝟙 K)) (cartesianClassifierPullback_rlp _) hX T
     (isCartesianEquivalence_cartesianClassifierTransport (ι ≫ pbar) X hX hp)
-  let F := MarkedSSet.flatMapOverFunctor (MarkedSSet.sharpDiagram (𝟙 K))
-  let i₁ := MarkedSSet.forget.mapIso ((Over.forget _).mapIso eW.symm)
-  let i₂ := MarkedSSet.forget.mapIso (MarkedSSet.markedMapOverPointIso W).symm
-  let i₃ := MarkedSSet.forget.mapIso (MarkedSSet.markedSectionPullbackIso b Z).symm
-  let i₄ := F.mapIso (cartesianClassifierPullbackRestrictionIso pbar)
-  refine ⟨e₀.hom ≫ valueToEvaluationVertexFiber pbar v ≫ i₁.hom ≫ i₂.hom ≫ i₃.hom ≫ sec ≫
+  let i₄ := (MarkedSSet.flatMapOverFunctor (MarkedSSet.sharpDiagram (𝟙 K))).mapIso
+    (cartesianClassifierPullbackRestrictionIso pbar)
+  refine ⟨limitValueToConeVertexSections pbar ≫ sec ≫
       (MarkedSSet.markedSectionRestriction ι Z).hom ≫ i₄.hom ≫
         (MarkedSSet.markedMapOverPostcomp _ T).hom, ?_⟩
-  have h₀ := categoricalEquivalences.of_isIso e₀.hom
-  have h₁ := categoricalEquivalences.of_isIso i₁.hom
-  have h₂ := categoricalEquivalences.of_isIso i₂.hom
-  have h₃ := categoricalEquivalences.of_isIso i₃.hom
-  have h₄ := categoricalEquivalences.of_isIso i₄.hom
-  exact categoricalEquivalences.comp_mem _ _ h₀ (categoricalEquivalences.comp_mem _ _
-    (categoricalEquivalence_valueToEvaluationVertexFiber pbar v)
-    (categoricalEquivalences.comp_mem _ _ h₁ (categoricalEquivalences.comp_mem _ _ h₂
-      (categoricalEquivalences.comp_mem _ _ h₃ (categoricalEquivalences.comp_mem _ _ hsecE
-        (categoricalEquivalences.comp_mem _ _ hθ (categoricalEquivalences.comp_mem _ _ h₄ hT)))))))
-
+  exact categoricalEquivalences.comp_mem _ _
+    (categoricalEquivalences_limitValueToConeVertexSections pbar)
+    (categoricalEquivalences.comp_mem _ _ hsecE (categoricalEquivalences.comp_mem _ _ hθ
+      (categoricalEquivalences.comp_mem _ _ (categoricalEquivalences.of_isIso i₄.hom) hT)))
 
 /-! ### Naturality
 
@@ -294,27 +342,6 @@ section Naturality
 
 variable (K : SSet.{v})
 
-/-- The cone point `{v} ⟶ K▷`. -/
-abbrev rightConePointMap : (Δ[0] : SSet.{v}) ⟶ simplicialRightCone K :=
-  SSet.const (simplicialRightConeVertex K)
-
-/-- The inclusion `{v}♯ ⟶ (K▷)♯` over `(K▷)♯`. -/
-@[expose] def rightConePointSection :
-    MarkedSSet.sharpDiagram (rightConePointMap K) ⟶
-      MarkedSSet.sharpDiagram (𝟙 (simplicialRightCone K)) :=
-  Over.homMk (MarkedSSet.sharp.map (rightConePointMap K)) (by
-    change MarkedSSet.sharp.map _ ≫ MarkedSSet.sharp.map (𝟙 _) = MarkedSSet.sharp.map _
-    rw [MarkedSSet.sharp.map_id, Category.comp_id])
-
-theorem markedAnodyne_rightConePointSection :
-    MarkedSSet.markedAnodyne (rightConePointSection K).left := by
-  have hb : rightConePointMap K = simplicialRightConePoint.app K :=
-    SSet.yonedaEquiv.injective (SSet.yonedaEquiv_const _)
-  change MarkedSSet.markedAnodyne (MarkedSSet.sharp.map (rightConePointMap K))
-  rw [hb]
-  exact MarkedSSet.markedAnodyne_sharp_map_of_rightAnodyne
-    ((isRightAnodyne_iff_rightAnodyneExtensions _).1 (isRightAnodyne_simplicialRightConePoint K))
-
 /-- Condition (2) of HTT Proposition 3.3.3.1 together with fibrancy: a marked Cartesian
 fibrant object over `K▷` whose Cartesian sections restrict to `K` by a categorical
 equivalence. By HTT Proposition 3.3.3.1 these are the fibrations classified by limit
@@ -335,7 +362,8 @@ def coneSectionsFunctor : LimitSectionFibrations K ⥤ SSet.{v} :=
 
 /-- `X' ↦ Map♭_{K▷}({v}♯, X')`, the fiber of `X'` over the cone point
 (`MarkedSSet.markedSectionPullbackIso` and `MarkedSSet.markedMapOverPointIso`). For the
-classifier pullback of a cone it is the value of the cone at its vertex, i.e. `lim(p)`. -/
+classifier pullback of a cone `p̄` it is categorically equivalent to the value `p̄(v)` of the
+cone at its vertex, i.e. `lim(p)`, through `limitValueToConeVertexSections`. -/
 def coneVertexSectionsFunctor : LimitSectionFibrations K ⥤ SSet.{v} :=
   (LimitSectionCondition K).ι ⋙ MarkedSSet.flatMapOverFunctor
     (MarkedSSet.sharpDiagram (rightConePointMap K))
@@ -378,6 +406,60 @@ theorem restrictedSectionsFunctor_obj (Z : LimitSectionFibrations K) :
         ((Over.pullback (MarkedSSet.sharp.map (simplicialRightConeDiagram.app K))).obj Z.obj) :
         SSet.{v}) :=
   by rfl
+
+/-! The morphism actions, as equalities of arrows (as for the components below) and, through
+the object equations, as equalities of morphisms. They identify the naturality squares of
+`limitSectionsNatIso` with postcomposition of sections. -/
+
+theorem coneSectionsFunctor_map {Z Z' : LimitSectionFibrations K} (φ : Z ⟶ Z') :
+    Arrow.mk ((coneSectionsFunctor K).map φ) =
+      Arrow.mk (MarkedSSet.markedMapOverPostcomp
+        (MarkedSSet.sharpDiagram (𝟙 (simplicialRightCone K))) φ.hom).hom :=
+  by rfl
+
+theorem coneVertexSectionsFunctor_map {Z Z' : LimitSectionFibrations K} (φ : Z ⟶ Z') :
+    Arrow.mk ((coneVertexSectionsFunctor K).map φ) =
+      Arrow.mk (MarkedSSet.markedMapOverPostcomp
+        (MarkedSSet.sharpDiagram (rightConePointMap K)) φ.hom).hom :=
+  by rfl
+
+theorem restrictedSectionsFunctor_map {Z Z' : LimitSectionFibrations K} (φ : Z ⟶ Z') :
+    Arrow.mk ((restrictedSectionsFunctor K).map φ) =
+      Arrow.mk (MarkedSSet.markedMapOverPostcomp (MarkedSSet.sharpDiagram (𝟙 K))
+        ((Over.pullback (MarkedSSet.sharp.map (simplicialRightConeDiagram.app K))).map
+          φ.hom)).hom :=
+  by rfl
+
+@[simp]
+theorem coneSectionsFunctor_map_eq {Z Z' : LimitSectionFibrations K} (φ : Z ⟶ Z') :
+    (coneSectionsFunctor K).map φ =
+      eqToHom (coneSectionsFunctor_obj K Z) ≫
+        (MarkedSSet.markedMapOverPostcomp
+          (MarkedSSet.sharpDiagram (𝟙 (simplicialRightCone K))) φ.hom).hom ≫
+        eqToHom (coneSectionsFunctor_obj K Z').symm := by
+  obtain ⟨_, _, h⟩ := (Arrow.mk_eq_mk_iff _ _).1 (coneSectionsFunctor_map K φ)
+  exact h
+
+@[simp]
+theorem coneVertexSectionsFunctor_map_eq {Z Z' : LimitSectionFibrations K} (φ : Z ⟶ Z') :
+    (coneVertexSectionsFunctor K).map φ =
+      eqToHom (coneVertexSectionsFunctor_obj K Z) ≫
+        (MarkedSSet.markedMapOverPostcomp
+          (MarkedSSet.sharpDiagram (rightConePointMap K)) φ.hom).hom ≫
+        eqToHom (coneVertexSectionsFunctor_obj K Z').symm := by
+  obtain ⟨_, _, h⟩ := (Arrow.mk_eq_mk_iff _ _).1 (coneVertexSectionsFunctor_map K φ)
+  exact h
+
+@[simp]
+theorem restrictedSectionsFunctor_map_eq {Z Z' : LimitSectionFibrations K} (φ : Z ⟶ Z') :
+    (restrictedSectionsFunctor K).map φ =
+      eqToHom (restrictedSectionsFunctor_obj K Z) ≫
+        (MarkedSSet.markedMapOverPostcomp (MarkedSSet.sharpDiagram (𝟙 K))
+          ((Over.pullback (MarkedSSet.sharp.map (simplicialRightConeDiagram.app K))).map
+            φ.hom)).hom ≫
+        eqToHom (restrictedSectionsFunctor_obj K Z').symm := by
+  obtain ⟨_, _, h⟩ := (Arrow.mk_eq_mk_iff _ _).1 (restrictedSectionsFunctor_map K φ)
+  exact h
 
 /-- The component of `coneVertexEvaluation` is precomposition with the cone point inclusion
 (stated as an equality of arrows, since its endpoints are only propositionally the `Map♭`
@@ -459,6 +541,67 @@ theorem limitSectionCondition_of_isLimitDiagram {K : SSet.{u + 1}}
     (hlim : IsLimitDiagram (oppositeCoconeDiagram pbar)) :
     LimitSectionCondition K Z :=
   ⟨hZ, (isLimitDiagram_opposite_iff_cartesianSectionPullbackRestriction pbar Z hZ hp).1 hlim⟩
+
+/-- The classifier pullback of a limit cone, as an object of `LimitSectionFibrations`. -/
+@[expose] def limitConeFibration {K : SSet.{u + 1}}
+    (pbar : simplicialRightCone K ⟶ catInfinity.{u}.op)
+    (hlim : IsLimitDiagram (oppositeCoconeDiagram pbar)) : LimitSectionFibrations K :=
+  ⟨cartesianClassifierPullback pbar, limitSectionCondition_of_isLimitDiagram pbar _
+    (cartesianClassifierPullback_rlp pbar) (Relation.EqvGen.refl _) hlim⟩
+
+/-- HTT Corollary 3.3.3.2, the identification of the limit with the value at the cone point.
+For a limit cone `p̄ : K▷ → Cat∞ᵒᵖ` with classifier pullback `X' → K▷`, the isomorphism in
+`hCat∞` from `p̄(v)` to `Map♭_K(K♯, X' ×_{K▷} K)` given by
+`limitValueToConeVertexSections` followed by the component of `limitSectionsNatIso` at `X'`
+(`limitValueSectionsIso_hom`). -/
+def limitValueSectionsIso {K : SSet.{u + 1}} (pbar : simplicialRightCone K ⟶ catInfinity.{u}.op)
+    (hlim : IsLimitDiagram (oppositeCoconeDiagram pbar)) :
+    categoricalEquivalences.Q.obj (catInfinity.lift (catInfinity.vertexEquiv
+        (opObjEquiv (pbar.app (op ⦋0⦌) (simplicialRightConeVertex K))))) ≅
+      categoricalEquivalences.Q.obj (MarkedSSet.flatMapOver (MarkedSSet.sharpDiagram (𝟙 K))
+        ((Over.pullback (MarkedSSet.sharp.map (simplicialRightConeDiagram.app K))).obj
+          (cartesianClassifierPullback pbar)) : SSet.{u + 1}) :=
+  Localization.isoOfHom categoricalEquivalences.Q categoricalEquivalences _
+      (categoricalEquivalences_limitValueToConeVertexSections pbar) ≪≫
+    (limitSectionsNatIso K).app (limitConeFibration pbar hlim)
+
+theorem limitValueSectionsIso_hom {K : SSet.{u + 1}}
+    (pbar : simplicialRightCone K ⟶ catInfinity.{u}.op)
+    (hlim : IsLimitDiagram (oppositeCoconeDiagram pbar)) :
+    (limitValueSectionsIso pbar hlim).hom =
+      categoricalEquivalences.Q.map (limitValueToConeVertexSections pbar) ≫
+        eqToHom (congrArg categoricalEquivalences.Q.obj
+          (coneVertexSectionsFunctor_obj K (limitConeFibration pbar hlim)).symm) ≫
+        (limitSectionsNatIso K).hom.app (limitConeFibration pbar hlim) ≫
+        eqToHom (congrArg categoricalEquivalences.Q.obj
+          (restrictedSectionsFunctor_obj K (limitConeFibration pbar hlim))) := by
+  change _ = _ ≫ 𝟙 _ ≫ _ ≫ 𝟙 _
+  exact (congrArg (fun g ↦ categoricalEquivalences.Q.map (limitValueToConeVertexSections pbar) ≫ g)
+    ((Category.id_comp _).trans (Category.comp_id _))).symm
+
+/-- HTT Corollary 3.3.3.2 in the homotopy category `hCat∞`, through the naturality
+isomorphism: for `X → K` classified by `p` and a limit cone `p̄` extending `p`,
+`limitValueSectionsIso` followed by the Cartesian equivalence from the restricted classifier
+pullback to `X` identifies `lim(p) = p̄(v)` with `Map♭_K(K♯, X♮)`. -/
+def limitCartesianSectionsIso {K : SSet.{u + 1}} (p : K ⟶ catInfinity.{u}.op)
+    (X : MarkedSSetOver K) (hX : MarkedSSet.markedAnodyne.rlp X.hom)
+    (hp : CartesianFibrationClassifiedBy X p)
+    (pbar : simplicialRightCone K ⟶ catInfinity.{u}.op)
+    (hpbar : simplicialRightConeDiagram.app K ≫ pbar = p)
+    (hlim : IsLimitDiagram (oppositeCoconeDiagram pbar)) :
+    categoricalEquivalences.Q.obj (catInfinity.lift (catInfinity.vertexEquiv
+        (opObjEquiv (pbar.app (op ⦋0⦌) (simplicialRightConeVertex K))))) ≅
+      categoricalEquivalences.Q.obj
+        (MarkedSSet.flatMapOver (MarkedSSet.sharpDiagram (𝟙 K)) X : SSet.{u + 1}) :=
+  limitValueSectionsIso pbar hlim ≪≫
+    Localization.isoOfHom categoricalEquivalences.Q categoricalEquivalences _
+      (categoricalEquivalences.comp_mem _ _ (categoricalEquivalences.of_isIso
+        ((MarkedSSet.flatMapOverFunctor (MarkedSSet.sharpDiagram (𝟙 K))).map
+          (cartesianClassifierPullbackRestrictionIso pbar).hom))
+        (MarkedSSet.categoricalEquivalences_markedMapOverPostcomp
+          (MarkedSSet.sharpDiagram (𝟙 K)) (cartesianClassifierPullback_rlp _) hX
+          (cartesianClassifierTransport _ X hX (hpbar ▸ hp))
+          (isCartesianEquivalence_cartesianClassifierTransport _ X hX (hpbar ▸ hp))))
 
 /-- `IsLimitDiagram` is invariant under postcomposition with an isomorphism of the target. -/
 theorem isLimitDiagram_comp_iso_iff {K X Y : SSet.{u}} (e : X ≅ Y)

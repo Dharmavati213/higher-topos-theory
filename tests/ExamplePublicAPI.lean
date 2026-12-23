@@ -1504,7 +1504,25 @@ example : List Lean.Name :=
     ``coneSectionRestriction,
     ``limitSectionsNatIso,
     ``limitSectionsNatIso_hom_app,
-    ``limitSectionCondition_of_isLimitDiagram]
+    ``limitSectionCondition_of_isLimitDiagram,
+    ``cartesianFibrationClassifiedBy_of_isCartesianEquivalence,
+    ``coneSectionsFunctor_obj,
+    ``coneVertexSectionsFunctor_obj,
+    ``restrictedSectionsFunctor_obj,
+    ``coneSectionsFunctor_map,
+    ``coneVertexSectionsFunctor_map,
+    ``restrictedSectionsFunctor_map,
+    ``coneSectionsFunctor_map_eq,
+    ``coneVertexSectionsFunctor_map_eq,
+    ``restrictedSectionsFunctor_map_eq,
+    ``coneVertexEvaluation_app,
+    ``coneSectionRestriction_app,
+    ``limitValueToConeVertexSections,
+    ``categoricalEquivalences_limitValueToConeVertexSections,
+    ``limitConeFibration,
+    ``limitValueSectionsIso,
+    ``limitValueSectionsIso_hom,
+    ``limitCartesianSectionsIso]
 
 -- PresentableSubcategories (HTT Definition 5.5.3.1)
 example : List Lean.Name :=
