@@ -1612,6 +1612,8 @@ public import HigherToposTheory.Chapter3.OrdinaryOppositeMarkedEquivalence
 public import HigherToposTheory.Chapter3.RelativeNerveStraighteningMate
 public import HigherToposTheory.Chapter3.RelativeNerveStraighteningFormula
 public import HigherToposTheory.Chapter3.RelativeNerveStraighteningEquivalence
+public import HigherToposTheory.Chapter6.InfinityToposDescent
+public import HigherToposTheory.Chapter6.InfinityToposDescentAmbient
 public import HigherToposTheory.Chapter5.CompactYonedaInInd
 public import HigherToposTheory.Chapter6.SelfProductSquares
 public import HigherToposTheory.Chapter6.ConnectiveMorphisms
@@ -1660,6 +1662,9 @@ public import HigherToposTheory.Chapter6.LocalicTopoi
 public import HigherToposTheory.Chapter6.TopologicalStronglySaturated
 public import HigherToposTheory.Chapter6.LocalicTopologicalLocalizations
 public import HigherToposTheory.Chapter6.LocalicEquivalenceCriterion
+public import HigherToposTheory.Chapter6.SaturatedPushoutSquares
+public import HigherToposTheory.Chapter7.ClosedSubtoposLocalization
+public import HigherToposTheory.Chapter7.ClosedSubtoposSheaves
 public import HigherToposTheory.Chapter6.CotopologicalLocalizations
 public import HigherToposTheory.Chapter6.CotopologicalEffectiveEpimorphisms
 public import HigherToposTheory.Chapter6.SliceProducts
