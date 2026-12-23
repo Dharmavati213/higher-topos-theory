@@ -28,10 +28,14 @@ arbitrary arrow `u` and an arbitrary union of components `Map^P` of the space mo
 then `θ_P` is a trivial Kan fibration
 (`UndercategoryMappingFiber.rlp_monomorphisms_summandPrecompositionMap`).
 
-The second step is not formalized: the homotopy sheaf `πₙ X` as an abelian group object of
+The second step is reduced to the form of its input
+(`UndercategoryMappingFiber.rlp_monomorphisms_summandPrecompositionMap_of_existsUnique`): it
+suffices that every `Map_{X_{1/}}(u, f)` is homotopically discrete (every component is
+contractible) and that exactly one of its components goes to a component selected by `P`. The
+input itself is not formalized: the homotopy sheaf `πₙ X` as an abelian group object of
 `Disc(X_{/X})`, the notion of an Eilenberg-MacLane object classified by `A`, and Proposition
-7.2.2.12 are not available. The contractibility of the summands is therefore an explicit
-hypothesis, and HTT Lemma 7.2.2.24 itself is not claimed.
+7.2.2.12 are not available. These two conditions are therefore explicit hypotheses, and HTT
+Lemma 7.2.2.24 itself is not claimed.
 
 The space `CompositionSpace u y` models `Map(K, X)` through the trivial Kan fibration
 `terminalComparison`, and `precompositionMap u y` is the Kan fibration modeling `θ`.
@@ -165,6 +169,64 @@ theorem hasSimplicialHomotopyInverse_summandPrecompositionMap [C.Quasicategory]
       (summandPrecompositionMap f y P) :=
   LeanFormalizations.Quasicategories.hasSimplicialHomotopyInverse_of_rlp_monomorphisms _
     (rlp_monomorphisms_summandPrecompositionMap f y P hP)
+
+/-- The map on components from the undercategory mapping space `Map_{C_{x/}}(f, g)` to the
+space `CompositionSpace f y` modeling `Map(k, y)`, through the fiber of `θ` over `g`
+(HTT Lemma 5.5.5.12). In the source, with `f = u : 1 ⟶ K(A, n)` and `g : 1 ⟶ X`, a component
+of `Map_{X_*}(u, g) ≃ End(A)` (Proposition 7.2.2.12) goes to the component of the corresponding
+map `K(A, n) ⟶ X`. -/
+def undercategoryComponentMap (g : ArrowShape.{u} ⟶ C)
+    (h : sourcePoint ≫ g = sourcePoint ≫ f) (hy : targetPoint ≫ g = y) :
+    π₀ (leftMappingSpace (sliceArrow f f rfl) (sliceArrow f g h)) → π₀ (CompositionSpace f y) :=
+  mapπ₀ ((precompositionFiberIso f g h).inv ≫
+    pullback.fst (precompositionMap f (targetPoint ≫ g)) (originalPoint f g h) ≫
+      eqToHom (by rw [hy]))
+
+/-- The summand `undercategorySummand f y P g h hy` is selected through
+`undercategoryComponentMap`. -/
+theorem undercategorySummand_eq (P : π₀ (CompositionSpace f y) → Prop)
+    (g : ArrowShape.{u} ⟶ C) (h : sourcePoint ≫ g = sourcePoint ≫ f)
+    (hy : targetPoint ≫ g = y) :
+    undercategorySummand f y P g h hy =
+      componentSubcomplex (fun c ↦ P (undercategoryComponentMap f y g h hy c)) :=
+  rfl
+
+/-- **HTT Lemma 7.2.2.24, reduction to the input of Proposition 7.2.2.12.** Suppose that for
+every arrow `g : x ⟶ y` the undercategory mapping space `Map_{C_{x/}}(f, g)` is homotopically
+discrete (every component is contractible) and exactly one of its components goes to a
+component selected by `P`. Then `θ_P` is a trivial Kan fibration.
+
+In the source, Proposition 7.2.2.12 makes `Map_{X_*}(u, g)` the discrete set `End(A)`, and the
+`φ`-compatible summand `Map^φ(K(A, n), X)` meets it exactly in the component of `id_A`. -/
+theorem rlp_monomorphisms_summandPrecompositionMap_of_existsUnique [C.Quasicategory]
+    (P : π₀ (CompositionSpace f y) → Prop)
+    (hdisc : ∀ (g : ArrowShape.{u} ⟶ C) (h : sourcePoint ≫ g = sourcePoint ≫ f)
+      (c : π₀ (leftMappingSpace (sliceArrow f f rfl) (sliceArrow f g h))),
+      (monomorphisms SSet.{u}).rlp (terminal.from (componentSubcomplex (· = c) : SSet.{u})))
+    (huniq : ∀ (g : ArrowShape.{u} ⟶ C) (h : sourcePoint ≫ g = sourcePoint ≫ f)
+      (hy : targetPoint ≫ g = y), ∃! c, P (undercategoryComponentMap f y g h hy c)) :
+    (monomorphisms SSet.{u}).rlp (summandPrecompositionMap f y P) := by
+  refine rlp_monomorphisms_summandPrecompositionMap f y P (fun g h hy ↦ ?_)
+  obtain ⟨c, hc, hu⟩ := huniq g h hy
+  have hsum : undercategorySummand f y P g h hy = componentSubcomplex (· = c) := by
+    rw [undercategorySummand_eq]
+    exact congrArg componentSubcomplex
+      (funext fun d ↦ propext ⟨fun hd ↦ hu d hd, fun hd ↦ hd ▸ hc⟩)
+  rw [hsum]
+  exact hdisc g h c
+
+/-- The same reduction, as a homotopy equivalence. -/
+theorem hasSimplicialHomotopyInverse_summandPrecompositionMap_of_existsUnique [C.Quasicategory]
+    (P : π₀ (CompositionSpace f y) → Prop)
+    (hdisc : ∀ (g : ArrowShape.{u} ⟶ C) (h : sourcePoint ≫ g = sourcePoint ≫ f)
+      (c : π₀ (leftMappingSpace (sliceArrow f f rfl) (sliceArrow f g h))),
+      (monomorphisms SSet.{u}).rlp (terminal.from (componentSubcomplex (· = c) : SSet.{u})))
+    (huniq : ∀ (g : ArrowShape.{u} ⟶ C) (h : sourcePoint ≫ g = sourcePoint ≫ f)
+      (hy : targetPoint ≫ g = y), ∃! c, P (undercategoryComponentMap f y g h hy c)) :
+    LeanFormalizations.Quasicategories.HasSimplicialHomotopyInverse
+      (summandPrecompositionMap f y P) :=
+  LeanFormalizations.Quasicategories.hasSimplicialHomotopyInverse_of_rlp_monomorphisms _
+    (rlp_monomorphisms_summandPrecompositionMap_of_existsUnique f y P hdisc huniq)
 
 end
 

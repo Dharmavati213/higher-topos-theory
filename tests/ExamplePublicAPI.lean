@@ -1480,4 +1480,7 @@ example : List Lean.Name :=
     ``UndercategoryMappingFiber.summandFiberIso,
     ``UndercategoryMappingFiber.undercategorySummand,
     ``UndercategoryMappingFiber.rlp_monomorphisms_summandPrecompositionMap,
-    ``UndercategoryMappingFiber.hasSimplicialHomotopyInverse_summandPrecompositionMap]
+    ``UndercategoryMappingFiber.hasSimplicialHomotopyInverse_summandPrecompositionMap,
+    ``UndercategoryMappingFiber.undercategoryComponentMap,
+    ``UndercategoryMappingFiber.rlp_monomorphisms_summandPrecompositionMap_of_existsUnique,
+    ``UndercategoryMappingFiber.hasSimplicialHomotopyInverse_summandPrecompositionMap_of_existsUnique]
