@@ -7,6 +7,7 @@ open HigherToposTheory
 
 example : List Lean.Name :=
   [``IsPresentableQuasicategory.admitsSmallLimits,
+    ``IsPresentableQuasicategory.admitsFiniteColimits_op,
     ``IsPresentableQuasicategory.nonempty_spaceCotensor,
     ``IsPresentableQuasicategory.exists_naturalCotensorIso,
     ``NaturalCotensorIso.exists_equivalence,

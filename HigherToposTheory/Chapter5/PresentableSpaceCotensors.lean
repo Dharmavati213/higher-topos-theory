@@ -5,6 +5,7 @@ public import HigherToposTheory.Chapter6.SlicePresentability
 import HigherToposTheory.Chapter1.LocalizedKanMaps
 import HigherToposTheory.Chapter1.SimplicialExponentialHomotopy
 import HigherToposTheory.Chapter6.ElementaryToposCartesianClosed
+import HigherToposTheory.Chapter6.LeftExactLocalizations.Forward
 import LeanFormalizations.Quasicategories.ArrowHomotopyFull
 import LeanFormalizations.Quasicategories.HomotopyCategoryEdges
 
@@ -31,6 +32,9 @@ has small limits by
   only have to be natural for the edges `y ⟶ z`, and need not come from a family `K ⟶ Map(a, x)`.
 - `IsSpaceCotensor.comp_weakEquivalence`, `SpaceCotensor.isIso_map`: a weak homotopy equivalence
   `A ⟶ K` induces an equivalence `x^K ⟶ x^A`.
+- `IsPresentableQuasicategory.admitsSmallLimits`,
+  `IsPresentableQuasicategory.admitsFiniteColimits_op`: small and finite limits, in the forms which
+  other results of the Book take as hypotheses.
 
 A presentable ∞-category is a simplicial set in the universe `u + 1` with small colimits which is
 accessible in the form of
@@ -174,6 +178,15 @@ of the predicate `AdmitsSmallLimits`. The proof is
 theorem admitsSmallLimits (hC : IsPresentableQuasicategory.{u, u + 1} C) :
     AdmitsSmallLimits.{u + 1, u} C :=
   fun {_} _ d ↦ ElementaryToposCartesianClosed.admitsSmallLimits_of_isPresentable hC d
+
+/-- A presentable ∞-category has finite limits. -/
+theorem admitsFiniteColimits_op (hC : IsPresentableQuasicategory.{u, u + 1} C) :
+    AdmitsFiniteColimits C.op := by
+  refine admitsFiniteColimits_op_iff_exists_isInfinityLimit.2 fun K _ d ↦ ?_
+  have : FunctorToTypes.Small.{u} K := fun _ ↦ inferInstance
+  obtain ⟨q, hq, hlim⟩ := hC.admitsSmallLimits d
+  exact ⟨(simplicialOvercategoryVertexEquiv d).symm ⟨q, hq⟩,
+    (isInfinityLimit_iff_isLimitDiagram d _).2 (by simpa only [Equiv.apply_symm_apply] using hlim)⟩
 
 /-- **HTT Remark 5.5.2.6.** A presentable ∞-category is cotensored over spaces: each object `x` has
 a cotensor `x^K` by each small simplicial set `K`. The isomorphisms `Map(y, x^K) ≃ Map(y, x)^K` are
