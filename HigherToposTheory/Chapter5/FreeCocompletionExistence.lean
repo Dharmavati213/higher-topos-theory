@@ -9,25 +9,12 @@ import HigherToposTheory.Chapter5.CylinderUniverseLift
 import HigherToposTheory.Chapter5.FreeCocompletionCriterion
 import HigherToposTheory.Chapter5.ReflectorUnitEdges
 import HigherToposTheory.Chapter5.StronglySaturatedUniverseLift
-import HigherToposTheory.Chapter5.HomotopyReflection
 import all HigherToposTheory.Chapter5.LocalizationMorphismColimits
-import all HigherToposTheory.Chapter5.PrintedPresheafDensityColimit
-import all HigherToposTheory.Chapter6.CoequalizerSelfPullback
-import HigherToposTheory.Chapter5.SiftedPresheafGeneration
-import HigherToposTheory.Chapter5.AdjointColimitPreservation
-import HigherToposTheory.Chapter5.PrintedYonedaFullFaithfulness
 import HigherToposTheory.Chapter5.PresheafRecognition
-import HigherToposTheory.Chapter4.FullVertexImageFunctor
 import all HigherToposTheory.Chapter5.AdjunctionFullSubcategories
-import all HigherToposTheory.Chapter5.ProductPreservingPresheaves
 import HigherToposTheory.Chapter7.SheafStalks
-import all HigherToposTheory.Chapter5.FactorizationSystems
-import all HigherToposTheory.Chapter5.FreeCocompletionProperty
-import all HigherToposTheory.Chapter5.GeneratedCocompletion
 import all HigherToposTheory.Chapter5.FullSubcategoryCocompletion
-import all HigherToposTheory.Chapter5.PresheafAmbient
 import all HigherToposTheory.Chapter3.CatInfinity
-import all HigherToposTheory.Chapter5.StronglySaturatedLocalEquivalences
 
 /-!
 # Existence of free cocompletions with relations

@@ -136,13 +136,10 @@ HTT Proposition 5.3.6.2. -/
 theorem IsFreeCocompletion.isColimitGenerated {R : DiagramCollection C} {j : C ⟶ P}
     (h : IsFreeCocompletion 𝒦 R j) : IsColimitGenerated 𝒦 j := by
   let : P.Quasicategory := h.quasicategory
-  have hj : CarriesToColimits R j := by
-    have := h.carriesToColimits_comp h.admits (f := 𝟙 P) fun K _ q hq ↦ by rwa [Category.comp_id]
-    rwa [Category.comp_id] at this
   let : (fullSubcategory P (colimitClosure 𝒦 j) : SSet.{v}).Quasicategory :=
     fullSubcategory_quasicategory _
   obtain ⟨r, hr, hjr⟩ := h.exists_extension (admitsColimitsIndexedBy_colimitClosure h.admits j)
-    (carriesToColimits_toColimitClosure hj)
+    (carriesToColimits_toColimitClosure h.carriesToColimits)
   have hι := preservesColimitsIndexedBy_colimitClosure_ι h.admits j
   have hid : AreHomotopic (r ≫ (fullSubcategory P (colimitClosure 𝒦 j)).ι) (𝟙 P) := by
     refine h.areHomotopic_of_comp h.admits (hr.comp hι) (fun K _ q hq ↦ ?_) ?_
