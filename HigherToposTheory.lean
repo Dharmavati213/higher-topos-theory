@@ -1377,6 +1377,10 @@ public import HigherToposTheory.Chapter7.SheafLimits
 public import HigherToposTheory.Chapter7.SkyscraperSheaves
 public import HigherToposTheory.Chapter7.LocalBoundaryFillers
 public import HigherToposTheory.Chapter7.StrictSheafGlobalSections
+public import HigherToposTheory.Chapter7.GlobalSectionEvaluation
+public import HigherToposTheory.Chapter7.InjectiveResolutionHomology
+public import HigherToposTheory.Chapter7.InjectiveResolutionHomologyNaturality
+public import HigherToposTheory.Chapter7.ResolutionGlobalSectionCohomology
 public import HigherToposTheory.Chapter7.StrictSheafPresentations
 public import HigherToposTheory.Chapter7.HomotopyDimensionParacompact
 public import HigherToposTheory.Chapter7.BasisSheaves
@@ -1676,3 +1680,4 @@ public import HigherToposTheory.Chapter7.PadicAbelianStalk
 public import HigherToposTheory.Chapter7.WielandExactPoint
 public import HigherToposTheory.Chapter7.PadicExactCoinduction
 public import HigherToposTheory.Chapter7.PadicExactHomogeneousCochains
+public import HigherToposTheory.Chapter7.PadicSheafInvariantResolution
