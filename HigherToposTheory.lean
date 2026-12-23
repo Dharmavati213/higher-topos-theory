@@ -1667,6 +1667,10 @@ public import HigherToposTheory.Chapter6.SphereHomotopyGroupsDiagonal
 public import HigherToposTheory.Chapter6.SphereHomotopyGroupsInfinityTopos
 public import HigherToposTheory.Chapter6.SphereHomotopyGroupsInverseImage
 public import HigherToposTheory.Chapter6.SphereHomotopyGroupsZero
+public import HigherToposTheory.Chapter7.BarCohomologyInflation
+public import HigherToposTheory.Chapter7.CyclicPeriodicRefinement
+public import HigherToposTheory.Chapter7.CyclicPeriodicBarHomotopy
+public import HigherToposTheory.Chapter7.CyclicPeriodicInflation
 public import HigherToposTheory.Chapter7.WielandProfiniteSite
 public import HigherToposTheory.Chapter7.PadicFiniteCochains
 public import HigherToposTheory.Chapter7.PadicCarryCocycle
@@ -1687,3 +1691,4 @@ public import HigherToposTheory.Chapter7.PadicOrdinaryFiniteCohomology
 public import HigherToposTheory.Chapter7.PadicFiniteFixedInjective
 public import HigherToposTheory.Chapter7.PadicInjectiveStalkAcyclicity
 public import HigherToposTheory.Chapter7.PadicSheafContinuousCohomology
+public import HigherToposTheory.Chapter7.PadicContinuousDimension

@@ -1478,6 +1478,64 @@ example : List Lean.Name :=
     ``exists_fiberwiseHomotopy_section_not_leftAnodyne,
     ``exists_fiberwiseHomotopy_section_not_rightAnodyne]
 
+-- BarCohomologyInflation
+example : List Lean.Name :=
+  [``BarCohomologyInflation.barMapComponent,
+    ``BarCohomologyInflation.barMapComponent_single,
+    ``BarCohomologyInflation.barQuotientMap,
+    ``BarCohomologyInflation.barQuotientMap_f,
+    ``BarCohomologyInflation.barIsoStandard_single,
+    ``BarCohomologyInflation.barAugmentation_single,
+    ``BarCohomologyInflation.barQuotientMap_augmentation,
+    ``BarCohomologyInflation.pullbackHomCochains,
+    ``BarCohomologyInflation.pullbackHomCochains_f_apply,
+    ``BarCohomologyInflation.inhomogeneousCochainsIso_natural,
+    ``BarCohomologyInflation.barHomologyIso_natural]
+
+-- CyclicPeriodicRefinement
+example : List Lean.Name :=
+  [``CyclicPeriodicRefinement.sum_along_surjective,
+    ``CyclicPeriodicRefinement.norm_restrict_eq,
+    ``CyclicPeriodicRefinement.regularQuotient,
+    ``CyclicPeriodicRefinement.regularQuotient_single,
+    ``CyclicPeriodicRefinement.regularQuotient_norm,
+    ``CyclicPeriodicRefinement.regularQuotient_sub,
+    ``CyclicPeriodicRefinement.generator_image_of_surjective,
+    ``CyclicPeriodicRefinement.periodicQuotientMap,
+    ``CyclicPeriodicRefinement.periodicQuotientMap_f,
+    ``CyclicPeriodicRefinement.periodicQuotientMap_augmentation]
+
+-- CyclicPeriodicBarHomotopy
+example : List Lean.Name :=
+  [``CyclicPeriodicBarHomotopy.homotopyZeroOfAugmentedExact,
+    ``CyclicPeriodicBarHomotopy.homotopyOfAugmentedExact,
+    ``CyclicPeriodicBarHomotopy.pullbackHomCochainsHomotopy,
+    ``CyclicPeriodicBarHomotopy.precomposeHomCochains,
+    ``CyclicPeriodicBarHomotopy.pullbackHomCochains_precompose,
+    ``CyclicPeriodicBarHomotopy.pullbackHomCochains_postcompose,
+    ``CyclicPeriodicBarHomotopy.precomposeHomCochains_id,
+    ``CyclicPeriodicBarHomotopy.precomposeHomotopyEquiv,
+    ``CyclicPeriodicBarHomotopy.homotopyIntoRestrictedResolution,
+    ``CyclicPeriodicBarHomotopy.periodicToBar,
+    ``CyclicPeriodicBarHomotopy.periodicBarQuotientHomotopy,
+    ``CyclicPeriodicBarHomotopy.periodicHomologyIso,
+    ``CyclicPeriodicBarHomotopy.periodicHomologyIso_natural]
+
+-- CyclicPeriodicInflation
+example : List Lean.Name :=
+  [``CyclicPeriodicInflation.periodicPullback_eval,
+    ``CyclicPeriodicInflation.periodicModuleMap,
+    ``CyclicPeriodicInflation.periodicModuleMap_f_apply,
+    ``CyclicPeriodicInflation.periodicModuleHomologyIso,
+    ``CyclicPeriodicInflation.periodicModuleHomologyIso_natural,
+    ``CyclicPeriodicInflation.homologyMap_eq_zero_of_cycles,
+    ``CyclicPeriodicInflation.periodicModule_d_succ,
+    ``CyclicPeriodicInflation.norm_eq_card_nsmul,
+    ``CyclicPeriodicInflation.card_nsmul_mem_range_of_norm_eq_zero,
+    ``CyclicPeriodicInflation.periodicModuleMap_homology_even_eq_zero,
+    ``CyclicPeriodicInflation.periodicModuleMap_homology_odd_eq_zero,
+    ``CyclicPeriodicInflation.groupCohomology_map_even_eq_zero,
+    ``CyclicPeriodicInflation.groupCohomology_map_odd_eq_zero]
 -- WielandProfiniteSite
 example : List Lean.Name :=
   [``HigherToposTheory.WielandProfiniteSite.WielandObj,
@@ -1853,3 +1911,13 @@ example : List Lean.Name :=
     ``WielandProfiniteSite.wielandSheafCochainCohomologyEquiv,
     ``WielandProfiniteSite.wielandSheafContinuousCohomologyEquiv,
     ``WielandProfiniteSite.discreteIntegralSheafContinuousCohomologyEquiv]
+-- PadicContinuousDimension
+example : List Lean.Name :=
+  [``WielandProfiniteSite.finiteLevelReductionHom_surjective,
+    ``WielandProfiniteSite.finiteQuotient_generator,
+    ``WielandProfiniteSite.card_finiteQuotient,
+    ``WielandProfiniteSite.card_finiteLevelReductionKer,
+    ``WielandProfiniteSite.finiteLevelReduction_double_map_eq_zero,
+    ``WielandProfiniteSite.ordinaryFiniteClassMap_double_eq_zero,
+    ``WielandProfiniteSite.continuousCohomology_subsingleton_of_three_le,
+    ``WielandProfiniteSite.continuousIntegralCohomologicalDimensionTwo]
