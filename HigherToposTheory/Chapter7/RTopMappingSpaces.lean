@@ -2,6 +2,7 @@ module
 
 public import HigherToposTheory.Chapter3.CatInfinityMappingSpaces
 public import HigherToposTheory.Chapter6.EtaleSliceFibration
+public import HigherToposTheory.Chapter7.ClosedComplementSubtopos
 public import HigherToposTheory.Chapter7.GeometricMorphismClasses
 import HigherToposTheory.Chapter2.SubcategoryMappingSpaces
 import HigherToposTheory.Chapter2.RightMappingSpaceFibrations
@@ -20,6 +21,7 @@ public section
 
 open CategoryTheory Limits MonoidalCategory MonoidalClosed Opposite SSet
 open LeanFormalizations.Quasicategories (HasSimplicialHomotopyInverse)
+open HigherToposTheory.ClosedComplementSubtopos (IsGeometricMorphism geometricMorphisms)
 open HigherToposTheory.EtaleSliceFibration (IsRightGeometricMorphism)
 open SSet.HomotopyCategory (homMk)
 open scoped Simplicial SSet.modelCategoryQuillen
@@ -30,29 +32,37 @@ namespace HigherToposTheory.ProperGeometricMorphisms
 
 noncomputable section
 
-/-- The full subcategory `Fun_*(X, Y)` of `Fun(X, Y)` on the direct images of geometric
-morphisms. -/
-def directImageFunctors (X Y : SSet.{u + 1}) : ((ihom X).obj Y).Subcomplex :=
-  fullSubcategory _ fun x ↦ IsRightGeometricMorphism.{u, u + 1}
-    ((functionSpaceVertexEquiv X Y).symm (HomotopyCategory.objEquiv x))
-
-theorem mem_directImageFunctors {X Y : SSet.{u + 1}} (f : X ⟶ Y) :
-    functionSpaceVertexEquiv X Y f ∈ (directImageFunctors X Y).obj (op ⦋0⦌) ↔
+/-- For ∞-topoi `X` and `Y`, a functor is a vertex of `Fun_*(X, Y)` if and only if it is the direct
+image of a geometric morphism. -/
+theorem mem_geometricMorphisms_iff {X Y : SSet.{u + 1}} (hX : IsInfinityTopos.{u, u + 1} X)
+    (hY : IsInfinityTopos.{u, u + 1} Y) (f : X ⟶ Y) :
+    functionSpaceVertexEquiv X Y f ∈ (geometricMorphisms X Y).obj (op ⦋0⦌) ↔
       IsRightGeometricMorphism.{u, u + 1} f := by
-  rw [directImageFunctors, mem_fullSubcategory_obj_zero]
-  change IsRightGeometricMorphism.{u, u + 1}
-    ((functionSpaceVertexEquiv X Y).symm (functionSpaceVertexEquiv X Y f)) ↔ _
+  rw [geometricMorphisms, mem_fullSubcategory_obj_zero]
+  change IsGeometricMorphism ((functionSpaceVertexEquiv X Y).symm (functionSpaceVertexEquiv X Y f)) ↔ _
   rw [Equiv.symm_apply_apply]
+  constructor
+  · rintro ⟨g, hadj, hlex⟩
+    exact ⟨⟨hX, hY, f, g, hadj, hlex⟩, rfl⟩
+  · rintro ⟨φ, rfl⟩
+    exact ⟨φ.inverseImage, φ.adjunction, φ.leftExact⟩
 
-/-- The largest Kan complex in `Fun_*(X, Y)`. -/
-@[expose] def directImageCore (X Y : SSet.{u + 1}) : SSet.{u + 1} :=
-  (equivalenceCore (directImageFunctors X Y : SSet.{u + 1}) : SSet.{u + 1})
+/-- The largest Kan complex in `Fun_*(X, Y)`. Its vertices are the direct images of geometric
+morphisms, and its edges are their equivalences. -/
+@[expose] def geometricMorphismCore (X Y : SSet.{u + 1}) : SSet.{u + 1} :=
+  (equivalenceCore (geometricMorphisms X Y : SSet.{u + 1}) : SSet.{u + 1})
 
-/-- The direct image of a geometric morphism as a point of `directImageCore`. -/
-def directImageCoreVertex {X Y : SSet.{u + 1}} (φ : GeometricMorphism.{u, u + 1} X Y) :
-    (directImageCore X Y) _⦋0⦌ :=
-  ⟨⟨functionSpaceVertexEquiv X Y φ.pushforward, (mem_directImageFunctors _).2 ⟨φ, rfl⟩⟩,
+/-- The direct image of a geometric morphism as a vertex of `geometricMorphismCore`. -/
+def geometricMorphismCoreVertex {X Y : SSet.{u + 1}} (φ : GeometricMorphism.{u, u + 1} X Y) :
+    (geometricMorphismCore X Y) _⦋0⦌ :=
+  ⟨⟨functionSpaceVertexEquiv X Y φ.pushforward,
+    (mem_geometricMorphisms_iff φ.sourceTopos φ.targetTopos _).2 ⟨φ, rfl⟩⟩,
     vertex_mem_equivalenceCore _⟩
+
+theorem geometricMorphismCoreVertex_val {X Y : SSet.{u + 1}}
+    (φ : GeometricMorphism.{u, u + 1} X Y) : (geometricMorphismCoreVertex φ).val.val =
+      functionSpaceVertexEquiv X Y φ.pushforward := by
+  rfl
 
 /-- `RTop` contains a simplex of `Cat∞` as soon as it contains its edges. -/
 theorem mem_rTop_of_edges (n : ℕ) (σ : (largeCatInfinity.{u}) _⦋n⦌)
@@ -106,29 +116,29 @@ private theorem isPullback_of_range {A B C D : SSet.{u}} (i : A ⟶ B) (j : C �
     ((Category.assoc _ _ _).symm.trans ((congrArg (· ≫ f) hl).trans s.condition)))
 
 /-- **Mapping spaces of `RTop`.** -/
-theorem exists_equivalence_directImageCore_rightMappingSpace
+theorem exists_equivalence_geometricMorphismCore_rightMappingSpace
     (v w : (rTop.{u} : SSet.{u + 2}) _⦋0⦌) :
     ∃ c : (SSet.uliftFunctor.{u + 2, u + 1}).obj
-        (directImageCore (vertexCarrier v.1) (vertexCarrier w.1)) ⟶ rightMappingSpace v w,
+        (geometricMorphismCore (vertexCarrier v.1) (vertexCarrier w.1)) ⟶ rightMappingSpace v w,
       HasSimplicialHomotopyInverse c ∧
       ∀ (φ : GeometricMorphism.{u, u + 1} (vertexCarrier v.1) (vertexCarrier w.1)) (e : Edge v w),
         edgePushforward e = φ.pushforward →
-          c.app (op ⦋0⦌) (ULift.up (directImageCoreVertex φ)) =
+          c.app (op ⦋0⦌) (ULift.up (geometricMorphismCoreVertex φ)) =
             (rightMappingSpaceEdgeEquiv v w).symm e := by
   let X := vertexCarrier v.1
   let Y := vertexCarrier w.1
   let L := SSet.uliftFunctor.{u + 2, u + 1}
   have hfun : ((ihom X).obj Y).Quasicategory := quasicategory_ihom _ _
-  have hfull : (directImageFunctors X Y : SSet.{u + 1}).Quasicategory :=
+  have hfull : (geometricMorphisms X Y : SSet.{u + 1}).Quasicategory :=
     fullSubcategory_quasicategory _
-  let i := L.map (equivalenceCoreMap (directImageFunctors X Y).ι)
+  let i := L.map (equivalenceCoreMap (geometricMorphisms X Y).ι)
   let f := catInfinity.coreToRightMappingSpace.{u + 1} v.1 w.1
   let j : rightMappingSpace v w ⟶ rightMappingSpace v.1 w.1 :=
     rightMappingSpaceMap rTop.{u}.ι v w
   have hj : Mono j := mono_rightMappingSpaceMap_ι _ _ _
   have hi : Mono i := by
-    have : Mono (equivalenceCoreMap (directImageFunctors X Y).ι) := by
-      have : Mono (equivalenceCoreMap (directImageFunctors X Y).ι ≫
+    have : Mono (equivalenceCoreMap (geometricMorphisms X Y).ι) := by
+      have : Mono (equivalenceCoreMap (geometricMorphisms X Y).ι ≫
           (equivalenceCore ((ihom X).obj Y)).ι) := by
         rw [equivalenceCoreMap_ι]
         exact mono_comp _ _
@@ -146,15 +156,16 @@ theorem exists_equivalence_directImageCore_rightMappingSpace
     exact edge_mem_rTop_iff e
   have hvert' (x : (equivalenceCore ((ihom X).obj Y) : SSet.{u + 1}) _⦋0⦌) :
       (rightMappingSpaceEdgeEquiv v.1 w.1 (f.app (op ⦋0⦌) (ULift.up x))).edge ∈
-        rTop.{u}.obj (op ⦋1⦌) ↔ x.val ∈ (directImageFunctors X Y).obj (op ⦋0⦌) := by
+        rTop.{u}.obj (op ⦋1⦌) ↔ x.val ∈ (geometricMorphisms X Y).obj (op ⦋0⦌) := by
     obtain ⟨g, hg⟩ := (functionSpaceVertexEquiv X Y).surjective x.val
     obtain rfl : catInfinity.coreVertex g = x := Subtype.ext hg
-    exact (hvert g).trans (mem_directImageFunctors g).symm
+    exact (hvert g).trans (mem_geometricMorphisms_iff (isInfinityTopos_of_mem_rTop v)
+      (isInfinityTopos_of_mem_rTop w) g).symm
   have hmem (n : SimplexCategoryᵒᵖ) (x : (L.obj (equivalenceCore ((ihom X).obj Y) :
       SSet.{u + 1})).obj n) :
       f.app n x ∈ (Subcomplex.range j).obj n ↔ x ∈ (Subcomplex.range i).obj n := by
     have h₁ : f.app n x ∈ (Subcomplex.range j).obj n ↔
-        x.down.val ∈ (directImageFunctors X Y).obj n := by
+        x.down.val ∈ (geometricMorphisms X Y).obj n := by
       have hr : Subcomplex.range j = _ := range_rightMappingSpaceMap_ι _ mem_rTop_of_edges v w
       rw [hr]
       refine forall_congr' fun α ↦ ?_
@@ -172,7 +183,7 @@ theorem exists_equivalence_directImageCore_rightMappingSpace
     · rintro ⟨y, rfl⟩
       exact y.down.val.property
   obtain ⟨c, hc⟩ := isPullback_of_range i j f hmem
-  change ∃ c : L.obj (equivalenceCore (directImageFunctors X Y : SSet.{u + 1}) : SSet.{u + 1}) ⟶
+  change ∃ c : L.obj (equivalenceCore (geometricMorphisms X Y : SSet.{u + 1}) : SSet.{u + 1}) ⟶
     rightMappingSpace v w, HasSimplicialHomotopyInverse c ∧ _
   refine ⟨c, ?_, fun φ e he ↦ ?_⟩
   · have := hfull
@@ -184,8 +195,8 @@ theorem exists_equivalence_directImageCore_rightMappingSpace
     have : HomotopicalAlgebra.Fibration j := fibration_rightMappingSpaceMap _ _ _
     have h := LeanFormalizations.Quasicategories.hasSimplicialHomotopyInverse_pullback_snd_of_fibration
       f j (catInfinity.hasSimplicialHomotopyInverse_coreToRightMappingSpace.{u + 1} v.1 w.1)
-    have := equivalenceCore_kanComplex (directImageFunctors X Y : SSet.{u + 1})
-    have : (L.obj (equivalenceCore (directImageFunctors X Y : SSet.{u + 1}) :
+    have := equivalenceCore_kanComplex (geometricMorphisms X Y : SSet.{u + 1})
+    have : (L.obj (equivalenceCore (geometricMorphisms X Y : SSet.{u + 1}) :
       SSet.{u + 1})).KanComplex := inferInstance
     have : (pullback f j).KanComplex :=
       have : HomotopicalAlgebra.Fibration hc.isoPullback.inv :=
@@ -199,8 +210,8 @@ theorem exists_equivalence_directImageCore_rightMappingSpace
     apply (Edge.ext_iff).2
     apply Subtype.ext
     refine (rightMappingSpaceEdgeEquiv_map rTop.{u}.ι v w _).symm.trans ?_
-    let x : (L.obj (equivalenceCore (directImageFunctors X Y : SSet.{u + 1}) :
-      SSet.{u + 1})) _⦋0⦌ := ULift.up (directImageCoreVertex φ)
+    let x : (L.obj (equivalenceCore (geometricMorphisms X Y : SSet.{u + 1}) :
+      SSet.{u + 1})) _⦋0⦌ := ULift.up (geometricMorphismCoreVertex φ)
     have h := ConcreteCategory.congr_hom (congr_app hc.w (op ⦋0⦌)) x
     refine (congrArg (fun x ↦ (rightMappingSpaceEdgeEquiv v.1 w.1 x).edge) h.symm).trans ?_
     have h' := catInfinity.rightMappingSpaceEdgeEquiv_coreToRightMappingSpace.{u + 1}
