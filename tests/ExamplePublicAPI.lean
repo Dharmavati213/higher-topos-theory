@@ -1498,3 +1498,18 @@ example : List Lean.Name := [
   ``HigherToposTheory.EnrichedModel.grothSection,
   ``HigherToposTheory.EnrichedModel.grothSection_grothProj,
   ``HigherToposTheory.EnrichedModel.weakEquivalence_grothProjLocalized_iff]
+
+-- Cofibrant resolutions of filtered enriched categories (HTT Lemma A.3.5.9)
+example : List Lean.Name := [
+  ``HigherToposTheory.EnrichedModel.FilteredResolution.RankedFactorization,
+  ``HigherToposTheory.EnrichedModel.FilteredResolution.RankedFactorization.nonempty,
+  ``HigherToposTheory.EnrichedModel.FilteredResolution.RankedFactorization.isCofibrant,
+  ``HigherToposTheory.EnrichedModel.FilteredResolution.StageCofibrancy,
+  ``HigherToposTheory.EnrichedModel.FilteredResolution.cofibrantResolutionsExist_of_stageCofibrancy,
+  ``HigherToposTheory.EnrichedModel.grothMap,
+  ``HigherToposTheory.EnrichedModel.grothUnit,
+  ``HigherToposTheory.EnrichedModel.stageNat,
+  ``HigherToposTheory.EnrichedModel.grothProjNat,
+  ``HigherToposTheory.EnrichedModel.FilteredResolution.trivialFibrations_grothMap,
+  ``HigherToposTheory.EnrichedModel.FilteredResolution.stageCofibrancy,
+  ``HigherToposTheory.EnrichedModel.FilteredResolution.cofibrantResolutionsExist]

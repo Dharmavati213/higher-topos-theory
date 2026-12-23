@@ -387,6 +387,97 @@ theorem stageNat_grothMap_grothProjNat {X Y : A ⥤ EnrichedCat.{w,u,w} V} (φ :
 
 end Counit
 
+
+section Lifting
+
+namespace FilteredResolution
+
+variable {V : Type u} [Category.{w} V] [MonoidalCategory V] [HasInitial V]
+  [∀ X : V, PreservesColimit (Functor.empty.{0} V) (tensorLeft X)]
+  [∀ X : V, PreservesColimit (Functor.empty.{0} V) (tensorRight X)]
+  [ModelCategory (EnrichedCat.{w,u,w} V)]
+  {I : Type w} {S T : I → V} (i : ∀ k, S k ⟶ T k)
+  (hC : cofibrations (EnrichedCat.{w,u,w} V) =
+    weakSaturation.{w} (ofHoms (enrichedGenerator.{w,w,u} S T i)))
+  {A : Type w} [PartialOrder A]
+
+omit [MonoidalCategory V] [HasInitial V] in
+theorem rlp_eqToHom (W : MorphismProperty V) {P Q : V} (e : P = Q) : W.rlp (eqToHom e) := by
+  subst e
+  exact W.rlp.id_mem _
+
+include hC in
+/-- A pointwise trivial fibration of diagrams induces a trivial fibration of Grothendieck
+constructions. -/
+theorem trivialFibrations_grothMap {X Y : A ⥤ EnrichedCat.{w,u,w} V} (p : X ⟶ Y)
+    (hp : ∀ a, trivialFibrations _ (p.app a)) : trivialFibrations _ (grothMap p) := by
+  rw [trivialFibrations_iff i hC]
+  refine ⟨fun y ↦ ?_, fun x y ↦ ?_⟩
+  · obtain ⟨x, hx⟩ := ((trivialFibrations_iff i hC _).1 (hp y.1)).1 y.2
+    exact ⟨⟨y.1, x⟩, Sigma.ext rfl (heq_of_eq hx)⟩
+  · change (ofHoms i).rlp (grothMapMap p x y)
+    by_cases h : x.1 ≤ y.1
+    · rw [grothMapMap_of_le p h, mapCore_eq]
+      have hm := ((trivialFibrations_iff i hC _).1 (hp y.1)).2 ((X.map (homOfLE h)).obj x.2) y.2
+      exact (ofHoms i).rlp.comp_mem _ _ (rlp_eqToHom _ _) ((ofHoms i).rlp.comp_mem _ _
+        ((ofHoms i).rlp.comp_mem _ _ hm (rlp_eqToHom _ _)) (rlp_eqToHom _ _))
+    · have : IsIso (grothMapMap p x y) :=
+        ⟨⟨(grothHomIsInitial (p := Y) (x := grothMapObj p x) (y := grothMapObj p y) h).to _,
+          (grothHomIsInitial h).hom_ext _ _,
+          (grothHomIsInitial (p := Y) (x := grothMapObj p x) (y := grothMapObj p y) h).hom_ext
+            _ _⟩⟩
+      exact rlp_of_isIso _ _
+
+include hC in
+/-- HTT Lemma A.3.5.9, key step: the diagram of stages of a cofibrant `A`-filtered enriched
+category is projectively cofibrant. -/
+theorem stageCofibrancy : StageCofibrancy V A := by
+  intro D FD hD
+  rw [isCofibrant_iff, cofibration_iff, ← trivialFibrations_llp] at hD
+  intro X Y p ⟨hf, hw⟩
+  have hD' := hD _ (trivialFibrations_grothMap i hC p fun a ↦ ⟨hf a, hw a⟩)
+  refine ⟨fun {f g} sq ↦ ?_⟩
+  have sq' : CommSq (initial.to (groth X)) (initial.to D) (grothMap p)
+      (grothUnit FD ≫ grothMap g) := ⟨initialIsInitial.hom_ext _ _⟩
+  have hL : ∀ d, (grothFiltration X).rank (sq'.lift.obj d) = FD.rank d := fun d ↦
+    congrArg (fun G : D ⟶ groth Y ↦ (G.obj d).1) sq'.fac_right
+  refine CommSq.HasLift.mk' ⟨stageNat FD (grothFiltration X) sq'.lift hL ≫ grothProjNat X,
+    (Functor.isInitialConst A initialIsInitial).hom_ext _ _, ?_⟩
+  have e₁ := stageNat_comp FD (grothFiltration X) (grothFiltration Y) sq'.lift hL (grothMap p)
+    (fun _ ↦ rfl)
+  have e₂ := stageNat_congr FD (grothFiltration Y) sq'.fac_right (fun d ↦ hL d) (fun _ ↦ rfl)
+  have e₃ := stageNat_comp FD (grothFiltration FD.stageFunctor) (grothFiltration Y)
+    (grothUnit FD) (fun _ ↦ rfl) (grothMap g) (fun _ ↦ rfl)
+  calc (stageNat FD (grothFiltration X) sq'.lift hL ≫ grothProjNat X) ≫ p
+      = stageNat FD (grothFiltration X) sq'.lift hL ≫
+          (stageNat (grothFiltration X) (grothFiltration Y) (grothMap p) (fun _ ↦ rfl) ≫
+            grothProjNat Y) :=
+        (Category.assoc _ _ _).trans (congrArg (_ ≫ ·) (stageNat_grothMap_grothProjNat p).symm)
+    _ = (stageNat FD (grothFiltration FD.stageFunctor) (grothUnit FD) (fun _ ↦ rfl) ≫
+          stageNat (grothFiltration FD.stageFunctor) (grothFiltration Y) (grothMap g)
+            (fun _ ↦ rfl)) ≫ grothProjNat Y :=
+        (Category.assoc _ _ _).symm.trans (congrArg (· ≫ grothProjNat Y) (e₁.symm.trans
+          (e₂.trans e₃)))
+    _ = g := by
+        rw [Category.assoc, stageNat_grothMap_grothProjNat, ← Category.assoc,
+          stageNat_grothUnit_grothProjNat, Category.id_comp]
+
+variable [ModelCategory V] [IsLocallyPresentable.{w} V] [HasColimitsOfSize.{w,w} V]
+  [∀ Z : V, PreservesColimitsOfSize.{w,w} (tensorLeft Z)]
+  [∀ Z : V, PreservesColimitsOfSize.{w,w} (tensorRight Z)]
+  (hI : weakSaturation.{w} (ofHoms i) = cofibrations V)
+
+include hI hC in
+/-- HTT Lemma A.3.5.9: every `A`-filtered enriched category has a cofibrant resolution, for the
+model structure on `V`-enriched categories with the generating cofibrations of HTT Proposition
+A.3.2.4. -/
+theorem cofibrantResolutionsExist : EnrichedFiltration.CofibrantResolutionsExist V A :=
+  cofibrantResolutionsExist_of_stageCofibrancy i hI hC (stageCofibrancy i hC)
+
+end FilteredResolution
+
+end Lifting
+
 end
 
 end HigherToposTheory.EnrichedModel
