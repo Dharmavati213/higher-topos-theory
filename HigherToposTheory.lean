@@ -1283,6 +1283,10 @@ public import HigherToposTheory.Chapter6.CechDecalage
 public import HigherToposTheory.Chapter6.SquareShapeCharts
 public import HigherToposTheory.Chapter6.SquareShapeComparison
 public import HigherToposTheory.Chapter6.CechShiftedSquares
+public import HigherToposTheory.Chapter6.InfinitySubobjects
+public import HigherToposTheory.Chapter6.EffectiveEpimorphismCriteria
+public import HigherToposTheory.Chapter6.CanonicalTopologies
+public import HigherToposTheory.Chapter1.CellTreePairDescent
 public import HigherToposTheory.Chapter6.EffectiveEpimorphismDescent
 public import HigherToposTheory.Chapter6.EffectiveGroupoidEfficiency
 public import HigherToposTheory.Chapter1.LowerSubtreeUnion
@@ -1320,7 +1324,9 @@ public import HigherToposTheory.Chapter6.RelativelyCompactFilteredApex
 public import HigherToposTheory.Chapter6.BifibrantSliceNerveUniverse
 public import HigherToposTheory.Chapter6.LeftExactAt
 public import HigherToposTheory.Chapter6.EffectiveEpimorphisms
+public import HigherToposTheory.Chapter6.CechNerveExistence
 public import HigherToposTheory.Chapter6.EffectiveEpimorphismBaseChange
+public import HigherToposTheory.Chapter6.EffectiveEpimorphismPullbacks
 public import HigherToposTheory.Chapter6.GrothendieckTopologies
 public import HigherToposTheory.Chapter6.CoveringSievePlusConstruction
 public import HigherToposTheory.Chapter6.GeometricMorphismComposition
@@ -1663,3 +1669,13 @@ public import HigherToposTheory.Chapter6.SphereHomotopyGroupsDiagonal
 public import HigherToposTheory.Chapter6.SphereHomotopyGroupsInfinityTopos
 public import HigherToposTheory.Chapter6.SphereHomotopyGroupsInverseImage
 public import HigherToposTheory.Chapter6.SphereHomotopyGroupsZero
+public import HigherToposTheory.Chapter6.MonomorphismFactorization
+public import HigherToposTheory.Chapter6.DisjointSummandMonomorphisms
+public import HigherToposTheory.Chapter6.PresheafConeComparison
+public import HigherToposTheory.Chapter6.RightKanExtensionLocality
+public import HigherToposTheory.Chapter6.SheavesOnDisjointFamilies
+public import HigherToposTheory.Chapter6.CanonicalSheafProducts
+public import HigherToposTheory.Chapter6.PullbackSquaresOfColimits
+public import HigherToposTheory.Chapter6.PreservedPullbackSquares
+public import HigherToposTheory.Chapter6.LeftExactnessAtRepresentables
+public import HigherToposTheory.Chapter6.CanonicalTopologyAdjoint
