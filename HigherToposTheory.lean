@@ -1665,3 +1665,4 @@ public import HigherToposTheory.Chapter6.SphereHomotopyGroupsInverseImage
 public import HigherToposTheory.Chapter6.SphereHomotopyGroupsZero
 public import HigherToposTheory.Chapter2.InnerAnodyneSaturation
 public import HigherToposTheory.Chapter2.JoyalOriginalModelStructure
+public import HigherToposTheory.Chapter2.SimplexReduction

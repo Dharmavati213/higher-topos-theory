@@ -33,7 +33,8 @@ theorem isFibrant_stdSimplex_and_not_isFibrant_horn (n : ℕ) :
     letI := M; IsFibrant (Δ[n] : SSet.{u}) ∧ ¬ IsFibrant (Λ[2, 1] : SSet.{u}) := by
   let := M
   exact ⟨(isFibrant_iff_quasicategory_of_joyalClasses M hC hW _).2 (quasicategory_stdSimplex n),
-    fun h ↦ not_quasicategory_horn_two_one ((isFibrant_iff_quasicategory_of_joyalClasses M hC hW _).1 h)⟩
+    fun h ↦ not_quasicategory_horn_two_one
+      ((isFibrant_iff_quasicategory_of_joyalClasses M hC hW _).1 h)⟩
 
 omit hC in
 /-- The inner horn inclusion `Λ[2, 1] ⊆ Δ[2]` is a weak equivalence. -/

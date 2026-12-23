@@ -1488,3 +1488,7 @@ example : List Lean.Name := [
   ``joyalClasses_eq_joyalModelCategory,
   ``weakEquivalence_iff_isCategoricalEquivalence_of_joyalClasses,
   ``isFibrant_iff_quasicategory_of_joyalClasses]
+-- SimplexReduction
+example : List Lean.Name := [
+  ``simplicialSet_induction_of_finite,
+  ``simplicialSet_induction_of_boundaryPushouts]
