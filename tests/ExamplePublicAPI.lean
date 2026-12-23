@@ -1514,3 +1514,17 @@ example : List Lean.Name :=
     ``AdjunctionUnitTransformation.IsUnit.exists_comparison_homotopy,
     ``AdjunctionUnitTransformation.IsUnit.exists_natTransHom_comp,
     ``AdjunctionUnitTransformation.natTransWhiskerRight_restrict_fullSubcategories]
+
+-- Whiskering laws, the exchange law and triangle identities in the homotopy category of functors
+example : List Lean.Name :=
+  [``natTransWhisker_exchange,
+    ``natTransWhiskerRight_id_functor,
+    ``natTransWhiskerRight_comp_functor,
+    ``natTransWhiskerLeft_id_functor,
+    ``natTransWhiskerLeft_comp_functor,
+    ``natTransWhiskerRight_natTransWhiskerLeft,
+    ``homMk_homEdge_eq_of_natTransHom_eq,
+    ``AdjunctionUnitTransformation.IsUnit.counit,
+    ``AdjunctionUnitTransformation.IsUnit.right_triangle,
+    ``AdjunctionUnitTransformation.IsUnit.eq_counit,
+    ``AdjunctionUnitTransformation.IsUnit.left_triangle]
