@@ -53,11 +53,25 @@ import LeanFormalizations.Quasicategories.KanPullbackHomotopyEquivalence
 /-!
 # The shape counit of a Pro-space need not be an equivalence (HTT Warning 7.1.6.16)
 
+Partial formalization toward
 [HTT Warning 7.1.6.16](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=734)
 (April 9, 2017, printed p. 716): if `X̂` is a Pro-space (an accessible left exact functor
 `𝒮 ⟶ 𝒮`), then the shape `Sh(𝒮_{/X̂})` of its associated ∞-topos of local systems `𝒮_{/X̂}`
 is not necessarily equivalent to `X̂`; in general one has only a canonical counit morphism
 `Sh(𝒮_{/X̂}) ⟶ X̂` in `Pro(𝒮)`.
+
+## Scope note
+
+This module constructs the cofiltered tail Pro-space `X̂_tail = tailGermSpaces`
+(`Y ↦ colim_n Y^{k ≥ n}`), proves unconditionally that any ∞-topos admitting a homotopy-compatible
+cone of geometric morphisms to `{∏_{k ≥ n} 𝒮}` collapses to `Δ[0]` with shape not equivalent to
+`X̂_tail`, constructs the single morphism `tailShapeCounit : Sh(Δ[0]) ⟶ X̂_tail` and proves it is
+not an equivalence, and proves the positive contrast `Sh(∏_A 𝒮) ≃ powerSpaces A` (where `∏_A 𝒮`
+stands for `𝒮_{/A}`). It does **not** define the general local-systems ∞-topos `𝒮_{/X̂}` (the limit
+of the diagram `θ` on p. 716) or the general counit `Sh(𝒮_{/X̂}) ⟶ X̂`, nor does it formalize that
+the tail tower is cofinal in the diagram classified by `tailGermSpaces`, the equivalences
+`𝒮_{/Tail n} ≃ ∏_{k ≥ n} 𝒮` with their transition functors, or the limit property identifying
+`𝒮_{/X̂_tail}` with `Δ[0]`.
 
 All definitions in this file are scoped inside `HigherToposTheory.ProSpaceShapeCounitFailure`
 so that this module stays completely standalone on `origin/main` and avoids namespace collisions.
@@ -2567,11 +2581,13 @@ private theorem exists_cocone_of_allInitial {K X : SSet.{u}} [X.Quasicategory]
   exact ⟨c, SSet.opEquivalence.{u}.functor.map_injective hbaseOp, hApexInit⟩
 
 set_option backward.isDefEq.respectTransparency false in
-/-- **Universal local-systems limit collapse (`𝒮_{/X̂_tail} ≃ Δ[0]`).**
-Any ∞-topos `X` admitting a homotopy-compatible cone of geometric morphisms `π n : X ⟶ 𝒮_{/Tail n}`
-along the cofiltered tail tower `{k ≥ n}` is categorically equivalent to the trivial ∞-topos `Δ[0]`.
-This discharges the core geometric claim of HTT Warning 7.1.6.16 unconditionally without relying on
-external unmounted limit theorems. -/
+/-- **Tail-tower collapse to `Δ[0]`.**
+Any ∞-topos `X` admitting a homotopy-compatible cone of geometric morphisms
+`π n : X ⟶ tailSliceTopos n = ∏_{k ≥ n} 𝒮` along the cofiltered tail tower `{k ≥ n}` is
+categorically equivalent to the trivial ∞-topos `Δ[0]`. (Here `∏_{k ≥ n} 𝒮` stands for
+`𝒮_{/Tail n}`; identifying `Δ[0]` with `𝒮_{/X̂_tail}` additionally requires the equivalence
+`𝒮_{/Tail n} ≃ ∏_{k ≥ n} 𝒮` with transition functors, cofinality of the tail tower in the diagram
+classified by `tailGermSpaces`, and the limit property, which remain open.) -/
 theorem isCategoricalEquivalence_toPoint_of_tailSliceCone
     {X : SSet.{u + 1}} (hX : IsInfinityTopos.{u, u + 1} X)
     (π : ∀ n : ℕ, GeometricMorphism.{u, u + 1} X (tailSliceTopos.{u} n))
@@ -2792,8 +2808,10 @@ private def tailCounitDiagram : KanEnrichedDiagram (ULift.{u} (Fin 2)) where
     · have : (1 : Fin 2) ≤ 0 := f.down.down; exact absurd this (by decide)
     · simp
 
-/-- The canonical counit morphism `Sh(Δ[0]) ⟶ X̂_tail` in `Pro(𝒮) ⊆ Fun(𝒮, 𝒮)ᵒᵖ`
-(represented by the unique natural transformation `X̂_tail ⟶ const(*)` in `Fun(𝒮, 𝒮)`). -/
+/-- The morphism `Sh(Δ[0]) ⟶ X̂_tail` in `Pro(𝒮) ⊆ Fun(𝒮, 𝒮)ᵒᵖ` out of the shape of `Δ[0]`
+(represented by the unique natural transformation `X̂_tail ⟶ const(*)` in `Fun(𝒮, 𝒮)`). Note that
+this constructs the single morphism out of `Sh(Δ[0])` rather than the general counit
+`Sh(𝒮_{/X̂}) ⟶ X̂` for arbitrary Pro-spaces `X̂`. -/
 def tailShapeCounit :
     ProSpaceMorphism (shapeFunctor trivialToposTerminalMorphism.{u}) tailGermSpaces.{u} :=
   let arr : (UL.obj (nerve (ULift.{u} (Fin 2)))) _⦋1⦌ :=
@@ -2831,10 +2849,10 @@ def tailShapeCounit :
       exact h1.trans ((congrArg (tailCounitDiagram.toFunctorSpace.app (op ⦋0⦌)) hδ).trans
         (hv.trans (congrArg (functionSpaceVertexEquiv spaces.{u} spaces.{u}) hTgt))))
 
-/-- **HTT Warning 7.1.6.16 (universal form for `X̂_tail`).**
-For ANY ∞-topos `X` admitting a homotopy-compatible cone of geometric morphisms `X ⟶ 𝒮_{/Tail n}`
-and ANY geometric morphism `q : X ⟶ 𝒮`, the shape `Sh(X)` is NOT equivalent to `X̂_tail` in
-`Pro(𝒮)`. -/
+/-- **Tail-cone shape non-equivalence for `X̂_tail`.**
+For ANY ∞-topos `X` admitting a homotopy-compatible cone of geometric morphisms
+`X ⟶ tailSliceTopos n = ∏_{k ≥ n} 𝒮` and ANY geometric morphism `q : X ⟶ 𝒮`, the shape `Sh(X)` is
+NOT equivalent to `X̂_tail` in `Pro(𝒮)`. -/
 theorem not_isEquivProSpace_shape_tailGermSpaces_of_tailSliceCone
     {X : SSet.{u + 1}} (hX : IsInfinityTopos.{u, u + 1} X)
     (π : ∀ n : ℕ, GeometricMorphism.{u, u + 1} X (tailSliceTopos.{u} n))
@@ -2848,9 +2866,7 @@ theorem not_isEquivProSpace_shape_tailGermSpaces_of_tailSliceCone
       (isCategoricalEquivalence_toPoint_of_tailSliceCone hX π hcompat) emptySpaceVertex)
     tailGermSpaces_empty_isEmpty
 
-/-- **HTT Warning 7.1.6.16 (canonical counit failure).**
-The canonical shape counit `tailShapeCounit : Sh(Δ[0]) ⟶ X̂_tail` in `Pro(𝒮)` is NOT an
-equivalence. -/
+/-- The morphism `tailShapeCounit : Sh(Δ[0]) ⟶ X̂_tail` in `Pro(𝒮)` is NOT an equivalence. -/
 theorem not_isEquivalence_tailShapeCounit : ¬ tailShapeCounit.{u}.IsEquivalence := by
   intro hEq
   exact not_isEquivProSpace_shape_tailGermSpaces_of_tailSliceCone
@@ -2859,10 +2875,14 @@ theorem not_isEquivalence_tailShapeCounit : ¬ tailShapeCounit.{u}.IsEquivalence
     trivialToposTerminalMorphism
     (isEquivProSpace_of_proSpaceMorphism_isEquivalence hEq)
 
-/-- **HTT Warning 7.1.6.16 (existential statement).**
-There exists a Pro-space `X̂ ∈ Pro(𝒮)` and an ∞-topos `X` (specifically its local-systems limit
-`𝒮_{/X̂} ≃ Δ[0]`) with geometric morphism `q : X ⟶ 𝒮` such that `Sh(X)` is a Pro-space,
-there is a canonical morphism `Sh(X) ⟶ X̂` in `Pro(𝒮)`, yet `Sh(X)` is NOT equivalent to `X̂`. -/
+/-- Existential witness packaged from `tailGermProSpace`, `Δ[0]`, and `tailShapeCounit`.
+Note: the bare existential type does **not** formalize HTT Warning 7.1.6.16, because it does not
+relate `X` to `Xhat` (e.g., an unrelated pair such as `Xhat = powerProSpace PUnit` and `X = Δ[0]`
+would satisfy the same type once `X` is unrelated, and `Sh(Δ[0])` maps to every functor). For the
+actual tail-tower collapse and non-equivalence of `tailShapeCounit`, see
+`isCategoricalEquivalence_toPoint_of_tailSliceCone`,
+`not_isEquivProSpace_shape_tailGermSpaces_of_tailSliceCone`, and
+`not_isEquivalence_tailShapeCounit`. -/
 theorem exists_proSpace_shape_not_equiv :
     ∃ (Xhat : ProSpace.{u}) (X : SSet.{u + 1}) (q : GeometricMorphism.{u, u + 1} X spaces.{u}),
       IsProSpace (shapeFunctor q) ∧
@@ -2877,7 +2897,8 @@ theorem exists_proSpace_shape_not_equiv :
 
 /-! #### Positive contrast: representable discrete Pro-spaces `powerSpaces A` -/
 
-/-- The discrete slice ∞-topos `𝒮_{/A} ≃ ∏_{a : A} 𝒮` for a `u`-small type `A`. -/
+/-- The product ∞-topos `∏_{a : A} 𝒮` for a `u`-small type `A`, standing for the discrete slice
+∞-topos `𝒮_{/A}` (the equivalence `𝒮_{/A} ≃ ∏_A 𝒮` is not formalized here). -/
 abbrev discreteSliceTopos (A : Type u) : SSet.{u + 1} :=
   ∏ᶜ fun _ : ULift.{u + 1} A ↦ spaces.{u}
 
@@ -3552,8 +3573,8 @@ private theorem isIso_adj_representableEvalEdge (A : Type u) (Y : KanCat.{u})
 
 set_option backward.isDefEq.respectTransparency false in
 /-- **Positive contrast (representable discrete Pro-spaces).**
-For every `u`-small type `A`, the shape `Sh(𝒮_{/A})` of the discrete slice ∞-topos
-`𝒮_{/A} ≃ ∏_{a : A} 𝒮` IS equivalent in `Pro(𝒮)` to the representable Pro-space `powerSpaces A`
+For every `u`-small type `A`, the shape `Sh(∏_{a : A} 𝒮)` of `discreteSliceTopos A = ∏_{a : A} 𝒮`
+(standing for `𝒮_{/A}`) is equivalent in `Pro(𝒮)` to the representable Pro-space `powerSpaces A`
 (`Y ↦ Y^A`). -/
 theorem isEquivProSpace_representableShape (A : Type u) :
     IsEquivProSpace (shapeFunctor (representableSliceTerminalMorphism A)) (powerSpaces A) := by

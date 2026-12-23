@@ -7,11 +7,13 @@ import HigherToposTheory
 
 Positive and negative examples contrasting:
 1. The cofiltered tail tower `Tail n = {k ≥ n}` whose `Set`-level and `∞`-categorical Pro-space
-   `X̂_tail` (`Y ↦ colim_n Y^{Tail n}`) has trivial local-systems limit `𝒮_{/X̂_tail} ≃ Δ[0]`
-   and shape `Sh(Δ[0]) ≃ const(*)` NOT equivalent to `X̂_tail` (with explicit counit failure).
-2. Discrete representable Pro-spaces `powerSpaces A` (`Y ↦ Y^A`), whose slice ∞-topos
-   `𝒮_{/A} ≃ ∏_A 𝒮` has shape `Sh(𝒮_{/A}) ≃ powerSpaces A` (verified for `*`, `Fin 2`, `∅`,
-   and arbitrary `u`-small `A`).
+   `X̂_tail` (`Y ↦ colim_n Y^{Tail n}`) has tail-tower collapse `Δ[0]` (any ∞-topos with a
+   homotopy-compatible cone to `{∏_{k ≥ n} 𝒮}` collapses to `Δ[0]`, where `∏_{k ≥ n} 𝒮` stands for
+   `𝒮_{/Tail n}`) and shape `Sh(Δ[0]) ≃ const(*)` NOT equivalent to `X̂_tail`, with explicit
+   non-equivalence of `tailShapeCounit : Sh(Δ[0]) ⟶ X̂_tail`.
+2. Discrete representable Pro-spaces `powerSpaces A` (`Y ↦ Y^A`), whose product model
+   `discreteSliceTopos A = ∏_A 𝒮` (standing for `𝒮_{/A}`) has shape `Sh(∏_A 𝒮) ≃ powerSpaces A`
+   (verified for `*`, `Fin 2`, `∅`, and arbitrary `u`-small `A`).
 -/
 
 open CategoryTheory Opposite SSet HigherToposTheory
@@ -41,11 +43,10 @@ example (A Y : Type) :
     Function.Bijective (fun f : A → Y ↦ f) :=
   bijective_setRepresentableCounit A Y
 
-/-- ∞-categorical counterexample (HTT Warning 7.1.6.16): `X̂_tail = tailGermSpaces` is an accessible
-left exact functor `𝒮 ⟶ 𝒮` (a Pro-space) with `X̂_tail(∅)` empty, `X̂_tail(*)` contractible, and
-`π₀(X̂_tail(Bool))` infinite; its local-systems limit `Δ[0]` has a canonical cone to the tail slice
-tower `{𝒮_{/Tail n}}`, and ANY ∞-topos admitting a homotopy-compatible cone collapses to `Δ[0]`
-with shape not equivalent to `X̂_tail`. -/
+/-- ∞-categorical counterexample ingredients toward HTT Warning 7.1.6.16: `X̂_tail = tailGermSpaces`
+is an accessible left exact functor `𝒮 ⟶ 𝒮` (a Pro-space) with `X̂_tail(∅)` empty, `X̂_tail(*)`
+contractible, and `π₀(X̂_tail(Bool))` infinite; `Sh(Δ[0])` is a Pro-space and the morphism
+`tailShapeCounit : Sh(Δ[0]) ⟶ X̂_tail` is not an equivalence. -/
 example :
     IsProSpace tailGermSpaces.{0} ∧
       IsEmpty ((spaces.vertexEquiv (tailGermSpaces.{0}.app (op ⦋0⦌) emptySpaceVertex)).obj _⦋0⦌) ∧
@@ -62,8 +63,9 @@ example :
     isProSpace_shapeFunctor_trivialTopos,
     not_isEquivalence_tailShapeCounit⟩
 
-/-- Universal collapse & failure for any ∞-topos `X` equipped with a homotopy-compatible cone of
-geometric morphisms `π n : X ⟶ 𝒮_{/Tail n}` and any geometric morphism `q : X ⟶ 𝒮`. -/
+/-- Universal collapse & shape non-equivalence for any ∞-topos `X` equipped with a
+homotopy-compatible cone of geometric morphisms `π n : X ⟶ tailSliceTopos n = ∏_{k ≥ n} 𝒮`
+(standing for `𝒮_{/Tail n}`) and any geometric morphism `q : X ⟶ 𝒮`. -/
 example {X : SSet.{1}} (hX : IsInfinityTopos.{0, 1} X)
     (π : ∀ n : ℕ, GeometricMorphism.{0, 1} X (tailSliceTopos.{0} n))
     (hcompat : ∀ n : ℕ,
@@ -75,7 +77,8 @@ example {X : SSet.{1}} (hX : IsInfinityTopos.{0, 1} X)
   ⟨isCategoricalEquivalence_toPoint_of_tailSliceCone hX π hcompat,
     not_isEquivProSpace_shape_tailGermSpaces_of_tailSliceCone hX π hcompat q⟩
 
-/-- Existential statement of HTT Warning 7.1.6.16. -/
+/-- Existential packaging of the `tailGermProSpace` / `Δ[0]` witness (note: the existential type
+does not enforce `X ≃ 𝒮_{/X̂}`; see the tail-cone collapse and `tailShapeCounit` examples above). -/
 example :
     ∃ (Xhat : ProSpace.{0}) (X : SSet.{1}) (q : GeometricMorphism.{0, 1} X spaces.{0}),
       IsProSpace (shapeFunctor q) ∧
@@ -84,8 +87,9 @@ example :
   exists_proSpace_shape_not_equiv
 
 /-- Positive contrast (representable discrete Pro-spaces): for `*`, `Fin 2`, `∅`, and any small
-type `A`, `powerSpaces A` is a Pro-space and the shape `Sh(𝒮_{/A})` of the discrete slice ∞-topos
-`𝒮_{/A} ≃ ∏_A 𝒮` IS equivalent in `Pro(𝒮)` to `powerSpaces A`. -/
+type `A`, `powerSpaces A` is a Pro-space and the shape `Sh(∏_A 𝒮)` of
+`discreteSliceTopos A = ∏_A 𝒮` (standing for `𝒮_{/A}`) is equivalent in `Pro(𝒮)` to
+`powerSpaces A`. -/
 example (A : Type) :
     IsProSpace (powerSpaces A) ∧
       IsInfinityTopos.{0, 1} (discreteSliceTopos A) ∧
