@@ -17,8 +17,8 @@ square of the Kan complexes `Hom(-, z)` is a homotopy pullback square. The form
 
 This is one direction of
 [HTT Theorem 4.2.4.1](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=275), for colimits over
-the span. The proof passes to the opposite simplicial category and detects the pullback square by the
-corepresentable functors.
+the span. The proof passes to the opposite simplicial category and detects the pullback square by
+the corepresentable functors.
 -/
 
 public section

@@ -52,8 +52,14 @@ theorem exists_isPushoutSquare_two_slices {X : SSet.{u + 1}} (hX : IsInfinityTop
   obtain ⟨π, hπ, -⟩ := hX.exists_geometricMorphism_slice U
   obtain ⟨p, -, -⟩ := hX.exists_geometricMorphism_slice V
   obtain ⟨ρ, hρ, -⟩ := p.sourceTopos.exists_geometricMorphism_slice (p.inverseImage.app (op ⦋0⦌) U)
-  obtain ⟨s, k, hs, h⟩ := exists_isPushoutSquare_lTop_slice p π hπ ρ hρ
-  exact ⟨.of π.sourceTopos, .of p.sourceTopos, .of ρ.sourceTopos, _, s, _, _, _, k, rfl, rfl, rfl,
+  have := hX.quasicategory_ambient
+  have := p.sourceTopos.quasicategory_ambient
+  have := π.sourceTopos.quasicategory_ambient
+  have := ρ.sourceTopos.quasicategory_ambient
+  obtain ⟨η, hη⟩ := (isQuasicategoryLeftAdjoint_iff_exists_unitTransformation _ _).1 hπ
+  obtain ⟨θ, hθ⟩ := (isQuasicategoryLeftAdjoint_iff_exists_unitTransformation _ _).1 hρ
+  obtain ⟨s, K, hK, -, hs, h⟩ := exists_isPushoutSquare_lTop_slice p π η hη ρ θ hθ
+  exact ⟨.of π.sourceTopos, .of p.sourceTopos, .of ρ.sourceTopos, _, s, _, _, _, _, rfl, rfl, rfl,
     hs, h⟩
 
 /-- The case of sheaves on a space and of the subterminal sheaves of two open subsets. -/

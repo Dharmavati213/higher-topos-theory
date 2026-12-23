@@ -29,9 +29,13 @@ object of `X`. The main theorem `exists_isPushoutSquare_lTop_slice` gives a push
   Y ⟶ Y_{/f*(U)}
 ```
 in `LTop`, with left side `f*` and with the pullback functors `π*` and `ρ*` as horizontal sides.
-[HTT Remark 6.3.5.8](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=637) is the corresponding
-pullback square of ∞-topoi and geometric morphisms. The passage from `LTop` to `RTop`
-([HTT Corollary 6.3.1.8](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=619)) is not made here.
+This is [HTT Remark 6.3.5.8](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=637).
+
+The right side is the edge of a functor `K : X_{/U} ⟶ Y_{/f*(U)}` which is induced by `f*` in the
+following sense (`IsInducedOnSlices`). The composite `π* ≫ K` and the image under `K` of the
+diagonal section `1 ⟶ π*(U)` form a pair which is equivalent to the pair of `f* ≫ ρ*` and the
+diagonal section `1 ⟶ ρ*(f*(U))`. By the universal property of `X_{/U}`, two such functors
+are equivalent (`IsInducedOnSlices.unique`).
 
 ## Proof
 
@@ -594,6 +598,198 @@ private theorem exists_functor_of_section {M : SSet.{u + 1}} (hD : IsInfinityTop
 
 end Vertices
 
+/-! ### Pairs of an inverse image functor and a section -/
+
+section Pairs
+
+variable {X A D Z : SSet.{u + 1}} {U : X _⦋0⦌}
+
+private theorem sectionPairs_vertex_ext {v w : (sectionPairs U Z) _⦋0⦌}
+    (h₁ : ((pullback.fst (pointedObjectsTarget Z) (inverseImageEvaluation U Z)).app (op ⦋0⦌) v).1 =
+      ((pullback.fst (pointedObjectsTarget Z) (inverseImageEvaluation U Z)).app (op ⦋0⦌) w).1)
+    (h₂ : (pullback.snd (pointedObjectsTarget Z) (inverseImageEvaluation U Z)).app (op ⦋0⦌) v =
+      (pullback.snd (pointedObjectsTarget Z) (inverseImageEvaluation U Z)).app (op ⦋0⦌) w) :
+    v = w := by
+  apply SSet.yonedaEquiv.symm.injective
+  apply pullback.hom_ext
+  · rw [SSet.yonedaEquiv_symm_comp, SSet.yonedaEquiv_symm_comp]
+    exact congrArg _ (Subtype.ext h₁)
+  · rw [SSet.yonedaEquiv_symm_comp, SSet.yonedaEquiv_symm_comp]
+    exact congrArg _ h₂
+
+private theorem sectionComparison_vertex_fst {f : X ⟶ A} (hf : IsInverseImageFunctor f) {o : A _⦋0⦌}
+    (α : Edge o (f.app (op ⦋0⦌) U)) (ho : IsFinal A o) {F : A ⟶ Z} (hF : IsInverseImageFunctor F) :
+    ((pullback.fst (pointedObjectsTarget Z) (inverseImageEvaluation U Z)).app (op ⦋0⦌)
+      ((sectionComparison hf α ho Z).app (op ⦋0⦌) (inverseImageVertex hF))).1 =
+        functionSpaceVertexEquiv _ _ (SSet.yonedaEquiv.symm (F.app (op ⦋1⦌) α.edge)) :=
+  (congrArg Subtype.val (ConcreteCategory.congr_hom (congr_app (sectionComparison_fst hf α ho Z)
+    (op ⦋0⦌)) (inverseImageVertex hF))).trans (inverseImagePointedEvaluation_vertex α ho hF)
+
+private theorem sectionComparison_vertex_snd {f : X ⟶ A} (hf : IsInverseImageFunctor f) {o : A _⦋0⦌}
+    (α : Edge o (f.app (op ⦋0⦌) U)) (ho : IsFinal A o) {F : A ⟶ Z} (hF : IsInverseImageFunctor F) :
+    (pullback.snd (pointedObjectsTarget Z) (inverseImageEvaluation U Z)).app (op ⦋0⦌)
+      ((sectionComparison hf α ho Z).app (op ⦋0⦌) (inverseImageVertex hF)) =
+        inverseImageVertex (hf.comp hF) :=
+  (ConcreteCategory.congr_hom (congr_app (sectionComparison_snd hf α ho Z) (op ⦋0⦌))
+    (inverseImageVertex hF)).trans (inverseImageRestriction_vertex hf hF)
+
+private theorem inverseImageVertex_congr {F G : X ⟶ Z} (hF : IsInverseImageFunctor F)
+    (hG : IsInverseImageFunctor G) (h : F = G) : inverseImageVertex hF = inverseImageVertex hG := by
+  subst h
+  rfl
+
+private theorem isInverseImageFunctor_id (hD : IsInfinityTopos.{u, u + 1} D) :
+    IsInverseImageFunctor (𝟙 D) :=
+  have := hD.quasicategory_ambient
+  (isInverseImageFunctor_iff_isLTopMorphism hD _).2 (isLTopMorphism_id D)
+
+/-- The pair of an inverse image functor `q : X ⟶ D` and an arrow `β : 1 ⟶ q(U)` with final source,
+as an object of `sectionPairs U D`. -/
+def sectionPair (hD : IsInfinityTopos.{u, u + 1} D) {q : X ⟶ D} (hq : IsInverseImageFunctor q)
+    {o : D _⦋0⦌} (β : Edge o (q.app (op ⦋0⦌) U)) (ho : IsFinal D o) : (sectionPairs U D) _⦋0⦌ :=
+  (sectionComparison hq β ho D).app (op ⦋0⦌) (inverseImageVertex (isInverseImageFunctor_id hD))
+
+/-- The arrow of the pair `(q, β)` is `β`. -/
+theorem sectionPair_fst (hD : IsInfinityTopos.{u, u + 1} D) {q : X ⟶ D}
+    (hq : IsInverseImageFunctor q) {o : D _⦋0⦌} (β : Edge o (q.app (op ⦋0⦌) U)) (ho : IsFinal D o) :
+    ((pullback.fst (pointedObjectsTarget D) (inverseImageEvaluation U D)).app (op ⦋0⦌)
+      (sectionPair hD hq β ho)).1 = functionSpaceVertexEquiv _ _ (SSet.yonedaEquiv.symm β.edge) :=
+  sectionComparison_vertex_fst hq β ho _
+
+/-- The functor of the pair `(q, β)` is `q`. -/
+theorem sectionPair_snd (hD : IsInfinityTopos.{u, u + 1} D) {q : X ⟶ D}
+    (hq : IsInverseImageFunctor q) {o : D _⦋0⦌} (β : Edge o (q.app (op ⦋0⦌) U)) (ho : IsFinal D o) :
+    (pullback.snd (pointedObjectsTarget D) (inverseImageEvaluation U D)).app (op ⦋0⦌)
+      (sectionPair hD hq β ho) = inverseImageVertex hq :=
+  (sectionComparison_vertex_snd hq β ho _).trans
+    (inverseImageVertex_congr _ _ (Category.comp_id q))
+
+/-- The comparison functor sends `F : A ⟶ D` to the pair of `p ≫ F` and `F(α)`. -/
+theorem sectionComparison_inverseImageVertex (hD : IsInfinityTopos.{u, u + 1} D) {p : X ⟶ A}
+    (hp : IsInverseImageFunctor p) {o : A _⦋0⦌} (α : Edge o (p.app (op ⦋0⦌) U)) (ho : IsFinal A o)
+    {F : A ⟶ D} (hF : IsInverseImageFunctor F) :
+    (sectionComparison hp α ho D).app (op ⦋0⦌) (inverseImageVertex hF) =
+      sectionPair hD (hp.comp hF) (α.map F) (hF.isFinal ho) :=
+  sectionPairs_vertex_ext ((sectionComparison_vertex_fst hp α ho hF).trans
+    (sectionPair_fst hD (hp.comp hF) (α.map F) _).symm)
+      ((sectionComparison_vertex_snd hp α ho hF).trans (sectionPair_snd hD _ _ _).symm)
+
+private theorem sectionPair_congr (hD : IsInfinityTopos.{u, u + 1} D) {q q' : X ⟶ D}
+    (hq : IsInverseImageFunctor q) (hq' : IsInverseImageFunctor q') {o o' : D _⦋0⦌}
+    {β : Edge o (q.app (op ⦋0⦌) U)} {β' : Edge o' (q'.app (op ⦋0⦌) U)} (ho : IsFinal D o)
+    (ho' : IsFinal D o') (h : q = q') (h' : β.edge = β'.edge) :
+    sectionPair hD hq β ho = sectionPair hD hq' β' ho' :=
+  sectionPairs_vertex_ext ((sectionPair_fst hD hq β ho).trans ((congrArg (fun e ↦
+    functionSpaceVertexEquiv _ _ (SSet.yonedaEquiv.symm e)) h').trans
+      (sectionPair_fst hD hq' β' ho').symm))
+    ((sectionPair_snd hD _ _ _).trans ((inverseImageVertex_congr _ _ h).trans
+      (sectionPair_snd hD _ _ _).symm))
+
+private theorem areHomotopic_iff_nonempty_iso [Z.Quasicategory] {F G : A ⟶ Z}
+    (hF : IsInverseImageFunctor F) (hG : IsInverseImageFunctor G) : AreHomotopic F G ↔
+      Nonempty (HomotopyCategory.mk (inverseImageVertex hF) ≅
+        HomotopyCategory.mk (inverseImageVertex hG)) := by
+  have := functorSimplicialSet_quasicategory A Z
+  have key {C : SSet.{u + 1}} [C.Quasicategory] {B : C.Subcomplex}
+      (hB : ∃ P, B = fullSubcategory C P) (x y : (B : SSet.{u + 1}) _⦋0⦌) :
+      Nonempty (HomotopyCategory.mk x ≅ HomotopyCategory.mk y) ↔
+        Nonempty (HomotopyCategory.mk x.1 ≅ HomotopyCategory.mk y.1) := by
+    obtain ⟨P, rfl⟩ := hB
+    exact ⟨fun ⟨e⟩ ↦ ⟨(mapHomotopyCategory (fullSubcategory C P).ι).mapIso e⟩,
+      fun ⟨e⟩ ↦ ⟨(isFullyFaithful_fullSubcategory_ι P).ordinary.some.preimageIso e⟩⟩
+  refine Iff.trans ?_ (key (exists_inverseImageFunctors_eq A Z) _ _).symm
+  constructor
+  · rintro ⟨e⟩
+    rw [functorSimplicialSetVertexEquiv_symm_eq_functionSpaceVertexEquiv,
+      functorSimplicialSetVertexEquiv_symm_eq_functionSpaceVertexEquiv,
+      ← inverseImageVertex_val hF, ← inverseImageVertex_val hG] at e
+    exact ⟨e⟩
+  · rintro ⟨e⟩
+    exact ⟨by
+      rw [functorSimplicialSetVertexEquiv_symm_eq_functionSpaceVertexEquiv,
+        functorSimplicialSetVertexEquiv_symm_eq_functionSpaceVertexEquiv,
+        ← inverseImageVertex_val hF, ← inverseImageVertex_val hG]
+      exact e⟩
+
+/-- Let `p : X ⟶ A` and `q : X ⟶ D` be inverse image functors with arrows `α : 1 ⟶ p(U)` and
+`β : 1 ⟶ q(U)`. An inverse image functor `K : A ⟶ D` is a map of pairs from `(p, α)` to `(q, β)` if
+the pairs `(p ≫ K, K(α))` and `(q, β)` are equivalent in `sectionPairs U D`. -/
+def IsMapOfSectionPairs (hD : IsInfinityTopos.{u, u + 1} D) {p : X ⟶ A}
+    (hp : IsInverseImageFunctor p) {o : A _⦋0⦌} (α : Edge o (p.app (op ⦋0⦌) U)) (ho : IsFinal A o)
+    {q : X ⟶ D} (hq : IsInverseImageFunctor q) {o' : D _⦋0⦌} (β : Edge o' (q.app (op ⦋0⦌) U))
+    (ho' : IsFinal D o') {K : A ⟶ D} (hK : IsInverseImageFunctor K) : Prop :=
+  Nonempty (HomotopyCategory.mk (sectionPair hD (hp.comp hK) (α.map K) (hK.isFinal ho)) ≅
+    HomotopyCategory.mk (sectionPair hD hq β ho'))
+
+variable (hD : IsInfinityTopos.{u, u + 1} D) {p : X ⟶ A} (hp : IsInverseImageFunctor p) {o : A _⦋0⦌}
+  (α : Edge o (p.app (op ⦋0⦌) U)) (ho : IsFinal A o) {q : X ⟶ D} (hq : IsInverseImageFunctor q)
+  {o' : D _⦋0⦌} (β : Edge o' (q.app (op ⦋0⦌) U)) (ho' : IsFinal D o')
+
+/-- The functor of a map of pairs from `(p, α)` to `(q, β)` lies under `X` up to equivalence. -/
+theorem IsMapOfSectionPairs.areHomotopic {K : A ⟶ D} {hK : IsInverseImageFunctor K}
+    (h : IsMapOfSectionPairs hD hp α ho hq β ho' hK) : AreHomotopic (p ≫ K) q := by
+  have := hD.quasicategory_ambient
+  obtain ⟨e⟩ := h
+  refine (areHomotopic_iff_nonempty_iso (hp.comp hK) hq).2 ⟨?_⟩
+  have e' := (mapHomotopyCategory (pullback.snd (pointedObjectsTarget D)
+    (inverseImageEvaluation U D))).mapIso e
+  exact eqToIso (congrArg HomotopyCategory.mk (sectionPair_snd hD _ _ _).symm) ≪≫ e' ≪≫
+    eqToIso (congrArg HomotopyCategory.mk (sectionPair_snd hD _ _ _))
+
+/-- **Uniqueness.** If inverse image functors `A ⟶ D` are the pairs of an inverse image functor on
+`X` and a section, then maps of pairs from `(p, α)` to `(q, β)` are equivalent functors. -/
+theorem IsMapOfSectionPairs.unique [A.Quasicategory]
+    (h : categoricalEquivalences (sectionComparison hp α ho D)) {K L : A ⟶ D}
+    {hK : IsInverseImageFunctor K} {hL : IsInverseImageFunctor L}
+    (h₁ : IsMapOfSectionPairs hD hp α ho hq β ho' hK)
+    (h₂ : IsMapOfSectionPairs hD hp α ho hq β ho' hL) : AreHomotopic K L := by
+  have := hD.quasicategory_ambient
+  have := quasicategory_inverseImageFunctors A D
+  have : (sectionPairs U D).Quasicategory := quasicategory_sectionPairs hD U
+  obtain ⟨e₁⟩ := h₁
+  obtain ⟨e₂⟩ := h₂
+  have hE := (SimplicialMap.IsCategoricalEquivalence.of_categoricalEquivalences _
+    h).isEquivalence_mapHomotopyCategory
+  refine (areHomotopic_iff_nonempty_iso hK hL).2 ⟨(mapHomotopyCategory
+    (sectionComparison hp α ho D)).preimageIso ?_⟩
+  exact eqToIso (congrArg HomotopyCategory.mk
+    (sectionComparison_inverseImageVertex hD hp α ho hK)) ≪≫ e₁ ≪≫ e₂.symm ≪≫
+      eqToIso (congrArg HomotopyCategory.mk
+        (sectionComparison_inverseImageVertex hD hp α ho hL).symm)
+
+/-- A functor on `A` is a map of pairs if this holds strictly after restriction along `t : M ⟶ A`,
+where `t` sends the pair `(i, α')` to `(p, α)`. -/
+private theorem isMapOfSectionPairs_of_areHomotopic {M : SSet.{u + 1}} {i : X ⟶ M}
+    (hi : IsInverseImageFunctor i) {t : M ⟶ A} (ht : IsInverseImageFunctor t) (hit : i ≫ t = p)
+    {o₁ : M _⦋0⦌} (α' : Edge o₁ (i.app (op ⦋0⦌) U)) (ho₁ : IsFinal M o₁)
+    (htα : t.app (op ⦋1⦌) α'.edge = α.edge) {k : M ⟶ D} (hk : IsInverseImageFunctor k)
+    (hik : i ≫ k = q) (hkα : k.app (op ⦋1⦌) α'.edge = β.edge) {K : A ⟶ D}
+    (hK : IsInverseImageFunctor K) (h : AreHomotopic (t ≫ K) k) :
+    IsMapOfSectionPairs hD hp α ho hq β ho' hK := by
+  have := hD.quasicategory_ambient
+  obtain ⟨e⟩ := (areHomotopic_iff_nonempty_iso (ht.comp hK) hk).1 h
+  have e' := (mapHomotopyCategory (sectionComparison hi α' ho₁ D)).mapIso e
+  have h₁ := (sectionComparison_inverseImageVertex hD hi α' ho₁ (ht.comp hK)).trans
+    (sectionPair_congr hD _ (hp.comp hK) _ (hK.isFinal ho) (β' := α.map K)
+      (by rw [← Category.assoc, hit]) (congrArg (K.app (op ⦋1⦌)) htα))
+  have h₂ := (sectionComparison_inverseImageVertex hD hi α' ho₁ hk).trans
+    (sectionPair_congr hD _ hq _ ho' (β' := β) hik hkα)
+  exact ⟨eqToIso (congrArg HomotopyCategory.mk h₁.symm) ≪≫ e' ≪≫
+    eqToIso (congrArg HomotopyCategory.mk h₂)⟩
+
+private theorem areHomotopic_of_homMk_comp {M : SSet.{u + 1}} (hM : IsInfinityTopos.{u, u + 1} M)
+    (hA : IsInfinityTopos.{u, u + 1} A) (hD : IsInfinityTopos.{u, u + 1} D) {t : M ⟶ A}
+    (ht : IsInverseImageFunctor t) {K : A ⟶ D} (hK : IsInverseImageFunctor K) {k : M ⟶ D}
+    (hk : IsInverseImageFunctor k)
+    (h : HomotopyCategory.homMk (lTopEdge (X := .of hM) (Y := .of hA) ht) ≫
+      HomotopyCategory.homMk (lTopEdge (X := .of hA) (Y := .of hD) hK) =
+        HomotopyCategory.homMk (lTopEdge (X := .of hM) (Y := .of hD) hk)) :
+    AreHomotopic (t ≫ K) k :=
+  areHomotopic_of_homMk_lTopEdge_eq (X := .of hM) (Y := .of hD)
+    ((homMk_lTopEdge_comp (X := .of hM) (Y := .of hA) (Z := .of hD) ht hK).symm.trans h)
+
+end Pairs
+
 /-! ### The pushout square -/
 
 section Slice
@@ -609,21 +805,31 @@ Let `f* : X ⟶ Y` be the inverse image functor of a geometric morphism and let 
   Y ⟶ Y_{/f*(U)}
 ```
 commutes strictly, and this square is a pushout square of `LTop`. Here the map `i : X ⟶ M` lies
-over `π* : X ⟶ X_{/U}` and the lower map is `ρ*`. -/
+over `π* : X ⟶ X_{/U}` and the lower map is `ρ*`. The diagonal section `1 ⟶ π*(U)` lifts to an arrow
+`α : 1 ⟶ i(U)` of `M`, and the functor `k : M ⟶ Y_{/f*(U)}` sends `α` to the diagonal section
+`1 ⟶ ρ*(f*(U))`. -/
 theorem exists_isPushoutSquare_slice (f : GeometricMorphism.{u, u + 1} Y X)
-    {U : X _⦋0⦌} (π : GeometricMorphism.{u, u + 1}
+    {U : X _⦋0⦌}
+    [(simplicialOvercategory (SSet.const U : (Δ[0] : SSet.{u + 1}) ⟶ X)).Quasicategory]
+    [(simplicialOvercategory
+      (SSet.const (f.inverseImage.app (op ⦋0⦌) U) : (Δ[0] : SSet.{u + 1}) ⟶ Y)).Quasicategory]
+    (π : GeometricMorphism.{u, u + 1}
       (simplicialOvercategory (SSet.const U : (Δ[0] : SSet.{u + 1}) ⟶ X)) X)
-    (hπ : IsQuasicategoryLeftAdjoint (simplicialOvercategoryProjection _) π.inverseImage)
+    (η : AdjunctionUnitTransformation (simplicialOvercategoryProjection _) π.inverseImage)
+    (hη : η.IsUnit)
     (ρ : GeometricMorphism.{u, u + 1} (simplicialOvercategory
       (SSet.const (f.inverseImage.app (op ⦋0⦌) U) : (Δ[0] : SSet.{u + 1}) ⟶ Y)) Y)
-    (hρ : IsQuasicategoryLeftAdjoint (simplicialOvercategoryProjection _) ρ.inverseImage) :
+    (θ : AdjunctionUnitTransformation (simplicialOvercategoryProjection _) ρ.inverseImage)
+    (hθ : θ.IsUnit) :
     ∃ (M : SSet.{u + 1}) (hM : IsInfinityTopos.{u, u + 1} M) (i : X ⟶ M)
       (t : M ⟶ simplicialOvercategory (SSet.const U : (Δ[0] : SSet.{u + 1}) ⟶ X))
       (k : M ⟶ simplicialOvercategory
         (SSet.const (f.inverseImage.app (op ⦋0⦌) U) : (Δ[0] : SSet.{u + 1}) ⟶ Y))
       (hi : IsInverseImageFunctor i) (hk : IsInverseImageFunctor k)
-      (w : f.inverseImage ≫ ρ.inverseImage = i ≫ k),
-      Mono i ∧ trivialKanFibrations t ∧ i ≫ t = π.inverseImage ∧
+      (w : f.inverseImage ≫ ρ.inverseImage = i ≫ k) (o : M _⦋0⦌) (α : Edge o (i.app (op ⦋0⦌) U)),
+      Mono i ∧ trivialKanFibrations t ∧ i ≫ t = π.inverseImage ∧ IsFinal M o ∧
+        t.app (op ⦋1⦌) α.edge = (sliceUnitSection η).edge ∧
+        k.app (op ⦋1⦌) α.edge = (sliceUnitSection θ).edge ∧
         IsPushoutSquare (lTopSquare (X := .of π.targetTopos) (Y := .of ρ.targetTopos)
           (M := .of hM) (D := .of ρ.sourceTopos) (.of_geometricMorphism f) hi
           (.of_geometricMorphism ρ) hk w) := by
@@ -635,8 +841,6 @@ theorem exists_isPushoutSquare_slice (f : GeometricMorphism.{u, u + 1} Y X)
   have := hY.quasicategory_ambient
   have := hA.quasicategory_ambient
   have := hD.quasicategory_ambient
-  obtain ⟨η, hη⟩ := (isQuasicategoryLeftAdjoint_iff_exists_unitTransformation _ _).1 hπ
-  obtain ⟨θ, hθ⟩ := (isQuasicategoryLeftAdjoint_iff_exists_unitTransformation _ _).1 hρ
   have ho := isFinal_overcategoryVertex_id U
   have ho₁ := isFinal_overcategoryVertex_id (f.inverseImage.app (op ⦋0⦌) U)
   have hg := IsInverseImageFunctor.of_geometricMorphism f
@@ -686,13 +890,56 @@ theorem exists_isPushoutSquare_slice (f : GeometricMorphism.{u, u + 1} Y X)
     have := quasicategory_inverseImageFunctors X W
     exact fibration_equivalenceCoreMap_of_quasicategoryIsofibrations _
       (isIsofibration_inverseImageRestriction hM hi)
-  refine ⟨M, hM, i, t, k, hi, hk, w, hmono, ht, hit, ?_⟩
+  refine ⟨M, hM, i, t, k, hi, hk, w, o', α', hmono, ht, hit, ho', htα, hkα, ?_⟩
   refine isPushoutSquare_lTopSquare (X := .of hX) (Y := .of hY) (M := .of hM) (D := .of hD)
     hg hi hr hk w hfib fun {W} hW ↦ ?_
   refine exists_map_pullback_core hg hi hr hk w α' ho' hW (hfib hW) (hΦ hW) ?_
   rw [sectionComparison_congr hr (α := squareSection w α') (β := sliceUnitSection θ)
     ((squareSection_edge w α').trans hkα) (hk.isFinal ho') ho₁]
   exact categoricalEquivalences_sectionComparison_slice hY ρ θ hθ _ rfl ho₁ hW
+
+/-- The functor `X_{/U} ⟶ Y_{/f*(U)}` induced by an inverse image functor `f* : X ⟶ Y`: an inverse
+image functor `K` for which the pair of `π* ≫ K` and the image under `K` of the diagonal section
+`1 ⟶ π*(U)` is equivalent to the pair of `f* ≫ ρ*` and the diagonal section `1 ⟶ ρ*(f*(U))`. These
+pairs are objects of the ∞-category of inverse image functors `φ` on `X` with a section of `φ(U)`.
+By HTT Remark 6.3.5.7 this determines `K` up to equivalence (`IsInducedOnSlices.unique`). -/
+def IsInducedOnSlices (f : GeometricMorphism.{u, u + 1} Y X)
+    {U : X _⦋0⦌} (π : GeometricMorphism.{u, u + 1}
+      (simplicialOvercategory (SSet.const U : (Δ[0] : SSet.{u + 1}) ⟶ X)) X)
+    (η : AdjunctionUnitTransformation (simplicialOvercategoryProjection _) π.inverseImage)
+    (ρ : GeometricMorphism.{u, u + 1} (simplicialOvercategory
+      (SSet.const (f.inverseImage.app (op ⦋0⦌) U) : (Δ[0] : SSet.{u + 1}) ⟶ Y)) Y)
+    (θ : AdjunctionUnitTransformation (simplicialOvercategoryProjection _) ρ.inverseImage)
+    {K : simplicialOvercategory (SSet.const U : (Δ[0] : SSet.{u + 1}) ⟶ X) ⟶
+      simplicialOvercategory
+        (SSet.const (f.inverseImage.app (op ⦋0⦌) U) : (Δ[0] : SSet.{u + 1}) ⟶ Y)}
+    (hK : IsInverseImageFunctor K) : Prop :=
+  IsMapOfSectionPairs ρ.sourceTopos (.of_geometricMorphism π) (sliceUnitSection η)
+    (@isFinal_overcategoryVertex_id _ π.targetTopos.quasicategory_ambient U)
+    ((IsInverseImageFunctor.of_geometricMorphism f).comp (.of_geometricMorphism ρ))
+    (sliceUnitSection θ) (@isFinal_overcategoryVertex_id _ ρ.targetTopos.quasicategory_ambient _) hK
+
+/-- The functor induced by `f*` on slices is unique up to equivalence. -/
+theorem IsInducedOnSlices.unique {f : GeometricMorphism.{u, u + 1} Y X}
+    {U : X _⦋0⦌}
+    [(simplicialOvercategory (SSet.const U : (Δ[0] : SSet.{u + 1}) ⟶ X)).Quasicategory]
+    {π : GeometricMorphism.{u, u + 1}
+      (simplicialOvercategory (SSet.const U : (Δ[0] : SSet.{u + 1}) ⟶ X)) X}
+    {η : AdjunctionUnitTransformation (simplicialOvercategoryProjection _) π.inverseImage}
+    (hη : η.IsUnit)
+    {ρ : GeometricMorphism.{u, u + 1} (simplicialOvercategory
+      (SSet.const (f.inverseImage.app (op ⦋0⦌) U) : (Δ[0] : SSet.{u + 1}) ⟶ Y)) Y}
+    {θ : AdjunctionUnitTransformation (simplicialOvercategoryProjection _) ρ.inverseImage}
+    {K L : simplicialOvercategory (SSet.const U : (Δ[0] : SSet.{u + 1}) ⟶ X) ⟶
+      simplicialOvercategory
+        (SSet.const (f.inverseImage.app (op ⦋0⦌) U) : (Δ[0] : SSet.{u + 1}) ⟶ Y)}
+    {hK : IsInverseImageFunctor K} {hL : IsInverseImageFunctor L}
+    (h₁ : IsInducedOnSlices f π η ρ θ hK) (h₂ : IsInducedOnSlices f π η ρ θ hL) :
+    AreHomotopic K L := by
+  have := π.sourceTopos.quasicategory_ambient
+  exact IsMapOfSectionPairs.unique _ _ _ _ _ _ _
+    (categoricalEquivalences_sectionComparison_slice π.targetTopos π η hη _ rfl _ ρ.sourceTopos)
+      h₁ h₂
 
 /-- **[HTT Remark 6.3.5.8](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=637), in `LTop`.**
 Let `f* : X ⟶ Y` be the inverse image functor of a geometric morphism, let `U` be an object of `X`,
@@ -703,26 +950,37 @@ pushout square of `LTop`
   ↓     ↓
   Y ⟶ Y_{/f*(U)}
 ```
-with left side `f*`, upper side `π*` and lower side `ρ*`. -/
+with left side `f*`, upper side `π*` and lower side `ρ*`, whose right side is the functor induced by
+`f*` in the sense of `IsInducedOnSlices`. -/
 theorem exists_isPushoutSquare_lTop_slice (f : GeometricMorphism.{u, u + 1} Y X)
-    {U : X _⦋0⦌} (π : GeometricMorphism.{u, u + 1}
+    {U : X _⦋0⦌}
+    [(simplicialOvercategory (SSet.const U : (Δ[0] : SSet.{u + 1}) ⟶ X)).Quasicategory]
+    [(simplicialOvercategory
+      (SSet.const (f.inverseImage.app (op ⦋0⦌) U) : (Δ[0] : SSet.{u + 1}) ⟶ Y)).Quasicategory]
+    (π : GeometricMorphism.{u, u + 1}
       (simplicialOvercategory (SSet.const U : (Δ[0] : SSet.{u + 1}) ⟶ X)) X)
-    (hπ : IsQuasicategoryLeftAdjoint (simplicialOvercategoryProjection _) π.inverseImage)
+    (η : AdjunctionUnitTransformation (simplicialOvercategoryProjection _) π.inverseImage)
+    (hη : η.IsUnit)
     (ρ : GeometricMorphism.{u, u + 1} (simplicialOvercategory
       (SSet.const (f.inverseImage.app (op ⦋0⦌) U) : (Δ[0] : SSet.{u + 1}) ⟶ Y)) Y)
-    (hρ : IsQuasicategoryLeftAdjoint (simplicialOvercategoryProjection _) ρ.inverseImage) :
+    (θ : AdjunctionUnitTransformation (simplicialOvercategoryProjection _) ρ.inverseImage)
+    (hθ : θ.IsUnit) :
     ∃ (σ : (Δ[1] : SSet.{u + 2}) ⊗ Δ[1] ⟶ (LTop.{u} : SSet.{u + 2}))
-      (k : Edge (lTopVertex (.of π.sourceTopos)) (lTopVertex (.of ρ.sourceTopos))),
-      IsPushoutSquare σ ∧ IsSquareWithSides σ
+      (K : simplicialOvercategory (SSet.const U : (Δ[0] : SSet.{u + 1}) ⟶ X) ⟶
+        simplicialOvercategory
+          (SSet.const (f.inverseImage.app (op ⦋0⦌) U) : (Δ[0] : SSet.{u + 1}) ⟶ Y))
+      (hK : IsInverseImageFunctor K),
+      IsInducedOnSlices f π η ρ θ hK ∧ IsPushoutSquare σ ∧ IsSquareWithSides σ
         (lTopEdge (X := .of π.targetTopos) (Y := .of ρ.targetTopos) (.of_geometricMorphism f))
         (lTopEdge (X := .of π.targetTopos) (Y := .of π.sourceTopos) (.of_geometricMorphism π))
         (lTopEdge (X := .of ρ.targetTopos) (Y := .of ρ.sourceTopos) (.of_geometricMorphism ρ))
-        k := by
+        (lTopEdge (X := .of π.sourceTopos) (Y := .of ρ.sourceTopos) hK) := by
   have : (LTop.{u} : SSet.{u + 2}).Quasicategory := quasicategory_LTop
   have hA := π.sourceTopos
   have := hA.quasicategory_ambient
   have := π.targetTopos.quasicategory_ambient
-  obtain ⟨M, hM, i, t, k, hi, hk, w, -, ht, hit, hσ⟩ := exists_isPushoutSquare_slice f π hπ ρ hρ
+  obtain ⟨M, hM, i, t, k, hi, hk, w, o', α', -, ht, hit, ho', htα, hkα, hσ⟩ :=
+    exists_isPushoutSquare_slice f π η hη ρ θ hθ
   have := IsInfinityTopos.quasicategory_ambient hM
   have htc : categoricalEquivalences t := categoricalEquivalence_of_rlp_monomorphisms (by
     rw [SSet.rlp_monomorphisms]
@@ -744,10 +1002,17 @@ theorem exists_isPushoutSquare_lTop_slice (f : GeometricMorphism.{u, u + 1} Y X)
     refine (homMk_lTopEdge_comp (X := .of π.targetTopos) (Y := .of hM) (Z := .of hA)
       hi hti).trans ?_
     congr
-  obtain ⟨σ, k', hσ', hsides, -⟩ := (isSquareWithSides_lTopSquare (X := .of π.targetTopos)
+  obtain ⟨σ, k', hσ', hsides, hk'⟩ := (isSquareWithSides_lTopSquare (X := .of π.targetTopos)
     (Y := .of ρ.targetTopos) (M := .of hM) (D := .of ρ.sourceTopos) (.of_geometricMorphism f) hi
       (.of_geometricMorphism ρ) hk w).exists_replace_corner he hcomp
-  exact ⟨σ, k', (isColimitDiagram_iff_of_areHomotopic (hσ'.comp_left _)).1 hσ, hsides⟩
+  let K := lTopEdgeFunctor k'
+  have hK : IsInverseImageFunctor K := isInverseImageFunctor_lTopEdgeFunctor k'
+  have hKk : lTopEdge hK = k' := lTopEdge_lTopEdgeFunctor k'
+  refine ⟨σ, K, hK, ?_, (isColimitDiagram_iff_of_areHomotopic (hσ'.comp_left _)).1 hσ,
+    hKk.symm ▸ hsides⟩
+  refine isMapOfSectionPairs_of_areHomotopic _ _ _ _ _ _ _ hi hti hit α' ho' htα hk w.symm hkα hK ?_
+  exact areHomotopic_of_homMk_comp hM hA ρ.sourceTopos hti hK hk
+    ((congrArg (fun e ↦ _ ≫ HomotopyCategory.homMk e) hKk).trans hk')
 
 end Slice
 

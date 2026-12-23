@@ -35,10 +35,24 @@ example : List Lean.Name := [
   ``lTopSquare,
   ``isPushoutSquare_lTopSquare,
   ``lTopEdge,
+  ``vertexEquiv_lTopVertex,
+  ``lTopEdgeFunctor,
+  ``lTopEdgeFunctor_lTopEdge,
+  ``isInverseImageFunctor_lTopEdgeFunctor,
+  ``lTopEdge_lTopEdgeFunctor,
+  ``areHomotopic_of_homMk_lTopEdge_eq,
   ``homMk_lTopEdge_comp,
   ``isIso_homMk_lTopEdge,
   ``isSquareWithSides_lTopSquare,
   ``IsSquareWithSides.exists_replace_corner,
+  ``sectionPair_fst,
+  ``sectionPair_snd,
+  ``sectionComparison_inverseImageVertex,
+  ``IsMapOfSectionPairs,
+  ``IsMapOfSectionPairs.areHomotopic,
+  ``IsMapOfSectionPairs.unique,
+  ``IsInducedOnSlices,
+  ``IsInducedOnSlices.unique,
   ``exists_isPushoutSquare_slice,
   ``exists_isPushoutSquare_lTop_slice,
   ``exists_mappingSpace_equivalence_sectionPairs_fiber,
@@ -60,3 +74,12 @@ example {X A : LTopStrict.{u}} {p : X.val.1 ⟶ A.val.1} (hp : IsInverseImageFun
       (eHomWhiskerRight SSet.{u + 2} (LTopStrict.hom hp) Z).app _ l := by
   rw [← lTopSectionEvaluation_projection hp α ho Z]
   exact congrArg ((lTopSectionPairsProjection U Z).app _) h
+
+/-- An importing module recovers the functors from the edges: a commutative triangle of edges in the
+homotopy category of `LTop` is a triangle of functors up to equivalence. -/
+example {X Y Z : LTopStrict.{u}} {f : X.val.1 ⟶ Y.val.1} {g : Y.val.1 ⟶ Z.val.1}
+    {h : X.val.1 ⟶ Z.val.1} (hf : IsInverseImageFunctor f) (hg : IsInverseImageFunctor g)
+    (hh : IsInverseImageFunctor h) (w : HomotopyCategory.homMk (lTopEdge hf) ≫
+      HomotopyCategory.homMk (lTopEdge hg) = HomotopyCategory.homMk (lTopEdge hh)) :
+    AreHomotopic (f ≫ g) h :=
+  areHomotopic_of_homMk_lTopEdge_eq (X := X) (Y := Z) ((homMk_lTopEdge_comp hf hg).symm.trans w)

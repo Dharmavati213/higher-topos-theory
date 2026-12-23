@@ -15,9 +15,9 @@ import LeanFormalizations.Quasicategories.KanCategoricalEquivalences
 
 Let `U` be an object of an ∞-topos `X`, with the pullback functor `π* : X ⟶ X_{/U}`. By
 [HTT Remark 6.3.5.7](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=636), the maps from
-`X_{/U}` to an ∞-topos `Z` in `LTop` under a given `φ : X ⟶ Z` form the space of global sections of `φ(U)`. This
-module states this for the Hom complexes of the simplicial category `lTopSimplicial`, whose coherent
-nerve is `LTop`.
+`X_{/U}` to an ∞-topos `Z` in `LTop` under a given `φ : X ⟶ Z` form the space of global
+sections of `φ(U)`. This module states this for the Hom complexes of the simplicial category
+`lTopSimplicial`, whose coherent nerve is `LTop`.
 
 - `lTopSectionPairs U Z` is the Kan complex of pairs of an inverse image functor `φ : X ⟶ Z` and an
   arrow `1 ⟶ φ(U)`.

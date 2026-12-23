@@ -3,6 +3,8 @@ module
 public import HigherToposTheory.Chapter1.SimplicialNerveHomotopyCategory
 public import HigherToposTheory.Chapter6.LTopPushouts
 public import HigherToposTheory.Chapter7.PullbackSquareFibres
+import all HigherToposTheory.Chapter1.SpacesComponents
+import HigherToposTheory.Chapter2.CoherentNerveEdge
 import HigherToposTheory.Chapter4.GeometricUniverseLift
 import HigherToposTheory.Chapter6.SelfProductSquares
 import LeanFormalizations.Quasicategories.EquivalenceCoreCategoricalEquivalence
@@ -13,6 +15,11 @@ import LeanFormalizations.Quasicategories.KanCategoricalEquivalences
 
 An inverse image functor `f : X ⟶ Y` between ∞-topoi gives an edge `lTopEdge` of `LTop`.
 
+- `vertexEquiv_lTopVertex`, `lTopEdgeFunctor_lTopEdge`: the underlying ∞-category of the vertex
+  `lTopVertex X` is `X`, and the underlying functor of the edge `lTopEdge` of `f` is `f`. Every edge
+  of `LTop` between such vertices is of this form (`lTopEdge_lTopEdgeFunctor`).
+- `areHomotopic_of_homMk_lTopEdge_eq`: edges with the same class in the homotopy category have
+  equivalent functors.
 - `isSquareWithSides_lTopSquare`: the sides of the square given by a commutative square of functors.
 - `homMk_lTopEdge_comp`: composition in the homotopy category of `LTop` is composition of functors.
 - `isIso_homMk_lTopEdge`: a functor `t` with a strict section is an equivalence of `LTop` if
@@ -133,6 +140,147 @@ def lTopVertex (X : LTopStrict.{u}) : (LTop.{u} : SSet.{u + 2}) _⦋0⦌ :=
 def lTopEdge {X Y : LTopStrict.{u}} {f : X.val.1 ⟶ Y.val.1} (hf : IsInverseImageFunctor f) :
     Edge (lTopVertex X) (lTopVertex Y) :=
   (simplicialNerveEdge (LTopStrict.hom hf)).map lTopNerveIso.hom
+
+/-- The vertex of `LTop` given by an ∞-topos `X` is the vertex `X` of the ∞-category of large
+∞-categories. -/
+theorem vertexEquiv_lTopVertex (X : LTopStrict.{u}) :
+    catInfinity.vertexEquiv (LTop.{u}.ι.app (op ⦋0⦌) (lTopVertex X)) = X.val := by
+  have h : LTop.{u}.ι.app (op ⦋0⦌) (lTopVertex X) =
+      (simplicialNerveFunctor.map lTopSubcategory.{u}.inclusion).app (op ⦋0⦌)
+        (simplicialNerveVertex X) :=
+    ConcreteCategory.congr_hom (congr_app lTopNerveIso_hom_ι (op ⦋0⦌)) (simplicialNerveVertex X)
+  rw [h]
+  exact coherentNerveVertexEquiv_eval (C := catInfinitySimplicial.{u + 1}) _
+
+private theorem lTopEdge_ι_edge {X Y : LTopStrict.{u}} {f : X.val.1 ⟶ Y.val.1}
+    (hf : IsInverseImageFunctor f) : ((lTopEdge hf).map LTop.{u}.ι).edge =
+      (simplicialNerveFunctor.map lTopSubcategory.{u}.inclusion).app (op ⦋1⦌)
+        (simplicialNerveEdge (LTopStrict.hom hf)).edge :=
+  ConcreteCategory.congr_hom (congr_app lTopNerveIso_hom_ι (op ⦋1⦌))
+    (simplicialNerveEdge (LTopStrict.hom hf)).edge
+
+private theorem coherentEdge_property {X Y : LTopStrict.{u}}
+    (e : Edge (lTopVertex X) (lTopVertex Y)) :
+    coherentNerveVertexEquiv catInfinitySimplicial.{u + 1} (SSet.yonedaEquiv
+      (SSet.stdSimplex.map (SimplexCategory.δ 1) ≫
+        SSet.yonedaEquiv.symm (e.map LTop.{u}.ι).edge)) = X.val ∧
+    coherentNerveVertexEquiv catInfinitySimplicial.{u + 1} (SSet.yonedaEquiv
+      (SSet.stdSimplex.map (SimplexCategory.δ 0) ≫
+        SSet.yonedaEquiv.symm (e.map LTop.{u}.ι).edge)) = Y.val := by
+  rw [← SSet.yonedaEquiv_naturality, ← SSet.yonedaEquiv_naturality, Equiv.apply_symm_apply]
+  exact ⟨(congrArg _ (e.map LTop.{u}.ι).src_eq).trans (vertexEquiv_lTopVertex X),
+    (congrArg _ (e.map LTop.{u}.ι).tgt_eq).trans (vertexEquiv_lTopVertex Y)⟩
+
+/-- The functor underlying an edge of `LTop` between the vertices given by `X` and `Y`. -/
+def lTopEdgeFunctor {X Y : LTopStrict.{u}} (e : Edge (lTopVertex X) (lTopVertex Y)) :
+    X.val.1 ⟶ Y.val.1 :=
+  catInfinity.edgeEquiv X.val Y.val
+    ⟨SSet.yonedaEquiv.symm (e.map LTop.{u}.ι).edge, coherentEdge_property e⟩
+
+private theorem coherentNerveEdgeEquiv_vertex {C : SmallSimplicialCategory.{u}} {x y : C}
+    (f : (Δ[1] : SSet.{u}) ⟶ simplicialNerveFunctor.obj C) (h : _ ∧ _)
+    (s : (simplicialNerveFunctor.obj C) _⦋1⦌) (hs : SSet.yonedaEquiv f = s)
+    (hx : EnrichedFunctor.obj s coherentIntervalSource = x)
+    (hy : EnrichedFunctor.obj s coherentIntervalTarget = y) :
+    coherentNerveEdgeEquiv x y ⟨f, h⟩ = SSet.unitHomEquiv _ (eHomEquiv SSet.{u}
+      (thickenedIntervalPath.{u}) ≫ RightMappingComparison.homMap s hx hy) := by
+  subst hs hx hy
+  rw [coherentNerveEdgeEquiv_apply]
+  have hs : Subsingleton
+      (𝟙_ SSet.{u} ⟶ (coherentIntervalSource.{u} ⟶[SSet.{u}] coherentIntervalTarget)) :=
+    ⟨fun a b ↦ (cancel_mono coherentIntervalPathIso.inv).1
+      (CartesianMonoidalCategory.toUnit_unique _ _)⟩
+  exact congrArg (fun g ↦ SSet.unitHomEquiv _ (g ≫ _)) (hs.elim _ _)
+
+private theorem thickenedIntervalPath_lTopEdge {X Y : LTopStrict.{u}} {f : X.val.1 ⟶ Y.val.1}
+    (hf : IsInverseImageFunctor f) :
+    eHomEquiv SSet.{u + 2} (thickenedIntervalPath.{u + 2}) ≫ EnrichedFunctor.map
+      (show EnrichedFunctor SSet.{u + 2} _ _ from (simplicialNerveEdge (LTopStrict.hom hf)).edge)
+        ⟨⟨0⟩⟩ ⟨⟨1⟩⟩ = lTopArrow hf := by
+  refine (eHomEquiv_thickeningFunctorHom (C := LTopStrict.{u}) _ _).symm.trans ?_
+  refine Eq.trans ?_ (LTopStrict.eHomEquiv_hom hf)
+  exact congrArg (eHomEquiv SSet.{u + 2})
+    (simplicialNerveEdgeHom_ordinaryToSimplicialNerve (LTopStrict.hom hf))
+
+private theorem homMap_inclusion {C : SmallSimplicialCategory.{u}} (S : SimplicialSubcategory C)
+    (s : (simplicialNerveFunctor.obj S.toSimplicialCategory) _⦋1⦌)
+    (g : 𝟙_ SSet.{u} ⟶ (coherentIntervalSource.{u} ⟶[SSet.{u}] coherentIntervalTarget)) :
+    g ≫ RightMappingComparison.homMap ((simplicialNerveFunctor.map S.inclusion).app (op ⦋1⦌) s)
+        rfl rfl =
+      (g ≫ EnrichedFunctor.map s coherentIntervalSource coherentIntervalTarget) ≫
+        S.inclusion.map (EnrichedFunctor.obj s coherentIntervalSource)
+          (EnrichedFunctor.obj s coherentIntervalTarget) :=
+  (congrArg (g ≫ ·) (Category.comp_id _)).trans (Category.assoc _ _ _).symm
+
+/-- The functor underlying the edge `lTopEdge hf` is `f`. -/
+@[simp]
+theorem lTopEdgeFunctor_lTopEdge {X Y : LTopStrict.{u}} {f : X.val.1 ⟶ Y.val.1}
+    (hf : IsInverseImageFunctor f) : lTopEdgeFunctor (lTopEdge hf) = f := by
+  have h₀ := coherentNerveEdgeEquiv_vertex (C := catInfinitySimplicial.{u + 1})
+    (SSet.yonedaEquiv.symm ((lTopEdge hf).map LTop.{u}.ι).edge)
+    (coherentEdge_property (lTopEdge hf)) _
+    ((Equiv.apply_symm_apply _ _).trans (lTopEdge_ι_edge hf)) rfl rfl
+  have h₂ := (congrArg (· ≫ lTopSubcategory.{u}.inclusion.map X Y)
+    (thickenedIntervalPath_lTopEdge hf)).trans (lTopArrow_ι hf)
+  have h₃ := h₀.trans (congrArg (SSet.unitHomEquiv _) ((homMap_inclusion
+    lTopSubcategory.{u} (simplicialNerveEdge (LTopStrict.hom hf)).edge _).trans h₂))
+  exact (congrArg (catInfinity.homVertexEquiv X.val Y.val) h₃).trans
+    ((catInfinity.homVertexEquiv X.val Y.val).apply_symm_apply f)
+
+private theorem lTopEdgeFunctor_injective {X Y : LTopStrict.{u}} :
+    Function.Injective (lTopEdgeFunctor (X := X) (Y := Y)) := by
+  intro e e' h
+  have h₁ := congrArg Subtype.val ((catInfinity.edgeEquiv X.val Y.val).injective h)
+  have h₂ : (e.map LTop.{u}.ι).edge = (e'.map LTop.{u}.ι).edge :=
+    SSet.yonedaEquiv.symm.injective h₁
+  exact Edge.ext (Subtype.ext h₂)
+
+/-- The functor underlying an edge of `LTop` is an inverse image functor. -/
+theorem isInverseImageFunctor_lTopEdgeFunctor {X Y : LTopStrict.{u}}
+    (e : Edge (lTopVertex X) (lTopVertex Y)) : IsInverseImageFunctor (lTopEdgeFunctor e) := by
+  have := Y.val.2
+  refine (isInverseImageFunctor_iff_isLTopMorphism X.property _).2 ?_
+  have h : (e.map LTop.{u}.ι).edge ∈ (Subcomplex.range (simplicialNerveFunctor.map
+      lTopSubcategory.{u}.inclusion)).obj (op ⦋1⦌) := by
+    rw [range_nerve_lTopInclusion]
+    exact e.edge.property
+  have h₁ := (lTopSubcategory.{u}.mem_range_nerve_inclusion_iff _).1 h
+  refine (lTopSubcategory.{u}.isArrow_iff (x := X.val) (y := Y.val)
+    ⟨SSet.yonedaEquiv.symm (e.map LTop.{u}.ι).edge, coherentEdge_property e⟩).1 ?_
+  have h₂ := h₁.2 (𝟙 _)
+  rwa [op_id, CategoryTheory.Functor.map_id, ← Equiv.apply_symm_apply SSet.yonedaEquiv
+    (e.map LTop.{u}.ι).edge] at h₂
+
+/-- Every edge of `LTop` between the vertices given by `X` and `Y` comes from its functor. -/
+@[simp]
+theorem lTopEdge_lTopEdgeFunctor {X Y : LTopStrict.{u}} (e : Edge (lTopVertex X) (lTopVertex Y)) :
+    lTopEdge (isInverseImageFunctor_lTopEdgeFunctor e) = e :=
+  lTopEdgeFunctor_injective (lTopEdgeFunctor_lTopEdge _)
+
+private theorem homMk_eq_of_edge_eq {C : SSet.{u}} {x y x' y' : C _⦋0⦌} {e e' : Edge x y}
+    {a a' : Edge x' y'} (h₁ : e.edge = a.edge) (h₂ : e'.edge = a'.edge)
+    (h : homMk e = homMk e') : homMk a = homMk a' := by
+  obtain rfl : x = x' := by rw [← e.src_eq, h₁, a.src_eq]
+  obtain rfl : y = y' := by rw [← e.tgt_eq, h₁, a.tgt_eq]
+  obtain rfl := Edge.ext h₁
+  obtain rfl := Edge.ext h₂
+  exact h
+
+/-- Edges of `LTop` with the same class in the homotopy category have equivalent functors. -/
+theorem areHomotopic_lTopEdgeFunctor {X Y : LTopStrict.{u}}
+    {e e' : Edge (lTopVertex X) (lTopVertex Y)} (h : homMk e = homMk e') :
+    AreHomotopic (lTopEdgeFunctor e) (lTopEdgeFunctor e') := by
+  refine areHomotopic_of_catInfinity_homMk_eq ?_
+  have h₁ := congrArg (mapHomotopyCategory LTop.{u}.ι).map h
+  exact homMk_eq_of_edge_eq (Equiv.apply_symm_apply _ _).symm (Equiv.apply_symm_apply _ _).symm h₁
+
+/-- Inverse image functors whose edges have the same class in the homotopy category of `LTop` are
+equivalent. -/
+theorem areHomotopic_of_homMk_lTopEdge_eq {X Y : LTopStrict.{u}} {f g : X.val.1 ⟶ Y.val.1}
+    {hf : IsInverseImageFunctor f} {hg : IsInverseImageFunctor g}
+    (h : homMk (lTopEdge hf) = homMk (lTopEdge hg)) : AreHomotopic f g := by
+  have h' := areHomotopic_lTopEdgeFunctor h
+  rwa [lTopEdgeFunctor_lTopEdge, lTopEdgeFunctor_lTopEdge] at h'
 
 /-- The four sides of the square in `LTop` given by a strictly commutative square of functors. -/
 theorem isSquareWithSides_lTopSquare {X Y M D : LTopStrict.{u}} {g : X.val.1 ⟶ Y.val.1}
