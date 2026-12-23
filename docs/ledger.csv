@@ -839,7 +839,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 5.4.7.4,Proposition,5.4.7,468,450,planned,,
 5.4.7.5,Lemma,5.4.7,468,450,planned,,
 5.4.7.6,Lemma,5.4.7,468,450,proved,HigherToposTheory.isEssentiallyCardinalSmallSpace_limit,The original κ-small diagram of essentially τ-small spaces has essentially τ-small limit. A small relative model of the pointed left fibration controls its actual section space by the printed exponent bound.
-5.4.7.7,Proposition,5.4.7,469,451,planned,,
+5.4.7.7,Proposition,5.4.7,469,451,proved,HigherToposTheory.exists_isSmallKappaContinuous_of_hasAdjoint | HigherToposTheory.IsQuasicategoryLeftAdjoint.isSmallKappaContinuous_of_accessibleSource | HigherToposTheory.IsQuasicategoryLeftAdjoint.exists_isSmallKappaContinuous_rightAdjoint,"A functor between quasicategories accessible in a common ambient universe, with a left or right adjoint given by an actual interval adjunction, is continuous on small filtered colimits at some regular rank. A left adjoint is continuous at the accessibility rank of its source. A right adjoint is continuous at a strictly larger regular rank at which its source is again accessible. Ranks and shapes are small in the universe of the generating categories. HTT 5.4.2.5 (accessible functor) has no Book definition yet, so the conclusion is stated as continuity at some rank."
 5.4.7.8,Definition,5.4.7,469,451,planned,,
 5.4.7.9,Example,5.4.7,470,452,planned,,
 5.4.7.10,Proposition,5.4.7,470,452,planned,,

@@ -1813,3 +1813,10 @@ example : List Lean.Name :=
 example : List Lean.Name :=
   [``isPresentableQuasicategory_tfae, ``IsPresentableQuasicategory.exists_limitDiagram,
     ``IsPresentableQuasicategory.exists_final, ``isQuasicategoryLeftAdjoint_of_areHomotopic_id]
+
+-- Accessibility of adjoints (HTT 5.4.7.7)
+example : List Lean.Name :=
+  [``exists_isSmallKappaContinuous_of_hasAdjoint,
+    ``IsQuasicategoryLeftAdjoint.exists_isSmallKappaContinuous_rightAdjoint,
+    ``IsQuasicategoryLeftAdjoint.isSmallKappaContinuous_of_accessibleSource,
+    ``isQuasicategoryLeftAdjoint_of_iso]
