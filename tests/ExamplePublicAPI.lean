@@ -1482,3 +1482,16 @@ example : List Lean.Name := [
   ``HigherToposTheory.EnrichedModel.EnrichedFiltration.isColimitStageCocone,
   ``HigherToposTheory.EnrichedModel.EnrichedFiltration.localizedCocone,
   ``HigherToposTheory.EnrichedModel.EnrichedFiltration.isColimitLocalizedCocone]
+
+-- The Grothendieck construction of a poset-indexed diagram of enriched categories
+example : List Lean.Name := [
+  ``HigherToposTheory.EnrichedModel.groth,
+  ``HigherToposTheory.EnrichedModel.grothHom_of_le,
+  ``HigherToposTheory.EnrichedModel.grothHomIsInitial,
+  ``HigherToposTheory.EnrichedModel.grothFiltration,
+  ``HigherToposTheory.EnrichedModel.grothW,
+  ``HigherToposTheory.EnrichedModel.grothProj,
+  ``HigherToposTheory.EnrichedModel.grothW_proj,
+  ``HigherToposTheory.EnrichedModel.stageInclusion_grothProj,
+  ``HigherToposTheory.EnrichedModel.grothProjLocalized,
+  ``HigherToposTheory.EnrichedModel.grothProjTrans]

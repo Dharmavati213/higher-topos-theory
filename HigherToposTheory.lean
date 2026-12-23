@@ -600,6 +600,7 @@ public import HigherToposTheory.Chapter3.EnrichedModel.EnrichedLaxPerfectness
 public import HigherToposTheory.Chapter3.EnrichedModel.LargeEnrichedWeakEquivalences
 public import HigherToposTheory.Chapter3.EnrichedModel.LocalizedEnrichedEquivalence
 public import HigherToposTheory.Chapter3.EnrichedModel.ChangeOfBaseQuillen
+public import HigherToposTheory.Chapter3.EnrichedModel.EnrichedGrothendieck
 public import HigherToposTheory.Chapter3.EnrichedModel.EnrichedHomCofibrations
 public import HigherToposTheory.Chapter3.EnrichedModel.DerivedInversion
 public import HigherToposTheory.Chapter3.EnrichedModel.WalkingAttachmentProjectiveUnit
