@@ -1535,3 +1535,16 @@ example : List Lean.Name :=
     ``limitValueSectionsIso,
     ``limitValueSectionsIso_hom,
     ``limitCartesianSectionsIso]
+
+-- CartesianSectionRelativeColimits (toward HTT 6.3.3.6)
+example : List Lean.Name :=
+  [``isPRelativeColimitDiagram_coneSection_iff,
+    ``isPRelativeColimitDiagram_of_isCartesianSection_of_transport,
+    ``CartesianSectionMappingTransport,
+    ``coneSection_baseFibers,
+    ``trivialKanFibrations_coneIdentityFiberRestrict,
+    ``isEmpty_coneIdentityFiber,
+    ``simplicialJoin_hom_rightCone_ext,
+    ``isRelativeColimitDiagram_of_trivialKanFibrations,
+    ``quasicategory_simplicialJoin,
+    ``quasicategory_stdSimplex]
