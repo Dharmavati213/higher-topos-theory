@@ -5,6 +5,7 @@ public import HigherToposTheory.Chapter1.ModelCategoryHomotopyExtension
 public import HigherToposTheory.Chapter1.ModelCategoryCobaseCodiagonal
 public import HigherToposTheory.Chapter1.ConjugationGroupoid
 public import HigherToposTheory.Chapter1.EndpointHomotopies
+public import HigherToposTheory.Chapter1.HomogeneousBarCover
 public import HigherToposTheory.Chapter1.HomotopyClassUnits
 public import HigherToposTheory.Chapter1.ModelCategoryHomotopyCharacterizations
 public import HigherToposTheory.Chapter1.MappingCategory
