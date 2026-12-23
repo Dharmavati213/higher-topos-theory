@@ -1317,6 +1317,12 @@ example : List Lean.Name :=
     ``HigherToposTheory.presentable_and_universalColimits_of_exists_classifying_prLOp,
     ``HigherToposTheory.presentable_and_universalColimits_iff_exists_classifying_prLOp,
     ``HigherToposTheory.presentable_and_universalColimits_iff_exists_classifying_largePrLOp]
+-- UniversalColimitsUnconditional (HTT Proposition 6.1.1.4 unconditional)
+example : List Lean.Name :=
+  [``HigherToposTheory.exists_classifiesCartesianFibration,
+    ``HigherToposTheory.exists_classifiesCartesianFibration_arrowTarget,
+    ``HigherToposTheory.presentable_and_universalColimits_iff_classified_by_prLOp,
+    ``HigherToposTheory.presentable_and_universalColimits_iff_classified_by_largePrLOp]
 -- PresheafColimitAdjunction
 example : List Lean.Name :=
   [``HigherToposTheory.printedYonedaNaturality,
