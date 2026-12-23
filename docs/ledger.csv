@@ -1342,7 +1342,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 7.1.6.1,Definition,7.1.6,732,714,planned,,
 7.1.6.2,Remark,7.1.6,732,714,planned,,
 7.1.6.3,Definition,7.1.6,732,714,planned,,
-7.1.6.4,Remark,7.1.6,732,714,planned,,
+7.1.6.4,Remark,7.1.6,732,714,planned,,"Bibliographic remark with no mathematical assertion. It records that the definition of the shape of an ∞-topos (Definition 7.1.6.3) also appears in Toën and Vezzosi, Segal topoi and stacks over Segal categories (reference [79] of the source). Nothing is formalized beyond Definition 7.1.6.3, which has its own row. Like other rows without formal content such as 1.1.5.16, the row stays planned."
 7.1.6.5,Remark,7.1.6,732,714,planned,,
 7.1.6.6,Remark,7.1.6,732,714,planned,,
 7.1.6.7,Remark,7.1.6,732,714,planned,,
@@ -1353,7 +1353,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 7.1.6.12,Remark,7.1.6,733,715,planned,,
 7.1.6.13,Remark,7.1.6,734,716,planned,,
 7.1.6.14,Remark,7.1.6,734,716,planned,,
-7.1.6.15,Remark,7.1.6,734,716,planned,,
+7.1.6.15,Remark,7.1.6,734,716,planned,,"The remark asserts, without proof, a functor Pro(S) → RTop sending a Pro-space X̂ to the ∞-topos of local systems S_{/X̂}, with left adjoint the shape X ↦ Sh(X). Its prerequisites are not yet in the Book: the ∞-category RTop (Definition 6.3.1.5), Pro-spaces and the shape (Definitions 7.1.6.1 and 7.1.6.3) with the functoriality of the shape on RTop (Remark 7.1.6.6), and S_{/X̂} (Remark 7.1.6.12), the limit in RTop of a filtered diagram, which exists by Theorem 6.3.3.1."
 7.1.6.16,Warning,7.1.6,734,716,planned,,
 7.2.1.1,Definition,7.2.1,735,717,proved,HigherToposTheory.HasHomotopyDimensionLE | HigherToposTheory.HasFiniteHomotopyDimension,Uses the chosen final vertex and actual connective arrow into it. Finite dimension means there is a nonnegative bound.
 7.2.1.2,Example,7.2.1,735,717,proved,HigherToposTheory.hasHomotopyDimensionLE_bot_iff_isCategoricalEquivalence,The actual collapse to the standard point is a categorical equivalence exactly when every object admits a section from the given final vertex. Uses only initial and final vertices and universality of empty colimits.
@@ -1392,7 +1392,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 7.2.2.18,Definition,7.2.2,748,730,planned,,
 7.2.2.19,Remark,7.2.2,748,730,planned,,
 7.2.2.20,Definition,7.2.2,748,730,planned,,
-7.2.2.21,Remark,7.2.2,749,731,planned,,
+7.2.2.21,Remark,7.2.2,749,731,planned,,"Bibliographic remark with no precise mathematical assertion. After Definition 7.2.2.20 the source explains that for n ≥ 2 an n-gerbe is banded by a sheaf of abelian groups. The remark only says that the cases n < 2 are more complicated and refers to Giraud, Cohomologie non abélienne (reference [31] of the source), where 1-gerbes are banded by nonabelian liens. Like other rows without formal content such as 1.1.5.16, the row stays planned."
 7.2.2.22,Notation,7.2.2,749,731,planned,,
 7.2.2.23,Remark,7.2.2,749,731,planned,,
 7.2.2.24,Lemma,7.2.2,750,732,planned,,
@@ -1419,7 +1419,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 7.2.4.7,Proposition,7.2.4,761,743,proved,HigherToposTheory.krullRank | HigherToposTheory.krullDim | HigherToposTheory.hasHeytingDimLE_iff_krullDim_le | HigherToposTheory.heytingDim_eq_krullDim,"For every Noetherian topological space X, ordinal Krull dimension (via WellFounded.rank on IrreducibleCloseds X) coincides with ordinal Heyting dimension, both as the predicate equivalence HasHeytingDimLE X α ↔ krullDim X ≤ α and as heytingDim X = krullDim X."
 7.2.4.8,Definition,7.2.4,762,744,proved,HigherToposTheory.IsHeytingKanSheaf | HigherToposTheory.IsKanConnective | HigherToposTheory.IsLocallyKanConnective | HigherToposTheory.IsStronglyConnectiveIn | HigherToposTheory.IsStronglyConnective,"Defines Heyting sheaves of Kan complexes (Mayer–Vietoris homotopy pullbacks on compact opens plus weakly contractible empty sections), k-connectivity of Kan complexes, local k-connectivity, and strong k-connectivity of a sheaf on a compact open V ⊆ X (with ambient closure dimension bound < m - k)."
 7.2.4.9,Remark,7.2.4,762,744,proved,HigherToposTheory.constantSheafOnSingleton | HigherToposTheory.sierpinskiTwo_strongConnectivity_depends_on_ambient,"Strong k-connectivity of a sheaf on an open subset V ⊆ X depends on the ambient Heyting space X: on the open singleton V = {openPt} inside SierpinskiTwo, the constant ∂Δ¹-sheaf is strongly 0-connective in V itself (dim V = 0) but not strongly 0-connective in SierpinskiTwo (closure {openPt} = SierpinskiTwo has dim 1)."
-7.2.4.10,Remark,7.2.4,762,744,planned,,
+7.2.4.10,Remark,7.2.4,762,744,planned,,"Expository remark with no precise mathematical assertion. It describes strong k-connectivity (Definition 7.2.4.8, formalized in its row) as an unstable analogue of the connectivity conditions on complexes of sheaves for the dual of the standard perversity, and refers to Beilinson, Bernstein and Deligne, Faisceaux pervers (reference [6] of the source). No comparison is stated. Like other rows without formal content such as 1.1.5.16, the row stays planned."
 7.2.4.11,Remark,7.2.4,762,744,proved,HigherToposTheory.IsStronglyConnectiveIn.isLocallyConnective | HigherToposTheory.IsLocallyKanConnective.isStronglyConnectiveIn_sub | HigherToposTheory.IsLocallyKanConnective.isStronglyConnective_sub,"Every strongly k-connective sheaf is locally k-connective; conversely, on a Heyting space X of Heyting dimension ≤ n, every locally k-connective sheaf is strongly (k - n)-connective."
 7.2.4.12,Lemma,7.2.4,763,745,refuted,,Hub #3013. The one-point example with S⁰ refutes the strict Heyting dimension bound m − 1 − k.
 7.2.4.13,Lemma,7.2.4,763,745,proved,HigherToposTheory.fiberSheaf | HigherToposTheory.fiberSheaf_isHeytingKanSheaf | HigherToposTheory.IsStronglyConnectiveIn.fiberSheaf_sub,"Given a Heyting Kan sheaf F on V ⊆ X and η : ∂Δ^m ⟶ F(V), the relative fiber presheaf fiberSheaf F η = ∗ ×_{F^{∂Δ^m}} F^{Δ^m} is a Heyting Kan sheaf on V, and if F is strongly k-connective then fiberSheaf F η is strongly (k - m)-connective."
@@ -1497,7 +1497,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 7.3.6.5,Corollary,7.3.6,800,782,planned,HigherToposTheory.hasTrivialSheafShape_preimage_of_isFullyFaithful | HigherToposTheory.isFullyFaithful_sheafPullback_iff_forall_hasTrivialSheafShape | HigherToposTheory.isFullyFaithful_sheafPullback_of_hasTrivialSheafShape_fibre | HigherToposTheory.surjective_of_isFullyFaithful_sheafPullback | HigherToposTheory.isIso_unit_map_sheafEvaluation | HigherToposTheory.hasTrivialSheafShape_of_contractibleSpace,"Partial. Proved for a proper map p from X to Y of Hausdorff spaces with Y locally compact, paracompact and of finite covering dimension: the inverse image of sheaves of spaces along p is fully faithful exactly when every fibre has trivial shape. The implication to the fibres does not use paracompactness or the dimension. The proof uses proper base change to a point and stalks. The source assumes that X and Y are paracompact and that the direct image is a proper geometric morphism, without local compactness. Missing: the case where Y is not locally compact, and the properness of the direct image in the sense of Definition 7.3.1.4, which is part of the definition of a cell-like morphism."
 7.3.6.6,Proposition,7.3.6,800,782,planned,,
 7.3.6.7,Remark,7.3.6,801,783,planned,,
-7.3.6.8,Remark,7.3.6,801,783,planned,,
+7.3.6.8,Remark,7.3.6,801,783,planned,,"The source states without proof that cell-like geometric morphisms are stable under base change: in a pullback square of ∞-topoi, if p_* is cell-like then so is p'_*. Its prerequisites are not yet in the Book: cell-like morphisms (Definition 7.3.6.1), proper morphisms (Definition 7.3.1.4) and pullbacks in RTop (Definition 6.3.1.5, Proposition 6.3.4.6). Properness of p'_* is Proposition 7.3.1.6(3). What remains is that the inverse image of p'_* is fully faithful, for which the source gives no argument."
 7.3.6.9,Proposition,7.3.6,801,783,planned,,
 7.3.6.10,Proposition,7.3.6,802,784,planned,,
 7.3.6.11,Lemma,7.3.6,802,784,proved,HigherToposTheory.IrreducibleSpaceShape.shapeFunctor_eq_id | HigherToposTheory.IrreducibleSpaceShape.spacePullback_isLeftAdjoint | HigherToposTheory.IrreducibleSpaceShape.projectionUnit_isUnit,The actual projection on open sheaves has the inverse-image adjunction with identity unit. Evaluation on the whole point gives the native spaces comparison and identifies the actual shape endofunctor with the identity.
