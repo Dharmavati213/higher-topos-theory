@@ -1431,6 +1431,7 @@ public import HigherToposTheory.Chapter7.RelativeLocalFillers
 public import HigherToposTheory.Chapter7.SheafStalks
 public import HigherToposTheory.Chapter7.LocalSurjectivityOnSections
 public import HigherToposTheory.Chapter7.PosetConeCofinality
+public import HigherToposTheory.Chapter7.CompactOrbitTests
 public import HigherToposTheory.Chapter7.CompactOrOpenSubsets
 public import HigherToposTheory.Chapter7.CompactOpenNeighborhoods
 public import HigherToposTheory.Chapter5.ColimitFunctorLimitDiagrams
