@@ -4,6 +4,7 @@ public import HigherToposTheory.Chapter6.GeometricMorphismComposition
 public import HigherToposTheory.Chapter6.TruncatedPresheafColimits
 public import HigherToposTheory.Chapter7.FilteredColimitsOfLocalizations
 public import HigherToposTheory.Chapter7.FunctorFilteredColimits
+public import HigherToposTheory.Chapter7.SmallColimitsLeftExact
 
 import HigherToposTheory.Chapter4.PointedMappingFiberComparison
 import HigherToposTheory.Chapter4.PushoutPasting
@@ -11,6 +12,7 @@ import HigherToposTheory.Chapter5.AdjunctionEquivalences
 import HigherToposTheory.Chapter5.IndAmbientCones
 import HigherToposTheory.Chapter5.Presheaves
 import HigherToposTheory.Chapter6.SliceTopoi
+import HigherToposTheory.Chapter6.ToposFibrations
 import HigherToposTheory.Chapter7.LeftExactFilteredColimits
 import HigherToposTheory.Chapter7.ReflectiveTopos
 import HigherToposTheory.Chapter7.SheafLimits
@@ -44,6 +46,8 @@ small filtered shape on `𝒫(C)` to one on `X`.
 * `IsInfinityTopos.hasLeftExactFilteredColimits`: Example 7.3.4.7 for an
   ∞-topos `X` with `IsInfinityTopos.{u, v} X`, for every `v`. The variant
   `_self` records the case `v = u` directly.
+* `IsInfinityTopos.filteredColimitsAreLeftExact`: the same in the form of
+  Definition 7.3.4.2, for every colimit functor of a small filtered shape.
 -/
 
 public section
@@ -110,7 +114,7 @@ theorem FunctorFilteredColimits.LeftExactColimit.nonempty_of_iso {I C D : SSet.{
 
 /-- The universe lift of a simplicial set in the universe `u + 1` to the universe
 `max (u + 1) u` is isomorphic to it. -/
-def uliftFunctorSuccIso (X : SSet.{u + 1}) : (SSet.uliftFunctor.{u, u + 1}).obj X ≅ X :=
+private def uliftFunctorSuccIso (X : SSet.{u + 1}) : (SSet.uliftFunctor.{u, u + 1}).obj X ≅ X :=
   NatIso.ofComponents (fun _ ↦ (Equiv.ulift.{u, u + 1}).toIso) (fun _ ↦ rfl)
 
 /-- Filtered colimits of the printed presheaves are left exact
@@ -204,16 +208,14 @@ theorem FunctorFilteredColimits.LeftExactColimit.nonempty_ulift [C.Quasicategory
     refine ⟨simplicialJoinBifunctor.map (e.inv ×ₘ 𝟙 Δ[0]) ≫ IndAmbient.liftCone.{a, b}
       (K := J) (B := simplicialJoin J Δ[0]) (𝟙 _), ?_, ?_, ?_⟩
     · rw [← Category.assoc, simplicialJoinInl_naturality, Category.assoc]
-      erw [IndAmbient.liftCone_diagram]
-      erw [Category.comp_id]
-      rfl
+      exact congrArg (e.inv ≫ ·)
+        ((IndAmbient.liftCone_diagram _).trans (congrArg _ (Category.comp_id _)))
     · rw [← Category.assoc, simplicialJoinInr_naturality, Category.id_comp]
-      erw [IndAmbient.liftCone_point]
-      erw [Category.comp_id]
+      exact (IndAmbient.liftCone_point _).trans (congrArg (_ ≫ ·) (congrArg _ (Category.comp_id _)))
     · intro T c
       simp only [IndAmbient.liftCone, Category.assoc]
       rw [← Functor.map_comp]
-      erw [Category.id_comp]
+      exact congrArg (fun f ↦ _ ≫ _ ≫ U.map f) (Category.id_comp c)
   let Q : simplicialJoin I Δ[0] ⊗ functorSimplicialSet I (U.obj C) ⟶ U.obj C :=
     (γ ⊗ₘ Ψ) ≫ Functor.LaxMonoidal.μ U _ _ ≫ U.map Qs
   have hbase : (simplicialJoinInl I Δ[0] ▷ functorSimplicialSet I (U.obj C)) ≫ Q =
@@ -223,8 +225,8 @@ theorem FunctorFilteredColimits.LeftExactColimit.nonempty_ulift [C.Quasicategory
       ← Category.comp_id Ψ, ← tensorHom_comp_tensorHom_assoc, tensorHom_id,
       Functor.LaxMonoidal.μ_natural_left_assoc, ← Functor.map_comp, hs, hΦ,
       tensorHom_def, Category.assoc, ← uncurry_natural_left, hΨ, uncurry_pre]
-    erw [← comp_whiskerRight_assoc]
-    rw [e.inv_hom_id, id_whiskerRight, Category.id_comp]
+    exact (comp_whiskerRight_assoc e.inv e.hom _ _).symm.trans (by
+      rw [e.inv_hom_id, id_whiskerRight, Category.id_comp])
   have hCol (v : (functorSimplicialSet I (U.obj C)) _⦋0⦌) :
       IsColimitDiagram (K := I) (lift (𝟙 _) (SSet.const v) ≫ Q) := by
     let w : (functorSimplicialSet J C) _⦋0⦌ := (Ψ.app (op ⦋0⦌) v).down
@@ -307,5 +309,12 @@ theorem IsInfinityTopos.hasLeftExactFilteredColimits {X : SSet.{max (u + 1) v}}
     (hX : IsInfinityTopos.{u, v} X) : HasLeftExactFilteredColimits.{max (u + 1) v, u} X :=
   hX.hasLeftExactFilteredColimits_of_presheaves fun C _ ↦
     PresheafAmbient.hasLeftExactFilteredColimits_presheaves C
+
+/-- **HTT Example 7.3.4.7 for ∞-topoi, in the form of Definition 7.3.4.2.** In an ∞-topos `X`,
+every colimit functor of a small filtered shape is left exact. -/
+theorem IsInfinityTopos.filteredColimitsAreLeftExact {X : SSet.{max (u + 1) v}}
+    (hX : IsInfinityTopos.{u, v} X) : FilteredColimitsAreLeftExact.{max (u + 1) v, u} X :=
+  let : X.Quasicategory := hX.quasicategory
+  hX.hasLeftExactFilteredColimits.filteredColimitsAreLeftExact hX.admitsFiniteColimits_op
 
 end HigherToposTheory
