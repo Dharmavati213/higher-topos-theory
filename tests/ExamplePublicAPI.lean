@@ -1477,3 +1477,24 @@ example : List Lean.Name :=
     ``isRightAnodyne_of_section_fixedHomotopy,
     ``exists_fiberwiseHomotopy_section_not_leftAnodyne,
     ``exists_fiberwiseHomotopy_section_not_rightAnodyne]
+
+-- StronglySaturatedClasses (HTT Definition 5.5.4.5)
+example : List Lean.Name :=
+  [``HigherToposTheory.StronglySaturatedClasses.squareTopEdge,
+    ``HigherToposTheory.StronglySaturatedClasses.squareBottomEdge,
+    ``HigherToposTheory.StronglySaturatedClasses.squareLeftEdge,
+    ``HigherToposTheory.StronglySaturatedClasses.squareRightEdge,
+    ``HigherToposTheory.StronglySaturatedClasses.IsStableUnderPushouts,
+    ``HigherToposTheory.StronglySaturatedClasses.arrowObjectProperty,
+    ``HigherToposTheory.StronglySaturatedClasses.arrowFullSubcategory,
+    ``HigherToposTheory.StronglySaturatedClasses.HasTwoOfThree,
+    ``HigherToposTheory.StronglySaturatedClasses.IsStronglySaturatedClass,
+    ``HigherToposTheory.StronglySaturatedClasses.isColimitDiagram_arrowCoherentPushoutSquare_iff,
+    ``HigherToposTheory.StronglySaturatedClasses.isPushoutSquare_braiding_iff,
+    ``HigherToposTheory.StronglySaturatedClasses.isStableUnderPushouts_iff_left_right,
+    ``HigherToposTheory.StronglySaturatedClasses.isStableUnderPushouts_iff_arrowCoherentPushoutSquare,
+    ``HigherToposTheory.StronglySaturatedClasses.isStableUnderSmallColimits_arrowObjectProperty_iff,
+    ``HigherToposTheory.StronglySaturatedClasses.isStronglySaturatedClass_iff_localEquivalences,
+    ``HigherToposTheory.StronglySaturatedClasses.IsStronglySaturatedClass.mem_of_isEquivalenceEdge,
+    ``HigherToposTheory.StronglySaturatedClasses.isLeast_isStronglySaturatedClass_equivalences,
+    ``HigherToposTheory.StronglySaturatedClasses.isStronglySaturatedClass_isLocalEquivalence]
