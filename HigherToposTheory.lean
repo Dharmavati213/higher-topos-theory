@@ -1716,3 +1716,5 @@ public import HigherToposTheory.Chapter5.CorepresentingProduct
 public import HigherToposTheory.Chapter5.LocalObjectsAndEquivalences
 public import HigherToposTheory.Chapter6.TopologicalLocalizations.PresheafUniversalColimits
 public import HigherToposTheory.Chapter6.TopologicalLocalizations.SiteSheavesComparison
+public import HigherToposTheory.Chapter5.TruncationLeftExactComparison
+public import HigherToposTheory.Chapter6.GeometricMorphismTruncation

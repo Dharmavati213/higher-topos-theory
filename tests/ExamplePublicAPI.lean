@@ -1605,3 +1605,21 @@ example : List Lean.Name :=
     ``LocalEquivalences.exists_accessibleSmallSetLocalization,
     ``LocalEquivalences.exists_smallSetLocalization, ``LocalEquivalences.localSubcategory,
     ``LocalEquivalences.HasLocalReplacements]
+-- GeometricMorphismTruncation
+example : List Lean.Name :=
+  [``IsLeftExact.preservesTruncatedObjects,
+    ``IsLeftExact.areHomotopic_truncation_comp,
+    ``IsLeftExact.areHomotopic_truncation_comp_ι,
+    ``IsInfinityTopos.areHomotopic_truncation_comp,
+    ``GeometricMorphism.isLeftExact_pushforward,
+    ``GeometricMorphism.isTruncatedObject_inverseImage,
+    ``GeometricMorphism.isTruncatedObject_pushforward,
+    ``GeometricMorphism.isTruncatedMorphism_inverseImage,
+    ``GeometricMorphism.isTruncatedMorphism_pushforward,
+    ``GeometricMorphism.areHomotopic_truncation_inverseImage,
+    ``GeometricMorphism.areHomotopic_truncation_inverseImage_ι,
+    ``GeometricMorphism.exists_truncation_inverseImage,
+    ``IsInfinityTopos.exists_rightAdjoints_slice,
+    ``isInfinityTopos_simplicialOvercategory,
+    ``isInfinityTopos_spaces,
+    ``truncatedObjectsMap_ι]
