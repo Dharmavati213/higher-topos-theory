@@ -6,21 +6,22 @@ import HigherToposTheory.Chapter3.MarkedAnodyne
 import HigherToposTheory.Chapter3.MarkedPushoutProducts
 import HigherToposTheory.Chapter3.MarkedStraighteningAnodyne
 import HigherToposTheory.Chapter3.MarkedStraighteningCofibrations
+import HigherToposTheory.Chapter4.Necklaces
 import Mathlib.AlgebraicTopology.SimplicialSet.AnodyneExtensions.Inner.Basic
 import Mathlib.AlgebraicTopology.SimplicialSet.Skeleton
 import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Products
-import Mathlib.Order.Prod.Lex.Basic
 
 /-!
-# Spine inclusions and cellular reduction for marked straightening products
+# Cellular reduction for marked straightening products
 
 This file supplies the cellular reduction of **HTT Proposition 3.2.1.13**
 (April 9, 2017, printed pp. 176–177,
 [PDF pp. 194–195](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=194)):
 
-* The spine subcomplex `spineSubcomplex n ⊆ Δ[n]`, which is 1-dimensional
-  (`hasDimensionLT_spineSubcomplex`) and whose inclusion into `Δ[n]` is inner anodyne
-  (`innerAnodyneExtensions_spineSubcomplex_ι`) via a single regular inner pairing.
+* The spine of `Δ[n]`, taken as the necklace subcomplex `necklaceSubcomplex (List.replicate n 1)`,
+  whose inclusion is inner anodyne by `innerAnodyneExtensions_necklaceSubcomplex_ι`
+  (`Chapter4/Necklaces`). This file only adds the dimension bound
+  `hasDimensionLT_necklaceSubcomplex_two`.
 * General cellular induction in `MarkedSSetOver S`
   (`MarkedSSet.absoluteCartesianEquivalences_markedOver_of_edge`), reducing a natural
   transformation between colimit-preserving, cofibration-preserving, and
@@ -43,572 +44,33 @@ namespace HigherToposTheory
 
 noncomputable section
 
-/-! ### Spine subcomplex of `Δ[n]` and its inner-anodyne inclusion -/
+/-! ### The spine as a necklace
 
-section Spine
+The spine `Δ^{0,1} ∪ Δ^{1,2} ∪ ⋯ ∪ Δ^{n-1,n} ⊆ Δ[n]` is the necklace subcomplex of the list
+`List.replicate n 1` (`necklaceSubcomplex`), whose inclusion is inner anodyne by
+`innerAnodyneExtensions_necklaceSubcomplex_ι`. Only the dimension bound is added here. -/
 
-/-- The spine subcomplex `Δ^{0,1} ∪ Δ^{1,2} ∪ … ∪ Δ^{n-1,n} ⊆ Δ[n]`, consisting of
-simplices whose vertices span at most two consecutive elements of `Fin (n + 1)`. -/
-@[expose] def spineSubcomplex (n : ℕ) : (Δ[n] : SSet.{u}).Subcomplex where
-  obj d := {α | ∀ i j : Fin (d.unop.len + 1),
-    ((stdSimplex.objEquiv α).toOrderHom j).val ≤ ((stdSimplex.objEquiv α).toOrderHom i).val + 1}
-  map {_ _} f _ hα i j := hα (f.unop.toOrderHom i) (f.unop.toOrderHom j)
-
-/-- The spine of `Δ[n]` has dimension `< 2` (i.e. at most 1-dimensional). -/
-instance hasDimensionLT_spineSubcomplex (n : ℕ) :
-    (spineSubcomplex.{u} n : SSet.{u}).HasDimensionLT 2 where
-  degenerate_eq_top d hd := by
-    ext ⟨α, hα⟩
-    simp only [Set.top_eq_univ, Set.mem_univ, iff_true]
-    by_contra hnd
-    have hnd' : α ∈ (Δ[n] : SSet.{u}).nonDegenerate d :=
-      ((spineSubcomplex n).mem_nonDegenerate_iff (⟨α, hα⟩ : (spineSubcomplex n : SSet.{u}) _⦋d⦌)).1 hnd
-    have hmono : StrictMono (stdSimplex.objEquiv α).toOrderHom :=
-      (stdSimplex.mem_nonDegenerate_iff_strictMono α).1 hnd'
-    let i0 : Fin (d + 1) := ⟨0, by omega⟩
-    let i1 : Fin (d + 1) := ⟨1, by omega⟩
-    let i2 : Fin (d + 1) := ⟨2, by omega⟩
-    have h01 : ((stdSimplex.objEquiv α).toOrderHom i0).val <
-        ((stdSimplex.objEquiv α).toOrderHom i1).val :=
-      hmono (Fin.mk_lt_mk.2 (by omega))
-    have h12 : ((stdSimplex.objEquiv α).toOrderHom i1).val <
-        ((stdSimplex.objEquiv α).toOrderHom i2).val :=
-      hmono (Fin.mk_lt_mk.2 (by omega))
-    have hle := hα i0 i2
-    omega
-
-private def spineVertexSet {n : ℕ} (x : (spineSubcomplex.{u} n).N) : Finset (Fin (n + 1)) :=
-  (stdSimplex.nonDegenerateEquiv' ⟨x.simplex, x.nonDegenerate⟩).val
-
-private theorem spineVertexSet_card {n : ℕ} (x : (spineSubcomplex.{u} n).N) :
-    (spineVertexSet x).card = x.dim + 1 :=
-  (stdSimplex.nonDegenerateEquiv' ⟨x.simplex, x.nonDegenerate⟩).property
-
-private theorem spineVertexSet_nonempty {n : ℕ} (x : (spineSubcomplex.{u} n).N) :
-    (spineVertexSet x).Nonempty :=
-  Finset.card_pos.1 (by rw [spineVertexSet_card]; omega)
-
-private theorem mem_spineVertexSet_iff {n : ℕ} (x : (spineSubcomplex.{u} n).N) (k : Fin (n + 1)) :
-    k ∈ spineVertexSet x ↔ ∃ i : Fin (x.dim + 1), (stdSimplex.objEquiv x.simplex).toOrderHom i = k :=
-  stdSimplex.nonDegenerateEquiv'_iff ⟨x.simplex, x.nonDegenerate⟩ k
-
-private theorem spineVertexSet_strictMono {n : ℕ} (x : (spineSubcomplex.{u} n).N) :
-    StrictMono (stdSimplex.objEquiv x.simplex).toOrderHom :=
-  (stdSimplex.mem_nonDegenerate_iff_strictMono x.simplex).1 x.nonDegenerate
-
-private theorem spineVertexSet_min'_eq {n : ℕ} (x : (spineSubcomplex.{u} n).N) :
-    (spineVertexSet x).min' (spineVertexSet_nonempty x) =
-      (stdSimplex.objEquiv x.simplex).toOrderHom 0 := by
-  apply (Finset.min'_eq_iff _ _ _).2
-  refine ⟨(mem_spineVertexSet_iff x _).2 ⟨0, rfl⟩, fun k hk ↦ ?_⟩
-  obtain ⟨i, rfl⟩ := (mem_spineVertexSet_iff x k).1 hk
-  exact (spineVertexSet_strictMono x).monotone (Fin.zero_le i)
-
-private theorem spineVertexSet_max'_eq {n : ℕ} (x : (spineSubcomplex.{u} n).N) :
-    (spineVertexSet x).max' (spineVertexSet_nonempty x) =
-      (stdSimplex.objEquiv x.simplex).toOrderHom (Fin.last x.dim) := by
-  apply (Finset.max'_eq_iff _ _ _).2
-  refine ⟨(mem_spineVertexSet_iff x _).2 ⟨Fin.last x.dim, rfl⟩, fun k hk ↦ ?_⟩
-  obtain ⟨i, rfl⟩ := (mem_spineVertexSet_iff x k).1 hk
-  exact (spineVertexSet_strictMono x).monotone (Fin.le_last i)
-
-private theorem spineVertexSet_gap {n : ℕ} (x : (spineSubcomplex.{u} n).N) :
-    ((spineVertexSet x).min' (spineVertexSet_nonempty x)).val + 2 ≤
-      ((spineVertexSet x).max' (spineVertexSet_nonempty x)).val := by
-  by_contra h
-  apply x.notMem
-  intro i j
-  have hi : (spineVertexSet x).min' (spineVertexSet_nonempty x) ≤
-      (stdSimplex.objEquiv x.simplex).toOrderHom i :=
-    Finset.min'_le _ _ ((mem_spineVertexSet_iff x _).2 ⟨i, rfl⟩)
-  have hj : (stdSimplex.objEquiv x.simplex).toOrderHom j ≤
-      (spineVertexSet x).max' (spineVertexSet_nonempty x) :=
-    Finset.le_max' _ _ ((mem_spineVertexSet_iff x _).2 ⟨j, rfl⟩)
-  change ((spineVertexSet x).min' _).val ≤ ((stdSimplex.objEquiv x.simplex).toOrderHom i).val at hi
-  change ((stdSimplex.objEquiv x.simplex).toOrderHom j).val ≤ ((spineVertexSet x).max' _).val at hj
-  omega
-
-private def spineNextVertex {n : ℕ} (x : (spineSubcomplex.{u} n).N) : Fin (n + 1) :=
-  ⟨((spineVertexSet x).min' (spineVertexSet_nonempty x)).val + 1, by
-    have hgap := spineVertexSet_gap x
-    have hmax := ((spineVertexSet x).max' (spineVertexSet_nonempty x)).isLt
-    omega⟩
-
-private theorem spineVertexSet_injective {n : ℕ} {x y : (spineSubcomplex.{u} n).N}
-    (h : spineVertexSet x = spineVertexSet y) : x = y := by
-  have hd : x.dim = y.dim := by
-    have hc := congrArg Finset.card h
-    rw [spineVertexSet_card, spineVertexSet_card] at hc
-    omega
-  rw [Subcomplex.N.eq_iff_sMk_eq]
-  obtain ⟨dx, ax, hax, hax', rfl⟩ := Subcomplex.N.mk_surjective x
-  obtain ⟨dy, ay, hay, hay', rfl⟩ := Subcomplex.N.mk_surjective y
-  dsimp at hd
-  subst hd
-  have heq : (⟨ax, hax⟩ : (Δ[n] : SSet.{u}).nonDegenerate dx) = ⟨ay, hay⟩ :=
-    stdSimplex.nonDegenerateEquiv'.injective (Subtype.ext h)
-  cases heq
-  rfl
-
-private theorem spineVertexSet_subset_of_le {n : ℕ} {x y : (spineSubcomplex.{u} n).N}
-    (h : x ≤ y) : spineVertexSet x ⊆ spineVertexSet y := by
-  have hS : S.mk x.simplex ≤ S.mk y.simplex := h
-  rw [S.le_def, Subfunctor.ofSection_le_iff] at hS
-  obtain ⟨f, hf⟩ := hS
-  intro k hk
-  obtain ⟨i, rfl⟩ := (mem_spineVertexSet_iff x k).1 hk
-  rw [← hf]
-  exact (mem_spineVertexSet_iff y _).2 ⟨f.unop.toOrderHom i, rfl⟩
-
-private def spineOfFinset {n : ℕ} (s : Finset (Fin (n + 1))) (hne : s.Nonempty)
-    (hgap : (s.min' hne).val + 2 ≤ (s.max' hne).val) :
-    (spineSubcomplex.{u} n).N := by
-  let d : ℕ := s.card - 1
-  have hcard : s.card = d + 1 := (Nat.sub_add_cancel (Finset.card_pos.2 hne)).symm
-  let σ := stdSimplex.nonDegenerateEquiv'.symm ⟨s, hcard⟩
-  refine Subcomplex.N.mk (A := spineSubcomplex.{u} n) σ.1 σ.2 ?_
-  intro hmem
-  have him : ∀ k ∈ s, ∃ i : Fin (d + 1), (stdSimplex.objEquiv σ.1).toOrderHom i = k := by
-    intro k hk
-    have hk' : k ∈ (stdSimplex.nonDegenerateEquiv' σ).val := by
-      simpa only [σ, Equiv.apply_symm_apply] using hk
-    exact (stdSimplex.nonDegenerateEquiv'_iff σ k).1 hk'
-  obtain ⟨i, hi⟩ := him (s.min' hne) (Finset.min'_mem s hne)
-  obtain ⟨j, hj⟩ := him (s.max' hne) (Finset.max'_mem s hne)
-  have hle := hmem i j
-  rw [hi, hj] at hle
-  omega
-
-private theorem spineVertexSet_spineOfFinset {n : ℕ} (s : Finset (Fin (n + 1))) (hne : s.Nonempty)
-    (hgap : (s.min' hne).val + 2 ≤ (s.max' hne).val) :
-    spineVertexSet (spineOfFinset.{u} s hne hgap) = s := by
-  unfold spineVertexSet spineOfFinset
-  change (stdSimplex.nonDegenerateEquiv'
-    (stdSimplex.nonDegenerateEquiv'.symm ⟨s, _⟩)).val = s
-  rw [Equiv.apply_symm_apply]
-
-private theorem min'_insert_spineNext {n : ℕ} (x : (spineSubcomplex.{u} n).N) :
-    (insert (spineNextVertex x) (spineVertexSet x)).min' (Finset.insert_nonempty _ _) =
-      (spineVertexSet x).min' (spineVertexSet_nonempty x) := by
-  apply (Finset.min'_eq_iff _ _ _).2
-  refine ⟨Finset.mem_insert_of_mem (Finset.min'_mem _ _), fun k hk ↦ ?_⟩
-  rcases Finset.mem_insert.1 hk with rfl | hk
-  · exact Nat.le_succ _
-  · exact Finset.min'_le _ _ hk
-
-private theorem max'_insert_spineNext {n : ℕ} (x : (spineSubcomplex.{u} n).N) :
-    (insert (spineNextVertex x) (spineVertexSet x)).max' (Finset.insert_nonempty _ _) =
-      (spineVertexSet x).max' (spineVertexSet_nonempty x) := by
-  apply (Finset.max'_eq_iff _ _ _).2
-  refine ⟨Finset.mem_insert_of_mem (Finset.max'_mem _ _), fun k hk ↦ ?_⟩
-  rcases Finset.mem_insert.1 hk with rfl | hk
-  · have hgap := spineVertexSet_gap x
-    change ((spineVertexSet x).min' _).val + 1 ≤ ((spineVertexSet x).max' _).val
-    omega
-  · exact Finset.le_max' _ _ hk
-
-private theorem min'_mem_erase_spineNext {n : ℕ} (y : (spineSubcomplex.{u} n).N) :
-    (spineVertexSet y).min' (spineVertexSet_nonempty y) ∈
-      (spineVertexSet y).erase (spineNextVertex y) := by
-  refine Finset.mem_erase.2 ⟨?_, Finset.min'_mem _ _⟩
-  intro h
-  have hv := congrArg Fin.val h
-  simp only [spineNextVertex] at hv
-  omega
-
-private theorem max'_mem_erase_spineNext {n : ℕ} (y : (spineSubcomplex.{u} n).N) :
-    (spineVertexSet y).max' (spineVertexSet_nonempty y) ∈
-      (spineVertexSet y).erase (spineNextVertex y) := by
-  refine Finset.mem_erase.2 ⟨?_, Finset.max'_mem _ _⟩
-  intro h
-  have hv := congrArg Fin.val h
-  have hgap := spineVertexSet_gap y
-  simp only [spineNextVertex] at hv
-  omega
-
-private theorem min'_erase_spineNext {n : ℕ} (y : (spineSubcomplex.{u} n).N) :
-    ((spineVertexSet y).erase (spineNextVertex y)).min' ⟨_, min'_mem_erase_spineNext y⟩ =
-      (spineVertexSet y).min' (spineVertexSet_nonempty y) :=
-  (Finset.min'_eq_iff _ _ _).2 ⟨min'_mem_erase_spineNext y, fun _ hk ↦
-    Finset.min'_le _ _ (Finset.mem_of_mem_erase hk)⟩
-
-private theorem max'_erase_spineNext {n : ℕ} (y : (spineSubcomplex.{u} n).N) :
-    ((spineVertexSet y).erase (spineNextVertex y)).max' ⟨_, min'_mem_erase_spineNext y⟩ =
-      (spineVertexSet y).max' (spineVertexSet_nonempty y) :=
-  (Finset.max'_eq_iff _ _ _).2 ⟨max'_mem_erase_spineNext y, fun _ hk ↦
-    Finset.le_max' _ _ (Finset.mem_of_mem_erase hk)⟩
-
-private def spinePairing (n : ℕ) : (spineSubcomplex.{u} n).Pairing where
-  I := {x | spineNextVertex x ∈ spineVertexSet x}
-  II := {x | spineNextVertex x ∉ spineVertexSet x}
-  inter := Set.ext fun x ↦ by simp
-  union := Set.ext fun x ↦ by simp [em]
-  p :=
-    { toFun := fun ⟨x, _⟩ ↦
-        let s := insert (spineNextVertex x) (spineVertexSet x)
-        have hne : s.Nonempty := Finset.insert_nonempty _ _
-        have hgap : (s.min' hne).val + 2 ≤ (s.max' hne).val := by
-          rw [min'_insert_spineNext, max'_insert_spineNext]; exact spineVertexSet_gap x
-        ⟨spineOfFinset s hne hgap, by
-          change spineNextVertex (spineOfFinset s hne hgap) ∈ spineVertexSet (spineOfFinset s hne hgap)
-          rw [spineVertexSet_spineOfFinset]
-          have hnext : spineNextVertex (spineOfFinset s hne hgap) = spineNextVertex x := by
-            apply Fin.ext
-            change ((spineVertexSet (spineOfFinset s hne hgap)).min' _).val + 1 =
-              ((spineVertexSet x).min' _).val + 1
-            congr 1
-            have hs : spineVertexSet (spineOfFinset s hne hgap) = s := spineVertexSet_spineOfFinset s hne hgap
-            exact congrArg Fin.val ((Finset.min'_eq_iff _ _ _).2
-              ⟨by rw [hs]; exact Finset.mem_insert_of_mem (Finset.min'_mem _ _), fun k hk ↦ by
-                rw [hs] at hk
-                rcases Finset.mem_insert.1 hk with rfl | hk
-                · exact Nat.le_succ _
-                · exact Finset.min'_le _ _ hk⟩)
-          rw [hnext]
-          exact Finset.mem_insert_self _ _⟩
-      invFun := fun ⟨y, _⟩ ↦
-        let s := (spineVertexSet y).erase (spineNextVertex y)
-        have hne : s.Nonempty := ⟨_, min'_mem_erase_spineNext y⟩
-        have hgap : (s.min' hne).val + 2 ≤ (s.max' hne).val := by
-          rw [min'_erase_spineNext, max'_erase_spineNext]; exact spineVertexSet_gap y
-        ⟨spineOfFinset s hne hgap, by
-          change spineNextVertex (spineOfFinset s hne hgap) ∉ spineVertexSet (spineOfFinset s hne hgap)
-          rw [spineVertexSet_spineOfFinset]
-          have hnext : spineNextVertex (spineOfFinset s hne hgap) = spineNextVertex y := by
-            apply Fin.ext
-            change ((spineVertexSet (spineOfFinset s hne hgap)).min' _).val + 1 =
-              ((spineVertexSet y).min' _).val + 1
-            congr 1
-            have hs : spineVertexSet (spineOfFinset s hne hgap) = s := spineVertexSet_spineOfFinset s hne hgap
-            exact congrArg Fin.val ((Finset.min'_eq_iff _ _ _).2
-              ⟨by rw [hs]; exact min'_mem_erase_spineNext y, fun k hk ↦ by
-                rw [hs] at hk
-                exact Finset.min'_le _ _ (Finset.mem_of_mem_erase hk)⟩)
-          rw [hnext]
-          exact Finset.notMem_erase _ _⟩
-      left_inv := fun ⟨x, hx⟩ ↦ by
-        apply Subtype.ext
-        apply spineVertexSet_injective
-        dsimp only
-        refine (spineVertexSet_spineOfFinset _ _ _).trans ?_
-        let s := insert (spineNextVertex x) (spineVertexSet x)
-        let hne : s.Nonempty := Finset.insert_nonempty _ _
-        let hgap : (s.min' hne).val + 2 ≤ (s.max' hne).val := by
-          rw [min'_insert_spineNext, max'_insert_spineNext]; exact spineVertexSet_gap x
-        let z := spineOfFinset s hne hgap
-        have hs : spineVertexSet z = s := spineVertexSet_spineOfFinset s hne hgap
-        have hnext : spineNextVertex z = spineNextVertex x := by
-          apply Fin.ext
-          change ((spineVertexSet z).min' _).val + 1 = ((spineVertexSet x).min' _).val + 1
-          congr 1
-          exact congrArg Fin.val ((Finset.min'_eq_iff _ _ _).2
-            ⟨by rw [hs]; exact Finset.mem_insert_of_mem (Finset.min'_mem _ _), fun k hk ↦ by
-              rw [hs] at hk
-              rcases Finset.mem_insert.1 hk with rfl | hk
-              · exact Nat.le_succ _
-              · exact Finset.min'_le _ _ hk⟩)
-        change (spineVertexSet z).erase (spineNextVertex z) = spineVertexSet x
-        rw [hnext, hs]
-        exact Finset.erase_insert hx
-      right_inv := fun ⟨y, hy⟩ ↦ by
-        apply Subtype.ext
-        apply spineVertexSet_injective
-        dsimp only
-        refine (spineVertexSet_spineOfFinset _ _ _).trans ?_
-        let s := (spineVertexSet y).erase (spineNextVertex y)
-        let hne : s.Nonempty := ⟨_, min'_mem_erase_spineNext y⟩
-        let hgap : (s.min' hne).val + 2 ≤ (s.max' hne).val := by
-          rw [min'_erase_spineNext, max'_erase_spineNext]; exact spineVertexSet_gap y
-        let z := spineOfFinset s hne hgap
-        have hs : spineVertexSet z = s := spineVertexSet_spineOfFinset s hne hgap
-        have hnext : spineNextVertex z = spineNextVertex y := by
-          apply Fin.ext
-          change ((spineVertexSet z).min' _).val + 1 = ((spineVertexSet y).min' _).val + 1
-          congr 1
-          exact congrArg Fin.val ((Finset.min'_eq_iff _ _ _).2
-            ⟨by rw [hs]; exact min'_mem_erase_spineNext y, fun k hk ↦ by
-              rw [hs] at hk
-              exact Finset.min'_le _ _ (Finset.mem_of_mem_erase hk)⟩)
-        change insert (spineNextVertex z) (spineVertexSet z) = spineVertexSet y
-        rw [hnext, hs]
-        exact Finset.insert_erase hy }
-
-private theorem spineVertexSet_pairing_p {n : ℕ} (x : (spinePairing.{u} n).II) :
-    spineVertexSet ((spinePairing n).p x).1 =
-      insert (spineNextVertex x.1) (spineVertexSet x.1) :=
-  spineVertexSet_spineOfFinset (insert (spineNextVertex x.1) (spineVertexSet x.1))
-    (Finset.insert_nonempty _ _)
-    (by rw [min'_insert_spineNext, max'_insert_spineNext]; exact spineVertexSet_gap x.1)
-
-private theorem spinePairing_dim_p {n : ℕ} (x : (spinePairing.{u} n).II) :
-    ((spinePairing n).p x).1.dim = x.1.dim + 1 := by
-  have hc := congrArg Finset.card (spineVertexSet_pairing_p x)
-  rw [spineVertexSet_card, Finset.card_insert_of_notMem x.2, spineVertexSet_card] at hc
-  omega
-
-private theorem s_cast_eval {n d d' : ℕ} (a : (Δ[n] : SSet.{u}) _⦋d⦌) (h : d = d')
-    (i : Fin (d' + 1)) :
-    (stdSimplex.objEquiv ((S.mk a).cast h).simplex).toOrderHom i =
-      (stdSimplex.objEquiv a).toOrderHom (Fin.cast (congrArg (· + 1) h.symm) i) := by
-  subst h
-  rfl
-
-private theorem spinePairing_cast_eval {n : ℕ} (x : (spinePairing.{u} n).II)
-    (i : Fin (x.1.dim + 2)) :
-    let y := ((spinePairing n).p x).1
-    (stdSimplex.objEquiv (y.toS.cast (spinePairing_dim_p x)).simplex).toOrderHom i =
-      (stdSimplex.objEquiv y.simplex).toOrderHom
-        (Fin.cast (congrArg (· + 1) (spinePairing_dim_p x).symm) i) :=
-  s_cast_eval _ (spinePairing_dim_p x) i
-
-private theorem spinePairing_face_one {n : ℕ} (x : (spinePairing.{u} n).II) :
-    let y := ((spinePairing n).p x).1
-    (Δ[n] : SSet.{u}).δ (1 : Fin (x.1.dim + 2))
-      (y.toS.cast (spinePairing_dim_p x)).simplex = x.1.simplex := by
-  intro y
-  let y_cast := (y.toS.cast (spinePairing_dim_p x)).simplex
-  have hcast := spinePairing_cast_eval x
-  have hmono_y : StrictMono (stdSimplex.objEquiv y_cast).toOrderHom := by
-    intro i j hij
-    rw [hcast i, hcast j]
-    exact spineVertexSet_strictMono y hij
-  have hy_set : Finset.univ.image (stdSimplex.objEquiv y_cast).toOrderHom =
-      insert (spineNextVertex x.1) (spineVertexSet x.1) := by
-    ext k
-    simp only [Finset.mem_image, Finset.mem_univ, true_and]
-    rw [← spineVertexSet_pairing_p x, mem_spineVertexSet_iff]
-    constructor
-    · rintro ⟨i, rfl⟩
-      exact ⟨Fin.cast (congrArg (· + 1) (spinePairing_dim_p x).symm) i, (hcast i).symm⟩
-    · rintro ⟨i, rfl⟩
-      exact ⟨Fin.cast (congrArg (· + 1) (spinePairing_dim_p x)) i, by
-        rw [hcast]; simp⟩
-  have h0 : (stdSimplex.objEquiv y_cast).toOrderHom 0 =
-      (spineVertexSet x.1).min' (spineVertexSet_nonempty x.1) := by
-    rw [hcast 0]
-    have hmin_y : (spineVertexSet y).min' (spineVertexSet_nonempty y) =
-        (spineVertexSet x.1).min' (spineVertexSet_nonempty x.1) := by
-      apply (Finset.min'_eq_iff _ _ _).2
-      refine ⟨by rw [spineVertexSet_pairing_p]; exact Finset.mem_insert_of_mem (Finset.min'_mem _ _),
-        fun k hk ↦ ?_⟩
-      rw [spineVertexSet_pairing_p] at hk
-      rcases Finset.mem_insert.1 hk with rfl | hk
-      · exact Nat.le_succ _
-      · exact Finset.min'_le _ _ hk
-    rw [← hmin_y, spineVertexSet_min'_eq y]
-    rfl
-  have h1 : (stdSimplex.objEquiv y_cast).toOrderHom (1 : Fin (x.1.dim + 2)) =
-      spineNextVertex x.1 := by
-    have hmem : spineNextVertex x.1 ∈ Finset.univ.image (stdSimplex.objEquiv y_cast).toOrderHom := by
-      rw [hy_set]; exact Finset.mem_insert_self _ _
-    obtain ⟨j, _, hj⟩ := Finset.mem_image.1 hmem
-    have hgt : (0 : Fin (x.1.dim + 2)) < j := by
-      by_contra hle
-      have hj0 : j = 0 := Fin.le_zero_iff.1 (not_lt.1 hle)
-      subst hj0
-      rw [h0] at hj
-      have hv := congrArg Fin.val hj
-      simp only [spineNextVertex] at hv
-      omega
-    have h1val : (1 : Fin (x.1.dim + 2)).val = 1 := by
-      rw [Fin.val_one']
-      exact Nat.mod_eq_of_lt (by omega)
-    have h1le : (1 : Fin (x.1.dim + 2)) ≤ j := by
-      change (1 : Fin (x.1.dim + 2)).val ≤ j.val
-      change 0 < j.val at hgt
-      omega
-    have hval1 : ((stdSimplex.objEquiv y_cast).toOrderHom 0).val <
-        ((stdSimplex.objEquiv y_cast).toOrderHom 1).val :=
-      hmono_y (Fin.lt_def.2 (by rw [Fin.val_zero, h1val]; omega))
-    have hval2 : ((stdSimplex.objEquiv y_cast).toOrderHom 1).val ≤
-        ((stdSimplex.objEquiv y_cast).toOrderHom j).val :=
-      hmono_y.monotone h1le
-    rw [h0] at hval1
-    rw [hj] at hval2
-    apply Fin.ext
-    simp only [spineNextVertex] at hval2 ⊢
-    omega
-  have hnd : (Δ[n] : SSet.{u}).δ (1 : Fin (x.1.dim + 2)) y_cast ∈
-      (Δ[n] : SSet.{u}).nonDegenerate x.1.dim := by
-    rw [stdSimplex.mem_nonDegenerate_iff_strictMono]
-    exact hmono_y.comp (Fin.strictMono_succAbove (1 : Fin (x.1.dim + 2)))
-  have heq : (⟨(Δ[n] : SSet.{u}).δ (1 : Fin (x.1.dim + 2)) y_cast, hnd⟩ :
-      (Δ[n] : SSet.{u}).nonDegenerate x.1.dim) = ⟨x.1.simplex, x.1.nonDegenerate⟩ := by
-    apply stdSimplex.nonDegenerateEquiv'.injective
-    apply Subtype.ext
-    ext k
-    rw [stdSimplex.nonDegenerateEquiv'_iff]
-    change (∃ i : Fin (x.1.dim + 1),
-      (stdSimplex.objEquiv y_cast).toOrderHom ((1 : Fin (x.1.dim + 2)).succAbove i) = k) ↔
-      k ∈ spineVertexSet x.1
-    constructor
-    · rintro ⟨i, rfl⟩
-      have hmem : (stdSimplex.objEquiv y_cast).toOrderHom ((1 : Fin (x.1.dim + 2)).succAbove i) ∈
-          insert (spineNextVertex x.1) (spineVertexSet x.1) := by
-        rw [← hy_set]
-        exact Finset.mem_image_of_mem _ (Finset.mem_univ _)
-      rcases Finset.mem_insert.1 hmem with h | h
-      · exfalso
-        have hinj : ((1 : Fin (x.1.dim + 2)).succAbove i) = 1 :=
-          hmono_y.injective (h.trans h1.symm)
-        exact Fin.succAbove_ne 1 i hinj
-      · exact h
-    · intro hk
-      have hmem : k ∈ Finset.univ.image (stdSimplex.objEquiv y_cast).toOrderHom := by
-        rw [hy_set]; exact Finset.mem_insert_of_mem hk
-      obtain ⟨j, _, rfl⟩ := Finset.mem_image.1 hmem
-      have hne : j ≠ 1 := by
-        intro hj
-        subst hj
-        rw [h1] at hk
-        exact x.2 hk
-      obtain ⟨i, rfl⟩ := Fin.exists_succAbove_eq hne
-      exact ⟨i, rfl⟩
-  exact congrArg Subtype.val heq
-
-private instance spinePairing_isProper (n : ℕ) : (spinePairing.{u} n).IsProper where
-  isUniquelyCodimOneFace x := by
-    let y := ((spinePairing n).p x).1
-    have hdim : y.dim = x.1.dim + 1 := spinePairing_dim_p x
-    rw [← S.cast_eq_self y.toS hdim]
-    change S.IsUniquelyCodimOneFace (S.mk x.1.simplex) (S.mk (y.toS.cast hdim).simplex)
-    rw [S.IsUniquelyCodimOneFace.iff]
-    refine ⟨1, spinePairing_face_one x, fun j hj ↦ ?_⟩
-    by_contra hne
-    have hcast := spinePairing_cast_eval x
-    have hsub : Finset.univ.image (stdSimplex.objEquiv (y.toS.cast hdim).simplex).toOrderHom =
-        insert (spineNextVertex x.1) (spineVertexSet x.1) := by
-      ext k
-      simp only [Finset.mem_image, Finset.mem_univ, true_and]
-      rw [← spineVertexSet_pairing_p x, mem_spineVertexSet_iff]
-      constructor
-      · rintro ⟨i, rfl⟩
-        exact ⟨Fin.cast (congrArg (· + 1) hdim.symm) i, (hcast i).symm⟩
-      · rintro ⟨i, rfl⟩
-        exact ⟨Fin.cast (congrArg (· + 1) hdim) i, by rw [hcast]; simp⟩
-    have hmem1 : spineNextVertex x.1 ∈
-        Finset.univ.image (stdSimplex.objEquiv (y.toS.cast hdim).simplex).toOrderHom := by
-      rw [hsub]; exact Finset.mem_insert_self _ _
-    obtain ⟨r, _, hr⟩ := Finset.mem_image.1 hmem1
-    have hr_eq : r = 1 := by
-      by_contra hr1
-      obtain ⟨k, hk⟩ := Fin.exists_succAbove_eq hr1
-      have hmx : spineNextVertex x.1 ∈ spineVertexSet x.1 := by
-        rw [← hr, ← hk, mem_spineVertexSet_iff]
-        refine ⟨k, ?_⟩
-        rw [← spinePairing_face_one x]
-        rfl
-      exact x.2 hmx
-    obtain ⟨i, hi⟩ := Fin.exists_succAbove_eq (Ne.symm hne)
-    have hmem : spineNextVertex x.1 ∈ spineVertexSet x.1 := by
-      rw [← hr, hr_eq, ← hi, mem_spineVertexSet_iff]
-      refine ⟨i, ?_⟩
-      rw [← hj]
-      rfl
-    exact x.2 hmem
-
-private instance spinePairing_isInner (n : ℕ) : (spinePairing.{u} n).IsInner where
-  ne_zero x {d} hd := by
-    subst hd
-    have hidx : ((spinePairing n).isUniquelyCodimOneFace x).index rfl = (1 : Fin (x.1.dim + 2)) :=
-      (((spinePairing n).isUniquelyCodimOneFace x).δ_eq_iff rfl 1).1
-        (spinePairing_face_one x) |>.symm
-    rw [hidx]
-    intro h
-    have hv := congrArg Fin.val h
-    have h1 : (1 : Fin (x.1.dim + 2)).val = 1 := by
-      rw [Fin.val_one']
-      exact Nat.mod_eq_of_lt (by omega)
-    rw [h1, Fin.val_zero] at hv
-    omega
-  ne_last x {d} hd := by
-    subst hd
-    have hidx : ((spinePairing n).isUniquelyCodimOneFace x).index rfl = (1 : Fin (x.1.dim + 2)) :=
-      (((spinePairing n).isUniquelyCodimOneFace x).δ_eq_iff rfl 1).1
-        (spinePairing_face_one x) |>.symm
-    rw [hidx]
-    have hdim_pos : 1 ≤ x.1.dim := by
-      have hgap := spineVertexSet_gap x.1
-      have hmin_lt_max : (spineVertexSet x.1).min' (spineVertexSet_nonempty x.1) <
-          (spineVertexSet x.1).max' (spineVertexSet_nonempty x.1) := by
-        change ((spineVertexSet x.1).min' _).val < ((spineVertexSet x.1).max' _).val
-        omega
-      have hcard : 2 ≤ (spineVertexSet x.1).card :=
-        Finset.one_lt_card.2 ⟨_, Finset.min'_mem _ _, _, Finset.max'_mem _ _, ne_of_lt hmin_lt_max⟩
-      rw [spineVertexSet_card] at hcard
-      omega
-    intro h
-    have hv := congrArg Fin.val h
-    have h1 : (1 : Fin (x.1.dim + 2)).val = 1 := by
-      rw [Fin.val_one']
-      exact Nat.mod_eq_of_lt (by omega)
-    rw [h1, Fin.val_last] at hv
-    omega
-
-private instance spinePairing_isRegular (n : ℕ) : (spinePairing.{u} n).IsRegular where
-  wf := by
-    let rank : (spinePairing.{u} n).II → ℕ ×ₗ ℕ := fun x ↦
-      toLex (x.1.dim, n - ((spineVertexSet x.1).min' (spineVertexSet_nonempty x.1)).val)
-    refine Subrelation.wf (r := InvImage (· < ·) rank) (fun {x y} hxy ↦ ?_)
-      (InvImage.wf rank wellFounded_lt)
-    have hsub : spineVertexSet x.1 ⊆ insert (spineNextVertex y.1) (spineVertexSet y.1) := by
-      rw [← spineVertexSet_pairing_p y]
-      exact spineVertexSet_subset_of_le (le_of_lt hxy.2)
-    have hdim_le : x.1.dim ≤ y.1.dim := hxy.dim_le
-    change Prod.Lex (· < ·) (· < ·)
-      (x.1.dim, n - ((spineVertexSet x.1).min' (spineVertexSet_nonempty x.1)).val)
-      (y.1.dim, n - ((spineVertexSet y.1).min' (spineVertexSet_nonempty y.1)).val)
-    rcases lt_or_eq_of_le hdim_le with hlt | heq
-    · exact Prod.Lex.left _ _ hlt
-    · rw [heq]
-      refine Prod.Lex.right _ ?_
-      have hcard_x : (spineVertexSet x.1).card = (spineVertexSet y.1).card := by
-        rw [spineVertexSet_card, spineVertexSet_card, heq]
-      have hne_set : spineVertexSet x.1 ≠ spineVertexSet y.1 := fun h ↦
-        hxy.1 (Subtype.ext (spineVertexSet_injective h))
-      have hnext_mem : spineNextVertex y.1 ∈ spineVertexSet x.1 := by
-        by_contra hnot
-        have hsub' : spineVertexSet x.1 ⊆ spineVertexSet y.1 := by
-          intro k hk
-          rcases Finset.mem_insert.1 (hsub hk) with rfl | hk'
-          · exact (hnot hk).elim
-          · exact hk'
-        exact hne_set (Finset.eq_of_subset_of_card_le hsub' (le_of_eq hcard_x.symm))
-      have hmin_not : (spineVertexSet y.1).min' (spineVertexSet_nonempty y.1) ∉ spineVertexSet x.1 := by
-        intro hmin_in
-        have hmin_eq : (spineVertexSet x.1).min' (spineVertexSet_nonempty x.1) =
-            (spineVertexSet y.1).min' (spineVertexSet_nonempty y.1) := by
-          apply (Finset.min'_eq_iff _ _ _).2
-          refine ⟨hmin_in, fun k hk ↦ ?_⟩
-          rcases Finset.mem_insert.1 (hsub hk) with rfl | hk'
-          · exact Nat.le_succ _
-          · exact Finset.min'_le _ _ hk'
-        have hnext_eq : spineNextVertex x.1 = spineNextVertex y.1 := by
-          apply Fin.ext
-          simp only [spineNextVertex, hmin_eq]
-        exact x.2 (hnext_eq.symm ▸ hnext_mem)
-      have hmin_gt : ((spineVertexSet y.1).min' (spineVertexSet_nonempty y.1)).val <
-          ((spineVertexSet x.1).min' (spineVertexSet_nonempty x.1)).val := by
-        have hmem := Finset.min'_mem (spineVertexSet x.1) (spineVertexSet_nonempty x.1)
-        rcases Finset.mem_insert.1 (hsub hmem) with h | h
-        · rw [h]; exact Nat.lt_succ_self _
-        · have hle : (spineVertexSet y.1).min' (spineVertexSet_nonempty y.1) ≤
-              (spineVertexSet x.1).min' (spineVertexSet_nonempty x.1) :=
-            Finset.min'_le _ _ h
-          have hne : (spineVertexSet y.1).min' (spineVertexSet_nonempty y.1) ≠
-              (spineVertexSet x.1).min' (spineVertexSet_nonempty x.1) :=
-            fun he ↦ hmin_not (he.symm ▸ hmem)
-          exact Fin.lt_def.1 (lt_of_le_of_ne hle hne)
-      have hlt_n : ((spineVertexSet x.1).min' (spineVertexSet_nonempty x.1)).val ≤ n :=
-        Nat.le_of_lt_succ ((spineVertexSet x.1).min' (spineVertexSet_nonempty x.1)).isLt
-      omega
-
-/-- The spine inclusion `spineSubcomplex n ↪ Δ[n]` is inner anodyne for every `n : ℕ`. -/
-theorem innerAnodyneExtensions_spineSubcomplex_ι (n : ℕ) :
-    SSet.innerAnodyneExtensions (spineSubcomplex.{u} n).ι :=
-  (spinePairing n).innerAnodyneExtensions
-
-end Spine
+/-- A necklace all of whose beads have dimension at most `1` is at most 1-dimensional. -/
+theorem hasDimensionLT_necklaceSubcomplex_two (L : List ℕ) (hL : ∀ n ∈ L, n ≤ 1) :
+    (necklaceSubcomplex.{u} L : SSet.{u}).HasDimensionLT 2 := by
+  induction L with
+  | nil =>
+    rw [necklaceSubcomplex_nil, hasDimensionLT_subcomplex_top_iff]
+    exact (SSet.hasDimensionLT_of_le (Δ[0] : SSet.{u}) 1 2 :)
+  | cons n L ih =>
+    have hn : n ≤ 1 := hL n List.mem_cons_self
+    have := ih fun m hm ↦ hL m (List.mem_cons_of_mem _ hm)
+    have hΔ : (Δ[n] : SSet.{u}).HasDimensionLT 2 := SSet.hasDimensionLT_of_le _ (n + 1) 2
+    have key : ((segmentFace 0 n (n + L.sum) ⊔
+        (necklaceSubcomplex L).image (stdSimplex.map (SimplexCategory.subinterval n L.sum le_rfl)) :
+          (Δ[n + L.sum] : SSet.{u}).Subcomplex) : SSet.{u}).HasDimensionLT 2 := by
+      rw [sup_eq_iSup, hasDimensionLT_iSup_iff]
+      rintro (_ | _)
+      · change ((necklaceSubcomplex L).image _ : SSet.{u}).HasDimensionLT 2
+        rw [Subcomplex.image_eq_range]
+        infer_instance
+      · exact (hasDimensionLT_iff_of_iso (segmentFaceIso.{u} 0 n (n + L.sum) (by omega)) 2).1 hΔ
+    exact key
 
 /-! ### Cellular induction in `MarkedSSetOver S` -/
 
@@ -1118,16 +580,22 @@ theorem absoluteCartesianEquivalences_markedOver_of_edge
         | 0 => exact h0 q
         | 1 => exact h1flat q
         | k + 2 =>
+          -- The spine of `Δ[k + 2]` is the necklace of `List.replicate (k + 2) 1`.
+          obtain ⟨L, hL, hL1⟩ : ∃ L : List ℕ, L.sum = k + 2 ∧ ∀ m ∈ L, m ≤ 1 :=
+            ⟨List.replicate (k + 2) 1, by simp, fun m hm ↦ (List.eq_of_mem_replicate hm).le⟩
+          have h2 : 2 ≤ L.sum := by omega
+          generalize k + 2 = N at q hdim_lt hL
+          subst hL
           let sp : MarkedSSetOver S :=
-            MarkedSSetOver.mk (flat.obj (spineSubcomplex.{u} (k + 2)))
-              ((spineSubcomplex.{u} (k + 2)).ι ≫ q)
-          let inc : sp ⟶ MarkedSSetOver.mk (flat.obj Δ[k + 2]) q :=
-            Over.homMk (flat.map (spineSubcomplex.{u} (k + 2)).ι) (MarkedSSet.hom_ext rfl)
+            MarkedSSetOver.mk (flat.obj (necklaceSubcomplex.{u} L))
+              ((necklaceSubcomplex.{u} L).ι ≫ q)
+          let inc : sp ⟶ MarkedSSetOver.mk (flat.obj Δ[L.sum]) q :=
+            Over.homMk (flat.map (necklaceSubcomplex.{u} L).ι) (MarkedSSet.hom_ext rfl)
           have hanod : markedAnodyne inc.left :=
-            markedAnodyne_flat_map (innerAnodyneExtensions_spineSubcomplex_ι (k + 2))
-          have hsp_dim : (spineSubcomplex.{u} (k + 2) : SSet.{u}).HasDimensionLT (k + 2) :=
-            SSet.hasDimensionLT_of_le (X := (spineSubcomplex.{u} (k + 2) : SSet.{u}))
-              (d := 2) (n := k + 2) (by omega)
+            markedAnodyne_flat_map (innerAnodyneExtensions_necklaceSubcomplex_ι L)
+          have := hasDimensionLT_necklaceSubcomplex_two.{u} L hL1
+          have hsp_dim : (necklaceSubcomplex.{u} L : SSet.{u}).HasDimensionLT L.sum :=
+            SSet.hasDimensionLT_of_le _ 2 L.sum h2
           have hsp : absoluteCartesianEquivalences (η.app sp) := hdim_lt _ _
           have hnat := η.naturality inc
           apply absoluteCartesianEquivalences.of_precomp (F.map inc) _ (hFanod inc hanod)

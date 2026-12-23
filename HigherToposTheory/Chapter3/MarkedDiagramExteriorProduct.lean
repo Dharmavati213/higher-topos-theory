@@ -35,8 +35,8 @@ This file formalizes:
   with `(F ⊠ F')(x, x') = F(x) × F'(x')`.
 * Reuse of `main`'s evaluation API: `evaluateAt x` preserves colimits of every size via
   `main`'s `cofreeMarkedEvaluationAdjunction` (`MarkedEvaluationCotensor`); projective trivial
-  cofibrations evaluate to Cartesian equivalences by `main`'s
-  `absoluteCartesianEquivalences_evaluate`; the free functor
+  cofibrations are objectwise Cartesian equivalences by `main`'s
+  `projectiveTrivialCofibrations_le_objectwiseCartesianEquivalences`; the free functor
   `freeMarkedDiagramFunctor x ⊣ evaluateAt x`, `projectiveCofibrations_component_cofibration`
   and `restrictCompIso` come from `MarkedStraighteningExtension`. This file only adds
   computation rules for them and `extendFreeIso` (uniqueness of left adjoints applied to these
