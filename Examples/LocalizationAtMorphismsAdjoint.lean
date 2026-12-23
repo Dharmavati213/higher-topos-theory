@@ -17,7 +17,7 @@ numbers it fails, and there is no right adjoint at all.
 open CategoryTheory HigherToposTheory Opposite SSet
 open scoped Simplicial
 
-theorem isLocalizationFunctor_nerve_point_iff {A : Type} [PartialOrder A] [OrderBot A]
+private theorem isLocalizationFunctor_nerve_point_iff {A : Type} [PartialOrder A] [OrderBot A]
     (f : nerve A ⟶ (Δ[0] : SSet.{0})) : IsLocalizationFunctor f ↔ ∃ m : A, ∀ a, a ≤ m := by
   refine ⟨fun h ↦ h.exists_forall_le, fun ⟨m, hm⟩ ↦ ?_⟩
   obtain rfl : f = stdSimplex.isTerminalObj₀.from _ := stdSimplex.isTerminalObj₀.hom_ext _ _

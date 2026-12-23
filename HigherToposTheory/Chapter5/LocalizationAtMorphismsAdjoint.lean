@@ -21,9 +21,9 @@ import LeanFormalizations.Quasicategories.PointwiseIsomorphisms
 Let `f : C ⟶ D` be a functor of ∞-categories which is obtained by inverting a collection `S` of
 morphisms of `C`, in the sense of `IsLocalizationAt S f`.
 [HTT Warning 5.2.7.3, printed p. 365](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=383)
-(April 9, 2017) says that `f` need not be a localization in the sense of Definition 5.2.7.2, i.e. need not have a
-fully faithful right adjoint, but that it is one in many cases. This file shows that the only
-condition is the existence of a right adjoint, which is then automatically fully faithful.
+(April 9, 2017) says that `f` need not be a localization in the sense of Definition 5.2.7.2, i.e.
+need not have a fully faithful right adjoint, but that it is one in many cases. This file shows that
+the only condition is the existence of a right adjoint, which is then automatically fully faithful.
 
 * `IsLocalizationAt.isLocalizationFunctor_iff_exists_rightAdjoint`: if `f` is obtained by inverting
   `S`, then `f` is a localization functor if and only if it has a right adjoint.
