@@ -8,6 +8,33 @@ import HigherToposTheory.Chapter1.EnrichedDiagramQuillenPostcomposition
 
 /-!
 # The localized mapping cylinder
+
+[HTT Lemma A.3.5.6](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=911), April 2017,
+printed pp. 893–894. Let `S` be an excellent model category, `f : C ⟶ D` a functor of
+`S`-enriched categories, `M` its categorical mapping cylinder and `j : M ⟶ D` the retraction.
+Let `W` be a family of morphisms of `M` which `j` sends to identities and which contains
+`c ⟶ f c` for every `c`. Then `M[W⁻¹] ⟶ D` is a weak equivalence
+(`IsExcellentModelCategory.weakEquivalence_cylinderLocalization`).
+
+The source embeds the target of a functor in a combinatorial `S`-enriched model category and
+uses the rectification of diagrams there (A.3.4.6, A.3.4.11, A.3.4.12). The proof here uses
+only strict diagrams in `S`. Put `N = M[W⁻¹]`, with `J : M ⟶ N`, `s : D ⟶ M` the inclusion,
+`s' = s ≫ J` and `r : N ⟶ D` the extension of `j`.
+
+* The arrows `m ⟶ j m` form a strict transformation from `1` to `j ≫ s`, and `J` sends them to
+  equivalences. For a fibrant replacement `q : N ⟶ N'` and an object `b` of `D`, let `H` be the
+  diagram `y ↦ N'(q s' b, q y)` in `S`. Then `J ≫ H ⟶ j ≫ s ≫ J ≫ H` is a natural weak
+  equivalence of diagrams with fibrant values.
+* Its path fibration `P`, for the projective model structure on diagrams, has natural trivial
+  fibrations to both diagrams. Hence both have the same class in `hCat_S`, as functors to a small
+  full subcategory of `S` (`toHoEnrichedCat_map_eq_of_trivialFibration`,
+  `exists_toHoEnrichedCat_map_eq`).
+* By HTT Proposition A.3.5.5, `J` is an epimorphism in `hCat_S`, so `H` and `r ≫ s' ≫ H` have
+  the same class. Evaluation at the identity shows that `H` is a split monomorphism in `hS` on
+  the mapping objects `N(s' b, y)`. So `r` is a monomorphism there. Since `s' ≫ r = 1`, both
+  `r` and `s'` are isomorphisms in `hS` on the mapping objects from `s' b` to `s' b'`.
+* Every object of `N` is equivalent to an object `s' b`. So `s'` is a weak equivalence, and `r`
+  is one by two-out-of-three.
 -/
 
 @[expose] public section
