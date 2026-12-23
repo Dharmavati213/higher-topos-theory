@@ -1669,3 +1669,4 @@ public import HigherToposTheory.Chapter7.PadicCarryCocycle
 public import HigherToposTheory.Chapter7.PadicContinuousH2
 public import HigherToposTheory.Chapter7.PadicHomogeneousDescent
 public import HigherToposTheory.Chapter7.PadicFiniteRepresentation
+public import HigherToposTheory.Chapter7.PadicCochainInflation
