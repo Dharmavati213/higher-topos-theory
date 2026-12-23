@@ -740,7 +740,7 @@ private theorem categoricalEquivalences_sliceExtensions [C.Quasicategory]
   have : (Δ[0] : SSet.{u}).Quasicategory := quasicategory_stdSimplex 0
   refine categoricalEquivalences_of_pullbackMap
     (IsPullback.of_hasPullback ((pre i).app (simplicialOvercategory q))
-      (diagramPoint (twoSidedSliceDiagram Y))).flip
+      (constantDiagramPoint (twoSidedSliceDiagram Y))).flip
     (isPullback_diagramExtensionsIntermediate (simplicialJoinInr_middleInclusion A B) Y rfl).flip
     (LeanFormalizations.Quasicategories.quasicategoryIsofibrations_pre_of_mono i _)
     (quasicategoryIsofibrations_diagramExtensionsIntermediate _ _)
@@ -750,7 +750,7 @@ private theorem categoricalEquivalences_sliceExtensions [C.Quasicategory]
   · apply (diagramExtensionsHomEquiv _ q _).injective
     apply Subtype.ext
     rw [overExtensions_homEquiv, Category.id_comp, diagramExtensionsHomEquiv_point]
-    have e : familyEquiv A _ _ (diagramPoint (twoSidedSliceDiagram Y)) =
+    have e : familyEquiv A _ _ (constantDiagramPoint (twoSidedSliceDiagram Y)) =
         snd _ A ≫ twoSidedSliceDiagram Y := by
       change (β_ (Δ[0] : SSet.{u}) A).hom ≫ uncurry (curry _) = _
       rw [uncurry_curry, braiding_hom_fst_assoc]

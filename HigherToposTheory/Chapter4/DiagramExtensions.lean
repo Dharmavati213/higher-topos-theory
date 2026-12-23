@@ -22,9 +22,10 @@ The main result compares the extensions along two maps `i : K ⟶ L` and `j : K'
 commutative square. If the map from the pushout of `L ⟵ K ⟶ K'` to `L'` is a categorical
 equivalence, then restriction from the extensions along `j` to the extensions along `i` is a
 categorical equivalence (`categoricalEquivalences_diagramExtensionsRestrict`). It is a trivial Kan
-fibration if that map is also a monomorphism (`trivialKanFibrations_diagramExtensionsRestrict`). This is the form
-in which [HTT Proposition A.2.9.14](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=855) is
-used in Corollary A.2.9.15 and Remark A.2.9.16 (April 9, 2017, printed pp. 837–838).
+fibration if that map is also a monomorphism (`trivialKanFibrations_diagramExtensionsRestrict`).
+This is the form in which
+[HTT Proposition A.2.9.14](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=855) is used in
+Corollary A.2.9.15 and Remark A.2.9.16 (April 9, 2017, printed pp. 837–838).
 -/
 
 public section
@@ -42,16 +43,16 @@ noncomputable section
 variable {K L K' L' C : SSet.{u}}
 
 /-- A diagram `Y : K ⟶ C` as a map from the point to `Fun(K, C)`. -/
-abbrev diagramPoint (Y : K ⟶ C) : (Δ[0] : SSet.{u}) ⟶ (ihom K).obj C :=
+abbrev constantDiagramPoint (Y : K ⟶ C) : (Δ[0] : SSet.{u}) ⟶ (ihom K).obj C :=
   curry (fst K Δ[0] ≫ Y)
 
 /-- The strict fibre over `Y` of the restriction `Fun(L, C) ⟶ Fun(K, C)` along `i`. -/
 abbrev diagramExtensions (i : K ⟶ L) (Y : K ⟶ C) : SSet.{u} :=
-  pullback ((pre i).app C) (diagramPoint Y)
+  pullback ((pre i).app C) (constantDiagramPoint Y)
 
-private theorem comp_diagramPoint (Y : K ⟶ C) {T : SSet.{u}} (t : T ⟶ Δ[0]) :
-    t ≫ diagramPoint Y = curry (fst K T ≫ Y) := by
-  rw [diagramPoint, ← curry_natural_left, whiskerLeft_fst_assoc]
+private theorem comp_constantDiagramPoint (Y : K ⟶ C) {T : SSet.{u}} (t : T ⟶ Δ[0]) :
+    t ≫ constantDiagramPoint Y = curry (fst K T ≫ Y) := by
+  rw [constantDiagramPoint, ← curry_natural_left, whiskerLeft_fst_assoc]
 
 /-- A map from `T` to the simplicial set of extensions of `Y` along `i` is a family
 `T ⊗ L ⟶ C` that restricts on `T ⊗ K` to `Y` composed with the projection. -/
@@ -59,11 +60,11 @@ def diagramExtensionsHomEquiv (i : K ⟶ L) (Y : K ⟶ C) (T : SSet.{u}) :
     (T ⟶ diagramExtensions i Y) ≃ { f : T ⊗ L ⟶ C // (T ◁ i) ≫ f = snd T K ≫ Y } where
   toFun x := ⟨(β_ T L).hom ≫ uncurry (x ≫ pullback.fst _ _), by
     rw [BraidedCategory.braiding_naturality_right_assoc, ← uncurry_pre_app, Category.assoc,
-      pullback.condition, ← Category.assoc, comp_diagramPoint, uncurry_curry,
+      pullback.condition, ← Category.assoc, comp_constantDiagramPoint, uncurry_curry,
       braiding_hom_fst_assoc]⟩
   invFun f := pullback.lift (curry ((β_ L T).hom ≫ f.val)) (stdSimplex.isTerminalObj₀.from T) (by
     apply uncurry_injective
-    rw [uncurry_pre_app, uncurry_curry, comp_diagramPoint, uncurry_curry,
+    rw [uncurry_pre_app, uncurry_curry, comp_constantDiagramPoint, uncurry_curry,
       BraidedCategory.braiding_naturality_left_assoc, f.property, braiding_hom_snd_assoc])
   left_inv x := by
     apply pullback.hom_ext
@@ -123,12 +124,25 @@ def diagramExtensionsVertexEquiv (i : K ⟶ L) (Y : K ⟶ C) :
     dsimp only
     rw [Equiv.symm_apply_apply, Equiv.apply_symm_apply, lift_snd_assoc, Category.id_comp]
 
+/-- The family over the point that classifies a vertex of `diagramExtensions i Y` is constant with
+value the corresponding diagram on `L`. -/
+theorem diagramExtensionsHomEquiv_vertex (i : K ⟶ L) (Y : K ⟶ C)
+    (x : (diagramExtensions i Y) _⦋0⦌) :
+    (diagramExtensionsHomEquiv i Y Δ[0] (yonedaEquiv.symm x)).val =
+      snd _ L ≫ (diagramExtensionsVertexEquiv i Y x).val := by
+  have h : snd (Δ[0] : SSet.{u}) L ≫ lift (stdSimplex.isTerminalObj₀.from L) (𝟙 L) = 𝟙 _ := by
+    apply CartesianMonoidalCategory.hom_ext
+    · exact stdSimplex.isTerminalObj₀.hom_ext _ _
+    · simp
+  change _ = snd _ L ≫ lift _ _ ≫ _
+  rw [← Category.assoc, h, Category.id_comp]
+
 /-- For a monomorphism `i` and an ∞-category `C`, the extensions of `Y` along `i` form an
 ∞-category. -/
 theorem quasicategory_diagramExtensions [C.Quasicategory] (i : K ⟶ L) [Mono i] (Y : K ⟶ C) :
     (diagramExtensions i Y).Quasicategory := by
   exact (quasicategory_and_isofibration_of_isPullback
-    (IsPullback.of_hasPullback ((pre i).app C) (diagramPoint Y))
+    (IsPullback.of_hasPullback ((pre i).app C) (constantDiagramPoint Y))
     (quasicategoryIsofibrations_pre_of_mono i C)).1
 
 section Evaluation
@@ -154,6 +168,22 @@ theorem comp_diagramExtensionsEval (i : K ⟶ L) (Y : K ⟶ C) (v : (Δ[0] : SSe
         ← Category.assoc x]
       exact congrArg (· ≫ v) (stdSimplex.isTerminalObj₀.hom_ext _ _)
   rw [hx, diagramExtensionsEval, ← Category.assoc, e, Category.assoc]
+
+/-- The value at `v` of a vertex of `diagramExtensions i Y` is the value at `v` of the
+corresponding diagram on `L`. -/
+theorem diagramExtensionsEval_vertex (i : K ⟶ L) (Y : K ⟶ C) (v : (Δ[0] : SSet.{u}) ⟶ L)
+    (x : (diagramExtensions i Y) _⦋0⦌) :
+    yonedaEquiv.symm x ≫ diagramExtensionsEval i Y v =
+      v ≫ (diagramExtensionsVertexEquiv i Y x).val := by
+  have e : lift (𝟙 _) (stdSimplex.isTerminalObj₀.from _ ≫ v) =
+      v ≫ lift (stdSimplex.isTerminalObj₀.from L) (𝟙 L) := by
+    apply CartesianMonoidalCategory.hom_ext
+    · exact stdSimplex.isTerminalObj₀.hom_ext _ _
+    · rw [lift_snd, Category.assoc, lift_snd, Category.comp_id,
+        stdSimplex.isTerminalObj₀.hom_ext (stdSimplex.isTerminalObj₀.from _) (𝟙 _),
+        Category.id_comp]
+  rw [comp_diagramExtensionsEval, e, Category.assoc]
+  rfl
 
 end Evaluation
 
@@ -184,6 +214,18 @@ theorem diagramExtensionsHomEquiv_restrict (w : i ≫ g = f ≫ j) (X : K' ⟶ C
   rw [Category.assoc, diagramExtensionsRestrict, pullback.lift_fst, ← Category.assoc,
     uncurry_pre_app, BraidedCategory.braiding_naturality_right_assoc]
 
+/-- On vertices, the restriction precomposes a diagram on `L'` with `g`. -/
+theorem diagramExtensionsVertexEquiv_restrict (w : i ≫ g = f ≫ j) (X : K' ⟶ C) {Y : K ⟶ C}
+    (h : f ≫ X = Y) (x : (diagramExtensions j X) _⦋0⦌) :
+    (diagramExtensionsVertexEquiv i Y ((diagramExtensionsRestrict w X h).app _ x)).val =
+      g ≫ (diagramExtensionsVertexEquiv j X x).val := by
+  change lift _ _ ≫ (diagramExtensionsHomEquiv i Y Δ[0] (yonedaEquiv.symm
+    ((diagramExtensionsRestrict w X h).app _ x))).val =
+      g ≫ lift _ _ ≫ (diagramExtensionsHomEquiv j X Δ[0] (yonedaEquiv.symm x)).val
+  rw [← yonedaEquiv_symm_comp, diagramExtensionsHomEquiv_restrict, ← Category.assoc,
+    ← Category.assoc]
+  congr 1
+
 /-- Restriction of extensions is compatible with evaluation at a vertex of `L`. -/
 theorem diagramExtensionsRestrict_eval (w : i ≫ g = f ≫ j) (X : K' ⟶ C) {Y : K ⟶ C}
     (h : f ≫ X = Y) (v : (Δ[0] : SSet.{u}) ⟶ L) :
@@ -207,8 +249,8 @@ private theorem categoricalEquivalences_restrict_same [C.Quasicategory] {L₁ L�
     change _ = (pre c ≫ pre a).app C
     rw [← pre_map, hc, Category.comp_id]
   refine categoricalEquivalences_of_pullbackMap
-    (IsPullback.of_hasPullback ((pre b).app C) (diagramPoint X)).flip
-    (IsPullback.of_hasPullback ((pre a).app C) (diagramPoint X)).flip
+    (IsPullback.of_hasPullback ((pre b).app C) (constantDiagramPoint X)).flip
+    (IsPullback.of_hasPullback ((pre a).app C) (constantDiagramPoint X)).flip
     (quasicategoryIsofibrations_pre_of_mono b C) (quasicategoryIsofibrations_pre_of_mono a C)
     (r := 𝟙 _) (p := 𝟙 _) (q := (pre c).app C) (by rw [Category.comp_id, Category.id_comp]) hpre
     (categoricalEquivalences.id_mem _) (categoricalEquivalences.id_mem _)
@@ -291,15 +333,15 @@ abbrev diagramExtensionsIntermediate (hk : i ≫ j = k) (Y₀ : K₀ ⟶ C) :
 
 private theorem isPullback_fst_intermediate (hk : i ≫ j = k) (Y₀ : K₀ ⟶ C) :
     IsPullback (pullback.fst _ _) (diagramExtensionsIntermediate hk Y₀) ((pre j).app C)
-      (pullback.fst ((pre i).app C) (diagramPoint Y₀)) := by
-  refine IsPullback.of_bot (h₃₁ := diagramPoint Y₀) (v₂₁ := pullback.snd _ _)
+      (pullback.fst ((pre i).app C) (constantDiagramPoint Y₀)) := by
+  refine IsPullback.of_bot (h₃₁ := constantDiagramPoint Y₀) (v₂₁ := pullback.snd _ _)
     (v₂₂ := (pre i).app C) ?_ (pullback.lift_fst _ _ _).symm
-    (IsPullback.of_hasPullback ((pre i).app C) (diagramPoint Y₀)).flip.flip
+    (IsPullback.of_hasPullback ((pre i).app C) (constantDiagramPoint Y₀)).flip.flip
   have hpre : (pre j).app C ≫ (pre i).app C = (pre k).app C := by
     change (pre j ≫ pre i).app C = _
     rw [← pre_map, hk]
   rw [hpre, diagramExtensionsIntermediate, diagramExtensionsRestrict, pullback.lift_snd]
-  exact IsPullback.of_hasPullback ((pre k).app C) (diagramPoint Y₀)
+  exact IsPullback.of_hasPullback ((pre k).app C) (constantDiagramPoint Y₀)
 
 /-- Restriction to an intermediate simplicial set is an isofibration. -/
 theorem quasicategoryIsofibrations_diagramExtensionsIntermediate [C.Quasicategory] [Mono j]
@@ -311,7 +353,8 @@ theorem quasicategoryIsofibrations_diagramExtensionsIntermediate [C.Quasicategor
 private theorem trivialKanFibrations_of_isofibration {X S : SSet.{u}} [S.Quasicategory] {p : X ⟶ S}
     (hp : quasicategoryIsofibrations p) (h : categoricalEquivalences p) :
     trivialKanFibrations p := by
-  rw [trivialKanFibrations_eq_rlp_monomorphisms, ← categoricalFibrations_inf_categoricalEquivalences]
+  rw [trivialKanFibrations_eq_rlp_monomorphisms,
+    ← categoricalFibrations_inf_categoricalEquivalences]
   exact ⟨categoricalFibrations_of_quasicategoryIsofibrations hp, h⟩
 
 /-- In the situation of `categoricalEquivalences_diagramExtensionsRestrict`, suppose also that the
@@ -350,7 +393,8 @@ theorem diagramExtensionsHomEquiv_point (i : K₀ ⟶ K) {Y₀ : K₀ ⟶ C} (Y 
   congrArg Subtype.val (Equiv.apply_symm_apply _ _)
 
 private theorem diagramExtensionsPoint_fst (i : K₀ ⟶ K) {Y₀ : K₀ ⟶ C} (Y : K ⟶ C)
-    (h : i ≫ Y = Y₀) : diagramExtensionsPoint i Y h ≫ pullback.fst _ _ = diagramPoint Y := by
+    (h : i ≫ Y = Y₀) :
+    diagramExtensionsPoint i Y h ≫ pullback.fst _ _ = constantDiagramPoint Y := by
   change pullback.lift _ _ _ ≫ pullback.fst _ _ = _
   rw [pullback.lift_fst, braiding_hom_snd_assoc]
 
@@ -368,7 +412,7 @@ theorem isPullback_diagramExtensionsIntermediate (hk : i ≫ j = k) {Y₀ : K₀
       rw [diagramExtensionsRestrict, pullback.lift_fst, pre_id]
       exact Category.comp_id _
     rw [e, diagramExtensionsPoint_fst]
-    exact IsPullback.of_hasPullback ((pre j).app C) (diagramPoint Y)
+    exact IsPullback.of_hasPullback ((pre j).app C) (constantDiagramPoint Y)
   · apply (diagramExtensionsHomEquiv i Y₀ _).injective
     apply Subtype.ext
     rw [← Category.id_comp (diagramExtensionsRestrict _ _ _), Category.assoc, ← Category.assoc,

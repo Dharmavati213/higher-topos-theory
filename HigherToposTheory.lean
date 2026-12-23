@@ -1667,3 +1667,5 @@ public import HigherToposTheory.Chapter6.SphereHomotopyGroupsZero
 public import HigherToposTheory.Chapter4.DiagramExtensions
 public import HigherToposTheory.Chapter5.TwoSidedSlices
 public import HigherToposTheory.Chapter5.FactorizationExtensions
+public import HigherToposTheory.Chapter5.ReedyInfinityStageExtension
+public import HigherToposTheory.Chapter5.ReedyInfinityLatching
