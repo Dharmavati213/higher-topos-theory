@@ -1511,7 +1511,6 @@ public import HigherToposTheory.Chapter7.SievePresheaves
 public import HigherToposTheory.Chapter7.StalkFunctors
 public import HigherToposTheory.Chapter7.StalkwiseEquivalences
 public import HigherToposTheory.Chapter5.IndObjects
-public import HigherToposTheory.Chapter6.TopologicalStronglySaturated
 public import HigherToposTheory.Chapter5.AccessibleCompactRanks
 public import HigherToposTheory.Chapter5.AccessibleLocalizations
 public import HigherToposTheory.Chapter6.TopologicalLocalizations
@@ -1639,6 +1638,8 @@ public import HigherToposTheory.Chapter3.RelativeNerveStraighteningMate
 public import HigherToposTheory.Chapter3.RelativeNerveStraighteningFormula
 public import HigherToposTheory.Chapter3.RelativeNerveStraighteningEquivalence
 public import HigherToposTheory.Chapter5.CompactYonedaInInd
+public import HigherToposTheory.Chapter6.SelfProductSquares
+public import HigherToposTheory.Chapter6.ConnectiveMorphisms
 public import HigherToposTheory.Chapter6.ProductLimits
 public import HigherToposTheory.Chapter6.ProductInfinityTopos
 public import HigherToposTheory.Chapter6.ProductConnectivity
@@ -1665,10 +1666,22 @@ public import HigherToposTheory.Chapter6.TruncatedObjectLocalizations
 public import HigherToposTheory.Chapter6.TruncatedPresheafColimits
 public import HigherToposTheory.Chapter6.NTopoi
 public import HigherToposTheory.Chapter5.FilteredRepresentableColimitRetracts
+public import HigherToposTheory.Chapter1.SimplicialGroupFibrations
+public import HigherToposTheory.Chapter7.StrictCompactOpenSheaves
+public import HigherToposTheory.Chapter7.NonHypercompleteCoherentSpace
+public import HigherToposTheory.Chapter1.SubquotientChains
+public import HigherToposTheory.Chapter7.ContinuousMapGeometricMorphism
+public import HigherToposTheory.Chapter7.SmallestNeighborhoodsHypercomplete
+public import HigherToposTheory.Chapter7.ChainSheaves
+public import HigherToposTheory.Chapter7.NonHypercompleteNoetherianSpace
 public import HigherToposTheory.Chapter7.PresheavesHypercomplete
+public import HigherToposTheory.Chapter7.LocalizedColimitCones
+public import HigherToposTheory.Chapter7.StrictSheafDiagrams
+public import HigherToposTheory.Chapter7.HypercompleteGlobalSections
 public import HigherToposTheory.Chapter6.DescentToDiscreteObjects
 public import HigherToposTheory.Chapter6.DiscreteObjectLimits
 public import HigherToposTheory.Chapter7.EffectiveEpimorphismZeroTruncation
+public import HigherToposTheory.Chapter6.TopologicalStronglySaturated
 
 public import HigherToposTheory.Chapter6.EffectiveGroupoidsInSpaces
 public import HigherToposTheory.Chapter6.CotopologicalLocalizations
@@ -1688,3 +1701,6 @@ public import HigherToposTheory.Chapter6.TopologicalLocalizations.SieveMonomorph
 public import HigherToposTheory.Chapter6.TopologicalLocalizations.TopologicalClassCorrespondence
 public import HigherToposTheory.Chapter6.TopologicalLocalizations.TransfiniteDiagrams
 public import HigherToposTheory.Chapter5.CorepresentingProduct
+public import HigherToposTheory.Chapter5.LocalObjectsAndEquivalences
+public import HigherToposTheory.Chapter6.TopologicalLocalizations.PresheafUniversalColimits
+public import HigherToposTheory.Chapter6.TopologicalLocalizations.SiteSheavesComparison
