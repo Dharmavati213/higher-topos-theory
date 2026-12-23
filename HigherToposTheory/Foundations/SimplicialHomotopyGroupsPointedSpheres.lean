@@ -1,9 +1,14 @@
 module
 
 public import HigherToposTheory.Chapter3.CartesianExponentials
+public import HigherToposTheory.Chapter5.SpacesCotensorPoints
 public import HigherToposTheory.Foundations.SimplicialHomotopyFibration
 public import HigherToposTheory.Foundations.SimplicialHomotopyInvariance
+import HigherToposTheory.Chapter1.SimplicialGeometricComponents
+import HigherToposTheory.Chapter1.CubicalBoundaryLifting
 import HigherToposTheory.Chapter4.WeaklyContractibleRightAnodyneJoins
+import HigherToposTheory.Chapter5.PointwiseLimitDiagrams
+import LeanFormalizations.Quasicategories.EdgeSectionEvaluation
 import LeanFormalizations.Quasicategories.KanCategoricalEquivalences
 import LeanFormalizations.Quasicategories.KanPullbackHomotopyEquivalence
 import LeanFormalizations.Quasicategories.KanQuillenCriterion
@@ -21,13 +26,38 @@ universe u
 open CategoryTheory Limits Simplicial SSet MonoidalCategory CartesianMonoidalCategory
 open MonoidalClosed Opposite
 open HomotopicalAlgebra
-open LeanFormalizations.Quasicategories (boundaryLastVertex HasSimplicialHomotopyInverse)
+open scoped SSet.modelCategoryQuillen
+open LeanFormalizations.Quasicategories (boundaryLastVertex HasSimplicialHomotopyInverse
+  anodyneExtensions_iff_mono_and_isIso_toKanHomotopyCategory_map
+  hasSimplicialHomotopyInverse_of_rlp_monomorphisms KanHomotopyCategory toKanHomotopyCategory
+  isIso_toKanHomotopyCategory_map_of_anodyneExtensions
+  hasSimplicialHomotopyInverse_pullback_snd_of_fibration kanComplex_standardPoint)
 
 namespace HigherToposTheory
 
-namespace SimplicialHomotopyGroup
-
 noncomputable section
+
+private theorem pre_const_comp_pointCotensor {K X : SSet.{u}} (k : K _⦋0⦌) :
+    (pre (SSet.const k : (Δ[0] : SSet.{u}) ⟶ K)).app X ≫
+      (LeanFormalizations.Quasicategories.pointCotensorNatIso.app X).hom = evalAtVertex k X := by
+  have he : lift (SSet.const (stdSimplex.obj₀Equiv.symm 0)) (𝟙 ((ihom K).obj X)) ≫
+      ((SSet.const k : (Δ[0] : SSet.{u}) ⟶ K) ▷ _) = lift (SSet.const k) (𝟙 _) := by
+    apply CartesianMonoidalCategory.hom_ext <;> simp
+  have h₁ := comp_evalAtVertex (stdSimplex.obj₀Equiv.symm 0)
+    ((pre (SSet.const k : (Δ[0] : SSet.{u}) ⟶ K)).app X)
+  rw [uncurry_pre, ← Category.assoc, he] at h₁
+  exact (congrArg (_ ≫ ·)
+    (LeanFormalizations.Quasicategories.pointCotensorNatIso_hom_app X)).trans h₁
+
+/-- Evaluation of maps into a Kan complex at a vertex is a Kan fibration. -/
+instance fibration_evalAtVertex {K X : SSet.{u}} [X.KanComplex] (k : K _⦋0⦌) :
+    Fibration (evalAtVertex k X) := by
+  have : Mono (SSet.const k : (Δ[0] : SSet.{u}) ⟶ K) :=
+    stdSimplex.isTerminalObj₀.mono_from _
+  rw [← pre_const_comp_pointCotensor]
+  infer_instance
+
+namespace SimplicialHomotopyGroup
 
 variable {X : SSet.{u}} {n : ℕ} {x : X _⦋0⦌}
 
@@ -344,8 +374,289 @@ private def equivRelativeSimplices [X.KanComplex] :
     obtain ⟨v, rfl⟩ := c.mk_surjective
     exact congrArg π₀.mk (vertexOfPt_ptOfVertex v)
 
-end
+/-! ### Pointed spheres -/
+
+private theorem pre_evalAtVertex {A A' T : SSet.{u}} (i : A ⟶ A') (k : A _⦋0⦌) :
+    (pre i).app T ≫ evalAtVertex k T = evalAtVertex (i.app _ k) T := by
+  have he : lift (SSet.const k) (𝟙 ((ihom A').obj T)) ≫ (i ▷ _) =
+      lift (SSet.const (i.app _ k)) (𝟙 ((ihom A').obj T)) := by
+    apply CartesianMonoidalCategory.hom_ext <;> simp [SSet.const_comp]
+  rw [comp_evalAtVertex, uncurry_pre, ← Category.assoc, he]
+  simpa only [Category.id_comp, uncurry_id_eq_ev] using
+    (comp_evalAtVertex (i.app _ k) (𝟙 ((ihom A').obj T))).symm
+
+private theorem bijective_mapπ₀ {X Y : SSet.{u}} {f : X ⟶ Y}
+    (hf : HasSimplicialHomotopyInverse f) : Function.Bijective (mapπ₀ f) :=
+  (isIso_iff_bijective (π₀Functor.map f)).mp (simplicialGeometricWeakEquivalences_invertedBy_components f
+    (simplicialGeometricWeakEquivalences_of_homotopyInverse hf))
+
+/-- The last vertex of the last horn. -/
+private def hornVertex (n : ℕ) : (Λ[n + 1, Fin.last (n + 1)] : SSet.{u}) _⦋0⦌ :=
+  ⟨stdSimplex.obj₀Equiv.symm (Fin.last (n + 1)), by
+    rw [SSet.mem_horn_iff_notMem_range]
+    refine ⟨0, (Fin.last_pos).ne, ?_⟩
+    rintro ⟨i, hi⟩
+    exact (Fin.last_pos (n := n)).ne' hi⟩
+
+private theorem hornToBoundary_hornVertex (n : ℕ) :
+    (hornToBoundary.{u} n).app (op ⦋0⦌) (hornVertex n) = boundaryLastVertex n := rfl
+
+private theorem rlp_evalAtVertex_hornVertex (X : SSet.{u}) [X.KanComplex] (n : ℕ) :
+    (MorphismProperty.monomorphisms SSet.{u}).rlp (evalAtVertex (hornVertex.{u} n) X) := by
+  have hv : anodyneExtensions (SSet.const (hornVertex.{u} n) : (Δ[0] : SSet.{u}) ⟶ _) := by
+    rw [anodyneExtensions_iff_mono_and_isIso_toKanHomotopyCategory_map]
+    refine ⟨stdSimplex.isTerminalObj₀.mono_from _, ?_⟩
+    have h₁ : IsIso (toKanHomotopyCategory.map (SSet.horn.{u} (n + 1) (Fin.last (n + 1))).ι) :=
+      isIso_toKanHomotopyCategory_map_of_anodyneExtensions (anodyneExtensions.horn_ι _)
+    have h₂ : IsIso (toKanHomotopyCategory.map (SSet.const (hornVertex.{u} n) ≫
+        (SSet.horn.{u} (n + 1) (Fin.last (n + 1))).ι : (Δ[0] : SSet.{u}) ⟶ _)) :=
+      isIso_toKanHomotopyCategory_map_of_anodyneExtensions
+        (anodyneExtensions_vertex_of_isWeaklyContractible _ (isWeaklyContractible_stdSimplex _))
+    rw [CategoryTheory.Functor.map_comp] at h₂
+    exact IsIso.of_isIso_comp_right _ (toKanHomotopyCategory.map
+      (SSet.horn.{u} (n + 1) (Fin.last (n + 1))).ι)
+  rw [← pre_const_comp_pointCotensor]
+  exact (MorphismProperty.cancel_right_of_respectsIso
+    (P := (MorphismProperty.monomorphisms SSet.{u}).rlp) _ _).2
+      (anodyneExtensions.rlp_pre hv)
+
+variable (X n x) in
+/-- Maps of the last horn into `X` which send the last vertex to `x`. -/
+private abbrev pointedHorns : ((ihom (Λ[n + 1, Fin.last (n + 1)] : SSet.{u})).obj X).Subcomplex :=
+  fiber (evalAtVertex (hornVertex n) X) x
+
+variable (X n x) in
+/-- Maps of the sphere `∂Δ[n + 1]` into `X` which send the last vertex to `x`. -/
+abbrev pointedSpheres : ((ihom (∂Δ[n + 1] : SSet.{u})).obj X).Subcomplex :=
+  fiber (evalAtVertex (boundaryLastVertex n) X) x
+
+private theorem hornRestriction_evalAtVertex :
+    (pre (hornToBoundary.{u} n)).app X ≫ evalAtVertex (hornVertex n) X =
+      evalAtVertex (boundaryLastVertex n) X := by
+  rw [pre_evalAtVertex, hornToBoundary_hornVertex]
+
+variable (X n x) in
+/-- Restriction of pointed spheres to the last horn. -/
+private def pointedRestriction :
+    (pointedSpheres X n x : SSet.{u}) ⟶ (pointedHorns X n x : SSet.{u}) :=
+  Subcomplex.lift ((pointedSpheres X n x).ι ≫ (pre (hornToBoundary.{u} n)).app X)
+    (range_le_fiber _ (by rw [Category.assoc, hornRestriction_evalAtVertex, fiber_ι_comp]))
+
+private theorem isPullback_pointedRestriction :
+    IsPullback (pointedSpheres X n x).ι (pointedRestriction X n x)
+      ((pre (hornToBoundary.{u} n)).app X) (pointedHorns X n x).ι := by
+  refine ⟨⟨(Subcomplex.lift_ι _ _).symm⟩, ⟨PullbackCone.IsLimit.mk _ (fun s ↦ Subcomplex.lift s.fst
+    (range_le_fiber _ ?_)) (fun s ↦ Subcomplex.lift_ι _ _) (fun s ↦ ?_) fun s m hm _ ↦ ?_⟩⟩
+  · rw [← hornRestriction_evalAtVertex, ← Category.assoc, s.condition, Category.assoc,
+      fiber_ι_comp, SSet.comp_const]
+  · rw [← cancel_mono (pointedHorns X n x).ι, Category.assoc, pointedRestriction,
+      Subcomplex.lift_ι, ← Category.assoc, Subcomplex.lift_ι, s.condition]
+  · rw [← cancel_mono (pointedSpheres X n x).ι]
+    exact hm.trans (Subcomplex.lift_ι _ _).symm
+
+private instance fibration_pointedRestriction [X.KanComplex] :
+    Fibration (pointedRestriction X n x) := by
+  have : Mono (hornToBoundary.{u} n) :=
+    mono_of_mono_fac (Subcomplex.lift_ι _ _ : hornToBoundary.{u} n ≫ (∂Δ[n + 1]).ι = _)
+  have h : Fibration ((pre (hornToBoundary.{u} n)).app X) := inferInstance
+  exact (SSet.modelCategoryQuillen.fibration_iff _).2
+    (SSet.modelCategoryQuillen.J.rlp.of_isPullback isPullback_pointedRestriction
+      ((SSet.modelCategoryQuillen.fibration_iff _).1 h))
+
+variable (X n x) in
+private def constHorn : (pointedHorns X n x : SSet.{u}) _⦋0⦌ :=
+  ⟨functionSpaceVertexEquiv _ X (SSet.const x), mem_fiber (by
+    rw [evalAtVertex_app_functionSpaceVertexEquiv]
+    simp)⟩
+
+variable (X n x) in
+/-- Extension of a simplex with constant boundary by the constant map of the horn. -/
+private def sphereOfSimplex :
+    (relativeSimplices X n x : SSet.{u}) ⟶ (pointedSpheres X n x : SSet.{u}) :=
+  Subcomplex.lift ((isPullback_pre (boundary_isPushout n) X).lift
+    (SSet.const (functionSpaceVertexEquiv _ X (SSet.const x))) (relativeSimplices X n x).ι (by
+      rw [fiber_ι_comp, SSet.const_comp, functionSpaceVertexEquiv_pre, SSet.comp_const]))
+    (range_le_fiber _ (by
+      rw [← hornRestriction_evalAtVertex, IsPullback.lift_fst_assoc, SSet.const_comp,
+        evalAtVertex_app_functionSpaceVertexEquiv]
+      simp))
+
+private theorem sphereOfSimplex_horn :
+    sphereOfSimplex X n x ≫ (pointedSpheres X n x).ι ≫ (pre (hornToBoundary.{u} n)).app X =
+      SSet.const (functionSpaceVertexEquiv _ X (SSet.const x)) := by
+  rw [sphereOfSimplex, Subcomplex.lift_ι_assoc, IsPullback.lift_fst]
+
+private theorem sphereOfSimplex_face :
+    sphereOfSimplex X n x ≫ (pointedSpheres X n x).ι ≫ (pre (faceToBoundary.{u} n)).app X =
+      (relativeSimplices X n x).ι := by
+  rw [sphereOfSimplex, Subcomplex.lift_ι_assoc, IsPullback.lift_snd]
+
+private theorem isPullback_sphereOfSimplex :
+    IsPullback (stdSimplex.isTerminalObj₀.from _) (sphereOfSimplex X n x)
+      (SSet.const (constHorn X n x)) (pointedRestriction X n x) := by
+  have hr : pointedRestriction X n x ≫ (pointedHorns X n x).ι =
+      (pointedSpheres X n x).ι ≫ (pre (hornToBoundary.{u} n)).app X := Subcomplex.lift_ι _ _
+  have hs (s : PullbackCone (SSet.const (constHorn X n x) : (Δ[0] : SSet.{u}) ⟶ _)
+      (pointedRestriction X n x)) :
+      s.snd ≫ (pointedSpheres X n x).ι ≫ (pre (hornToBoundary.{u} n)).app X =
+        SSet.const (functionSpaceVertexEquiv _ X (SSet.const x)) := by
+    rw [← hr, ← Category.assoc, ← s.condition, SSet.comp_const, SSet.const_comp]
+    rfl
+  refine ⟨⟨?_⟩, ⟨PullbackCone.IsLimit.mk _ (fun s ↦ Subcomplex.lift
+    (s.snd ≫ (pointedSpheres X n x).ι ≫ (pre (faceToBoundary.{u} n)).app X)
+      (range_le_fiber _ ?_)) (fun s ↦ stdSimplex.isTerminalObj₀.hom_ext _ _) (fun s ↦ ?_)
+        fun s m _ hm ↦ ?_⟩⟩
+  · rw [← cancel_mono (pointedHorns X n x).ι, Category.assoc, Category.assoc, hr,
+      sphereOfSimplex_horn, SSet.const_comp, SSet.comp_const]
+    rfl
+  · rw [Category.assoc, Category.assoc, ← (isPullback_pre (boundary_isPushout n) X).w,
+      ← Category.assoc, ← Category.assoc, Category.assoc s.snd, hs, SSet.const_comp,
+      functionSpaceVertexEquiv_pre, SSet.comp_const]
+  · rw [← cancel_mono (pointedSpheres X n x).ι]
+    apply (isPullback_pre (boundary_isPushout n) X).hom_ext
+    · rw [Category.assoc, Category.assoc, sphereOfSimplex_horn, SSet.comp_const, Category.assoc, hs]
+    · rw [Category.assoc, Category.assoc, sphereOfSimplex_face, Subcomplex.lift_ι, Category.assoc]
+  · rw [← cancel_mono (relativeSimplices X n x).ι, Subcomplex.lift_ι, ← hm, Category.assoc,
+      sphereOfSimplex_face]
+
+private theorem isPullback_fiber {E B : SSet.{u}} (p : E ⟶ B) (b : B _⦋0⦌) :
+    IsPullback (fiber p b).ι (stdSimplex.isTerminalObj₀.from _) p (SSet.const b) := by
+  refine ⟨⟨by rw [fiber_ι_comp, SSet.comp_const]⟩, ⟨PullbackCone.IsLimit.mk _ (fun s ↦
+    Subcomplex.lift s.fst (range_le_fiber _ (s.condition.trans (SSet.comp_const _ _))))
+      (fun s ↦ Subcomplex.lift_ι _ _) (fun s ↦ stdSimplex.isTerminalObj₀.hom_ext _ _)
+        fun s m hm _ ↦ ?_⟩⟩
+  rw [← cancel_mono (fiber p b).ι]
+  exact hm.trans (Subcomplex.lift_ι _ _).symm
+
+private theorem hasSimplicialHomotopyInverse_constHorn [X.KanComplex] :
+    HasSimplicialHomotopyInverse (SSet.const (constHorn X n x) : (Δ[0] : SSet.{u}) ⟶ _) := by
+  have : (Δ[0] : SSet.{u}).KanComplex := kanComplex_standardPoint
+  let r := stdSimplex.isTerminalObj₀.from (pointedHorns X n x : SSet.{u})
+  have hr := hasSimplicialHomotopyInverse_of_rlp_monomorphisms r
+    ((MorphismProperty.monomorphisms SSet.{u}).rlp.of_isPullback
+      (isPullback_fiber _ x) (rlp_evalAtVertex_hornVertex X n))
+  let P : KanHomotopyCategory.{u} := ⟨Δ[0], inferInstance⟩
+  let C : KanHomotopyCategory.{u} := ⟨(pointedHorns X n x : SSet.{u}), inferInstance⟩
+  let i : P.obj ⟶ C.obj := SSet.const (constHorn X n x)
+  have h₁ : IsIso (KanHomotopyCategory.classOf (X := C) (Y := P) r) :=
+    (KanHomotopyCategory.isIso_classOf_iff_hasSimplicialHomotopyInverse _).2 hr
+  have h₂ : KanHomotopyCategory.classOf (X := P) (Y := C) i ≫
+      KanHomotopyCategory.classOf (X := C) (Y := P) r = 𝟙 _ := by
+    rw [← KanHomotopyCategory.classOf_comp, ← KanHomotopyCategory.classOf_id]
+    exact congrArg _ (stdSimplex.isTerminalObj₀.hom_ext _ _)
+  have h₃ : IsIso (KanHomotopyCategory.classOf (X := P) (Y := C) i ≫
+      KanHomotopyCategory.classOf (X := C) (Y := P) r) := by
+    rw [h₂]
+    infer_instance
+  exact (KanHomotopyCategory.isIso_classOf_iff_hasSimplicialHomotopyInverse (X := P) (Y := C) i).1
+    (IsIso.of_isIso_comp_right _ (KanHomotopyCategory.classOf (X := C) (Y := P) r))
+
+private theorem bijective_mapπ₀_sphereOfSimplex [X.KanComplex] :
+    Function.Bijective (mapπ₀ (sphereOfSimplex X n x)) := by
+  have : (Δ[0] : SSet.{u}).KanComplex := kanComplex_standardPoint
+  have h := bijective_mapπ₀ (hasSimplicialHomotopyInverse_pullback_snd_of_fibration
+    (SSet.const (constHorn X n x) : (Δ[0] : SSet.{u}) ⟶ _) (pointedRestriction X n x)
+      hasSimplicialHomotopyInverse_constHorn)
+  let e := (isPullback_sphereOfSimplex (X := X) (n := n) (x := x)).isoPullback
+  have he : e.hom ≫ pullback.snd _ _ = sphereOfSimplex X n x := IsPullback.isoPullback_hom_snd _
+  have h' : mapπ₀ (sphereOfSimplex X n x) = mapπ₀ (pullback.snd _ _) ∘ mapπ₀ e.hom := by
+    funext c
+    rw [← he, mapπ₀_comp_apply]
+    rfl
+  rw [h']
+  exact h.comp ((isIso_iff_bijective (π₀Functor.map e.hom)).1 inferInstance)
+
+/-- The map `∂Δ[n + 1] ⟶ X` given by a pointed sphere. -/
+def pointedSphereMap (v : (pointedSpheres X n x : SSet.{u}) _⦋0⦌) : (∂Δ[n + 1] : SSet.{u}) ⟶ X :=
+  (functionSpaceVertexEquiv _ X).symm v.1
+
+variable (X n x) in
+/-- **Homotopy groups by pointed spheres.** The simplicial homotopy group `πₙ(X, x)` of a Kan
+complex is the set of path components of the space of maps `∂Δ[n + 1] ⟶ X` which send the last
+vertex to `x`. -/
+def equivPointedSpheres [X.KanComplex] :
+    SimplicialHomotopyGroup X n x ≃ π₀ (pointedSpheres X n x : SSet.{u}) :=
+  (equivRelativeSimplices X n x).trans (Equiv.ofBijective _ bijective_mapπ₀_sphereOfSimplex)
+
+private theorem pre_app_pointedSphere {A : SSet.{u}} (i : A ⟶ (∂Δ[n + 1] : SSet.{u}))
+    (v : (pointedSpheres X n x : SSet.{u}) _⦋0⦌) :
+    i ≫ pointedSphereMap v = (functionSpaceVertexEquiv _ X).symm
+      (((pointedSpheres X n x).ι ≫ (pre i).app X).app (op ⦋0⦌) v) := by
+  apply (functionSpaceVertexEquiv _ X).injective
+  rw [← functionSpaceVertexEquiv_pre, pointedSphereMap, Equiv.apply_symm_apply,
+    Equiv.apply_symm_apply]
+  rfl
+
+private theorem face_sphereOfSimplex (p : X.PtSimplex n x) :
+    boundary.ι (Fin.last (n + 1)) ≫
+      pointedSphereMap ((sphereOfSimplex X n x).app (op ⦋0⦌) (vertexOfPt p)) = p.map := by
+  have h : boundary.ι (Fin.last (n + 1)) = faceToBoundary.{u} n := by
+    rw [← cancel_mono (∂Δ[n + 1]).ι, boundary.ι_ι]
+    exact (Subcomplex.lift_ι _ _).symm
+  rw [h, pre_app_pointedSphere]
+  refine (congrArg (fun f ↦ (functionSpaceVertexEquiv _ X).symm (f.app (op ⦋0⦌) (vertexOfPt p)))
+    sphereOfSimplex_face).trans ?_
+  exact Equiv.symm_apply_apply _ _
+
+private theorem face_castSucc_sphereOfSimplex (p : X.PtSimplex n x) (j : Fin (n + 1)) :
+    boundary.ι j.castSucc ≫
+      pointedSphereMap ((sphereOfSimplex X n x).app (op ⦋0⦌) (vertexOfPt p)) = SSet.const x := by
+  have h : boundary.ι j.castSucc = horn.ι (Fin.last (n + 1)) j.castSucc (Fin.castSucc_ne_last j) ≫
+      hornToBoundary.{u} n := by
+    rw [← cancel_mono (∂Δ[n + 1]).ι, boundary.ι_ι, Category.assoc]
+    exact ((congrArg (_ ≫ ·) (Subcomplex.lift_ι _ _)).trans (horn.ι_ι _ _ _)).symm
+  rw [h, Category.assoc, pre_app_pointedSphere]
+  refine (congrArg (_ ≫ ·) (congrArg (fun f ↦ (functionSpaceVertexEquiv _ X).symm
+    (f.app (op ⦋0⦌) (vertexOfPt p))) sphereOfSimplex_horn)).trans ?_
+  simp
+
+/-- A pointed simplex `p` gives a pointed sphere, whose last face is `p` and whose other faces are
+constant. -/
+theorem exists_pointedSphereMap (p : X.PtSimplex n x) :
+    ∃ v : (pointedSpheres X n x : SSet.{u}) _⦋0⦌,
+      boundary.ι (Fin.last (n + 1)) ≫ pointedSphereMap v = p.map ∧
+        ∀ j : Fin (n + 1), boundary.ι j.castSucc ≫ pointedSphereMap v = SSet.const x :=
+  ⟨_, face_sphereOfSimplex p, face_castSucc_sphereOfSimplex p⟩
+
+/-- The class of a pointed simplex `p` corresponds to the pointed sphere with last face `p` and
+constant other faces. -/
+theorem equivPointedSpheres_mk [X.KanComplex] {p : X.PtSimplex n x}
+    {v : (pointedSpheres X n x : SSet.{u}) _⦋0⦌}
+    (h : boundary.ι (Fin.last (n + 1)) ≫ pointedSphereMap v = p.map)
+    (h' : ∀ j : Fin (n + 1), boundary.ι j.castSucc ≫ pointedSphereMap v = SSet.const x) :
+    equivPointedSpheres X n x (mk p) = π₀.mk v := by
+  change π₀.mk ((sphereOfSimplex X n x).app (op ⦋0⦌) (vertexOfPt p)) = _
+  refine congrArg π₀.mk (Subtype.ext ((functionSpaceVertexEquiv _ X).symm.injective ?_))
+  refine boundary.hom_ext fun j ↦ ?_
+  induction j using Fin.lastCases with
+  | last => exact (face_sphereOfSimplex p).trans h.symm
+  | cast j => exact (face_castSucc_sphereOfSimplex p j).trans (h' j).symm
+
+/-- **Null-homotopic spheres.** A pointed sphere which is homotopic to a constant map, by a homotopy
+that may move the base point, represents the neutral element. -/
+theorem eq_equivPointedSpheres_one [X.KanComplex] {d : π₀ (pointedSpheres X n x : SSet.{u})}
+    {y : X _⦋0⦌} (h : mapπ₀ (pointedSpheres X n x).ι d = simplicialMapClass (SSet.const y)) :
+    d = equivPointedSpheres X n x 1 := by
+  obtain ⟨g, rfl⟩ := (equivPointedSpheres X n x).surjective d
+  induction g using induction_on with | h p =>
+  obtain ⟨v, hv, hv'⟩ := exists_pointedSphereMap p
+  rw [equivPointedSpheres_mk hv hv'] at h
+  have h₁ : simplicialMapClass (pointedSphereMap v) = simplicialMapClass (SSet.const y) := by
+    refine Eq.trans ?_ h
+    exact congrArg π₀.mk (Equiv.apply_symm_apply _ _)
+  obtain ⟨f, hf⟩ := (exists_simplex_extension_iff_simplicialMapClass_eq_const _).2 ⟨y, h₁⟩
+  refine congrArg _ (mk_eq_mk_of_relStruct (p := .const) ⟨f, ?_, ?_, fun j hj ↦ ?_,
+    fun j hj ↦ ?_⟩).symm
+  · rw [← boundary.ι_ι, Category.assoc, hf, hv']
+    simp
+  · rw [Fin.succ_last, ← boundary.ι_ι, Category.assoc, hf, hv]
+  · obtain ⟨j, rfl⟩ := Fin.eq_castSucc_of_ne_last (hj.trans (Fin.castSucc_lt_last _)).ne
+    rw [← boundary.ι_ι, Category.assoc, hf, hv']
+  · rw [Fin.succ_last] at hj
+    exact ((Fin.le_last j).not_gt hj).elim
 
 end SimplicialHomotopyGroup
+
+end
 
 end HigherToposTheory

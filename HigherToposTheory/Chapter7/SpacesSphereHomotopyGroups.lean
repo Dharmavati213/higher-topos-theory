@@ -5,7 +5,7 @@ public import HigherToposTheory.Chapter6.SphereHomotopyGroupsInfinityTopos
 public import HigherToposTheory.Chapter7.InfinityToposPoints
 public import HigherToposTheory.Chapter7.LocalSurjectivityOnSections
 public import HigherToposTheory.Chapter7.PullbackSquareFibres
-public import HigherToposTheory.Foundations.SimplicialHomotopyFibration
+public import HigherToposTheory.Foundations.SimplicialHomotopyGroupsPointedSpheres
 import all HigherToposTheory.Chapter6.ArrowSquares
 import LeanFormalizations.Quasicategories.ArrowHomotopyFull
 import LeanFormalizations.Quasicategories.BasedKanMappingLoops
@@ -253,23 +253,6 @@ abbrev sphereMapSpace (X : KanCat.{u}) (n : ℕ) : KanCat.{u} :=
 /-- Evaluation of maps `∂Δ[n + 1] ⟶ X` at the last vertex. -/
 abbrev sphereMapEvaluation (X : KanCat.{u}) (n : ℕ) : sphereMapSpace X n ⟶ X :=
   ObjectProperty.homMk (evalAtVertex (boundaryLastVertex n) X.obj)
-
-instance fibration_evalAtVertex {K X : SSet.{u}} [X.KanComplex] (k : K _⦋0⦌) :
-    HomotopicalAlgebra.Fibration (evalAtVertex k X) := by
-  have he : lift (SSet.const (stdSimplex.obj₀Equiv.symm 0)) (𝟙 ((ihom K).obj X)) ≫
-      ((SSet.const k : (Δ[0] : SSet.{u}) ⟶ K) ▷ _) = lift (SSet.const k) (𝟙 _) := by
-    apply CartesianMonoidalCategory.hom_ext <;> simp
-  have h : (pre (SSet.const k : (Δ[0] : SSet.{u}) ⟶ K)).app X ≫
-      (LeanFormalizations.Quasicategories.pointCotensorNatIso.app X).hom = evalAtVertex k X := by
-    have h₁ := comp_evalAtVertex (stdSimplex.obj₀Equiv.symm 0)
-      ((pre (SSet.const k : (Δ[0] : SSet.{u}) ⟶ K)).app X)
-    rw [uncurry_pre, ← Category.assoc, he] at h₁
-    exact (congrArg (_ ≫ ·)
-      (LeanFormalizations.Quasicategories.pointCotensorNatIso_hom_app X)).trans h₁
-  have : Mono (SSet.const k : (Δ[0] : SSet.{u}) ⟶ K) :=
-    stdSimplex.isTerminalObj₀.mono_from _
-  rw [← h]
-  infer_instance
 
 /-- The space of maps `∂Δ[n + 1] ⟶ X` sending the last vertex to `x`. -/
 abbrev pointedSphereMapSpace (X : KanCat.{u}) (n : ℕ) (x : X.obj _⦋0⦌) : KanCat.{u} :=
