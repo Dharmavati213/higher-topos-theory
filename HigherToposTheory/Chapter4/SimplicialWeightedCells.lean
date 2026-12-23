@@ -21,17 +21,19 @@ variable {D : Type a} [Category.{h} D] [EnrichedOrdinaryCategory SSet.{s} D]
 
 /-- The weight is the canonical simplicial hom from the generator to the input arrow. -/
 abbrev squareWeight {A B : D} (i : A ⟶ B) (f : Arrows D) : SSet.{s} :=
-  diagramHom (arrowDiagram i) f
+  diagramEnrichedHom (arrowDiagram i).toEnrichedFunctor f.toEnrichedFunctor
 
 /-- The universal top edge of the tensor square. -/
 def cellTop (T : EnrichedTensors SSet.{s} D) {A B : D} (i : A ⟶ B) (f : Arrows D) :
     T.tensor A (squareWeight i f) ⟶ f.toEnrichedFunctor.obj .source :=
-  (T.homEquiv A _ _).symm (diagramHomπ (arrowDiagram i) f .source)
+  (T.homEquiv A _ _).symm (diagramEnrichedHomProjection (arrowDiagram i).toEnrichedFunctor
+      f.toEnrichedFunctor .source)
 
 /-- The universal bottom edge of the tensor square. -/
 def cellBottom (T : EnrichedTensors SSet.{s} D) {A B : D} (i : A ⟶ B) (f : Arrows D) :
     T.tensor B (squareWeight i f) ⟶ f.toEnrichedFunctor.obj .target :=
-  (T.homEquiv B _ _).symm (diagramHomπ (arrowDiagram i) f .target)
+  (T.homEquiv B _ _).symm (diagramEnrichedHomProjection (arrowDiagram i).toEnrichedFunctor
+      f.toEnrichedFunctor .target)
 
 set_option backward.isDefEq.respectTransparency false in
 /-- Tensor the two boundaries of the universal simplicial square. -/

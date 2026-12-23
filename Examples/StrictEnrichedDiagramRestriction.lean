@@ -139,10 +139,12 @@ private theorem restricted_eq (b : Bool) :
   rw [evaluate_map_app]
   have hc := congr($(EnrichedFunctorCategory.diagram_eId_π
     diagram.obj ((labelSimplex b).obj x)).app n PUnit.unit)
-  change (EnrichedFunctorCategory.diagramHomπ diagram.obj diagram.obj ((labelSimplex b).obj x)).app n
+  change (EnrichedFunctorCategory.diagramEnrichedHomProjection diagram.obj.toEnrichedFunctor
+      diagram.obj.toEnrichedFunctor ((labelSimplex b).obj x)).app n
       (idAt n diagram.obj) = idAt n ((labelSimplex b).obj x) at hc
   change compAt
-    ((EnrichedFunctorCategory.diagramHomπ diagram.obj diagram.obj ((labelSimplex b).obj x)).app n
+    ((EnrichedFunctorCategory.diagramEnrichedHomProjection diagram.obj.toEnrichedFunctor
+        diagram.obj.toEnrichedFunctor ((labelSimplex b).obj x)).app n
       (idAt n diagram.obj))
     (((labelSimplex b).map x y).app n f) = ((labelSimplex b).map x y).app n f
   rw [hc]
