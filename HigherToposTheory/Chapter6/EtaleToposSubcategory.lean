@@ -6,8 +6,6 @@ public import HigherToposTheory.Chapter7.GeometricMorphismClasses
 
 import HigherToposTheory.Chapter1.EquivalenceCore
 import HigherToposTheory.Chapter1.HomotopyGroupoids
-import HigherToposTheory.Chapter2.LeftFibrationEquivalences
-import HigherToposTheory.Chapter6.GeometricMorphismUniqueness
 import all HigherToposTheory.Chapter7.GeometricMorphismClasses
 import LeanFormalizations.Quasicategories.HomotopyCategoryEdges
 import LeanFormalizations.Quasicategories.HomotopyPullbackConservativity
@@ -57,8 +55,8 @@ namespace HigherToposTheory
 
 /-- An edge lies in the subcategory of `C` given by a class `W` of morphisms of the homotopy
 category if and only if its class lies in `W`. -/
-theorem edge_mem_wideHomotopySubcategory_iff {C : SSet.{u}} (W : MorphismProperty C.HomotopyCategory)
-    [W.IsMultiplicative] {x y : C _⦋0⦌} (e : Edge x y) :
+theorem edge_mem_wideHomotopySubcategory_iff {C : SSet.{u}}
+    (W : MorphismProperty C.HomotopyCategory) [W.IsMultiplicative] {x y : C _⦋0⦌} (e : Edge x y) :
     e.edge ∈ (wideHomotopySubcategory C W).obj (op ⦋1⦌) ↔ W (homMk e) := by
   have hcongr {a b a' b' : C _⦋0⦌} (k : Edge a b) (k' : Edge a' b') (hk : k.edge = k'.edge)
       (h : W (homMk k)) : W (homMk k') := by
@@ -161,7 +159,8 @@ theorem rTopEtaleHom_homMk_iff (e : Edge v w) :
       IsEtaleRightGeometricMorphism.{u, u + 1} (edgePushforward e) := by
   refine ⟨?_, fun h ↦ ⟨e, rfl, h⟩⟩
   rintro ⟨e', h, h'⟩
-  exact (isEtaleRightGeometricMorphism_iff_of_areHomotopic ((homMk_eq_homMk_rTop_iff e' e).1 h)).1 h'
+  exact (isEtaleRightGeometricMorphism_iff_of_areHomotopic
+    ((homMk_eq_homMk_rTop_iff e' e).1 h)).1 h'
 
 /-- Étale geometric morphisms contain the identities and are stable under composition. -/
 instance isMultiplicative_rTopEtaleHom : rTopEtaleHom.{u}.IsMultiplicative where
