@@ -23,7 +23,7 @@ import all LeanFormalizations.Quasicategories.RepresentableColimitCocones
 # Structural properties of the join mapping bridge
 
 This module establishes the two remaining structural properties of the two-object
-bridge `D = joinMappingBridge p q` of [HTT Proposition 4.1.1.6, April 9, 2017,
+bridge `D = joinMappingBridge p q` of [HTT Remark 4.1.1.6, April 9, 2017,
 printed p. 225](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=243):
 
 1. **Dual mapping-space identification**:
@@ -348,7 +348,7 @@ private theorem joinMappingBridgeOpIso_inv_rightVertex :
     (NatTrans.congr_app (joinMappingBridgeOpIso p q).hom_inv_id (op ⦋0⦌)) _
 
 /-- Strict natural isomorphism `N^op = (joinRightMapping p q).op ≅ Hom^R_{D^op}(y, x)`
-(HTT Proposition 4.1.1.6, printed p. 225). -/
+(HTT Remark 4.1.1.6, printed p. 225). -/
 def joinRightMappingOpIsoBridgeOpRightMapping :
     (joinRightMapping p q).op ≅
       rightMappingSpace (C := (joinMappingBridge p q).op)
@@ -599,7 +599,7 @@ theorem leftMappingSpaceIsoOpRightMappingSpace_naturality {X Y : SSet.{u}}
   erw [hrnat]
   rw [Iso.inv_hom_id_assoc]
 
-/-- Strict natural isomorphism `N = joinRightMapping p q ≅ Hom^L_D(x, y)` (HTT Proposition 4.1.1.6,
+/-- Strict natural isomorphism `N = joinRightMapping p q ≅ Hom^L_D(x, y)` (HTT Remark 4.1.1.6,
 printed p. 225). -/
 def joinRightMappingIsoBridgeLeftMapping :
     joinRightMapping p q ≅
@@ -1918,7 +1918,7 @@ private theorem innerHornFilling_surjective_zero [C.Quasicategory] {n : ℕ} {i 
   rw [hre, hext_face u hu]
   rfl
 
-/-- **HTT Proposition 4.1.1.6 (quasicategory property of the bridge `D`)**:
+/-- **HTT Remark 4.1.1.6 (quasicategory property of the bridge `D`)**:
 if `C` is a quasicategory, then `D = joinMappingBridge p q` is a quasicategory. -/
 theorem quasicategory_joinMappingBridge [C.Quasicategory] :
     (joinMappingBridge p q).Quasicategory := by

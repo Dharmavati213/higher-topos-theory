@@ -1490,6 +1490,7 @@ example : List Lean.Name :=
     ``HigherToposTheory.joinLeftMappingIsoBridgeRightMapping,
     ``HigherToposTheory.joinRightMappingIsoBridgeLeftMapping,
     ``HigherToposTheory.no_cosimplicial_rev_rightMappingWeight_to_stdSimplex,
+    ``HigherToposTheory.no_cosimplicial_rightMappingWeight_to_rev,
     ``HigherToposTheory.joinMappingChainMiddle,
     ``HigherToposTheory.joinMappingChainArrow1,
     ``HigherToposTheory.joinMappingChainArrow2,

@@ -12,7 +12,7 @@ import HigherToposTheory.Chapter1.CoherentRealizationOpposite
 
 For arbitrary diagrams `p : K ⟶ C` and `q : L ⟶ C` in `SSet.{u}`, let
 `D := joinMappingBridge p q` be the two-object simplicial set of
-[HTT Proposition 4.1.1.6, April 9, 2017, printed p. 225](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=243),
+[HTT Remark 4.1.1.6, April 9, 2017, printed p. 225](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=243),
 with vertices `x := joinMappingBridgeLeftVertex p q` and `y := joinMappingBridgeRightVertex p q`.
 Write `M := joinLeftMapping p q` and `N := joinRightMapping p q`.
 
@@ -23,17 +23,22 @@ yields the two arrows
 $$M \xleftarrow{\;\text{arrow1}\;} |M|_{Q^\bullet} \xrightarrow{\;\text{arrow2}\;}
   \operatorname{Hom}_{\mathfrak{C}[D]}(x, y).$$
 
-In the right half, `N.op ≅ Hom^R_{D.op}(y, x)` (`joinRightMappingOpIsoBridgeOpRightMapping`)
-and `Hom_{\mathfrak{C}[D.op]}(y, x) ≅ Hom_{\mathfrak{C}[D]}(x, y)`
-(`coherentRealizationOpHomIso`, which reverses the category direction without taking `.op`
-of the simplicial Hom object). Thus applying `|-|_{Q^\bullet}` to `N.op` lands directly in
-`Hom_{\mathfrak{C}[D]}(x, y)`, while its projection lands in `N.op` rather than `N`:
+In the right half, the book prints `Hom_{C[D]}(x, y) ← |N|_{Q•} → N`, whereas here the printed |N|_{Q•} is replaced by Sd(N), because Q• has no cosimplicial map to its reversal (`no_cosimplicial_rightMappingWeight_to_rev`).
+More precisely, the printed projection `|N|_{Q•} ⟶ N` does exist (`coherentRightMappingProjection`),
+but constructing the arrow into `Hom_{C[D]}(x, y)` from `N` requires reversing the cosimplicial
+weight: `N.op ≅ Hom^R_{D.op}(y, x)` (`joinRightMappingOpIsoBridgeOpRightMapping`) and
+`Hom_{\mathfrak{C}[D.op]}(y, x) ≅ Hom_{\mathfrak{C}[D]}(x, y)` (`coherentRealizationOpHomIso`,
+which reverses the category direction without taking `.op` of the simplicial Hom object). Thus
+applying `|-|_{Q^\bullet}` to `N.op` lands directly in `Hom_{\mathfrak{C}[D]}(x, y)`, while its
+projection lands in `N.op` rather than `N`:
 $$N^{\mathrm{op}} \xleftarrow{\;\text{rightOpArrow4}\;} |N^{\mathrm{op}}|_{Q^\bullet}
   \xrightarrow{\;\text{rightOpArrow3}\;} \operatorname{Hom}_{\mathfrak{C}[D]}(x, y).$$
-Moreover, `no_cosimplicial_rev_rightMappingWeight_to_stdSimplex` proves that no cosimplicial map
-`SimplexCategory.rev ⋙ rightMappingCoherentWeight ⟶ SSet.stdSimplex` exists: at `⦋1⦌`
-reversing the cosimplicial direction sends the nondegenerate 1-simplex of `Q^1 ≅ Δ[1]`
-from `1` to `0`, which cannot be realized by an order-preserving map into `Δ[1]`.
+`no_cosimplicial_rev_rightMappingWeight_to_stdSimplex` proves that no cosimplicial map
+`SimplexCategory.rev ⋙ rightMappingCoherentWeight ⟶ SSet.stdSimplex` exists (at `⦋1⦌` reversing
+the cosimplicial direction sends the nondegenerate 1-simplex of `Q^1 ≅ Δ[1]` from `1` to `0`, which
+cannot be realized by an order-preserving map into `Δ[1]`), and
+`no_cosimplicial_rightMappingWeight_to_rev` deduces that no cosimplicial map
+`rightMappingCoherentWeight ⟶ SimplexCategory.rev ⋙ rightMappingCoherentWeight` exists.
 
 Because barycentric subdivision `SSet.sd` is naturally self-dual (`sdOpNatIso : SSet.sd ≅
 SSet.opFunctor ⋙ SSet.sd`) and admits the canonical quotient map
@@ -431,6 +436,32 @@ theorem no_cosimplicial_rev_rightMappingWeight_to_stdSimplex :
   rw [hf0, hf1] at hmono
   exact (by decide : ¬ ((1 : Fin 2) ≤ 0)) hmono
 
+/-- Combinatorial obstruction on the right half: there is NO cosimplicial natural transformation
+`rightMappingCoherentWeight ⟶ SimplexCategory.rev ⋙ rightMappingCoherentWeight`.
+
+In the right half of HTT Remark 4.1.1.6, the printed |N|_{Q•} is replaced by Sd(N), because Q• has
+no cosimplicial map to its reversal: while `|N|_{Q•} ⟶ N` exists via
+`coherentRightMappingProjection`, mapping `|N|_{Q•}` into `Hom_{C[D]}(x, y)` would require a
+cosimplicial map from `Q•` to its reversal, contradicting
+`no_cosimplicial_rev_rightMappingWeight_to_stdSimplex` upon composing with the projection on
+representables. -/
+theorem no_cosimplicial_rightMappingWeight_to_rev :
+    IsEmpty
+      (rightMappingCoherentWeight coherentRealization.{u} coherentRealizationObjectsIso.{u} ⟶
+        SimplexCategory.rev ⋙
+          rightMappingCoherentWeight coherentRealization.{u} coherentRealizationObjectsIso.{u}) :=
+  let W := rightMappingCoherentWeight coherentRealization.{u} coherentRealizationObjectsIso.{u}
+  let maxProj : W ⟶ SSet.stdSimplex.{u} :=
+    (rightMappingRealizationStdSimplexIso coherentRealization.{u}
+        coherentRealizationObjectsIso.{u}).inv ≫
+      Functor.whiskerLeft SSet.stdSimplex.{u} coherentRightMappingProjection.{u} ≫
+      (Functor.rightUnitor SSet.stdSimplex.{u}).hom
+  ⟨fun β ↦
+    no_cosimplicial_rev_rightMappingWeight_to_stdSimplex.{u}.false
+      (Functor.whiskerLeft SimplexCategory.rev β ≫ (Functor.associator _ _ _).inv ≫
+        Functor.whiskerRight SimplexCategory.revCompRevIso.hom W ≫
+        (Functor.leftUnitor _).hom ≫ maxProj)⟩
+
 end Obstruction
 
 section FourArrowChain
@@ -472,15 +503,19 @@ def joinMappingChainRightOpArrow4 :
     rightMappingRealization.{u}.obj (joinRightMapping p q).op ⟶ (joinRightMapping p q).op :=
   coherentRightMappingProjection.{u}.app (joinRightMapping p q).op
 
-/-- Arrow 3 of the HTT 4.1.1.6 chain in `SSet.{u}`: `Sd(N) ⟶ Hom_{C[D]}(x, y)`,
-factoring through `Sd(N) ≅ Sd(N^op) ⟶ |N^op|_{Q•} ⟶ Hom_{C[D]}(x, y)`. -/
+/-- Arrow 3 of the HTT Remark 4.1.1.6 chain in `SSet.{u}`: `Sd(N) ⟶ Hom_{C[D]}(x, y)`,
+factoring through `Sd(N) ≅ Sd(N^op) ⟶ |N^op|_{Q•} ⟶ Hom_{C[D]}(x, y)`.
+Here the printed |N|_{Q•} is replaced by Sd(N), because Q• has no cosimplicial map to its reversal
+(`no_cosimplicial_rightMappingWeight_to_rev`). -/
 def joinMappingChainArrow3 :
     SSet.sd.{u}.obj (joinRightMapping p q) ⟶ joinMappingChainMiddle p q :=
   sdOpNatIso.{u}.hom.app (joinRightMapping p q) ≫
     sdToRightMappingRealization.{u}.app (joinRightMapping p q).op ≫
     joinMappingChainRightOpArrow3 p q
 
-/-- Arrow 4 of the HTT 4.1.1.6 chain in `SSet.{u}`: `Sd(N) ⟶ N`, the last-vertex map. -/
+/-- Arrow 4 of the HTT Remark 4.1.1.6 chain in `SSet.{u}`: `Sd(N) ⟶ N`, the last-vertex map.
+Here the printed |N|_{Q•} is replaced by Sd(N), because Q• has no cosimplicial map to its reversal
+(`no_cosimplicial_rightMappingWeight_to_rev`). -/
 def joinMappingChainArrow4 :
     SSet.sd.{u}.obj (joinRightMapping p q) ⟶ joinRightMapping p q :=
   sdLastVertex.{u}.app (joinRightMapping p q)
@@ -721,7 +756,7 @@ theorem kanObjUnitIso_naturality {X Y : KanHomotopyCategory.{u}} (f : X.obj ⟶ 
     (kanReplacementUnit.naturality f)
 
 /-- The isomorphism `kanJoinLeftMapping p q ≅ kanJoinRightMapping p q` in `KanHomotopyCategory`
-induced by the four-arrow weak-equivalence chain of HTT Proposition 4.1.1.6. -/
+induced by the four-arrow weak-equivalence chain of HTT Remark 4.1.1.6. -/
 def joinMappingFourArrowIso [C.Quasicategory] :
     kanJoinLeftMapping p q ≅ kanJoinRightMapping p q := by
   haveI : IsIso (toKanHomotopyCategory.map (joinMappingChainArrow1 p q)) :=

@@ -23,7 +23,7 @@ import all LeanFormalizations.Quasicategories.MappingSpaceTransport
 This module proves that for any quasicategory `C` and any diagrams `p : K ⟶ C`, `q : L ⟶ C`,
 the canonical isomorphism `joinMappingFourArrowIso p q : kanJoinLeftMapping p q ≅ kanJoinRightMapping p q`
 produced by the four-arrow weak-equivalence chain of
-[HTT Proposition 4.1.1.6, April 9, 2017, printed p. 225](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=243)
+[HTT Remark 4.1.1.6, April 9, 2017, printed p. 225](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=243)
 agrees strictly in `KanHomotopyCategory` with the cylinder-comparison isomorphism
 `joinMappingHomotopyIso p q` of `NaturalJoinMappingComparison`:
 
@@ -2518,7 +2518,7 @@ theorem rightToLeftFourArrowIso_eq_rightLeftMappingIsoBook {D : SSet.{u}} [D.Qua
     @rightToLeftFourArrowIso_eq_rightLeftMappingIsoBook_nerve E hKan
       (η.app (op ⦋0⦌) x) (η.app (op ⦋0⦌) y)]
 
-/-- **HTT Proposition 4.1.1.6 compatibility with `NaturalJoinMappingComparison`**:
+/-- **HTT Remark 4.1.1.6 compatibility with `NaturalJoinMappingComparison`**:
 for any quasicategory `C` and any diagrams `p : K ⟶ C`, `q : L ⟶ C`, the isomorphism
 `joinMappingFourArrowIso p q : kanJoinLeftMapping p q ≅ kanJoinRightMapping p q` in
 `KanHomotopyCategory` induced by the four-arrow weak-equivalence chain agrees strictly with

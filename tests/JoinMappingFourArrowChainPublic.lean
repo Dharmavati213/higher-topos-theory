@@ -32,6 +32,7 @@ example : List Lean.Name :=
     ``HigherToposTheory.simplicialGeometricWeakEquivalences_sdToRightMappingRealization,
     ``HigherToposTheory.simplicialGeometricWeakEquivalences_sdLastVertex,
     ``HigherToposTheory.no_cosimplicial_rev_rightMappingWeight_to_stdSimplex,
+    ``HigherToposTheory.no_cosimplicial_rightMappingWeight_to_rev,
     ``HigherToposTheory.joinMappingChainMiddle,
     ``HigherToposTheory.joinMappingChainArrow1,
     ``HigherToposTheory.joinMappingChainArrow2,

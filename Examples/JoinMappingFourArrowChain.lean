@@ -9,14 +9,15 @@ Non-trivial examples for HTT Remark 4.1.1.6 (`JoinMappingBridge`, `JoinMappingBr
 
 1. The first and last edges `firstEdge, lastEdge : Δ[1] ⟶ Δ[3]` exhibit a non-trivial
    quasicategory bridge `D = joinMappingBridge firstEdge lastEdge` with two distinct vertices,
-   non-empty join mapping spaces, four geometric weak equivalences, and strict compatibility
+   four geometric weak equivalences, and strict compatibility
    `joinMappingFourArrowIso firstEdge lastEdge = joinMappingHomotopyIso firstEdge lastEdge`.
 2. Precomposing `firstEdge` and `lastEdge` with vertices `Δ[0] ⟶ Δ[1]` yields concrete
    simultaneous diagram-change naturality squares for all four arrows and the induced
    homotopy-category isomorphism.
 3. Terminal discriminator: when `C = Δ[0]`, the projection `D ⟶ Δ[1]` is an isomorphism.
-4. Explicit combinatorial obstruction: no cosimplicial map `SimplexCategory.rev ⋙ Q• ⟶ Δ•`
-   exists, certifying the `Sd(N)` / `N^op` right-half duality design.
+4. Explicit combinatorial obstructions: no cosimplicial map `SimplexCategory.rev ⋙ Q• ⟶ Δ•`
+   and no cosimplicial map `Q• ⟶ SimplexCategory.rev ⋙ Q•` exist, certifying why the printed
+   |N|_{Q•} is replaced by Sd(N).
 -/
 
 open CategoryTheory CategoryTheory.Limits SSet
@@ -107,13 +108,18 @@ example (p q : (Δ[1] : SSet.{0}) ⟶ Δ[0]) :
     IsIso (joinMappingBridgeProjection p q) :=
   isIso_joinMappingBridgeProjection_of_isTerminal p q stdSimplex.isTerminalObj₀
 
-/-- Combinatorial obstruction witness: there is no cosimplicial natural transformation
-`SimplexCategory.rev ⋙ rightMappingCoherentWeight ⟶ stdSimplex.{0}`. -/
+/-- Combinatorial obstruction witnesses: there is no cosimplicial natural transformation
+`SimplexCategory.rev ⋙ rightMappingCoherentWeight ⟶ stdSimplex.{0}` and no cosimplicial natural
+transformation `rightMappingCoherentWeight ⟶ SimplexCategory.rev ⋙ rightMappingCoherentWeight`. -/
 example :
     IsEmpty (SimplexCategory.rev ⋙
       rightMappingCoherentWeight coherentRealization.{0} coherentRealizationObjectsIso.{0} ⟶
-      SSet.stdSimplex.{0}) :=
-  no_cosimplicial_rev_rightMappingWeight_to_stdSimplex.{0}
+      SSet.stdSimplex.{0}) ∧
+    IsEmpty (rightMappingCoherentWeight coherentRealization.{0} coherentRealizationObjectsIso.{0} ⟶
+      SimplexCategory.rev ⋙
+        rightMappingCoherentWeight coherentRealization.{0} coherentRealizationObjectsIso.{0}) :=
+  ⟨no_cosimplicial_rev_rightMappingWeight_to_stdSimplex.{0},
+    no_cosimplicial_rightMappingWeight_to_rev.{0}⟩
 
 end
 
