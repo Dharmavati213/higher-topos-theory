@@ -1,7 +1,7 @@
 module
 
 public import HigherToposTheory.Chapter4.RelativeColimitMappingFibers
-public import HigherToposTheory.Chapter3.CartesianClassifierCoefficientComparison
+public import HigherToposTheory.Chapter3.CartesianClassifierLimitSections
 public import HigherToposTheory.Chapter2.RightMappingComparison
 import HigherToposTheory.Chapter4.CategoricalEquivalenceConverse
 import HigherToposTheory.Chapter4.RightMappingComparisonConsequences
@@ -35,14 +35,18 @@ quasicategory `K` with that step as an explicit hypothesis.
   is a homotopy equivalence (`isPRelativeColimitDiagram_coneSection_iff`). This uses the relative
   mapping-space criterion
   `isPRelativeColimitDiagram_iff_colimitMappingSpaceComposition_of_baseFibers`.
-* **HTT Lemma 6.3.3.6 given the transport step**
-  (`isPRelativeColimitDiagram_of_isCartesianSection_of_transport`). HTT Proposition 3.3.3.1 makes
-  the restriction `C̄ ⟶ C` from Cartesian sections over `K ⋆ Δ⁰` to Cartesian sections over `K`
-  a categorical equivalence, hence fully faithful on right mapping spaces. The remaining step of
-  the printed proof is isolated as `CartesianSectionMappingTransport`. It is the commutative
-  square in `H` relating the comparison of the second item to the restriction of mapping spaces
-  of Cartesian sections, whose vertical maps are equivalences by HTT Proposition 2.4.4.2 applied
-  to a `p`-Cartesian transformation `g ⟶ δ x`. It is not proved here.
+* **Cartesian transport along the cone** (`exists_cartesianConeSection_value`). Every vertex `x`
+  over the cone point is the value at the cone point of a Cartesian section `g`, since evaluation
+  at the cone point is a trivial Kan fibration on Cartesian sections.
+* **HTT Lemma 6.3.3.6 given the comparison step**
+  (`isPRelativeColimitDiagram_of_isCartesianSection_of_comparison`). HTT Proposition 3.3.3.1
+  makes the restriction `C̄ ⟶ C` from Cartesian sections over `K ⋆ Δ⁰` to Cartesian sections over
+  `K` a categorical equivalence, hence fully faithful on right mapping spaces. The remaining step
+  of the printed proof is isolated as `CartesianSectionMappingComparison`, stated for any
+  Cartesian section `g` with value `x` at the cone point. It is the commutative square in `H`
+  relating the comparison of the second item to the restriction of mapping spaces of Cartesian
+  sections, whose vertical maps are equivalences by HTT Proposition 2.4.4.2 applied to the
+  `p`-Cartesian transformation `g ⟶ δ x`. It is not proved here.
 
 The printed statement allows `K` to be an arbitrary simplicial set and reduces to a
 quasicategory by HTT Corollary 3.3.1.2. Only the quasicategory case is stated here.
@@ -388,38 +392,82 @@ abbrev cartesianConeSectionVertex {K X : SSet.{u}} (p : X ⟶ simplicialRightCon
       (coneNaturalFibration p hp) : SSet.{u}) _⦋0⦌ :=
   SSet.yonedaEquiv (MarkedSSet.flatMapOverVertexEquiv _ _ (cartesianConeSection p hp s hs hcart))
 
-/-- **The transport step of the printed proof of HTT Lemma 6.3.3.6**, which this module does
-not prove. For a vertex `x` over the cone point there is a Cartesian section `g` (in the
-printed proof, the source of a `p`-Cartesian transformation `α : g ⟶ δ x`, HTT Proposition
-2.4.4.2) such that the comparison `θ : Map_X(s̄(∞), x) ⟶ Map_{Fun(K, X)}(s, δ x)` is a homotopy
-equivalence whenever the restriction `θ₀ : Map_{C̄}(s̄, g) ⟶ Map_C(s, g|_K)` of mapping spaces
-of Cartesian sections is one. This is the commutative square in `H` of the printed proof,
-whose vertical maps are equivalences. -/
-@[expose] def CartesianSectionMappingTransport : Prop :=
+/-- A vertex `x` of `X` over the cone point, as a map `{∞}♯ ⟶ X♮` over `(K ⋆ Δ⁰)♯`. -/
+def coneVertexSection {K X : SSet.{u}} (p : X ⟶ simplicialRightCone K)
+    (hp : IsCartesianFibration p) (x : X _⦋0⦌)
+    (hx : p.app (op ⦋0⦌) x = simplicialRightConeVertex K) :
+    MarkedSSet.sharpDiagram (rightConePointMap K) ⟶ coneNaturalFibration p hp :=
+  Over.homMk ⟨SSet.const x, fun {e} _ ↦ by
+    change e ≫ (SSet.const x : _ ⟶ X) ∈ (MarkedSSet.natural p hp).marked
+    rw [SSet.comp_const]
+    exact (MarkedSSet.natural p hp).const_mem x⟩ (by
+    apply MarkedSSet.Hom.ext
+    change SSet.const x ≫ p = SSet.const (simplicialRightConeVertex K)
+    rw [SSet.const_comp, hx])
+
+/-- The vertex of `Map♭_{K▷}({∞}♯, X♮)` given by a vertex `x` of `X` over the cone point. -/
+abbrev coneVertexSectionVertex {K X : SSet.{u}} (p : X ⟶ simplicialRightCone K)
+    (hp : IsCartesianFibration p) (x : X _⦋0⦌)
+    (hx : p.app (op ⦋0⦌) x = simplicialRightConeVertex K) :
+    (MarkedSSet.flatMapOver (MarkedSSet.sharpDiagram (rightConePointMap K))
+      (coneNaturalFibration p hp) : SSet.{u}) _⦋0⦌ :=
+  SSet.yonedaEquiv (MarkedSSet.flatMapOverVertexEquiv _ _ (coneVertexSection p hp x hx))
+
+/-- **Cartesian transport along the cone.** Every vertex `x` of `X` over the cone point is the
+value at the cone point of a Cartesian section `g` of `p`: evaluation at the cone point
+`C̄ ⟶ Map♭_{K▷}({∞}♯, X♮)` is a trivial Kan fibration, because `{∞}♯ ⟶ (K ⋆ Δ⁰)♯` is marked
+anodyne. In the printed proof of HTT Lemma 6.3.3.6 this `g` is the source of the `p`-Cartesian
+transformation `α : g ⟶ δ x`. -/
+theorem exists_cartesianConeSection_value {K X : SSet.{u}} (p : X ⟶ simplicialRightCone K)
+    (hp : IsCartesianFibration p) (x : X _⦋0⦌)
+    (hx : p.app (op ⦋0⦌) x = simplicialRightConeVertex K) :
+    ∃ g : (MarkedSSet.flatMapOver (MarkedSSet.sharpDiagram (𝟙 (simplicialRightCone K)))
+      (coneNaturalFibration p hp) : SSet.{u}) _⦋0⦌,
+      (MarkedSSet.flatMapOverPrecomp (rightConePointSection K) (coneNaturalFibration p hp)).app
+        (op ⦋0⦌) g = coneVertexSectionVertex p hp x hx := by
+  obtain ⟨t, ht⟩ := exists_section_of_trivialKanFibrations
+    (MarkedSSet.trivialKanFibrations_flatMapOverPrecomp (rightConePointSection K)
+      (markedAnodyne_rightConePointSection K)
+      (Y := coneNaturalFibration p hp) (MarkedSSet.rlp_markedAnodyne_naturalHom hp))
+  refine ⟨t.app (op ⦋0⦌) (coneVertexSectionVertex p hp x hx), ?_⟩
+  exact congrArg (fun f ↦ f.app (op ⦋0⦌) (coneVertexSectionVertex p hp x hx)) ht
+
+/-- **The comparison step of the printed proof of HTT Lemma 6.3.3.6**, which this module does
+not prove. Let `x` be a vertex of `X` over the cone point and let `g` be a Cartesian section of
+`p` with value `x` at the cone point (one exists by `exists_cartesianConeSection_value`). Then
+the comparison `θ : Map_X(s̄(∞), x) ⟶ Map_{Fun(K, X)}(s, δ x)` is a homotopy equivalence
+whenever the restriction `θ₀ : Map_{C̄}(s̄, g) ⟶ Map_C(s, g|_K)` of mapping spaces of Cartesian
+sections is one. In the printed proof this is the commutative square in `H` whose vertical
+maps are composition with the `p`-Cartesian transformation `α : g ⟶ δ x` given by `g` on the
+edges to the cone point; HTT Proposition 2.4.4.2 makes them equivalences. -/
+@[expose] def CartesianSectionMappingComparison : Prop :=
   ∀ {K X : SSet.{u}} [K.Quasicategory] [X.Quasicategory] (p : X ⟶ simplicialRightCone K)
     (hp : IsCartesianFibration p) (s : simplicialRightCone K ⟶ X) (hs : s ≫ p = 𝟙 _)
     (hcart : ∀ e : (Δ[1] : SSet.{u}) ⟶ simplicialRightCone K, IsCartesianEdge p (e ≫ s))
-    (x : X _⦋0⦌), p.app (op ⦋0⦌) x = simplicialRightConeVertex K →
-    ∃ g : (MarkedSSet.flatMapOver (MarkedSSet.sharpDiagram (𝟙 (simplicialRightCone K)))
-      (coneNaturalFibration p hp) : SSet.{u}) _⦋0⦌,
+    (x : X _⦋0⦌) (hx : p.app (op ⦋0⦌) x = simplicialRightConeVertex K)
+    (g : (MarkedSSet.flatMapOver (MarkedSSet.sharpDiagram (𝟙 (simplicialRightCone K)))
+      (coneNaturalFibration p hp) : SSet.{u}) _⦋0⦌),
+    (MarkedSSet.flatMapOverPrecomp (rightConePointSection K) (coneNaturalFibration p hp)).app
+        (op ⦋0⦌) g = coneVertexSectionVertex p hp x hx →
       HasSimplicialHomotopyInverse (rightMappingSpaceMap (cartesianConeSectionRestriction p hp)
           (cartesianConeSectionVertex p hp s hs hcart) g) →
         HasSimplicialHomotopyInverse (colimitMappingSpaceComposition s x)
 
-/-- **HTT Lemma 6.3.3.6, for a quasicategory `K`, given the transport step.** Let
+/-- **HTT Lemma 6.3.3.6, for a quasicategory `K`, given the comparison step.** Let
 `p : X ⟶ K ⋆ Δ⁰` be a Cartesian fibration classified by a colimit diagram
 `p̄ : K ⋆ Δ⁰ ⟶ Cat∞ᵒᵖ`, and let `s` be a Cartesian section of `p`. Assuming
-`CartesianSectionMappingTransport`, `s` is a `p`-colimit diagram.
+`CartesianSectionMappingComparison`, `s` is a `p`-colimit diagram.
 
 The proof follows the printed proof. HTT Proposition 3.3.3.1
 (`isColimitDiagram_iff_cartesianSectionRestriction`) makes the restriction `C̄ ⟶ C` of Cartesian
 sections a categorical equivalence, hence fully faithful, so `θ₀` is an equivalence for every
-pair of Cartesian sections. The transport step then makes `θ` an equivalence at each vertex over
-the cone point, and `isPRelativeColimitDiagram_coneSection_iff` concludes. The printed statement
+pair of Cartesian sections. For each vertex `x` over the cone point,
+`exists_cartesianConeSection_value` transports `x` to a Cartesian section `g`, the comparison
+step then makes `θ` an equivalence, and `isPRelativeColimitDiagram_coneSection_iff` concludes. The printed statement
 allows `K` to be any simplicial set and reduces to this case by HTT Corollary 3.3.1.2; that
 reduction is not carried out here. -/
-theorem isPRelativeColimitDiagram_of_isCartesianSection_of_transport
-    (H : CartesianSectionMappingTransport.{u + 1}) {K X : SSet.{u + 1}} [K.Quasicategory]
+theorem isPRelativeColimitDiagram_of_isCartesianSection_of_comparison
+    (H : CartesianSectionMappingComparison.{u + 1}) {K X : SSet.{u + 1}} [K.Quasicategory]
     (pbar : simplicialRightCone K ⟶ catInfinity.{u}.op) (hpbar : IsColimitDiagram pbar)
     (p : X ⟶ simplicialRightCone K) (hp : IsCartesianFibration p)
     (hcl : CartesianFibrationClassifiedBy (coneNaturalFibration p hp) pbar)
@@ -443,8 +491,8 @@ theorem isPRelativeColimitDiagram_of_isCartesianSection_of_transport
   have hmap :=
     (SimplicialMap.isFullyFaithful_iff_hasSimplicialHomotopyInverse_rightMappingSpaceMap _).1 hff
   refine (@isPRelativeColimitDiagram_coneSection_iff K X _ _ p hp.1 s hs).2 fun x hx ↦ ?_
-  obtain ⟨g, hg⟩ := H p hp s hs hcart x hx
-  exact hg (hmap _ g)
+  obtain ⟨g, hg⟩ := exists_cartesianConeSection_value p hp x hx
+  exact H p hp s hs hcart x hx g hg (hmap _ g)
 
 end Printed
 

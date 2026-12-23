@@ -1539,8 +1539,11 @@ example : List Lean.Name :=
 -- CartesianSectionRelativeColimits (toward HTT 6.3.3.6)
 example : List Lean.Name :=
   [``isPRelativeColimitDiagram_coneSection_iff,
-    ``isPRelativeColimitDiagram_of_isCartesianSection_of_transport,
-    ``CartesianSectionMappingTransport,
+    ``isPRelativeColimitDiagram_of_isCartesianSection_of_comparison,
+    ``CartesianSectionMappingComparison,
+    ``exists_cartesianConeSection_value,
+    ``coneVertexSection,
+    ``coneVertexSectionVertex,
     ``coneSection_baseFibers,
     ``trivialKanFibrations_coneIdentityFiberRestrict,
     ``isEmpty_coneIdentityFiber,
