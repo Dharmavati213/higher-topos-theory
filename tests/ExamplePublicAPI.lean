@@ -1569,3 +1569,13 @@ example : List Lean.Name :=
     ``WielandProfiniteSite.homogeneousCarry_not_boundary,
     ``WielandProfiniteSite.carryClass_ne_zero,
     ``WielandProfiniteSite.nontrivial_continuousH2]
+
+-- PadicHomogeneousDescent
+example : List Lean.Name :=
+  [``WielandProfiniteSite.evalPadicResolution,
+    ``WielandProfiniteSite.continuous_evalPadicResolution,
+    ``WielandProfiniteSite.evalPadicResolution_injective,
+    ``WielandProfiniteSite.evalPadicResolution_action,
+    ``WielandProfiniteSite.evalHomogeneous_translate,
+    ``WielandProfiniteSite.representationContinuousZpSet,
+    ``WielandProfiniteSite.exists_finiteLevel_homogeneous]

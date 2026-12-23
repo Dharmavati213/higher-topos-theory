@@ -1667,3 +1667,4 @@ public import HigherToposTheory.Chapter7.WielandProfiniteSite
 public import HigherToposTheory.Chapter7.PadicFiniteCochains
 public import HigherToposTheory.Chapter7.PadicCarryCocycle
 public import HigherToposTheory.Chapter7.PadicContinuousH2
+public import HigherToposTheory.Chapter7.PadicHomogeneousDescent
