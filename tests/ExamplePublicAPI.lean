@@ -1521,3 +1521,12 @@ example : List Lean.Name :=
     ``HigherToposTheory.isKappaAccessibleQuasicategory_indObjects,
     ``HigherToposTheory.IsIndKappaAccessible.isKappaAccessibleQuasicategory,
     ``HigherToposTheory.IsIndAccessible.isAccessibleQuasicategory]
+
+-- Accessibility is not preserved by raising the cardinal
+example : List Lean.Name :=
+  [``HasSmallKappaFilteredColimits.exists_isLUB_range,
+    ``IsKappaAccessibleQuasicategory.exists_diagram_isLUB,
+    ``IsKappaCompactObject.exists_le_of_isLUB,
+    ``KappaIdeal.exists_upperBound,
+    ``KappaIdeal.mem_iff_of_isLUB,
+    ``exists_categoricalEquivalences_indObjects_nerve_kappaIdeal]
