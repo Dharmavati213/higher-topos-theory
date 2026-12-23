@@ -216,6 +216,25 @@ theorem representedHomotopyRightKan_iff_postcompose (θ : (homTestRestriction A 
   simp only [Adjunction.homEquiv_naturality_right]
 
 omit [BraidedCategory V] in
+/-- In any V-diagram category whose fibrations satisfy the model lifting
+identity and whose cofibrations/weak equivalences are the injective classes,
+fibrancy is precisely the intrinsic replacement condition above. -/
+theorem representedInjectivelyFibrant_iff_of_model_lifting
+    [CategoryWithFibrations (EnrichedFunctorCategory V C V)]
+    [CategoryWithCofibrations (EnrichedFunctorCategory V C V)]
+    [CategoryWithWeakEquivalences (EnrichedFunctorCategory V C V)]
+    (cofC : cofibrations (EnrichedFunctorCategory V C V) = componentwise (cofibrations V))
+    (wC : weakEquivalences (EnrichedFunctorCategory V C V) = componentwise (weakEquivalences V))
+    (liftC : ∀ ⦃X Y : EnrichedFunctorCategory V C V⦄ (p : X ⟶ Y),
+      Fibration p ↔ ∀ ⦃I J : EnrichedFunctorCategory V C V⦄ (i : I ⟶ J),
+        Cofibration i → WeakEquivalence i → HasLiftingProperty i p)
+    (P : EnrichedFunctorCategory V C V) :
+    Fibration (terminal.from P) ↔ representedInjectivelyFibrant P := by
+  rw [liftC]
+  unfold representedInjectivelyFibrant
+  simp only [cofibration_iff, weakEquivalence_iff, cofC, wC]
+
+omit [BraidedCategory V] in
 /-- Change from the intrinsic componentwise formulation to any realization of the
 injective V-diagram classes. The two weak-equivalence equations and the lifting
 description of fibrations are requirements on the *V-valued diagram structures*,
