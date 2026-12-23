@@ -1477,3 +1477,48 @@ example : List Lean.Name :=
     ``isRightAnodyne_of_section_fixedHomotopy,
     ``exists_fiberwiseHomotopy_section_not_leftAnodyne,
     ``exists_fiberwiseHomotopy_section_not_rightAnodyne]
+
+-- WalkingArrowProductNoncofibrancy (HTT Remark 1.2.7.1, simplicial witness)
+example : List Lean.Name :=
+  [``HigherToposTheory.WalkingArrowProduct.labelMap_lifts_monos,
+    ``HigherToposTheory.WalkingArrowProduct.labelMap_rlp_monomorphisms,
+    ``HigherToposTheory.WalkingArrowProduct.noSquareLift,
+    ``HigherToposTheory.WalkingArrowProduct.enriched_no_section,
+    ``HigherToposTheory.WalkingArrowProduct.enriched_hom_rlp,
+    ``HigherToposTheory.WalkingArrowProduct.squareIsProduct,
+    ``HigherToposTheory.WalkingArrowProduct.intervalIso,
+    ``HigherToposTheory.WalkingArrowProduct.squareIsoProduct,
+    ``HigherToposTheory.WalkingArrowProduct.rightClass_iff_bergnerGenerators_rlp,
+    ``HigherToposTheory.WalkingArrowProduct.obj_lift_iff_llp,
+    ``HigherToposTheory.WalkingArrowProduct.w_lifts,
+    ``HigherToposTheory.WalkingArrowProduct.interval_lifts,
+    ``HigherToposTheory.WalkingArrowProduct.walkingArrow_llp_bergnerGenerators_rlp,
+    ``HigherToposTheory.WalkingArrowProduct.interval_llp_bergnerGenerators_rlp,
+    ``HigherToposTheory.WalkingArrowProduct.viaAVertex_ne_viaBVertex,
+    ``HigherToposTheory.WalkingArrowProduct.viaEdge_δ1,
+    ``HigherToposTheory.WalkingArrowProduct.viaEdge_δ0,
+    ``HigherToposTheory.WalkingArrowProduct.resolution_map_viaAVertex_eq_viaBVertex,
+    ``HigherToposTheory.WalkingArrowProduct.resolution_right,
+    ``HigherToposTheory.WalkingArrowProduct.resolution_mem_bergnerGenerators_rlp,
+    ``HigherToposTheory.WalkingArrowProduct.resolution_mem_bergnerWeakEquivalences,
+    ``HigherToposTheory.WalkingArrowProduct.square_not_lifts,
+    ``HigherToposTheory.WalkingArrowProduct.square_not_llp_bergnerGenerators_rlp,
+    ``HigherToposTheory.WalkingArrowProduct.not_llp_bergnerGenerators_rlp_of_isProduct,
+    ``HigherToposTheory.WalkingArrowProduct.walkingArrowProduct_not_llp_bergnerGenerators_rlp,
+    ``HigherToposTheory.WalkingArrowProduct.walkingArrow_isCofibrant,
+    ``HigherToposTheory.WalkingArrowProduct.not_isCofibrant_of_isProduct,
+    ``HigherToposTheory.WalkingArrowProduct.walkingArrowProduct_not_isCofibrant,
+    ``HigherToposTheory.WalkingArrowProduct.walkingArrow_cofibrant_and_product_not_cofibrant]
+
+-- Non-vacuity check: Bergner model category actually exists via `exists_bergnerModelCategory_quillenEquivalence`
+example : ∃ M : HomotopicalAlgebra.ModelCategory SmallSimplicialCategory.{0},
+    letI := M
+    HomotopicalAlgebra.IsCofibrant HigherToposTheory.WalkingArrowProduct.W.{0} ∧
+      ¬ HomotopicalAlgebra.IsCofibrant
+          (SimplicialCategoryProduct.obj
+            HigherToposTheory.WalkingArrowProduct.W.{0}
+            HigherToposTheory.WalkingArrowProduct.W.{0}) := by
+  obtain ⟨M, -, hC, -⟩ :=
+    HigherToposTheory.JoyalBergner.exists_bergnerModelCategory_quillenEquivalence.{0}
+  let := M
+  exact ⟨M, HigherToposTheory.WalkingArrowProduct.walkingArrow_cofibrant_and_product_not_cofibrant hC⟩
