@@ -8,7 +8,6 @@ import all HigherToposTheory.Chapter5.StronglySaturatedLocalEquivalences
 import all HigherToposTheory.Chapter5.StronglySaturatedPreimages
 import all HigherToposTheory.Chapter5.IndAmbientCones
 import all HigherToposTheory.Chapter5.StronglySaturatedSpaceTensor
-import all HigherToposTheory.Chapter5.SiftedColimitProducts
 import all HigherToposTheory.Chapter5.ProductPreservingPresheaves
 import LeanFormalizations.Quasicategories.FilteredUniverseTransfer
 
