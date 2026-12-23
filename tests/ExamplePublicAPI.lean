@@ -1477,3 +1477,33 @@ example : List Lean.Name :=
     ``isRightAnodyne_of_section_fixedHomotopy,
     ``exists_fiberwiseHomotopy_section_not_leftAnodyne,
     ``exists_fiberwiseHomotopy_section_not_rightAnodyne]
+
+-- InftyCorrespondences (HTT Remark 2.3.1.4)
+example : List Lean.Name :=
+  [``SimplicialCorrespondence.correspondenceFiber_quasicategory,
+    ``SimplicialCorrespondence.fiberMap,
+    ``SimplicialCorrespondence.fiberMap_fst,
+    ``SimplicialCorrespondence.fiberMap_snd,
+    ``SimplicialCorrespondence.fiberMap_id,
+    ``SimplicialCorrespondence.fiberMap_comp,
+    ``SimplicialCorrespondence.Equivalence,
+    ``SimplicialCorrespondence.Equivalence.refl,
+    ``SimplicialCorrespondence.Equivalence.trans,
+    ``SimplicialCorrespondence.categoricalFibrations_projection,
+    ``SimplicialCorrespondence.Equivalence.exists_symm,
+    ``SimplicialCorrespondence.Equivalent,
+    ``SimplicialCorrespondence.Equivalent.refl,
+    ``SimplicialCorrespondence.Equivalent.symm,
+    ``SimplicialCorrespondence.Equivalent.trans,
+    ``SimplicialCorrespondence.setoid,
+    ``CorrespondenceClass,
+    ``spacesFunctorSetoid,
+    ``SpacesFunctorClass,
+    ``correspondenceToSpacesFunctor,
+    ``spacesFunctorToCorrespondence,
+    ``spacesFunctorToCorrespondence_correspondenceToSpacesFunctor,
+    ``correspondenceToSpacesFunctor_spacesFunctorToCorrespondence,
+    ``correspondenceEquivSpacesFunctor,
+    ``correspondenceEquivSpacesFunctor_apply,
+    ``correspondenceEquivSpacesFunctor_symm_apply,
+    ``correspondenceEquivFunctorIsoClasses]
