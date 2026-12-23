@@ -1679,3 +1679,5 @@ public import HigherToposTheory.Chapter7.WielandHomotopyFixedPoints
 public import HigherToposTheory.Chapter7.WielandCoveringSieveCofinality
 public import HigherToposTheory.Chapter4.GroupRelativeNerveSections
 public import HigherToposTheory.Chapter7.WielandDeckRelativeNerveSections
+public import HigherToposTheory.Chapter4.StrictCanonicalSections
+public import HigherToposTheory.Chapter7.WielandCoveringSieveLimits
