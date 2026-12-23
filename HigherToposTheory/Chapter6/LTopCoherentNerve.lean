@@ -426,6 +426,33 @@ theorem lTopArrow_eComp_lTopHomIso {X Y : lTopSimplicial.{u}} {f : X.val.1 ⟶ Y
   refine (Category.assoc _ _ _).trans ((congrArg (_ ≫ ·) (coreLift_restriction hf Z.val)).symm.trans ?_)
   exact (Category.assoc _ _ _).symm
 
+/-- Under the description of the mapping spaces, the arrow of `lTopSimplicial` given by `f` is the
+functor `f`. -/
+theorem lTopHomIso_lTopArrow {X Y : lTopSimplicial.{u}} {f : X.val.1 ⟶ Y.val.1}
+    (hf : IsInverseImageFunctor f) :
+    (lTopHomIso X Y).hom.app (op ⦋0⦌) ((lTopArrow hf).app (op ⦋0⦌) PUnit.unit) =
+      ULift.up (inverseImageCoreVertex hf) := by
+  have := mono_coreLift X.val Y.val
+  have hinj := (mono_iff_injective _).1 ((NatTrans.mono_iff_mono_app _).1 this (op ⦋0⦌))
+  have h₁ : (lTopHomIso X Y).hom ≫ coreLift X.val Y.val = homLift X.val Y.val :=
+    (exists_homIso X.val Y.val X.property).choose_spec
+  apply hinj
+  refine (ConcreteCategory.congr_hom (congr_app h₁ (op ⦋0⦌)) _).trans ?_
+  have h₂ := congrArg (fun g ↦ (catInfinity.homInclusion X.val Y.val).app (op ⦋0⦌)
+    (g.app (op ⦋0⦌) PUnit.unit)) (lTopArrow_ι hf)
+  refine Eq.trans h₂ ?_
+  refine (catInfinity.homInclusion_app_vertex _).trans ?_
+  have h₃ : catInfinity.homVertexEquiv X.val Y.val
+      ((catInfinity.homPointEquiv X.val Y.val f).app (op ⦋0⦌) PUnit.unit) = f :=
+    (catInfinity.homVertexEquiv X.val Y.val).apply_symm_apply f
+  refine (congrArg (fun g ↦ SSet.unitHomEquiv _ (curry'
+    ((SSet.uliftFunctor.{u + 2, u + 1}).map g))) h₃).trans ?_
+  refine (simplicialULiftExpComparison_vertex f).symm.trans ?_
+  have h₄ : ((inverseImageCoreVertex hf).val).val = functionSpaceVertexEquiv X.val.1 Y.val.1 f :=
+    (congrArg Subtype.val (inverseImageCoreVertex_val hf)).trans (inverseImageVertex_val hf)
+  exact congrArg (fun x ↦ (simplicialULiftExpComparison.{u + 1, u + 2} X.val.1 Y.val.1).app
+    (op ⦋0⦌) (ULift.up x)) h₄.symm
+
 end
 
 end HigherToposTheory
