@@ -1494,4 +1494,7 @@ example : List Lean.Name := [
   ``HigherToposTheory.EnrichedModel.grothW_proj,
   ``HigherToposTheory.EnrichedModel.stageInclusion_grothProj,
   ``HigherToposTheory.EnrichedModel.grothProjLocalized,
-  ``HigherToposTheory.EnrichedModel.grothProjTrans]
+  ``HigherToposTheory.EnrichedModel.grothProjTrans,
+  ``HigherToposTheory.EnrichedModel.grothSection,
+  ``HigherToposTheory.EnrichedModel.grothSection_grothProj,
+  ``HigherToposTheory.EnrichedModel.weakEquivalence_grothProjLocalized_iff]

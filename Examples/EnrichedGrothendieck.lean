@@ -75,4 +75,7 @@ example : (grothFiltration p).stageFamily (grothW p) 1
     identityEdge (WalkingArrow.Obj.source : WalkingArrow.Obj (𝟙_ V)) :=
   grothW_proj 1 _
 
+/-- `π_1` is a retraction of the section `C ↦ (1, C)`. -/
+example : grothSection p 1 ≫ grothProj p 1 = 𝟙 interval := grothSection_grothProj 1
+
 end EnrichedGrothendieckExamples

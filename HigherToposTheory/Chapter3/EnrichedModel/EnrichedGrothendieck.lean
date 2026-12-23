@@ -21,6 +21,12 @@ otherwise. Composition uses the functoriality of `p`.
   of `W(p)_a` to identities (`grothW_proj`), so it extends to `π̄_a` on the localization
   (`grothProjLocalized`). The `π̄_a` form a map of diagrams `χ(p) ⟶ p` (`grothProjTrans`).
 
+`grothSection p a : C_a ⟶ Groth(p)≤a`, `C ↦ (a, C)`, is a section of `π_a`
+(`grothSection_grothProj`). With it, `weakEquivalence_grothProjLocalized_iff` reduces
+[HTT Lemma A.3.5.12](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=914) to the
+criterion `weakEquivalence_retractionLocalization_iff` from the proof of Lemma A.3.5.6. That
+criterion is not verified here.
+
 The extension `π̄_a` uses a factorization `[1] ⟶ E ⟶ J` of the walking arrow through the
 walking isomorphism, as in Notation A.3.5.1.
 
@@ -30,7 +36,7 @@ form `Map(F c, d)`, indexed by equalities of enriched functors such as `p.map_co
 
 @[expose] public section
 
-open CategoryTheory Limits MonoidalCategory
+open CategoryTheory Limits MonoidalCategory HomotopicalAlgebra MorphismProperty
 
 namespace HigherToposTheory.EnrichedModel
 
@@ -192,6 +198,36 @@ theorem mapCore_comp {X Y Z Z' : Type w} [EnrichedCategory V X] [EnrichedCategor
   rw [mapCore_eq e₁, mapCore_eq]
   exact (Category.comp_id _).trans ((Category.comp_id _).trans
     (congrArg (· ≫ M.map _ _) (Category.comp_id _).symm))
+
+theorem section_comp_aux {X : Type w} [EnrichedCategory V X] {I : EnrichedFunctor V X X}
+    (e₀ : EnrichedFunctor.id V X = I) (e : I.comp V I = I) (c d k : X) {Hcd Hdk Hck : V}
+    (E₁ : (c ⟶[V] d) = Hcd) (E₂ : (d ⟶[V] k) = Hdk) (E₃ : (c ⟶[V] k) = Hck)
+    (F₁ : Hcd = (I.obj c ⟶[V] d)) (F₂ : Hdk = (I.obj d ⟶[V] k)) (F₃ : Hck = (I.obj c ⟶[V] k)) :
+    eComp V c d k ≫ eqToHom E₃ =
+      (eqToHom E₁ ⊗ₘ eqToHom E₂) ≫ (eqToHom F₁ ⊗ₘ eqToHom F₂) ≫ compCore e c d k ≫
+        eqToHom F₃.symm := by
+  subst e₀ E₁ E₂ E₃
+  rw [compCore_eq e, compCore_rfl]
+  repeat' erw [eqToHom_refl]
+  refine (Category.comp_id _).trans ?_
+  refine Eq.trans ?_ (congrArg (· ≫ _) (id_tensorHom_id _ _).symm)
+  refine Eq.trans ?_ (Category.id_comp _).symm
+  refine Eq.trans ?_ (congrArg (· ≫ _) (id_tensorHom_id _ _).symm)
+  refine Eq.trans ?_ (Category.id_comp _).symm
+  refine Eq.trans ?_ (Category.comp_id _).symm
+  refine Eq.trans ?_ (Category.comp_id _).symm
+  exact ((congrArg (· ≫ _) (id_whiskerRight _ _)).trans (Category.id_comp _)).symm
+
+theorem section_proj_aux {X : Type w} [EnrichedCategory V X] {I : EnrichedFunctor V X X}
+    (e₀ : EnrichedFunctor.id V X = I) (e : I.comp V I = I) (c d : X) {H : V}
+    (E : (c ⟶[V] d) = H) (F : H = (I.obj c ⟶[V] d))
+    (G : (I.obj c ⟶[V] I.obj d) = (c ⟶[V] d)) :
+    (eqToHom E ≫ eqToHom F ≫ mapCore e c d) ≫ eqToHom G = 𝟙 _ := by
+  subst e₀ E
+  rw [mapCore_eq]
+  repeat' erw [eqToHom_refl]
+  exact (Category.comp_id _).trans ((Category.id_comp _).trans ((Category.id_comp _).trans
+    (Category.comp_id _)))
 
 end Core
 
@@ -478,6 +514,44 @@ theorem grothW_proj (w : {q : GrothWIndex p // (grothFiltration p).MemStage (gro
 
 omit [∀ X : V, PreservesColimit (Functor.empty.{0} V) (tensorLeft X)]
   [∀ X : V, PreservesColimit (Functor.empty.{0} V) (tensorRight X)] in
+theorem grothSection_hom_eq (c d : p.obj a) :
+    (c ⟶[V] d) = grothHom p ⟨a, c⟩ ⟨a, d⟩ :=
+  ((grothHom_of_le (x := ⟨a, c⟩) (y := ⟨a, d⟩) le_rfl).trans
+    (congrArg (fun F : p.obj a ⟶ p.obj a ↦ F.obj c ⟶[V] d) (grothId_eq a).symm)).symm
+
+omit [HasInitial V] [∀ X : V, PreservesColimit (Functor.empty.{0} V) (tensorLeft X)]
+  [∀ X : V, PreservesColimit (Functor.empty.{0} V) (tensorRight X)] in
+theorem grothId_obj (c : p.obj a) : (p.map (homOfLE (le_refl a))).obj c = c :=
+  congrArg (fun F : p.obj a ⟶ p.obj a ↦ F.obj c) (grothId_eq a).symm
+
+variable (p) in
+/-- The section `C_a ⟶ Groth(p)≤a`, `C ↦ (a, C)`, of `π_a`. -/
+def grothSection : p.obj a ⟶ (grothFiltration p).stage a :=
+  show EnrichedFunctor V (p.obj a) ((grothFiltration p).StageObj a) from
+  { obj c := ⟨(⟨a, c⟩ : GrothObj p), le_rfl⟩
+    map c d := eqToHom (grothSection_hom_eq a c d)
+    map_id c := (congrArg (eId V c ≫ ·) (eqToHom_trans _ _).symm).trans
+      (Category.assoc _ _ _).symm
+    map_comp c d k := (section_comp_aux (grothId_eq a) (grothComp_eq le_rfl le_rfl) c d k
+      (grothSection_hom_eq a c d) (grothSection_hom_eq a d k) (grothSection_hom_eq a c k)
+      (grothHom_of_le (x := ⟨a, c⟩) (y := ⟨a, d⟩) le_rfl)
+      (grothHom_of_le (x := ⟨a, d⟩) (y := ⟨a, k⟩) le_rfl)
+      (grothHom_of_le (x := ⟨a, c⟩) (y := ⟨a, k⟩) le_rfl)).trans
+        (congrArg ((eqToHom _ ⊗ₘ eqToHom _) ≫ ·)
+          (grothComp_of_le (x := ⟨a, c⟩) (y := ⟨a, d⟩) (z := ⟨a, k⟩) le_rfl le_rfl).symm) }
+
+/-- `π_a` is a retraction of the section `C ↦ (a, C)`. -/
+theorem grothSection_grothProj : grothSection p a ≫ grothProj p a = 𝟙 (p.obj a) := by
+  refine EnrichedFunctor.ext _ (fun c ↦ ?_) fun c d ↦ ?_
+  · exact grothId_obj a c
+  · refine Eq.trans ?_ (section_proj_aux (grothId_eq a) (grothComp_eq le_rfl le_rfl) c d
+      (grothSection_hom_eq a c d) (grothHom_of_le (x := ⟨a, c⟩) (y := ⟨a, d⟩) le_rfl)
+      (congrArg₂ (fun u v : p.obj a ↦ (u ⟶[V] v)) (grothId_obj a c) (grothId_obj a d)))
+    exact congrArg (· ≫ eqToHom _) (congrArg (eqToHom _ ≫ ·)
+      (grothProjMap_of_le a ⟨⟨a, c⟩, le_rfl⟩ ⟨⟨a, d⟩, le_rfl⟩ le_rfl))
+
+omit [∀ X : V, PreservesColimit (Functor.empty.{0} V) (tensorLeft X)]
+  [∀ X : V, PreservesColimit (Functor.empty.{0} V) (tensorRight X)] in
 theorem grothProjMap_naturality_aux (x y : GrothObj p) (hxy : x.1 ≤ y.1) (hy : y.1 ≤ a)
     {b : A} (h : a ≤ b)
     (H : ((p.map (homOfLE (hxy.trans (hy.trans h)))).obj x.2 ⟶[V]
@@ -567,6 +641,34 @@ def grothProjTrans : (grothFiltration p).localizedStageFunctor i (grothW p) ⟶ 
   naturality _ _ f := localizedStageMap_grothProjLocalized e he f.le
 
 end Localized
+
+section Criterion
+
+variable [ModelCategory V] [ModelCategory (EnrichedCat.{w,u,w} V)]
+  [(weakEquivalences V).IsMonoidal] [HasCoproducts.{w} (EnrichedCat.{w,u,w} V)]
+  [HasPushouts (EnrichedCat.{w,u,w} V)]
+  (hW : weakEquivalences (EnrichedCat.{w,u,w} V) = enrichedWeakEquivalences V)
+  (hProper : IsLeftProper (EnrichedCat.{w,u,w} V)) (hInvert : EnrichedInvertibility (V := V))
+  {E : EnrichedCat.{w,u,w} V} (i : walkingArrow (𝟙_ V) ⟶ E)
+  (e : E ⟶ walkingIsomorphism V) (he : i ≫ e = walkingArrowToIsomorphism V)
+  [Cofibration i] [WeakEquivalence e] [IsCofibrant (walkingArrow.{w} (𝟙_ V))]
+
+include hW hProper hInvert in
+/-- The reduction of HTT Lemma A.3.5.12 to the criterion of HTT Lemma A.3.5.6, applied to the
+retraction `π_a` of the section `C ↦ (a, C)`. The map `π̄_a` is a weak equivalence if and
+only if every functor `g` out of `Groth(p)≤a` that inverts `W(p)_a` in the homotopy category
+has the same class in `hCat_S` as `g ∘ s_a ∘ π_a`. -/
+theorem weakEquivalence_grothProjLocalized_iff (a : A) :
+    WeakEquivalence (grothProjLocalized p e he a) ↔
+      ∀ ⦃B : EnrichedCat.{w,u,w} V⦄ (g : (grothFiltration p).stage a ⟶ B),
+        (∀ w, IsIso (localizedClassifiedEdge
+          ((grothFiltration p).stageFamily (grothW p) a w ≫ g))) →
+          (toHoEnrichedCat V).map (grothProj p a ≫ grothSection p a ≫ g) =
+            (toHoEnrichedCat V).map g :=
+  weakEquivalence_retractionLocalization_iff hW hProper hInvert i e he _ (grothProj p a)
+    (grothWTarget a) (grothW_proj a) (grothSection p a) (grothSection_grothProj a)
+
+end Criterion
 
 
 end Grothendieck
