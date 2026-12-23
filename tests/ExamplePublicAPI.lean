@@ -1639,3 +1639,30 @@ example : List Lean.Name :=
     ``WielandProfiniteSite.finiteCohomologyCocone,
     ``WielandProfiniteSite.isColimit_finiteCohomologyUnderlying,
     ``WielandProfiniteSite.isColimit_finiteCohomologyModules]
+
+-- DiscreteGroupContinuousCohomology
+example : List Lean.Name :=
+  [``DiscreteGroupContinuousCohomology.resolutionEval,
+    ``DiscreteGroupContinuousCohomology.resolutionCurry,
+    ``DiscreteGroupContinuousCohomology.resolutionEval_injective,
+    ``DiscreteGroupContinuousCohomology.resolutionEval_curry,
+    ``DiscreteGroupContinuousCohomology.resolutionTupleEquiv,
+    ``DiscreteGroupContinuousCohomology.resolutionEval_action,
+    ``DiscreteGroupContinuousCohomology.resolutionEval_d,
+    ``DiscreteGroupContinuousCohomology.homogeneousEval_translate,
+    ``DiscreteGroupContinuousCohomology.homogeneousCochainOfFunction,
+    ``DiscreteGroupContinuousCohomology.inhomogeneousCochainEquiv,
+    ``DiscreteGroupContinuousCohomology.ordinaryRep,
+    ``DiscreteGroupContinuousCohomology.inhomogeneousCochainEquiv_d,
+    ``DiscreteGroupContinuousCohomology.underlyingHomogeneousCochains,
+    ``DiscreteGroupContinuousCohomology.continuousOrdinaryCochainsIso,
+    ``DiscreteGroupContinuousCohomology.continuousOrdinaryCohomologyIso]
+
+-- DiscreteCohomologyNaturality
+example : List Lean.Name :=
+  [``DiscreteGroupContinuousCohomology.ordinaryIntertwiner,
+    ``DiscreteGroupContinuousCohomology.resolutionEval_map,
+    ``DiscreteGroupContinuousCohomology.partialProd_map,
+    ``DiscreteGroupContinuousCohomology.inhomogeneousCochainEquiv_map,
+    ``DiscreteGroupContinuousCohomology.continuousOrdinaryCochainsIso_natural,
+    ``DiscreteGroupContinuousCohomology.continuousOrdinaryCohomologyIso_natural]
