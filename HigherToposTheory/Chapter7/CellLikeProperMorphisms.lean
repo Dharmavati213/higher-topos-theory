@@ -10,8 +10,10 @@ import HigherToposTheory.Chapter5.FullyFaithfulLeftAdjoints
 import HigherToposTheory.Chapter5.PresheafRecognition
 import HigherToposTheory.Chapter6.LeftExactLocalizations.ActualPullbackPrism
 import HigherToposTheory.Chapter7.ClosedSubspaceClosedComplement
+import HigherToposTheory.Chapter7.ClosedSubtoposPullbackSheaves
 import HigherToposTheory.Chapter7.HypercompleteSheaves
 import HigherToposTheory.Chapter7.LeftAdjointableReflections
+import all HigherToposTheory.Chapter7.SkyscraperSheaves
 import HigherToposTheory.Chapter7.StalkwiseEquivalences
 
 /-!
@@ -26,7 +28,9 @@ open HigherToposTheory.ProperGeometricMorphisms
 open HigherToposTheory.ClosedSubtoposPullback
 open HigherToposTheory.ClosedComplementSubtopos
 open HigherToposTheory.CellLikeFiberVsToposComparison
-open LeanFormalizations.Quasicategories (IsFinal exists_edge_of_homotopyCategory_hom
+open HigherToposTheory.ClosedSubtoposLocalization (isGeometricMorphism_closedSubtopos_ι
+  isInfinityTopos_closedSubtopos)
+open LeanFormalizations.Quasicategories (arrowEndpoint exists_edge_of_homotopyCategory_hom
   leftCylinderEndpoint)
 open SSet.HomotopyCategory (homMk)
 open scoped Simplicial
@@ -140,6 +144,10 @@ theorem isIso_map_unit_app_iff_of_isPullbackSquare (hp : IsProperGeometricMorphi
     (F : Y.HomotopyCategory) :
     IsIso ((mapHomotopyCategory q.inverseImage).map (adjp.unit.app F)) ↔
       IsIso (adjp'.unit.app ((mapHomotopyCategory q.inverseImage).obj F)) := by
+  have : Y.Quasicategory := p.leftExact.1
+  have : X.Quasicategory := p.leftExact.2.1
+  have : Y'.Quasicategory := p'.leftExact.1
+  have : X'.Quasicategory := p'.leftExact.2.1
   obtain ⟨θ, hθ⟩ := ClosedSubtoposFiberProduct.exists_iso_of_sides q' p' p q hTop hBot hLeft hRight
   obtain ⟨adjq⟩ := q.adjunction.nonempty_adjunction
   obtain ⟨adjq'⟩ := q'.adjunction.nonempty_adjunction
@@ -224,21 +232,26 @@ private theorem hasTrivialSheafShape_iff_closedSubtopos [T1Space Y] (p : C(X, Y)
   let q : C(W, PUnit.{u + 2}) := ⟨fun _ ↦ PUnit.unit, continuous_const⟩
   have hsq : ∀ w, p (j w) = i (q w) := fun w ↦
     (hW.subset (Set.mem_range_self w) : p (j w) ∈ ({y} : Set Y))
-  have hi : IsInducing i := (i.continuous.isClosedEmbedding fun _ _ _ ↦ rfl).isInducing
+  have hi : IsInducing i := (IsEmbedding.of_subsingleton i).isInducing
   have hiU : Set.range i = ((pointCompl y : Opens Y) : Set Y)ᶜ := by
     rw [pointCompl, Opens.coe_mk, compl_compl]
     exact Set.range_const
   obtain ⟨eY, heY, hY⟩ : ∃ e : (sheavesOfSpace PUnit.{u + 2} spaces.{u} : SSet.{u + 1}) ⟶
       (closedSubtopos (sheavesOfSpace Y spaces.{u} : SSet.{u + 1})
         (openSubterminal (pointCompl y)) : SSet.{u + 1}),
-      categoricalEquivalences e ∧ e ≫ (closedSubtopos _ _).ι = sheafDirectImage i spaces.{u} :=
-    ⟨_, categoricalEquivalences_lift_sheafDirectImage i _ hi hiU, Subcomplex.lift_ι _ _⟩
+      categoricalEquivalences e ∧ e ≫ (closedSubtopos _ _).ι = sheafDirectImage i spaces.{u} := by
+    rw [closedSubtopos_eq_closedComplement]
+    exact ⟨_, categoricalEquivalences_lift_sheafDirectImage i _ hi hiU, Subcomplex.lift_ι _ _⟩
   obtain ⟨eX, heX, hX⟩ : ∃ e : (sheavesOfSpace W spaces.{u} : SSet.{u + 1}) ⟶
       (closedSubtopos (sheavesOfSpace X spaces.{u} : SSet.{u + 1})
         ((sheafPullback p).app (op ⦋0⦌) (openSubterminal (pointCompl y))) : SSet.{u + 1}),
       categoricalEquivalences e ∧ e ≫ (closedSubtopos _ _).ι = sheafDirectImage j spaces.{u} := by
-    rw [closedSubtopos_sheafPullback_openSubterminal]
-    exact ⟨_, categoricalEquivalences_lift_sheafDirectImage j _ hj hW, Subcomplex.lift_ι _ _⟩
+    have hjU : Set.range j = (((pointCompl y).comap p : Opens X) : Set X)ᶜ := by
+      rw [hW, pointCompl]
+      ext x
+      simp
+    rw [closedSubtopos_sheafPullback_openSubterminal, closedSubtopos_eq_closedComplement]
+    exact ⟨_, categoricalEquivalences_lift_sheafDirectImage j _ hj hjU, Subcomplex.lift_ι _ _⟩
   have hr := isQuasicategoryLeftAdjoint_closedSubtoposInverseImage (sheafPullback_isLeftAdjoint p)
     (isLeftExact_sheafPullback p) (openSubterminal.{u} (pointCompl y))
   have w : eX ≫ closedSubtoposDirectImage (sheafPullback_isLeftAdjoint p) _ =
@@ -262,7 +275,7 @@ private theorem hasTrivialSheafShape_iff_closedSubtopos [T1Space Y] (p : C(X, Y)
       (sheafPullback_isLeftAdjoint q) h']
   refine ⟨fun h ↦ ?_, fun h ↦ h.comp ((SimplicialMap.isGeometricEquivalence_iff t).1 ht).1⟩
   have heX' := ((SimplicialMap.isGeometricEquivalence_iff eX).1
-    (.of_categoricalEquivalences _ heX)).1
+    (SimplicialMap.IsCategoricalEquivalence.of_categoricalEquivalences _ heX)).1
   have hh := ht₂.comp_left (closedSubtoposInverseImage (isLeftExact_sheafPullback p)
     (openSubterminal.{u} (pointCompl y)))
   rw [Category.comp_id, ← Category.assoc] at hh
@@ -287,7 +300,7 @@ private theorem isIso_map_of_essImage {C : Type u₁} [Category.{v₁} C] {D : T
   have h₂ : Function.Bijective fun g : G ⟶ R'.obj K ↦ f ≫ g := by
     obtain ⟨M, ⟨e⟩⟩ := h K
     have he : (fun g : G ⟶ R'.obj K ↦ f ≫ g) =
-        (e.homToEquiv (X := F)) ∘ (fun g ↦ f ≫ g) ∘ (e.homToEquiv (X := G)).symm := by
+        (e.homToEquiv (Z := F)) ∘ (fun g ↦ f ≫ g) ∘ (e.homToEquiv (Z := G)).symm := by
       funext g
       simp [Iso.homToEquiv]
     rw [he]
@@ -307,7 +320,7 @@ private theorem pointOfSpace_mem_closedSubtopos [T1Space Y] (y : Y) (K : spaces.
   intro V hV
   obtain ⟨P, hP, -, hP'⟩ := pointOfSpace_pushforward y K
   rw [sheafValue, hP]
-  exact hP' (memOrderHom y V) fun h ↦ hV (show y ∈ V from by simpa using h) rfl
+  exact hP' (memOrderHom y V) fun h ↦ hV (h.symm.le trivial : y ∈ V) rfl
 
 /-- Let `y` be a closed point. A morphism of sheaves on `Y` which becomes an equivalence in the
 closed subtopos for `Y ∖ {y}` is an equivalence on stalks at `y`. -/
@@ -316,7 +329,7 @@ private theorem isIso_map_pointOfSpace_of_closedSubtopos [T1Space Y] (y : Y)
       (sheavesOfSpace Y spaces.{u} : SSet.{u + 1}) (openSubterminal (pointCompl y)) : SSet.{u + 1})}
     (hj : IsQuasicategoryLeftAdjoint jL (closedSubtopos _ _).ι)
     {F G : (sheavesOfSpace Y spaces.{u} : SSet.{u + 1}).HomotopyCategory} (f : F ⟶ G)
-    [IsIso ((mapHomotopyCategory jL).map f)] :
+    (hf : IsIso ((mapHomotopyCategory jL).map f)) :
     IsIso ((mapHomotopyCategory (pointOfSpace y).inverseImage).map f) := by
   obtain ⟨adj⟩ := hj.nonempty_adjunction
   obtain ⟨adj'⟩ := (pointOfSpace y).adjunction.nonempty_adjunction
@@ -345,7 +358,7 @@ theorem hasTrivialSheafShape_fibre_of_isProperGeometricMorphism
   have hunit := ((sheafPullback_isLeftAdjoint p).isFullyFaithful_iff_isIso_unit adj).1 h
   exact (hasTrivialSheafShape_iff_closedSubtopos p y hj hW).2
     ((isFullyFaithful_closedSubtoposInverseImage_iff (sheafGeometricMorphism p) hp _ hjL hjl adj).2
-      fun F ↦ have := hunit F; inferInstance)
+      fun F ↦ @Functor.map_isIso _ _ _ _ _ _ (mapHomotopyCategory jL) _ (hunit F))
 
 /-- **Maps with fibres of trivial shape.** Let `p : X ⟶ Y` be a continuous map to a space with
 closed points such that `Shv(Y)` is hypercomplete, and suppose that `p_* : Shv(X) ⟶ Shv(Y)` is a
@@ -366,9 +379,9 @@ theorem isFullyFaithful_sheafPullback_of_isProperGeometricMorphism
       (adj.unit.app F)) := by
     obtain ⟨jL, hjL, hjl⟩ := isGeometricMorphism_closedSubtopos_ι (isInfinityTopos_sheavesOfSpace Y)
       (openSubterminal.{u} (pointCompl y))
-    have := (isFullyFaithful_closedSubtoposInverseImage_iff (sheafGeometricMorphism p) hp _ hjL hjl
-      adj).1 ((hasTrivialSheafShape_iff_closedSubtopos p y (hj y) (hW y)).1 (h y)) F
     exact isIso_map_pointOfSpace_of_closedSubtopos y hjL _
+      ((isFullyFaithful_closedSubtoposInverseImage_iff (sheafGeometricMorphism p) hp _ hjL hjl
+        adj).1 ((hasTrivialSheafShape_iff_closedSubtopos p y (hj y) (hW y)).1 (h y)) F)
   induction F using HomotopyCategory.rec with | mk F => ?_
   obtain ⟨f, hf⟩ := exists_edge_of_homotopyCategory_hom (adj.unit.app (HomotopyCategory.mk F))
   rw [← hf] at hpt ⊢
