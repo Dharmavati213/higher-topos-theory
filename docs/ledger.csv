@@ -961,7 +961,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 5.5.7.8,Proposition,5.5.7,521,503,planned,,
 5.5.7.9,Remark,5.5.7,522,504,planned,,
 5.5.7.10,Proposition,5.5.7,522,504,planned,,
-5.5.7.11,Proposition,5.5.7,522,504,planned,,
+5.5.7.11,Proposition,5.5.7,522,504,planned,HigherToposTheory.KappaRightExactFilteredColimits.quasicategory_of_isColimit_cardinalFiltered | HigherToposTheory.KappaRightExactFilteredColimits.preservesKappaSmallColimits_cocone_app | HigherToposTheory.KappaRightExactFilteredColimits.admitsKappaSmallColimits_of_isColimit | HigherToposTheory.KappaRightExactFilteredColimits.preservesKappaSmallColimits_from_colimit_iff | HigherToposTheory.KappaRightExactFilteredColimits.admitsKappaSmallColimits_of_categoricalEquivalence | HigherToposTheory.KappaRightExactFilteredColimits.preservesKappaSmallColimits_from_categoricalEquivalence_iff | HigherToposTheory.KappaRightExactFilteredColimits.hasColimitsOfShape_kappaRightExactCat | HigherToposTheory.KappaRightExactFilteredColimits.preservesColimitsOfShape_kappaRightExactForget,"Partial: for any regular cardinal κ in universe u and essentially u-small κ-filtered diagram F of quasicategories admitting κ-small colimits with κ-small-colimit-preserving transition maps, proves the colimit in SSet is a quasicategory satisfying assertions (i)–(iii) (and transports them along any categorical equivalence), and packages small κ-filtered colimit existence and preservation for KappaRightExactCat κ ⥤ SSet. Reduction of arbitrary coherent κ-filtered diagrams I ⟶ Cat_∞^{Rex(κ)} via homotopy colimits (4.2.4.1, 4.2.4.4) remains tracked separately. Hub #3990 (#3945)."
 5.5.8.1,Definition,5.5.8,524,506,planned,,
 5.5.8.2,Warning,5.5.8,524,506,planned,,
 5.5.8.3,Example,5.5.8,524,506,planned,,
