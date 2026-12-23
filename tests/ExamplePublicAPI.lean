@@ -6,6 +6,15 @@ import HigherToposTheory
 
 open CategoryTheory HigherToposTheory SSet
 
+-- Tensor product of enriched categories and cylinder homotopy inverses (HTT A.3.5.14, A.3.6.17)
+example : List Lean.Name := [
+  ``HigherToposTheory.EnrichedModel.EnrichedTensor,
+  ``HigherToposTheory.EnrichedModel.EnrichedTensor.enrichedCategory,
+  ``HigherToposTheory.EnrichedModel.EnrichedTensor.map,
+  ``HigherToposTheory.EnrichedModel.EnrichedTensor.inl,
+  ``HigherToposTheory.EnrichedModel.EnrichedTensor.inr,
+  ``localization_map_comp_eq_of_common_retraction, ``RetractionCylinderHomotopy,
+  ``weakEquivalence_of_retractionCylinderHomotopies]
 -- Weak exponentials (HTT A.3.6.1, A.3.6.5, A.3.6.10)
 example : List Lean.Name := [
   ``exponentialComparison, ``IsExponentialEvaluation, ``isExponentialEvaluation_of_cover,

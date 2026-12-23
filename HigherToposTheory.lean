@@ -191,6 +191,7 @@ public import HigherToposTheory.Chapter1.HomotopyPushout
 public import HigherToposTheory.Chapter1.SimplicialSetProjectivePosetColimits
 public import HigherToposTheory.Chapter1.WeakExponentialMappingPullback
 public import HigherToposTheory.Chapter1.WeakExponentials
+public import HigherToposTheory.Chapter1.RetractionCylinderHomotopy
 public import HigherToposTheory.Chapter1.ProjectiveCofibrantSpans
 public import HigherToposTheory.Chapter1.CubicalBoundaryLifting
 public import HigherToposTheory.Chapter1.CubeBoundarySphere
@@ -598,6 +599,7 @@ public import HigherToposTheory.Chapter3.EnrichedHomWordComparison
 public import HigherToposTheory.Chapter3.OrdinaryCatModel
 public import HigherToposTheory.Chapter3.EnrichedModel.EnrichedObjectFirstPresentation
 public import HigherToposTheory.Chapter3.EnrichedModel.FullModel
+public import HigherToposTheory.Chapter3.EnrichedModel.EnrichedTensorProduct
 public import HigherToposTheory.Chapter3.EnrichedModel.EnrichedLaxPerfectness
 public import HigherToposTheory.Chapter3.EnrichedModel.LargeEnrichedWeakEquivalences
 public import HigherToposTheory.Chapter3.EnrichedModel.LocalizedEnrichedEquivalence
