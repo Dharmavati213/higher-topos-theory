@@ -1377,6 +1377,9 @@ public import HigherToposTheory.Chapter7.SheafLimits
 public import HigherToposTheory.Chapter7.SkyscraperSheaves
 public import HigherToposTheory.Chapter7.LocalBoundaryFillers
 public import HigherToposTheory.Chapter7.StrictSheafGlobalSections
+public import HigherToposTheory.Chapter7.OpenExtensionByZero
+public import HigherToposTheory.Chapter7.OpenExtensionByZeroUniversal
+public import HigherToposTheory.Chapter7.OpenExtensionByZeroBoundary
 public import HigherToposTheory.Chapter7.StrictSheafPresentations
 public import HigherToposTheory.Chapter7.HomotopyDimensionParacompact
 public import HigherToposTheory.Chapter7.BasisSheaves
