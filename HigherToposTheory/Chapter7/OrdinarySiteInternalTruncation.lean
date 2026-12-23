@@ -23,8 +23,8 @@ For Wieland's actual profinite `ℤ_p` site, the ambient comparison identifies t
 zero-truncated sheaves with continuous `ℤ_p`-sets unconditionally, and the internal comparison
 identifies `hτ≤0 Shv(N(C_p))` with that category under the named site-topos hypothesis.
 
-Source: [HTT Proposition 6.2.2.7](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=598),
-Remark 5.5.6.16 and [Warning 7.2.2.31](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=754),
+Source: [HTT Proposition 6.2.2.7](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=597),
+[Proposition 5.5.6.16](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=514) and [Warning 7.2.2.31](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=754),
 IAS April 2017. Hub #3956. General site-topos existence and the further cohomological-dimension
 and nonhypercompleteness statements remain separate.
 -/
