@@ -7,7 +7,7 @@ import HigherToposTheory.Chapter6.LocalizedOuterCones
 /-!
 Import regression test: HTT Lemma 6.2.4.5 and Proposition 6.2.4.6 and the statements used in their
 proofs are available from the narrow imports. The lemma is applied to a map which is surjective on
-all homotopy classes of maps from representable presheaves, for every topology.
+path components of all values, for every topology.
 -/
 
 open CategoryTheory MonoidalCategory Opposite SSet HigherToposTheory HigherToposTheory.SiteSheaves
@@ -23,7 +23,20 @@ example : List Lean.Name :=
   , ``HigherToposTheory.SiteSheaves.liftingSieve_homMk_iff
   , ``HigherToposTheory.SiteSheaves.IsLocallySurjective
   , ``HigherToposTheory.SiteSheaves.isLocallySurjective_iff_liftingSieve_mem
-  , ``HigherToposTheory.SiteSheaves.exists_comp_eq_iff_mem_range
+  , ``HigherToposTheory.SiteSheaves.isLocallySurjective_iff_forall_π₀
+  , ``HigherToposTheory.SiteSheaves.IsLocallySurjective.of_forall_family
+  , ``HigherToposTheory.SiteSheaves.isEffectiveEpimorphism_of_forall_family
+  , ``HigherToposTheory.presheaves.kanRestriction
+  , ``HigherToposTheory.presheaves.spacesEdgeOfHom_kanRestriction
+  , ``HigherToposTheory.presheaves.kanValueMap
+  , ``HigherToposTheory.presheaves.spacesEdgeOfHom_kanValueMap
+  , ``HigherToposTheory.presheaves.mapπ₀_kanRestriction_kanValueMap
+  , ``HigherToposTheory.presheaves.yonedaPoint
+  , ``HigherToposTheory.presheaves.yonedaClass
+  , ``HigherToposTheory.presheaves.yonedaClassEquiv
+  , ``HigherToposTheory.presheaves.yonedaClass_comp
+  , ``HigherToposTheory.presheaves.yonedaClass_yonedaEdge_comp
+  , ``HigherToposTheory.presheaves.exists_comp_eq_iff_yonedaClass_mem_range
   , ``HigherToposTheory.SiteSheaves.IsLocallySurjective.isLocalEquivalence_of_isMonomorphism
   , ``HigherToposTheory.SiteSheaves.isEffectiveEpimorphism_of_isLocallySurjective
   , ``HigherToposTheory.InfinityMonoOver.isStableUnderSmallColimits_factors
@@ -37,9 +50,10 @@ universe u
 
 example {C : SSet.{u}} [C.Quasicategory] (J : InfinityGrothendieckTopology C)
     {F' F : (sheavesOnSite J : SSet.{u + 1}) _⦋0⦌} (p : (sheavesOnSite J : SSet.{u + 1}).Edge F' F)
-    (hp : ∀ (c : C _⦋0⦌) (η : HomotopyCategory.mk (X := presheaves C) (printedYonedaVertex c) ⟶
-      HomotopyCategory.mk F.val), ∃ k, k ≫ homMk (p.map (sheavesOnSite J).ι) = η) :
+    (hp : ∀ c : C _⦋0⦌, Function.Surjective
+      (mapπ₀ (presheaves.kanValueMap (p.map (sheavesOnSite J).ι) c).hom)) :
     IsEffectiveEpimorphism p :=
-  isEffectiveEpimorphism_of_isLocallySurjective p fun c η ↦ ⟨⊤, by
-    rw [OrderIso.map_top]
-    exact J.top_mem' c, fun _ g _ ↦ hp _ (homMk (yonedaEdge g) ≫ homMk η)⟩
+  isEffectiveEpimorphism_of_isLocallySurjective p <| isLocallySurjective_iff_forall_π₀.2 fun c s ↦
+    ⟨⊤, by
+      rw [OrderIso.map_top]
+      exact J.top_mem' c, fun _ _ _ ↦ hp _ _⟩

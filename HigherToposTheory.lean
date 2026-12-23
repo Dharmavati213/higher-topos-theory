@@ -1681,5 +1681,6 @@ public import HigherToposTheory.Chapter6.LeftExactnessAtRepresentables
 public import HigherToposTheory.Chapter6.CanonicalTopologyAdjoint
 public import HigherToposTheory.Chapter5.LocalObjectLimits
 public import HigherToposTheory.Chapter6.LocalizedOuterCones
+public import HigherToposTheory.Chapter6.YonedaPointClasses
 public import HigherToposTheory.Chapter6.LocallySurjectiveSheafMaps
 public import HigherToposTheory.Chapter6.CanonicalTopologyEffectiveEpimorphisms

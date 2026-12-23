@@ -11,6 +11,9 @@ import HigherToposTheory.Chapter6.CanonicalTopologyEffectiveEpimorphisms
 Instances of `HigherToposTheory.Chapter6.LocallySurjectiveSheafMaps` (HTT Lemma 6.2.4.5) and
 `HigherToposTheory.Chapter6.CanonicalTopologyEffectiveEpimorphisms` (HTT Proposition 6.2.4.6(2)).
 
+- **Local surjectivity on a space.** Let `p : F' ⟶ F` be a map of sheaves on a topological space. If
+  every component of a value `F(U)` lifts to `F'` near every point of `U`, then `p` is an effective
+  epimorphism (`isEffectiveEpimorphism_of_forall_exists_restriction_mem_range`).
 - **Sheaves with local sections.** Let `F` be a sheaf on a topological space `T`. If every point has
   an open neighborhood on which `F` has a section, then the map from `F` to a final sheaf is an
   effective epimorphism (`isEffectiveEpimorphism_of_forall_exists_nonempty`). A global section is
@@ -81,6 +84,24 @@ theorem isEffectiveEpimorphism_of_forall_exists_nonempty
     IsEffectiveEpimorphism p :=
   isEffectiveEpimorphism_of_isLocallySurjective p
     (isLocallySurjective_of_forall_exists_nonempty ht _ hF)
+
+/-- **Local surjectivity on a space.** Let `p : F' ⟶ F` be a map of sheaves on `T`. Suppose that for
+every open `U`, every component `s` of `F(U)` and every point `x` of `U` there is an open
+neighborhood `V ⊆ U` of `x` such that the restriction of `s` to `V` is the image of a component of
+`F'(V)`. Then `p` is an effective epimorphism of sheaves. -/
+theorem isEffectiveEpimorphism_of_forall_exists_restriction_mem_range
+    {F' F : (sheavesOnSite (opensTopology T) : SSet.{u + 1}) _⦋0⦌}
+    (p : (sheavesOnSite (opensTopology T) : SSet.{u + 1}).Edge F' F)
+    (hp : ∀ (U : Opens T) (s : π₀ (presheaves.kanValue F.val (openVertex U)).obj), ∀ x ∈ U,
+      ∃ (V : Opens T) (g : (nerve (Opens T)).Edge (openVertex V) (openVertex U)), x ∈ V ∧
+        mapπ₀ (presheaves.kanRestriction F.val g).hom s ∈ Set.range (mapπ₀
+          (presheaves.kanValueMap (p.map (sheavesOnSite _).ι) (openVertex V)).hom)) :
+    IsEffectiveEpimorphism p := by
+  refine isEffectiveEpimorphism_of_forall_family p fun c s ↦ ?_
+  obtain ⟨U, rfl⟩ := ComposableArrows.mk₀_surjective c
+  choose V g hV hg using hp U s
+  exact ⟨U, fun x ↦ openVertex (V x x.2), fun x ↦ g x x.2, mem_opensTopology _ fun x hx ↦
+    ⟨V x hx, g x hx, hV x hx, Sieve.ofArrows_mk _ _ (⟨x, hx⟩ : U)⟩, fun x ↦ hg x x.2⟩
 
 /-- The sieve of the proper open sets of `T`. -/
 private def properOpens (T : Type u) [TopologicalSpace T] : InfinitySieve (nerve (Opens T)) where

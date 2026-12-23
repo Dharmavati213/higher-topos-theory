@@ -45,7 +45,7 @@ namespace LocalEquivalences
 private abbrev Up := SSet.uliftFunctor.{u + 1, u}
 
 /-- The functor attached to a value of `G : T ⟶ Fun(A, X)`. -/
-private theorem functionSpaceVertexEquiv_symm_app {A T X : SSet.{u}} (G : T ⟶ (ihom A).obj X)
+theorem functionSpaceVertexEquiv_symm_app {A T X : SSet.{u}} (G : T ⟶ (ihom A).obj X)
     (t : T _⦋0⦌) : (SSet.functionSpaceVertexEquiv A X).symm (G.app (op ⦋0⦌) t) =
       lift (𝟙 A) (SSet.const t) ≫ uncurry G := by
   apply (SSet.functionSpaceVertexEquiv A X).injective

@@ -2,7 +2,7 @@ module
 
 public import HigherToposTheory.Chapter6.SheavesOnDisjointFamilies
 public import HigherToposTheory.Chapter6.EffectiveEpimorphisms
-public import HigherToposTheory.Chapter7.YonedaPathComponents
+public import HigherToposTheory.Chapter6.YonedaPointClasses
 import HigherToposTheory.Chapter5.ArrowsInvertedByObjects
 import HigherToposTheory.Chapter5.LocalObjectLimits
 import HigherToposTheory.Chapter5.PrintedPresheafDensityColimit
@@ -35,20 +35,25 @@ is an effective epimorphism in the ∞-category of sheaves.
 - `SiteSheaves.IsLocallySurjective J p`: every map `η : j(c) ⟶ F` has a covering sieve of `c` on
   which its restrictions lift along `p`, for a map `p` of presheaves. The largest such sieve is
   `SiteSheaves.liftingSieve p η`, see `SiteSheaves.isLocallySurjective_iff_liftingSieve_mem`.
-- `SiteSheaves.isEffectiveEpimorphism_of_isLocallySurjective`: the lemma.
+- `SiteSheaves.isEffectiveEpimorphism_of_forall_family`: the lemma, with its hypothesis on `π₀ F(c)`
+  and covering families as printed.
+- `SiteSheaves.isEffectiveEpimorphism_of_isLocallySurjective`: the lemma for locally surjective `p`.
+- `SiteSheaves.isLocallySurjective_iff_forall_π₀`: local surjectivity in terms of the restriction
+  maps `π₀ F(c) ⟶ π₀ F(d)`.
 - `SiteSheaves.IsLocallySurjective.isLocalEquivalence_of_isMonomorphism`: a locally surjective
   monomorphism of presheaves is inverted by all sheaves.
 - `SiteSheaves.admitsFiniteColimits_op_sheavesOnSite` and
   `SiteSheaves.isLeftExact_sheavesOnSite_ι`: sheaves have finite limits, computed in presheaves.
 
-## Translation of the hypothesis
+## The hypothesis
 
-HTT speaks of `η ∈ π₀ F(c)` and of the images of `η` and `η_α` in `π₀ F(c_α)`. Here `η` is a map
-`j(c) ⟶ F` and its image under `g : c_α ⟶ c` is the composite `j(c_α) ⟶ j(c) ⟶ F`. This is the form
-used in the printed proof, where `η` classifies a map `j(c) ⟶ F`. By the Yoneda lemma on path
-components, `j(d) ⟶ F` lifts along `p` exactly when its class in `π₀ F(d)` is in the image of
-`π₀ F'(d)` (`SiteSheaves.exists_comp_eq_iff_mem_range`). The generating family of HTT is replaced by
-the covering sieve; the two conditions agree, since maps which lift form a sieve.
+HTT speaks of `η ∈ π₀ F(c)` and of the images of `η` and `η_α` in `π₀ F(c_α)`, for maps `c_α ⟶ c`
+which generate a covering sieve. `SiteSheaves.isEffectiveEpimorphism_of_forall_family` states the
+lemma in this form, with the restriction maps `presheaves.kanRestriction F g : F(c) ⟶ F(c_α)`.
+`IsLocallySurjective` uses maps `η : j(c) ⟶ F` and a covering sieve instead, as the printed proof
+does. The two forms are compared by the Yoneda lemma on path components
+(`Chapter6/YonedaPointClasses`), see `SiteSheaves.isLocallySurjective_iff_forall_π₀` and
+`SiteSheaves.IsLocallySurjective.of_forall_family`.
 
 ## Route
 
@@ -168,23 +173,55 @@ theorem isLocallySurjective_iff_liftingSieve_mem {F' F : (presheaves C) _⦋0⦌
     exists_edge_of_homotopyCategory_hom g
   exact ⟨g', rfl, hRp _ g' hg⟩
 
-omit [C.Quasicategory] in
-/-- **Lifting is a condition on path components.** Let `Y` be the Yoneda isomorphism between
-homotopy classes of maps `j(d) ⟶ F` and `π₀ F(d)`. A map `φ : j(d) ⟶ F` lifts along `p : F' ⟶ F`
-exactly when its class is in the image of `π₀ F'(d)`. -/
-theorem exists_comp_eq_iff_mem_range {F' F : (presheaves C) _⦋0⦌} (p : (presheaves C).Edge F' F)
-    {d : C _⦋0⦌} (Y : (mapHomotopyCategory (evalAtVertex (printedYonedaEvaluationVertex d)
-      spaces.{u}) ⋙ spacesπ₀).CorepresentableBy
-        (HomotopyCategory.mk (X := presheaves C) (printedYonedaVertex d)))
-    (φ : HomotopyCategory.mk (X := presheaves C) (printedYonedaVertex d) ⟶ HomotopyCategory.mk F) :
-    (∃ k, k ≫ homMk p = φ) ↔ Y.homEquiv φ ∈ Set.range ((mapHomotopyCategory (evalAtVertex
-      (printedYonedaEvaluationVertex d) spaces.{u}) ⋙ spacesπ₀).map (homMk p)) := by
+/-- **Local surjectivity on path components.** The hypothesis of HTT Lemma 6.2.4.5 for covering
+sieves: a map `p : F' ⟶ F` is locally surjective exactly when every component `s` of `F(c)` has a
+covering sieve of `c` such that the restriction of `s` along every `g : d ⟶ c` in this sieve is in
+the image of `π₀ F'(d) ⟶ π₀ F(d)`. -/
+theorem isLocallySurjective_iff_forall_π₀ {F' F : (presheaves C) _⦋0⦌}
+    {p : (presheaves C).Edge F' F} : IsLocallySurjective J p ↔
+      ∀ (c : C _⦋0⦌) (s : π₀ (presheaves.kanValue F c).obj),
+        ∃ R : Sieve (HomotopyCategory.mk c), sieveEquivObjectSieve c R ∈ J.sieves c ∧
+          ∀ (d : C _⦋0⦌) (g : C.Edge d c), R.arrows (homMk g) →
+            mapπ₀ (presheaves.kanRestriction F g).hom s ∈
+              Set.range (mapπ₀ (presheaves.kanValueMap p d).hom) := by
+  let : (presheaves C).Quasicategory := functorSimplicialSet_quasicategory _ _
+  have key {c : C _⦋0⦌} (η : (presheaves C).Edge (printedYonedaVertex c) F) {d : C _⦋0⦌}
+      (g : C.Edge d c) : (∃ k, k ≫ homMk p = homMk (yonedaEdge g) ≫ homMk η) ↔
+        mapπ₀ (presheaves.kanRestriction F g).hom (presheaves.yonedaClass (homMk η)) ∈
+          Set.range (mapπ₀ (presheaves.kanValueMap p d).hom) := by
+    rw [presheaves.exists_comp_eq_iff_yonedaClass_mem_range,
+      presheaves.yonedaClass_yonedaEdge_comp]
   constructor
-  · rintro ⟨k, rfl⟩
-    exact ⟨Y.homEquiv k, (Y.homEquiv_comp _ _).symm⟩
-  · rintro ⟨x, hx⟩
-    refine ⟨Y.homEquiv.symm x, Y.homEquiv.injective ?_⟩
-    rw [Y.homEquiv_comp, Equiv.apply_symm_apply, hx]
+  · intro h c s
+    obtain ⟨φ, rfl⟩ := (presheaves.bijective_yonedaClass c F).2 s
+    obtain ⟨η, rfl⟩ : ∃ η : (presheaves C).Edge (printedYonedaVertex c) F, homMk η = φ :=
+      exists_edge_of_homotopyCategory_hom φ
+    obtain ⟨R, hR, h⟩ := h c η
+    exact ⟨R, hR, fun d g hg ↦ (key η g).1 (h d g hg)⟩
+  · intro h c η
+    obtain ⟨R, hR, h⟩ := h c (presheaves.yonedaClass (homMk η))
+    exact ⟨R, hR, fun d g hg ↦ (key η g).2 (h d g hg)⟩
+
+/-- **Local surjectivity for covering families.** If every component `s` of `F(c)` has a family of
+maps `g i : x i ⟶ c` which generates a covering sieve, such that the restriction of `s` along every
+`g i` is in the image of `π₀ F'(x i) ⟶ π₀ F(x i)`, then `p : F' ⟶ F` is locally surjective. -/
+theorem IsLocallySurjective.of_forall_family {F' F : (presheaves C) _⦋0⦌}
+    {p : (presheaves C).Edge F' F}
+    (h : ∀ (c : C _⦋0⦌) (s : π₀ (presheaves.kanValue F c).obj),
+      ∃ (A : Type u) (x : A → C _⦋0⦌) (g : ∀ i, C.Edge (x i) c),
+        sieveEquivObjectSieve c (Sieve.ofArrows (fun i ↦ HomotopyCategory.mk (x i))
+          fun i ↦ homMk (g i)) ∈ J.sieves c ∧
+          ∀ i, mapπ₀ (presheaves.kanRestriction F (g i)).hom s ∈
+            Set.range (mapπ₀ (presheaves.kanValueMap p (x i)).hom)) :
+    IsLocallySurjective J p := by
+  refine isLocallySurjective_iff_liftingSieve_mem.2 fun c η ↦ ?_
+  obtain ⟨A, x, g, hcov, hg⟩ := h c (presheaves.yonedaClass (homMk η))
+  refine mem_sieves_of_le hcov ?_
+  rw [Sieve.ofArrows, Sieve.generate_le_iff]
+  rintro _ _ ⟨i⟩
+  refine (liftingSieve_homMk_iff p η (g i)).2 ?_
+  rw [presheaves.exists_comp_eq_iff_yonedaClass_mem_range, presheaves.yonedaClass_yonedaEdge_comp]
+  exact hg i
 
 /-- The pullback along `j(c) ⟶ F` of a locally surjective monomorphism corresponds to a covering
 sieve. -/
@@ -342,6 +379,23 @@ theorem isEffectiveEpimorphism_of_isLocallySurjective {F' F : (sheavesOnSite J :
     rw [h]
     exact (mem_fullSubcategory_obj_zero P _).1 F.property
   · exact hN
+
+/-- **HTT Lemma 6.2.4.5, on path components.** Let `C` be a small ∞-category with a Grothendieck
+topology `J` and `p : F' ⟶ F` a morphism of sheaves on `C`. Suppose that for every object `c` and
+every `s ∈ π₀ F(c)` there are maps `g i : x i ⟶ c` which generate a covering sieve and components of
+`F'(x i)` whose images in `π₀ F(x i)` are the restrictions of `s` along the `g i`. Then `p` is an
+effective epimorphism in the ∞-category of sheaves. -/
+theorem isEffectiveEpimorphism_of_forall_family
+    {F' F : (sheavesOnSite J : SSet.{u + 1}) _⦋0⦌} (p : (sheavesOnSite J : SSet.{u + 1}).Edge F' F)
+    (hp : ∀ (c : C _⦋0⦌) (s : π₀ (presheaves.kanValue F.val c).obj),
+      ∃ (A : Type u) (x : A → C _⦋0⦌) (g : ∀ i, C.Edge (x i) c),
+        sieveEquivObjectSieve c (Sieve.ofArrows (fun i ↦ HomotopyCategory.mk (x i))
+          fun i ↦ homMk (g i)) ∈ J.sieves c ∧
+          ∀ i, ∃ s' : π₀ (presheaves.kanValue F'.val (x i)).obj,
+            mapπ₀ (presheaves.kanValueMap (p.map (sheavesOnSite J).ι) (x i)).hom s' =
+              mapπ₀ (presheaves.kanRestriction F.val (g i)).hom s) :
+    IsEffectiveEpimorphism p :=
+  isEffectiveEpimorphism_of_isLocallySurjective p (.of_forall_family hp)
 
 end SiteSheaves
 

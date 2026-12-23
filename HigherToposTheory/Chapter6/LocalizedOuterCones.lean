@@ -7,6 +7,7 @@ import HigherToposTheory.Chapter5.ArrowsInvertedByObjects
 import HigherToposTheory.Chapter6.EffectiveEpimorphismCriteria
 import HigherToposTheory.Chapter6.RightFibrationLocalizations
 import HigherToposTheory.Chapter7.LocalSectionsEffectiveEpimorphisms
+import HigherToposTheory.Chapter7.LocalizedColimitCones
 import all HigherToposTheory.Chapter5.LocalizationLeftAdjoints
 import all HigherToposTheory.Chapter5.LocalizationUnitCriterion
 import all HigherToposTheory.Chapter6.CechMonomorphism
@@ -25,6 +26,10 @@ of one diagram `Φ : (K ⋆ Δ⁰) ⋆ Δ⁰ ⟶ C`, with inner cone, outer cone
 Let `A` be the full subcategory of `C` on the objects of `C₀` and `x`. All objects of `A` have a
 `C₀`-localization, so the inclusion `C₀ ⊆ A` has a left adjoint `L`. It preserves the colimit of `d`
 and inverts `x ⟶ y`, so the image of `r` under `L` is a colimit diagram, and this image is `r`.
+
+`Chapter7/LocalizedColimitCones` uses the same method to construct a colimit of `d` in `C₀`, with a
+cone point equivalent to a localization of `x`. Here the cone `r` is given, and it is recognized as
+a colimit diagram. The two lemmas on full subcategories come from that file.
 
 Private declarations of `LocalizationLeftAdjoints` and `LocalizationUnitCriterion` are used for
 maps in the enriched homotopy category, and of `CechMonomorphism` for the edges of a join.
@@ -48,20 +53,6 @@ noncomputable section
 set_option backward.isDefEq.respectTransparency false
 
 variable {C : SSet.{u}}
-
-/-- Precomposition with an edge of a full subcategory is an equivalence on the mapping spaces of
-the subcategory if and only if it is one on the mapping spaces of `C`. -/
-private theorem isIso_precompose_iff_map {D : SSet.{u}} [D.Quasicategory] {i : D ⟶ C}
-    (hi : SimplicialMap.IsFullyFaithful i) {a b : D _⦋0⦌} (e : Edge a b) (z : D _⦋0⦌) :
-    IsIso (homotopyHomPrecompose (homotopyEnrichmentEdge e)
-        (SimplicialMap.homotopyEnrichmentVertex D z)) ↔
-      IsIso (homotopyHomPrecompose (homotopyEnrichmentEdge (e.map i))
-        (SimplicialMap.homotopyEnrichmentVertex C (i.app (op ⦋0⦌) z))) := by
-  have h₁ := isIso_hMap_of_fullyFaithful i hi a z
-  have h₂ := isIso_hMap_of_fullyFaithful i hi b z
-  exact (@isIso_comp_right_iff _ _ _ _ _ _ _ h₁).symm.trans
-    ((iff_of_eq (congrArg (fun f ↦ IsIso f) (preHom_map i e z))).trans
-      (@isIso_comp_left_iff _ _ _ _ _ _ _ h₂))
 
 /-- An arrow of a full subcategory of `C` whose image in `C` is a localization is a localization. -/
 private theorem isLocalizationMorphism_of_comp_ι [C.Quasicategory]
@@ -102,38 +93,6 @@ private theorem isEquivalenceEdge_comp_of_isLocalizationMorphism [C.Quasicategor
     hf.2 _ ((mem_fullSubcategory_obj_zero P _).1 y.property)
   refine isIso_homMk_of_edge_eq _ _ ?_ h
   rw [Edge.map_edge, Edge.mk'_edge, Edge.mk'_edge, SSet.yonedaEquiv_comp]
-
-/-- A full subcategory of `C` is a full subcategory of each larger full subcategory. -/
-private theorem exists_isIso_fullSubcategory_of_le {P W : ObjectProperty C.HomotopyCategory}
-    (h : ∀ x, P x → W x) :
-    ∃ φ : (fullSubcategory C P : SSet.{u}) ⟶ (fullSubcategory (fullSubcategory C W : SSet.{u})
-        (P.inverseImage (mapHomotopyCategory (fullSubcategory C W).ι)) : SSet.{u}),
-      IsIso φ ∧ φ ≫ (fullSubcategory (fullSubcategory C W : SSet.{u}) _).ι ≫
-        (fullSubcategory C W).ι = (fullSubcategory C P).ι := by
-  let A := fullSubcategory C W
-  let P' : ObjectProperty (A : SSet.{u}).HomotopyCategory :=
-    P.inverseImage (mapHomotopyCategory A.ι)
-  have hle : fullSubcategory C P ≤ A := fun d x hx v ↦ h _ (hx v)
-  let φ : (fullSubcategory C P : SSet.{u}) ⟶ (fullSubcategory (A : SSet.{u}) P' : SSet.{u}) :=
-    Subcomplex.lift (Subcomplex.homOfLE hle) (range_le_fullSubcategory_of_vertices P' _ fun x ↦
-      (mem_fullSubcategory_obj_zero P x.val).1 x.property)
-  have hφ : φ ≫ (fullSubcategory (A : SSet.{u}) P').ι = Subcomplex.homOfLE hle :=
-    Subcomplex.lift_ι _ _
-  let ψ : (fullSubcategory (A : SSet.{u}) P' : SSet.{u}) ⟶ (fullSubcategory C P : SSet.{u}) :=
-    Subcomplex.lift ((fullSubcategory (A : SSet.{u}) P').ι ≫ A.ι)
-      (range_le_fullSubcategory_of_vertices P _ fun x ↦
-        (mem_fullSubcategory_obj_zero P' x.val).1 x.property)
-  have hψ : ψ ≫ (fullSubcategory C P).ι = (fullSubcategory (A : SSet.{u}) P').ι ≫ A.ι :=
-    Subcomplex.lift_ι _ _
-  have hφ' : φ ≫ (fullSubcategory (A : SSet.{u}) P').ι ≫ A.ι = (fullSubcategory C P).ι := by
-    rw [← Category.assoc, hφ, Subcomplex.homOfLE_ι]
-  refine ⟨φ, ⟨ψ, ?_, ?_⟩, hφ'⟩
-  · apply (cancel_mono (fullSubcategory C P).ι).1
-    rw [Category.assoc, hψ, hφ', Category.id_comp]
-  · apply (cancel_mono (fullSubcategory (A : SSet.{u}) P').ι).1
-    apply (cancel_mono A.ι).1
-    simp only [Category.assoc, Category.id_comp]
-    rw [hφ', hψ]
 
 /-- **Colimits in a full subcategory through a localization of the cone point.** Let the inner
 cone of `Φ : (K ⋆ Δ⁰) ⋆ Δ⁰ ⟶ C` be a colimit diagram in `C`, and let its outer cone be a diagram `r`
@@ -218,7 +177,10 @@ theorem isColimitDiagram_of_isLocalizationMorphism_apexEdge {K : SSet.{u}} [C.Qu
       exact hL.isColimitDiagram_comp _ hcol)).2 (by
         have := isEquivalenceEdge_comp_of_isLocalizationMorphism hL he'
         simpa only [CechTruncation.apexEdge, Category.assoc] using this)
-  obtain ⟨φ, _, hφ⟩ := exists_isIso_fullSubcategory_of_le (P := P) (W := W) fun _ h ↦ .inl h
+  obtain ⟨ψ, _, hψ⟩ := exists_isIso_fullSubcategory_of_le (P := P) (W := W) fun _ h ↦ .inl h
+  let φ := inv ψ
+  have hφ : φ ≫ (fullSubcategory (A : SSet.{u}) P').ι ≫ A.ι = (fullSubcategory C P).ι :=
+    (IsIso.inv_comp_eq ψ).2 hψ.symm
   have hrφ : simplicialJoinBifunctor.map (simplicialJoinInl K Δ[0] ×ₘ 𝟙 (Δ[0] : SSet.{u})) ≫ Φ' =
       (r ≫ φ) ≫ (fullSubcategory (A : SSet.{u}) P').ι := by
     rw [← cancel_mono A.ι, Category.assoc, hΦ', hr, Category.assoc, Category.assoc, hφ]
