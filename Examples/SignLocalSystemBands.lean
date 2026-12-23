@@ -10,13 +10,15 @@ Concrete witnesses for `HigherToposTheory.SignLocalSystemBands` (HTT Notation 7.
 Remark 7.2.2.23, Hub #3855):
 
 1. Over `A = ℤ`, the identity lift and its negation are distinct points of the strict fiber over
-   `𝟙 Base.pt` with the same `SSet.π₀` class, and the vertical automorphisms `AddEquiv.refl ℤ` and
-   `AddEquiv.neg ℤ` collapse under precomposition after `SSet.π₀`.
+   `𝟙 Base.pt` with the same `SSet.π₀` class; before `SSet.π₀`, precomposition `pre u` is bijective
+   (`pre_bijective`), whereas after `SSet.π₀` the vertical automorphisms `AddEquiv.refl ℤ` and
+   `AddEquiv.neg ℤ` collapse to the same component (`vertical_cancellation_fails`).
 2. Over `A = Fin 1 → ℤ` (a non-`ℤ` abelian group isomorphic to `ℤ`), `Lift (Fin 1 → ℤ)` is
    inhabited and the unique-factorization and ordinary `Functor.IsCartesian` obstructions hold
    non-vacuously.
-3. On nerves (via HTT Remark 2.4.2.2), the coherent groupoid projection `projection` is a Cartesian
-   fibration, whereas the `π₀`-quotiented projection `homotopyProjection ℤ` is not.
+3. On nerves (via HTT Remark 2.4.2.2), we witness two separate facts: the mapping-groupoid
+   projection `projection : Lift ℤ ⥤ Base` induces a Cartesian fibration on nerves, whereas the
+   walking-arrow homotopy-class projection `homotopyProjection ℤ` does not.
 -/
 
 open CategoryTheory HigherToposTheory HigherToposTheory.SignLocalSystemBands
@@ -24,10 +26,12 @@ open CategoryTheory HigherToposTheory HigherToposTheory.SignLocalSystemBands
 namespace HigherToposTheory.Examples.SignLocalSystemBands
 
 /-- Concrete witness over `ℤ`: two distinct strict-fiber lifts with the same `π₀`-class, no arrow
-over `𝟙 Base.pt`, and two distinct vertical automorphisms collapsing to the same class. -/
+over `𝟙 Base.pt`, bijective vertical precomposition before `SSet.π₀` (`pre_bijective`), and two
+distinct vertical automorphisms collapsing to the same class after `SSet.π₀`. -/
 example :
     ∃ (u v : Lift ℤ), u ≠ v ∧ component u = component v ∧
       (¬ ∃ f : u ⟶ v, projection.map f = (𝟙 Base.pt)) ∧
+      Function.Bijective (pre u) ∧
       flip u = AddEquiv.neg ℤ ∧
       pre u (flip u) = v ∧
       component (pre u (flip u)) = component (pre u (AddEquiv.refl ℤ)) := by
@@ -40,7 +44,7 @@ example :
   have hflip : SignLocalSystemBands.flip u = AddEquiv.neg ℤ :=
     AddEquiv.ext fun _ ↦ rfl
   exact ⟨u, v, hne, components_eq u v, fun ⟨f, hf⟩ ↦ hne (prior_to_pi_zero u v f hf),
-    hflip, pre_flip u, components_eq _ _⟩
+    pre_bijective u, hflip, pre_flip u, components_eq _ _⟩
 
 /-- Non-vacuous witness on a second abelian group `Fin 1 → ℤ`: `Lift (Fin 1 → ℤ)` is inhabited, so
 `HomotopyTotal.source ⟶ HomotopyTotal.target` is genuinely nonempty, yet its unique morphism fails
@@ -61,9 +65,9 @@ example :
   let φ : (HomotopyTotal.source : HomotopyTotal (Fin 1 → ℤ)) ⟶ .target := component u
   exact ⟨φ, not_isCartesian_homotopyProjection (Fin 1 → ℤ) φ, not_unique_any_class φ⟩
 
-/-- Nerve-level contrast via HTT Remark 2.4.2.2: keeping the coherent groupoid projection over
-`B(C₂)` gives a Cartesian fibration on nerves, while passing to `SSet.π₀` over the walking base
-arrow destroys the Cartesian fibration property. -/
+/-- Nerve-level witnesses via HTT Remark 2.4.2.2 for two separate functors: the mapping-groupoid
+projection `projection : Lift ℤ ⥤ Base` induces a Cartesian fibration on nerves, whereas the
+walking-arrow homotopy-class projection `homotopyProjection ℤ` does not. -/
 example :
     IsCartesianFibration (nerveMap (projection (A := ℤ))) ∧
       ¬ IsCartesianFibration (nerveMap (homotopyProjection ℤ)) := by

@@ -1502,6 +1502,7 @@ example : List Lean.Name :=
     ``HigherToposTheory.SignLocalSystemBands.pre,
     ``HigherToposTheory.SignLocalSystemBands.pre_flip,
     ``HigherToposTheory.SignLocalSystemBands.pre_id,
+    ``HigherToposTheory.SignLocalSystemBands.pre_bijective,
     ``HigherToposTheory.SignLocalSystemBands.preFunctor,
     ``HigherToposTheory.SignLocalSystemBands.component,
     ``HigherToposTheory.SignLocalSystemBands.mapπ₀_preFunctor_component,

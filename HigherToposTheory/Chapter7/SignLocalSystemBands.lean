@@ -29,27 +29,41 @@ base loop `g ∈ C₂` transporting `e` to `sign g ∘ e`.
 * `prior_to_pi_zero`, `fixed_loop_iff`, `strict_fiber_has_two_points`: before passing to `π₀`, an
   arrow over `𝟙 Base.pt` exists precisely when the two lifts are equal; over `ℤ` there are two
   distinct lifts that lie in the same connected component of `nerve (Lift ℤ)`.
-* `projection_isStronglyCartesian`, `projection_isFibered`: the coherent groupoid projection
-  `Lift A ⥤ Base` lifts each specified loop and is an ordinary Grothendieck fibration.
+* `projection_isStronglyCartesian`, `projection_isFibered`: as a separate fact about the mapping
+  groupoid `Lift A` over `Map(*, B(C₂)) = B(C₂)`, the projection `Lift A ⥤ Base` lifts each
+  specified loop and is an ordinary Grothendieck fibration.
+* `pre_bijective`: the direct positive contrast before passing to `SSet.π₀` — precomposition
+  `pre u : (A ≃+ A) → Lift A` is bijective, so vertical factorization in `Lift A` is unique.
 * `components_eq`, `components_subsingleton`, `unique_lift_arrow`: every pair of coherent lifts is
   connected by a unique arrow in `Lift A`, so `SSet.π₀ (nerve (Lift A))` is a subsingleton.
 * `flip_not_id`, `vertical_cancellation_fails`, `not_unique_vertical_factorization`,
-  `not_unique_any_class`: precomposing any lift `u` by the two distinct vertical automorphisms
-  `AddEquiv.refl A` and `flip u` yields the same connected component in `SSet.π₀ (nerve (Lift A))`.
+  `not_unique_any_class`: after passing to `SSet.π₀ (nerve (Lift A))`, precomposing any lift `u`
+  by the two distinct vertical automorphisms `AddEquiv.refl A` and `flip u` yields the same
+  connected component, so uniqueness of vertical factorization fails.
 * `ArrowBase`, `HomotopyTotal`, `homotopyProjection`, `not_isCartesian_homotopyProjection`,
-  `not_isPreFibered_homotopyProjection`, `not_isFibered_homotopyProjection`: in the 1-category
-  obtained by taking `SSet.π₀ (nerve (Lift A))` as hom-set over the base arrow `[η] : * → B(C₂)`
-  while retaining vertical automorphisms `A ≃+ A` over `𝟙 *`, no morphism over `[η]` satisfies
-  Mathlib's `Functor.IsCartesian`, so the projection fails to be prefibered or fibered.
+  `not_isPreFibered_homotopyProjection`, `not_isFibered_homotopyProjection`: in the hand-built
+  two-object 1-category `HomotopyTotal A` over the walking arrow `ArrowBase` whose hom-set over
+  `baseArrow` is `SSet.π₀ (nerve (Lift A))` and whose vertical automorphisms over `pt` are
+  `A ≃+ A`, no morphism over `baseArrow` satisfies Mathlib's `Functor.IsCartesian`, so
+  `homotopyProjection A` fails to be prefibered or fibered (with the non-vacuous content being
+  the case where `Lift A` is nonempty, such as `A = ℤ` or `A = Fin 1 → ℤ`).
 
 ## Scope
 
-This is a concrete counterexample to taking the homotopy category of the coherent total band
-construction over spaces and asserting that its projection to `h(Spaces)` is automatically an
-ordinary Grothendieck fibration. Keeping the coherent total construction over `B(C₂)` (`projection`)
-retains the Grothendieck fibration property. This module does not assert a blanket refutation of
-alternative 1-categorical definitions of `Band(𝒳)` or of the marked-gerbe statements
-HTT 7.2.2.24–25.
+The Lean declarations in this module formalize the mapping groupoid `Lift A ⥤ Base` and the
+hand-built two-object category `HomotopyTotal A` over the walking arrow `ArrowBase`. Identifying
+`HomotopyTotal A` with a two-object piece of the homotopy category of the coherent total band
+construction over spaces (with abelian group objects of `Disc(X/U)` and projection to `h(Spaces)`)
+is a mathematical interpretation outside this module; no declaration here relates `HomotopyTotal`
+to `Spaces`, abelian group objects of `Disc(X/U)`, or a homotopy category.
+
+Under that external interpretation, this serves as a concrete counterexample to asserting that
+taking `π₀` on mapping spaces of coherent band lifts automatically yields an ordinary Grothendieck
+fibration over `h(Spaces)`. The like-for-like positive contrast before `π₀` is `pre_bijective`
+(unique vertical factorization in `Lift A`), whereas `projection_isFibered` is a separate fact
+about the mapping groupoid `Lift A ⥤ Base` (taking `π₀` of `projection` gives a map of one-point
+sets, not `homotopyProjection`). This module does not assert a blanket refutation of alternative
+1-categorical definitions of `Band(𝒳)` or of the marked-gerbe statements HTT 7.2.2.24–25.
 -/
 
 @[expose] public section
@@ -214,8 +228,9 @@ theorem projection_isStronglyCartesian {u v : Lift A} (f : u ⟶ v) :
       exact IsHomLift.map (projection (A := A)) χ
     exact ⟨χ, ⟨hlift, hcomp⟩, fun ψ _ ↦ Subsingleton.elim ψ χ⟩
 
-/-- In contrast to the `π₀`-quotiented construction, the coherent groupoid projection
-`Lift A ⥤ Base` is an ordinary Grothendieck fibration. -/
+/-- As a separate fact about the mapping groupoid `Lift A` over `Map(*, B(C₂)) = B(C₂)`, the
+projection `Lift A ⥤ Base` is an ordinary Grothendieck fibration (distinct from the walking-arrow
+total-category projection `homotopyProjection`). -/
 theorem projection_isFibered : (projection (A := A)).IsFibered := by
   refine Functor.IsFibered.of_exists_isStronglyCartesian fun v R g ↦ ?_
   cases R
@@ -253,6 +268,15 @@ theorem pre_id (u : Lift A) : pre u (AddEquiv.refl A) = u := by
   apply AddEquiv.ext
   intro z
   rfl
+
+/-- Before passing to `SSet.π₀`, precomposition by vertical automorphisms `A ≃+ A` is bijective
+on coherent lifts: vertical factorization in `Lift A` is unique, in direct like-for-like contrast
+to `vertical_cancellation_fails` and `not_unique_vertical_factorization` after passing to `π₀`. -/
+theorem pre_bijective (u : Lift A) : Function.Bijective (pre u) := by
+  refine ⟨fun f g h ↦ AddEquiv.ext fun a ↦ u.e.injective ?_,
+    fun v ↦ ⟨v.e.trans u.e.symm, ?_⟩⟩
+  · exact DFunLike.congr_fun (congrArg Lift.e h) a
+  · exact Lift.ext (AddEquiv.ext fun a ↦ u.e.apply_symm_apply _)
 
 /-- Precomposition by a vertical automorphism `f : A ≃+ A` acts functorially on `Lift A`. -/
 def preFunctor (f : A ≃+ A) : Lift A ⥤ Lift A where
@@ -336,8 +360,8 @@ end CoherentLifts
 
 section HomotopyTotalCategory
 
-/-- The two-object walking-arrow base category representing the morphism `[η] : * → B(C₂)` in
-`h(Spaces)`. -/
+/-- The hand-built two-object walking-arrow base category, intended (under the external
+interpretation) to model the morphism `[η] : * → B(C₂)` in `h(Spaces)`. -/
 inductive ArrowBase where
   | pt
   | target
@@ -388,7 +412,9 @@ inductive HomotopyTotal (A : Type) [AddCommGroup A] where
 
 variable (A : Type) [AddCommGroup A]
 
-/-- Morphisms in `HomotopyTotal A`. -/
+/-- Morphisms in `HomotopyTotal A`. The endomorphism set `target ⟶ target` is `PUnit` because,
+although negation is a nonidentity automorphism of `localSystem`, the self-homotopy of `id` on
+`B(C₂)` given by the nontrivial loop identifies it with the identity after passing to `π₀`. -/
 def HomotopyTotalHom : HomotopyTotal A → HomotopyTotal A → Type
   | .source, .source => A ≃+ A
   | .source, .target => SSet.π₀ (nerve (Lift A))
@@ -481,7 +507,8 @@ theorem not_isStronglyCartesian_homotopyProjection
   exact not_isCartesian_homotopyProjection A φ inferInstance
 
 /-- The homotopy-class projection `homotopyProjection A` is not prefibered (and hence admits no
-Cartesian lift of `[η] : * → B(C₂)`). -/
+Cartesian lift of `baseArrow`). When `Lift A` is empty (e.g. `A = 0`) this holds merely because no
+arrow lies over `baseArrow`; the mathematical content is the case where `Lift A` is nonempty. -/
 theorem not_isPreFibered_homotopyProjection : ¬ (homotopyProjection A).IsPreFibered := by
   intro hpf
   obtain ⟨b, φ, hcart⟩ :=
@@ -494,7 +521,7 @@ theorem not_isPreFibered_homotopyProjection : ¬ (homotopyProjection A).IsPreFib
   | target => cases hb
 
 /-- The homotopy-class projection `homotopyProjection A` is not an ordinary Grothendieck
-fibration. -/
+fibration (with the non-vacuous content being the case where `Lift A` is nonempty). -/
 theorem not_isFibered_homotopyProjection : ¬ (homotopyProjection A).IsFibered := by
   intro hf
   exact not_isPreFibered_homotopyProjection A inferInstance
