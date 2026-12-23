@@ -1608,3 +1608,8 @@ example : List Lean.Name :=
     ``HigherToposTheory.AccessibleFunctorsDefinition.not_hasSmallKappaFilteredColimits_nerve_noColimitPoset,
     ``HigherToposTheory.AccessibleFunctorsDefinition.not_isAccessible_nerve_noColimitPoset,
     ``HigherToposTheory.AccessibleFunctorsDefinition.exists_accessibleFunctor_to_nonAccessible]
+-- LocalicTopoi
+example : List Lean.Name :=
+  [``HasLocalicEnvelope, ``IsNTopos.hasLocalicEnvelope_self, ``isNTopos_truncatedPresheaves,
+    ``truncationRestriction, ``truncationRestriction_vertex, ``geometricVertex,
+    ``isGeometricPushforward_of_categoricalEquivalences]

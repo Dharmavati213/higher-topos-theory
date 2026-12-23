@@ -1662,6 +1662,10 @@ public import HigherToposTheory.Chapter5.AdjunctionFullSubcategories
 public import HigherToposTheory.Chapter6.TruncatedObjectLocalizations
 public import HigherToposTheory.Chapter6.TruncatedPresheafColimits
 public import HigherToposTheory.Chapter6.NTopoi
+public import HigherToposTheory.Chapter6.OrdinaryNerveFunctors
+public import HigherToposTheory.Chapter6.DiscretePresheaves
+public import HigherToposTheory.Chapter6.OneTopoi
+public import HigherToposTheory.Chapter6.OneTopoiGeometricMorphisms
 public import HigherToposTheory.Chapter5.FilteredRepresentableColimitRetracts
 public import HigherToposTheory.Chapter1.SimplicialGroupFibrations
 public import HigherToposTheory.Chapter7.StrictCompactOpenSheaves
@@ -1678,6 +1682,7 @@ public import HigherToposTheory.Chapter7.HypercompleteGlobalSections
 public import HigherToposTheory.Chapter6.DescentToDiscreteObjects
 public import HigherToposTheory.Chapter6.DiscreteObjectLimits
 public import HigherToposTheory.Chapter7.EffectiveEpimorphismZeroTruncation
+public import HigherToposTheory.Chapter6.LocalicTopoi
 public import HigherToposTheory.Chapter6.CotopologicalLocalizations
 public import HigherToposTheory.Chapter6.CotopologicalEffectiveEpimorphisms
 public import HigherToposTheory.Chapter6.SliceProducts
