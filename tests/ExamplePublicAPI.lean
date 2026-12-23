@@ -37,7 +37,21 @@ example : List Lean.Name := [
   ``EnrichedFunctorCategory.exists_goodCellSlice_intersection,
   ``EnrichedFunctorCategory.exists_boundedEnrichedDiagram_pushout,
   ``EnrichedFunctorCategory.exists_enrichedDiagramWeakSaturationGenerators,
-  ``EnrichedFunctorCategory.exists_enrichedDiagramModelStructures]
+  ``EnrichedFunctorCategory.exists_enrichedDiagramModelStructures,
+  ``EnrichedFunctorCategory.diagramEnrichedOrdinaryCategory,
+  ``EnrichedFunctorCategory.diagramTensors,
+  ``EnrichedFunctorCategory.diagramCotensors,
+  ``EnrichedFunctorCategory.exists_compatibleEnrichedDiagramModelStructures]
+
+-- HTT Corollary 4.2.4.8
+example : List Lean.Name := [
+  ``HomotopyColimitRecognition,
+  ``exists_small_colimitDiagram_kanQuillen,
+  ``exists_small_limitDiagram_kanQuillen,
+  ``exists_small_colimitDiagram_catInfinity_of_recognition,
+  ``exists_small_limitDiagram_catInfinity_of_recognition,
+  ``bifibrantDiagramNerve,
+  ``pointwiseBifibrantDiagram]
 
 -- FiniteProductExtension
 example : List Lean.Name := [
