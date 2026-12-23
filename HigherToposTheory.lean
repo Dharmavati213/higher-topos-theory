@@ -71,6 +71,7 @@ public import HigherToposTheory.Chapter1.DiskBoundaryQuotient
 public import HigherToposTheory.Chapter1.KanComplexes
 public import HigherToposTheory.Chapter1.SingularKanComplex
 public import HigherToposTheory.Chapter7.CosetDescent
+public import HigherToposTheory.Chapter7.VariableCosetDescent
 public import HigherToposTheory.Chapter7.RelativeSingularPresheaf
 public import HigherToposTheory.Chapter1.NerveHornFillers
 public import HigherToposTheory.Chapter1.StandardSimplexEdges
