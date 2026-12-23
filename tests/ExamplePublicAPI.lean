@@ -1751,3 +1751,8 @@ example : List Lean.Name :=
     ``WielandProfiniteSite.finiteIntegralInflationSheaf_preservesMonomorphisms,
     ``WielandProfiniteSite.finiteIntegralSheafAdjunction,
     ``WielandProfiniteSite.injective_ordinaryFiniteRep_abelianStalk]
+
+-- PadicInjectiveStalkAcyclicity
+example : List Lean.Name :=
+  [``WielandProfiniteSite.groupCohomology_succ_subsingleton_injective,
+    ``WielandProfiniteSite.stalk_continuousCohomology_succ_subsingleton]
