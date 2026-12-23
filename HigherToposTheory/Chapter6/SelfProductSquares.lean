@@ -3,9 +3,6 @@ module
 public import HigherToposTheory.Chapter6.ConnectivityBaseChange
 public import HigherToposTheory.Chapter7.PullbackSquareFibres
 import all HigherToposTheory.Chapter6.IteratedConstantCones
-import all HigherToposTheory.Chapter6.LimitsInSlices
-import all HigherToposTheory.Chapter6.MonomorphismCriteria
-import all HigherToposTheory.Chapter6.SlicePullbackSquares
 import all HigherToposTheory.Chapter6.SquareShapeComparison
 import HigherToposTheory.Chapter6.LeftExactLocalizations.ActualPullbackPrism
 import all HigherToposTheory.Chapter7.ProductFiniteLimits
