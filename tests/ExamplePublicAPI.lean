@@ -1076,6 +1076,16 @@ example : List Lean.Name := [
   ``CoherentBoundaryHomotopy.nerve_relativeLeftHomotopy_of_endpoint_raw,
   ``CoherentBoundaryHomotopy.nerve_relativeLeftHomotopy_iff_endpoint_raw]
 
+-- CompactIndIdempotentCompletion
+example : List Lean.Name :=
+  [ ``HigherToposTheory.compactIndObjects,
+    ``HigherToposTheory.printedCompactIndYoneda,
+    ``HigherToposTheory.printedCompactIndYoneda_ι,
+    ``HigherToposTheory.printedCompactIndYoneda_isFullyFaithful,
+    ``HigherToposTheory.printedCompactIndYoneda_isIdempotentCompletion,
+    ``HigherToposTheory.compactIndObjects_essentiallySmall,
+    ``HigherToposTheory.printedCompactIndYoneda_isIdempotentCompletion_and_essentiallySmall]
+
 -- IdempotentCompletion
 example : List Lean.Name :=
   [ ``HigherToposTheory.IsIdempotentCompletion,

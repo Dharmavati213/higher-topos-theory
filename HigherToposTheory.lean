@@ -1612,6 +1612,7 @@ public import HigherToposTheory.Chapter3.RelativeNerveStraighteningMate
 public import HigherToposTheory.Chapter3.RelativeNerveStraighteningFormula
 public import HigherToposTheory.Chapter3.RelativeNerveStraighteningEquivalence
 public import HigherToposTheory.Chapter5.CompactYonedaInInd
+public import HigherToposTheory.Chapter5.CompactIndIdempotentCompletion
 public import HigherToposTheory.Chapter6.SelfProductSquares
 public import HigherToposTheory.Chapter6.ConnectiveMorphisms
 public import HigherToposTheory.Chapter6.ProductLimits
