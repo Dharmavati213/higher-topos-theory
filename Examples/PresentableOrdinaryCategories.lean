@@ -1,5 +1,7 @@
-import HigherToposTheory.Chapter6.PresentableOrdinaryCategories
-import Mathlib.CategoryTheory.FintypeCat
+module
+
+public import HigherToposTheory.Chapter6.PresentableOrdinaryCategories
+public import Mathlib.CategoryTheory.FintypeCat
 import Mathlib.CategoryTheory.Presentable.Presheaf
 import Mathlib.CategoryTheory.Presentable.Type
 
@@ -15,6 +17,8 @@ import Mathlib.CategoryTheory.Presentable.Type
 * The nerve of the category of finite sets does not have small colimits, so it is not presentable:
   a coproduct of countably many points would have infinitely many maps to a set with two elements.
 -/
+
+public section
 
 open CategoryTheory Limits Opposite SSet HigherToposTheory
 open HigherToposTheory.PresheafAmbient (AdmitsSmallColimits)
@@ -61,9 +65,11 @@ theorem isOrdinaryPresentable_poset_iff (A : Type u) [PartialOrder A] :
   (isIndAccessible_and_admitsSmallColimits_nerve_iff_isOrdinaryPresentable _).symm.trans
     (isIndAccessible_and_admitsSmallColimits_nerve_iff_isLUB A)
 
+/-- The subsets of `ℕ` form a presentable category. -/
 theorem isOrdinaryPresentable_set_nat : IsOrdinaryPresentable.{0} (ULift.{1} (Set ℕ)) :=
   (isOrdinaryPresentable_poset_iff _).2 fun s ↦ ⟨sSup s, isLUB_sSup s⟩
 
+/-- The natural numbers with their order do not form a presentable category: they are unbounded. -/
 theorem not_isOrdinaryPresentable_nat : ¬ IsOrdinaryPresentable.{0} (ULift.{1} ℕ) := fun h ↦ by
   obtain ⟨n, hn⟩ := (isOrdinaryPresentable_poset_iff ℕ).1 h Set.univ
   exact (Nat.lt_succ_self n).not_ge (hn.1 (Set.mem_univ _))

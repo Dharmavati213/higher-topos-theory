@@ -36,8 +36,8 @@ open HigherToposTheory.PresheafAmbient (AdmitsSmallColimits)
 
 universe u
 
--- The statements can be used through this import alone: presentability of `N(C)` depends on `C` only
--- up to equivalence of ordinary categories.
+-- Both forms can be used together through the public statements: an equivalence of a category with
+-- one that has small sets of morphisms transfers the presentability of the nerve.
 example {C D : Type (u + 1)} [SmallCategory C] [Category.{u} D] (e : C ≌ D)
     (h : IsIndAccessible.{u} (nerve D) ∧ AdmitsSmallColimits.{u, u + 1} (nerve D)) :
     IsIndAccessible.{u} (nerve C) ∧ AdmitsSmallColimits.{u, u + 1} (nerve C) := by
