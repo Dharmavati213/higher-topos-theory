@@ -7,6 +7,7 @@ public import HigherToposTheory.Chapter6.SliceMappingSpaces
 public import HigherToposTheory.Chapter6.SliceTopoi
 public import HigherToposTheory.Chapter6.SquareShapeComparison
 public import HigherToposTheory.Chapter6.UniversalColimits
+public import Mathlib.CategoryTheory.Widesubcategory
 
 import HigherToposTheory.Chapter1.EquivalenceCore
 import HigherToposTheory.Chapter2.LocallyCartesianFibrations
@@ -23,12 +24,13 @@ import HigherToposTheory.Chapter7.InfinityToposConnectivity
 import HigherToposTheory.Chapter7.ReflectiveTopos
 import LeanFormalizations.Quasicategories.ArrowHomotopyFull
 import LeanFormalizations.Quasicategories.EquivalenceCoreCategoricalEquivalence
+import LeanFormalizations.Quasicategories.KanCategoricalEquivalences
 import Mathlib.CategoryTheory.LiftingProperties.Limits
 import all HigherToposTheory.Chapter5.AdjointFunctorCategories.PairedUnits
 import all HigherToposTheory.Chapter5.AdjointFunctorCategories.PointPairs
 import all HigherToposTheory.Chapter5.RightAdjointUniqueness
 import all HigherToposTheory.Chapter5.AssociatedIntervalFunctors
-import all HigherToposTheory.Chapter5.FreeCocompletionUniqueness
+import all HigherToposTheory.Chapter6.NTopoi
 import all HigherToposTheory.Chapter6.SpacesDescent.OriginalCartesianMate
 import all HigherToposTheory.Chapter6.SpacesDescent.OverEdgePostcomposeCylinder
 import all HigherToposTheory.Chapter6.SpacesDescent.SliceTriangleComposition
@@ -55,12 +57,19 @@ April 9, 2017, printed pp. 617–619, PDF pp. 635–637).
   `GeometricMorphism.IsEtale.comp`, `LeftGeometricMorphism.IsEtale.comp`, and their bare-functor
   counterparts), together with cancellation (`LeftGeometricMorphism.isEtale_comp_iff`).
 - Subcategory comparison between left- and right-adjoint orientations:
-  - At the hom-∞-category level: `exists_etaleAdjointFunctorEquivalence` restricts HTT Proposition
-    5.2.6.2 to a categorical equivalence `etaleLeftGeometricSubcomplex Y X ≃
-    (etaleRightGeometricSubcomplex X Y)ᵒᵖ` (and on equivalence cores,
-    `exists_etaleAdjointCoreEquivalence`).
-  - At the homotopy-category level: `homotopyRTopEtEquivLTopEtOp : HomotopyRTopEt ≌
-    (HomotopyLTopEt)ᵒᵖ`, restricting `homotopyRTopEquivLTopOp : HomotopyRTop ≌ (HomotopyLTop)ᵒᵖ`.
+  - At the hom-∞-category level: `adjointFunctorEquivalence_of_section_restricts` and
+    `exists_adjointFunctorEquivalence_restricts` factor the general restriction of HTT Proposition
+    5.2.6.2 to any pair of adjoint-invariant full subcomplexes of `Fun^L` and `Fun^R`, retaining
+    both the strict inclusion-compatibility equation and the vertexwise adjunction (matching the
+    comparison contract of Hub #3752 for HTT Definition 6.3.1.10 / Remark 6.3.1.11). Specializing
+    to étale morphisms yields `etaleAdjointFunctorEquivalence_of_section`,
+    `exists_etaleAdjointFunctorEquivalence`, and on equivalence cores
+    `exists_etaleAdjointCoreEquivalence`.
+  - At the homotopy-category level: `HomotopyRTopEt` and `HomotopyLTopEt` are constructed as
+    Mathlib `WideSubcategory` subcategories of `HomotopyRTop` and `HomotopyLTop`, with faithful
+    `wideSubcategoryInclusion` functors and equivalence `homotopyRTopEtEquivLTopEtOp :
+    HomotopyRTopEt ≌ (HomotopyLTopEt)ᵒᵖ` restricting `homotopyRTopEquivLTopOp :
+    HomotopyRTop ≌ (HomotopyLTop)ᵒᵖ` compatibly with the inclusions.
 
 ## HTT Remark 6.3.5.10
 
@@ -95,10 +104,22 @@ For any ∞-topos `X` in `SSet.{u + 1}`:
   consists precisely of the étale ∞-topoi over `X` (`exists_sliceEquivalence_of_isEtale`,
   `isEtale_iff_exists_sliceEquivalence`).
 
-Note: The ∞-categories `LTop` and `RTop` (HTT Definition 6.3.1.10) and their ∞-categorical
-antiequivalence (HTT Remark 6.3.1.11) are not yet defined in the Book, so the global ∞-categorical
-subcategories `LTop^ét`, `RTop^ét` and the straightening functor `χ : Xᵒᵖ ⟶ (LTop^ét)_{X/}` are
-represented here via hom-∞-category equivalences, mapping-space fibers, and homotopy categories.
+## Open premises and planned-row boundaries
+
+- The global ∞-categories `LTop` and `RTop` are defined in **HTT Definition 6.3.1.5** (Hub #3205),
+  and their global ∞-categorical antiequivalence `LTop ≃ RTopᵒᵖ` is **HTT Corollary 6.3.1.8**
+  (Hub #3280); neither is yet defined in the Book. (By contrast, **HTT Definition 6.3.1.10** and
+  **Remark 6.3.1.11**—tracked in Hub #3752—concern the pairwise functor ∞-categories `Fun_*(X, Y)`
+  and `Fun^*(Y, X)`.)
+- Both `6.3.5.3` and `6.3.5.10` accordingly remain `planned` in `docs/ledger.csv`:
+  - For **Remark 6.3.5.3**, the global ∞-categorical subcategories `LTop^ét`, `RTop^ét` and the
+    global antiequivalence `RTop^ét ≃ (LTop^ét)ᵒᵖ` remain open premises pending 6.3.1.5 / 6.3.1.8
+    (Hub #3205, #3280).
+  - For **Remark 6.3.5.10** (and downstream Hub #3650), `sliceHomotopyFunctor` lands in
+    `HomotopyLTopEt` without the coslice target `(LTop^ét)_{X/}`; the global coherent classifier
+    `χ : Xᵒᵖ ⟶ (LTop^ét)_{X/}` and the identification of the abstract mapping-space equivalence
+    `Map_X(U, V) ≃ Map_{LTop_{X/}}(X_{/V}, X_{/U})` with the map induced on morphisms by `χ` and
+    the chosen pullback functor remain open premises pending 6.3.1.5 / 6.3.1.8.
 -/
 
 public section
@@ -118,26 +139,12 @@ namespace HigherToposTheory.EtaleSliceFibration
 
 noncomputable section
 
-/-! ### Auxiliary lemmas on homotopy inverses and adjunctions -/
-
-private theorem exists_homotopyInverse_aux {A B : SSet.{v}} [A.Quasicategory] [B.Quasicategory]
-    {e : A ⟶ B} (he : categoricalEquivalences e) :
-    ∃ e' : B ⟶ A, categoricalEquivalences e' ∧ AreHomotopic (e ≫ e') (𝟙 A) ∧
-      AreHomotopic (e' ≫ e) (𝟙 B) := by
-  obtain ⟨e', h₁, h₂⟩ := (categoricalEquivalences_iff_exists_inverse e).1 he
-  exact ⟨e', (categoricalEquivalences_iff_exists_inverse e').2 ⟨e, h₂, h₁⟩,
-    (areHomotopic_iff_functionSpaceIsoClass_eq _ _).2 h₁,
-    (areHomotopic_iff_functionSpaceIsoClass_eq _ _).2 h₂⟩
-
-private theorem isLeftExact_of_categoricalEquivalences_aux {A B : SSet.{v}}
-    [A.Quasicategory] [B.Quasicategory] {e : A ⟶ B} (he : categoricalEquivalences e) :
-    IsLeftExact e :=
-  isLeftExact_of_isCategoricalEquivalence (.of_categoricalEquivalences _ he)
+/-! ### Auxiliary lemmas on étale equivalences -/
 
 private theorem isEtaleInverseImage_of_categoricalEquivalences_aux {A B : SSet.{v}}
     [A.Quasicategory] [B.Quasicategory] {e : A ⟶ B} (he : categoricalEquivalences e)
     {t : B _⦋0⦌} (ht : IsFinal B t) : IsEtaleInverseImage e := by
-  obtain ⟨e', he', h₁, h₂⟩ := exists_homotopyInverse_aux he
+  obtain ⟨e', he', h₁, h₂⟩ := exists_homotopyInverse' he
   have hadj : IsQuasicategoryLeftAdjoint e' e := isQuasicategoryLeftAdjoint_of_areHomotopic_id h₂ h₁
   exact (IsSlicewiseEquivalence.of_categoricalEquivalences he').isEtaleInverseImage hadj ht
 
@@ -381,7 +388,7 @@ theorem isEtaleRightGeometricMorphism_iff_factorization
     exact φ.isEtale_iff_pushforward.1 hEt
   · rintro ⟨U, e, p, q, he, hp, hq, hfac⟩
     have : (simplicialOvercategory U).Quasicategory := quasicategory_simplicialOvercategory U
-    obtain ⟨e', he', h₁, h₂⟩ := exists_homotopyInverse_aux he
+    obtain ⟨e', he', h₁, h₂⟩ := exists_homotopyInverse' he
     have hadj_eq : IsQuasicategoryLeftAdjoint (p ≫ e') (e ≫ q) :=
       isQuasicategoryLeftAdjoint_comp p e' q e hq
         (isQuasicategoryLeftAdjoint_of_areHomotopic_id h₂ h₁)
@@ -389,7 +396,7 @@ theorem isEtaleRightGeometricMorphism_iff_factorization
       hadj_eq.of_areHomotopic_right hfac.symm
     have hLeftExact : IsLeftExact (p ≫ e') :=
       (hp.isLeftExact_right hY.admitsFiniteColimits_op).comp
-        (isLeftExact_of_categoricalEquivalences_aux he')
+        (isLeftExact_of_categoricalEquivalences he')
     let φ : GeometricMorphism.{u, u + 1} X Y := ⟨hX, hY, f, p ≫ e', hadj_f, hLeftExact⟩
     refine ⟨φ, rfl, φ.isEtale_iff_pushforward.2 ⟨U, e, p, q, he, hp, hq, hfac⟩⟩
 
@@ -428,7 +435,7 @@ theorem GeometricMorphism.isEtale_of_categoricalEquivalences_pushforward
     φ.IsEtale := by
   have := φ.sourceTopos.quasicategory_ambient
   have := φ.targetTopos.quasicategory_ambient
-  obtain ⟨e', he', h₁, h₂⟩ := exists_homotopyInverse_aux he
+  obtain ⟨e', he', h₁, h₂⟩ := exists_homotopyInverse' he
   have hHom : AreHomotopic φ.inverseImage e' :=
     φ.adjunction.areHomotopic_of_commonRightAdjoint
       (isQuasicategoryLeftAdjoint_of_areHomotopic_id h₂ h₁)
@@ -448,7 +455,7 @@ theorem isEtaleLeftGeometricMorphism_of_categoricalEquivalences
     IsEtaleLeftGeometricMorphism.{u, u + 1} e := by
   have := hY.quasicategory_ambient
   have := hX.quasicategory_ambient
-  obtain ⟨e', he', h₁, h₂⟩ := exists_homotopyInverse_aux he
+  obtain ⟨e', he', h₁, h₂⟩ := exists_homotopyInverse' he
   exact (isEtaleLeftGeometricMorphism_iff_isEtaleRightGeometricMorphism
     (isQuasicategoryLeftAdjoint_of_areHomotopic_id h₁ h₂)).2
       (isEtaleRightGeometricMorphism_of_categoricalEquivalences hX hY he')
@@ -532,74 +539,80 @@ theorem mem_etaleRightGeometricSubcomplex_zero {X Y : SSet.{u + 1}}
       IsEtaleRightGeometricMorphism.{u, u + 1} (functorSimplicialSetVertexEquiv X Y v.val) :=
   mem_fullSubcategory_obj_zero _ v
 
-private theorem adjoint_paired_endpoints {Y X : SSet.{u + 1}} [Y.Quasicategory] [X.Quasicategory]
-    (p : (Paired Y X) _⦋0⦌) :
+/-! #### Shared restriction of HTT Proposition 5.2.6.2 to adjoint-invariant full subcategories -/
+
+private theorem adjoint_paired_endpoints {C D : SSet.{v}} [C.Quasicategory] [D.Quasicategory]
+    (p : (Paired C D) _⦋0⦌) :
     IsQuasicategoryLeftAdjoint
-      (functorSimplicialSetVertexEquiv Y X ((leftEndpoint Y X).app (op ⦋0⦌) p).val)
-      (functorSimplicialSetVertexEquiv X Y
-        (SSet.opObjEquiv ((rightEndpoint Y X).app (op ⦋0⦌) p)).val) := by
-  have h := Families.adjoint_at p.property (𝟙 (Δ[0] : SSet.{u + 1}))
+      (functorSimplicialSetVertexEquiv C D ((leftEndpoint C D).app (op ⦋0⦌) p).val)
+      (functorSimplicialSetVertexEquiv D C
+        (SSet.opObjEquiv ((rightEndpoint C D).app (op ⦋0⦌) p)).val) := by
+  have h := Families.adjoint_at p.property (𝟙 (Δ[0] : SSet.{v}))
   rwa [leftAt_id, rightAt_id] at h
 
-private theorem pairedEtale_mem_iff {Y X : SSet.{u + 1}} [Y.Quasicategory] [X.Quasicategory]
-    (d : SimplexCategoryᵒᵖ) (σ : (Paired Y X).obj d) :
-    σ ∈ ((etaleLeftGeometricSubcomplex Y X).preimage (leftEndpoint Y X)).obj d ↔
-      SSet.opObjEquiv ((rightEndpoint Y X).app d σ) ∈
-        (etaleRightGeometricSubcomplex X Y).obj d := by
-  let EL := etaleLeftGeometricSubcomplex Y X
-  let ER := etaleRightGeometricSubcomplex X Y
-  let P := Paired Y X
+private theorem pairedFullSubcategory_mem_iff {C D : SSet.{v}} [C.Quasicategory] [D.Quasicategory]
+    {PL : ObjectProperty (FunLeft C D : SSet.{v}).HomotopyCategory}
+    {PR : ObjectProperty (FunRight D C : SSet.{v}).HomotopyCategory}
+    (hAdj : ∀ (x : (FunLeft C D : SSet.{v}) _⦋0⦌) (y : (FunRight D C : SSet.{v}) _⦋0⦌),
+      IsQuasicategoryLeftAdjoint
+        (functorSimplicialSetVertexEquiv C D x.val)
+        (functorSimplicialSetVertexEquiv D C y.val) →
+      (PL (HomotopyCategory.mk x) ↔ PR (HomotopyCategory.mk y)))
+    (d : SimplexCategoryᵒᵖ) (σ : (Paired C D).obj d) :
+    σ ∈ ((fullSubcategory (FunLeft C D : SSet.{v}) PL).preimage (leftEndpoint C D)).obj d ↔
+      SSet.opObjEquiv ((rightEndpoint C D).app d σ) ∈
+        (fullSubcategory (FunRight D C : SSet.{v}) PR).obj d := by
+  let BL := fullSubcategory (FunLeft C D : SSet.{v}) PL
+  let BR := fullSubcategory (FunRight D C : SSet.{v}) PR
+  let P := Paired C D
   constructor
   · intro hσ v
     let rv : ⦋0⦌ ⟶ d.unop := SimplexCategory.rev.map v
-    have hvL : (FunLeft Y X : SSet.{u + 1}).map rv.op ((leftEndpoint Y X).app d σ) ∈
-        EL.obj (op ⦋0⦌) :=
+    have hvL : (FunLeft C D : SSet.{v}).map rv.op ((leftEndpoint C D).app d σ) ∈
+        BL.obj (op ⦋0⦌) :=
       (mem_fullSubcategory_obj_zero _ _).2 (hσ rv)
-    have hnatL : (FunLeft Y X : SSet.{u + 1}).map rv.op ((leftEndpoint Y X).app d σ) =
-        (leftEndpoint Y X).app (op ⦋0⦌) (P.map rv.op σ) :=
-      (NatTrans.naturality_apply (leftEndpoint Y X) rv.op σ).symm
+    have hnatL : (FunLeft C D : SSet.{v}).map rv.op ((leftEndpoint C D).app d σ) =
+        (leftEndpoint C D).app (op ⦋0⦌) (P.map rv.op σ) :=
+      (NatTrans.naturality_apply (leftEndpoint C D) rv.op σ).symm
     rw [hnatL] at hvL
-    have hEtR := (isEtaleLeftGeometricMorphism_iff_isEtaleRightGeometricMorphism
-      (adjoint_paired_endpoints (P.map rv.op σ))).1
-        ((mem_etaleLeftGeometricSubcomplex_zero _).1 hvL)
-    have hnatR : ((FunRight X Y : SSet.{u + 1}).op).map rv.op ((rightEndpoint Y X).app d σ) =
-        (rightEndpoint Y X).app (op ⦋0⦌) (P.map rv.op σ) :=
-      (NatTrans.naturality_apply (rightEndpoint Y X) rv.op σ).symm
-    have hrev : (FunRight X Y : SSet.{u + 1}).map v.op
-          (SSet.opObjEquiv ((rightEndpoint Y X).app d σ)) =
-        SSet.opObjEquiv (((FunRight X Y : SSet.{u + 1}).op).map rv.op
-          ((rightEndpoint Y X).app d σ)) := by
-      change (FunRight X Y : SSet.{u + 1}).map v.op _ =
-        (FunRight X Y : SSet.{u + 1}).map (SimplexCategory.rev.map rv).op _
+    have hPR := (hAdj _ _ (adjoint_paired_endpoints (P.map rv.op σ))).1
+      ((mem_fullSubcategory_obj_zero PL _).1 hvL)
+    have hnatR : ((FunRight D C : SSet.{v}).op).map rv.op ((rightEndpoint C D).app d σ) =
+        (rightEndpoint C D).app (op ⦋0⦌) (P.map rv.op σ) :=
+      (NatTrans.naturality_apply (rightEndpoint C D) rv.op σ).symm
+    have hrev : (FunRight D C : SSet.{v}).map v.op
+          (SSet.opObjEquiv ((rightEndpoint C D).app d σ)) =
+        SSet.opObjEquiv (((FunRight D C : SSet.{v}).op).map rv.op
+          ((rightEndpoint C D).app d σ)) := by
+      change (FunRight D C : SSet.{v}).map v.op _ =
+        (FunRight D C : SSet.{v}).map (SimplexCategory.rev.map rv).op _
       rw [SimplexCategory.rev_map_rev_map]
       rfl
     rw [hrev, hnatR]
-    exact hEtR
+    exact hPR
   · intro hσ v
     let rv : ⦋0⦌ ⟶ d.unop := SimplexCategory.rev.map v
-    have hvR : IsEtaleRightGeometricMorphism.{u, u + 1}
-        (functorSimplicialSetVertexEquiv X Y
-          ((FunRight X Y : SSet.{u + 1}).map rv.op
-            (SSet.opObjEquiv ((rightEndpoint Y X).app d σ))).val) := hσ rv
-    have hrev : (FunRight X Y : SSet.{u + 1}).map rv.op
-          (SSet.opObjEquiv ((rightEndpoint Y X).app d σ)) =
-        SSet.opObjEquiv (((FunRight X Y : SSet.{u + 1}).op).map v.op
-          ((rightEndpoint Y X).app d σ)) := rfl
-    have hnatR : ((FunRight X Y : SSet.{u + 1}).op).map v.op ((rightEndpoint Y X).app d σ) =
-        (rightEndpoint Y X).app (op ⦋0⦌) (P.map v.op σ) :=
-      (NatTrans.naturality_apply (rightEndpoint Y X) v.op σ).symm
+    have hvR : PR (HomotopyCategory.mk
+        ((FunRight D C : SSet.{v}).map rv.op
+          (SSet.opObjEquiv ((rightEndpoint C D).app d σ)))) := hσ rv
+    have hrev : (FunRight D C : SSet.{v}).map rv.op
+          (SSet.opObjEquiv ((rightEndpoint C D).app d σ)) =
+        SSet.opObjEquiv (((FunRight D C : SSet.{v}).op).map v.op
+          ((rightEndpoint C D).app d σ)) := rfl
+    have hnatR : ((FunRight D C : SSet.{v}).op).map v.op ((rightEndpoint C D).app d σ) =
+        (rightEndpoint C D).app (op ⦋0⦌) (P.map v.op σ) :=
+      (NatTrans.naturality_apply (rightEndpoint C D) v.op σ).symm
     rw [hrev, hnatR] at hvR
-    have hEtL := (isEtaleLeftGeometricMorphism_iff_isEtaleRightGeometricMorphism
-      (adjoint_paired_endpoints (P.map v.op σ))).2 hvR
-    have hnatL : (FunLeft Y X : SSet.{u + 1}).map v.op ((leftEndpoint Y X).app d σ) =
-        (leftEndpoint Y X).app (op ⦋0⦌) (P.map v.op σ) :=
-      (NatTrans.naturality_apply (leftEndpoint Y X) v.op σ).symm
+    have hPL := (hAdj _ _ (adjoint_paired_endpoints (P.map v.op σ))).2 hvR
+    have hnatL : (FunLeft C D : SSet.{v}).map v.op ((leftEndpoint C D).app d σ) =
+        (leftEndpoint C D).app (op ⦋0⦌) (P.map v.op σ) :=
+      (NatTrans.naturality_apply (leftEndpoint C D) v.op σ).symm
     rw [hnatL]
-    exact hEtL
+    exact hPL
 
-private theorem isPullback_subcomplex_preimage {P Q : SSet.{u + 1}} (f : P ⟶ Q) (B : Q.Subcomplex) :
+private theorem isPullback_subcomplex_preimage {P Q : SSet.{v}} (f : P ⟶ Q) (B : Q.Subcomplex) :
     let PE : P.Subcomplex := B.preimage f
-    let pB : (PE : SSet.{u + 1}) ⟶ (B : SSet.{u + 1}) :=
+    let pB : (PE : SSet.{v}) ⟶ (B : SSet.{v}) :=
       Subcomplex.lift (PE.ι ≫ f) (by rintro d _ ⟨σ, rfl⟩; exact σ.property)
     IsPullback PE.ι pB f B.ι := by
   intro PE pB
@@ -619,18 +632,18 @@ private theorem isPullback_subcomplex_preimage {P Q : SSet.{u + 1}} (f : P ⟶ Q
     (fun s m h₁ _ ↦ (cancel_mono PE.ι).1
       (h₁.trans (Subcomplex.lift_ι s.fst (hmem s)).symm))⟩⟩
 
-private theorem isPullback_subcomplex_op_preimage {P R : SSet.{u + 1}} (g : P ⟶ R.op)
+private theorem isPullback_subcomplex_op_preimage {P R : SSet.{v}} (g : P ⟶ R.op)
     (PE : P.Subcomplex) (C : R.Subcomplex)
     (hiff : ∀ (d : SimplexCategoryᵒᵖ) (σ : P.obj d), σ ∈ PE.obj d ↔ SSet.opObjEquiv (g.app d σ) ∈ C.obj d) :
-    ∃ pC : (PE : SSet.{u + 1}) ⟶ (C : SSet.{u + 1}).op,
+    ∃ pC : (PE : SSet.{v}) ⟶ (C : SSet.{v}).op,
       IsPullback PE.ι pC g (opFunctor.map C.ι) := by
-  let pC : (PE : SSet.{u + 1}) ⟶ (C : SSet.{u + 1}).op :=
+  let pC : (PE : SSet.{v}) ⟶ (C : SSet.{v}).op :=
     { app := fun d ↦ TypeCat.ofHom fun (σ : PE.toSSet.obj d) ↦
-        (SSet.opObjEquiv (X := (C : SSet.{u + 1}))).symm
+        (SSet.opObjEquiv (X := (C : SSet.{v}))).symm
           ⟨SSet.opObjEquiv (g.app d σ.val), (hiff d σ.val).1 σ.property⟩
       naturality := fun d₁ d₂ k ↦ by
         ext σ
-        apply (SSet.opObjEquiv (X := (C : SSet.{u + 1}))).injective
+        apply (SSet.opObjEquiv (X := (C : SSet.{v}))).injective
         apply Subtype.ext
         exact congrArg SSet.opObjEquiv (ConcreteCategory.congr_hom (g.naturality k) σ.val) }
   have hpC_comp : pC ≫ opFunctor.map C.ι = PE.ι ≫ g := by
@@ -643,6 +656,7 @@ private theorem isPullback_subcomplex_op_preimage {P R : SSet.{u + 1}} (g : P �
       ConcreteCategory.congr_hom (congr_app s.condition d) x
     rw [hx]
     exact (SSet.opObjEquiv (s.snd.app d x)).property
+  have : Mono (opFunctor.map C.ι) := inferInstanceAs (Mono (SSet.opEquivalence.functor.map C.ι))
   refine ⟨pC, ⟨hpC_comp.symm⟩, ⟨PullbackCone.IsLimit.mk _
     (fun s ↦ Subcomplex.lift s.fst (hmem s))
     (fun s ↦ Subcomplex.lift_ι s.fst (hmem s))
@@ -651,59 +665,201 @@ private theorem isPullback_subcomplex_op_preimage {P R : SSet.{u + 1}} (g : P �
     (fun s m h₁ _ ↦ (cancel_mono PE.ι).1
       (h₁.trans (Subcomplex.lift_ι s.fst (hmem s)).symm))⟩⟩
 
-private theorem exists_categoricalEquivalence_of_pullback_rlp {P Q R A B C : SSet.{u + 1}}
-    {f : P ⟶ Q} {g : P ⟶ R} {iA : A ⟶ P} {iB : B ⟶ Q} {iC : C ⟶ R}
-    {pB : A ⟶ B} {pC : A ⟶ C}
-    (hf : (monomorphisms SSet.{u + 1}).rlp f) (hg : (monomorphisms SSet.{u + 1}).rlp g)
-    (sqB : IsPullback iA pB f iB) (sqC : IsPullback iA pC g iC) :
-    ∃ F : B ⟶ C, categoricalEquivalences F := by
-  have hpB : (monomorphisms SSet.{u + 1}).rlp pB := fun _ _ i hi ↦ by
-    have := hf i hi; exact sqB.hasLiftingProperty i
-  have hpC : (monomorphisms SSet.{u + 1}).rlp pC := fun _ _ i hi ↦ by
-    have := hg i hi; exact sqC.hasLiftingProperty i
-  obtain ⟨s, hs⟩ := exists_section_of_rlp_monomorphisms hpB
-  exact ⟨s ≫ pC, categoricalEquivalences.comp_mem s pC
-    (categoricalEquivalences.of_postcomp s pB (categoricalEquivalence_of_rlp_monomorphisms hpB)
-      (hs ▸ categoricalEquivalences.id_mem B))
-    (categoricalEquivalence_of_rlp_monomorphisms hpC)⟩
+/-- **Shared restriction of HTT Proposition 5.2.6.2 (every section).**
+Given quasicategories `C` and `D` and full subcategories `BL ⊆ Fun^L(C, D)` and `BR ⊆ Fun^R(D, C)`
+whose vertex predicates correspond under `IsQuasicategoryLeftAdjoint`, every section `s` of
+`leftEndpoint C D` restricts to a categorical equivalence `F_sub : BL ⟶ BRᵒᵖ` commuting strictly
+with the inclusions into `Fun^L(C, D) ⟶ Fun^R(D, C)ᵒᵖ` and sending each vertex of `BL` to a right
+adjoint. This factors the restriction machinery shared between geometric morphisms (HTT Remark
+6.3.1.11 / Hub #3752) and étale geometric morphisms (HTT Remark 6.3.5.3 / Hub #3891). -/
+theorem adjointFunctorEquivalence_of_section_restricts
+    {C D : SSet.{v}} [C.Quasicategory] [D.Quasicategory]
+    {PL : ObjectProperty (FunLeft C D : SSet.{v}).HomotopyCategory}
+    {PR : ObjectProperty (FunRight D C : SSet.{v}).HomotopyCategory}
+    (hAdj : ∀ (x : (FunLeft C D : SSet.{v}) _⦋0⦌) (y : (FunRight D C : SSet.{v}) _⦋0⦌),
+      IsQuasicategoryLeftAdjoint
+        (functorSimplicialSetVertexEquiv C D x.val)
+        (functorSimplicialSetVertexEquiv D C y.val) →
+      (PL (HomotopyCategory.mk x) ↔ PR (HomotopyCategory.mk y)))
+    {s : (FunLeft C D : SSet.{v}) ⟶ Paired C D}
+    (hs : s ≫ leftEndpoint C D = 𝟙 _) :
+    let BL := fullSubcategory (FunLeft C D : SSet.{v}) PL
+    let BR := fullSubcategory (FunRight D C : SSet.{v}) PR
+    ∃ F_sub : (BL : SSet.{v}) ⟶ (BR : SSet.{v}).op,
+      categoricalEquivalences F_sub ∧
+      F_sub ≫ opFunctor.map BR.ι = BL.ι ≫ (s ≫ rightEndpoint C D) ∧
+      ∀ v : (BL : SSet.{v}) _⦋0⦌,
+        IsQuasicategoryLeftAdjoint
+          (functorSimplicialSetVertexEquiv C D v.val.val)
+          (functorSimplicialSetVertexEquiv D C
+            (SSet.opObjEquiv (F_sub.app (op ⦋0⦌) v)).val.val) := by
+  intro BL BR
+  let PE : (Paired C D).Subcomplex := BL.preimage (leftEndpoint C D)
+  let pL : (PE : SSet.{v}) ⟶ (BL : SSet.{v}) :=
+    Subcomplex.lift (PE.ι ≫ leftEndpoint C D) (by rintro d _ ⟨σ, rfl⟩; exact σ.property)
+  have sqL : IsPullback PE.ι pL (leftEndpoint C D) BL.ι :=
+    isPullback_subcomplex_preimage (leftEndpoint C D) BL
+  obtain ⟨pR, sqR⟩ := isPullback_subcomplex_op_preimage (rightEndpoint C D) PE BR
+    (pairedFullSubcategory_mem_iff hAdj)
+  have hEnd := TwistedAttachment.endpointFibrations (C := C) (D := D)
+  have hpL : (monomorphisms SSet.{v}).rlp pL := fun _ _ i hi ↦ by
+    have := hEnd.1 i hi; exact sqL.hasLiftingProperty i
+  have hpR : (monomorphisms SSet.{v}).rlp pR := fun _ _ i hi ↦ by
+    have := hEnd.2 i hi; exact sqR.hasLiftingProperty i
+  let s_sub : (BL : SSet.{v}) ⟶ (PE : SSet.{v}) :=
+    Subcomplex.lift (BL.ι ≫ s) (by
+      rintro d _ ⟨x, rfl⟩
+      change (leftEndpoint C D).app d (s.app d (BL.ι.app d x)) ∈ BL.obj d
+      have hsec := ConcreteCategory.congr_hom (NatTrans.congr_app hs d) (BL.ι.app d x)
+      change (leftEndpoint C D).app d (s.app d (BL.ι.app d x)) = BL.ι.app d x at hsec
+      rw [hsec]
+      exact x.property)
+  have hs_sub_ι : s_sub ≫ PE.ι = BL.ι ≫ s := Subcomplex.lift_ι _ _
+  have hs_sub : s_sub ≫ pL = 𝟙 _ := by
+    apply (cancel_mono BL.ι).1
+    rw [Category.id_comp, Category.assoc, sqL.w.symm, ← Category.assoc, hs_sub_ι, Category.assoc,
+      hs, Category.comp_id]
+  have hF_cat : categoricalEquivalences (s_sub ≫ pR) :=
+    categoricalEquivalences.comp_mem s_sub pR
+      (categoricalEquivalences.of_postcomp s_sub pL (categoricalEquivalence_of_rlp_monomorphisms hpL)
+        (hs_sub ▸ categoricalEquivalences.id_mem _))
+      (categoricalEquivalence_of_rlp_monomorphisms hpR)
+  refine ⟨s_sub ≫ pR, hF_cat, ?_, fun v ↦ ?_⟩
+  · rw [Category.assoc, sqR.w.symm, ← Category.assoc, hs_sub_ι, Category.assoc]
+  · have hadj := adjoint_paired_endpoints (s_sub.app (op ⦋0⦌) v).val
+    have hvl : ((leftEndpoint C D).app (op ⦋0⦌) (s_sub.app (op ⦋0⦌) v).val) = v.val := by
+      have hv := ConcreteCategory.congr_hom (NatTrans.congr_app hs_sub (op ⦋0⦌)) v
+      have hv' : BL.ι.app (op ⦋0⦌) (pL.app (op ⦋0⦌) (s_sub.app (op ⦋0⦌) v)) = v.val :=
+        congrArg (BL.ι.app (op ⦋0⦌)) hv
+      have hw := ConcreteCategory.congr_hom (NatTrans.congr_app sqL.w.symm (op ⦋0⦌))
+        (s_sub.app (op ⦋0⦌) v)
+      exact hw.symm.trans hv'
+    have hvr : SSet.opObjEquiv ((rightEndpoint C D).app (op ⦋0⦌) (s_sub.app (op ⦋0⦌) v).val) =
+        (SSet.opObjEquiv ((s_sub ≫ pR).app (op ⦋0⦌) v)).val := by
+      have hw := ConcreteCategory.congr_hom (NatTrans.congr_app sqR.w.symm (op ⦋0⦌))
+        (s_sub.app (op ⦋0⦌) v)
+      exact (congrArg SSet.opObjEquiv hw).symm
+    rw [hvl, hvr] at hadj
+    exact hadj
+
+/-- **Shared restriction of HTT Proposition 5.2.6.2 (existential form).**
+There exists a categorical equivalence `F : Fun^L(C, D) ⟶ Fun^R(D, C)ᵒᵖ` (from Proposition
+5.2.6.2) together with a categorical equivalence `F_sub : BL ⟶ BRᵒᵖ` commuting strictly with the
+subcomplex inclusions and sending every vertex of `BL` to a right adjoint. -/
+theorem exists_adjointFunctorEquivalence_restricts
+    {C D : SSet.{v}} [C.Quasicategory] [D.Quasicategory]
+    {PL : ObjectProperty (FunLeft C D : SSet.{v}).HomotopyCategory}
+    {PR : ObjectProperty (FunRight D C : SSet.{v}).HomotopyCategory}
+    (hAdj : ∀ (x : (FunLeft C D : SSet.{v}) _⦋0⦌) (y : (FunRight D C : SSet.{v}) _⦋0⦌),
+      IsQuasicategoryLeftAdjoint
+        (functorSimplicialSetVertexEquiv C D x.val)
+        (functorSimplicialSetVertexEquiv D C y.val) →
+      (PL (HomotopyCategory.mk x) ↔ PR (HomotopyCategory.mk y))) :
+    let BL := fullSubcategory (FunLeft C D : SSet.{v}) PL
+    let BR := fullSubcategory (FunRight D C : SSet.{v}) PR
+    ∃ (F : (FunLeft C D : SSet.{v}) ⟶ (FunRight D C : SSet.{v}).op)
+      (F_sub : (BL : SSet.{v}) ⟶ (BR : SSet.{v}).op),
+      categoricalEquivalences F ∧
+      categoricalEquivalences F_sub ∧
+      F_sub ≫ opFunctor.map BR.ι = BL.ι ≫ F ∧
+      ∀ v : (BL : SSet.{v}) _⦋0⦌,
+        IsQuasicategoryLeftAdjoint
+          (functorSimplicialSetVertexEquiv C D v.val.val)
+          (functorSimplicialSetVertexEquiv D C
+            (SSet.opObjEquiv (F_sub.app (op ⦋0⦌) v)).val.val) := by
+  let B := (⊥ : (FunLeft C D : SSet.{v}).Subcomplex)
+  obtain ⟨s, hs, _, hF⟩ := TwistedAttachment.relativeComparison B.ι
+    (Subcomplex.isInitialBot.to (Paired C D)) (Subcomplex.isInitialBot.hom_ext _ _)
+  obtain ⟨F_sub, hFsub, hcomm, hadj⟩ := adjointFunctorEquivalence_of_section_restricts hAdj hs
+  exact ⟨s ≫ rightEndpoint C D, F_sub, hF, hFsub, hcomm, hadj⟩
+
+/-- **Étale hom-∞-category antiequivalence (HTT Remark 6.3.5.3 + Proposition 5.2.6.2, every
+section).** Every section `s` of `leftEndpoint Y X` restricts to a categorical equivalence
+`F_et : Fun^{ét,*}(Y, X) ⟶ Fun^{ét}_*(X, Y)ᵒᵖ` commuting strictly with the inclusions into
+`Fun^L(Y, X) ⟶ Fun^R(X, Y)ᵒᵖ` and sending each étale inverse image to a right adjoint. -/
+theorem etaleAdjointFunctorEquivalence_of_section [Y.Quasicategory] [X.Quasicategory]
+    {s : (FunLeft Y X : SSet.{u + 1}) ⟶ Paired Y X}
+    (hs : s ≫ leftEndpoint Y X = 𝟙 _) :
+    ∃ F_et : (etaleLeftGeometricSubcomplex Y X : SSet.{u + 1}) ⟶
+        (etaleRightGeometricSubcomplex X Y : SSet.{u + 1}).op,
+      categoricalEquivalences F_et ∧
+      F_et ≫ opFunctor.map (etaleRightGeometricSubcomplex X Y).ι =
+        (etaleLeftGeometricSubcomplex Y X).ι ≫ (s ≫ rightEndpoint Y X) ∧
+      ∀ v : (etaleLeftGeometricSubcomplex Y X : SSet.{u + 1}) _⦋0⦌,
+        IsQuasicategoryLeftAdjoint
+          (functorSimplicialSetVertexEquiv Y X v.val.val)
+          (functorSimplicialSetVertexEquiv X Y
+            (SSet.opObjEquiv (F_et.app (op ⦋0⦌) v)).val.val) :=
+  adjointFunctorEquivalence_of_section_restricts
+    (PL := fun x ↦ IsEtaleLeftGeometricMorphism.{u, u + 1}
+      (functorSimplicialSetVertexEquiv Y X (HomotopyCategory.objEquiv x).val))
+    (PR := fun x ↦ IsEtaleRightGeometricMorphism.{u, u + 1}
+      (functorSimplicialSetVertexEquiv X Y (HomotopyCategory.objEquiv x).val))
+    (fun _ _ hadj ↦ isEtaleLeftGeometricMorphism_iff_isEtaleRightGeometricMorphism hadj) hs
 
 /-- **Étale hom-∞-category antiequivalence (HTT Remark 6.3.5.3 + Proposition 5.2.6.2).** For any
-∞-topoi `X` and `Y`, passing to right adjoints induces a categorical equivalence from the
-∞-category of étale left-adjoint geometric morphisms `Y ⟶ X` to the opposite of the ∞-category of
-étale right-adjoint geometric morphisms `X ⟶ Y`. -/
+∞-topoi `X` and `Y`, the canonical antiequivalence `F : Fun^L(Y, X) ⟶ Fun^R(X, Y)ᵒᵖ` of
+Proposition 5.2.6.2 restricts strictly along the inclusions to a categorical equivalence
+`F_et : Fun^{ét,*}(Y, X) ⟶ Fun^{ét}_*(X, Y)ᵒᵖ` sending each étale left-adjoint geometric morphism
+to a right adjoint. -/
 theorem exists_etaleAdjointFunctorEquivalence (hY : IsInfinityTopos.{u, u + 1} Y)
     (hX : IsInfinityTopos.{u, u + 1} X) :
-    ∃ F : (etaleLeftGeometricSubcomplex Y X : SSet.{u + 1}) ⟶
-        (etaleRightGeometricSubcomplex X Y : SSet.{u + 1}).op,
-      categoricalEquivalences F := by
+    ∃ (F : (FunLeft Y X : SSet.{u + 1}) ⟶ (FunRight X Y : SSet.{u + 1}).op)
+      (F_et : (etaleLeftGeometricSubcomplex Y X : SSet.{u + 1}) ⟶
+        (etaleRightGeometricSubcomplex X Y : SSet.{u + 1}).op),
+      categoricalEquivalences F ∧
+      categoricalEquivalences F_et ∧
+      F_et ≫ opFunctor.map (etaleRightGeometricSubcomplex X Y).ι =
+        (etaleLeftGeometricSubcomplex Y X).ι ≫ F ∧
+      ∀ v : (etaleLeftGeometricSubcomplex Y X : SSet.{u + 1}) _⦋0⦌,
+        IsQuasicategoryLeftAdjoint
+          (functorSimplicialSetVertexEquiv Y X v.val.val)
+          (functorSimplicialSetVertexEquiv X Y
+            (SSet.opObjEquiv (F_et.app (op ⦋0⦌) v)).val.val) := by
   have := hY.quasicategory_ambient
   have := hX.quasicategory_ambient
-  have hEnd := TwistedAttachment.endpointFibrations (C := Y) (D := X)
-  have sqL := isPullback_subcomplex_preimage (leftEndpoint Y X) (etaleLeftGeometricSubcomplex Y X)
-  obtain ⟨pR, sqR⟩ := isPullback_subcomplex_op_preimage (rightEndpoint Y X)
-    ((etaleLeftGeometricSubcomplex Y X).preimage (leftEndpoint Y X))
-    (etaleRightGeometricSubcomplex X Y) pairedEtale_mem_iff
-  exact exists_categoricalEquivalence_of_pullback_rlp hEnd.1 hEnd.2 sqL sqR
+  exact exists_adjointFunctorEquivalence_restricts
+    (PL := fun x ↦ IsEtaleLeftGeometricMorphism.{u, u + 1}
+      (functorSimplicialSetVertexEquiv Y X (HomotopyCategory.objEquiv x).val))
+    (PR := fun x ↦ IsEtaleRightGeometricMorphism.{u, u + 1}
+      (functorSimplicialSetVertexEquiv X Y (HomotopyCategory.objEquiv x).val))
+    (fun _ _ hadj ↦ isEtaleLeftGeometricMorphism_iff_isEtaleRightGeometricMorphism hadj)
 
-/-- On equivalence cores (mapping spaces), passing to right adjoints induces a categorical
-equivalence (homotopy equivalence of Kan complexes) between the space of étale inverse images
-`Y ⟶ X` and the opposite of the space of étale pushforwards `X ⟶ Y`. -/
+/-- On equivalence cores (mapping spaces), passing to right adjoints restricts the core of
+`Fun^L(Y, X) ⟶ Fun^R(X, Y)ᵒᵖ` strictly along the inclusions to a categorical equivalence (homotopy
+equivalence of Kan complexes) `core(Fun^{ét,*}(Y, X)) ⟶ core(Fun^{ét}_*(X, Y)ᵒᵖ)` sending each
+vertex to a right adjoint. -/
 theorem exists_etaleAdjointCoreEquivalence (hY : IsInfinityTopos.{u, u + 1} Y)
     (hX : IsInfinityTopos.{u, u + 1} X) :
-    ∃ F : (equivalenceCore (etaleLeftGeometricSubcomplex Y X : SSet.{u + 1}) : SSet.{u + 1}) ⟶
-        (equivalenceCore (etaleRightGeometricSubcomplex X Y : SSet.{u + 1}).op : SSet.{u + 1}),
-      categoricalEquivalences F := by
+    ∃ (F : (FunLeft Y X : SSet.{u + 1}) ⟶ (FunRight X Y : SSet.{u + 1}).op)
+      (F_core : (equivalenceCore (etaleLeftGeometricSubcomplex Y X : SSet.{u + 1}) :
+          SSet.{u + 1}) ⟶
+        (equivalenceCore (etaleRightGeometricSubcomplex X Y : SSet.{u + 1}).op :
+          SSet.{u + 1})),
+      categoricalEquivalences F ∧
+      categoricalEquivalences F_core ∧
+      F_core ≫ equivalenceCoreMap (opFunctor.map (etaleRightGeometricSubcomplex X Y).ι) =
+        equivalenceCoreMap (etaleLeftGeometricSubcomplex Y X).ι ≫ equivalenceCoreMap F ∧
+      ∀ v : (equivalenceCore (etaleLeftGeometricSubcomplex Y X : SSet.{u + 1}) :
+          SSet.{u + 1}) _⦋0⦌,
+        IsQuasicategoryLeftAdjoint
+          (functorSimplicialSetVertexEquiv Y X v.val.val.val)
+          (functorSimplicialSetVertexEquiv X Y
+            (SSet.opObjEquiv (F_core.app (op ⦋0⦌) v).val).val.val) := by
   have := hY.quasicategory_ambient
   have := hX.quasicategory_ambient
   have := quasicategory_etaleLeftGeometricSubcomplex Y X
   have := quasicategory_etaleRightGeometricSubcomplex X Y
   have : ((etaleRightGeometricSubcomplex X Y : SSet.{u + 1}).op).Quasicategory := quasicategory_op
-  obtain ⟨F, hF⟩ := exists_etaleAdjointFunctorEquivalence hY hX
+  obtain ⟨F, F_et, hF, hFet, hcomm, hadj⟩ := exists_etaleAdjointFunctorEquivalence hY hX
   have := equivalenceCore_kanComplex (etaleLeftGeometricSubcomplex Y X : SSet.{u + 1})
   have := equivalenceCore_kanComplex (etaleRightGeometricSubcomplex X Y : SSet.{u + 1}).op
-  exact ⟨equivalenceCoreMap F,
+  refine ⟨F, equivalenceCoreMap F_et, hF,
     (categoricalEquivalences_iff_hasSimplicialHomotopyInverse_of_kan _).2
-      (hasSimplicialHomotopyInverse_equivalenceCoreMap_of_categoricalEquivalences hF)⟩
+      (hasSimplicialHomotopyInverse_equivalenceCoreMap_of_categoricalEquivalences hFet),
+    ?_, fun v ↦ hadj v.val⟩
+  apply (cancel_mono (equivalenceCore (FunRight X Y : SSet.{u + 1}).op).ι).1
+  simp only [Category.assoc, equivalenceCoreMap_ι, equivalenceCoreMap_ι_assoc, hcomm]
 
 /-! #### Homotopy-category comparison: `hRTop^ét ≃ (hLTop^ét)ᵒᵖ` -/
 
@@ -736,16 +892,6 @@ structure HomotopyRTop where
 
 /-- Objects of the homotopy category `hLTop` of ∞-topoi and left-adjoint geometric morphisms. -/
 structure HomotopyLTop where
-  /-- The underlying ∞-topos. -/
-  topos : InfinityTopos.{u}
-
-/-- Objects of the étale homotopy subcategory `hRTop^ét`. -/
-structure HomotopyRTopEt where
-  /-- The underlying ∞-topos. -/
-  topos : InfinityTopos.{u}
-
-/-- Objects of the étale homotopy subcategory `hLTop^ét`. -/
-structure HomotopyLTopEt where
   /-- The underlying ∞-topos. -/
   topos : InfinityTopos.{u}
 
@@ -793,59 +939,42 @@ instance : Category.{u + 1} HomotopyLTop.{u} where
       (φ.inverseImage ≫ ψ.inverseImage ≫ χ.inverseImage)
     rw [Category.assoc]; exact .refl _
 
-/-- Étale right-adjoint geometric morphisms form a well-defined predicate on homotopy classes. -/
-@[expose] def HomotopyRTop.IsEtale {X Y : HomotopyRTop.{u}} (f : X ⟶ Y) : Prop :=
-  Quotient.liftOn f (fun φ ↦ φ.IsEtale) fun φ ψ h ↦ propext <| by
+/-- Étale right-adjoint geometric morphisms form a multiplicative morphism property on
+`HomotopyRTop`. -/
+@[expose] def HomotopyRTop.IsEtale : MorphismProperty HomotopyRTop.{u} :=
+  fun _ _ f ↦ Quotient.liftOn f (fun φ ↦ φ.IsEtale) fun φ ψ h ↦ propext <| by
     have hInv := (GeometricMorphism.areHomotopic_pushforward_iff_inverseImage φ ψ).1 h
     exact ⟨fun hφ ↦ hφ.of_areHomotopic hInv, fun hψ ↦ hψ.of_areHomotopic hInv.symm⟩
 
-/-- Étale left-adjoint geometric morphisms form a well-defined predicate on homotopy classes. -/
-@[expose] def HomotopyLTop.IsEtale {Y X : HomotopyLTop.{u}} (f : Y ⟶ X) : Prop :=
-  Quotient.liftOn f (fun φ ↦ φ.IsEtale) fun _ _ h ↦ propext
+/-- Étale left-adjoint geometric morphisms form a multiplicative morphism property on
+`HomotopyLTop`. -/
+@[expose] def HomotopyLTop.IsEtale : MorphismProperty HomotopyLTop.{u} :=
+  fun _ _ f ↦ Quotient.liftOn f (fun φ ↦ φ.IsEtale) fun _ _ h ↦ propext
     ⟨fun hφ ↦ hφ.of_areHomotopic h, fun hψ ↦ hψ.of_areHomotopic h.symm⟩
 
-instance : Category.{u + 1} HomotopyRTopEt.{u} where
-  Hom X Y := { f : HomotopyRTop.mk X.topos ⟶ HomotopyRTop.mk Y.topos // HomotopyRTop.IsEtale f }
-  id X := ⟨𝟙 _, isEtale_geometricMorphismId X.topos.isInfinityTopos⟩
-  comp {X Y Z} f g := ⟨f.1 ≫ g.1, by
-    rcases f with ⟨f, hf⟩
-    rcases g with ⟨g, hg⟩
-    refine Quotient.inductionOn₂ f g (fun _ _ hφ hψ ↦ GeometricMorphism.IsEtale.comp hφ hψ) hf hg⟩
-  id_comp f := Subtype.ext (Category.id_comp f.1)
-  comp_id f := Subtype.ext (Category.comp_id f.1)
-  assoc f g h := Subtype.ext (Category.assoc f.1 g.1 h.1)
+instance : HomotopyRTop.IsEtale.{u}.IsMultiplicative where
+  id_mem X := isEtale_geometricMorphismId X.topos.isInfinityTopos
+  comp_mem f g hf hg :=
+    Quotient.inductionOn₂ f g (fun _ _ hφ hψ ↦ GeometricMorphism.IsEtale.comp hφ hψ) hf hg
 
-instance : Category.{u + 1} HomotopyLTopEt.{u} where
-  Hom Y X := { f : HomotopyLTop.mk Y.topos ⟶ HomotopyLTop.mk X.topos // HomotopyLTop.IsEtale f }
-  id X := ⟨𝟙 _, LeftGeometricMorphism.isEtale_id X.topos.isInfinityTopos⟩
-  comp {X Y Z} f g := ⟨f.1 ≫ g.1, by
-    rcases f with ⟨f, hf⟩
-    rcases g with ⟨g, hg⟩
-    refine Quotient.inductionOn₂ f g
-      (fun _ _ hφ hψ ↦ LeftGeometricMorphism.IsEtale.comp hφ hψ) hf hg⟩
-  id_comp f := Subtype.ext (Category.id_comp f.1)
-  comp_id f := Subtype.ext (Category.comp_id f.1)
-  assoc f g h := Subtype.ext (Category.assoc f.1 g.1 h.1)
+instance : HomotopyLTop.IsEtale.{u}.IsMultiplicative where
+  id_mem X := LeftGeometricMorphism.isEtale_id X.topos.isInfinityTopos
+  comp_mem f g hf hg :=
+    Quotient.inductionOn₂ f g (fun _ _ hφ hψ ↦ LeftGeometricMorphism.IsEtale.comp hφ hψ) hf hg
+
+/-- The étale homotopy wide subcategory `hRTop^ét` of `hRTop`. -/
+abbrev HomotopyRTopEt := WideSubcategory HomotopyRTop.IsEtale.{u}
+
+/-- The étale homotopy wide subcategory `hLTop^ét` of `hLTop`. -/
+abbrev HomotopyLTopEt := WideSubcategory HomotopyLTop.IsEtale.{u}
 
 /-- Wide subcategory inclusion `hRTop^ét ⥤ hRTop`. -/
-@[expose] def homotopyRTopEtInclusion : HomotopyRTopEt.{u} ⥤ HomotopyRTop.{u} where
-  obj X := ⟨X.topos⟩
-  map f := f.1
-  map_id _ := rfl
-  map_comp _ _ := rfl
+abbrev homotopyRTopEtInclusion : HomotopyRTopEt.{u} ⥤ HomotopyRTop.{u} :=
+  wideSubcategoryInclusion HomotopyRTop.IsEtale.{u}
 
 /-- Wide subcategory inclusion `hLTop^ét ⥤ hLTop`. -/
-@[expose] def homotopyLTopEtInclusion : HomotopyLTopEt.{u} ⥤ HomotopyLTop.{u} where
-  obj X := ⟨X.topos⟩
-  map f := f.1
-  map_id _ := rfl
-  map_comp _ _ := rfl
-
-instance : homotopyRTopEtInclusion.{u}.Faithful where
-  map_injective h := Subtype.ext h
-
-instance : homotopyLTopEtInclusion.{u}.Faithful where
-  map_injective h := Subtype.ext h
+abbrev homotopyLTopEtInclusion : HomotopyLTopEt.{u} ⥤ HomotopyLTop.{u} :=
+  wideSubcategoryInclusion HomotopyLTop.IsEtale.{u}
 
 /-- Canonical contravariant equivalence `hRTop ≃ hLTopᵒᵖ`. -/
 @[expose] def homotopyRTopToLTopOp : HomotopyRTop.{u} ⥤ (HomotopyLTop.{u})ᵒᵖ where
@@ -900,55 +1029,61 @@ instance : homotopyLTopEtInclusion.{u}.Faithful where
 /-- **HTT Remark 6.3.5.3 (homotopy-category level).** The canonical equivalence `hRTop ≃ hLTopᵒᵖ`
 restricts to an equivalence of wide subcategories `hRTop^ét ≃ (hLTop^ét)ᵒᵖ`. -/
 @[expose] def homotopyRTopEtToLTopEtOp : HomotopyRTopEt.{u} ⥤ (HomotopyLTopEt.{u})ᵒᵖ where
-  obj X := op ⟨X.topos⟩
-  map {X Y} f := Quiver.Hom.op ⟨(homotopyRTopToLTopOp.map f.1).unop, by
+  obj X := op ⟨⟨X.obj.topos⟩⟩
+  map {X Y} f := Quiver.Hom.op ⟨(homotopyRTopToLTopOp.map f.hom).unop, by
     rcases f with ⟨f, hf⟩
-    refine Quotient.inductionOn f (fun _ hφ ↦ hφ) hf⟩
+    exact Quotient.inductionOn f (fun _ hφ ↦ hφ) hf⟩
   map_id _ := rfl
   map_comp {X Y Z} f g := by
     rcases f with ⟨f, hf⟩
     rcases g with ⟨g, hg⟩
-    refine Quotient.inductionOn₂ f g (fun _ _ _ _ ↦ rfl) hf hg
+    exact Quotient.inductionOn₂ f g (fun _ _ _ _ ↦ rfl) hf hg
 
 @[expose] def homotopyLTopEtOpToRTopEt : (HomotopyLTopEt.{u})ᵒᵖ ⥤ HomotopyRTopEt.{u} where
-  obj X := ⟨X.unop.topos⟩
-  map {X Y} f := ⟨Quotient.liftOn f.unop.1
-      (fun φ ↦ Quotient.mk _ φ.toGeometricMorphism)
-      fun φ ψ h ↦ Quotient.sound
-        ((GeometricMorphism.areHomotopic_pushforward_iff_inverseImage
-          φ.toGeometricMorphism ψ.toGeometricMorphism).2 h), by
+  obj X := ⟨⟨X.unop.obj.topos⟩⟩
+  map {X Y} f := ⟨homotopyLTopOpToRTop.map (Quiver.Hom.op f.unop.hom), by
     rcases f with ⟨⟨f, hf⟩⟩
-    refine Quotient.inductionOn f (fun _ hφ ↦ hφ) hf⟩
+    exact Quotient.inductionOn f (fun _ hφ ↦ hφ) hf⟩
   map_id _ := rfl
   map_comp {X Y Z} f g := by
     rcases f with ⟨⟨f, hf⟩⟩
     rcases g with ⟨⟨g, hg⟩⟩
-    refine Quotient.inductionOn₂ f g (fun _ _ _ _ ↦ rfl) hf hg
+    exact Quotient.inductionOn₂ f g (fun _ _ _ _ ↦ rfl) hf hg
+
+theorem homotopyRTopEtToLTopEtOp_comp_inclusion :
+    homotopyRTopEtToLTopEtOp.{u} ⋙ homotopyLTopEtInclusion.{u}.op =
+      homotopyRTopEtInclusion.{u} ⋙ homotopyRTopToLTopOp.{u} :=
+  rfl
+
+theorem homotopyLTopEtOpToRTopEt_comp_inclusion :
+    homotopyLTopEtOpToRTopEt.{u} ⋙ homotopyRTopEtInclusion.{u} =
+      homotopyLTopEtInclusion.{u}.op ⋙ homotopyLTopOpToRTop.{u} :=
+  rfl
 
 /-- **HTT Remark 6.3.5.3.** Canonical equivalence `hRTop^ét ≃ (hLTop^ét)ᵒᵖ`. -/
 @[expose] def homotopyRTopEtEquivLTopEtOp : HomotopyRTopEt.{u} ≌ (HomotopyLTopEt.{u})ᵒᵖ where
   functor := homotopyRTopEtToLTopEtOp
   inverse := homotopyLTopEtOpToRTopEt
   unitIso := NatIso.ofComponents
-    (fun (X : HomotopyRTopEt.{u}) ↦ eqToIso (by cases X; rfl))
+    (fun (X : HomotopyRTopEt.{u}) ↦ eqToIso (by rcases X with ⟨⟨t⟩⟩; rfl))
     fun {X Y} f ↦ by
-      rcases X with ⟨tX⟩
-      rcases Y with ⟨tY⟩
+      rcases X with ⟨⟨tX⟩⟩
+      rcases Y with ⟨⟨tY⟩⟩
       rcases f with ⟨f, hf⟩
       refine Quotient.inductionOn f (fun _ _ ↦ ?_) hf
       change _ ≫ 𝟙 _ = 𝟙 _ ≫ _
       exact (Category.comp_id _).trans (Category.id_comp _).symm
   counitIso := NatIso.ofComponents
-    (fun (X : (HomotopyLTopEt.{u})ᵒᵖ) ↦ eqToIso (by rcases X with ⟨⟨t⟩⟩; rfl))
+    (fun (X : (HomotopyLTopEt.{u})ᵒᵖ) ↦ eqToIso (by rcases X with ⟨⟨⟨t⟩⟩⟩; rfl))
     fun {X Y} f ↦ by
-      rcases X with ⟨⟨tX⟩⟩
-      rcases Y with ⟨⟨tY⟩⟩
+      rcases X with ⟨⟨⟨tX⟩⟩⟩
+      rcases Y with ⟨⟨⟨tY⟩⟩⟩
       rcases f with ⟨⟨f, hf⟩⟩
       refine Quotient.inductionOn f (fun _ _ ↦ ?_) hf
       change _ ≫ 𝟙 _ = 𝟙 _ ≫ _
       exact (Category.comp_id _).trans (Category.id_comp _).symm
-  functor_unitIso_comp := fun ⟨t⟩ ↦ by
-    change homotopyRTopEtToLTopEtOp.map (𝟙 (HomotopyRTopEt.mk t)) ≫ 𝟙 _ = 𝟙 _
+  functor_unitIso_comp := fun ⟨⟨t⟩⟩ ↦ by
+    change homotopyRTopEtToLTopEtOp.map (𝟙 (WideSubcategory.mk (HomotopyRTop.mk t))) ≫ 𝟙 _ = 𝟙 _
     rw [CategoryTheory.Functor.map_id, Category.id_comp]
 
 end UniverseUPlusOne
@@ -1059,7 +1194,7 @@ theorem exists_leftAdjoint_slicewiseEquivalence_slicePullback [X.Quasicategory]
   have hrg : AreHomotopic (r ≫ a) g := by
     have h := M.areHomotopic_rechart_right hp ha hb hg hr
     rwa [Category.id_comp] at h
-  obtain ⟨s, hs, h₁, h₂⟩ := exists_homotopyInverse_aux ha
+  obtain ⟨s, hs, h₁, h₂⟩ := exists_homotopyInverse' ha
   have hadj : IsQuasicategoryLeftAdjoint (s ≫ f₀) g :=
     (isQuasicategoryLeftAdjoint_comp s f₀ a r
       (isQuasicategoryLeftAdjoint_of_areHomotopic_id h₂ h₁) hfr).of_areHomotopic_right hrg
@@ -1190,7 +1325,7 @@ theorem exists_etaleGeometricMorphism_arrowPullback (hX : IsInfinityTopos.{u, u 
   have := hF₁.quasicategory_ambient
   have := quasicategory_simplicialOvercategory (edgeEndpointPoint α 0)
   have := quasicategory_simplicialOvercategory (edgeEndpointPoint α 1)
-  obtain ⟨v₁, hv₁, -, h₂⟩ := exists_homotopyInverse_aux hu₁
+  obtain ⟨v₁, hv₁, -, h₂⟩ := exists_homotopyInverse' hu₁
   have hv₁Et : IsEtaleLeftGeometricMorphism.{u, u + 1} v₁ :=
     isEtaleLeftGeometricMorphism_of_categoricalEquivalences hF₁
       (isInfinityTopos_simplicialOvercategory hX (edgeVertex α 1)) hv₁
@@ -1538,14 +1673,14 @@ pullback geometric morphism `α^* : X_{/V} ⟶ X_{/U}`. -/
 @[expose] def sliceHomotopyFunctor (hX : IsInfinityTopos.{u, u + 1} X) :
     X.HomotopyCategoryᵒᵖ ⥤ HomotopyLTopEt.{u} :=
   let : X.Quasicategory := hX.quasicategory_ambient
-  { obj := fun U ↦ ⟨⟨simplicialOvercategory
+  { obj := fun U ↦ ⟨⟨⟨simplicialOvercategory
       (SSet.const (HomotopyCategory.objEquiv U.unop) : (Δ[0] : SSet.{u + 1}) ⟶ X),
-      isInfinityTopos_simplicialOvercategory hX (HomotopyCategory.objEquiv U.unop)⟩⟩
+      isInfinityTopos_simplicialOvercategory hX (HomotopyCategory.objEquiv U.unop)⟩⟩⟩
     map := fun {V U} φ ↦
       let e := (LeanFormalizations.Quasicategories.exists_edge_of_homotopyCategory_hom φ.unop).choose
       ⟨Quotient.mk _ (slicePullbackMorphism hX e), slicePullbackMorphism_isEtale hX e⟩
     map_id := fun U ↦ by
-      apply Subtype.ext
+      apply WideSubcategory.hom_ext
       refine Quotient.sound ?_
       let u : X _⦋0⦌ := HomotopyCategory.objEquiv U.unop
       let e : Edge u u :=
@@ -1565,7 +1700,7 @@ pullback geometric morphism `α^* : X_{/V} ⟶ X_{/U}`. -/
         simpa only [Category.id_comp] using hid.comp_right (slicePullbackMorphism hX e).inverseImage
       exact h1.symm.trans (hc.symm.trans hid)
     map_comp := fun {W V U} ψ φ ↦ by
-      apply Subtype.ext
+      apply WideSubcategory.hom_ext
       refine Quotient.sound ?_
       let e₁ := (LeanFormalizations.Quasicategories.exists_edge_of_homotopyCategory_hom φ.unop).choose
       let e₂ := (LeanFormalizations.Quasicategories.exists_edge_of_homotopyCategory_hom ψ.unop).choose
@@ -1619,14 +1754,14 @@ theorem exists_etaleEquivalence_sliceOverFinal (hX : IsInfinityTopos.{u, u + 1} 
     categoricalEquivalence_of_rlp_monomorphisms (by rwa [SSet.rlp_monomorphisms, hpush])
   have hinvCat : categoricalEquivalences φ.inverseImage := by
     have := quasicategory_simplicialOvercategory (SSet.const t : (Δ[0] : SSet.{u + 1}) ⟶ X)
-    obtain ⟨s, hs, h₁, h₂⟩ := exists_homotopyInverse_aux hpushCat
+    obtain ⟨s, hs, h₁, h₂⟩ := exists_homotopyInverse' hpushCat
     have hHom : AreHomotopic φ.inverseImage s :=
       φ.adjunction.areHomotopic_of_commonRightAdjoint
         (isQuasicategoryLeftAdjoint_of_areHomotopic_id h₂ h₁)
     exact categoricalEquivalences_of_areHomotopic hHom.symm hs
   have hadj : IsQuasicategoryLeftAdjoint φ.pushforward φ.inverseImage := by
     have := quasicategory_simplicialOvercategory (SSet.const t : (Δ[0] : SSet.{u + 1}) ⟶ X)
-    obtain ⟨s, _, h₁, h₂⟩ := exists_homotopyInverse_aux hpushCat
+    obtain ⟨s, _, h₁, h₂⟩ := exists_homotopyInverse' hpushCat
     have hHom : AreHomotopic φ.inverseImage s :=
       φ.adjunction.areHomotopic_of_commonRightAdjoint
         (isQuasicategoryLeftAdjoint_of_areHomotopic_id h₂ h₁)
@@ -1638,7 +1773,7 @@ theorem exists_etaleEquivalence_sliceOverFinal (hX : IsInfinityTopos.{u, u + 1} 
 in `HomotopyLTopEt`. -/
 theorem nonempty_sliceHomotopyFunctor_finalIso (hX : IsInfinityTopos.{u, u + 1} X)
     {t : X _⦋0⦌} (ht : IsFinal X t) :
-    Nonempty ((sliceHomotopyFunctor hX).obj (op (HomotopyCategory.mk t)) ≅ ⟨⟨X, hX⟩⟩) := by
+    Nonempty ((sliceHomotopyFunctor hX).obj (op (HomotopyCategory.mk t)) ≅ ⟨⟨⟨X, hX⟩⟩⟩) := by
   have := hX.quasicategory_ambient
   obtain ⟨φ, -, htriv, hinvCat, -, hEt⟩ := exists_etaleEquivalence_sliceOverFinal hX ht
   have := quasicategory_simplicialOvercategory (SSet.const t : (Δ[0] : SSet.{u + 1}) ⟶ X)
@@ -1649,7 +1784,7 @@ theorem nonempty_sliceHomotopyFunctor_finalIso (hX : IsInfinityTopos.{u, u + 1} 
   have hψEt : ψ.IsEtale :=
     GeometricMorphism.isEtale_of_categoricalEquivalences_pushforward ψ (hψ_push ▸ hinvCat)
   have hφ_inv : AreHomotopic (φ.inverseImage ≫ φ.pushforward) (𝟙 X) := by
-    obtain ⟨s, -, h₁, h₂⟩ := exists_homotopyInverse_aux hpushCat
+    obtain ⟨s, -, h₁, h₂⟩ := exists_homotopyInverse' hpushCat
     have hHom : AreHomotopic φ.inverseImage s :=
       φ.adjunction.areHomotopic_of_commonRightAdjoint
         (isQuasicategoryLeftAdjoint_of_areHomotopic_id h₂ h₁)
@@ -1659,19 +1794,17 @@ theorem nonempty_sliceHomotopyFunctor_finalIso (hX : IsInfinityTopos.{u, u + 1} 
     have h2 := (h1.comp_right φ.pushforward).trans (by rw [Category.id_comp]; exact .refl _)
     have h3 := (hφ_inv.comp_left ψ.inverseImage).symm
     simpa only [Category.assoc, Category.comp_id] using h3.trans h2
-  refine ⟨{
-    hom := ⟨Quotient.mk _ (LeftGeometricMorphism.ofGeometricMorphism ψ), hψEt⟩
-    inv := ⟨Quotient.mk _ (LeftGeometricMorphism.ofGeometricMorphism φ), hEt⟩
-    hom_inv_id := by
-      apply Subtype.ext
-      refine Quotient.sound ?_
-      change AreHomotopic (ψ.inverseImage ≫ φ.inverseImage) (𝟙 _)
-      exact hψ_push ▸ hψ₂
-    inv_hom_id := by
-      apply Subtype.ext
-      refine Quotient.sound ?_
-      change AreHomotopic (φ.inverseImage ≫ ψ.inverseImage) (𝟙 _)
-      exact (hψ_inv.comp_left φ.inverseImage).trans hφ_inv }⟩
+  refine ⟨WideSubcategory.isoMk
+    { hom := Quotient.mk _ (LeftGeometricMorphism.ofGeometricMorphism ψ)
+      inv := Quotient.mk _ (LeftGeometricMorphism.ofGeometricMorphism φ)
+      hom_inv_id := by
+        refine Quotient.sound ?_
+        change AreHomotopic (ψ.inverseImage ≫ φ.inverseImage) (𝟙 _)
+        exact hψ_push ▸ hψ₂
+      inv_hom_id := by
+        refine Quotient.sound ?_
+        change AreHomotopic (φ.inverseImage ≫ ψ.inverseImage) (𝟙 _)
+        exact (hψ_inv.comp_left φ.inverseImage).trans hφ_inv } hψEt hEt⟩
 
 /-- Pulling back along a morphism `α : U ⟶ t` to a final object `t` of `X` recovers the slice
 inverse image `π_U^* : X ⟶ X_{/U}` under the equivalence `X ≃ X_{/t}`. -/
@@ -1694,7 +1827,7 @@ theorem areHomotopic_slicePullback_toFinal [X.Quasicategory] (hX : IsInfinityTop
   have hprojCat : categoricalEquivalences
       (simplicialOvercategoryProjection (edgeEndpointPoint α 1)) :=
     categoricalEquivalence_of_rlp_monomorphisms (by rwa [SSet.rlp_monomorphisms])
-  obtain ⟨s, hs, h₁, h₂⟩ := exists_homotopyInverse_aux hprojCat
+  obtain ⟨s, hs, h₁, h₂⟩ := exists_homotopyInverse' hprojCat
   have hHom : AreHomotopic π_t.inverseImage s :=
     hπ_t.areHomotopic_rightAdjoint (isQuasicategoryLeftAdjoint_of_areHomotopic_id h₁ h₂)
   exact ⟨categoricalEquivalences_of_areHomotopic hHom.symm hs,
@@ -1793,7 +1926,7 @@ theorem exists_sliceEquivalence_of_isEtale {Y : SSet.{u + 1}}
   have := π.sourceTopos.quasicategory_ambient
   have hInv : AreHomotopic (f.inverseImage ≫ e) π.inverseImage :=
     hU₀.areHomotopic_rightAdjoint hπ
-  obtain ⟨e', _, h₁, h₂⟩ := exists_homotopyInverse_aux he
+  obtain ⟨e', _, h₁, h₂⟩ := exists_homotopyInverse' he
   have hPush : AreHomotopic f.pushforward (e ≫ π.pushforward) := by
     have hadj₁ : IsQuasicategoryLeftAdjoint (f.inverseImage ≫ e) (e' ≫ f.pushforward) :=
       isQuasicategoryLeftAdjoint_comp f.inverseImage e f.pushforward e' f.adjunction

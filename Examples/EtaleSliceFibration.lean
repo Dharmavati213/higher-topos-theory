@@ -157,8 +157,28 @@ theorem nonempty_sliceHomotopyFunctor_spaces_pointIso :
     Nonempty
       ((sliceHomotopyFunctor isInfinityTopos_spaces.{u}).obj
           (op (HomotopyCategory.mk point.{u})) ≅
-        ⟨⟨spaces.{u}, isInfinityTopos_spaces.{u}⟩⟩) :=
+        ⟨⟨⟨spaces.{u}, isInfinityTopos_spaces.{u}⟩⟩⟩) :=
   nonempty_sliceHomotopyFunctor_finalIso isInfinityTopos_spaces.{u} isFinal_onePointSpace.{u}
+
+/-- The Proposition 5.2.6.2 antiequivalence on `𝒮` restricts strictly along the inclusions to the
+étale hom-∞-categories, retaining vertexwise adjunctions. -/
+theorem exists_etaleAdjointFunctorEquivalence_spaces :
+    ∃ (F : (HigherToposTheory.AdjointFunctorCategories.FunLeft spaces.{u} spaces.{u} :
+          SSet.{u + 1}) ⟶
+        (HigherToposTheory.AdjointFunctorCategories.FunRight spaces.{u} spaces.{u} :
+          SSet.{u + 1}).op)
+      (F_et : (etaleLeftGeometricSubcomplex spaces.{u} spaces.{u} : SSet.{u + 1}) ⟶
+        (etaleRightGeometricSubcomplex spaces.{u} spaces.{u} : SSet.{u + 1}).op),
+      categoricalEquivalences F ∧
+      categoricalEquivalences F_et ∧
+      F_et ≫ opFunctor.map (etaleRightGeometricSubcomplex spaces.{u} spaces.{u}).ι =
+        (etaleLeftGeometricSubcomplex spaces.{u} spaces.{u}).ι ≫ F ∧
+      ∀ v : (etaleLeftGeometricSubcomplex spaces.{u} spaces.{u} : SSet.{u + 1}) _⦋0⦌,
+        IsQuasicategoryLeftAdjoint
+          (functorSimplicialSetVertexEquiv spaces.{u} spaces.{u} v.val.val)
+          (functorSimplicialSetVertexEquiv spaces.{u} spaces.{u}
+            (SSet.opObjEquiv (F_et.app (op ⦋0⦌) v)).val.val) :=
+  exists_etaleAdjointFunctorEquivalence isInfinityTopos_spaces.{u} isInfinityTopos_spaces.{u}
 
 /-! ### 4. Negative witness: a non-étale geometric morphism `𝒮^{Δ¹} ⟶ 𝒮^{Δ⁰}` -/
 
