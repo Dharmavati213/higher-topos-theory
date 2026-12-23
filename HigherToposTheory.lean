@@ -1806,6 +1806,7 @@ public import HigherToposTheory.Chapter6.OrdinaryNerveFunctors
 public import HigherToposTheory.Chapter6.DiscretePresheaves
 public import HigherToposTheory.Chapter6.OneTopoi
 public import HigherToposTheory.Chapter6.OneTopoiGeometricMorphisms
+public import HigherToposTheory.Chapter6.NegOneTopos
 public import HigherToposTheory.Chapter5.FilteredRepresentableColimitRetracts
 public import HigherToposTheory.Chapter7.PresheavesHypercomplete
 public import HigherToposTheory.Chapter6.DescentToDiscreteObjects
