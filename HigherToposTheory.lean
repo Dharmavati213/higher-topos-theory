@@ -1932,3 +1932,4 @@ public import HigherToposTheory.Chapter7.AlexandrovCrownMonodromy
 public import HigherToposTheory.Chapter7.BasisSheafRestrictionFailure
 public import HigherToposTheory.Chapter5.AdjointKappaContinuity
 public import HigherToposTheory.Chapter7.PolyhedralCoveringDimension
+public import HigherToposTheory.Chapter7.SignLocalSystemBands
