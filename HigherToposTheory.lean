@@ -1362,6 +1362,7 @@ public import HigherToposTheory.Chapter6.DisjointCoproductPullback
 public import HigherToposTheory.Chapter6.TruncatedCoproductMorphisms
 public import HigherToposTheory.Chapter6.UniversalColimitsLocalization
 public import HigherToposTheory.Chapter6.RelativelyCompactFilteredApex
+public import HigherToposTheory.Chapter6.RelativelyCompactMonomorphisms
 public import HigherToposTheory.Chapter6.BifibrantSliceNerveUniverse
 public import HigherToposTheory.Chapter6.LeftExactAt
 public import HigherToposTheory.Chapter6.EffectiveEpimorphisms
