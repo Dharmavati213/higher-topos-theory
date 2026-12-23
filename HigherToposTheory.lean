@@ -1789,3 +1789,4 @@ public import HigherToposTheory.Chapter6.OvercategoryMappingFibers
 public import HigherToposTheory.Chapter6.EtalePushforwardSections
 public import HigherToposTheory.Chapter5.AccessibleCoproducts
 public import HigherToposTheory.Chapter6.TruncatedHomotopyDetection
+public import HigherToposTheory.Chapter7.ShapeMappingTests
