@@ -23,9 +23,6 @@ noncomputable section
 /-- Public name availability list for `HigherToposTheory.Chapter5.AccessibleLocalizations`. -/
 example : List Lean.Name :=
   [ ``naturallyEquivalent_iff_areHomotopic,
-    ``IsSmallKappaContinuous.of_le,
-    ``IsSmallKappaContinuous.of_areHomotopic,
-    ``IsSmallKappaContinuous.comp,
     ``IsQuasicategoryLeftAdjoint.isSmallKappaContinuous,
     ``exists_isSmallKappaContinuous_rightAdjoint_of_isLocalizationAdjunction,
     ``IsAccessibleQuasicategory.of_isLocalizationFunctor_isSmallKappaContinuous,
@@ -35,31 +32,23 @@ example : List Lean.Name :=
     ``IsPresentableQuasicategory.of_isLocalizationFunctor_isSmallKappaContinuous,
     ``IsPresentableQuasicategory.essentialImageSubcategory_of_isSmallKappaContinuous ]
 
-/-- Multi-step closure check combining `of_le`, `of_areHomotopic`, and `comp` under the narrow
-import. -/
-example {C D E : SSet.{u}} {F F' : C ⟶ D} {G : D ⟶ E} {κ τ : Cardinal.{v}}
-    (hF : IsSmallKappaContinuous.{u, v, w} F κ) (hτ : τ.IsRegular) (hκτ : κ ≤ τ)
-    (hFF' : AreHomotopic F F') (hG : IsSmallKappaContinuous.{u, v, w} G τ) :
-    IsSmallKappaContinuous.{u, v, w} (F' ≫ G) τ :=
-  ((hF.of_le hτ hκτ).of_areHomotopic hFF').comp hG
-
-/-- Multi-step derivation under the narrow import: from a localization adjunction between accessible
-quasicategories and a natural equivalence `f ≫ g ≃ L`, derive `κ`-continuity of `L` for some small
-regular cardinal `κ` and accessibility of `D` back from `f ≫ g`. -/
+/-- Multi-step derivation under the narrow import: a functor `L` that is equivalent to `f ≫ g` for a
+localization adjunction between accessible quasicategories is `κ`-continuous for some small regular
+cardinal `κ`, and its essential image is accessible. -/
 example {C D : SSet.{u + 1}} [C.Quasicategory] [D.Quasicategory]
     {f : C ⟶ D} {g : D ⟶ C} {L : C ⟶ C}
     (hAdj : IsQuasicategoryLeftAdjoint f g) (hg : SimplicialMap.IsFullyFaithful g)
     (hAccC : IsAccessibleQuasicategory.{u, u + 1} C)
     (hAccD : IsAccessibleQuasicategory.{u, u + 1} D)
     (hNat : NaturallyEquivalent (f ≫ g) L) :
-    ∃ τ : Cardinal.{u}, IsSmallKappaContinuous.{u + 1, u, u} L τ ∧
-      IsAccessibleQuasicategory.{u, u + 1} D := by
-  obtain ⟨τ, hgCont, hColCτ⟩ :=
-    exists_isSmallKappaContinuous_rightAdjoint_of_isLocalizationAdjunction hAdj hg hAccC hAccD
-  have hfgCont : IsSmallKappaContinuous.{u + 1, u, u} (f ≫ g) τ :=
-    (hAdj.isSmallKappaContinuous hColCτ).comp hgCont
-  exact ⟨τ, hfgCont.of_areHomotopic ((naturallyEquivalent_iff_areHomotopic _ _).1 hNat),
-    IsAccessibleQuasicategory.of_isLocalizationFunctor_isSmallKappaContinuous hAdj hg hAccC hfgCont⟩
+    (∃ τ : Cardinal.{u}, IsSmallKappaContinuous.{u + 1, u, u} L τ) ∧
+      IsAccessibleQuasicategory.{u, u + 1} (essentialImageSubcategory L : SSet.{u + 1}) := by
+  have h := accessibleLocalization_tfae hAccC L ⟨D, inferInstance, f, g, hAdj, hg, hNat⟩
+  have h₂ : ∃ (D : SSet.{u + 1}) (_ : D.Quasicategory) (f : C ⟶ D) (g : D ⟶ C),
+      IsQuasicategoryLeftAdjoint f g ∧ SimplicialMap.IsFullyFaithful g ∧
+        IsAccessibleQuasicategory.{u, u + 1} D ∧ NaturallyEquivalent (f ≫ g) L :=
+    ⟨D, inferInstance, f, g, hAdj, hg, hAccD, hNat⟩
+  exact ⟨(h.out 2 3).1 h₂, (h.out 2 1).1 h₂⟩
 
 /-- Multi-step derivation under the narrow import: if `C` is presentable and a localization
 endofunctor `L : C ⟶ C` has accessible essential image, then `essentialImageSubcategory L` is

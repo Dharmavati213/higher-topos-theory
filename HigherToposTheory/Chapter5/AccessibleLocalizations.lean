@@ -32,6 +32,10 @@ Formalization of:
   presentable quasicategory is presentable (`IsPresentableQuasicategory.of_isLocalizationFunctor`,
   `IsPresentableQuasicategory.of_isLocalizationFunctor_isSmallKappaContinuous`, and
   `IsPresentableQuasicategory.essentialImageSubcategory_of_isSmallKappaContinuous`).
+
+Accessibility is `IsAccessibleQuasicategory`, the compact-generation form of HTT Proposition
+5.4.2.2(3) with local smallness. `Chapter6/LiteralAccessibility` states both results with HTT
+Definition 5.4.2.1.
 -/
 
 public section
@@ -135,14 +139,14 @@ theorem naturallyEquivalent_iff_areHomotopic {C D : SSet.{u}} [D.Quasicategory]
       ((EquivalenceCylinderBoundaryReduction.isEquivalenceCylinder_iff H).1 hEqCyl c)
 
 /-- A `κ`-continuous functor is `τ`-continuous for every larger regular cardinal `τ ≥ κ`. -/
-theorem IsSmallKappaContinuous.of_le {C D : SSet.{u}} {F : C ⟶ D} {κ τ : Cardinal.{v}}
+private theorem IsSmallKappaContinuous.of_le {C D : SSet.{u}} {F : C ⟶ D} {κ τ : Cardinal.{v}}
     (hF : IsSmallKappaContinuous.{u, v, w} F κ) (hτ : τ.IsRegular) (hκτ : κ ≤ τ) :
     IsSmallKappaContinuous.{u, v, w} F τ :=
   ⟨hF.domain.of_le hτ hκτ, hF.codomain, fun hK c hc ↦
     hF.preserves_colimit (hK.of_le hF.domain.isRegular hκτ) c hc⟩
 
 /-- `κ`-continuity is invariant under homotopy of functors. -/
-theorem IsSmallKappaContinuous.of_areHomotopic {C D : SSet.{u}} {F G : C ⟶ D} {κ : Cardinal.{v}}
+private theorem IsSmallKappaContinuous.of_areHomotopic {C D : SSet.{u}} {F G : C ⟶ D} {κ : Cardinal.{v}}
     (hF : IsSmallKappaContinuous.{u, v, w} F κ) (hFG : AreHomotopic F G) :
     IsSmallKappaContinuous.{u, v, w} G κ := by
   let : D.Quasicategory := hF.codomain
@@ -150,7 +154,7 @@ theorem IsSmallKappaContinuous.of_areHomotopic {C D : SSet.{u}} {F G : C ⟶ D} 
   exact (isColimitDiagram_iff_of_areHomotopic (hFG.comp_left c)).1 (hF.preserves_colimit hK c hc)
 
 /-- Composition of `κ`-continuous functors is `κ`-continuous. -/
-theorem IsSmallKappaContinuous.comp {C D E : SSet.{u}} {F : C ⟶ D} {G : D ⟶ E}
+private theorem IsSmallKappaContinuous.comp {C D E : SSet.{u}} {F : C ⟶ D} {G : D ⟶ E}
     {κ : Cardinal.{v}} (hF : IsSmallKappaContinuous.{u, v, w} F κ)
     (hG : IsSmallKappaContinuous.{u, v, w} G κ) :
     IsSmallKappaContinuous.{u, v, w} (F ≫ G) κ :=
