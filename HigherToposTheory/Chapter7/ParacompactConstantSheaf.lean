@@ -5,6 +5,7 @@ public import HigherToposTheory.Chapter5.QuasicategoryAdjunction
 public import HigherToposTheory.Chapter5.UniversalArrowLeftAdjoint
 public import HigherToposTheory.Chapter7.CoherentGlobalSections
 public import HigherToposTheory.Chapter7.ParacompactBasisUniversalArrow
+public import HigherToposTheory.Chapter7.InverseImageSheaves
 public import HigherToposTheory.Chapter7.ParacompactConstantSheafFunctor
 public import HigherToposTheory.Chapter7.DirectImageSheaves
 public import HigherToposTheory.Chapter7.ConstantRealizationProduct
@@ -56,13 +57,15 @@ homotopy classes of continuous maps from `X` to the geometric realization of `K`
 
 * `trivialKanFibrations_sheafGlobalSections_punit`: global sections `Shv(*; 𝒮) ⟶ 𝒮` is a trivial
   Kan fibration; `pointSheafFunctor` is a strict section, adjoint on both sides.
-* `isQuasicategoryLeftAdjoint_constantSheafPullback`: `p^* = Γ_* ≫ constantSheafFunctor X` is left
+* `isQuasicategoryLeftAdjoint_constantSheafPullback`:
+  `p^* = Γ_* ≫ constantSheafFunctor (ULift X)` is left
   adjoint to `p_* = sheafDirectImage p 𝒮`.
 * `homotopyClassesEquivPi0RelativeSingular`: `[X, |K|] ≃ π₀ (Sing_X(X × |K|)(X))`.
 * `paracompact_constantSheaf_bijection`: the theorem, for every left adjoint `p^*` of `p_*` and
   every `K_* ∈ Shv(*; 𝒮)` whose global sections are equivalent to `K`.
 
-The comparison rests on `constantSheafFunctor` (`ParacompactConstantSheafFunctor`), i.e. on the
+The comparison rests on `homotopyIso_leftAdjoint_sheafGlobalSections_of_kan`
+(`ParacompactConstantSheafFunctor`), i.e. on the
 mapping-space form of HTT Theorem 7.1.4.3 and the constant case of HTT Proposition 7.1.5.1.
 -/
 
@@ -315,7 +318,8 @@ Hausdorff space `X`. -/
 def constantSheafPullback (X : Type u) [TopologicalSpace X] [T2Space X] [ParacompactSpace X] :
     (sheavesOfSpace (ULift.{u + 1} PUnit.{u + 1}) spaces.{u} : SSet.{u + 1}) ⟶
       (sheavesOfSpace (ULift.{u + 1} X) spaces.{u} : SSet.{u + 1}) :=
-  sheafGlobalSections (ULift.{u + 1} PUnit.{u + 1}) spaces.{u} ≫ constantSheafFunctor X
+  sheafGlobalSections (ULift.{u + 1} PUnit.{u + 1}) spaces.{u} ≫
+    constantSheafFunctor (ULift.{u + 1} X)
 
 /-- `constantSheafPullback X` is left adjoint to `sheafDirectImage (projectionToPoint X) spaces`. -/
 theorem isQuasicategoryLeftAdjoint_constantSheafPullback (X : Type u) [TopologicalSpace X]
@@ -324,11 +328,11 @@ theorem isQuasicategoryLeftAdjoint_constantSheafPullback (X : Type u) [Topologic
       (sheafDirectImage (projectionToPoint X) spaces.{u}) := by
   have hComp := isQuasicategoryLeftAdjoint_comp
     (sheafGlobalSections (ULift.{u + 1} PUnit.{u + 1}) spaces.{u})
-    (constantSheafFunctor X)
+    (constantSheafFunctor (ULift.{u + 1} X))
     pointSheafFunctor.{u}
     (sheafGlobalSections (ULift.{u + 1} X) spaces.{u})
     isQuasicategoryLeftAdjoint_sheafGlobalSections_punit
-    (isQuasicategoryLeftAdjoint_constantSheafFunctor X)
+    (constantSheafFunctor_isLeftAdjoint (ULift.{u + 1} X))
   have hDir : sheafDirectImage (projectionToPoint X) spaces.{u} ≫
       sheafGlobalSections (ULift.{u + 1} PUnit.{u + 1}) spaces.{u} =
       sheafGlobalSections (ULift.{u + 1} X) spaces.{u} := by
@@ -470,14 +474,15 @@ private theorem sheafSections_relativeSingularSheaf_top (X : Type u) [Topologica
 
 /-- **HTT Theorem 7.1.0.1 (global-sections form).** For a paracompact Hausdorff space `X` and a
 Kan complex `K`, homotopy classes of continuous maps `X ⟶ |K|` are in canonical bijection with
-`π₀(Γ(c(K)))`, where `c = constantSheafFunctor X ⊣ Γ`. -/
+`π₀(Γ(c(K)))`, where `c = constantSheafFunctor (ULift.{u + 1} X) ⊣ Γ`. -/
 def paracompact_homotopyClasses_equiv_pi0_globalSections (X : Type u) [TopologicalSpace X]
     [T2Space X] [ParacompactSpace X] (K : SSet.{u}) [K.KanComplex] :
     ContinuousMapHomotopyClasses X |K| ≃
       π₀ (sheafSections
-        ((constantSheafFunctor X).app (Opposite.op ⦋0⦌) (spaces.ofKan (KanCat.of K))) ⊤) := by
+        ((constantSheafFunctor (ULift.{u + 1} X)).app (Opposite.op ⦋0⦌)
+            (spaces.ofKan (KanCat.of K))) ⊤) := by
   have hIso := homotopyIso_leftAdjoint_sheafGlobalSections_of_kan X
-    (isQuasicategoryLeftAdjoint_constantSheafFunctor X) (KanCat.of K)
+    (constantSheafFunctor_isLeftAdjoint (ULift.{u + 1} X)) (KanCat.of K)
   let Γ := sheafGlobalSections (ULift.{u + 1} X) spaces.{u}
   let isoSp := (SSet.mapHomotopyCategory Γ).mapIso hIso.some
   have hobj : ∀ F, spacesπ₀.obj ((SSet.mapHomotopyCategory Γ).obj (HomotopyCategory.mk F)) =
@@ -485,7 +490,8 @@ def paracompact_homotopyClasses_equiv_pi0_globalSections (X : Type u) [Topologic
     intro F
     rw [SSet.mapHomotopyCategory_obj_mk, spacesπ₀_obj, sheafGlobalSections_app_vertex]
   let eqPi0 : π₀ (sheafSections (relativeSingularSheaf (trivialRealizationOver (TopCat.of X) K)) ⊤) ≃
-      π₀ (sheafSections ((constantSheafFunctor X).app (Opposite.op ⦋0⦌) (spaces.ofKan (KanCat.of K))) ⊤) :=
+      π₀ (sheafSections ((constantSheafFunctor (ULift.{u + 1} X)).app (Opposite.op ⦋0⦌)
+          (spaces.ofKan (KanCat.of K))) ⊤) :=
     (Equiv.cast (hobj _).symm).trans ((spacesπ₀.mapIso isoSp.symm).toEquiv.trans (Equiv.cast (hobj _)))
   exact (homotopyClassesEquivPi0RelativeSingular X K).trans
     ((Equiv.cast (congrArg π₀ (sheafSections_relativeSingularSheaf_top X K).symm)).trans eqPi0)
@@ -505,13 +511,16 @@ def paracompact_constantSheaf_equiv (X : Type u) [TopologicalSpace X]
         ((sheafDirectImage (projectionToPoint X) spaces.{u}).app (Opposite.op ⦋0⦌)
           ((constantSheafPullback X).app (Opposite.op ⦋0⦌)
             (pointSheafFunctor.app (Opposite.op ⦋0⦌) (spaces.ofKan (KanCat.of K))))) ⊤ =
-      sheafSections ((constantSheafFunctor X).app (Opposite.op ⦋0⦌) (spaces.ofKan (KanCat.of K))) ⊤ := by
+      sheafSections ((constantSheafFunctor (ULift.{u + 1} X)).app (Opposite.op ⦋0⦌)
+          (spaces.ofKan (KanCat.of K))) ⊤ := by
     change (spaces.vertexEquiv (sheafValue _ ⊤)).obj = _
     rw [sheafValue_sheafDirectImage]
     have hpt : (constantSheafPullback X).app (Opposite.op ⦋0⦌)
         (pointSheafFunctor.app (Opposite.op ⦋0⦌) (spaces.ofKan (KanCat.of K))) =
-        (constantSheafFunctor X).app (Opposite.op ⦋0⦌) (spaces.ofKan (KanCat.of K)) := by
-      have hcomp : pointSheafFunctor.{u} ≫ constantSheafPullback X = constantSheafFunctor X := by
+        (constantSheafFunctor (ULift.{u + 1} X)).app (Opposite.op ⦋0⦌)
+            (spaces.ofKan (KanCat.of K)) := by
+      have hcomp : pointSheafFunctor.{u} ≫ constantSheafPullback X =
+          constantSheafFunctor (ULift.{u + 1} X) := by
         dsimp only [constantSheafPullback]
         rw [pointSheafFunctor_comp_sheafGlobalSections_assoc]
       exact congrArg (fun f : spaces.{u} ⟶ _ ↦ f.app (Opposite.op ⦋0⦌) (spaces.ofKan (KanCat.of K)))
@@ -554,7 +563,8 @@ theorem paracompact_constantSheaf_bijection (X : Type u) [TopologicalSpace X]
     rw [sheafDirectImage_sheafEvaluation]; rfl
   let isoVal : HomotopyCategory.mk (sheafValue ((sheafDirectImage p spaces.{u}).app (Opposite.op ⦋0⦌)
         (pStar.app (Opposite.op ⦋0⦌) K_pt)) ⊤) ≅
-      HomotopyCategory.mk (sheafValue ((constantSheafFunctor X).app (Opposite.op ⦋0⦌)
+      HomotopyCategory.mk (sheafValue
+          ((constantSheafFunctor (ULift.{u + 1} X)).app (Opposite.op ⦋0⦌)
         (spaces.ofKan (KanCat.of K))) ⊤) := by
     have h1 : HomotopyCategory.mk (sheafValue ((sheafDirectImage p spaces.{u}).app (Opposite.op ⦋0⦌)
           (pStar.app (Opposite.op ⦋0⦌) K_pt)) ⊤) =
@@ -563,24 +573,29 @@ theorem paracompact_constantSheaf_bijection (X : Type u) [TopologicalSpace X]
       rw [SSet.mapHomotopyCategory_obj_mk, SSet.mapHomotopyCategory_obj_mk, ← hDir]
       congr 1
       exact (sheafGlobalSections_app_vertex _).symm
-    have h2 : (SSet.mapHomotopyCategory ΓX).obj ((SSet.mapHomotopyCategory (constantSheafPullback X)).obj
+    have h2 : (SSet.mapHomotopyCategory ΓX).obj
+        ((SSet.mapHomotopyCategory (constantSheafPullback X)).obj
           (HomotopyCategory.mk K_pt)) =
-        (SSet.mapHomotopyCategory ΓX).obj ((SSet.mapHomotopyCategory (constantSheafFunctor X)).obj
+        (SSet.mapHomotopyCategory ΓX).obj
+            ((SSet.mapHomotopyCategory (constantSheafFunctor (ULift.{u + 1} X))).obj
           (HomotopyCategory.mk (sheafValue K_pt ⊤))) := by
       rw [SSet.mapHomotopyCategory_obj_mk, SSet.mapHomotopyCategory_obj_mk,
         SSet.mapHomotopyCategory_obj_mk, SSet.mapHomotopyCategory_obj_mk,
         ← sheafGlobalSections_app_vertex]
       rfl
-    have h3 : (SSet.mapHomotopyCategory ΓX).obj ((SSet.mapHomotopyCategory (constantSheafFunctor X)).obj
+    have h3 : (SSet.mapHomotopyCategory ΓX).obj
+        ((SSet.mapHomotopyCategory (constantSheafFunctor (ULift.{u + 1} X))).obj
           (HomotopyCategory.mk (spaces.ofKan (KanCat.of K)))) =
-        HomotopyCategory.mk (sheafValue ((constantSheafFunctor X).app (Opposite.op ⦋0⦌)
+        HomotopyCategory.mk (sheafValue
+            ((constantSheafFunctor (ULift.{u + 1} X)).app (Opposite.op ⦋0⦌)
           (spaces.ofKan (KanCat.of K))) ⊤) := by
       rw [SSet.mapHomotopyCategory_obj_mk, SSet.mapHomotopyCategory_obj_mk,
         sheafGlobalSections_app_vertex]
     exact eqToIso h1 ≪≫
       (SSet.mapHomotopyCategory ΓX).mapIso (isoL.app (HomotopyCategory.mk K_pt)) ≪≫
       eqToIso h2 ≪≫
-      (SSet.mapHomotopyCategory ΓX).mapIso ((SSet.mapHomotopyCategory (constantSheafFunctor X)).mapIso isoK) ≪≫
+      (SSet.mapHomotopyCategory ΓX).mapIso
+          ((SSet.mapHomotopyCategory (constantSheafFunctor (ULift.{u + 1} X))).mapIso isoK) ≪≫
       eqToIso h3
   exact ⟨(paracompact_homotopyClasses_equiv_pi0_globalSections X K).trans
     (spacesπ₀.mapIso isoVal.symm).toEquiv⟩

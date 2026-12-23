@@ -45,13 +45,12 @@ import LeanFormalizations.Quasicategories.PointwiseIsomorphisms
 import Mathlib.Topology.UnitInterval
 
 /-!
-# The constant-sheaf functor on a paracompact space (HTT Theorem 7.1.0.1, first step)
+# Constant sheaves of spaces on a paracompact space (HTT Theorem 7.1.0.1, first step)
 
-For a paracompact Hausdorff space `X`, the global sections functor
-`Γ : Shv(X; 𝒮) ⟶ 𝒮` admits a left adjoint `constantSheafFunctor X`
+Let `X` be a paracompact Hausdorff space and `Γ : Shv(X; 𝒮) ⟶ 𝒮` the global sections functor
 ([HTT Theorem 7.1.0.1](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=708), April 9, 2017,
 printed p. 690, and its proof in §7.1.5). For every Kan complex `K`, the value of any left adjoint
-of `Γ` at `K` is equivalent to the sheaf of continuous sections of the trivial bundle
+of `Γ` (such as `constantSheafFunctor` of `InverseImageSheaves`) at `K` is equivalent to the sheaf of continuous sections of the trivial bundle
 `X × |K| ⟶ X` (`homotopyIso_leftAdjoint_sheafGlobalSections_of_kan`).
 
 The universal arrow `K ⟶ Γ(Sing_X(X × |K|))` is obtained by restricting sheaves on `X` to the
@@ -467,31 +466,6 @@ private theorem exists_sheafGlobalSections_universalArrow {X : TopCat.{u}}
     Edge.mk u0.edge u0.src_eq (u0.tgt_eq.trans (by rw [hResRK]))
   exact hGen Γ hResEv (relativeSingularSheaf pK) u u' rfl (hResFF G)
     (htr hResRK.symm u0 u' rfl hEvIso)
-
-/-- **Existence of the constant-sheaf left adjoint `c : 𝒮 ⟶ Shv(X; 𝒮)`** for a paracompact
-Hausdorff space `X`, left adjoint to global sections `Γ : Shv(X; 𝒮) ⟶ 𝒮`. -/
-theorem exists_constantSheafFunctor (X : Type u) [TopologicalSpace X] [T2Space X]
-    [ParacompactSpace X] :
-    ∃ L : spaces.{u} ⟶ (sheavesOfSpace (ULift.{u + 1} X) spaces.{u} : SSet.{u + 1}),
-      IsQuasicategoryLeftAdjoint L (sheafGlobalSections (ULift.{u + 1} X) spaces.{u}) := by
-  refine exists_quasicategoryLeftAdjoint_of_universalArrows
-    (sheafGlobalSections (ULift.{u + 1} X) spaces.{u}) fun x ↦ ?_
-  obtain ⟨K, rfl⟩ := spaces.vertexEquiv.symm.surjective x
-  obtain ⟨u, hu⟩ := exists_sheafGlobalSections_universalArrow (X := TopCat.of X) K
-  exact ⟨relativeSingularSheaf (trivialRealizationOver (TopCat.of X) K.obj), u, hu⟩
-
-/-- The chosen constant-sheaf left adjoint `c : 𝒮 ⟶ Shv(X; 𝒮)` to global sections `Γ` on a
-paracompact Hausdorff space `X`. -/
-def constantSheafFunctor (X : Type u) [TopologicalSpace X] [T2Space X] [ParacompactSpace X] :
-    spaces.{u} ⟶ (sheavesOfSpace (ULift.{u + 1} X) spaces.{u} : SSet.{u + 1}) :=
-  (exists_constantSheafFunctor X).choose
-
-/-- `constantSheafFunctor X` is left adjoint to `sheafGlobalSections (ULift X) spaces`. -/
-theorem isQuasicategoryLeftAdjoint_constantSheafFunctor (X : Type u) [TopologicalSpace X]
-    [T2Space X] [ParacompactSpace X] :
-    IsQuasicategoryLeftAdjoint (constantSheafFunctor X)
-      (sheafGlobalSections (ULift.{u + 1} X) spaces.{u}) :=
-  (exists_constantSheafFunctor X).choose_spec
 
 /-- For ANY left adjoint `L ⊣ Γ` on a paracompact Hausdorff space `X` and any Kan complex `K`,
 `L(K)` is equivalent in `Shv(X; 𝒮)` to the sheaf `relativeSingularSheaf (trivialRealizationOver X K)`
