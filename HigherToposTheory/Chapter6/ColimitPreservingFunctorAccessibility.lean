@@ -43,6 +43,8 @@ by a small family of accessible functors applies.
 
 * `IsInfinityTopos.isIndAccessible_colimitPreservingFunctors`
 * `IsInfinityTopos.isPresentableQuasicategory_colimitPreservingFunctors`
+* `IsInfinityTopos.isPresentableQuasicategory_colimitPreservingFunctors_of_isInfinityTopos`: the
+  case where `Y` is an ∞-topos.
 -/
 
 public section
@@ -377,6 +379,16 @@ theorem IsInfinityTopos.isPresentableQuasicategory_colimitPreservingFunctors
   have := colimitPreservingFunctors_quasicategory.{u, u + 1} Y X
   exact ⟨isIndAccessible_iff.1 (hX.isIndAccessible_colimitPreservingFunctors hY adj hG).1,
     admitsSmallColimits_colimitPreservingFunctors Y hX.admitsSmallColimits⟩
+
+omit [Y.Quasicategory] in
+/-- For ∞-topoi `X` and `Y`, the ∞-category `Fun^L(Y, X)` is presentable. -/
+theorem IsInfinityTopos.isPresentableQuasicategory_colimitPreservingFunctors_of_isInfinityTopos
+    (hY : IsInfinityTopos.{u, u + 1} Y) : IsPresentableQuasicategory.{u, u + 1}
+      (colimitPreservingFunctors.{u, u + 1} Y X : SSet.{u + 1}) := by
+  have := hY.quasicategory_ambient
+  have hYa := isIndAccessible_iff.2 hY.isPresentableQuasicategory.1
+  obtain ⟨A, _, R, G, adj, hG, -⟩ := hY
+  exact hX.isPresentableQuasicategory_colimitPreservingFunctors hYa adj hG
 
 end
 

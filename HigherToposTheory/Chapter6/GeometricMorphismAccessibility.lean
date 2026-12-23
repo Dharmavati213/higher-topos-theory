@@ -124,7 +124,8 @@ private theorem exists_cones_isLeftExact_iff {C : SSet.{v}} [C.Quasicategory]
     fun _ ↦ finite_cospanOrEmpty _, fun j ↦ ((equivShrink J₀).symm j).2.1, fun f ↦ ?_⟩
   rw [isLeftExact_iff_cospanOrEmpty hC]
   have h₀ (t : J₀) : (equivShrink.{u} J₀).symm (equivShrink J₀ t) = t := Equiv.symm_apply_apply _ t
-  exact ⟨fun h b c hc ↦ by simpa only [h₀] using h (equivShrink J₀ ⟨b, c, hc⟩),
+  exact ⟨fun h b c hc ↦ (congrArg (fun t : J₀ ↦ IsLimitDiagram (t.2.1 ≫ f)) (h₀ ⟨b, c, hc⟩)).mp
+      (h (equivShrink J₀ ⟨b, c, hc⟩)),
     fun h j ↦ h _ _ ((equivShrink J₀).symm j).2.2⟩
 
 /-- **Left exactness of colimit preserving functors on an ∞-topos.** For an ∞-topos `Y` there is a
@@ -146,6 +147,8 @@ private theorem exists_presentation_and_cones {Y : SSet.{u + 1}} [Y.Quasicategor
       (fun c hc ↦ hc) (isLeftExact_of_isCategoricalEquivalence hid)
   let LA : SSet.{u + 1} := (SSet.uliftFunctor.{u + 1, u}).obj A
   have : LA.Quasicategory := (quasicategory_ulift_iff A).2 inferInstance
+  have : A.op.Quasicategory := quasicategory_op
+  have : LA.op.Quasicategory := quasicategory_op
   have hLA : AdmitsFiniteColimits LA.op := isKappaClosed_aleph0_iff_admitsFiniteColimits.1
     (isKappaClosed_aleph0_iff_admitsFiniteColimits.2 hA).uliftFunctor
   let i : LA ≅ PresheafAmbient.ambientLift.{u, u + 1}.obj LA :=
@@ -222,7 +225,7 @@ private theorem isIndAccessible_and_isAccessibleFunctor_of_nested {C : SSet.{u +
     exact ⟨AccessibleFunctorsDefinition.isAccessible_iff_isIndAccessible.2 hD, κ,
       AccessibleFunctorsDefinition.isSmallKappaContinuous_of_categoricalEquivalences hs hκ.1⟩
   have h₃ : AreHomotopic (s ≫ B.ι ≫ F.ι) D.ι := by
-    have h₃ := h₂.comp_right D.ι
+    have h₃ := ((areHomotopic_iff_functionSpaceIsoClass_eq _ _).2 h₂).comp_right D.ι
     rwa [Category.assoc, hg, Category.id_comp] at h₃
   exact (AccessibleFunctorsDefinition.isAccessibleFunctor_iff_of_areHomotopic h₃).1
     (hsa.comp (hQ.2.comp hP))
