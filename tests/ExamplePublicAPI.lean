@@ -1194,6 +1194,20 @@ example : List Lean.Name := [
   ``identityEdge,
   ``invertibilityHypothesis_kan,
   ``isExcellentModelCategory_kan]
+-- EnrichedFibrations
+open HigherToposTheory.EnrichedModel in
+example : List Lean.Name := [
+  ``IsExcellentModelCategory.isFibrant_iff_isLocallyFibrant,
+  ``IsExcellentModelCategory.isFibrant_of_isLocallyFibrant,
+  ``IsExcellentModelCategory.fibration_iff_isLocalFibration,
+  ``isLocalFibration_iff_hasEquivalenceLifts,
+  ``isEnrichedEquivalence_of_inverse,
+  ``walkingIsomorphismToPoint,
+  ``selectObject,
+  ``walkingIsomorphism_source_ne_target,
+  ``isMonoidal_weakEquivalences_kan,
+  ``isExcellentModelCategory_kan,
+  ``HigherToposTheory.not_kanComplex_stdSimplex_one]
 -- DuggerPresheafPresentation
 example : List Lean.Name :=
   [ ``HigherToposTheory.WeakExponentialLimit.cofReplacement

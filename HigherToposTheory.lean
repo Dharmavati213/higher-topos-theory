@@ -622,6 +622,8 @@ public import HigherToposTheory.Chapter3.EnrichedModel.LocalFibrations
 public import HigherToposTheory.Chapter3.EnrichedModel.KanLocalFibrations
 public import HigherToposTheory.Chapter3.EnrichedModel.StrictEquivalenceLifts
 public import HigherToposTheory.Chapter3.EnrichedModel.InvertibilityFibrantReduction
+public import HigherToposTheory.Chapter3.EnrichedModel.EnrichedObjectLabelRectification
+public import HigherToposTheory.Chapter3.EnrichedModel.EnrichedFibrations
 public import HigherToposTheory.Chapter3.EnrichedModel.DerivedEnrichedWeakEquivalences
 public import HigherToposTheory.Chapter3.EnrichedModel.ExcellentModelCategory
 public import HigherToposTheory.Chapter3.EnrichedModel.KanInvertibility
