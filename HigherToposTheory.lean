@@ -556,6 +556,7 @@ public import HigherToposTheory.Chapter3.SmallLeftFibrationClassification
 public import HigherToposTheory.Chapter3.RightFibrationClassification
 public import HigherToposTheory.Chapter3.ColorFiberMarkedAnodyne
 public import HigherToposTheory.Chapter3.LeftConeCartesianRestriction
+public import HigherToposTheory.Chapter4.LeftConeCofinalReduction
 public import HigherToposTheory.Chapter3.PointedSpacesComparisonIso
 public import HigherToposTheory.Chapter3.MappingRightFibration
 public import HigherToposTheory.Chapter3.MarkedCartesianRecognition

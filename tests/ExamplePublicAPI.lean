@@ -132,6 +132,13 @@ example : List Lean.Name := [
   ``MarkedSSet.leftConeRestrictionInclusion,
   ``MarkedSSet.isCartesianEquivalence_leftConeRestrictionInclusion_iff]
 
+-- LeftConeCofinalReduction (HTT Proposition 3.3.4.2, reduction of (2) to nerves)
+example : List Lean.Name := [
+  ``isLeftCofinal_simplicialLeftConeFunctor_map,
+  ``exists_isLeftCofinal_nerve,
+  ``MarkedSSet.absoluteCartesianEquivalences_leftConeBase_iff_of_isLeftCofinal,
+  ``MarkedSSet.exists_nerve_leftConeRestrictionInclusion_iff]
+
 -- CatInfinity
 example : List Lean.Name := [
   ``catInfinity.vertexEquiv,
