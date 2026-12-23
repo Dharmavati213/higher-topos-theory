@@ -1737,3 +1737,5 @@ public import HigherToposTheory.Chapter7.GeometricMorphismImagePresentable
 public import HigherToposTheory.Chapter5.AccessibleLocalizations
 public import HigherToposTheory.Chapter5.AccessibleFunctorsDefinition
 public import HigherToposTheory.Chapter6.LiteralAccessibility
+public import HigherToposTheory.Chapter6.IndPresentabilityComparison
+public import HigherToposTheory.Chapter6.GiraudTheorem

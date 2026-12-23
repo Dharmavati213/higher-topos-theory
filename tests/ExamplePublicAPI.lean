@@ -1704,3 +1704,13 @@ example : List Lean.Name :=
     ``HigherToposTheory.AccessibleFunctorsDefinition.not_hasSmallKappaFilteredColimits_nerve_noColimitPoset,
     ``HigherToposTheory.AccessibleFunctorsDefinition.not_isAccessible_nerve_noColimitPoset,
     ``HigherToposTheory.AccessibleFunctorsDefinition.exists_accessibleFunctor_to_nonAccessible]
+
+-- GiraudTheorem (HTT Proposition 6.1.5.3, Theorem 6.1.0.6 (3) ⇒ (1)) and
+-- IndPresentabilityComparison (HTT Definition 5.5.0.1 in the Ind-presentation form)
+example : List Lean.Name :=
+  [``HigherToposTheory.IsPresentableQuasicategory.hasCompactColimitGenerators,
+    ``HigherToposTheory.IsPresentableQuasicategory.isIndPresentableQuasicategory,
+    ``HigherToposTheory.isIndPresentableQuasicategory_iff_isPresentableQuasicategory,
+    ``HigherToposTheory.exists_finiteLimitPresheafLocalization_of_giraudAxioms,
+    ``HigherToposTheory.isInfinityTopos_of_giraudAxioms,
+    ``HigherToposTheory.IsInfinityTopos.isPresentableQuasicategory_and_hasSmallUniversalColimits]
