@@ -1656,6 +1656,8 @@ public import HigherToposTheory.Chapter6.DescentToDiscreteObjects
 public import HigherToposTheory.Chapter6.DiscreteObjectLimits
 public import HigherToposTheory.Chapter7.EffectiveEpimorphismZeroTruncation
 public import HigherToposTheory.Chapter6.LocalicTopoi
+public import HigherToposTheory.Chapter6.PosetNerveFunctors
+public import HigherToposTheory.Chapter6.ZeroTopoiGeometricMorphisms
 public import HigherToposTheory.Chapter6.CotopologicalLocalizations
 public import HigherToposTheory.Chapter6.CotopologicalEffectiveEpimorphisms
 public import HigherToposTheory.Chapter6.SliceProducts

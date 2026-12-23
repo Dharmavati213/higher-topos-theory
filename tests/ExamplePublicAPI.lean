@@ -1483,3 +1483,10 @@ example : List Lean.Name :=
   [``HasLocalicEnvelope, ``IsNTopos.hasLocalicEnvelope_self, ``isNTopos_truncatedPresheaves,
     ``truncationRestriction, ``truncationRestriction_vertex, ``geometricVertex,
     ``isGeometricPushforward_of_categoricalEquivalences]
+
+-- ZeroTopoiGeometricMorphisms
+example : List Lean.Name :=
+  [``exists_geometricMorphisms_nerve_iso, ``specializationOrderIsoFrameHom,
+    ``specializationOrderIsoFrameHom_apply, ``SpecializationOrderedMap.toContinuousMap,
+    ``posetNerveEval_le_of_categoricalEquivalences, ``fullSubcategory_quasicategory,
+    ``functorSimplicialSet_quasicategory]
