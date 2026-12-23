@@ -1386,6 +1386,7 @@ public import HigherToposTheory.Chapter7.ProductLeftExactComparison
 public import HigherToposTheory.Chapter7.ProductFinalBoundaryWedge
 public import HigherToposTheory.Chapter7.ProductWedgeComparison
 public import HigherToposTheory.Chapter7.ProductBoundaryRestriction
+public import HigherToposTheory.Chapter7.ProductLeftExactInverse
 public import HigherToposTheory.Chapter7.SpacesOverBaseModel
 public import HigherToposTheory.Chapter1.KappaGoodCellTreePresentation
 public import HigherToposTheory.Chapter6.FiberwiseLocalization
