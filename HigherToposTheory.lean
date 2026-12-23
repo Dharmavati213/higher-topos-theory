@@ -963,6 +963,8 @@ public import HigherToposTheory.Chapter5.CompactObjectRetracts
 public import HigherToposTheory.Chapter5.TauCompactSmallLimits
 public import HigherToposTheory.Chapter5.CompactObjectsInProducts
 public import HigherToposTheory.Chapter5.CompactDiagramObjectsRelative
+public import HigherToposTheory.Chapter5.CompactPushouts
+public import HigherToposTheory.Chapter5.CompactSmallColimits
 public import HigherToposTheory.Chapter5.UndercategoryFilteredColimits
 public import HigherToposTheory.Chapter5.UndercategoryMappingFiber
 public import HigherToposTheory.Chapter5.PushoutUndercategoryMapping
@@ -1509,6 +1511,10 @@ public import HigherToposTheory.Chapter7.SievePresheaves
 public import HigherToposTheory.Chapter7.StalkFunctors
 public import HigherToposTheory.Chapter7.StalkwiseEquivalences
 public import HigherToposTheory.Chapter5.IndObjects
+public import HigherToposTheory.Chapter6.TopologicalStronglySaturated
+public import HigherToposTheory.Chapter5.AccessibleCompactRanks
+public import HigherToposTheory.Chapter5.AccessibleLocalizations
+public import HigherToposTheory.Chapter6.TopologicalLocalizations
 public import HigherToposTheory.Chapter4.WeakExponentialLimit.DuggerComparison
 public import HigherToposTheory.Chapter4.WeakExponentialLimit.DuggerAccessibility
 public import HigherToposTheory.Chapter4.WeakExponentialLimit.DuggerSaturation
@@ -1656,7 +1662,6 @@ public import HigherToposTheory.Chapter6.DiscreteObjectLimits
 public import HigherToposTheory.Chapter7.EffectiveEpimorphismZeroTruncation
 
 public import HigherToposTheory.Chapter6.EffectiveGroupoidsInSpaces
-public import HigherToposTheory.Chapter6.TopologicalStronglySaturated
 public import HigherToposTheory.Chapter6.CotopologicalLocalizations
 public import HigherToposTheory.Chapter6.CotopologicalEffectiveEpimorphisms
 public import HigherToposTheory.Chapter6.SliceProducts
