@@ -1684,3 +1684,4 @@ public import HigherToposTheory.Chapter7.WielandCoveringSieveLimits
 
 public import HigherToposTheory.Chapter6.DiscreteRepresentableDensity
 public import HigherToposTheory.Chapter6.OrdinaryPresheafDensityCone
+public import HigherToposTheory.Chapter6.OrdinaryPresheafDensityNaturality
