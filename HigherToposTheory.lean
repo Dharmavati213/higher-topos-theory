@@ -1670,3 +1670,4 @@ public import HigherToposTheory.Chapter7.OrdinarySieveComparison
 public import HigherToposTheory.Chapter7.OrdinaryTruncatedPresheaves
 public import HigherToposTheory.Chapter6.TruncatedObjectLocality
 public import HigherToposTheory.Chapter7.OrdinarySiteSheaves
+public import HigherToposTheory.Chapter7.WielandProfiniteSite
