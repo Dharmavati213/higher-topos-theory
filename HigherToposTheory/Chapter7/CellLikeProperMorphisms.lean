@@ -17,7 +17,45 @@ import all HigherToposTheory.Chapter7.SkyscraperSheaves
 import HigherToposTheory.Chapter7.StalkwiseEquivalences
 
 /-!
-# Cell-like proper morphisms and the fibres of a map of spaces
+# Cell-like morphisms and the fibres of a map of spaces
+
+[HTT Corollary 7.3.6.5](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=800): let `p : X ⟶ Y`
+be a map of paracompact spaces such that `p_* : Shv(X) ⟶ Shv(Y)` is a proper geometric morphism and
+`Y` has finite covering dimension. Then `p_*` is cell-like if and only if every fibre of `p` has
+trivial shape.
+
+A geometric morphism is cell-like if it is proper and its left adjoint `p^*` is fully faithful ([HTT
+Definition 7.3.6.1](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=798), which has a misprint:
+it calls `p^*` the right adjoint). This is `IsToposCellLike IsProperGeometricMorphism`.
+
+## Main results
+
+* `isLeftAdjointableToposSquare_of_isPullbackSquare`: a pullback square of `RTop` whose right
+  side is proper is left adjointable.
+* `isIso_map_unit_app_iff_of_isPullbackSquare`: in such a square, `q^*` sends the unit
+  `F ⟶ p_* p^* F` to an equivalence if and only if the unit `K ⟶ p'_* p'^* K` is an equivalence for
+  `K = q^* F`.
+* `isFullyFaithful_closedSubtoposInverseImage_iff`: the case of the closed subtopos `Y/U`.
+* `hasFiberwiseTrivialShape_of_isToposCellLike`: the implication to the fibres. The points of `Y`
+  have to be closed, and nothing else is needed.
+* `isToposCellLike_of_hasFiberwiseTrivialShape`: the implication from the fibres. It uses in
+  addition that `Shv(Y)` is hypercomplete.
+* `isToposCellLike_iff_hasFiberwiseTrivialShape`: the corollary. No condition on `X` is needed.
+
+`HigherToposTheory.Chapter7.CellLikeSheafMaps` treats proper maps `p` of Hausdorff spaces with `Y`
+locally compact, by proper base change for such maps. There the morphism `p_*` is not assumed to be
+proper.
+
+## Proof
+
+Let `y` be a point of `Y`, and let `U` be the complement of `y`. The ∞-topoi of sheaves on `{y}` and
+on the fibre of `p` are the closed subtopoi `Shv(Y)/U` and `Shv(X)/p^*U`. By HTT Proposition
+7.3.2.12 they form a pullback square of `RTop` with `p_*`. It is left adjointable because `p_*` is
+proper. So the unit `F ⟶ p_* p^* F` is an equivalence at `y` if and only if the unit
+`K ⟶ Γ(X_y, K)` is one, where `K` is the stalk of `F` at `y`. All spaces `K` occur, and equivalences
+of sheaves on `Y` are detected on stalks if `Shv(Y)` is hypercomplete. The source has the same
+argument for pullback squares over all points `𝒮 ⟶ Y` of an ∞-topos with enough points (HTT
+Proposition 7.3.6.4).
 -/
 
 public section
@@ -95,7 +133,7 @@ v        v
 Y' ----> Y
 ```
 with `p_*` proper is left adjointable. -/
-theorem _root_.HigherToposTheory.ProperGeometricMorphisms.IsProperGeometricMorphism.isLeftAdjointableToposSquare
+theorem isLeftAdjointableToposSquare_of_isPullbackSquare
     (hp : IsProperGeometricMorphism p) {σ : (Δ[1] : SSet.{u + 2}) ⊗ Δ[1] ⟶ rTop.{u}}
     (hσ : IsPullbackSquare σ) (hRight : squareRightEdge σ = geometricMorphismEdge p) :
     IsLeftAdjointableToposSquare σ := by
@@ -152,7 +190,7 @@ theorem isIso_map_unit_app_iff_of_isPullbackSquare (hp : IsProperGeometricMorphi
   obtain ⟨adjq⟩ := q.adjunction.nonempty_adjunction
   obtain ⟨adjq'⟩ := q'.adjunction.nonempty_adjunction
   have := (isLeftAdjointable_iff_isIso_pushPullTransform adjq adjq' θ).1
-    (hθ.1 (hp.isLeftAdjointableToposSquare hσ hRight))
+    (hθ.1 (isLeftAdjointableToposSquare_of_isPullbackSquare hp hσ hRight))
   exact isIso_map_unit_app_iff_of_isIso_pushPullTransform adjq adjq' adjp adjp' θ F
 
 end BaseChange
@@ -193,8 +231,8 @@ theorem isFullyFaithful_closedSubtoposInverseImage_iff (π : GeometricMorphism.{
     (i := i) (j := j) rfl rfl h₁ h₂ h₃ h₄
   have hσ' := (isPullbackSquare_swap σ).2 hσ
   obtain ⟨adjr⟩ := hr.nonempty_adjunction
-  have key := isIso_map_unit_app_iff_of_isPullbackSquare (q' := i) (p' := r) (p := π) (q := j) hπ hσ'
-    (by rw [← h₃]; rfl) (by rw [← h₄]; rfl) (by rw [← h₁]; rfl) (by rw [← h₂]; rfl) adj adjr
+  have key := isIso_map_unit_app_iff_of_isPullbackSquare (q' := i) (p' := r) (p := π) (q := j) hπ
+    hσ' (by rw [← h₃]; rfl) (by rw [← h₄]; rfl) (by rw [← h₁]; rfl) (by rw [← h₂]; rfl) adj adjr
   rw [hr.isFullyFaithful_iff_isIso_unit adjr]
   refine ⟨fun h F ↦ (key F).2 (h _), fun h K ↦ ?_⟩
   -- Every object `K` of `Y/U` is `jL (j K)`.
