@@ -1495,3 +1495,12 @@ example : List Lean.Name :=
     ``DiscreteGroupContinuousCohomology.underlyingHomogeneousCochains,
     ``DiscreteGroupContinuousCohomology.continuousOrdinaryCochainsIso,
     ``DiscreteGroupContinuousCohomology.continuousOrdinaryCohomologyIso]
+
+-- DiscreteCohomologyNaturality
+example : List Lean.Name :=
+  [``DiscreteGroupContinuousCohomology.ordinaryIntertwiner,
+    ``DiscreteGroupContinuousCohomology.resolutionEval_map,
+    ``DiscreteGroupContinuousCohomology.partialProd_map,
+    ``DiscreteGroupContinuousCohomology.inhomogeneousCochainEquiv_map,
+    ``DiscreteGroupContinuousCohomology.continuousOrdinaryCochainsIso_natural,
+    ``DiscreteGroupContinuousCohomology.continuousOrdinaryCohomologyIso_natural]
