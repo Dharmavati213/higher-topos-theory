@@ -18,7 +18,7 @@ adjoint, given by pointwise left Kan extension; for a target with small limits i
 adjoint, given by pointwise right Kan extension. Both adjoints are strict sections of the
 restriction. For a countable `B` this is part of the construction of the coskeleton,
 [HTT 6.5.3.1](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=693), April 2017; the general
-statement is [HTT Proposition 4.3.2.17](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=300).
+statement is [HTT Proposition 4.3.2.17](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=302).
 -/
 
 public section
