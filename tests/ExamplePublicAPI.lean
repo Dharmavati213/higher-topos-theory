@@ -1604,3 +1604,18 @@ example : List Lean.Name :=
     ``HigherToposTheory.exists_truncatedMorphism_spaces_trivialHomotopyGroups_not_equiv,
     ``HigherToposTheory.exists_infinityConnective_not_isTruncatedMorphism_sheavesOfSpace_pseudoSphere,
     ``HigherToposTheory.exists_infinityTopos_infinityConnective_not_isTruncatedMorphism]
+-- FlatModuleIndCompletion
+example : List Lean.Name := [
+  ``HigherToposTheory.FlatModuleIndCompletion.BalancedTensor,
+  ``HigherToposTheory.FlatModuleIndCompletion.IsFlatModule,
+  ``HigherToposTheory.FlatModuleIndCompletion.isFlatModule_tfae,
+  ``HigherToposTheory.FlatModuleIndCompletion.isFlatModule_iff_moduleFlat,
+  ``HigherToposTheory.FlatModuleIndCompletion.flatModuleIndEquivalence,
+  ``HigherToposTheory.FlatModuleIndCompletion.flatModuleIndCompInclusion,
+  ``HigherToposTheory.FlatModuleIndCompletion.flatModuleIndOnGenerators,
+  ``HigherToposTheory.FlatModuleIndCompletion.isFinitelyPresentable_flatModuleCat_iff,
+  ``HigherToposTheory.FlatModuleIndCompletion.isFinitelyPresentable_indFiniteFree_iff,
+  ``HigherToposTheory.FlatModuleIndCompletion.firstFactorFlat_isFinitelyPresentable,
+  ``HigherToposTheory.FlatModuleIndCompletion.firstFactor_not_free,
+  ``HigherToposTheory.FlatModuleIndCompletion.firstFactorFlat_not_mem_essImage_finiteFree,
+  ``HigherToposTheory.FlatModuleIndCompletion.exists_compact_flatModule_not_free]
