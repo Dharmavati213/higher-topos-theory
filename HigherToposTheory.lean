@@ -1399,6 +1399,9 @@ public import HigherToposTheory.Chapter6.GeometricMorphismUniqueness
 public import HigherToposTheory.Chapter6.GeometricMorphismCategories
 public import HigherToposTheory.Chapter6.SubterminalPresheaves
 public import HigherToposTheory.Chapter6.SubterminalSpaceDiagrams
+public import HigherToposTheory.Chapter6.RepresentableSubobjects
+public import HigherToposTheory.Chapter6.GeneratedSieveImage
+public import HigherToposTheory.Chapter6.SheafPushforwardCriterion
 public import HigherToposTheory.Chapter6.SliceConnectivity
 public import HigherToposTheory.Chapter6.ConnectivityInvariance
 public import HigherToposTheory.Chapter6.VanishingHomotopyTruncatedMaps
