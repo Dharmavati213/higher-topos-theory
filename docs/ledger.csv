@@ -836,8 +836,8 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 5.4.7.1,Lemma,5.4.7,467,449,planned,,
 5.4.7.2,Lemma,5.4.7,467,449,planned,,
 5.4.7.3,Proposition,5.4.7,467,449,planned,,
-5.4.7.4,Proposition,5.4.7,468,450,planned,,
-5.4.7.5,Lemma,5.4.7,468,450,planned,,
+5.4.7.4,Proposition,5.4.7,468,450,planned,HigherToposTheory.IsKappaCompactObject.of_isLimitDiagram_of_isKappaAccessibleQuasicategory | HigherToposTheory.IsKappaCompactObject.of_isLimitDiagram_kappaSmall,"Partial: proved with κ-accessibility in the compact-generation form of Proposition 5.4.2.2(3), the predicate IsKappaAccessibleQuasicategory. For uncountable regular τ with κ ≪ τ and a τ-small quasicategory categorically equivalent to the full subcategory of κ-compact objects, the apex of every limit cone over a κ-small simplicial set with τ-compact base vertices is τ-compact. The form of Definition 5.4.2.1 needs the comparison of the two accessibility predicates."
+5.4.7.5,Lemma,5.4.7,468,450,proved,HigherToposTheory.isKappaCompactObject_indObjects_iff_rightMappingSpace,"For regular κ ≪ τ with τ uncountable, a τ-small quasicategory C and an object D of the literal Ind-subcategory, D is τ-compact exactly when every right mapping space from a Yoneda vertex j(x) to D is essentially τ-small. Every Ind-object is the apex of its Yoneda density cone, whose index is κ-filtered, so the Yoneda factorization is a τ-small generator. The cardinals lie in the universe of C."
 5.4.7.6,Lemma,5.4.7,468,450,proved,HigherToposTheory.isEssentiallyCardinalSmallSpace_limit,The original κ-small diagram of essentially τ-small spaces has essentially τ-small limit. A small relative model of the pointed left fibration controls its actual section space by the printed exponent bound.
 5.4.7.7,Proposition,5.4.7,469,451,planned,,
 5.4.7.8,Definition,5.4.7,469,451,planned,,

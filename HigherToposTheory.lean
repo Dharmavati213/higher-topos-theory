@@ -1595,6 +1595,7 @@ public import HigherToposTheory.Chapter6.CompactSubobjectStability.SmallKanModel
 public import HigherToposTheory.Chapter6.CompactSubobjectStability.SliceLiftCofinality
 public import HigherToposTheory.Chapter6.CompactSubobjectStability.CompactLimitStability
 public import HigherToposTheory.Chapter6.CompactSubobjectStability
+public import HigherToposTheory.Chapter5.CompactRankLimitClosure
 public import HigherToposTheory.Chapter6.PresheafMappingContractibility
 public import HigherToposTheory.Chapter6.InitialSheaves
 public import HigherToposTheory.Chapter7.SpacesConnectivity
