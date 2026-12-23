@@ -11,7 +11,18 @@ import all HigherToposTheory.Chapter2.CoherentStraighteningAdjunction
 /-!
 # Diagrams with values in a family of marked simplicial sets
 
-TODO
+A marked simplicial presheaf diagram on `B` is the same as a simplicial functor from `B` to the
+category of its values. This file uses this to compare diagrams with functors to the category of
+small quasicategories.
+
+* `labelEvaluation val` is the tautological diagram on `labelCategory val`.
+* `diagramLabel val R` is the functor given by the diagram `R`, with target enlarged by the family
+  `val`; the restriction of the tautological diagram along it is `R` (`restrictDiagramLabelIso`).
+* `ambientInclusion val` is the fully faithful inclusion of the category of small quasicategories
+  into its enlargement by the family `val`.
+* `areHomotopic_nerve_of_common_diagram`: two functors to the category of small quasicategories
+  induce homotopic maps on coherent nerves if one diagram maps to both of their diagrams by
+  pointwise categorical equivalences.
 -/
 
 public section
@@ -205,10 +216,12 @@ def ambientInclusion : ambientOppositeQuasicategories.{u} ⟶ labelCategory (amb
     change eComp SSet.{u + 1} x y z ≫ 𝟙 _ = (𝟙 _ ⊗ₘ 𝟙 _) ≫ eComp SSet.{u + 1} x y z
     rw [Category.comp_id, id_tensorHom_id, Category.id_comp]
 
+/-- The inclusion is an isomorphism on simplicial Homs. -/
 theorem isIso_ambientInclusion_map (x y : ambientOppositeQuasicategories.{u}) :
     IsIso ((ambientInclusion.{u} val).map x y) :=
   inferInstanceAs (IsIso (𝟙 (x ⟶[SSet.{u + 1}] y)))
 
+/-- The inclusion is injective on objects. -/
 theorem ambientInclusion_obj_injective : Function.Injective (ambientInclusion.{u} val).obj := by
   intro x y h
   exact Opposite.unop_injective (Sum.inl_injective (Opposite.op_injective h))
@@ -221,7 +234,8 @@ variable {B : SmallSimplicialCategory.{u + 1}}
 
 private theorem ambientInclusion_eval (x y : ambientOppositeQuasicategories.{u}) :
     labelEval (val := ambientSum.{u} val) ((ambientInclusion.{u} val).obj x)
-      ((ambientInclusion.{u} val).obj y) = ambientMarkedEvaluation.{u}.diagram.presheaf.action x y := by
+      ((ambientInclusion.{u} val).obj y) =
+        ambientMarkedEvaluation.{u}.diagram.presheaf.action x y := by
   rw [ambientMarkedEvaluation_action]
   rfl
 
@@ -247,6 +261,8 @@ def restrictAmbientInclusionIso (Φ : B ⟶ ambientOppositeQuasicategories.{u}) 
       (MonoidalCategory.whiskerLeft_id (x ⟶[SSet.{u + 1}] y)
         (ambientMarkedValue (Φ.obj y)).obj)).trans (Category.id_comp _)).symm)
 
+/-- The enlarged family consists of quasicategories with the equivalences marked if the added
+family does. -/
 theorem isNaturallyMarked_ambientSum (hval : ∀ t, (val t).IsNaturallyMarked)
     (t : SmallQuasicategory.{u} ⊕ T) : (ambientSum.{u} val t).IsNaturallyMarked := by
   rcases t with C | t

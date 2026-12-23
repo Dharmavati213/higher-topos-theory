@@ -10,7 +10,12 @@ import HigherToposTheory.Chapter5.PrintedYonedaNaturality
 /-!
 # Simplicially enriched transformations and equivalences of functors
 
-TODO
+Two simplicial functors `F` and `G` that are related by a simplicially enriched transformation
+induce homotopic maps on coherent nerves if every component of the transformation is invertible up
+to homotopy (`areHomotopic_nerve_of_enrichedTransformation`). Here a vertex of a simplicial Hom is
+invertible up to homotopy (`IsHomotopyInvertible`) if it has an inverse up to edges in the
+simplicial Homs. The corresponding edge of the coherent nerve is then an equivalence
+(`isIso_homMk_of_isHomotopyInvertible`).
 -/
 
 public section
@@ -123,11 +128,14 @@ theorem areHomotopic_nerve_of_enrichedTransformation
     (coherentCollageCylinder I ≫ simplicialNerveFunctor.map desc) ?_ ?_ ?_
   · change coherentCylinderEndpoint _ 0 ≫ _ = _
     rw [← Category.assoc, coherentCollageCylinder_source, ← Functor.map_comp]
-    exact congrArg simplicialNerveFunctor.map (SimplicialEnrichedCollage.sourceInclusion_comp_desc I F G α)
+    exact congrArg simplicialNerveFunctor.map
+      (SimplicialEnrichedCollage.sourceInclusion_comp_desc I F G α)
   · change coherentCylinderEndpoint _ 1 ≫ _ = _
-    rw [← Category.assoc, coherentCollageCylinder_target, simplicialNerveFunctor.map_id, Category.id_comp,
+    rw [← Category.assoc, coherentCollageCylinder_target, simplicialNerveFunctor.map_id,
+      Category.id_comp,
       ← Functor.map_comp]
-    exact congrArg simplicialNerveFunctor.map (SimplicialEnrichedCollage.targetInclusion_comp_desc I F G α)
+    exact congrArg simplicialNerveFunctor.map
+      (SimplicialEnrichedCollage.targetInclusion_comp_desc I F G α)
   · intro v
     obtain ⟨b, rfl⟩ := (coherentNerveVertexEquiv B).symm.surjective v
     rw [← Category.assoc, coherentCollageCylinder_vertical]

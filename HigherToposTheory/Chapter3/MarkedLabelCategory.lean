@@ -10,7 +10,20 @@ import HigherToposTheory.Chapter3.CartesianIntervalMarkedEdge
 /-!
 # Simplicial categories of marked simplicial sets
 
-TODO
+For a family `val` of marked simplicial sets, `labelCategory val` is the opposite of the simplicial
+category whose objects are the members of the family and whose simplicial Homs are the sharp mapping
+spaces. For the family of all small quasicategories this is the category whose coherent nerve is
+`Cat_∞ᵒᵖ`. The general family is needed because the values of a straightened diagram are
+quasicategories of the larger universe.
+
+* `labelEval` is the evaluation action, and `labelHom` is the map to a simplicial Hom that a marked
+  action gives.
+* `areHomotopic_nerve_of_labelMaps`: two simplicial functors `F` and `G` to `labelCategory val`
+  induce homotopic maps on coherent nerves if there are categorical equivalences between the values
+  of `G` and `F` that commute strictly with the actions. All members of the family are assumed to
+  be quasicategories with the equivalences marked.
+* `nonempty_iso_of_labelMap`: members of the family with categorically equivalent underlying
+  simplicial sets are equivalent vertices of the coherent nerve.
 -/
 
 public section
@@ -67,6 +80,7 @@ abbrev label (t : T) : labelCategory val := op (show LabelObj val from t)
 abbrev labelValue (x : labelCategory val) : MarkedSSet.{u} :=
   val (show (LabelObj val)ᵒᵖ from x).unop
 
+/-- The simplicial Homs between quasicategories with the equivalences marked are Kan complexes. -/
 theorem labelCategory_kanComplex (h : ∀ t, (val t).IsNaturallyMarked) (x y : labelCategory val) :
     (x ⟶[SSet.{u}] y).KanComplex := by
   change (MarkedSSet.sharpMap (labelValue y) (labelValue x) : SSet.{u}).KanComplex
@@ -88,6 +102,7 @@ private theorem labelEval_eq (x y : labelCategory val) :
     labelEval x y = (β_ _ _).hom ≫ uncurry (labelInc x y) :=
   MarkedSSet.sharpEvaluation_hom _ _
 
+/-- The identity acts as the identity. -/
 theorem labelEval_id (x : labelCategory val) :
     (λ_ (labelValue x).obj).inv ≫ eId SSet.{u} x ▷ (labelValue x).obj ≫ labelEval x x = 𝟙 _ := by
   have h : eId SSet.{u} x ≫ labelInc x x = MonoidalClosed.id (labelValue x).obj :=

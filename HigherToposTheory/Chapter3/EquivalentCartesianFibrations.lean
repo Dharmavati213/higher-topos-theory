@@ -12,7 +12,10 @@ import HigherToposTheory.Chapter2.CartesianBaseChangePreservation
 /-!
 # Equivalence of Cartesian fibrations over a fixed base
 
-TODO
+Two Cartesian fibrations over `S` are equivalent if there is a categorical equivalence over `S`
+between them that preserves Cartesian edges (`CartesianFibrationsEquivalent`). This is an
+equivalence relation on Cartesian fibrations over `S`, and the pullbacks of a Cartesian fibration
+along homotopic maps are equivalent (`CartesianFibrationsEquivalent.pullback_of_areHomotopic`).
 -/
 
 public section

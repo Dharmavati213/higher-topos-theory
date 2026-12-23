@@ -16,7 +16,12 @@ import HigherToposTheory.Chapter3.CartesianFibrationEquivalenceCriteria
 /-!
 # Marked diagrams with equivalent unstraightenings
 
-TODO
+The marked unstraightening functor is a right Quillen equivalence. So if the unstraightenings of
+some diagrams of quasicategories are equivalent to one Cartesian fibration `p`, then there is one
+diagram that maps to all of them by pointwise categorical equivalences, and whose unstraightening
+is again equivalent to `p` (`exists_common_diagram`). It is a fibrant replacement of the
+straightening of `p`. The fibers of the unstraightening of a diagram are equivalent to its values
+(`exists_unstraightening_fiber_equivalence`).
 -/
 
 public section

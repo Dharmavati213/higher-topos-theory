@@ -8,7 +8,11 @@ import LeanFormalizations.Quasicategories.CategoricalEquivalenceCoproducts
 /-!
 # Lifting through the nerve of a fully faithful simplicial functor
 
-TODO
+Let `i : A ⟶ D` be a simplicial functor that is an isomorphism on simplicial Homs. A map to the
+coherent nerve of `D` whose vertices lie in the image of `i` lifts to the coherent nerve of `A`
+(`exists_nerve_lift`). If `i` is also injective on objects and the simplicial Homs are Kan
+complexes, then maps to the coherent nerve of `A` are homotopic if their composites with the nerve
+of `i` are (`areHomotopic_of_comp_nerve`).
 -/
 
 public section
@@ -89,12 +93,14 @@ theorem exists_nerve_lift (i : A ⟶ D) (hi : ∀ x y, IsIso (i.map x y)) {X : S
     rw [Equiv.apply_symm_apply] at h
     exact h
   have hΦ (x : X _⦋0⦌) : coherentNerveVertexEquiv D (χ.app (op ⦋0⦌) x) =
-      Φ.obj (RightMappingComparison.vertex coherentRealization coherentRealizationObjectsIso x) := by
+      Φ.obj (RightMappingComparison.vertex coherentRealization
+        coherentRealizationObjectsIso x) := by
     rw [← coherentNerveVertexEquiv_unit, ← coherentNerveVertexEquiv_naturality]
     exact congrArg _ (congrArg (fun f : X ⟶ _ ↦ f.app (op ⦋0⦌) x) hχ)
   have ho (b : coherentRealization.obj X) : ∃ a : A, Φ.obj b = i.obj a := by
     let x := coherentRealizationObjectsIso.hom.app X b
-    have hb : RightMappingComparison.vertex coherentRealization coherentRealizationObjectsIso x = b :=
+    have hb : RightMappingComparison.vertex coherentRealization
+        coherentRealizationObjectsIso x = b :=
       congrArg (fun f ↦ f b) (congrArg (fun α ↦ α.app X) coherentRealizationObjectsIso.hom_inv_id)
     obtain ⟨a, ha⟩ := h x
     exact ⟨a, by rw [← ha, hΦ, hb]⟩

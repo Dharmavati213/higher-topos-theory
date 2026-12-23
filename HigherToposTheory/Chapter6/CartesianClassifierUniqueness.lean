@@ -19,7 +19,33 @@ import Mathlib.CategoryTheory.Limits.Preserves.Ulift
 /-!
 # Uniqueness of the functor classifying a Cartesian fibration
 
-TODO
+This file formalizes
+[HTT Remark 3.3.2.3](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=229) (April 9, 2017,
+printed p. 211, PDF p. 229) for Cartesian fibrations. `Cat_∞ᵒᵖ` is `ambientOppositeCatInfinity`.
+
+* `areHomotopic_iff_pullbacks_equivalent`: two functors to `Cat_∞ᵒᵖ` are homotopic if and only if
+  the pullbacks of the universal Cartesian fibration along them are equivalent over the source.
+* `ClassifiesCartesianFibration.areHomotopic`: the functor that classifies a Cartesian fibration in
+  the sense of HTT Definition 3.3.2.2 is unique up to homotopy.
+* Statement (∗): `exists_classifiesCartesianFibration_kappa_iff` says that a Cartesian fibration of
+  small simplicial sets is classified by a functor to `Cat_∞(κ)ᵒᵖ` if and only if its fibers are
+  essentially `κ`-small, and `ClassifiesCartesianFibration.areHomotopic_kappa` is the uniqueness.
+* Statement (∗'): `exists_classifiesLargeCartesianFibration_iff` says that a Cartesian fibration of
+  simplicial sets in the larger universe is classified by a functor to `Cat_∞ᵒᵖ` if and only if its
+  fibers are essentially small, and `ClassifiesLargeCartesianFibration.areHomotopic` is the
+  uniqueness.
+
+## Method
+
+Let `χ₀` and `χ₁` classify `p`. The two diagrams of quasicategories that they give receive pointwise
+equivalences from one diagram `R` (`exists_common_diagram`). The values of `R` lie in the larger
+universe, so `R` is a functor to an enlargement of the simplicial category of small quasicategories.
+There the equivalences of diagrams are enriched transformations, so `χ₀` and `χ₁` become homotopic
+to the functor given by `R`. The enlargement is fully faithful, so `χ₀` and `χ₁` are homotopic.
+
+For the existence, `R` is a straightening of `p`. Its values are equivalent to the fibers, so the
+functor given by `R` is homotopic to one with values in small quasicategories
+(`exists_areHomotopic_of_vertices`), which lifts to `Cat_∞ᵒᵖ`.
 -/
 
 public section
@@ -323,7 +349,8 @@ theorem isEssentiallySmallQuasicategory_iff_exists_ulift (C : SSet.{v + 1}) :
       simplicialShrinkLiftIso D
     let : InnerFibration e.hom := (innerFibration_iff _).2 (innerFibrations.of_isIso e.hom)
     exact ⟨⟨FunctorToTypes.shrink.{v} D, (quasicategory_ulift_iff _).1
-      (quasicategory_of_innerFibration e.hom)⟩, e.hom ≫ f, isCategoricalEquivalence_comp (.of_isIso e.hom)
+      (quasicategory_of_innerFibration e.hom)⟩, e.hom ≫ f,
+        isCategoricalEquivalence_comp (.of_isIso e.hom)
         (.of_categoricalEquivalences _ hf)⟩
   · rintro ⟨Q, f, hf⟩
     exact ⟨_, fun d ↦ inferInstanceAs (Small.{v} (ULift.{v + 1} (Q.1.obj d))),
