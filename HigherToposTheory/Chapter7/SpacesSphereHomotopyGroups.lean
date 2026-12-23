@@ -27,17 +27,18 @@ Definition 6.5.1.1: `t` is the `0`-truncation of the evaluation `X ^ Sⁿ ⟶ X`
 and `b : id_X ⟶ t` is its base point. We pull back along the point `x : * ⟶ X`.
 
 - `IsSphereHomotopyGroup.exists_equiv_simplicialHomotopyGroup`: the pullback `x^* t` is a discrete
-  object, and its set of path components is identified with the simplicial homotopy group
-  `SimplicialHomotopyGroup X n x`. The base point given by `b` corresponds to the neutral element.
-  The identification is the composite of two maps. The first one sends a pointed simplex to the
-  pointed sphere which has it as last face (`equivPointedSphereMapSpace`). The second one comes from
-  a morphism `κ` from the space of pointed spheres to `x^* t`, which is compatible with the
-  truncation map from the space of all spheres.
+  object, and there is a bijection `E` from the simplicial homotopy group
+  `SimplicialHomotopyGroup X n x` to its set of path components. It sends the class of `1` to the
+  base point given by `b`. Moreover, there are a map `ρ` over `X` from the space of all spheres to
+  `t` and a lift `κ` of `ρ` from the space of pointed spheres to `x^* t`, both in the homotopy
+  category, such that `E` is `equivPointedSphereMapSpace` followed by the map induced by `κ`.
 - `nonempty_unique_spacesπ₀_functor_id`: the pullback of `id_X` is a point, so that `b` does
   determine one base point of `x^* t`.
 
-The group structure on `t` for `n ≥ 1`, which HTT obtains from the pinch map of the sphere, is not
-treated here.
+Only the existence of `ρ` and `κ` is stated, so these clauses do not determine `E`. The group
+structure on `t` for `n ≥ 1`, which HTT obtains from the pinch map of the sphere, is not treated
+here. A comparison of the group structures needs a stronger statement: the truncation edge in the
+slice over `X`, compatible with `b`, and the comparison of the fibres relative to `x`.
 
 ## Method
 
@@ -367,9 +368,10 @@ private theorem conePointClass_eq_const_of_edge_eq {K : SSet.{u}} {S : SSet.{u +
 
 /-- **The fibre of `πₙ(X)` and pointed spheres.** Let `(t, b)` be the homotopy group `πₙ(X)` of a
 space `X`, and let `P` be a pullback functor along the point `x` of `X`. The object `x^* t` is
-discrete. There are a map `ρ` over `X` from the space of maps `∂Δ[n + 1] ⟶ X` to `t`, and a map `κ`
-from the space of pointed spheres to `x^* t` which lifts `ρ` and is bijective on path components.
-The base point of `x^* t` is the image of a pointed sphere which is homotopic to a constant map. -/
+discrete. In the homotopy category, there are some map `ρ` over `X` from the space of maps
+`∂Δ[n + 1] ⟶ X` to `t`, and some map `κ` from the space of pointed spheres to `x^* t` which lifts
+`ρ` and is bijective on path components. The base point of `x^* t` is the image of a pointed sphere
+which is homotopic to a constant map. These clauses do not determine `ρ` and `κ`. -/
 theorem IsSphereHomotopyGroup.exists_pointedSphereMapSpace_comparison {n : ℕ}
     {k : (∂Δ[n + 1] : SSet.{u + 1}) _⦋0⦌}
     {t : (simplicialOvercategory
@@ -557,15 +559,18 @@ abbrev equivPointedSphereMapSpace (n : ℕ) :
   let := X.property
   SimplicialHomotopyGroup.equivPointedSpheres X.obj n x
 
-/-- **HTT Remark 6.5.1.6** (printed p. 660), as pointed sets. Let `(t, b)` be the homotopy group
-`πₙ(X)` of a space `X` in the sense of HTT Definition 6.5.1.1, and let `P` be a pullback functor
-along the point `x` of `X`. The object `x^* t` is discrete, and its set of path components is
-identified by `E` with the simplicial homotopy group `πₙ(X, x)`. The point of `x^* t` given by `b`
-corresponds to the neutral element.
+/-- **HTT Remark 6.5.1.6** (printed p. 660), as a bijection of pointed sets. Let `(t, b)` be the
+homotopy group `πₙ(X)` of a space `X` in the sense of HTT Definition 6.5.1.1, and let `P` be a
+pullback functor along the point `x` of `X`. The object `x^* t` is discrete, and there is a
+bijection `E` from the simplicial homotopy group `πₙ(X, x)` to its set of path components. It sends
+the class of `1` to the point of `x^* t` given by `b`.
 
-The bijection `E` is the canonical one: it sends the class of a pointed simplex to the image of the
-corresponding pointed sphere under a map `κ`, and `κ` lifts a map `ρ` over `X` from the space of
-all maps `∂Δ[n + 1] ⟶ X` to `t`. -/
+In the homotopy category, there are some map `ρ` over `X` from the space of all maps
+`∂Δ[n + 1] ⟶ X` to `t` and some lift `κ` of `ρ` to a map from the space of pointed spheres to
+`x^* t`, such that `E` sends the class of a pointed simplex to the image of the corresponding
+pointed sphere under `κ`. These clauses do not determine `E`, so a comparison of the group
+structures needs a stronger statement: the truncation edge in the slice over `X`, compatible with
+`b`, and the comparison of the fibres relative to `x`. -/
 theorem IsSphereHomotopyGroup.exists_equiv_simplicialHomotopyGroup {n : ℕ}
     {k : (∂Δ[n + 1] : SSet.{u + 1}) _⦋0⦌}
     {t : (simplicialOvercategory
