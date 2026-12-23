@@ -1613,6 +1613,8 @@ public import HigherToposTheory.Chapter3.RelativeNerveStraighteningFormula
 public import HigherToposTheory.Chapter3.RelativeNerveStraighteningEquivalence
 public import HigherToposTheory.Chapter6.InfinityToposDescent
 public import HigherToposTheory.Chapter6.InfinityToposDescentAmbient
+public import HigherToposTheory.Chapter6.CartesianEdgeColimits
+public import HigherToposTheory.Chapter6.SmallColimitDescent
 public import HigherToposTheory.Chapter5.CompactYonedaInInd
 public import HigherToposTheory.Chapter6.SelfProductSquares
 public import HigherToposTheory.Chapter6.ConnectiveMorphisms
