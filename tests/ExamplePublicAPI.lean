@@ -6,6 +6,14 @@ import HigherToposTheory
 
 open CategoryTheory HigherToposTheory SSet
 
+-- HTT Proposition 3.1.3.7: the Cartesian model structure is combinatorial
+example : List Lean.Name := [
+  ``MarkedSSet.exists_leftProper_combinatorialCartesianModelCategory,
+  ``MarkedSSet.isPerfectMorphismClass_cartesianEquivalences,
+  ``MarkedSSet.isStableUnderFilteredColimits_cartesianEquivalences,
+  ``MarkedSSet.exists_cartesianModelCategory,
+  ``MarkedSSet.markedAnodyne_markedFinalVertex,
+  ``MarkedSSet.isCartesianEquivalence_of_markedAnodyne]
 -- Diagram slice adjunction
 example : List Lean.Name := [
   ``DiagramSliceAdjunction.exists_rightAdjoint_postcomposition,

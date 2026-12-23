@@ -531,6 +531,7 @@ public import HigherToposTheory.Chapter3.CartesianModelRecognition
 public import HigherToposTheory.Chapter3.MarkedStraighteningNotation
 public import HigherToposTheory.Chapter3.MarkedDerivedUnit
 public import HigherToposTheory.Chapter3.MarkedCartesianModel
+public import HigherToposTheory.Chapter3.CartesianCombinatorialModel
 public import HigherToposTheory.Chapter3.MaximalMarkingCombinatorialModel
 public import HigherToposTheory.Chapter3.MarkedModelTransport
 public import HigherToposTheory.Chapter3.MarkedRelativeNerveModelCriterion
