@@ -1892,3 +1892,4 @@ public import HigherToposTheory.Chapter6.CanonicalTopologyAdjoint
 public import HigherToposTheory.Chapter5.PresheafRestrictionKanExtension
 public import HigherToposTheory.Chapter6.EfficientGroupoidRelations
 public import HigherToposTheory.Chapter6.OrdinaryEfficientGroupoids
+public import HigherToposTheory.Chapter5.LocalObjectsAndEquivalences
