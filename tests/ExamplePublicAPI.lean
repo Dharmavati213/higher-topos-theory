@@ -1487,3 +1487,14 @@ example : List Lean.Name :=
     ``IsInfinityTopos.admitsCountableLimits,
     ``IsHypercovering,
     ``IsEffectiveHypercovering]
+
+-- InfinityConnectiveFiniteLimits
+example : List Lean.Name :=
+  [``stableUnderColimitsOfShape_of_finite,
+    ``isStableUnderFiniteLimits_of_isPullbackSquare,
+    ``ConnectivityAmbient.isNConnective_top_of_isNConnectiveObject,
+    ``ConnectivityAmbient.isNConnectiveObject_top_of_isPullbackSquare,
+    ``ConnectivityAmbient.isNConnectiveObject_of_iso,
+    ``infinityConnectiveObjects,
+    ``IsInfinityTopos.isStableUnderFiniteLimits_infinityConnectiveObjects,
+    ``IsInfinityTopos.isEffectiveEpimorphism_of_isNConnectiveObject]
