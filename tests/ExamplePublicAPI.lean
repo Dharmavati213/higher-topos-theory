@@ -1494,7 +1494,9 @@ example : List Lean.Name :=
     ``HigherToposTheory.IsTopologicalStronglySaturated.exists_small_monomorphism_generators,
     ``HigherToposTheory.IsTopologicalStronglySaturated.exists_small_monomorphism_generators_of_locallySmall,
     ``HigherToposTheory.IsTopologicalStronglySaturated.exists_small_monomorphism_generators_of_localization_printedPresheaves,
-    ``HigherToposTheory.IsInfinityTopos.hasSmallUniversalColimits,
+    ``HigherToposTheory.exists_small_generators_of_accessible,
+    ``HigherToposTheory.IsTopologicalStronglySaturated.exists_small_monomorphism_generators_of_accessible,
+    ``HigherToposTheory.IsTopologicalStronglySaturated.exists_small_monomorphism_generators_of_presentable,
     ``HigherToposTheory.IsInfinityTopos.exists_small_monomorphism_generators,
     ``HigherToposTheory.IsInfinityTopos.isSmallGeneratedStronglySaturated,
     ``HigherToposTheory.IsInfinityTopos.exists_small_monomorphism_generators_of_topologicalLocalization]
