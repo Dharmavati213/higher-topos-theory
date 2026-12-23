@@ -19,7 +19,15 @@ restriction `W ⟶ V` of `g`:
   C ---f---> D
 ```
 The unit is the restriction of the original unit. If `g` is fully faithful, then so is its
-restriction. For example, this applies to the subcategories of truncated objects, as used in
+restriction.
+
+## Main results
+
+- `AdjunctionUnitTransformation.exists_restrict_fullSubcategories`: a transformation from the
+  identity to `f ≫ g` restricts to the full subcategories.
+- `AdjunctionUnitTransformation.IsUnit.restrict_fullSubcategories`: every restriction of a unit
+  is a unit.
+- `IsQuasicategoryLeftAdjoint.restrict_fullSubcategories`: the restricted functors are adjoint. For example, this applies to the subcategories of truncated objects, as used in
 [HTT Theorem 6.4.1.5](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=658).
 -/
 
