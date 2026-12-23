@@ -1665,3 +1665,4 @@ public import HigherToposTheory.Chapter6.SphereHomotopyGroupsInverseImage
 public import HigherToposTheory.Chapter6.SphereHomotopyGroupsZero
 public import HigherToposTheory.Chapter7.BarCohomologyInflation
 public import HigherToposTheory.Chapter7.CyclicPeriodicRefinement
+public import HigherToposTheory.Chapter7.CyclicPeriodicBarHomotopy
