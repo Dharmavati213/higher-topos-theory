@@ -74,8 +74,9 @@ Let `X` be an `∞`-topos, `t` a final object of `X`, and `n : ℕ`.
    - `HasCohomologicalDimLE X hX t n` (`n : WithBot ℕ`, with `⊥` standing for `-1`) requires that
      for every `k : ℕ` with `n < k` and every abelian Eilenberg–MacLane object
      `K : CommGrp (h(EM_k(X)))`, the cohomology group `H^k(X; K)` is trivial (`Subsingleton`).
-   - `HasStrongCohomologicalDimLE X t n` is the stronger nonabelian vanishing condition of
-     Remark 7.2.2.19 (triviality for all `IsEilenbergMacLaneObject k p`).
+   - `HasStrongCohomologicalDimLE X t n` requires vanishing for all Eilenberg–MacLane objects of
+     degree `k > n`. This adds nonabelian groups for `k = 1` and pointed objects for `k = 0`. It is
+     not the condition of Remark 7.2.2.19, which uses coefficients defined up to inner automorphisms.
    - Every `∞`-topos of homotopy dimension `≤ n` has strong (hence abelian) cohomological dimension
      `≤ n` (`hasStrongCohomologicalDimLE_of_hasHomotopyDimensionLE`,
      `hasCohomologicalDimLE_of_hasHomotopyDimensionLE`).
@@ -762,9 +763,9 @@ For every `∞`-topos `X` and final object `t`, degree-`0` cohomology
 
 /-- **HTT Definition 7.2.2.14 & Remark 7.2.2.16 (parametrized by an Eilenberg–MacLane functor).**
 Given any finite-product-preserving functor
-`K : CommGrp (Disc X) ⥤ h(EM_n(X))` (such as the homotopy inverse `A ↦ K(A, n)` of
-Proposition 7.2.2.12 & Remark 7.2.2.13), `A ↦ H^n(X; K(A, n))` is canonically a functor
-`CommGrp (Disc X) ⥤ CommGrpCat`. -/
+`K : CommGrp (Disc X) ⥤ h(EM_n(X))`, `A ↦ H^n(X; K(A))` is canonically a functor
+`CommGrp (Disc X) ⥤ CommGrpCat`. Note that this computes `H^n(X; A)` only if `K` is inverse to
+`π_n` (as supplied by Proposition 7.2.2.12 & Remark 7.2.2.13). -/
 @[expose] def cohomologyGroupFunctorOfEM (hX : IsInfinityTopos.{u, u + 1} X) (t : X _⦋0⦌) (n : ℕ) :
     letI : HasFiniteProducts (discreteObjectsCategory X) :=
       hasFiniteProducts_discreteObjectsCategory hX
@@ -821,10 +822,12 @@ end InfinityToposCohomology
 
 section CohomologicalDimension
 
-/-- **HTT Remark 7.2.2.19 (strong / nonabelian cohomological dimension `≤ n`).**
-For every degree `k > n` (`n : WithBot ℕ`, with `⊥` representing `-1`) and every Eilenberg–MacLane
-object `p` of degree `k` in `X`, the cohomology set `H^k(X; p) = π₀ Map_X(t, emTarget p)` is
-trivial (`Subsingleton`, hence `Unique` since `p` provides a basepoint). -/
+/-- Vanishing for all Eilenberg–MacLane objects of degree `k > n` (`n : WithBot ℕ`, with `⊥`
+representing `-1`). This adds nonabelian groups for `k = 1` and pointed objects for `k = 0`.
+It is not the condition of Remark 7.2.2.19, which uses coefficients defined up to inner
+automorphisms. For every such Eilenberg–MacLane object `p` of degree `k`, the cohomology set
+`H^k(X; p) = π₀ Map_X(t, emTarget p)` is trivial (`Subsingleton`, hence `Unique` since `p`
+provides a basepoint). -/
 @[expose] def HasStrongCohomologicalDimLE (X : SSet.{u}) (t : X _⦋0⦌) (n : WithBot ℕ) : Prop :=
   ∀ (k : ℕ), n < (k : WithBot ℕ) →
     ∀ (p : ((ihom (Δ[1] : SSet.{u})).obj X) _⦋0⦌),
