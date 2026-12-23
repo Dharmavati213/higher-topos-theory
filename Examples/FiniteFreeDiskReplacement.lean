@@ -11,6 +11,9 @@ We stabilize the complex `ℤ → ℤ` with identity differential in degrees 1 a
 adding a rank-one disk in degrees 0 and −1. A separate example over `𝔽₂ × 𝔽₂`,
 adapted from [Yonoha’s negative control](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/3772#issuecomment-7977101134),
 shows that being a retract of a finite free module does not suffice.
+
+The adapted portions are copyright (c) 2026 Keima Akasaka and Ryoji Hirayama, licensed under
+the MIT license reproduced in `LICENSES/HCF-Hub-MIT.txt`.
 -/
 
 namespace HigherToposTheory.Examples.FreeDiskReplacement

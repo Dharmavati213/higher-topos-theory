@@ -20,6 +20,9 @@ other chain homotopy. The lower support bound decreases by one, not the upper bo
 
 The coordinate construction is adapted from [Yonoha's released proof](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/3772#issuecomment-7977101134).
 This is not a splitting theorem for homotopy idempotents or the converse stable-freeness criterion.
+
+The adapted portions are copyright (c) 2026 Keima Akasaka and Ryoji Hirayama, licensed under
+the MIT license reproduced in `LICENSES/HCF-Hub-MIT.txt`.
 -/
 
 @[expose] public section
