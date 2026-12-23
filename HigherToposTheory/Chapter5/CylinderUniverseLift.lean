@@ -12,7 +12,8 @@ import all HigherToposTheory.Chapter6.ArrowPullbacks
 
 A cylinder `H : X × Δ¹ ⟶ Y` is a transformation between functors of ∞-categories. We lift it to a
 larger universe, together with its ends and its edges at the objects of `X`
-(`exists_liftCylinder`). We also record that a transformation `H` between functors which carry an
+(`exists_liftCylinder`). We also record the naturality square of `H` at an edge as two triangles
+(`exists_naturalityTriangles`), and that a transformation `H` between functors which carry an
 edge `e` to equivalences is an equivalence at the source of `e` exactly when it is one at the
 target (`isIsoAt_source_iff_target`).
 -/

@@ -264,7 +264,7 @@ theorem LocalEquivalences.IsStronglySaturated.of_uliftFunctor [X.Quasicategory]
       have hx : (simplicialRightConeDiagram.app (up.{u, v}.obj K) ≫ q').app (op ⦋0⦌) (ULift.up x) =
           (liftedStdExp.{u, v} ⦋1⦌ X).app (op ⦋0⦌)
             (ULift.up ((simplicialRightConeDiagram.app K ≫ q).app (op ⦋0⦌) x)) :=
-        congrArg ((liftedStdExp.{u, v} ⦋1⦌ X).app (op ⦋0⦌)) 
+        congrArg ((liftedStdExp.{u, v} ⦋1⦌ X).app (op ⦋0⦌))
           (ConcreteCategory.congr_hom (CC := fun T : Type (max u v) ↦ T)
             (NatTrans.congr_app (IndAmbient.liftCone_diagram.{u, v} q) (op ⦋0⦌))
             (ULift.up x : (up.{u, v}.obj K) _⦋0⦌))
