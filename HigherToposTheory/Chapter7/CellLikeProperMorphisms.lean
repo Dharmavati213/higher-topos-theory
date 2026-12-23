@@ -103,17 +103,6 @@ private theorem left_collapse (σ : (Δ[1] : SSet.{u + 2}) ⊗ Δ[1] ⟶ rTop.{u
   change (stdSimplex.δ (2 : Fin 3) ▷ (Δ[1] : SSet.{u + 2})) ≫ _ ≫ σ = σ
   rw [← Category.assoc, h, Category.id_comp]
 
-private theorem outer_collapse (σ : (Δ[1] : SSet.{u + 2}) ⊗ Δ[1] ⟶ rTop.{u}) :
-    outerSquareInclusion ≫ collapse σ = σ := by
-  have h : (stdSimplex.δ (1 : Fin 3) ▷ (Δ[1] : SSet.{u + 2})) ≫
-      (stdSimplex.σ (1 : Fin 2) ▷ (Δ[1] : SSet.{u + 2})) = 𝟙 _ := by
-    rw [← comp_whiskerRight, show stdSimplex.δ (1 : Fin 3) ≫ stdSimplex.σ (1 : Fin 2) =
-      𝟙 (Δ[1] : SSet.{u + 2}) by
-        apply SSet.yonedaEquiv.injective; apply stdSimplex.ext; intro k; fin_cases k <;> rfl,
-      id_whiskerRight]
-  change (stdSimplex.δ (1 : Fin 3) ▷ (Δ[1] : SSet.{u + 2})) ≫ _ ≫ σ = σ
-  rw [← Category.assoc, h, Category.id_comp]
-
 private theorem right_collapse_right (σ : (Δ[1] : SSet.{u + 2}) ⊗ Δ[1] ⟶ rTop.{u}) :
     rectangleRightEdge (collapse σ) = squareRightEdge σ := by
   have h : leftCylinderEndpoint 1 (Δ[1] : SSet.{u + 2}) ≫ rightSquareInclusion ≫
@@ -133,8 +122,8 @@ v        v
 Y' ----> Y
 ```
 with `p_*` proper is left adjointable. -/
-theorem isLeftAdjointableToposSquare_of_isPullbackSquare
-    (hp : IsProperGeometricMorphism p) {σ : (Δ[1] : SSet.{u + 2}) ⊗ Δ[1] ⟶ rTop.{u}}
+theorem isLeftAdjointableToposSquare_of_isPullbackSquare (hp : IsProperGeometricMorphism p)
+    {σ : (Δ[1] : SSet.{u + 2}) ⊗ Δ[1] ⟶ rTop.{u}}
     (hσ : IsPullbackSquare σ) (hRight : squareRightEdge σ = geometricMorphismEdge p) :
     IsLeftAdjointableToposSquare σ := by
   have h := hp (collapse σ) ⟨(left_collapse σ).symm ▸ hσ, ?_⟩
