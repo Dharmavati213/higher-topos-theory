@@ -1673,3 +1673,6 @@ public import HigherToposTheory.Chapter7.PadicCochainInflation
 public import HigherToposTheory.Chapter7.PadicCohomologyRefinement
 public import HigherToposTheory.Chapter7.PadicAbelianSheaves
 public import HigherToposTheory.Chapter7.PadicAbelianStalk
+public import HigherToposTheory.Chapter7.DiscreteGroupContinuousCohomology
+public import HigherToposTheory.Chapter7.DiscreteCohomologyNaturality
+public import HigherToposTheory.Chapter7.PadicOrdinaryFiniteCohomology
