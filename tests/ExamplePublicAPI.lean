@@ -1507,6 +1507,17 @@ example : List Lean.Name :=
     ``productWedgeRestriction_comp_wedgeLeftExactRestriction,
     ``categoricalEquivalences_productLeftExactRestriction_iff]
 
+-- Reduction of HTT Lemma 7.3.3.5 to the boundary restriction
+example : List Lean.Name :=
+  [``range_preimage_ι_comp_le, ``isPullback_preimage_lift, ``isFinal_of_trivialKanFibrations,
+    ``isLeftExact_iff_comp_productSliceLeft, ``isLeftExact_iff_comp_productSliceRight,
+    ``wedgeToBoundary, ``boundaryLeftExactFunctors, ``boundaryToWedgeRestriction,
+    ``trivialKanFibrations_boundaryToWedgeRestriction, ``finalLeftToBoundary,
+    ``finalRightToBoundary, ``wedgeInl_comp_wedgeToBoundary, ``wedgeInr_comp_wedgeToBoundary,
+    ``mem_boundaryLeftExactFunctors_iff, ``productBoundaryRestriction,
+    ``productBoundaryRestriction_comp_boundaryToWedgeRestriction,
+    ``categoricalEquivalences_productLeftExactRestriction_iff_boundary]
+
 -- The ∞-category of geometric morphisms (HTT Definition 6.3.1.10)
 example : List Lean.Name :=
   [``IsGeometricMorphismFunctor, ``geometricMorphismFunctors,
