@@ -1,0 +1,70 @@
+module
+
+import HigherToposTheory.Chapter6.PresheafRightAdjoints
+import HigherToposTheory.Chapter6.PresheafToposCotensors
+import HigherToposTheory.Chapter6.TopologicalLocalizations.PlusConstructionLeftExact
+
+/-!
+# Examples: inverse images out of presheaf ∞-topoi
+
+1. **Moving example.** For a small ∞-category `D` with finite limits and an ∞-topos `Y`, a
+   small-colimit-preserving functor `F : 𝒫(D) ⟶ Y` whose restriction along the Yoneda
+   embedding is left exact is a vertex of the shared `Fun^*(𝒫(D), Y)` (`funInverseImages`,
+   HTT Definition 6.3.1.10). This uses the ∞-topos form of HTT Proposition 6.1.5.2 and the
+   adjoint functor theorem for presheaf ∞-topoi.
+2. **The two forms of `Fun^*` agree.** On ∞-topoi, the arbitrary-quasicategory
+   `algebraicMorphisms` and the shared `funInverseImages` coincide; here for `𝒫(D)` and `Y`.
+3. **A concrete instance.** For any small simplicial set `A`, the ∞-category `D = 𝒫(A)` of
+   presheaves admits finite limits, so the Yoneda embedding `𝒫(A) ⟶ 𝒫(𝒫(A))` is left exact,
+   and restriction along it is a categorical equivalence from `Fun^*(𝒫(𝒫(A)), 𝒫(𝒫(A)))` onto
+   the left exact functors `𝒫(A) ⟶ 𝒫(𝒫(A))`.
+-/
+
+open CategoryTheory Opposite SSet HigherToposTheory
+open scoped Simplicial
+
+universe u v
+
+namespace HigherToposTheoryExamples.AlgebraicMorphismCategories
+
+noncomputable section
+
+/-- Example 1: colimit-preserving functors out of `𝒫(D)` with left exact restriction to `D`
+are inverse images of geometric morphisms into any ∞-topos. -/
+theorem mem_funInverseImages_of_yoneda {D : SSet.{u}} [D.Quasicategory]
+    (hD : AdmitsFiniteColimits D.op) {Y : SSet.{max (u + 1) v}} [Y.Quasicategory]
+    (hY : IsInfinityTopos.{u, v} Y) {F : PresheafAmbient.presheaves.{u, v} D ⟶ Y}
+    (hF : PresheafAmbient.PreservesSmallColimits.{u} F)
+    (hlex : IsLeftExact (PresheafAmbient.yoneda.{u, v} D ≫ F)) :
+    (functorSimplicialSetVertexEquiv _ Y).symm F ∈
+      (funInverseImages.{u, v} (PresheafAmbient.presheaves.{u, v} D) Y).obj (op ⦋0⦌) :=
+  (mem_funInverseImages_symm_iff_exists_rightAdjoint_and_isLeftExact hY
+    (PresheafToposCotensors.isInfinityTopos_presheaves.{u, v} D) F).2
+    ((isAlgebraicMorphismMap_presheaves_iff hD hY F).2 ⟨hF, hlex⟩)
+
+/-- Example 2: on the presheaf ∞-topos `𝒫(D)` and an ∞-topos `Y`, the two forms of
+`Fun^*(𝒫(D), Y)` are the same subcomplex of `Fun(𝒫(D), Y)`. -/
+theorem funInverseImages_presheaves_eq {D : SSet.{u}} [D.Quasicategory]
+    {Y : SSet.{max (u + 1) v}} (hY : IsInfinityTopos.{u, v} Y) :
+    funInverseImages.{u, v} (PresheafAmbient.presheaves.{u, v} D) Y =
+      algebraicMorphisms (PresheafAmbient.presheaves.{u, v} D) Y :=
+  funInverseImages_eq_algebraicMorphisms hY
+    (PresheafToposCotensors.isInfinityTopos_presheaves.{u, v} D)
+
+/-- Example 3a: the Yoneda embedding of the presheaf ∞-category `𝒫(A)` is left exact. -/
+theorem isLeftExact_yoneda_presheaves (A : SSet.{u}) :
+    IsLeftExact (PresheafAmbient.yoneda.{u + 1, v} (presheaves A)) :=
+  isLeftExact_yoneda (admitsFiniteColimits_presheaves_op A)
+
+/-- Example 3b: restriction along the Yoneda embedding of `𝒫(A)` identifies the inverse images
+`𝒫(𝒫(A)) ⟶ 𝒫(𝒫(A))` with the left exact functors `𝒫(A) ⟶ 𝒫(𝒫(A))`. -/
+theorem categoricalEquivalences_algebraicYonedaRestriction_presheaves (A : SSet.{u}) :
+    SSet.categoricalEquivalences
+      (algebraicYonedaRestriction.{u + 1, v} (admitsFiniteColimits_presheaves_op A)
+        (PresheafAmbient.presheaves.{u + 1, v} (presheaves A))) :=
+  categoricalEquivalences_algebraicYonedaRestriction (admitsFiniteColimits_presheaves_op A)
+    (PresheafToposCotensors.isInfinityTopos_presheaves.{u + 1, v} (presheaves A))
+
+end
+
+end HigherToposTheoryExamples.AlgebraicMorphismCategories

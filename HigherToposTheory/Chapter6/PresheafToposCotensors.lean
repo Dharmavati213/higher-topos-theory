@@ -6,16 +6,19 @@ import all HigherToposTheory.Chapter6.FiniteLimitCompletion
 import all HigherToposTheory.Chapter6.PresheafLeftExactness
 
 /-!
-# Cotensors of presheaf ∞-topoi
+# Ingredients toward cotensors of presheaf ∞-topoi
 
-This module proves the presheaf case of
+This module collects ingredients toward the presheaf case of
 [HTT Proposition 6.3.4.9](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=632)
-(April 9, 2017, printed p. 614): for a small ∞-category `D` with finite limits and a
-small ∞-category `C`, the ∞-topos `X = 𝒫(D)` admits a cotensor `Mor(C, X)` in the
-∞-category of ∞-topoi. Following the printed proof, `Mor(C, X) = 𝒫(D')`, where `D'` is
-obtained from `Cᵒᵖ × D` by HTT Lemma 6.3.4.2 (used through the explicit hypothesis
-`SmallColimitCompletionStatement`), freely adding finite limits while keeping the finite
-limits of each `{c} × D`.
+(April 9, 2017, printed p. 614). That case says that, for a small ∞-category `D` with finite
+limits and a small ∞-category `C`, the ∞-topos `X = 𝒫(D)` admits a cotensor `Mor(C, X)` in
+the ∞-category of ∞-topoi. The printed proof takes `Mor(C, X) = 𝒫(D')`, where `D'` is
+obtained from `Cᵒᵖ × D` by HTT Lemma 6.3.4.2 by freely adding finite limits while keeping
+the finite limits of each `{c} × D`.
+
+**Scope.** Nothing here proves `IsToposCotensor` or `ToposCotensorStatement`, and
+Proposition 6.3.4.9 stays open. The module only supplies preparatory lemmas for that proof.
+Lemma 6.3.4.2 enters only as the explicit hypothesis `SmallColimitCompletionStatement`.
 
 - `isInfinityTopos_presheaves`: `𝒫(D)` is an ∞-topos.
 - `exists_ambientLevelwiseLexCompletion`: the levelwise left exact completion of

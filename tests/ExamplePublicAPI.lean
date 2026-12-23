@@ -1581,3 +1581,11 @@ example : List Lean.Name :=
     ``isLocalEquivalence_coveringMonos_iff_mem_stronglySaturatedClosure,
     ``isLocalEquivalence_iff_mem_stronglySaturatedClosure_presheaves,
     ``isLeftExact_plus]
+
+-- AlgebraicMorphismCategories
+example : List Lean.Name :=
+  [``funInverseImages, ``mem_funInverseImages_symm_iff_exists_rightAdjoint_and_isLeftExact,
+    ``algebraicMorphisms, ``funInverseImages_eq_algebraicMorphisms,
+    ``PresheafToposCotensors.isInfinityTopos_presheaves, ``isAlgebraicMorphismMap_presheaves_iff,
+    ``isLeftExact_yoneda, ``admitsFiniteColimits_presheaves_op, ``algebraicYonedaRestriction,
+    ``categoricalEquivalences_algebraicYonedaRestriction, ``leftExactFunctionSpace]

@@ -1,5 +1,6 @@
 module
 
+public import HigherToposTheory.Chapter6.GeometricMorphismCategories
 public import HigherToposTheory.Chapter6.GeometricMorphismComposition
 public import HigherToposTheory.Chapter6.LocalicTopoi
 public import HigherToposTheory.Chapter5.AdjointFunctorCategories
@@ -20,25 +21,29 @@ import all HigherToposTheory.Chapter5.AdjointFunctorCategories.PairedUnits
 import all HigherToposTheory.Chapter5.AdjointFunctorCategories.PointPairs
 
 /-!
-# The ∞-categories of geometric and algebraic morphisms
+# Geometric and algebraic morphism categories for arbitrary quasicategories
 
-Formalization of
+The ledger entries for
 [HTT Definition 6.3.1.10 and Remark 6.3.1.11](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=620)
-(April 9, 2017, printed p. 602, PDF p. 620), together with the literal internal
-composition functors used in
-[HTT Proposition 6.3.4.9](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=632).
+(April 9, 2017, printed p. 602, PDF p. 620) are the ∞-topos statements in
+`HigherToposTheory.Chapter6.GeometricMorphismCategories` (`funGeometricMorphisms`,
+`funInverseImages` and their antiequivalences). This module keeps the same constructions
+for arbitrary quasicategories, together with the literal internal composition functors, as
+groundwork for [HTT Proposition 6.3.4.9](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=632).
 
-- **Definition 6.3.1.10**: `geometricMorphisms X Y` (`Fun_*(X, Y)`, defined as
-  `ClosedComplementSubtopos.geometricMorphisms` and re-exported by `LocalicTopoi` together
-  with `IsGeometricPushforward`) is the full subcategory of
-  `Fun(X, Y)` spanned by maps admitting a left exact left adjoint,
-  and `algebraicMorphisms Y X` (`Fun^*(Y, X)`) is the full subcategory of `Fun(Y, X)`
-  spanned by left exact maps admitting a right adjoint.
-- **Remark 6.3.1.11**: `exists_algebraicToGeometricEquivalence` restricts the
-  antiequivalence of HTT Proposition 5.2.6.2 (`AdjointFunctorCategories`) to a
-  categorical equivalence `Fun^*(Y, X) ⟶ Fun_*(X, Y)ᵒᵖ`.
-- **Internal composition**: `geometricPostcomposition` and `algebraicPrecomposition`
-  define the literal simplicial comparison maps of HTT Proposition 6.3.4.9.
+- `geometricMorphisms X Y` (`ClosedComplementSubtopos.geometricMorphisms`, re-exported by
+  `LocalicTopoi` with `IsGeometricPushforward`) is the full subcategory of `Fun(X, Y)`
+  spanned by maps admitting a left exact left adjoint, and `algebraicMorphisms Y X` is the
+  full subcategory of `Fun(Y, X)` spanned by left exact maps admitting a right adjoint.
+  For ∞-topoi these are the shared `funGeometricMorphisms`
+  (`funGeometricMorphisms_eq_geometricMorphisms`) and `funInverseImages`
+  (`funInverseImages_eq_algebraicMorphisms`).
+- `exists_algebraicToGeometricEquivalence_of_section` restricts a section of the
+  antiequivalence of HTT Proposition 5.2.6.2 (`AdjointFunctorCategories`) to a categorical
+  equivalence `algebraicMorphisms Y X ⟶ (geometricMorphisms X Y)ᵒᵖ` pairing each left
+  adjoint with a right adjoint, for arbitrary quasicategories.
+- `geometricPostcomposition` and `algebraicPrecomposition` are the literal simplicial
+  comparison maps of HTT Proposition 6.3.4.9.
 -/
 
 public section
@@ -127,8 +132,9 @@ theorem IsAlgebraicMorphismMap.of_areHomotopic {Y X : SSet.{u}} [X.Quasicategory
   obtain ⟨⟨g, hadj⟩, hlex⟩ := hf
   exact ⟨⟨g, hadj.of_areHomotopic_left h⟩, hlex.of_homotopic h⟩
 
-/-- **HTT Definition 6.3.1.10.** The full subcategory `Fun^*(Y, X)` of `Fun(Y, X)` spanned by
-left adjoints `f^* : Y ⟶ X` of geometric morphisms (inverse-image / algebraic orientation). -/
+/-- The full subcategory of `Fun(Y, X)` spanned by left exact maps `f^* : Y ⟶ X` admitting a
+right adjoint (the arbitrary-quasicategory form of `Fun^*(Y, X)` in HTT Definition 6.3.1.10;
+see `funInverseImages_eq_algebraicMorphisms` for ∞-topoi). -/
 abbrev algebraicMorphisms (Y X : SSet.{u}) : (functorSimplicialSet Y X).Subcomplex :=
   fullSubcategory (functorSimplicialSet Y X) fun x ↦
     IsAlgebraicMorphismMap (functorSimplicialSetVertexEquiv Y X (HomotopyCategory.objEquiv x))
@@ -142,6 +148,19 @@ theorem algebraicMorphisms_quasicategory (Y X : SSet.{u}) [X.Quasicategory] :
     (algebraicMorphisms Y X : SSet.{u}).Quasicategory := by
   let := functorSimplicialSet_quasicategory Y X
   exact fullSubcategory_quasicategory _
+
+/-- For ∞-topoi `X` and `Y`, `algebraicMorphisms Y X` is the shared `Fun^*(Y, X)` of HTT
+Definition 6.3.1.10, `funInverseImages Y X`, as subcomplexes of `Fun(Y, X)`. -/
+theorem funInverseImages_eq_algebraicMorphisms {X Y : SSet.{max (u + 1) v}}
+    (hX : IsInfinityTopos.{u, v} X) (hY : IsInfinityTopos.{u, v} Y) :
+    funInverseImages.{u, v} Y X = algebraicMorphisms Y X := by
+  ext d x
+  refine forall_congr' fun w ↦ ⟨?_, fun ⟨⟨f, hadj⟩, hlex⟩ ↦ ⟨⟨hX, hY, f, _, hadj, hlex⟩, rfl⟩⟩
+  rintro ⟨φ, hφ⟩
+  have hadj := φ.adjunction
+  have hlex := φ.leftExact
+  rw [hφ] at hadj hlex
+  exact ⟨⟨φ.pushforward, hadj⟩, hlex⟩
 
 /-- The Book vertex equivalence of `functorSimplicialSet X Y` agrees with the inverse of the
 shared vertex equivalence of `(ihom X).obj Y` used to define `geometricMorphisms`. -/
@@ -494,8 +513,9 @@ private theorem isFullyFaithful_geometricToFunRight (X Y : SSet.{u}) [Y.Quasicat
     exact isFullyFaithful_fullSubcategory_ι _
   · exact isFullyFaithful_fullSubcategory_ι _
 
-/-- **HTT Remark 6.3.1.11.** Restricting any section of `Paired Y X ⟶ FunLeft Y X`
-(HTT Proposition 5.2.6.2) to the full subcategory of algebraic morphisms induces a
+/-- Arbitrary-quasicategory form of HTT Remark 6.3.1.11. Restricting any section of
+`Paired Y X ⟶ FunLeft Y X` (HTT Proposition 5.2.6.2) to the full subcategory of algebraic
+morphisms induces a
 categorical equivalence `Fun^*(Y, X) ⟶ Fun_*(X, Y)ᵒᵖ` pairing each algebraic morphism
 with its right adjoint geometric morphism. -/
 theorem exists_algebraicToGeometricEquivalence_of_section {X Y : SSet.{u}}
@@ -618,8 +638,8 @@ theorem exists_algebraicToGeometricEquivalence_of_section {X Y : SSet.{u}}
       ((SimplicialMap.isGeometricEquivalence_iff Φ).2 ⟨hFF_Φ, hES_Φ⟩)
   exact ⟨Φ, hΦ, hCatEq, hPair⟩
 
-/-- **HTT Remark 6.3.1.11.** For any quasicategories `X` and `Y`, there exists a
-categorical equivalence `Fun^*(Y, X) ⟶ Fun_*(X, Y)ᵒᵖ`. -/
+/-- Arbitrary-quasicategory form of HTT Remark 6.3.1.11. For any quasicategories `X` and `Y`,
+there exists a categorical equivalence `Fun^*(Y, X) ⟶ Fun_*(X, Y)ᵒᵖ`. -/
 theorem exists_algebraicToGeometricEquivalence (X Y : SSet.{u})
     [X.Quasicategory] [Y.Quasicategory] :
     ∃ Φ : (algebraicMorphisms Y X : SSet.{u}) ⟶ (geometricMorphisms X Y : SSet.{u}).op,

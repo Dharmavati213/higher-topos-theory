@@ -11,4 +11,5 @@ example : List Lean.Name :=
     ``exists_algebraicToGeometricEquivalence, ``internalComp, ``geometricPostcomposition,
     ``algebraicPrecomposition, ``geometricPostcomposition_eval, ``algebraicPrecomposition_eval,
     ``exists_paired_of_geometric, ``exists_paired_of_algebraic, ``exists_composePaired,
-    ``categoricalEquivalences_geometricPostcomposition_iff_algebraicPrecomposition]
+    ``categoricalEquivalences_geometricPostcomposition_iff_algebraicPrecomposition,
+    ``funInverseImages_eq_algebraicMorphisms]
