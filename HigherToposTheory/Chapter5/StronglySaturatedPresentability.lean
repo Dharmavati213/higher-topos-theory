@@ -37,6 +37,13 @@ inside `Fun(Δ[1], C)` satisfies three equivalent properties:
 1. `IsAccessibleQuasicategory.{u, u + 1} D`;
 2. `IsPresentableQuasicategory.{u, u + 1} D`;
 3. `IsSmallGeneratedStronglySaturated.{u + 1, u} S`.
+
+Scope note: `IsAccessibleQuasicategory` and `IsPresentableQuasicategory` (`SlicePresentability.lean`)
+use the compact-generation accessibility characterization of HTT Proposition 5.4.2.2(3) (with local
+smallness) rather than the literal `Ind_κ` equivalence of printed HTT Definition 5.4.2.1 /
+Definition 5.5.0.1. Full ledger credit against printed Definitions 5.4.2.1 and 5.5.0.1 is
+conditional on the reverse equivalence HTT Proposition 5.4.2.2 `(3) ⇒ (1)` (Hub `#3041`,
+Book `#1515`).
 -/
 
 public section
