@@ -28,6 +28,9 @@ the original Ind-categories (`SSet.{max (u + 1) w}`), at every regular rank:
 - `isAccessibleQuasicategory_iff_isIndAccessibleQuasicategory`;
 - `isPresentableQuasicategory_iff_isIndPresentableQuasicategory`.
 
+Only the equivalence (1) ⇔ (3) of HTT Proposition 5.4.2.2 is proved here; clause (2),
+about the full subcategory of all `κ`-compact objects, is not stated.
+
 As an application, HTT Proposition 5.4.4.3 is stated for the Book's accessibility
 predicate (`isAccessibleQuasicategory_ihom`).
 -/
@@ -152,8 +155,10 @@ theorem IsKappaAccessibleQuasicategoryInAmbient.isKappaAccessibleQuasicategory
       ⟨eqToIso (congrArg HomotopyCategory.mk happex) ≪≫ i⟩⟩
     rw [← Category.assoc, hd, Category.assoc]
 
-/-- HTT Proposition 5.4.2.2 at a fixed regular rank: the Book's compact-generator
-form of `κ`-accessibility agrees with the Ind-presentation form. -/
+/-- HTT Proposition 5.4.2.2, (1) ⇔ (3), at a fixed regular rank: the Book's
+compact-generator form of `κ`-accessibility agrees with the Ind-presentation form.
+Clause (2) of 5.4.2.2, about the full subcategory of all `κ`-compact objects, is not
+stated here. -/
 theorem isKappaAccessibleQuasicategory_iff_inAmbient
     {C : SSet.{max (u + 1) w}} [C.Quasicategory] {κ : Cardinal.{v}} (hκ : κ.IsRegular) :
     IsKappaAccessibleQuasicategory.{max (u + 1) w, v, u} C κ ↔
