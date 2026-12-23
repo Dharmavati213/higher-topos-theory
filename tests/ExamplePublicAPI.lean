@@ -1716,3 +1716,6 @@ example : List Lean.Name :=
     ``HigherToposTheory.semisimplicialObjectOfFunctor,
     ``HigherToposTheory.semisimplicialObjectOfFunctor_degree,
     ``HigherToposTheory.toSemisimplicial_of_ordinarySimplicialObject]
+    ``isGeometricPushforward_of_categoricalEquivalences,
+    ``isGeometricPushforward_iff_exists_geometricMorphism, ``functorOfVertex_geometricVertex,
+    ``productGeometricMorphism, ``factorInclusion]
