@@ -26,17 +26,20 @@ ordinary-category apparatus of HTT Notation 5.5.9.4:
    (`Function.Surjective (reindex f)`, showing `inclusion` is not full whenever `C` is nonempty,
    while vacuously full when `C` is empty).
 3. The fully faithful singleton embedding `θ : C ⥤ Env(C)` factoring `FiniteProductEnvelope.theta`.
-4. Finite products in `Env⁺(C)` and its universal property as the category obtained from `C` by
-   freely adjoining finite products, together with the product-preserving left inverse
-   `φ⁺_C : Env⁺(C) ⥤ C` and its restriction `φ_C : Env(C) ⥤ C` when `C` admits finite products.
+4. Finite products in `Env⁺(C)` and the essential-uniqueness isomorphism
+   `G ≅ Env⁺(θ ⋙ G) ⋙ φ⁺_D` for any finite-product-preserving functor `G : Env⁺(C) ⥤ D`,
+   together with the product-preserving left inverse `φ⁺_C : Env⁺(C) ⥤ C` and its restriction
+   `φ_C : Env(C) ⥤ C` when `C` admits finite products.
 5. Functoriality `Env⁺(F)`, `Env(F)`, and the diagram extensions `E⁺(F) = φ⁺_A ∘ Env⁺(F)`
    (identifying it with `FiniteProductEnvelope.extend`) and `E(F) = E⁺(F)|_{Env(C)}`.
-6. Explicit equivalences with the skeletal `Fin k`-indexed presentations `SkeletalEnvPlus C` and
-   `SkeletalEnv C` (matching the skeletal indexing used in `EnrichedProductReflection.Family`, in
-   covariant variance), yielding `EssentiallySmall.{u}` for arbitrary index universes `w`.
+6. Explicit equivalences with the standalone skeletal `Fin k`-indexed presentations
+   `SkeletalEnvPlus C` and `SkeletalEnv C`, yielding `EssentiallySmall.{u}` for arbitrary index
+   universes `w` (no formal comparison functor to `EnrichedProductReflection.Family` is
+   constructed here).
 7. Left Kan extensions `L = (φ_C)_! ∘ E` and `L⁺ = (φ⁺_C)_! ∘ E⁺`, the canonical isomorphism
    `θ* ∘ E ≅ id`, and the natural transformations `α : id ⟶ L` and `β : L ⟶ L⁺` (in particular for
-   simplicial diagrams `C ⥤ SSet.{u}`).
+   simplicial diagrams `C ⥤ SSet.{u}`; no formal comparison with the enriched `Diagram.L`,
+   `Diagram.LPlus`, and `Diagram.beta` of Lemmas 5.5.9.6–5.5.9.7 is proved here).
 -/
 
 @[expose] public section
@@ -620,9 +623,10 @@ def thetaCompPhiPlusIso : FiniteProductEnvelope.theta.{w} C ⋙ phiPlus.{w} C �
 def thetaCompPhiIso : theta.{w} C ⋙ phi.{w} C ≅ 𝟭 C :=
   thetaCompPhiPlusIso.{w} C
 
-/-- Universal property of `Env⁺(C)` as freely adjoining finite products (HTT Notation 5.5.9.4):
-any finite-product-preserving functor `G : Env⁺(C) ⥤ D` into a category with finite products is
-canonically isomorphic to `Env⁺(θ ⋙ G) ⋙ φ⁺_D`. -/
+/-- Essential uniqueness for finite-product-preserving functors out of `Env⁺(C)`
+(HTT Notation 5.5.9.4): any finite-product-preserving functor `G : Env⁺(C) ⥤ D` into a category
+with finite products is canonically isomorphic to `Env⁺(θ ⋙ G) ⋙ φ⁺_D`. (The full equivalence
+between product-preserving functors `Env⁺(C) ⥤ D` and `C ⥤ D` is not packaged here.) -/
 def freeFiniteProductsIso {C : Type u} [Category.{v} C] {D : Type u'} [Category.{v'} D]
     [HasFiniteProducts D] (G : FiniteProductEnvelope.{w} C ⥤ D) [PreservesFiniteProducts G] :
     G ≅ mapEnvelopePlus.{w} (FiniteProductEnvelope.theta.{w} C ⋙ G) ⋙ phiPlus.{w} D := by
@@ -800,8 +804,8 @@ section SkeletalEquivalence
 
 variable (C : Type u) [Category.{v} C]
 
-/-- The skeletal `Fin k`-indexed presentation of `Env⁺(C)`. This is the covariant ordinary-category
-counterpart of `EnrichedProductReflection.Family`, living in `Type u`. -/
+/-- The standalone skeletal `Fin k`-indexed presentation of `Env⁺(C)`, living in `Type u`.
+(No formal comparison functor to `EnrichedProductReflection.Family` is defined here.) -/
 structure SkeletalEnvPlus where
   /-- The cardinality `k` of the finite index set `Fin k`. -/
   size : ℕ
@@ -841,9 +845,9 @@ instance category : Category.{v} (SkeletalEnvPlus C) where
 
 end SkeletalEnvPlus
 
-/-- The skeletal `Fin k`-indexed presentation of `Env(C)` (`0 < size` and surjective reindexing
-maps), living in `Type u`. This is the covariant ordinary-category counterpart of
-`EnrichedProductReflection.Family.envelopeNonempty`. -/
+/-- The standalone skeletal `Fin k`-indexed presentation of `Env(C)` (`0 < size` and surjective
+reindexing maps), living in `Type u`. (No formal comparison to
+`EnrichedProductReflection.Family.envelopeNonempty` is defined here.) -/
 structure SkeletalEnv where
   /-- The underlying skeletal finite family. -/
   toPlus : SkeletalEnvPlus C
