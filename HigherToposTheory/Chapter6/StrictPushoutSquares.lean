@@ -69,6 +69,35 @@ theorem isPushoutSquare_iff_isPullbackSquare_op {C : SSet.{u}} [C.Quasicategory]
   refine Iff.trans (iff_of_eq (congrArg IsColimitDiagram (Category.assoc _ _ _).symm)) ?_
   exact isColimitDiagram_comp_iff_of_isCategoricalEquivalence he _
 
+section SquareDiagram
+
+variable {C : Type*} [Category* C] {P A B S : C} (fst : P ⟶ A) (snd : P ⟶ B) (f : A ⟶ S) (g : B ⟶ S)
+  (w : fst ≫ f = snd ≫ g)
+
+/-- A commutative square in a category as a diagram on the square poset. The arrow `fst` lies over
+`(0, 0) ⟶ (1, 0)` and `snd` lies over `(0, 0) ⟶ (0, 1)`. -/
+@[expose] def commSquareDiagram : SquarePoset.{u} ⥤ C :=
+  squarePosetDiagram (ComposableArrows.mk₁ (ComposableArrows.homMk₁ fst g w.symm :
+    ComposableArrows.mk₁ snd ⟶ ComposableArrows.mk₁ f))
+
+theorem commSquareDiagram_map₁ (h : (⟨(0, 0)⟩ : SquarePoset.{u}) ⟶ ⟨(1, 0)⟩) :
+    (commSquareDiagram fst snd f g w).map h = fst := by
+  simp [commSquareDiagram, squarePosetDiagram]
+
+theorem commSquareDiagram_map₂ (h : (⟨(0, 0)⟩ : SquarePoset.{u}) ⟶ ⟨(0, 1)⟩) :
+    (commSquareDiagram fst snd f g w).map h = snd := by
+  simp [commSquareDiagram, squarePosetDiagram]
+
+theorem commSquareDiagram_map₃ (h : (⟨(1, 0)⟩ : SquarePoset.{u}) ⟶ ⟨(1, 1)⟩) :
+    (commSquareDiagram fst snd f g w).map h = f := by
+  simp [commSquareDiagram, squarePosetDiagram]
+
+theorem commSquareDiagram_map₄ (h : (⟨(0, 1)⟩ : SquarePoset.{u}) ⟶ ⟨(1, 1)⟩) :
+    (commSquareDiagram fst snd f g w).map h = g := by
+  simp [commSquareDiagram, squarePosetDiagram]
+
+end SquareDiagram
+
 /-- The order-reversing symmetry of the square poset. -/
 def squarePosetRev : SquarePoset.{u} ⥤ SquarePoset.{u}ᵒᵖ where
   obj p := op ⟨(p.down.1.rev, p.down.2.rev)⟩
@@ -221,6 +250,51 @@ theorem isPushoutSquare_of_homotopyPullback (hKan : ∀ x y : B, (x ⟶[SSet.{u}
     eHomWhiskerLeft_opposite (G.map b₂) z.unop
   exact isLimitDiagram_square_of_eq H _ e₁ e₂ (hfib z.unop) c hc (h₁.trans e₃.symm)
     (h₂.trans e₄.symm)
+
+private theorem exists_map_pullback {H K L M Q : SSet.{u}} {p : K ⟶ M} {q : L ⟶ M} {q₁ : Q ⟶ K}
+    {q₂ : Q ⟶ L} (hQ : IsPullback q₁ q₂ p q) {c : H ⟶ Q} (hc : HasSimplicialHomotopyInverse c)
+    {h : H ⟶ K} {k : H ⟶ L} (h₁ : c ≫ q₁ = h) (h₂ : c ≫ q₂ = k) :
+    ∃ c : H ⟶ pullback p q, HasSimplicialHomotopyInverse c ∧ c ≫ pullback.fst p q = h ∧
+      c ≫ pullback.snd p q = k := by
+  refine ⟨c ≫ hQ.isoPullback.hom, ?_, by rw [Category.assoc, hQ.isoPullback_hom_fst, h₁],
+    by rw [Category.assoc, hQ.isoPullback_hom_snd, h₂]⟩
+  obtain ⟨t, ⟨H₁⟩, ⟨H₂⟩⟩ := hc
+  refine ⟨hQ.isoPullback.inv ≫ t, ?_, ?_⟩
+  · rw [Category.assoc, Iso.hom_inv_id_assoc]
+    exact ⟨H₁⟩
+  · obtain ⟨K⟩ := KanHomotopyCategory.homotopy_postcomp H₂ hQ.isoPullback.hom
+    obtain ⟨L⟩ := KanHomotopyCategory.homotopy_precomp hQ.isoPullback.inv K
+    have e₁ : (hQ.isoPullback.inv ≫ t) ≫ c ≫ hQ.isoPullback.hom =
+        hQ.isoPullback.inv ≫ (t ≫ c) ≫ hQ.isoPullback.hom := by simp only [Category.assoc]
+    have e₂ : 𝟙 (pullback p q) = hQ.isoPullback.inv ≫ 𝟙 Q ≫ hQ.isoPullback.hom := by simp
+    rw [e₁, e₂]
+    exact ⟨L⟩
+
+/-- The strict pushout criterion for a commutative square of arrows, with an arbitrary model `Q` of
+the strict pullback of Hom complexes. -/
+theorem isPushoutSquare_commSquareDiagram (hKan : ∀ x y : B, (x ⟶[SSet.{u}] y).KanComplex)
+    {p a b s : ForgetEnrichment SSet.{u} B} {fst : p ⟶ a} {snd : p ⟶ b} {f : a ⟶ s} {g : b ⟶ s}
+    (w : fst ≫ f = snd ≫ g) (hfib : ∀ z, Fibration (eHomWhiskerRight SSet.{u} snd z))
+    (hpb : ∀ z, ∃ (Q : SSet.{u}) (q₁ : Q ⟶ (b ⟶[SSet.{u}] z)) (q₂ : Q ⟶ (a ⟶[SSet.{u}] z))
+      (c : (s ⟶[SSet.{u}] z) ⟶ Q),
+      IsPullback q₁ q₂ (eHomWhiskerRight SSet.{u} snd z) (eHomWhiskerRight SSet.{u} fst z) ∧
+      HasSimplicialHomotopyInverse c ∧
+      c ≫ q₁ = eHomWhiskerRight SSet.{u} g z ∧ c ≫ q₂ = eHomWhiskerRight SSet.{u} f z) :
+    IsPushoutSquare (squareIsoNerve.hom ≫ nerveMap (commSquareDiagram fst snd f g w) ≫
+      ordinaryToSimplicialNerve (ForgetEnrichment SSet.{u} B)) := by
+  let a₁ : (⟨(0, 0)⟩ : SquarePoset.{u}) ⟶ ⟨(0, 1)⟩ := homOfLE (ULift.up_le.2 (by decide))
+  let a₂ : (⟨(0, 0)⟩ : SquarePoset.{u}) ⟶ ⟨(1, 0)⟩ := homOfLE (ULift.up_le.2 (by decide))
+  let b₁ : (⟨(0, 1)⟩ : SquarePoset.{u}) ⟶ ⟨(1, 1)⟩ := homOfLE (ULift.up_le.2 (by decide))
+  let b₂ : (⟨(1, 0)⟩ : SquarePoset.{u}) ⟶ ⟨(1, 1)⟩ := homOfLE (ULift.up_le.2 (by decide))
+  refine isPushoutSquare_of_homotopyPullback hKan _ a₁ a₂ b₁ b₂ ?_ ?_
+  · intro z
+    rw [commSquareDiagram_map₂]
+    exact hfib z
+  · intro z
+    rw [commSquareDiagram_map₁, commSquareDiagram_map₂, commSquareDiagram_map₃,
+      commSquareDiagram_map₄]
+    obtain ⟨Q, q₁, q₂, c, hQ, hc, h₁, h₂⟩ := hpb z
+    exact exists_map_pullback hQ hc h₁ h₂
 
 end Opposite
 

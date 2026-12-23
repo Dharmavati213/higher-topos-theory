@@ -377,6 +377,29 @@ theorem lTopArrow_ι {X Y : lTopSimplicial.{u}} {f : X.val.1 ⟶ Y.val.1}
       catInfinity.homPointEquiv X.val Y.val f :=
   Subcomplex.lift_ι _ _
 
+private theorem comp_homPointEquiv {X Y Z : SmallQuasicategory.{u + 1}} {f : X.1 ⟶ Y.1}
+    {g : Y.1 ⟶ Z.1} (a : 𝟙_ SSet.{u + 2} ⟶ (lTopSubcategory.{u}.hom X Y : SSet.{u + 2}))
+    (b : 𝟙_ SSet.{u + 2} ⟶ (lTopSubcategory.{u}.hom Y Z : SSet.{u + 2}))
+    (ha : a ≫ (lTopSubcategory.{u}.hom X Y).ι = catInfinity.homPointEquiv X Y f)
+    (hb : b ≫ (lTopSubcategory.{u}.hom Y Z).ι = catInfinity.homPointEquiv Y Z g) :
+    ((λ_ _).inv ≫ (a ⊗ₘ b) ≫ lTopSubcategory.{u}.comp X Y Z) ≫ (lTopSubcategory.{u}.hom X Z).ι =
+      catInfinity.homPointEquiv X Z (f ≫ g) := by
+  refine Eq.trans ?_ (catInfinity.homPointEquiv_comp f g).symm
+  refine (Category.assoc _ _ _).trans (congrArg ((λ_ _).inv ≫ ·) ?_)
+  refine (Category.assoc _ _ _).trans ((congrArg (_ ≫ ·)
+    (lTopSubcategory.{u}.comp_ι X Y Z)).trans ?_)
+  refine (tensorHom_comp_tensorHom_assoc _ _ _ _ _).trans ?_
+  exact congrArg₂ (fun a b ↦ (a ⊗ₘ b) ≫ eComp SSet.{u + 2} X Y Z) ha hb
+
+/-- Composition of arrows of `lTopSimplicial` is composition of functors. -/
+theorem lTopArrow_comp {X Y Z : lTopSimplicial.{u}} {f : X.val.1 ⟶ Y.val.1} {g : Y.val.1 ⟶ Z.val.1}
+    (hf : IsInverseImageFunctor f) (hg : IsInverseImageFunctor g) :
+    (λ_ _).inv ≫ (lTopArrow hf ⊗ₘ lTopArrow hg) ≫ eComp SSet.{u + 2} X Y Z =
+      lTopArrow (X := X) (Y := Z) (hf.comp hg) := by
+  have h : Mono (lTopSubcategory.{u}.hom X.val Z.val).ι := inferInstance
+  refine (@cancel_mono _ _ _ _ _ _ h _ _).1 ?_
+  exact (comp_homPointEquiv _ _ (lTopArrow_ι hf) (lTopArrow_ι hg)).trans (lTopArrow_ι _).symm
+
 /-- Composition with an inverse image functor `f : X ⟶ Y` in the simplicial category
 `lTopSimplicial` is the restriction along `f`. -/
 theorem lTopArrow_eComp_lTopHomIso {X Y : lTopSimplicial.{u}} {f : X.val.1 ⟶ Y.val.1}
