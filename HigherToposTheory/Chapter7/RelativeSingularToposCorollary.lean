@@ -24,6 +24,7 @@ import all HigherToposTheory.Chapter7.SpacesOverBaseModel
 import HigherToposTheory.Chapter4.CategoricalEquivalenceConverse
 import HigherToposTheory.Chapter4.FullVertexImageFunctor
 import HigherToposTheory.Chapter5.StrictArrowDiagrams
+import HigherToposTheory.Chapter7.SheafTopos
 import HigherToposTheory.Chapter7.StrictSheavesOfSpace
 
 /-!
@@ -37,7 +38,7 @@ Formalization of [HTT Corollary 7.1.4.4](https://www.math.ias.edu/~lurie/papers/
 
 ## Structure and explicit upstream boundaries
 
-Everything except three upstream theorems that are still `planned` on Book `main` is proved
+Everything except two explicit hypotheses, which are not yet proved on Book `main`, is proved
 unconditionally:
 
 1. **Unconditional results**:
@@ -55,21 +56,25 @@ unconditionally:
      `HomAxioms.hasSimplicialHomotopyInverse_eHomWhiskerRight`: Ken Brown's lemma for enriched
      hom simplicial sets.
 
-2. **Explicit upstream hypotheses** (still `planned` on `main`):
+2. **Explicit hypotheses** (not yet proved on `main`):
    - `RelativeSheafUnitWeakEquivalence X` (HTT Lemma `7.1.4.2`): for every bifibrant strict
      simplicial sheaf `F` on `paracompactOpens X`, the unit `F ⟶ Sing_X |F|_X` is a pointwise
      weak equivalence. From this alone we deduce the counit weak equivalence of HTT Theorem
      `7.1.4.3` (`relativeRealization_counit_weakEquivalence`) and the categorical equivalence
      `N(Top^\circ_{/X}) ≃ strictBasisSheavesNerve X`
      (`exists_derivedRightToStrictBasisSheaves`).
-   - `SimplicialMap.IsFullyFaithful (strictPresheafNerveComparison (paracompactOpens X))` (the
-     fully-faithful half of HTT Proposition `4.2.4.4` for `SSet`-valued diagrams on `Bᵒᵖ`).
-     Combined with `RelativeSheafUnitWeakEquivalence X`, this yields
-     `isCategoricalEquivalence_singBasisFunctor` and `isCategoricalEquivalence_singSheafFunctor`
-     (first sentence of HTT Corollary `7.1.4.4`).
-   - `IsInfinityTopos.{u, u + 1} (sheavesOfSpace (ULift.{u + 1} X) spaces.{u})` (HTT Proposition
-     `6.2.2.7`). Combined with the above, this yields `isInfinityTopos_spacesOverBaseBifibrantNerve`
-     (second sentence of HTT Corollary `7.1.4.4`).
+   - `SimplicialMap.IsFullyFaithful (strictPresheafNerveComparison (paracompactOpens X))`: full
+     faithfulness of `Ψ_B`. This is the case of the whole ambient category of simplicial sets
+     (`SSet`-valued diagrams on `Bᵒᵖ`) in HTT Proposition `4.2.4.4`. The Book ledger marks
+     `4.2.4.4` as `refuted` because of the counterexample in Hub #3400, but that counterexample
+     needs a proper chunk of the ambient category and does not affect this whole-ambient case.
+     Nothing here assumes the refuted chunk form. Combined with
+     `RelativeSheafUnitWeakEquivalence X`, this yields `isCategoricalEquivalence_singBasisFunctor`
+     and `isCategoricalEquivalence_singSheafFunctor` (first sentence of HTT Corollary `7.1.4.4`).
+
+3. **Second sentence.** `IsInfinityTopos (Shv(X))` is proved on `main` by
+   `isInfinityTopos_sheavesOfSpace` (the space case of HTT Proposition `6.2.2.7`). Combined with the
+   above, this yields `isInfinityTopos_spacesOverBaseBifibrantNerve` with no further hypothesis.
 -/
 
 public section
@@ -1290,8 +1295,9 @@ theorem areHomotopic_strictKanDiagramNerve_of_weakEquiv {P : Type u} [Preorder P
   have hIso := isIso_homMk_spacesEdgeOfHom ((strictKanDiagram K hK).map (prodIntervalArrow V)) hHE
   exact isIso_homMk_of_edge_eq _ _ (Equiv.apply_symm_apply _ _).symm hIso
 
-/-- **Essential surjectivity of `strictPresheafNerveComparison`** (unconditional half of HTT
-Proposition 4.2.4.4 for `SSet`-valued diagrams on `Pᵒᵖ`). -/
+/-- **Essential surjectivity of `strictPresheafNerveComparison`** (unconditional half of the
+whole-ambient `SSet`-valued case of HTT Proposition 4.2.4.4 for diagrams on `Pᵒᵖ`; the Book marks
+4.2.4.4 `refuted` by the counterexample of Hub #3400, which needs a proper chunk). -/
 theorem essSurj_strictPresheafNerveComparison (P : Type u) [Preorder P] :
     (SSet.mapHomotopyCategory (strictPresheafNerveComparison P)).EssSurj := by
   let := simplicialPresheafEnrichedOrdinaryCategory P
@@ -2760,8 +2766,9 @@ theorem exists_derivedRightToStrictBasisSheaves
     (basisSheafObjects (liftedParacompactOpens X) spaces.{u}) hHom
 
 omit [T2Space X] [ParacompactSpace X] in
-/-- If `strictPresheafNerveComparison (paracompactOpens X)` is fully faithful (HTT Prop 4.2.4.4),
-then `strictBasisSheavesComparison X : strictBasisSheavesNerve X ⟶ paracompactBasisSheaves X`
+/-- If `strictPresheafNerveComparison (paracompactOpens X)` is fully faithful (the whole-ambient
+`SSet`-valued case of HTT Prop 4.2.4.4, which the proper-chunk counterexample of Hub #3400 does not
+affect), then `strictBasisSheavesComparison X : strictBasisSheavesNerve X ⟶ paracompactBasisSheaves X`
 is a categorical equivalence. -/
 theorem isCategoricalEquivalence_strictBasisSheavesComparison
     (hRect : SimplicialMap.IsFullyFaithful (strictPresheafNerveComparison (paracompactOpens X))) :
@@ -2887,8 +2894,9 @@ theorem isCategoricalEquivalence_strictBasisSheavesComparison
         exact ⟨HomotopyCategory.mk ⟨x, hxMem⟩, ⟨ff.preimageIso e⟩⟩
   exact (SimplicialMap.isGeometricEquivalence_iff _).2 ⟨hFF, hES⟩
 
-/-- **HTT Corollary 7.1.4.4 (basis-sheaf equivalence)**: under HTT Lemma 7.1.4.2 and
-Proposition 4.2.4.4 (full faithfulness of `strictPresheafNerveComparison`), the functor
+/-- **HTT Corollary 7.1.4.4 (basis-sheaf equivalence)**: under HTT Lemma 7.1.4.2 and full
+faithfulness of `strictPresheafNerveComparison` (the whole-ambient `SSet`-valued case of HTT
+Proposition 4.2.4.4, unaffected by the proper-chunk counterexample of Hub #3400), the functor
 `singBasisFunctor X : N(Top^\circ_{/X}) ⟶ Shv(B)` is an equivalence of `∞`-categories. -/
 theorem isCategoricalEquivalence_singBasisFunctor
     (h7142 : RelativeSheafUnitWeakEquivalence X)
@@ -2910,8 +2918,9 @@ theorem isCategoricalEquivalence_singBasisFunctor
        (areHomotopic_iff_functionSpaceIsoClass_eq _ _).1 h2⟩)
 
 /-- **HTT Corollary 7.1.4.4 (equivalence of `∞`-categories `N(Top^\circ_{/X}) ⟶ Shv(X)`)**:
-for a paracompact Hausdorff space `X`, under HTT Lemma 7.1.4.2 and Proposition 4.2.4.4,
-`singSheafFunctor X : N(Top^\circ_{/X}) ⟶ Shv(ULift X; spaces)` is an equivalence of
+for a paracompact Hausdorff space `X`, under HTT Lemma 7.1.4.2 and the whole-ambient `SSet`-valued
+case of HTT Proposition 4.2.4.4 (full faithfulness of `strictPresheafNerveComparison`, unaffected by
+the proper-chunk counterexample of Hub #3400), `singSheafFunctor X : N(Top^\circ_{/X}) ⟶ Shv(ULift X; spaces)` is an equivalence of
 `∞`-categories. -/
 theorem isCategoricalEquivalence_singSheafFunctor
     (h7142 : RelativeSheafUnitWeakEquivalence X)
@@ -2922,15 +2931,15 @@ theorem isCategoricalEquivalence_singSheafFunctor
       (categoricalEquivalences_paracompactBasisSheafExtension X))
 
 /-- **HTT Corollary 7.1.4.4 (`N(Top^\circ_{/X})` is an `∞`-topos)**:
-for a paracompact Hausdorff space `X`, under HTT Lemma 7.1.4.2, Proposition 4.2.4.4, and
-Proposition 6.2.2.7 (`IsInfinityTopos (Shv(X))`), the `∞`-category `N(Top^\circ_{/X})` is an
-`∞`-topos. -/
+for a paracompact Hausdorff space `X`, under HTT Lemma 7.1.4.2 and the whole-ambient `SSet`-valued
+case of HTT Proposition 4.2.4.4 (as in `isCategoricalEquivalence_singSheafFunctor`), the
+`∞`-category `N(Top^\circ_{/X})` is an `∞`-topos. The `∞`-topos `Shv(X)` is supplied by
+`isInfinityTopos_sheavesOfSpace` (the space case of HTT Proposition 6.2.2.7). -/
 theorem isInfinityTopos_spacesOverBaseBifibrantNerve
     (h7142 : RelativeSheafUnitWeakEquivalence X)
-    (hRect : SimplicialMap.IsFullyFaithful (strictPresheafNerveComparison (paracompactOpens X)))
-    (hTopos : IsInfinityTopos.{u, u + 1} (sheavesOfSpace (ULift.{u + 1} X) spaces.{u})) :
+    (hRect : SimplicialMap.IsFullyFaithful (strictPresheafNerveComparison (paracompactOpens X))) :
     IsInfinityTopos.{u, u + 1} (spacesOverBaseBifibrantNerve X (paracompactOpens X)) :=
-  hTopos.of_categoricalEquivalence (isCategoricalEquivalence_singSheafFunctor X h7142 hRect)
+  (isInfinityTopos_sheavesOfSpace (ULift.{u + 1} X)).of_categoricalEquivalence (isCategoricalEquivalence_singSheafFunctor X h7142 hRect)
 
 end Theorem7143AndCorollary7144
 

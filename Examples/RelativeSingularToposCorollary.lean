@@ -19,12 +19,11 @@ and their associated spaces `p_U = U × |Δ⁰|` and `p_V = V × |Δ⁰|` over `
      sections over `[0, 1)` are nonempty, while its sections over `(0, 1]` and over `I` are empty;
    - symmetrically, for `p_V`, sections over `(0, 1]` are nonempty, while sections over `[0, 1)`
      are empty.
-3. There is no morphism `p_U ⟶ p_V` (nor `p_V ⟶ p_U`) in `Over I`, and the induced sheaves
-   `singSheafFunctor X` on `p_U` and `p_V` are distinct (non-equivalent) objects of `Shv(I)`.
+3. The images of `p_U` and `p_V` under `singSheafFunctor X` are distinct vertices of `Shv(I)`
+   (`singSheafFunctor_separates_left_right`).
 4. We also witness the unconditional basis-sheaf equivalence
-   `trivialKanFibrations_paracompactSheafBasisRestriction X`, the compatibility
-   `singSheafFunctor_comp_restriction X`, and the categorical-equivalence invariance of
-   `IsInfinityTopos`.
+   `trivialKanFibrations_paracompactSheafBasisRestriction X` and the compatibility
+   `singSheafFunctor_comp_restriction X`.
 -/
 
 open CategoryTheory Convexity EnrichedCategory HigherToposTheory HomotopicalAlgebra Limits

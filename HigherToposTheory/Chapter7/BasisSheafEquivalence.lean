@@ -8,6 +8,7 @@ public import HigherToposTheory.Chapter7.SheafBasisEquivalences
 
 import all HigherToposTheory.Chapter7.BasisSheaves
 import all HigherToposTheory.Chapter7.CoherentSpaceSheaves
+import HigherToposTheory.Chapter2.CartesianFiberSequences
 import HigherToposTheory.Chapter4.CategoricalEquivalenceConverse
 import HigherToposTheory.Chapter4.FullSubcategoryFactorization
 import HigherToposTheory.Chapter4.FullVertexImageFunctor
@@ -337,19 +338,6 @@ theorem categoricalEquivalences_sheafBasisRestriction {B : Set (Opens X)}
   rw [trivialKanFibrations_eq_rlp_monomorphisms] at hTriv
   exact SSet.categoricalEquivalence_of_rlp_monomorphisms hTriv
 
-/-- Every trivial Kan fibration admits a section. -/
-private theorem exists_trivialKanSection {A B : SSet.{u}} {p : A ⟶ B}
-    (hp : trivialKanFibrations p) : ∃ s : B ⟶ A, s ≫ p = 𝟙 B := by
-  rw [trivialKanFibrations_eq_rlp_monomorphisms] at hp
-  let botB : B.Subcomplex := ⊥
-  have hMono : monomorphisms SSet botB.ι := inferInstanceAs (Mono botB.ι)
-  have : HasLiftingProperty botB.ι p := hp _ hMono
-  let fromBot : (botB : SSet.{u}) ⟶ A :=
-    { app := fun _ ↦ TypeCat.ofHom fun x ↦ x.2.elim
-      naturality := fun _ _ _ ↦ by apply ConcreteCategory.hom_ext; intro x; exact x.2.elim }
-  have hSq : CommSq fromBot botB.ι p (𝟙 B) := ⟨by ext n x; exact x.2.elim⟩
-  exact ⟨hSq.lift, hSq.fac_right⟩
-
 /-- A chosen section `basisSheaves B C ⟶ Shv(X; C)` of `sheafBasisRestriction`, extending basis
 sheaves by pointwise right Kan extension. -/
 def basisSheafExtension {B : Set (Opens X)}
@@ -358,7 +346,7 @@ def basisSheafExtension {B : Set (Opens X)}
     (hLim : ∀ (U : Opens X) (d : nerve (posetSubBelow (· ∈ B) U)ᵒᵖ ⟶ C),
       ∃ q : simplicialLeftCone _ ⟶ C, simplicialLeftConeDiagram.app _ ≫ q = d ∧ IsLimitDiagram q) :
     (basisSheaves B C : SSet.{u}) ⟶ (sheavesOfSpace X C : SSet.{u}) :=
-  (exists_trivialKanSection
+  (exists_section_of_trivialKanFibrations
     (trivialKanFibrations_sheafBasisRestriction hB hinf C hLim)).choose
 
 @[reassoc (attr := simp)]
@@ -368,7 +356,7 @@ theorem basisSheafExtension_comp_restriction {B : Set (Opens X)}
     (hLim : ∀ (U : Opens X) (d : nerve (posetSubBelow (· ∈ B) U)ᵒᵖ ⟶ C),
       ∃ q : simplicialLeftCone _ ⟶ C, simplicialLeftConeDiagram.app _ ≫ q = d ∧ IsLimitDiagram q) :
     basisSheafExtension hB hinf C hLim ≫ sheafBasisRestriction hinf C = 𝟙 _ :=
-  (exists_trivialKanSection
+  (exists_section_of_trivialKanFibrations
     (trivialKanFibrations_sheafBasisRestriction hB hinf C hLim)).choose_spec
 
 /-- The section `basisSheafExtension : basisSheaves B C ⟶ Shv(X; C)` is a categorical
