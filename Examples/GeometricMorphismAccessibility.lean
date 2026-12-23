@@ -1,6 +1,8 @@
 module
 
 import HigherToposTheory.Chapter6.GeometricMorphismAccessibility
+import HigherToposTheory.Chapter6.SliceTopoi
+import HigherToposTheory.Chapter6.ToposFibrations
 import HigherToposTheory.Chapter7.InfinityToposPoints
 
 /-!
@@ -14,7 +16,7 @@ functor is a point, so the statement is not empty.
 -/
 
 open CategoryTheory Opposite SSet HigherToposTheory
-open LeanFormalizations.Quasicategories
+open LeanFormalizations.Quasicategories hiding IsKappaFiltered
 open scoped Simplicial
 
 universe u
@@ -36,7 +38,8 @@ example {X : SSet.{u + 1}} (hX : IsInfinityTopos.{u, u + 1} X) :
 example : (functorSimplicialSetVertexEquiv spaces.{u} spaces.{u}).symm (𝟙 _) ∈
     (funInverseImages.{u, u + 1} spaces.{u} spaces.{u}).obj (op ⦋0⦌) :=
   (mem_funInverseImages_symm_iff_preservesSmallColimits_and_isLeftExact isInfinityTopos_spaces
-    isInfinityTopos_spaces _).2 ⟨fun c hc ↦ hc, by
-      have := isInfinityTopos_spaces.{u}.quasicategory_ambient
-      exact (isLeftExact_iff_preservesFiniteLimitDiagrams
-        isInfinityTopos_spaces.{u}.admitsFiniteColimits_op _).2 fun _ _ c hc ↦ hc⟩
+    isInfinityTopos_spaces _).2 ⟨fun _ hc ↦ hc,
+      have := IsInfinityTopos.quasicategory_ambient isInfinityTopos_spaces.{u}
+      (isLeftExact_iff_preservesFiniteLimitDiagrams
+        (IsInfinityTopos.admitsFiniteColimits_op isInfinityTopos_spaces.{u}) _).2
+          fun _ _ _ hc ↦ hc⟩
