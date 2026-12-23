@@ -824,6 +824,7 @@ public import HigherToposTheory.Chapter6.GroupoidObjectLeftHorns
 public import HigherToposTheory.Chapter6.TerminalShiftGroupoidCriterion
 public import HigherToposTheory.Chapter6.SemiSimplexCofinality
 public import HigherToposTheory.Chapter6.SemiSimplexCoskeletal
+public import HigherToposTheory.Chapter6.SemisimplicialObjects
 public import HigherToposTheory.Chapter6.OrdinarySimplicialObjects
 public import HigherToposTheory.Chapter6.SimplicialCoskeleton
 public import HigherToposTheory.Chapter6.SimplicialObjectFaceSquare
