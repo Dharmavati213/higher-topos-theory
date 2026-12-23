@@ -130,9 +130,9 @@ theorem IsInfinityTopos.isIndAccessible_and_universal_and_effective {X : SSet.{u
   have : X.Quasicategory := IsInfinityTopos.quasicategory_ambient.{u, u + 1} hX
   isSemitopos_iff_isIndAccessible.1 (IsInfinityTopos.isSemitopos.{u, u + 1} hX)
 
-/-- **HTT Remark 6.2.3.3** with the literal definition in the conclusion: if `X` is a semitopos, then
-the overcategory `X_{/x}` satisfies the conditions of HTT Definition 6.2.3.1 for every object `x`.
-The hypothesis is also equivalent to the literal one, by `isSemitopos_iff_isIndAccessible`. -/
+/-- **HTT Remark 6.2.3.3** with the literal definition in the conclusion: if `X` is a semitopos,
+then the overcategory `X_{/x}` satisfies the conditions of HTT Definition 6.2.3.1 for every object
+`x`. The hypothesis is also equivalent to the literal one, by `isSemitopos_iff_isIndAccessible`. -/
 theorem IsSemitopos.isIndAccessible_and_universal_and_effective_simplicialOvercategory
     {X : SSet.{u + 1}} [X.Quasicategory] (hX : IsSemitopos.{u, u + 1} X) (x : X _⦋0⦌) :
     let Y := HigherToposTheory.simplicialOvercategory (SSet.const x : (Δ[0] : SSet.{u + 1}) ⟶ X)
