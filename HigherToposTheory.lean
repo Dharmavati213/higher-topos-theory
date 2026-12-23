@@ -1673,3 +1673,7 @@ public import HigherToposTheory.Chapter6.SphereHomotopyGroupsInfinityTopos
 public import HigherToposTheory.Chapter6.SphereHomotopyGroupsInverseImage
 public import HigherToposTheory.Chapter6.SphereHomotopyGroupsZero
 public import HigherToposTheory.Chapter7.ProperGeometricMorphisms
+public import HigherToposTheory.Chapter7.MonomorphismPullbackSquares
+public import HigherToposTheory.Chapter7.CoherentNerveMonomorphisms
+public import HigherToposTheory.Chapter7.RTopMonomorphisms
+public import HigherToposTheory.Chapter7.ClosedSubtoposFiberProduct
