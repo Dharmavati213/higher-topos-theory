@@ -9,8 +9,8 @@ import HigherToposTheory.Chapter7.ToposShape.SheafShape
 /-!
 # Shapes of an interval, of two points and of the empty space
 
-* The shape of the unit interval is the final pro-space, and the projection of the unit square to the
-  interval is a shape equivalence.
+* The shape of the unit interval is the final pro-space, and the projection of the unit square to
+  the interval is a shape equivalence.
 * Sheaves of spaces on two points are pairs of spaces. The shape of this ∞-topos is not the final
   pro-space, and the map from two points to one point is not a shape equivalence.
 * The shape of the empty space is not the final pro-space.
@@ -44,7 +44,8 @@ theorem isShapeEquivalence_projection : IsShapeEquivalence
       hasTrivialSheafShape_unitInterval)
 
 /-- The ∞-topos of pairs of spaces, that is, of sheaves of spaces on two points. -/
-noncomputable abbrev pairs : GeometricMorphism.{0, 1} (∏ᶜ fun _ : ULift.{1} Bool ↦ spaces.{0}) spaces.{0} :=
+noncomputable abbrev pairs :
+    GeometricMorphism.{0, 1} (∏ᶜ fun _ : ULift.{1} Bool ↦ spaces.{0}) spaces.{0} :=
   powerMorphism (ULift.{1} Bool)
 
 example : ¬ Nonempty (HomotopyCategory.mk (toposShape pairs) ≅ finalProSpace) :=

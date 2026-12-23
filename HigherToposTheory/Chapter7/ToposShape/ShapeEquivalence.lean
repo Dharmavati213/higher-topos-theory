@@ -79,6 +79,15 @@ def shapeIso (q q' : GeometricMorphism.{u, u + 1} X spaces.{u}) :
   inv_hom_id := (shapeMap_comp _ _ _ _ _).trans
     (shapeMap_id q' (areHomotopic_of_eq (Category.id_comp _)))
 
+/-- `shapeIso q q'` is the morphism of shapes of the identity, for the choices `q'` and `q`. -/
+theorem shapeIso_hom (q q' : GeometricMorphism.{u, u + 1} X spaces.{u}) :
+    (shapeIso q q').hom = shapeMap (identityMorphism q.sourceTopos) q' q := by rfl
+
+/-- The inverse of `shapeIso q q'` is the morphism of shapes of the identity, for the choices `q`
+and `q'`. -/
+theorem shapeIso_inv (q q' : GeometricMorphism.{u, u + 1} X spaces.{u}) :
+    (shapeIso q q').inv = shapeMap (identityMorphism q.sourceTopos) q q' := by rfl
+
 variable (p : GeometricMorphism.{u, u + 1} Y X)
 
 /-- The morphisms of shapes for different choices of the geometric morphisms to `𝒮` correspond to

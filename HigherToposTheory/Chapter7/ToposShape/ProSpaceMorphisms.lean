@@ -18,7 +18,8 @@ the morphisms from `F` to `G` in the homotopy category of `Fun(𝒮, 𝒮)`. The
 
 * `opHomEquiv`: morphisms in the homotopy category of the opposite of an ∞-category.
 * `proHomEquiv`: the description of the morphisms of pro-spaces, with `proHomEquiv_id` and
-  `proHomEquiv_comp`.
+  `proHomEquiv_comp`. By `proHomEquiv_homMk`, the class of a natural transformation `e` goes to the
+  class of `e`, seen as an edge of `Pro(𝒮)` in the opposite direction.
 * `nonempty_proVertex_iso_iff`: two pro-spaces are equivalent if and only if they are equivalent as
   functors.
 -/
@@ -98,6 +99,39 @@ def proHomEquiv (hF : IsProSpace F) (hG : IsProSpace G) :
     (HomotopyCategory.mk (proVertex G hG) ⟶ HomotopyCategory.mk (proVertex F hF)) :=
   (fullyFaithful_ι.homEquiv (X := .mk (proSpaceFunctorVertex F hF))
     (Y := .mk (proSpaceFunctorVertex G hG))).symm.trans (opHomEquiv _ _)
+
+/-- A natural transformation between functors which represent pro-spaces, as an edge of the full
+subcategory of `Fun(𝒮, 𝒮)` on these functors. -/
+@[expose] def proSpaceEdge (hF : IsProSpace F) (hG : IsProSpace G)
+    (e : Edge (functionSpaceVertexEquiv _ _ F) (functionSpaceVertexEquiv _ _ G)) :
+    Edge (proSpaceFunctorVertex F hF) (proSpaceFunctorVertex G hG) where
+  edge := ⟨e.edge, by
+    intro v
+    obtain ⟨i, rfl⟩ : ∃ i, v = SimplexCategory.δ i := by
+      refine ⟨(v.toOrderHom 0).rev, SimplexCategory.Hom.ext_zero_left _ _ ?_⟩
+      generalize v.toOrderHom 0 = j
+      fin_cases j <;> rfl
+    fin_cases i
+    · exact (congrArg (fun x ↦ proSpaceObjects (HomotopyCategory.mk x)) e.tgt_eq).mpr
+        ((mem_fullSubcategory_obj_zero _ _).1 (proSpaceFunctorVertex G hG).2)
+    · exact (congrArg (fun x ↦ proSpaceObjects (HomotopyCategory.mk x)) e.src_eq).mpr
+        ((mem_fullSubcategory_obj_zero _ _).1 (proSpaceFunctorVertex F hF).2)⟩
+  src_eq := Subtype.ext e.src_eq
+  tgt_eq := Subtype.ext e.tgt_eq
+
+/-- The inclusion of the full subcategory maps `proSpaceEdge hF hG e` to `e`. -/
+theorem proSpaceEdge_map_ι (hF : IsProSpace F) (hG : IsProSpace G)
+    (e : Edge (functionSpaceVertexEquiv _ _ F) (functionSpaceVertexEquiv _ _ G)) :
+    (proSpaceEdge hF hG e).map proSpaceFunctors.{u}.ι = e := rfl
+
+/-- **The value of `proHomEquiv` at a natural transformation.** The morphism of pro-spaces given by
+the class of a natural transformation `e` from `F` to `G` is the class of `e`, seen as an edge from
+`G` to `F` in the opposite `Pro(𝒮)`. -/
+theorem proHomEquiv_homMk (hF : IsProSpace F) (hG : IsProSpace G)
+    (e : Edge (functionSpaceVertexEquiv _ _ F) (functionSpaceVertexEquiv _ _ G)) :
+    proHomEquiv hF hG (homMk e) = homMk (opEdge (proSpaceEdge hF hG e)) := by
+  refine (congrArg (opHomEquiv _ _) ?_).trans (opHomEquiv_homMk _)
+  exact fullyFaithful_ι.preimage_map (homMk (proSpaceEdge hF hG e))
 
 /-- `proHomEquiv` preserves identities. -/
 theorem proHomEquiv_id (hF : IsProSpace F) : proHomEquiv hF hF (𝟙 _) = 𝟙 _ := by

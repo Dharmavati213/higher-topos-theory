@@ -38,7 +38,10 @@ noncomputable section
 open ClosedComplementLocality
 
 /-- A functor between ∞-categories is accessible if it is `κ`-continuous for some small regular
-cardinal `κ`: the source has small `κ`-filtered colimits and the functor preserves them. -/
+cardinal `κ`: the source has small `κ`-filtered colimits and the functor preserves them.
+HTT Definition 5.4.2.5 also assumes that the source is an accessible ∞-category. This is not part of
+the definition here. It holds for the source `𝒮`, the only case used for pro-spaces, by HTT Example
+5.4.2.7. -/
 @[expose] def IsAccessibleFunctor {C D : SSet.{v}} (F : C ⟶ D) : Prop :=
   ∃ κ : Cardinal.{u}, IsKappaContinuousOfSize F κ
 

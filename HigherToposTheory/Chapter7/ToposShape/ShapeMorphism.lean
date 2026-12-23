@@ -32,7 +32,8 @@ geometric morphisms `qX` and `qY` to `𝒮`.
 
 * `shapeClass_eq_unit`: if `qY` is the composite of `p` and `qX`, then the morphism of shapes is
   given by the transformation `q_* q^* ⟶ q_* p_* p^* q^*` obtained from any unit of `p^* ⊣ p_*`.
-  `exists_shapeClass_eq_homMk` describes its values.
+  `exists_shapeClass_eq_homMk` describes its values. `shapeMap_eq_unit` and
+  `exists_shapeMap_eq_homMk` are the same statements in `Pro(𝒮)`.
 * `shapeMap_comp`, `shapeMap_id`: compatibility with composition and identities.
 * `shapeMap_congr`: homotopic geometric morphisms induce the same morphism.
 
@@ -246,6 +247,12 @@ def shapeClass : functorClass (qX.inverseImage ≫ qX.pushforward) ⟶
 def shapeMap : HomotopyCategory.mk (toposShape qY) ⟶ HomotopyCategory.mk (toposShape qX) :=
   proHomEquiv (isProSpace_shapeFunctor qX) (isProSpace_shapeFunctor qY) (shapeClass p qX qY)
 
+/-- `shapeMap` is the morphism of pro-spaces which corresponds to `shapeClass` under
+`proHomEquiv`. -/
+theorem shapeMap_eq_proHomEquiv : shapeMap p qX qY =
+    proHomEquiv (isProSpace_shapeFunctor qX) (isProSpace_shapeFunctor qY) (shapeClass p qX qY) := by
+  rfl
+
 /-- The morphism of shapes is an equivalence if and only if the underlying natural transformation
 is. -/
 theorem isIso_shapeMap_iff : IsIso (shapeMap p qX qY) ↔ IsIso (shapeClass p qX qY) :=
@@ -331,6 +338,29 @@ theorem exists_shapeClass_eq_homMk [X.Quasicategory] [Y.Quasicategory]
     evalAtVertex_app_functionSpaceVertexEquiv (𝟙 X) k
   exact h₁.trans (h₂.trans (congrArg (qX.pushforward.app (op ⦋1⦌))
     (h₃.trans (congrArg (fun z ↦ (η.component z).edge) h₄))))
+
+/-- **HTT Remark 7.1.6.5.** Let `η` be any unit of `p^* ⊣ p_*`. The morphism of shapes
+`Sh(Y) ⟶ Sh(X)` with respect to the geometric morphisms `p ≫ q` and `q` corresponds to the
+transformation `q_* q^* ⟶ q_* p_* p^* q^*` obtained from `η` by composition with `q^*` and `q_*`. -/
+theorem shapeMap_eq_unit [X.Quasicategory] [Y.Quasicategory]
+    (η : AdjunctionUnitTransformation p.inverseImage p.pushforward) (hη : η.IsUnit) :
+    shapeMap p qX (p.comp qX) =
+      proHomEquiv (isProSpace_shapeFunctor qX) (isProSpace_shapeFunctor (p.comp qX))
+        ((mapHomotopyCategory ((pre qX.inverseImage).app spaces.{u})).map
+          ((mapHomotopyCategory ((ihom X).map qX.pushforward)).map (unitClass η))) :=
+  congrArg _ (shapeClass_eq_unit p qX η hη)
+
+/-- **HTT Remark 7.1.6.5, with values.** The morphism of shapes `Sh(Y) ⟶ Sh(X)` is the class of an
+edge of `Pro(𝒮)` which is the opposite of a natural transformation `q_* q^* ⟶ q_* p_* p^* q^*`. The
+value of this transformation at a space `K` is `q_*` of the unit of `p^* ⊣ p_*` at `q^* K`. -/
+theorem exists_shapeMap_eq_homMk [X.Quasicategory] [Y.Quasicategory]
+    (η : AdjunctionUnitTransformation p.inverseImage p.pushforward) (hη : η.IsUnit) :
+    ∃ e, shapeMap p qX (p.comp qX) = HomotopyCategory.homMk (opEdge (proSpaceEdge
+        (isProSpace_shapeFunctor qX) (isProSpace_shapeFunctor (p.comp qX)) e)) ∧
+      ∀ K : spaces.{u} _⦋0⦌, (e.map (evalAtVertex K spaces.{u})).edge =
+        ((η.component (qX.inverseImage.app (op ⦋0⦌) K)).map qX.pushforward).edge := by
+  obtain ⟨e, he, h⟩ := exists_shapeClass_eq_homMk p qX η hη
+  exact ⟨e, (congrArg _ he.symm).trans (proHomEquiv_homMk _ _ e), h⟩
 
 end Maps
 
