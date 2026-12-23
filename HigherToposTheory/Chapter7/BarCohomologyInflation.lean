@@ -65,6 +65,13 @@ def barQuotientMap (q : G →* H) : Rep.barComplex R G ⟶
 theorem barQuotientMap_f (q : G →* H) (n : ℕ) :
     (barQuotientMap (R := R) q).f n = barMapComponent q n := rfl
 
+/- The following basis computation adapts the local proof in Mathlib's
+`Rep.barComplex.d_comp_diagonalSuccIsoFree_inv_eq`, at the pinned revision
+https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RepresentationTheory/Homological/Resolution.lean.
+Copyright (c) 2022 Amelia Livingston. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Amelia Livingston.
+-/
 set_option backward.isDefEq.respectTransparency false in
 /-- The native bar-to-standard comparison on a basis element. This extracts the
 basis computation used in Mathlib's `Rep.barComplex.d_comp_diagonalSuccIsoFree_inv_eq`. -/
