@@ -13,7 +13,8 @@ import all HigherToposTheory.Chapter4.StrongRetractionColimit
 Coproducts of copies of the ∞-topos of spaces in `RTop`.
 
 - A coproduct of a nonempty small family of copies has homotopy dimension at most `0` and not at
-  most `-1`. A coproduct of the empty family has homotopy dimension at most `-1`.
+  most `-1`. A coproduct of the empty family has homotopy dimension at most `-1`
+  (this is used in the next item and is not a separate statement).
 - So the ∞-topos of spaces is not a coproduct of the empty family: it is not an initial object of
   `RTop`.
 - The hypothesis on the diagram can be met: the constant cone on one copy is a coproduct diagram.

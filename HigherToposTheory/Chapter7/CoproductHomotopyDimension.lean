@@ -28,8 +28,9 @@ and the empty family are included.
 
 The proof compares `X` with the product `∏ X_α` of the underlying ∞-categories
 (`IsCoproductDiagram.exists_equivalence_pi`), for which the statement is
-`IsInfinityTopos.hasHomotopyDimensionLE_pi_iff`. The source uses the antiequivalence of `RTop` and
-`LTop` and [HTT Proposition 6.3.2.1](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=621). The
+`IsInfinityTopos.hasHomotopyDimensionLE_pi_iff`. The source gives no
+argument; the expected one is the antiequivalence of `RTop` and `LTop` with
+[HTT Proposition 6.3.2.1](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=621). The
 comparison only needs the homotopy categories, where the antiequivalence is explicit: a homotopy
 class of geometric morphisms is a homotopy class of direct images, and also a homotopy class of
 inverse images, with composition reversed. By the adjoint functor theorem, an inverse image `Y ⟶ X`

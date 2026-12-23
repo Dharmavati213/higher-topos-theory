@@ -3,8 +3,8 @@ module
 import HigherToposTheory.Chapter7.CoproductHomotopyDimension
 
 /-!
-Narrow import test for HTT Remark 7.2.1.5: the public names, and the edges of `RTop` given by the
-geometric morphisms to a product, seen from a module that imports only the final file.
+Narrow import test for HTT Remark 7.2.1.5: the public names, seen from a module that imports only
+the final file.
 -/
 
 open CategoryTheory Limits Opposite SSet HigherToposTheory
