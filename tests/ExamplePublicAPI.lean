@@ -1477,3 +1477,17 @@ example : List Lean.Name :=
     ``isRightAnodyne_of_section_fixedHomotopy,
     ``exists_fiberwiseHomotopy_section_not_leftAnodyne,
     ``exists_fiberwiseHomotopy_section_not_rightAnodyne]
+
+-- BarCohomologyInflation
+example : List Lean.Name :=
+  [``BarCohomologyInflation.barMapComponent,
+    ``BarCohomologyInflation.barMapComponent_single,
+    ``BarCohomologyInflation.barQuotientMap,
+    ``BarCohomologyInflation.barQuotientMap_f,
+    ``BarCohomologyInflation.barIsoStandard_single,
+    ``BarCohomologyInflation.barAugmentation_single,
+    ``BarCohomologyInflation.barQuotientMap_augmentation,
+    ``BarCohomologyInflation.pullbackHomCochains,
+    ``BarCohomologyInflation.pullbackHomCochains_f_apply,
+    ``BarCohomologyInflation.inhomogeneousCochainsIso_natural,
+    ``BarCohomologyInflation.barHomologyIso_natural]
