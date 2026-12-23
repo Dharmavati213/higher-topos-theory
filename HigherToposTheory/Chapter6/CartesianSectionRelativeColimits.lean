@@ -453,21 +453,48 @@ edges to the cone point; HTT Proposition 2.4.4.2 makes them equivalences. -/
           (cartesianConeSectionVertex p hp s hs hcart) g) →
         HasSimplicialHomotopyInverse (colimitMappingSpaceComposition s x)
 
+/-- **The comparison step of HTT Lemma 6.3.3.6 for one transport.** A weaker form of
+`CartesianSectionMappingComparison`: for every vertex `x` of `X` over the cone point, *some*
+Cartesian section `g` with value `x` at the cone point makes the comparison `θ` a homotopy
+equivalence whenever the restriction `θ₀ : Map_{C̄}(s̄, g) ⟶ Map_C(s, g|_K)` is one.
+`cartesianSectionMappingComparisonAt_of_comparison` derives it from
+`CartesianSectionMappingComparison` and `exists_cartesianConeSection_value`. -/
+@[expose] def CartesianSectionMappingComparisonAt : Prop :=
+  ∀ {K X : SSet.{u}} [K.Quasicategory] [X.Quasicategory] (p : X ⟶ simplicialRightCone K)
+    (hp : IsCartesianFibration p) (s : simplicialRightCone K ⟶ X) (hs : s ≫ p = 𝟙 _)
+    (hcart : ∀ e : (Δ[1] : SSet.{u}) ⟶ simplicialRightCone K, IsCartesianEdge p (e ≫ s))
+    (x : X _⦋0⦌) (hx : p.app (op ⦋0⦌) x = simplicialRightConeVertex K),
+    ∃ g : (MarkedSSet.flatMapOver (MarkedSSet.sharpDiagram (𝟙 (simplicialRightCone K)))
+      (coneNaturalFibration p hp) : SSet.{u}) _⦋0⦌,
+      (MarkedSSet.flatMapOverPrecomp (rightConePointSection K) (coneNaturalFibration p hp)).app
+          (op ⦋0⦌) g = coneVertexSectionVertex p hp x hx ∧
+        (HasSimplicialHomotopyInverse (rightMappingSpaceMap (cartesianConeSectionRestriction p hp)
+            (cartesianConeSectionVertex p hp s hs hcart) g) →
+          HasSimplicialHomotopyInverse (colimitMappingSpaceComposition s x))
+
+/-- The comparison step for every transport implies it for one transport. -/
+theorem cartesianSectionMappingComparisonAt_of_comparison
+    (H : CartesianSectionMappingComparison.{u}) : CartesianSectionMappingComparisonAt.{u} := by
+  intro K X _ _ p hp s hs hcart x hx
+  obtain ⟨g, hg⟩ := exists_cartesianConeSection_value p hp x hx
+  exact ⟨g, hg, H p hp s hs hcart x hx g hg⟩
+
 /-- **HTT Lemma 6.3.3.6, for a quasicategory `K`, given the comparison step.** Let
 `p : X ⟶ K ⋆ Δ⁰` be a Cartesian fibration classified by a colimit diagram
 `p̄ : K ⋆ Δ⁰ ⟶ Cat∞ᵒᵖ`, and let `s` be a Cartesian section of `p`. Assuming
-`CartesianSectionMappingComparison`, `s` is a `p`-colimit diagram.
+`CartesianSectionMappingComparisonAt` (implied by `CartesianSectionMappingComparison`, see
+`cartesianSectionMappingComparisonAt_of_comparison`), `s` is a `p`-colimit diagram.
 
 The proof follows the printed proof. HTT Proposition 3.3.3.1
 (`isColimitDiagram_iff_cartesianSectionRestriction`) makes the restriction `C̄ ⟶ C` of Cartesian
 sections a categorical equivalence, hence fully faithful, so `θ₀` is an equivalence for every
 pair of Cartesian sections. For each vertex `x` over the cone point,
-`exists_cartesianConeSection_value` transports `x` to a Cartesian section `g`, the comparison
-step then makes `θ` an equivalence, and `isPRelativeColimitDiagram_coneSection_iff` concludes. The printed statement
+the comparison step supplies a Cartesian section `g` with value `x` at the cone point
+(`exists_cartesianConeSection_value` is the transport) and makes `θ` an equivalence, and `isPRelativeColimitDiagram_coneSection_iff` concludes. The printed statement
 allows `K` to be any simplicial set and reduces to this case by HTT Corollary 3.3.1.2; that
 reduction is not carried out here. -/
 theorem isPRelativeColimitDiagram_of_isCartesianSection_of_comparison
-    (H : CartesianSectionMappingComparison.{u + 1}) {K X : SSet.{u + 1}} [K.Quasicategory]
+    (H : CartesianSectionMappingComparisonAt.{u + 1}) {K X : SSet.{u + 1}} [K.Quasicategory]
     (pbar : simplicialRightCone K ⟶ catInfinity.{u}.op) (hpbar : IsColimitDiagram pbar)
     (p : X ⟶ simplicialRightCone K) (hp : IsCartesianFibration p)
     (hcl : CartesianFibrationClassifiedBy (coneNaturalFibration p hp) pbar)
@@ -491,8 +518,8 @@ theorem isPRelativeColimitDiagram_of_isCartesianSection_of_comparison
   have hmap :=
     (SimplicialMap.isFullyFaithful_iff_hasSimplicialHomotopyInverse_rightMappingSpaceMap _).1 hff
   refine (@isPRelativeColimitDiagram_coneSection_iff K X _ _ p hp.1 s hs).2 fun x hx ↦ ?_
-  obtain ⟨g, hg⟩ := exists_cartesianConeSection_value p hp x hx
-  exact H p hp s hs hcart x hx g hg (hmap _ g)
+  obtain ⟨g, -, hθ⟩ := H p hp s hs hcart x hx
+  exact hθ (hmap _ g)
 
 end Printed
 

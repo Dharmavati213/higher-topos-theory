@@ -1536,11 +1536,21 @@ example : List Lean.Name :=
     ``limitValueSectionsIso_hom,
     ``limitCartesianSectionsIso]
 
+-- CartesianConeTransport (toward the comparison step of HTT 6.3.3.6)
+example : List Lean.Name :=
+  [``CartesianConeTransport.isPullback_flatMapOverPrecomp,
+    ``CartesianConeTransport.trivialKanFibrations_toF,
+    ``CartesianConeTransport.trivialKanFibrations_toΓ,
+    ``CartesianConeTransport.hasSimplicialHomotopyInverse_resF,
+    ``CartesianConeTransport.isLeftFibration_fatFiberPost]
+
 -- CartesianSectionRelativeColimits (toward HTT 6.3.3.6)
 example : List Lean.Name :=
   [``isPRelativeColimitDiagram_coneSection_iff,
     ``isPRelativeColimitDiagram_of_isCartesianSection_of_comparison,
     ``CartesianSectionMappingComparison,
+    ``CartesianSectionMappingComparisonAt,
+    ``cartesianSectionMappingComparisonAt_of_comparison,
     ``exists_cartesianConeSection_value,
     ``coneVertexSection,
     ``coneVertexSectionVertex,
