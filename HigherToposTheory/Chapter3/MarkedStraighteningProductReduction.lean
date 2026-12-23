@@ -1251,12 +1251,12 @@ theorem coherentMarkedStraighteningProductComparison_cartesianEquivalence_left
           MarkedSimplicialPresheafDiagram.component_id, tensorHom_id] at h
         exact h }
   exact MarkedSSet.absoluteCartesianEquivalences_markedOver_of_edge η
-    (fun {A C} i hi ↦ MarkedSimplicialPresheafDiagram.projectiveCofibrations_component_cofibration
+    (fun {A C} i hi ↦ MarkedSimplicialPresheafDiagram.cofibration_app_of_projectiveCofibrations
       (coherentMarkedStraightening_map_projectiveCofibration _
         ((MarkedSSet.exteriorProduct M').map i)
         (cofibrations_whiskerRight i.left hi M'.left)) x)
     (fun {A C} i hi ↦ cofibrations_whiskerRight _
-      (MarkedSimplicialPresheafDiagram.projectiveCofibrations_component_cofibration
+      (MarkedSimplicialPresheafDiagram.cofibration_app_of_projectiveCofibrations
         (coherentMarkedStraightening_map_projectiveCofibration _ i hi) x.1) K)
     (fun {A C} i hi ↦ (MarkedSimplicialPresheafDiagram.projectiveTrivialCofibrations_component
       (coherentMarkedStraightening_map_projectiveTrivialCofibration _
@@ -1310,12 +1310,12 @@ theorem coherentMarkedStraighteningProductComparison_cartesianEquivalence_right
   let : PreservesColimitsOfSize.{u, u} (MonoidalCategory.tensorLeft K) :=
     (ihom.adjunction K).leftAdjoint_preservesColimits
   exact MarkedSSet.absoluteCartesianEquivalences_markedOver_of_edge η
-    (fun {A C} i hi ↦ MarkedSimplicialPresheafDiagram.projectiveCofibrations_component_cofibration
+    (fun {A C} i hi ↦ MarkedSimplicialPresheafDiagram.cofibration_app_of_projectiveCofibrations
       (coherentMarkedStraightening_map_projectiveCofibration _
         ((markedExteriorProductRightFunctor M).map i)
         (cofibrations_whiskerLeft M.left i.left hi)) x)
     (fun {A C} i hi ↦ cofibrations_whiskerLeft K _
-      (MarkedSimplicialPresheafDiagram.projectiveCofibrations_component_cofibration
+      (MarkedSimplicialPresheafDiagram.cofibration_app_of_projectiveCofibrations
         (coherentMarkedStraightening_map_projectiveCofibration _ i hi) x.2))
     (fun {A C} i hi ↦ (MarkedSimplicialPresheafDiagram.projectiveTrivialCofibrations_component
       (coherentMarkedStraightening_map_projectiveTrivialCofibration _

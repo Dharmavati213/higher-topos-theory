@@ -1124,9 +1124,8 @@ example : List Lean.Name :=
     ``HigherToposTheory.markedSSetOverProductMap,
     ``HigherToposTheory.markedStraighteningProductPointComparison,
     ``HigherToposTheory.markedStraighteningProductPointComparison_cartesianEquivalence,
-    ``HigherToposTheory.markedStraighteningProductPointComparison_natural_right,
-    ``HigherToposTheory.coherentMarkedStraightening_map_cartesianEquivalence,
-    ``HigherToposTheory.MarkedSSet.absoluteCartesianEquivalences_flat_map]
+    ``HigherToposTheory.markedStraighteningProductPointComparison_natural_right]
+
 -- DuggerPresheafPresentation
 example : List Lean.Name :=
   [ ``HigherToposTheory.WeakExponentialLimit.cofReplacement

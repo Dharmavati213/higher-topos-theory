@@ -2910,7 +2910,7 @@ theorem coherentMarkedStraighteningProductComparison_flat_flat_v₀v₀ :
     have hMonoD : Mono ((Over.forget (MarkedSSet.sharp.obj ((Δ[1] : SSet.{u}) ⊗ Δ[1]))).map
         diagToTriSigma1.{u}).hom :=
       show Mono (stdSimplex.δ (1 : Fin 3)) from inferInstance
-    exact MarkedSimplicialPresheafDiagram.projectiveCofibrations_component_cofibration
+    exact MarkedSimplicialPresheafDiagram.cofibration_app_of_projectiveCofibrations
       (coherentMarkedStraightening_map_projectiveCofibration extL diagToTriSigma1
         ((MarkedSSet.cofibrations_iff _).2 hMonoD)) p00
   have hCofR : MarkedSSet.cofibrations (MarkedSSet.flat.map (stdSimplex.δ (1 : Fin 3))) :=
