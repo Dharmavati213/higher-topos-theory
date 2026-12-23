@@ -1,5 +1,6 @@
 module
 
+public import HigherToposTheory.Chapter6.CotopologicalLocalizations
 public import HigherToposTheory.Chapter6.LocalizationIntersection
 public import HigherToposTheory.Chapter7.LeftExactReflectionIntersections
 public import HigherToposTheory.Chapter7.ColouredWellOrder
@@ -40,19 +41,25 @@ elements of each colour are cofinal and `κ`-filtered, which is the cofinality a
   (the last step of (b)).
 * `IsLocalizationEndofunctor.exists_isLeftExactReflection`: a left exact localization
   endofunctor gives a left exact reflection onto its essential image.
-* `IsLeftExactReflection.isAccessibleLeftExactLocalization`: conversely, a left exact reflection
-  onto a full subcategory closed under `κ`-filtered colimits gives an accessible left exact
-  localization endofunctor with that essential image.
+* `IsLeftExactReflection.isAccessibleLeftExactLocalizationEndofunctor`: conversely, a left exact
+  reflection onto a full subcategory closed under `κ`-filtered colimits gives an accessible left
+  exact localization endofunctor with that essential image.
 * `isColimitDiagram_comp_fullSubcategory_ι`: the inclusion of a full subcategory closed under
   `κ`-filtered colimits preserves them.
-* `exists_isAccessibleLeftExactLocalization_localizationIntersection`: HTT Lemma 6.3.3.4,
+* `exists_isAccessibleLeftExactLocalizationEndofunctor_localizationIntersection`: HTT Lemma 6.3.3.4,
   including "in particular an ∞-topos". The printed proof uses that filtered colimits
   in `X` are left exact (HTT Example 7.3.4.7). For an arbitrary ambient universe this enters as
   the explicit hypothesis `HasLeftExactFilteredColimits X`, exactly the printed statement of
   Example 7.3.4.7 for `X`.
-* `exists_isAccessibleLeftExactLocalization_localizationIntersection_of_isInfinityTopos`: HTT
-  Lemma 6.3.3.4 without that hypothesis, for an ∞-topos `X` with `IsInfinityTopos.{u, v} X` in
+* `exists_isAccessibleLeftExactLocalizationEndofunctor_localizationIntersection_of_isInfinityTopos`:
+  HTT Lemma 6.3.3.4 without that hypothesis, for an ∞-topos `X` with `IsInfinityTopos.{u, v} X` in
   any ambient universe. Example 7.3.4.7 is then `IsInfinityTopos.hasLeftExactFilteredColimits`.
+* `IsAccessibleLeftExactLocalizationEndofunctor.isAccessibleLeftExactLocalization_iff`: an
+  endofunctor is an accessible left exact localization endofunctor exactly when its corestriction
+  to the essential image is an accessible left exact localization in the sense of
+  `IsAccessibleLeftExactLocalization` (HTT Definition 6.5.2.17).
+* `exists_isAccessibleLeftExactLocalization_localizationIntersection_of_isInfinityTopos`: HTT
+  Lemma 6.3.3.4 with the conclusion in that form, for `X : SSet.{u + 1}`.
 -/
 
 @[expose] public section
@@ -256,7 +263,7 @@ theorem isColimitDiagram_comp_fullSubcategory_ι [X.Quasicategory]
 colimits and finite limits, and let `θ` be a left exact reflection onto a replete full
 subcategory `R` which is closed under `κ`-filtered colimits. Then the reflector is an accessible
 left exact localization endofunctor with essential image `R`. -/
-theorem IsLeftExactReflection.isAccessibleLeftExactLocalization [X.Quasicategory]
+theorem IsLeftExactReflection.isAccessibleLeftExactLocalizationEndofunctor [X.Quasicategory]
     {R : ObjectProperty X.HomotopyCategory} [R.IsClosedUnderIsomorphisms]
     {θ : (Δ[1] : SSet.{v}) ⟶ (ihom X).obj X} (hθ : IsLeftExactReflection R θ)
     (hfin : AdmitsFiniteColimits X.op) (hC : PresheafAmbient.AdmitsSmallColimits.{u} X)
@@ -266,7 +273,8 @@ theorem IsLeftExactReflection.isAccessibleLeftExactLocalization [X.Quasicategory
         (∀ k : K _⦋0⦌, R (SSet.HomotopyCategory.mk
           ((simplicialRightConeDiagram.app K ≫ q).app (op ⦋0⦌) k))) →
         R (SSet.HomotopyCategory.mk (colimitConeApex q))) :
-    IsAccessibleLeftExactLocalization.{u} (functorOfPoint (stdSimplex.δ (0 : Fin 2) ≫ θ)) ∧
+    IsAccessibleLeftExactLocalizationEndofunctor.{u}
+        (functorOfPoint (stdSimplex.δ (0 : Fin 2) ≫ θ)) ∧
       essentialImageProperty (functorOfPoint (stdSimplex.δ (0 : Fin 2) ≫ θ)) = R := by
   obtain ⟨η, hη⟩ := hθ.exists_localizationUnit
   obtain ⟨hF, hEq⟩ := isLocalizationEndofunctor_of_isLocalizationMorphism (P := R) η
@@ -293,9 +301,9 @@ theorem isLocalizationEndofunctor_id [X.Quasicategory] : IsLocalizationEndofunct
 
 /-- The identity of an ∞-category with small colimits is an accessible left exact
 localization. -/
-theorem isAccessibleLeftExactLocalization_id [X.Quasicategory]
+theorem isAccessibleLeftExactLocalizationEndofunctor_id [X.Quasicategory]
     (hC : PresheafAmbient.AdmitsSmallColimits.{u} X) :
-    IsAccessibleLeftExactLocalization.{u} (𝟙 X) :=
+    IsAccessibleLeftExactLocalizationEndofunctor.{u} (𝟙 X) :=
   ⟨isLocalizationEndofunctor_id,
     isLeftExact_of_isCategoricalEquivalence (SimplicialMap.IsCategoricalEquivalence.id X),
     Cardinal.aleph0, inferInstance, inferInstance, Cardinal.isRegular_aleph0,
@@ -322,11 +330,12 @@ exact localization functors `X → X`. Then `⋂ Lα X` is an accessible left ex
 
 The printed proof uses that filtered colimits in `X` are left exact (HTT Example 7.3.4.7); this
 enters as the hypothesis `hlex`. -/
-theorem exists_isAccessibleLeftExactLocalization_localizationIntersection
+theorem exists_isAccessibleLeftExactLocalizationEndofunctor_localizationIntersection
     {X : SSet.{max (u + 1) v}} (hX : IsInfinityTopos.{u, v} X)
     (hlex : HasLeftExactFilteredColimits.{max (u + 1) v, u} X)
-    {A : Type u} (L : A → (X ⟶ X)) (hL : ∀ a, IsAccessibleLeftExactLocalization.{u} (L a)) :
-    ∃ F : X ⟶ X, IsAccessibleLeftExactLocalization.{u} F ∧
+    {A : Type u} (L : A → (X ⟶ X))
+    (hL : ∀ a, IsAccessibleLeftExactLocalizationEndofunctor.{u} (L a)) :
+    ∃ F : X ⟶ X, IsAccessibleLeftExactLocalizationEndofunctor.{u} F ∧
       essentialImageProperty F = localizationIntersection L ∧
       IsInfinityTopos.{u, v}
         (fullSubcategory X (localizationIntersection L) : SSet.{max (u + 1) v}) := by
@@ -380,7 +389,7 @@ theorem exists_isAccessibleLeftExactLocalization_localizationIntersection
         ((simplicialRightConeDiagram.app K ≫ q).app (op ⦋0⦌) k))) :
       localizationIntersection L (SSet.HomotopyCategory.mk (colimitConeApex q)) := fun a ↦
     hclosed (some a) hK q hq fun k ↦ hk k a
-  obtain ⟨hF, hFR⟩ := hθ.isAccessibleLeftExactLocalization hX.admitsFiniteColimits_op
+  obtain ⟨hF, hFR⟩ := hθ.isAccessibleLeftExactLocalizationEndofunctor hX.admitsFiniteColimits_op
     hX.admitsSmallColimits hκ hclosedR
   refine ⟨_, hF, hFR, ?_⟩
   -- in particular an ∞-topos: compose the presentation of `X` with the reflection
@@ -402,15 +411,70 @@ theorem exists_isAccessibleLeftExactLocalization_localizationIntersection
 exact localization endofunctors of `X`. Then the intersection `⋂ Lα X` is the essential image of
 an accessible left exact localization of `X`, and it is an ∞-topos. Filtered colimits in `X` are
 left exact by HTT Example 7.3.4.7 (`IsInfinityTopos.hasLeftExactFilteredColimits`). -/
-theorem exists_isAccessibleLeftExactLocalization_localizationIntersection_of_isInfinityTopos
+theorem exists_isAccessibleLeftExactLocalizationEndofunctor_localizationIntersection_of_isInfinityTopos
     {X : SSet.{max (u + 1) v}} (hX : IsInfinityTopos.{u, v} X)
-    {A : Type u} (L : A → (X ⟶ X)) (hL : ∀ a, IsAccessibleLeftExactLocalization.{u} (L a)) :
-    ∃ F : X ⟶ X, IsAccessibleLeftExactLocalization.{u} F ∧
+    {A : Type u} (L : A → (X ⟶ X))
+    (hL : ∀ a, IsAccessibleLeftExactLocalizationEndofunctor.{u} (L a)) :
+    ∃ F : X ⟶ X, IsAccessibleLeftExactLocalizationEndofunctor.{u} F ∧
       essentialImageProperty F = localizationIntersection L ∧
       IsInfinityTopos.{u, v}
         (fullSubcategory X (localizationIntersection L) : SSet.{max (u + 1) v}) :=
-  exists_isAccessibleLeftExactLocalization_localizationIntersection hX
+  exists_isAccessibleLeftExactLocalizationEndofunctor_localizationIntersection hX
     hX.hasLeftExactFilteredColimits L hL
+
+/-- **Comparison with HTT Definition 6.5.2.17.** In a quasicategory with finite limits, an
+endofunctor `E` is an accessible left exact localization endofunctor if and only if its
+corestriction to its essential image is an accessible left exact localization of `X` onto that
+full subcategory, in the sense of `IsAccessibleLeftExactLocalization`. -/
+theorem IsAccessibleLeftExactLocalizationEndofunctor.isAccessibleLeftExactLocalization_iff
+    {X : SSet.{u + 1}} [X.Quasicategory] (hX : AdmitsFiniteColimits X.op) (E : X ⟶ X) :
+    IsAccessibleLeftExactLocalizationEndofunctor.{u} E ↔
+      IsAccessibleLeftExactLocalization (essentialImageProperty E) (toEssentialImage E) := by
+  let : (essentialImageSubcategory E : SSet.{u + 1}).Quasicategory :=
+    fullSubcategory_quasicategory _
+  have hG : SimplicialMap.IsFullyFaithful (essentialImageSubcategory E).ι :=
+    isFullyFaithful_fullSubcategory_ι _
+  constructor
+  · rintro ⟨hE, hlex, κ, hκ⟩
+    refine ⟨((localizationUnitCriterion E).out 1 2).1 hE, ?_, κ, by rwa [toEssentialImage_ι]⟩
+    apply (isLeftExact_iff_preservesFiniteLimitDiagrams hX _).2
+    intro K hK q hq
+    apply isLimitDiagram_of_fullyFaithful hG
+    rw [Category.assoc, toEssentialImage_ι]
+    exact (isLeftExact_iff_preservesFiniteLimitDiagrams hX E).1 hlex K q hq
+  · rintro ⟨hAdj, hlex, κ, hκ⟩
+    refine ⟨((localizationUnitCriterion E).out 1 2).2 hAdj, ?_, κ, by
+      rwa [toEssentialImage_ι] at hκ⟩
+    apply (isLeftExact_iff_preservesFiniteLimitDiagrams hX E).2
+    intro K hK q hq
+    rw [← toEssentialImage_ι E, ← Category.assoc]
+    exact hAdj.isLimitDiagram_comp _
+      ((isLeftExact_iff_preservesFiniteLimitDiagrams hX _).1 hlex K q hq)
+
+/-- **HTT Lemma 6.3.3.4, in the form of HTT Definition 6.5.2.17.** Let `X` be an ∞-topos and
+`{Lα}` a small family of accessible left exact localization endofunctors of `X`. Then the full
+subcategory `⋂ Lα X` is an accessible left exact localization of `X`
+(`IsAccessibleLeftExactLocalization`), and it is an ∞-topos. -/
+theorem exists_isAccessibleLeftExactLocalization_localizationIntersection_of_isInfinityTopos
+    {X : SSet.{u + 1}} (hX : IsInfinityTopos.{u, u + 1} X)
+    {A : Type u} (L : A → (X ⟶ X))
+    (hL : ∀ a, IsAccessibleLeftExactLocalizationEndofunctor.{u} (L a)) :
+    ∃ R : X ⟶ (fullSubcategory X (localizationIntersection L) : SSet.{u + 1}),
+      IsAccessibleLeftExactLocalization (localizationIntersection L) R ∧
+      IsInfinityTopos.{u, u + 1}
+        (fullSubcategory X (localizationIntersection L) : SSet.{u + 1}) := by
+  let : X.Quasicategory := hX.quasicategory
+  obtain ⟨F, hF, hEq, hT⟩ :=
+    exists_isAccessibleLeftExactLocalizationEndofunctor_localizationIntersection_of_isInfinityTopos
+      hX L hL
+  have h := (IsAccessibleLeftExactLocalizationEndofunctor.isAccessibleLeftExactLocalization_iff
+    hX.admitsFiniteColimits_op F).1 hF
+  have key : ∀ P, essentialImageProperty F = P →
+      ∃ R : X ⟶ (fullSubcategory X P : SSet.{u + 1}), IsAccessibleLeftExactLocalization P R := by
+    rintro _ rfl
+    exact ⟨_, h⟩
+  obtain ⟨R, hR⟩ := key _ hEq
+  exact ⟨R, hR, hT⟩
 
 end
 

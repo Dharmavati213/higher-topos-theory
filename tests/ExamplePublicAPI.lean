@@ -1480,14 +1480,15 @@ example : List Lean.Name :=
 
 -- Intersections of accessible left exact localizations (reduction in HTT Lemma 6.3.3.4)
 example : List Lean.Name := [
-  ``IsAccessibleLeftExactLocalization,
+  ``IsAccessibleLeftExactLocalizationEndofunctor,
   ``localizationIntersection,
   ``localizationIntersection_unique,
+  ``localizationIntersection_le,
   ``LocalizationUnit.isIso_precompose_of_mem_localizationIntersection,
   ``LocalizationUnit.bijective_homMk_comp_of_mem_localizationIntersection,
   ``IsLocalizationMorphism.isIso_homMk_of_mem,
   ``isLocalizationEndofunctor_of_isLocalizationMorphism,
-  ``isAccessibleLeftExactLocalization_of_suffices]
+  ``isAccessibleLeftExactLocalizationEndofunctor_of_suffices]
 
 -- HTT Lemma 6.3.3.4: intersections of accessible left exact localizations of an ∞-topos
 example : List Lean.Name := [
@@ -1496,10 +1497,12 @@ example : List Lean.Name := [
   ``IsLocalizationEndofunctor.exists_isLeftExactReflection,
   ``isColimitDiagram_comp_fullSubcategory_ι,
   ``isLocalizationEndofunctor_id,
-  ``isAccessibleLeftExactLocalization_id,
+  ``isAccessibleLeftExactLocalizationEndofunctor_id,
   ``essentialImageProperty_id,
-  ``IsLeftExactReflection.isAccessibleLeftExactLocalization,
-  ``exists_isAccessibleLeftExactLocalization_localizationIntersection,
+  ``IsLeftExactReflection.isAccessibleLeftExactLocalizationEndofunctor,
+  ``exists_isAccessibleLeftExactLocalizationEndofunctor_localizationIntersection,
+  ``exists_isAccessibleLeftExactLocalizationEndofunctor_localizationIntersection_of_isInfinityTopos,
+  ``IsAccessibleLeftExactLocalizationEndofunctor.isAccessibleLeftExactLocalization_iff,
   ``exists_isAccessibleLeftExactLocalization_localizationIntersection_of_isInfinityTopos]
 
 -- Filtered colimits in left exact localizations (HTT Example 7.3.4.6)

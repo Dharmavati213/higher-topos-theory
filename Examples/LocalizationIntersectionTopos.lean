@@ -13,9 +13,10 @@ Examples for [HTT Lemma 6.3.3.4](https://www.math.ias.edu/~lurie/papers/HTT.pdf#
   accessible left exact localization `L₀`, the family `Bool → (X ⟶ X)` sending `true` to `L₀` and
   `false` to the identity has intersection `L₀ X`. The lemma gives an accessible left exact
   localization with this essential image, and `L₀ X` is an ∞-topos.
-* The ∞-category of spaces: here Example 7.3.4.7 is available (`hasLeftExactFilteredColimits_spaces`,
-  HTT Example 7.3.4.4), so the lemma applies without hypotheses. For the family of identities
-  indexed by any small type, the intersection is all of `𝒮`, which is an ∞-topos.
+* The ∞-category of spaces: here Example 7.3.4.7 is available
+  (`hasLeftExactFilteredColimits_spaces`, HTT Example 7.3.4.4), so the lemma applies without
+  hypotheses. For the family of identities indexed by any small type, the intersection is all of
+  `𝒮`, which is an ∞-topos.
 -/
 
 open CategoryTheory HigherToposTheory HigherToposTheory.FunctorFilteredColimits
@@ -42,19 +43,20 @@ private theorem localizationIntersection_pairFamily {X : SSet.{w}} (L₀ : X ⟶
 /-- **HTT Lemma 6.3.3.4 on the family `{L₀, id}`.** The essential image of an accessible left
 exact localization of an ∞-topos is an accessible left exact localization with an ∞-topos as
 essential image. -/
-theorem exists_isAccessibleLeftExactLocalization_pair {X : SSet.{max (u + 1) v}}
+theorem exists_isAccessibleLeftExactLocalizationEndofunctor_pair {X : SSet.{max (u + 1) v}}
     (hX : IsInfinityTopos.{u, v} X) (hlex : HasLeftExactFilteredColimits.{max (u + 1) v, u} X)
-    (L₀ : X ⟶ X) (hL₀ : IsAccessibleLeftExactLocalization.{u} L₀) :
-    ∃ F : X ⟶ X, IsAccessibleLeftExactLocalization.{u} F ∧
+    (L₀ : X ⟶ X) (hL₀ : IsAccessibleLeftExactLocalizationEndofunctor.{u} L₀) :
+    ∃ F : X ⟶ X, IsAccessibleLeftExactLocalizationEndofunctor.{u} F ∧
       essentialImageProperty F = essentialImageProperty L₀ ∧
       IsInfinityTopos.{u, v} (fullSubcategory X (essentialImageProperty L₀) : SSet) := by
   let : X.Quasicategory := hX.quasicategory_ambient
-  have hfam : ∀ b, IsAccessibleLeftExactLocalization.{u} (pairFamily L₀ b) := by
+  have hfam : ∀ b, IsAccessibleLeftExactLocalizationEndofunctor.{u} (pairFamily L₀ b) := by
     rintro (_ | _)
-    · exact isAccessibleLeftExactLocalization_id hX.admitsSmallColimits
+    · exact isAccessibleLeftExactLocalizationEndofunctor_id hX.admitsSmallColimits
     · exact hL₀
-  obtain ⟨F, hF, hFe, hT⟩ := exists_isAccessibleLeftExactLocalization_localizationIntersection
-    hX hlex (A := ULift.{u} Bool) (fun b ↦ pairFamily L₀ b.down) fun b ↦ hfam b.down
+  obtain ⟨F, hF, hFe, hT⟩ :=
+    exists_isAccessibleLeftExactLocalizationEndofunctor_localizationIntersection hX hlex
+      (A := ULift.{u} Bool) (fun b ↦ pairFamily L₀ b.down) fun b ↦ hfam b.down
   have e : localizationIntersection (fun b : ULift.{u} Bool ↦ pairFamily L₀ b.down) =
       essentialImageProperty L₀ := by
     rw [← localizationIntersection_pairFamily L₀]
@@ -64,28 +66,42 @@ theorem exists_isAccessibleLeftExactLocalization_pair {X : SSet.{max (u + 1) v}}
 
 /-- **HTT Lemma 6.3.3.4 for spaces.** For every small family of identities of `𝒮` the
 intersection is an accessible left exact localization, unconditionally. -/
-theorem exists_isAccessibleLeftExactLocalization_spaces (A : Type u) :
-    ∃ F : spaces.{u} ⟶ spaces.{u}, IsAccessibleLeftExactLocalization.{u} F ∧
+theorem exists_isAccessibleLeftExactLocalizationEndofunctor_spaces (A : Type u) :
+    ∃ F : spaces.{u} ⟶ spaces.{u}, IsAccessibleLeftExactLocalizationEndofunctor.{u} F ∧
       essentialImageProperty F = localizationIntersection (fun _ : A ↦ 𝟙 spaces.{u}) ∧
       IsInfinityTopos.{u, u + 1}
         (fullSubcategory spaces.{u} (localizationIntersection fun _ : A ↦ 𝟙 spaces.{u}) : SSet) :=
   let : spaces.{u}.Quasicategory := isInfinityTopos_spaces.quasicategory_ambient
-  exists_isAccessibleLeftExactLocalization_localizationIntersection isInfinityTopos_spaces
-    hasLeftExactFilteredColimits_spaces _ fun _ ↦
-      isAccessibleLeftExactLocalization_id isInfinityTopos_spaces.admitsSmallColimits
+  exists_isAccessibleLeftExactLocalizationEndofunctor_localizationIntersection
+    isInfinityTopos_spaces hasLeftExactFilteredColimits_spaces _ fun _ ↦
+      isAccessibleLeftExactLocalizationEndofunctor_id isInfinityTopos_spaces.admitsSmallColimits
 
 /-- The intersection of identities is everything. -/
 example (A : Type u) (y : spaces.{u}.HomotopyCategory) :
     localizationIntersection (fun _ : A ↦ 𝟙 spaces.{u}) y :=
   fun _ ↦ essentialImageProperty_id y
 
-/-- **HTT Lemma 6.3.3.4 on the family `{L₀, id}`, unconditionally.** For an ∞-topos in the
-Book's usual universe, the left exactness of filtered colimits is HTT Example 7.3.4.7. -/
-theorem exists_isAccessibleLeftExactLocalization_pair_of_isInfinityTopos {X : SSet.{u + 1}}
-    (hX : IsInfinityTopos.{u, u + 1} X) (L₀ : X ⟶ X)
-    (hL₀ : IsAccessibleLeftExactLocalization.{u} L₀) :
-    ∃ F : X ⟶ X, IsAccessibleLeftExactLocalization.{u} F ∧
+/-- **HTT Lemma 6.3.3.4 on the family `{L₀, id}`, unconditionally.** For an ∞-topos in any
+ambient universe, the left exactness of filtered colimits is HTT Example 7.3.4.7. -/
+theorem exists_isAccessibleLeftExactLocalizationEndofunctor_pair_of_isInfinityTopos
+    {X : SSet.{max (u + 1) v}} (hX : IsInfinityTopos.{u, v} X) (L₀ : X ⟶ X)
+    (hL₀ : IsAccessibleLeftExactLocalizationEndofunctor.{u} L₀) :
+    ∃ F : X ⟶ X, IsAccessibleLeftExactLocalizationEndofunctor.{u} F ∧
       essentialImageProperty F = essentialImageProperty L₀ ∧
-      IsInfinityTopos.{u, u + 1} (fullSubcategory X (essentialImageProperty L₀) : SSet) :=
-  exists_isAccessibleLeftExactLocalization_pair hX
+      IsInfinityTopos.{u, v} (fullSubcategory X (essentialImageProperty L₀) : SSet) :=
+  exists_isAccessibleLeftExactLocalizationEndofunctor_pair hX
     (IsInfinityTopos.hasLeftExactFilteredColimits hX) L₀ hL₀
+
+/-- **HTT Lemma 6.3.3.4 for spaces, in the form of HTT Definition 6.5.2.17.** The intersection
+of a small family of identities of `𝒮` is an accessible left exact localization of `𝒮` given by
+a reflector onto the full subcategory. -/
+example (A : Type u) :
+    ∃ R : spaces.{u} ⟶
+        (fullSubcategory spaces.{u} (localizationIntersection fun _ : A ↦ 𝟙 spaces.{u}) : SSet),
+      IsAccessibleLeftExactLocalization (localizationIntersection fun _ : A ↦ 𝟙 spaces.{u}) R ∧
+      IsInfinityTopos.{u, u + 1}
+        (fullSubcategory spaces.{u} (localizationIntersection fun _ : A ↦ 𝟙 spaces.{u}) : SSet) :=
+  let : spaces.{u}.Quasicategory := isInfinityTopos_spaces.quasicategory_ambient
+  exists_isAccessibleLeftExactLocalization_localizationIntersection_of_isInfinityTopos
+    isInfinityTopos_spaces _ fun _ ↦
+      isAccessibleLeftExactLocalizationEndofunctor_id isInfinityTopos_spaces.admitsSmallColimits

@@ -18,9 +18,12 @@ verify* (a) that for every `X` and every `Y ∈ ⋂ Lα X` the map `X → F X` i
 `Map(F X, Y) → Map(X, Y)`, and (b) that `F X ∈ ⋂ Lα X`. This file formalizes that reduction and
 the successor step of (a):
 
-* `IsAccessibleLeftExactLocalization`: a localization endofunctor (HTT Proposition 5.2.7.4(1))
-  which is left exact and `κ`-continuous for some `u`-small regular cardinal `κ`
-  (accessibility as in Definition 6.1.0.4).
+* `IsAccessibleLeftExactLocalizationEndofunctor`: a localization endofunctor
+  (HTT Proposition 5.2.7.4(1)) which is left exact and `κ`-continuous for some `u`-small regular
+  cardinal `κ` (accessibility as in Definition 6.1.0.4). For `X : SSet.{u + 1}` it corresponds to
+  `IsAccessibleLeftExactLocalization` (HTT Definition 6.5.2.17) for the corestriction to the
+  essential image, see
+  `IsAccessibleLeftExactLocalizationEndofunctor.isAccessibleLeftExactLocalization_iff`.
 * `localizationIntersection`: the full subcategory `⋂ Lα X`, as an object property of the
   homotopy category. It is closed under isomorphisms.
 * `LocalizationUnit.isIso_precompose_of_mem_localizationIntersection`: an object of
@@ -29,7 +32,7 @@ the successor step of (a):
 * `isLocalizationEndofunctor_of_isLocalizationMorphism`: a transformation `id → F` whose
   components are localization morphisms for a replete full subcategory `P` makes `F` a
   localization endofunctor with essential image `P`.
-* `isAccessibleLeftExactLocalization_of_suffices`: the printed reduction. A left exact
+* `isAccessibleLeftExactLocalizationEndofunctor_of_suffices`: the printed reduction. A left exact
   `κ`-continuous endofunctor with a transformation `id → F` satisfying (a) and (b) is an
   accessible left exact localization with essential image `⋂ Lα X`.
 -/
@@ -53,7 +56,7 @@ variable {X : SSet.{v}}
 (HTT Proposition 5.2.7.4(1)) which is left exact and commutes with `κ`-filtered colimits
 indexed by `u`-small diagrams, for some regular `κ` (HTT Definition 6.1.0.4, Proposition
 5.5.1.2(3)). -/
-def IsAccessibleLeftExactLocalization (L : X ⟶ X) : Prop :=
+def IsAccessibleLeftExactLocalizationEndofunctor (L : X ⟶ X) : Prop :=
   IsLocalizationEndofunctor L ∧ IsLeftExact L ∧ ∃ κ : Cardinal.{u}, IsKappaContinuousOfSize L κ
 
 /-- The intersection `⋂ Lα X` of the essential images of a family of endofunctors. -/
@@ -146,13 +149,13 @@ theorem isLocalizationEndofunctor_of_isLocalizationMorphism [X.Quasicategory]
 (a) for every `x` and every `z ∈ ⋂ Lα X`, precomposition with `ηₓ` is an isomorphism
 `Map(F x, z) → Map(x, z)`, and (b) `F x ∈ ⋂ Lα X` for every `x`.
 Then `F` is an accessible left exact localization with essential image `⋂ Lα X`. -/
-theorem isAccessibleLeftExactLocalization_of_suffices [X.Quasicategory] {ι : Sort w}
+theorem isAccessibleLeftExactLocalizationEndofunctor_of_suffices [X.Quasicategory] {ι : Sort w}
     {L : ι → (X ⟶ X)} {F : X ⟶ X} (η : LocalizationUnit F)
     (ha : ∀ x z, localizationIntersection L (SSet.HomotopyCategory.mk z) →
       IsIso (homotopyHomPrecompose (homotopyEnrichmentEdge (η.app x)) (vtx X z)))
     (hb : ∀ x, localizationIntersection L (SSet.HomotopyCategory.mk (F.app (op ⦋0⦌) x)))
     (hlex : IsLeftExact F) {κ : Cardinal.{u}} (hκ : IsKappaContinuousOfSize F κ) :
-    IsAccessibleLeftExactLocalization.{u} F ∧
+    IsAccessibleLeftExactLocalizationEndofunctor.{u} F ∧
       essentialImageProperty F = localizationIntersection L := by
   have hη : ∀ x, IsLocalizationMorphism (localizationIntersection L)
       (SSet.yonedaEquiv.symm (η.app x).edge) := fun x ↦
