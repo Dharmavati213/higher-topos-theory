@@ -56,7 +56,9 @@ morphisms are predicates `Obj` and `Mor`, closed under identities and compositio
   of the homotopy category (§1.2.11), which need not be closed under equivalence, and it says
   "stable under equivalence" explicitly where it needs this (for example in the definition of
   strongly reflective subcategories, printed p. 483). It is the same correction as the
-  repleteness hypothesis of HTT Proposition 5.4.7.10.
+  repleteness hypothesis of HTT Proposition 5.4.7.10. Since neither clause follows from the
+  printed (a)–(c), the theorem below is a corrected form of the printed proposition, and the
+  ledger row for 5.4.7.11 does not count it as coverage of the printed statement.
   - Objects: without it, `C` may contain a limit of the diagram of the proof without
     containing the particular quasicategory `Y`, so that `Y ∉ C`.
   - Morphisms: the printed proof identifies `Y` with a limit `L` in `C` through a categorical
@@ -552,7 +554,7 @@ theorem sectionsIn_of_edges {X S : SSet.{v}} {p : X ⟶ S}
 
 end LimitClosedCatSubcategory
 
-/-! ### The printed statement -/
+/-! ### The corrected statement -/
 
 section Statement
 
@@ -867,7 +869,8 @@ theorem sectionsIn_edge {X S : SSet.{v}} {p : X ⟶ S} (hp : IsLocallyCocartesia
 end LimitClosedCatSubcategory
 
 /-- [HTT Proposition 5.4.7.11](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=470), as
-printed, for a replete subcategory `C ⊆ Ĉat∞` satisfying (a)–(c).
+corrected: the printed conclusion, for a replete subcategory `C ⊆ Ĉat∞` satisfying (a)–(c).
+Repleteness is not among the printed hypotheses (see the module documentation).
 
 Hypotheses on `p : X ⟶ S`: `S` is `u`-small, (i) `p` is a categorical fibration and a locally
 coCartesian fibration, (ii) every fiber belongs to `C`, and (iii) for every edge `e` of `S`, every
@@ -977,11 +980,12 @@ end Comparison
 
 open LimitClosedCatSubcategory in
 /-- **[HTT Proposition 5.4.7.11](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=470).**
-Let `C ⊆ Ĉat∞` be a replete subcategory satisfying (a)–(c), and let `p : X ⟶ S` be a categorical
-and locally coCartesian fibration over a small `S` whose fibers and associated functors lie in
-`C`. For every set `E` of edges of `S`, the full subcategory `Y ⊆ Map_S(S, X)` of sections carrying
-the edges of `E` to locally coCartesian edges belongs to `C`, and a functor `Z ⟶ Y` from an object
-of `C` is a morphism of `C` if and only if its composites with the evaluations `Y ⟶ X_s` are.
+Corrected form. Let `C ⊆ Ĉat∞` be a replete subcategory satisfying (a)–(c), and let `p : X ⟶ S`
+be a categorical and locally coCartesian fibration over a small `S` whose fibers and associated
+functors lie in `C`. For every set `E` of edges of `S`, the full subcategory `Y ⊆ Map_S(S, X)` of
+sections carrying the edges of `E` to locally coCartesian edges belongs to `C`, and a functor
+`Z ⟶ Y` from an object of `C` is a morphism of `C` if and only if its composites with the
+evaluations `Y ⟶ X_s` are.
 
 The case `E = ∅` is the skeletal induction `sectionsIn_of_edges` with the edge case
 `sectionsIn_edge` (HTT Lemma 5.4.7.15). For general `E`, `Y` is the strict pullback of the
