@@ -1809,3 +1809,6 @@ public import HigherToposTheory.Chapter6.LocalizationAccessibilityCriterion
 public import HigherToposTheory.Chapter5.IndIdempotentCompletion
 public import HigherToposTheory.Chapter5.SmallAccessibleIdempotentComplete
 public import HigherToposTheory.Chapter7.SmallProObjects
+public import HigherToposTheory.Chapter7.SieveSubobjects
+public import HigherToposTheory.Chapter7.HomotopyCategorySheaves
+public import HigherToposTheory.Chapter7.HomotopyCategorySheavesPullback
