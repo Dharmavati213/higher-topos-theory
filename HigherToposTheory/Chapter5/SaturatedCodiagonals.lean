@@ -1,0 +1,419 @@
+module
+
+public import HigherToposTheory.Chapter5.SaturatedArrowRetracts
+public import HigherToposTheory.Chapter5.AdjointCompactObjects
+public import HigherToposTheory.Chapter5.PresheafAmbient
+public import HigherToposTheory.Chapter5.StronglySaturatedLocalEquivalences
+
+import all HigherToposTheory.Chapter5.ArrowsInvertedByObjects
+import HigherToposTheory.Chapter1.GeometricKanLifting
+import HigherToposTheory.Chapter2.UndercategoryLeftFibration
+import HigherToposTheory.Chapter5.ConeCylinderComparison
+import HigherToposTheory.Chapter5.FactorizationLocalization
+import HigherToposTheory.Chapter5.FilteredContractible
+import HigherToposTheory.Chapter5.UndercategoryFilteredColimits
+import HigherToposTheory.Chapter5.UndercategoryMappingFiber
+import HigherToposTheory.Chapter6.CompactSubobjectStability.CompactColimitClosure
+import HigherToposTheory.Chapter6.MappingSpaceBoundaryCriterion
+import HigherToposTheory.Chapter7.ClosedComplementLocality
+import LeanFormalizations.Quasicategories.ArrowHomotopyFull
+import LeanFormalizations.Quasicategories.SimplicialJoinSmallness
+
+/-!
+# Codiagonals
+-/
+
+public section
+
+open CategoryTheory Limits MonoidalCategory MonoidalClosed Opposite SSet
+open LeanFormalizations.Quasicategories (exists_edge_of_homotopyCategory_hom)
+open LeanFormalizations.Quasicategories.ArrowHomotopyComparison (compStruct_of_homMk_comp_eq)
+open SSet.HomotopyCategory (homMk)
+open scoped Simplicial CategoryTheory.Prod
+
+universe u v w
+
+namespace HigherToposTheory
+
+noncomputable section
+
+namespace SaturatedCodiagonals
+
+set_option backward.isDefEq.respectTransparency false
+
+variable {D : SSet.{u}}
+
+private theorem eq_const (f : (Δ[0] : SSet.{u}) ⟶ D) : f = SSet.const (SSet.yonedaEquiv f) := by
+  rw [← SSet.yonedaEquiv_symm_zero, Equiv.symm_apply_apply]
+
+/-- The edge of a cone from the image of a vertex `x` to the apex. -/
+private def leg {X : SSet.{u}} (H : simplicialJoin X (Δ[0] : SSet.{u}) ⟶ D) (x : X _⦋0⦌) :
+    (Δ[1] : SSet.{u}) ⟶ D :=
+  (simplicialJoinStdIso 0 0).inv ≫
+    simplicialJoinBifunctor.map (SSet.yonedaEquiv.symm x ×ₘ 𝟙 (Δ[0] : SSet.{u})) ≫ H
+
+private theorem leg_yonedaEquiv {X : SSet.{u}} (H : simplicialJoin X (Δ[0] : SSet.{u}) ⟶ D)
+    (f : (Δ[0] : SSet.{u}) ⟶ X) : leg H (SSet.yonedaEquiv f) = (simplicialJoinStdIso 0 0).inv ≫
+      simplicialJoinBifunctor.map (f ×ₘ 𝟙 (Δ[0] : SSet.{u})) ≫ H := by
+  rw [leg, Equiv.symm_apply_apply]
+
+private theorem isInitial_map_of_iso {X Y : SSet.{u}} (e : X ≅ Y) {x : X _⦋0⦌}
+    (hx : LeanFormalizations.Quasicategories.IsInitial X x) :
+    LeanFormalizations.Quasicategories.IsInitial Y (e.hom.app (op ⦋0⦌) x) := by
+  refine (isInitial_iff_of_trivialKanFibrations ?_ x).1 hx
+  rw [trivialKanFibrations, ← SSet.rlp_monomorphisms]
+  exact MorphismProperty.rlp_of_isIso _ _
+
+private theorem collapse_point :
+    CartesianMonoidalCategory.lift (𝟙 (Δ[1] : SSet.{u}))
+      (SSet.const (SSet.yonedaEquiv (𝟙 (Δ[0] : SSet.{u})))) ≫
+        coneCylinderCollapse (Δ[0] : SSet.{u}) = (simplicialJoinStdIso 0 0).inv := by
+  rw [← cancel_mono (simplicialJoinStdIso.{u} 0 0).hom, Iso.inv_hom_id, Category.assoc,
+    ← simplicialRightConeCoordinate_point, coneCylinderCollapse_coordinate,
+    CartesianMonoidalCategory.lift_fst]
+
+private theorem lift_const_collapse {X : SSet.{u}} (x : X _⦋0⦌) :
+    CartesianMonoidalCategory.lift (𝟙 (Δ[1] : SSet.{u})) (SSet.const x) ≫
+        coneCylinderCollapse X = (simplicialJoinStdIso 0 0).inv ≫
+          simplicialJoinBifunctor.map (SSet.yonedaEquiv.symm x ×ₘ 𝟙 (Δ[0] : SSet.{u})) := by
+  rw [← collapse_point, Category.assoc, ← coneCylinderCollapse_naturality, ← Category.assoc,
+    CartesianMonoidalCategory.lift_whiskerLeft, SSet.const_comp, ← SSet.yonedaEquiv_comp,
+    Category.id_comp, Equiv.apply_symm_apply]
+
+/-- **Closure of a saturated class under cones.** -/
+private theorem leg_mem [D.Quasicategory] {S : Set ((Δ[1] : SSet.{u}) ⟶ D)}
+    (hS : IsSaturated.{u, w} S) {L : SSet.{u}} (hL : IsWeaklyContractible L)
+    (hsmall : FunctorToTypes.Small.{w} L)
+    (H : simplicialJoin (simplicialJoin L Δ[0]) (Δ[0] : SSet.{u}) ⟶ D)
+    (hH : IsColimitDiagram (simplicialJoinInl (simplicialJoin L Δ[0]) Δ[0] ≫ H))
+    (h : ∀ l : L _⦋0⦌, leg (simplicialJoinBifunctor.map
+      (simplicialJoinInl L Δ[0] ×ₘ 𝟙 (Δ[0] : SSet.{u})) ≫ H) l ∈ S) :
+    leg H (simplicialRightConeVertex L) ∈ S := by
+  let T : (Δ[1] : SSet.{u}) ⊗ simplicialJoin L (Δ[0] : SSet.{u}) ⟶ D := coneCylinderCollapse _ ≫ H
+  let q : simplicialJoin L (Δ[0] : SSet.{u}) ⟶ (ihom (Δ[1] : SSet.{u})).obj D := curry T
+  have harrow (x : (simplicialJoin L Δ[0]) _⦋0⦌) :
+      edgeOfArrowVertex (q.app (op ⦋0⦌) x) = leg H x := by
+    rw [uncurry_edgeOfArrowVertex]
+    refine (Category.assoc _ _ _).symm.trans ?_
+    rw [lift_const_collapse, Category.assoc, leg]
+  have hcurry (v : (Δ[1] : SSet.{u}) _⦋0⦌) : q ≫ evalAtVertex v D =
+      (CartesianMonoidalCategory.lift (SSet.const v) (𝟙 _) ≫ coneCylinderCollapse _) ≫ H := by
+    refine (comp_evalAtVertex _ _).trans ?_
+    rw [uncurry_curry, Category.assoc]
+  have hval (v : (Δ[1] : SSet.{u}) _⦋0⦌) : IsColimitDiagram (q ≫ evalAtVertex v D) := by
+    refine Eq.mpr (congrArg (IsColimitDiagram (K := L)) (hcurry v)) ?_
+    obtain ⟨i, rfl⟩ := stdSimplex.obj₀Equiv.symm.surjective v
+    fin_cases i
+    · exact Eq.mpr (congrArg (IsColimitDiagram (K := L)) (congrArg (· ≫ H)
+        (leftCylinderEndpoint_zero_coneCylinderCollapse (simplicialJoin L Δ[0])))) hH
+    · refine Eq.mpr (congrArg (IsColimitDiagram (K := L)) (congrArg (· ≫ H)
+        (leftCylinderEndpoint_one_coneCylinderCollapse (simplicialJoin L Δ[0])))) ?_
+      rw [Category.assoc, eq_const (simplicialJoinInr _ Δ[0] ≫ H), SSet.comp_const]
+      exact isColimitDiagram_const_of_isWeaklyContractible hL _
+  have hq : IsColimitDiagram q :=
+    (isColimitDiagram_functorSimplicialSet_iff q fun v ↦
+      ⟨_, (Category.assoc _ _ _).symm, hval v⟩).2 hval
+  have key := hS.colimit hsmall hq fun x ↦ ?_
+  · exact harrow _ ▸ key
+  · have e : (simplicialRightConeDiagram.app L ≫ q).app (op ⦋0⦌) x =
+        q.app (op ⦋0⦌) ((simplicialJoinInl L Δ[0]).app (op ⦋0⦌) x) := rfl
+    rw [e, harrow]
+    have h' := h x
+    rw [leg, ← Category.assoc (simplicialJoinBifunctor.map _), ← Functor.map_comp] at h'
+    rw [prod_comp, Category.id_comp, SSet.yonedaEquiv_symm_comp] at h'
+    exact h'
+
+/-! ### Lifting edges along left fibrations -/
+
+private theorem nonempty_edge_of_comp_eq {E X : SSet.{u}} [X.Quasicategory] {r : E ⟶ X}
+    (hr : IsLeftFibration r) {x y z : E _⦋0⦌} (e : Edge x y) (d : Edge x z)
+    (v : HomotopyCategory.mk (r.app (op ⦋0⦌) y) ⟶ HomotopyCategory.mk (r.app (op ⦋0⦌) z))
+    (h : homMk (e.map r) ≫ v = homMk (d.map r)) : Nonempty (Edge y z) := by
+  obtain ⟨v, rfl⟩ : ∃ e : Edge (r.app (op ⦋0⦌) y) (r.app (op ⦋0⦌) z), homMk e = v :=
+    exists_edge_of_homotopyCategory_hom v
+  obtain ⟨σ⟩ := compStruct_of_homMk_comp_eq h
+  have he : stdSimplex.δ (1 : Fin 2) ≫ SSet.yonedaEquiv.symm e.edge =
+      stdSimplex.δ (1 : Fin 2) ≫ SSet.yonedaEquiv.symm d.edge := by
+    rw [e.δ_one_yonedaEquiv_symm, d.δ_one_yonedaEquiv_symm]
+  let a : (Λ[2, 0] : SSet.{u}) ⟶ E := SSet.horn₂₀.isPushout.desc _ _ he
+  have sq : a ≫ r = (Λ[2, 0] : (Δ[2] : SSet.{u}).Subcomplex).ι ≫ SSet.yonedaEquiv.symm σ.simplex := by
+    apply SSet.horn₂₀.isPushout.hom_ext
+    · rw [← Category.assoc, SSet.horn₂₀.isPushout.inl_desc, ← Category.assoc]
+      refine (SSet.yonedaEquiv_symm_comp _ _).trans ?_
+      refine σ.δ_two_yonedaEquiv_symm.symm.trans ?_
+      exact congrArg (· ≫ SSet.yonedaEquiv.symm σ.simplex) (horn.ι_ι _ _ _).symm
+    · rw [← Category.assoc, SSet.horn₂₀.isPushout.inr_desc, ← Category.assoc]
+      refine (SSet.yonedaEquiv_symm_comp _ _).trans ?_
+      refine σ.δ_one_yonedaEquiv_symm.symm.trans ?_
+      exact congrArg (· ≫ SSet.yonedaEquiv.symm σ.simplex) (horn.ι_ι _ _ _).symm
+  have := hr 1 0 (by decide)
+  let L := (CommSq.mk sq).lift
+  have hL : (Λ[2, 0] : (Δ[2] : SSet.{u}).Subcomplex).ι ≫ L = a := (CommSq.mk sq).fac_left
+  have h₂ : stdSimplex.δ (2 : Fin 3) ≫ L = SSet.yonedaEquiv.symm e.edge := by
+    rw [← SSet.horn₂₀.isPushout.inl_desc _ _ he, ← show _ = SSet.horn₂₀.isPushout.desc _ _ he from hL, ← Category.assoc]
+    exact congrArg (· ≫ L) (horn.ι_ι _ _ _).symm
+  have h₁ : stdSimplex.δ (1 : Fin 3) ≫ L = SSet.yonedaEquiv.symm d.edge := by
+    rw [← SSet.horn₂₀.isPushout.inr_desc _ _ he, ← show _ = SSet.horn₂₀.isPushout.desc _ _ he from hL, ← Category.assoc]
+    exact congrArg (· ≫ L) (horn.ι_ι _ _ _).symm
+  refine ⟨Edge.mk (SSet.yonedaEquiv (stdSimplex.δ 0 ≫ L)) ?_ ?_⟩
+  · have hδ : (stdSimplex.δ 0 ≫ stdSimplex.δ (2 : Fin 3) : (Δ[0] : SSet.{u}) ⟶ Δ[2]) =
+        stdSimplex.δ 1 ≫ stdSimplex.δ (0 : Fin 3) :=
+      stdSimplex.δ_comp_δ (i := (0 : Fin 2)) (j := (1 : Fin 2)) (by decide)
+    rw [← stdSimplex.yonedaEquiv_δ_comp, ← reassoc_of% hδ, h₂, e.δ_zero_yonedaEquiv_symm,
+      Equiv.apply_symm_apply]
+  · have hδ : (stdSimplex.δ 0 ≫ stdSimplex.δ (1 : Fin 3) : (Δ[0] : SSet.{u}) ⟶ Δ[2]) =
+        stdSimplex.δ 0 ≫ stdSimplex.δ (0 : Fin 3) :=
+      (stdSimplex.δ_comp_δ_self (i := (0 : Fin 2))).symm
+    rw [← stdSimplex.yonedaEquiv_δ_comp, ← reassoc_of% hδ, h₁, d.δ_zero_yonedaEquiv_symm,
+      Equiv.apply_symm_apply]
+
+/-! ### Edges of undercategories as iterated cones -/
+
+private theorem inl_std : simplicialJoinInl (Δ[0] : SSet.{u}) (Δ[0] : SSet.{u}) ≫
+    (simplicialJoinStdIso 0 0).hom = stdSimplex.δ (1 : Fin 2) := by
+  rw [simplicialJoinStdIso_inl]
+  exact congrArg stdSimplex.map (by ext i; fin_cases i; rfl)
+
+private theorem inr_std : simplicialJoinInr (Δ[0] : SSet.{u}) (Δ[0] : SSet.{u}) ≫
+    (simplicialJoinStdIso 0 0).hom = stdSimplex.δ (0 : Fin 2) := by
+  rw [simplicialJoinStdIso_inr]
+  exact congrArg stdSimplex.map (by ext i; fin_cases i; rfl)
+
+private theorem map_comp_map {A A' A'' B B' B'' : SSet.{u}} (f : A ⟶ A') (f' : A' ⟶ A'')
+    (g : B ⟶ B') (g' : B' ⟶ B'') :
+    simplicialJoinBifunctor.map (f ×ₘ g) ≫ simplicialJoinBifunctor.map (f' ×ₘ g') =
+      simplicialJoinBifunctor.map ((f ≫ f') ×ₘ (g ≫ g')) := by
+  rw [← Functor.map_comp, prod_comp]
+
+/-- A map `K ⋆ Δ¹ ⟶ E` as an iterated cone on `K`. -/
+private def iteratedCone {K E : SSet.{u}} (m : simplicialJoin K (Δ[1] : SSet.{u}) ⟶ E) :
+    simplicialJoin (simplicialJoin K Δ[0]) (Δ[0] : SSet.{u}) ⟶ E :=
+  (LeanFormalizations.Quasicategories.simplicialJoinAssociator K Δ[0] Δ[0]).hom ≫
+    simplicialJoinBifunctor.map (𝟙 K ×ₘ (simplicialJoinStdIso 0 0).hom) ≫ m
+
+section
+
+variable {K E : SSet.{u}} (m : simplicialJoin K (Δ[1] : SSet.{u}) ⟶ E)
+
+private theorem inl_iteratedCone : simplicialJoinInl (simplicialJoin K Δ[0]) Δ[0] ≫ iteratedCone m =
+    simplicialJoinBifunctor.map (𝟙 K ×ₘ stdSimplex.δ (1 : Fin 2)) ≫ m := by
+  have h := LeanFormalizations.Quasicategories.simplicialJoinInl_comp_associator K
+    (Δ[0] : SSet.{u}) Δ[0]
+  refine (congrArg (· ≫ simplicialJoinBifunctor.map (𝟙 K ×ₘ (simplicialJoinStdIso 0 0).hom) ≫ m)
+    h).trans ?_
+  refine (Category.assoc _ _ _).symm.trans (congrArg (· ≫ m) ?_)
+  refine (map_comp_map _ _ _ _).trans ?_
+  rw [Category.comp_id]
+  exact congrArg (fun k ↦ simplicialJoinBifunctor.map (𝟙 K ×ₘ k)) inl_std
+
+private theorem map_inl_iteratedCone :
+    simplicialJoinBifunctor.map (simplicialJoinInl K Δ[0] ×ₘ 𝟙 (Δ[0] : SSet.{u})) ≫
+      iteratedCone m = simplicialJoinBifunctor.map (𝟙 K ×ₘ stdSimplex.δ (0 : Fin 2)) ≫ m := by
+  have h := LeanFormalizations.Quasicategories.simplicialJoinMapInl_comp_associator K
+    (Δ[0] : SSet.{u}) Δ[0]
+  refine (congrArg (· ≫ simplicialJoinBifunctor.map (𝟙 K ×ₘ (simplicialJoinStdIso 0 0).hom) ≫ m)
+    h).trans ?_
+  refine (Category.assoc _ _ _).symm.trans (congrArg (· ≫ m) ?_)
+  refine (map_comp_map _ _ _ _).trans ?_
+  rw [Category.comp_id]
+  exact congrArg (fun k ↦ simplicialJoinBifunctor.map (𝟙 K ×ₘ k)) inr_std
+
+private theorem map_inr_iteratedCone :
+    simplicialJoinBifunctor.map (simplicialJoinInr K Δ[0] ×ₘ 𝟙 (Δ[0] : SSet.{u})) ≫
+      iteratedCone m = (simplicialJoinStdIso 0 0).hom ≫ simplicialJoinInr K Δ[1] ≫ m := by
+  have h := LeanFormalizations.Quasicategories.simplicialJoinMapInr_comp_associator K
+    (Δ[0] : SSet.{u}) Δ[0]
+  refine (congrArg (· ≫ simplicialJoinBifunctor.map (𝟙 K ×ₘ (simplicialJoinStdIso 0 0).hom) ≫ m)
+    h).trans ?_
+  refine (Category.assoc _ _ _).symm.trans ?_
+  refine (congrArg (· ≫ m) (simplicialJoinInr_naturality _ _)).trans (Category.assoc _ _ _)
+
+end
+
+/-! ### Extending maps to mapping spaces -/
+
+/-- The vertex of the slice under the constant diagram at `b` given by the constant cone. -/
+private def constVertex {E : SSet.{u}} (K : SSet.{u}) (b : E _⦋0⦌) :
+    (simplicialUndercategory (SSet.const b : K ⟶ E)) _⦋0⦌ :=
+  (simplicialUndercategoryVertexEquiv _).symm ⟨SSet.const b, SSet.comp_const _ _⟩
+
+private theorem exists_extension_rightMappingSpace {E : SSet.{u}} [E.Quasicategory]
+    [D.Quasicategory] {π : E ⟶ D} (hπ : IsLeftFibration π) {K : SSet.{u}} {b x : E _⦋0⦌}
+    {z : (simplicialUndercategory (SSet.const b : K ⟶ E)) _⦋0⦌}
+    (hz : LeanFormalizations.Quasicategories.IsInitial _ z)
+    (τ : Edge z (constVertex K b))
+    (h : ∀ {y : D _⦋0⦌}, y = π.app (op ⦋0⦌) x →
+      ∀ u : HomotopyCategory.mk ((simplicialUndercategoryProjection _ ≫ π).app (op ⦋0⦌) z) ⟶
+        HomotopyCategory.mk y, ∃ v, homMk (τ.map (simplicialUndercategoryProjection _ ≫ π)) ≫ v = u)
+    (g : K ⟶ rightMappingSpace b x) :
+    ∃ g' : simplicialJoin K (Δ[0] : SSet.{u}) ⟶ rightMappingSpace b x,
+      simplicialJoinInl K Δ[0] ≫ g' = g := by
+  let p : K ⟶ E := SSet.const b
+  obtain ⟨a, ha⟩ : ∃ a, a = rightMappingSpaceHomEquiv K b x g := ⟨_, rfl⟩
+  let z₂ : (simplicialUndercategory p) _⦋0⦌ :=
+    (simplicialUndercategoryVertexEquiv p).symm ⟨a.val, a.property.1⟩
+  have hz₂ : (simplicialUndercategoryHomEquiv p Δ[0] (SSet.yonedaEquiv.symm z₂)).val = a.val := by
+    rw [← simplicialUndercategoryVertexEquiv_apply_val, Equiv.apply_symm_apply]
+  have hz₁ : (simplicialUndercategoryHomEquiv p Δ[0]
+      (SSet.yonedaEquiv.symm (constVertex K b))).val = SSet.const b := by
+    rw [← simplicialUndercategoryVertexEquiv_apply_val, constVertex, Equiv.apply_symm_apply]
+  obtain ⟨d, hd₁, hd₀⟩ := hz.exists_hom z₂
+  let d : Edge z z₂ := Edge.mk d hd₁ hd₀
+  have hx : (simplicialUndercategoryProjection p).app (op ⦋0⦌) z₂ = x := by
+    apply SSet.yonedaEquiv.symm.injective
+    rw [← SSet.yonedaEquiv_symm_comp, simplicialUndercategoryProjection_homEquiv, hz₂,
+      a.property.2, SSet.yonedaEquiv_symm_zero]
+  obtain ⟨v, hv⟩ := h (y := (simplicialUndercategoryProjection p ≫ π).app (op ⦋0⦌) z₂)
+    (congrArg (π.app (op ⦋0⦌)) hx) (homMk (d.map (simplicialUndercategoryProjection p ≫ π)))
+  have hr : IsLeftFibration (simplicialUndercategoryProjection p ≫ π) :=
+    (isLeftFibration_iff_leftFibrations _).2 (MorphismProperty.comp_mem _ _ _
+      ((isLeftFibration_iff_leftFibrations _).1 (isLeftFibration_simplicialUndercategoryProjection p))
+      ((isLeftFibration_iff_leftFibrations _).1 hπ))
+  obtain ⟨e⟩ := nonempty_edge_of_comp_eq hr τ d v hv
+  let m : simplicialJoin K (Δ[1] : SSet.{u}) ⟶ E :=
+    (simplicialUndercategoryHomEquiv p Δ[1] (SSet.yonedaEquiv.symm e.edge)).val
+  have hm₁ : simplicialJoinBifunctor.map (𝟙 K ×ₘ stdSimplex.δ (1 : Fin 2)) ≫ m = SSet.const b := by
+    rw [← simplicialUndercategoryHomEquiv_naturality, e.δ_one_yonedaEquiv_symm, hz₁]
+  have hm₀ : simplicialJoinBifunctor.map (𝟙 K ×ₘ stdSimplex.δ (0 : Fin 2)) ≫ m = a.val := by
+    rw [← simplicialUndercategoryHomEquiv_naturality, e.δ_zero_yonedaEquiv_symm, hz₂]
+  have hG₁ := (inl_iteratedCone m).trans hm₁
+  have hG₀ := (map_inl_iteratedCone m).trans hm₀
+  have hG : simplicialJoinInr (simplicialJoin K Δ[0]) Δ[0] ≫ iteratedCone m = SSet.const x := by
+    rw [← a.property.2, ← hG₀, ← Category.assoc, simplicialJoinInr_naturality, Category.id_comp]
+  refine ⟨(rightMappingSpaceHomEquiv _ b x).symm ⟨iteratedCone m, hG₁, hG⟩, ?_⟩
+  apply (rightMappingSpaceHomEquiv K b x).injective
+  apply Subtype.ext
+  rw [rightMappingSpaceHomEquiv_naturality, Equiv.apply_symm_apply, ← ha]
+  exact hG₀
+
+/-! ### Codiagonals belong to the saturated class -/
+
+private theorem edge_projection_mem [D.Quasicategory] {S : Set ((Δ[1] : SSet.{u}) ⟶ D)}
+    (hS : IsSaturated.{u, w} S) {L : SSet.{u}} (hL : IsWeaklyContractible L)
+    (hsmall : FunctorToTypes.Small.{w} L) {P : L ⟶ D} {z z' : (simplicialUndercategory P) _⦋0⦌}
+    (hz : LeanFormalizations.Quasicategories.IsInitial _ z) (τ : Edge z z')
+    (h : ∀ l : L _⦋0⦌, leg (simplicialUndercategoryVertexEquiv P z').val l ∈ S) :
+    SSet.yonedaEquiv.symm (τ.map (simplicialUndercategoryProjection P)).edge ∈ S := by
+  let m : simplicialJoin L (Δ[1] : SSet.{u}) ⟶ D :=
+    (simplicialUndercategoryHomEquiv P Δ[1] (SSet.yonedaEquiv.symm τ.edge)).val
+  have hm₁ : simplicialJoinInl _ Δ[0] ≫ iteratedCone m =
+      (simplicialUndercategoryVertexEquiv P z).val := by
+    refine (inl_iteratedCone m).trans ?_
+    rw [← simplicialUndercategoryHomEquiv_naturality, τ.δ_one_yonedaEquiv_symm,
+      ← simplicialUndercategoryVertexEquiv_apply_val]
+  have hm₀ : simplicialJoinBifunctor.map (simplicialJoinInl L Δ[0] ×ₘ 𝟙 (Δ[0] : SSet.{u})) ≫
+      iteratedCone m = (simplicialUndercategoryVertexEquiv P z').val := by
+    refine (map_inl_iteratedCone m).trans ?_
+    rw [← simplicialUndercategoryHomEquiv_naturality, τ.δ_zero_yonedaEquiv_symm,
+      ← simplicialUndercategoryVertexEquiv_apply_val]
+  have key := leg_mem hS hL hsmall (iteratedCone m)
+    (Eq.mpr (congrArg (IsColimitDiagram (K := L)) hm₁)
+      ((isInfinityColimit_iff_isColimitDiagram P z).1 hz)) fun l ↦ hm₀ ▸ h l
+  have e : leg (iteratedCone m) (simplicialRightConeVertex L) =
+      SSet.yonedaEquiv.symm (τ.map (simplicialUndercategoryProjection P)).edge := by
+    refine Eq.trans ?_ (SSet.yonedaEquiv_symm_comp _ _)
+    rw [simplicialUndercategoryProjection_homEquiv]
+    refine (leg_yonedaEquiv _ (simplicialJoinInr L Δ[0])).trans ?_
+    exact (congrArg ((simplicialJoinStdIso 0 0).inv ≫ ·) (map_inr_iteratedCone m)).trans
+      (Iso.inv_hom_id_assoc _ _)
+  exact e ▸ key
+
+private theorem precomp_mem [D.Quasicategory] {S : Set ((Δ[1] : SSet.{u}) ⟶ D)}
+    (hS : IsSaturated.{u, w} S) (r : (Δ[1] : SSet.{u}) ⟶ Δ[1]) {f : (Δ[1] : SSet.{u}) ⟶ D}
+    (hf : f ∈ S) : r ≫ f ∈ S := by
+  obtain ⟨φ, rfl⟩ : ∃ φ : ⦋1⦌ ⟶ ⦋1⦌, stdSimplex.map φ = r :=
+    ⟨stdSimplex.objEquiv (SSet.yonedaEquiv r), by
+      apply SSet.yonedaEquiv.injective
+      rw [SSet.yonedaEquiv_map, Equiv.symm_apply_apply]⟩
+  by_cases h : φ.toOrderHom 0 = φ.toOrderHom 1
+  · have e : φ = SimplexCategory.const ⦋1⦌ ⦋0⦌ 0 ≫ SimplexCategory.const ⦋0⦌ ⦋1⦌
+        (φ.toOrderHom 0) := by
+      ext i
+      fin_cases i
+      · rfl
+      · exact congrArg Fin.val h.symm
+    rw [e, Functor.map_comp, Category.assoc, eq_const (stdSimplex.map _ ≫ f), SSet.comp_const]
+    exact hS.equivalence (isEquivalenceEdge_const _)
+  · have h' : φ.toOrderHom 0 ≤ φ.toOrderHom 1 := φ.toOrderHom.monotone (by decide)
+    have e : φ = 𝟙 _ := by
+      have aux : ∀ a b : Fin 2, a ≤ b → a ≠ b → a = 0 ∧ b = 1 := by decide
+      obtain ⟨h₀, h₁⟩ := aux _ _ h' h
+      ext i
+      fin_cases i
+      · exact congrArg Fin.val h₀
+      · exact congrArg Fin.val h₁
+    rwa [e, CategoryTheory.Functor.map_id, Category.id_comp]
+
+open LeanFormalizations.Quasicategories (simplicialJoinAssociator
+  simplicialJoinMapInr_comp_associator) in
+private theorem inr_comp_associator (X Y Z : SSet.{u}) :
+    simplicialJoinInr (simplicialJoin X Y) Z ≫ (simplicialJoinAssociator X Y Z).hom =
+        simplicialJoinInr Y Z ≫ simplicialJoinInr X (simplicialJoin Y Z) := by
+  have h := simplicialJoinInr_naturality (simplicialJoinInr X Y) (𝟙 Z)
+  rw [Category.id_comp] at h
+  rw [← h, Category.assoc]
+  exact congrArg (simplicialJoinInr Y Z ≫ ·) (simplicialJoinMapInr_comp_associator X Y Z)
+
+/-- The projection of an iterated undercategory. -/
+private theorem iteratedIso_hom_projection {K I : SSet.{u}} {p : K ⟶ D}
+    (q₀ : I ⟶ simplicialUndercategory p) : (simplicialUndercategoryIteratedIso q₀).hom ≫
+      simplicialUndercategoryProjection _ =
+        simplicialUndercategoryProjection q₀ ≫ simplicialUndercategoryProjection p := by
+  have h := simplicialUndercategoryHomEquiv_comp_iteratedIso_hom q₀ (𝟙 _)
+  rw [Category.id_comp] at h
+  rw [simplicialUndercategoryProjection_homEquiv, h, ← Category.assoc]
+  refine (congrArg (· ≫ _) (inr_comp_associator _ _ _)).trans ?_
+  rw [Category.assoc, ← simplicialUndercategoryProjection_homEquiv, ← Category.assoc,
+    ← simplicialUndercategoryProjection_homEquiv, Category.id_comp]
+
+/-- Let `b` be an object of the slice of `D` under a point which is given by an arrow of `S`. Every
+edge from a colimit cone on the constant diagram at `b` to the constant cone lies over an arrow of
+`S`. -/
+private theorem codiagonal_mem [D.Quasicategory] {S : Set ((Δ[1] : SSet.{u}) ⟶ D)}
+    (hS : IsSaturated.{u, w} S) {p : (Δ[0] : SSet.{u}) ⟶ D}
+    (b : (simplicialUndercategory p) _⦋0⦌)
+    (hb : (simplicialJoinStdIso 0 0).inv ≫ (simplicialUndercategoryVertexEquiv p b).val ∈ S)
+    {K : SSet.{u}} (hK : FunctorToTypes.Small.{w} (simplicialJoin (Δ[0] : SSet.{u}) K))
+    {z : (simplicialUndercategory (SSet.const b : K ⟶ simplicialUndercategory p)) _⦋0⦌}
+    (hz : LeanFormalizations.Quasicategories.IsInitial _ z) (τ : Edge z (constVertex K b)) :
+    SSet.yonedaEquiv.symm (τ.map (simplicialUndercategoryProjection _ ≫
+      simplicialUndercategoryProjection p)).edge ∈ S := by
+  let e := simplicialUndercategoryIteratedIso (SSet.const b : K ⟶ simplicialUndercategory p)
+  have hL : IsWeaklyContractible (simplicialJoin (Δ[0] : SSet.{u}) K) :=
+    isWeaklyContractible_of_anodyne_vertex (simplicialJoinInl Δ[0] K)
+      (LeanFormalizations.Quasicategories.leftAnodyneExtensions_le_anodyneExtensions _
+        (LeanFormalizations.Quasicategories.leftAnodyneExtensions_simplicialJoinInl_point K))
+  let f := (simplicialUndercategoryVertexEquiv p b).val
+  -- The constant cone corresponds to the cone given by the projection to `Δ⁰ ⋆ Δ⁰`.
+  let t : simplicialJoin K (Δ[0] : SSet.{u}) ⟶ Δ[0] := stdSimplex.isTerminalObj₀.from _
+  have hcone : (simplicialUndercategoryVertexEquiv _
+      (e.hom.app (op ⦋0⦌) (constVertex K b))).val =
+        (LeanFormalizations.Quasicategories.simplicialJoinAssociator Δ[0] K Δ[0]).hom ≫
+          simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u}) ×ₘ t) ≫ f := by
+    have h := simplicialUndercategoryIteratedIso_vertex (p := p)
+      (SSet.const b : simplicialRightCone K ⟶ simplicialUndercategory p)
+    refine Eq.trans h (congrArg (_ ≫ ·) ?_)
+    have hc : (SSet.const b : simplicialJoin K (Δ[0] : SSet.{u}) ⟶ simplicialUndercategory p) =
+        t ≫ SSet.yonedaEquiv.symm b := by
+      rw [SSet.yonedaEquiv_symm_zero, SSet.comp_const]
+    refine (congrArg (fun q ↦ (simplicialUndercategoryHomEquiv p _ q).val) hc).trans ?_
+    rw [simplicialUndercategoryHomEquiv_naturality, ← simplicialUndercategoryVertexEquiv_apply_val]
+  have key := edge_projection_mem hS hL hK (isInitial_map_of_iso e hz) (τ.map e.hom) fun l ↦ by
+    rw [hcone]
+    have h := precomp_mem hS ((simplicialJoinStdIso 0 0).inv ≫
+      simplicialJoinBifunctor.map (SSet.yonedaEquiv.symm l ×ₘ 𝟙 (Δ[0] : SSet.{u})) ≫
+        (LeanFormalizations.Quasicategories.simplicialJoinAssociator Δ[0] K Δ[0]).hom ≫
+          simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u}) ×ₘ t) ≫
+            (simplicialJoinStdIso 0 0).hom) hb
+    simp only [Category.assoc, Iso.hom_inv_id_assoc] at h
+    exact h
+  have he : ((τ.map e.hom).map (simplicialUndercategoryProjection _)).edge =
+      (τ.map (simplicialUndercategoryProjection _ ≫ simplicialUndercategoryProjection p)).edge :=
+    congrArg (fun k ↦ k.app (op ⦋1⦌) τ.edge) (iteratedIso_hom_projection _)
+  rwa [he] at key
+
+end SaturatedCodiagonals
+
+end
+
+end HigherToposTheory
