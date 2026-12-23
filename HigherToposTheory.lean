@@ -1782,6 +1782,7 @@ public import HigherToposTheory.Chapter5.ClassifiedRightExactness
 public import HigherToposTheory.Chapter5.LocalizationAtMorphisms
 public import HigherToposTheory.Chapter5.IndKanExtension
 public import HigherToposTheory.Chapter6.CotopologicalEffectiveEpimorphisms
+public import HigherToposTheory.Chapter5.IndIdempotentCompletionEquivalence
 public import HigherToposTheory.Chapter5.RelativeCoskeletonFactorization
 public import HigherToposTheory.Chapter5.FibrewisePathObject
 public import HigherToposTheory.Chapter6.OrthogonalityPrecomposition
