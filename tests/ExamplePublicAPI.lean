@@ -1155,6 +1155,33 @@ example : List Lean.Name :=
   , ``HigherToposTheory.isCategoricalEquivalence_singSheafFunctor
   , ``HigherToposTheory.isInfinityTopos_spacesOverBaseBifibrantNerve
   ]
+-- ClosedSubspaceSectionExtension (HTT Corollary 7.1.5.5)
+example : List Lean.Name :=
+  [``HigherToposTheory.mem_paracompactOpenBasis_of_subtype,
+    ``HigherToposTheory.exists_mem_paracompactOpenBasis_subset_of_isClosed,
+    ``HigherToposTheory.OrderedSupportData,
+    ``HigherToposTheory.OrderedSupportData.presheaf,
+    ``HigherToposTheory.OrderedSupportData.ofCellularModel,
+    ``HigherToposTheory.OrderedSupportData.presheafIsoOfCellularModel,
+    ``HigherToposTheory.OrderedSupportData.barycentricEquiv,
+    ``HigherToposTheory.sliceMappingSpace_kanComplex,
+    ``HigherToposTheory.mapOverVertexEquiv,
+    ``HigherToposTheory.mapOverSimplicialSetOpensIso,
+    ``HigherToposTheory.SatisfiesLocallyFiniteSupport,
+    ``HigherToposTheory.locallyFiniteMapSubcomplex,
+    ``HigherToposTheory.locallyFiniteMapRestrict,
+    ``HigherToposTheory.locallyFiniteMapVertexOfCoords,
+    ``HigherToposTheory.exists_paracompactOpenBasis_lift_locallyFiniteMapVertex,
+    ``HigherToposTheory.exists_edge_to_locallyFiniteMapSubcomplex,
+    ``HigherToposTheory.exists_open_section_samePathComponent_mapOver,
+    ``HigherToposTheory.closedPullbackOver,
+    ``HigherToposTheory.mapOverSubspaceIsoPullback,
+    ``HigherToposTheory.relativeSingularClosedRestrict,
+    ``HigherToposTheory.relativeSingularClosedRestrict_app_apply,
+    ``HigherToposTheory.closedPullbackRelativeSingularSheaf,
+    ``HigherToposTheory.exists_open_section_samePathComponent_relativeSingularSheaf,
+    ``HigherToposTheory.CellularClosedPullbackRepresentation,
+    ``HigherToposTheory.exists_open_section_samePathComponent_of_cellularRepresentation]
 -- DuggerPresheafPresentation
 example : List Lean.Name :=
   [ ``HigherToposTheory.WeakExponentialLimit.cofReplacement

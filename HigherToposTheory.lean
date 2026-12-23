@@ -1570,6 +1570,7 @@ public import HigherToposTheory.Chapter6.ConnectiveObjects
 public import HigherToposTheory.Chapter6.ComponentsOfDiagrams
 public import HigherToposTheory.Chapter6.ConnectedObjects
 public import HigherToposTheory.Chapter7.EilenbergMacLaneObjects
+public import HigherToposTheory.Chapter7.ClosedSubspaceSectionExtension
 public import HigherToposTheory.Chapter5.ArrowsInvertedByObjects
 public import HigherToposTheory.Chapter5.WellOrderedDiagrams
 public import HigherToposTheory.Chapter6.SmallKanExtensionSections
