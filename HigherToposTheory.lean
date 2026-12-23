@@ -1669,3 +1669,4 @@ public import HigherToposTheory.Chapter7.WielandCircleDeckKernel
 public import HigherToposTheory.Chapter7.WielandLoopSpacePresheaf
 public import HigherToposTheory.Chapter1.SingularCoveringLifts
 public import HigherToposTheory.Chapter7.WielandSingularCircleCover
+public import HigherToposTheory.Chapter7.WielandSingularHomotopyQuotient
