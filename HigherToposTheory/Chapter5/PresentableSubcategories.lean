@@ -5,6 +5,7 @@ public import HigherToposTheory.Chapter6.GeometricMorphismComposition
 public import HigherToposTheory.Chapter5.AdjointColimitPreservation
 public import HigherToposTheory.Chapter5.AdjointCompactObjects
 public import HigherToposTheory.Chapter3.CatInfinity
+public import HigherToposTheory.Chapter5.AccessibleCompactRanks
 public import HigherToposTheory.Chapter2.HomotopySubcategories
 import HigherToposTheory.Chapter3.CatInfinityTriangles
 import HigherToposTheory.Chapter2.LeftFibrationEquivalences
@@ -151,30 +152,9 @@ theorem isSmallKappaContinuous_iff_isKappaContinuousOfSize {C D : SSet.{v}} (F :
     fun h ↦ ⟨⟨h.sourceQuasicategory, h.isRegular, fun hK p ↦ h.exists_colimit hK p⟩,
       h.targetQuasicategory, fun hK c hc ↦ h.preserves_colimit hK c hc⟩⟩
 
-private theorem hasSmallKappaFilteredColimits_of_le {C : SSet.{v}} {κ τ : Cardinal.{u}}
-    (hC : HasSmallKappaFilteredColimits.{v, u, u} C κ) (hτ : τ.IsRegular) (h : κ ≤ τ) :
-    HasSmallKappaFilteredColimits.{v, u, u} C τ where
-  quasicategory := hC.quasicategory
-  isRegular := hτ
-  exists_colimit hK p := hC.exists_colimit (hK.of_le hC.isRegular h) p
-
-theorem IsSmallKappaContinuous.of_le {C D : SSet.{v}} {F : C ⟶ D} {κ τ : Cardinal.{u}}
-    (hF : IsSmallKappaContinuous.{v, u, u} F κ) (hτ : τ.IsRegular) (h : κ ≤ τ) :
-    IsSmallKappaContinuous.{v, u, u} F τ where
-  domain := hasSmallKappaFilteredColimits_of_le hF.domain hτ h
-  codomain := hF.codomain
-  preserves_colimit hK c hc := hF.preserves_colimit (hK.of_le hF.domain.isRegular h) c hc
-
-theorem IsSmallKappaContinuous.comp {C D E : SSet.{v}} {κ : Cardinal.{u}}
-    {F : C ⟶ D} {G : D ⟶ E}
-    (hF : IsSmallKappaContinuous.{v, u, u} F κ)
-    (hG : IsSmallKappaContinuous.{v, u, u} G κ) :
-    IsSmallKappaContinuous.{v, u, u} (F ≫ G) κ where
-  domain := hF.domain
-  codomain := hG.codomain
-  preserves_colimit {K} _ hK c hc :=
-    (congrArg (IsColimitDiagram (K := K)) (Category.assoc c F G)).mp
-      (hG.preserves_colimit hK (c ≫ F) (hF.preserves_colimit hK c hc))
+/- `IsSmallKappaContinuous.of_le` and `IsSmallKappaContinuous.comp` come from
+`Chapter5.AccessibleCompactRanks`, which proves them in all universes; the case
+`IsSmallKappaContinuous.{v, u, u}` used here is an instance. -/
 
 theorem IsSmallKappaContinuous.comp_max {C D E : SSet.{v}} {κ τ : Cardinal.{u}}
     {F : C ⟶ D} {G : D ⟶ E}

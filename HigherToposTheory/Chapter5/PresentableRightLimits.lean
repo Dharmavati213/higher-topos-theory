@@ -1,13 +1,17 @@
 module
 
 public import HigherToposTheory.Chapter3.CartesianClassifierLimitSections
-public import HigherToposTheory.Chapter4.SubcategoryLimits
+public import HigherToposTheory.Chapter1.SimplicialJoinEdges
+public import HigherToposTheory.Chapter5.PrRKappaLimits
 public import HigherToposTheory.Chapter5.PresentableSectionLocalization
 public import HigherToposTheory.Chapter5.PresentableSubcategories
 public import Mathlib.AlgebraicTopology.SimplicialSet.SubcomplexOp
 public import HigherToposTheory.Chapter4.OppositeLimitDiagrams
 public import HigherToposTheory.Chapter5.SpacesCotensorPoints
 public import HigherToposTheory.Chapter5.PresentableRightLimitSections
+import HigherToposTheory.Chapter5.PresentableSmallLimits
+import HigherToposTheory.Chapter5.AccessibilityOfAdjoints
+import HigherToposTheory.Chapter5.AccessibleQuasicategoryComparison
 import all HigherToposTheory.Chapter6.ToposFibrations
 import all HigherToposTheory.Chapter3.FlatJoyalCartesianModel
 import all LeanFormalizations.Quasicategories.JoinTriangleEquivalence
@@ -44,40 +48,9 @@ universe u
 
 namespace HigherToposTheory
 
+open CartesianSections
+
 noncomputable section
-
-/-! ### `Pr^R` is determined by its edges -/
-
-/-- A simplex of `catInfinity` lies in `prRAt` as soon as each of its edges does: membership is
-defined by conditions on vertices and edges, and every vertex is the source of a degenerate
-edge. -/
-theorem isEdgeDeterminedSubcomplex_prRAt.{v} :
-    IsEdgeDeterminedSubcomplex (prRAt.{u, v} : (catInfinity.{max u v}).Subcomplex) := by
-  intro n σ hσ
-  have hMap (k : SimplexCategory) (θ : ⦋1⦌ ⟶ n.unop) (β : k ⟶ ⦋1⦌) :
-      stdSimplex.map β ≫ SSet.yonedaEquiv.symm (catInfinity.{max u v}.map θ.op σ) =
-        stdSimplex.map (β ≫ θ) ≫ SSet.yonedaEquiv.symm σ := by
-    have hα : SSet.yonedaEquiv.symm (catInfinity.{max u v}.map θ.op σ) =
-        stdSimplex.map θ ≫ SSet.yonedaEquiv.symm σ := by
-      apply SSet.yonedaEquiv.injective
-      rw [Equiv.apply_symm_apply, ← SSet.yonedaEquiv_naturality, Equiv.apply_symm_apply]
-    rw [hα, ← Category.assoc, ← stdSimplex.map_comp]
-  refine ⟨fun i ↦ ?_, fun θ ↦ ?_⟩
-  · let θ : ⦋1⦌ ⟶ n.unop := SimplexCategory.σ 0 ≫ i
-    have h := (hσ θ).1 (SimplexCategory.δ 1)
-    rw [hMap] at h
-    have hθ : SimplexCategory.δ 1 ≫ θ = i := by
-      dsimp only [θ]
-      rw [← Category.assoc, show SimplexCategory.δ (1 : Fin 2) ≫ SimplexCategory.σ (0 : Fin 1) =
-        𝟙 _ from SimplexCategory.δ_comp_σ_succ (i := 0), Category.id_comp]
-    rwa [hθ] at h
-  · have h := (hσ θ).2 (𝟙 ⦋1⦌)
-    rwa [hMap, Category.id_comp] at h
-
-/-- `Pr^R ⊆ Ĉat∞` is determined by its edges. -/
-theorem isEdgeDeterminedSubcomplex_prR :
-    IsEdgeDeterminedSubcomplex (prR.{u} : (largeCatInfinity.{u}).Subcomplex) :=
-  isEdgeDeterminedSubcomplex_prRAt.{u, u + 1}
 
 /-! ### Results cited by the printed proof -/
 
@@ -96,7 +69,13 @@ open PresentableSectionLocalization in
 open PresentableSectionLocalization in
 /-- **HTT Proposition 5.5.3.17**, in the form of its formalized assembly: for a presentable
 fibration `p : X → S` over a `u`-small simplicial set, the ∞-category of sections is presentable
-and the full subcategory of Cartesian sections is strongly reflective. -/
+and the full subcategory of Cartesian sections is strongly reflective. Clause (2) of the printed
+statement says that the Cartesian sections are the essential image of an accessible
+localization functor. "Strongly reflective" (`IsStronglyReflectiveSubcategory`: presentable,
+stable under equivalence, with a left adjoint to the inclusion) is the equivalent form given
+after it on printed p. 483 ("Equivalently, C0 is strongly reflective if it is presentable,
+…"). Accessibility and presentability are in the compact-generation form of HTT
+Proposition 5.4.2.2(3). -/
 @[expose] def SectionPresentability : Prop :=
   ∀ {X S : SSet.{u + 2}} (p : X ⟶ S), IsPresentableFibration.{u, u + 2} p →
     FunctorToTypes.Small.{u} S →
@@ -261,10 +240,10 @@ theorem exists_lift_prR_of_legs {K : SSet.{u + 2}}
     (hpt : q.app (op ⦋0⦌) (simplicialLeftConeVertex K) ∈ prR.{u}.obj (op ⦋0⦌))
     (hleg : ∀ k : K _⦋0⦌, SSet.yonedaEquiv (simplicialLeftConeLeg k ≫ q) ∈ prR.{u}.obj (op ⦋1⦌)) :
     ∃ q₀ : simplicialLeftCone K ⟶ (prR.{u} : SSet.{u + 2}), q₀ ≫ prR.{u}.ι = q := by
-  refine ⟨Subcomplex.lift q ?_, Subcomplex.lift_ι _ _⟩
-  rintro n _ ⟨z, rfl⟩
-  refine isEdgeDeterminedSubcomplex_prR.mem_of_forall_edge q (fun e ↦ ?_) n z
-  rcases simplicialJoin_edge_cases e with ⟨a, rfl⟩ | ⟨b, rfl⟩ | ⟨x, k, w, rfl⟩
+  refine ⟨Subcomplex.lift q (isEdgeDeterminedSubcomplex_prR q fun e ↦ ?_), Subcomplex.lift_ι _ _⟩
+  rw [Subcomplex.range_eq_ofSimplex, Subcomplex.ofSimplex_le_iff, SSet.yonedaEquiv_comp]
+  generalize SSet.yonedaEquiv e = e
+  rcases simplicialJoin_edge_mem_range_cases e with ⟨a, rfl⟩ | ⟨b, rfl⟩ | ⟨x, k, w, rfl⟩
   · -- An edge at the cone point.
     have h : SSet.yonedaEquiv (simplicialLeftConePoint.app K ≫ q) ∈ prR.{u}.obj (op ⦋0⦌) := by
       rw [SSet.yonedaEquiv_comp]
@@ -349,7 +328,8 @@ private theorem joinTriangle_lastFace {K X : SSet.{u + 1}} (r : simplicialJoin (
 /-- **HTT Proposition 5.4.7.7**, for ∞-categories in `Ĉat∞`: let `G : C → C'` be a functor
 between accessible ∞-categories. If `G` admits a right or a left adjoint, then `G` is
 accessible. The printed proof of HTT Theorem 5.5.3.18 uses it, through HTT Proposition 5.5.3.17,
-for the accessibility of the inclusion of Cartesian sections into all sections. -/
+for the accessibility of the inclusion of Cartesian sections into all sections.
+`adjointFunctorsAccessible` proves it. -/
 @[expose] def AdjointFunctorsAccessible : Prop :=
   ∀ {C D : SSet.{u + 2}} [C.Quasicategory] [D.Quasicategory] (G : C ⟶ D),
     IsAccessibleQuasicategory.{u, u + 2} C → IsAccessibleQuasicategory.{u, u + 2} D →
@@ -359,10 +339,32 @@ for the accessibility of the inclusion of Cartesian sections into all sections. 
 
 /-- **HTT Corollary 5.5.2.4**, for ∞-categories in `Ĉat∞`: a presentable ∞-category admits all
 (small) limits. The printed proof of HTT Theorem 5.5.3.18 uses it, through HTT Proposition
-5.1.2.2, for limits in ∞-categories of sections of a presentable fibration. -/
+5.1.2.2, for limits in ∞-categories of sections of a presentable fibration.
+`presentableAdmitsSmallLimits` proves it. -/
 @[expose] def PresentableAdmitsSmallLimits : Prop :=
   ∀ C : SSet.{u + 2}, IsPresentableQuasicategory.{u, u + 2} C →
     PresentableSectionLocalization.AdmitsSmallLimits.{u, u + 2} C
+
+/-- **HTT Proposition 5.4.7.7** in `Ĉat∞`, from `exists_isSmallKappaContinuous_of_hasAdjoint`
+(`Chapter5.AccessibilityOfAdjoints`). Accessibility of a quasicategory is compared with its
+Ind-presentation in the ambient universe by `isKappaAccessibleQuasicategory_iff_inAmbient`. -/
+theorem adjointFunctorsAccessible : AdjointFunctorsAccessible.{u} := by
+  intro C D _ _ G hC hD h
+  obtain ⟨-, κ, hκ⟩ := hC
+  obtain ⟨-, κD, hκD⟩ := hD
+  have r := hκ.1.isRegular
+  have rD := hκD.1.isRegular
+  exact exists_isSmallKappaContinuous_of_hasAdjoint.{u, u + 2} G r rD
+    ((isKappaAccessibleQuasicategory_iff_inAmbient.{u, u, u + 2} r).1 hκ)
+    ((isKappaAccessibleQuasicategory_iff_inAmbient.{u, u, u + 2} rD).1 hκD) h.symm
+
+/-- **HTT Corollary 5.5.2.4** in `Ĉat∞`, from `IsPresentableQuasicategory.exists_limitDiagram`
+(`Chapter5.PresentableSmallLimits`). -/
+theorem presentableAdmitsSmallLimits : PresentableAdmitsSmallLimits.{u} := by
+  intro C h K _ d
+  obtain ⟨κ, hκ⟩ := h.1.2
+  let : C.Quasicategory := hκ.1.quasicategory
+  exact IsPresentableQuasicategory.exists_limitDiagram.{u, u + 2} h d
 
 /-! ### The legs of a limit cone as evaluation functors -/
 
@@ -459,7 +461,6 @@ open PresentableSectionLocalization in
 /-- Evaluation of Cartesian sections of the restriction to the diagram, at any vertex, is
 accessible and preserves small limits. -/
 private theorem restriction_evaluation_facts (h17 : SectionPresentability.{u})
-    (h547 : AdjointFunctorsAccessible.{u}) (h552 : PresentableAdmitsSmallLimits.{u})
     {K : SSet.{u + 2}} [hK : FunctorToTypes.Small.{u} K] {E : SSet.{u + 2}} {Y : E ⟶ K.op}
     (hY : IsPresentableFibration.{u, u + 2} Y) (s : K.op _⦋0⦌) :
     IsAccessibleFunctor.{u, u + 2} (cartesianSectionsEvaluation Y s) ∧
@@ -469,9 +470,9 @@ private theorem restriction_evaluation_facts (h17 : SectionPresentability.{u})
   let : (sectionSpace Y (𝟙 K.op)).Quasicategory := hY.quasicategory_sectionSpace
   let : (cartesianSections Y : SSet.{u + 2}).Quasicategory := hY.quasicategory_cartesianSections
   have hι : IsAccessibleFunctor.{u, u + 2} (cartesianSections Y).ι :=
-    h547 (cartesianSections Y).ι hSR.2.2.1 hSect.1 (Or.inl hSR.1)
+    adjointFunctorsAccessible (cartesianSections Y).ι hSR.2.2.1 hSect.1 (Or.inl hSR.1)
   exact accessible_and_preservesSmallLimits_cartesianSectionsEvaluation hY
-    (fun t ↦ h552 _ (hY.fiberPresentable t)) hSect hSR.1 hι s
+    (fun t ↦ presentableAdmitsSmallLimits _ (hY.fiberPresentable t)) hSect hSR.1 hι s
 
 set_option backward.isDefEq.respectTransparency false in
 open PresentableSectionLocalization in
@@ -481,7 +482,6 @@ By HTT Corollary 3.3.3.2 the leg is identified with the evaluation functor
 `C ⊆ Map_S(S, X) → X_s` on Cartesian sections. -/
 theorem accessible_and_preservesSmallLimits_simplicialLeftConeLeg
     (h3 : PresentableFibrationClassification.{u}) (h17 : SectionPresentability.{u})
-    (h547 : AdjointFunctorsAccessible.{u}) (h552 : PresentableAdmitsSmallLimits.{u})
     {K : SSet.{u + 2}} [hK : FunctorToTypes.Small.{u} K]
     (q : simplicialLeftCone K ⟶ largeCatInfinity.{u}) (d : K ⟶ (prR.{u} : SSet.{u + 2}))
     (hd : simplicialLeftConeDiagram.app K ≫ q = d ≫ prR.{u}.ι) (hq : IsLimitDiagram q)
@@ -539,54 +539,51 @@ theorem accessible_and_preservesSmallLimits_simplicialLeftConeLeg
       (opObjEquiv.symm k))).Quasicategory := hY.quasicategory_strictFiber _
   rw [accessible_and_preservesSmallLimits_comp_left_iff hres,
     accessible_and_preservesSmallLimits_comp_right_iff (SSet.categoricalEquivalences.of_isIso _)]
-  exact restriction_evaluation_facts h17 h547 h552 hY _
+  exact restriction_evaluation_facts h17 hY _
 
 /-! ### The reduction of the printed proof -/
 
-/-- **HTT Corollary 4.2.4.8, as used in the printed proof of HTT Theorem 5.5.3.18**: the
-∞-category `Ĉat∞ = largeCatInfinity.{u}` admits small (that is, `u`-small) limits. -/
-@[expose] def LargeCatInfinityAdmitsSmallLimits : Prop :=
-  PresentableSectionLocalization.AdmitsSmallLimits.{u, u + 2} (largeCatInfinity.{u} : SSet.{u + 2})
-
 /-- The reduction made at the start and at the end of the printed proof of HTT Theorem 5.5.3.18.
-Suppose that every small limit cone in `Ĉat∞` over a diagram in `Pr^R` factors through `Pr^R`,
-and that for every cone in `Pr^R` over the same diagram the cone point component of each
-comparison map lies in `Pr^R`. Since `Ĉat∞` admits small limits, `Pr^R` admits small limits and
-the inclusion `Pr^R ⊆ Ĉat∞` preserves them. -/
+Suppose that `Pr^R` is closed under small limit diagrams in `Ĉat∞`: a small limit cone in `Ĉat∞`
+over a diagram in `Pr^R` factors through `Pr^R`, and for every cone in `Pr^R` over the same
+diagram the cone point component of each comparison map lies in `Pr^R`. Since `Ĉat∞` admits
+small limits, `Pr^R` admits small limits and the inclusion `Pr^R ⊆ Ĉat∞` preserves them. The
+limit is transferred to `Pr^R` by `isLimitDiagram_of_isEdgeDeterminedSubcomplex`, and every
+other limit in `Pr^R` is carried to a limit by `isLimitDiagram_comp_ι_of_isLimitDiagram`. -/
 theorem prR_admitsSmallLimits_and_preservesSmallLimits_of_cones
-    (hLim : LargeCatInfinityAdmitsSmallLimits.{u})
-    (hcone : ∀ {K : SSet.{u + 2}} [FunctorToTypes.Small.{u} K]
-      (q : simplicialLeftCone K ⟶ largeCatInfinity.{u}) (d : K ⟶ (prR.{u} : SSet.{u + 2})),
-      simplicialLeftConeDiagram.app K ≫ q = d ≫ prR.{u}.ι → IsLimitDiagram q →
-        (∃ q₀ : simplicialLeftCone K ⟶ (prR.{u} : SSet.{u + 2}), q₀ ≫ prR.{u}.ι = q) ∧
-        ∀ (r : simplicialJoin (Δ[1] : SSet.{u + 2}) K ⟶ largeCatInfinity.{u})
-          (r₀ : simplicialLeftCone K ⟶ (prR.{u} : SSet.{u + 2})),
-          simplicialJoinBifunctor.map (stdSimplex.δ 0 ×ₘ 𝟙 K) ≫ r = q →
-          simplicialJoinBifunctor.map (stdSimplex.δ 1 ×ₘ 𝟙 K) ≫ r = r₀ ≫ prR.{u}.ι →
-          SSet.yonedaEquiv (simplicialJoinInl (Δ[1] : SSet.{u + 2}) K ≫ r) ∈
-            prR.{u}.obj (op ⦋1⦌)) :
+    (hLim : LargeCatInfinityHasSmallLimits.{u})
+    (hPrR : IsClosedUnderSmallLimitDiagrams largePrR.{u}) :
     PresentableSectionLocalization.AdmitsSmallLimits.{u, u + 2} (prR.{u} : SSet.{u + 2}) ∧
       PreservesSmallLimits.{u, u + 2} prR.{u}.ι := by
   -- Every small diagram in `Pr^R` has a limit cone in `Pr^R` which is a limit cone in `Ĉat∞`.
-  have hExists : ∀ {K : SSet.{u + 2}} [FunctorToTypes.Small.{u} K] (d : K ⟶ (prR.{u} : SSet.{u + 2})),
+  have hExists : ∀ {K : SSet.{u + 2}} [FunctorToTypes.Small.{u} K]
+      (d : K ⟶ (prR.{u} : SSet.{u + 2})),
       ∃ q₀ : simplicialLeftCone K ⟶ (prR.{u} : SSet.{u + 2}),
         simplicialLeftConeDiagram.app K ≫ q₀ = d ∧ IsLimitDiagram q₀ ∧
           IsLimitDiagram (q₀ ≫ prR.{u}.ι) := by
     intro K hK d
-    obtain ⟨q, hqd, hq⟩ := hLim (d ≫ prR.{u}.ι)
-    obtain ⟨⟨q₀, rfl⟩, hedge⟩ := hcone q d hqd hq
-    refine ⟨q₀, ?_, ?_, hq⟩
-    · rw [← cancel_mono prR.{u}.ι, Category.assoc]
-      exact hqd
-    · exact isLimitDiagram_of_isLimitDiagram_comp_ι isEdgeDeterminedSubcomplex_prR q₀ hq
-        (fun r r₀ h₀ h₁ ↦ hedge r r₀ h₀ h₁)
-  let : (prR.{u} : SSet.{u + 2}).Quasicategory := quasicategory_prR
+    obtain ⟨c, hcp, hc⟩ := hLim (d ≫ prR.{u}.ι)
+    have hp : Subcomplex.range (simplicialJoinInr _ K ≫ c) ≤ prR.{u} := by
+      rw [hcp]
+      rintro _ _ ⟨k, rfl⟩
+      exact (d.app _ k).property
+    obtain ⟨hcD, hF⟩ := hPrR c hp hc
+    have hlift : Subcomplex.lift c hcD ≫ prR.{u}.ι = c := Subcomplex.lift_ι _ _
+    refine ⟨Subcomplex.lift c hcD, ?_, ?_, ?_⟩
+    · apply (cancel_mono prR.{u}.ι).1
+      exact (Category.assoc _ _ _).trans ((congrArg _ hlift).trans hcp)
+    · refine isLimitDiagram_of_isEdgeDeterminedSubcomplex isEdgeDeterminedSubcomplex_prR _
+        (by rw [hlift]; exact hc) fun F hFinr h1 h0 ↦ ?_
+      rw [hlift] at hFinr h0
+      exact hF F hFinr h1 h0
+    · rw [hlift]
+      exact hc
   refine ⟨fun {K} _ d ↦ ?_, fun {K} _ q' hq' ↦ ?_⟩
   · obtain ⟨q₀, hd, hq₀, -⟩ := hExists d
     exact ⟨q₀, hd, hq₀⟩
   · have : FunctorToTypes.Small.{u} ((𝟭 SSet.{u + 2}).obj K) := ‹FunctorToTypes.Small.{u} K›
     obtain ⟨q₀, hd, hq₀, hq₀S⟩ := hExists (simplicialLeftConeDiagram.app K ≫ q')
-    exact isLimitDiagram_comp_ι_of_isLimitDiagram q₀ q' hd.symm hq₀ hq₀S hq'
+    exact isLimitDiagram_comp_ι_of_isLimitDiagram q' q₀ hd.symm hq' hq₀ hq₀S
 
 /-! ### HTT Theorem 5.5.3.18 -/
 
@@ -681,7 +678,7 @@ If `D` is presentable, then the functor `F : D → C` of `r` is accessible and p
 limits. Its composites `D → C → X_s` with the legs are the legs of `r₀`; by HTT Corollary
 3.3.3.2 and HTT Proposition 5.1.2.2 they detect these properties of `F`. -/
 theorem accessible_and_preservesSmallLimits_comparison
-    (h3 : PresentableFibrationClassification.{u}) (h552 : PresentableAdmitsSmallLimits.{u})
+    (h3 : PresentableFibrationClassification.{u})
     {K : SSet.{u + 2}} [hK : FunctorToTypes.Small.{u} K]
     (q : simplicialLeftCone K ⟶ largeCatInfinity.{u}) (d : K ⟶ (prR.{u} : SSet.{u + 2}))
     (hd : simplicialLeftConeDiagram.app K ≫ q = d ≫ prR.{u}.ι) (hq : IsLimitDiagram q)
@@ -764,7 +761,8 @@ theorem accessible_and_preservesSmallLimits_comparison
       (SSet.categoricalEquivalences.comp_mem _ _ facts.2.2 (SSet.categoricalEquivalences.of_isIso _)),
     ← accessible_and_preservesSmallLimits_comp_right_iff facts.1]
   refine accessible_and_preservesSmallLimits_of_cartesianSectionsEvaluation hY
-    (fun t ↦ h552 _ (hY.fiberPresentable t)) (hKop (op ⦋0⦌)) hA _ (fun s ↦ ?_)
+    (fun t ↦ presentableAdmitsSmallLimits _ (hY.fiberPresentable t)) (hKop (op ⦋0⦌)) hA _
+    (fun s ↦ ?_)
   let : (pullback (pullback.snd W ι) (SSet.const (X := (Δ[0] : SSet.{u + 2})) s)).Quasicategory :=
     hY.quasicategory_strictFiber _
   let : (pullback pr (SSet.const (X := (Δ[0] : SSet.{u + 2})) (jc.app _ (ι.app _ s)))).Quasicategory :=
@@ -819,30 +817,31 @@ theorem accessible_and_preservesSmallLimits_comparison
   rw [← hfk] at hmem
   exact ((mem_prR_obj_one_iff _).1 hmem).2.2
 
-/-- **HTT Theorem 5.5.3.18 (conditional).** The ∞-category `Pr^R` admits small limits, and the
-inclusion `Pr^R ⊆ Ĉat∞` preserves small limits.
-
-The proof follows the printed one. The results it cites which are not yet formalized are
-explicit hypotheses, each the printed statement: HTT Corollary 4.2.4.8 (`Ĉat∞` admits small
-limits), HTT Proposition 5.5.3.3(1), HTT Proposition 5.5.3.17 (see
-`sectionPresentability_of_upstream` for the results this one depends on), HTT Proposition
-5.4.7.7 (functors between accessible ∞-categories which admit an adjoint are accessible) and HTT
-Corollary 5.5.2.4 (presentable ∞-categories admit small limits). The legs of a limit cone and
-the comparison functors are identified with evaluation of Cartesian sections
-(`accessible_and_preservesSmallLimits_simplicialLeftConeLeg` and
-`accessible_and_preservesSmallLimits_comparison`). -/
-theorem prR_admitsSmallLimits_and_preservesSmallLimits
-    (hLim : LargeCatInfinityAdmitsSmallLimits.{u})
-    (h3 : PresentableFibrationClassification.{u}) (h17 : SectionPresentability.{u})
-    (h547 : AdjointFunctorsAccessible.{u}) (h552 : PresentableAdmitsSmallLimits.{u}) :
-    PresentableSectionLocalization.AdmitsSmallLimits.{u, u + 2} (prR.{u} : SSet.{u + 2}) ∧
-      PreservesSmallLimits.{u, u + 2} prR.{u}.ι := by
-  refine prR_admitsSmallLimits_and_preservesSmallLimits_of_cones hLim ?_
-  intro K _ q d hd hq
+/-- **HTT Theorem 5.5.3.18, in the form its printed proof establishes (conditional).** `Pr^R` is
+closed under small limit diagrams in `Ĉat∞` (`IsClosedUnderSmallLimitDiagrams`): a small limit
+cone in `Ĉat∞` over a diagram in `Pr^R` lies in `Pr^R` (its cone point is presentable and its
+legs are accessible and preserve small limits), and a functor into the cone point whose
+composites with the legs are morphisms of `Pr^R` is a morphism of `Pr^R`. The hypotheses are
+HTT Proposition 5.5.3.3(1) and HTT Proposition 5.5.3.17. This is the input
+`IsClosedUnderSmallLimitDiagrams largePrR` of `largePrRKappa_hasSmallLimits_and_preserves`
+(HTT Proposition 5.5.7.6). -/
+theorem prR_isClosedUnderSmallLimitDiagrams
+    (h3 : PresentableFibrationClassification.{u}) (h17 : SectionPresentability.{u}) :
+    IsClosedUnderSmallLimitDiagrams largePrR.{u} := by
+  intro K _ c hp hq
+  obtain ⟨q, rfl⟩ : ∃ q : simplicialLeftCone K ⟶ largeCatInfinity.{u}, q = c := ⟨c, rfl⟩
+  let d : K ⟶ (prR.{u} : SSet.{u + 2}) := Subcomplex.lift _ hp
+  have hd : simplicialLeftConeDiagram.app K ≫ q = d ≫ prR.{u}.ι := (Subcomplex.lift_ι _ _).symm
   have hpt := conePoint_mem_prR h3 h17 q d hd hq
-  refine ⟨exists_lift_prR_of_legs q d hd hpt fun k ↦ simplicialLeftConeLeg_mem_prR q d hd hpt k
-    (accessible_and_preservesSmallLimits_simplicialLeftConeLeg h3 h17 h547 h552 q d hd hq k), ?_⟩
-  intro r r₀ h₀ h₁
+  obtain ⟨q₀, hq₀⟩ := exists_lift_prR_of_legs q d hd hpt fun k ↦ simplicialLeftConeLeg_mem_prR
+    q d hd hpt k (accessible_and_preservesSmallLimits_simplicialLeftConeLeg h3 h17 q d hd hq k)
+  refine ⟨?_, fun r _ h₁ h₀ ↦ ?_⟩
+  · rw [← hq₀]
+    rintro _ _ ⟨x, rfl⟩
+    exact (q₀.app _ x).2
+  let r₀ : simplicialLeftCone K ⟶ (prR.{u} : SSet.{u + 2}) := Subcomplex.lift _ h₁
+  replace h₁ : simplicialJoinBifunctor.map (stdSimplex.δ 1 ×ₘ 𝟙 K) ≫ r = r₀ ≫ prR.{u}.ι :=
+    (Subcomplex.lift_ι _ _).symm
   have hsrc : IsPresentableQuasicategory.{u, u + 1}
       (catInfinityEdgeSource (simplicialJoinInl (Δ[1] : SSet.{u + 2}) K ≫ r)).1 := by
     rw [← mem_prR_obj_zero_iff, edgeEndpointPoint_zero]
@@ -863,8 +862,31 @@ theorem prR_admitsSmallLimits_and_preservesSmallLimits
       rw [← h₀, ← Category.assoc, ← Category.assoc, simplicialJoinInl_naturality]
     rw [h, SSet.yonedaEquiv_comp]
     exact hpt
+  rw [Subcomplex.range_eq_ofSimplex, Subcomplex.ofSimplex_le_iff]
   exact (mem_prR_obj_one_iff _).2 ⟨hsrc, htgt,
-    accessible_and_preservesSmallLimits_comparison h3 h552 q d hd hq r r₀ h₀ h₁ hsrc⟩
+    accessible_and_preservesSmallLimits_comparison h3 q d hd hq r r₀ h₀ h₁ hsrc⟩
+
+/-- **HTT Theorem 5.5.3.18 (conditional).** The ∞-category `Pr^R` admits small limits, and the
+inclusion `Pr^R ⊆ Ĉat∞` preserves small limits.
+
+The proof follows the printed one. The results it cites which are not yet formalized are
+explicit hypotheses, each the printed statement: that `Ĉat∞` admits small limits (the
+consequence of HTT Corollary 4.2.4.8 stated in §3.3.3, printed p. 214,
+`LargeCatInfinityHasSmallLimits`), HTT Proposition 5.5.3.3(1) and HTT Proposition 5.5.3.17 (see
+`sectionPresentability_of_upstream` for the results this one depends on). HTT Proposition 5.4.7.7
+and HTT Corollary 5.5.2.4 are used through `adjointFunctorsAccessible` and
+`presentableAdmitsSmallLimits`. The legs of a limit cone and the comparison functors are
+identified with evaluation of Cartesian sections
+(`accessible_and_preservesSmallLimits_simplicialLeftConeLeg` and
+`accessible_and_preservesSmallLimits_comparison`), which gives
+`prR_isClosedUnderSmallLimitDiagrams`. -/
+theorem prR_admitsSmallLimits_and_preservesSmallLimits
+    (hLim : LargeCatInfinityHasSmallLimits.{u})
+    (h3 : PresentableFibrationClassification.{u}) (h17 : SectionPresentability.{u}) :
+    PresentableSectionLocalization.AdmitsSmallLimits.{u, u + 2} (prR.{u} : SSet.{u + 2}) ∧
+      PreservesSmallLimits.{u, u + 2} prR.{u}.ι :=
+  prR_admitsSmallLimits_and_preservesSmallLimits_of_cones hLim
+    (prR_isClosedUnderSmallLimitDiagrams h3 h17)
 
 end
 

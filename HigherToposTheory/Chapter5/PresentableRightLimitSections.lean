@@ -429,6 +429,8 @@ theorem categoricalEquivalences_cartesianSectionsRestriction_of_markedSectionRes
     exact h
   exact h₁.2 (h₂.2 h₃)
 
+namespace CartesianSections
+
 /-- The naturally marked object of a Cartesian fibration over `S`. -/
 abbrev naturalOver {E : SSet.{v}} (q : E ⟶ S) (hq : IsCartesianFibration q) : MarkedSSetOver S :=
   MarkedSSetOver.mk (MarkedSSet.natural q hq) q
@@ -483,6 +485,10 @@ def naturalOverPullbackIso {S' : SSet.{v}} (Z : MarkedSSetOver S)
   change φ.inv ≫ M.hom.hom = pullback.snd Z.hom.hom j
   rw [← hφ, Iso.inv_hom_id_assoc]
 
+end CartesianSections
+
+open CartesianSections
+
 /-- The classifier pullback of a composite is the pullback of the classifier pullback. -/
 def cartesianClassifierPullbackCompIso {S S' : SSet.{u + 1}} (j : S' ⟶ S)
     (χ : S ⟶ catInfinity.{u}.op) :
@@ -494,6 +500,8 @@ def cartesianClassifierPullbackCompIso {S S' : SSet.{u + 1}} (j : S' ⟶ S)
     eqToIso (congrArg (fun m ↦ (Over.pullback m).obj ambientMarkedUniversalProjection)
       (by rw [← Functor.map_comp, Category.assoc]))
 
+namespace CartesianSections
+
 /-- A Cartesian fibrant object which is isomorphic to the classifier pullback of `χ` remains so
 after base change along any `j`, with its natural marking. -/
 theorem nonempty_naturalOver_pullback_iso {S S' : SSet.{u + 1}} (Z : MarkedSSetOver S)
@@ -504,11 +512,17 @@ theorem nonempty_naturalOver_pullback_iso {S S' : SSet.{u + 1}} (Z : MarkedSSetO
   ⟨naturalOverPullbackIso Z hZ j hq ≪≫ (Over.pullback (MarkedSSet.sharp.map j)).mapIso hχ.some ≪≫
     cartesianClassifierPullbackCompIso j χ⟩
 
+end CartesianSections
+
+open CartesianSections
+
 theorem cartesianFibrationClassifiedBy_of_iso {S : SSet.{u + 1}} {Z : MarkedSSetOver S}
     {χ : S ⟶ catInfinity.{u}.op} (e : Z ≅ cartesianClassifierPullback χ) :
     CartesianFibrationClassifiedBy Z χ :=
   cartesianFibrationClassifiedBy_of_isCartesianEquivalence e.hom
     (MarkedSSet.isCartesianEquivalence_of_isIso e.hom)
+
+namespace CartesianSections
 
 /-- The map of strict fibers induced by a commutative square `π ≫ q = p ≫ χ`. -/
 def fiberMap {Y T : SSet.{v}} {q : Y ⟶ T} {π : X ⟶ Y} {χ : S ⟶ T} (hsq : π ≫ q = p ≫ χ)
@@ -534,6 +548,10 @@ theorem isIso_fiberMap {Y T : SSet.{v}} {q : Y ⟶ T} {π : X ⟶ Y} {χ : S ⟶
     · rw [fiberMap_fst, IsPullback.isoPullback_hom_fst]
     · rw [IsPullback.isoPullback_hom_snd]; exact pullback.lift_snd _ _ _
   rw [this]; infer_instance
+
+end CartesianSections
+
+open CartesianSections
 
 set_option backward.isDefEq.respectTransparency false in
 /-- **Cartesian sections and edge functors.** Let `p : X ⟶ S` be a Cartesian fibration, mapped
@@ -692,6 +710,8 @@ end CartesianSections
 /-! ### Edge functors of a classified Cartesian fibration -/
 
 section EdgeFunctors
+
+open CartesianSections
 
 open LeanFormalizations.Quasicategories hiding rightMappingSpace rightMappingSpaceMap
 

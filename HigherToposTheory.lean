@@ -84,6 +84,7 @@ public import HigherToposTheory.Chapter1.FunctorSimplicialSetEdges
 public import HigherToposTheory.Chapter5.ColimitDiagramRestriction
 public import HigherToposTheory.Chapter5.CartesianSectionColimits
 public import HigherToposTheory.Chapter1.SimplicialJoin
+public import HigherToposTheory.Chapter1.SimplicialJoinEdges
 public import HigherToposTheory.Chapter1.AugmentedOrdinalCuts
 public import HigherToposTheory.Chapter1.SimplicialJoinDegreewise
 public import HigherToposTheory.Chapter1.SimplicialJoinComparison
@@ -1706,7 +1707,7 @@ public import HigherToposTheory.Chapter6.SphereHomotopyGroupsInfinityTopos
 public import HigherToposTheory.Chapter6.SphereHomotopyGroupsInverseImage
 public import HigherToposTheory.Chapter6.SphereHomotopyGroupsZero
 public import HigherToposTheory.Chapter5.PresentableSubcategories
-public import HigherToposTheory.Chapter4.SubcategoryLimits
+public import HigherToposTheory.Chapter5.PresentableSubcategoryComparison
 public import HigherToposTheory.Chapter5.PresentableRightLimitSections
 public import HigherToposTheory.Chapter5.PresentableRightLimits
 public import HigherToposTheory.Chapter6.TopologicalLocalizations.DiscreteSheafTest

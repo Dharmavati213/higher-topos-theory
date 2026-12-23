@@ -1613,18 +1613,19 @@ example : List Lean.Name :=
     ``HigherToposTheory.PresentableSectionLocalization.isStronglyReflectiveSubcategory_cartesianSections_of_upstream,
     ``HigherToposTheory.PresentableSectionLocalization.proposition_5_5_3_17_of_upstream]
 
--- SubcategoryLimits and PresentableRightLimits (HTT Theorem 5.5.3.18)
+-- PresentableSubcategoryComparison (HTT Definition 5.5.3.1 in the form of HTT §1.2.11)
 example : List Lean.Name :=
-  [``HigherToposTheory.IsEdgeDeterminedSubcomplex,
-    ``HigherToposTheory.IsEdgeDeterminedSubcomplex.mem_of_forall_edge,
-    ``HigherToposTheory.simplicialJoin_mem_range_of_le,
-    ``HigherToposTheory.simplicialJoin_mem_range_or_inl,
-    ``HigherToposTheory.simplicialJoin_edge_cases,
-    ``HigherToposTheory.simplicialOvercategoryPostcomp_app_vertexEquiv_symm,
-    ``HigherToposTheory.isLimitDiagram_of_isLimitDiagram_comp_ι,
-    ``HigherToposTheory.isLimitDiagram_comp_ι_of_isLimitDiagram,
+  [``HigherToposTheory.mem_prRAt_one_iff_mem_catInfinitySubcategory,
+    ``HigherToposTheory.prRAt_eq_catInfinitySubcategory,
     ``HigherToposTheory.isEdgeDeterminedSubcomplex_prRAt,
     ``HigherToposTheory.isEdgeDeterminedSubcomplex_prR,
+    ``HigherToposTheory.mem_prLAt_one_iff_mem_catInfinitySubcategory,
+    ``HigherToposTheory.prLAt_eq_catInfinitySubcategory,
+    ``HigherToposTheory.isEdgeDeterminedSubcomplex_prLAt]
+
+-- SimplicialJoinEdges and PresentableRightLimits (HTT Theorem 5.5.3.18)
+example : List Lean.Name :=
+  [``HigherToposTheory.simplicialJoin_edge_mem_range_cases,
     ``HigherToposTheory.PresentableFibrationClassification,
     ``HigherToposTheory.SectionPresentability,
     ``HigherToposTheory.sectionPresentability_of_upstream,
@@ -1633,12 +1634,15 @@ example : List Lean.Name :=
     ``HigherToposTheory.exists_lift_prR_of_legs,
     ``HigherToposTheory.AdjointFunctorsAccessible,
     ``HigherToposTheory.PresentableAdmitsSmallLimits,
+    ``HigherToposTheory.adjointFunctorsAccessible,
+    ``HigherToposTheory.presentableAdmitsSmallLimits,
     ``HigherToposTheory.accessible_and_preservesSmallLimits_simplicialLeftConeLeg,
     ``HigherToposTheory.accessible_and_preservesSmallLimits_comparison,
-    ``HigherToposTheory.LargeCatInfinityAdmitsSmallLimits,
     ``HigherToposTheory.prR_admitsSmallLimits_and_preservesSmallLimits_of_cones,
     ``HigherToposTheory.simplicialLeftConeLeg_mem_prR,
+    ``HigherToposTheory.prR_isClosedUnderSmallLimitDiagrams,
     ``HigherToposTheory.prR_admitsSmallLimits_and_preservesSmallLimits]
+
 -- PresentableRightLimitSections (legs of limit cones as evaluation of Cartesian sections)
 example : List Lean.Name := [
     ``HigherToposTheory.preservesSmallLimits_iff_of_homotopic_equivalences,
