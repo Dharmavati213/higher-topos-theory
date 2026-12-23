@@ -206,18 +206,19 @@ theorem isPushoutSquare_arrowSquare [X.Quasicategory] (σ : (Δ[1] : SSet.{u}) �
 
 set_option linter.unusedSimpArgs false in
 /-- **HTT Proposition 6.4.4.9 (iii)**, following the printed argument. Suppose
-`X` admits pullbacks and empty colimits in `X` are universal. Let `S` be a class
+empty colimits in `X` are universal, which includes that `X` admits pullbacks
+(HTT Definition 6.1.1.2). Let `S` be a class
 of arrows satisfying the pushout clause of condition (3) of HTT Lemma 6.1.3.7,
 containing the identities and the monomorphisms. Then coproducts in `X` are
 disjoint. -/
 theorem hasDisjointCoproducts_of_stableUnderPushoutSquares [X.Quasicategory]
-    (hp : IsCartesianFibration (arrowEndpoint X 1))
     (hUniv : HasUniversalColimitsOfShape (⊥_ SSet.{u}) X)
     {S : Set ((Δ[1] : SSet.{u}) ⟶ X)} (hS : StableUnderPushoutSquares S)
     (hConst : ∀ x : X _⦋0⦌, (SSet.const x : (Δ[1] : SSet.{u}) ⟶ X) ∈ S)
     (hMono : ∀ f : (Δ[1] : SSet.{u}) ⟶ X, f ∈ truncatedEdges X (-1) → f ∈ S) :
     HasDisjointCoproducts X := by
   intro σ hσ0 hσ
+  have hp : IsCartesianFibration (arrowEndpoint X 1) := hUniv.1
   let b := arrowSquare σ
   have hb : IsPushoutSquare b := isPushoutSquare_arrowSquare σ hσ
   have hUpper : IsCartesianEdge (arrowEndpoint X 1) (upperSide ≫ b) := by
@@ -311,10 +312,10 @@ are universal and the class of `(n − 2)`-truncated morphisms is local
 (HTT Definition 6.1.3.8). Then (i) `X` is a presentable `n`-category, (ii) small
 colimits in `X` are universal and (iii) coproducts in `X` are disjoint.
 
-The printed proof uses that a presentable ∞-category admits pullbacks
-(HTT Corollary 5.5.2.4). That corollary is the explicit hypothesis
-`PresentableHasPullbacks`, as in `htt61319`. Axiom (iv) is not proved here. -/
-theorem htt6449_giraud_i_ii_iii (h5524 : PresentableHasPullbacks.{w, u}) {n : WithTop ℕ}
+The pullbacks used in the printed proof of (iii) come from universality of
+colimits, which presupposes them (HTT Definition 6.1.1.2). Axiom (iv) is not
+proved here. -/
+theorem htt6449_giraud_i_ii_iii {n : WithTop ℕ}
     (hn : 1 ≤ n) {X : SSet.{u}} [X.Quasicategory] (hX : IsPresentableQuasicategory.{w, u} X)
     (hN : IsExtendedNCategory n X) (hU : HasSmallUniversalColimits.{u, w} X)
     (hLoc : IsLocalArrowClass.{u, w} (efficiencyTruncatedEdges X n)) :
@@ -324,7 +325,7 @@ theorem htt6449_giraud_i_ii_iii (h5524 : PresentableHasPullbacks.{w, u}) {n : Wi
     small_of_injective (f := fun _ ↦ (PUnit.unit : PUnit.{1}))
       (fun x _ _ ↦ PEmpty.elim ((initial.to ((Functor.const _).obj (PEmpty : Type u))).app d x))
   refine ⟨⟨hX, hN⟩, hU, ?_⟩
-  refine hasDisjointCoproducts_of_stableUnderPushoutSquares (h5524 X hX) (hU (⊥_ SSet.{u}))
+  refine hasDisjointCoproducts_of_stableUnderPushoutSquares (hU (⊥_ SSet.{u}))
     hLoc.2.2 (fun x ↦ ?_) (fun f hf ↦ ?_)
   · refine mem_efficiencyTruncatedEdges_of (fun j _ ↦ ?_) (const_mem_truncatedEdges x)
     omega

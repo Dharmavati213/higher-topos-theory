@@ -45,12 +45,12 @@ example {X : SSet.{0}} [X.Quasicategory] :
 
 /-- Consumer form: under the hypotheses of HTT 6.4.4.9, a pushout square with
 initial upper-left corner is a pullback square. -/
-example (h5524 : PresentableHasPullbacks.{0, 1}) {n : WithTop ℕ} (hn : 1 ≤ n) {X : SSet.{1}}
+example {n : WithTop ℕ} (hn : 1 ≤ n) {X : SSet.{1}}
     [X.Quasicategory] (hX : IsPresentableQuasicategory.{0, 1} X) (hN : IsExtendedNCategory n X)
     (hU : HasSmallUniversalColimits.{1, 0} X)
     (hLoc : IsLocalArrowClass.{1, 0} (efficiencyTruncatedEdges X n))
     (σ : (Δ[1] : SSet.{1}) ⊗ Δ[1] ⟶ X) (h0 : LeanFormalizations.Quasicategories.IsInitial X
       (upperLeftCorner σ)) (hσ : IsPushoutSquare σ) : IsPullbackSquare σ :=
-  (htt6449_giraud_i_ii_iii h5524 hn hX hN hU hLoc).2.2 σ h0 hσ
+  (htt6449_giraud_i_ii_iii hn hX hN hU hLoc).2.2 σ h0 hσ
 
 end NToposGiraudExamples
