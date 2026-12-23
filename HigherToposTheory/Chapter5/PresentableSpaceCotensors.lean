@@ -34,7 +34,7 @@ has small limits by
 
 A presentable ∞-category is a simplicial set in the universe `u + 1` with small colimits which is
 accessible in the form of
-[HTT Proposition 5.4.2.2 (3)](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=440). The
+[HTT Proposition 5.4.2.2 (3)](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=441). The
 simplicial set `K` is `u`-small in each degree.
 -/
 
