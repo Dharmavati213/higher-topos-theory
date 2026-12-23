@@ -552,6 +552,7 @@ public import HigherToposTheory.Chapter3.SmallUniversalCartesianPullback
 public import HigherToposTheory.Chapter3.CatInfinity
 public import HigherToposTheory.Chapter3.CatInfinityTriangles
 public import HigherToposTheory.Chapter3.CatInfinityOpposite
+public import HigherToposTheory.Chapter3.CatInfinityOppositeInvolution
 public import HigherToposTheory.Chapter3.NaturallyMarkedTotalNonfibrancy
 public import HigherToposTheory.Chapter3.UniversalRightFibrationRepresentability
 public import HigherToposTheory.Chapter3.SmallLeftFibrationClassification
@@ -1679,3 +1680,5 @@ public import HigherToposTheory.Chapter5.PresentableSubcategories
 public import HigherToposTheory.Chapter5.PresentableFibrations
 public import HigherToposTheory.Chapter5.CatInfinityEdgeFunctors
 public import HigherToposTheory.Chapter5.PresentableFibrationClassifiers
+public import HigherToposTheory.Chapter5.CocartesianClassifyingFunctors
+public import HigherToposTheory.Chapter5.RelativeNerveClassifyingFunctors
