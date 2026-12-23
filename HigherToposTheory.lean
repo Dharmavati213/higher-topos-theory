@@ -1675,3 +1675,7 @@ public import HigherToposTheory.Chapter6.PresheafConeComparison
 public import HigherToposTheory.Chapter6.RightKanExtensionLocality
 public import HigherToposTheory.Chapter6.SheavesOnDisjointFamilies
 public import HigherToposTheory.Chapter6.CanonicalSheafProducts
+public import HigherToposTheory.Chapter6.PullbackSquaresOfColimits
+public import HigherToposTheory.Chapter6.PreservedPullbackSquares
+public import HigherToposTheory.Chapter6.LeftExactnessAtRepresentables
+public import HigherToposTheory.Chapter6.CanonicalTopologyAdjoint
