@@ -7,7 +7,7 @@ public import HigherToposTheory.Chapter6.OvercategoryMappingFibers
 public import HigherToposTheory.Chapter6.UniversalArrows
 
 import HigherToposTheory.Chapter5.AdjunctionEquivalences
-import HigherToposTheory.Chapter5.LeftAdjointUniqueness
+import HigherToposTheory.Chapter5.LeftAdjointSpaces
 import HigherToposTheory.Chapter6.ConnectivityBaseChange
 import HigherToposTheory.Chapter6.EtaleComposites
 import HigherToposTheory.Chapter6.SliceGeometricMorphism
@@ -129,7 +129,7 @@ variable [C.Quasicategory] {U Z : C _⦋0⦌}
 
 /-- The functor `C_{/(U, Z)} ⟶ C_{/U}` from the slice over a pair of objects, which forgets the
 arrow to `Z`. -/
-def overcategoryPairLeft (U Z : C _⦋0⦌) :
+@[expose] def overcategoryPairLeft (U Z : C _⦋0⦌) :
     simplicialOvercategory (coprod.desc (SSet.const U) (SSet.const Z) : twoPoints.{u} ⟶ C) ⟶
       simplicialOvercategory (SSet.const U : (Δ[0] : SSet.{u}) ⟶ C) :=
   simplicialOvercategoryRestrict (p := coprod.desc (SSet.const U) (SSet.const Z))
@@ -137,7 +137,7 @@ def overcategoryPairLeft (U Z : C _⦋0⦌) :
 
 /-- The functor `C_{/(U, Z)} ⟶ C_{/Z}` from the slice over a pair of objects, which forgets the
 arrow to `U`. -/
-def overcategoryPairRight (U Z : C _⦋0⦌) :
+@[expose] def overcategoryPairRight (U Z : C _⦋0⦌) :
     simplicialOvercategory (coprod.desc (SSet.const U) (SSet.const Z) : twoPoints.{u} ⟶ C) ⟶
       simplicialOvercategory (SSet.const Z : (Δ[0] : SSet.{u}) ⟶ C) :=
   simplicialOvercategoryRestrict (p := coprod.desc (SSet.const U) (SSet.const Z))
@@ -405,7 +405,8 @@ theorem GeometricMorphism.isEtale_of_categoricalEquivalences
   have h₂ := (areHomotopic_iff_functionSpaceIsoClass_eq _ _).2 h₂
   exact ((IsSlicewiseEquivalence.of_categoricalEquivalences hπ).isEtaleInverseImage
     (isQuasicategoryLeftAdjoint_of_areHomotopic_id h₁ h₂) ht).of_areHomotopic
-      ((isQuasicategoryLeftAdjoint_of_areHomotopic_id h₂ h₁).areHomotopic_leftAdjoint π.adjunction)
+      ((isQuasicategoryLeftAdjoint_of_areHomotopic_id h₂ h₁).areHomotopic_of_commonRightAdjoint
+        π.adjunction)
 
 end Topoi
 

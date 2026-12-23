@@ -213,7 +213,7 @@ theorem arrowsIntoVertex_projection (g : C ⟶ D) {p : D _⦋0⦌} {w : C _⦋0�
 
 /-- For an arrow `s : g w ⟶ p`, the map `Map_C(z, w) ⟶ Map_D(g z, p)` which sends `f` to the
 composite of `g f` and `s`. -/
-def universalArrowComparison [D.Quasicategory] (g : C ⟶ D) {p : D _⦋0⦌} {w : C _⦋0⦌}
+@[expose] def universalArrowComparison [D.Quasicategory] (g : C ⟶ D) {p : D _⦋0⦌} {w : C _⦋0⦌}
     (s : Edge (g.app (op ⦋0⦌) w) p) (z : C _⦋0⦌) : Map z w ⟶ Map (g.app (op ⦋0⦌) z) p :=
   mapMap g z w ≫ edgePostcompose (g.app (op ⦋0⦌) z) s
 

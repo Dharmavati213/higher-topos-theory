@@ -184,7 +184,7 @@ private theorem isIso_mapTo {X Y : SSet.{u}} (e : X ≅ Y) {x y : X _⦋0⦌} {x
 
 /-- The map of mapping spaces `Map_{C/d}(v, f) ⟶ Map_C(x, c)` given by the projection of the slice,
 for `f : c ⟶ d` and an object `v` of the slice with source `x`. -/
-def sliceMappingSpaceProjection {x c d : C _⦋0⦌}
+@[expose] def sliceMappingSpaceProjection {x c d : C _⦋0⦌}
     (v : (simplicialOvercategory (SSet.const d : (Δ[0] : SSet.{u}) ⟶ C)) _⦋0⦌) (f : Edge c d)
     (hx : (simplicialOvercategoryProjection _).app (op ⦋0⦌) v = x) :
     Map v (overcategoryVertex f) ⟶ Map x c :=
