@@ -1477,3 +1477,27 @@ example : List Lean.Name :=
     ``isRightAnodyne_of_section_fixedHomotopy,
     ``exists_fiberwiseHomotopy_section_not_leftAnodyne,
     ``exists_fiberwiseHomotopy_section_not_rightAnodyne]
+
+-- TruncatedSubcategoryLocalMorphisms (HTT Proposition 6.4.4.7 & Lemma 7.2.1.13)
+example : List Lean.Name :=
+  [``HigherToposTheory.TruncatedSubcategoryLocalMorphisms.isTruncatedObject_source_of_isTruncatedMorphism,
+    ``HigherToposTheory.TruncatedSubcategoryLocalMorphisms.isTruncatedObject_source_of_sub_two,
+    ``HigherToposTheory.TruncatedSubcategoryLocalMorphisms.isTruncatedMorphism_of_fullSubcategory,
+    ``HigherToposTheory.TruncatedSubcategoryLocalMorphisms.isTruncatedMorphism_truncatedObjects_iff,
+    ``HigherToposTheory.TruncatedSubcategoryLocalMorphisms.isPullbackStableArrowClass_truncatedEdges,
+    ``HigherToposTheory.TruncatedSubcategoryLocalMorphisms.truncatedArrowSubcategory,
+    ``HigherToposTheory.TruncatedSubcategoryLocalMorphisms.truncatedArrowTarget,
+    ``HigherToposTheory.TruncatedSubcategoryLocalMorphisms.truncatedArrowPullbackIso,
+    ``HigherToposTheory.TruncatedSubcategoryLocalMorphisms.truncatedArrowPullbackIso_hom_snd,
+    ``HigherToposTheory.TruncatedSubcategoryLocalMorphisms.truncatedSliceIso,
+    ``HigherToposTheory.TruncatedSubcategoryLocalMorphisms.squareHorizontal,
+    ``HigherToposTheory.TruncatedSubcategoryLocalMorphisms.squareVertical,
+    ``HigherToposTheory.TruncatedSubcategoryLocalMorphisms.isInfinityTopos_hasSmallUniversalColimits,
+    ``HigherToposTheory.TruncatedSubcategoryLocalMorphisms.isInfinityTopos_arrowPushoutDescent,
+    ``HigherToposTheory.TruncatedSubcategoryLocalMorphisms.isInfinityTopos_hasDisjointCoproducts,
+    ``HigherToposTheory.TruncatedSubcategoryLocalMorphisms.categoricalEquivalences_slicePullback_truncated,
+    ``HigherToposTheory.TruncatedSubcategoryLocalMorphisms.IsLocalMorphismClass,
+    ``HigherToposTheory.TruncatedSubcategoryLocalMorphisms.isLocalMorphismClass_truncatedEdges_of_le,
+    ``HigherToposTheory.TruncatedSubcategoryLocalMorphisms.proposition_6_4_4_7,
+    ``HigherToposTheory.TruncatedSubcategoryLocalMorphisms.proposition_6_4_4_7_top,
+    ``HigherToposTheory.TruncatedSubcategoryLocalMorphisms.proposition_6_4_4_7_nTopos]
