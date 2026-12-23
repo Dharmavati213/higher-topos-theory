@@ -1477,3 +1477,9 @@ example : List Lean.Name :=
     ``isRightAnodyne_of_section_fixedHomotopy,
     ``exists_fiberwiseHomotopy_section_not_leftAnodyne,
     ``exists_fiberwiseHomotopy_section_not_rightAnodyne]
+
+-- FiniteFreeDiskReplacement
+open HigherToposTheory.FreeDiskReplacement in
+example : List Lean.Name :=
+  [``nonempty_stab_of_isStablyFree, ``freeComplex, ``inclusion_projection, ``diskHomotopy,
+    ``homotopyEquiv, ``exists_bounded_free_replacement]
