@@ -1902,3 +1902,4 @@ public import HigherToposTheory.Chapter7.SheafLimitEquivalence
 public import HigherToposTheory.Chapter5.AccessibleFunctorCategories
 public import HigherToposTheory.Chapter1.WalkingArrowProductNoncofibrancy
 public import HigherToposTheory.Chapter7.BoundedMultiplicativeSeminorms
+public import HigherToposTheory.Chapter5.EssentiallySmallInfinityCategories
