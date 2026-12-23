@@ -1520,3 +1520,12 @@ example : List Lean.Name :=
     ``IsQuasicategoryLeftAdjoint.exists_isSmallKappaContinuous_rightAdjoint,
     ``IsQuasicategoryLeftAdjoint.isSmallKappaContinuous_of_accessibleSource,
     ``isQuasicategoryLeftAdjoint_of_iso]
+
+-- The adjoint functor theorem for presentable quasicategories (HTT 5.5.2.9)
+example : List Lean.Name :=
+  [``PresentableAdjointFunctor.exists_rightAdjoint_iff_preservesSmallColimits_inAmbient,
+    ``PresentableAdjointFunctor.exists_rightAdjoint_of_preservesSmallColimits_inAmbient,
+    ``PresentableAdjointFunctor.exists_leftAdjoint_iff_accessible_and_preservesSmallLimits_inAmbient,
+    ``PresentableAdjointFunctor.exists_rightAdjoint_iff_pointOvercategory_final,
+    ``PresentableAdjointFunctor.exists_leftAdjoint_iff_pointUndercategory_initial,
+    ``PresentableAdjointFunctor.PreservesSmallLimits]
