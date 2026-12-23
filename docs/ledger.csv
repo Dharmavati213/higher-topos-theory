@@ -1112,7 +1112,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 6.2.3.16,Lemma,6.2.3,610,592,proved,HigherToposTheory.isIso_of_effectiveEpimorphism_pullback,Original coherent pullback square and degree-zero augmentation; Cartesian lift over the given Čech colimit cone.
 6.2.3.17,Proposition,6.2.3,610,592,planned,,
 6.2.3.18,Lemma,6.2.3,611,593,proved,HigherToposTheory.GeneratedSieveImage.CoproductCone.isTruncation; HigherToposTheory.GeneratedSieveImage.isTruncation_characteristicMono,"The original coproduct of Yoneda arrows factors through the characteristic monomorphism of the generated sieve. The generator triangles induce the actual factorization and precomposition is an equivalence on right mapping spaces into every subobject of the representable."
-6.2.3.19,Lemma,6.2.3,611,593,planned,,
+6.2.3.19,Lemma,6.2.3,611,593,proved,HigherToposTheory.SheafPushforwardCriterion.mem_sheavesOnSite_iff_isEffectiveEpimorphism_imageCone; HigherToposTheory.SheafPushforwardCriterion.mem_sheavesOnSite_iff_isEffectiveEpimorphism,"A right adjoint with left exact left adjoint into presheaves lands in sheaves exactly when the left adjoint sends the induced map from every coproduct of images of a covering family to an effective epimorphism. The converse direction uses the connective-truncated factorization and Lemma 6.2.3.18 instead of sheafification."
 6.2.3.20,Proposition,6.2.3,612,594,planned,,
 6.2.3.21,Remark,6.2.3,613,595,planned,,
 6.2.4.1,Definition,6.2.4,613,595,planned,,

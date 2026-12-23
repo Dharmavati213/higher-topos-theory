@@ -11,6 +11,9 @@ import HigherToposTheory.Chapter6.SliceTopoi
 import HigherToposTheory.Chapter7.InfinityToposConnectivity
 import HigherToposTheory.Chapter5.QuasicategoryAdjunctionTransport
 import HigherToposTheory.Chapter5.RightExact
+import HigherToposTheory.Chapter6.LimitsInSlices
+import HigherToposTheory.Chapter2.UndercategoryLeftFibration
+import HigherToposTheory.Chapter4.InitialObjectDuality
 import HigherToposTheory.Chapter6.SliceConnectivity
 import HigherToposTheory.Chapter6.SubterminalSpaceDiagrams
 import HigherToposTheory.Chapter6.EffectiveEpimorphismBaseChange
@@ -71,9 +74,12 @@ epimorphism by HTT Remark 6.2.3.6.
 
 ## The form of condition (2)
 
-Condition (2) is stated for `f^*` applied to the coproduct map in `𝒫(C)`, for every coproduct cone
-of the Yoneda arrows. It is equivalent to the printed condition on `∐ f^* j(C_α) ⟶ f^* j(C)`,
-because the left adjoint `f^*` preserves coproducts.
+`mem_sheavesOnSite_iff_isEffectiveEpimorphism` states (2) for `f^*` applied to the coproduct map in
+`𝒫(C)`. `mem_sheavesOnSite_iff_isEffectiveEpimorphism_imageCone` states it in the printed form: for
+any coproduct `∐ f^* j(C_α)` formed in `X` (`ImageCoproductCone`), the map to `f^* j(C)` induced by
+the `f^* j(v_α)` is an effective epimorphism. The left adjoint `f^*` carries the coproduct of
+`𝒫(C)` to such a coproduct (`imageCone`), and any two such coproducts are equivalent over
+`f^* j(C)` (`ImageCoproductCone.isEffectiveEpimorphism_iff`).
 -/
 
 public section
@@ -83,7 +89,7 @@ open SSet.HomotopyCategory (homMk)
 open LeanFormalizations.Quasicategories (exists_edge_of_homotopyCategory_hom)
 open scoped Simplicial
 
-universe u a
+universe u a v
 
 namespace HigherToposTheory.SheafPushforwardCriterion
 
@@ -408,6 +414,137 @@ theorem mem_sheavesOnSite_iff_isEffectiveEpimorphism {C : SSet.{u}} [C.Quasicate
         ∀ q : CoproductCone.{u, u + 1} f, IsEffectiveEpimorphism (q.arrow.map fInv) :=
   ⟨fun h1 c _ f hf q ↦ isEffectiveEpimorphism_of_mem_sheavesOnSite J hX hAdj hLex h1 c f hf q,
     fun h2 x ↦ mem_sheavesOnSite_of_isEffectiveEpimorphism J hX hAdj hLex h2 x⟩
+
+
+/-! ### The printed form of condition (2) -/
+
+/-- Two colimit cocones with the same base have equivalent apexes. -/
+theorem nonempty_iso_apex_of_isColimitDiagram {K D : SSet.{v}} [D.Quasicategory] {d : K ⟶ D}
+    (q₁ q₂ : simplicialRightCone K ⟶ D) (h₁ : simplicialRightConeDiagram.app K ≫ q₁ = d)
+    (h₂ : simplicialRightConeDiagram.app K ≫ q₂ = d) (hc₁ : IsColimitDiagram q₁)
+    (hc₂ : IsColimitDiagram q₂) :
+    Nonempty (HomotopyCategory.mk (SSet.yonedaEquiv (simplicialRightConePoint.app K ≫ q₁)) ≅
+      HomotopyCategory.mk (SSet.yonedaEquiv (simplicialRightConePoint.app K ≫ q₂))) := by
+  let : (simplicialUndercategory d).Quasicategory := quasicategory_simplicialUndercategory d
+  let v₁ := (simplicialUndercategoryVertexEquiv d).symm ⟨q₁, h₁⟩
+  let v₂ := (simplicialUndercategoryVertexEquiv d).symm ⟨q₂, h₂⟩
+  have i₁ : IsInfinityColimit d v₁ := (isInfinityColimit_iff_isColimitDiagram _ _).2
+    (by simpa only [v₁, Equiv.apply_symm_apply] using hc₁)
+  have i₂ : IsInfinityColimit d v₂ := (isInfinityColimit_iff_isColimitDiagram _ _).2
+    (by simpa only [v₂, Equiv.apply_symm_apply] using hc₂)
+  let I₁ := (SimplicialMap.IsHInitial.of_isInitial i₁).isInitial_homotopyCategory.some
+  let I₂ := (SimplicialMap.IsHInitial.of_isInitial i₂).isInitial_homotopyCategory.some
+  have e := (mapHomotopyCategory (simplicialUndercategoryProjection d)).mapIso
+    (I₁.uniqueUpToIso I₂)
+  have p₁ := coneVertex_projection q₁ h₁
+  have p₂ := coneVertex_projection q₂ h₂
+  change HomotopyCategory.mk ((simplicialUndercategoryProjection d).app (op ⦋0⦌) v₁) ≅
+    HomotopyCategory.mk ((simplicialUndercategoryProjection d).app (op ⦋0⦌) v₂) at e
+  rw [p₁, p₂] at e
+  exact ⟨e⟩
+
+/-- An equivalence of vertices of a point slice is an equivalence of sources over the point. -/
+theorem exists_iso_source_of_iso {D : SSet.{u}} {a b x : D _⦋0⦌} {f : Edge a x} {g : Edge b x}
+    (i : HomotopyCategory.mk (overcategoryVertex f) ≅ HomotopyCategory.mk (overcategoryVertex g)) :
+    ∃ j : HomotopyCategory.mk a ≅ HomotopyCategory.mk b, j.hom ≫ homMk g = homMk f := by
+  let k := (overIso f).symm ≪≫ (overHomotopyFunctor x).mapIso i ≪≫ overIso g
+  exact ⟨(Over.forget _).mapIso k, Over.w k.hom⟩
+
+section Literal
+
+variable {C : SSet.{u}} {c : C _⦋0⦌} {A : Type a} [Small.{u} A] {f : A → (pointSlice c) _⦋0⦌}
+  {X : SSet.{u + 1}}
+
+/-- A coproduct in `X` of the objects `F j(C_α)` together with the map to `F j(C)` induced by
+the maps `F j(v_α)`. It is a cocone in the slice of `X` over `F j(C)` with the specified legs,
+whose underlying cocone in `X` is a colimit. -/
+structure ImageCoproductCone (f : A → (pointSlice c) _⦋0⦌)
+    (F : PresheafAmbient.presheaves.{u, u + 1} C ⟶ X) where
+  /-- The cocone in the slice over `F j(C)`. -/
+  cone : simplicialRightCone _ ⟶ pointSlice (F.app (op ⦋0⦌) (representable.{u, u + 1} c))
+  /-- Its legs are the images `F j(v_α)` of the Yoneda arrows. -/
+  base : simplicialRightConeDiagram.app _ ≫ cone =
+    yonedaDiagram.{u, u + 1} f ≫ HigherToposTheory.pointSliceMap F (representable.{u, u + 1} c)
+  /-- The underlying cocone in `X` is a coproduct. -/
+  colimit : IsColimitDiagram (cone ≫ simplicialOvercategoryProjection _)
+
+/-- The coproduct as a vertex of the slice. -/
+abbrev ImageCoproductCone.apex {F : PresheafAmbient.presheaves.{u, u + 1} C ⟶ X}
+    (Q : ImageCoproductCone f F) :=
+  SSet.yonedaEquiv (simplicialRightConePoint.app _ ≫ Q.cone)
+
+/-- The induced map `∐ F j(C_α) ⟶ F j(C)`. -/
+abbrev ImageCoproductCone.arrow {F : PresheafAmbient.presheaves.{u, u + 1} C ⟶ X}
+    (Q : ImageCoproductCone f F) := sliceArrow Q.apex
+
+/-- A left adjoint carries the coproduct of the Yoneda arrows to a coproduct. -/
+def imageCone [C.Quasicategory] {F : PresheafAmbient.presheaves.{u, u + 1} C ⟶ X}
+    {G : X ⟶ PresheafAmbient.presheaves.{u, u + 1} C} (hAdj : IsQuasicategoryLeftAdjoint F G)
+    (q : CoproductCone.{u, u + 1} f) : ImageCoproductCone f F where
+  cone := q.cone ≫ HigherToposTheory.pointSliceMap F _
+  base := by rw [← Category.assoc, q.base]
+  colimit := by
+    have e := congrArg (q.cone ≫ ·) (pointSliceMap_projection F (representable.{u, u + 1} c))
+    simp only [← Category.assoc] at e
+    exact (congrArg IsColimitDiagram e).mpr
+      (hAdj.isColimitDiagram_comp _ q.isColimit_projection)
+
+/-- The induced map of `imageCone` is `F` applied to the coproduct map of `𝒫(C)`. -/
+theorem imageCone_arrow_edge [C.Quasicategory]
+    {F : PresheafAmbient.presheaves.{u, u + 1} C ⟶ X}
+    {G : X ⟶ PresheafAmbient.presheaves.{u, u + 1} C} (hAdj : IsQuasicategoryLeftAdjoint F G)
+    (q : CoproductCone.{u, u + 1} f) : (imageCone hAdj q).arrow.edge = (q.arrow.map F).edge := by
+  change (sliceArrow (SSet.yonedaEquiv ((simplicialRightConePoint.app _ ≫ q.cone) ≫
+    HigherToposTheory.pointSliceMap F _))).edge = _
+  rw [SSet.yonedaEquiv_comp]
+  exact sliceArrow_map F _
+
+/-- Any two coproducts of the `F j(C_α)` give the same answer to the effective epimorphism
+question. -/
+theorem ImageCoproductCone.isEffectiveEpimorphism_iff [X.Quasicategory]
+    {F : PresheafAmbient.presheaves.{u, u + 1} C ⟶ X} (Q₁ Q₂ : ImageCoproductCone f F) :
+    IsEffectiveEpimorphism Q₁.arrow ↔ IsEffectiveEpimorphism Q₂.arrow := by
+  let : (pointSlice (F.app (op ⦋0⦌) (representable.{u, u + 1} c))).Quasicategory :=
+    quasicategory_simplicialOvercategory _
+  obtain ⟨i⟩ := nonempty_iso_apex_of_isColimitDiagram Q₁.cone Q₂.cone Q₁.base Q₂.base
+    (isColimitDiagram_of_isColimitDiagram_comp_projection _ _ Q₁.colimit)
+    (isColimitDiagram_of_isColimitDiagram_comp_projection _ _ Q₂.colimit)
+  change HomotopyCategory.mk Q₁.apex ≅ HomotopyCategory.mk Q₂.apex at i
+  rw [← overcategoryVertex_sliceArrow Q₁.apex, ← overcategoryVertex_sliceArrow Q₂.apex] at i
+  obtain ⟨j, hj⟩ := exists_iso_source_of_iso i
+  exact isEffectiveEpimorphism_iff_of_areHomotopic
+    (areHomotopic_of_commSq j (Iso.refl _) (by rw [Iso.refl_hom, Category.comp_id, hj]))
+
+end Literal
+
+/-- **HTT Lemma 6.2.3.19, in the printed form of (2).** Let `X` be an ∞-topos, `C` a small
+∞-category with a Grothendieck topology `J`, and `f_* : X ⟶ 𝒫(C)` a functor with a left exact
+left adjoint `f^*`. Then `f_*` factors through `Shv(C) ⊆ 𝒫(C)` if and only if, for every family
+of arrows `v_α : C_α ⟶ C` which generates a covering sieve, the map `∐ f^* j(C_α) ⟶ f^* j(C)`
+induced by the `f^* j(v_α)`, from any coproduct in `X`, is an effective epimorphism. Such a
+coproduct exists (`imageCone`). -/
+theorem mem_sheavesOnSite_iff_isEffectiveEpimorphism_imageCone {C : SSet.{u}} [C.Quasicategory]
+    (J : InfinityGrothendieckTopology C) {X : SSet.{u + 1}} (hX : IsInfinityTopos.{u, u + 1} X)
+    {fStar : X ⟶ PresheafAmbient.presheaves.{u, u + 1} C}
+    {fInv : PresheafAmbient.presheaves.{u, u + 1} C ⟶ X}
+    (hAdj : IsQuasicategoryLeftAdjoint fInv fStar) (hLex : IsLeftExact fInv) :
+    (∀ x : X _⦋0⦌, ULift.down (fStar.app (op ⦋0⦌) x) ∈ (sheavesOnSite J).obj (op ⦋0⦌)) ↔
+      ∀ (c : C _⦋0⦌) (A : Type u) (f : A → (pointSlice c) _⦋0⦌), generated f ∈ J.sieves c →
+        ∀ Q : ImageCoproductCone f fInv, IsEffectiveEpimorphism Q.arrow := by
+  let : X.Quasicategory := hX.quasicategory_ambient
+  rw [mem_sheavesOnSite_iff_isEffectiveEpimorphism J hX hAdj hLex]
+  refine forall_congr' fun c ↦ forall_congr' fun A ↦ forall_congr' fun f ↦
+    imp_congr_right fun _ ↦ ?_
+  have key (q : CoproductCone.{u, u + 1} f) :
+      IsEffectiveEpimorphism (q.arrow.map fInv) ↔ IsEffectiveEpimorphism (imageCone hAdj q).arrow :=
+    isEffectiveEpimorphism_iff_of_areHomotopic (by rw [imageCone_arrow_edge]; exact .refl _)
+  exact ⟨fun h Q ↦ ((imageCone hAdj (coproductCone f)).isEffectiveEpimorphism_iff Q).1
+    ((key _).1 (h _)), fun h q ↦ (key q).2 (h _)⟩
+
+/-- The ∞-category of presheaves on a small ∞-category is an ∞-topos. -/
+theorem isInfinityTopos_presheaves (C : SSet.{u}) [C.Quasicategory] :
+    IsInfinityTopos.{u, u + 1} (PresheafAmbient.presheaves.{u, u + 1} C) :=
+  isInfinityTopos_presheaves' C
 
 end
 end HigherToposTheory.SheafPushforwardCriterion

@@ -15,4 +15,12 @@ example : List Lean.Name := [
   ``isIso_map_of_isEffectiveEpimorphism,
   ``mem_sheavesOnSite_of_isEffectiveEpimorphism,
   ``isEffectiveEpimorphism_of_mem_sheavesOnSite,
-  ``mem_sheavesOnSite_iff_isEffectiveEpimorphism]
+  ``mem_sheavesOnSite_iff_isEffectiveEpimorphism,
+  ``nonempty_iso_apex_of_isColimitDiagram,
+  ``exists_iso_source_of_iso,
+  ``ImageCoproductCone,
+  ``imageCone,
+  ``imageCone_arrow_edge,
+  ``ImageCoproductCone.isEffectiveEpimorphism_iff,
+  ``mem_sheavesOnSite_iff_isEffectiveEpimorphism_imageCone,
+  ``isInfinityTopos_presheaves]
