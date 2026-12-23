@@ -1679,3 +1679,4 @@ public import HigherToposTheory.Chapter7.RTopMonomorphisms
 public import HigherToposTheory.Chapter7.ClosedSubtoposFiberProduct
 public import HigherToposTheory.Chapter7.CellLikeFiberVsToposComparison
 public import HigherToposTheory.Chapter7.CellLikeProperMorphisms
+public import HigherToposTheory.Chapter7.CellLikeShapeEquivalence
