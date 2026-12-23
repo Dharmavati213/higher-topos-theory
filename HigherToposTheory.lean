@@ -620,6 +620,7 @@ public import HigherToposTheory.Chapter3.EnrichedModel.CylinderLocalization
 public import HigherToposTheory.Chapter3.EnrichedModel.KanEnrichedWeakEquivalence
 public import HigherToposTheory.Chapter3.EnrichedModel.LocalFibrations
 public import HigherToposTheory.Chapter3.EnrichedModel.KanLocalFibrations
+public import HigherToposTheory.Chapter3.EnrichedModel.StrictEquivalenceLifts
 public import HigherToposTheory.Chapter3.EnrichedModel.ExcellentModelCategory
 public import HigherToposTheory.Chapter3.EnrichedModel.KanInvertibility
 public import HigherToposTheory.Chapter3.EnrichedModel.KanExcellentModelCategory

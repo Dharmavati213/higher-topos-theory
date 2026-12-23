@@ -1142,6 +1142,27 @@ example : List Lean.Name := [
   ``DerivedMonoidalLocalization.ε_eq,
   ``DerivedMonoidalLocalization.μ_eq,
   ``DerivedMonoidalLocalization.homotopyBase]
+-- StrictEquivalenceLifts
+open HigherToposTheory.EnrichedModel in
+example : List Lean.Name := [
+  ``mapHomToEndpoint,
+  ``mapHomToEndpoint_rfl,
+  ``HasEquivalenceLifts,
+  ``represents_homotopyIso,
+  ``lifts_homotopyIso_iff,
+  ``isIsofibration_homotopyFunctor_iff_hasEquivalenceLifts,
+  ``isLocalFibration_iff_hasEquivalenceLifts,
+  ``isLocalFibration_derived_iff,
+  ``homotopyCategoryToStrong,
+  ``homotopyCategoryToStrong_map_homotopyArrow,
+  ``homotopyFunctor_comp_toStrong,
+  ``isEnrichedEquivalence_derived_iff,
+  ``isLocalFibration_derived_iff_strong,
+  ``isEnrichedEquivalence_of_inverse,
+  ``walkingIsomorphismToPoint,
+  ``selectObject,
+  ``walkingIsomorphism_source_ne_target,
+  ``isMonoidal_weakEquivalences_kan]
 -- DuggerPresheafPresentation
 example : List Lean.Name :=
   [ ``HigherToposTheory.WeakExponentialLimit.cofReplacement
