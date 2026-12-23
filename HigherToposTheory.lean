@@ -1664,3 +1664,5 @@ public import HigherToposTheory.Chapter6.SphereHomotopyGroupsInfinityTopos
 public import HigherToposTheory.Chapter6.SphereHomotopyGroupsInverseImage
 public import HigherToposTheory.Chapter6.SphereHomotopyGroupsZero
 public import HigherToposTheory.Chapter7.BoundedMultiplicativeSeminorms
+public import HigherToposTheory.Chapter7.QuotientSeminormSpectrum
+public import HigherToposTheory.Chapter7.NormedQuotientSpectrum
