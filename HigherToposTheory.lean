@@ -1707,3 +1707,4 @@ public import HigherToposTheory.Chapter5.AccessibleFunctorsDefinition
 public import HigherToposTheory.Chapter6.LiteralAccessibility
 public import HigherToposTheory.Chapter6.ElementaryToposCartesianClosed
 public import HigherToposTheory.Chapter7.LeftExactLocalizationFilteredColimits
+public import HigherToposTheory.Chapter7.PresentableLeftExactFilteredColimits
