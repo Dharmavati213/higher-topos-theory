@@ -1775,3 +1775,6 @@ public import HigherToposTheory.Chapter5.TwoSidedSlices
 public import HigherToposTheory.Chapter5.FactorizationExtensions
 public import HigherToposTheory.Chapter5.ReedyInfinityStageExtension
 public import HigherToposTheory.Chapter5.ReedyInfinityLatching
+public import HigherToposTheory.Chapter6.UniversalArrows
+public import HigherToposTheory.Chapter6.OvercategoryMappingFibers
+public import HigherToposTheory.Chapter6.EtalePushforwardSections
