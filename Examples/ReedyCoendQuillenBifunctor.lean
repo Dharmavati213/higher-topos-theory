@@ -16,8 +16,9 @@ import Mathlib.Logic.Function.Iterate
    With `Type` endowed with the `(mono, epi, ⊤)` model structure and Cartesian product
    `prodBifunctor : Type ⥤ Type ⥤ Type`, we prove `prodBifunctor` is a left Quillen
    bifunctor and instantiate `isLeftQuillenBifunctor_coendBifunctor` on `SimplexCategory`
-   (`simplexReedyCategory`), applying it to genuinely moving (nonconstant) Reedy cofibrations
-   in `SimplexCategory ⥤ Type` and `SimplexCategoryᵒᵖ ⥤ Type`.
+   (`simplexReedyCategory`). We then apply its pushout-product axiom to the genuinely moving
+   (nonconstant) Reedy cofibration `∅ ⟶ Δ[1]` in `SimplexCategoryᵒᵖ ⥤ Type`: its coend
+   pushout-product with any Reedy cofibration in `SimplexCategory ⥤ Type` is injective.
 
 2. **Counterexample to the uncorrected printed statement (Hub #2852):**
    On the one-object printed Reedy category `SingleObj (Multiplicative ℕ)` (`left = ⊤`,
@@ -186,13 +187,8 @@ theorem isLeftQuillenBifunctor_prod : IsLeftQuillenBifunctor prodBifunctor := by
 
 /-! ### Part 1: Genuinely moving positive witness of corrected HTT Proposition A.2.9.26 -/
 
-private theorem simplexEndo : simplexReedyCategory.HasTrivialEndomorphisms where
-  left_eq_id f hf := by
-    obtain ⟨_⟩ := SimplexCategory.reedyStructure.identities_of_prop₁_of_eq hf rfl
-    rfl
-  right_eq_id f hf := by
-    obtain ⟨_⟩ := SimplexCategory.reedyStructure.identities_of_prop₂_of_eq hf rfl
-    rfl
+private theorem simplexEndo : simplexReedyCategory.HasTrivialEndomorphisms :=
+  simplexReedyCategory_hasTrivialEndomorphisms
 
 /-- Concrete instantiation of corrected HTT Proposition A.2.9.26 on `SimplexCategory`:
 the coend bifunctor `(SimplexCategory ⥤ Type) ⥤ (SimplexCategoryᵒᵖ ⥤ Type) ⥤ Type`
@@ -341,6 +337,21 @@ theorem movingSimplicialInclusion_isReedyCofibration :
         (latchingSquare movingSimplicialInclusion simplexReedyCategory.op n)) y₂
     exact h1.symm.trans (hEq.trans h2)
   exact congrArg (pushout.inr l0 i0) (latchingMap_yoneda_injective (SimplexCategory.mk 1) n.unop hL)
+
+/-- Applying corrected HTT Proposition A.2.9.26 (`isLeftQuillenBifunctor_simplexCoend`) to the
+moving Reedy cofibration `movingSimplicialInclusion : ∅ ⟶ Δ[1]`: for every Reedy cofibration
+`i` of cosimplicial sets and every chosen pushout, the coend pushout-product map is a
+cofibration of `Type`, that is, a monomorphism. -/
+theorem mono_coendPushoutProduct_movingSimplicialInclusion
+    {X Y : SimplexCategory ⥤ Type} (i : X ⟶ Y)
+    (hi : letI := reedyCategoryWithCofibrations simplexReedyCategory Type
+      Cofibration i)
+    (P : (coendBifunctor (J := SimplexCategory) prodBifunctor).PushoutObjObj i
+      movingSimplicialInclusion) :
+    Mono P.ι := by
+  have h := (isLeftQuillenBifunctor_simplexCoend.2.2 i movingSimplicialInclusion P hi
+    movingSimplicialInclusion_isReedyCofibration).1
+  exact (MorphismProperty.monomorphisms.iff _).1 ((cofibration_iff _).1 h)
 
 /-! ### Part 2: Counterexample to uncorrected printed HTT Proposition A.2.9.26 (Hub #2852) -/
 

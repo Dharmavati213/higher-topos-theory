@@ -6,6 +6,7 @@ open HigherToposTheory.ReedyCategory
 
 example : List Lean.Name :=
   [``HasTrivialEndomorphisms, ``HasTrivialEndomorphisms.op,
+    ``hasTrivialEndomorphisms_toBookReedyCategory, ``simplexReedyCategory_hasTrivialEndomorphisms,
     ``matchingObjectMap, ``matchingObjectMap_π, ``matchingSquare,
     ``relativeMatchingMap, ``relativeMatchingMap_fst, ``relativeMatchingMap_snd,
     ``relativeMatchingMapOpIso,

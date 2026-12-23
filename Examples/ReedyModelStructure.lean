@@ -11,28 +11,20 @@ import Mathlib.CategoryTheory.Limits.Types.Pushouts
 
 On the simplex category `SimplexCategory` with its Book Reedy structure
 `simplexReedyCategory` (surjections as left maps, injections as right maps), every
-distinguished endomorphism is the identity (`HasTrivialEndomorphisms`). Equipping `Type`
-with the `(mono, epi, ⊤)` model structure, we instantiate the Reedy model structure on
-cosimplicial sets `SimplexCategory ⥤ Type` and simplicial sets `SimplexCategoryᵒᵖ ⥤ Type`,
-exhibit a genuinely moving (nonconstant) Reedy cofibration between representable diagrams,
-and also verify a non-cofibration witness showing the Reedy latching condition is nontrivial.
+distinguished endomorphism is the identity (`simplexReedyCategory_hasTrivialEndomorphisms`,
+an instance of `hasTrivialEndomorphisms_toBookReedyCategory`). Equipping `Type` with the
+`(mono, epi, ⊤)` model structure, we instantiate the Reedy model structure on cosimplicial
+sets `SimplexCategory ⥤ Type` and simplicial sets `SimplexCategoryᵒᵖ ⥤ Type`, show that the
+inclusion of the empty diagram into the genuinely moving (nonconstant) representable
+`coyoneda.obj (op [0])` is a Reedy cofibration, and apply `exists_reedyModelCategory` to get
+a model structure whose cofibrations are exactly the Reedy cofibrations `(C)` and which
+contains this inclusion.
 -/
 
 namespace HigherToposTheory.Examples.ReedyModelStructure
 
 open CategoryTheory Limits Opposite HomotopicalAlgebra HigherToposTheory
 open HigherToposTheory.ReedyCategory
-
-/-- The simplex category satisfies the Hub #2852 trivial-endomorphism condition: every
-surjective or injective endomorphism of `[n]` is the identity. -/
-theorem simplexReedyCategory_hasTrivialEndomorphisms :
-    simplexReedyCategory.HasTrivialEndomorphisms where
-  left_eq_id f hf := by
-    obtain ⟨_⟩ := SimplexCategory.reedyStructure.identities_of_prop₁_of_eq hf rfl
-    rfl
-  right_eq_id f hf := by
-    obtain ⟨_⟩ := SimplexCategory.reedyStructure.identities_of_prop₂_of_eq hf rfl
-    rfl
 
 section SetModel
 
@@ -241,17 +233,19 @@ theorem movingInclusion_isReedyCofibration :
   exact congrArg (pushout.inr l0 i0) (latchingMap_coyoneda_injective (SimplexCategory.mk 0) n hL)
 
 /-- Applying HTT Proposition A.2.9.19 (`exists_reedyModelCategory`) to `SimplexCategory ⥤ Type`
-yields a model structure in which `movingInclusion` is a Reedy cofibration and lifts against
-every Reedy fibration. -/
+yields a model structure whose cofibrations are exactly the maps satisfying the Reedy
+latching condition `(C)`, and in which the moving inclusion `movingInclusion` is a
+cofibration. -/
 theorem cosimplicial_reedy_model_witness :
-    ∃ (_ : CategoryWithCofibrations (SimplexCategory ⥤ Type))
-      (_ : CategoryWithFibrations (SimplexCategory ⥤ Type))
-      (_ : CategoryWithWeakEquivalences (SimplexCategory ⥤ Type))
-      (_ : ModelCategory (SimplexCategory ⥤ Type)),
+    ∃ M : ModelCategory (SimplexCategory ⥤ Type), letI := M
+      (∀ ⦃X Y : SimplexCategory ⥤ Type⦄ (φ : X ⟶ Y),
+        Cofibration φ ↔ ∀ n : SimplexCategory,
+          Cofibration (relativeLatchingMap φ simplexReedyCategory n)) ∧
       Cofibration movingInclusion := by
-  obtain ⟨c, f, we, M, hC, _, _, _, _⟩ :=
+  obtain ⟨M, hC, _, _, _, _⟩ :=
     exists_reedyModelCategory simplexReedyCategory Type simplexReedyCategory_hasTrivialEndomorphisms
-  refine ⟨c, f, we, M, (hC movingInclusion).2 fun n ↦ ?_⟩
+  let : ModelCategory (SimplexCategory ⥤ Type) := M
+  refine ⟨M, hC, (hC movingInclusion).2 fun n ↦ ?_⟩
   have h : reedyCofibrations simplexReedyCategory Type movingInclusion := by
     let : CategoryWithCofibrations (SimplexCategory ⥤ Type) :=
       reedyCategoryWithCofibrations simplexReedyCategory Type

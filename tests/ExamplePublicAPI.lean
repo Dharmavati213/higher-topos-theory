@@ -1481,6 +1481,8 @@ example : List Lean.Name :=
 -- ReedyModelStructure and ReedyCoendQuillenBifunctor
 example : List Lean.Name :=
   [``HigherToposTheory.ReedyCategory.HasTrivialEndomorphisms,
+    ``HigherToposTheory.ReedyCategory.hasTrivialEndomorphisms_toBookReedyCategory,
+    ``HigherToposTheory.ReedyCategory.simplexReedyCategory_hasTrivialEndomorphisms,
     ``HigherToposTheory.ReedyCategory.relativeMatchingMap,
     ``HigherToposTheory.ReedyCategory.reedyCofibrations,
     ``HigherToposTheory.ReedyCategory.reedyFibrations,

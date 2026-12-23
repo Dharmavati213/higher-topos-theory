@@ -3,6 +3,7 @@ module
 public import HigherToposTheory.Chapter1.DiagramModelMorphismClasses
 public import HigherToposTheory.Chapter1.ModelCategoryAxioms
 public import HigherToposTheory.Chapter1.ReedyMatchingOpposite
+public import HigherToposTheory.Chapter1.ReedySimplexCategory
 public import HigherToposTheory.Chapter1.ReedySieveColimitComparison
 public import HigherToposTheory.Chapter1.ReedyStageExtension
 public import Mathlib.AlgebraicTopology.ModelCategory.Opposite
@@ -50,6 +51,26 @@ theorem HasTrivialEndomorphisms.op {R : ReedyCategory J} (h : R.HasTrivialEndomo
     R.op.HasTrivialEndomorphisms where
   left_eq_id {_} f hf := Quiver.Hom.unop_inj (h.right_eq_id f.unop hf)
   right_eq_id {_} f hf := Quiver.Hom.unop_inj (h.left_eq_id f.unop hf)
+
+/-- Every degree-based Mathlib Reedy structure satisfies the Hub #2852 endomorphism
+condition: a distinguished endomorphism preserves the degree, hence is an identity. -/
+theorem hasTrivialEndomorphisms_toBookReedyCategory {C : Type*} [Category* C]
+    {L R : MorphismProperty C} [L.IsMultiplicative] [R.IsMultiplicative]
+    {α : Type*} [LinearOrder α] [OrderBot α] [SuccOrder α] [WellFoundedLT α]
+    (r : HomotopicalAlgebra.ReedyStructure L R α) :
+    r.toBookReedyCategory.HasTrivialEndomorphisms where
+  left_eq_id f hf := by
+    obtain ⟨_⟩ := r.identities_of_prop₁_of_eq hf rfl
+    rfl
+  right_eq_id f hf := by
+    obtain ⟨_⟩ := r.identities_of_prop₂_of_eq hf rfl
+    rfl
+
+/-- The simplex category with surjections and injections satisfies the Hub #2852
+endomorphism condition. -/
+theorem simplexReedyCategory_hasTrivialEndomorphisms :
+    simplexReedyCategory.HasTrivialEndomorphisms :=
+  hasTrivialEndomorphisms_toBookReedyCategory SimplexCategory.reedyStructure
 
 section RelativeMatching
 
@@ -2188,13 +2209,14 @@ theorem reedyModelCategoryAxioms (R : ReedyCategory J) (A : Type w) [Category.{z
   let : ModelCategory (J ⥤ A) := reedyModelCategory R A hEndo
   exact modelCategoryAxioms_of_modelCategory (J ⥤ A)
 
-/-- Corrected HTT Proposition A.2.9.19, existential form packaging all five printed
-characterizations `(C)`, `(F)`, `(W)`, `(WC)`, and `(WF)` on `J ⥤ A`. -/
+/-- Corrected HTT Proposition A.2.9.19, existential form: there is a model structure `M` on
+`J ⥤ A` whose own cofibrations, fibrations, weak equivalences, trivial cofibrations and
+trivial fibrations are characterized by the five printed conditions `(C)`, `(F)`, `(W)`,
+`(WC)`, and `(WF)`. -/
 theorem exists_reedyModelCategory (R : ReedyCategory J) (A : Type w) [Category.{z} A]
     [ModelCategory A] [HasColimitsOfSize.{v, max u v} A] [HasLimitsOfSize.{v, max u v} A]
     (hEndo : R.HasTrivialEndomorphisms) :
-    ∃ (_ : CategoryWithCofibrations (J ⥤ A)) (_ : CategoryWithFibrations (J ⥤ A))
-      (_ : CategoryWithWeakEquivalences (J ⥤ A)) (_ : ModelCategory (J ⥤ A)),
+    ∃ M : ModelCategory (J ⥤ A), letI := M
       (∀ ⦃X Y : J ⥤ A⦄ (φ : X ⟶ Y),
         Cofibration φ ↔ ∀ j : J, Cofibration (relativeLatchingMap φ R j)) ∧
       (∀ ⦃X Y : J ⥤ A⦄ (φ : X ⟶ Y),
@@ -2210,8 +2232,7 @@ theorem exists_reedyModelCategory (R : ReedyCategory J) (A : Type w) [Category.{
   let : CategoryWithCofibrations (J ⥤ A) := reedyCategoryWithCofibrations R A
   let : CategoryWithFibrations (J ⥤ A) := reedyCategoryWithFibrations R A
   let : CategoryWithWeakEquivalences (J ⥤ A) := reedyCategoryWithWeakEquivalences J A
-  let : ModelCategory (J ⥤ A) := reedyModelCategory R A hEndo
-  refine ⟨inferInstance, inferInstance, inferInstance, inferInstance, ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨reedyModelCategory R A hEndo, ?_, ?_, ?_, ?_, ?_⟩
   · intro X Y φ
     simp only [cofibration_iff]
     rfl
