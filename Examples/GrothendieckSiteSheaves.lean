@@ -14,22 +14,22 @@ import Mathlib.CategoryTheory.Sites.Spaces
 Three concrete sites exercising `HigherToposTheory.Chapter6.GrothendieckSiteSheaves`:
 
 1. **Trivial topology** on any small ∞-category `C`: every presheaf (including `ofSieve ⊥` and
-   every representable `j(c)`) is a sheaf, and `sheaves (trivialInfinityGrothendieckTopology C) = ⊤`.
+   every representable `j(c)`) is a sheaf, and `SiteSheaves.sheavesOnSite (trivialInfinityGrothendieckTopology C) = ⊤`.
 2. **Open-cover topology** on the nerve of `Opens T` for any topological space `T` (in particular
    the one-point space `PUnit`):
    - **Positive witnesses**: both the terminal presheaf `ofSieve ⊤` and the initial sheaf
      `emptyCoverSheaf (opensTopology T)` (`*` on `∅`, `∅` on nonempty opens) are sheaves.
    - **Negative witness**: the empty presheaf `ofSieve ⊥` is **not** a sheaf, because `∅` is
-     covered by the empty sieve; hence `sheaves (opensTopology T) ≠ ⊤`.
+     covered by the empty sieve; hence `SiteSheaves.sheavesOnSite (opensTopology T) ≠ ⊤`.
 3. **Dense topology** on `nerve (Fin 2)` (`0 ≤ 1`), where **no** object is covered by the empty
    sieve, while `1` is covered by the non-empty proper principal sieve `{0 ≤ 1}`:
    - **Genuine covering monomorphism**: `yonedaArrow (0 ≤ 1) : j(0) ⟶ j(1)` is a monomorphism in
-     `presheaves (nerve (Fin 2))` belonging to `coveringMonomorphisms denseTopology`.
+     `presheaves (nerve (Fin 2))` belonging to `SiteSheaves.coveringSubobjectMaps denseTopology`.
    - **Positive witnesses**: both `ofSieve ⊥` (empty everywhere) and `ofSieve ⊤` (point everywhere)
      are sheaves for `denseTopology`.
    - **Negative witness**: `ofSieve zeroSieve` (value `*` at `0`, `∅` at `1`) is **not** a sheaf
      for `denseTopology`, witnessed directly by `yonedaArrow (0 ≤ 1)`; hence
-     `sheaves denseTopology ≠ ⊤`.
+     `SiteSheaves.sheavesOnSite denseTopology ≠ ⊤`.
 -/
 
 open CategoryTheory Limits Opposite SSet TopologicalSpace
@@ -57,9 +57,9 @@ theorem isSheaf_trivial_printedYonedaVertex (C : SSet.{u}) [C.Quasicategory] (c 
   isSheaf_trivial _
 
 /-- For the trivial topology, `Shv(C) = P(C)` as subcomplexes of `presheaves C`. -/
-theorem sheaves_trivial_eq_top (C : SSet.{u}) [C.Quasicategory] :
-    sheaves (trivialInfinityGrothendieckTopology C) = ⊤ :=
-  sheaves_trivial
+theorem sheavesOnSite_trivial_eq_top (C : SSet.{u}) [C.Quasicategory] :
+    SiteSheaves.sheavesOnSite (trivialInfinityGrothendieckTopology C) = ⊤ :=
+  sheavesOnSite_trivial
 
 /-! ### Example 2: Open-cover topology on `nerve (Opens T)` -/
 
@@ -76,9 +76,9 @@ theorem isSheaf_opens_ofSieve_top (T : Type u) [TopologicalSpace T] :
 /-- Positive witness: the initial sheaf `emptyCoverSheaf (opensTopology T)` is a sheaf for
 `opensTopology T`. -/
 theorem isSheaf_opens_emptyCoverSheaf (T : Type u) [TopologicalSpace T] :
-    IsSheaf (opensTopology T) (SiteSheaves.emptyCoverSheaf (opensTopology T)).val := by
-  rw [← mem_sheaves_obj_zero_iff, sheaves_eq_sheavesOnSite]
-  exact (SiteSheaves.emptyCoverSheaf (opensTopology T)).property
+    IsSheaf (opensTopology T) (SiteSheaves.emptyCoverSheaf (opensTopology T)).val :=
+  (mem_sheavesOnSite_iff_isSheaf (opensTopology T) _).1
+    (SiteSheaves.emptyCoverSheaf (opensTopology T)).property
 
 private theorem not_isWeaklyContractible_emptySpace :
     ¬ IsWeaklyContractible presheaves.emptySpace.{u}.obj := by
@@ -106,15 +106,12 @@ theorem not_isSheaf_opens_ofSieve_bot (T : Type u) [TopologicalSpace T] :
       intro x hx
       exact hx.elim
     exact (SiteSheaves.emptyCoverSieve_obj_mk (opensTopology T) _).1 hMem
-  have hLocal : LocalEquivalences.IsLocal (SiteSheaves.coveringSubobjectMaps (opensTopology T))
-      (presheaves.ofSieve (⊥ : InfinitySieve (nerve (Opens T)))) :=
-    (isSheaf_iff_isLocal_coveringSubobjectMaps (opensTopology T) _).1 hSheaf
   have hContr := SiteSheaves.isWeaklyContractible_kanValue_of_isLocal
     (J := opensTopology T) (W := SiteSheaves.coveringSubobjectMaps (opensTopology T))
     (fun c hc ↦ by
       obtain ⟨w, hMono, hCorr⟩ := SiteSheaves.exists_correspondsToSieve_bot c
       exact ⟨w, ⟨hMono, c, ⊥, hc, hCorr⟩, hCorr⟩)
-    hLocal hBotCover
+    hSheaf hBotCover
   rw [presheaves.kanValue_ofSieve] at hContr
   have hNotMem : ¬ (⊥ : InfinitySieve (nerve (Opens T))).obj
       (HomotopyCategory.mk (ComposableArrows.mk₀ (⊥ : Opens T) : (nerve (Opens T)) _⦋0⦌)) :=
@@ -123,11 +120,11 @@ theorem not_isSheaf_opens_ofSieve_bot (T : Type u) [TopologicalSpace T] :
   exact not_isWeaklyContractible_emptySpace hContr
 
 /-- `Shv(Opens T)` is a strict subcomplex of `P(Opens T)`. -/
-theorem sheaves_opens_ne_top (T : Type u) [TopologicalSpace T] :
-    sheaves (opensTopology T) ≠ ⊤ := by
+theorem sheavesOnSite_opens_ne_top (T : Type u) [TopologicalSpace T] :
+    SiteSheaves.sheavesOnSite (opensTopology T) ≠ ⊤ := by
   intro hEq
   apply not_isSheaf_opens_ofSieve_bot T
-  rw [← mem_sheaves_obj_zero_iff, hEq]
+  rw [← mem_sheavesOnSite_iff_isSheaf, hEq]
   trivial
 
 /-- Concrete specialization on the one-point topological space `PUnit`: `emptyCoverSheaf` is a
@@ -214,9 +211,9 @@ theorem isSheaf_dense_ofSieve_bot :
     change (SiteSheaves.emptyCoverSieve denseTopology).obj (HomotopyCategory.mk c) ↔ False
     rw [SiteSheaves.emptyCoverSieve_obj_mk]
     exact ⟨not_bot_mem_denseTopology c, False.elim⟩
-  have hSheaf : IsSheaf denseTopology (SiteSheaves.emptyCoverSheaf denseTopology).val := by
-    rw [← mem_sheaves_obj_zero_iff, sheaves_eq_sheavesOnSite]
-    exact (SiteSheaves.emptyCoverSheaf denseTopology).property
+  have hSheaf : IsSheaf denseTopology (SiteSheaves.emptyCoverSheaf denseTopology).val :=
+    (mem_sheavesOnSite_iff_isSheaf denseTopology _).1
+      (SiteSheaves.emptyCoverSheaf denseTopology).property
   change IsSheaf denseTopology (presheaves.ofSieve (SiteSheaves.emptyCoverSieve denseTopology)) at hSheaf
   rwa [hEmpty] at hSheaf
 
@@ -377,9 +374,10 @@ private theorem isTruncatedObject_printedYonedaVertex_fin2 (c : (nerve (Fin 2)) 
     exact isHomotopyTruncated_of_isEmpty (by decide)
 
 /-- The Yoneda image `j(0 ⟶ 1) : j(0) ⟶ j(1)` is a monomorphism in `presheaves (nerve (Fin 2))`
-belonging to `coveringMonomorphisms denseTopology`. -/
-theorem yonedaArrow_denseEdge_mem_coveringMonomorphisms :
-    SiteSheaves.yonedaArrow denseEdge ∈ coveringMonomorphisms denseTopology := by
+belonging to `SiteSheaves.coveringSubobjectMaps denseTopology`. -/
+theorem yonedaArrow_denseEdge_mem_coveringSubobjectMaps :
+    SiteSheaves.yonedaArrow denseEdge ∈ SiteSheaves.coveringSubobjectMaps denseTopology := by
+  rw [mem_coveringSubobjectMaps_iff_sieveOfMap]
   have hMono : IsMonomorphism (edgeOfMap (SiteSheaves.yonedaArrow denseEdge)) := by
     have hSrc : IsTruncatedObject (-1) (edgeVertex (SiteSheaves.yonedaArrow denseEdge) 0) := by
       rw [SiteSheaves.yonedaArrow_vertex]
@@ -491,7 +489,7 @@ theorem not_isSheaf_dense_ofSieve_zero :
     ¬ IsSheaf denseTopology (presheaves.ofSieve zeroSieve) := by
   intro hSheaf
   have hIso := (isSheaf_iff_nativePrecomposition denseTopology _).1 hSheaf
-    (SiteSheaves.yonedaArrow denseEdge) yonedaArrow_denseEdge_mem_coveringMonomorphisms
+    (SiteSheaves.yonedaArrow denseEdge) yonedaArrow_denseEdge_mem_coveringSubobjectMaps
   let p := leftJoinExtensionsProjection
     (SSet.const (X := (Δ[0] : SSet.{1})) (presheaves.ofSieve zeroSieve))
   let hp := rightFibrations_leftJoinExtensionsProjection
@@ -528,10 +526,10 @@ theorem not_isSheaf_dense_ofSieve_zero :
   exact absurd h1Mem (by decide)
 
 /-- `Shv(Fin 2, denseTopology)` is a strict subcomplex of `P(nerve (Fin 2))`. -/
-theorem sheaves_dense_ne_top : sheaves denseTopology ≠ ⊤ := by
+theorem sheavesOnSite_dense_ne_top : SiteSheaves.sheavesOnSite denseTopology ≠ ⊤ := by
   intro hEq
   apply not_isSheaf_dense_ofSieve_zero
-  rw [← mem_sheaves_obj_zero_iff, hEq]
+  rw [← mem_sheavesOnSite_iff_isSheaf, hEq]
   trivial
 
 end HigherToposTheory.Examples.GrothendieckSiteSheaves

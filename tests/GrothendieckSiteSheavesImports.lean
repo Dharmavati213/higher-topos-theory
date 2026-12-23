@@ -23,37 +23,28 @@ example : List Lean.Name :=
   , ``HigherToposTheory.GrothendieckSiteSheaves.isEquivalenceEdge_of_isMonomorphism_of_sieveOfMap_top
   , ``HigherToposTheory.GrothendieckSiteSheaves.supportSieve_of_sieveOfMap
   , ``HigherToposTheory.GrothendieckSiteSheaves.subterminalPresheafClassesEquivSieve_of_sieveOfMap
-  , ``HigherToposTheory.GrothendieckSiteSheaves.coveringMonomorphisms
-  , ``HigherToposTheory.GrothendieckSiteSheaves.coveringMonomorphisms_eq_siteSheaves
-  , ``HigherToposTheory.GrothendieckSiteSheaves.yonedaArrow_const_mem_coveringMonomorphisms
+  , ``HigherToposTheory.GrothendieckSiteSheaves.mem_coveringSubobjectMaps_iff_sieveOfMap
+  , ``HigherToposTheory.GrothendieckSiteSheaves.yonedaArrow_const_mem_coveringSubobjectMaps
   , ``HigherToposTheory.GrothendieckSiteSheaves.IsSheaf
-  , ``HigherToposTheory.GrothendieckSiteSheaves.sheafObjectProperty
-  , ``HigherToposTheory.GrothendieckSiteSheaves.sheaves
-  , ``HigherToposTheory.GrothendieckSiteSheaves.isSheaf_iff_isLocal_coveringSubobjectMaps
   , ``HigherToposTheory.GrothendieckSiteSheaves.isSheaf_iff_nativePrecomposition
-  , ``HigherToposTheory.GrothendieckSiteSheaves.sheaves_eq_sheavesOnSite
-  , ``HigherToposTheory.GrothendieckSiteSheaves.mem_sheaves_obj_zero_iff
-  , ``HigherToposTheory.GrothendieckSiteSheaves.quasicategory_sheaves
-  , ``HigherToposTheory.GrothendieckSiteSheaves.isFullyFaithful_sheaves_ι
+  , ``HigherToposTheory.GrothendieckSiteSheaves.mem_sheavesOnSite_iff_isSheaf
+  , ``HigherToposTheory.GrothendieckSiteSheaves.quasicategory_sheavesOnSite
+  , ``HigherToposTheory.GrothendieckSiteSheaves.isFullyFaithful_sheavesOnSite_ι
   , ``HigherToposTheory.GrothendieckSiteSheaves.isSheaf_iff_of_iso
-  , ``HigherToposTheory.GrothendieckSiteSheaves.sheafObjectProperty_isClosedUnderIsomorphisms
-  , ``HigherToposTheory.GrothendieckSiteSheaves.coveringMonomorphisms_mono
+  , ``HigherToposTheory.GrothendieckSiteSheaves.mem_sheavesOnSite_iff_of_iso
+  , ``HigherToposTheory.GrothendieckSiteSheaves.coveringSubobjectMaps_mono
   , ``HigherToposTheory.GrothendieckSiteSheaves.IsSheaf.of_le
-  , ``HigherToposTheory.GrothendieckSiteSheaves.sheaves_antitone
+  , ``HigherToposTheory.GrothendieckSiteSheaves.sheavesOnSite_antitone
   , ``HigherToposTheory.GrothendieckSiteSheaves.isSheaf_ofSieve_top
-  , ``HigherToposTheory.GrothendieckSiteSheaves.isEquivalenceEdge_of_mem_coveringMonomorphisms_trivial
+  , ``HigherToposTheory.GrothendieckSiteSheaves.isEquivalenceEdge_of_mem_coveringSubobjectMaps_trivial
   , ``HigherToposTheory.GrothendieckSiteSheaves.isSheaf_trivial
-  , ``HigherToposTheory.GrothendieckSiteSheaves.sheaves_trivial
-  , ``HigherToposTheory.GrothendieckSiteSheaves.isIso_sheaves_trivial_ι
+  , ``HigherToposTheory.GrothendieckSiteSheaves.sheavesOnSite_trivial
+  , ``HigherToposTheory.GrothendieckSiteSheaves.isIso_sheavesOnSite_trivial_ι
   ]
 
 universe u
 
 example {C : SSet.{u}} [C.Quasicategory] (J : InfinityGrothendieckTopology C)
     (F : (presheaves C) _⦋0⦌) :
-    IsSheaf J F = LocalEquivalences.IsLocal (coveringMonomorphisms J) F :=
-  rfl
-
-example {C : SSet.{u}} [C.Quasicategory] (J : InfinityGrothendieckTopology C) :
-    sheaves J = fullSubcategory (presheaves C) (sheafObjectProperty J) :=
+    IsSheaf J F = LocalEquivalences.IsLocal (SiteSheaves.coveringSubobjectMaps J) F :=
   rfl

@@ -7,6 +7,7 @@ public import HigherToposTheory.Chapter6.GrothendieckTopologies
 public import HigherToposTheory.Chapter6.InitialSheaves
 public import HigherToposTheory.Chapter6.SubterminalPresheaves
 
+import HigherToposTheory.Chapter1.HomotopyCategoryUniverseLift
 import HigherToposTheory.Chapter5.ArrowsInvertedByObjects
 import HigherToposTheory.Chapter5.FactorizationHelpers
 import all HigherToposTheory.Chapter5.LocalizationUnitCriterion
@@ -21,8 +22,8 @@ import LeanFormalizations.Quasicategories.HomotopyCategoryEdges
 
 Formalization of [HTT Definition 6.2.2.6](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=597)
 (April 9, 2017, printed p. 579), together with the sieve construction `C_{/c}(U)` immediately
-preceding Proposition 6.2.2.5 and its exact identification with `SiteSheaves.sheavesOnSite` from
-`HigherToposTheory.Chapter6.InitialSheaves`.
+preceding Proposition 6.2.2.5, built directly on `SiteSheaves.coveringSubobjectMaps` and
+`SiteSheaves.sheavesOnSite` from `HigherToposTheory.Chapter6.InitialSheaves`.
 
 ## Main definitions and results
 
@@ -36,22 +37,21 @@ preceding Proposition 6.2.2.5 and its exact identification with `SiteSheaves.she
 - `subterminalPresheafClassesEquivSieve_of_sieveOfMap`: explicit comparison of the underlying
   support sieve of `U` (via HTT Lemma 6.2.2.4, `presheaves.subterminalPresheafClassesEquivSieve`)
   with the image of `sieveOfMap c w hw`.
-- `coveringMonomorphisms`: the class `S_J` of all monomorphisms `U ⟶ j(c)` in `presheaves C`
-  whose associated sieve `sieveOfMap c w hw` is a covering sieve of `J`, proved equal to
-  `SiteSheaves.coveringSubobjectMaps J` (`coveringMonomorphisms_eq_siteSheaves`).
-- `IsSheaf` and `sheaves`: a presheaf `F ∈ P(C)` is a sheaf iff it is `S_J`-local
-  (`LocalEquivalences.IsLocal`), and `sheaves J ⊆ presheaves C` is the full subcategory spanned by
-  the sheaves, proved equal to `SiteSheaves.sheavesOnSite J` (`sheaves_eq_sheavesOnSite`).
-- Structural properties: quasicategory structure (`quasicategory_sheaves`), fully faithful
-  inclusion (`isFullyFaithful_sheaves_ι`), invariance under equivalence in `P(C)`
-  (`isSheaf_iff_of_iso`, `sheafObjectProperty_isClosedUnderIsomorphisms`), antitonicity in the
-  topology (`sheaves_antitone`), terminal sheaf (`isSheaf_ofSieve_top`), and trivial topology
-  identification (`sheaves_trivial`, `isIso_sheaves_trivial_ι`).
+- `mem_coveringSubobjectMaps_iff_sieveOfMap`: exact characterization of the class `S_J` of covering
+  monomorphisms `SiteSheaves.coveringSubobjectMaps J` via `sieveOfMap`.
+- `IsSheaf`: a presheaf `F ∈ P(C)` is a sheaf iff it is `SiteSheaves.coveringSubobjectMaps J`-local
+  (`LocalEquivalences.IsLocal`), matching the vertices of `SiteSheaves.sheavesOnSite J`
+  (`mem_sheavesOnSite_iff_isSheaf`).
+- Structural properties of `SiteSheaves.sheavesOnSite J`: quasicategory structure
+  (`quasicategory_sheavesOnSite`), fully faithful inclusion (`isFullyFaithful_sheavesOnSite_ι`),
+  invariance under equivalence in `P(C)` (`isSheaf_iff_of_iso`, `mem_sheavesOnSite_iff_of_iso`),
+  antitonicity in the topology (`sheavesOnSite_antitone`), terminal sheaf (`isSheaf_ofSieve_top`),
+  and trivial topology identification (`sheavesOnSite_trivial`, `isIso_sheavesOnSite_trivial_ι`).
 
 ## Universes
 
-`C` lies in `SSet.{u}` (a small ∞-category), and `presheaves C` and `sheaves J` lie in
-`SSet.{u + 1}`.
+`C` lies in `SSet.{u}` (a small ∞-category), and `presheaves C` and `SiteSheaves.sheavesOnSite J`
+lie in `SSet.{u + 1}`.
 -/
 
 public section
@@ -74,67 +74,28 @@ open presheaves SiteSheaves
 
 /-! ### Section 1: The sieve `C_{/c}(U)` of a morphism `U ⟶ j(c)` -/
 
-/-- Lift an edge of `C` to an edge of `uliftFunctor.obj C`. -/
-private def uliftEdge {C : SSet.{u}} {x y : C _⦋0⦌} (e : C.Edge x y) :
-    (SSet.uliftFunctor.{u + 1, u}.obj C).Edge (ULift.up x) (ULift.up y) :=
-  Edge.mk (ULift.up e.edge) (congrArg ULift.up e.src_eq) (congrArg ULift.up e.tgt_eq)
+private abbrev uliftEdge {C : SSet.{u}} {x y : C _⦋0⦌} (e : C.Edge x y) :=
+  edgeULiftUp.{u + 1} e
 
-/-- Unlift an edge of `uliftFunctor.obj C` back to an edge of `C`. -/
-private def downEdge {C : SSet.{u}} {x y : (SSet.uliftFunctor.{u + 1, u}.obj C) _⦋0⦌}
-    (e : (SSet.uliftFunctor.{u + 1, u}.obj C).Edge x y) :
-    C.Edge x.down y.down :=
-  Edge.mk e.edge.down (congrArg ULift.down e.src_eq) (congrArg ULift.down e.tgt_eq)
+private abbrev downEdge {C : SSet.{u}} {x y : (SSet.uliftFunctor.{u + 1, u}.obj C) _⦋0⦌}
+    (e : (SSet.uliftFunctor.{u + 1, u}.obj C).Edge x y) :=
+  edgeULiftDown e
 
-/-- Functor `hC ⥤ h(ulift C)` induced by `ULift.up`. -/
-private abbrev uliftHoFunctor (C : SSet.{u}) :
-    C.HomotopyCategory ⥤ (SSet.uliftFunctor.{u + 1, u}.obj C).HomotopyCategory :=
-  SSet.Truncated.HomotopyCategory.lift
-    (V := (SSet.truncation 2).obj C)
-    (fun x ↦ HomotopyCategory.mk (ULift.up x))
-    (fun e ↦ HomotopyCategory.homMk (uliftEdge (Edge.ofTruncated e)))
-    (fun x ↦ by
-      have hid : uliftEdge (Edge.ofTruncated (Truncated.Edge.id x)) =
-          Edge.id (X := SSet.uliftFunctor.{u + 1, u}.obj C) (ULift.up (x : C _⦋0⦌)) := by
-        apply Edge.ext; rfl
-      rw [hid, HomotopyCategory.homMk_id])
-    (fun {x y z} {e₁ e₂ e₃} h ↦ by
-      have hc : Edge.CompStruct (uliftEdge (Edge.ofTruncated e₁))
-          (uliftEdge (Edge.ofTruncated e₂)) (uliftEdge (Edge.ofTruncated e₃)) :=
-        { simplex := ULift.up h.simplex
-          d₂ := congrArg ULift.up h.d₂
-          d₀ := congrArg ULift.up h.d₀
-          d₁ := congrArg ULift.up h.d₁ }
-      exact HomotopyCategory.homMk_comp_homMk hc)
+private abbrev uliftHoFunctor (C : SSet.{u}) := homotopyCategoryULiftUp.{u + 1} C
 
-/-- Functor `h(ulift C) ⥤ hC` induced by `ULift.down`. -/
-private def downHoFunctor (C : SSet.{u}) :
-    (SSet.uliftFunctor.{u + 1, u}.obj C).HomotopyCategory ⥤ C.HomotopyCategory :=
-  SSet.Truncated.HomotopyCategory.lift
-    (V := (SSet.truncation 2).obj (SSet.uliftFunctor.{u + 1, u}.obj C))
-    (fun x ↦ HomotopyCategory.mk x.down)
-    (fun e ↦ HomotopyCategory.homMk (downEdge (Edge.ofTruncated e)))
-    (fun x ↦ by
-      have hid : downEdge (Edge.ofTruncated (Truncated.Edge.id x)) = Edge.id x.down := by
-        apply Edge.ext; rfl
-      rw [hid, HomotopyCategory.homMk_id])
-    (fun {x y z} {e₁ e₂ e₃} h ↦ by
-      have hc : Edge.CompStruct (downEdge (Edge.ofTruncated e₁))
-          (downEdge (Edge.ofTruncated e₂)) (downEdge (Edge.ofTruncated e₃)) :=
-        { simplex := h.simplex.down
-          d₂ := congrArg ULift.down h.d₂
-          d₀ := congrArg ULift.down h.d₀
-          d₁ := congrArg ULift.down h.d₁ }
-      exact HomotopyCategory.homMk_comp_homMk hc)
+private abbrev downHoFunctor (C : SSet.{u}) := homotopyCategoryULiftDown.{u + 1} C
 
 private theorem uliftHoFunctor_map_homMk {C : SSet.{u}} {x y : C _⦋0⦌} (e : C.Edge x y) :
     (uliftHoFunctor C).map (HomotopyCategory.homMk e) =
-      HomotopyCategory.homMk (uliftEdge e) := rfl
+      HomotopyCategory.homMk (uliftEdge e) :=
+  homotopyCategoryULiftUp_map C e
 
 private theorem downHoFunctor_map_homMk {C : SSet.{u}}
     {x y : (SSet.uliftFunctor.{u + 1, u}.obj C) _⦋0⦌}
     (e : (SSet.uliftFunctor.{u + 1, u}.obj C).Edge x y) :
     (downHoFunctor C).map (HomotopyCategory.homMk e) =
-      HomotopyCategory.homMk (downEdge e) := rfl
+      HomotopyCategory.homMk (downEdge e) :=
+  homotopyCategoryULiftDown_map C e
 
 private def yonedaHomotopyFunctor (C : SSet.{u}) :
     C.HomotopyCategory ⥤ (presheaves C).HomotopyCategory :=
@@ -142,7 +103,11 @@ private def yonedaHomotopyFunctor (C : SSet.{u}) :
 
 private theorem yonedaHomotopyFunctor_map_homMk {C : SSet.{u}} {x y : C _⦋0⦌} (e : C.Edge x y) :
     (yonedaHomotopyFunctor C).map (HomotopyCategory.homMk e) =
-      HomotopyCategory.homMk ((uliftEdge e).map (printedYonedaEmbedding C)) := rfl
+      HomotopyCategory.homMk ((uliftEdge e).map (printedYonedaEmbedding C)) := by
+  change (SSet.mapHomotopyCategory (printedYonedaEmbedding C)).map
+    ((uliftHoFunctor C).map (HomotopyCategory.homMk e)) = _
+  rw [uliftHoFunctor_map_homMk]
+  rfl
 
 private theorem edgeVertex_const {C : SSet.{u}} (c : C _⦋0⦌) (i : Fin 2) :
     edgeVertex (SSet.const c : (Δ[1] : SSet.{u}) ⟶ C) i = c := by
@@ -509,102 +474,71 @@ theorem subterminalPresheafClassesEquivSieve_of_sieveOfMap {C : SSet.{u}} [C.Qua
   rw [subterminalPresheafClassesEquivSieve_apply]
   exact supportSieve_of_sieveOfMap w hw d
 
-/-! ### Section 2: HTT Definition 6.2.2.6 (`S_J`, `IsSheaf`, `Shv(C)`) and identification with
-`SiteSheaves.sheavesOnSite` -/
+/-! ### Section 2: HTT Definition 6.2.2.6 (`coveringSubobjectMaps`, `IsSheaf`, `sheavesOnSite`) -/
 
-/-- **HTT Definition 6.2.2.6 (class `S`).** For a small ∞-category `C` equipped with a
-Grothendieck topology `J`, `coveringMonomorphisms J` is the collection `S` of all monomorphisms
-`w : U ⟶ j(c)` in `presheaves C` whose corresponding sieve `sieveOfMap c w hw` is a covering sieve
-of `J`. -/
-@[expose] def coveringMonomorphisms {C : SSet.{u}} [C.Quasicategory]
-    (J : InfinityGrothendieckTopology C) :
-    Set ((Δ[1] : SSet.{u + 1}) ⟶ presheaves C) :=
-  {w | IsMonomorphism (edgeOfMap w) ∧
-    ∃ (c : C _⦋0⦌) (hw : edgeVertex w 1 = printedYonedaVertex c),
-      sieveOfMap c w hw ∈ J.sieves c}
-
-/-- Exact set equality between `coveringMonomorphisms J` and `SiteSheaves.coveringSubobjectMaps J`. -/
-theorem coveringMonomorphisms_eq_siteSheaves {C : SSet.{u}} [C.Quasicategory]
-    (J : InfinityGrothendieckTopology C) :
-    coveringMonomorphisms J = SiteSheaves.coveringSubobjectMaps J := by
-  ext w
+/-- Exact characterization of `SiteSheaves.coveringSubobjectMaps J` via `sieveOfMap`: a morphism
+`w : U ⟶ j(c)` belongs to the class `S_J` of HTT Definition 6.2.2.6 iff it is a monomorphism in
+`presheaves C` whose associated sieve `sieveOfMap c w hw` is a covering sieve of `J`. -/
+theorem mem_coveringSubobjectMaps_iff_sieveOfMap {C : SSet.{u}} [C.Quasicategory]
+    (J : InfinityGrothendieckTopology C) (w : (Δ[1] : SSet.{u + 1}) ⟶ presheaves C) :
+    w ∈ SiteSheaves.coveringSubobjectMaps J ↔
+      IsMonomorphism (edgeOfMap w) ∧
+        ∃ (c : C _⦋0⦌) (hw : edgeVertex w 1 = printedYonedaVertex c),
+          sieveOfMap c w hw ∈ J.sieves c := by
   constructor
-  · rintro ⟨hMono, c, hw, hMem⟩
-    exact ⟨hMono, c, sieveOfMap c w hw, hMem,
-      (correspondsToSieve_iff_sieveOfMap_eq _ w).2 ⟨hw, rfl⟩⟩
   · rintro ⟨hMono, c, R, hR, hCorr⟩
     obtain ⟨hw, rfl⟩ := (correspondsToSieve_iff_sieveOfMap_eq R w).1 hCorr
     exact ⟨hMono, c, hw, hR⟩
+  · rintro ⟨hMono, c, hw, hMem⟩
+    exact ⟨hMono, c, sieveOfMap c w hw, hMem,
+      (correspondsToSieve_iff_sieveOfMap_eq _ w).2 ⟨hw, rfl⟩⟩
 
 /-- For every object `c` and every topology `J`, the identity `j(id_c) : j(c) ⟶ j(c)` belongs to
-`coveringMonomorphisms J`. -/
-theorem yonedaArrow_const_mem_coveringMonomorphisms {C : SSet.{u}} [C.Quasicategory]
+`SiteSheaves.coveringSubobjectMaps J`. -/
+theorem yonedaArrow_const_mem_coveringSubobjectMaps {C : SSet.{u}} [C.Quasicategory]
     (J : InfinityGrothendieckTopology C) (c : C _⦋0⦌) :
-    yonedaArrow (SSet.const c : (Δ[1] : SSet.{u}) ⟶ C) ∈ coveringMonomorphisms J := by
+    yonedaArrow (SSet.const c : (Δ[1] : SSet.{u}) ⟶ C) ∈ SiteSheaves.coveringSubobjectMaps J := by
+  rw [mem_coveringSubobjectMaps_iff_sieveOfMap]
   refine ⟨isMonomorphism_yonedaArrow_const c, c,
     by rw [yonedaArrow_vertex, edgeVertex_const], ?_⟩
   rw [sieveOfMap_yonedaArrow_const]
   exact J.top_mem' c
 
 /-- **HTT Definition 6.2.2.6 (sheaf predicate).** A presheaf `F ∈ presheaves C` is a sheaf with
-respect to `J` if it is `S_J`-local (`LocalEquivalences.IsLocal`). -/
+respect to `J` if it is `SiteSheaves.coveringSubobjectMaps J`-local (`LocalEquivalences.IsLocal`). -/
 @[expose] def IsSheaf {C : SSet.{u}} [C.Quasicategory] (J : InfinityGrothendieckTopology C)
     (F : (presheaves C) _⦋0⦌) : Prop :=
-  LocalEquivalences.IsLocal (coveringMonomorphisms J) F
-
-/-- The object property on `h(presheaves C)` cutting out `Shv(C)`. -/
-@[expose] def sheafObjectProperty {C : SSet.{u}} [C.Quasicategory]
-    (J : InfinityGrothendieckTopology C) :
-    ObjectProperty (presheaves C).HomotopyCategory :=
-  fun F ↦ IsSheaf J (HomotopyCategory.objEquiv F)
-
-/-- **HTT Definition 6.2.2.6 (`Shv(C) ⊆ P(C)`).** The ∞-category of sheaves on a small ∞-category
-`C` equipped with a Grothendieck topology `J`, defined as the full subcategory of `presheaves C`
-spanned by the `S_J`-local presheaves. -/
-@[expose] def sheaves {C : SSet.{u}} [C.Quasicategory] (J : InfinityGrothendieckTopology C) :
-    (presheaves C).Subcomplex :=
-  fullSubcategory (presheaves C) (sheafObjectProperty J)
-
-/-- Exact equivalence between `IsSheaf J F` and `LocalEquivalences.IsLocal` for
-`SiteSheaves.coveringSubobjectMaps J`. -/
-theorem isSheaf_iff_isLocal_coveringSubobjectMaps {C : SSet.{u}} [C.Quasicategory]
-    (J : InfinityGrothendieckTopology C) (F : (presheaves C) _⦋0⦌) :
-    IsSheaf J F ↔ LocalEquivalences.IsLocal (SiteSheaves.coveringSubobjectMaps J) F := by
-  rw [IsSheaf, coveringMonomorphisms_eq_siteSheaves]
+  LocalEquivalences.IsLocal (SiteSheaves.coveringSubobjectMaps J) F
 
 /-- Exact characterization of `IsSheaf` in terms of native precomposition isomorphisms on right
 mapping spaces. -/
 theorem isSheaf_iff_nativePrecomposition {C : SSet.{u}} [C.Quasicategory]
     (J : InfinityGrothendieckTopology C) (F : (presheaves C) _⦋0⦌) :
-    IsSheaf J F ↔ ∀ w ∈ coveringMonomorphisms J, IsIso (LocalEquivalences.nativePrecomposition F w) :=
-  LocalEquivalences.isLocal_iff_nativePrecomposition (coveringMonomorphisms J) F
+    IsSheaf J F ↔
+      ∀ w ∈ SiteSheaves.coveringSubobjectMaps J,
+        IsIso (LocalEquivalences.nativePrecomposition F w) :=
+  LocalEquivalences.isLocal_iff_nativePrecomposition (SiteSheaves.coveringSubobjectMaps J) F
 
-/-- Exact identification of `GrothendieckSiteSheaves.sheaves J` with
-`SiteSheaves.sheavesOnSite J` from `HigherToposTheory.Chapter6.InitialSheaves`. -/
-theorem sheaves_eq_sheavesOnSite {C : SSet.{u}} [C.Quasicategory]
-    (J : InfinityGrothendieckTopology C) :
-    sheaves J = SiteSheaves.sheavesOnSite J := by
-  unfold sheaves sheafObjectProperty IsSheaf SiteSheaves.sheavesOnSite
-  rw [coveringMonomorphisms_eq_siteSheaves]
-
-/-- A presheaf `F` is a vertex of `sheaves J` if and only if `IsSheaf J F`. -/
-theorem mem_sheaves_obj_zero_iff {C : SSet.{u}} [C.Quasicategory]
+/-- A presheaf `F` is a vertex of `SiteSheaves.sheavesOnSite J` if and only if `IsSheaf J F`. -/
+theorem mem_sheavesOnSite_iff_isSheaf {C : SSet.{u}} [C.Quasicategory]
     (J : InfinityGrothendieckTopology C) (F : (presheaves C) _⦋0⦌) :
-    F ∈ (sheaves J).obj (op ⦋0⦌) ↔ IsSheaf J F :=
-  mem_fullSubcategory_obj_zero (sheafObjectProperty J) F
+    F ∈ (SiteSheaves.sheavesOnSite J).obj (op ⦋0⦌) ↔ IsSheaf J F :=
+  SiteSheaves.mem_sheavesOnSite_iff J F
 
-/-! ### Section 3: Structural properties of `Shv(C)` -/
+/-! ### Section 3: Structural properties of `SiteSheaves.sheavesOnSite` -/
 
-/-- The ∞-category `sheaves J` of sheaves on a site is a quasicategory. -/
-theorem quasicategory_sheaves {C : SSet.{u}} [C.Quasicategory]
-    (J : InfinityGrothendieckTopology C) : (sheaves J : SSet.{u + 1}).Quasicategory :=
-  fullSubcategory_quasicategory (sheafObjectProperty J)
-
-/-- The canonical inclusion `Shv(C) ↪ P(C)` is fully faithful. -/
-theorem isFullyFaithful_sheaves_ι {C : SSet.{u}} [C.Quasicategory]
+/-- The ∞-category `SiteSheaves.sheavesOnSite J` of sheaves on a site is a quasicategory. -/
+theorem quasicategory_sheavesOnSite {C : SSet.{u}} [C.Quasicategory]
     (J : InfinityGrothendieckTopology C) :
-    SimplicialMap.IsFullyFaithful (sheaves J).ι :=
-  isFullyFaithful_fullSubcategory_ι (sheafObjectProperty J)
+    (SiteSheaves.sheavesOnSite J : SSet.{u + 1}).Quasicategory :=
+  fullSubcategory_quasicategory _
+
+/-- The canonical inclusion `Shv(C) ↪ P(C)` (`(SiteSheaves.sheavesOnSite J).ι`) is fully
+faithful. -/
+theorem isFullyFaithful_sheavesOnSite_ι {C : SSet.{u}} [C.Quasicategory]
+    (J : InfinityGrothendieckTopology C) :
+    SimplicialMap.IsFullyFaithful (SiteSheaves.sheavesOnSite J).ι :=
+  isFullyFaithful_fullSubcategory_ι _
 
 private theorem isIso_eHomWhiskerRight_of_isIso {X : SSet.{u}}
     {a b z : ForgetEnrichment SimplicialGeometricHomotopyCategory.{u}
@@ -677,35 +611,34 @@ theorem isSheaf_iff_of_iso {C : SSet.{u}} [C.Quasicategory]
   rw [isSheaf_iff_nativePrecomposition, isSheaf_iff_nativePrecomposition]
   exact forall₂_congr fun w _ ↦ isIso_eHomWhiskerRight_iff_of_iso e w
 
-/-- The sheaf predicate is a replete (`IsClosedUnderIsomorphisms`) object property on
-`h(presheaves C)`. -/
-theorem sheafObjectProperty_isClosedUnderIsomorphisms {C : SSet.{u}} [C.Quasicategory]
-    (J : InfinityGrothendieckTopology C) :
-    (sheafObjectProperty J).IsClosedUnderIsomorphisms where
-  of_iso {X Y} e hX := by
-    obtain ⟨F, rfl⟩ := HomotopyCategory.objEquiv.symm.surjective X
-    obtain ⟨G, rfl⟩ := HomotopyCategory.objEquiv.symm.surjective Y
-    exact (isSheaf_iff_of_iso J e).1 hX
+/-- Membership in `SiteSheaves.sheavesOnSite J` is invariant under equivalence in `presheaves C`. -/
+theorem mem_sheavesOnSite_iff_of_iso {C : SSet.{u}} [C.Quasicategory]
+    (J : InfinityGrothendieckTopology C) {F G : (presheaves C) _⦋0⦌}
+    (e : HomotopyCategory.mk F ≅ HomotopyCategory.mk G) :
+    F ∈ (SiteSheaves.sheavesOnSite J).obj (op ⦋0⦌) ↔
+      G ∈ (SiteSheaves.sheavesOnSite J).obj (op ⦋0⦌) := by
+  rw [mem_sheavesOnSite_iff_isSheaf, mem_sheavesOnSite_iff_isSheaf]
+  exact isSheaf_iff_of_iso J e
 
 /-- Monotonicity of covering monomorphisms with respect to refinement of Grothendieck topologies. -/
-theorem coveringMonomorphisms_mono {C : SSet.{u}} [C.Quasicategory]
+theorem coveringSubobjectMaps_mono {C : SSet.{u}} [C.Quasicategory]
     {J₁ J₂ : InfinityGrothendieckTopology C} (h : ∀ c, J₁.sieves c ⊆ J₂.sieves c) :
-    coveringMonomorphisms J₁ ⊆ coveringMonomorphisms J₂ := by
-  rintro w ⟨hMono, c, hw, hMem⟩
-  exact ⟨hMono, c, hw, h c hMem⟩
+    SiteSheaves.coveringSubobjectMaps J₁ ⊆ SiteSheaves.coveringSubobjectMaps J₂ := by
+  rintro w ⟨hMono, c, R, hR, hCorr⟩
+  exact ⟨hMono, c, R, h c hR, hCorr⟩
 
 /-- Every `J₂`-sheaf is a `J₁`-sheaf whenever `J₁` has fewer covering sieves than `J₂`. -/
 theorem IsSheaf.of_le {C : SSet.{u}} [C.Quasicategory]
     {J₁ J₂ : InfinityGrothendieckTopology C} (h : ∀ c, J₁.sieves c ⊆ J₂.sieves c)
     {F : (presheaves C) _⦋0⦌} (hF : IsSheaf J₂ F) : IsSheaf J₁ F := by
   rw [isSheaf_iff_nativePrecomposition] at hF ⊢
-  exact fun w hw ↦ hF w (coveringMonomorphisms_mono h hw)
+  exact fun w hw ↦ hF w (coveringSubobjectMaps_mono h hw)
 
-/-- Antitonicity of `sheaves` in the Grothendieck topology: finer topologies have smaller full
-subcategories of sheaves. -/
-theorem sheaves_antitone {C : SSet.{u}} [C.Quasicategory]
+/-- Antitonicity of `SiteSheaves.sheavesOnSite` in the Grothendieck topology: finer topologies
+have smaller full subcategories of sheaves. -/
+theorem sheavesOnSite_antitone {C : SSet.{u}} [C.Quasicategory]
     {J₁ J₂ : InfinityGrothendieckTopology C} (h : ∀ c, J₁.sieves c ⊆ J₂.sieves c) :
-    sheaves J₂ ≤ sheaves J₁ := by
+    SiteSheaves.sheavesOnSite J₂ ≤ SiteSheaves.sheavesOnSite J₁ := by
   intro n x hx i
   exact IsSheaf.of_le h (hx i)
 
@@ -745,11 +678,11 @@ theorem isSheaf_ofSieve_top {C : SSet.{u}} [C.Quasicategory]
 
 /-- For the trivial Grothendieck topology (`trivialInfinityGrothendieckTopology C`, HTT Example
 6.2.2.2), every covering monomorphism is an equivalence in `presheaves C`. -/
-theorem isEquivalenceEdge_of_mem_coveringMonomorphisms_trivial {C : SSet.{u}} [C.Quasicategory]
+theorem isEquivalenceEdge_of_mem_coveringSubobjectMaps_trivial {C : SSet.{u}} [C.Quasicategory]
     {w : (Δ[1] : SSet.{u + 1}) ⟶ presheaves C}
-    (hw : w ∈ coveringMonomorphisms (trivialInfinityGrothendieckTopology C)) :
+    (hw : w ∈ SiteSheaves.coveringSubobjectMaps (trivialInfinityGrothendieckTopology C)) :
     IsEquivalenceEdge w := by
-  obtain ⟨hMono, c, hw1, hTop⟩ := hw
+  obtain ⟨hMono, c, hw1, hTop⟩ := (mem_coveringSubobjectMaps_iff_sieveOfMap _ w).1 hw
   exact isEquivalenceEdge_of_isMonomorphism_of_sieveOfMap_top hw1 hMono hTop
 
 /-- Every presheaf on `C` is a sheaf for the trivial Grothendieck topology. -/
@@ -758,20 +691,20 @@ theorem isSheaf_trivial {C : SSet.{u}} [C.Quasicategory] (F : (presheaves C) _�
   rw [isSheaf_iff_nativePrecomposition]
   intro w hw
   exact isIso_nativePrecomposition_of_isEquivalenceEdge F
-    (isEquivalenceEdge_of_mem_coveringMonomorphisms_trivial hw)
+    (isEquivalenceEdge_of_mem_coveringSubobjectMaps_trivial hw)
 
 /-- For the trivial Grothendieck topology, `Shv(C) = P(C)` as subcomplexes of `presheaves C`. -/
-theorem sheaves_trivial {C : SSet.{u}} [C.Quasicategory] :
-    sheaves (trivialInfinityGrothendieckTopology C) = ⊤ := by
+theorem sheavesOnSite_trivial {C : SSet.{u}} [C.Quasicategory] :
+    SiteSheaves.sheavesOnSite (trivialInfinityGrothendieckTopology C) = ⊤ := by
   apply le_antisymm le_top
   intro n x _ i
   exact isSheaf_trivial _
 
 /-- For the trivial Grothendieck topology, the inclusion `Shv(C) ↪ P(C)` is an isomorphism of
 simplicial sets. -/
-theorem isIso_sheaves_trivial_ι {C : SSet.{u}} [C.Quasicategory] :
-    IsIso (sheaves (trivialInfinityGrothendieckTopology C)).ι := by
-  rw [sheaves_trivial]
+theorem isIso_sheavesOnSite_trivial_ι {C : SSet.{u}} [C.Quasicategory] :
+    IsIso (SiteSheaves.sheavesOnSite (trivialInfinityGrothendieckTopology C)).ι := by
+  rw [sheavesOnSite_trivial]
   exact (NatTrans.isIso_iff_isIso_app _).2 fun n ↦
     (isIso_iff_bijective _).2 ⟨Subtype.val_injective, fun x ↦ ⟨⟨x, trivial⟩, rfl⟩⟩
 
