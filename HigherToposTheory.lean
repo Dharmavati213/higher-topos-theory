@@ -1676,3 +1676,4 @@ public import HigherToposTheory.Chapter7.PadicAbelianStalk
 public import HigherToposTheory.Chapter7.DiscreteGroupContinuousCohomology
 public import HigherToposTheory.Chapter7.DiscreteCohomologyNaturality
 public import HigherToposTheory.Chapter7.PadicOrdinaryFiniteCohomology
+public import HigherToposTheory.Chapter7.PadicFiniteFixedInjective
