@@ -395,6 +395,10 @@ public import HigherToposTheory.Chapter2.OrdinalStraightening
 public import HigherToposTheory.Chapter2.OrdinaryCoherentBase
 public import HigherToposTheory.Chapter1.DiscreteNerves
 public import HigherToposTheory.Chapter1.StrictCoherentDiagrams
+public import HigherToposTheory.Chapter1.EquivalenceChains
+public import HigherToposTheory.Chapter1.AbelianCrossedModules
+public import HigherToposTheory.Chapter1.AbelianCrossedModuleNerve
+public import HigherToposTheory.Chapter1.SignTwistedCrossedModule
 public import HigherToposTheory.Chapter1.NerveWarning
 public import HigherToposTheory.Chapter2.OrdinaryCategoricalRealization
 public import HigherToposTheory.Chapter2.CoherentUnstraighteningFiber
@@ -918,6 +922,7 @@ public import HigherToposTheory.Chapter2.SimplicialBaseChangeComposition
 public import HigherToposTheory.Chapter4.InitialObjectDuality
 public import HigherToposTheory.Chapter4.InitialSimplexUndercategory
 public import HigherToposTheory.Chapter4.NerveFunctorInvariance
+public import HigherToposTheory.Chapter4.HomotopyCategoryCounterexample
 public import HigherToposTheory.Chapter4.MixedNerveInvariance
 public import HigherToposTheory.Chapter2.CartesianBaseChangePreservation
 public import HigherToposTheory.Chapter2.CartesianFiberwiseEquivalence
