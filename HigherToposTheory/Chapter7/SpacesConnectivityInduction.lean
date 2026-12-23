@@ -22,6 +22,7 @@ import HigherToposTheory.Chapter6.SliceConnectivity
 import HigherToposTheory.Chapter6.SubterminalSpaceDiagrams
 import HigherToposTheory.Chapter7.CoherentSpaceSheaves
 import HigherToposTheory.Chapter7.HypercompleteSheaves
+import HigherToposTheory.Chapter7.InfinityToposPoints
 import HigherToposTheory.Chapter7.LocallyHomotopyDimension
 import HigherToposTheory.Chapter7.SpacesEffectiveEpimorphisms
 import HigherToposTheory.Chapter7.SpacesPointClasses
@@ -3070,6 +3071,8 @@ private theorem comm_side_of_isFinal_π₀
               ((spacesπ₀_map_homMk u (π₀.mk p)).trans ((mapπ₀_mk _ _).trans (hu_π₀ p)))))))
   exact hL_val.trans hR_val.symm
 
+-- The default budget is just too small for this comparison of two cylinder mapping fibres.
+set_option maxHeartbeats 400000 in
 /-- Helper for `isNConnective_spaces_succ_of_forall_fiberProduct`: compare the strict
 mapping-fiber map `cylinderMappingFiberMap R.p e e'` with the `(0, 0)`-edge of a pullback cube `K`
 over an equivalent morphism `f'`. -/
