@@ -1409,6 +1409,32 @@ example : List Lean.Name :=
     ``HigherToposTheory.RelativeNerve.isCartesianEquivalence_markedRelativeNerveToCoherentUnstraightening,
     ``HigherToposTheory.RelativeNerve.isCartesianEquivalence_markedRelativeNerveToCoherentUnstraightening_of_isFibrant,
     ``HigherToposTheory.RelativeNerve.isCategoricalEquivalence_markedRelativeNerveToCoherentUnstraightening]
+-- SmallColimitDescentCoproducts
+example : List Lean.Name :=
+  [``IsInfinityTopos.isLimitDiagram_coproductLeg,
+    ``SmallColimitDescent.isCartesianTransformation_discrete,
+    ``CartesianEdgeColimits.mixedEdge_source,
+    ``CartesianEdgeColimits.mixedEdge_target]
+
+-- InfinityToposDescentMoving
+example : List Lean.Name :=
+  [ ``IsInfinityTopos.universalColimits_and_cartesianArrowPushouts
+  , ``IsInfinityTopos.hasSmallUniversalColimits_anyUniverse
+  , ``IsInfinityTopos.hasCartesianArrowPushouts
+  , ``IsInfinityTopos.isCartesianTransformation_of_pushoutSquare
+  , ``IsQuasicategoryLeftAdjoint.hasCartesianArrowPushouts_of_leftExact
+  , ``functorSpaces_hasCartesianArrowPushouts
+  , ``isPushoutSquare_arrow_iff
+  , ``isCartesianTransformation_edge_iff
+  , ``arrowSquareHorizontal_eq
+  , ``arrowSquareVertical_eq
+  , ``HasCartesianArrowPushouts
+  , ``arrowSquareHorizontal
+  , ``arrowSquareVertical
+  , ``presheaves_admitsSmallColimits
+  , ``presheaves_hasSmallUniversalColimits
+  , ``presheaves_hasCartesianArrowPushouts
+  ]
 
 -- IndKanExtension (HTT Lemma 5.3.5.8)
 example : List Lean.Name :=
