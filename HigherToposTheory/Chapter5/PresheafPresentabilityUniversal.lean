@@ -37,10 +37,11 @@ import LeanFormalizations.Quasicategories.CardinalSmallness
    (HTT Example 5.4.1.8), admits all `u`-small limits and colimits (HTT Corollary 5.1.2.4),
    is `κ`-accessible for every `u`-small regular cardinal `κ` — in particular `ω`-accessible /
    compactly generated at `κ = ℵ₀` — via HTT Lemma 5.1.5.3, Corollary 4.2.3.10/11, and
-   Corollary 5.3.4.15, and is therefore presentable (`IsPresentableQuasicategory`). The same
-   holds for the lifted presheaf quasicategory `PresheafAmbient.presheaves.{u, w} S` in every
-   ambient universe `max (u + 1) w`, and specializing `S = Δ[0]` yields presentability of
-   `spaces.{u}`.
+   Corollary 5.3.4.15, and is therefore presentable (`IsPresentableQuasicategory`). For the
+   lifted presheaf quasicategory `PresheafAmbient.presheaves.{u, w} S` in every ambient universe
+   `max (u + 1) w`, local `u`-smallness, `u`-small colimits, `κ`-accessibility, and presentability
+   hold (small limits are proved here only for `printedPresheaves S`), and specializing `S = Δ[0]`
+   yields presentability of `spaces.{u}`.
 2. **Universal property for presentable targets (HTT Theorem 5.1.5.6)**:
    For any presentable target ∞-category `D`, precomposition with the Yoneda embedding
    induces a categorical equivalence `Fun^L(𝒫(S), D) ⟶ Fun(S, D)`, with contractible Kan
