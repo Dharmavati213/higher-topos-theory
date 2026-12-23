@@ -22,8 +22,8 @@ proves the main step of [HTT Proposition
 
 * `GeometricMorphism.isPresentableQuasicategory_image`: `Y` is presentable.
 * `GeometricMorphism.exists_imageObjects_eq_kappaFilteredColimitObjects`: more precisely, there is
-  a regular cardinal `τ` such that `Y` consists of the `τ`-filtered colimits of the objects of `Y`
-  which are `τ`-compact in `X`, and these form an essentially small ∞-category.
+  a regular cardinal `τ` and a small family of objects of `Y` which are `τ`-compact in `X`, such
+  that `Y` consists of the `τ`-filtered colimits of objects of this family.
 
 Presentability is `IsPresentableQuasicategory`: local smallness, small colimits, and generation by
 a small full subcategory of `κ`-compact objects under `κ`-filtered colimits, which is the form (3)
