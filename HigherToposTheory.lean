@@ -1676,3 +1676,4 @@ public import HigherToposTheory.Chapter1.SingularCompactOpenComparison
 public import HigherToposTheory.Chapter7.WielandLoopMappingComparison
 public import HigherToposTheory.Chapter7.WielandHomogeneousAction
 public import HigherToposTheory.Chapter7.WielandHomotopyFixedPoints
+public import HigherToposTheory.Chapter7.WielandCoveringSieveCofinality
