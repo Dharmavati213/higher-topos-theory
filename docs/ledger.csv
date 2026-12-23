@@ -1149,7 +1149,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 6.3.4.2,Lemma,6.3.4,628,610,planned,,
 6.3.4.3,Definition,6.3.4,629,611,planned,,
 6.3.4.4,Lemma,6.3.4,629,611,planned,,
-6.3.4.5,Lemma,6.3.4,630,612,planned,,
+6.3.4.5,Lemma,6.3.4,630,612,proved,HigherToposTheory.GeometricPresheafFactorization.exists_geometricTriangle,"For a small quasicategory C with finite limits and a geometric morphism f : X -> P(C) of original infinity-topoi, constructs a small site D with finite limits (the compact-site presentation of X at a regular rank), a left exact map g : C -> D and a left exact colimit-preserving E : P(C) -> P(D) left adjoint to restriction along g. The fully faithful pushforward X -> P(D) has a left exact left adjoint, f^* is homotopic to E followed by that reflector, and f_* is homotopic to the pushforward followed by restriction along g, with a 2-simplex of Cat_infinity whose long edge is f_*. Hub #3350; uses 5.1.5.6, the left exactness extension from Yoneda generators (Hub #3340) and the compact-site presentation of Hub #3342."
 6.3.4.6,Proposition,6.3.4,631,613,planned,,
 6.3.4.7,Corollary,6.3.4,632,614,planned,,
 6.3.4.8,Remark,6.3.4,632,614,planned,,

@@ -1501,3 +1501,12 @@ example : List Lean.Name :=
     ``IsQuasicategoryLeftAdjoint.exists_isSmallKappaContinuous_rightAdjoint,
     ``IsQuasicategoryLeftAdjoint.isSmallKappaContinuous_of_accessibleSource,
     ``isQuasicategoryLeftAdjoint_of_iso]
+
+-- Factorization of a geometric morphism into presheaves (HTT 6.3.4.5)
+example : List Lean.Name :=
+  [``GeometricPresheafFactorization.exists_geometricTriangle,
+    ``GeometricPresheafFactorization.exists_geometricPresheafFactorization,
+    ``GeometricPresheafFactorization.CompactSitePresentation,
+    ``GeometricPresheafFactorization.restrict,
+    ``GeometricPresheafFactorization.hasInvertibleYonedaRestrictionMate,
+    ``GeometricPresheafFactorization.presentable_of_topos]
