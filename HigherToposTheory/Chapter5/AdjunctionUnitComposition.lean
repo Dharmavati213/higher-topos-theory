@@ -24,6 +24,9 @@ is the comparison map of `η'` at `(f x, z)` followed by the comparison map of `
 
 - `AdjunctionUnitTransformation.IsUnit.comp`: every transformation whose components are the
   composites `η_x ≫ g(η'_{f x})` in the homotopy category is a unit.
+- `AdjunctionUnitTransformation.whiskered`: the whiskered transformation `g ∘ η' ∘ f`.
+- `AdjunctionUnitTransformation.ofEqRight`: a unit for `f` and `g` as a unit for `f` and `g'`
+  along an equality `g = g'`, as needed when two composites of right adjoints agree.
 - `AdjunctionUnitTransformation.exists_comp`: such a composite transformation exists.
 - `AdjunctionUnitTransformation.IsUnit.exists_comp`: the unit form of HTT Proposition 5.2.2.6.
 
@@ -49,17 +52,57 @@ local notation "ho" => SSet.HomotopyCategory.homMk
 
 variable {C D E : SSet.{u}} {f : C ⟶ D} {g : D ⟶ C} {f' : D ⟶ E} {g' : E ⟶ D}
 
-/-- The whiskered transformation `g ∘ η' ∘ f` from `f ≫ g` to `(f ≫ f') ≫ (g' ≫ g)`. -/
-private def whiskeredUnit (f : C ⟶ D) (g : D ⟶ C) (η' : AdjunctionUnitTransformation f' g') :
-    SSet.Homotopy (f ≫ g) ((f ≫ f') ≫ (g' ≫ g)) :=
-  simplicialHomotopyOfCylinder ((f ▷ (Δ[1] : SSet.{u}) ≫ η'.h) ≫ g)
-    (by rw [← Category.assoc, ← Category.assoc, SSet.ι₀_comp, Category.assoc f SSet.ι₀ η'.h,
-      η'.h₀, Category.comp_id])
-    (by rw [← Category.assoc, ← Category.assoc, SSet.ι₁_comp, Category.assoc f SSet.ι₁ η'.h,
-      η'.h₁]; simp only [Category.assoc])
+/-- A transformation from the identity to `f ≫ g`, regarded as a transformation to `f ≫ g'` along
+an equality `g = g'`. The cylinder is unchanged. -/
+@[expose]
+def AdjunctionUnitTransformation.ofEqRight {g₁ : D ⟶ C} (η : AdjunctionUnitTransformation f g)
+    (h : g = g₁) : AdjunctionUnitTransformation f g₁ where
+  h := η.h
+  h₀ := η.h₀
+  h₁ := η.h₁.trans (congrArg (f ≫ ·) h)
+  rel := ((SSet.Subcomplex.isInitialBot (X := C)).isInitialObj
+    (tensorRight (Δ[1] : SSet.{u}))).hom_ext _ _
 
-private theorem whiskeredUnit_component (η' : AdjunctionUnitTransformation f' g') (x : C _⦋0⦌) :
-    (Edge.ofSimplicialObjectHomotopy (whiskeredUnit f g η').toSimplicialObjectHomotopy x).edge =
+@[simp]
+theorem AdjunctionUnitTransformation.ofEqRight_h {g₁ : D ⟶ C}
+    (η : AdjunctionUnitTransformation f g) (h : g = g₁) : (η.ofEqRight h).h = η.h :=
+  rfl
+
+/-- A unit transported along an equality of right functors is a unit. -/
+theorem AdjunctionUnitTransformation.IsUnit.ofEqRight [C.Quasicategory] {g₁ : D ⟶ C}
+    {η : AdjunctionUnitTransformation f g} (hη : η.IsUnit) (h : g = g₁) :
+    (η.ofEqRight h).IsUnit := by
+  subst h
+  exact hη
+
+/-- The whiskered transformation `g ∘ η' ∘ f` from `f ≫ g` to `(f ≫ f') ≫ (g' ≫ g)`. Its cylinder
+is the cylinder of `η'` restricted along `f` and composed with `g`. -/
+@[expose]
+def AdjunctionUnitTransformation.whiskered (η' : AdjunctionUnitTransformation f' g') (f : C ⟶ D)
+    (g : D ⟶ C) : SSet.Homotopy (f ≫ g) ((f ≫ f') ≫ (g' ≫ g)) where
+  h := (f ▷ (Δ[1] : SSet.{u}) ≫ η'.h) ≫ g
+  h₀ := by
+    change SSet.ι₀ ≫ _ = f ≫ g
+    rw [← Category.assoc, ← Category.assoc, SSet.ι₀_comp, Category.assoc f SSet.ι₀ η'.h,
+      η'.h₀, Category.comp_id]
+  h₁ := by
+    change SSet.ι₁ ≫ _ = (f ≫ f') ≫ (g' ≫ g)
+    rw [← Category.assoc, ← Category.assoc, SSet.ι₁_comp, Category.assoc f SSet.ι₁ η'.h,
+      η'.h₁]
+    simp only [Category.assoc]
+  rel := ((SSet.Subcomplex.isInitialBot (X := C)).isInitialObj
+    (tensorRight (Δ[1] : SSet.{u}))).hom_ext _ _
+
+/-- The cylinder of the whiskered transformation. -/
+theorem AdjunctionUnitTransformation.whiskered_h (η' : AdjunctionUnitTransformation f' g')
+    (f : C ⟶ D) (g : D ⟶ C) : (η'.whiskered f g).h = (f ▷ (Δ[1] : SSet.{u}) ≫ η'.h) ≫ g :=
+  rfl
+
+/-- The component of `g ∘ η' ∘ f` at `x` is the image under `g` of the component of `η'` at
+`f x`. -/
+theorem AdjunctionUnitTransformation.whiskered_component (η' : AdjunctionUnitTransformation f' g')
+    (f : C ⟶ D) (g : D ⟶ C) (x : C _⦋0⦌) :
+    (Edge.ofSimplicialObjectHomotopy (η'.whiskered f g).toSimplicialObjectHomotopy x).edge =
       ((η'.component (f.app (op ⦋0⦌) x)).map g).edge := by
   apply SSet.yonedaEquiv.symm.injective
   rw [simplicialHomotopy_component_yoneda, Edge.map_edge, ← SSet.yonedaEquiv_symm_comp,
@@ -75,12 +118,12 @@ theorem AdjunctionUnitTransformation.exists_comp [C.Quasicategory]
     ∃ θ : AdjunctionUnitTransformation (f ≫ f') (g' ≫ g), ∀ x : C _⦋0⦌,
       ho (η.component x) ≫ ho ((η'.component (f.app (op ⦋0⦌) x)).map g) =
         ho (θ.component x) := by
-  obtain ⟨θ, hθ⟩ := exists_comp_homotopies η (whiskeredUnit f g η')
+  obtain ⟨θ, hθ⟩ := exists_comp_homotopies η (η'.whiskered f g)
   refine ⟨θ, fun x ↦ ?_⟩
   obtain ⟨t⟩ := hθ x
   refine Eq.trans ?_ (HomotopyCategory.homMk_comp_homMk t)
   exact congrArg (ho (η.component x) ≫ ·)
-    (congrArg ho (Edge.ext (whiskeredUnit_component η' x))).symm
+    (congrArg ho (Edge.ext (η'.whiskered_component f g x))).symm
 
 set_option backward.isDefEq.respectTransparency false in
 /-- **Composite units.** Let `η` be a unit for `f` and `g`, and let `η'` be a unit for `f'` and
