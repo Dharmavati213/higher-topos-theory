@@ -1382,6 +1382,7 @@ public import HigherToposTheory.Chapter7.HomotopyDimensionParacompact
 public import HigherToposTheory.Chapter7.BasisSheaves
 public import HigherToposTheory.Chapter7.RelativeSingularBasisSheaf
 public import HigherToposTheory.Chapter7.IrreducibleSpaceShape
+public import HigherToposTheory.Chapter7.SpectralValuativeQuotient
 public import HigherToposTheory.Chapter7.CompactSetSheafDescent
 public import HigherToposTheory.Chapter7.SequentialDirectLimitParacompact
 public import HigherToposTheory.Chapter7.SimplicialPresheafCellularModel
