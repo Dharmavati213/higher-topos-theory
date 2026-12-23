@@ -1535,6 +1535,35 @@ example : List Lean.Name :=
     ``HigherToposTheory.EnrichedModel.localized_eq_of_diagram_iso,
     ``HigherToposTheory.EnrichedModel.localized_eq_iff_diagram_iso]
 
+-- KanDiagramChunks (HTT Theorem A.3.2.24 (1), Theorem A.3.4.8, Lemma A.3.4.10 for Kan complexes)
+example : List Lean.Name :=
+  [``HigherToposTheory.EnrichedModel.weakSaturation_bergnerGenerators,
+    ``HigherToposTheory.EnrichedModel.kan_enrichedModel_cofibrations,
+    ``HigherToposTheory.EnrichedModel.kan_enrichedModel_weakEquivalences,
+    ``HigherToposTheory.EnrichedModel.locallyFibrantIsFibrant_kan,
+    ``HigherToposTheory.EnrichedModel.fanFunctor,
+    ``HigherToposTheory.EnrichedModel.productFactorization,
+    ``HigherToposTheory.EnrichedModel.toPaths,
+    ``HigherToposTheory.EnrichedModel.fromPaths,
+    ``HigherToposTheory.EnrichedModel.toPaths_comp_fromPaths,
+    ``HigherToposTheory.EnrichedModel.fromPaths_comp_toPaths,
+    ``HigherToposTheory.EnrichedModel.pathObjectTheorem_kan,
+    ``HigherToposTheory.EnrichedModel.localized_eq_iff_diagram_iso_kan,
+    ``HigherToposTheory.EnrichedModel.fullyFaithful_classes_kan]
+
+-- KanChunkEnlargement (HTT Lemma A.3.4.15, Lemma A.3.4.6 and Corollary A.3.4.11 for Kan complexes)
+example : List Lean.Name :=
+  [``HigherToposTheory.EnrichedModel.leg_component_eq,
+    ``HigherToposTheory.EnrichedModel.fanFactorizationOfSimplicialChunk,
+    ``HigherToposTheory.EnrichedModel.cofanFactorizationOfSimplicialChunk,
+    ``HigherToposTheory.EnrichedModel.isChunk_of_simplicialChunk,
+    ``HigherToposTheory.EnrichedModel.exists_iso_of_essImage_eq,
+    ``HigherToposTheory.EnrichedModel.modelCategory_eq_of_classes,
+    ``HigherToposTheory.EnrichedModel.chunkEnlargement_kan,
+    ``HigherToposTheory.EnrichedModel.diagramChunkEnlargement_kan,
+    ``HigherToposTheory.EnrichedModel.exists_enrichedWeakEquivalence_bifibrantChunk_kan,
+    ``HigherToposTheory.EnrichedModel.fullyFaithful_classes_sSet]
+
 -- DiagramChunkInclusion (HTT Corollary A.3.4.11 for nested diagram chunks)
 example : List Lean.Name :=
   [``HigherToposTheory.EnrichedModel.bifibrantInclusion,
@@ -1572,3 +1601,25 @@ example : List Lean.Name :=
     ``HigherToposTheory.EnrichedModel.diagram_iso_of_rel,
     ``HigherToposTheory.EnrichedModel.exists_diagramClasses_equiv,
     ``HigherToposTheory.EnrichedModel.exists_diagramClasses_equiv_of_restriction]
+
+-- KanDiagramClasses (HTT Proposition A.3.4.12 for Kan complexes)
+example : List Lean.Name :=
+  [``HigherToposTheory.EnrichedModel.exists_diagramClasses_equiv_kan_of_isCofibrant,
+    ``HigherToposTheory.EnrichedModel.exists_diagramClasses_equiv_kan,
+    ``HigherToposTheory.EnrichedModel.chunkHom_eq_iff_diagram_iso_kan]
+
+-- KanEvaluationClasses (HTT Proposition A.3.4.13 for Kan complexes)
+example : List Lean.Name :=
+  [``HigherToposTheory.EnrichedModel.hoProductLeft,
+    ``HigherToposTheory.EnrichedModel.productLeftHom,
+    ``HigherToposTheory.EnrichedModel.exists_chunk_kan,
+    ``HigherToposTheory.EnrichedModel.diagram_isCombinatorial_kan,
+    ``HigherToposTheory.EnrichedModel.exists_projectiveModel_kan,
+    ``HigherToposTheory.EnrichedModel.evaluationHom,
+    ``HigherToposTheory.EnrichedModel.evaluationHom_naturality,
+    ``HigherToposTheory.EnrichedModel.evaluationChunk,
+    ``HigherToposTheory.EnrichedModel.compEvaluation,
+    ``HigherToposTheory.EnrichedModel.compEvaluationRep_ofFunctor,
+    ``HigherToposTheory.EnrichedModel.uncurryClasses,
+    ``HigherToposTheory.EnrichedModel.compEvaluation_eq_of_isCofibrant,
+    ``HigherToposTheory.EnrichedModel.bijective_compEvaluation_kan]
