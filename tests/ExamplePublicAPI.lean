@@ -1533,3 +1533,19 @@ example : List Lean.Name :=
     ``HigherToposTheory.nerveSubcategory,
     ``HigherToposTheory.IsSimplicialSubcategoryData.range_simplicialNerve_simplicialSubcategoryInclusion,
     ``HigherToposTheory.IsSimplicialSubcategoryData.simplicialSubcategoryNerveIso]
+
+-- ReflectiveAccessibility and CompactlyGeneratedSheaves (HTT Proposition 6.5.4.4)
+example : List Lean.Name :=
+  [``HigherToposTheory.locallySmall_of_isFullyFaithful,
+    ``HigherToposTheory.isKappaAccessibleQuasicategory_of_isQuasicategoryLeftAdjoint,
+    ``HigherToposTheory.compactRestriction,
+    ``HigherToposTheory.compactRestriction_evalAtVertex,
+    ``HigherToposTheory.exists_compactOpenLimit_spaces,
+    ``HigherToposTheory.isFullyFaithful_compactRestriction,
+    ``HigherToposTheory.isSmallKappaContinuous_compactRestriction,
+    ``HigherToposTheory.compactOpensOrderHom,
+    ``HigherToposTheory.exists_leftAdjoint_compactRestriction,
+    ``HigherToposTheory.compactOpenPresheavesIso,
+    ``HigherToposTheory.isKappaAccessibleQuasicategory_compactOpenPresheaves,
+    ``HigherToposTheory.isCompactlyGeneratedQuasicategory_sheavesOfSpace,
+    ``HigherToposTheory.isCompactlyGeneratedQuasicategory_sheavesOfSpace_ulift]
