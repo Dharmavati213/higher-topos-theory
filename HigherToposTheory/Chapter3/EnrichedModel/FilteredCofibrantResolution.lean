@@ -663,6 +663,148 @@ end RankedFactorization
 
 end Factorization
 
+section Cofibrancy
+
+variable {V : Type u} [Category.{w} V] [MonoidalCategory V]
+
+omit [MonoidalCategory V] in
+theorem rlp_weakSaturation' (G : MorphismProperty V) : (weakSaturation.{w} G).rlp = G.rlp :=
+  le_antisymm (antitone_rlp (le_weakSaturation G))
+    ((le_llp_iff_le_rlp _ _).1 (weakSaturation_le (le_llp_rlp G)))
+
+omit [MonoidalCategory V] in
+/-- The preimage of a weakly saturated class under a functor preserving colimits is weakly
+saturated. -/
+theorem isWeaklySaturated_inverseImage_of_preserves {D : Type*} [Category D] (G : D ⥤ V)
+    [PreservesColimitsOfSize.{0, 0} G] [PreservesColimitsOfSize.{w, w} G]
+    (W : MorphismProperty V) [IsWeaklySaturated.{w} W] :
+    IsWeaklySaturated.{w} (W.inverseImage G) :=
+  { of_isPushout := fun sq hf ↦ W.of_isPushout (sq.map G) hf
+    isStableUnderTransfiniteCompositionOfShape := fun J _ _ _ _ ↦ by
+      have : PreservesWellOrderContinuousOfShape J G := ⟨fun _ _ ↦ inferInstance⟩
+      rw [isStableUnderTransfiniteCompositionOfShape_iff]
+      intro _ _ f hf
+      exact W.transfiniteCompositionsOfShape_le J _
+        (transfiniteCompositionsOfShape_map_of_preserves J G f hf)
+    of_retract := fun h hg ↦ W.of_retract (h.map G) hg
+    isStableUnderCoproductsOfShape := fun J ↦ by
+      constructor
+      intro X₁ X₂ c₁ c₂ h₁ h₂ f hf φ hφ
+      exact IsStableUnderColimitsOfShape.condition (W := W) (X₁ ⋙ G) (X₂ ⋙ G)
+        (G.mapCocone c₁) (G.mapCocone c₂) (isColimitOfPreserves G h₁)
+        (isColimitOfPreserves G h₂) (Functor.whiskerRight f G) (fun j ↦ hf j) (G.map φ)
+        (fun j ↦ by
+          simp only [Functor.mapCocone_ι_app, Functor.whiskerRight_app, ← G.map_comp, hφ]) }
+
+variable [HasInitial V]
+  [∀ X : V, PreservesColimit (Functor.empty.{0} V) (tensorLeft X)]
+  [∀ X : V, PreservesColimit (Functor.empty.{0} V) (tensorRight X)]
+  [ModelCategory (EnrichedCat.{w,u,w} V)]
+  {I : Type w} {S T : I → V} (i : ∀ k, S k ⟶ T k)
+  (hC : cofibrations (EnrichedCat.{w,u,w} V) =
+    weakSaturation.{w} (ofHoms (enrichedGenerator.{w,w,u} S T i)))
+
+include hC
+
+/-- Under the generating cofibrations of HTT Proposition A.3.2.4, the trivial fibrations of
+enriched categories are the functors surjective on objects whose Hom maps lift against the
+generators of `V`. -/
+theorem trivialFibrations_iff {X Y : EnrichedCat.{w,u,w} V} (p : X ⟶ Y) :
+    trivialFibrations _ p ↔ Function.Surjective p.obj ∧ ∀ x y, (ofHoms i).rlp (p.map x y) := by
+  rw [← cofibrations_rlp, hC, rlp_weakSaturation']
+  exact ObjectFirst.mixedGenerators_rlp i p
+
+/-- A discrete enriched category is cofibrant. -/
+theorem isCofibrant_disc (O : Type w) : IsCofibrant (disc V O) := by
+  rw [isCofibrant_iff, cofibration_iff, ← trivialFibrations_llp]
+  intro X Y p hp
+  obtain ⟨hs, -⟩ := (trivialFibrations_iff i hC p).1 hp
+  choose s hs' using hs
+  refine ⟨fun {a b} _ ↦ CommSq.HasLift.mk'
+    ⟨discDesc (fun o ↦ s (b.obj (discMk o))), initialIsInitial.hom_ext _ _,
+      disc_hom_ext fun o ↦ hs' _⟩⟩
+
+variable {A : Type w} [PartialOrder A] {C : EnrichedCat.{w,u,w} V} {F : EnrichedFiltration A C}
+
+/-- The map `C₀ ⟶ C'` of the rank-respecting factorization is a cofibration: the forgetful
+functor from the slice preserves colimits and takes the cells to generating cofibrations. -/
+theorem RankedFactorization.cofibration_j [IsLocallyPresentable.{w} V]
+    [HasColimitsOfSize.{w,w} V] [∀ Z : V, PreservesColimitsOfSize.{w,w} (tensorLeft Z)]
+    [∀ Z : V, PreservesColimitsOfSize.{w,w} (tensorRight Z)] (R : RankedFactorization i F) :
+    cofibrations _ R.j.left := by
+  have := EnrichedCocompleteness.locallyPresentable (V := V)
+  have : HasColimitsOfSize.{w, w} (EnrichedCat.{w,u,w} V) := inferInstance
+  have : HasColimitsOfSize.{0, 0} (EnrichedCat.{w,u,w} V) := hasColimitsOfSizeShrink.{0, 0} _
+  have : PreservesColimitsOfSize.{0, 0} (Over.forget C) := inferInstance
+  have : PreservesColimitsOfSize.{w, w} (Over.forget C) := inferInstance
+  have := isWeaklySaturated_inverseImage_of_preserves (Over.forget C)
+    (weakSaturation.{w} (ofHoms (enrichedGenerator.{w,w,u} S T i)))
+  have hle : cells i F ≤ (weakSaturation.{w} (ofHoms (enrichedGenerator.{w,w,u} S T i))).inverseImage
+      (Over.forget C) := by
+    rintro _ _ _ ⟨c⟩
+    exact le_weakSaturation _ _ (ofHoms.mk (f := enrichedGenerator.{w,w,u} S T i) (some c.k))
+  rw [hC]
+  exact weakSaturation_le hle _ R.hj
+
+/-- The enriched category `C'` of the rank-respecting factorization is cofibrant. -/
+theorem RankedFactorization.isCofibrant [IsLocallyPresentable.{w} V]
+    [HasColimitsOfSize.{w,w} V] [∀ Z : V, PreservesColimitsOfSize.{w,w} (tensorLeft Z)]
+    [∀ Z : V, PreservesColimitsOfSize.{w,w} (tensorRight Z)] (R : RankedFactorization i F) :
+    IsCofibrant R.Z.left := by
+  have h₀ := isCofibrant_disc i hC C
+  rw [isCofibrant_iff, cofibration_iff] at h₀ ⊢
+  have : initial.to R.Z.left = initial.to (disc V C) ≫ R.j.left := initialIsInitial.hom_ext _ _
+  rw [this]
+  exact comp_mem _ _ _ h₀ (R.cofibration_j i hC)
+
+end Cofibrancy
+
+section Existence
+
+variable {V : Type u} [Category.{w} V] [MonoidalCategory V] [HasInitial V]
+  [∀ X : V, PreservesColimit (Functor.empty.{0} V) (tensorLeft X)]
+  [∀ X : V, PreservesColimit (Functor.empty.{0} V) (tensorRight X)]
+  [ModelCategory V] [ModelCategory (EnrichedCat.{w,u,w} V)]
+
+variable (V) in
+/-- Every `A`-filtration of a cofibrant enriched category has a projectively cofibrant diagram
+of stages. With the factorization of this file it gives HTT Lemma A.3.5.9 for arbitrary
+filtered enriched categories (`cofibrantResolutionsExist_of_stageCofibrancy`). -/
+def StageCofibrancy (A : Type w) [PartialOrder A] : Prop :=
+  ∀ ⦃D : EnrichedCat.{w,u,w} V⦄ (FD : EnrichedFiltration A D), IsCofibrant D →
+    IsProjectivelyCofibrant FD.stageFunctor
+
+variable [IsLocallyPresentable.{w} V] [HasColimitsOfSize.{w,w} V]
+  [∀ Z : V, PreservesColimitsOfSize.{w,w} (tensorLeft Z)]
+  [∀ Z : V, PreservesColimitsOfSize.{w,w} (tensorRight Z)]
+  {I : Type w} {S T : I → V} (i : ∀ k, S k ⟶ T k)
+  (hI : weakSaturation.{w} (ofHoms i) = cofibrations V)
+  (hC : cofibrations (EnrichedCat.{w,u,w} V) =
+    weakSaturation.{w} (ofHoms (enrichedGenerator.{w,w,u} S T i)))
+  {A : Type w} [PartialOrder A]
+
+/-- HTT Lemma A.3.5.9 from `StageCofibrancy`: the rank-respecting factorization
+`C₀ ⟶ C' ⟶ C` gives a cofibrant resolution. -/
+def RankedFactorization.cofibrantResolution {C : EnrichedCat.{w,u,w} V}
+    {F : EnrichedFiltration A C} (R : RankedFactorization i F) (hG : StageCofibrancy V A) :
+    F.CofibrantResolution where
+  src := R.Z.left
+  hom := R.Z.hom
+  bijective_obj := R.bijective
+  fibration_map := R.fibration_map hI
+  weakEquivalence_map := R.weakEquivalence_map hI
+  filtration := R.filtration
+  rank_eq _ := rfl
+  cofibrant := hG R.filtration (R.isCofibrant i hC)
+
+include hI hC in
+/-- HTT Lemma A.3.5.9, reduced to `StageCofibrancy`. -/
+theorem cofibrantResolutionsExist_of_stageCofibrancy (hG : StageCofibrancy V A) :
+    EnrichedFiltration.CofibrantResolutionsExist V A := fun _ F ↦
+  (RankedFactorization.nonempty i F).map fun R ↦ R.cofibrantResolution i hI hC hG
+
+end Existence
+
 end FilteredResolution
 
 end
