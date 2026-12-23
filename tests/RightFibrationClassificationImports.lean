@@ -19,4 +19,6 @@ example : List Lean.Name :=
     ``categoricalEquivalences_coherentKanStraighteningUnit_left,
     ``classifiesCartesianFibration_rightFibrationSpacesDiagram,
     ``rightFibrations_iff_exists_spaces_classifier,
-    ``rightFibrationClassification_tfae]
+    ``rightFibrationClassification_tfae,
+    ``CartesianFibrationsAdmitClassifiers,
+    ``rightFibrationClassification_tfae_of_classifiers]

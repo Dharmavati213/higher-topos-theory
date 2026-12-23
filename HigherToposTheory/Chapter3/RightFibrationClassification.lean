@@ -406,6 +406,30 @@ theorem rightFibrationClassification_tfae {E S : SSet.{u}} (p : E ⟶ S)
   tfae_have 3 → 1 := (rightFibrations_iff_exists_spaces_classifier p).2
   tfae_finish
 
+/-- The existence statement of HTT Remark 3.3.2.3 in the working universe: every
+Cartesian fibration `p : E ⟶ S` of simplicial sets admits a functor
+`S ⟶ Cat∞ᵒᵖ` classifying it (HTT Definition 3.3.2.2). -/
+@[expose] def CartesianFibrationsAdmitClassifiers : Prop :=
+  ∀ ⦃E S : SSet.{u}⦄ (p : E ⟶ S), IsCartesianFibration p →
+    ∃ χ, ClassifiesCartesianFibration p χ
+
+/-- **HTT Proposition 3.3.2.5**, in the printed form: for a Cartesian fibration
+`p : E ⟶ S`, conditions (1)–(3) are equivalent. The hypothesis `hClass` is the
+existence statement of HTT Remark 3.3.2.3 for all Cartesian fibrations
+(`CartesianFibrationsAdmitClassifiers`); it is used only for (2) ⇒ (3). -/
+theorem rightFibrationClassification_tfae_of_classifiers
+    (hClass : CartesianFibrationsAdmitClassifiers.{u}) {E S : SSet.{u}} (p : E ⟶ S)
+    (hp : IsCartesianFibration p) :
+    List.TFAE
+      [rightFibrations p,
+        ∀ χ : (SSet.uliftFunctor.{u + 1, u}).obj S ⟶ ambientOppositeCatInfinity.{u},
+          ClassifiesCartesianFibration p χ →
+            ∃ g : (SSet.uliftFunctor.{u + 1, u}).obj S ⟶ spaces.{u}.op,
+              g ≫ spacesOppositeToAmbient.{u} = χ,
+        ∃ g : (SSet.uliftFunctor.{u + 1, u}).obj S ⟶ spaces.{u}.op,
+          ClassifiesCartesianFibration p (g ≫ spacesOppositeToAmbient.{u})] :=
+  rightFibrationClassification_tfae p (hClass p hp)
+
 end
 
 end HigherToposTheory

@@ -122,7 +122,8 @@ example : List Lean.Name := [
   ``ClassifiesCartesianFibration.exists_factor_spaces_of_rightFibrations,
   ``ClassifiesCartesianFibration.rightFibrations_of_spaces,
   ``rightFibrations_iff_exists_spaces_classifier,
-  ``rightFibrationClassification_tfae]
+  ``rightFibrationClassification_tfae,
+  ``rightFibrationClassification_tfae_of_classifiers]
 
 -- CatInfinity
 example : List Lean.Name := [
