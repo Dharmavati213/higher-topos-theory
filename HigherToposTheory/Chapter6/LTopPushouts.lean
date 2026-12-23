@@ -13,6 +13,19 @@ import LeanFormalizations.Quasicategories.KanPullbackHomotopyEquivalence
 /-!
 # Strict pushout squares in `LTop`
 
+A commutative square of ∞-topoi and inverse image functors
+```
+  X ⟶ M
+  ↓    ↓
+  Y ⟶ D
+```
+gives a square `lTopSquare` in `LTop`. Suppose that for every ∞-topos `Z` the restriction from the
+mapping space `inverseImageCore M Z` to `inverseImageCore X Z` is a Kan fibration, and that
+`inverseImageCore D Z` is equivalent to the strict pullback of the mapping spaces from `M` and `Y`.
+Then the square is a pushout square of `LTop` (`isPushoutSquare_lTopSquare`).
+
+`LTopStrict` is the ordinary category of ∞-topoi and inverse image functors which underlies the
+simplicial category `lTopSimplicial`.
 -/
 
 @[expose] public section
@@ -160,7 +173,8 @@ theorem isPushoutSquare_lTopSquare {X Y M D : LTopStrict.{u}} {g : X.val.1 ⟶ Y
     have := kanComplex_inverseImageCore M.val.1 Z.val.1
     refine ⟨L.obj (pullback (inverseImageCoreRestriction hi Z.val.1)
         (inverseImageCoreRestriction hg Z.val.1)), L.map (pullback.fst _ _) ≫ (lTopHomIso M Z).inv,
-      L.map (pullback.snd _ _) ≫ (lTopHomIso Y Z).inv, (lTopHomIso D Z).hom ≫ L.map c, ?_, ?_, ?_, ?_⟩
+      L.map (pullback.snd _ _) ≫ (lTopHomIso Y Z).inv, (lTopHomIso D Z).hom ≫ L.map c,
+      ?_, ?_, ?_, ?_⟩
     · exact isPullback_of_isos (isPullback_uliftFunctor (.of_hasPullback _ _)) _ _ (lTopHomIso X Z)
         (LTopStrict.eHomWhiskerRight_hom hi Z) (LTopStrict.eHomWhiskerRight_hom hg Z)
     · have := hfib Z.property

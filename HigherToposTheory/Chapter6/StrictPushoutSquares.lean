@@ -9,6 +9,17 @@ import HigherToposTheory.Chapter5.AdjointColimitPreservation
 /-!
 # Strict pushout squares in coherent nerves
 
+Let `B` be a simplicial category whose Hom complexes are Kan complexes. A commutative square of
+arrows of `B` gives a square in the coherent nerve of `B`. The main theorem
+`isPushoutSquare_of_homotopyPullback` says that it is a pushout square if for every object `z` the
+square of the Kan complexes `Hom(-, z)` is a homotopy pullback square. The form
+`isPushoutSquare_commSquareDiagram` starts from the four arrows.
+
+This is one direction of
+[HTT Theorem 4.2.4.1](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=275), for colimits over
+the span. The proof passes to the opposite simplicial category
+(`isPushoutSquare_iff_isPullbackSquare_op`) and detects the pullback square by the corepresentable
+functors.
 -/
 
 public section

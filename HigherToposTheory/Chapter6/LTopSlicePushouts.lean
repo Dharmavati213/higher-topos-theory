@@ -21,6 +21,33 @@ import LeanFormalizations.Quasicategories.KanPullbackCospans
 /-!
 # Slices of ∞-topoi and pushouts in `LTop`
 
+Let `f* : X ⟶ Y` be the inverse image functor of a geometric morphism of ∞-topoi and let `U` be an
+object of `X`. The main theorem `exists_isPushoutSquare_lTop_slice` gives a pushout square
+```
+  X ⟶ X_{/U}
+  ↓     ↓
+  Y ⟶ Y_{/f*(U)}
+```
+in `LTop`, with left side `f*` and with the pullback functors `π*` and `ρ*` as horizontal sides.
+[HTT Remark 6.3.5.8](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=637) is the corresponding
+pullback square of ∞-topoi and geometric morphisms. The passage from `LTop` to `RTop`
+([HTT Corollary 6.3.1.8](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=619)) is not made here.
+
+## Proof
+
+Inverse image functors `X_{/U} ⟶ Z` are the pairs of an inverse image functor `φ : X ⟶ Z` and a
+section `1 ⟶ φ(U)`, by evaluation at the diagonal section `1 ⟶ π*(U)`
+(`categoricalEquivalences_sectionComparison_slice`). For a fixed `U`, the pairs for `Y` and `f*(U)`
+are the strict pullback of the pairs for `X` and `U`. This gives the homotopy pullback of mapping
+spaces, but the square of functors commutes only up to equivalence.
+
+So `X_{/U}` is replaced by an equivalent ∞-topos `M`. The functor `π*` and the diagonal section
+together define a map to `X_{/U}` from `X` with an arrow attached at `U`. This map is factored as a
+monomorphism followed by a trivial Kan fibration `M ⟶ X_{/U}`. Restriction along the monomorphism
+`X ⟶ M` is an isofibration, so it gives Kan fibrations of mapping spaces. The section also extends
+along the monomorphism, so the lower functor `M ⟶ Y_{/f*(U)}` can be chosen such that the square
+commutes strictly (`exists_isPushoutSquare_slice`). At the end the corner `M` is replaced by
+`X_{/U}`.
 -/
 
 public section
@@ -294,10 +321,10 @@ private theorem inverseImageRestriction_square :
   rw [h, h, w]
 
 /-- The image under `k` of a section over `M`, as a section over `D`. -/
-def squareSection : Edge (k.app (op ⦋0⦌) o) (r.app (op ⦋0⦌) (g.app (op ⦋0⦌) U)) :=
+private def squareSection : Edge (k.app (op ⦋0⦌) o) (r.app (op ⦋0⦌) (g.app (op ⦋0⦌) U)) :=
   (α.map k).ofEq rfl (square_vertex w)
 
-theorem squareSection_edge : (squareSection w α).edge = k.app (op ⦋1⦌) α.edge := by
+private theorem squareSection_edge : (squareSection w α).edge = k.app (op ⦋1⦌) α.edge := by
   rfl
 
 /-- The comparison functors to the pairs of an inverse image functor and a section are compatible
@@ -336,7 +363,8 @@ private theorem isPullback_core_sectionPairs (hZ : IsInfinityTopos.{u, u + 1} Z)
   have : (sectionPairs U Z).Quasicategory := quasicategory_sectionPairs hZ U
   have : (sectionPairs (g.app (op ⦋0⦌) U) Z).Quasicategory := quasicategory_sectionPairs hZ _
   refine IsPullback.of_right (h₁₂ := (equivalenceCore _).ι) (h₂₂ := (equivalenceCore _).ι)
-    (v₁₃ := pullback.snd _ _) ?_ ?_ (isLeftFibration_sectionPairs_snd hZ U).isPullback_equivalenceCoreMap
+    (v₁₃ := pullback.snd _ _) ?_ ?_
+    (isLeftFibration_sectionPairs_snd hZ U).isPullback_equivalenceCoreMap
   · rw [inverseImageCoreRestriction, equivalenceCoreMap_ι, equivalenceCoreMap_ι]
     exact (isLeftFibration_sectionPairs_snd hZ _).isPullback_equivalenceCoreMap.paste_horiz hm
   · exact (equivalenceCoreFunctor.map_comp m _).symm.trans
@@ -403,7 +431,8 @@ private theorem exists_map_pullback_core [M.Quasicategory] [D.Quasicategory]
     · refine Eq.trans ?_ ((congrArg (Ψ ≫ ·) hP.isoPullback_hom_fst).symm.trans
         (Category.assoc _ _ _).symm)
       refine (Category.assoc _ _ _).trans ((congrArg (c ≫ ·) (pullback.lift_fst _ _ _)).trans ?_)
-      refine (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ Φ) (pullback.lift_fst _ _ _)).trans ?_)
+      refine (Category.assoc _ _ _).symm.trans
+        ((congrArg (· ≫ Φ) (pullback.lift_fst _ _ _)).trans ?_)
       exact (equivalenceCoreFunctor.map_comp _ _).symm.trans ((congrArg equivalenceCoreMap
         (sectionComparison_square hg hi hr hk w α ho h₁ hm.w)).trans
           (equivalenceCoreFunctor.map_comp _ _))
@@ -413,7 +442,8 @@ private theorem exists_map_pullback_core [M.Quasicategory] [D.Quasicategory]
       refine (pullback.lift_snd _ _ _).trans ?_
       exact (congrArg equivalenceCoreMap (sectionComparison_snd _ _ _ _)).symm.trans
         (equivalenceCoreFunctor.map_comp _ _)
-  have : (pullback (inverseImageCoreRestriction hi Z) (inverseImageCoreRestriction hg Z)).KanComplex :=
+  have : (pullback (inverseImageCoreRestriction hi Z)
+      (inverseImageCoreRestriction hg Z)).KanComplex :=
     have := kanFibration_pullback_snd (inverseImageCoreRestriction hi Z)
       (inverseImageCoreRestriction hg Z)
     isFibrant_of_fibration (pullback.snd _ _)
@@ -506,9 +536,9 @@ private theorem inverseImagePointedEvaluation_vertex {o y : Y _⦋0⦌} (α : Ed
   refine congrArg _ (SSet.yonedaEquiv.injective ?_)
   rw [SSet.yonedaEquiv_comp, Equiv.apply_symm_apply, Equiv.apply_symm_apply]
 
-/-- **Existence of the lower functor.** If inverse image functors `M ⟶ D` are the pairs of an inverse
-image functor `X ⟶ D` and a section, by a map which is also an isofibration, then for `r : Y ⟶ D`
-and a section `β` of `r(g(U))` there is a functor `k : M ⟶ D` with `i ≫ k = g ≫ r` and
+/-- **Existence of the lower functor.** If inverse image functors `M ⟶ D` are the pairs of an
+inverse image functor `X ⟶ D` and a section, by a map which is also an isofibration, then for
+`r : Y ⟶ D` and a section `β` of `r(g(U))` there is a functor `k : M ⟶ D` with `i ≫ k = g ≫ r` and
 `k(α) = β`. -/
 private theorem exists_functor_of_section {M : SSet.{u + 1}} (hD : IsInfinityTopos.{u, u + 1} D)
     {g : X ⟶ Y} (hg : IsInverseImageFunctor g) {i : X ⟶ M} (hi : IsInverseImageFunctor i)
@@ -636,7 +666,8 @@ theorem exists_isPushoutSquare_slice (f : GeometricMorphism.{u, u + 1} Y X)
       rw [hit]
       exact (isInverseImageFunctor_iff_isLTopMorphism hX _).1 hp
     exact (isLTopMorphism_comp_iff_of_categoricalEquivalence_right i htc).1 h
-  have ho' : IsFinal M o' := (Chapter5.ArrowLimits.isFinal_iff_of_trivialKanFibrations t ht o').2 (hto.symm ▸ ho)
+  have ho' : IsFinal M o' := (Chapter5.ArrowLimits.isFinal_iff_of_trivialKanFibrations t ht o').2
+    (hto.symm ▸ ho)
   have hΦ {W : SSet.{u + 1}} (hW : IsInfinityTopos.{u, u + 1} W) :
       categoricalEquivalences (sectionComparison hi α' ho' W) := by
     have := hW.quasicategory_ambient
@@ -685,7 +716,8 @@ theorem exists_isPushoutSquare_lTop_slice (f : GeometricMorphism.{u, u + 1} Y X)
       IsPushoutSquare σ ∧ IsSquareWithSides σ
         (lTopEdge (X := .of π.targetTopos) (Y := .of ρ.targetTopos) (.of_geometricMorphism f))
         (lTopEdge (X := .of π.targetTopos) (Y := .of π.sourceTopos) (.of_geometricMorphism π))
-        (lTopEdge (X := .of ρ.targetTopos) (Y := .of ρ.sourceTopos) (.of_geometricMorphism ρ)) k := by
+        (lTopEdge (X := .of ρ.targetTopos) (Y := .of ρ.sourceTopos) (.of_geometricMorphism ρ))
+        k := by
   have : (LTop.{u} : SSet.{u + 2}).Quasicategory := quasicategory_LTop
   have hA := π.sourceTopos
   have := hA.quasicategory_ambient
@@ -709,7 +741,8 @@ theorem exists_isPushoutSquare_lTop_slice (f : GeometricMorphism.{u, u + 1} Y X)
       HomotopyCategory.homMk (lTopEdge (X := .of hM) (Y := .of hA) hti) =
         HomotopyCategory.homMk (lTopEdge (X := .of π.targetTopos) (Y := .of hA)
           (IsInverseImageFunctor.of_geometricMorphism π)) := by
-    refine (homMk_lTopEdge_comp (X := .of π.targetTopos) (Y := .of hM) (Z := .of hA) hi hti).trans ?_
+    refine (homMk_lTopEdge_comp (X := .of π.targetTopos) (Y := .of hM) (Z := .of hA)
+      hi hti).trans ?_
     congr
   obtain ⟨σ, k', hσ', hsides, -⟩ := (isSquareWithSides_lTopSquare (X := .of π.targetTopos)
     (Y := .of ρ.targetTopos) (M := .of hM) (D := .of ρ.sourceTopos) (.of_geometricMorphism f) hi

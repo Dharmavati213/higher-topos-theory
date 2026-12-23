@@ -12,6 +12,11 @@ import HigherToposTheory.Chapter6.SliceCounitSquares
 /-!
 # Replacing a corner of a square by an equivalent object
 
+Let `σ` be a square with corners `x`, `a`, `b`, `c` in an ∞-category and let `t : b ⟶ b'` be an
+equivalence. By `IsSquareWithSides.exists_replace_corner` there is a square which is homotopic to
+`σ`, has the same two sides from `x` to `a` and from `a` to `c`, and has as side from `x` to `b'` a
+given composite of the side from `x` to `b` with `t`. In particular the new square is a pushout
+square if and only if `σ` is one.
 -/
 
 public section
@@ -83,7 +88,8 @@ private theorem exists_edge_of_square {s : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ C} {
       ← he, Equiv.apply_symm_apply]
     rw [← hj, ← stdSimplex.yonedaEquiv_δ_comp, Equiv.symm_apply_apply]
   let F : Edge v w := Edge.mk (SSet.yonedaEquiv (curry s))
-    (hvert 0 1 stdSimplex.δ_one_eq_const h.left hv) (hvert 1 0 stdSimplex.δ_zero_eq_const h.right hw)
+    (hvert 0 1 stdSimplex.δ_one_eq_const h.left hv)
+    (hvert 1 0 stdSimplex.δ_zero_eq_const h.right hw)
   have hF : SSet.yonedaEquiv.symm F.edge = curry s := Equiv.symm_apply_apply _ _
   have h' := isSquareWithSides_uncurry F (xa := arrowVertexEdge v) (bc := arrowVertexEdge w)
     (xb := F.map (arrowEndpoint C 0)) (ac := F.map (arrowEndpoint C 1)) rfl rfl rfl rfl

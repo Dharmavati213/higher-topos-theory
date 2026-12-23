@@ -13,6 +13,24 @@ import LeanFormalizations.Quasicategories.KanCategoricalEquivalences
 /-!
 # Maps from a slice in `LTop`
 
+Let `U` be an object of an ∞-topos `X`, with the pullback functor `π* : X ⟶ X_{/U}`. By
+[HTT Remark 6.3.5.7](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=636), the maps from
+`X_{/U}` to an ∞-topos `Z` in `LTop` under a given `φ : X ⟶ Z` form the space of global sections of `φ(U)`. This
+module states this for the Hom complexes of the simplicial category `lTopSimplicial`, whose coherent
+nerve is `LTop`.
+
+- `lTopSectionPairs U Z` is the Kan complex of pairs of an inverse image functor `φ : X ⟶ Z` and an
+  arrow `1 ⟶ φ(U)`.
+- `fibration_lTopSectionPairsProjection`: the projection to the mapping space from `X` to `Z` is a
+  Kan fibration.
+- `exists_mappingSpace_equivalence_lTopSectionPairs_fiber`: its fibre over `φ` is equivalent to
+  `Map_Z(1, φ(U))`.
+- `categoricalEquivalences_lTopSectionEvaluation_slice`: evaluation at the diagonal section
+  `1 ⟶ π*(U)` is an equivalence from the mapping space of `X_{/U}` to `lTopSectionPairs U Z`.
+- `lTopSectionEvaluation_projection`: this equivalence lies over the composition with `π*`.
+
+So `Map_Z(1, φ(U))` is the homotopy fibre over `φ` of the composition with `π*`. The mapping spaces
+of the undercategory of `LTop` at `X` are not used.
 -/
 
 public section
@@ -66,8 +84,8 @@ theorem lTopSectionEvaluation_projection {X A : LTopStrict.{u}} {p : X.val.1 ⟶
   exact (equivalenceCoreFunctor.map_comp _ _).symm.trans
     (congrArg equivalenceCoreMap (sectionComparison_snd _ _ _ _))
 
-private theorem fibration_comp_iso_inv {A B C : SSet.{u}} {q : A ⟶ B} (hq : Fibration q) (e : C ≅ B) :
-    Fibration (q ≫ e.inv) :=
+private theorem fibration_comp_iso_inv {A B C : SSet.{u}} {q : A ⟶ B} (hq : Fibration q)
+    (e : C ≅ B) : Fibration (q ≫ e.inv) :=
   inferInstance
 
 /-- The projection from the pairs `(φ, 1 ⟶ φ(U))` is a Kan fibration. -/

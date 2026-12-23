@@ -24,11 +24,11 @@ Let `X` be an ∞-topos and let `U` be an object of `X`. HTT Remark 6.3.5.7 desc
 `X_{/U}` in the ∞-category `LTop` of ∞-topoi and inverse image functors, and derives
 `Map_X(V, U) ≃ Map(X_{/U}, X_{/V})`, where the right side is a mapping space of `LTop` under `X`.
 
-The ∞-category `LTop` is not defined here. Its mapping spaces are modelled by the Kan complexes
+The ∞-category `LTop` is not used here. Its mapping spaces are modelled by the Kan complexes
 `inverseImageCore X Z`: the largest Kan complex in `Fun*(X, Z)`, so that only the invertible
 transformations count. A mapping space of `LTop` under `X` is modelled by a homotopy fibre of the
-composition with `π* : X ⟶ X_{/U}`. The comparison with mapping spaces in an ∞-category `LTop` is
-not formalized.
+composition with `π* : X ⟶ X_{/U}`. The module `LTopCoherentNerve` identifies `inverseImageCore X Z`
+with the Hom of a simplicial category whose coherent nerve is `LTop`.
 
 - `IsQuasicategoryLeftAdjoint.exists_mappingSpace_equivalence`: `Map(f(x), y) ≃ Map(x, g(y))` for
   adjoint functors.

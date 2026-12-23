@@ -6,6 +6,15 @@ import LeanFormalizations.Quasicategories.MarkedEnrichedFunctor
 /-!
 # Subcategories of simplicial categories and their coherent nerves
 
+A `SimplicialSubcategory` of a simplicial category `C` is a class of objects and a class of arrows
+which contains the identities, is closed under composition, and is a union of components of the Hom
+complexes. It gives a simplicial category `toSimplicialCategory`, whose Hom complexes consist of the
+simplices all of whose vertices are arrows of the class.
+
+The inclusion induces a monomorphism of coherent nerves. Its image consists of the simplices whose
+vertices are objects of the class and whose edges are arrows of the class. So the subcategories of
+∞-categories of [HTT §1.2.11](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=62) which come
+from a simplicial category are again coherent nerves.
 -/
 
 @[expose] public section
@@ -203,7 +212,8 @@ theorem mem_range_nerve_inclusion_iff {n : ℕ} (σ : (simplicialNerveFunctor.ob
       have hr : r ⟶ q := ⟨⟨⟨by
         rintro _ (rfl | rfl)
         exacts [q.left, q.right]⟩⟩⟩
-      have hv := thickeningFunctor_endpointVertex α.toOrderHom.uliftMap (ULift.up.{u} 0) (ULift.up 1)
+      have hv := thickeningFunctor_endpointVertex α.toOrderHom.uliftMap (ULift.up.{u} 0)
+        (ULift.up 1)
         (by decide)
       have h : S.arrows (EnrichedFunctor.obj σ i) (EnrichedFunctor.obj σ j)
           ((EnrichedFunctor.map σ i j).app (op ⦋0⦌)

@@ -12,6 +12,17 @@ import HigherToposTheory.Chapter4.FilteredIdempotentCompleteness.FiniteCotensorS
 /-!
 # `LTop` as a coherent nerve, and its mapping spaces
 
+[HTT Definition 6.3.1.5](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=619) defines `LTop` as
+a subcategory of the ∞-category of large ∞-categories. The latter is the coherent nerve of a
+simplicial category, whose Hom from `X` to `Z` is the largest Kan complex in `Fun(X, Z)`.
+
+- `lTopSimplicial` is the simplicial category of ∞-topoi and inverse image functors.
+- `lTopNerveIso`: its coherent nerve is isomorphic to `LTop`, over the ∞-category of large
+  ∞-categories.
+- `lTopHomIso`: its Hom from `X` to `Z` is isomorphic to `inverseImageCore X Z`, the largest Kan
+  complex in the ∞-category `Fun*(X, Z)` of inverse image functors.
+- `lTopArrow_eComp_lTopHomIso`: under these isomorphisms, the composition with an inverse image
+  functor `f : X ⟶ Y` is the restriction along `f`.
 -/
 
 @[expose] public section
@@ -135,7 +146,8 @@ theorem isInverseImageFunctor_iff_isLTopMorphism {X Z : SSet.{u + 1}}
     IsInverseImageFunctor f ↔ IsLTopMorphism.{u} f := by
   have := IsInfinityTopos.quasicategory_ambient hX
   refine and_congr_right fun _ ↦ ⟨IsLeftExact.preservesFiniteLimits, fun h ↦ ?_⟩
-  exact (isLeftExact_iff_preservesFiniteLimitDiagrams (IsInfinityTopos.admitsFiniteColimits_op hX) f).2
+  exact (isLeftExact_iff_preservesFiniteLimitDiagrams
+    (IsInfinityTopos.admitsFiniteColimits_op hX) f).2
     fun K _ q hq ↦ h K q hq
 
 private theorem exists_iso_of_range_eq {A B C : SSet.{u}} (i : A ⟶ C) (j : B ⟶ C) [Mono i] [Mono j]
@@ -150,7 +162,8 @@ private theorem exists_iso_of_range_eq {A B C : SSet.{u}} (i : A ⟶ C) (j : B �
 /-- The inclusion of the mapping space of inverse image functors in the enriched Hom of `Cat∞`. -/
 private def coreInclusion (X Z : SmallQuasicategory.{u + 1}) :
     (SSet.uliftFunctor.{u + 2, u + 1}).obj (inverseImageCore X.1 Z.1) ⟶
-      (SSet.uliftFunctor.{u + 2, u + 1}).obj (equivalenceCore ((ihom X.1).obj Z.1) : SSet.{u + 1}) :=
+      (SSet.uliftFunctor.{u + 2, u + 1}).obj
+        (equivalenceCore ((ihom X.1).obj Z.1) : SSet.{u + 1}) :=
   (SSet.uliftFunctor.{u + 2, u + 1}).map (equivalenceCoreMap (inverseImageFunctors X.1 Z.1).ι)
 
 private theorem mono_coreInclusion (X Z : SmallQuasicategory.{u + 1}) :
@@ -247,8 +260,9 @@ private theorem exists_lTopHomIso (X Z : SmallQuasicategory.{u + 1})
 private def coreLift (X Z : SmallQuasicategory.{u + 1}) :
     (SSet.uliftFunctor.{u + 2, u + 1}).obj (inverseImageCore X.1 Z.1) ⟶
       catInfinity.funSpace X Z :=
-  coreInclusion X Z ≫ (SSet.uliftFunctor.{u + 2, u + 1}).map (equivalenceCore ((ihom X.1).obj Z.1)).ι ≫
-    simplicialULiftExpComparison.{u + 1, u + 2} X.1 Z.1
+  coreInclusion X Z ≫
+    (SSet.uliftFunctor.{u + 2, u + 1}).map (equivalenceCore ((ihom X.1).obj Z.1)).ι ≫
+      simplicialULiftExpComparison.{u + 1, u + 2} X.1 Z.1
 
 private theorem mono_coreLift (X Z : SmallQuasicategory.{u + 1}) : Mono (coreLift X Z) := by
   have := mono_coreInclusion X Z
@@ -423,7 +437,8 @@ theorem lTopArrow_eComp_lTopHomIso {X Y : lTopSimplicial.{u}} {f : X.val.1 ⟶ Y
   refine (cancel_mono (coreLift X.val Z.val)).1 ?_
   refine (Category.assoc _ _ _).trans ((congrArg (_ ≫ ·) h₁).trans ?_)
   refine (homLift_comp _ (lTopArrow_ι hf) Z.val).trans ((congrArg (· ≫ _) h₂.symm).trans ?_)
-  refine (Category.assoc _ _ _).trans ((congrArg (_ ≫ ·) (coreLift_restriction hf Z.val)).symm.trans ?_)
+  refine (Category.assoc _ _ _).trans
+    ((congrArg (_ ≫ ·) (coreLift_restriction hf Z.val)).symm.trans ?_)
   exact (Category.assoc _ _ _).symm
 
 /-- Under the description of the mapping spaces, the arrow of `lTopSimplicial` given by `f` is the

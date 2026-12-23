@@ -11,6 +11,12 @@ import LeanFormalizations.Quasicategories.KanCategoricalEquivalences
 /-!
 # Edges of `LTop`
 
+An inverse image functor `f : X ⟶ Y` between ∞-topoi gives an edge `lTopEdge` of `LTop`.
+
+- `isSquareWithSides_lTopSquare`: the sides of the square given by a commutative square of functors.
+- `homMk_lTopEdge_comp`: composition in the homotopy category of `LTop` is composition of functors.
+- `isIso_homMk_lTopEdge`: a functor `t` with a strict section is an equivalence of `LTop` if
+  restriction along `t` is an equivalence of ∞-categories of inverse image functors.
 -/
 
 public section

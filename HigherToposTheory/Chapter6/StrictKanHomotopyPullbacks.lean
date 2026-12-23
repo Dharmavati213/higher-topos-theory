@@ -11,6 +11,16 @@ import LeanFormalizations.Quasicategories.KanPullbackHomotopyEquivalence
 /-!
 # Homotopy pullbacks of strict diagrams of Kan complexes
 
+A strict diagram of Kan complexes gives a cone in the ∞-category `spaces`.
+
+- `isLimitDiagram_strictKanCone_iff_of_natTrans`: a natural transformation whose components are
+  homotopy equivalences does not change whether this cone is a limit cone.
+- `isLimitDiagram_strictKanCone_square_of_homotopyPullback`: a strict commutative square, one of
+  whose maps to the lower right corner is a Kan fibration, gives a limit cone if the map from the
+  upper left corner to the strict pullback is a homotopy equivalence.
+
+The second statement follows from the first and from the case of a strict pullback square along a
+Kan fibration.
 -/
 
 public section
@@ -126,7 +136,8 @@ theorem isLimitDiagram_strictKanCone_square_of_homotopyPullback (H : SquarePoset
     rw [Subsingleton.elim h (𝟙 a), G.map_id, H.map_id, Category.comp_id, Category.id_comp]
   have e₅ (h : (⟨(0, 0)⟩ : SquarePoset.{u}) ⟶ ⟨(1, 1)⟩) :
       app ⟨(0, 0)⟩ ≫ G.map h = H.map h ≫ app ⟨(1, 1)⟩ := by
-    rw [Subsingleton.elim h (f₁ ≫ g₁), G.map_comp, H.map_comp, reassoc_of% e₁ f₁, e₃ g₁, Category.assoc]
+    rw [Subsingleton.elim h (f₁ ≫ g₁), G.map_comp, H.map_comp, reassoc_of% e₁ f₁, e₃ g₁,
+      Category.assoc]
   let η : H ⟶ G :=
     { app := app
       naturality := by
