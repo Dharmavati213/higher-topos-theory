@@ -20,8 +20,10 @@ objects that are bifibrant for `P` or for `I`, and which inverts weak equivalenc
 restriction of `Φ` to `N(C°_P)` is a categorical equivalence if and only if the restriction to
 `N(C°_I)` is one.
 
-The remark itself, including the comparison map and a form for chunks, is deduced in
-`Chapter4/DiagramModelStructureComparison.lean`.
+The comparison map is treated in `Chapter4/DiagramModelStructureComparison.lean`. That file proves
+the remark for the whole model category `A`, and for a full subcategory `W` of `A` if `W^𝒞` contains
+projective cofibrant and injective fibrant replacements. It does not prove the remark for chunks as
+defined in HTT Definition A.3.4.9, which gives the projective replacements only.
 
 ## Main definitions and results
 

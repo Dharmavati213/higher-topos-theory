@@ -27,17 +27,18 @@ the nerve of the bifibrant objects of `A^C` with `Fun(S, N(A°))`, for an equiva
 the adjoint map `s : S ⟶ N(C)`.
 [HTT Remark 4.2.4.5](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=276) (April 9, 2017)
 says that it makes no difference which of the two model structures one takes. This file proves the
-remark: the nerves of the projectively and of the injectively bifibrant diagrams are categorically
-equivalent, and the equivalence is compatible with the comparison maps up to homotopy. So one
-comparison map is a categorical equivalence if and only if the other one is.
+remark for the whole model category `A`: the nerves of the projectively and of the injectively
+bifibrant diagrams are categorically equivalent, and the equivalence is compatible with the
+comparison maps up to homotopy. So one comparison map is a categorical equivalence if and only if
+the other one is. The remark is not proved for chunks as HTT defines them; see below.
 
 Proposition 4.2.4.4 is stated for a chunk `W` of `A` such that the diagrams with values in `W` are a
-chunk of `A^C`. Here `W` is any full subcategory such that `W^C` contains cofibrant replacements for
-the projective structure and fibrant replacements for the injective one. By HTT Remark A.3.4.2, this
-holds if `W^C` is a chunk for both structures. HTT Definition A.3.4.9 requires the chunk condition
-on `W^C` for the projective structure only. For the injective form of the proposition this condition
-has to be read with the injective structure, and the comparison of the two forms needs both
-conditions.
+chunk of `A^C`. The comparison is proved here for every full subcategory `W` such that `W^C`
+contains cofibrant replacements for the projective structure and fibrant replacements for the
+injective one. By HTT Remark A.3.4.2, this holds if `W^C` is a chunk for both structures. HTT
+Definition A.3.4.9 requires the chunk condition on `W^C` for the projective structure only, and this
+does not give the injective fibrant replacements. For chunks in that sense the printed remark is
+doubtful, by a paper argument which is not formalized (Hub #3965).
 
 Proposition 4.2.4.4 is false as printed for chunks (Hub #3400) and is not used or claimed here. The
 comparison holds for every `s : S ⟶ N(C)`, whether or not the comparison maps are equivalences.
@@ -58,7 +59,8 @@ essential image.
 - `exists_nerve_equivalence_projective_injective` and
   `categoricalEquivalences_comparison_projective_iff_injective`: the remark for `W = A`.
 - `exists_nerve_equivalence_projective_injective_chunk` and
-  `categoricalEquivalences_chunkEvaluationMap_projective_iff_injective`: the remark for `W`.
+  `categoricalEquivalences_chunkEvaluationMap_projective_iff_injective`: the comparison for `W`,
+  if `W^C` contains both kinds of replacements.
 -/
 
 public section
@@ -1031,7 +1033,8 @@ theorem exists_nerve_equivalence_projective_injective_chunk {P I : ModelCategory
   obtain ⟨f, hf, h⟩ := key
   exact ⟨f, hf, fun s ↦ h s⟩
 
-/-- **HTT Remark 4.2.4.5** for chunks. Let `W` be a full subcategory of `A` such that `W^C` contains
+/-- **HTT Remark 4.2.4.5** under an extra hypothesis for chunks (HTT Definition A.3.4.9 does not ask
+for the injective replacements). Let `W` be a full subcategory of `A` such that `W^C` contains
 cofibrant replacements for the projective model structure and fibrant replacements for the injective
 one. Then the comparison map to `Fun(S, N(W°))` is a categorical equivalence for the projective
 model structure if and only if it is one for the injective model structure. -/
