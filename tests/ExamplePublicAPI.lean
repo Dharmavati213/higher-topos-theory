@@ -1477,3 +1477,12 @@ example : List Lean.Name :=
     ``isRightAnodyne_of_section_fixedHomotopy,
     ``exists_fiberwiseHomotopy_section_not_leftAnodyne,
     ``exists_fiberwiseHomotopy_section_not_rightAnodyne]
+
+-- TerminalExtension (HTT Remark A.1.2.1)
+example : List Lean.Name :=
+  [``HigherToposTheory.TerminalExtension.HasExtensionProperty,
+    ``HigherToposTheory.TerminalExtension.hasExtensionProperty_iff_surjective_precomp,
+    ``HigherToposTheory.TerminalExtension.liftEquivExtension,
+    ``HigherToposTheory.TerminalExtension.hasLiftingProperty_iff_hasExtensionProperty,
+    ``HigherToposTheory.TerminalExtension.hasLiftingProperty_iff_surjective_precomp,
+    ``HigherToposTheory.TerminalExtension.hasLiftingProperty_iff_of_isTerminal]
