@@ -1506,3 +1506,9 @@ example : List Lean.Name :=
     ``HigherToposTheory.IsInfinityTopos.exists_small_monomorphism_generators,
     ``HigherToposTheory.IsInfinityTopos.isSmallGeneratedStronglySaturated,
     ``HigherToposTheory.IsInfinityTopos.exists_small_monomorphism_generators_of_topologicalLocalization]
+
+-- LocalicEquivalenceCriterion
+example : List Lean.Name :=
+  [``nonempty_iso_geometricVertex_iff,
+    ``GeometricMorphism.categoricalEquivalences_of_isLocalic_of_essSurj,
+    ``TruncatedEssentialSurjectivity, ``GeometricMorphism.categoricalEquivalences_of_isLocalic]
