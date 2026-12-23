@@ -1152,6 +1152,7 @@ public import HigherToposTheory.Chapter5.NonsingularRealizationComparison
 public import HigherToposTheory.Chapter4.InfinityColimitComparison
 public import HigherToposTheory.Chapter4.RelativeColimits
 public import HigherToposTheory.Chapter4.RelativeColimitEquivalence
+public import HigherToposTheory.Chapter4.RelativeColimitMappingFibers
 public import HigherToposTheory.Chapter4.LeftFibrationRelativeColimits
 public import HigherToposTheory.Chapter4.LeftFibrationColimitCones
 public import HigherToposTheory.Chapter5.RightExactHInitial
