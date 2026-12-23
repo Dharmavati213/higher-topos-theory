@@ -64,10 +64,15 @@ is in `Chapter7/HomotopyCategorySheavesPullback.lean`.
    base change and descend along effective epimorphisms, so `L` inverts `m` if and only if it
    inverts `θ^* m'` (`isIso_map_iff_isIso_map_restrict`).
 
-The morphisms `θ^* m'` are morphisms between discrete presheaves. So for a topology on `C` the
-localization `P(C) ⟶ Shv(C)` is given by inverting morphisms between discrete objects, as stated in
-the remark: see `isTruncatedObject_of_mem_discreteCoveringMaps` and
-`forall_isIso_map_coveringSubobjectMaps_iff`.
+The morphisms `θ^* m'` are morphisms between discrete presheaves
+(`isTruncatedObject_of_mem_discreteCoveringMaps`), and a left exact left adjoint to an ∞-topos
+inverts them if and only if it inverts the covering monomorphisms
+(`forall_isIso_map_coveringSubobjectMaps_iff`). So as a left exact localization, `P(C) ⟶ Shv(C)` is
+given by inverting morphisms between discrete objects. This is the first sentence of the remark for a
+topology on `C`. "Left exact" cannot be omitted: see the note of row 7.2.1.16 in `docs/ledger.csv`.
+
+The last sentence of the remark, that `Shv(N(hC))` and `P(N(hC))` are 1-localic, is false for general
+`C`; the same note gives a reference.
 -/
 
 public section

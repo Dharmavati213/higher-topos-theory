@@ -182,7 +182,8 @@ theorem not_isRetractOf_one : ¬ IsRetractOf zeroClass (vertex 1) := by
   exact absurd h (by decide)
 
 /-- For the topology on `Δ¹` in which `0 ⟶ 1` covers `1`, exactly one of the two points of `P(Δ¹)`
-lies in the ∞-topos of sheaves, before and after passing to the homotopy category. -/
+gives a point of the sheaves on the homotopy category. By `range_le_sheavesOnSite_iff_comp` it is also
+the only one of the two that takes values in the sheaves on `Δ¹`. -/
 theorem points_interval {p₀ p₁ : presheaves (Δ[0] : SSet.{0}) ⟶ presheaves (nerve (Fin 2))}
     (h₀ : IsQuasicategoryLeftAdjoint (restrict (pointAt (vertex 0))) p₀)
     (h₁ : IsQuasicategoryLeftAdjoint (restrict (pointAt (vertex 1))) p₁)
