@@ -88,10 +88,10 @@ theorem isChunk_top_of_isProjectiveModel (hS : IsExcellentModelCategory S)
 /-- **HTT Lemma A.3.4.15.** Let `S` be an excellent model category, `A` a combinatorial
 `S`-enriched model category, `{C α}` a small collection of small `S`-enriched categories, each
 `A^{C α}` with its projective model structure, and `U` a small full subcategory of `A`. Then
-there is a small full subcategory `V ⊇ U` of `A` which is a `C α`-chunk for each `α`
-(Definition A.3.4.9; in particular a chunk), and `U` and `V` have the same essential image in
-`hA`. Example A.3.4.4 enters as the named hypothesis `AmbientChunk`, for `A` and for the
-`A^{C α}`. The printed hypothesis that the `C α` are cofibrant is not needed. -/
+there is a small full subcategory `V ⊇ U` of `A` which is a chunk and a `C α`-chunk for each
+`α` (Definition A.3.4.9), and `U` and `V` have the same essential image in `hA`. Example
+A.3.4.4 enters as the named hypothesis `AmbientChunk`, for `A` and for the `A^{C α}`. The
+printed hypothesis that the `C α` are cofibrant is not needed. -/
 theorem exists_diagramChunks (hS : IsExcellentModelCategory S)
     (h44 : AmbientChunk.{w, u, a} S) (h44' : AmbientChunk.{w, u, max w a} S)
     {A : Type a} [Category.{w} A] [EnrichedOrdinaryCategory S A] [ModelCategory A]
@@ -99,13 +99,13 @@ theorem exists_diagramChunks (hS : IsExcellentModelCategory S)
     {ι : Type i} [Small.{w} ι] (C : ι → Type w) [∀ α, EnrichedCategory S (C α)]
     [∀ α, ModelCategory (EnrichedFunctorCategory S (C α) A)]
     (hP : ∀ α, IsProjectiveModel S (C α) A) (U : ObjectProperty A) [ObjectProperty.Small.{w} U] :
-    ∃ V : ObjectProperty A, U ≤ V ∧ ObjectProperty.Small.{w} V ∧
+    ∃ V : ObjectProperty A, U ≤ V ∧ ObjectProperty.Small.{w} V ∧ IsChunk S V ∧
       (∀ α, IsDiagramChunk S (C α) V) ∧
       (V.ι ⋙ (weakEquivalences A).Q).essImage = (U.ι ⋙ (weakEquivalences A).Q).essImage := by
   obtain ⟨V, hUV, hVs, hV, hVC, hVU⟩ := exists_simultaneousChunk (h44 A hA hAe) C
     (fun α ↦ isChunk_top_of_isProjectiveModel hS h44' hA hAe (C α) (hP α))
     (fun α ↦ (hP α).weakEquivalences_eq.le) U
-  refine ⟨V, hUV, hVs, fun α ↦ ⟨hV, hVC α⟩, le_antisymm ?_ ?_⟩
+  refine ⟨V, hUV, hVs, hV, fun α ↦ ⟨hV, hVC α⟩, le_antisymm ?_ ?_⟩
   · rintro Y ⟨⟨Z, hZ⟩, ⟨e⟩⟩
     obtain ⟨X, hX, ⟨e'⟩⟩ := hVU Z hZ
     exact ⟨⟨X, hX⟩, ⟨e'.symm ≪≫ e⟩⟩
@@ -148,7 +148,7 @@ theorem diagramChunkEnlargement (hS : IsExcellentModelCategory S) [MonoidalClose
     (h44 : AmbientChunk.{w, u, a} S) (h44' : AmbientChunk.{w, u, max w a} S) :
     DiagramChunkEnlargement.{w, u, a} S hS := by
   intro A _ _ _ hA hAe D _ _ hP ι X
-  obtain ⟨V, hUV, hVs, hV, hess⟩ := exists_diagramChunks hS h44 h44' hA hAe
+  obtain ⟨V, hUV, hVs, -, hV, hess⟩ := exists_diagramChunks hS h44 h44' hA hAe
     (ι := PUnit.{1}) (fun _ ↦ D) (fun _ ↦ hP) (ObjectProperty.ofObj X)
   refine ⟨V, inferInstance, fun i ↦ hUV _ (ObjectProperty.ofObj_apply X i), hV PUnit.unit,
     fun Y hY ↦ ?_⟩

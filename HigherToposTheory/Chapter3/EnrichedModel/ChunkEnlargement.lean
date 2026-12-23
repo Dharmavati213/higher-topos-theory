@@ -368,10 +368,11 @@ namespace HigherToposTheory.EnrichedModel
 variable (S : Type u) [Category.{w} S] [MonoidalCategory S] [ModelCategory S]
   [IsMonoidalModelCategory S] [HasLimitsOfSize.{0, 0} S]
 
-/-- **HTT Example A.3.4.4** (the statement). Let `S` be an excellent model category and `A` a
-combinatorial `S`-enriched model category. Then `A` is a chunk of itself: the product maps and
-the coproduct maps of finite families have enriched functorial factorizations (Definition
-A.3.4.1). The printed justification is the small object argument. -/
+/-- **HTT Example A.3.4.4** (the statement). Every combinatorial `S`-enriched model category
+`A` is a chunk of itself: the product maps and the coproduct maps of finite families have
+enriched functorial factorizations (Definition A.3.4.1). The printed justification is the small
+object argument. The printed example takes `S` excellent; the definition does not require it,
+and the results that use it assume it. -/
 def AmbientChunk : Prop :=
   ∀ (A : Type a) [Category.{w} A] [EnrichedOrdinaryCategory S A] [ModelCategory A],
     IsCombinatorialModelCategory.{w} A → IsEnrichedModelCategory S A →

@@ -120,7 +120,7 @@ example (h44 : AmbientChunk.{0, 1, 1} SSet.{0}) :
       hS.allCofibrant hT I J hI hJ
   let := P
   have hP : IsProjectiveModel SSet.{0} Arrow₁ SSet.{0} := ⟨hc, hw, hf⟩
-  obtain ⟨V, hUV, hVs, hV, hess⟩ := exists_diagramChunks hS h44 h44 hA hAe (ι := PUnit.{1})
+  obtain ⟨V, hUV, hVs, -, hV, hess⟩ := exists_diagramChunks hS h44 h44 hA hAe (ι := PUnit.{1})
     (fun _ ↦ Arrow₁) (fun _ ↦ hP) (ObjectProperty.ofObj fun _ : PUnit.{1} ↦ (Δ[1] : SSet.{0}))
   refine ⟨P, hP, V, hUV _ (ObjectProperty.ofObj_apply _ PUnit.unit), hVs, hV PUnit.unit,
     fun Y hY ↦ ?_⟩
