@@ -12,11 +12,10 @@ maps `E → V` (`ofMaps`, `iso_ofMaps`).
 
 A finitely presented quiver has finitely many vertices and edges (`finite_of_isFinitelyPresented`),
 because there are only finitely many terms in finitely many variables. The quiver `loop` with one
-vertex and one edge is finitely presented: it has one generator, an edge, and one relation, source equals
-target. The quiver `ray` with vertices `0, 1, 2, …` and an edge from `n` to `n + 1` is not finitely
-presented, so it is not a finitely presentable object, and the corresponding Ind-object is not
-representable. By HTT Example 5.3.0.1 it
-is still a filtered colimit of finite quivers.
+vertex and one edge is finitely presented: it has one generator, an edge, and one relation, source
+equals target. The quiver `ray` with vertices `0, 1, 2, …` and an edge from `n` to `n + 1` is not
+finitely presented, so it is not a finitely presentable object, and the corresponding Ind-object is
+not representable. By HTT Example 5.3.0.1 it is still a filtered colimit of finite quivers.
 -/
 
 open CategoryTheory HigherToposTheory AlgebraicSignature EquationalTheory

@@ -13,8 +13,8 @@ printed p. 380, mentions the structures given by algebraic operations subject to
 An `EquationalTheory` consists of a set of sorts, of operation symbols, each with a finite list of
 argument sorts and a value sort, and of a set of equations between terms of the same sort in
 finitely many sorted variables. A model is a family of sets indexed by the sorts, with operations
-which satisfy the equations. Groups and rings are the models of theories with one sort. Quivers, or rings
-together with a module, need two sorts.
+which satisfy the equations. Groups and rings are the models of theories with one sort. Quivers, or
+rings together with a module, need two sorts.
 
 * `EquationalTheory.Model T`: the category of models; the morphisms are the families of maps which
   are compatible with the operations.
