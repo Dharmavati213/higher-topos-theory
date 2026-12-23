@@ -42,8 +42,9 @@ theorem trace_subset_outer_pair (K A : Set X) :
 /-- Standard ambient inputs. Rank is shifted so that 0 is exactly the empty set;
 only *definable* sets need to satisfy the rank axioms. No relative/subspace
 frontier is an input, and a full ambient frontier is not required to drop. -/
-structure TameRank (X : Type*) [TopologicalSpace X] where
+structure DefinableRank (X : Type*) [TopologicalSpace X] where
   Def : Set X → Prop
+  empty : Def ∅
   compl : ∀ {S}, Def S → Def Sᶜ
   inter : ∀ {S T}, Def S → Def T → Def (S ∩ T)
   union : ∀ {S T}, Def S → Def T → Def (S ∪ T)
@@ -52,6 +53,8 @@ structure TameRank (X : Type*) [TopologicalSpace X] where
   zero_iff : ∀ S, Def S → (r S = 0 ↔ S = ∅)
   mono : ∀ {S T}, Def S → Def T → S ⊆ T → r S ≤ r T
   max_union : ∀ {S T}, Def S → Def T → r (S ∪ T) ≤ max (r S) (r T)
+
+structure TameRank (X : Type*) [TopologicalSpace X] extends DefinableRank X where
   outer_lt : ∀ S, Def S → S.Nonempty → r (outer S) < r S
 
 theorem TameRank.outer_def (D : TameRank X) {S : Set X} (h : D.Def S) : D.Def (outer S) :=
@@ -141,5 +144,64 @@ theorem Stratification.relative_drop [Fintype J] (p : Stratification X J) (K : S
   intro x hx
   obtain ⟨y,hy,lt⟩ := p.exists_higher_at_trace K C hx
   exact lt.trans_le (Nat.le_of_lt_succ (h y hy))
+
+
+/-- A common dimension function measures each nonempty stratum by its assigned
+weight, shifted by one. This avoids assuming the ambient outer-boundary theorem. -/
+structure Calibrated (D : DefinableRank X) (p : Stratification X J) : Prop where
+  fiber : ∀ j, D.Def {y | p.tag y = j}
+  measured : ∀ j, {y | p.tag y = j}.Nonempty → D.r {y | p.tag y = j} = p.weight j + 1
+
+private theorem DefinableRank.bounded_finUnion (D : DefinableRank X) (F : Finset J) (V : J → Set X)
+    (d : Nat) (good : ∀ j ∈ F, D.Def (V j) ∧ D.r (V j) ≤ d) :
+    D.Def (⋃ j ∈ F, V j) ∧ D.r (⋃ j ∈ F, V j) ≤ d := by
+  classical
+  induction F using Finset.induction_on with
+  | empty =>
+    simpa using And.intro D.empty (((D.zero_iff _ D.empty).mpr rfl).le.trans (Nat.zero_le d))
+  | insert j F hj ih =>
+    obtain ⟨hd,hle⟩ := ih (fun i hi ↦ good i (Finset.mem_insert_of_mem hi))
+    obtain ⟨hdj,hlej⟩ := good j (by simp)
+    simpa using And.intro (D.union hdj hd) ((D.max_union hdj hd).trans (max_le hlej hle))
+
+/-- Cover any definable set by *whole* incident strata. This need not give equality
+if it cuts across a stratum. -/
+theorem Calibrated.le_stratumRank [Fintype J] {D : DefinableRank X} {p : Stratification X J}
+    (c : Calibrated D p) {S : Set X} (hs : D.Def S) : D.r S ≤ p.rank S := by
+  classical
+  let F := Finset.univ.filter fun j ↦ ∃ x ∈ S, p.tag x = j
+  let V (j : J) : Set X := {y | p.tag y = j}
+  have hlocal := (p.rank_le_iff S _).mp (le_refl _)
+  have hu := D.bounded_finUnion F V (p.rank S) (fun j hj ↦ by
+    obtain ⟨x,hx,rfl⟩ := (Finset.mem_filter.mp hj).2
+    exact ⟨c.fiber _,(c.measured _ ⟨x,rfl⟩).le.trans (hlocal x hx)⟩)
+  apply (D.mono hs hu.1 _).trans hu.2
+  intro x hx
+  apply mem_iUnion.mpr ⟨p.tag x,?_⟩
+  exact mem_iUnion.mpr ⟨Finset.mem_filter.mpr ⟨Finset.mem_univ _,x,hx,rfl⟩,rfl⟩
+
+theorem Calibrated.saturated_eq [Fintype J] {D : DefinableRank X} {p : Stratification X J}
+    (c : Calibrated D p) (C : Set J) (hs : D.Def (p.tag ⁻¹' C)) :
+    p.rank (p.tag ⁻¹' C) = D.r (p.tag ⁻¹' C) := by
+  apply Nat.le_antisymm _ (c.le_stratumRank hs)
+  apply (p.rank_le_iff _ _).mpr
+  intro x hx
+  have hsub : {y | p.tag y = p.tag x} ⊆ p.tag ⁻¹' C := by
+    intro y hy
+    change p.tag y ∈ C
+    rwa [show p.tag y = p.tag x from hy]
+  exact (c.measured _ ⟨x,rfl⟩).ge.trans (D.mono (c.fiber _) hs hsub)
+
+/-- A single global definable rank drops even when the chosen compatible
+stratification changes from one pair of formulas to the next. The *relative
+frontier* need not be a union of entire strata. -/
+theorem Calibrated.relative_drop [Fintype J] {D : DefinableRank X} {p : Stratification X J}
+    (c : Calibrated D p) (C A : Set J) (hK : D.Def (p.tag ⁻¹' C)) (hA : D.Def (p.tag ⁻¹' A))
+    (hn : D.r (p.tag ⁻¹' C) ≠ 0) :
+    D.r (trace (p.tag ⁻¹' C) (p.tag ⁻¹' A)) < D.r (p.tag ⁻¹' C) := by
+  have ht : D.Def (trace (p.tag ⁻¹' C) (p.tag ⁻¹' A)) := by
+    rw [trace_eq]; exact D.inter hK (D.inter (D.cl (D.inter hA hK)) (D.cl (D.inter (D.compl hA) hK)))
+  have he := c.saturated_eq C hK
+  exact (c.le_stratumRank ht).trans_lt (he ▸ p.relative_drop (p.tag ⁻¹' C) A (he ▸ hn))
 
 end HigherToposTheory.GradedFrontier

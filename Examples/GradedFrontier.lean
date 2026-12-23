@@ -81,4 +81,13 @@ example (a b : M) (hab : a < b) (p : Stratification M Bool)
   have hat : p.tag a = false := by simp [ht,puncture]
   exact ((hat ▸ p.lower hp (by simp [hat])) : p.weight false < p.weight true).ne
 
+
+/-- The comparison uses a fixed global rank, not a hidden identification of all
+relative frontiers with unions of full strata. -/
+example {X J : Type*} [TopologicalSpace X] [Fintype J] (D : DefinableRank X) (p : Stratification X J)
+    (c : Calibrated D p) (K A : Set X) (C V : Set J)
+    (hK : K = p.tag ⁻¹' C) (hA : A = p.tag ⁻¹' V) (dK : D.Def K) (dA : D.Def A) (hn : D.r K ≠ 0) :
+    D.r (trace K A) < D.r K := by
+  subst K; subst A; exact c.relative_drop C V dK dA hn
+
 end GradedFrontierExamples
