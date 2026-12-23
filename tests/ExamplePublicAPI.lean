@@ -1543,6 +1543,7 @@ example : List Lean.Name :=
     ``HigherToposTheory.ProperGeometricMorphisms.isProperGeometricMorphism_id,
     ``HigherToposTheory.ProperGeometricMorphisms.isProperGeometricMorphism_of_isPullbackSquare,
     ``HigherToposTheory.ProperGeometricMorphisms.isProperGeometricMorphism_iff_of_areHomotopic]
+
 -- LargeUniverseToposSheaves (HTT Remarks 6.3.5.17 & 6.3.5.18)
 open HigherToposTheory.LargeUniverseToposSheaves in
 example : List Lean.Name :=
@@ -1616,3 +1617,36 @@ example : List Lean.Name :=
     ``isLeftExact_pre_printedPresheaves,
     ``presheafGeometricMorphismOfAdjunction,
     ``exists_largeGeometricMorphism_of_adjunction]
+
+-- CategoryValuedSheaves, SpacesUniverseEmbedding, LeftFibrationUniqueness, ToposRepresentability,
+-- FiberwiseEquivalences, RTopMembership (HTT Notation 6.3.5.16 for general C, Prop 5.5.2.2 for
+-- ∞-topoi, Definition 6.3.1.5(1),(3) for `rTop`)
+example : List Lean.Name := [
+  ``HigherToposTheory.sheavesOn,
+  ``HigherToposTheory.smallSpaceSheaves,
+  ``HigherToposTheory.largeSheaves_eq_sheavesOn,
+  ``HigherToposTheory.largeSheavesEvaluation,
+  ``HigherToposTheory.largeSheavesEvaluation_eq,
+  ``HigherToposTheory.exists_limitDiagram_sheavesOn,
+  ``HigherToposTheory.isLimitDiagram_sheavesOn_iff,
+  ``HigherToposTheory.isLeftExact_sheavesOnEvaluation,
+  ``HigherToposTheory.isPullbackSquare_largeSheaves_iff,
+  ``HigherToposTheory.isFinal_largeSheaves_iff,
+  ``HigherToposTheory.preservesSmallLimits_spacesValueUniverseLift,
+  ``HigherToposTheory.exists_smallSpaceSheafFactorization_of_essentiallySmall,
+  ``HigherToposTheory.areHomotopic_printedOppositeYonedaRepresentedDiagram,
+  ``HigherToposTheory.printedCovariantYonedaRestriction_pointUnder_zigzag,
+  ``HigherToposTheory.preservesSmallLimits_printedCovariantYonedaRestriction,
+  ``HigherToposTheory.exists_representingObject_printedPresheaves,
+  ``HigherToposTheory.exists_representingObject_of_localization,
+  ``HigherToposTheory.exists_representingObject_of_isInfinityTopos,
+  ``HigherToposTheory.exists_representingObject_largeSpaceSheaf_of_essentiallySmall,
+  ``HigherToposTheory.isPullbackSquare_comp_of_isLeftExact,
+  ``HigherToposTheory.isIso_homMk_pullback_comparison_of_leftExact,
+  ``HigherToposTheory.isIso_homMk_of_fiber_equivalences_spaces,
+  ``HigherToposTheory.isIso_homMk_sheavesOn_iff,
+  ``HigherToposTheory.isIso_homMk_largeSheaves_iff,
+  ``HigherToposTheory.ProperGeometricMorphisms.mem_rTop_vertex_iff,
+  ``HigherToposTheory.ProperGeometricMorphisms.isGeometricMorphismEdge_iff,
+  ``HigherToposTheory.ProperGeometricMorphisms.mem_rTop_edge_iff,
+  ``HigherToposTheory.ProperGeometricMorphisms.mem_rTop_edgeEquiv_symm_iff]

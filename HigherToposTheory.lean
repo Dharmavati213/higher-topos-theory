@@ -1665,3 +1665,9 @@ public import HigherToposTheory.Chapter6.SphereHomotopyGroupsInverseImage
 public import HigherToposTheory.Chapter6.SphereHomotopyGroupsZero
 public import HigherToposTheory.Chapter7.ProperGeometricMorphisms
 public import HigherToposTheory.Chapter6.LargeUniverseToposSheaves
+public import HigherToposTheory.Chapter6.CategoryValuedSheaves
+public import HigherToposTheory.Chapter6.SpacesUniverseEmbedding
+public import HigherToposTheory.Chapter6.LeftFibrationUniqueness
+public import HigherToposTheory.Chapter6.ToposRepresentability
+public import HigherToposTheory.Chapter6.FiberwiseEquivalences
+public import HigherToposTheory.Chapter7.RTopMembership
