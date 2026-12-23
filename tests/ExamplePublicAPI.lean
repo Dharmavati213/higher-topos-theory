@@ -1505,3 +1505,31 @@ example : List Lean.Name :=
     ``limitSectionsNatIso,
     ``limitSectionsNatIso_hom_app,
     ``limitSectionCondition_of_isLimitDiagram]
+
+-- PresentableSubcategories (HTT Definition 5.5.3.1)
+example : List Lean.Name :=
+  [``HigherToposTheory.PreservesSmallLimits,
+    ``HigherToposTheory.IsAccessibleFunctor,
+    ``HigherToposTheory.prLAt,
+    ``HigherToposTheory.prRAt,
+    ``HigherToposTheory.prL,
+    ``HigherToposTheory.prR,
+    ``HigherToposTheory.mem_prL_obj_zero_iff,
+    ``HigherToposTheory.mem_prR_obj_zero_iff,
+    ``HigherToposTheory.mem_prL_obj_one_iff,
+    ``HigherToposTheory.mem_prR_obj_one_iff,
+    ``HigherToposTheory.mem_prL_edgeEquiv_symm_iff,
+    ``HigherToposTheory.mem_prR_edgeEquiv_symm_iff,
+    ``HigherToposTheory.quasicategory_prL,
+    ``HigherToposTheory.quasicategory_prR,
+    ``HigherToposTheory.innerFibration_prL_ι,
+    ``HigherToposTheory.innerFibration_prR_ι,
+    ``HigherToposTheory.mem_prL_of_isIso_source,
+    ``HigherToposTheory.mem_prR_of_isIso_source,
+    ``HigherToposTheory.prLPullbackIso,
+    ``HigherToposTheory.prRPullbackIso,
+    ``HigherToposTheory.prLOpIso,
+    ``HigherToposTheory.prLOpIso_hom_ι,
+    ``HigherToposTheory.quasicategory_largePrLOp,
+    ``HigherToposTheory.mem_prL_of_isQuasicategoryLeftAdjoint,
+    ``HigherToposTheory.mem_prR_of_isQuasicategoryLeftAdjoint]

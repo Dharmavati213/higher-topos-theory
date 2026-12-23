@@ -871,7 +871,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 5.5.2.8,Remark,5.5.2,483,465,planned,,
 5.5.2.9,Corollary,5.5.2,484,466,planned,,
 5.5.2.10,Remark,5.5.2,484,466,planned,,
-5.5.3.1,Definition,5.5.3,484,466,planned,,
+5.5.3.1,Definition,5.5.3,484,466,proved,HigherToposTheory.prL | HigherToposTheory.prR | HigherToposTheory.prLOpIso | HigherToposTheory.prLPullbackIso | HigherToposTheory.prRPullbackIso | HigherToposTheory.quasicategory_prL | HigherToposTheory.quasicategory_prR | HigherToposTheory.mem_prL_obj_zero_iff | HigherToposTheory.mem_prR_obj_zero_iff | HigherToposTheory.mem_prL_edgeEquiv_symm_iff | HigherToposTheory.mem_prR_edgeEquiv_symm_iff | HigherToposTheory.mem_prL_of_isIso_source | HigherToposTheory.mem_prR_of_isIso_source | HigherToposTheory.mem_prL_of_isQuasicategoryLeftAdjoint | HigherToposTheory.mem_prR_of_isQuasicategoryLeftAdjoint,"Defines the replete subcategories Pr^L and Pr^R of largeCatInfinity (and universe-parametric prLAt/prRAt of catInfinity) spanned by presentable quasicategories, with small-colimit-preserving morphisms in Pr^L and accessible small-limit-preserving morphisms in Pr^R; proves strict opposite compatibility prL.op ≅ largePrLOp, HTT §1.2.11 homotopy-subcategory pullback characterizations, quasicategory and inner-fibration structure, repleteness, and adjoint membership via HTT Proposition 5.2.3.5."
 5.5.3.2,Definition,5.5.3,485,467,planned,,
 5.5.3.3,Proposition,5.5.3,485,467,planned,,
 5.5.3.4,Corollary,5.5.3,485,467,planned,,

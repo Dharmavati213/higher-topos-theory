@@ -1666,3 +1666,4 @@ public import HigherToposTheory.Chapter6.SphereHomotopyGroupsDiagonal
 public import HigherToposTheory.Chapter6.SphereHomotopyGroupsInfinityTopos
 public import HigherToposTheory.Chapter6.SphereHomotopyGroupsInverseImage
 public import HigherToposTheory.Chapter6.SphereHomotopyGroupsZero
+public import HigherToposTheory.Chapter5.PresentableSubcategories
