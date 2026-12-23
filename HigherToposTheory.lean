@@ -1592,6 +1592,9 @@ public import HigherToposTheory.Chapter7.SievePresheaves
 public import HigherToposTheory.Chapter7.StalkFunctors
 public import HigherToposTheory.Chapter7.StalkwiseEquivalences
 public import HigherToposTheory.Chapter5.IndObjects
+public import HigherToposTheory.Chapter7.BasisSheafEquivalence
+public import HigherToposTheory.Chapter7.RelativeSingularToposEquivalence
+public import HigherToposTheory.Chapter7.RelativeSingularToposCorollary
 public import HigherToposTheory.Chapter4.WeakExponentialLimit.DuggerComparison
 public import HigherToposTheory.Chapter4.WeakExponentialLimit.DuggerAccessibility
 public import HigherToposTheory.Chapter4.WeakExponentialLimit.DuggerSaturation

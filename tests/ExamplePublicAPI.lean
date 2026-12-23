@@ -1115,6 +1115,46 @@ example : List Lean.Name :=
     ``HigherToposTheory.coherentMarkedStraightening_map_projectiveTrivialCofibration,
     ``HigherToposTheory.identityStraighteningProjectiveLift_kan_exact]
 
+-- RelativeSingularToposCorollary (HTT Corollary 7.1.4.4)
+example : List Lean.Name :=
+  [ ``HigherToposTheory.basisSheafObjects
+  , ``HigherToposTheory.basisSheaves
+  , ``HigherToposTheory.sheafBasisRestriction
+  , ``HigherToposTheory.trivialKanFibrations_sheafBasisRestriction
+  , ``HigherToposTheory.categoricalEquivalences_sheafBasisRestriction
+  , ``HigherToposTheory.basisSheafExtension
+  , ``HigherToposTheory.categoricalEquivalences_basisSheafExtension
+  , ``HigherToposTheory.paracompactBasisSheaves
+  , ``HigherToposTheory.paracompactSheafBasisRestriction
+  , ``HigherToposTheory.trivialKanFibrations_paracompactSheafBasisRestriction
+  , ``HigherToposTheory.paracompactBasisSheafExtension
+  , ``HigherToposTheory.categoricalEquivalences_paracompactBasisSheafExtension
+  , ``HigherToposTheory.IsInfinityTopos.of_categoricalEquivalence
+  , ``HigherToposTheory.spacesOverBaseBifibrantNerve
+  , ``HigherToposTheory.projectivePresheafBifibrantNerve
+  , ``HigherToposTheory.strictPresheafNerveComparison
+  , ``HigherToposTheory.singPresheafFunctor
+  , ``HigherToposTheory.singBasisFunctor
+  , ``HigherToposTheory.singBasisFunctor_vertex_eval
+  , ``HigherToposTheory.singSheafFunctor
+  , ``HigherToposTheory.singSheafFunctor_comp_restriction
+  , ``HigherToposTheory.bifibrant_forgetEnrichment_iff
+  , ``HigherToposTheory.relativeRealizationEnrichedFunctor
+  , ``HigherToposTheory.relativeRealizationEnrichedAdjunction
+  , ``HigherToposTheory.relativeDerivedAdjunction
+  , ``HigherToposTheory.areHomotopic_derivedRight_comp_strictPresheafNerveComparison
+  , ``HigherToposTheory.essSurj_strictPresheafNerveComparison
+  , ``HigherToposTheory.IsStrictBasisSheaf
+  , ``HigherToposTheory.strictBasisSheavesNerve
+  , ``HigherToposTheory.RelativeSheafUnitWeakEquivalence
+  , ``HigherToposTheory.relativeRealization_counit_weakEquivalence
+  , ``HigherToposTheory.strictBasisSheavesComparison
+  , ``HigherToposTheory.exists_derivedRightToStrictBasisSheaves
+  , ``HigherToposTheory.isCategoricalEquivalence_strictBasisSheavesComparison
+  , ``HigherToposTheory.isCategoricalEquivalence_singBasisFunctor
+  , ``HigherToposTheory.isCategoricalEquivalence_singSheafFunctor
+  , ``HigherToposTheory.isInfinityTopos_spacesOverBaseBifibrantNerve
+  ]
 -- DuggerPresheafPresentation
 example : List Lean.Name :=
   [ ``HigherToposTheory.WeakExponentialLimit.cofReplacement
