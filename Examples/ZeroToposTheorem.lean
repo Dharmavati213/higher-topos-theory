@@ -1,5 +1,6 @@
 import HigherToposTheory.Chapter6.ZeroToposTheorem
 import HigherToposTheory.Chapter5.PresheafLimitsColimits
+import Examples.ZeroTopoiLocales
 
 /-!
 # Moving Examples and Counterexamples for HTT Theorem 6.4.2.1 & Remark 6.4.2.2
@@ -97,31 +98,6 @@ theorem isInfinityTopos_presheaves_fin2 :
             (categoricalEquivalences.id_mem _) c).2 hc }
   exact ⟨C, inferInstance, eP.inv, eP.hom, hAdj, hR, hL, ⟨Cardinal.aleph0.{0}, hCont⟩⟩
 
-private def nerveIsoOfOrderIsoEx {A B : Type 0} [PartialOrder A] [PartialOrder B] (e : A ≃o B) :
-    nerve A ≅ nerve B where
-  hom := nerveMap e.monotone.functor
-  inv := nerveMap e.symm.monotone.functor
-  hom_inv_id := by
-    let F : Cat.of A ⟶ Cat.of B := Cat.Hom.ofFunctor e.monotone.functor
-    let G : Cat.of B ⟶ Cat.of A := Cat.Hom.ofFunctor e.symm.monotone.functor
-    change nerveFunctor.map F ≫ nerveFunctor.map G = 𝟙 (nerveFunctor.obj (Cat.of A))
-    rw [← CategoryTheory.Functor.map_comp]
-    have h : F ≫ G = 𝟙 (Cat.of A) := by
-      apply Cat.Hom.ext
-      exact CategoryTheory.Functor.ext (fun x ↦ e.left_inv x) (fun x y _ ↦ by
-        dsimp [F, G]; exact Subsingleton.elim _ _)
-    rw [h, CategoryTheory.Functor.map_id]
-  inv_hom_id := by
-    let F : Cat.of A ⟶ Cat.of B := Cat.Hom.ofFunctor e.monotone.functor
-    let G : Cat.of B ⟶ Cat.of A := Cat.Hom.ofFunctor e.symm.monotone.functor
-    change nerveFunctor.map G ≫ nerveFunctor.map F = 𝟙 (nerveFunctor.obj (Cat.of B))
-    rw [← CategoryTheory.Functor.map_comp]
-    have h : G ≫ F = 𝟙 (Cat.of B) := by
-      apply Cat.Hom.ext
-      exact CategoryTheory.Functor.ext (fun x ↦ e.right_inv x) (fun x y _ ↦ by
-        dsimp [F, G]; exact Subsingleton.elim _ _)
-    rw [h, CategoryTheory.Functor.map_id]
-
 /-- **Positive witness of all four conditions `(1), (2), (3), (4)` of HTT Theorem 6.4.2.1**
 on the 3-element non-Boolean Sierpiński locale `LowerSet (Fin 2)`, proved unconditionally. -/
 theorem sierpinski_satisfies_all_four_conditions :
@@ -172,7 +148,7 @@ theorem sierpinski_satisfies_all_four_conditions :
   let eSup : (SubterminalPresheaves C).toSSet ⟶ sierpinskiSSet :=
     presheaves.subterminalSupportMap C ≫
       (EndpointChain.posetNerveULiftIso (InfinitySieve C)).inv ≫
-      (SSet.uliftFunctor.{1, 0}).map (nerveIsoOfOrderIsoEx eIso).hom
+      (SSet.uliftFunctor.{1, 0}).map (NecklaceCubes.nerveIsoOfOrderIso eIso).hom
   have heSup : categoricalEquivalences eSup :=
     categoricalEquivalences.comp_mem _ _ (presheaves.subterminalSupportMap_categoricalEquivalence C)
       (categoricalEquivalences.comp_mem _ _ (categoricalEquivalences.of_isIso _)
@@ -251,117 +227,10 @@ theorem fin2_topologies_move_closed_sieves :
 
 /-! ### 3. Negative control: 5-element diamond lattice `M₃` (fails all four conditions) -/
 
-/-- The 5-element non-distributive diamond lattice `M₃ = {⊥, a, b, c, ⊤}`. -/
-inductive DiamondM3 : Type 0 where
-  | bot | a | b | c | top
-  deriving DecidableEq
+/-! The 5-element non-distributive diamond lattice `M₃ = {⊥, a, b, c, ⊤}`, its complete-lattice
+structure and `DiamondM3.not_isLocale` are reused from `Examples/ZeroTopoiLocales`. -/
 
-namespace DiamondM3
-
-def le (x y : DiamondM3) : Prop :=
-  match x, y with
-  | bot, _ => True
-  | _, top => True
-  | a, a => True
-  | b, b => True
-  | c, c => True
-  | _, _ => False
-
-instance : DecidableRel le := fun x y ↦ by cases x <;> cases y <;> unfold le <;> infer_instance
-
-def supFn (x y : DiamondM3) : DiamondM3 :=
-  match x, y with
-  | bot, y => y
-  | x, bot => x
-  | a, a => a
-  | b, b => b
-  | c, c => c
-  | _, _ => top
-
-def infFn (x y : DiamondM3) : DiamondM3 :=
-  match x, y with
-  | top, y => y
-  | x, top => x
-  | a, a => a
-  | b, b => b
-  | c, c => c
-  | _, _ => bot
-
-noncomputable def sSupFn (s : Set DiamondM3) : DiamondM3 :=
-  open scoped Classical in
-  if top ∈ s then top
-  else if a ∈ s ∧ b ∈ s then top
-  else if a ∈ s ∧ c ∈ s then top
-  else if b ∈ s ∧ c ∈ s then top
-  else if a ∈ s then a
-  else if b ∈ s then b
-  else if c ∈ s then c
-  else bot
-
-noncomputable def sInfFn (s : Set DiamondM3) : DiamondM3 :=
-  open scoped Classical in
-  if bot ∈ s then bot
-  else if a ∈ s ∧ b ∈ s then bot
-  else if a ∈ s ∧ c ∈ s then bot
-  else if b ∈ s ∧ c ∈ s then bot
-  else if a ∈ s then a
-  else if b ∈ s then b
-  else if c ∈ s then c
-  else top
-
-noncomputable instance : CompleteLattice DiamondM3 where
-  le := le
-  le_refl x := by cases x <;> decide
-  le_trans x y z hxy hyz := by cases x <;> cases y <;> cases z <;> simp [le] at hxy hyz ⊢
-  le_antisymm x y hxy hyx := by cases x <;> cases y <;> simp [le] at hxy hyx ⊢
-  sup := supFn
-  le_sup_left x y := by cases x <;> cases y <;> decide
-  le_sup_right x y := by cases x <;> cases y <;> decide
-  sup_le x y z hxz hyz := by cases x <;> cases y <;> cases z <;> simp [le, supFn] at hxz hyz ⊢
-  inf := infFn
-  inf_le_left x y := by cases x <;> cases y <;> decide
-  inf_le_right x y := by cases x <;> cases y <;> decide
-  le_inf x y z hxy hxz := by cases x <;> cases y <;> cases z <;> simp [le, infFn] at hxy hxz ⊢
-  top := top
-  le_top x := by cases x <;> decide
-  bot := bot
-  bot_le x := by cases x <;> decide
-  sSup := sSupFn
-  isLUB_sSup s := by
-    refine ⟨fun x hx ↦ ?_, fun y hy ↦ ?_⟩
-    · cases x <;> dsimp only [sSupFn] <;> split_ifs <;> simp_all [le]
-    · cases y <;> dsimp only [sSupFn] <;> split_ifs <;>
-        first
-        | decide
-        | (have h1 := hy ‹_›; simp [le] at h1)
-        | (rcases ‹_ ∧ _› with ⟨h1, h2⟩; have h1' := hy h1; have h2' := hy h2; simp [le] at h1' h2')
-  sInf := sInfFn
-  isGLB_sInf s := by
-    refine ⟨fun x hx ↦ ?_, fun y hy ↦ ?_⟩
-    · cases x <;> dsimp only [sInfFn] <;> split_ifs <;> simp_all [le]
-    · cases y <;> dsimp only [sInfFn] <;> split_ifs <;>
-        first
-        | decide
-        | (have h1 := hy ‹_›; simp [le] at h1)
-        | (rcases ‹_ ∧ _› with ⟨h1, h2⟩; have h1' := hy h1; have h2' := hy h2; simp [le] at h1' h2')
-
-theorem not_isLocale : ¬ IsLocale DiamondM3 := by
-  rw [isLocale_iff_sSup_inf_eq]
-  intro hDist
-  have h := hDist ({a, b} : Set DiamondM3) c
-  have hLHS : sSup ((· ⊓ c) '' ({a, b} : Set DiamondM3)) = bot := by
-    have hImg : (· ⊓ c) '' ({a, b} : Set DiamondM3) = {bot} := by
-      ext x
-      simp only [Set.mem_image, Set.mem_insert_iff, Set.mem_singleton_iff]
-      constructor
-      · rintro ⟨y, rfl | rfl, rfl⟩ <;> rfl
-      · rintro rfl; exact ⟨a, Or.inl rfl, rfl⟩
-    rw [hImg, sSup_singleton]
-  have hRHS : sSup ({a, b} : Set DiamondM3) ⊓ c = c := by rw [sSup_pair]; rfl
-  rw [hLHS, hRHS] at h
-  cases h
-
-end DiamondM3
+open HigherToposTheory.ZeroTopoiLocalesExamples (DiamondM3)
 
 abbrev diamondM3SSet : SSet.{1} := (SSet.uliftFunctor.{1, 0}).obj (nerve DiamondM3)
 
@@ -412,6 +281,14 @@ theorem diamondM3_presentable_zeroCat_fails_all_four :
           categoricalEquivalences e) :=
     fun h2 ↦ hNot3 (isLiteralZeroTopos_of_exists_infinityTopos h2)
   exact ⟨h0, hPres, hNot1, hNot2, hNot3, hNot4⟩
+
+/-- Remark 6.4.2.2 (first sentence) applied to the diamond: `ulift (nerve DiamondM3)` is
+essentially small. -/
+theorem diamondM3_isEssentiallySmallQuasicategory :
+    IsEssentiallySmallQuasicategory.{0, 1} diamondM3SSet :=
+  isEssentiallySmallQuasicategory_of_isPresentableQuasicategory_zero
+    diamondM3_presentable_zeroCat_fails_all_four.1
+    diamondM3_presentable_zeroCat_fails_all_four.2.1
 
 end
 

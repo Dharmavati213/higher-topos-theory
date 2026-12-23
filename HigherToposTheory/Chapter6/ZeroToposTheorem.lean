@@ -324,6 +324,15 @@ theorem essentiallySmall_of_isPresentableQuasicategory_zero
   exact small_of_injective (f := fun x ↦ ((e.hom.app d x).down)) fun x y h ↦
     (ConcreteCategory.bijective_of_isIso (e.hom.app d)).1 (ULift.ext h)
 
+/-- **HTT Remark 6.4.2.2, first sentence**, in the Book's essential-smallness predicate: every
+presentable `0`-category `X : SSet.{u + 1}` is essentially `u`-small. -/
+theorem isEssentiallySmallQuasicategory_of_isPresentableQuasicategory_zero
+    {X : SSet.{u + 1}} [X.Quasicategory] (h0 : IsNCategory 0 X)
+    (hPres : IsPresentableQuasicategory.{u, u + 1} X) :
+    IsEssentiallySmallQuasicategory.{u, u + 1} X :=
+  ⟨X, essentiallySmall_of_isPresentableQuasicategory_zero h0 hPres, inferInstance, 𝟙 X,
+    categoricalEquivalences.id_mem X⟩
+
 /-! ### Section 2: Universal small colimits on presentable 0-categories -/
 
 /-- A `u`-small complete lattice nerve in `SSet.{u + 1}` has pullbacks, so target evaluation on
@@ -2503,33 +2512,6 @@ def canonicalLocaleClosedOrderIso (U : Type u) [Order.Frame U] :
   · intro h x hx
     exact hx.trans h
 
-private def nerveIsoOfOrderIso {A B : Type u} [PartialOrder A] [PartialOrder B] (e : A ≃o B) :
-    nerve A ≅ nerve B where
-  hom := nerveMap e.monotone.functor
-  inv := nerveMap e.symm.monotone.functor
-  hom_inv_id := by
-    let F : Cat.of A ⟶ Cat.of B := Cat.Hom.ofFunctor e.monotone.functor
-    let G : Cat.of B ⟶ Cat.of A := Cat.Hom.ofFunctor e.symm.monotone.functor
-    change nerveFunctor.map F ≫ nerveFunctor.map G = 𝟙 (nerveFunctor.obj (Cat.of A))
-    rw [← CategoryTheory.Functor.map_comp]
-    have h : F ≫ G = 𝟙 (Cat.of A) := by
-      apply Cat.Hom.ext
-      exact CategoryTheory.Functor.ext (fun x ↦ e.left_inv x) (fun x y _ ↦ by
-        dsimp [F, G]
-        exact Subsingleton.elim _ _)
-    rw [h, CategoryTheory.Functor.map_id]
-  inv_hom_id := by
-    let F : Cat.of A ⟶ Cat.of B := Cat.Hom.ofFunctor e.monotone.functor
-    let G : Cat.of B ⟶ Cat.of A := Cat.Hom.ofFunctor e.symm.monotone.functor
-    change nerveFunctor.map G ≫ nerveFunctor.map F = 𝟙 (nerveFunctor.obj (Cat.of B))
-    rw [← CategoryTheory.Functor.map_comp]
-    have h : G ≫ F = 𝟙 (Cat.of B) := by
-      apply Cat.Hom.ext
-      exact CategoryTheory.Functor.ext (fun x ↦ e.right_inv x) (fun x y _ ↦ by
-        dsimp [F, G]
-        exact Subsingleton.elim _ _)
-    rw [h, CategoryTheory.Functor.map_id]
-
 /-- **HTT Theorem 6.4.2.1, implication `(3) → (1)`.** Every `0`-topos `X : SSet.{u + 1}` is
 categorically equivalent to `Shv_{≤ -1}(C, J)` for a small `0`-category `C` admitting finite
 limits equipped with a Grothendieck topology `J`. -/
@@ -2554,7 +2536,7 @@ theorem exists_subterminalGrothendieckSheaves_of_isLiteralZeroTopos
       (nerve (Set.range (grothendieckTopologyNucleus J))) ≅
       (SSet.uliftFunctor.{u + 1, u}).obj (nerve U) :=
     (SSet.uliftFunctor.{u + 1, u}).mapIso
-      (nerveIsoOfOrderIso (canonicalLocaleClosedOrderIso U).symm)
+      (NecklaceCubes.nerveIsoOfOrderIso (canonicalLocaleClosedOrderIso U).symm)
   let eShvU : (subterminalGrothendieckSheaves J).toSSet ⟶
       (SSet.uliftFunctor.{u + 1, u}).obj (nerve U) :=
     eShv ≫ eOrd.hom
@@ -2569,16 +2551,19 @@ theorem exists_subterminalGrothendieckSheaves_of_isLiteralZeroTopos
 
 /-! ### Section 5: Characterization of 0-topoi (HTT Theorem 6.4.2.1) -/
 
-/-- **HTT Theorem 6.4.2.1 (unconditional core equivalence `(1) ↔ (3) ↔ (4)` plus locale
+/-- **HTT Theorem 6.4.2.1 (unconditional part: `(1) ↔ (3) ↔ (4)` plus locale
 characterization).** For any presentable `0`-category `X : SSet.{u + 1}`, the following are
-unconditionally equivalent:
-1. `X` is equivalent to `Shv_{≤ -1}(C, J)` for a small `0`-category `C` with finite limits and a
-   Grothendieck topology `J`;
-2. `X` is a `0`-topos (`IsLiteralZeroTopos X`);
-3. `u`-small colimits in `X` are universal (`HasSmallUniversalColimits.{u + 1, u} X`);
-4. `X` is equivalent to the universe-lifted nerve of a `u`-small locale.
+unconditionally equivalent (numbered as in HTT; condition `(2)` is omitted here, and `(L)` is the
+locale characterization of Corollary 6.4.2.6):
+* `(1)` `X` is equivalent to `Shv_{≤ -1}(C, J)` for a small `0`-category `C` with finite limits
+  and a Grothendieck topology `J`;
+* `(3)` `X` is a `0`-topos (`IsLiteralZeroTopos X`);
+* `(4)` `u`-small colimits in `X` are universal (`HasSmallUniversalColimits.{u + 1, u} X`);
+* `(L)` `X` is equivalent to the universe-lifted nerve of a `u`-small locale.
 
-Furthermore, `(2) → (3)` (`isLiteralZeroTopos_of_exists_infinityTopos`) holds unconditionally. -/
+The list entries appear in this order. HTT's condition `(2)` (equivalence with `τ_{≤ -1} Y` for an
+`∞`-topos `Y`) implies `(3)` unconditionally (`isLiteralZeroTopos_of_exists_infinityTopos`); the
+four-way statement including `(2)` is `zeroTopos_theorem_6421_tfae`. -/
 theorem zeroTopos_unconditional_tfae {X : SSet.{u + 1}} [X.Quasicategory]
     (hPres : IsPresentableQuasicategory.{u, u + 1} X) (h0 : IsNCategory 0 X) :
     List.TFAE

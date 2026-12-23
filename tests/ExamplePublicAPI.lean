@@ -1485,6 +1485,7 @@ example : List Lean.Name :=
   , ``HigherToposTheory.isLocallySmallQuasicategory_of_small
   , ``HigherToposTheory.isPresentableQuasicategory_iff_exists_completeLattice
   , ``HigherToposTheory.essentiallySmall_of_isPresentableQuasicategory_zero
+  , ``HigherToposTheory.isEssentiallySmallQuasicategory_of_isPresentableQuasicategory_zero
   , ``HigherToposTheory.hasSmallUniversalColimits_nerve_ulift_iff_isLocale
   , ``HigherToposTheory.hasSmallUniversalColimits_iff_isLiteralZeroTopos_of_presentable_zeroCat
   , ``HigherToposTheory.exists_restricted_leftExactLocalization_truncatedObjects
