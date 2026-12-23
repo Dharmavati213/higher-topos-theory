@@ -1543,3 +1543,27 @@ example : List Lean.Name :=
     ``HigherToposTheory.ProperGeometricMorphisms.isProperGeometricMorphism_id,
     ``HigherToposTheory.ProperGeometricMorphisms.isProperGeometricMorphism_of_isPullbackSquare,
     ``HigherToposTheory.ProperGeometricMorphisms.isProperGeometricMorphism_iff_of_areHomotopic]
+
+-- ProperGeometricMorphismStability (HTT Proposition 7.3.1.6)
+example : List Lean.Name :=
+  [``HigherToposTheory.pushPullTransform_conj,
+    ``HigherToposTheory.isLeftAdjointable_conj,
+    ``HigherToposTheory.pasteHorizontalIso,
+    ``HigherToposTheory.isLeftAdjointable_pasteHorizontalIso,
+    ``HigherToposTheory.isLeftAdjointable_of_isEquivalence_vertical_of_adjunction,
+    ``HigherToposTheory.isLeftAdjointable_of_isEquivalence_vertical_of_adjunction_top,
+    ``HigherToposTheory.ProperGeometricMorphisms.prismTopSquare,
+    ``HigherToposTheory.ProperGeometricMorphisms.prismBottomSquare,
+    ``HigherToposTheory.ProperGeometricMorphisms.prismOuterSquare,
+    ``HigherToposTheory.ProperGeometricMorphisms.IsCoherentToposPrism,
+    ``HigherToposTheory.ProperGeometricMorphisms.isLeftAdjointableToposSquare_prismOuterSquare,
+    ``HigherToposTheory.ProperGeometricMorphisms.ToposPrismCoherence,
+    ``HigherToposTheory.ProperGeometricMorphisms.gridTopRectangle,
+    ``HigherToposTheory.ProperGeometricMorphisms.gridBottomRectangle,
+    ``HigherToposTheory.ProperGeometricMorphisms.gridOuterRectangle,
+    ``HigherToposTheory.ProperGeometricMorphisms.gridLeftPrism,
+    ``HigherToposTheory.ProperGeometricMorphisms.leftSquareInclusion_comp_gridTopRectangle,
+    ``HigherToposTheory.ProperGeometricMorphisms.leftSquareInclusion_comp_gridBottomRectangle,
+    ``HigherToposTheory.ProperGeometricMorphisms.leftSquareInclusion_comp_gridOuterRectangle,
+    ``HigherToposTheory.ProperGeometricMorphisms.HasCompositionGrids,
+    ``HigherToposTheory.ProperGeometricMorphisms.isProperGeometricMorphism_comp]
