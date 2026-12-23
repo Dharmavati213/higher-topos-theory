@@ -525,6 +525,68 @@ theorem isFactorizationSystem_saturatedClosure {C : SSet.{max v w}} [C.Quasicate
     exact hg f hf
   · exact mem_rightOrthogonal_comp σ (mem_rightOrthogonal_of_isEquivalenceEdge h₂) h₀
 
+namespace SaturatedFactorization
+
+/-- Every object of an accessible quasicategory is compact for some small regular cardinal. -/
+private theorem exists_isKappaCompactObject {C : SSet.{max v w}} [C.Quasicategory]
+    (hC : IsAccessibleQuasicategory.{w, max v w} C)
+    (hC' : PresheafAmbient.AdmitsSmallColimits.{w, max v w} C) (x : C _⦋0⦌) :
+    ∃ κ : Cardinal.{w}, IsKappaCompactObject.{max v w, w, w} κ x := by
+  obtain ⟨κ, -, B, _, _, f, -, hf, hgen⟩ := hC.2
+  obtain ⟨K, hK, hKf, d, c, hcd, hc, ⟨e⟩⟩ := hgen x
+  have : Small.{w} K.N := by
+    have (n : ℕ) : Small.{w} (K _⦋n⦌) := hK (op ⦋n⦌)
+    refine small_of_injective (β := Σ n : ℕ, K _⦋n⦌) (f := fun s ↦ ⟨s.dim, s.simplex⟩) ?_
+    intro s₁ s₂ h
+    obtain ⟨n₁, x₁, rfl⟩ := s₁.mk_surjective
+    obtain ⟨n₂, x₂, rfl⟩ := s₂.mk_surjective
+    obtain rfl : n₁ = n₂ := congrArg Sigma.fst h
+    obtain rfl : x₁ = x₂ := Subtype.ext (eq_of_heq (Sigma.mk.inj h).2)
+    rfl
+  let τ : Cardinal.{w} := Order.succ (max (max Cardinal.aleph0 κ) (Cardinal.mk (Shrink.{w} K.N)))
+  have hτ : τ.IsRegular := Cardinal.isRegular_succ ((le_max_left _ _).trans (le_max_left _ _))
+  have hκτ : κ ≤ τ := ((le_max_right _ _).trans (le_max_left _ _)).trans (Order.le_succ _)
+  have hKτ : HasCardinalLT K.N (Cardinal.lift.{max v w} τ) := by
+    rw [hasCardinalLT_lift_iff, HasCardinalLT,
+      Cardinal.lift_mk_eq'.2 ⟨equivShrink.{w} K.N⟩, Cardinal.lift_lt]
+    exact (le_max_right _ _).trans_lt (Order.lt_succ _)
+  refine ⟨τ, IsKappaCompactObject.of_iso e (isKappaCompactObject_lift_iff.{_, _, _, max v w}.1 ?_)⟩
+  have h := IsKappaCompactObject.of_isColimitDiagram.{max v w, w} (κ := Cardinal.lift.{max v w} τ)
+    ⟨inferInstance, hτ.lift, fun _ p ↦ hC' p⟩ hKτ c hc fun k ↦ by
+      rw [hcd]
+      exact isKappaCompactObject_lift_iff.2 ((hf _).of_le hτ hκτ)
+  exact h
+
+end SaturatedFactorization
+
+/-- **HTT Proposition 5.5.5.7.** -/
+theorem IsPresentableQuasicategory.isFactorizationSystem_of_isSmallGeneratedSaturated
+    {C : SSet.{max v w}} [C.Quasicategory] (hC : IsPresentableQuasicategory.{w, max v w} C)
+    {S : Set ((Δ[1] : SSet.{max v w}) ⟶ C)} (hS : IsSmallGeneratedSaturated.{max v w, w} S) :
+    IsFactorizationSystem S (rightOrthogonal S) := by
+  obtain ⟨T, _, -, rfl⟩ := hS
+  choose κ hκ using SaturatedFactorization.exists_isKappaCompactObject.{v, w} hC.1 hC.2
+  let I := Shrink.{w} (T × (Δ[1] : SSet.{max v w}) _⦋0⦌)
+  let g (i : I) : Cardinal.{w} :=
+    κ (((equivShrink _).symm i).1.val.app (op ⦋0⦌) ((equivShrink _).symm i).2)
+  let τ : Cardinal.{w} := Order.succ (max Cardinal.aleph0 (Cardinal.sum g))
+  have hτ : τ.IsRegular := Cardinal.isRegular_succ (le_max_left _ _)
+  rw [rightOrthogonal_saturatedClosure.{max v w, w} hC.2]
+  refine isFactorizationSystem_saturatedClosure.{v, w} hC.2 hC.1.1 hτ T fun f hf i ↦
+    (hκ _).of_le hτ (le_trans ?_ ((le_max_right _ _).trans (Order.le_succ _)))
+  have h := Cardinal.le_sum g (equivShrink _ (⟨f, hf⟩, i))
+  simpa only [g, Equiv.symm_apply_apply] using h
+
+/-- **HTT Corollary 5.5.5.8.** -/
+theorem IsPresentableQuasicategory.mem_iff_of_isSmallGeneratedSaturated
+    {C : SSet.{max v w}} [C.Quasicategory] (hC : IsPresentableQuasicategory.{w, max v w} C)
+    {S : Set ((Δ[1] : SSet.{max v w}) ⟶ C)} (hS : IsSmallGeneratedSaturated.{max v w, w} S)
+    (σ : (Δ[2] : SSet.{max v w}) ⟶ C) (hf : stdSimplex.δ (2 : Fin 3) ≫ σ ∈ S) :
+    stdSimplex.δ (0 : Fin 3) ≫ σ ∈ S ↔ stdSimplex.δ (1 : Fin 3) ≫ σ ∈ S := by
+  have h := (hC.isFactorizationSystem_of_isSmallGeneratedSaturated hS).left_eq_leftOrthogonal
+  rw [h] at hf ⊢
+  exact mem_leftOrthogonal_triangle_iff σ hf
+
 end
 
 end HigherToposTheory
