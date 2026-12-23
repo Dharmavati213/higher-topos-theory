@@ -1477,3 +1477,21 @@ example : List Lean.Name :=
     ``isRightAnodyne_of_section_fixedHomotopy,
     ``exists_fiberwiseHomotopy_section_not_leftAnodyne,
     ``exists_fiberwiseHomotopy_section_not_rightAnodyne]
+
+-- EnrichedDiagramClassesComplete (HTT Definition A.3.3.1)
+example : List Lean.Name := [
+  ``EnrichedFunctorCategory.injectiveCofibrations_iff,
+  ``EnrichedFunctorCategory.projectiveFibrations_iff,
+  ``EnrichedFunctorCategory.diagramWeakEquivalences_iff,
+  ``EnrichedFunctorCategory.injectiveFibrations_iff,
+  ``EnrichedFunctorCategory.projectiveCofibrations_iff,
+  ``EnrichedFunctorCategory.injectiveTrivialCofibrations_eq,
+  ``EnrichedFunctorCategory.projectiveTrivialFibrations_eq,
+  ``EnrichedFunctorCategory.projectiveCofibrations_le_injectiveCofibrations,
+  ``EnrichedFunctorCategory.projectiveTrivialCofibrations_le_injectiveTrivialCofibrations,
+  ``EnrichedFunctorCategory.injectiveTrivialFibrations_le_projectiveTrivialFibrations,
+  ``EnrichedFunctorCategory.projectiveModel_classes_eq,
+  ``EnrichedFunctorCategory.injectiveModel_classes_eq,
+  ``EnrichedFunctorCategory.identity_quillenEquivalence_enrichedDiagramModels,
+  ``EnrichedFunctorCategory.exists_enrichedDiagramModelStructures_classes,
+  ``EnrichedFunctorCategory.exists_enrichedDiagramRestrictionQuillen_classes]
