@@ -4,6 +4,7 @@ public import HigherToposTheory.Chapter7.SieveSubobjects
 public import HigherToposTheory.Chapter1.HomotopyCategoryUniverseLift
 public import HigherToposTheory.Chapter5.PrintedYonedaFullFaithfulness
 public import Mathlib.CategoryTheory.Sites.Sieves.Presheaf
+public import Mathlib.CategoryTheory.RestrictedYoneda
 import HigherToposTheory.Chapter7.InfinityToposConnectivity
 
 /-!
@@ -61,7 +62,7 @@ def homotopyYonedaFullyFaithful (C : SSet.{u}) [C.Quasicategory] :
 representable image of the homotopy category of `C`. -/
 @[expose] def restrictedHom (C : SSet.{u}) : (presheaves C).HomotopyCategory ⥤
     (C.HomotopyCategoryᵒᵖ ⥤ Type (u + 1)) :=
-  yoneda ⋙ (Functor.whiskeringLeft _ _ _).obj (homotopyYoneda C).op
+  CategoryTheory.Presheaf.restrictedYoneda (homotopyYoneda C)
 
 /-- On a representable, restricted Hom is canonically the ordinary Yoneda presheaf, with its
 values lifted to the ambient universe. -/
