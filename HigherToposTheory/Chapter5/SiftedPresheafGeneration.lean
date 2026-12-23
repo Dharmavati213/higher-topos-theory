@@ -43,7 +43,9 @@ simplicial resolution of HTT Lemma 5.5.8.13 to a simplicial object of the requir
 The Book defines `Ind(C)` by filteredness of the classified right fibration
 (`HigherToposTheory.indObjects`). That its objects are the small filtered colimits of representable
 presheaves is HTT Corollary 5.3.5.4, which is not proved here. We therefore use the second
-description, `IsFilteredColimitOfRepresentables`.
+description, `IsFilteredColimitOfRepresentables`. The module
+`HigherToposTheory.Chapter5.IndObjectResolutions` identifies the two descriptions and states the
+lemma for simplicial objects of `Ind(C)`.
 
 The first section has general lemmas on colimit cones: the apex of a colimit cone depends, up to
 isomorphism, only on the homotopy class of the base, and it can be replaced by any isomorphic

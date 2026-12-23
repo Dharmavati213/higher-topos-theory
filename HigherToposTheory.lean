@@ -949,6 +949,7 @@ public import HigherToposTheory.Chapter5.LocalizationMorphismColimits
 public import HigherToposTheory.Chapter5.ProductPreservingPresheaves
 public import HigherToposTheory.Chapter5.ProductPreservingLocalization
 public import HigherToposTheory.Chapter5.SiftedPresheafGeneration
+public import HigherToposTheory.Chapter5.IndObjectResolutions
 public import HigherToposTheory.Chapter5.LeftKanExtensionComparison
 public import HigherToposTheory.Chapter5.HomotopyReflection
 public import HigherToposTheory.Chapter5.GeneratedCocompletion
