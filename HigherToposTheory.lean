@@ -119,6 +119,7 @@ public import HigherToposTheory.Chapter1.EnrichedDiagramQuillenRestriction
 public import HigherToposTheory.Chapter1.EnrichedDiagramCofibrationGeneration
 public import HigherToposTheory.Chapter1.EnrichedDiagramQuillenPostcomposition
 public import HigherToposTheory.Chapter1.EnrichedRightKanHomTest
+public import HigherToposTheory.Chapter1.LocallyFibrantRepresentedKan
 public import HigherToposTheory.Chapter1.EndpointChain
 public import HigherToposTheory.Chapter1.CoherentPosetHom
 public import HigherToposTheory.Chapter1.TopologicalNerve
