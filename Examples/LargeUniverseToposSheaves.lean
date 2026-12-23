@@ -16,7 +16,7 @@ This file provides non-vacuous positive and negative witnesses consuming
 2. **Non-identity geometric morphism witness**: the ordinary adjunction
    `const 0 : Fin 2 ⥤ Fin 1 ⊣ const 1 : Fin 1 ⥤ Fin 2` yields an explicit non-identity
    geometric morphism `f : GeometricMorphism.{0, 1} P(N(Fin 2)) P(N(Fin 1))` between
-   non-equivalent presheaf ∞-topoi and an unconditional induced geometric morphism
+   presheaf ∞-topoi on nerves with distinct vertex cardinalities (`2 ≠ 1`) and an unconditional induced geometric morphism
    `F : GeometricMorphism.{1, 2} Shv_{Ŝ}(P(N(Fin 2))) Shv_{Ŝ}(P(N(Fin 1)))` with
    `F.pushforward = largeDirectImage f` and `j ≫ F.inverseImage ≃ U(f.inverseImage) ≫ j`.
 3. **Negative contrast**: the constant presheaf at the empty Kan complex `emptySpace.{1}` on

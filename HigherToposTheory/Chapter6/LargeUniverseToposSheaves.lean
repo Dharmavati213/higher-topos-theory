@@ -86,13 +86,19 @@ Given a quasicategory (in particular an ∞-topos) `X : SSet.{u + 1}` in univers
     `(u + 1)`-small limits (`preservesSmallLimits_largeDirectImage`, `isLeftExact_largeDirectImage`),
     and compatible with `smallToLargeSheaves` and `f.pushforward`
     (`areHomotopic_largeDirectImage_smallToLargeSheaves`).
-  - **Unconditional Remark 6.3.5.18 for essential geometric morphisms** (`f_! ⊣ f^*`, including
-    étale geometric morphisms and adjunctions between presheaf ∞-topoi):
-    `largeInverseImageOfLeftAdjoint`, `isQuasicategoryLeftAdjoint_largeInverseImageOfLeftAdjoint`,
-    `isLeftExact_largeInverseImageOfLeftAdjoint`,
-    `areHomotopic_smallToLargeSheaves_largeInverseImageOfLeftAdjoint`,
-    `largeGeometricMorphismOfLeftAdjoint`, `presheafGeometricMorphismOfAdjunction`, and
-    `exists_largeGeometricMorphism_of_adjunction`.
+  - **Essential geometric morphisms** (`f_! ⊣ f^*`, including étale geometric morphisms and
+    adjunctions between presheaf ∞-topoi): the explicit left-exact left adjoint
+    `largeInverseImageOfLeftAdjoint`, adjunction
+    `isQuasicategoryLeftAdjoint_largeInverseImageOfLeftAdjoint`, left exactness
+    `isLeftExact_largeInverseImageOfLeftAdjoint`, and Yoneda square
+    `areHomotopic_smallToLargeSheaves_largeInverseImageOfLeftAdjoint` are proved unconditionally;
+    `largeGeometricMorphismOfLeftAdjoint` packages these into a `GeometricMorphism` assuming
+    `largeSheaves X` and `largeSheaves Y` are `(u + 1)`-∞-topoi (discharged unconditionally for
+    presheaf ∞-topoi in `presheafGeometricMorphismOfAdjunction` and
+    `exists_largeGeometricMorphism_of_adjunction`).
+
+Note on concurrent PRs: PR `#1442` also defines `PreservesSmallLimits` and `Shv_{Ŝ}(X)` with
+pointwise limits.
   - **Arbitrary ∞-topoi & presentation assembly**:
     `largeSheavesPresentationRes`, `largeSheavesPresentationRes_isFullyFaithful`,
     `areHomotopic_smallToLargeSheaves_presentationRes`,
@@ -1891,10 +1897,11 @@ theorem isInfinityTopos_largeSheaves_of_accessibleLocalization {C : SSet.{u}} [C
   exact isInfinityTopos_of_presheafEquivalence (categoricalEquivalences.of_isIso e.hom)
     hLHat hFF hLeftExact hτ hCont
 
-/-- **HTT Remark 6.3.5.17(b) assembly from any reflection `LHat ⊣ largeSheavesPresentationRes hAdj`.**
-Whenever `largeSheavesPresentationRes hAdj` admits a left adjoint `LHat`, the square
-`presheavesValueLift ≫ LHat ≃ U(L₀) ≫ smallToLargeSheaves X` commutes up to homotopy, and
-consequently `smallToLargeSheaves X` preserves all `u`-small colimits. -/
+/-- **HTT Remark 6.3.5.17(b) assembly from a reflection `LHat ⊣ largeSheavesPresentationRes hAdj`
+with a commuting square.**
+Given a left adjoint `LHat` to `largeSheavesPresentationRes hAdj` together with the hypothesis
+`hSq` that `presheavesValueLift ≫ LHat ≃ U(L₀) ≫ smallToLargeSheaves X` commutes up to homotopy,
+`smallToLargeSheaves X` preserves all `u`-small colimits. -/
 theorem preservesSmallColimits_smallToLargeSheaves_of_leftAdjoint {C : SSet.{u}} [C.Quasicategory]
     {X : SSet.{u + 1}} [X.Quasicategory]
     {L₀ : printedPresheaves C ⟶ X} {R₀ : X ⟶ printedPresheaves C}
