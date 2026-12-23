@@ -1488,6 +1488,21 @@ example : List Lean.Name :=
   , ``presheaves_admitsSmallColimits
   , ``presheaves_hasSmallUniversalColimits
   , ``presheaves_hasCartesianArrowPushouts
+-- JardineLocalModelStructure
+open HigherToposTheory.LocalModelStructure in
+example : List Lean.Name :=
+  [ ``exists_localModelStructure
+  , ``exists_localModelStructure_of_pushoutStable
+  , ``localEquivalencesPushoutStable
+  , ``IsLocalEquivalence
+  , ``localEquivalences
+  , ``isLocalEquivalence_of_anodyne
+  , ``kanComplex_arrowHornColim_terminal
+  , ``arrowHornColim
+  , ``arrowHornInfIncl
+  , ``anodyne_arrowHornInfIncl
+  , ``diagramSimplicialEnrichment
+  , ``isPerfectMorphismClass_localEquivalences
   ]
 
 -- IndKanExtension (HTT Lemma 5.3.5.8)
