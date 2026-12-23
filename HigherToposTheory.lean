@@ -371,6 +371,7 @@ public import HigherToposTheory.Chapter2.RightMappingGeometricCounit
 public import HigherToposTheory.Chapter2.RightMappingQuillenEquivalence
 public import HigherToposTheory.Chapter2.HFinalContractibility
 public import HigherToposTheory.Chapter1.TopologicalHomotopyProducts
+public import HigherToposTheory.Chapter1.HomotopyRepresenters
 public import HigherToposTheory.Chapter2.CategoricalEquivalenceComparison
 public import HigherToposTheory.Chapter2.RelativeCones
 public import HigherToposTheory.Chapter2.RelativeRightConeBaseChange
