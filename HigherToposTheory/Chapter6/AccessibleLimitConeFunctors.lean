@@ -13,6 +13,8 @@ import HigherToposTheory.Chapter6.PresentableFullSubcategories
 import HigherToposTheory.Chapter6.SliceTopoi
 import HigherToposTheory.Chapter7.FilteredDiagonalBaseChange
 import HigherToposTheory.Chapter7.ToposFilteredColimits
+import all HigherToposTheory.Chapter5.FilteredSpaceColimits
+import all HigherToposTheory.Chapter5.LocallySmallQuasicategories
 
 /-!
 # Functors to an ∞-topos which send given cones to limit cones
@@ -65,7 +67,7 @@ theorem IsInfinityTopos.functorSimplicialSet_of_small {X : SSet.{u + 1}}
     (categoricalEquivalences.of_isIso _) (categoricalEquivalences_uliftFunctor_map
       (innerAnodyneExtensions_smallQuasicategoryReplacementUnit S).categoricalEquivalence)
   have := functorSimplicialSet_quasicategory K X
-  exact (isInfinityTopos_functorSimplicialSet_ulift hX R).of_categoricalEquivalences
+  exact (FilteredDiagonalBaseChange.isInfinityTopos_functorSimplicialSet_ulift hX R).of_categoricalEquivalences
     ((categoricalEquivalences_iff_pre f).1 hf X)
 
 /-- Restriction of functors along a map commutes with all small colimits. -/
@@ -77,7 +79,10 @@ theorem preservesSmallColimits_pre {A B D : SSet.{v}} [D.Quasicategory]
     hD (K := K) _).2 fun s ↦ ?_
   have h := (isColimitDiagram_functorSimplicialSet_iff c fun s ↦ hD (K := K) _).1 hc
     (f.app (op ⦋0⦌) s)
-  exact h
+  have h' : (c ≫ (pre f).app D) ≫ (evalAtVertex s D : (ihom A).obj D ⟶ D) =
+      c ≫ evalAtVertex (f.app (op ⦋0⦌) s) D := by
+    rw [Category.assoc, evalAtVertex_pre]
+  exact (congrArg IsColimitDiagram h').mpr h
 
 private theorem exists_limitCone {C : SSet.{v}} (hC : AdmitsFiniteColimits C.op)
     {K : SSet.{v}} [K.Finite] (p : K ⟶ C) : ∃ q : simplicialLeftCone K ⟶ C,
@@ -105,9 +110,74 @@ theorem IsInfinityTopos.isIndAccessible_fullSubcategory_and_isAccessibleFunctor_
   have hXc : AdmitsSmallColimits.{u} X := hX.admitsSmallColimits
   have (j : J) : ((ihom (simplicialLeftCone (K j))).obj X).Quasicategory :=
     functorSimplicialSet_quasicategory _ _
-  have (j : J) := exists_fixedShapeLimitCompletion (K := K j) (C := X)
-    fun f ↦ exists_limitCone hX.admitsFiniteColimits_op f
-  sorry
+  have (j : J) : FunctorToTypes.Small.{u} (simplicialLeftCone (K j)) := by
+    have h₀ (n) : Finite ((Δ[0] : SSet.{u + 1}).obj n) := inferInstance
+    have h₁ (n) : Finite ((K j).obj n) := inferInstance
+    exact smallJoin (fun n ↦ @Countable.toSmall _ (h₀ n).to_countable)
+      fun n ↦ @Countable.toSmall _ (h₁ n).to_countable
+  let Q (j : J) : ObjectProperty ((ihom (simplicialLeftCone (K j))).obj X).HomotopyCategory :=
+    limitConeObjects (K j) X
+  have hL (j : J) : ∃ L : (ihom (simplicialLeftCone (K j))).obj X ⟶
+      (fullSubcategory _ (Q j) : SSet.{u + 1}),
+      IsQuasicategoryLeftAdjoint L (fullSubcategory _ (Q j)).ι := by
+    obtain ⟨_, _, _, _, _, _, _, _, _, h⟩ := exists_fixedShapeLimitCompletion (K := K j) (C := X)
+      fun f ↦ exists_limitCone hX.admitsFiniteColimits_op f
+    exact ⟨_, h⟩
+  choose L adj using hL
+  have (j : J) : (Q j).IsClosedUnderIsomorphisms := by
+    obtain ⟨s, _, _, _, _, _, _, _, h, _⟩ := exists_fixedShapeLimitCompletion (K := K j) (C := X)
+      fun f ↦ exists_limitCone hX.admitsFiniteColimits_op f
+    change (limitConeObjects (K j) X).IsClosedUnderIsomorphisms
+    rw [← h]
+    infer_instance
+  refine isIndAccessible_fullSubcategory_and_isAccessibleFunctor_ι_of_reflective hE
+    (fun j ↦ isIndAccessible_iff.2
+      (hX.functorSimplicialSet_of_small (simplicialLeftCone (K j))).isPresentableQuasicategory.1)
+    (Φ := fun j ↦ Φ ≫ (pre (c j)).app X) (Q := Q) (fun j ↦ ⟨hΦ.1, ?_⟩) adj
+    (fun j ↦ ⟨Cardinal.aleph0, Cardinal.isRegular_aleph0, fun {I} _ hI q hq hb ↦ ?_⟩) fun x ↦ ?_
+  · obtain ⟨κ, h⟩ := hΦ.2
+    exact ⟨κ, ⟨h.domain, inferInstance, fun hK q hq ↦
+      preservesSmallColimits_pre hXc (c j) (q ≫ Φ) (h.preserves_colimit hK q hq)⟩⟩
+  · have hI' : IsFiltered I := by
+      have h := (isKappaFiltered_lift_iff.{u + 1, u, u + 1} I Cardinal.aleph0).2 hI
+      rw [Cardinal.lift_aleph0, ← Cardinal.lift_aleph0.{u, u + 1}] at h
+      exact (isKappaFiltered_lift_iff.{u + 1, u + 1, u} I Cardinal.aleph0).1 h
+    obtain ⟨M⟩ := hX.hasLeftExactFilteredColimits I hI'
+    have hid (f : simplicialLeftCone (K j) ⟶ X) :
+        IsLimitDiagram (𝟙 (simplicialLeftCone (K j)) ≫ f) ↔ IsLimitDiagram f :=
+      iff_of_eq (congrArg IsLimitDiagram (Category.id_comp f))
+    exact (hid _).1 (M.isLimitDiagram_comp_of_pointwise_colimitDiagram (𝟙 _) q
+      (fun x ↦ (isColimitDiagram_functorSimplicialSet_iff q fun s ↦ hXc (K := I) _).1 hq _)
+      fun i ↦ (hid _).2 (hb i))
+  · refine (hP x).trans (forall_congr' fun j ↦ ?_)
+    obtain ⟨f, hf⟩ := (functionSpaceVertexEquiv B X).surjective (Φ.app (op ⦋0⦌) x)
+    have h : (Φ ≫ (pre (c j)).app X).app (op ⦋0⦌) x = functionSpaceVertexEquiv _ X (c j ≫ f) := by
+      rw [← functionSpaceVertexEquiv_pre, hf]
+      rfl
+    rw [h, ← hf, Equiv.symm_apply_apply]
+    exact iff_of_eq (congrArg IsLimitDiagram ((functionSpaceVertexEquiv
+      (simplicialLeftCone (K j)) X).symm_apply_apply (c j ≫ f)).symm)
+
+/-- **Functors to an ∞-topos which send given finite cones to limit cones.** Let `X` be an ∞-topos,
+let `B` be a small simplicial set, and let `c j` be a small family of cones in `B` on finite
+simplicial sets. The functors `B ⟶ X` which send every `c j` to a limit cone form an accessible
+full subcategory of `Fun(B, X)`, whose inclusion is an accessible functor. -/
+theorem IsInfinityTopos.isIndAccessible_functorsSendingToLimitCones {X : SSet.{u + 1}}
+    (hX : IsInfinityTopos.{u, u + 1} X) {B : SSet.{u + 1}} [FunctorToTypes.Small.{u} B]
+    {J : Type u} {K : J → SSet.{u + 1}} [∀ j, (K j).Finite]
+    (c : ∀ j, simplicialLeftCone (K j) ⟶ B) :
+    let P : ObjectProperty ((ihom B).obj X).HomotopyCategory := fun f ↦ ∀ j, IsLimitDiagram
+      (c j ≫ (functionSpaceVertexEquiv B X).symm (HomotopyCategory.objEquiv f))
+    IsIndAccessible.{u} (fullSubcategory _ P : SSet.{u + 1}) ∧
+      AccessibleFunctorsDefinition.IsAccessibleFunctor.{u} (fullSubcategory _ P).ι := by
+  have := hX.quasicategory_ambient
+  have : ((ihom B).obj X).Quasicategory := functorSimplicialSet_quasicategory _ _
+  have hB := (hX.functorSimplicialSet_of_small B).isPresentableQuasicategory
+  have hB' := isIndAccessible_iff.2 hB.1
+  refine hX.isIndAccessible_fullSubcategory_and_isAccessibleFunctor_ι_of_isLimitDiagram hB'
+    (Φ := 𝟙 _) ⟨AccessibleFunctorsDefinition.isAccessible_iff_isIndAccessible.2 hB', _,
+      AccessibleFunctorsDefinition.isSmallKappaContinuous_id
+        ⟨inferInstance, Cardinal.isRegular_aleph0, fun _ d ↦ hB.2 d⟩⟩ c fun _ ↦ Iff.rfl
 
 end
 
