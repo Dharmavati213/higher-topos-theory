@@ -28,16 +28,16 @@ and its underlying topological/simplicial machinery from HTT §7.1.5:
   `presheaf ⊆ const(Δ^V)` on `B` (connected to `CellularOrderedSimplexModel` from HTT Lemma
   7.1.4.1 via `OrderedSupportData.ofCellularModel` and `presheafIsoOfCellularModel`), its relative
   realization `RelativeRealization.obj D.presheaf`, and its barycentric coordinates and charts.
-- **Mapping complexes over a base (`mapOverSimplicialSet`) and locally finite subcomplex
+- **Mapping complexes over a base (`sliceMappingSpace`) and locally finite subcomplex
   (`locallyFiniteMapSubcomplex`)**: The Kan complex `Map_{Top_{/X}}(Z, |F|_X)` and the simplicial
-  subset `Map'_{Top_{/X}}(Z, |F|_X)` cut out by condition `(*)` of HTT Lemma 7.1.5.2.
+  subset `Map⁰_{Top_{/X}}(Z, |F|_X)` cut out by condition `(*)` of HTT Lemma 7.1.5.2.
 - **Assertion (a) of HTT Corollary 7.1.5.5 (`exists_paracompactOpenBasis_lift_locallyFiniteMapVertex`)**:
   For a paracompact Hausdorff space `X` and closed subset `Y ⊆ X`, every vertex of
-  `Map'_{Top_{/X}}(Y, |F|_X)` lifts strictly to a vertex of `Map'_{Top_{/X}}(U, |F|_X)` for some
+  `Map⁰_{Top_{/X}}(Y, |F|_X)` lifts strictly to a vertex of `Map⁰_{Top_{/X}}(U, |F|_X)` for some
   open `F_σ`-neighborhood `U ∈ paracompactOpenBasis X` of `Y`.
 - **Path-component surjectivity (`exists_edge_to_locallyFiniteMapSubcomplex`)**: For any
   paracompact Hausdorff space `Z` over `X`, every vertex of `Map_{Top_{/X}}(Z, |F|_X)` is
-  connected by a `1`-simplex to a vertex of `Map'_{Top_{/X}}(Z, |F|_X)` (the `π₀`-surjectivity
+  connected by a `1`-simplex to a vertex of `Map⁰_{Top_{/X}}(Z, |F|_X)` (the `π₀`-surjectivity
   part of HTT Lemma 7.1.5.2).
 - **HTT Corollary 7.1.5.5**:
   - `exists_open_section_samePathComponent_mapOver`: unconditional extension up to path component
@@ -46,8 +46,12 @@ and its underlying topological/simplicial machinery from HTT §7.1.5:
   - `exists_open_section_samePathComponent_relativeSingularSheaf`: unconditional version in
     `Shv(X)` for `relativeSingularSheaf |F|_X` and its closed-subspace pullback
     `relativeSingularSheaf (|F|_X ×_X Y)`.
-  - `exists_open_section_samePathComponent_of_cellularRepresentation`: full `Shv(X)` statement
-    parameterized by the upstream comparison of HTT Corollary 7.1.4.4 and Proposition 7.1.5.1.
+  - `exists_open_section_samePathComponent_of_cellularRepresentation`: conditional `Shv(X)`
+    transport theorem. Its inputs `iStarF ∈ Shv(Y)` and `u : F ⟶ i_* iStarF` are arbitrary and
+    are related to `F` only through the hypothesis `CellularClosedPullbackRepresentation`; they
+    are not identified here with the inverse image `i^* F` (`sheafPullback`) and the adjunction
+    unit. The exact corollary additionally needs that identification, HTT Corollary 7.1.4.4 and
+    Proposition 7.1.5.1.
 -/
 
 public section
@@ -580,55 +584,15 @@ theorem continuousAt_of_finite_support (D : OrderedSupportData B V)
 
 end OrderedSupportData
 
-/-! ### Section 3: Mapping complexes `Map_{Top_{/X}}(Z, E)` and `Map'_{Top_{/X}}(Z, |F|_X)` -/
+/-! ### Section 3: Mapping complexes `Map_{Top_{/X}}(Z, E)` and `Map⁰_{Top_{/X}}(Z, |F|_X)` -/
 
 section MapOver
 
 variable {X : TopCat.{u}}
 
-/-- An `n`-simplex of `Map_{Top_{/X}}(p, q)`: a continuous map `p.left × |Δⁿ| → q.left` over `X`. -/
-abbrev MapOverSimplex (p q : Over X) (n : SimplexCategory) : Type u :=
-  { f : C(p.left × StdSimplex ℝ (Fin (n.len + 1)), q.left) //
-    ∀ z, q.hom (f z) = p.hom z.1 }
-
-/-- The simplicial mapping space `Map_{Top_{/X}}(p, q)` in `Top/X`. -/
-@[expose, implicit_reducible]
-def mapOverSimplicialSet (p q : Over X) : SSet.{u} where
-  obj n := MapOverSimplex p q n.unop
-  map f := ↾fun s ↦ ⟨s.1.comp ((ContinuousMap.id _).prodMap
-    ⟨_, StdSimplex.continuous_map ℝ f.unop⟩), fun z ↦ s.2 (z.1, z.2.map f.unop)⟩
-  map_id n := by
-    apply ConcreteCategory.hom_ext
-    intro s
-    apply Subtype.ext
-    ext z
-    change s.1 (z.1, z.2.map id) = s.1 z
-    rw [StdSimplex.map_id]
-  map_comp f g := by
-    apply ConcreteCategory.hom_ext
-    intro s
-    apply Subtype.ext
-    ext z
-    change s.1 (z.1, z.2.map (g.unop ≫ f.unop)) =
-      s.1 (z.1, (z.2.map g.unop).map f.unop)
-    rw [StdSimplex.map_map]
-    rfl
-
-/-- Precomposition in the first variable of `mapOverSimplicialSet`. -/
-@[expose] def mapOverRestrict {p₁ p₂ q : Over X} (j : p₁ ⟶ p₂) :
-    mapOverSimplicialSet p₂ q ⟶ mapOverSimplicialSet p₁ q where
-  app _ := ↾fun s ↦ ⟨s.1.comp (j.left.hom.prodMap (ContinuousMap.id _)),
-    fun z ↦ (s.2 (j.left z.1, z.2)).trans (ConcreteCategory.congr_hom (Over.w j) z.1)⟩
-  naturality _ _ _ := rfl
-
-theorem mapOverRestrict_app {p₁ p₂ q : Over X} (j : p₁ ⟶ p₂) (n : SimplexCategoryᵒᵖ)
-    (s : MapOverSimplex p₂ q n.unop) (z : p₁.left × StdSimplex ℝ (Fin (n.unop.len + 1))) :
-    ((mapOverRestrict j).app n s).1 z = s.1 (j.left z.1, z.2) :=
-  rfl
-
-/-- Vertices of `mapOverSimplicialSet p q` are continuous maps `p.left → q.left` over `X`. -/
-def mapOverVertexEquiv (p q : Over X) :
-    (mapOverSimplicialSet p q) _⦋0⦌ ≃ { s : C(p.left, q.left) // ∀ z, q.hom (s z) = p.hom z } where
+/-- Vertices of `sliceMappingSpace p q` are continuous maps `p.left → q.left` over `X`. -/
+@[expose] def mapOverVertexEquiv (p q : Over X) :
+    (sliceMappingSpace p q) _⦋0⦌ ≃ { s : C(p.left, q.left) // ∀ z, q.hom (s z) = p.hom z } where
   toFun v := ⟨v.1.comp ((ContinuousMap.id _).prodMk (ContinuousMap.const _ default)),
     fun z ↦ v.2 (z, default)⟩
   invFun s := ⟨s.1.comp ContinuousMap.fst, fun z ↦ s.2 z.1⟩
@@ -639,17 +603,17 @@ def mapOverVertexEquiv (p q : Over X) :
     exact Prod.ext rfl (Subsingleton.elim _ _))
   right_inv s := Subtype.ext (by ext x; rfl)
 
-/-- Over an open subset `U : Opens X`, `mapOverSimplicialSet` is canonically isomorphic to
+/-- Over an open subset `U : Opens X`, `sliceMappingSpace` is canonically isomorphic to
 `relativeSingularSet`. -/
-def mapOverSimplicialSetOpensIso (U : Opens X) (q : Over X) :
-    mapOverSimplicialSet (Over.mk (Opens.inclusion' U)) q ≅ relativeSingularSet q U where
+@[expose] def mapOverSimplicialSetOpensIso (U : Opens X) (q : Over X) :
+    sliceMappingSpace (Over.mk (Opens.inclusion' U)) q ≅ relativeSingularSet q U where
   hom := { app _ := ↾id, naturality _ _ _ := rfl }
   inv := { app _ := ↾id, naturality _ _ _ := rfl }
   hom_inv_id := rfl
   inv_hom_id := rfl
 
 private def mapOverEvaluate (p q : Over X) (a : p.left) :
-    mapOverSimplicialSet p q ⟶ TopCat.toSSet.obj q.left where
+    sliceMappingSpace p q ⟶ TopCat.toSSet.obj q.left where
   app n := ↾fun s ↦ (q.left.toSSetObjEquiv n).symm
     (s.1.comp ((ContinuousMap.const _ a).prodMk (ContinuousMap.id _)))
   naturality m n f := by
@@ -664,7 +628,7 @@ private def mapOverEvaluate (p q : Over X) (a : p.left) :
     rfl
 
 private theorem singularSimplexEquiv_mapOverEvaluate (p q : Over X) (a : p.left) {n : ℕ}
-    (f : (Δ[n] : SSet.{u}) ⟶ mapOverSimplicialSet p q) (t : StdSimplex ℝ (Fin (n + 1))) :
+    (f : (Δ[n] : SSet.{u}) ⟶ sliceMappingSpace p q) (t : StdSimplex ℝ (Fin (n + 1))) :
     singularSimplexEquiv q.left n (f ≫ mapOverEvaluate p q a) t =
       (SSet.yonedaEquiv f).1 (a, t) := by
   unfold singularSimplexEquiv
@@ -676,8 +640,8 @@ private theorem singularSimplexEquiv_mapOverEvaluate (p q : Over X) (a : p.left)
   rfl
 
 /-- `Map_{Top_{/X}}(p, q)` is a Kan complex for all `p, q ∈ Over X`. -/
-theorem mapOverSimplicialSet_kanComplex (p q : Over X) :
-    SSet.KanComplex (mapOverSimplicialSet p q) := by
+theorem sliceMappingSpace_kanComplex (p q : Over X) :
+    SSet.KanComplex (sliceMappingSpace p q) := by
   apply SSet.KanComplex.iff.2
   intro n i f hf
   let g (a : p.left) (j : Fin (n + 2)) (hj : j ≠ i) := f j hj ≫ mapOverEvaluate p q a
@@ -689,7 +653,7 @@ theorem mapOverSimplicialSet_kanComplex (p q : Over X) :
     intro j hj
     exact (SSet.yonedaEquiv (f j hj)).1.continuous.congr
       (fun z ↦ (singularSimplexEquiv_mapOverEvaluate p q z.1 (f j hj) z.2).symm))
-  let s : (mapOverSimplicialSet p q) _⦋n + 1⦌ := ⟨G, fun z ↦ by
+  let s : (sliceMappingSpace p q) _⦋n + 1⦌ := ⟨G, fun z ↦ by
     obtain ⟨j, hj, t, ht⟩ := hvalues z.1 z.2
     change q.hom (G (z.1, z.2)) = _
     rw [ht, singularSimplexEquiv_mapOverEvaluate]
@@ -698,7 +662,7 @@ theorem mapOverSimplicialSet_kanComplex (p q : Over X) :
   apply Subtype.ext
   ext z
   change (SSet.yonedaEquiv (SSet.stdSimplex.map (SimplexCategory.δ j) ≫
-    (SSet.yonedaEquiv.symm s : (Δ[n + 1] : SSet.{u}) ⟶ mapOverSimplicialSet p q))).1 z = _
+    (SSet.yonedaEquiv.symm s : (Δ[n + 1] : SSet.{u}) ⟶ sliceMappingSpace p q))).1 z = _
   rw [← SSet.yonedaEquiv_naturality, Equiv.apply_symm_apply]
   change G (z.1, z.2.map j.succAbove) = _
   rw [hG, singularSimplexEquiv_mapOverEvaluate]
@@ -709,18 +673,18 @@ each `U_v` contains `tsupport φ_v` and `⋂_{v ∈ V₀} U_v` maps into `U(V₀
 `V₀ ⊆ V`. -/
 @[expose] def SatisfiesLocallyFiniteSupport {B : Set (Opens X)} {V : Type u} [LinearOrder V]
     (D : OrderedSupportData B V) (p : Over X) {n : SimplexCategory}
-    (τ : MapOverSimplex p D.obj n) : Prop :=
+    (τ : SliceMappingSimplex p D.obj n) : Prop :=
   ∃ U : V → Set (p.left × StdSimplex ℝ (Fin (n.len + 1))),
     (∀ v, IsOpen (U v)) ∧
     LocallyFinite U ∧
     (∀ v, tsupport (fun z ↦ (D.weights (τ.1 z)).weights v) ⊆ U v) ∧
     (∀ V₀ : Finset V, (⋂ v ∈ V₀, U v) ⊆ (fun z ↦ p.hom z.1) ⁻¹' ((D.supportOpen V₀).1 : Set X))
 
-/-- The simplicial subset `Map'_{Top_{/X}}(p, |F|_X) ⊆ Map_{Top_{/X}}(p, |F|_X)` of HTT Lemma
+/-- The simplicial subset `Map⁰_{Top_{/X}}(p, |F|_X) ⊆ Map_{Top_{/X}}(p, |F|_X)` of HTT Lemma
 7.1.5.2 spanned by simplices satisfying condition `(*)`. -/
 @[expose] def locallyFiniteMapSubcomplex {B : Set (Opens X)} {V : Type u} [LinearOrder V]
     (D : OrderedSupportData B V) (p : Over X) :
-    (mapOverSimplicialSet p D.obj).Subcomplex where
+    (sliceMappingSpace p D.obj).Subcomplex where
   obj n := { τ | SatisfiesLocallyFiniteSupport D p τ }
   map {m n} f τ hτ := by
     obtain ⟨U, hUopen, hUlf, hUsupp, hUinter⟩ := hτ
@@ -738,11 +702,11 @@ each `U_v` contains `tsupport φ_v` and `⋂_{v ∈ V₀} U_v` maps into `U(V₀
         exact fun v hv ↦ hz v hv
       exact hUinter V₀ hz'
 
-/-- Restriction of `Map'_{Top_{/X}}(-, |F|_X)` along any morphism `j : p₁ ⟶ p₂` in `Over X`. -/
+/-- Restriction of `Map⁰_{Top_{/X}}(-, |F|_X)` along any morphism `j : p₁ ⟶ p₂` in `Over X`. -/
 @[expose] def locallyFiniteMapRestrict {B : Set (Opens X)} {V : Type u} [LinearOrder V]
     (D : OrderedSupportData B V) {p₁ p₂ : Over X} (j : p₁ ⟶ p₂) :
     (locallyFiniteMapSubcomplex D p₂ : SSet.{u}) ⟶ (locallyFiniteMapSubcomplex D p₁ : SSet.{u}) :=
-  Subcomplex.lift ((locallyFiniteMapSubcomplex D p₂).ι ≫ mapOverRestrict j) (by
+  Subcomplex.lift ((locallyFiniteMapSubcomplex D p₂).ι ≫ sliceMappingPrecomp _ j) (by
     intro n x hx
     rcases hx with ⟨τ, rfl⟩
     obtain ⟨U, hUopen, hUlf, hUsupp, hUinter⟩ := τ.2
@@ -762,7 +726,7 @@ each `U_v` contains `tsupport φ_v` and `⋂_{v ∈ V₀} U_v` maps into `U(V₀
       rw [← ConcreteCategory.congr_hom (Over.w j) z.1]
       exact hmem)
 
-/-- Construct a vertex of `Map'_{Top_{/X}}(p, |F|_X)` from a locally finite family of nonnegative
+/-- Construct a vertex of `Map⁰_{Top_{/X}}(p, |F|_X)` from a locally finite family of nonnegative
 continuous functions summing to `1` and satisfying condition `(*)`. -/
 def locallyFiniteMapVertexOfCoords {B : Set (Opens X)} {V : Type u} [LinearOrder V]
     (D : OrderedSupportData B V) (p : Over X)
@@ -835,7 +799,7 @@ def locallyFiniteMapVertexOfCoords {B : Set (Opens X)} {V : Type u} [LinearOrder
         have hvnot : z₀ ∉ tsupport (φ v) := fun h ↦ hv (Finset.mem_filter.mpr ⟨hvS, h⟩)
         have hvS₁ : v ∈ S₁ := Finset.mem_filter.mpr ⟨hvS, hvnot⟩
         exact (mem_iInter₂.mp hzS₁ v hvS₁) (subset_tsupport (φ v) hne)
-  let τ : (mapOverSimplicialSet p D.obj) _⦋0⦌ :=
+  let τ : (sliceMappingSpace p D.obj) _⦋0⦌ :=
     (mapOverVertexEquiv p D.obj).symm ⟨⟨sFun, hsCont⟩, hsBase⟩
   refine ⟨τ, ?_⟩
   refine ⟨fun v ↦ Prod.fst ⁻¹' U v, fun v ↦ (hUopen v).preimage continuous_fst,
@@ -917,8 +881,8 @@ private theorem stdSimplex_finsum_weights {V : Type*} (w : StdSimplex ℝ V) :
 
 /-- **Assertion (a) of HTT Corollary 7.1.5.5** (April 9, 2017, p. 708). Let `X` be a paracompact
 Hausdorff space, `Y ⊆ X` a closed subset, and `D : OrderedSupportData (paracompactOpens X) V`.
-Then every vertex `η₀` of `Map'_{Top_{/X}}(Y, |F|_X)` lifts strictly along `Y ↪ U` to a vertex
-`η` of `Map'_{Top_{/X}}(U, |F|_X)` for some open `F_σ`-neighborhood `U ∈ paracompactOpens X`
+Then every vertex `η₀` of `Map⁰_{Top_{/X}}(Y, |F|_X)` lifts strictly along `Y ↪ U` to a vertex
+`η` of `Map⁰_{Top_{/X}}(U, |F|_X)` for some open `F_σ`-neighborhood `U ∈ paracompactOpens X`
 of `Y` (which is itself paracompact Hausdorff). -/
 theorem exists_paracompactOpenBasis_lift_locallyFiniteMapVertex
     [T2Space X] [ParacompactSpace X] {Y : Set X} (hY : IsClosed Y)
@@ -1247,7 +1211,7 @@ theorem exists_paracompactOpenBasis_lift_locallyFiniteMapVertex
 
 end AssertionA
 
-/-! ### Section 5: Path-component surjectivity of `Map'_{Top_{/X}}(Z, |F|_X) ⊆ Map_{Top_{/X}}(Z, |F|_X)` -/
+/-! ### Section 5: Path-component surjectivity of `Map⁰_{Top_{/X}}(Z, |F|_X) ⊆ Map_{Top_{/X}}(Z, |F|_X)` -/
 
 section PathComponentSurjectivity
 
@@ -1487,14 +1451,14 @@ private theorem continuous_openConvexComb (D : OrderedSupportData B V) (T : Fins
 /-- **Path-component surjectivity of HTT Lemma 7.1.5.2.** Let `p : Over X` have paracompact
 Hausdorff total space `p.left`. Then every vertex `η₀` of `Map_{Top_{/X}}(p, |F|_X)` is
 connected by a `1`-simplex in `Map_{Top_{/X}}(p, |F|_X)` to a vertex `η'₀` of the locally finite
-subcomplex `Map'_{Top_{/X}}(p, |F|_X)`. -/
+subcomplex `Map⁰_{Top_{/X}}(p, |F|_X)`. -/
 theorem exists_edge_to_locallyFiniteMapSubcomplex
     (D : OrderedSupportData B V) (p : Over X) [T2Space p.left] [ParacompactSpace p.left]
-    (η₀ : (mapOverSimplicialSet p D.obj) _⦋0⦌) :
+    (η₀ : (sliceMappingSpace p D.obj) _⦋0⦌) :
     ∃ (η'₀ : (locallyFiniteMapSubcomplex D p : SSet.{u}) _⦋0⦌)
-      (e : (mapOverSimplicialSet p D.obj) _⦋1⦌),
-      (mapOverSimplicialSet p D.obj).δ 1 e = η₀ ∧
-      (mapOverSimplicialSet p D.obj).δ 0 e = η'₀.1 := by
+      (e : (sliceMappingSpace p D.obj) _⦋1⦌),
+      (sliceMappingSpace p D.obj).δ 1 e = η₀ ∧
+      (sliceMappingSpace p D.obj).δ 0 e = η'₀.1 := by
   let g : C(p.left, D.Space) := (mapOverVertexEquiv p D.obj η₀).1
   have hg_over (z : p.left) : RelativeRealization.base D.presheaf (g z) = p.hom z :=
     (mapOverVertexEquiv p D.obj η₀).2 z
@@ -1632,7 +1596,7 @@ theorem exists_edge_to_locallyFiniteMapSubcomplex
       prod_mem_nhds hN_nhds univ_mem
     exact ((continuousOn_iff_continuous_domRestrict.mpr hdom_cont) (z₀, t₀)
       (mem_of_mem_nhds hNprod)).continuousAt hNprod
-  let e : (mapOverSimplicialSet p D.obj) _⦋1⦌ :=
+  let e : (sliceMappingSpace p D.obj) _⦋1⦌ :=
     ⟨⟨Hfun, hH_cont⟩, fun pt ↦ D.base_barycentricEquiv_symm _⟩
   refine ⟨η'₀, e, ?_, ?_⟩
   · apply Subtype.ext
@@ -1682,16 +1646,16 @@ variable {X : TopCat.{u}}
 Let `X` be a paracompact Hausdorff space, `Y ⊆ X` a closed subset, and
 `D : OrderedSupportData (paracompactOpens X) V`. For every vertex `η₀` of
 `Map_{Top_{/X}}(Y, |F|_X)`, there exists an open `F_σ`-neighborhood `U ∈ paracompactOpens X` of
-`Y` and a section `η ∈ Sing_X(|F|_X, U)_0` (in fact lying in `Map'_{Top_{/X}}(U, |F|_X)`) whose
+`Y` and a section `η ∈ Sing_X(|F|_X, U)_0` (in fact lying in `Map⁰_{Top_{/X}}(U, |F|_X)`) whose
 restriction to `Y` lies in the same path component as `η₀` in the Kan complex
 `Map_{Top_{/X}}(Y, |F|_X)`. -/
 theorem exists_open_section_samePathComponent_mapOver
     [T2Space X] [ParacompactSpace X] {Y : Set X} (hY : IsClosed Y)
     {V : Type u} [LinearOrder V] (D : OrderedSupportData (paracompactOpens X) V)
-    (η₀ : (mapOverSimplicialSet (subspaceOver Y) D.obj) _⦋0⦌) :
+    (η₀ : (sliceMappingSpace (subspaceOver Y) D.obj) _⦋0⦌) :
     ∃ (U : paracompactOpens X) (hYU : Y ⊆ (U.1 : Set X))
       (η : (relativeSingularSet D.obj U.1) _⦋0⦌),
-      π₀.mk ((mapOverRestrict (subspaceOverToOpen hYU)).app (op ⦋0⦌)
+      π₀.mk ((sliceMappingPrecomp _ (subspaceOverToOpen hYU)).app (op ⦋0⦌)
         ((mapOverSimplicialSetOpensIso U.1 D.obj).inv.app (op ⦋0⦌) η)) =
         π₀.mk η₀ := by
   have : T2Space (subspaceOver Y).left := inferInstanceAs (T2Space Y)
@@ -1699,7 +1663,7 @@ theorem exists_open_section_samePathComponent_mapOver
   obtain ⟨η'₀, e, he1, he0⟩ := exists_edge_to_locallyFiniteMapSubcomplex D (subspaceOver Y) η₀
   obtain ⟨U, hYU, η, hη⟩ := exists_paracompactOpenBasis_lift_locallyFiniteMapVertex hY D η'₀
   refine ⟨U, hYU, (mapOverSimplicialSetOpensIso U.1 D.obj).hom.app (op ⦋0⦌) η.1, ?_⟩
-  have hrest : (mapOverRestrict (subspaceOverToOpen hYU)).app (op ⦋0⦌)
+  have hrest : (sliceMappingPrecomp _ (subspaceOverToOpen hYU)).app (op ⦋0⦌)
       ((mapOverSimplicialSetOpensIso U.1 D.obj).inv.app (op ⦋0⦌)
         ((mapOverSimplicialSetOpensIso U.1 D.obj).hom.app (op ⦋0⦌) η.1)) = η'₀.1 := by
     have hval := congrArg Subtype.val hη
@@ -1715,16 +1679,16 @@ def closedPullbackOver (Y : Set X) (q : Over X) : Over (TopCat.of Y) :=
     (q.hom.hom.continuous.comp continuous_subtype_val).subtype_mk _⟩ :
       C(↥(q.hom ⁻¹' Y), TopCat.of Y)))
 
-private theorem mapOverSubspace_mem {Y : Set X} {q : Over X} {n : SimplexCategory}
-    (s : MapOverSimplex (subspaceOver Y) q n)
+theorem mapOverSubspace_mem {Y : Set X} {q : Over X} {n : SimplexCategory}
+    (s : SliceMappingSimplex (subspaceOver Y) q n)
     (z : (⊤ : Opens (TopCat.of Y)) × StdSimplex ℝ (Fin (n.len + 1))) :
     q.hom (s.1 (z.1.1, z.2)) ∈ Y := by
   rw [s.2 (z.1.1, z.2)]
   exact z.1.1.2
 
 /-- Canonical isomorphism `Map_{Top_{/X}}(Y, q) ≅ Sing_Y(q ×_X Y, ⊤)`. -/
-def mapOverSubspaceIsoPullback (Y : Set X) (q : Over X) :
-    mapOverSimplicialSet (subspaceOver Y) q ≅
+@[expose] def mapOverSubspaceIsoPullback (Y : Set X) (q : Over X) :
+    sliceMappingSpace (subspaceOver Y) q ≅
       relativeSingularSet (closedPullbackOver Y q) ⊤ where
   hom :=
     { app n := ↾fun s ↦
@@ -1752,8 +1716,17 @@ def mapOverSubspaceIsoPullback (Y : Set X) (q : Over X) :
     (q : Over X) :
     relativeSingularSet q U ⟶ relativeSingularSet (closedPullbackOver Y q) ⊤ :=
   (mapOverSimplicialSetOpensIso U q).inv ≫
-    mapOverRestrict (subspaceOverToOpen hYU) ≫
+    sliceMappingPrecomp _ (subspaceOverToOpen hYU) ≫
     (mapOverSubspaceIsoPullback Y q).hom
+
+/-- `relativeSingularClosedRestrict` restricts a simplex of `Sing_X(q, U)` to `Y`. -/
+theorem relativeSingularClosedRestrict_app_apply {Y : Set X} {U : Opens X}
+    (hYU : Y ⊆ (U : Set X)) (q : Over X) (n : SimplexCategoryᵒᵖ)
+    (s : (relativeSingularSet q U).obj n)
+    (z : (⊤ : Opens (TopCat.of Y)) × StdSimplex ℝ (Fin (n.unop.len + 1))) :
+    (((relativeSingularClosedRestrict hYU q).app n s).1 z).1 =
+      s.1 (⟨z.1.1.1, hYU z.1.1.2⟩, z.2) :=
+  rfl
 
 /-- The sheaf of relative singular sections of `q ×_X Y` on a closed subset `Y` of a paracompact
 Hausdorff space `X`. -/
@@ -1811,7 +1784,7 @@ theorem exists_open_section_samePathComponent_relativeSingularSheaf
           eqToHom (sheafSections_closedPullbackRelativeSingularSheaf_top hY D.obj).symm).app
             (op ⦋0⦌) η) = π₀.mk η₀ := by
   have hEqY := sheafSections_closedPullbackRelativeSingularSheaf_top hY D.obj
-  let η₀' : (mapOverSimplicialSet (subspaceOver Y) D.obj) _⦋0⦌ :=
+  let η₀' : (sliceMappingSpace (subspaceOver Y) D.obj) _⦋0⦌ :=
     ((eqToHom hEqY ≫ (mapOverSubspaceIsoPullback Y D.obj).inv).app (op ⦋0⦌)) η₀
   obtain ⟨U₀, hYU₀, η, hπ⟩ := exists_open_section_samePathComponent_mapOver hY D η₀'
   let U : Opens (ULift.{u + 1} X) := Homeomorph.ulift.opensCongr.symm U₀.1
@@ -1900,14 +1873,20 @@ structure CellularClosedPullbackRepresentation
 
 attribute [instance] CellularClosedPullbackRepresentation.linearOrderV
 
-/-- **HTT Corollary 7.1.5.5** (April 9, 2017, printed p. 707, PDF p. 725).
+/-- **Conditional `Shv(X)` transport theorem towards HTT Corollary 7.1.5.5** (April 9, 2017,
+printed p. 707, PDF p. 725).
 Let `X` be a paracompact Hausdorff space, `Y ⊆ X` a closed subset, `i : Y ↪ X` the inclusion,
-`F ∈ Shv(X)`, `i^* F ∈ Shv(Y)` with restriction edge `u : F ⟶ i_* (i^* F)`, and `η₀` a global
-section of `i^* F`. Given the cellular-realization comparison of HTT Corollary 7.1.4.4 and
-Proposition 7.1.5.1 (`CellularClosedPullbackRepresentation`), there exists an open subset
+`F ∈ Shv(X)`, `iStarF ∈ Shv(Y)` an *arbitrary* sheaf with an *arbitrary* edge
+`u : F ⟶ i_* iStarF`, and `η₀` a global section of `iStarF`. Given a
+`CellularClosedPullbackRepresentation` linking `F`, `iStarF` and `u`, there exists an open subset
 `U : Opens (ULift X)` containing `ULift Y` (in fact `U ∈ liftedParacompactOpens X`) and a section
-`η ∈ F(U)_0` whose image under `F(U) ⟶ (i_* (i^* F))(U) = (i^* F)(Y)` lies in the same path
-component as `η₀` in `(i^* F)(Y)`. -/
+`η ∈ F(U)_0` whose image under `F(U) ⟶ (i_* iStarF)(U) = iStarF(Y)` lies in the same path
+component as `η₀` in `iStarF(Y)`.
+
+This theorem does not identify `iStarF` with the inverse image `i^* F` (`sheafPullback`) or `u`
+with the adjunction unit, and no instance of `CellularClosedPullbackRepresentation` is
+constructed here. Recovering the exact corollary requires that identification together with
+HTT Corollary 7.1.4.4 and Proposition 7.1.5.1. -/
 theorem exists_open_section_samePathComponent_of_cellularRepresentation
     [T2Space X] [ParacompactSpace X] {Y : Set X} (hY : IsClosed Y)
     {F : (sheavesOfSpace (ULift.{u + 1} X) spaces.{u} : SSet.{u + 1}) _⦋0⦌}
