@@ -9,7 +9,6 @@ import HigherToposTheory.Chapter5.AdjunctionFullSubcategories
 import HigherToposTheory.Chapter5.TruncatedMorphisms
 import HigherToposTheory.Chapter6.LeftExactLocalizations.Forward
 import HigherToposTheory.Chapter6.SliceGeometricMorphism
-import HigherToposTheory.Chapter6.SliceTopoi
 import HigherToposTheory.Chapter6.ToposAdjointFunctors
 
 /-!

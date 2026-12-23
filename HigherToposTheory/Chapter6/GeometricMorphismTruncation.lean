@@ -34,6 +34,14 @@ printed p. 602. Let `f_* : X ⟶ Y` be a geometric morphism of ∞-topoi with le
 - `GeometricMorphism.areHomotopic_truncation_inverseImage_ι`: the same equivalence in `X`.
 - `GeometricMorphism.exists_truncation_inverseImage`: for `k ≥ -2` the truncation reflections
   exist (HTT Proposition 5.5.6.18 for ∞-topoi), so the comparison needs no hypothesis.
+
+## Scope
+
+The second assertion is proved as an equivalence in the functor ∞-category, obtained from the
+uniqueness of left adjoints. It is not yet shown to be the canonical comparison, that is, to be
+compatible with the units of the two truncation reflections. The existence of the reflections is
+available only for ∞-topoi in the universe `u + 1`; the comparison for given reflections holds in
+every universe.
 -/
 
 public section
