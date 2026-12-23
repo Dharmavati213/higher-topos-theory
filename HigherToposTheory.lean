@@ -1768,6 +1768,8 @@ public import HigherToposTheory.Chapter7.ClosedSubtoposPullbackSheaves
 public import HigherToposTheory.Chapter6.LocalicTopoi
 public import HigherToposTheory.Chapter6.PosetNerveFunctors
 public import HigherToposTheory.Chapter6.ZeroTopoiGeometricMorphisms
+public import HigherToposTheory.Chapter6.CotopologicalLocalizations
+public import HigherToposTheory.Chapter6.CotopologicalEffectiveEpimorphisms
 public import HigherToposTheory.Chapter6.SliceProducts
 public import HigherToposTheory.Chapter6.SphereHomotopyGroups
 public import HigherToposTheory.Chapter6.SphereHomotopyGroupsDiagonal
@@ -1804,3 +1806,6 @@ public import HigherToposTheory.Chapter7.ShapeMappingTests
 public import HigherToposTheory.Chapter5.IndIdempotentCompletion
 public import HigherToposTheory.Chapter5.SmallAccessibleIdempotentComplete
 public import HigherToposTheory.Chapter6.LocalizationAccessibilityCriterion
+public import HigherToposTheory.Chapter5.IndIdempotentCompletion
+public import HigherToposTheory.Chapter5.SmallAccessibleIdempotentComplete
+public import HigherToposTheory.Chapter7.SmallProObjects
