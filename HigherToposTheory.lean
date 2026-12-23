@@ -1689,6 +1689,7 @@ public import HigherToposTheory.Chapter7.GeometricMorphismImageTopos
 public import HigherToposTheory.Chapter7.ProperGeometricMorphisms
 public import HigherToposTheory.Chapter6.LargeUniverseToposSheaves
 public import HigherToposTheory.Chapter6.CategoryValuedSheaves
+public import HigherToposTheory.Chapter6.SmallSheavesOnTopos
 public import HigherToposTheory.Chapter6.SpacesUniverseEmbedding
 public import HigherToposTheory.Chapter6.LeftFibrationUniqueness
 public import HigherToposTheory.Chapter6.ToposRepresentability
