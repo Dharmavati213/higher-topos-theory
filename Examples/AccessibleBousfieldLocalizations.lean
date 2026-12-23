@@ -2,8 +2,11 @@ module
 
 import HigherToposTheory.Chapter1.KanModelStructure
 import HigherToposTheory.Chapter1.SimplicialSetSelfTensor
+import HigherToposTheory.Chapter2.LowKanTruncation
+import HigherToposTheory.Chapter2.TruncatedKanSimplexExtensions
 import HigherToposTheory.Chapter5.PresheafPresentability
 import HigherToposTheory.Chapter6.AccessibleBousfieldLocalizations
+import HigherToposTheory.Chapter6.ConstantConeShapes
 import HigherToposTheory.Chapter6.TruncatedPresheafColimits
 import HigherToposTheory.Chapter7.InfinityToposPoints
 import HigherToposTheory.Chapter7.InfinityToposTruncationConnectivity
@@ -222,6 +225,36 @@ example {n : ℤ} (hn : -2 ≤ n) : ∃ A' : LeftBousfieldLocalization SSet.{0},
     exact h ((simplicialNerveVertexEquiv (BifibrantObject SSet.{0})).symm
       ⟨Z, isCofibrant Z, (isFibrant_iff Z).2 hZ⟩)
       ((isTruncatedObject_nerve_iff enrichment_eq kanComplex_eq_bifibrant n _).2 hn)
+
+/-! ### Two points -/
+
+private abbrev twoPointSet : SSet.{0} := (Functor.const _).obj Bool
+
+private instance : twoPointSet.KanComplex := kanComplex_const Bool
+
+/-- Two points are `0`-truncated but not `(-1)`-truncated. So the discrete set with two elements is
+fibrant for the localization with `n = 0`, and not for the localization with `n = -1`. -/
+example : IsHomotopyTruncated 0 twoPointSet ∧ ¬ IsHomotopyTruncated (-1) twoPointSet := by
+  refine ⟨isHomotopyTruncated_zero_const Bool, fun h ↦ ?_⟩
+  let c (b : Bool) : (Δ[0] : SSet.{0}) ⟶ twoPointSet :=
+    { app _ := ↾fun _ ↦ b, naturality _ _ _ := rfl }
+  obtain ⟨g, hg⟩ := (isHomotopyTruncated_iff_exists_simplex_extension (-1)).1 h 1 (by omega)
+    (twoPointsBoundaryIso.inv ≫ coprod.desc (c true) (c false))
+  have hconst (x : (Δ[1] : SSet.{0}) _⦋0⦌) : g.app _ x = g.app _ (SSet.yonedaEquiv (𝟙 _)) := by
+    obtain ⟨φ, rfl⟩ := stdSimplex.objEquiv.symm.surjective x
+    have hφ : stdSimplex.objEquiv.symm φ = (Δ[1] : SSet.{0}).map φ.op (SSet.yonedaEquiv (𝟙 _)) :=
+      stdSimplex.objEquiv.injective (Category.comp_id φ).symm
+    exact (congrArg (g.app _) hφ).trans
+      (ConcreteCategory.congr_hom (g.naturality φ.op) (SSet.yonedaEquiv (𝟙 _)))
+  have key (i : (Δ[0] : SSet.{0}) ⟶ twoPoints) (b : Bool)
+      (hi : i ≫ coprod.desc (c true) (c false) = c b) :
+      g.app _ (SSet.yonedaEquiv (𝟙 _)) = b := by
+    have h' : (i ≫ twoPointsBoundaryIso.hom ≫ (boundary 1).ι) ≫ g = c b := by
+      rw [Category.assoc, Category.assoc, hg, Iso.hom_inv_id_assoc, hi]
+    rw [← hconst ((i ≫ twoPointsBoundaryIso.hom ≫ (boundary 1).ι).app _ (SSet.yonedaEquiv (𝟙 _)))]
+    exact ConcreteCategory.congr_hom (NatTrans.congr_app h' (op ⦋0⦌)) (SSet.yonedaEquiv (𝟙 _))
+  exact Bool.noConfusion ((key coprod.inl true (coprod.inl_desc _ _)).symm.trans
+    (key coprod.inr false (coprod.inr_desc _ _)))
 
 end AccessibleBousfieldLocalizationsExamples
 
