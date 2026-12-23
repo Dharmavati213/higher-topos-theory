@@ -1403,6 +1403,22 @@ example : List Lean.Name :=
     ``HigherToposTheory.RelativeNerve.isCartesianEquivalence_markedRelativeNerveToCoherentUnstraightening,
     ``HigherToposTheory.RelativeNerve.isCartesianEquivalence_markedRelativeNerveToCoherentUnstraightening_of_isFibrant,
     ``HigherToposTheory.RelativeNerve.isCategoricalEquivalence_markedRelativeNerveToCoherentUnstraightening]
+-- JardineLocalModelStructure
+open HigherToposTheory.LocalModelStructure in
+example : List Lean.Name :=
+  [ ``exists_localModelStructure
+  , ``exists_localModelStructure_of_pushoutStable
+  , ``localEquivalencesPushoutStable
+  , ``IsLocalEquivalence
+  , ``localEquivalences
+  , ``isLocalEquivalence_of_anodyne
+  , ``kanComplex_arrowHornColim_terminal
+  , ``arrowHornColim
+  , ``arrowHornInfIncl
+  , ``anodyne_arrowHornInfIncl
+  , ``diagramSimplicialEnrichment
+  , ``isPerfectMorphismClass_localEquivalences
+  ]
 
 -- IndKanExtension (HTT Lemma 5.3.5.8)
 example : List Lean.Name :=
