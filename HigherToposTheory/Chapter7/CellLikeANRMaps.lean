@@ -36,7 +36,7 @@ HTT Corollary 7.3.6.5 in `HigherToposTheory.Chapter7.CellLikeSheafMaps`.
   - `ShapeEquivalenceHomotopyEquivalence` for (1) ⇒ (2): HTT Remark 7.3.6.3 and Proposition
     7.1.6.8, with the classical fact that ANRs have the homotopy type of CW complexes;
   - `HomotopyEquivalenceSectionsEquivalence` for (2) ⇒ (1): HTT Corollary 7.1.4.4 and Proposition
-    7.1.5.1;
+    7.1.5.1, for a proper map of locally compact ANRs satisfying (2) for every open subset;
   - `CellLikeRestrictionHomotopyEquivalence` for (3) ⇒ (2): the classical theorem cited as [37].
 -/
 
@@ -145,21 +145,33 @@ theorem isFullyFaithful_sheafPullback_iff_forall_isSectionsEquivalence (p : C(X,
 `U ⊆ Y` be open. If `Γ(U, F) ⟶ Γ(p⁻¹ U, p^* F)` is an equivalence for every sheaf `F` on `Y`, then
 `X ×_Y U ⟶ U` is a homotopy equivalence. In the printed proof this is HTT Remark 7.3.6.3 (the
 restriction is a shape equivalence) followed by HTT Proposition 7.1.6.8 and the classical fact that
-ANRs have the homotopy type of CW complexes. Only constant sheaves `F` are needed there. -/
+ANRs have the homotopy type of CW complexes. The printed argument only uses constant sheaves `F`,
+so assuming the equivalence for all sheaves `F` makes the premise stronger and the input weaker. -/
 @[expose] def ShapeEquivalenceHomotopyEquivalence : Prop :=
   ∀ {X Y : Type u} [TopologicalSpace X] [TopologicalSpace Y] (p : C(X, Y)),
     IsAbsoluteNeighborhoodRetract X → IsAbsoluteNeighborhoodRetract Y → ∀ U : Opens Y,
       (∀ F, IsSectionsEquivalence p U F) → IsHomotopyEquivalence (p.restrictPreimage U)
 
-/-- **Sections along homotopy equivalences (input for (2) ⇒ (1)).** Let `p : X ⟶ Y` be a map of
-metrizable spaces and let `U ⊆ Y` be open such that `X ×_Y U ⟶ U` is a homotopy equivalence. Then
-`Γ(U, F) ⟶ Γ(p⁻¹ U, p^* F)` is an equivalence for every sheaf `F` on `Y`. In the printed proof this
-follows from HTT Corollary 7.1.4.4 (`F` is the sheaf of sections of a fibration `Ỹ ⟶ U`) and HTT
-Proposition 7.1.5.1 (`p^* F` is the sheaf of sections of `X ×_Y Ỹ`). -/
+/-- **Sections along restriction homotopy equivalences (input for (2) ⇒ (1)).** Let `p : X ⟶ Y` be
+a proper map of locally compact ANRs such that, for every open `U ⊆ Y`, the restriction
+`X ×_Y U ⟶ U` is a homotopy equivalence. Then `Γ(U, F) ⟶ Γ(p⁻¹ U, p^* F)` is an equivalence for
+every sheaf `F` on `Y` and every open `U ⊆ Y`. In the printed proof this follows from HTT Corollary
+7.1.4.4 (`F` is the sheaf of sections of a fibration `Ỹ ⟶ U`) and HTT Proposition 7.1.5.1
+(`p^* F` is the sheaf of sections of `X ×_Y Ỹ`), together with the fact that
+`Map_Y(Y, Ỹ) ⟶ Map_Y(X, Ỹ)` is a homotopy equivalence. That last step uses that `p` is a fibrewise
+homotopy equivalence over `Y`, which for a proper map of locally compact ANRs follows from (2) for
+the whole family of open sets.
+
+Neither the whole family nor properness can be dropped. For the inclusion of a point in `ℝ` and
+`U = ℝ` the restriction is a homotopy equivalence, but the comparison for the subterminal sheaf of
+`(-∞, 1)` over `ℝ` is `∅ ⟶ *`. The inclusion `(0, ∞) ⟶ [0, ∞)` restricts to a homotopy equivalence
+over every open set, but is not proper, and the comparison for the subterminal sheaf of `(0, ∞)`
+over `[0, ∞)` is again `∅ ⟶ *`. -/
 @[expose] def HomotopyEquivalenceSectionsEquivalence : Prop :=
-  ∀ {X Y : Type u} [TopologicalSpace X] [TopologicalSpace Y] [MetrizableSpace X]
-    [MetrizableSpace Y] (p : C(X, Y)) (U : Opens Y),
-    IsHomotopyEquivalence (p.restrictPreimage U) → ∀ F, IsSectionsEquivalence p U F
+  ∀ {X Y : Type u} [TopologicalSpace X] [TopologicalSpace Y] [LocallyCompactSpace X]
+    [LocallyCompactSpace Y] (p : C(X, Y)),
+    IsAbsoluteNeighborhoodRetract X → IsAbsoluteNeighborhoodRetract Y → IsProperMap p →
+      RestrictsToHomotopyEquivalences p → ∀ U F, IsSectionsEquivalence p U F
 
 /-- **Cell-like maps of ANRs (input for (3) ⇒ (2)).** Let `p : X ⟶ Y` be a proper map of locally
 compact ANRs whose fibres have trivial shape. Then the restriction `X ×_Y U ⟶ U` is a homotopy
@@ -199,12 +211,10 @@ theorem cellLike_tfae (h₁₂ : ShapeEquivalenceHomotopyEquivalence.{u})
     [SimplicialMap.IsFullyFaithful (sheafPullback (uliftContinuousMap.{u, u + 1} p)),
       RestrictsToHomotopyEquivalences p,
       ∀ y, HasTrivialSheafShape (ULift.{u + 1} (p ⁻¹' {y}))].TFAE := by
-  have := hX.metrizableSpace
-  have := hY.metrizableSpace
   tfae_have 1 → 2 := fun h U ↦
     h₁₂ p hX hY U ((isFullyFaithful_sheafPullback_iff_forall_isSectionsEquivalence p).1 h U)
   tfae_have 2 → 1 := fun h ↦
-    (isFullyFaithful_sheafPullback_iff_forall_isSectionsEquivalence p).2 fun U ↦ h₂₁ p U (h U)
+    (isFullyFaithful_sheafPullback_iff_forall_isSectionsEquivalence p).2 (h₂₁ p hX hY hp h)
   tfae_have 1 → 3 :=
     hasTrivialSheafShape_fibre_of_isFullyFaithful_of_isAbsoluteNeighborhoodRetract hX hY hp
   tfae_have 3 → 2 := h₃₂ p hX hY hp

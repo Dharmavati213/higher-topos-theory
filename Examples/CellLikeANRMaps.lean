@@ -50,6 +50,16 @@ example (U : Opens ℝ) (F) : IsSectionsEquivalence stripProjection U F :=
   (isFullyFaithful_sheafPullback_iff_forall_isSectionsEquivalence stripProjection).1
     isFullyFaithful_sheafPullback_stripProjection U F
 
+-- Given the three cited inputs, `cellLike_tfae` turns condition (1) into condition (2): the
+-- restriction `U × I ⟶ U` is a homotopy equivalence for every open `U ⊆ ℝ`.
+example (h₁₂ : ShapeEquivalenceHomotopyEquivalence.{0})
+    (h₂₁ : HomotopyEquivalenceSectionsEquivalence.{0})
+    (h₃₂ : CellLikeRestrictionHomotopyEquivalence.{0}) :
+    RestrictsToHomotopyEquivalences stripProjection :=
+  ((cellLike_tfae h₁₂ h₂₁ h₃₂ isAbsoluteNeighborhoodRetract_strip
+    isAbsoluteNeighborhoodRetract_real isProperMap_stripProjection).out 1 2).1
+    isFullyFaithful_sheafPullback_stripProjection
+
 /-- The inclusion of `0` in `ℝ`, a proper map of ANRs with empty fibres. -/
 def zeroInclusion : C(PUnit.{1}, ℝ) := ⟨fun _ ↦ 0, continuous_const⟩
 
