@@ -1669,4 +1669,5 @@ public import HigherToposTheory.Chapter6.SphereHomotopyGroupsInverseImage
 public import HigherToposTheory.Chapter6.SphereHomotopyGroupsZero
 public import HigherToposTheory.Chapter5.PresentableSubcategories
 public import HigherToposTheory.Chapter4.SubcategoryLimits
+public import HigherToposTheory.Chapter5.PresentableRightLimitSections
 public import HigherToposTheory.Chapter5.PresentableRightLimits

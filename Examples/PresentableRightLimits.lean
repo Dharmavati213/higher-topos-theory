@@ -13,7 +13,10 @@ import Mathlib.AlgebraicTopology.SimplicialSet.Boundary
 2. **Edges of a join.** In `Δ[0] ⋆ Δ[1]`, the edge from the cone point to the vertex `1` of the
    base is the join of the cone point with that vertex, as in the third case of
    `simplicialJoin_edge_cases`.
-3. **The conditional theorem.** Under the hypotheses of
+3. **Evaluation at a cone point.** For the identity Cartesian fibration of the right cone
+   `Δ[1]^▷`, evaluation of Cartesian sections at the cone point is a trivial Kan fibration,
+   as for the cone legs in the proof of HTT Theorem 5.5.3.18.
+4. **The conditional theorem.** Under the hypotheses of
    `prR_admitsSmallLimits_and_preservesSmallLimits`, every small diagram in `Pr^R` has a limit cone in `Pr^R` whose image in `Ĉat∞` is a limit cone.
 -/
 
@@ -63,16 +66,31 @@ example : ∃ (x : (Δ[0] : SSet.{u}) _⦋0⦌) (y : (Δ[1] : SSet.{u}) _⦋0⦌
   rw [hx]
   exact (SSet.yonedaEquiv_comp _ _).symm
 
+/-- Evaluation of Cartesian sections of the identity of `Δ[1]^▷` at the cone point is a trivial
+Kan fibration. -/
+example : trivialKanFibrations
+    (cartesianSectionsEvaluation
+      (𝟙 (simplicialRightCone (Δ[1] : SSet.{u})))
+      (simplicialRightConeVertex (Δ[1] : SSet.{u}))) := by
+  refine trivialKanFibrations_cartesianSectionsEvaluation_of_rightAnodyne _
+    (isCartesianFibration_of_isIso _) _ ?_
+  have hb : SSet.const (simplicialRightConeVertex (Δ[1] : SSet.{u})) =
+      simplicialRightConePoint.app (Δ[1] : SSet.{u}) :=
+    SSet.yonedaEquiv.injective (SSet.yonedaEquiv_const _)
+  rw [hb]
+  exact (isRightAnodyne_iff_rightAnodyneExtensions _).1
+    (isRightAnodyne_simplicialRightConePoint _)
+
 /-- Under the hypotheses of the conditional HTT Theorem 5.5.3.18, every small diagram in `Pr^R`
 has a limit in `Pr^R` which is also a limit in `Ĉat∞`. -/
 example (hLim : LargeCatInfinityAdmitsSmallLimits.{u})
     (h3 : PresentableFibrationClassification.{u}) (h17 : SectionPresentability.{u})
-    (hLegs : LimitConeLegs.{u}) (hComp : LimitConeComparison.{u})
+    (h547 : AdjointFunctorsAccessible.{u}) (h552 : PresentableAdmitsSmallLimits.{u})
     {K : SSet.{u + 2}} [FunctorToTypes.Small.{u} K] (d : K ⟶ (prR.{u} : SSet.{u + 2})) :
     ∃ q : simplicialLeftCone K ⟶ (prR.{u} : SSet.{u + 2}),
       simplicialLeftConeDiagram.app K ≫ q = d ∧ IsLimitDiagram q ∧
         IsLimitDiagram (q ≫ prR.{u}.ι) := by
-  obtain ⟨hAdm, hPres⟩ := prR_admitsSmallLimits_and_preservesSmallLimits hLim h3 h17 hLegs hComp
+  obtain ⟨hAdm, hPres⟩ := prR_admitsSmallLimits_and_preservesSmallLimits hLim h3 h17 h547 h552
   obtain ⟨q, hq, hlim⟩ := hAdm d
   exact ⟨q, hq, hlim, hPres q hlim⟩
 
