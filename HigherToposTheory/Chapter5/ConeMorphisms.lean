@@ -77,6 +77,18 @@ theorem target (h : IsConeMorphism c c' f) :
   obtain ⟨T, -, rfl, rfl⟩ := h
   exact (inr_face 0 T).symm
 
+/-- The two cones lie over the same diagram. -/
+theorem diagram_eq (h : IsConeMorphism c c' f) :
+    simplicialRightConeDiagram.app K ≫ c = simplicialRightConeDiagram.app K ≫ c' := by
+  obtain ⟨T, rfl, rfl, -⟩ := h
+  have hi (i : Fin 2) : Quasicategories.simplicialJoinInl K Δ[0] ≫
+      simplicialJoinBifunctor.map (𝟙 K ×ₘ stdSimplex.δ i) ≫ T =
+        Quasicategories.simplicialJoinInl K (Δ[1] : SSet.{u}) ≫ T :=
+    (Category.assoc _ _ _).symm.trans (congrArg (· ≫ T)
+      ((Quasicategories.simplicialJoinInl_naturality (𝟙 K) (stdSimplex.δ i)).trans
+        (Category.id_comp _)))
+  exact (hi 1).trans (hi 0).symm
+
 /-- Functors preserve morphisms of cones. -/
 theorem comp (h : IsConeMorphism c c' f) (F : X ⟶ Y) :
     IsConeMorphism (c ≫ F) (c' ≫ F) (f ≫ F) := by
@@ -118,10 +130,11 @@ variable [X.Quasicategory]
 
 /-- If the first cone is a colimit cone, then an object sees the second cone as a colimit cone
 exactly when it sees the induced edge as an equivalence. -/
-private theorem test_iff (h : IsConeMorphism c c' f) (hc : IsColimitDiagram c) (z : X _⦋0⦌) :
-    LocalizationMorphismColimits.W (sectionSpaceRestriction
+theorem sectionSpaceRestriction_iff (h : IsConeMorphism c c' f) (hc : IsColimitDiagram c)
+    (z : X _⦋0⦌) :
+    simplicialGeometricWeakEquivalences (sectionSpaceRestriction
       (Quasicategories.simplicialJoinInl K Δ[0])
-        (ProductPreservingPresheaves.overProjection z) c') ↔
+        (simplicialOvercategoryProjection (SSet.const z : (Δ[0] : SSet.{u}) ⟶ X)) c') ↔
           IsEquivalenceEdge (LocalEquivalences.representedEdge z f) := by
   obtain ⟨T, rfl, rfl, rfl⟩ := h
   exact (LocalizationMorphismColimits.joinInterval_test_iff T z
@@ -133,7 +146,8 @@ edge between the apexes is an equivalence. -/
 theorem isColimitDiagram_iff (h : IsConeMorphism c c' f) (hc : IsColimitDiagram c) :
     IsColimitDiagram c' ↔ IsEquivalenceEdge f := by
   refine ((LocalizationMorphismColimits.isColimitDiagram_iff_test _).trans
-    (forall_congr' fun z ↦ h.test_iff hc z)).trans ⟨fun H ↦ LocalEquivalences.isEquivalenceEdge_of_isLocalEquivalence_empty fun z _ ↦ H z,
+    (forall_congr' fun z ↦ h.sectionSpaceRestriction_iff hc z)).trans
+      ⟨fun H ↦ LocalEquivalences.isEquivalenceEdge_of_isLocalEquivalence_empty fun z _ ↦ H z,
     fun H z ↦ isLocalEquivalence_empty_of_equivalenceEdge H z fun _ h ↦ h.elim⟩
 
 end IsConeMorphism
