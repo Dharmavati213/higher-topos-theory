@@ -1481,3 +1481,94 @@ example : List Lean.Name :=
     ``isRightAnodyne_of_section_fixedHomotopy,
     ``exists_fiberwiseHomotopy_section_not_leftAnodyne,
     ``exists_fiberwiseHomotopy_section_not_rightAnodyne]
+
+-- ChunkReplacement (HTT Lemma A.3.4.6)
+example : List Lean.Name :=
+  [``HigherToposTheory.EnrichedModel.exists_enrichedWeakEquivalence_bifibrantChunk,
+    ``HigherToposTheory.EnrichedModel.ChunkEnlargement,
+    ``HigherToposTheory.EnrichedModel.RepresentableEmbedding,
+    ``HigherToposTheory.EnrichedModel.toBifibrantPart,
+    ``HigherToposTheory.EnrichedModel.IsExcellentModelCategory.isMonoidalModelCategory,
+    ``HigherToposTheory.EnrichedModel.IsExcellentModelCategory.hasLimitsOfSize,
+    ``HigherToposTheory.EnrichedModel.IsExcellentModelCategory.hasLimitsOfSize₀,
+    ``HigherToposTheory.EnrichedModel.representableEmbedding,
+    ``HigherToposTheory.EnrichedModel.EnrichedYoneda.yonedaGraded,
+    ``HigherToposTheory.EnrichedModel.EnrichedYoneda.yonedaEval,
+    ``HigherToposTheory.EnrichedModel.EnrichedYoneda.eq_yonedaGraded,
+    ``HigherToposTheory.EnrichedModel.EnrichedYoneda.yonedaEval_yonedaGraded,
+    ``HigherToposTheory.EnrichedModel.EnrichedYoneda.evalHom_injective,
+    ``HigherToposTheory.EnrichedModel.EnrichedYoneda.yonedaEmbedding,
+    ``HigherToposTheory.EnrichedModel.EnrichedYoneda.isIso_yonedaMap,
+    ``HigherToposTheory.EnrichedModel.EnrichedYoneda.presheafYoneda,
+    ``HigherToposTheory.EnrichedModel.EnrichedYoneda.isCofibrant_rep,
+    ``HigherToposTheory.EnrichedModel.EnrichedYoneda.isFibrant_rep]
+
+-- ChunkPathCategory and DiagramChunks (HTT Notation A.3.4.7, Definition A.3.4.9, Lemma A.3.4.10)
+example : List Lean.Name :=
+  [``HigherToposTheory.EnrichedModel.ChunkSpan,
+    ``HigherToposTheory.EnrichedModel.ChunkSpan.homLift,
+    ``HigherToposTheory.EnrichedModel.ChunkSpans,
+    ``HigherToposTheory.EnrichedModel.ChunkPaths,
+    ``HigherToposTheory.EnrichedModel.ChunkSpan.IsPath,
+    ``HigherToposTheory.EnrichedModel.pathLeft,
+    ``HigherToposTheory.EnrichedModel.pathRight,
+    ``HigherToposTheory.EnrichedModel.pathSection,
+    ``HigherToposTheory.EnrichedModel.pathSection_comp_pathLeft,
+    ``HigherToposTheory.EnrichedModel.pathSection_comp_pathRight,
+    ``HigherToposTheory.EnrichedModel.smallModel,
+    ``HigherToposTheory.EnrichedModel.smallMap,
+    ``HigherToposTheory.EnrichedModel.shrinkTarget,
+    ``HigherToposTheory.EnrichedModel.shrinkTarget_comp_smallMap,
+    ``HigherToposTheory.EnrichedModel.underlyingDiagram,
+    ``HigherToposTheory.EnrichedModel.apexDiagram,
+    ``HigherToposTheory.EnrichedModel.diagramLeft,
+    ``HigherToposTheory.EnrichedModel.diagramRight,
+    ``HigherToposTheory.EnrichedModel.spanFunctor,
+    ``HigherToposTheory.EnrichedModel.diagramsIn,
+    ``HigherToposTheory.EnrichedModel.IsProjectiveModel,
+    ``HigherToposTheory.EnrichedModel.IsDiagramChunk,
+    ``HigherToposTheory.EnrichedModel.PathObjectTheorem,
+    ``HigherToposTheory.EnrichedModel.LocallyFibrantIsFibrant,
+    ``HigherToposTheory.EnrichedModel.chunkPathObject,
+    ``HigherToposTheory.EnrichedModel.isLocallyFibrant_smallModel,
+    ``HigherToposTheory.EnrichedModel.diagram_iso_of_localized_eq,
+    ``HigherToposTheory.EnrichedModel.localized_eq_of_diagram_iso,
+    ``HigherToposTheory.EnrichedModel.localized_eq_iff_diagram_iso]
+
+-- DiagramChunkInclusion (HTT Corollary A.3.4.11 for nested diagram chunks)
+example : List Lean.Name :=
+  [``HigherToposTheory.EnrichedModel.bifibrantInclusion,
+    ``HigherToposTheory.EnrichedModel.bifibrantInclusion_comp,
+    ``HigherToposTheory.EnrichedModel.underlyingDiagram_comp_bifibrantInclusion,
+    ``HigherToposTheory.EnrichedModel.smallMap_bifibrantInclusion_map_weakEquivalence,
+    ``HigherToposTheory.EnrichedModel.smallMap_bifibrantInclusion_weakEquivalence,
+    ``HigherToposTheory.EnrichedChunk.IsChunk.exists_cofibrantReplacement,
+    ``HigherToposTheory.EnrichedChunk.IsChunk.exists_fibrantReplacement,
+    ``HigherToposTheory.EnrichedModel.exists_shrinkTarget_eq,
+    ``HigherToposTheory.EnrichedModel.nonempty_values_iso,
+    ``HigherToposTheory.EnrichedModel.comp_bifibrantInclusion_injective,
+    ``HigherToposTheory.EnrichedModel.exists_comp_bifibrantInclusion_eq,
+    ``HigherToposTheory.EnrichedModel.exists_comp_bifibrantInclusion_eq_iff]
+
+-- FullyFaithfulClasses (HTT Corollary A.3.4.11)
+example : List Lean.Name :=
+  [``HigherToposTheory.EnrichedModel.nonempty_localizedIso_of_iso,
+    ``HigherToposTheory.EnrichedModel.shrinkTarget_weakEquivalence,
+    ``HigherToposTheory.EnrichedModel.comp_shrinkTarget,
+    ``HigherToposTheory.EnrichedModel.DiagramChunkEnlargement,
+    ``HigherToposTheory.EnrichedModel.fullyFaithful_classes_of_isCofibrant,
+    ``HigherToposTheory.EnrichedModel.fullyFaithful_classes]
+
+-- DiagramClasses (HTT Proposition A.3.4.12)
+example : List Lean.Name :=
+  [``HigherToposTheory.EnrichedModel.diagramSetoid,
+    ``HigherToposTheory.EnrichedModel.DiagramClasses,
+    ``HigherToposTheory.EnrichedModel.ChunkHom,
+    ``HigherToposTheory.EnrichedModel.ChunkHom.Rel,
+    ``HigherToposTheory.EnrichedModel.BifibrantHom,
+    ``HigherToposTheory.EnrichedModel.ChunkHom.ofFunctor,
+    ``HigherToposTheory.EnrichedModel.exists_diagram_iso_underlyingDiagram,
+    ``HigherToposTheory.EnrichedModel.rel_ofFunctor_of_diagram_iso,
+    ``HigherToposTheory.EnrichedModel.diagram_iso_of_rel,
+    ``HigherToposTheory.EnrichedModel.exists_diagramClasses_equiv,
+    ``HigherToposTheory.EnrichedModel.exists_diagramClasses_equiv_of_restriction]
