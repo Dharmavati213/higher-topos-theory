@@ -70,6 +70,7 @@ public import HigherToposTheory.Chapter1.TopologicalHomotopyCategoryAdjunction
 public import HigherToposTheory.Chapter1.DiskBoundaryQuotient
 public import HigherToposTheory.Chapter1.KanComplexes
 public import HigherToposTheory.Chapter1.SingularKanComplex
+public import HigherToposTheory.Chapter7.InjectivelyFibrantMapping
 public import HigherToposTheory.Chapter7.RelativeSingularPresheaf
 public import HigherToposTheory.Chapter1.NerveHornFillers
 public import HigherToposTheory.Chapter1.StandardSimplexEdges
@@ -442,6 +443,8 @@ public import HigherToposTheory.Chapter2.OrdinalStraighteningEquivalence
 public import HigherToposTheory.Chapter2.OrdinalStraighteningQuillenEquivalence
 public import HigherToposTheory.Chapter2.TopologicalNerveCounit
 public import HigherToposTheory.Chapter4.CoherentNerveCounitEquivalence
+public import HigherToposTheory.Chapter4.StrictKanHomotopyColimits
+public import HigherToposTheory.Chapter4.StrictKanHomotopyLimits
 public import HigherToposTheory.Chapter4.TopologicalNerveUniverse
 public import HigherToposTheory.Chapter4.MixedCoherentNerveCounit
 public import HigherToposTheory.Chapter4.CoherentDiagramStrictification
