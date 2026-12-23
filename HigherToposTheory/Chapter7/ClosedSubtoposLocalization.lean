@@ -433,7 +433,7 @@ private theorem mem_and_isTrivialOn_of_isPushoutSquare (P : ProductFunctor U) {z
     exact mem_of_eq h.right h₁
   · have h₁ := bottom_mem_of_isPushoutSquare (isStronglySaturated_kernel hX P) hs
       (mem_of_eq h.top.symm ((isEquivalenceEdge_arr_iff P.r _).2 (isIso_map_counit hX hU P z)))
-    have h₂ : IsIso (homMk (ac.map P.r)) := 
+    have h₂ : IsIso (homMk (ac.map P.r)) :=
       (isEquivalenceEdge_arr_iff P.r _).1 (mem_of_eq (S := kernel P) h.bottom h₁)
     rw [isTrivialOn_iff_isFinal P, ← SimplicialMap.isHFinal_iff_isFinal,
       ← SimplicialMap.isHFinal_iff_of_homotopyCategoryIso (asIso (homMk (ac.map P.r))),
