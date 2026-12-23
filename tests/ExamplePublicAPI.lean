@@ -1477,3 +1477,31 @@ example : List Lean.Name :=
     ``isRightAnodyne_of_section_fixedHomotopy,
     ``exists_fiberwiseHomotopy_section_not_leftAnodyne,
     ``exists_fiberwiseHomotopy_section_not_rightAnodyne]
+
+-- RightFibrationCategory (HTT Notation 2.2.3.8)
+example : List Lean.Name :=
+  [ ``HigherToposTheory.sliceSimplicialCategory,
+    ``HigherToposTheory.rightFibrationProperty,
+    ``HigherToposTheory.RFib,
+    ``HigherToposTheory.RFib.mem_iff,
+    ``HigherToposTheory.RFib.mem_overMk_iff,
+    ``HigherToposTheory.RFib.simplicialCategory,
+    ``HigherToposTheory.RFib.sHomIsoSectionSpace,
+    ``HigherToposTheory.RFib.kanComplex_sHom,
+    ``HigherToposTheory.RFib.quasicategory_simplicialNerve,
+    ``HigherToposTheory.RFib.mem_of_isFibrant,
+    ``HigherToposTheory.RFib.isFibrant_of_mem,
+    ``HigherToposTheory.RFib.mem_iff_isFibrant,
+    ``HigherToposTheory.RFib.mem_overMk_iff_isFibrant,
+    ``HigherToposTheory.RFib.mem_iff_isCofibrant_and_isFibrant,
+    ``HigherToposTheory.RFib.mem_iff_contravariantBifibrant,
+    ``HigherToposTheory.RFib.toContravariantBifibrant,
+    ``HigherToposTheory.RFib.toContravariantBifibrant_comp,
+    ``HigherToposTheory.RFib.contravariantBifibrantToRightFibration_comp,
+    ``HigherToposTheory.RFib.equivContravariantBifibrant,
+    ``HigherToposTheory.RFib.equivContravariantFibrant,
+    ``HigherToposTheory.RFib.isClosedUnderIsomorphisms,
+    ``HigherToposTheory.RFib.mem_pullback,
+    ``HigherToposTheory.RFib.pullback,
+    ``HigherToposTheory.RFib.pullbackEnriched,
+    ``HigherToposTheory.RFib.pullbackNerveMap ]
