@@ -1372,6 +1372,7 @@ public import HigherToposTheory.Chapter1.HomotopyRightKanReplacement
 public import HigherToposTheory.Chapter1.HomotopyLimitFinalDiagram
 public import HigherToposTheory.Chapter1.HomotopyRightKanExtension
 public import HigherToposTheory.Chapter1.HomotopyColimitOpposite
+public import HigherToposTheory.Chapter1.CoendQuillenBifunctor
 public import HigherToposTheory.Chapter1.ProjectiveDiagramFiberedRestriction
 public import HigherToposTheory.Chapter1.HomotopyLeftKanExtension
 public import HigherToposTheory.Chapter1.HomotopyLeftKanReplacement
