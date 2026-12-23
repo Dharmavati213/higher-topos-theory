@@ -1666,3 +1666,4 @@ public import HigherToposTheory.Chapter6.SphereHomotopyGroupsZero
 public import HigherToposTheory.Chapter5.IndIdempotentCompletion
 public import HigherToposTheory.Chapter5.SmallAccessibleIdempotentComplete
 public import HigherToposTheory.Chapter7.SmallProObjects
+public import HigherToposTheory.Chapter5.KappaClosedIdempotentComplete

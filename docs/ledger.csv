@@ -959,7 +959,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 5.5.7.6,Proposition,5.5.7,521,503,planned,,
 5.5.7.7,Notation,5.5.7,521,503,planned,,
 5.5.7.8,Proposition,5.5.7,521,503,planned,,
-5.5.7.9,Remark,5.5.7,522,504,planned,,
+5.5.7.9,Remark,5.5.7,522,504,proved,HigherToposTheory.IsKappaClosed.isIdempotentComplete | HigherToposTheory.IsKappaClosed.essentiallySmall_and_isIdempotentComplete_iff | HigherToposTheory.hasCardinalLT_idem_N_iff,"For every regular κ > ω a quasicategory with κ-small colimits (IsKappaClosed) is idempotent complete, so among such quasicategories the condition of 5.5.7.8 (2), essentially small and idempotent complete, is equivalent to essentially small. The cardinal, the quasicategory and the smallness bound have independent universes. Proposition 5.5.7.8 itself is still planned. The statement of the cited Remark 5.3.1.10 assumes all small κ-filtered colimits, which are not available here; its argument applies because Idem is κ-small exactly when κ > ω. Examples/FiniteColimitsNotIdempotentComplete.lean gives a quasicategory with finite colimits that is not idempotent complete, so κ > ω is needed. Hub #3887."
 5.5.7.10,Proposition,5.5.7,522,504,planned,,
 5.5.7.11,Proposition,5.5.7,522,504,planned,,
 5.5.8.1,Definition,5.5.8,524,506,planned,,
