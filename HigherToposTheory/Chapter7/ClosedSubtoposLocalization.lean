@@ -32,8 +32,8 @@ import HigherToposTheory.Chapter7.ImageFactorization
 import HigherToposTheory.Chapter7.InfinityToposConnectivity
 import HigherToposTheory.Chapter7.InitialSourceMonomorphisms
 import all HigherToposTheory.Chapter5.StronglySaturatedLocalEquivalences
-import all HigherToposTheory.Chapter6.PullbackStableArrowClasses
 import all HigherToposTheory.Chapter6.SliceCounitSquares
+import all HigherToposTheory.Chapter7.ClosedComplementSubtopos
 
 /-!
 # Localization of an ∞-topos away from an object
@@ -278,53 +278,13 @@ section Mapping
 
 variable {C D : SSet.{u}} [C.Quasicategory] [D.Quasicategory]
 
-private theorem isWeaklyContractible_iff_of_homotopyIso {A B : SSet.{u}}
-    (f : A ⟶ B) (hf : IsIso (toKanHomotopyCategory.map f)) :
-    IsWeaklyContractible A ↔ IsWeaklyContractible B := by
-  rw [isWeaklyContractible_iff_isIso_toKanHomotopyCategory_map A,
-    isWeaklyContractible_iff_isIso_toKanHomotopyCategory_map B,
-    ← stdSimplex.isTerminalObj₀.hom_ext (f ≫ stdSimplex.isTerminalObj₀.from B)
-      (stdSimplex.isTerminalObj₀.from A), Functor.map_comp]
-  exact isIso_comp_left_iff _ _
-
-omit [C.Quasicategory] in
-private theorem isWeaklyContractible_rightMappingSpace_op_iff (x y : C _⦋0⦌) :
-    IsWeaklyContractible
-        (LeanFormalizations.Quasicategories.rightMappingSpace (X := C.op)
-          (SSet.opObjEquiv.symm y) (SSet.opObjEquiv.symm x)) ↔
-      IsWeaklyContractible (leftMappingSpace x y) :=
-  (isWeaklyContractible_iff_of_iso (leftMappingSpaceOpIso x y)).symm.trans
-    (isWeaklyContractible_op_iff (leftMappingSpace x y))
-
 /-- An adjunction preserves contractibility of mapping spaces. -/
-private theorem isWeaklyContractible_leftMappingSpace_adjunction_iff {p : C ⟶ D} {r : D ⟶ C}
+private theorem isWeaklyContractible_leftMappingSpace_iff_of_adjoint {p : C ⟶ D} {r : D ⟶ C}
     (h : IsQuasicategoryLeftAdjoint p r) (a : C _⦋0⦌) (x : D _⦋0⦌) :
     IsWeaklyContractible (leftMappingSpace a (r.app (op ⦋0⦌) x)) ↔
       IsWeaklyContractible (leftMappingSpace (p.app (op ⦋0⦌) a) x) := by
   obtain ⟨η, hη⟩ := (isQuasicategoryLeftAdjoint_iff_exists_unitTransformation _ _).1 h
-  exact (isWeaklyContractible_rightMappingSpace_op_iff _ _).symm.trans
-    ((isWeaklyContractible_iff_of_homotopyIso (η.mappingSpaceComparison a x) (hη a x)).symm.trans
-      (isWeaklyContractible_rightMappingSpace_op_iff _ _))
-
-private theorem isWeaklyContractible_of_trivialKanFibrations_terminal {A : SSet.{u}}
-    (h : trivialKanFibrations (terminal.from A)) : IsWeaklyContractible A := by
-  let e := terminalIsTerminal.uniqueUpToIso (stdSimplex.isTerminalObj₀.{u})
-  change simplicialGeometricWeakEquivalences (stdSimplex.isTerminalObj₀.from A)
-  rw [show stdSimplex.isTerminalObj₀.from A = terminal.from A ≫ e.hom from
-    stdSimplex.isTerminalObj₀.hom_ext _ _]
-  exact simplicialGeometricWeakEquivalences.comp_mem _ _
-    (simplicialGeometricWeakEquivalences_of_trivialKanFibrations h)
-    (simplicialGeometricWeakEquivalences.of_isIso _)
-
-private theorem trivialKanFibrations_terminal_of_kan_isWeaklyContractible {A : SSet.{u}}
-    [A.KanComplex] (h : IsWeaklyContractible A) :
-    trivialKanFibrations (terminal.from A) := by
-  have h0 : trivialKanFibrations (stdSimplex.isTerminalObj₀.from A) :=
-    (trivialKanFibrations_terminal_iff_isWeaklyContractible_of_kanComplex A).2 h
-  let e := terminalIsTerminal.uniqueUpToIso (stdSimplex.isTerminalObj₀.{u})
-  let arr : Arrow.mk (terminal.from A) ≅ Arrow.mk (stdSimplex.isTerminalObj₀.from A) :=
-    Arrow.isoMk (Iso.refl A) e (stdSimplex.isTerminalObj₀.hom_ext _ _)
-  exact (trivialKanFibrations.arrow_mk_iso_iff arr).2 h0
+  exact isWeaklyContractible_leftMappingSpace_adjunction_iff η hη a x
 
 private theorem isFinal_iff_forall_isWeaklyContractible (x : C _⦋0⦌) :
     IsFinal C x ↔ ∀ z : C _⦋0⦌, IsWeaklyContractible (leftMappingSpace z x) := by
@@ -354,9 +314,9 @@ private theorem isTrivialOn_iff_isFinal (P : ProductFunctor U) (z : X _⦋0⦌) 
   rw [isFinal_iff_forall_isWeaklyContractible]
   constructor
   · intro h a
-    exact (isWeaklyContractible_leftMappingSpace_adjunction_iff P.adj a z).2 (h _ ⟨structEdge U a⟩)
+    exact (isWeaklyContractible_leftMappingSpace_iff_of_adjoint P.adj a z).2 (h _ ⟨structEdge U a⟩)
   · rintro h V ⟨e⟩
-    have h' := (isWeaklyContractible_leftMappingSpace_adjunction_iff P.adj
+    have h' := (isWeaklyContractible_leftMappingSpace_iff_of_adjoint P.adj
       (overcategoryVertex e) z).1 (h _)
     rwa [simplicialOvercategoryProjection_overcategoryVertex] at h'
 

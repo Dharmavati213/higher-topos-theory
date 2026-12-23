@@ -5,9 +5,7 @@ public import HigherToposTheory.Chapter6.ColimitTransformations
 public import HigherToposTheory.Chapter6.InfinityToposDescent
 public import HigherToposTheory.Chapter7.PullbackSquareFibres
 
-import all HigherToposTheory.Chapter4.PushoutPasting
 import all HigherToposTheory.Chapter4.WeaklyContractibleColimits
-import all HigherToposTheory.Chapter6.ArrowPullbacks
 import all HigherToposTheory.Chapter6.SquareShapeComparison
 import all HigherToposTheory.Chapter6.UniversalColimitsLocalization
 
