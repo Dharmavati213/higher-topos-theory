@@ -6,6 +6,10 @@ import all HigherToposTheory.Chapter2.FibrationClasses
 import all HigherToposTheory.Chapter3.MarkedCartesianFibrations
 import HigherToposTheory.Chapter4.CofinalKanComplex
 import HigherToposTheory.Chapter5.FilteredContractible
+import HigherToposTheory.Chapter3.QuasicategoryRelativeNerveClassification
+import HigherToposTheory.Chapter6.GeometricMorphismUniqueness
+import HigherToposTheory.Chapter6.SliceGeometricMorphism
+import HigherToposTheory.Chapter7.InfinityToposPoints
 
 open CategoryTheory Limits MorphismProperty Opposite SSet MonoidalClosed MonoidalCategory
 open LeanFormalizations.Quasicategories
@@ -389,3 +393,293 @@ example : HasLeftExactToposTransition (𝟙 walkingArrow) (𝟙 walkingArrow) :=
 
 end
 end HigherToposTheory.ToposFibrationExamples
+
+/-!
+## A nonconstant classifier through both clauses
+
+Let `π : 𝒮_{/y} ⟶ 𝒮` be the slice geometric morphism of HTT Proposition 6.3.5.1, where `y` is the
+discrete space on `Bool`. The strict diagrams on the walking arrow given by `π_*` and by `π^*`
+have relative nerves whose classifiers come from HTT Proposition 3.2.5.21 (#939). They send the
+nonidentity arrow to `π_*` and to `π^*` and their two vertices to `𝒮_{/y}` and `𝒮`.
+
+* Clause (1), reverse direction: the Cartesian classifier factors through `rTop`. The edge
+  check is that `π_*` has the left-exact left adjoint `π^*`. So the opposite relative nerve is a
+  topos fibration. Clause (1), forward direction, applied to the same fibration then factors a
+  second classifier through `rTop`. That classifier is the opposite nerve of the objectwise
+  opposite diagram, with vertices `(𝒮_{/y})ᵒᵖᵒᵖ` and `𝒮ᵒᵖᵒᵖ`.
+* Clause (2), reverse direction: the coCartesian classifier factors through `LTop`. The edge
+  check is that `π^*` preserves small colimits and finite limits. So the relative nerve of `π^*`
+  is a topos fibration. The classification hypothesis computes `objectwiseOpposite` on this
+  classifier from its action on edges (`χL_opposite`).
+-/
+
+namespace HigherToposTheory.ToposFibrationExamples.SliceDiagram
+noncomputable section
+
+open HigherToposTheory.RelativeNerve
+
+set_option backward.isDefEq.respectTransparency false
+
+private def y : spaces.{0} _⦋0⦌ := spaces.ofKan (discreteKanFunctor.obj Bool)
+
+private def slicePi := (isInfinityTopos_spaces.{0}.exists_geometricMorphism_slice y).choose
+
+private abbrev Idx : Type 1 := AsSmall.{1} (Fin 2)
+
+private abbrev Fr : Idx ⥤ SSet.{1} := AsSmall.down ⋙ ComposableArrows.mk₁ slicePi.pushforward
+
+private abbrev Fl : Idx ⥤ SSet.{1} := AsSmall.down ⋙ ComposableArrows.mk₁ slicePi.inverseImage
+
+private theorem Fr_topos (a : Idx) : IsInfinityTopos.{0,1} (Fr.obj a) := by
+  rcases a with ⟨a⟩
+  fin_cases a
+  · exact slicePi.sourceTopos
+  · exact slicePi.targetTopos
+
+private theorem Fl_topos (a : Idx) : IsInfinityTopos.{0,1} (Fl.obj a) := by
+  rcases a with ⟨a⟩
+  fin_cases a
+  · exact slicePi.targetTopos
+  · exact slicePi.sourceTopos
+
+private theorem Fr_qc (a : Idx) : (Fr.obj a).Quasicategory :=
+  ProperGeometricMorphisms.quasicategory_of_isInfinityTopos (Fr_topos a)
+
+private theorem Fl_qc (a : Idx) : (Fl.obj a).Quasicategory :=
+  ProperGeometricMorphisms.quasicategory_of_isInfinityTopos (Fl_topos a)
+
+/-- The Cartesian fibration: the opposite of the relative nerve of the objectwise opposite of `Fr`. -/
+private abbrev pR := SSet.opFunctor.map (relativeNerveProjection (Fr ⋙ SSet.opFunctor))
+
+private theorem pR_cart : IsCartesianFibration pR :=
+  (relativeNerve_quasicategoryDiagram (Fr ⋙ SSet.opFunctor)
+    (fun a ↦ letI := Fr_qc a; quasicategory_op)).1
+
+private def χR : (largeClassifierBase (nerve Idx).op).op ⟶ largeCatInfinity.{0} :=
+  (SSet.opFunctorCompOpFunctorIso.app ((SSet.uliftFunctor.{2,1}).obj (nerve Idx))).hom ≫
+    strictQuasicategoryDiagramNerve Fr Fr_qc
+
+/-- Reversing a classifier that is precomposed with the double-opposite isomorphism. -/
+private theorem label_opop (N : (SSet.uliftFunctor.{2,1}).obj (nerve Idx) ⟶ largeCatInfinity.{0}) :
+    ambientLabelOfCartesianClassifier
+      ((SSet.opFunctorCompOpFunctorIso.app ((SSet.uliftFunctor.{2,1}).obj (nerve Idx))).hom ≫ N :
+        (largeClassifierBase (nerve Idx).op).op ⟶ largeCatInfinity.{0}) =
+      SSet.opFunctor.map N ≫ catInfinity.oppositeIso.hom := rfl
+
+private theorem χR_classifies : IsCartesianClassifiedByCatInfinity pR_cart χR := by
+  unfold IsCartesianClassifiedByCatInfinity χR
+  rw [label_opop]
+  exact isCartesianClassifiedBy_opposite_relativeNerve_opDiagram Fr Fr_qc
+
+/-! ### Generic vertex and edge computations for strict diagram nerves -/
+
+private theorem toposCatEdgeFunctor_prop {A B : SmallQuasicategory.{1}}
+    (E : CoherentNerveEdge (show catInfinitySimplicial.{1} from A) B)
+    (P : ∀ {X Y : SSet.{1}}, (X ⟶ Y) → Prop) :
+    P (toposCatEdgeFunctor E.val) ↔ P (catInfinity.edgeEquiv A B E) := by
+  have h (f : (Δ[1] : SSet.{2}) ⟶ largeCatInfinity.{0}) (C D : SmallQuasicategory.{1})
+      (hC : toposCatSource f = C) (hD : toposCatTarget f = D) :
+      P (toposCatEdgeFunctor f) ↔ P (catInfinity.edgeEquiv C D ⟨f, hC, hD⟩) := by
+    subst C
+    subst D
+    rfl
+  exact h E.val A B E.property.1 E.property.2
+
+private theorem nerve_vertex_prop {C : Type 1} [SmallCategory C] (F : C ⥤ SSet.{1})
+    (hF : ∀ a, (F.obj a).Quasicategory) (Q : SSet.{1} → Prop) (hQ : ∀ a, Q (F.obj a))
+    (v : (Δ[0] : SSet.{2}) ⟶ (SSet.uliftFunctor.{2,1}).obj (nerve C)) :
+    Q (catInfinity.vertexEquiv (SSet.yonedaEquiv (v ≫ strictQuasicategoryDiagramNerve F hF))).val := by
+  rw [SSet.yonedaEquiv_comp]
+  obtain ⟨x⟩ := SSet.yonedaEquiv v
+  have hx : x = nerveEquiv.symm (nerveEquiv x) := (Equiv.symm_apply_apply _ _).symm
+  rw [hx, strictQuasicategoryDiagramNerve_vertex]
+  exact hQ _
+
+private theorem nerve_edge_prop {C : Type 1} [SmallCategory C] (F : C ⥤ SSet.{1})
+    (hF : ∀ a, (F.obj a).Quasicategory) (P : ∀ {X Y : SSet.{1}}, (X ⟶ Y) → Prop)
+    (hP : ∀ {a b : C} (f : a ⟶ b), P (F.map f))
+    (e : (Δ[1] : SSet.{2}) ⟶ (SSet.uliftFunctor.{2,1}).obj (nerve C)) :
+    P (toposCatEdgeFunctor (e ≫ strictQuasicategoryDiagramNerve F hF)) := by
+  have he : e = SSet.yonedaEquiv.symm (SSet.yonedaEquiv e) := (Equiv.symm_apply_apply _ _).symm
+  rw [he]
+  obtain ⟨s⟩ := SSet.yonedaEquiv e
+  obtain ⟨a, b, f, rfl⟩ := ComposableArrows.mk₁_surjective s
+  change P (toposCatEdgeFunctor (strictQuasicategoryDiagramNerveEdge F hF f).val)
+  rw [toposCatEdgeFunctor_prop _ P, strictQuasicategoryDiagramNerve_edge]
+  exact hP f
+
+/-! ### The walking arrow -/
+
+private def a01 : (AsSmall.up.obj (0 : Fin 2) : Idx) ⟶ AsSmall.up.obj (1 : Fin 2) :=
+  AsSmall.up.map (homOfLE (show (0 : Fin 2) ≤ 1 by decide))
+
+private theorem walkingArrow_map_prop {X₀ X₁ : SSet.{1}} (g : X₀ ⟶ X₁)
+    (P : ∀ {X Y : SSet.{1}}, (X ⟶ Y) → Prop) (h₀ : P (𝟙 X₀)) (h₁ : P (𝟙 X₁)) (hg : P g)
+    {a b : Idx} (f : a ⟶ b) : P ((AsSmall.down ⋙ ComposableArrows.mk₁ g).map f) := by
+  rcases a with ⟨a⟩
+  rcases b with ⟨b⟩
+  change P ((ComposableArrows.mk₁ g).map f.down)
+  generalize f.down = f'
+  fin_cases a <;> fin_cases b
+  · rw [Subsingleton.elim f' (𝟙 _), CategoryTheory.Functor.map_id]
+    exact h₀
+  · exact hg
+  · exact absurd (leOfHom f') (by decide)
+  · rw [Subsingleton.elim f' (𝟙 _), CategoryTheory.Functor.map_id]
+    exact h₁
+
+private theorem hasLeftExactLeftAdjoint_id {X : SSet.{1}} (hX : IsInfinityTopos.{0,1} X) :
+    HasLeftExactLeftAdjoint (𝟙 X) := by
+  obtain ⟨φ, hφ, _⟩ := exists_geometricMorphism_of_equivalence hX hX (categoricalEquivalences.id_mem X)
+  exact (exists_geometricMorphism_iff hX hX (𝟙 X)).1 ⟨φ, hφ⟩
+
+private theorem ltopEdge_id {X : SSet.{1}} (hX : IsInfinityTopos.{0,1} X) :
+    PresheafAmbient.PreservesSmallColimits.{0} (𝟙 X) ∧ PreservesFiniteLimits (𝟙 X) := by
+  have := ProperGeometricMorphisms.quasicategory_of_isInfinityTopos hX
+  have hId := categoricalEquivalences.id_mem X
+  exact ⟨preservesSmallColimits_of_categoricalEquivalences hId,
+    (isLeftExact_iff_preservesFiniteLimitDiagrams_of_topos hX _).1
+      (isLeftExact_of_categoricalEquivalence hId)⟩
+
+private theorem ltopEdge_inverseImage :
+    PresheafAmbient.PreservesSmallColimits.{0} slicePi.inverseImage ∧
+      PreservesFiniteLimits slicePi.inverseImage := by
+  have := ProperGeometricMorphisms.quasicategory_of_isInfinityTopos slicePi.sourceTopos
+  have := ProperGeometricMorphisms.quasicategory_of_isInfinityTopos slicePi.targetTopos
+  exact ⟨slicePi.adjunction.preservesSmallColimits_topos,
+    (isLeftExact_iff_preservesFiniteLimitDiagrams_of_topos slicePi.targetTopos _).1 slicePi.leftExact⟩
+
+/-! ### Clause (1): the Cartesian classifier factors through `rTop` -/
+
+private theorem χR_factors : ∃ f : (largeClassifierBase (nerve Idx).op).op ⟶
+    (ProperGeometricMorphisms.rTop.{0} : SSet.{2}), f ≫ ProperGeometricMorphisms.rTop.{0}.ι = χR := by
+  rw [factorsThrough_rTop_iff_factorsThrough_RTopInAmbient, factorsThrough_RTopInAmbient_iff.{0,0}]
+  refine ⟨fun v ↦ ?_, fun e ↦ ?_⟩
+  · unfold χR
+    rw [← Category.assoc]
+    exact nerve_vertex_prop Fr Fr_qc (fun X ↦ IsInfinityTopos.{0,1} X) Fr_topos _
+  · unfold χR
+    rw [← Category.assoc]
+    exact nerve_edge_prop Fr Fr_qc (fun {_ _} G ↦ HasLeftExactLeftAdjoint G)
+      (walkingArrow_map_prop slicePi.pushforward (fun {_ _} G ↦ HasLeftExactLeftAdjoint G)
+        (hasLeftExactLeftAdjoint_id slicePi.sourceTopos)
+        (hasLeftExactLeftAdjoint_id slicePi.targetTopos)
+        ((exists_geometricMorphism_iff slicePi.sourceTopos slicePi.targetTopos _).1 ⟨slicePi, rfl⟩)) _
+
+private theorem pR_isToposFibration : IsToposFibration.{0,1} pR :=
+  (isToposFibration_iff_cartesianClassifier_factorsThrough_rTop pR_cart χR χR_classifies).2 χR_factors
+
+/-- A second, different classifier of the same Cartesian fibration: the opposite nerve of the
+objectwise opposite diagram, with values the double opposites of the slice and of `𝒮`. -/
+private def χR₂ : (largeClassifierBase (nerve Idx).op).op ⟶ largeCatInfinity.{0} :=
+  (SSet.opFunctorCompOpFunctorIso.app ((SSet.uliftFunctor.{2,1}).obj (nerve Idx))).hom ≫
+    strictQuasicategoryDiagramNerve ((Fr ⋙ SSet.opFunctor) ⋙ SSet.opFunctor)
+      (fun a ↦ letI : ((Fr ⋙ SSet.opFunctor).obj a).Quasicategory :=
+        (letI := Fr_qc a; quasicategory_op); quasicategory_op)
+
+private theorem χR₂_classifies : IsCartesianClassifiedByCatInfinity pR_cart χR₂ := by
+  unfold IsCartesianClassifiedByCatInfinity χR₂
+  rw [label_opop]
+  exact isCartesianClassifiedBy_opposite_relativeNerve (Fr ⋙ SSet.opFunctor)
+    (fun a ↦ letI := Fr_qc a; quasicategory_op)
+
+example : ∃ f : (largeClassifierBase (nerve Idx).op).op ⟶
+    (ProperGeometricMorphisms.rTop.{0} : SSet.{2}), f ≫ ProperGeometricMorphisms.rTop.{0}.ι = χR₂ :=
+  (isToposFibration_iff_cartesianClassifier_factorsThrough_rTop pR_cart χR₂ χR₂_classifies).1
+    pR_isToposFibration
+
+/-! ### Clause (2): the coCartesian classifier factors through `LTop` -/
+
+private abbrev qL := relativeNerveProjection Fl
+
+private theorem qL_cocart : IsCocartesianFibration qL :=
+  (relativeNerve_quasicategoryDiagram Fl Fl_qc).1
+
+private def χL : largeClassifierBase (nerve Idx) ⟶ largeCatInfinity.{0} :=
+  strictQuasicategoryDiagramNerve Fl Fl_qc
+
+private abbrev arrowSimplex : (Δ[1] : SSet.{2}) ⟶ (SSet.uliftFunctor.{2,1}).obj (nerve Idx) :=
+  SSet.yonedaEquiv.symm (ULift.up (ComposableArrows.mk₁ a01))
+
+private theorem mk₁_obj_down (c : Idx) : (ComposableArrows.mk₁ a01).obj (AsSmall.down.obj c) = c := by
+  rcases c with ⟨c⟩
+  fin_cases c <;> rfl
+
+private theorem nerveIdx_hom_ext {K : SSet.{2}} {f g : (SSet.uliftFunctor.{2,1}).obj (nerve Idx) ⟶ K}
+    (h : arrowSimplex ≫ f = arrowSimplex ≫ g) : f = g := by
+  ext n x
+  induction n using Opposite.rec with
+  | _ n =>
+  induction n using SimplexCategory.rec with
+  | _ m =>
+  let xc : ComposableArrows Idx m := x.down
+  let σ : ⦋m⦌ ⟶ ⦋1⦌ := SimplexCategory.mkHom
+    ⟨fun (i : Fin (m + 1)) ↦ AsSmall.down.obj (xc.obj i),
+      fun i j hij ↦ leOfHom (AsSmall.down.map (xc.map (homOfLE hij)))⟩
+  have hxe : xc = (SimplexCategory.toCat.map σ).toFunctor ⋙ ComposableArrows.mk₁ a01 :=
+    CategoryTheory.Functor.ext (fun (i : Fin (m + 1)) ↦ (mk₁_obj_down (xc.obj i)).symm)
+      (fun _ _ _ ↦ ULift.ext (Subsingleton.elim _ _))
+  have hx : SSet.yonedaEquiv.symm x = SSet.stdSimplex.map σ ≫ arrowSimplex := by
+    apply SSet.yonedaEquiv.injective
+    rw [Equiv.apply_symm_apply, SSet.yonedaEquiv_comp, SSet.yonedaEquiv_map,
+      SSet.yonedaEquiv_symm_app_objEquiv_symm]
+    exact congrArg ULift.up hxe
+  have hφ (φ : (SSet.uliftFunctor.{2,1}).obj (nerve Idx) ⟶ K) :
+      φ.app _ x = SSet.yonedaEquiv (SSet.yonedaEquiv.symm x ≫ φ) := by
+    rw [SSet.yonedaEquiv_comp, Equiv.apply_symm_apply]
+  have key : SSet.yonedaEquiv.symm x ≫ f = SSet.yonedaEquiv.symm x ≫ g := by
+    rw [hx, Category.assoc, Category.assoc, h]
+  exact (hφ f).trans ((congrArg SSet.yonedaEquiv key).trans (hφ g).symm)
+
+private theorem χL_opposite :
+    χL ≫ CatInfinityObjectwiseOpposite.objectwiseOpposite.{1} =
+      strictQuasicategoryDiagramNerve (Fl ⋙ SSet.opFunctor) (fun a ↦ letI := Fl_qc a; quasicategory_op) := by
+  apply nerveIdx_hom_ext
+  let E := strictQuasicategoryDiagramNerveEdge Fl Fl_qc a01
+  let E' := strictQuasicategoryDiagramNerveEdge (Fl ⋙ SSet.opFunctor)
+    (fun a ↦ letI := Fl_qc a; quasicategory_op) a01
+  have hE : CatInfinityObjectwiseOpposite.oppositeEdge E = E' := by
+    apply (catInfinity.edgeEquiv _ _).injective
+    exact (CatInfinityObjectwiseOpposite.oppositeEdge_edgeEquiv E).trans
+      ((congrArg SSet.opFunctor.map (strictQuasicategoryDiagramNerve_edge Fl Fl_qc a01)).trans
+        (strictQuasicategoryDiagramNerve_edge (Fl ⋙ SSet.opFunctor)
+          (fun a ↦ letI := Fl_qc a; quasicategory_op) a01).symm)
+  have h := congrArg Subtype.val hE
+  rw [CatInfinityObjectwiseOpposite.oppositeEdge_val] at h
+  rw [← Category.assoc]
+  exact h
+
+private theorem χL_classifies : IsCocartesianClassifiedByCatInfinity qL_cocart χL := by
+  unfold IsCocartesianClassifiedByCatInfinity IsCartesianClassifiedByCatInfinity
+    cartesianClassifierOfOpposite
+  rw [χL_opposite, label_opop]
+  exact isCartesianClassifiedBy_opposite_relativeNerve Fl Fl_qc
+
+private theorem χL_factors : ∃ f : largeClassifierBase (nerve Idx) ⟶ (LTop.{0} : SSet.{2}),
+    f ≫ LTop.{0}.ι = χL := by
+  rw [factorsThrough_LTop_iff_factorsThrough_LTopInAmbient, factorsThrough_LTopInAmbient_iff.{0,0}]
+  refine ⟨fun v ↦ nerve_vertex_prop Fl Fl_qc (fun X ↦ IsInfinityTopos.{0,1} X) Fl_topos v, fun e ↦ ?_⟩
+  exact nerve_edge_prop Fl Fl_qc
+    (fun {_ _} G ↦ PresheafAmbient.PreservesSmallColimits.{0} G ∧ PreservesFiniteLimits G)
+    (walkingArrow_map_prop slicePi.inverseImage
+      (fun {_ _} G ↦ PresheafAmbient.PreservesSmallColimits.{0} G ∧ PreservesFiniteLimits G)
+      (ltopEdge_id slicePi.targetTopos) (ltopEdge_id slicePi.sourceTopos) ltopEdge_inverseImage) e
+
+private theorem qL_isToposFibration : IsToposFibration.{0,1} qL :=
+  (isToposFibration_iff_cocartesianClassifier_factorsThrough_LTop qL_cocart χL χL_classifies).2
+    χL_factors
+
+example : ∃ f : largeClassifierBase (nerve Idx) ⟶ (LTop.{0} : SSet.{2}), f ≫ LTop.{0}.ι = χL :=
+  (isToposFibration_iff_cocartesianClassifier_factorsThrough_LTop qL_cocart χL χL_classifies).1
+    qL_isToposFibration
+
+example : catInfinity.edgeEquiv _ _ (strictQuasicategoryDiagramNerveEdge Fl Fl_qc a01) =
+    slicePi.inverseImage :=
+  strictQuasicategoryDiagramNerve_edge Fl Fl_qc a01
+
+example : catInfinity.edgeEquiv _ _ (strictQuasicategoryDiagramNerveEdge Fr Fr_qc a01) =
+    slicePi.pushforward :=
+  strictQuasicategoryDiagramNerve_edge Fr Fr_qc a01
+
+end
+end HigherToposTheory.ToposFibrationExamples.SliceDiagram

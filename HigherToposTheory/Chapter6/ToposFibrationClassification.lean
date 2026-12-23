@@ -3335,7 +3335,15 @@ private theorem actualNativeCatOpposition : NativeCatOpposition objectwiseOpposi
     (fun e ↦ heq_of_eq (oppositeEdge_edgeEquiv e))
 
 /-- A coCartesian fibration classified by a map to the native Cat∞, via the
-marked Cartesian unstraightening of its opposite and literal objectwise opposition. -/
+marked Cartesian unstraightening of its opposite and literal objectwise opposition.
+
+The predicate uses the fixed representative
+`CatInfinityObjectwiseOpposite.objectwiseOpposite`, a section chosen by `Classical.choose`.
+No lemma here shows that it is independent of that choice. The representative is computed on
+vertices (`objectwiseOpposite_vertex`) and on edges (`oppositeEdge_edgeEquiv`). So for a
+classifier on a base whose maps are determined by their edges, `χ ≫ objectwiseOpposite` is
+explicit. `Examples/ToposFibrationClassification.lean` does this for the nerve of a
+strict diagram on the walking arrow. -/
 @[expose]
 def IsCocartesianClassifiedByCatInfinity {X S : SSet.{u+1}} {p : X ⟶ S} (hp : IsCocartesianFibration p)
     (χ : largeClassifierBase S ⟶ largeCatInfinity.{u}) : Prop :=
