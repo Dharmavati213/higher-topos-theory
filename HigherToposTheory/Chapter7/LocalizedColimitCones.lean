@@ -6,11 +6,10 @@ public import HigherToposTheory.Chapter5.LocalizationUnitCriterion
 
 import HigherToposTheory.Chapter5.AdjunctionEquivalences
 import HigherToposTheory.Chapter7.LocalSectionsEffectiveEpimorphisms
-import all HigherToposTheory.Chapter5.Localizations
+import HigherToposTheory.Chapter5.Localizations
 import HigherToposTheory.Chapter2.EquivalenceCylinderBoundaryReduction
 import Mathlib.CategoryTheory.Adjunction.FullyFaithful
 import all HigherToposTheory.Chapter5.LocalizationLeftAdjoints
-import all HigherToposTheory.Chapter5.LocalizationUnitCriterion
 
 /-!
 # Localization of the cone point of a colimit cone

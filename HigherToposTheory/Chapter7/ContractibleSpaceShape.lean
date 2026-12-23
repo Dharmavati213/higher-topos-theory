@@ -9,7 +9,7 @@ public import Mathlib.Topology.UnitInterval
 import HigherToposTheory.Chapter1.SingularKanComplex
 import HigherToposTheory.Chapter1.SingularWeakEquivalences
 import HigherToposTheory.Chapter5.FullyFaithfulLeftAdjoints
-import HigherToposTheory.Chapter5.LeftAdjointUniqueness
+import HigherToposTheory.Chapter5.LeftAdjointSpaces
 import HigherToposTheory.Chapter7.HypercompleteSheaves
 import HigherToposTheory.Chapter7.LeftAdjointableReflections
 import HigherToposTheory.Chapter7.SpacesPointClasses
@@ -52,7 +52,7 @@ public section
 
 open CategoryTheory Opposite SSet TopologicalSpace Topology
 open LeanFormalizations.Quasicategories (HasSimplicialHomotopyInverse simplicialHomotopyOfCylinder
-  isIso_toKanHomotopyCategory_map_iff_of_kan   exists_edge_of_homotopyCategory_hom)
+  isIso_toKanHomotopyCategory_map_iff_of_kan exists_edge_of_homotopyCategory_hom)
 open HigherToposTheory.FunctorFilteredColimits
 open SSet.HomotopyCategory (homMk)
 open scoped Simplicial unitInterval
@@ -328,7 +328,7 @@ private theorem isIso_counit_singularSheaf {n : ℕ} (hX : HasCoveringDimLE X n)
   have hi : IsClosedEmbedding i :=
     i.continuous.isClosedEmbedding (Function.injective_of_subsingleton i)
   have h₁ : AreHomotopic (sheafDirectImage i spaces.{u} ≫ sheafPullback i) (𝟙 _) :=
-    (((sheafPullback_isLeftAdjoint i).areHomotopic_leftAdjoint
+    (((sheafPullback_isLeftAdjoint i).areHomotopic_of_commonRightAdjoint
       (sheafInverseImage_isLeftAdjoint.{u + 1, u} hasLeftExactFilteredColimits_spaces
         admitsSmallLimits_spaces hi)).comp_left _).trans
       (areHomotopic_sheafDirectImage_sheafInverseImage hasLeftExactFilteredColimits_spaces
@@ -427,7 +427,10 @@ private theorem nonempty_iso_globalSections_singularSheaf [ContractibleSpace X] 
 /-- **Contractible spaces have trivial shape.** Let `X` be a locally compact Hausdorff space of
 finite covering dimension, all of whose open subsets are paracompact. If `X` is contractible and the
 contractible open subsets form a basis of its topology, then `X` has trivial shape: the constant
-sheaf functor `𝒮 ⟶ Shv(X)` is fully faithful. -/
+sheaf functor `𝒮 ⟶ Shv(X)` is fully faithful. The conditions besides contractibility come from the
+method of proof. By [HTT Proposition
+7.1.6.8](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=732) every contractible paracompact
+space has trivial shape. -/
 theorem hasTrivialSheafShape_of_contractibleSpace {n : ℕ} (hX : HasCoveringDimLE X n)
     [ContractibleSpace X]
     (hB : ∀ (x : X) (U : Opens X), x ∈ U → ∃ V ≤ U, x ∈ V ∧ ContractibleSpace V) :
