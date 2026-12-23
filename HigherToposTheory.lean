@@ -1640,6 +1640,9 @@ public import HigherToposTheory.Chapter5.AdjunctionFullSubcategories
 public import HigherToposTheory.Chapter6.TruncatedObjectLocalizations
 public import HigherToposTheory.Chapter6.TruncatedPresheafColimits
 public import HigherToposTheory.Chapter6.NTopoi
+public import HigherToposTheory.Chapter6.OrdinaryNerveFunctors
+public import HigherToposTheory.Chapter6.DiscretePresheaves
+public import HigherToposTheory.Chapter6.OneTopoi
 public import HigherToposTheory.Chapter5.FilteredRepresentableColimitRetracts
 public import HigherToposTheory.Chapter1.SimplicialGroupFibrations
 public import HigherToposTheory.Chapter7.StrictCompactOpenSheaves
