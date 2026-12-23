@@ -95,4 +95,47 @@ example {X : SSet.{0}} (U : SimplicialObjectIn X) :
           IsGeometricRealization U V ∧ IsFinal X (V.app (op ⦋0⦌) augmentedEmptyVertex) :=
   Iff.rfl
 
+/-! ### Arbitrary ambient universe `IsInfinityTopos.{u, v}` regression checks -/
+
+section AmbientUniverses
+
+universe u v
+
+/-- Root-import regression starting from `hX : IsInfinityTopos.{u, v} X` alone at independent
+site universe `u` and ambient universe `v`. -/
+example {X : SSet.{max (u + 1) v}} (hX : IsInfinityTopos.{u, v} X) :
+    SimplicialCoskeleton.AdmitsCountableLimits X :=
+  hX.admitsCountableLimits
+
+/-- Root-import regression applying `isHypercovering_iff_forall_rightExtension` directly from
+`hX : IsInfinityTopos.{u, v} X` alone at independent universes `u` and `v`. -/
+example {X : SSet.{max (u + 1) v}} (hX : IsInfinityTopos.{u, v} X) (U : SimplicialObjectIn X) :
+    let : X.Quasicategory := hX.quasicategory
+    IsHypercovering U ↔
+      ∀ (n : ℕ) (R : SimplicialCoskeleton.RightExtension (coskeletonPrevDegree n) X)
+        (η : AdjunctionUnitTransformation
+          (SimplicialCoskeleton.restriction (coskeletonPrevDegree n) X) R.extension),
+        η.IsUnit →
+          IsEffectiveEpimorphism
+            ((η.component (functionSpaceVertexEquiv (simplexCategoryNerve.{max (u + 1) v}).op X U)).map
+              (evalAtDegree X n)) :=
+  let : X.Quasicategory := hX.quasicategory
+  isHypercovering_iff_forall_rightExtension hX.admitsCountableLimits U
+
+/-- Downstream compatibility check at the specialized ambient universe `v = u + 1`
+(matching callers such as `hX : IsInfinityTopos.{u, u + 1} X`). -/
+example {X : SSet.{u + 1}} [X.Quasicategory] (hX : IsInfinityTopos.{u, u + 1} X)
+    (U : SimplicialObjectIn X) :
+    IsHypercovering U ↔
+      ∀ (n : ℕ) (R : SimplicialCoskeleton.RightExtension (coskeletonPrevDegree n) X)
+        (η : AdjunctionUnitTransformation
+          (SimplicialCoskeleton.restriction (coskeletonPrevDegree n) X) R.extension),
+        η.IsUnit →
+          IsEffectiveEpimorphism
+            ((η.component (functionSpaceVertexEquiv (simplexCategoryNerve.{u + 1}).op X U)).map
+              (evalAtDegree X n)) :=
+  isHypercovering_iff_forall_rightExtension hX.admitsCountableLimits U
+
+end AmbientUniverses
+
 end HigherToposTheory.HypercoveringsImports
