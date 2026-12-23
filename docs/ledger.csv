@@ -890,7 +890,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 5.5.3.17,Proposition,5.5.3,489,471,planned,,
 5.5.3.18,Theorem,5.5.3,490,472,planned,,
 5.5.4.1,Definition,5.5.4,491,473,planned,,
-5.5.4.2,Proposition,5.5.4,491,473,planned,,
+5.5.4.2,Proposition,5.5.4,491,473,planned,HigherToposTheory.IsLocalizationEndofunctor.isLocal_invertedArrows_iff | HigherToposTheory.IsLocalizationEndofunctor.isLocalEquivalence_invertedArrows_iff | HigherToposTheory.IsLocalizationEndofunctor.isLocalEquivalence_iff_mem_invertedArrows | HigherToposTheory.IsLocalizationEndofunctor.exists_isKappaContinuousOfSize_iff | HigherToposTheory.IsQuasicategoryLeftAdjoint.exists_isKappaContinuousOfSize_comp_iff | HigherToposTheory.exists_small_family_isLocal_iff_of_reflective,"Partial. Clauses (1) and (2) hold for every localization endofunctor. For clause (3), exists_isKappaContinuousOfSize_iff proves (ii) iff (iii) for accessible C. Accessibility of C is IsAccessibleQuasicategory, the compact generation form of 5.4.2.2 (3), and accessibility of L is preservation of small κ-filtered colimits for some small regular κ. Missing: condition (i) of (3), accessibility of the essential image LC."
 5.5.4.3,Lemma,5.5.4,492,474,refuted,,"Hub #3104. At κ = τ strongly inaccessible the collapsing two-point diagram over κ has no suitable small filtered restriction containing the seed. Lean witness: equality_counterexample in HigherToposTheory/Chapter5/SmallKanColimitEquivalencesEquality.lean."
 5.5.4.4,Lemma,5.5.4,493,475,refuted,,Hub #3104. The same collapsing two-point diagram in spaces refutes the conclusion at κ = τ strongly inaccessible.
 5.5.4.5,Definition,5.5.4,494,476,planned,,
