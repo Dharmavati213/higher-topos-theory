@@ -2113,3 +2113,25 @@ example : List Lean.Name :=
     ``HigherToposTheory.RFib.pullback,
     ``HigherToposTheory.RFib.pullbackEnriched,
     ``HigherToposTheory.RFib.pullbackNerveMap ]
+-- AccessibleFunctorCategories (HTT Notation 5.4.2.12)
+example : List Lean.Name :=
+  [``HigherToposTheory.AccessibleFunctors.IsAccessibleFunctor,
+    ``HigherToposTheory.accessibleFunctorProperty,
+    ``HigherToposTheory.accessibleFunctors,
+    ``HigherToposTheory.accessibleFunctors_quasicategory,
+    ``HigherToposTheory.isFullyFaithful_accessibleFunctors_ι,
+    ``HigherToposTheory.isClosedUnderIsomorphisms_accessibleFunctorProperty,
+    ``HigherToposTheory.mem_accessibleFunctors_of_iso,
+    ``HigherToposTheory.mem_accessibleFunctors_obj_zero,
+    ``HigherToposTheory.mem_accessibleFunctors_obj_zero_iff_functionSpace,
+    ``HigherToposTheory.mem_accessibleFunctors_obj,
+    ``HigherToposTheory.mem_accessibleFunctors_obj_one,
+    ``HigherToposTheory.accessibleFunctorsVertexEquiv,
+    ``HigherToposTheory.accessibleFunctorsEdgeEquiv,
+    ``HigherToposTheory.accessibleFunctorsIdVertex,
+    ``HigherToposTheory.functorSimplicialSetComp,
+    ``HigherToposTheory.accessibleFunctorsComp,
+    ``HigherToposTheory.accessibleFunctorsComp_ι,
+    ``HigherToposTheory.accessibleFunctorsComp_vertex,
+    ``HigherToposTheory.accessibleFunctorsPre,
+    ``HigherToposTheory.accessibleFunctorsPost]

@@ -1897,3 +1897,4 @@ public import HigherToposTheory.Chapter6.OrdinaryEfficientGroupoids
 public import HigherToposTheory.Chapter5.LocalObjectsAndEquivalences
 public import HigherToposTheory.Chapter5.PresentableSubcategories
 public import HigherToposTheory.Chapter7.SheafLimitEquivalence
+public import HigherToposTheory.Chapter5.AccessibleFunctorCategories
