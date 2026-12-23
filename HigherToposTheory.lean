@@ -1239,6 +1239,7 @@ public import HigherToposTheory.Chapter5.ColimitConeRetracts
 public import HigherToposTheory.Chapter5.CompletelyCompactPresheaves
 public import HigherToposTheory.Chapter5.SequentialDiagramComparison
 public import HigherToposTheory.Chapter5.CompactDiagramInterleaving
+public import HigherToposTheory.Chapter5.CompactDiagramUndercategories
 public import HigherToposTheory.Chapter5.CompletelyCompactSpaces
 public import HigherToposTheory.Chapter5.FullyFaithfulPresheafFunctors
 public import HigherToposTheory.Chapter5.PresheafEquivalenceCriterion
@@ -1595,6 +1596,7 @@ public import HigherToposTheory.Chapter6.CompactSubobjectStability.SmallKanModel
 public import HigherToposTheory.Chapter6.CompactSubobjectStability.SliceLiftCofinality
 public import HigherToposTheory.Chapter6.CompactSubobjectStability.CompactLimitStability
 public import HigherToposTheory.Chapter6.CompactSubobjectStability
+public import HigherToposTheory.Chapter6.CompactOvercategoryCofinality
 public import HigherToposTheory.Chapter6.PresheafMappingContractibility
 public import HigherToposTheory.Chapter6.InitialSheaves
 public import HigherToposTheory.Chapter7.SpacesConnectivity
