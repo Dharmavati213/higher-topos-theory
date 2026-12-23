@@ -367,6 +367,25 @@ theorem areHomotopic_nerve_of_labelMaps (hval : ∀ t, (val t).IsNaturallyMarked
     (labelTransformation F G m hm) fun b ↦
       isHomotopyInvertible_labelPoint (hval _) (hval _) (m b) (he b)
 
+/-- Objects of `labelCategory val` with categorically equivalent values are equivalent vertices of
+the coherent nerve. -/
+theorem nonempty_iso_of_labelMap {x y : labelCategory val}
+    (hx : (labelValue x).IsNaturallyMarked) (hy : (labelValue y).IsNaturallyMarked)
+    (m : labelValue y ⟶ labelValue x) (hm : SimplicialMap.IsCategoricalEquivalence m.hom) :
+    Nonempty (HomotopyCategory.mk ((coherentNerveVertexEquiv (labelCategory val)).symm x) ≅
+      HomotopyCategory.mk ((coherentNerveVertexEquiv (labelCategory val)).symm y)) := by
+  let e := (coherentNerveEdgeEquiv x y).symm ((labelPoint m).app (op ⦋0⦌) PUnit.unit)
+  have h := isIso_homMk_of_isHomotopyInvertible e (by
+    rw [Equiv.apply_symm_apply]
+    exact isHomotopyInvertible_labelPoint hx hy m hm)
+  have hs (i : Fin 2) : (simplicialNerveFunctor.obj (labelCategory val)).δ i
+      (SSet.yonedaEquiv e.val) = SSet.yonedaEquiv (stdSimplex.δ i ≫ e.val) :=
+    SSet.yonedaEquiv_naturality _ _
+  have h₀ := (hs 1).trans ((Equiv.eq_symm_apply _).2 e.property.1)
+  have h₁ := (hs 0).trans ((Equiv.eq_symm_apply _).2 e.property.2)
+  rw [← h₀, ← h₁]
+  exact ⟨asIso (HomotopyCategory.homMk (Edge.mk' (SSet.yonedaEquiv e.val)))⟩
+
 end Transformations
 
 end

@@ -64,7 +64,8 @@ theorem mono_of_fullyFaithful (i : A ⟶ D) (hi : ∀ x y, IsIso (i.map x y))
   subst hmap
   rfl
 
-private theorem coherentNerveVertexEquiv_unit {X : SSet.{u}} (x : X _⦋0⦌) :
+/-- The vertices of the unit are the objects of the realization. -/
+theorem coherentNerveVertexEquiv_unit {X : SSet.{u}} (x : X _⦋0⦌) :
     coherentNerveVertexEquiv (coherentRealization.obj X)
       ((coherentRealizationAdjunction.unit.app X).app (op ⦋0⦌) x) =
       RightMappingComparison.vertex coherentRealization coherentRealizationObjectsIso x := by
