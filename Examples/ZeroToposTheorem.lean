@@ -79,7 +79,7 @@ theorem isInfinityTopos_presheaves_fin2 :
     ((SimplicialMap.isGeometricEquivalence_iff eP.hom).1
       (SimplicialMap.IsCategoricalEquivalence.of_categoricalEquivalences eP.hom
         (categoricalEquivalences.of_isIso eP.hom))).1
-  have hL : IsLeftExact eP.inv := isLeftExact_of_isIso eP.symm
+  have hL : IsLeftExact eP.inv := isLeftExact_of_isIso eP.inv
   have hCont : IsKappaContinuousOfSize (eP.inv ≫ eP.hom) Cardinal.aleph0.{0} := by
     rw [eP.inv_hom_id]
     refine
