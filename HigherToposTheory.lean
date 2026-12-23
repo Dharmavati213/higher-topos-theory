@@ -1898,3 +1898,4 @@ public import HigherToposTheory.Chapter5.LocalObjectsAndEquivalences
 public import HigherToposTheory.Chapter5.PresentableSubcategories
 public import HigherToposTheory.Chapter7.SheafLimitEquivalence
 public import HigherToposTheory.Chapter5.AccessibleFunctorCategories
+public import HigherToposTheory.Chapter1.WalkingArrowProductNoncofibrancy
