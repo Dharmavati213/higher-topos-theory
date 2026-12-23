@@ -75,7 +75,7 @@ Formalization of [HTT Remark 6.1.3.11](https://www.math.ias.edu/~lurie/papers/HT
   - `IsLocallyCartesianClosed.isCartesianClosed`: every locally Cartesian closed ∞-category with
     a final object is Cartesian closed.
 - **∞-Topoi and spaces**:
-  - `IsInfinityTopos.isLocallyCartesianClosed` and `IsInfinityTopos.isCartesianClosed`: every
+  - `isLocallyCartesianClosed_of_isInfinityTopos` and `isCartesianClosed_of_isInfinityTopos`: every
     ∞-topos (and in particular `spaces.{u}`) is locally Cartesian closed and Cartesian closed.
 -/
 
@@ -951,8 +951,10 @@ private theorem locallySmallYoneda_eval_preserves_kappaFiltered
 
 set_option maxHeartbeats 600000 in
 set_option backward.isDefEq.respectTransparency false in
-/-- **HTT Theorem 5.5.1.1 (1) ⇒ (4).** Every presentable ∞-category `X : SSet.{u + 1}` is a
-reflective localization of `printedPresheaves A` for a small quasicategory `A : SSet.{u}`. -/
+/-- **HTT Theorem 5.5.1.1 (1) ⇒ (5), without the accessibility of the localization.** Every
+presentable ∞-category `X : SSet.{u + 1}` is a reflective localization of `printedPresheaves A`
+for a small quasicategory `A : SSet.{u}` (with `L ⊣ R`, `R` fully faithful, and `L` preserving
+`u`-small colimits; accessibility/continuity of `R` is not asserted here). -/
 theorem exists_presheafLocalization_of_isPresentable
     {X : SSet.{u + 1}} [X.Quasicategory] (hX : IsPresentableQuasicategory.{u, u + 1} X) :
     ∃ (A : SSet.{u}) (_ : A.Quasicategory)
@@ -1404,9 +1406,10 @@ theorem exists_isFinal_of_isPresentable
   exact adjLR.exists_isFinal hRFF (exists_isFinal_presheaves A)
 
 set_option backward.isDefEq.respectTransparency false in
-/-- **HTT Corollary 5.5.2.9(1) (Adjoint Functor Theorem for presentable ∞-categories).**
-Let `X, Y : SSet.{u + 1}` be quasicategories with `X` presentable and `Y` locally `u`-small.
-Then every functor `F : X ⟶ Y` preserving `u`-small colimits admits a right adjoint `G : Y ⟶ X`. -/
+/-- **HTT Corollary 5.5.2.9(1) & Remark 5.5.2.10 (Adjoint Functor Theorem for presentable
+∞-categories).** Let `X, Y : SSet.{u + 1}` be quasicategories with `X` presentable and `Y` locally
+`u`-small. Then every functor `F : X ⟶ Y` preserving `u`-small colimits admits a right adjoint
+`G : Y ⟶ X`. -/
 theorem exists_rightAdjoint_of_isPresentable
     {X Y : SSet.{u + 1}} [X.Quasicategory] [Y.Quasicategory]
     (hX : IsPresentableQuasicategory.{u, u + 1} X)
