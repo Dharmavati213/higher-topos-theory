@@ -1472,3 +1472,13 @@ example : List Lean.Name :=
     ``isRightAnodyne_of_section_fixedHomotopy,
     ``exists_fiberwiseHomotopy_section_not_leftAnodyne,
     ``exists_fiberwiseHomotopy_section_not_rightAnodyne]
+
+-- Filtered enriched categories and their localizations
+example : List Lean.Name := [
+  ``HigherToposTheory.EnrichedModel.EnrichedFiltration,
+  ``HigherToposTheory.EnrichedModel.EnrichedFiltration.stageι,
+  ``HigherToposTheory.EnrichedModel.EnrichedFiltration.rank_stageVal_le,
+  ``HigherToposTheory.EnrichedModel.EnrichedFiltration.stageCocone,
+  ``HigherToposTheory.EnrichedModel.EnrichedFiltration.isColimitStageCocone,
+  ``HigherToposTheory.EnrichedModel.EnrichedFiltration.localizedCocone,
+  ``HigherToposTheory.EnrichedModel.EnrichedFiltration.isColimitLocalizedCocone]
