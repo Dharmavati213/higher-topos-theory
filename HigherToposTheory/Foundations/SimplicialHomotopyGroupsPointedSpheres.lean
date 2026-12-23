@@ -587,15 +587,22 @@ private theorem pre_app_pointedSphere {A : SSet.{u}} (i : A ⟶ (∂Δ[n + 1] : 
     Equiv.apply_symm_apply]
   rfl
 
+private theorem pre_app_sphereOfSimplex {A : SSet.{u}} (i : A ⟶ (∂Δ[n + 1] : SSet.{u}))
+    {f : (relativeSimplices X n x : SSet.{u}) ⟶ (ihom A).obj X}
+    (hf : sphereOfSimplex X n x ≫ (pointedSpheres X n x).ι ≫ (pre i).app X = f)
+    (w : (relativeSimplices X n x : SSet.{u}) _⦋0⦌) :
+    i ≫ pointedSphereMap ((sphereOfSimplex X n x).app (op ⦋0⦌) w) =
+      (functionSpaceVertexEquiv _ X).symm (f.app (op ⦋0⦌) w) := by
+  rw [pre_app_pointedSphere, ← hf]
+  rfl
+
 private theorem face_sphereOfSimplex (p : X.PtSimplex n x) :
     boundary.ι (Fin.last (n + 1)) ≫
       pointedSphereMap ((sphereOfSimplex X n x).app (op ⦋0⦌) (vertexOfPt p)) = p.map := by
   have h : boundary.ι (Fin.last (n + 1)) = faceToBoundary.{u} n := by
     rw [← cancel_mono (∂Δ[n + 1]).ι, boundary.ι_ι]
     exact (Subcomplex.lift_ι _ _).symm
-  rw [h, pre_app_pointedSphere]
-  refine (congrArg (fun f ↦ (functionSpaceVertexEquiv _ X).symm (f.app (op ⦋0⦌) (vertexOfPt p)))
-    sphereOfSimplex_face).trans ?_
+  rw [h, pre_app_sphereOfSimplex _ sphereOfSimplex_face]
   exact Equiv.symm_apply_apply _ _
 
 private theorem face_castSucc_sphereOfSimplex (p : X.PtSimplex n x) (j : Fin (n + 1)) :
@@ -605,9 +612,7 @@ private theorem face_castSucc_sphereOfSimplex (p : X.PtSimplex n x) (j : Fin (n 
       hornToBoundary.{u} n := by
     rw [← cancel_mono (∂Δ[n + 1]).ι, boundary.ι_ι, Category.assoc]
     exact ((congrArg (_ ≫ ·) (Subcomplex.lift_ι _ _)).trans (horn.ι_ι _ _ _)).symm
-  rw [h, Category.assoc, pre_app_pointedSphere]
-  refine (congrArg (_ ≫ ·) (congrArg (fun f ↦ (functionSpaceVertexEquiv _ X).symm
-    (f.app (op ⦋0⦌) (vertexOfPt p))) sphereOfSimplex_horn)).trans ?_
+  rw [h, Category.assoc, pre_app_sphereOfSimplex _ sphereOfSimplex_horn]
   simp
 
 /-- A pointed simplex `p` gives a pointed sphere, whose last face is `p` and whose other faces are
