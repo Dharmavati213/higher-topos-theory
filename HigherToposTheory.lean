@@ -1670,3 +1670,4 @@ public import HigherToposTheory.Chapter7.ProperGeometricMorphisms
 public import HigherToposTheory.Chapter6.CoproductDiagramLegs
 public import HigherToposTheory.Chapter7.GeometricMorphismClasses
 public import HigherToposTheory.Chapter7.CoproductHomotopyDimension
+public import HigherToposTheory.Chapter6.EtaleSliceFibration
