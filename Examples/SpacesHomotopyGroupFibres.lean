@@ -1,9 +1,10 @@
 module
 
+import HigherToposTheory.Chapter6.SpacesPullbacks
 import HigherToposTheory.Chapter6.SphereHomotopyGroupsInfinityTopos
 import HigherToposTheory.Chapter7.InfinityToposPoints
 import HigherToposTheory.Chapter7.SpacesSphereHomotopyGroups
-import HigherToposTheory.Chapter2.HomotopyGroupoids
+import HigherToposTheory.Chapter2.QuasicategoryKanCriterion
 import all Examples.SimplicialHomotopyGroups
 
 /-!
