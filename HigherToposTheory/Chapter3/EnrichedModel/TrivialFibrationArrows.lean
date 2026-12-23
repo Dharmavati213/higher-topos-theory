@@ -273,7 +273,8 @@ theorem identitySquare_onTarget (k l : ι) :
     identitySquare (a := a) k l ≫ onTarget _ _ = 𝟙 _ := squaresLift_onTarget _ _ _
 
 theorem identitySquare_id (k : ι) :
-    eId V (a k) ≫ identitySquare (a := a) k k = squaresLift (eId V _) (eId V _) (id_condition _) := by
+    eId V (a k) ≫ identitySquare (a := a) k k =
+      squaresLift (eId V _) (eId V _) (id_condition _) := by
   apply squares_hom_ext
   · rw [Category.assoc, identitySquare_onSource, squaresLift_onSource]
     exact Category.comp_id _
@@ -288,11 +289,13 @@ theorem identitySquare_comp (k l m : ι) :
   · rw [Category.assoc, Category.assoc, identitySquare_onSource, squaresLift_onSource,
       tensorHom_comp_tensorHom_assoc, identitySquare_onSource, identitySquare_onSource]
     exact (Category.comp_id _).trans
-      ((eq_whisker (id_tensorHom_id _ _) (eComp V (a k) (a l) (a m))).trans (Category.id_comp _)).symm
+      ((eq_whisker (id_tensorHom_id _ _) (eComp V (a k) (a l) (a m))).trans
+        (Category.id_comp _)).symm
   · rw [Category.assoc, Category.assoc, identitySquare_onTarget, squaresLift_onTarget,
       tensorHom_comp_tensorHom_assoc, identitySquare_onTarget, identitySquare_onTarget]
     exact (Category.comp_id _).trans
-      ((eq_whisker (id_tensorHom_id _ _) (eComp V (a k) (a l) (a m))).trans (Category.id_comp _)).symm
+      ((eq_whisker (id_tensorHom_id _ _) (eComp V (a k) (a l) (a m))).trans
+        (Category.id_comp _)).symm
 
 variable (a) in
 /-- The common section of both evaluations, given by the identities. -/

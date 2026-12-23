@@ -40,7 +40,8 @@ example : letI := isExcellentModelCategory_kan.{0}.enrichedModel
       (e : E ⟶ walkingIsomorphism SSet.{0}) (_ : i ≫ e = walkingArrowToIsomorphism SSet.{0})
       [Cofibration i] [WeakEquivalence e],
       ∃ p : ((toEnrichedLocalization i (cylinderEdge toPoint)).obj b ⟶[SSet.{0}]
-        (toEnrichedLocalization i (cylinderEdge toPoint)).obj a) ⟶ 𝟙_ SSet.{0}, WeakEquivalence p := by
+        (toEnrichedLocalization i (cylinderEdge toPoint)).obj a) ⟶ 𝟙_ SSet.{0},
+          WeakEquivalence p := by
   let := isExcellentModelCategory_kan.{0}.enrichedModel
   have := isExcellentModelCategory_kan.{0}.hasCoproducts_enrichedCat
   intro E i e he _ _
