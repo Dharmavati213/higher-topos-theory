@@ -25,11 +25,12 @@ import LeanFormalizations.Quasicategories.SimplicialJoinSmallness
 
 public section
 
-open CategoryTheory Limits MonoidalCategory MonoidalClosed Opposite SSet
+open CategoryTheory HomotopicalAlgebra Limits MonoidalCategory MonoidalClosed Opposite SSet
 open LeanFormalizations.Quasicategories (exists_edge_of_homotopyCategory_hom)
 open LeanFormalizations.Quasicategories.ArrowHomotopyComparison (compStruct_of_homMk_comp_eq)
 open SSet.HomotopyCategory (homMk)
-open scoped Simplicial CategoryTheory.Prod
+open HigherToposTheory.LocalEquivalences (nativePrecomposition)
+open scoped Simplicial CategoryTheory.Prod SSet.modelCategoryQuillen
 
 universe u v w
 
@@ -411,6 +412,153 @@ private theorem codiagonal_mem [D.Quasicategory] {S : Set ((Δ[1] : SSet.{u}) �
       (τ.map (simplicialUndercategoryProjection _ ≫ simplicialUndercategoryProjection p)).edge :=
     congrArg (fun k ↦ k.app (op ⦋1⦌) τ.edge) (iteratedIso_hom_projection _)
   rwa [he] at key
+
+/-! ### Orthogonality from contractible mapping spaces -/
+
+private theorem change_id {K C : SSet.{u}} (p : K ⟶ C) :
+    simplicialUndercategoryChange p (𝟙 K) (𝟙 C) (r := p) (by simp) =
+      𝟙 (simplicialUndercategory p) := by
+  let W := simplicialUndercategory p
+  apply (simplicialUndercategoryHomEquiv p W).injective
+  apply Subtype.ext
+  have h := simplicialUndercategoryHomEquiv_change p (𝟙 K) (𝟙 C) (r := p) (by simp) (𝟙 W)
+  rw [Category.id_comp] at h
+  refine h.trans ?_
+  rw [show (𝟙 K ×ₘ 𝟙 W) = 𝟙 (K, W) from rfl,
+    CategoryTheory.Functor.map_id simplicialJoinBifunctor (K, W),
+    Category.id_comp, Category.comp_id]
+
+private theorem fiberChange_id {K C : SSet.{u}} (p : K ⟶ C) (y : (Δ[0] : SSet.{u}) ⟶ C) :
+    simplicialUndercategoryFiberChange p (𝟙 K) (𝟙 C) (r := p) (by simp) y (Category.comp_id y) =
+      𝟙 _ := by
+  apply pullback.hom_ext
+  · rw [simplicialUndercategoryFiberChange_fst, change_id, Category.id_comp, Category.comp_id]
+  · rw [simplicialUndercategoryFiberChange_snd, Category.id_comp]
+
+private theorem isIso_fiberChange {A K C : SSet.{u}} (p : K ⟶ C) (e : A ≅ K)
+    (y : (Δ[0] : SSet.{u}) ⟶ C) :
+    IsIso (simplicialUndercategoryFiberChange p e.hom (𝟙 C) (r := e.hom ≫ p) (by simp) y
+      (Category.comp_id y)) := by
+  refine ⟨simplicialUndercategoryFiberChange (e.hom ≫ p) e.inv (𝟙 C) (r := p) (by simp) y
+      (Category.comp_id y), ?_, ?_⟩
+  · rw [simplicialUndercategoryFiberChange_comp]
+    refine Eq.trans ?_ (fiberChange_id p y)
+    congr 1
+    exact e.inv_hom_id
+  · rw [simplicialUndercategoryFiberChange_comp]
+    refine Eq.trans ?_ (fiberChange_id (e.hom ≫ p) y)
+    congr 1
+    exact e.hom_inv_id
+
+/-- The object of the slice under the source of a cone given by the cone. -/
+private abbrev coneObject {K : SSet.{u}} (F : simplicialJoin K (Δ[0] : SSet.{u}) ⟶ D) :
+    (simplicialUndercategory (simplicialJoinInl K Δ[0] ≫ F)) _⦋0⦌ :=
+  (simplicialUndercategoryVertexEquiv (simplicialJoinInl K Δ[0] ≫ F)).symm ⟨F, rfl⟩
+
+private theorem trivialKanFibrations_fiberRestrict [D.Quasicategory] {K : SSet.{u}}
+    (F : simplicialJoin K (Δ[0] : SSet.{u}) ⟶ D) (y : D _⦋0⦌)
+    (h : ∀ x, (simplicialUndercategoryProjection _).app (op ⦋0⦌) x = y →
+      IsWeaklyContractible (rightMappingSpace (coneObject F) x)) :
+    trivialKanFibrations
+      (simplicialUndercategoryFiberRestrict F (simplicialJoinInl K Δ[0]) (SSet.const y)) := by
+  let i := simplicialJoinInl K (Δ[0] : SSet.{u})
+  have : Mono i := LeanFormalizations.Quasicategories.mono_inl _ _
+  have sq := (isPullback_simplicialUndercategoryFiberRestrict F i (SSet.const y)).flip
+  apply trivialKanFibrations_of_isLeftFibration_of_contractibleFibers
+  · intro n k hk
+    have := isLeftFibration_simplicialUndercategoryRestrict i F n k hk
+    exact sq.hasLiftingProperty _
+  · intro t
+    have sq₁ := (IsPullback.of_hasPullback
+      (simplicialUndercategoryFiberRestrict F i (SSet.const y)) t).flip.paste_vert sq.flip
+    have sq₂ : IsPullback (simplicialUndercategoryChange (r := i ≫ F) F i (𝟙 D) (by simp))
+        (simplicialUndercategoryConeVertexIso F).hom (𝟙 _)
+        (simplicialUndercategoryProjection (SSet.const (coneObject F) : (Δ[0] : SSet.{u}) ⟶ _)) :=
+      IsPullback.of_vert_isIso ⟨by
+        rw [Category.comp_id]
+        exact (simplicialUndercategoryConeVertexIso_hom_projection F).symm⟩
+    have sq₃ := sq₁.paste_vert sq₂
+    obtain ⟨x, hx⟩ : ∃ x, x = SSet.yonedaEquiv
+      (t ≫ pullback.fst (simplicialUndercategoryProjection (i ≫ F)) (SSet.const y)) := ⟨_, rfl⟩
+    have hx' : (t ≫ pullback.fst (simplicialUndercategoryProjection (i ≫ F)) (SSet.const y)) ≫
+        𝟙 _ = SSet.const x := by
+      rw [Category.comp_id, hx, ← eq_const]
+    rw [hx'] at sq₃
+    have hy : (simplicialUndercategoryProjection _).app (op ⦋0⦌) x = y := by
+      apply SSet.yonedaEquiv.symm.injective
+      rw [← SSet.yonedaEquiv_symm_comp, SSet.yonedaEquiv_symm_zero, SSet.yonedaEquiv_symm_zero,
+        ← hx', Category.comp_id, Category.assoc, pullback.condition, SSet.comp_const,
+        SSet.comp_const]
+    have := quasicategory_simplicialUndercategory (i ≫ F)
+    let e := sq₃.flip.isoPullback ≪≫ simplicialUndercategoryPointFiberIsoLeftMappingSpace _ _
+    have hw := (isWeaklyContractible_iff_of_iso e).2
+      ((ClosedComplementLocality.isWeaklyContractible_leftMappingSpace_iff_rightMappingSpace
+        _ _).2 ((isWeaklyContractible_iff_of_iso (rightMappingSpaceIso _ _)).1 (h x hy)))
+    have : (pullback (simplicialUndercategoryFiberRestrict F i (SSet.const y)) t).KanComplex := by
+      have := LeanFormalizations.Quasicategories.leftMappingSpace_kanComplex (coneObject F) x
+      have : Fibration e.hom := (fibration_iff e.hom).2 (MorphismProperty.rlp_of_isIso _ e.hom)
+      exact isFibrant_of_fibration e.hom
+    exact (trivialKanFibrations_terminal_from_iff_hasSimplicialHomotopyInverse _).1
+      ((trivialKanFibrations.arrow_mk_iso_iff (Arrow.isoMk
+        (f := Arrow.mk (terminal.from _)) (g := Arrow.mk (stdSimplex.isTerminalObj₀.from _))
+        (Iso.refl _) (terminalIsTerminal.uniqueUpToIso stdSimplex.isTerminalObj₀.{u})
+        (stdSimplex.isTerminalObj₀.hom_ext _ _))).2
+          ((trivialKanFibrations_terminal_iff_isWeaklyContractible_of_kanComplex _).2 hw))
+
+/-- The arrow `f`, as a cone on a point. -/
+private abbrev edgeCone (f : (Δ[1] : SSet.{u}) ⟶ D) :
+    simplicialJoin (Δ[0] : SSet.{u}) (Δ[0] : SSet.{u}) ⟶ D :=
+  (simplicialJoinStdIso 0 0).hom ≫ f
+
+private theorem isIso_nativePrecomposition_of_contractible [D.Quasicategory]
+    (f : (Δ[1] : SSet.{u}) ⟶ D) (y : D _⦋0⦌)
+    (h : ∀ x, (simplicialUndercategoryProjection _).app (op ⦋0⦌) x = y →
+      IsWeaklyContractible (rightMappingSpace (coneObject (edgeCone f)) x)) :
+    IsIso (nativePrecomposition y f) := by
+  rw [isIso_nativePrecomposition_iff_undercategoryFiberRestrict]
+  have := isIso_fiberChange f (simplicialJoinStdIso 0 0) (SSet.const y)
+  have ht := trivialKanFibrations_fiberRestrict (edgeCone f) y h
+  have hc := (trivialKanFibrations.cancel_left_of_respectsIso
+    (simplicialUndercategoryFiberChange f (simplicialJoinStdIso 0 0).hom (𝟙 D)
+      (r := (simplicialJoinStdIso 0 0).hom ≫ f) _ (SSet.const y)
+        (Category.comp_id _)) _).2 ht
+  rw [simplicialUndercategoryFiberRestrict, simplicialUndercategoryFiberChange_comp] at hc
+  have aux : ∀ {k k' : (Δ[0] : SSet.{u}) ⟶ Δ[1]} {r r' : (Δ[0] : SSet.{u}) ⟶ D} {q q' : D ⟶ D}
+      (hk : k = k') (hr : r = r') (hq : q = q') (h₁ : k ≫ f ≫ q = r) (h₂ : k' ≫ f ≫ q' = r')
+      (h₃ : SSet.const y ≫ q = SSet.const y) (h₄ : SSet.const y ≫ q' = SSet.const y),
+      trivialKanFibrations (simplicialUndercategoryFiberChange f k q h₁ (SSet.const y) h₃) →
+      trivialKanFibrations (simplicialUndercategoryFiberChange f k' q' h₂ (SSet.const y) h₄) := by
+    rintro k _ r _ q _ rfl rfl rfl _ _ _ _ h
+    exact h
+  have key := aux inl_std (congrArg (· ≫ f) inl_std) (Category.comp_id _) _
+    (by rw [Category.comp_id]) _ (Category.comp_id _) hc
+  exact LeanFormalizations.Quasicategories.hasSimplicialHomotopyInverse_of_rlp_monomorphisms _
+    (trivialKanFibrations_eq_rlp_monomorphisms ▸ key)
+
+/-! ### Contractibility from boundaries -/
+
+private theorem isWeaklyContractible_of_extend_boundary {X : SSet.{u}} [X.KanComplex]
+    (h : ∀ (n : ℕ) (g : (∂Δ[n] : SSet.{u}) ⟶ X),
+      ∃ g' : simplicialJoin (∂Δ[n] : SSet.{u}) (Δ[0] : SSet.{u}) ⟶ X,
+        simplicialJoinInl _ Δ[0] ≫ g' = g) : IsWeaklyContractible X := by
+  rw [← trivialKanFibrations_terminal_iff_isWeaklyContractible_of_kanComplex,
+    trivialKanFibrations_iff]
+  refine fun n ↦ ⟨fun {f g} sq ↦ ?_⟩
+  obtain ⟨g', hg'⟩ := h n f
+  let j : simplicialJoin (∂Δ[n] : SSet.{u}) (Δ[0] : SSet.{u}) ⟶ simplicialJoin Δ[n] Δ[0] :=
+    simplicialJoinBifunctor.map ((boundary n).ι ×ₘ 𝟙 _)
+  have hj : anodyneExtensions j :=
+    (anodyneExtensions_iff_mono_and_simplicialGeometricWeakEquivalences j).2
+      ⟨LeanFormalizations.Quasicategories.simplicialJoin_map_mono _ _,
+        simplicialGeometricWeakEquivalences_of_isWeaklyContractible j
+          (isWeaklyContractible_simplicialRightCone _) (isWeaklyContractible_simplicialRightCone _)⟩
+  have : Fibration (terminal.from X) := (isFibrant_iff_of_isTerminal _ terminalIsTerminal).1 inferInstance
+  have := hj (terminal.from X) ((fibration_iff _).1 this)
+  have sq' : CommSq g' j (terminal.from X) (terminal.from _) := ⟨terminalIsTerminal.hom_ext _ _⟩
+  refine ⟨⟨⟨simplicialJoinInl _ Δ[0] ≫ sq'.lift, ?_, stdSimplex.isTerminalObj₀.hom_ext _ _⟩⟩⟩
+  refine Eq.trans ?_ ((congrArg (simplicialJoinInl _ Δ[0] ≫ ·) sq'.fac_left).trans hg')
+  rw [← Category.assoc, ← Category.assoc]
+  exact congrArg (· ≫ sq'.lift) (simplicialJoinInl_naturality _ _).symm
 
 end SaturatedCodiagonals
 
