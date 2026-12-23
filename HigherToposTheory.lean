@@ -1380,6 +1380,11 @@ public import HigherToposTheory.Chapter7.StrictSheafGlobalSections
 public import HigherToposTheory.Chapter7.OpenExtensionByZero
 public import HigherToposTheory.Chapter7.OpenExtensionByZeroUniversal
 public import HigherToposTheory.Chapter7.OpenExtensionByZeroBoundary
+public import HigherToposTheory.Chapter7.FlasqueInjectives
+public import HigherToposTheory.Chapter7.FlasqueAcyclicity
+public import HigherToposTheory.Chapter7.ModuleSheafForgetScalars
+public import HigherToposTheory.Chapter7.ExtComparisonAcyclic
+public import HigherToposTheory.Chapter7.ModuleSheafCohomologyComparison
 public import HigherToposTheory.Chapter7.StrictSheafPresentations
 public import HigherToposTheory.Chapter7.HomotopyDimensionParacompact
 public import HigherToposTheory.Chapter7.BasisSheaves
