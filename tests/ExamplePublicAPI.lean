@@ -1477,3 +1477,22 @@ example : List Lean.Name :=
     ``isRightAnodyne_of_section_fixedHomotopy,
     ``exists_fiberwiseHomotopy_section_not_leftAnodyne,
     ``exists_fiberwiseHomotopy_section_not_rightAnodyne]
+
+-- Locally presentable categories with directed colimits (HTT Remark A.1.1.4)
+example : List Lean.Name :=
+  [``IsDirectedLocallyPresentable,
+    ``isDirectedLocallyPresentable_iff_isCardinalLocallyPresentable,
+    ``isLocallyPresentable_iff_exists_isDirectedLocallyPresentable,
+    ``isOrdinaryPresentable_iff_exists_isDirectedLocallyPresentable]
+
+-- The factorization system of a Reedy category is data (HTT Remark A.2.9.3)
+example : List Lean.Name :=
+  [``IsOrthogonalFactorizationSystem.right_unique,
+    ``IsOrthogonalFactorizationSystem.left_unique,
+    ``IsOrthogonalFactorizationSystem.isomorphisms_top,
+    ``ReedyCategory.ext_left, ``ReedyCategory.ext_right,
+    ``ReedyCategory.ext_left_iff, ``ReedyCategory.ext_right_iff,
+    ``iso_eqToHom_of_partialOrder,
+    ``reedyStep_isomorphisms_top_iff, ``reedyStep_top_isomorphisms_iff,
+    ``ReedyCategory.ofWellFoundedLT, ``ReedyCategory.ofWellFoundedGT,
+    ``ReedyCategory.ofWellFoundedLT_ne_ofWellFoundedGT]

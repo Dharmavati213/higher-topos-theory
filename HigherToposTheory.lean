@@ -39,6 +39,7 @@ public import HigherToposTheory.Chapter1.CompactlyGeneratedWeakHausdorff
 public import HigherToposTheory.Chapter1.WeakHausdorffImages
 public import HigherToposTheory.Chapter1.WeakHausdorffProducts
 public import HigherToposTheory.Chapter1.OrdinaryPresentability
+public import HigherToposTheory.Chapter1.DirectedLocalPresentability
 public import HigherToposTheory.Chapter1.AccessibleSubcategoryLocalGeneration
 public import HigherToposTheory.Chapter1.AccessibleSubcategoryCriterion
 public import HigherToposTheory.Chapter1.SmallGenerationIntersection
@@ -50,6 +51,7 @@ public import HigherToposTheory.Chapter1.CompactlyGeneratedProducts
 public import HigherToposTheory.Chapter1.TopologicalCategories
 public import HigherToposTheory.Chapter1.ReedySkeletalEquivalence
 public import HigherToposTheory.Chapter1.ReedyCategory
+public import HigherToposTheory.Chapter1.ReedyStructureData
 public import HigherToposTheory.Chapter1.ReedySieveColimitComparison
 public import HigherToposTheory.Chapter1.IdentityQuillenEquivalence
 public import HigherToposTheory.Chapter1.ReedyQuillenEquivalences
