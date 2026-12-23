@@ -1554,3 +1554,17 @@ example : List Lean.Name :=
     ``isRightAnodyne_of_section_fixedHomotopy,
     ``exists_fiberwiseHomotopy_section_not_leftAnodyne,
     ``exists_fiberwiseHomotopy_section_not_rightAnodyne]
+
+-- DerivedEnrichedQuillenEquivalences
+open HigherToposTheory.EnrichedModel in
+example : List Lean.Name := [
+  ``IsMonoidalModelCategory.monoidalModelPushoutProduct,
+  ``IsMonoidalModelCategory.isCofibrant_unit',
+  ``IsMonoidalModelCategory.preservesInitial_tensorLeft,
+  ``IsMonoidalModelCategory.preservesInitial_tensorRight,
+  ``quillenEquivalence_iff_isEnrichedWeakEquivalence_derived,
+  ``quillenEquivalence_iff_isEquivalence_derived,
+  ``IsQuillenAdjunction.left_isEquivalence_iff_criterion,
+  ``IsQuillenAdjunction.bifibrantRestriction,
+  ``EnrichedTensors.tensorMate_weakEquivalence,
+  ``DerivedMonoidalLocalization.homotopyBase]
