@@ -22,8 +22,9 @@ import all HigherToposTheory.Chapter5.LocallySmallQuasicategories
 Let `X` be an ∞-topos, let `B` be a simplicial set and let `c j` be a small family of cones in `B`
 on finite simplicial sets. We show that the functors `B ⟶ X` which send every `c j` to a limit cone
 form an accessible subcategory of `Fun(B, X)` if `B` is small, and more generally of every
-accessible ∞-category with an accessible functor to `Fun(B, X)`. For `Fun(B, X)` this is a case of
-[HTT Example 5.4.7.9](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=470) (April 9, 2017).
+accessible ∞-category with an accessible functor to `Fun(B, X)`. For `B = K◁` and the identity cone,
+with `K` finite, this is [HTT Example
+5.4.7.9](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=470) (April 9, 2017) for `X`.
 
 The limit cones form a reflective subcategory of `Fun(K◁, X)` for every finite simplicial set `K`,
 by the first part of HTT Lemma 5.5.4.19. It is closed under small filtered colimits, because these
@@ -67,8 +68,8 @@ theorem IsInfinityTopos.functorSimplicialSet_of_small {X : SSet.{u + 1}}
     (categoricalEquivalences.of_isIso _) (categoricalEquivalences_uliftFunctor_map
       (innerAnodyneExtensions_smallQuasicategoryReplacementUnit S).categoricalEquivalence)
   have := functorSimplicialSet_quasicategory K X
-  exact (FilteredDiagonalBaseChange.isInfinityTopos_functorSimplicialSet_ulift hX R).of_categoricalEquivalences
-    ((categoricalEquivalences_iff_pre f).1 hf X)
+  have hR := FilteredDiagonalBaseChange.isInfinityTopos_functorSimplicialSet_ulift hX R
+  exact hR.of_categoricalEquivalences ((categoricalEquivalences_iff_pre f).1 hf X)
 
 /-- Restriction of functors along a map commutes with all small colimits. -/
 theorem preservesSmallColimits_pre {A B D : SSet.{v}} [D.Quasicategory]

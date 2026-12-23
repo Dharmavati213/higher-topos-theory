@@ -124,7 +124,8 @@ private theorem exists_cones_isLeftExact_iff {C : SSet.{v}} [C.Quasicategory]
     fun _ ↦ finite_cospanOrEmpty _, fun j ↦ ((equivShrink J₀).symm j).2.1, fun f ↦ ?_⟩
   rw [isLeftExact_iff_cospanOrEmpty hC]
   have h₀ (t : J₀) : (equivShrink.{u} J₀).symm (equivShrink J₀ t) = t := Equiv.symm_apply_apply _ t
-  exact ⟨fun h b c hc ↦ by simpa only [h₀] using h (equivShrink J₀ ⟨b, c, hc⟩), fun h j ↦ h _ _ ((equivShrink J₀).symm j).2.2⟩
+  exact ⟨fun h b c hc ↦ by simpa only [h₀] using h (equivShrink J₀ ⟨b, c, hc⟩),
+    fun h j ↦ h _ _ ((equivShrink J₀).symm j).2.2⟩
 
 /-- **Left exactness of colimit preserving functors on an ∞-topos.** For an ∞-topos `Y` there is a
 small family of cones in `Y` on finite simplicial sets such that a functor from `Y` to an ∞-topos
@@ -213,7 +214,8 @@ private theorem isIndAccessible_and_isAccessibleFunctor_of_nested {C : SSet.{u +
   have hD : IsIndAccessible.{u} (D : SSet.{u + 1}) :=
     isIndAccessible_iff.2 ((isIndAccessible_iff.1 hQ.1).of_categoricalEquivalences hge)
   obtain ⟨s, h₁, h₂⟩ := (categoricalEquivalences_iff_exists_inverse g).1 hge
-  have hs : categoricalEquivalences s := (categoricalEquivalences_iff_exists_inverse s).2 ⟨g, h₂, h₁⟩
+  have hs : categoricalEquivalences s :=
+    (categoricalEquivalences_iff_exists_inverse s).2 ⟨g, h₂, h₁⟩
   refine ⟨hD, ?_⟩
   have hsa : AccessibleFunctorsDefinition.IsAccessibleFunctor.{u} s := by
     obtain ⟨-, κ, hκ⟩ := isIndAccessible_iff.1 hD
