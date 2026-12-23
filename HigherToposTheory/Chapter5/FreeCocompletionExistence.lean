@@ -16,6 +16,10 @@ import all HigherToposTheory.Chapter6.CoequalizerSelfPullback
 import HigherToposTheory.Chapter5.SiftedPresheafGeneration
 import HigherToposTheory.Chapter5.AdjointColimitPreservation
 import HigherToposTheory.Chapter5.PrintedYonedaFullFaithfulness
+import HigherToposTheory.Chapter5.PresheafRecognition
+import HigherToposTheory.Chapter4.FullVertexImageFunctor
+import all HigherToposTheory.Chapter5.AdjunctionFullSubcategories
+import all HigherToposTheory.Chapter5.ProductPreservingPresheaves
 import HigherToposTheory.Chapter7.SheafStalks
 import all HigherToposTheory.Chapter5.FactorizationSystems
 import all HigherToposTheory.Chapter5.FreeCocompletionProperty
@@ -640,7 +644,147 @@ private theorem areHomotopic_generatedι {D : SSet.{u + 1}} [D.Quasicategory]
     rw [hs, ht] at h
     exact h.1 (hH (ULift.up a))
 
+/-- If the diagrams in `R` are colimit diagrams, then the representable presheaves are local. -/
+private theorem isLocal_printedYonedaEmbedding [A.Quasicategory] (hS : PresentsRelations R S)
+    (hcolim : ∀ x ∈ R, IsColimitDiagram x.2) (a : ((SSet.uliftFunctor.{u + 1, u}).obj A) _⦋0⦌) :
+    LocalEquivalences.IsLocal S ((printedYonedaEmbedding A).app (op ⦋0⦌) a) := by
+  let : (printedPresheaves A).Quasicategory := quasicategory_ihom _ _
+  let : ((SSet.uliftFunctor.{u + 1, u}).obj A).Quasicategory :=
+    (LeanFormalizations.Quasicategories.quasicategory_ulift_iff A).2 inferInstance
+  let y := toFullVertexImage (printedYonedaEmbedding A)
+  let : (fullVertexImage (printedYonedaEmbedding A) : SSet.{u + 1}).Quasicategory :=
+    fullSubcategory_quasicategory _
+  have hy : categoricalEquivalences y :=
+    (fullVertexImage_equivalence _ (printedYonedaEmbedding_isFullyFaithful A)).categoricalEquivalences
+  intro f hf
+  obtain ⟨x, hx, c, hc, hm⟩ := hS.sound f hf
+  refine (hm.sectionSpaceRestriction_iff hc _).1 ?_
+  have h := (ProductPreservingPresheaves.isColimitDiagram_fullSubcategory_iff _ (x.2 ≫ y)).1
+    ((isColimitDiagram_comp_iff_of_categoricalEquivalences hy _).2 (hcolim x hx))
+    (y.app (op ⦋0⦌) a)
+  rwa [Category.assoc, toFullVertexImage_ι] at h
+
 end RelationLocalization
+
+open RelationLocalization
+
+section Existence
+
+variable {A : SSet.{u}} {𝒦 : ObjectProperty SSet.{u + 1}}
+  {R : DiagramCollection ((SSet.uliftFunctor.{u + 1, u}).obj A)}
+  {S : Set ((Δ[1] : SSet.{u + 1}) ⟶ printedPresheaves A)}
+  {L : printedPresheaves A ⟶ (fullSubcategory (printedPresheaves A)
+    (fun x ↦ LocalEquivalences.IsLocal S (HomotopyCategory.objEquiv x)) : SSet.{u + 1})}
+
+theorem PresentsRelations.isFreeCocompletion (hS : PresentsRelations R S)
+    (h𝒦 : ∀ K, 𝒦 K → FunctorToTypes.Small.{u} K) (hR : ∀ x ∈ R, 𝒦 x.1)
+    (hL : IsQuasicategoryLeftAdjoint L (fullSubcategory (printedPresheaves A) _).ι)
+    (hsat : ∀ f, LocalEquivalences.IsLocalEquivalence S f →
+      f ∈ stronglySaturatedClosure.{u + 1, u} S) :
+    IsFreeCocompletion 𝒦 R (toColimitClosure 𝒦 (printedYonedaEmbedding A ≫ L)) := by
+  let : (printedPresheaves A).Quasicategory := quasicategory_ihom _ _
+  let : (locals S : SSet.{u + 1}).Quasicategory := fullSubcategory_quasicategory _
+  have hRs (x) (hx : x ∈ R) : FunctorToTypes.Small.{u} x.1 := h𝒦 _ (hR x hx)
+  have key (D : SSet.{u + 1}) [D.Quasicategory]
+      (g : (SSet.uliftFunctor.{u + 1, u}).obj A ⟶ D) (hg : CarriesToColimits R g) :
+      ∃ (E : SSet.{u + 2}) (_ : E.Quasicategory) (e : lift.{u + 1, u + 2}.obj D ⟶ E)
+        (F : PresheafAmbient.presheaves.{u, u + 2} A ⟶ E), SimplicialMap.IsFullyFaithful e ∧
+          (∀ {K : SSet.{u + 1}} (q : simplicialRightCone K ⟶ D),
+            IsColimitDiagram (liftCone.{u + 1, u + 2} q ≫ e) ↔ IsColimitDiagram q) ∧
+          PreservesColimitsIndexedBy smallShapes.{u, u + 2} F ∧ Inverts S F ∧
+          AreHomotopic (PresheafAmbient.yoneda.{u, u + 2} A ≫ F)
+            (lift.{u + 1, u + 2}.map g ≫ e) := by
+    obtain ⟨E, e, hE, hff, had, he⟩ := exists_colimitCompleteEnlargement D
+    have had' : AdmitsColimitsIndexedBy smallShapes.{u, u + 2} E := fun K hK d ↦ by
+      have : FunctorToTypes.Small.{u + 1} K := small_of_small.{u, u + 2} hK
+      exact had d
+    obtain ⟨F, hF, hFg⟩ := (isFreeCocompletion_yoneda.{u, u + 2} A).exists_extension had'
+      (g := lift.{u + 1, u + 2}.map g ≫ e) (fun _ _ h ↦ h.elim)
+    refine ⟨E, hE, e, F, hff, he, hF, inverts_of_carriesToColimits hRs hS hsat had' hF
+      fun x hx ↦ (isColimitDiagram_comp_iff_of_areHomotopic hFg _).2 ?_, hFg⟩
+    rw [← Category.assoc, ← liftCone_comp]
+    exact (he _).2 (hg x.2 hx)
+  refine IsFreeCocompletion.of_exists_of_unique (fullSubcategory_quasicategory _)
+    (admitsColimitsIndexedBy_colimitClosure (admits_locals h𝒦 hL) _) hR
+    (carriesToColimits_toColimitClosure (carriesToColimits_reflector hS hL)) ?_ ?_
+  · intro D _ hD g hg
+    obtain ⟨E, _, e, F, hff, he, hF, hFS, hFg⟩ := key D g hg
+    exact exists_extension h𝒦 hL hD hff he hF hFS hFg
+  · intro D _ hD f f' hf hf' hff'
+    have hg : CarriesToColimits R (toColimitClosure 𝒦 (localYoneda L) ≫ f) :=
+      fun K p hp ↦ by
+        rw [← Category.assoc]
+        exact hf (hR _ hp) _
+          (carriesToColimits_toColimitClosure (carriesToColimits_reflector hS hL) p hp)
+    obtain ⟨E, _, e, F, hff, he, hF, hFS, hFg⟩ := key D _ hg
+    have h₁ := areHomotopic_generatedι h𝒦 hL he hF hFS hf hFg
+    have h₂ := areHomotopic_generatedι h𝒦 hL he hF hFS hf'
+      (hFg.trans ((hff'.uliftFunctor_map.{u + 1, u + 2}).comp_right e))
+    let : (lift.{u + 1, u + 2}.obj D).Quasicategory :=
+      (LeanFormalizations.Quasicategories.quasicategory_ulift_iff _).2 inferInstance
+    exact AreHomotopic.of_uliftFunctor_map
+      (AreHomotopic.of_comp_isFullyFaithful hff (h₁.symm.trans h₂))
+
+theorem PresentsRelations.isFullyFaithful [A.Quasicategory] (hS : PresentsRelations R S)
+    (hcolim : ∀ x ∈ R, IsColimitDiagram x.2)
+    (hL : IsQuasicategoryLeftAdjoint L (fullSubcategory (printedPresheaves A) _).ι) :
+    SimplicialMap.IsFullyFaithful (toColimitClosure 𝒦 (printedYonedaEmbedding A ≫ L)) := by
+  let : (printedPresheaves A).Quasicategory := quasicategory_ihom _ _
+  let : (locals S : SSet.{u + 1}).Quasicategory := fullSubcategory_quasicategory _
+  let : (generated 𝒦 L : SSet.{u + 1}).Quasicategory := fullSubcategory_quasicategory _
+  let : ((SSet.uliftFunctor.{u + 1, u}).obj A).Quasicategory :=
+    (LeanFormalizations.Quasicategories.quasicategory_ulift_iff A).2 inferInstance
+  let y : (SSet.uliftFunctor.{u + 1, u}).obj A ⟶ (locals S : SSet.{u + 1}) :=
+    Subcomplex.lift (printedYonedaEmbedding A) (range_le_fullSubcategory_of_vertices _ _
+      fun a ↦ isLocal_printedYonedaEmbedding hS hcolim a)
+  have hy : y ≫ (locals S).ι = printedYonedaEmbedding A := Subcomplex.lift_ι _ _
+  have hyf : SimplicialMap.IsFullyFaithful y := isFullyFaithful_of_comp_isFullyFaithful
+    (isFullyFaithful_fullSubcategory_ι _) (by
+      rw [hy]
+      exact printedYonedaEmbedding_isFullyFaithful A)
+  refine isFullyFaithful_of_comp_isFullyFaithful (isFullyFaithful_fullSubcategory_ι _)
+    (isFullyFaithful_of_areHomotopic ?_ hyf)
+  have := (areHomotopic_ι_comp_reflector hL).comp_left y
+  rw [toColimitClosure_ι, ← hy, Category.assoc]
+  rw [Category.comp_id] at this
+  exact this.symm
+
+theorem exists_isFreeCocompletion [Small.{u} R]
+    (h𝒦 : ∀ K, 𝒦 K → FunctorToTypes.Small.{u} K) (hR : ∀ x ∈ R, 𝒦 x.1)
+    (hrefl : ∀ S : Set ((Δ[1] : SSet.{u + 1}) ⟶ printedPresheaves A), Small.{u} S →
+      IsReflectiveSubcategory (fun x ↦ LocalEquivalences.IsLocal S (HomotopyCategory.objEquiv x)))
+    (hsat : ∀ S : Set ((Δ[1] : SSet.{u + 1}) ⟶ printedPresheaves A), Small.{u} S →
+      ∀ f, LocalEquivalences.IsLocalEquivalence S f → f ∈ stronglySaturatedClosure.{u + 1, u} S) :
+    ∃ (P : SSet.{u + 1}) (j : (SSet.uliftFunctor.{u + 1, u}).obj A ⟶ P),
+      IsFreeCocompletion 𝒦 R j ∧ IsColimitGenerated 𝒦 j := by
+  obtain ⟨S, hs, hS⟩ := exists_presentsRelations R fun x hx ↦ h𝒦 _ (hR x hx)
+  obtain ⟨L, hL⟩ := hrefl S hs
+  have h := hS.isFreeCocompletion h𝒦 hR hL (hsat S hs)
+  exact ⟨_, _, h, h.isColimitGenerated⟩
+
+theorem IsFreeCocompletion.isFullyFaithful [A.Quasicategory] [Small.{u} R]
+    {P : SSet.{u + 1}} {j : (SSet.uliftFunctor.{u + 1, u}).obj A ⟶ P}
+    (h : IsFreeCocompletion 𝒦 R j) (hcolim : ∀ x ∈ R, IsColimitDiagram x.2)
+    (h𝒦 : ∀ K, 𝒦 K → FunctorToTypes.Small.{u} K) (hR : ∀ x ∈ R, 𝒦 x.1)
+    (hrefl : ∀ S : Set ((Δ[1] : SSet.{u + 1}) ⟶ printedPresheaves A), Small.{u} S →
+      IsReflectiveSubcategory (fun x ↦ LocalEquivalences.IsLocal S (HomotopyCategory.objEquiv x)))
+    (hsat : ∀ S : Set ((Δ[1] : SSet.{u + 1}) ⟶ printedPresheaves A), Small.{u} S →
+      ∀ f, LocalEquivalences.IsLocalEquivalence S f → f ∈ stronglySaturatedClosure.{u + 1, u} S) :
+    SimplicialMap.IsFullyFaithful j := by
+  obtain ⟨S, hs, hS⟩ := exists_presentsRelations R fun x hx ↦ h𝒦 _ (hR x hx)
+  obtain ⟨L, hL⟩ := hrefl S hs
+  have h' := hS.isFreeCocompletion h𝒦 hR hL (hsat S hs)
+  let := h.quasicategory
+  let := h'.quasicategory
+  let : ((SSet.uliftFunctor.{u + 1, u}).obj A).Quasicategory :=
+    (LeanFormalizations.Quasicategories.quasicategory_ulift_iff A).2 inferInstance
+  obtain ⟨e, -, he, hj⟩ := h'.exists_comparison h
+  refine isFullyFaithful_of_areHomotopic hj
+    (SimplicialMap.IsFullyFaithful.comp (hS.isFullyFaithful hcolim hL) ?_)
+  exact ((SimplicialMap.isGeometricEquivalence_iff _).1
+    (SimplicialMap.IsCategoricalEquivalence.of_categoricalEquivalences _ he)).1
+
+end Existence
 
 end
 
