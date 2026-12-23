@@ -1477,3 +1477,17 @@ example : List Lean.Name :=
     ``isRightAnodyne_of_section_fixedHomotopy,
     ``exists_fiberwiseHomotopy_section_not_leftAnodyne,
     ``exists_fiberwiseHomotopy_section_not_rightAnodyne]
+
+-- LargeCorepresentedFunctor (HTT Remark 5.1.6.1)
+example : List Lean.Name :=
+  [``HigherToposTheory.printedYonedaEmbedding,
+    ``HigherToposTheory.printedYonedaEvaluationVertex,
+    ``HigherToposTheory.printedYonedaEvaluationLabel,
+    ``HigherToposTheory.printedYonedaEmbedding_evaluation,
+    ``HigherToposTheory.printedYonedaRightMappingFamily_evaluation,
+    ``HigherToposTheory.printedYonedaEvaluationLabel_obj,
+    ``HigherToposTheory.ordinaryNerveRightMappingSpace,
+    ``HigherToposTheory.ordinaryNerveHomConstant,
+    ``HigherToposTheory.ordinaryNerveRightMappingIso,
+    ``HigherToposTheory.IsEssentiallySmallSpace,
+    ``HigherToposTheory.not_quasicategory_horn_two_one]
