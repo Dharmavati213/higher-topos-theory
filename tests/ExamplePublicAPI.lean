@@ -171,6 +171,11 @@ example : List Lean.Name := [
   ``sliceSimplicialCotensorEnrichedHomIso,
   ``isPushout_sliceSimplicialPushoutProduct]
 
+-- CovariantBaseChangeEquivalence
+example : List Lean.Name := [
+  ``exists_covariantQuillenEquivalence,
+  ``covariantHEquivalences_covariantBaseChange_counit]
+
 -- ContravariantModelCategory
 example : List Lean.Name := [
   ``exists_contravariantModelCategory,
@@ -1412,7 +1417,7 @@ example : List Lean.Name := [
   ``HigherToposTheory.MarkedSSet.sharpSliceTensorCotensor_isModelCompatible,
   ``HigherToposTheory.MarkedSSet.sharpSliceEnrichedModelTensors,
   ``HigherToposTheory.straighteningToAmbient,
-  ``HigherToposTheory.markedStraighteningTensorComparison,
+  ``HigherToposTheory.markedSharpTensorComparison,
   ``HigherToposTheory.coherentMarkedUnstraighteningEnriched,
   ``HigherToposTheory.coherentMarkedUnstraighteningEnriched_underlyingIso,
   ``HigherToposTheory.coherentMarkedStraighteningEnrichedAdjunction,

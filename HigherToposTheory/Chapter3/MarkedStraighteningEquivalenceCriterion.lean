@@ -494,7 +494,7 @@ def sharpTensorDiag (S K : SSet.{u}) (X : MarkedSSetOver S) :
 
 /-- The oplax `SSet`-tensor comparison map
 `St⁺_φ(K♯ ⊗ X) ⟶ K♯ ⊗ St⁺_φ(X)` for marked coherent straightening. -/
-def markedStraighteningTensorComparison (φ : coherentRealization.obj S ⟶ B)
+def markedSharpTensorComparison (φ : coherentRealization.obj S ⟶ B)
     (X : MarkedSSetOver S) (K : SSet.{u}) :
     (coherentMarkedStraighteningFunctor φ).obj (MarkedSSet.sharpTensor K X) ⟶
       MarkedSimplicialPresheafDiagram.sharpDiagramTensor K
@@ -516,14 +516,14 @@ private theorem sharpTensor_map_param_left {K L : SSet.{u}} (k : K ⟶ L) (X : M
   change MarkedSSet.sharp.map k ⊗ₘ 𝟙 X.left = _
   exact tensorHom_id _ _
 
-private theorem markedStraighteningTensorComparison_natural_obj
+private theorem markedSharpTensorComparison_natural_obj
     (φ : coherentRealization.obj S ⟶ B) {X Y : MarkedSSetOver S} (f : X ⟶ Y) (K : SSet.{u}) :
     (coherentMarkedStraighteningFunctor φ).map (((MarkedSSet.sharpTensorBifunctor S).obj K).map f) ≫
-        markedStraighteningTensorComparison φ Y K =
-      markedStraighteningTensorComparison φ X K ≫
+        markedSharpTensorComparison φ Y K =
+      markedSharpTensorComparison φ X K ≫
         MarkedSimplicialPresheafDiagram.sharpDiagramTensorMap (𝟙 K)
           ((coherentMarkedStraighteningFunctor φ).map f) := by
-  unfold markedStraighteningTensorComparison
+  unfold markedSharpTensorComparison
   rw [comp_pairToSharpDiagramTensor, pairToSharpDiagramTensor_comp_map]
   congr 1
   · rw [← Category.assoc, (straighteningToAmbient φ).naturality, Category.assoc, Category.assoc]
@@ -541,13 +541,13 @@ private theorem markedStraighteningTensorComparison_natural_obj
       snd (MarkedSSet.sharp.obj K) X.left ≫ f.left
     rw [sharpTensor_map_obj_left, whiskerLeft_snd]
 
-private theorem markedStraighteningTensorComparison_natural_param
+private theorem markedSharpTensorComparison_natural_param
     (φ : coherentRealization.obj S ⟶ B) (X : MarkedSSetOver S) {K L : SSet.{u}} (k : K ⟶ L) :
     (coherentMarkedStraighteningFunctor φ).map (((MarkedSSet.sharpTensorBifunctor S).map k).app X) ≫
-        markedStraighteningTensorComparison φ X L =
-      markedStraighteningTensorComparison φ X K ≫
+        markedSharpTensorComparison φ X L =
+      markedSharpTensorComparison φ X K ≫
         MarkedSimplicialPresheafDiagram.sharpDiagramTensorMap k (𝟙 _) := by
-  unfold markedStraighteningTensorComparison
+  unfold markedSharpTensorComparison
   rw [comp_pairToSharpDiagramTensor, pairToSharpDiagramTensor_comp_map, Category.comp_id]
   congr 1
   · rw [← Category.assoc, (straighteningToAmbient φ).naturality, Category.assoc, Category.assoc]
@@ -565,9 +565,9 @@ private theorem markedStraighteningTensorComparison_natural_param
       snd (MarkedSSet.sharp.obj K) X.left
     rw [sharpTensor_map_param_left, whiskerRight_snd]
 
-private theorem markedStraighteningTensorComparison_unit
+private theorem markedSharpTensorComparison_unit
     (φ : coherentRealization.obj S ⟶ B) (X : MarkedSSetOver S) :
-    markedStraighteningTensorComparison φ X (𝟙_ SSet.{u}) ≫
+    markedSharpTensorComparison φ X (𝟙_ SSet.{u}) ≫
         (MarkedSimplicialPresheafDiagram.sharpDiagramTensorUnitIso B).hom.app
           ((coherentMarkedStraighteningFunctor φ).obj X) =
       (coherentMarkedStraighteningFunctor φ).map (sharpTensorSnd S (𝟙_ SSet.{u}) X) := by
@@ -575,7 +575,7 @@ private theorem markedStraighteningTensorComparison_unit
   apply SimplicialPresheafDiagram.hom_ext; intro x
   rw [comp_hom_eq, SimplicialPresheafDiagram.component_comp,
     ← MarkedSimplicialPresheafDiagram.component_hom]
-  unfold markedStraighteningTensorComparison
+  unfold markedSharpTensorComparison
   rw [pairToSharpDiagramTensor_component]
   have hunit : SimplicialPresheafDiagram.component
       ((MarkedSimplicialPresheafDiagram.sharpDiagramTensorUnitIso B).hom.app
@@ -661,25 +661,25 @@ private theorem sset_lift_comp_diag {A K X : SSet.{u}} (u : A ⟶ K) (v : A ⟶ 
     lift u (lift u v) = lift u v ≫ lift (fst K X) (𝟙 (K ⊗ X)) := by
   apply CartesianMonoidalCategory.hom_ext <;> simp
 
-private theorem markedStraighteningTensorComparison_diag (φ : coherentRealization.obj S ⟶ B)
+private theorem markedSharpTensorComparison_diag (φ : coherentRealization.obj S ⟶ B)
     (X : MarkedSSetOver S) (K : SSet.{u}) :
     (coherentMarkedStraighteningFunctor φ).map (sharpTensorDiag S K X) ≫
-        markedStraighteningTensorComparison φ (MarkedSSet.sharpTensor K X) K ≫
+        markedSharpTensorComparison φ (MarkedSSet.sharpTensor K X) K ≫
         MarkedSimplicialPresheafDiagram.sharpDiagramTensorMap (𝟙 K)
-          (markedStraighteningTensorComparison φ X K) =
-      markedStraighteningTensorComparison φ X K ≫
+          (markedSharpTensorComparison φ X K) =
+      markedSharpTensorComparison φ X K ≫
         sharpDiagramTensorDiag K ((coherentMarkedStraighteningFunctor φ).obj X) := by
   apply MarkedSimplicialPresheafDiagram.Hom.ext
   apply SimplicialPresheafDiagram.hom_ext; intro x
   have hL : (coherentMarkedStraighteningFunctor φ).map (sharpTensorDiag S K X) ≫
-        markedStraighteningTensorComparison φ (MarkedSSet.sharpTensor K X) K ≫
+        markedSharpTensorComparison φ (MarkedSSet.sharpTensor K X) K ≫
         MarkedSimplicialPresheafDiagram.sharpDiagramTensorMap (𝟙 K)
-          (markedStraighteningTensorComparison φ X K) =
+          (markedSharpTensorComparison φ X K) =
       pairToSharpDiagramTensor
         ((straighteningToAmbient φ).app (MarkedSSet.sharpTensor K X) ≫
           (constDiagramFunctor B).map (fst (MarkedSSet.sharp.obj K) X.left))
-        (markedStraighteningTensorComparison φ X K) := by
-    rw [← Category.assoc, markedStraighteningTensorComparison, comp_pairToSharpDiagramTensor,
+        (markedSharpTensorComparison φ X K) := by
+    rw [← Category.assoc, markedSharpTensorComparison, comp_pairToSharpDiagramTensor,
       pairToSharpDiagramTensor_comp_map]
     congr 1
     · rw [Category.assoc, Category.assoc, ← (constDiagramFunctor B).map_comp,
@@ -705,7 +705,7 @@ private theorem markedStraighteningTensorComparison_diag (φ : coherentRealizati
         (𝟙 (K ⊗ (((coherentMarkedStraighteningFunctor φ).obj X).value x).obj)) :=
     SimplicialPresheaf.Transformation.mapValue_ofAction _ _ x
   rw [hdiag]
-  unfold markedStraighteningTensorComparison
+  unfold markedSharpTensorComparison
   rw [pairToSharpDiagramTensor_component]
   exact sset_lift_comp_diag _ _
 
@@ -725,7 +725,7 @@ private def unstraighteningEnrichedMap (φ : coherentRealization.obj S ⟶ B)
       ((coherentMarkedUnstraighteningFunctor φ).obj F)
       ((coherentMarkedUnstraighteningFunctor φ).obj G)).symm
     (((coherentMarkedStraighteningAdjunction φ).homEquiv _ G)
-      (markedStraighteningTensorComparison φ ((coherentMarkedUnstraighteningFunctor φ).obj F)
+      (markedSharpTensorComparison φ ((coherentMarkedUnstraighteningFunctor φ).obj F)
           (MarkedSimplicialPresheafDiagram.diagramSharpMap F G) ≫
         MarkedSimplicialPresheafDiagram.sharpDiagramTensorMap (𝟙 _)
           ((coherentMarkedStraighteningAdjunction φ).counit.app F) ≫
@@ -740,13 +740,13 @@ private theorem unstraighteningEnrichedMap_precomp (φ : coherentRealization.obj
           ((coherentMarkedUnstraighteningFunctor φ).obj F)
           ((coherentMarkedUnstraighteningFunctor φ).obj G)
           (f ≫ unstraighteningEnrichedMap φ F G)) =
-      markedStraighteningTensorComparison φ ((coherentMarkedUnstraighteningFunctor φ).obj F) K ≫
+      markedSharpTensorComparison φ ((coherentMarkedUnstraighteningFunctor φ).obj F) K ≫
         MarkedSimplicialPresheafDiagram.sharpDiagramTensorMap (𝟙 K)
           ((coherentMarkedStraighteningAdjunction φ).counit.app F) ≫
         MarkedSimplicialPresheafDiagram.diagramSharpMapHomEquiv F G K f := by
   rw [MarkedSSet.sharpTensorHomEquiv_comp_parameter, unstraighteningEnrichedMap,
     Equiv.apply_symm_apply, Adjunction.homEquiv_naturality_left_symm, Equiv.symm_apply_apply,
-    ← Category.assoc, ← Category.assoc, markedStraighteningTensorComparison_natural_param,
+    ← Category.assoc, ← Category.assoc, markedSharpTensorComparison_natural_param,
     Category.assoc, Category.assoc]
   congr 1
   have hnat : MarkedSimplicialPresheafDiagram.sharpDiagramTensorMap f
@@ -959,7 +959,7 @@ def coherentMarkedUnstraighteningEnriched (φ : coherentRealization.obj S ⟶ B)
       (MarkedSimplicialPresheafDiagram.sharpDiagramTensorUnitIso B).hom.app F =
       (MarkedSimplicialPresheafDiagram.sharpDiagramTensorUnitIso B).hom.app _ ≫
         (coherentMarkedStraighteningAdjunction φ).counit.app F at hnat
-    rw [hnat, ← Category.assoc, markedStraighteningTensorComparison_unit]
+    rw [hnat, ← Category.assoc, markedSharpTensorComparison_unit]
     have hR : MarkedSSet.sharpTensorHomEquiv (𝟙_ SSet.{u})
         ((coherentMarkedUnstraighteningFunctor φ).obj F)
         ((coherentMarkedUnstraighteningFunctor φ).obj F)
@@ -1010,7 +1010,7 @@ def coherentMarkedUnstraighteningEnriched (φ : coherentRealization.obj S ⟶ B)
       apply CartesianMonoidalCategory.hom_ext <;> simp
     rw [hL, Adjunction.homEquiv_naturality_left_symm, Adjunction.homEquiv_naturality_left_symm,
       unstraighteningEnrichedMap_precomp, unstraighteningEnrichedMap_precomp]
-    change markedStraighteningTensorComparison φ _ K ≫
+    change markedSharpTensorComparison φ _ K ≫
       MarkedSimplicialPresheafDiagram.sharpDiagramTensorMap (𝟙 K)
         ((coherentMarkedStraighteningAdjunction φ).counit.app F) ≫
       MarkedSimplicialPresheafDiagram.diagramSharpMapHomEquiv F H K
@@ -1019,12 +1019,12 @@ def coherentMarkedUnstraighteningEnriched (φ : coherentRealization.obj S ⟶ B)
     apply Eq.symm
     rw [← Category.assoc ((coherentMarkedStraighteningFunctor φ).map
         (((MarkedSSet.sharpTensorBifunctor S).obj K).map _))
-        (markedStraighteningTensorComparison _ _ _),
-      markedStraighteningTensorComparison_natural_obj]
+        (markedSharpTensorComparison _ _ _),
+      markedSharpTensorComparison_natural_obj]
     have hcounit : (coherentMarkedStraighteningFunctor φ).map
         (MarkedSSet.sharpTensorHomEquiv K _ _ a) ≫
         (coherentMarkedStraighteningAdjunction φ).counit.app G =
-      markedStraighteningTensorComparison φ ((coherentMarkedUnstraighteningFunctor φ).obj F) K ≫
+      markedSharpTensorComparison φ ((coherentMarkedUnstraighteningFunctor φ).obj F) K ≫
         MarkedSimplicialPresheafDiagram.sharpDiagramTensorMap (𝟙 K)
           ((coherentMarkedStraighteningAdjunction φ).counit.app F) ≫
         MarkedSimplicialPresheafDiagram.diagramSharpMapHomEquiv F G K p₁ :=
@@ -1054,7 +1054,7 @@ def coherentMarkedUnstraighteningEnriched (φ : coherentRealization.obj S ⟶ B)
         MarkedSimplicialPresheafDiagram.sharpDiagramTensorMap (𝟙 K)
           ((coherentMarkedStraighteningAdjunction φ).counit.app G) =
       MarkedSimplicialPresheafDiagram.sharpDiagramTensorMap (𝟙 K)
-        (markedStraighteningTensorComparison φ ((coherentMarkedUnstraighteningFunctor φ).obj F) K) ≫
+        (markedSharpTensorComparison φ ((coherentMarkedUnstraighteningFunctor φ).obj F) K) ≫
       MarkedSimplicialPresheafDiagram.sharpDiagramTensorMap (𝟙 K)
         (MarkedSimplicialPresheafDiagram.sharpDiagramTensorMap (𝟙 K)
           ((coherentMarkedStraighteningAdjunction φ).counit.app F)) ≫
@@ -1062,9 +1062,9 @@ def coherentMarkedUnstraighteningEnriched (φ : coherentRealization.obj S ⟶ B)
         (MarkedSimplicialPresheafDiagram.diagramSharpMapHomEquiv F G K p₁) := by
       rw [← hst_comp, hcounit, hst_comp, hst_comp]
     calc _ = ((coherentMarkedStraighteningFunctor φ).map (sharpTensorDiag S K _) ≫
-            markedStraighteningTensorComparison φ _ K ≫
+            markedSharpTensorComparison φ _ K ≫
             MarkedSimplicialPresheafDiagram.sharpDiagramTensorMap (𝟙 K)
-              (markedStraighteningTensorComparison φ _ K)) ≫
+              (markedSharpTensorComparison φ _ K)) ≫
             MarkedSimplicialPresheafDiagram.sharpDiagramTensorMap (𝟙 K)
               (MarkedSimplicialPresheafDiagram.sharpDiagramTensorMap (𝟙 K)
                 ((coherentMarkedStraighteningAdjunction φ).counit.app F)) ≫
@@ -1075,7 +1075,7 @@ def coherentMarkedUnstraighteningEnriched (φ : coherentRealization.obj S ⟶ B)
           congr 1; congr 1
           rw [← Category.assoc (MarkedSimplicialPresheafDiagram.sharpDiagramTensorMap (𝟙 K) _),
             hmap_comp, Category.assoc, Category.assoc]
-      _ = markedStraighteningTensorComparison φ _ K ≫
+      _ = markedSharpTensorComparison φ _ K ≫
             (sharpDiagramTensorDiag K _ ≫
               MarkedSimplicialPresheafDiagram.sharpDiagramTensorMap (𝟙 K)
                 (MarkedSimplicialPresheafDiagram.sharpDiagramTensorMap (𝟙 K)
@@ -1083,7 +1083,7 @@ def coherentMarkedUnstraighteningEnriched (φ : coherentRealization.obj S ⟶ B)
             MarkedSimplicialPresheafDiagram.sharpDiagramTensorMap (𝟙 K)
               (MarkedSimplicialPresheafDiagram.diagramSharpMapHomEquiv F G K p₁) ≫
             MarkedSimplicialPresheafDiagram.diagramSharpMapHomEquiv G H K p₂ := by
-          rw [markedStraighteningTensorComparison_diag, Category.assoc, Category.assoc]
+          rw [markedSharpTensorComparison_diag, Category.assoc, Category.assoc]
       _ = _ := by
           rw [sharpDiagramTensorDiag_natural, Category.assoc]
           rfl
@@ -1121,8 +1121,8 @@ def coherentMarkedUnstraighteningEnriched_underlyingIso (φ : coherentRealizatio
     rw [Category.assoc,
       ← Category.assoc (MarkedSimplicialPresheafDiagram.sharpDiagramTensorMap (𝟙 (𝟙_ SSet.{u}))
         ((coherentMarkedStraighteningAdjunction φ).counit.app F)),
-      hnat, Category.assoc, ← Category.assoc (markedStraighteningTensorComparison _ _ _),
-      markedStraighteningTensorComparison_unit]
+      hnat, Category.assoc, ← Category.assoc (markedSharpTensorComparison _ _ _),
+      markedSharpTensorComparison_unit]
     have hc : (coherentMarkedStraighteningAdjunction φ).counit.app F ≫ a =
         (coherentMarkedStraighteningFunctor φ).map
           ((coherentMarkedUnstraighteningFunctor φ).map a) ≫
