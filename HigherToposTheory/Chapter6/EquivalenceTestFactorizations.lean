@@ -20,6 +20,21 @@ import all HigherToposTheory.Chapter6.UniversalColimitsLocalization
 
 /-!
 # Factorizations through small solutions of equivalence tests
+
+Let `X` be a `κ`-accessible quasicategory. An equivalence test is a transformation `t` of
+space-valued functors on `X`; an object `x` solves it if the map of spaces `t(x)` is an equivalence.
+We consider a family of tests whose sources and targets commute with small `κ`-filtered colimits and
+show that every map from a `κ`-compact object to a common solution factors through a common solution
+which is `τ`-compact, for each `τ` which is large with respect to `κ` and to the sizes of the tests.
+
+The proof writes the solution as the colimit of `κ`-compact objects on a `κ`-filtered partially
+ordered set and applies the corrected form of HTT Lemma 5.5.4.4 to find a small `κ`-filtered part of
+this set, through which the given map factors, on whose colimit the tests are equivalences too.
+
+## Main results
+
+* `equivalenceTestEdge`, `IsContinuousTest`
+* `exists_compact_factorization_of_equivalenceTests`
 -/
 
 public section
@@ -345,7 +360,8 @@ theorem exists_compact_factorization_of_equivalenceTests [X.Quasicategory] {τ :
       change SSet.yonedaEquiv (coneLegMap k ≫ simplicialRightConeFunctor.map j ≫ c) =
         SSet.yonedaEquiv (coneLegMap (j.app (op ⦋0⦌) k) ≫ c)
       rw [← coneLegMap_map, Category.assoc]
-    have h := SaturatedFactorization.homMk_comp_eqToHom _ _ hleg rfl (congrArg HomotopyCategory.mk hapex)
+    have h := SaturatedFactorization.homMk_comp_eqToHom _ _ hleg rfl
+      (congrArg HomotopyCategory.mk hapex)
     rw [eqToHom_refl, Category.id_comp] at h
     refine ⟨homMk f ≫ eqToHom (congrArg HomotopyCategory.mk hapex) ≫ e.hom, ?_⟩
     rw [Category.assoc, ← Category.assoc _ (homMk f), hf, ← Category.assoc (homMk (legEdge hb k)),

@@ -1,7 +1,3 @@
-/-
-Copyright (c) 2026 The Synthetic and Analytic Higher Categories contributors. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
--/
 module
 
 public import HigherToposTheory.Chapter6.AccessibleDiagramCategories
@@ -25,6 +21,27 @@ import all HigherToposTheory.Chapter6.NTopoi
 
 /-!
 # Small generation of the class of arrows inverted by a continuous functor
+
+Let `C` be a presentable quasicategory, let `E` be an accessible one and let `G : C ⟶ E` be a
+functor which commutes with small `ρ`-filtered colimits for some regular
+cardinal `ρ`. We show that the
+class of arrows of `C` which `G` takes to equivalences is of small generation as soon as it is
+strongly saturated. The functor `G` need not preserve other colimits.
+
+## Outline
+
+For large `κ`, the quasicategory `E` is equivalent to `Ind_κ` of a small quasicategory `S`. So an
+arrow of `E` is an equivalence exactly when its images under a small family of `κ`-continuous
+functors `H s : E ⟶ spaces` are equivalences, one for each object `s` of `S`. Each composite
+`G ≫ H s` defines a transformation of space-valued functors on the quasicategory of arrows of `C`,
+whose value at an arrow `m` is the map of spaces `H s (G m)`. A map from a `κ`-compact arrow to an
+arrow inverted by `G` then factors through a `τ`-compact arrow inverted by `G`, for a suitable `τ`
+(`exists_compact_factorization_of_equivalenceTests`). The `τ`-compact arrows form a small set up to
+equivalence, and `isSmallGeneratedStronglySaturated_of_compact_factorizations` applies.
+
+## Main result
+
+* `isSmallGeneratedStronglySaturated_of_mem_iff_isEquivalenceEdge_comp`
 -/
 
 public section
@@ -121,7 +138,8 @@ private theorem equivalenceTestEdge_functorTest (H : C ⟶ spaces.{u}) (x : (Ar 
   rw [Iso.hom_inv_id_assoc]
   change _ ≫ lift (SSet.const _) (𝟙 _) ≫ _ = _
   rw [comp_lift_assoc, Category.comp_id]
-  have h : (uliftStdIso.{u + 1, u + 2} ⦋1⦌).hom ≫ (SSet.const (ULift.up x) : _ ⟶ Up.{u}.obj (Ar C)) =
+  have h : (uliftStdIso.{u + 1, u + 2} ⦋1⦌).hom ≫
+      (SSet.const (ULift.up x) : _ ⟶ Up.{u}.obj (Ar C)) =
       Up.{u}.map (SSet.const x) := rfl
   rw [h, lift_functorTest H (SSet.const x) (𝟙 _)
     ((Iso.hom_inv_id _).trans (Up.{u}.map_id _).symm)]
@@ -194,7 +212,8 @@ private theorem exists_isEssentiallyCardinalSmallSpace_lift {P : Type u}
         (spacesValueUniverseLift.{u}.app (op ⦋0⦌) (ULift.up (x p))) := by
   refine ⟨Cardinal.sum fun p ↦ Cardinal.mk (spaces.vertexEquiv (x p)).obj.N, fun τ hτ p ↦ ?_⟩
   rw [show spacesValueUniverseLift.{u}.app (op ⦋0⦌) (ULift.up (x p)) = _ from
-    spacesValueUniverseLift_vertex (ULift.up (x p)), isEssentiallyCardinalSmallSpace_iff_exists_kanModel]
+    spacesValueUniverseLift_vertex (ULift.up (x p)),
+    isEssentiallyCardinalSmallSpace_iff_exists_kanModel]
   let X := spaces.vertexEquiv (x p)
   refine ⟨(rawKanLift.obj X).obj, (rawKanLift.obj X).property, ?_, ?_⟩
   · have h : HasCardinalLT X.obj.N τ := (hasCardinalLT_iff_cardinal_mk_lt _ _).2
@@ -274,11 +293,11 @@ private theorem exists_detecting_functors {E : SSet.{u + 1}} [E.Quasicategory] {
   · have h := (isColimitDiagram_functorSpaces_iff _).1 (isColimitDiagram_indObjects_inclusion hK _
       ((isColimitDiagram_comp_iff_of_categoricalEquivalences hG c).2 hc)) (ULift.up s)
     exact h
-  · have h₁ := (categoricalEquivalences_iff_essSurj_and_hasSimplicialHomotopyInverse G).1 hG
-    have : ((printedPresheaves S)).Quasicategory := functorSimplicialSet_quasicategory _ spaces
-    refine (isEquivalenceEdge_comp_iff (F := G) (isFullyFaithful_of_categoricalEquivalences hG) m).symm.trans
-      ((isEquivalenceEdge_comp_iff (F := (indObjects S κ).ι) (isFullyFaithful_fullSubcategory_ι _) (m ≫ G)).symm.trans
-        ((isEquivalenceEdge_iff_evalVertex _).trans ?_))
+  · have : (printedPresheaves S).Quasicategory := functorSimplicialSet_quasicategory _ spaces
+    have hι := isFullyFaithful_fullSubcategory_ι (C := printedPresheaves S)
+    refine (isEquivalenceEdge_comp_iff (F := G) (isFullyFaithful_of_categoricalEquivalences hG)
+      m).symm.trans ((isEquivalenceEdge_comp_iff (F := (indObjects S κ).ι) (hι _)
+        (m ≫ G)).symm.trans ((isEquivalenceEdge_iff_evalVertex _).trans ?_))
     exact ⟨fun h s ↦ h (ULift.up s), fun h s ↦ h s.down⟩
 
 end FunctorEquivalenceTest
@@ -289,7 +308,7 @@ open FunctorEquivalenceTest
 /-- **Arrows inverted by a continuous functor.** Let `C` be presentable, let `E` be accessible and
 let `G : C ⟶ E` commute with small `ρ`-filtered colimits for some `ρ`. If the class `W` of arrows of
 `C` which `G` takes to equivalences is strongly saturated, then it is of small generation. -/
-theorem isSmallGeneratedStronglySaturated_of_isKappaContinuousOfSize {C E : SSet.{u + 1}}
+theorem isSmallGeneratedStronglySaturated_of_mem_iff_isEquivalenceEdge_comp {C E : SSet.{u + 1}}
     [C.Quasicategory] [E.Quasicategory] (hC : IsPresentableQuasicategory.{u, u + 1} C)
     (hE : IsAccessibleQuasicategory.{u, u + 1} E) {G : C ⟶ E}
     (hG : ∃ ρ : Cardinal.{u}, IsKappaContinuousOfSize G ρ)

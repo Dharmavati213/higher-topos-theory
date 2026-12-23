@@ -1,7 +1,3 @@
-/-
-Copyright (c) 2026 The Synthetic and Analytic Higher Categories contributors. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
--/
 module
 
 public import HigherToposTheory.Chapter5.PresheafAmbient
@@ -18,6 +14,24 @@ import all HigherToposTheory.Chapter6.LocalizationAccessibilityCriterion
 
 /-!
 # Preimages of strongly saturated classes of small generation
+
+We prove HTT Proposition 5.5.4.16: if `f : C ⟶ D` is a colimit-preserving functor between
+presentable quasicategories and `S` is a strongly saturated class of arrows of `D` of small
+generation, then `f⁻¹ S` is of small generation.
+
+A small generating set of `S` gives a localization functor `L : D ⟶ D` which inverts exactly the
+arrows in `S` and commutes with small `κ`-filtered colimits for some `κ`. So `f⁻¹ S` consists of the
+arrows inverted by `f ≫ L`, and
+`isSmallGeneratedStronglySaturated_of_mem_iff_isEquivalenceEdge_comp` applies. The printed proof
+first replaces `D` by the `S`-local objects and then writes the category of arrows in `f⁻¹ S` as a
+homotopy fiber product of presentable quasicategories; no such fiber product is used here.
+
+Presentable means accessible with small colimits. Accessibility is the compact generation form
+`IsAccessibleQuasicategory` of HTT Proposition 5.4.2.2 (3).
+
+## Main result
+
+* `IsSmallGeneratedStronglySaturated.preimage`: HTT Proposition 5.5.4.16.
 -/
 
 public section
@@ -42,6 +56,7 @@ section Local
 
 variable {D : SSet.{u}} [D.Quasicategory] {S : Set ((Δ[1] : SSet.{u}) ⟶ D)}
 
+/-- Locality is invariant under equivalence of objects. -/
 private theorem isLocal_of_iso {z z' : D _⦋0⦌}
     (i : HomotopyCategory.mk z ≅ HomotopyCategory.mk z') (hz : IsLocal S z) : IsLocal S z' := by
   intro f hf
@@ -156,7 +171,8 @@ private theorem exists_endofunctor_of_isSmallGenerated {D : SSet.{u + 1}} [D.Qua
 /-- **HTT Proposition 5.5.4.16.** Let `f : C ⟶ D` be a colimit-preserving functor between
 presentable quasicategories and let `S` be a strongly saturated class of arrows of `D` of small
 generation. Then the class `f⁻¹ S` of the arrows of `C` which `f` maps into `S` is of small
-generation as a strongly saturated class. -/
+generation as a strongly saturated class. Strong saturation of `S` and of `f⁻¹ S` is part of
+`IsSmallGeneratedStronglySaturated`. -/
 theorem IsSmallGeneratedStronglySaturated.preimage {C D : SSet.{u + 1}} [C.Quasicategory]
     [D.Quasicategory] (hC : IsPresentableQuasicategory.{u, u + 1} C)
     (hD : IsPresentableQuasicategory.{u, u + 1} D) {f : C ⟶ D}
@@ -167,7 +183,7 @@ theorem IsSmallGeneratedStronglySaturated.preimage {C D : SSet.{u + 1}} [C.Quasi
     obtain ⟨T, -, -, rfl⟩ := hS
     exact isStronglySaturated_stronglySaturatedClosure T
   obtain ⟨L, ⟨κ, hκ⟩, hL⟩ := exists_endofunctor_of_isSmallGenerated hD hS' hS
-  refine isSmallGeneratedStronglySaturated_of_isKappaContinuousOfSize hC hD.1 (G := f ≫ L)
+  refine isSmallGeneratedStronglySaturated_of_mem_iff_isEquivalenceEdge_comp hC hD.1 (G := f ≫ L)
     ⟨κ, inferInstance, inferInstance, hκ.isRegular, fun {_} _ _ p ↦ hC.2 p,
       fun {K} _ hK c hc ↦ ?_⟩ (fun m ↦ ?_) (hS'.preimage f hC.2 hD.2 hf)
   · have h := hκ.preserves_colimit hK _ (hf c hc)

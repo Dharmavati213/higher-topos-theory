@@ -904,7 +904,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 5.5.4.13,Lemma,5.5.4,496,478,proved,HigherToposTheory.exists_small_filtered_subsets_of_iso_colimitConeApex,"For arbitrary colimit cones with equivalent apexes, the given κ-small subsets lie in κ-small filtered subsets whose restricted diagrams have colimits, any two of which are equivalent. The equivalence is not compared with the maps to the original colimit."
 5.5.4.14,Lemma,5.5.4,498,480,planned,,
 5.5.4.15,Proposition,5.5.4,500,482,planned,,
-5.5.4.16,Proposition,5.5.4,501,483,planned,,
+5.5.4.16,Proposition,5.5.4,501,483,proved,HigherToposTheory.IsSmallGeneratedStronglySaturated.preimage | HigherToposTheory.isSmallGeneratedStronglySaturated_of_mem_iff_isEquivalenceEdge_comp,"The preimage of a strongly saturated class of small generation under a small-colimit-preserving functor between presentable quasicategories is of small generation. More generally, the arrows of a presentable C inverted by a functor to an accessible quasicategory which commutes with small ρ-filtered colimits for some ρ are of small generation as soon as they form a strongly saturated class. Presentability uses the compact-generation form of accessibility in Proposition 5.4.2.2 (3). The proof does not use the homotopy fiber product of presentable quasicategories in the printed proof."
 5.5.4.17,Lemma,5.5.4,501,483,planned,,
 5.5.4.18,Lemma,5.5.4,502,484,planned,,
 5.5.4.19,Lemma,5.5.4,502,484,planned,,
