@@ -1606,7 +1606,7 @@ example : List Lean.Name :=
     ``LocalEquivalences.exists_smallSetLocalization, ``LocalEquivalences.localSubcategory,
     ``LocalEquivalences.HasLocalReplacements]
 
--- Base change of compact generators (HTT 6.2.1.2, assertions (*) and (*′))
+-- Pullback-stable strong saturation (HTT 6.2.1.2)
 example : List Lean.Name :=
   [``PullbackStableSaturation.CompactGenerators,
     ``PullbackStableSaturation.compactGenerators_strongClosure_le,
@@ -1616,4 +1616,8 @@ example : List Lean.Name :=
     ``PullbackStableSaturation.FixedBase.pullback_pushout_mem,
     ``PullbackStableSaturation.FixedBase.pullback_mem_of_ind,
     ``PullbackStableSaturation.FixedBase.pullback_pushout_mem_of_ind,
-    ``PullbackStableSaturation.FixedBase.pullback_regular_tower_mem]
+    ``PullbackStableSaturation.FixedBase.pullback_regular_tower_mem,
+    ``PullbackStableSaturation.isSmallGeneratedStronglySaturated_pullbackStableClosure,
+    ``PullbackStableSaturation.exists_smallGeneration_pullbackStableClosure,
+    ``PullbackStableSaturation.HasPullbacksCommutingWithFilteredColimits,
+    ``PullbackStableSaturation.CommonCompactRank]
