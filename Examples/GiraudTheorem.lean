@@ -3,6 +3,8 @@ module
 import HigherToposTheory.Chapter6.GiraudTheorem
 import HigherToposTheory.Chapter5.PresheafPresentability
 import HigherToposTheory.Chapter6.PresheafGiraudUniversality
+import HigherToposTheory.Chapter6.SliceTopoi
+import HigherToposTheory.Chapter7.InfinityToposPoints
 
 open CategoryTheory Opposite SSet
 open HigherToposTheory
@@ -12,8 +14,10 @@ open scoped Simplicial
 /-! HTT Proposition 6.1.5.3 and Theorem 6.1.0.6 (3) ⇒ (1) for presheaves on the walking arrow
 `Δ[1]`, with presheaf values and smallness at universe `0` and the ambient simplicial universe `2`,
 larger than `1`. The four Giraud axioms are supplied by the Book's results on presheaves, and
-presentability is HTT Definition 5.5.0.1. The same presheaf category is also checked in the
-Ind-presentation form, and spaces are compared in both forms at universe `1`. -/
+presentability is HTT Definition 5.5.0.1.
+
+For (1) ⇒ (3), the slice of spaces over a point is an ∞-topos by HTT Proposition 6.3.5.1, so it
+satisfies the four Giraud axioms. No disjointness or effectiveness result for slices is used. -/
 
 namespace HigherToposTheory.Examples.GiraudTheorem
 
@@ -43,14 +47,16 @@ example : ∃ (C : SSet.{0}) (_ : C.Quasicategory), AdmitsFiniteColimits C.op �
     (PresheafAmbient.hasSmallUniversalColimits A) (PresheafAmbient.hasDisjointCoproducts A)
     (PresheafAmbient.isEffectiveGroupoid A)
 
-/-- In the ambient universe `2`, presentability of `P(Δ[1])` gives an equivalence with a literal
-`Ind_κ` of a small quasicategory. -/
-example : IsIndPresentableQuasicategory.{0, 2} X :=
-  presentable.isIndPresentableQuasicategory
-
-/-- At the native universe, the space ∞-category is presentable in both forms. -/
-example : IsIndPresentableQuasicategory.{0, 0} spaces.{0} :=
-  isIndPresentableQuasicategory_iff_isPresentableQuasicategory.2 isPresentableQuasicategory_spaces
+/-- The slice of spaces over a point satisfies the four Giraud axioms. -/
+example (y : spaces.{0} _⦋0⦌) :
+    let S := simplicialOvercategory (SSet.const y : (Δ[0] : SSet.{1}) ⟶ spaces.{0})
+    ∃ _ : S.Quasicategory, IsPresentableQuasicategory.{0, 1} S ∧
+      HasSmallUniversalColimits.{1, 0} S ∧ DisjointCoproductPullback.HasDisjointCoproducts S ∧
+        ∀ U : SimplicialObjectIn S, IsGroupoidObject U → IsEffectiveGroupoid U := by
+  intro S
+  have hS : IsInfinityTopos.{0, 1} S := isInfinityTopos_simplicialOvercategory isInfinityTopos_spaces y
+  let : S.Quasicategory := hS.quasicategory_ambient
+  exact ⟨inferInstance, isInfinityTopos_iff_giraudAxioms.1 hS⟩
 
 end
 

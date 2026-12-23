@@ -1731,15 +1731,16 @@ example : List Lean.Name :=
     ``HigherToposTheory.AccessibleFunctorsDefinition.not_isAccessible_nerve_noColimitPoset,
     ``HigherToposTheory.AccessibleFunctorsDefinition.exists_accessibleFunctor_to_nonAccessible]
 
--- GiraudTheorem (HTT Proposition 6.1.5.3, Theorem 6.1.0.6 (3) ⇒ (1)) and
--- IndPresentabilityComparison (HTT Definition 5.5.0.1 in the Ind-presentation form)
+-- GiraudTheorem (HTT Proposition 6.1.5.3, Theorem 6.1.0.6 (1) ⇔ (3) and (1) ⇒ (2)) and
+-- InfinityToposGiraudAxioms (HTT Theorem 6.1.0.6 (1) ⇒ (3), axioms (iii) and (iv))
 example : List Lean.Name :=
-  [``HigherToposTheory.IsPresentableQuasicategory.hasCompactColimitGenerators,
-    ``HigherToposTheory.IsPresentableQuasicategory.isIndPresentableQuasicategory,
-    ``HigherToposTheory.isIndPresentableQuasicategory_iff_isPresentableQuasicategory,
-    ``HigherToposTheory.exists_finiteLimitPresheafLocalization_of_giraudAxioms,
+  [``HigherToposTheory.exists_finiteLimitPresheafLocalization_of_giraudAxioms,
     ``HigherToposTheory.isInfinityTopos_of_giraudAxioms,
-    ``HigherToposTheory.IsInfinityTopos.isPresentableQuasicategory_and_hasSmallUniversalColimits]
+    ``HigherToposTheory.isInfinityTopos_iff_giraudAxioms,
+    ``HigherToposTheory.IsInfinityTopos.isPresentableQuasicategory_and_descent,
+    ``HigherToposTheory.IsInfinityTopos.hasDisjointCoproducts,
+    ``HigherToposTheory.IsInfinityTopos.isCechNerve_of_isGeometricRealization,
+    ``HigherToposTheory.IsInfinityTopos.isEffectiveGroupoid]
 
 -- Accessibility through a compact generator and through an Ind-presentation
 example : List Lean.Name :=
