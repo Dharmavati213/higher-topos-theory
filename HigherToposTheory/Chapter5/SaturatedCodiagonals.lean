@@ -11,6 +11,7 @@ import HigherToposTheory.Chapter2.UndercategoryLeftFibration
 import HigherToposTheory.Chapter5.ConeCylinderComparison
 import HigherToposTheory.Chapter5.FactorizationLocalization
 import HigherToposTheory.Chapter5.FilteredContractible
+import HigherToposTheory.Chapter5.SaturatedTransfiniteAbsorption
 import HigherToposTheory.Chapter5.UndercategoryFilteredColimits
 import HigherToposTheory.Chapter5.UndercategoryMappingFiber
 import HigherToposTheory.Chapter6.CompactSubobjectStability.CompactColimitClosure
@@ -560,7 +561,131 @@ private theorem isWeaklyContractible_of_extend_boundary {X : SSet.{u}} [X.KanCom
   rw [← Category.assoc, ← Category.assoc]
   exact congrArg (· ≫ sq'.lift) (simplicialJoinInl_naturality _ _).symm
 
+/-! ### The family of codiagonals of an arrow -/
+
+private theorem small_of_finite (K : SSet.{u}) [K.Finite] : FunctorToTypes.Small.{w} K := by
+  rintro ⟨⟨n⟩⟩
+  let : Finite (K _⦋n⦌) := inferInstance
+  change Small.{w} (K _⦋n⦌)
+  infer_instance
+
+private theorem exists_codiagonal [D.Quasicategory] {S : Set ((Δ[1] : SSet.{u}) ⟶ D)}
+    (hS : IsSaturated.{u, w} S) (hC : PresheafAmbient.AdmitsSmallColimits.{w, u} D)
+    {κ : Cardinal.{u}} (hκ : HasSmallKappaFilteredColimits.{u, u, w} D κ)
+    (f : (Δ[1] : SSet.{u}) ⟶ D) (hf : f ∈ S)
+    (hc : ∀ i : (Δ[1] : SSet.{u}) _⦋0⦌, IsKappaCompactObject.{u, u, w} κ (f.app (op ⦋0⦌) i))
+    (K : SSet.{u}) [K.Finite] :
+    ∃ (a b : D _⦋0⦌) (t : Edge a b), SSet.yonedaEquiv.symm t.edge ∈ S ∧
+      IsKappaCompactObject.{u, u, w} κ a ∧
+      ∀ x, (∀ u : HomotopyCategory.mk a ⟶ HomotopyCategory.mk
+          ((simplicialUndercategoryProjection _).app (op ⦋0⦌) x), ∃ v, homMk t ≫ v = u) →
+        ∀ g : K ⟶ rightMappingSpace (coneObject (edgeCone f)) x,
+          ∃ g' : simplicialJoin K (Δ[0] : SSet.{u}) ⟶ rightMappingSpace (coneObject (edgeCone f)) x,
+            simplicialJoinInl K Δ[0] ≫ g' = g := by
+  let p := simplicialJoinInl (Δ[0] : SSet.{u}) (Δ[0] : SSet.{u}) ≫ edgeCone f
+  let b := coneObject (edgeCone f)
+  let c : K ⟶ simplicialUndercategory p := SSet.const b
+  let P := (simplicialUndercategoryHomEquiv p K c).val
+  have hfin : LeanFormalizations.Quasicategories.IsKappaSmall
+      (simplicialJoin (Δ[0] : SSet.{u}) K) Cardinal.aleph0.{u} :=
+    LeanFormalizations.Quasicategories.IsKappaSmall.join le_rfl
+      ((LeanFormalizations.Quasicategories.isKappaSmall_aleph0_iff _).2 inferInstance)
+      ((LeanFormalizations.Quasicategories.isKappaSmall_aleph0_iff _).2 inferInstance)
+  have hsmall : FunctorToTypes.Small.{w} (simplicialJoin (Δ[0] : SSet.{u}) K) := by
+    have := (LeanFormalizations.Quasicategories.isKappaSmall_aleph0_iff _).1 hfin
+    exact small_of_finite _
+  obtain ⟨q, hq₀, hq⟩ := hC P
+  let e := simplicialUndercategoryIteratedIso c
+  let z' : (simplicialUndercategory P) _⦋0⦌ := (simplicialUndercategoryVertexEquiv P).symm ⟨q, hq₀⟩
+  have hz' : LeanFormalizations.Quasicategories.IsInitial _ z' := by
+    refine (isInfinityColimit_iff_isColimitDiagram P z').2 ?_
+    rwa [Equiv.apply_symm_apply]
+  let z := e.inv.app (op ⦋0⦌) z'
+  have hz : LeanFormalizations.Quasicategories.IsInitial _ z := isInitial_map_of_iso e.symm hz'
+  obtain ⟨τ, hτ₁, hτ₀⟩ := hz.exists_hom (constVertex K b)
+  let τ : Edge z (constVertex K b) := Edge.mk τ hτ₁ hτ₀
+  refine ⟨_, _, τ.map (simplicialUndercategoryProjection _ ≫ simplicialUndercategoryProjection p),
+    codiagonal_mem hS b ?_ hsmall hz τ, ?_, fun x hx g ↦ ?_⟩
+  · rw [Equiv.apply_symm_apply]
+    exact (Iso.inv_hom_id_assoc (simplicialJoinStdIso 0 0) f).symm ▸ hf
+  · have ha : (simplicialUndercategoryProjection c ≫ simplicialUndercategoryProjection p).app
+        (op ⦋0⦌) z = colimitConeApex q := by
+      have h₁ : e.inv ≫ simplicialUndercategoryProjection c ≫ simplicialUndercategoryProjection p =
+          simplicialUndercategoryProjection P :=
+        (Iso.inv_comp_eq e).2 (iteratedIso_hom_projection c).symm
+      refine (congrArg (fun k ↦ k.app (op ⦋0⦌) z') h₁).trans ?_
+      apply SSet.yonedaEquiv.symm.injective
+      rw [← SSet.yonedaEquiv_symm_comp, simplicialUndercategoryProjection_homEquiv,
+        ← simplicialUndercategoryVertexEquiv_apply_val, Equiv.apply_symm_apply, colimitConeApex,
+        Equiv.symm_apply_apply]
+      rfl
+    have hP : P = simplicialJoinBifunctor.map (𝟙 _ ×ₘ stdSimplex.isTerminalObj₀.from K) ≫
+        edgeCone f := by
+      have hc : c = stdSimplex.isTerminalObj₀.from K ≫ SSet.yonedaEquiv.symm b := by
+        rw [SSet.yonedaEquiv_symm_zero, SSet.comp_const]
+      refine (congrArg (fun q ↦ (simplicialUndercategoryHomEquiv p K q).val) hc).trans ?_
+      rw [simplicialUndercategoryHomEquiv_naturality,
+        ← simplicialUndercategoryVertexEquiv_apply_val, Equiv.apply_symm_apply]
+    rw [ha]
+    refine IsKappaCompactObject.of_isColimitDiagram hκ
+      (hfin.of_le hκ.isRegular.aleph0_le) q hq fun l ↦ ?_
+    have hl : simplicialRightConeDiagram.app _ ≫ q = simplicialJoinBifunctor.map
+        (𝟙 _ ×ₘ stdSimplex.isTerminalObj₀.from K) ≫ edgeCone f := hq₀.trans hP
+    rw [hl]
+    exact hc _
+  · have := quasicategory_simplicialUndercategory p
+    refine exists_extension_rightMappingSpace
+      (isLeftFibration_simplicialUndercategoryProjection p) hz τ ?_ g
+    rintro y rfl u
+    exact hx u
+
+private theorem exists_codiagonals [D.Quasicategory] {S : Set ((Δ[1] : SSet.{u}) ⟶ D)}
+    (hS : IsSaturated.{u, w} S) (hC : PresheafAmbient.AdmitsSmallColimits.{w, u} D)
+    {κ : Cardinal.{u}} (hκ : HasSmallKappaFilteredColimits.{u, u, w} D κ)
+    (f : (Δ[1] : SSet.{u}) ⟶ D) (hf : f ∈ S)
+    (hc : ∀ i : (Δ[1] : SSet.{u}) _⦋0⦌, IsKappaCompactObject.{u, u, w} κ (f.app (op ⦋0⦌) i)) :
+    ∃ (a b : ℕ → D _⦋0⦌) (t : ∀ n, Edge (a n) (b n)), (∀ n, SSet.yonedaEquiv.symm (t n).edge ∈ S) ∧
+      (∀ n, IsKappaCompactObject.{u, u, w} κ (a n)) ∧
+      ∀ y, (∀ n (u : HomotopyCategory.mk (a n) ⟶ HomotopyCategory.mk y),
+        ∃ v, homMk (t n) ≫ v = u) → IsIso (nativePrecomposition y f) := by
+  choose a b t ht ha h using fun n ↦ exists_codiagonal hS hC hκ f hf hc (∂Δ[n] : SSet.{u})
+  refine ⟨a, b, t, ht, ha, fun y hy ↦ isIso_nativePrecomposition_of_contractible f y ?_⟩
+  rintro x rfl
+  have : (rightMappingSpace (coneObject (edgeCone f)) x).KanComplex := by
+    have := quasicategory_simplicialUndercategory
+      (simplicialJoinInl (Δ[0] : SSet.{u}) (Δ[0] : SSet.{u}) ≫ edgeCone f)
+    let e := rightMappingSpaceIso (coneObject (edgeCone f)) x
+    have := LeanFormalizations.Quasicategories.rightMappingSpace_kanComplex
+      (coneObject (edgeCone f)) x
+    have : Fibration e.hom := (fibration_iff e.hom).2 (MorphismProperty.rlp_of_isIso _ e.hom)
+    exact isFibrant_of_fibration e.hom
+  exact isWeaklyContractible_of_extend_boundary fun n g ↦ h n x (hy n) g
+
 end SaturatedCodiagonals
+
+/-- Let `S` be a saturated class of arrows in a quasicategory with small colimits and small
+morphism sets in the homotopy category, and let `f` be a small family of arrows in `S` with
+`κ`-compact endpoints. Every object `x` has an arrow in `S` to an object `y` that is local for each
+`f i`. The well-ordered set `J` indexes the construction. -/
+theorem IsSaturated.exists_edge_forall_isIso_nativePrecomposition {D : SSet.{u}}
+    [D.Quasicategory]
+    {S : Set ((Δ[1] : SSet.{u}) ⟶ D)} (hS : IsSaturated.{u, w} S)
+    (hC : PresheafAmbient.AdmitsSmallColimits.{w, u} D)
+    (hsmall : ∀ x y : D _⦋0⦌, Small.{w} (HomotopyCategory.mk x ⟶ HomotopyCategory.mk y))
+    {κ : Cardinal.{u}} {J : Type u} [LinearOrder J] [WellFoundedLT J] [Nonempty J] [NoMaxOrder J]
+    [Small.{w} J] (hJ : IsKappaFiltered (nerve J) κ)
+    {ι : Type u} [Small.{w} ι] (f : ι → ((Δ[1] : SSet.{u}) ⟶ D)) (hf : ∀ i, f i ∈ S)
+    (hc : ∀ i (j : (Δ[1] : SSet.{u}) _⦋0⦌),
+      IsKappaCompactObject.{u, u, w} κ ((f i).app (op ⦋0⦌) j)) (x : D _⦋0⦌) :
+    ∃ (y : D _⦋0⦌) (e : Edge x y), SSet.yonedaEquiv.symm e.edge ∈ S ∧
+      ∀ i, IsIso (nativePrecomposition y (f i)) := by
+  have hκ : HasSmallKappaFilteredColimits.{u, u, w} D κ :=
+    ⟨inferInstance, hJ.2.1, fun _ p ↦ hC p⟩
+  choose a b t ht ha h using fun i ↦
+    SaturatedCodiagonals.exists_codiagonals hS hC hκ (f i) (hf i) (hc i)
+  obtain ⟨y, e, he, hy⟩ := hS.exists_edge_forall_exists_extension hC hsmall hJ
+    (ι := ι × ℕ) (fun i ↦ t i.1 i.2) (fun i ↦ ht i.1 i.2) (fun i ↦ ha i.1 i.2) x
+  exact ⟨y, e, he, fun i ↦ h i y fun n ↦ hy (i, n)⟩
 
 end
 
