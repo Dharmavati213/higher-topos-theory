@@ -30,8 +30,7 @@ noncomputable section
 
 universe w u
 
-attribute [local instance] enrichedCategory MonoidalClosed.enrichedCategorySelf
-  MonoidalClosed.enrichedOrdinaryCategorySelf
+attribute [local instance] enrichedCategory MonoidalClosed.enrichedOrdinaryCategorySelf
 
 /-- The mapping object of the self-enrichment by internal homs. -/
 local notation "⟪" X ", " Y "⟫" => EnrichedCategory.Hom X Y
@@ -358,6 +357,93 @@ theorem trivialFibrationClassify_target {C : EnrichedCat.{w, u, w} V} (P Q : C �
     (Category.comp_id _).trans (squaresLift_onTarget _ _ _)
 
 end Arrows
+
+section Model
+
+open TrivialFibrationArrow
+
+variable {V : Type u} [Category.{w} V] [MonoidalCategory V] [MonoidalClosed V]
+  [ModelCategory V] (hT : IsLeftQuillenBifunctor (curriedTensor V))
+
+include hT in
+/-- Mapping out of a cofibrant object preserves trivial fibrations. -/
+theorem trivialFibration_eHomWhiskerLeft (X : V) [IsCofibrant X] {Y Z : V} (p : Y ⟶ Z)
+    [Fibration p] [WeakEquivalence p] :
+    Fibration (eHomWhiskerLeft V X p) ∧ WeakEquivalence (eHomWhiskerLeft V X p) := by
+  have h : trivialFibrations V ((ihom X).map p) := by
+    rw [← cofibrations_rlp]
+    intro K L j hj
+    have hj' : Cofibration (X ◁ j) := (hT.map_cofibration X j ((cofibration_iff j).2 hj)).1
+    refine ((ihom.adjunction X).hasLiftingProperty_iff j p).1 ?_
+    change HasLiftingProperty (X ◁ j) p
+    infer_instance
+  rw [MonoidalClosed.enrichedOrdinaryCategorySelf_eHomWhiskerLeft]
+  exact (mem_trivialFibrations_iff _).1 h
+
+variable {ι : Type w} (a : ι → V)
+
+include hT in
+variable {a} in
+/-- The restriction of squares between trivial fibrations to the targets is a base change of
+a trivial fibration. -/
+theorem weakEquivalence_onTarget (p q : TrivialFibrationArrow a) [IsCofibrant (a p.source)] :
+    WeakEquivalence (onTarget p q) := by
+  have := q.fibration_hom
+  have := q.weakEquivalence_hom
+  have h := (mem_trivialFibrations_iff _).2
+    (trivialFibration_eHomWhiskerLeft hT (a p.source) q.hom)
+  exact ((mem_trivialFibrations_iff _).1 (MorphismProperty.of_isPullback
+    (IsPullback.of_hasPullback _ (eHomWhiskerRight V p.hom (a q.target))) h)).2
+
+variable [(weakEquivalences V).IsMonoidal]
+
+include hT in
+/-- The evaluation at the target is a weak equivalence of enriched categories. -/
+theorem enrichedWeakEquivalences_trivialFibrationTarget (ha : ∀ k, IsCofibrant (a k)) :
+    enrichedWeakEquivalences V (trivialFibrationTarget a) :=
+  enrichedWeakEquivalences_of_surjective V _ (fun k ↦ ⟨identityTrivialFibration k, rfl⟩)
+    fun p q ↦ have := ha (TrivialFibrationArrow.source p); weakEquivalence_onTarget hT p q
+
+variable [ModelCategory (EnrichedCat.{w, u, w} V)]
+  (hW : weakEquivalences (EnrichedCat.{w, u, w} V) = enrichedWeakEquivalences V)
+
+include hT hW in
+/-- The two evaluations of trivial fibrations have the same class in `hCat_S`. -/
+theorem toHoEnrichedCat_map_trivialFibrationSource (ha : ∀ k, IsCofibrant (a k)) :
+    (toHoEnrichedCat V).map (trivialFibrationSource a) =
+      (toHoEnrichedCat V).map (trivialFibrationTarget a) := by
+  let L := toHoEnrichedCat V
+  have : IsIso (L.map (trivialFibrationTarget a)) := Localization.inverts L (weakEquivalences _) _
+    (hW ▸ enrichedWeakEquivalences_trivialFibrationTarget hT a ha)
+  have h₀ : L.map (trivialFibrationIdentity a) ≫ L.map (trivialFibrationTarget a) = 𝟙 _ := by
+    rw [← L.map_comp, trivialFibrationIdentity_target, L.map_id]
+  have h₁ : L.map (trivialFibrationTarget a) ≫ L.map (trivialFibrationIdentity a) = 𝟙 _ := by
+    rw [← cancel_mono (L.map (trivialFibrationTarget a)), Category.assoc, h₀, Category.comp_id,
+      Category.id_comp]
+  calc
+    _ = (L.map (trivialFibrationTarget a) ≫ L.map (trivialFibrationIdentity a)) ≫
+        L.map (trivialFibrationSource a) := by rw [h₁, Category.id_comp]
+    _ = _ := by
+      rw [Category.assoc, ← L.map_comp (trivialFibrationIdentity a),
+        trivialFibrationIdentity_source, L.map_id, Category.comp_id]
+
+variable {a}
+
+include hT hW in
+/-- Two diagrams in a full subcategory of `V` on cofibrant objects that are related by a
+strict natural trivial fibration have the same class in `hCat_S`. -/
+theorem toHoEnrichedCat_map_eq_of_trivialFibration (ha : ∀ k, IsCofibrant (a k))
+    {C : EnrichedCat.{w, u, w} V} (P Q : C ⟶ selfFull a)
+    (f : ∀ x, a (P.obj x) ⟶ a (Q.obj x)) (hf : ∀ x, Fibration (f x))
+    (hw : ∀ x, WeakEquivalence (f x))
+    (h : ∀ x y, selfFullMap P x y ≫ eHomWhiskerLeft V (a (P.obj x)) (f y) =
+      selfFullMap Q x y ≫ eHomWhiskerRight V (f x) (a (Q.obj y))) :
+    (toHoEnrichedCat V).map P = (toHoEnrichedCat V).map Q := by
+  rw [← trivialFibrationClassify_source P Q f hf hw h, Functor.map_comp,
+    toHoEnrichedCat_map_trivialFibrationSource hT a hW ha, ← Functor.map_comp,
+    trivialFibrationClassify_target]
+
+end Model
 
 end
 
