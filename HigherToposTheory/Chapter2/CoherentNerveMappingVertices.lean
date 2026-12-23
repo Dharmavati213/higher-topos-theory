@@ -96,7 +96,7 @@ theorem hasSimplicialHomotopyInverse_homToRightMappingSpace
   infer_instance
 
 /-- An edge of the nerve with its endpoints read as enriched objects. -/
-def _root_.SSet.Edge.toCoherentNerveEdge {x y : (simplicialNerveFunctor.obj C) _⦋0⦌}
+@[expose] def _root_.SSet.Edge.toCoherentNerveEdge {x y : (simplicialNerveFunctor.obj C) _⦋0⦌}
     (e : Edge x y) :
     CoherentNerveEdge (coherentNerveVertexEquiv C x) (coherentNerveVertexEquiv C y) :=
   ⟨SSet.yonedaEquiv.symm e.edge, by
@@ -106,6 +106,15 @@ def _root_.SSet.Edge.toCoherentNerveEdge {x y : (simplicialNerveFunctor.obj C) _
 theorem _root_.SSet.Edge.toCoherentNerveEdge_injective {x y : (simplicialNerveFunctor.obj C) _⦋0⦌} :
     Function.Injective (Edge.toCoherentNerveEdge : Edge x y → _) := fun _ _ h ↦
   Edge.ext (SSet.yonedaEquiv.symm.injective (congrArg Subtype.val h))
+
+theorem _root_.SSet.Edge.toCoherentNerveEdge_surjective {x y : (simplicialNerveFunctor.obj C) _⦋0⦌} :
+    Function.Surjective (Edge.toCoherentNerveEdge : Edge x y → _) := by
+  intro f
+  refine ⟨Edge.mk (SSet.yonedaEquiv f.val) ?_ ?_, Subtype.ext (Equiv.symm_apply_apply _ _)⟩
+  · exact (coherentNerveVertexEquiv C).injective
+      ((congrArg _ (SSet.yonedaEquiv_naturality _ _)).trans f.property.1)
+  · exact (coherentNerveVertexEquiv C).injective
+      ((congrArg _ (SSet.yonedaEquiv_naturality _ _)).trans f.property.2)
 
 private theorem coherentNerveEdgeEquiv_map (F : C ⟶ D) {x y : (simplicialNerveFunctor.obj C) _⦋0⦌}
     (e : Edge x y) :
