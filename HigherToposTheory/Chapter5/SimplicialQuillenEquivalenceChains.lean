@@ -24,7 +24,7 @@ of such functors, where a step in the wrong direction contributes an inverse up 
 
 ## Corrections to the source
 
-* The words "if" and "only if" are interchanged in the second sentence of the remark. The assertion
+* The words "if" and "only if" are interchanged in the last sentence of the remark. The assertion
   attributed there to Corollary A.3.1.12 is the "if" direction, which is the one proved here.
 * Corollary A.3.1.12 (printed p. 856) assumes that every object of the source of the left adjoint is
   cofibrant. The remark has no such assumption, so the corollary does not suffice. Without it `G`
