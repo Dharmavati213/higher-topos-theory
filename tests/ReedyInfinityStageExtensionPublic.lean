@@ -18,6 +18,9 @@ example : List Lean.Name :=
     ``IsLatchingMatchingDiagram.exists_categoricalEquivalence_extensions,
     ``ReedyCategory.GoodFiltration.stageExtensions,
     ``ReedyCategory.GoodFiltration.trivialKanFibrations_stageExtensionsRestrict,
+    ``quasicategoryIsofibrations_diagramExtensionsRestrict,
+    ``ReedyCategory.GoodFiltration.quasicategoryIsofibrations_stageExtensionsRestrict,
+    ``ReedyCategory.GoodFiltration.exists_stageExtensionsRestrict_eq_of_invStruct,
     ``ReedyCategory.GoodFiltration.exists_categoricalEquivalence_factorizations_stageExtensions,
     ``ReedyCategory.GoodFiltration.isColimitDiagram_latchingIndex_iff,
     ``ReedyCategory.GoodFiltration.isLimitDiagram_matchingIndex_iff]

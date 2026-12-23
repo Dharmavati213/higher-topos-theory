@@ -3,6 +3,7 @@ module
 public import HigherToposTheory.Chapter1.ReedyStagePushout
 public import HigherToposTheory.Chapter5.FactorizationExtensions
 import HigherToposTheory.Chapter2.CartesianMappingFibers
+import LeanFormalizations.Quasicategories.EquivalenceCoreKanFibration
 import LeanFormalizations.Quasicategories.SimplicialJoinMonomorphisms
 import all LeanFormalizations.Quasicategories.SimplicialJoinQuasicategory
 import Mathlib.AlgebraicTopology.SimplicialSet.Monomorphisms
@@ -26,7 +27,14 @@ distinguished left or right endomorphism of `J` is the identity.
 
 The hypothesis on endomorphisms is the one of the corrected Proposition A.2.9.14
 ([source erratum #2852](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/2852)).
-No completeness of `C` is assumed beyond the one colimit and the one limit in the statement.
+Without it an object over the join can have several inequivalent extensions, and it can have none:
+`Examples/ReedyInfinityStageExtension.lean` has a diagram of sets for each case. In every case
+restriction to the join is an isofibration (`quasicategoryIsofibrations_stageExtensionsRestrict`),
+so the objects over the join that come from an extension are closed under equivalence.
+
+No completeness of `C` is assumed beyond the one colimit and the one limit in the statement. The
+Reedy category is small in the universe `u` of the simplicial set `C : SSet.{u}`. For an
+∞-category `C` in a larger universe, first lift the Reedy category to the universe of `C`.
 -/
 
 public section
@@ -181,6 +189,40 @@ theorem quasicategory_joinExtensions [C.Quasicategory] (Y : F.joinWithoutStar β
   have := F.mono_insertSimplicialStar β
   exact quasicategory_diagramExtensions _ Y
 
+private theorem desc_stageSquare :
+    pushout.desc (F.stageJoinMap β) (nerveMap (F.lowerToStage β)) (F.stageSquare_comm β).symm =
+      (pushoutSymmetry (F.insertSimplicialStar β) (F.lowerJoinMap β)).hom ≫
+        F.stageComparison β := by
+  apply pushout.hom_ext <;> simp [stageComparison]
+
+/-- For every good filtration, without a hypothesis on endomorphisms, restriction from the
+extensions of `X` over the stage to the extensions over the join is an isofibration. -/
+theorem quasicategoryIsofibrations_stageExtensionsRestrict [C.Quasicategory]
+    (X : nerve (F.Lower β) ⟶ C) :
+    quasicategoryIsofibrations (F.stageExtensionsRestrict β X) := by
+  have := F.mono_stageComparison β
+  refine quasicategoryIsofibrations_diagramExtensionsRestrict _ ?_ X rfl
+  rw [desc_stageSquare]
+  infer_instance
+
+open LeanFormalizations.Quasicategories in
+/-- An extension over the join that is equivalent to the restriction of an extension over the
+stage is itself such a restriction. -/
+theorem exists_stageExtensionsRestrict_eq_of_invStruct [C.Quasicategory]
+    (X : nerve (F.Lower β) ⟶ C) (x : (F.stageExtensions β X) _⦋0⦌)
+    {y : (diagramExtensions (F.insertSimplicialStar β) (F.lowerJoinMap β ≫ X)) _⦋0⦌}
+    (e : Edge ((F.stageExtensionsRestrict β X).app _ x) y) (he : Nonempty e.InvStruct) :
+    ∃ x', (F.stageExtensionsRestrict β X).app _ x' = y := by
+  have := F.quasicategory_joinExtensions β (F.lowerJoinMap β ≫ X)
+  obtain ⟨l, -, hl, -⟩ :=
+    ((quasicategoryIsofibrations_iff_innerFibration_and_liftsEquivalenceEdges _).1
+      (F.quasicategoryIsofibrations_stageExtensionsRestrict β X)).2 (yonedaEquiv.symm x)
+      (yonedaEquiv.symm e.edge) (by rw [Edge.δ_one_yonedaEquiv_symm, yonedaEquiv_symm_comp])
+      (he.map fun s ↦ s.ofEq (yonedaEquiv.apply_symm_apply _).symm)
+  refine ⟨yonedaEquiv (stdSimplex.δ (0 : Fin 2) ≫ l), ?_⟩
+  rw [← yonedaEquiv_comp, Category.assoc, hl, Edge.δ_zero_yonedaEquiv_symm,
+    Equiv.apply_symm_apply]
+
 /-- **Corrected HTT Remark A.2.9.16, first part.** If the distinguished endomorphisms of the
 adjoined object are identities, restriction from the extensions of `X` over the stage to the
 extensions of the restricted diagram over the join is a trivial Kan fibration. -/
@@ -189,16 +231,12 @@ theorem trivialKanFibrations_stageExtensionsRestrict [C.Quasicategory]
     trivialKanFibrations (F.stageExtensionsRestrict β X) := by
   have := F.mono_insertSimplicialStar β
   have := F.mono_nerveMap_lowerToStage β
-  let e := pushoutSymmetry (F.insertSimplicialStar β) (F.lowerJoinMap β)
-  have he : pushout.desc (F.stageJoinMap β) (nerveMap (F.lowerToStage β))
-      (F.stageSquare_comm β).symm = e.hom ≫ F.stageComparison β := by
-    apply pushout.hom_ext <;> simp [e, stageComparison]
   have hm := F.mono_stageComparison β
   refine trivialKanFibrations_diagramExtensionsRestrict _ ?_ ?_ X rfl
-  · rw [he]
+  · rw [desc_stageSquare]
     exact categoricalEquivalences.comp_mem _ _ (categoricalEquivalences.of_isIso _)
       (F.categoricalEquivalences_stageComparison β hId)
-  · rw [he]
+  · rw [desc_stageSquare]
     infer_instance
 
 private theorem exists_lift_categoricalEquivalences {T X S : SSet.{u}} {p : X ⟶ S}

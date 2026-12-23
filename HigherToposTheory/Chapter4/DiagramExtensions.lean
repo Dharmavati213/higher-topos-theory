@@ -357,6 +357,19 @@ private theorem trivialKanFibrations_of_isofibration {X S : SSet.{u}} [S.Quasica
     ← categoricalFibrations_inf_categoricalEquivalences]
   exact ⟨categoricalFibrations_of_quasicategoryIsofibrations hp, h⟩
 
+/-- Let `i : K ⟶ L` and `j : K' ⟶ L'` be monomorphisms in a commutative square, and suppose that
+the map from the pushout of `L ⟵ K ⟶ K'` to `L'` is a monomorphism. Then restriction from the
+extensions of `X` along `j` to the extensions of `X|_K` along `i` is an isofibration. -/
+theorem quasicategoryIsofibrations_diagramExtensionsRestrict {K L K' L' : SSet.{u}}
+    [C.Quasicategory] {i : K ⟶ L} {j : K' ⟶ L'} {f : K ⟶ K'} {g : L ⟶ L'}
+    (w : i ≫ g = f ≫ j) (hm : Mono (pushout.desc g j w)) (X : K' ⟶ C) {Y : K ⟶ C}
+    (h : f ≫ X = Y) : quasicategoryIsofibrations (diagramExtensionsRestrict w X h) := by
+  have := isIso_restrict_of_isPushout (IsPushout.of_hasPushout i f) X h
+  rw [restrict_eq_comp w X h]
+  exact MorphismProperty.comp_mem _ _ _
+    (quasicategoryIsofibrations_diagramExtensionsIntermediate (pushout.inr_desc _ _ _) X)
+    (MorphismProperty.of_isIso _ _)
+
 /-- In the situation of `categoricalEquivalences_diagramExtensionsRestrict`, suppose also that the
 map from the pushout to `L'` is a monomorphism. Then restriction of extensions is a trivial Kan
 fibration. -/
