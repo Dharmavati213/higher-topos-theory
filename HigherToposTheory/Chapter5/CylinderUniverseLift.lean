@@ -97,35 +97,50 @@ private theorem squareTriangle_face :
     intro j
     fin_cases j <;> rfl
 
+/-- **The naturality square of a transformation.** For a transformation `H` from `H₀` to `H₁` and an
+edge `e` from `x` to `y`, the edges `H₀(x) ⟶ H₀(y) ⟶ H₁(y)` and `H₀(x) ⟶ H₁(x) ⟶ H₁(y)` are sides
+of two triangles with the same third side. -/
+theorem exists_naturalityTriangles {X Y : SSet.{u}} (H : X ⊗ (Δ[1] : SSet.{u}) ⟶ Y)
+    (e : (Δ[1] : SSet.{u}) ⟶ X) :
+    ∃ s t : (Δ[2] : SSet.{u}) ⟶ Y, stdSimplex.δ 1 ≫ s = stdSimplex.δ 1 ≫ t ∧
+      stdSimplex.δ 2 ≫ s = e ≫ ι₀ ≫ H ∧
+      stdSimplex.δ 0 ≫ s = lift (SSet.const (edgeTarget e)) (𝟙 (Δ[1] : SSet.{u})) ≫ H ∧
+      stdSimplex.δ 2 ≫ t = lift (SSet.const (edgeSource e)) (𝟙 (Δ[1] : SSet.{u})) ≫ H ∧
+      stdSimplex.δ 0 ≫ t = e ≫ ι₁ ≫ H := by
+  obtain ⟨sq, hsq⟩ : ∃ sq : (Δ[1] : SSet.{u}) ⊗ (Δ[1] : SSet.{u}) ⟶ Y, e ▷ _ ≫ H = sq := ⟨_, rfl⟩
+  have hs (x : (Δ[1] : SSet.{u}) _⦋0⦌) : lift (SSet.const x) (𝟙 (Δ[1] : SSet.{u})) ≫ sq =
+      lift (SSet.const (e.app (op ⦋0⦌) x)) (𝟙 (Δ[1] : SSet.{u})) ≫ H := by
+    rw [← hsq, ← Category.assoc, lift_whiskerRight, SSet.const_comp]
+  have h₀ : lift (𝟙 (Δ[1] : SSet.{u})) (SSet.const (stdSimplex.obj₀Equiv.symm 0)) ≫ sq =
+      e ≫ ι₀ ≫ H := by
+    rw [← hsq, ← Category.assoc, lift_whiskerRight, Category.id_comp, ← Category.assoc]
+    congr 1
+  have h₁ : lift (𝟙 (Δ[1] : SSet.{u})) (SSet.const (stdSimplex.obj₀Equiv.symm 1)) ≫ sq =
+      e ≫ ι₁ ≫ H := by
+    rw [← hsq, ← Category.assoc, lift_whiskerRight, Category.id_comp, ← Category.assoc]
+    congr 1
+  obtain ⟨f₁, f₂, f₃, f₄⟩ := squareTriangle_face.{u}
+  refine ⟨squareTriangle 1 ≫ sq, squareTriangle 0 ≫ sq, ?_, ?_, ?_, ?_, ?_⟩
+  · rw [← Category.assoc, triangle_diagonal, ← triangle_diagonal 0, Category.assoc]
+  · rw [← Category.assoc, f₁, h₀]
+  · rw [← Category.assoc, f₂, hs]
+  · rw [← Category.assoc, f₃, hs]
+  · rw [← Category.assoc, f₄, h₁]
+
 /-- Let `H` be a transformation between functors which both carry the edge `e` to an equivalence.
 Then `H` is an equivalence at the source of `e` exactly when it is one at the target. -/
 theorem isIsoAt_source_iff_target {X Y : SSet.{u}} [Y.Quasicategory]
     {H : X ⊗ (Δ[1] : SSet.{u}) ⟶ Y} {e : (Δ[1] : SSet.{u}) ⟶ X}
     (h₀ : IsEquivalenceEdge (e ≫ ι₀ ≫ H)) (h₁ : IsEquivalenceEdge (e ≫ ι₁ ≫ H)) :
     IsIsoAt H (edgeSource e) ↔ IsIsoAt H (edgeTarget e) := by
-  obtain ⟨sq, hsq⟩ : ∃ sq : (Δ[1] : SSet.{u}) ⊗ (Δ[1] : SSet.{u}) ⟶ Y, e ▷ _ ≫ H = sq := ⟨_, rfl⟩
-  have hs (x : (Δ[1] : SSet.{u}) _⦋0⦌) : lift (SSet.const x) (𝟙 (Δ[1] : SSet.{u})) ≫ sq =
-      lift (SSet.const (e.app (op ⦋0⦌) x)) (𝟙 (Δ[1] : SSet.{u})) ≫ H := by
-    rw [← hsq, ← Category.assoc, lift_whiskerRight, SSet.const_comp]
-  have h₀' : lift (𝟙 (Δ[1] : SSet.{u})) (SSet.const (stdSimplex.obj₀Equiv.symm 0)) ≫ sq =
-      e ≫ ι₀ ≫ H := by
-    rw [← hsq, ← Category.assoc, lift_whiskerRight, Category.id_comp, ← Category.assoc]
-    congr 1
-  have h₁' : lift (𝟙 (Δ[1] : SSet.{u})) (SSet.const (stdSimplex.obj₀Equiv.symm 1)) ≫ sq =
-      e ≫ ι₁ ≫ H := by
-    rw [← hsq, ← Category.assoc, lift_whiskerRight, Category.id_comp, ← Category.assoc]
-    congr 1
-  obtain ⟨f₁, f₂, f₃, f₄⟩ := squareTriangle_face.{u}
-  have t₀ := MonomorphismCriteria.isEquivalenceEdge_two_of_three (squareTriangle.{u} 1 ≫ sq)
-  have t₁ := MonomorphismCriteria.isEquivalenceEdge_two_of_three (squareTriangle.{u} 0 ≫ sq)
-  have hd : stdSimplex.δ (1 : Fin 3) ≫ squareTriangle.{u} 1 ≫ sq =
-      stdSimplex.δ (1 : Fin 3) ≫ squareTriangle.{u} 0 ≫ sq := by
-    rw [← Category.assoc, triangle_diagonal, ← triangle_diagonal 0, Category.assoc]
-  rw [hd, ← Category.assoc, f₁, ← Category.assoc (stdSimplex.δ 0), f₂, h₀', hs] at t₀
-  rw [← Category.assoc, f₃, ← Category.assoc (stdSimplex.δ 0), f₄, h₁', hs] at t₁
+  obtain ⟨s, t, hd, s₂, s₀, t₂, t₀⟩ := exists_naturalityTriangles H e
+  have hs := MonomorphismCriteria.isEquivalenceEdge_two_of_three s
+  have ht := MonomorphismCriteria.isEquivalenceEdge_two_of_three t
+  rw [hd, s₂, s₀] at hs
+  rw [t₂, t₀] at ht
   change IsEquivalenceEdge (lift (SSet.const (edgeSource e)) (𝟙 (Δ[1] : SSet.{u})) ≫ H) ↔
     IsEquivalenceEdge (lift (SSet.const (edgeTarget e)) (𝟙 (Δ[1] : SSet.{u})) ≫ H)
-  exact ⟨fun h ↦ t₀.2.2 h₀ (t₁.1 h h₁), fun h ↦ t₁.2.1 h₁ (t₀.1 h₀ h)⟩
+  exact ⟨fun h ↦ hs.2.2 h₀ (ht.1 h h₁), fun h ↦ ht.2.1 h₁ (hs.1 h₀ h)⟩
 
 end
 
