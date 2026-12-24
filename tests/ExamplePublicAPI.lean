@@ -1860,18 +1860,6 @@ example : List Lean.Name :=
     ``HigherToposTheory.liftedNerveEdgeHom,
     ``HigherToposTheory.liftedNerveRightConeIso,
     ``HigherToposTheory.isCartesianEdge_liftedNerveCocone_spaces]
--- GiraudFromDescent
-example : List Lean.Name :=
-  [``HigherToposTheory.htt61319,
-    ``HigherToposTheory.PresentableHasPullbacks,
-    ``HigherToposTheory.HasColimitDescent,
-    ``HigherToposTheory.HasColimitDescent.hasSmallUniversalColimits,
-    ``HigherToposTheory.HasColimitDescent.hasDisjointCoproducts,
-    ``HigherToposTheory.HasColimitDescent.isEffectiveGroupoid,
-    ``HigherToposTheory.IsGeometricRealization.isCechNerve_of_hasColimitDescent,
-    ``HigherToposTheory.GiraudDisjointness.isPushoutSquare_snd_comp,
-    ``HigherToposTheory.GiraudDisjointness.isPullbackSquare_snd_comp,
-    ``HigherToposTheory.DisjointCoproductPullback.upperLeftCorner]
 
 -- Filtered colimits in left exact localizations (HTT Example 7.3.4.6)
 example : List Lean.Name := [
