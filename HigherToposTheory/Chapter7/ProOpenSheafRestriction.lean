@@ -12,7 +12,7 @@ This module provides the topological part of the pro-open inverse-image receiver
 [#4112](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/4112),
 a prerequisite towards
 [HTT Remark 7.3.6.12](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=804) (printed p. 786).
-It follows the sketch on Hub #4112 (§1 of the issue body).
+It follows Yonoha's plan in [Hub #4112](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/4112) (§1 of the issue body).
 
 Let `X` be a spectral space. A `CompactOpenFilter X` is a nonempty family `𝓕` of compact opens of
 `X` that is closed under binary intersections and upward closed among compact opens. The improper
@@ -35,8 +35,8 @@ subspace.
 - `CompactOpenFilter.exists_mem_simultaneous_shrink`: one member of `𝓕` removes all the finitely
   many bad overlap loci at once. `CompactOpenFilter.exists_simultaneous_lift` lifts a finite
   compact-open cover family of `T` to ambient compact opens whose union and overlaps lie in any
-  prescribed open neighbourhoods. This is the cofinality of the lifted-tuple index `D` in the
-  issue.
+  prescribed open neighbourhoods. This is a lifting lemma. The filteredness of the lifted-tuple
+  index `D` of the issue, and the cofinality of `D` that it gives, are left for part (b).
 
 ## Proof
 
@@ -52,7 +52,9 @@ containing `T`.
 The space-valued colimit formula (b) of Hub #4112, which compares `colim_{U ∈ N_X(K)} F(U)` with
 `(sheafPullback j F)(K)`, is not proved here. This module provides only its topological inputs.
 
-`exists_mem_simultaneous_shrink` is adapted from
+`exists_mem_disjoint`, `mem_iff_core_subset`, `empty_mem_iff` and
+`exists_mem_simultaneous_shrink` are adapted from `exists_shrink`, `filter_mem_iff`,
+`empty_mem_iff` and `simultaneous_shrink` in
 [Yonoha's patch-shrinking receiver](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/4112#issuecomment-8031012843).
 That draft works in an abstract compact space with a filter of clopens. Here it is restated for
 compact-open filters of a spectral space and its constructible topology.
@@ -118,7 +120,11 @@ theorem exists_mem_nbhds_subset [PrespectralSpace X] {K W : Set X} (hK : IsCompa
 /-! ### Compact-open filters -/
 
 /-- A nonempty, finite-intersection-closed and upward-closed family of compact opens. Its
-intersection is the pro-open subspace `CompactOpenFilter.core`. The improper filter is allowed. -/
+intersection is the pro-open subspace `CompactOpenFilter.core`. The improper filter is allowed.
+
+For quasi-separated `X` this is equivalent to Mathlib's
+`Order.PFilter (TopologicalSpace.CompactOpens X)`. Closure under binary intersections then amounts
+to directedness under shrinking, given upward closure. This comparison is not formalized here. -/
 structure CompactOpenFilter (X : Type u) [TopologicalSpace X] where
   /-- The compact opens belonging to the filter. -/
   carrier : Set (Set X)
@@ -152,7 +158,9 @@ theorem isClosed_constructibleTopology_core : IsClosed[constructibleTopology X] 
 variable [SpectralSpace X]
 
 /-- Patch compactness: a patch-closed set disjoint from the core is disjoint from a single member
-of the filter. -/
+of the filter.
+
+Adapted from `exists_shrink` in [Yonoha's patch-shrinking receiver](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/4112#issuecomment-8031012843). -/
 theorem exists_mem_disjoint {C : Set X} (hC : IsClosed[constructibleTopology X] C)
     (h : Disjoint C 𝓕.core) : ∃ U ∈ 𝓕.carrier, Disjoint C U := by
   have := compactSpace_constructibleTopology (X := X)
@@ -175,7 +183,9 @@ theorem isCompact_inter_core {V : Set X} (hVo : IsOpen V) (hVc : IsCompact V) :
     @IsClosed.inter X _ _ (constructibleTopology X)
       (hVc.isClosed_constructibleTopology_of_isOpen hVo) 𝓕.isClosed_constructibleTopology_core
 
-/-- A compact open lies in the filter if and only if it contains the core. -/
+/-- A compact open lies in the filter if and only if it contains the core.
+
+Adapted from `filter_mem_iff` in [Yonoha's patch-shrinking receiver](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/4112#issuecomment-8031012843). -/
 theorem mem_iff_core_subset {U : Set X} (hUo : IsOpen U) (hUc : IsCompact U) :
     U ∈ 𝓕.carrier ↔ 𝓕.core ⊆ U := by
   refine ⟨𝓕.core_subset, fun h ↦ ?_⟩
@@ -190,7 +200,9 @@ theorem mem_nbhds_core_iff (U : CompactOpen X) :
     U ∈ nbhds 𝓕.core ↔ (U.1 : Set X) ∈ 𝓕.carrier :=
   (𝓕.mem_iff_core_subset U.1.isOpen U.2).symm
 
-/-- The core is empty if and only if the filter is improper. -/
+/-- The core is empty if and only if the filter is improper.
+
+Adapted from `empty_mem_iff` in [Yonoha's patch-shrinking receiver](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/4112#issuecomment-8031012843). -/
 theorem empty_mem_iff : ∅ ∈ 𝓕.carrier ↔ 𝓕.core = ∅ := by
   rw [𝓕.mem_iff_core_subset isOpen_empty isCompact_empty, subset_empty_iff]
 
@@ -315,10 +327,13 @@ theorem exists_mem_simultaneous_shrink {I : Type*} {J : Type*} [Finite J] (V : I
     simp only [mem_iInter]
     exact fun i hi ↦ (hx i hi).1
 
-/-- Cofinality of lifted tuples. A finite family `K` of compact opens of the core lifts to ambient
+/-- Lifting of tuples. A finite family `K` of compact opens of the core lifts to ambient
 compact opens `U i` with `U i ∩ T = K i`, whose union lies in any prescribed open neighbourhood `W`
 of `⋃ K i` and whose overlaps `⋂_{i ∈ S} U i` lie in any prescribed open neighbourhoods `W' S` of
-the overlaps `⋂_{i ∈ S} K i`, for all nonempty `S`. Empty overlaps are allowed. -/
+the overlaps `⋂_{i ∈ S} K i`, for all nonempty `S`. Empty overlaps are allowed.
+
+This is a lifting lemma only. The filteredness of the index of such tuples under simultaneous
+shrinking is left for part (b) of Hub #4112. -/
 theorem exists_simultaneous_lift {I : Type*} [Finite I] (K : I → Set 𝓕.core)
     (hKo : ∀ i, IsOpen (K i)) (hKc : ∀ i, IsCompact (K i)) {W : Set X} (hW : IsOpen W)
     (hKW : ∀ i, ((↑) '' K i : Set X) ⊆ W) (W' : Finset I → Set X) (hW' : ∀ S, IsOpen (W' S))

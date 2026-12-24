@@ -19,7 +19,7 @@ acceptance control of Hub
    belongs to the filter, while `D(p)` does not. However its trace on `T_p` is a nonempty proper
    compact open of `T_p`, the generic point (`basicOpen_p_trace`).
 2. **The improper filter.** All compact opens form a filter whose core is empty
-   (`improper_core`).
+   (`improper_core`), instantiated on `Spec ℤ`.
 3. **Simultaneous shrinking on `Bool × Bool`.** Two charts with distinct traces on the core both
    contain the extra point `(true, false)`. A single member of the filter removes this common
    point and makes the shrunk charts disjoint while keeping their traces
@@ -198,11 +198,14 @@ theorem improper_core (X : Type*) [TopologicalSpace X] [SpectralSpace X] :
     (improper X).core = ∅ :=
   (improper X).empty_mem_iff.mp ⟨isOpen_empty, isCompact_empty⟩
 
+/-- On `Spec ℤ` the improper filter has empty core. -/
+example : (improper (PrimeSpectrum ℤ)).core = ∅ := improper_core _
+
 /-! ### Simultaneous shrinking on `Bool × Bool` -/
 
 section Moving
 
-instance : SpectralSpace (Bool × Bool) where
+local instance : SpectralSpace (Bool × Bool) where
   __ := PrespectralSpace.of_isTopologicalBasis isTopologicalBasis_opens
     fun U _ ↦ U.toFinite.isCompact
 
