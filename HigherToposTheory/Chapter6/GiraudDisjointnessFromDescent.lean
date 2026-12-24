@@ -1,5 +1,6 @@
 module
 
+public import HigherToposTheory.Chapter5.FactorizationHelpers
 public import HigherToposTheory.Chapter6.GiraudAxiomsFromDescent
 public import HigherToposTheory.Chapter6.DisjointCoproductPullback
 import all HigherToposTheory.Chapter6.DisjointCoproductPullback
@@ -47,14 +48,6 @@ open HigherToposTheory.DisjointCoproductPullback
 /-- The vertex `k` of `Δ¹`. -/
 abbrev vtx (k : Fin 2) : (Δ[1] : SSet.{u}) _⦋0⦌ := stdSimplex.obj₀Equiv.symm k
 
-/-- Pointwise minimum `Δ¹ × Δ¹ → Δ¹`. -/
-def minMap : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ Δ[1] where
-  app _ := ↾fun p ↦ stdSimplex.objMk
-    ⟨fun k ↦ min (stdSimplex.asOrderHom p.1 k) (stdSimplex.asOrderHom p.2 k),
-      fun _ _ h ↦ min_le_min ((stdSimplex.asOrderHom p.1).monotone h)
-        ((stdSimplex.asOrderHom p.2).monotone h)⟩
-  naturality _ _ _ := rfl
-
 theorem interval_hom_ext {Y : SSet.{u}} {f g : Y ⟶ Δ[1]}
     (h : ∀ (n : ℕ) (y : Y _⦋n⦌) (k : Fin (n + 1)), f.app _ y k = g.app _ y k) : f = g := by
   apply SSet.hom_ext
@@ -63,20 +56,20 @@ theorem interval_hom_ext {Y : SSet.{u}} {f g : Y ⟶ Δ[1]}
   intro y
   exact stdSimplex.ext _ _ (h n y)
 
-theorem lift_const_one_minMap {Y : SSet.{u}} (f : Y ⟶ Δ[1]) :
-    lift (SSet.const (vtx 1)) f ≫ minMap = f :=
+theorem lift_const_one_intervalMin {Y : SSet.{u}} (f : Y ⟶ Δ[1]) :
+    lift (SSet.const (vtx 1)) f ≫ intervalMin = f :=
   interval_hom_ext fun _ _ _ ↦ min_eq_right (Fin.le_last _)
 
-theorem lift_const_zero_minMap {Y : SSet.{u}} (f : Y ⟶ Δ[1]) :
-    lift (SSet.const (vtx 0)) f ≫ minMap = SSet.const (vtx 0) :=
+theorem lift_const_zero_intervalMin {Y : SSet.{u}} (f : Y ⟶ Δ[1]) :
+    lift (SSet.const (vtx 0)) f ≫ intervalMin = SSet.const (vtx 0) :=
   interval_hom_ext fun _ _ _ ↦ min_eq_left (Fin.zero_le _)
 
-theorem lift_minMap_const_one {Y : SSet.{u}} (f : Y ⟶ Δ[1]) :
-    lift f (SSet.const (vtx 1)) ≫ minMap = f :=
+theorem lift_intervalMin_const_one {Y : SSet.{u}} (f : Y ⟶ Δ[1]) :
+    lift f (SSet.const (vtx 1)) ≫ intervalMin = f :=
   interval_hom_ext fun _ _ _ ↦ min_eq_left (Fin.le_last _)
 
-theorem lift_minMap_const_zero {Y : SSet.{u}} (f : Y ⟶ Δ[1]) :
-    lift f (SSet.const (vtx 0)) ≫ minMap = SSet.const (vtx 0) :=
+theorem lift_intervalMin_const_zero {Y : SSet.{u}} (f : Y ⟶ Δ[1]) :
+    lift f (SSet.const (vtx 0)) ≫ intervalMin = SSet.const (vtx 0) :=
   interval_hom_ext fun _ _ _ ↦ min_eq_right (Fin.zero_le _)
 
 /-- Every endomorphism of `Δ¹` is constant or the identity. -/
@@ -131,15 +124,15 @@ theorem isPullbackSquare_snd_comp [X.Quasicategory] (h : (Δ[1] : SSet.{u}) ⟶ 
 /-- A square whose two sides through the initial corner start at an initial
 object and which factors through the minimum is a pullback (strict initial
 objects, HTT Lemma 6.1.3.6). -/
-theorem isPullbackSquare_minMap_comp [X.Quasicategory]
+theorem isPullbackSquare_intervalMin_comp [X.Quasicategory]
     (hp : IsCartesianFibration (arrowEndpoint X 1))
     (hUniv : HasUniversalColimitsOfShape (⊥_ SSet.{u}) X) (g : (Δ[1] : SSet.{u}) ⟶ X)
     (hg : LeanFormalizations.Quasicategories.IsInitial X (SSet.yonedaEquiv (stdSimplex.δ (1 : Fin 2) ≫ g))) :
-    IsPullbackSquare (minMap ≫ g) := by
-  let A : (Δ[1] : SSet.{u}) ⟶ (ihom (Δ[1] : SSet.{u})).obj X := curry (minMap ≫ g)
-  rw [← uncurry_curry (minMap ≫ g), ← isCartesianEdge_arrowTarget_iff_isPullbackSquare]
+    IsPullbackSquare (intervalMin ≫ g) := by
+  let A : (Δ[1] : SSet.{u}) ⟶ (ihom (Δ[1] : SSet.{u})).obj X := curry (intervalMin ≫ g)
+  rw [← uncurry_curry (intervalMin ≫ g), ← isCartesianEdge_arrowTarget_iff_isPullbackSquare]
   have hA1 : A ≫ arrowEndpoint X 1 = g := by
-    rw [curry_arrowEndpoint, leftCylinderEndpoint, ← Category.assoc, lift_const_one_minMap,
+    rw [curry_arrowEndpoint, leftCylinderEndpoint, ← Category.assoc, lift_const_one_intervalMin,
       Category.id_comp]
   obtain ⟨B, hBEnd, hBBase, hB⟩ := hp.2 (A ≫ arrowEndpoint X 1) (stdSimplex.δ (0 : Fin 2) ≫ A)
     (Category.assoc _ _ _)
@@ -147,12 +140,12 @@ theorem isPullbackSquare_minMap_comp [X.Quasicategory]
   have hEnds := corner_comparison_endpoints t
   have hCornerA : cornerPoint ≫ asCylinder A = stdSimplex.δ (1 : Fin 2) ≫ g := by
     rw [asCylinder, uncurry_curry]
-    have : cornerPoint.{u} ≫ (β_ (Δ[1] : SSet.{u}) Δ[1]).hom ≫ minMap =
+    have : cornerPoint.{u} ≫ (β_ (Δ[1] : SSet.{u}) Δ[1]).hom ≫ intervalMin =
         stdSimplex.δ (1 : Fin 2) := by
       have hc : cornerPoint.{u} ≫ (β_ (Δ[1] : SSet.{u}) Δ[1]).hom =
           lift (SSet.const (vtx 0)) (SSet.const (vtx 0)) := by
         apply CartesianMonoidalCategory.hom_ext <;> simp [cornerPoint, stdSimplex.δ_one_eq_const]
-      rw [← Category.assoc, hc, lift_const_zero_minMap, stdSimplex.δ_one_eq_const]
+      rw [← Category.assoc, hc, lift_const_zero_intervalMin, stdSimplex.δ_one_eq_const]
     rw [← Category.assoc, ← Category.assoc, Category.assoc cornerPoint, this]
   have hCornerB : LeanFormalizations.Quasicategories.IsInitial X (SSet.yonedaEquiv (cornerPoint ≫ asCylinder B)) := by
     let m := leftSide ≫ asCylinder B
@@ -311,11 +304,11 @@ theorem isPushoutSquare_snd_comp [X.Quasicategory] (h : (Δ[1] : SSet.{u}) ⟶ X
 /-- The cube `(t, i, j) ↦ (min(t, i), j)`. -/
 noncomputable def cube :
     (Δ[1] : SSet.{u}) ⊗ ((Δ[1] : SSet.{u}) ⊗ Δ[1]) ⟶ (Δ[1] : SSet.{u}) ⊗ Δ[1] :=
-  lift (lift (fst _ _) (snd _ _ ≫ fst _ _) ≫ minMap) (snd _ _ ≫ snd _ _)
+  lift (lift (fst _ _) (snd _ _ ≫ fst _ _) ≫ intervalMin) (snd _ _ ≫ snd _ _)
 
 theorem whiskerLeft_cube {Y : SSet.{u}} (γ : Y ⟶ (Δ[1] : SSet.{u}) ⊗ Δ[1]) :
     ((Δ[1] : SSet.{u}) ◁ γ) ≫ cube =
-      lift (lift (fst _ _) (snd _ _ ≫ γ ≫ fst _ _) ≫ minMap) (snd _ _ ≫ γ ≫ snd _ _) := by
+      lift (lift (fst _ _) (snd _ _ ≫ γ ≫ fst _ _) ≫ intervalMin) (snd _ _ ≫ γ ≫ snd _ _) := by
   simp only [cube, comp_lift, ← Category.assoc, CartesianMonoidalCategory.whiskerLeft_fst,
     CartesianMonoidalCategory.whiskerLeft_snd]
 
@@ -327,7 +320,7 @@ theorem leftCylinderEndpoint_one_cube :
   apply CartesianMonoidalCategory.hom_ext
   · simp only [cube, leftCylinderEndpoint, comp_lift, lift_fst, ← Category.assoc, lift_snd,
       Category.id_comp]
-    exact lift_const_one_minMap _
+    exact lift_const_one_intervalMin _
   · simp [cube, leftCylinderEndpoint]
 
 theorem leftCylinderEndpoint_zero_cube :
@@ -335,7 +328,7 @@ theorem leftCylinderEndpoint_zero_cube :
   apply CartesianMonoidalCategory.hom_ext
   · simp only [cube, leftCylinderEndpoint, comp_lift, lift_fst, ← Category.assoc, lift_snd,
       Category.id_comp, leftEdge]
-    rw [lift_const_zero_minMap, SSet.comp_const]
+    rw [lift_const_zero_intervalMin, SSet.comp_const]
   · simp [cube, leftCylinderEndpoint]
 
 /-- The transformation `ᾱ(t, i, j) = σ(min(t, i), j)` of `Λ²₀`-cones. -/
@@ -367,20 +360,20 @@ theorem isPullbackSquare_base_edge [X.Quasicategory]
     rw [hγ, ← Category.assoc, whiskerLeft_cube]
     simp only [Category.assoc, upperSide, lift_fst, lift_snd, Category.comp_id, SSet.comp_const]
     rcases interval_endo_cases f with rfl | rfl | rfl
-    · rw [SSet.comp_const, lift_minMap_const_zero,
+    · rw [SSet.comp_const, lift_intervalMin_const_zero,
         show lift (SSet.const (vtx 0)) (SSet.const (vtx 0)) =
           snd (Δ[1] : SSet.{u}) Δ[1] ≫ lift (SSet.const (vtx 0)) (SSet.const (vtx 0)) by
           simp [SSet.comp_const], Category.assoc]
       exact isPullbackSquare_snd_comp _
-    · rw [SSet.comp_const, lift_minMap_const_one,
+    · rw [SSet.comp_const, lift_intervalMin_const_one,
         show lift (fst (Δ[1] : SSet.{u}) Δ[1]) (SSet.const (vtx 0)) =
           fst (Δ[1] : SSet.{u}) Δ[1] ≫ upperSide by simp [upperSide, SSet.comp_const],
         Category.assoc]
       exact SlicePullback.isPullbackSquare_fst _
     · rw [Category.comp_id,
-        show lift (lift (fst (Δ[1] : SSet.{u}) Δ[1]) (snd _ _) ≫ minMap) (SSet.const (vtx 0)) =
-          minMap ≫ upperSide by simp [upperSide, SSet.comp_const], Category.assoc]
-      refine isPullbackSquare_minMap_comp hp hUniv _ ?_
+        show lift (lift (fst (Δ[1] : SSet.{u}) Δ[1]) (snd _ _) ≫ intervalMin) (SSet.const (vtx 0)) =
+          intervalMin ≫ upperSide by simp [upperSide, SSet.comp_const], Category.assoc]
+      refine isPullbackSquare_intervalMin_comp hp hUniv _ ?_
       rw [← Category.assoc, upperSide_source]
       exact hσ
   · have hγ : (f ≫ horn₂₀.ι₀₂) ≫ simplicialJoinInl _ _ ≫ horn20RightConeIsoSquare.hom =
@@ -389,7 +382,7 @@ theorem isPullbackSquare_base_edge [X.Quasicategory]
       exact congrArg (f ≫ ·) squareBase_second
     rw [hγ, ← Category.assoc, whiskerLeft_cube]
     simp only [Category.assoc, leftEdge, lift_fst, lift_snd, SSet.comp_const, Category.comp_id]
-    rw [lift_minMap_const_zero,
+    rw [lift_intervalMin_const_zero,
       show lift (SSet.const (vtx 0)) (snd (Δ[1] : SSet.{u}) Δ[1] ≫ f) =
         snd (Δ[1] : SSet.{u}) Δ[1] ≫ lift (SSet.const (vtx 0)) f by
         simp [SSet.comp_const], Category.assoc]
@@ -442,7 +435,7 @@ theorem hasDisjointCoproducts_of_hasColimitDescent [X.Quasicategory]
     simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id]
     rw [← Category.assoc, whiskerLeft_cube]
     simp only [rightSide, lift_fst, lift_snd, SSet.comp_const, Category.comp_id,
-      lift_minMap_const_one, lift_fst_snd, Category.id_comp]
+      lift_intervalMin_const_one, lift_fst_snd, Category.id_comp]
   exact h4 ▸ hEdge
 
 end HigherToposTheory.GiraudDisjointness
