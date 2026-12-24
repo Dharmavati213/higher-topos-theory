@@ -513,7 +513,8 @@ theorem IsSaturated.isColimitDiagram_undercategoryFullSubcategory_iff {C : SSet.
     (q : simplicialRightCone K ⟶ (undercategoryFullSubcategory S c : SSet.{u})) :
     IsColimitDiagram (q ≫ (undercategoryFullSubcategory S c).ι) ↔ IsColimitDiagram q := by
   let : (UnderPoint c).Quasicategory := quasicategory_simplicialUndercategory (SSet.const c)
-  exact (hS.isStableUnderSmallColimits_undercategoryEdgeProp c).isColimitDiagram_comp_ι_iff
+  exact IsStableUnderSmallColimits.isColimitDiagram_comp_ι_iff
+    (hS.isStableUnderSmallColimits_undercategoryEdgeProp c)
     (admitsSmallColimits_simplicialUndercategory hC c) q
 
 /-- **HTT Lemma 5.5.5.11 (existence of small colimits in `D`):** whenever `C` has
@@ -541,7 +542,8 @@ theorem IsSaturated.admitsSmallColimits_undercategoryFullSubcategory {C : SSet.{
     [C.Quasicategory] {S : Set ((Δ[1] : SSet.{u}) ⟶ C)} (hS : IsSaturated.{u, w} S)
     (hC : PresheafAmbient.AdmitsSmallColimits.{w, u} C) (c : C _⦋0⦌) :
     PresheafAmbient.AdmitsSmallColimits.{w, u} (undercategoryFullSubcategory S c : SSet.{u}) :=
-  (hS.isStableUnderSmallColimits_undercategoryEdgeProp c).admitsSmallColimits
+  IsStableUnderSmallColimits.admitsSmallColimits
+    (hS.isStableUnderSmallColimits_undercategoryEdgeProp c)
     (admitsSmallColimits_simplicialUndercategory hC c)
 
 /-- **HTT Lemma 5.5.5.11 (colimit preservation of the inclusion):** whenever `C` has
@@ -552,7 +554,8 @@ theorem IsSaturated.preservesSmallColimits_undercategoryFullSubcategory_ι {C : 
     (hC : PresheafAmbient.AdmitsSmallColimits.{w, u} C) (c : C _⦋0⦌) :
     PresheafAmbient.PreservesSmallColimits.{w} (undercategoryFullSubcategory S c).ι :=
   let : (UnderPoint c).Quasicategory := quasicategory_simplicialUndercategory (SSet.const c)
-  (hS.isStableUnderSmallColimits_undercategoryEdgeProp c).preservesSmallColimits_ι
+  IsStableUnderSmallColimits.preservesSmallColimits_ι
+    (hS.isStableUnderSmallColimits_undercategoryEdgeProp c)
     (admitsSmallColimits_simplicialUndercategory hC c)
 
 end
