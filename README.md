@@ -20,6 +20,40 @@ reviewing their subsections. The repository uses original notes and Lean
 code with references by number and page. Keep copies of the book, its prose,
 and screenshots out of the repository.
 
+## Generated Book root
+
+For module changes use Python 3.10+ in a clean worktree. Run these commands
+before committing, then stage only the worker files. The first command
+overwrites `HigherToposTheory.lean`. Save any manual edits elsewhere first.
+
+```sh
+python3 tools/generate_root.py --write
+lake --wfail build
+lake env lean tests/AxiomAudit.lean
+```
+
+Leave the generated root out of worker commits. Every new Lean file below
+`HigherToposTheory/` becomes a public import in path order. Keep private
+helpers in the owning module. Use identifier components such as `Chapter5/Foo`.
+`tools/root_legacy.txt` freezes the direct imports in their original order
+above the separator and the indirect modules below it at 93779082. Leave
+this snapshot unchanged. Reusing a legacy path retains its original policy.
+When moving an indirect module or changing its imports, check visibility
+and the audit explicitly.
+
+**Serial integration.** Combine worker changes on `agent/integrator/...`,
+run the three commands above on the combined tree, and commit the generated
+root with the batch. Run `python3 tools/generate_root.py --check` on the
+committed candidate before merging. Never merge a worker head with a stale
+root directly into main. For older PRs that appended imports, keep the base
+root during conflict resolution and regenerate after applying the sources.
+Review any custom root directives separately before regenerating.
+
+The Book root workflow generates in a disposable PR checkout. It requires
+an up-to-date committed root on integration PRs, merge groups and main.
+These Python checks leave the Lean build and explicit audit to the worker
+and integrator.
+
 ## Build
 
 The project fixes Lean 4.36.0 and Mathlib's
