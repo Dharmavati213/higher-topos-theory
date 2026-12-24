@@ -225,8 +225,8 @@ def curryEnrichedDiagrams : ProductDiagrams ⥤ IteratedDiagrams where
     apply ConcreteCategory.hom_ext
     intro u
     change (eHomWhiskerLeft SSet.{s} _ (component (sliceTransformation g e) x)).app n
-        (((curryEnriched F.toEnrichedFunctor).map d e ≫
-          diagramEnrichedHomProjection _ _ x).app n u) =
+        (((curryEnriched F.toEnrichedFunctor).map d e ≫ diagramEnrichedHomProjection _ _ x).app n
+            u) =
       (eHomWhiskerRight SSet.{s} (component (sliceTransformation g d) x) _).app n
         (((curryEnriched G.toEnrichedFunctor).map d e ≫ diagramEnrichedHomProjection _ _ x).app n u)
     rw [curryEnriched_map_component, curryEnriched_map_component]

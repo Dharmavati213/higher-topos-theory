@@ -194,8 +194,8 @@ theorem evaluate_map_app {J : Type j} [EnrichedCategory SSet.{s} J]
     (β : EnrichedFunctor SSet.{s} J C) (x y : J) (n : SimplexCategoryᵒᵖ)
     (f : (x ⟶[SSet.{s}] y).obj n) :
     ((evaluate C P Q hPQ α β).map x y).app n f =
-      compAt ((diagramEnrichedHomProjection (α.obj x).obj.toEnrichedFunctor
-          (α.obj y).obj.toEnrichedFunctor (β.obj x)).app n ((α.map x y).app n f))
+      compAt ((diagramEnrichedHomProjection (α.obj x).obj.toEnrichedFunctor (α.obj
+          y).obj.toEnrichedFunctor (β.obj x)).app n ((α.map x y).app n f))
         (((α.obj y).obj.toEnrichedFunctor.map (β.obj x) (β.obj y)).app n ((β.map x y).app n f)) := by
   change compAt (((diagramHomIso (α.obj x).obj (α.obj y).obj).hom ≫
     homApp _ _ (β.obj x)).app n ((α.map x y).app n f))
