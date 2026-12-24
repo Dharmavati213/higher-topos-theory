@@ -2051,6 +2051,7 @@ public import HigherToposTheory.Chapter6.LTopProducts
 public import HigherToposTheory.Chapter6.LTopSubcategory
 public import HigherToposTheory.Chapter6.LargeUniverseToposSheaves
 public import HigherToposTheory.Chapter6.LocalClassesEffectiveEpimorphisms
+public import HigherToposTheory.Chapter6.RepresentableToposSheaves
 public import HigherToposTheory.Chapter6.SmallLimitReduction
 public import HigherToposTheory.Chapter6.ZeroToposDisjointCoproducts
 public import HigherToposTheory.Chapter7.BaseChangeRealization
