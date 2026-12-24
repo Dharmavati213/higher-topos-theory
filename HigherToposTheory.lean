@@ -1989,7 +1989,6 @@ public import HigherToposTheory.Chapter6.UniversalToposSheafMorphisms
 public import HigherToposTheory.Chapter5.SimplicialProductPreservingModel
 public import HigherToposTheory.Chapter6.InfinityToposIsSemitopos
 public import HigherToposTheory.Chapter7.HomotopyVsCohomologicalDim
-public import HigherToposTheory.Chapter5.LeftAdjointUniqueness
 public import HigherToposTheory.Chapter2.InnerAnodyneSaturation
 public import HigherToposTheory.Chapter2.JoyalOriginalModelStructure
 public import HigherToposTheory.Chapter2.SimplexReduction
