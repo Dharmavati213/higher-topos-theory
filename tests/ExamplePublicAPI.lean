@@ -60,6 +60,12 @@ example : List Lean.Name := [
   ``DiscreteIndex.isColimitDiagram_strictCoconeNerve_iff,
   ``DiscreteIndex.isColimitDiagram_bifibrantCoconeNerve_iff]
 
+-- HTT Theorem 4.2.4.1 for strict cocones of Kan complexes; Remark A.3.3.13
+example : List Lean.Name := [
+  ``isHomotopyColimit_iff_forall_contravariantHom,
+  ``isColimitDiagram_strictKanCoconeNerve_iff_isHomotopyColimit_of_recognition,
+  ``strictKanCoconeNerve]
+
 -- HTT Corollary 4.2.4.8
 example : List Lean.Name := [
   ``exists_small_colimitDiagram_kanQuillen,
