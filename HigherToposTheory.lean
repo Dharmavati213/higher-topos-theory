@@ -2045,6 +2045,7 @@ public import HigherToposTheory.Chapter4.BifibrantSmallFullLimitTransport
 public import HigherToposTheory.Chapter4.CatInfinityMarkedModel
 public import HigherToposTheory.Chapter4.CatInfinityMarkedSimplicialModel
 public import HigherToposTheory.Chapter4.CatInfinityModelDiagramTransfer
+public import HigherToposTheory.Chapter4.ChainComplexMappingGroups
 public import HigherToposTheory.Chapter4.ConeRepresentablePresheaves
 public import HigherToposTheory.Chapter4.DerivedConeMappingTests
 public import HigherToposTheory.Chapter4.DiagramExistenceTransport
