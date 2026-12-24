@@ -5687,3 +5687,21 @@ example : List Lean.Name :=
 example : List Lean.Name := [
   ``HigherToposTheory.isKappaCompactObject_indObjects_iff_rightMappingSpace,
   ``HigherToposTheory.IsKappaCompactObject.of_isLimitDiagram_of_isKappaAccessibleQuasicategory]
+
+-- InnerAnodyneSaturation
+example : List Lean.Name := [
+  ``innerAnodyneExtensions_eq_weakSaturation,
+  ``isLeast_sourceWeaklySaturated_innerAnodyneExtensions,
+  ``rlp_innerAnodyneExtensions]
+
+-- JoyalOriginalModelStructure
+example : List Lean.Name := [
+  ``fibrations_eq_categoricalFibrations_of_joyalClasses,
+  ``joyalClasses_eq_joyalModelCategory,
+  ``weakEquivalence_iff_isCategoricalEquivalence_of_joyalClasses,
+  ``isFibrant_iff_quasicategory_of_joyalClasses]
+
+-- SimplexReduction
+example : List Lean.Name := [
+  ``simplicialSet_induction_of_finite,
+  ``simplicialSet_induction_of_boundaryPushouts]

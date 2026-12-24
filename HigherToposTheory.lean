@@ -2014,6 +2014,9 @@ public import HigherToposTheory.Chapter1.WeakExponentials
 public import HigherToposTheory.Chapter2.CoherentNerveMappingVertices
 public import HigherToposTheory.Chapter2.InftyCorrespondences
 public import HigherToposTheory.Chapter2.InftyCorrespondences.BimoduleCollage
+public import HigherToposTheory.Chapter2.InnerAnodyneSaturation
+public import HigherToposTheory.Chapter2.JoyalOriginalModelStructure
+public import HigherToposTheory.Chapter2.SimplexReduction
 public import HigherToposTheory.Chapter2.SimplicialSubcategories
 public import HigherToposTheory.Chapter2.SimplicialSubcategoryNerve
 public import HigherToposTheory.Chapter2.SubcategoryMappingSpaces
