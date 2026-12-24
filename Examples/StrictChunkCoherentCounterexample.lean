@@ -1421,7 +1421,8 @@ theorem pi0Nerve_strictRestriction_true {Q : ObjectProperty FolkCat.{u + 1}}
           (SimplexCategory.const ⦋1⦌ ⦋0⦌ 0).toOrderHom.uliftMap v0 v1).obj p01)) = _
       rw [hp]
       exact hid
-    have hIdComp : (diagramHomπ F.obj F.obj PUnit.unit).app (op ⦋0⦌)
+    have hIdComp : (diagramEnrichedHomProjection F.obj.toEnrichedFunctor
+        F.obj.toEnrichedFunctor PUnit.unit).app (op ⦋0⦌)
         ((eId SSet.{u + 1} F.obj).app (op ⦋0⦌) PUnit.unit) =
         (eId SSet.{u + 1} (F.obj.toEnrichedFunctor.obj PUnit.unit)).app (op ⦋0⦌) PUnit.unit := by
       have h1 := congr($(diagramId_diagramHomIso F.obj).app (op ⦋0⦌) PUnit.unit)
@@ -1437,7 +1438,8 @@ theorem pi0Nerve_strictRestriction_true {Q : ObjectProperty FolkCat.{u + 1}}
         v0 v1).app (op ⦋0⦌) (nerveEquiv.symm p01)).obj 0 =
         (((F.obj.toEnrichedFunctor.map PUnit.unit PUnit.unit).app (op ⦋0⦌) bc₂True).obj 0) := by
       rw [hMapApp, hDegMap, hChain]
-      change (compAt ((diagramHomπ F.obj F.obj PUnit.unit).app (op ⦋0⦌)
+      change (compAt ((diagramEnrichedHomProjection F.obj.toEnrichedFunctor
+        F.obj.toEnrichedFunctor PUnit.unit).app (op ⦋0⦌)
         ((eId SSet.{u + 1} F.obj).app (op ⦋0⦌) PUnit.unit))
         ((F.obj.toEnrichedFunctor.map PUnit.unit PUnit.unit).app (op ⦋0⦌) bc₂True)).obj 0 = _
       rw [hIdComp]

@@ -52,7 +52,7 @@ private theorem uncurryEnriched_map_app (F : EnrichedFunctor SSet.{s} D Diagram)
     (p q : Product) (n : SimplexCategoryᵒᵖ)
     (α : (p.1 ⟶[SSet.{s}] q.1).obj n) (u : (p.2 ⟶[SSet.{s}] q.2).obj n) :
     ((uncurryEnriched F).map p q).app n (α, u) =
-      compAt ((F.map p.2 q.2 ≫ diagramHomπ _ _ p.1).app n u)
+      compAt ((F.map p.2 q.2 ≫ diagramEnrichedHomProjection _ _ p.1).app n u)
         (((F.obj q.2).toEnrichedFunctor.map p.1 q.1).app n α) := by
   exact evaluate_map_app C _ _ (fun _ _ ↦ trivial) _ _ p q n (α, u)
 
@@ -84,8 +84,9 @@ def uncurryTransformation {F G : IteratedDiagrams} (g : F ⟶ G) :
     apply ConcreteCategory.hom_ext
     rintro ⟨α, u⟩
     have h₁ := congr($(component_naturality (component g q.2) p.1 q.1).app n α)
-    have h₂ := congrArg (fun f ↦ f ≫ diagramHomπ (F.toEnrichedFunctor.obj p.2)
-      (G.toEnrichedFunctor.obj q.2) p.1) (component_naturality g p.2 q.2)
+    have h₂ := congrArg (fun f ↦ f ≫ diagramEnrichedHomProjection (F.toEnrichedFunctor.obj
+        p.2).toEnrichedFunctor (G.toEnrichedFunctor.obj q.2).toEnrichedFunctor p.1)
+        (component_naturality g p.2 q.2)
     simp only [Category.assoc, diagram_whiskerLeft_π, diagram_whiskerRight_π] at h₂
     rw [← Category.assoc, ← Category.assoc] at h₂
     have hh := congrArg (fun f ↦ f.app n u) h₂
@@ -159,10 +160,12 @@ theorem diagramSlice_uncurryEnriched (F : EnrichedFunctor SSet.{s} D Diagram) (d
   intro f
   change ((uncurryEnriched F).map (x, d) (y, d)).app n (f, idAt n d) = _
   rw [uncurryEnriched_map_app]
-  have hi := congrArg (fun m ↦ (m ≫ diagramHomπ (F.obj d) (F.obj d) x).app n PUnit.unit)
+  have hi := congrArg (fun m ↦ (m ≫ diagramEnrichedHomProjection (F.obj d).toEnrichedFunctor (F.obj
+      d).toEnrichedFunctor x).app n PUnit.unit)
     (F.map_id d)
   rw [Category.assoc, diagram_eId_π] at hi
-  change (F.map d d ≫ diagramHomπ (F.obj d) (F.obj d) x).app n (idAt n d) =
+  change (F.map d d ≫ diagramEnrichedHomProjection (F.obj d).toEnrichedFunctor (F.obj
+      d).toEnrichedFunctor x).app n (idAt n d) =
     idAt n ((F.obj d).toEnrichedFunctor.obj x) at hi
   rw [hi]
   exact congr($(e_id_comp SSet.{s} ((F.obj d).toEnrichedFunctor.obj x)
@@ -171,8 +174,9 @@ theorem diagramSlice_uncurryEnriched (F : EnrichedFunctor SSet.{s} D Diagram) (d
 private theorem transport_diagramHomπ {F G F' G' : Diagram} (hF : F = F') (hG : G = G')
     (x : C) :
     eqToHom (show (F ⟶[SSet.{s}] G) = (F' ⟶[SSet.{s}] G') by rw [hF, hG]) ≫
-        diagramHomπ F' G' x =
-      diagramHomπ F G x ≫ eqToHom (by rw [hF, hG]) := by
+        diagramEnrichedHomProjection F'.toEnrichedFunctor G'.toEnrichedFunctor x =
+      diagramEnrichedHomProjection F.toEnrichedFunctor G.toEnrichedFunctor x ≫ eqToHom (by rw [hF,
+          hG]) := by
   subst F' G'
   simp
 
@@ -184,7 +188,7 @@ theorem curryEnriched_uncurryEnriched (F : EnrichedFunctor SSet.{s} D Diagram) :
   let H := curryEnriched (uncurryEnriched F)
   have ho (d : D) : H.obj d = F.obj d := diagramSlice_uncurryEnriched F d
   refine EnrichedFunctor.ext _ ho (fun d e ↦ ?_)
-  apply diagramHom_ext
+  apply diagramEnrichedHom_ext
   intro x
   rw [Category.assoc]
   rw [transport_diagramHomπ (ho d) (ho e), ← Category.assoc]
@@ -197,14 +201,16 @@ theorem curryEnriched_uncurryEnriched (F : EnrichedFunctor SSet.{s} D Diagram) :
   intro n
   apply ConcreteCategory.hom_ext
   intro v
-  change (((curryEnriched (uncurryEnriched F)).map d e ≫ diagramHomπ _ _ x).app n v) = _
+  change (((curryEnriched (uncurryEnriched F)).map d e ≫ diagramEnrichedHomProjection _ _ x).app n
+      v) = _
   rw [curryEnriched_map_component, uncurryEnriched_map_app]
   have hi := congr($( (F.obj e).toEnrichedFunctor.map_id x ).app n PUnit.unit)
   change ((F.obj e).toEnrichedFunctor.map x x).app n (idAt n x) =
     idAt n ((F.obj e).toEnrichedFunctor.obj x) at hi
   rw [hi]
   exact congr($(e_comp_id SSet.{s} ((F.obj d).toEnrichedFunctor.obj x)
-    ((F.obj e).toEnrichedFunctor.obj x)).app n ((F.map d e ≫ diagramHomπ _ _ x).app n v))
+    ((F.obj e).toEnrichedFunctor.obj x)).app n ((F.map d e ≫ diagramEnrichedHomProjection _ _
+        x).app n v))
 
 end
 

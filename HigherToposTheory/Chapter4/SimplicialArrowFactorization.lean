@@ -1,5 +1,6 @@
 module
 
+public import HigherToposTheory.Chapter1.EnrichedDiagramHomGraded
 public import HigherToposTheory.Chapter4.StrictEnrichedDiagramChunkExistence
 public import HigherToposTheory.Chapter3.EnrichedModel.WalkingArrow
 
@@ -50,7 +51,7 @@ theorem originalArrow_arrowDiagram {X Y : D} (f : X ⟶ Y) :
 /-- Evaluation on either endpoint of an arrow diagram, with its canonical hom map. -/
 def endpoint (j : WalkingArrowIndex.{s}) : EnrichedFunctor SSet.{s} (Arrows D) D where
   obj f := f.toEnrichedFunctor.obj j
-  map f g := diagramHomπ f g j
+  map f g := diagramEnrichedHomProjection f.toEnrichedFunctor g.toEnrichedFunctor j
   map_id f := diagram_eId_π f j
   map_comp f g k := diagram_eComp_π f g k j
 
@@ -82,14 +83,18 @@ private theorem forwardCondition {f g : Arrows D} {K : SSet.{s}}
 /-- The two projections out of the canonical enriched hom satisfy the simplicial square. -/
 @[reassoc]
 theorem squareCondition (f g : Arrows D) :
-    diagramHomπ f g .source ≫ eHomWhiskerLeft SSet.{s} _ (originalArrow g) =
-      diagramHomπ f g .target ≫ eHomWhiskerRight SSet.{s} (originalArrow f) _ := by
+    diagramEnrichedHomProjection f.toEnrichedFunctor g.toEnrichedFunctor .source ≫ eHomWhiskerLeft
+        SSet.{s} _ (originalArrow g) =
+      diagramEnrichedHomProjection f.toEnrichedFunctor g.toEnrichedFunctor .target ≫
+          eHomWhiskerRight SSet.{s} (originalArrow f) _ := by
   apply (forwardCondition _ _).mp
-  have hn := (diagramHomGraded f g).naturality .source .target
-  change (β_ (diagramHom f g) (𝟙_ SSet.{s})).hom ≫
-      (f.toEnrichedFunctor.map .source .target ⊗ₘ diagramHomπ f g .target) ≫
+  have hn := (diagramHomGraded f.toEnrichedFunctor g.toEnrichedFunctor).naturality .source .target
+  change (β_ (diagramEnrichedHom f.toEnrichedFunctor g.toEnrichedFunctor) (𝟙_ SSet.{s})).hom ≫
+      (f.toEnrichedFunctor.map .source .target ⊗ₘ diagramEnrichedHomProjection f.toEnrichedFunctor
+          g.toEnrichedFunctor .target) ≫
         eComp SSet.{s} _ _ _ =
-    (diagramHomπ f g .source ⊗ₘ g.toEnrichedFunctor.map .source .target) ≫
+    (diagramEnrichedHomProjection f.toEnrichedFunctor g.toEnrichedFunctor .source ⊗ₘ
+        g.toEnrichedFunctor.map .source .target) ≫
         eComp SSet.{s} _ _ _ at hn
   exact hn
 
@@ -99,8 +104,9 @@ def squareLift {f g : Arrows D} {K : SSet.{s}}
     (p : K ⟶ (f.toEnrichedFunctor.obj .source ⟶[SSet.{s}] g.toEnrichedFunctor.obj .source))
     (q : K ⟶ (f.toEnrichedFunctor.obj .target ⟶[SSet.{s}] g.toEnrichedFunctor.obj .target))
     (w : p ≫ eHomWhiskerLeft SSet.{s} _ (originalArrow g) =
-      q ≫ eHomWhiskerRight SSet.{s} (originalArrow f) _) : K ⟶ diagramHom f g :=
-  diagramHomLift {
+      q ≫ eHomWhiskerRight SSet.{s} (originalArrow f) _) : K ⟶ diagramEnrichedHom
+          f.toEnrichedFunctor g.toEnrichedFunctor :=
+  (diagramEnrichedHomEquiv _ _ _).symm {
     app j := match j with
       | .source => p
       | .target => q
@@ -135,23 +141,26 @@ def squareLift {f g : Arrows D} {K : SSet.{s}}
 
 @[reassoc (attr := simp)]
 theorem squareLift_source {f g : Arrows D} {K : SSet.{s}} (p q) (w) :
-    squareLift (f := f) (g := g) (K := K) p q w ≫ diagramHomπ f g .source = p :=
-  diagramHomLift_π _ _
+    squareLift (f := f) (g := g) (K := K) p q w ≫ diagramEnrichedHomProjection f.toEnrichedFunctor
+        g.toEnrichedFunctor .source = p :=
+  diagramEnrichedHomEquiv_symm_projection _ _
 
 @[reassoc (attr := simp)]
 theorem squareLift_target {f g : Arrows D} {K : SSet.{s}} (p q) (w) :
-    squareLift (f := f) (g := g) (K := K) p q w ≫ diagramHomπ f g .target = q :=
-  diagramHomLift_π _ _
+    squareLift (f := f) (g := g) (K := K) p q w ≫ diagramEnrichedHomProjection f.toEnrichedFunctor
+        g.toEnrichedFunctor .target = q :=
+  diagramEnrichedHomEquiv_symm_projection _ _
 
 /-- The canonical hom of arrows is the pullback of the two enriched compositions. -/
 def squareIsLimit (f g : Arrows D) :
-    IsLimit (PullbackCone.mk (diagramHomπ f g .source) (diagramHomπ f g .target)
+    IsLimit (PullbackCone.mk (diagramEnrichedHomProjection f.toEnrichedFunctor g.toEnrichedFunctor
+        .source) (diagramEnrichedHomProjection f.toEnrichedFunctor g.toEnrichedFunctor .target)
       (squareCondition f g)) :=
   PullbackCone.IsLimit.mk (squareCondition f g)
     (fun c ↦ squareLift c.fst c.snd c.condition)
     (fun c ↦ squareLift_source c.fst c.snd c.condition)
     (fun c ↦ squareLift_target c.fst c.snd c.condition)
-    (fun c m h₁ h₂ ↦ diagramHom_ext fun j ↦ by
+    (fun c m h₁ h₂ ↦ diagramEnrichedHom_ext fun j ↦ by
       cases j
       · rw [squareLift_source, h₁]
       · rw [squareLift_target, h₂])
@@ -169,7 +178,7 @@ def arrowFamily (a : F ⟶ G) : EnrichedFunctor SSet.{s} C (Arrows D) where
     rw [originalArrow_arrowDiagram, originalArrow_arrowDiagram]
     exact component_naturality a x y)
   map_id x := by
-    apply diagramHom_ext
+    apply diagramEnrichedHom_ext
     intro j
     cases j
     · rw [assoc, squareLift_source, diagram_eId_π]
@@ -177,7 +186,7 @@ def arrowFamily (a : F ⟶ G) : EnrichedFunctor SSet.{s} C (Arrows D) where
     · rw [assoc, squareLift_target, diagram_eId_π]
       exact G.toEnrichedFunctor.map_id x
   map_comp x y z := by
-    apply diagramHom_ext
+    apply diagramEnrichedHom_ext
     intro j
     cases j
     · rw [assoc, squareLift_source, assoc, diagram_eComp_π,
@@ -189,7 +198,8 @@ def arrowFamily (a : F ⟶ G) : EnrichedFunctor SSet.{s} C (Arrows D) where
 
 @[reassoc (attr := simp)]
 theorem arrowFamily_map_source (a : F ⟶ G) (x y : C) :
-    (arrowFamily a).map x y ≫ diagramHomπ ((arrowFamily a).obj x) ((arrowFamily a).obj y) .source =
+    (arrowFamily a).map x y ≫ diagramEnrichedHomProjection ((arrowFamily a).obj
+        x).toEnrichedFunctor ((arrowFamily a).obj y).toEnrichedFunctor .source =
       F.toEnrichedFunctor.map x y := by
   unfold arrowFamily
   erw [squareLift_source]
@@ -198,7 +208,8 @@ theorem arrowFamily_map_source (a : F ⟶ G) (x y : C) :
 
 @[reassoc (attr := simp)]
 theorem arrowFamily_map_target (a : F ⟶ G) (x y : C) :
-    (arrowFamily a).map x y ≫ diagramHomπ ((arrowFamily a).obj x) ((arrowFamily a).obj y) .target =
+    (arrowFamily a).map x y ≫ diagramEnrichedHomProjection ((arrowFamily a).obj
+        x).toEnrichedFunctor ((arrowFamily a).obj y).toEnrichedFunctor .target =
       G.toEnrichedFunctor.map x y := by
   unfold arrowFamily
   erw [squareLift_target]
@@ -216,11 +227,13 @@ structure EnrichedArrowFactorization (P Q : MorphismProperty D) where
   left_mem (f : Arrows D) : P (left f)
   right_mem (f : Arrows D) : Q (right f)
   left_natural (f g : Arrows D) :
-    diagramHomπ f g .source ≫ eHomWhiskerLeft SSet.{s} _ (left g) =
+    diagramEnrichedHomProjection f.toEnrichedFunctor g.toEnrichedFunctor .source ≫ eHomWhiskerLeft
+        SSet.{s} _ (left g) =
       middle.map f g ≫ eHomWhiskerRight SSet.{s} (left f) _
   right_natural (f g : Arrows D) :
     middle.map f g ≫ eHomWhiskerLeft SSet.{s} _ (right g) =
-      diagramHomπ f g .target ≫ eHomWhiskerRight SSet.{s} (right f) _
+      diagramEnrichedHomProjection f.toEnrichedFunctor g.toEnrichedFunctor .target ≫
+          eHomWhiskerRight SSet.{s} (right f) _
 
 def EnrichedArrowFactorization.toFactorizationData {P Q : MorphismProperty D}
     (F : EnrichedArrowFactorization P Q) : FactorizationData P Q := fun f ↦
