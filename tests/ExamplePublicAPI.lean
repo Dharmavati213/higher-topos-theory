@@ -1153,12 +1153,11 @@ example : List Lean.Name :=
 
 -- Postnikov pretowers of presheaves on a span
 example : List Lean.Name := [
-  ``pretowerIndex,
   ``IsInfinityTopos.exists_isLimitDiagram_pretower,
   ``IsInfinityTopos.connectivityAmbient,
   ``IsInfinityTopos.isNConnective_succ_of_isLocalizationMorphism,
-  ``IsInfinityTopos.postnikovTowersConverge_of_limitTowerLegsConnective,
-  ``IsInfinityTopos.postnikovTowersConverge_of_limitTowerBaseConnective,
+  ``IsInfinityTopos.hasConvergentPostnikovTowers_of_limitTowerLegsConnective,
+  ``IsInfinityTopos.hasConvergentPostnikovTowers_of_limitTowerBaseConnective,
   ``IsInfinityTopos.isPostnikovTower_of_isLimitTower,
   ``IsLimitTower.shift,
   ``IsLimitTower.exists_lift,
@@ -1167,17 +1166,15 @@ example : List Lean.Name := [
   ``limitTowerBaseConnective_zero_of_covers,
   ``IsLimitTower.exists_diagonalTower_isNConnective_succ_iff,
   ``IsInfinityTopos.exists_isLimitDiagram_horn22,
-  ``IsInfinityTopos.postnikovTowersConverge_of_covers,
-  ``IsInfinityTopos.postnikovTowersConverge_of_covers_of_parallelEquivalences,
+  ``IsInfinityTopos.hasConvergentPostnikovTowers_of_covers,
+  ``IsInfinityTopos.hasConvergentPostnikovTowers_of_covers_of_parallelEquivalences,
   ``diagonalTowerStepsConnective,
   ``PullbackOfParallelEquivalences,
   ``DiagonalTowerStepsConnective,
   ``isNConnective_towerLeg_shift_iff,
   ``LimitTowerLegsConnective,
   ``LimitTowerBaseConnective,
-  ``IsLimitTower,
-  ``IsPostnikovPretower,
-  ``PostnikovTowersConverge]
+  ``IsLimitTower]
 -- RelativeSingularToposCorollary (HTT Corollary 7.1.4.4)
 example : List Lean.Name :=
   [ ``HigherToposTheory.basisSheafObjects

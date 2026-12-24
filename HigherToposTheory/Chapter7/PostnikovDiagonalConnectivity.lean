@@ -34,7 +34,7 @@ applies.
   source proof, relative to the connectivity of the steps `G(j + 1) ⟶ G(j)` of diagonal towers
   (`DiagonalTowerStepsConnective`, the observation of the source that these steps are base changes
   of the diagonals of the steps of `F`).
-* `IsInfinityTopos.postnikovTowersConverge_of_covers`: HTT Proposition 7.2.1.10, relative to covers
+* `IsInfinityTopos.hasConvergentPostnikovTowers_of_covers`: HTT Proposition 7.2.1.10, relative to covers
   with lifts along `n`-connective morphisms and to `DiagonalTowerStepsConnective`.
 -/
 
@@ -44,6 +44,7 @@ open CategoryTheory Limits MonoidalCategory MonoidalClosed Opposite SSet
 open CartesianMonoidalCategory (fst snd lift lift_whiskerLeft lift_whiskerRight comp_lift)
 open SSet.HomotopyCategory (homMk)
 open scoped Simplicial CategoryTheory.Prod
+open HigherToposTheory.PostnikovTowers (HasConvergentPostnikovTowers)
 
 universe u
 
@@ -292,6 +293,7 @@ theorem IsLimitTower.exists_diagonalTower_isNConnective_succ_iff {X : SSet.{u}}
 `(k + 1)`-connective step `F(j + 1) ⟶ F(j)` is `k`-connective. In the source this is the
 observation that `G(j + 1) ⟶ G(j)` is a base change of the diagonal of `F(j + 1) ⟶ F(j)`
 (HTT Proposition 6.5.1.18 and HTT Proposition 6.5.1.16(6)). -/
+@[expose]
 def DiagonalTowerStepsConnective (X : SSet.{u}) : Prop :=
   ∀ (F : postnikovIndex.{u} ⟶ X)
     (c : simplicialLeftCone (Λ[2, 2] : SSet.{u}) ⟶ (ihom postnikovIndex.{u}).obj X),
@@ -353,15 +355,15 @@ an ∞-topos which is locally of homotopy dimension `≤ n`. Suppose that every 
 effective epimorphism `W ⟶ y` along which `n`-connective morphisms have lifts (for example a
 coproduct of the generators `U` mapping to `y`), and that the maps of fibre products in diagonal
 towers satisfy `DiagonalTowerStepsConnective`. Then Postnikov towers in `X` are convergent. -/
-theorem IsInfinityTopos.postnikovTowersConverge_of_covers {X : SSet.{u + 1}}
+theorem IsInfinityTopos.hasConvergentPostnikovTowers_of_covers {X : SSet.{u + 1}}
     (hX : IsInfinityTopos.{u, u + 1} X) {n : ℕ}
     (hn : IsLocallyOfHomotopyDimensionLE.{u} X n)
     (hCover : ∀ y : X _⦋0⦌, ∃ (W : X _⦋0⦌) (c : Edge W y), IsEffectiveEpimorphism c ∧
       HasNConnectiveLifts (((n : ℕ) : WithTop ℕ) : WithBot (WithTop ℕ)) W)
     (hStep : DiagonalTowerStepsConnective X) :
     letI := hX.connectivityAmbient.quasicategory
-    PostnikovTowersConverge X :=
-  hX.postnikovTowersConverge_of_limitTowerBaseConnective hn
+    HasConvergentPostnikovTowers X :=
+  hX.hasConvergentPostnikovTowers_of_limitTowerBaseConnective hn
     (forall_limitTowerBaseConnective hX.connectivityAmbient hX.exists_isLimitDiagram_horn22 hStep
       (limitTowerBaseConnective_zero_of_covers hX.connectivityAmbient n hCover))
 

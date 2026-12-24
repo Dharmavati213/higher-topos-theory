@@ -11,6 +11,7 @@ import HigherToposTheory.Chapter7.HypercompleteSheaves
 import HigherToposTheory.Chapter6.LocalizationPrecomposition
 import all HigherToposTheory.Chapter7.PostnikovTowerExtension
 import all HigherToposTheory.Chapter7.PostnikovTowerConvergence
+import all HigherToposTheory.Chapter5.PostnikovTowers
 
 /-!
 # Postnikov towers are limits: the implication (1) ⇒ (2) in HTT Proposition 7.2.1.10
@@ -39,11 +40,11 @@ the legs `F(∞) ⟶ F(k)` are `(k + 1)`-connective. That statement remains a hy
   compatibly with the legs, and the cone is a limit cone if the comparison is an equivalence.
 * `IsInfinityTopos.isLimitTower_of_isPostnikovTower`: (1) ⇒ (2) of HTT Proposition 5.5.6.26.
 * `IsInfinityTopos.postnikovCriterion_of_forall`: HTT Proposition 5.5.6.26 (1) ⇔ (2) for all towers.
-* `IsInfinityTopos.postnikovTowersConverge_of_forall`: HTT Proposition 7.2.1.10, conditional on
+* `IsInfinityTopos.hasConvergentPostnikovTowers_of_forall`: HTT Proposition 7.2.1.10, conditional on
   `hPost`.
 * `IsInfinityTopos.isPostnikovTower_of_isLimitTower`: (2) ⇒ (1) of HTT Proposition 5.5.6.26, given
   `LimitTowerLegsConnective X`.
-* `IsInfinityTopos.postnikovTowersConverge_of_limitTowerLegsConnective`: HTT Proposition 7.2.1.10,
+* `IsInfinityTopos.hasConvergentPostnikovTowers_of_limitTowerLegsConnective`: HTT Proposition 7.2.1.10,
   conditional on `LimitTowerLegsConnective X`.
 -/
 
@@ -53,6 +54,8 @@ open CategoryTheory Limits MonoidalCategory MonoidalClosed Opposite SSet
 open LeanFormalizations.Quasicategories (IsFinal)
 open SSet.HomotopyCategory (homMk)
 open scoped Simplicial CategoryTheory.Prod
+open HigherToposTheory.PostnikovTowers (pretowerIndex pretowerPosetIncl pretowerIndexIncl
+  pretowerIndexEdge_comp_incl_assoc IsPostnikovPretower HasConvergentPostnikovTowers)
 
 universe u
 
@@ -173,8 +176,8 @@ def pretowerVertex (k : ℕ) : pretowerIndex.{u} _⦋0⦌ :=
   SSet.opObjEquiv.symm (ComposableArrows.mk₀ (ULift.up k : ULift.{u} ℕ))
 
 theorem pretowerInclusion_app_pretowerVertex (k : ℕ) :
-    pretowerInclusion.{u}.app (op ⦋0⦌) (pretowerVertex k) = postnikovNatVertex k := by
-  change SSet.opObjEquiv.symm ((nerveMap pretowerPosetInclusion.{u}).app (op ⦋0⦌)
+    pretowerIndexIncl.{u}.app (op ⦋0⦌) (pretowerVertex k) = postnikovNatVertex k := by
+  change SSet.opObjEquiv.symm ((nerveMap pretowerPosetIncl.{u}).app (op ⦋0⦌)
       (ComposableArrows.mk₀ (ULift.up k : ULift.{u} ℕ))) =
     SSet.opObjEquiv.symm (ComposableArrows.mk₀ ((ULift.up k : ULift.{u} ℕ) : postnikovPoset.{u}))
   apply congrArg SSet.opObjEquiv.symm
@@ -214,36 +217,36 @@ theorem yonedaEquiv_symm_towerLeg_edge {X : SSet.{u}} (F : postnikovIndex.{u} �
 
 /-- Towers with the same underlying pretower have the same finite stages. -/
 theorem towerLeg_target_eq {X : SSet.{u}} {F F' : postnikovIndex.{u} ⟶ X}
-    (h : pretowerInclusion.{u} ≫ F = pretowerInclusion.{u} ≫ F') (k : ℕ) :
+    (h : pretowerIndexIncl.{u} ≫ F = pretowerIndexIncl.{u} ≫ F') (k : ℕ) :
     F.app (op ⦋0⦌) (postnikovNatVertex.{u} k) = F'.app (op ⦋0⦌) (postnikovNatVertex.{u} k) := by
   rw [← pretowerInclusion_app_pretowerVertex]
   exact ConcreteCategory.congr_hom (congr_app h (op ⦋0⦌)) (pretowerVertex k)
 
 /-- The leg of the tower chart at `k` is the edge `∞ → k`. -/
-private theorem towerConeChart_leg (k : ℕ) :
+private theorem towerLeftConeIso_leg (k : ℕ) :
     (simplicialJoinStdIso 0 0).inv ≫
         simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u}) ×ₘ SSet.const (pretowerVertex.{u} k)) ≫
-          towerConeChart.{u}.hom = postnikovTopToNatEdge.{u} k := by
+          towerLeftConeIso.{u}.hom = postnikovTopToNatEdge.{u} k := by
   apply postnikovIndex_edge_ext
   · rw [δ_one_comp_eq_const (postnikovTopToNatEdge.{u} k), postnikovTopToNatEdge,
       postnikovIndexEdge_zero]
     change ((stdSimplex.δ 1 ≫ (simplicialJoinStdIso 0 0).inv) ≫
       simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u}) ×ₘ SSet.const (pretowerVertex.{u} k))) ≫
-        towerConeChart.{u}.hom = _
+        towerLeftConeIso.{u}.hom = _
     rw [δ_one_comp_simplicialJoinStdIso_zero_zero_inv, simplicialJoinInl_naturality,
       Category.id_comp]
-    change simplicialLeftConePoint.app pretowerIndex.{u} ≫ towerConeChart.{u}.hom = _
-    rw [simplicialLeftConePoint_towerConeChart]
+    change simplicialLeftConePoint.app pretowerIndex.{u} ≫ towerLeftConeIso.{u}.hom = _
+    rw [simplicialLeftConePoint_towerLeftConeIso]
     rfl
   · rw [δ_zero_comp_eq_const (postnikovTopToNatEdge.{u} k), postnikovTopToNatEdge,
       postnikovIndexEdge_one]
     change ((stdSimplex.δ 0 ≫ (simplicialJoinStdIso 0 0).inv) ≫
       simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u}) ×ₘ SSet.const (pretowerVertex.{u} k))) ≫
-        towerConeChart.{u}.hom = _
+        towerLeftConeIso.{u}.hom = _
     rw [δ_zero_comp_simplicialJoinStdIso_zero_zero_inv, simplicialJoinInr_naturality]
     change SSet.const (pretowerVertex.{u} k) ≫
-      (simplicialLeftConeDiagram.app pretowerIndex.{u} ≫ towerConeChart.{u}.hom) = _
-    rw [simplicialLeftConeDiagram_towerConeChart, SSet.const_comp,
+      (simplicialLeftConeDiagram.app pretowerIndex.{u} ≫ towerLeftConeIso.{u}.hom) = _
+    rw [simplicialLeftConeDiagram_towerLeftConeIso, SSet.const_comp,
       pretowerInclusion_app_pretowerVertex]
     rfl
 
@@ -254,12 +257,12 @@ same underlying pretower. There is a morphism `α : F(∞) ⟶ F'(∞)` compatib
 `α` is an equivalence then `F` is a limit tower too. -/
 theorem IsLimitTower.exists_comparison {X : SSet.{u}} [X.Quasicategory]
     {F F' : postnikovIndex.{u} ⟶ X} (hF' : IsLimitTower F')
-    (h : pretowerInclusion.{u} ≫ F = pretowerInclusion.{u} ≫ F') :
+    (h : pretowerIndexIncl.{u} ≫ F = pretowerIndexIncl.{u} ≫ F') :
     ∃ α : Edge (F.app (op ⦋0⦌) postnikovTopVertex.{u}) (F'.app (op ⦋0⦌) postnikovTopVertex.{u}),
       (∀ k : ℕ, homMk α ≫ homMk (towerLeg F' k) =
         homMk ((towerLeg F k).ofEq rfl (towerLeg_target_eq h k))) ∧
         (IsIso (homMk α) → IsLimitTower F) := by
-  let p := pretowerInclusion.{u} ≫ F'
+  let p := pretowerIndexIncl.{u} ≫ F'
   let K := pretowerIndex.{u}
   let : (simplicialOvercategory p).Quasicategory := quasicategory_simplicialOvercategory p
   let π := simplicialOvercategoryProjection p
@@ -320,7 +323,7 @@ theorem IsLimitTower.exists_comparison {X : SSet.{u}} [X.Quasicategory]
           simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u}) ×ₘ i) ≫
             simplicialJoinBifunctor.map (stdSimplex.δ j ×ₘ 𝟙 K) := by
       simp only [← Functor.map_comp, prod_comp, Category.id_comp, Category.comp_id]
-    have hleg := towerConeChart_leg.{u} k
+    have hleg := towerLeftConeIso_leg.{u} k
     refine homMk_comp_of_simplex σ ?_ ?_ ?_
     · rw [hα]
       dsimp only [σ]
@@ -373,14 +376,14 @@ theorem IsInfinityTopos.isLimitTower_of_isPostnikovTower {X : SSet.{u + 1}}
     (hX : IsInfinityTopos.{u, u + 1} X) {n : WithBot ℕ}
     (hn : IsLocallyOfHomotopyDimensionLE.{u} X n)
     (hPost : ∀ F : postnikovIndex.{u + 1} ⟶ X, IsLimitTower F →
-      IsPostnikovPretower (pretowerInclusion.{u + 1} ≫ F) → IsPostnikovTower F)
+      IsPostnikovPretower (pretowerIndexIncl.{u + 1} ≫ F) → IsPostnikovTower F)
     {F : postnikovIndex.{u + 1} ⟶ X} (hF : IsPostnikovTower F) : IsLimitTower F := by
   have hC := hX.connectivityAmbient
   let := hC.quasicategory
-  obtain ⟨c, hcG, hc⟩ := hX.exists_isLimitDiagram_pretower (pretowerInclusion.{u + 1} ≫ F)
-  let F' : postnikovIndex.{u + 1} ⟶ X := towerConeChart.{u + 1}.inv ≫ c
-  have hcF' : towerCone F' = c := towerConeChart.{u + 1}.hom_inv_id_assoc c
-  have hiF : pretowerInclusion.{u + 1} ≫ F = pretowerInclusion.{u + 1} ≫ F' := by
+  obtain ⟨c, hcG, hc⟩ := hX.exists_isLimitDiagram_pretower (pretowerIndexIncl.{u + 1} ≫ F)
+  let F' : postnikovIndex.{u + 1} ⟶ X := towerLeftConeIso.{u + 1}.inv ≫ c
+  have hcF' : towerCone F' = c := towerLeftConeIso.{u + 1}.hom_inv_id_assoc c
+  have hiF : pretowerIndexIncl.{u + 1} ≫ F = pretowerIndexIncl.{u + 1} ≫ F' := by
     rw [← simplicialLeftConeDiagram_towerCone F', hcF', hcG]
   have hF'lim : IsLimitTower F' := by
     change IsLimitDiagram (towerCone F')
@@ -388,7 +391,7 @@ theorem IsInfinityTopos.isLimitTower_of_isPostnikovTower {X : SSet.{u + 1}}
     exact hc
   have hF' : IsPostnikovTower F' := hPost F' hF'lim (by
     rw [← hiF]
-    exact hF.isPostnikovPretower)
+    exact PostnikovTowers.IsPostnikovTower.isPostnikovPretower_restrict hF)
   obtain ⟨α, hα, hlim⟩ := IsLimitTower.exists_comparison hF'lim hiF
   refine hlim (IsLocallyOfHomotopyDimensionLE.isIso_homMk_of_isNConnective_top hX hn
     (isNConnective_top_iff.2 fun k ↦ ?_))
@@ -409,23 +412,23 @@ theorem IsInfinityTopos.postnikovCriterion_of_forall {X : SSet.{u + 1}}
     (hX : IsInfinityTopos.{u, u + 1} X) {n : WithBot ℕ}
     (hn : IsLocallyOfHomotopyDimensionLE.{u} X n)
     (hPost : ∀ F : postnikovIndex.{u + 1} ⟶ X, IsLimitTower F →
-      IsPostnikovPretower (pretowerInclusion.{u + 1} ≫ F) → IsPostnikovTower F) :
+      IsPostnikovPretower (pretowerIndexIncl.{u + 1} ≫ F) → IsPostnikovTower F) :
     PostnikovCriterion X := fun F ↦
   let := hX.connectivityAmbient.quasicategory
-  ⟨fun hF ↦ ⟨hX.isLimitTower_of_isPostnikovTower hn hPost hF, hF.isPostnikovPretower⟩,
+  ⟨fun hF ↦ ⟨hX.isLimitTower_of_isPostnikovTower hn hPost hF, PostnikovTowers.IsPostnikovTower.isPostnikovPretower_restrict hF⟩,
     fun h ↦ hPost F h.1 h.2⟩
 
 /-- **HTT Proposition 7.2.1.10, conditional form.** Let `X` be an ∞-topos which is locally of
 homotopy dimension `≤ n`. If the implication (2) ⇒ (1) of HTT Proposition 5.5.6.26 holds for
 towers in `X`, then Postnikov towers in `X` are convergent. -/
-theorem IsInfinityTopos.postnikovTowersConverge_of_forall {X : SSet.{u + 1}}
+theorem IsInfinityTopos.hasConvergentPostnikovTowers_of_forall {X : SSet.{u + 1}}
     (hX : IsInfinityTopos.{u, u + 1} X) {n : WithBot ℕ}
     (hn : IsLocallyOfHomotopyDimensionLE.{u} X n)
     (hPost : ∀ F : postnikovIndex.{u + 1} ⟶ X, IsLimitTower F →
-      IsPostnikovPretower (pretowerInclusion.{u + 1} ≫ F) → IsPostnikovTower F) :
+      IsPostnikovPretower (pretowerIndexIncl.{u + 1} ≫ F) → IsPostnikovTower F) :
     letI := hX.connectivityAmbient.quasicategory
-    PostnikovTowersConverge X :=
-  hX.postnikovTowersConverge_of_postnikovCriterion (hX.postnikovCriterion_of_forall hn hPost)
+    HasConvergentPostnikovTowers X :=
+  hX.hasConvergentPostnikovTowers_of_postnikovCriterion (hX.postnikovCriterion_of_forall hn hPost)
 
 /-! ### The implication (2) ⇒ (1), reduced to the connectivity of the legs -/
 
@@ -446,12 +449,12 @@ Corollary 6.5.1.14 via `ConnectivityAmbient.isIso_nativePrecomposition`). -/
 theorem IsInfinityTopos.isPostnikovTower_of_isLimitTower {X : SSet.{u + 1}}
     (hX : IsInfinityTopos.{u, u + 1} X) (hLeg : LimitTowerLegsConnective X)
     {F : postnikovIndex.{u + 1} ⟶ X} (hF : IsLimitTower F)
-    (hP : IsPostnikovPretower (pretowerInclusion.{u + 1} ≫ F)) : IsPostnikovTower F := by
+    (hP : IsPostnikovPretower (pretowerIndexIncl.{u + 1} ≫ F)) : IsPostnikovTower F := by
   have hC := hX.connectivityAmbient
   let := hC.quasicategory
   have hstep (j : ℕ) : IsLocalizationMorphism (truncatedObjectProperty (j : ℤ) X)
       (SSet.yonedaEquiv.symm (towerStep F j).edge) := by
-    rw [yonedaEquiv_symm_towerStep_edge, ← pretowerEdge_comp_pretowerInclusion_assoc]
+    rw [yonedaEquiv_symm_towerStep_edge, ← pretowerIndexEdge_comp_incl_assoc]
     exact hP j
   intro k
   have hleg := hLeg F hF (fun j ↦ hX.isNConnective_succ_of_isLocalizationMorphism j (hstep j)) k
@@ -465,12 +468,12 @@ theorem IsInfinityTopos.isPostnikovTower_of_isLimitTower {X : SSet.{u + 1}}
 be an ∞-topos which is locally of homotopy dimension `≤ n`. If the legs of limit towers with
 connective steps are connective (`LimitTowerLegsConnective X`), then Postnikov towers in `X` are
 convergent. -/
-theorem IsInfinityTopos.postnikovTowersConverge_of_limitTowerLegsConnective {X : SSet.{u + 1}}
+theorem IsInfinityTopos.hasConvergentPostnikovTowers_of_limitTowerLegsConnective {X : SSet.{u + 1}}
     (hX : IsInfinityTopos.{u, u + 1} X) {n : WithBot ℕ}
     (hn : IsLocallyOfHomotopyDimensionLE.{u} X n) (hLeg : LimitTowerLegsConnective X) :
     letI := hX.connectivityAmbient.quasicategory
-    PostnikovTowersConverge X :=
-  hX.postnikovTowersConverge_of_forall hn fun _ hF hP ↦ hX.isPostnikovTower_of_isLimitTower hLeg hF hP
+    HasConvergentPostnikovTowers X :=
+  hX.hasConvergentPostnikovTowers_of_forall hn fun _ hF hP ↦ hX.isPostnikovTower_of_isLimitTower hLeg hF hP
 
 end
 

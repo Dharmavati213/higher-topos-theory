@@ -4,6 +4,7 @@ public import HigherToposTheory.Chapter7.PostnikovTowerLimits
 import all HigherToposTheory.Chapter7.KSheafLocality
 import all HigherToposTheory.Chapter7.PostnikovTowerExtension
 import all HigherToposTheory.Chapter7.PostnikovTowerConvergence
+import all HigherToposTheory.Chapter5.PostnikovTowers
 import all HigherToposTheory.Chapter7.PosetConeCofinality
 import HigherToposTheory.Chapter7.CoherentSpaceSheaves
 import HigherToposTheory.Chapter4.CofinalComposition
@@ -35,7 +36,7 @@ By reindexing, these statements for all `m` imply `LimitTowerLegsConnective X`.
   the shifted tower are those of the original tower.
 * `LimitTowerBaseConnective`: the reduced statement of the source ("we can take `k = 0`").
 * `limitTowerLegsConnective_of_forall_limitTowerBaseConnective`: the reindexing step.
-* `IsInfinityTopos.postnikovTowersConverge_of_limitTowerBaseConnective`: HTT Proposition 7.2.1.10,
+* `IsInfinityTopos.hasConvergentPostnikovTowers_of_limitTowerBaseConnective`: HTT Proposition 7.2.1.10,
   conditional on `∀ m, LimitTowerBaseConnective X m`.
 -/
 
@@ -43,6 +44,8 @@ public section
 
 open CategoryTheory Limits MonoidalCategory Opposite SSet
 open scoped Simplicial CategoryTheory.Prod
+open HigherToposTheory.PostnikovTowers (pretowerNerve pretowerIndex pretowerIndexIncl
+  HasConvergentPostnikovTowers)
 
 universe u
 
@@ -132,24 +135,24 @@ theorem postnikovNatToNatEdge_comp_postnikovShift (k : ℕ) {n m : ℕ} (h : n �
 
 /-- The cone chart, typed as a map out of the join. -/
 private abbrev shiftChart : simplicialJoin (Δ[0] : SSet.{u}) pretowerIndex.{u} ⟶ postnikovIndex.{u} :=
-  towerConeChart.{u}.hom
+  towerLeftConeIso.{u}.hom
 
-private theorem towerConeChart_comp_postnikovShift (k : ℕ) :
+private theorem towerLeftConeIso_comp_postnikovShift (k : ℕ) :
     shiftChart.{u} ≫ postnikovShift.{u} k =
       simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u}) ×ₘ pretowerShift.{u} k) ≫
         shiftChart.{u} := by
   have hl : simplicialJoinInl (Δ[0] : SSet.{u}) pretowerIndex.{u} ≫ shiftChart.{u} =
       SSet.const postnikovTopVertex.{u} :=
-    simplicialLeftConePoint_towerConeChart
+    simplicialLeftConePoint_towerLeftConeIso
   have hr : simplicialJoinInr (Δ[0] : SSet.{u}) pretowerIndex.{u} ≫ shiftChart.{u} =
-      pretowerInclusion.{u} :=
-    simplicialLeftConeDiagram_towerConeChart
+      pretowerIndexIncl.{u} :=
+    simplicialLeftConeDiagram_towerLeftConeIso
   apply nerveOp_hom_ext_of_thin
   apply sset_hom_ext_simplicialJoin_app
   · rw [← Category.assoc, hl, SSet.const_comp, postnikovShift_app_top, ← Category.assoc,
       simplicialJoinInl_naturality, Category.id_comp, hl]
   · rw [← Category.assoc, ← Category.assoc, simplicialJoinInr_naturality, hr, Category.assoc, hr,
-      pretowerInclusion, pretowerShift, postnikovShift, ← Functor.map_comp, ← Functor.map_comp]
+      pretowerIndexIncl, pretowerShift, postnikovShift, ← Functor.map_comp, ← Functor.map_comp]
     rfl
 
 /-- The tower `F(∞) → ⋯ → F(k + 1) → F(k)`. -/
@@ -190,9 +193,9 @@ theorem IsLimitTower.shift {X : SSet.{u}} [X.Quasicategory] {F : postnikovIndex.
     (hF : IsLimitTower F) (k : ℕ) : IsLimitTower (shiftTower F k) := by
   unfold IsLimitTower towerCone at hF ⊢
   change IsLimitDiagram ((shiftChart.{u} ≫ postnikovShift.{u} k) ≫ F)
-  rw [towerConeChart_comp_postnikovShift, Category.assoc]
+  rw [towerLeftConeIso_comp_postnikovShift, Category.assoc]
   exact (isLimitDiagram_restrict_iff_of_op_cofinal (isCofinal_opFunctor_map_pretowerShift k)
-    (towerConeChart.{u}.hom ≫ F)).1 hF
+    (towerLeftConeIso.{u}.hom ≫ F)).1 hF
 
 /-! ### Legs and steps of shifted towers -/
 
@@ -260,13 +263,13 @@ theorem limitTowerLegsConnective_of_forall_limitTowerBaseConnective {X : SSet.{u
 of homotopy dimension `≤ n`. If for every `m` the base legs of limit towers with `(m + j)`-connective
 steps are `m`-connective (the claim "we can take `k = 0`" of the source proof), then Postnikov
 towers in `X` are convergent. -/
-theorem IsInfinityTopos.postnikovTowersConverge_of_limitTowerBaseConnective {X : SSet.{u + 1}}
+theorem IsInfinityTopos.hasConvergentPostnikovTowers_of_limitTowerBaseConnective {X : SSet.{u + 1}}
     (hX : IsInfinityTopos.{u, u + 1} X) {n : WithBot ℕ}
     (hn : IsLocallyOfHomotopyDimensionLE.{u} X n) (h : ∀ m : ℕ, LimitTowerBaseConnective X m) :
     letI := hX.connectivityAmbient.quasicategory
-    PostnikovTowersConverge X :=
+    HasConvergentPostnikovTowers X :=
   letI := hX.connectivityAmbient.quasicategory
-  hX.postnikovTowersConverge_of_limitTowerLegsConnective hn
+  hX.hasConvergentPostnikovTowers_of_limitTowerLegsConnective hn
     (limitTowerLegsConnective_of_forall_limitTowerBaseConnective h)
 
 end

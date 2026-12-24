@@ -34,6 +34,8 @@ open CategoryTheory Opposite SSet HigherToposTheory
 open HigherToposTheoryExamples.PresheafHomotopyDimension
 open LeanFormalizations.Quasicategories (IsFinal)
 open scoped Simplicial
+open HigherToposTheory.PostnikovTowers (pretowerIndex pretowerIndexIncl IsPostnikovPretower
+  HasConvergentPostnikovTowers)
 
 namespace HigherToposTheoryExamples.PostnikovTowerConvergence
 
@@ -62,10 +64,10 @@ connective steps are connective, although the homotopy dimension of this ∞-top
 `0`. -/
 example (hLeg : LimitTowerLegsConnective (presheaves span)) :
     (letI := (isInfinityTopos_presheaves span).connectivityAmbient.quasicategory;
-      PostnikovTowersConverge (presheaves span)) ∧
+      HasConvergentPostnikovTowers (presheaves span)) ∧
       ∃ t, IsFinal (presheaves span) t ∧ ¬ HasHomotopyDimensionLE (presheaves span) t 0 := by
   obtain ⟨t, ht⟩ := exists_isFinal_presheaves span
-  exact ⟨(isInfinityTopos_presheaves span).postnikovTowersConverge_of_limitTowerLegsConnective
+  exact ⟨(isInfinityTopos_presheaves span).hasConvergentPostnikovTowers_of_limitTowerLegsConnective
       (isLocallyOfHomotopyDimensionLE_zero_presheaves span) hLeg,
     t, ht, not_hasHomotopyDimensionLE_zero_span ht⟩
 
@@ -73,7 +75,7 @@ example (hLeg : LimitTowerLegsConnective (presheaves span)) :
 a Postnikov tower, under the same hypothesis. -/
 example (hLeg : LimitTowerLegsConnective (presheaves span))
     (F : postnikovIndex.{1} ⟶ presheaves span) (hF : IsLimitTower F)
-    (hP : IsPostnikovPretower (pretowerInclusion.{1} ≫ F)) : IsPostnikovTower F :=
+    (hP : IsPostnikovPretower (pretowerIndexIncl.{1} ≫ F)) : IsPostnikovTower F :=
   (isInfinityTopos_presheaves span).isPostnikovTower_of_isLimitTower hLeg hF hP
 
 /-- Reindexing: for a limit tower `F` of presheaves on `a ← x → b` and every `k`, the shifted
@@ -91,8 +93,8 @@ example (F : postnikovIndex.{1} ⟶ presheaves span) (hF : IsLimitTower F) (k j 
 `(m + j)`-connective steps are `m`-connective. -/
 example (h : ∀ m : ℕ, LimitTowerBaseConnective (presheaves span) m) :
     letI := (isInfinityTopos_presheaves span).connectivityAmbient.quasicategory
-    PostnikovTowersConverge (presheaves span) :=
-  (isInfinityTopos_presheaves span).postnikovTowersConverge_of_limitTowerBaseConnective
+    HasConvergentPostnikovTowers (presheaves span) :=
+  (isInfinityTopos_presheaves span).hasConvergentPostnikovTowers_of_limitTowerBaseConnective
     (isLocallyOfHomotopyDimensionLE_zero_presheaves span) h
 
 /-- Lifting through a limit tower of presheaves on `a ← x → b`: morphisms `x ⟶ F(k)` which are
@@ -132,8 +134,8 @@ example (hCover : ∀ y : (presheaves span) _⦋0⦌, ∃ (W : (presheaves span)
       IsEffectiveEpimorphism c ∧ HasNConnectiveLifts (((0 : ℕ) : WithTop ℕ) : WithBot (WithTop ℕ)) W)
     (hStep : DiagonalTowerStepsConnective (presheaves span)) :
     letI := (isInfinityTopos_presheaves span).connectivityAmbient.quasicategory
-    PostnikovTowersConverge (presheaves span) :=
-  (isInfinityTopos_presheaves span).postnikovTowersConverge_of_covers (n := 0)
+    HasConvergentPostnikovTowers (presheaves span) :=
+  (isInfinityTopos_presheaves span).hasConvergentPostnikovTowers_of_covers (n := 0)
     (isLocallyOfHomotopyDimensionLE_zero_presheaves span) hCover hStep
 
 /-- The steps of diagonal towers of presheaves on `a ← x → b` are connective, given that squares with
@@ -149,8 +151,8 @@ example (hCover : ∀ y : (presheaves span) _⦋0⦌, ∃ (W : (presheaves span)
       IsEffectiveEpimorphism c ∧ HasNConnectiveLifts (((0 : ℕ) : WithTop ℕ) : WithBot (WithTop ℕ)) W)
     (hEq : PullbackOfParallelEquivalences (presheaves span)) :
     letI := (isInfinityTopos_presheaves span).connectivityAmbient.quasicategory
-    PostnikovTowersConverge (presheaves span) :=
-  (isInfinityTopos_presheaves span).postnikovTowersConverge_of_covers_of_parallelEquivalences (n := 0)
+    HasConvergentPostnikovTowers (presheaves span) :=
+  (isInfinityTopos_presheaves span).hasConvergentPostnikovTowers_of_covers_of_parallelEquivalences (n := 0)
     (isLocallyOfHomotopyDimensionLE_zero_presheaves span) hCover hEq
 
 end HigherToposTheoryExamples.PostnikovTowerConvergence

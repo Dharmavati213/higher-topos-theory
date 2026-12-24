@@ -13,6 +13,7 @@ import HigherToposTheory.Chapter6.ConnectivityBaseChange
 import HigherToposTheory.Chapter6.SliceConnectivity
 import all HigherToposTheory.Chapter7.PostnikovTowerLimits
 import all HigherToposTheory.Chapter7.PostnikovTowerConvergence
+import all HigherToposTheory.Chapter5.PostnikovTowers
 
 /-!
 # Lifting compatible families through limit towers
@@ -56,6 +57,8 @@ open LeanFormalizations.Quasicategories (IsFinal simplicialJoinStdIso simplicial
   simplicialJoinInr_naturality)
 open SSet.HomotopyCategory (homMk)
 open scoped Simplicial CategoryTheory.Prod
+open HigherToposTheory.PostnikovTowers (pretowerNerve pretowerIndex pretowerIndexIncl
+  pretowerNerveEdge pretowerIndexEdge pretowerIndexEdge_comp_incl_assoc)
 
 universe u
 
@@ -175,12 +178,12 @@ private theorem natSpineSucc_comp_ι (n : ℕ) :
   rw [hι, pretowerNerveEdge]
 
 private theorem natSpineOpEdge_comp_opFunctor_ι (n : ℕ) :
-    natSpineOpEdge.{u} n ≫ opFunctor.map natSpine.{u}.ι = pretowerEdge.{u} n.le_succ := by
+    natSpineOpEdge.{u} n ≫ opFunctor.map natSpine.{u}.ι = pretowerIndexEdge.{u} n.le_succ := by
   rw [natSpineOpEdge, ← opEdgeMap_comp, natSpineSucc_comp_ι]
   rfl
 
 private theorem pretowerEdge_succ_target (n : ℕ) :
-    stdSimplex.δ (0 : Fin 2) ≫ pretowerEdge.{u} n.le_succ = SSet.const (pretowerVertex.{u} n) := by
+    stdSimplex.δ (0 : Fin 2) ≫ pretowerIndexEdge.{u} n.le_succ = SSet.const (pretowerVertex.{u} n) := by
   rw [δ_zero_comp_eq_const]
   rfl
 
@@ -260,7 +263,7 @@ theorem IsLimitTower.exists_lift {X : SSet.{u}} [X.Quasicategory] {F : postnikov
   have hcL : IsLimitDiagram cL :=
     (isLimitDiagram_restrict_iff_of_op_cofinal isCofinal_opFunctor_map_natSpine (towerCone F)).1 hF
   let q := simplicialJoinInr (Δ[0] : SSet.{u}) K ≫ cL
-  have hq : q = g ≫ pretowerInclusion.{u} ≫ F := by
+  have hq : q = g ≫ pretowerIndexIncl.{u} ≫ F := by
     have h := simplicialJoinInr_naturality (𝟙 (Δ[0] : SSet.{u})) g
     change simplicialJoinInr _ K ≫ simplicialJoinBifunctor.map (𝟙 _ ×ₘ g) ≫ tc = _
     rw [reassoc_of% h]
@@ -270,7 +273,7 @@ theorem IsLimitTower.exists_lift {X : SSet.{u}} [X.Quasicategory] {F : postnikov
     apply natSpineOp_hom_ext
     intro n
     have hR : natSpineOpEdge n ≫ q = SSet.yonedaEquiv.symm (towerStep F n).edge := by
-      rw [hq, yonedaEquiv_symm_towerStep_edge, ← pretowerEdge_comp_pretowerInclusion_assoc,
+      rw [hq, yonedaEquiv_symm_towerStep_edge, ← pretowerIndexEdge_comp_incl_assoc,
         ← natSpineOpEdge_comp_opFunctor_ι, Category.assoc]
     rw [hR, ← Category.assoc, ← simplicialJoinInr_naturality (𝟙 (Δ[0] : SSet.{u})),
       Category.assoc, hcell]
@@ -348,8 +351,8 @@ theorem IsLimitTower.exists_lift {X : SSet.{u}} [X.Quasicategory] {F : postnikov
       rw [← Functor.map_comp, prod_comp, Category.id_comp, hig]
     rw [reassoc_of% hm]
     change (simplicialJoinStdIso 0 0).inv ≫ simplicialJoinBifunctor.map
-      (𝟙 (Δ[0] : SSet.{u}) ×ₘ SSet.const (pretowerVertex.{u} k)) ≫ towerConeChart.{u}.hom ≫ F = _
-    have := congrArg (· ≫ F) (towerConeChart_leg.{u} k)
+      (𝟙 (Δ[0] : SSet.{u}) ×ₘ SSet.const (pretowerVertex.{u} k)) ≫ towerLeftConeIso.{u}.hom ≫ F = _
+    have := congrArg (· ≫ F) (towerLeftConeIso_leg.{u} k)
     simp only [Category.assoc] at this
     exact this
   · dsimp only [T]

@@ -14,23 +14,7 @@ open HigherToposTheory
 
 -- PostnikovTowerConvergence
 example : List Lean.Name := [
-  ``pretowerIndex,
-  ``pretowerInclusion,
-  ``pretowerEdge,
-  ``pretowerEdge_comp_pretowerInclusion,
-  ``pretowerCategory,
-  ``towerRestriction,
-  ``pretowerVertexDiagram,
-  ``pretowerDiagramVertex,
-  ``pretowerVertexDiagram_towerRestriction,
-  ``IsPostnikovPretower,
-  ``IsPostnikovTower.isPostnikovPretower,
-  ``postnikovPretowerProperty,
-  ``postnikovPretowers,
-  ``postnikovRestriction,
-  ``postnikovRestriction_ι,
-  ``PostnikovTowersConverge,
-  ``towerConeChart,
+  ``towerLeftConeIso,
   ``towerCone,
   ``simplicialLeftConeDiagram_towerCone,
   ``simplicialLeftConePoint_towerCone,
@@ -39,15 +23,15 @@ example : List Lean.Name := [
 
 -- PostnikovConvergenceCriterion
 example : List Lean.Name := [
-  ``trivialKanFibrations_postnikovRestriction,
-  ``PostnikovCriterion.postnikovTowersConverge]
+  ``trivialKanFibrations_postnikovTowerForget,
+  ``PostnikovCriterion.hasConvergentPostnikovTowers]
 
 -- InfinityToposLimits
 example : List Lean.Name := [
   ``IsInfinityTopos.admitsSmallLimits,
   ``small_pretowerIndex,
   ``IsInfinityTopos.exists_isLimitDiagram_pretower,
-  ``IsInfinityTopos.postnikovTowersConverge_of_postnikovCriterion]
+  ``IsInfinityTopos.hasConvergentPostnikovTowers_of_postnikovCriterion]
 
 -- PostnikovTowerLimits
 example : List Lean.Name := [
@@ -61,10 +45,10 @@ example : List Lean.Name := [
   ``IsInfinityTopos.isNConnective_succ_of_isLocalizationMorphism,
   ``IsInfinityTopos.isLimitTower_of_isPostnikovTower,
   ``IsInfinityTopos.postnikovCriterion_of_forall,
-  ``IsInfinityTopos.postnikovTowersConverge_of_forall,
+  ``IsInfinityTopos.hasConvergentPostnikovTowers_of_forall,
   ``LimitTowerLegsConnective,
   ``IsInfinityTopos.isPostnikovTower_of_isLimitTower,
-  ``IsInfinityTopos.postnikovTowersConverge_of_limitTowerLegsConnective]
+  ``IsInfinityTopos.hasConvergentPostnikovTowers_of_limitTowerLegsConnective]
 
 -- PostnikovTowerShift
 example : List Lean.Name := [
@@ -83,7 +67,7 @@ example : List Lean.Name := [
   ``isNConnective_towerStep_shift_iff,
   ``LimitTowerBaseConnective,
   ``limitTowerLegsConnective_of_forall_limitTowerBaseConnective,
-  ``IsInfinityTopos.postnikovTowersConverge_of_limitTowerBaseConnective]
+  ``IsInfinityTopos.hasConvergentPostnikovTowers_of_limitTowerBaseConnective]
 
 -- PostnikovTowerLifts
 example : List Lean.Name := [
@@ -118,7 +102,7 @@ example : List Lean.Name := [
   ``limitTowerBaseConnective_succ,
   ``forall_limitTowerBaseConnective,
   ``IsInfinityTopos.exists_isLimitDiagram_horn22,
-  ``IsInfinityTopos.postnikovTowersConverge_of_covers]
+  ``IsInfinityTopos.hasConvergentPostnikovTowers_of_covers]
 
 -- PostnikovDiagonalSteps
 example : List Lean.Name := [
@@ -130,4 +114,4 @@ example : List Lean.Name := [
   ``areHomotopic_towerStep_diagonalStepConePoint,
   ``isNConnective_right_diagonalStepConePoint,
   ``diagonalTowerStepsConnective,
-  ``IsInfinityTopos.postnikovTowersConverge_of_covers_of_parallelEquivalences]
+  ``IsInfinityTopos.hasConvergentPostnikovTowers_of_covers_of_parallelEquivalences]

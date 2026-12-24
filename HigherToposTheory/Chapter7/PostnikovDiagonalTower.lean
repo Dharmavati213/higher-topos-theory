@@ -52,6 +52,7 @@ open CategoryTheory Limits MonoidalCategory MonoidalClosed Opposite SSet
 open CartesianMonoidalCategory (fst snd lift lift_whiskerLeft lift_whiskerRight comp_lift)
 open SSet.HomotopyCategory (homMk)
 open scoped Simplicial CategoryTheory.Prod
+open HigherToposTheory.PostnikovTowers (pretowerIndex)
 
 universe u
 
@@ -185,7 +186,7 @@ private theorem isLimitTower_diagonalConePoint [X.Quasicategory] {F : postnikovI
     IsLimitTower ((functionSpaceVertexEquiv postnikovIndex.{u} X).symm
       (c.app (op ⦋0⦌) (simplicialLeftConeVertex _))) := by
   unfold IsLimitTower towerCone
-  refine isLimitDiagram_comp_of_pointwise towerConeChart.{u}.hom c (fun x ↦ hpt _) (fun k ↦ ?_)
+  refine isLimitDiagram_comp_of_pointwise towerLeftConeIso.{u}.hom c (fun x ↦ hpt _) (fun k ↦ ?_)
   have hk : c.app (op ⦋0⦌) (leftConeBaseVertex k) = (diagonalTowerCospan F).app (op ⦋0⦌) k :=
     congrArg (fun f ↦ f.app (op ⦋0⦌) k) hc
   obtain ⟨i, hi⟩ := stdSimplex.obj₀Equiv.symm.surjective
@@ -195,7 +196,7 @@ private theorem isLimitTower_diagonalConePoint [X.Quasicategory] {F : postnikovI
     rfl
   rw [hk, hd, functionSpaceVertexEquiv_symm_towerTopEdge]
   split_ifs
-  · exact (SSet.comp_const towerConeChart.{u}.hom _).symm ▸
+  · exact (SSet.comp_const towerLeftConeIso.{u}.hom _).symm ▸
       isLimitDiagram_const_of_isWeaklyContractible isWeaklyContractible_pretowerIndex _
   · exact hF
 

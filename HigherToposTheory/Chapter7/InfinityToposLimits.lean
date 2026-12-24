@@ -29,7 +29,7 @@ of HTT Proposition 7.2.1.10 begins.
 * `IsInfinityTopos.admitsSmallLimits`: an ∞-topos admits small limits.
 * `small_pretowerIndex`: the pretower shape `N(ℤ_{≥ 0})^op` is small.
 * `IsInfinityTopos.exists_isLimitDiagram_pretower`: every pretower in an ∞-topos has a limit.
-* `IsInfinityTopos.postnikovTowersConverge_of_postnikovCriterion`: in an ∞-topos the criterion of
+* `IsInfinityTopos.hasConvergentPostnikovTowers_of_postnikovCriterion`: in an ∞-topos the criterion of
   HTT Proposition 5.5.6.26 implies convergence of Postnikov towers.
 -/
 
@@ -37,6 +37,7 @@ public section
 
 open CategoryTheory Limits MonoidalCategory MonoidalClosed Opposite SSet
 open scoped Simplicial CategoryTheory.Prod
+open HigherToposTheory.PostnikovTowers (pretowerNerve pretowerIndex HasConvergentPostnikovTowers)
 
 universe u
 
@@ -105,12 +106,12 @@ theorem IsInfinityTopos.exists_isLimitDiagram_pretower {X : SSet.{u + 1}}
 towers in `X` are convergent. The limits of Postnikov pretowers required by the criterion exist by
 `IsInfinityTopos.exists_isLimitDiagram_pretower`. This is the first step of the proof of HTT
 Proposition 7.2.1.10. -/
-theorem IsInfinityTopos.postnikovTowersConverge_of_postnikovCriterion {X : SSet.{u + 1}}
+theorem IsInfinityTopos.hasConvergentPostnikovTowers_of_postnikovCriterion {X : SSet.{u + 1}}
     (hX : IsInfinityTopos.{u, u + 1} X) (hC : PostnikovCriterion X) :
     letI := hX.connectivityAmbient.quasicategory
-    PostnikovTowersConverge X :=
+    HasConvergentPostnikovTowers X :=
   letI := hX.connectivityAmbient.quasicategory
-  hC.postnikovTowersConverge fun G _ ↦ hX.exists_isLimitDiagram_pretower G
+  hC.hasConvergentPostnikovTowers fun G _ ↦ hX.exists_isLimitDiagram_pretower G
 
 end
 

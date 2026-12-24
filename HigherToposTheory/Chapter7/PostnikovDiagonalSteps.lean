@@ -35,6 +35,7 @@ open CategoryTheory Limits MonoidalCategory MonoidalClosed Opposite SSet
 open CartesianMonoidalCategory (fst snd lift lift_whiskerLeft lift_whiskerRight comp_lift)
 open SSet.HomotopyCategory (homMk)
 open scoped Simplicial CategoryTheory.Prod
+open HigherToposTheory.PostnikovTowers (HasConvergentPostnikovTowers)
 
 universe u
 
@@ -195,6 +196,7 @@ variable {X : SSet.{u}}
 /-- Squares with two parallel equivalences along the first factor are pullback squares. This is
 the exact statement `isPullbackSquare_of_isEquivalenceEdge_ι` of Book PR #1147 (by another
 contributor), specialized to `X`; we take it as an explicit hypothesis. -/
+@[expose]
 def PullbackOfParallelEquivalences (X : SSet.{u}) : Prop :=
   ∀ σ : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ X, IsEquivalenceEdge (SSet.ι₀ ≫ σ) →
     IsEquivalenceEdge (SSet.ι₁ ≫ σ) → IsPullbackSquare σ
@@ -612,15 +614,15 @@ homotopy dimension `≤ n`, in which squares with two parallel equivalences are 
 (Book PR #1147). Suppose that every object `y` admits an effective epimorphism `W ⟶ y` along which
 `n`-connective morphisms have lifts (for example a coproduct of the generators `U` mapping to `y`).
 Then Postnikov towers in `X` are convergent. -/
-theorem IsInfinityTopos.postnikovTowersConverge_of_covers_of_parallelEquivalences
+theorem IsInfinityTopos.hasConvergentPostnikovTowers_of_covers_of_parallelEquivalences
     {X : SSet.{u + 1}} (hX : IsInfinityTopos.{u, u + 1} X) {n : ℕ}
     (hn : IsLocallyOfHomotopyDimensionLE.{u} X n)
     (hCover : ∀ y : X _⦋0⦌, ∃ (W : X _⦋0⦌) (c : Edge W y), IsEffectiveEpimorphism c ∧
       HasNConnectiveLifts (((n : ℕ) : WithTop ℕ) : WithBot (WithTop ℕ)) W)
     (hEq : PullbackOfParallelEquivalences X) :
     letI := hX.connectivityAmbient.quasicategory
-    PostnikovTowersConverge X :=
-  hX.postnikovTowersConverge_of_covers hn hCover
+    HasConvergentPostnikovTowers X :=
+  hX.hasConvergentPostnikovTowers_of_covers hn hCover
     (diagonalTowerStepsConnective hX.connectivityAmbient hX.exists_isLimitDiagram_horn22 hEq)
 
 end
