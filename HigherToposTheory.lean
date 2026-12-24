@@ -1990,6 +1990,8 @@ public import HigherToposTheory.Chapter5.SimplicialProductPreservingModel
 public import HigherToposTheory.Chapter6.InfinityToposIsSemitopos
 public import HigherToposTheory.Chapter7.HomotopyVsCohomologicalDim
 public import HigherToposTheory.Chapter5.IndUniversalProperty
+public import HigherToposTheory.Chapter5.CompactPresheaves
+public import HigherToposTheory.Chapter5.CompactPresheafObjects
 public import HigherToposTheory.Chapter5.IndCompactMappingSpaces
 public import HigherToposTheory.Chapter5.TauCompactSmallLimits
 public import HigherToposTheory.Chapter6.SpacesDisjointCoproducts
@@ -2002,6 +2004,7 @@ public import HigherToposTheory.Chapter6.PresheafDisjointCoproducts
 public import HigherToposTheory.Chapter6.GiraudLeftExactness
 public import HigherToposTheory.Chapter6.GiraudTopos
 public import HigherToposTheory.Chapter6.PresheafGiraudPointwise
+public import HigherToposTheory.Chapter6.AlgebraicMorphismCategories
 public import HigherToposTheory.Chapter6.GeometricMorphismDuality
 public import HigherToposTheory.Chapter6.PresheafLeftExactness
 public import HigherToposTheory.Chapter6.PresheafRightAdjoints
