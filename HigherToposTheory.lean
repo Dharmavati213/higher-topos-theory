@@ -2405,6 +2405,7 @@ public import HigherToposTheory.Chapter6.OrdinaryToposClassifier
 public import HigherToposTheory.Chapter6.OvercategoryAccessibility
 public import HigherToposTheory.Chapter6.PointedCotensorMaps
 public import HigherToposTheory.Chapter6.PresentableDescent
+public import HigherToposTheory.Chapter6.PresentableDiagramOvercategories
 public import HigherToposTheory.Chapter6.PresentableNCategories
 public import HigherToposTheory.Chapter6.PresentableOrdinaryCategories
 public import HigherToposTheory.Chapter6.PullbackStableSaturation
