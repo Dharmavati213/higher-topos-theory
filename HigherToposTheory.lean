@@ -2022,6 +2022,7 @@ public import HigherToposTheory.Chapter2.SimplicialSubcategoryNerve
 public import HigherToposTheory.Chapter2.SubcategoryMappingSpaces
 public import HigherToposTheory.Chapter2.UniverseLiftLimitDiagrams
 public import HigherToposTheory.Chapter3.CatInfinityMappingSpaces
+public import HigherToposTheory.Chapter3.CatInfinityOpposite
 public import HigherToposTheory.Chapter3.EnrichedModel.CylinderLocalizationEquivalence
 public import HigherToposTheory.Chapter3.EnrichedModel.DerivedMonoidalLocalization
 public import HigherToposTheory.Chapter3.EnrichedModel.InvertibilityFibrantReduction
@@ -2236,6 +2237,7 @@ public import HigherToposTheory.Chapter5.AdjunctionUnitComparison
 public import HigherToposTheory.Chapter5.AdjunctionUnitComposition
 public import HigherToposTheory.Chapter5.AdjunctionUnitExchange
 public import HigherToposTheory.Chapter5.AdjunctionUnitInitial
+public import HigherToposTheory.Chapter5.CatInfinityEdgeFunctors
 public import HigherToposTheory.Chapter5.CocartesianSectionTriangleEvaluation
 public import HigherToposTheory.Chapter5.CoherentForwardHomTriangle
 public import HigherToposTheory.Chapter5.CoherentNervePostcomposition
@@ -2262,6 +2264,7 @@ public import HigherToposTheory.Chapter5.LocalizationAtMorphismsAdjoint
 public import HigherToposTheory.Chapter5.PointwiseUnitCriterion
 public import HigherToposTheory.Chapter5.PostnikovTowerLimits
 public import HigherToposTheory.Chapter5.PrRKappaLimits
+public import HigherToposTheory.Chapter5.PresentableFibrationClassifiers
 public import HigherToposTheory.Chapter5.PresentableSectionLocalization
 public import HigherToposTheory.Chapter5.PresentableSpaceCotensors
 public import HigherToposTheory.Chapter5.PresheafPresentabilityUniversal
