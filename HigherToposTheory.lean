@@ -2059,3 +2059,5 @@ public import HigherToposTheory.Chapter6.LeftFibrationUniqueness
 public import HigherToposTheory.Chapter6.ToposRepresentability
 public import HigherToposTheory.Chapter6.FiberwiseEquivalences
 public import HigherToposTheory.Chapter7.RTopMembership
+public import HigherToposTheory.Chapter3.CylinderLifting
+public import HigherToposTheory.Chapter5.FilteredFiberLifting
