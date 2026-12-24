@@ -19,7 +19,7 @@ The printed proof is followed.
 
 * `C_{p/}` is accessible by HTT Corollary 5.4.5.16
   (`IsAccessibleQuasicategory.simplicialUndercategory`).
-* `admitsSmallColimits_simplicialUndercategory`. A small diagram `q₀ : I ⟶ C_{p/}` classifies a
+* `admitsSmallColimits_simplicialUndercategory_of_diagram`. A small diagram `q₀ : I ⟶ C_{p/}` classifies a
   diagram `q : K ⋆ I ⟶ C`, and `K ⋆ I` is small. A colimit cone on `q` in `C` gives a cone on `q₀`
   in `C_{p/}`. Reassociating the join identifies `(C_{p/})_{q₀/}` with `C_{q/}`
   (`isColimitDiagram_iff_isColimitDiagram_joinTranspose`), so this cone is a colimit. This is the
@@ -75,7 +75,7 @@ private theorem mapInl_assoc_inv (X Y Z : SSet.{v}) :
 /-- **The colimit part of HTT Proposition 5.5.3.11.** If `C` admits small colimits, then so does
 the undercategory `C_{p/}` of every small diagram `p : K ⟶ C`. The colimit of a small diagram
 `q₀ : I ⟶ C_{p/}` is the colimit in `C` of the diagram `K ⋆ I ⟶ C` that `q₀` classifies. -/
-theorem admitsSmallColimits_simplicialUndercategory {K C : SSet.{v}}
+theorem admitsSmallColimits_simplicialUndercategory_of_diagram {K C : SSet.{v}}
     [FunctorToTypes.Small.{u} K] (hC : AdmitsSmallColimits.{u, v} C) (p : K ⟶ C) :
     AdmitsSmallColimits.{u, v} (simplicialUndercategory p) := by
   intro I hI q₀
@@ -107,7 +107,7 @@ diagram indexed by a small simplicial set `K`. Then `C_{p/}` is presentable. -/
 theorem IsPresentableQuasicategory.simplicialUndercategory {K C : SSet.{u + 1}}
     (hC : IsPresentableQuasicategory.{u, u + 1} C) [FunctorToTypes.Small.{u} K] (p : K ⟶ C) :
     IsPresentableQuasicategory.{u, u + 1} (HigherToposTheory.simplicialUndercategory p) :=
-  ⟨hC.1.simplicialUndercategory p, admitsSmallColimits_simplicialUndercategory hC.2 p⟩
+  ⟨hC.1.simplicialUndercategory p, admitsSmallColimits_simplicialUndercategory_of_diagram hC.2 p⟩
 
 /-- **HTT Proposition 5.5.3.11**, with presentability read literally as in HTT Definition 5.5.0.1:
 accessible in the sense of HTT Definition 5.4.2.1 (`C ≃ Ind_κ(C₀)` for a small `C₀`) and admitting
@@ -118,7 +118,7 @@ theorem isIndAccessible_and_admitsSmallColimits_simplicialUndercategory {K C : S
     [FunctorToTypes.Small.{u} K] (p : K ⟶ C) :
     IsIndAccessible.{u} (HigherToposTheory.simplicialUndercategory p) ∧
       AdmitsSmallColimits.{u, u + 1} (HigherToposTheory.simplicialUndercategory p) :=
-  ⟨hC.1.simplicialUndercategory p, admitsSmallColimits_simplicialUndercategory hC.2 p⟩
+  ⟨hC.1.simplicialUndercategory p, admitsSmallColimits_simplicialUndercategory_of_diagram hC.2 p⟩
 
 /-- **HTT Proposition 5.5.3.11** for the fat undercategory `C^{p/}`, which is categorically
 equivalent to `C_{p/}` (HTT Proposition 4.2.1.5). -/
