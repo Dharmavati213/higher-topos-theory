@@ -5,6 +5,7 @@ public import HigherToposTheory.Chapter7.SkyscraperSheaves
 
 import all HigherToposTheory.Chapter7.ExtensionSpaces
 import all HigherToposTheory.Chapter7.RelativeSingularBasisSheaf
+import HigherToposTheory.Chapter1.SimplicialGroupFibrations
 import HigherToposTheory.Chapter1.SingularKanComplex
 import HigherToposTheory.Chapter1.SingularWeakEquivalences
 import LeanFormalizations.Quasicategories.CategoricalBrownFactorization
@@ -131,230 +132,6 @@ private theorem yonedaEquiv_δ_comp_local {A : SSet.{u}} {n : ℕ} (j : Fin (n +
   ConcreteCategory.congr_hom (g.naturality (SimplexCategory.δ j).op)
     (SSet.yonedaEquiv (𝟙 (Δ[n + 1] : SSet.{u})))
 
-/-- Moore's theorem for simplicial abelian groups: every horn `Λ[n + 1, k] ⟶ A` admits a filler. -/
-private theorem moore_horn_filler {A : SSet.{u}}
-    (grp : ∀ d : SimplexCategoryᵒᵖ, AddCommGroup (A.obj d))
-    (hmap_add : ∀ {d₁ d₂} (φ : d₁ ⟶ d₂) (x y : A.obj d₁),
-      @HAdd.hAdd _ _ _ (@instHAdd _ (grp d₂).toAdd) (A.map φ x) (A.map φ y) =
-        A.map φ (@HAdd.hAdd _ _ _ (@instHAdd _ (grp d₁).toAdd) x y))
-    (hmap_neg : ∀ {d₁ d₂} (φ : d₁ ⟶ d₂) (x : A.obj d₁),
-      @Neg.neg _ (grp d₂).toNeg (A.map φ x) = A.map φ (@Neg.neg _ (grp d₁).toNeg x))
-    {n : ℕ} {k : Fin (n + 2)} (f : (Λ[n + 1, k] : SSet.{u}) ⟶ A) :
-    ∃ g : (Δ[n + 1] : SSet.{u}) ⟶ A, Λ[n + 1, k].ι ≫ g = f := by
-  classical
-  let := grp
-  have hmap_sub : ∀ {d₁ d₂} (φ : d₁ ⟶ d₂) (x y : A.obj d₁),
-      A.map φ (x - y) = A.map φ x - A.map φ y := fun φ x y ↦ by
-    rw [sub_eq_add_neg, sub_eq_add_neg, ← hmap_add, ← hmap_neg]
-  have hmap_zero : ∀ {d₁ d₂} (φ : d₁ ⟶ d₂), A.map φ 0 = 0 := fun φ ↦ by
-    have h := hmap_sub φ 0 0
-    simpa using h
-  let faceVal : Fin (n + 2) → A _⦋n⦌ := fun j ↦
-    if hjk : j ≠ k then SSet.yonedaEquiv (SSet.horn.ι k j hjk ≫ f) else 0
-  have faceVal_eq : ∀ (j : Fin (n + 2)) (hj : j ≠ k),
-      faceVal j = SSet.yonedaEquiv (SSet.horn.ι k j hj ≫ f) := fun j hj ↦ by
-    simp [faceVal, hj]
-  have hfill_of_faces : ∀ z : A _⦋n + 1⦌,
-      (∀ (j : Fin (n + 2)), j ≠ k → A.δ j z = faceVal j) →
-      Λ[n + 1, k].ι ≫ SSet.yonedaEquiv.symm z = f := by
-    intro z hz
-    apply SSet.horn.hom_ext
-    intro j hj
-    have happ : ∀ φ : Λ[n + 1, k].toSSet ⟶ A,
-        φ.app (op ⦋n⦌) (SSet.horn.face k j hj) = SSet.yonedaEquiv (SSet.horn.ι k j hj ≫ φ) :=
-      fun _ ↦ rfl
-    rw [happ, happ, ← Category.assoc, SSet.horn.ι_ι, yonedaEquiv_δ_comp_local,
-      Equiv.apply_symm_apply, ← faceVal_eq j hj]
-    exact hz j hj
-  cases n with
-  | zero =>
-    let j₀ : Fin 2 := if k = 0 then 1 else 0
-    have hj₀ : j₀ ≠ k := by fin_cases k <;> decide
-    refine ⟨SSet.yonedaEquiv.symm (A.σ 0 (faceVal j₀)), hfill_of_faces _ fun j hj ↦ ?_⟩
-    have hjeq : j = j₀ := by fin_cases k <;> fin_cases j <;> simp [j₀] at hj ⊢
-    rw [hjeq]
-    by_cases h0 : j₀ = 0
-    · rw [h0]; exact A.δ_comp_σ_self_apply 0 (faceVal _)
-    · have h1 : j₀ = 1 := by fin_cases k <;> simp [j₀] at h0 ⊢
-      rw [h1]; exact A.δ_comp_σ_succ_apply 0 (faceVal _)
-  | succ m =>
-    have hcompat : ∀ (i j : Fin (m + 2)), i ≤ j → j.succ ≠ k → i.castSucc ≠ k →
-        A.δ i (faceVal j.succ) = A.δ j (faceVal i.castSucc) := by
-      intro i j hij hj hi
-      rw [faceVal_eq _ hj, faceVal_eq _ hi,
-          ← yonedaEquiv_δ_comp_local i (SSet.horn.ι k j.succ hj ≫ f),
-          ← yonedaEquiv_δ_comp_local j (SSet.horn.ι k i.castSucc hi ≫ f)]
-      congr 1
-      rw [← Category.assoc, ← Category.assoc]
-      congr 1
-      apply Mono.right_cancellation _ _ (f := Λ[m + 2, k].ι)
-      rw [Category.assoc, Category.assoc, SSet.horn.ι_ι, SSet.horn.ι_ι]
-      exact CosimplicialObject.δ_comp_δ stdSimplex hij
-    have hδ_δ : ∀ (i j : Fin (m + 2)), i ≤ j → ∀ z : A _⦋m + 2⦌,
-        A.δ i (A.δ j.succ z) = A.δ j (A.δ i.castSucc z) := fun i j hij z ↦ by
-      have h := congrArg (fun φ : ⦋m⦌ ⟶ ⦋m + 2⦌ ↦ A.map φ.op z) (SimplexCategory.δ_comp_δ hij)
-      simpa [SimplicialObject.δ, op_comp, A.map_comp] using h
-    have hδ_σ_self : ∀ (r : Fin (m + 2)) (x : A _⦋m + 1⦌), A.δ r.castSucc (A.σ r x) = x :=
-      fun r x ↦ A.δ_comp_σ_self_apply r x
-    have hδ_σ_succ : ∀ (r : Fin (m + 2)) (x : A _⦋m + 1⦌), A.δ r.succ (A.σ r x) = x :=
-      fun r x ↦ A.δ_comp_σ_succ_apply r x
-    have hδ_σ_lt : ∀ (i r : Fin (m + 1)), i ≤ r → ∀ x : A _⦋m + 1⦌,
-        A.δ i.castSucc.castSucc (A.σ r.succ x) = A.σ r (A.δ i.castSucc x) := by
-      intro i r hir x
-      have h := congrArg (fun φ : ⦋m + 1⦌ ⟶ ⦋m + 1⦌ ↦ A.map φ.op x)
-        (SimplexCategory.δ_comp_σ_of_le (i := i.castSucc) (j := r) (Fin.castSucc_le_castSucc_iff.mpr hir))
-      simpa [SimplicialObject.δ, SimplicialObject.σ, op_comp, A.map_comp] using h
-    have hδ_σ_gt : ∀ (i r : Fin (m + 1)), r ≤ i → ∀ x : A _⦋m + 1⦌,
-        A.δ i.succ.succ (A.σ r.castSucc x) = A.σ r (A.δ i.succ x) := by
-      intro i r hri x
-      have h := congrArg (fun φ : ⦋m + 1⦌ ⟶ ⦋m + 1⦌ ↦ A.map φ.op x)
-        (SimplexCategory.δ_comp_σ_of_gt (i := i.succ) (j := r)
-          (Fin.castSucc_lt_succ_iff.mpr hri))
-      simpa [SimplicialObject.δ, SimplicialObject.σ, op_comp, A.map_comp] using h
-    have hpass1 : ∀ r : ℕ, r ≤ k.1 →
-        ∃ w : A _⦋m + 2⦌, ∀ (i : Fin (m + 3)), i.1 < r → i ≠ k →
-          A.δ i w = faceVal i := by
-      intro r
-      induction r with
-      | zero =>
-        intro _
-        exact ⟨0, fun _ hi ↦ (Nat.not_lt_zero _ hi).elim⟩
-      | succ r ih =>
-        intro hrk
-        obtain ⟨w, hw⟩ := ih (Nat.le_of_succ_le hrk)
-        have hrm : r < m + 2 := by omega
-        let rFin : Fin (m + 2) := ⟨r, hrm⟩
-        have hrne : rFin.castSucc ≠ k := by
-          intro h; have := congrArg Fin.val h; simp [rFin] at this; omega
-        let w' : A _⦋m + 2⦌ := w + A.σ rFin (faceVal rFin.castSucc - A.δ rFin.castSucc w)
-        refine ⟨w', fun i hi hik ↦ ?_⟩
-        change A.map (SimplexCategory.δ i).op (w + _) = _
-        rw [← hmap_add]
-        change A.δ i w + A.δ i (A.σ rFin (faceVal rFin.castSucc - A.δ rFin.castSucc w)) = _
-        by_cases heq : i = rFin.castSucc
-        · rw [heq, hδ_σ_self]; abel
-        · have hilt : i.1 < r := by
-            have : i.1 ≠ r := fun h ↦ heq (Fin.ext h)
-            omega
-          have hiw : A.δ i w = faceVal i := hw i hilt hik
-          rw [hiw]
-          suffices hzero : A.δ i (A.σ rFin (faceVal rFin.castSucc - A.δ rFin.castSucc w)) = 0 by
-            rw [hzero, add_zero]
-          have hrpos : 0 < r := Nat.pos_of_ne_zero (by omega)
-          let rPrev : Fin (m + 1) := ⟨r - 1, by omega⟩
-          have hrEq : rFin = rPrev.succ := Fin.ext (by simp [rFin, rPrev]; omega)
-          let iPrev : Fin (m + 1) := ⟨i.1, by omega⟩
-          have hiEq : i = iPrev.castSucc.castSucc := Fin.ext rfl
-          have hi_le : iPrev ≤ rPrev := by simp [Fin.le_iff_val_le_val, iPrev, rPrev]; omega
-          have hi_le2 : iPrev.castSucc ≤ rPrev.castSucc :=
-            Fin.castSucc_le_castSucc_iff.mpr hi_le
-          have hrSuccEq : rFin.castSucc = rPrev.castSucc.succ := by
-            apply Fin.ext; simp [rFin, rPrev]; omega
-          rw [hiEq, hrEq, hδ_σ_lt iPrev rPrev hi_le]
-          change A.σ rPrev (A.map _ (_ - _)) = 0
-          rw [hmap_sub]
-          have h1 : A.δ iPrev.castSucc (faceVal rPrev.succ.castSucc) =
-              A.δ rPrev.castSucc (faceVal iPrev.castSucc.castSucc) := by
-            have hcomp' := hcompat iPrev.castSucc rPrev.castSucc hi_le2
-              (hrSuccEq ▸ hrne) (hiEq ▸ hik)
-            simpa [hrEq, hrSuccEq] using hcomp'
-          have h2 : A.δ iPrev.castSucc (A.δ rPrev.succ.castSucc w) =
-              A.δ rPrev.castSucc (A.δ iPrev.castSucc.castSucc w) := by
-            have hcomp' := hδ_δ iPrev.castSucc rPrev.castSucc hi_le2 w
-            simpa [hrEq, hrSuccEq] using hcomp'
-          change A.σ rPrev (A.δ iPrev.castSucc (faceVal rPrev.succ.castSucc) -
-            A.δ iPrev.castSucc (A.δ rPrev.succ.castSucc w)) = 0
-          rw [h1, h2, ← hiEq, hiw, sub_self]
-          exact hmap_zero _
-    obtain ⟨w₀, hw₀⟩ := hpass1 k.1 le_rfl
-    have hpass2 : ∀ d : ℕ, d ≤ m + 2 - k.1 →
-        ∃ u : A _⦋m + 2⦌, ∀ (i : Fin (m + 3)), i ≠ k →
-          (i.1 < k.1 ∨ m + 2 - d < i.1) → A.δ i u = faceVal i := by
-      intro d
-      induction d with
-      | zero =>
-        intro _
-        exact ⟨w₀, fun i hik hcond ↦ by
-          rcases hcond with hlt | hgt
-          · exact hw₀ i hlt hik
-          · omega⟩
-      | succ d ih =>
-        intro hd
-        obtain ⟨u, hu⟩ := ih (Nat.le_of_succ_le hd)
-        let r : ℕ := m + 2 - d
-        have hrgt : k.1 < r := by omega
-        have hrle : r < m + 3 := by omega
-        have hrpos : 0 < r := by omega
-        let rFin : Fin (m + 2) := ⟨r - 1, by omega⟩
-        have hrSucc : rFin.succ = ⟨r, hrle⟩ := Fin.ext (by simp [rFin]; omega)
-        have hrne : rFin.succ ≠ k := by
-          intro h; have := congrArg Fin.val h; rw [hrSucc] at this; simp at this; omega
-        let u' : A _⦋m + 2⦌ := u + A.σ rFin (faceVal rFin.succ - A.δ rFin.succ u)
-        refine ⟨u', fun i hik hcond ↦ ?_⟩
-        change A.map (SimplexCategory.δ i).op (u + _) = _
-        rw [← hmap_add]
-        change A.δ i u + A.δ i (A.σ rFin (faceVal rFin.succ - A.δ rFin.succ u)) = _
-        by_cases heq : i = rFin.succ
-        · rw [heq, hδ_σ_succ]; abel
-        · have hiold : i.1 < k.1 ∨ r < i.1 := by
-            rcases hcond with hlt | hgt
-            · exact Or.inl hlt
-            · right
-              have hne : i.1 ≠ r := fun h ↦ heq (by rw [hrSucc]; exact Fin.ext h)
-              omega
-          have hiu : A.δ i u = faceVal i := hu i hik hiold
-          rw [hiu]
-          suffices hzero : A.δ i (A.σ rFin (faceVal rFin.succ - A.δ rFin.succ u)) = 0 by
-            rw [hzero, add_zero]
-          rcases hiold with hilt | higt
-          · let iPrev : Fin (m + 1) := ⟨i.1, by omega⟩
-            let rPrev : Fin (m + 1) := ⟨r - 2, by omega⟩
-            have hiEq : i = iPrev.castSucc.castSucc := Fin.ext rfl
-            have hrEq : rFin = rPrev.succ := Fin.ext (by simp [rFin, rPrev]; omega)
-            have hi_le : iPrev ≤ rPrev := by simp [Fin.le_iff_val_le_val, iPrev, rPrev]; omega
-            have hi_le2 : iPrev.castSucc ≤ rFin := by
-              simp [Fin.le_iff_val_le_val, iPrev, rFin]; omega
-            rw [hiEq, hrEq, hδ_σ_lt iPrev rPrev hi_le]
-            change A.σ rPrev (A.map _ (_ - _)) = 0
-            rw [hmap_sub]
-            have h1 : A.δ iPrev.castSucc (faceVal rPrev.succ.succ) =
-                A.δ rPrev.succ (faceVal iPrev.castSucc.castSucc) := by
-              simpa [hrEq] using hcompat iPrev.castSucc rFin hi_le2 hrne (hiEq ▸ hik)
-            have h2 : A.δ iPrev.castSucc (A.δ rPrev.succ.succ u) =
-                A.δ rPrev.succ (A.δ iPrev.castSucc.castSucc u) := by
-              simpa [hrEq] using hδ_δ iPrev.castSucc rFin hi_le2 u
-            change A.σ rPrev (A.δ iPrev.castSucc (faceVal rPrev.succ.succ) -
-              A.δ iPrev.castSucc (A.δ rPrev.succ.succ u)) = 0
-            rw [h1, h2, ← hiEq, hiu, sub_self]
-            exact hmap_zero _
-          · let rPrev : Fin (m + 1) := ⟨r - 1, by omega⟩
-            let iPrev : Fin (m + 1) := ⟨i.1 - 2, by omega⟩
-            have hrEq : rFin = rPrev.castSucc := Fin.ext rfl
-            have hiEq : i = iPrev.succ.succ := Fin.ext (by simp [iPrev]; omega)
-            have hri : rPrev ≤ iPrev := by simp [Fin.le_iff_val_le_val, rPrev, iPrev]; omega
-            rw [hiEq, hrEq, hδ_σ_gt iPrev rPrev hri]
-            change A.σ rPrev (A.map _ (_ - _)) = 0
-            rw [hmap_sub]
-            let rVal : Fin (m + 2) := ⟨r, by omega⟩
-            have hrValEq : rVal.castSucc = rFin.succ := Fin.ext (by simp [rVal, rFin]; omega)
-            have hle4 : rVal ≤ iPrev.succ := by simp [Fin.le_iff_val_le_val, rVal, iPrev]; omega
-            have h1 : A.δ iPrev.succ (faceVal rPrev.castSucc.succ) =
-                A.δ rVal (faceVal iPrev.succ.succ) := by
-              have hcomp' := hcompat rVal iPrev.succ hle4 (hiEq ▸ hik) (hrValEq ▸ hrne)
-              simpa [hrEq, hrValEq] using hcomp'.symm
-            have h2 : A.δ iPrev.succ (A.δ rPrev.castSucc.succ u) =
-                A.δ rVal (A.δ iPrev.succ.succ u) := by
-              have hcomp' := hδ_δ rVal iPrev.succ hle4 u
-              simpa [hrEq, hrValEq] using hcomp'.symm
-            change A.σ rPrev (A.δ iPrev.succ (faceVal rPrev.castSucc.succ) -
-              A.δ iPrev.succ (A.δ rPrev.castSucc.succ u)) = 0
-            rw [h1, h2, ← hiEq, hiu, sub_self]
-            exact hmap_zero _
-    obtain ⟨u, hu⟩ := hpass2 (m + 2 - k.1) le_rfl
-    refine ⟨SSet.yonedaEquiv.symm u, hfill_of_faces u fun j hj ↦ hu j hj ?_⟩
-    have : j.1 ≠ k.1 := fun h ↦ hj (Fin.ext h)
-    omega
-
 private theorem kanComplex_of_horn_filler {A : SSet.{u}}
     (h : ∀ (n : ℕ) (k : Fin (n + 2)) (f : (Λ[n + 1, k] : SSet.{u}) ⟶ A),
       ∃ g : (Δ[n + 1] : SSet.{u}) ⟶ A, Λ[n + 1, k].ι ≫ g = f) :
@@ -368,11 +145,10 @@ private theorem kanComplex_of_horn_filler {A : SSet.{u}}
     _ = faces j hj := hg ▸ compatible.ι_desc j hj
 
 private theorem kanComplex_reducedF2 (K : SSet.{u}) : (reducedF2 K).KanComplex := by
-  let grp : ∀ d, AddCommGroup ((reducedF2 K).obj d) := fun d ↦
+  let (d : SimplexCategoryᵒᵖ) : AddCommGroup ((reducedF2 K).obj d) :=
     inferInstanceAs (AddCommGroup (finsuppAug (α := K.obj d)).ker)
-  exact kanComplex_of_horn_filler fun _ _ f ↦ moore_horn_filler grp
-    (fun φ x y ↦ Subtype.ext Finsupp.mapDomain_add.symm)
-    (fun φ x ↦ Subtype.ext (map_neg (Finsupp.mapDomain.addMonoidHom (K.map φ)) x.1).symm) f
+  exact SSet.kanComplex_of_map_add fun φ x y ↦ Subtype.ext
+    (Finsupp.mapDomain_add (f := K.map φ) (v₁ := x.1) (v₂ := y.1))
 
 /-- Translation isomorphism `affineF2 K ≅ reducedF2 K` given a basepoint `x₀ : K _⦋0⦌`. -/
 private def affineF2IsoReducedF2 {K : SSet.{u}} (x₀ : K _⦋0⦌) :
@@ -392,7 +168,8 @@ private def affineF2IsoReducedF2 {K : SSet.{u}} (x₀ : K _⦋0⦌) :
             (SimplexCategory.const d₂.unop ⦋0⦌ 0).op := by
           conv_lhs => rw [← φ.op_unop]
           rw [← op_comp]; congr 1
-        have := ConcreteCategory.congr_hom (K.map_comp (SimplexCategory.const d₁.unop ⦋0⦌ 0).op φ) x₀
+        have := ConcreteCategory.congr_hom (K.map_comp (SimplexCategory.const d₁.unop ⦋0⦌ 0).op φ)
+          x₀
         rw [hcomp] at this
         exact this }
   inv :=
@@ -410,7 +187,8 @@ private def affineF2IsoReducedF2 {K : SSet.{u}} (x₀ : K _⦋0⦌) :
             (SimplexCategory.const d₂.unop ⦋0⦌ 0).op := by
           conv_lhs => rw [← φ.op_unop]
           rw [← op_comp]; congr 1
-        have := ConcreteCategory.congr_hom (K.map_comp (SimplexCategory.const d₁.unop ⦋0⦌ 0).op φ) x₀
+        have := ConcreteCategory.congr_hom (K.map_comp (SimplexCategory.const d₁.unop ⦋0⦌ 0).op φ)
+          x₀
         rw [hcomp] at this
         exact this }
   hom_inv_id := NatTrans.ext (funext fun _ ↦ ConcreteCategory.hom_ext _ _ fun v ↦ Subtype.ext <| by
@@ -473,7 +251,8 @@ theorem not_exists_extension_affineF2Unit_boundary (n : ℕ) :
     by_cases hex : ∃ j : Fin (n + 2), (B.δ j y).1 = face0
     · obtain ⟨j₀, hj₀⟩ := hex
       have hf0 : ∀ i : Fin (n + 1), f (j₀.succAbove i) = i.succ := (hface_iff j₀).1 hj₀
-      -- `f j₀` must lie in `{1, ..., n + 1}` because `f` is not surjective and already hits `{1, ..., n+1}`.
+      -- `f j₀` must lie in `{1, ..., n + 1}` because `f` is not surjective and already hits `{1,
+      -- ..., n+1}`.
       have hfj0_ne0 : f j₀ ≠ 0 := by
         intro h0
         apply hnot_surj
@@ -509,7 +288,8 @@ theorem not_exists_extension_affineF2Unit_boundary (n : ℕ) :
                 · exact hk
                 · exact hf0 k
             rw [hset, Finset.card_pair hj_ne]
-          -- On the other hand, omitting `j ∉ {j₀, j₁}` leaves both `j₀` and `j₁` in `range j.succAbove`,
+          -- On the other hand, omitting `j ∉ {j₀, j₁}` leaves both `j₀` and `j₁` in `range
+          -- j.succAbove`,
           -- contradicting injectivity of `i ↦ f (j.succAbove i) = i.succ`.
           obtain ⟨i₀, hi₀⟩ := Fin.exists_succAbove_eq hne.1.symm
           obtain ⟨i₁, hi₁⟩ := Fin.exists_succAbove_eq hne.2.symm
@@ -520,7 +300,8 @@ theorem not_exists_extension_affineF2Unit_boundary (n : ℕ) :
         · rintro (rfl | rfl)
           · exact hf0
           · -- `f` is monotone, equals `k.succ` at both `j₀` and `j₁ = j₀.succAbove k`,
-            -- so `j₀.1 ∈ {k.1, k.1 + 1}`, and deleting `j₁` leaves the exact same sequence `1, ..., n+1`.
+            -- so `j₀.1 ∈ {k.1, k.1 + 1}`, and deleting `j₁` leaves the exact same sequence `1, ...,
+            -- n+1`.
             have hval_j0 : j₀.1 = k.1 ∨ j₀.1 = k.1 + 1 := by
               by_cases h1 : j₀.1 ≤ k.1
               · by_contra hne'
@@ -649,7 +430,8 @@ theorem not_exists_extension_affineF2Unit_boundary (n : ℕ) :
             refine ⟨0, ?_⟩
             change j.succAbove 0 = 0
             rw [Fin.succAbove_of_castSucc_lt j 0 hj_pos]; rfl
-          have h0_not : (0 : Fin (n + 2)) ∉ Set.range (SimplexCategory.δ (0 : Fin (n + 2))).toOrderHom := by
+          have h0_not : (0 : Fin (n + 2)) ∉ Set.range (SimplexCategory.δ (0 : Fin (n +
+            2))).toOrderHom := by
             rintro ⟨i, hi⟩; exact Fin.succ_ne_zero i hi
           have hδeq : SimplexCategory.δ j = SimplexCategory.δ (0 : Fin (n + 2)) := by
             have h1 := congrArg (fun φ ↦ stdSimplex.objEquiv (SSet.yonedaEquiv φ)) hι
@@ -682,7 +464,8 @@ private theorem exists_extension_affineF2_stdSimplex (n k : ℕ)
   -- Simplicial contraction of `Δ[n + 1]` onto vertex `0`.
   let hΔ : (Δ[n + 1] : SSet.{0}) ⊗ (Δ[1] : SSet.{0}) ⟶ (Δ[n + 1] : SSet.{0}) :=
     { app := fun d ↦ TypeCat.ofHom fun p ↦ stdSimplex.objMk
-        { toFun := fun i ↦ if (stdSimplex.objEquiv p.2) i = 0 then 0 else (stdSimplex.objEquiv p.1) i
+        { toFun := fun i ↦
+            if (stdSimplex.objEquiv p.2) i = 0 then 0 else (stdSimplex.objEquiv p.1) i
           monotone' := fun i j hij ↦ by
             have ht : (stdSimplex.objEquiv p.2) i ≤ (stdSimplex.objEquiv p.2) j :=
               (stdSimplex.objEquiv p.2).toOrderHom.monotone hij
@@ -761,7 +544,8 @@ theorem exists_extension_affineF2_boundary (n : ℕ) {k : ℕ} (hk : k ≤ n)
   let ι := (SSet.boundary (n + 1)).ι
   obtain ⟨h', hh'⟩ := exists_extension_affineF2_stdSimplex n k (g ≫ affineF2Map ι)
   -- Every `k`-simplex of `Δ[n + 1]` lies in `∂Δ[n + 1]` because `k + 1 < n + 2`.
-  have hmem : ∀ α : (Δ[n + 1] : SSet.{0}) _⦋k⦌, α ∈ (∂Δ[n + 1] : SSet.Subcomplex _).obj (op ⦋k⦌) := by
+  have hmem : ∀ α : (Δ[n + 1] : SSet.{0}) _⦋k⦌, α ∈ (∂Δ[n + 1] : SSet.Subcomplex _).obj (op ⦋k⦌) :=
+    by
     intro α
     rw [SSet.mem_boundary_iff_notMem_range]
     by_contra hsurj
@@ -1166,7 +950,8 @@ def cubeOpenBox {n M : ℕ} (hM : M ≤ n + 1) (J : Fin M → BasicUnitInterval)
         ⋂ i : Fin M, (fun x : Fin (n + 1) → unitInterval ↦ x (Fin.castLE hM i)) ⁻¹' (J i).set := by
       ext x; simp
     rw [heq]
-    exact isOpen_iInter_of_finite fun i ↦ (J i).isOpen.preimage (continuous_apply (Fin.castLE hM i))⟩
+    exact isOpen_iInter_of_finite fun i ↦ (J i).isOpen.preimage (continuous_apply (Fin.castLE hM
+      i))⟩
 
 /-- The universe-lifted open box in `ULift.{u + 1} (ULift.{u, 0} ([0, 1]^{n + 1}))`. -/
 def liftedCubeOpenBox {n M : ℕ} (hM : M ≤ n + 1) (J : Fin M → BasicUnitInterval) :
@@ -1295,7 +1080,8 @@ private theorem continuous_of_closed_cover {α β : Type*} [TopologicalSpace α]
   have heq : f ⁻¹' C = (Subtype.val '' ((fun x : A ↦ f x.1) ⁻¹' C)) ∪
       (Subtype.val '' ((fun x : B ↦ f x.1) ⁻¹' C)) := by
     ext x
-    simp only [mem_preimage, mem_union, mem_image, Subtype.exists, exists_and_right, exists_eq_right]
+    simp only [mem_preimage, mem_union, mem_image, Subtype.exists, exists_and_right,
+      exists_eq_right]
     constructor
     · intro hx
       rcases hAB x with hxA | hxB
@@ -1439,7 +1225,8 @@ private theorem exists_cube_box_filler_edge {n M k : ℕ} (hM : M ≤ n + 1)
       rad p = 1 := by
     apply le_antisymm (hrad_le_one p)
     obtain ⟨l, hl01⟩ := hy
-    refine le_trans ?_ ((le_finMax (fun l' ↦ 2 * |(p.2 l' : ℝ) - 1 / 2|) l).trans (le_max_right _ _))
+    refine le_trans ?_ ((le_finMax (fun l' ↦ 2 * |(p.2 l' : ℝ) - 1 / 2|) l).trans (le_max_right _
+      _))
     rw [(two_abs_sub_half_eq_one_iff (p.2 l)).2 hl01]
   -- Explicit continuous retraction `R(p) = (Rx p, Ry p) : V × [0, 1]^k → V × [0, 1]^k`.
   let Rx_coord (p : V × (Fin k → unitInterval)) (j : Fin (n + 1)) : ℝ :=
@@ -1947,10 +1734,12 @@ private theorem exists_cube_box_filler_interior {n M k : ℕ} (hM : M ≤ n + 1)
       rw [add_sub_cancel_left, abs_mul, abs_of_nonneg hlam0]
       exact mul_le_of_le_one_left (abs_nonneg _) hlam1
     have habs_lt : |(q.1.1 i : ℝ) - q0 i| < radI i := by
-      rw [abs_lt]; exact ⟨by dsimp [q0, radI]; linarith [hmem.1], by dsimp [q0, radI]; linarith [hmem.2]⟩
+      rw [abs_lt]; exact ⟨by dsimp [q0, radI]; linarith [hmem.1], by dsimp [q0, radI]; linarith
+        [hmem.2]⟩
     have hlt := lt_of_le_of_lt habs habs_lt
     rw [abs_lt] at hlt
-    exact ⟨by dsimp [q0, radI] at hlt; linarith [hlt.1], by dsimp [q0, radI] at hlt; linarith [hlt.2]⟩
+    exact ⟨by dsimp [q0, radI] at hlt; linarith [hlt.1], by dsimp [q0, radI] at hlt; linarith
+      [hlt.2]⟩
   have hRu_mem_I (q : A' × (Fin (r + k) → unitInterval)) (i : Fin M) :
       Ru_coord q i ∈ Set.Icc (0 : ℝ) 1 :=
     ⟨by linarith [(hRu_mem_ab q i).1, ha0 i], by linarith [(hRu_mem_ab q i).2, hb1 i]⟩
@@ -1978,7 +1767,8 @@ private theorem exists_cube_box_filler_interior {n M k : ℕ} (hM : M ≤ n + 1)
       change |q0 i + lam q * ((q.1.1 i : ℝ) - q0 i) - q0 i| < ε
       rw [add_sub_cancel_left, abs_mul, abs_of_nonneg (hlam_nonneg q)]
       exact lt_of_le_of_lt (mul_le_of_le_one_left (abs_nonneg _) (hlam_le_one q)) hq
-    · -- Away from `tGauge = 0`, `Ru_coord q i` coincides on a neighborhood with the smooth quotient.
+    · -- Away from `tGauge = 0`, `Ru_coord q i` coincides on a neighborhood with the smooth
+      -- quotient.
       have hopen : IsOpen {q : A' × (Fin (r + k) → unitInterval) | tGauge q.1 ≠ 0} :=
         isOpen_ne.preimage (ht_cont.comp continuous_fst)
       let f_smooth (q : A' × (Fin (r + k) → unitInterval)) : ℝ :=
@@ -2090,7 +1880,8 @@ private theorem exists_cube_box_filler_interior {n M k : ℕ} (hM : M ≤ n + 1)
   let hMap : C(V × (Fin k → unitInterval), stageTarget n) :=
     ⟨fun p ↦ K_fun ⟨R₃ (splitHomeo p), hR₃_mem (splitHomeo p)⟩,
       hK_cont.comp ((hR₃_cont.comp splitHomeo.continuous).subtype_mk _)⟩
-  -- Helper: on any `(x, y)` with `x ∈ ∂` or `y ∈ ∂`, `hMap (x, y) = H_bdry_fun (splitHomeo (x, y))`.
+  -- Helper: on any `(x, y)` with `x ∈ ∂` or `y ∈ ∂`, `hMap (x, y) = H_bdry_fun (splitHomeo (x,
+  -- y))`.
   have hhMap_bdry (x : V) (y : Fin k → unitInterval)
       (hxy : x.1 ∈ unitCubeBoundary (n + 1) ∨ y ∈ unitCubeBoundary k) :
       let q := splitHomeo (x, y)
@@ -2231,7 +2022,8 @@ theorem exists_stageSheaf_box_filler {n M k : ℕ} (hM : M ≤ n + 1) (hkM : k +
   apply (relativeSingularSheafHomEquiv (stageExtensionOver.{u} n) (∂Δ[k] : SSet.{u}) hV).injective
   have hcomp : ((SSet.boundary k).ι ≫ h) ≫
       eqToHom (sheafSections_relativeSingularSheaf (stageExtensionOver.{u} n) hV) =
-      (SSet.boundary k).ι ≫ (relativeSingularHomEquiv (stageExtensionOver.{u} n) (Δ[k] : SSet.{u}) VU).symm
+      (SSet.boundary k).ι ≫ (relativeSingularHomEquiv (stageExtensionOver.{u} n) (Δ[k] : SSet.{u})
+        VU).symm
         hOver := by
     rw [Category.assoc]
     change (SSet.boundary k).ι ≫

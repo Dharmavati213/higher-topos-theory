@@ -1,5 +1,6 @@
 module
 
+public import HigherToposTheory.Chapter6.GeometricMorphismComposition
 public import HigherToposTheory.Chapter7.ClosedBaseChange
 public import HigherToposTheory.Chapter7.CoveringDimensionSpheres
 public import HigherToposTheory.Chapter7.HypercompleteSheaves
@@ -21,8 +22,11 @@ import HigherToposTheory.Chapter6.LeftExactLocalizations.LocalizationLimitReflec
 import HigherToposTheory.Chapter6.LimitsInSlices
 import HigherToposTheory.Chapter6.VanishingHomotopyTruncatedMaps
 import HigherToposTheory.Chapter7.ClosedSubspaceSheaves
+import HigherToposTheory.Chapter7.ContinuousMapGeometricMorphism
+import HigherToposTheory.Chapter7.CoveringDimensionEuclidean
 import HigherToposTheory.Chapter7.DirectImageStalks
 import HigherToposTheory.Chapter7.HomotopyDimension
+import HigherToposTheory.Chapter7.HypercompletionInverseImages
 import HigherToposTheory.Chapter7.LocalFillersHomotopyGroups
 import HigherToposTheory.Chapter7.LocalSurjectivityOnSections
 import HigherToposTheory.Chapter7.OpenRestriction
@@ -62,8 +66,24 @@ This module constructs an explicit hypercomplete sheaf `G ∈ Shv(Q × [0, 1])^`
 - `ψ'^* G ⟶ 1` is `∞`-connective in `Shv(Q)`, so the hypercomplete pullback `(ψ'^*)^∧ G` is
   terminal, and hence `π'_* ((ψ'^*)^∧ G)` is terminal (nonempty).
 
-Consequently, the square of direct-image functors on hypercomplete sheaves `Shv(-)^` is **not**
-left adjointable, and in particular `Shv(Q)` is not hypercomplete.
+The sheaf `G` is not the sheaf `F` which the source sketches. There `F` is built from the empty
+stack by adjoining sections, paths and higher homotopies. Here `G` is a countable product of direct
+images of hypercomplete sheaves on the finite-dimensional cubes `[0, 1]^{n + 1} × {1 / (n + 1)}`. It
+has the two properties for which the source uses `F` (`isEmpty_sheafSections_counterexampleSheaf`,
+`isNConnective_top_sheafInverseImage_counterexampleSheaf`), and it is hypercomplete itself.
+
+## Main results
+
+* `not_isIso_pushPullTransform_hypercompleteProperBaseChange`: the base change map
+  `ψ^* π_* ⟶ π'_* ψ'^*` of hypercomplete sheaves is not an equivalence, for every choice of the left
+  adjoints `ψ^*` and `ψ'^*`. These left adjoints exist
+  (`exists_inverseImage_hypercompleteProperBaseChangeZeroIncl`,
+  `exists_inverseImage_hypercompleteProperBaseChangeFiberIncl`), so the statement is not vacuous.
+* `exists_hypercomplete_baseChange_not_isIso`: the failure at the object `G`.
+* `not_isLeftAdjointableSquare_hypercompletion_sheafDirectImage`: the same result for the square of
+  direct image functors.
+* `hypercompletion_sheavesOfSpace_hilbertCube_ne_top`: `Shv(Q)` is not hypercomplete. This is a
+  consequence of the counterexample; the source does not state it there.
 -/
 
 public section
@@ -162,239 +182,14 @@ theorem isLeftAdjointableSquare_nonHypercomplete_properBaseChange :
 
 /-! ### Section 2: Covering dimension of finite cubes and hypercompleteness of `Shv(D^m)` -/
 
-/-- Every finite-dimensional unit cube `[0, 1]^m` has Lebesgue covering dimension `≤ m`.
-
-The proof constructs an explicit open brick cover indexed by `m + 1` tiers `k : Fin (m + 1)` with
-distinct thresholds `a_k = (k + 1) / (2 * (m + 2)) ∈ (0, 1/2)`. Within each fixed tier `k`, the
-open bricks are pairwise disjoint, so every point lies in at most `m + 1` bricks; by the pigeonhole
-principle on `Fin m` versus `Fin (m + 1)`, every point avoids some threshold `a_k` in all `m`
-coordinates and hence is covered. -/
+/-- The cube `[0, 1]^m` has covering dimension at most `m`, as a subspace of `ℝ^m`. -/
 theorem hasCoveringDimLE_unitCube (m : ℕ) : HasCoveringDimLE (UnitCube m) m := by
-  rw [hasCoveringDimLE_iff_exists_refinement]
-  intro α U hUo hU
-  obtain ⟨δ, hδ, hball⟩ :=
-    lebesgue_number_lemma_of_metric isCompact_univ hUo (hU ▸ subset_rfl)
-  obtain ⟨N, hN⟩ := exists_nat_one_div_lt hδ
-  have hN0 : (0 : ℝ) < (N : ℝ) + 1 := by positivity
-  let a : Fin (m + 1) → ℝ := fun k ↦ ((k : ℝ) + 1) / (2 * ((m : ℝ) + 2))
-  have ha_pos : ∀ k, 0 < a k := fun k ↦ by
-    dsimp [a]; positivity
-  have ha_lt_half : ∀ k, a k < 1 / 2 := fun k ↦ by
-    dsimp [a]
-    have hden : (0 : ℝ) < 2 * ((m : ℝ) + 2) := by positivity
-    rw [div_lt_div_iff₀ hden (by norm_num : (0 : ℝ) < 2)]
-    have hk : (k : ℝ) < (m : ℝ) + 1 := by exact_mod_cast k.isLt
-    linarith
-  have ha_inj : Function.Injective a := fun k₁ k₂ h ↦ by
-    dsimp [a] at h
-    have hden : (2 * ((m : ℝ) + 2)) ≠ 0 := by positivity
-    have h' : (k₁ : ℝ) + 1 = (k₂ : ℝ) + 1 := (div_left_inj₀ hden).1 h
-    have h'' : (k₁ : ℕ) = (k₂ : ℕ) := by exact_mod_cast (by linarith : (k₁ : ℝ) = (k₂ : ℝ))
-    exact Fin.ext h''
-  -- Brick index: tier `k`, subset `J` of near-integer coordinates, and grid coordinates `c`.
-  let ι := Fin (m + 1) × Finset (Fin m) × (Fin m → Fin (N + 2))
-  let yCoord : UnitCube m → Fin m → ℝ := fun x i ↦ (x i : ℝ) * ((N : ℝ) + 1)
-  let B : ι → Set (UnitCube m) := fun ⟨k, J, c⟩ ↦
-    {x | (∀ i ∈ J, |yCoord x i - (c i : ℝ)| < a k) ∧
-      (∀ i ∉ J, (c i : ℝ) + a k < yCoord x i ∧ yCoord x i < (c i : ℝ) + 1 - a k)}
-  have hB_open : ∀ idx : ι, IsOpen (B idx) := by
-    rintro ⟨k, J, c⟩
-    have h1 : IsOpen (⋂ i : Fin m,
-        if i ∈ J then Set.ofPred fun x : UnitCube m ↦ abs (yCoord x i - (c i : ℝ)) < a k
-        else Set.ofPred fun x : UnitCube m ↦
-          (c i : ℝ) + a k < yCoord x i ∧ yCoord x i < (c i : ℝ) + 1 - a k) := by
-      refine isOpen_iInter_of_finite fun i ↦ ?_
-      have hcont : Continuous (fun x : UnitCube m ↦ yCoord x i) :=
-        (continuous_subtype_val.comp (continuous_apply i)).mul continuous_const
-      split_ifs
-      · exact isOpen_lt (hcont.sub continuous_const).abs continuous_const
-      · exact (isOpen_lt continuous_const hcont).inter (isOpen_lt hcont continuous_const)
-    convert h1 using 1
-    ext x
-    simp only [B, mem_ofPred_eq, mem_iInter]
-    constructor
-    · rintro ⟨hJ, hJc⟩ i
-      split_ifs with hi
-      · exact hJ i hi
-      · exact hJc i hi
-    · intro hx
-      refine ⟨fun i hi ↦ ?_, fun i hi ↦ ?_⟩
-      · simpa only [hi, ↓reduceIte, mem_ofPred_eq] using hx i
-      · simpa only [hi, ↓reduceIte, mem_ofPred_eq] using hx i
-  have hB_cover : (⋃ idx : ι, B idx) = univ := by
-    refine eq_univ_of_forall fun x ↦ mem_iUnion.2 ?_
-    let n : Fin m → ℕ := fun i ↦ ⌊yCoord x i⌋₊
-    let d : Fin m → ℝ := fun i ↦ min (yCoord x i - (n i : ℝ)) (1 - (yCoord x i - (n i : ℝ)))
-    -- By pigeonhole, some tier `k : Fin (m + 1)` avoids `{d i | i : Fin m}`.
-    have hex : ∃ k : Fin (m + 1), ∀ i : Fin m, d i ≠ a k := by
-      by_contra h
-      push Not at h
-      let S : Finset ℝ := Finset.univ.image d
-      let T : Finset ℝ := Finset.univ.image a
-      have hsub : T ⊆ S := by
-        intro r hr
-        rcases Finset.mem_image.1 hr with ⟨k, -, rfl⟩
-        rcases h k with ⟨i, hi⟩
-        exact Finset.mem_image.2 ⟨i, Finset.mem_univ i, hi⟩
-      have hTcard : T.card = m + 1 := by
-        rw [Finset.card_image_of_injective _ ha_inj, Finset.card_univ, Fintype.card_fin]
-      have hScard : S.card ≤ m :=
-        (Finset.card_image_le).trans (by simp)
-      have hle : T.card ≤ S.card := Finset.card_le_card hsub
-      omega
-    obtain ⟨k, hk⟩ := hex
-    have hy0 : ∀ i, 0 ≤ yCoord x i := fun i ↦ mul_nonneg (x i).2.1 hN0.le
-    have hyN : ∀ i, yCoord x i ≤ (N : ℝ) + 1 := fun i ↦ by
-      have hx1 : (x i : ℝ) ≤ 1 := (x i).2.2
-      nlinarith
-    have hni_le : ∀ i, n i ≤ N + 1 := fun i ↦ by
-      have : (n i : ℝ) ≤ (N : ℝ) + 1 := (Nat.floor_le (hy0 i)).trans (hyN i)
-      exact_mod_cast this
-    let J : Finset (Fin m) := Finset.univ.filter fun i ↦ d i < a k
-    let c : Fin m → Fin (N + 2) := fun i ↦
-      if hhi : 1 - (yCoord x i - (n i : ℝ)) < a k then
-        ⟨n i + 1, by
-          have half := ha_lt_half k
-          have hgt : (n i : ℝ) + 1 / 2 < yCoord x i := by linarith
-          have hlt : (n i : ℝ) < (N : ℝ) + 1 := by linarith [hyN i]
-          have hlt' : n i < N + 1 := by exact_mod_cast hlt
-          omega⟩
-      else
-        ⟨n i, by have := hni_le i; omega⟩
-    refine ⟨(k, J, c), ?_, ?_⟩
-    · intro i hi
-      have hdi : d i < a k := (Finset.mem_filter.1 hi).2
-      have hfl : (n i : ℝ) ≤ yCoord x i := Nat.floor_le (hy0 i)
-      have hlt1 : yCoord x i < (n i : ℝ) + 1 := Nat.lt_floor_add_one (yCoord x i)
-      dsimp only [c]
-      split_ifs with hhi
-      · simp only [Nat.cast_add, Nat.cast_one]
-        rw [abs_lt]
-        constructor <;> linarith
-      · have hlo : yCoord x i - (n i : ℝ) < a k := by
-          dsimp [d] at hdi
-          rcases min_lt_iff.1 hdi with h1 | h2
-          · exact h1
-          · exact (hhi h2).elim
-        rw [abs_lt]
-        constructor <;> linarith [ha_pos k]
-    · intro i hi
-      have hdi_ge : a k ≤ d i := by
-        have : ¬ (d i < a k) := fun h ↦ hi (Finset.mem_filter.2 ⟨Finset.mem_univ i, h⟩)
-        linarith
-      have hdi_gt : a k < d i := lt_of_le_of_ne hdi_ge (hk i).symm
-      have hlo : a k < yCoord x i - (n i : ℝ) := lt_of_lt_of_le hdi_gt (min_le_left _ _)
-      have hhi : a k < 1 - (yCoord x i - (n i : ℝ)) := lt_of_lt_of_le hdi_gt (min_le_right _ _)
-      have hnot : ¬ (1 - (yCoord x i - (n i : ℝ)) < a k) := by linarith
-      dsimp only [c]
-      split_ifs
-      constructor <;> linarith
-  -- Pairwise disjointness within each fixed tier `k`.
-  have hB_disj : ∀ (k : Fin (m + 1)) (J₁ J₂ : Finset (Fin m)) (c₁ c₂ : Fin m → Fin (N + 2))
-      (x : UnitCube m), x ∈ B (k, J₁, c₁) → x ∈ B (k, J₂, c₂) → J₁ = J₂ ∧ c₁ = c₂ := by
-    intro k J₁ J₂ c₁ c₂ x hx₁ hx₂
-    have hhalf := ha_lt_half k
-    have hJ : J₁ = J₂ := by
-      ext i
-      constructor
-      · intro hi₁
-        by_contra hi₂
-        have h1 := abs_lt.1 (hx₁.1 i hi₁)
-        have h2 := hx₂.2 i hi₂
-        by_cases hle : (c₁ i : ℕ) ≤ (c₂ i : ℕ)
-        · have hle' : (c₁ i : ℝ) ≤ (c₂ i : ℝ) := by exact_mod_cast hle
-          linarith
-        · have hlt' : (c₂ i : ℝ) + 1 ≤ (c₁ i : ℝ) := by
-            have : (c₂ i : ℕ) + 1 ≤ (c₁ i : ℕ) := by omega
-            exact_mod_cast this
-          linarith
-      · intro hi₂
-        by_contra hi₁
-        have h1 := hx₁.2 i hi₁
-        have h2 := abs_lt.1 (hx₂.1 i hi₂)
-        by_cases hle : (c₂ i : ℕ) ≤ (c₁ i : ℕ)
-        · have hle' : (c₂ i : ℝ) ≤ (c₁ i : ℝ) := by exact_mod_cast hle
-          linarith
-        · have hlt' : (c₁ i : ℝ) + 1 ≤ (c₂ i : ℝ) := by
-            have : (c₁ i : ℕ) + 1 ≤ (c₂ i : ℕ) := by omega
-            exact_mod_cast this
-          linarith
-    subst hJ
-    refine ⟨rfl, funext fun i ↦ Fin.ext ?_⟩
-    by_cases hi : i ∈ J₁
-    · have h1 := abs_lt.1 (hx₁.1 i hi)
-      have h2 := abs_lt.1 (hx₂.1 i hi)
-      have hlt1 : (c₁ i : ℝ) < (c₂ i : ℝ) + 1 := by linarith
-      have hlt2 : (c₂ i : ℝ) < (c₁ i : ℝ) + 1 := by linarith
-      have h1' : (c₁ i : ℕ) < (c₂ i : ℕ) + 1 := by exact_mod_cast hlt1
-      have h2' : (c₂ i : ℕ) < (c₁ i : ℕ) + 1 := by exact_mod_cast hlt2
-      omega
-    · have h1 := hx₁.2 i hi
-      have h2 := hx₂.2 i hi
-      have hpos := ha_pos k
-      have hlt1 : (c₁ i : ℝ) < (c₂ i : ℝ) + 1 := by linarith
-      have hlt2 : (c₂ i : ℝ) < (c₁ i : ℝ) + 1 := by linarith
-      have h1' : (c₁ i : ℕ) < (c₂ i : ℕ) + 1 := by exact_mod_cast hlt1
-      have h2' : (c₂ i : ℕ) < (c₁ i : ℕ) + 1 := by exact_mod_cast hlt2
-      omega
-  -- Every brick refines some `U α`.
-  have hα0 : Nonempty α := by
-    have : (fun _ : Fin m ↦ (0 : unitInterval)) ∈ ⋃ i, U i := by rw [hU]; trivial
-    rcases mem_iUnion.1 this with ⟨i, -⟩
-    exact ⟨i⟩
-  have hB_ref : ∀ idx : ι, ∃ i : α, B idx ⊆ U i := by
-    intro idx
-    by_cases hne : (B idx).Nonempty
-    · obtain ⟨p, hp⟩ := hne
-      obtain ⟨i, hi⟩ := hball p (mem_univ _)
-      refine ⟨i, fun x hx ↦ hi ?_⟩
-      rw [Metric.mem_ball, dist_pi_lt_iff hδ]
-      intro j
-      rcases idx with ⟨k, J, c⟩
-      have hhalf := ha_lt_half k
-      have hpos := ha_pos k
-      have hdiff : |yCoord x j - yCoord p j| < 1 := by
-        by_cases hj : j ∈ J
-        · have hx' := abs_lt.1 (hx.1 j hj)
-          have hp' := abs_lt.1 (hp.1 j hj)
-          rw [abs_lt]; constructor <;> linarith
-        · have hx' := hx.2 j hj
-          have hp' := hp.2 j hj
-          rw [abs_lt]; constructor <;> linarith
-      rw [Subtype.dist_eq, Real.dist_eq]
-      have hmul : abs ((x j : ℝ) - (p j : ℝ)) * ((N : ℝ) + 1) < 1 := by
-        calc
-          abs ((x j : ℝ) - (p j : ℝ)) * ((N : ℝ) + 1)
-            = abs ((x j : ℝ) - (p j : ℝ)) * abs ((N : ℝ) + 1) := by rw [abs_of_pos hN0]
-          _ = abs (((x j : ℝ) - (p j : ℝ)) * ((N : ℝ) + 1)) := (abs_mul _ _).symm
-          _ = abs (yCoord x j - yCoord p j) := by congr 1; dsimp [yCoord]; ring
-          _ < 1 := hdiff
-      have hlt : |(x j : ℝ) - (p j : ℝ)| < 1 / ((N : ℝ) + 1) := by
-        rw [lt_div_iff₀ hN0]; exact hmul
-      exact hlt.trans hN
-    · exact ⟨Classical.arbitrary α, fun x hx ↦ (hne ⟨x, hx⟩).elim⟩
-  choose π hπ using hB_ref
-  refine ⟨ι, B, π, hB_open, hB_cover, hπ, ?_⟩
-  rw [hasCoverOrderLE_iff_forall_notMem]
-  intro x f hf hx
-  -- By pigeonhole on `Fin (m + 2) → Fin (m + 1)`, two distinct indices share a tier `k`.
-  have hnotinj : ¬ Function.Injective (fun r : Fin (m + 2) ↦ (f r).1) := fun hinj ↦ by
-    have hcard := Fintype.card_le_of_injective _ hinj
-    simp only [Fintype.card_fin] at hcard
-    omega
-  rw [Function.Injective] at hnotinj
-  push Not at hnotinj
-  obtain ⟨r₁, r₂, hk_eq, hr_ne⟩ := hnotinj
-  rcases hfr1 : f r₁ with ⟨k₁, J₁, c₁⟩
-  rcases hfr2 : f r₂ with ⟨k₂, J₂, c₂⟩
-  have hk' : k₁ = k₂ := by simpa [hfr1, hfr2] using hk_eq
-  subst hk'
-  have hx1 : x ∈ B (k₁, J₁, c₁) := hfr1 ▸ hx r₁
-  have hx2 : x ∈ B (k₁, J₂, c₂) := hfr2 ▸ hx r₂
-  obtain ⟨rfl, rfl⟩ := hB_disj k₁ J₁ J₂ c₁ c₂ x hx1 hx2
-  exact hr_ne (hf (hfr1.trans hfr2.symm))
+  simpa using hasCoveringDimLE_of_isEmbedding (E := Fin m → ℝ)
+    (IsEmbedding.piMap fun _ : Fin m ↦ (IsEmbedding.subtypeVal : IsEmbedding ((↑) : unitInterval →
+      ℝ)))
 
-/-- Every finite-dimensional unit cube `[0, 1]^m` has hypercomplete sheaf `∞`-topos `Shv([0, 1]^m)`. -/
+/-- Every finite-dimensional unit cube `[0, 1]^m` has hypercomplete sheaf `∞`-topos `Shv([0, 1]^m)`.
+-/
 theorem hypercompletion_sheavesOfSpace_unitCube_eq_top (m : ℕ) :
     hypercompletion (sheavesOfSpace (ULift.{u + 1} (UnitCubeU.{u} m)) spaces.{u} : SSet.{u + 1}) =
       ⊤ := by
@@ -843,7 +638,8 @@ private abbrev nhdsOrderIsoLocal {X : Type u} [TopologicalSpace X] (x : ULift.{u
   toFun V := ⟨(Homeomorph.ulift.{u + 1, u} (X := X)).opensCongr V.1, V.2⟩
   invFun V := ⟨(Homeomorph.ulift.{u + 1, u} (X := X)).opensCongr.symm V.1, V.2⟩
   left_inv V := Subtype.ext ((Homeomorph.ulift.{u + 1, u} (X := X)).opensCongr.symm_apply_apply V.1)
-  right_inv V := Subtype.ext ((Homeomorph.ulift.{u + 1, u} (X := X)).opensCongr.apply_symm_apply V.1)
+  right_inv V := Subtype.ext ((Homeomorph.ulift.{u + 1, u} (X := X)).opensCongr.apply_symm_apply
+    V.1)
   map_rel_iff' := (Homeomorph.ulift.{u + 1, u} (X := X)).opensCongr.le_iff_le
 
 private theorem small_nhds_local {X : Type u} [TopologicalSpace X] (x : ULift.{u + 1} X) :
@@ -1342,7 +1138,8 @@ private theorem strict_loc_at_iff_strict_colim {X : Type u} [TopologicalSpace X]
     obtain ⟨W, u₁, u₂, heq⟩ := (Types.FilteredColimit.colimit_eq_iff (D₁ ⋙ π₀Functor.{u})).1 hz
     let hW₁ : W.unop.1 ≤ W₁.unop.1 := leOfHom u₁.unop
     let hWV : W.unop.1 ≤ V := leOfHom u₂.unop
-    refine ⟨W.unop.1, hWV, W.unop.2, mapπ₀ (K.map ((homOfLE hW₁).op, 𝟙 (ULift.up (0 : Fin 2)))) a₁, ?_⟩
+    refine ⟨W.unop.1, hWV, W.unop.2, mapπ₀ (K.map ((homOfLE hW₁).op, 𝟙 (ULift.up (0 : Fin 2)))) a₁,
+      ?_⟩
     have hnat : mapπ₀ ((prodIntervalTransformation K).app (op W.unop.1))
         (mapπ₀ (K.map ((homOfLE hW₁).op, 𝟙 (ULift.up (0 : Fin 2)))) a₁) =
         mapπ₀ (K.map ((homOfLE hW₁).op, 𝟙 (ULift.up (1 : Fin 2))))
@@ -1498,7 +1295,8 @@ theorem isNConnective_sheafInverseImage {Z Y : Type u} [TopologicalSpace Z]
     let L := sheafInverseImage (C := spaces.{u}) hasLeftExactFilteredColimits_spaces
       admitsSmallLimits_spaces hjU.injective
     have hAdj : IsQuasicategoryLeftAdjoint L (sheafDirectImage jU spaces.{u}) :=
-      sheafInverseImage_isLeftAdjoint hasLeftExactFilteredColimits_spaces admitsSmallLimits_spaces hjU
+      sheafInverseImage_isLeftAdjoint hasLeftExactFilteredColimits_spaces admitsSmallLimits_spaces
+        hjU
     have hLex : IsLeftExact L := isLeftExact_sheafInverseImage hjU.injective
     have ⟨hf_epi, hf_pi⟩ := (isNConnective_coe_iff f m).1 hf
     refine (isNConnective_coe_iff (f.map L) m).2
@@ -1528,7 +1326,8 @@ theorem isNConnective_sheafInverseImage {Z Y : Type u} [TopologicalSpace Z]
         rintro v₁ _ rfl h₁ h₂; rfl
       exact (heq hv hκ0 hκ').symm.trans (hκ.apexEdge_comp_edge Ψ)
     let πY := simplicialOvercategoryProjection
-      (SSet.const G : (Δ[0] : SSet.{u + 1}) ⟶ (sheavesOfSpace (ULift.{u + 1} Y) spaces.{u} : SSet.{u + 1}))
+      (SSet.const G : (Δ[0] : SSet.{u + 1}) ⟶ (sheavesOfSpace (ULift.{u + 1} Y) spaces.{u} :
+        SSet.{u + 1}))
     let πZ := simplicialOvercategoryProjection
       (SSet.const (L.app (op ⦋0⦌) G) : (Δ[0] : SSet.{u + 1}) ⟶
         (sheavesOfSpace (ULift.{u + 1} Z) spaces.{u} : SSet.{u + 1}))
@@ -1537,7 +1336,8 @@ theorem isNConnective_sheafInverseImage {Z Y : Type u} [TopologicalSpace Z]
       yonedaEquiv_symm_sphereEvaluation_edge (q ≫ Ψ) hκ'.inr_comp_target
     have hs : homMk hκ'.apexEdge ≫ homMk ev = 𝟙 _ := hκ'.homMk_apexEdge_comp
       (LeanFormalizations.Quasicategories.boundaryLastVertex k)
-      (hev.trans ((congrArg (· ≫ (q ≫ Ψ)) (sphereEvaluationEdge_eq k)).trans (Category.assoc _ _ _)))
+      (hev.trans ((congrArg (· ≫ (q ≫ Ψ)) (sphereEvaluationEdge_eq k)).trans (Category.assoc _ _
+        _)))
     obtain ⟨e, he⟩ := exists_edge_overcategoryVertex (f := Edge.id (overcategoryVertex (f.map L)))
       (g := ev) (h := hκ'.apexEdge) (hs.trans (SSet.HomotopyCategory.homMk_id _).symm)
     let aY := (hκ.apexEdge.map πY).ofEq (simplicialOvercategoryProjection_overcategoryVertex f) rfl
@@ -1562,8 +1362,8 @@ theorem isNConnective_sheafInverseImage {Z Y : Type u} [TopologicalSpace Z]
     have hloc_e : IsLocallySurjectivePiZero ((e.map πZ').map πZ) := by
       rw [isLocallySurjectivePiZero_iff_forall_stalk] at hlocZ ⊢
       intro z'
-      let evZ := sheavesToKSheaves (ULift.{u + 1} Z) spaces.{u} hasLeftExactFilteredColimits_spaces ≫
-        kSheafEvaluation spaces.{u} (pointCompact z')
+      let evZ := sheavesToKSheaves (ULift.{u + 1} Z) spaces.{u} hasLeftExactFilteredColimits_spaces
+        ≫ kSheafEvaluation spaces.{u} (pointCompact z')
       have he_st : AreHomotopic
           (SSet.yonedaEquiv.symm (((e.map πZ').map πZ).map evZ).edge)
           (SSet.yonedaEquiv.symm ((aY.map L).map evZ).edge) := by
@@ -1631,7 +1431,8 @@ private theorem isIso_toSimplicialGeometricHomotopyCategory_map_iff {A B : SSet.
   · intro h
     let E := Localization.uniq toSimplicialGeometricHomotopyCategory toKanHomotopyCategory
       simplicialGeometricWeakEquivalences
-    let e := Localization.compUniqFunctor toSimplicialGeometricHomotopyCategory toKanHomotopyCategory
+    let e := Localization.compUniqFunctor toSimplicialGeometricHomotopyCategory
+      toKanHomotopyCategory
       simplicialGeometricWeakEquivalences
     have h1 : IsIso (E.functor.map (toSimplicialGeometricHomotopyCategory.map f)) := inferInstance
     have hnat : e.hom.app A ≫ toKanHomotopyCategory.map f =
@@ -1709,7 +1510,8 @@ private theorem realizationEdgePoint_eq_homotopyEnrichmentEdge
         coherentRealizationAdjunction.unit.app Δ[1] ≫
           simplicialNerveFunctor.map (coherentRealization.map g) :=
       coherentRealizationAdjunction.unit.naturality g
-    change (g ≫ coherentRealizationAdjunction.unit.app A).app (op ⦋1⦌) (SSet.yonedaEquiv (𝟙 Δ[1])) = _
+    change (g ≫ coherentRealizationAdjunction.unit.app A).app (op ⦋1⦌) (SSet.yonedaEquiv (𝟙 Δ[1])) =
+      _
     rw [hnat]
     rfl
   have he1_obj (i : Fin 2) :
@@ -1733,7 +1535,8 @@ private theorem realizationEdgePoint_eq_homotopyEnrichmentEdge
       have hpu := printedYonedaObject_unit (A := (Δ[1] : SSet.{u})) (stdSimplex.obj₀Equiv.symm i)
       rw [show topologicalCoherentRealizationAdjunction.unit.app (Δ[1] : SSet.{u}) =
         coherentRealizationAdjunction.unit.app Δ[1] ≫
-          simplicialNerveFunctor.map (cgEnrichmentAdjunction.unit.app (coherentRealization.obj Δ[1]))
+          simplicialNerveFunctor.map (cgEnrichmentAdjunction.unit.app (coherentRealization.obj
+            Δ[1]))
         from Adjunction.comp_unit_app coherentRealizationAdjunction cgEnrichmentAdjunction Δ[1],
         coherentNerveVertexEquiv_eval] at hpu
       exact hpu
@@ -1756,7 +1559,8 @@ private theorem realizationEdgePoint_eq_homotopyEnrichmentEdge
     exact (vertex_map coherentRealization coherentRealizationObjectsIso g
       (stdSimplex.obj₀Equiv.symm 1)).trans (congrArg (vertex _ _) htgt)
   refine ⟨h0, h1, ?_⟩
-  rw [homotopyEnrichmentEdge_formula e, geometricIntervalEdgePoint, homotopyHomMap_normalize g hsrc htgt]
+  rw [homotopyEnrichmentEdge_formula e, geometricIntervalEdgePoint, homotopyHomMap_normalize g hsrc
+    htgt]
   let pI : 𝟙_ H ⟶ (SimplicialMap.homotopyEnrichmentVertex (Δ[1] : SSet.{u})
         (stdSimplex.obj₀Equiv.symm 0) ⟶[H]
       SimplicialMap.homotopyEnrichmentVertex (Δ[1] : SSet.{u}) (stdSimplex.obj₀Equiv.symm 1)) :=
@@ -1839,7 +1643,8 @@ private theorem realizationEdgePoint_eq_homotopyEnrichmentEdge
       exact hL.symm.trans (hfm0.trans hR)
     calc Q.map u_R ≫ eqToHom _
         = (Q.map u_R ≫ eqToHom _) ≫
-            eqToHom (congrArg₂ (fun p q : SimplicialMap.homotopyEnrichment A ↦ p ⟶[H] q) hs₀ hs₁) := by
+            eqToHom (congrArg₂ (fun p q : SimplicialMap.homotopyEnrichment A ↦ p ⟶[H] q) hs₀ hs₁) :=
+              by
           rw [Category.assoc, eqToHom_trans]
       _ = (Q.map (eHomEquiv SSet.{u} thickenedIntervalPath ≫ e1.map ⟨⟨0⟩⟩ ⟨⟨1⟩⟩) ≫
             Q.map ((coherentRealization.map g).map (e1.obj ⟨⟨0⟩⟩) (e1.obj ⟨⟨1⟩⟩))) ≫
@@ -1934,7 +1739,8 @@ private theorem isEquivalenceEdge_representedEdge_iff_isIso_homotopyHomPrecompos
               (constantLabel B (NativeCoherentOpposite.O B) (op (printedYonedaObject w))) (𝟙 B)).map
               (F.obj ⟨⟨0⟩⟩) (F.obj ⟨⟨1⟩⟩) ≫
             MonoidalClosed.curry (homAction (B := B)
-              (op (printedYonedaObject w), F.obj ⟨⟨0⟩⟩) (op (printedYonedaObject w), F.obj ⟨⟨1⟩⟩))) = _
+              (op (printedYonedaObject w), F.obj ⟨⟨0⟩⟩) (op (printedYonedaObject w), F.obj ⟨⟨1⟩⟩)))
+                = _
         rw [uncurry_natural_left, uncurry_curry]
         apply SSet.hom_ext; intro d; apply ConcreteCategory.hom_ext; rintro ⟨s, t⟩
         change cmp (x := printedYonedaObject w) (y := printedYonedaObject w) (z := F.obj ⟨⟨1⟩⟩)
@@ -2018,76 +1824,16 @@ private theorem isEquivalenceEdge_representedEdge_iff_isIso_homotopyHomPrecompos
   rw [hrep_edge, isEquivalenceEdge_spacesEdgeOfHom_iff_local,
     ← isIso_toSimplicialGeometricHomotopyCategory_map_iff, hpost_j, hpost_eop, hop]
 
-set_option backward.isDefEq.respectTransparency false in
-/-- **Right adjoints preserve local objects along left-adjoint-preserved classes**: if `L ⊣ R` is
-an adjunction of quasicategories and `L` maps every morphism in `S` into `T`, then `R` maps every
-`T`-local object to an `S`-local object. -/
-private theorem isLocal_rightAdjoint {C D : SSet.{u}} [C.Quasicategory] [D.Quasicategory]
-    {L : C ⟶ D} {R : D ⟶ C} (hAdj : IsQuasicategoryLeftAdjoint L R)
-    {S : Set ((Δ[1] : SSet.{u}) ⟶ C)} {T : Set ((Δ[1] : SSet.{u}) ⟶ D)}
-    (hL : ∀ f ∈ S, f ≫ L ∈ T) {y : D _⦋0⦌} (hy : IsLocal T y) :
-    IsLocal S (R.app (op ⦋0⦌) y) := by
-  obtain ⟨η, hη⟩ := (isQuasicategoryLeftAdjoint_iff_exists_unitTransformation L R).1 hAdj
-  intro f hf
-  let e := Edge.mk' (SSet.yonedaEquiv f)
-  have hf_eq : f = SSet.yonedaEquiv.symm e.edge := (Equiv.symm_apply_apply SSet.yonedaEquiv f).symm
-  have hfL_eq : f ≫ L = SSet.yonedaEquiv.symm (e.map L).edge := by
-    apply SSet.yonedaEquiv.injective
-    rw [Equiv.apply_symm_apply, SSet.yonedaEquiv_comp]; rfl
-  rw [hf_eq, isEquivalenceEdge_representedEdge_iff_isIso_homotopyHomPrecompose]
-  have hy_pre : IsIso (homotopyHomPrecompose (homotopyEnrichmentEdge (e.map L))
-      (SimplicialMap.homotopyEnrichmentVertex D y)) := by
-    have h1 := hy (f ≫ L) (hL f hf)
-    rw [hfL_eq, isEquivalenceEdge_representedEdge_iff_isIso_homotopyHomPrecompose] at h1
-    exact h1
-  let := η.isIso_geometricHomMap hη (C.δ 1 (SSet.yonedaEquiv f)) y
-  let := η.isIso_geometricHomMap hη (C.δ 0 (SSet.yonedaEquiv f)) y
-  have hsq : homotopyHomPrecompose (homotopyEnrichmentEdge (e.map L))
-        (SimplicialMap.homotopyEnrichmentVertex D y) ≫
-      η.geometricHomMap (C.δ 1 (SSet.yonedaEquiv f)) y =
-      η.geometricHomMap (C.δ 0 (SSet.yonedaEquiv f)) y ≫
-      homotopyHomPrecompose (homotopyEnrichmentEdge e)
-        (SimplicialMap.homotopyEnrichmentVertex C (R.app (op ⦋0⦌) y)) :=
-    LocalizationLeftAdjoints.unitHom_precomp η e y
-  rw [← isIso_comp_left_iff (η.geometricHomMap (C.δ 0 (SSet.yonedaEquiv f)) y), ← hsq]
-  infer_instance
-
-/-- **Closed pushforwards preserve hypercomplete sheaves.**
-For any closed embedding `j : Z ↪ Y` of locally compact Hausdorff spaces, the direct image
-`j_* : Shv(ULift Z) ⟶ Shv(ULift Y)` carries hypercomplete sheaves to hypercomplete sheaves. -/
-theorem mem_hypercompletion_sheafDirectImage {Z Y : Type u} [TopologicalSpace Z]
-    [TopologicalSpace Y] [T2Space Z] [T2Space Y] [LocallyCompactSpace Z] [LocallyCompactSpace Y]
-    {j : C(Z, Y)} (hj : IsClosedEmbedding j)
-    {F : (sheavesOfSpace (ULift.{u + 1} Z) spaces.{u} : SSet.{u + 1}) _⦋0⦌}
-    (hF : F ∈ (hypercompletion (sheavesOfSpace (ULift.{u + 1} Z) spaces.{u} : SSet.{u + 1})).obj (op ⦋0⦌)) :
-    (sheafDirectImage (uliftContinuousMap.{u, u + 1} j) spaces.{u}).app (op ⦋0⦌) F ∈
-      (hypercompletion (sheavesOfSpace (ULift.{u + 1} Y) spaces.{u} : SSet.{u + 1})).obj (op ⦋0⦌) := by
-  let jU := uliftContinuousMap.{u, u + 1} j
-  have hjU : IsClosedEmbedding jU := hj.uliftMap
-  let L := sheafInverseImage (C := spaces.{u}) hasLeftExactFilteredColimits_spaces
-    admitsSmallLimits_spaces hjU.injective
-  have hAdj : IsQuasicategoryLeftAdjoint L (sheafDirectImage jU spaces.{u}) :=
-    sheafInverseImage_isLeftAdjoint hasLeftExactFilteredColimits_spaces admitsSmallLimits_spaces hjU
-  rw [mem_hypercompletion_vertex_iff] at hF ⊢
-  refine isLocal_rightAdjoint hAdj (fun f hf ↦ ?_) hF
-  change IsNConnective ⊤ (Edge.mk' (SSet.yonedaEquiv (f ≫ L)))
-  have hconn := isNConnective_top_sheafInverseImage hj hf
-  have heq : ((Edge.mk' (SSet.yonedaEquiv f)).map L).edge =
-      (Edge.mk' (SSet.yonedaEquiv (f ≫ L))).edge := (SSet.yonedaEquiv_comp f L).symm
-  exact (isNConnective_iff_of_areHomotopic (by
-    rw [heq]; exact AreHomotopic.refl _) ⊤).1 hconn
-
-/-- The range of a closed pushforward restricted to hypercomplete sheaves lies in hypercomplete
+/-- The range of a direct image functor restricted to hypercomplete sheaves lies in hypercomplete
 sheaves. -/
 private theorem range_hypercompletion_sheafDirectImage_le {Z Y : Type u} [TopologicalSpace Z]
-    [TopologicalSpace Y] [T2Space Z] [T2Space Y] [LocallyCompactSpace Z] [LocallyCompactSpace Y]
-    {j : C(Z, Y)} (hj : IsClosedEmbedding j) :
+    [TopologicalSpace Y] (j : C(Z, Y)) :
     SSet.Subcomplex.range
         (hypercompletionInclusion (sheavesOfSpace (ULift.{u + 1} Z) spaces.{u} : SSet.{u + 1}) ≫
           sheafDirectImage (uliftContinuousMap.{u, u + 1} j) spaces.{u}) ≤
       hypercompletion (sheavesOfSpace (ULift.{u + 1} Y) spaces.{u} : SSet.{u + 1}) :=
   range_le_fullSubcategory_of_vertices _ _ fun F ↦
-    (mem_hypercompletion_vertex_iff _).1 (mem_hypercompletion_sheafDirectImage hj F.property)
+    (mem_hypercompletion_vertex_iff _).1 (mem_hypercompletion_sheafDirectImage _ F.property)
 
 /-! #### Limits and final objects preserve local objects / hypercompleteness -/
 
@@ -2298,11 +2044,13 @@ private theorem yonedaEquiv_leftConePoint_arrowCone_local {K : SSet.{u + 1}}
   refine Eq.trans ?_ (uncurry_functionSpaceVertex_local _).symm
   rw [uncurry_natural_left, uncurry_curry, transformationEdge, ← Category.assoc, ← Category.assoc]
   refine congrArg (· ≫ S) (CartesianMonoidalCategory.hom_ext _ _ ?_ ?_)
-  · rw [Category.assoc, braiding_hom_fst, whiskerLeft_snd, Category.assoc, lift_fst, SSet.comp_const]
+  · rw [Category.assoc, braiding_hom_fst, whiskerLeft_snd, Category.assoc, lift_fst,
+      SSet.comp_const]
     have h : simplicialLeftConePoint.app K = SSet.const (simplicialLeftConeVertex K) :=
       SSet.yonedaEquiv.injective (SSet.yonedaEquiv_const _).symm
     exact (congrArg (snd _ _ ≫ ·) h).trans (SSet.comp_const _ _)
-  · rw [Category.assoc, braiding_hom_snd, whiskerLeft_fst, Category.assoc, lift_snd, Category.comp_id]
+  · rw [Category.assoc, braiding_hom_snd, whiskerLeft_fst, Category.assoc, lift_snd,
+      Category.comp_id]
 
 private theorem isEquivalenceEdge_transformationEdge_iff_of_isLimitDiagram_local {K : SSet.{u + 1}}
     {Q Q' : simplicialLeftCone K ⊗ (Δ[1] : SSet.{u + 1}) ⟶ spaces.{u}}
@@ -2429,7 +2177,8 @@ private theorem isEquivalenceEdge_representedEdge_iff_printedYonedaPresheaf_loca
       (SSet.categoricalEquivalences.comp_mem _ _
         (categoricalEquivalences_uliftFunctor_map
           ((categoricalEquivalences_op_iff (topologicalCoherentRealizationAdjunction.unit.app C)).2
-            (topologicalCoherentRealizationUnit_isCategoricalEquivalence C).categoricalEquivalences))
+            (topologicalCoherentRealizationUnit_isCategoricalEquivalence
+              C).categoricalEquivalences))
         (MorphismProperty.of_isIso _ _))
   let d := stdSimplex.δ.{u + 1} (0 : Fin 2)
   let b := coherentCovariantYonedaDiagram (g ≫ j) a h
@@ -2455,7 +2204,8 @@ private theorem isEquivalenceEdge_representedEdge_iff_printedYonedaPresheaf_loca
   change simplicialGeometricWeakEquivalences (sectionSpaceRestriction d p (g ≫ j)) ↔
     simplicialGeometricWeakEquivalences (sectionSpaceRestriction d pointedSpacesProjection b)
   exact (geometric_restrict_of_pullback p (g ≫ j) d).symm.trans
-    ((geometric_restrict_of_leftZigzag hP hQ (LeftFibrationCovariantZigzag.of_iso e hQ) (𝟙 _) d).trans
+    ((geometric_restrict_of_leftZigzag hP hQ (LeftFibrationCovariantZigzag.of_iso e hQ) (𝟙 _)
+      d).trans
       (geometric_restrict_of_pullback pointedSpacesProjection b d))
 
 /-- **Limits of local objects are local**: in any quasicategory `C`, if `q : K◃ ⟶ C` is a limit
@@ -2557,81 +2307,54 @@ theorem mem_hypercompletion_of_isLimitDiagram {C K : SSet.{u}} [C.Quasicategory]
   (mem_hypercompletion_vertex_iff _).2
     (isLocal_of_isLimitDiagram_local q hq fun k ↦ (mem_hypercompletion_vertex_iff _).1 (hK k))
 
-/-- Every final object of a quasicategory is hypercomplete. -/
-theorem mem_hypercompletion_of_isFinal {C : SSet.{u}} [C.Quasicategory]
-    {z : C _⦋0⦌} (hz : IsFinal C z) : z ∈ (hypercompletion C).obj (op ⦋0⦌) := by
-  rw [mem_hypercompletion_vertex_iff, isLocal_iff_nativePrecomposition]
-  intro f _
-  let p := leftJoinExtensionsProjection (SSet.const z : (Δ[0] : SSet.{u}) ⟶ C)
-  have htriv : trivialKanFibrations p := by
-    have h0 : trivialKanFibrations
-        (simplicialOvercategoryProjection (SSet.const z : (Δ[0] : SSet.{u}) ⟶ C)) :=
-      (isFinal_iff_trivialKanFibrations_simplicialOvercategoryProjection z).1 hz
-    have heq : (simplicialOvercategoryIsoShared (SSet.const z : (Δ[0] : SSet.{u}) ⟶ C)).inv ≫
-        simplicialOvercategoryProjection (SSet.const z : (Δ[0] : SSet.{u}) ⟶ C) = p := by
-      rw [← simplicialOvercategoryIsoShared_projection (SSet.const z : (Δ[0] : SSet.{u}) ⟶ C),
-        Iso.inv_hom_id_assoc]
-    rw [← heq]
-    exact (trivialKanFibrations.cancel_left_of_respectsIso _ _).2 h0
-  rw [nativePrecomposition, isIso_reverseEdgeTransport_iff_geometric p
-    (rightFibrations_leftJoinExtensionsProjection _) f]
-  have hpb1 : trivialKanFibrations (pullback.snd p f) :=
-    trivialKanFibrations.of_isPullback (IsPullback.of_hasPullback p f) htriv
-  have hpb0 : trivialKanFibrations (pullback.snd p (stdSimplex.δ (0 : Fin 2) ≫ f)) :=
-    trivialKanFibrations.of_isPullback
-      (IsPullback.of_hasPullback p (stdSimplex.δ (0 : Fin 2) ≫ f)) htriv
-  have hw1 : simplicialGeometricWeakEquivalences (pullback.snd p f) :=
-    simplicialGeometricWeakEquivalences_of_trivialKanFibrations hpb1
-  have hw0 : simplicialGeometricWeakEquivalences (pullback.snd p (stdSimplex.δ (0 : Fin 2) ≫ f)) :=
-    simplicialGeometricWeakEquivalences_of_trivialKanFibrations hpb0
-  have hδ0 : simplicialGeometricWeakEquivalences
-      (stdSimplex.δ (0 : Fin 2) : (Δ[0] : SSet.{u}) ⟶ Δ[1]) :=
-    simplicialGeometricWeakEquivalences_of_anodyneExtensions
-      (rightAnodyneExtensions_le_anodyneExtensions _ rightAnodyneExtensions_terminalEndpoint)
-  have h23 : simplicialGeometricWeakEquivalences.{u}.HasTwoOutOfThreeProperty := by
-    rw [simplicialGeometricWeakEquivalences_eq_inverseImage_isomorphisms]; infer_instance
-  refine h23.of_postcomp _ (pullback.snd p f) hw1 ?_
-  rw [edgeVertexFiberInclusion_snd p f 0]
-  exact h23.comp_mem _ _ hw0 hδ0
-
 /-! #### The proper base change square for hypercomplete sheaves -/
 
 /-- The direct image functor `π_*^∧ : Shv(Q × [0, 1])^ ⟶ Shv([0, 1])^`. -/
 def hypercompleteProperBaseChangeProj :
-    (hypercompletion (sheavesOfSpace (ULift.{u + 1} TotalSpaceU.{u}) spaces.{u} : SSet.{u + 1})).toSSet ⟶
-      (hypercompletion (sheavesOfSpace (ULift.{u + 1} IntervalU.{u}) spaces.{u} : SSet.{u + 1})).toSSet :=
+    (hypercompletion (sheavesOfSpace (ULift.{u + 1} TotalSpaceU.{u}) spaces.{u} :
+      SSet.{u + 1})).toSSet ⟶
+      (hypercompletion (sheavesOfSpace (ULift.{u + 1} IntervalU.{u}) spaces.{u} :
+        SSet.{u + 1})).toSSet :=
   SSet.Subcomplex.lift
-    (hypercompletionInclusion (sheavesOfSpace (ULift.{u + 1} TotalSpaceU.{u}) spaces.{u} : SSet.{u + 1}) ≫
+    (hypercompletionInclusion (sheavesOfSpace (ULift.{u + 1} TotalSpaceU.{u}) spaces.{u} :
+      SSet.{u + 1}) ≫
       sheafDirectImage (uliftContinuousMap.{u, u + 1} properBaseChangeProj.{u}) spaces.{u})
     (by rw [hypercompletion_sheavesOfSpace_interval_eq_top]; exact le_top)
 
 /-- The direct image functor `ψ_*^∧ : Shv(*)^ ⟶ Shv([0, 1])^`. -/
 def hypercompleteProperBaseChangeZeroIncl :
     (hypercompletion (sheavesOfSpace (ULift.{u + 1} PointU.{u}) spaces.{u} : SSet.{u + 1})).toSSet ⟶
-      (hypercompletion (sheavesOfSpace (ULift.{u + 1} IntervalU.{u}) spaces.{u} : SSet.{u + 1})).toSSet :=
+      (hypercompletion (sheavesOfSpace (ULift.{u + 1} IntervalU.{u}) spaces.{u} :
+        SSet.{u + 1})).toSSet :=
   SSet.Subcomplex.lift
-    (hypercompletionInclusion (sheavesOfSpace (ULift.{u + 1} PointU.{u}) spaces.{u} : SSet.{u + 1}) ≫
-      sheafDirectImage (uliftContinuousMap.{u, u + 1} properBaseChangeZeroIncl.{u}) spaces.{u})
+    (hypercompletionInclusion (sheavesOfSpace (ULift.{u + 1} PointU.{u}) spaces.{u} : SSet.{u + 1})
+      ≫ sheafDirectImage (uliftContinuousMap.{u, u + 1} properBaseChangeZeroIncl.{u}) spaces.{u})
     (by rw [hypercompletion_sheavesOfSpace_interval_eq_top]; exact le_top)
 
 /-- The direct image functor `π'_*^∧ : Shv(Q)^ ⟶ Shv(*)^`. -/
 def hypercompleteProperBaseChangeFiberProj :
-    (hypercompletion (sheavesOfSpace (ULift.{u + 1} HilbertCubeU.{u}) spaces.{u} : SSet.{u + 1})).toSSet ⟶
-      (hypercompletion (sheavesOfSpace (ULift.{u + 1} PointU.{u}) spaces.{u} : SSet.{u + 1})).toSSet :=
+    (hypercompletion (sheavesOfSpace (ULift.{u + 1} HilbertCubeU.{u}) spaces.{u} :
+      SSet.{u + 1})).toSSet ⟶
+      (hypercompletion (sheavesOfSpace (ULift.{u + 1} PointU.{u}) spaces.{u} : SSet.{u + 1})).toSSet
+        :=
   SSet.Subcomplex.lift
-    (hypercompletionInclusion (sheavesOfSpace (ULift.{u + 1} HilbertCubeU.{u}) spaces.{u} : SSet.{u + 1}) ≫
+    (hypercompletionInclusion (sheavesOfSpace (ULift.{u + 1} HilbertCubeU.{u}) spaces.{u} :
+      SSet.{u + 1}) ≫
       sheafDirectImage (uliftContinuousMap.{u, u + 1} properBaseChangeFiberProj.{u}) spaces.{u})
     (by rw [hypercompletion_sheavesOfSpace_point_eq_top]; exact le_top)
 
 /-- The direct image functor `ψ'_*^∧ : Shv(Q)^ ⟶ Shv(Q × [0, 1])^`, well-defined because the
 closed pushforward `ψ'_*` preserves hypercomplete sheaves. -/
 def hypercompleteProperBaseChangeFiberIncl :
-    (hypercompletion (sheavesOfSpace (ULift.{u + 1} HilbertCubeU.{u}) spaces.{u} : SSet.{u + 1})).toSSet ⟶
-      (hypercompletion (sheavesOfSpace (ULift.{u + 1} TotalSpaceU.{u}) spaces.{u} : SSet.{u + 1})).toSSet :=
+    (hypercompletion (sheavesOfSpace (ULift.{u + 1} HilbertCubeU.{u}) spaces.{u} :
+      SSet.{u + 1})).toSSet ⟶
+      (hypercompletion (sheavesOfSpace (ULift.{u + 1} TotalSpaceU.{u}) spaces.{u} :
+        SSet.{u + 1})).toSSet :=
   SSet.Subcomplex.lift
-    (hypercompletionInclusion (sheavesOfSpace (ULift.{u + 1} HilbertCubeU.{u}) spaces.{u} : SSet.{u + 1}) ≫
+    (hypercompletionInclusion (sheavesOfSpace (ULift.{u + 1} HilbertCubeU.{u}) spaces.{u} :
+      SSet.{u + 1}) ≫
       sheafDirectImage (uliftContinuousMap.{u, u + 1} properBaseChangeFiberIncl.{u}) spaces.{u})
-    (range_hypercompletion_sheafDirectImage_le isClosedEmbedding_properBaseChangeFiberIncl)
+    (range_hypercompletion_sheafDirectImage_le properBaseChangeFiberIncl)
 
 /-- The direct-image square on hypercomplete sheaves commutes strictly. -/
 theorem hypercompleteProperBaseChange_square :
@@ -2657,6 +2380,20 @@ theorem hypercompleteProperBaseChange_square :
         (uliftContinuousMap.{u, u + 1} properBaseChangeFiberProj.{u}) := by
     ext q; rfl
   rw [← sheafDirectImage_comp, ← sheafDirectImage_comp, hcomp]
+
+/-- The functor `ψ_*^∧` has a left exact left adjoint, the inverse image of hypercomplete sheaves
+along the point `0` of `[0, 1]`. -/
+theorem exists_inverseImage_hypercompleteProperBaseChangeZeroIncl :
+    ∃ L, IsQuasicategoryLeftAdjoint L hypercompleteProperBaseChangeZeroIncl.{u} ∧ IsLeftExact L :=
+  (geometricMorphismOfContinuousMap (uliftContinuousMap.{u, u + 1}
+    properBaseChangeZeroIncl.{u})).exists_inverseImage_hypercompletion (SSet.Subcomplex.lift_ι _ _)
+
+/-- The functor `ψ'_*^∧` has a left exact left adjoint, the inverse image of hypercomplete sheaves
+along the inclusion of `Q × {0}` into `Q × [0, 1]`. -/
+theorem exists_inverseImage_hypercompleteProperBaseChangeFiberIncl :
+    ∃ L, IsQuasicategoryLeftAdjoint L hypercompleteProperBaseChangeFiberIncl.{u} ∧ IsLeftExact L :=
+  (geometricMorphismOfContinuousMap (uliftContinuousMap.{u, u + 1}
+    properBaseChangeFiberIncl.{u})).exists_inverseImage_hypercompletion (SSet.Subcomplex.lift_ι _ _)
 
 end HypercompletionStability
 
@@ -2766,7 +2503,8 @@ private def sectionSpaceDiscreteNatIso (b : discreteNatSSet.{u} ⟶ spaces.{u}) 
     have hbnat := ConcreteCategory.congr_hom
       (b.naturality (SimplexCategory.const d.unop ⦋0⦌ 0).op)
       (ULift.up n : discreteNatSSet.{u} _⦋0⦌)
-    have hconst : (SSet.const (b.app (op ⦋0⦌) (ULift.up n)) : (Δ[0] : SSet.{u + 1}) ⟶ spaces.{u}).app d
+    have hconst : (SSet.const (b.app (op ⦋0⦌) (ULift.up n)) : (Δ[0] : SSet.{u + 1}) ⟶
+      spaces.{u}).app d
         ((pullback.fst _ p).app d (y n)) =
         spaces.{u}.map (SimplexCategory.const d.unop ⦋0⦌ 0).op (b.app (op ⦋0⦌) (ULift.up n)) := by
       have : (pullback.fst _ p).app d (y n) =
@@ -2828,10 +2566,12 @@ private theorem exists_homotopyEquiv_of_toKanHomotopyCategory_iso {A B : SSet.{u
   let uB : B ⟶ (toKanHomotopyCategory.obj B).obj := kanReplacementUnit.app B
   have huA : HasSimplicialHomotopyInverse uA :=
     (isIso_toKanHomotopyCategory_map_iff_of_kan uA).1
-      (isIso_toKanHomotopyCategory_map_of_anodyneExtensions (anodyneExtensions_kanReplacementUnit A))
+      (isIso_toKanHomotopyCategory_map_of_anodyneExtensions (anodyneExtensions_kanReplacementUnit
+        A))
   have huB : HasSimplicialHomotopyInverse uB :=
     (isIso_toKanHomotopyCategory_map_iff_of_kan uB).1
-      (isIso_toKanHomotopyCategory_map_of_anodyneExtensions (anodyneExtensions_kanReplacementUnit B))
+      (isIso_toKanHomotopyCategory_map_of_anodyneExtensions (anodyneExtensions_kanReplacementUnit
+        B))
   obtain ⟨rB, hrB1, hrB2⟩ := huB
   have hrB : HasSimplicialHomotopyInverse rB := ⟨uB, hrB2, hrB1⟩
   obtain ⟨g, hg_class⟩ := Quot.mk_surjective e.hom
@@ -2868,7 +2608,8 @@ private theorem isEmpty_apex_of_exists_isEmpty_factor
     (q : simplicialLeftCone discreteNatSSet.{u} ⟶ spaces.{u}) (hq : IsLimitDiagram q)
     (n : ℕ)
     (hempty : IsEmpty ((spaces.vertexEquiv
-      ((simplicialLeftConeDiagram.app discreteNatSSet.{u} ≫ q).app (op ⦋0⦌) (ULift.up n))).obj _⦋0⦌)) :
+      ((simplicialLeftConeDiagram.app discreteNatSSet.{u} ≫ q).app (op ⦋0⦌) (ULift.up n))).obj
+        _⦋0⦌)) :
     IsEmpty ((spaces.vertexEquiv (q.app (op ⦋0⦌) (simplicialLeftConeVertex _))).obj _⦋0⦌) := by
   let b := simplicialLeftConeDiagram.app discreteNatSSet.{u} ≫ q
   let A := spaces.vertexEquiv (q.app (op ⦋0⦌) (simplicialLeftConeVertex _))
@@ -3010,7 +2751,8 @@ private theorem exists_boundary_filler_apex_of_forall_factor
     let : (pointedSpaceFiber (spaces.ofKan Bn)).KanComplex := pointedSpaceFiber_kan _
     let : (pointedSpaceFiber (b.app (op ⦋0⦌) (ULift.up n))).KanComplex := pointedSpaceFiber_kan _
     let φn : UL.obj Bn.obj ⟶ pointedSpaceFiber (b.app (op ⦋0⦌) (ULift.up n)) :=
-      liftedSpaceToPointedFiber Bn ≫ eqToHom (congrArg pointedSpaceFiber (spaces.ofKan_vertexEquiv _))
+      liftedSpaceToPointedFiber Bn ≫ eqToHom (congrArg pointedSpaceFiber (spaces.ofKan_vertexEquiv
+        _))
     have hφn : HasSimplicialHomotopyInverse φn := by
       have h1 := liftedSpaceToPointedFiber_inverse Bn
       have := (isIso_toKanHomotopyCategory_map_iff_of_kan _).2 h1
@@ -3095,7 +2837,7 @@ theorem mem_hypercompletion_stagePushforward (n : ℕ) :
     stagePushforward.{u} n ∈
       (hypercompletion (sheavesOfSpace (ULift.{u + 1} TotalSpaceU.{u}) spaces.{u} :
         SSet.{u + 1})).obj (op ⦋0⦌) :=
-  mem_hypercompletion_sheafDirectImage (isClosedEmbedding_stageEmbedding.{u} n)
+  mem_hypercompletion_sheafDirectImage _
     (by rw [hypercompletion_sheavesOfSpace_unitCube_eq_top (n + 1)]; trivial)
 
 /-- Limit cone defining the countable product `G = ∏_{n : ℕ} (stageEmbedding n)_* (stageSheaf n)`
@@ -3108,11 +2850,13 @@ private def counterexampleLimitCone :
 private theorem counterexampleLimitCone_base :
     simplicialLeftConeDiagram.app discreteNatSSet.{u} ≫ counterexampleLimitCone.{u} =
       discreteNatDiagram stagePushforward.{u} :=
-  (exists_limitDiagram_sheavesOfSpace_spaces (discreteNatDiagram stagePushforward.{u})).choose_spec.1
+  (exists_limitDiagram_sheavesOfSpace_spaces (discreteNatDiagram
+    stagePushforward.{u})).choose_spec.1
 
 private theorem isLimitDiagram_counterexampleLimitCone :
     IsLimitDiagram counterexampleLimitCone.{u} :=
-  (exists_limitDiagram_sheavesOfSpace_spaces (discreteNatDiagram stagePushforward.{u})).choose_spec.2.1
+  (exists_limitDiagram_sheavesOfSpace_spaces (discreteNatDiagram
+    stagePushforward.{u})).choose_spec.2.1
 
 /-- **The counterexample sheaf `G = ∏_{n : ℕ} (stageEmbedding n)_* (stageSheaf n)`** in
 `Shv(ULift (Q × [0, 1]))` for HTT Counterexample 6.5.4.2. -/
@@ -3134,7 +2878,8 @@ theorem mem_hypercompletion_counterexampleSheaf :
   rw [SimplexCategory.const_eq_id, op_id, CategoryTheory.Functor.map_id]
   exact mem_hypercompletion_stagePushforward k.down
 
-/-- Evaluating the product limit cone at any open `U ⊆ Q × [0, 1]` yields a limit cone in `spaces`. -/
+/-- Evaluating the product limit cone at any open `U ⊆ Q × [0, 1]` yields a limit cone in `spaces`.
+-/
 private theorem isLimitDiagram_counterexample_eval
     (U : Opens (ULift.{u + 1} TotalSpaceU.{u})) :
     IsLimitDiagram (counterexampleLimitCone.{u} ≫ sheafEvaluation spaces.{u} U) :=
@@ -3185,6 +2930,34 @@ private theorem isEmpty_counterexampleSheaf_strip {ε : ℝ} (hε : 0 < ε) :
       sheafValue counterexampleSheaf.{u} (stripOpen.{u} ε) :=
     sheafEvaluation_app_vertex counterexampleSheaf.{u} (stripOpen.{u} ε)
   rwa [hapex] at hlimEmpty
+
+/-- `counterexampleSheaf` has no sections over any open neighborhood of `Q × {0}`. Its restriction
+to
+`Q × {0}` is `∞`-connective by `isNConnective_top_sheafInverseImage_counterexampleSheaf`. -/
+theorem isEmpty_sheafSections_counterexampleSheaf (U : Opens (ULift.{u + 1} TotalSpaceU.{u}))
+    (hU : ∀ q, uliftContinuousMap.{u, u + 1} properBaseChangeFiberIncl.{u} q ∈ U) :
+    IsEmpty ((sheafSections counterexampleSheaf.{u} U) _⦋0⦌) := by
+  -- By compactness of `Q`, the neighborhood contains a strip.
+  let K : Set TotalSpaceU.{u} := (ULift.up ⁻¹' (U : Set (ULift.{u + 1} TotalSpaceU.{u})))ᶜ
+  have hK : IsClosed K := (U.isOpen.preimage continuous_uliftUp).isClosed_compl
+  have hπ := isProperMap_properBaseChangeProj.{u}.isClosedMap K hK
+  have hopen : IsOpen (Set.ofPred fun t : unitInterval ↦
+      ULift.up t ∉ properBaseChangeProj.{u} '' K) :=
+    hπ.isOpen_compl.preimage continuous_uliftUp
+  obtain ⟨ε, hε, hball⟩ := Metric.isOpen_iff.1 hopen (0 : unitInterval) <| by
+    rintro ⟨⟨q, t⟩, hx, ht⟩
+    obtain rfl : t = ULift.up 0 := ht
+    exact hx (hU (ULift.up q))
+  have hle : stripOpen.{u} ε ≤ U := by
+    intro p hp
+    by_contra h
+    have hb : p.down.2.down ∈ Metric.ball (0 : unitInterval) ε := by
+      rw [Metric.mem_ball, Subtype.dist_eq, Real.dist_eq,
+        show ((0 : unitInterval) : ℝ) = 0 from rfl, sub_zero, abs_of_nonneg p.down.2.down.2.1]
+      exact hp
+    exact hball hb ⟨p.down, h, rfl⟩
+  exact ⟨fun s ↦ (isEmpty_counterexampleSheaf_strip.{u} hε).false
+    ((sheafSectionsRestriction counterexampleSheaf.{u} hle).app (op ⦋0⦌) s)⟩
 
 /-- Every open neighborhood `V` of `0` in `[0, 1]` yields empty sections of `π_* G` over `V`. -/
 private theorem isEmpty_pushforward_counterexampleSheaf_nhds
@@ -3237,7 +3010,8 @@ private theorem not_isFinal_sheafInverseImage_zero_pushforward :
   let j0U := uliftContinuousMap.{u, u + 1} j0
   let L0 := sheafInverseImage (C := spaces.{u}) hasLeftExactFilteredColimits_spaces
     admitsSmallLimits_spaces (show Function.Injective j0U from hj0.uliftMap.injective)
-  let pG := (sheafDirectImage (uliftContinuousMap.{u, u + 1} properBaseChangeProj.{u}) spaces.{u}).app
+  let pG := (sheafDirectImage (uliftContinuousMap.{u, u + 1} properBaseChangeProj.{u})
+    spaces.{u}).app
     (op ⦋0⦌) counterexampleSheaf.{u}
   obtain ⟨tI, htI⟩ := exists_isFinal_sheavesOfSpace (ULift.{u + 1} IntervalU.{u})
     ⟨_, isFinal_onePointSpace⟩
@@ -3291,7 +3065,8 @@ private theorem not_isFinal_sheafInverseImage_zero_pushforward :
     rw [SSet.yonedaEquiv_comp, Equiv.apply_symm_apply, Equiv.apply_symm_apply]; rfl
   rw [hL, hR] at hedge
   have hsurj_0 := (surjective_mapπ₀_iff_of_areHomotopic hedge).1 hsurj_pt
-  -- Contradict `isEmpty_pushforward_counterexampleSheaf_nhds` via `surjective_mapπ₀_stalk_iff_local`!
+  -- Contradict `isEmpty_pushforward_counterexampleSheaf_nhds` via
+  -- `surjective_mapπ₀_stalk_iff_local`!
   have hfinTop : IsFinal spaces.{u} (sheafValue tI ⊤) := by
     have h := (isFinal_sheavesOfSpace_iff ⟨_, isFinal_onePointSpace⟩ tI).1 htI ⊤
     rwa [sheafEvaluation_app_vertex] at h
@@ -3304,7 +3079,8 @@ private theorem not_isFinal_sheafInverseImage_zero_pushforward :
   obtain ⟨v, -⟩ := π₀.mk_surjective a
   exact (isEmpty_pushforward_counterexampleSheaf_nhds W h0W).false v
 
-/-! #### Property 2: Uniform local boundary fillers along `Q × {0}` and `∞`-connectivity of `ψ'^* G` -/
+/-! #### Property 2: Uniform local boundary fillers along `Q × {0}` and `∞`-connectivity of `ψ'^* G`
+-/
 
 /-- Every open neighborhood of `(z, 0)` in `Q × [0, 1]` contains a product box
 `(∏_{i < M} J_i × ∏_{i ≥ M} [0, 1]) × [0, ε)` with `k + 1 ≤ M` and `0 < ε < 1 / (M + 1)`. -/
@@ -3337,7 +3113,8 @@ private theorem exists_box_strip_subset (k : ℕ) (z : ULift.{u + 1} HilbertCube
     by_cases hi : i.1 ∈ S
     · obtain ⟨J, hzJ, hJu⟩ := exists_basicUnitInterval_subset (hu_open i.1 hi).1 (hu_open i.1 hi).2
       exact ⟨J, hzJ, fun _ ↦ hJu⟩
-    · obtain ⟨J, hzJ, _⟩ := exists_basicUnitInterval_subset isOpen_univ (Set.mem_univ (z.down.down i.1))
+    · obtain ⟨J, hzJ, _⟩ := exists_basicUnitInterval_subset isOpen_univ (Set.mem_univ (z.down.down
+        i.1))
       exact ⟨J, hzJ, fun h ↦ (hi h).elim⟩
   choose J hzJ hJu using hJ_exists
   obtain ⟨δ, hδ, hball⟩ := Metric.isOpen_iff.1 hW₂ (0 : unitInterval) h0W₂
@@ -3358,17 +3135,20 @@ private theorem exists_box_strip_subset (k : ℕ) (z : ULift.{u + 1} HilbertCube
     exact lt_of_lt_of_le hpε (min_le_left _ _)
   exact hWsub (Set.mk_mem_prod hp1 hp2)
 
-/-- Helper transporting boundary fillers on the apex of `counterexampleLimitCone ≫ sheafEvaluation U'`
+/-- Helper transporting boundary fillers on the apex of `counterexampleLimitCone ≫ sheafEvaluation
+U'`
 directly to `sheafSections counterexampleSheaf U'`. -/
 private theorem exists_counterexampleSheaf_boundary_filler_of_factors (k : ℕ)
     (U' : Opens (ULift.{u + 1} TotalSpaceU.{u}))
     (hfill : ∀ (n : ℕ)
       (gn : (∂Δ[k] : SSet.{u}) ⟶ (spaces.vertexEquiv
         ((simplicialLeftConeDiagram.app discreteNatSSet.{u} ≫
-          (counterexampleLimitCone.{u} ≫ sheafEvaluation spaces.{u} U')).app (op ⦋0⦌) (ULift.up n))).obj),
+          (counterexampleLimitCone.{u} ≫ sheafEvaluation spaces.{u} U')).app (op ⦋0⦌) (ULift.up
+            n))).obj),
       ∃ h : (Δ[k] : SSet.{u}) ⟶ (spaces.vertexEquiv
         ((simplicialLeftConeDiagram.app discreteNatSSet.{u} ≫
-          (counterexampleLimitCone.{u} ≫ sheafEvaluation spaces.{u} U')).app (op ⦋0⦌) (ULift.up n))).obj,
+          (counterexampleLimitCone.{u} ≫ sheafEvaluation spaces.{u} U')).app (op ⦋0⦌) (ULift.up
+            n))).obj,
         (SSet.boundary k).ι ≫ h = gn)
     (g : (∂Δ[k] : SSet.{u}) ⟶ sheafSections counterexampleSheaf.{u} U') :
     ∃ h : (Δ[k] : SSet.{u}) ⟶ sheafSections counterexampleSheaf.{u} U',
@@ -3456,7 +3236,8 @@ private theorem exists_counterexampleSheaf_local_boundary_filler (k : ℕ)
         exact h1 i
     have hsecEq : (spaces.vertexEquiv
         ((simplicialLeftConeDiagram.app discreteNatSSet.{u} ≫
-          (counterexampleLimitCone.{u} ≫ sheafEvaluation spaces.{u} U')).app (op ⦋0⦌) (ULift.up n))).obj =
+          (counterexampleLimitCone.{u} ≫ sheafEvaluation spaces.{u} U')).app (op ⦋0⦌) (ULift.up
+            n))).obj =
         sheafSections (stageSheaf.{u} n) (liftedCubeOpenBox.{u} hM J) := by
       rw [hfac, hpre]
     obtain ⟨h', hh'⟩ := exists_stageSheaf_box_filler hM hkM J (gn ≫ eqToHom hsecEq)
@@ -3474,7 +3255,8 @@ private theorem exists_counterexampleSheaf_local_boundary_filler (k : ℕ)
       exact hn hlt
     have hfin : IsFinal spaces.{u}
         ((simplicialLeftConeDiagram.app discreteNatSSet.{u} ≫
-          (counterexampleLimitCone.{u} ≫ sheafEvaluation spaces.{u} U')).app (op ⦋0⦌) (ULift.up n)) := by
+          (counterexampleLimitCone.{u} ≫ sheafEvaluation spaces.{u} U')).app (op ⦋0⦌) (ULift.up n))
+            := by
       rw [hfac, hpre]
       exact (isSheaf_sheafDiagram (stageSheaf.{u} n)).isFinal_bot
     exact exists_boundary_filler_of_isFinal_spaces hfin k gn
@@ -3525,7 +3307,8 @@ private theorem sheafSectionsRestriction_sheafOpenRestriction {V Y : Type (u + 1
     simp
   exact (hofEq _ _ _).trans (congrArg (eqToHom _ ≫ ·) (congrArg (fun e ↦ (spacesHom e).hom) hedge))
 
-/-- **Local boundary fillers of `counterexampleSheaf` throughout the open strip `Q × [0, 1/(k+2))`**:
+/-- **Local boundary fillers of `counterexampleSheaf` throughout the open strip `Q × [0,
+1/(k+2))`**:
 For any `k : ℕ`, any `r ≤ k`, any point `x ∈ Q × [0, 1/(k+2))`, any open `U ∋ x`, and any
 `g : ∂Δ[r] ⟶ G(U)`, there is an open `U' ≤ U` containing `x` over which `g` extends to `Δ[r]`. -/
 private theorem exists_counterexampleSheaf_local_boundary_filler_strip {k r : ℕ} (hrk : r ≤ k)
@@ -3538,7 +3321,8 @@ private theorem exists_counterexampleSheaf_local_boundary_filler_strip {k r : �
       ∃ h : (Δ[r] : SSet.{u}) ⟶ sheafSections counterexampleSheaf.{u} U',
         (SSet.boundary r).ι ≫ h = g ≫ sheafSectionsRestriction counterexampleSheaf.{u} hU'U := by
   by_cases ht0 : (x.down.2.down : ℝ) = 0
-  · have hx_eq : x = uliftContinuousMap.{u, u + 1} properBaseChangeFiberIncl.{u} (ULift.up x.down.1) := by
+  · have hx_eq : x = uliftContinuousMap.{u, u + 1} properBaseChangeFiberIncl.{u} (ULift.up x.down.1)
+      := by
       apply ULift.ext
       refine Prod.ext rfl (ULift.ext (Subtype.ext ht0))
     rw [hx_eq] at hxU ⊢
@@ -3587,7 +3371,8 @@ private theorem exists_counterexampleSheaf_local_boundary_filler_strip {k r : �
         Set.ofPred fun p ↦ ULift.up (ULift.up p.1, ULift.up p.2) ∈ U
       have hU0 : IsOpen U0 :=
         U.isOpen.preimage (continuous_uliftUp.comp
-          ((continuous_uliftUp.comp continuous_fst).prodMk (continuous_uliftUp.comp continuous_snd)))
+          ((continuous_uliftUp.comp continuous_fst).prodMk (continuous_uliftUp.comp
+            continuous_snd)))
       rw [isOpen_prod_iff] at hU0
       obtain ⟨W₁, W₂, hW₁, hW₂, hxW₁, hxW₂, hWsub⟩ := hU0 x.down.1.down x.down.2.down hxU
       rw [isOpen_pi_iff] at hW₁
@@ -3697,16 +3482,19 @@ private theorem exists_counterexampleSheaf_local_boundary_filler_strip {k r : �
               exact hδ_pos
         have hsecEq : (spaces.vertexEquiv
             ((simplicialLeftConeDiagram.app discreteNatSSet.{u} ≫
-              (counterexampleLimitCone.{u} ≫ sheafEvaluation spaces.{u} U')).app (op ⦋0⦌) (ULift.up n))).obj =
+              (counterexampleLimitCone.{u} ≫ sheafEvaluation spaces.{u} U')).app (op ⦋0⦌) (ULift.up
+                n))).obj =
             sheafSections (stageSheaf.{u} n) (liftedCubeOpenBox.{u} (le_refl (n + 1)) J) := by
           rw [hfac, hpre]
-        obtain ⟨h', hh'⟩ := exists_stageSheaf_box_filler (le_refl (n + 1)) hrM J (gn ≫ eqToHom hsecEq)
+        obtain ⟨h', hh'⟩ := exists_stageSheaf_box_filler (le_refl (n + 1)) hrM J (gn ≫ eqToHom
+          hsecEq)
         refine ⟨h' ≫ eqToHom hsecEq.symm, ?_⟩
         calc (SSet.boundary r).ι ≫ h' ≫ eqToHom hsecEq.symm
             = ((SSet.boundary r).ι ≫ h') ≫ eqToHom hsecEq.symm := (Category.assoc _ _ _).symm
           _ = (gn ≫ eqToHom hsecEq) ≫ eqToHom hsecEq.symm := by rw [hh']
           _ = gn := by rw [Category.assoc, eqToHom_trans, eqToHom_refl, Category.comp_id]
-      · have hpre : preimageOpens (uliftContinuousMap.{u, u + 1} (stageEmbedding.{u} n)) U' = ⊥ := by
+      · have hpre : preimageOpens (uliftContinuousMap.{u, u + 1} (stageEmbedding.{u} n)) U' = ⊥ :=
+          by
           ext y
           change ((_ ∧ _) ∧ abs (1 / (n + 1 : ℝ) - (x.down.2.down : ℝ)) < δ) ↔ False
           refine iff_false_intro ?_
@@ -3721,7 +3509,8 @@ private theorem exists_counterexampleSheaf_local_boundary_filler_strip {k r : �
           exact hnn₀ (Nat.succ.inj hnat)
         have hfin : IsFinal spaces.{u}
             ((simplicialLeftConeDiagram.app discreteNatSSet.{u} ≫
-              (counterexampleLimitCone.{u} ≫ sheafEvaluation spaces.{u} U')).app (op ⦋0⦌) (ULift.up n)) := by
+              (counterexampleLimitCone.{u} ≫ sheafEvaluation spaces.{u} U')).app (op ⦋0⦌) (ULift.up
+                n)) := by
           rw [hfac, hpre]
           exact (isSheaf_sheafDiagram (stageSheaf.{u} n)).isFinal_bot
         exact exists_boundary_filler_of_isFinal_spaces hfin r gn
@@ -3791,7 +3580,8 @@ private theorem exists_counterexampleSheaf_local_boundary_filler_strip {k r : �
         rw [stagePushforward, sheafValue_sheafDirectImage]
       have hfin : IsFinal spaces.{u}
           ((simplicialLeftConeDiagram.app discreteNatSSet.{u} ≫
-            (counterexampleLimitCone.{u} ≫ sheafEvaluation spaces.{u} U')).app (op ⦋0⦌) (ULift.up n)) := by
+            (counterexampleLimitCone.{u} ≫ sheafEvaluation spaces.{u} U')).app (op ⦋0⦌) (ULift.up
+              n)) := by
         rw [hfac, hpre_bot n]
         exact (isSheaf_sheafDiagram (stageSheaf.{u} n)).isFinal_bot
       exact exists_boundary_filler_of_isFinal_spaces hfin r gn
@@ -3890,7 +3680,8 @@ theorem isNConnective_top_sheafInverseImage_counterexampleSheaf
             sheafSectionsRestriction counterexampleSheaf.{u} h2 := by
         rintro A _ C h1 h2 rfl; simp
       have hcancel : g ≫ sheafSectionsRestriction (Rk.app (op ⦋0⦌) counterexampleSheaf.{u}) hO'V ≫
-          eqToHom hsecO' = g ≫ eqToHom hsecV ≫ sheafSectionsRestriction counterexampleSheaf.{u} hU'V := by
+          eqToHom hsecO' = g ≫ eqToHom hsecV ≫ sheafSectionsRestriction counterexampleSheaf.{u} hU'V
+            := by
         have h1 : eqToHom hsecO' =
             eqToHom (congrArg (fun z ↦ (spaces.vertexEquiv z).obj)
               (sheafValue_sheafOpenRestriction hukU counterexampleSheaf.{u} O')) ≫
@@ -3933,7 +3724,8 @@ theorem isNConnective_top_sheafInverseImage_counterexampleSheaf
         (Lk.app (op ⦋0⦌) (Rk.app (op ⦋0⦌) t)) := hLex_jk.isFinal_image htWk
     exact (isNConnective_iff_of_isFinal htLk htL' eQ ((f.map Rk).map Lk) (f.map L')
       ((k : WithTop ℕ) : WithBot (WithTop ℕ))).1 hconn_Lk
-  refine (isNConnective_coe_iff (f.map L') ⊤).2 ⟨((isNConnective_coe_iff (f.map L') 0).1 (hconn_k 0)).1,
+  refine (isNConnective_coe_iff (f.map L') ⊤).2 ⟨((isNConnective_coe_iff (f.map L') 0).1 (hconn_k
+    0)).1,
     fun k _ ↦ ?_⟩
   exact ((isNConnective_coe_iff (f.map L') (k + 1 : ℕ)).1 (hconn_k (k + 1))).2 k
     (WithTop.coe_lt_coe.2 (Nat.lt_succ_self k))
@@ -3969,11 +3761,24 @@ private def equivalenceOfIsIso {X Y : SSet.{u}} (f : X ⟶ Y) [IsIso f] :
       functor_unitIso_comp := fun A ↦ by
         simp only [eqToIso.hom, eqToHom_app, eqToHom_map, eqToHom_trans, eqToHom_refl] }
 
-/-- **HTT Counterexample 6.5.4.2**: The proper base change square for hypercomplete sheaves of
-spaces on `Q × [0, 1] ⟶ [0, 1]` along `0 : * ↪ [0, 1]` is **not** left adjointable. -/
-theorem not_isLeftAdjointableSquare_hypercompletion_sheafDirectImage :
-    ¬ IsLeftAdjointableSquare (strictSquareIso hypercompleteProperBaseChange_square.{u}) := by
-  rintro ⟨qL, q'L, adj, adj', hIso⟩
+/-- **HTT Counterexample 6.5.4.2, at one object.** There is a hypercomplete sheaf `G` on
+`Q × [0, 1]` with a universal morphism `v : G ⟶ ψ'_* E`, so that `E` is the inverse image `ψ'^* G`
+of
+hypercomplete sheaves, such that the base change map `ψ^* π_* G ⟶ π'_* E` is not an equivalence. The
+statement does not use the existence of `ψ'^*` on all objects. -/
+theorem exists_hypercomplete_baseChange_not_isIso :
+    ∃ (G : (hypercompletion (sheavesOfSpace (ULift.{u + 1} TotalSpaceU.{u}) spaces.{u} :
+          SSet.{u + 1})).toSSet.HomotopyCategory)
+      (E : (hypercompletion (sheavesOfSpace (ULift.{u + 1} HilbertCubeU.{u}) spaces.{u} :
+          SSet.{u + 1})).toSSet.HomotopyCategory)
+      (v : G ⟶ (SSet.mapHomotopyCategory hypercompleteProperBaseChangeFiberIncl.{u}).obj E),
+      (∀ H, Function.Bijective fun w : E ⟶ H ↦
+        v ≫ (SSet.mapHomotopyCategory hypercompleteProperBaseChangeFiberIncl.{u}).map w) ∧
+      (∃ qL, Nonempty (qL ⊣ SSet.mapHomotopyCategory hypercompleteProperBaseChangeZeroIncl.{u})) ∧
+      ∀ (qL) (adj : qL ⊣ SSet.mapHomotopyCategory hypercompleteProperBaseChangeZeroIncl.{u}),
+        ¬ IsIso ((adj.homEquiv _ _).symm
+          ((SSet.mapHomotopyCategory hypercompleteProperBaseChangeProj.{u}).map v ≫
+            (strictSquareIso hypercompleteProperBaseChange_square.{u}).hom.app E)) := by
   let ShX := (sheavesOfSpace (ULift.{u + 1} TotalSpaceU.{u}) spaces.{u} : SSet.{u + 1})
   let ShI := (sheavesOfSpace (ULift.{u + 1} IntervalU.{u}) spaces.{u} : SSet.{u + 1})
   let ShQ := (sheavesOfSpace (ULift.{u + 1} HilbertCubeU.{u}) spaces.{u} : SSet.{u + 1})
@@ -3984,7 +3789,8 @@ theorem not_isLeftAdjointableSquare_hypercompletion_sheafDirectImage :
   let iP := hypercompletionInclusion ShP
   let G_hyp : (hypercompletion ShX).toSSet _⦋0⦌ :=
     ⟨counterexampleSheaf.{u}, mem_hypercompletion_counterexampleSheaf.{u}⟩
-  -- Step 1: Show `q'L (G_hyp)` is final in `hShv(Q)^`, hence `π'_*^∧ (q'L (G_hyp))` is final in `hShv(*)`.
+  -- Step 1: Show `q'L (G_hyp)` is final in `hShv(Q)^`, hence `π'_*^∧ (q'L (G_hyp))` is final in
+  -- `hShv(*)`.
   obtain ⟨tX, htX⟩ := exists_isFinal_sheavesOfSpace (ULift.{u + 1} TotalSpaceU.{u})
     ⟨_, isFinal_onePointSpace⟩
   obtain ⟨fGRaw, h1G, h0G⟩ := htX.exists_hom counterexampleSheaf.{u}
@@ -4066,120 +3872,6 @@ theorem not_isLeftAdjointableSquare_hypercompletion_sheafDirectImage :
         eqToHom (hH_eq H).symm = homMk (fG.map L') ≫ g
     rw [pointOrdinary_precompose, pointOrdinary_edge, Equiv.apply_symm_apply,
       Category.assoc, Category.assoc, eqToHom_trans, eqToHom_refl, Category.comp_id]
-  let ψ (H : (hypercompletion ShQ).toSSet.HomotopyCategory) :
-      (q'L.obj (SSet.HomotopyCategory.mk G_hyp) ⟶ H) ≃
-        (SSet.HomotopyCategory.mk (L'.app (op ⦋0⦌) counterexampleSheaf.{u}) ⟶
-          (SSet.mapHomotopyCategory iQ).obj H) :=
-    (adj'.homEquiv (SSet.HomotopyCategory.mk G_hyp) H).trans
-      ((ffX.homEquiv (X := SSet.HomotopyCategory.mk G_hyp)
-          (Y := (SSet.mapHomotopyCategory hypercompleteProperBaseChangeFiberIncl.{u}).obj H)).trans
-        ((Iso.homCongr (Iso.refl _) (hcomm_ψ'_ho.app H)).trans
-          (adj'_ord.homEquiv (SSet.HomotopyCategory.mk counterexampleSheaf.{u})
-            ((SSet.mapHomotopyCategory iQ).obj H)).symm))
-  have hψ_apply (H : (hypercompletion ShQ).toSSet.HomotopyCategory)
-      (w : q'L.obj (SSet.HomotopyCategory.mk G_hyp) ⟶ H) :
-      ψ H w = (adj'_ord.homEquiv (SSet.HomotopyCategory.mk counterexampleSheaf.{u})
-          ((SSet.mapHomotopyCategory iQ).obj H)).symm
-        (((SSet.mapHomotopyCategory iX).map (adj'.homEquiv (SSet.HomotopyCategory.mk G_hyp) H w)) ≫
-          hcomm_ψ'_ho.hom.app H) := by
-    change (adj'_ord.homEquiv (SSet.HomotopyCategory.mk counterexampleSheaf.{u})
-        ((SSet.mapHomotopyCategory iQ).obj H)).symm
-      (𝟙 _ ≫ (SSet.mapHomotopyCategory iX).map (adj'.homEquiv (SSet.HomotopyCategory.mk G_hyp) H w) ≫
-        hcomm_ψ'_ho.hom.app H) = _
-    rw [Category.id_comp]
-  let Φ (H : (hypercompletion ShQ).toSSet.HomotopyCategory) :
-      (q'L.obj (SSet.HomotopyCategory.mk G_hyp) ⟶ H) ≃
-        (SSet.HomotopyCategory.mk tQ_hyp ⟶ H) :=
-    (ψ H).trans ((preIso H).symm.trans
-      (ffQ.homEquiv (X := SSet.HomotopyCategory.mk tQ_hyp) (Y := H)).symm)
-  have hΦ_spec (H : (hypercompletion ShQ).toSSet.HomotopyCategory)
-      (w : q'L.obj (SSet.HomotopyCategory.mk G_hyp) ⟶ H) :
-      homMk (fG.map L') ≫ (SSet.mapHomotopyCategory iQ).map (Φ H w) = ψ H w := by
-    have h1 : (SSet.mapHomotopyCategory iQ).map (Φ H w) = (preIso H).symm (ψ H w) := by
-      change (ffQ.homEquiv (X := SSet.HomotopyCategory.mk tQ_hyp) (Y := H))
-        ((ffQ.homEquiv (X := SSet.HomotopyCategory.mk tQ_hyp) (Y := H)).symm ((preIso H).symm (ψ H w))) = _
-      exact Equiv.apply_symm_apply _ _
-    rw [← hpreIso_apply H ((SSet.mapHomotopyCategory iQ).map (Φ H w)), h1, Equiv.apply_symm_apply]
-  have hΦ_nat {H₁ H₂ : (hypercompletion ShQ).toSSet.HomotopyCategory}
-      (α : H₁ ⟶ H₂) (u : q'L.obj (SSet.HomotopyCategory.mk G_hyp) ⟶ H₁) :
-      Φ H₂ (u ≫ α) = Φ H₁ u ≫ α := by
-    apply (ffQ.homEquiv (X := SSet.HomotopyCategory.mk tQ_hyp) (Y := H₂)).injective
-    apply (preIso H₂).injective
-    let lhs : SSet.HomotopyCategory.mk tQ ⟶ (SSet.mapHomotopyCategory iQ).obj H₂ :=
-      (SSet.mapHomotopyCategory iQ).map (Φ H₂ (u ≫ α))
-    let rhs : SSet.HomotopyCategory.mk tQ ⟶ (SSet.mapHomotopyCategory iQ).obj H₂ :=
-      (SSet.mapHomotopyCategory iQ).map (Φ H₁ u ≫ α)
-    change preIso H₂ lhs = preIso H₂ rhs
-    rw [hpreIso_apply H₂ lhs, hpreIso_apply H₂ rhs]
-    change homMk (fG.map L') ≫ (SSet.mapHomotopyCategory iQ).map (Φ H₂ (u ≫ α)) =
-      homMk (fG.map L') ≫ (SSet.mapHomotopyCategory iQ).map (Φ H₁ u ≫ α)
-    refine (hΦ_spec H₂ (u ≫ α)).trans ?_
-    refine Eq.trans ?_ (congrArg (homMk (fG.map L') ≫ ·)
-      ((SSet.mapHomotopyCategory iQ).map_comp (Φ H₁ u) α).symm)
-    refine Eq.trans ?_ (Category.assoc (homMk (fG.map L'))
-      ((SSet.mapHomotopyCategory iQ).map (Φ H₁ u)) ((SSet.mapHomotopyCategory iQ).map α))
-    rw [hΦ_spec H₁ u, hψ_apply H₂ (u ≫ α), hψ_apply H₁ u]
-    refine (congrArg (adj'_ord.homEquiv (SSet.HomotopyCategory.mk counterexampleSheaf.{u})
-        ((SSet.mapHomotopyCategory iQ).obj H₂)).symm ?_).trans
-      (adj'_ord.homEquiv_naturality_right_symm
-        (((SSet.mapHomotopyCategory iX).map (adj'.homEquiv (SSet.HomotopyCategory.mk G_hyp) H₁ u)) ≫
-          hcomm_ψ'_ho.hom.app H₁)
-        ((SSet.mapHomotopyCategory iQ).map α))
-    rw [adj'.homEquiv_naturality_right, Functor.map_comp]
-    have hnat : (SSet.mapHomotopyCategory iX).map
-        ((SSet.mapHomotopyCategory hypercompleteProperBaseChangeFiberIncl.{u}).map α) ≫
-        hcomm_ψ'_ho.hom.app H₂ =
-        hcomm_ψ'_ho.hom.app H₁ ≫
-          (SSet.mapHomotopyCategory (sheafDirectImage (uliftContinuousMap.{u, u + 1} j') spaces.{u})).map
-            ((SSet.mapHomotopyCategory iQ).map α) :=
-      hcomm_ψ'_ho.hom.naturality α
-    exact (Category.assoc _ _ _).trans
-      ((congrArg (_ ≫ ·) hnat).trans (Category.assoc _ _ _).symm)
-  let fQ : q'L.obj (SSet.HomotopyCategory.mk G_hyp) ⟶ SSet.HomotopyCategory.mk tQ_hyp :=
-    (Φ (SSet.HomotopyCategory.mk tQ_hyp)).symm (𝟙 _)
-  let gQ : SSet.HomotopyCategory.mk tQ_hyp ⟶ q'L.obj (SSet.HomotopyCategory.mk G_hyp) :=
-    Φ (q'L.obj (SSet.HomotopyCategory.mk G_hyp)) (𝟙 _)
-  have hfQ_eq : Φ (SSet.HomotopyCategory.mk tQ_hyp) fQ = 𝟙 _ :=
-    Equiv.apply_symm_apply (Φ (SSet.HomotopyCategory.mk tQ_hyp)) (𝟙 _)
-  let eQ' : q'L.obj (SSet.HomotopyCategory.mk G_hyp) ≅ SSet.HomotopyCategory.mk tQ_hyp :=
-    { hom := fQ
-      inv := gQ
-      hom_inv_id := by
-        apply (Φ (q'L.obj (SSet.HomotopyCategory.mk G_hyp))).injective
-        rw [hΦ_nat gQ fQ, hfQ_eq, Category.id_comp]
-      inv_hom_id := by
-        have h := hΦ_nat fQ (𝟙 (q'L.obj (SSet.HomotopyCategory.mk G_hyp)))
-        rw [Category.id_comp, hfQ_eq] at h
-        exact h.symm }
-  -- Step 2: Push `q'L G_hyp ≅ tQ_hyp` along `π'_*^∧ ≫ iP` to see the RHS is final in `Shv(ULift *)`.
-  have hcomm_π' : hypercompleteProperBaseChangeFiberProj.{u} ≫ iP =
-      iQ ≫ sheafDirectImage (uliftContinuousMap.{u, u + 1} properBaseChangeFiberProj.{u}) spaces.{u} :=
-    SSet.Subcomplex.lift_ι _ _
-  have hcomm_π'_ho :
-      SSet.mapHomotopyCategory hypercompleteProperBaseChangeFiberProj.{u} ⋙
-        SSet.mapHomotopyCategory iP ≅
-      SSet.mapHomotopyCategory iQ ⋙
-        SSet.mapHomotopyCategory
-          (sheafDirectImage (uliftContinuousMap.{u, u + 1} properBaseChangeFiberProj.{u}) spaces.{u}) :=
-    strictSquareIso hcomm_π'
-  let tP : ShP _⦋0⦌ :=
-    (sheafDirectImage (uliftContinuousMap.{u, u + 1} properBaseChangeFiberProj.{u}) spaces.{u}).app
-      (op ⦋0⦌) tQ
-  have htP : IsFinal ShP tP := by
-    refine (isFinal_sheavesOfSpace_iff ⟨_, isFinal_onePointSpace⟩ tP).2 fun V ↦ ?_
-    rw [sheafEvaluation_app_vertex]
-    change IsFinal spaces.{u} (sheafValue tP V)
-    rw [sheafValue_sheafDirectImage]
-    have h := (isFinal_sheavesOfSpace_iff ⟨_, isFinal_onePointSpace⟩ tQ).1 htQ
-      (preimageOpens (uliftContinuousMap.{u, u + 1} properBaseChangeFiberProj.{u}) V)
-    rwa [sheafEvaluation_app_vertex] at h
-  let eRHS : (SSet.mapHomotopyCategory iP).obj
-        ((SSet.mapHomotopyCategory hypercompleteProperBaseChangeFiberProj.{u}).obj
-          (q'L.obj (SSet.HomotopyCategory.mk G_hyp))) ≅
-      SSet.HomotopyCategory.mk tP :=
-    (SSet.mapHomotopyCategory iP).mapIso
-      ((SSet.mapHomotopyCategory hypercompleteProperBaseChangeFiberProj.{u}).mapIso eQ') ≪≫
-    hcomm_π'_ho.app (SSet.HomotopyCategory.mk tQ_hyp)
   -- Step 3: Since `Shv([0, 1])^ = ⊤` and `Shv(*)^ = ⊤`, `iI` and `iP` are simplicial isomorphisms,
   -- so `qL` identifies with the ordinary pullback `L0 := sheafInverseImage ψ`!
   have hiI : IsIso iI := by
@@ -4222,49 +3914,187 @@ theorem not_isLeftAdjointableSquare_hypercompletion_sheafDirectImage :
     (Functor.isoWhiskerLeft eqP.inverse hcomm_ψ_ho) ≪≫
       (Functor.associator _ _ _).symm ≪≫
       Functor.isoWhiskerRight eqP.counitIso _ ≪≫ Functor.leftUnitor _
-  let adj_qL_ord : (eqI.inverse ⋙ qL ⋙ eqP.functor) ⊣
-      SSet.mapHomotopyCategory
-        (sheafDirectImage (uliftContinuousMap.{u, u + 1} j0) spaces.{u}) :=
-    ((eqI.symm.toAdjunction.comp (adj.comp eqP.toAdjunction)).ofNatIsoRight hψ_conj)
-  let eAdj : (eqI.inverse ⋙ qL ⋙ eqP.functor) ≅ SSet.mapHomotopyCategory L0 :=
-    adj_qL_ord.leftAdjointUniq adj0_ord
-  -- Step 4: Combine with `pushPullTransform adj adj'` at `G_hyp` to get `L0 (π_* G) ≅ tP`,
-  -- contradicting `not_isFinal_sheafInverseImage_zero_pushforward`!
-  have hcomm_π : hypercompleteProperBaseChangeProj.{u} ≫ iI =
-      iX ≫ sheafDirectImage (uliftContinuousMap.{u, u + 1} properBaseChangeProj.{u}) spaces.{u} :=
-    SSet.Subcomplex.lift_ι _ _
-  have hcomm_π_ho :
-      SSet.mapHomotopyCategory hypercompleteProperBaseChangeProj.{u} ⋙
-        SSet.mapHomotopyCategory iI ≅
-      SSet.mapHomotopyCategory iX ⋙
-        SSet.mapHomotopyCategory
-          (sheafDirectImage (uliftContinuousMap.{u, u + 1} properBaseChangeProj.{u}) spaces.{u}) :=
-    strictSquareIso hcomm_π
-  let pG_hyp := (SSet.mapHomotopyCategory hypercompleteProperBaseChangeProj.{u}).obj
-    (SSet.HomotopyCategory.mk G_hyp)
-  let pG := (sheafDirectImage (uliftContinuousMap.{u, u + 1} properBaseChangeProj.{u}) spaces.{u}).app
-    (op ⦋0⦌) counterexampleSheaf.{u}
-  let eLHS1 : SSet.HomotopyCategory.mk (L0.app (op ⦋0⦌) pG) ≅
-      (SSet.mapHomotopyCategory iP).obj (qL.obj pG_hyp) :=
-    (eAdj.app (SSet.HomotopyCategory.mk pG)).symm ≪≫
-      (qL ⋙ eqP.functor).mapIso
-        ((eqI.inverse.mapIso (hcomm_π_ho.app (SSet.HomotopyCategory.mk G_hyp)).symm) ≪≫
-          (eqI.unitIso.app pG_hyp).symm)
-  let eMate : (SSet.mapHomotopyCategory iP).obj (qL.obj pG_hyp) ≅
-      (SSet.mapHomotopyCategory iP).obj
-        ((SSet.mapHomotopyCategory hypercompleteProperBaseChangeFiberProj.{u}).obj
-          (q'L.obj (SSet.HomotopyCategory.mk G_hyp))) :=
-    (SSet.mapHomotopyCategory iP).mapIso
-      ((asIso (pushPullTransform adj adj'
-        (strictSquareIso hypercompleteProperBaseChange_square.{u}).hom)).app
-          (SSet.HomotopyCategory.mk G_hyp))
-  exact not_isFinal_sheafInverseImage_zero_pushforward.{u}
-    (isFinal_of_homotopyIso htP (eLHS1 ≪≫ eMate ≪≫ eRHS))
 
-/-- **Corollary (HTT Counterexample 6.5.4.2)**: Space-valued sheaves `Shv(Q)` over the Hilbert
-cube `Q = [0, 1]^ℕ` do **not** form a hypercomplete ∞-topos. -/
+  let hψ := hcomm_ψ'_ho
+  let v0 := adj'_ord.homEquiv (SSet.HomotopyCategory.mk counterexampleSheaf.{u})
+    (SSet.HomotopyCategory.mk tQ) (homMk (fG.map L'))
+  let v : SSet.HomotopyCategory.mk G_hyp ⟶
+      (SSet.mapHomotopyCategory hypercompleteProperBaseChangeFiberIncl.{u}).obj
+        (SSet.HomotopyCategory.mk tQ_hyp) :=
+    ffX.preimage (X := SSet.HomotopyCategory.mk G_hyp)
+      (Y := (SSet.mapHomotopyCategory hypercompleteProperBaseChangeFiberIncl.{u}).obj
+        (SSet.HomotopyCategory.mk tQ_hyp))
+      (v0 ≫ hψ.inv.app (SSet.HomotopyCategory.mk tQ_hyp))
+  have hv : (SSet.mapHomotopyCategory iX).map v =
+      v0 ≫ hψ.inv.app (SSet.HomotopyCategory.mk tQ_hyp) := ffX.map_preimage _
+  refine ⟨SSet.HomotopyCategory.mk G_hyp, SSet.HomotopyCategory.mk tQ_hyp, v, fun H ↦ ?_, ?_, ?_⟩
+  · let e : (SSet.HomotopyCategory.mk tQ_hyp ⟶ H) ≃ (SSet.HomotopyCategory.mk G_hyp ⟶
+        (SSet.mapHomotopyCategory hypercompleteProperBaseChangeFiberIncl.{u}).obj H) :=
+      (ffQ.homEquiv (X := SSet.HomotopyCategory.mk tQ_hyp) (Y := H)).trans
+        ((preIso H).trans
+          ((adj'_ord.homEquiv (SSet.HomotopyCategory.mk counterexampleSheaf.{u})
+              ((SSet.mapHomotopyCategory iQ).obj H)).trans
+            ((Iso.homCongr (Iso.refl _) (hψ.app H).symm).trans
+              (ffX.homEquiv (X := SSet.HomotopyCategory.mk G_hyp)
+                (Y := (SSet.mapHomotopyCategory
+                  hypercompleteProperBaseChangeFiberIncl.{u}).obj H)).symm)))
+    convert e.bijective using 1
+    funext w
+    apply ffX.map_injective
+    have h1 : (SSet.mapHomotopyCategory iX).map (e w) =
+        𝟙 _ ≫ (adj'_ord.homEquiv (SSet.HomotopyCategory.mk counterexampleSheaf.{u})
+          ((SSet.mapHomotopyCategory iQ).obj H)
+          (preIso H ((SSet.mapHomotopyCategory iQ).map w))) ≫ hψ.inv.app H :=
+      ffX.map_preimage _
+    refine Eq.trans ?_ h1.symm
+    rw [Category.id_comp]
+    refine Eq.trans ?_ (congrArg (fun z ↦ adj'_ord.homEquiv
+      (SSet.HomotopyCategory.mk counterexampleSheaf.{u})
+      ((SSet.mapHomotopyCategory iQ).obj H) z ≫ hψ.inv.app H)
+      (hpreIso_apply H ((SSet.mapHomotopyCategory iQ).map w)).symm)
+    refine ((SSet.mapHomotopyCategory iX).map_comp _ _).trans ?_
+    refine (congrArg (· ≫ _) hv).trans ?_
+    refine (Category.assoc _ _ _).trans ?_
+    refine (congrArg (v0 ≫ ·) (hψ.inv.naturality w).symm).trans ?_
+    refine (Category.assoc _ _ _).symm.trans (congrArg (· ≫ hψ.inv.app H) ?_)
+    exact (adj'_ord.homEquiv_naturality_right
+      (X := SSet.HomotopyCategory.mk counterexampleSheaf.{u}) (Y := SSet.HomotopyCategory.mk tQ)
+      (homMk (fG.map L'))
+      ((SSet.mapHomotopyCategory iQ).map w)).symm
+
+  · let β : SSet.mapHomotopyCategory (sheafDirectImage (uliftContinuousMap.{u, u + 1} j0)
+      spaces.{u}) ≅
+        eqP.inverse ⋙ SSet.mapHomotopyCategory hypercompleteProperBaseChangeZeroIncl.{u} ⋙
+          eqI.functor := hψ_conj.symm
+    let γ : (eqP.functor ⋙ SSet.mapHomotopyCategory
+        (sheafDirectImage (uliftContinuousMap.{u, u + 1} j0) spaces.{u})) ⋙ eqI.inverse ≅
+        SSet.mapHomotopyCategory hypercompleteProperBaseChangeZeroIncl.{u} :=
+      Functor.isoWhiskerRight hcomm_ψ_ho.symm eqI.inverse ≪≫ Functor.associator _ _ _ ≪≫
+        Functor.isoWhiskerLeft _ eqI.unitIso.symm ≪≫ Functor.rightUnitor _
+    exact ⟨_, ⟨(eqI.toAdjunction.comp (adj0_ord.comp eqP.symm.toAdjunction)).ofNatIsoRight γ⟩⟩
+  · intro qL adj hIso
+    have hcomm_π' : hypercompleteProperBaseChangeFiberProj.{u} ≫ iP =
+        iQ ≫ sheafDirectImage (uliftContinuousMap.{u, u + 1} properBaseChangeFiberProj.{u})
+          spaces.{u} :=
+      SSet.Subcomplex.lift_ι _ _
+    have hcomm_π'_ho :
+        SSet.mapHomotopyCategory hypercompleteProperBaseChangeFiberProj.{u} ⋙
+          SSet.mapHomotopyCategory iP ≅
+        SSet.mapHomotopyCategory iQ ⋙
+          SSet.mapHomotopyCategory
+            (sheafDirectImage (uliftContinuousMap.{u, u + 1} properBaseChangeFiberProj.{u})
+              spaces.{u}) :=
+      strictSquareIso hcomm_π'
+    let tP : ShP _⦋0⦌ :=
+      (sheafDirectImage (uliftContinuousMap.{u, u + 1} properBaseChangeFiberProj.{u})
+        spaces.{u}).app
+        (op ⦋0⦌) tQ
+    have htP : IsFinal ShP tP := by
+      refine (isFinal_sheavesOfSpace_iff ⟨_, isFinal_onePointSpace⟩ tP).2 fun V ↦ ?_
+      rw [sheafEvaluation_app_vertex]
+      change IsFinal spaces.{u} (sheafValue tP V)
+      rw [sheafValue_sheafDirectImage]
+      have h := (isFinal_sheavesOfSpace_iff ⟨_, isFinal_onePointSpace⟩ tQ).1 htQ
+        (preimageOpens (uliftContinuousMap.{u, u + 1} properBaseChangeFiberProj.{u}) V)
+      rwa [sheafEvaluation_app_vertex] at h
+    let eRHS : (SSet.mapHomotopyCategory iP).obj
+          ((SSet.mapHomotopyCategory hypercompleteProperBaseChangeFiberProj.{u}).obj
+            (SSet.HomotopyCategory.mk tQ_hyp)) ≅ SSet.HomotopyCategory.mk tP :=
+      hcomm_π'_ho.app (SSet.HomotopyCategory.mk tQ_hyp)
+
+    let adj_qL_ord : (eqI.inverse ⋙ qL ⋙ eqP.functor) ⊣
+        SSet.mapHomotopyCategory
+          (sheafDirectImage (uliftContinuousMap.{u, u + 1} j0) spaces.{u}) :=
+      ((eqI.symm.toAdjunction.comp (adj.comp eqP.toAdjunction)).ofNatIsoRight hψ_conj)
+    let eAdj : (eqI.inverse ⋙ qL ⋙ eqP.functor) ≅ SSet.mapHomotopyCategory L0 :=
+      adj_qL_ord.leftAdjointUniq adj0_ord
+    -- Step 4: Combine with `pushPullTransform adj adj'` at `G_hyp` to get `L0 (π_* G) ≅ tP`,
+    -- contradicting `not_isFinal_sheafInverseImage_zero_pushforward`!
+    have hcomm_π : hypercompleteProperBaseChangeProj.{u} ≫ iI =
+        iX ≫ sheafDirectImage (uliftContinuousMap.{u, u + 1} properBaseChangeProj.{u}) spaces.{u} :=
+      SSet.Subcomplex.lift_ι _ _
+    have hcomm_π_ho :
+        SSet.mapHomotopyCategory hypercompleteProperBaseChangeProj.{u} ⋙
+          SSet.mapHomotopyCategory iI ≅
+        SSet.mapHomotopyCategory iX ⋙
+          SSet.mapHomotopyCategory
+            (sheafDirectImage (uliftContinuousMap.{u, u + 1} properBaseChangeProj.{u}) spaces.{u})
+              :=
+      strictSquareIso hcomm_π
+    let pG_hyp := (SSet.mapHomotopyCategory hypercompleteProperBaseChangeProj.{u}).obj
+      (SSet.HomotopyCategory.mk G_hyp)
+    let pG := (sheafDirectImage (uliftContinuousMap.{u, u + 1} properBaseChangeProj.{u})
+      spaces.{u}).app
+      (op ⦋0⦌) counterexampleSheaf.{u}
+    let eLHS1 : SSet.HomotopyCategory.mk (L0.app (op ⦋0⦌) pG) ≅
+        (SSet.mapHomotopyCategory iP).obj (qL.obj pG_hyp) :=
+      (eAdj.app (SSet.HomotopyCategory.mk pG)).symm ≪≫
+        (qL ⋙ eqP.functor).mapIso
+          ((eqI.inverse.mapIso (hcomm_π_ho.app (SSet.HomotopyCategory.mk G_hyp)).symm) ≪≫
+            (eqI.unitIso.app pG_hyp).symm)
+    let eMate := (SSet.mapHomotopyCategory iP).mapIso (@asIso _ _ _ _ _ hIso)
+    exact not_isFinal_sheafInverseImage_zero_pushforward.{u}
+      (isFinal_of_homotopyIso htP (eLHS1 ≪≫ eMate ≪≫ eRHS))
+
+/-- Let `v : G ⟶ q'(E)` exhibit `E` as the value at `G` of a left adjoint of `q'`. If the base
+change
+map of a square is an equivalence, then so is the map `qL (p G) ⟶ p' E` induced by `v`. -/
+private theorem isIso_homEquiv_symm_of_isIso_pushPullTransform {C' D' C D : Type*} [Category C']
+    [Category D'] [Category C] [Category D] {p' : C' ⥤ C} {q' : C' ⥤ D'} {p : D' ⥤ D} {q : C ⥤ D}
+    {qL : D ⥤ C} {q'L : D' ⥤ C'} (adj : qL ⊣ q) (adj' : q'L ⊣ q') (η : q' ⋙ p ⟶ p' ⋙ q)
+    {G : D'} {E : C'} (v : G ⟶ q'.obj E)
+    (hv : ∀ H, Function.Bijective fun w : E ⟶ H ↦ v ≫ q'.map w)
+    (h : IsIso (pushPullTransform adj adj' η)) :
+    IsIso ((adj.homEquiv (p.obj G) (p'.obj E)).symm (p.map v ≫ η.app E)) := by
+  let e : q'L.obj G ⟶ E := (adj'.homEquiv G E).symm v
+  have he : adj'.unit.app G ≫ q'.map e = v :=
+    (adj'.homEquiv_unit G E e).symm.trans (Equiv.apply_symm_apply (adj'.homEquiv G E) v)
+  have : IsIso e := (isIso_iff_coyoneda_map_bijective e).2 fun H ↦ by
+    refine (Function.Bijective.of_comp_iff' (adj'.homEquiv G H).bijective _).1 ?_
+    convert hv H using 1
+    funext w
+    exact (adj'.homEquiv_naturality_right e w).trans
+      (congrArg (· ≫ q'.map w) (Equiv.apply_symm_apply _ v))
+  have key : (adj.homEquiv (p.obj G) (p'.obj E)).symm (p.map v ≫ η.app E) =
+      (pushPullTransform adj adj' η).app G ≫ p'.map e := by
+    rw [Equiv.symm_apply_eq]
+    refine Eq.symm ((adj.homEquiv_naturality_right _ _).trans ?_)
+    refine (congrArg (· ≫ q.map (p'.map e)) (adj_homEquiv_pushPullTransform adj adj' η G)).trans ?_
+    have hn : p.map (q'.map e) ≫ η.app E = η.app (q'L.obj G) ≫ q.map (p'.map e) :=
+      η.naturality e
+    rw [Category.assoc, ← hn, ← Category.assoc, ← p.map_comp, he]
+  rw [key]
+  infer_instance
+
+/-- **HTT Counterexample 6.5.4.2.** The base change map `ψ^* π_* ⟶ π'_* ψ'^*` of hypercomplete
+sheaves of spaces is not an equivalence, for all choices of left adjoints `ψ^*` of `ψ_*^∧` and
+`ψ'^*` of `ψ'_*^∧`. Here `ψ` is the inclusion of the point `0` into `[0, 1]` and `π` is the
+projection `Q × [0, 1] ⟶ [0, 1]`. The left adjoints exist by
+`exists_inverseImage_hypercompleteProperBaseChangeZeroIncl` and
+`exists_inverseImage_hypercompleteProperBaseChangeFiberIncl`. -/
+theorem not_isIso_pushPullTransform_hypercompleteProperBaseChange {qL} {q'L}
+    (adj : qL ⊣ SSet.mapHomotopyCategory hypercompleteProperBaseChangeZeroIncl.{u})
+    (adj' : q'L ⊣ SSet.mapHomotopyCategory hypercompleteProperBaseChangeFiberIncl.{u}) :
+    ¬ IsIso (pushPullTransform adj adj'
+      (strictSquareIso hypercompleteProperBaseChange_square.{u}).hom) := fun h ↦ by
+  obtain ⟨G, E, v, hv, -, hmate⟩ := exists_hypercomplete_baseChange_not_isIso.{u}
+  exact hmate qL adj (isIso_homEquiv_symm_of_isIso_pushPullTransform adj adj' _ v hv h)
+
+/-- The square of direct images on hypercomplete sheaves is **not** left adjointable. The left
+adjoints exist (`exists_inverseImage_hypercompleteProperBaseChangeZeroIncl`,
+`exists_inverseImage_hypercompleteProperBaseChangeFiberIncl`), so this says that the base change map
+is not an equivalence. -/
+theorem not_isLeftAdjointableSquare_hypercompletion_sheafDirectImage :
+    ¬ IsLeftAdjointableSquare (strictSquareIso hypercompleteProperBaseChange_square.{u}) := by
+  rintro ⟨qL, q'L, adj, adj', hIso⟩
+  exact not_isIso_pushPullTransform_hypercompleteProperBaseChange adj adj' hIso
+
+/-- The ∞-topos `Shv(Q)` of sheaves of spaces on the Hilbert cube `Q = [0, 1]^ℕ` is not
+hypercomplete. This is a consequence of the construction for HTT Counterexample 6.5.4.2; it is not
+part of the printed statement. -/
 theorem hypercompletion_sheavesOfSpace_hilbertCube_ne_top :
-    hypercompletion (sheavesOfSpace (ULift.{u + 1} HilbertCubeU.{u}) spaces.{u} : SSet.{u + 1}) ≠ ⊤ := by
+    hypercompletion (sheavesOfSpace (ULift.{u + 1} HilbertCubeU.{u}) spaces.{u} : SSet.{u + 1}) ≠ ⊤
+      := by
   intro htop
   obtain ⟨tX, htX⟩ := exists_isFinal_sheavesOfSpace (ULift.{u + 1} TotalSpaceU.{u})
     ⟨_, isFinal_onePointSpace⟩
@@ -4286,11 +4116,13 @@ theorem hypercompletion_sheavesOfSpace_hilbertCube_ne_top :
       (show Function.Injective (uliftContinuousMap.{u, u + 1} j') from hj'.uliftMap.injective)
   have htQ : IsFinal (sheavesOfSpace (ULift.{u + 1} HilbertCubeU.{u}) spaces.{u} : SSet.{u + 1})
       (L'.app (op ⦋0⦌) tX) := hLex'.isFinal_image htX
-  have hfin_L'G : IsFinal (sheavesOfSpace (ULift.{u + 1} HilbertCubeU.{u}) spaces.{u} : SSet.{u + 1})
+  have hfin_L'G : IsFinal (sheavesOfSpace (ULift.{u + 1} HilbertCubeU.{u}) spaces.{u} :
+    SSet.{u + 1})
       (L'.app (op ⦋0⦌) counterexampleSheaf.{u}) :=
     (isFinal_iff_isIso_homMk_of_isFinal htQ (fG.map L')).2
       (isIso_homMk_of_edge_eq _ _ (Equiv.apply_symm_apply _ _) hequiv)
-  -- By non-hypercomplete proper base change (`isLeftAdjointableSquare_nonHypercomplete_properBaseChange`),
+  -- By non-hypercomplete proper base change
+  -- (`isLeftAdjointableSquare_nonHypercomplete_properBaseChange`),
   -- `ψ^* (π_* G) ≅ π'_* (ψ'^* G)` in `hShv(ULift *)`, and `π'_* (ψ'^* G)` is final!
   have hPB := isLeftAdjointableSquare_nonHypercomplete_properBaseChange.{u}
   let j0 := properBaseChangeZeroIncl.{u}
@@ -4319,7 +4151,8 @@ theorem hypercompletion_sheavesOfSpace_hilbertCube_ne_top :
       spaces.{u} (fun _ ↦ rfl))).hom)).app
       (SSet.HomotopyCategory.mk counterexampleSheaf.{u})
   have hfin_pi' : IsFinal (sheavesOfSpace (ULift.{u + 1} PointU.{u}) spaces.{u} : SSet.{u + 1})
-      ((sheafDirectImage (uliftContinuousMap.{u, u + 1} properBaseChangeFiberProj.{u}) spaces.{u}).app
+      ((sheafDirectImage (uliftContinuousMap.{u, u + 1} properBaseChangeFiberProj.{u})
+        spaces.{u}).app
         (op ⦋0⦌) (L'.app (op ⦋0⦌) counterexampleSheaf.{u})) := by
     refine (isFinal_sheavesOfSpace_iff ⟨_, isFinal_onePointSpace⟩ _).2 fun V ↦ ?_
     rw [sheafEvaluation_app_vertex]
