@@ -2290,6 +2290,7 @@ public import HigherToposTheory.Chapter5.RelativeUndercategorySections
 public import HigherToposTheory.Chapter5.SaturatedUndercategories
 public import HigherToposTheory.Chapter5.SmallProjectiveObjects
 public import HigherToposTheory.Chapter5.SmallSetLocalizationUniversalProperty
+public import HigherToposTheory.Chapter5.SpacesFunctionCotensor
 public import HigherToposTheory.Chapter5.SubcategoryLimitTransfer
 public import HigherToposTheory.Chapter5.TruncatedDiagonal
 public import HigherToposTheory.Chapter5.TruncationFunctorPresentability
@@ -2387,5 +2388,7 @@ public import HigherToposTheory.Chapter7.RelativeSingularNotHypercomplete
 public import HigherToposTheory.Chapter7.RelativeSingularSheafification
 public import HigherToposTheory.Chapter7.RelativeSingularSheafificationMapping
 public import HigherToposTheory.Chapter7.SheafCohomologyInjectiveComparison
+public import HigherToposTheory.Chapter7.SpacesSphereHomotopyGroups
 public import HigherToposTheory.Chapter7.ToposCohomologyGroups
 public import HigherToposTheory.Chapter7.ToposShape.TrivialShape
+public import HigherToposTheory.Foundations.SimplicialHomotopyGroupsPointedSpheres
