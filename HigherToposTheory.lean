@@ -2402,6 +2402,8 @@ public import HigherToposTheory.Chapter6.SaturatedClassCriterion
 public import HigherToposTheory.Chapter6.SaturatedPullbackStability
 public import HigherToposTheory.Chapter6.SliceEssentialImageReduction
 public import HigherToposTheory.Chapter6.SmallLimitReduction
+public import HigherToposTheory.Chapter6.SpacesHomotopyGroupsZero
+public import HigherToposTheory.Chapter6.SpacesZeroTruncation
 public import HigherToposTheory.Chapter6.SphereCotensorGroupObjects
 public import HigherToposTheory.Chapter6.SphereFamilyEvaluation
 public import HigherToposTheory.Chapter6.SquareCorners
