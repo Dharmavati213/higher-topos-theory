@@ -15,6 +15,6 @@ example : List Lean.Name :=
    ``joinDiagramCommaEval_cone,
    ``joinDiagramCommaEval_source,
    ``filtered_joinDiagramComma_and_colimit,
-   ``isKappaCompact_generatorDiagram,
+   ``isKappaCompactObject_generatorDiagram,
    ``filtered_sections_and_cofinal_evaluation,
    ``isKappaCompact_diagramPoint_of_vertexwise]
