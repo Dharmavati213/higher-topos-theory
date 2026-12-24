@@ -1743,6 +1743,7 @@ public import HigherToposTheory.Chapter5.IndFinitePosetDiagrams
 public import HigherToposTheory.Chapter5.IndSmallColimitCocompletion
 public import HigherToposTheory.Chapter5.IndFunctorRightAdjoint
 public import HigherToposTheory.Chapter6.SemitoposSlices
+public import HigherToposTheory.Chapter5.PresentablePosets
 public import HigherToposTheory.Chapter6.UniversalColimitsClassification
 public import HigherToposTheory.Chapter6.UniversalColimitsUnconditional
 public import HigherToposTheory.Chapter5.PrintedYonedaNaturality
@@ -1770,6 +1771,7 @@ public import HigherToposTheory.Chapter6.CompactSubobjectStability.CompactLimitS
 public import HigherToposTheory.Chapter6.CompactSubobjectStability
 public import HigherToposTheory.Chapter5.ClassifiedRightExactness
 public import HigherToposTheory.Chapter5.LocalizationAtMorphisms
+public import HigherToposTheory.Chapter6.CompactObjectsEssentiallySmall
 public import HigherToposTheory.Chapter6.CompactFatUndercategoryObjects
 public import HigherToposTheory.Chapter6.UndercategoryAccessibility
 public import HigherToposTheory.Chapter6.CompactOvercategoryCofinality
@@ -1989,3 +1991,6 @@ public import HigherToposTheory.Chapter6.UniversalToposSheafMorphisms
 public import HigherToposTheory.Chapter5.SimplicialProductPreservingModel
 public import HigherToposTheory.Chapter6.InfinityToposIsSemitopos
 public import HigherToposTheory.Chapter7.HomotopyVsCohomologicalDim
+public import HigherToposTheory.Chapter5.AccessibleLocalizations
+public import HigherToposTheory.Chapter5.AccessibleFunctorsDefinition
+public import HigherToposTheory.Chapter6.LiteralAccessibility
