@@ -77,19 +77,6 @@ private abbrev U := SSet.uliftFunctor.{u + 1, u}
 
 /-! ### Section 1: CoCartesian fibration `projection J : C⁺ ⟶ Cov(C)` and maximal sections -/
 
-/-- Pullback stability of coCartesian fibrations (dual of `isCartesianFibration_of_isPullback`). -/
-theorem isCocartesianFibration_of_isPullback {X' X S' S : SSet.{u}}
-    {f' : X' ⟶ X} {p' : X' ⟶ S'} {p : X ⟶ S} {g : S' ⟶ S}
-    (pb : IsPullback f' p' p g) (hp : IsCocartesianFibration p) :
-    IsCocartesianFibration p' := by
-  let : SSet.opFunctor.{u}.IsEquivalence := SSet.opEquivalence.isEquivalence_functor
-  have hop : IsCartesianFibration (opFunctor.map p') :=
-    isCartesianFibration_of_isPullback (pb.map opFunctor)
-      (isCartesianFibration_op_of_isCocartesian hp)
-  rw [isCocartesianFibration_iff_shared, cocartesianFibrations_iff_op_cartesianFibrations,
-    ← isCartesianFibration_iff_shared]
-  exact hop
-
 private theorem innerFibration_of_isCocartesianFibration {X S : SSet.{u}} {p : X ⟶ S}
     (hp : IsCocartesianFibration p) : InnerFibration p := by
   have hop : IsCartesianFibration (opFunctor.map p) := isCartesianFibration_op_of_isCocartesian hp
