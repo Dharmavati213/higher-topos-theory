@@ -7,10 +7,8 @@ public import HigherToposTheory.Chapter4.BifibrantSmallFullHomTests
 import HigherToposTheory.Chapter1.KanJoyalLocalization
 import HigherToposTheory.Chapter4.BifibrantSmallFullLimitTransport
 import HigherToposTheory.Chapter4.HomotopyColimitRecognitionTheorem
-import HigherToposTheory.Chapter4.OppositeRelativeKanExtensions
-import HigherToposTheory.Chapter4.PointwiseKanExtensionExistence
-import HigherToposTheory.Chapter4.PointwiseKanExtensionIncludedVertexComma
-import all HigherToposTheory.Chapter4.FullSubcategoryLimitDetection
+import HigherToposTheory.Chapter4.FullSubcategoryLimitDetection
+import HigherToposTheory.Chapter7.LocalSectionsEffectiveEpimorphisms
 import all HigherToposTheory.Chapter4.StrictDiagramConeNerves
 import all HigherToposTheory.Chapter4.FilteredPointedRightCones
 import all HigherToposTheory.Chapter4.BifibrantSmallFullCocones
@@ -41,9 +39,10 @@ of the Kan complexes that contain the vertices of the cocone:
 * `bifibrantCoconeNerve_comp_kanQuillenBifibrantNerveIso`: under the isomorphism
   `kanQuillenBifibrantNerveIso` of the nerve of the bifibrant simplicial sets with
   `spaces`, the bifibrant cocone nerve of `c` is `strictKanCoconeNerve c`;
-* `isColimitDiagram_of_isColimitDiagram_comp_fullSubcategory_ι`: a colimit diagram
-  whose image lies in a full simplicial subset is a colimit diagram there. This is the
-  converse of `isColimitDiagram_of_forall_finite_fullSubcategory`.
+* from a colimit diagram to the mapping-space tests, the cocone is restricted to a full
+  simplicial subset with `isColimitDiagram_of_fullSubcategory`; in the other direction,
+  `isColimitDiagram_of_forall_finite_fullSubcategory` assembles the colimit diagram from
+  the full subsets on the vertices of the cocone and finitely many more.
 -/
 
 public section
@@ -59,77 +58,6 @@ noncomputable section
 universe u
 
 set_option backward.isDefEq.respectTransparency false
-
-/-! ### Colimit diagrams in full simplicial subsets -/
-
-section FullSubcategory
-
-open PointwiseKanExtension
-
-/-- A limit diagram whose image lies in a full simplicial subset is a limit diagram
-in that subset. -/
-theorem isLimitDiagram_of_isLimitDiagram_comp_fullSubcategory_ι {K C : SSet.{u}}
-    (P : ObjectProperty C.HomotopyCategory)
-    (q' : simplicialJoin (Δ[0] : SSet.{u}) K ⟶ (fullSubcategory C P : SSet.{u}))
-    (h : IsLimitDiagram (q' ≫ (fullSubcategory C P).ι)) : IsLimitDiagram q' := by
-  let i := (fullSubcategory C P).ι
-  let p := simplicialJoinInr (Δ[0] : SSet.{u}) K ≫ q'
-  change IsFinal (simplicialOvercategory p) ((simplicialOvercategoryVertexEquiv p).symm ⟨q', rfl⟩)
-  have hlim : IsFinal (simplicialOvercategory (p ≫ i))
-      ((simplicialOvercategoryVertexEquiv (p ≫ i)).symm ⟨q' ≫ i, rfl⟩) := h
-  have hmono : Mono (simplicialOvercategoryPostcomp p i) := by
-    rw [← fullSubcategoryLinkIso_hom_fst]
-    infer_instance
-  intro n f hf
-  have hF : (f ≫ simplicialOvercategoryPostcomp p i).app (op ⦋0⦌) (boundaryLastVertex n) =
-      (simplicialOvercategoryVertexEquiv (p ≫ i)).symm ⟨q' ≫ i, rfl⟩ := by
-    change (simplicialOvercategoryPostcomp p i).app (op ⦋0⦌)
-      (f.app (op ⦋0⦌) (boundaryLastVertex n)) = _
-    rw [hf]
-    apply (simplicialOvercategoryVertexEquiv (p ≫ i)).injective
-    apply Subtype.ext
-    rw [postcomp_vertexEquiv_val, Equiv.apply_symm_apply, Equiv.apply_symm_apply]
-  obtain ⟨g, hg⟩ := hlim n _ hF
-  have hr : SSet.Subcomplex.range (g ≫ simplicialOvercategoryProjection (p ≫ i)) ≤
-      fullSubcategory C P := by
-    apply range_le_fullSubcategory_of_vertices
-    intro t
-    let t' : (∂Δ[n + 1] : SSet.{u}) _⦋0⦌ := ⟨t, by
-      rw [SSet.boundary_obj_eq_univ 0 (n + 1) (Nat.succ_pos n)]
-      trivial⟩
-    have ht : (g ≫ simplicialOvercategoryProjection (p ≫ i)).app (op ⦋0⦌) t =
-        i.app (op ⦋0⦌) ((f ≫ simplicialOvercategoryProjection p).app (op ⦋0⦌) t') := by
-      change ((∂Δ[n + 1]).ι ≫ g ≫ simplicialOvercategoryProjection (p ≫ i)).app (op ⦋0⦌) t' = _
-      rw [← Category.assoc, hg, Category.assoc, simplicialOvercategoryPostcomp_projection]
-      rfl
-    rw [ht]
-    exact (mem_fullSubcategory_obj_zero P _).1
-      ((f ≫ simplicialOvercategoryProjection p).app (op ⦋0⦌) t').2
-  let g' : Δ[n + 1] ⟶ relativeLink i (p ≫ i) :=
-    pullback.lift g (SSet.Subcomplex.lift _ hr) (SSet.Subcomplex.lift_ι _ _).symm
-  refine ⟨g' ≫ (fullSubcategoryLinkIso P p).inv, ?_⟩
-  apply (cancel_mono (simplicialOvercategoryPostcomp p i)).1
-  have he : (fullSubcategoryLinkIso P p).inv ≫ simplicialOvercategoryPostcomp p i =
-      pullback.fst _ _ := by
-    rw [← fullSubcategoryLinkIso_hom_fst, Iso.inv_hom_id_assoc]
-  refine ((Category.assoc _ _ _).trans (congrArg ((∂Δ[n + 1]).ι ≫ ·)
-    ((Category.assoc _ _ _).trans (congrArg (g' ≫ ·) he)))).trans ?_
-  exact (congrArg ((∂Δ[n + 1]).ι ≫ ·) (pullback.lift_fst _ _ _)).trans hg
-
-/-- A colimit diagram whose image lies in a full simplicial subset is a colimit diagram
-in that subset. -/
-theorem isColimitDiagram_of_isColimitDiagram_comp_fullSubcategory_ι {K C : SSet.{u}}
-    (P : ObjectProperty C.HomotopyCategory)
-    (q' : simplicialJoin K (Δ[0] : SSet.{u}) ⟶ (fullSubcategory C P : SSet.{u}))
-    (h : IsColimitDiagram (q' ≫ (fullSubcategory C P).ι)) : IsColimitDiagram q' := by
-  rw [isColimitDiagram_iff_isLimitDiagram_op] at h ⊢
-  let e := fullSubcategoryOppositeIso P
-  rw [isLimitDiagram_iff_postcomp_iso_aux _ e]
-  apply isLimitDiagram_of_isLimitDiagram_comp_fullSubcategory_ι
-  rw [Category.assoc, Category.assoc, fullSubcategoryOppositeIso_hom_ι, ← Functor.map_comp]
-  exact h
-
-end FullSubcategory
 
 /-! ### The bifibrant cocone nerve of a cocone of Kan complexes -/
 
@@ -265,7 +193,7 @@ theorem isColimitDiagram_strictKanCoconeNerve_iff_forall_contravariantHom (c : C
     have hq' : q' ≫ (fullSubcategory _ P).ι = bifibrantCoconeNerve b :=
       SSet.Subcomplex.lift_ι _ _
     have h₁ : IsColimitDiagram q' :=
-      isColimitDiagram_of_isColimitDiagram_comp_fullSubcategory_ι P q' (by rw [hq']; exact hcol)
+      isColimitDiagram_of_fullSubcategory P q' (by rw [hq']; exact hcol)
     have h₂ := (isColimitDiagram_bifibrantSmallFullCocone_iff b T Set.subset_union_left q' hq').1 h₁
     have h₃ := (isColimitDiagram_kanSmallFullCocone_iff c hF hc T Set.subset_union_left).1 h₂
       (equivShrink T ⟨x, Or.inr rfl⟩)

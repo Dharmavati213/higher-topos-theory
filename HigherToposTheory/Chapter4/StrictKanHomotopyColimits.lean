@@ -23,8 +23,9 @@ exactly when `c` is a homotopy colimit cocone for the Kan–Quillen model struct
 simplicial category of Kan complexes and an ordinary indexing category.
 
 Here homotopy colimits are those of HTT §A.2.8. The printed theorem uses homotopy colimits which
-are tested on mapping spaces (HTT Remark A.3.3.13). The two notions agree for simplicial sets
-(`isHomotopyColimit_iff_forall_contravariantHom`), and
+are tested on mapping spaces (HTT Remark A.3.3.13). For simplicial sets, a cocone is a homotopy
+colimit in the sense of §A.2.8 exactly when it passes the mapping-space test against every Kan
+complex (HTT Remark A.3.3.14, `isHomotopyColimit_iff_forall_contravariantHom`), and
 `isColimitDiagram_strictKanCoconeNerve_iff_isHomotopyColimit_of_recognition` derives the theorem
 from the general recognition theorem `homotopyColimitRecognition`. Both are in
 `HigherToposTheory.Chapter4.StrictKanColimitRecognition` and the module it imports.
