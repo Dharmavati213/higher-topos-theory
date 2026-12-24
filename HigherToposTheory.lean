@@ -1991,6 +1991,7 @@ public import HigherToposTheory.Chapter6.InfinityToposIsSemitopos
 public import HigherToposTheory.Chapter7.HomotopyVsCohomologicalDim
 public import HigherToposTheory.Chapter3.EnrichedModel.RestrictionQuillenEquivalence
 public import HigherToposTheory.Chapter5.SaturatedUndercategories
+public import HigherToposTheory.Chapter5.TruncationFunctorPresentability
 public import HigherToposTheory.Chapter7.BaseChangeRealization
 public import HigherToposTheory.Chapter7.HypercompleteCompactObjects
 public import HigherToposTheory.Chapter7.HypercompletionInverseImages
