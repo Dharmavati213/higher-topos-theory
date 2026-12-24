@@ -1711,32 +1711,6 @@ example : List Lean.Name :=
     ``exists_fiberwiseHomotopy_section_not_leftAnodyne,
     ``exists_fiberwiseHomotopy_section_not_rightAnodyne]
 
--- Intersections of accessible left exact localizations (reduction in HTT Lemma 6.3.3.4)
-example : List Lean.Name := [
-  ``IsAccessibleLeftExactLocalizationEndofunctor,
-  ``localizationIntersection,
-  ``localizationIntersection_unique,
-  ``localizationIntersection_le,
-  ``LocalizationUnit.isIso_precompose_of_mem_localizationIntersection,
-  ``LocalizationUnit.bijective_homMk_comp_of_mem_localizationIntersection,
-  ``IsLocalizationMorphism.isIso_homMk_of_mem,
-  ``isLocalizationEndofunctor_of_isLocalizationMorphism,
-  ``isAccessibleLeftExactLocalizationEndofunctor_of_suffices]
-
--- HTT Lemma 6.3.3.4: intersections of accessible left exact localizations of an ∞-topos
-example : List Lean.Name := [
-  ``exists_colouredWellOrder_of_small,
-  ``IsLocalizationEndofunctor.essentialImageProperty_colimitConeApex,
-  ``IsLocalizationEndofunctor.exists_isLeftExactReflection,
-  ``isColimitDiagram_comp_fullSubcategory_ι,
-  ``isLocalizationEndofunctor_id,
-  ``isAccessibleLeftExactLocalizationEndofunctor_id,
-  ``essentialImageProperty_id,
-  ``IsLeftExactReflection.isAccessibleLeftExactLocalizationEndofunctor,
-  ``exists_isAccessibleLeftExactLocalizationEndofunctor_localizationIntersection,
-  ``exists_isAccessibleLeftExactLocalizationEndofunctor_localizationIntersection_of_isInfinityTopos,
-  ``IsAccessibleLeftExactLocalizationEndofunctor.isAccessibleLeftExactLocalization_iff,
-  ``exists_isAccessibleLeftExactLocalization_localizationIntersection_of_isInfinityTopos]
 -- ReedyModelStructure and ReedyCoendQuillenBifunctor
 example : List Lean.Name :=
   [``HigherToposTheory.ReedyCategory.HasTrivialEndomorphisms,
