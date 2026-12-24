@@ -3,6 +3,8 @@ module
 public import HigherToposTheory.Chapter6.GiraudFromDescent
 public import HigherToposTheory.Chapter6.ConnectiveTruncatedFactorizationSystem
 public import HigherToposTheory.Chapter2.NCategories
+public import HigherToposTheory.Chapter6.LocalClassesEffectiveEpimorphisms
+public import HigherToposTheory.Chapter6.TruncatedArrowSubcategories
 import all HigherToposTheory.Chapter6.DisjointCoproductPullback
 import all HigherToposTheory.Chapter6.GiraudDisjointnessFromDescent
 import HigherToposTheory.Chapter6.SquareShapeComparison
@@ -22,10 +24,13 @@ local. Then `X` satisfies the `n`-categorical Giraud axioms.
 This file proves axioms (i)–(iii). Axiom (iv), effectiveness of `n`-efficient
 groupoid objects, is not formalized here.
 
-Locality is [HTT Definition 6.1.3.8](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=566):
-the class is stable under pullbacks and satisfies the equivalent conditions of
-HTT Lemma 6.1.3.7. We use condition (3) of that lemma: stability under small
-coproducts in `O_X = Fun(Δ¹, X)`, and the pushout clause. For a pushout square in
+Locality is [HTT Definition 6.1.3.8](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=566),
+stated as `IsLocalMorphismClass` in `LocalClassesEffectiveEpimorphisms`:
+the class is stable under pullbacks and satisfies condition (3) of HTT
+Lemma 6.1.3.7, stability under small coproducts in `O_X = Fun(Δ¹, X)`
+(`IsCoproductStableArrowClass`) and the pushout clause
+(`IsCartesianPushoutStableArrowClass`). The class of `(n − 2)`-truncated
+morphisms is `truncatedArrows X n` (HTT Notation 6.4.4.2). For a pushout square in
 `O_X` whose two sides out of the upper-left corner are Cartesian
 transformations and whose three corners `f, f', g` lie in the class, the other
 two sides are Cartesian and the last corner `g'` lies in the class.
@@ -53,70 +58,21 @@ open HigherToposTheory.DisjointCoproductPullback HigherToposTheory.GiraudDisjoin
 
 variable {X : SSet.{u}}
 
-/-! ### Locality (HTT Definition 6.1.3.8) -/
-
-/-- The left vertical side `j ↦ (0, j)` of a square. -/
-abbrev squareLeftSide : (Δ[1] : SSet.{u}) ⟶ Δ[1] ⊗ Δ[1] :=
-  lift (SSet.const (stdSimplex.obj₀Equiv.symm 0)) (𝟙 _)
-
-/-- The coproduct clause of condition (3) of HTT Lemma 6.1.3.7. The arrow at the
-cone point of a `w`-small coproduct diagram in `O_X = Fun(Δ¹, X)` lies in `S`
-whenever every summand does. -/
-@[expose] def StableUnderSmallCoproducts.{w'} (S : Set ((Δ[1] : SSet.{u}) ⟶ X)) : Prop :=
-  ∀ (I : Type u) [Small.{w'} I]
-    (a : simplicialRightCone (nerve (Discrete I)) ⟶ (ihom (Δ[1] : SSet.{u})).obj X),
-    IsColimitDiagram a →
-    (∀ i : I, arrowVertexEquiv X (SSet.yonedaEquiv
-      (discreteNerveVertex I i ≫ simplicialRightConeDiagram.app _ ≫ a)) ∈ S) →
-    arrowVertexEquiv X (SSet.yonedaEquiv (simplicialRightConePoint.app _ ≫ a)) ∈ S
-
-/-- The pushout clause of condition (3) of HTT Lemma 6.1.3.7, stated on the four
-sides of a pushout square `b` in `O_X = Fun(Δ¹, X)`. A side is a Cartesian
-transformation when it is a Cartesian edge of target evaluation, that is, a
-pullback square (`isCartesianEdge_arrowTarget_iff_isPullbackSquare`). The
-corners are `f` (upper left), `g` (upper right), `f'` (lower left) and `g'`
-(lower right). -/
-@[expose] def StableUnderPushoutSquares (S : Set ((Δ[1] : SSet.{u}) ⟶ X)) : Prop :=
-  ∀ b : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ (ihom (Δ[1] : SSet.{u})).obj X, IsPushoutSquare b →
-    IsCartesianEdge (arrowEndpoint X 1) (upperSide ≫ b) →
-    IsCartesianEdge (arrowEndpoint X 1) (squareLeftSide ≫ b) →
-    arrowVertexEquiv X (SSet.yonedaEquiv (stdSimplex.δ (1 : Fin 2) ≫ upperSide ≫ b)) ∈ S →
-    arrowVertexEquiv X (SSet.yonedaEquiv (stdSimplex.δ (0 : Fin 2) ≫ upperSide ≫ b)) ∈ S →
-    arrowVertexEquiv X (SSet.yonedaEquiv (stdSimplex.δ (0 : Fin 2) ≫ squareLeftSide ≫ b)) ∈ S →
-    IsCartesianEdge (arrowEndpoint X 1) (rightSide ≫ b) ∧
-      IsCartesianEdge (arrowEndpoint X 1) (bottomSide ≫ b) ∧
-      arrowVertexEquiv X (SSet.yonedaEquiv (stdSimplex.δ (0 : Fin 2) ≫ rightSide ≫ b)) ∈ S
-
-/-- **HTT Definition 6.1.3.8**, at smallness universe `w'`. A class `S` of
-morphisms of `X` is *local* if it is stable under pullbacks and satisfies
-condition (3) of HTT Lemma 6.1.3.7: stability under `w'`-small coproducts and
-the pushout clause `StableUnderPushoutSquares`. The ambient hypotheses of the
-definition (presentability and universal colimits) are kept separate. -/
-@[expose] def IsLocalArrowClass.{w'} (S : Set ((Δ[1] : SSet.{u}) ⟶ X)) : Prop :=
-  IsPullbackStableArrowClass S ∧ StableUnderSmallCoproducts.{u, w'} S ∧
-    StableUnderPushoutSquares S
-
-/-- The class of `(n − 2)`-truncated morphisms of `X`, for `0 ≤ n ≤ ∞`. For
-`n = ∞` every morphism belongs to it. -/
-@[expose] def efficiencyTruncatedEdges (X : SSet.{u}) [X.Quasicategory] (n : WithTop ℕ) :
-    Set ((Δ[1] : SSet.{u}) ⟶ X) :=
-  WithTop.recTopCoe Set.univ (fun j : ℕ ↦ truncatedEdges X ((j : ℤ) - 2)) n
+/-! ### `n`-categories -/
 
 /-- `X` is an `n`-category, for `0 ≤ n ≤ ∞`. Every quasicategory is an
 `∞`-category. -/
-@[expose] def IsExtendedNCategory (n : WithTop ℕ) (X : SSet.{u}) : Prop :=
-  WithTop.recTopCoe True (fun j : ℕ ↦ IsNCategory (j : ℤ) X) n
+@[expose] def IsExtendedNCategory (n : ℕ∞) (X : SSet.{u}) : Prop :=
+  ENat.recTopCoe True (fun j : ℕ ↦ IsNCategory (j : ℤ) X) n
 
 /-! ### Membership of the three corners -/
 
-/-- A `k`-truncated morphism lies in the class `efficiencyTruncatedEdges` once
+/-- A `k`-truncated morphism lies in the class `truncatedArrows X n` once
 `k ≤ n − 2`. -/
-theorem mem_efficiencyTruncatedEdges_of [X.Quasicategory] {n : WithTop ℕ} {k : ℤ}
-    (hk : ∀ j : ℕ, n = j → k ≤ (j : ℤ) - 2) {f : (Δ[1] : SSet.{u}) ⟶ X}
-    (hf : f ∈ truncatedEdges X k) : f ∈ efficiencyTruncatedEdges X n := by
-  cases n using WithTop.recTopCoe with
-  | top => trivial
-  | coe j => exact IsTruncatedMorphism.mono (hk j rfl) hf
+theorem mem_truncatedArrows_of [X.Quasicategory] {n : ℕ∞} {k : ℤ}
+    (hk : ∀ j : ℕ, (j : ℕ∞) = n → k ≤ (j : ℤ) - 2) {f : (Δ[1] : SSet.{u}) ⟶ X}
+    (hf : f ∈ truncatedEdges X k) : f ∈ truncatedArrows X n :=
+  fun j hj ↦ IsTruncatedMorphism.mono (hk j hj) hf
 
 /-- A constant arrow is `(-2)`-truncated. -/
 theorem const_mem_truncatedEdges [X.Quasicategory] (x : X _⦋0⦌) :
@@ -204,16 +160,15 @@ theorem isPushoutSquare_arrowSquare [X.Quasicategory] (σ : (Δ[1] : SSet.{u}) �
 
 /-! ### Axiom (iii) -/
 
-set_option linter.unusedSimpArgs false in
 /-- **HTT Proposition 6.4.4.9 (iii)**, following the printed argument. Suppose
 empty colimits in `X` are universal, which includes that `X` admits pullbacks
 (HTT Definition 6.1.1.2). Let `S` be a class
 of arrows satisfying the pushout clause of condition (3) of HTT Lemma 6.1.3.7,
 containing the identities and the monomorphisms. Then coproducts in `X` are
 disjoint. -/
-theorem hasDisjointCoproducts_of_stableUnderPushoutSquares [X.Quasicategory]
+theorem hasDisjointCoproducts_of_isCartesianPushoutStableArrowClass [X.Quasicategory]
     (hUniv : HasUniversalColimitsOfShape (⊥_ SSet.{u}) X)
-    {S : Set ((Δ[1] : SSet.{u}) ⟶ X)} (hS : StableUnderPushoutSquares S)
+    {S : Set ((Δ[1] : SSet.{u}) ⟶ X)} (hS : IsCartesianPushoutStableArrowClass S)
     (hConst : ∀ x : X _⦋0⦌, (SSet.const x : (Δ[1] : SSet.{u}) ⟶ X) ∈ S)
     (hMono : ∀ f : (Δ[1] : SSet.{u}) ⟶ X, f ∈ truncatedEdges X (-1) → f ∈ S) :
     HasDisjointCoproducts X := by
@@ -227,11 +182,11 @@ theorem hasDisjointCoproducts_of_stableUnderPushoutSquares [X.Quasicategory]
     have e : horn₂₀.ι₀₁.{u} ≫ simplicialJoinInl _ _ ≫ horn20RightConeIsoSquare.hom =
       upperSide := squareBase_first
     rwa [e] at key
-  have hLeft : IsCartesianEdge (arrowEndpoint X 1) (squareLeftSide ≫ b) := by
+  have hLeft : IsCartesianEdge (arrowEndpoint X 1) (arrowSquareVertical 0 ≫ b) := by
     rw [isCartesianEdge_arrowTarget_iff_isPullbackSquare, uncurry_side_arrowSquare]
     have key := isPullbackSquare_base_edge hp hUniv σ hσ0 horn₂₀.ι₀₂
     have e : horn₂₀.ι₀₂.{u} ≫ simplicialJoinInl _ _ ≫ horn20RightConeIsoSquare.hom =
-      squareLeftSide := squareBase_second
+      arrowSquareVertical 0 := squareBase_second
     rwa [e] at key
   have hCorner (v : (Δ[0] : SSet.{u}) ⟶ (Δ[1] : SSet.{u}) ⊗ Δ[1]) :
       arrowVertexEquiv X (SSet.yonedaEquiv (v ≫ b)) =
@@ -249,11 +204,10 @@ theorem hasDisjointCoproducts_of_stableUnderPushoutSquares [X.Quasicategory]
       apply CartesianMonoidalCategory.hom_ext
       · simp only [cube, Category.assoc, lift_fst]
         rw [← Category.assoc, comp_lift, lift_fst, ← Category.assoc (lift _ _) (snd _ _), lift_snd]
-        simp only [Category.assoc, lift_fst, lift_snd, Category.comp_id, stdSimplex.δ_one_eq_const,
-          stdSimplex.δ_zero_eq_const, SSet.comp_const, comp_lift]
+        simp only [lift_fst, Category.comp_id, stdSimplex.δ_one_eq_const, SSet.comp_const,
+          comp_lift]
         exact lift_intervalMin_const_zero _
-      · simp [cube, comp_lift, stdSimplex.δ_one_eq_const, stdSimplex.δ_zero_eq_const,
-          SSet.comp_const]
+      · simp [cube, comp_lift, stdSimplex.δ_one_eq_const, SSet.comp_const]
     rw [← Category.assoc, e, Category.assoc, hPoint]
     exact hConst _
   have hg : arrowVertexEquiv X (SSet.yonedaEquiv (stdSimplex.δ (0 : Fin 2) ≫ upperSide ≫ b)) ∈ S := by
@@ -263,11 +217,10 @@ theorem hasDisjointCoproducts_of_stableUnderPushoutSquares [X.Quasicategory]
       apply CartesianMonoidalCategory.hom_ext
       · simp only [cube, Category.assoc, lift_fst]
         rw [← Category.assoc, comp_lift, lift_fst, ← Category.assoc (lift _ _) (snd _ _), lift_snd]
-        simp only [Category.assoc, lift_fst, lift_snd, Category.comp_id, stdSimplex.δ_one_eq_const,
-          stdSimplex.δ_zero_eq_const, SSet.comp_const, comp_lift]
+        simp only [lift_fst, Category.comp_id, stdSimplex.δ_zero_eq_const, SSet.comp_const,
+          comp_lift]
         exact lift_intervalMin_const_one _
-      · simp [cube, comp_lift, stdSimplex.δ_one_eq_const, stdSimplex.δ_zero_eq_const,
-          SSet.comp_const]
+      · simp [cube, comp_lift, stdSimplex.δ_zero_eq_const, SSet.comp_const]
     rw [← Category.assoc, e]
     refine hMono (upperSide ≫ σ) ?_
     have h0 : LeanFormalizations.Quasicategories.IsInitial X
@@ -276,26 +229,26 @@ theorem hasDisjointCoproducts_of_stableUnderPushoutSquares [X.Quasicategory]
       exact hσ0
     exact isMonomorphism_of_isInitialSource hUniv (Edge.mk' (SSet.yonedaEquiv (upperSide ≫ σ))) h0
   have hf' : arrowVertexEquiv X
-      (SSet.yonedaEquiv (stdSimplex.δ (0 : Fin 2) ≫ squareLeftSide ≫ b)) ∈ S := by
+      (SSet.yonedaEquiv (stdSimplex.δ (0 : Fin 2) ≫ arrowSquareVertical 0 ≫ b)) ∈ S := by
     rw [← Category.assoc, hCorner]
     have e : lift (𝟙 (Δ[1] : SSet.{u})) (stdSimplex.isTerminalObj₀.from Δ[1] ≫
-        stdSimplex.δ (0 : Fin 2) ≫ squareLeftSide) ≫ cube =
+        stdSimplex.δ (0 : Fin 2) ≫ arrowSquareVertical 0) ≫ cube =
           stdSimplex.isTerminalObj₀.from Δ[1] ≫ lift (stdSimplex.δ (1 : Fin 2)) (stdSimplex.δ 0) := by
       apply CartesianMonoidalCategory.hom_ext
       · simp only [cube, Category.assoc, lift_fst]
         rw [← Category.assoc, comp_lift, lift_fst, ← Category.assoc (lift _ _) (snd _ _), lift_snd]
-        simp only [Category.assoc, lift_fst, lift_snd, Category.comp_id, stdSimplex.δ_one_eq_const,
-          stdSimplex.δ_zero_eq_const, SSet.comp_const, comp_lift]
+        simp only [Category.assoc, stdSimplex.δ_one_eq_const,
+          stdSimplex.δ_zero_eq_const, SSet.comp_const]
         exact lift_intervalMin_const_zero _
-      · simp [cube, comp_lift, stdSimplex.δ_one_eq_const, stdSimplex.δ_zero_eq_const,
-          SSet.comp_const]
+      · simp [cube, arrowSquareVertical, comp_lift, stdSimplex.δ_one_eq_const,
+          stdSimplex.δ_zero_eq_const, SSet.comp_const]
     rw [← Category.assoc, e, Category.assoc, hPoint]
     exact hConst _
   have hRight := (hS b hb hUpper hLeft hf hg hf').1
   rw [isCartesianEdge_arrowTarget_iff_isPullbackSquare, uncurry_side_arrowSquare] at hRight
-  have h4 : ((Δ[1] : SSet.{u}) ◁ rightSide) ≫ cube ≫ σ = σ := by
+  have h4 : ((Δ[1] : SSet.{u}) ◁ arrowSquareVertical 1) ≫ cube ≫ σ = σ := by
     rw [← Category.assoc, whiskerLeft_cube]
-    simp only [rightSide, lift_fst, lift_snd, SSet.comp_const, Category.comp_id,
+    simp only [arrowSquareVertical, lift_fst, lift_snd, SSet.comp_const, Category.comp_id,
       lift_intervalMin_const_one, lift_fst_snd, Category.id_comp]
   exact h4 ▸ hRight
 
@@ -315,21 +268,21 @@ colimits in `X` are universal and (iii) coproducts in `X` are disjoint.
 The pullbacks used in the printed proof of (iii) come from universality of
 colimits, which presupposes them (HTT Definition 6.1.1.2). Axiom (iv) is not
 proved here. -/
-theorem htt6449_giraud_i_ii_iii {n : WithTop ℕ}
+theorem htt6449_giraud_i_ii_iii {n : ℕ∞}
     (hn : 1 ≤ n) {X : SSet.{u}} [X.Quasicategory] (hX : IsPresentableQuasicategory.{w, u} X)
     (hN : IsExtendedNCategory n X) (hU : HasSmallUniversalColimits.{u, w} X)
-    (hLoc : IsLocalArrowClass.{u, w} (efficiencyTruncatedEdges X n)) :
+    (hLoc : IsLocalMorphismClass.{u, w} (truncatedArrows X n)) :
     (IsPresentableQuasicategory.{w, u} X ∧ IsExtendedNCategory n X) ∧
       HasSmallUniversalColimits.{u, w} X ∧ DisjointCoproductPullback.HasDisjointCoproducts X := by
   let : FunctorToTypes.Small.{w} (⊥_ SSet.{u}) := fun d ↦
     small_of_injective (f := fun _ ↦ (PUnit.unit : PUnit.{1}))
       (fun x _ _ ↦ PEmpty.elim ((initial.to ((Functor.const _).obj (PEmpty : Type u))).app d x))
   refine ⟨⟨hX, hN⟩, hU, ?_⟩
-  refine hasDisjointCoproducts_of_stableUnderPushoutSquares (hU (⊥_ SSet.{u}))
+  refine hasDisjointCoproducts_of_isCartesianPushoutStableArrowClass (hU (⊥_ SSet.{u}))
     hLoc.2.2 (fun x ↦ ?_) (fun f hf ↦ ?_)
-  · refine mem_efficiencyTruncatedEdges_of (fun j _ ↦ ?_) (const_mem_truncatedEdges x)
+  · refine mem_truncatedArrows_of (fun j _ ↦ ?_) (const_mem_truncatedEdges x)
     omega
-  · refine mem_efficiencyTruncatedEdges_of (fun j hj ↦ ?_) hf
+  · refine mem_truncatedArrows_of (fun j hj ↦ ?_) hf
     subst hj
     have : 1 ≤ j := by exact_mod_cast hn
     omega
