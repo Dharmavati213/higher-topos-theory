@@ -574,7 +574,7 @@ private theorem exists_comp_eq_plusUnitAt (c : C _⦋0⦌) {U : (presheaves C) _
   refine (congrArg (cast _) (mapπ₀_kanValueMap_square (forgetAdjunctionUnit_naturality J
     (e.map (sourceRestriction J ≫ projectionRightExtension J))) (coverVertex J c T) q).symm).trans ?_
   refine (congrArg (fun z ↦ cast _ (mapπ₀ (kanValueMap ((forgetAdjunctionUnit J).val.component
-    ((sourceRestriction J ≫ projectionRightExtension J).app (op ⦋0⦌) (printedYonedaVertex c))) 
+    ((sourceRestriction J ≫ projectionRightExtension J).app (op ⦋0⦌) (printedYonedaVertex c)))
       (coverVertex J c T)).hom z)) hq).trans ?_
   refine (congrArg (cast _) (mapπ₀_kanRestriction_kanValueMap _ (coverEdge J c T) a').symm).trans ?_
   refine (mapπ₀_kanRestriction_restrict (covForget J) ((forgetLeftExtension J).app (op ⦋0⦌)

@@ -1752,4 +1752,3 @@ end JoinConnectivity
 end
 
 end HigherToposTheory
-
