@@ -1,6 +1,5 @@
 module
 
-import Examples.PresheafHomotopyDimension
 import all Examples.PresheafHomotopyDimension
 import HigherToposTheory.Chapter7.InfinityToposPoints
 import HigherToposTheory.Chapter7.PostnikovTowerLimits

@@ -35,7 +35,6 @@ example : List Lean.Name := [
 
 -- PostnikovTowerLimits
 example : List Lean.Name := [
-  ``pretowerVertex,
   ``towerLeg,
   ``towerStep,
   ``yonedaEquiv_symm_towerStep_edge,
@@ -115,3 +114,22 @@ example : List Lean.Name := [
   ``isNConnective_right_diagonalStepConePoint,
   ``diagonalTowerStepsConnective,
   ``IsInfinityTopos.hasConvergentPostnikovTowers_of_covers_of_parallelEquivalences]
+
+-- The two hypotheses are exposed: importing modules can unfold them.
+section Exposure
+
+open CategoryTheory MonoidalCategory SSet
+open scoped Simplicial
+
+universe u
+
+example (X : SSet.{u})
+    (h : ∀ σ : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ X, IsEquivalenceEdge (SSet.ι₀ ≫ σ) →
+      IsEquivalenceEdge (SSet.ι₁ ≫ σ) → IsPullbackSquare σ) :
+    PullbackOfParallelEquivalences X :=
+  h
+
+example (X : SSet.{u}) (h : DiagonalTowerStepsConnective X) (F : postnikovIndex.{u} ⟶ X) :=
+  h F
+
+end Exposure

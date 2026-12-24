@@ -57,8 +57,8 @@ open LeanFormalizations.Quasicategories (IsFinal simplicialJoinStdIso simplicial
   simplicialJoinInr_naturality)
 open SSet.HomotopyCategory (homMk)
 open scoped Simplicial CategoryTheory.Prod
-open HigherToposTheory.PostnikovTowers (pretowerNerve pretowerIndex pretowerIndexIncl
-  pretowerNerveEdge pretowerIndexEdge pretowerIndexEdge_comp_incl_assoc)
+open HigherToposTheory.PostnikovTowers (pretowerIndexVertex pretowerNerve pretowerIndex
+  pretowerIndexIncl pretowerNerveEdge pretowerIndexEdge pretowerIndexEdge_comp_incl_assoc)
 
 universe u
 
@@ -183,7 +183,7 @@ private theorem natSpineOpEdge_comp_opFunctor_ι (n : ℕ) :
   rfl
 
 private theorem pretowerEdge_succ_target (n : ℕ) :
-    stdSimplex.δ (0 : Fin 2) ≫ pretowerIndexEdge.{u} n.le_succ = SSet.const (pretowerVertex.{u} n) := by
+    stdSimplex.δ (0 : Fin 2) ≫ pretowerIndexEdge.{u} n.le_succ = SSet.const (pretowerIndexVertex.{u} n) := by
   rw [δ_zero_comp_eq_const]
   rfl
 
@@ -324,7 +324,7 @@ theorem IsLimitTower.exists_lift {X : SSet.{u}} [X.Quasicategory] {F : postnikov
     rw [← simplicialOvercategoryProjection_homEquiv, ← SSet.yonedaEquiv_symm_comp]
   refine ⟨φ, fun k ↦ ?_⟩
   let i : (Δ[0] : SSet.{u}) ⟶ K := stdSimplex.δ 0 ≫ natSpineOpEdge k
-  have hig : i ≫ g = SSet.const (pretowerVertex.{u} k) := by
+  have hig : i ≫ g = SSet.const (pretowerIndexVertex.{u} k) := by
     simp only [i, g]
     rw [Category.assoc, natSpineOpEdge_comp_opFunctor_ι, pretowerEdge_succ_target]
   let T : (Δ[2] : SSet.{u}) ⟶ X := (simplicialJoinStdIso 1 0).inv ≫
@@ -347,11 +347,11 @@ theorem IsLimitTower.exists_lift {X : SSet.{u}} [X.Quasicategory] {F : postnikov
     simp only [cL]
     have hm : simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u}) ×ₘ i) ≫
         simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u}) ×ₘ g) =
-        simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u}) ×ₘ SSet.const (pretowerVertex.{u} k)) := by
+        simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u}) ×ₘ SSet.const (pretowerIndexVertex.{u} k)) := by
       rw [← Functor.map_comp, prod_comp, Category.id_comp, hig]
     rw [reassoc_of% hm]
     change (simplicialJoinStdIso 0 0).inv ≫ simplicialJoinBifunctor.map
-      (𝟙 (Δ[0] : SSet.{u}) ×ₘ SSet.const (pretowerVertex.{u} k)) ≫ towerLeftConeIso.{u}.hom ≫ F = _
+      (𝟙 (Δ[0] : SSet.{u}) ×ₘ SSet.const (pretowerIndexVertex.{u} k)) ≫ towerLeftConeIso.{u}.hom ≫ F = _
     have := congrArg (· ≫ F) (towerLeftConeIso_leg.{u} k)
     simp only [Category.assoc] at this
     exact this

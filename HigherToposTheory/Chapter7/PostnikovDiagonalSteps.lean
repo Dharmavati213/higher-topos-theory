@@ -16,7 +16,11 @@ import HigherToposTheory.Chapter6.LeftExactLocalizations.ActualPullbackPrism
 In the proof of [HTT Proposition 7.2.1.10](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=738)
 (April 9, 2017, printed p. 720) the step `G(j + 1) ⟶ G(j)` of the diagonal tower
 `G(a) = F(∞) ×_{F(a)} F(∞)` is a base change of the diagonal of `F(j + 1) ⟶ F(j)`. This file
-prepares that comparison.
+proves that comparison and its consequence `diagonalTowerStepsConnective`, and assembles the
+headline theorem `IsInfinityTopos.hasConvergentPostnikovTowers_of_covers_of_parallelEquivalences`.
+Besides the source hypotheses, the headline theorem takes two inputs: covers with lifts along
+`n`-connective morphisms, and `PullbackOfParallelEquivalences X` (squares with two parallel
+equivalences are pullback squares).
 
 ## Main results
 

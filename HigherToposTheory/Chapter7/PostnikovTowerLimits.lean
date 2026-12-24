@@ -54,8 +54,9 @@ open CategoryTheory Limits MonoidalCategory MonoidalClosed Opposite SSet
 open LeanFormalizations.Quasicategories (IsFinal)
 open SSet.HomotopyCategory (homMk)
 open scoped Simplicial CategoryTheory.Prod
-open HigherToposTheory.PostnikovTowers (pretowerIndex pretowerPosetIncl pretowerIndexIncl
-  pretowerIndexEdge_comp_incl_assoc IsPostnikovPretower HasConvergentPostnikovTowers)
+open HigherToposTheory.PostnikovTowers (pretowerIndexVertex pretowerIndexIncl_app_vertex
+  pretowerIndex pretowerPosetIncl pretowerIndexIncl pretowerIndexEdge_comp_incl_assoc
+  IsPostnikovPretower HasConvergentPostnikovTowers)
 
 universe u
 
@@ -171,19 +172,6 @@ private theorem isIso_homMk_congr {X : SSet.{u}} {x y x' y' : X _⦋0⦌} {a : E
 
 /-! ### Legs of a tower -/
 
-/-- The vertex `k` of `N(ℤ_{≥ 0})^op`. -/
-def pretowerVertex (k : ℕ) : pretowerIndex.{u} _⦋0⦌ :=
-  SSet.opObjEquiv.symm (ComposableArrows.mk₀ (ULift.up k : ULift.{u} ℕ))
-
-theorem pretowerInclusion_app_pretowerVertex (k : ℕ) :
-    pretowerIndexIncl.{u}.app (op ⦋0⦌) (pretowerVertex k) = postnikovNatVertex k := by
-  change SSet.opObjEquiv.symm ((nerveMap pretowerPosetIncl.{u}).app (op ⦋0⦌)
-      (ComposableArrows.mk₀ (ULift.up k : ULift.{u} ℕ))) =
-    SSet.opObjEquiv.symm (ComposableArrows.mk₀ ((ULift.up k : ULift.{u} ℕ) : postnikovPoset.{u}))
-  apply congrArg SSet.opObjEquiv.symm
-  apply ComposableArrows.ext₀
-  rfl
-
 /-- The step `F(j + 1) ⟶ F(j)` of a tower. -/
 def towerStep {X : SSet.{u}} (F : postnikovIndex.{u} ⟶ X) (j : ℕ) :
     Edge (F.app (op ⦋0⦌) (postnikovNatVertex.{u} (j + 1)))
@@ -219,19 +207,19 @@ theorem yonedaEquiv_symm_towerLeg_edge {X : SSet.{u}} (F : postnikovIndex.{u} �
 theorem towerLeg_target_eq {X : SSet.{u}} {F F' : postnikovIndex.{u} ⟶ X}
     (h : pretowerIndexIncl.{u} ≫ F = pretowerIndexIncl.{u} ≫ F') (k : ℕ) :
     F.app (op ⦋0⦌) (postnikovNatVertex.{u} k) = F'.app (op ⦋0⦌) (postnikovNatVertex.{u} k) := by
-  rw [← pretowerInclusion_app_pretowerVertex]
-  exact ConcreteCategory.congr_hom (congr_app h (op ⦋0⦌)) (pretowerVertex k)
+  rw [← pretowerIndexIncl_app_vertex]
+  exact ConcreteCategory.congr_hom (congr_app h (op ⦋0⦌)) (pretowerIndexVertex k)
 
 /-- The leg of the tower chart at `k` is the edge `∞ → k`. -/
 private theorem towerLeftConeIso_leg (k : ℕ) :
     (simplicialJoinStdIso 0 0).inv ≫
-        simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u}) ×ₘ SSet.const (pretowerVertex.{u} k)) ≫
+        simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u}) ×ₘ SSet.const (pretowerIndexVertex.{u} k)) ≫
           towerLeftConeIso.{u}.hom = postnikovTopToNatEdge.{u} k := by
   apply postnikovIndex_edge_ext
   · rw [δ_one_comp_eq_const (postnikovTopToNatEdge.{u} k), postnikovTopToNatEdge,
       postnikovIndexEdge_zero]
     change ((stdSimplex.δ 1 ≫ (simplicialJoinStdIso 0 0).inv) ≫
-      simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u}) ×ₘ SSet.const (pretowerVertex.{u} k))) ≫
+      simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u}) ×ₘ SSet.const (pretowerIndexVertex.{u} k))) ≫
         towerLeftConeIso.{u}.hom = _
     rw [δ_one_comp_simplicialJoinStdIso_zero_zero_inv, simplicialJoinInl_naturality,
       Category.id_comp]
@@ -241,13 +229,13 @@ private theorem towerLeftConeIso_leg (k : ℕ) :
   · rw [δ_zero_comp_eq_const (postnikovTopToNatEdge.{u} k), postnikovTopToNatEdge,
       postnikovIndexEdge_one]
     change ((stdSimplex.δ 0 ≫ (simplicialJoinStdIso 0 0).inv) ≫
-      simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u}) ×ₘ SSet.const (pretowerVertex.{u} k))) ≫
+      simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u}) ×ₘ SSet.const (pretowerIndexVertex.{u} k))) ≫
         towerLeftConeIso.{u}.hom = _
     rw [δ_zero_comp_simplicialJoinStdIso_zero_zero_inv, simplicialJoinInr_naturality]
-    change SSet.const (pretowerVertex.{u} k) ≫
+    change SSet.const (pretowerIndexVertex.{u} k) ≫
       (simplicialLeftConeDiagram.app pretowerIndex.{u} ≫ towerLeftConeIso.{u}.hom) = _
     rw [simplicialLeftConeDiagram_towerLeftConeIso, SSet.const_comp,
-      pretowerInclusion_app_pretowerVertex]
+      pretowerIndexIncl_app_vertex]
     rfl
 
 /-! ### Comparison with a limit tower -/
@@ -314,7 +302,7 @@ theorem IsLimitTower.exists_comparison {X : SSet.{u}} [X.Quasicategory]
     rw [← simplicialOvercategoryProjection_homEquiv, ← SSet.yonedaEquiv_symm_comp]
   refine ⟨α, fun k ↦ ?_, fun hiso ↦ ?_⟩
   · -- The triangle at the vertex `k`.
-    let i : (Δ[0] : SSet.{u}) ⟶ K := SSet.const (pretowerVertex.{u} k)
+    let i : (Δ[0] : SSet.{u}) ⟶ K := SSet.const (pretowerIndexVertex.{u} k)
     let σ : (Δ[2] : SSet.{u}) ⟶ X := (simplicialJoinStdIso 1 0).inv ≫
       simplicialJoinBifunctor.map (𝟙 (Δ[1] : SSet.{u}) ×ₘ i) ≫ E
     have hswap (j : Fin 2) :
