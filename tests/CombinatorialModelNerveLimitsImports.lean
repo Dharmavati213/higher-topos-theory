@@ -6,14 +6,14 @@ import HigherToposTheory.Chapter4.KanQuillenNerveLimits
 open HigherToposTheory
 
 example : List Lean.Name := [
-  ``HomotopyColimitRecognition,
+  ``homotopyColimitRecognition,
   ``isColimitDiagram_bifibrantSmallFullCocone_iff,
-  ``OriginalModelSmallColimits.projectiveColimitNerveTest_of_recognition,
-  ``OriginalModelSmallColimits.injectiveLimitNerveTest_of_recognition,
-  ``exists_small_limit_and_colimitDiagrams_of_recognition,
-  ``exists_small_colimitDiagram_catInfinity_of_recognition,
-  ``exists_small_limitDiagram_catInfinity_of_recognition,
-  ``largeCatInfinity_hasSmallLimits_of_recognition,
+  ``OriginalModelSmallColimits.projectiveColimitNerveTest_of_simplicialModel,
+  ``OriginalModelSmallColimits.injectiveLimitNerveTest_of_simplicialModel,
+  ``exists_small_limit_and_colimitDiagrams,
+  ``exists_small_colimitDiagram_catInfinity,
+  ``exists_small_limitDiagram_catInfinity,
+  ``largeCatInfinity_hasSmallLimits,
   ``kanQuillenBifibrantToKan,
   ``kanToKanQuillenBifibrant,
   ``kanQuillenBifibrantSimplicialNerveIso,

@@ -43,13 +43,21 @@ example : List Lean.Name := [
   ``EnrichedFunctorCategory.diagramCotensors,
   ``EnrichedFunctorCategory.exists_compatibleEnrichedDiagramModelStructures]
 
--- HTT Corollary 4.2.4.8
+-- HTT Theorem 4.2.4.1
 example : List Lean.Name := [
   ``HomotopyColimitRecognition,
+  ``homotopyColimitRecognition,
+  ``StrictEnrichedCocone.isColimitDiagram_nerve_iff_exhibitsHomotopyColimit,
+  ``StrictEnrichedCone.isLimitDiagram_nerve_iff_exhibitsHomotopyLimit,
+  ``DiscreteIndex.isColimitDiagram_strictCoconeNerve_iff,
+  ``DiscreteIndex.isColimitDiagram_bifibrantCoconeNerve_iff]
+
+-- HTT Corollary 4.2.4.8
+example : List Lean.Name := [
   ``exists_small_colimitDiagram_kanQuillen,
   ``exists_small_limitDiagram_kanQuillen,
-  ``exists_small_colimitDiagram_catInfinity_of_recognition,
-  ``exists_small_limitDiagram_catInfinity_of_recognition,
+  ``exists_small_colimitDiagram_catInfinity,
+  ``exists_small_limitDiagram_catInfinity,
   ``bifibrantDiagramNerve,
   ``pointwiseBifibrantDiagram]
 

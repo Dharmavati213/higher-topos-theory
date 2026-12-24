@@ -11,9 +11,10 @@ import HigherToposTheory.Chapter3.CatInfinity
   leg selects either point of `Two` give two different diagrams of shape `N(Λ²₀)`
   in `N(A°)`. Each of them extends to a limit diagram and to a colimit diagram
   that restrict to it. No hypothesis is used.
-* In `Cat∞` the two point selections `Point → Two` are different edges. Under
-  HTT Theorem 4.2.4.1 (`HomotopyColimitRecognition`), each of them extends to a
-  limit diagram and to a colimit diagram that restrict to it.
+* In `Cat∞` the two point selections `Point → Two` are different edges. Each of
+  them extends to a limit diagram and to a colimit diagram that restrict to it.
+  This uses HTT Theorem 4.2.4.1 (`homotopyColimitRecognition`) through
+  Corollary 4.2.4.8.
 -/
 
 open CategoryTheory HomotopicalAlgebra Limits SSet
@@ -83,15 +84,15 @@ private instance : FunctorToTypes.Small.{0} (Δ[1] : SSet.{1}) := by
   let : Finite ((Δ[1] : SSet.{1}).obj d) := Finite.of_injective _ stdSimplex.objEquiv.injective
   infer_instance
 
-/-- Two different edges of `Cat∞`. Under HTT Theorem 4.2.4.1 each of them has a
-limit and a colimit extending it. -/
-theorem moving_catInfinity (H : HomotopyColimitRecognition.{0}) : selection false ≠ selection true ∧
+/-- Two different edges of `Cat∞`. Each of them has a limit and a colimit
+extending it. -/
+theorem moving_catInfinity : selection false ≠ selection true ∧
     ∀ b, (∃ q : simplicialLeftCone Δ[1] ⟶ catInfinity.{0},
       simplicialLeftConeDiagram.app _ ≫ q = selection b ∧ IsLimitDiagram q) ∧
     (∃ q : simplicialRightCone Δ[1] ⟶ catInfinity.{0},
       simplicialRightConeDiagram.app _ ≫ q = selection b ∧ IsColimitDiagram q) := by
-  refine ⟨fun h ↦ leg_ne ?_, fun b ↦ ⟨exists_small_limitDiagram_catInfinity_of_recognition H _,
-    exists_small_colimitDiagram_catInfinity_of_recognition H _⟩⟩
+  refine ⟨fun h ↦ leg_ne ?_, fun b ↦ ⟨exists_small_limitDiagram_catInfinity _,
+    exists_small_colimitDiagram_catInfinity _⟩⟩
   exact (catInfinity.edgeEquiv ⟨Point, inferInstance⟩ ⟨Two, inferInstance⟩).symm.injective
     (Subtype.ext h)
 

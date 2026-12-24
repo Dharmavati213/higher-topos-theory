@@ -32,8 +32,9 @@ Larger categories are covered by instantiating the universe parameter.
 `ExhibitsHomotopyColimit` needs a terminal enriched presheaf on `I` for its
 injective model, which `hasTerminal_nativePresheaves` supplies.
 
-The theorem is not proved here. Its general case is the subject of Hub #3826,
-and Corollary 4.2.4.8 in `CombinatorialModelNerveLimits` takes it as a hypothesis.
+The statement is proved as `homotopyColimitRecognition` in
+`HomotopyColimitRecognitionTheorem`. This module only states it, so that results
+which use Theorem 4.2.4.1 can depend on the statement alone.
 -/
 
 public section
