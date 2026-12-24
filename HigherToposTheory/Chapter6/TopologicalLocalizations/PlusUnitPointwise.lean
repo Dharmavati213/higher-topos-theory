@@ -6,6 +6,10 @@ import all HigherToposTheory.Chapter6.SheafPlusUnit
 import all HigherToposTheory.Chapter6.RepresentableSubobjects
 import all HigherToposTheory.Chapter5.StronglySaturatedLocalEquivalences
 import all HigherToposTheory.Chapter5.AdjunctionUnit
+import all HigherToposTheory.Chapter6.SheafPlusUniversalProperty
+import all HigherToposTheory.Chapter6.YonedaPointClasses
+import all HigherToposTheory.Chapter6.SubterminalPresheaves
+import HigherToposTheory.Chapter6.FunctorFamilies
 
 /-!
 # Pointwise ingredients for the factorization of the plus unit
@@ -22,6 +26,14 @@ the printed description of the plus construction `F† = ρ_! π_* e^* F` (HTT C
   (`sieveValueCone_isLimit`); here no sheaf condition is needed.
 - `CoveringSievePlus.forgetAdjunctionUnit_naturality`: the unit `η : 𝟙 ⟶ ρ^* ρ_!` of the adjunction
   `ρ_! ⊣ ρ^*` on `P(Cov(C))` is natural in the homotopy category.
+- `CoveringSievePlus.coverVertex` and `CoveringSievePlus.coverEdge`: for a covering sieve `T` on
+  `c`, the vertex `(c, T)` of `Cov(C)` and the edge `ε : (c, T) ⟶ s(c)` to the maximal cover. It lies
+  over the identity of `c` (`coverEdge_map_covForget`).
+- `CoveringSievePlus.plusUnitFactors_of_coverPointLifts`: `PlusUnitFactors J` follows from
+  `CoverPointLifts J`. This condition asks that every component of `H(j(c))(s(c))` over the
+  identity of `c` restrict, along some `ε`, into the image of `H(i)` for the covering
+  monomorphism `i`, where `H = π_* e^*`. It is a condition on components over the identity only,
+  not on every Yoneda corepresentation.
 -/
 
 public section
@@ -231,6 +243,367 @@ theorem coverEdge_map_covForget (c : C _⦋0⦌)
     rfl
   rw [hε, fiberToCov_covForget, const_app_eq, hc]
 
+/-! ### The plus unit on components -/
+
+open presheaves
+
+section Values
+
+variable {A B : SSet.{u}}
+
+/-- Evaluation of presheaves on `A` at a vertex. -/
+private abbrev ev (x : A _⦋0⦌) : presheaves A ⟶ spaces.{u} :=
+  evalAtVertex (printedYonedaEvaluationVertex x) spaces.{u}
+
+private theorem restrict_ev (f : A ⟶ B) (a : A _⦋0⦌) :
+    restrict f ≫ ev a = ev (f.app (op ⦋0⦌) a) :=
+  SliceClassification.pre_evaluation (Z := spaces.{u}) _ _
+
+/-- The value of a restricted presheaf is the value at the image vertex. -/
+private theorem value_restrict (f : A ⟶ B) (X : (presheaves B) _⦋0⦌) (a : A _⦋0⦌) :
+    (vertexEquiv A ((restrict f).app (op ⦋0⦌) X)).app (op ⦋0⦌)
+        (printedYonedaEvaluationVertex a) =
+      (vertexEquiv B X).app (op ⦋0⦌) (printedYonedaEvaluationVertex (f.app (op ⦋0⦌) a)) := by
+  rw [restrict_vertex]
+  rfl
+
+/-- The value of a restricted presheaf is the value at the image vertex. -/
+theorem kanValue_restrict (f : A ⟶ B) (X : (presheaves B) _⦋0⦌) (a : A _⦋0⦌) :
+    kanValue ((restrict f).app (op ⦋0⦌) X) a = kanValue X (f.app (op ⦋0⦌) a) :=
+  congrArg spaces.vertexEquiv (value_restrict f X a)
+
+/-- Transport of the map on components along an equality of edges of `spaces`. -/
+private theorem mapπ₀_spacesHom_transport {v w v' w' : spaces.{u} _⦋0⦌} (e : Edge v w)
+    (e' : Edge v' w') (hv : v = v') (hw : w = w') (h : e.edge = e'.edge)
+    (x : π₀ (spaces.vertexEquiv v).obj) :
+    cast (congrArg (fun z ↦ π₀ (spaces.vertexEquiv z).obj) hw) (mapπ₀ (spacesHom e).hom x) =
+      mapπ₀ (spacesHom e').hom (cast (congrArg (fun z ↦ π₀ (spaces.vertexEquiv z).obj) hv) x) := by
+  subst hv hw
+  obtain rfl : e = e' := Edge.ext h
+  rfl
+
+/-- A degenerate edge of `spaces` acts trivially on components. -/
+private theorem mapπ₀_spacesHom_of_edge_eq_σ {v w : spaces.{u} _⦋0⦌} (e : Edge v w)
+    (b : spaces.{u} _⦋0⦌) (hv : v = b) (hw : w = b) (h : e.edge = spaces.{u}.σ 0 b)
+    (x : π₀ (spaces.vertexEquiv v).obj) :
+    cast (congrArg (fun z ↦ π₀ (spaces.vertexEquiv z).obj) hw) (mapπ₀ (spacesHom e).hom x) =
+      cast (congrArg (fun z ↦ π₀ (spaces.vertexEquiv z).obj) hv) x := by
+  rw [mapπ₀_spacesHom_transport e (Edge.id b) hv hw h, spacesHom_id]
+  exact SSet.mapπ₀_id_apply _
+
+/-- The value at `a` of the restriction of a map of presheaves is its value at the image of `a`. -/
+private theorem mapπ₀_kanValueMap_restrict (f : A ⟶ B) {X' X : (presheaves B) _⦋0⦌}
+    (p : Edge X' X) (a : A _⦋0⦌) (x : π₀ (kanValue ((restrict f).app (op ⦋0⦌) X') a).obj) :
+    cast (congrArg (fun K : KanCat.{u} ↦ π₀ K.obj) (kanValue_restrict f X a))
+        (mapπ₀ (kanValueMap (p.map (restrict f)) a).hom x) =
+      mapπ₀ (kanValueMap p (f.app (op ⦋0⦌) a)).hom
+        (cast (congrArg (fun K : KanCat.{u} ↦ π₀ K.obj) (kanValue_restrict f X' a)) x) := by
+  refine mapπ₀_spacesHom_transport _ _ (value_restrict f X' a) (value_restrict f X a) ?_ x
+  change (ev a).app (op ⦋1⦌) ((restrict f).app (op ⦋1⦌) p.edge) =
+    (ev (f.app (op ⦋0⦌) a)).app (op ⦋1⦌) p.edge
+  rw [← restrict_ev f a]
+  rfl
+
+/-- Restricting a restricted presheaf along an edge with degenerate image acts trivially on
+components. -/
+private theorem mapπ₀_kanRestriction_restrict (f : A ⟶ B) (X : (presheaves B) _⦋0⦌)
+    {d c : A _⦋0⦌} (g : A.Edge d c) {b : B _⦋0⦌} (hg : (g.map f).edge = B.σ 0 b)
+    (hc : f.app (op ⦋0⦌) c = b) (hd : f.app (op ⦋0⦌) d = b)
+    (x : π₀ (kanValue ((restrict f).app (op ⦋0⦌) X) c).obj) :
+    cast (congrArg (fun K : KanCat.{u} ↦ π₀ K.obj)
+        ((kanValue_restrict f X d).trans (congrArg (kanValue X) hd)))
+        (mapπ₀ (kanRestriction ((restrict f).app (op ⦋0⦌) X) g).hom x) =
+      cast (congrArg (fun K : KanCat.{u} ↦ π₀ K.obj)
+        ((kanValue_restrict f X c).trans (congrArg (kanValue X) hc))) x := by
+  refine mapπ₀_spacesHom_of_edge_eq_σ _ ((vertexEquiv B X).app (op ⦋0⦌)
+    (printedYonedaEvaluationVertex b)) ((value_restrict f X c).trans (by rw [hc]))
+    ((value_restrict f X d).trans (by rw [hd])) ?_ x
+  have hσ : ((SSet.uliftFunctor.{u + 1, u}).obj B.op).σ 0 (printedYonedaEvaluationVertex b) =
+      ULift.up (SSet.opObjEquiv.symm (B.σ 0 b)) := by
+    change ULift.up ((B.op).σ 0 (SSet.opObjEquiv.symm b)) = _
+    rw [SSet.op_σ]
+    rfl
+  change (vertexEquiv A ((restrict f).app (op ⦋0⦌) X)).app (op ⦋1⦌)
+    (ULift.up (opEdge g).edge) = _
+  rw [restrict_vertex]
+  change (vertexEquiv B X).app (op ⦋1⦌) (ULift.up (SSet.opObjEquiv.symm ((g.map f).edge))) = _
+  rw [hg, ← hσ, ← SSet.σ_naturality_apply]
+
+/-- Values of a square in the homotopy category of presheaves. -/
+private theorem mapπ₀_kanValueMap_square {F₀ F₁ F₂ F₃ : (presheaves A) _⦋0⦌} {p : Edge F₀ F₁}
+    {p' : Edge F₁ F₃} {q : Edge F₀ F₂} {q' : Edge F₂ F₃} (h : ho p ≫ ho p' = ho q ≫ ho q')
+    (x : A _⦋0⦌) (s : π₀ (kanValue F₀ x).obj) :
+    mapπ₀ (kanValueMap p' x).hom (mapπ₀ (kanValueMap p x).hom s) =
+      mapπ₀ (kanValueMap q' x).hom (mapπ₀ (kanValueMap q x).hom s) := by
+  obtain ⟨s, rfl⟩ := (valueIso F₀ x).toEquiv.surjective s
+  change _ = mapπ₀ (kanValueMap q' x).hom (mapπ₀ (kanValueMap q x).hom ((valueIso F₀ x).hom s))
+  change mapπ₀ (kanValueMap p' x).hom (mapπ₀ (kanValueMap p x).hom ((valueIso F₀ x).hom s)) = _
+  rw [← valueIso_naturality, ← valueIso_naturality, ← valueIso_naturality, ← valueIso_naturality]
+  congr 1
+  have := congrArg (valueFunctor x).map h
+  rw [Functor.map_comp, Functor.map_comp] at this
+  exact ConcreteCategory.congr_hom this s
+
+/-- The value of an identity edge acts trivially on components. -/
+private theorem mapπ₀_kanValueMap_id (F : (presheaves A) _⦋0⦌) (x : A _⦋0⦌)
+    (s : π₀ (kanValue F x).obj) : mapπ₀ (kanValueMap (Edge.id F) x).hom s = s := by
+  refine (mapπ₀_spacesHom_of_edge_eq_σ (valueEdge (Edge.id F) x)
+    ((vertexEquiv A F).app (op ⦋0⦌) (printedYonedaEvaluationVertex x)) rfl rfl ?_ _ : _)
+  change (ev x).app (op ⦋1⦌) ((presheaves A).σ 0 F) = _
+  rw [SSet.σ_naturality_apply]
+  exact congrArg _ (eval_eq F x)
+
+/-- The restriction transport, at a vertex equal to the image. -/
+private theorem mapπ₀_kanValueMap_restrict' (f : A ⟶ B) {X' X : (presheaves B) _⦋0⦌}
+    (p : Edge X' X) (a : A _⦋0⦌) {b : B _⦋0⦌} (hb : f.app (op ⦋0⦌) a = b)
+    (x : π₀ (kanValue ((restrict f).app (op ⦋0⦌) X') a).obj) :
+    cast (congrArg (fun K : KanCat.{u} ↦ π₀ K.obj)
+        ((kanValue_restrict f X a).trans (congrArg (kanValue X) hb)))
+        (mapπ₀ (kanValueMap (p.map (restrict f)) a).hom x) =
+      mapπ₀ (kanValueMap p b).hom
+        (cast (congrArg (fun K : KanCat.{u} ↦ π₀ K.obj)
+          ((kanValue_restrict f X' a).trans (congrArg (kanValue X') hb))) x) := by
+  subst hb
+  exact mapπ₀_kanValueMap_restrict f p a x
+
+/-- Values of a composite in the homotopy category of presheaves. -/
+private theorem mapπ₀_kanValueMap_comp {F₀ F₁ F₂ : (presheaves A) _⦋0⦌} {p : Edge F₀ F₁}
+    {p' : Edge F₁ F₂} {p'' : Edge F₀ F₂} (h : ho p ≫ ho p' = ho p'')
+    (x : A _⦋0⦌) (s : π₀ (kanValue F₀ x).obj) :
+    mapπ₀ (kanValueMap p' x).hom (mapπ₀ (kanValueMap p x).hom s) =
+      mapπ₀ (kanValueMap p'' x).hom s := by
+  have h' : ho p ≫ ho p' = ho p'' ≫ ho (Edge.id F₂) := by
+    rw [h, HomotopyCategory.homMk_id, Category.comp_id]
+  rw [mapπ₀_kanValueMap_square h' x s, mapπ₀_kanValueMap_id]
+
+end Values
+
+section Factorization
+
+private theorem evalFunctionEdge_id {A B : SSet.{u}} (f : A ⟶ B) (x : A _⦋0⦌) :
+    evalFunctionEdge x (Edge.id (functionSpaceVertexEquiv A B f)) = Edge.id _ := by
+  apply Edge.ext
+  change ((Edge.id _).map (PointwiseIsomorphisms.evaluation A B x)).edge = _
+  rw [Edge.map_id, Edge.id_edge, Edge.id_edge]
+  exact congrArg _ (eval_functionSpaceVertex f x)
+
+/-- The defining triangle of the plus unit: `α_F` followed by `u_F` is the restricted unit. -/
+private theorem plusUnitAt_triangle (F : (presheaves C) _⦋0⦌) :
+    ho (evalFunctionEdge F (plusComparisonFunctionEdge J)) ≫ ho (plusUnitAt J F) =
+      ho (plusComparisonComponent J F) := by
+  let I := plusCounitInverse J (plusComparison_isIso J)
+  have e₁ : ho (evalFunctionEdge F I.inv) ≫ ho (plusComparisonComponent J F) =
+      ho (plusUnitAt J F) :=
+    HomotopyCategory.homMk_comp_homMk (evalFunctionEdge_compStruct F (Edge.compStruct I.inv _))
+  have e₂ : ho (evalFunctionEdge F (plusComparisonFunctionEdge J)) ≫
+      ho (evalFunctionEdge F I.inv) = ho (evalFunctionEdge F (Edge.id _)) :=
+    HomotopyCategory.homMk_comp_homMk (evalFunctionEdge_compStruct F I.homInvId)
+  rw [← e₁, ← Category.assoc, e₂, evalFunctionEdge_id, HomotopyCategory.homMk_id,
+    Category.id_comp]
+
+
+/-- The comparison `α_F : s^*(π_* e^* F) ⟶ F` at a presheaf `F` (`maximalCoverComparison`), an
+equivalence in the homotopy category (`maximalCoverComparison_isIso`). -/
+def comparisonEdge (F : (presheaves C) _⦋0⦌) :
+    Edge ((maximalCoverPresheaf J).app (op ⦋0⦌) F) F :=
+  Edge.ofSimplicialObjectHomotopy (maximalCoverComparison J).toSimplicialObjectHomotopy F
+
+private theorem comparisonEdge_eq (F : (presheaves C) _⦋0⦌) :
+    comparisonEdge J F = evalFunctionEdge F (plusComparisonFunctionEdge J) :=
+  (evalFunctionEdge_homotopy _ _).symm
+
+private theorem isIso_comparisonEdge (F : (presheaves C) _⦋0⦌) :
+    IsIso (ho (comparisonEdge J F)) := by
+  let : (presheaves C).Quasicategory := functorSimplicialSet_quasicategory _ _
+  rw [comparisonEdge_eq]
+  exact evalFunctionEdge_isIso _ _ (plusComparison_isIso J)
+
+private theorem comparisonEdge_plusUnitAt (F : (presheaves C) _⦋0⦌) :
+    ho (comparisonEdge J F) ≫ ho (plusUnitAt J F) = ho (plusComparisonComponent J F) := by
+  rw [comparisonEdge_eq]
+  exact plusUnitAt_triangle J F
+
+/-- **Local lifting of the canonical point along an edge `e : U ⟶ j(c)`.** Write `H = π_* e^*`
+for the presheaf on `Cov(C)` in the plus construction `F† = ρ_! H F` (HTT Construction 6.2.2.9),
+`s(c)` for the maximal cover of `c`, and `α : s^* H(j(c)) ⟶ j(c)` for the comparison
+(`maximalCoverComparison`), so that `H(j(c))(s(c)) = (s^* H(j(c)))(c)`. The condition: every
+component `a` of `H(j(c))(s(c))` lying over the identity of `c` (that is, `α(a)` is the component
+of `id_c`) restricts, along the edge `ε : (c, T) ⟶ s(c)` of some covering sieve `T` on `c`, into
+the image of `H(e) : H(U)(c, T) ⟶ H(j(c))(c, T)` on components.
+
+Only the components over the identity are tested, not every Yoneda corepresentation. -/
+def PointLiftsAlong (c : C _⦋0⦌) {U : (presheaves C) _⦋0⦌}
+    (e : Edge U (printedYonedaVertex c)) : Prop :=
+  ∀ a : π₀ (kanValue ((sourceRestriction J ≫ projectionRightExtension J).app (op ⦋0⦌)
+      (printedYonedaVertex c)) ((maximalCoverSection J).app (op ⦋0⦌) c)).obj,
+    mapπ₀ (kanValueMap (comparisonEdge J (printedYonedaVertex c)) c).hom
+        (cast (congrArg (fun K : KanCat.{u} ↦ π₀ K.obj) (kanValue_restrict (maximalCoverSection J)
+          ((sourceRestriction J ≫ projectionRightExtension J).app (op ⦋0⦌)
+            (printedYonedaVertex c)) c).symm) a) = yonedaPoint c →
+    ∃ (T : CovCat.Fiber (infinityGrothendieckTopologyEquivHomotopy C J) (HomotopyCategory.mk c))
+      (q : π₀ (kanValue ((sourceRestriction J ≫ projectionRightExtension J).app (op ⦋0⦌) U)
+        (coverVertex J c T)).obj),
+      mapπ₀ (kanValueMap (e.map (sourceRestriction J ≫ projectionRightExtension J))
+        (coverVertex J c T)).hom q =
+        mapπ₀ (kanRestriction ((sourceRestriction J ≫ projectionRightExtension J).app (op ⦋0⦌)
+          (printedYonedaVertex c)) (coverEdge J c T)).hom a
+
+/-- **The local lifting condition for all covering sieves**: `PointLiftsAlong` holds for the
+covering monomorphism `U_R ⟶ j(c)` of every covering sieve `R` on every `c`. -/
+def CoverPointLifts : Prop :=
+  ∀ (c : C _⦋0⦌) (R : ObjectSieve c), R ∈ J.sieves c →
+    PointLiftsAlong J c ((coveringEdge (monoOfSieve R)).ofEq rfl (monoOfSieve_target R))
+
+/-- The plus unit at `j(c)` on components: its Yoneda class is the image under the restricted unit
+`s^*(η)` of a component of `s^* H(j(c))(c)` lying over the identity. -/
+private theorem exists_yonedaClass_plusUnitAt (c : C _⦋0⦌) :
+    ∃ x : π₀ (kanValue ((maximalCoverPresheaf J).app (op ⦋0⦌) (printedYonedaVertex c)) c).obj,
+      mapπ₀ (kanValueMap (comparisonEdge J (printedYonedaVertex c)) c).hom x = yonedaPoint c ∧
+      yonedaClass (ho (plusUnitAt J (printedYonedaVertex c))) =
+        mapπ₀ (kanValueMap (plusComparisonComponent J (printedYonedaVertex c)) c).hom x := by
+  let : (presheaves C).Quasicategory := functorSimplicialSet_quasicategory _ _
+  have hiso := isIso_comparisonEdge J (printedYonedaVertex c)
+  obtain ⟨β, hβ⟩ : ∃ β : Edge (printedYonedaVertex c)
+      ((maximalCoverPresheaf J).app (op ⦋0⦌) (printedYonedaVertex c)),
+      ho β = inv (ho (comparisonEdge J (printedYonedaVertex c))) :=
+    exists_edge_of_homotopyCategory_hom (inv (ho (comparisonEdge J (printedYonedaVertex c))))
+  have hβα : ho β ≫ ho (comparisonEdge J (printedYonedaVertex c)) =
+      ho (Edge.id (printedYonedaVertex c)) := by
+    rw [hβ]
+    exact (@IsIso.inv_hom_id _ _ _ _ _ hiso).trans (HomotopyCategory.homMk_id _).symm
+  have hu : ho β ≫ ho (plusComparisonComponent J (printedYonedaVertex c)) =
+      ho (plusUnitAt J (printedYonedaVertex c)) := by
+    refine ((congrArg (ho β ≫ ·) (comparisonEdge_plusUnitAt J (printedYonedaVertex c))).symm.trans
+      ((Category.assoc _ _ _).symm.trans ?_))
+    refine (congrArg (· ≫ ho (plusUnitAt J (printedYonedaVertex c))) hβα).trans ?_
+    exact (congrArg (· ≫ ho (plusUnitAt J (printedYonedaVertex c)))
+      (HomotopyCategory.homMk_id _)).trans (Category.id_comp _)
+  refine ⟨yonedaClass (ho β), ?_, ?_⟩
+  · exact (congrArg _ (yonedaClass_homMk β)).trans ((mapπ₀_kanValueMap_comp hβα c _).trans
+      (mapπ₀_kanValueMap_id _ _ _))
+  · exact (congrArg yonedaClass hu).symm.trans (yonedaClass_comp _ _)
+
+omit [C.Quasicategory] in
+private theorem valueEdge_edge {A : SSet.{u}} {F' F : (presheaves A) _⦋0⦌} (p : Edge F' F)
+    (x : A _⦋0⦌) : (valueEdge p x).edge = (ev x).app (op ⦋1⦌) p.edge :=
+  rfl
+
+/-- The comparison component is the restricted unit `s^*(η)`, edgewise. -/
+private theorem valueEdge_plusComparisonComponent (F : (presheaves C) _⦋0⦌) (c : C _⦋0⦌) :
+    (valueEdge (plusComparisonComponent J F) c).edge =
+      (valueEdge ((forgetAdjunctionUnit J).val.component ((sourceRestriction J ≫
+        projectionRightExtension J).app (op ⦋0⦌) F)) ((maximalCoverSection J).app (op ⦋0⦌) c)).edge := by
+  rw [valueEdge_edge, valueEdge_edge, plusComparisonComponent_edge, Edge.map_edge,
+    ← restrict_ev (maximalCoverSection J) c]
+  rfl
+
+/-- The image under `ρ^* ρ_!` of `H(e)`, at `y`, is `e†` at `ρ(y)`, edgewise. -/
+private theorem valueEdge_map_forget {U X : (presheaves C) _⦋0⦌} (e : Edge U X)
+    (y : (covInfinityCat J) _⦋0⦌) :
+    (valueEdge ((e.map (sourceRestriction J ≫ projectionRightExtension J)).map
+      (forgetLeftExtension J ≫ forgetRestriction J)) y).edge =
+      (valueEdge (e.map (plus J)) ((covForget J).app (op ⦋0⦌) y)).edge := by
+  rw [valueEdge_edge, valueEdge_edge, Edge.map_edge, Edge.map_edge, Edge.map_edge,
+    ← restrict_ev (covForget J) y]
+  rfl
+
+private theorem value_plus (c : C _⦋0⦌) (F : (presheaves C) _⦋0⦌) :
+    (vertexEquiv C ((plus J).app (op ⦋0⦌) F)).app (op ⦋0⦌) (printedYonedaEvaluationVertex c) =
+      (vertexEquiv (covInfinityCat J) ((forgetLeftExtension J ≫ forgetRestriction J).app (op ⦋0⦌)
+        ((sourceRestriction J ≫ projectionRightExtension J).app (op ⦋0⦌) F))).app (op ⦋0⦌)
+          (printedYonedaEvaluationVertex ((maximalCoverSection J).app (op ⦋0⦌) c)) := by
+  have hRs := congrArg (fun φ ↦ φ.app (op ⦋0⦌) ((forgetLeftExtension J).app (op ⦋0⦌)
+    ((sourceRestriction J ≫ projectionRightExtension J).app (op ⦋0⦌) F)))
+    (forgetRestriction_maximalCoverSection J)
+  exact (congrArg (fun Y ↦ (vertexEquiv C Y).app (op ⦋0⦌) (printedYonedaEvaluationVertex c))
+    hRs).symm.trans (value_restrict (maximalCoverSection J) _ c)
+
+omit [C.Quasicategory] in
+/-- Transport of values of maps of presheaves along an equality of edges. -/
+private theorem mapπ₀_kanValueMap_transport {A B : SSet.{u}} {F' F : (presheaves A) _⦋0⦌}
+    {G' G : (presheaves B) _⦋0⦌} (p : Edge F' F) (x : A _⦋0⦌) (p' : Edge G' G) (x' : B _⦋0⦌)
+    (hv : (vertexEquiv A F').app (op ⦋0⦌) (printedYonedaEvaluationVertex x) =
+      (vertexEquiv B G').app (op ⦋0⦌) (printedYonedaEvaluationVertex x'))
+    (hw : (vertexEquiv A F).app (op ⦋0⦌) (printedYonedaEvaluationVertex x) =
+      (vertexEquiv B G).app (op ⦋0⦌) (printedYonedaEvaluationVertex x'))
+    (h : (valueEdge p x).edge = (valueEdge p' x').edge) (s : π₀ (kanValue F' x).obj) :
+    cast (congrArg (fun z ↦ π₀ (spaces.vertexEquiv z).obj) hw) (mapπ₀ (kanValueMap p x).hom s) =
+      mapπ₀ (kanValueMap p' x').hom (cast (congrArg (fun z ↦ π₀ (spaces.vertexEquiv z).obj) hv) s) :=
+  mapπ₀_spacesHom_transport _ _ hv hw h s
+
+private theorem exists_comp_eq_plusUnitAt (c : C _⦋0⦌) {U : (presheaves C) _⦋0⦌}
+    (e : Edge U (printedYonedaVertex c)) (h : PointLiftsAlong J c e) :
+    ∃ k, k ≫ ho (e.map (plus J)) = ho (plusUnitAt J (printedYonedaVertex c)) := by
+  refine (exists_comp_eq_iff_yonedaClass_mem_range _ _).2 ?_
+  obtain ⟨x, hx, hux⟩ := exists_yonedaClass_plusUnitAt J c
+  obtain ⟨a', ha'⟩ : ∃ a', a' = cast (congrArg (fun K : KanCat.{u} ↦ π₀ K.obj)
+      (kanValue_restrict (maximalCoverSection J) ((sourceRestriction J ≫
+        projectionRightExtension J).app (op ⦋0⦌) (printedYonedaVertex c)) c)) x := ⟨_, rfl⟩
+  obtain ⟨T, q, hq⟩ := h a' (by
+    rw [ha', cast_cast, cast_eq]
+    exact hx)
+  have hy := covForget_coverVertex J c T
+  have hsc : (covForget J).app (op ⦋0⦌) ((maximalCoverSection J).app (op ⦋0⦌) c) = c :=
+    congrArg (fun f ↦ f.app (op ⦋0⦌) c) (maximalCoverSection_covForget J)
+  -- the vertex `(c, T)` lies over `c`
+  have hvU := (value_restrict (covForget J) ((forgetLeftExtension J).app (op ⦋0⦌)
+    ((sourceRestriction J ≫ projectionRightExtension J).app (op ⦋0⦌) U)) (coverVertex J c T)).trans
+      (congrArg (fun z ↦ (vertexEquiv C ((forgetLeftExtension J).app (op ⦋0⦌)
+        ((sourceRestriction J ≫ projectionRightExtension J).app (op ⦋0⦌) U))).app (op ⦋0⦌)
+          (printedYonedaEvaluationVertex z)) hy)
+  have hvX := (value_restrict (covForget J) ((forgetLeftExtension J).app (op ⦋0⦌)
+    ((sourceRestriction J ≫ projectionRightExtension J).app (op ⦋0⦌) (printedYonedaVertex c)))
+      (coverVertex J c T)).trans
+      (congrArg (fun z ↦ (vertexEquiv C ((forgetLeftExtension J).app (op ⦋0⦌)
+        ((sourceRestriction J ≫ projectionRightExtension J).app (op ⦋0⦌)
+          (printedYonedaVertex c)))).app (op ⦋0⦌) (printedYonedaEvaluationVertex z)) hy)
+  have hL := mapπ₀_kanValueMap_transport ((e.map (sourceRestriction J ≫
+    projectionRightExtension J)).map (forgetLeftExtension J ≫ forgetRestriction J))
+    (coverVertex J c T) (e.map (plus J)) c hvU hvX
+    ((valueEdge_map_forget J e (coverVertex J c T)).trans (by rw [hy]))
+    (mapπ₀ (kanValueMap ((forgetAdjunctionUnit J).val.component
+      ((sourceRestriction J ≫ projectionRightExtension J).app (op ⦋0⦌) U))
+        (coverVertex J c T)).hom q)
+  refine ⟨_, hL.symm.trans ?_⟩
+  refine (congrArg (cast _) (mapπ₀_kanValueMap_square (forgetAdjunctionUnit_naturality J
+    (e.map (sourceRestriction J ≫ projectionRightExtension J))) (coverVertex J c T) q).symm).trans ?_
+  refine (congrArg (fun z ↦ cast _ (mapπ₀ (kanValueMap ((forgetAdjunctionUnit J).val.component
+    ((sourceRestriction J ≫ projectionRightExtension J).app (op ⦋0⦌) (printedYonedaVertex c))) 
+      (coverVertex J c T)).hom z)) hq).trans ?_
+  refine (congrArg (cast _) (mapπ₀_kanRestriction_kanValueMap _ (coverEdge J c T) a').symm).trans ?_
+  refine (mapπ₀_kanRestriction_restrict (covForget J) ((forgetLeftExtension J).app (op ⦋0⦌)
+    ((sourceRestriction J ≫ projectionRightExtension J).app (op ⦋0⦌) (printedYonedaVertex c)))
+    (coverEdge J c T) (coverEdge_map_covForget J c T) hsc hy _).trans ?_
+  have hT := mapπ₀_kanValueMap_transport (plusComparisonComponent J (printedYonedaVertex c)) c
+    ((forgetAdjunctionUnit J).val.component ((sourceRestriction J ≫
+      projectionRightExtension J).app (op ⦋0⦌) (printedYonedaVertex c)))
+    ((maximalCoverSection J).app (op ⦋0⦌) c)
+    (value_restrict (maximalCoverSection J)
+      ((sourceRestriction J ≫ projectionRightExtension J).app (op ⦋0⦌) (printedYonedaVertex c)) c)
+    (value_plus J c (printedYonedaVertex c))
+    (valueEdge_plusComparisonComponent J (printedYonedaVertex c) c) x
+  rw [hux, ha']
+  refine (congrArg (cast _) hT.symm).trans ?_
+  exact (cast_cast _ _ _).trans (cast_eq _ _)
+
+/-- **HTT Remark 6.2.2.15, reduced to a local lifting of the canonical point.** If the canonical
+point of `H(j(c))(s(c))` lifts locally along every covering monomorphism (`CoverPointLifts`), then
+the plus unit `u_{j(c)}` factors through `i†` for every covering monomorphism `i : U ⟶ j(c)`. -/
+theorem plusUnitFactors_of_coverPointLifts (h : CoverPointLifts J) : PlusUnitFactors J := by
+  rintro i ⟨c, R, hR, rfl⟩
+  have key : ∀ {Y : (presheaves C) _⦋0⦌} (hY : Y = printedYonedaVertex c)
+      {U : (presheaves C) _⦋0⦌} (e : Edge U Y), PointLiftsAlong J c (e.ofEq rfl hY) →
+      ∃ x : Edge Y ((plus J).app (op ⦋0⦌) U),
+        ho x ≫ ho (e.map (plus J)) = ho (plusUnitAt J Y) := by
+    intro Y hY U e he
+    subst hY
+    let : (presheaves C).Quasicategory := functorSimplicialSet_quasicategory _ _
+    obtain ⟨k, hk⟩ := exists_comp_eq_plusUnitAt J c e he
+    obtain ⟨x, rfl⟩ := exists_edge_of_homotopyCategory_hom k
+    exact ⟨x, hk⟩
+  exact key (monoOfSieve_target R) (coveringEdge (monoOfSieve R)) (h c R hR)
+
+end Factorization
 
 end CoveringSievePlus
 

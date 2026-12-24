@@ -25,4 +25,9 @@ example : List Lean.Name := [
   ``CoveringSievePlus.covForget_coverVertex,
   ``CoveringSievePlus.coverVertex_maximalFiber,
   ``CoveringSievePlus.coverEdge,
-  ``CoveringSievePlus.coverEdge_map_covForget]
+  ``CoveringSievePlus.coverEdge_map_covForget,
+  ``CoveringSievePlus.kanValue_restrict,
+  ``CoveringSievePlus.comparisonEdge,
+  ``CoveringSievePlus.PointLiftsAlong,
+  ``CoveringSievePlus.CoverPointLifts,
+  ``CoveringSievePlus.plusUnitFactors_of_coverPointLifts]
