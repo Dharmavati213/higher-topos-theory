@@ -30,6 +30,7 @@ import HigherToposTheory.Chapter4.CofinalCategoricalEquivalences
 import all HigherToposTheory.Chapter5.FullFactorizationSystem
 import all HigherToposTheory.Chapter5.IndEquivalenceCriterion
 import all HigherToposTheory.Chapter5.CompactIndIdempotentCompletion
+import HigherToposTheory.Chapter5.IndDegreewiseSmallMappingSpaces
 import HigherToposTheory.Chapter5.AccessibilityRankRecognition
 public import HigherToposTheory.Chapter5.KappaAccessibleQuasicategories
 public import HigherToposTheory.Chapter5.CompactObjectsHomotopyPullbacks

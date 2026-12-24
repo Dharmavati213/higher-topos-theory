@@ -110,7 +110,7 @@ open CategoryTheory Limits MonoidalCategory MonoidalClosed CartesianMonoidalCate
 open LeanFormalizations.Quasicategories (arrowEndpoint)
 open scoped CategoryTheory.Prod Simplicial
 
-namespace HigherToposTheory.Examples.TopologicalLocalizations
+namespace HigherToposTheory.Examples.TopologicalLocalizationCorollary
 
 noncomputable section
 
@@ -265,4 +265,4 @@ example :
 
 end
 
-end HigherToposTheory.Examples.TopologicalLocalizations
+end HigherToposTheory.Examples.TopologicalLocalizationCorollary

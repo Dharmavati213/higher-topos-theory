@@ -27,6 +27,7 @@ import all HigherToposTheory.Chapter5.StronglySaturatedUndercategories
 import all HigherToposTheory.Chapter6.ArrowPullbacks
 import all HigherToposTheory.Chapter4.GeneralLeftKanExtensionAdjunction
 import HigherToposTheory.Chapter5.CompactIndIdempotentCompletion
+import HigherToposTheory.Chapter5.IndDegreewiseSmallMappingSpaces
 import all HigherToposTheory.Chapter5.CompactDiagramClosure
 import HigherToposTheory.Chapter2.HFinalInvariance
 import HigherToposTheory.Chapter4.InfinityColimitComparison
