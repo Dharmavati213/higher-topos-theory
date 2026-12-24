@@ -44,3 +44,4 @@ A.3.1.10,proves the reversed comparison map (erratum under review) and assumes a
 A.3.2.20,"assumes in addition that every object is cofibrant, which (A1)-(A4) do not give (Remark A.3.2.17 is refuted)"
 A.3.7.8,proved only for localizations given by a small set of morphisms; the accessible case needs 5.5.4.2 and A.3.7.6
 5.4.6.1,the printed statement is a composite of two declarations but is not yet stated as one headline theorem
+7.1.4.2,headline landed on main in the latest integration with the row still planned; the status change is left to the integrating review
