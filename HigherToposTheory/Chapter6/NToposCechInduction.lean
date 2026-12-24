@@ -20,6 +20,18 @@ import HigherToposTheory.Chapter5.PresheafRecognition
 import all HigherToposTheory.Chapter6.SubterminalPresheaves
 import all HigherToposTheory.Chapter6.EffectiveGroupoidEfficiency
 import HigherToposTheory.Chapter5.LocalObjectsAndEquivalences
+import HigherToposTheory.Chapter5.ProductPreservingLocalization
+import HigherToposTheory.Chapter6.CotopologicalLocalizations
+import HigherToposTheory.Chapter6.GrothendieckSiteSheaves
+import HigherToposTheory.Chapter6.CechTruncation
+import all HigherToposTheory.Chapter6.CechMonomorphism
+import HigherToposTheory.Chapter6.InfinitySubobjects
+import HigherToposTheory.Chapter6.SliceGeometricMorphism
+import all HigherToposTheory.Chapter6.Hypercoverings
+import HigherToposTheory.Chapter7.LeftAdjointableReflections
+import HigherToposTheory.Chapter7.InfinityToposConnectivity
+import LeanFormalizations.Quasicategories.HomotopyPullbackFullness
+import LeanFormalizations.Quasicategories.InternalHomPushout
 
 /-!
 # Čech induction toward HTT Proposition 6.4.3.6
@@ -617,6 +629,61 @@ theorem IsCechNerve.isNEfficientGroupoid_forget {C : SSet.{u}} [C.Quasicategory]
     (isTruncatedKanMap_effectiveGroupoidMatchingMap_iff _ V x).1
       (isTruncatedKanMap_effectiveGroupoidMatchingMap_of_isHomotopyTruncated V hV x (hA x))⟩
 
+/-! ### Moving augmented simplicial objects -/
+
+/-- **Moving an augmented simplicial object along an equivalence of its underlying simplicial
+object.** If `V.forget` is homotopic to `U`, then `V` is homotopic to an augmented simplicial
+object `V'` whose underlying simplicial object is literally `U`. Restriction along
+`N(Δ)ᵒᵖ ⊆ N(Δ_+)ᵒᵖ` is an isofibration, so the equivalence `V.forget ≃ U` lifts to an equivalence
+starting at `V`. -/
+theorem AugmentedSimplicialObjectIn.exists_forget_eq_of_areHomotopic {C : SSet.{u}}
+    [C.Quasicategory] (V : AugmentedSimplicialObjectIn C) {U : SimplicialObjectIn C}
+    (h : AreHomotopic V.forget U) :
+    ∃ V' : AugmentedSimplicialObjectIn C, V'.forget = U ∧ AreHomotopic V V' := by
+  let A := augmentedSimplicialObjectIndex.{u}
+  let e := simplicialObjectAugmentationInclusion.{u}
+  let R := (pre e).app C
+  have hR := LeanFormalizations.Quasicategories.quasicategoryIsofibrations_pre_of_mono e C
+  obtain ⟨-, hlift⟩ := (SSet.quasicategoryIsofibrations_iff R).1 hR
+  obtain ⟨iso⟩ : Nonempty (HomotopyCategory.mk (SSet.functionSpaceVertexEquiv _ C V.forget) ≅
+      HomotopyCategory.mk (SSet.functionSpaceVertexEquiv _ C U)) :=
+    Quotient.exact ((areHomotopic_iff_functionSpaceIsoClass_eq _ _).1 h)
+  obtain ⟨k, hk₀, hk₁⟩ :=
+    LeanFormalizations.Quasicategories.exists_coherentIso_of_isomorphic_vertices iso
+  have sq : CommSq (SSet.const (SSet.functionSpaceVertexEquiv A C V)) coherentIso.sourceInclusion
+      R k := by
+    constructor
+    rw [coherentIso.sourceInclusion_eq_const, SSet.const_comp, SSet.const_comp, hk₀,
+      SSet.functionSpaceVertexEquiv_pre]
+    rfl
+  obtain ⟨⟨⟨l, hl₀, hl₁⟩⟩⟩ := hlift.sq_hasLift sq
+  obtain ⟨V', hlV'⟩ : ∃ V' : AugmentedSimplicialObjectIn C,
+      l.app (op ⦋0⦌) coherentIso.x₁ = SSet.functionSpaceVertexEquiv A C V' :=
+    ⟨_, (Equiv.apply_symm_apply _ _).symm⟩
+  have hlV : l.app (op ⦋0⦌) coherentIso.x₀ = SSet.functionSpaceVertexEquiv A C V := by
+    have := congrArg SSet.yonedaEquiv hl₀
+    rw [coherentIso.sourceInclusion_eq_const, SSet.yonedaEquiv_const, ← SSet.yonedaEquiv_symm_zero,
+      SSet.yonedaEquiv_symm_comp, Equiv.apply_symm_apply] at this
+    exact this
+  have hk1' : R.app (op ⦋0⦌) (l.app (op ⦋0⦌) coherentIso.x₁) = k.app (op ⦋0⦌) coherentIso.x₁ := by
+    rw [← hl₁]
+    rfl
+  have hV'e : e ≫ V' = U := by
+    apply (SSet.functionSpaceVertexEquiv _ C).injective
+    rw [← SSet.functionSpaceVertexEquiv_pre, ← hk₁, ← hk1', hlV']
+  have hVV' : AreHomotopic V V' := by
+    rw [areHomotopic_iff_functionSpaceIsoClass_eq]
+    apply Quotient.sound
+    change Nonempty (HomotopyCategory.mk (SSet.functionSpaceVertexEquiv A C V) ≅
+      HomotopyCategory.mk (SSet.functionSpaceVertexEquiv A C V'))
+    rw [← hlV, ← hlV']
+    let a := coherentIso.hom.map l
+    let inv := coherentIso.invStructHom.map l
+    exact ⟨⟨HomotopyCategory.homMk a, HomotopyCategory.homMk inv.inv,
+      by simpa using HomotopyCategory.homMk_comp_homMk inv.homInvId,
+      by simpa using HomotopyCategory.homMk_comp_homMk inv.invHomId⟩⟩
+  exact ⟨V', hV'e, hVV'⟩
+
 /-! ### The local-equivalence step -/
 
 namespace SiteSheaves
@@ -634,6 +701,25 @@ theorem IsLocallySurjective.of_comp_eq {E F' F : (presheaves C) _⦋0⦌}
   refine ⟨R, hR, fun d g hg ↦ ?_⟩
   obtain ⟨l, hl⟩ := h d g hg
   exact ⟨l ≫ k, (Category.assoc l k _).trans ((congrArg (l ≫ ·) hk).trans hl)⟩
+
+/-- If `k ≫ m` agrees with `q` followed by an isomorphism `φ` in the homotopy category and `q` is
+locally surjective, then so is `m`. -/
+theorem IsLocallySurjective.of_comp_eq_comp_iso {E F₀ F' F : (presheaves C) _⦋0⦌}
+    {q : (presheaves C).Edge E F₀} {m : (presheaves C).Edge F' F}
+    (φ : HomotopyCategory.mk F₀ ≅ HomotopyCategory.mk F)
+    {k : HomotopyCategory.mk E ⟶ HomotopyCategory.mk F'} (hk : k ≫ homMk m = homMk q ≫ φ.hom)
+    (hq : IsLocallySurjective J q) : IsLocallySurjective J m := by
+  intro c η
+  obtain ⟨η', hη'⟩ :=
+    LeanFormalizations.Quasicategories.exists_edge_of_homotopyCategory_hom (homMk η ≫ φ.inv)
+  obtain ⟨R, hR, h⟩ := hq c η'
+  refine ⟨R, hR, fun d g hg ↦ ?_⟩
+  obtain ⟨l, hl⟩ := h d g hg
+  refine ⟨l ≫ k, (Category.assoc l k _).trans ((congrArg (l ≫ ·) hk).trans
+    ((Category.assoc l _ _).symm.trans ((congrArg (· ≫ φ.hom) hl).trans ?_)))⟩
+  refine (Category.assoc _ _ _).trans (congrArg (homMk (yonedaEdge g) ≫ ·) ?_)
+  exact (congrArg (· ≫ φ.hom) hη').trans ((Category.assoc _ _ _).trans
+    ((congrArg (homMk η ≫ ·) φ.inv_hom_id).trans (Category.comp_id _)))
 
 omit [C.Quasicategory] in
 /-- The vertex `i` of `Δ¹` is the face opposite to the vertex `j ≠ i`. -/
@@ -698,6 +784,166 @@ theorem isIso_homMk_of_isMonomorphism_of_comp_eq_map (adj : IsQuasicategoryLeftA
     IsIso (homMk m) :=
   ((isLocallySurjective_map_rightAdjoint adj hC hf hUniv hColim hff hgen hp).of_comp_eq
     hk).isIso_homMk_of_isMonomorphism hm hA hZ
+
+/-- A variant of `isIso_homMk_of_isMonomorphism_of_comp_eq_map` for a monomorphism `m : A → B`
+whose target is only equivalent to `G(Z)`, through `φ`. The target is a sheaf automatically, by
+HTT Proposition 6.2.4.6(1) (`rightAdjoint_mem_sheavesOnSite`). -/
+theorem isIso_homMk_of_isMonomorphism_of_comp_eq_map_comp (adj : IsQuasicategoryLeftAdjoint F G)
+    (hC : IsCartesianFibration (arrowEndpoint C 1))
+    (hf : ∀ σ : (Δ[1] : SSet.{u + 1}) ⊗ Δ[1] ⟶ (SSet.uliftFunctor.{u + 1, u}).obj C,
+      IsPullbackSquare σ → IsPullbackSquare (σ ≫ printedYonedaEmbedding C ≫ F))
+    (hUniv : HasSmallUniversalColimits.{u + 1, u} X)
+    (hColim : ∀ (K : SSet.{u + 1}) [FunctorToTypes.Small.{u} K] (d : K ⟶ X),
+      ∃ v, IsInfinityColimit d v)
+    (hff : SimplicialMap.IsFullyFaithful (printedYonedaEmbedding C ≫ F))
+    (hgen : MapGeneratesUnderSmallColimits.{u} (printedYonedaEmbedding C ≫ F))
+    {Y Z : X _⦋0⦌} {p : X.Edge Y Z} (hp : IsEffectiveEpimorphism p) {A B : (presheaves C) _⦋0⦌}
+    {m : (presheaves C).Edge A B} (hm : IsMonomorphism m)
+    (φ : HomotopyCategory.mk (G.app (op ⦋0⦌) Z) ≅ HomotopyCategory.mk B)
+    {k : HomotopyCategory.mk (G.app (op ⦋0⦌) Y) ⟶ HomotopyCategory.mk A}
+    (hk : k ≫ homMk m = homMk (p.map G) ≫ φ.hom)
+    (hA : A ∈ (sheavesOnSite
+      (smallCanonicalTopology (printedYonedaEmbedding C ≫ F) hC hf hUniv hColim)).obj (op ⦋0⦌)) :
+    IsIso (homMk m) :=
+  ((isLocallySurjective_map_rightAdjoint adj hC hf hUniv hColim hff hgen hp).of_comp_eq_comp_iso
+    φ hk).isIso_homMk_of_isMonomorphism hm hA
+    ((GrothendieckSiteSheaves.mem_sheavesOnSite_iff_of_iso _ φ).1
+      (rightAdjoint_mem_sheavesOnSite adj hC hf hUniv hColim Z))
+
+open CechTruncation in
+/-- **The realization step of HTT Proposition 6.4.3.6.** In the situation of HTT Proposition
+6.2.4.6(2), let `G` be fully faithful, let `X` have finite limits, and suppose that every
+`n`-efficient groupoid object of `X` is effective (assumption (iv) of the proposition). Let `A` be
+an `(n - 1)`-truncated sheaf for the canonical topology and `p : G(U) → A` an effective
+epimorphism of presheaves, with a Čech nerve `V` whose term `V₁ = G(U) ×_A G(U)` lies in the
+essential image of `G`. Then `A` lies in the essential image of `G`.
+
+The proof follows the printed one. `V.forget` is an `n`-efficient groupoid object
+(`IsCechNerve.isNEfficientGroupoid_forget`) which lifts to an `n`-efficient groupoid object `Q` of
+`X` (`IsNEfficientGroupoid.exists_lift`). Its realization `W` is a Čech nerve of an effective
+epimorphism `q : Q₀ → W₋₁`, and `G ∘ W` is a Čech nerve which moves to a Čech nerve `W'` with
+underlying simplicial object `V.forget`
+(`AugmentedSimplicialObjectIn.exists_forget_eq_of_areHomotopic`).
+The colimit cone of `V`, with apex `A`, maps to the cone of `W'`; the comparison `t : A → W'₋₁` is a
+monomorphism by HTT Proposition 6.2.3.4 (`CechTruncation.isTruncation_of_isCechNerveOf`), and
+`G(q)` factors through `t` up to the equivalence `G(W₋₁) ≃ W'₋₁`. So `t` is an equivalence
+(`isIso_homMk_of_isMonomorphism_of_comp_eq_map_comp`), and `A ≃ G(W₋₁)`. -/
+theorem essentialImageProperty_of_isEffectiveEpimorphism (adj : IsQuasicategoryLeftAdjoint F G)
+    (hC : IsCartesianFibration (arrowEndpoint C 1))
+    (hf : ∀ σ : (Δ[1] : SSet.{u + 1}) ⊗ Δ[1] ⟶ (SSet.uliftFunctor.{u + 1, u}).obj C,
+      IsPullbackSquare σ → IsPullbackSquare (σ ≫ printedYonedaEmbedding C ≫ F))
+    (hUniv : HasSmallUniversalColimits.{u + 1, u} X)
+    (hColim : ∀ (K : SSet.{u + 1}) [FunctorToTypes.Small.{u} K] (d : K ⟶ X),
+      ∃ v, IsInfinityColimit d v)
+    (hff : SimplicialMap.IsFullyFaithful (printedYonedaEmbedding C ≫ F))
+    (hgen : MapGeneratesUnderSmallColimits.{u} (printedYonedaEmbedding C ≫ F))
+    (hGff : SimplicialMap.IsFullyFaithful G) (hX : AdmitsFiniteColimits X.op) {n : ℕ}
+    (heff : ∀ Q : SimplicialObjectIn X, IsNEfficientGroupoid n Q → IsEffectiveGroupoid Q)
+    {U : X _⦋0⦌} {A : (presheaves C) _⦋0⦌} {p : (presheaves C).Edge (G.app (op ⦋0⦌) U) A}
+    (hp : IsEffectiveEpimorphism p) (hA : IsTruncatedObject ((n : ℤ) - 1) A)
+    (hAsh : A ∈ (sheavesOnSite
+      (smallCanonicalTopology (printedYonedaEmbedding C ≫ F) hC hf hUniv hColim)).obj (op ⦋0⦌))
+    (hR : ∃ V : AugmentedSimplicialObjectIn (presheaves C), IsCechNerveOf V p ∧
+      essentialImageProperty G (HomotopyCategory.mk (SSet.yonedaEquiv (V.forget.degree 1)))) :
+    essentialImageProperty G (HomotopyCategory.mk A) := by
+  let P := presheaves C
+  have hG : IsLeftExact G := IsQuasicategoryLeftAdjoint.isLeftExact_right adj hX
+  obtain ⟨V, hV, hV₁⟩ := hR
+  -- Step 1: the Čech nerve of `p` lifts to an `n`-efficient groupoid object `Q` of `X`.
+  have hVeff : IsNEfficientGroupoid n V.forget :=
+    hV.1.isNEfficientGroupoid_forget (by rw [hV.augmentation]; exact hA)
+  have hV₀ : essentialImageProperty G
+      (HomotopyCategory.mk (SSet.yonedaEquiv (V.forget.degree 0))) := by
+    rw [hV.degree_zero]
+    exact ⟨HomotopyCategory.mk U, ⟨Iso.refl _⟩⟩
+  obtain ⟨Q, hQV, hQ⟩ := hVeff.exists_lift hX hG hGff hV₀ hV₁
+  -- Step 2: `Q` is effective; its realization `W` is a Čech nerve of `q : Q₀ → W₋₁`.
+  obtain ⟨W, ⟨hWQ, hWcol⟩, hWcech⟩ := heff Q hQ
+  let a : augmentedSimplicialObjectIndex.{u + 1}.Edge _ _ := SSet.Edge.mk' augmentationEdge
+  let q : X.Edge _ _ := a.map W
+  have hWq : IsCechNerveOf W q := ⟨hWcech, rfl⟩
+  have hq : IsEffectiveEpimorphism q := ⟨W, hWq, hWcol⟩
+  have hGW : IsCechNerveOf (W ≫ G) (q.map G) := hWq.comp_of_isLeftExact hG
+  -- Step 3: move `G ∘ W` to a Čech nerve `W'` with underlying simplicial object `V.forget`.
+  have hforget : AreHomotopic (AugmentedSimplicialObjectIn.forget (W ≫ G)) V.forget := by
+    have : AugmentedSimplicialObjectIn.forget (W ≫ G) = W.forget ≫ G :=
+      (Category.assoc _ _ _).symm
+    rw [this, hWQ]
+    exact hQV
+  obtain ⟨W', hW'V, hGWW'⟩ :=
+    AugmentedSimplicialObjectIn.exists_forget_eq_of_areHomotopic (W ≫ G) hforget
+  let b : P.Edge _ _ := a.map W'
+  have hW'b : IsCechNerveOf W' b := ⟨hGW.1.of_areHomotopic hGWW', rfl⟩
+  -- Step 4: the diagram `Φ` from the colimit cone of `V` with apex `A` to the cone of `W'`.
+  have hψ : IsColimitDiagram (augmentedSimplicialObjectConeEquiv P V) :=
+    hp.isSimplicialResolution hV
+  obtain ⟨Φ, hΦin, hΦout⟩ := exists_of_isColimitDiagram hψ
+    (augmentedSimplicialObjectConeEquiv P W')
+    (by rw [augmentedSimplicialObjectConeEquiv_inl, augmentedSimplicialObjectConeEquiv_inl, hW'V])
+  have hΦ : IsColimitDiagram (simplicialJoinInl _ Δ[0] ≫ Φ) := by
+    rw [hΦin]
+    exact hψ
+  have := ProductPreservingLocalization.small_simplexCategoryNerve_op.{u}
+  have hU : HasUniversalColimitsOfShape (simplexCategoryNerve.{u + 1}).op P :=
+    functorSpaces_hasSmallUniversalColimits _ _
+  have hCol : ∀ d : (simplexCategoryNerve.{u + 1}).op ⟶ P, ∃ c, IsInfinityColimit d c := by
+    intro d
+    obtain ⟨c, hc, hcol⟩ := exists_colimitDiagram_functorSpaces d
+    exact ⟨(simplicialUndercategoryVertexEquiv d).symm ⟨c, hc⟩,
+      (isInfinityColimit_iff_isColimitDiagram d _).2 (by rwa [Equiv.apply_symm_apply])⟩
+  -- Step 5: the apex edge `t : A → W'₋₁` is a monomorphism (HTT Proposition 6.2.3.4).
+  obtain ⟨hmono, -⟩ := isTruncation_of_isCechNerveOf hU hCol hW'b hΦ hΦout
+  have ht : IsMonomorphism (apexEdgeToTarget Φ) :=
+    isMonomorphism_of_edge_eq (e := SSet.Edge.mk' (SSet.yonedaEquiv (apexEdge Φ))) rfl
+      ((isTruncatedObject_apex_iff Φ).1 hmono)
+  -- Step 6: the triangle `b ≃ t ∘ k₁`.
+  obtain ⟨e⟩ := (nonempty_edge_apex_iff hΦ hmono).1 ⟨SSet.Edge.id _⟩
+  obtain ⟨hT, hbase⟩ := base_degreeVertex_zero_eq_overcategoryVertex_of_isCechNerveOf hW'b hΦout
+  rw [hbase, apex_eq_overcategoryVertex] at e
+  obtain ⟨k₁, hk₁⟩ := exists_comp_eq_of_edge_overcategoryVertex e
+  -- Step 7: naturality of `G ∘ W ≃ W'` at the augmentation edge.
+  obtain ⟨θ⟩ := AreHomotopic.nonempty_mapHomotopyCategory_iso hGWW'
+  have hnat := θ.hom.naturality (homMk a)
+  rw [mapHomotopyCategory_map_homMk, mapHomotopyCategory_map_homMk] at hnat
+  -- Step 8: the source of `t` is `A`.
+  have hsrc : P.δ 1 (SSet.yonedaEquiv (apexEdge Φ)) = A := by
+    have h1 : stdSimplex.δ 1 ≫ apexEdge Φ =
+        simplicialJoinInr _ Δ[0] ≫ augmentedSimplicialObjectConeEquiv P V := by
+      rw [apexEdge, ← Category.assoc, ← Category.assoc, Category.assoc (stdSimplex.δ 1),
+        δ_one_comp_joinEdge, Category.assoc, hΦin]
+    rw [← stdSimplex.yonedaEquiv_δ_comp, h1, augmentedSimplicialObjectConeEquiv_inr,
+      AugmentedSimplicialObjectIn.augmentationVertex, simplicialObjectAugmentationPoint,
+      SSet.yonedaEquiv_comp]
+    exact hV.augmentation
+  let t : P.Edge A (target Φ) := (apexEdgeToTarget Φ).ofEq hsrc rfl
+  have ht' : IsMonomorphism t := isMonomorphism_of_edge_eq (e := apexEdgeToTarget Φ) rfl ht
+  let I := augmentedSimplicialObjectIndex.{u + 1}
+  let θ₀ : HomotopyCategory.mk (G.app (op ⦋0⦌) (W.app (op ⦋0⦌) (I.δ 1 augmentationEdge))) ≅
+      HomotopyCategory.mk (W'.app (op ⦋0⦌) (I.δ 1 augmentationEdge)) :=
+    θ.app (HomotopyCategory.mk (I.δ 1 augmentationEdge))
+  let θ₁ : HomotopyCategory.mk (G.app (op ⦋0⦌) (W.app (op ⦋0⦌) (I.δ 0 augmentationEdge))) ≅
+      HomotopyCategory.mk (W'.app (op ⦋0⦌) (I.δ 0 augmentationEdge)) :=
+    θ.app (HomotopyCategory.mk (I.δ 0 augmentationEdge))
+  have hnat' : homMk (q.map G) ≫ θ₁.hom = θ₀.hom ≫ homMk b := hnat
+  let φ := θ₁ ≪≫ eqToIso (congrArg HomotopyCategory.mk hT)
+  have h1 := LeanFormalizations.Quasicategories.homMk_ofEq (apexEdgeToTarget Φ) hsrc rfl
+  have h2 := LeanFormalizations.Quasicategories.homMk_ofEq b rfl hT
+  rw [eqToHom_refl, Category.comp_id] at h1
+  rw [eqToHom_refl, Category.id_comp] at h2
+  have hk : (θ₀.hom ≫ k₁ ≫ eqToHom (congrArg HomotopyCategory.mk hsrc)) ≫ homMk t =
+      homMk (q.map G) ≫ φ.hom := by
+    calc (θ₀.hom ≫ k₁ ≫ eqToHom (congrArg HomotopyCategory.mk hsrc)) ≫ homMk t
+        = θ₀.hom ≫ k₁ ≫ (eqToHom (congrArg HomotopyCategory.mk hsrc) ≫ homMk t) := by
+          simp only [Category.assoc]
+      _ = θ₀.hom ≫ homMk b ≫ eqToHom (congrArg HomotopyCategory.mk hT) := by
+          rw [h1, hk₁, h2]
+      _ = (homMk (q.map G) ≫ θ₁.hom) ≫ eqToHom (congrArg HomotopyCategory.mk hT) := by
+          rw [hnat', Category.assoc]
+      _ = homMk (q.map G) ≫ φ.hom := Category.assoc _ _ _
+  have hiso := isIso_homMk_of_isMonomorphism_of_comp_eq_map_comp adj hC hf hUniv hColim hff hgen
+    hq ht' φ hk hAsh
+  exact ⟨HomotopyCategory.mk (W.app (op ⦋0⦌) (I.δ 0 augmentationEdge)),
+    ⟨φ ≪≫ (asIso (homMk t)).symm⟩⟩
 
 end SiteSheaves
 
