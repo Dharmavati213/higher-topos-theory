@@ -82,8 +82,21 @@ The adjunction `const ⊣ ev_⊤` has identity unit and the counit given by the 
 
 ## Scope
 
-The equivalences of path components are stated as `Nonempty`; they are not compared with the unit
-of `Δ ⊣ Γ` on components. The comparison map `φ` itself, whose existence for arbitrary `X` is the
+The equivalences of path components are stated as `Nonempty`: a bijection exists, but it is not
+identified with the map induced by the unit `K ⟶ Γ(Δ K)` and the restriction legs at the principal
+opens. Three inputs for that identification are missing from the Book.
+* `constantSheafFunctor` is a `choose` from the proposition `IsQuasicategoryLeftAdjoint`, so a unit
+  is only an existential. The bijection is obtained through
+  `IsQuasicategoryLeftAdjoint.areHomotopic_of_commonRightAdjoint`, which gives only `AreHomotopic`
+  of the two left adjoints, with no statement relating their units.
+* The legs `Γ(Δ K) ⟶ (Δ K)(↑q)` land in the sections over `↑q`, not in `K`. Comparing them with
+  `K` needs the composites `K ⟶ Γ(Δ K) ⟶ (Δ K)(↑q)` to be equivalences, which is the stalk
+  computation of the chosen `Δ`. That is the same unit-compatibility question.
+* `conePointClass`, which turns cone legs into a homotopy class of maps, is defined only for cones
+  over a strictly constant diagram. There is no transport of limit cones along a pointwise
+  equivalence of diagrams.
+
+The comparison map `φ` itself, whose existence for arbitrary `X` is the
 first clause of HTT Remark 7.1.0.2, is not constructed here: the second clause follows because no
 function between these sets is surjective. The row `7.1.0.2` therefore remains `planned`.
 -/
@@ -190,9 +203,9 @@ private abbrev topCounit (C : SSet.{u}) :
     (ihom (nerve Pᵒᵖ)).obj C ⊗ Δ[1] ⟶ (ihom (nerve Pᵒᵖ)).obj C :=
   IrreducibleSpaceShape.preCylinder topCylinder C
 
-/-- **Evaluation at an initial object is right adjoint to the constant diagram.** For a partially
-ordered set `P` with a largest element, evaluation at `⊤` of presheaves on `P` with values in a
-quasicategory `C` is right adjoint to the constant diagram functor `C ⟶ Fun(N(Pᵒᵖ), C)`, with
+/-- **Evaluation at the largest element `⊤` is right adjoint to the constant diagram.** For a
+partially ordered set `P` with a largest element, evaluation at `⊤` of presheaves on `P` with values
+in a quasicategory `C` is right adjoint to the constant diagram functor `C ⟶ Fun(N(Pᵒᵖ), C)`, with
 identity unit. -/
 theorem constDiagramFunctor_isLeftAdjoint_evalAtVertex_top (C : SSet.{u}) [C.Quasicategory] :
     IsQuasicategoryLeftAdjoint (constDiagramFunctor (nerve Pᵒᵖ) C)
@@ -640,14 +653,31 @@ noncomputable def crownMapClassesEquiv :
   (π₀Functor.mapIso
     (nerveFunctorCategoryIso AlexandrovCrown.P AlexandrovCrown.B)).toEquiv.symm.trans components
 
+private theorem mapπ₀_component (F : AlexandrovCrown.P ⥤ AlexandrovCrown.B) :
+    mapπ₀ (nerveFunctorCategoryIso AlexandrovCrown.P AlexandrovCrown.B).hom (component F) =
+      simplicialMapClass (nerveMap F) := by
+  refine (mapπ₀_mk _ _).trans ?_
+  rw [← nerveFunctorCategoryComparison_vertex F, simplicialMapClass, Equiv.apply_symm_apply]
+  rfl
+
 /-- The class with monodromy `s` is the class of the normal form `norm s`. -/
 theorem crownMapClassesEquiv_symm (s : Bool) :
-    crownMapClassesEquiv.symm s = simplicialMapClass (nerveMap (norm s)) := by
-  change mapπ₀ (nerveFunctorCategoryIso AlexandrovCrown.P AlexandrovCrown.B).hom
-    (component (norm s)) = _
-  refine (mapπ₀_mk _ _).trans ?_
-  rw [← nerveFunctorCategoryComparison_vertex (norm s), simplicialMapClass, Equiv.apply_symm_apply]
-  rfl
+    crownMapClassesEquiv.symm s = simplicialMapClass (nerveMap (norm s)) :=
+  mapπ₀_component (norm s)
+
+/-- The homotopy class of the nerve of a local system `F : P ⥤ B` is determined by its square
+monodromy: it is the class of the normal form `norm (parity (edges F))`. -/
+theorem crownMapClassesEquiv_nerveMap (F : AlexandrovCrown.P ⥤ AlexandrovCrown.B) :
+    crownMapClassesEquiv (simplicialMapClass (nerveMap F)) = parity (edges F) := by
+  rw [← mapπ₀_component]
+  exact congrArg components ((π₀Functor.mapIso
+    (nerveFunctorCategoryIso AlexandrovCrown.P AlexandrovCrown.B)).toEquiv.symm_apply_apply
+      (component F))
+
+/-- The class of the nerve of `F : P ⥤ B` is that of `norm (parity (edges F))`. -/
+theorem simplicialMapClass_nerveMap (F : AlexandrovCrown.P ⥤ AlexandrovCrown.B) :
+    simplicialMapClass (nerveMap F) = simplicialMapClass (nerveMap (norm (parity (edges F)))) := by
+  rw [← crownMapClassesEquiv_symm, ← crownMapClassesEquiv_nerveMap, Equiv.symm_apply_apply]
 
 /-- The classes of the untwisted and twisted local systems `norm false` and `norm true` are the
 two homotopy classes of maps `N(P) ⟶ N(B C₂)`. -/
@@ -667,10 +697,12 @@ theorem simplicialMapClass_eq_norm
   · exact .inl rfl
   · exact .inr rfl
 
-private def crownIndex (x : AlexandrovCrown.P) : Fin 4 :=
+/-- The four points of the crown, numbered `a, b, c, d`. -/
+def crownIndex (x : AlexandrovCrown.P) : Fin 4 :=
   AlexandrovCrown.P.casesOn x 0 1 2 3
 
-private instance : Finite AlexandrovCrown.P :=
+/-- The crown has four points. -/
+instance finite_crown : Finite AlexandrovCrown.P :=
   Finite.of_injective crownIndex (by
     intro x y h
     cases x <;> cases y <;> first | rfl | exact absurd h (by decide))

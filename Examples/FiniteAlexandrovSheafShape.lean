@@ -8,27 +8,41 @@ import HigherToposTheory.Chapter7.FiniteAlexandrovSheafShape
 Concrete witnesses for `HigherToposTheory.Chapter7.FiniteAlexandrovSheafShape`:
 * the hypotheses of the finite Alexandrov results are met by the four-point crown, whose
   topology is the upper Alexandrov topology by definition;
-* the twisted local system with one moving edge `a ≤ c` and the untwisted local system give
-  different path components of `Γ(P; Δ N(B C₂))`, while two moving edges cancel;
+* the local system with the single moving edge `a ≤ c` lies in the class of the twisted normal form
+  `norm true` (whose only moving edge is `b ≤ d`), while the two moving edges `a ≤ c` and `a ≤ d`
+  cancel and give the class of the untwisted `norm false`. These two classes differ, so they give
+  different path components of `Γ(P; Δ N(B C₂))`;
 * no map from `[P, |N(B C₂)|]` onto these components exists.
 -/
 
 open CategoryTheory HigherToposTheory HigherToposTheory.AlexandrovCrown
 open HigherToposTheory.FiniteAlexandrovSheafShape
 
--- The crown's topology is its upper Alexandrov topology, and it is finite, so restriction of sheaves
--- on the crown to its four principal opens is a categorical equivalence onto `Fun(N(P), 𝒮)`.
+-- The crown's topology is its upper Alexandrov topology, and it is finite, so restriction of
+-- sheaves on the crown to its four principal opens is a categorical equivalence onto
+-- `Fun(N(P), 𝒮)`.
 example : SSet.categoricalEquivalences
-    (principalRestriction (Q := P) (fun _ ↦ Iff.rfl)) := by
-  have : Finite P := Finite.of_injective
-    (fun x : P ↦ (P.casesOn x 0 1 2 3 : Fin 4)) (by
-      intro x y h
-      cases x <;> cases y <;> first | rfl | exact absurd h (by decide))
-  exact categoricalEquivalences_principalRestriction _
+    (principalRestriction (Q := P) (fun _ ↦ Iff.rfl)) :=
+  categoricalEquivalences_principalRestriction _
 
--- A local system with the single moving edge `a ≤ c` is isomorphic to `norm true`, so its class
--- is the twisted one. Under any identification of `π₀ Γ(P; Δ N(B C₂))` with the homotopy classes,
--- it and the untwisted system give different components.
+-- One moving edge `a ≤ c`: the class is the twisted one, that of `norm true`, whose only moving
+-- edge is `b ≤ d`.
+example : simplicialMapClass (nerveMap (system ⟨true, false, false, false⟩)) =
+    simplicialMapClass (nerveMap (norm true)) :=
+  simplicialMapClass_nerveMap _
+
+-- Two moving edges `a ≤ c` and `a ≤ d` cancel: the class is the untwisted one, that of
+-- `norm false`, and differs from the previous one.
+example : simplicialMapClass (nerveMap (system ⟨true, true, false, false⟩)) =
+      simplicialMapClass (nerveMap (norm false)) ∧
+    simplicialMapClass (nerveMap (system ⟨true, true, false, false⟩)) ≠
+      simplicialMapClass (nerveMap (system ⟨true, false, false, false⟩)) := by
+  rw [simplicialMapClass_nerveMap (system ⟨true, true, false, false⟩),
+    simplicialMapClass_nerveMap (system ⟨true, false, false, false⟩)]
+  exact ⟨rfl, simplicialMapClass_norm_ne⟩
+
+-- Under any identification of `π₀ Γ(P; Δ N(B C₂))` with the homotopy classes, the untwisted and
+-- twisted systems give different components.
 example (e : SSet.π₀ (spaces.vertexEquiv crownGlobalSections).obj ≃
       (simplicialMapClasses (nerve P)).obj (nerve B)) :
     e.symm (simplicialMapClass (nerveMap (norm false))) ≠
