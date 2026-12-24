@@ -2049,6 +2049,7 @@ public import HigherToposTheory.Chapter5.TruncationFunctorPresentability
 public import HigherToposTheory.Chapter5.TruncationLeftAdjoints
 public import HigherToposTheory.Chapter6.ArrowClassPullbacks
 public import HigherToposTheory.Chapter6.CatInfinityStrictLimits
+public import HigherToposTheory.Chapter6.CoproductDiagramLegs
 public import HigherToposTheory.Chapter6.DiscreteEssentialImageLevelShift
 public import HigherToposTheory.Chapter6.EdgeClassesInHomotopyCategory
 public import HigherToposTheory.Chapter6.ElementaryToposCartesianClosed
@@ -2074,7 +2075,9 @@ public import HigherToposTheory.Chapter7.CellLikeFiberVsToposComparison
 public import HigherToposTheory.Chapter7.CellLikeShapeEquivalence
 public import HigherToposTheory.Chapter7.ClosedSubtoposFiberProduct
 public import HigherToposTheory.Chapter7.CoherentNerveMonomorphisms
+public import HigherToposTheory.Chapter7.CoproductHomotopyDimension
 public import HigherToposTheory.Chapter7.FilteredDiagonalBaseChange
+public import HigherToposTheory.Chapter7.GeometricMorphismClasses
 public import HigherToposTheory.Chapter7.HypercompleteCompactObjects
 public import HigherToposTheory.Chapter7.HypercompletionInverseImages
 public import HigherToposTheory.Chapter7.LowDegreeNonabelianCohomologyDim
