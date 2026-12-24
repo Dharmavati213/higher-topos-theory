@@ -2369,6 +2369,7 @@ public import HigherToposTheory.Chapter7.CoherentNerveMonomorphisms
 public import HigherToposTheory.Chapter7.CohomologyProductFunctoriality
 public import HigherToposTheory.Chapter7.ConnectiveMorphismsAccessible
 public import HigherToposTheory.Chapter7.CoproductHomotopyDimension
+public import HigherToposTheory.Chapter7.CyclicPeriodicRefinement
 public import HigherToposTheory.Chapter7.DiscreteGroupContinuousCohomology
 public import HigherToposTheory.Chapter7.FilteredDiagonalBaseChange
 public import HigherToposTheory.Chapter7.GeometricMorphismClasses
