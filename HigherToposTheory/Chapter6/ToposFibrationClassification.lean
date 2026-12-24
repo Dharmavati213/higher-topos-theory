@@ -3693,9 +3693,9 @@ private theorem yonedaEquiv_mem_LTop_iff (e : (Δ[1] : SSet.{u+2}) ⟶ largeCatI
       PresheafAmbient.PreservesSmallColimits.{u} (toposCatEdgeFunctor e) ∧
         PreservesFiniteLimits (toposCatEdgeFunctor e) := by
   rw [mem_LTop_edge_iff]
-  have key : IsLTopMorphism.{u} (catInfinityEdgeFunctor (SSet.yonedaEquiv e)) ↔
+  have key : IsLTopMorphism.{u} (catInfinitySimplexEdgeFunctor (SSet.yonedaEquiv e)) ↔
       IsLTopMorphism.{u} (toposCatEdgeFunctor e) := by
-    unfold catInfinityEdgeFunctor toposCatEdgeFunctor
+    unfold catInfinitySimplexEdgeFunctor toposCatEdgeFunctor
     exact catInfinityEdge_transport (toposCatSource_eq e) (toposCatTarget_eq e) _ _
       (by exact Equiv.symm_apply_apply _ _)
       (fun {X Y} G ↦ IsLTopMorphism.{u} (X := X.1) (Y := Y.1) G)
