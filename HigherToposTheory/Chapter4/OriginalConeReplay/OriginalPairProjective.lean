@@ -15,7 +15,7 @@ import all LeanFormalizations.Quasicategories.RightMappingSpacePullbacks
 import LeanFormalizations.Quasicategories.JoyalEquivalenceCriterion
 
 /-!
-Ported from Book PR #1343 (box A), adapted to `main`.
+Ported from Book PR #1343 (box A).
 -/
 
 open CategoryTheory EnrichedCategory EnrichedOrdinaryCategory HomotopicalAlgebra Limits MorphismProperty Opposite SSet
