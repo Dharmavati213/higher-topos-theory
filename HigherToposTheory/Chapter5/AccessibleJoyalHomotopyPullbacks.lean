@@ -456,8 +456,10 @@ private theorem compactSlice_filtered_and_colimit
     (htip : simplicialRightConePoint.app J ≫ c = x) (hc : IsColimitDiagram c) :
     IsKappaFiltered (compactSlice τ x) τ ∧ IsColimitDiagram (joinCommaCone (compactCoreInclusion τ) x) := by
   let : J.Quasicategory := hJ.1
+  have hC := (CompactObjectsHomotopyPullbacks.hasSmallKappaFilteredColimits_iff hτ).2 hCτ
   have hcanonical := canonicalSlice_of_smallCompactPresentation (relativeCompactProperty C τ)
-    x d c hbase htip hJ hc (fun z ↦ isSmallKappaCompact_of_point z)
+    x d c hbase htip hJ hc (fun z ↦
+      (isSmallKappaCompact_iff_isKappaCompactObject hC _).1 (isSmallKappaCompact_of_point z))
   refine ⟨?_, hcanonical.2⟩
   apply isKappaFiltered_joinComma_of_diagramComparisons (relativeCompactProperty C τ)
     x d c hbase htip hτ
@@ -1606,7 +1608,11 @@ private theorem exists_edge_to_compactPresentationStage
     dsimp only [generatorArrowSource, s]
     rw [pullback.lift_fst]
     exact @hy
-  obtain ⟨j⟩ := (isWeaklyContractible_presentationArrowComma P x d c hbase htip s hJ hc hs).nonempty
+  have hw : IsWeaklyContractible (presentationArrowComma P x d c hbase htip s) := by
+    let : J.Quasicategory := hJ.1
+    exact isWeaklyContractible_presentationArrowComma_of_geometric P x d c hbase htip s
+      ((isColimitDiagram_corepresentingSpaces_iff (generatorArrowSource P x s) c).1 (hs hJ c hc))
+  obtain ⟨j⟩ := hw.nonempty
   let i := (pullback.fst (joinCommaOfCone Q.ι x d c hbase htip)
     (simplicialUndercategoryProjection s)).app (op ⦋0⦌) j
   let u := (pullback.snd (joinCommaOfCone Q.ι x d c hbase htip)
