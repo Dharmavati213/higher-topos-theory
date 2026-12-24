@@ -222,7 +222,7 @@ theorem mem_range_nerve_inclusion_iff {n : ℕ} (σ : (simplicialNerveFunctor.ob
           ((EnrichedFunctor.map σ i j).app (op ⦋0⦌) v)) hv).mp (h₁ α)
       have hq := S.of_edge ((nerve.edgeMk hr).map (EnrichedFunctor.map σ i j)) h
       exact (congrArg (fun v ↦ S.arrows (EnrichedFunctor.obj σ i) (EnrichedFunctor.obj σ j)
-          ((EnrichedFunctor.map σ i j).app (op ⦋0⦌) v)) 
+          ((EnrichedFunctor.map σ i j).app (op ⦋0⦌) v))
           ((nerveEquiv (C := SimplicialThickening.Path i.as j.as)).symm_apply_apply _)).mp hq
     exact ⟨G, hG⟩
 
