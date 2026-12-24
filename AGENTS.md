@@ -1,5 +1,9 @@
 # HTT Book agent instructions
 
+When adding, renaming or deleting modules, follow the [generated root workflow](README.md#generated-book-root).
+Workers build with a locally generated root and leave it out of their commits.
+Only serial integration commits the regenerated root before landing on main.
+
 ## Choose work that advances the whole project
 
 Consider how each Book contribution affects the cost of later proofs here
