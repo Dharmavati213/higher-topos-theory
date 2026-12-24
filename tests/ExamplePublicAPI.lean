@@ -5419,3 +5419,13 @@ example : List Lean.Name := [
   ``HigherToposTheory.trivialModelStructure_weakEquivalence_iff,
   ``IsExcellentModelCategory.enrichedModel,
   ``IsExcellentModelCategory.exists_enrichedModel]
+
+-- CompactIndIdempotentCompletion
+example : List Lean.Name :=
+  [ ``HigherToposTheory.compactIndObjects,
+    ``HigherToposTheory.printedCompactIndYoneda,
+    ``HigherToposTheory.printedCompactIndYoneda_ι,
+    ``HigherToposTheory.printedCompactIndYoneda_isFullyFaithful,
+    ``HigherToposTheory.printedCompactIndYoneda_isIdempotentCompletion,
+    ``HigherToposTheory.compactIndObjects_essentiallySmall,
+    ``HigherToposTheory.printedCompactIndYoneda_isIdempotentCompletion_and_essentiallySmall]
