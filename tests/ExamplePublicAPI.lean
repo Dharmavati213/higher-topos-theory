@@ -4000,3 +4000,9 @@ open HigherToposTheory.FreeDiskReplacement in
 example : List Lean.Name :=
   [``nonempty_stab_of_isStablyFree, ``freeComplex, ``inclusion_projection, ``diskHomotopy,
     ``homotopyEquiv, ``exists_bounded_free_replacement]
+-- SpacesZeroTruncation
+example : List Lean.Name :=
+  [``HigherToposTheory.spacesComponentsMap, ``HigherToposTheory.spacesComponentsEdge,
+    ``HigherToposTheory.isLocalizationMorphism_spacesEdgeOfHom_iff,
+    ``HigherToposTheory.exists_iso_of_isLocalizationMorphism_zero_spaces,
+    ``HigherToposTheory.IsLocalizationMorphism.bijective_spacesπ₀_map]
