@@ -2115,6 +2115,7 @@ public import HigherToposTheory.Chapter6.TruncatedSubcategoryLocalMorphisms
 public import HigherToposTheory.Chapter6.ZeroToposDisjointCoproducts
 public import HigherToposTheory.Chapter7.BaseChangeRealization
 public import HigherToposTheory.Chapter7.CellLikeFiberVsToposComparison
+public import HigherToposTheory.Chapter7.CellLikeProperMorphisms
 public import HigherToposTheory.Chapter7.CellLikeShapeEquivalence
 public import HigherToposTheory.Chapter7.ClosedSubtoposFiberProduct
 public import HigherToposTheory.Chapter7.CoherentNerveMonomorphisms
