@@ -129,38 +129,4 @@ theorem isFilteredPresentation_reindex_joinCommaCone {D C T : SSet.{u}} [C.Quasi
     rw [← Category.assoc, ht]
     exact joinCommaCone_tip i p
 
-/-- Changing the cardinal universe leaves the small colimit condition
-unchanged. -/
-theorem hasSmallKappaFilteredColimits_lift_iff (C : SSet.{u}) (τ : Cardinal.{v}) :
-    CompactObjectsHomotopyPullbacks.HasSmallKappaFilteredColimits.{u, max v w, shape}
-      C (Cardinal.lift.{w} τ) ↔
-      CompactObjectsHomotopyPullbacks.HasSmallKappaFilteredColimits.{u, v, shape} C τ := by
-  constructor
-  · intro h T _ hT
-    exact h ((isKappaFiltered_lift_iff T τ).2 hT)
-  · intro h T _ hT
-    exact h ((isKappaFiltered_lift_iff T τ).1 hT)
-
-/-- Changing the cardinal universe leaves compactness for the same small shapes
-unchanged. -/
-theorem isSmallKappaCompact_lift_iff {C : SSet.{u}} (x : (Δ[0] : SSet.{u}) ⟶ C)
-    (τ : Cardinal.{v}) :
-    IsSmallKappaCompact.{u, max v w, shape} x (Cardinal.lift.{w} τ) ↔
-      IsSmallKappaCompact.{u, v, shape} x τ := by
-  constructor
-  · intro h T _ hT
-    exact h ((isKappaFiltered_lift_iff T τ).2 hT)
-  · intro h T _ hT
-    exact h ((isKappaFiltered_lift_iff T τ).1 hT)
-
-/-- Relative small filtered colimits in the original functor category are
-formed pointwise. -/
-theorem hasSmallKappaFilteredColimits_functor {C : SSet.{u}} [C.Quasicategory]
-    (K : SSet.{u}) {τ : Cardinal.{v}} (hC :
-      CompactObjectsHomotopyPullbacks.HasSmallKappaFilteredColimits.{u, v, shape} C τ) :
-    CompactObjectsHomotopyPullbacks.HasSmallKappaFilteredColimits.{u, v, shape} ((ihom K).obj C) τ := by
-  intro L _ hL d
-  exact exists_colimitDiagram_functorSimplicialSet d (fun x ↦
-    hC hL (d ≫ evalAtVertex x C))
-
 end HigherToposTheory.FunctorAccessibility

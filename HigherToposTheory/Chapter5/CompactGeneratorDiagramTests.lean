@@ -2,7 +2,8 @@ module
 
 public import HigherToposTheory.Chapter5.ConstantDiagramUndercategories
 import all HigherToposTheory.Chapter4.ColimitMappingSpaceCriterion
-import all HigherToposTheory.Chapter5.CompactObjectsHomotopyPullbacks
+import all HigherToposTheory.Chapter5.DiagramCorepresentingCones
+import HigherToposTheory.Chapter5.CompactDiagramObjectsRelative
 public import HigherToposTheory.Chapter5.CompactGeneratorCofinality
 import HigherToposTheory.Chapter1.GeometricKanComparison
 import HigherToposTheory.Chapter2.PullbackCategoricalEquivalence
@@ -10,6 +11,7 @@ import HigherToposTheory.Chapter4.RelativeColimitInvariance
 import HigherToposTheory.Chapter5.PresheafSequentialColimits
 import HigherToposTheory.Chapter5.CompactDiagramShapes
 import LeanFormalizations.Quasicategories.SimplicialJoinQuasicategory
+import LeanFormalizations.Quasicategories.KanCategoricalEquivalences
 
 public section
 
@@ -76,7 +78,7 @@ theorem geometric_diagramUndercategoryBaseInclusion
     {L J C : SSet.{u}} [J.Quasicategory] [C.Quasicategory] (p : L ⟶ C)
     (c : simplicialRightCone J ⟶ C) {τ : Cardinal.{v}} [FunctorToTypes.Small.{shape} J]
     (hJ : IsKappaFiltered J τ) (hc : IsColimitDiagram c)
-    (hp : IsSmallKappaCompact.{u, v, shape} (diagramPoint p) τ) :
+    (hp : IsKappaCompactObject.{u, v, shape} τ (SSet.yonedaEquiv (diagramPoint p))) :
     simplicialGeometricWeakEquivalences
       (pullback.fst (pullback.snd (simplicialUndercategoryProjection p) c)
         (simplicialRightConeDiagram.app J)) := by
@@ -98,7 +100,8 @@ theorem geometric_diagramUndercategoryBaseInclusion
     apply uncurry_injective
     rw [diagramPoint, uncurry_curry]
     exact (const_functionSpaceVertexEquiv_uncurry p _).symm
-  have hgeom := (isColimitDiagram_corepresentingSpaces_iff (diagramPoint p) d).1 (hp hJ d hd)
+  have hgeom := (isColimitDiagram_corepresentingSpaces_iff (diagramPoint p) d).1
+    ((isKappaCompactObject_iff_corepresentingSpaces hp.1 _).1 hp hJ d hd)
   let m := corepresentingLeftFibrationToCylinder hpoint d
   let E := corepresentingLeftFibration (diagramPoint p) d
   let F := corepresentingCylinderFamily (SSet.functionSpaceVertexEquiv L C p) d

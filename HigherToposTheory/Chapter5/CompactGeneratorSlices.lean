@@ -1,6 +1,7 @@
 module
 
 public import HigherToposTheory.Chapter5.AccessibleFunctorQuasicategories
+public import HigherToposTheory.Chapter5.AdjointCompactObjects
 import all HigherToposTheory.Chapter5.AccessibleFunctorQuasicategories
 import all HigherToposTheory.Chapter2.InfinityColimits
 import HigherToposTheory.Chapter4.FullSubcategoryFactorization
@@ -185,9 +186,10 @@ theorem exists_joinCommaColimit_over [C.Quasicategory]
     rw [pullback.lift_snd_assoc, Subcomplex.lift_ι, ← pullback.condition]
     exact hbase
 
-/-- The actual full subcategory of compact objects at the chosen rank. -/
+/-- The compact objects at the chosen rank, tested on filtered shapes in the
+ambient universe. The full subcategory is `kappaCompactObjectSubcategory`. -/
 abbrev compactVertices (C : SSet.{u}) (τ : Cardinal.{v}) : ObjectProperty C.HomotopyCategory :=
-  fun x ↦ IsKappaCompact (SSet.const (SSet.HomotopyCategory.objEquiv x) : Δ[0] ⟶ C) τ
+  fun x ↦ IsKappaCompactObject.{u, v, u} τ (SSet.HomotopyCategory.objEquiv x)
 
 /-- For the compact-generator slice, the ambient cone lifts as soon as
 its original apex is compact, independently of how compactness was proved. -/
@@ -195,18 +197,20 @@ theorem exists_compactGeneratorSliceColimit_over [C.Quasicategory] {τ : Cardina
     (p : (Δ[0] : SSet.{u}) ⟶ C)
     (d : J ⟶ joinComma (fullSubcategory C (compactVertices C τ)).ι p) (c : simplicialRightCone J ⟶ C)
     (hbase : simplicialRightConeDiagram.app J ≫ c = d ≫ pullback.fst _ _ ≫ simplicialOvercategoryProjection p)
-    (hc : IsColimitDiagram c) (hcompact : IsKappaCompact (simplicialRightConePoint.app J ≫ c) τ) :
+    (hc : IsColimitDiagram c)
+    (hcompact : IsKappaCompactObject.{u, v, u} τ
+      (SSet.yonedaEquiv (simplicialRightConePoint.app J ≫ c))) :
     ∃ b : simplicialRightCone J ⟶ joinComma (fullSubcategory C (compactVertices C τ)).ι p,
       simplicialRightConeDiagram.app J ≫ b = d ∧
         b ≫ pullback.fst _ _ ≫ simplicialOvercategoryProjection p = c ∧ IsColimitDiagram b := by
   apply exists_joinCommaColimit_over (compactVertices C τ) p d c hbase hc
-  change IsKappaCompact (SSet.const (c.app (op ⦋0⦌) (simplicialRightConeVertex J))) τ
-  have e : (SSet.const (c.app (op ⦋0⦌) (simplicialRightConeVertex J)) : Δ[0] ⟶ C) =
-      simplicialRightConePoint.app J ≫ c := SSet.yonedaEquiv.injective (by
-        rw [SSet.yonedaEquiv_const, SSet.yonedaEquiv_comp]
-        rfl)
+  have e : c.app (op ⦋0⦌) (simplicialRightConeVertex J) =
+      SSet.yonedaEquiv (simplicialRightConePoint.app J ≫ c) := by
+    rw [SSet.yonedaEquiv_comp]
+    rfl
+  change IsKappaCompactObject.{u, v, u} τ (c.app (op ⦋0⦌) (simplicialRightConeVertex J))
   rw [e]
-  exact fun {L} hL a ha ↦ hcompact hL a ha
+  exact hcompact
 
 /-- A chosen presentation cone ending at the original point gives a map
 to the literal generator comma. -/
