@@ -1996,6 +1996,7 @@ public import HigherToposTheory.Chapter1.HomotopyColimitMultiplicationCounterexa
 public import HigherToposTheory.Chapter1.HomotopyColimitMultiplicationInvariance
 public import HigherToposTheory.Chapter1.IntervalEndomorphisms
 public import HigherToposTheory.Chapter1.ReedyStructureData
+public import HigherToposTheory.Chapter1.RepleteEnrichedChunks
 public import HigherToposTheory.Chapter1.TopologicalEquivalenceCore
 public import HigherToposTheory.Chapter1.WeakExponentialInvariance
 public import HigherToposTheory.Chapter1.WeakExponentialMappingPullback
