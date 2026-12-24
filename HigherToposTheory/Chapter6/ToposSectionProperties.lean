@@ -724,7 +724,7 @@ set_option backward.isDefEq.respectTransparency false in
 /-- **Functor ∞-topoi (HTT 5.4.7.11(b) for `LTop`).** For every degreewise
 `u`-small simplicial set `K` and every ∞-topos `X` in `SSet.{u + 1}`, the
 functor ∞-category `Fun(K, X)` is an ∞-topos. -/
-theorem isInfinityTopos_functorSimplicialSet {K X : SSet.{u + 1}}
+theorem isInfinityTopos_functorSimplicialSet_of_small {K X : SSet.{u + 1}}
     [FunctorToTypes.Small.{u} K] (hX : IsInfinityTopos.{u, u + 1} X) :
     IsInfinityTopos.{u, u + 1} ((ihom K).obj X) := by
   let : X.Quasicategory := hX.quasicategory

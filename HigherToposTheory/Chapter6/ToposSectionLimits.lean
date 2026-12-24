@@ -1107,7 +1107,7 @@ theorem isLTopMorphism_towerCoherentEval (Y : ℕᵒᵖ ⥤ SSet.{u + 1})
     isInfinityTopos_pi_small (fun n ↦ hY n.down)
   have : FunctorToTypes.Small.{u} SSet.coherentIso.{u + 1} := small_coherentIso
   have hJP : IsInfinityTopos.{u, u + 1} ((ihom SSet.coherentIso.{u + 1}).obj (towerProduct Y)) :=
-    isInfinityTopos_functorSimplicialSet hP
+    isInfinityTopos_functorSimplicialSet_of_small hP
   have : (towerProduct Y).Quasicategory := hP.quasicategory
   have : ((ihom SSet.coherentIso.{u + 1}).obj (towerProduct Y)).Quasicategory := hJP.quasicategory
   have : (∏ᶜ fun _ : ULift.{u} Bool ↦ towerProduct Y).Quasicategory :=

@@ -221,7 +221,7 @@ theorem isInfinityTopos_sectionSpace_of_trivialization {X Y S K : SSet.{u + 1}}
           ← Category.assoc, ← sectionSpaceHomEquiv_comp_parameter,
           Category.comp_id (f := (sectionSpaceHomEquiv p f ((ihom K).obj Y)).symm _),
           Equiv.apply_symm_apply, Category.assoc, e.inv_hom_id_assoc, lift_fst] }
-  exact (isInfinityTopos_functorSimplicialSet hY).of_iso eSec
+  exact (isInfinityTopos_functorSimplicialSet_of_small hY).of_iso eSec
 
 /-! ### Explicit upstream boundary: HTT Proposition 6.3.2.2(1) -/
 
@@ -364,7 +364,7 @@ private theorem isInfinityTopos_sectionSpace_stdSimplex_one
     small_of_finite.{u, u + 1} Δ[1] inferInstance
   have hArrTop : IsInfinityTopos.{u, u + 1}
       ((ihom (Δ[1] : SSet.{u + 1})).obj (correspondenceFiber q 1)) :=
-    isInfinityTopos_functorSimplicialSet hTop1
+    isInfinityTopos_functorSimplicialSet_of_small hTop1
   -- Apply `hPull` to `cocartesianSectionPullback q F = pullback F (targetFiberArrowSource q)`.
   have hPBTop : IsInfinityTopos.{u, u + 1} (cocartesianSectionPullback q F) :=
     hPull.of_isPullback_right (IsPullback.of_hasPullback F (targetFiberArrowSource q))
@@ -692,7 +692,7 @@ theorem isInfinityTopos_sectionSpace_of_pullbackTopos
   have : FunctorToTypes.Small.{u} SSet.coherentIso.{u + 1} := small_coherentIso
   have hJP_top : IsInfinityTopos.{u, u + 1}
       ((ihom SSet.coherentIso.{u + 1}).obj (towerProduct Y)) :=
-    isInfinityTopos_functorSimplicialSet hP_top
+    isInfinityTopos_functorSimplicialSet_of_small hP_top
   have hE_top : IsInfinityTopos.{u, u + 1} (towerHomotopyEqualizer Y) :=
     hPull.of_isPullback_right (IsPullback.of_hasPullback (towerDiagShift Y) (towerCoherentEval Y))
       hP_top hPP_top hJP_top
