@@ -3496,11 +3496,11 @@ example : List Lean.Name :=
 open HigherToposTheory.LargeUniverseToposSheaves in
 example : List Lean.Name :=
   [``preIso,
-    ``PreservesSmallLimits,
-    ``preservesSmallLimits_id,
-    ``preservesSmallLimits_comp,
-    ``preservesSmallLimits_of_areHomotopic,
-    ``preservesSmallLimits_iff_of_areHomotopic,
+    ``HigherToposTheory.LargeUniverseToposSheaves.PreservesSmallLimits,
+    ``HigherToposTheory.LargeUniverseToposSheaves.preservesSmallLimits_id,
+    ``HigherToposTheory.LargeUniverseToposSheaves.preservesSmallLimits_comp,
+    ``HigherToposTheory.LargeUniverseToposSheaves.preservesSmallLimits_of_areHomotopic,
+    ``HigherToposTheory.LargeUniverseToposSheaves.preservesSmallLimits_iff_of_areHomotopic,
     ``preservesSmallLimits_iff_op_preservesSmallColimits,
     ``presheafMap,
     ``largeSheaves,
