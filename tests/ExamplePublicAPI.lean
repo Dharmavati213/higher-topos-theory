@@ -1617,10 +1617,6 @@ example : List Lean.Name :=
   , ``HasCartesianArrowPushouts
   , ``arrowSquareHorizontal
   , ``arrowSquareVertical
-  , ``admitsSmallColimits_presheaves
-  , ``PresheafAmbient.hasSmallUniversalColimits
-  , ``presheaves_hasCartesianArrowPushouts
-  ]
   , ``presheaves_admitsSmallColimits
   , ``presheaves_hasSmallUniversalColimits
   , ``presheaves_hasCartesianArrowPushouts
