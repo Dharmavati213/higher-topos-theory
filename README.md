@@ -81,6 +81,19 @@ SHA-256, then replaces `.lake/build` and keeps the previous directory as
 and any backup. Keep an already warm build unless you need to replace it.
 The archives are unsigned. Only use a source you trust.
 
+Before transferring the archive, the client checks free space on the filesystem
+holding `.lake`. It budgets the download plus 64 MiB, and for restores also
+the expanded size plus 4 KiB per file. This is an estimate. It never deletes
+the existing build to free space.
+
+Only one restore can run per checkout. The lock does not stop Lean or Lake.
+After an interruption, inspect `.lake/htt-restore.lock` for the process ID and
+backup path. Confirm the restore has exited and stop Lean and Lake. If
+`.lake/build` is missing and the recorded backup exists, rename the backup
+to `.lake/build`. If both exist, keep both until you verify the build.
+Remove the stale lock only after these checks. If neither exists, retry the
+restore after clearing the stale lock.
+
 - `--latest` selects the latest cache for the pinned toolchain.
 - `--commit <full-sha>` requires that Book revision with no fallback.
 - `--download-only` saves the verified archive under `.lake/` without restoring.
