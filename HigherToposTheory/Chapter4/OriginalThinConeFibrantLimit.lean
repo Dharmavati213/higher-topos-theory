@@ -7,7 +7,7 @@ import all HigherToposTheory.Chapter4.NativeInjectiveLimit
 import all HigherToposTheory.Chapter4.OriginalConeReplay.OriginalDiagramModels
 import all HigherToposTheory.Chapter4.OriginalConeReplay.OriginalReplacementSupport
 import all HigherToposTheory.Chapter4.OriginalConeReplay.NativeModelHom
-import all HigherToposTheory.Chapter1.DiagramModelPostcomposition
+import HigherToposTheory.Chapter1.DiagramModelPostcomposition
 
 /-!
 # The strict limit in the original Hom test
@@ -16,6 +16,8 @@ The native Hom out of the fixed diagonal representable is the strict limit
 of the supplied replacement evaluated at the test object. Evaluation is
 right Quillen for the native injective models by its pointwise adjunction
 with copower by the representable.
+
+Ported from Book PR #1343 (box A), adapted to `main`.
 -/
 
 open CategoryTheory EnrichedCategory EnrichedOrdinaryCategory HomotopicalAlgebra

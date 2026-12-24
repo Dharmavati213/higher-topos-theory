@@ -15,6 +15,8 @@ import all LeanFormalizations.Quasicategories.SimplicialJoinQuasicategory
 
 The shape is the universe lift of the opposite of the original coherent
 nerve. All comparisons use the original enriched natural transformation.
+
+Ported from Book PR #1343 (box A).
 -/
 
 open CategoryTheory EnrichedCategory EnrichedOrdinaryCategory Limits MonoidalCategory

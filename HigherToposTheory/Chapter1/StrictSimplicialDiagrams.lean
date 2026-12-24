@@ -19,6 +19,8 @@ component homs. The enriched naturality equation is imposed after every
 restriction out of degree (n). This is the pointwise description of the
 graded natural transformations in Mathlib and gives the simplicial enrichment
 needed for HTT Remark A.3.3.4.
+
+Ported from Book PR #1343 (box A), adapted to `main`.
 -/
 
 @[expose] public section

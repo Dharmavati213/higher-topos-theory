@@ -1,7 +1,7 @@
 module
 
 public import HigherToposTheory.Chapter4.SimplicialSmallObject
-import all HigherToposTheory.Chapter1.EnrichedDiagramModels
+import HigherToposTheory.Chapter1.EnrichedDiagramModels
 
 /-!
 # The two simplicial model-category factorizations for chunks
@@ -9,6 +9,8 @@ import all HigherToposTheory.Chapter1.EnrichedDiagramModels
 The ambient and literal projective diagram models use their own generating
 classes. The projective classes are detected by evaluation via the free
 enriched diagram adjunctions.
+
+Ported from Book PR #1343 (box A), adapted to `main`.
 -/
 
 public section

@@ -14,6 +14,10 @@ import all HigherToposTheory.Chapter4.OriginalConeReplay.ProjectivePairCompariso
 import all LeanFormalizations.Quasicategories.RightMappingSpacePullbacks
 import LeanFormalizations.Quasicategories.JoyalEquivalenceCriterion
 
+/-!
+Ported from Book PR #1343 (box A), adapted to `main`.
+-/
+
 open CategoryTheory EnrichedCategory EnrichedOrdinaryCategory HomotopicalAlgebra Limits MorphismProperty Opposite SSet
 open HigherToposTheory HigherToposTheory.EnrichedFunctorCategory
 open HigherToposTheory.NativeCoherentOpposite (O)

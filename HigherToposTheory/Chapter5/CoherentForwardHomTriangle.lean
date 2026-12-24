@@ -10,6 +10,8 @@ import all HigherToposTheory.Chapter5.EnrichedNerveAdjunction
 The forward Homs of three objects form a simplicial category with identity
 endomorphisms and empty backward Homs. This permits the use of Kan forward
 Homs for a composition calculation in an ambient simplicial category.
+
+Ported from Book PR #1343 (box A).
 -/
 
 public section

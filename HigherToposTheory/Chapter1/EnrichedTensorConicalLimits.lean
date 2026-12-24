@@ -9,6 +9,8 @@ import Mathlib.CategoryTheory.Adjunction.Limits
 
 Tensors and cotensors give the preservation hypotheses for the pointwise
 limit and colimit constructions in the category of enriched functors.
+
+Ported from Book PR #1343 (box A).
 -/
 
 @[expose] public section

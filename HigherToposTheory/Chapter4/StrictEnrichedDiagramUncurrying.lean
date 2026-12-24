@@ -7,6 +7,8 @@ public import HigherToposTheory.Chapter4.StrictEnrichedDiagramCurrying
 
 The ordinary maps of uncurried enriched diagrams have the original
 components at each pair of index objects.
+
+Ported from Book PR #1343 (box A), adapted to `main`.
 -/
 
 @[expose] public section

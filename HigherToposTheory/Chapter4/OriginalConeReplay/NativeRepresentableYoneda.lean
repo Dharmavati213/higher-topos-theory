@@ -6,6 +6,10 @@ import HigherToposTheory.Chapter4.NativeKanEnrichedPresheafModels
 import all HigherToposTheory.Chapter1.EnrichedDiagramTensors
 import all HigherToposTheory.Chapter2.CoherentStraighteningAdjunction
 
+/-!
+Ported from Book PR #1343 (box A), adapted to `main`.
+-/
+
 open CategoryTheory HomotopicalAlgebra Limits MorphismProperty EnrichedCategory EnrichedOrdinaryCategory MonoidalCategory MonoidalClosed Opposite SSet
 open HigherToposTheory HigherToposTheory.EnrichedFunctorCategory
 open scoped Simplicial

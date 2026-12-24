@@ -7,6 +7,9 @@ public import HigherToposTheory.Chapter2.HomotopicMorphisms
 public import LeanFormalizations.Quasicategories.EdgeSectionEvaluation
 public import LeanFormalizations.Quasicategories.FilteredUniverse
 
+import HigherToposTheory.Chapter4.FiniteColimits
+import HigherToposTheory.Chapter7.OpenSubsetSlices
+
 /-!
 # HTT Theorem 4.2.4.1 for a simplicial index with non-discrete Homs
 
@@ -25,6 +28,15 @@ the unique family of maps to the point, a terminal object
 colimit of the identity diagram in the sense of Remark A.3.3.13 exactly when the
 cone on the nerve of `LiftedKan` that it determines is a colimit diagram in that
 nerve.
+
+The theorem is then used to conclude a homotopy colimit from a colimit diagram.
+The diagram is the empty diagram in `LiftedKan`, indexed by the empty simplicial
+category `EmptyIndex`, and the compatible family has the empty Kan complex as
+its apex (`emptyCocone`). Its cone on the nerve is a colimit diagram, because the
+empty Kan complex is an initial object of the nerve of `LiftedKan`
+(`emptyCocone_isColimitDiagram`). By `homotopyColimitRecognition`, the empty Kan
+complex is a homotopy colimit of the empty diagram
+(`emptyCocone_exhibitsHomotopyColimit`).
 -/
 
 public section
@@ -113,6 +125,99 @@ theorem terminalCocone_exhibitsHomotopyColimit_iff :
     terminalCocone.{u}.ExhibitsHomotopyColimit ↔ IsColimitDiagram terminalCocone.{u}.nerve :=
   homotopyColimitRecognition.{u + 1} terminalCocone liftedKan_hom_kanComplex
     liftedKan_hom_kanComplex
+
+/-! ### The colimit condition for the empty diagram -/
+
+/-- The enriched category with no objects. -/
+@[instance_reducible] def emptyEnrichment : EnrichedCategory SSet.{u + 1} PEmpty.{u + 2} where
+  Hom x _ := x.elim
+  id x := x.elim
+  comp x _ _ := x.elim
+  id_comp x := x.elim
+  comp_id x := x.elim
+  assoc x := x.elim
+
+/-- The simplicial category with no objects, in the universe of `LiftedKan`. -/
+abbrev EmptyIndex : Type (u + 1) :=
+  ForgetEnrichment SSet.{u + 1} (@EnrichedCat.of SSet.{u + 1} _ _ PEmpty.{u + 2} emptyEnrichment)
+
+/-- `EmptyIndex` has no objects. -/
+theorem EmptyIndex.elim (x : EmptyIndex.{u}) : False :=
+  (ForgetEnrichment.to SSet.{u + 1} x).elim
+
+/-- The empty diagram in `LiftedKan`. -/
+def emptyDiagram : EnrichedFunctor SSet.{u + 1} EmptyIndex.{u} LiftedKan.{u} where
+  obj x := (EmptyIndex.elim x).elim
+  map x _ := (EmptyIndex.elim x).elim
+  map_id x := (EmptyIndex.elim x).elim
+  map_comp x _ _ := (EmptyIndex.elim x).elim
+
+/-- The empty Kan complex, as an object of `LiftedKan`. -/
+abbrev emptyKan : LiftedKan.{u} := LiftedKan.of ((SimplicialObject.const (Type u)).obj PEmpty)
+
+/-- The empty diagram with the empty Kan complex as apex. -/
+def emptyCocone : StrictEnrichedCocone emptyDiagram.{u} where
+  pt := emptyKan
+  leg x := (EmptyIndex.elim x).elim
+  compatibility x _ := (EmptyIndex.elim x).elim
+
+/-- The simplicial nerve of the empty simplicial category has no simplices. -/
+theorem simplicialNerve_emptyIndex_elim {n : SimplexCategoryᵒᵖ}
+    (s : (SimplicialNerve EmptyIndex.{u}).obj n) : False :=
+  EmptyIndex.elim (simplicialNerveVertexEquiv EmptyIndex.{u}
+    ((SimplicialNerve EmptyIndex.{u}).map (SimplexCategory.const ⦋0⦌ n.unop 0).op s))
+
+/-- The simplicial nerve of the empty simplicial category is initial. -/
+def isInitial_simplicialNerve_emptyIndex : IsInitial (SimplicialNerve EmptyIndex.{u}) :=
+  IsInitial.ofUniqueHom
+    (fun _ ↦
+      { app := fun _ ↦ TypeCat.ofHom fun s ↦ (simplicialNerve_emptyIndex_elim s).elim
+        naturality := fun _ _ _ ↦ ConcreteCategory.hom_ext _ _ fun s ↦
+          (simplicialNerve_emptyIndex_elim s).elim })
+    (fun _ _ ↦ SSet.hom_ext fun _ ↦ ConcreteCategory.hom_ext _ _ fun s ↦
+      (simplicialNerve_emptyIndex_elim s).elim)
+
+/-- The empty Kan complex is an initial object of the simplicial nerve of `LiftedKan`. It is
+initial in `spaces`, and the two nerves are isomorphic. -/
+theorem isInitial_emptyKan :
+    LeanFormalizations.Quasicategories.IsInitial (SimplicialNerve LiftedKan.{u})
+      ((simplicialNerveVertexEquiv LiftedKan.{u}).symm emptyKan) := by
+  let e := simplicialNerveEnrichmentULiftIso.{u, u + 1} KanCat.{u}
+  let x := (simplicialNerveVertexEquiv LiftedKan.{u}).symm emptyKan
+  have hv : simplicialNerveVertexEquiv KanCat.{u} (e.hom.app (Opposite.op ⦋0⦌) x) =
+      KanCat.of ((SimplicialObject.const (Type u)).obj PEmpty) :=
+    (simplicialNerveEnrichmentULiftIso_vertex KanCat.{u} x).trans (coherentNerveVertexEquiv_eval x)
+  have h : LeanFormalizations.Quasicategories.IsInitial spaces.{u}
+      (e.hom.app (Opposite.op ⦋0⦌) x) := by
+    rw [isInitial_spaces_iff_isEmpty]
+    change IsEmpty
+      ((simplicialNerveVertexEquiv KanCat.{u} (e.hom.app (Opposite.op ⦋0⦌) x)).obj _⦋0⦌)
+    rw [hv]
+    exact inferInstanceAs (IsEmpty PEmpty)
+  have h' := LeanFormalizations.Quasicategories.IsFinal.map_iso h (SSet.opFunctor.mapIso e.symm)
+  change LeanFormalizations.Quasicategories.IsInitial _
+    ((e.hom ≫ e.inv).app (Opposite.op ⦋0⦌) x) at h'
+  rwa [e.hom_inv_id] at h'
+
+/-- The cocone nerve of the empty diagram is a colimit diagram in the nerve of `LiftedKan`. -/
+theorem emptyCocone_isColimitDiagram : IsColimitDiagram emptyCocone.{u}.nerve := by
+  refine (isColimitDiagram_iff_isInitial_of_isInitial isInitial_simplicialNerve_emptyIndex _).2 ?_
+  have h : SSet.yonedaEquiv
+      (simplicialJoinInr (SimplicialNerve EmptyIndex.{u}) (Δ[0] : SSet.{u + 1}) ≫
+        emptyCocone.{u}.nerve) =
+      (simplicialNerveVertexEquiv LiftedKan.{u}).symm emptyKan :=
+    (congrArg SSet.yonedaEquiv emptyCocone.{u}.nerve_apex).trans (Equiv.apply_symm_apply _ _)
+  exact Eq.mpr (congrArg (LeanFormalizations.Quasicategories.IsInitial _) h) isInitial_emptyKan
+
+/-- **HTT Theorem 4.2.4.1**, used from the colimit side: the empty Kan complex is a homotopy
+colimit of the empty diagram in `LiftedKan` (Remark A.3.3.13). -/
+theorem emptyCocone_exhibitsHomotopyColimit :
+    letI : HasTerminal
+        (StrictEnrichedCocone.Presheaves (EnrichedCat.of SSet.{u + 1} EmptyIndex.{u})) :=
+      hasTerminal_nativePresheaves _
+    emptyCocone.{u}.ExhibitsHomotopyColimit :=
+  (homotopyColimitRecognition.{u + 1} emptyCocone (fun x _ ↦ (EmptyIndex.elim x).elim)
+    liftedKan_hom_kanComplex).2 emptyCocone_isColimitDiagram
 
 end
 

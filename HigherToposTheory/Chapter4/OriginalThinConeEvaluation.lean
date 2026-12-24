@@ -11,7 +11,7 @@ import all HigherToposTheory.Chapter4.OriginalConeReplay.OriginalDiagramModels
 import all HigherToposTheory.Chapter4.OriginalConeReplay.LiteralDiagramEvaluation
 import all HigherToposTheory.Chapter4.OriginalConeReplay.FixedIndexEvaluation
 import all HigherToposTheory.Chapter4.OriginalConeReplay.LiteralEvaluationEquivalences
-import all HigherToposTheory.Chapter3.PointedSpacesClassifier
+import HigherToposTheory.Chapter3.PointedSpacesClassifier
 
 /-!
 # Mapping spaces of the evaluated original replacement transformation
@@ -19,6 +19,8 @@ import all HigherToposTheory.Chapter3.PointedSpacesClassifier
 The base of evaluation is the opposite of the original index nerve. The
 coefficient support and the two mapping-space comparisons use the literal
 diagonals and the supplied injectively fibrant replacement.
+
+Ported from Book PR #1343 (box A), adapted to `main`.
 -/
 
 open CategoryTheory EnrichedCategory EnrichedOrdinaryCategory HomotopicalAlgebra Limits

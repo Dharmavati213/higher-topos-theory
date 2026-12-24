@@ -9,6 +9,8 @@ import LeanFormalizations.Quasicategories.FilteredUniverseTransfer
 
 The ordinary cone extensions give the actual joined diagrams in the coherent
 nerve, with a base equation in the ambient simplicial universe.
+
+Ported from Book PR #1343 (box A).
 -/
 
 public section

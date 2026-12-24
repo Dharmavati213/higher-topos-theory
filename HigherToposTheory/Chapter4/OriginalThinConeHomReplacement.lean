@@ -3,11 +3,11 @@ module
 public import HigherToposTheory.Chapter1.EnrichedNaturalTransformations
 import all HigherToposTheory.Chapter4.OriginalThinConeRecognition
 import all HigherToposTheory.Chapter4.OriginalConeReplay.NativeRepresentableYoneda
-import all HigherToposTheory.Chapter1.EnrichedDiagramTensors
-import all HigherToposTheory.Chapter2.CoherentStraighteningAdjunction
+import HigherToposTheory.Chapter1.EnrichedDiagramTensors
+import HigherToposTheory.Chapter2.CoherentStraighteningAdjunction
 import all HigherToposTheory.Chapter4.OriginalConeReplay.OriginalRepresentableDiagram
 import all HigherToposTheory.Chapter4.OriginalThinConeHomTest
-import all HigherToposTheory.Chapter1.EnrichedNaturalTransformations
+import HigherToposTheory.Chapter1.EnrichedNaturalTransformations
 
 /-!
 # Evaluate the fixed replacement in the original Hom test
@@ -15,6 +15,8 @@ import all HigherToposTheory.Chapter1.EnrichedNaturalTransformations
 The source is the original Hom presheaf and the replacement is obtained by
 evaluation at the original test object. The strict limit uses its original
 index and all of its native projections.
+
+Ported from Book PR #1343 (box A), adapted to `main`.
 -/
 
 open CategoryTheory EnrichedCategory EnrichedOrdinaryCategory MonoidalCategory MonoidalClosed Opposite SSet

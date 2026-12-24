@@ -3,7 +3,11 @@ module
 public import HigherToposTheory.Chapter4.StrictEnrichedDiagramRestriction
 public import HigherToposTheory.Chapter5.CoherentForwardHomTriangle
 public import HigherToposTheory.Chapter5.BifibrantCollageUniverse
-import all HigherToposTheory.Chapter2.CoherentNerveRightMappingUniverse
+import HigherToposTheory.Chapter2.CoherentNerveRightMappingUniverse
+
+/-!
+Ported from Book PR #1343 (box A), adapted to `main`.
+-/
 
 open CategoryTheory EnrichedCategory EnrichedOrdinaryCategory MonoidalCategory MonoidalClosed Opposite SSet
 open HigherToposTheory HigherToposTheory.EnrichedFunctorCategory HigherToposTheory.StrictSimplicialDiagrams

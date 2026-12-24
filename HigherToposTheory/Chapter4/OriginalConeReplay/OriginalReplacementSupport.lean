@@ -10,6 +10,10 @@ import all HigherToposTheory.Chapter4.StrictEnrichedDiagramModel
 import all HigherToposTheory.Chapter4.OriginalConeReplay.NativeRepresentableYoneda
 import all HigherToposTheory.Chapter4.OriginalConeReplay.LiteralPairTransfer
 
+/-!
+Ported from Book PR #1343 (box A).
+-/
+
 open CategoryTheory EnrichedCategory EnrichedOrdinaryCategory HomotopicalAlgebra Limits MorphismProperty Opposite SSet
 open HigherToposTheory HigherToposTheory.EnrichedFunctorCategory HigherToposTheory.StrictSimplicialDiagrams
 open HigherToposTheory.NativeCoherentOpposite (O)

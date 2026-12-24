@@ -7,6 +7,10 @@ import all HigherToposTheory.Chapter1.DiagramModelPostcomposition
 import Mathlib.AlgebraicTopology.ModelCategory.Opposite
 import all HigherToposTheory.Chapter1.EnrichedDiagramModels
 
+/-!
+Ported from Book PR #1343 (box A), adapted to `main`.
+-/
+
 open CategoryTheory CategoryTheory.Functor EnrichedCategory EnrichedOrdinaryCategory
 open HomotopicalAlgebra Limits MonoidalCategory MorphismProperty Opposite SSet
 open HigherToposTheory

@@ -2,6 +2,10 @@ module
 
 import all HigherToposTheory.Chapter4.OriginalConeReplay.LiteralDiagramEvaluation
 
+/-!
+Ported from Book PR #1343 (box A), adapted to `main`.
+-/
+
 open CategoryTheory EnrichedCategory EnrichedOrdinaryCategory MonoidalCategory MonoidalClosed Opposite SSet
 open HigherToposTheory HigherToposTheory.EnrichedFunctorCategory
 open LeanFormalizations.Quasicategories.EnrichedOver (constant)

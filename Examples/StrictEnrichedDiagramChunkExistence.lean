@@ -6,13 +6,15 @@ import Mathlib.CategoryTheory.Monoidal.Closed.Enrichment
 import Mathlib.CategoryTheory.Presentable.Presheaf
 import Mathlib.CategoryTheory.Presentable.Type
 import Mathlib.Data.Fintype.Card
-import all HigherToposTheory.Chapter1.EnrichedDiagramModels
+import HigherToposTheory.Chapter1.EnrichedDiagramModels
 
 /-!
 A two-object seed in simplicial sets, an enriched diagram from the point to a
 two-point simplicial set, and the diagonal and fold families on that diagram.
 The unit test also factors the simplicial fold with its original nonmonic
 coproduct map.
+
+Ported from Book PR #1343 (box A), adapted to `main`.
 -/
 
 open CategoryTheory HomotopicalAlgebra Limits MorphismProperty

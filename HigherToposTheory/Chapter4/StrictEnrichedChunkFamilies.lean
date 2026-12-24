@@ -9,6 +9,8 @@ import all HigherToposTheory.Chapter4.SimplicialChunk
 The empty fan clauses of a chunk give a pointwise bifibrant family and an
 enriched span of pointwise weak equivalences. In the projective diagram
 chunk, these are projectively bifibrant slices of the original family.
+
+Ported from Book PR #1343 (box A).
 -/
 
 public section

@@ -11,6 +11,8 @@ import Mathlib.CategoryTheory.Limits.Types.Filtered
 HTT Proposition 4.2.4.4 reduces the original map to its restrictions on
 small chunks. The input stage estimates apply to the source simplices and
 to the uncurried target simplices separately.
+
+Ported from Book PR #1343 (box A).
 -/
 
 public section

@@ -11,6 +11,8 @@ import Mathlib.CategoryTheory.Presentable.Type
 The two index categories have the types `PUnit` and `Bool` as their values.
 Restriction exchanges the vertices of the target and conjugates the second
 value by Boolean negation.
+
+Ported from Book PR #1343 (box A).
 -/
 
 open CategoryTheory CategoryTheory.MonoidalCategory

@@ -11,6 +11,8 @@ public import HigherToposTheory.Chapter1.QuillenEquivalenceCriterion
 The strict limit is right adjoint to the literal constant presheaf functor.
 The constant functor preserves the two componentwise left classes of the
 injective model.
+
+Ported from Book PR #1343 (box A).
 -/
 
 public section

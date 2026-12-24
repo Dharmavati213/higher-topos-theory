@@ -14,6 +14,8 @@ proof of HTT Proposition 4.2.4.4 uses the original coherent realization of
 the restriction map. This module records the equivalence test that turns a
 bijection on localized Hom sets into full faithfulness and essential
 surjectivity of the map of simplicial sets.
+
+Ported from Book PR #1343 (box A).
 -/
 
 public section

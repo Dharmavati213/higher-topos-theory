@@ -5,7 +5,7 @@ public import HigherToposTheory.Chapter4.StrictEnrichedDerivedRestriction
 public import HigherToposTheory.Chapter4.StrictEnrichedRestrictionFiltered
 import all HigherToposTheory.Chapter4.StrictEnrichedDerivedRestriction
 import HigherToposTheory.Chapter4.GeometricUniverseLift
-import all HigherToposTheory.Chapter1.EnrichedDiagramModels
+import HigherToposTheory.Chapter1.EnrichedDiagramModels
 
 /-!
 # The literal restriction on small presentations
@@ -13,6 +13,8 @@ import all HigherToposTheory.Chapter1.EnrichedDiagramModels
 The localized Hom tests use the original enriched evaluation. The resulting
 comparison transports back to the original restriction along the supplied
 coherent-realization functor, including its lifted shape.
+
+Ported from Book PR #1343 (box A), adapted to `main`.
 -/
 
 public section

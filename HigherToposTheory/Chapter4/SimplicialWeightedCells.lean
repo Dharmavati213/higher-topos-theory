@@ -2,10 +2,13 @@ module
 
 public import HigherToposTheory.Chapter4.SimplicialArrowFactorization
 public import HigherToposTheory.Chapter1.TensoredEnrichedRepresentable
-import all HigherToposTheory.Chapter1.EnrichedDiagramModels
+import HigherToposTheory.Chapter1.EnrichedDiagramModels
 
 /-! A generator can be tensored by the actual simplicial set of its
-commutative squares against the input arrow. -/
+commutative squares against the input arrow.
+
+Ported from Book PR #1343 (box A), adapted to `main`.
+-/
 
 @[expose] public section
 

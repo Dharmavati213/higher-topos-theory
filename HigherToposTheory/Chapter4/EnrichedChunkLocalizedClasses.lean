@@ -2,7 +2,7 @@ module
 
 public import HigherToposTheory.Chapter4.EnrichedChunkInclusion
 public import HigherToposTheory.Chapter4.EnrichedChunkReplacement
-import all HigherToposTheory.Chapter1.EnrichedDiagramModels
+import HigherToposTheory.Chapter1.EnrichedDiagramModels
 
 /-!
 # Comparing strict representatives in a small chunk
@@ -10,6 +10,8 @@ import all HigherToposTheory.Chapter1.EnrichedDiagramModels
 The ambient model localization determines equality of strict representatives
 in a bifibrant chunk. For the reverse implication, the chunk can first be
 closed under the test diagram factorizations, preserving its essential image.
+
+Ported from Book PR #1343 (box A), adapted to `main`.
 -/
 
 public section

@@ -8,6 +8,10 @@ import all HigherToposTheory.Chapter4.OriginalConeReplay.LiteralDiagramEvaluatio
 import all HigherToposTheory.Chapter4.OriginalConeReplay.NativePresheafEvaluation
 import HigherToposTheory.Chapter1.CoherentRealizationOpposite
 
+/-!
+Ported from Book PR #1343 (box A).
+-/
+
 open CategoryTheory EnrichedCategory EnrichedOrdinaryCategory HomotopicalAlgebra Limits MorphismProperty Opposite SSet
 open HigherToposTheory HigherToposTheory.EnrichedFunctorCategory HigherToposTheory.StrictSimplicialDiagrams
 open scoped Simplicial

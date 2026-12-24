@@ -4,6 +4,10 @@ import all HigherToposTheory.Chapter4.OriginalConeReplay.NativeRepresentableYone
 import all HigherToposTheory.Chapter4.OriginalConeReplay.NativePresheafEvaluation
 import all HigherToposTheory.Chapter4.OriginalConeReplay.OriginalRepresentableDiagram
 
+/-!
+Ported from Book PR #1343 (box A).
+-/
+
 open CategoryTheory EnrichedCategory EnrichedOrdinaryCategory HomotopicalAlgebra Limits MonoidalCategory Opposite SSet
 open HigherToposTheory HigherToposTheory.EnrichedFunctorCategory
 open HigherToposTheory.NativeCoherentOpposite (O opHom)

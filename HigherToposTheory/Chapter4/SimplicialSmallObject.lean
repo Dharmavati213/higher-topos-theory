@@ -3,7 +3,7 @@ module
 public import HigherToposTheory.Chapter4.SimplicialCellAttachment
 
 import Mathlib.CategoryTheory.Limits.Over
-import all Mathlib.CategoryTheory.Comma.Over.Basic
+import Mathlib.CategoryTheory.Comma.Over.Basic
 import Mathlib.CategoryTheory.Presentable.LocallyPresentable
 
 /-!
@@ -14,6 +14,8 @@ Successors attach cells weighted by the simplicial hom of squares, and limit
 stages are colimits in the enriched functor category over that target. The
 ordinary generator domains only need to be presentable for one regular
 cardinal, as in the ordinary small object argument.
+
+Ported from Book PR #1343 (box A), adapted to `main`.
 -/
 
 @[expose] public section

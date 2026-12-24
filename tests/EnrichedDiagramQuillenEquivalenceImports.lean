@@ -1,18 +1,14 @@
 module
 
-import HigherToposTheory.Chapter1.EnrichedDiagramQuillenReduction
+import HigherToposTheory.Chapter1.EnrichedDiagramQuillenEquivalence
+
+/-!
+Ported from Book PR #1343 (box A), adapted to `main`.
+-/
 
 open HigherToposTheory.EnrichedFunctorCategory
 
 example : List Lean.Name :=
-  [``freeExtension_unit_component, ``freeRelativeExtensionUnitPushout_ι,
-    ``relativeExtensionUnit_mem_of_projectiveCofibration,
-    ``extensionUnit_mem_of_projectiveInitialCofibration,
-    ``localizedRestrictionComparison, ``localizedRestrictionCompIso,
-    ``modelLocalizedRestrictionComparison,
-    ``projectiveRightDerivedIso, ``injectiveLeftDerivedIso,
-    ``restriction_reflects_diagramWeakEquivalences,
-    ``localizedRestriction_isEquivalence_of_locallyTrivialCofibration,
-    ``OriginalDiagramQuillenEquivalences,
-    ``exists_originalDiagramQuillenEquivalences_of_localizedRestriction,
-    ``enrichedDiagramRestrictionQuillenEquivalences]
+  [``restriction_mem_diagramWeakEquivalences, ``modelRestriction_inverts,
+    ``modelLocalizedRestriction, ``modelLocalizedRestrictionComparison,
+    ``modelLocalizedRestriction_isEquivalence_iff]

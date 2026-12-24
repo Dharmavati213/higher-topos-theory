@@ -1,6 +1,6 @@
 module
 
-import all HigherToposTheory.Chapter1.EnrichedDiagramTensors
+import HigherToposTheory.Chapter1.EnrichedDiagramTensors
 import all HigherToposTheory.Chapter4.OriginalConeReplay.NativeRepresentableYoneda
 import all HigherToposTheory.Chapter4.OriginalConeReplay.OriginalConeLegData
 import all HigherToposTheory.Chapter4.OriginalThinConeRecognition
@@ -12,6 +12,8 @@ import HigherToposTheory.Chapter4.OriginalConeReplay.LiteralDiagramEvaluation
 A Hom out of a diagonal uses the same test presheaf at every original
 index. The Yoneda projection evaluates a Hom out of a representable at
 the identity of its original index object.
+
+Ported from Book PR #1343 (box A), adapted to `main`.
 -/
 
 open CategoryTheory EnrichedCategory EnrichedOrdinaryCategory MonoidalCategory MonoidalClosed Opposite SSet

@@ -20,6 +20,8 @@ We compare the two cone maps before postcomposing with the ordinary
 extension. In the nerve of the free ordinary right cone, the base and
 the terminal apex determine even the mixed arrows. This avoids assuming
 that restrictions to the base and apex suffice in an arbitrary target.
+
+Ported from Book PR #1343 (box A).
 -/
 
 open CategoryTheory EnrichedOrdinaryCategory HomotopicalAlgebra Limits Opposite SSet

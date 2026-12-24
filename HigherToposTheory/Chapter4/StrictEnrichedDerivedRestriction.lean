@@ -6,7 +6,7 @@ import all HigherToposTheory.Chapter4.StrictEnrichedDiagramComparison
 import HigherToposTheory.Chapter2.InnerFibrationsJoyal
 import Mathlib.AlgebraicTopology.ModelCategory.FundamentalLemma
 import LeanFormalizations.Quasicategories.IsofibrationCategoricalFibration
-import all HigherToposTheory.Chapter1.EnrichedDiagramModels
+import HigherToposTheory.Chapter1.EnrichedDiagramModels
 
 /-!
 # From derived evaluation to literal enriched restriction
@@ -14,6 +14,8 @@ import all HigherToposTheory.Chapter1.EnrichedDiagramModels
 The small-universe reduction in HTT Proposition 4.2.4.4. The map of
 simplicial sets uses the given coherent-realization functor through the
 original evaluation formula.
+
+Ported from Book PR #1343 (box A), adapted to `main`.
 -/
 
 public section

@@ -2,7 +2,11 @@ module
 
 import HigherToposTheory.Chapter1.CoherentRealizationOpposite
 import HigherToposTheory.Chapter2.JoyalBergnerComparison
-import all HigherToposTheory.Chapter3.PointedSpacesClassifier
+import HigherToposTheory.Chapter3.PointedSpacesClassifier
+
+/-!
+Ported from Book PR #1343 (box A), adapted to `main`.
+-/
 
 open CategoryTheory EnrichedCategory HomotopicalAlgebra Opposite SSet
 open HigherToposTheory

@@ -25,6 +25,8 @@ The span category and the two projections of HTT Notation A.3.4.7, with the
 path-object argument of [Theorem A.3.4.8, pp. 886–888](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=904). The bifibrant subcategory has the
 original simplicial enrichment. The chosen product-map factorizations are
 the part of the chunk structure used in this construction.
+
+Ported from Book PR #1343 (box A), adapted to `main`.
 -/
 
 @[expose] public section
@@ -523,18 +525,6 @@ variable [ModelCategory A] {U : ObjectProperty A}
 variable (T : EnrichedTensors SSet.{s} A) (R : EnrichedCotensors SSet.{s} A)
 variable (hT : T.IsModelCompatible)
 
-/-- The parametrized tensor adjunction for the original enriched bifunctor. -/
-def tensorHomAdjunction : T.tensorBifunctor ⊣₂ eHomFunctor SSet.{s} A :=
-  ParametrizedAdjunction.mk' T.tensorParameterAdjunction (by
-    intro X Y f K Z g
-    simp only [EnrichedTensors.tensorParameterAdjunction, Adjunction.adjunctionOfEquivLeft,
-      Adjunction.mkOfHomEquiv_homEquiv]
-    change T.tensor Y K ⟶ Z at g
-    change T.homEquiv X K Z (T.coefficientMap f K ≫ g) =
-      T.homEquiv Y K Z g ≫ eHomWhiskerRight SSet.{s} f Z
-    rw [T.homEquiv_apply, eHomWhiskerLeft_comp, T.unit_coefficientMap_assoc,
-      ← eHom_whisker_exchange, ← T.homEquiv_apply_assoc])
-
 include R hT in
 theorem post_fibration (X : A) [IsCofibrant X] {Y Z : A} (p : Y ⟶ Z) [Fibration p] :
     Fibration (eHomWhiskerLeft SSet.{s} X p) := by
@@ -574,7 +564,7 @@ theorem pre_trivialFibration {X Y : A} (i : X ⟶ Y) [Cofibration i] [WeakEquiva
   let Q := Functor.PullbackObjObj.ofIsTerminal (eHomFunctor SSet.{s} A) i (terminal.from Z)
     terminalIsTerminal
   have h := hT i j P (mem_cofibrations i) hj
-  exact ((tensorHomAdjunction T).hasLiftingProperty_iff P Q).1
+  exact (T.tensorHomAdjunction.hasLiftingProperty_iff P Q).1
     (hasLiftingProperty_of_wfs (W₁ := trivialCofibrations A) _ _
       ⟨h.1, h.2 (Or.inl (mem_weakEquivalences i))⟩ (mem_fibrations _))
 

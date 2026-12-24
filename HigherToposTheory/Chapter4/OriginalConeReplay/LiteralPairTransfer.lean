@@ -6,6 +6,10 @@ import all HigherToposTheory.Chapter4.OriginalConeReplay.NativeModelHom
 import HigherToposTheory.Chapter1.GeometricRealizationUniverse
 import LeanFormalizations.Quasicategories.FilteredUniverse
 
+/-!
+Ported from Book PR #1343 (box A).
+-/
+
 open CategoryTheory EnrichedCategory EnrichedOrdinaryCategory HomotopicalAlgebra MonoidalCategory Opposite SSet
 open LeanFormalizations.Quasicategories (rightMappingSpaceMap)
 open HigherToposTheory

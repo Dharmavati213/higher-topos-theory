@@ -1,5 +1,9 @@
 import HigherToposTheory
 
+/-!
+Ported from Book PR #1343 (box A).
+-/
+
 open HigherToposTheory.SimplicialArrowFactorization
 
 example : List Lean.Name :=

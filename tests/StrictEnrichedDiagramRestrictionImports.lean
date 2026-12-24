@@ -2,6 +2,10 @@ module
 
 import HigherToposTheory.Chapter4.StrictEnrichedDiagramComparison
 
+/-!
+Ported from Book PR #1343 (box A).
+-/
+
 open CategoryTheory HigherToposTheory StrictSimplicialDiagrams
 
 example : List Lean.Name :=

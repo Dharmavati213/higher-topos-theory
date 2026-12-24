@@ -3,13 +3,15 @@ module
 public import HigherToposTheory.Chapter4.EnrichedChunkPathObject
 public import HigherToposTheory.Chapter4.StrictEnrichedDiagramSimplicialChunk
 import all HigherToposTheory.Chapter4.SimplicialChunk
-import all HigherToposTheory.Chapter1.EnrichedDiagramLimits
+import HigherToposTheory.Chapter1.EnrichedDiagramLimits
 
 /-!
 # The path factorization from the finite product clause
 
 The binary span construction uses the same enriched factorization choice
 that closes a simplicial chunk under finite product families.
+
+Ported from Book PR #1343 (box A), adapted to `main`.
 -/
 
 public section

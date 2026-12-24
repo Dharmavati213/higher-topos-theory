@@ -16,6 +16,8 @@ The ordinal construction in HTT Lemma A.3.4.15 adjoins values of chosen
 factorizations. A stage needs to contain the support of each input diagram.
 The closure argument below separates this cardinal bound from the smallness
 of a whole stage.
+
+Ported from Book PR #1343 (box A).
 -/
 
 public section

@@ -7,6 +7,8 @@ import Mathlib.CategoryTheory.Monoidal.Closed.Enrichment
 In the self-enrichment of simplicial sets, the weight of the identity of the
 tensor unit against an identity contains the whole target simplicial set as
 a retract. In particular this includes the simplicial interval and its edge.
+
+Ported from Book PR #1343 (box A), adapted to `main`.
 -/
 
 open CategoryTheory CategoryTheory.Category MonoidalCategory

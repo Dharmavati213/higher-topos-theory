@@ -7,6 +7,8 @@ import Mathlib.CategoryTheory.Category.ULift
 
 /-!
 # Strict ordinary diagrams in the actual bifibrant nerve
+
+Ported from Book PR #1343 (box A).
 -/
 
 public section

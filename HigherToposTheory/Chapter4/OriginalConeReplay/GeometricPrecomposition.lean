@@ -4,6 +4,10 @@ import all HigherToposTheory.Chapter5.CoherentForwardHomTriangle
 import all HigherToposTheory.Chapter5.CoherentNervePostcomposition
 import all HigherToposTheory.Chapter5.LocalizationUnitCriterion
 
+/-!
+Ported from Book PR #1343 (box A).
+-/
+
 open CategoryTheory EnrichedCategory EnrichedOrdinaryCategory MonoidalCategory Opposite SSet
 open LeanFormalizations.Quasicategories
 open LeanFormalizations.Quasicategories.RightMappingComparison (homMap vertex)

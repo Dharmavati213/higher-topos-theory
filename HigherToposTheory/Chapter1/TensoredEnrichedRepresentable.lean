@@ -9,6 +9,8 @@ public import HigherToposTheory.Chapter1.EnrichedDiagramFree
 The hom map is the transpose of enriched composition followed by the
 tensor unit. This is the operation used for the two sides of a weighted
 cell in the simplicially enriched small object argument.
+
+Ported from Book PR #1343 (box A).
 -/
 
 @[expose] public section

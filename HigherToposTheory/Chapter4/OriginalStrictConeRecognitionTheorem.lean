@@ -51,6 +51,8 @@ The nerve criterion in [HTT 4.2.4.1 (2)](https://www.math.ias.edu/~lurie/papers/
 gives the mapping-space test
 of 4.2.4.3 in the opposite variance. The native test on the evaluated
 injective replacement is HTT 4.2.4.1 (1).
+
+Ported from Book PR #1343 (box A), adapted to `main`.
 -/
 
 open CategoryTheory EnrichedCategory EnrichedOrdinaryCategory HomotopicalAlgebra Limits

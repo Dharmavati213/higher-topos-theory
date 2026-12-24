@@ -3,8 +3,12 @@ module
 import all HigherToposTheory.Chapter4.OriginalConeReplay.NativePresheafEvaluation
 import all HigherToposTheory.Chapter4.OriginalConeReplay.ReplacementHomData
 import all HigherToposTheory.Chapter4.OriginalConeReplay.NativeModelHom
-import all HigherToposTheory.Chapter1.EnrichedDiagramModelCompatibility
-import all HigherToposTheory.Chapter1.EnrichedDiagramModels
+import HigherToposTheory.Chapter1.EnrichedDiagramModelCompatibility
+import HigherToposTheory.Chapter1.EnrichedDiagramModels
+
+/-!
+Ported from Book PR #1343 (box A), adapted to `main`.
+-/
 
 open CategoryTheory EnrichedCategory EnrichedOrdinaryCategory HomotopicalAlgebra Limits MorphismProperty Opposite SSet
 open HigherToposTheory HigherToposTheory.EnrichedFunctorCategory

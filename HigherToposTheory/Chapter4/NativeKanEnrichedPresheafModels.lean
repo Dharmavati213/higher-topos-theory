@@ -16,6 +16,8 @@ import HigherToposTheory.Chapter1.PerfectModelRecognition
 The coefficient tensors are the Cartesian products of the original
 simplicial sets, and the coefficient cotensors are the internal Homs.
 The injective diagram model acts on the existing enriched transformations.
+
+Ported from Book PR #1343 (box A).
 -/
 
 public section

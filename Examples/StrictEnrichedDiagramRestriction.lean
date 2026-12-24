@@ -10,6 +10,8 @@ import HigherToposTheory.Chapter4.CoherentNerveCounitEquivalence
 A nonconstant strict diagram on the simplicial walking arrow with two parallel
 labels. Restriction along the supplied coherent nerve counit preserves both
 endpoints and distinguishes the labels in degree one of the coherent nerve.
+
+Ported from Book PR #1343 (box A), adapted to `main`.
 -/
 
 open CategoryTheory HomotopicalAlgebra EnrichedCategory HigherToposTheory Limits MonoidalCategory MonoidalClosed

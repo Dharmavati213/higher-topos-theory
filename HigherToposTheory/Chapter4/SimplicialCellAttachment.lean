@@ -9,6 +9,8 @@ public import HigherToposTheory.Chapter1.EnrichedTensorConicalLimits
 The coproduct and pushout are taken in the category of simplicially enriched
 functors. Evaluating them at an arrow gives the ordinary coproduct and pushout
 of the tensors by its simplicial square weights.
+
+Ported from Book PR #1343 (box A).
 -/
 
 @[expose] public section

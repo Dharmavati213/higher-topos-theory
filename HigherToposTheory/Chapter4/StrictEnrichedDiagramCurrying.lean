@@ -7,6 +7,8 @@ public import HigherToposTheory.Chapter4.StrictEnrichedDiagramComparison
 
 The strict part of the product comparison used in HTT A.3.4.13–14.
 The enriched action is in the original equalizer hom of strict diagrams.
+
+Ported from Book PR #1343 (box A), adapted to `main`.
 -/
 
 @[expose] public section

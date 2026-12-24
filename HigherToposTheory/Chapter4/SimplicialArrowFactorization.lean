@@ -4,7 +4,7 @@ public import HigherToposTheory.Chapter1.EnrichedDiagramHomGraded
 public import HigherToposTheory.Chapter4.StrictEnrichedDiagramChunkExistence
 public import HigherToposTheory.Chapter3.EnrichedModel.WalkingArrow
 
-import all HigherToposTheory.Chapter1.EnrichedDiagramTensors
+import HigherToposTheory.Chapter1.EnrichedDiagramTensors
 
 /-!
 # Simplicially enriched factorizations of arrows
@@ -13,6 +13,8 @@ The input for the enriched part of HTT A.3.4.15 (April 2017, p. 890).
 An enriched factorization of arrows is an enriched middle-object functor
 with enriched natural endpoint maps at every hom object. The input has
 exactly the enrichment of diagrams over the unit-labelled walking arrow.
+
+Ported from Book PR #1343 (box A), adapted to `main`.
 -/
 
 @[expose] public section

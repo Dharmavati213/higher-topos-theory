@@ -5,7 +5,10 @@ import LeanFormalizations.CompleteSegalSpaces.DiscreteFibrations
 import Mathlib.CategoryTheory.Monoidal.Closed.Enrichment
 
 /-! HTT A.3.4.7–8 on two different spans of the constant two-point simplicial set.
-The right endpoint of their comparison interchanges the two vertices. -/
+The right endpoint of their comparison interchanges the two vertices.
+
+Ported from Book PR #1343 (box A).
+-/
 
 open CategoryTheory Limits HomotopicalAlgebra MonoidalCategory
 open HigherToposTheory HigherToposTheory.EnrichedChunkPathObject
