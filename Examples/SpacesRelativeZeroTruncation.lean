@@ -93,8 +93,9 @@ theorem fibrewiseComponentsProj_point (a : Z2) :
   rfl
 
 /-- **Nontrivial monodromy.** The two points of the fibre of `π₀(Y/X) ⟶ X` over the base point lie
-in the same path component of `π₀(Y/X)`. So `π₀(Y/X)` is connected, while its fibre has two points,
-and the `0`-truncation of the double cover over `X` is not a product family. -/
+in the same path component of `π₀(Y/X)`, although they are distinct in the fibre. So the
+`0`-truncation of the double cover over `X` is not a product family. (These two points are the only
+vertices, so `π₀(Y/X)` is in fact connected; that last step is not formalised here.) -/
 theorem π₀_mk_fibrewiseComponentsMap_point_eq :
     π₀.mk ((fibrewiseComponentsMap coverMap).app _ (point 1)) =
       π₀.mk ((fibrewiseComponentsMap coverMap).app _ (point (Multiplicative.ofAdd 1))) := by

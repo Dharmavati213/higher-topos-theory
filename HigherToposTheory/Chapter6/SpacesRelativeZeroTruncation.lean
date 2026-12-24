@@ -26,7 +26,7 @@ Let `p : Y ⟶ X` be a Kan fibration of Kan complexes, regarded as an object of 
 (`HigherToposTheory.Chapter6.FibrewiseComponents`) form a Kan complex `π₀(Y/X)` with a Kan fibration
 `π₀(Y/X) ⟶ X` whose fibres are discrete, and a map `Y ⟶ π₀(Y/X)` over `X`. We show that this map is
 a `0`-truncation of `p` in the slice `spaces_{/X}`, in the sense of
-[HTT Proposition 5.5.6.18](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=459) for the
+[HTT Proposition 5.5.6.18](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=515) for the
 ∞-topos `spaces_{/X}`. This is the relative version of
 `HigherToposTheory.Chapter6.SpacesZeroTruncation` (the case `X = ∗`), and an auxiliary result for
 HTT §6.5.1 (Hub #3245), where `π₀` of an object of a slice ∞-topos is its `0`-truncation
