@@ -2013,4 +2013,3 @@ public import HigherToposTheory.Chapter3.EnrichedModel.DiagramChunks
 public import HigherToposTheory.Chapter3.EnrichedModel.DiagramChunkInclusion
 public import HigherToposTheory.Chapter3.EnrichedModel.FullyFaithfulClasses
 public import HigherToposTheory.Chapter3.EnrichedModel.DiagramClasses
-public import HigherToposTheory.Chapter5.LeftAdjointUniqueness
