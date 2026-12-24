@@ -17,7 +17,7 @@ import HigherToposTheory.Chapter4.FilteredDiagramSimplices
 import HigherToposTheory.Chapter4.FilteredIdempotentCompleteness.FilteredPosetConeChart
 import HigherToposTheory.Chapter5.AdjunctionComposition
 import HigherToposTheory.Chapter5.FullyFaithfulLeftAdjoints
-import HigherToposTheory.Chapter5.LeftAdjointUniqueness
+import HigherToposTheory.Chapter5.OppositeFunctorHomotopies
 import HigherToposTheory.Chapter5.TruncatedMorphisms
 import HigherToposTheory.Chapter6.SphereHomotopyGroups
 import HigherToposTheory.Chapter7.ContinuousMapGeometricMorphism
@@ -2905,4 +2905,3 @@ end HilbertCubeCounterexample
 end
 end RelativeSingularNotHypercomplete
 end HigherToposTheory
-

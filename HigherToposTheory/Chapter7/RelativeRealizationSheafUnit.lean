@@ -1912,14 +1912,14 @@ private theorem rlp_monomorphisms_mappingPostcomp {B : Type u} [Preorder B]
   have hmc_post (M : SSet.{u}) (c : M ⟶ simplicialPresheafMappingSpace P F) :
       mappingCotensorEquiv P G M (c ≫ simplicialPresheafMappingPostcomp P τ) =
         mappingCotensorEquiv P F M c ≫ Functor.whiskerRight τ (ihom M) := by
-    have hmpe : mappingProbeEquiv P G M (c ≫ simplicialPresheafMappingPostcomp P τ) =
-        mappingProbeEquiv P F M c ≫ τ := by
+    have hmpe : simplicialPresheafMappingHomEquiv P G M (c ≫ simplicialPresheafMappingPostcomp P τ) =
+        simplicialPresheafMappingHomEquiv P F M c ≫ τ := by
       apply NatTrans.ext; funext V; apply NatTrans.ext; funext n
       apply ConcreteCategory.hom_ext; rintro ⟨x, y⟩; rfl
-    change tensorCotensorEquiv P G M (mappingProbeEquiv P G M (c ≫ simplicialPresheafMappingPostcomp P τ)) = _
+    change tensorCotensorEquiv P G M (simplicialPresheafMappingHomEquiv P G M (c ≫ simplicialPresheafMappingPostcomp P τ)) = _
     rw [hmpe]
     apply NatTrans.ext; funext V
-    let αV : P.obj V ⊗ M ⟶ F.obj V := (mappingProbeEquiv P F M c).app V
+    let αV : P.obj V ⊗ M ⟶ F.obj V := (simplicialPresheafMappingHomEquiv P F M c).app V
     change curry ((β_ M (P.obj V)).hom ≫ αV ≫ τ.app V) =
       curry ((β_ M (P.obj V)).hom ≫ αV) ≫ (ihom M).map (τ.app V)
     rw [← Category.assoc (β_ M (P.obj V)).hom αV (τ.app V), curry_natural_right]
@@ -2370,19 +2370,19 @@ theorem isWeakEquivalence_singularToRelativeSingular
     obtain ⟨m, a0, w0, rfl⟩ := exists_realizationPoint z
     rw [realizationPoint_naturality, fiberSimplex_realizationPoint, fiberSimplex_realizationPoint,
       show k = k.unop.op from rfl, cellVertices_restrict]
-  -- Helper: naturality of `mappingProbeEquiv` with respect to precomposition and `mappingProbeFromTensor`.
+  -- Helper: naturality of `simplicialPresheafMappingHomEquiv` with respect to precomposition and `mappingProbeFromTensor`.
   have hprobe_comp {K₁ K₂ : SSet.{u}} {G : Bᵒᵖ ⥤ SSet.{u}} (u : K₁ ⟶ K₂)
       (T : presheafTensor (coveringNervePresheaf s) K₂ ⟶ G) :
-      mappingProbeEquiv (coveringNervePresheaf s) G K₁ (u ≫ mappingProbeFromTensor T) =
+      simplicialPresheafMappingHomEquiv (coveringNervePresheaf s) G K₁ (u ≫ mappingProbeFromTensor T) =
         presheafTensorMapRight (coveringNervePresheaf s) u ≫ T := by
-    have hnat : mappingProbeEquiv (coveringNervePresheaf s) G K₁ (u ≫ mappingProbeFromTensor T) =
+    have hnat : simplicialPresheafMappingHomEquiv (coveringNervePresheaf s) G K₁ (u ≫ mappingProbeFromTensor T) =
         presheafTensorMapRight (coveringNervePresheaf s) u ≫
-          mappingProbeEquiv (coveringNervePresheaf s) G K₂ (mappingProbeFromTensor T) := by
+          simplicialPresheafMappingHomEquiv (coveringNervePresheaf s) G K₂ (mappingProbeFromTensor T) := by
       apply NatTrans.ext; funext V'; apply NatTrans.ext; funext d; apply ConcreteCategory.hom_ext
       rintro ⟨b, c⟩; rfl
     rw [hnat]
     exact congrArg (presheafTensorMapRight (coveringNervePresheaf s) u ≫ ·)
-      ((mappingProbeEquiv (coveringNervePresheaf s) G K₂).apply_symm_apply T)
+      ((simplicialPresheafMappingHomEquiv (coveringNervePresheaf s) G K₂).apply_symm_apply T)
   let g'_tensor : presheafTensor (coveringNervePresheaf s) (Δ[n] : SSet.{u}) ⟶ SF :=
     { app V' :=
         { app d := ↾fun pair ↦
@@ -2557,7 +2557,7 @@ theorem isWeakEquivalence_singularToRelativeSingular
   let H_bd_h : (boundary.{u} n : SSet.{u}) ⊗ (Δ[1] : SSet.{u}) ⟶ A' :=
     mappingProbeFromTensor H_bd_tensor
   have hH_bd_0 : SSet.ι₀ ≫ H_bd_h = a ≫ r₁ := by
-    apply (mappingProbeEquiv (coveringNervePresheaf s) SF (boundary.{u} n : SSet.{u})).injective
+    apply (simplicialPresheafMappingHomEquiv (coveringNervePresheaf s) SF (boundary.{u} n : SSet.{u})).injective
     exact (hprobe_comp SSet.ι₀ H_bd_tensor).trans (by
       apply NatTrans.ext; funext V'
       induction V' using Opposite.rec with | op V' =>
@@ -2581,7 +2581,7 @@ theorem isWeakEquivalence_singularToRelativeSingular
         ext v
         simp [hs0]
       have hRHS : fiberSimplex ι V' (TopCat.toSSetObjEquiv |F.obj (op V')| (op d)
-          (((mappingProbeEquiv _ _ _ (a ≫ r₁)).app (op V')).app (op d) (b, c_bd)) lam) =
+          (((simplicialPresheafMappingHomEquiv _ _ _ (a ≫ r₁)).app (op V')).app (op d) (b, c_bd)) lam) =
           fiberSimplex ι U (TopCat.toSSetObjEquiv |F.obj (op U)| (op d) (a.app (op d) c_bd) lam) := by
         change fiberSimplex ι V' (toTop.map (F.map (homOfLE hV'U).op)
           (TopCat.toSSetObjEquiv |F.obj (op U)| (op d)
@@ -2589,7 +2589,7 @@ theorem isWeakEquivalence_singularToRelativeSingular
         rw [hfiberSimplex_map, CategoryTheory.Functor.map_id]; rfl
       exact hLHS.trans hRHS.symm)
   have hH_bd_1 : SSet.ι₁ ≫ H_bd_h = (boundary.{u} n).ι ≫ g' := by
-    apply (mappingProbeEquiv (coveringNervePresheaf s) SF (boundary.{u} n : SSet.{u})).injective
+    apply (simplicialPresheafMappingHomEquiv (coveringNervePresheaf s) SF (boundary.{u} n : SSet.{u})).injective
     refine (hprobe_comp SSet.ι₁ H_bd_tensor).trans (Eq.trans ?_ (hprobe_comp (boundary.{u} n).ι g'_tensor).symm)
     apply NatTrans.ext; funext V'
     induction V' using Opposite.rec with | op V' =>
@@ -2709,17 +2709,17 @@ theorem isWeakEquivalence_singularToRelativeSingular
           rw [hwMap_nat_V k b c lam] }
   let H_h : (Δ[n] : SSet.{u}) ⊗ (Δ[1] : SSet.{u}) ⟶ C' := mappingProbeFromTensor H_tensor
   have hprobe_post {K : SSet.{u}} (T : presheafTensor (coveringNervePresheaf s) K ⟶ SF) :
-      mappingProbeEquiv (coveringNervePresheaf s) SingX K
+      simplicialPresheafMappingHomEquiv (coveringNervePresheaf s) SingX K
         ((mappingProbeFromTensor T : K ⟶ A') ≫ p') = T ≫ η := by
-    have hnat : mappingProbeEquiv (coveringNervePresheaf s) SingX K
+    have hnat : simplicialPresheafMappingHomEquiv (coveringNervePresheaf s) SingX K
         ((mappingProbeFromTensor T : K ⟶ A') ≫ p') =
-        mappingProbeEquiv (coveringNervePresheaf s) SF K (mappingProbeFromTensor T) ≫ η := by
+        simplicialPresheafMappingHomEquiv (coveringNervePresheaf s) SF K (mappingProbeFromTensor T) ≫ η := by
       apply NatTrans.ext; funext V'; apply NatTrans.ext; funext d; apply ConcreteCategory.hom_ext
       rintro ⟨b, c⟩; rfl
     rw [hnat]
-    exact congrArg (· ≫ η) ((mappingProbeEquiv (coveringNervePresheaf s) SF K).apply_symm_apply T)
+    exact congrArg (· ≫ η) ((simplicialPresheafMappingHomEquiv (coveringNervePresheaf s) SF K).apply_symm_apply T)
   have hH_0 : SSet.ι₀ ≫ H_h = g ≫ r₂ := by
-    apply (mappingProbeEquiv (coveringNervePresheaf s) SingX (Δ[n] : SSet.{u})).injective
+    apply (simplicialPresheafMappingHomEquiv (coveringNervePresheaf s) SingX (Δ[n] : SSet.{u})).injective
     refine (hprobe_comp SSet.ι₀ H_tensor).trans (by
       apply NatTrans.ext; funext V'
       induction V' using Opposite.rec with | op V' =>
@@ -2728,7 +2728,7 @@ theorem isWeakEquivalence_singularToRelativeSingular
       apply ConcreteCategory.hom_ext; rintro ⟨b, c⟩
       apply Subtype.ext; apply ContinuousMap.ext; intro (p_ul : V'.1 × _); rcases p_ul with ⟨u, lam⟩
       have hV'U : V' ≤ U := (orderedSimplexEquiv d b 0).2.trans (hNxU (orderedSimplexEquiv d b 0).1)
-      have hg_eval : ((mappingProbeEquiv (coveringNervePresheaf s) SingX (Δ[n] : SSet.{u}) (g ≫ r₂)).app
+      have hg_eval : ((simplicialPresheafMappingHomEquiv (coveringNervePresheaf s) SingX (Δ[n] : SSet.{u}) (g ≫ r₂)).app
           (op V')).app (op d) (b, c) =
           (SingX.map (homOfLE hV'U).op).app (op d)
             ((SingX.obj (op U)).map (stdSimplex.objEquiv c).op gSimp) := by
@@ -2755,7 +2755,7 @@ theorem isWeakEquivalence_singularToRelativeSingular
         ext v
         simp [hs0])
   have hH_1 : SSet.ι₁ ≫ H_h = g' ≫ p' := by
-    apply (mappingProbeEquiv (coveringNervePresheaf s) SingX (Δ[n] : SSet.{u})).injective
+    apply (simplicialPresheafMappingHomEquiv (coveringNervePresheaf s) SingX (Δ[n] : SSet.{u})).injective
     refine (hprobe_comp SSet.ι₁ H_tensor).trans (Eq.trans ?_ (hprobe_post g'_tensor).symm)
     apply NatTrans.ext; funext V'
     induction V' using Opposite.rec with | op V' =>
@@ -2789,7 +2789,7 @@ theorem isWeakEquivalence_singularToRelativeSingular
     { h := H_h, h₀ := hH_0, h₁ := hH_1,
       rel := by apply NatTrans.ext; funext m; apply ConcreteCategory.hom_ext; rintro ⟨⟨_, h⟩, _⟩; exact h.elim }
   refine ⟨A', C', hA'_kan, hC'_kan, r₁, r₂, p', hr₁_weq, hr₂_weq, hp_sq, g', H_bd, H, ?_⟩
-  apply (mappingProbeEquiv (coveringNervePresheaf s) SingX
+  apply (simplicialPresheafMappingHomEquiv (coveringNervePresheaf s) SingX
     ((boundary.{u} n : SSet.{u}) ⊗ (Δ[1] : SSet.{u}))).injective
   refine (hprobe_comp ((boundary.{u} n).ι ▷ (Δ[1] : SSet.{u})) H_tensor).trans
     (Eq.trans ?_ (hprobe_post H_bd_tensor).symm)

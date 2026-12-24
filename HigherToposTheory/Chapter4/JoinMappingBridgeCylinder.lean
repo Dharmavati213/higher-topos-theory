@@ -2555,4 +2555,3 @@ end GeneralReduction
 end
 
 end HigherToposTheory
-

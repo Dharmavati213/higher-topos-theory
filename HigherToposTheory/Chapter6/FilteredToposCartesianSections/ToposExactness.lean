@@ -154,7 +154,7 @@ theorem exists_printedPresheaf_presentation {Y : SSet.{u + 1}}
     hR₀.comp ((SimplicialMap.isGeometricEquivalence_iff _).1
       (SimplicialMap.IsCategoricalEquivalence.of_isIso e.hom)).1
   have hL : IsLeftExact L :=
-    (isLeftExact_isIso_aux e.inv).comp hL₀
+    (isLeftExact_of_isIso e.inv).comp hL₀
   have hRκ : IsKappaContinuousOfSize R κ := by
     refine ⟨inferInstance, inferInstance, hκ₀.isRegular,
       fun hK d ↦ hYCol d,

@@ -22,6 +22,7 @@ public import HigherToposTheory.Chapter7.InfinityToposPoints
 public import HigherToposTheory.Chapter7.OpenSubsetSlices
 
 import HigherToposTheory.Chapter1.BousfieldLocalEquivalences
+import HigherToposTheory.Chapter1.EnrichedDiagramLimits
 import HigherToposTheory.Chapter1.SimplicialJoinMonomorphisms
 import HigherToposTheory.Chapter1.SimplicialMappingPathComparison
 import HigherToposTheory.Chapter2.FinalVertexSubcategory
@@ -407,7 +408,7 @@ private def pairSimplex {C : Type u} [SmallCategory C] (D : KanEnrichedDiagram C
                 eHomWhiskerRight SSet.{u} (D.nat f (c.obj j))
                   ((D.obj (σ.obj j.as.down)).obj (c.obj k)) ≫
             eComp SSet.{u} _ _ _ :=
-          eHomWhiskerLeft_whiskerRight_eComp (D.nat f (c.obj j))
+          EnrichedFunctorCategory.eComp_middle (V := SSet.{u}) (D.nat f (c.obj j))
         have hstep3 :
             ((D.obj (σ.obj i.as.down)).obj (c.obj i) ⟶[SSet.{u}]
               (D.obj (σ.obj i.as.down)).obj (c.obj j)) ◁

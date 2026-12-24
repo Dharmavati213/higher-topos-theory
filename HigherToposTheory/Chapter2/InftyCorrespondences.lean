@@ -2776,4 +2776,3 @@ def correspondenceEquivFunctorIsoClasses (C D : SSet.{u}) [C.Quasicategory] [D.Q
 end
 end HigherToposTheory
 end
-

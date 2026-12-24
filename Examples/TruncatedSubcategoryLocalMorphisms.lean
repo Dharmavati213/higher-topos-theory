@@ -46,7 +46,7 @@ set_option backward.isDefEq.respectTransparency false
 example :
     let : (truncatedObjects (0 : ℤ) spaces.{0} : SSet.{1}).Quasicategory :=
       fullSubcategory_quasicategory _
-    IsLocalMorphismClass.{0, 1}
+    HigherToposTheory.TruncatedSubcategoryLocalMorphisms.IsLocalMorphismClass.{0, 1}
       (truncatedEdges (truncatedObjects (0 : ℤ) spaces.{0} : SSet.{1}) (-2)) :=
   proposition_6_4_4_7 isInfinityTopos_spaces.{0} 0
 
@@ -54,7 +54,7 @@ example :
 example :
     let : (truncatedObjects (1 : ℤ) spaces.{0} : SSet.{1}).Quasicategory :=
       fullSubcategory_quasicategory _
-    IsLocalMorphismClass.{0, 1}
+    HigherToposTheory.TruncatedSubcategoryLocalMorphisms.IsLocalMorphismClass.{0, 1}
       (truncatedEdges (truncatedObjects (1 : ℤ) spaces.{0} : SSet.{1}) (-1)) :=
   proposition_6_4_4_7 isInfinityTopos_spaces.{0} 1
 
@@ -62,20 +62,20 @@ example :
 example :
     let : (truncatedObjects (2 : ℤ) spaces.{0} : SSet.{1}).Quasicategory :=
       fullSubcategory_quasicategory _
-    IsLocalMorphismClass.{0, 1}
+    HigherToposTheory.TruncatedSubcategoryLocalMorphisms.IsLocalMorphismClass.{0, 1}
       (truncatedEdges (truncatedObjects (2 : ℤ) spaces.{0} : SSet.{1}) 0) :=
   proposition_6_4_4_7 isInfinityTopos_spaces.{0} 2
 
 /-- All morphisms in `spaces.{0}` are local (`n = ∞`). -/
 example :
-    IsLocalMorphismClass.{0, 1} (Set.univ : Set ((Δ[1] : SSet.{1}) ⟶ spaces.{0})) :=
+    HigherToposTheory.TruncatedSubcategoryLocalMorphisms.IsLocalMorphismClass.{0, 1} (Set.univ : Set ((Δ[1] : SSet.{1}) ⟶ spaces.{0})) :=
   proposition_6_4_4_7_top isInfinityTopos_spaces.{0}
 
 /-- Sharper `1`-topos witness: `(-1)`-truncated morphisms in `τ≤0 spaces.{0}` are local. -/
 example :
     let : (truncatedObjects (0 : ℤ) spaces.{0} : SSet.{1}).Quasicategory :=
       fullSubcategory_quasicategory _
-    IsLocalMorphismClass.{0, 1}
+    HigherToposTheory.TruncatedSubcategoryLocalMorphisms.IsLocalMorphismClass.{0, 1}
       (truncatedEdges (truncatedObjects (0 : ℤ) spaces.{0} : SSet.{1}) (-1)) :=
   proposition_6_4_4_7_nTopos isInfinityTopos_spaces.{0} 1
 
@@ -83,7 +83,7 @@ example :
 example :
     let : (truncatedObjects (-1 : ℤ) spaces.{0} : SSet.{1}).Quasicategory :=
       fullSubcategory_quasicategory _
-    IsLocalMorphismClass.{0, 1}
+    HigherToposTheory.TruncatedSubcategoryLocalMorphisms.IsLocalMorphismClass.{0, 1}
       (truncatedEdges (truncatedObjects (-1 : ℤ) spaces.{0} : SSet.{1}) (-2)) :=
   proposition_6_4_4_7_nTopos isInfinityTopos_spaces.{0} 0
 
@@ -263,7 +263,7 @@ private theorem squareCorner_nonLocalVert (i e b : Fin 2) :
 morphisms is NOT local (the pushout of Cartesian maps `(0 → 0) → (1 → 1)` and `(0 → 0) → (0 → 1)`
 is `1 → 1`, whose eastern comparison square `(0 → 1) → (1 → 1)` fails to be Cartesian). -/
 example :
-    ¬ IsLocalMorphismClass.{0, 0} (truncatedEdges (nerve (Fin 2)) (-1)) := by
+    ¬ HigherToposTheory.TruncatedSubcategoryLocalMorphisms.IsLocalMorphismClass.{0, 0} (truncatedEdges (nerve (Fin 2)) (-1)) := by
   intro hLoc
   have hPush0 : IsPushoutSquare (nonLocalSquare ≫ arrowEndpoint (nerve (Fin 2)) 0) := by
     rw [isPushoutSquare_nerve_iff, squareCorner_nonLocalEndpoint, squareCorner_nonLocalEndpoint,
