@@ -1783,9 +1783,10 @@ example : List Lean.Name :=
     ``CartesianConeTransport.hasSimplicialHomotopyInverse_resF,
     ``CartesianConeTransport.isLeftFibration_fatFiberPost]
 
--- CartesianSectionColimitComparison (HTT 6.3.3.6 for a quasicategory base)
+-- CartesianSectionColimitComparison (HTT 6.3.3.6 for a quasicategory base, given the
+-- restriction of Cartesian sections)
 example : List Lean.Name :=
-  [``isPRelativeColimitDiagram_of_isCartesianSection,
+  [``isPRelativeColimitDiagram_of_isCartesianSection_of_restriction,
     ``cartesianSectionMappingComparisonAt,
     ``CartesianSectionComparison.theta_of_theta0,
     ``CartesianSectionComparison.rightCone_hom_ext,
@@ -1796,10 +1797,35 @@ example : List Lean.Name :=
     ``CartesianSectionComparison.fatRestrict_comparison,
     ``CartesianSectionComparison.fatRestrict_iff]
 
+-- CartesianSectionColimitBaseChange (HTT 6.3.3.6 over an arbitrary simplicial set)
+example : List Lean.Name :=
+  [``isPRelativeColimitDiagram_of_isCartesianSection,
+    ``isRelativeColimitDiagram_of_isCartesianEquivalence,
+    ``isRelativeColimitDiagram_of_retract,
+    ``isRelativeColimitDiagram_comp_of_trivialKanFibrations,
+    ``categoricalEquivalences_cartesianConeSectionRestriction_of_pullback,
+    ``not_quasicategory_horn_two_one,
+    ``isColimitDiagram_restrict_iff,
+    ``isCofinal_comp_iff_of_isRightAnodyne,
+    ``isRightAnodyne_stdSimplex_lastVertex,
+    ``isRightAnodyne_iff_rightAnodyneExtensions,
+    ``isCofinal_of_isRightAnodyne,
+    ``simplicialRightConeVertex_map,
+    ``MarkedSSet.rlp_markedAnodyne_toSharp_iff,
+    ``cartesianClassifierPullback_rlp,
+    ``exists_section_of_trivialKanFibrations,
+    ``MarkedSSet.trivialKanFibrations_flatMapOverPrecomp,
+    ``markedAnodyne_rightConePointSection,
+    ``limitValueToConeVertexSections,
+    ``MarkedSSet.flatMapOverVertexEquiv,
+    ``cartesianFibrationClassifiedBy_of_isCartesianEquivalence,
+    ``MarkedSSet.isCartesianEquivalence_of_isIso]
+
 -- CartesianSectionRelativeColimits (toward HTT 6.3.3.6)
 example : List Lean.Name :=
   [``isPRelativeColimitDiagram_coneSection_iff,
     ``isPRelativeColimitDiagram_of_isCartesianSection_of_comparison,
+    ``isPRelativeColimitDiagram_of_isCartesianSection_of_comparison_of_restriction,
     ``CartesianSectionMappingComparison,
     ``CartesianSectionMappingComparisonAt,
     ``cartesianSectionMappingComparisonAt_of_comparison,
