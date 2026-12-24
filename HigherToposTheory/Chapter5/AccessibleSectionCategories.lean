@@ -5,6 +5,8 @@ public import HigherToposTheory.Chapter5.AccessibleFunctorsDefinition
 public import HigherToposTheory.Chapter5.InitialObjectsHomotopyPullbacks
 import HigherToposTheory.Chapter5.PresheafSequentialColimits
 import HigherToposTheory.Chapter2.FibrationClasses
+import HigherToposTheory.Chapter5.AccessibleProducts
+import HigherToposTheory.Chapter6.LiteralAccessibility
 import HigherToposTheory.Chapter6.CompactSubobjectStability.CompactColimitClosure
 import LeanFormalizations.Quasicategories.CocartesianBaseChange
 
@@ -33,6 +35,8 @@ Accessibility is the literal predicate `AccessibleFunctorsDefinition.IsAccessibl
 
 Proved in this module:
 
+* small products: HTT Lemma 5.4.7.2 with the literal predicates
+  (`literalAccessibleProductsStatement`), from `AccessibleProducts.accessibleProducts_lemma`;
 * repleteness: accessibility of ∞-categories and of functors is invariant under categorical
   equivalence and natural equivalence;
 * condition (c): a functor `Z ⟶ Fun(Δ¹, Y)` between accessible ∞-categories is accessible if
@@ -45,7 +49,6 @@ Proved in this module:
 The following inputs of the printed argument are `planned` rows on the Book base. They are
 explicit hypotheses here, stated with the literal predicates:
 
-* `LiteralAccessibleProductsStatement`: HTT Lemma 5.4.7.2 (small products);
 * `LiteralAccessibleJoyalPullbackStatement`: HTT Proposition 5.4.6.6 (Joyal homotopy
   pullbacks), with the projection test of source erratum Hub #3053;
 * `LiteralAccessibleTowerStatement`: the case of HTT Proposition 5.4.7.3 for limits of towers
@@ -53,7 +56,7 @@ explicit hypotheses here, stated with the literal predicates:
 * `LiteralAccessibleArrowStatement`: the case `K = Δ¹` of HTT Proposition 5.4.4.3.
 
 So `accessibleSectionsStatement_of_inputs` proves the printed coCartesian statement of
-5.4.7.17 from these four inputs. The Cartesian variant needs the dual of 5.4.7.11
+5.4.7.17 from these three inputs. The Cartesian variant needs the dual of 5.4.7.11
 (HTT Remark 5.4.7.14), which is not formalized, and it is not covered here.
 
 ## Fibers
@@ -99,7 +102,7 @@ theorem arrowEvaluation_eq_evalAtVertex (v : (Δ[0] : SSet.{u}) ⟶ Δ[1])
     rw [hs, SSet.const_comp, ← SSet.yonedaEquiv_comp, Category.id_comp]
   · simp
 
-/-! ### The planned inputs, stated with the literal predicates -/
+/-! ### The inputs of the printed argument, stated with the literal predicates -/
 
 /-- The printed statement of
 [HTT Lemma 5.4.7.2](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=467)
@@ -257,15 +260,63 @@ theorem isAccessibleFunctor_arrow_iff {Z Y : SSet.{u + 1}} (hZ : IsAccessible.{u
     · exact h₀'.preserves_colimit hK c hc
     · exact h₁'.preserves_colimit hK c hc
 
+/-! ### Small products -/
+
+open AccessibleFunctorsDefinition in
+/-- [HTT Lemma 5.4.7.2](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=467)
+(printed p. 449), with the literal predicates of HTT Definitions 5.4.2.1 and 5.4.2.5: the
+statement `LiteralAccessibleProductsStatement` holds. -/
+theorem literalAccessibleProductsStatement : LiteralAccessibleProductsStatement.{u} := by
+  intro I _ D c hc hD
+  have hq : ∀ i, (D i).Quasicategory := fun i ↦ (hD i).quasicategory
+  have hD' : ∀ i, IsAccessibleQuasicategory.{u, u + 1} (D i) := fun i ↦
+    isIndAccessible_iff.1 (isAccessible_iff_isIndAccessible.1 (hD i))
+  obtain ⟨hP, hdet⟩ := AccessibleProducts.accessibleProducts_lemma hD'
+  let e : c.pt ≅ ∏ᶜ D := hc.conePointUniqueUpToIso (limit.isLimit _)
+  have hPq : (∏ᶜ D).Quasicategory := hP.2.choose_spec.1.quasicategory
+  have hPacc : IsAccessible.{u} (∏ᶜ D) :=
+    isAccessible_iff_isIndAccessible.2 (isIndAccessible_iff.2 hP)
+  have hcq : c.pt.Quasicategory := by
+    refine (SSet.quasicategory_iff_categoricalFibrations_terminal_from c.pt).2 ?_
+    rw [show terminal.from c.pt = e.hom ≫ terminal.from _ from Subsingleton.elim _ _]
+    exact SSet.categoricalFibrations.comp_mem _ _ (SSet.categoricalFibrations.of_isIso _)
+      ((SSet.quasicategory_iff_categoricalFibrations_terminal_from _).1 inferInstance)
+  have hcacc : IsAccessible.{u} c.pt :=
+    IsAccessible.of_categoricalEquivalences (SSet.categoricalEquivalences.of_isIso e.inv) hPacc
+  have heh : IsAccessibleFunctor.{u} e.hom :=
+    IsAccessibleFunctor.of_categoricalEquivalences (SSet.categoricalEquivalences.of_isIso _) hcacc
+  have hei : IsAccessibleFunctor.{u} e.inv :=
+    IsAccessibleFunctor.of_categoricalEquivalences (SSet.categoricalEquivalences.of_isIso _) hPacc
+  refine ⟨hcacc, fun {Z} hZ f ↦ ?_⟩
+  have hZq : Z.Quasicategory := hZ.quasicategory
+  have hZ' : IsAccessibleQuasicategory.{u, u + 1} Z :=
+    isIndAccessible_iff.1 (isAccessible_iff_isIndAccessible.1 hZ)
+  have hproj : ∀ i, e.hom ≫ Pi.π D i = c.proj i := fun i ↦
+    hc.conePointUniqueUpToIso_hom_comp (limit.isLimit _) ⟨i⟩
+  have key : ∀ g : Z ⟶ ∏ᶜ D, IsAccessibleFunctor.{u} g ↔
+      AccessibleProducts.IsAccessibleFunctor.{u, u + 1} g :=
+    fun g ↦ ⟨fun h ↦ h.2, fun h ↦ ⟨hZ, h⟩⟩
+  have key' : ∀ {W : SSet.{u + 1}} (g : Z ⟶ W), IsAccessibleFunctor.{u} g ↔
+      AccessibleProducts.IsAccessibleFunctor.{u, u + 1} g :=
+    fun g ↦ ⟨fun h ↦ h.2, fun h ↦ ⟨hZ, h⟩⟩
+  constructor
+  · intro hf i
+    rw [← hproj i, ← Category.assoc, key']
+    exact ((hdet hZ' (f ≫ e.hom)).1 ((key _).1 (hf.comp heh))) i
+  · intro hf
+    have : IsAccessibleFunctor.{u} (f ≫ e.hom) := (key _).2 ((hdet hZ' (f ≫ e.hom)).2 fun i ↦ by
+      rw [Category.assoc, hproj i, ← key']; exact hf i)
+    simpa using this.comp hei
+
 /-! ### The subcategory of accessible ∞-categories -/
 
 open AccessibleFunctorsDefinition in
 /-- **HTT Remark 5.4.7.13, second example.** The accessible ∞-categories and the accessible
 functors form a replete subcategory of `Ĉat∞` satisfying conditions (a)–(c) of HTT Proposition
-5.4.7.11, given the planned inputs on products (Lemma 5.4.7.2), Joyal homotopy pullbacks
+5.4.7.11, given the planned inputs on Joyal homotopy pullbacks
 (Proposition 5.4.6.6), towers (Proposition 5.4.7.3) and `Fun(Δ¹, -)` (Proposition 5.4.4.3).
-Condition (c) and repleteness are proved. -/
-def accessibleCatSubcategory (hprod : LiteralAccessibleProductsStatement.{u})
+Small products (Lemma 5.4.7.2), condition (c) and repleteness are proved. -/
+def accessibleCatSubcategory
     (hpb : LiteralAccessibleJoyalPullbackStatement.{u})
     (htow : LiteralAccessibleTowerStatement.{u}) (harr : LiteralAccessibleArrowStatement.{u}) :
     LimitClosedCatSubcategory.{u, u + 1} where
@@ -282,7 +333,7 @@ def accessibleCatSubcategory (hprod : LiteralAccessibleProductsStatement.{u})
     exact IsAccessibleFunctor.of_categoricalEquivalences hf hX
   mor_congr h hf := hf.of_areHomotopic ((areHomotopic_iff_functionSpaceIsoClass_eq _ _).2 h)
   product hc hD := by
-    obtain ⟨hpt, hdet⟩ := hprod hc hD
+    obtain ⟨hpt, hdet⟩ := literalAccessibleProductsStatement hc hD
     refine ⟨hpt, fun i ↦ ?_, fun hZ f ↦ hdet hZ f⟩
     have := (hdet hpt (𝟙 _)).1 (IsAccessibleFunctor.id hpt) i
     rwa [Category.id_comp] at this
@@ -334,16 +385,16 @@ def AccessibleSectionsStatement : Prop :=
         IsAccessibleFunctor.{u} f ↔
           ∀ s : S _⦋0⦌, IsAccessibleFunctor.{u} (f ≫ sectionVertexEvaluation p (𝟙 S) s)
 
-/-- **HTT Corollary 5.4.7.17**, coCartesian case, from the planned inputs Lemma 5.4.7.2,
+/-- **HTT Corollary 5.4.7.17**, coCartesian case, from the planned inputs
 Proposition 5.4.6.6 (corrected as in Hub #3053), the tower case of Proposition 5.4.7.3, and the
 case `K = Δ¹` of Proposition 5.4.4.3. The proof is the printed one: HTT Proposition 5.4.7.11 for
 `E = ∅` applied to `accessibleCatSubcategory`. -/
-theorem accessibleSectionsStatement_of_inputs (hprod : LiteralAccessibleProductsStatement.{u})
+theorem accessibleSectionsStatement_of_inputs
     (hpb : LiteralAccessibleJoyalPullbackStatement.{u})
     (htow : LiteralAccessibleTowerStatement.{u}) (harr : LiteralAccessibleArrowStatement.{u}) :
     AccessibleSectionsStatement.{u} := by
   intro X S p hS hp hfib hF
-  let C := accessibleCatSubcategory hprod hpb htow harr
+  let C := accessibleCatSubcategory hpb htow harr
   have hlc : IsLocallyCocartesianFibration p :=
     ⟨((isCocartesianFibration_iff_exists_isCocartesianEdge p).1 hp).1, fun e ↦
       (isCocartesianFibration_iff_shared _).2

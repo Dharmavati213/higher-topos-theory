@@ -15,4 +15,5 @@ example : List Lean.Name := [
   ``HigherToposTheory.isAccessibleFunctor_arrow_iff,
   ``HigherToposTheory.accessibleCatSubcategory,
   ``HigherToposTheory.AccessibleSectionsStatement,
-  ``HigherToposTheory.accessibleSectionsStatement_of_inputs]
+  ``HigherToposTheory.accessibleSectionsStatement_of_inputs,
+  ``HigherToposTheory.literalAccessibleProductsStatement]
