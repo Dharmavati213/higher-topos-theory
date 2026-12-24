@@ -1623,3 +1623,13 @@ example : List Lean.Name :=
     ``isInfinityTopos_simplicialOvercategory,
     ``isInfinityTopos_spaces,
     ``truncatedObjectsMap_ι]
+
+-- PresentableTruncationComparison
+example : List Lean.Name :=
+  [``IsPresentableQuasicategory.admitsFiniteColimits_op,
+    ``IsLeftExact.areHomotopic_truncation_comp_of_isPresentable,
+    ``IsLeftExact.areHomotopic_truncation_comp_ι_of_isPresentable,
+    ``IsLeftExact.exists_truncation_comp_of_isPresentable,
+    ``TruncationReflection.exists_accessibleTruncationReflection,
+    ``TruncationReflectionComparison.exists_truncationComparison,
+    ``isLeftExact_of_isIso]
