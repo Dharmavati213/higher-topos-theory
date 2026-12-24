@@ -2023,6 +2023,7 @@ public import HigherToposTheory.Chapter2.SubcategoryMappingSpaces
 public import HigherToposTheory.Chapter2.UniverseLiftLimitDiagrams
 public import HigherToposTheory.Chapter3.CatInfinityMappingSpaces
 public import HigherToposTheory.Chapter3.CatInfinityOpposite
+public import HigherToposTheory.Chapter3.CatInfinityOppositeInvolution
 public import HigherToposTheory.Chapter3.EnrichedModel.CylinderLocalizationEquivalence
 public import HigherToposTheory.Chapter3.EnrichedModel.DerivedMonoidalLocalization
 public import HigherToposTheory.Chapter3.EnrichedModel.InvertibilityFibrantReduction
@@ -2238,6 +2239,7 @@ public import HigherToposTheory.Chapter5.AdjunctionUnitComposition
 public import HigherToposTheory.Chapter5.AdjunctionUnitExchange
 public import HigherToposTheory.Chapter5.AdjunctionUnitInitial
 public import HigherToposTheory.Chapter5.CatInfinityEdgeFunctors
+public import HigherToposTheory.Chapter5.CocartesianClassifyingFunctors
 public import HigherToposTheory.Chapter5.CocartesianSectionTriangleEvaluation
 public import HigherToposTheory.Chapter5.CoherentForwardHomTriangle
 public import HigherToposTheory.Chapter5.CoherentNervePostcomposition
@@ -2296,6 +2298,7 @@ public import HigherToposTheory.Chapter5.PresheafRestrictionYoneda.PrintedCommaC
 public import HigherToposTheory.Chapter5.PresheafRestrictionYoneda.PrintedYonedaFamilyComparison
 public import HigherToposTheory.Chapter5.ProductPreservingCompactGeneration
 public import HigherToposTheory.Chapter5.RelativeAssociatedCylinder
+public import HigherToposTheory.Chapter5.RelativeNerveClassifyingFunctors
 public import HigherToposTheory.Chapter5.RelativePointwiseUnit
 public import HigherToposTheory.Chapter5.RelativeUndercategory
 public import HigherToposTheory.Chapter5.RelativeUndercategorySections
