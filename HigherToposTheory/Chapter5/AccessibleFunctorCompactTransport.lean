@@ -2,7 +2,8 @@ module
 
 public import HigherToposTheory.Chapter5.CompactGeneratorFilteredSlices
 public import HigherToposTheory.Chapter5.AccessibleFunctorFiberTransport
-public import HigherToposTheory.Chapter5.CompactColimits
+public import HigherToposTheory.Chapter5.CompactSmallColimits
+import HigherToposTheory.Chapter6.CompactSubobjectStability.CompactColimitClosure
 import HigherToposTheory.Chapter4.FullSubcategoryFactorization
 import HigherToposTheory.Chapter5.RightExactInvariance
 import LeanFormalizations.InfinityCosmos.QuasicategoryPullbacks
@@ -23,9 +24,9 @@ theorem filtered_joinDiagramComma_of_smallCompactPresentations {C K : SSet.{u}} 
     (P : ObjectProperty C.HomotopyCategory) (F : K ⟶ C) {κ τ : Cardinal.{u}}
     (hκ : κ.IsRegular) (hτ : τ.IsRegular) (hκτ : κ < τ)
     (hsharp : HasSharpCardinalBound κ τ) (hK : IsKappaSmall K τ)
-    (hC : CompactObjectsHomotopyPullbacks.HasSmallKappaFilteredColimits.{u, u, shape} C τ)
+    (hC : HasSmallKappaFilteredColimits.{u, u, shape} C τ)
     (hcompact : ∀ z : (Δ[0] : SSet.{u}) ⟶ (fullSubcategory C P : SSet.{u}),
-      IsSmallKappaCompact.{u, u, shape} (z ≫ (fullSubcategory C P).ι) τ)
+      IsKappaCompactObject.{u, u, shape} τ (SSet.yonedaEquiv (z ≫ (fullSubcategory C P).ι)))
     (hgen : ∀ x : K _⦋0⦌, ∃ (J : SSet.{u}) (_ : FunctorToTypes.Small.{shape} J)
       (d : J ⟶ (fullSubcategory C P : SSet.{u})) (c : simplicialRightCone J ⟶ C),
       IsKappaFiltered J τ ∧ IsColimitDiagram c ∧
@@ -73,90 +74,76 @@ open Opposite
 each of the given small filtered ambient diagrams. -/
 theorem hasMarkedColimit_compactObjects {C : SSet.{u}} [C.Quasicategory]
     {L : SSet.{u}} [FunctorToTypes.Small.{shape} L] {κ τ : Cardinal.{v}}
-    (hκ : κ.IsRegular) (hτ : τ.IsRegular) (hle : κ ≤ τ)
-    (hC : CompactObjectsHomotopyPullbacks.HasSmallKappaFilteredColimits.{u, v, shape} C κ)
+    (hτ : τ.IsRegular) (hle : κ ≤ τ)
+    (hC : HasSmallKappaFilteredColimits.{u, v, shape} C κ)
     (hL : IsKappaSmall L τ) (hLκ : IsKappaFiltered L κ)
-    (d : L ⟶ (smallKappaCompactObjects.{u, v, shape} C τ : SSet.{u})) :
+    (d : L ⟶ (kappaCompactObjectSubcategory.{u, v, shape} C τ : SSet.{u})) :
     HasMarkedColimit
-      (fun x ↦ IsSmallKappaCompact.{u, v, shape}
-        (SSet.const (SSet.HomotopyCategory.objEquiv x)) τ) d := by
-  let P : ObjectProperty C.HomotopyCategory :=
-    fun x ↦ IsSmallKappaCompact.{u, v, shape} (SSet.const (SSet.HomotopyCategory.objEquiv x)) τ
-  let i := (fullSubcategory C P).ι
-  obtain ⟨c, hcBase, hc⟩ := hC hLκ (d ≫ i)
-  have hCτ : CompactObjectsHomotopyPullbacks.HasSmallKappaFilteredColimits.{u, v, shape} C τ :=
-    fun hJ a ↦ hC (hJ.of_le hκ hle) a
-  have hRange := hc.range_le_smallKappaCompactObjects hτ hCτ hL (by
+      (fun x ↦ IsKappaCompactObject.{u, v, shape} τ (SSet.HomotopyCategory.objEquiv x)) d := by
+  let i := (kappaCompactObjectSubcategory.{u, v, shape} C τ).ι
+  obtain ⟨c, hcBase, hc⟩ := hC.exists_colimit hLκ (d ≫ i)
+  have hz := hc.isKappaCompactObject_of_vertexwise (hC.of_le hτ hle) hL (fun x ↦ by
     rw [hcBase]
-    exact (Subfunctor.range_comp_le _ _).trans (by rw [Subfunctor.range_ι]))
-  exact ⟨c, hcBase, hc, (mem_fullSubcategory_obj_zero P _).1
-    (hRange _ ⟨simplicialRightConeVertex L, rfl⟩)⟩
+    exact (mem_fullSubcategory_obj_zero _ _).1 (d.app (op ⦋0⦌) x).property)
+  refine ⟨c, hcBase, hc, ?_⟩
+  change IsKappaCompactObject.{u, v, shape} τ (c.app (op ⦋0⦌) (simplicialRightConeVertex L))
+  have e : c.app (op ⦋0⦌) (simplicialRightConeVertex L) =
+      SSet.yonedaEquiv (simplicialRightConePoint.app L ≫ c) := by
+    rw [SSet.yonedaEquiv_comp]
+    rfl
+  rw [e]
+  exact hz
 
 /-- CoCartesian transport of the given `τ`-small `κ`-filtered cones in the
 literal compact arrow family for any simplicial parameter. -/
 theorem preservesSmallFilteredFiberColimits_projection {C K : SSet.{u}} [C.Quasicategory]
-    (F : K ⟶ C) {κ τ : Cardinal.{v}} (hκ : κ.IsRegular) (hτ : τ.IsRegular) (hle : κ ≤ τ)
-    (hC : CompactObjectsHomotopyPullbacks.HasSmallKappaFilteredColimits.{u, v, shape} C κ)
+    (F : K ⟶ C) {κ τ : Cardinal.{v}} (hτ : τ.IsRegular) (hle : κ ≤ τ)
+    (hC : HasSmallKappaFilteredColimits.{u, v, shape} C κ)
     (hsize : ∀ {L : SSet.{u}}, IsKappaSmall L τ → FunctorToTypes.Small.{shape} L) :
-    PreservesSmallFilteredFiberColimits (projection (smallKappaCompactObjects.{u, v, shape} C τ).ι F) κ τ :=
+    PreservesSmallFilteredFiberColimits
+      (projection (kappaCompactObjectSubcategory.{u, v, shape} C τ).ι F) κ τ :=
   preservesSmallFilteredFiberColimits_projection_of_markedColimits _ F (fun {L} hL hLκ d ↦ by
     let : FunctorToTypes.Small.{shape} L := hsize hL
-    exact hasMarkedColimit_compactObjects hκ hτ hle hC hL hLκ d)
+    exact hasMarkedColimit_compactObjects hτ hle hC hL hLκ d)
 
 /-- The compact-object generation step on the original parameter. The
 cofinal maps and the colimit cone are the literal comma evaluations. -/
 theorem filtered_joinDiagramComma_of_compactObjectPresentations {C K : SSet.{u}} [C.Quasicategory]
     (F : K ⟶ C) {κ τ : Cardinal.{u}} (hκ : κ.IsRegular) (hτ : τ.IsRegular) (hκτ : κ < τ)
     (hsharp : HasSharpCardinalBound κ τ) (hK : IsKappaSmall K τ)
-    (hC : CompactObjectsHomotopyPullbacks.HasSmallKappaFilteredColimits.{u, u, shape} C κ)
+    (hC : HasSmallKappaFilteredColimits.{u, u, shape} C κ)
     (hsize : ∀ {L : SSet.{u}}, IsKappaSmall L τ → FunctorToTypes.Small.{shape} L)
     (hgen : ∀ x : K _⦋0⦌, ∃ (J : SSet.{u}) (_ : FunctorToTypes.Small.{shape} J)
-      (d : J ⟶ (smallKappaCompactObjects.{u, u, shape} C τ : SSet.{u}))
+      (d : J ⟶ (kappaCompactObjectSubcategory.{u, u, shape} C τ : SSet.{u}))
       (c : simplicialRightCone J ⟶ C), IsKappaFiltered J τ ∧ IsColimitDiagram c ∧
-        simplicialRightConeDiagram.app J ≫ c = d ≫ (smallKappaCompactObjects.{u, u, shape} C τ).ι ∧
+        simplicialRightConeDiagram.app J ≫ c = d ≫ (kappaCompactObjectSubcategory.{u, u, shape} C τ).ι ∧
         simplicialRightConePoint.app J ≫ c = SSet.const x ≫ F) :
-    let i := (smallKappaCompactObjects.{u, u, shape} C τ).ι
+    let i := (kappaCompactObjectSubcategory.{u, u, shape} C τ).ι
     IsKappaFiltered (joinComma ((ihom K).map i) (functionSpaceDiagramPoint F)) τ ∧
       (∀ x : K _⦋0⦌, IsCofinal (joinDiagramCommaEval i F x)) ∧
       IsColimitDiagram (joinCommaCone ((ihom K).map i) (functionSpaceDiagramPoint F)) := by
   let P : ObjectProperty C.HomotopyCategory :=
-    fun a ↦ IsSmallKappaCompact.{u, u, shape} (SSet.const (SSet.HomotopyCategory.objEquiv a)) τ
-  have hCτ : CompactObjectsHomotopyPullbacks.HasSmallKappaFilteredColimits.{u, u, shape} C τ :=
-    fun hL a ↦ hC (hL.of_le hκ hκτ.le) a
+    fun a ↦ IsKappaCompactObject.{u, u, shape} τ (SSet.HomotopyCategory.objEquiv a)
+  have hCτ : HasSmallKappaFilteredColimits.{u, u, shape} C τ := hC.of_le hτ hκτ.le
   have hCol : AdmitsSmallFilteredFiberColimits (projection (fullSubcategory C P).ι F) κ τ :=
     admitsSmallFilteredFiberColimits_projection_of_markedColimits P F (fun {L} hL hLκ d ↦ by
       let : FunctorToTypes.Small.{shape} L := hsize hL
-      exact hasMarkedColimit_compactObjects hκ hτ hκτ.le hC hL hLκ d)
+      exact hasMarkedColimit_compactObjects hτ hκτ.le hC hL hLκ d)
   apply filtered_joinDiagramComma_of_smallCompactPresentations P F hκ hτ hκτ hsharp hK hCτ
-    _ hgen hCol (preservesSmallFilteredFiberColimits_projection F hκ hτ hκτ.le hC hsize)
+    _ hgen hCol (preservesSmallFilteredFiberColimits_projection F hτ hκτ.le hC hsize)
   intro z
-  let v := SSet.yonedaEquiv z
-  have hv : (SSet.const v.val : (Δ[0] : SSet.{u}) ⟶ C) = z ≫ (fullSubcategory C P).ι := by
-    apply SSet.yonedaEquiv.injective
-    rw [SSet.yonedaEquiv_const, SSet.yonedaEquiv_comp]
-    rfl
-  rw [← hv]
-  have h : IsSmallKappaCompact.{u, u, shape} (SSet.const v.val : Δ[0] ⟶ C) τ :=
-    (mem_fullSubcategory_obj_zero P v.val).1 v.property
-  exact fun {L} _ hL c hc ↦ h hL c hc
+  rw [SSet.yonedaEquiv_comp]
+  exact (mem_fullSubcategory_obj_zero P _).1 (SSet.yonedaEquiv z).property
 
 /-- Each original diagram of compact objects is compact in the actual
 functor category, with independent cardinal and colimit indexing bounds. -/
-theorem isSmallKappaCompact_compactGeneratorDiagram {C K : SSet.{u}} [C.Quasicategory]
-    {τ : Cardinal.{v}} (hτ : τ.IsRegular) (hK : IsKappaSmall K τ)
-    (hC : CompactObjectsHomotopyPullbacks.HasSmallKappaFilteredColimits.{u, v, shape} C τ)
-    (G : K ⟶ (smallKappaCompactObjects.{u, v, shape} C τ : SSet.{u})) :
-    IsSmallKappaCompact.{u, v, shape}
-      (diagramPoint (G ≫ (smallKappaCompactObjects.{u, v, shape} C τ).ι)) τ := by
-  have hC' := (CompactObjectsHomotopyPullbacks.hasSmallKappaFilteredColimits_iff hτ).2 hC
-  apply (isSmallKappaCompact_iff_isKappaCompactObject (hC'.diagramCategory K) _).2
-  rw [diagramPoint_eq_functionSpaceDiagramPoint]
-  refine isSmallKappaCompact_diagramPoint_of_vertexwise hC' hK _ fun x ↦ ?_
-  have hx : IsSmallKappaCompact.{u, v, shape}
-      (SSet.const x ≫ G ≫ (smallKappaCompactObjects.{u, v, shape} C τ).ι) τ := by
-    rw [← Category.assoc, SSet.const_comp, SSet.const_comp]
-    exact (mem_fullSubcategory_obj_zero _ _).1 (G.app (op ⦋0⦌) x).property
-  have h := (isSmallKappaCompact_iff_isKappaCompactObject hC' _).1 hx
-  simpa only [SSet.yonedaEquiv_comp, ← SSet.yonedaEquiv_symm_zero, Equiv.apply_symm_apply] using h
+theorem isKappaCompactObject_compactGeneratorDiagram {C K : SSet.{u}}
+    {τ : Cardinal.{v}} (hK : IsKappaSmall K τ)
+    (hC : HasSmallKappaFilteredColimits.{u, v, shape} C τ)
+    (G : K ⟶ (kappaCompactObjectSubcategory.{u, v, shape} C τ : SSet.{u})) :
+    IsKappaCompactObject.{u, v, shape} τ (SSet.yonedaEquiv (functionSpaceDiagramPoint
+      (G ≫ (kappaCompactObjectSubcategory.{u, v, shape} C τ).ι))) :=
+  isSmallKappaCompact_diagramPoint_of_vertexwise hC hK _ fun x ↦
+    (mem_fullSubcategory_obj_zero _ _).1 (G.app (op ⦋0⦌) x).property
 
 end HigherToposTheory.FunctorAccessibility

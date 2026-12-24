@@ -21,11 +21,10 @@ theorem filteredCanonicalSlice_of_smallCompactPresentation {C J : SSet.{u}} [C.Q
     (d : J ⟶ (fullSubcategory C P : SSet.{u})) (c : simplicialRightCone J ⟶ C)
     (hbase : simplicialRightConeDiagram.app J ≫ c = d ≫ (fullSubcategory C P).ι)
     (htip : simplicialRightConePoint.app J ≫ c = x)
-    (hC : CompactObjectsHomotopyPullbacks.HasSmallKappaFilteredColimits.{u, v, shape}
-      C τ) (hJ : IsKappaFiltered J τ)
+    (hC : HasSmallKappaFilteredColimits.{u, v, shape} C τ) (hJ : IsKappaFiltered J τ)
     (hc : IsColimitDiagram c)
     (hcompact : ∀ z : (Δ[0] : SSet.{u}) ⟶ (fullSubcategory C P : SSet.{u}),
-      IsSmallKappaCompact.{u, v, shape} (z ≫ (fullSubcategory C P).ι) τ) :
+      IsKappaCompactObject.{u, v, shape} τ (SSet.yonedaEquiv (z ≫ (fullSubcategory C P).ι))) :
     IsKappaFiltered (joinComma (fullSubcategory C P).ι x) τ ∧
       IsCofinal (joinCommaOfCone (fullSubcategory C P).ι x d c hbase htip) ∧
       IsColimitDiagram (joinCommaCone (fullSubcategory C P).ι x) := by
@@ -34,18 +33,14 @@ theorem filteredCanonicalSlice_of_smallCompactPresentation {C J : SSet.{u}} [C.Q
   apply isKappaFiltered_joinComma_of_diagramComparisons P x d c hbase htip hJ.2.1
   intro L hL b
   apply geometric_diagramUndercategoryBaseInclusion (generatorArrowSource P x b) c hJ hc
-  have hC' := (CompactObjectsHomotopyPullbacks.hasSmallKappaFilteredColimits_iff hJ.2.1).2 hC
-  apply (isSmallKappaCompact_iff_isKappaCompactObject (hC'.diagramCategory L) _).2
   rw [diagramPoint_eq_functionSpaceDiagramPoint]
-  refine isSmallKappaCompact_diagramPoint_of_vertexwise hC' hL _ fun z ↦ ?_
-  have hz : IsSmallKappaCompact.{u, v, shape}
-      (SSet.const z ≫ generatorArrowSource P x b) τ := by
-    change IsSmallKappaCompact.{u, v, shape}
-      (SSet.const z ≫ (b ≫ pullback.fst _ _) ≫ simplicialOvercategoryProjection x) τ
-    rw [Category.assoc b, pullback.condition]
-    rw [← Category.assoc, ← Category.assoc]
-    exact hcompact _
-  have h := (isSmallKappaCompact_iff_isKappaCompactObject hC' _).1 hz
-  simpa only [SSet.yonedaEquiv_comp, ← SSet.yonedaEquiv_symm_zero, Equiv.apply_symm_apply] using h
+  apply isSmallKappaCompact_diagramPoint_of_vertexwise hC hL
+  intro z
+  have h := hcompact (SSet.const z ≫ b ≫ pullback.snd _ _)
+  rw [SSet.yonedaEquiv_comp, SSet.yonedaEquiv_comp, SSet.yonedaEquiv_const] at h
+  change IsKappaCompactObject.{u, v, shape} τ
+    (((b ≫ pullback.fst _ _) ≫ simplicialOvercategoryProjection x).app _ z)
+  rw [Category.assoc b, pullback.condition, ← Category.assoc]
+  exact h
 
 end HigherToposTheory.FunctorAccessibility
