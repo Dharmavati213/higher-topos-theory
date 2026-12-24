@@ -2081,6 +2081,7 @@ public import HigherToposTheory.Chapter7.CoherentNerveMonomorphisms
 public import HigherToposTheory.Chapter7.CoproductHomotopyDimension
 public import HigherToposTheory.Chapter7.FilteredDiagonalBaseChange
 public import HigherToposTheory.Chapter7.GeometricMorphismClasses
+public import HigherToposTheory.Chapter7.HilbertCubeNonHypercomplete
 public import HigherToposTheory.Chapter7.HypercompleteCompactObjects
 public import HigherToposTheory.Chapter7.HypercompletionInverseImages
 public import HigherToposTheory.Chapter7.LowDegreeNonabelianCohomologyDim
@@ -2088,6 +2089,8 @@ public import HigherToposTheory.Chapter7.MonomorphismPullbackSquares
 public import HigherToposTheory.Chapter7.PointSheaves
 public import HigherToposTheory.Chapter7.ProSpaceShapeCounitFailure
 public import HigherToposTheory.Chapter7.RTopMonomorphisms
+public import HigherToposTheory.Chapter7.RelativeRealizationSheafUnit
+public import HigherToposTheory.Chapter7.RelativeSingularNotHypercomplete
 public import HigherToposTheory.Chapter7.RelativeSingularSheafification
 public import HigherToposTheory.Chapter7.RelativeSingularSheafificationMapping
 public import HigherToposTheory.Chapter7.SheafCohomologyInjectiveComparison
