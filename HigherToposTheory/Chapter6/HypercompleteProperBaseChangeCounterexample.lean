@@ -67,9 +67,9 @@ This module constructs an explicit hypercomplete sheaf `G ∈ Shv(Q × [0, 1])^`
   terminal, and hence `π'_* ((ψ'^*)^∧ G)` is terminal (nonempty).
 
 The failure of base change is the assertion for which the source gives the counterexample. The
-printed item itself is only partly formalized: `G` is not the sheaf `F` which the source sketches. There `F`
-is built from the empty stack by adjoining sections, paths and higher homotopies. Here `G` is a
-countable product of direct images of hypercomplete sheaves on the finite-dimensional cubes
+printed item itself is only partly formalized: `G` is not the sheaf `F` which the source sketches.
+There `F` is built from the empty stack by adjoining sections, paths and higher homotopies. Here `G`
+is a countable product of direct images of hypercomplete sheaves on the finite-dimensional cubes
 `[0, 1]^{n + 1} × {1 / (n + 1)}`. It is hypercomplete, it is `∞`-connective on `Q × {0}`
 (`isNConnective_top_sheafInverseImage_counterexampleSheaf`), and it has no sections over any
 neighborhood of `Q × {0}` (`isEmpty_sheafSections_counterexampleSheaf`). Not formalized are the
@@ -3794,12 +3794,10 @@ private def equivalenceOfIsIso {X Y : SSet.{u}} (f : X ⟶ Y) [IsIso f] :
       functor_unitIso_comp := fun A ↦ by
         simp only [eqToIso.hom, eqToHom_app, eqToHom_map, eqToHom_trans, eqToHom_refl] }
 
-/-- Failure of base change (HTT Counterexample 6.5.4.2) at one object.
-There is a hypercomplete sheaf `G` on
-`Q × [0, 1]` with a universal morphism `v : G ⟶ ψ'_* E`, so that `E` is the inverse image `ψ'^* G`
-of
-hypercomplete sheaves, such that the base change map `ψ^* π_* G ⟶ π'_* E` is not an equivalence. The
-statement does not use the existence of `ψ'^*` on all objects. -/
+/-- Failure of base change (HTT Counterexample 6.5.4.2) at one object. There is a hypercomplete
+sheaf `G` on `Q × [0, 1]` with a universal morphism `v : G ⟶ ψ'_* E`, so that `E` is the inverse
+image `ψ'^* G` of hypercomplete sheaves, such that the base change map `ψ^* π_* G ⟶ π'_* E` is not
+an equivalence. The statement does not use the existence of `ψ'^*` on all objects. -/
 theorem exists_hypercomplete_baseChange_not_isIso :
     ∃ (G : (hypercompletion (sheavesOfSpace (ULift.{u + 1} TotalSpaceU.{u}) spaces.{u} :
           SSet.{u + 1})).toSSet.HomotopyCategory)
@@ -4102,9 +4100,9 @@ private theorem isIso_homEquiv_symm_of_isIso_pushPullTransform {C' D' C D : Type
 
 /-- **Failure of proper base change for hypercomplete sheaves**, the assertion behind HTT
 Counterexample 6.5.4.2. The base change map `ψ^* π_* ⟶ π'_* ψ'^*` of hypercomplete sheaves of spaces
-is not an equivalence, for all choices of left adjoints `ψ^*` of `ψ_*^∧` and
-`ψ'^*` of `ψ'_*^∧`. Here `ψ` is the inclusion of the point `0` into `[0, 1]` and `π` is the
-projection `Q × [0, 1] ⟶ [0, 1]`. The left adjoints exist by
+is not an equivalence, for all choices of left adjoints `ψ^*` of `ψ_*^∧` and `ψ'^*` of `ψ'_*^∧`.
+Here `ψ` is the inclusion of the point `0` into `[0, 1]` and `π` is the projection
+`Q × [0, 1] ⟶ [0, 1]`. The left adjoints exist by
 `exists_inverseImage_hypercompleteProperBaseChangeZeroIncl` and
 `exists_inverseImage_hypercompleteProperBaseChangeFiberIncl`. -/
 theorem not_isIso_pushPullTransform_hypercompleteProperBaseChange {qL} {q'L}
