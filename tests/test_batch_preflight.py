@@ -24,7 +24,24 @@ class BatchTests(unittest.TestCase):
 +private theorem internal : True := trivial
 """
         self.assertEqual(batch.names(diff), {
-            k: {"A.lean"} for k in ("PresentableHasPullbacks", "prR", "catInfinityEdgeFunctor")})
+            k: {"A.lean"} for k in ("PresentableHasPullbacks", "prR", "X.catInfinityEdgeFunctor")})
+
+    @patch("tools.batch_preflight.diff")
+    def test_qualified_rename_before_short_name_matching(self, diff):
+        diff.side_effect = [
+            "--- a/A.lean\n+++ b/A.lean\n-def Old.reusable := 1\n+def New.reusable := 1\n",
+            "+++ b/B.lean\n+def New.reusable := 2\n",
+        ]
+        hits = batch.compare(batch.additions("base", "candidate"), batch.additions("base", "other"))
+        self.assertEqual(list(hits), [("reusable", "A.lean", "B.lean")])
+
+    @patch("tools.batch_preflight.diff")
+    def test_namespace_change_with_no_new_headers(self, diff):
+        diff.return_value = ("--- a/A.lean\n+++ b/A.lean\n-namespace Old\n+namespace New\n"
+                             "diff --git a/B.lean b/B.lean\n--- /dev/null\n+++ b/B.lean\n+namespace N\n")
+        edits = set()
+        self.assertEqual(batch.additions("base", "head", edits), {})
+        self.assertEqual(edits, {"A.lean"})
 
     @patch("tools.batch_preflight.diff")
     def test_ignore_shared_stack_and_header_edits(self, diff):

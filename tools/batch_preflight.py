@@ -35,17 +35,26 @@ def stack_order(log, heads):
     return [n for sha in log for n in sorted(by_sha[sha])]
 
 
-def names(patch, prefix="+"):
-    """Added, single-line declaration headers, keyed by last component."""
+def names(patch, prefix="+", namespace_edits=None):
+    """Single-line declaration tokens as written, before namespace resolution."""
     found = defaultdict(set)
     path = None
+    existing = False
     for line in patch.splitlines():
         if line.startswith("diff --git "):
             path = None
+            existing = False
         elif line.startswith(("+++ b/", "--- a/")):
             path = line[6:]
+            if line.startswith("--- a/"):
+                existing = True
+        elif line == "+++ /dev/null":
+            path = None
         elif path and line.startswith(prefix) and (m := DECL.match(line[1:])):
-            found[m[1].rsplit(".", 1)[-1]].add(path)
+            found[m[1]].add(path)
+        elif (namespace_edits is not None and existing and path and line.startswith(("+", "-"))
+              and re.match(r"^\s*namespace\s+", line[1:])):
+            namespace_edits.add(path)
     return found
 
 
@@ -54,11 +63,15 @@ def diff(base, head):
                base, head, "--", "HigherToposTheory/*.lean")
 
 
-def additions(base, head):
-    # Suppress header edits and names already present in this file on main.
+def additions(base, head, namespace_edits=None):
+    # A rename Old.x → New.x adds a name even though the last component is unchanged.
     patch = diff(base, head)
     removed = names(patch, "-")
-    return {n: paths - removed[n] for n, paths in names(patch).items() if paths - removed[n]}
+    added = defaultdict(set)
+    for token, paths in names(patch, namespace_edits=namespace_edits).items():
+        if new := paths - removed[token]:
+            added[token.rsplit(".", 1)[-1]].update(new)
+    return dict(added)
 
 
 def compare(batch, other):
@@ -268,10 +281,15 @@ def preview(base, candidate, pulls, reviewed=None):
     yield "\n## Possible public name overlaps"
     groups = {True: [], False: []}
     outside = [p for p in pulls if not p["isDraft"] and p["number"] not in order]
-    batch = additions(base, candidate)
+    edited = set()
+    batch = additions(base, candidate, edited)
+    inspect = [("Candidate", path) for path in sorted(edited)]
     hits = 0
     for p in outside:
-        for name, left, right in compare(batch, additions(base, p["headRefOid"])):
+        edited = set()
+        other = additions(base, p["headRefOid"], edited)
+        inspect.extend((f"#{p['number']}", path) for path in sorted(edited))
+        for name, left, right in compare(batch, other):
             ns1 = outer_namespace(candidate, left)
             ns2 = outer_namespace(p["headRefOid"], right)
             groups[ns1 == ns2 or not ns1 or not ns2].append(
@@ -284,6 +302,11 @@ def preview(base, candidate, pulls, reviewed=None):
         yield "| Open non-draft | Name | Candidate file | Other file |"
         yield "|---|---|---|---|"
         yield from rows
+    if inspect:
+        yield "\n### Check full names after namespace edits\n"
+        yield "A scope change can rename declarations without changing their headers.\n"
+        for side, path in inspect:
+            yield f"- {side} · {code_span(path)}"
     yield ("\nCheck namespaces, comments, private sections, signatures and dependencies by hand. "
            "The scan can miss split headers, same-file edits, generated names and rebased stacks. "
            "Review each included head, any handoff constraints, remaining drafts, "

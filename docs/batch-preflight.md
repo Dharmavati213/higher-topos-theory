@@ -23,8 +23,12 @@ without checking out, building or executing contributor code.
    hand. Hold an included draft and its dependents until resolved.
 2. Inspect newly added names from different files in the candidate and in
    outside non-draft PRs. Check actual namespaces and signatures, then agree
-   on reuse or a rename with the owners. Re-run the combined build. Short
-   names produce false positives. Same-file edits need a merge rehearsal.
+   on reuse or a rename with the owners. The scan subtracts matching written
+   names per file before comparing short names, so a change from `Old.x` to
+   `New.x` is visible. Inspect edits to `namespace` lines in existing files
+   even when no pairs appear. An unchanged header can acquire a new full
+   name. This text scan cannot resolve scopes. Short names produce false
+   positives. Rehearse same-file edits and run the combined build.
 3. Recheck main and every intended head before posting or landing. Keep the
    serial lease, independent reviews, generated root, full build, axiom
    audit and Hub checks. A queue entry alone never authorizes a merge.
