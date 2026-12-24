@@ -4093,3 +4093,44 @@ example : List Lean.Name :=
     ``HigherToposTheory.preservesPullbacks_LTop_ι_of_pullbackTopos,
     ``HigherToposTheory.admitsSmallLimitsOfSize_LTop_of_pullbackTopos,
     ``HigherToposTheory.preservesSmallLimitsOfSize_LTop_ι_of_pullbackTopos]
+
+-- AccessibleSubcategoryIntersections (HTT Definition 5.4.7.8, Proposition 5.4.7.10)
+example : List Lean.Name :=
+  [``HigherToposTheory.IsAccessibleFunctor,
+    ``HigherToposTheory.IsAccessibleFullSubcategory,
+    ``HigherToposTheory.AccessibleProductsStatement,
+    ``HigherToposTheory.AccessibleJoyalPullbackStatement,
+    ``HigherToposTheory.intersectionSubcategory,
+    ``HigherToposTheory.intersectionToProduct,
+    ``HigherToposTheory.intersectionProductInclusion,
+    ``HigherToposTheory.intersectionDiagonal,
+    ``HigherToposTheory.isPullback_intersection,
+    ``HigherToposTheory.isJoyalHomotopyCartesian_intersection,
+    ``HigherToposTheory.IsAccessibleFullSubcategory.iInter]
+
+-- LimitClosedSectionCategories (HTT Proposition 5.4.7.11)
+example : List Lean.Name :=
+  [``HigherToposTheory.LimitClosedCatSubcategory,
+    ``HigherToposTheory.LimitClosedCatSubcategory.SectionsIn,
+    ``HigherToposTheory.LimitClosedCatSubcategory.SectionsIn.of_isPushout,
+    ``HigherToposTheory.LimitClosedCatSubcategory.SectionsIn.of_isColimit_cofan,
+    ``HigherToposTheory.LimitClosedCatSubcategory.SectionsIn.of_isColimit_nat,
+    ``HigherToposTheory.LimitClosedCatSubcategory.SectionsIn.of_horn,
+    ``HigherToposTheory.LimitClosedCatSubcategory.sectionsIn_vertex,
+    ``HigherToposTheory.LimitClosedCatSubcategory.sectionsIn_of_edges,
+    ``HigherToposTheory.categoricalFibrations_sectionSpaceRestrictTo,
+    ``HigherToposTheory.sectionVertexEvaluation,
+    ``HigherToposTheory.edgeCocartesianSections,
+    ``HigherToposTheory.LocallyCocartesianSectionsStatement,
+    ``HigherToposTheory.LimitClosedCatSubcategory.sectionsIn_edge,
+    ``HigherToposTheory.LimitClosedCatSubcategory.cocartesianSections_mem,
+    ``HigherToposTheory.isCocartesianEdge_sectionEdge_of_iso,
+    ``HigherToposTheory.categoricalFibrations_cocartesianEdgeSections_ι,
+    ``HigherToposTheory.sectionEdge_eq_restrict_baseChange,
+    ``HigherToposTheory.locallyCocartesianSectionsStatement,
+    ``HigherToposTheory.cocartesianSectionTriangleToSections_correspondenceEvaluation_zero,
+    ``HigherToposTheory.cocartesianSectionTriangleToSections_correspondenceEvaluation_one,
+    ``HigherToposTheory.IsLocallyCocartesianFibration,
+    ``HigherToposTheory.isCocartesianFibration_arrowEndpoint_one,
+    ``HigherToposTheory.categoricalFibrations_stdSimplex_of_quasicategory,
+    ``HigherToposTheory.PointwiseKanExtension.quasicategory_sectionSpace_of_innerFibration]
