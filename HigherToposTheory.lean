@@ -1991,6 +1991,9 @@ public import HigherToposTheory.Chapter7.HomotopyVsCohomologicalDim
 public import HigherToposTheory.Chapter1.CWSpacesModelEquivalence
 public import HigherToposTheory.Chapter1.EnrichedSmallObjectObstruction
 public import HigherToposTheory.Chapter1.TopologicalEquivalenceCore
+public import HigherToposTheory.Chapter1.WeakExponentialInvariance
+public import HigherToposTheory.Chapter1.WeakExponentialMappingPullback
+public import HigherToposTheory.Chapter1.WeakExponentials
 public import HigherToposTheory.Chapter2.InftyCorrespondences
 public import HigherToposTheory.Chapter2.InftyCorrespondences.BimoduleCollage
 public import HigherToposTheory.Chapter3.EnrichedModel.DerivedMonoidalLocalization

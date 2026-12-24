@@ -5186,3 +5186,8 @@ example : List Lean.Name :=
     ``HigherToposTheory.ElementaryToposCartesianClosed.isFinal_top_nerve_completeLattice,
     ``HigherToposTheory.ElementaryToposCartesianClosed.isCartesianClosed_nerve_iff_isLocale,
     ``HigherToposTheory.ElementaryToposCartesianClosed.isLocallyCartesianClosed_nerve_iff_isLocale]
+
+-- Weak exponentials (HTT A.3.6.1, A.3.6.5, A.3.6.10)
+example : List Lean.Name := [
+  ``exponentialComparison, ``IsExponentialEvaluation, ``isExponentialEvaluation_of_cover,
+  ``hasBinaryProducts_localization]
