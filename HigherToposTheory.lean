@@ -2354,6 +2354,7 @@ public import HigherToposTheory.Chapter6.PresentableDescent
 public import HigherToposTheory.Chapter6.PresentableNCategories
 public import HigherToposTheory.Chapter6.PresentableOrdinaryCategories
 public import HigherToposTheory.Chapter6.PullbackStableSaturation
+public import HigherToposTheory.Chapter6.RelativeCompactClassifierDescent
 public import HigherToposTheory.Chapter6.RepresentableToposSheaves
 public import HigherToposTheory.Chapter6.SaturatedClassCriterion
 public import HigherToposTheory.Chapter6.SaturatedPullbackStability
