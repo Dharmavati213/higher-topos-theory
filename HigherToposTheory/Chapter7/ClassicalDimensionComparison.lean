@@ -25,7 +25,7 @@ completeness, or comparison hypothesis. -/
 theorem three_dimensions_of_separable_metrizable (X : Type u) [TopologicalSpace X]
     [MetrizableSpace X] [SeparableSpace X] :
     coveringDim X = smallInductiveDim X ∧ smallInductiveDim X = largeInductiveDim X := by
-  letI : MetricSpace X := TopologicalSpace.metrizableSpaceMetric X
+  let : MetricSpace X := TopologicalSpace.metrizableSpaceMetric X
   have eq := InductiveDimensionComparison.smallInductiveDim_eq_largeInductiveDim_separable_metrizable (X := X)
   exact ⟨le_antisymm ((coveringDim_le_largeInductiveDim X).trans_eq eq.symm)
     CoveringDimensionComparison.smallInductiveDim_le_coveringDim_separable_metrizable, eq⟩
