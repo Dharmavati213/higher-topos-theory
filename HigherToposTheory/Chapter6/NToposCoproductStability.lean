@@ -104,7 +104,8 @@ values `∗` at `0` and a two-point set at `1` is `0`-truncated and not in the e
 
 Not stated here, as in `NToposEssentialImage`: the first half of the printed proof (minimality of
 `X`, the choice of `κ` with Lemma 6.4.3.5, the construction of `C`, `F` and `G`), and the
-identification of `X` with `Shv≤n−1(C)` for a small `n`-category `C`.
+identification of `X` with `Shv≤n−1(C)` for a small `n`-category `C`. They are in
+`NToposCanonicalSetting` and `NToposSheafEquivalence`.
 
 Private declarations of the files under `import all` are used for the enriched homotopy category
 (`LocalizationUnitCriterion`, `LocalObjectsAndEquivalences`), presheaf colimits and the Kan
