@@ -16,9 +16,11 @@ summands, `T(g 0, Map(0, 1)) = * ⊗ Δ[1]` and `T(g 1, Map(1, 1)) = Δ[1] ⊗ *
 `Δ[1]` become the identity of `Δ[1]` under `realizationRepresentableIso`, so the coend relation
 identifies them. The two vertices of `Δ[1]` stay distinct in the realization and its
 nondegenerate edge stays nondegenerate, so the Hom object is not replaced by its vertices.
-This is the test proposed in Hub #4099, following the sketch on Hub #4099, now run on the
-general construction. The self-enrichment of simplicial sets also has the cotensors needed for
-`enrichedHomIso`.
+The self-enrichment of simplicial sets also has the cotensors needed for `enrichedHomIso`.
+
+Adapted from [Yonoha's native non-discrete two-object weighted coend](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/4099#issuecomment-8025216274):
+the empty object `E`, `vertices_distinct` and the nondegenerate-edge test, now run on the
+general construction.
 -/
 
 noncomputable section

@@ -38,11 +38,19 @@ adjunction (`eHomEquiv_homEquiv`), and it is natural in ordinary maps of `P` and
 
 This is the construction of the weighted realization in the converse direction of
 [HTT Remark A.3.7.7](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=930) (April 2017,
-printed p. 912), following the sketch on Hub #4099. The "if" direction of that remark is
+printed p. 912). The "if" direction of that remark is
 `SimplicialModelCat.IsJoinedTo.exists_categoricalEquivalence`. Not proved here: the enriched
 functor structures on `L_g` and `R_g` and the resulting `SplitUniverseQuillen.EnrichedAdjunction`,
 the projective Quillen property of `L_g ⊣ R_g`, the naturality of the representable comparison on
 enriched Hom objects, and the comparison of presentations needed for the converse.
+
+Relation to `Chapter1/EnrichedDiagramFree.lean`: `act` is the contravariant action of
+`contravariantHomActionEquiv`, the presheaf counterpart of the tensor-form
+`EnrichedTensors.diagramAction` for covariant diagrams. `yonedaEquiv` is the unit-grade special
+case of `EnrichedTensors.freeHomEquiv` (free diagram on `𝟙_ V` at `c`, for presheaves with the
+self-tensors of `V`). A later consolidation could derive both from that API.
+
+Adapted from [Yonoha's plan in Hub #4099](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/4099).
 -/
 
 @[expose] public section
