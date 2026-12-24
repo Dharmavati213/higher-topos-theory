@@ -1,26 +1,37 @@
 import HigherToposTheory.Chapter1.DiscreteSpaces
 import HigherToposTheory.Chapter4.SpacesColimitExistence
 import HigherToposTheory.Chapter6.LocalMorphismClasses
+import HigherToposTheory.Chapter6.LocalMorphismClasses.Compatibility
+import HigherToposTheory.Chapter6.SliceTopoi
 import HigherToposTheory.Chapter6.SpacesUniversalColimits
+import HigherToposTheory.Chapter7.InfinityToposPoints
 import HigherToposTheory.Chapter7.OpenSubsetSlices
 
 /-!
 # Examples of local and non-local morphism classes
 
-Positive and negative witnesses for HTT Definition 6.1.3.8 (`IsLocalMorphismClass`) in `spaces.{0}`:
+Positive and negative witnesses for HTT Definition 6.1.3.8 on both the colimit-descent interface
+(`LocalMorphismClasses.IsLocalMorphismClass`) and the mounted root interface
+(`HigherToposTheory.IsLocalMorphismClass`) in `spaces.{0}`:
 
-* Positive: `equivalenceArrows spaces.{0}` is local, `Set.univ` in `spaces.{0}` is local (via HTT
-  Lemma 6.1.3.14 and the `6.1.3.7(3)` equivalence) and strictly larger than `equivalenceArrows`,
-  and the intersection of local classes is local.
+* Positive: `equivalenceArrows spaces.{0}` is local under both interfaces, descends along effective
+  epimorphisms (via HTT Proposition 6.2.3.14), and contains `id_*`; `Set.univ` in `spaces.{0}` is
+  local under both interfaces (via HTT Lemma 6.1.3.14 and the `6.1.3.7(3)` equivalence) and strictly
+  larger than `equivalenceArrows`; and the intersection of local classes is local.
 * Negative: the class `isoOrInitialSourceArrows` of morphisms in `spaces.{0}` that are either
   equivalences or have initial source is nonempty, contains all equivalences/identities, and is
-  pullback-stable (`IsPullbackStableArrowClass`), yet is NOT local (failing on the binary coproduct
-  of `id_* : * → *` and `! : ∅ → *`).
+  pullback-stable (`IsPullbackStableArrowClass`), yet is NOT local under either interface (failing
+  on the binary coproduct of `id_* : * → *` and `! : ∅ → *`).
 -/
 
 open CategoryTheory Limits MonoidalCategory MonoidalClosed Opposite SSet
 open LeanFormalizations.Quasicategories (arrowEndpoint)
-open HigherToposTheory HigherToposTheory.LocalMorphismClasses
+open HigherToposTheory
+open HigherToposTheory.LocalMorphismClasses
+  (equivalenceArrows isPullbackStableArrowClass_equivalenceArrows
+    isLocalMorphismClass_equivalenceArrows isLocalMorphismClass_univ_spaces
+    isColimitDiagram_arrow_iff isCartesianTransformation_of_discreteNerve
+    coneRadialEdge δ_zero_coneRadialEdge δ_one_coneRadialEdge)
 open scoped Simplicial
 
 namespace HigherToposTheory.Examples
@@ -148,7 +159,7 @@ theorem isPullbackStableArrowClass_isoOrInitialSourceArrows_spaces :
 /-- `isoOrInitialSourceArrows spaces.{0}` is NOT local (it fails binary coproduct descent on
 `id_* : * → *` and `! : ∅ → *`). -/
 theorem not_isLocalMorphismClass_isoOrInitialSourceArrows_spaces :
-    ¬ IsLocalMorphismClass.{1, 0} (isoOrInitialSourceArrows spaces.{0}) := by
+    ¬ LocalMorphismClasses.IsLocalMorphismClass.{1, 0} (isoOrInitialSourceArrows spaces.{0}) := by
   intro hLoc
   obtain ⟨e, heInit⟩ := exists_initial_spaces
   let t : spaces.{0} _⦋0⦌ := spaces.ofKan (discreteKan Unit)
@@ -258,31 +269,59 @@ theorem not_isLocalMorphismClass_isoOrInitialSourceArrows_spaces :
     exact onePoint_not_initial (isInitial_of_edge_to_isInitial_spaces
       (radFalse ≫ arrowEndpoint spaces.{0} 0) hEdgeSrc hEdgeTgt hApexInit)
 
-/-- Combined positive and negative witnesses for HTT Definition 6.1.3.8 in `spaces.{0}`:
-1. `equivalenceArrows spaces.{0}` is local and contains `id_*`.
-2. `Set.univ` in `spaces.{0}` is local (from HTT Lemma 6.1.3.14) and strictly larger than
-   `equivalenceArrows spaces.{0}` (contains a non-equivalence `∅ → *`).
+/-- Combined positive and negative witnesses for HTT Definition 6.1.3.8 in `spaces.{0}`,
+verified on the same concrete classes across both `LocalMorphismClasses.IsLocalMorphismClass` and
+the mounted root `HigherToposTheory.IsLocalMorphismClass`:
+1. `equivalenceArrows spaces.{0}` is local under both interfaces, descends along effective
+   epimorphisms (via HTT Proposition 6.2.3.14), and contains `id_*`.
+2. `Set.univ` in `spaces.{0}` is local under both interfaces (from HTT Lemma 6.1.3.14) and strictly
+   larger than `equivalenceArrows spaces.{0}` (contains a non-equivalence `∅ → *`).
 3. The intersection of two local classes is local.
 4. `isoOrInitialSourceArrows spaces.{0}` contains all equivalences and is pullback-stable, yet
-   fails to be local. -/
+   fails to be local under both interfaces. -/
 example :
-    IsLocalMorphismClass.{1, 0} (equivalenceArrows spaces.{0}) ∧
+    LocalMorphismClasses.IsLocalMorphismClass.{1, 0} (equivalenceArrows spaces.{0}) ∧
+    HigherToposTheory.IsLocalMorphismClass.{1, 0} (equivalenceArrows spaces.{0}) ∧
+    DescendsAlongEffectiveEpimorphisms (equivalenceArrows spaces.{0}) ∧
     (SSet.const (spaces.ofKan (discreteKan Unit)) : (Δ[1] : SSet.{1}) ⟶ spaces.{0}) ∈
       equivalenceArrows spaces.{0} ∧
-    IsLocalMorphismClass.{1, 0} (Set.univ : Set ((Δ[1] : SSet.{1}) ⟶ spaces.{0})) ∧
+    LocalMorphismClasses.IsLocalMorphismClass.{1, 0} (Set.univ : Set ((Δ[1] : SSet.{1}) ⟶ spaces.{0})) ∧
+    HigherToposTheory.IsLocalMorphismClass.{1, 0} (Set.univ : Set ((Δ[1] : SSet.{1}) ⟶ spaces.{0})) ∧
     (∃ f : (Δ[1] : SSet.{1}) ⟶ spaces.{0}, f ∉ equivalenceArrows spaces.{0}) ∧
-    IsLocalMorphismClass.{1, 0}
+    LocalMorphismClasses.IsLocalMorphismClass.{1, 0}
       (equivalenceArrows spaces.{0} ∩ (Set.univ : Set ((Δ[1] : SSet.{1}) ⟶ spaces.{0}))) ∧
     (equivalenceArrows spaces.{0} ⊆ isoOrInitialSourceArrows spaces.{0}) ∧
     IsPullbackStableArrowClass (isoOrInitialSourceArrows spaces.{0}) ∧
-    ¬ IsLocalMorphismClass.{1, 0} (isoOrInitialSourceArrows spaces.{0}) := by
-  refine ⟨isLocalMorphismClass_equivalenceArrows spaces.{0},
-    const_mem_equivalenceArrows _,
-    isLocalMorphismClass_univ_spaces.{0}, ?_,
-    (isLocalMorphismClass_equivalenceArrows spaces.{0}).inter isLocalMorphismClass_univ_spaces.{0},
+    ¬ LocalMorphismClasses.IsLocalMorphismClass.{1, 0} (isoOrInitialSourceArrows spaces.{0}) ∧
+    ¬ HigherToposTheory.IsLocalMorphismClass.{1, 0} (isoOrInitialSourceArrows spaces.{0}) := by
+  have hTopos : IsInfinityTopos.{0, 1} spaces.{0} := isInfinityTopos_spaces.{0}
+  have hEqLoc : LocalMorphismClasses.IsLocalMorphismClass.{1, 0} (equivalenceArrows spaces.{0}) :=
+    isLocalMorphismClass_equivalenceArrows spaces.{0}
+  have hEqRoot : HigherToposTheory.IsLocalMorphismClass.{1, 0} (equivalenceArrows spaces.{0}) :=
+    (hTopos.rootIsLocalMorphismClass_iff_localMorphismClasses _).2 hEqLoc
+  have hEqCoprod : LocalMorphismClasses.IsStableUnderSmallCoproducts.{1, 0} (equivalenceArrows spaces.{0}) :=
+    (LocalMorphismClasses.isCoproductStableArrowClass_iff_isStableUnderSmallCoproducts
+      hTopos.admitsSmallColimits _).1 hEqRoot.2.1
+  have hEqDesc : DescendsAlongEffectiveEpimorphisms (equivalenceArrows spaces.{0}) :=
+    (hTopos.localMorphismClasses_isLocalMorphismClass_iff_descendsAlongEffectiveEpimorphisms
+      hEqLoc.1 hEqCoprod).1 hEqLoc
+  have hUnivLoc : LocalMorphismClasses.IsLocalMorphismClass.{1, 0}
+      (Set.univ : Set ((Δ[1] : SSet.{1}) ⟶ spaces.{0})) :=
+    isLocalMorphismClass_univ_spaces.{0}
+  have hUnivRoot : HigherToposTheory.IsLocalMorphismClass.{1, 0}
+      (Set.univ : Set ((Δ[1] : SSet.{1}) ⟶ spaces.{0})) :=
+    (hTopos.rootIsLocalMorphismClass_iff_localMorphismClasses _).2 hUnivLoc
+  have hNotRoot : ¬ HigherToposTheory.IsLocalMorphismClass.{1, 0}
+      (isoOrInitialSourceArrows spaces.{0}) := fun h ↦
+    not_isLocalMorphismClass_isoOrInitialSourceArrows_spaces
+      ((hTopos.rootIsLocalMorphismClass_iff_localMorphismClasses _).1 h)
+  refine ⟨hEqLoc, hEqRoot, hEqDesc, const_mem_equivalenceArrows _,
+    hUnivLoc, hUnivRoot, ?_,
+    hEqLoc.inter hUnivLoc,
     fun _ h ↦ Or.inl h,
     isPullbackStableArrowClass_isoOrInitialSourceArrows_spaces,
-    not_isLocalMorphismClass_isoOrInitialSourceArrows_spaces⟩
+    not_isLocalMorphismClass_isoOrInitialSourceArrows_spaces,
+    hNotRoot⟩
   obtain ⟨e, he⟩ := exists_initial_spaces
   obtain ⟨u, huSrc, huTgt⟩ := he.exists_hom (spaces.ofKan (discreteKan Unit))
   exact ⟨SSet.yonedaEquiv.symm u, not_equivalence_of_initial_to_onePoint he (SSet.yonedaEquiv.symm u)
