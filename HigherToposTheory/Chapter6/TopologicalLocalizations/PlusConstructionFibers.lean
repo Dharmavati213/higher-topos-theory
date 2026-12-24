@@ -48,8 +48,9 @@ and [HTT Remark 6.2.2.13](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=59
   `projectionRightExtension J`, equipped with a strict cylinder counit whose fiber restriction is a
   limit diagram in `spaces.{u}` (HTT Remark 6.2.2.10) and whose restriction along `s⁺` exhibits
   `s^* ∘ π_* ≃ (s⁺)^*` (HTT Remark 6.2.2.13).
-- `plusUnit` and `plusUnitAt`: the natural transformation `𝟙 ⟶ CoveringSievePlus.plus J` in
-  `End(presheaves C)` (HTT Remark 6.2.2.13).
+- `plusUnit` and `plusUnitAt`: a chosen, non-canonical natural transformation
+  `𝟙 ⟶ CoveringSievePlus.plus J` in `End(presheaves C)` (HTT Remark 6.2.2.13); the canonical
+  unit is `CoveringSievePlus.plusUnit`.
 -/
 
 public section

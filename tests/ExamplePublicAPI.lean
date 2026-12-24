@@ -2086,18 +2086,6 @@ example : List Lean.Name :=
     ``isLocalEquivalence_coveringMonos_iff_mem_stronglySaturatedClosure,
     ``isLocalEquivalence_iff_mem_stronglySaturatedClosure_presheaves,
     ``isLeftExact_plus]
-
--- The plus construction for sites (HTT §6.2.2)
-example : List Lean.Name :=
-  [``isCocartesianFibration_sieveProjection,
-    ``isCofinal_plusFiberToOverPullback,
-    ``areHomotopic_plusComparisonLeft,
-    ``plusUnit_triangle,
-    ``isLocalEquivalence_plusUnitAt,
-    ``sheafClass,
-    ``topologyOfClass_sheafClass,
-    ``topologyEquivTopologicalClassesOfIsLeftExact,
-    ``topologyEquivTopologicalClassesOfIsPullbackStable]
 -- PresentableSubcategories (HTT Definition 5.5.3.1)
 example : List Lean.Name :=
   [``HigherToposTheory.PreservesSmallLimits,

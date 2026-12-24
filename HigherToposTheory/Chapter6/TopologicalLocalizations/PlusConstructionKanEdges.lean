@@ -130,8 +130,9 @@ private theorem homMk_eq_id_of_isFinal {S : SSet.{u}} [S.Quasicategory] {v : S _
   obtain ⟨t⟩ := ((SimplicialMap.isHFinal_iff_isFinal v).2 hv).isTerminal_homotopyCategory
   exact t.hom_ext _ _
 
-/-- Any two final vertices of a quasicategory are isomorphic in its homotopy category. -/
-theorem nonempty_iso_of_isFinal {S : SSet.{u}} [S.Quasicategory] {x y : S _⦋0⦌}
+/-- Any two final vertices of a quasicategory are isomorphic in its homotopy category. This
+restates `ToposShape.nonempty_iso_of_isFinal` without importing Chapter 7. -/
+theorem nonempty_homotopyCategoryIso_of_isFinal {S : SSet.{u}} [S.Quasicategory] {x y : S _⦋0⦌}
     (hx : IsFinal S x) (hy : IsFinal S y) :
     Nonempty (HomotopyCategory.mk x ≅ HomotopyCategory.mk y) := by
   obtain ⟨f, hf0, hf1⟩ := hy.exists_hom x
@@ -171,7 +172,7 @@ theorem isIso_homMk_of_isLimitDiagram_stdSimplexZero {D : SSet.{u}} [D.Quasicate
     exact hlim
   let : (simplicialOvercategory (SSet.const d : (Δ[0] : SSet.{u}) ⟶ D)).Quasicategory :=
     quasicategory_simplicialOvercategory _
-  obtain ⟨iso⟩ := nonempty_iso_of_isFinal hv_fin (isFinal_overcategoryVertex_id d)
+  obtain ⟨iso⟩ := nonempty_homotopyCategoryIso_of_isFinal hv_fin (isFinal_overcategoryVertex_id d)
   let isoOver := (overHomotopyFunctor d).mapIso iso
   rw [overHomotopyFunctor_obj_mk, overHomotopyFunctor_obj_mk] at isoOver
   have : IsIso isoOver.hom.left := Functor.map_isIso (Over.forget _) isoOver.hom
