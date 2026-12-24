@@ -1608,3 +1608,12 @@ example : List Lean.Name :=
     ``HigherToposTheory.AccessibleFunctorsDefinition.not_hasSmallKappaFilteredColimits_nerve_noColimitPoset,
     ``HigherToposTheory.AccessibleFunctorsDefinition.not_isAccessible_nerve_noColimitPoset,
     ``HigherToposTheory.AccessibleFunctorsDefinition.exists_accessibleFunctor_to_nonAccessible]
+-- PresentableDiagramOvercategories (HTT Proposition 5.5.3.10)
+example : List Lean.Name := [
+  ``HigherToposTheory.IsPresentableQuasicategory.simplicialOvercategory_of_small,
+  ``HigherToposTheory.isIndAccessible_and_admitsSmallColimits_simplicialOvercategory,
+  ``HigherToposTheory.exists_isColimitDiagram_simplicialOvercategory,
+  ``HigherToposTheory.isPresentableQuasicategory_spaces,
+  ``HigherToposTheory.isIndAccessible_and_admitsSmallColimits_spaces,
+  ``HigherToposTheory.categoricalEquivalences_fatOvercategoryComparison,
+  ``HigherToposTheory.isColimitDiagram_comp_iff_of_categoricalEquivalences]

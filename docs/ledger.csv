@@ -880,7 +880,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 5.5.3.7,Remark,5.5.3,486,468,planned,,
 5.5.3.8,Proposition,5.5.3,486,468,planned,,
 5.5.3.9,Remark,5.5.3,487,469,planned,,
-5.5.3.10,Proposition,5.5.3,487,469,planned,,
+5.5.3.10,Proposition,5.5.3,487,469,proved,HigherToposTheory.IsPresentableQuasicategory.simplicialOvercategory_of_small | HigherToposTheory.isIndAccessible_and_admitsSmallColimits_simplicialOvercategory | HigherToposTheory.exists_isColimitDiagram_simplicialOvercategory,"IsPresentableQuasicategory.simplicialOvercategory_of_small is the printed statement for C in any universe and a u-small simplicial set K, with the same smallness universe in the hypothesis and in the conclusion. isIndAccessible_and_admitsSmallColimits_simplicialOvercategory is the form for C in the successor universe with Definition 5.4.2.1. As in the book, accessibility is Corollary 5.4.6.7 and small colimits are Proposition 1.2.13.8; exists_isColimitDiagram_simplicialOvercategory also records that the colimit lies over a colimit in C. Hub #3070."
 5.5.3.11,Proposition,5.5.3,487,469,planned,,
 5.5.3.12,Proposition,5.5.3,487,469,planned,,
 5.5.3.13,Proposition,5.5.3,488,470,planned,,
