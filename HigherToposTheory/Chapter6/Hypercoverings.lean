@@ -8,6 +8,8 @@ public import HigherToposTheory.Chapter6.ProductDiagramLegs
 public import HigherToposTheory.Chapter6.SimplicialCoskeleton
 
 import HigherToposTheory.Chapter4.CategoricalEquivalenceConverse
+import HigherToposTheory.Chapter4.CofinalityColimitCharacterization
+import HigherToposTheory.Chapter4.OppositeLimitDiagrams
 import HigherToposTheory.Chapter4.PointwiseKanExtensionTransitivity
 import HigherToposTheory.Chapter5.AdjointEquivalenceCriterion
 import HigherToposTheory.Chapter5.AdjunctionUnitCriterion
@@ -737,45 +739,124 @@ theorem isHypercovering_iff_forall_rightExtension {X : SSet.{u}} [X.Quasicategor
     obtain ⟨η, hη⟩ := (isQuasicategoryLeftAdjoint_iff_exists_unitTransformation _ _).1 R.adjunction
     exact ⟨_, η.component _, isCoskeletonUnit_adjunctionUnit R η hη U, h n R η hη⟩
 
+section
+
+universe v
+
+-- Countable-diagram limit transport in `PresheafAmbient.presheaves.{u, v} C` at an arbitrary
+-- ambient universe `v`, retaining the literal diagram and cone in `SSet.{max (u + 1) v}`.
 set_option backward.isDefEq.respectTransparency false in
-/-- Every ∞-topos admits countable limits, so `SimplicialCoskeleton.nonempty_rightExtension` and
+private theorem presheaves_small_limit (C : SSet.{u})
+    (K : SSet.{max (u + 1) v}) [FunctorToTypes.Small.{u} K] [FunctorToTypes.Small.{u + 1} K]
+    (d : K ⟶ PresheafAmbient.presheaves.{u, v} C) :
+    ∃ q : simplicialLeftCone K ⟶ PresheafAmbient.presheaves.{u, v} C,
+      simplicialLeftConeDiagram.app K ≫ q = d ∧ IsLimitDiagram q := by
+  let F := IndAmbient.lift.{u + 1, v}
+  let P₀ : SSet.{u + 1} := printedPresheaves C
+  let P : SSet.{max (u + 1) v} := F.obj P₀
+  let K₀ : SSet.{u + 1} := FunctorToTypes.shrink.{u + 1} K
+  let eK : F.obj K₀ ≅ K := IndAmbient.shrinkLiftIso.{u + 1, v} K
+  let : FunctorToTypes.Small.{u} K₀ := fun n ↦
+    let : Small.{u} (K.obj n) := inferInstance
+    small_of_injective ((eK.app n).toEquiv.injective.comp ULift.up_injective)
+  let ff := LeanFormalizations.Quasicategories.fullyFaithfulSSetULift.{u + 1, v}
+  let d₀ : K₀ ⟶ P₀ := ff.preimage (eK.hom ≫ d)
+  have hd₀ : F.map d₀ = eK.hom ≫ d := ff.map_preimage _
+  obtain ⟨c₀, hc₀, hLim₀⟩ :=
+    exists_limitDiagram_functorSimplicialSet (A := (SSet.uliftFunctor.{u + 1, u}).obj C.op)
+      (D := spaces.{u}) d₀ fun a ↦ by
+        obtain ⟨c, hc, _, hLim⟩ := exists_limitDiagram_spaces (d₀ ≫ evalAtVertex a spaces.{u})
+        exact ⟨c, hc, hLim⟩
+  let qOp0 : simplicialRightCone (F.obj K₀.op) ⟶ F.obj P₀.op :=
+    IndAmbient.liftCone.{u + 1, v} (oppositeLimitConeDiagram c₀)
+  have hqOp0Col : IsColimitDiagram qOp0 :=
+    (IndAmbient.isColimitDiagram_liftCone_iff.{u + 1, v} (oppositeLimitConeDiagram c₀)).2
+      ((isLimitDiagram_iff_isColimitDiagram_opposite c₀).1 hLim₀)
+  let eOpK : (F.obj K₀).op ≅ F.obj K₀.op :=
+    NatIso.ofComponents (fun _ ↦ Iso.refl _) (fun _ ↦ rfl)
+  let eOpP : F.obj P₀.op ≅ P.op :=
+    NatIso.ofComponents (fun _ ↦ Iso.refl _) (fun _ ↦ rfl)
+  let eKOp : K.op ≅ F.obj K₀.op := SSet.opFunctor.mapIso eK.symm ≪≫ eOpK
+  let qOp : simplicialRightCone K.op ⟶ P.op :=
+    simplicialRightConeFunctor.map eKOp.hom ≫ qOp0 ≫ eOpP.hom
+  have hqOpCol : IsColimitDiagram qOp := by
+    let : P₀.Quasicategory := functorSimplicialSet_quasicategory _ _
+    let : P₀.op.Quasicategory := LeanFormalizations.Quasicategories.quasicategory_op
+    let : (F.obj P₀.op).Quasicategory :=
+      (LeanFormalizations.Quasicategories.quasicategory_ulift_iff P₀.op).2 inferInstance
+    let : P.Quasicategory :=
+      (LeanFormalizations.Quasicategories.quasicategory_ulift_iff P₀).2 inferInstance
+    let : P.op.Quasicategory := LeanFormalizations.Quasicategories.quasicategory_op
+    have h1 : IsColimitDiagram (simplicialRightConeFunctor.map eKOp.hom ≫ qOp0) :=
+      ((isCofinal_of_isIso eKOp.hom).isColimitDiagram_reindex_iff qOp0).2 hqOp0Col
+    have h2 : IsColimitDiagram ((simplicialRightConeFunctor.map eKOp.hom ≫ qOp0) ≫ eOpP.hom) :=
+      (isColimitDiagram_comp_iff_of_isCategoricalEquivalence
+        (SimplicialMap.IsCategoricalEquivalence.of_isIso eOpP.hom) _).2 h1
+    simpa only [qOp, Category.assoc] using h2
+  let q : simplicialLeftCone K ⟶ P :=
+    SSet.opEquivalence.fullyFaithfulFunctor.preimage ((simplicialLeftConeOpIso K).hom ≫ qOp)
+  have hqOp : oppositeLimitConeDiagram q = qOp := by
+    change (simplicialLeftConeOpIso K).inv ≫ SSet.opEquivalence.functor.map q = qOp
+    rw [SSet.opEquivalence.fullyFaithfulFunctor.map_preimage]
+    exact Iso.inv_hom_id_assoc (simplicialLeftConeOpIso K) qOp
+  have hqLim : IsLimitDiagram q :=
+    (isLimitDiagram_iff_isColimitDiagram_opposite q).2 (hqOp.symm ▸ hqOpCol)
+  have hqBase : simplicialLeftConeDiagram.app K ≫ q = d := by
+    apply SSet.opEquivalence.fullyFaithfulFunctor.map_injective
+    change SSet.opFunctor.map (simplicialLeftConeDiagram.app K ≫ q) = SSet.opFunctor.map d
+    rw [SSet.opFunctor.map_comp, ← simplicialLeftConeOpIso_inv_diagram, Category.assoc]
+    change simplicialRightConeDiagram.app K.op ≫ oppositeLimitConeDiagram q = SSet.opFunctor.map d
+    rw [hqOp]
+    dsimp only [qOp]
+    rw [← Category.assoc, ← simplicialRightConeDiagram.naturality, Functor.id_map,
+      Category.assoc, ← Category.assoc (simplicialRightConeDiagram.app _),
+      IndAmbient.liftCone_diagram]
+    have h2 : simplicialRightConeDiagram.app K₀.op ≫ oppositeLimitConeDiagram c₀ =
+        SSet.opFunctor.map d₀ := by
+      rw [oppositeLimitConeDiagram, ← Category.assoc, simplicialLeftConeOpIso_inv_diagram,
+        ← SSet.opFunctor.map_comp, hc₀]
+    have h2' : F.map (simplicialRightConeDiagram.app K₀.op ≫ oppositeLimitConeDiagram c₀) =
+        F.map (SSet.opFunctor.map d₀) := congrArg F.map h2
+    rw [h2']
+    have hcomm : eOpK.hom ≫ F.map (SSet.opFunctor.map d₀) ≫ eOpP.hom =
+        SSet.opFunctor.map (F.map d₀) := by
+      ext n x
+      rfl
+    change (SSet.opFunctor.map eK.inv ≫ eOpK.hom) ≫ F.map (SSet.opFunctor.map d₀) ≫ eOpP.hom = _
+    rw [Category.assoc, hcomm, hd₀, SSet.opFunctor.map_comp, ← Category.assoc,
+      ← SSet.opFunctor.map_comp, Iso.inv_hom_id, SSet.opFunctor.map_id, Category.id_comp]
+  exact ⟨q, hqBase, hqLim⟩
+
+set_option backward.isDefEq.respectTransparency false in
+/-- Every ∞-topos (at any site universe `u` and independent ambient universe `v`) admits countable
+limits, so `SimplicialCoskeleton.nonempty_rightExtension` and
 `isHypercovering_iff_forall_rightExtension` apply directly to every ∞-topos. -/
-theorem IsInfinityTopos.admitsCountableLimits {X : SSet.{u + 1}}
-    (hX : IsInfinityTopos.{u, u + 1} X) :
+theorem IsInfinityTopos.admitsCountableLimits {X : SSet.{max (u + 1) v}}
+    (hX : IsInfinityTopos.{u, v} X) :
     SimplicialCoskeleton.AdmitsCountableLimits X := by
-  obtain ⟨C, _, L, R, hAdj, hR, -, -⟩ := hX
+  obtain ⟨C, _, L, R, hAdj, hR, _, _, hκ⟩ := hX
   let : X.Quasicategory := by
     obtain ⟨M, -, -⟩ := id hAdj
     exact M.targetQuasicategory
-  let e : PresheafAmbient.presheaves.{u, u + 1} C ≅ printedPresheaves C :=
-    uliftFunctorSelfIso.{u + 1} (printedPresheaves C)
-  let : (printedPresheaves C).Quasicategory := functorSimplicialSet_quasicategory _ _
-  let : (PresheafAmbient.presheaves.{u, u + 1} C).Quasicategory :=
-    (LeanFormalizations.Quasicategories.quasicategory_ulift_iff (printedPresheaves C)).2
-      inferInstance
+  let : (PresheafAmbient.presheaves.{u, v} C).Quasicategory := hκ.sourceQuasicategory
   intro K hK d
-  have hSmall : FunctorToTypes.Small.{u} K := by
-    let : Fact (Cardinal.aleph.{u + 1} 1).IsRegular := ⟨Cardinal.isRegular_aleph_one⟩
-    intro n
+  have hCount (n : SimplexCategoryᵒᵖ) : Countable (K.obj n) := by
+    let : Fact (Cardinal.aleph.{max (u + 1) v} 1).IsRegular := ⟨Cardinal.isRegular_aleph_one⟩
     have hlt := hasCardinalLT_degree_of_isKappaSmall hK n.unop.len
     rw [hasCardinalLT_iff_cardinal_mk_lt] at hlt
-    have hle : Cardinal.mk (K.obj n) ≤ Cardinal.aleph0.{u + 1} :=
+    have hle : Cardinal.mk (K.obj n) ≤ Cardinal.aleph0.{max (u + 1) v} :=
       Order.le_of_lt_succ (by rwa [Cardinal.succ_aleph0])
-    have : Countable (K.obj n) := Cardinal.mk_le_aleph0_iff.1 hle
+    exact Cardinal.mk_le_aleph0_iff.1 hle
+  let : FunctorToTypes.Small.{u} K := fun n ↦ by
+    let : Countable (K.obj n) := hCount n
     infer_instance
-  obtain ⟨c₀, hc₀, hLim₀⟩ :=
-    exists_limitDiagram_functorSimplicialSet (A := (SSet.uliftFunctor.{u + 1, u}).obj C.op)
-      (D := spaces.{u}) (d ≫ R ≫ e.hom) fun a ↦ by
-        obtain ⟨q, hq, _, hl⟩ :=
-          exists_limitDiagram_spaces ((d ≫ R ≫ e.hom) ≫ evalAtVertex a spaces.{u})
-        exact ⟨q, hq, hl⟩
-  have hc : simplicialJoinInr Δ[0] K ≫ (c₀ ≫ e.inv) = d ≫ R := by
-    change simplicialLeftConeDiagram.app K ≫ c₀ ≫ e.inv = d ≫ R
-    rw [← Category.assoc, hc₀, Category.assoc, Category.assoc, Iso.hom_inv_id, Category.comp_id]
-  have hLim : IsLimitDiagram (c₀ ≫ e.inv) :=
-    (isLimitDiagram_comp_iff_of_isCategoricalEquivalence
-      (SimplicialMap.IsCategoricalEquivalence.of_isIso e.inv) c₀).2 hLim₀
-  exact ReflectiveTargetLimits.exists_target_limit_of_supplied hAdj hR d (c₀ ≫ e.inv) hc hLim
+  let : FunctorToTypes.Small.{u + 1} K := fun n ↦ by
+    let : Countable (K.obj n) := hCount n
+    infer_instance
+  obtain ⟨q, hq, hqLim⟩ := presheaves_small_limit.{u, v} C K (d ≫ R)
+  exact ReflectiveTargetLimits.exists_target_limit_of_supplied hAdj hR d q hq hqLim
+
+end
 
 set_option backward.isDefEq.respectTransparency false in
 /-- Any geometric realization of an effective hypercovering has a final augmentation vertex. -/
