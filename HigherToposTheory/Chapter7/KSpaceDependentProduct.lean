@@ -3,7 +3,7 @@ module
 public import HigherToposTheory.Chapter1.ClosedPartial
 public import HigherToposTheory.Chapter1.CompactlyGeneratedProducts
 public import HigherToposTheory.Chapter1.WeakHausdorffImages
-public import Mathlib.CategoryTheory.Adjunction.Basic
+public import Mathlib.CategoryTheory.Adjunction.Limits
 public import Mathlib.CategoryTheory.Comma.Over.Pullback
 public import Mathlib.Topology.Category.CompactlyGenerated
 public import Mathlib.Topology.CompactOpen
@@ -772,6 +772,32 @@ def explicitPiAdj : closedBaseChange hB f ⊣ piFunctor hB f :=
           · rw [extendSection_out _ a t p, extendSection_out h a t p,
               ClosedPartial.mapFun_outside] }
 
+/-- The counit `f^* Π_f W → W` evaluates the stored partial section at the `A`-coordinate. -/
+theorem explicitPiAdj_counit_apply (W : Over A)
+    (p : closedPB hB f ((piFunctor hB f).obj W).hom) :
+    ClosedPartial.incl (kMap ((explicitPiAdj hB f).counit.app W).left p) =
+      toCM (kMap (piFn hB f W) (p.val : A × piTotal hB f W).2) (p.val : A × piTotal hB f W).1 :=
+  incl_untranspose (𝟙 _) p
+
+/-- The unit `T → Π_f f^* T` lies over the projection of `T`. -/
+theorem explicitPiAdj_unit_pr (T : Over B) (t : T.left) :
+    kMap (piPr hB f _) (kMap ((explicitPiAdj hB f).unit.app T).left t) = kMap T.hom t :=
+  rfl
+
+/-- On the fibre over `q t`, the partial section stored by the unit at `t` is `a ↦ (a, t)`. -/
+theorem explicitPiAdj_unit_fn_in (T : Over B) (t : T.left) (a : A)
+    (h : kMap f a = kMap T.hom t) :
+    toCM (kMap (piFn hB f _) (kMap ((explicitPiAdj hB f).unit.app T).left t)) a =
+      ClosedPartial.incl (Subtype.mk ((a, t) : A × T.left) h : closedPB hB f T.hom) :=
+  extendSection_in (𝟙 ((closedBaseChange hB f).obj T)) a t h
+
+/-- Off the fibre over `q t`, the partial section stored by the unit at `t` is undefined. -/
+theorem explicitPiAdj_unit_fn_out (T : Over B) (t : T.left) (a : A)
+    (h : kMap f a ≠ kMap T.hom t) :
+    toCM (kMap (piFn hB f _) (kMap ((explicitPiAdj hB f).unit.app T).left t)) a =
+      ClosedPartial.outside :=
+  extendSection_out (𝟙 ((closedBaseChange hB f).obj T)) a t h
+
 variable (hB f) in
 /-- **The right adjoint to base change.** For a map `f : A ⟶ B` of k-spaces with `B` weakly
 Hausdorff, Mathlib's `Over.pullback f` is left adjoint to `piFunctor hB f`. No separation
@@ -786,6 +812,11 @@ all colimits. -/
 theorem isLeftAdjoint_pullback {A B : CompactlyGenerated.{u, u}} (hB : IsWeakHausdorff B)
     (f : A ⟶ B) : (Over.pullback f).IsLeftAdjoint :=
   (piAdj hB f).isLeftAdjoint
+
+/-- Over a weakly Hausdorff base, base change of k-spaces preserves all small colimits. -/
+theorem preservesColimits_pullback {A B : CompactlyGenerated.{u, u}} (hB : IsWeakHausdorff B)
+    (f : A ⟶ B) : PreservesColimitsOfSize.{u, u} (Over.pullback f) :=
+  (piAdj hB f).leftAdjoint_preservesColimits
 
 end
 
