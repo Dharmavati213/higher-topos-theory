@@ -2,6 +2,7 @@ module
 
 import all Examples.ColimitTransformations
 import all Examples.EffectiveEpimorphismBaseChange
+import HigherToposTheory.Chapter1.DegenerateEdgeMaps
 import HigherToposTheory.Chapter6.EffectiveEpimorphismPullbacks
 
 /-! Witnesses for HTT Proposition 6.2.3.15.
