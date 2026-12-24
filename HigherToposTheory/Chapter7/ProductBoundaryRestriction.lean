@@ -4,6 +4,7 @@ public import HigherToposTheory.Chapter7.ProductWedgeComparison
 
 import all HigherToposTheory.Chapter7.ProductFiniteLimits
 import HigherToposTheory.Chapter6.GeometricMorphismComposition
+import HigherToposTheory.Chapter6.LeftExactPresheafExtensions
 import HigherToposTheory.Chapter4.PointwiseKanExtensionIncludedVertexComma
 import HigherToposTheory.Chapter7.SheafKSheafEquivalence
 
@@ -120,7 +121,7 @@ theorem isLeftExact_iff_comp_productSliceLeft {C E X : SSet.{u}} [C.Quasicategor
   have hhtpy : AreHomotopic (fst C E ≫ productSliceLeft C e) (𝟙 _) :=
     areHomotopic_of_comp_trivialKanFibration (trivialKanFibrations_fst hEc) (by
       rw [Category.assoc, CartesianMonoidalCategory.lift_fst, Category.comp_id, Category.id_comp])
-  refine isLeftExact_of_areHomotopic hCE ?_ hcomp
+  refine isLeftExact_of_areHomotopic_of_finiteLimits hCE ?_ hcomp
   have := hhtpy.comp_right H
   rwa [Category.assoc, Category.id_comp] at this
 
@@ -142,7 +143,7 @@ theorem isLeftExact_iff_comp_productSliceRight {E D X : SSet.{u}} [E.Quasicatego
   have hhtpy : AreHomotopic (snd E D ≫ productSliceRight e D) (𝟙 _) :=
     areHomotopic_of_comp_trivialKanFibration (trivialKanFibrations_snd hEc) (by
       rw [Category.assoc, CartesianMonoidalCategory.lift_snd, Category.comp_id, Category.id_comp])
-  refine isLeftExact_of_areHomotopic hED ?_ hcomp
+  refine isLeftExact_of_areHomotopic_of_finiteLimits hED ?_ hcomp
   have := hhtpy.comp_right H
   rwa [Category.assoc, Category.id_comp] at this
 

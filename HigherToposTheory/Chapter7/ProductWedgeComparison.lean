@@ -10,6 +10,7 @@ public import LeanFormalizations.Quasicategories.EdgeSectionEvaluation
 
 import all HigherToposTheory.Chapter5.AdjointFunctorPairings
 import all HigherToposTheory.Chapter5.FullFactorizationSystem
+import HigherToposTheory.Chapter6.LeftExactPresheafExtensions
 import HigherToposTheory.Chapter6.UniversalColimits
 
 /-!
@@ -387,13 +388,6 @@ theorem categoricalEquivalences_finalPointFunctors_terminal {X : SSet.{u}}
 
 /-! ### Left exact functors -/
 
-/-- Left exactness is invariant under equivalence in `Fun(A, Z)`. -/
-theorem isLeftExact_of_areHomotopic {A : SSet.{u}} [A.Quasicategory] {Z : SSet.{u}}
-    [Z.Quasicategory] (hA : AdmitsFiniteColimits A.op) {F G : A ⟶ Z} (h : AreHomotopic F G)
-    (hF : IsLeftExact F) : IsLeftExact G := by
-  rw [isLeftExact_iff_preservesFiniteLimitDiagrams hA] at hF ⊢
-  exact fun K _ q hq ↦ (isLimitDiagram_iff_of_areHomotopic (h.comp_left q)).1 (hF K q hq)
-
 /-- `[Y, X] ⊆ Fun(Y, X)` is closed under equivalence, so its inclusion is a categorical
 fibration. -/
 theorem categoricalFibrations_leftExactFunctors_ι {Y : SSet.{u}} [Y.Quasicategory]
@@ -401,7 +395,7 @@ theorem categoricalFibrations_leftExactFunctors_ι {Y : SSet.{u}} [Y.Quasicatego
     categoricalFibrations (leftExactFunctors Y X).ι := by
   let := functorSimplicialSet_quasicategory Y X
   refine categoricalFibrations_fullSubcategory _ fun {v w} e hv ↦ ?_
-  refine isLeftExact_of_areHomotopic hY ?_ hv
+  refine isLeftExact_of_areHomotopic_of_finiteLimits hY ?_ hv
   refine ⟨eqToIso ?_ ≪≫ e ≪≫ eqToIso ?_⟩
   · rw [Equiv.symm_apply_apply]
     exact (HomotopyCategory.objEquiv.symm_apply_apply v).symm.trans rfl
