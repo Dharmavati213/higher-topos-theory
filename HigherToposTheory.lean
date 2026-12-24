@@ -2316,6 +2316,7 @@ public import HigherToposTheory.Chapter6.CartesianClassifierUniqueness
 public import HigherToposTheory.Chapter6.CartesianSectionsColimitFormula
 public import HigherToposTheory.Chapter6.CatInfinityStrictLimits
 public import HigherToposTheory.Chapter6.ColimitPreservingFunctorAccessibility
+public import HigherToposTheory.Chapter6.ConstantConeMappingSets
 public import HigherToposTheory.Chapter6.CoproductDiagramLegs
 public import HigherToposTheory.Chapter6.DiscreteEssentialImageLevelShift
 public import HigherToposTheory.Chapter6.EdgeClassesInHomotopyCategory
@@ -2364,6 +2365,7 @@ public import HigherToposTheory.Chapter6.RepresentableToposSheaves
 public import HigherToposTheory.Chapter6.SaturatedClassCriterion
 public import HigherToposTheory.Chapter6.SaturatedPullbackStability
 public import HigherToposTheory.Chapter6.SmallLimitReduction
+public import HigherToposTheory.Chapter6.SphereCotensorGroupObjects
 public import HigherToposTheory.Chapter6.SquareCorners
 public import HigherToposTheory.Chapter6.StrictKanHomotopyPullbacks
 public import HigherToposTheory.Chapter6.StrictPushoutSquares
@@ -2411,6 +2413,9 @@ public import HigherToposTheory.Chapter7.RelativeSingularSheafificationMapping
 public import HigherToposTheory.Chapter7.SheafCohomologyInjectiveComparison
 public import HigherToposTheory.Chapter7.SpacesSphereHomotopyGroups
 public import HigherToposTheory.Chapter7.SpacesSphereHomotopyGroupsDetermined
+public import HigherToposTheory.Chapter7.SphereHomotopyGroupObjects
 public import HigherToposTheory.Chapter7.ToposCohomologyGroups
 public import HigherToposTheory.Chapter7.ToposShape.TrivialShape
+public import HigherToposTheory.Foundations.GroupObjectDescent
 public import HigherToposTheory.Foundations.SimplicialHomotopyGroupsPointedSpheres
+public import HigherToposTheory.Foundations.SimplicialHomotopyGroupsSphereClasses
