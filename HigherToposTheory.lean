@@ -2459,6 +2459,7 @@ public import HigherToposTheory.Chapter7.ProductFinalBoundaryWedge
 public import HigherToposTheory.Chapter7.ProductLeftExactComparison
 public import HigherToposTheory.Chapter7.ProductLeftExactInverse
 public import HigherToposTheory.Chapter7.ProductWedgeComparison
+public import HigherToposTheory.Chapter7.ProperGeometricMorphismStability
 public import HigherToposTheory.Chapter7.RTopMappingSpaces
 public import HigherToposTheory.Chapter7.RTopMonomorphisms
 public import HigherToposTheory.Chapter7.RelativeRealizationSheafUnit
