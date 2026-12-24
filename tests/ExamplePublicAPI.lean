@@ -1839,7 +1839,6 @@ example : List Lean.Name :=
     ``isRelativeColimitDiagram_of_trivialKanFibrations,
     ``quasicategory_simplicialJoin,
     ``quasicategory_stdSimplex]
-
 -- ReedyModelStructure and ReedyCoendQuillenBifunctor
 example : List Lean.Name :=
   [``HigherToposTheory.ReedyCategory.HasTrivialEndomorphisms,
