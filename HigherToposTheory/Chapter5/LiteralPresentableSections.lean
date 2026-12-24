@@ -10,6 +10,7 @@ public import HigherToposTheory.Chapter6.LocalizationAccessibilityCriterion
 
 import HigherToposTheory.Chapter5.AccessibleLocalizations
 import HigherToposTheory.Chapter5.AdjunctionEquivalences
+import HigherToposTheory.Chapter5.ArrowMappingSquareShapes
 import HigherToposTheory.Chapter5.SmallLeftKanAdjoint
 import HigherToposTheory.Chapter6.StronglySaturatedPreimageSmallGeneration
 
@@ -54,14 +55,19 @@ and `SmallLeftKanAdjoint`):
      AdmitsSmallColimits` and literal `IsAccessibleLocalization`) from only section-space
      accessibility (HTT Corollary 5.4.7.17) and edge-restriction left adjoints (HTT Corollary
      5.5.2.9).
-4. **Unconditional Clauses (1) and (2) for product presentable fibrations over finite posets**:
+4. **Unconditional Clauses (1) and (2) for product presentable fibrations over finite posets and
+   the non-quasicategory inner horn `Λ[2, 1]`**:
    - `sectionSpaceSndIso` identifies `sectionSpace (snd D S) (𝟙 S)` with `(ihom S).obj D`,
      intertwining `sectionSpaceBaseChange (snd D S) i` with `(pre i).app D`.
-   - `proposition_5_5_3_17_snd_of_finitePoset` proves **both** printed Clauses (1) and (2)
+   - `proposition_5_5_3_17_snd_of_isAccessible_ihom`, `proposition_5_5_3_17_snd_of_finitePoset`,
+     and `proposition_5_5_3_17_snd_stdSimplex` prove **both** printed Clauses (1) and (2)
      unconditionally (zero upstream hypotheses) for `snd D S : D ⊗ S ⟶ S` whenever `D : SSet.{u + 1}`
      is presentable and `S ≅ ulift (nerve A)` for a finite partial order `A : Type u` (including
-     `S = Δ[n]` via `proposition_5_5_3_17_snd_stdSimplex` and non-quasicategory finite poset nerves
-     such as `Λ[2, 0]`).
+     `S = Δ[n]` and the non-simplex walking-span quasicategory `Λ[2, 0]`).
+   - `proposition_5_5_3_17_snd_horn_two_one` (following `@Yonoha`'s route in
+     `higher-topos-theory#1951#issuecomment-8045519342`) proves **both** printed Clauses (1) and (2)
+     unconditionally over the genuine non-quasicategory inner horn `S = Λ[2, 1]` via
+     `rlp_monomorphisms_restrictMappingTriangle`.
 -/
 
 public section
@@ -521,17 +527,11 @@ private theorem small_of_iso_ulift_nerve {A : Type u} [PartialOrder A] [Finite A
   exact small_of_injective (f := eS.hom.app d) (CategoryTheory.ConcreteCategory.bijective_of_isIso _).1
 
 /-- **Unconditional HTT Proposition 5.5.3.17 (both Clauses (1) and (2)) for product presentable
-fibrations over any finite poset**:
-for any presentable `D : SSet.{u + 1}` and any finite partial order `A : Type u` with
-`eS : S ≅ ulift (nerve A)`, `snd D S : D ⊗ S ⟶ S` is a canonical presentable fibration whose
-section space `sectionSpace (snd D S) (𝟙 S)` is literally presentable (`IsIndAccessible ∧
-AdmitsSmallColimits`) and whose Cartesian sections form an accessible localization
-(`IsAccessibleLocalization`) and strongly reflective subcategory — with **zero** upstream
-hypotheses. -/
-theorem proposition_5_5_3_17_snd_of_finitePoset {D S : SSet.{u + 1}} [D.Quasicategory]
-    (hD : IsPresentableQuasicategory.{u, u + 1} D)
-    (A : Type u) [PartialOrder A] [Finite A]
-    (eS : S ≅ (SSet.uliftFunctor.{u + 1, u}).obj (nerve A)) :
+fibrations `snd D S`** whenever `S` is `u`-small (not necessarily a quasicategory) and
+`(ihom S).obj D` is accessible. -/
+theorem proposition_5_5_3_17_snd_of_isAccessible_ihom {D S : SSet.{u + 1}} [D.Quasicategory]
+    [FunctorToTypes.Small.{u} S] (hD : IsPresentableQuasicategory.{u, u + 1} D)
+    (hAccIhom : IsAccessibleQuasicategory.{u, u + 1} ((ihom S).obj D)) :
     PresentableFibrations.IsPresentableFibration.{u, u + 1} (snd D S) ∧
       (IsIndAccessible.{u} (sectionSpace (snd D S) (𝟙 S)) ∧
         AdmitsSmallColimits.{u, u + 1} (sectionSpace (snd D S) (𝟙 S))) ∧
@@ -539,14 +539,11 @@ theorem proposition_5_5_3_17_snd_of_finitePoset {D S : SSet.{u + 1}} [D.Quasicat
       IsStronglyReflectiveSubcategory.{u, u + 1} (cartesianSectionsProperty (snd D S)) := by
   have hp : PresentableFibrations.IsPresentableFibration.{u, u + 1} (snd D S) :=
     PresentableFibrations.isPresentableFibration_snd_of_presentable D S hD
-  let : FunctorToTypes.Small.{u} S := small_of_iso_ulift_nerve eS
   let : (sectionSpace (snd D S) (𝟙 S)).Quasicategory := (toScoped hp).quasicategory_sectionSpace
   let : ((ihom S).obj D).Quasicategory := functorSimplicialSet_quasicategory S D
-  have hAccS : IsIndAccessible.{u} (sectionSpace (snd D S) (𝟙 S)) := by
-    have hPresIhom : IsPresentableQuasicategory.{u, u + 1} ((ihom S).obj D) :=
-      hD.finitePosetDiagrams A eS
-    exact isIndAccessible_iff.2
-      (hPresIhom.1.of_categoricalEquivalences
+  have hAccS : IsIndAccessible.{u} (sectionSpace (snd D S) (𝟙 S)) :=
+    isIndAccessible_iff.2
+      (hAccIhom.of_categoricalEquivalences
         (categoricalEquivalences.of_isIso (sectionSpaceSndIso D S).inv))
   have hAccEdge (e : (Δ[1] : SSet.{u + 1}) ⟶ S) :
       IsIndAccessible.{u} (sectionSpace (pullback.snd (snd D S) e) (𝟙 Δ[1])) := by
@@ -586,6 +583,56 @@ theorem proposition_5_5_3_17_snd_of_finitePoset {D S : SSet.{u + 1}} [D.Quasicat
       exact AreHomotopic.refl _
   exact ⟨hp,
     proposition_5_5_3_17_of_sectionAccessibility_and_edgeLeftAdjoint hp hAccS hAccEdge hLeft⟩
+
+/-- **Unconditional HTT Proposition 5.5.3.17 (both Clauses (1) and (2)) for product presentable
+fibrations over any finite poset**:
+for any presentable `D : SSet.{u + 1}` and any finite partial order `A : Type u` with
+`eS : S ≅ ulift (nerve A)`, `snd D S : D ⊗ S ⟶ S` is a canonical presentable fibration whose
+section space `sectionSpace (snd D S) (𝟙 S)` is literally presentable (`IsIndAccessible ∧
+AdmitsSmallColimits`) and whose Cartesian sections form an accessible localization
+(`IsAccessibleLocalization`) and strongly reflective subcategory — with **zero** upstream
+hypotheses. -/
+theorem proposition_5_5_3_17_snd_of_finitePoset {D S : SSet.{u + 1}} [D.Quasicategory]
+    (hD : IsPresentableQuasicategory.{u, u + 1} D)
+    (A : Type u) [PartialOrder A] [Finite A]
+    (eS : S ≅ (SSet.uliftFunctor.{u + 1, u}).obj (nerve A)) :
+    PresentableFibrations.IsPresentableFibration.{u, u + 1} (snd D S) ∧
+      (IsIndAccessible.{u} (sectionSpace (snd D S) (𝟙 S)) ∧
+        AdmitsSmallColimits.{u, u + 1} (sectionSpace (snd D S) (𝟙 S))) ∧
+      IsAccessibleLocalization.{u} (cartesianSectionsProperty (snd D S)) ∧
+      IsStronglyReflectiveSubcategory.{u, u + 1} (cartesianSectionsProperty (snd D S)) := by
+  let : FunctorToTypes.Small.{u} S := small_of_iso_ulift_nerve eS
+  exact proposition_5_5_3_17_snd_of_isAccessible_ihom hD (hD.finitePosetDiagrams A eS).1
+
+/-- **Unconditional HTT Proposition 5.5.3.17 (both Clauses (1) and (2)) over the genuine
+non-quasicategory inner horn `Λ[2, 1]`** (following `@Yonoha`'s route in
+`higher-topos-theory#1951#issuecomment-8045519342`): transfers presentability from
+`(ihom Δ[2]).obj D` across the trivial fibration `(pre (horn 2 1).ι).app D`
+(`rlp_monomorphisms_restrictMappingTriangle`). -/
+theorem proposition_5_5_3_17_snd_horn_two_one {D : SSet.{u + 1}} [D.Quasicategory]
+    (hD : IsPresentableQuasicategory.{u, u + 1} D) :
+    PresentableFibrations.IsPresentableFibration.{u, u + 1} (snd D (Λ[2, 1] : SSet.{u + 1})) ∧
+      (IsIndAccessible.{u}
+          (sectionSpace (snd D (Λ[2, 1] : SSet.{u + 1})) (𝟙 (Λ[2, 1] : SSet.{u + 1}))) ∧
+        AdmitsSmallColimits.{u, u + 1}
+          (sectionSpace (snd D (Λ[2, 1] : SSet.{u + 1})) (𝟙 (Λ[2, 1] : SSet.{u + 1})))) ∧
+      IsAccessibleLocalization.{u} (cartesianSectionsProperty (snd D (Λ[2, 1] : SSet.{u + 1}))) ∧
+      IsStronglyReflectiveSubcategory.{u, u + 1}
+        (cartesianSectionsProperty (snd D (Λ[2, 1] : SSet.{u + 1}))) := by
+  let : FunctorToTypes.Small.{u} (Λ[2, 1] : SSet.{u + 1}) := fun d ↦ by
+    let : Small.{u} ((Δ[2] : SSet.{u + 1}).obj d) := small_stdSimplex_ulift 2 d
+    exact small_of_injective (f := Subtype.val) Subtype.val_injective
+  let : ((ihom (Δ[2] : SSet.{u + 1})).obj D).Quasicategory :=
+    functorSimplicialSet_quasicategory _ D
+  let : ((ihom (Λ[2, 1] : SSet.{u + 1})).obj D).Quasicategory :=
+    functorSimplicialSet_quasicategory _ D
+  have hPres2 : IsPresentableQuasicategory.{u, u + 1} ((ihom (Δ[2] : SSet.{u + 1})).obj D) :=
+    hD.finitePosetDiagrams (ULift.{u} (Fin 3)) (stdSimplexIsoULiftNerve 2)
+  have hEq : categoricalEquivalences ((pre (horn.{u + 1} 2 1).ι).app D) :=
+    categoricalEquivalence_of_rlp_monomorphisms (rlp_monomorphisms_restrictMappingTriangle D)
+  have hAcc : IsAccessibleQuasicategory.{u, u + 1} ((ihom (Λ[2, 1] : SSet.{u + 1})).obj D) :=
+    hPres2.1.of_categoricalEquivalences hEq
+  exact proposition_5_5_3_17_snd_of_isAccessible_ihom hD hAcc
 
 /-- **Unconditional HTT Proposition 5.5.3.17 (both Clauses (1) and (2)) for product presentable
 fibrations over every standard simplex `Δ[n]`**. -/

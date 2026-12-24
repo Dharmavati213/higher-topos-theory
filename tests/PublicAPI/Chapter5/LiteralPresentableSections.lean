@@ -21,6 +21,8 @@ example : List Lean.Name :=
   , ``HigherToposTheory.LiteralPresentableSections.sectionSpaceSndMapIso
   , ``HigherToposTheory.LiteralPresentableSections.sectionSpacePullbackSndIso
   , ``HigherToposTheory.LiteralPresentableSections.sectionSpaceBaseChange_snd_comp_iso
+  , ``HigherToposTheory.LiteralPresentableSections.proposition_5_5_3_17_snd_of_isAccessible_ihom
   , ``HigherToposTheory.LiteralPresentableSections.proposition_5_5_3_17_snd_of_finitePoset
+  , ``HigherToposTheory.LiteralPresentableSections.proposition_5_5_3_17_snd_horn_two_one
   , ``HigherToposTheory.LiteralPresentableSections.proposition_5_5_3_17_snd_stdSimplex
   ]

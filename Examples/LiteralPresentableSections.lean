@@ -9,6 +9,7 @@ import HigherToposTheory.Chapter5.PresheafPresentability
 import HigherToposTheory.Chapter6.SubterminalSpaceDiagrams
 import HigherToposTheory.Chapter2.CartesianFibrations
 import HigherToposTheory.Chapter2.CartesianBaseChangePreservation
+import HigherToposTheory.Chapter2.InitialFinalObjects
 import HigherToposTheory.Chapter3.MarkedCartesianFibrations
 
 /-!
@@ -29,17 +30,26 @@ non-discrete higher-categorical presentable ∞-category `spaces.{0}`:
      the constant section at `onePointSpace` is Cartesian, while the moving section picking out
      `emptySpace ⟶ onePointSpace` is genuinely non-Cartesian.
 
-2. **Unconditional Clauses (1) and (2) over the non-quasicategory base `S = Λ[2, 0]`**:
+2. **Unconditional Clauses (1) and (2) over the non-simplex walking-span quasicategory
+   `S = Λ[2, 0]`**:
    - Constructs the 3-element walking-span partial order `WalkingSpanPoset`
      (`bot < left`, `bot < right`) and the simplicial isomorphism
      `horn20IsoULiftNerveSpan : Λ[2, 0] ≅ ulift (nerve WalkingSpanPoset)`.
    - `spacesHorn20_unconditional_proposition_5_5_3_17` invokes
      `proposition_5_5_3_17_snd_of_finitePoset` to establish **both** printed Clauses (1) and (2)
-     unconditionally over the non-quasicategory base `Λ[2, 0]`.
+     unconditionally over the non-simplex walking-span quasicategory `Λ[2, 0]`.
    - `spacesHorn20_edge_intersection_strict` proves strict properness of the edge intersection
      `𝒞₀ = ⋂_e 𝒞(e)`: a constant section at `onePointSpace` lies in `cartesianSectionsProperty`,
      while a half-constant section (degenerate at `emptySpace` on `e₀₁`, `emptySpace ⟶ onePointSpace`
      on `e₀₂`) lies in `edgeCartesianProperty _ e₀₁` yet fails `cartesianSectionsProperty`.
+
+2b. **Unconditional Clauses (1) and (2) over the genuine non-quasicategory `S = Λ[2, 1]`**
+    (following `@Yonoha`'s route in `higher-topos-theory#1951#issuecomment-8045519342`):
+   - `spacesHorn21_unconditional_proposition_5_5_3_17` proves `¬ (Λ[2, 1] : SSet.{1}).Quasicategory`
+     (`not_quasicategory_horn_two_one`) together with **both** printed Clauses (1) and (2)
+     unconditionally for `snd spaces.{0} Λ[2, 1]` via `proposition_5_5_3_17_snd_horn_two_one`.
+   - `spacesHorn21_edge_intersection_strict` gives a moving edge-intersection discriminator on
+     the actual edges `0 → 1` and `1 → 2` of `Λ[2, 1]`.
 
 3. **Negative controls**:
    - `not_isAccessibleLocalization_empty_spaces`: the empty object property on `spaces.{0}` is
@@ -166,7 +176,7 @@ theorem spacesInterval_strict_properness :
     rw [Category.id_comp] at h1
     exact not_isCartesianEdge_emptyToPoint_toPoint h1
 
-/-! ### Part 2: Unconditional Clauses (1) and (2) over the non-quasicategory `S = Λ[2, 0]` -/
+/-! ### Part 2: Unconditional Clauses (1) and (2) over the non-simplex walking-span quasicategory `S = Λ[2, 0]` -/
 
 /-- The 3-element walking-span partial order `{bot < left, bot < right}` whose nerve is isomorphic
 to the horn `Λ[2, 0]`. -/
@@ -296,8 +306,8 @@ abbrev pSpacesHorn20 : spaces.{0} ⊗ (Λ[2, 0] : SSet.{1}) ⟶ Λ[2, 0] :=
   snd spaces.{0} (Λ[2, 0] : SSet.{1})
 
 /-- **Unconditional HTT Proposition 5.5.3.17 on `snd spaces.{0} Λ[2, 0]`**:
-over the non-quasicategory base `Λ[2, 0]`, both literal Clause (1) (`IsIndAccessible ∧
-AdmitsSmallColimits`) and literal Clause (2) (`IsAccessibleLocalization` and
+over the non-simplex walking-span quasicategory `Λ[2, 0]`, both literal Clause (1)
+(`IsIndAccessible ∧ AdmitsSmallColimits`) and literal Clause (2) (`IsAccessibleLocalization` and
 `IsStronglyReflectiveSubcategory`) hold with zero upstream hypotheses. -/
 theorem spacesHorn20_unconditional_proposition_5_5_3_17 :
     PresentableFibrations.IsPresentableFibration.{0, 1} pSpacesHorn20 ∧
@@ -390,6 +400,106 @@ theorem spacesHorn20_edge_intersection_strict :
     have h02 := h horn20Edge02
     rw [← Category.assoc, horn20Edge02_comp_halfCollapse, Category.id_comp] at h02
     exact not_isCartesianEdge_emptyToPoint_toPoint h02
+
+/-! ### Part 2b: Unconditional Clauses (1) and (2) over the genuine non-quasicategory `S = Λ[2, 1]` -/
+
+/-- The product presentable fibration `spaces.{0} ⊗ Λ[2, 1] ⟶ Λ[2, 1]` over the genuine
+non-quasicategory inner horn `Λ[2, 1]`. -/
+abbrev pSpacesHorn21 : spaces.{0} ⊗ (Λ[2, 1] : SSet.{1}) ⟶ Λ[2, 1] :=
+  snd spaces.{0} (Λ[2, 1] : SSet.{1})
+
+/-- **Unconditional HTT Proposition 5.5.3.17 on `snd spaces.{0} Λ[2, 1]`** (following `@Yonoha`'s
+route in `higher-topos-theory#1951#issuecomment-8045519342`): `Λ[2, 1]` is genuinely NOT a
+quasicategory (`not_quasicategory_horn_two_one`), yet both literal Clause (1) (`IsIndAccessible ∧
+AdmitsSmallColimits`) and literal Clause (2) (`IsAccessibleLocalization` and
+`IsStronglyReflectiveSubcategory`) hold unconditionally for `pSpacesHorn21`. -/
+theorem spacesHorn21_unconditional_proposition_5_5_3_17 :
+    ¬ (Λ[2, 1] : SSet.{1}).Quasicategory ∧
+      PresentableFibrations.IsPresentableFibration.{0, 1} pSpacesHorn21 ∧
+      (IsIndAccessible.{0} (sectionSpace pSpacesHorn21 (𝟙 (Λ[2, 1] : SSet.{1}))) ∧
+        AdmitsSmallColimits.{0, 1} (sectionSpace pSpacesHorn21 (𝟙 (Λ[2, 1] : SSet.{1})))) ∧
+      IsAccessibleLocalization.{0} (cartesianSectionsProperty pSpacesHorn21) ∧
+      IsStronglyReflectiveSubcategory.{0, 1} (cartesianSectionsProperty pSpacesHorn21) :=
+  ⟨not_quasicategory_horn_two_one,
+    proposition_5_5_3_17_snd_horn_two_one isPresentableQuasicategory_spaces⟩
+
+/-- The `0 → 1` face edge of the inner horn `Λ[2, 1]`. -/
+def horn21Edge01 : (Δ[1] : SSet.{1}) ⟶ Λ[2, 1] :=
+  Subcomplex.lift (stdSimplex.δ (2 : Fin 3)) (by
+    rintro d _ ⟨x, rfl⟩
+    rw [SSet.horn_obj]
+    intro hEq
+    have hmem : (2 : Fin 3) ∈
+        Set.range (stdSimplex.objEquiv ((stdSimplex.δ (2 : Fin 3)).app d x)).toOrderHom ∪ {1} :=
+      hEq ▸ Set.mem_univ 2
+    rcases hmem with ⟨j, hj⟩ | h1
+    · exact Fin.succAbove_ne 2 _ hj
+    · exact (by decide : (2 : Fin 3) ≠ 1) h1)
+
+/-- The `1 → 2` face edge of the inner horn `Λ[2, 1]`. -/
+def horn21Edge12 : (Δ[1] : SSet.{1}) ⟶ Λ[2, 1] :=
+  Subcomplex.lift (stdSimplex.δ (0 : Fin 3)) (by
+    rintro d _ ⟨x, rfl⟩
+    rw [SSet.horn_obj]
+    intro hEq
+    have hmem : (0 : Fin 3) ∈
+        Set.range (stdSimplex.objEquiv ((stdSimplex.δ (0 : Fin 3)).app d x)).toOrderHom ∪ {1} :=
+      hEq ▸ Set.mem_univ 0
+    rcases hmem with ⟨j, hj⟩ | h1
+    · exact Fin.succAbove_ne 0 _ hj
+    · exact (by decide : (0 : Fin 3) ≠ 1) h1)
+
+/-- Simplicial map `Λ[2, 1] ⟶ Δ[1]` collapsing `0 → 1` to `0` and sending `1 → 2` to `0 → 1`. -/
+def horn21HalfCollapse : (Λ[2, 1] : SSet.{1}) ⟶ Δ[1] :=
+  (horn 2 1).ι ≫ collapse01
+
+private theorem horn21Edge01_comp_halfCollapse :
+    horn21Edge01 ≫ horn21HalfCollapse = SSet.const (stdSimplex.obj₀Equiv.symm 0) := by
+  have hι : horn21Edge01 ≫ (horn 2 1).ι = stdSimplex.δ (2 : Fin 3) := by ext d x; rfl
+  rw [horn21HalfCollapse, ← Category.assoc, hι]
+  apply SSet.yonedaEquiv.injective
+  apply stdSimplex.objEquiv.injective
+  apply SimplexCategory.Hom.ext; apply OrderHom.ext; funext i
+  fin_cases i <;> rfl
+
+private theorem horn21Edge12_comp_halfCollapse :
+    horn21Edge12 ≫ horn21HalfCollapse = 𝟙 (Δ[1] : SSet.{1}) := by
+  have hι : horn21Edge12 ≫ (horn 2 1).ι = stdSimplex.δ (0 : Fin 3) := by ext d x; rfl
+  rw [horn21HalfCollapse, ← Category.assoc, hι]
+  apply SSet.yonedaEquiv.injective
+  apply stdSimplex.objEquiv.injective
+  apply SimplexCategory.Hom.ext; apply OrderHom.ext; funext i
+  fin_cases i <;> rfl
+
+/-- **Moving edge-intersection discriminator on the genuine non-quasicategory `Λ[2, 1]`**:
+the constant section at `onePointSpace` lies in `cartesianSectionsProperty`, while the half-constant
+section `horn21HalfCollapse ≫ emptyToPointMap` lies in `edgeCartesianProperty _ horn21Edge01` yet
+fails `cartesianSectionsProperty` (because it restricts to `emptyToPointMap` on `horn21Edge12`). -/
+theorem spacesHorn21_edge_intersection_strict :
+    cartesianSectionsProperty pSpacesHorn21
+        (HomotopyCategory.mk (sectionOfDiagram (SSet.const (spaces.ofKan onePointSpace.{0})))) ∧
+      edgeCartesianProperty pSpacesHorn21 horn21Edge01
+        (HomotopyCategory.mk (sectionOfDiagram (horn21HalfCollapse ≫ emptyToPointMap))) ∧
+      ¬ cartesianSectionsProperty pSpacesHorn21
+          (HomotopyCategory.mk (sectionOfDiagram (horn21HalfCollapse ≫ emptyToPointMap))) := by
+  refine ⟨?_, ?_, ?_⟩
+  · rw [sectionOfDiagram_mem_cartesian_iff]
+    intro e
+    rw [SSet.comp_const]
+    exact (MarkedSSet.isCartesianFibration_toPoint spaces.{0}).isCartesianEdge_const _
+  · change IsCartesianEdge pSpacesHorn21
+      (horn21Edge01 ≫ (strictSectionVertexEquiv pSpacesHorn21 (𝟙 _)
+        (sectionOfDiagram (horn21HalfCollapse ≫ emptyToPointMap))).val)
+    rw [sectionOfDiagram, Equiv.apply_symm_apply,
+      (MarkedSSet.isCartesianFibration_toPoint spaces.{0}).isCartesianEdge_iff_of_isPullback
+        (isPullback_snd_spaces (Λ[2, 1] : SSet.{1})),
+      Category.assoc, lift_fst, ← Category.assoc, horn21Edge01_comp_halfCollapse, SSet.const_comp]
+    exact (MarkedSSet.isCartesianFibration_toPoint spaces.{0}).isCartesianEdge_const _
+  · rw [sectionOfDiagram_mem_cartesian_iff]
+    intro h
+    have h12 := h horn21Edge12
+    rw [← Category.assoc, horn21Edge12_comp_halfCollapse, Category.id_comp] at h12
+    exact not_isCartesianEdge_emptyToPoint_toPoint h12
 
 /-! ### Part 3: Negative controls -/
 
