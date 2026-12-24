@@ -8,7 +8,6 @@ import HigherToposTheory.Chapter6.ArrowPullbacks
 import HigherToposTheory.Chapter7.SheafLimits
 import LeanFormalizations.Quasicategories.ArrowHomotopyFull
 import LeanFormalizations.Quasicategories.HomotopyCategoryEdges
-import all HigherToposTheory.Chapter5.SpacesCotensorPoints
 import all HigherToposTheory.Chapter6.SliceConnectivity
 import all HigherToposTheory.Chapter7.EffectiveEpimorphismLocalSections
 
@@ -46,13 +45,14 @@ The argument does not use sheafification.
 - `IsNConnective.exists_cover_boundary_extension`: the same with an open cover.
 - `HasTrivialHomotopyGroup.exists_local_boundary_filler`: in one degree, from the vanishing of one
   homotopy group.
-- `sphereEvaluation`: the evaluation at the last vertex of a cone over a constant sphere, in the
-  form used by `HasTrivialHomotopyGroup.exists_sphereEvaluation_comp_eq`.
-- `simplicialLeftConeLeg_boundaryLastVertex`: the same edge as a leg of the cone, in the form used
-  by `mapπ₀_eval_conePointClass`.
+- `simplicialLeftConeLeg_boundaryLastVertex`: the evaluation `sphereEvaluation` at the last vertex
+  as a leg of the cone, in the form used by `mapπ₀_eval_conePointClass`.
 - `isCartesianFibration_arrowTarget_sheavesOfSpace_spaces`: `Shv(X)` has pullbacks.
 - `mapπ₀_sheafSectionsMap_comp`, `mapπ₀_sheafSectionsRestriction_comp`: the maps on path components
   of sections are functorial.
+- `simplicialMapClasses_map_sheafSectionsRestriction_comp`: for a sheaf of spaces `F`, the maps
+  induced by restriction on homotopy classes of maps `∂Δ[j + 1] ⟶ F(V)` compose as restrictions
+  do. The restriction maps of `F` themselves compose only up to homotopy.
 
 The space `X` is in `Type (u + 1)`, as for the other results on `Shv(X)` with coefficients
 `spaces.{u}`.
@@ -73,54 +73,11 @@ namespace HigherToposTheory
 
 noncomputable section
 
-/-! ### Evaluation of a cone over a constant sphere -/
-
-section Evaluation
-
-variable {C : SSet.{v}} {x : C _⦋0⦌} {n : ℕ}
-
-private theorem δ_one_sphereEvaluationEdge (n : ℕ) :
-    stdSimplex.δ 1 ≫ sphereEvaluationEdge.{v} n = simplicialJoinInl _ _ := by
-  rw [sphereEvaluationEdge]
-  refine (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _)
-    ((Iso.comp_inv_eq _).2 joinPoints_src.symm)).trans ?_)
-  exact (simplicialJoinInl_naturality _ _).trans (Category.id_comp _)
-
-private theorem δ_zero_sphereEvaluationEdge (n : ℕ) :
-    stdSimplex.δ 0 ≫ sphereEvaluationEdge.{v} n =
-      SSet.const (boundaryLastVertex n) ≫ simplicialJoinInr _ _ := by
-  rw [sphereEvaluationEdge]
-  refine (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _)
-    ((Iso.comp_inv_eq _).2 joinPoints_tgt.symm)).trans ?_)
-  exact simplicialJoinInr_naturality _ _
-
-/-- Let `q` be a cone over the constant diagram with value `x` on the sphere `∂Δ[n + 1]`. This is
-the edge from its apex to `x` given by the last vertex of the sphere. If `q` is a limit cone, it is
-the evaluation of the cotensor of `x` by the sphere at the base point. -/
-def sphereEvaluation (q : simplicialJoin (Δ[0] : SSet.{v}) (∂Δ[n + 1] : SSet.{v}) ⟶ C)
-    (hq : simplicialJoinInr _ _ ≫ q = SSet.const x) :
-    Edge (SSet.yonedaEquiv (simplicialJoinInl _ _ ≫ q)) x :=
-  Edge.mk (SSet.yonedaEquiv (sphereEvaluationEdge n ≫ q))
-    (by rw [← stdSimplex.yonedaEquiv_δ_comp, ← Category.assoc, δ_one_sphereEvaluationEdge])
-    (by rw [← stdSimplex.yonedaEquiv_δ_comp, ← Category.assoc, δ_zero_sphereEvaluationEdge,
-      Category.assoc, hq, SSet.comp_const, SSet.yonedaEquiv_const])
-
-/-- The evaluation is the restriction of the cone along `sphereEvaluationEdge`. This is the
-hypothesis on the evaluation in `HasTrivialHomotopyGroup.exists_sphereEvaluation_comp_eq`. -/
-@[simp]
-theorem yonedaEquiv_symm_sphereEvaluation_edge
-    (q : simplicialJoin (Δ[0] : SSet.{v}) (∂Δ[n + 1] : SSet.{v}) ⟶ C)
-    (hq : simplicialJoinInr _ _ ≫ q = SSet.const x) :
-    SSet.yonedaEquiv.symm (sphereEvaluation q hq).edge = sphereEvaluationEdge n ≫ q :=
-  Equiv.symm_apply_apply _ _
-
 /-- The leg of a cone over the sphere at its last vertex is the edge used in the definition of the
 homotopy groups. So `mapπ₀_eval_conePointClass` applies to the evaluation at the base point. -/
 theorem simplicialLeftConeLeg_boundaryLastVertex (n : ℕ) :
     simplicialLeftConeLeg.{u} (boundaryLastVertex n) = sphereEvaluationEdge n := by
   rfl
-
-end Evaluation
 
 variable {X : Type (u + 1)} [TopologicalSpace X]
 
@@ -233,6 +190,29 @@ private theorem eval_sphereClass {ev : Edge a F}
 
 end Classes
 
+/-- **Restriction of sphere classes is functorial.** For a sheaf of spaces `F`, restricting a
+homotopy class of maps `∂Δ[j + 1] ⟶ F(U)` first to `V` and then to `W` gives its restriction to
+`W`. The classes are the path components of the sections of the cotensor of `F` by the sphere, on
+which the restriction maps compose. -/
+theorem simplicialMapClasses_map_sheafSectionsRestriction_comp
+    {F : (sheavesOfSpace X spaces.{u} : SSet.{u + 1}) _⦋0⦌} (j : ℕ) {U V W : Opens X}
+    (hWV : W ≤ V) (hVU : V ≤ U)
+    (γ : (simplicialMapClasses (∂Δ[j + 1] : SSet.{u})).obj (sheafSections F U)) :
+    (simplicialMapClasses (∂Δ[j + 1] : SSet.{u})).map (sheafSectionsRestriction F hWV)
+        ((simplicialMapClasses (∂Δ[j + 1] : SSet.{u})).map (sheafSectionsRestriction F hVU) γ) =
+      (simplicialMapClasses (∂Δ[j + 1] : SSet.{u})).map
+        (sheafSectionsRestriction F (hWV.trans hVU)) γ := by
+  let : FunctorToTypes.Small.{u} (∂Δ[j + 1] : SSet.{u + 1}) := fun _ ↦ inferInstance
+  obtain ⟨q, hF, hlim, -⟩ := exists_limitDiagram_sheavesOfSpace_spaces
+    (SSet.const F : (∂Δ[j + 1] : SSet.{u + 1}) ⟶ (sheavesOfSpace X spaces.{u} : SSet.{u + 1}))
+  let a := SSet.yonedaEquiv (simplicialJoinInl _ _ ≫ q)
+  have ha : simplicialLeftConePoint.app _ ≫ q = SSet.const a := by
+    apply SSet.yonedaEquiv.injective
+    exact (SSet.yonedaEquiv_const a).symm
+  obtain ⟨c, rfl⟩ := sphereClass_surjective q ha hF hlim U γ
+  rw [← sphereClass_restriction, ← sphereClass_restriction, ← sphereClass_restriction,
+    mapπ₀_sheafSectionsRestriction_comp]
+
 /-- **Local fillers from a trivial homotopy group.** Let `F` be a sheaf of spaces on `X` whose
 homotopy group in degree `j` is trivial, and let `g` be a map from `∂Δ[j + 1]` to the Kan complex
 `F(V)`. Then every point `x` of `V` has an open neighborhood `W ⊆ V` such that the restriction of
@@ -260,24 +240,18 @@ theorem HasTrivialHomotopyGroup.exists_local_boundary_filler {j : ℕ}
         (simplicialMapClass (SSet.const y)) =
           simplicialMapClass (SSet.const ((sheafSectionsRestriction F h).app (op ⦋0⦌) y)) := by
     rw [simplicialMapClasses_map_class, SSet.const_comp]
-  have res_res {U V W : Opens X} (hWV : W ≤ V) (hVU : V ≤ U) (c : π₀ (sheafSections a U)) :
-      (simplicialMapClasses (∂Δ[j + 1] : SSet.{u})).map (sheafSectionsRestriction F hWV)
-        ((simplicialMapClasses (∂Δ[j + 1] : SSet.{u})).map (sheafSectionsRestriction F hVU)
-          (cl U c)) = (simplicialMapClasses (∂Δ[j + 1] : SSet.{u})).map
-            (sheafSectionsRestriction F (hWV.trans hVU)) (cl U c) := by
-    rw [← sphereClass_restriction q ha hF, ← sphereClass_restriction q ha hF,
-      ← sphereClass_restriction q ha hF, mapπ₀_sheafSectionsRestriction_comp]
   obtain ⟨φ, hφ⟩ := exists_edge_skyscraperSheaf a x (ULift.{u} Prop) (fun V _ c ↦ ⟨P V c⟩) (by
     intro V U hVU hx c
     refine congrArg ULift.up (propext ⟨?_, ?_⟩)
     · rintro ⟨W, hWV, y, hxW, hy⟩
       refine ⟨W, hWV.trans hVU, y, hxW, ?_⟩
-      rw [← res_res hWV hVU, ← hy]
+      rw [← simplicialMapClasses_map_sheafSectionsRestriction_comp j hWV hVU, ← hy]
       exact congrArg _ (sphereClass_restriction q ha hF hVU c).symm
     · rintro ⟨W, hWU, y, hxW, hy⟩
       refine ⟨W ⊓ V, inf_le_right, _, ⟨hxW, hx⟩, Eq.trans ?_ (map_const inf_le_left y)⟩
-      rw [← hy, res_res inf_le_left hWU]
-      exact (congrArg _ (sphereClass_restriction q ha hF hVU c)).trans (res_res _ _ _))
+      rw [← hy, simplicialMapClasses_map_sheafSectionsRestriction_comp j inf_le_left hWU]
+      exact (congrArg _ (sphereClass_restriction q ha hF hVU c)).trans
+        (simplicialMapClasses_map_sheafSectionsRestriction_comp j _ _ _))
   obtain ⟨χ, hχ⟩ := h.exists_sphereEvaluation_comp_eq
     isCartesianFibration_arrowTarget_sheavesOfSpace_spaces isFinal_openSubterminal_top hF hlim hev
     (isTruncatedObject_skyscraperSheaf x (ULift.{u} Prop)) (homMk φ)

@@ -6,15 +6,10 @@ public import HigherToposTheory.Chapter7.EffectiveEpimorphismLocalSections
 
 import HigherToposTheory.Chapter1.SimplicialJoinMonomorphisms
 import HigherToposTheory.Chapter2.LowKanTruncation
-import HigherToposTheory.Chapter4.FilteredDiagramSimplices
-import HigherToposTheory.Chapter4.NerveHomotopyTheorems
-import HigherToposTheory.Chapter4.OrdinaryQuillenTheoremA
 import HigherToposTheory.Chapter4.FullSubcategoryFactorization
 import HigherToposTheory.Chapter6.SubterminalSpaceDiagrams
-import LeanFormalizations.Quasicategories.ArrowHomotopyFull
-import LeanFormalizations.Quasicategories.HomotopyCategoryEdges
+import HigherToposTheory.Chapter7.PosetConeCofinality
 import all HigherToposTheory.Chapter5.DiagramsIntoTruncated
-import all HigherToposTheory.Chapter7.CoherentSpaceSheaves
 import all HigherToposTheory.Chapter7.EffectiveEpimorphismLocalSections
 
 /-!
@@ -41,7 +36,6 @@ the morphisms into it.
   (`mapπ₀_sheafSectionsMap_restriction`), so the homotopy classes are the compatible families.
 - `isLimitDiagram_posetCone_of_monotone`: a criterion for the sheaf condition of a diagram pulled
   back along a monotone map.
-- `functionSpaceEdgeValue_naturality`: the values of a morphism of diagrams are natural.
 
 ## The sheaf condition
 
@@ -82,46 +76,12 @@ theorem isLimitDiagram_posetCone_of_monotone (f : P →o P') {C : SSet.{v}} [C.Q
     (hdir : ∀ b ≤ f u, ∀ a₁ ≤ u, ∀ a₂ ≤ u, Q a₁ → Q a₂ → b ≤ f a₁ → b ≤ f a₂ →
       ∃ a, a ≤ a₁ ∧ a ≤ a₂ ∧ Q a ∧ b ≤ f a) :
     IsLimitDiagram (posetCone Q u ≫ nerveMap f.monotone.functor.op ≫ F) := by
-  let G : (posetSubBelow Q u)ᵒᵖ ⥤ (posetSubBelow (· ≤ f u) (f u))ᵒᵖ :=
-    (show Monotone fun a : posetSubBelow Q u ↦
-      (⟨f a.1, f.monotone a.2.1, f.monotone a.2.1⟩ : posetSubBelow (· ≤ f u) (f u)) from
-        fun _ _ h ↦ f.monotone h).functor.op
-  have hG : IsCofinal (nerveMap G.op) := by
-    refine (isCofinal_nerveMap_iff _).2 fun d ↦ ?_
-    let b := d.unop.unop
-    -- The comma category is the set of all `a ≤ u` with `Q a` and `b ≤ f a`.
-    let elt (a : P) (h : a ≤ u ∧ Q a) (hb : b.1 ≤ f a) : StructuredArrow d G.op :=
-      StructuredArrow.mk (Y := op (op (⟨a, h⟩ : posetSubBelow Q u)))
-        (show d.unop.unop ⟶ (G.obj (op ⟨a, h⟩)).unop from homOfLE hb).op.op
-    have hb (s : StructuredArrow d G.op) : b.1 ≤ f s.right.unop.unop.1 := leOfHom s.hom.unop.unop
-    let hom {s t : StructuredArrow d G.op} (h : s.right.unop.unop.1 ≤ t.right.unop.unop.1) :
-        s ⟶ t :=
-      StructuredArrow.homMk (show s.right.unop.unop ⟶ t.right.unop.unop from homOfLE h).op.op
-        (Subsingleton.elim _ _)
-    have : IsCofiltered (StructuredArrow d G.op) :=
-      { nonempty := by
-          obtain ⟨a, ha, hQ, h⟩ := hne b.1 b.2.1
-          exact ⟨elt a ⟨ha, hQ⟩ h⟩
-        cone_objs s t := by
-          obtain ⟨a, h₁, h₂, hQ, h⟩ := hdir b.1 b.2.1 _ s.right.unop.unop.2.1 _
-            t.right.unop.unop.2.1 s.right.unop.unop.2.2 t.right.unop.unop.2.2 (hb s) (hb t)
-          exact ⟨elt a ⟨h₁.trans s.right.unop.unop.2.1, hQ⟩ h, hom h₁, hom h₂, trivial⟩
-        cone_maps s t f g := ⟨s, 𝟙 s, StructuredArrow.hom_ext _ _ (Subsingleton.elim _ _)⟩ }
-    exact (isWeaklyContractible_nerve_op_iff _).1 isWeaklyContractible_nerve_of_isFiltered
-  have hc : simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{v}) ×ₘ nerveMap G) ≫
-      posetCone (· ≤ f u) (f u) = posetCone Q u ≫ nerveMap f.monotone.functor.op := by
-    apply nerve_join_hom_ext
-    · intro y
-      rw [← Category.assoc, joinInl_map, Category.id_comp, posetCone_inl, posetCone_inl_assoc,
-        SSet.const_comp]
-      exact congrArg (fun z ↦ (SSet.const z : (Δ[0] : SSet.{v}) ⟶ _).app (op ⦋0⦌) y)
-        (ComposableArrows.ext₀ rfl)
-    · intro y
-      rw [← Category.assoc, joinInr_map, Category.assoc, posetCone_inr, posetCone_inr_assoc]
-      exact ComposableArrows.ext₀ rfl
-  rw [← Category.assoc, ← hc, Category.assoc]
-  exact (isLimitDiagram_restrict_iff_of_op_cofinal (isCofinal_op_nerveMap_of_isCofinal_op G hG)
-    (posetCone (· ≤ f u) (f u) ≫ F)).1 (isLimitDiagram_posetCone_of_mem F le_rfl)
+  refine (isLimitDiagram_posetCone_comp_iff f F (Q' := (· ≤ f u)) (fun _ h _ ↦ f.monotone h)
+    fun b hb _ ↦ ⟨?_, .inr fun a₁ h₁ a₂ h₂ ↦ ?_⟩).2 (isLimitDiagram_posetCone_of_prop F le_rfl)
+  · obtain ⟨a, ha, h⟩ := hne b hb
+    exact ⟨a, ha, h⟩
+  · obtain ⟨a, ha₁, ha₂, h⟩ := hdir b hb a₁ h₁.1 a₂ h₂.1 h₁.2.1 h₂.2.1 h₁.2.2 h₂.2.2
+    exact ⟨a, ⟨ha₁.trans h₁.1, h⟩, ha₁, ha₂⟩
 
 /-- The cone over any set of elements below `u` is a limit if all values of the diagram on
 elements below `u` are final. -/
@@ -301,99 +261,6 @@ theorem skyscraperSectionsEquiv_restriction (x : X) (A : Type u) {V U : Opens X}
       skyscraperSectionsEquiv x A U c ⟨h hx.down⟩ :=
   congrFun (discreteSpacesDiagramπ₀Equiv_map (F := skyscraperPresheaf x A)
     (sheafDiagram_sheafOfDiagram _ _) (homOfLE h).op c) hx
-
-section Cylinder
-
-open scoped MonoidalCategory
-
-/-- A map `K ⊗ Δ[1] ⟶ C` restricts to a commutative square in the homotopy category of `C` over
-each edge of `K`. -/
-private theorem homMk_comp_eq_of_cylinder {K C : SSet.{v}} {a b : K ⟶ C}
-    (H : K ⊗ (Δ[1] : SSet.{v}) ⟶ C)
-    (ha : K ◁ stdSimplex.δ 1 ≫ H = CartesianMonoidalCategory.fst _ _ ≫ a)
-    (hb : K ◁ stdSimplex.δ 0 ≫ H = CartesianMonoidalCategory.fst _ _ ≫ b)
-    {x y : K _⦋0⦌} (e : SSet.Edge x y)
-    {vx : SSet.Edge (a.app (op ⦋0⦌) x) (b.app (op ⦋0⦌) x)}
-    {vy : SSet.Edge (a.app (op ⦋0⦌) y) (b.app (op ⦋0⦌) y)}
-    (hx : H.app (op ⦋1⦌) (K.σ 0 x, SSet.yonedaEquiv (𝟙 _)) = vx.edge)
-    (hy : H.app (op ⦋1⦌) (K.σ 0 y, SSet.yonedaEquiv (𝟙 _)) = vy.edge) :
-    HomotopyCategory.homMk (e.map a) ≫ HomotopyCategory.homMk vy =
-      HomotopyCategory.homMk vx ≫ HomotopyCategory.homMk (e.map b) := by
-  let ι : (Δ[1] : SSet.{v}) _⦋1⦌ := SSet.yonedaEquiv (𝟙 _)
-  have hend (i : Fin 2) (g : K ⟶ C)
-      (hg : K ◁ stdSimplex.δ i ≫ H = CartesianMonoidalCategory.fst _ _ ≫ g) (s : K _⦋1⦌) :
-      H.app (op ⦋1⦌) (s, (Δ[1] : SSet.{v}).σ 0 ((Δ[1] : SSet.{v}).δ i ι)) =
-        g.app (op ⦋1⦌) s := by
-    let pt : (K ⊗ (Δ[0] : SSet.{v}) : SSet.{v}) _⦋1⦌ :=
-      (s, (Δ[0] : SSet.{v}).σ 0 (stdSimplex.obj₀Equiv.symm 0))
-    have hpt : ((s, (Δ[1] : SSet.{v}).σ 0 ((Δ[1] : SSet.{v}).δ i ι)) :
-        (K ⊗ (Δ[1] : SSet.{v}) : SSet.{v}) _⦋1⦌) = (K ◁ stdSimplex.δ i).app (op ⦋1⦌) pt := by
-      refine Prod.ext rfl (stdSimplex.ext _ _ fun j ↦ ?_)
-      fin_cases i <;> fin_cases j <;> rfl
-    exact (congrArg (H.app (op ⦋1⦌)) hpt).trans
-      (ConcreteCategory.congr_hom (congr_app hg (op ⦋1⦌)) pt)
-  let T₁ : (K ⊗ (Δ[1] : SSet.{v}) : SSet.{v}) _⦋2⦌ := (K.σ 1 e.edge, (Δ[1] : SSet.{v}).σ 0 ι)
-  let T₂ : (K ⊗ (Δ[1] : SSet.{v}) : SSet.{v}) _⦋2⦌ := (K.σ 0 e.edge, (Δ[1] : SSet.{v}).σ 1 ι)
-  have h₁₂ : C.δ 2 (H.app _ T₁) = (e.map a).edge :=
-    (SSet.δ_naturality_apply H 2 T₁).symm.trans ((congrArg (H.app _) (Prod.ext
-      (SSet.δ_comp_σ_succ_apply (i := (1 : Fin 2)) e.edge)
-      (SSet.δ_comp_σ_of_gt_apply (i := (1 : Fin 2)) (j := 0) (by decide) ι))).trans
-        (hend 1 a ha e.edge))
-  have h₁₀ : C.δ 0 (H.app _ T₁) = vy.edge :=
-    (SSet.δ_naturality_apply H 0 T₁).symm.trans ((congrArg (H.app _) (Prod.ext
-      ((SSet.δ_comp_σ_of_le_apply (i := (0 : Fin 2)) (j := 0) (by decide) e.edge).trans
-        (congrArg (K.σ 0) e.tgt_eq))
-      (SSet.δ_comp_σ_self_apply (i := (0 : Fin 2)) ι))).trans hy)
-  have h₂₂ : C.δ 2 (H.app _ T₂) = vx.edge :=
-    (SSet.δ_naturality_apply H 2 T₂).symm.trans ((congrArg (H.app _) (Prod.ext
-      ((SSet.δ_comp_σ_of_gt_apply (i := (1 : Fin 2)) (j := 0) (by decide) e.edge).trans
-        (congrArg (K.σ 0) e.src_eq))
-      (SSet.δ_comp_σ_succ_apply (i := (1 : Fin 2)) ι))).trans hx)
-  have h₂₀ : C.δ 0 (H.app _ T₂) = (e.map b).edge :=
-    (SSet.δ_naturality_apply H 0 T₂).symm.trans ((congrArg (H.app _) (Prod.ext
-      (SSet.δ_comp_σ_self_apply (i := (0 : Fin 2)) e.edge)
-      (SSet.δ_comp_σ_of_le_apply (i := (0 : Fin 2)) (j := 0) (by decide) ι))).trans
-        (hend 0 b hb e.edge))
-  have h₁ : C.δ 1 (H.app _ T₁) = C.δ 1 (H.app _ T₂) :=
-    (SSet.δ_naturality_apply H 1 T₁).symm.trans ((congrArg (H.app _) (Prod.ext
-      ((SSet.δ_comp_σ_self_apply (i := (1 : Fin 2)) e.edge).trans
-        (SSet.δ_comp_σ_succ_apply (i := (0 : Fin 2)) e.edge).symm)
-      ((SSet.δ_comp_σ_succ_apply (i := (0 : Fin 2)) ι).trans
-        (SSet.δ_comp_σ_self_apply (i := (1 : Fin 2)) ι).symm))).trans
-          (SSet.δ_naturality_apply H 1 T₂))
-  let d : SSet.Edge (a.app (op ⦋0⦌) x) (b.app (op ⦋0⦌) y) :=
-    Edge.mk (C.δ 1 (H.app _ T₁))
-      ((SSet.δ_comp_δ_self_apply (i := (1 : Fin 2)) (H.app _ T₁)).trans
-        ((congrArg (C.δ 1) h₁₂).trans (e.map a).src_eq))
-      ((SSet.δ_comp_δ_self_apply (i := (0 : Fin 2)) (H.app _ T₁)).symm.trans
-        ((congrArg (C.δ 0) h₁₀).trans vy.tgt_eq))
-  exact (HomotopyCategory.homMk_comp_homMk (e₀₂ := d) (Edge.CompStruct.mk _ h₁₂ h₁₀ rfl)).trans
-    (HomotopyCategory.homMk_comp_homMk (e₀₂ := d) (Edge.CompStruct.mk _ h₂₂ h₂₀ h₁.symm)).symm
-
-/-- The values of a morphism of diagrams `a ⟶ b` are natural for the edges of the index. -/
-theorem functionSpaceEdgeValue_naturality {K C : SSet.{v}} {a b : K ⟶ C}
-    (h : SSet.Edge (functionSpaceVertexEquiv K C a) (functionSpaceVertexEquiv K C b))
-    {x y : K _⦋0⦌} (e : SSet.Edge x y) :
-    HomotopyCategory.homMk (e.map a) ≫ HomotopyCategory.homMk (functionSpaceEdgeValue h y) =
-      HomotopyCategory.homMk (functionSpaceEdgeValue h x) ≫ HomotopyCategory.homMk (e.map b) := by
-  have hend (i : Fin 2) (g : K ⟶ C) (hg : ((ihom K).obj C).δ i h.edge =
-      functionSpaceVertexEquiv K C g) :
-      K ◁ stdSimplex.δ i ≫ MonoidalClosed.uncurry (SSet.yonedaEquiv.symm h.edge) =
-        CartesianMonoidalCategory.fst _ _ ≫ g := by
-    rw [← MonoidalClosed.uncurry_natural_left, stdSimplex.δ_comp_yonedaEquiv_symm, hg,
-      uncurry_functionSpaceVertex]
-  have hval (z : K _⦋0⦌) : (MonoidalClosed.uncurry (SSet.yonedaEquiv.symm h.edge)).app (op ⦋1⦌)
-      (K.σ 0 z, SSet.yonedaEquiv (𝟙 _)) = (functionSpaceEdgeValue h z).edge := by
-    have h₂ := congrArg SSet.yonedaEquiv
-      (comp_evalAtVertex z (SSet.yonedaEquiv.symm h.edge))
-    rw [SSet.yonedaEquiv_comp, SSet.yonedaEquiv_comp, Equiv.apply_symm_apply] at h₂
-    have h₁ : ((K.σ 0 z, SSet.yonedaEquiv (𝟙 _)) : (K ⊗ (Δ[1] : SSet.{v}) : SSet.{v}) _⦋1⦌) =
-        SSet.yonedaEquiv (CartesianMonoidalCategory.lift (SSet.const z) (𝟙 _)) :=
-      Prod.ext (const_app_one (Y := Δ[1]) z (SSet.yonedaEquiv (𝟙 _))).symm rfl
-    exact (congrArg _ h₁).trans h₂.symm
-  exact homMk_comp_eq_of_cylinder _ (hend 1 a h.src_eq) (hend 0 b h.tgt_eq) e (hval x) (hval y)
-
-end Cylinder
 
 section Morphisms
 
