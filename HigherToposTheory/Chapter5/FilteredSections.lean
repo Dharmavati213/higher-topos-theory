@@ -1,6 +1,5 @@
 module
 
-import HigherToposTheory.Chapter6.SlicePresentability
 public import HigherToposTheory.Chapter2.InitialSectionEvaluation
 public import HigherToposTheory.Chapter3.CartesianCategoricalFibrationsArbitraryBase
 import all HigherToposTheory.Chapter3.CartesianCategoricalFibrationsArbitraryBase
@@ -67,14 +66,19 @@ open scoped Simplicial CategoryTheory.Prod
 
 universe u v
 
-namespace HigherToposTheory
+section StrongLeftInverseLifts
 
-namespace MarkedSSet
+open CategoryTheory Limits MonoidalCategory SSet MorphismProperty HomotopicalAlgebra
+open scoped Simplicial SSet.modelCategoryQuillen
+open LeanFormalizations.Quasicategories
+
+namespace HigherToposTheory.MarkedSSet
 
 variable {S : SSet.{u}}
 
-set_option backward.isDefEq.respectTransparency false in
-private theorem hasLift_of_strongLeftInverse
+/-- Descend a lift of a monomorphism along a comparison with a strong left inverse.
+The lift has the prescribed restriction and base map in the original Cartesian fibration. -/
+theorem hasLift_of_strongLeftInverse
     {X Y U V : SSet.{u}} {p : X ⟶ S} {q : Y ⟶ S} (hp : IsCartesianFibration p)
     (hq : IsCartesianFibration q)
     {f : MarkedSSetOver.mk (natural p hp) p ⟶ MarkedSSetOver.mk (natural q hq) q}
@@ -109,10 +113,17 @@ private theorem hasLift_of_strongLeftInverse
   exact CommSq.HasLift.mk'
     ⟨d.left.hom, congrArg (fun k ↦ k.left.hom) hd, congrArg Hom.hom (Over.w d)⟩
 
-end MarkedSSet
+
+end HigherToposTheory.MarkedSSet
+
+end StrongLeftInverseLifts
+
+namespace HigherToposTheory
 
 open Set in
-private theorem HasSharpCardinalBound.hasCardinalLT_setCardinalLT {κ τ : Cardinal.{u}}
+/-- Under the strict HTT power bound, all the subsets of size below `κ` of a
+type of size below `τ` form a family of size below `τ`. -/
+theorem HasSharpCardinalBound.hasCardinalLT_setCardinalLT {κ τ : Cardinal.{u}}
     [Fact τ.IsRegular] (h : HasSharpCardinalBound κ τ) (hlt : κ < τ)
     {X : Type u} (hX : HasCardinalLT X τ) :
     HasCardinalLT (CardinalDirectedPoset.SetCardinalLT κ X) τ := by
@@ -138,6 +149,10 @@ private theorem HasSharpCardinalBound.hasCardinalLT_setCardinalLT {κ τ : Cardi
     apply Subtype.ext
     exact (f.surjective.range_comp Subtype.val).trans Subtype.range_coe
   exact (hasCardinalLT_sigma _ _ hIndex hMaps).of_surjective toSubset hs
+
+end HigherToposTheory
+
+namespace HigherToposTheory
 
 open MarkedSSet in
 set_option backward.isDefEq.respectTransparency false in
@@ -1504,6 +1519,30 @@ end
 open LeanFormalizations.Quasicategories (oppositeVertexFiberIso oppositeVertexFiberIso_hom_fst)
 
 section
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem exists_colimitDiagram_of_categoricalEquivalences {D C E : SSet.{u}}
+    [C.Quasicategory] [E.Quasicategory] {f : C ⟶ E} (hf : categoricalEquivalences f)
+    (h : ∀ a : D ⟶ C, ∃ c : simplicialRightCone D ⟶ C,
+      simplicialRightConeDiagram.app D ≫ c = a ∧ IsColimitDiagram c) (a : D ⟶ E) :
+    ∃ c : simplicialRightCone D ⟶ E,
+      simplicialRightConeDiagram.app D ≫ c = a ∧ IsColimitDiagram c := by
+  obtain ⟨W, hW, _, r, t, _, _, hr, ht⟩ := hf.exists_brownFactorization
+  let : W.Quasicategory := hW
+  have sa : CommSq (Subcomplex.isInitialBot.to W) (⊥ : D.Subcomplex).ι t a :=
+    ⟨Subcomplex.isInitialBot.hom_ext _ _⟩
+  obtain ⟨l⟩ := ((ht _ inferInstance).sq_hasLift sa).exists_lift
+  obtain ⟨c, hc, hcol⟩ := h (l.l ≫ r)
+  let : Mono (simplicialRightConeDiagram.app D) :=
+    LeanFormalizations.Quasicategories.mono_rightConeInclusion D
+  have sr : CommSq l.l (simplicialRightConeDiagram.app D) r c := ⟨hc.symm⟩
+  obtain ⟨m⟩ := ((hr _ (monomorphisms.infer_property _)).sq_hasLift sr).exists_lift
+  have hmr : IsColimitDiagram (m.l ≫ r) := m.fac_right.symm ▸ hcol
+  have hcm := (isColimitDiagram_comp_iff_of_categoricalEquivalences
+    (categoricalEquivalence_of_rlp_monomorphisms hr) m.l).1 hmr
+  exact ⟨m.l ≫ t, by rw [← Category.assoc, m.fac_left, l.fac_right],
+    (isColimitDiagram_comp_iff_of_categoricalEquivalences
+      (categoricalEquivalence_of_rlp_monomorphisms ht) m.l).2 hcm⟩
 
 /-- The map from the original base to the opposite of its chosen replacement. -/
 abbrev filteredSectionsReplacementBase {X B : SSet.{u}} (j : X.op ⟶ B) : X ⟶ B.op :=

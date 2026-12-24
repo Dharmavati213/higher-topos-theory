@@ -25,7 +25,8 @@ import LeanFormalizations.Quasicategories.RightConeSeparatedLabels
 import LeanFormalizations.Quasicategories.SuffixPointJoinHornPushout
 import LeanFormalizations.Quasicategories.SimplicialJoinQuasicategory
 import LeanFormalizations.InfinityCosmos.QuasicategoryPullbacks
-import all HigherToposTheory.Chapter5.CompactObjectsHomotopyPullbacks
+import HigherToposTheory.Chapter5.CompactDiagramObjectsRelative
+import HigherToposTheory.Chapter5.FilteredHomotopyPullbackColimits
 
 /-!
 # Cofinality of compact-generator presentations
@@ -594,11 +595,12 @@ when the source of its arrow satisfies the relative compactness test. -/
 theorem isWeaklyContractible_presentationArrowComma [C.Quasicategory]
     [FunctorToTypes.Small.{shape} J] {τ : Cardinal.{v}}
     (hJ : IsKappaFiltered J τ) (hc : IsColimitDiagram c)
-    (hcompact : IsSmallKappaCompact.{u, v, shape} (generatorArrowSource P x y₀) τ) :
+    (hcompact : IsKappaCompactObject.{u, v, shape} τ (SSet.yonedaEquiv (generatorArrowSource P x y₀))) :
     IsWeaklyContractible (presentationArrowComma P x d c hbase htip y₀) := by
   let : J.Quasicategory := hJ.1
   apply isWeaklyContractible_presentationArrowComma_of_geometric P x d c hbase htip y₀
-  exact (isColimitDiagram_corepresentingSpaces_iff (generatorArrowSource P x y₀) c).1 (hcompact hJ c hc)
+  exact (isColimitDiagram_corepresentingSpaces_iff (generatorArrowSource P x y₀) c).1
+    ((isKappaCompactObject_iff_corepresentingSpaces hcompact.1 _).1 hcompact hJ c hc)
 
 omit y y₀ in
 set_option backward.isDefEq.respectTransparency false in
@@ -607,7 +609,7 @@ the literal slice of those generators over its original apex. -/
 theorem isCofinal_joinCommaOfCone_of_smallCompact [C.Quasicategory] [FunctorToTypes.Small.{shape} J]
     {τ : Cardinal.{v}} (hJ : IsKappaFiltered J τ) (hc : IsColimitDiagram c)
     (hcompact : ∀ z : (Δ[0] : SSet.{u}) ⟶ (fullSubcategory C P : SSet.{u}),
-      IsSmallKappaCompact.{u, v, shape} (z ≫ (fullSubcategory C P).ι) τ) :
+      IsKappaCompactObject.{u, v, shape} τ (SSet.yonedaEquiv (z ≫ (fullSubcategory C P).ι))) :
     IsCofinal (joinCommaOfCone (fullSubcategory C P).ι x d c hbase htip) := by
   let : (joinComma (fullSubcategory C P).ι x).Quasicategory :=
     (SSet.quasicategory_and_isofibration_of_isPullback (IsPullback.of_hasPullback _ _)
@@ -616,8 +618,9 @@ theorem isCofinal_joinCommaOfCone_of_smallCompact [C.Quasicategory] [FunctorToTy
   intro s
   let a := (SSet.const s : Δ[0] ⟶ (joinComma (fullSubcategory C P).ι x))
   apply isWeaklyContractible_presentationArrowComma P x d c hbase htip a hJ hc
-  change IsSmallKappaCompact.{u, v, shape}
-    ((a ≫ (pullback.fst (simplicialOvercategoryProjection x) (fullSubcategory C P).ι)) ≫ simplicialOvercategoryProjection x) τ
+  change IsKappaCompactObject.{u, v, shape} τ (SSet.yonedaEquiv
+    ((a ≫ (pullback.fst (simplicialOvercategoryProjection x) (fullSubcategory C P).ι)) ≫
+      simplicialOvercategoryProjection x))
   rw [Category.assoc, pullback.condition, ← Category.assoc]
   exact hcompact (a ≫ pullback.snd _ _)
 
@@ -627,7 +630,7 @@ filtered stages and the exact original ambient cone. -/
 theorem canonicalSlice_of_smallCompactPresentation [C.Quasicategory] [FunctorToTypes.Small.{shape} J]
     {τ : Cardinal.{v}} (hJ : IsKappaFiltered J τ) (hc : IsColimitDiagram c)
     (hcompact : ∀ z : (Δ[0] : SSet.{u}) ⟶ (fullSubcategory C P : SSet.{u}),
-      IsSmallKappaCompact.{u, v, shape} (z ≫ (fullSubcategory C P).ι) τ) :
+      IsKappaCompactObject.{u, v, shape} τ (SSet.yonedaEquiv (z ≫ (fullSubcategory C P).ι))) :
     IsCofinal (joinCommaOfCone (fullSubcategory C P).ι x d c hbase htip) ∧
       IsColimitDiagram (joinCommaCone (fullSubcategory C P).ι x) := by
   have h := isCofinal_joinCommaOfCone_of_smallCompact P x d c hbase htip hJ hc hcompact

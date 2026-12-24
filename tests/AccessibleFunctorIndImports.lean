@@ -10,5 +10,4 @@ example : List Lean.Name :=
     ``smallGeneration_of_sharpRank, ``joinDiagramCommaEval,
     ``exists_smallFilteredPresentation_joinDiagramComma,
     ``exists_indExtension_of_smallModel_compactGeneratorFunctors,
-    ``exists_filteredDensityCone_printedIndYoneda,
     ``IsKappaAccessibleQuasicategoryOfInd.sharpRank_compactModel_and_generates]
