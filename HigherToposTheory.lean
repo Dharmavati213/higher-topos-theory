@@ -2044,3 +2044,5 @@ public import HigherToposTheory.Chapter5.TruncationReflection
 public import HigherToposTheory.Chapter5.TruncationReflectionUnits
 public import HigherToposTheory.Chapter5.TruncationReflectionComparison
 public import HigherToposTheory.Chapter5.PresentableTruncationComparison
+public import HigherToposTheory.Chapter3.CylinderLifting
+public import HigherToposTheory.Chapter5.FilteredFiberLifting
