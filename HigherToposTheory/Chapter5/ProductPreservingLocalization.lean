@@ -5,6 +5,7 @@ public import HigherToposTheory.Chapter4.KappaSmallColimits
 public import HigherToposTheory.Chapter5.Localizations
 public import HigherToposTheory.Chapter5.SiftedSimplicialSets
 public import HigherToposTheory.Chapter6.GeometricMorphismComposition
+public import HigherToposTheory.Chapter6.OrdinarySimplicialObjects
 import all HigherToposTheory.Chapter5.LocalizationMorphismColimits
 import all HigherToposTheory.Chapter5.PresheafSimplicialResolution
 import all HigherToposTheory.Chapter5.PresheafLimitsColimits
@@ -215,26 +216,6 @@ private theorem hasLocalizationMorphism_finiteCoproduct
     rw [ha]
     exact productPreservingPresheafObjects_printedYoneda _
 
-/-- The preceding lemma for a finite discrete simplicial set as the shape. -/
-private theorem hasLocalizationMorphism_finiteDiscrete
-    (hC : AdmitsKappaSmallCoproducts C Cardinal.aleph0.{u}) {Y : SSet.{u + 1}}
-    (hY : IsConstant Y) (hfin : Finite (Y _⦋0⦌)) (d : Y ⟶ U.{u}.obj C)
-    {t : simplicialRightCone Y ⟶ printedPresheaves C} (ht : IsColimitDiagram t)
-    (h : simplicialRightConeDiagram.app Y ≫ t = d ≫ printedYonedaEmbedding C) :
-    HasLocalizationMorphism (P C) (colimitConeApex t) := by
-  let : (printedPresheaves C).Quasicategory := quasicategory_ihom _ _
-  let e := discreteIso hY (Equiv.refl _)
-  have ha : colimitConeApex (simplicialRightConeFunctor.map e.hom ≫ t) = colimitConeApex t := by
-    change (simplicialRightConeFunctor.map e.hom ≫ t).app (op ⦋0⦌) _ = _
-    exact congrArg (t.app (op ⦋0⦌)) (simplicialRightConeVertex_map e.hom)
-  rw [← ha]
-  refine hasLocalizationMorphism_finiteCoproduct hC (e.hom ≫ d)
-    (((isCofinal_of_isIso e.hom).isColimitDiagram_reindex_iff t).2 ht) ?_
-  have hn : simplicialRightConeDiagram.app (nerve (Discrete (Y _⦋0⦌))) ≫
-      simplicialRightConeFunctor.map e.hom = e.hom ≫ simplicialRightConeDiagram.app _ :=
-    (simplicialRightConeDiagram.naturality e.hom).symm
-  exact ((reassoc_of% hn) t).trans ((congrArg (e.hom ≫ ·) h).trans (Category.assoc _ _ _).symm)
-
 /-! ## Small coproducts of representables -/
 
 private theorem small_smallSubcomplex (K : SSet.{u + 1}) [FunctorToTypes.Small.{u} K] :
@@ -258,15 +239,47 @@ private theorem finite_vertices {K : SSet.{u + 1}} (A : SmallSubcomplex K Cardin
     (fun x ↦ SSet.N.mk (X := (A.1 : SSet.{u + 1})) (n := 0) x (by simp)) fun x y h ↦ ?_
   simpa [SSet.N.ext_iff, SSet.S.ext_iff'] using h
 
-/-- A small coproduct of representable presheaves has a localization. It is the filtered colimit
-of its finite subcoproducts. -/
-private theorem hasLocalizationMorphism_smallCoproduct
-    (hC : AdmitsKappaSmallCoproducts C Cardinal.aleph0.{u}) {I : Type (u + 1)} [Small.{u} I]
-    (a : nerve (Discrete I) ⟶ U.{u}.obj C)
+omit [C.Quasicategory] in
+/-- A property of all finite coproducts of representables, for a finite discrete simplicial set
+as the shape. -/
+private theorem of_finiteDiscrete {T : ObjectProperty (printedPresheaves C).HomotopyCategory}
+    (hfin : ∀ {A : Type (u + 1)} [Finite A] (d : nerve (Discrete A) ⟶ U.{u}.obj C)
+      (t : simplicialRightCone (nerve (Discrete A)) ⟶ printedPresheaves C), IsColimitDiagram t →
+        simplicialRightConeDiagram.app _ ≫ t = d ≫ printedYonedaEmbedding C →
+          T (HomotopyCategory.mk (colimitConeApex t)))
+    {Y : SSet.{u + 1}} (hY : IsConstant Y) (hY' : Finite (Y _⦋0⦌)) (d : Y ⟶ U.{u}.obj C)
+    {t : simplicialRightCone Y ⟶ printedPresheaves C} (ht : IsColimitDiagram t)
+    (h : simplicialRightConeDiagram.app Y ≫ t = d ≫ printedYonedaEmbedding C) :
+    T (HomotopyCategory.mk (colimitConeApex t)) := by
+  let : (printedPresheaves C).Quasicategory := quasicategory_ihom _ _
+  let e := discreteIso hY (Equiv.refl _)
+  have ha : colimitConeApex (simplicialRightConeFunctor.map e.hom ≫ t) = colimitConeApex t := by
+    change (simplicialRightConeFunctor.map e.hom ≫ t).app (op ⦋0⦌) _ = _
+    exact congrArg (t.app (op ⦋0⦌)) (simplicialRightConeVertex_map e.hom)
+  rw [← ha]
+  refine hfin (e.hom ≫ d) _ (((isCofinal_of_isIso e.hom).isColimitDiagram_reindex_iff t).2 ht) ?_
+  have hn : simplicialRightConeDiagram.app (nerve (Discrete (Y _⦋0⦌))) ≫
+      simplicialRightConeFunctor.map e.hom = e.hom ≫ simplicialRightConeDiagram.app _ :=
+    (simplicialRightConeDiagram.naturality e.hom).symm
+  exact ((reassoc_of% hn) t).trans ((congrArg (e.hom ≫ ·) h).trans (Category.assoc _ _ _).symm)
+
+omit [C.Quasicategory] in
+/-- A small coproduct of representable presheaves is the colimit of a small filtered diagram whose
+values are finite coproducts of representable presheaves, namely its finite subcoproducts. -/
+theorem exists_filteredColimit_of_smallCoproduct_printedYoneda {I : Type (u + 1)} [Small.{u} I]
+    (a : nerve (Discrete I) ⟶ (SSet.uliftFunctor.{u + 1, u}).obj C)
     {t : simplicialRightCone (nerve (Discrete I)) ⟶ printedPresheaves C}
     (ht : IsColimitDiagram t)
     (h : simplicialRightConeDiagram.app _ ≫ t = a ≫ printedYonedaEmbedding C) :
-    HasLocalizationMorphism (P C) (colimitConeApex t) := by
+    ∃ (K : SSet.{u + 1}) (b : simplicialRightCone K ⟶ printedPresheaves C),
+      FunctorToTypes.Small.{u} K ∧ IsKappaFiltered K Cardinal.aleph0.{u} ∧ IsColimitDiagram b ∧
+        colimitConeApex b = colimitConeApex t ∧
+          ∀ k, ∃ (A : Type (u + 1)) (_ : Finite A) (d : nerve (Discrete A) ⟶
+            (SSet.uliftFunctor.{u + 1, u}).obj C)
+            (s : simplicialRightCone (nerve (Discrete A)) ⟶ printedPresheaves C),
+              IsColimitDiagram s ∧
+                simplicialRightConeDiagram.app _ ≫ s = d ≫ printedYonedaEmbedding C ∧
+                  (simplicialRightConeDiagram.app K ≫ b).app (op ⦋0⦌) k = colimitConeApex s := by
   let : (printedPresheaves C).Quasicategory := quasicategory_ihom _ _
   let K := nerve (Discrete I)
   let p := a ≫ printedYonedaEmbedding C
@@ -301,11 +314,7 @@ private theorem hasLocalizationMorphism_smallCoproduct
     rw [show (simplicialUndercategoryVertexEquiv p c).val = t from
       congrArg Subtype.val (Equiv.apply_symm_apply _ _)] at h₂
     exact h₁.trans (hb.trans h₂.symm)
-  rw [← hapex]
-  have hN' : IsSifted N := (SmallSubcomplex.isKappaFiltered_nerve (K := K) hτ).isSifted
-  refine hasLocalizationMorphism_colimitConeApex (K := N) admitsSmallColimits
-    (fun q hq hP ↦ productPreservingPresheafObjects_colimitConeApex hN'.1 hN'.2 hq hP)
-    hbc' fun k ↦ ?_
+  refine ⟨N, _, hN, SmallSubcomplex.isKappaFiltered_nerve (K := K) hτ, hbc', hapex, fun k ↦ ?_⟩
   have hbase := (simplicialUndercategoryVertexEquiv _ b).property
   obtain ⟨A, rfl⟩ := nerveEquiv.symm.surjective k
   have hv : (simplicialRightConeDiagram.app N ≫
@@ -318,13 +327,49 @@ private theorem hasLocalizationMorphism_smallCoproduct
     exact (SSet.yonedaEquiv_comp (simplicialRightConePoint.app _)
       (DiagramDecomposition.coneMap F A ≫ r)).symm
   rw [hv]
-  exact hasLocalizationMorphism_finiteDiscrete hC
-    ((isConstant_nerve_discrete I).subcomplex A.1) (finite_vertices A) ((F.obj A).hom ≫ a)
-    (hcol A) ((hq A).trans (Category.assoc _ _ _).symm)
+  exact of_finiteDiscrete (T := fun x ↦ ∃ (A : Type (u + 1)) (_ : Finite A)
+    (d : nerve (Discrete A) ⟶ U.{u}.obj C)
+    (s : simplicialRightCone (nerve (Discrete A)) ⟶ printedPresheaves C), IsColimitDiagram s ∧
+      simplicialRightConeDiagram.app _ ≫ s = d ≫ printedYonedaEmbedding C ∧
+        HomotopyCategory.objEquiv x = colimitConeApex s)
+    (fun d s hs h ↦ ⟨_, inferInstance, d, s, hs, h, rfl⟩)
+    ((isConstant_nerve_discrete I).subcomplex A.1) (finite_vertices A)
+    ((F.obj A).hom ≫ a) (hcol A) ((hq A).trans (Category.assoc _ _ _).symm)
+
+omit [C.Quasicategory] in
+/-- **Induction for small coproducts of representables.** A property of presheaves holds for all
+small coproducts of representable presheaves if it holds for the finite ones and is closed under
+small filtered colimits. A small coproduct is the filtered colimit of its finite subcoproducts. -/
+theorem of_smallCoproduct_printedYoneda
+    {T : ObjectProperty (printedPresheaves C).HomotopyCategory}
+    (hfilt : ∀ {K : SSet.{u + 1}} [FunctorToTypes.Small.{u} K],
+      IsKappaFiltered K Cardinal.aleph0.{u} → ∀ q : simplicialRightCone K ⟶ printedPresheaves C,
+        IsColimitDiagram q → (∀ k, T (HomotopyCategory.mk
+          ((simplicialRightConeDiagram.app K ≫ q).app (op ⦋0⦌) k))) →
+            T (HomotopyCategory.mk (colimitConeApex q)))
+    (hfin : ∀ {A : Type (u + 1)} [Finite A] (d : nerve (Discrete A) ⟶
+      (SSet.uliftFunctor.{u + 1, u}).obj C)
+      (t : simplicialRightCone (nerve (Discrete A)) ⟶ printedPresheaves C), IsColimitDiagram t →
+        simplicialRightConeDiagram.app _ ≫ t = d ≫ printedYonedaEmbedding C →
+          T (HomotopyCategory.mk (colimitConeApex t)))
+    {I : Type (u + 1)} [Small.{u} I]
+    (a : nerve (Discrete I) ⟶ (SSet.uliftFunctor.{u + 1, u}).obj C)
+    {t : simplicialRightCone (nerve (Discrete I)) ⟶ printedPresheaves C}
+    (ht : IsColimitDiagram t)
+    (h : simplicialRightConeDiagram.app _ ≫ t = a ≫ printedYonedaEmbedding C) :
+    T (HomotopyCategory.mk (colimitConeApex t)) := by
+  obtain ⟨K, b, _, hK, hb, hbt, hv⟩ :=
+    exists_filteredColimit_of_smallCoproduct_printedYoneda a ht h
+  rw [← hbt]
+  refine hfilt hK b hb fun k ↦ ?_
+  obtain ⟨A, _, d, s, hs, hsd, hk⟩ := hv k
+  rw [hk]
+  exact hfin d s hs hsd
 
 /-! ## All presheaves -/
 
-private theorem small_simplexCategoryNerve_op :
+/-- The shape `N(Δ)ᵒᵖ` of geometric realizations is degreewise small. -/
+theorem small_simplexCategoryNerve_op :
     FunctorToTypes.Small.{u} (simplexCategoryNerve.{u + 1}).op := by
   intro d
   change Small.{u} (ComposableArrows (AsSmall.{u + 1} SimplexCategory)
@@ -347,25 +392,53 @@ private theorem exists_degreeVertex_eq (k : (simplexCategoryNerve.{u}).op _⦋0�
   exact ConcreteCategory.congr_hom (NatTrans.congr_app
     PresheafSimplicialResolution.indexIso.hom_inv_id (op ⦋0⦌)) k
 
-/-- Every presheaf has a localization. It is the colimit of a simplicial diagram of small
-coproducts of representable presheaves. -/
-private theorem hasLocalizationMorphism (hC : AdmitsKappaSmallCoproducts C Cardinal.aleph0.{u})
-    (x : (printedPresheaves C) _⦋0⦌) : HasLocalizationMorphism (P C) x := by
+omit [C.Quasicategory] in
+/-- **Induction for presheaves.** A property holds for all presheaves on `C` if it holds for the
+finite coproducts of representable presheaves and is closed under small filtered colimits and
+geometric realizations. By HTT Lemma 5.5.8.13 every presheaf is the colimit of a simplicial
+diagram of small coproducts of representable presheaves. -/
+theorem of_printedPresheaf {T : ObjectProperty (printedPresheaves C).HomotopyCategory}
+    (hfilt : ∀ {K : SSet.{u + 1}} [FunctorToTypes.Small.{u} K],
+      IsKappaFiltered K Cardinal.aleph0.{u} → ∀ q : simplicialRightCone K ⟶ printedPresheaves C,
+        IsColimitDiagram q → (∀ k, T (HomotopyCategory.mk
+          ((simplicialRightConeDiagram.app K ≫ q).app (op ⦋0⦌) k))) →
+            T (HomotopyCategory.mk (colimitConeApex q)))
+    (hreal : ∀ q : simplicialRightCone (simplexCategoryNerve.{u + 1}).op ⟶ printedPresheaves C,
+      IsColimitDiagram q → (∀ k, T (HomotopyCategory.mk
+        ((simplicialRightConeDiagram.app _ ≫ q).app (op ⦋0⦌) k))) →
+          T (HomotopyCategory.mk (colimitConeApex q)))
+    (hfin : ∀ {A : Type (u + 1)} [Finite A] (d : nerve (Discrete A) ⟶
+      (SSet.uliftFunctor.{u + 1, u}).obj C)
+      (t : simplicialRightCone (nerve (Discrete A)) ⟶ printedPresheaves C), IsColimitDiagram t →
+        simplicialRightConeDiagram.app _ ≫ t = d ≫ printedYonedaEmbedding C →
+          T (HomotopyCategory.mk (colimitConeApex t)))
+    (x : (printedPresheaves C) _⦋0⦌) : T (HomotopyCategory.mk x) := by
   let : (printedPresheaves C).Quasicategory := quasicategory_ihom _ _
   obtain ⟨R⟩ := PresheafSimplicialResolution.exists_printedPresheaf_simplicialResolution C x
   have hapex : colimitConeApex R.cone = x :=
     (congrArg SSet.yonedaEquiv R.apex).trans (SSet.yonedaEquiv_const _)
   rw [← hapex]
-  have hΔ : IsSifted (simplexCategoryNerve.{u + 1}).op := isSifted_op_nerve_asSmall_simplexCategory
-  have := small_simplexCategoryNerve_op.{u}
-  refine hasLocalizationMorphism_colimitConeApex admitsSmallColimits
-    (fun q hq hP ↦ productPreservingPresheafObjects_colimitConeApex hΔ.1 hΔ.2 hq hP)
-    R.isColimit fun k ↦ ?_
+  refine hreal _ R.isColimit fun k ↦ ?_
   obtain ⟨n, rfl⟩ := exists_degreeVertex_eq k
   obtain ⟨I, _, a, c, hc, hx, hcol⟩ := R.degreeCoproduct n
   have hv := (congrArg SSet.yonedaEquiv hx).trans (SSet.yonedaEquiv_const _)
   rw [← hv]
-  exact hasLocalizationMorphism_smallCoproduct hC a hcol hc
+  exact of_smallCoproduct_printedYoneda hfilt hfin a hcol hc
+
+/-- Every presheaf has a localization. -/
+private theorem hasLocalizationMorphism (hC : AdmitsKappaSmallCoproducts C Cardinal.aleph0.{u})
+    (x : (printedPresheaves C) _⦋0⦌) : HasLocalizationMorphism (P C) x := by
+  let : (printedPresheaves C).Quasicategory := quasicategory_ihom _ _
+  have hΔ : IsSifted (simplexCategoryNerve.{u + 1}).op := isSifted_op_nerve_asSmall_simplexCategory
+  have := small_simplexCategoryNerve_op.{u}
+  exact of_printedPresheaf
+    (T := fun x ↦ HasLocalizationMorphism (P C) (HomotopyCategory.objEquiv x))
+    (fun hK _ hq h ↦ hasLocalizationMorphism_colimitConeApex admitsSmallColimits
+      (fun _ hq hP ↦ productPreservingPresheafObjects_colimitConeApex hK.isSifted.1 hK.isSifted.2
+        hq hP) hq h)
+    (fun _ hq h ↦ hasLocalizationMorphism_colimitConeApex admitsSmallColimits
+      (fun _ hq hP ↦ productPreservingPresheafObjects_colimitConeApex hΔ.1 hΔ.2 hq hP) hq h)
+    (fun d _ ht h ↦ hasLocalizationMorphism_finiteCoproduct hC d ht h) x
 
 end ProductPreservingLocalization
 
