@@ -42,10 +42,11 @@ Positive witnesses, satisfiability witnesses, and negative controls exercising
    `¬ IsIndAccessibleSubcategory.{0} (nerve NoColimitPoset.{0}) ⊤`.
 8. **Negative control 4 (Definition 5.4.7.8 — accessible subcategory whose inclusion is not
    `ℵ₀`-continuous)**: inside `C = nerve (ULift (WithTop (WithTop ℕ)))`, the full subcategory
-   `skipMiddleTop` omitting the intermediate limit `↑(⊤ : WithTop ℕ)` is accessible (and admits
-   all small `ℵ₀`-filtered colimits), yet its inclusion `(fullSubcategory C skipMiddleTop).ι`
-   fails `IsSmallKappaContinuous _ Cardinal.aleph0.{0}` because it fails to preserve the colimit
-   of the `ℵ₀`-filtered chain `ℕ`.
+   `skipMiddleTop` omitting the intermediate limit `↑(⊤ : WithTop ℕ)` satisfies the full
+   Definition 5.4.7.8 predicate `IsIndAccessibleSubcategory.{0} C skipMiddleTop` (its inclusion is
+   `Order.succ ℵ₀`-continuous via `isColimitDiagram_comp_of_smallPoset`), yet its inclusion
+   `(fullSubcategory C skipMiddleTop).ι` fails `IsSmallKappaContinuous _ Cardinal.aleph0.{0}`
+   because it fails to preserve the colimit of the `ℵ₀`-filtered chain `ℕ`.
 -/
 
 open CategoryTheory Limits Opposite SSet
@@ -485,12 +486,14 @@ private def withTopIsoSkipMiddleTop :
 
 set_option backward.isDefEq.respectTransparency false in
 /-- Inside `C = nerve (ULift (WithTop (WithTop ℕ)))` (accessible), the full subcategory
-`skipMiddleTop` (omitting `↑(⊤ : WithTop ℕ)`) is literally accessible (`IsIndAccessible`),
-yet its inclusion is NOT `ℵ₀`-continuous: it sends the `ℵ₀`-filtered colimit `⊤` of `ℕ` in
-`skipMiddleTop` to `⊤`, whereas the colimit in `C` is `↑(⊤ : WithTop ℕ) < ⊤`. -/
+`skipMiddleTop` (omitting `↑(⊤ : WithTop ℕ)`) satisfies the full Definition 5.4.7.8 predicate
+`IsIndAccessibleSubcategory` (its inclusion is `Order.succ ℵ₀`-continuous via
+`isColimitDiagram_comp_of_smallPoset`), yet its inclusion is NOT `ℵ₀`-continuous: it sends the
+`ℵ₀`-filtered colimit `⊤` of `ℕ` in `skipMiddleTop` to `⊤`, whereas the colimit in `C` is
+`↑(⊤ : WithTop ℕ) < ⊤`. -/
 theorem skipMiddleTop_accessible_inclusion_not_aleph0_continuous :
-    IsIndAccessible.{0}
-        (fullSubcategory (nerve (ULift.{1, 0} (WithTop (WithTop ℕ)))) skipMiddleTop : SSet.{1}) ∧
+    IsIndAccessibleSubcategory.{0}
+        (nerve (ULift.{1, 0} (WithTop (WithTop ℕ)))) skipMiddleTop ∧
       ¬ IsSmallKappaContinuous.{1, 0, 0}
         (fullSubcategory (nerve (ULift.{1, 0} (WithTop (WithTop ℕ)))) skipMiddleTop).ι
         Cardinal.aleph0.{0} := by
@@ -501,7 +504,24 @@ theorem skipMiddleTop_accessible_inclusion_not_aleph0_continuous :
     isIndAccessible_iff.2
       ((isIndAccessible_iff.1 (isIndAccessible_nerve_poset (WithTop ℕ))).of_categoricalEquivalences
         (SSet.categoricalEquivalences.of_isIso withTopIsoSkipMiddleTop.hom))
-  refine ⟨hSubInd, fun hCont ↦ ?_⟩
+  have hSubAcc : IsIndAccessibleSubcategory.{0}
+      (nerve (ULift.{1, 0} (WithTop (WithTop ℕ)))) skipMiddleTop := by
+    let κ : Cardinal.{0} := Order.succ Cardinal.aleph0.{0}
+    have hκ : κ.IsRegular := Cardinal.isRegular_succ (le_refl Cardinal.aleph0.{0})
+    have hCard0 : HasCardinalLT (WithTop ℕ) κ :=
+      (hasCardinalLT_iff_cardinal_mk_lt _ _).2
+        (lt_of_le_of_lt Cardinal.mk_le_aleph0 (Order.lt_succ Cardinal.aleph0.{0}))
+    have hCard : HasCardinalLT (ULift.{1, 0} (WithTop ℕ)) κ :=
+      hCard0.of_injective ULift.down ULift.down_injective
+    have hAcc := isKappaAccessibleQuasicategory_of_smallPoset (P := WithTop ℕ) hκ hCard0
+      (SSet.categoricalEquivalences.of_isIso withTopIsoSkipMiddleTop.inv)
+    have hContκ : IsSmallKappaContinuous.{1, 0, 0}
+        (fullSubcategory (nerve (ULift.{1, 0} (WithTop (WithTop ℕ)))) skipMiddleTop).ι κ :=
+      ⟨hAcc.1, inferInstance, fun hK c hc ↦
+        isColimitDiagram_comp_of_smallPoset hK hCard
+          (SSet.categoricalEquivalences.of_isIso withTopIsoSkipMiddleTop.inv) c hc _⟩
+    exact IsIndAccessibleSubcategory.of_isAccessible_and_isSmallKappaContinuous hSubInd hContκ
+  refine ⟨hSubAcc, fun hCont ↦ ?_⟩
   let natIncl : ULift.{1, 0} ℕ → ULift.{1, 0} (WithTop ℕ) := fun n ↦ ULift.up (n.down : WithTop ℕ)
   have hNatMono : Monotone natIncl := fun _ _ h ↦ WithTop.coe_le_coe.mpr h
   let cNat : Cocone hNatMono.functor :=
