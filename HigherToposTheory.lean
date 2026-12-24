@@ -2245,6 +2245,7 @@ public import HigherToposTheory.Chapter4.WeakExponentialLimit.WalkingArrowEvalua
 public import HigherToposTheory.Chapter4.WeakExponentialLimit.WalkingArrowFactors
 public import HigherToposTheory.Chapter4.WeakExponentialLimit.WalkingArrowPrism
 public import HigherToposTheory.Chapter4.WeakExponentialLimit.WalkingArrowTransformations
+public import HigherToposTheory.Chapter5.AbelianCechMooreComplex
 public import HigherToposTheory.Chapter5.AccessibleCompactEmbedding
 public import HigherToposTheory.Chapter5.AccessibleFunctorSmallData
 public import HigherToposTheory.Chapter5.AccessibleLocalizations
