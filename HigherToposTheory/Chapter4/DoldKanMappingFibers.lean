@@ -21,7 +21,8 @@ Dold–Kan functor `Γ`, whose inverse is the stock normalized Moore complex `N`
 1. **Positive Moore-degree fibration criterion.** The adjacent horn kernels
    `K^k_n = ⋂_{i ≠ k} ker d_i` are exchanged by `z ↦ z - s_i d_{i+1} z` and
    `w ↦ w - s_i d_i w`, naturally in the simplicial homomorphism (following the checked
-   horn-kernel sketch in the second comment on Hub #4097). So surjectivity of the stock `N(p)_n` for `n > 0` implies surjectivity on every horn
+   horn-kernel sketch in the second comment on Hub #4097). So surjectivity of the stock `N(p)_n`
+   for `n > 0` implies surjectivity on every horn
    kernel, and a horn lifting problem is solved by a Kan filler in the source
    (`SSet.kanComplex_of_map_add`) corrected by a lift of the discrepancy
    (`fibration_of_surjective_normalizedMooreComplex_map`). Vertex surjectivity is not needed.
