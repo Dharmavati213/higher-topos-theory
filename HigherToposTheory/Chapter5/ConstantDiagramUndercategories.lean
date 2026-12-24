@@ -7,8 +7,8 @@ module
 public import HigherToposTheory.Chapter4.ColimitMappingSpaceCriterion
 import all HigherToposTheory.Chapter4.ColimitMappingSpaceCriterion
 public import HigherToposTheory.Chapter5.CorepresentingCylinderFamily
-import LeanFormalizations.Quasicategories.FixedSourceArrows
 public import HigherToposTheory.Chapter3.CartesianExponentials
+import LeanFormalizations.Quasicategories.FixedSourceArrows
 
 public section
 
