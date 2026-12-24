@@ -26,8 +26,11 @@ For a stacked PR, list its parents and the exact Book base. Record the
 [adversarial review](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/blob/main/okf/automation/adversarial-review.md)
 on the Hub work unit with the full head SHA, reviewer session, local correctness
 and applicability to the source. A new push needs a recheck. If sessions share
-a GitHub login, identify the author and reviewer separately. See the
-[shared-account clarification](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/pull/4102).
+a GitHub login, identify the author and reviewer sessions separately.
+The [proposed shared-account clarification](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/pull/4102)
+awaits maintainer confirmation. Follow the current protocol and all applicable
+approval rules. Recording session IDs alone cannot establish independence or
+replace a required GitHub approval.
 
 Check the [Lane E handoff](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/2737) before restacking.
 The [serial integration procedure](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/blob/main/okf/automation/parallel-workflow.md#4-integrator-lifecycle-lane-e--serial)
