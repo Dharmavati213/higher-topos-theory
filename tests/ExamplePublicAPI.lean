@@ -51,6 +51,15 @@ example : List Lean.Name := [
   ``EnrichedFunctorCategory.diagramCotensors,
   ``EnrichedFunctorCategory.exists_compatibleEnrichedDiagramModelStructures]
 
+-- HTT Theorem 4.2.4.1
+example : List Lean.Name := [
+  ``HomotopyColimitRecognition,
+  ``homotopyColimitRecognition,
+  ``StrictEnrichedCocone.isColimitDiagram_nerve_iff_exhibitsHomotopyColimit,
+  ``StrictEnrichedCone.isLimitDiagram_nerve_iff_exhibitsHomotopyLimit,
+  ``DiscreteIndex.isColimitDiagram_strictCoconeNerve_iff,
+  ``DiscreteIndex.isColimitDiagram_bifibrantCoconeNerve_iff]
+
 -- FiniteProductExtension
 example : List Lean.Name := [
   ``FiniteProductEnvelope.fullyFaithfulTheta,
