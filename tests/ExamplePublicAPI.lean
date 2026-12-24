@@ -2147,6 +2147,7 @@ example : List Lean.Name :=
     ``PullbackStableSaturation.exists_smallGeneration_pullbackStableClosure,
     ``PullbackStableSaturation.HasPullbacksCommutingWithFilteredColimits,
     ``PullbackStableSaturation.CommonCompactRank]
+    ``PullbackStableSaturation.FixedBase.pullback_regular_tower_mem]
 -- PresentableSubcategories (HTT Definition 5.5.3.1)
 example : List Lean.Name :=
   [``HigherToposTheory.PreservesSmallLimits,
