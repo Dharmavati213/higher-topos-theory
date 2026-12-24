@@ -1992,6 +1992,7 @@ public import HigherToposTheory.Chapter1.EnrichedSmallObjectObstruction
 public import HigherToposTheory.Chapter1.TopologicalEquivalenceCore
 public import HigherToposTheory.Chapter3.EnrichedModel.DerivedMonoidalLocalization
 public import HigherToposTheory.Chapter3.EnrichedModel.RestrictionQuillenEquivalence
+public import HigherToposTheory.Chapter5.HomotopyPullbackColimits
 public import HigherToposTheory.Chapter5.PresheafRepresentableExtension
 public import HigherToposTheory.Chapter5.PresheafRestrictionAdjunction
 public import HigherToposTheory.Chapter5.PresheafRestrictionYoneda
@@ -2020,6 +2021,11 @@ public import HigherToposTheory.Chapter5.PresheafRestrictionYoneda.PrintedCommaC
 public import HigherToposTheory.Chapter5.PresheafRestrictionYoneda.PrintedYonedaFamilyComparison
 public import HigherToposTheory.Chapter5.SaturatedUndercategories
 public import HigherToposTheory.Chapter5.TruncationFunctorPresentability
+public import HigherToposTheory.Chapter6.CatInfinityStrictLimits
+public import HigherToposTheory.Chapter6.LTopLimits
+public import HigherToposTheory.Chapter6.LTopProducts
+public import HigherToposTheory.Chapter6.LTopSubcategory
+public import HigherToposTheory.Chapter6.SmallLimitReduction
 public import HigherToposTheory.Chapter7.BaseChangeRealization
 public import HigherToposTheory.Chapter7.HypercompleteCompactObjects
 public import HigherToposTheory.Chapter7.HypercompletionInverseImages
