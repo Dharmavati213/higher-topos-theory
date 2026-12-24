@@ -1721,9 +1721,6 @@ example : List Lean.Name :=
 example : List Lean.Name :=
   [``isPRelativeColimitDiagram_iff_hasSimplicialHomotopyInverse_relativeColimitFiberComparison,
     ``isPRelativeColimitDiagram_iff_colimitMappingSpaceComposition_of_baseFibers,
-    ``isRelativeColimitDiagram_terminal_iff,
-    ``colimitMappingSpaceComposition,
-    ``simplicialUndercategoryFiberRestrict,
     ``trivialKanFibrations_simplicialUndercategoryRelativeComparison_iff_fibers,
     ``hasSimplicialHomotopyInverse_relativeColimitFiberComparison_iff_mappingSpace,
     ``hasSimplicialHomotopyInverse_relativeColimitFiberComparison_of_isEmpty,
@@ -1787,6 +1784,7 @@ example : List Lean.Name :=
 -- restriction of Cartesian sections)
 example : List Lean.Name :=
   [``isPRelativeColimitDiagram_of_isCartesianSection_of_restriction,
+    ``cartesianSectionMappingComparison,
     ``cartesianSectionMappingComparisonAt,
     ``CartesianSectionComparison.theta_of_theta0,
     ``CartesianSectionComparison.rightCone_hom_ext,

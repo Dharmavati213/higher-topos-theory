@@ -23,7 +23,7 @@ of `p`. Then `s` is a `p`-colimit diagram.
 This module proves the parts of the printed proof other than one step, and states 6.3.3.6 for a
 quasicategory `K` with that step as an explicit hypothesis. The step itself is proved in
 `HigherToposTheory.Chapter6.CartesianSectionColimitComparison`
-(`cartesianSectionMappingComparisonAt`), and
+(`cartesianSectionMappingComparison` and `cartesianSectionMappingComparisonAt`), and
 `HigherToposTheory.Chapter6.CartesianSectionColimitBaseChange` states 6.3.3.6 for an arbitrary
 simplicial set `K` without the hypothesis (`isPRelativeColimitDiagram_of_isCartesianSection`).
 
@@ -52,8 +52,9 @@ simplicial set `K` without the hypothesis (`isPRelativeColimitDiagram_of_isCarte
   Cartesian section `g` with value `x` at the cone point. It is the commutative square in `H`
   relating the comparison of the second item to the restriction of mapping spaces of Cartesian
   sections, whose vertical maps are equivalences by HTT Proposition 2.4.4.2 applied to the
-  `p`-Cartesian transformation `g ⟶ δ x`. Its weaker form `CartesianSectionMappingComparisonAt`
-  is proved in `HigherToposTheory.Chapter6.CartesianSectionColimitComparison`.
+  `p`-Cartesian transformation `g ⟶ δ x`. It and its weaker form
+  `CartesianSectionMappingComparisonAt` are proved in
+  `HigherToposTheory.Chapter6.CartesianSectionColimitComparison`.
 
 The printed statement allows `K` to be an arbitrary simplicial set and reduces to a
 quasicategory by HTT Corollary 3.3.1.2. Only the quasicategory case is stated here; the
@@ -440,8 +441,8 @@ theorem exists_cartesianConeSection_value {K X : SSet.{u}} (p : X ⟶ simplicial
   refine ⟨t.app (op ⦋0⦌) (coneVertexSectionVertex p hp x hx), ?_⟩
   exact congrArg (fun f ↦ f.app (op ⦋0⦌) (coneVertexSectionVertex p hp x hx)) ht
 
-/-- **The comparison step of the printed proof of HTT Lemma 6.3.3.6.** Its weaker form
-`CartesianSectionMappingComparisonAt` is proved as `cartesianSectionMappingComparisonAt` in
+/-- **The comparison step of the printed proof of HTT Lemma 6.3.3.6.** It is proved as
+`cartesianSectionMappingComparison` in
 `HigherToposTheory.Chapter6.CartesianSectionColimitComparison`. Let `x` be a vertex of `X` over
 the cone point and let `g` be a Cartesian section of
 `p` with value `x` at the cone point (one exists by `exists_cartesianConeSection_value`). Then
@@ -529,9 +530,10 @@ theorem isPRelativeColimitDiagram_of_isCartesianSection_of_comparison_of_restric
 `p : X ⟶ K ⋆ Δ⁰` be a Cartesian fibration classified by a colimit diagram
 `p̄ : K ⋆ Δ⁰ ⟶ Cat∞ᵒᵖ`, and let `s` be a Cartesian section of `p`. Assuming
 `CartesianSectionMappingComparisonAt` (implied by `CartesianSectionMappingComparison`, see
-`cartesianSectionMappingComparisonAt_of_comparison`), `s` is a `p`-colimit diagram. The
-hypothesis is proved as `cartesianSectionMappingComparisonAt`, and the unconditional statement for
-an arbitrary simplicial set `K` is `isPRelativeColimitDiagram_of_isCartesianSection`.
+`cartesianSectionMappingComparisonAt_of_comparison`), `s` is a `p`-colimit diagram. Both
+hypotheses are proved (`cartesianSectionMappingComparison`,
+`cartesianSectionMappingComparisonAt`), and the unconditional statement for an arbitrary
+simplicial set `K` is `isPRelativeColimitDiagram_of_isCartesianSection`.
 
 HTT Proposition 3.3.3.1 (`isColimitDiagram_iff_cartesianSectionRestriction`) makes the
 restriction `C̄ ⟶ C` of Cartesian sections a categorical equivalence, and
