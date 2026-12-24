@@ -56,6 +56,41 @@ and integrator.
 
 ## Build
 
+### Download the Book cache
+
+On a fresh checkout, run these commands from the Book repository root.
+Use Git, the pinned Lean toolchain and Python 3.10 or newer. For Python
+3.10–3.13, install `zstandard` with `python -m pip install zstandard` in
+your Python environment. Python 3.14 includes Zstandard support.
+
+```sh
+lake exe cache get
+python tools/get-cache.py
+```
+
+The first command fetches Mathlib dependencies. The second downloads the
+Book's compiled files without credentials. It tries your exact Git HEAD
+first. If that manifest is missing, it tries the latest published cache for
+your Lean toolchain. A **warm start** means the revisions differ. Let Lake
+check the modules you need, for example `lake --wfail build Examples.ArrowBifibrations`.
+Run the full checks below when required. A cache hit alone verifies no changes.
+
+Stop Lean and Lake before restoring. The script checks the archive size and
+SHA-256, then replaces `.lake/build` and keeps the previous directory as
+`.lake/build.backup-<timestamp>`. Allow space for the download, unpacked files
+and any backup. Keep an already warm build unless you need to replace it.
+The archives are unsigned. Only use a source you trust.
+
+- `--latest` selects the latest cache for the pinned toolchain.
+- `--commit <full-sha>` requires that Book revision with no fallback.
+- `--download-only` saves the verified archive under `.lake/` without restoring.
+
+See [Hub #4117](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/4117)
+for build status and requests. If no cache is available, you can still build
+from source.
+
+### Build and verify
+
 The project fixes Lean 4.36.0 and Mathlib's
 [`v4.36.0` revision](https://github.com/leanprover-community/mathlib4/tree/fc4f59e577feb1a4956671bc04ac18aaaf8cd842)
 (Apache-2.0) in the Lake configuration and manifest. This pair supplies the
@@ -102,8 +137,7 @@ Run the Python checks only when their inputs change. Run the source ledger check
 below when `docs/ledger.csv` changes, and `python3 -m unittest
 tests.test_source_index` when `tools/` changes.
 
-On a fresh checkout, `lake exe cache get` can populate Mathlib's compiled cache
-before building. To reproduce the source ledger check, use Python 3 and
+To reproduce the source ledger check, use Python 3 and
 Poppler's `pdftotext`. The check validates the source checksum and reads its PDF
 from standard input.
 
