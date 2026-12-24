@@ -17,4 +17,12 @@ example : List Lean.Name := [
   ``CoveringSievePlus.sieveRepresentableCocone_point,
   ``CoveringSievePlus.sieveRepresentableCocone_isColimit,
   ``CoveringSievePlus.sieveRepresentableCone_isLimit,
-  ``CoveringSievePlus.forgetAdjunctionUnit_naturality]
+  ``CoveringSievePlus.forgetAdjunctionUnit_naturality,
+  ``CoveringSievePlus.maximalFiber,
+  ``CoveringSievePlus.fiberToCov,
+  ``CoveringSievePlus.fiberToCov_covForget,
+  ``CoveringSievePlus.coverVertex,
+  ``CoveringSievePlus.covForget_coverVertex,
+  ``CoveringSievePlus.coverVertex_maximalFiber,
+  ``CoveringSievePlus.coverEdge,
+  ``CoveringSievePlus.coverEdge_map_covForget]
