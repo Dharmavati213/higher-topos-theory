@@ -2041,6 +2041,7 @@ public import HigherToposTheory.Chapter5.KappaRightExactFilteredColimits
 public import HigherToposTheory.Chapter5.LimitClosedSectionCategories
 public import HigherToposTheory.Chapter5.PrRKappaLimits
 public import HigherToposTheory.Chapter5.PresentableSectionLocalization
+public import HigherToposTheory.Chapter5.PresentableSpaceCotensors
 public import HigherToposTheory.Chapter5.PresheafRepresentableExtension
 public import HigherToposTheory.Chapter5.PresheafRestrictionAdjunction
 public import HigherToposTheory.Chapter5.PresheafRestrictionYoneda
@@ -2100,6 +2101,7 @@ public import HigherToposTheory.Chapter6.LiteralAccessibility
 public import HigherToposTheory.Chapter6.LocalClassesEffectiveEpimorphisms
 public import HigherToposTheory.Chapter6.MonomorphismClassLocalization
 public import HigherToposTheory.Chapter6.OrdinarySheafCardinalFilteredColimits
+public import HigherToposTheory.Chapter6.PresentableDescent
 public import HigherToposTheory.Chapter6.PresentableNCategories
 public import HigherToposTheory.Chapter6.PresentableOrdinaryCategories
 public import HigherToposTheory.Chapter6.PullbackStableSaturation
