@@ -18,9 +18,15 @@ Examples for `HigherToposTheory.Chapter5.EssentiallySmallHomotopyRetracts`.
   essentially `2`-small. So the new theorem shows that the composite is not homotopic to
   `𝟙 Δ[1]` by an invertible homotopy, and the hypothesis cannot be weakened to an ordinary
   homotopy.
+* **Moving, non-groupoidal.** Let `MovingObj` be `Fin 2 × ℕ`, preordered by the first
+  coordinate only. Projection to `Δ[1]` followed by the tag-zero section is not the identity of
+  `nerve MovingObj`, but an invertible homotopy over `coherentIso` joins it to the identity. So
+  `nerve MovingObj`, which has infinitely many vertices, is essentially `ℵ₀`-small through `Δ[1]`.
+  The projection is not a monomorphism, and the directed edge `(0, 5) ⟶ (1, 9)` survives as the
+  nondegenerate edge of `Δ[1]`.
 -/
 
-open CategoryTheory Limits MonoidalCategory SSet
+open CategoryTheory Limits MonoidalCategory Opposite SSet
 open CartesianMonoidalCategory (lift)
 open HigherToposTheory
 open HigherToposTheory.EssentiallySmallInfinityCategories
@@ -66,41 +72,179 @@ theorem isEssentiallyKappaSmall_nerve_codiscrete_of_retract {α : Type u} (a : �
       (areHomotopic_of_nerve_codiscrete _ _) (isEssentiallyKappaSmall_of_finite hκ),
     not_isKappaSmall_nerve_codiscrete_of_not_hasCardinalLT hα⟩
 
-/-- The same witness through the composite-equivalence form: the composite of the collapse
-and the vertex is a categorical equivalence. -/
+/-- The same witness through the composite-equivalence form. The vertex is a categorical
+equivalence by main's `isCategoricalEquivalence_const_nerve_codiscrete`, so the collapse is one
+too, and so is their composite. -/
 theorem isEssentiallyKappaSmall_nerve_codiscrete_of_compositeEquivalence {α : Type u} (a : α)
     {κ : Cardinal.{v}} (hκ : Cardinal.aleph0 ≤ κ) :
     IsEssentiallyKappaSmall (nerve (Codiscrete α)) κ := by
-  have : Nonempty α := ⟨a⟩
-  have hterm : SimplicialMap.IsCategoricalEquivalence (terminal.from (nerve (Codiscrete α))) :=
-    .of_rlp_monomorphisms (rlp_monomorphisms_terminal_nerve_codiscrete α)
-  have hcomp : SimplicialMap.IsCategoricalEquivalence
-      (codiscreteCollapse α ≫ codiscreteVertex a) := by
-    refine hterm.of_postcomp ?_
-    rw [show (codiscreteCollapse α ≫ codiscreteVertex a) ≫ terminal.from _ =
-      terminal.from _ from terminal.hom_ext _ _]
-    exact hterm
-  exact isEssentiallyKappaSmall_of_retractCompositeEquivalence _ _ hcomp
+  have hv : SimplicialMap.IsCategoricalEquivalence (codiscreteVertex a) :=
+    isCategoricalEquivalence_const_nerve_codiscrete a
+  have hc : SimplicialMap.IsCategoricalEquivalence (codiscreteCollapse α) := by
+    refine hv.of_precomp ?_
+    rw [show codiscreteVertex a ≫ codiscreteCollapse α = 𝟙 _ from
+      stdSimplex.isTerminalObj₀.hom_ext _ _]
+    exact .id _
+  exact isEssentiallyKappaSmall_of_retractCompositeEquivalence _ _ (hc.comp hv)
     (isEssentiallyKappaSmall_of_finite hκ)
 
-/-- `nerve (Codiscrete ℕ)` is essentially `ℵ₀`-small but not `ℵ₀`-small. -/
+/-- `nerve (Codiscrete ℕ)` is essentially `ℵ₀`-small but not `ℵ₀`-small. This recovers, through
+the retract theorem, the `ℵ₀` case of main's `isEssentiallyKappaSmall_nerve_codiscrete` and
+`exists_isEssentiallyKappaSmall_not_isKappaSmall`. -/
 example : IsEssentiallyKappaSmall (nerve (Codiscrete ℕ)) Cardinal.aleph0.{0} ∧
     ¬ IsKappaSmall (nerve (Codiscrete ℕ)) Cardinal.aleph0.{0} :=
   isEssentiallyKappaSmall_nerve_codiscrete_of_retract 0 le_rfl (by
     rw [hasCardinalLT_iff_cardinal_mk_lt, Cardinal.mk_nat]
     exact lt_irrefl _)
 
-/-- For every infinite `κ`, `nerve (Codiscrete κ.out)` is essentially `κ`-small but not
-`κ`-small. -/
-example (κ : Cardinal.{u}) (hκ : Cardinal.aleph0 ≤ κ) :
-    IsEssentiallyKappaSmall (nerve (Codiscrete κ.out)) κ ∧
-      ¬ IsKappaSmall (nerve (Codiscrete κ.out)) κ := by
-  have : Nonempty κ.out := by
-    rw [← Cardinal.mk_ne_zero_iff, Cardinal.mk_out]
-    exact ne_of_gt (Cardinal.aleph0_pos.trans_le hκ)
-  refine isEssentiallyKappaSmall_nerve_codiscrete_of_retract (Classical.arbitrary _) hκ ?_
-  rw [hasCardinalLT_iff_cardinal_mk_lt, Cardinal.mk_out]
-  exact lt_irrefl κ
+/-! ### Positive witness: a non-groupoidal retract that moves
+
+Let `Obj` be `Fin 2 × ℕ`, preordered by the first coordinate only, and let `C := nerve Obj`.
+The projection `baseProj : C ⟶ Δ[1]` forgets the tag, and the section `baseIncl : Δ[1] ⟶ C`
+picks the tag `0`. The composite `baseProj ≫ baseIncl` is not the identity, but it is joined to
+`𝟙 C` by an invertible homotopy `C ⊗ coherentIso ⟶ C` that keeps the height and moves the tag
+between `0` and its original value. So `C`, which has infinitely many vertices, is essentially
+`ℵ₀`-small through the finite `Δ[1]`. The directed edge `(0, 5) ⟶ (1, 9)` is not invertible and
+maps to the nondegenerate edge of `Δ[1]`, so neither `C` nor `Δ[1]` is groupoidal. -/
+
+/-- `Fin 2 × ℕ`, preordered by the first coordinate only. -/
+structure MovingObj where
+  /-- The coordinate seen by the order. -/
+  height : Fin 2
+  /-- The coordinate the order ignores. -/
+  tag : ℕ
+
+instance : Preorder MovingObj where
+  le a b := a.height ≤ b.height
+  le_refl _ := le_rfl
+  le_trans _ _ _ := le_trans
+
+/-- The nerve of `MovingObj`. -/
+abbrev movingC : SSet.{0} := nerve MovingObj
+
+/-- The section of `MovingObj` over `Fin 2` with tag `0`. -/
+def zeroTag (p : Fin 2) : MovingObj := ⟨p, 0⟩
+
+/-- The projection `nerve MovingObj ⟶ Δ[1]` forgetting the tag. -/
+def baseProj : movingC ⟶ Δ[1] where
+  app _ := ↾fun a ↦ stdSimplex.objEquiv.symm
+    (SimplexCategory.Hom.mk ⟨fun j ↦ (a.obj j).height, fun _ _ h ↦ a.monotone h⟩)
+  naturality _ _ _ := by
+    apply ConcreteCategory.hom_ext
+    intro x
+    apply stdSimplex.ext
+    intro j
+    rfl
+
+/-- The section `Δ[1] ⟶ nerve MovingObj` with tag `0`. -/
+def baseIncl : (Δ[1] : SSet.{0}) ⟶ movingC where
+  app _ := ↾fun a ↦ (show Monotone (fun j ↦ zeroTag ((stdSimplex.objEquiv a).toOrderHom j)) from
+    fun _ _ h ↦ (stdSimplex.objEquiv a).toOrderHom.monotone h).functor
+  naturality _ _ _ := by
+    apply ConcreteCategory.hom_ext
+    intro x
+    apply nerve.ext_of_isThin
+    funext j
+    rfl
+
+/-- `baseIncl` is a strict section of `baseProj`. -/
+theorem baseIncl_baseProj : baseIncl ≫ baseProj = 𝟙 _ := by
+  apply SSet.hom_ext
+  intro d
+  apply ConcreteCategory.hom_ext
+  intro z
+  apply stdSimplex.ext
+  intro j
+  rfl
+
+/-- The tag at time `t` of the homotopy: `0` at `WalkingIso.zero`, the original tag at
+`WalkingIso.one`. -/
+def selectTag (x : MovingObj) (t : WalkingIso.{0}) : MovingObj :=
+  ⟨x.height, if t.as.down then x.tag else 0⟩
+
+/-- The invertible homotopy `nerve MovingObj ⊗ coherentIso ⟶ nerve MovingObj`. -/
+def movingHomotopy : movingC ⊗ coherentIso.{0} ⟶ movingC where
+  app _ := ↾fun z ↦ (show Monotone (fun j ↦ selectTag (z.1.obj j) (z.2.obj j)) from
+    fun _ _ h ↦ z.1.monotone h).functor
+  naturality _ _ _ := by
+    apply ConcreteCategory.hom_ext
+    intro z
+    apply nerve.ext_of_isThin
+    funext j
+    rfl
+
+theorem movingHomotopy_zero :
+    lift (𝟙 _) (SSet.const coherentIso.x₀) ≫ movingHomotopy = baseProj ≫ baseIncl := by
+  apply SSet.hom_ext
+  intro d
+  apply ConcreteCategory.hom_ext
+  intro z
+  apply nerve.ext_of_isThin
+  funext j
+  rfl
+
+theorem movingHomotopy_one :
+    lift (𝟙 _) (SSet.const coherentIso.x₁) ≫ movingHomotopy = 𝟙 _ := by
+  apply SSet.hom_ext
+  intro d
+  apply ConcreteCategory.hom_ext
+  intro z
+  apply nerve.ext_of_isThin
+  funext j
+  rfl
+
+/-- `baseProj ≫ baseIncl` is homotopic to `𝟙 (nerve MovingObj)` by an invertible homotopy. -/
+theorem areHomotopic_baseProj_baseIncl : AreHomotopic (baseProj ≫ baseIncl) (𝟙 movingC) := by
+  have : (coherentIso.{0}).KanComplex := coherentIso_kanComplex
+  exact (areHomotopic_iff_exists_contractibleKanCylinder_hom coherentIso_isWeaklyContractible
+    coherentIso_x₀_ne_x₁ _ _).2 ⟨movingHomotopy, movingHomotopy_zero, movingHomotopy_one⟩
+
+/-- The vertex `(0, n)`. -/
+def movingVertex (n : ℕ) : movingC _⦋0⦌ := ComposableArrows.mk₀ ⟨0, n⟩
+
+theorem movingVertex_injective : Function.Injective movingVertex := fun _ _ h ↦
+  congrArg (fun x : movingC _⦋0⦌ ↦ (x.obj 0).tag) h
+
+/-- The retract moves: `baseProj ≫ baseIncl` is not the identity. -/
+theorem baseProj_baseIncl_ne_id : baseProj ≫ baseIncl ≠ 𝟙 movingC := by
+  intro h
+  have := congrArg (fun f : movingC ⟶ movingC ↦ ((f.app (op ⦋0⦌) (movingVertex 1)).obj 0).tag) h
+  change (0 : ℕ) = 1 at this
+  omega
+
+/-- `baseProj` is not a monomorphism, so `κ`-smallness cannot be pulled back along it directly. -/
+theorem not_mono_baseProj : ¬ Mono baseProj := by
+  intro h
+  have hinj := (mono_iff_injective (baseProj.app (op ⦋0⦌))).1
+    ((NatTrans.mono_iff_mono_app baseProj).1 h _)
+  have := movingVertex_injective (hinj (a₁ := movingVertex 0) (a₂ := movingVertex 1)
+    (stdSimplex.ext _ _ fun _ ↦ rfl))
+  omega
+
+/-- The edge `(0, 5) ⟶ (1, 9)` of `nerve MovingObj`. -/
+def movingEdge : movingC _⦋1⦌ :=
+  ComposableArrows.mk₁ (homOfLE (show (⟨0, 5⟩ : MovingObj) ≤ ⟨1, 9⟩ from by decide))
+
+/-- `movingEdge` is not invertible, and `baseProj` sends it to the nondegenerate edge of
+`Δ[1]`. -/
+theorem movingEdge_directed :
+    ¬ (⟨1, 9⟩ : MovingObj) ≤ ⟨0, 5⟩ ∧
+      baseProj.app (op ⦋1⦌) movingEdge = stdSimplex.objEquiv.symm (𝟙 ⦋1⦌) := by
+  refine ⟨by change ¬ (1 : Fin 2) ≤ 0; decide, ?_⟩
+  apply stdSimplex.ext
+  intro j
+  fin_cases j <;> rfl
+
+/-- `nerve MovingObj` is essentially `ℵ₀`-small, as a homotopy retract of `Δ[1]`, but it is not
+`ℵ₀`-small. -/
+theorem isEssentiallyKappaSmall_movingC :
+    IsEssentiallyKappaSmall movingC Cardinal.aleph0.{0} ∧
+      ¬ IsKappaSmall movingC Cardinal.aleph0.{0} := by
+  refine ⟨isEssentiallyKappaSmall_of_homotopyRetract baseProj baseIncl
+    areHomotopic_baseProj_baseIncl (isEssentiallyKappaSmall_of_finite le_rfl), fun h ↦ ?_⟩
+  have := h.vertices.of_injective movingVertex movingVertex_injective
+  rw [hasCardinalLT_iff_cardinal_mk_lt, Cardinal.mk_nat] at this
+  exact lt_irrefl _ this
 
 /-! ### Negative test: `Δ[1]` and the point -/
 

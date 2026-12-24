@@ -11,7 +11,7 @@ import LeanFormalizations.Quasicategories.CategoricalInverses
 # Essential `κ`-smallness of homotopy retracts
 
 A step in the proof of the last paragraph of
-[HTT Proposition 5.4.1.2](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=438)
+[HTT Proposition 5.4.1.2](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=439)
 (April 9, 2017, printed pp. 419–421).
 
 Let `C` and `D` be quasicategories, with maps `i : C ⟶ D` and `r : D ⟶ C`. If `i ≫ r` is
