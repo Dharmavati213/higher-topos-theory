@@ -465,6 +465,7 @@ public import HigherToposTheory.Chapter4.CombinatorialModelNerveLimits
 public import HigherToposTheory.Chapter4.KanQuillenNerveLimits
 public import HigherToposTheory.Chapter4.StrictKanHomotopyColimitComparison
 public import HigherToposTheory.Chapter4.StrictKanColimitRecognition
+public import HigherToposTheory.Chapter4.StrictKanLimitRecognition
 public import HigherToposTheory.Chapter1.StrictSimplicialDiagrams
 public import HigherToposTheory.Chapter4.StrictEnrichedDiagramRestriction
 public import HigherToposTheory.Chapter4.StrictEnrichedDiagramModel

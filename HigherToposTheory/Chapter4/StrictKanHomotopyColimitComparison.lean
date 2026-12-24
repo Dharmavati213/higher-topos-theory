@@ -104,7 +104,9 @@ private theorem kanLocallyPresentable' : IsLocallyPresentable.{u} SSet.{u} := by
   let : Fact Cardinal.aleph0.{u}.IsRegular := Cardinal.fact_isRegular_aleph0
   exact ⟨Cardinal.aleph0, inferInstance, inferInstance⟩
 
-private theorem exists_injectiveFibrantReplacement_sSet {K : Type u} [SmallCategory K]
+/-- Every diagram of simplicial sets on a small category has an injectively fibrant
+replacement for the Kan–Quillen model structure. -/
+theorem exists_injectiveFibrantReplacement_sSet {K : Type u} [SmallCategory K]
     (G : K ⥤ SSet.{u}) : Nonempty (InjectiveFibrantReplacement G) := by
   let := kanLocallyPresentable'.{u}
   let : IsSmall.{u} SSet.modelCategoryQuillen.I.{u} := isSmall_ofHoms _
