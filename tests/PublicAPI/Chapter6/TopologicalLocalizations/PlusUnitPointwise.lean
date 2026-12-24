@@ -30,4 +30,10 @@ example : List Lean.Name := [
   ``CoveringSievePlus.comparisonEdge,
   ``CoveringSievePlus.PointLiftsAlong,
   ``CoveringSievePlus.CoverPointLifts,
-  ``CoveringSievePlus.plusUnitFactors_of_coverPointLifts]
+  ``CoveringSievePlus.plusUnitFactors_of_coverPointLifts,
+  ``CoveringSievePlus.SievePointwiseFormula,
+  ``CoveringSievePlus.PlusPointwiseFormula,
+  ``CoveringSievePlus.yonedaClassEquiv_symm_yonedaPoint,
+  ``CoveringSievePlus.pointLiftsAlong_of_sievePointwiseFormula,
+  ``CoveringSievePlus.coverPointLifts_of_plusPointwiseFormula,
+  ``CoveringSievePlus.plusUnitFactors_of_plusPointwiseFormula]

@@ -7,6 +7,7 @@ import all HigherToposTheory.Chapter6.RepresentableSubobjects
 import all HigherToposTheory.Chapter5.StronglySaturatedLocalEquivalences
 import all HigherToposTheory.Chapter5.AdjunctionUnit
 import all HigherToposTheory.Chapter6.SheafPlusUniversalProperty
+public import HigherToposTheory.Chapter6.YonedaPointClasses
 import all HigherToposTheory.Chapter6.YonedaPointClasses
 import all HigherToposTheory.Chapter6.SubterminalPresheaves
 import HigherToposTheory.Chapter6.FunctorFamilies
@@ -34,6 +35,11 @@ the printed description of the plus construction `F† = ρ_! π_* e^* F` (HTT C
   identity of `c` restrict, along some `ε`, into the image of `H(i)` for the covering
   monomorphism `i`, where `H = π_* e^*`. It is a condition on components over the identity only,
   not on every Yoneda corepresentation.
+- `CoveringSievePlus.plusUnitFactors_of_plusPointwiseFormula`: `CoverPointLifts J`, hence
+  `PlusUnitFactors J`, follows from `PlusPointwiseFormula J`, the statement of HTT Remark 6.2.2.10 on
+  components (`π₀ H(F)(c, T) ≃ [U_R, F]`, natural in `F`) together with its compatibility with the
+  restriction along `ε` and the comparison `α`. The lift is the class of `id_{U_R}`. The pointwise
+  formula itself is not proved here.
 -/
 
 public section
@@ -602,6 +608,83 @@ theorem plusUnitFactors_of_coverPointLifts (h : CoverPointLifts J) : PlusUnitFac
     obtain ⟨x, rfl⟩ := exists_edge_of_homotopyCategory_hom k
     exact ⟨x, hk⟩
   exact key (monoOfSieve_target R) (coveringEdge (monoOfSieve R)) (h c R hR)
+
+/-! ### The pointwise formula for `π_*` on components -/
+
+/-- **HTT Remark 6.2.2.10 on components at a covering sieve, compatible with `α` and `ε`.** For a
+sieve `R` on `c` with covering monomorphism `i : U_R ⟶ j(c)` (`monoOfSieve R`), and `H = π_* e^*`:
+there are a vertex `(c, T)` of `Cov(C)` over `c` and bijections
+`Ψ_F : π₀ H(F)(c, T) ≃ [U_R, F]` onto homotopy classes of maps of presheaves, such that
+
+- `Ψ` is natural in `F`: `Ψ_F(H(p)(q)) = p ∘ Ψ_{F'}(q)` for every edge `p : F' ⟶ F`;
+- restriction along `ε : (c, T) ⟶ s(c)` corresponds to precomposition with `i`: for
+  `a ∈ π₀ H(F)(s(c))`, `Ψ_F(ε^* a) = Ψ' ∘ i`, where `Ψ' : j(c) ⟶ F` is the Yoneda class of the
+  component `α_F(a) ∈ π₀ F(c)` given by the comparison `α_F : s^* H(F) ⟶ F` (`comparisonEdge`).
+
+Mathematically one takes `T = R`: then `H(F)(c, R) ≃ lim_R F ≃ Map(U_R, F)` by the pointwise
+formula for `π_*` and the sieve-limit formula (`sieveRepresentableCone_isLimit`). -/
+def SievePointwiseFormula (c : C _⦋0⦌) (R : ObjectSieve c) : Prop :=
+  ∃ (T : CovCat.Fiber (infinityGrothendieckTopologyEquivHomotopy C J) (HomotopyCategory.mk c))
+    (Ψ : ∀ F : (presheaves C) _⦋0⦌,
+      π₀ (kanValue ((sourceRestriction J ≫ projectionRightExtension J).app (op ⦋0⦌) F)
+        (coverVertex J c T)).obj →
+      (HomotopyCategory.mk (X := presheaves C) (edgeSource (monoOfSieve R)) ⟶
+        HomotopyCategory.mk F)),
+    (∀ F, Function.Bijective (Ψ F)) ∧
+    (∀ {F' F : (presheaves C) _⦋0⦌} (p : Edge F' F)
+      (q : π₀ (kanValue ((sourceRestriction J ≫ projectionRightExtension J).app (op ⦋0⦌) F')
+        (coverVertex J c T)).obj),
+      Ψ F (mapπ₀ (kanValueMap (p.map (sourceRestriction J ≫ projectionRightExtension J))
+        (coverVertex J c T)).hom q) = Ψ F' q ≫ ho p) ∧
+    ∀ (F : (presheaves C) _⦋0⦌)
+      (a : π₀ (kanValue ((sourceRestriction J ≫ projectionRightExtension J).app (op ⦋0⦌) F)
+        ((maximalCoverSection J).app (op ⦋0⦌) c)).obj),
+      Ψ F (mapπ₀ (kanRestriction ((sourceRestriction J ≫ projectionRightExtension J).app (op ⦋0⦌)
+        F) (coverEdge J c T)).hom a) =
+        ho ((coveringEdge (monoOfSieve R)).ofEq rfl (monoOfSieve_target R)) ≫
+          (yonedaClassEquiv c F).symm (mapπ₀ (kanValueMap (comparisonEdge J F) c).hom
+            (cast (congrArg (fun K : KanCat.{u} ↦ π₀ K.obj) (kanValue_restrict (maximalCoverSection J)
+              ((sourceRestriction J ≫ projectionRightExtension J).app (op ⦋0⦌) F) c).symm) a))
+
+/-- **The pointwise formula for all covering sieves**: `SievePointwiseFormula J c R` for every
+covering sieve `R` on every `c`. -/
+def PlusPointwiseFormula : Prop :=
+  ∀ (c : C _⦋0⦌) (R : ObjectSieve c), R ∈ J.sieves c → SievePointwiseFormula J c R
+
+/-- The Yoneda class of the identity of `j(c)` is the component of the identity of `c`. -/
+theorem yonedaClassEquiv_symm_yonedaPoint (c : C _⦋0⦌) :
+    (yonedaClassEquiv c (printedYonedaVertex c)).symm (yonedaPoint c) = 𝟙 _ := by
+  refine (Equiv.symm_apply_eq _).2 ?_
+  refine Eq.symm ((congrArg yonedaClass (HomotopyCategory.homMk_id _).symm).trans ?_)
+  exact (yonedaClass_homMk (Edge.id _)).trans (mapπ₀_kanValueMap_id _ _ _)
+
+/-- **Step 6 of the reduction.** The pointwise formula at a covering sieve `R` gives the local
+lifting of the canonical point along `i : U_R ⟶ j(c)`: the lift is `Ψ⁻¹(id_{U_R})`. -/
+theorem pointLiftsAlong_of_sievePointwiseFormula {c : C _⦋0⦌} {R : ObjectSieve c}
+    (h : SievePointwiseFormula J c R) :
+    PointLiftsAlong J c ((coveringEdge (monoOfSieve R)).ofEq rfl (monoOfSieve_target R)) := by
+  intro a ha
+  obtain ⟨T, Ψ, hbij, hnat, hres⟩ := h
+  obtain ⟨q, hq⟩ := (hbij _).2 (𝟙 _)
+  refine ⟨T, q, (hbij _).1 ?_⟩
+  refine ((hnat _ q).trans ((congrArg (· ≫ _) hq).trans (Category.id_comp _))).trans ?_
+  refine Eq.symm ((hres _ a).trans ?_)
+  refine (congrArg (fun z ↦ ho ((coveringEdge (monoOfSieve R)).ofEq rfl (monoOfSieve_target R)) ≫
+    (yonedaClassEquiv c (printedYonedaVertex c)).symm z) ha).trans ?_
+  exact (congrArg (_ ≫ ·) (yonedaClassEquiv_symm_yonedaPoint c)).trans (Category.comp_id _)
+
+/-- The pointwise formula for all covering sieves gives `CoverPointLifts J`. -/
+theorem coverPointLifts_of_plusPointwiseFormula (h : PlusPointwiseFormula J) :
+    CoverPointLifts J :=
+  fun c R hR ↦ pointLiftsAlong_of_sievePointwiseFormula J (h c R hR)
+
+/-- **HTT Remark 6.2.2.15, reduced to the pointwise formula for `π_*`.** If HTT Remark 6.2.2.10
+holds on components at every covering sieve, compatibly with `α` and `ε`
+(`PlusPointwiseFormula`), then the plus unit `u_{j(c)}` factors through `i†` for every covering
+monomorphism `i : U ⟶ j(c)`. -/
+theorem plusUnitFactors_of_plusPointwiseFormula (h : PlusPointwiseFormula J) :
+    PlusUnitFactors J :=
+  plusUnitFactors_of_coverPointLifts J (coverPointLifts_of_plusPointwiseFormula J h)
 
 end Factorization
 
