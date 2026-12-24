@@ -21,9 +21,10 @@ import Mathlib.Order.CompleteLattice.Basic
 3. **Evaluation at a cone point.** For the identity Cartesian fibration of the right cone
    `Δ[1]^▷`, evaluation of Cartesian sections at the cone point is a trivial Kan fibration,
    as for the cone legs in the proof of HTT Theorem 5.5.3.18.
-4. **The conditional theorem.** Under the hypotheses of
-   `prR_admitsSmallLimits_and_preservesSmallLimits`, every small diagram in `Pr^R` has a limit
-   cone in `Pr^R` whose image in `Ĉat∞` is a limit cone.
+4. **The conditional theorem.** Under the two hypotheses of
+   `prR_admitsSmallLimits_and_preservesSmallLimits` (HTT Propositions 5.5.3.3(1) and 5.5.3.17),
+   every small diagram in `Pr^R` has a limit cone in `Pr^R` whose image in `Ĉat∞` is a limit
+   cone.
 5. **A concrete diagram in `Pr^R`.** The functor `topInclusion : [0] → {false < true}`,
    `() ↦ true`, between nerves of finite lattices is an accessible right adjoint, so it is an
    edge of `Pr^R` and a nonconstant diagram `Δ[1] → Pr^R`. It lies in the description of `Pr^R`
@@ -93,13 +94,12 @@ example : trivialKanFibrations
 
 /-- Under the hypotheses of the conditional HTT Theorem 5.5.3.18, every small diagram in `Pr^R`
 has a limit in `Pr^R` which is also a limit in `Ĉat∞`. -/
-example (hLim : LargeCatInfinityHasSmallLimits.{u})
-    (h3 : PresentableFibrationClassification.{u}) (h17 : SectionPresentability.{u})
+example (h3 : PresentableFibrationClassification.{u}) (h17 : SectionPresentability.{u})
     {K : SSet.{u + 2}} [FunctorToTypes.Small.{u} K] (d : K ⟶ (prR.{u} : SSet.{u + 2})) :
     ∃ q : simplicialLeftCone K ⟶ (prR.{u} : SSet.{u + 2}),
       simplicialLeftConeDiagram.app K ≫ q = d ∧ IsLimitDiagram q ∧
         IsLimitDiagram (q ≫ prR.{u}.ι) := by
-  obtain ⟨hAdm, hPres⟩ := prR_admitsSmallLimits_and_preservesSmallLimits hLim h3 h17
+  obtain ⟨hAdm, hPres⟩ := prR_admitsSmallLimits_and_preservesSmallLimits h3 h17
   obtain ⟨q, hq, hlim⟩ := hAdm d
   exact ⟨q, hq, hlim, hPres q hlim⟩
 
@@ -223,13 +223,12 @@ private theorem small_stdSimplex_one : FunctorToTypes.Small.{0} (Δ[1] : SSet.{2
 
 /-- Under the hypotheses of the conditional HTT Theorem 5.5.3.18, the diagram `topInclusion` in
 `Pr^R` has a limit cone in `Pr^R` whose image in `Ĉat∞` is a limit cone. -/
-example (hLim : LargeCatInfinityHasSmallLimits.{0})
-    (h3 : PresentableFibrationClassification.{0}) (h17 : SectionPresentability.{0}) :
+example (h3 : PresentableFibrationClassification.{0}) (h17 : SectionPresentability.{0}) :
     ∃ q : simplicialLeftCone (Δ[1] : SSet.{2}) ⟶ (prR.{0} : SSet.{2}),
       simplicialLeftConeDiagram.app _ ≫ q = topDiagram ∧ IsLimitDiagram q ∧
         IsLimitDiagram (q ≫ prR.{0}.ι) := by
   let : FunctorToTypes.Small.{0} (Δ[1] : SSet.{2}) := small_stdSimplex_one
-  obtain ⟨hAdm, hPres⟩ := prR_admitsSmallLimits_and_preservesSmallLimits hLim h3 h17
+  obtain ⟨hAdm, hPres⟩ := prR_admitsSmallLimits_and_preservesSmallLimits h3 h17
   obtain ⟨q, hq, hlim⟩ := hAdm topDiagram
   exact ⟨q, hq, hlim, hPres q hlim⟩
 

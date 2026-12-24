@@ -2,6 +2,7 @@ module
 
 public import HigherToposTheory.Chapter5.CompactlyGeneratedCategories
 public import HigherToposTheory.Chapter5.PresentableSubcategoryComparison
+import HigherToposTheory.Chapter4.CombinatorialModelNerveLimits
 
 /-!
 # Limits in `Pr^R_κ` (HTT Proposition 5.5.7.6) from its cited inputs
@@ -23,15 +24,22 @@ opposite form of `prL`.
 
 ## The cited inputs
 
-The printed proof reduces Proposition 5.5.7.6 to results that are not in the Book. They enter
-as explicit hypotheses, each stating a printed result for subcategories of `\widehat{Cat}_∞`:
+The printed proof reduces Proposition 5.5.7.6 to results for subcategories of
+`\widehat{Cat}_∞`. The first is proved:
 
-* `LargeCatInfinityHasSmallLimits`: `\widehat{Cat}_∞` admits small limits (HTT §3.3.3 with
-  Corollary 4.2.4.8).
+* `largeCatInfinityHasSmallLimits` proves `LargeCatInfinityHasSmallLimits`: `\widehat{Cat}_∞`
+  admits small limits (HTT §3.3.3 with Corollary 4.2.4.8). It is
+  `largeCatInfinity_hasSmallLimits` of `Chapter4.CombinatorialModelNerveLimits`.
+
+The other three are not proved in this module. They enter as explicit hypotheses, each stating
+a printed result or a step of the printed proof:
+
 * `IsClosedUnderSmallLimitDiagrams largePrR`: Theorem 5.5.3.18 in the form its printed proof
   establishes. A limit diagram in `\widehat{Cat}_∞` of a small diagram in `Pr^R` lies in
   `Pr^R`, and a functor from a presentable ∞-category into the limit whose composites with the
-  projections are in `Pr^R` is in `Pr^R`.
+  projections are in `Pr^R` is in `Pr^R`. `prR_isClosedUnderSmallLimitDiagrams` in
+  `Chapter5.PresentableRightLimits` proves it from HTT Propositions 5.5.3.3(1) and 5.5.3.17,
+  which are themselves hypotheses there.
 * `IsClosedUnderSmallLimitDiagrams (largeCatKappaFiltered κ)`: Remark 5.4.7.13, first case,
   for the class of small `κ`-filtered simplicial sets. The subcategory of ∞-categories with
   small `κ`-filtered colimits and `κ`-continuous functors is closed under small limits in
@@ -133,6 +141,12 @@ of `u`-small shape has a limit diagram. -/
     ∃ c : simplicialJoin (Δ[0] : SSet.{u + 2}) K ⟶ largeCatInfinity.{u},
       simplicialJoinInr _ K ≫ c = p ∧ IsLimitDiagram c
 
+/-- **HTT §3.3.3 with Corollary 4.2.4.8.** `\widehat{Cat}_∞` admits small limits. This is
+`largeCatInfinity_hasSmallLimits`, which obtains them from the absolute marked simplicial model
+of `Cat∞`. -/
+theorem largeCatInfinityHasSmallLimits : LargeCatInfinityHasSmallLimits.{u} :=
+  fun p ↦ largeCatInfinity_hasSmallLimits p
+
 /-- A subcategory `D ⊆ \widehat{Cat}_∞` is closed under small limit diagrams if every limit
 diagram in `\widehat{Cat}_∞` of a `u`-small diagram in `D` lies in `D`, and every edge of the
 overcategory from a cone in `D` to it has its apex edge in `D`: a functor into the limit whose
@@ -187,11 +201,10 @@ theorem prRKappa_isClosedUnderSmallLimitDiagrams {κ : Cardinal.{u}}
 
 /-- **HTT Proposition 5.5.7.6 (existence of limits), from its cited inputs.** Every small
 diagram in `Pr^R_κ` has a limit diagram in `Pr^R_κ` whose image in `\widehat{Cat}_∞` is a limit
-diagram. The inputs are the small limits of `\widehat{Cat}_∞`, Theorem 5.5.3.18 and
-Remark 5.4.7.13 in closure form, and the step deduced from Lemma 6.3.3.7 and
-Proposition 5.5.7.2. -/
+diagram. The limit in `\widehat{Cat}_∞` comes from `largeCatInfinityHasSmallLimits`. The inputs
+are Theorem 5.5.3.18 and Remark 5.4.7.13 in closure form, and the step deduced from
+Lemma 6.3.3.7 and Proposition 5.5.7.2. -/
 theorem exists_isLimitDiagram_largePrRKappa {κ : Cardinal.{u}}
-    (hLim : LargeCatInfinityHasSmallLimits.{u})
     (hPrR : IsClosedUnderSmallLimitDiagrams largePrR.{u})
     (hFilt : IsClosedUnderSmallLimitDiagrams (largeCatKappaFiltered.{u} κ))
     (hAcc : LimitOfPrRKappaIsKappaAccessible.{u} κ)
@@ -201,7 +214,7 @@ theorem exists_isLimitDiagram_largePrRKappa {κ : Cardinal.{u}}
       simplicialJoinInr _ K ≫ c = p ∧ IsLimitDiagram c ∧
         IsLimitDiagram (c ≫ (largePrRKappa.{u} κ).ι) := by
   let D := largePrRKappa.{u} κ
-  obtain ⟨c, hcp, hc⟩ := hLim (p ≫ D.ι)
+  obtain ⟨c, hcp, hc⟩ := largeCatInfinityHasSmallLimits (p ≫ D.ι)
   have hp : Subcomplex.range (simplicialJoinInr _ K ≫ c) ≤ D := by
     rw [hcp]
     rintro _ _ ⟨k, rfl⟩
@@ -224,23 +237,22 @@ A limit `q` of a diagram in `Pr^R_κ` and the limit `c` of `exists_isLimitDiagra
 are both final in the overcategory of `Pr^R_κ`; the image of `c` in `\widehat{Cat}_∞` is a limit,
 hence so is the image of `q` (`isLimitDiagram_comp_ι_of_isLimitDiagram`). -/
 theorem preservesSmallLimitDiagrams_largePrRKappa_ι {κ : Cardinal.{u}}
-    (hLim : LargeCatInfinityHasSmallLimits.{u})
     (hPrR : IsClosedUnderSmallLimitDiagrams largePrR.{u})
     (hFilt : IsClosedUnderSmallLimitDiagrams (largeCatKappaFiltered.{u} κ))
     (hAcc : LimitOfPrRKappaIsKappaAccessible.{u} κ) :
     PreservesSmallLimitDiagrams.{u} (largePrRKappa.{u} κ).ι := by
   intro K _ q hq
   obtain ⟨c, hcp, hc, hcC⟩ :=
-    exists_isLimitDiagram_largePrRKappa hLim hPrR hFilt hAcc (simplicialJoinInr _ K ≫ q)
+    exists_isLimitDiagram_largePrRKappa hPrR hFilt hAcc (simplicialJoinInr _ K ≫ q)
   exact isLimitDiagram_comp_ι_of_isLimitDiagram q c hcp.symm hq hc hcC
 
 /-- **HTT Proposition 5.5.7.6, from its cited inputs.** Let `κ` be a regular cardinal. The
 ∞-category `Pr^R_κ` admits small limits, and the inclusion `Pr^R_κ ⊆ \widehat{Cat}_∞` preserves
-small limits. The inputs are the small limits of `\widehat{Cat}_∞` (HTT §3.3.3 with
-Corollary 4.2.4.8), Theorem 5.5.3.18 and Remark 5.4.7.13 in closure form, and the step of the
-printed proof deduced from Lemma 6.3.3.7 and Proposition 5.5.7.2. -/
+small limits. The small limits of `\widehat{Cat}_∞` (HTT §3.3.3 with Corollary 4.2.4.8) are
+`largeCatInfinityHasSmallLimits`. The inputs are Theorem 5.5.3.18 and Remark 5.4.7.13 in
+closure form, and the step of the printed proof deduced from Lemma 6.3.3.7 and
+Proposition 5.5.7.2. -/
 theorem largePrRKappa_hasSmallLimits_and_preserves {κ : Cardinal.{u}}
-    (hLim : LargeCatInfinityHasSmallLimits.{u})
     (hPrR : IsClosedUnderSmallLimitDiagrams largePrR.{u})
     (hFilt : IsClosedUnderSmallLimitDiagrams (largeCatKappaFiltered.{u} κ))
     (hAcc : LimitOfPrRKappaIsKappaAccessible.{u} κ) :
@@ -249,8 +261,8 @@ theorem largePrRKappa_hasSmallLimits_and_preserves {κ : Cardinal.{u}}
       ∃ c : simplicialJoin (Δ[0] : SSet.{u + 2}) K ⟶ (largePrRKappa.{u} κ : SSet.{u + 2}),
         simplicialJoinInr _ K ≫ c = p ∧ IsLimitDiagram c) ∧
       PreservesSmallLimitDiagrams.{u} (largePrRKappa.{u} κ).ι := by
-  refine ⟨fun p ↦ ?_, preservesSmallLimitDiagrams_largePrRKappa_ι hLim hPrR hFilt hAcc⟩
-  obtain ⟨c, hcp, hc, -⟩ := exists_isLimitDiagram_largePrRKappa hLim hPrR hFilt hAcc p
+  refine ⟨fun p ↦ ?_, preservesSmallLimitDiagrams_largePrRKappa_ι hPrR hFilt hAcc⟩
+  obtain ⟨c, hcp, hc, -⟩ := exists_isLimitDiagram_largePrRKappa hPrR hFilt hAcc p
   exact ⟨c, hcp, hc⟩
 
 end

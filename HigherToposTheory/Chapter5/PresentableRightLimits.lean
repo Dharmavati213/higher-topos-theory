@@ -36,6 +36,18 @@ Formalization of [HTT Theorem 5.5.3.18](https://www.math.ias.edu/~lurie/papers/H
 
 Here `Pr^R = prR.{u} ⊆ largeCatInfinity.{u}` is the subcategory of HTT Definition 5.5.3.1, and
 "small" means `u`-small (`FunctorToTypes.Small.{u}`).
+
+## Cited inputs
+
+The printed proof cites results that the Book has not proved. Two of them remain, as explicit
+hypotheses of `prR_admitsSmallLimits_and_preservesSmallLimits`, each the printed statement:
+
+* `PresentableFibrationClassification`: HTT Proposition 5.5.3.3(1);
+* `SectionPresentability`: HTT Proposition 5.5.3.17 (see `sectionPresentability_of_upstream`).
+
+The others are proved. `Ĉat∞` admits small limits (HTT §3.3.3 with Corollary 4.2.4.8) by
+`largeCatInfinityHasSmallLimits`. HTT Proposition 5.4.7.7 and HTT Corollary 5.5.2.4 are
+`adjointFunctorsAccessible` and `presentableAdmitsSmallLimits`.
 -/
 
 public section
@@ -547,11 +559,11 @@ theorem accessible_and_preservesSmallLimits_simplicialLeftConeLeg
 Suppose that `Pr^R` is closed under small limit diagrams in `Ĉat∞`: a small limit cone in `Ĉat∞`
 over a diagram in `Pr^R` factors through `Pr^R`, and for every cone in `Pr^R` over the same
 diagram the cone point component of each comparison map lies in `Pr^R`. Since `Ĉat∞` admits
-small limits, `Pr^R` admits small limits and the inclusion `Pr^R ⊆ Ĉat∞` preserves them. The
+small limits (`largeCatInfinityHasSmallLimits`), `Pr^R` admits small limits and the inclusion
+`Pr^R ⊆ Ĉat∞` preserves them. The
 limit is transferred to `Pr^R` by `isLimitDiagram_of_isEdgeDeterminedSubcomplex`, and every
 other limit in `Pr^R` is carried to a limit by `isLimitDiagram_comp_ι_of_isLimitDiagram`. -/
 theorem prR_admitsSmallLimits_and_preservesSmallLimits_of_cones
-    (hLim : LargeCatInfinityHasSmallLimits.{u})
     (hPrR : IsClosedUnderSmallLimitDiagrams largePrR.{u}) :
     PresentableSectionLocalization.AdmitsSmallLimits.{u, u + 2} (prR.{u} : SSet.{u + 2}) ∧
       PreservesSmallLimits.{u, u + 2} prR.{u}.ι := by
@@ -562,7 +574,7 @@ theorem prR_admitsSmallLimits_and_preservesSmallLimits_of_cones
         simplicialLeftConeDiagram.app K ≫ q₀ = d ∧ IsLimitDiagram q₀ ∧
           IsLimitDiagram (q₀ ≫ prR.{u}.ι) := by
     intro K hK d
-    obtain ⟨c, hcp, hc⟩ := hLim (d ≫ prR.{u}.ι)
+    obtain ⟨c, hcp, hc⟩ := largeCatInfinityHasSmallLimits (d ≫ prR.{u}.ι)
     have hp : Subcomplex.range (simplicialJoinInr _ K ≫ c) ≤ prR.{u} := by
       rw [hcp]
       rintro _ _ ⟨k, rfl⟩
@@ -869,11 +881,11 @@ theorem prR_isClosedUnderSmallLimitDiagrams
 /-- **HTT Theorem 5.5.3.18 (conditional).** The ∞-category `Pr^R` admits small limits, and the
 inclusion `Pr^R ⊆ Ĉat∞` preserves small limits.
 
-The proof follows the printed one. The results it cites which are not yet formalized are
-explicit hypotheses, each the printed statement: that `Ĉat∞` admits small limits (the
-consequence of HTT Corollary 4.2.4.8 stated in §3.3.3, printed p. 214,
-`LargeCatInfinityHasSmallLimits`), HTT Proposition 5.5.3.3(1) and HTT Proposition 5.5.3.17 (see
-`sectionPresentability_of_upstream` for the results this one depends on). HTT Proposition 5.4.7.7
+The proof follows the printed one. The two results it cites which are not yet formalized are
+explicit hypotheses, each the printed statement: HTT Proposition 5.5.3.3(1) and HTT
+Proposition 5.5.3.17 (see `sectionPresentability_of_upstream` for the results this one depends
+on). That `Ĉat∞` admits small limits (the consequence of HTT Corollary 4.2.4.8 stated in §3.3.3,
+printed p. 214) is `largeCatInfinityHasSmallLimits`. HTT Proposition 5.4.7.7
 and HTT Corollary 5.5.2.4 are used through `adjointFunctorsAccessible` and
 `presentableAdmitsSmallLimits`. The legs of a limit cone and the comparison functors are
 identified with evaluation of Cartesian sections
@@ -881,11 +893,10 @@ identified with evaluation of Cartesian sections
 `accessible_and_preservesSmallLimits_comparison`), which gives
 `prR_isClosedUnderSmallLimitDiagrams`. -/
 theorem prR_admitsSmallLimits_and_preservesSmallLimits
-    (hLim : LargeCatInfinityHasSmallLimits.{u})
     (h3 : PresentableFibrationClassification.{u}) (h17 : SectionPresentability.{u}) :
     PresentableSectionLocalization.AdmitsSmallLimits.{u, u + 2} (prR.{u} : SSet.{u + 2}) ∧
       PreservesSmallLimits.{u, u + 2} prR.{u}.ι :=
-  prR_admitsSmallLimits_and_preservesSmallLimits_of_cones hLim
+  prR_admitsSmallLimits_and_preservesSmallLimits_of_cones
     (prR_isClosedUnderSmallLimitDiagrams h3 h17)
 
 end

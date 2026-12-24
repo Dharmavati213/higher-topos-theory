@@ -1944,6 +1944,7 @@ example : List Lean.Name :=
     ``HigherToposTheory.prRKappa_le_prR,
     ``HigherToposTheory.range_le_prRKappa,
     ``HigherToposTheory.LargeCatInfinityHasSmallLimits,
+    ``HigherToposTheory.largeCatInfinityHasSmallLimits,
     ``HigherToposTheory.IsClosedUnderSmallLimitDiagrams,
     ``HigherToposTheory.LimitOfPrRKappaIsKappaAccessible,
     ``HigherToposTheory.prRKappa_isClosedUnderSmallLimitDiagrams,
