@@ -251,7 +251,7 @@ theorem hasDisjointCoproducts_of_stableUnderPushoutSquares [X.Quasicategory]
         rw [← Category.assoc, comp_lift, lift_fst, ← Category.assoc (lift _ _) (snd _ _), lift_snd]
         simp only [Category.assoc, lift_fst, lift_snd, Category.comp_id, stdSimplex.δ_one_eq_const,
           stdSimplex.δ_zero_eq_const, SSet.comp_const, comp_lift]
-        exact lift_minMap_const_zero _
+        exact lift_intervalMin_const_zero _
       · simp [cube, comp_lift, stdSimplex.δ_one_eq_const, stdSimplex.δ_zero_eq_const,
           SSet.comp_const]
     rw [← Category.assoc, e, Category.assoc, hPoint]
@@ -265,7 +265,7 @@ theorem hasDisjointCoproducts_of_stableUnderPushoutSquares [X.Quasicategory]
         rw [← Category.assoc, comp_lift, lift_fst, ← Category.assoc (lift _ _) (snd _ _), lift_snd]
         simp only [Category.assoc, lift_fst, lift_snd, Category.comp_id, stdSimplex.δ_one_eq_const,
           stdSimplex.δ_zero_eq_const, SSet.comp_const, comp_lift]
-        exact lift_minMap_const_one _
+        exact lift_intervalMin_const_one _
       · simp [cube, comp_lift, stdSimplex.δ_one_eq_const, stdSimplex.δ_zero_eq_const,
           SSet.comp_const]
     rw [← Category.assoc, e]
@@ -286,7 +286,7 @@ theorem hasDisjointCoproducts_of_stableUnderPushoutSquares [X.Quasicategory]
         rw [← Category.assoc, comp_lift, lift_fst, ← Category.assoc (lift _ _) (snd _ _), lift_snd]
         simp only [Category.assoc, lift_fst, lift_snd, Category.comp_id, stdSimplex.δ_one_eq_const,
           stdSimplex.δ_zero_eq_const, SSet.comp_const, comp_lift]
-        exact lift_minMap_const_zero _
+        exact lift_intervalMin_const_zero _
       · simp [cube, comp_lift, stdSimplex.δ_one_eq_const, stdSimplex.δ_zero_eq_const,
           SSet.comp_const]
     rw [← Category.assoc, e, Category.assoc, hPoint]
@@ -296,7 +296,7 @@ theorem hasDisjointCoproducts_of_stableUnderPushoutSquares [X.Quasicategory]
   have h4 : ((Δ[1] : SSet.{u}) ◁ rightSide) ≫ cube ≫ σ = σ := by
     rw [← Category.assoc, whiskerLeft_cube]
     simp only [rightSide, lift_fst, lift_snd, SSet.comp_const, Category.comp_id,
-      lift_minMap_const_one, lift_fst_snd, Category.id_comp]
+      lift_intervalMin_const_one, lift_fst_snd, Category.id_comp]
   exact h4 ▸ hRight
 
 
