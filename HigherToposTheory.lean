@@ -2247,6 +2247,7 @@ public import HigherToposTheory.Chapter5.PointwiseUnitCriterion
 public import HigherToposTheory.Chapter5.PrRKappaLimits
 public import HigherToposTheory.Chapter5.PresentableSectionLocalization
 public import HigherToposTheory.Chapter5.PresentableSpaceCotensors
+public import HigherToposTheory.Chapter5.PresheafPresentabilityUniversal
 public import HigherToposTheory.Chapter5.PresheafRepresentableExtension
 public import HigherToposTheory.Chapter5.PresheafRestrictionAdjunction
 public import HigherToposTheory.Chapter5.PresheafRestrictionYoneda
