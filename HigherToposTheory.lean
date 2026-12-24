@@ -2106,6 +2106,7 @@ public import HigherToposTheory.Chapter6.LiteralAccessibility
 public import HigherToposTheory.Chapter6.LocalClassesEffectiveEpimorphisms
 public import HigherToposTheory.Chapter6.MonomorphismClassLocalization
 public import HigherToposTheory.Chapter6.OrdinarySheafCardinalFilteredColimits
+public import HigherToposTheory.Chapter6.OvercategoryAccessibility
 public import HigherToposTheory.Chapter6.PresentableDescent
 public import HigherToposTheory.Chapter6.PresentableNCategories
 public import HigherToposTheory.Chapter6.PresentableOrdinaryCategories
