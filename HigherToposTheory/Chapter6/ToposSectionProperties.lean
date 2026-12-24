@@ -105,19 +105,6 @@ private theorem isIso_homMk_ofEq_iff {C : SSet.{w}} {x y x' y' : C _⦋0⦌}
       IsIso (SSet.HomotopyCategory.homMk e) := by
   subst hx; subst hy; rfl
 
-/-! ### Left exactness of categorical equivalences -/
-
-theorem isLeftExact_of_categoricalEquivalences {X Y : SSet.{v}}
-    [X.Quasicategory] [Y.Quasicategory] {F : X ⟶ Y}
-    (hF : SSet.categoricalEquivalences F) : IsLeftExact F := by
-  let : X.op.Quasicategory := quasicategory_op
-  let : Y.op.Quasicategory := quasicategory_op
-  exact (isKappaLeftExact_iff_op F Cardinal.aleph0).2
-    (isKappaRightExact_of_categoricalEquivalence Cardinal.isRegular_aleph0
-      ((categoricalEquivalences_op_iff F).2 hF))
-
-/-! ### Invariance of `IsInfinityTopos` under categorical equivalences -/
-
 /-! ### Limits and colimits in ∞-topoi (at ambient level `u + 1`) -/
 
 /-- `PresheafAmbient.presheaves.{u, u + 1} C` is canonically isomorphic to
