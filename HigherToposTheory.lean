@@ -2040,6 +2040,7 @@ public import HigherToposTheory.Chapter6.GeometricMorphismsNotSmall
 public import HigherToposTheory.Chapter6.LTopLimits
 public import HigherToposTheory.Chapter6.LTopProducts
 public import HigherToposTheory.Chapter6.LTopSubcategory
+public import HigherToposTheory.Chapter6.LargeUniverseToposSheaves
 public import HigherToposTheory.Chapter6.LocalClassesEffectiveEpimorphisms
 public import HigherToposTheory.Chapter6.SmallLimitReduction
 public import HigherToposTheory.Chapter6.ZeroToposDisjointCoproducts
