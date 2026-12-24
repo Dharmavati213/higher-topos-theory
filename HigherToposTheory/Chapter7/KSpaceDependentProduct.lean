@@ -29,12 +29,14 @@ forming the dependent product directly with closed partial maps:
 * `kProd`, `kFunction`, `kFunctionHomEquiv`: the k-ified product and compact-open function
   space, with the exponential bijection on all k-spaces. The proofs adapt the separation-free
   arguments of `HigherToposTheory.cgFunctionAdjunction`.
-* `partObj`: the closed-partial-map classifier `ClosedPartial.Part W` is a k-space
+* `partObj`: the closed-partial-map classifier `ClosedPartial.PartialClassifier W` is a k-space
   (`partialK`).
 * `domain_closed`: over a weakly Hausdorff base the equal-value locus in `A ×ₖ T` is closed;
   `closedConeIsLimit` shows it is a pullback in `K`.
 * `piFunctor`: `Π_f W` is the pullback of `kPostcomp (partMap W.hom)` along the transpose
-  `lambda : B ⟶ [A, Part A]ₖ` of the partial map `(a, b) ↦ a` defined on the graph of `f`.* `piHomEquiv`, `explicitPiAdj`, `piAdj`: the adjunction, with pointwise unit and counit
+  `lambda : B ⟶ [A, PartialClassifier A]ₖ` of the partial map `(a, b) ↦ a` defined on the
+  graph of `f`.
+* `piHomEquiv`, `explicitPiAdj`, `piAdj`: the adjunction, with pointwise unit and counit
   (`explicitPiAdj_unit_fn_in`, `explicitPiAdj_counit_apply`); `preservesColimits_pullback`.
 * `pullbackProdIso`: `f^*(X ×ₖ S) ≅ (f^* X) ×ₖ S`, the coordinate isomorphism on the
   generating cells of a relative realization.
@@ -273,7 +275,7 @@ The test map is the one-point compactification of `ℕ` sending `∞` into `W` a
 point to `outside`. -/
 theorem partialK {W : Type u} [TopologicalSpace W]
     [UCompactlyGeneratedSpace.{u} W] :
-    UCompactlyGeneratedSpace.{u} (ClosedPartial.Part W) := by
+    UCompactlyGeneratedSpace.{u} (ClosedPartial.PartialClassifier W) := by
   apply uCompactlyGeneratedSpace_of_isClosed
   intro S hS
   have hW : IsClosed (ClosedPartial.incl ⁻¹' S) := by
@@ -281,7 +283,7 @@ theorem partialK {W : Type u} [TopologicalSpace W]
     intro L f
     exact hS L ((ClosedPartial.inclMap W).comp f)
   apply (ClosedPartial.isClosed_iff S).2
-  by_cases hout : (ClosedPartial.outside : ClosedPartial.Part W) ∈ S
+  by_cases hout : (ClosedPartial.outside : ClosedPartial.PartialClassifier W) ∈ S
   · left
     apply eq_univ_of_forall
     intro z
@@ -292,7 +294,8 @@ theorem partialK {W : Type u} [TopologicalSpace W]
       let zInf : L := ULift.up OnePoint.infty
       let d : Set L := {zInf}
       let c : C(d, W) := ContinuousMap.const _ w
-      let g : C(L, ClosedPartial.Part W) := ClosedPartial.extension isClosed_singleton c
+      let g : C(L, ClosedPartial.PartialClassifier W) :=
+        ClosedPartial.extension isClosed_singleton c
       have hclosed := (hS L g).preimage
         (continuous_uliftUp : Continuous (ULift.up : OnePoint ℕ → ULift.{u} (OnePoint ℕ)))
       have hpre : (ULift.up : OnePoint ℕ → ULift.{u} (OnePoint ℕ)) ⁻¹' (g ⁻¹' S) =
@@ -321,8 +324,8 @@ theorem partialK {W : Type u} [TopologicalSpace W]
 
 /-- The closed-partial-map classifier `W⁺` as a k-space. -/
 abbrev partObj (W : CompactlyGenerated.{u, u}) : CompactlyGenerated.{u, u} :=
-  have : UCompactlyGeneratedSpace.{u} (ClosedPartial.Part W) := partialK
-  CompactlyGenerated.of (ClosedPartial.Part W)
+  have : UCompactlyGeneratedSpace.{u} (ClosedPartial.PartialClassifier W) := partialK
+  CompactlyGenerated.of (ClosedPartial.PartialClassifier W)
 
 /-- The map `W⁺ → V⁺` induced by `W → V`. -/
 def partMap {W V : CompactlyGenerated.{u, u}} (f : W ⟶ V) : partObj W ⟶ partObj V :=

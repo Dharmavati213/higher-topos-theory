@@ -6,7 +6,7 @@ open HigherToposTheory
 
 -- Closed-partial-map classifier
 example : List Lean.Name := [
-  ``ClosedPartial.Part,
+  ``ClosedPartial.PartialClassifier,
   ``ClosedPartial.isClosed_iff,
   ``ClosedPartial.isClosedEmbedding_incl,
   ``ClosedPartial.extension,
@@ -20,5 +20,5 @@ example : List Lean.Name := [
   ``ClosedPartial.outside_notClosed]
 
 -- For nonempty `W`, the adjoined point of the classifier is not closed.
-example : ¬ IsClosed ({ClosedPartial.outside} : Set (ClosedPartial.Part Bool)) :=
+example : ¬ IsClosed ({ClosedPartial.outside} : Set (ClosedPartial.PartialClassifier Bool)) :=
   ClosedPartial.outside_notClosed
