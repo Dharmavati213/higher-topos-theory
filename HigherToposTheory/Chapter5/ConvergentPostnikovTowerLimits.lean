@@ -27,7 +27,8 @@ reflective. Presentability implies this by HTT Proposition 5.5.6.18, which the B
 
 * `isFullyFaithful_restriction_of_hasConvergentPostnikovTowers`: when Postnikov towers converge,
   restricting Postnikov towers to `N(ℤ_{≥ 0})^op` is fully faithful.
-* `isLimitDiagram_of_hasConvergentPostnikovTowers`: **HTT Remark 5.5.6.25**.
+* `isLimitDiagram_of_hasConvergentPostnikovTowers`: HTT Remark 5.5.6.25, assuming that each
+  `τ≤n X` is reflective.
 * `isLimitDiagram_of_isInfinityTopos_of_hasConvergentPostnikovTowers`: the remark for an
   ∞-topos, where the reflectivity hypothesis holds.
 -/
@@ -59,9 +60,10 @@ theorem isFullyFaithful_restriction_of_hasConvergentPostnikovTowers {X : SSet.{u
     (SimplicialMap.IsCategoricalEquivalence.of_categoricalEquivalences _ hConv)).1
     (isFullyFaithful_fullSubcategory_ι _)
 
-/-- **HTT Remark 5.5.6.25.** Let `X` be an ∞-category whose truncation subcategories `τ≤n X`
-are reflective. If Postnikov towers in `X` are convergent, then every Postnikov tower in `X` is
-a limit diagram. -/
+/-- **HTT Remark 5.5.6.25, under a reflectivity hypothesis.** Let `X` be an ∞-category whose
+truncation subcategories `τ≤n X` are reflective, as they are for presentable `X` by
+HTT Proposition 5.5.6.18. If Postnikov towers in `X` are convergent, then every Postnikov tower
+in `X` is a limit diagram. -/
 theorem isLimitDiagram_of_hasConvergentPostnikovTowers {X : SSet.{u}} [X.Quasicategory]
     (hTrunc : ∀ n : ℕ, IsReflectiveSubcategory (truncatedObjectProperty (n : ℤ) X))
     (hConv : HasConvergentPostnikovTowers X) {F : Tower X} (hF : IsPostnikovTower F) :
