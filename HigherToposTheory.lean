@@ -2497,6 +2497,7 @@ public import HigherToposTheory.Chapter7.GrothendieckAbelianPresentability
 public import HigherToposTheory.Chapter7.HilbertCubeNonHypercomplete
 public import HigherToposTheory.Chapter7.HypercompleteCompactObjects
 public import HigherToposTheory.Chapter7.HypercompletionInverseImages
+public import HigherToposTheory.Chapter7.HypercoverFiniteRefinement
 public import HigherToposTheory.Chapter7.LowDegreeNonabelianCohomologyDim
 public import HigherToposTheory.Chapter7.MonomorphismPullbackSquares
 public import HigherToposTheory.Chapter7.OrdinaryNerveFilteredColimits
@@ -2526,6 +2527,7 @@ public import HigherToposTheory.Chapter7.SpacesSphereHomotopyGroups
 public import HigherToposTheory.Chapter7.SpacesSphereHomotopyGroupsDetermined
 public import HigherToposTheory.Chapter7.SphereComultiplication
 public import HigherToposTheory.Chapter7.SphereHomotopyGroupObjects
+public import HigherToposTheory.Chapter7.StrictLocalLifting
 public import HigherToposTheory.Chapter7.ToposCohomologyGroups
 public import HigherToposTheory.Chapter7.ToposShape.HypercompletionTruncatedTests
 public import HigherToposTheory.Chapter7.ToposShape.TrivialShape
