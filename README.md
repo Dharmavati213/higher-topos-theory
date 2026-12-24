@@ -6,14 +6,53 @@ The canonical source is the [April 9, 2017 PDF](https://www.math.ias.edu/~lurie/
 identified as the latest edition on the [author's IAS homepage](https://www.math.ias.edu/~lurie/).
 
 The [source ledger](docs/ledger.csv) lists 1,730 numbered items in order, with
-the subsection, PDF page, and printed page. PDF pages are one-based. The
-initial entries are all marked `planned`. As the work progresses, `reused`
-and `proved` record full items checked in Lean against the book. `blocked`
-records a specific unresolved prerequisite. Record the Lean declaration and
+the subsection, PDF page, and printed page. PDF pages are one-based. `planned`
+includes partial work. `blocked` records a specific unresolved prerequisite.
+Only `reused` and `proved` count toward Lean coverage of the full printed item.
+`refuted` records a counterexample to at least one printed assertion. Identify
+the failed clause and give the example or a reference in `notes`. Distinguish
+informal evidence from checked Lean declarations and retain corrected results.
+A typo, a proof gap or a suspected error alone does not qualify.
+
+Record the Lean declaration and
 any difference in assumptions, and add unnumbered mathematical results when
 reviewing their subsections. The repository uses original notes and Lean
 code with references by number and page. Keep copies of the book, its prose,
 and screenshots out of the repository.
+
+## Generated Book root
+
+For module changes use Python 3.10+ in a clean worktree. Run these commands
+before committing, then stage only the worker files. The first command
+overwrites `HigherToposTheory.lean`. Save any manual edits elsewhere first.
+
+```sh
+python3 tools/generate_root.py --write
+lake --wfail build
+lake env lean tests/AxiomAudit.lean
+```
+
+Leave the generated root out of worker commits. Every new Lean file below
+`HigherToposTheory/` becomes a public import in path order. Keep private
+helpers in the owning module. Use identifier components such as `Chapter5/Foo`.
+`tools/root_legacy.txt` freezes the direct imports in their original order
+above the separator and the indirect modules below it at 93779082. Leave
+this snapshot unchanged. Reusing a legacy path retains its original policy.
+When moving an indirect module or changing its imports, check visibility
+and the audit explicitly.
+
+**Serial integration.** Combine worker changes on `agent/integrator/...`,
+run the three commands above on the combined tree, and commit the generated
+root with the batch. Run `python3 tools/generate_root.py --check` on the
+committed candidate before merging. Never merge a worker head with a stale
+root directly into main. For older PRs that appended imports, keep the base
+root during conflict resolution and regenerate after applying the sources.
+Review any custom root directives separately before regenerating.
+
+The Book root workflow generates in a disposable PR checkout. It requires
+an up-to-date committed root on integration PRs, merge groups and main.
+These Python checks leave the Lean build and explicit audit to the worker
+and integrator.
 
 ## Build
 
@@ -33,7 +72,13 @@ import individual modules so unrelated changes to the Book root do not
 invalidate their Lake cache. Run `lake --wfail build Examples.ArrowBifibrations`
 to check one example. The Book never imports examples or tests.
 
-Use `tests/ExamplePublicAPI.lean` for names exported by the Book root and
+Add root export checks to `tests/PublicAPI/<Chapter>/<Module>.lean`, mirroring
+the source path below `HigherToposTheory/`. Import only `HigherToposTheory`
+so a missing export fails the test. Leave `tests/ExamplePublicAPI.lean` for
+legacy checks. The existing `tests.+` glob includes nested files. For example,
+run `lake --wfail build tests.PublicAPI.Chapter5.DiagramSliceAdjunction`.
+
+Use
 `tests/Chapter<N>Imports.lean` for names exported by a group of chapter modules.
 A grouped check only verifies availability across the combined imports. Keep
 a separate narrow test when a particular import must suffice for elaboration,

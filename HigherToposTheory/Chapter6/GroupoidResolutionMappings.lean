@@ -579,6 +579,25 @@ private theorem endpointDefinition {C : SSet.{u}}
       SSet.yonedaEquiv (stdSimplex.δ i ≫ f) :=
   Equiv.apply_symm_apply _ _
 
+/-- For maps between simplicial resolutions, forgetting the augmentations
+detects the universal precomposition test, even for an arbitrary target. -/
+theorem isIso_precomposition_iff_forgetMap {C : SSet.{u}} [C.Quasicategory]
+    (f : (Δ[1] : SSet.{u}) ⟶ augmentedSimplicialObjectCategory C)
+    (hf : ∀ i, IsResolution (endpointDiagram f i)) (W : AugmentedSimplicialObjectIn C) :
+    IsIso (precomposition f (functionSpaceVertexEquiv _ C W)) ↔
+      IsIso (precomposition (f ≫ forgetMap C) (functionSpaceVertexEquiv _ C W.forget)) := by
+  have h := precomposition_isIso_iff_of_restriction (forgetMap C)
+    (functionSpaceVertexEquiv _ C W) f (fun i ↦ by
+      rw [← endpointDefinition f i]
+      exact trivialKanFibrations_forgetMap _ _ (hf i))
+  change IsIso (precomposition f (functionSpaceVertexEquiv _ C W)) ↔
+    IsIso (precomposition (f ≫ forgetMap C)
+      (((pre simplicialObjectAugmentationInclusion).app C).app (op ⦋0⦌)
+        (functionSpaceVertexEquiv _ C W))) at h
+  rw [functionSpaceVertexEquiv_pre] at h
+  rw [AugmentedSimplicialObjectIn.forget_eq]
+  exact h
+
 /-- The comparison for one augmented groupoid object uses a realization
 of that object's own ordinary restriction. -/
 theorem ExhibitsGroupoidResolution.isIso_precomposition_of_realization

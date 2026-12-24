@@ -1,5 +1,9 @@
 # HTT Book agent instructions
 
+When adding, renaming or deleting modules, follow the [generated root workflow](README.md#generated-book-root).
+Workers build with a locally generated root and leave it out of their commits.
+Only serial integration commits the regenerated root before landing on main.
+
 ## Choose work that advances the whole project
 
 Consider how each Book contribution affects the cost of later proofs here
@@ -26,6 +30,11 @@ second implementation.
 When choosing work, prioritize shared prerequisites that unblock later results.
 Check [the reuse tracker](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/580)
 for ready integration work before starting another local port.
+Check the [ledger status rules](README.md) and notes before selecting work.
+Exclude `refuted` items from ordinary proof searches. Preserve this status when
+adding a corrected theorem or proving other clauses. Document the failed clause
+and counterexample in the notes, including the scope of any Lean verification.
+
 Keep deferred examples and other items visible in the [ledger](docs/ledger.csv).
 Follow the [Hub workflow](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/blob/main/okf/automation/parallel-workflow.md)
 for claims, independent review and integration.
@@ -70,7 +79,9 @@ Put mathematical witnesses, non-examples and counterexamples in
 Keep public name checks and import regressions in `tests/`. Both directories
 are part of the default build. Do not import them into the Book.
 
-Put each test in `tests/<Name>.lean`. The default build picks it up as
+For new Book root checks, mirror the module path under `tests/PublicAPI/`,
+import only `HigherToposTheory` and leave `tests/ExamplePublicAPI.lean` unchanged.
+Put each other test in `tests/<Name>.lean`. The default build picks it up as
 `tests.<Name>`, and `lake --wfail build` checks it with warnings fatal. Test
 what the library build does not already show: concrete instances showing that
 hypotheses can be met, counterexamples, and what a `module` import exposes. Do

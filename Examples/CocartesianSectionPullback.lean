@@ -1,10 +1,13 @@
 module
 
-import HigherToposTheory.Chapter5.CocartesianSectionPullback
+import HigherToposTheory.Chapter5.CocartesianSectionEquivalence
 import LeanFormalizations.Quasicategories.CocartesianBaseChange
 import LeanFormalizations.Quasicategories.CocartesianInverseEdges
 
-/-! A nonconstant terminal-fiber arrow in the actual pullback of HTT 5.4.7.15. -/
+/-!
+A nonconstant terminal-fiber arrow in the actual pullback of HTT 5.4.7.15,
+and a moving coCartesian section with both prescribed evaluations.
+-/
 
 open CategoryTheory Limits MonoidalCategory MonoidalClosed CartesianMonoidalCategory SSet
 open HigherToposTheory LeanFormalizations.Quasicategories
@@ -131,5 +134,22 @@ example : ∃ (a : cocartesianSectionPullback projection transport ⟶
   obtain ⟨_, a, _, _, _, hArrow, hEquiv⟩ :=
     exists_cocartesianSectionTriangleComparison projection hcocartesian transport productAssociated
   exact ⟨a, hEquiv, productInput_secondEdge a hArrow⟩
+
+
+/-- Evaluating the moving coCartesian section at either endpoint recovers
+the original nondegenerate arrow in the corresponding strict fiber. -/
+example :
+    SimplicialMap.IsCategoricalEquivalence (markedCocartesianSectionEvaluation projection 0) ∧
+      ∃ t : I ⟶ markedCocartesianSections projection,
+        SimplicialMap.IsCategoricalEquivalence t ∧
+        t ≫ markedCocartesianSectionEvaluation projection 0 = (fixtureFiberIso 0).inv ∧
+        t ≫ markedCocartesianSectionEvaluation projection 1 = (fixtureFiberIso 1).inv := by
+  obtain ⟨s, he, hs, ht⟩ :=
+    exists_markedCocartesianSectionEquivalence projection hcocartesian transport productAssociated
+  refine ⟨isCategoricalEquivalence_markedCocartesianSectionEvaluation_source projection hcocartesian,
+    (fixtureFiberIso 0).inv ≫ s,
+    (SimplicialMap.IsCategoricalEquivalence.of_isIso _).comp he, ?_, ?_⟩
+  · rw [Category.assoc, hs, Category.comp_id]
+  · rw [Category.assoc, ht, transport, Iso.inv_hom_id_assoc]
 
 end HigherToposTheory.Examples.CocartesianSectionPullback

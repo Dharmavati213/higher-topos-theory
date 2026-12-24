@@ -18,9 +18,8 @@ presheaf by weak homotopy equivalences. The comparison from an ordinary
 pullback is determined in the path-component category, and the two
 projections determine a map to a pullback in that category when one exists.
 
-The example file distinguishes the strict and path-space fibers of the
-two endpoint maps into the real line. Comparison examples involving
-representing objects remain open.
+The example file constructs representing path spaces for point maps into
+the interval and circle and exhibits the two failures of comparison.
 -/
 
 public section

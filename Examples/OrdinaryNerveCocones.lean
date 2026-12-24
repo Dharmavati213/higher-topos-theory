@@ -1,6 +1,7 @@
 module
 
 import HigherToposTheory.Chapter4.OrdinaryNerveCocones
+import HigherToposTheory.Chapter5.OppositeYonedaColimitEnlargement
 
 /-!
 # Cocones on a walking arrow
@@ -11,6 +12,7 @@ Their nonidentity cocone morphism projects to the edge `1 → 2`.
 -/
 
 open CategoryTheory CategoryTheory.Limits Opposite HigherToposTheory
+open LeanFormalizations.Quasicategories (uliftStdIso)
 open scoped Simplicial
 
 namespace OrdinaryNerveCoconesExamples
@@ -65,5 +67,42 @@ example :
       (ComposableArrows.mk₁ oneToTwo) = _
   rw [nerveCoconeComparison_projection, nerveMap_app_mk₁]
   rfl
+
+private noncomputable abbrev enlargement := oppositeYonedaEnlargement (nerve (Fin 3))
+
+-- The two original cocones still have different colimit behavior after the
+-- same opposite Yoneda embedding.
+example :
+    IsColimitDiagram (IndAmbient.liftCone.{0,1} (nerveCoconeDiagram atOne) ≫ enlargement) ∧
+      ¬ IsColimitDiagram (IndAmbient.liftCone.{0,1} (nerveCoconeDiagram atTwo) ≫ enlargement) := by
+  constructor
+  · exact (isColimitDiagram_oppositeYonedaEnlargement_lift_iff _).2
+      ((isColimitDiagram_nerveCoconeDiagram_iff _).2 ⟨atOne_isColimit⟩)
+  · intro h
+    have h' := (isColimitDiagram_oppositeYonedaEnlargement_lift_iff _).1 h
+    obtain ⟨hc⟩ := (isColimitDiagram_nerveCoconeDiagram_iff _).1 h'
+    exact (by decide : ¬ (2 : Fin 3) ≤ 1) (leOfHom (hc.desc atOne))
+
+-- This is the literal lifted walking-arrow diagram at the base of the new cocone.
+example :
+    simplicialRightConeDiagram.app ((SSet.uliftFunctor.{1,0}).obj (nerve (Fin 2))) ≫
+      (IndAmbient.liftCone.{0,1} (nerveCoconeDiagram atOne) ≫ enlargement) =
+        (SSet.uliftFunctor.{1,0}).map (nerveMap walkingInclusion) ≫ enlargement := by
+  rw [← Category.assoc]
+  exact congrArg (· ≫ enlargement)
+    ((IndAmbient.liftCone_diagram.{0,1} (K := nerve (Fin 2)) (nerveCoconeDiagram atOne)).trans
+      (congrArg (SSet.uliftFunctor.{1,0}).map (nerveCoconeDiagram_inl atOne)))
+
+example :
+    simplicialJoinInr ((SSet.uliftFunctor.{1,0}).obj (nerve (Fin 2))) Δ[0] ≫
+      (IndAmbient.liftCone.{0,1} (nerveCoconeDiagram atOne) ≫ enlargement) =
+        (uliftStdIso.{0,1} ⦋0⦌).inv ≫
+          (SSet.uliftFunctor.{1,0}).map (SSet.yonedaEquiv.symm (nerveEquiv.symm (1 : Fin 3))) ≫
+          enlargement := by
+  rw [← Category.assoc]
+  exact congrArg (· ≫ enlargement)
+    ((IndAmbient.liftCone_point.{0,1} (K := nerve (Fin 2)) (nerveCoconeDiagram atOne)).trans
+      (congrArg (fun f ↦ (uliftStdIso.{0,1} ⦋0⦌).inv ≫ (SSet.uliftFunctor.{1,0}).map f)
+        (nerveCoconeDiagram_inr atOne)))
 
 end OrdinaryNerveCoconesExamples
