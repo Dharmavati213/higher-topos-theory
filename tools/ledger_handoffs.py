@@ -40,24 +40,40 @@ def snapshot(ref):
     next(reader)
     for row in rows:
         row["_line"] = reader.line_num + 1
+        if not re.fullmatch(r"(?:[1-7]|A)\.\d+\.\d+\.\d+", row["ref"]):
+            raise SystemExit(f"Invalid ledger reference on line {row['_line']}.")
+        if row["status"] in {"proved", "reused"} and not has_declaration(row):
+            raise SystemExit(f"Missing Lean declaration for {row['ref']}.")
         next(reader)
     return sha, rows
 
 
+def has_declaration(row):
+    return any(name.strip() for name in row["lean_declarations"].split("|"))
+
+
 def bucket(row):
     if row["status"] == "planned":
-        return "planned with names" if row["lean_declarations"].strip() else "planned without names"
+        return "planned with names" if has_declaration(row) else "planned without names"
     return row["status"]
 
 
 @cache
 def lookup(number):
-    info = json.loads(subprocess.check_output(
-        ["gh", "pr", "view", number, "--repo", BOOK, "--json",
-         "state,mergedAt,baseRefName,mergeCommit"]))
-    if info["state"] == "MERGED" and info["baseRefName"] == "main":
-        return "merged to main " + info["mergedAt"] + " · " + (info["mergeCommit"] or {}).get("oid", "unknown")
-    return info["state"] + " into " + info["baseRefName"]
+    try:
+        info = json.loads(subprocess.check_output(
+            ["gh", "pr", "view", number, "--repo", BOOK, "--json",
+             "state,mergedAt,baseRefName,mergeCommit"], timeout=15, stderr=subprocess.PIPE))
+        state, base = info["state"], info["baseRefName"]
+        if state not in ("OPEN", "CLOSED", "MERGED") or not isinstance(base, str) or not base:
+            return "lookup unavailable"
+        if state == "MERGED" and base == "main":
+            commit = info["mergeCommit"]
+            oid = commit["oid"] if commit else "unknown"
+            return "merged to main " + info["mergedAt"] + " · " + oid
+        return state + " into " + plain(base)
+    except (OSError, subprocess.SubprocessError, ValueError, KeyError, TypeError):
+        return "lookup unavailable"
 
 
 def sentences(notes):

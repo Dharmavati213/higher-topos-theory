@@ -1,3 +1,4 @@
+import subprocess
 import unittest
 from unittest.mock import patch
 
@@ -9,6 +10,34 @@ def row(notes, state="planned", decl="A"):
 
 
 class HandoffTests(unittest.TestCase):
+    def test_invalid_snapshots_do_not_produce_coverage(self):
+        header = 'ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes\n'
+        good = '1.1.1.1,Example,1.1.1,20,2,proved,X,ok\n'
+        for src in (header + good.replace('proved,X', 'proved,'),
+                    header + good.replace('proved,X', 'reused, | '),
+                    header + good.replace('1.1.1.1', ' '),
+                    header + good * 2,
+                    header.replace('status,', 'status,status,') +
+                    good.replace('proved,', 'planned,proved,')):
+            with self.subTest(src=src), patch.object(h.subprocess, "check_output", side_effect=["sha", src]):
+                with self.assertRaises(SystemExit):
+                    h.snapshot("candidate")
+        self.assertEqual(h.bucket(row("", decl=" | ")), "planned without names")
+
+    def test_live_failure_preserves_snapshot_and_successful_lookups(self):
+        rows = [row("Book #123 unmerged."), dict(row("Book #124 unmerged."), ref="5.5.1.8")]
+        success = b'{"state":"MERGED","baseRefName":"main","mergedAt":"today","mergeCommit":{"oid":"abc"}}'
+        self.addCleanup(h.lookup.cache_clear)
+        for failure in (FileNotFoundError(), subprocess.CalledProcessError(1, "gh"),
+                        subprocess.TimeoutExpired("gh", 15), b"invalid", b"{}"):
+            h.lookup.cache_clear()
+            with patch.object(h.subprocess, "check_output", side_effect=[success, failure]) as cmd:
+                report = "\n".join(h.report("sha", rows, live=True))
+                self.assertIn("0/2 (0.0%)", report)
+                self.assertIn("merged to main today · abc", report)
+                self.assertIn("pull/124) lookup unavailable", report)
+                self.assertEqual(cmd.call_args.kwargs["timeout"], 15)
+
     @patch("tools.ledger_handoffs.lookup", return_value="merged to main")
     def test_same_sentence_only(self, lookup):
         r = row("Book #123. Definition 5.4.2.1 is not on main (Hub #3041, Book #1515).")
