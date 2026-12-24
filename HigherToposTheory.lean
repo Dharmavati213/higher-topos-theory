@@ -1635,7 +1635,6 @@ public import HigherToposTheory.Chapter7.SievePresheaves
 public import HigherToposTheory.Chapter7.StalkFunctors
 public import HigherToposTheory.Chapter7.StalkwiseEquivalences
 public import HigherToposTheory.Chapter5.IndObjects
-public import HigherToposTheory.Chapter5.TruncatedKanDiagonal
 public import HigherToposTheory.Chapter5.TruncationLeftAdjoints
 public import HigherToposTheory.Chapter7.BasisSheafEquivalence
 public import HigherToposTheory.Chapter7.RelativeSingularToposEquivalence

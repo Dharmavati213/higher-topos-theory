@@ -3,32 +3,45 @@ module
 public import HigherToposTheory.Chapter2.NCategoryTruncation
 public import HigherToposTheory.Chapter5.LocalizationLeftAdjoints
 public import HigherToposTheory.Chapter5.TruncatedObjects
+public import HigherToposTheory.Chapter6.GeometricMorphismComposition
 import HigherToposTheory.Chapter1.SimplicialGeometricEquivalenceCriterion
-import HigherToposTheory.Chapter5.AdjointColimitPreservation
+import HigherToposTheory.Chapter4.FatUndercategoryFibres
 import all HigherToposTheory.Chapter5.LocalizationLeftAdjoints
 import all HigherToposTheory.Chapter5.LocalizationUnitCriterion
 import all HigherToposTheory.Chapter5.LocalizationUniversalProperty
 import HigherToposTheory.Chapter5.TruncatedMorphisms
 import HigherToposTheory.Chapter6.LeftExactLocalizations.Forward
+import HigherToposTheory.Chapter6.SliceMappingSpaces
+import HigherToposTheory.Chapter7.InfinityToposTruncationConnectivity
+import LeanFormalizations.Quasicategories.KanCategoricalEquivalences
 
 /-!
 # Universal property of truncation on left-adjoint functor categories
 
 [HTT Corollary 5.5.6.22](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=516),
-April 2017, printed p. 498. Given a quasicategory `C` admitting a `k`-truncation
-reflection `L : C ⟶ τ≤k C` and a quasicategory `D` with finite limits in which
-every object is `k`-truncated (equivalently, for `k ≥ -2`, `D` is categorically
-equivalent to a `(k + 1)`-category by Proposition 2.3.4.18), precomposition with `L`
-induces a categorical equivalence
-`FunLeft (truncatedObjects k C) D ⟶ FunLeft C D`.
+April 2017, printed p. 498. Let `C` be an ∞-category such that the inclusion `τ≤k C ⟶ C` of the
+full subcategory of the `k`-truncated objects has a left adjoint `L : C ⟶ τ≤k C`, and let `D` be an
+∞-category in which every object is `k`-truncated. For `k ≥ -2` the condition on `D` says that `D`
+is equivalent to a `(k + 1)`-category (Proposition 2.3.4.18). Then precomposition with `L` is an
+equivalence `FunLeft (τ≤k C) D ⟶ FunLeft C D` between the ∞-categories of functors which have a
+right adjoint.
 
-The proof identifies `truncatedObjects k C` as the `S`-local objects for the class
-`S` of edges inverted by `L`, applies HTT Proposition 5.5.4.20
+* `IsQuasicategoryLeftAdjoint.isTruncatedObject_rightAdjoint`: a right adjoint preserves
+  `k`-truncated objects. No finite limits are needed.
+* `truncationLeftAdjointPrecomposition_isCategoricalEquivalence` and
+  `truncationLeftAdjointPrecomposition_isCategoricalEquivalence_of_isNCategory`: the corollary for
+  a given left adjoint `L`.
+* `IsInfinityTopos.exists_truncationLeftAdjointPrecomposition_isCategoricalEquivalence`: the
+  corollary for an ∞-topos `C`, where `L` exists.
+
+HTT assumes that `C` and `D` are presentable. For `D` this is not needed. For `C` it is used only
+for the existence of `L`, Proposition 5.5.6.18. This proposition is available here for ∞-topoi, but
+not for every presentable ∞-category, so this case of the corollary is missing.
+
+The proof identifies `truncatedObjects k C` with the `S`-local objects for the class `S` of the
+edges inverted by `L` and applies HTT Proposition 5.5.4.20
 (`LocalizationLeftAdjoints.precomposition_isFullyFaithful` and
-`LocalizationLeftAdjoints.mem_essImage_precomposition_iff`), and uses that the
-right adjoint `g : D ⟶ C` of any left adjoint `f : C ⟶ D` preserves finite limits
-and hence carries `k`-truncated objects of `D` to `k`-truncated objects of `C`
-by HTT Proposition 5.5.6.16 (`IsLeftExact.isTruncatedObject_map`).
+`LocalizationLeftAdjoints.mem_essImage_precomposition_iff`).
 -/
 
 public section
@@ -45,6 +58,27 @@ namespace HigherToposTheory
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
+
+/-- **Right adjoints preserve truncated objects.** If `f : C ⟶ D` is left adjoint to `g : D ⟶ C`
+and `y` is a `k`-truncated object of `D`, then `g(y)` is `k`-truncated, since `Map(x, g(y))` is
+equivalent to `Map(f(x), y)`. -/
+theorem IsQuasicategoryLeftAdjoint.isTruncatedObject_rightAdjoint
+    {C D : SSet.{u}} [C.Quasicategory] [D.Quasicategory] {f : C ⟶ D} {g : D ⟶ C}
+    (h : IsQuasicategoryLeftAdjoint f g) {k : ℤ} {y : D _⦋0⦌} (hy : IsTruncatedObject k y) :
+    IsTruncatedObject k (g.app (Opposite.op ⦋0⦌) y) := fun x ↦ by
+  have hc {E : SSet.{u}} [E.Quasicategory] (a b : E _⦋0⦌) :
+      IsHomotopyTruncated k (rightMappingSpace a b) ↔
+        IsHomotopyTruncated k (cylinderMappingFiber a b) := by
+    have : (rightMappingSpace a b).KanComplex := rightMappingSpace_kanComplex a b
+    have := cylinderMappingFiber_kanComplex a b
+    exact isHomotopyTruncated_iff_of_simplicialHomotopyEquivalence
+      (hasSimplicialHomotopyInverse_rightMappingSpaceCylinderInclusion a b) k
+  obtain ⟨d, hd⟩ := h.exists_mappingSpace_equivalence x y
+  have := cylinderMappingFiber_kanComplex (f.app (Opposite.op ⦋0⦌) x) y
+  have := cylinderMappingFiber_kanComplex x (g.app (Opposite.op ⦋0⦌) y)
+  exact (hc _ _).2 ((isHomotopyTruncated_iff_of_simplicialHomotopyEquivalence
+    ((categoricalEquivalences_iff_hasSimplicialHomotopyInverse_of_kan d).1 hd) k).1
+      ((hc _ _).1 (hy _)))
 
 /-- Precomposition with a `k`-truncation reflection `L : C ⟶ τ≤k C` restricted to
 the full subcategories of left-adjoint functors `FunLeft (τ≤k C) D ⟶ FunLeft C D`. -/
@@ -193,57 +227,58 @@ theorem truncationLeftAdjointPrecomposition_isFullyFaithful
   precomposition_isFullyFaithful_of_eq (localObjects_invertedEdges_eq_truncatedObjects hL) hL
     (truncationLeftAdjointPrecomposition hL) (truncationLeftAdjointPrecomposition_ι hL)
 
-/-- **HTT Corollary 5.5.6.22.** Let `C` and `D` be quasicategories. Suppose `C` admits
-a `k`-truncation reflection `L : C ⟶ τ≤k C`, `D` admits all finite limits, and every
-object of `D` is `k`-truncated. Then precomposition with `L` induces a categorical
+/-- **HTT Corollary 5.5.6.22**, for a given truncation functor. Let `L : C ⟶ τ≤k C` be left adjoint
+to the inclusion, and let every object of `D` be `k`-truncated. Then precomposition with `L` is an
 equivalence `FunLeft (τ≤k C) D ⟶ FunLeft C D`. -/
 theorem truncationLeftAdjointPrecomposition_isCategoricalEquivalence
     {C D : SSet.{u}} [C.Quasicategory] [D.Quasicategory] {k : ℤ}
     {L : C ⟶ (truncatedObjects k C : SSet.{u})}
     (hL : IsQuasicategoryLeftAdjoint L (truncatedObjects k C).ι)
-    (hDLim : ∀ ⦃K : SSet.{u}⦄, K.Finite → ∀ p : K ⟶ D, ∃ c, IsInfinityLimit p c)
-    (hDTrunc : ∀ d : D _⦋0⦌, IsTruncatedObject k d) :
+    (hD : ∀ d : D _⦋0⦌, IsTruncatedObject k d) :
     SimplicialMap.IsCategoricalEquivalence (truncationLeftAdjointPrecomposition (D := D) hL) := by
-  let S := invertedEdges L
   refine precomposition_isCategoricalEquivalence_of_eq
     (localObjects_invertedEdges_eq_truncatedObjects hL) hL
-    (truncationLeftAdjointPrecomposition hL) (truncationLeftAdjointPrecomposition_ι hL) fun x ↦ ?_
+    (truncationLeftAdjointPrecomposition hL) (truncationLeftAdjointPrecomposition_ι hL)
+    fun x j ↦ ?_
   obtain ⟨g, hg⟩ := leftFunctor_hasRightAdjoint x
-  have hDfin : AdmitsFiniteColimits D.op :=
-    (admitsFiniteColimits_op_iff_exists_isInfinityLimit (X := D)).2
-      fun K _ p ↦ hDLim inferInstance p
-  have hgLE : IsLeftExact g :=
-    (isLeftExact_iff_preservesFiniteLimitDiagrams hDfin g).2
-      fun K _ q hq ↦ hg.isLimitDiagram_comp q hq
-  intro j
-  apply (isIso_map_edge_iff_preHom_rightAdjoint hg _).2
-  intro y
-  have hgy : IsTruncatedObject k (g.app (op ⦋0⦌) y) :=
-    hgLE.isTruncatedObject_map hDLim k (hDTrunc y)
-  have hgy_mem : g.app (op ⦋0⦌) y ∈ (localObjects S).obj (op ⦋0⦌) := by
+  refine (isIso_map_edge_iff_preHom_rightAdjoint hg _).2 fun y ↦ ?_
+  have hgy : g.app (op ⦋0⦌) y ∈ (localObjects (invertedEdges L)).obj (op ⦋0⦌) := by
     rw [localObjects_invertedEdges_eq_truncatedObjects hL]
-    exact (mem_fullSubcategory_obj_zero _ _).2 hgy
-  exact (mem_fullSubcategory_obj_zero _ _).1 hgy_mem j
+    exact (mem_fullSubcategory_obj_zero _ _).2 (hg.isTruncatedObject_rightAdjoint (hD y))
+  exact (mem_fullSubcategory_obj_zero _ _).1 hgy j
 
-/-- **HTT Corollary 5.5.6.22 (`(n + 1)`-category form).** For `n ≥ -2`, if `C` admits an
-`n`-truncation reflection `L : C ⟶ τ≤n C`, `D` admits finite limits, and `D` is
-categorically equivalent to an `(n + 1)`-category, then precomposition with `L` induces
-a categorical equivalence `FunLeft (τ≤n C) D ⟶ FunLeft C D`. -/
+/-- **HTT Corollary 5.5.6.22**, for a given truncation functor. Let `n ≥ -2`, let
+`L : C ⟶ τ≤n C` be left adjoint to the inclusion, and let `D` be equivalent to an
+`(n + 1)`-category. Then precomposition with `L` is an equivalence
+`FunLeft (τ≤n C) D ⟶ FunLeft C D`. -/
 theorem truncationLeftAdjointPrecomposition_isCategoricalEquivalence_of_isNCategory
     {C D : SSet.{u}} [C.Quasicategory] [D.Quasicategory] {n : ℤ} (hn : -2 ≤ n)
     {L : C ⟶ (truncatedObjects n C : SSet.{u})}
     (hL : IsQuasicategoryLeftAdjoint L (truncatedObjects n C).ι)
-    (hDLim : ∀ ⦃K : SSet.{u}⦄, K.Finite → ∀ p : K ⟶ D, ∃ c, IsInfinityLimit p c)
     (hD : ∃ (E : SSet.{u}) (e : E ⟶ D), IsNCategory (n + 1) E ∧
       SimplicialMap.IsCategoricalEquivalence e) :
     SimplicialMap.IsCategoricalEquivalence (truncationLeftAdjointPrecomposition (D := D) hL) := by
-  have hDTrunc : ∀ d : D _⦋0⦌, IsTruncatedObject n d := by
-    have hmaps := ((tfae_categoricalEquivalence_isNCategory (C := D) (n := n + 1)
-      (by omega)).out 2 3).1 hD
-    have hdeg : n + 1 - 1 = n := by omega
-    intro d x
-    exact hdeg ▸ hmaps x d
-  exact truncationLeftAdjointPrecomposition_isCategoricalEquivalence hL hDLim hDTrunc
+  have h := ((tfae_categoricalEquivalence_isNCategory (C := D) (n := n + 1)
+    (by omega)).out 2 3).1 hD
+  rw [add_sub_cancel_right] at h
+  exact truncationLeftAdjointPrecomposition_isCategoricalEquivalence hL fun d x ↦ h x d
+
+/-- **HTT Corollary 5.5.6.22 for ∞-topoi.** Let `C` be an ∞-topos and `n ≥ -2`. The truncation
+functor `L : C ⟶ τ≤n C` exists, and precomposition with it is an equivalence
+`FunLeft (τ≤n C) D ⟶ FunLeft C D` for every `D` which is equivalent to an `(n + 1)`-category. -/
+theorem IsInfinityTopos.exists_truncationLeftAdjointPrecomposition_isCategoricalEquivalence
+    {C : SSet.{u + 1}} [C.Quasicategory] (hC : IsInfinityTopos.{u, u + 1} C) {n : ℤ}
+    (hn : -2 ≤ n) :
+    ∃ (L : C ⟶ (truncatedObjects n C : SSet.{u + 1}))
+      (hL : IsQuasicategoryLeftAdjoint L (truncatedObjects n C).ι),
+      ∀ (D : SSet.{u + 1}) [D.Quasicategory],
+        (∃ (E : SSet.{u + 1}) (e : E ⟶ D), IsNCategory (n + 1) E ∧
+          SimplicialMap.IsCategoricalEquivalence e) →
+        SimplicialMap.IsCategoricalEquivalence
+          (truncationLeftAdjointPrecomposition (D := D) hL) := by
+  obtain ⟨L, hL⟩ := hC.isReflectiveSubcategory_truncated hn
+  exact ⟨L, hL, fun _ _ hD ↦
+    truncationLeftAdjointPrecomposition_isCategoricalEquivalence_of_isNCategory hn hL hD⟩
 
 end
 
