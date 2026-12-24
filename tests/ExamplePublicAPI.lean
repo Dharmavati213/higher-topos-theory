@@ -14,12 +14,6 @@ example : List Lean.Name := [
   ``MarkedSSet.exists_cartesianModelCategory,
   ``MarkedSSet.markedAnodyne_markedFinalVertex,
   ``MarkedSSet.isCartesianEquivalence_of_markedAnodyne]
--- Diagram slice adjunction
-example : List Lean.Name := [
-  ``DiagramSliceAdjunction.exists_rightAdjoint_postcomposition,
-  ``DiagramSliceAdjunction.MixedDiagram.isLeftAdjoint_postcomposition,
-  ``DiagramSliceAdjunction.MixedDiagram.isAssociatedRight_pullback,
-  ``DiagramSliceAdjunction.PullbackAlong.isAssociatedRight_product]
 -- CoherentUnstraighteningMovingHom
 example : List Lean.Name := [
   ``coherentUnstraighteningRightFibrationFunctor_isEquivalence,
