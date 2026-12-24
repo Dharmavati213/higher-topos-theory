@@ -377,12 +377,14 @@ def localizedStageMap {a b : A} (h : a ≤ b) : F.localizedStage i ψ a ⟶ F.lo
     (fun w ↦ enrichedLocalizationCell i (F.stageFamily ψ b) ⟨w.1, w.2.mono h⟩) fun w ↦ by
       rw [enrichedLocalizationCell_condition, stageFamily_stageInclusion_assoc]
 
+omit [HasCoproducts.{w} (EnrichedCat.{w,u,w} V)] in
 @[reassoc (attr := simp)]
 theorem toEnrichedLocalization_localizedStageMap {a b : A} (h : a ≤ b) :
     toEnrichedLocalization i _ ≫ F.localizedStageMap i ψ h =
       F.stageInclusion h ≫ toEnrichedLocalization i _ :=
   toEnrichedLocalization_desc _ _ _
 
+omit [HasCoproducts.{w} (EnrichedCat.{w,u,w} V)] in
 @[reassoc (attr := simp)]
 theorem enrichedLocalizationCell_localizedStageMap {a b : A} (h : a ≤ b)
     (w : {w : W // F.MemStage ψ a w}) :
@@ -405,6 +407,7 @@ def localizedStageFunctor : A ⥤ EnrichedCat.{w,u,w} V where
       rw [enrichedLocalizationCell_localizedStageMap,
         enrichedLocalizationCell_localizedStageMap_assoc, enrichedLocalizationCell_localizedStageMap]
 
+omit [HasCoproducts.{w} (EnrichedCat.{w,u,w} V)] in
 @[simp] theorem localizedStageFunctor_map {a b : A} (f : a ⟶ b) :
     (F.localizedStageFunctor i ψ).map f = F.localizedStageMap i ψ f.le := rfl
 
@@ -414,12 +417,14 @@ def localizedStageLeg (a : A) : F.localizedStage i ψ a ⟶ enrichedLocalization
     (fun w ↦ enrichedLocalizationCell i ψ w.1) fun w ↦ by
       rw [enrichedLocalizationCell_condition, stageFamily_stageι_assoc]
 
+omit [HasCoproducts.{w} (EnrichedCat.{w,u,w} V)] in
 @[reassoc (attr := simp)]
 theorem toEnrichedLocalization_localizedStageLeg (a : A) :
     toEnrichedLocalization i _ ≫ F.localizedStageLeg i ψ a =
       F.stageι a ≫ toEnrichedLocalization i ψ :=
   toEnrichedLocalization_desc _ _ _
 
+omit [HasCoproducts.{w} (EnrichedCat.{w,u,w} V)] in
 @[reassoc (attr := simp)]
 theorem enrichedLocalizationCell_localizedStageLeg (a : A) (w : {w : W // F.MemStage ψ a w}) :
     enrichedLocalizationCell i _ w ≫ F.localizedStageLeg i ψ a =
@@ -466,10 +471,12 @@ def localizedDesc : enrichedLocalization i ψ ⟶ s.pt :=
         ⟨w, memStage_rank_target hψ w⟩, stageι_desc]
       rfl
 
+omit [HasCoproducts.{w} (EnrichedCat.{w,u,w} V)] in
 theorem toEnrichedLocalization_localizedDesc :
     toEnrichedLocalization i ψ ≫ localizedDesc s hψ = desc (stageCoconeOfLocalized s) :=
   toEnrichedLocalization_desc _ _ _
 
+omit [HasCoproducts.{w} (EnrichedCat.{w,u,w} V)] in
 theorem enrichedLocalizationCell_localizedDesc (w : W) :
     enrichedLocalizationCell i ψ w ≫ localizedDesc s hψ =
       enrichedLocalizationCell i (F.stageFamily ψ _) ⟨w, memStage_rank_target hψ w⟩ ≫

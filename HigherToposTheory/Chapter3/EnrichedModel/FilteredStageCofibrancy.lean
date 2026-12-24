@@ -505,6 +505,7 @@ variable {V : Type u} [Category.{w} V] [MonoidalCategory V] [HasInitial V]
   [HasColimitsOfShape A (EnrichedCat.{w,u,w} V)]
 
 include hI hC hψ hW hProper in
+omit [HasCoproducts.{w} (EnrichedCat.{w,u,w} V)] in
 /-- HTT Proposition A.3.5.10: for an `A`-filtered enriched category `C` and a family `ψ` of
 morphisms of `C`, the cocone `χ_W ⟶ C[W⁻¹]` of Remark A.3.5.8 exhibits `C[W⁻¹]` as a homotopy
 colimit of `χ_W`. The cofibrant resolution of Lemma A.3.5.9 is supplied by
@@ -515,6 +516,7 @@ theorem isHomotopyColimit_localizedCocone :
     (cofibrantResolutionsExist i hC hI)
 
 include hI hC hW hProper in
+omit [HasCoproducts.{w} (EnrichedCat.{w,u,w} V)] in
 /-- HTT Proposition A.3.5.10 when the unit of `V` admits no map to an initial object: no
 condition on the family is needed. -/
 theorem isHomotopyColimit_localizedCocone_of_unit

@@ -54,18 +54,21 @@ def enrichedLocalizationEquivMap : enrichedLocalization i ψ ⟶ enrichedLocaliz
     (fun w ↦ enrichedLocalizationCell i ψ' (e w))
     fun w ↦ by rw [enrichedLocalizationCell_condition, ← h, Category.assoc]
 
+omit [HasCoproducts.{w} (EnrichedCat.{w,u,w} V)] in
 @[reassoc (attr := simp)]
 theorem toEnrichedLocalization_equivMap :
     toEnrichedLocalization i ψ ≫ enrichedLocalizationEquivMap i ψ ψ' g e h =
       g ≫ toEnrichedLocalization i ψ' :=
   toEnrichedLocalization_desc _ _ _
 
+omit [HasCoproducts.{w} (EnrichedCat.{w,u,w} V)] in
 @[reassoc (attr := simp)]
 theorem enrichedLocalizationCell_equivMap (w : W) :
     enrichedLocalizationCell i ψ w ≫ enrichedLocalizationEquivMap i ψ ψ' g e h =
       enrichedLocalizationCell i ψ' (e w) :=
   enrichedLocalizationCell_desc _ _ _ w
 
+omit [HasCoproducts.{w} (EnrichedCat.{w,u,w} V)] in
 /-- The localization along a bijection of compatible families is a cobase change. -/
 theorem isPushout_enrichedLocalizationEquivMap :
     IsPushout (toEnrichedLocalization i ψ) g (enrichedLocalizationEquivMap i ψ ψ' g e h)
@@ -86,6 +89,7 @@ theorem isPushout_enrichedLocalizationEquivMap :
     · rw [enrichedLocalizationCell_desc, ← h₁, enrichedLocalizationCell_equivMap_assoc,
         e.apply_symm_apply]
 
+omit [HasCoproducts.{w} (EnrichedCat.{w,u,w} V)] in
 /-- HTT Remark A.3.5.2 for compatible families: a weak equivalence `g` induces a weak
 equivalence of localizations. -/
 theorem weakEquivalence_enrichedLocalizationEquivMap [ModelCategory (EnrichedCat.{w,u,w} V)]
@@ -130,6 +134,7 @@ def toLocalizedStage : F.stageFunctor ⟶ F.localizedStageFunctor i ψ where
     erw [localizedStageFunctor_map, toEnrichedLocalization_localizedStageMap]
     rfl
 
+omit [HasCoproducts.{w} (EnrichedCat.{w,u,w} V)] in
 /-- The diagram `χ_W` is projectively cofibrant if the diagram of stages is, provided every
 member of the family lies in the stage of its target. This is the cofibrancy of the
 replacement `χ_{W'}` asserted in the proof of HTT Proposition A.3.5.10. -/
@@ -417,6 +422,7 @@ def CofibrantResolution.localizationMap :
     enrichedLocalization i (R.liftFamily ψ) ⟶ enrichedLocalization i ψ :=
   enrichedLocalizationEquivMap i _ _ R.hom (Equiv.refl W) (R.liftFamily_hom ψ)
 
+omit [HasCoproducts.{w} (EnrichedCat.{w,u,w} V)] in
 theorem CofibrantResolution.localizedStageLeg_localizationMap (a : A) :
     R.filtration.localizedStageLeg i (R.liftFamily ψ) a ≫ R.localizationMap ψ i =
       R.localizedStageMap ψ i a ≫ F.localizedStageLeg i ψ a := by
@@ -451,6 +457,7 @@ def CofibrantResolution.replacement :
 variable [HasColimitsOfShape A (EnrichedCat.{w,u,w} V)]
 
 include R hW hProper hψ in
+omit [HasCoproducts.{w} (EnrichedCat.{w,u,w} V)] in
 /-- HTT Proposition A.3.5.10, given the conclusion of Lemma A.3.5.9 for `C`. The cocone
 `χ_W ⟶ C[W⁻¹]` of Remark A.3.5.8 exhibits `C[W⁻¹]` as a homotopy colimit of `χ_W`. -/
 theorem CofibrantResolution.isHomotopyColimit_localizedCocone :
@@ -471,6 +478,7 @@ theorem CofibrantResolution.isHomotopyColimit_localizedCocone :
   exact (weakEquivalence_iff _).2 ((weakEquivalences _).comp_mem _ _ h₁.mem h₂.mem)
 
 include hW hProper hψ in
+omit [HasCoproducts.{w} (EnrichedCat.{w,u,w} V)] in
 /-- HTT Proposition A.3.5.10, assuming the statement of Lemma A.3.5.9. -/
 theorem isHomotopyColimit_localizedCocone (h : CofibrantResolutionsExist V A) :
     IsHomotopyColimit (F.localizedCocone i ψ) := by
@@ -478,6 +486,7 @@ theorem isHomotopyColimit_localizedCocone (h : CofibrantResolutionsExist V A) :
   exact R.isHomotopyColimit_localizedCocone ψ hψ i hW hProper
 
 include hW hProper in
+omit [HasCoproducts.{w} (EnrichedCat.{w,u,w} V)] in
 /-- HTT Proposition A.3.5.10, assuming the statement of Lemma A.3.5.9, when the unit of `V`
 admits no map to an initial object: no condition on the family is needed. -/
 theorem isHomotopyColimit_localizedCocone_of_unit

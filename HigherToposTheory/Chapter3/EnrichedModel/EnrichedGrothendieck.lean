@@ -600,6 +600,7 @@ def grothProjLocalized (a : A) :
     (grothFiltration p).localizedStage i (grothW p) a ⟶ p.obj a :=
   retractionLocalization e he (grothProj p a) (grothWTarget a) (grothW_proj a)
 
+omit [HasCoproducts.{w} (EnrichedCat.{w,u,w} V)] in
 @[reassoc (attr := simp)]
 theorem toEnrichedLocalization_grothProjLocalized (a : A) :
     toEnrichedLocalization i _ ≫ grothProjLocalized p e he a = grothProj p a :=
@@ -612,6 +613,7 @@ theorem grothWTarget_mono {a b : A} (h : a ≤ b)
   congrArg (fun F : p.obj w.1.1.2 ⟶ p.obj b ↦ F.obj ((p.map (homOfLE w.1.2)).obj w.1.1.1.2))
     (grothComp_eq (w.2 EnrichedFiltration.arrowTarget) h).symm
 
+omit [HasCoproducts.{w} (EnrichedCat.{w,u,w} V)] in
 @[reassoc]
 theorem enrichedLocalizationCell_grothProjLocalized (a : A)
     (w : {q : GrothWIndex p // (grothFiltration p).MemStage (grothW p) a q}) :
@@ -620,6 +622,7 @@ theorem enrichedLocalizationCell_grothProjLocalized (a : A)
   unfold grothProjLocalized retractionLocalization
   exact enrichedLocalizationCell_desc _ _ _ w
 
+omit [HasCoproducts.{w} (EnrichedCat.{w,u,w} V)] in
 /-- The maps `π̄_a` are natural in `a`. -/
 theorem localizedStageMap_grothProjLocalized {a b : A} (h : a ≤ b) :
     (grothFiltration p).localizedStageMap i (grothW p) h ≫ grothProjLocalized p e he b =
@@ -654,6 +657,7 @@ variable [ModelCategory V] [ModelCategory (EnrichedCat.{w,u,w} V)]
   [Cofibration i] [WeakEquivalence e] [IsCofibrant (walkingArrow.{w} (𝟙_ V))]
 
 include hW hProper hInvert in
+omit [HasCoproducts.{w} (EnrichedCat.{w,u,w} V)] in
 /-- The reduction of HTT Lemma A.3.5.12 to the criterion of HTT Lemma A.3.5.6, applied to the
 retraction `π_a` of the section `C ↦ (a, C)`. The map `π̄_a` is a weak equivalence if and
 only if every functor `g` out of `Groth(p)≤a` that inverts `W(p)_a` in the homotopy category
