@@ -3,16 +3,14 @@ module
 public import HigherToposTheory.Chapter4.FixedTargetSliceComparison
 import all HigherToposTheory.Chapter4.FixedTargetSliceComparison
 public import HigherToposTheory.Chapter2.PullbackCategoricalEquivalence
-public import HigherToposTheory.Chapter5.CompactDiagramObjects
+public import HigherToposTheory.Chapter5.CompactDiagramObjectsRelative
+public import HigherToposTheory.Chapter5.KappaContinuity
+import HigherToposTheory.Chapter5.PresheafSequentialColimits
 public import HigherToposTheory.Chapter5.FilteredSections
 import HigherToposTheory.Chapter5.RightExactInvariance
 import LeanFormalizations.InfinityCosmos.QuasicategoryPullbacks
 import HigherToposTheory.Chapter4.CofinalCategoricalEquivalences
 import Mathlib.CategoryTheory.Monoidal.Closed.InternalCurrying
-public import HigherToposTheory.Chapter5.KappaContinuity
-public import HigherToposTheory.Chapter5.CompactObjectsHomotopyPullbacks
-import HigherToposTheory.Chapter5.PresheafSequentialColimits
-import HigherToposTheory.Chapter5.CompactDiagramObjectsRelative
 
 /-!
 # Comma diagrams for accessibility of functor quasicategories
@@ -708,23 +706,13 @@ theorem filtered_joinDiagramComma_and_colimit [C.Quasicategory] [D.Quasicategory
     ⟨_, (Category.assoc _ _ _).symm, hpoint x⟩)).2 hpoint
 
 /-- The original generator diagrams have compact images in the actual
-functor category, by the staged form of Proposition 5.3.4.13. -/
-theorem isKappaCompact_generatorDiagram (i : D ⟶ C) {τ : Cardinal.{u}}
+functor category, by HTT Proposition 5.3.4.13. -/
+theorem isKappaCompactObject_generatorDiagram (i : D ⟶ C) {τ : Cardinal.{u}}
     (hC : HasKappaFilteredColimits C τ) (hK : IsKappaSmall K τ)
-    (hi : ∀ d : D _⦋0⦌, IsKappaCompact ((SSet.const d : Δ[0] ⟶ D) ≫ i) τ)
-    (p : K ⟶ D) : IsKappaCompact (diagramPoint (p ≫ i)) τ := by
-  let : C.Quasicategory := hC.quasicategory
-  have hC' : CompactObjectsHomotopyPullbacks.HasSmallKappaFilteredColimits.{u, u, u} C τ :=
-    fun hL f ↦ hC.exists_colimit hL f
-  have hC'' := (CompactObjectsHomotopyPullbacks.hasSmallKappaFilteredColimits_iff hC.isRegular).2 hC'
-  apply (isSmallKappaCompact_iff_isKappaCompact _ τ).1
-  apply (isSmallKappaCompact_iff_isKappaCompactObject (hC''.diagramCategory K) _).2
-  rw [diagramPoint_eq_functionSpaceDiagramPoint]
-  refine isSmallKappaCompact_diagramPoint_of_vertexwise hC'' hK (p ≫ i) fun x ↦ ?_
-  have h := (isSmallKappaCompact_iff_isKappaCompactObject hC'' _).1
-    ((isSmallKappaCompact_iff_isKappaCompact _ τ).2 (hi (p.app _ x)))
-  simpa only [SSet.yonedaEquiv_comp, ← SSet.yonedaEquiv_symm_zero, Equiv.apply_symm_apply,
-    NatTrans.comp_app, types_comp_apply] using h
+    (hi : ∀ d : D _⦋0⦌, IsKappaCompactObject.{u, u, u} τ (i.app (Opposite.op ⦋0⦌) d))
+    (p : K ⟶ D) :
+    IsKappaCompactObject.{u, u, u} τ (SSet.yonedaEquiv (functionSpaceDiagramPoint (p ≫ i))) :=
+  isKappaCompact_diagramPoint_of_vertexwise hC hK (p ≫ i) fun x ↦ hi (p.app _ x)
 
 end
 

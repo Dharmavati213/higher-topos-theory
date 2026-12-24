@@ -2037,3 +2037,5 @@ public import HigherToposTheory.Chapter6.ContinuousOrdinalDiagrams
 public import HigherToposTheory.Chapter6.PullbackStableSaturation
 public import HigherToposTheory.Chapter6.PullbackStableSaturationFixedBase
 public import HigherToposTheory.Chapter6.PullbackStableSaturationDiagonalTransport
+public import HigherToposTheory.Chapter3.CylinderLifting
+public import HigherToposTheory.Chapter5.FilteredFiberLifting
