@@ -2250,6 +2250,7 @@ public import HigherToposTheory.Chapter5.IndCanonicalRepresentative
 public import HigherToposTheory.Chapter5.IndObjectCharacterizations
 public import HigherToposTheory.Chapter5.KappaRightExactFilteredColimits
 public import HigherToposTheory.Chapter5.LimitClosedSectionCategories
+public import HigherToposTheory.Chapter5.LocalizationAtMorphismsAdjoint
 public import HigherToposTheory.Chapter5.PointwiseUnitCriterion
 public import HigherToposTheory.Chapter5.PrRKappaLimits
 public import HigherToposTheory.Chapter5.PresentableSectionLocalization
@@ -2288,6 +2289,7 @@ public import HigherToposTheory.Chapter5.RelativeUndercategory
 public import HigherToposTheory.Chapter5.RelativeUndercategorySections
 public import HigherToposTheory.Chapter5.SaturatedUndercategories
 public import HigherToposTheory.Chapter5.SmallProjectiveObjects
+public import HigherToposTheory.Chapter5.SmallSetLocalizationUniversalProperty
 public import HigherToposTheory.Chapter5.SubcategoryLimitTransfer
 public import HigherToposTheory.Chapter5.TruncatedDiagonal
 public import HigherToposTheory.Chapter5.TruncationFunctorPresentability
