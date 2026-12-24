@@ -1811,6 +1811,7 @@ public import HigherToposTheory.Chapter3.SharpSliceSimplicialModel
 public import HigherToposTheory.Chapter3.MarkedStraighteningEquivalenceCriterion
 public import HigherToposTheory.Chapter6.LocalModelStructure.SheafToposPoints
 public import HigherToposTheory.Chapter6.LocalModelStructure.Stalks
+public import HigherToposTheory.Chapter6.LocalMorphismClasses
 public import HigherToposTheory.Chapter5.CompactYonedaInInd
 public import HigherToposTheory.Chapter6.ConnectiveProductMorphisms
 public import HigherToposTheory.Chapter5.IndKanExtension
@@ -2320,6 +2321,9 @@ public import HigherToposTheory.Chapter6.LargeUniverseToposSheaves
 public import HigherToposTheory.Chapter6.LiteralAccessibility
 public import HigherToposTheory.Chapter6.LiteralPresentableSubcategories
 public import HigherToposTheory.Chapter6.LocalClassesEffectiveEpimorphisms
+public import HigherToposTheory.Chapter6.LocalMorphismClasses.Compatibility
+public import HigherToposTheory.Chapter6.LocalMorphismClasses.Core
+public import HigherToposTheory.Chapter6.LocalMorphismClasses.ShapeHelpers
 public import HigherToposTheory.Chapter6.MonomorphismClassLocalization
 public import HigherToposTheory.Chapter6.OrdinarySheafCardinalFilteredColimits
 public import HigherToposTheory.Chapter6.OvercategoryAccessibility
