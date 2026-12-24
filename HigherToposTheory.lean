@@ -2037,3 +2037,5 @@ public import HigherToposTheory.Chapter6.OriginalGeometricPresheafFactorization
 public import HigherToposTheory.Chapter5.CorepresentingProduct
 public import HigherToposTheory.Chapter6.TopologicalLocalizations.PresheafUniversalColimits
 public import HigherToposTheory.Chapter6.TopologicalLocalizations.SiteSheavesComparison
+public import HigherToposTheory.Chapter3.CylinderLifting
+public import HigherToposTheory.Chapter5.FilteredFiberLifting

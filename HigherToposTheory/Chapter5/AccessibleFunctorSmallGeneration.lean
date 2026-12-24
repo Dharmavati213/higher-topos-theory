@@ -4,6 +4,7 @@ public import HigherToposTheory.Chapter5.AccessibleFunctorCompactTransport
 public import HigherToposTheory.Chapter5.AccessibleFunctorSmallSlices
 public import HigherToposTheory.Chapter5.AccessibleFunctorPresentations
 import HigherToposTheory.Chapter2.OvercategoryRightFibration
+import HigherToposTheory.Chapter6.CompactSubobjectStability.CompactColimitClosure
 import HigherToposTheory.Chapter4.PointedSpacesSmallPullback
 import all HigherToposTheory.Chapter5.SmallFunctorCoreColimits
 import HigherToposTheory.Chapter5.RightExactInvariance
@@ -96,14 +97,14 @@ theorem exists_smallModel_compactGeneratorFunctors
     {K C : SSet.{u + 1}} [FunctorToTypes.Small.{u} K] [C.Quasicategory]
     {A : SSet.{u}} [A.Quasicategory] {τ : Cardinal.{v}}
     (g : (SSet.uliftFunctor.{u + 1, u}).obj A ⟶
-      (smallKappaCompactObjects.{u + 1, v, u} C τ : SSet.{u + 1}))
+      (kappaCompactObjectSubcategory.{u + 1, v, u} C τ : SSet.{u + 1}))
     (hg : categoricalEquivalences g) :
     ∃ (B : SSet.{u}) (_ : B.Quasicategory)
       (b : (SSet.uliftFunctor.{u + 1, u}).obj B ⟶
-        (ihom K).obj (smallKappaCompactObjects.{u + 1, v, u} C τ : SSet.{u + 1})),
+        (ihom K).obj (kappaCompactObjectSubcategory.{u + 1, v, u} C τ : SSet.{u + 1})),
       categoricalEquivalences b := by
   let U := SSet.uliftFunctor.{u + 1, u}
-  let D := (smallKappaCompactObjects.{u + 1, v, u} C τ : SSet.{u + 1})
+  let D := (kappaCompactObjectSubcategory.{u + 1, v, u} C τ : SSet.{u + 1})
   let : D.Quasicategory := fullSubcategory_quasicategory _
   let : (U.obj A).Quasicategory := (LeanFormalizations.Quasicategories.quasicategory_ulift_iff A).2 inferInstance
   let : FunctorToTypes.Small.{u} (U.obj A) := fun d ↦
@@ -141,12 +142,12 @@ private theorem small_of_rankBound {L : SSet.{u + 1}} {τ : Cardinal.{u}}
   obtain ⟨e⟩ := Cardinal.lift_mk_le'.1 hb.le
   exact small_of_injective e.injective
 
-private theorem smallKappaCompactObjects_lift (C : SSet.{u + 1}) (τ : Cardinal.{u}) :
-    smallKappaCompactObjects.{u + 1, u + 1, u} C (Cardinal.lift.{u + 1} τ) =
-      smallKappaCompactObjects.{u + 1, u, u} C τ := by
+private theorem kappaCompactObjectSubcategory_lift (C : SSet.{u + 1}) (τ : Cardinal.{u}) :
+    kappaCompactObjectSubcategory.{u + 1, u + 1, u} C (Cardinal.lift.{u + 1} τ) =
+      kappaCompactObjectSubcategory.{u + 1, u, u} C τ := by
   apply congrArg (fullSubcategory C)
   funext x
-  exact propext (isSmallKappaCompact_lift_iff (SSet.const (SSet.HomotopyCategory.objEquiv x)) τ)
+  exact propext isKappaCompactObject_lift_iff
 
 set_option backward.isDefEq.respectTransparency false in
 /-- At a sharp rank in the value universe, the literal canonical comma is
@@ -159,17 +160,17 @@ theorem smallGeneration_of_sharpRank
     (e : C ⟶ E) (he : categoricalEquivalences e)
     {κ τ : Cardinal.{u}} (hκ : κ.IsRegular) (hτ : τ.IsRegular) (hκτ : κ < τ)
     (hsharp : HasSharpCardinalBound κ τ) (hK : IsKappaSmall K τ)
-    (hC : CompactObjectsHomotopyPullbacks.HasSmallKappaFilteredColimits.{u + 1, u, u} C κ)
+    (hC : HasSmallKappaFilteredColimits.{u + 1, u, u} C κ)
     (g : (SSet.uliftFunctor.{u + 1, u}).obj A ⟶
-      (smallKappaCompactObjects.{u + 1, u, u} C τ : SSet.{u + 1}))
+      (kappaCompactObjectSubcategory.{u + 1, u, u} C τ : SSet.{u + 1}))
     (hg : categoricalEquivalences g)
     (F : K ⟶ C)
     (hgen : ∀ x : K _⦋0⦌, ∃ (J : SSet.{u + 1}) (_ : FunctorToTypes.Small.{u} J)
-      (d : J ⟶ (smallKappaCompactObjects.{u + 1, u, u} C τ : SSet.{u + 1}))
+      (d : J ⟶ (kappaCompactObjectSubcategory.{u + 1, u, u} C τ : SSet.{u + 1}))
       (c : simplicialRightCone J ⟶ C), IsKappaFiltered J τ ∧ IsColimitDiagram c ∧
-        simplicialRightConeDiagram.app J ≫ c = d ≫ (smallKappaCompactObjects.{u + 1, u, u} C τ).ι ∧
+        simplicialRightConeDiagram.app J ≫ c = d ≫ (kappaCompactObjectSubcategory.{u + 1, u, u} C τ).ι ∧
         simplicialRightConePoint.app J ≫ c = SSet.const x ≫ F) :
-    let i := (smallKappaCompactObjects.{u + 1, u, u} C τ).ι
+    let i := (kappaCompactObjectSubcategory.{u + 1, u, u} C τ).ι
     let i' := (ihom K).map i
     let p := functionSpaceDiagramPoint F
     IsKappaFiltered (joinComma i' p) τ ∧ (∀ x : K _⦋0⦌, IsCofinal (joinDiagramCommaEval i F x)) ∧
@@ -181,14 +182,13 @@ theorem smallGeneration_of_sharpRank
             (r ≫ pullback.snd (simplicialOvercategoryProjection p) i') ≫ i' ∧
           simplicialRightConePoint.app T ≫ c = p := by
   let U := SSet.uliftFunctor.{u + 1, u}
-  let D := (smallKappaCompactObjects.{u + 1, u, u} C τ : SSet.{u + 1})
+  let D := (kappaCompactObjectSubcategory.{u + 1, u, u} C τ : SSet.{u + 1})
   let : D.Quasicategory := fullSubcategory_quasicategory _
   let : (U.obj A).Quasicategory := (LeanFormalizations.Quasicategories.quasicategory_ulift_iff A).2 inferInstance
   let : FunctorToTypes.Small.{u} (U.obj A) := fun d ↦
     small_of_injective (ULift.down_injective : Function.Injective (ULift.down : ULift.{u + 1} (A.obj d) → A.obj d))
-  have hC' : CompactObjectsHomotopyPullbacks.HasSmallKappaFilteredColimits.{u + 1, u + 1, u}
-    C (Cardinal.lift.{u + 1} κ) :=
-    (hasSmallKappaFilteredColimits_lift_iff C κ).2 hC
+  have hC' : HasSmallKappaFilteredColimits.{u + 1, u + 1, u} C (Cardinal.lift.{u + 1} κ) :=
+    hasSmallKappaFilteredColimits_lift_iff.2 hC
   have hlike : IsKappaSmall K (Cardinal.lift.{u + 1} τ) := (hasCardinalLT_lift_iff _ _).2 hK
   let Presents (Q : C.Subcomplex) (x : K _⦋0⦌) :=
     ∃ (J : SSet.{u + 1}) (_ : FunctorToTypes.Small.{u} J) (d : J ⟶ (Q : SSet.{u + 1}))
@@ -196,18 +196,18 @@ theorem smallGeneration_of_sharpRank
         simplicialRightConeDiagram.app J ≫ c = d ≫ Q.ι ∧
         simplicialRightConePoint.app J ≫ c = SSet.const x ≫ F
   have hgen' (x : K _⦋0⦌) : Presents
-      (smallKappaCompactObjects.{u + 1, u + 1, u} C (Cardinal.lift.{u + 1} τ)) x := by
-    rw [smallKappaCompactObjects_lift]
+      (kappaCompactObjectSubcategory.{u + 1, u + 1, u} C (Cardinal.lift.{u + 1} τ)) x := by
+    rw [kappaCompactObjectSubcategory_lift]
     simpa only [Presents, isKappaFiltered_lift_iff] using hgen x
   let Canonical (Q : C.Subcomplex) :=
     IsKappaFiltered (joinComma ((ihom K).map Q.ι) (functionSpaceDiagramPoint F)) (Cardinal.lift.{u + 1} τ) ∧
       (∀ x : K _⦋0⦌, IsCofinal (joinDiagramCommaEval Q.ι F x)) ∧
       IsColimitDiagram (joinCommaCone ((ihom K).map Q.ι) (functionSpaceDiagramPoint F))
-  have hs : Canonical (smallKappaCompactObjects.{u + 1, u + 1, u} C (Cardinal.lift.{u + 1} τ)) :=
+  have hs : Canonical (kappaCompactObjectSubcategory.{u + 1, u + 1, u} C (Cardinal.lift.{u + 1} τ)) :=
     filtered_joinDiagramComma_of_compactObjectPresentations F
     (Cardinal.isRegular_lift_iff.2 hκ) (Cardinal.isRegular_lift_iff.2 hτ) (Cardinal.lift_lt.2 hκτ)
     hsharp.lift hlike hC' (fun hL ↦ small_of_rankBound hτ hL) hgen'
-  rw [smallKappaCompactObjects_lift] at hs
+  rw [kappaCompactObjectSubcategory_lift] at hs
   simp only [Canonical, isKappaFiltered_lift_iff] at hs
   exact ⟨hs.1, hs.2.1, hs.2.2, exists_smallFilteredPresentation_joinDiagramComma
     j e he _ g hg F hs.1 hs.2.2⟩
