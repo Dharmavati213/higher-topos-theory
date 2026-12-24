@@ -2001,6 +2001,7 @@ public import HigherToposTheory.Chapter4.JoinMappingBridgeStructure
 public import HigherToposTheory.Chapter4.JoinMappingChainCompatibility
 public import HigherToposTheory.Chapter4.JoinMappingFourArrowChain
 public import HigherToposTheory.Chapter5.AccessibleFunctorSmallData
+public import HigherToposTheory.Chapter5.AccessibleLocalizations
 public import HigherToposTheory.Chapter5.AccessibleProducts
 public import HigherToposTheory.Chapter5.AccessibleSubcategoryIntersections
 public import HigherToposTheory.Chapter5.CocartesianSectionTriangleEvaluation
@@ -2055,6 +2056,7 @@ public import HigherToposTheory.Chapter6.LTopLimits
 public import HigherToposTheory.Chapter6.LTopProducts
 public import HigherToposTheory.Chapter6.LTopSubcategory
 public import HigherToposTheory.Chapter6.LargeUniverseToposSheaves
+public import HigherToposTheory.Chapter6.LiteralAccessibility
 public import HigherToposTheory.Chapter6.LocalClassesEffectiveEpimorphisms
 public import HigherToposTheory.Chapter6.MonomorphismClassLocalization
 public import HigherToposTheory.Chapter6.PullbackStableSaturation
