@@ -5,6 +5,7 @@ public import HigherToposTheory.Chapter6.SlicePullbackSquares
 public import HigherToposTheory.Chapter5.PrintedYonedaMapping
 public import HigherToposTheory.Chapter5.PrintedYonedaFullFaithfulness
 public import HigherToposTheory.Chapter6.GrothendieckTopologies
+public import HigherToposTheory.Chapter6.ZeroToposTheorem
 public import HigherToposTheory.Chapter6.TopologicalLocalizations.PresheafUniversalColimits
 
 import HigherToposTheory.Chapter1.CoherentRealizationHoms
@@ -43,26 +44,6 @@ noncomputable section
 set_option backward.isDefEq.respectTransparency false
 
 /-! ### Section 1: Homotopy-category Yoneda functor and sieves of arrows into `j(c)` -/
-
-/-- Lift a simplicial set's homotopy category along `SSet.uliftFunctor`. -/
-@[expose] def uliftHomotopyFunctor (C : SSet.{u}) :
-    C.HomotopyCategory ⥤ (SSet.uliftFunctor.{u + 1, u}.obj C).HomotopyCategory :=
-  let UC := SSet.uliftFunctor.{u + 1, u}.obj C
-  CategoryTheory.Quotient.lift _
-    (Cat.FreeRefl.lift
-      { obj := fun x : SSet.OneTruncation₂ ((truncation 2).obj C) ↦
-          HomotopyCategory.mk (X := UC) (ULift.up x)
-        map := fun {x y} e ↦ homMk (X := UC) (Edge.mk (X := UC) (ULift.up e.edge)
-          (congrArg ULift.up e.src_eq) (congrArg ULift.up e.tgt_eq))
-        map_id := fun x ↦ by
-          change homMk (X := UC) (Edge.id (X := UC) (ULift.up x)) = 𝟙 _
-          exact SSet.HomotopyCategory.homMk_id (X := UC) (ULift.up x) })
-    (by
-      rintro _ _ _ _ ⟨h⟩
-      change homMk (X := UC) _ ≫ homMk (X := UC) _ = homMk (X := UC) _
-      exact SSet.HomotopyCategory.homMk_comp_homMk
-        (Edge.CompStruct.mk (X := UC) (ULift.up h.simplex)
-          (congrArg ULift.up h.d₂) (congrArg ULift.up h.d₀) (congrArg ULift.up h.d₁)))
 
 /-- Inverse of `uliftHomotopyFunctor`. -/
 @[expose] def uliftHomotopyFunctorInv (C : SSet.{u}) :
