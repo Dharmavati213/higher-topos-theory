@@ -2334,7 +2334,9 @@ public import HigherToposTheory.Chapter6.LocalMorphismClasses.Compatibility
 public import HigherToposTheory.Chapter6.LocalMorphismClasses.Core
 public import HigherToposTheory.Chapter6.LocalMorphismClasses.ShapeHelpers
 public import HigherToposTheory.Chapter6.MonomorphismClassLocalization
+public import HigherToposTheory.Chapter6.OneToposClassifier
 public import HigherToposTheory.Chapter6.OrdinarySheafCardinalFilteredColimits
+public import HigherToposTheory.Chapter6.OrdinaryToposClassifier
 public import HigherToposTheory.Chapter6.OvercategoryAccessibility
 public import HigherToposTheory.Chapter6.PresentableDescent
 public import HigherToposTheory.Chapter6.PresentableNCategories
