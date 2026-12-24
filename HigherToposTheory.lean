@@ -2243,6 +2243,7 @@ public import HigherToposTheory.Chapter5.CombinatorialModelPresentability
 public import HigherToposTheory.Chapter5.CompactIndIdempotentCompletion
 public import HigherToposTheory.Chapter5.CompactRankLimitClosure
 public import HigherToposTheory.Chapter5.CompactlyGeneratedCategories
+public import HigherToposTheory.Chapter5.ConvergentPostnikovTowerLimits
 public import HigherToposTheory.Chapter5.FiniteProductEnvelopeSubcategory
 public import HigherToposTheory.Chapter5.FixedSourceColimits
 public import HigherToposTheory.Chapter5.FixedSourceComma
@@ -2256,6 +2257,7 @@ public import HigherToposTheory.Chapter5.KappaRightExactFilteredColimits
 public import HigherToposTheory.Chapter5.LimitClosedSectionCategories
 public import HigherToposTheory.Chapter5.LocalizationAtMorphismsAdjoint
 public import HigherToposTheory.Chapter5.PointwiseUnitCriterion
+public import HigherToposTheory.Chapter5.PostnikovTowerLimits
 public import HigherToposTheory.Chapter5.PrRKappaLimits
 public import HigherToposTheory.Chapter5.PresentableSectionLocalization
 public import HigherToposTheory.Chapter5.PresentableSpaceCotensors

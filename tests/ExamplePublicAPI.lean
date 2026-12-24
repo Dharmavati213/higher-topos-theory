@@ -5705,3 +5705,8 @@ example : List Lean.Name := [
 example : List Lean.Name := [
   ``simplicialSet_induction_of_finite,
   ``simplicialSet_induction_of_boundaryPushouts]
+
+-- PostnikovTowerLimits
+example : List Lean.Name :=
+  [``towerConeChart,
+    ``isLimitDiagram_towerConeChart_of_isPostnikovTower_of_isTruncatedObject]
