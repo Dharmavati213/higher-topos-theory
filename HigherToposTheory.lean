@@ -653,6 +653,7 @@ public import HigherToposTheory.Chapter3.EnrichedModel.KanInvertibility
 public import HigherToposTheory.Chapter3.EnrichedModel.KanExcellentModelCategory
 public import HigherToposTheory.Chapter3.EnrichedModel.InvertibilityFibrantReduction
 public import HigherToposTheory.Chapter3.EnrichedModel.TrivialExcellentModelCategory
+public import HigherToposTheory.Chapter3.EnrichedModel.InvertibilityTransfer
 public import HigherToposTheory.Chapter3.EnrichedModel.SquareZeroCofibrancyCounterexample
 public import HigherToposTheory.Chapter3.EnrichedModel.AllWeakModel
 public import HigherToposTheory.Chapter3.CartesianMappingSimplexOpposite
