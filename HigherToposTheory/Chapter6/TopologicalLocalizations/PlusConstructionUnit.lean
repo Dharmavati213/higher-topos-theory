@@ -61,9 +61,11 @@ natural transformation `𝟙 ⟶ F†` in
 - `isIso_projectionRightExtensionModel_counit_maxPlusSection` and
   `areHomotopic_projectionRightExtension_maxSection` (**HTT Remark 6.2.2.13**): the counit
   restricted along `s⁺` exhibits `s^* ∘ π_* ≃ (s⁺)^*`.
-- `plusUnit`, `plusUnitAt`, `plusUnit_triangle` (**HTT Remark 6.2.2.13**): the natural
+- `plusUnit`, `plusUnitAt`, `plusUnit_triangle` (**HTT Remark 6.2.2.13**): a natural
   transformation `𝟙 ⟶ CoveringSievePlus.plus J` in `End(presheaves C)` and its factorization
-  through the adjunction unit `η_ρ` of `ρ! ⊣ ρ^*`.
+  through the adjunction unit `η_ρ` of `ρ! ⊣ ρ^*`. It depends on a chosen inverse of
+  `e^* ∘ π_* ∘ s^* ≃ 𝟙` and is not canonical; the canonical unit is `CoveringSievePlus.plusUnit`,
+  whose inverse comes from `CoveringSievePlus.maximalCoverComparison_isIso`.
 -/
 
 public section
@@ -1387,8 +1389,12 @@ private theorem exists_plusUnit_data {C : SSet.{u}} [C.Quasicategory]
     exact haux hx hy hz (eα.map evF) (eu.map evF) (eβ.map evF) ea' eb' ec'
       hα_ed hu_ed hβ_ed hMap
 
-/-- **HTT Remark 6.2.2.13 (`𝟙 ⟶ plus J`).** The canonical natural transformation from the
-identity endofunctor of `presheaves C` to `CoveringSievePlus.plus J`. -/
+/-- **HTT Remark 6.2.2.13 (`𝟙 ⟶ plus J`).** A natural transformation from the identity
+endofunctor of `presheaves C` to `CoveringSievePlus.plus J`, satisfying the defining triangle
+`plusUnit_triangle`. It is not canonical: it depends on a chosen inverse of the equivalence
+`areHomotopic_plusComparisonLeft`, extracted by choice. The canonical unit, built from the
+inverse of the restricted projection comparison (invertible by
+`CoveringSievePlus.maximalCoverComparison_isIso`), is `CoveringSievePlus.plusUnit`. -/
 def plusUnit {C : SSet.{u}} [C.Quasicategory] (J : InfinityGrothendieckTopology C) :
     LocalizationUnit (CoveringSievePlus.plus J) :=
   (exists_plusUnit_data J).choose
