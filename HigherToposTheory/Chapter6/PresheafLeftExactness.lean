@@ -63,23 +63,6 @@ private theorem uliftOpIso_naturality {X Y : SSet.{u}} (f : X ⟶ Y) :
       SSet.opFunctor.map ((SSet.uliftFunctor.{v, u}).map f) := by
   apply SSet.hom_ext; intro d; apply ConcreteCategory.hom_ext; intro x; rfl
 
-private theorem functionSpaceVertexEquiv_symm_eq_lift {A B : SSet.{u}}
-    (v : ((ihom A).obj B) _⦋0⦌) :
-    (SSet.functionSpaceVertexEquiv A B).symm v =
-      lift (𝟙 A) (stdSimplex.isTerminalObj₀.from A) ≫ uncurry (SSet.yonedaEquiv.symm v) := by
-  apply (SSet.functionSpaceVertexEquiv A B).injective
-  rw [Equiv.apply_symm_apply, functionSpaceVertexEquiv_eq_yoneda_curry_fst]
-  apply SSet.yonedaEquiv.symm.injective
-  rw [Equiv.symm_apply_apply]
-  apply uncurry_injective
-  rw [uncurry_curry, ← Category.assoc]
-  have h1 : fst A (Δ[0] : SSet.{u}) ≫ lift (𝟙 A) (stdSimplex.isTerminalObj₀.from A) =
-      𝟙 (A ⊗ (Δ[0] : SSet.{u})) := by
-    apply CartesianMonoidalCategory.hom_ext
-    · simp
-    · exact stdSimplex.isTerminalObj₀.hom_ext _ _
-  rw [h1, Category.id_comp]
-
 private def preIso {A B : SSet.{u}} (e : A ≅ B) (C : SSet.{u}) :
     (ihom A).obj C ≅ (ihom B).obj C where
   hom := (pre e.inv).app C
@@ -204,43 +187,14 @@ private theorem admitsFiniteColimits_op_ulift {D : SSet.{u}} [D.Quasicategory]
       (SimplicialMap.IsCategoricalEquivalence.of_isIso (uliftOpIso.{u, v} D).inv) _).2 h2
   exact ⟨q, hq_base, hq_colim⟩
 
-private theorem areHomotopic_of_isEquivalenceCylinder {A B : SSet.{u}} [B.Quasicategory]
-    (E : A ⊗ (Δ[1] : SSet.{u}) ⟶ B)
-    (hE : EquivalenceCylinderBoundaryReduction.IsEquivalenceCylinder E) :
-    AreHomotopic (SSet.ι₀ ≫ E) (SSet.ι₁ ≫ E) := by
-  let : (functorSimplicialSet A B).Quasicategory := functorSimplicialSet_quasicategory A B
-  apply (areHomotopic_iff_exists_equivalenceEdge _ _).2
-  refine ⟨SSet.yonedaEquiv (curry E), ?_, ?_, hE⟩
-  · rw [functorSimplicialSetVertexEquiv_symm_eq_functionSpaceVertexEquiv]
-    apply (SSet.functionSpaceVertexEquiv A B).symm.injective
-    rw [Equiv.symm_apply_apply]
-    change (SSet.functionSpaceVertexEquiv A B).symm
-      (SSet.yonedaEquiv (SSet.stdSimplex.δ 1 ≫ curry E)) = SSet.ι₀ ≫ E
-    rw [functionSpaceVertexEquiv_symm_eq_lift, Equiv.symm_apply_apply,
-      uncurry_natural_left, uncurry_curry, ← Category.assoc]
-    congr 1
-  · rw [functorSimplicialSetVertexEquiv_symm_eq_functionSpaceVertexEquiv]
-    apply (SSet.functionSpaceVertexEquiv A B).symm.injective
-    rw [Equiv.symm_apply_apply]
-    change (SSet.functionSpaceVertexEquiv A B).symm
-      (SSet.yonedaEquiv (SSet.stdSimplex.δ 0 ≫ curry E)) = SSet.ι₁ ≫ E
-    rw [functionSpaceVertexEquiv_symm_eq_lift, Equiv.symm_apply_apply,
-      uncurry_natural_left, uncurry_curry, ← Category.assoc]
-    congr 1
-
-/-- For a reflective localization `L ⊣ R` (`R` fully faithful), the counit gives `R ≫ L ~ 𝟙 Y`. -/
+/-- For a reflective localization `L ⊣ R` (`R` fully faithful), the counit gives `R ≫ L ~ 𝟙 Y`.
+This is `IsQuasicategoryLeftAdjoint.areHomotopic_counit`, kept under this name for downstream
+users. -/
 theorem areHomotopic_right_comp_left_id {X Y : SSet.{u}} [X.Quasicategory] [Y.Quasicategory]
     {L : X ⟶ Y} {R : Y ⟶ X} (adj : IsQuasicategoryLeftAdjoint L R)
     (hR : SimplicialMap.IsFullyFaithful R) :
-    AreHomotopic (R ≫ L) (𝟙 Y) := by
-  let : X.op.Quasicategory := quasicategory_op
-  let : Y.op.Quasicategory := quasicategory_op
-  obtain ⟨ηop, hηop⟩ := (isQuasicategoryLeftAdjoint_iff_exists_unitTransformation _ _).1 adj.op
-  have hε : EquivalenceCylinderBoundaryReduction.IsEquivalenceCylinder ηop.opCounit.h := by
-    simpa only [id_whiskerRight, Category.id_comp] using
-      ηop.isEquivalenceCylinder_whisker_opCounit hηop hR (𝟙 Y)
-  have h := areHomotopic_of_isEquivalenceCylinder ηop.opCounit.h hε
-  rwa [ηop.opCounit.h₀, ηop.opCounit.h₁] at h
+    AreHomotopic (R ≫ L) (𝟙 Y) :=
+  adj.areHomotopic_counit hR
 
 /-- **HTT Proposition 6.1.5.2 (∞-topos target).** Let `D` be a small ∞-category admitting finite
 limits (`AdmitsFiniteColimits D.op`), and let `Y` be an ∞-topos (`IsInfinityTopos.{u, v} Y`).

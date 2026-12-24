@@ -1,7 +1,7 @@
 module
 
 import HigherToposTheory.Chapter6.PresheafRightAdjoints
-import HigherToposTheory.Chapter6.PresheafToposCotensors
+import HigherToposTheory.Chapter6.InfinityToposIsSemitopos
 import HigherToposTheory.Chapter6.TopologicalLocalizations.PlusConstructionLeftExact
 
 /-!
@@ -41,7 +41,7 @@ theorem mem_funInverseImages_of_yoneda {D : SSet.{u}} [D.Quasicategory]
     (functorSimplicialSetVertexEquiv _ Y).symm F ∈
       (funInverseImages.{u, v} (PresheafAmbient.presheaves.{u, v} D) Y).obj (op ⦋0⦌) :=
   (mem_funInverseImages_symm_iff_exists_rightAdjoint_and_isLeftExact hY
-    (PresheafToposCotensors.isInfinityTopos_presheaves.{u, v} D) F).2
+    (InfinityToposIsSemitopos.isInfinityTopos_presheaves.{u, v} D) F).2
     ((isAlgebraicMorphismMap_presheaves_iff hD hY F).2 ⟨hF, hlex⟩)
 
 /-- Example 2: on the presheaf ∞-topos `𝒫(D)` and an ∞-topos `Y`, the two forms of
@@ -51,7 +51,7 @@ theorem funInverseImages_presheaves_eq {D : SSet.{u}} [D.Quasicategory]
     funInverseImages.{u, v} (PresheafAmbient.presheaves.{u, v} D) Y =
       algebraicMorphisms (PresheafAmbient.presheaves.{u, v} D) Y :=
   funInverseImages_eq_algebraicMorphisms hY
-    (PresheafToposCotensors.isInfinityTopos_presheaves.{u, v} D)
+    (InfinityToposIsSemitopos.isInfinityTopos_presheaves.{u, v} D)
 
 /-- Example 3a: the Yoneda embedding of the presheaf ∞-category `𝒫(A)` is left exact. -/
 theorem isLeftExact_yoneda_presheaves (A : SSet.{u}) :
@@ -65,7 +65,7 @@ theorem categoricalEquivalences_algebraicYonedaRestriction_presheaves (A : SSet.
       (algebraicYonedaRestriction.{u + 1, v} (admitsFiniteColimits_presheaves_op A)
         (PresheafAmbient.presheaves.{u + 1, v} (presheaves A))) :=
   categoricalEquivalences_algebraicYonedaRestriction (admitsFiniteColimits_presheaves_op A)
-    (PresheafToposCotensors.isInfinityTopos_presheaves.{u + 1, v} (presheaves A))
+    (InfinityToposIsSemitopos.isInfinityTopos_presheaves.{u + 1, v} (presheaves A))
 
 /-- Example 3c: a concrete vertex. The identity of `𝒫(𝒫(A))` lies in
 `Fun^*(𝒫(𝒫(A)), 𝒫(𝒫(A)))`, by Example 1 applied with `D = 𝒫(A)`. -/
@@ -75,7 +75,7 @@ theorem id_mem_funInverseImages_presheaves (A : SSet.{u}) :
       (funInverseImages.{u + 1, v} (PresheafAmbient.presheaves.{u + 1, v} (presheaves A))
         (PresheafAmbient.presheaves.{u + 1, v} (presheaves A))).obj (op ⦋0⦌) :=
   mem_funInverseImages_of_yoneda (admitsFiniteColimits_presheaves_op A)
-    (PresheafToposCotensors.isInfinityTopos_presheaves.{u + 1, v} (presheaves A))
+    (InfinityToposIsSemitopos.isInfinityTopos_presheaves.{u + 1, v} (presheaves A))
     (F := 𝟙 _) (fun q hq ↦ (Category.comp_id q).symm ▸ hq)
     (by rw [Category.comp_id]; exact isLeftExact_yoneda_presheaves A)
 

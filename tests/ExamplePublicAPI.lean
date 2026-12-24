@@ -2105,7 +2105,7 @@ example : List Lean.Name :=
 example : List Lean.Name :=
   [``funInverseImages, ``mem_funInverseImages_symm_iff_exists_rightAdjoint_and_isLeftExact,
     ``algebraicMorphisms, ``funInverseImages_eq_algebraicMorphisms,
-    ``PresheafToposCotensors.isInfinityTopos_presheaves, ``isAlgebraicMorphismMap_presheaves_iff,
+    ``InfinityToposIsSemitopos.isInfinityTopos_presheaves, ``isAlgebraicMorphismMap_presheaves_iff,
     ``isLeftExact_yoneda, ``admitsFiniteColimits_presheaves_op, ``algebraicYonedaRestriction,
     ``categoricalEquivalences_algebraicYonedaRestriction, ``leftExactFunctionSpace]
 -- PresentableSubcategories (HTT Definition 5.5.3.1)

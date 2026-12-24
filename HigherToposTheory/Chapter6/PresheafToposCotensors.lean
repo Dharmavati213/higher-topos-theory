@@ -20,14 +20,12 @@ the finite limits of each `{c} × D`.
 Proposition 6.3.4.9 stays open. The module only supplies preparatory lemmas for that proof.
 Lemma 6.3.4.2 enters only as the explicit hypothesis `SmallColimitCompletionStatement`.
 
-- `isInfinityTopos_presheaves`: `𝒫(D)` is an ∞-topos.
 - `exists_ambientLevelwiseLexCompletion`: the levelwise left exact completion of
   `D × Cᵒᵖ`, stated in the ambient universe of the ∞-topoi.
 - `curryFullIso`: currying identifies the functors `A × K ⟶ Y` satisfying a property
   levelwise with the functors from `K` into the corresponding full subcategory of
   `Fun(A, Y)`.
-- `areHomotopic_pre_app`, `areHomotopic_of_comp_fullSubcategory_ι`: homotopy invariance
-  of restriction and of full subcategories.
+- `areHomotopic_pre_app`: homotopy invariance of restriction.
 - `algebraicPrecomposition_restrict`: restricting `algebraicPrecomposition` along a functor
   and uncurrying is restriction along the uncurried family.
 -/
@@ -49,30 +47,6 @@ namespace PresheafToposCotensors
 noncomputable section
 
 open FiniteLimitCompletion
-
-/-! ### Presheaf ∞-categories are ∞-topoi -/
-
-set_option linter.checkUnivs false in
-/-- `PresheafAmbient.presheaves.{u, v} D` is an ∞-topos for every small quasicategory `D`
-(it is its own presentation, with the identity as accessible left exact localization). -/
-theorem isInfinityTopos_presheaves (D : SSet.{u}) [D.Quasicategory] :
-    IsInfinityTopos.{u, v} (PresheafAmbient.presheaves.{u, v} D) := by
-  let X := PresheafAmbient.presheaves.{u, v} D
-  let : X.Quasicategory :=
-    (quasicategory_ulift_iff (printedPresheaves D)).2 (functorSimplicialSet_quasicategory _ _)
-  have hadj : IsQuasicategoryLeftAdjoint (𝟙 X) (𝟙 X) := by
-    let : InnerFibration (𝟙 X) := (isCartesianFibration_of_isIso (𝟙 X)).innerFibration
-    exact isQuasicategoryLeftAdjoint_section_trivial
-      (trivialKanFibrations.of_isIso (𝟙 X)) (𝟙 X) (Category.comp_id _)
-  refine ⟨D, inferInstance, 𝟙 X, 𝟙 X, hadj, ?_, isLeftExact_id X, Cardinal.aleph0, ?_⟩
-  · exact ((SimplicialFunctor.isGeometricEquivalence_iff _).1
-      (SimplicialMap.IsCategoricalEquivalence.of_isIso (𝟙 X))).1
-  · refine ⟨inferInstance, inferInstance, Cardinal.isRegular_aleph0, ?_, ?_⟩
-    · intro K _ _ d
-      exact admitsSmallColimits_presheaves D d
-    · intro K _ _ c hc
-      exact (congrArg (IsColimitDiagram (K := K)) (Category.comp_id c)).mpr
-        ((congrArg (IsColimitDiagram (K := K)) (Category.comp_id c)).mpr hc)
 
 /-! ### The universe bridge -/
 
@@ -346,18 +320,6 @@ end CurryFull
 
 section Homotopies
 
-private theorem lift_const_app {A J : SSet.{u}} (j : J _⦋0⦌) (a : A _⦋0⦌) :
-    (lift (𝟙 A) (SSet.const j)).app (op ⦋0⦌) a = (a, j) := by
-  refine Prod.ext rfl ?_
-  change (SSet.const j).app (op ⦋0⦌) a = j
-  simp [SSet.const_app]
-
-private theorem coherentIso_vertex (j : SSet.coherentIso.{u} _⦋0⦌) :
-    j = SSet.coherentIso.x₀ ∨ j = SSet.coherentIso.x₁ := by
-  rcases h : (j : ComposableArrows WalkingIso.{u} 0).obj' 0 with _ | _
-  · exact Or.inl (ComposableArrows.ext₀ h)
-  · exact Or.inr (ComposableArrows.ext₀ h)
-
 /-- Homotopic functors induce homotopic restriction functors. -/
 theorem areHomotopic_pre_app {T M : SSet.{u}} [M.Quasicategory] {ψ ψ' : T ⟶ M}
     (h : AreHomotopic ψ ψ') (Y : SSet.{u}) [Y.Quasicategory] :
@@ -377,29 +339,6 @@ theorem areHomotopic_pre_app {T M : SSet.{u}} [M.Quasicategory] {ψ ψ' : T ⟶ 
     congr 1
   exact (areHomotopic_iff_exists_contractibleKanCylinder_hom
     coherentIso_isWeaklyContractible coherentIso_x₀_ne_x₁ _ _).2 ⟨_, key _ ψ h₀, key _ ψ' h₁⟩
-
-/-- Homotopy of maps into a full subcategory may be checked in the ambient quasicategory. -/
-theorem areHomotopic_of_comp_fullSubcategory_ι {A Z : SSet.{u}} [Z.Quasicategory]
-    {P : ObjectProperty Z.HomotopyCategory} {f g : A ⟶ (fullSubcategory Z P : SSet.{u})}
-    (h : AreHomotopic (f ≫ (fullSubcategory Z P).ι) (g ≫ (fullSubcategory Z P).ι)) :
-    AreHomotopic f g := by
-  have : SSet.coherentIso.{u}.KanComplex := coherentIso_kanComplex
-  obtain ⟨H, h₀, h₁⟩ := (areHomotopic_iff_exists_contractibleKanCylinder_hom
-    coherentIso_isWeaklyContractible coherentIso_x₀_ne_x₁ _ _).1 h
-  have hr : Subcomplex.range H ≤ fullSubcategory Z P := by
-    refine range_le_fullSubcategory_of_vertices _ _ fun ⟨a, j⟩ ↦ ?_
-    rcases coherentIso_vertex j with rfl | rfl
-    · rw [← lift_const_app, ← ConcreteCategory.comp_apply, ← NatTrans.comp_app, h₀]
-      exact (mem_fullSubcategory_obj_zero _ _).1 (f.app _ a).property
-    · rw [← lift_const_app, ← ConcreteCategory.comp_apply, ← NatTrans.comp_app, h₁]
-      exact (mem_fullSubcategory_obj_zero _ _).1 (g.app _ a).property
-  refine (areHomotopic_iff_exists_contractibleKanCylinder_hom
-    coherentIso_isWeaklyContractible coherentIso_x₀_ne_x₁ _ _).2
-    ⟨Subcomplex.lift H hr, ?_, ?_⟩
-  · apply (cancel_mono (fullSubcategory Z P).ι).1
-    rw [Category.assoc, Subcomplex.lift_ι, h₀]
-  · apply (cancel_mono (fullSubcategory Z P).ι).1
-    rw [Category.assoc, Subcomplex.lift_ι, h₁]
 
 end Homotopies
 
