@@ -2275,6 +2275,7 @@ public import HigherToposTheory.Chapter5.CompactlyGeneratedCategories
 public import HigherToposTheory.Chapter5.ConvergentPostnikovTowerLimits
 public import HigherToposTheory.Chapter5.EnrichedPresheafWeightedRealization
 public import HigherToposTheory.Chapter5.FiniteProductEnvelopeSubcategory
+public import HigherToposTheory.Chapter5.FiniteWeakEquivalenceModels
 public import HigherToposTheory.Chapter5.FixedSourceColimits
 public import HigherToposTheory.Chapter5.FixedSourceComma
 public import HigherToposTheory.Chapter5.FixedSourceFactorization
