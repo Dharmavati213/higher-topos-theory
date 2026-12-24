@@ -5347,3 +5347,11 @@ example : List Lean.Name :=
     ``HigherToposTheory.FilteredToposCartesianSections.isReflectiveSubcategory_cartesianSections_filteredTopos,
     ``HigherToposTheory.FilteredToposCartesianSections.isInfinityTopos_cartesianSections_of_isInfinityTopos_sectionSpace,
     ``HigherToposTheory.FilteredToposCartesianSections.exists_geometricMorphism_cartesianSectionsEvaluation_of_sectionSpaceTopos]
+
+-- SmallCofinalPoset
+example : List Lean.Name := [
+  ``HigherToposTheory.exists_isCofinal_nerve_hasCardinalLT,
+  ``HigherToposTheory.hasCardinalLT_cofinalPoset,
+  ``HigherToposTheory.InjectiveSimplexCategory.hasCardinalLT_op,
+  ``HigherToposTheory.EndpointChain.topFlagRightConeChart_base,
+  ``HigherToposTheory.nerve_hom_ext_of_vertices]

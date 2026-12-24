@@ -2007,6 +2007,7 @@ public import HigherToposTheory.Chapter4.JoinMappingBridgeCylinder
 public import HigherToposTheory.Chapter4.JoinMappingBridgeStructure
 public import HigherToposTheory.Chapter4.JoinMappingChainCompatibility
 public import HigherToposTheory.Chapter4.JoinMappingFourArrowChain
+public import HigherToposTheory.Chapter4.SmallCofinalPoset
 public import HigherToposTheory.Chapter5.AccessibleFunctorSmallData
 public import HigherToposTheory.Chapter5.AccessibleLocalizations
 public import HigherToposTheory.Chapter5.AccessibleProducts
