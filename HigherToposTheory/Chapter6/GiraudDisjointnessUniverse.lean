@@ -39,7 +39,7 @@ private noncomputable def squareLiftIso :
 private noncomputable def leftChartLiftIso :
     IndAmbient.lift.{u,w}.obj (simplicialLeftCone (Λ[2,2] : SSet.{u})) ≅
       simplicialLeftCone (Λ[2,2] : SSet.{max u w}) :=
-  uliftLeftConeIso.{u,w} _ ≪≫
+  printedULiftLeftConeIso.{u,w} _ ≪≫
     simplicialJoinBifunctor.mapIso ((Iso.refl _).prod (uliftHornIso.{u,w} 2 2))
 
 private noncomputable def rightChartLiftIso :
@@ -319,11 +319,11 @@ theorem hasDisjointCoproducts_ulift {C : SSet.{u}} [C.Quasicategory]
     exact (isColimitDiagram_restrict_iff (isCofinal_of_isIso (uliftHornIso.{u,w} 2 0).hom) _).1 hP
   have hPull : IsPullbackSquare s := hC s hInit hPush
   have hLeft :
-      (uliftLeftConeIso.{u,w} (Λ[2,2] : SSet.{u})).inv ≫ V.map (horn22LeftConeIsoSquare.hom ≫ s) =
+      (printedULiftLeftConeIso.{u,w} (Λ[2,2] : SSet.{u})).inv ≫ V.map (horn22LeftConeIsoSquare.hom ≫ s) =
         simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{max u w}) ×ₘ (uliftHornIso.{u,w} 2 2).hom) ≫
           horn22LeftConeIsoSquare.hom ≫ σ := by
     rw [Functor.map_comp, hLift]
-    let a := uliftLeftConeIso.{u,w} (Λ[2,2] : SSet.{u})
+    let a := printedULiftLeftConeIso.{u,w} (Λ[2,2] : SSet.{u})
     let r := simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{max u w}) ×ₘ (uliftHornIso.{u,w} 2 2).hom)
     have h : (a.hom ≫ r) ≫ horn22LeftConeIsoSquare.hom =
         V.map horn22LeftConeIsoSquare.hom ≫ e.hom := squareLiftIso_left.{u,w}
@@ -332,7 +332,7 @@ theorem hasDisjointCoproducts_ulift {C : SSet.{u}} [C.Quasicategory]
     rw [← Category.assoc (V.map horn22LeftConeIsoSquare.hom), ← h]
     simp only [Category.assoc, Iso.inv_hom_id_assoc]
   have hlim := isLimitDiagram_uliftLeftCone (horn22LeftConeIsoSquare.hom ≫ s) hPull
-  change IsLimitDiagram ((uliftLeftConeIso.{u,w} (Λ[2,2] : SSet.{u})).inv ≫
+  change IsLimitDiagram ((printedULiftLeftConeIso.{u,w} (Λ[2,2] : SSet.{u})).inv ≫
     V.map (horn22LeftConeIsoSquare.hom ≫ s)) at hlim
   rw [hLeft] at hlim
   exact (isLimitDiagram_iff_of_iso (uliftHornIso.{u,w} 2 2) _).2 hlim
