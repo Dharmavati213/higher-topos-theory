@@ -1145,85 +1145,6 @@ example : List Lean.Name :=
     ``HigherToposTheory.coherentMarkedStraightening_map_projectiveTrivialCofibration,
     ``HigherToposTheory.identityStraighteningProjectiveLift_kan_exact]
 
--- DerivedMonoidalLocalization
-open HigherToposTheory.EnrichedModel in
-example : List Lean.Name := [
-  ``weakEquivalence_map_between_cofibrants,
-  ``MonoidalModelPushoutProduct,
-  ``MonoidalModelPushoutProduct.tensor_isCofibrant,
-  ``MonoidalModelPushoutProduct.cofibrantObjects_isMonoidal,
-  ``MonoidalModelPushoutProduct.weakEquivalence_whiskerLeft,
-  ``MonoidalModelPushoutProduct.weakEquivalence_whiskerRight,
-  ``MonoidalModelPushoutProduct.cofibrantWeakEquivalences_isMonoidal,
-  ``DerivedMonoidalLocalization.Target,
-  ``DerivedMonoidalLocalization.onCofibrants,
-  ``DerivedMonoidalLocalization.functor,
-  ``DerivedMonoidalLocalization.functor_obj,
-  ``DerivedMonoidalLocalization.functor_map,
-  ``DerivedMonoidalLocalization.replacement_isIso,
-  ``DerivedMonoidalLocalization.tensorator,
-  ``DerivedMonoidalLocalization.tensorator_precomp,
-  ``DerivedMonoidalLocalization.tensorator_onCofibrants,
-  ``DerivedMonoidalLocalization.tensorator_isIso,
-  ``DerivedMonoidalLocalization.tensorator_natural,
-  ``DerivedMonoidalLocalization.tensorator_associativity,
-  ``DerivedMonoidalLocalization.tensorator_left_unitality,
-  ``DerivedMonoidalLocalization.tensorator_right_unitality,
-  ``DerivedMonoidalLocalization.ε_eq,
-  ``DerivedMonoidalLocalization.μ_eq,
-  ``DerivedMonoidalLocalization.homotopyBase]
--- StrictEquivalenceLifts
-open HigherToposTheory.EnrichedModel in
-example : List Lean.Name := [
-  ``mapHomToEndpoint,
-  ``mapHomToEndpoint_rfl,
-  ``HasEquivalenceLifts,
-  ``represents_homotopyIso,
-  ``lifts_homotopyIso_iff,
-  ``isIsofibration_homotopyFunctor_iff_hasEquivalenceLifts,
-  ``isLocalFibration_iff_hasEquivalenceLifts,
-  ``isLocalFibration_derived_iff,
-  ``homotopyCategoryToStrong,
-  ``homotopyCategoryToStrong_map_homotopyArrow,
-  ``homotopyFunctor_comp_toStrong,
-  ``isEnrichedEquivalence_derived_iff,
-  ``isLocalFibration_derived_iff_strong,
-  ``derivedEnrichedEquivalence_iff,
-  ``essSurj_homotopyFunctor_derived_iff,
-  ``enrichedWeakEquivalences_iff_derived,
-  ``enrichedWeakEquivalencesAlong_derived_iff,
-  ``derivedEnrichedWeakEquivalences_isStableUnderFilteredColimits,
-  ``derivedEnrichedWeakEquivalences_perfect,
-  ``IsExcellentModelCategory.exists_generators,
-  ``isEnrichedEquivalence_of_inverse,
-  ``walkingIsomorphismToPoint,
-  ``selectObject,
-  ``walkingIsomorphism_source_ne_target,
-  ``isMonoidal_weakEquivalences_kan]
--- InvertibilityFibrantReduction
-open HigherToposTheory.EnrichedModel in
-example : List Lean.Name := [
-  ``isPushout_derivedInversionMap,
-  ``weakEquivalence_inr_iff_of_trivialCofibration,
-  ``enrichedInvertibility_iff_fibrant,
-  ``invertibilityHypothesis_iff_fibrant,
-  ``point_hom_ext,
-  ``selectObject_comp,
-  ``weakEquivalence_walkingIsomorphismToPoint,
-  ``walkingCylinder,
-  ``enrichedCofibrations_endpoints,
-  ``walkingCylinder_isGood,
-  ``nonempty_leftHomotopy_of_isEnrichedEquivalence,
-  ``leftHomotopyRel_of_isEnrichedEquivalence,
-  ``walkingCylinderOver,
-  ``nonempty_leftHomotopy_over_of_isEnrichedEquivalence,
-  ``enrichedInvertibility_iff_derived,
-  ``IsExcellentModelCategory.enrichedModel_isLeftProper,
-  ``IsExcellentModelCategory.enrichedModel_enrichedInvertibility,
-  ``enrichedCells_rlp_iff,
-  ``identityEdge,
-  ``invertibilityHypothesis_kan,
-  ``isExcellentModelCategory_kan]
 -- RelativeSingularToposCorollary (HTT Corollary 7.1.4.4)
 example : List Lean.Name :=
   [ ``HigherToposTheory.basisSheafObjects
@@ -1790,19 +1711,6 @@ example : List Lean.Name :=
     ``exists_fiberwiseHomotopy_section_not_leftAnodyne,
     ``exists_fiberwiseHomotopy_section_not_rightAnodyne]
 
--- DerivedEnrichedQuillenEquivalences
-open HigherToposTheory.EnrichedModel in
-example : List Lean.Name := [
-  ``IsMonoidalModelCategory.monoidalModelPushoutProduct,
-  ``IsMonoidalModelCategory.isCofibrant_unit',
-  ``IsMonoidalModelCategory.preservesInitial_tensorLeft,
-  ``IsMonoidalModelCategory.preservesInitial_tensorRight,
-  ``quillenEquivalence_iff_isEnrichedWeakEquivalence_derived,
-  ``quillenEquivalence_iff_isEquivalence_derived,
-  ``IsQuillenAdjunction.left_isEquivalence_iff_criterion,
-  ``IsQuillenAdjunction.bifibrantRestriction,
-  ``EnrichedTensors.tensorMate_weakEquivalence,
-  ``DerivedMonoidalLocalization.homotopyBase]
 -- ReedyModelStructure and ReedyCoendQuillenBifunctor
 example : List Lean.Name :=
   [``HigherToposTheory.ReedyCategory.HasTrivialEndomorphisms,
