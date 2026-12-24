@@ -16,11 +16,11 @@ import LeanFormalizations.Quasicategories.HomotopyCategoryEdges
 Let `X` be a Kan complex, regarded as an object of the ∞-category of spaces
 ([HTT Definition 1.2.16.1](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=69)). Its
 `0`-truncation in the sense of
-[HTT Proposition 5.5.6.18](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=459) is the discrete
+[HTT Proposition 5.5.6.18](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=515) is the discrete
 space on the set `π₀ X` of path components, and the map `X ⟶ π₀ X` sending a point to its component
-exhibits it. This is used in HTT §6.5.1, before Definition 6.5.1.1, where `π₀` of a space is
-described as its `0`-truncation. We prove it as an auxiliary result for
-[HTT Remark 6.5.1.5](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=677) (Hub #3245).
+exhibits it. This computes `π₀` in the sense of HTT Definition 6.5.1.1 in degree zero. We prove it
+as an auxiliary result for
+[HTT Remark 6.5.1.5](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=678) (Hub #3245).
 
 As everywhere in this library, a `0`-truncation is a morphism `e : x ⟶ y` with
 `IsLocalizationMorphism (truncatedObjectProperty 0 spaces) e`: `y` is `0`-truncated and every

@@ -121,7 +121,8 @@ private theorem isTerminal_mk_of_isFinal {C : SSet.{u}} [C.Quasicategory] {t : C
     (ht : IsFinal C t) : Nonempty (IsTerminal (HomotopyCategory.mk t)) :=
   ((SimplicialMap.isHFinal_iff_isFinal t).2 ht).isTerminal_homotopyCategory
 
-/-- **Projections of products.** Let `C` have pullbacks and a final object, and let `q` be a limit
+/-- **Projections of products.** Let `C` satisfy `ConnectivityAmbient` (only its pullbacks and final
+object are used), and let `q` be a limit
 cone for a pair `(v, w)`. If `w` is `k`-truncated, where `k ≥ -2`, then the projection
 `v × w ⟶ v` is `k`-truncated. -/
 theorem ConnectivityAmbient.isTruncatedMorphism_of_isLimitDiagram {C : SSet.{u}} [C.Quasicategory]
