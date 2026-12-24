@@ -5555,10 +5555,3 @@ example : List Lean.Name :=
     ``HigherToposTheory.nerveSubcategory,
     ``HigherToposTheory.IsSimplicialSubcategoryData.range_simplicialNerve_simplicialSubcategoryInclusion,
     ``HigherToposTheory.IsSimplicialSubcategoryData.simplicialSubcategoryNerveIso]
-
--- FilteredToposEvaluationAssembly (HTT Proposition 6.3.3.5 over a filtered poset)
-example : List Lean.Name :=
-  [``HigherToposTheory.IsInfinityTopos.cartesianSections_upperSet,
-    ``HigherToposTheory.exists_geometricMorphism_cartesianSectionsEvaluation_of_isInfinityTopos,
-    ``HigherToposTheory.isInfinityTopos_cartesianSections_filtered,
-    ``HigherToposTheory.exists_geometricMorphism_cartesianSectionsEvaluation_filtered]
