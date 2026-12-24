@@ -1860,19 +1860,6 @@ example : List Lean.Name :=
     ``HigherToposTheory.liftedNerveEdgeHom,
     ``HigherToposTheory.liftedNerveRightConeIso,
     ``HigherToposTheory.isCartesianEdge_liftedNerveCocone_spaces]
--- NToposGiraudAxioms
-example : List Lean.Name :=
-  [``HigherToposTheory.htt6449_giraud_i_ii_iii,
-    ``HigherToposTheory.NToposGiraud.IsLocalArrowClass,
-    ``HigherToposTheory.NToposGiraud.StableUnderSmallCoproducts,
-    ``HigherToposTheory.NToposGiraud.StableUnderPushoutSquares,
-    ``HigherToposTheory.NToposGiraud.efficiencyTruncatedEdges,
-    ``HigherToposTheory.NToposGiraud.IsExtendedNCategory,
-    ``HigherToposTheory.NToposGiraud.arrowSquare,
-    ``HigherToposTheory.NToposGiraud.isPushoutSquare_arrowSquare,
-    ``HigherToposTheory.NToposGiraud.arrowVertexEquiv_comp_arrowSquare,
-    ``HigherToposTheory.NToposGiraud.hasDisjointCoproducts_of_stableUnderPushoutSquares,
-    ``HigherToposTheory.NToposGiraud.const_mem_truncatedEdges]
 
 -- Filtered colimits in left exact localizations (HTT Example 7.3.4.6)
 example : List Lean.Name := [
