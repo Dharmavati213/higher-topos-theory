@@ -2113,6 +2113,7 @@ public import HigherToposTheory.Chapter4.OriginalThinConeRecognition
 public import HigherToposTheory.Chapter4.OriginalThinYonedaCone
 public import HigherToposTheory.Chapter4.OriginalThinYonedaCylinder
 public import HigherToposTheory.Chapter4.OriginalThinYonedaCylinderComparison
+public import HigherToposTheory.Chapter4.RelativeColimitMappingFibers
 public import HigherToposTheory.Chapter4.SimplicialArrowFactorization
 public import HigherToposTheory.Chapter4.SimplicialCellAttachment
 public import HigherToposTheory.Chapter4.SimplicialChunk
