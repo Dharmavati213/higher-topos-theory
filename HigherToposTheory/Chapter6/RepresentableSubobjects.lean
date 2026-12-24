@@ -640,17 +640,6 @@ private theorem geometric_rightMap_of_isFullyFaithful {A B : SSet.{v}}
       (rightMappingSpaceIso (f.app (op ⦋0⦌) a) (f.app (op ⦋0⦌) b)).hom, rightMappingSpaceIso_naturality]
   exact simplicialGeometricWeakEquivalences.comp_mem _ _ (simplicialGeometricWeakEquivalences.of_isIso _) hg
 
-/-- The identity vertex of the undercategory of a point. -/
-private def underIdentity {C : SSet.{u}} (x : C _⦋0⦌) :
-    (Δ[0] : SSet.{u}) ⟶ simplicialUndercategory (SSet.const (X := Δ[0]) x) :=
-  (underJoin x _).symm ⟨SSet.const x, SSet.comp_const _ _⟩
-
-private theorem underIdentity_projection {C : SSet.{u}} (x : C _⦋0⦌) :
-    underIdentity x ≫ underProjection x = (SSet.const x : (Δ[0] : SSet.{u}) ⟶ C) := by
-  rw [simplicialUndercategoryProjection_homEquiv]
-  change simplicialJoinInr _ _ ≫ ((underJoin x _) ((underJoin x _).symm _)).val = _
-  rw [Equiv.apply_symm_apply, SSet.comp_const]
-
 private abbrev sieveUnderTotal {C : SSet.{v}} (S : InfinitySieve C) (a : C _⦋0⦌) :=
   pullback (simplicialUndercategoryProjection (SSet.const (X := Δ[0]) a)) S.subcomplex.ι
 
@@ -672,10 +661,10 @@ private theorem sieveUnderTotal_nonempty_iff {C : SSet.{v}} [C.Quasicategory]
     exact S.closed (HomotopyCategory.homMk b) hx
   · intro han
     let x : (S.subcomplex : SSet.{v}) _⦋0⦌ := ⟨a, (S.mem_subcomplex_obj_zero a).2 han⟩
-    let idp := underIdentity a
+    let idp := underPointOfEdge (Edge.id a)
     let z : (Δ[0] : SSet.{v}) ⟶ sieveUnderTotal S a :=
       pullback.lift idp (SSet.const (X := Δ[0]) x) (by
-      rw [underIdentity_projection, SSet.const_comp]
+      rw [underPointOfEdge_projection, SSet.const_comp]
       rfl)
     exact ⟨SSet.yonedaEquiv z⟩
 
