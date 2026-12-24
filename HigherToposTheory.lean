@@ -2002,6 +2002,7 @@ public import HigherToposTheory.Chapter1.WeakExponentials
 public import HigherToposTheory.Chapter2.CoherentNerveMappingVertices
 public import HigherToposTheory.Chapter2.InftyCorrespondences
 public import HigherToposTheory.Chapter2.InftyCorrespondences.BimoduleCollage
+public import HigherToposTheory.Chapter2.SimplicialSubcategories
 public import HigherToposTheory.Chapter2.SimplicialSubcategoryNerve
 public import HigherToposTheory.Chapter2.SubcategoryMappingSpaces
 public import HigherToposTheory.Chapter3.CatInfinityMappingSpaces
@@ -2105,8 +2106,13 @@ public import HigherToposTheory.Chapter6.GeometricMorphismsNotSmall
 public import HigherToposTheory.Chapter6.HypercompleteProperBaseChangeCounterexample
 public import HigherToposTheory.Chapter6.HypercompleteProperBaseChangeStageSheaves
 public import HigherToposTheory.Chapter6.InfinityToposSmallSetLocalization
+public import HigherToposTheory.Chapter6.LTopCoherentNerve
+public import HigherToposTheory.Chapter6.LTopEdges
 public import HigherToposTheory.Chapter6.LTopLimits
 public import HigherToposTheory.Chapter6.LTopProducts
+public import HigherToposTheory.Chapter6.LTopPushouts
+public import HigherToposTheory.Chapter6.LTopSliceMappingSpaces
+public import HigherToposTheory.Chapter6.LTopSlicePushouts
 public import HigherToposTheory.Chapter6.LTopSubcategory
 public import HigherToposTheory.Chapter6.LargeSheafTopoi
 public import HigherToposTheory.Chapter6.LargeUniverseToposSheaves
@@ -2123,6 +2129,9 @@ public import HigherToposTheory.Chapter6.RepresentableToposSheaves
 public import HigherToposTheory.Chapter6.SaturatedClassCriterion
 public import HigherToposTheory.Chapter6.SaturatedPullbackStability
 public import HigherToposTheory.Chapter6.SmallLimitReduction
+public import HigherToposTheory.Chapter6.SquareCorners
+public import HigherToposTheory.Chapter6.StrictKanHomotopyPullbacks
+public import HigherToposTheory.Chapter6.StrictPushoutSquares
 public import HigherToposTheory.Chapter6.TopologicalCotopologicalFactorization
 public import HigherToposTheory.Chapter6.TruncatedMorphismDescent
 public import HigherToposTheory.Chapter6.TruncatedSubcategoryLocalMorphisms
