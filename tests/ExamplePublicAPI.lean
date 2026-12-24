@@ -4008,3 +4008,10 @@ example : List Lean.Name :=
     ``HigherToposTheory.IsLocalizationMorphism.bijective_spacesπ₀_map,
     ``HigherToposTheory.IsInfinityTopos.exists_isSphereHomotopyGroup_zero,
     ``HigherToposTheory.isInfinityTopos_spaces]
+-- SpacesRelativeZeroTruncation
+example : List Lean.Name :=
+  [``HigherToposTheory.SameFibreComponent, ``HigherToposTheory.fibrewiseComponentsMap,
+    ``HigherToposTheory.fibrewiseComponentsProj,
+    ``HigherToposTheory.fibrewiseComponentsMap_app_zero_eq_iff,
+    ``HigherToposTheory.kanFibrewiseComponentsMap, ``HigherToposTheory.kanFibrewiseComponentsProj,
+    ``HigherToposTheory.exists_isLocalizationMorphism_kanFibrewiseComponents]
