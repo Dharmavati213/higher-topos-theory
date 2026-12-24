@@ -17,19 +17,6 @@ comma cones of the truncated inclusion. The actual right extension of Book #1214
 changes only the presentation of the ambient simplex nerve and its degree bound. It then
 discharges the `hV` premise of the HTT 6.5.3.9 finite matching chain: the actual coskeleton
 is `k`-coskeletal.
-
-Provenance: the comparison is ported from the uncommitted Codex snapshot
-`.tools/htt-worker-scratch/htt-3453-api-coskeleton-cylinder/codex-induction-snapshot/`
-(`SNAPSHOT.txt` sha256 `c820c60d830e1d1391c778acac04e753bb3f0156cce1feed573bcbf6da91613a`,
-worktree HEAD `2d90cbddf521e0aa9851f6c2966bc1987e0317f7`):
-* `CoskeletalComparison.lean`, sha256
-  `9258d6bb3e3b9729e37b978b9964336764c48217b4f80533bba0f46bfdcacdb2`
-  (`isCoskeletal_iff_pointwiseRightKan` and its private helpers);
-* `DegreeZeroComparison.lean`, sha256
-  `d43f0cdfdaa6b38a00f4a9fdcc1207e8a9f84fecdbe45fc828e18af400bd922a`
-  (`LeftKan`, `leftKan_precomp_iso_iff`, `rightKan_iff_leftKan_op`);
-* `exchangedPullbackIso` from the committed `SemiRestriction.lean` at `2d90cbdd`
-  (blob `12eeab470a5b22ae90e8f88ee2c22d23cbca2486`).
 -/
 
 public section
@@ -212,8 +199,8 @@ private theorem diagramBound_on_literal (n : ℕ) :
   exact WithBot.coe_le_coe
 
 /-- The Book's coskeletal predicate on the literal opposite nerve is
-equivalent to the pointwise condition used by the actual coskeleton. (Ported from the Codex
-snapshot's `isCoskeletal_iff_pointwiseRightKan`.) -/
+equivalent to the pointwise condition used by the actual coskeleton
+(`isCoskeletal_iff_pointwiseRightKan`). -/
 theorem isCoskeletal_simplexIndex_iff_isPointwiseRightKan {X : SSet.{u}} (n : ℕ) (U : SimplicialObjectIn X)
     [X.Quasicategory] :
     IsCoskeletal n ((nerveOpIso (AsSmall.{u} SimplexCategory)).hom ≫ U) ↔

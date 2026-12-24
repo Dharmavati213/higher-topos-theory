@@ -11,6 +11,10 @@ import HigherToposTheory.Chapter4.NerveHomotopyTheorems
 import HigherToposTheory.Chapter4.RightMappingComparisonConsequences
 import HigherToposTheory.Chapter5.TruncatedMorphisms
 import HigherToposTheory.Chapter1.DiscreteSpaces
+import HigherToposTheory.Chapter6.InfinityToposCountableLimits
+import HigherToposTheory.Chapter6.InfinityToposDescentAmbient
+import HigherToposTheory.Chapter6.SliceTopoi
+import all HigherToposTheory.Chapter6.SimplicialCoskeleton
 import all Examples.InfinityToposCountableLimits
 import all Examples.TruncatedMorphisms
 
@@ -86,8 +90,11 @@ private theorem cover : IsHypercover R U := by
       (HomotopyCategory.homMk a ≫ HomotopyCategory.homMk ((R (0 : ℕ)).component D 0))
     have hid : IsEffectiveEpimorphism (Edge.id t) :=
       isEffectiveEpimorphism_of_isIso _ (by rw [HomotopyCategory.homMk_id]; infer_instance)
-    exact isEffectiveEpimorphism_of_comp point_topos.hasUniversalGeometricRealizations
-      (exists_isInfinityColimit_of_admitsCountableColimits point_topos.admitsCountableColimits)
+    let : FunctorToTypes.Small.{0} (simplexCategoryNerve.{1}).op :=
+      small_of_countablySmall SimplicialCoskeleton.countablySmall_simplexCategoryNerve_op
+    exact isEffectiveEpimorphism_of_comp (point_topos.hasSmallUniversalColimits_anyUniverse _)
+      (exists_isInfinityColimit_of_admitsCountableColimits
+        fun hK d ↦ letI := small_of_countablySmall.{0} hK; point_topos.admitsSmallColimits d)
       (f := s) (g := matchingMap R U 0) (h := Edge.id t) (ht.hom_ext _ _) hid
 
 private theorem weaklyContractible : IsWeaklyContractible J := by
@@ -138,6 +145,23 @@ public theorem moving_hypercover :
   have hU := matchingAdjunction_cosk_isCoskeletal 0 (R (0 : ℕ)) D
   obtain ⟨V, hV, hF⟩ := exists_finalGeometricRealization point_topos 0 U hU cover
   exact ⟨point_topos, U, hU, cover, moving V hV hF, V, hV, hF⟩
+
+/-- The same zero-coskeleton is a hypercovering in the sense of Definition 6.5.3.2, with a
+noninvertible structure map, and HTT Lemma 6.5.3.9 makes it effective. -/
+public theorem moving_effectiveHypercovering :
+    let X := PresheafAmbient.presheaves.{0, 1} Δ[0]
+    ∃ (_ : IsInfinityTopos.{0, 1} X) (W : SimplicialObjectIn X),
+      SemiSimplexCoskeletal.IsCoskeletal 0 ((nerveOpIso (AsSmall.{1} SimplexCategory)).hom ≫ W) ∧
+      IsHypercovering W ∧
+      (∃ e : (simplexCategoryNerve.{1}).op _⦋1⦌,
+        ¬ IsIso (HomotopyCategory.homMk (Edge.mk' (W.app (op ⦋1⦌) e)))) ∧
+      IsEffectiveHypercovering W := by
+  let := point_topos.quasicategory
+  have hU := matchingAdjunction_cosk_isCoskeletal 0 (R (0 : ℕ)) D
+  have hCover : IsHypercovering U := (isHypercover_iff_isHypercovering _ U).1 cover
+  have hEff := point_topos.isEffectiveHypercovering_of_isCoskeletal 0 U hU hCover
+  obtain ⟨V, hV, hF⟩ := exists_finalGeometricRealization point_topos 0 U hU cover
+  exact ⟨point_topos, U, hU, hCover, moving V hV hF, hEff⟩
 
 end
 

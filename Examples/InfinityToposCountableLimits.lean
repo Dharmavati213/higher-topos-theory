@@ -2,7 +2,7 @@ module
 
 import HigherToposTheory.Chapter6.Hypercoverings
 import HigherToposTheory.Chapter6.InfinityToposCountableLimits
-import HigherToposTheory.Chapter6.PresheafGiraudColimits
+import HigherToposTheory.Chapter6.InfinityToposDescentAmbient
 import all HigherToposTheory.Chapter6.CoequalizerSimplicialResolution
 import HigherToposTheory.Chapter5.AdjunctionMappingSpaceComposition
 import HigherToposTheory.Chapter5.AdjunctionUnitCriterion
@@ -68,7 +68,7 @@ private theorem point_topos : IsInfinityTopos.{0, 1} P := by
     exact (isKappaLeftExact_iff_op _ _).2 (isKappaRightExact_of_isIso Cardinal.isRegular_aleph0 _)
   · refine ⟨inferInstance, inferInstance, Cardinal.isRegular_aleph0, ?_, ?_⟩
     · intro K hK _ d
-      exact PresheafAmbient.admitsSmallColimits.{0, 1} Δ[0] d
+      exact presheaves_admitsSmallColimits.{0, 1} Δ[0] d
     · intro K hK _ c hc
       exact hc
 
