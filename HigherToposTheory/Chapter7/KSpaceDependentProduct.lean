@@ -34,7 +34,14 @@ forming the dependent product directly with closed partial maps:
 * `domain_closed`: over a weakly Hausdorff base the equal-value locus in `A ×ₖ T` is closed;
   `closedConeIsLimit` shows it is a pullback in `K`.
 * `piFunctor`: `Π_f W` is the pullback of `kPostcomp (partMap W.hom)` along the transpose
-  `lambda : B ⟶ [A, Part A]ₖ` of the partial map `(a, b) ↦ a` defined on the graph of `f`.
+  `lambda : B ⟶ [A, Part A]ₖ` of the partial map `(a, b) ↦ a` defined on the graph of `f`.* `piHomEquiv`, `explicitPiAdj`, `piAdj`: the adjunction, with pointwise unit and counit
+  (`explicitPiAdj_unit_fn_in`, `explicitPiAdj_counit_apply`); `preservesColimits_pullback`.
+* `pullbackProdIso`: `f^*(X ×ₖ S) ≅ (f^* X) ×ₖ S`, the coordinate isomorphism on the
+  generating cells of a relative realization.
+
+The pullback instance `kHasPullbacks` is scoped to this namespace. The base must be weakly
+Hausdorff; concrete witnesses that `Π_f W` and colimits in `K/I` need not be weakly Hausdorff
+are in `Examples/KSpaceDependentProduct.lean`.
 -/
 
 @[expose] public section
@@ -519,6 +526,34 @@ def closedBaseChangeIso {A B : CompactlyGenerated.{u, u}} (hB : IsWeakHausdorff 
         change _ ≫ toPullback hB f T' ≫ _ = toPullback hB f T ≫ _
         rw [toPullback_snd, toPullback_snd]
         exact kHom_ext fun _ => rfl)
+
+/-- **Generator isomorphism.** Base change commutes with k-product by a k-space `S`:
+`f^*(X ×ₖ S) ≅ (f^* X) ×ₖ S` over `A`, by the coordinate maps `(a, (x, s)) ↦ ((a, x), s)`.
+For `X` an open `U ⊆ B` and `S = |Δⁿ|`, this identifies the pulled-back cells
+`f^*(U ×ₖ |Δⁿ|)` of a relative realization with `f⁻¹ U ×ₖ |Δⁿ|`. -/
+def pullbackProdIso {A B : CompactlyGenerated.{u, u}} (hB : IsWeakHausdorff B) (f : A ⟶ B)
+    (X S : CompactlyGenerated.{u, u}) (p : X ⟶ B) :
+    (closedBaseChange hB f).obj (Over.mk (kFst X S ≫ p)) ≅
+      Over.mk (kFst (closedPB hB f p) S ≫ closedFst hB f p) :=
+  Over.isoMk
+    { hom := kPair
+        (closedLift hB (closedFst hB f _) (closedSnd hB f _ ≫ kFst X S)
+          (kHom_ext fun q => q.property))
+        (closedSnd hB f _ ≫ kSnd X S)
+      inv := closedLift hB (kFst _ S ≫ closedFst hB f p)
+        (kPair (kFst _ S ≫ closedSnd hB f p) (kSnd _ S))
+        (kHom_ext fun q => (q : closedPB hB f p × S).1.property)
+      hom_inv_id := kHom_ext fun _ => rfl
+      inv_hom_id := kHom_ext fun _ => rfl }
+    (kHom_ext fun _ => rfl)
+
+theorem pullbackProdIso_hom_apply {A B : CompactlyGenerated.{u, u}} (hB : IsWeakHausdorff B)
+    (f : A ⟶ B) (X S : CompactlyGenerated.{u, u}) (p : X ⟶ B)
+    (q : closedPB hB f (kFst X S ≫ p)) :
+    kMap (pullbackProdIso hB f X S p).hom.left q =
+      ((⟨((q.val : A × kProd X S).1, ((q.val : A × kProd X S).2 : X × S).1), q.property⟩,
+        ((q.val : A × kProd X S).2 : X × S).2) : closedPB hB f p × S) :=
+  rfl
 
 /-! ### The dependent product -/
 

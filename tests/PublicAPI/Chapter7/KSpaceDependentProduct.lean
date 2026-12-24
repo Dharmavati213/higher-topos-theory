@@ -15,6 +15,7 @@ example : List Lean.Name := [
   ``KSpaceDependentProduct.closedConeIsLimit,
   ``KSpaceDependentProduct.kPBConeIsLimit,
   ``KSpaceDependentProduct.closedBaseChangeIso,
+  ``KSpaceDependentProduct.pullbackProdIso,
   ``KSpaceDependentProduct.piFunctor,
   ``KSpaceDependentProduct.piHomEquiv,
   ``KSpaceDependentProduct.explicitPiAdj,
