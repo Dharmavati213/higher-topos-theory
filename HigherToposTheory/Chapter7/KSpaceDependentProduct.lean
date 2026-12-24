@@ -313,7 +313,7 @@ theorem partialK {W : Type u} [TopologicalSpace W]
   · exact Or.inr ⟨hout, hW⟩
 
 /-- The closed-partial-map classifier `W⁺` as a k-space. -/
-def partObj (W : CompactlyGenerated.{u, u}) : CompactlyGenerated.{u, u} :=
+abbrev partObj (W : CompactlyGenerated.{u, u}) : CompactlyGenerated.{u, u} :=
   have : UCompactlyGeneratedSpace.{u} (ClosedPartial.Part W) := partialK
   CompactlyGenerated.of (ClosedPartial.Part W)
 
@@ -352,7 +352,7 @@ theorem domain_closed {A B T : CompactlyGenerated.{u, u}} (hB : IsWeakHausdorff 
   kClosedEq hB (kFst A T ≫ f) (kSnd A T ≫ q)
 
 /-- The pullback `A ×_B T` as the closed equal-value subspace of `A ×ₖ T`. -/
-def closedPB {A B T : CompactlyGenerated.{u, u}} (hB : IsWeakHausdorff B) (f : A ⟶ B) (q : T ⟶ B) : CompactlyGenerated.{u, u} :=
+abbrev closedPB {A B T : CompactlyGenerated.{u, u}} (hB : IsWeakHausdorff B) (f : A ⟶ B) (q : T ⟶ B) : CompactlyGenerated.{u, u} :=
   have : UCompactlyGeneratedSpace.{u} (domain f q) := closedSubtypeK (domain_closed hB f q)
   CompactlyGenerated.of (domain f q)
 
@@ -519,6 +519,273 @@ def closedBaseChangeIso {A B : CompactlyGenerated.{u, u}} (hB : IsWeakHausdorff 
         change _ ≫ toPullback hB f T' ≫ _ = toPullback hB f T ≫ _
         rw [toPullback_snd, toPullback_snd]
         exact kHom_ext fun _ => rfl)
+
+/-! ### The dependent product -/
+
+section DependentProduct
+
+variable {A B : CompactlyGenerated.{u, u}} (hB : IsWeakHausdorff B) (f : A ⟶ B)
+
+/-- The partial map `A ×ₖ B → A⁺` sending `(a, b)` to `a` on the graph of `f` and to
+`outside` elsewhere. -/
+def graphExtension : kProd A B ⟶ partObj A :=
+  kHom (ClosedPartial.extension (domain_closed hB f (𝟙 B)) (kMap (closedFst hB f (𝟙 B))))
+
+/-- The transpose `λ : B → [A, A⁺]ₖ` of `graphExtension`: `λ b` is the partial identity of
+`A` defined on the fibre over `b`. -/
+def lambda : B ⟶ kFunction A (partObj A) := kCurry (graphExtension hB f)
+
+theorem lambda_in (a : A) (b : B) (h : kMap f a = b) :
+    toCM (kMap (lambda hB f) b) a = ClosedPartial.incl a := by
+  change ClosedPartial.extend (kMap (closedFst hB f (𝟙 B))) ((a, b) : A × B) = _
+  exact ClosedPartial.extend_mem _ h
+
+theorem lambda_out (a : A) (b : B) (h : kMap f a ≠ b) :
+    toCM (kMap (lambda hB f) b) a = ClosedPartial.outside := by
+  change ClosedPartial.extend (kMap (closedFst hB f (𝟙 B))) ((a, b) : A × B) = _
+  exact ClosedPartial.extend_notMem _ h
+
+/-- The total space of `Π_f W`: the pullback of `(r⁺)_* : [A, W⁺]ₖ → [A, A⁺]ₖ` along `λ`. -/
+abbrev piTotal (W : Over A) : CompactlyGenerated.{u, u} :=
+  kPB (lambda hB f) (kPostcomp (X := A) (partMap W.hom))
+
+/-- The projection `Π_f W → B`. -/
+def piPr (W : Over A) : piTotal hB f W ⟶ B := kPBFst _ _
+
+/-- The stored partial section `Π_f W → [A, W⁺]ₖ`. -/
+def piFn (W : Over A) : piTotal hB f W ⟶ kFunction A (partObj W.left) := kPBSnd _ _
+
+theorem piFn_spec (W : Over A) (p : piTotal hB f W) (a : A) :
+    ClosedPartial.mapFun (kMap W.hom) (toCM (kMap (piFn hB f W) p) a) =
+      toCM (kMap (lambda hB f) (kMap (piPr hB f W) p)) a :=
+  (congrArg (fun h : kFunction A (partObj A) => toCM h a)
+    (Subtype.prop (p : Subtype fun _ : B × kFunction A (partObj W.left) => _))).symm
+
+/-- `Π_f` on morphisms: postcomposition of stored partial sections. -/
+def piMap {W V : Over A} (g : W ⟶ V) : piTotal hB f W ⟶ piTotal hB f V :=
+  kPBLift (piPr hB f W) (piFn hB f W ≫ kPostcomp (partMap g.left))
+    (by
+      apply kHom_ext
+      intro p
+      apply toCM_ext
+      intro a
+      change toCM (kMap (lambda hB f) (kMap (piPr hB f W) p)) a =
+        ClosedPartial.mapFun (kMap V.hom)
+          (ClosedPartial.mapFun (kMap g.left) (toCM (kMap (piFn hB f W) p) a))
+      rw [← piFn_spec]
+      generalize toCM (kMap (piFn hB f W) p) a = z
+      rcases ClosedPartial.cases_point (W := W.left) z with rfl | ⟨w, rfl⟩
+      · rfl
+      · exact congrArg ClosedPartial.incl (congrArg (fun j => kMap j w) (Over.w g)).symm)
+
+/-- The dependent product `Π_f : Over A ⥤ Over B`. -/
+def piFunctor : Over A ⥤ Over B where
+  obj W := Over.mk (piPr hB f W)
+  map g := Over.homMk (piMap hB f g) (kHom_ext fun _ => rfl)
+  map_id W := by
+    apply Over.OverMorphism.ext
+    apply kPB_hom_ext
+    · exact kHom_ext fun _ => rfl
+    · apply kHom_ext
+      intro p
+      apply toCM_ext
+      intro a
+      exact ClosedPartial.mapFun_id _
+  map_comp g h := by
+    apply Over.OverMorphism.ext
+    apply kPB_hom_ext
+    · exact kHom_ext fun _ => rfl
+    · apply kHom_ext
+      intro p
+      apply toCM_ext
+      intro a
+      exact ClosedPartial.mapFun_comp _ _ _
+
+variable {hB f} {T : Over B} {W : Over A}
+
+/-- The extension by `outside` of a map `A ×_B T → W` to `A ×ₖ T → W⁺`. -/
+def extendSection (h : (closedBaseChange hB f).obj T ⟶ W) :
+    kProd A T.left ⟶ partObj W.left :=
+  kHom (ClosedPartial.extension (domain_closed hB f T.hom) (kMap h.left))
+
+theorem extendSection_in (h : (closedBaseChange hB f).obj T ⟶ W)
+    (a : A) (t : T.left) (p : kMap f a = kMap T.hom t) :
+    kMap (extendSection h) ((a, t) : A × T.left) =
+      ClosedPartial.incl (kMap h.left ⟨((a, t) : A × T.left), p⟩) :=
+  ClosedPartial.extend_mem _ p
+
+theorem extendSection_out (h : (closedBaseChange hB f).obj T ⟶ W)
+    (a : A) (t : T.left) (p : kMap f a ≠ kMap T.hom t) :
+    kMap (extendSection h) ((a, t) : A × T.left) = ClosedPartial.outside :=
+  ClosedPartial.extend_notMem _ p
+
+/-- The transpose `T → Π_f W` of a map `f^* T → W` over `A`. -/
+def transpose (h : (closedBaseChange hB f).obj T ⟶ W) : T ⟶ (piFunctor hB f).obj W :=
+  Over.homMk (kPBLift T.hom (kCurry (extendSection h)) (by
+    apply kHom_ext
+    intro t
+    apply toCM_ext
+    intro a
+    change toCM (kMap (lambda hB f) (kMap T.hom t)) a =
+      ClosedPartial.mapFun (kMap W.hom) (kMap (extendSection h) ((a, t) : A × T.left))
+    by_cases p : kMap f a = kMap T.hom t
+    · rw [lambda_in hB f a _ p, extendSection_in h a t p, ClosedPartial.mapFun_incl]
+      have hw := ConcreteCategory.congr_hom (Over.w h)
+        (show ((closedBaseChange hB f).obj T).left from Subtype.mk ((a, t) : A × T.left) p)
+      exact congrArg ClosedPartial.incl hw.symm
+    · rw [lambda_out hB f a _ p, extendSection_out h a t p, ClosedPartial.mapFun_outside]))
+    (kHom_ext fun _ => rfl)
+
+/-- The uncurried partial map `A ×ₖ T → W⁺` of a map `T → Π_f W`. -/
+def uncurried (g : T ⟶ (piFunctor hB f).obj W) : kProd A T.left ⟶ partObj W.left :=
+  kUncurry (g.left ≫ piFn hB f W)
+
+theorem uncurried_at (g : T ⟶ (piFunctor hB f).obj W) (a : A) (t : T.left) :
+    ClosedPartial.mapFun (kMap W.hom) (kMap (uncurried g) ((a, t) : A × T.left)) =
+      toCM (kMap (lambda hB f) (kMap T.hom t)) a := by
+  have ht : kMap (piPr hB f W) (kMap g.left t) = kMap T.hom t :=
+    congrArg (fun j => kMap j t) (Over.w g)
+  rw [← ht]
+  exact piFn_spec hB f W (kMap g.left t) a
+
+theorem uncurried_out (g : T ⟶ (piFunctor hB f).obj W) (a : A) (t : T.left)
+    (p : kMap f a ≠ kMap T.hom t) :
+    kMap (uncurried g) ((a, t) : A × T.left) = ClosedPartial.outside := by
+  rcases ClosedPartial.cases_point (kMap (uncurried g) ((a, t) : A × T.left)) with ho | ⟨w, hw⟩
+  · exact ho
+  · have h := uncurried_at g a t
+    rw [← hw, ClosedPartial.mapFun_incl, lambda_out hB f a _ p] at h
+    exact False.elim (ClosedPartial.incl_ne_outside _ h)
+
+/-- The domain of the uncurried partial map is exactly the equal-value locus. -/
+theorem uncurried_domain (g : T ⟶ (piFunctor hB f).obj W) :
+    ClosedPartial.domain (kMap (uncurried g)) = domain f T.hom := by
+  ext ⟨a, t⟩
+  change kMap (uncurried g) ((a, t) : A × T.left) ∈ Set.range ClosedPartial.incl ↔
+    kMap f a = kMap T.hom t
+  by_cases p : kMap f a = kMap T.hom t
+  · refine ⟨fun _ => p, fun _ => ?_⟩
+    have h := uncurried_at g a t
+    rw [lambda_in hB f a _ p] at h
+    rcases ClosedPartial.cases_point (kMap (uncurried g) ((a, t) : A × T.left)) with
+      ho | ⟨w, hw⟩
+    · rw [ho, ClosedPartial.mapFun_outside] at h
+      exact False.elim (ClosedPartial.incl_ne_outside _ h.symm)
+    · exact ⟨w, hw⟩
+  · refine ⟨?_, fun e => False.elim (p e)⟩
+    rw [uncurried_out g a t p]
+    rintro ⟨w, hw⟩
+    exact False.elim (ClosedPartial.incl_ne_outside w hw)
+
+/-- Points of the equal-value locus lie in the domain of the uncurried map. -/
+def domainTransport (g : T ⟶ (piFunctor hB f).obj W) :
+    C(closedPB hB f T.hom, ClosedPartial.domain (kMap (uncurried g))) :=
+  ⟨fun p : closedPB hB f T.hom =>
+      (⟨(p.val : kProd A T.left), (Set.ext_iff.1 (uncurried_domain g) _).2 p.prop⟩ :
+        ClosedPartial.domain (kMap (uncurried g))),
+    continuous_subtype_val.subtype_mk _⟩
+
+theorem untranspose_w (g : T ⟶ (piFunctor hB f).obj W) (p : closedPB hB f T.hom) :
+    kMap W.hom (ClosedPartial.restrictFun (kMap (uncurried g)) (domainTransport g p)) =
+      (p.val : A × T.left).1 := by
+  apply ClosedPartial.incl_injective
+  have h := ClosedPartial.incl_restrictFun (kMap (uncurried g)) (domainTransport g p)
+  have hu := uncurried_at g (p.val : A × T.left).1 (p.val : A × T.left).2
+  rw [lambda_in hB f _ _ p.prop] at hu
+  exact (congrArg (ClosedPartial.mapFun (kMap W.hom)) h).trans hu
+
+/-- The inverse transpose `f^* T → W` of a map `T → Π_f W`: restrict the uncurried partial map
+to its domain `A ×_B T`. -/
+def untranspose (g : T ⟶ (piFunctor hB f).obj W) : (closedBaseChange hB f).obj T ⟶ W :=
+  Over.homMk
+    (kHom ((ClosedPartial.restriction (kMap (uncurried g))).comp (domainTransport g)))
+    (kHom_ext fun p => untranspose_w g p)
+
+theorem incl_untranspose (g : T ⟶ (piFunctor hB f).obj W) (p : closedPB hB f T.hom) :
+    ClosedPartial.incl (kMap (untranspose g).left p) = kMap (uncurried g) p.val :=
+  ClosedPartial.incl_restrictFun _ (domainTransport g p)
+
+theorem untranspose_transpose (h : (closedBaseChange hB f).obj T ⟶ W) :
+    untranspose (transpose h) = h := by
+  apply Over.OverMorphism.ext
+  apply kHom_ext
+  intro p
+  apply ClosedPartial.incl_injective
+  refine (incl_untranspose _ p).trans ?_
+  exact extendSection_in h (p.val : A × T.left).1 (p.val : A × T.left).2 p.prop
+
+theorem transpose_untranspose (g : T ⟶ (piFunctor hB f).obj W) :
+    transpose (untranspose g) = g := by
+  apply Over.OverMorphism.ext
+  apply kPB_hom_ext
+  · exact (Over.w g).symm
+  · apply kHom_ext
+    intro t
+    apply toCM_ext
+    intro a
+    change kMap (extendSection (untranspose g)) ((a, t) : A × T.left) =
+      kMap (uncurried g) ((a, t) : A × T.left)
+    by_cases p : kMap f a = kMap T.hom t
+    · rw [extendSection_in _ a t p]
+      exact incl_untranspose g (Subtype.mk ((a, t) : A × T.left) p : domain f T.hom)
+    · rw [extendSection_out _ a t p, uncurried_out g a t p]
+
+variable (hB f) in
+/-- The natural bijection `Hom_{/A}(f^* T, W) ≃ Hom_{/B}(T, Π_f W)`. -/
+def piHomEquiv (T : Over B) (W : Over A) :
+    ((closedBaseChange hB f).obj T ⟶ W) ≃ (T ⟶ (piFunctor hB f).obj W) where
+  toFun := transpose
+  invFun := untranspose
+  left_inv := untranspose_transpose
+  right_inv := transpose_untranspose
+
+variable (hB f) in
+/-- Closed base change is left adjoint to `Π_f`. -/
+def explicitPiAdj : closedBaseChange hB f ⊣ piFunctor hB f :=
+  Adjunction.mkOfHomEquiv
+    { homEquiv := piHomEquiv hB f
+      homEquiv_naturality_left_symm := by
+        intro T' T W v g
+        apply Over.OverMorphism.ext
+        apply kHom_ext
+        intro p
+        apply ClosedPartial.incl_injective
+        change ClosedPartial.incl (kMap (untranspose (v ≫ g)).left p) =
+          ClosedPartial.incl
+            (kMap (untranspose g).left (kMap ((closedBaseChange hB f).map v).left p))
+        exact (incl_untranspose (v ≫ g) p).trans
+          (incl_untranspose g (kMap ((closedBaseChange hB f).map v).left p)).symm
+      homEquiv_naturality_right := by
+        intro T W V h v
+        apply Over.OverMorphism.ext
+        apply kPB_hom_ext
+        · exact kHom_ext fun _ => rfl
+        · apply kHom_ext
+          intro t
+          apply toCM_ext
+          intro a
+          change kMap (extendSection (h ≫ v)) ((a, t) : A × T.left) =
+            ClosedPartial.mapFun (kMap v.left) (kMap (extendSection h) ((a, t) : A × T.left))
+          by_cases p : kMap f a = kMap T.hom t
+          · rw [extendSection_in _ a t p, extendSection_in h a t p, ClosedPartial.mapFun_incl]
+            rfl
+          · rw [extendSection_out _ a t p, extendSection_out h a t p,
+              ClosedPartial.mapFun_outside] }
+
+variable (hB f) in
+/-- **The right adjoint to base change.** For a map `f : A ⟶ B` of k-spaces with `B` weakly
+Hausdorff, Mathlib's `Over.pullback f` is left adjoint to `piFunctor hB f`. No separation
+condition is imposed on `A` or on total spaces. -/
+def piAdj : Over.pullback f ⊣ piFunctor hB f :=
+  (explicitPiAdj hB f).ofNatIsoLeft (closedBaseChangeIso hB f)
+
+end DependentProduct
+
+/-- Over a weakly Hausdorff base, base change of k-spaces is a left adjoint, and so preserves
+all colimits. -/
+theorem isLeftAdjoint_pullback {A B : CompactlyGenerated.{u, u}} (hB : IsWeakHausdorff B)
+    (f : A ⟶ B) : (Over.pullback f).IsLeftAdjoint :=
+  (piAdj hB f).isLeftAdjoint
 
 end
 
