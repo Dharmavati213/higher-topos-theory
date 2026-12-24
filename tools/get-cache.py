@@ -15,10 +15,14 @@ import urllib.error
 import urllib.request
 import shutil
 import time
+from contextlib import contextmanager, nullcontext
 from pathlib import Path
 
 PUBLIC = "https://pub-61199f833e894b3a98ffa1e00018d306.r2.dev"
 REPO = "higher-category-formalization/higher-topos-theory"
+MAX_BYTES = 5 * 1024**3
+MAX_EXPANDED = 20 * 1024**3
+MAX_FILES = 300000
 
 
 def manifest(base, version, head, args):
@@ -41,9 +45,48 @@ def manifest(base, version, head, args):
                 and rev in ("latest", m["commit"])
                 and re.fullmatch(r"htt-[a-f0-9-]+\.tar\.zst", m["archive"])
                 and re.fullmatch("[a-f0-9]{64}", m["sha256"])
-                and 0 < m["bytes"] <= 5 * 1024**3):
+                and all(type(m.get(key)) is int and 0 < m[key] <= cap
+                        for key, cap in (("bytes", MAX_BYTES), ("files", MAX_FILES),
+                                         ("unpacked_file_bytes", MAX_EXPANDED)))):
             raise ValueError("Unexpected HTT manifest")
         return m, prefix + m["commit"] + "/" + m["archive"]
+
+
+def check_space(lake, m, download_only):
+    # No new allocation for the old build: the backup is a same-volume rename.
+    required = m["bytes"] + 64 * 1024**2
+    if not download_only:
+        required += m["unpacked_file_bytes"] + m["files"] * 4096
+    free = shutil.disk_usage(lake).free
+    if free < required:
+        raise SystemExit(f"Insufficient space on {lake.resolve()}: need about "
+                         f"{required:,} bytes including margin, have {free:,}.")
+
+
+@contextmanager
+def restore_lock(lake):
+    lock = lake / "htt-restore.lock"
+    backup = lake / f"build.backup-{time.time_ns()}"
+    try:
+        handle = lock.open("x", encoding="utf-8")
+    except FileExistsError:
+        raise SystemExit(
+            f"Restore active or interrupted. Inspect {lock} for PID and backup path. "
+            "Stop Lean/Lake and confirm the restore has exited. If .lake/build is "
+            "missing, rename the recorded backup back to build if present. "
+            "Remove the lock only after checking recovery."
+        ) from None
+    try:
+        with handle:
+            handle.write(f"PID {os.getpid()}\nBackup: {backup.resolve()}\n")
+            handle.flush()
+            os.fsync(handle.fileno())
+        yield backup
+    finally:
+        if backup.exists() and not (lake / "build").exists():
+            print(f"Recovery required: restore {backup} to {lake / 'build'} before removing {lock}.")
+        else:
+            lock.unlink()
 
 
 def download(path, url, m):
@@ -69,7 +112,8 @@ def unpack(path, work, m):
             parts = entry.name.split("/")
             total += entry.size
             count += 1
-            if (not entry.isfile() or entry.size < 0 or total > 20 * 1024**3 or count > 300000
+            if (not entry.isfile() or entry.size < 0 or total > m["unpacked_file_bytes"]
+                    or count > m["files"]
                     or not entry.name.startswith((".lake/build/lib/lean/", ".lake/build/ir/"))
                     or not entry.name.endswith((".olean", ".ilean", ".private", ".server",
                                                 ".trace", ".ir", ".sig", ".c", ".hash"))
@@ -100,7 +144,9 @@ def main():
     print("HTT", m["commit"], "exact HEAD" if head == m["commit"] else "warm start", m["bytes"], "bytes")
     lake = Path(".lake")
     lake.mkdir(exist_ok=True)
-    with tempfile.TemporaryDirectory(dir=lake) as tmp:
+    guard = nullcontext() if args.download_only else restore_lock(lake)
+    with guard as backup, tempfile.TemporaryDirectory(dir=lake) as tmp:
+        check_space(lake, m, args.download_only)
         work = Path(tmp)
         path = work / m["archive"]
         download(path, url, m)
@@ -111,11 +157,10 @@ def main():
             return
         unpack(path, work, m)
         build = lake / "build"
-        backup = lake / f"build.backup-{time.time_ns()}"
-        if build.exists():
-            build.rename(backup)
-            print("Previous build saved at", backup)
         try:
+            if build.exists():
+                build.rename(backup)
+                print("Previous build saved at", backup)
             (work / ".lake/build").rename(build)
         except BaseException:
             if backup.exists() and not build.exists():
