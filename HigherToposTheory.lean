@@ -2337,6 +2337,7 @@ public import HigherToposTheory.Chapter6.TopologicalCotopologicalFactorization
 public import HigherToposTheory.Chapter6.TruncatedMorphismDescent
 public import HigherToposTheory.Chapter6.TruncatedSubcategoryLocalMorphisms
 public import HigherToposTheory.Chapter6.ZeroToposDisjointCoproducts
+public import HigherToposTheory.Chapter7.BandedGroupoidEvaluation
 public import HigherToposTheory.Chapter7.BaseChangeRealization
 public import HigherToposTheory.Chapter7.CellLikeFiberVsToposComparison
 public import HigherToposTheory.Chapter7.CellLikeProperMorphisms
