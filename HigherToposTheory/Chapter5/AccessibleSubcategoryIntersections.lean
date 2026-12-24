@@ -3,6 +3,7 @@ module
 public import HigherToposTheory.Chapter6.SlicePresentability
 public import HigherToposTheory.Chapter5.InitialObjectsHomotopyPullbacks
 public import HigherToposTheory.Chapter4.FullSubcategoryFactorization
+public import HigherToposTheory.Chapter5.PresentableSubcategories
 import all HigherToposTheory.Chapter5.FullFactorizationSystem
 import Mathlib.CategoryTheory.LiftingProperties.Limits
 
@@ -56,12 +57,6 @@ namespace HigherToposTheory
 
 /-! ### Definitions 5.4.2.5 and 5.4.7.8 -/
 
-/-- [HTT Definition 5.4.2.5](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=443).
-A functor is accessible if it is `κ`-continuous for some `u`-small regular
-cardinal `κ`. As in HTT Remark 5.4.2.6, the target need not be accessible. -/
-def IsAccessibleFunctor {C D : SSet.{v}} (F : C ⟶ D) : Prop :=
-  ∃ κ : Cardinal.{u}, IsSmallKappaContinuous.{v, u, u} F κ
-
 /-- [HTT Definition 5.4.7.8](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=469).
 The full subcategory of `C` on the objects satisfying `P` is an accessible
 subcategory if it is accessible and its inclusion into `C` is accessible. -/
@@ -104,37 +99,12 @@ def AccessibleJoyalPullbackStatement : Prop :=
 
 /-! ### Elementary closure of accessible functors -/
 
-/-- Enlarging the regular cardinal preserves `κ`-continuity. -/
-theorem IsSmallKappaContinuous.of_le {C D : SSet.{v}} {F : C ⟶ D} {κ τ : Cardinal.{u}}
-    (hF : IsSmallKappaContinuous.{v, u, u} F κ) (hτ : τ.IsRegular) (h : κ ≤ τ) :
-    IsSmallKappaContinuous.{v, u, u} F τ where
-  domain := ⟨hF.domain.quasicategory, hτ,
-    fun hK p ↦ hF.domain.exists_colimit (hK.of_le hF.domain.isRegular h) p⟩
-  codomain := hF.codomain
-  preserves_colimit hK c hc := hF.preserves_colimit (hK.of_le hF.domain.isRegular h) c hc
-
 /-- The identity of an accessible ∞-category is accessible. -/
 theorem IsAccessibleQuasicategory.isAccessibleFunctor_id {C : SSet.{v}}
     (hC : IsAccessibleQuasicategory.{u, v} C) : IsAccessibleFunctor.{u} (𝟙 C) := by
   obtain ⟨_, κ, hκ, -⟩ := hC
   exact ⟨κ, hκ, hκ.quasicategory, fun {K} _ _ c hc ↦
     (congrArg (IsColimitDiagram (K := K)) (Category.comp_id c)).mpr hc⟩
-
-/-- The composite of accessible functors is accessible. -/
-theorem IsAccessibleFunctor.comp {C D E : SSet.{v}} {F : C ⟶ D} {G : D ⟶ E}
-    (hF : IsAccessibleFunctor.{u} F) (hG : IsAccessibleFunctor.{u} G) :
-    IsAccessibleFunctor.{u} (F ≫ G) := by
-  obtain ⟨κ, hF⟩ := hF
-  obtain ⟨τ, hG⟩ := hG
-  have hreg : (max κ τ).IsRegular := by
-    rcases le_total κ τ with h | h
-    · rw [max_eq_right h]; exact hG.domain.isRegular
-    · rw [max_eq_left h]; exact hF.domain.isRegular
-  have hF' := hF.of_le hreg (le_max_left κ τ)
-  have hG' := hG.of_le hreg (le_max_right κ τ)
-  refine ⟨max κ τ, hF'.domain, hG'.codomain, fun {K} _ hK c hc ↦ ?_⟩
-  exact (congrArg (IsColimitDiagram (K := K)) (Category.assoc c F G)).mp
-    (hG'.preserves_colimit hK _ (hF'.preserves_colimit hK c hc))
 
 /-! ### The intersection square -/
 
