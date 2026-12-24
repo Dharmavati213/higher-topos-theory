@@ -2052,5 +2052,6 @@ public import HigherToposTheory.Chapter7.LowDegreeNonabelianCohomologyDim
 public import HigherToposTheory.Chapter7.PointSheaves
 public import HigherToposTheory.Chapter7.RelativeSingularSheafification
 public import HigherToposTheory.Chapter7.RelativeSingularSheafificationMapping
+public import HigherToposTheory.Chapter7.SheafCohomologyInjectiveComparison
 public import HigherToposTheory.Chapter7.ToposCohomologyGroups
 public import HigherToposTheory.Chapter7.ToposShape.TrivialShape
