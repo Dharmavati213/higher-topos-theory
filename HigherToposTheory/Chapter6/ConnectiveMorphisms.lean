@@ -48,10 +48,15 @@ In every quasicategory with the exactness properties `ConnectivityAmbient`, and 
   of part (5) below, and the degree `∞` follows from them by part (1).
 
   HTT deduces this from Corollary 6.2.3.12, the long exact sequence (Remark 6.5.1.5),
-  Lemma 6.2.3.16 and Propositions 6.5.1.19 and 7.2.1.14. Here none of them is used. In degree `0`,
-  `p` is an effective epimorphism because the identity `p ∘ s` is. In higher degrees, `s` is a base
-  change of the diagonal of `p`, and the diagonal criterion for connectivity together with
-  part (6) gives the result.
+  Lemma 6.2.3.16 and Propositions 6.5.1.19 and 7.2.1.14. Here the long exact sequence,
+  Lemma 6.2.3.16 and Proposition 7.2.1.14 are not used. In degree `0`, `p` is an effective
+  epimorphism because the identity `p ∘ s` is, by the cancellation part of Corollary 6.2.3.12
+  (`ConnectivityAmbient.isEffectiveEpimorphism_of_comp`). In higher degrees, `s` is a base change
+  of the diagonal of `p`, and the diagonal criterion for connectivity
+  (`ConnectivityAmbient.isNConnective_succ_iff`) together with part (6) gives the result. The
+  diagonal criterion uses the effective epimorphism case of Proposition 6.5.1.19,
+  `isEffectiveEpimorphism_iff_map_sliceProjection`, through
+  `IsEffectiveEpimorphism.isIso_of_isTruncatedMorphism`.
 
 ## The proof of part (5)
 
