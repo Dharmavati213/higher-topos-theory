@@ -15,7 +15,7 @@ universe u
 
 namespace CylinderLiftingImportTests
 
--- The hypotheses of both lifts can be stated from this module alone.
+-- The hypotheses of both lifts can be stated from these imports.
 example {A Y X : SSet.{u}} (p : Y ⟶ X) (a : A ⟶ Y) (b : (Δ[1] : SSet.{u}) ⊗ A ⟶ X) : Prop :=
   (IsCartesianFibration p ∧ leftCylinderEndpoint 1 A ≫ b = a ≫ p) ∨
     (IsCocartesianFibration p ∧ leftCylinderEndpoint 0 A ≫ b = a ≫ p)
