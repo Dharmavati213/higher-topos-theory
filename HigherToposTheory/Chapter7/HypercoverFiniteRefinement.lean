@@ -28,16 +28,15 @@ used in the hypercover description of the shape in
 
 ## Main results
 
-- `StrictLocalAcyclic.comp`, `LocallyLift.of_isPullback`: strict local acyclic fibrations are
-  closed under composition and objectwise base change.
 - `refinementObject`: the pullback `B = U ×_{F^K ×_{G^K} G^L} F^L` of the square, formed in
   simplicial presheaves with Mathlib's internal hom of simplicial sets.
-- `strictLocalAcyclic_refinementObject`: `B ⟶ U` is a strict local acyclic fibration. Its
+- `strictLocalAcyclic_refinementProj`: `B ⟶ U` is a strict local acyclic fibration. Its
   boundary lifting problems are the lifting problems of `f` against the finite pushout-product
   `∂Δ[n] ⊗ L ∪ Δ[n] ⊗ K ⟶ Δ[n] ⊗ L` (`StrictLocalLifting.localLift_finite_mono`).
-- `strictLocalAcyclic_refinementObject_comp`: hence `B ⟶ U ⟶ yX` is strict local acyclic.
-- `refinementObject_lift`: any map `W ⟶ B` gives a refinement `W ⟶ U` and a map `W ⊗ L ⟶ F`
+- `strictLocalAcyclic_refinementProj_comp`: hence `B ⟶ U ⟶ yX` is strict local acyclic.
+- `liftOfMap`, `liftOfMap_spec`: any map `W ⟶ B` gives a refinement `W ⟶ U` and a map `W ⊗ L ⟶ F`
   solving the square on the nose.
+- `refinement_local`: both statements together, unconditionally.
 - `exists_split_refinement`: the DHI refinement, assuming `HasSplitResolutions J X`.
 
 ## Boundary
@@ -66,75 +65,6 @@ noncomputable section
 
 variable {C : Type u} [SmallCategory C] (J : GrothendieckTopology C)
 
-/-! ### Composition and base change -/
-
-section Closure
-
-variable {E F G H U : Cᵒᵖ ⥤ SSet.{u}} {K L : SSet.{u}}
-
-theorem LocallyLift.comp {i : K ⟶ L} {f : F ⟶ G} {g : G ⟶ H}
-    (hf : LocallyLift J i f) (hg : LocallyLift J i g) : LocallyLift J i (f ≫ g) := by
-  apply (locallyLift_iff J i (f ≫ g)).2
-  intro T s
-  let s₁ : Square i g (op T) :=
-    ⟨s.top ≫ f.app _, s.bottom, by simpa [Category.assoc] using s.comm⟩
-  apply J.transitive ((locallyLift_iff J i g).1 hg T s₁) (liftSieve s)
-  intro V h hh
-  obtain ⟨c, hc₁, hc₂⟩ := (liftSieve_iff s₁ h).1 hh
-  let s₂ : Square i f (op V) :=
-    ⟨s.top ≫ F.map h.op, c, by rw [hc₁, Category.assoc, f.naturality, Category.assoc]⟩
-  refine J.superset_covering ?_ ((locallyLift_iff J i f).1 hf V s₂)
-  intro W k hk
-  obtain ⟨d, hd₁, hd₂⟩ := (liftSieve_iff s₂ k).1 hk
-  change liftSieve s (k ≫ h)
-  apply (liftSieve_iff s (k ≫ h)).2
-  refine ⟨d, ?_, ?_⟩
-  · rw [hd₁, op_comp, F.map_comp, Category.assoc]
-  · rw [NatTrans.comp_app, ← Category.assoc, hd₂]
-    change (c ≫ G.map k.op) ≫ g.app (op W) = _
-    rw [Category.assoc, g.naturality, ← Category.assoc, hc₂, op_comp, H.map_comp,
-      Category.assoc]
-
-/-- Identities are strict local acyclic fibrations. -/
-theorem StrictLocalAcyclic.id : StrictLocalAcyclic J (𝟙 F) := by
-  intro n
-  rw [locallyLift_iff_exists]
-  intro T a b w
-  refine ⟨⊤, J.top_mem T, fun V g _ => ⟨b ≫ F.map g.op, ?_, by simp⟩⟩
-  rw [← Category.assoc, ← w]
-  simp
-
-/-- Strict local acyclic fibrations compose. -/
-theorem StrictLocalAcyclic.comp {f : F ⟶ G} {g : G ⟶ H}
-    (hf : StrictLocalAcyclic J f) (hg : StrictLocalAcyclic J g) :
-    StrictLocalAcyclic J (f ≫ g) :=
-  fun n => LocallyLift.comp J (hf n) (hg n)
-
-/-- Local lifting is stable under objectwise base change. -/
-theorem LocallyLift.of_isPullback {i : K ⟶ L} {fE : E ⟶ F} {π : E ⟶ U} {f : F ⟶ G}
-    {q : U ⟶ G} (hpb : ∀ T, IsPullback (fE.app T) (π.app T) (f.app T) (q.app T))
-    (hf : LocallyLift J i f) : LocallyLift J i π := by
-  rw [locallyLift_iff_exists] at hf ⊢
-  intro T a b w
-  obtain ⟨S, hS, hl⟩ := hf T (a ≫ fE.app _) (b ≫ q.app _) (by
-    rw [Category.assoc, (hpb _).w, ← Category.assoc, w, Category.assoc])
-  refine ⟨S, hS, fun V g hg => ?_⟩
-  obtain ⟨ℓ, h₁, h₂⟩ := hl g hg
-  refine ⟨(hpb (op V)).lift ℓ (b ≫ U.map g.op) (by
-    simp [h₂]), ?_,
-    (hpb (op V)).lift_snd _ _ _⟩
-  apply (hpb (op V)).hom_ext
-  · rw [Category.assoc, IsPullback.lift_fst, h₁, Category.assoc, Category.assoc, fE.naturality]
-  · rw [Category.assoc, IsPullback.lift_snd, Category.assoc, π.naturality, ← Category.assoc,
-      ← Category.assoc, w]
-
-/-- Strict local acyclic fibrations are stable under objectwise base change. -/
-theorem StrictLocalAcyclic.of_isPullback {fE : E ⟶ F} {π : E ⟶ U} {f : F ⟶ G}
-    {q : U ⟶ G} (hpb : ∀ T, IsPullback (fE.app T) (π.app T) (f.app T) (q.app T))
-    (hf : StrictLocalAcyclic J f) : StrictLocalAcyclic J π :=
-  fun n => LocallyLift.of_isPullback J hpb (hf n)
-
-end Closure
 
 /-! ### Currying with the parameter on the right -/
 
@@ -417,7 +347,7 @@ theorem strictLocalAcyclic_refinementProj [Mono i] [L.Finite] (hf : StrictLocalA
 theorem strictLocalAcyclic_refinementProj_comp [Mono i] [L.Finite] {Y : Cᵒᵖ ⥤ SSet.{u}}
     {p : U ⟶ Y} (hp : StrictLocalAcyclic J p) (hf : StrictLocalAcyclic J f) :
     StrictLocalAcyclic J (refinementProj top bot w ≫ p) :=
-  StrictLocalAcyclic.comp J (strictLocalAcyclic_refinementProj J top bot w hf) hp
+  (strictLocalAcyclic_refinementProj J top bot w hf).comp hp
 
 end Refinement
 

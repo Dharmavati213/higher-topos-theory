@@ -22,12 +22,20 @@ the covering sieve in place of its Čech nerve.
 Finally `refinement_example` applies `HypercoverFiniteRefinement.refinement_local` to the square
 `y⊤ ⊗ ∅ ⟶ F`, `y⊤ ⊗ Δ[0] ⟶ y⊤`, so the pullback-cotensor object is strict local acyclic over
 `y⊤`.
+
+`Split.hasSplitResolutions_bot` shows that the hypothesis `HasSplitResolutions` of
+`exists_split_refinement` holds for the trivial topology on any small category, with a split
+hypercover (`𝟙 yX` and an actual `SimplicialObject.Splitting`). `bot_refinement_example` uses it
+to apply `exists_split_refinement` without hypotheses to a square with the nonempty finite
+parameter `∂Δ[1] ⟶ Δ[1]`.
 -/
 
 @[expose] public section
 
 open CategoryTheory Limits Opposite SSet TopologicalSpace MonoidalCategory
 open scoped Simplicial
+
+universe u
 
 namespace HigherToposTheory.HypercoverFiniteRefinementExample
 
@@ -116,25 +124,25 @@ def fromEmpty (Y : SSet.{0}) : K ⟶ Y where
   app _ := TypeCat.ofHom fun x => (bot_empty x).elim
   naturality _ _ _ := by ext x; exact (bot_empty x).elim
 
-/-- The lifting problem of `∅ ⟶ Δ[1]` against `f` at `⊤`. -/
-def square : Square (⊥ : (Δ[1] : SSet.{0}).Subcomplex).ι f (op ⊤) where
-  top := fromEmpty _
-  bottom := constMap (homOfLE le_rfl)
-  comm := hom_ext_const _ _
+/-- The sieve of arrows along which the lifting problem of `∅ ⟶ Δ[1]` against `f` at `⊤`
+acquires a solution. -/
+abbrev liftSieve₀ : Sieve (⊤ : Opens Bool) :=
+  LocalModelStructure.generalStrictLiftSieve f (⊥ : (Δ[1] : SSet.{0}).Subcomplex).ι
+    (fromEmpty _) (constMap (homOfLE le_rfl))
 
 /-- The problem has no solution over `⊤` itself. -/
-theorem not_mem_liftSieve : ¬ liftSieve square (𝟙 (⊤ : Opens Bool)) := by
-  rw [liftSieve_iff]
+theorem not_mem_liftSieve : ¬ liftSieve₀ (𝟙 (⊤ : Opens Bool)) := by
   rintro ⟨ℓ, -, -⟩
   exact no_global_vertex (stdSimplex.δ 0 ≫ ℓ)
 
 /-- The problem has solutions locally: its lift sieve covers `⊤`. -/
-theorem liftSieve_mem : liftSieve square ∈ Opens.grothendieckTopology Bool ⊤ :=
+theorem liftSieve_mem : liftSieve₀ ∈ Opens.grothendieckTopology Bool ⊤ :=
   (locallyLift_iff _ _ _).1
-    (localLift_finite_mono _ (⊥ : (Δ[1] : SSet.{0}).Subcomplex).ι f_strictLocalAcyclic) _ square
+    (localLift_finite_mono _ (⊥ : (Δ[1] : SSet.{0}).Subcomplex).ι f_strictLocalAcyclic) _ _ _
+    (hom_ext_const _ _)
 
 /-- The lift sieve is a proper covering sieve. -/
-theorem liftSieve_ne_top : liftSieve square ≠ ⊤ := fun h =>
+theorem liftSieve_ne_top : liftSieve₀ ≠ ⊤ := fun h =>
   not_mem_liftSieve (h ▸ trivial)
 
 /-- The empty subcomplex of `Δ[0]`. -/
@@ -159,6 +167,161 @@ theorem w₀ : top₀ ≫ f = presheafTensorMapRight G (⊥ : (Δ[0] : SSet.{0})
 /-- The pullback-cotensor object of the square is strict local acyclic over `y⊤`. -/
 theorem refinement_example :
     StrictLocalAcyclic (Opens.grothendieckTopology Bool) (refinementProj top₀ bot₀ w₀ ≫ 𝟙 G) :=
-  (refinement_local _ (𝟙 G) (StrictLocalAcyclic.id _) f f_strictLocalAcyclic _ top₀ bot₀ w₀).1
+  (refinement_local _ (𝟙 G) StrictLocalAcyclic.id f f_strictLocalAcyclic _ top₀ bot₀ w₀).1
+
+/-! ### Satisfiability of `HasSplitResolutions`
+
+For the trivial topology, `𝟙 yX` with its evident splitting is a split hypercover, and every
+strict local acyclic `E ⟶ yX` (an objectwise trivial fibration) receives a map from it. This
+follows the reviewer's probe for Hub #4070. -/
+
+namespace Split
+
+noncomputable section
+
+variable {C : Type u} [SmallCategory C]
+
+def pt0 (m : SimplexCategoryᵒᵖ) : (Δ[0] : SSet.{u}).obj m :=
+  stdSimplex.objEquiv.symm (SimplexCategory.const _ _ 0)
+
+theorem hom_zero_ext {x : SimplexCategory} (f g : x ⟶ ⦋0⦌) : f = g := by
+  ext i
+  exact congrArg Fin.val (Subsingleton.elim (α := Fin 1) _ _)
+
+theorem pt0_eq {m : SimplexCategoryᵒᵖ} (x : (Δ[0] : SSet.{u}).obj m) : x = pt0 m :=
+  stdSimplex.objEquiv.injective (hom_zero_ext _ _)
+
+/-- A map from a discrete simplicial set given by vertices. -/
+def discreteMap {S : Type u} {Y : SSet.{u}} (φ : S → (Δ[0] ⟶ Y)) :
+    (Functor.const SimplexCategoryᵒᵖ).obj S ⟶ Y where
+  app m := TypeCat.ofHom fun s => (φ s).app m (pt0 m)
+  naturality m m' θ := by
+    ext s
+    change (φ s).app m' (pt0 m') = Y.map θ ((φ s).app m (pt0 m))
+    rw [← pt0_eq ((Δ[0] : SSet.{u}).map θ (pt0 m))]
+    exact ConcreteCategory.congr_hom ((φ s).naturality θ) (pt0 m)
+
+/-- Nondegenerate summands of the constant `yX`. -/
+def N (X : C) (n : ℕ) : Cᵒᵖ ⥤ Type u :=
+  Nat.casesOn (motive := fun _ => Cᵒᵖ ⥤ Type u) n (yoneda.obj X)
+    (fun _ => ∐ (fun _ : PEmpty.{u + 1} => yoneda.obj X))
+
+def ιN (X : C) (n : ℕ) : N X n ⟶ (levels (representableSSet X)).obj (op ⦋n⦌) :=
+  Nat.casesOn (motive := fun n => N X n ⟶ (levels (representableSSet X)).obj (op ⦋n⦌)) n
+    { app V := TypeCat.ofHom fun g => g }
+    (fun _ => Sigma.desc (fun j : PEmpty.{u + 1} => j.elim))
+
+variable (X : C)
+
+def A₀ (Δ : SimplexCategoryᵒᵖ) : SimplicialObject.Splitting.IndexSet Δ :=
+  ⟨op ⦋0⦌, ⟨SimplexCategory.const _ _ 0, by
+    rw [SimplexCategory.epi_iff_surjective]
+    intro y; exact ⟨0, Subsingleton.elim (α := Fin 1) _ _⟩⟩⟩
+
+theorem indexSet_eq {Δ : SimplexCategoryᵒᵖ} (A : SimplicialObject.Splitting.IndexSet Δ)
+    (h : A.1 = op ⦋0⦌) : A = A₀ Δ := by
+  apply SimplicialObject.Splitting.IndexSet.ext _ _ h
+  exact hom_zero_ext _ _
+
+def toN0 (Δ : SimplexCategoryᵒᵖ) : (levels (representableSSet X)).obj Δ ⟶ N X 0 :=
+  { app V := TypeCat.ofHom fun g => g }
+
+def splitting : (levels (representableSSet X)).Splitting where
+  N := N X
+  ι := ιN X
+  isColimit' Δ := Cofan.IsColimit.mk _
+    (fun t => toN0 X Δ ≫ t.inj (A₀ Δ))
+    (by
+      intro t A
+      obtain ⟨⟨k⟩, α, hα⟩ := A
+      induction k using SimplexCategory.rec with
+      | _ n =>
+        cases n with
+        | zero =>
+          have := indexSet_eq (Δ := Δ) ⟨op ⦋0⦌, α, hα⟩ rfl
+          rw [this]
+          rfl
+        | succ n =>
+          exact Sigma.hom_ext _ _ (fun j : PEmpty.{u + 1} => j.elim))
+    (by
+      intro t m hm
+      have := hm (A₀ Δ)
+      rw [← this]
+      rfl)
+
+theorem levels_coprod (n : ℕ) :
+    IsCoproductOfRepresentables ((levels (representableSSet X)).obj (op ⦋n⦌)) :=
+  ⟨PUnit, fun _ => X, ⟨(NatIso.ofComponents (G := yoneda.obj X) (fun _ => Iso.refl _) (fun _ => rfl)) ≪≫
+    (coproductUniqueIso (fun _ : PUnit.{u + 1} => yoneda.obj X)).symm⟩⟩
+
+theorem N_coprod (n : ℕ) : IsCoproductOfRepresentables (N X n) := by
+  cases n with
+  | zero => exact ⟨PUnit, fun _ => X, ⟨(coproductUniqueIso (fun _ : PUnit.{u + 1} => yoneda.obj X)).symm⟩⟩
+  | succ n => exact ⟨PEmpty, fun _ => X, ⟨Iso.refl _⟩⟩
+
+/-- `𝟙 yX` is a split hypercover for any topology. -/
+theorem id_isSplitHypercover (J : GrothendieckTopology C) :
+    IsSplitHypercover J (𝟙 (representableSSet X)) :=
+  ⟨⟨StrictLocalAcyclic.id, levels_coprod X⟩, ⟨splitting X, N_coprod X⟩⟩
+
+def emptyMap (Y : SSet.{u}) : ((⊥ : (Δ[0] : SSet.{u}).Subcomplex) : SSet.{u}) ⟶ Y where
+  app _ := TypeCat.ofHom fun x => x.2.elim
+  naturality _ _ _ := by ext x; exact x.2.elim
+
+def constMap {Y : SSet.{u}} {S : Type u} (s : S) : Y ⟶ (Functor.const _).obj S where
+  app _ := TypeCat.ofHom fun _ => s
+
+/-- **Satisfiability witness.** For the trivial topology on any small category,
+`HasSplitResolutions` holds, with a nonempty split hypercover. -/
+theorem hasSplitResolutions_bot : HasSplitResolutions (⊥ : GrothendieckTopology C) X := by
+  intro E q hq
+  obtain ⟨S, hS, hl⟩ := (locallyLift_iff_exists _ _ _).1
+    (localLift_finite_mono (⊥ : GrothendieckTopology C)
+      (⊥ : (Δ[0] : SSet.{u}).Subcomplex).ι hq) X (emptyMap _)
+      (constMap (Y := Δ[0]) (𝟙 X)) (by ext m x; exact x.2.elim)
+  rw [GrothendieckTopology.bot_covering] at hS
+  subst hS
+  obtain ⟨ℓ, -, hℓ⟩ := hl (𝟙 X) trivial
+  let r : representableSSet X ⟶ E :=
+    { app V := discreteMap (fun g : V.unop ⟶ X => ℓ ≫ E.map g.op)
+      naturality V V' h := by
+        ext m g
+        change (ℓ ≫ E.map (h.unop ≫ g).op).app m (pt0 m) =
+          (E.map h).app m ((ℓ ≫ E.map g.op).app m (pt0 m))
+        simp [op_comp, Functor.map_comp] }
+  refine ⟨representableSSet X, 𝟙 _, r, id_isSplitHypercover X _, ?_⟩
+  ext V m g
+  change (q.app V).app m ((ℓ ≫ E.map g.op).app m (pt0 m)) = g
+  have h1 : ℓ ≫ E.map g.op ≫ q.app V = constMap (Y := Δ[0]) (𝟙 X) ≫
+      (representableSSet X).map (𝟙 X).op ≫ (representableSSet X).map g.op := by
+    rw [q.naturality, ← Category.assoc, hℓ, Category.assoc]
+  have h2 := ConcreteCategory.congr_hom (NatTrans.congr_app h1 m) (pt0 m)
+  simp only [constMap, NatTrans.comp_app] at h2
+  refine Eq.trans ?_ (h2.trans ?_)
+  · rfl
+  · simp
+
+end
+
+end Split
+
+/-! ### An unconditional instance with a nonempty finite parameter -/
+
+/-- The unique map to `y⊤`. -/
+def toG (P : (Opens Bool)ᵒᵖ ⥤ SSet.{0}) : P ⟶ G where
+  app _ := constMap (homOfLE le_top)
+  naturality _ _ _ := hom_ext_const _ _
+
+/-- For the trivial topology, the refinement lemma for the square
+`y⊤ ⊗ ∂Δ[1] ⟶ y⊤`, `y⊤ ⊗ Δ[1] ⟶ y⊤` holds without hypotheses. -/
+theorem bot_refinement_example :
+    ∃ (W : (Opens Bool)ᵒᵖ ⥤ SSet.{0}) (q : W ⟶ G) (r : W ⟶ G)
+      (ℓ : presheafTensor W Δ[1] ⟶ G),
+      IsSplitHypercover ⊥ q ∧ r ≫ 𝟙 G = q ∧
+        presheafTensorMapRight W (∂Δ[1] : (Δ[1] : SSet.{0}).Subcomplex).ι ≫ ℓ =
+          presheafTensorMapLeft r _ ≫ toG _ ∧
+        ℓ ≫ 𝟙 G = presheafTensorMapLeft r Δ[1] ≫ toG _ :=
+  exists_split_refinement ⊥ (Split.hasSplitResolutions_bot _) (𝟙 G) StrictLocalAcyclic.id
+    (𝟙 G) StrictLocalAcyclic.id _ (toG _) (toG _) (by ext V : 2; exact hom_ext_const _ _)
 
 end HigherToposTheory.HypercoverFiniteRefinementExample
