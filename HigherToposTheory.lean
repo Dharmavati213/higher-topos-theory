@@ -2081,6 +2081,7 @@ public import HigherToposTheory.Chapter5.SmallProjectiveObjects
 public import HigherToposTheory.Chapter5.SubcategoryLimitTransfer
 public import HigherToposTheory.Chapter5.TruncationFunctorPresentability
 public import HigherToposTheory.Chapter5.TruncationLeftAdjoints
+public import HigherToposTheory.Chapter6.AccessibleBousfieldLocalizations
 public import HigherToposTheory.Chapter6.AccessibleInvertedObjects
 public import HigherToposTheory.Chapter6.ArrowClassPullbacks
 public import HigherToposTheory.Chapter6.CartesianSectionsColimitFormula
