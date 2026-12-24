@@ -2046,6 +2046,7 @@ public import HigherToposTheory.Chapter7.BaseChangeRealization
 public import HigherToposTheory.Chapter7.CellLikeFiberVsToposComparison
 public import HigherToposTheory.Chapter7.HypercompleteCompactObjects
 public import HigherToposTheory.Chapter7.HypercompletionInverseImages
+public import HigherToposTheory.Chapter7.LowDegreeNonabelianCohomologyDim
 public import HigherToposTheory.Chapter7.PointSheaves
 public import HigherToposTheory.Chapter7.RelativeSingularSheafification
 public import HigherToposTheory.Chapter7.RelativeSingularSheafificationMapping
