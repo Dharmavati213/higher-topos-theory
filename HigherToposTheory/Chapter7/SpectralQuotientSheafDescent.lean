@@ -44,13 +44,25 @@ input is that, for overconvergent `F`, the germ map `(p_* F)_y ⟶ F_{η y}` is 
 Surjectivity glues finitely many compact-open representatives; the overlaps where they
 fail to agree have closed images missing `y` (`finite_bad_overlap_shrink`).
 
-This module follows the sketch on
-[Hub #4079](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/4079). `finite_bad_overlap_shrink` is adapted
-from [Yonoha's finite-overlap lemma](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/4079#issuecomment-8024213746).
-The stalk comparison and the unit and counit arguments are adapted from
-[Yonoha's unit/counit draft](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/4079#issuecomment-8029503534),
-and the surjectivity proof from
-[Yonoha's gluing draft](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/4079#issuecomment-8029885156).
+## Attribution
+
+This module follows Yonoha's sketch in the body of
+[Hub #4079](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/4079). Draft code from
+Yonoha's comments on that issue was adapted as follows.
+
+- [Yonoha's finite-overlap lemma](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/4079#issuecomment-8024213746): `finite_bad_overlap_shrink`,
+  and the route through stalk naturality behind `stalkComparison_specializes`.
+- [Yonoha's unit/counit draft](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/4079#issuecomment-8029503534), §1–2:
+  `stalkPushforward_natural`, `stalkComparison`, `constructedAdjunction`,
+  `constructedAdjunction_unit`, `stalkComparison_natural`, `stalkComparison_specializes`,
+  `stalkComparison_counit`, `isIso_stalkComparison`, `Overconvergent`,
+  `isIso_stalkSpecializes_of_eq`, `overconvergent_pullback`, `Overconvergent.of_iso`,
+  `counit_isIso_iff`, `isIso_of_isIso_pullback_map` and `unit_isIso`, and the routes for
+  `pullbackFullyFaithful` and `mem_essImage_pullback_iff`.
+- [Yonoha's unit/counit draft](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/4079#issuecomment-8029503534), §3:
+  `stalkPushforward_injective_of_specializes`.
+- [Yonoha's gluing draft](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/4079#issuecomment-8029885156):
+  `stalkPushforward_surjective_of_specializes` and `stalkPushforward_generic_bijective`.
 
 ## Scope boundary
 
@@ -279,7 +291,9 @@ variable {X Y : TopCat.{u}} (p : X ⟶ Y)
 
 set_option backward.isDefEq.respectTransparency false in
 /-- If `p` is closed and the specialization maps from the fibre through `z` to `z` are
-injective, then the germ map `(p_* F)_{p z} ⟶ F_z` is injective. -/
+injective, then the germ map `(p_* F)_{p z} ⟶ F_z` is injective.
+
+Adapted from [Yonoha's unit/counit draft](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/4079#issuecomment-8029503534), §3. -/
 theorem stalkPushforward_injective_of_specializes (hc : IsClosedMap p)
     (F : X.Sheaf (Type u)) (z : X) (hs : ∀ x : X, p x = p z → z ⤳ x)
     (hi : ∀ (x : X) (hx : p x = p z), Function.Injective (F.presheaf.stalkSpecializes (hs x hx))) :
@@ -620,10 +634,10 @@ open HigherToposTheory.SpectralValuativeQuotient
 variable {X : Type u} [TopologicalSpace X] [SpectralSpace X] (L : GenerizationsChain X)
 
 /-- The separated quotient map `SpectralValuativeQuotient.projMap` as a morphism of
-`TopCat`. -/
+`TopCat`, via `SpectralValuativeQuotient.nativeMap`. -/
 abbrev valuativeQuotientMap :
     TopCat.of X ⟶ TopCat.of (Space (genericExists_of_quasiSober (X := X)) L) :=
-  TopCat.ofHom (projMap (genericExists_of_quasiSober (X := X)) L)
+  nativeMap (projMap (genericExists_of_quasiSober (X := X)) L)
 
 theorem valuativeQuotient_proj_genericOf (q : Space (genericExists_of_quasiSober (X := X)) L) :
     valuativeQuotientMap L (genericOf (genericExists_of_quasiSober (X := X)) L q) = q :=

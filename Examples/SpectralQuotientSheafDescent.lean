@@ -24,6 +24,7 @@ otherwise.
    the stalk at the generic point `(false, True)` is a point but the stalk at the closed
    point `(false, False)` is empty. The specialization map between them is not surjective,
    the counit is not an isomorphism, and the sheaf is not an inverse image from `Bool`.
+   Over `true` its specialization map is bijective, so the failure is local to one fibre.
 -/
 
 open CategoryTheory TopologicalSpace Topology
@@ -185,6 +186,15 @@ theorem genericPoint_stalkSpecializes_not_surjective :
   obtain ⟨b, -⟩ := h a
   have hb := (indicatorSheaf_stalk_nonempty_iff genericPoint (false, False)).1 ⟨b⟩
   exact (congrArg Prod.snd (hb : ((false, False) : Bool × Prop) = (false, True))).mpr trivial
+
+/-- Control: over `true` the specialization map of the same sheaf is bijective (both stalks
+are empty), so the failure is confined to the fibre over `false`. -/
+theorem genericPoint_stalkSpecializes_true_bijective :
+    Function.Bijective ((indicatorSheaf (genericPoint : Set Source)).presheaf.stalkSpecializes
+      (generic_specializes (true, False))) := by
+  rw [indicatorSheaf_stalkSpecializes_bijective_iff]
+  constructor <;> intro h <;>
+    exact Bool.noConfusion (congrArg Prod.fst (h : _ = ((false, True) : Bool × Prop)))
 
 /-- The counit of the actual adjunction is not an isomorphism at this sheaf. -/
 theorem genericPoint_counit_not_isIso :
