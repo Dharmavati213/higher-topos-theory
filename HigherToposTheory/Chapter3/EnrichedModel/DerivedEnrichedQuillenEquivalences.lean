@@ -27,6 +27,12 @@ Here `hS` is the derived right-lax monoidal homotopy category
 with no further hypothesis on `S`. The categories `C` and `D` may be large and may have
 different universes, as in Remark A.3.1.11.
 
+Both theorems are the general forms `leftDerived_isEquivalence_iff_isEnrichedWeakEquivalence`
+and `leftDerived_isEquivalence_iff_isEquivalence` at `L := homotopyBase S`. What this file adds
+is that a monoidal model category in the sense of A.3.1.2 meets the hypotheses of the derived
+localization, so the lax monoidal structure, the invertible unit comparison and the
+localization property of `homotopyBase S` are all available without further assumptions.
+
 Two departures from the printed text are recorded on the Hub.
 
 * The comparison map is `F (K ⊗ X) ⟶ K ⊗ F X`
@@ -123,8 +129,7 @@ theorem quillenEquivalence_iff_isEnrichedWeakEquivalence_derived
       WeakEquivalence (T.tensorMate T' adj X K)) :
     q.leftDerived.IsEquivalence ↔
       IsEnrichedWeakEquivalence hS (weakEquivalences S) (q.bifibrantRestriction allCofibrant) :=
-  q.left_isEquivalence_iff_criterion.trans
-    (quillenEquivalence_iff_isEnrichedWeakEquivalence hS hC hD q allCofibrant T T' hβ)
+  leftDerived_isEquivalence_iff_isEnrichedWeakEquivalence hS hC hD q allCofibrant T T' hβ
 
 /-- **HTT Proposition A.3.1.10**, with condition (2) as an equivalence of `hS`-enriched
 categories: the functor `D° ⥤ C°` induced by `G` becomes an enriched equivalence, with an
@@ -139,11 +144,8 @@ theorem quillenEquivalence_iff_isEquivalence_derived
       WeakEquivalence (T.tensorMate T' adj X K)) :
     q.leftDerived.IsEquivalence ↔
       LeanFormalizations.Quasicategories.EnrichedEquivalence.IsEquivalence
-        (enrichedFunctorTransport hS (q.bifibrantRestriction allCofibrant)) := by
-  rw [quillenEquivalence_iff_isEnrichedWeakEquivalence_derived hC hD q allCofibrant T T' hβ,
-    localizedEnrichedEquivalence_iff]
-  exact and_congr (forall_congr' fun X ↦ forall_congr' fun Y ↦ (weakEquivalence_iff _).symm)
-    Iff.rfl
+        (enrichedFunctorTransport hS (q.bifibrantRestriction allCofibrant)) :=
+  leftDerived_isEquivalence_iff_isEquivalence hS hC hD q allCofibrant T T' hβ
 
 end EnrichedModel
 
