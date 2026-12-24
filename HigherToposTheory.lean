@@ -2445,6 +2445,11 @@ public import HigherToposTheory.Chapter7.MonomorphismPullbackSquares
 public import HigherToposTheory.Chapter7.OrdinaryNerveFilteredColimits
 public import HigherToposTheory.Chapter7.PointSheaves
 public import HigherToposTheory.Chapter7.ProSpaceShapeCounitFailure
+public import HigherToposTheory.Chapter7.ProductBoundaryRestriction
+public import HigherToposTheory.Chapter7.ProductFinalBoundaryWedge
+public import HigherToposTheory.Chapter7.ProductLeftExactComparison
+public import HigherToposTheory.Chapter7.ProductLeftExactInverse
+public import HigherToposTheory.Chapter7.ProductWedgeComparison
 public import HigherToposTheory.Chapter7.RTopMappingSpaces
 public import HigherToposTheory.Chapter7.RTopMonomorphisms
 public import HigherToposTheory.Chapter7.RelativeRealizationSheafUnit
