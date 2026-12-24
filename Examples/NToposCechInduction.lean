@@ -1,0 +1,63 @@
+module
+
+import HigherToposTheory.Chapter6.NToposCechInduction
+import HigherToposTheory.Chapter3.CartesianExponentials
+import all Examples.EffectiveGroupoidsInSpaces
+import Examples.TruncatedMorphisms
+
+/-!
+Examples for `HigherToposTheory.Chapter6.NToposCechInduction`, in the ∞-category of spaces.
+
+* The Čech nerve of the collapse `Bool → *` is a nonconstant groupoid object which is
+  `0`-efficient: its matching map `U₁ → U₀ × U₀` is an equivalence, because the augmentation `*`
+  is `(-1)`-truncated. So `U₁` is the space of all pairs of points of `Bool`.
+* Truncation in `Fun(K, S)` is tested at every vertex. The constant diagram at the collapse
+  `Bool → *` is not `(-1)`-truncated in `Fun(K, S)` as soon as `K` has a vertex.
+-/
+
+open CategoryTheory MonoidalCategory MonoidalClosed Opposite SSet HigherToposTheory
+open scoped Simplicial
+
+namespace NToposCechInductionExamples
+
+noncomputable section
+
+/-- The Čech nerve of the collapse `Bool → *` of spaces is a nonconstant `0`-efficient groupoid
+object. -/
+example : ∃ U : SimplicialObjectIn spaces.{0},
+    (∀ x : spaces.{0} _⦋0⦌, U ≠ SSet.const x) ∧ IsNEfficientGroupoid 0 U := by
+  obtain ⟨V, hV⟩ := EffectiveGroupoidsInSpacesExamples.exists_collapseCech
+  refine ⟨V.forget, EffectiveGroupoidsInSpacesExamples.collapseCech_nonconstant hV,
+    hV.1.isNEfficientGroupoid_forget ?_⟩
+  rw [hV.augmentation]
+  exact TruncatedMorphismsExamples.isTruncatedObject_neg_two_point_in_spaces.mono (by norm_num)
+
+/-- Truncation of an edge depends only on its underlying `1`-simplex. -/
+private theorem isTruncatedMorphism_of_edge_eq {C : SSet.{u}} [C.Quasicategory] {k : ℤ}
+    {x y x' y' : C _⦋0⦌} {e : Edge x y} {e' : Edge x' y'} (h : e.edge = e'.edge)
+    (he : IsTruncatedMorphism k e) : IsTruncatedMorphism k e' := by
+  obtain rfl : x = x' := by rw [← e.src_eq, ← e'.src_eq, h]
+  obtain rfl : y = y' := by rw [← e.tgt_eq, ← e'.tgt_eq, h]
+  obtain rfl := Edge.ext h
+  exact he
+
+/-- The constant diagram at the collapse `Bool → *` is not `(-1)`-truncated in `Fun(K, S)` when
+`K` has a vertex `k`: its value at `k` is the collapse, which is not `(-1)`-truncated. -/
+example (K : SSet.{1}) (k : K _⦋0⦌) :
+    let : ((ihom K).obj spaces.{0}).Quasicategory := functorSimplicialSet_quasicategory K _
+    ¬ IsTruncatedMorphism (-1)
+      (EffectiveGroupoidsInSpacesExamples.f.map (curry (CartesianMonoidalCategory.snd K _))) := by
+  intro _ h
+  have hk := (isTruncatedMorphism_functorSpaces_iff_forall (by norm_num) _).1 h k
+  have hev : curry (CartesianMonoidalCategory.snd K spaces.{0}) ≫ evalAtVertex k spaces.{0} =
+      𝟙 _ := by
+    rw [comp_evalAtVertex, uncurry_curry, CartesianMonoidalCategory.lift_snd]
+  refine TruncatedMorphismsExamples.not_isTruncatedMorphism_neg_one_bool_to_point.2
+    (isTruncatedMorphism_of_edge_eq ?_ hk)
+  rw [Edge.map_edge, Edge.map_edge]
+  exact (congrArg (fun φ : spaces.{0} ⟶ spaces.{0} ↦ φ.app (op ⦋1⦌)
+    EffectiveGroupoidsInSpacesExamples.f.edge) hev :)
+
+end
+
+end NToposCechInductionExamples

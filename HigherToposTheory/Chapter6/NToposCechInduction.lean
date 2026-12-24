@@ -23,13 +23,58 @@ import HigherToposTheory.Chapter5.LocalObjectsAndEquivalences
 
 /-!
 # Čech induction toward HTT Proposition 6.4.3.6
+
+[HTT Proposition 6.4.3.6](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=664) (April 9, 2017,
+printed pp. 646–648) shows that the sheaves `A` on an `n`-site which are `(n - 1)`-truncated lie in
+the essential image of `G : X ⟶ P(C)`, by induction on the truncation degree of `A`. The inductive
+step covers `A` by an effective epimorphism `p : G(U) → A`, lifts the Čech nerve `U•` of `p` to an
+`n`-efficient groupoid object of `X`, realizes it there, and compares the realization with `A`
+through a monomorphism which is locally surjective. This file proves several steps of that
+argument, following the sketch on Hub #4121 and the source-level plan in
+[Hub #3949, comment 8031747372](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/3949#issuecomment-8031747372).
+
+## Main results
+
+* `isTruncatedMorphism_functorSpaces_iff_forall`: a morphism of `Fun(K, S)` is `k`-truncated
+  exactly when all of its values are. In particular truncation in `P(C)` is pointwise.
+* `IsGroupoidObject.range_le_essentialImageSubcategory`: for a fully faithful left exact `G`, a
+  groupoid object whose terms `U₀` and `U₁` lie in the essential image of `G` has all its terms
+  there. The proof uses the pullback squares `Uₘ₊₁ ≃ Uₘ ×_{U₀} U₁`
+  (`IsGroupoidObject.prop_app_of_isStableUnderFiniteLimits`).
+* `IsGroupoidObject.exists_lift` and `IsNEfficientGroupoid.exists_lift`: such a groupoid object
+  `U•` is equivalent to `Q• ≫ G` for a groupoid object `Q•` of `X`, which is `n`-efficient when
+  `U•` is.
+* `isNEfficientGroupoid_iff_of_areHomotopic`, `isNEfficientGroupoid_comp_iff` and
+  `IsNEfficientGroupoid.of_comp`: `n`-efficiency is invariant under equivalence of simplicial
+  objects and under categorical equivalences, and is reflected by fully faithful left exact
+  functors.
+* `IsCechNerve.isNEfficientGroupoid_forget`: the Čech nerve of a map into an `(n - 1)`-truncated
+  object is an `n`-efficient groupoid object. This is the step "`U•` is `n`-efficient" of the
+  printed proof.
+* `SiteSheaves.IsLocallySurjective.isIso_homMk_of_isMonomorphism`: a locally surjective
+  monomorphism between sheaves is an equivalence.
+* `SiteSheaves.isIso_homMk_of_isMonomorphism_of_comp_eq_map`: in the situation of HTT Proposition
+  6.2.4.6(2), a monomorphism `m : A → G(Z)` of canonical sheaves through which `G(p)` factors, for
+  an effective epimorphism `p : Y → Z` of `X`, is an equivalence. This is the step "`u` is an
+  equivalence" of the printed proof.
+
+## Boundary
+
+The remaining steps of HTT Proposition 6.4.3.6 are not proved here: the comparison of the
+geometric realization `|Q•|` in `X` with `A` (the map `A → G(|Q•|)` from the colimit property of
+the Čech nerve of `p` and the proof that it is a monomorphism, using
+`CechTruncation.exists_of_isColimitDiagram` and `CechTruncation.isTruncation_of_isCechNerveOf`),
+and the induction on the truncation degree. Both require moving the realization cone of `Q•` along
+the equivalence `Q• ≫ G ≃ U•` to a cone with the literal base `U•`; this file does not carry out
+that transport.
 -/
 
 public section
 
 open CategoryTheory Limits MonoidalCategory MonoidalClosed Opposite SSet
 open CategoryTheory.CartesianMonoidalCategory (lift)
-open LeanFormalizations.Quasicategories (endpointPair exists_coherentCylinder_of_functionSpaceIsoClass_eq)
+open LeanFormalizations.Quasicategories
+  (endpointPair exists_coherentCylinder_of_functionSpaceIsoClass_eq)
 open SSet.HomotopyCategory (homMk)
 open scoped Simplicial CategoryTheory.Prod
 open LeanFormalizations.Quasicategories
@@ -171,10 +216,6 @@ theorem exists_eq_simplexOpVertex (x : (simplexCategoryNerve.{u}).op _⦋0⦌) :
   exact (SSet.opObjEquiv.symm_apply_apply x).symm.trans
     (congrArg SSet.opObjEquiv.symm (ComposableArrows.ext₀ rfl))
 
-theorem SimplicialObjectIn.yonedaEquiv_degree_eq {C : SSet.{u}} (U : SimplicialObjectIn C)
-    (m : ℕ) : SSet.yonedaEquiv (U.degree m) = U.app (op ⦋0⦌) (simplexOpVertex m) :=
-  U.yonedaEquiv_degree m
-
 open SimplicialObjectRestriction in
 /-- **The terms of a groupoid object are iterated pullbacks of its terms in degrees `0` and `1`.**
 If a full subcategory is stable under finite limits and contains `U₀` and `U₁`, then it contains
@@ -243,7 +284,7 @@ theorem IsGroupoidObject.range_le_essentialImageSubcategory {X C : SSet.{u}} [X.
     (h₀ : essentialImageProperty G (HomotopyCategory.mk (SSet.yonedaEquiv (U.degree 0))))
     (h₁ : essentialImageProperty G (HomotopyCategory.mk (SSet.yonedaEquiv (U.degree 1)))) :
     Subcomplex.range U ≤ essentialImageSubcategory G := by
-  rw [U.yonedaEquiv_degree_eq] at h₀ h₁
+  rw [U.yonedaEquiv_degree] at h₀ h₁
   exact range_le_fullSubcategory_of_vertices _ _
     (hU.prop_app_of_isStableUnderFiniteLimits
       (isStableUnderFiniteLimits_essentialImageProperty hX hG hff) h₀ h₁)
@@ -385,7 +426,8 @@ theorem isNEfficientGroupoid_iff_of_areHomotopic {C : SSet.{u}} [C.Quasicategory
 
 /-! ### Reflection of `n`-efficiency -/
 
-theorem finite_endpointPair : (endpointPair.{u}).Finite :=
+/-- The discrete simplicial set on two points is finite. -/
+private theorem finite_endpointPair : (endpointPair.{u}).Finite :=
   SSet.finite_of_mono LeanFormalizations.Quasicategories.endpointInclusion
 
 /-- A left exact fully faithful functor out of an ∞-category with pullbacks reflects `k`-truncated
@@ -441,8 +483,9 @@ private theorem isTruncatedObject_vertexEquiv_symm_of_comp {X C : SSet.{u}} [X.Q
     rw [htgt]
     exact hfin C _ (r ≫ G) _ (hG.isLimitDiagram_postcomp ‹_› hlim)
   have h₁ := (isTruncatedObject_source_iff_isTruncatedMorphism hFt (f.map F)).1 hF
-  have h₂ := ((isRightFibration_simplicialOvercategoryProjection (b ≫ G)).isTruncatedMorphism_map_iff
-    k _).1 h₁
+  have h₂ :=
+    ((isRightFibration_simplicialOvercategoryProjection (b ≫ G)).isTruncatedMorphism_map_iff
+      k _).1 h₁
   have h₃ : IsTruncatedMorphism k ((f.map (simplicialOvercategoryProjection b)).map G) := by
     refine (isTruncatedMorphism_iff_of_edge ?_).1 h₂
     change (simplicialOvercategoryProjection (b ≫ G)).app (op ⦋1⦌) (F.app (op ⦋1⦌) f.edge) =
@@ -511,7 +554,8 @@ private theorem cospanApex_effectiveGroupoidCospanCone {C : SSet.{u}}
     with_unfolding_all rfl
   change SSet.yonedaEquiv (cospanApex ≫ simplicialJoinInr (Δ[0] : SSet.{u}) (Λ[2, 2] : SSet.{u}) ≫
     effectiveGroupoidCospanCone V) = _
-  rw [hbase, ← Category.assoc, ← Category.assoc, Category.assoc cospanApex, h, SSet.yonedaEquiv_comp,
+  rw [hbase, ← Category.assoc, ← Category.assoc, Category.assoc cospanApex, h,
+    SSet.yonedaEquiv_comp,
     SSet.yonedaEquiv_const]
   rfl
 
@@ -546,9 +590,11 @@ private theorem isTruncatedKanMap_effectiveGroupoidMatchingMap_of_isHomotopyTrun
     (pointSectionEvaluation p g (cospanVertex true))
   have hEq : r ≫ q = effectiveGroupoidMatchingMap V x := by
     apply CartesianMonoidalCategory.hom_ext
-    · simp only [q, effectiveGroupoidMatchingMap, Category.assoc, CartesianMonoidalCategory.lift_fst]
+    · simp only [q, effectiveGroupoidMatchingMap, Category.assoc,
+        CartesianMonoidalCategory.lift_fst]
       exact pointSectionEvaluation_restrict p c i (cospanVertex false)
-    · simp only [q, effectiveGroupoidMatchingMap, Category.assoc, CartesianMonoidalCategory.lift_snd]
+    · simp only [q, effectiveGroupoidMatchingMap, Category.assoc,
+        CartesianMonoidalCategory.lift_snd]
       exact pointSectionEvaluation_restrict p c i (cospanVertex true)
   rw [← hEq]
   apply (isTruncatedKanMap_iff_precomp_equivalence _ r hr q).2
@@ -557,11 +603,11 @@ private theorem isTruncatedKanMap_effectiveGroupoidMatchingMap_of_isHomotopyTrun
   have hq := isTruncatedKanMap_cospanSections p hp g (by omega : -1 ≤ (n : ℤ) - 1) hZ
   rwa [show (n : ℤ) - 1 - 1 = (n : ℤ) - 2 by omega] at hq
 
-/-- **The Čech nerve of a map into an `(n - 1)`-truncated object is `n`-efficient.** If `V` is a Čech
-nerve whose augmentation object `V₋₁` is `(n - 1)`-truncated, then the underlying groupoid object
-of `V` is `n`-efficient: its matching map `V₁ → V₀ × V₀` is a base change of the diagonal of
-`V₋₁`, which is `(n - 2)`-truncated. This is the step "`U•` is an `n`-efficient groupoid object" of
-the proof of HTT Proposition 6.4.3.6. -/
+/-- **The Čech nerve of a map into an `(n - 1)`-truncated object is `n`-efficient.** If `V` is a
+Čech nerve whose augmentation object `V₋₁` is `(n - 1)`-truncated, then the underlying groupoid
+object of `V` is `n`-efficient: its matching map `V₁ → V₀ × V₀` is a base change of the diagonal
+of `V₋₁`, which is `(n - 2)`-truncated. This is the step "`U•` is an `n`-efficient groupoid
+object" of the proof of HTT Proposition 6.4.3.6. -/
 theorem IsCechNerve.isNEfficientGroupoid_forget {C : SSet.{u}} [C.Quasicategory] {n : ℕ}
     {V : AugmentedSimplicialObjectIn C} (hV : IsCechNerve V)
     (hA : IsTruncatedObject ((n : ℤ) - 1) (V.app (op ⦋0⦌) augmentedEmptyVertex)) :
@@ -592,7 +638,8 @@ theorem IsLocallySurjective.of_comp_eq {E F' F : (presheaves C) _⦋0⦌}
 omit [C.Quasicategory] in
 /-- The vertex `i` of `Δ¹` is the face opposite to the vertex `j ≠ i`. -/
 private theorem vertex_eq_yonedaEquiv_δ (i j : Fin 2) (h : i = j.rev) :
-    stdSimplex.obj₀Equiv.symm i = SSet.yonedaEquiv (stdSimplex.δ j : (Δ[0] : SSet.{u + 1}) ⟶ Δ[1]) := by
+    stdSimplex.obj₀Equiv.symm i =
+      SSet.yonedaEquiv (stdSimplex.δ j : (Δ[0] : SSet.{u + 1}) ⟶ Δ[1]) := by
   subst h
   apply stdSimplex.obj₀Equiv.injective
   fin_cases j <;> rfl
