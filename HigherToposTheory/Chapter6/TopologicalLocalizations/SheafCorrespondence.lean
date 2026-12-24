@@ -26,9 +26,9 @@ exactness of the sheafification functor. This file isolates that reduction:
 - `isTopologicalStronglySaturated_sheafClass_of_isLeftExact`: if sheafification is left exact, the
   class `stronglySaturatedClosure (coveringMonos J)` of sheafification-local equivalences is
   topological (HTT Definition 6.2.1.4), and `Shv(C)` is a topological reflective subcategory.
-- `topologyEquivTopologicalClasses`: given left exactness of sheafification for every topology,
-  Grothendieck topologies on `C` correspond bijectively to topological strongly saturated classes
-  of morphisms in `P(C)` (HTT Proposition 6.2.2.17).
+- `topologyEquivTopologicalClassesOfIsLeftExact`: the conditional form of HTT Proposition 6.2.2.17.
+  Given left exactness of sheafification for every topology, Grothendieck topologies on `C`
+  correspond bijectively to topological strongly saturated classes of morphisms in `P(C)`.
 -/
 
 public section
