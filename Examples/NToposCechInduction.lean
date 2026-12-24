@@ -4,6 +4,9 @@ import HigherToposTheory.Chapter6.NToposCechInduction
 import HigherToposTheory.Chapter3.CartesianExponentials
 import all Examples.EffectiveGroupoidsInSpaces
 import Examples.TruncatedMorphisms
+import Mathlib.AlgebraicTopology.CechNerve
+import Mathlib.CategoryTheory.Limits.Types.Limits
+import Mathlib.SetTheory.Cardinal.Finite
 
 /-!
 Examples for `HigherToposTheory.Chapter6.NToposCechInduction`, in the ∞-category of spaces.
@@ -15,7 +18,7 @@ Examples for `HigherToposTheory.Chapter6.NToposCechInduction`, in the ∞-catego
   `Bool → *` is not `(-1)`-truncated in `Fun(K, S)` as soon as `K` has a vertex.
 -/
 
-open CategoryTheory MonoidalCategory MonoidalClosed Opposite SSet HigherToposTheory
+open CategoryTheory Limits MonoidalCategory MonoidalClosed Opposite SSet HigherToposTheory
 open scoped Simplicial
 
 namespace NToposCechInductionExamples
@@ -57,6 +60,57 @@ example (K : SSet.{1}) (k : K _⦋0⦌) :
   rw [Edge.map_edge, Edge.map_edge]
   exact (congrArg (fun φ : spaces.{0} ⟶ spaces.{0} ↦ φ.app (op ⦋1⦌)
     EffectiveGroupoidsInSpacesExamples.f.edge) hev :)
+
+/-! ### The Čech fibre-tuple regression -/
+
+/-- Tuples of points of `α` which lie in one fibre of `q`. -/
+abbrev FiberTuples {α β : Type} (q : α → β) (m : ℕ) : Type :=
+  {x : Fin (m + 1) → α // ∀ i j, q (x i) = q (x j)}
+
+/-- The degree-`m` term of the Čech nerve of `q : α → β` in `Type` is the type of `(m + 1)`-tuples
+of points of `α` in one fibre of `q`. -/
+def cechNerveObjEquiv {α β : Type} (q : α → β) (m : ℕ) :
+    (Arrow.mk (TypeCat.ofHom q)).cechNerve.obj (op ⦋m⦌) ≃ FiberTuples q m :=
+  (Types.limitEquivSections (WidePullbackShape.wideCospan β (fun _ : Fin (m + 1) ↦ α)
+    fun _ ↦ TypeCat.ofHom q)).trans
+  { toFun u := ⟨fun i ↦ u.1 (some i), fun i j ↦
+      (u.2 (WidePullbackShape.Hom.term i)).trans (u.2 (WidePullbackShape.Hom.term j)).symm⟩
+    invFun x := ⟨fun j ↦ match j with
+        | none => q (x.1 0)
+        | some i => x.1 i, by
+      rintro j j' (f : WidePullbackShape.Hom _ _)
+      cases f with
+      | id => rfl
+      | term i => exact x.2 i 0⟩
+    left_inv u := by
+      apply Subtype.ext
+      funext j
+      rcases j with _ | i
+      · exact u.2 (WidePullbackShape.Hom.term 0)
+      · rfl
+    right_inv x := rfl }
+
+/-- A map `Fin 3 → Bool` with fibres `{0, 1}` and `{2}`. -/
+private def splitMap (x : Fin 3) : Bool := decide (x = 2)
+
+/-- The collapse `Fin 3 → Unit`. -/
+private def collapseMap (_ : Fin 3) : Unit := ()
+
+example : Nat.card ((Arrow.mk (TypeCat.ofHom splitMap)).cechNerve.obj (op ⦋1⦌)) = 5 := by
+  rw [Nat.card_congr (cechNerveObjEquiv splitMap 1), Nat.card_eq_fintype_card]
+  decide
+
+example : Nat.card ((Arrow.mk (TypeCat.ofHom splitMap)).cechNerve.obj (op ⦋2⦌)) = 9 := by
+  rw [Nat.card_congr (cechNerveObjEquiv splitMap 2), Nat.card_eq_fintype_card]
+  decide
+
+example : Nat.card ((Arrow.mk (TypeCat.ofHom collapseMap)).cechNerve.obj (op ⦋1⦌)) = 9 := by
+  rw [Nat.card_congr (cechNerveObjEquiv collapseMap 1), Nat.card_eq_fintype_card]
+  decide
+
+example : Nat.card ((Arrow.mk (TypeCat.ofHom collapseMap)).cechNerve.obj (op ⦋2⦌)) = 27 := by
+  rw [Nat.card_congr (cechNerveObjEquiv collapseMap 2), Nat.card_eq_fintype_card]
+  decide
 
 end
 

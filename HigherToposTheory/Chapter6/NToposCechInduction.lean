@@ -22,6 +22,10 @@ import all HigherToposTheory.Chapter6.EffectiveGroupoidEfficiency
 import HigherToposTheory.Chapter5.LocalObjectsAndEquivalences
 import HigherToposTheory.Chapter5.ProductPreservingLocalization
 import HigherToposTheory.Chapter6.CotopologicalLocalizations
+import HigherToposTheory.Chapter6.CanonicalTopologyAdjoint
+import HigherToposTheory.Chapter6.EffectiveEpimorphismCriteria
+import all HigherToposTheory.Chapter6.LocallySurjectiveSheafMaps
+import all HigherToposTheory.Chapter6.NegOneTopos
 import HigherToposTheory.Chapter6.GrothendieckSiteSheaves
 import HigherToposTheory.Chapter6.CechTruncation
 import all HigherToposTheory.Chapter6.CechMonomorphism
@@ -41,8 +45,9 @@ printed pp. 646–648) shows that the sheaves `A` on an `n`-site which are `(n -
 the essential image of `G : X ⟶ P(C)`, by induction on the truncation degree of `A`. The inductive
 step covers `A` by an effective epimorphism `p : G(U) → A`, lifts the Čech nerve `U•` of `p` to an
 `n`-efficient groupoid object of `X`, realizes it there, and compares the realization with `A`
-through a monomorphism which is locally surjective. This file proves several steps of that
-argument, following the sketch on Hub #4121 and the source-level plan in
+through a monomorphism which is locally surjective. This file proves the inductive step and
+assembles the induction, with three inputs of the printed proof as hypotheses (see Boundary),
+following the sketch on Hub #4121 and the source-level plan in
 [Hub #3949, comment 8031747372](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/3949#issuecomment-8031747372).
 
 ## Main results
@@ -68,17 +73,42 @@ argument, following the sketch on Hub #4121 and the source-level plan in
 * `SiteSheaves.isIso_homMk_of_isMonomorphism_of_comp_eq_map`: in the situation of HTT Proposition
   6.2.4.6(2), a monomorphism `m : A → G(Z)` of canonical sheaves through which `G(p)` factors, for
   an effective epimorphism `p : Y → Z` of `X`, is an equivalence. This is the step "`u` is an
-  equivalence" of the printed proof.
+  equivalence" of the printed proof. The variant
+  `SiteSheaves.isIso_homMk_of_isMonomorphism_of_comp_eq_map_comp` allows a target only equivalent
+  to `G(Z)`, and derives that the target is a sheaf.
+* `AugmentedSimplicialObjectIn.exists_forget_eq_of_areHomotopic`: an augmented simplicial object
+  moves along an equivalence of its underlying simplicial object to one with that literal
+  underlying simplicial object. This transports the realization cone of `Q•` along
+  `Q• ≫ G ≃ U•`.
+* `SiteSheaves.essentialImageProperty_of_isEffectiveEpimorphism`: **the inductive step.** An
+  `(n - 1)`-truncated canonical sheaf `A` with an effective epimorphism `p : G(U) → A` whose kernel
+  pair lies in the essential image of `G` lies in the essential image. The map `A → G(|Q•|)` comes
+  from the colimit property of the Čech nerve of `p` and is a monomorphism by HTT Proposition
+  6.2.3.4 (`CechTruncation.isTruncation_of_isCechNerveOf`).
+* `IsCechNerve.prop_degree_one_of_isStableUnderFiniteLimits` and
+  `SiteSheaves.isStableUnderFiniteLimits_mem_sheavesOnSite`: the kernel pair of a map of sheaves is
+  a sheaf.
+* `SiteSheaves.essentialImageProperty_of_isTruncatedMorphism` and
+  `SiteSheaves.essentialImageProperty_of_isTruncatedObject`: **the induction on the truncation
+  degree**, and its conclusion that every `(n - 1)`-truncated canonical sheaf lies in the essential
+  image of `G`, from the hypotheses listed below.
 
 ## Boundary
 
-The remaining steps of HTT Proposition 6.4.3.6 are not proved here: the comparison of the
-geometric realization `|Q•|` in `X` with `A` (the map `A → G(|Q•|)` from the colimit property of
-the Čech nerve of `p` and the proof that it is a monomorphism, using
-`CechTruncation.exists_of_isColimitDiagram` and `CechTruncation.isTruncation_of_isCechNerveOf`),
-and the induction on the truncation degree. Both require moving the realization cone of `Q•` along
-the equivalence `Q• ≫ G ≃ U•` to a cone with the literal base `U•`; this file does not carry out
-that transport.
+The induction `SiteSheaves.essentialImageProperty_of_isTruncatedMorphism` takes three inputs of the
+printed proof as explicit hypotheses:
+
+* `hGtrunc`: the values of `G` are `(n - 1)`-truncated (printed: HTT Proposition 6.4.3.4 and left
+  exactness of `G`);
+* `hcover`: every `(n - 1)`-truncated canonical sheaf is covered by an effective epimorphism from a
+  value of `G` (printed: stability of the essential image under coproducts);
+* `hker`: the kernel pair `G(U) ×_A G(U)` of a cover of `A` has a `(k - 1)`-truncated map to a value
+  of `G` when `A → G(Y)` is `k`-truncated (printed: base change of the diagonal `A → A ×_Y A`,
+  HTT Lemma 5.5.6.15). This needs a pasting of pullback squares that this file does not construct.
+
+The other hypotheses (`G` fully faithful, `X` with finite limits, `n`-efficient groupoid objects of
+`X` effective) are hypotheses of the printed proposition or of its setting. The identification of
+`X` with `n`-truncated sheaves on a small `n`-category is not stated here.
 -/
 
 public section
@@ -629,6 +659,36 @@ theorem IsCechNerve.isNEfficientGroupoid_forget {C : SSet.{u}} [C.Quasicategory]
     (isTruncatedKanMap_effectiveGroupoidMatchingMap_iff _ V x).1
       (isTruncatedKanMap_effectiveGroupoidMatchingMap_of_isHomotopyTruncated V hV x (hA x))⟩
 
+set_option backward.isDefEq.respectTransparency false in
+/-- **The term `V₁` of a Čech nerve is a pullback `V₀ ×_{V₋₁} V₀`.** So a full subcategory stable
+under finite limits which contains `V₀` and `V₋₁` contains `V₁`. -/
+theorem IsCechNerve.prop_degree_one_of_isStableUnderFiniteLimits {C : SSet.{u}} [C.Quasicategory]
+    {P : ObjectProperty C.HomotopyCategory} (hP : IsStableUnderFiniteLimits P)
+    {V : AugmentedSimplicialObjectIn C} (hV : IsCechNerve V)
+    (h₀ : P (HomotopyCategory.mk (V.app (op ⦋0⦌) (augmentedSimplexVertex 0))))
+    (hAug : P (HomotopyCategory.mk (V.app (op ⦋0⦌) augmentedEmptyVertex))) :
+    P (HomotopyCategory.mk (V.app (op ⦋0⦌) (augmentedSimplexVertex 1))) := by
+  have : (nerve SimplicialObjectRestriction.FaceCospan.{u}).Finite :=
+    SimplicialObjectRestriction.finite_nerve_faceCospan
+  have hlim := ((isCechNerve_iff V).1 hV).2
+  have key := hP (K := nerve SimplicialObjectRestriction.FaceCospan.{u})
+    (augmentationPullbackSquare V) hlim (fun c ↦ ?_)
+  · have hv := congrArg SSet.yonedaEquiv
+      ((reassoc_of% augmentationPullbackSquareIndex_inl.{u}) V)
+    rw [SSet.yonedaEquiv_comp, SSet.yonedaEquiv_comp, SSet.yonedaEquiv_const] at hv
+    exact (congrArg (fun z ↦ P (HomotopyCategory.mk z)) hv).mp key
+  · obtain ⟨⟨c⟩, rfl⟩ : ∃ z : SimplicialObjectRestriction.FaceCospan.{u}, c = nerveVertex z :=
+      ⟨c.obj 0, ComposableArrows.ext₀ rfl⟩
+    have hv := ConcreteCategory.congr_hom (congr_app
+      ((reassoc_of% augmentationPullbackSquareIndex_inr.{u}) V) (op ⦋0⦌)) (nerveVertex ⟨c⟩)
+    change P (HomotopyCategory.mk ((simplicialJoinInr _ _ ≫ augmentationPullbackSquare V).app
+      (op ⦋0⦌) (nerveVertex ⟨c⟩)))
+    rw [augmentationPullbackSquare, hv]
+    rcases c with _ | (_ | _)
+    · exact hAug
+    · exact h₀
+    · exact h₀
+
 /-! ### Moving augmented simplicial objects -/
 
 /-- **Moving an augmented simplicial object along an equivalence of its underlying simplicial
@@ -944,6 +1004,138 @@ theorem essentialImageProperty_of_isEffectiveEpimorphism (adj : IsQuasicategoryL
     hq ht' φ hk hAsh
   exact ⟨HomotopyCategory.mk (W.app (op ⦋0⦌) (I.δ 0 augmentationEdge)),
     ⟨φ ≪≫ (asIso (homMk t)).symm⟩⟩
+
+/-! ### The induction on the truncation degree -/
+
+/-- Sheaves are stable under finite limits in presheaves. -/
+theorem isStableUnderFiniteLimits_mem_sheavesOnSite (J : InfinityGrothendieckTopology C) :
+    IsStableUnderFiniteLimits (fun F : (presheaves C).HomotopyCategory ↦
+      HomotopyCategory.objEquiv F ∈ (sheavesOnSite J).obj (op ⦋0⦌)) := by
+  intro K _ q hq h
+  exact (mem_sheavesOnSite_iff J _).2 (isStableUnderFiniteLimits_isSheafObj J q hq
+    fun k ↦ (mem_sheavesOnSite_iff J _).1 (h k))
+
+
+/-- **The induction on the truncation degree in HTT Proposition 6.4.3.6.** In the situation of
+`essentialImageProperty_of_isEffectiveEpimorphism`, suppose moreover that
+
+* `G` takes `(n - 1)`-truncated values (`hGtrunc`; in the printed proof, `X` is equivalent to an
+  `n`-category by HTT Proposition 6.4.3.4 and `G` is left exact),
+* every `(n - 1)`-truncated canonical sheaf `A` admits an effective epimorphism `G(U) → A`
+  (`hcover`; in the printed proof, from the coproduct of representables), and
+* the kernel-pair step of the printed proof (`hker`): for a `k`-truncated map `f : A → G(Y)` with
+  `k ≥ -1` and a Čech nerve `V` of `p : G(U) → A`, the term `V₁ = G(U) ×_A G(U)` has a
+  `(k - 1)`-truncated map to a value of `G`. In the printed proof this is the base change
+  `U ×_A U → U ×_Y U` of the `(k - 1)`-truncated diagonal `A → A ×_Y A` (HTT Lemma 5.5.6.15), with
+  `G(U ×_Y U) ≃ G(U) ×_{G(Y)} G(U)`.
+
+Then every `(n - 1)`-truncated canonical sheaf `A` with a `k`-truncated map `f : A → G(Y)`, for
+`-2 ≤ k ≤ n - 1`, lies in the essential image of `G`. The induction is on `k`. For `k = -2` the
+map `f` is an equivalence. In the inductive step, `V₁` is an `(n - 1)`-truncated canonical sheaf
+(`IsCechNerve.prop_degree_one_of_isStableUnderFiniteLimits`) with a `(k - 1)`-truncated map to a
+value of `G`, so it lies in the essential image, and
+`essentialImageProperty_of_isEffectiveEpimorphism` applies. -/
+theorem essentialImageProperty_of_isTruncatedMorphism (adj : IsQuasicategoryLeftAdjoint F G)
+    (hC : IsCartesianFibration (arrowEndpoint C 1))
+    (hf : ∀ σ : (Δ[1] : SSet.{u + 1}) ⊗ Δ[1] ⟶ (SSet.uliftFunctor.{u + 1, u}).obj C,
+      IsPullbackSquare σ → IsPullbackSquare (σ ≫ printedYonedaEmbedding C ≫ F))
+    (hUniv : HasSmallUniversalColimits.{u + 1, u} X)
+    (hColim : ∀ (K : SSet.{u + 1}) [FunctorToTypes.Small.{u} K] (d : K ⟶ X),
+      ∃ v, IsInfinityColimit d v)
+    (hff : SimplicialMap.IsFullyFaithful (printedYonedaEmbedding C ≫ F))
+    (hgen : MapGeneratesUnderSmallColimits.{u} (printedYonedaEmbedding C ≫ F))
+    (hGff : SimplicialMap.IsFullyFaithful G) (hX : AdmitsFiniteColimits X.op) {n : ℕ}
+    (heff : ∀ Q : SimplicialObjectIn X, IsNEfficientGroupoid n Q → IsEffectiveGroupoid Q)
+    (hGtrunc : ∀ x : X _⦋0⦌, IsTruncatedObject ((n : ℤ) - 1) (G.app (op ⦋0⦌) x))
+    (hcover : ∀ A : (presheaves C) _⦋0⦌, IsTruncatedObject ((n : ℤ) - 1) A →
+      A ∈ (sheavesOnSite
+        (smallCanonicalTopology (printedYonedaEmbedding C ≫ F) hC hf hUniv hColim)).obj (op ⦋0⦌) →
+      ∃ (U : X _⦋0⦌) (p : (presheaves C).Edge (G.app (op ⦋0⦌) U) A), IsEffectiveEpimorphism p)
+    (hker : ∀ {k : ℤ}, -1 ≤ k → ∀ {A : (presheaves C) _⦋0⦌} {Y U : X _⦋0⦌}
+      (f : (presheaves C).Edge A (G.app (op ⦋0⦌) Y)), IsTruncatedMorphism k f →
+      ∀ (p : (presheaves C).Edge (G.app (op ⦋0⦌) U) A)
+        (V : AugmentedSimplicialObjectIn (presheaves C)), IsCechNerveOf V p →
+        ∃ (Y' : X _⦋0⦌) (g : (presheaves C).Edge (SSet.yonedaEquiv (V.forget.degree 1))
+          (G.app (op ⦋0⦌) Y')), IsTruncatedMorphism (k - 1) g)
+    {k : ℤ} (hk : -2 ≤ k) (hkn : k ≤ (n : ℤ) - 1) {A : (presheaves C) _⦋0⦌}
+    (hA : IsTruncatedObject ((n : ℤ) - 1) A)
+    (hAsh : A ∈ (sheavesOnSite
+      (smallCanonicalTopology (printedYonedaEmbedding C ≫ F) hC hf hUniv hColim)).obj (op ⦋0⦌))
+    {Y : X _⦋0⦌} (f : (presheaves C).Edge A (G.app (op ⦋0⦌) Y)) (hfk : IsTruncatedMorphism k f) :
+    essentialImageProperty G (HomotopyCategory.mk A) := by
+  obtain ⟨m, rfl⟩ : ∃ m : ℕ, k = (m : ℤ) - 2 := ⟨(k + 2).toNat, by omega⟩
+  clear hk
+  induction m generalizing A Y with
+  | zero =>
+    rw [Nat.cast_zero, zero_sub] at hfk
+    have := (isTruncatedMorphism_neg_two_iff_isIso f).1 hfk
+    exact ⟨HomotopyCategory.mk Y, ⟨(asIso (homMk f)).symm⟩⟩
+  | succ m ih =>
+    obtain ⟨U, p, hp⟩ := hcover A hA hAsh
+    obtain ⟨V, hV⟩ := exists_isCechNerveOf_functorSpaces p
+    obtain ⟨Y', g, hg⟩ := hker (by omega) f hfk p V hV
+    rw [show ((m + 1 : ℕ) : ℤ) - 2 - 1 = (m : ℤ) - 2 by push_cast; ring] at hg
+    have hV₁t : IsTruncatedObject ((n : ℤ) - 1) (SSet.yonedaEquiv (V.forget.degree 1)) :=
+      (isTruncatedObject_source_iff_isTruncatedMorphism (hGtrunc Y') g).2 (hg.mono (by omega))
+    have hV₁s : SSet.yonedaEquiv (V.forget.degree 1) ∈ (sheavesOnSite
+        (smallCanonicalTopology (printedYonedaEmbedding C ≫ F) hC hf hUniv hColim)).obj
+          (op ⦋0⦌) := by
+      have hdeg (j : ℕ) : SSet.yonedaEquiv (V.forget.degree j) =
+          V.app (op ⦋0⦌) (augmentedSimplexVertex j) := by
+        rw [AugmentedSimplicialObjectIn.forget_degree]
+        rfl
+      rw [hdeg 1]
+      refine IsCechNerve.prop_degree_one_of_isStableUnderFiniteLimits
+        (isStableUnderFiniteLimits_mem_sheavesOnSite _) hV.1 ?_ ?_
+      · change V.app (op ⦋0⦌) (augmentedSimplexVertex 0) ∈ _
+        rw [← hdeg 0, hV.degree_zero]
+        exact rightAdjoint_mem_sheavesOnSite adj hC hf hUniv hColim U
+      · change V.app (op ⦋0⦌) augmentedEmptyVertex ∈ _
+        rw [hV.augmentation]
+        exact hAsh
+    exact essentialImageProperty_of_isEffectiveEpimorphism adj hC hf hUniv hColim hff hgen hGff hX
+      heff hp hA hAsh ⟨V, hV, ih hV₁t hV₁s g (by omega) hg⟩
+
+/-- **The conclusion of the induction in HTT Proposition 6.4.3.6.** Under the hypotheses of
+`essentialImageProperty_of_isTruncatedMorphism`, every `(n - 1)`-truncated sheaf for the canonical
+topology lies in the essential image of `G`. Take `k = n - 1` and `Y` a final object of `X`, whose
+image is a final object of presheaves. -/
+theorem essentialImageProperty_of_isTruncatedObject (adj : IsQuasicategoryLeftAdjoint F G)
+    (hC : IsCartesianFibration (arrowEndpoint C 1))
+    (hf : ∀ σ : (Δ[1] : SSet.{u + 1}) ⊗ Δ[1] ⟶ (SSet.uliftFunctor.{u + 1, u}).obj C,
+      IsPullbackSquare σ → IsPullbackSquare (σ ≫ printedYonedaEmbedding C ≫ F))
+    (hUniv : HasSmallUniversalColimits.{u + 1, u} X)
+    (hColim : ∀ (K : SSet.{u + 1}) [FunctorToTypes.Small.{u} K] (d : K ⟶ X),
+      ∃ v, IsInfinityColimit d v)
+    (hff : SimplicialMap.IsFullyFaithful (printedYonedaEmbedding C ≫ F))
+    (hgen : MapGeneratesUnderSmallColimits.{u} (printedYonedaEmbedding C ≫ F))
+    (hGff : SimplicialMap.IsFullyFaithful G) (hX : AdmitsFiniteColimits X.op) {n : ℕ}
+    (heff : ∀ Q : SimplicialObjectIn X, IsNEfficientGroupoid n Q → IsEffectiveGroupoid Q)
+    (hGtrunc : ∀ x : X _⦋0⦌, IsTruncatedObject ((n : ℤ) - 1) (G.app (op ⦋0⦌) x))
+    (hcover : ∀ A : (presheaves C) _⦋0⦌, IsTruncatedObject ((n : ℤ) - 1) A →
+      A ∈ (sheavesOnSite
+        (smallCanonicalTopology (printedYonedaEmbedding C ≫ F) hC hf hUniv hColim)).obj (op ⦋0⦌) →
+      ∃ (U : X _⦋0⦌) (p : (presheaves C).Edge (G.app (op ⦋0⦌) U) A), IsEffectiveEpimorphism p)
+    (hker : ∀ {k : ℤ}, -1 ≤ k → ∀ {A : (presheaves C) _⦋0⦌} {Y U : X _⦋0⦌}
+      (f : (presheaves C).Edge A (G.app (op ⦋0⦌) Y)), IsTruncatedMorphism k f →
+      ∀ (p : (presheaves C).Edge (G.app (op ⦋0⦌) U) A)
+        (V : AugmentedSimplicialObjectIn (presheaves C)), IsCechNerveOf V p →
+        ∃ (Y' : X _⦋0⦌) (g : (presheaves C).Edge (SSet.yonedaEquiv (V.forget.degree 1))
+          (G.app (op ⦋0⦌) Y')), IsTruncatedMorphism (k - 1) g)
+    {A : (presheaves C) _⦋0⦌} (hA : IsTruncatedObject ((n : ℤ) - 1) A)
+    (hAsh : A ∈ (sheavesOnSite
+      (smallCanonicalTopology (printedYonedaEmbedding C ≫ F) hC hf hUniv hColim)).obj (op ⦋0⦌)) :
+    essentialImageProperty G (HomotopyCategory.mk A) := by
+  obtain ⟨t, ht⟩ := exists_isFinal_of_admitsFiniteColimits_op' hX
+  have hGt : IsTruncatedObject (-2) (G.app (op ⦋0⦌) t) :=
+    (isTruncatedObject_neg_two_iff_isFinal _).2
+      ((IsQuasicategoryLeftAdjoint.isLeftExact_right adj hX).isFinal_image ht)
+  obtain ⟨f⟩ := (isFinal_iff_forall_nonempty_edge_of_isTruncatedObject (hGt.mono (by norm_num))).1
+    ((isTruncatedObject_neg_two_iff_isFinal _).1 hGt) A
+  exact essentialImageProperty_of_isTruncatedMorphism adj hC hf hUniv hColim hff hgen hGff hX heff
+    hGtrunc hcover hker (by omega) le_rfl hA hAsh f
+    ((isTruncatedObject_source_iff_isTruncatedMorphism (hGt.mono (by omega)) f).1 hA)
+
 
 end SiteSheaves
 

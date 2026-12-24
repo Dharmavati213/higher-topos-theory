@@ -12,5 +12,8 @@ example : List Lean.Name :=
     ``IsGroupoidObject.exists_lift, ``IsNEfficientGroupoid.exists_lift,
     ``IsCechNerve.isNEfficientGroupoid_forget,
     ``SiteSheaves.isIso_homMk_of_isMonomorphism_of_comp_eq_map,
+    ``SiteSheaves.essentialImageProperty_of_isEffectiveEpimorphism,
+    ``SiteSheaves.essentialImageProperty_of_isTruncatedMorphism,
+    ``SiteSheaves.essentialImageProperty_of_isTruncatedObject,
     ``isNEfficientGroupoid_iff_isTruncatedMorphism_of_homotopyFactors,
     ``SiteSheaves.isLocallySurjective_map_rightAdjoint, ``SiteSheaves.smallCanonicalTopology]

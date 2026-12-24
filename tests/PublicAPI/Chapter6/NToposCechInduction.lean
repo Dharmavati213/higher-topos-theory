@@ -26,4 +26,12 @@ example : List Lean.Name := [
   ``IsCechNerve.isNEfficientGroupoid_forget,
   ``SiteSheaves.IsLocallySurjective.of_comp_eq,
   ``SiteSheaves.IsLocallySurjective.isIso_homMk_of_isMonomorphism,
-  ``SiteSheaves.isIso_homMk_of_isMonomorphism_of_comp_eq_map]
+  ``SiteSheaves.isIso_homMk_of_isMonomorphism_of_comp_eq_map,
+  ``IsCechNerve.prop_degree_one_of_isStableUnderFiniteLimits,
+  ``AugmentedSimplicialObjectIn.exists_forget_eq_of_areHomotopic,
+  ``SiteSheaves.IsLocallySurjective.of_comp_eq_comp_iso,
+  ``SiteSheaves.isIso_homMk_of_isMonomorphism_of_comp_eq_map_comp,
+  ``SiteSheaves.essentialImageProperty_of_isEffectiveEpimorphism,
+  ``SiteSheaves.isStableUnderFiniteLimits_mem_sheavesOnSite,
+  ``SiteSheaves.essentialImageProperty_of_isTruncatedMorphism,
+  ``SiteSheaves.essentialImageProperty_of_isTruncatedObject]
