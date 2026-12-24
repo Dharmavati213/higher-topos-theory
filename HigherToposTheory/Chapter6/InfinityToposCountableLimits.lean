@@ -2,16 +2,16 @@ module
 
 public import HigherToposTheory.Chapter6.GeometricMorphismComposition
 public import HigherToposTheory.Chapter6.SimplicialCoskeleton
-import HigherToposTheory.Chapter5.PresheafSmallLimits
 import all HigherToposTheory.Chapter5.SmallFunctorCoreColimits
-import HigherToposTheory.Chapter6.LeftExactLocalizations.TargetLimits
 
 /-!
-# Countable limits in an ∞-topos
+# Smallness of countably small shapes
 
-For the coskeleton in [HTT Lemma 6.5.3.9](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=695),
-use the reflective presentation of Definition 6.1.0.4. The shapes live in the
-universe of the topos, but each degree is small at the presheaf-value bound.
+For the countable limits and colimits used with
+[HTT Lemma 6.5.3.9](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=695):
+the shapes live in the universe of the topos, but each degree is small at the
+presheaf-value bound. That every ∞-topos admits countable limits is
+`IsInfinityTopos.admitsCountableLimits`.
 -/
 
 public section
@@ -32,16 +32,5 @@ theorem small_of_countablySmall {K : SSet.{v}} (hK : IsKappaSmall K (Cardinal.al
   rw [← Cardinal.mk_le_aleph0_iff, ← Cardinal.lt_aleph_one_iff,
     ← hasCardinalLT_iff_cardinal_mk_lt]
   exact hasCardinalLT_degree_of_isKappaSmall hK n
-
-/-- Every ∞-topos admits the countable limits used to form matching objects.
-Take the presheaf limit of the right image and descend it to the original diagram. -/
-theorem IsInfinityTopos.admitsCountableLimits {X : SSet.{max (u + 1) v}}
-    (hX : IsInfinityTopos.{u, v} X) : SimplicialCoskeleton.AdmitsCountableLimits X := by
-  obtain ⟨C, _, L, G, hAdj, hG, hLex, _⟩ := hX
-  let : X.Quasicategory := hLex.2.1
-  intro K hK d
-  let : FunctorToTypes.Small.{u} K := small_of_countablySmall hK
-  exact ReflectiveTargetLimits.exists_target_limit hAdj hG
-    (PresheafAmbient.exists_limitDiagram.{u, v} C) d
 
 end HigherToposTheory

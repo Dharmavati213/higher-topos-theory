@@ -1,9 +1,11 @@
 module
 
 public import HigherToposTheory.Chapter6.CoskeletalHypercoverEffectivity.ToposInputs
+public import HigherToposTheory.Chapter6.Hypercoverings
 public import HigherToposTheory.Chapter6.InfinityToposCountableColimits
 public import HigherToposTheory.Chapter6.InfinityToposUniversalRealizations
 public import HigherToposTheory.Chapter6.SemiSimplexCoskeletal
+public import HigherToposTheory.Chapter6.ToposFibrations
 
 /-!
 # Effectivity of coskeletal hypercovers in an ∞-topos
@@ -25,11 +27,6 @@ namespace HigherToposTheory
 open CoskeletalHypercoverEffectivity SemiSimplexCoskeletal
 
 variable {X : SSet.{max (u + 1) v}}
-
-/-- The target of the left exact localization in Definition 6.1.0.4 is a quasicategory. -/
-theorem IsInfinityTopos.quasicategory (hX : IsInfinityTopos.{u, v} X) : X.Quasicategory := by
-  obtain ⟨_, _, _, _, _, _, hLex, _⟩ := hX
-  exact hLex.2.1
 
 /-- Fix the adjunctions of Notation 6.5.3.1, including restriction to the empty
 index for the matching map in degree zero. -/

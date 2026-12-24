@@ -1,5 +1,6 @@
 module
 
+import HigherToposTheory.Chapter6.Hypercoverings
 import HigherToposTheory.Chapter6.InfinityToposCountableLimits
 import HigherToposTheory.Chapter6.PresheafGiraudColimits
 import all HigherToposTheory.Chapter6.CoequalizerSimplicialResolution
