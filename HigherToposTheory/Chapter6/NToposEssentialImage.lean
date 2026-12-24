@@ -61,8 +61,12 @@ The input `hGcoprod` stays a hypothesis: for every small coproduct diagram `q` o
 `G(q_i)` to an `(n - 1)`-truncated canonical sheaf extend over `G` of the apex (existence part of
 "`X₀` is stable under small coproducts in `Shv≤n−1(C)`", printed p. 647). The printed argument uses
 disjoint coproducts in `X` (Lemma 6.1.5.1), universality of colimits, `G(∅)` initial and Lemma
-6.2.4.4 (`SiteSheaves.isLimitDiagram_of_isCoproductDiagram_comp`); the coherent form of that argument
-is not formalized. The theorem also assumes both halves of (iv), as the printed proposition does.
+6.2.4.4 (`SiteSheaves.isLimitDiagram_of_isCoproductDiagram_comp`). It is discharged in
+`HigherToposTheory.Chapter6.NToposCoproductStability`
+(`SiteSheaves.exists_comp_eq_of_isCoproductDiagram`) under hypothesis (iii) of the printed
+proposition, disjoint coproducts in `X`, which is not among the hypotheses here. That module also
+states the assembled theorem with `hGcoprod` replaced by (iii).
+The theorem also assumes both halves of (iv), as the printed proposition does.
 Not stated here: the first half of the printed proof (minimality of `X`, the choice of `κ` with Lemma
 6.4.3.5, the construction of `C`, `F` and `G`), and the identification of `X` with `Shv≤n−1(C)` for a
 small `n`-category `C`.
