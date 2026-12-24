@@ -288,7 +288,7 @@ end GrothendieckCore
 
 open GrothendieckCore
 
-theorem selectObject_comp {V : Type u} [Category.{w} V] [MonoidalCategory V]
+theorem grothendieck_selectObject_comp {V : Type u} [Category.{w} V] [MonoidalCategory V]
     {D D' : EnrichedCat.{w,u,w} V} (d : D) (G : D ⟶ D') :
     selectObject V d ≫ G = selectObject V (G.obj d) :=
   EnrichedFunctor.ext _ (fun _ ↦ rfl) fun _ _ ↦ (Category.comp_id _).trans (G.map_id d)
@@ -635,7 +635,7 @@ theorem localizedStageMap_grothProjLocalized {a b : A} (h : a ≤ b) :
     fun w ↦ by
       rw [EnrichedFiltration.enrichedLocalizationCell_localizedStageMap_assoc,
         enrichedLocalizationCell_grothProjLocalized, enrichedLocalizationCell_grothProjLocalized_assoc,
-        selectObject_comp, grothWTarget_mono]
+        grothendieck_selectObject_comp, grothWTarget_mono]
 
 variable (p i) in
 /-- HTT Definition A.3.5.11: the maps `π̄_a` form a map of diagrams `χ(p) ⟶ p`. -/
