@@ -19,8 +19,8 @@ The printed proof is followed.
 
 * `C_{p/}` is accessible by HTT Corollary 5.4.5.16
   (`IsAccessibleQuasicategory.simplicialUndercategory`).
-* `admitsSmallColimits_simplicialUndercategory_of_diagram`. A small diagram `q₀ : I ⟶ C_{p/}` classifies a
-  diagram `q : K ⋆ I ⟶ C`, and `K ⋆ I` is small. A colimit cone on `q` in `C` gives a cone on `q₀`
+* `admitsSmallColimits_simplicialUndercategory_of_diagram`. A small diagram `q₀ : I ⟶ C_{p/}`
+  classifies a diagram `q : K ⋆ I ⟶ C`, and `K ⋆ I` is small. A colimit cone on `q` in `C` gives a cone on `q₀`
   in `C_{p/}`. Reassociating the join identifies `(C_{p/})_{q₀/}` with `C_{q/}`
   (`isColimitDiagram_iff_isColimitDiagram_joinTranspose`), so this cone is a colimit. This is the
   printed `(C_{p/})_{q/} ≃ C_{q'/}`.
