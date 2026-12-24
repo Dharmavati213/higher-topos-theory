@@ -1,6 +1,7 @@
 module
 
 public import HigherToposTheory.Chapter1.EnrichedDiagramModels
+public import HigherToposTheory.Chapter1.EnrichedModelCategories
 public import HigherToposTheory.Chapter1.EnrichedDiagramTensors
 public import Mathlib.CategoryTheory.LiftingProperties.ParametrizedAdjunction
 import Mathlib.CategoryTheory.Adjunction.Mates
@@ -32,37 +33,6 @@ namespace EnrichedCotensors
 
 variable (S : EnrichedCotensors V A) (T : EnrichedTensors V A)
 
-/-- Cotensoring is contravariant in the parameter. Its restriction maps are the
-right mates of the tensor parameter maps. -/
-@[expose] def cotensorBifunctor : Vᵒᵖ ⥤ A ⥤ A where
-  obj K := S.cotensorCoefficient T K.unop
-  map {K L} j := conjugateEquiv (S.tensorCotensorAdjunction T K.unop)
-    (S.tensorCotensorAdjunction T L.unop) (T.tensorBifunctor.flip.map j.unop)
-  map_id K := by erw [unop_id, CategoryTheory.Functor.map_id, conjugateEquiv_id]
-  map_comp j k := by erw [unop_comp, CategoryTheory.Functor.map_comp, conjugateEquiv_comp]
-
-/-- The two-variable adjunction for the chosen tensors and cotensors. -/
-def tensorCotensorParametrizedAdjunction :
-    T.tensorBifunctor.flip ⊣₂ S.cotensorBifunctor T :=
-  ParametrizedAdjunction.mk' (S.tensorCotensorAdjunction T) (by
-    intro K L j X Y f
-    apply ((S.tensorCotensorAdjunction T K).homEquiv X Y).symm.injective
-    erw [Equiv.symm_apply_apply, Adjunction.homEquiv_counit, CategoryTheory.Functor.map_comp, assoc]
-    change _ = (T.tensorCoefficient K).map
-        ((S.tensorCotensorAdjunction T L).homEquiv X Y f) ≫
-      ((T.tensorCoefficient K).map
-        ((conjugateEquiv (S.tensorCotensorAdjunction T L) (S.tensorCotensorAdjunction T K)
-          (T.tensorBifunctor.flip.map j)).app Y) ≫ _)
-    erw [conjugateEquiv_counit, (T.tensorBifunctor.flip.map j).naturality_assoc,
-      ← Adjunction.homEquiv_counit, Equiv.symm_apply_apply])
-
-@[simp]
-theorem tensorCotensorAdjunction_homEquiv (K : V) (X Y : A) (f : T.tensor X K ⟶ Y) :
-    (S.tensorCotensorAdjunction T K).homEquiv X Y f = S.tensorCotensorHomEquiv T K X Y f := by
-  unfold tensorCotensorAdjunction Adjunction.adjunctionOfEquivRight
-  erw [Adjunction.mkOfHomEquiv_homEquiv]
-  rfl
-
 /-- The restriction map is the transpose of tensoring the parameter map followed by
 the counit at the larger parameter. -/
 theorem cotensorBifunctor_map_app {K L : V} (j : K ⟶ L) (Y : A) :
@@ -86,7 +56,7 @@ theorem IsModelCompatible.cotensor_fibration (hT : T.IsModelCompatible)
     (hj : cofibrations V j) (hp : fibrations A p) :
     fibrations A Q.π ∧
       ((weakEquivalences V j ∨ weakEquivalences A p) → weakEquivalences A Q.π) := by
-  let adj := S.tensorCotensorParametrizedAdjunction T
+  let adj := S.tensorCotensorBifunctorAdjunction T
   constructor
   · rw [← trivialCofibrations_rlp]
     intro U W i hi
@@ -135,9 +105,7 @@ theorem diagramCotensors_parameterMap_component {K L : V} (j : K ⟶ L) (G : D) 
   have hd : (adj.homEquiv F G) (adj.counit.app G) = 𝟙 F :=
     ((adj.homEquiv F G).symm_apply_eq.mp (adj.homEquiv_symm_id G)).symm
   erw [← EnrichedCotensors.tensorCotensorAdjunction_homEquiv (diagramCotensors S) (diagramTensors T)
-      L F G (adj.counit.app G),
-    ← EnrichedCotensors.tensorCotensorAdjunction_homEquiv S T L _ _ (component (adj.counit.app G) x),
-    hd, component_id] at eq
+      L F G, ← EnrichedCotensors.tensorCotensorAdjunction_homEquiv S T L, hd, component_id] at eq
   exact eq.symm.trans (h (G.toEnrichedFunctor.obj x)).symm
 
 include S in
@@ -147,7 +115,7 @@ theorem diagramTensorBifunctor_isLeftAdjoint (F : D) (K : V) :
     ((diagramTensors T).tensorBifunctor.obj F).IsLeftAdjoint ∧
     ((diagramTensors (C := C) T).tensorBifunctor.flip.obj K).IsLeftAdjoint :=
   ⟨((diagramTensors T).tensorParameterAdjunction F).isLeftAdjoint,
-   ((diagramCotensors (C := C) S).tensorCotensorParametrizedAdjunction (diagramTensors T)).adj K
+   ((diagramCotensors (C := C) S).tensorCotensorBifunctorAdjunction (diagramTensors T)).adj K
       |>.isLeftAdjoint⟩
 
 section Model
@@ -254,7 +222,7 @@ theorem diagramTensors_isModelCompatible_projective (hT : T.IsModelCompatible)
     (diagramTensors (C := C) T).IsModelCompatible := by
   intro F G K L i j P hi hj
   let R := (diagramCotensors (C := C) S).cotensorBifunctor (diagramTensors T)
-  let adj := (diagramCotensors (C := C) S).tensorCotensorParametrizedAdjunction (diagramTensors T)
+  let adj := (diagramCotensors (C := C) S).tensorCotensorBifunctorAdjunction (diagramTensors T)
   constructor
   · rw [← trivialFibrations_llp]
     intro X Y p hp
@@ -276,9 +244,12 @@ theorem diagramTensors_isModelCompatible_projective (hT : T.IsModelCompatible)
 end Model
 
 include S in
-/-- HTT Remark A.3.3.4. The original projective and injective combinatorial structures
-from Proposition A.3.3.2 are compatible with the same pointwise enriched tensors and cotensors. -/
-theorem exists_compatibleEnrichedDiagramModelStructures [ModelCategory V] [ModelCategory A]
+/-- HTT Remark A.3.3.4. In the situation of Proposition A.3.3.2, the diagram category is
+tensored and cotensored over `V`, with the pointwise tensors `diagramTensors` and cotensors
+`diagramCotensors`, and it is a `V`-enriched model category (Definition A.3.1.5) for both the
+original projective and the original injective combinatorial model structures. -/
+theorem exists_compatibleEnrichedDiagramModelStructures [ModelCategory V]
+    [IsMonoidalModelCategory V] [ModelCategory A]
     [IsLocallyPresentable.{w} A] (hV : ∀ K : V, IsCofibrant K) (hT : T.IsModelCompatible)
     (I J : MorphismProperty A) [IsSmall.{w} I] [IsSmall.{w} J]
     (hI : I.rlp = trivialFibrations A) (hJ : J.rlp = fibrations A) :
@@ -291,23 +262,25 @@ theorem exists_compatibleEnrichedDiagramModelStructures [ModelCategory V] [Model
        cofibrations D = weakSaturation.{w} (evaluationGenerators (fun x : C ↦ T.freeEvaluation x) I) ∧
        trivialCofibrations D =
          weakSaturation.{w} (evaluationGenerators (fun x : C ↦ T.freeEvaluation x) J) ∧
-       (diagramTensors (C := C) T).IsModelCompatible) ∧
+       IsEnrichedModelCategory V D) ∧
       (letI := M
        cofibrations D = injectiveCofibrations ∧
        weakEquivalences D = diagramWeakEquivalences ∧
        fibrations D = injectiveFibrations ∧
        cofibrations D = weakSaturation.{w} K ∧
        trivialCofibrations D = weakSaturation.{w} L ∧
-       (diagramTensors (C := C) T).IsModelCompatible) := by
+       IsEnrichedModelCategory V D) := by
   obtain ⟨P, M, K, L, hK, hL, hD, hP, hM⟩ :=
     exists_enrichedDiagramModelStructures (C := C) T S hV hT I J hI hJ
   refine ⟨P, M, K, L, hK, hL, hD, ?_, ?_⟩
   · let := P
     exact ⟨hP.1, hP.2.1, hP.2.2.1, hP.2.2.2.1, hP.2.2.2.2,
-      diagramTensors_isModelCompatible_projective T S hT hP.2.2.1 hP.2.1⟩
+      isEnrichedModelCategory_iff_exists.mpr ⟨⟨diagramCotensors S⟩, diagramTensors T,
+        diagramTensors_isModelCompatible_projective T S hT hP.2.2.1 hP.2.1⟩⟩
   · let := M
     exact ⟨hM.1, hM.2.1, hM.2.2.1, hM.2.2.2.1, hM.2.2.2.2,
-      diagramTensors_isModelCompatible_injective T S hT hM.1 hM.2.1⟩
+      isEnrichedModelCategory_iff_exists.mpr ⟨⟨diagramCotensors S⟩, diagramTensors T,
+        diagramTensors_isModelCompatible_injective T S hT hM.1 hM.2.1⟩⟩
 
 end EnrichedFunctorCategory
 
