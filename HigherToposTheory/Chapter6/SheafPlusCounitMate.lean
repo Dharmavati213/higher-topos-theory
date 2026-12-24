@@ -3,6 +3,7 @@ module
 public import HigherToposTheory.Chapter6.SheafPlusUnit
 import all HigherToposTheory.Chapter6.SheafPlusIdentityCounit
 import all HigherToposTheory.Chapter6.CoveringSievePlusConstruction
+import all HigherToposTheory.Chapter5.SmallLeftKanAdjoint
 import all HigherToposTheory.Chapter4.GeneralLeftKanExtensionAdjunction
 import all HigherToposTheory.Chapter4.ColimitMappingSpaceCriterion
 import HigherToposTheory.Chapter4.GeneralLeftKanFactorizationChoice
@@ -46,6 +47,7 @@ namespace HigherToposTheory.CoveringSievePlus
 
 open PointwiseKanExtension LeftKanExtension
 open FullInclusionKanExtension (terminalSectionSpaceIso)
+open SmallLeftKanAdjoint
 
 noncomputable section
 
@@ -63,7 +65,7 @@ private theorem exists_cylinderSection_through {A B D : SSet.{u+1}}
       s.app (op ⦋0⦌) (functionSpaceVertexEquiv A D (LeftExtensionCylinder.sourceIn δ ≫ H)) =
         functionSpaceVertexEquiv _ D H ∧
       IsQuasicategoryLeftAdjoint s ((MonoidalClosed.pre (LeftExtensionCylinder.sourceIn δ)).app D) := by
-  obtain ⟨Q, hQ, hsmall, p, k, hi, hk⟩ := exists_small_kanShape δ
+  obtain ⟨Q, hQ, hsmall, p, k, hi, hk⟩ := SmallLeftKanAdjoint.exists_small_kanShape.{u+1, u} δ
   let : Q.Quasicategory := hQ
   let : FunctorToTypes.Small.{u} Q := hsmall
   let : Mono k := anodyneExtensions_le_monomorphisms _ (innerAnodyneExtensions_le _ hi)
@@ -77,7 +79,7 @@ private theorem exists_cylinderSection_through {A B D : SSet.{u+1}}
   let e := terminalSectionSpaceIso (D := D) K
   let e₀ := terminalSectionSpaceIso (D := D) (j ≫ K)
   let q := e₀.hom ≫ (MonoidalClosed.pre (sourceComparison k hk)).app D
-  let h := hasPointwiseExtensions_of_smallColimits P @hD
+  let h := SmallLeftKanAdjoint.hasPointwiseExtensions_of_admitsSmallColimits.{u+1, u} P @hD
   let : (⊤_ SSet.{u+1}).Quasicategory :=
     (quasicategory_iff_of_isTerminal (𝟙 _) terminalIsTerminal).2 ⟨innerFibrations.id_mem _⟩
   have hp := (quasicategory_iff_categoricalFibrations_terminal_from D).1 inferInstance

@@ -126,7 +126,7 @@ theorem endPresheaves_admitsSmallColimits (C : SSet.{u}) :
   let : FunctorToTypes.Small.{u} K := hK
   let : (presheaves C).Quasicategory := functorSimplicialSet_quasicategory _ _
   exact exists_colimitDiagram_functorSimplicialSet (S := presheaves C) (D := presheaves C) d
-    fun s ↦ presheaves_admitsSmallColimits C (d ≫ evalAtVertex s (presheaves C))
+    fun s ↦ printedPresheaves_admitsSmallColimits C (d ≫ evalAtVertex s (presheaves C))
 
 /-- The stage `T_β` of a diagram in `Fun(P(C), P(C))`, as a functor. -/
 abbrev transfiniteStage {α : Ordinal.{u}}
@@ -206,7 +206,7 @@ theorem IsTransfinitePlus.limit_evalAtVertex {α : Ordinal.{u}}
   let : FunctorToTypes.Small.{u} (nerve (Set.Iio γ)) := small_nerve_Iio γ
   have h := (isColimitDiagram_functorSimplicialSet_iff (S := presheaves C) (D := presheaves C)
     ((nerveIicRightConeIso γ).hom ≫ nerveIicInclusion hγ ≫ D) fun s ↦
-      presheaves_admitsSmallColimits C _).1 (hD.limit γ hγ hlim) F
+      printedPresheaves_admitsSmallColimits C _).1 (hD.limit γ hγ hlim) F
   exact h
 
 /-! ### Section 3: Left exactness of the stages and step (a) -/
@@ -287,8 +287,8 @@ theorem IsTransfinitePlus.mem_arrowsInvertedBy {α : Ordinal.{u}}
         (Subtype.mk_le_mk.2 zero_le) ≫ D ≫ evalAtVertex F (presheaves C) ∈
       arrowsInvertedBy (siteSheafProperty J) := by
   let : (presheaves C).Quasicategory := functorSimplicialSet_quasicategory _ _
-  refine transfiniteDiagram_edge_mem_of_isStronglySaturated (presheaves_admitsSmallColimits C)
-    (isStronglySaturated_arrowsInvertedBy (presheaves_admitsSmallColimits C) _)
+  refine transfiniteDiagram_edge_mem_of_isStronglySaturated (printedPresheaves_admitsSmallColimits C)
+    (isStronglySaturated_arrowsInvertedBy (printedPresheaves_admitsSmallColimits C) _)
     (D ≫ evalAtVertex F _) (fun β hβ ↦ ?_) fun γ hγ hlim ↦ hD.limit_evalAtVertex F γ hγ hlim
   rw [hD.succ_evalAtVertex F β hβ, ← plusUnitTransformation_evalAtVertex]
   exact plusUnitTransformation_evalAtVertex_mem J _
