@@ -3,9 +3,7 @@ module
 public import HigherToposTheory.Chapter4.PushoutPasting
 public import HigherToposTheory.Chapter5.FactorizationSystems
 import all HigherToposTheory.Chapter4.PushoutPasting
-import all HigherToposTheory.Chapter5.FactorizationSystems
 import HigherToposTheory.Chapter6.LeftExactLocalizations.ActualPullbackPrism
-import LeanFormalizations.Quasicategories.PointwiseIsomorphisms
 
 /-!
 # Squares with two parallel equivalences
@@ -47,9 +45,9 @@ Read the square as an edge `F` of `Fun(Δ¹, C)` whose components are the two ed
 target component of `F` is an equivalence, HTT Proposition 2.4.1.5
 (`isIso_homMk_iff_isPCartesianEdge_and_isIso_homMk_map`) shows that `F` is Cartesian exactly when
 `F` is an equivalence of `Fun(Δ¹, C)`. An edge of `Fun(Δ¹, C)` is an equivalence exactly when
-both of its components are. This is the shared `PointwiseIsomorphisms.isIso_homMk_iff`
-(Riehl–Verity, Corollary D.4.19) for `Fun(Δ¹, C)`. The other pair of edges
-reduces to this one by exchanging the two factors (`isPullbackSquare_swap`).
+both of its components are (`isEquivalenceEdge_iff_pointwise` of `Chapter5/FactorizationHelpers`,
+wrapping `PointwiseIsomorphisms.isIso_homMk_iff`, Riehl–Verity, Corollary D.4.19). The other pair
+of edges reduces to this one by exchanging the two factors (`isPullbackSquare_swap`).
 
 Pushouts follow by passing to the opposite ∞-category. `isPushoutSquare_iff_isPullbackSquare_op`
 shows that `σ` is a pushout square exactly when the reversed square
@@ -58,17 +56,15 @@ edges of each pair and reverses each edge (`edgeOp`), and an edge is an equivale
 its reverse is (`isEquivalenceEdge_op_iff`).
 
 The private Book declarations `isLimitDiagram_iff_postcomp_iso` and `nerve_poset_hom_ext` of
-`Chapter4/PushoutPasting` and `isIso_homMk_of_edge_eq` of `Chapter5/FactorizationSystems` are
-reused through `import all`. The private helpers `isEquivalenceEdge_map_iff` and
-`isEquivalence_arrow_iff_eval` moved here from `Chapter6/DisjointCoproductPullback`, which now
-uses `isCartesianEdge_arrowTarget_iff_isEquivalenceEdge` instead of its own copy of the
-argument.
+`Chapter4/PushoutPasting` are reused through `import all`. The private helper
+`isEquivalenceEdge_map_iff` moved here from `Chapter6/DisjointCoproductPullback`, which now uses
+`isCartesianEdge_arrowTarget_iff_isEquivalenceEdge` instead of its own copy of the argument.
 -/
 
 public section
 
 open CategoryTheory CartesianMonoidalCategory MonoidalCategory MonoidalClosed Opposite SSet
-open LeanFormalizations.Quasicategories (arrowEndpoint leftCylinderEndpoint
+open LeanFormalizations.Quasicategories (arrowEndpoint curry_arrowEndpoint leftCylinderEndpoint
   ι₀_braiding_eq_leftCylinderEndpoint ι₁_braiding_eq_leftCylinderEndpoint)
 open scoped Simplicial
 
@@ -92,18 +88,6 @@ private theorem isEquivalenceEdge_map_iff {X Y : SSet.{u}} [Y.Quasicategory]
     rw [SSet.Edge.map_edge, SSet.Edge.mk'_edge, SSet.Edge.mk'_edge, SSet.yonedaEquiv_comp]
   exact ⟨isIso_homMk_of_edge_eq b a h.symm, isIso_homMk_of_edge_eq a b h⟩
 
-/-- An edge of `Fun(Δ¹, X)` is an equivalence exactly when its two endpoint components are. -/
-private theorem isEquivalence_arrow_iff_eval {X : SSet.{u}} [X.Quasicategory]
-    (e : (Δ[1] : SSet.{u}) ⟶ (ihom Δ[1]).obj X) :
-    IsEquivalenceEdge e ↔ ∀ i : Fin 2, IsEquivalenceEdge (e ≫ arrowEndpoint X i) := by
-  rw [IsEquivalenceEdge, LeanFormalizations.Quasicategories.PointwiseIsomorphisms.isIso_homMk_iff]
-  constructor
-  · intro h i
-    exact (isEquivalenceEdge_map_iff (arrowEndpoint X i) e).2 (h (stdSimplex.obj₀Equiv.symm i))
-  · intro h j
-    obtain ⟨i, rfl⟩ := stdSimplex.obj₀Equiv.symm.surjective j
-    exact (isEquivalenceEdge_map_iff (arrowEndpoint X i) e).1 (h i)
-
 /-- **Cartesian edges of `Fun(Δ¹, C)` over an equivalence.** Let `C` be an ∞-category and `F`
 an edge of `Fun(Δ¹, C)`, that is, a map between two arrows of `C`, whose target component
 `F ≫ arrowEndpoint C 1` is an equivalence. Then `F` is Cartesian for evaluation at the target
@@ -123,8 +107,15 @@ theorem isCartesianEdge_arrowTarget_iff_isEquivalenceEdge {C : SSet.{u}}
       isIso_homMk_iff_isPCartesianEdge_and_isIso_homMk_map (arrowEndpoint C 1),
       Edge.mk'_edge, Equiv.symm_apply_apply]
     exact and_iff_left ((isEquivalenceEdge_map_iff (arrowEndpoint C 1) F).1 h₁)
-  rw [← he, isEquivalence_arrow_iff_eval]
-  refine ⟨fun h ↦ h 0, fun h i ↦ ?_⟩
+  have hcomp (i : Fin 2) :
+      lift (SSet.const (stdSimplex.obj₀Equiv.symm i)) (𝟙 (Δ[1] : SSet.{u})) ≫ uncurry F =
+        F ≫ arrowEndpoint C i := by
+    change leftCylinderEndpoint i Δ[1] ≫ uncurry F = _
+    rw [← curry_arrowEndpoint, curry_uncurry]
+  rw [← he, isEquivalenceEdge_iff_pointwise]
+  refine ⟨fun h ↦ hcomp 0 ▸ h (stdSimplex.obj₀Equiv.symm 0), fun h v ↦ ?_⟩
+  obtain ⟨i, rfl⟩ := stdSimplex.obj₀Equiv.symm.surjective v
+  rw [hcomp i]
   match i with
   | 0 => exact h
   | 1 => exact h₁
