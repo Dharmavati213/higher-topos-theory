@@ -2063,23 +2063,6 @@ example : List Lean.Name :=
     ``isSEquivalence_sEquivalences_iff,
     ``galoisConnection_localObjects]
 
--- Topological localizations and sheaves on a site (HTT §6.2.2)
-example : List Lean.Name :=
-  [``IsTopologicalReflectiveSubcategory,
-    ``representableSubobjectClassesEquivSieve,
-    ``monoOfSieve,
-    ``coveringMonos,
-    ``IsSiteSheaf,
-    ``siteSheaves,
-    ``siteSheaves_eq_sheavesOnSite,
-    ``topologyOfClass,
-    ``stronglySaturatedClosure_coveringMonos_topologyOfClass,
-    ``mem_isLocalEquivalence_coveringMonos_monoOfSieve_iff,
-    ``mem_invertedArrows_iff_mem_sieves,
-    ``eq_of_isSiteSheaf_iff,
-    ``isLocalEquivalence_coveringMonos_iff_mem_stronglySaturatedClosure,
-    ``isLocalEquivalence_iff_mem_stronglySaturatedClosure_presheaves,
-    ``isLeftExact_plus]
 -- PresentableSubcategories (HTT Definition 5.5.3.1)
 example : List Lean.Name :=
   [``HigherToposTheory.PreservesSmallLimits,
