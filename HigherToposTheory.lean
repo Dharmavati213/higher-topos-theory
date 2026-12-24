@@ -2248,6 +2248,7 @@ public import HigherToposTheory.Chapter5.AccessibleCompactEmbedding
 public import HigherToposTheory.Chapter5.AccessibleFunctorSmallData
 public import HigherToposTheory.Chapter5.AccessibleLocalizations
 public import HigherToposTheory.Chapter5.AccessibleProducts
+public import HigherToposTheory.Chapter5.AccessibleSectionCategories
 public import HigherToposTheory.Chapter5.AccessibleSubcategoryIntersections
 public import HigherToposTheory.Chapter5.AdjunctionNaturalEquivalence
 public import HigherToposTheory.Chapter5.AdjunctionUnitComparison
