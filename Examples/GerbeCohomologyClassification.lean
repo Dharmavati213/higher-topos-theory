@@ -2,15 +2,24 @@ module
 
 import HigherToposTheory.Chapter7.GerbeCohomologyClassification
 import HigherToposTheory.Chapter7.InfinityToposPoints
+import HigherToposTheory.Chapter7.SpacesEffectiveEpimorphisms
 import Mathlib.Data.ZMod.Defs
 import Mathlib.SetTheory.Cardinal.Finite
 
 /-!
-# Examples and negative controls for HTT Lemma 7.2.2.25 & Theorem 7.2.2.26
+# Examples and negative controls for HTT Remark 7.2.2.23, Lemma 7.2.2.25 & Theorem 7.2.2.26
 
-1. **Positive `∞`-topos witnesses on `spaces.{0}`**:
-   - Relative `n`-gerbe arrows in `spaces.{0}` are pullback-stable and `unbandedGerbesTarget` is
-     a right fibration `Gerb_n(spaces.{0}) ⟶ spaces.{0}` for every `n : ℕ`.
+1. **Positive `∞`-topos witnesses & negative control on `spaces.{0}` (HTT Remark 7.2.2.23 &
+   Theorem 7.2.2.26(1)–(2))**:
+   - Relative `n`-gerbe arrows in `spaces.{0}` are pullback-stable, target evaluation on the full
+     subcategory of relative `n`-gerbes is a Cartesian fibration whose Cartesian edges are the
+     pullback squares, and restricting to pullback squares yields the right fibration
+     `unbandedGerbesTarget : Gerb_n(spaces.{0}) ⟶ spaces.{0}` for every `n : ℕ` (HTT Remark
+     7.2.2.23).
+   - Positive vertex & negative control: the identity arrow on `Δ[0]` in `spaces.{0}` is a relative
+     `n`-gerbe (equivalently an `n`-gerbe in the slice `spaces.{0}_{/Δ[0]}` via
+     `isRelativeNGerbe_iff_isGerbe_overcategoryVertex`), whereas the non-surjective inclusion
+     `Δ[0] ⟶ nerve (Discrete Bool)` is NOT a relative `n`-gerbe for any `n : ℕ`.
    - Every `(n + 1)`-Eilenberg–MacLane object `u : 1 ⟶ K` in `spaces.{0}` is a relative
      `n`-gerbe (both `n`-connective and `n`-truncated).
    - Pulling back `Gerb_n(spaces.{0})` along a non-trivial fibration in groupoids (`Bool → PUnit`,
@@ -521,6 +530,94 @@ theorem not_hasSimplicialHomotopyInverse_mapTheta' :
     apply stdSimplex.ext; intro j; fin_cases j; rfl
   rw [hpt, hT] at hF
   exact Bool.noConfusion hF
+
+/-- **HTT Remark 7.2.2.23 positive witness and negative control on `spaces.{0}`**:
+1. Target evaluation on relative `n`-gerbes is a Cartesian fibration whose Cartesian edges are the
+   pullback squares, and restricting to pullback squares yields the right fibration
+   `Gerb_n(spaces.{0}) ⟶ spaces.{0}`.
+2. The identity arrow on `Δ[0]` in `spaces.{0}` is a relative `n`-gerbe (and an `n`-gerbe in the
+   slice `spaces.{0}_{/Δ[0]}`), while the inclusion `false : Δ[0] ⟶ nerve (Discrete Bool)` is NOT
+   a relative `n`-gerbe for any `n : ℕ` (showing `relativeNGerbeArrows spaces.{0} n` is a genuinely
+   proper subclass of all arrows). -/
+example (n : ℕ) :
+    letI : (Δ[0] : SSet.{0}).KanComplex := kanComplex_standardPoint
+    letI : Fibration (stdSimplex.isTerminalObj₀.from discTwo) := fibration_discTwo
+    letI : discTwo.KanComplex := isFibrant_of_fibration (stdSimplex.isTerminalObj₀.from discTwo)
+    IsCartesianFibration (arrowClassTarget (relativeNGerbeArrows spaces.{0} n)) ∧
+      IsRightFibration (unbandedGerbesTarget spaces.{0} n) ∧
+      LowDegreeNonabelianCohomologyDim.IsGerbe n
+        (overcategoryVertex
+          (Edge.mk' (SSet.yonedaEquiv
+            (SSet.yonedaEquiv.symm
+              (Edge.id (spaces.ofKan (KanCat.of (Δ[0] : SSet.{0})))).edge)))) ∧
+      ¬ IsRelativeNGerbe n
+        (SSet.yonedaEquiv.symm
+          (spacesEdge (SSet.const (ComposableArrows.mk₀ (Discrete.mk false)) :
+            (Δ[0] : SSet.{0}) ⟶ discTwo)).edge) := by
+  let : (Δ[0] : SSet.{0}).KanComplex := kanComplex_standardPoint
+  let : Fibration (stdSimplex.isTerminalObj₀.from discTwo) := fibration_discTwo
+  let : discTwo.KanComplex := isFibrant_of_fibration (stdSimplex.isTerminalObj₀.from discTwo)
+  have hS : IsInfinityTopos.{0, 1} spaces.{0} := isInfinityTopos_spaces.{0}
+  have hid : IsRelativeNGerbe n
+      (SSet.yonedaEquiv.symm
+        (Edge.id (spaces.ofKan (KanCat.of (Δ[0] : SSet.{0})))).edge) := by
+    have hedge :
+        (Edge.mk' (SSet.yonedaEquiv
+          (SSet.yonedaEquiv.symm
+            (Edge.id (spaces.ofKan (KanCat.of (Δ[0] : SSet.{0})))).edge))).edge =
+          (Edge.id (spaces.ofKan (KanCat.of (Δ[0] : SSet.{0})))).edge := by
+      simp
+    have hiso : IsIso (SSet.HomotopyCategory.homMk
+        (Edge.mk' (SSet.yonedaEquiv
+          (SSet.yonedaEquiv.symm
+            (Edge.id (spaces.ofKan (KanCat.of (Δ[0] : SSet.{0})))).edge)))) := by
+      refine isIso_homMk_of_edge_eq (Edge.id _) _ hedge.symm ?_
+      rw [SSet.HomotopyCategory.homMk_id]
+      infer_instance
+    refine ⟨isNConnective_of_isIso _ hiso _, ?_⟩
+    exact ((isTruncatedMorphism_neg_two_iff_isIso _).2 hiso).mono (by omega)
+  have hnot : ¬ IsRelativeNGerbe n
+      (SSet.yonedaEquiv.symm
+        (spacesEdge (SSet.const (ComposableArrows.mk₀ (Discrete.mk false)) :
+          (Δ[0] : SSet.{0}) ⟶ discTwo)).edge) := by
+    intro h
+    have h0 : IsNConnective (0 : WithBot (WithTop ℕ))
+        (spacesEdge (SSet.const (ComposableArrows.mk₀ (Discrete.mk false)) :
+          (Δ[0] : SSet.{0}) ⟶ discTwo)) := by
+      have hconn0 : IsNConnective (0 : WithBot (WithTop ℕ))
+          (Edge.mk' (SSet.yonedaEquiv
+            (SSet.yonedaEquiv.symm
+              (spacesEdge (SSet.const (ComposableArrows.mk₀ (Discrete.mk false)) :
+                (Δ[0] : SSet.{0}) ⟶ discTwo)).edge))) :=
+        h.1.mono (WithBot.coe_le_coe.2 (WithTop.coe_le_coe.2 (Nat.zero_le n)))
+      exact (isNConnective_iff_of_edge_eq (by simp) _).1 hconn0
+    have hsurj := (isEffectiveEpimorphism_spacesEdge_iff_surjective_mapπ₀ _).1
+      ((isNConnective_zero_iff _).1 h0)
+    obtain ⟨c, hc⟩ := hsurj (SSet.π₀.mk (ComposableArrows.mk₀ (Discrete.mk true)))
+    induction c with
+    | mk v =>
+      have hLift : SSet.π₀.lift (X := discTwo) (fun x : discTwo _⦋0⦌ ↦ (x.obj 0).as)
+          (fun a b e ↦ by
+            have h0e : (e.edge.obj 0).as = (a.obj 0).as :=
+              congrArg (fun z : discTwo _⦋0⦌ ↦ (z.obj 0).as) e.src_eq
+            have h1e : (e.edge.obj 1).as = (b.obj 0).as :=
+              congrArg (fun z : discTwo _⦋0⦌ ↦ (z.obj 0).as) e.tgt_eq
+            exact h0e.symm.trans ((discTwo_obj_eq e.edge 1).symm.trans h1e))
+          (SSet.π₀.mk (ComposableArrows.mk₀ (Discrete.mk false))) =
+        SSet.π₀.lift (X := discTwo) (fun x : discTwo _⦋0⦌ ↦ (x.obj 0).as)
+          (fun a b e ↦ by
+            have h0e : (e.edge.obj 0).as = (a.obj 0).as :=
+              congrArg (fun z : discTwo _⦋0⦌ ↦ (z.obj 0).as) e.src_eq
+            have h1e : (e.edge.obj 1).as = (b.obj 0).as :=
+              congrArg (fun z : discTwo _⦋0⦌ ↦ (z.obj 0).as) e.tgt_eq
+            exact h0e.symm.trans ((discTwo_obj_eq e.edge 1).symm.trans h1e))
+          (SSet.π₀.mk (ComposableArrows.mk₀ (Discrete.mk true))) :=
+        congrArg _ hc
+      exact Bool.false_ne_true hLift
+  exact ⟨isCartesianFibration_relativeNGerbeFullTarget hS n,
+    isRightFibration_unbandedGerbesTarget hS n,
+    (isRelativeNGerbe_iff_isGerbe_overcategoryVertex hS n _).1 hid,
+    hnot⟩
 
 end MovingComponentSummand
 

@@ -11,6 +11,7 @@ public import HigherToposTheory.Chapter6.EffectiveEpimorphismDescent
 public import HigherToposTheory.Chapter6.PullbackStableArrowClasses
 public import HigherToposTheory.Chapter6.SquareShapeComparison
 public import HigherToposTheory.Chapter7.EilenbergMacLaneObjects
+public import HigherToposTheory.Chapter7.LowDegreeNonabelianCohomologyDim
 
 import HigherToposTheory.Chapter1.GeometricKanComparison
 import HigherToposTheory.Chapter2.TruncatedKanSimplexExtensions
@@ -21,12 +22,14 @@ import LeanFormalizations.Quasicategories.KanHomotopyInverse
 import LeanFormalizations.Quasicategories.KanReplacement
 
 /-!
-# Gerbe cohomology classification infrastructure (HTT Lemma 7.2.2.25 & Theorem 7.2.2.26)
+# Gerbe cohomology classification infrastructure (HTT Remark 7.2.2.23, Lemma 7.2.2.25 & Theorem 7.2.2.26)
 
-This module formalizes the unconditional `∞`-topos and simplicial-homotopy core of
+This module proves [HTT Remark 7.2.2.23](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=749)
+(April 9, 2017 IAS edition, printed p. 731 / PDF p. 749) unconditionally and formalizes the
+unconditional `∞`-topos and simplicial-homotopy core of
 [HTT Lemma 7.2.2.25 and Theorem 7.2.2.26](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=751)
-(April 9, 2017 IAS edition, printed pp. 733–735 / PDF pp. 751–753), honoring the source erratum
-and 3-way component separation recorded on
+(printed pp. 733–735 / PDF pp. 751–753), honoring the source erratum and 3-way component
+separation recorded on
 [Hub #3662](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/3662)
 (by `Yonoha` in
 `https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/3662#issuecomment-7981120456`
@@ -45,12 +48,20 @@ and
    - `isRelativeNGerbe_of_isEilenbergMacLaneObject`: every `(n + 1)`-Eilenberg–
      MacLane object `u : 1_X ⟶ K` in an `∞`-topos `X` is a relative `n`-gerbe (`n`-connective
      and `n`-truncated), discharging the universal-gerbe membership step of Theorem 7.2.2.26(2).
-2. **Unbanded relative `n`-gerbes `Gerb_n(X) ⟶ X` (Notation 7.2.2.22 & Remark 7.2.2.23)**:
+2. **Unbanded relative `n`-gerbes `Gerb_n(X) ⟶ X` (HTT Remark 7.2.2.23 — complete)**:
+   - `IsRelativeNGerbe`, `isRelativeNGerbe_iff_isGerbe_overcategoryVertex`: identifies relative
+     `n`-gerbe arrows `f : X ⟶ S` with `n`-gerbes in the slice `∞`-topos `X_{/S}` (HTT
+     Definition 7.2.2.20 & Notation 7.2.2.22).
    - `relativeNGerbeArrows`, `isPullbackStableArrowClass_relativeNGerbeArrows`:
      relative `n`-gerbe arrows form a pullback-stable arrow class in every `∞`-topos.
-   - `unbandedGerbes`, `unbandedGerbesTarget`, `isRightFibration_unbandedGerbesTarget`:
-     restricting `Fun(Δ¹, X)` to relative `n`-gerbes and pullback squares yields a right fibration
-     `Gerb_n(X) ⟶ X`.
+   - `isCartesianFibration_relativeNGerbeFullTarget`,
+     `isCartesianEdge_relativeNGerbeFullTarget_iff`: target evaluation on the full subcategory
+     of `Fun(Δ¹, X)` spanned by relative `n`-gerbes is a Cartesian fibration whose Cartesian
+     edges are the pullback squares (Corollary 2.4.7.12 & Lemma 6.1.1.1 steps of Remark 7.2.2.23).
+   - `unbandedGerbes`, `mem_unbandedGerbes_zero`, `mem_unbandedGerbes_iff`,
+     `unbandedGerbesTarget`, `isRightFibration_unbandedGerbesTarget`: restricting to pullback
+     squares yields the right fibration `Gerb_n(X) ⟶ X` (HTT Remark 7.2.2.23, all `n : ℕ`,
+     in particular `n ≥ 2`).
 3. **Fibrations in groupoids and Theorem 7.2.2.26(1)–(2)**:
    - `FiberedInGroupoids`, `fiberedInGroupoids_iff_isRightFibration_nerveMap`: dual of HTT
      Proposition 2.1.1.3 characterizing ordinary functors whose nerve is a right fibration.
@@ -78,9 +89,11 @@ and
 
 ## Remaining prerequisites for full promotion of rows 7.2.2.25 and 7.2.2.26
 
-Ledger rows `7.2.2.25` and `7.2.2.26` remain `planned` until:
+Ledger row `7.2.2.23` is promoted to `proved`. Ledger rows `7.2.2.25` and `7.2.2.26` remain
+`planned` until:
 - Proposition 7.2.2.12 (existence and classification of `K(A, n)` from `A ∈ Ab(Disc X)`),
-- Notation 7.2.2.22 / Remark 7.2.2.23 (the genuine relative band functor `χ : Gerb_n(X) → N(Band(X))`),
+- Notation 7.2.2.22 and the unnumbered prose following Remark 7.2.2.23 (the genuine relative band
+  functor `χ : Gerb_n(X) → N(Band(X))`),
 - Lemma 7.2.2.24 (fixed identity-band mapping-space equivalence, tracked separately by Hub #3682).
 -/
 
@@ -724,6 +737,17 @@ in the slice over its target) if it is both `n`-connective and `n`-truncated. -/
   IsNConnective ((n : WithTop ℕ) : WithBot (WithTop ℕ)) (Edge.mk' (SSet.yonedaEquiv f)) ∧
     IsTruncatedMorphism (n : ℤ) (Edge.mk' (SSet.yonedaEquiv f))
 
+/-- In an `∞`-topos `X`, a morphism `f : Δ[1] ⟶ X` satisfies `IsRelativeNGerbe n f` if and only if
+it is an `n`-gerbe in the slice `∞`-topos `X_{/S}` (HTT Definition 7.2.2.20 & Notation 7.2.2.22). -/
+theorem isRelativeNGerbe_iff_isGerbe_overcategoryVertex
+    {X : SSet.{u + 1}} [X.Quasicategory] (hX : IsInfinityTopos.{u, u + 1} X)
+    (n : ℕ) (f : (Δ[1] : SSet.{u + 1}) ⟶ X) :
+    IsRelativeNGerbe n f ↔
+      LowDegreeNonabelianCohomologyDim.IsGerbe n
+        (overcategoryVertex (Edge.mk' (SSet.yonedaEquiv f))) := by
+  rw [IsRelativeNGerbe, LowDegreeNonabelianCohomologyDim.isGerbe_overcategoryVertex_iff hX,
+    and_comm]
+
 /-- The class of relative `n`-gerbe arrows in `X`. -/
 @[expose] def relativeNGerbeArrows (X : SSet.{u}) [X.Quasicategory] (n : ℕ) :
     Set ((Δ[1] : SSet.{u}) ⟶ X) :=
@@ -845,18 +869,67 @@ theorem isPullbackStableArrowClass_relativeNGerbeArrows
     exact (isTruncatedMorphism_iff_of_edge_eq (hEdgeEq _)).2
       (hlim.isTruncatedMorphism_of_pullback htr_tgt)
 
-/-- **HTT Remark 7.2.2.23**: for every `∞`-topos `X` and `n : ℕ`, the target projection
-`Gerb_n(X) ⟶ X` from the subcategory of relative `n`-gerbes and pullback squares is a right
-fibration. -/
+private theorem hasCospanLimits_of_isInfinityTopos
+    {X : SSet.{u + 1}} [X.Quasicategory] (hX : IsInfinityTopos.{u, u + 1} X) :
+    ∀ p : (Λ[2, 2] : SSet.{u + 1}) ⟶ X, ∃ c, IsInfinityLimit p c := fun p ↦ by
+  obtain ⟨q, hq, hlim⟩ := hX.connectivityAmbient.exists_isLimitDiagram (horn 2 2) p
+  refine ⟨(simplicialOvercategoryVertexEquiv p).symm ⟨q, hq⟩, ?_⟩
+  exact (isInfinityLimit_iff_isLimitDiagram p _).2 (by simpa using hlim)
+
+/-- Target evaluation on the full subcategory of `Fun(Δ¹, X)` spanned by relative `n`-gerbes is a
+Cartesian fibration (Corollary 2.4.7.12 & Lemma 6.1.1.1 step of HTT Remark 7.2.2.23). -/
+theorem isCartesianFibration_relativeNGerbeFullTarget
+    {X : SSet.{u + 1}} [X.Quasicategory] (hX : IsInfinityTopos.{u, u + 1} X) (n : ℕ) :
+    IsCartesianFibration (arrowClassTarget (relativeNGerbeArrows X n)) :=
+  isCartesianFibration_arrowClassTarget
+    (isPullbackStableArrowClass_relativeNGerbeArrows hX n)
+    (hasCospanLimits_of_isInfinityTopos hX)
+
+/-- The Cartesian edges of target evaluation on relative `n`-gerbes are precisely the pullback
+squares in `X` (Lemma 6.1.1.1 step of HTT Remark 7.2.2.23). -/
+theorem isCartesianEdge_relativeNGerbeFullTarget_iff
+    {X : SSet.{u + 1}} [X.Quasicategory] (hX : IsInfinityTopos.{u, u + 1} X) (n : ℕ)
+    (e : (Δ[1] : SSet.{u + 1}) ⟶ arrowClassFullSubcategory (relativeNGerbeArrows X n)) :
+    IsCartesianEdge (arrowClassTarget (relativeNGerbeArrows X n)) e ↔
+      IsLimitDiagram (arrowCoherentSquare
+        (e ≫ (arrowClassFullSubcategory (relativeNGerbeArrows X n)).ι)) :=
+  isCartesianEdge_arrowClassTarget_iff
+    (isPullbackStableArrowClass_relativeNGerbeArrows hX n)
+    (hasCospanLimits_of_isInfinityTopos hX) e
+
+/-- Every vertex of the full subcategory of relative `n`-gerbes belongs to `Gerb_n(X)`. -/
+theorem mem_unbandedGerbes_zero
+    {X : SSet.{u + 1}} [X.Quasicategory] (n : ℕ)
+    (v : (arrowClassFullSubcategory (relativeNGerbeArrows X n) : SSet.{u + 1}) _⦋0⦌) :
+    v ∈ (unbandedGerbes X n).obj (op ⦋0⦌) := by
+  have := arrowClassTarget_innerFibration (relativeNGerbeArrows X n)
+  intro a
+  rw [SSet.yonedaEquiv_symm_zero, SSet.comp_const]
+  exact isPCartesianEdge_const _ _
+
+/-- A simplex of the full subcategory of relative `n`-gerbes belongs to `Gerb_n(X)` if and only if
+each of its edges is a pullback square in `X` (HTT Notation 7.2.2.22 & Remark 7.2.2.23). -/
+theorem mem_unbandedGerbes_iff
+    {X : SSet.{u + 1}} [X.Quasicategory] (hX : IsInfinityTopos.{u, u + 1} X) (n : ℕ)
+    {m : ℕ} (s : (arrowClassFullSubcategory (relativeNGerbeArrows X n) : SSet.{u + 1}) _⦋m⦌) :
+    s ∈ (unbandedGerbes X n).obj (op ⦋m⦌) ↔
+      ∀ a : (Δ[1] : SSet.{u + 1}) ⟶ Δ[m],
+        IsLimitDiagram (arrowCoherentSquare
+          (a ≫ SSet.yonedaEquiv.symm s ≫
+            (arrowClassFullSubcategory (relativeNGerbeArrows X n)).ι)) :=
+  mem_arrowClassPullbackSubcategory_iff
+    (isPullbackStableArrowClass_relativeNGerbeArrows hX n)
+    (hasCospanLimits_of_isInfinityTopos hX) s
+
+/-- **HTT Remark 7.2.2.23**: for every `∞`-topos `X` and `n : ℕ` (in particular `n ≥ 2`), the
+target projection `Gerb_n(X) ⟶ X` from the subcategory of relative `n`-gerbes and pullback squares
+is a right fibration. -/
 theorem isRightFibration_unbandedGerbesTarget
     {X : SSet.{u + 1}} [X.Quasicategory] (hX : IsInfinityTopos.{u, u + 1} X) (n : ℕ) :
     IsRightFibration (unbandedGerbesTarget X n) :=
   isRightFibration_arrowClassPullbackTarget
     (isPullbackStableArrowClass_relativeNGerbeArrows hX n)
-    (fun p ↦ by
-      obtain ⟨q, hq, hlim⟩ := hX.connectivityAmbient.exists_isLimitDiagram (horn 2 2) p
-      refine ⟨(simplicialOvercategoryVertexEquiv p).symm ⟨q, hq⟩, ?_⟩
-      exact (isInfinityLimit_iff_isLimitDiagram p _).2 (by simpa using hlim))
+    (hasCospanLimits_of_isInfinityTopos hX)
 
 /-- **Universal `n`-gerbe step of HTT Theorem 7.2.2.26(2)**: for every `∞`-topos `X`, every
 `n : ℕ`, and every `(n + 1)`-Eilenberg–MacLane object `u : t ⟶ K` (so `t` is final and `K` is
