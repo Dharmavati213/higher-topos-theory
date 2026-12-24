@@ -2000,6 +2000,7 @@ public import HigherToposTheory.Chapter3.EnrichedModel.CylinderLocalizationEquiv
 public import HigherToposTheory.Chapter3.EnrichedModel.DerivedMonoidalLocalization
 public import HigherToposTheory.Chapter3.EnrichedModel.RestrictionQuillenEquivalence
 public import HigherToposTheory.Chapter3.EnrichedModel.TrivialFibrationArrows
+public import HigherToposTheory.Chapter4.DiagramModelStructureComparison
 public import HigherToposTheory.Chapter4.JoinMappingBridge
 public import HigherToposTheory.Chapter4.JoinMappingBridgeCylinder
 public import HigherToposTheory.Chapter4.JoinMappingBridgeStructure
