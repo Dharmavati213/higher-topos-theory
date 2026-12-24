@@ -2,6 +2,6 @@ module
 
 import HigherToposTheory
 
--- HTT 3.3.3.2
+-- CartesianClassifierSectionLimit (HTT 3.3.3.1)
 example : List Lean.Name :=
   [``HigherToposTheory.cartesianFibrationClassifiedBy_of_isCartesianEquivalence]

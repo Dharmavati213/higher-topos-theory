@@ -2,7 +2,7 @@ module
 
 import HigherToposTheory
 
--- HTT 3.3.3.1
+-- CartesianClassifierCoefficientComparison (HTT 3.3.3.1)
 example : List Lean.Name :=
   [``HigherToposTheory.cartesianClassifierPullback_rlp,
     ``HigherToposTheory.rightFibrationPointwiseEquivalence_classifierCoefficientMap,

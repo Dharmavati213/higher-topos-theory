@@ -2,7 +2,7 @@ module
 
 import HigherToposTheory
 
--- HTT 3.3.3.2
+-- CartesianClassifierLimitSections (HTT 3.3.3.2)
 example : List Lean.Name :=
   [``HigherToposTheory.MarkedSSet.categoricalEquivalences_markedMapOverPostcomp,
     ``HigherToposTheory.MarkedSSet.markedMapOverPointIso,
