@@ -200,8 +200,9 @@ In the source, Proposition 7.2.2.12 makes `Map_{X_*}(u, g)` the discrete set `En
 `φ`-compatible summand `Map^φ(K(A, n), X)` meets it exactly in the component of `id_A`. -/
 theorem rlp_monomorphisms_summandPrecompositionMap_of_existsUnique [C.Quasicategory]
     (P : π₀ (CompositionSpace f y) → Prop)
-    (hdisc : ∀ (g : ArrowShape.{u} ⟶ C) (h : sourcePoint ≫ g = sourcePoint ≫ f)
-      (c : π₀ (leftMappingSpace (sliceArrow f f rfl) (sliceArrow f g h))),
+    (hdisc : ∀ (g : ArrowShape.{u} ⟶ C) (h : sourcePoint ≫ g = sourcePoint ≫ f),
+      targetPoint ≫ g = y →
+      ∀ c : π₀ (leftMappingSpace (sliceArrow f f rfl) (sliceArrow f g h)),
       (monomorphisms SSet.{u}).rlp (terminal.from (componentSubcomplex (· = c) : SSet.{u})))
     (huniq : ∀ (g : ArrowShape.{u} ⟶ C) (h : sourcePoint ≫ g = sourcePoint ≫ f)
       (hy : targetPoint ≫ g = y), ∃! c, P (undercategoryComponentMap f y g h hy c)) :
@@ -213,13 +214,14 @@ theorem rlp_monomorphisms_summandPrecompositionMap_of_existsUnique [C.Quasicateg
     exact congrArg componentSubcomplex
       (funext fun d ↦ propext ⟨fun hd ↦ hu d hd, fun hd ↦ hd ▸ hc⟩)
   rw [hsum]
-  exact hdisc g h c
+  exact hdisc g h hy c
 
 /-- The same reduction, as a homotopy equivalence. -/
 theorem hasSimplicialHomotopyInverse_summandPrecompositionMap_of_existsUnique [C.Quasicategory]
     (P : π₀ (CompositionSpace f y) → Prop)
-    (hdisc : ∀ (g : ArrowShape.{u} ⟶ C) (h : sourcePoint ≫ g = sourcePoint ≫ f)
-      (c : π₀ (leftMappingSpace (sliceArrow f f rfl) (sliceArrow f g h))),
+    (hdisc : ∀ (g : ArrowShape.{u} ⟶ C) (h : sourcePoint ≫ g = sourcePoint ≫ f),
+      targetPoint ≫ g = y →
+      ∀ c : π₀ (leftMappingSpace (sliceArrow f f rfl) (sliceArrow f g h)),
       (monomorphisms SSet.{u}).rlp (terminal.from (componentSubcomplex (· = c) : SSet.{u})))
     (huniq : ∀ (g : ArrowShape.{u} ⟶ C) (h : sourcePoint ≫ g = sourcePoint ≫ f)
       (hy : targetPoint ≫ g = y), ∃! c, P (undercategoryComponentMap f y g h hy c)) :

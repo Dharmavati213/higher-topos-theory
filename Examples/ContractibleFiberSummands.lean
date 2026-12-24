@@ -14,7 +14,9 @@ import all LeanFormalizations.Quasicategories.JoinExtensions
 * In a contractible Kan complex (the map to the point is a trivial Kan fibration) every
   undercategory is contractible, so every vertex of it is initial. Hence for *every* arrow `f`
   and every target `y` the summand hypothesis holds for the summand of all components, and
-  precomposition with `f` is a trivial Kan fibration.
+  precomposition with `f` is a trivial Kan fibration. The same holds for the reduction
+  `rlp_monomorphisms_summandPrecompositionMap_of_existsUnique` with any union of components
+  `P` that meets the image of every undercategory mapping space over the target.
 * The nerve `coherentIso` of the walking isomorphism is such a Kan complex. Its forward edge
   `coherentIso.hom` is a non-identity equivalence: its endpoints are different vertices.
 * In every quasicategory, the identity arrow of a vertex `c` satisfies the hypothesis for the
@@ -126,7 +128,7 @@ theorem rlp_monomorphisms_summandPrecompositionMap_of_existsUnique_contractible 
     leftMappingSpace_terminal_rlp_of_isInitial _ (sliceArrow f g h)
       (isInitial_of_rlp_terminal (rlp_terminal_simplicialUndercategory hC _) (sliceArrow f f rfl))
   refine rlp_monomorphisms_summandPrecompositionMap_of_existsUnique f y _
-    (fun g h c ↦ ?_) (fun g h hy ↦ ?_)
+    (fun g h _ c ↦ ?_) (fun g h hy ↦ ?_)
   · have := subsingleton_π₀_of_rlp_terminal (hM g h)
     rw [show (· = c) = fun _ ↦ True from
       funext fun d ↦ propext ⟨fun _ ↦ trivial, fun _ ↦ Subsingleton.elim _ _⟩,
@@ -135,6 +137,30 @@ theorem rlp_monomorphisms_summandPrecompositionMap_of_existsUnique_contractible 
   · have := subsingleton_π₀_of_rlp_terminal (hM g h)
     obtain ⟨v⟩ := nonempty_of_rlp_terminal (hM g h)
     exact ⟨π₀.mk v, trivial, fun _ _ ↦ Subsingleton.elim _ _⟩
+
+/-- **Witness for the reduction with an arbitrary summand.** In a contractible quasicategory,
+for every arrow `f`, target `y` and union of components `P` that meets the image of every
+undercategory mapping space `Map_{C_{x/}}(f, g)` with `g` ending at `y`, the hypotheses of
+`rlp_monomorphisms_summandPrecompositionMap_of_existsUnique` hold for `P`. -/
+theorem rlp_monomorphisms_summandPrecompositionMap_of_existsUnique_contractible_of_exists
+    {C : SSet.{u}} [C.Quasicategory] (hC : (monomorphisms SSet.{u}).rlp (terminal.from C))
+    (f : ArrowShape.{u} ⟶ C) (y : (Δ[0] : SSet.{u}) ⟶ C) (P : π₀ (CompositionSpace f y) → Prop)
+    (hP : ∀ (g : ArrowShape.{u} ⟶ C) (h : sourcePoint ≫ g = sourcePoint ≫ f)
+      (hy : targetPoint ≫ g = y), ∃ c, P (undercategoryComponentMap f y g h hy c)) :
+    (monomorphisms SSet.{u}).rlp (summandPrecompositionMap f y P) := by
+  have hM (g : ArrowShape.{u} ⟶ C) (h : sourcePoint ≫ g = sourcePoint ≫ f) :=
+    leftMappingSpace_terminal_rlp_of_isInitial _ (sliceArrow f g h)
+      (isInitial_of_rlp_terminal (rlp_terminal_simplicialUndercategory hC _) (sliceArrow f f rfl))
+  refine rlp_monomorphisms_summandPrecompositionMap_of_existsUnique f y P
+    (fun g h _ c ↦ ?_) (fun g h hy ↦ ?_)
+  · have := subsingleton_π₀_of_rlp_terminal (hM g h)
+    rw [show (· = c) = fun _ ↦ True from
+      funext fun d ↦ propext ⟨fun _ ↦ trivial, fun _ ↦ Subsingleton.elim _ _⟩,
+      componentSubcomplex_true]
+    exact rlp_terminal_of_iso (Subcomplex.topIso _).symm (hM g h)
+  · have := subsingleton_π₀_of_rlp_terminal (hM g h)
+    obtain ⟨c, hc⟩ := hP g h hy
+    exact ⟨c, hc, fun _ _ ↦ Subsingleton.elim _ _⟩
 
 /-- The nerve of the walking isomorphism is contractible: every object of the walking
 isomorphism is initial. -/
