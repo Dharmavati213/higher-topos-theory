@@ -27,8 +27,10 @@ file proves the formal part, the clause "in particular, `Shv(C)` is an ∞-topos
 - `isTopologicalReflectiveSubcategory_and_isInfinityTopos_siteSheaves_of_isLeftExact`: both
   conclusions of HTT Proposition 6.2.2.7 from left exactness of sheafification.
 
-`HigherToposTheory.Chapter6.TopologicalLocalizations.SiteSheafToposPlus` derives left exactness from
-the remaining inputs of the printed proof.
+Left exactness of sheafification is not proved here. `TransfinitePlusSheaf` reduces it to the
+remaining inputs of the printed proof, and
+`HigherToposTheory.Chapter6.TopologicalLocalizations.SiteSheafToposPlus` states both conclusions
+under those inputs.
 -/
 
 public section
