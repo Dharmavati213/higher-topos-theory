@@ -2047,6 +2047,7 @@ public import HigherToposTheory.Chapter6.SmallLimitReduction
 public import HigherToposTheory.Chapter6.ZeroToposDisjointCoproducts
 public import HigherToposTheory.Chapter7.BaseChangeRealization
 public import HigherToposTheory.Chapter7.CellLikeFiberVsToposComparison
+public import HigherToposTheory.Chapter7.CellLikeShapeEquivalence
 public import HigherToposTheory.Chapter7.HypercompleteCompactObjects
 public import HigherToposTheory.Chapter7.HypercompletionInverseImages
 public import HigherToposTheory.Chapter7.LowDegreeNonabelianCohomologyDim
