@@ -31,9 +31,10 @@ This module proves the induction (`ClosedGermDatum.isGermEquivalence_of_isFiberP
 any class of data whose germ maps are effective epimorphisms and which is closed under the fibre
 product step (`IsFiberProductClosed`). These two inputs are explicit hypotheses here: the Book does
 not yet have the restriction functor `i^*` for paracompact (not locally compact) spaces, nor its
-left exactness, and HTT Corollary 7.1.5.5 is not yet on the Book's main branch. Whitehead's theorem
-in `spaces` (every `∞`-connective morphism of spaces is an equivalence) is a third explicit
-hypothesis `hW`.
+left exactness. The last step uses Whitehead's theorem in `spaces`
+(`IsNConnective.isIso_homMk_spaces`). `GermEffectiveEpimorphisms` derives the case `n = 0` from
+the Book's form of HTT Corollary 7.1.5.5
+(`ClosedGermDatum.isGermEquivalence_of_cellularRepresentation`).
 
 ## Main definitions and results
 
@@ -84,11 +85,10 @@ theorem isGermEquivalence_of_isFiberProductClosed {ι : Type v} {X : ι → Type
     [∀ i, TopologicalSpace (X i)]
     {F G : ∀ i, (sheavesOfSpace (ULift.{u + 1} (X i)) spaces.{u} : SSet.{u + 1}) _⦋0⦌}
     (f : ∀ i, Edge (F i) (G i)) (Y : ∀ i, Set (ULift.{u + 1} (X i)))
-    (hW : ∀ {x y : spaces.{u} _⦋0⦌} {f : Edge x y}, IsNConnective ⊤ f → IsIso (homMk f))
     (h0 : ∀ i, IsEffectiveEpimorphism (germEdge (f i) (Y i)))
     (hstep : IsFiberProductClosed fun i ↦ germEdge (f i) (Y i)) (i : ι) :
     IsGermEquivalence (f i) (Y i) :=
-  (isGermEquivalence_iff_isIso_germEdge (f i) (Y i)).2 (hstep.isIso_homMk hW h0 i)
+  (isGermEquivalence_iff_isIso_germEdge (f i) (Y i)).2 (hstep.isIso_homMk h0 i)
 
 end GermEdge
 
@@ -137,16 +137,14 @@ corollary. Suppose that
    printed proof `G = 1 ×_F 1` on a paracompact neighbourhood of `Y`, by left exactness of `i^*` and
    HTT Proposition 5.3.3.3).
 
-The hypothesis `hW` is Whitehead's theorem in `spaces` (every `∞`-connective morphism of spaces is
-an equivalence). Then for every datum in `S` the morphism `u : F ⟶ i_* G` is an equivalence on germs along `Y`, that
-is, `α_F` is a homotopy equivalence. -/
+Then for every datum in `S` the morphism `u : F ⟶ i_* G` is an equivalence on germs along `Y`,
+that is, `α_F` is a homotopy equivalence. -/
 theorem isGermEquivalence_of_isFiberProductClosed (S : Set ClosedGermDatum.{u})
-    (hW : ∀ {x y : spaces.{u} _⦋0⦌} {f : Edge x y}, IsNConnective ⊤ f → IsIso (homMk f))
     (h0 : ∀ d ∈ S, IsEffectiveEpimorphism d.α)
     (hstep : IsFiberProductClosed fun d : S ↦ d.1.α) {d : ClosedGermDatum.{u}} (hd : d ∈ S) :
     IsGermEquivalence d.u d.liftedY :=
   HigherToposTheory.isGermEquivalence_of_isFiberProductClosed (fun d : S ↦ d.1.u)
-    (fun d : S ↦ d.1.liftedY) hW (fun d ↦ h0 d.1 d.2) hstep ⟨d, hd⟩
+    (fun d : S ↦ d.1.liftedY) (fun d ↦ h0 d.1 d.2) hstep ⟨d, hd⟩
 
 end ClosedGermDatum
 

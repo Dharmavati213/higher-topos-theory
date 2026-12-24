@@ -80,4 +80,12 @@ theorem isGermEquivalence_id :
     IsGermEquivalence (Edge.id skyscraper) (movingInterval (-1 / 2)) :=
   isGermEquivalence_of_isIso (by rw [SSet.HomotopyCategory.homMk_id]; infer_instance) _
 
+/-- The fibre-product hypothesis `IsFiberProductClosed` quantifies over pairs of points of the
+sources, so it holds for any family of morphisms of spaces whose sources have no points. With
+`h0` the connectivity induction then shows that every member is an equivalence. -/
+theorem isIso_homMk_of_isEmpty {ι : Type} {a b : ι → spaces.{0} _⦋0⦌} (α : ∀ i, Edge (a i) (b i))
+    (ha : ∀ i, IsEmpty ((spaces.vertexEquiv (a i)).obj _⦋0⦌))
+    (h0 : ∀ i, IsEffectiveEpimorphism (α i)) (i : ι) : IsIso (homMk (α i)) :=
+  IsFiberProductClosed.isIso_homMk (fun i x ↦ (ha i).elim x) h0 i
+
 end HigherToposTheory.Examples.ClosedSubspaceGerms

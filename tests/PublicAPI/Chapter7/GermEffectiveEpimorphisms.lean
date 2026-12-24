@@ -11,4 +11,6 @@ example : List Lean.Name := [
   ``HigherToposTheory.ClosedGermDatum.ExtendsSectionComponents,
   ``HigherToposTheory.ClosedGermDatum.liftsSectionComponents_of_extendsSectionComponents,
   ``HigherToposTheory.ClosedGermDatum.extendsSectionComponents_mk,
-  ``HigherToposTheory.ClosedGermDatum.isGermEquivalence_of_extendsSectionComponents]
+  ``HigherToposTheory.ClosedGermDatum.isGermEquivalence_of_extendsSectionComponents,
+  ``HigherToposTheory.ClosedGermDatum.extendsSectionComponents_of_cellularRepresentation,
+  ``HigherToposTheory.ClosedGermDatum.isGermEquivalence_of_cellularRepresentation]

@@ -1,6 +1,7 @@
 module
 
 public import HigherToposTheory.Chapter7.ClosedSubspaceGerms
+public import HigherToposTheory.Chapter7.ClosedSubspaceSectionExtension
 
 import HigherToposTheory.Chapter4.Cofinality
 import HigherToposTheory.Chapter5.SpacesEdgeTransport
@@ -52,10 +53,15 @@ isomorphism of functors on homotopy categories given by the homotopy between the
 - `ClosedGermDatum.isGermEquivalence_of_liftsSectionComponents`: HTT Corollary 7.1.5.6 with the
   case `n = 0` replaced by the path-lifting condition.
 - `ClosedGermDatum.ExtendsSectionComponents`, `liftsSectionComponents_of_extendsSectionComponents`:
-  the conclusion of HTT Corollary 7.1.5.5 (as stated in Book PR #1441) implies the path-lifting
+  the conclusion of HTT Corollary 7.1.5.5 (as stated in
+  `exists_open_section_samePathComponent_of_cellularRepresentation`) implies the path-lifting
   condition; `ClosedGermDatum.extendsSectionComponents_mk` checks that it is that statement.
 - `ClosedGermDatum.isGermEquivalence_of_extendsSectionComponents`: HTT Corollary 7.1.5.6 with the
   case `n = 0` given by the conclusion of HTT Corollary 7.1.5.5.
+- `ClosedGermDatum.isGermEquivalence_of_cellularRepresentation`: HTT Corollary 7.1.5.6 for data
+  with a cellular pullback representation (`CellularClosedPullbackRepresentation`), the case
+  `n = 0` coming from `exists_open_section_samePathComponent_of_cellularRepresentation`. The only
+  remaining hypothesis is closure under fibre products.
 -/
 
 public section
@@ -413,14 +419,12 @@ theorem isEffectiveEpimorphism_germEdge {f : Edge F G} {Y : Set (ULift.{u + 1} X
 be a class of data as in the corollary. Suppose that for every datum in `S` the morphism
 `u : F ⟶ i_* G` lifts path components of sections near `Y` (the content of HTT Corollary 7.1.5.5),
 and that the maps `α_F` for data in `S` are closed under fibre products. Then for every datum in
-`S` the map `α_F : colim_{Y ⊆ U} F(U) ⟶ G(Y)` is an equivalence. The hypothesis `hW` is
-Whitehead's theorem in `spaces`. -/
+`S` the map `α_F : colim_{Y ⊆ U} F(U) ⟶ G(Y)` is an equivalence. -/
 theorem ClosedGermDatum.isGermEquivalence_of_liftsSectionComponents (S : Set ClosedGermDatum.{u})
-    (hW : ∀ {x y : spaces.{u} _⦋0⦌} {f : Edge x y}, IsNConnective ⊤ f → IsIso (homMk f))
     (h0 : ∀ d ∈ S, LiftsSectionComponents d.u d.liftedY)
     (hstep : IsFiberProductClosed fun d : S ↦ d.1.α) {d : ClosedGermDatum.{u}} (hd : d ∈ S) :
     IsGermEquivalence d.u d.liftedY :=
-  ClosedGermDatum.isGermEquivalence_of_isFiberProductClosed S hW
+  ClosedGermDatum.isGermEquivalence_of_isFiberProductClosed S
     (fun d hd ↦ isEffectiveEpimorphism_germEdge (h0 d hd)) hstep hd
 
 /-! ### HTT Corollary 7.1.5.5 as path lifting -/
@@ -464,8 +468,9 @@ abbrev incl (d : ClosedGermDatum.{u}) : C(ULift.{u + 1} d.Y, ULift.{u + 1} d.X) 
 [HTT Corollary 7.1.5.5](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=725) for a datum:
 every global section `η₀` of `G` is, up to a path, the image under `u` of a section `η ∈ F(U)` on
 an open neighbourhood `U` of `Y`. Here `(i_* G)(U) = G(i⁻¹ U) = G(Y)`. This is
-the statement of `exists_open_section_samePathComponent_of_cellularRepresentation` in Book PR
-#1441, which derives it from HTT Corollary 7.1.4.4 and Proposition 7.1.5.1. -/
+the conclusion of `exists_open_section_samePathComponent_of_cellularRepresentation`, which derives
+it from a cellular pullback representation of `(F, G, u)` (the input that HTT Corollary 7.1.4.4 and
+Proposition 7.1.5.1 provide in the printed proof). -/
 @[expose] def ExtendsSectionComponents (d : ClosedGermDatum.{u}) : Prop :=
   ∀ η₀ : (sheafSections d.G ⊤) _⦋0⦌,
     ∃ (U : Opens (ULift.{u + 1} d.X)) (hpre : preimageOpens d.incl U = ⊤)
@@ -526,7 +531,7 @@ theorem liftsSectionComponents_of_extendsSectionComponents (d : ClosedGermDatum.
   exact hnat
 
 /-- The conclusion of `exists_open_section_samePathComponent_of_cellularRepresentation` (HTT
-Corollary 7.1.5.5 in Book PR #1441), stated verbatim for its variables, is the condition
+Corollary 7.1.5.5), stated verbatim for its variables, is the condition
 `ExtendsSectionComponents` for the corresponding datum. -/
 theorem extendsSectionComponents_mk {X : Type u} [TopologicalSpace X] [T2Space X]
     [ParacompactSpace X] {Y : Set X} (hY : IsClosed Y)
@@ -554,14 +559,35 @@ theorem extendsSectionComponents_mk {X : Type u} [TopologicalSpace X] [T2Space X
 class of data as in the corollary. Suppose that every datum in `S` satisfies the conclusion of HTT
 Corollary 7.1.5.5 (`ExtendsSectionComponents`) and that the maps `α_F` for data in `S` are closed
 under fibre products. Then for every datum in `S` the map `α_F : colim_{Y ⊆ U} F(U) ⟶ G(Y)` is an
-equivalence. The hypothesis `hW` is Whitehead's theorem in `spaces`. -/
+equivalence. -/
 theorem isGermEquivalence_of_extendsSectionComponents (S : Set ClosedGermDatum.{u})
-    (hW : ∀ {x y : spaces.{u} _⦋0⦌} {f : Edge x y}, IsNConnective ⊤ f → IsIso (homMk f))
     (h0 : ∀ d ∈ S, d.ExtendsSectionComponents)
     (hstep : IsFiberProductClosed fun d : S ↦ d.1.α) {d : ClosedGermDatum.{u}} (hd : d ∈ S) :
     IsGermEquivalence d.u d.liftedY :=
-  isGermEquivalence_of_liftsSectionComponents S hW
+  isGermEquivalence_of_liftsSectionComponents S
     (fun d hd ↦ d.liftsSectionComponents_of_extendsSectionComponents (h0 d hd)) hstep hd
+
+/-- A datum with a cellular pullback representation satisfies the conclusion of HTT Corollary
+7.1.5.5, by `exists_open_section_samePathComponent_of_cellularRepresentation`. -/
+theorem extendsSectionComponents_of_cellularRepresentation (d : ClosedGermDatum.{u})
+    (R : CellularClosedPullbackRepresentation (X := TopCat.of d.X) d.isClosed d.F d.G d.u) :
+    d.ExtendsSectionComponents :=
+  extendsSectionComponents_mk (X := d.X) (Y := d.Y) d.isClosed (F := d.F) (iStarF := d.G)
+    (r := d.u) (exists_open_section_samePathComponent_of_cellularRepresentation
+      (X := TopCat.of d.X) d.isClosed R)
+
+/-- **HTT Corollary 7.1.5.6 for data with a cellular pullback representation.** Let `S` be a class
+of data as in the corollary. Suppose that every datum in `S` has a cellular pullback representation
+(`CellularClosedPullbackRepresentation`, the hypothesis of the Book's form of HTT Corollary 7.1.5.5)
+and that the maps `α_F` for data in `S` are closed under fibre products. Then for every datum in
+`S` the map `α_F : colim_{Y ⊆ U} F(U) ⟶ G(Y)` is an equivalence. -/
+theorem isGermEquivalence_of_cellularRepresentation (S : Set ClosedGermDatum.{u})
+    (h0 : ∀ d ∈ S,
+      Nonempty (CellularClosedPullbackRepresentation (X := TopCat.of d.X) d.isClosed d.F d.G d.u))
+    (hstep : IsFiberProductClosed fun d : S ↦ d.1.α) {d : ClosedGermDatum.{u}} (hd : d ∈ S) :
+    IsGermEquivalence d.u d.liftedY :=
+  isGermEquivalence_of_extendsSectionComponents S
+    (fun d hd ↦ d.extendsSectionComponents_of_cellularRepresentation (h0 d hd).some) hstep hd
 
 end ClosedGermDatum
 

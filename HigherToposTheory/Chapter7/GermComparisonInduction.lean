@@ -3,6 +3,7 @@ module
 public import HigherToposTheory.Chapter7.SpacesConnectivityInduction
 
 import HigherToposTheory.Chapter7.HypercompleteSheaves
+import HigherToposTheory.Chapter7.InfinityToposPoints
 
 /-!
 # Connectivity induction for families of comparison maps
@@ -26,8 +27,8 @@ of morphisms of spaces indexed by an arbitrary type. Suppose that
    index `j`.
 
 Then every `α i` is `n`-connective for every `n` (`IsFiberProductClosed.isNConnective`), hence an
-equivalence because `spaces` is hypercomplete (`IsFiberProductClosed.isIso_homMk`, which takes
-Whitehead's theorem in `spaces` as the explicit hypothesis `hW`).
+equivalence by Whitehead's theorem in `spaces` (`IsFiberProductClosed.isIso_homMk`, using
+`IsNConnective.isIso_homMk_spaces`).
 
 ## Main results
 
@@ -62,7 +63,7 @@ whose `(0, 0)`-edge `f₀` is equivalent, as an arrow, to `α j` for some index 
 In the proof of [HTT Corollary 7.1.5.6](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=726)
 the edge `f₀` is the map of fibre products `* ×_{colim F} * ⟶ * ×_{(i^* F)(Y)} *` and `j`
 corresponds to the sheaf `G = 1 ×_F 1`. -/
-def IsFiberProductClosed (α : ∀ i, Edge (a i) (b i)) : Prop :=
+@[expose] def IsFiberProductClosed (α : ∀ i, Edge (a i) (b i)) : Prop :=
   ∀ (i : ι) (x x' : (spaces.vertexEquiv (a i)).obj _⦋0⦌),
     ∃ (K : ((Δ[1] : SSet.{u + 1}) ⊗ Δ[1]) ⊗ Δ[1] ⟶ spaces.{u})
       (a' b' : spaces.{u} _⦋0⦌) (f' : Edge a' b')
@@ -114,13 +115,11 @@ which is closed under fibre products and consists of effective epimorphisms is a
 is the formal structure of the proof of
 [HTT Corollary 7.1.5.6](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=726).
 
-The hypothesis `hW` is Whitehead's theorem in `spaces` (every `∞`-connective morphism of spaces is
-an equivalence), taken in the form in which it is stated elsewhere in the Book. -/
-theorem isIso_homMk
-    (hW : ∀ {x y : spaces.{u} _⦋0⦌} {f : Edge x y}, IsNConnective ⊤ f → IsIso (homMk f))
-    (hα : IsFiberProductClosed α) (h0 : ∀ i, IsEffectiveEpimorphism (α i))
+The last step is Whitehead's theorem in `spaces` (`IsNConnective.isIso_homMk_spaces`): an
+`∞`-connective morphism of spaces is an equivalence. -/
+theorem isIso_homMk (hα : IsFiberProductClosed α) (h0 : ∀ i, IsEffectiveEpimorphism (α i))
     (i : ι) : IsIso (homMk (α i)) :=
-  hW (isNConnective_top_iff.2 fun n ↦ hα.isNConnective h0 n i)
+  (isNConnective_top_iff.2 fun n ↦ hα.isNConnective h0 n i).isIso_homMk_spaces
 
 end IsFiberProductClosed
 
