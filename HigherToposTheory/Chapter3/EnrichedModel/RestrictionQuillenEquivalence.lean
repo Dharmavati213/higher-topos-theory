@@ -133,7 +133,7 @@ theorem homEquiv_unitCounit_comp (X : A) {Y : A} (g : X ⟶ Y) :
     T.homEquiv X (𝟙_ V) Y (T.unitCounit X ≫ g) = eHomEquiv V g := by
   rw [homEquiv_naturality, unitCounit, Equiv.apply_symm_apply]
   change eHomEquiv V (𝟙 X) ≫ eHomWhiskerLeft V X g = _
-  rw [← element_postcomp, Category.id_comp]
+  rw [← eHomEquiv_comp_eHomWhiskerLeft, Category.id_comp]
 
 instance (X : A) : IsIso (T.unitCounit X) := by
   apply isIso_of_coyoneda_map_bijective
@@ -195,7 +195,7 @@ theorem pointMap_naturality {K K' : EnrichedFunctorCategory V D A} (α : K ⟶ K
     (w : 𝟙_ V ⟶ (a ⟶[V] b)) :
     pointMap K w ≫ component α b = component α a ≫ pointMap K' w := by
   apply (eHomEquiv V).injective
-  rw [EnrichedTensors.element_postcomp, EnrichedTensors.element_precomp, eHomEquiv_pointMap,
+  rw [eHomEquiv_comp_eHomWhiskerLeft, eHomEquiv_comp_eHomWhiskerRight, eHomEquiv_pointMap,
     eHomEquiv_pointMap, Category.assoc, Category.assoc, component_naturality]
 
 variable (T : EnrichedTensors V A)
