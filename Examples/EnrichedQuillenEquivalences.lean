@@ -8,11 +8,10 @@ import HigherToposTheory.Chapter3.SquareZeroCofibrancyModel
 
 Let `D` be the category of simplicial sets with the monomorphisms as cofibrations and with all maps
 as weak equivalences, and let `C` be the category of simplicial sets with the Kan–Quillen model
-structure. The identity is a simplicial right Quillen functor `D ⥤ C`. It gives weak
-equivalences on the mapping spaces of bifibrant objects, since the fibrant objects of `D`
-are contractible Kan complexes. By HTT A.3.1.10 it is not a weak equivalence `D° ⥤ C°`,
-because the identity adjunction is not a Quillen equivalence. Nor does it become an equivalence
-of categories enriched in the homotopy category of simplicial sets.
+structure. The identity is a simplicial right Quillen functor `D ⥤ C`. Its maps on the mapping
+spaces of bifibrant objects are identities, hence weak equivalences. By HTT A.3.1.10 it is not a
+weak equivalence `D° ⥤ C°`, because the identity adjunction is not a Quillen equivalence. Nor does
+it become an equivalence of categories enriched in the homotopy category of simplicial sets.
 
 By contrast, the identity Quillen equivalence of the Kan–Quillen model structure restricts to an
 equivalence of such enriched categories of bifibrant simplicial sets.
