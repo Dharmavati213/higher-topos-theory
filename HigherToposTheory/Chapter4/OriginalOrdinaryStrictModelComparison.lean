@@ -27,6 +27,8 @@ HTT Corollary 4.2.4.8. For the injective model, the projective source
 is sent through enriched injective fibrant replacement. Evaluation of the
 replacement maps gives paths whose projections are the two restrictions.
 The diagonal section makes both projections categorical equivalences.
+
+Ported from Book PR #1343 (box A), adapted to `main`.
 -/
 
 public section

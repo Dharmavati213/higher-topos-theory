@@ -11,6 +11,8 @@ import all HigherToposTheory.Chapter4.DiscreteIndexEnrichedDiagrams
 
 Restriction identifies the native lifting classes with the ordinary ones:
 both test against cofibrations that are weak equivalences at every object.
+
+Ported from Book PR #1343 (box A).
 -/
 
 public section

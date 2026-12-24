@@ -27,6 +27,8 @@ strict cone and finitely many further bifibrant objects. The reduction is
 * `exists_small_colimitDiagram_of_smallFullProjectiveColimitNerveTest`,
   `exists_small_limitDiagram_of_smallFullInjectiveLimitNerveTest`: the two
   halves of Corollary 4.2.4.8 from the reduced tests.
+
+Ported from Book PR #1343 (box A).
 -/
 
 public section

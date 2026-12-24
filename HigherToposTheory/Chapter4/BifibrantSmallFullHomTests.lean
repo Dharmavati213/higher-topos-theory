@@ -15,6 +15,8 @@ import all HigherToposTheory.Chapter4.OrdinaryStrictEnrichedCocone
 Read the Hom cones off the whole ordinary join extensions. This identifies
 both the base diagram and the actual legs, including the transports coming
 from shrinking the vertex set in the proof of HTT Corollary 4.2.4.8.
+
+Ported from Book PR #1343 (box A).
 -/
 
 public section

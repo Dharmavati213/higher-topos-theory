@@ -11,6 +11,8 @@ The inputs are strict representatives of diagrams and preservation of the
 universal property by the coherent nerve. The proof constructs the model-category
 cones using replacement at the apex. Cofinal or coinitial restriction then
 recovers cones on the supplied diagrams with literal base equations.
+
+Ported from Book PR #1343 (box A).
 -/
 
 public section

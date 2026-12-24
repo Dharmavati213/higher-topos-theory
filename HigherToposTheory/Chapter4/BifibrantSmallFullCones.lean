@@ -15,6 +15,8 @@ import all HigherToposTheory.Chapter2.CoherentNerveRightMappingUniverse
 
 The strict enriched left cone on the lifted ordinary legs, restricted to the
 original index, recovers the actual ordinary cone in the bifibrant nerve.
+
+Ported from Book PR #1343 (box A).
 -/
 
 public section

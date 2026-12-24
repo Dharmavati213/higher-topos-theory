@@ -22,6 +22,8 @@ allows arbitrary `C`-chunks. [Hub erratum #3400](https://github.com/higher-categ
 gives the paper counterexample to the printed arbitrary-index, arbitrary-chunk
 scope of Proposition 4.2.4.4 and Corollary A.3.4.14. The separate Lean check
 of the counterexample covers the finite component-action obstruction.
+
+Ported from Book PR #1343 (box A), adapted to `main`.
 -/
 
 public section

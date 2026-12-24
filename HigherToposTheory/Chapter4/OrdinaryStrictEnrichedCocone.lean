@@ -23,6 +23,8 @@ regarded through the discrete simplicial enrichment of `I`.
   comparison of the ordinary nerve of `I` with the coherent nerve of the
   discrete enrichment, is the ordinary nerve of the cone extension of `c`
   followed by `ordinaryToSimplicialNerve C`.
+
+Ported from Book PR #1343 (box A).
 -/
 
 public section

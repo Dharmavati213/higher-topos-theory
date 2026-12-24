@@ -14,6 +14,8 @@ The actual left cone of an ordinary diagram is the restriction of the
 strict enriched cone with the same legs. To compare the joined maps we first
 use the universal ordinary cone in the discretely enriched left join, then
 postcompose by the enriched ordinary cone extension.
+
+Ported from Book PR #1343 (box A).
 -/
 
 public section

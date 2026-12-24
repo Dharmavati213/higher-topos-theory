@@ -16,6 +16,8 @@ import HigherToposTheory.Chapter4.PointedSpacesSmallPullback
 The cofinal nerve of HTT Proposition 4.2.3.14 can be chosen with a small
 ordinary indexing category even when the diagram is given in a larger simplicial
 universe. The transport uses the actual cone inclusions in both variances.
+
+Ported from Book PR #1343 (box A).
 -/
 
 public section

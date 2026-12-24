@@ -11,6 +11,8 @@ Precomposition into `Two` gives an injectively fibrant diagram on the
 opposite span and an actual homotopy limit cone. Use this very cone as
 input to the covariant test. Evaluating at identities detects the moving
 point selection after each of the two tests.
+
+Ported from Book PR #1343 (box A), adapted to `main`.
 -/
 
 open CategoryTheory Category EnrichedOrdinaryCategory HomotopicalAlgebra Limits

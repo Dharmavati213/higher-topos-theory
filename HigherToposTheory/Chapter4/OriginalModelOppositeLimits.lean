@@ -14,6 +14,8 @@ For the limit half of Corollary 4.2.4.8 it suffices to recognize colimits
 on the actual opposite of each small full lift. Neither the converse
 implication nor a model structure on the opposite of the ambient model
 category is required.
+
+Ported from Book PR #1343 (box A).
 -/
 
 public section

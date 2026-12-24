@@ -34,6 +34,8 @@ Given these tests, the file proves the colimit and limit halves of
 Corollary 4.2.4.8 for every simplicial set `K` with small simplices. It
 also proves the per-ordinary-index forms, which are the shape used by the
 `Cat∞` small-colimit transfer.
+
+Ported from Book PR #1343 (box A).
 -/
 
 public section

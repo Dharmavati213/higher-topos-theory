@@ -16,6 +16,8 @@ import all LeanFormalizations.Quasicategories.SimplicialJoinQuasicategory
 A categorical equivalence of diagram categories supplies an isomorphism class
 representative of the original diagram. The following transports recover actual
 cones with exactly the desired base, including after a change of target.
+
+Ported from Book PR #1343 (box A).
 -/
 
 public section

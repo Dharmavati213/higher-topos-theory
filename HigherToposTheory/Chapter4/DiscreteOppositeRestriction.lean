@@ -18,6 +18,8 @@ opposite. To apply ordinary diagram restriction in Corollary 4.2.4.8 we
 first change the index, on all simplices, to the discrete enrichment of
 the ordinary opposite. For limits the native presheaf is already on the
 opposite cone, so its domain is the double enriched opposite.
+
+Ported from Book PR #1343 (box A).
 -/
 
 public section

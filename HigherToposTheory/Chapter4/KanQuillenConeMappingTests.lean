@@ -19,6 +19,8 @@ For the ordinary-index step of HTT Corollary 4.2.4.8, apply the derived
 cone tests in the projective and injective models built from the given
 generators. The conclusions are homotopy limits of the actual Hom cones
 (Remark A.3.3.13), not yet claims about their coherent nerves.
+
+Ported from Book PR #1343 (box A), adapted to `main`.
 -/
 
 public section

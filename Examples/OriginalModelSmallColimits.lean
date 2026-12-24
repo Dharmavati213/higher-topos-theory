@@ -18,6 +18,8 @@ Moving inputs for the ordinary-index form of HTT Corollary 4.2.4.8.
   input of the limit test.
 * The actual absolute marked model of `Cat∞` meets the remaining hypotheses,
   so under the two tests for that model `Cat∞` has small colimits and limits.
+
+Ported from Book PR #1343 (box A).
 -/
 
 open CategoryTheory HomotopicalAlgebra Limits MorphismProperty SSet

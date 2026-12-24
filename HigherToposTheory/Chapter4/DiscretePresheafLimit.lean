@@ -10,6 +10,8 @@ import HigherToposTheory.Chapter1.GeometricKanComparison
 The ordinary restriction of a native presheaf uses the original index arrows.
 The strict enriched limit represents the ordinary compatible families, with
 the same projections on the original objects.
+
+Ported from Book PR #1343 (box A).
 -/
 
 public section

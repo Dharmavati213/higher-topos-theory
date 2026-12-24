@@ -14,6 +14,8 @@ The homotopy-limit tests in HTT Remark A.3.3.13 use the actual enriched maps
 induced by the legs of the supplied cone. Right Quillen functors carry an
 injectively fibrant ordinary diagram and its corresponding comparison into the
 limit to an injectively fibrant diagram and a comparison into its limit.
+
+Ported from Book PR #1343 (box A), adapted to `main`.
 -/
 
 public section

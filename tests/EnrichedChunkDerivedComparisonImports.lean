@@ -2,6 +2,10 @@ module
 
 import HigherToposTheory
 
+/-!
+Ported from Book PR #1343 (box A).
+-/
+
 open HigherToposTheory.StrictSimplicialDiagrams
 
 example : List Lean.Name :=

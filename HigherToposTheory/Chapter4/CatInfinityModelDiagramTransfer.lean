@@ -9,6 +9,8 @@ public import HigherToposTheory.Chapter4.ModelCategorySmallDiagramCones
 
 Colimits and limits on lifted ordinary nerves of the actual absolute marked
 model give the corresponding cones on the supplied small Cat∞ diagrams.
+
+Ported from Book PR #1343 (box A).
 -/
 
 public section
