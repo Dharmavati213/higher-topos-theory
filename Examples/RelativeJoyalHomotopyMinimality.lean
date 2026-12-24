@@ -13,6 +13,9 @@ relative homotopy between any two maps `B ⟶ T` with the same restriction along
 such homotopies into `isHomotopicRelOver_of_relativeLeftHomotopy`.
 
 * `n = 0`: the two distinct vertices of `coherentIso` (empty boundary).
+* Consequently the minimal model of `coherentIso` does not contain both vertices
+  (`eq_of_relativeLeftHomotopy_of_range_le_minimalModel`).
+* Contrast: the two vertices of `N([1])` admit no raw Joyal homotopy relative to `∂Δ⁰`.
 * `n = 1`: in the simplicial set `labels` of Boolean labels on edges, two distinct edges of
   `Δ¹` with the same nonempty boundary `∂Δ¹`. The labelling `labels` and the edges follow the
   native control on Hub #4091.
@@ -67,6 +70,49 @@ example : SSet.yonedaEquiv.symm coherentIso.x₀.{u} ≠ SSet.yonedaEquiv.symm c
   exact isHomotopicRelBoundary_of_relativeLeftHomotopy
     (relativeLeftHomotopy_of_rlp coherentIso.rlp_terminal_from rfl
       (boundary_zero_hom_ext _ _))
+
+/-- The minimal model of `coherentIso` cannot contain both vertices: they would be Joyal
+homotopic relative to `∂Δ⁰` and hence equal. -/
+example :
+    let : InnerFibration (terminal.from coherentIso.{u}) :=
+      (quasicategory_iff_innerFibration _).1 inferInstance
+    ¬(Subcomplex.range (SSet.yonedaEquiv.symm coherentIso.x₀.{u}) ≤
+        minimalModel (terminal.from coherentIso.{u}) ∧
+      Subcomplex.range (SSet.yonedaEquiv.symm coherentIso.x₁.{u}) ≤
+        minimalModel (terminal.from coherentIso.{u})) := by
+  intro _ ⟨h₀, h₁⟩
+  apply coherentIso_x₀_ne_x₁
+  apply SSet.yonedaEquiv.symm.injective
+  exact eq_of_relativeLeftHomotopy_of_range_le_minimalModel
+    (relativeLeftHomotopy_of_rlp coherentIso.rlp_terminal_from rfl
+      (boundary_zero_hom_ext _ _)) h₀ h₁
+
+/-! ### Contrast: the two vertices of `N([1])` -/
+
+/-- The vertex `k` of the nerve of `[1] = Fin 2`, as a map from `Δ⁰`. -/
+abbrev arrowVertex (k : Fin 2) : (Δ[0] : SSet.{0}) ⟶ nerve (Fin 2) :=
+  SSet.yonedaEquiv.symm (nerveEquiv.symm k)
+
+/-- The endpoints of the walking arrow `N([1])` admit no raw Joyal homotopy relative to `∂Δ⁰`:
+by `isHomotopicRelBoundary_of_relativeLeftHomotopy`, the vertex edge of the resulting cylinder
+would have an inverse `1 ⟶ 0` in `[1]`. -/
+example : ¬CoherentBoundaryHomotopy.RelativeLeftHomotopy SSet.categoricalEquivalences
+    (boundary 0).ι ((boundary 0).ι ≫ arrowVertex 0) (arrowVertex 0) (arrowVertex 1) := by
+  intro h
+  obtain ⟨F, h₀, h₁, -, hinv⟩ :=
+    (isHomotopicRelOver_iff_of_isTerminal _ terminalIsTerminal _ _ _ _ _).1
+      (isHomotopicRelBoundary_of_relativeLeftHomotopy h)
+  let b : (Δ[0] : SSet.{0}) _⦋0⦌ := stdSimplex.obj₀Equiv.symm 0
+  obtain ⟨⟨inv, -, -⟩⟩ := hinv b
+  have hs : (nerve (Fin 2)).δ 1 (cylinderEdge F b) = nerveEquiv.symm 0 := by
+    rw [cylinderEdge_src, h₀]
+    rfl
+  have ht : (nerve (Fin 2)).δ 0 (cylinderEdge F b) = nerveEquiv.symm 1 := by
+    rw [cylinderEdge_tgt, h₁]
+    rfl
+  rw [hs, ht] at inv
+  obtain ⟨f, -⟩ := nerve.edgeMk_surjective inv
+  exact absurd (leOfHom f) (by decide)
 
 /-! ### `n = 1`: two edges of `labels` with the same boundary -/
 
