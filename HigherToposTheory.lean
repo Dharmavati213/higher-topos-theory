@@ -2068,6 +2068,7 @@ public import HigherToposTheory.Chapter5.RelativeUndercategorySections
 public import HigherToposTheory.Chapter5.SaturatedUndercategories
 public import HigherToposTheory.Chapter5.TruncationFunctorPresentability
 public import HigherToposTheory.Chapter5.TruncationLeftAdjoints
+public import HigherToposTheory.Chapter6.AccessibleInvertedObjects
 public import HigherToposTheory.Chapter6.ArrowClassPullbacks
 public import HigherToposTheory.Chapter6.CartesianSectionsColimitFormula
 public import HigherToposTheory.Chapter6.CatInfinityStrictLimits
@@ -2105,6 +2106,7 @@ public import HigherToposTheory.Chapter7.CellLikeFiberVsToposComparison
 public import HigherToposTheory.Chapter7.CellLikeShapeEquivalence
 public import HigherToposTheory.Chapter7.ClosedSubtoposFiberProduct
 public import HigherToposTheory.Chapter7.CoherentNerveMonomorphisms
+public import HigherToposTheory.Chapter7.ConnectiveMorphismsAccessible
 public import HigherToposTheory.Chapter7.CoproductHomotopyDimension
 public import HigherToposTheory.Chapter7.FilteredDiagonalBaseChange
 public import HigherToposTheory.Chapter7.GeometricMorphismClasses
