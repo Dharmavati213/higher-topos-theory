@@ -18,6 +18,7 @@ public import HigherToposTheory.Chapter5.JoyalHomotopyPullbacks
 public import HigherToposTheory.Chapter6.UniversalColimits
 public import HigherToposTheory.Chapter6.LeftExactLocalizations.LocalizationLimitReflection
 public import HigherToposTheory.Chapter6.LeftExactLocalizations.TargetLimits
+public import HigherToposTheory.Chapter7.BasisSheafEquivalence
 public import HigherToposTheory.Chapter2.JoyalModelCategory
 public import HigherToposTheory.Chapter4.FunctorSimplicialSetEquivalences
 
@@ -116,17 +117,6 @@ theorem isLeftExact_of_categoricalEquivalences {X Y : SSet.{v}}
       ((categoricalEquivalences_op_iff F).2 hF))
 
 /-! ### Invariance of `IsInfinityTopos` under categorical equivalences -/
-
-theorem IsKappaContinuousOfSize.of_areHomotopic {C D : SSet.{w}} {F G : C ⟶ D}
-    {κ : Cardinal.{u}} (hF : IsKappaContinuousOfSize F κ) (h : AreHomotopic F G) :
-    IsKappaContinuousOfSize G κ where
-  sourceQuasicategory := hF.sourceQuasicategory
-  targetQuasicategory := hF.targetQuasicategory
-  isRegular := hF.isRegular
-  exists_colimit hK d := hF.exists_colimit hK d
-  preserves_colimit hK c hc := by
-    let := hF.targetQuasicategory
-    exact (isColimitDiagram_iff_of_areHomotopic (h.comp_left c)).1 (hF.preserves_colimit hK c hc)
 
 /-! ### Limits and colimits in ∞-topoi (at ambient level `u + 1`) -/
 
