@@ -2083,6 +2083,7 @@ public import HigherToposTheory.Chapter6.CoproductDiagramLegs
 public import HigherToposTheory.Chapter6.DiscreteEssentialImageLevelShift
 public import HigherToposTheory.Chapter6.EdgeClassesInHomotopyCategory
 public import HigherToposTheory.Chapter6.ElementaryToposCartesianClosed
+public import HigherToposTheory.Chapter6.EtaleToposSubcategory
 public import HigherToposTheory.Chapter6.FactorizationFamilies
 public import HigherToposTheory.Chapter6.FilteredToposCartesianSections
 public import HigherToposTheory.Chapter6.FilteredToposCartesianSections.CofinalRightKan
