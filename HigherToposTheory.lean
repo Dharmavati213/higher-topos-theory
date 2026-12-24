@@ -2526,6 +2526,7 @@ public import HigherToposTheory.Chapter7.SpacesSphereHomotopyGroupsDetermined
 public import HigherToposTheory.Chapter7.SphereComultiplication
 public import HigherToposTheory.Chapter7.SphereHomotopyGroupObjects
 public import HigherToposTheory.Chapter7.ToposCohomologyGroups
+public import HigherToposTheory.Chapter7.ToposShape.HypercompletionTruncatedTests
 public import HigherToposTheory.Chapter7.ToposShape.TrivialShape
 public import HigherToposTheory.Foundations.EilenbergMacLaneComparison
 public import HigherToposTheory.Foundations.GroupObjectDescent
