@@ -53,8 +53,10 @@ The two inputs are hypotheses here, and both are claims proved in the printed te
 * `hGcoprod`: `G` carries coproducts of `X` to coproducts in `Shv≤n−1(C)`, in the weak sense that
   maps out of the summands extend (existence only, no uniqueness). Printed p. 647: "`X₀` is stable
   under small coproducts in `Shv≤n−1(C)`", proved from disjoint coproducts (Lemma 6.1.5.1),
-  universality of colimits, `G(∅)` initial and HTT Lemma 6.2.4.4. The coherent version of that
-  argument is the second handoff of Hub #3949; it is not formalized.
+  universality of colimits, `G(∅)` initial and HTT Lemma 6.2.4.4. It is proved, for disjoint
+  coproducts in `X` (hypothesis (iii) of the printed proposition), in
+  `HigherToposTheory.Chapter6.NToposCoproductStability`
+  (`SiteSheaves.exists_comp_eq_of_isCoproductDiagram`).
 
 The existence of the small coproduct in `X` is not assumed: it comes from `hColim`.
 -/
