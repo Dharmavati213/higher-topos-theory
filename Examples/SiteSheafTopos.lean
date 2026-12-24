@@ -2,6 +2,7 @@ module
 
 import HigherToposTheory.Chapter6.TopologicalLocalizations.SiteSheafTopos
 import HigherToposTheory.Chapter6.TopologicalLocalizations.SiteSheafToposPlus
+import HigherToposTheory.Chapter6.TopologicalLocalizations.PlusUnitFactorization
 import HigherToposTheory.Chapter6.TopologicalLocalizations.SiteSheavesComparison
 import HigherToposTheory.Chapter6.GrothendieckSiteSheaves
 import HigherToposTheory.Chapter7.ReflectiveTopos
@@ -83,5 +84,23 @@ theorem plusUnitFactors_trivial :
     PlusUnitFactors (trivialInfinityGrothendieckTopology C) :=
   plusFiller_iff_plusUnitFactors.1
     (plusFiller_of_plusInvertsCoveringMonos plusInvertsCoveringMonos_trivial)
+
+/-- The general factorization `CoveringSievePlus.plusUnitFactors`, which holds for every topology,
+at the trivial topology. It agrees with `plusUnitFactors_trivial`, which is proved from the special
+fact that the covering monomorphisms are equivalences. -/
+theorem plusUnitFactors_trivial_of_general :
+    PlusUnitFactors (trivialInfinityGrothendieckTopology C) :=
+  CoveringSievePlus.plusUnitFactors _
+
+/-- For the trivial topology, the general reduction of HTT Proposition 6.2.2.7 needs only the
+stability of the transfinite plus construction. -/
+theorem trivial_of_exists_plusStable
+    (h : ∃ κ : Cardinal.{u}, PlusStable (trivialInfinityGrothendieckTopology C) κ) :
+    IsTopologicalReflectiveSubcategory.{u + 1, u}
+        (siteSheafProperty (trivialInfinityGrothendieckTopology C)) ∧
+      IsInfinityTopos.{u, u + 1}
+        (siteSheaves (trivialInfinityGrothendieckTopology C) : SSet.{u + 1}) :=
+  CoveringSievePlus.isTopologicalReflectiveSubcategory_and_isInfinityTopos_siteSheaves_of_exists_plusStable
+    _ h
 
 end HigherToposTheory.Examples.SiteSheafTopos

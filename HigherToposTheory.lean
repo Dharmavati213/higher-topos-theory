@@ -2018,3 +2018,4 @@ public import HigherToposTheory.Chapter6.TopologicalLocalizations.SiteSheafTopos
 public import HigherToposTheory.Chapter6.TopologicalLocalizations.SiteSheafToposPlus
 public import HigherToposTheory.Chapter6.TopologicalLocalizations.PlusUnitPointwise
 public import HigherToposTheory.Chapter6.TopologicalLocalizations.PlusProjectionYoneda
+public import HigherToposTheory.Chapter6.TopologicalLocalizations.PlusUnitFactorization
