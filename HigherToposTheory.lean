@@ -2021,6 +2021,7 @@ public import HigherToposTheory.Chapter5.FreeCocompletionTransitivity
 public import HigherToposTheory.Chapter5.HomotopyPullbackColimits
 public import HigherToposTheory.Chapter5.IndCanonicalRepresentative
 public import HigherToposTheory.Chapter5.IndObjectCharacterizations
+public import HigherToposTheory.Chapter5.KappaRightExactFilteredColimits
 public import HigherToposTheory.Chapter5.LimitClosedSectionCategories
 public import HigherToposTheory.Chapter5.PresentableSectionLocalization
 public import HigherToposTheory.Chapter5.PresheafRepresentableExtension
