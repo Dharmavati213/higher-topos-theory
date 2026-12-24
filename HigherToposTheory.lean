@@ -1245,6 +1245,7 @@ public import HigherToposTheory.Chapter4.RelativeColimitMappingFibers
 public import HigherToposTheory.Chapter6.CartesianSectionRelativeColimits
 public import HigherToposTheory.Chapter6.CartesianConeTransport
 public import HigherToposTheory.Chapter6.CartesianSectionColimitComparison
+public import HigherToposTheory.Chapter6.CartesianSectionColimitBaseChange
 public import HigherToposTheory.Chapter4.LeftFibrationRelativeColimits
 public import HigherToposTheory.Chapter4.LeftFibrationColimitCones
 public import HigherToposTheory.Chapter5.RightExactHInitial
