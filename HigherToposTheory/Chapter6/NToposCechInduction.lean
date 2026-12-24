@@ -1,0 +1,491 @@
+module
+
+public import HigherToposTheory.Chapter6.LeftExactDetection
+public import HigherToposTheory.Chapter5.Presheaves
+public import HigherToposTheory.Chapter6.FiniteLimitStableSubcategories
+public import HigherToposTheory.Chapter6.GroupoidObjects
+public import HigherToposTheory.Chapter6.EfficientGroupoidRelations
+import all HigherToposTheory.Chapter6.SimplicialObjectFaceSquare
+import HigherToposTheory.Chapter6.LeftExactLocalizations.LocalizationLimitReflection
+import all HigherToposTheory.Chapter6.UniversalColimits
+import HigherToposTheory.Chapter2.SliceEquivalences
+import HigherToposTheory.Chapter2.CartesianOvercategories
+import HigherToposTheory.Chapter6.LeftExactLocalizations.Forward
+import LeanFormalizations.Quasicategories.CylinderEndpointInnerFibration
+import HigherToposTheory.Chapter2.RelativeOvercategories
+import LeanFormalizations.Quasicategories.EquivalenceCoreCategoricalEquivalence
+import LeanFormalizations.Quasicategories.CategoricalInverses
+import HigherToposTheory.Chapter5.PresheafRecognition
+import all HigherToposTheory.Chapter6.SubterminalPresheaves
+
+/-!
+# Čech induction toward HTT Proposition 6.4.3.6
+-/
+
+public section
+
+open CategoryTheory Limits MonoidalCategory MonoidalClosed Opposite SSet
+open CategoryTheory.CartesianMonoidalCategory (lift)
+open LeanFormalizations.Quasicategories (endpointPair exists_coherentCylinder_of_functionSpaceIsoClass_eq)
+open SSet.HomotopyCategory (homMk)
+open scoped Simplicial CategoryTheory.Prod
+open LeanFormalizations.Quasicategories
+  (simplicialJoin simplicialJoinInl simplicialJoinInr simplicialJoinBifunctor
+   simplicialJoinInl_naturality nerveJoinIso nerveJoinIso_inl)
+
+universe u
+
+namespace HigherToposTheory
+
+noncomputable section
+
+/-! ### Pointwise truncation in functor spaces -/
+
+section FunctorSpaces
+
+variable {K : SSet.{u + 1}}
+
+/-- **Truncated morphisms of diagrams of spaces are detected pointwise.** A morphism of
+`Fun(K, 𝒮)` is `k`-truncated, for `k ≥ -2`, exactly when all of its values are. -/
+theorem isTruncatedMorphism_functorSpaces_iff_forall [((ihom K).obj spaces.{u}).Quasicategory]
+    {k : ℤ} (hk : -2 ≤ k) {x y : ((ihom K).obj spaces.{u}) _⦋0⦌} (f : Edge x y) :
+    IsTruncatedMorphism k f ↔
+      ∀ v : K _⦋0⦌, IsTruncatedMorphism k (f.map (evalAtVertex v spaces.{u})) := by
+  refine ⟨fun hf v ↦ (presheaves.isLeftExact_value K v).isTruncatedMorphism_map
+    (fun _ hK q ↦ presheaves.finiteLimits_functorSpace K hK q) k f hf, fun h ↦ ?_⟩
+  exact isTruncatedMorphism_of_forall_map (F := fun v ↦ evalAtVertex v spaces.{u})
+    (fun q ↦ presheaves.finiteLimits_functorSpace K inferInstance q)
+    (fun v ↦ presheaves.isLeftExact_value K v)
+    (fun _ _ g hg ↦ (LeanFormalizations.Quasicategories.PointwiseIsomorphisms.isIso_homMk_iff g).2
+      hg) hk h
+
+end FunctorSpaces
+
+/-! ### Vertices of the face squares -/
+
+namespace SimplicialObjectRestriction
+
+set_option backward.isDefEq.respectTransparency false in
+/-- A vertex of a face square of `U` which corresponds to the object `z` of the square shape is
+the value of `U` at the degree given by the label of `z`. -/
+private theorem faceSquareDiagram_app_eq {C : SSet.{u}} (U : (simplexCategoryNerve.{u}).op ⟶ C)
+    {n : ℕ} (S T : Finset (Fin (n + 1))) (s : Fin (n + 1)) (h : S ∩ T = {s})
+    (w : (simplicialJoin (Δ[0] : SSet.{u}) (nerve FaceCospan.{u})) _⦋0⦌) (z : FaceSquare.{u})
+    (hw : squareShapeIso.hom.app (op ⦋0⦌) w = nerveVertex z) :
+    (faceSquareDiagram U S T s h).app (op ⦋0⦌) w =
+      U.app (op ⦋0⦌) (SSet.opObjEquiv.symm
+        (nerveVertex (AsSmall.up.obj ⦋(squareLabel S T s (op z)).card - 1⦌))) := by
+  have hs : s ∈ S ∩ T := h.symm ▸ Finset.mem_singleton_self s
+  change U.app (op ⦋0⦌) ((projection Δ[n]).app (op ⦋0⦌)
+      ((SSet.opFunctor.map (nerveMap (squareData S T s (Finset.mem_inter.1 hs).1
+        (Finset.mem_inter.1 hs).2))).app (op ⦋0⦌)
+        ((nerveOppositeIso FaceSquare.{u}).hom.app (op ⦋0⦌)
+          (squareShapeIso.hom.app (op ⦋0⦌) w)))) = _
+  have hw' : (nerveOppositeIso FaceSquare.{u}).hom.app (op ⦋0⦌) (nerveVertex z) =
+      SSet.opObjEquiv.symm (nerveVertex (op z : FaceSquare.{u}ᵒᵖ)) := by
+    apply SSet.opObjEquiv.injective
+    apply ComposableArrows.ext₀
+    exact nerveOpIso_hom_app_obj _ _ 0
+  rw [hw, hw']
+  refine congrArg (U.app (op ⦋0⦌)) ?_
+  apply SSet.opObjEquiv.injective
+  apply ComposableArrows.ext₀
+  change AsSmall.up.obj ⦋((squareData S T s (Finset.mem_inter.1 hs).1
+    (Finset.mem_inter.1 hs).2).obj (op z)).dim⦌ = _
+  rw [simplexFaceDiagram_obj_dim, Equiv.apply_symm_apply]
+  rfl
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The vertex of a face square at an object `x` of the walking cospan. -/
+private theorem faceSquareDiagram_app_inr {C : SSet.{u}} (U : (simplexCategoryNerve.{u}).op ⟶ C)
+    {n : ℕ} (S T : Finset (Fin (n + 1))) (s : Fin (n + 1)) (h : S ∩ T = {s})
+    (x : WalkingCospan) :
+    (faceSquareDiagram U S T s h).app (op ⦋0⦌)
+      ((simplicialJoinInr (Δ[0] : SSet.{u}) (nerve FaceCospan.{u})).app (op ⦋0⦌)
+        (nerveVertex (AsSmall.up.obj x))) =
+      U.app (op ⦋0⦌) (SSet.opObjEquiv.symm
+        (nerveVertex (AsSmall.up.obj ⦋(faceLabel S T s x).card - 1⦌))) := by
+  refine faceSquareDiagram_app_eq U S T s h _ (Join.right (AsSmall.up.obj x)) ?_
+  have hc := ConcreteCategory.congr_hom (congr_app squareShapeIso_inr (op ⦋0⦌))
+    (nerveVertex (AsSmall.up.obj x))
+  refine hc.trans ?_
+  exact ComposableArrows.ext₀ rfl
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The cone point of a face square is the value at `[n]`. -/
+theorem faceSquareDiagram_app_vertex {C : SSet.{u}} (U : (simplexCategoryNerve.{u}).op ⟶ C)
+    {n : ℕ} (S T : Finset (Fin (n + 1))) (s : Fin (n + 1)) (h : S ∩ T = {s}) :
+    (faceSquareDiagram U S T s h).app (op ⦋0⦌) (simplicialLeftConeVertex (nerve FaceCospan.{u})) =
+      U.app (op ⦋0⦌) (SSet.opObjEquiv.symm (nerveVertex (AsSmall.up.obj ⦋n⦌))) := by
+  refine (faceSquareDiagram_app_eq U S T s h _ (Join.left (ULift.up 0)) ?_).trans ?_
+  · have key : simplicialJoinInl (Δ[0] : SSet.{u}) (nerve FaceCospan.{u}) ≫ squareShapeIso.hom =
+        (stdSimplex.isoNerve 0).hom ≫ nerveMap (Join.inclLeft Point.{u} FaceCospan.{u}) := by
+      rw [squareShapeIso, Iso.trans_hom, ← Category.assoc]
+      change (simplicialJoinInl Δ[0] (nerve FaceCospan) ≫
+        simplicialJoinBifunctor.map ((stdSimplex.isoNerve 0).hom ×ₘ 𝟙 (nerve FaceCospan))) ≫
+          (nerveJoinIso Point FaceCospan).inv = _
+      rw [simplicialJoinInl_naturality, Category.assoc]
+      exact congrArg ((stdSimplex.isoNerve 0).hom ≫ ·) (nerveJoinIso_inl Point FaceCospan)
+    have hc := congrArg SSet.yonedaEquiv key
+    rw [SSet.yonedaEquiv_comp, SSet.yonedaEquiv_comp] at hc
+    refine hc.trans ?_
+    exact ComposableArrows.ext₀ rfl
+  · change U.app (op ⦋0⦌) (SSet.opObjEquiv.symm
+      (nerveVertex (AsSmall.up.obj ⦋(Finset.univ : Finset (Fin (n + 1))).card - 1⦌))) = _
+    rw [Finset.card_univ, Fintype.card_fin, Nat.add_sub_cancel]
+
+/-- The vertex of a face square at the first face `S` is the value at `[|S| - 1]`. -/
+theorem faceSquareDiagram_app_left {C : SSet.{u}} (U : (simplexCategoryNerve.{u}).op ⟶ C)
+    {n : ℕ} (S T : Finset (Fin (n + 1))) (s : Fin (n + 1)) (h : S ∩ T = {s}) :
+    (faceSquareDiagram U S T s h).app (op ⦋0⦌)
+      ((simplicialJoinInr (Δ[0] : SSet.{u}) (nerve FaceCospan.{u})).app (op ⦋0⦌)
+        (nerveVertex (AsSmall.up.obj WalkingCospan.left))) =
+      U.app (op ⦋0⦌) (SSet.opObjEquiv.symm (nerveVertex (AsSmall.up.obj ⦋S.card - 1⦌))) :=
+  faceSquareDiagram_app_inr U S T s h _
+
+/-- The vertex of a face square at the second face `T` is the value at `[|T| - 1]`. -/
+theorem faceSquareDiagram_app_right {C : SSet.{u}} (U : (simplexCategoryNerve.{u}).op ⟶ C)
+    {n : ℕ} (S T : Finset (Fin (n + 1))) (s : Fin (n + 1)) (h : S ∩ T = {s}) :
+    (faceSquareDiagram U S T s h).app (op ⦋0⦌)
+      ((simplicialJoinInr (Δ[0] : SSet.{u}) (nerve FaceCospan.{u})).app (op ⦋0⦌)
+        (nerveVertex (AsSmall.up.obj WalkingCospan.right))) =
+      U.app (op ⦋0⦌) (SSet.opObjEquiv.symm (nerveVertex (AsSmall.up.obj ⦋T.card - 1⦌))) :=
+  faceSquareDiagram_app_inr U S T s h _
+
+end SimplicialObjectRestriction
+
+/-! ### Groupoid objects with terms in a subcategory stable under finite limits -/
+
+/-- The vertex `[m]` of `N(Δ)ᵒᵖ`. -/
+abbrev simplexOpVertex (m : ℕ) : (simplexCategoryNerve.{u}).op _⦋0⦌ :=
+  SSet.opObjEquiv.symm (nerveVertex (AsSmall.up.obj ⦋m⦌))
+
+/-- Every vertex of `N(Δ)ᵒᵖ` is a vertex `[m]`. -/
+theorem exists_eq_simplexOpVertex (x : (simplexCategoryNerve.{u}).op _⦋0⦌) :
+    ∃ m : ℕ, x = simplexOpVertex m := by
+  let y : ComposableArrows (AsSmall.{u} SimplexCategory) 0 := SSet.opObjEquiv x
+  refine ⟨(AsSmall.down.obj (y.obj 0)).len, ?_⟩
+  exact (SSet.opObjEquiv.symm_apply_apply x).symm.trans
+    (congrArg SSet.opObjEquiv.symm (ComposableArrows.ext₀ rfl))
+
+theorem SimplicialObjectIn.yonedaEquiv_degree_eq {C : SSet.{u}} (U : SimplicialObjectIn C)
+    (m : ℕ) : SSet.yonedaEquiv (U.degree m) = U.app (op ⦋0⦌) (simplexOpVertex m) :=
+  U.yonedaEquiv_degree m
+
+open SimplicialObjectRestriction in
+/-- **The terms of a groupoid object are iterated pullbacks of its terms in degrees `0` and `1`.**
+If a full subcategory is stable under finite limits and contains `U₀` and `U₁`, then it contains
+every term `Uₘ` of the groupoid object `U`. The proof uses the pullback square
+`Uₘ₊₁ = Uₘ ×_{U₀} U₁` of the faces `{0, …, m}` and `{m, m + 1}` of `Δ[m + 1]`. -/
+theorem IsGroupoidObject.prop_app_of_isStableUnderFiniteLimits {C : SSet.{u}}
+    {P : ObjectProperty C.HomotopyCategory} (hP : IsStableUnderFiniteLimits P)
+    {U : SimplicialObjectIn C} (hU : IsGroupoidObject U)
+    (h₀ : P (HomotopyCategory.mk (U.app (op ⦋0⦌) (simplexOpVertex 0))))
+    (h₁ : P (HomotopyCategory.mk (U.app (op ⦋0⦌) (simplexOpVertex 1))))
+    (x : (simplexCategoryNerve.{u}).op _⦋0⦌) : P (HomotopyCategory.mk (U.app (op ⦋0⦌) x)) := by
+  obtain ⟨m, rfl⟩ := exists_eq_simplexOpVertex x
+  induction m with
+  | zero => exact h₀
+  | succ m ih =>
+    cases m with
+    | zero => exact h₁
+    | succ k =>
+      have : (nerve FaceCospan.{u}).Finite := finite_nerve_faceCospan
+      let s : Fin (k + 3) := ⟨k + 1, by omega⟩
+      let S : Finset (Fin (k + 3)) := Finset.Iic s
+      let T : Finset (Fin (k + 3)) := {s, Fin.last (k + 2)}
+      have hST : S ∪ T = Finset.univ := by
+        ext i
+        simp only [S, T, s, Finset.mem_union, Finset.mem_Iic, Finset.mem_insert,
+          Finset.mem_singleton, Finset.mem_univ, iff_true, Fin.le_def, Fin.ext_iff, Fin.val_last]
+        omega
+      have hInter : S ∩ T = {s} := by
+        ext i
+        simp only [S, T, s, Finset.mem_inter, Finset.mem_Iic, Finset.mem_insert,
+          Finset.mem_singleton, Fin.le_def, Fin.ext_iff, Fin.val_last]
+        omega
+      have hS : S.card - 1 = k + 1 := by
+        simp only [S, Fin.card_Iic, s]
+        omega
+      have hT : T.card - 1 = 1 := by
+        have hne : s ≠ Fin.last (k + 2) := by
+          simp only [s, ne_eq, Fin.ext_iff, Fin.val_last]
+          omega
+        simp only [T, Finset.card_pair hne]
+      have hlim := hU (k + 2) S T s hST hInter
+      have key := hP (K := nerve FaceCospan.{u}) (faceSquareDiagram U S T s hInter) hlim
+        (fun c ↦ ?_)
+      · exact (congrArg (fun z ↦ P (HomotopyCategory.mk z))
+          (faceSquareDiagram_app_vertex U S T s hInter)).mp key
+      · obtain ⟨⟨c⟩, rfl⟩ : ∃ z : FaceCospan.{u}, c = nerveVertex z :=
+          ⟨c.obj 0, ComposableArrows.ext₀ rfl⟩
+        change P (HomotopyCategory.mk ((faceSquareDiagram U S T s hInter).app (op ⦋0⦌)
+          ((simplicialJoinInr (Δ[0] : SSet.{u}) (nerve FaceCospan.{u})).app (op ⦋0⦌)
+            (nerveVertex (AsSmall.up.obj c)))))
+        rcases c with _ | (_ | _)
+        · change P (HomotopyCategory.mk ((faceSquareDiagram U S T s hInter).app (op ⦋0⦌)
+            cospanSquareCorner))
+          rw [faceSquareDiagram_corner]
+          exact h₀
+        · rw [faceSquareDiagram_app_left, hS]
+          exact ih
+        · rw [faceSquareDiagram_app_right, hT]
+          exact h₁
+
+/-- Every term of a groupoid object lies in the essential image of a left exact fully faithful
+functor out of an ∞-category with finite limits, if its terms in degrees `0` and `1` do. -/
+theorem IsGroupoidObject.range_le_essentialImageSubcategory {X C : SSet.{u}} [X.Quasicategory]
+    [C.Quasicategory] {G : X ⟶ C} (hX : AdmitsFiniteColimits X.op) (hG : IsLeftExact G)
+    (hff : SimplicialMap.IsFullyFaithful G) {U : SimplicialObjectIn C} (hU : IsGroupoidObject U)
+    (h₀ : essentialImageProperty G (HomotopyCategory.mk (SSet.yonedaEquiv (U.degree 0))))
+    (h₁ : essentialImageProperty G (HomotopyCategory.mk (SSet.yonedaEquiv (U.degree 1)))) :
+    Subcomplex.range U ≤ essentialImageSubcategory G := by
+  rw [U.yonedaEquiv_degree_eq] at h₀ h₁
+  exact range_le_fullSubcategory_of_vertices _ _
+    (hU.prop_app_of_isStableUnderFiniteLimits
+      (isStableUnderFiniteLimits_essentialImageProperty hX hG hff) h₀ h₁)
+
+open SimplicialObjectRestriction in
+/-- A fully faithful functor reflects groupoid objects: if `Q ≫ G` is homotopic to a groupoid
+object, then `Q` is a groupoid object. -/
+theorem IsGroupoidObject.of_areHomotopic_comp {X C : SSet.{u}} [X.Quasicategory]
+    [C.Quasicategory] {G : X ⟶ C} (hff : SimplicialMap.IsFullyFaithful G)
+    {Q : SimplicialObjectIn X} {U : SimplicialObjectIn C} (hQU : AreHomotopic (Q ≫ G) U)
+    (hU : IsGroupoidObject U) : IsGroupoidObject Q := by
+  intro n S T s hST h
+  refine isLimitDiagram_of_fullyFaithful hff _ ?_
+  have hh : AreHomotopic (faceSquareDiagram (Q ≫ G) S T s h) (faceSquareDiagram U S T s h) := by
+    have hs : s ∈ S ∩ T := h.symm ▸ Finset.mem_singleton_self s
+    exact hQU.comp_left (squareIndexMap S T s (Finset.mem_inter.1 hs).1
+      (Finset.mem_inter.1 hs).2 ≫ projection Δ[n])
+  have h' := (isLimitDiagram_iff_of_areHomotopic hh).2 (hU n S T s hST h)
+  rwa [faceSquareDiagram_comp] at h'
+
+/-- **Whole-diagram lifting of groupoid objects.** Let `G : X ⟶ C` be a left exact fully faithful
+functor out of an ∞-category with finite limits, and let `U` be a groupoid object of `C` whose
+terms `U₀` and `U₁` lie in the essential image of `G`. Then `U` lifts along `G`: there is a groupoid
+object `Q` of `X` with `Q ≫ G` homotopic to `U` as a diagram `N(Δ)ᵒᵖ ⟶ C`, that is, by one natural
+equivalence including all faces and degeneracies. -/
+theorem IsGroupoidObject.exists_lift {X C : SSet.{u}} [X.Quasicategory]
+    [C.Quasicategory] {G : X ⟶ C} (hX : AdmitsFiniteColimits X.op) (hG : IsLeftExact G)
+    (hff : SimplicialMap.IsFullyFaithful G) {U : SimplicialObjectIn C} (hU : IsGroupoidObject U)
+    (h₀ : essentialImageProperty G (HomotopyCategory.mk (SSet.yonedaEquiv (U.degree 0))))
+    (h₁ : essentialImageProperty G (HomotopyCategory.mk (SSet.yonedaEquiv (U.degree 1)))) :
+    ∃ Q : SimplicialObjectIn X, AreHomotopic (Q ≫ G) U ∧ IsGroupoidObject Q := by
+  have hrange := hU.range_le_essentialImageSubcategory hX hG hff h₀ h₁
+  let W := essentialImageSubcategory G
+  have hE : categoricalEquivalences (toEssentialImage G) :=
+    categoricalEquivalences_toEssentialImage hff
+  obtain ⟨e, -, h₂⟩ := (categoricalEquivalences_iff_exists_inverse _).1 hE
+  have h₂ : AreHomotopic (e ≫ toEssentialImage G) (𝟙 (W : SSet.{u})) :=
+    (areHomotopic_iff_functionSpaceIsoClass_eq _ _).2 h₂
+  let d : SimplicialObjectIn (W : SSet.{u}) := Subcomplex.lift U hrange
+  have hd : d ≫ W.ι = U := Subcomplex.lift_ι U hrange
+  have hQU : AreHomotopic ((d ≫ e) ≫ G) U := by
+    have := (h₂.comp_left d).comp_right W.ι
+    rwa [Category.comp_id, hd, Category.assoc, Category.assoc, toEssentialImage_ι,
+      ← Category.assoc] at this
+  exact ⟨d ≫ e, hQU, IsGroupoidObject.of_areHomotopic_comp hff hQU hU⟩
+
+/-! ### Invariance of `n`-efficiency -/
+
+/-- Postcomposition `C_{/p} ⟶ D_{/p ≫ F}` sends the vertex given by an extension `c` of `p` to the
+vertex given by `c ≫ F`. -/
+theorem simplicialOvercategoryPostcomp_app_vertexEquiv_symm {K C D : SSet.{u}} (p : K ⟶ C)
+    (F : C ⟶ D) (c : simplicialJoin (Δ[0] : SSet.{u}) K ⟶ C)
+    (hc : simplicialJoinInr (Δ[0] : SSet.{u}) K ≫ c = p) :
+    (simplicialOvercategoryPostcomp p F).app (op ⦋0⦌)
+        ((simplicialOvercategoryVertexEquiv p).symm ⟨c, hc⟩) =
+      (simplicialOvercategoryVertexEquiv (p ≫ F)).symm
+        ⟨c ≫ F, by rw [← Category.assoc, hc]⟩ := by
+  let v : (simplicialOvercategory p) _⦋0⦌ := (simplicialOvercategoryVertexEquiv p).symm ⟨c, hc⟩
+  apply (simplicialOvercategoryVertexEquiv (p ≫ F)).injective
+  rw [Equiv.apply_symm_apply]
+  apply Subtype.ext
+  rw [simplicialOvercategoryVertexEquiv_apply_val]
+  have hy : SSet.yonedaEquiv.symm ((simplicialOvercategoryPostcomp p F).app (op ⦋0⦌) v) =
+      SSet.yonedaEquiv.symm v ≫ simplicialOvercategoryPostcomp p F := by
+    apply SSet.yonedaEquiv.injective
+    rw [Equiv.apply_symm_apply, SSet.yonedaEquiv_comp, Equiv.apply_symm_apply]
+  change (simplicialOvercategoryHomEquiv (p ≫ F) Δ[0]
+    (SSet.yonedaEquiv.symm ((simplicialOvercategoryPostcomp p F).app (op ⦋0⦌) v))).val = c ≫ F
+  rw [hy, simplicialOvercategoryHomEquiv_postcomp, ← simplicialOvercategoryVertexEquiv_apply_val,
+    Equiv.apply_symm_apply]
+
+/-- A categorical equivalence preserves and reflects `k`-truncation of a cone regarded as an object
+of the overcategory of its base. -/
+theorem isTruncatedObject_vertexEquiv_symm_comp_iff {K C D : SSet.{u}} [C.Quasicategory]
+    [D.Quasicategory] {F : C ⟶ D} (hF : categoricalEquivalences F) (k : ℤ) {p : K ⟶ C}
+    {p' : K ⟶ D} (hp : p ≫ F = p') (c : simplicialJoin (Δ[0] : SSet.{u}) K ⟶ C)
+    (hc : simplicialJoinInr (Δ[0] : SSet.{u}) K ≫ c = p)
+    (hc' : simplicialJoinInr (Δ[0] : SSet.{u}) K ≫ c ≫ F = p') :
+    IsTruncatedObject k ((simplicialOvercategoryVertexEquiv p').symm ⟨c ≫ F, hc'⟩) ↔
+      IsTruncatedObject k ((simplicialOvercategoryVertexEquiv p).symm ⟨c, hc⟩) := by
+  subst hp
+  have : (simplicialOvercategory p).Quasicategory := quasicategory_simplicialOvercategory p
+  have : (simplicialOvercategory (p ≫ F)).Quasicategory := quasicategory_simplicialOvercategory _
+  rw [← simplicialOvercategoryPostcomp_app_vertexEquiv_symm]
+  exact isTruncatedObject_iff_of_categoricalEquivalence
+    (categoricalEquivalences_simplicialOvercategoryPostcomp p F hF) _
+
+/-- **Categorical equivalences preserve and reflect `n`-efficient groupoid objects.** -/
+theorem isNEfficientGroupoid_comp_iff {C D : SSet.{u}} [C.Quasicategory] [D.Quasicategory]
+    {F : C ⟶ D} (hF : categoricalEquivalences F) (n : ℕ) (U : SimplicialObjectIn C) :
+    IsNEfficientGroupoid n (U ≫ F) ↔ IsNEfficientGroupoid n U := by
+  refine and_congr ?_ ?_
+  · refine forall_congr' fun m ↦ forall_congr' fun S ↦ forall_congr' fun T ↦ forall_congr' fun s ↦
+      forall_congr' fun _ ↦ forall_congr' fun h ↦ ?_
+    rw [SimplicialObjectRestriction.faceSquareDiagram_comp]
+    exact isLimitDiagram_comp_iff_of_categoricalEquivalences hF _
+  · have hp : (SSet.const (SSet.yonedaEquiv (U.degree 0)) : endpointPair.{u} ⟶ C) ≫ F =
+        SSet.const (SSet.yonedaEquiv (SimplicialObjectIn.degree (U ≫ F) 0)) := by
+      rw [SSet.const_comp, SimplicialObjectIn.yonedaEquiv_degree,
+        SimplicialObjectIn.yonedaEquiv_degree]
+      rfl
+    exact isTruncatedObject_vertexEquiv_symm_comp_iff hF _ hp (groupoidPairCone U)
+      (groupoidPairCone_inr U) _
+
+/-- **Homotopy invariance of `n`-efficiency.** Homotopic simplicial objects of an ∞-category are
+`n`-efficient groupoid objects together. -/
+theorem isNEfficientGroupoid_iff_of_areHomotopic {C : SSet.{u}} [C.Quasicategory] (n : ℕ)
+    {U U' : SimplicialObjectIn C} (h : AreHomotopic U U') :
+    IsNEfficientGroupoid n U ↔ IsNEfficientGroupoid n U' := by
+  obtain ⟨H, h₀, h₁⟩ := exists_coherentCylinder_of_functionSpaceIsoClass_eq
+    ((areHomotopic_iff_functionSpaceIsoClass_eq U U').1 h)
+  let L : SSet.{u} := (simplexCategoryNerve.{u}).op
+  let J : SSet.{u} := SSet.coherentIso.{u}
+  have : ((ihom J).obj C).Quasicategory := functorSimplicialSet_quasicategory _ _
+  let H' : L ⟶ (ihom J).obj C := curry ((β_ J L).hom ≫ H)
+  let ev (x : J _⦋0⦌) : (ihom J).obj C ⟶ C :=
+    (pre (SSet.const x : (Δ[0] : SSet.{u}) ⟶ J)).app C ≫ (pointIhomIso C).hom
+  have hEvEq (x : J _⦋0⦌) :
+      H' ≫ ev x = lift (𝟙 L) (SSet.const x) ≫ H := by
+    change curry ((β_ J L).hom ≫ H) ≫
+      (pre (SSet.const x : (Δ[0] : SSet.{u}) ⟶ J)).app C ≫ (pointIhomIso C).hom = _
+    rw [← Category.assoc]
+    dsimp only [pointIhomIso]
+    change lift (stdSimplex.isTerminalObj₀.from L) (𝟙 L) ≫
+      uncurry (curry ((β_ J L).hom ≫ H) ≫
+        (pre (SSet.const x : (Δ[0] : SSet.{u}) ⟶ J)).app C) = _
+    rw [uncurry_pre_app, uncurry_curry, ← Category.assoc, ← Category.assoc]
+    congr 1
+  have hEvCat (x : J _⦋0⦌) : SSet.categoricalEquivalences (ev x) :=
+    SSet.categoricalEquivalences.comp_mem _ _
+      ((SSet.categoricalEquivalences_iff_pre (SSet.const x)).1
+        (coherentIso_endpoint_categoricalEquivalence x) C)
+      (SSet.categoricalEquivalences.of_isIso _)
+  have e0 : H' ≫ ev SSet.coherentIso.x₀ = U := (hEvEq SSet.coherentIso.x₀).trans h₀
+  have e1 : H' ≫ ev SSet.coherentIso.x₁ = U' := (hEvEq SSet.coherentIso.x₁).trans h₁
+  rw [← e0, ← e1]
+  exact (isNEfficientGroupoid_comp_iff (hEvCat SSet.coherentIso.x₀) n H').trans
+    (isNEfficientGroupoid_comp_iff (hEvCat SSet.coherentIso.x₁) n H').symm
+
+/-! ### Reflection of `n`-efficiency -/
+
+theorem finite_endpointPair : (endpointPair.{u}).Finite :=
+  SSet.finite_of_mono LeanFormalizations.Quasicategories.endpointInclusion
+
+/-- A left exact fully faithful functor out of an ∞-category with pullbacks reflects `k`-truncated
+morphisms, for `k ≥ -2`. -/
+theorem isTruncatedMorphism_of_isTruncatedMorphism_map {X C : SSet.{u}} [X.Quasicategory]
+    [C.Quasicategory] {G : X ⟶ C} (hX : AdmitsFiniteColimits X.op) (hG : IsLeftExact G)
+    (hff : SimplicialMap.IsFullyFaithful G) {k : ℤ} (hk : -2 ≤ k) {x y : X _⦋0⦌} {f : Edge x y}
+    (hf : IsTruncatedMorphism k (f.map G)) : IsTruncatedMorphism k f := by
+  obtain ⟨ff⟩ := hff.ordinary
+  have := ff.full
+  have := ff.faithful
+  refine isTruncatedMorphism_of_forall_map (ι := PUnit.{1}) (F := fun _ ↦ G)
+    (fun p ↦ admitsFiniteColimits_op_iff_exists_isInfinityLimit.1 hX _ p) (fun _ ↦ hG)
+    (fun _ _ g hg ↦ ?_) hk (fun _ ↦ hf)
+  have h := hg PUnit.unit
+  change IsIso ((mapHomotopyCategory G).map (homMk g)) at h
+  exact isIso_of_fully_faithful (mapHomotopyCategory G) (homMk g)
+
+/-- The truncation step of `IsNEfficientGroupoid.of_comp`, for an arbitrary cone `c` with a map to
+a limit cone `r` over the same base. -/
+private theorem isTruncatedObject_vertexEquiv_symm_of_comp {X C : SSet.{u}} [X.Quasicategory]
+    [C.Quasicategory] {G : X ⟶ C} (hX : AdmitsFiniteColimits X.op) (hG : IsLeftExact G)
+    (hff : SimplicialMap.IsFullyFaithful G) {k : ℤ} (hk : -2 ≤ k) {K : SSet.{u}} [K.Finite]
+    {b : K ⟶ X} {b' : K ⟶ C} (hb : b ≫ G = b') (c r : simplicialJoin (Δ[0] : SSet.{u}) K ⟶ X)
+    (hc : simplicialJoinInr (Δ[0] : SSet.{u}) K ≫ c = b)
+    (hr : simplicialJoinInr (Δ[0] : SSet.{u}) K ≫ r = b) (hlim : IsLimitDiagram r)
+    (f : Edge ((simplicialOvercategoryVertexEquiv b).symm ⟨c, hc⟩)
+      ((simplicialOvercategoryVertexEquiv b).symm ⟨r, hr⟩))
+    (hc' : simplicialJoinInr (Δ[0] : SSet.{u}) K ≫ c ≫ G = b')
+    (h : IsTruncatedObject k ((simplicialOvercategoryVertexEquiv b').symm ⟨c ≫ G, hc'⟩)) :
+    IsTruncatedObject k ((simplicialOvercategoryVertexEquiv b).symm ⟨c, hc⟩) := by
+  subst hb
+  have : (simplicialOvercategory b).Quasicategory := quasicategory_simplicialOvercategory b
+  have : (simplicialOvercategory (b ≫ G)).Quasicategory := quasicategory_simplicialOvercategory _
+  let F := simplicialOvercategoryPostcomp b G
+  have hfin (D : SSet.{u}) [D.Quasicategory] (p : K ⟶ D)
+      (q : simplicialJoin (Δ[0] : SSet.{u}) K ⟶ D)
+      (hq : simplicialJoinInr (Δ[0] : SSet.{u}) K ≫ q = p) (hlq : IsLimitDiagram q) :
+      haveI : (simplicialOvercategory p).Quasicategory := quasicategory_simplicialOvercategory p
+      IsTruncatedObject k ((simplicialOvercategoryVertexEquiv p).symm ⟨q, hq⟩) := by
+    have : (simplicialOvercategory p).Quasicategory := quasicategory_simplicialOvercategory p
+    refine ((isTruncatedObject_neg_two_iff_isFinal _).2 ?_).mono hk
+    rw [← IsInfinityLimit, isInfinityLimit_iff_isLimitDiagram, Equiv.apply_symm_apply]
+    exact hlq
+  have hsrc := simplicialOvercategoryPostcomp_app_vertexEquiv_symm b G c hc
+  have htgt := simplicialOvercategoryPostcomp_app_vertexEquiv_symm b G r hr
+  have hF : IsTruncatedObject k (F.app (op ⦋0⦌) ((simplicialOvercategoryVertexEquiv b).symm
+      ⟨c, hc⟩)) := by
+    rw [hsrc]
+    exact h
+  have hFt : IsTruncatedObject k (F.app (op ⦋0⦌) ((simplicialOvercategoryVertexEquiv b).symm
+      ⟨r, hr⟩)) := by
+    rw [htgt]
+    exact hfin C _ (r ≫ G) _ (hG.isLimitDiagram_postcomp ‹_› hlim)
+  have h₁ := (isTruncatedObject_source_iff_isTruncatedMorphism hFt (f.map F)).1 hF
+  have h₂ := ((isRightFibration_simplicialOvercategoryProjection (b ≫ G)).isTruncatedMorphism_map_iff
+    k _).1 h₁
+  have h₃ : IsTruncatedMorphism k ((f.map (simplicialOvercategoryProjection b)).map G) := by
+    refine (isTruncatedMorphism_iff_of_edge ?_).1 h₂
+    change (simplicialOvercategoryProjection (b ≫ G)).app (op ⦋1⦌) (F.app (op ⦋1⦌) f.edge) =
+      G.app (op ⦋1⦌) ((simplicialOvercategoryProjection b).app (op ⦋1⦌) f.edge)
+    exact ConcreteCategory.congr_hom (NatTrans.congr_app
+      (simplicialOvercategoryPostcomp_projection b G) (op ⦋1⦌)) f.edge
+  have h₄ := isTruncatedMorphism_of_isTruncatedMorphism_map hX hG hff hk h₃
+  have h₅ := ((isRightFibration_simplicialOvercategoryProjection b).isTruncatedMorphism_map_iff
+    k f).2 h₄
+  exact (isTruncatedObject_source_iff_isTruncatedMorphism (hfin X b r hr hlim) f).2 h₅
+
+/-- **A left exact fully faithful functor reflects `n`-efficient groupoid objects**, if its source
+has finite limits. -/
+theorem IsNEfficientGroupoid.of_comp {X C : SSet.{u}} [X.Quasicategory] [C.Quasicategory]
+    {G : X ⟶ C} (hX : AdmitsFiniteColimits X.op) (hG : IsLeftExact G)
+    (hff : SimplicialMap.IsFullyFaithful G) {n : ℕ} {Q : SimplicialObjectIn X}
+    (h : IsNEfficientGroupoid n (Q ≫ G)) : IsNEfficientGroupoid n Q := by
+  have : (endpointPair.{u}).Finite := finite_endpointPair
+  refine ⟨IsGroupoidObject.of_areHomotopic_comp hff (AreHomotopic.refl _) h.1, ?_⟩
+  let b : endpointPair.{u} ⟶ X := SSet.const (SSet.yonedaEquiv (Q.degree 0))
+  obtain ⟨v, hv⟩ := admitsFiniteColimits_op_iff_exists_isInfinityLimit.1 hX _ b
+  let r := (simplicialOvercategoryVertexEquiv b v).val
+  have hr : simplicialJoinInr (Δ[0] : SSet.{u}) endpointPair.{u} ≫ r = b :=
+    (simplicialOvercategoryVertexEquiv b v).property
+  have hlim : IsLimitDiagram r := (isInfinityLimit_iff_isLimitDiagram b v).1 hv
+  obtain ⟨f⟩ := exists_groupoidMatchingEdge_to_productCone Q r hr hlim
+  have hb : b ≫ G = SSet.const (SSet.yonedaEquiv (SimplicialObjectIn.degree (Q ≫ G) 0)) := by
+    rw [SSet.const_comp, SimplicialObjectIn.yonedaEquiv_degree,
+      SimplicialObjectIn.yonedaEquiv_degree]
+    rfl
+  exact isTruncatedObject_vertexEquiv_symm_of_comp hX hG hff (by omega) hb (groupoidPairCone Q) r
+    (groupoidPairCone_inr Q) hr hlim f _ h.2
+
+/-- **Whole-diagram lifting of `n`-efficient groupoid objects.** In the situation of
+`IsGroupoidObject.exists_lift`, if `U` is moreover `n`-efficient, then so is the lift `Q`. -/
+theorem IsNEfficientGroupoid.exists_lift {X C : SSet.{u}} [X.Quasicategory]
+    [C.Quasicategory] {G : X ⟶ C} (hX : AdmitsFiniteColimits X.op) (hG : IsLeftExact G)
+    (hff : SimplicialMap.IsFullyFaithful G) {n : ℕ} {U : SimplicialObjectIn C}
+    (hU : IsNEfficientGroupoid n U)
+    (h₀ : essentialImageProperty G (HomotopyCategory.mk (SSet.yonedaEquiv (U.degree 0))))
+    (h₁ : essentialImageProperty G (HomotopyCategory.mk (SSet.yonedaEquiv (U.degree 1)))) :
+    ∃ Q : SimplicialObjectIn X, AreHomotopic (Q ≫ G) U ∧ IsNEfficientGroupoid n Q := by
+  obtain ⟨Q, hQU, -⟩ := hU.isGroupoidObject.exists_lift hX hG hff h₀ h₁
+  exact ⟨Q, hQU, IsNEfficientGroupoid.of_comp hX hG hff
+    ((isNEfficientGroupoid_iff_of_areHomotopic n hQU).2 hU)⟩
+
+end
+
+end HigherToposTheory
