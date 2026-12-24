@@ -2450,6 +2450,7 @@ public import HigherToposTheory.Chapter7.CoproductHomotopyDimension
 public import HigherToposTheory.Chapter7.CyclicPeriodicRefinement
 public import HigherToposTheory.Chapter7.DiscreteGroupContinuousCohomology
 public import HigherToposTheory.Chapter7.FilteredDiagonalBaseChange
+public import HigherToposTheory.Chapter7.FrameSubterminalTopos
 public import HigherToposTheory.Chapter7.GeometricMorphismClasses
 public import HigherToposTheory.Chapter7.GrothendieckAbelianCategories
 public import HigherToposTheory.Chapter7.GrothendieckAbelianPresentability
