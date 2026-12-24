@@ -2005,6 +2005,7 @@ public import HigherToposTheory.Chapter1.IntervalEndomorphisms
 public import HigherToposTheory.Chapter1.ReedyCoendExamples
 public import HigherToposTheory.Chapter1.ReedyStructureData
 public import HigherToposTheory.Chapter1.RepleteEnrichedChunks
+public import HigherToposTheory.Chapter1.StrictNerveSimplices
 public import HigherToposTheory.Chapter1.StrictSimplicialDiagrams
 public import HigherToposTheory.Chapter1.TensoredEnrichedRepresentable
 public import HigherToposTheory.Chapter1.TopologicalEquivalenceCore
@@ -2126,6 +2127,7 @@ public import HigherToposTheory.Chapter4.SimplicialSmallObject
 public import HigherToposTheory.Chapter4.SimplicialWeightedCells
 public import HigherToposTheory.Chapter4.SmallCofinalPoset
 public import HigherToposTheory.Chapter4.SmallDiagramNerveReduction
+public import HigherToposTheory.Chapter4.SpacesCompositionPrisms
 public import HigherToposTheory.Chapter4.StrictDiagramConeNerves
 public import HigherToposTheory.Chapter4.StrictEnrichedChunkEvaluation
 public import HigherToposTheory.Chapter4.StrictEnrichedChunkEvaluationDescent
@@ -2257,6 +2259,7 @@ public import HigherToposTheory.Chapter5.FixedSourceComma
 public import HigherToposTheory.Chapter5.FixedSourceFactorization
 public import HigherToposTheory.Chapter5.FreeCocompletionTransitivity
 public import HigherToposTheory.Chapter5.GeneratedLocalSmallness
+public import HigherToposTheory.Chapter5.HomotopyGroupsUniverseLift
 public import HigherToposTheory.Chapter5.HomotopyPullbackColimits
 public import HigherToposTheory.Chapter5.IndCanonicalRepresentative
 public import HigherToposTheory.Chapter5.IndObjectCharacterizations
@@ -2369,6 +2372,7 @@ public import HigherToposTheory.Chapter6.SaturatedClassCriterion
 public import HigherToposTheory.Chapter6.SaturatedPullbackStability
 public import HigherToposTheory.Chapter6.SmallLimitReduction
 public import HigherToposTheory.Chapter6.SphereCotensorGroupObjects
+public import HigherToposTheory.Chapter6.SphereFamilyEvaluation
 public import HigherToposTheory.Chapter6.SquareCorners
 public import HigherToposTheory.Chapter6.StrictKanHomotopyPullbacks
 public import HigherToposTheory.Chapter6.StrictPushoutSquares
@@ -2379,6 +2383,7 @@ public import HigherToposTheory.Chapter6.TruncatedSubcategoryLocalMorphisms
 public import HigherToposTheory.Chapter6.UnstraighteningCorrespondences
 public import HigherToposTheory.Chapter6.ZeroToposDisjointCoproducts
 public import HigherToposTheory.Chapter7.ArrowsOverEdge
+public import HigherToposTheory.Chapter7.ArrowsOverEdgeFibres
 public import HigherToposTheory.Chapter7.BandedGroupoidEvaluation
 public import HigherToposTheory.Chapter7.BarCohomologyInflation
 public import HigherToposTheory.Chapter7.BaseChangeRealization
@@ -2414,11 +2419,19 @@ public import HigherToposTheory.Chapter7.RelativeSingularNotHypercomplete
 public import HigherToposTheory.Chapter7.RelativeSingularSheafification
 public import HigherToposTheory.Chapter7.RelativeSingularSheafificationMapping
 public import HigherToposTheory.Chapter7.SheafCohomologyInjectiveComparison
+public import HigherToposTheory.Chapter7.SpacesArrowsOverEdge
+public import HigherToposTheory.Chapter7.SpacesFibrePoints
+public import HigherToposTheory.Chapter7.SpacesFibrewiseEquivalences
+public import HigherToposTheory.Chapter7.SpacesSliceFamilies
+public import HigherToposTheory.Chapter7.SpacesSphereEvaluation
+public import HigherToposTheory.Chapter7.SpacesSphereHomotopyGroupIsomorphism
+public import HigherToposTheory.Chapter7.SpacesSphereHomotopyGroupNaturality
 public import HigherToposTheory.Chapter7.SpacesSphereHomotopyGroups
 public import HigherToposTheory.Chapter7.SpacesSphereHomotopyGroupsDetermined
 public import HigherToposTheory.Chapter7.SphereHomotopyGroupObjects
 public import HigherToposTheory.Chapter7.ToposCohomologyGroups
 public import HigherToposTheory.Chapter7.ToposShape.TrivialShape
 public import HigherToposTheory.Foundations.GroupObjectDescent
+public import HigherToposTheory.Foundations.SimplicialHomotopyGroupsEquivalences
 public import HigherToposTheory.Foundations.SimplicialHomotopyGroupsPointedSpheres
 public import HigherToposTheory.Foundations.SimplicialHomotopyGroupsSphereClasses
