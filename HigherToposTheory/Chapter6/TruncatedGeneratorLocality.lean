@@ -10,6 +10,7 @@ import HigherToposTheory.Chapter5.FactorizationHelpers
 import HigherToposTheory.Chapter5.IndNCategories
 import HigherToposTheory.Chapter5.TruncatedPresheaves
 import HigherToposTheory.Chapter5.TruncatedMorphisms
+import all HigherToposTheory.Chapter6.SubterminalPresheaves
 
 /-!
 # Locality of a right adjoint, tested on truncated objects
@@ -43,7 +44,8 @@ on `C`, with left exact left adjoint, factors through the sheaves as soon as it 
 
 ## Route
 
-The proof follows the sketch on Hub #4111 and the draft source posted there. Both `L` and `R`
+Adapted from Yonoha's [draft](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/4111#issuecomment-8029790097)
+on Hub #4111. Both `L` and `R`
 preserve `k`-truncated objects, so the adjunction restricts to `τ≤k L ⊣ τ≤k R`
 (`IsQuasicategoryLeftAdjoint.restrict_fullSubcategories`). An arrow `w` of `W` lifts to an arrow
 `w'` of `τ≤k P` along the inclusion, since its endpoints are `k`-truncated. Locality of `R d` for
@@ -89,13 +91,13 @@ theorem IsQuasicategoryLeftAdjoint.forall_isIso_map_iff_truncated_isLocal
     (k : ℤ) (W : Set ((Δ[1] : SSet.{v}) ⟶ P))
     (hW : ∀ w ∈ W, ∀ i : Fin 2, IsTruncatedObject k (edgeVertex w i)) :
     (∀ w ∈ W, IsIso (homMk ((edgeOfMap w).map L))) ↔
-      ∀ d : D _⦋0⦌, IsTruncatedObject k d → IsLocal W (R.app (op ⦋0⦌) d) := by
+      ∀ d : D _⦋0⦌, IsTruncatedObject k d → IsLocal W (R.app (Opposite.op ⦋0⦌) d) := by
   constructor
   · intro h d _
     exact (adj.forall_isIso_map_iff_forall_isLocal W).1 h d
   · intro h
     have hLk : ∀ x : P _⦋0⦌, IsTruncatedObject k x →
-        IsTruncatedObject k (L.app (op ⦋0⦌) x) :=
+        IsTruncatedObject k (L.app (Opposite.op ⦋0⦌) x) :=
       fun x hx ↦ hL.isTruncatedObject_map
         (fun K _ p ↦ admitsFiniteColimits_op_iff_exists_isInfinityLimit.1 hP K p) k hx
     have hRG : IsGeometricPushforward R := ⟨L, adj, hL⟩
@@ -115,15 +117,16 @@ theorem IsQuasicategoryLeftAdjoint.forall_isIso_map_iff_truncated_isLocal
     let Wk : Set ((Δ[1] : SSet.{v}) ⟶ Pk) := {w | w ≫ iP ∈ W}
     have hiP : SimplicialMap.IsFullyFaithful iP :=
       isFullyFaithful_fullSubcategory_ι (truncatedObjectProperty k P)
-    have hliftLocal : ∀ y : Dk _⦋0⦌, IsLocal Wk (Rk.app (op ⦋0⦌) y) := by
+    have hliftLocal : ∀ y : Dk _⦋0⦌, IsLocal Wk (Rk.app (Opposite.op ⦋0⦌) y) := by
       intro y
       refine (isLocal_iff_nativePrecomposition _ _).2 fun wk hwk ↦ ?_
       have hyk : IsTruncatedObject k y.val := isTruncatedObject_val y
       have hwy : wk ≫ iP ∈ W := hwk
-      have hy : iP.app (op ⦋0⦌) (Rk.app (op ⦋0⦌) y) = R.app (op ⦋0⦌) y.val :=
-        ConcreteCategory.congr_hom (NatTrans.congr_app hRi (op ⦋0⦌)) y
+      have hy : iP.app (Opposite.op ⦋0⦌) (Rk.app (Opposite.op ⦋0⦌) y) =
+          R.app (Opposite.op ⦋0⦌) y.val :=
+        ConcreteCategory.congr_hom (NatTrans.congr_app hRi (Opposite.op ⦋0⦌)) y
       apply (isIso_nativePrecomposition_comp_iff_of_isFullyFaithful hiP
-        (Rk.app (op ⦋0⦌) y) wk).1
+        (Rk.app (Opposite.op ⦋0⦌) y) wk).1
       rw [hy]
       exact (isLocal_iff_nativePrecomposition W _).1 (h y.val hyk) _ hwy
     have hinv := (adjk.forall_isIso_map_iff_forall_isLocal Wk).2 hliftLocal
@@ -145,8 +148,8 @@ theorem IsQuasicategoryLeftAdjoint.forall_isIso_map_iff_truncated_isLocal
     have hpath : (wk ≫ Lk) ≫ iD = w ≫ L := by
       rw [Category.assoc, hLi, ← Category.assoc, hwk]
     have he : (((edgeOfMap wk).map Lk).map iD).edge = ((edgeOfMap w).map L).edge := by
-      change iD.app (op ⦋1⦌) (Lk.app (op ⦋1⦌) (SSet.yonedaEquiv wk)) =
-        L.app (op ⦋1⦌) (SSet.yonedaEquiv w)
+      change iD.app (Opposite.op ⦋1⦌) (Lk.app (Opposite.op ⦋1⦌) (SSet.yonedaEquiv wk)) =
+        L.app (Opposite.op ⦋1⦌) (SSet.yonedaEquiv w)
       simpa only [SSet.yonedaEquiv_comp] using
         congrArg (fun g : (Δ[1] : SSet.{v}) ⟶ D ↦ SSet.yonedaEquiv g) hpath
     exact isIso_homMk_of_edge_eq _ _ he hm
@@ -161,8 +164,8 @@ theorem IsQuasicategoryLeftAdjoint.forall_isLocal_iff_truncated_isLocal
     (hP : AdmitsFiniteColimits P.op) (hD : AdmitsFiniteColimits D.op)
     (k : ℤ) (W : Set ((Δ[1] : SSet.{v}) ⟶ P))
     (hW : ∀ w ∈ W, ∀ i : Fin 2, IsTruncatedObject k (edgeVertex w i)) :
-    (∀ d : D _⦋0⦌, IsLocal W (R.app (op ⦋0⦌) d)) ↔
-      ∀ d : D _⦋0⦌, IsTruncatedObject k d → IsLocal W (R.app (op ⦋0⦌) d) :=
+    (∀ d : D _⦋0⦌, IsLocal W (R.app (Opposite.op ⦋0⦌) d)) ↔
+      ∀ d : D _⦋0⦌, IsTruncatedObject k d → IsLocal W (R.app (Opposite.op ⦋0⦌) d) :=
   (adj.forall_isIso_map_iff_forall_isLocal W).symm.trans
     (adj.forall_isIso_map_iff_truncated_isLocal hL hP hD k W hW)
 
@@ -176,7 +179,7 @@ theorem IsQuasicategoryLeftAdjoint.exists_factor_localObjects_of_truncated_isLoc
     (hP : AdmitsFiniteColimits P.op) (hD : AdmitsFiniteColimits D.op)
     (k : ℤ) (W : Set ((Δ[1] : SSet.{v}) ⟶ P))
     (hW : ∀ w ∈ W, ∀ i : Fin 2, IsTruncatedObject k (edgeVertex w i))
-    (h : ∀ d : D _⦋0⦌, IsTruncatedObject k d → IsLocal W (R.app (op ⦋0⦌) d)) :
+    (h : ∀ d : D _⦋0⦌, IsTruncatedObject k d → IsLocal W (R.app (Opposite.op ⦋0⦌) d)) :
     ∃ r : D ⟶ (fullSubcategory P (fun z ↦ IsLocal W (HomotopyCategory.objEquiv z)) : SSet.{v}),
       r ≫ (fullSubcategory P (fun z ↦ IsLocal W (HomotopyCategory.objEquiv z))).ι = R :=
   ⟨Subcomplex.lift R (range_le_fullSubcategory_of_vertices _ R
@@ -184,6 +187,12 @@ theorem IsQuasicategoryLeftAdjoint.exists_factor_localObjects_of_truncated_isLoc
     Subcomplex.lift_ι _ _⟩
 
 namespace GrothendieckSiteSheaves
+
+/-- Presheaves have finite limits. -/
+private theorem admitsFiniteColimits_op_presheaves (C : SSet.{u}) :
+    AdmitsFiniteColimits (presheaves C).op :=
+  admitsFiniteColimits_op_iff_exists_isInfinityLimit.2
+    (fun _ _ p ↦ presheaves.finiteLimits_functorSpace _ inferInstance p)
 
 /-- On an `n`-category `C` with `0 ≤ n`, both endpoints of a covering monomorphism `U ⟶ j(c)` of
 HTT Definition 6.2.2.6 are `(n - 1)`-truncated presheaves. -/
@@ -222,12 +231,13 @@ theorem exists_rightAdjoint_factor_of_truncated_isSheaf
     {D : SSet.{u + 1}} [D.Quasicategory]
     {L : presheaves C ⟶ D} {R : D ⟶ presheaves C}
     (adj : IsQuasicategoryLeftAdjoint L R) (hL : IsLeftExact L)
-    (hP : AdmitsFiniteColimits (presheaves C).op) (hD : AdmitsFiniteColimits D.op)
+    (hD : AdmitsFiniteColimits D.op)
     (h : ∀ d : D _⦋0⦌, IsTruncatedObject (n - 1) d → IsSheaf J (R.app (op ⦋0⦌) d)) :
     ∃ r : D ⟶ (SiteSheaves.sheavesOnSite J : SSet.{u + 1}),
       r ≫ (SiteSheaves.sheavesOnSite J).ι = R :=
-  adj.exists_factor_localObjects_of_truncated_isLocal hL hP hD (n - 1)
-    (SiteSheaves.coveringSubobjectMaps J) (coveringSubobjectMaps_truncated_endpoints hn hC J) h
+  adj.exists_factor_localObjects_of_truncated_isLocal hL (admitsFiniteColimits_op_presheaves C) hD
+    (n - 1) (SiteSheaves.coveringSubobjectMaps J)
+    (coveringSubobjectMaps_truncated_endpoints hn hC J) h
 
 end GrothendieckSiteSheaves
 

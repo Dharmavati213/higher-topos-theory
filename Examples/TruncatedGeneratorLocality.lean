@@ -2,6 +2,9 @@ module
 
 import all Examples.GrothendieckSiteSheaves
 import all HigherToposTheory.Chapter6.SubterminalPresheaves
+import all HigherToposTheory.Chapter6.PosetNerveFunctors
+import HigherToposTheory.Chapter5.OrdinaryNerveAdjunction
+import HigherToposTheory.Chapter6.OrdinaryEfficientGroupoids
 import HigherToposTheory.Chapter2.NCategories
 import HigherToposTheory.Chapter5.AdjunctionEquivalences
 import HigherToposTheory.Chapter5.RightExact
@@ -24,6 +27,12 @@ Lemma 6.4.5.6).
   An explicit one is `ofSieve zeroSieve`, with value `*` at `0` and `∅` at `1`. Hence the
   identity of presheaves does not invert the covering monomorphisms
   (`not_forall_isIso_id_dense`): the truncated test detects the failure.
+- **A projection of posets.** Let `L : N([1] × [1]) ⟶ N([1])` be the first projection, with right
+  adjoint `R d = (d, 1)`. `L` is left exact and all objects are `(-1)`-truncated. `L` inverts the
+  second-coordinate edge `(0, 0) ⟶ (0, 1)`, so every `R d` is local for it and `R` factors through
+  the local objects (`forall_isLocal_projR_edgeSnd`). `L` does not invert the first-coordinate edge
+  `(0, 0) ⟶ (1, 0)`, so some `R d` is not local for it (`exists_not_isLocal_projR_edgeFst`).
+  This is the fixture proposed on Hub #4111.
 -/
 
 open CategoryTheory Limits Opposite SSet
@@ -97,6 +106,127 @@ theorem not_forall_isIso_id_dense :
         (isNCategory_zero_nerve (Fin 2)) denseTopology w hw i]
   intro h
   exact not_isSheaf_dense_ofSieve_zero (h _ (presheaves.ofSieve_isTruncatedObject _))
+
+/-! ### A projection of posets -/
+
+section Projection
+
+/-- The square `[1] × [1]`, as a partial order. A type synonym, so that its category structure is
+the one of the order and not the product category. -/
+def Square : Type := Bool × Bool
+
+instance : Lattice Square := inferInstanceAs (Lattice (Bool × Bool))
+instance : OrderTop Square := inferInstanceAs (OrderTop (Bool × Bool))
+instance : DecidableLE Square := inferInstanceAs (DecidableLE (Bool × Bool))
+
+/-- The first coordinate `Square →o Bool`. -/
+def fstHom : Square →o Bool := ⟨fun p : Bool × Bool ↦ p.1, fun _ _ h ↦ h.1⟩
+
+/-- The monotone map `d ↦ (d, true)`. -/
+def pairTrue : Bool →o Square := ⟨fun d ↦ ((d, true) : Bool × Bool), fun _ _ h ↦ ⟨h, le_rfl⟩⟩
+
+/-- The projection `L : N([1] × [1]) ⟶ N([1])`. -/
+def projL : nerve Square ⟶ nerve Bool := nerveMap fstHom.monotone.functor
+
+/-- Its right adjoint `R`, `d ↦ (d, 1)`. -/
+def projR : nerve Bool ⟶ nerve Square := nerveMap pairTrue.monotone.functor
+
+theorem isQuasicategoryLeftAdjoint_proj : IsQuasicategoryLeftAdjoint projL projR := by
+  rw [isQuasicategoryLeftAdjoint_nerve_iff, projL, projR, posetNerveOrderHom_nerveMap,
+    posetNerveOrderHom_nerveMap]
+  exact fun _ _ ↦ ⟨fun h ↦ ⟨h, le_top⟩, fun h ↦ h.1⟩
+
+theorem isLeftExact_projL : IsLeftExact projL := by
+  rw [isLeftExact_nerve_iff_isGLB, projL, posetNerveOrderHom_nerveMap]
+  intro s a _ ha
+  exact (isGLB_prod (α := Bool) (β := Bool).1 ha).1
+
+theorem admitsFiniteColimits_op_nerve' (A : Type) [SemilatticeInf A] [OrderTop A] :
+    AdmitsFiniteColimits (nerve A).op :=
+  admitsFiniteColimits_op_nerve
+
+/-- Every object of the nerve of a partial order is `(-1)`-truncated. -/
+theorem isTruncatedObject_nerve {A : Type} [PartialOrder A] (x : (nerve A) _⦋0⦌) :
+    IsTruncatedObject (-1) x := by
+  have hx : x = nerveVertex (nerveEquiv x) := (nerveEquiv.symm_apply_apply x).symm
+  rw [hx]
+  exact (isTruncatedObject_neg_one_nerve_iff _).2 fun _ ↦ inferInstance
+
+/-- An edge of the nerve of a partial order is an equivalence iff its target lies below its
+source. -/
+theorem isIso_homMk_nerve_iff_le {A : Type} [PartialOrder A] {x y : (nerve A) _⦋0⦌}
+    (e : (nerve A).Edge x y) : IsIso (homMk e) ↔ nerveEquiv y ≤ nerveEquiv x := by
+  rw [isIso_homMk_nerve_iff]
+  exact ⟨fun _ ↦ leOfHom (inv (nerve.homEquiv e)),
+    fun h ↦ ⟨homOfLE h, Subsingleton.elim _ _, Subsingleton.elim _ _⟩⟩
+
+/-- The edge `a ⟶ b` of the nerve of a partial order. -/
+def posetEdge {A : Type} [PartialOrder A] {a b : A} (h : a ≤ b) : (Δ[1] : SSet.{0}) ⟶ nerve A :=
+  SSet.yonedaEquiv.symm (ComposableArrows.mk₁ (homOfLE h))
+
+theorem posetEdge_vertex_zero {A : Type} [PartialOrder A] {a b : A} (h : a ≤ b) :
+    edgeVertex (posetEdge h) 0 = ComposableArrows.mk₀ a := by
+  rw [← edge_δ_one]
+  change (nerve A).δ 1 (SSet.yonedaEquiv (posetEdge h)) = ComposableArrows.mk₀ a
+  rw [posetEdge, Equiv.apply_symm_apply]
+  exact ComposableArrows.ext₀ rfl
+
+theorem posetEdge_vertex_one {A : Type} [PartialOrder A] {a b : A} (h : a ≤ b) :
+    edgeVertex (posetEdge h) 1 = ComposableArrows.mk₀ b := by
+  rw [← edge_δ_zero]
+  change (nerve A).δ 0 (SSet.yonedaEquiv (posetEdge h)) = ComposableArrows.mk₀ b
+  rw [posetEdge, Equiv.apply_symm_apply]
+  exact ComposableArrows.ext₀ rfl
+
+/-- The projection inverts an edge exactly when its first coordinates agree. -/
+theorem isIso_projL_iff {a b : Square} (h : a ≤ b) :
+    IsIso (homMk ((edgeOfMap (posetEdge h)).map projL)) ↔
+      (b : Bool × Bool).1 ≤ (a : Bool × Bool).1 := by
+  rw [isIso_homMk_nerve_iff_le]
+  change nerveEquiv (projL.app (op ⦋0⦌) (edgeVertex (posetEdge h) 1)) ≤
+    nerveEquiv (projL.app (op ⦋0⦌) (edgeVertex (posetEdge h) 0)) ↔ _
+  rw [posetEdge_vertex_zero, posetEdge_vertex_one]
+  rfl
+
+/-- The edge `(0, 0) ⟶ (0, 1)` in the second coordinate. -/
+def edgeSnd : (Δ[1] : SSet.{0}) ⟶ nerve Square :=
+  posetEdge (show ((false, false) : Bool × Bool) ≤ (false, true) by decide)
+
+/-- The edge `(0, 0) ⟶ (1, 0)` in the first coordinate. -/
+def edgeFst : (Δ[1] : SSet.{0}) ⟶ nerve Square :=
+  posetEdge (show ((false, false) : Bool × Bool) ≤ (true, false) by decide)
+
+/-- **Positive.** The projection inverts the second-coordinate edge. Hence `R d` is local for it
+for every `d`, by testing only `(-1)`-truncated `d`, and `R` factors through the local objects. -/
+theorem forall_isLocal_projR_edgeSnd :
+    ∀ d : (nerve Bool) _⦋0⦌, LocalEquivalences.IsLocal {edgeSnd} (projR.app (op ⦋0⦌) d) :=
+  (isQuasicategoryLeftAdjoint_proj.forall_isLocal_iff_truncated_isLocal isLeftExact_projL
+    (admitsFiniteColimits_op_nerve' _) (admitsFiniteColimits_op_nerve' _) (-1) {edgeSnd}
+    fun _ _ _ ↦ isTruncatedObject_nerve _).2
+    ((isQuasicategoryLeftAdjoint_proj.forall_isIso_map_iff_truncated_isLocal isLeftExact_projL
+      (admitsFiniteColimits_op_nerve' _) (admitsFiniteColimits_op_nerve' _) (-1) {edgeSnd}
+      fun _ _ _ ↦ isTruncatedObject_nerve _).1
+        (by rintro w rfl; exact (isIso_projL_iff _).2 le_rfl))
+
+example : ∃ r : nerve Bool ⟶ (fullSubcategory (nerve Square)
+      (fun z ↦ LocalEquivalences.IsLocal {edgeSnd} (HomotopyCategory.objEquiv z)) : SSet.{0}),
+    r ≫ (fullSubcategory (nerve Square)
+      (fun z ↦ LocalEquivalences.IsLocal {edgeSnd} (HomotopyCategory.objEquiv z))).ι = projR :=
+  isQuasicategoryLeftAdjoint_proj.exists_factor_localObjects_of_truncated_isLocal
+    isLeftExact_projL (admitsFiniteColimits_op_nerve' _) (admitsFiniteColimits_op_nerve' _) (-1)
+    {edgeSnd} (fun _ _ _ ↦ isTruncatedObject_nerve _) fun d _ ↦ forall_isLocal_projR_edgeSnd d
+
+/-- **Negative.** The projection does not invert the first-coordinate edge, so some value of `R`
+is not local for it. -/
+theorem exists_not_isLocal_projR_edgeFst :
+    ∃ d : (nerve Bool) _⦋0⦌, ¬ LocalEquivalences.IsLocal {edgeFst} (projR.app (op ⦋0⦌) d) := by
+  by_contra! h
+  have hiso := (isQuasicategoryLeftAdjoint_proj.forall_isIso_map_iff_truncated_isLocal
+    isLeftExact_projL (admitsFiniteColimits_op_nerve' _) (admitsFiniteColimits_op_nerve' _) (-1)
+    {edgeFst} (fun _ _ _ ↦ isTruncatedObject_nerve _)).2 (fun d _ ↦ h d) _ rfl
+  exact absurd ((isIso_projL_iff _).1 hiso) (by decide)
+
+end Projection
 
 end
 
