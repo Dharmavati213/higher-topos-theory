@@ -35,12 +35,28 @@ that remark.
 
 The morphism `f` is strictly monotone on points because its fibres are discrete, although it
 need not be injective. Generalizations lift along a flat map. Together these are the hypotheses of
-`Order.coheight_eq_of_strictMono`. The equality of heights in the deletion statement is needed:
-in `k[t₀, t₁, …]` the primes `(t₁, t₂, …) ⊊ (t₀, t₁, …)` both have infinite height.
+`Order.coheight_eq_of_strictMono`. For Noetherian rings, Mathlib's
+`Ideal.height_eq_height_add_of_liesOver_of_hasGoingDown` gives the ring-level special case: the
+fibre term vanishes for a flat, quasi-finite map. The results here need no Noetherian hypothesis.
 
-The scheme module follows the sketch on Hub #4101. The proofs are adapted from
-[Yonoha's scheme-level draft](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/4101#issuecomment-8027376027)
-and [Yonoha's topological receiver](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/4101#issuecomment-8029854267).
+In the deletion statement it is the finiteness of `n = coheight x` that is needed. The heights of
+the forbidden points may be infinite. Without a finite `n` the statement fails: in
+`k[t₀, t₁, …]` the primes `(t₁, t₂, …) ⊊ (t₀, t₁, …)` both have infinite height, but the larger
+one lies in the closure of the smaller one.
+
+Yonoha, the author of Hub #4101, sketched the module there. The proofs are adapted as follows.
+
+* Adapted from [Yonoha's scheme-level draft](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/4101#issuecomment-8027376027):
+  `quasiFinite_of_etale`, `locallyQuasiFinite_of_etale`, `strictMono_of_locallyQuasiFinite`,
+  `coheight_eq_of_generalizingMap`, `coheight_eq_of_flat_of_locallyQuasiFinite`,
+  `coheight_eq_of_etale`, `ringKrullDim_stalk_eq_of_etale`,
+  `mem_compl_iUnion_closure_of_coheight`, `preimage_compl_iUnion_closure` and
+  `etale_height_shrink`, and the `k[t₀, t₁, …]` example above.
+* Adapted from [Yonoha's topological receiver](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/4101#issuecomment-8029854267):
+  `exists_lt_of_generalizingMap`, and the discrete-fibre argument in
+  `strictMono_of_locallyQuasiFinite`.
+* `notMem_closure_of_coheight` follows step 4 of the proof route in the body of Hub #4101, using
+  `Order.coheight_add_one_le`.
 -/
 
 @[expose] public section
