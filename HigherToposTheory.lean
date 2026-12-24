@@ -2258,6 +2258,7 @@ public import HigherToposTheory.Chapter5.AdjunctionUnitInitial
 public import HigherToposTheory.Chapter5.CatInfinityEdgeFunctors
 public import HigherToposTheory.Chapter5.CocartesianClassifyingFunctors
 public import HigherToposTheory.Chapter5.CocartesianSectionTriangleEvaluation
+public import HigherToposTheory.Chapter5.CocompletionInclusionAdjoint
 public import HigherToposTheory.Chapter5.CoherentForwardHomTriangle
 public import HigherToposTheory.Chapter5.CoherentNervePostcomposition
 public import HigherToposTheory.Chapter5.ColimitPreservingBifunctors
