@@ -1997,9 +1997,12 @@ public import HigherToposTheory.Chapter1.TopologicalEquivalenceCore
 public import HigherToposTheory.Chapter1.WeakExponentialInvariance
 public import HigherToposTheory.Chapter1.WeakExponentialMappingPullback
 public import HigherToposTheory.Chapter1.WeakExponentials
+public import HigherToposTheory.Chapter2.CoherentNerveMappingVertices
 public import HigherToposTheory.Chapter2.InftyCorrespondences
 public import HigherToposTheory.Chapter2.InftyCorrespondences.BimoduleCollage
 public import HigherToposTheory.Chapter2.SimplicialSubcategoryNerve
+public import HigherToposTheory.Chapter2.SubcategoryMappingSpaces
+public import HigherToposTheory.Chapter3.CatInfinityMappingSpaces
 public import HigherToposTheory.Chapter3.EnrichedModel.CylinderLocalizationEquivalence
 public import HigherToposTheory.Chapter3.EnrichedModel.DerivedMonoidalLocalization
 public import HigherToposTheory.Chapter3.EnrichedModel.InvertibilityFibrantReduction
@@ -2133,6 +2136,7 @@ public import HigherToposTheory.Chapter7.MonomorphismPullbackSquares
 public import HigherToposTheory.Chapter7.OrdinaryNerveFilteredColimits
 public import HigherToposTheory.Chapter7.PointSheaves
 public import HigherToposTheory.Chapter7.ProSpaceShapeCounitFailure
+public import HigherToposTheory.Chapter7.RTopMappingSpaces
 public import HigherToposTheory.Chapter7.RTopMonomorphisms
 public import HigherToposTheory.Chapter7.RelativeRealizationSheafUnit
 public import HigherToposTheory.Chapter7.RelativeSingularNotHypercomplete
