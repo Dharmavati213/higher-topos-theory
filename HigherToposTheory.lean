@@ -2508,6 +2508,7 @@ public import HigherToposTheory.Chapter7.LowDegreeNonabelianCohomologyDim
 public import HigherToposTheory.Chapter7.MonomorphismPullbackSquares
 public import HigherToposTheory.Chapter7.OrdinaryNerveFilteredColimits
 public import HigherToposTheory.Chapter7.PointSheaves
+public import HigherToposTheory.Chapter7.ProOpenSheafRestriction
 public import HigherToposTheory.Chapter7.ProSpaceShapeCounitFailure
 public import HigherToposTheory.Chapter7.ProductBoundaryRestriction
 public import HigherToposTheory.Chapter7.ProductFinalBoundaryWedge
