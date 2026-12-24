@@ -1,6 +1,7 @@
 module
 
 public import HigherToposTheory.Chapter5.CompactGeneratorCofinality
+public import HigherToposTheory.Chapter5.CompactObjectsHomotopyPullbacks
 public import HigherToposTheory.Chapter5.SmallFilteredPosets
 import all HigherToposTheory.Chapter4.PointedSectionSpaces
 import all HigherToposTheory.Chapter5.SmallFunctorCoreColimits
