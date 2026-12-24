@@ -2001,6 +2001,7 @@ public import HigherToposTheory.Chapter1.FullSimplicialSubcategoryNerve
 public import HigherToposTheory.Chapter1.HomotopyColimitMultiplicationCounterexample
 public import HigherToposTheory.Chapter1.HomotopyColimitMultiplicationInvariance
 public import HigherToposTheory.Chapter1.IntervalEndomorphisms
+public import HigherToposTheory.Chapter1.ReedyCoendExamples
 public import HigherToposTheory.Chapter1.ReedyStructureData
 public import HigherToposTheory.Chapter1.RepleteEnrichedChunks
 public import HigherToposTheory.Chapter1.StrictSimplicialDiagrams
