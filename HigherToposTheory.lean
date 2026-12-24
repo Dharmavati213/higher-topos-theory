@@ -2391,11 +2391,13 @@ public import HigherToposTheory.Chapter6.LocalMorphismClasses.Core
 public import HigherToposTheory.Chapter6.LocalMorphismClasses.ShapeHelpers
 public import HigherToposTheory.Chapter6.MonomorphismClassLocalization
 public import HigherToposTheory.Chapter6.MoorePostnikovTruncation
+public import HigherToposTheory.Chapter6.NToposCanonicalSetting
 public import HigherToposTheory.Chapter6.NToposCechInduction
 public import HigherToposTheory.Chapter6.NToposCoproductStability
 public import HigherToposTheory.Chapter6.NToposCoverByValues
 public import HigherToposTheory.Chapter6.NToposEssentialImage
 public import HigherToposTheory.Chapter6.NToposKernelPairTruncation
+public import HigherToposTheory.Chapter6.NToposSheafEquivalence
 public import HigherToposTheory.Chapter6.NToposValueTruncation
 public import HigherToposTheory.Chapter6.OneToposClassifier
 public import HigherToposTheory.Chapter6.OrdinarySheafCardinalFilteredColimits
