@@ -12,7 +12,14 @@ class MaintenanceTests(unittest.TestCase):
         self.assertEqual(a.sections, [(1, "First part")])
         text = "\n".join(report(("x", [a, b]), ("old", [a])))
         self.assertIn("A.lean) | 1 | 1 |", text)
-        self.assertIn("Repeated import lines | 1 | +1", text)
+        self.assertIn("Repeated import candidates | 1 | +1", text)
+
+    def test_comment_matches_are_marked_before_results(self):
+        m = scan("B.lean", "module\n/- heading\n/- nested\npublic import A\n-/\n-/\npublic import A")
+        text = "\n".join(report(("x", [m])))
+        self.assertLess(text.index("nested block comment"), text.index("matches line 4"))
+        self.assertIn("Importing files (text matches)", text)
+        self.assertIn("Only headings starting", text)
 
     def test_thresholds_include_boundary(self):
         m = metrics([scan("M.lean", "\n" * n) for n in (999, 1000, 2000, 3000)])

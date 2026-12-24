@@ -59,7 +59,7 @@ def metrics(modules):
     return {"Modules": len(modules), "Lines including comments": sum(m.lines for m in modules),
             **{f"At least {n:,} lines": sum(m.lines >= n for m in modules)
                for n in (1000, 2000, 3000)},
-            "Repeated import lines": sum(len(m.repeated) for m in modules)}
+            "Repeated import candidates": sum(len(m.repeated) for m in modules)}
 
 
 def report(current, previous=None):
@@ -73,21 +73,24 @@ def report(current, previous=None):
     for key, value in metrics(modules).items():
         change = f"{value-old[key]:+,}" if old else "—"
         yield f"| {key} | {value:,} | {change} |"
-    yield "\n## Repeated imports\n"
+    yield "\n## Possible repeated imports\n"
+    yield ("These are text matches. Even a nested block comment can look like an import. "
+           "Verify both lines in the parsed Lean header before removing anything.\n")
     for m in modules:
         for line, first, name in m.repeated:
-            yield f"- [{m.path} · {line}]({URL}{sha}/{m.path}#L{line}) repeats line {first} · {name}"
+            yield f"- [{m.path} · {line}]({URL}{sha}/{m.path}#L{line}) matches line {first} · {name}"
     users = Counter(name for m in modules for name in m.imports)
     top = sorted(modules, key=lambda m: (-m.lines, m.path))[:15]
     for title, items in [("Longest modules", top),
-                         ("Most direct Book importers",
+                         ("Most apparent direct Book importers",
                           sorted(modules, key=lambda m: (-users[m.name], m.path))[:10])]:
         yield f"\n## {title}\n"
-        yield "| Module | Lines | Direct importers |"
+        yield "| Module | Lines | Importing files (text matches) |"
         yield "|---|---:|---:|"
         for m in items:
             yield f"| [{m.name}]({URL}{sha}/{m.path}) | {m.lines:,} | {users[m.name]} |"
     yield "\n## Reading paths\n"
+    yield "Only headings starting with `/-! ### ` on a single line appear here.\n"
     for m in top[:2]:
         yield f"\n### {m.name}\n"
         for line, heading in m.sections:
