@@ -22,4 +22,6 @@ example : List Lean.Name := [
   ``fibration_doldKanMap_fiberEndpoints,
   ``fibration_doldKanMap_pathEndpoints,
   ``rlp_boundary_doldKanMap_pathFirst,
-  ``doldKanMap_pathDiagonal_pathFirst]
+  ``doldKanMap_pathDiagonal_pathFirst,
+  ``fibration_doldKanMap_pathFirst,
+  ``simplicialGeometricWeakEquivalences_doldKanMap_pathDiagonal]

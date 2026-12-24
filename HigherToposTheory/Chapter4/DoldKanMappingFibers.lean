@@ -1,6 +1,7 @@
 module
 
 public import HigherToposTheory.Chapter1.SimplicialGroupFibrations
+public import HigherToposTheory.Chapter1.GeometricKanLifting
 public import Mathlib.AlgebraicTopology.MooreComplex
 public import Mathlib.AlgebraicTopology.DoldKan.Equivalence
 public import Mathlib.Algebra.Homology.Embedding.TruncLE
@@ -19,8 +20,8 @@ Dold–Kan functor `Γ`, whose inverse is the stock normalized Moore complex `N`
 
 1. **Positive Moore-degree fibration criterion.** The adjacent horn kernels
    `K^k_n = ⋂_{i ≠ k} ker d_i` are exchanged by `z ↦ z - s_i d_{i+1} z` and
-   `w ↦ w - s_i d_i w`, naturally in the simplicial homomorphism (following the sketch on
-   Hub #4097). So surjectivity of the stock `N(p)_n` for `n > 0` implies surjectivity on every horn
+   `w ↦ w - s_i d_i w`, naturally in the simplicial homomorphism (following the checked
+   horn-kernel sketch in the second comment on Hub #4097). So surjectivity of the stock `N(p)_n` for `n > 0` implies surjectivity on every horn
    kernel, and a horn lifting problem is solved by a Kan filler in the source
    (`SSet.kanComplex_of_map_add`) corrected by a lift of the discrepancy
    (`fibration_of_surjective_normalizedMooreComplex_map`). Vertex surjectivity is not needed.
@@ -28,7 +29,8 @@ Dold–Kan functor `Γ`, whose inverse is the stock normalized Moore complex `N`
    is acyclic (every kernel cycle, in degree `0` every kernel element, bounds a kernel element),
    then the underlying simplicial map lifts against every boundary inclusion `∂Δ[n] ⟶ Δ[n]`
    (`rlp_boundary_of_normalizedMooreComplex`): fill the zeroth horn of the boundary, then correct
-   the zeroth face by a kernel simplex with vanishing positive faces.
+   the zeroth face by a kernel simplex with vanishing positive faces (following the
+   boundary-correction scheme in the third comment on Hub #4097).
 3. **Transfer through `T` and `Γ`.** `T` is the original map in positive degrees and the map on
    cocycles in degree `0`; relative acyclicity of a cochain map in nonpositive degrees passes to
    its truncation (`chainRelAcyclic_truncLE'Map`), and the Dold–Kan counit `N Γ ≅ 𝟭` transports
@@ -39,13 +41,16 @@ Dold–Kan functor `Γ`, whose inverse is the stock normalized Moore complex `N`
    `Γ T F(a - b) ⟶ Γ T (L × M)` is a Kan fibration (`fibration_doldKanMap_fiberEndpoints`), and the
    first endpoint `Γ T Q(K) ⟶ Γ T K` is a trivial Kan fibration with section the diagonal
    (`rlp_boundary_doldKanMap_pathFirst`, `doldKanMap_pathDiagonal_pathFirst`): its kernel cocycle
-   `(0, x₁, h)` bounds `(0, -h, 0)`.
+   `(0, x₁, h)` bounds `(0, -h, 0)`. By two-out-of-three for the Book geometric weak equivalences,
+   the diagonal `Γ T K ⟶ Γ T Q(K)` is a geometric weak equivalence
+   (`simplicialGeometricWeakEquivalences_doldKanMap_pathDiagonal`), so `Γ T Q(K)` is a path object
+   of the Kan complex `Γ T K` with its literal endpoints.
 
 Trivial fibrations are stated as the right lifting property against the boundary inclusions
-(`SSet.modelCategoryQuillen.I.rlp`). Not covered here: the two-out-of-three step identifying the
-diagonal as a weak equivalence, the identification of the pullback of the endpoints along
-`(Γ T a, Γ T b)` with `Γ T F(a - b)`, the cochain Hom-complex cone/fiber isomorphisms of step 3 of
-Hub #4097, and the coherent-nerve (co)limit comparison.
+(`SSet.modelCategoryQuillen.I.rlp`). Not covered here: the identification of the pullback of the
+endpoints along
+`(Γ T a, Γ T b)` with `Γ T F(a - b)` and the coherent-nerve (co)limit comparison. The contravariant
+Hom-complex cone/fiber isomorphism of step 3 is in `HigherToposTheory.Chapter4.HomComplexConeFiber`.
 -/
 
 @[expose] public section
@@ -582,13 +587,13 @@ def CochainRelAcyclicLE (f : K ⟶ L) : Prop :=
   ∀ (p q r : ℤ), p + 1 = q → q + 1 = r → q ≤ 0 → ∀ x : K.X q, f.f q x = 0 → K.d q r x = 0 →
     ∃ y : K.X p, f.f p y = 0 ∧ K.d p q y = x
 
-theorem boundaryLE_embeddingDownNat_zero' : ComplexShape.embeddingDownNat.BoundaryLE 0 :=
+private theorem boundaryLE_embeddingDownNat_zero' : ComplexShape.embeddingDownNat.BoundaryLE 0 :=
   ComplexShape.embeddingDownNat.boundaryLE (k' := 1) (by simp) (by
     intro i hi
     change -(i : ℤ) = 1 at hi
     omega)
 
-theorem not_boundaryLE_embeddingDownNat_succ' (n : ℕ) :
+private theorem not_boundaryLE_embeddingDownNat_succ' (n : ℕ) :
     ¬ ComplexShape.embeddingDownNat.BoundaryLE (n + 1) :=
   ComplexShape.embeddingDownNat.not_boundaryLE_prev (j := n) (by simp)
 
@@ -602,13 +607,16 @@ private theorem iso_inv_hom_apply {A B : AddCommGrpCat.{u}} (e : A ≅ B) (x : B
 noncomputable abbrev truncXIsoSucc (K : CochainComplex AddCommGrpCat.{u} ℤ) (n : ℕ) :
     (K.truncLE' ComplexShape.embeddingDownNat).X (n + 1) ≅ K.X (-((n + 1 : ℕ) : ℤ)) :=
   K.truncLE'XIso ComplexShape.embeddingDownNat (i' := -((n + 1 : ℕ) : ℤ)) rfl
-    (not_boundaryLE_embeddingDownNat_succ' n)
+    (ComplexShape.embeddingDownNat.not_boundaryLE_prev (j := n) (by simp))
 
 /-- The degree `0` term of the good truncation is the group of degree `0` cocycles. -/
 noncomputable abbrev truncXIsoZero (K : CochainComplex AddCommGrpCat.{u} ℤ) :
     (K.truncLE' ComplexShape.embeddingDownNat).X 0 ≅ K.cycles 0 :=
   K.truncLE'XIsoCycles ComplexShape.embeddingDownNat (i' := 0) (by simp)
-    boundaryLE_embeddingDownNat_zero'
+    (ComplexShape.embeddingDownNat.boundaryLE (k' := 1) (by simp) (by
+      intro i hi
+      change -(i : ℤ) = 1 at hi
+      omega))
 
 /-- The good truncation `T` in a positive degree is the original map in the opposite degree. -/
 theorem truncLE'Map_f_succ_apply (n : ℕ)
@@ -1047,6 +1055,37 @@ theorem doldKanMap_pathDiagonal_pathFirst :
     doldKanMap (pathDiagonal K) ≫ doldKanMap (pathFirst K) = 𝟙 (doldKanObj K) := by
   rw [← CategoryTheory.Functor.map_comp, ← CategoryTheory.Functor.map_comp, pathDiagonal_pathFirst,
     CategoryTheory.Functor.map_id, CategoryTheory.Functor.map_id]
+
+variable (K) in
+/-- The first endpoint `Γ T Q(K) ⟶ Γ T K` is a Kan fibration: it lifts against all monomorphisms,
+in particular against the horn inclusions. -/
+theorem fibration_doldKanMap_pathFirst :
+    Fibration (Functor.whiskerRight (doldKanMap (pathFirst K)) (forget AddCommGrpCat.{u})) := by
+  rw [fibration_iff]
+  exact MorphismProperty.antitone_rlp J_le_monomorphisms _ (SSet.rlp_monomorphisms.symm ▸
+    rlp_boundary_doldKanMap_pathFirst K)
+
+variable (K) in
+/-- **The diagonal of the path object is a geometric weak equivalence.** The first endpoint is a
+Kan fibration lifting against all monomorphisms, hence a geometric weak equivalence, and the
+diagonal is a section of it, so two-out-of-three applies. (Following a review probe for
+Hub #4097.) -/
+theorem simplicialGeometricWeakEquivalences_doldKanMap_pathDiagonal :
+    simplicialGeometricWeakEquivalences
+      (Functor.whiskerRight (doldKanMap (pathDiagonal K)) (forget AddCommGrpCat.{u})) := by
+  have : MorphismProperty.HasTwoOutOfThreeProperty simplicialGeometricWeakEquivalences.{u} := by
+    rw [simplicialGeometricWeakEquivalences_eq_inverseImage_isomorphisms]
+    infer_instance
+  have := fibration_doldKanMap_pathFirst K
+  have hw : simplicialGeometricWeakEquivalences
+      (Functor.whiskerRight (doldKanMap (pathFirst K)) (forget AddCommGrpCat.{u})) :=
+    (rlp_monomorphisms_iff_simplicialGeometricWeakEquivalences_of_fibration _).1
+      (SSet.rlp_monomorphisms.symm ▸ rlp_boundary_doldKanMap_pathFirst K)
+  refine MorphismProperty.of_postcomp _ _ _ hw ?_
+  rw [← Functor.whiskerRight_comp, doldKanMap_pathDiagonal_pathFirst, Functor.whiskerRight_id']
+  rw [simplicialGeometricWeakEquivalences_eq_inverseImage_isomorphisms,
+    MorphismProperty.inverseImage_iff, CategoryTheory.Functor.map_id]
+  exact MorphismProperty.isomorphisms.infer_property _
 
 end DoldKanPathObject
 

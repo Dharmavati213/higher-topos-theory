@@ -7,12 +7,11 @@ import HigherToposTheory.Chapter4.DoldKanMappingFibers
 * The adjacent horn-kernel exchange on the simplicial abelian group of integer vertex tuples sends
   the simplex `(3, 0)`, whose only nonzero face is `d₀`, to `(0, -3)`: neither the zero tuple nor
   the input.
-* For the complex `K` with `ℤ` in every degree and zero differentials, a degree-`0` cocycle of the
-  path object `Q(K)` has equal endpoints, so the endpoint map on vertices misses `(0, 1)`. The
-  Kan fibration `fibration_doldKanMap_pathEndpoints` does not need vertex surjectivity.
-* For the same `K`, every `h ∈ K⁻¹ = ℤ` gives a degree-`0` cocycle `(0, 0, h)` of `Q(K)`, so the
-  path fiber over the zero vertex has vertex group `ℤ` (a brutal truncation or a terminal fiber
-  would not see it).
+* For `K = ℤ[0]`, a degree-`0` cocycle of the path object `Q(K)` has equal endpoints, so the
+  endpoint map on vertices misses `(0, 1)`, while `Γ T Q(K) ⟶ Γ T (K × K)` is a Kan fibration.
+* For `K = ℤ[1]` (concentrated in degree `-1`), the degree-`0` cocycles of `Q(K)` over the zero
+  vertex are exactly the triples `(0, 0, h)`, `h ∈ ℤ`, so the path fiber over the zero vertex has
+  vertex group `ℤ` (a brutal truncation or a terminal fiber would give `0`).
 * For the complex `K'` with `ℤ` in every degree and differential `𝟙 : K'⁻¹ ⟶ K'⁰`, the endpoints
   `0 ≠ 1` are joined by the degree-`0` cocycle `(0, 1, -1)` of `Q(K')`.
 -/
@@ -55,33 +54,65 @@ example : edge - TupleSpace.σ 0 (TupleSpace.δ (0 : Fin 1).succ edge) ∈
     hornKernel TupleSpace ((0 : Fin 1).castSucc) :=
   sub_σ_δ_succ_mem tupleSpace_map_add 0 edge_mem
 
-/-- `ℤ` in every degree with zero differentials. -/
-def constZ : CochainComplex AddCommGrpCat.{0} ℤ where
-  X _ := AddCommGrpCat.of ℤ
+/-- The degree-`q` group of `ℤ[n]`: `ℤ` if `q = n` and `0` otherwise, as subgroups of `ℤ`. -/
+abbrev concentratedX (n q : ℤ) : AddSubgroup ℤ := if q = n then ⊤ else ⊥
+
+/-- `ℤ[n]`: the cochain complex with `ℤ` in degree `n`, `0` elsewhere and zero differentials. -/
+abbrev concentrated (n : ℤ) : CochainComplex AddCommGrpCat.{0} ℤ where
+  X q := AddCommGrpCat.of (concentratedX n q)
   d _ _ := 0
 
-/-- A degree-`0` cocycle of `Q(constZ)` has equal endpoints. -/
-theorem pathComplex_constZ_cocycle_endpoints (v : (pathComplex constZ).X 0)
-    (hv : (pathComplex constZ).d 0 1 v = 0) : v.1 = v.2.1 := by
+/-- The generator `1` of `ℤ[n]` in degree `n`. -/
+def concentratedOne (n : ℤ) : (concentrated n).X n :=
+  (⟨1, by rw [concentratedX, ite_eq_left rfl]; exact AddSubgroup.mem_top _⟩ :
+    concentratedX n n)
+
+theorem concentratedOne_ne_zero (n : ℤ) : concentratedOne n ≠ 0 := by
+  intro h
+  have := congrArg (fun x : concentratedX n n ↦ x.1) h
+  exact one_ne_zero this
+
+/-- A degree-`0` cocycle of `Q(ℤ[0])` has equal endpoints. -/
+theorem pathComplex_concentrated_zero_cocycle_endpoints (v : (pathComplex (concentrated 0)).X 0)
+    (hv : (pathComplex (concentrated 0)).d 0 1 v = 0) : v.1 = v.2.1 := by
   obtain ⟨x₀, x₁, h⟩ := v
   rw [fiberComplex_d_apply _ _ 0 1 rfl] at hv
   have h₃ : x₀ - x₁ - 0 = 0 := congrArg (fun w ↦ w.2.2) hv
   exact sub_eq_zero.mp ((sub_zero _).symm.trans h₃)
 
-/-- The vertex `(0, 1)` of `K × K` is not an endpoint pair of a degree-`0` cocycle of `Q(constZ)`. -/
-theorem not_exists_pathComplex_constZ_cocycle_zero_one :
-    ¬ ∃ v : (pathComplex constZ).X 0, (pathComplex constZ).d 0 1 v = 0 ∧
-      v.1 = (0 : ℤ) ∧ v.2.1 = (1 : ℤ) := by
+open SSet.modelCategoryQuillen HomotopicalAlgebra in
+/-- **Discriminator for `K = ℤ[0]`.** The endpoint map `Γ T Q(ℤ[0]) ⟶ Γ T (ℤ[0] × ℤ[0])` is a Kan
+fibration, although the distinct vertices `0` and `1` are not the endpoints of any degree-`0`
+cocycle of `Q(ℤ[0])`: the endpoint map is not surjective on vertices. -/
+theorem concentrated_zero_discriminator :
+    Fibration (Functor.whiskerRight (doldKanMap (pathEndpoints (concentrated 0)))
+        (forget AddCommGrpCat.{0})) ∧
+      ¬ ∃ v : (pathComplex (concentrated 0)).X 0, (pathComplex (concentrated 0)).d 0 1 v = 0 ∧
+        v.1 = 0 ∧ v.2.1 = concentratedOne 0 := by
+  refine ⟨fibration_doldKanMap_pathEndpoints _, ?_⟩
   rintro ⟨v, hv, h₀, h₁⟩
-  have := pathComplex_constZ_cocycle_endpoints v hv
+  have := pathComplex_concentrated_zero_cocycle_endpoints v hv
   rw [h₀, h₁] at this
-  exact (show (0 : ℤ) ≠ 1 by norm_num) this
+  exact concentratedOne_ne_zero 0 this.symm
 
-/-- Every `h ∈ ℤ` gives a degree-`0` cocycle `(0, 0, h)` of `Q(constZ)` over the zero vertex. -/
-theorem pathComplex_constZ_cocycle_fiber (h : ℤ) :
-    (pathComplex constZ).d 0 1 ((0 : ℤ), (0 : ℤ), h) = 0 := by
-  rw [fiberComplex_d_apply _ _ 0 1 rfl]
-  rfl
+/-- **Discriminator for `K = ℤ[1]`** (concentrated in degree `-1`). The degree-`0` cocycles of
+`Q(ℤ[1])` over the zero vertex are exactly the triples `(0, 0, h)` for `h ∈ ℤ`: the path fiber over
+the zero vertex has vertex group `ℤ`, not `0` as for a brutal truncation or the terminal fiber. -/
+def concentrated_neg_one_fiberVertices :
+    {v : (pathComplex (concentrated (-1))).X 0 //
+      (pathComplex (concentrated (-1))).d 0 1 v = 0 ∧ v.1 = 0 ∧ v.2.1 = 0} ≃ ℤ where
+  toFun v := (v.1.2.2 : concentratedX (-1) (0 - 1)).1
+  invFun h := ⟨((0 : (concentrated (-1)).X 0), (0 : (concentrated (-1)).X 0),
+      (⟨h, by rw [concentratedX, ite_eq_left (by norm_num)]; exact AddSubgroup.mem_top _⟩ :
+        concentratedX (-1) (0 - 1))),
+    by rw [fiberComplex_d_apply _ _ 0 1 rfl]; rfl, rfl, rfl⟩
+  left_inv v := by
+    obtain ⟨⟨x₀, x₁, h⟩, -, h₀, h₁⟩ := v
+    change x₀ = 0 at h₀
+    change x₁ = 0 at h₁
+    subst h₀ h₁
+    rfl
+  right_inv _ := rfl
 
 /-- `ℤ` in every degree with differential `𝟙 : K⁻¹ ⟶ K⁰` and zero otherwise. -/
 def unitStep : CochainComplex AddCommGrpCat.{0} ℤ where
