@@ -891,7 +891,8 @@ private def fixedTargetArrowsSpacesIso :
 target is the one-point space `Δ⁰`. -/
 abbrev onePointTargetArrows : ((ihom (Δ[1] : SSet.{u + 1})).obj spaces.{u}).Subcomplex :=
   fullSubcategory _ fun x ↦
-    (arrowEndpoint spaces.{u} 1).app (op ⦋0⦌) (HomotopyCategory.objEquiv x) = spaces.ofKan onePointSpace.{u}
+    (arrowEndpoint spaces.{u} 1).app (op ⦋0⦌) (HomotopyCategory.objEquiv x) =
+      spaces.ofKan onePointSpace.{u}
 
 /-- A morphism of spaces is an object of `onePointTargetArrows` if and only if its target is the
 one-point space. -/
