@@ -112,4 +112,27 @@ theorem exists_isLocalizationMorphism_cover :
         IsLocalizationMorphism (truncatedObjectProperty 0 _) (SSet.yonedaEquiv.symm m.edge) :=
   exists_isLocalizationMorphism_kanFibrewiseComponents cover
 
+/-- The base point of `X = N(B(ℤ/2))`. -/
+abbrev basePoint : (nerve (SingleObj Z2)) _⦋0⦌ := nerveEquiv.symm (SingleObj.star Z2)
+
+/-- The fibre of `π₀(Y/X) ⟶ X` over the base point is the discrete simplicial set on the path
+components of the fibre of the double cover over the base point. -/
+theorem isPullback_fibre_cover :
+    IsPullback (fibreComponentsInclusion coverMap basePoint)
+      (SSet.stdSimplex.isTerminalObj₀.from _) (fibrewiseComponentsProj coverMap)
+      (SSet.const basePoint) :=
+  isPullback_fibreComponentsInclusion basePoint
+
+/-- The fibre of the double cover over the base point has two distinct path components, given by
+the two points over the base point. -/
+theorem fibreVertex_point_ne :
+    π₀.mk (fibreVertex (p := coverMap) (z := basePoint) (point 1) rfl) ≠
+      π₀.mk (fibreVertex (p := coverMap) (z := basePoint) (point (Multiplicative.ofAdd 1))
+        rfl) := by
+  intro h
+  apply fibrewiseComponentsMap_point_ne
+  have := congrArg (fibreComponentsVertex coverMap basePoint) h
+  rw [fibreComponentsVertex_mk, fibreComponentsVertex_mk] at this
+  convert this using 2 <;> exact (fst_fibreVertex _ _).symm
+
 end SpacesRelativeZeroTruncationExamples

@@ -4014,4 +4014,7 @@ example : List Lean.Name :=
     ``HigherToposTheory.fibrewiseComponentsProj,
     ``HigherToposTheory.fibrewiseComponentsMap_app_zero_eq_iff,
     ``HigherToposTheory.kanFibrewiseComponentsMap, ``HigherToposTheory.kanFibrewiseComponentsProj,
-    ``HigherToposTheory.exists_isLocalizationMorphism_kanFibrewiseComponents]
+    ``HigherToposTheory.exists_isLocalizationMorphism_kanFibrewiseComponents,
+    ``HigherToposTheory.isPullback_fibreComponentsInclusion,
+    ``HigherToposTheory.fibrewiseComponentsProj_horn_lift_unique,
+    ``HigherToposTheory.exists_isRelativeSphereHomotopyGroup_zero_kanFibrewiseComponents]

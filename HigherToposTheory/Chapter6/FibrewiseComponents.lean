@@ -4,6 +4,10 @@ public import Mathlib.AlgebraicTopology.SimplicialSet.CategoryWithFibrations
 public import Mathlib.AlgebraicTopology.SimplicialSet.CompStruct
 public import Mathlib.AlgebraicTopology.SimplicialSet.KanComplex
 public import Mathlib.AlgebraicTopology.SimplicialSet.PiZero
+public import Mathlib.AlgebraicTopology.SimplicialSet.Monoidal
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Basic
+public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Pullbacks
+public import Mathlib.CategoryTheory.Limits.Types.Pullbacks
 
 import HigherToposTheory.Chapter5.ArrowLimits
 import LeanFormalizations.Quasicategories.KanAndOneSidedFibrations
@@ -43,7 +47,7 @@ fibration in the slice of the ∞-category of spaces over its base
 
 public section
 
-open CategoryTheory Opposite Simplicial HomotopicalAlgebra SSet
+open CategoryTheory Limits Opposite Simplicial HomotopicalAlgebra SSet
 open scoped SSet.modelCategoryQuillen
 
 universe u
@@ -246,6 +250,209 @@ theorem app_eq_app_of_comp_eq {K : SSet.{u}} {f g : K ⟶ fibrewiseComponents p}
   exact this
 
 end Construction
+
+section Fibres
+
+noncomputable section
+
+
+private theorem hom_zero_ext' {n : SimplexCategory} (f g : n ⟶ ⦋0⦌) : f = g := by
+  ext i
+  have h₁ := (f.toOrderHom i).isLt
+  have h₂ := (g.toOrderHom i).isLt
+  simp only [SimplexCategory.len_mk] at h₁ h₂
+  omega
+
+private theorem map_hom_zero_apply {S : SSet.{u}} {n : SimplexCategory} (f g : n ⟶ ⦋0⦌)
+    (x : S _⦋0⦌) : S.map f.op x = S.map g.op x := by rw [hom_zero_ext' f g]
+
+/-- A commutative square of simplicial sets which is a pullback in each degree is a pullback. -/
+theorem isPullback_of_isPullback_app {P A B C : SSet.{u}} {t : P ⟶ A} {l : P ⟶ B} {r : A ⟶ C}
+    {b : B ⟶ C}
+    (w : t ≫ r = l ≫ b) (h : ∀ n, IsPullback (t.app n) (l.app n) (r.app n) (b.app n)) :
+    IsPullback t l r b :=
+  IsPullback.of_isLimit' ⟨w⟩ (evaluationJointlyReflectsLimits _ fun n ↦
+    (isLimitMapConePullbackConeEquiv ((evaluation _ _).obj n) w).symm (h n).isLimit)
+
+
+variable (p) in
+/-- The fibre of `p` over a vertex `z` of `X`. -/
+abbrev simplicialFibre (z : X _⦋0⦌) : SSet.{u} := pullback p (SSet.const z : (Δ[0] : SSet.{u}) ⟶ X)
+
+/-- The vertex of the fibre over `z` given by a vertex of `Y` over `z`. -/
+def fibreVertex {z : X _⦋0⦌} (u : Y _⦋0⦌) (hu : p.app _ u = z) :
+    (simplicialFibre p z) _⦋0⦌ :=
+  yonedaEquiv (pullback.lift (yonedaEquiv.symm u) (𝟙 _) (by
+    rw [yonedaEquiv_symm_comp, yonedaEquiv_symm_zero, hu, Category.id_comp]))
+
+theorem fibre_app_fst {z : X _⦋0⦌} (w : (simplicialFibre p z) _⦋0⦌) :
+    p.app _ ((pullback.fst p (SSet.const z)).app _ w) = z := by
+  have := congrArg (fun φ ↦ φ.app _ w) (pullback.condition (f := p) (g := SSet.const z))
+  simp only [NatTrans.comp_app, ConcreteCategory.comp_apply] at this
+  rw [this]
+  change X.map (SimplexCategory.const ⦋0⦌ ⦋0⦌ 0).op z = z
+  rw [SimplexCategory.const_eq_id]
+  simp
+
+theorem fibreVertex_fst {z : X _⦋0⦌} (w : (simplicialFibre p z) _⦋0⦌) :
+    fibreVertex ((pullback.fst p (SSet.const z)).app _ w) (fibre_app_fst w) = w := by
+  apply SSet.yonedaEquiv.symm.injective
+  rw [fibreVertex, Equiv.symm_apply_apply]
+  apply pullback.hom_ext
+  · rw [pullback.lift_fst, yonedaEquiv_symm_comp]
+  · exact SSet.stdSimplex.isTerminalObj₀.hom_ext _ _
+
+theorem fst_fibreVertex {z : X _⦋0⦌} (u : Y _⦋0⦌) (hu : p.app _ u = z) :
+    (pullback.fst p (SSet.const z)).app _ (fibreVertex u hu) = u := by
+  rw [fibreVertex, ← yonedaEquiv_comp, pullback.lift_fst, Equiv.apply_symm_apply]
+
+theorem π₀_mk_fibreVertex_eq {z : X _⦋0⦌} {u v : Y _⦋0⦌} (h : SameFibreComponent p u v)
+    (hu : p.app _ u = z) (hv : p.app _ v = z) :
+    π₀.mk (fibreVertex u hu) = π₀.mk (fibreVertex v hv) := by
+  induction h with
+  | rel u v h =>
+    obtain ⟨e, h₁, h₀, he⟩ := h
+    have hE : yonedaEquiv.symm e ≫ p = SSet.stdSimplex.isTerminalObj₀.from _ ≫ SSet.const z := by
+      rw [yonedaEquiv_symm_comp, comp_const, he, hu]
+      apply yonedaEquiv.injective
+      rw [Equiv.apply_symm_apply]
+      exact map_hom_zero_apply (SimplexCategory.σ 0) (SimplexCategory.const ⦋1⦌ ⦋0⦌ 0) z
+    let E := yonedaEquiv (pullback.lift _ _ hE)
+    refine π₀.sound (Edge.mk E ?_ ?_)
+    · apply SSet.yonedaEquiv.symm.injective
+      rw [← stdSimplex.δ_comp_yonedaEquiv_symm, Equiv.symm_apply_apply, fibreVertex,
+        Equiv.symm_apply_apply]
+      apply pullback.hom_ext
+      · rw [Category.assoc, pullback.lift_fst, pullback.lift_fst,
+          stdSimplex.δ_comp_yonedaEquiv_symm,
+          h₁]
+      · exact SSet.stdSimplex.isTerminalObj₀.hom_ext _ _
+    · apply SSet.yonedaEquiv.symm.injective
+      rw [← stdSimplex.δ_comp_yonedaEquiv_symm, Equiv.symm_apply_apply, fibreVertex,
+        Equiv.symm_apply_apply]
+      apply pullback.hom_ext
+      · rw [Category.assoc, pullback.lift_fst, pullback.lift_fst,
+          stdSimplex.δ_comp_yonedaEquiv_symm,
+          h₀]
+      · exact SSet.stdSimplex.isTerminalObj₀.hom_ext _ _
+  | refl => rfl
+  | symm u v h ih => exact (ih hv hu).symm
+  | trans u v w h h' ih ih' =>
+    have hv' : p.app _ v = z := (SameFibreComponent.app_eq h).symm.trans hu
+    exact (ih hu hv').trans (ih' hv' hv)
+
+
+theorem fibre_app_fst_app {z : X _⦋0⦌} (n : SimplexCategoryᵒᵖ) (w : (simplicialFibre p z).obj n) :
+    p.app n ((pullback.fst p (SSet.const z)).app n w) =
+      X.map (SimplexCategory.const n.unop ⦋0⦌ 0).op z := by
+  have := congrArg (fun φ ↦ φ.app n w) (pullback.condition (f := p) (g := SSet.const z))
+  simp only [NatTrans.comp_app, ConcreteCategory.comp_apply] at this
+  exact this
+
+variable (p) in
+/-- The vertex of the fibrewise path components given by a path component of the fibre. -/
+@[expose] def fibreComponentsVertex (z : X _⦋0⦌) :
+    π₀ (simplicialFibre p z) → (fibrewiseComponents p) _⦋0⦌ :=
+  π₀.lift (fun w ↦ (fibrewiseComponentsMap p).app _ ((pullback.fst p (SSet.const z)).app _ w))
+    fun w w' e ↦ (fibrewiseComponentsMap_app_zero_eq_iff _ _).2 (.rel _ _
+      ⟨(pullback.fst p (SSet.const z)).app _ e.edge, by rw [← δ_naturality_apply, e.src_eq],
+        by rw [← δ_naturality_apply, e.tgt_eq], by
+          rw [fibre_app_fst_app, fibre_app_fst]
+          exact map_hom_zero_apply _ (SimplexCategory.σ 0) z⟩)
+
+theorem fibreComponentsVertex_mk {z : X _⦋0⦌} (w : (simplicialFibre p z) _⦋0⦌) :
+    fibreComponentsVertex p z (π₀.mk w) =
+      (fibrewiseComponentsMap p).app _ ((pullback.fst p (SSet.const z)).app _ w) :=
+  rfl
+
+theorem fibreComponentsVertex_injective (z : X _⦋0⦌) :
+    Function.Injective (fibreComponentsVertex p z) := by
+  intro c c' h
+  induction c using π₀.rec with | _ w
+  induction c' using π₀.rec with | _ w'
+  rw [fibreComponentsVertex_mk, fibreComponentsVertex_mk,
+    fibrewiseComponentsMap_app_zero_eq_iff] at h
+  rw [← fibreVertex_fst w, ← fibreVertex_fst w']
+  exact π₀_mk_fibreVertex_eq h _ _
+
+variable (p) in
+/-- The inclusion of the discrete simplicial set on the path components of the fibre over `z` into
+the fibrewise path components. -/
+def fibreComponentsInclusion (z : X _⦋0⦌) :
+    (SimplicialObject.const (Type u)).obj (π₀ (simplicialFibre p z)) ⟶ fibrewiseComponents p where
+  app n := ↾fun c ↦ (fibrewiseComponents p).map (SimplexCategory.const n.unop ⦋0⦌ 0).op
+    (fibreComponentsVertex p z c)
+  naturality n m θ := by
+    ext c
+    change (fibrewiseComponents p).map (SimplexCategory.const m.unop ⦋0⦌ 0).op _ =
+      (fibrewiseComponents p).map θ ((fibrewiseComponents p).map _ _)
+    rw [← Functor.map_comp_apply]
+    exact congrArg (fun f ↦ (fibrewiseComponents p).map f.op (fibreComponentsVertex p z c))
+      (hom_zero_ext' _ _)
+
+/-- **The fibres of the fibrewise path components are discrete.** The fibre of
+`fibrewiseComponentsProj p` over a vertex `z` of `X` is the discrete simplicial set on the path
+components of the fibre of `p` over `z`. -/
+theorem isPullback_fibreComponentsInclusion (z : X _⦋0⦌) :
+    IsPullback (fibreComponentsInclusion p z) (SSet.stdSimplex.isTerminalObj₀.from _)
+      (fibrewiseComponentsProj p) (SSet.const z) := by
+  have w : fibreComponentsInclusion p z ≫ fibrewiseComponentsProj p =
+      SSet.stdSimplex.isTerminalObj₀.from _ ≫ SSet.const z := by
+    ext n c
+    induction c using π₀.rec with | _ w
+    change (fibrewiseComponentsProj p).app n ((fibrewiseComponents p).map _
+      ((fibrewiseComponentsMap p).app _ _)) = X.map _ z
+    rw [NatTrans.naturality_apply, fibrewiseComponentsProj_app_map, fibre_app_fst]
+  refine isPullback_of_isPullback_app w fun n ↦
+    (Types.isPullback_iff _ _ _ _).2 ⟨congr_app w n, ?_, ?_⟩
+  · rintro c c' ⟨h, -⟩
+    apply fibreComponentsVertex_injective z
+    have := congrArg ((fibrewiseComponents p).map (SimplexCategory.const ⦋0⦌ n.unop 0).op) h
+    change (fibrewiseComponents p).map _ ((fibrewiseComponents p).map _ _) =
+      (fibrewiseComponents p).map _ ((fibrewiseComponents p).map _ _) at this
+    rw [← Functor.map_comp_apply, ← Functor.map_comp_apply, ← op_comp,
+      hom_zero_ext' (_ ≫ _) (𝟙 _)] at this
+    simpa using this
+  · intro x₂ x₃ hx
+    obtain ⟨n⟩ := n
+    induction n using SimplexCategory.rec with | _ k => ?_
+    obtain ⟨y, rfl⟩ := fibrewiseComponentsMap_surjective (p := p) _ x₂
+    have hy : p.app _ y = X.map (SimplexCategory.const ⦋k⦌ ⦋0⦌ 0).op z := hx
+    have hu : p.app _ (Y.map (SimplexCategory.const ⦋0⦌ ⦋k⦌ 0).op y) = z := by
+      rw [NatTrans.naturality_apply, hy, ← Functor.map_comp_apply, ← op_comp,
+        hom_zero_ext' (_ ≫ _) (𝟙 _)]
+      simp
+    refine ⟨π₀.mk (fibreVertex _ hu), ?_,
+      stdSimplex.ext _ _ fun _ ↦ Subsingleton.elim (α := Fin 1) _ _⟩
+    change (fibrewiseComponents p).map (SimplexCategory.const ⦋k⦌ ⦋0⦌ 0).op
+      (fibreComponentsVertex p z (π₀.mk _)) = _
+    rw [fibreComponentsVertex_mk, fst_fibreVertex, ← NatTrans.naturality_apply,
+      fibrewiseComponentsMap_app_eq_iff]
+    refine ⟨?_, fun i ↦ ?_⟩
+    · rw [NatTrans.naturality_apply, hu, hy]
+    · rw [← Functor.map_comp_apply, ← Functor.map_comp_apply, ← op_comp, ← op_comp,
+        hom_zero_ext' (_ ≫ _) (𝟙 _)]
+      rw [Category.id_comp]
+      refine .rel _ _ ⟨Y.map (SimplexCategory.mkOfLe 0 i (Fin.zero_le i)).op y, ?_, ?_, ?_⟩
+      · change Y.map _ (Y.map _ y) = _
+        rw [← Functor.map_comp_apply, ← op_comp]
+        exact congrArg (fun f : ⦋0⦌ ⟶ ⦋k⦌ ↦ Y.map f.op y) (by ext j; fin_cases j; rfl)
+      · change Y.map _ (Y.map _ y) = _
+        rw [← Functor.map_comp_apply, ← op_comp]
+        exact congrArg (fun f : ⦋0⦌ ⟶ ⦋k⦌ ↦ Y.map f.op y) (by ext j; fin_cases j; rfl)
+      · rw [NatTrans.naturality_apply, hy, hu, ← Functor.map_comp_apply, ← op_comp]
+        exact map_hom_zero_apply _ _ z
+
+/-- The fibre of the projection of the fibrewise path components over `z` is the discrete
+simplicial set on the path components of the fibre of `p` over `z`. -/
+def fibrewiseComponentsFibreIso (z : X _⦋0⦌) :
+    pullback (fibrewiseComponentsProj p) (SSet.const z : (Δ[0] : SSet.{u}) ⟶ X) ≅
+      (SimplicialObject.const (Type u)).obj (π₀ (simplicialFibre p z)) :=
+  (isPullback_fibreComponentsInclusion z).isoPullback.symm
+
+end
+
+end Fibres
 
 variable [Fibration p]
 
@@ -591,6 +798,36 @@ instance hasLiftingProperty_boundary_one_fibrewiseComponentsMap :
     change SameFibreComponent p (Y.δ (Fin.rev i) ε₂) (Y.δ (Fin.rev i) ε)
     rw [hδ]
     exact .symm _ _ (hv _)
+
+omit [Fibration p] in
+theorem π₀_mk_stdSimplex_eq {m : ℕ} (a b : Fin (m + 1)) :
+    π₀.mk (stdSimplex.obj₀Equiv.symm a : (Δ[m] : SSet.{u}) _⦋0⦌) =
+      π₀.mk (stdSimplex.obj₀Equiv.symm b) := by
+  wlog hab : a ≤ b generalizing a b
+  · exact (this b a (le_of_not_ge hab)).symm
+  exact π₀.sound (Edge.mk (stdSimplex.edge m a b hab)
+    (stdSimplex.ext _ _ fun i ↦ by fin_cases i; rfl) (stdSimplex.ext _ _ fun i ↦ by fin_cases i; rfl))
+
+/-- A simplex of the fibrewise path components is determined by its image in `X` and one of its
+vertices. -/
+theorem fibrewiseComponents_stdSimplex_hom_ext {m : ℕ} {l l' : Δ[m] ⟶ fibrewiseComponents p}
+    (h : l ≫ fibrewiseComponentsProj p = l' ≫ fibrewiseComponentsProj p) (k : Fin (m + 1))
+    (hk : l.app _ (stdSimplex.obj₀Equiv.symm k) = l'.app _ (stdSimplex.obj₀Equiv.symm k)) :
+    l = l' :=
+  fibrewiseComponents_hom_ext h _ hk fun v ↦ by
+    obtain ⟨b, rfl⟩ := stdSimplex.obj₀Equiv.symm.surjective v
+    exact π₀_mk_stdSimplex_eq k b
+
+/-- **The fibrewise path components form a covering.** Lifts of horns along the projection of the
+fibrewise path components are unique. -/
+theorem fibrewiseComponentsProj_horn_lift_unique {n : ℕ} {j : Fin (n + 2)}
+    {l l' : Δ[n + 1] ⟶ fibrewiseComponents p} (h : Λ[n + 1, j].ι ≫ l = Λ[n + 1, j].ι ≫ l')
+    (h' : l ≫ fibrewiseComponentsProj p = l' ≫ fibrewiseComponentsProj p) : l = l' := by
+  have hj : stdSimplex.obj₀Equiv.symm j ∈ (Λ[n + 1, j]).obj (op ⦋0⦌) :=
+    face_le_horn (j.succAbove 0) j (Fin.succAbove_ne j 0) _
+      ((stdSimplex.obj₀Equiv_symm_mem_face_iff _ _).2 (by simp))
+  exact fibrewiseComponents_stdSimplex_hom_ext h' j
+    (congrArg (fun φ ↦ φ.app _ (subcomplexVertex _ j hj)) h)
 
 end Lifting
 

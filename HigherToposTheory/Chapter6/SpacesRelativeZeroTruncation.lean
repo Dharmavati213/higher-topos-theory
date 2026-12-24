@@ -12,6 +12,9 @@ import HigherToposTheory.Chapter6.SliceProducts
 import HigherToposTheory.Chapter6.SphereHomotopyGroupsInfinityTopos
 import HigherToposTheory.Chapter7.InfinityToposConnectivity
 import HigherToposTheory.Chapter7.InfinityToposPoints
+import HigherToposTheory.Chapter7.PullbackSquareFibres
+import HigherToposTheory.Chapter4.StrictKanPullbacks
+import HigherToposTheory.Chapter6.SphereHomotopyGroupsZero
 import HigherToposTheory.Chapter7.SpacesConnectivity
 import HigherToposTheory.Chapter7.SpacesPointClasses
 
@@ -41,6 +44,8 @@ As everywhere in this library, a `0`-truncation is a morphism `e` with
 - `isTruncatedMorphism_spacesEdgeOfHom_kanFibrewiseComponentsProj`: `π₀(Y/X) ⟶ X` is `0`-truncated.
 - `exists_isLocalizationMorphism_kanFibrewiseComponents`: `Y ⟶ π₀(Y/X)`, as a morphism of the
   slice over `X`, is a `0`-truncation.
+- `exists_isRelativeSphereHomotopyGroup_zero_kanFibrewiseComponents`: the homotopy group `π₀(p)`
+  (HTT Remark 6.5.1.3 in degree zero) is the projection `Y ×_X π₀(Y/X) ⟶ Y`.
 -/
 
 public section
@@ -137,6 +142,40 @@ theorem exists_isLocalizationMorphism_kanFibrewiseComponents :
     exact isNConnective_spacesEdgeOfHom_kanFibrewiseComponentsMap p
   · exact (isTruncatedMorphism_iff_isTruncatedObject_overcategory 0 _).1
       (isTruncatedMorphism_spacesEdgeOfHom_kanFibrewiseComponentsProj p)
+
+/-- The pullback `Y ×_X π₀(Y/X)` of the fibrewise path components along `p`, as a Kan complex. -/
+abbrev kanFibrewiseComponentsPullback : KanCat.{u} :=
+  let : X.obj.KanComplex := X.property
+  let : Y.obj.KanComplex := Y.property
+  let : (pullback p.hom (fibrewiseComponentsProj p.hom)).KanComplex :=
+    kanComplex_of_isPullback (IsPullback.of_hasPullback p.hom (fibrewiseComponentsProj p.hom))
+  KanCat.of (pullback p.hom (fibrewiseComponentsProj p.hom))
+
+/-- The projection `Y ×_X π₀(Y/X) ⟶ Y`. -/
+abbrev kanFibrewiseComponentsPullbackFst : kanFibrewiseComponentsPullback p ⟶ Y :=
+  ObjectProperty.homMk (pullback.fst _ _)
+
+/-- **HTT Remark 6.5.1.3, degree zero, for a Kan fibration.** Let `p : Y ⟶ X` be a Kan fibration of
+Kan complexes. The homotopy group `π₀(p)` of `p`, regarded as a morphism of `spaces`, is the
+projection `Y ×_X π₀(Y/X) ⟶ Y` from the pullback of the fibrewise path components along `p`, with a
+suitable base point. -/
+theorem exists_isRelativeSphereHomotopyGroup_zero_kanFibrewiseComponents
+    (k : (∂Δ[0 + 1] : SSet.{u + 1}) _⦋0⦌) :
+    ∃ b : Edge (overcategoryVertex (Edge.id (spaces.ofKan Y)))
+        (overcategoryVertex (spacesEdgeOfHom (kanFibrewiseComponentsPullbackFst p))),
+      IsRelativeSphereHomotopyGroup (spacesEdgeOfHom p) 0 k b := by
+  let : X.obj.KanComplex := X.property
+  let : Y.obj.KanComplex := Y.property
+  obtain ⟨m, -, hm⟩ := exists_isLocalizationMorphism_kanFibrewiseComponents p
+  have h := IsPullback.of_hasPullback p.hom (fibrewiseComponentsProj p.hom)
+  obtain ⟨b, -, hb⟩ := isInfinityTopos_spaces.{u}.exists_isRelativeSphereHomotopyGroup_zero hm
+    (isPullbackSquare_strictKanSquareNerve _ _ _ _ h)
+    (isSquareWithSides_strictKanSquareNerve (P := kanFibrewiseComponentsPullback p)
+      (kanFibrewiseComponentsPullbackFst p)
+      (ObjectProperty.homMk (pullback.snd p.hom (fibrewiseComponentsProj p.hom)) :
+        kanFibrewiseComponentsPullback p ⟶ kanFibrewiseComponents p) p
+      (kanFibrewiseComponentsProj p) pullback.condition) k
+  exact ⟨b, hb⟩
 
 end
 

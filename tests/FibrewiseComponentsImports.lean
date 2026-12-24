@@ -20,7 +20,11 @@ example : List Lean.Name :=
     ``kanComplex_fibrewiseComponents, ``spacesCompStruct,
     ``isNConnective_spacesEdgeOfHom_kanFibrewiseComponentsMap,
     ``isTruncatedMorphism_spacesEdgeOfHom_kanFibrewiseComponentsProj,
-    ``exists_isLocalizationMorphism_kanFibrewiseComponents]
+    ``exists_isLocalizationMorphism_kanFibrewiseComponents, ``simplicialFibre,
+    ``fibreComponentsInclusion, ``isPullback_fibreComponentsInclusion,
+    ``fibrewiseComponentsFibreIso, ``fibrewiseComponents_stdSimplex_hom_ext,
+    ``fibrewiseComponentsProj_horn_lift_unique,
+    ``exists_isRelativeSphereHomotopyGroup_zero_kanFibrewiseComponents]
 
 /-- The fibrewise path components of a Kan fibration over a Kan complex form a Kan complex, and
 the projection has no higher homotopy in its fibres. -/
@@ -34,3 +38,9 @@ degenerate edge of `X`. -/
 example {X Y : SSet.{u}} (p : Y ⟶ X) (e : Y _⦋1⦌) (he : p.app _ e = X.σ 0 (p.app _ (Y.δ 1 e))) :
     (fibrewiseComponentsMap p).app _ (Y.δ 1 e) = (fibrewiseComponentsMap p).app _ (Y.δ 0 e) :=
   (fibrewiseComponentsMap_app_zero_eq_iff _ _).2 (.rel _ _ ⟨e, rfl, rfl, he⟩)
+
+/-- The fibre of the projection over any vertex is discrete, for an arbitrary map `p`. -/
+example {X Y : SSet.{u}} (p : Y ⟶ X) (z : X _⦋0⦌) :
+    Nonempty (Limits.pullback (fibrewiseComponentsProj p) (SSet.const z : Δ[0] ⟶ X) ≅
+      (SimplicialObject.const (Type u)).obj (π₀ (simplicialFibre p z))) :=
+  ⟨fibrewiseComponentsFibreIso z⟩
