@@ -5,6 +5,7 @@ public import HigherToposTheory.Chapter5.Presheaves
 public import HigherToposTheory.Chapter6.FiniteLimitStableSubcategories
 public import HigherToposTheory.Chapter6.GroupoidObjects
 public import HigherToposTheory.Chapter6.EfficientGroupoidRelations
+public import HigherToposTheory.Chapter6.CanonicalTopologyEffectiveEpimorphisms
 import all HigherToposTheory.Chapter6.SimplicialObjectFaceSquare
 import HigherToposTheory.Chapter6.LeftExactLocalizations.LocalizationLimitReflection
 import all HigherToposTheory.Chapter6.UniversalColimits
@@ -18,6 +19,7 @@ import LeanFormalizations.Quasicategories.CategoricalInverses
 import HigherToposTheory.Chapter5.PresheafRecognition
 import all HigherToposTheory.Chapter6.SubterminalPresheaves
 import all HigherToposTheory.Chapter6.EffectiveGroupoidEfficiency
+import HigherToposTheory.Chapter5.LocalObjectsAndEquivalences
 
 /-!
 # Čech induction toward HTT Proposition 6.4.3.6
@@ -568,6 +570,89 @@ theorem IsCechNerve.isNEfficientGroupoid_forget {C : SSet.{u}} [C.Quasicategory]
   exact ⟨((isCechNerve_iff V).1 hV).1, fun x ↦
     (isTruncatedKanMap_effectiveGroupoidMatchingMap_iff _ V x).1
       (isTruncatedKanMap_effectiveGroupoidMatchingMap_of_isHomotopyTruncated V hV x (hA x))⟩
+
+/-! ### The local-equivalence step -/
+
+namespace SiteSheaves
+
+variable {C : SSet.{u}} [C.Quasicategory] {J : InfinityGrothendieckTopology C}
+
+/-- If `q` factors as `k` followed by `m` in the homotopy category and `q` is locally surjective,
+then so is `m`. -/
+theorem IsLocallySurjective.of_comp_eq {E F' F : (presheaves C) _⦋0⦌}
+    {q : (presheaves C).Edge E F} {m : (presheaves C).Edge F' F}
+    {k : HomotopyCategory.mk E ⟶ HomotopyCategory.mk F'} (hk : k ≫ homMk m = homMk q)
+    (hq : IsLocallySurjective J q) : IsLocallySurjective J m := by
+  intro c η
+  obtain ⟨R, hR, h⟩ := hq c η
+  refine ⟨R, hR, fun d g hg ↦ ?_⟩
+  obtain ⟨l, hl⟩ := h d g hg
+  exact ⟨l ≫ k, (Category.assoc l k _).trans ((congrArg (l ≫ ·) hk).trans hl)⟩
+
+omit [C.Quasicategory] in
+/-- The vertex `i` of `Δ¹` is the face opposite to the vertex `j ≠ i`. -/
+private theorem vertex_eq_yonedaEquiv_δ (i j : Fin 2) (h : i = j.rev) :
+    stdSimplex.obj₀Equiv.symm i = SSet.yonedaEquiv (stdSimplex.δ j : (Δ[0] : SSet.{u + 1}) ⟶ Δ[1]) := by
+  subst h
+  apply stdSimplex.obj₀Equiv.injective
+  fin_cases j <;> rfl
+
+/-- **A locally surjective monomorphism of sheaves is an equivalence.** It is a local equivalence
+(`IsLocallySurjective.isLocalEquivalence_of_isMonomorphism`), and a local equivalence between local
+objects is an equivalence. -/
+theorem IsLocallySurjective.isIso_homMk_of_isMonomorphism {F' F : (presheaves C) _⦋0⦌}
+    {m : (presheaves C).Edge F' F} (hm : IsLocallySurjective J m) (hmono : IsMonomorphism m)
+    (hF' : F' ∈ (sheavesOnSite J).obj (op ⦋0⦌)) (hF : F ∈ (sheavesOnSite J).obj (op ⦋0⦌)) :
+    IsIso (homMk m) := by
+  let : (presheaves C).Quasicategory := functorSimplicialSet_quasicategory _ _
+  have hs : edgeSource (SSet.yonedaEquiv.symm m.edge) = F' := by
+    have h := congrArg SSet.yonedaEquiv (SSet.Edge.δ_one_yonedaEquiv_symm m)
+    rw [Equiv.apply_symm_apply, SSet.yonedaEquiv_comp] at h
+    refine Eq.trans ?_ h
+    exact congrArg ((SSet.yonedaEquiv.symm m.edge).app (op ⦋0⦌))
+      (vertex_eq_yonedaEquiv_δ 0 1 rfl)
+  have ht : edgeTarget (SSet.yonedaEquiv.symm m.edge) = F := by
+    have h := congrArg SSet.yonedaEquiv (SSet.Edge.δ_zero_yonedaEquiv_symm m)
+    rw [Equiv.apply_symm_apply, SSet.yonedaEquiv_comp] at h
+    refine Eq.trans ?_ h
+    exact congrArg ((SSet.yonedaEquiv.symm m.edge).app (op ⦋0⦌))
+      (vertex_eq_yonedaEquiv_δ 1 0 rfl)
+  have he := isEquivalenceEdge_of_isSEquivalence (hm.isLocalEquivalence_of_isMonomorphism hmono)
+    (by rw [hs]; exact (mem_sheavesOnSite_iff J F').1 hF')
+    (by rw [ht]; exact (mem_sheavesOnSite_iff J F).1 hF)
+  exact isIso_homMk_of_edge_eq _ _ (Equiv.apply_symm_apply _ _) he
+
+variable {X : SSet.{u + 1}} [X.Quasicategory] {F : presheaves C ⟶ X} {G : X ⟶ presheaves C}
+
+open LeanFormalizations.Quasicategories hiding IsWeaklyContractible
+
+/-- **The local-equivalence step of HTT Proposition 6.4.3.6.** In the situation of HTT Proposition
+6.2.4.6(2), let `p : Y → Z` be an effective epimorphism of `X` and let `m : A → G(Z)` be a
+monomorphism of presheaves through which `G(p)` factors. If `A` and `G(Z)` are sheaves for the
+canonical topology, then `m` is an equivalence. Indeed `G(p)` is locally surjective
+(`isLocallySurjective_map_rightAdjoint`), hence so is `m`. -/
+theorem isIso_homMk_of_isMonomorphism_of_comp_eq_map (adj : IsQuasicategoryLeftAdjoint F G)
+    (hC : IsCartesianFibration (arrowEndpoint C 1))
+    (hf : ∀ σ : (Δ[1] : SSet.{u + 1}) ⊗ Δ[1] ⟶ (SSet.uliftFunctor.{u + 1, u}).obj C,
+      IsPullbackSquare σ → IsPullbackSquare (σ ≫ printedYonedaEmbedding C ≫ F))
+    (hUniv : HasSmallUniversalColimits.{u + 1, u} X)
+    (hColim : ∀ (K : SSet.{u + 1}) [FunctorToTypes.Small.{u} K] (d : K ⟶ X),
+      ∃ v, IsInfinityColimit d v)
+    (hff : SimplicialMap.IsFullyFaithful (printedYonedaEmbedding C ≫ F))
+    (hgen : MapGeneratesUnderSmallColimits.{u} (printedYonedaEmbedding C ≫ F))
+    {Y Z : X _⦋0⦌} {p : X.Edge Y Z} (hp : IsEffectiveEpimorphism p) {A : (presheaves C) _⦋0⦌}
+    {m : (presheaves C).Edge A (G.app (op ⦋0⦌) Z)} (hm : IsMonomorphism m)
+    {k : HomotopyCategory.mk (G.app (op ⦋0⦌) Y) ⟶ HomotopyCategory.mk A}
+    (hk : k ≫ homMk m = homMk (p.map G))
+    (hA : A ∈ (sheavesOnSite
+      (smallCanonicalTopology (printedYonedaEmbedding C ≫ F) hC hf hUniv hColim)).obj (op ⦋0⦌))
+    (hZ : G.app (op ⦋0⦌) Z ∈ (sheavesOnSite
+      (smallCanonicalTopology (printedYonedaEmbedding C ≫ F) hC hf hUniv hColim)).obj (op ⦋0⦌)) :
+    IsIso (homMk m) :=
+  ((isLocallySurjective_map_rightAdjoint adj hC hf hUniv hColim hff hgen hp).of_comp_eq
+    hk).isIso_homMk_of_isMonomorphism hm hA hZ
+
+end SiteSheaves
 
 end
 
