@@ -60,6 +60,15 @@ example : List Lean.Name := [
   ``DiscreteIndex.isColimitDiagram_strictCoconeNerve_iff,
   ``DiscreteIndex.isColimitDiagram_bifibrantCoconeNerve_iff]
 
+-- HTT Corollary 4.2.4.8
+example : List Lean.Name := [
+  ``exists_small_colimitDiagram_kanQuillen,
+  ``exists_small_limitDiagram_kanQuillen,
+  ``exists_small_colimitDiagram_catInfinity,
+  ``exists_small_limitDiagram_catInfinity,
+  ``bifibrantDiagramNerve,
+  ``pointwiseBifibrantDiagram]
+
 -- FiniteProductExtension
 example : List Lean.Name := [
   ``FiniteProductEnvelope.fullyFaithfulTheta,
