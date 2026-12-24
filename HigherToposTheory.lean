@@ -2006,7 +2006,6 @@ public import HigherToposTheory.Chapter6.PresheafGiraudPointwise
 public import HigherToposTheory.Chapter5.AccessibleCompactRanks
 public import HigherToposTheory.Chapter5.SmallGeneratorLocalizations
 public import HigherToposTheory.Chapter6.TopologicalLocalizations
-public import HigherToposTheory.Chapter5.LeftAdjointUniqueness
 public import HigherToposTheory.Chapter5.IndUniversalProperty
 public import HigherToposTheory.Chapter5.AccessibilityRankChange
 public import HigherToposTheory.Chapter5.AccessibilityRankRecognition
