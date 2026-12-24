@@ -2,6 +2,7 @@ module
 
 import HigherToposTheory.Chapter2.LowKanTruncation
 import HigherToposTheory.Chapter5.OrdinarySiftedCategories
+import HigherToposTheory.Chapter6.SpacesHomotopyGroupsZero
 import HigherToposTheory.Chapter6.SpacesZeroTruncation
 
 /-!
@@ -11,12 +12,14 @@ an auxiliary result for HTT Remark 6.5.1.5).
 The groupoid `TwoComponents` has two objects, no morphisms between them, and the group `ℤ/2` of
 automorphisms of each object. Its nerve is a Kan complex with two path components, and it is not
 discrete. The map to the discrete space `Bool` which sends a vertex to its object's label is a
-`0`-truncation, so the discrete model `π₀ X` of the `0`-truncation is a set with two elements.
+`0`-truncation, so the discrete model `π₀ X` of the `0`-truncation is a set with two elements. The
+homotopy group `π₀` of HTT Definition 6.5.1.1 of the nerve is the projection from its product with
+the two-point space, with base point given by the labels.
 -/
 
 open CategoryTheory HigherToposTheory SSet
 open SSet.HomotopyCategory (homMk)
-open scoped Simplicial
+open scoped Simplicial CategoryTheory.Prod
 
 namespace SpacesZeroTruncationExamples
 
@@ -83,5 +86,38 @@ example : Nat.card (π₀ twoComponents.obj) = 2 := by
 example : Function.Bijective
     (spacesπ₀.map (homMk (spacesEdgeOfHom toBool))) :=
   isLocalizationMorphism_toBool.bijective_spacesπ₀_map
+
+/-- The base point of the component of a vertex is its pointed `0`-truncation. -/
+example (b : Bool) : IsPointedZeroTruncation
+    (spacesEdgeOfHom (pointHom (Y := twoComponents) (nerveEquiv.symm (⟨b⟩, SingleObj.star _))))
+    (spacesEdgeOfHom (pointHom (Y := discreteKan Bool) b)) := by
+  refine ⟨_, isLocalizationMorphism_toBool, ?_⟩
+  rw [← homMk_spacesEdgeOfHom_comp]
+  congr 2
+  apply ObjectProperty.hom_ext
+  refine (SSet.const_comp _ _).trans (congrArg SSet.const ?_)
+  exact π₀DiscreteKanEquiv_toDiscreteKan (X := twoComponents) component (π₀.mk _)
+
+/-- **`π₀` of the nerve in the sense of HTT Definition 6.5.1.1.** It is the projection from the
+product of the nerve with the two-point space, with the base point whose second component is the
+labelling map. -/
+example (k : (∂Δ[0 + 1] : SSet.{1}) _⦋0⦌) :
+    ∃ (q : simplicialJoin (Δ[0] : SSet.{1}) twoPoints ⟶ spaces.{0})
+      (_ : simplicialJoinInr _ _ ≫ q = Limits.coprod.desc (SSet.const (spaces.ofKan twoComponents))
+        (SSet.const (spaces.ofKan (discreteKan Bool))))
+      (p₁ : Edge (SSet.yonedaEquiv (simplicialJoinInl (Δ[0] : SSet.{1}) twoPoints ≫ q))
+        (spaces.ofKan twoComponents))
+      (p₂ : Edge (SSet.yonedaEquiv (simplicialJoinInl (Δ[0] : SSet.{1}) twoPoints ≫ q))
+        (spaces.ofKan (discreteKan Bool)))
+      (B : Edge (overcategoryVertex (Edge.id (spaces.ofKan twoComponents)))
+        (overcategoryVertex p₁)),
+      IsLimitDiagram q ∧
+        SSet.yonedaEquiv.symm p₁.edge = (simplicialJoinStdIso 0 0).inv ≫
+          simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{1}) ×ₘ Limits.coprod.inl) ≫ q ∧
+        SSet.yonedaEquiv.symm p₂.edge = (simplicialJoinStdIso 0 0).inv ≫
+          simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{1}) ×ₘ Limits.coprod.inr) ≫ q ∧
+        sliceSourceHom (homMk B) ≫ homMk p₂ = homMk (spacesEdgeOfHom toBool) ∧
+        IsSphereHomotopyGroup 0 k B :=
+  isInfinityTopos_spaces.exists_isSphereHomotopyGroup_zero isLocalizationMorphism_toBool k
 
 end SpacesZeroTruncationExamples

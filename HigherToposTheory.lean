@@ -1872,6 +1872,7 @@ public import HigherToposTheory.Chapter6.SphereHomotopyGroupsInfinityTopos
 public import HigherToposTheory.Chapter6.SphereHomotopyGroupsInverseImage
 public import HigherToposTheory.Chapter6.SphereHomotopyGroupsZero
 public import HigherToposTheory.Chapter6.SpacesZeroTruncation
+public import HigherToposTheory.Chapter6.SpacesHomotopyGroupsZero
 public import HigherToposTheory.Chapter5.PrecompositionTransport
 public import HigherToposTheory.Chapter6.HypercompleteMorphisms
 public import HigherToposTheory.Chapter6.HypercompleteMorphismDescent
