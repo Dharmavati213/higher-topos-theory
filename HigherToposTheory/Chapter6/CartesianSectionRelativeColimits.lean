@@ -23,8 +23,8 @@ of `p`. Then `s` is a `p`-colimit diagram.
 This module proves the parts of the printed proof other than one step, and states 6.3.3.6 for a
 quasicategory `K` with that step as an explicit hypothesis. The step itself is proved in
 `HigherToposTheory.Chapter6.CartesianSectionColimitComparison`
-(`cartesianSectionMappingComparisonAt`), which also states 6.3.3.6 without the hypothesis
-(`isPRelativeColimitDiagram_of_isCartesianSection`).
+(`cartesianSectionMappingComparison` and `cartesianSectionMappingComparisonAt`), which also
+states 6.3.3.6 without the hypothesis (`isPRelativeColimitDiagram_of_isCartesianSection`).
 
 * **The base fibers.** Over the cone point, restriction of strict fibers from the undercategory
   of the identity of `K ⋆ Δ⁰` to that of the cone inclusion `K ⟶ K ⋆ Δ⁰` is a trivial Kan
@@ -49,8 +49,9 @@ quasicategory `K` with that step as an explicit hypothesis. The step itself is p
   Cartesian section `g` with value `x` at the cone point. It is the commutative square in `H`
   relating the comparison of the second item to the restriction of mapping spaces of Cartesian
   sections, whose vertical maps are equivalences by HTT Proposition 2.4.4.2 applied to the
-  `p`-Cartesian transformation `g ⟶ δ x`. Its weaker form `CartesianSectionMappingComparisonAt`
-  is proved in `HigherToposTheory.Chapter6.CartesianSectionColimitComparison`.
+  `p`-Cartesian transformation `g ⟶ δ x`. It and its weaker form
+  `CartesianSectionMappingComparisonAt` are proved in
+  `HigherToposTheory.Chapter6.CartesianSectionColimitComparison`.
 
 The printed statement allows `K` to be an arbitrary simplicial set and reduces to a
 quasicategory by HTT Corollary 3.3.1.2. Only the quasicategory case is stated here.
@@ -436,8 +437,8 @@ theorem exists_cartesianConeSection_value {K X : SSet.{u}} (p : X ⟶ simplicial
   refine ⟨t.app (op ⦋0⦌) (coneVertexSectionVertex p hp x hx), ?_⟩
   exact congrArg (fun f ↦ f.app (op ⦋0⦌) (coneVertexSectionVertex p hp x hx)) ht
 
-/-- **The comparison step of the printed proof of HTT Lemma 6.3.3.6.** Its weaker form
-`CartesianSectionMappingComparisonAt` is proved as `cartesianSectionMappingComparisonAt` in
+/-- **The comparison step of the printed proof of HTT Lemma 6.3.3.6.** It is proved as
+`cartesianSectionMappingComparison` in
 `HigherToposTheory.Chapter6.CartesianSectionColimitComparison`. Let `x` be a vertex of `X` over
 the cone point and let `g` be a Cartesian section of
 `p` with value `x` at the cone point (one exists by `exists_cartesianConeSection_value`). Then
@@ -489,8 +490,9 @@ theorem cartesianSectionMappingComparisonAt_of_comparison
 `p : X ⟶ K ⋆ Δ⁰` be a Cartesian fibration classified by a colimit diagram
 `p̄ : K ⋆ Δ⁰ ⟶ Cat∞ᵒᵖ`, and let `s` be a Cartesian section of `p`. Assuming
 `CartesianSectionMappingComparisonAt` (implied by `CartesianSectionMappingComparison`, see
-`cartesianSectionMappingComparisonAt_of_comparison`), `s` is a `p`-colimit diagram. The
-hypothesis is proved as `cartesianSectionMappingComparisonAt`, and the unconditional statement is
+`cartesianSectionMappingComparisonAt_of_comparison`), `s` is a `p`-colimit diagram. Both
+hypotheses are proved (`cartesianSectionMappingComparison`,
+`cartesianSectionMappingComparisonAt`), and the unconditional statement is
 `isPRelativeColimitDiagram_of_isCartesianSection`.
 
 The proof follows the printed proof. HTT Proposition 3.3.3.1
@@ -498,7 +500,8 @@ The proof follows the printed proof. HTT Proposition 3.3.3.1
 sections a categorical equivalence, hence fully faithful, so `θ₀` is an equivalence for every
 pair of Cartesian sections. For each vertex `x` over the cone point,
 the comparison step supplies a Cartesian section `g` with value `x` at the cone point
-(`exists_cartesianConeSection_value` is the transport) and makes `θ` an equivalence, and `isPRelativeColimitDiagram_coneSection_iff` concludes. The printed statement
+(`exists_cartesianConeSection_value` is the transport) and makes `θ` an equivalence, and
+`isPRelativeColimitDiagram_coneSection_iff` concludes. The printed statement
 allows `K` to be any simplicial set and reduces to this case by HTT Corollary 3.3.1.2; that
 reduction is not carried out here. -/
 theorem isPRelativeColimitDiagram_of_isCartesianSection_of_comparison

@@ -15,9 +15,11 @@ fibration classified by a colimit diagram `K ⋆ Δ⁰ ⟶ Cat∞ᵒᵖ`, and le
 of `p`. Then `s` is a `p`-colimit diagram.
 
 `HigherToposTheory.Chapter6.CartesianSectionRelativeColimits` proves this for a quasicategory `K`
-modulo the comparison step `CartesianSectionMappingComparisonAt`. This module proves that step
-(`cartesianSectionMappingComparisonAt`) and so states 6.3.3.6 for a quasicategory `K` with no
-extra hypothesis (`isPRelativeColimitDiagram_of_isCartesianSection`).
+modulo the comparison step `CartesianSectionMappingComparisonAt`. This module proves that step,
+for every Cartesian section `g` with the given value at the cone point
+(`cartesianSectionMappingComparison`, hence `cartesianSectionMappingComparisonAt`), and so states
+6.3.3.6 for a quasicategory `K` with no extra hypothesis
+(`isPRelativeColimitDiagram_of_isCartesianSection`).
 
 Let `x` be a vertex over the cone point and `g` a Cartesian section with `g(∞) = x`. In the
 printed proof, the comparison `θ : Map_X(s(∞), x) ⟶ Map_{Fun(K, X)}(s|_K, δ x)` and the
@@ -312,15 +314,16 @@ theorem mReord'_mReord (T L : SSet.{u}) : mReord' T L ≫ mReord T L = 𝟙 _ :=
 variable (Y : MarkedSSetOver S) {L : SSet.{u}} (b : L ⟶ S) (τ : (Δ[2] : SSet.{u}) ⊗ L ⟶ S)
 
 /-- The map from a vertex shape to `L♯` over `S`, given that the vertex lies over `b`. -/
-@[expose] def hV (i : Fin 3) (hi : (vtx i ▷ L) ≫ τ = snd _ _ ≫ b) : Vx τ i ⟶ sharpDiagram b :=
+@[expose] def hV (i : Fin 3) (hi : (standardTriangleVertex i ▷ L) ≫ τ = snd _ _ ≫ b) :
+    Vx τ i ⟶ sharpDiagram b :=
   Over.homMk (snd _ _) (MarkedSSet.hom_ext hi.symm)
 
-theorem hV_left (i : Fin 3) (hi : (vtx i ▷ L) ≫ τ = snd _ _ ≫ b) :
+theorem hV_left (i : Fin 3) (hi : (standardTriangleVertex i ▷ L) ≫ τ = snd _ _ ≫ b) :
     (hV b τ i hi).left = snd _ _ := rfl
 
 /-- Restricting along an endpoint of an edge, on transposes. -/
 theorem edge_cond {T : SSet.{u}} {d : (Δ[1] : SSet.{u}) ⟶ Δ[2]} {i : Fin 3} {δ : P ⟶ Δ[1]}
-    (hδ : (flat.map δ).hom ≫ d = vtx i)
+    (hδ : (flat.map δ).hom ≫ d = standardTriangleVertex i)
     (m : T ⟶ (flatMapOver (sh τ (flat.obj Δ[1]) d) Y : SSet.{u}))
     (v : P ⟶ (flatMapOver (Vx τ i) Y : SSet.{u})) :
     m ≫ Mp Y (shM τ (flat.map δ) hδ) = tP T ≫ v ↔
@@ -367,12 +370,12 @@ theorem bridge {T X' : SSet.{u}} (j : Fin 2) {δ : P ⟶ Δ[1]}
 variable (hb : (SSet.stdSimplex.δ 2 ▷ L) ≫ τ = snd _ _ ≫ b)
 
 include hb in
-theorem hbv0 : (vtx 0 ▷ L) ≫ τ = snd _ _ ≫ b := by
+theorem hbv0 : (standardTriangleVertex 0 ▷ L) ≫ τ = snd _ _ ≫ b := by
   rw [← δ_comp_δ_vtx (i := 1) (j := 2) (by decide), comp_whiskerRight, Category.assoc, hb,
     whiskerRight_snd_assoc]
 
 include hb in
-theorem hbv1 : (vtx 1 ▷ L) ≫ τ = snd _ _ ≫ b := by
+theorem hbv1 : (standardTriangleVertex 1 ▷ L) ≫ τ = snd _ _ ≫ b := by
   rw [← δ_comp_δ_vtx (i := 0) (j := 2) (by decide), comp_whiskerRight, Category.assoc, hb,
     whiskerRight_snd_assoc]
 
@@ -434,9 +437,9 @@ theorem cylToG_gToCyl {T : SSet.{u}} (m : T ⟶ (flatMapOver (E01 τ) Y : SSet.{
 
 /-- The endpoint conditions match. -/
 theorem gamma_cond {T : SSet.{u}} {i : Fin 3} (j : Fin 2) {δ : P ⟶ Δ[1]}
-    (hδ : (flat.map δ).hom ≫ SSet.stdSimplex.δ 2 = vtx i)
+    (hδ : (flat.map δ).hom ≫ SSet.stdSimplex.δ 2 = standardTriangleVertex i)
     (hj : δ = SSet.const (SSet.stdSimplex.obj₀Equiv.symm j))
-    (hi : (vtx i ▷ L) ≫ τ = snd _ _ ≫ b)
+    (hi : (standardTriangleVertex i ▷ L) ≫ τ = snd _ _ ≫ b)
     (m : T ⟶ (flatMapOver (E01 τ) Y : SSet.{u}))
     (f : (Δ[1] : SSet.{u}) ⊗ T ⟶ (flatMapOver (sharpDiagram b) Y : SSet.{u}))
     (hf : (flatMapOverEquiv _ _ Y f).1 = mReord T L ≫ (flatMapOverEquiv T _ Y m).1)
@@ -568,8 +571,8 @@ theorem gToCyl_restrict {T : SSet.{u}} (m : T ⟶ (flatMapOver (E01 τ) Y : SSet
     ← Category.assoc, ← Category.assoc]
   exact congrArg (· ≫ _) (mReord_restrict ι T)
 
-theorem rs_hV (i : Fin 3) (hi : (vtx i ▷ L) ≫ τ = snd _ _ ≫ b)
-    (hi' : (vtx i ▷ L') ≫ rτ ι τ = snd _ _ ≫ ι ≫ b) :
+theorem rs_hV (i : Fin 3) (hi : (standardTriangleVertex i ▷ L) ≫ τ = snd _ _ ≫ b)
+    (hi' : (standardTriangleVertex i ▷ L') ≫ rτ ι τ = snd _ _ ≫ ι ≫ b) :
     rs ι τ _ _ ≫ hV b τ i hi = hV (ι ≫ b) (rτ ι τ) i hi' ≫ sharpDiagramRestriction ι b := by
   apply Over.OverMorphism.ext
   apply MarkedSSet.hom_ext
@@ -582,8 +585,8 @@ variable (x y : (flatMapOver (sharpDiagram b) Y : SSet.{u}) _⦋0⦌)
   (hu : u = SSet.yonedaEquiv.symm x ≫ Mp Y (hV b τ 0 (hbv0 b τ hb)))
   (hv : v = SSet.yonedaEquiv.symm y ≫ Mp Y (hV b τ 1 (hbv1 b τ hb)))
 
-theorem restrict_vertex_cond (i : Fin 3) (hi : (vtx i ▷ L) ≫ τ = snd _ _ ≫ b)
-    (hi' : (vtx i ▷ L') ≫ rτ ι τ = snd _ _ ≫ ι ≫ b)
+theorem restrict_vertex_cond (i : Fin 3) (hi : (standardTriangleVertex i ▷ L) ≫ τ = snd _ _ ≫ b)
+    (hi' : (standardTriangleVertex i ▷ L') ≫ rτ ι τ = snd _ _ ≫ ι ≫ b)
     (w : (flatMapOver (sharpDiagram b) Y : SSet.{u}) _⦋0⦌) :
     (SSet.yonedaEquiv.symm w ≫ Mp Y (hV b τ i hi)) ≫ Mp Y (rs ι τ _ _) =
       SSet.yonedaEquiv.symm ((Mp Y (sharpDiagramRestriction ι b)).app _ w) ≫
@@ -662,11 +665,13 @@ open MarkedSSet CartesianConeTransport
 local notation "tP" => SSet.stdSimplex.isTerminalObj₀.from
 
 /-- The constant map at the vertex `j` of `Δ¹`. -/
-abbrev cst (A : SSet.{u}) (j : Fin 2) : A ⟶ Δ[1] := SSet.const (SSet.stdSimplex.obj₀Equiv.symm j)
+abbrev intervalConst (A : SSet.{u}) (j : Fin 2) : A ⟶ Δ[1] :=
+  SSet.const (SSet.stdSimplex.obj₀Equiv.symm j)
 
 theorem eq_slice {A T L : SSet.{u}} (j : Fin 2) (a : A ⟶ T ⊗ ((Δ[1] : SSet.{u}) ⊗ L))
-    (ha : a ≫ snd _ _ ≫ fst _ _ = cst A j) :
-    a = lift (a ≫ fst _ _) (lift (tP A) (a ≫ snd _ _ ≫ snd _ _)) ≫ (T ◁ (cst P j ▷ L)) := by
+    (ha : a ≫ snd _ _ ≫ fst _ _ = intervalConst A j) :
+    a = lift (a ≫ fst _ _) (lift (tP A) (a ≫ snd _ _ ≫ snd _ _)) ≫
+      (T ◁ (intervalConst P j ▷ L)) := by
   apply CartesianMonoidalCategory.hom_ext
   · simp
   · apply CartesianMonoidalCategory.hom_ext
@@ -695,21 +700,23 @@ theorem cr'_cr (L T : SSet.{u}) : cr' L T ≫ cr L T = 𝟙 _ := by
 abbrev sw' (L T : SSet.{u}) : T ⊗ (P ⊗ L) ⟶ L ⊗ T := lift (snd _ _ ≫ snd _ _) (fst _ _)
 
 theorem slice0_cr' (L T : SSet.{u}) :
-    (T ◁ (cst P 0 ▷ L)) ≫ cr' L T = sw' L T ≫ SSet.ι₀ := by
+    (T ◁ (intervalConst P 0 ▷ L)) ≫ cr' L T = sw' L T ≫ SSet.ι₀ := by
   apply CartesianMonoidalCategory.hom_ext
   · apply CartesianMonoidalCategory.hom_ext <;> simp [SSet.ι₀_fst]
   · simp only [Category.assoc, lift_snd, whiskerLeft_snd_assoc, whiskerRight_fst, SSet.ι₀_snd,
       SSet.comp_const]
 
 theorem slice1_cr' (L T : SSet.{u}) :
-    (T ◁ (cst P 1 ▷ L)) ≫ cr' L T = sw' L T ≫ SSet.ι₁ := by
+    (T ◁ (intervalConst P 1 ▷ L)) ≫ cr' L T = sw' L T ≫ SSet.ι₁ := by
   apply CartesianMonoidalCategory.hom_ext
   · apply CartesianMonoidalCategory.hom_ext <;> simp [SSet.ι₁_fst]
   · simp only [Category.assoc, lift_snd, whiskerLeft_snd_assoc, whiskerRight_fst, SSet.ι₁_snd,
       SSet.comp_const]
 
-theorem δ1_cst : (SSet.stdSimplex.δ 1 : P ⟶ Δ[1]) = cst P 0 := SSet.stdSimplex.δ_one_eq_const
-theorem δ0_cst : (SSet.stdSimplex.δ 0 : P ⟶ Δ[1]) = cst P 1 := SSet.stdSimplex.δ_zero_eq_const
+theorem δ1_cst : (SSet.stdSimplex.δ 1 : P ⟶ Δ[1]) = intervalConst P 0 :=
+  SSet.stdSimplex.δ_one_eq_const
+theorem δ0_cst : (SSet.stdSimplex.δ 0 : P ⟶ Δ[1]) = intervalConst P 1 :=
+  SSet.stdSimplex.δ_zero_eq_const
 
 theorem vtx1_cases (v : (Δ[1] : SSet.{u}) _⦋0⦌) :
     v = SSet.stdSimplex.obj₀Equiv.symm 0 ∨ v = SSet.stdSimplex.obj₀Equiv.symm 1 := by
@@ -722,7 +729,7 @@ theorem vtx1_cases (v : (Δ[1] : SSet.{u}) _⦋0⦌) :
 /-- The reordering `L × T ⟶ T × (Δ⁰ × L)`. -/
 abbrev sw (L T : SSet.{u}) : L ⊗ T ⟶ T ⊗ (P ⊗ L) := lift (snd _ _) (lift (tP _) (fst _ _))
 
-theorem ι0_cr (L T : SSet.{u}) : SSet.ι₀ ≫ cr L T = sw L T ≫ (T ◁ (cst P 0 ▷ L)) := by
+theorem ι0_cr (L T : SSet.{u}) : SSet.ι₀ ≫ cr L T = sw L T ≫ (T ◁ (intervalConst P 0 ▷ L)) := by
   apply CartesianMonoidalCategory.hom_ext
   · simp
   · apply CartesianMonoidalCategory.hom_ext
@@ -730,7 +737,7 @@ theorem ι0_cr (L T : SSet.{u}) : SSet.ι₀ ≫ cr L T = sw L T ≫ (T ◁ (cst
         SSet.ι₀_snd, SSet.comp_const]
     · simp
 
-theorem ι1_cr (L T : SSet.{u}) : SSet.ι₁ ≫ cr L T = sw L T ≫ (T ◁ (cst P 1 ▷ L)) := by
+theorem ι1_cr (L T : SSet.{u}) : SSet.ι₁ ≫ cr L T = sw L T ≫ (T ◁ (intervalConst P 1 ▷ L)) := by
   apply CartesianMonoidalCategory.hom_ext
   · simp
   · apply CartesianMonoidalCategory.hom_ext
@@ -776,12 +783,12 @@ abbrev Yn : MarkedSSetOver (simplicialJoin K P) := Over.mk (naturalHom p hp)
 variable {L : SSet.{u}} (τ : (Δ[2] : SSet.{u}) ⊗ L ⟶ simplicialJoin K P)
 
 /-- A map into the `{0,2}`-edge mapping space, as a map `T × Δ¹ × L ⟶ X`. -/
-@[expose] def phi {T : SSet.{u}} (m : T ⟶ (flatMapOver (E02 τ) (Yn p hp) : SSet.{u})) :
+@[expose] def uncurryEdge02Map {T : SSet.{u}} (m : T ⟶ (flatMapOver (E02 τ) (Yn p hp) : SSet.{u})) :
     T ⊗ ((Δ[1] : SSet.{u}) ⊗ L) ⟶ X :=
   (flatMapOverEquiv T (E02 τ) (Yn p hp) m).1.hom
 
 /-- A map into a vertex mapping space, as a map `Δ⁰ × L ⟶ X`. -/
-@[expose] def phiV (i : Fin 3) (u : P ⟶ (flatMapOver (Vx τ i) (Yn p hp) : SSet.{u})) :
+@[expose] def uncurryVertexMap (i : Fin 3) (u : P ⟶ (flatMapOver (Vx τ i) (Yn p hp) : SSet.{u})) :
     P ⊗ (P ⊗ L) ⟶ X :=
   (flatMapOverEquiv P (Vx τ i) (Yn p hp) u).1.hom
 
@@ -789,47 +796,48 @@ variable (β : L ⟶ X) (x : X _⦋0⦌)
 
 theorem cond0 {T : SSet.{u}} (m : T ⟶ (flatMapOver (E02 τ) (Yn p hp) : SSet.{u}))
     (u : P ⟶ (flatMapOver (Vx τ 0) (Yn p hp) : SSet.{u}))
-    (hu : phiV p hp τ 0 u = snd _ _ ≫ snd _ _ ≫ β) :
+    (hu : uncurryVertexMap p hp τ 0 u = snd _ _ ≫ snd _ _ ≫ β) :
     m ≫ Mp (Yn p hp) (e02₀ τ) = tP T ≫ u ↔
-      (T ◁ (cst P 0 ▷ L)) ≫ phi p hp τ m = snd _ _ ≫ snd _ _ ≫ β := by
+      (T ◁ (intervalConst P 0 ▷ L)) ≫ uncurryEdge02Map p hp τ m = snd _ _ ≫ snd _ _ ≫ β := by
   rw [edge_cond (Yn p hp) τ _ m u, ← δ1_cst]
-  change _ = (tP T ▷ (P ⊗ L)) ≫ phiV p hp τ 0 u ↔ _
+  change _ = (tP T ▷ (P ⊗ L)) ≫ uncurryVertexMap p hp τ 0 u ↔ _
   rw [hu, whiskerRight_snd_assoc]
   rfl
 
 theorem cond2 {T : SSet.{u}} (m : T ⟶ (flatMapOver (E02 τ) (Yn p hp) : SSet.{u}))
     (w : P ⟶ (flatMapOver (Vx τ 2) (Yn p hp) : SSet.{u}))
-    (hw : phiV p hp τ 2 w = SSet.const x) :
+    (hw : uncurryVertexMap p hp τ 2 w = SSet.const x) :
     m ≫ Mp (Yn p hp) (e02₂ τ) = tP T ≫ w ↔
-      (T ◁ (cst P 1 ▷ L)) ≫ phi p hp τ m = SSet.const x := by
+      (T ◁ (intervalConst P 1 ▷ L)) ≫ uncurryEdge02Map p hp τ m = SSet.const x := by
   rw [edge_cond (Yn p hp) τ _ m w, ← δ0_cst]
-  change _ = (tP T ▷ (P ⊗ L)) ≫ phiV p hp τ 2 w ↔ _
+  change _ = (tP T ▷ (P ⊗ L)) ≫ uncurryVertexMap p hp τ 2 w ↔ _
   rw [hw, SSet.comp_const]
   rfl
 
 /-- From the `{0,2}`-edge mapping space to fat cones. -/
 @[expose] def fatOfF {T : SSet.{u}} (m : T ⟶ (flatMapOver (E02 τ) (Yn p hp) : SSet.{u}))
-    (h₀ : (T ◁ (cst P 0 ▷ L)) ≫ phi p hp τ m = snd _ _ ≫ snd _ _ ≫ β)
-    (h₁ : (T ◁ (cst P 1 ▷ L)) ≫ phi p hp τ m = SSet.const x) : fatJoin L T ⟶ X :=
-  fatJoin.desc β (cr L T ≫ phi p hp τ m) (SSet.const x)
+    (h₀ : (T ◁ (intervalConst P 0 ▷ L)) ≫ uncurryEdge02Map p hp τ m = snd _ _ ≫ snd _ _ ≫ β)
+    (h₁ : (T ◁ (intervalConst P 1 ▷ L)) ≫ uncurryEdge02Map p hp τ m = SSet.const x) :
+    fatJoin L T ⟶ X :=
+  fatJoin.desc β (cr L T ≫ uncurryEdge02Map p hp τ m) (SSet.const x)
     (by rw [← Category.assoc, ι0_cr, Category.assoc, h₀]; simp)
     (by rw [← Category.assoc, ι1_cr, Category.assoc, h₁, SSet.comp_const, SSet.comp_const])
 
-variable (h0 : (vtx 0 ▷ L) ≫ τ = snd _ _ ≫ β ≫ p)
-  (h2 : (vtx 2 ▷ L) ≫ τ = tP _ ≫ simplicialJoinInr K P)
+variable (h0 : (standardTriangleVertex 0 ▷ L) ≫ τ = snd _ _ ≫ β ≫ p)
+  (h2 : (standardTriangleVertex 2 ▷ L) ≫ τ = tP _ ≫ simplicialJoinInr K P)
   (hx : (SSet.const x : P ⟶ X) ≫ p = simplicialJoinInr K P)
   (hβ : ∀ e : (Δ[1] : SSet.{u}) ⟶ L, IsCartesianEdge p (e ≫ β))
 
 @[reassoc]
 theorem cyl_slice0 {T : SSet.{u}} (f : fatJoin L T ⟶ X) (hf : fatJoinInl L T ≫ f = β) :
-    (T ◁ (cst P 0 ▷ L)) ≫ cr' L T ≫ fatJoinCylinder L T ≫ f = snd _ _ ≫ snd _ _ ≫ β := by
+    (T ◁ (intervalConst P 0 ▷ L)) ≫ cr' L T ≫ fatJoinCylinder L T ≫ f = snd _ _ ≫ snd _ _ ≫ β := by
   rw [← Category.assoc, slice0_cr', Category.assoc, ι₀_fatJoinCylinder_assoc, hf]
   simp
 
 @[reassoc]
 theorem cyl_slice1 {T : SSet.{u}} (f : fatJoin L T ⟶ X)
     (hf : fatJoinInr L T ≫ f = SSet.const x) :
-    (T ◁ (cst P 1 ▷ L)) ≫ cr' L T ≫ fatJoinCylinder L T ≫ f = SSet.const x := by
+    (T ◁ (intervalConst P 1 ▷ L)) ≫ cr' L T ≫ fatJoinCylinder L T ≫ f = SSet.const x := by
   rw [← Category.assoc, slice1_cr', Category.assoc, ι₁_fatJoinCylinder_assoc, hf,
     SSet.comp_const, SSet.comp_const]
 
@@ -852,10 +860,12 @@ theorem cyl_over {T : SSet.{u}} (f : fatJoin L T ⟶ X) (hf : fatJoinInl L T ≫
     (hf' : fatJoinInr L T ≫ f = SSet.const x) :
     (cr' L T ≫ fatJoinCylinder L T ≫ f) ≫ p =
       snd _ _ ≫ (SSet.stdSimplex.δ 1 ▷ L) ≫ τ := by
-  have hv0 : (cst P 0 ▷ L) ≫ (SSet.stdSimplex.δ 1 ▷ L) ≫ τ = (vtx 0 ▷ L) ≫ τ := by
+  have hv0 : (intervalConst P 0 ▷ L) ≫ (SSet.stdSimplex.δ 1 ▷ L) ≫ τ =
+      (standardTriangleVertex 0 ▷ L) ≫ τ := by
     rw [← δ1_cst, ← Category.assoc, ← comp_whiskerRight,
       δ_comp_δ_vtx (i := 1) (j := 1) (k := 0) (by decide)]
-  have hv2 : (cst P 1 ▷ L) ≫ (SSet.stdSimplex.δ 1 ▷ L) ≫ τ = (vtx 2 ▷ L) ≫ τ := by
+  have hv2 : (intervalConst P 1 ▷ L) ≫ (SSet.stdSimplex.δ 1 ▷ L) ≫ τ =
+      (standardTriangleVertex 2 ▷ L) ≫ τ := by
     rw [← δ0_cst, ← Category.assoc, ← comp_whiskerRight,
       δ_comp_δ_vtx (i := 0) (j := 1) (k := 2) (by decide)]
   refine rightCone_hom_ext (snd _ _ ≫ fst _ _) (fun k a ha ↦ ?_) (fun v hv ↦ ?_) (fun v hv ↦ ?_)
@@ -882,28 +892,30 @@ include h0 h2 hx hβ in
        map_mem := fun {_} he ↦ cyl_marked p hp β x hβ f.1 f.2.1 f.2.2 he.2.1 },
       MarkedSSet.hom_ext (cyl_over p τ β x h0 h2 hx f.1 f.2.1 f.2.2)⟩
 
-theorem phi_fOfFat {T : SSet.{u}}
+theorem uncurryEdge02Map_fOfFat {T : SSet.{u}}
     (f : {f : fatJoin L T ⟶ X // fatJoinInl L T ≫ f = β ∧ fatJoinInr L T ≫ f = SSet.const x}) :
-    phi p hp τ (fOfFat p hp τ β x h0 h2 hx hβ f) = cr' L T ≫ fatJoinCylinder L T ≫ f.1 := by
-  rw [phi, fOfFat, Equiv.apply_symm_apply]
+    uncurryEdge02Map p hp τ (fOfFat p hp τ β x h0 h2 hx hβ f) =
+      cr' L T ≫ fatJoinCylinder L T ≫ f.1 := by
+  rw [uncurryEdge02Map, fOfFat, Equiv.apply_symm_apply]
   rfl
 
-theorem phi_comp {T U : SSet.{u}} (k : T ⟶ U)
+theorem uncurryEdge02Map_comp {T U : SSet.{u}} (k : T ⟶ U)
     (m : U ⟶ (flatMapOver (E02 τ) (Yn p hp) : SSet.{u})) :
-    phi p hp τ (k ≫ m) = (k ▷ _) ≫ phi p hp τ m := by
-  unfold phi
+    uncurryEdge02Map p hp τ (k ≫ m) = (k ▷ _) ≫ uncurryEdge02Map p hp τ m := by
+  unfold uncurryEdge02Map
   rw [flatMapOverEquiv_comp_parameter]
   rfl
 
-theorem phi_inj {T : SSet.{u}} {m m' : T ⟶ (flatMapOver (E02 τ) (Yn p hp) : SSet.{u})}
-    (h : phi p hp τ m = phi p hp τ m') : m = m' := by
+theorem uncurryEdge02Map_inj {T : SSet.{u}} {m m' : T ⟶ (flatMapOver (E02 τ) (Yn p hp) : SSet.{u})}
+    (h : uncurryEdge02Map p hp τ m = uncurryEdge02Map p hp τ m') : m = m' := by
   apply (flatMapOverEquiv T (E02 τ) (Yn p hp)).injective
   apply Subtype.ext
   exact MarkedSSet.hom_ext h
 
 variable (u : P ⟶ (flatMapOver (Vx τ 0) (Yn p hp) : SSet.{u}))
   (w : P ⟶ (flatMapOver (Vx τ 2) (Yn p hp) : SSet.{u}))
-  (hu : phiV p hp τ 0 u = snd _ _ ≫ snd _ _ ≫ β) (hw : phiV p hp τ 2 w = SSet.const x)
+  (hu : uncurryVertexMap p hp τ 0 u = snd _ _ ≫ snd _ _ ≫ β)
+  (hw : uncurryVertexMap p hp τ 2 w = SSet.const x)
 
 /-- Points of the `{0,2}`-edge fiber are fat cones. -/
 @[expose] def fSub (T : SSet.{u}) :
@@ -913,12 +925,12 @@ variable (u : P ⟶ (flatMapOver (Vx τ 0) (Yn p hp) : SSet.{u}))
   toFun m := ⟨fatOfF p hp τ β x m.1 ((cond0 p hp τ β m.1 u hu).1 m.2.1)
       ((cond2 p hp τ x m.1 w hw).1 m.2.2), fatJoin.inl_desc _ _ _ _ _, fatJoin.inr_desc _ _ _ _ _⟩
   invFun f := ⟨fOfFat p hp τ β x h0 h2 hx hβ f,
-    (cond0 p hp τ β _ u hu).2 (by rw [phi_fOfFat]; exact cyl_slice0 β f.1 f.2.1),
-    (cond2 p hp τ x _ w hw).2 (by rw [phi_fOfFat]; exact cyl_slice1 x f.1 f.2.2)⟩
+    (cond0 p hp τ β _ u hu).2 (by rw [uncurryEdge02Map_fOfFat]; exact cyl_slice0 β f.1 f.2.1),
+    (cond2 p hp τ x _ w hw).2 (by rw [uncurryEdge02Map_fOfFat]; exact cyl_slice1 x f.1 f.2.2)⟩
   left_inv m := by
     apply Subtype.ext
-    apply phi_inj
-    rw [phi_fOfFat]
+    apply uncurryEdge02Map_inj
+    rw [uncurryEdge02Map_fOfFat]
     simp only [fatOfF, fatJoin.cylinder_desc]
     rw [← Category.assoc, cr'_cr, Category.id_comp]
   right_inv f := by
@@ -927,7 +939,7 @@ variable (u : P ⟶ (flatMapOver (Vx τ 0) (Yn p hp) : SSet.{u}))
     · simp only [fatOfF, fatJoin.inl_desc]
       exact f.2.1.symm
     · simp only [fatOfF, fatJoin.cylinder_desc]
-      rw [phi_fOfFat, ← Category.assoc, cr_cr', Category.id_comp]
+      rw [uncurryEdge02Map_fOfFat, ← Category.assoc, cr_cr', Category.id_comp]
     · simp only [fatOfF, fatJoin.inr_desc]
       exact f.2.2.symm
 
@@ -954,7 +966,7 @@ theorem fatOfF_comp {T U : SSet.{u}} (k : T ⟶ U)
   apply fatJoin.hom_ext
   · simp [fatOfF]
   · simp only [fatOfF, fatJoin.cylinder_desc, fatJoin.cylinder_map_assoc]
-    rw [phi_comp, ← Category.assoc, ← Category.assoc]
+    rw [uncurryEdge02Map_comp, ← Category.assoc, ← Category.assoc]
     congr 1
   · simp [fatOfF]
 
@@ -1007,16 +1019,19 @@ theorem fatRestrict_comparison :
       pullback.lift_snd, simplicialUndercategoryFiberChange_snd,
       fatUndercategoryFiberComparison_snd]
 
-theorem phi_restrict {T : SSet.{u}} (m : T ⟶ (flatMapOver (E02 τ) (Yn p hp) : SSet.{u})) :
-    phi p hp (rτ ι τ) (m ≫ Mp (Yn p hp) (rs ι τ _ _)) =
-      (T ◁ ((Δ[1] : SSet.{u}) ◁ ι)) ≫ phi p hp τ m := by
-  unfold phi
+theorem uncurryEdge02Map_restrict {T : SSet.{u}}
+    (m : T ⟶ (flatMapOver (E02 τ) (Yn p hp) : SSet.{u})) :
+    uncurryEdge02Map p hp (rτ ι τ) (m ≫ Mp (Yn p hp) (rs ι τ _ _)) =
+      (T ◁ ((Δ[1] : SSet.{u}) ◁ ι)) ≫ uncurryEdge02Map p hp τ m := by
+  unfold uncurryEdge02Map
   rw [flatMapOverEquiv_comp_precomp]
   rfl
 
-theorem phiV_restrict (i : Fin 3) (v : P ⟶ (flatMapOver (Vx τ i) (Yn p hp) : SSet.{u})) :
-    phiV p hp (rτ ι τ) i (v ≫ Mp (Yn p hp) (rs ι τ _ _)) = (P ◁ (P ◁ ι)) ≫ phiV p hp τ i v := by
-  unfold phiV
+theorem uncurryVertexMap_restrict (i : Fin 3)
+    (v : P ⟶ (flatMapOver (Vx τ i) (Yn p hp) : SSet.{u})) :
+    uncurryVertexMap p hp (rτ ι τ) i (v ≫ Mp (Yn p hp) (rs ι τ _ _)) =
+      (P ◁ (P ◁ ι)) ≫ uncurryVertexMap p hp τ i v := by
+  unfold uncurryVertexMap
   rw [flatMapOverEquiv_comp_precomp]
   rfl
 
@@ -1029,7 +1044,7 @@ theorem fatOfF_restrict {T : SSet.{u}} (m : T ⟶ (flatMapOver (E02 τ) (Yn p hp
   apply fatJoin.hom_ext
   · simp [fatOfF]
   · simp only [fatOfF, fatJoin.cylinder_desc, fatJoin.cylinder_map_assoc]
-    rw [phi_restrict, ← Category.assoc, ← Category.assoc]
+    rw [uncurryEdge02Map_restrict, ← Category.assoc, ← Category.assoc]
     congr 1
   · simp [fatOfF]
 
@@ -1040,12 +1055,12 @@ theorem fatOfF_congr {T : SSet.{u}} {m m' : T ⟶ (flatMapOver (E02 τ) (Yn p hp
   rfl
 
 include h0 in
-theorem restrict_h0 : (vtx 0 ▷ L') ≫ rτ ι τ = snd _ _ ≫ (ι ≫ β) ≫ p := by
+theorem restrict_h0 : (standardTriangleVertex 0 ▷ L') ≫ rτ ι τ = snd _ _ ≫ (ι ≫ β) ≫ p := by
   rw [rτ, ← Category.assoc, ← whisker_exchange, Category.assoc, h0, whiskerLeft_snd_assoc,
     Category.assoc]
 
 include h2 in
-theorem restrict_h2 : (vtx 2 ▷ L') ≫ rτ ι τ = tP _ ≫ simplicialJoinInr K P := by
+theorem restrict_h2 : (standardTriangleVertex 2 ▷ L') ≫ rτ ι τ = tP _ ≫ simplicialJoinInr K P := by
   rw [rτ, ← Category.assoc, ← whisker_exchange, Category.assoc, h2, ← Category.assoc,
     SSet.stdSimplex.isTerminalObj₀.hom_ext (_ ≫ _) (tP _)]
 
@@ -1055,13 +1070,14 @@ theorem restrict_hβ : ∀ e : (Δ[1] : SSet.{u}) ⟶ L', IsCartesianEdge p (e �
 
 include hu in
 theorem restrict_hu :
-    phiV p hp (rτ ι τ) 0 (u ≫ Mp (Yn p hp) (rs ι τ _ _)) = snd _ _ ≫ snd _ _ ≫ ι ≫ β := by
-  rw [phiV_restrict, hu, whiskerLeft_snd_assoc, whiskerLeft_snd_assoc]
+    uncurryVertexMap p hp (rτ ι τ) 0 (u ≫ Mp (Yn p hp) (rs ι τ _ _)) =
+      snd _ _ ≫ snd _ _ ≫ ι ≫ β := by
+  rw [uncurryVertexMap_restrict, hu, whiskerLeft_snd_assoc, whiskerLeft_snd_assoc]
 
 include hw in
 theorem restrict_hw :
-    phiV p hp (rτ ι τ) 2 (w ≫ Mp (Yn p hp) (rs ι τ _ _)) = SSet.const x := by
-  rw [phiV_restrict, hw, SSet.comp_const]
+    uncurryVertexMap p hp (rτ ι τ) 2 (w ≫ Mp (Yn p hp) (rs ι τ _ _)) = SSet.const x := by
+  rw [uncurryVertexMap_restrict, hw, SSet.comp_const]
 
 theorem fIso_hom_val (h₀ h₁) :
     (fatFiberPoints β x _ (fIso p hp τ β x h0 h2 hx hβ u w hu hw).hom).1 =
@@ -1071,9 +1087,10 @@ theorem fIso_hom_val (h₀ h₁) :
   exact fatOfF_congr p hp τ β x (Category.id_comp _) _ _ _ _
 
 theorem restrict_hw_α (α : P ⟶ (flatMapOver (E12 τ) (Yn p hp) : SSet.{u}))
-    (hw : phiV p hp τ 2 (α ≫ Mp (Yn p hp) (e12₂ τ)) = SSet.const x) :
-    phiV p hp (rτ ι τ) 2 (rα (Yn p hp) ι τ α ≫ Mp (Yn p hp) (e12₂ (rτ ι τ))) = SSet.const x := by
-  change phiV p hp (rτ ι τ) 2 ((α ≫ Mp (Yn p hp) (rs ι τ _ _)) ≫
+    (hw : uncurryVertexMap p hp τ 2 (α ≫ Mp (Yn p hp) (e12₂ τ)) = SSet.const x) :
+    uncurryVertexMap p hp (rτ ι τ) 2 (rα (Yn p hp) ι τ α ≫ Mp (Yn p hp) (e12₂ (rτ ι τ))) =
+      SSet.const x := by
+  change uncurryVertexMap p hp (rτ ι τ) 2 ((α ≫ Mp (Yn p hp) (rs ι τ _ _)) ≫
     Mp (Yn p hp) (e12₂ (rτ ι τ))) = _
   rw [Category.assoc, show Mp (Yn p hp) (rs ι τ _ _) ≫ Mp (Yn p hp) (e12₂ (rτ ι τ)) =
     Mp (Yn p hp) (e12₂ τ) ≫ Mp (Yn p hp) (rs ι τ _ _) from Mp_rs_shM _ ι τ _ _,
@@ -1082,7 +1099,7 @@ theorem restrict_hw_α (α : P ⟶ (flatMapOver (E12 τ) (Yn p hp) : SSet.{u}))
 
 /-- **Restriction of the `{0,2}`-edge fiber is restriction of fat undercategory fibers.** -/
 theorem resF_fIso (α : P ⟶ (flatMapOver (E12 τ) (Yn p hp) : SSet.{u}))
-    (hw : phiV p hp τ 2 (α ≫ Mp (Yn p hp) (e12₂ τ)) = SSet.const x) :
+    (hw : uncurryVertexMap p hp τ 2 (α ≫ Mp (Yn p hp) (e12₂ τ)) = SSet.const x) :
     resF (Yn p hp) ι τ u α ≫
         (fIso p hp (rτ ι τ) (ι ≫ β) x (restrict_h0 p τ β h0 ι) (restrict_h2 τ h2 ι) hx
           (restrict_hβ p β hβ ι) (ru (Yn p hp) ι τ u) (rα (Yn p hp) ι τ α ≫
@@ -1099,14 +1116,14 @@ theorem resF_fIso (α : P ⟶ (flatMapOver (E12 τ) (Yn p hp) : SSet.{u}))
 
 /-- On the `{0,2}`-edge fibers, restriction along `ι` is a homotopy equivalence exactly when the
 restriction of fat undercategory fibers is. Both fibers are Kan complexes. -/
-theorem resF_pack [X.Quasicategory] (h0 : (vtx 0 ▷ L) ≫ τ = snd _ _ ≫ β ≫ p)
-    (h2 : (vtx 2 ▷ L) ≫ τ = tP _ ≫ simplicialJoinInr K P)
+theorem resF_pack [X.Quasicategory] (h0 : (standardTriangleVertex 0 ▷ L) ≫ τ = snd _ _ ≫ β ≫ p)
+    (h2 : (standardTriangleVertex 2 ▷ L) ≫ τ = tP _ ≫ simplicialJoinInr K P)
     (hx : (SSet.const x : P ⟶ X) ≫ p = simplicialJoinInr K P)
     (hβ : ∀ e : (Δ[1] : SSet.{u}) ⟶ L, IsCartesianEdge p (e ≫ β))
     (u : P ⟶ (flatMapOver (Vx τ 0) (Yn p hp) : SSet.{u}))
-    (hu : phiV p hp τ 0 u = snd _ _ ≫ snd _ _ ≫ β)
+    (hu : uncurryVertexMap p hp τ 0 u = snd _ _ ≫ snd _ _ ≫ β)
     (α : P ⟶ (flatMapOver (E12 τ) (Yn p hp) : SSet.{u}))
-    (hw : phiV p hp τ 2 (α ≫ Mp (Yn p hp) (e12₂ τ)) = SSet.const x) :
+    (hw : uncurryVertexMap p hp τ 2 (α ≫ Mp (Yn p hp) (e12₂ τ)) = SSet.const x) :
     (fibF (Yn p hp) τ u α).KanComplex ∧
       (fibF (Yn p hp) (rτ ι τ) (ru (Yn p hp) ι τ u) (rα (Yn p hp) ι τ α)).KanComplex ∧
       (HasSimplicialHomotopyInverse (resF (Yn p hp) ι τ u α) ↔
@@ -1152,13 +1169,13 @@ local notation "tP" => SSet.stdSimplex.isTerminalObj₀.from
 /-- The degeneracy `Δ² ⟶ Δ¹` collapsing the edge `0 → 1`. -/
 abbrev σ₀ : (Δ[2] : SSet.{u}) ⟶ Δ[1] := SSet.stdSimplex.map (SimplexCategory.σ 0)
 
-theorem δ2_σ₀ : (SSet.stdSimplex.δ 2 : (Δ[1] : SSet.{u}) ⟶ Δ[2]) ≫ σ₀ = cst Δ[1] 0 := by
+theorem δ2_σ₀ : (SSet.stdSimplex.δ 2 : (Δ[1] : SSet.{u}) ⟶ Δ[2]) ≫ σ₀ = intervalConst Δ[1] 0 := by
   decide
 
-theorem vtx0_σ₀ : (vtx 0 : P ⟶ Δ[2]) ≫ σ₀ = cst P 0 := by
+theorem vtx0_σ₀ : (standardTriangleVertex 0 : P ⟶ Δ[2]) ≫ σ₀ = intervalConst P 0 := by
   decide
 
-theorem vtx2_σ₀ : (vtx 2 : P ⟶ Δ[2]) ≫ σ₀ = cst P 1 := by
+theorem vtx2_σ₀ : (standardTriangleVertex 2 : P ⟶ Δ[2]) ≫ σ₀ = intervalConst P 1 := by
   decide
 
 theorem const_whiskerRight {A M : SSet.{u}} (v : (Δ[1] : SSet.{u}) _⦋0⦌) :
@@ -1174,10 +1191,10 @@ point. -/
 @[expose] def cc : (Δ[1] : SSet.{u}) ⊗ simplicialJoin K P ⟶ simplicialJoin K P :=
   coneCylinder (simplicialJoin K P) ≫ (coneIdentityPointExtension K Δ[0]).1
 
-theorem cc0 : lift (cst _ 0) (𝟙 _) ≫ cc K = 𝟙 (simplicialJoin K P) := by
+theorem cc0 : lift (intervalConst _ 0) (𝟙 _) ≫ cc K = 𝟙 (simplicialJoin K P) := by
   rw [cc, ← Category.assoc, vertex_zero_coneCylinder, (coneIdentityPointExtension K Δ[0]).2.1]
 
-theorem cc1 : lift (cst _ 1) (𝟙 _) ≫ cc K = tP _ ≫ simplicialJoinInr K P := by
+theorem cc1 : lift (intervalConst _ 1) (𝟙 _) ≫ cc K = tP _ ≫ simplicialJoinInr K P := by
   rw [cc, ← Category.assoc, vertex_one_coneCylinder, Category.assoc,
     (coneIdentityPointExtension K Δ[0]).2.2, ← Category.assoc,
     SSet.stdSimplex.isTerminalObj₀.hom_ext (_ ≫ _) (tP _)]
@@ -1191,11 +1208,12 @@ theorem τc_hb : (SSet.stdSimplex.δ 2 ▷ simplicialJoin K P) ≫ τc K = snd _
   rw [τc, ← Category.assoc, ← comp_whiskerRight, δ2_σ₀, const_whiskerRight, Category.assoc,
     cc0]
 
-theorem τc_h0 : (vtx 0 ▷ simplicialJoin K P) ≫ τc K = snd _ _ := by
+theorem τc_h0 : (standardTriangleVertex 0 ▷ simplicialJoin K P) ≫ τc K = snd _ _ := by
   rw [τc, ← Category.assoc, ← comp_whiskerRight, vtx0_σ₀, const_whiskerRight, Category.assoc,
     cc0, Category.comp_id]
 
-theorem τc_h2 : (vtx 2 ▷ simplicialJoin K P) ≫ τc K = tP _ ≫ simplicialJoinInr K P := by
+theorem τc_h2 :
+    (standardTriangleVertex 2 ▷ simplicialJoin K P) ≫ τc K = tP _ ≫ simplicialJoinInr K P := by
   rw [τc, ← Category.assoc, ← comp_whiskerRight, vtx2_σ₀, const_whiskerRight, Category.assoc,
     cc1, ← Category.assoc, SSet.stdSimplex.isTerminalObj₀.hom_ext (_ ≫ _) (tP _)]
 
@@ -1214,23 +1232,26 @@ theorem sec_p (sec : sharpDiagram (𝟙 (simplicialJoin K P)) ⟶ Yn p hp) :
     simpa using congrArg MarkedSSet.Hom.hom (Over.w sec)
   exact h
 
-theorem phiV_u (sec : sharpDiagram (𝟙 (simplicialJoin K P)) ⟶ Yn p hp)
-    (h : (vtx 0 ▷ simplicialJoin K P) ≫ τc K = snd _ _ ≫ 𝟙 _) :
-    phiV p hp (τc K) 0 (SSet.yonedaEquiv.symm (SSet.yonedaEquiv (flatMapOverVertexEquiv _ _ sec)) ≫
-      Mp (Yn p hp) (hV (𝟙 _) (τc K) 0 h)) = snd _ _ ≫ snd _ _ ≫ sec.left.hom := by
-  unfold phiV
+theorem uncurryVertexMap_u (sec : sharpDiagram (𝟙 (simplicialJoin K P)) ⟶ Yn p hp)
+    (h : (standardTriangleVertex 0 ▷ simplicialJoin K P) ≫ τc K = snd _ _ ≫ 𝟙 _) :
+    uncurryVertexMap p hp (τc K) 0
+      (SSet.yonedaEquiv.symm (SSet.yonedaEquiv (flatMapOverVertexEquiv _ _ sec)) ≫
+        Mp (Yn p hp) (hV (𝟙 _) (τc K) 0 h)) = snd _ _ ≫ snd _ _ ≫ sec.left.hom := by
+  unfold uncurryVertexMap
   rw [Equiv.symm_apply_apply, fmVE_precomp, flatMapOverEquiv_vertex]
   rfl
 
-theorem phiV_w (G : sharpDiagram (𝟙 (simplicialJoin K P)) ⟶ Yn p hp) (x : X _⦋0⦌)
+theorem uncurryVertexMap_w (G : sharpDiagram (𝟙 (simplicialJoin K P)) ⟶ Yn p hp) (x : X _⦋0⦌)
     (hG : simplicialJoinInr K P ≫ G.left.hom = SSet.const x) :
-    phiV p hp (τc K) 2 ((SSet.yonedaEquiv.symm (SSet.yonedaEquiv (flatMapOverVertexEquiv _ _ G)) ≫
-      Mp (Yn p hp) (toTop (E12 (τc K)))) ≫ Mp (Yn p hp) (e12₂ (τc K))) = SSet.const x := by
-  unfold phiV
+    uncurryVertexMap p hp (τc K) 2
+      ((SSet.yonedaEquiv.symm (SSet.yonedaEquiv (flatMapOverVertexEquiv _ _ G)) ≫
+        Mp (Yn p hp) (toTop (E12 (τc K)))) ≫ Mp (Yn p hp) (e12₂ (τc K))) = SSet.const x := by
+  unfold uncurryVertexMap
   rw [Equiv.symm_apply_apply, Category.assoc, ← Mp_comp,
     toTop_ext (e12₂ (τc K) ≫ toTop (E12 (τc K))) (toTop (Vx (τc K) 2)), fmVE_precomp,
     flatMapOverEquiv_vertex]
-  change snd _ _ ≫ ((vtx 2 ▷ simplicialJoin K P) ≫ τc K) ≫ G.left.hom = SSet.const x
+  change snd _ _ ≫ ((standardTriangleVertex 2 ▷ simplicialJoin K P) ≫ τc K) ≫ G.left.hom =
+    SSet.const x
   rw [τc_h2, Category.assoc, hG]
   exact SSet.comp_const _ _
 
@@ -1286,14 +1307,16 @@ theorem theta_of_theta0 [X.Quasicategory] (sec G : sharpDiagram (𝟙 (simplicia
       (hasSimplicialHomotopyInverse_rightMappingSpaceCylinderInclusion _ _)
       (hasSimplicialHomotopyInverse_rightMappingSpaceCylinderInclusion _ _)).1 hθ₀
   have hresΓ := hΓ.2 hcyl
-  have h0 : (vtx 0 ▷ simplicialJoin K P) ≫ τc K = snd _ _ ≫ sec.left.hom ≫ p := by
+  have h0 :
+      (standardTriangleVertex 0 ▷ simplicialJoin K P) ≫ τc K = snd _ _ ≫ sec.left.hom ≫ p := by
     rw [τc_h0, sec_p, Category.comp_id]
     rfl
   have hβ : ∀ e : (Δ[1] : SSet.{u}) ⟶ simplicialJoin K P, IsCartesianEdge p (e ≫ sec.left.hom) :=
     fun e ↦ sec.left.map_mem (e := e) trivial
   obtain ⟨kF, kF', hF⟩ := resF_pack p hp (τc K) sec.left.hom x (simplicialJoinInl K P) h0
     (τc_h2 K) hx hβ (SSet.yonedaEquiv.symm (SSet.yonedaEquiv (flatMapOverVertexEquiv _ _ sec)) ≫
-      Mp (Yn p hp) (hV (𝟙 _) (τc K) 0 (hbv0 _ _ hb))) (phiV_u p hp sec _) _ (phiV_w p hp G x hG)
+      Mp (Yn p hp) (hV (𝟙 _) (τc K) 0 (hbv0 _ _ hb))) (uncurryVertexMap_u p hp sec _) _
+    (uncurryVertexMap_w p hp G x hG)
   have hresF := CartesianConeTransport.hasSimplicialHomotopyInverse_resF hY
     (simplicialJoinInl K P) (τc K) _ _ hresΓ
   have hstrict := (fatRestrict_iff (X := X) sec.left.hom x (simplicialJoinInl K P)).1 (hF.1 hresF)
@@ -1306,13 +1329,11 @@ end CartesianSectionComparison
 
 open MarkedSSet in
 /-- **The comparison step of HTT Lemma 6.3.3.6.** For every vertex `x` of `X` over the cone point
-there is a Cartesian section `g` with value `x` at the cone point such that the comparison
+and every Cartesian section `g` with value `x` at the cone point, the comparison
 `θ : Map_X(s̄(∞), x) ⟶ Map_{Fun(K, X)}(s̄|_K, δ x)` is a homotopy equivalence whenever the
 restriction `θ₀ : Map_{C̄}(s̄, g) ⟶ Map_C(s̄|_K, g|_K)` is one. -/
-theorem cartesianSectionMappingComparisonAt : CartesianSectionMappingComparisonAt.{u} := by
-  intro K X _ _ p hp s hs hcart x hx
-  obtain ⟨g, hg⟩ := exists_cartesianConeSection_value p hp x hx
-  refine ⟨g, hg, fun hθ₀ ↦ ?_⟩
+theorem cartesianSectionMappingComparison : CartesianSectionMappingComparison.{u} := by
+  intro K X _ _ p hp s hs hcart x hx g hg hθ₀
   obtain ⟨G, rfl⟩ : ∃ G, SSet.yonedaEquiv (flatMapOverVertexEquiv _ _ G) = g :=
     ⟨(flatMapOverVertexEquiv _ _).symm (SSet.yonedaEquiv.symm g), by simp⟩
   have hcomp : rightConePointSection K ≫ G = coneVertexSection p hp x hx := by
@@ -1335,6 +1356,12 @@ theorem cartesianSectionMappingComparisonAt : CartesianSectionMappingComparisonA
     exact hinr
   exact CartesianSectionComparison.theta_of_theta0 p hp (cartesianConeSection p hp s hs hcart) G
     x hx' hG hθ₀
+
+/-- **The comparison step of HTT Lemma 6.3.3.6 for one transport.** For every vertex `x` of `X`
+over the cone point there is a Cartesian section `g` with value `x` at the cone point such that
+`θ` is a homotopy equivalence whenever `θ₀` is one. -/
+theorem cartesianSectionMappingComparisonAt : CartesianSectionMappingComparisonAt.{u} :=
+  cartesianSectionMappingComparisonAt_of_comparison cartesianSectionMappingComparison
 
 /-- **HTT Lemma 6.3.3.6, for a quasicategory `K`.** Let `p : X ⟶ K ⋆ Δ⁰` be a Cartesian
 fibration classified by a colimit diagram `p̄ : K ⋆ Δ⁰ ⟶ Cat∞ᵒᵖ`, and let `s` be a Cartesian

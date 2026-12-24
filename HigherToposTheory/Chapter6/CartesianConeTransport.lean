@@ -15,7 +15,7 @@ Generic steps toward the comparison step of HTT Lemma 6.3.3.6
 `α : g ⟶ δ x` identifies mapping spaces of sections with mapping spaces of `X`.
 
 Fix a marked fibration `Y` over `S` with the right lifting property against marked anodyne maps,
-and a map `τ : Δ² × L ⟶ S`. Over `S`, the triangle `(Δ²)♯ₗ₂ × L♯` (marked long edge `1 → 2`)
+and a map `τ : Δ² × L ⟶ S`. Over `S`, the triangle `(Δ²)♯ₗ₂ × L♯` (final edge `1 → 2` marked)
 restricts to its edges `{0,1}`, `{0,2}` and `{1,2}`. Fixing the value `u` at the vertex `0` and
 the value `α` on the edge `{1,2}`, the fibers of these restrictions are
 * `fibW`: maps of the whole triangle,
@@ -394,7 +394,7 @@ theorem isPushout_shM {A B C P : MarkedSSet.{u}} {f : A ⟶ B} {g : A ⟶ C} {in
     (h.map (tensorRight (sharp.obj L)))
 
 /-- A vertex of `Δ²`. -/
-abbrev vtx (i : Fin 3) : (Δ[0] : SSet.{u}) ⟶ Δ[2] :=
+abbrev standardTriangleVertex (i : Fin 3) : (Δ[0] : SSet.{u}) ⟶ Δ[2] :=
   SSet.stdSimplex.map (SimplexCategory.const ⦋0⦌ ⦋2⦌ i)
 
 /-- `Δ²` with its edge `1 → 2` marked. -/
@@ -410,7 +410,7 @@ abbrev E01 : MarkedSSetOver S := sh τ (flat.obj Δ[1]) (SSet.stdSimplex.δ 2)
 abbrev E12 : MarkedSSetOver S := sh τ (sharp.obj Δ[1]) (SSet.stdSimplex.δ 0)
 
 /-- A vertex. -/
-abbrev Vx (i : Fin 3) : MarkedSSetOver S := sh τ (flat.obj Δ[0]) (vtx i)
+abbrev Vx (i : Fin 3) : MarkedSSetOver S := sh τ (flat.obj Δ[0]) (standardTriangleVertex i)
 
 /-- The horn `Λ²₁`. -/
 abbrev H1 : MarkedSSetOver S := sh τ ((Δ²₁₂).comap Λ[2, 1].ι) Λ[2, 1].ι
@@ -421,7 +421,8 @@ abbrev H2 : MarkedSSetOver S := sh τ ((Δ²₁₂).comap Λ[2, 2].ι) Λ[2, 2].
 theorem δ_comp_δ_vtx {i : Fin 2} {j : Fin 3} {k : Fin 3}
     (h : (SimplexCategory.δ i ≫ SimplexCategory.δ j : ⦋0⦌ ⟶ ⦋2⦌) =
       SimplexCategory.const ⦋0⦌ ⦋2⦌ k) :
-    (SSet.stdSimplex.δ i : (Δ[0] : SSet.{u}) ⟶ Δ[1]) ≫ SSet.stdSimplex.δ j = vtx k := by
+    (SSet.stdSimplex.δ i : (Δ[0] : SSet.{u}) ⟶ Δ[1]) ≫ SSet.stdSimplex.δ j =
+      standardTriangleVertex k := by
   change _ = SSet.stdSimplex.map (SimplexCategory.const ⦋0⦌ ⦋2⦌ k)
   rw [← h]
   exact (SSet.stdSimplex.map_comp _ _).symm
@@ -490,7 +491,8 @@ theorem b12_h1 : b12 τ ≫ h1 τ = t12 τ := by
 
 theorem vertex_eq {D D' : MarkedSSet.{u}} {d : D.obj ⟶ Δ[2]} {d' : D'.obj ⟶ Δ[2]}
     {i : Fin 3} (m : flat.obj Δ[0] ⟶ D) (m' : flat.obj Δ[0] ⟶ D') (n : D ⟶ Δ²₁₂)
-    (n' : D' ⟶ Δ²₁₂) (hm : m.hom ≫ d = vtx i) (hm' : m'.hom ≫ d' = vtx i)
+    (n' : D' ⟶ Δ²₁₂) (hm : m.hom ≫ d = standardTriangleVertex i)
+    (hm' : m'.hom ≫ d' = standardTriangleVertex i)
     (hn : n.hom ≫ 𝟙 _ = d) (hn' : n'.hom ≫ 𝟙 _ = d') :
     shM τ m hm ≫ shM τ n hn = shM τ m' hm' ≫ shM τ n' hn' := by
   rw [shM_comp, shM_comp]

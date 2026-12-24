@@ -1783,6 +1783,7 @@ example : List Lean.Name :=
 -- CartesianSectionColimitComparison (HTT 6.3.3.6 for a quasicategory base)
 example : List Lean.Name :=
   [``isPRelativeColimitDiagram_of_isCartesianSection,
+    ``cartesianSectionMappingComparison,
     ``cartesianSectionMappingComparisonAt,
     ``CartesianSectionComparison.theta_of_theta0,
     ``CartesianSectionComparison.rightCone_hom_ext,
