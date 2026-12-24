@@ -2022,6 +2022,7 @@ public import HigherToposTheory.Chapter5.PresheafRestrictionYoneda.PrintedCommaC
 public import HigherToposTheory.Chapter5.PresheafRestrictionYoneda.PrintedYonedaFamilyComparison
 public import HigherToposTheory.Chapter5.SaturatedUndercategories
 public import HigherToposTheory.Chapter5.TruncationFunctorPresentability
+public import HigherToposTheory.Chapter5.TruncationLeftAdjoints
 public import HigherToposTheory.Chapter6.CatInfinityStrictLimits
 public import HigherToposTheory.Chapter6.LTopLimits
 public import HigherToposTheory.Chapter6.LTopProducts
