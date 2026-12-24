@@ -2017,8 +2017,8 @@ private theorem coveringNerveRestriction_comp_postcomp {B : Type u} [Preorder B]
 private theorem mappingProbeEquiv_postcomp {B : Type u} [Preorder B]
     {J : Type u} [LinearOrder J] (s : J → B) {G₁ G₂ : Bᵒᵖ ⥤ SSet.{u}} (η : G₁ ⟶ G₂)
     (K : SSet.{u}) (a : K ⟶ coveringNerveEval G₁ s) :
-    mappingProbeEquiv (coveringNervePresheaf s) G₂ K (a ≫ coveringNerveEval_postcomp s η) =
-      mappingProbeEquiv (coveringNervePresheaf s) G₁ K a ≫ η :=
+    simplicialPresheafMappingHomEquiv (coveringNervePresheaf s) G₂ K (a ≫ coveringNerveEval_postcomp s η) =
+      simplicialPresheafMappingHomEquiv (coveringNervePresheaf s) G₁ K a ≫ η :=
   rfl
 
 private theorem mappingProbeEquiv_comp_coveringNerveRestriction {B : Type u} [Preorder B]
@@ -2026,7 +2026,7 @@ private theorem mappingProbeEquiv_comp_coveringNerveRestriction {B : Type u} [Pr
     (G : Bᵒᵖ ⥤ SSet.{u}) {K : SSet.{u}} (a : K ⟶ G.obj (op U))
     (W : B) (m : SimplexCategory)
     (u : ((coveringNervePresheaf s).obj (op W)).obj (op m)) (α : K.obj (op m)) :
-    ((mappingProbeEquiv (coveringNervePresheaf s) G K (a ≫ coveringNerveRestriction G hs)).app
+    ((simplicialPresheafMappingHomEquiv (coveringNervePresheaf s) G K (a ≫ coveringNerveRestriction G hs)).app
         (op W)).app (op m) (u, α) =
       (G.map (homOfLE ((orderedSimplexEquiv m u 0).2.trans
         (hs (orderedSimplexEquiv m u 0).1))).op).app (op m) (a.app (op m) α) := by
@@ -2746,18 +2746,18 @@ private theorem simplicialGeometricWeakEquivalences_singRealToRelSing_cellular
           rw [(Classical.choose_spec (hGExists W₁.unop m.unop _ σ τ)) y t v,
             (Classical.choose_spec (hGExists W₂.unop m.unop u σ τ)) ⟨y.1, (leOfHom k.unop) y.2⟩ t v]
           rfl }
-  -- Step 8: Transport `Ψ_top`, `Ψ_side`, `Ψ_G` via `mappingProbeEquiv` and verify all 5 equations.
+  -- Step 8: Transport `Ψ_top`, `Ψ_side`, `Ψ_G` via `simplicialPresheafMappingHomEquiv` and verify all 5 equations.
   let H_top : (Δ[n] : SSet.{u}) ⟶ A' :=
-    (mappingProbeEquiv (coveringNervePresheaf s) F_sing Δ[n]).symm Ψ_top
+    (simplicialPresheafMappingHomEquiv (coveringNervePresheaf s) F_sing Δ[n]).symm Ψ_top
   let H_side : (∂Δ[n] : SSet.{u}) ⊗ (Δ[1] : SSet.{u}) ⟶ A' :=
-    (mappingProbeEquiv (coveringNervePresheaf s) F_sing ((∂Δ[n] : SSet.{u}) ⊗ Δ[1])).symm Ψ_side
+    (simplicialPresheafMappingHomEquiv (coveringNervePresheaf s) F_sing ((∂Δ[n] : SSet.{u}) ⊗ Δ[1])).symm Ψ_side
   let G_cyl : (Δ[n] : SSet.{u}) ⊗ (Δ[1] : SSet.{u}) ⟶ B' :=
-    (mappingProbeEquiv (coveringNervePresheaf s) R_sing ((Δ[n] : SSet.{u}) ⊗ Δ[1])).symm Ψ_G
+    (simplicialPresheafMappingHomEquiv (coveringNervePresheaf s) R_sing ((Δ[n] : SSet.{u}) ⊗ Δ[1])).symm Ψ_G
   refine ⟨A', B', hKanA', hKanB', r₁, r₂, p', hSqComm, hr₁, hr₂, H_top, H_side, G_cyl,
     ?_, ?_, ?_, ?_, ?_⟩
   · -- (1) `SSet.ι₀ ≫ H_side = f ≫ r₁`
-    apply (mappingProbeEquiv (coveringNervePresheaf s) F_sing (∂Δ[n] : SSet.{u})).injective
-    rw [mappingProbeEquiv_parameter, Equiv.apply_symm_apply]
+    apply (simplicialPresheafMappingHomEquiv (coveringNervePresheaf s) F_sing (∂Δ[n] : SSet.{u})).injective
+    rw [simplicialPresheafMappingHomEquiv_parameter, Equiv.apply_symm_apply]
     apply NatTrans.ext; funext W; rcases W with ⟨W⟩
     apply NatTrans.ext; funext m; rcases m with ⟨m⟩
     apply ConcreteCategory.hom_ext; rintro ⟨u, σb⟩
@@ -2780,8 +2780,8 @@ private theorem simplicialGeometricWeakEquivalences_singRealToRelSing_cellular
     rw [parameter_zero σb t]
     simp
   · -- (2) `SSet.ι₁ ≫ H_side = ∂Δ[n].ι ≫ H_top`
-    apply (mappingProbeEquiv (coveringNervePresheaf s) F_sing (∂Δ[n] : SSet.{u})).injective
-    rw [mappingProbeEquiv_parameter, mappingProbeEquiv_parameter,
+    apply (simplicialPresheafMappingHomEquiv (coveringNervePresheaf s) F_sing (∂Δ[n] : SSet.{u})).injective
+    rw [simplicialPresheafMappingHomEquiv_parameter, simplicialPresheafMappingHomEquiv_parameter,
       Equiv.apply_symm_apply, Equiv.apply_symm_apply]
     apply NatTrans.ext; funext W; rcases W with ⟨W⟩
     apply NatTrans.ext; funext m; rcases m with ⟨m⟩
@@ -2800,8 +2800,8 @@ private theorem simplicialGeometricWeakEquivalences_singRealToRelSing_cellular
     rw [parameter_one σb t]
     simp
   · -- (3) `SSet.ι₀ ≫ G_cyl = g ≫ r₂`
-    apply (mappingProbeEquiv (coveringNervePresheaf s) R_sing (Δ[n] : SSet.{u})).injective
-    rw [mappingProbeEquiv_parameter, Equiv.apply_symm_apply]
+    apply (simplicialPresheafMappingHomEquiv (coveringNervePresheaf s) R_sing (Δ[n] : SSet.{u})).injective
+    rw [simplicialPresheafMappingHomEquiv_parameter, Equiv.apply_symm_apply]
     apply NatTrans.ext; funext W; rcases W with ⟨W⟩
     apply NatTrans.ext; funext m; rcases m with ⟨m⟩
     apply ConcreteCategory.hom_ext; rintro ⟨u, σ⟩
@@ -2821,11 +2821,11 @@ private theorem simplicialGeometricWeakEquivalences_singRealToRelSing_cellular
         rw [hgEq, SSet.yonedaEquiv_symm_app]; rfl
       rw [hgApp]; simp
   · -- (4) `SSet.ι₁ ≫ G_cyl = H_top ≫ p'`
-    apply (mappingProbeEquiv (coveringNervePresheaf s) R_sing (Δ[n] : SSet.{u})).injective
-    rw [mappingProbeEquiv_parameter]
+    apply (simplicialPresheafMappingHomEquiv (coveringNervePresheaf s) R_sing (Δ[n] : SSet.{u})).injective
+    rw [simplicialPresheafMappingHomEquiv_parameter]
     change presheafTensorMapRight (coveringNervePresheaf s) SSet.ι₁ ≫
-        mappingProbeEquiv (coveringNervePresheaf s) R_sing ((Δ[n] : SSet.{u}) ⊗ Δ[1]) G_cyl =
-      mappingProbeEquiv (coveringNervePresheaf s) F_sing (Δ[n] : SSet.{u}) H_top ≫ η
+        simplicialPresheafMappingHomEquiv (coveringNervePresheaf s) R_sing ((Δ[n] : SSet.{u}) ⊗ Δ[1]) G_cyl =
+      simplicialPresheafMappingHomEquiv (coveringNervePresheaf s) F_sing (Δ[n] : SSet.{u}) H_top ≫ η
     rw [Equiv.apply_symm_apply, Equiv.apply_symm_apply]
     apply NatTrans.ext; funext W; rcases W with ⟨W⟩
     apply NatTrans.ext; funext m; rcases m with ⟨m⟩
@@ -2854,11 +2854,11 @@ private theorem simplicialGeometricWeakEquivalences_singRealToRelSing_cellular
       rw [hEqTop, (Classical.choose_spec (hTopExists W m u σ)) t v]
       ring
   · -- (5) `(∂Δ[n].ι ▷ Δ[1]) ≫ G_cyl = H_side ≫ p'`
-    apply (mappingProbeEquiv (coveringNervePresheaf s) R_sing ((∂Δ[n] : SSet.{u}) ⊗ Δ[1])).injective
-    rw [mappingProbeEquiv_parameter]
+    apply (simplicialPresheafMappingHomEquiv (coveringNervePresheaf s) R_sing ((∂Δ[n] : SSet.{u}) ⊗ Δ[1])).injective
+    rw [simplicialPresheafMappingHomEquiv_parameter]
     change presheafTensorMapRight (coveringNervePresheaf s) ((∂Δ[n]).ι ▷ (Δ[1] : SSet.{u})) ≫
-        mappingProbeEquiv (coveringNervePresheaf s) R_sing ((Δ[n] : SSet.{u}) ⊗ Δ[1]) G_cyl =
-      mappingProbeEquiv (coveringNervePresheaf s) F_sing ((∂Δ[n] : SSet.{u}) ⊗ Δ[1]) H_side ≫ η
+        simplicialPresheafMappingHomEquiv (coveringNervePresheaf s) R_sing ((Δ[n] : SSet.{u}) ⊗ Δ[1]) G_cyl =
+      simplicialPresheafMappingHomEquiv (coveringNervePresheaf s) F_sing ((∂Δ[n] : SSet.{u}) ⊗ Δ[1]) H_side ≫ η
     rw [Equiv.apply_symm_apply, Equiv.apply_symm_apply]
     apply NatTrans.ext; funext W; rcases W with ⟨W⟩
     apply NatTrans.ext; funext m; rcases m with ⟨m⟩
