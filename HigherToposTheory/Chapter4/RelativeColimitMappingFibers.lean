@@ -267,45 +267,6 @@ theorem isPRelativeColimitDiagram_iff_hasSimplicialHomotopyInverse_relativeColim
 
 /-! ### Reduction to absolute mapping spaces -/
 
-private theorem homotopyInverse_comp_left_iff {A B E : SSet.{u}} [A.KanComplex] [B.KanComplex]
-    [E.KanComplex] (f : A ⟶ B) (g : B ⟶ E) (hf : HasSimplicialHomotopyInverse f) :
-    HasSimplicialHomotopyInverse (f ≫ g) ↔ HasSimplicialHomotopyInverse g := by
-  let A' : KanHomotopyCategory := ⟨A, inferInstance⟩
-  let B' : KanHomotopyCategory := ⟨B, inferInstance⟩
-  let E' : KanHomotopyCategory := ⟨E, inferInstance⟩
-  have : IsIso (KanHomotopyCategory.classOf (X := A') (Y := B') f) :=
-    (KanHomotopyCategory.isIso_classOf_iff_hasSimplicialHomotopyInverse (X := A') (Y := B') f).2 hf
-  rw [← KanHomotopyCategory.isIso_classOf_iff_hasSimplicialHomotopyInverse (X := A') (Y := E'),
-    ← KanHomotopyCategory.isIso_classOf_iff_hasSimplicialHomotopyInverse (X := B') (Y := E'),
-    KanHomotopyCategory.classOf_comp (X := A') (Y := B') (Z := E') f g]
-  exact isIso_comp_left_iff _ _
-
-private theorem homotopyInverse_comp_right_iff {A B E : SSet.{u}} [A.KanComplex] [B.KanComplex]
-    [E.KanComplex] (f : A ⟶ B) (g : B ⟶ E) (hg : HasSimplicialHomotopyInverse g) :
-    HasSimplicialHomotopyInverse (f ≫ g) ↔ HasSimplicialHomotopyInverse f := by
-  let A' : KanHomotopyCategory := ⟨A, inferInstance⟩
-  let B' : KanHomotopyCategory := ⟨B, inferInstance⟩
-  let E' : KanHomotopyCategory := ⟨E, inferInstance⟩
-  have : IsIso (KanHomotopyCategory.classOf (X := B') (Y := E') g) :=
-    (KanHomotopyCategory.isIso_classOf_iff_hasSimplicialHomotopyInverse (X := B') (Y := E') g).2 hg
-  rw [← KanHomotopyCategory.isIso_classOf_iff_hasSimplicialHomotopyInverse (X := A') (Y := E'),
-    ← KanHomotopyCategory.isIso_classOf_iff_hasSimplicialHomotopyInverse (X := A') (Y := B'),
-    KanHomotopyCategory.classOf_comp (X := A') (Y := B') (Z := E') f g]
-  exact isIso_comp_right_iff _ _
-
-private theorem homotopyInverse_of_section {A B : SSet.{u}} [A.KanComplex] [B.KanComplex]
-    (f : A ⟶ B) (s : B ⟶ A) (hs : s ≫ f = 𝟙 B) (hf : HasSimplicialHomotopyInverse f) :
-    HasSimplicialHomotopyInverse s := by
-  let A' : KanHomotopyCategory := ⟨A, inferInstance⟩
-  let B' : KanHomotopyCategory := ⟨B, inferInstance⟩
-  have : IsIso (KanHomotopyCategory.classOf (X := A') (Y := B') f) :=
-    (KanHomotopyCategory.isIso_classOf_iff_hasSimplicialHomotopyInverse (X := A') (Y := B') f).2 hf
-  apply (KanHomotopyCategory.isIso_classOf_iff_hasSimplicialHomotopyInverse (X := B') (Y := A') s).1
-  apply (isIso_comp_right_iff _ (KanHomotopyCategory.classOf (X := A') (Y := B') f)).1
-  rw [← KanHomotopyCategory.classOf_comp (X := B') (Y := A') (Z := B'), hs,
-    KanHomotopyCategory.classOf_id]
-  infer_instance
-
 section Reduction
 
 variable {A B X S : SSet.{u}} (k : A ⟶ B) (p : B ⟶ X) (q : X ⟶ S) (x : (Δ[0] : SSet.{u}) ⟶ X)
@@ -423,7 +384,7 @@ theorem hasSimplicialHomotopyInverse_simplicialUndercategoryFiberRelativeCompari
     exact trivialKanFibrations.of_isPullback
       (isPullback_relativeSimplicialUndercategoryFiberForget k p q x) h
   rw [← simplicialUndercategoryFiberRelativeComparison_forget,
-    homotopyInverse_comp_right_iff _ _ hρ]
+    homotopyInverse_postcomp_iff _ _ hρ]
 
 /-- If `S_{p ≫ q/} ×_S {q x}` has no vertex, then the relative comparison on strict fibers over
 `x` is a homotopy equivalence: both of its fibers are empty. -/
@@ -505,12 +466,12 @@ theorem hasSimplicialHomotopyInverse_coneFiberRestriction_iff_colimitMappingSpac
   have e1 : HasSimplicialHomotopyInverse (colimitConeFiberComposition p y) ↔
       HasSimplicialHomotopyInverse
         (simplicialUndercategoryFiberRestrict p (simplicialJoinInl K Δ[0]) (SSet.const y)) :=
-    homotopyInverse_comp_left_iff (colimitConeApexFiberSection p y) _ hSection
+    homotopyInverse_comp_iff (colimitConeApexFiberSection p y) _ hSection
   rw [← e1]
   unfold colimitMappingSpaceComposition
   simp only [← Category.assoc]
-  rw [homotopyInverse_comp_right_iff _ _ hc, homotopyInverse_comp_right_iff _ _ hb,
-    homotopyInverse_comp_left_iff _ _ ha]
+  rw [homotopyInverse_postcomp_iff _ _ hc, homotopyInverse_postcomp_iff _ _ hb,
+    homotopyInverse_comp_iff _ _ ha]
 
 /-- **The mapping-space form, for a vertex with trivial base restriction.** Let `f : C ⟶ D` be
 an inner fibration into a quasicategory, `p : K ⋆ Δ⁰ ⟶ C` a cone and `y` a vertex of `C`. If
