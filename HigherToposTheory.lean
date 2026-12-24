@@ -2491,6 +2491,7 @@ public import HigherToposTheory.Chapter7.CoefficientSheafIntersection
 public import HigherToposTheory.Chapter7.CoherentNerveMonomorphisms
 public import HigherToposTheory.Chapter7.CoherentProperGlobalSections
 public import HigherToposTheory.Chapter7.CohomologyProductFunctoriality
+public import HigherToposTheory.Chapter7.CompactGlobalSectionsMate
 public import HigherToposTheory.Chapter7.ConnectiveMorphismsAccessible
 public import HigherToposTheory.Chapter7.CoproductHomotopyDimension
 public import HigherToposTheory.Chapter7.CyclicPeriodicRefinement
