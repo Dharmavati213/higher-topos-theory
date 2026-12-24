@@ -37,7 +37,7 @@ Formalization of [HTT Remark 6.2.2.10](https://www.math.ias.edu/~lurie/papers/HT
 and [HTT Remark 6.2.2.13](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=599)
 (April 9, 2017, printed pp. 580–581):
 
-- `isCocartesianFibration_projection`: the sieve projection `π : C⁺ ⟶ Cov(C)` is a coCartesian
+- `isCocartesianFibration_sieveProjection`: the sieve projection `π : C⁺ ⟶ Cov(C)` is a coCartesian
   fibration.
 - `plusFiberComparison`: for every vertex `y = (c, R)` of `Cov(C)`, the strict fiber
   `Fiber (projection J) y` is categorically equivalent to `R.subcomplex ⊆ C_{/c}`, commuting with
@@ -281,7 +281,7 @@ private theorem isCocartesianFibration_fullSubcategory {E S : SSet.{u}} {q : E �
 
 /-- **HTT Remark 6.2.2.10 (coCartesian fibration).** The sieve projection
 `π : C⁺ ⟶ Cov(C)` (`CoveringSievePlus.projection J`) is a coCartesian fibration. -/
-theorem isCocartesianFibration_projection {C : SSet.{u}} [C.Quasicategory]
+theorem isCocartesianFibration_sieveProjection {C : SSet.{u}} [C.Quasicategory]
     (J : InfinityGrothendieckTopology C) :
     IsCocartesianFibration (CoveringSievePlus.projection J) := by
   let : SSet.opFunctor.{u}.IsEquivalence := SSet.opEquivalence.isEquivalence_functor
@@ -1100,7 +1100,7 @@ theorem isFinal_maxPlusSectionFiberVertex {C : SSet.{u}} [C.Quasicategory]
   let : (R.subcomplex : SSet.{u}).Quasicategory := fullSubcategory_quasicategory _
   let : (plusSite J).Quasicategory := plusSite_quasicategory J
   let : InnerFibration (CoveringSievePlus.projection J) :=
-    innerFibration_of_isCocartesianFibration (isCocartesianFibration_projection J)
+    innerFibration_of_isCocartesianFibration (isCocartesianFibration_sieveProjection J)
   let : InnerFibration (pullback.snd (CoveringSievePlus.projection J)
       (SSet.const y : (Δ[0] : SSet.{u}) ⟶ covInfinityCat J)) :=
     ⟨innerFibrations.of_isPullback

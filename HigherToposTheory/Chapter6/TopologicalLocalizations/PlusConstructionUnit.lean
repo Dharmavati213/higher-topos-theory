@@ -250,7 +250,7 @@ private theorem isCocartesianFibration_projectionOpIndexing {C : SSet.{u}} [C.Qu
       (U.map (CoveringSievePlus.projection J)) (uliftOpOpIso (covInfinityCat J)).hom :=
     IsPullback.of_horiz_isIso ⟨(uliftOpOpIso_naturality (CoveringSievePlus.projection J)).symm⟩
   exact isCocartesianFibration_of_isPullback hPb
-    (isCocartesianFibration_ulift (isCocartesianFibration_projection J))
+    (isCocartesianFibration_ulift (isCocartesianFibration_sieveProjection J))
 
 /-- Packaged explicit data for the right Kan extension model of `π_*`. -/
 private structure ProjectionRightExtData {C : SSet.{u}} [C.Quasicategory]
@@ -696,7 +696,7 @@ theorem isIso_projectionRightExtensionModel_counit_maxPlusSection {C : SSet.{u}}
   let : (plusSite J).Quasicategory := plusSite_quasicategory J
   let : InnerFibration (CoveringSievePlus.projection J) := by
     have hCartOp : IsCartesianFibration (opFunctor.map (CoveringSievePlus.projection J)) :=
-      isCartesianFibration_op_of_isCocartesian (isCocartesianFibration_projection J)
+      isCartesianFibration_op_of_isCocartesian (isCocartesianFibration_sieveProjection J)
     have hInnerOp : InnerFibration (opFunctor.map (CoveringSievePlus.projection J)) :=
       hCartOp.innerFibration
     exact (innerFibration_iff (CoveringSievePlus.projection J)).2
@@ -1495,7 +1495,7 @@ theorem isCofinal_plusFiberToOverPullback {C : SSet.{u}} [C.Quasicategory]
   have hCocart : IsCocartesianFibration
       (pullback.snd (CoveringSievePlus.projection J) (simplicialOvercategoryProjection σ)) :=
     isCocartesianFibration_of_isPullback (IsPullback.of_hasPullback _ _)
-      (isCocartesianFibration_projection J)
+      (isCocartesianFibration_sieveProjection J)
   exact IsCofinal.of_isPullback_isCocartesianFibration hTop
     (isCofinal_parameterOvercategoryIdentity y) hCocart
 
