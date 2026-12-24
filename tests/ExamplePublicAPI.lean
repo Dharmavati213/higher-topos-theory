@@ -5379,3 +5379,43 @@ example : List Lean.Name :=
     ``HigherToposTheory.TruncatedSubcategoryLocalMorphisms.proposition_6_4_4_7,
     ``HigherToposTheory.TruncatedSubcategoryLocalMorphisms.proposition_6_4_4_7_top,
     ``HigherToposTheory.TruncatedSubcategoryLocalMorphisms.proposition_6_4_4_7_nTopos]
+
+-- InvertibilityFibrantReduction (HTT Remark A.3.2.13)
+open HigherToposTheory.EnrichedModel in
+example : List Lean.Name := [
+  ``isPushout_derivedInversionMap,
+  ``trivialCofibrations_derivedInversionMap,
+  ``weakEquivalence_derivedInversionMap_of_trivialCofibration,
+  ``enrichedWeakEquivalences_derivedInversionMap,
+  ``weakEquivalence_inr_iff_of_trivialCofibration,
+  ``invertibilityCondition_iff_of_trivialCofibration,
+  ``enrichedInvertibility_iff_fibrant,
+  ``invertibilityHypothesis_iff_fibrant,
+  ``inl_derivedInversionMap,
+  ``inr_derivedInversionMap,
+  ``IsExcellentModelCategory.enrichedModel_weakEquivalences,
+  ``invertibilityHypothesis_kan]
+
+-- TrivialExcellentModelCategory (HTT Example A.3.2.19)
+open HigherToposTheory.EnrichedModel in
+example : List Lean.Name := [
+  ``exists_weakSaturation_eq_top,
+  ``walkingIsomorphismDesc,
+  ``walkingArrowToIsomorphism_walkingIsomorphismDesc,
+  ``walkingIsomorphism_hom_ext,
+  ``trivialModelStructure_weakEquivalences,
+  ``trivialModelStructure_cofibrations,
+  ``trivialModelStructure_trivialCofibrations,
+  ``weakEquivalences_isMonoidal_trivial,
+  ``exists_strictInverse_of_isEnrichedEquivalence,
+  ``invertibilityHypothesis_trivial,
+  ``preservesColimits_tensorLeft_of_closed,
+  ``preservesColimits_tensorRight_of_closed,
+  ``isLeftQuillenBifunctor_tensor_trivial,
+  ``hasFiniteLimits_of_isLocallyPresentable,
+  ``isExcellentModelCategory_trivial,
+  ``isEnrichedEquivalence_of_inverse,
+  ``HigherToposTheory.trivialModelStructure_cofibration,
+  ``HigherToposTheory.trivialModelStructure_weakEquivalence_iff,
+  ``IsExcellentModelCategory.enrichedModel,
+  ``IsExcellentModelCategory.exists_enrichedModel]
