@@ -24,7 +24,7 @@ variable {A : Type a} [Category.{h} A] [EnrichedOrdinaryCategory SSet.{s} A]
 /-- The original evaluation on diagrams at a fixed original object. -/
 def fixedIndexEvaluation (i : I) : EnrichedFunctor SSet.{s} P.FullSubcategory U.FullSubcategory where
   obj F := ⟨F.obj.toEnrichedFunctor.obj i, hPU F i⟩
-  map F G := diagramHomπ F.obj G.obj i
+  map F G := diagramEnrichedHomProjection F.obj.toEnrichedFunctor G.obj.toEnrichedFunctor i
   map_id F := diagram_eId_π F.obj i
   map_comp F G H := diagram_eComp_π F.obj G.obj H.obj i
 
@@ -50,7 +50,8 @@ theorem evaluate_constantIndex {J : Type j} [EnrichedCategory SSet.{s} J]
   intro f
   rw [evaluate_map_app]
   let G := (α.obj y).obj.toEnrichedFunctor
-  let hom := (diagramHomπ (α.obj x).obj (α.obj y).obj i).app d ((α.map x y).app d f)
+  let hom := (diagramEnrichedHomProjection (α.obj x).obj.toEnrichedFunctor (α.obj
+      y).obj.toEnrichedFunctor i).app d ((α.map x y).app d f)
   let z := (α.obj x).obj.toEnrichedFunctor.obj i
   change (eComp SSet.{s} z (G.obj i) (G.obj i)).app d
       (hom, (G.map i i).app d ((eId SSet.{s} i).app d PUnit.unit)) = hom

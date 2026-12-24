@@ -16,6 +16,8 @@ open scoped MonoidalClosed
 
 noncomputable section
 
+attribute [-instance] CategoryTheory.Enriched.Functor.instEnrichedCategoryFunctorType
+
 private abbrev unitGen : (𝟙_ SSet.{0}) ⟶ (𝟙_ SSet.{0}) := 𝟙 _
 
 set_option maxHeartbeats 600000 in
@@ -32,6 +34,7 @@ example (X : SSet.{0}) : ∃ (e : X ⟶ squareWeight unitGen (arrowDiagram (𝟙
   let fromArrow := arrowDiagram unitGen
   let toArrow := arrowDiagram (𝟙 X)
   let e : X ⟶ squareWeight unitGen toArrow := squareLift (f := fromArrow) (g := toArrow) p p w
-  refine ⟨e, diagramHomπ fromArrow toArrow .source ≫ q, ?_⟩
+  refine ⟨e, diagramEnrichedHomProjection fromArrow.toEnrichedFunctor toArrow.toEnrichedFunctor
+      .source ≫ q, ?_⟩
   have h := squareLift_source_assoc (f := fromArrow) (g := toArrow) p p w q
   exact h.trans (MonoidalClosed.unitNatIso.hom_inv_id_app X)

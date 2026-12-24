@@ -43,7 +43,7 @@ local notation "Psh" => StrictEnrichedCocone.Presheaves Opp
 
 private def testEvaluation (W : C) : EnrichedFunctor SSet.{u} Psh SSet.{u} where
   obj P := P.toEnrichedFunctor.obj (op (op W))
-  map P Q := diagramHomπ P Q (op (op W))
+  map P Q := diagramEnrichedHomProjection P.toEnrichedFunctor Q.toEnrichedFunctor (op (op W))
   map_id P := diagram_eId_π P (op (op W))
   map_comp P Q R := diagram_eComp_π P Q R (op (op W))
 
@@ -62,12 +62,14 @@ private theorem evaluatedRepresentableDiagram_eq (W : C) :
   let w : Opp := op W
   let Y := SimplicialPresheaf.nativeYoneda Opp
   change ((F.map j.unop i.unop ≫ Y.map a b) ≫
-    diagramHomπ (SimplicialPresheaf.rep a) (SimplicialPresheaf.rep b) (op w)) ≫ 𝟙 _ = _
+    diagramEnrichedHomProjection (SimplicialPresheaf.rep a).toEnrichedFunctor
+        (SimplicialPresheaf.rep b).toEnrichedFunctor (op w)) ≫ 𝟙 _ = _
   rw [Category.comp_id]
   apply uncurry_injective
   rw [Category.assoc, uncurry_natural_left]
-  have h : uncurry (Y.map a b ≫ diagramHomπ (SimplicialPresheaf.rep a)
-      (SimplicialPresheaf.rep b) (op w)) = eComp SSet.{u} w a b :=
+  have h : uncurry (Y.map a b ≫ diagramEnrichedHomProjection (SimplicialPresheaf.rep
+      a).toEnrichedFunctor (SimplicialPresheaf.rep b).toEnrichedFunctor (op w)) = eComp SSet.{u} w
+      a b :=
     (SimplicialPresheaf.nativeYonedaLift_component a (SimplicialPresheaf.rep b) w).trans
       (SimplicialPresheaf.representable_action b w a)
   rw [h]
@@ -87,17 +89,19 @@ private theorem evaluatedRepresentableDiagram_eq (W : C) :
 private def evaluateGraded (W : C) {X Y : OppositePresheafDiagrams I C} {K : Center SSet.{u}}
     (p : GradedNatTrans K X.toEnrichedFunctor Y.toEnrichedFunctor) :
     GradedNatTrans K (evaluatedReplacementDiagram X W) (evaluatedReplacementDiagram Y W) where
-  app i := p.app i ≫ diagramHomπ (X.toEnrichedFunctor.obj i) (Y.toEnrichedFunctor.obj i) (op (op W))
+  app i := p.app i ≫ diagramEnrichedHomProjection (X.toEnrichedFunctor.obj i).toEnrichedFunctor
+      (Y.toEnrichedFunctor.obj i).toEnrichedFunctor (op (op W))
   naturality i j := by
     change _ ≫
-      ((X.toEnrichedFunctor.map i j ≫ diagramHomπ _ _ (op (op W))) ⊗ₘ
-        (p.app j ≫ diagramHomπ _ _ (op (op W)))) ≫ eComp SSet.{u} _ _ _ =
-      ((p.app i ≫ diagramHomπ _ _ (op (op W))) ⊗ₘ
-        (Y.toEnrichedFunctor.map i j ≫ diagramHomπ _ _ (op (op W)))) ≫ eComp SSet.{u} _ _ _
+      ((X.toEnrichedFunctor.map i j ≫ diagramEnrichedHomProjection _ _ (op (op W))) ⊗ₘ
+        (p.app j ≫ diagramEnrichedHomProjection _ _ (op (op W)))) ≫ eComp SSet.{u} _ _ _ =
+      ((p.app i ≫ diagramEnrichedHomProjection _ _ (op (op W))) ⊗ₘ
+        (Y.toEnrichedFunctor.map i j ≫ diagramEnrichedHomProjection _ _ (op (op W)))) ≫ eComp
+            SSet.{u} _ _ _
     simp only [← tensorHom_comp_tensorHom_assoc, ← diagram_eComp_π, ← Category.assoc]
     have hp := p.naturality i j
     simp only [← Category.assoc] at hp
-    exact congrArg (fun f ↦ f ≫ diagramHomπ _ _ (op (op W))) hp
+    exact congrArg (fun f ↦ f ≫ diagramEnrichedHomProjection _ _ (op (op W))) hp
 
 private def castTransformationSource {J : SmallSimplicialCategory.{u}}
     {P P' Q : SimplicialPresheaf J} (h : P = P') (s : P.Transformation Q) : P'.Transformation Q :=
@@ -135,9 +139,11 @@ private theorem evaluatedReplacementBeforeCast_value
     rw [homEquivBraidedUnit_app]
     exact (Equiv.apply_symm_apply _ _).symm
   change (eHomEquiv SSet.{u}).symm ((homEquivBraidedUnit G R r).app j ≫
-    diagramHomπ (G.toEnrichedFunctor.obj j) (R.toEnrichedFunctor.obj j) w) = component m w
+    diagramEnrichedHomProjection (G.toEnrichedFunctor.obj j).toEnrichedFunctor
+        (R.toEnrichedFunctor.obj j).toEnrichedFunctor w) = component m w
   exact (congrArg (eHomEquiv SSet.{u}).symm
-    ((congrArg (fun p ↦ p ≫ diagramHomπ (G.toEnrichedFunctor.obj j) (R.toEnrichedFunctor.obj j) w) hm).trans
+    ((congrArg (fun p ↦ p ≫ diagramEnrichedHomProjection (G.toEnrichedFunctor.obj
+        j).toEnrichedFunctor (R.toEnrichedFunctor.obj j).toEnrichedFunctor w) hm).trans
       (diagram_eHomEquiv_π m w))).trans (Equiv.symm_apply_apply _ _)
 
 

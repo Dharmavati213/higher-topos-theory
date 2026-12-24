@@ -1,5 +1,6 @@
 module
 
+public import HigherToposTheory.Chapter1.EnrichedDiagramHomGraded
 public import HigherToposTheory.Chapter4.OriginalThinConeHomReplacement
 import all HigherToposTheory.Chapter4.OriginalThinConeHomReplacement
 import all HigherToposTheory.Chapter4.NativeInjectiveLimit
@@ -47,32 +48,36 @@ open SimplicialPresheaf
 private theorem yoneda_comp_eval {B : SmallSimplicialCategory.{u}} (a : B)
     (P Q : Presheaves B) :
     eComp SSet.{u} (rep a) P Q ≫ nativeYonedaEval a Q =
-      (nativeYonedaEval a P ⊗ₘ diagramHomπ P Q (op a)) ≫
+      (nativeYonedaEval a P ⊗ₘ diagramEnrichedHomProjection P.toEnrichedFunctor Q.toEnrichedFunctor
+          (op a)) ≫
         (ihom.ev (P.toEnrichedFunctor.obj (op a))).app (Q.toEnrichedFunctor.obj (op a)) := by
   unfold nativeYonedaEval
   apply SSet.hom_ext
   intro d
   apply ConcreteCategory.hom_ext
   rintro ⟨p, q⟩
-  change (uncurry (diagramHomπ (rep a) Q (op a))).app d
+  change (uncurry (diagramEnrichedHomProjection (rep a).toEnrichedFunctor Q.toEnrichedFunctor (op
+      a))).app d
     ((eId SSet.{u} a).app d PUnit.unit, (eComp SSet.{u} (rep a) P Q).app d (p, q)) = _
   have h := congrArg (fun f ↦ uncurry f) (diagram_eComp_π (rep a) P Q (op a))
   simp only [uncurry_natural_left, enrichedCategorySelf_comp, MonoidalClosed.comp_eq,
     uncurry_curry] at h
   let t : ((rep a).toEnrichedFunctor.obj (op a) ⊗
-      (diagramHom (rep a) P ⊗ diagramHom P Q)).obj d :=
+      (diagramEnrichedHom (rep a).toEnrichedFunctor P.toEnrichedFunctor ⊗ diagramEnrichedHom
+          P.toEnrichedFunctor Q.toEnrichedFunctor)).obj d :=
     ((eId SSet.{u} a).app d PUnit.unit, p, q)
   exact ConcreteCategory.congr_hom (congr_app h d) t
 
 private theorem diagonal_naturality_iff {B : SmallSimplicialCategory.{u}} (a : B)
     {J : Type u} [EnrichedCategory SSet.{u} J]
     (R : EnrichedFunctorCategory SSet.{u} J (Presheaves B))
-    {K : SSet.{u}} (p : ∀ i, K ⟶ diagramHom (rep a) (R.toEnrichedFunctor.obj i))
+    {K : SSet.{u}} (p : ∀ i, K ⟶ diagramEnrichedHom (rep a).toEnrichedFunctor
+        (R.toEnrichedFunctor.obj i).toEnrichedFunctor)
     (i j : J)
     (g : (i ⟶[SSet.{u}] j) ⊗ (R.toEnrichedFunctor.obj i).toEnrichedFunctor.obj (op a) ⟶
       (R.toEnrichedFunctor.obj j).toEnrichedFunctor.obj (op a))
     (hg : g = (β_ _ _).hom ≫
-      uncurry (R.toEnrichedFunctor.map i j ≫ diagramHomπ _ _ (op a))) :
+      uncurry (R.toEnrichedFunctor.map i j ≫ diagramEnrichedHomProjection _ _ (op a))) :
     Commutes ((constant SSet.{u} J (rep a)).map i j) (R.toEnrichedFunctor.map i j) (p i) (p j) ↔
       (i ⟶[SSet.{u}] j) ◁ (p i ≫ nativeYonedaEval a (R.toEnrichedFunctor.obj i)) ≫ g =
         CartesianMonoidalCategory.snd _ _ ≫ p j ≫ nativeYonedaEval a (R.toEnrichedFunctor.obj j) := by
@@ -81,7 +86,8 @@ private theorem diagonal_naturality_iff {B : SmallSimplicialCategory.{u}} (a : B
   let V := R.toEnrichedFunctor.obj j
   let e := nativeYonedaIso a V
   let p' := p i ≫ nativeYonedaEval a U
-  let q := R.toEnrichedFunctor.map i j ≫ diagramHomπ U V (op a)
+  let q := R.toEnrichedFunctor.map i j ≫ diagramEnrichedHomProjection U.toEnrichedFunctor
+      V.toEnrichedFunctor (op a)
   have hl : H ◁ p' ≫ g = (β_ H K).hom ≫ (p' ⊗ₘ q) ≫
       (ihom.ev (U.toEnrichedFunctor.obj (op a))).app (V.toEnrichedFunctor.obj (op a)) := by
     rw [hg]
@@ -112,7 +118,7 @@ private abbrev tensorRep (K : SSet.{u}) := (nativePresheafTensors B).tensor (rep
 private abbrev tensorRepUnit (K : SSet.{u}) := (nativePresheafTensors B).unit (rep a) K
 
 private def copowerMap {H X Y : SSet.{u}} (f : H ⟶ (ihom X).obj Y) :
-    H ⟶ diagramHom (tensorRep a X) (tensorRep a Y) :=
+    H ⟶ diagramEnrichedHom (tensorRep a X).toEnrichedFunctor (tensorRep a Y).toEnrichedFunctor :=
   ((nativePresheafTensors B).equiv (rep a)).symm (uncurry f ≫ tensorRepUnit a Y)
 
 private theorem copowerMap_transpose {H X Y : SSet.{u}} (f : H ⟶ (ihom X).obj Y) :
@@ -165,7 +171,7 @@ private abbrev Diagrams (B : SmallSimplicialCategory.{u}) (J : Type u)
 
 private def evalCoeff : EnrichedFunctor SSet.{u} (Presheaves B) SSet.{u} where
   obj P := P.toEnrichedFunctor.obj (op a)
-  map P Q := diagramHomπ P Q (op a)
+  map P Q := diagramEnrichedHomProjection P.toEnrichedFunctor Q.toEnrichedFunctor (op a)
   map_id P := diagram_eId_π P (op a)
   map_comp P Q R := diagram_eComp_π P Q R (op a)
 
@@ -175,17 +181,19 @@ private def evalObj (R : Diagrams B J) : Sets J :=
 private def evalGrade {R S : Diagrams B J} {K : Center SSet.{u}}
     (p : GradedNatTrans K R.toEnrichedFunctor S.toEnrichedFunctor) :
     GradedNatTrans K (evalObj a R).toEnrichedFunctor (evalObj a S).toEnrichedFunctor where
-  app i := p.app i ≫ diagramHomπ (R.toEnrichedFunctor.obj i) (S.toEnrichedFunctor.obj i) (op a)
+  app i := p.app i ≫ diagramEnrichedHomProjection (R.toEnrichedFunctor.obj i).toEnrichedFunctor
+      (S.toEnrichedFunctor.obj i).toEnrichedFunctor (op a)
   naturality i j := by
     change _ ≫
-      ((R.toEnrichedFunctor.map i j ≫ diagramHomπ _ _ (op a)) ⊗ₘ
-        (p.app j ≫ diagramHomπ _ _ (op a))) ≫ eComp SSet.{u} _ _ _ =
-      ((p.app i ≫ diagramHomπ _ _ (op a)) ⊗ₘ
-        (S.toEnrichedFunctor.map i j ≫ diagramHomπ _ _ (op a))) ≫ eComp SSet.{u} _ _ _
+      ((R.toEnrichedFunctor.map i j ≫ diagramEnrichedHomProjection _ _ (op a)) ⊗ₘ
+        (p.app j ≫ diagramEnrichedHomProjection _ _ (op a))) ≫ eComp SSet.{u} _ _ _ =
+      ((p.app i ≫ diagramEnrichedHomProjection _ _ (op a)) ⊗ₘ
+        (S.toEnrichedFunctor.map i j ≫ diagramEnrichedHomProjection _ _ (op a))) ≫ eComp SSet.{u} _
+            _ _
     simp only [← tensorHom_comp_tensorHom_assoc, ← diagram_eComp_π, ← Category.assoc]
     have hp := p.naturality i j
     simp only [← Category.assoc] at hp
-    exact congrArg (fun f ↦ f ≫ diagramHomπ _ _ (op a)) hp
+    exact congrArg (fun f ↦ f ≫ diagramEnrichedHomProjection _ _ (op a)) hp
 
 private def evalMap {R S : Diagrams B J} (f : R ⟶ S) : evalObj a R ⟶ evalObj a S :=
   (homEquivBraidedUnit (evalObj a R) (evalObj a S)).symm
@@ -207,12 +215,13 @@ private theorem evalMap_component {R S : Diagrams B J} (f : R ⟶ S) (i : J) :
     rw [homEquivBraidedUnit_app]
     exact (Equiv.apply_symm_apply _ _).symm
   have he : (homEquivBraidedUnit (evalObj a R) (evalObj a S) (evalMap a f)).app i =
-      (homEquivBraidedUnit R S f).app i ≫ diagramHomπ _ _ (op a) := by
+      (homEquivBraidedUnit R S f).app i ≫ diagramEnrichedHomProjection _ _ (op a) := by
     unfold evalMap
     rw [Equiv.apply_symm_apply]
     rfl
   exact h.symm.trans
-    (he.trans ((congrArg (fun k ↦ k ≫ diagramHomπ _ _ (op a)) hm).trans (diagram_eHomEquiv_π m _)))
+    (he.trans ((congrArg (fun k ↦ k ≫ diagramEnrichedHomProjection _ _ (op a)) hm).trans
+        (diagram_eHomEquiv_π m _)))
 
 private def evalDiagrams : Diagrams B J ⥤ Sets J where
   obj := evalObj a
@@ -253,12 +262,12 @@ private theorem adjunctComponent_parameterMap {X Y : SSet.{u}} (f : X ⟶ Y) :
     Category.comp_id, Category.assoc]
 
 private theorem adjunct_naturality_iff {H X Y : SSet.{u}} {U V : Presheaves B}
-    (p : H ⟶ (ihom X).obj Y) (q : H ⟶ diagramHom U V)
+    (p : H ⟶ (ihom X).obj Y) (q : H ⟶ diagramEnrichedHom U.toEnrichedFunctor V.toEnrichedFunctor)
     (f : tensorRep a X ⟶ U) (g : tensorRep a Y ⟶ V) :
     (p ≫ (copower a).map X Y) ≫ eHomWhiskerLeft SSet.{u} (tensorRep a X) g =
       q ≫ eHomWhiskerRight SSet.{u} f V ↔
     p ≫ eHomWhiskerLeft SSet.{u} X (adjunctComponent a Y V g) =
-      (q ≫ diagramHomπ U V (op a)) ≫
+      (q ≫ diagramEnrichedHomProjection U.toEnrichedFunctor V.toEnrichedFunctor (op a)) ≫
         eHomWhiskerRight SSet.{u} (adjunctComponent a X U f) (V.toEnrichedFunctor.obj (op a)) := by
   let T := nativePresheafTensors B
   let e := nativeYonedaIso a V
@@ -440,10 +449,12 @@ private abbrev testDiagonal (W : C) : OppositePresheafDiagrams I C :=
     (constant SSet.{u} Iᵒᵖ (rep (B := Opp) (op W)))
 
 private abbrev testHom (R : OppositePresheafDiagrams I C) (W : C) :=
-  diagramHom (V := SSet.{u}) (C := Iᵒᵖ) (A := Presheaves Opp) (testDiagonal W) R
+  diagramEnrichedHom (V := SSet.{u}) (C := Iᵒᵖ) (A := Presheaves Opp) (testDiagonal
+      W).toEnrichedFunctor R.toEnrichedFunctor
 
 private abbrev testValueHom (R : OppositePresheafDiagrams I C) (W : C) (i : Iᵒᵖ) : SSet.{u} :=
-  diagramHom (rep (B := Opp) (op W)) (R.toEnrichedFunctor.obj i)
+  diagramEnrichedHom (rep (B := Opp) (op W)).toEnrichedFunctor (R.toEnrichedFunctor.obj
+      i).toEnrichedFunctor
 
 private abbrev testYoneda (R : OppositePresheafDiagrams I C) (W : C) (i : Iᵒᵖ) :
     testValueHom R W i ≅ (evaluatedReplacementDiagram R W).value i.unop :=
@@ -453,7 +464,8 @@ private abbrev testProjection (R : OppositePresheafDiagrams I C) (W : C) (i : I)
     testHom R W ⟶ testValueHom R W (op i) :=
   by
     let A : OppositePresheafDiagrams I C := testDiagonal W
-    let k := diagramHomπ (V := SSet.{u}) (C := Iᵒᵖ) (A := Presheaves Opp) A R (op i)
+    let k := diagramEnrichedHomProjection (V := SSet.{u}) (C := Iᵒᵖ) (A := Presheaves Opp)
+        A.toEnrichedFunctor R.toEnrichedFunctor (op i)
     exact k
 
 private abbrev testLimitProjection (R : OppositePresheafDiagrams I C) (W : C) (i : I) :
@@ -477,8 +489,8 @@ private def evaluatedHomCone (R : OppositePresheafDiagrams I C) (W : C) :
     StrictCone (evaluatedReplacementDiagram R W) (testHom R W) where
   leg i := testProjection R W i ≫ (testYoneda R W (op i)).hom
   compatibility i j := by
-    let p := diagramHomGraded (V := SSet.{u}) (C := Iᵒᵖ) (A := Presheaves Opp)
-      (testDiagonal W) R
+    let p := diagramHomGraded (V := SSet.{u}) (C := Iᵒᵖ) (A := Presheaves Opp) (testDiagonal
+        W).toEnrichedFunctor R.toEnrichedFunctor
     exact (testDiagonal_naturality R W p.app i j).mp (p.naturality (op j) (op i))
 
 private abbrev evaluatedHomGradeApp (R : OppositePresheafDiagrams I C) (W : C) (i : Iᵒᵖ) :=
@@ -491,8 +503,8 @@ private theorem evaluatedHomGradeApp_eval (R : OppositePresheafDiagrams I C) (W 
   rw [Category.assoc, Iso.inv_hom_id, Category.comp_id]
 
 private def evaluatedHomGrade (R : OppositePresheafDiagrams I C) (W : C) :
-    Graded (V := SSet.{u}) (C := Iᵒᵖ) (A := Presheaves Opp)
-      (strictLimit (evaluatedReplacementDiagram R W)) (testDiagonal W) R where
+    GradedNatTrans ((Center.ofBraided SSet.{u}).obj (strictLimit (evaluatedReplacementDiagram R
+        W))) (testDiagonal W).toEnrichedFunctor R.toEnrichedFunctor where
   app := evaluatedHomGradeApp R W
   naturality i j := by
     apply (testDiagonal_naturality R W (evaluatedHomGradeApp R W) j.unop i.unop).mpr
@@ -504,23 +516,27 @@ it with the strict limit of the same diagram evaluated at the test object. -/
 def evaluatedReplacementHomLimitIso (R : OppositePresheafDiagrams I C) (W : C) :
     testHom R W ≅ strictLimit (evaluatedReplacementDiagram R W) where
   hom := (evaluatedHomCone R W).lift
-  inv := diagramHomLift (evaluatedHomGrade R W)
+  inv := (diagramEnrichedHomEquiv _ _ _).symm (evaluatedHomGrade R W)
   hom_inv_id := by
-    apply diagramHom_ext
+    apply diagramEnrichedHom_ext
     intro i
-    rw [Category.assoc, diagramHomLift_π, Category.id_comp]
+    rw [Category.assoc]
+    erw [diagramEnrichedHomEquiv_symm_projection]
+    rw [Category.id_comp]
     change (evaluatedHomCone R W).lift ≫ testLimitProjection R W i.unop ≫ (testYoneda R W i).inv = _
     rw [← Category.assoc, StrictCone.lift_projection]
     change (_ ≫ (testYoneda R W i).hom) ≫ (testYoneda R W i).inv = _
     rw [Category.assoc, Iso.hom_inv_id, Category.comp_id]
+    rfl
   inv_hom_id := by
     apply strictLimit_hom_ext
     intro i
     rw [Category.assoc, StrictCone.lift_projection, Category.id_comp]
-    change diagramHomLift (evaluatedHomGrade R W) ≫ testProjection R W i ≫
+    change (diagramEnrichedHomEquiv _ _ _).symm (evaluatedHomGrade R W) ≫ testProjection R W i ≫
           (testYoneda R W (op i)).hom = testLimitProjection R W i
     unfold testProjection
-    rw [← Category.assoc, diagramHomLift_π]
+    rw [← Category.assoc]
+    erw [diagramEnrichedHomEquiv_symm_projection]
     exact evaluatedHomGradeApp_eval R W (op i)
 
 /-- The comparison projects by evaluation at the original identity in Yoneda. -/

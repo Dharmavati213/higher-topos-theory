@@ -137,10 +137,10 @@ def curryEnriched : EnrichedFunctor SSet.{s} D Diagram where
     rintro ⟨⟩
     exact congr($(F.map_id (x, d)).app n PUnit.unit)
   map_comp d e f := by
-    apply diagramHom_ext
+    apply diagramEnrichedHom_ext
     intro x
     have h (d e : D) : parameterHom F d e ≫ (diagramHomIso _ _).inv ≫
-        diagramHomπ _ _ x = parameterHom F d e ≫ homApp _ _ x := by
+        diagramEnrichedHomProjection _ _ x = parameterHom F d e ≫ homApp _ _ x := by
       rw [← diagramHomIso_hom_app, Iso.inv_hom_id_assoc]
     rw [Category.assoc, Category.assoc, h, Category.assoc, diagram_eComp_π,
       tensorHom_comp_tensorHom_assoc, Category.assoc, Category.assoc, h, h]
@@ -157,7 +157,7 @@ def curryEnriched : EnrichedFunctor SSet.{s} D Diagram where
 pair with identity first coordinate. -/
 theorem curryEnriched_map_component (d e : D) (x : C) (n : SimplexCategoryᵒᵖ)
     (u : (d ⟶[SSet.{s}] e).obj n) :
-    ((curryEnriched F).map d e ≫ diagramHomπ _ _ x).app n u =
+    ((curryEnriched F).map d e ≫ diagramEnrichedHomProjection _ _ x).app n u =
       (F.map (x, d) (x, e)).app n (idAt n x, u) := by
   simp only [curryEnriched, ← diagramHomIso_hom_app, Category.assoc, Iso.inv_hom_id_assoc]
   rfl
@@ -190,7 +190,7 @@ theorem evaluate_curryEnrichedIn
   apply ConcreteCategory.hom_ext
   rintro ⟨α, u⟩
   rw [evaluate_map_app]
-  change compAt (((curryEnriched F).map p.2 q.2 ≫ diagramHomπ _ _ p.1).app n u)
+  change compAt (((curryEnriched F).map p.2 q.2 ≫ diagramEnrichedHomProjection _ _ p.1).app n u)
     ((F.map (p.1, q.2) (q.1, q.2)).app n (α, idAt n q.2)) = (F.map p q).app n (α, u)
   rw [curryEnriched_map_component]
   simpa only [idAt_comp', comp_idAt'] using!
@@ -216,7 +216,7 @@ def curryEnrichedDiagrams : ProductDiagrams ⥤ IteratedDiagrams where
   obj F := of (curryEnriched F.toEnrichedFunctor)
   map {F G} g := homOfOrdinaryComponents (sliceTransformation g) (by
     intro d e
-    apply diagramHom_ext
+    apply diagramEnrichedHom_ext
     intro x
     simp only [Category.assoc, diagram_whiskerLeft_π, diagram_whiskerRight_π]
     rw [← Category.assoc, ← Category.assoc]
@@ -225,9 +225,10 @@ def curryEnrichedDiagrams : ProductDiagrams ⥤ IteratedDiagrams where
     apply ConcreteCategory.hom_ext
     intro u
     change (eHomWhiskerLeft SSet.{s} _ (component (sliceTransformation g e) x)).app n
-        (((curryEnriched F.toEnrichedFunctor).map d e ≫ diagramHomπ _ _ x).app n u) =
+        (((curryEnriched F.toEnrichedFunctor).map d e ≫ diagramEnrichedHomProjection _ _ x).app n
+            u) =
       (eHomWhiskerRight SSet.{s} (component (sliceTransformation g d) x) _).app n
-        (((curryEnriched G.toEnrichedFunctor).map d e ≫ diagramHomπ _ _ x).app n u)
+        (((curryEnriched G.toEnrichedFunctor).map d e ≫ diagramEnrichedHomProjection _ _ x).app n u)
     rw [curryEnriched_map_component, curryEnriched_map_component]
     simp only [sliceTransformation, component_homOfOrdinaryComponents]
     exact congr($(component_naturality g (x, d) (x, e)).app n (idAt n x, u)))

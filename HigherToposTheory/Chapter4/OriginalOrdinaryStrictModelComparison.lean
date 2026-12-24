@@ -198,7 +198,8 @@ private theorem restriction_vertex {P : ObjectProperty E}
   apply ConcreteCategory.hom_ext
   intro t
   rw [evaluate_map_app]
-  change compAt ((EnrichedFunctorCategory.diagramHomπ F.obj F.obj (β.obj i)).app d
+  change compAt ((EnrichedFunctorCategory.diagramEnrichedHomProjection F.obj.toEnrichedFunctor
+      F.obj.toEnrichedFunctor (β.obj i)).app d
     ((α.map i j).app d t)) _ = _
   have he : (α.map i j).app d t = (eId SSet.{u} F).app d PUnit.unit := by
     let z : SimplicialThickening (ULift.{u} (Fin 1)) := ⟨⟨0⟩⟩
@@ -210,7 +211,8 @@ private theorem restriction_vertex {P : ObjectProperty E}
       (congr($(x.map_id z).app d PUnit.unit))
   rw [he]
   have hπ := congr($(EnrichedFunctorCategory.diagram_eId_π F.obj (β.obj i)).app d PUnit.unit)
-  change (EnrichedFunctorCategory.diagramHomπ F.obj F.obj (β.obj i)).app d
+  change (EnrichedFunctorCategory.diagramEnrichedHomProjection F.obj.toEnrichedFunctor
+      F.obj.toEnrichedFunctor (β.obj i)).app d
     ((eId SSet.{u} F).app d PUnit.unit) = idAt d (F.obj.toEnrichedFunctor.obj (β.obj i)) at hπ
   rw [hπ]
   exact idAt_comp _
@@ -402,7 +404,7 @@ private def terminalArrowFamily : EnrichedFunctor SSet.{u} C (Arrows C) where
       let : (eCoyoneda SSet.{u} X).IsRightAdjoint := (T.tensorParameterAdjunction X).isRightAdjoint
       exact (IsTerminal.isTerminalObj (eCoyoneda SSet.{u} X) _ terminalIsTerminal).hom_ext _ _)
   map_id X := by
-    apply diagramHom_ext
+    apply diagramEnrichedHom_ext
     intro j
     cases j
     · simp only [Category.assoc, squareLift_source, diagram_eId_π, Category.comp_id]
@@ -412,7 +414,7 @@ private def terminalArrowFamily : EnrichedFunctor SSet.{u} C (Arrows C) where
         (T.tensorParameterAdjunction (⊤_ C)).isRightAdjoint
       exact (IsTerminal.isTerminalObj (eCoyoneda SSet.{u} (⊤_ C)) _ terminalIsTerminal).hom_ext _ _
   map_comp X Y Z := by
-    apply diagramHom_ext
+    apply diagramEnrichedHom_ext
     intro j
     cases j
     · simp only [Category.assoc, squareLift_source, diagram_eComp_π,
@@ -427,7 +429,8 @@ private def terminalArrowFamily : EnrichedFunctor SSet.{u} C (Arrows C) where
 @[simp, reassoc]
 private theorem terminalArrowFamily_map_source (X Y : C) :
     (terminalArrowFamily T).map X Y ≫
-      diagramHomπ ((terminalArrowFamily T).obj X) ((terminalArrowFamily T).obj Y) .source = 𝟙 _ :=
+      diagramEnrichedHomProjection ((terminalArrowFamily T).obj X).toEnrichedFunctor
+          ((terminalArrowFamily T).obj Y).toEnrichedFunctor .source = 𝟙 _ :=
   by
     unfold terminalArrowFamily
     rw [squareLift_source]
@@ -603,7 +606,8 @@ private theorem evaluatedNaturality
   let a := replacement.component (α.obj i) x
   let b := replacement.component (α.obj j) y
   have h₁ := congr($(component_naturality (replacement.app (α.obj j)) x y).app n f)
-  have h₂ := congrArg (fun k ↦ k ≫ diagramHomπ (α.obj i).obj (replacement.functor.obj (α.obj j)).obj x)
+  have h₂ := congrArg (fun k ↦ k ≫ diagramEnrichedHomProjection (α.obj i).obj.toEnrichedFunctor
+      (replacement.functor.obj (α.obj j)).obj.toEnrichedFunctor x)
     (replacement.naturality (α.obj i) (α.obj j)).symm
   simp only [Category.assoc, diagram_whiskerLeft_π, diagram_whiskerRight_π] at h₂
   rw [← Category.assoc] at h₂
@@ -989,7 +993,8 @@ theorem nonempty_injective
         eHomWhiskerLeft SSet.{u} (C := E₁) X.obj (f Y) := by
     have e := congrArg (fun t ↦ U.map X.obj Y.obj ≫ t) (F.left_natural (U.obj X.obj) (U.obj Y.obj))
     change U.map X.obj Y.obj ≫ _ ≫ _ = U.map X.obj Y.obj ≫ _ ≫ _ at e
-    have hSource : U.map X.obj Y.obj ≫ diagramHomπ (U.obj X.obj) (U.obj Y.obj) .source = 𝟙 _ :=
+    have hSource : U.map X.obj Y.obj ≫ diagramEnrichedHomProjection (U.obj X.obj).toEnrichedFunctor
+        (U.obj Y.obj).toEnrichedFunctor .source = 𝟙 _ :=
       terminalArrowFamily_map_source (diagramTensors T) _ _
     change (U.map X.obj Y.obj ≫ _) ≫ _ = _
     rw [Category.assoc]

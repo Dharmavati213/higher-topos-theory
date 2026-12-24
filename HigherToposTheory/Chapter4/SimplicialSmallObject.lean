@@ -50,9 +50,11 @@ def attachOverLeft (F : OverTarget (D := D)) : F.left ⟶ attachOverFamily T i F
       have h := congrArg (fun k ↦ H.map f g ≫ k)
         (component_naturality (attachLeft T i) (H.obj f) (H.obj g))
       simp only [← assoc] at h
-      have hp : H.map f g ≫ diagramHomπ (H.obj f) (H.obj g) .source =
+      have hp : H.map f g ≫ diagramEnrichedHomProjection (H.obj f).toEnrichedFunctor (H.obj
+          g).toEnrichedFunctor .source =
           F.left.toEnrichedFunctor.map f g := arrowFamily_map_source F.hom f g
-      change (H.map f g ≫ diagramHomπ (H.obj f) (H.obj g) .source) ≫ _ = _ at h
+      change (H.map f g ≫ diagramEnrichedHomProjection (H.obj f).toEnrichedFunctor (H.obj
+          g).toEnrichedFunctor .source) ≫ _ = _ at h
       rw [hp] at h
       exact h)
 
@@ -65,9 +67,11 @@ def attachOverRight (F : OverTarget (D := D)) : attachOverFamily T i F ⟶ targe
       have h := congrArg (fun k ↦ H.map f g ≫ k)
         (component_naturality (attachRight T i) (H.obj f) (H.obj g))
       simp only [← assoc] at h
-      have hp : H.map f g ≫ diagramHomπ (H.obj f) (H.obj g) .target =
+      have hp : H.map f g ≫ diagramEnrichedHomProjection (H.obj f).toEnrichedFunctor (H.obj
+          g).toEnrichedFunctor .target =
           (targetFamily (D := D)).toEnrichedFunctor.map f g := arrowFamily_map_target F.hom f g
-      change _ = (H.map f g ≫ diagramHomπ (H.obj f) (H.obj g) .target) ≫ _ at h
+      change _ = (H.map f g ≫ diagramEnrichedHomProjection (H.obj f).toEnrichedFunctor (H.obj
+          g).toEnrichedFunctor .target) ≫ _ at h
       rw [hp] at h
       exact h)
 

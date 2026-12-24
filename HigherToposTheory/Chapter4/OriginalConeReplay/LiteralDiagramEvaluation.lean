@@ -133,7 +133,8 @@ public theorem literalEvaluation_postcompose
 original ordinary component at the given index object. -/
 public theorem originalTransformationPoint_component {F G : P.FullSubcategory} (α : F.obj ⟶ G.obj)
     (i : I) :
-    eHomEquiv SSet.{s} α ≫ diagramHomπ F.obj G.obj i =
+    eHomEquiv SSet.{s} α ≫ diagramEnrichedHomProjection F.obj.toEnrichedFunctor
+        G.obj.toEnrichedFunctor i =
       eHomEquiv SSet.{s} (component α i) :=
   diagram_eHomEquiv_π α i
 
