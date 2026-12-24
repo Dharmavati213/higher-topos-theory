@@ -38,7 +38,13 @@ import individual modules so unrelated changes to the Book root do not
 invalidate their Lake cache. Run `lake --wfail build Examples.ArrowBifibrations`
 to check one example. The Book never imports examples or tests.
 
-Use `tests/ExamplePublicAPI.lean` for names exported by the Book root and
+Add root export checks to `tests/PublicAPI/<Chapter>/<Module>.lean`, mirroring
+the source path below `HigherToposTheory/`. Import only `HigherToposTheory`
+so a missing export fails the test. Leave `tests/ExamplePublicAPI.lean` for
+legacy checks. The existing `tests.+` glob includes nested files. For example,
+run `lake --wfail build tests.PublicAPI.Chapter5.DiagramSliceAdjunction`.
+
+Use
 `tests/Chapter<N>Imports.lean` for names exported by a group of chapter modules.
 A grouped check only verifies availability across the combined imports. Keep
 a separate narrow test when a particular import must suffice for elaboration,
