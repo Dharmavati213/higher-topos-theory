@@ -2,7 +2,6 @@ module
 
 public import HigherToposTheory.Chapter1.EnrichedDiagramModels
 public import HigherToposTheory.Chapter1.EnrichedModelCategories
-import all HigherToposTheory.Chapter1.EnrichedModelCategories
 public import HigherToposTheory.Chapter1.EnrichedDiagramTensors
 public import Mathlib.CategoryTheory.LiftingProperties.ParametrizedAdjunction
 import Mathlib.CategoryTheory.Adjunction.Mates
@@ -106,9 +105,7 @@ theorem diagramCotensors_parameterMap_component {K L : V} (j : K ⟶ L) (G : D) 
   have hd : (adj.homEquiv F G) (adj.counit.app G) = 𝟙 F :=
     ((adj.homEquiv F G).symm_apply_eq.mp (adj.homEquiv_symm_id G)).symm
   erw [← EnrichedCotensors.tensorCotensorAdjunction_homEquiv (diagramCotensors S) (diagramTensors T)
-      L F G,
-    ← EnrichedCotensors.tensorCotensorAdjunction_homEquiv S T L _ _,
-    hd, component_id] at eq
+      L F G, ← EnrichedCotensors.tensorCotensorAdjunction_homEquiv S T L, hd, component_id] at eq
   exact eq.symm.trans (h (G.toEnrichedFunctor.obj x)).symm
 
 include S in
@@ -247,9 +244,12 @@ theorem diagramTensors_isModelCompatible_projective (hT : T.IsModelCompatible)
 end Model
 
 include S in
-/-- HTT Remark A.3.3.4. The original projective and injective combinatorial structures
-from Proposition A.3.3.2 are compatible with the same pointwise enriched tensors and cotensors. -/
-theorem exists_compatibleEnrichedDiagramModelStructures [ModelCategory V] [ModelCategory A]
+/-- HTT Remark A.3.3.4. In the situation of Proposition A.3.3.2, the diagram category is
+tensored and cotensored over `V`, with the pointwise tensors `diagramTensors` and cotensors
+`diagramCotensors`, and it is a `V`-enriched model category (Definition A.3.1.5) for both the
+original projective and the original injective combinatorial model structures. -/
+theorem exists_compatibleEnrichedDiagramModelStructures [ModelCategory V]
+    [IsMonoidalModelCategory V] [ModelCategory A]
     [IsLocallyPresentable.{w} A] (hV : ∀ K : V, IsCofibrant K) (hT : T.IsModelCompatible)
     (I J : MorphismProperty A) [IsSmall.{w} I] [IsSmall.{w} J]
     (hI : I.rlp = trivialFibrations A) (hJ : J.rlp = fibrations A) :
@@ -262,23 +262,25 @@ theorem exists_compatibleEnrichedDiagramModelStructures [ModelCategory V] [Model
        cofibrations D = weakSaturation.{w} (evaluationGenerators (fun x : C ↦ T.freeEvaluation x) I) ∧
        trivialCofibrations D =
          weakSaturation.{w} (evaluationGenerators (fun x : C ↦ T.freeEvaluation x) J) ∧
-       (diagramTensors (C := C) T).IsModelCompatible) ∧
+       IsEnrichedModelCategory V D) ∧
       (letI := M
        cofibrations D = injectiveCofibrations ∧
        weakEquivalences D = diagramWeakEquivalences ∧
        fibrations D = injectiveFibrations ∧
        cofibrations D = weakSaturation.{w} K ∧
        trivialCofibrations D = weakSaturation.{w} L ∧
-       (diagramTensors (C := C) T).IsModelCompatible) := by
+       IsEnrichedModelCategory V D) := by
   obtain ⟨P, M, K, L, hK, hL, hD, hP, hM⟩ :=
     exists_enrichedDiagramModelStructures (C := C) T S hV hT I J hI hJ
   refine ⟨P, M, K, L, hK, hL, hD, ?_, ?_⟩
   · let := P
     exact ⟨hP.1, hP.2.1, hP.2.2.1, hP.2.2.2.1, hP.2.2.2.2,
-      diagramTensors_isModelCompatible_projective T S hT hP.2.2.1 hP.2.1⟩
+      isEnrichedModelCategory_iff_exists.mpr ⟨⟨diagramCotensors S⟩, diagramTensors T,
+        diagramTensors_isModelCompatible_projective T S hT hP.2.2.1 hP.2.1⟩⟩
   · let := M
     exact ⟨hM.1, hM.2.1, hM.2.2.1, hM.2.2.2.1, hM.2.2.2.2,
-      diagramTensors_isModelCompatible_injective T S hT hM.1 hM.2.1⟩
+      isEnrichedModelCategory_iff_exists.mpr ⟨⟨diagramCotensors S⟩, diagramTensors T,
+        diagramTensors_isModelCompatible_injective T S hT hM.1 hM.2.1⟩⟩
 
 end EnrichedFunctorCategory
 

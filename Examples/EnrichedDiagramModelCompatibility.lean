@@ -91,7 +91,7 @@ private def label (b : Bool) : false ⟶[Type 0] true := ↾fun _ ↦ b
 arrow and leaves the parameter coordinate in place. -/
 example (b k : Bool) :
     (show (PUnit × Bool) ⟶ (Bool × Bool) from
-      (diagramPointwiseTensor tensors diagram Bool).toEnrichedFunctor.map false true (label b))
+      (pointwiseDiagramTensor tensors diagram Bool).toEnrichedFunctor.map false true (label b))
         (PUnit.unit, k) = (b, k) := by
   have eq := pointwiseTensor_map_transpose tensors diagram Bool false true
   exact congrArg (fun t : (Bool × (PUnit ⟶ Bool)) ⟶ (PUnit ⟶ (Bool × Bool)) ↦
