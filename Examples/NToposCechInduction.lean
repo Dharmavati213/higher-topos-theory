@@ -4,6 +4,7 @@ import HigherToposTheory.Chapter6.NToposCechInduction
 import HigherToposTheory.Chapter3.CartesianExponentials
 import all Examples.EffectiveGroupoidsInSpaces
 import Examples.TruncatedMorphisms
+import HigherToposTheory.Chapter7.SheafLimits
 import Mathlib.AlgebraicTopology.CechNerve
 import Mathlib.CategoryTheory.Limits.Types.Limits
 import Mathlib.SetTheory.Cardinal.Finite
@@ -16,6 +17,10 @@ Examples for `HigherToposTheory.Chapter6.NToposCechInduction`, in the ∞-catego
   is `(-1)`-truncated. So `U₁` is the space of all pairs of points of `Bool`.
 * Truncation in `Fun(K, S)` is tested at every vertex. The constant diagram at the collapse
   `Bool → *` is not `(-1)`-truncated in `Fun(K, S)` as soon as `K` has a vertex.
+* Whole-diagram lifting along the identity of spaces: the Čech nerve above lifts to a groupoid
+  object `Q` with `Q ≃ U•` (`IsGroupoidObject.exists_lift`), and `Q` is `0`-efficient, by moving
+  `0`-efficiency along `Q ≃ U•` and reflecting it through the identity
+  (`IsNEfficientGroupoid.of_comp`).
 -/
 
 open CategoryTheory Limits MonoidalCategory MonoidalClosed Opposite SSet HigherToposTheory
@@ -34,6 +39,29 @@ example : ∃ U : SimplicialObjectIn spaces.{0},
     hV.1.isNEfficientGroupoid_forget ?_⟩
   rw [hV.augmentation]
   exact TruncatedMorphismsExamples.isTruncatedObject_neg_two_point_in_spaces.mono (by norm_num)
+
+/-- The identity of spaces is fully faithful. -/
+private theorem isFullyFaithful_idSpaces : SimplicialMap.IsFullyFaithful (𝟙 spaces.{0}) :=
+  ((SimplicialMap.isGeometricEquivalence_iff _).1
+    (SimplicialMap.IsCategoricalEquivalence.of_categoricalEquivalences _
+      (categoricalEquivalences.of_isIso _))).1
+
+/-- The Čech nerve of the collapse `Bool → *` lifts along the identity of spaces to a
+`0`-efficient groupoid object equivalent to it. The lift comes from `IsGroupoidObject.exists_lift`,
+and its `0`-efficiency from `IsNEfficientGroupoid.of_comp`. -/
+example : ∃ U Q : SimplicialObjectIn spaces.{0},
+    AreHomotopic (Q ≫ 𝟙 spaces.{0}) U ∧ IsNEfficientGroupoid 0 Q := by
+  obtain ⟨V, hV⟩ := EffectiveGroupoidsInSpacesExamples.exists_collapseCech
+  have hU : IsNEfficientGroupoid 0 V.forget := hV.1.isNEfficientGroupoid_forget (by
+    rw [hV.augmentation]
+    exact TruncatedMorphismsExamples.isTruncatedObject_neg_two_point_in_spaces.mono (by norm_num))
+  obtain ⟨Q, hQU, -⟩ := hU.isGroupoidObject.exists_lift admitsFiniteColimits_op_spaces
+    (isLeftExact_of_isIso _) isFullyFaithful_idSpaces
+    ⟨HomotopyCategory.mk (SSet.yonedaEquiv (V.forget.degree 0)), ⟨Iso.refl _⟩⟩
+    ⟨HomotopyCategory.mk (SSet.yonedaEquiv (V.forget.degree 1)), ⟨Iso.refl _⟩⟩
+  exact ⟨V.forget, Q, hQU, IsNEfficientGroupoid.of_comp admitsFiniteColimits_op_spaces
+    (isLeftExact_of_isIso _) isFullyFaithful_idSpaces
+    ((isNEfficientGroupoid_iff_of_areHomotopic 0 hQU).2 hU)⟩
 
 /-- Truncation of an edge depends only on its underlying `1`-simplex. -/
 private theorem isTruncatedMorphism_of_edge_eq {C : SSet.{u}} [C.Quasicategory] {k : ℤ}

@@ -46,9 +46,22 @@ the essential image of `G : X ⟶ P(C)`, by induction on the truncation degree o
 step covers `A` by an effective epimorphism `p : G(U) → A`, lifts the Čech nerve `U•` of `p` to an
 `n`-efficient groupoid object of `X`, realizes it there, and compares the realization with `A`
 through a monomorphism which is locally surjective. This file proves the inductive step and
-assembles the induction, with three inputs of the printed proof as hypotheses (see Boundary),
-following the sketch on Hub #4121 and the source-level plan in
-[Hub #3949, comment 8031747372](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/3949#issuecomment-8031747372).
+assembles the induction, with three inputs of the printed proof as hypotheses (see Boundary).
+
+The work follows the sketch on Hub #4121 (opened by windshower) and the source-level plan by Yonoha
+in [Hub #3949, comment 8031747372](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/3949#issuecomment-8031747372).
+Step 1 of that comment (lift the whole Čech diagram through the essential image) is
+`IsGroupoidObject.exists_lift`. Step 4 (`G(q)` is locally surjective, so the monomorphism `t` is a
+local equivalence of sheaves and hence an equivalence) is
+`SiteSheaves.isIso_homMk_of_isMonomorphism_of_comp_eq_map`. The proof departs from step 2, which
+derives `n`-efficiency of the lift from the truncation of the pair map `P₁ → P₀ × P₀`: here the Čech
+nerve of `p` is shown `n`-efficient through its representable matching maps
+(`IsCechNerve.isNEfficientGroupoid_forget`), `n`-efficiency is moved along `Q• ≫ G ≃ U•`
+(`isNEfficientGroupoid_iff_of_areHomotopic`) and reflected by `G` (`IsNEfficientGroupoid.of_comp`).
+Step 3 is carried out with different tools: the realization cone is moved by lifting along the
+isofibration of restriction to `N(Δ)ᵒᵖ`
+(`AugmentedSimplicialObjectIn.exists_forget_eq_of_areHomotopic`), and the monomorphism comes from
+`CechTruncation.isTruncation_of_isCechNerveOf`.
 
 ## Main results
 
@@ -71,11 +84,10 @@ following the sketch on Hub #4121 and the source-level plan in
 * `SiteSheaves.IsLocallySurjective.isIso_homMk_of_isMonomorphism`: a locally surjective
   monomorphism between sheaves is an equivalence.
 * `SiteSheaves.isIso_homMk_of_isMonomorphism_of_comp_eq_map`: in the situation of HTT Proposition
-  6.2.4.6(2), a monomorphism `m : A → G(Z)` of canonical sheaves through which `G(p)` factors, for
-  an effective epimorphism `p : Y → Z` of `X`, is an equivalence. This is the step "`u` is an
-  equivalence" of the printed proof. The variant
-  `SiteSheaves.isIso_homMk_of_isMonomorphism_of_comp_eq_map_comp` allows a target only equivalent
-  to `G(Z)`, and derives that the target is a sheaf.
+  6.2.4.6(2), a monomorphism `m : A → B` with `A` a canonical sheaf and `B ≃ G(Z)`, through which
+  `G(p)` factors for an effective epimorphism `p : Y → Z` of `X`, is an equivalence. That `B` is a
+  sheaf is derived (HTT Proposition 6.2.4.6(1)), not assumed. This is the step "`u` is an
+  equivalence" of the printed proof.
 * `AugmentedSimplicialObjectIn.exists_forget_eq_of_areHomotopic`: an augmented simplicial object
   moves along an equivalence of its underlying simplicial object to one with that literal
   underlying simplicial object. This transports the realization cone of `Q•` along
@@ -108,7 +120,9 @@ printed proof as explicit hypotheses:
 
 The other hypotheses (`G` fully faithful, `X` with finite limits, `n`-efficient groupoid objects of
 `X` effective) are hypotheses of the printed proposition or of its setting. The identification of
-`X` with `n`-truncated sheaves on a small `n`-category is not stated here.
+`X` with `n`-truncated sheaves on a small `n`-category is not stated here. Neither is the first half
+of the printed proof: the minimality argument and the choice of `κ`, that `G` factors through
+`Shv≤n−1(C)`, that `G(∅)` is initial, and that the essential image is stable under coproducts.
 -/
 
 public section
@@ -820,35 +834,13 @@ variable {X : SSet.{u + 1}} [X.Quasicategory] {F : presheaves C ⟶ X} {G : X �
 open LeanFormalizations.Quasicategories hiding IsWeaklyContractible
 
 /-- **The local-equivalence step of HTT Proposition 6.4.3.6.** In the situation of HTT Proposition
-6.2.4.6(2), let `p : Y → Z` be an effective epimorphism of `X` and let `m : A → G(Z)` be a
-monomorphism of presheaves through which `G(p)` factors. If `A` and `G(Z)` are sheaves for the
-canonical topology, then `m` is an equivalence. Indeed `G(p)` is locally surjective
-(`isLocallySurjective_map_rightAdjoint`), hence so is `m`. -/
+6.2.4.6(2), let `p : Y → Z` be an effective epimorphism of `X`, let `m : A → B` be a monomorphism of
+presheaves whose source `A` is a sheaf for the canonical topology, and let `φ : G(Z) ≃ B` be an
+equivalence such that `G(p)` followed by `φ` factors through `m`. Then `m` is an equivalence. Indeed
+`G(p)` is locally surjective (`isLocallySurjective_map_rightAdjoint`), hence so is `m`; and `B` is a
+sheaf because `G(Z)` is one, by HTT Proposition 6.2.4.6(1) (`rightAdjoint_mem_sheavesOnSite`). For
+the printed statement, with `m : A → G(Z)`, take `φ` to be the identity. -/
 theorem isIso_homMk_of_isMonomorphism_of_comp_eq_map (adj : IsQuasicategoryLeftAdjoint F G)
-    (hC : IsCartesianFibration (arrowEndpoint C 1))
-    (hf : ∀ σ : (Δ[1] : SSet.{u + 1}) ⊗ Δ[1] ⟶ (SSet.uliftFunctor.{u + 1, u}).obj C,
-      IsPullbackSquare σ → IsPullbackSquare (σ ≫ printedYonedaEmbedding C ≫ F))
-    (hUniv : HasSmallUniversalColimits.{u + 1, u} X)
-    (hColim : ∀ (K : SSet.{u + 1}) [FunctorToTypes.Small.{u} K] (d : K ⟶ X),
-      ∃ v, IsInfinityColimit d v)
-    (hff : SimplicialMap.IsFullyFaithful (printedYonedaEmbedding C ≫ F))
-    (hgen : MapGeneratesUnderSmallColimits.{u} (printedYonedaEmbedding C ≫ F))
-    {Y Z : X _⦋0⦌} {p : X.Edge Y Z} (hp : IsEffectiveEpimorphism p) {A : (presheaves C) _⦋0⦌}
-    {m : (presheaves C).Edge A (G.app (op ⦋0⦌) Z)} (hm : IsMonomorphism m)
-    {k : HomotopyCategory.mk (G.app (op ⦋0⦌) Y) ⟶ HomotopyCategory.mk A}
-    (hk : k ≫ homMk m = homMk (p.map G))
-    (hA : A ∈ (sheavesOnSite
-      (smallCanonicalTopology (printedYonedaEmbedding C ≫ F) hC hf hUniv hColim)).obj (op ⦋0⦌))
-    (hZ : G.app (op ⦋0⦌) Z ∈ (sheavesOnSite
-      (smallCanonicalTopology (printedYonedaEmbedding C ≫ F) hC hf hUniv hColim)).obj (op ⦋0⦌)) :
-    IsIso (homMk m) :=
-  ((isLocallySurjective_map_rightAdjoint adj hC hf hUniv hColim hff hgen hp).of_comp_eq
-    hk).isIso_homMk_of_isMonomorphism hm hA hZ
-
-/-- A variant of `isIso_homMk_of_isMonomorphism_of_comp_eq_map` for a monomorphism `m : A → B`
-whose target is only equivalent to `G(Z)`, through `φ`. The target is a sheaf automatically, by
-HTT Proposition 6.2.4.6(1) (`rightAdjoint_mem_sheavesOnSite`). -/
-theorem isIso_homMk_of_isMonomorphism_of_comp_eq_map_comp (adj : IsQuasicategoryLeftAdjoint F G)
     (hC : IsCartesianFibration (arrowEndpoint C 1))
     (hf : ∀ σ : (Δ[1] : SSet.{u + 1}) ⊗ Δ[1] ⟶ (SSet.uliftFunctor.{u + 1, u}).obj C,
       IsPullbackSquare σ → IsPullbackSquare (σ ≫ printedYonedaEmbedding C ≫ F))
@@ -887,7 +879,7 @@ underlying simplicial object `V.forget`
 The colimit cone of `V`, with apex `A`, maps to the cone of `W'`; the comparison `t : A → W'₋₁` is a
 monomorphism by HTT Proposition 6.2.3.4 (`CechTruncation.isTruncation_of_isCechNerveOf`), and
 `G(q)` factors through `t` up to the equivalence `G(W₋₁) ≃ W'₋₁`. So `t` is an equivalence
-(`isIso_homMk_of_isMonomorphism_of_comp_eq_map_comp`), and `A ≃ G(W₋₁)`. -/
+(`isIso_homMk_of_isMonomorphism_of_comp_eq_map`), and `A ≃ G(W₋₁)`. -/
 theorem essentialImageProperty_of_isEffectiveEpimorphism (adj : IsQuasicategoryLeftAdjoint F G)
     (hC : IsCartesianFibration (arrowEndpoint C 1))
     (hf : ∀ σ : (Δ[1] : SSet.{u + 1}) ⊗ Δ[1] ⟶ (SSet.uliftFunctor.{u + 1, u}).obj C,
@@ -1000,7 +992,7 @@ theorem essentialImageProperty_of_isEffectiveEpimorphism (adj : IsQuasicategoryL
       _ = (homMk (q.map G) ≫ θ₁.hom) ≫ eqToHom (congrArg HomotopyCategory.mk hT) := by
           rw [hnat', Category.assoc]
       _ = homMk (q.map G) ≫ φ.hom := Category.assoc _ _ _
-  have hiso := isIso_homMk_of_isMonomorphism_of_comp_eq_map_comp adj hC hf hUniv hColim hff hgen
+  have hiso := isIso_homMk_of_isMonomorphism_of_comp_eq_map adj hC hf hUniv hColim hff hgen
     hq ht' φ hk hAsh
   exact ⟨HomotopyCategory.mk (W.app (op ⦋0⦌) (I.δ 0 augmentationEdge)),
     ⟨φ ≪≫ (asIso (homMk t)).symm⟩⟩
