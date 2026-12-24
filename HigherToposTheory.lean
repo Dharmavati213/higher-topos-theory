@@ -2353,6 +2353,7 @@ public import HigherToposTheory.Chapter6.SmallLimitReduction
 public import HigherToposTheory.Chapter6.SquareCorners
 public import HigherToposTheory.Chapter6.StrictKanHomotopyPullbacks
 public import HigherToposTheory.Chapter6.StrictPushoutSquares
+public import HigherToposTheory.Chapter6.TCompleteness
 public import HigherToposTheory.Chapter6.TopologicalCotopologicalFactorization
 public import HigherToposTheory.Chapter6.TruncatedMorphismDescent
 public import HigherToposTheory.Chapter6.TruncatedSubcategoryLocalMorphisms
