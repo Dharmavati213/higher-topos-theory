@@ -814,7 +814,7 @@ theorem localized_ordinaryVertex_eq_of_edge {X Y : A} [IsCofibrant X]
   have hw (i : Fin 2) :
       eHomEquiv SSet.{s} (u ≫ G.map (j ≫ stdSimplex.δ i) ≫ g) =
         j ≫ stdSimplex.δ i ≫ d := by
-    rw [EnrichedTensors.element_postcomp, Equiv.apply_symm_apply, eHomWhiskerLeft_comp,
+    rw [eHomEquiv_comp_eHomWhiskerLeft, Equiv.apply_symm_apply, eHomWhiskerLeft_comp,
       T.unit_tensorParameter_map_assoc, Category.assoc, ← T.homEquiv_apply, Equiv.apply_symm_apply]
   have hx : ordinaryVertex.symm x = u ≫ G.map (j ≫ stdSimplex.δ (1 : Fin 2)) ≫ g := by
     apply ordinaryVertex.injective
@@ -913,13 +913,13 @@ def liftHom (F : ProductFactorization.{s} U) (X : Paths U) (B C : BifibrantChunk
   Span.homLift (eHomEquiv SSet.{s} (F.i (changeEndpoints X B C f g)))
     (eHomEquiv SSet.{s} f) (eHomEquiv SSet.{s} g)
     (by
-      rw [← EnrichedTensors.element_postcomp, ← EnrichedTensors.element_precomp]
+      rw [← eHomEquiv_comp_eHomWhiskerLeft, ← eHomEquiv_comp_eHomWhiskerRight]
       congr 1
       change F.i (changeEndpoints X B C f g) ≫ (F.p (changeEndpoints X B C f g) ≫ prod.fst) = _
       rw [← Category.assoc, F.fac, prod.lift_fst]
       rfl)
     (by
-      rw [← EnrichedTensors.element_postcomp, ← EnrichedTensors.element_precomp]
+      rw [← eHomEquiv_comp_eHomWhiskerLeft, ← eHomEquiv_comp_eHomWhiskerRight]
       congr 1
       change F.i (changeEndpoints X B C f g) ≫ (F.p (changeEndpoints X B C f g) ≫ prod.snd) = _
       rw [← Category.assoc, F.fac, prod.lift_snd]
