@@ -2466,6 +2466,7 @@ public import HigherToposTheory.Chapter6.TopologicalLocalizations.TransfinitePlu
 public import HigherToposTheory.Chapter6.ToposSectionLimits
 public import HigherToposTheory.Chapter6.ToposSectionProperties
 public import HigherToposTheory.Chapter6.ToposSectionSpaces
+public import HigherToposTheory.Chapter6.TruncatedGeneratorLocality
 public import HigherToposTheory.Chapter6.TruncatedMorphismDescent
 public import HigherToposTheory.Chapter6.TruncatedSubcategoryLocalMorphisms
 public import HigherToposTheory.Chapter6.UnstraighteningCorrespondences
