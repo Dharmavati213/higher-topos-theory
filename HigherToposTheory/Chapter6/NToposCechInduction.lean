@@ -118,6 +118,12 @@ printed proof as explicit hypotheses:
   of `G` when `A → G(Y)` is `k`-truncated (printed: base change of the diagonal `A → A ×_Y A`,
   HTT Lemma 5.5.6.15). This needs a pasting of pullback squares that this file does not construct.
 
+These inputs are discharged in later modules: `hker` in
+`HigherToposTheory.Chapter6.NToposKernelPairTruncation`, `hGtrunc` (with `heff`) from hypothesis (iv)
+in `HigherToposTheory.Chapter6.NToposValueTruncation`, and `hcover` from two printed inputs in
+`HigherToposTheory.Chapter6.NToposCoverByValues`. The assembled statement is in
+`HigherToposTheory.Chapter6.NToposEssentialImage`.
+
 The other hypotheses (`G` fully faithful, `X` with finite limits, `n`-efficient groupoid objects of
 `X` effective) are hypotheses of the printed proposition or of its setting. The identification of
 `X` with `n`-truncated sheaves on a small `n`-category is not stated here. Neither is the first half

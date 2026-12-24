@@ -46,9 +46,10 @@ The two inputs are hypotheses here, and both are claims proved in the printed te
 
 * `hrep`: `j(d) ≃ G(x)` for some `x`. Printed: `F ∘ j` is the inclusion `C ⊆ X` and `G` is the
   restricted Yoneda functor, so `G(f(d)) ≃ j(d)`. In the present abstract setting (`f = F ∘ j`
-  fully faithful, `F ⊣ G`) this says the unit `j(d) → G(F(j(d)))` is an equivalence. Its proof
-  needs Yoneda detection of equivalences of presheaves on mapping spaces `Map(j(c), -)`, which is
-  not on main (only the `π₀` form `presheaves.bijective_yonedaClass` is).
+  fully faithful, `F ⊣ G`) this says the unit `j(d) → G(F(j(d)))` is an equivalence. That is
+  proved in `HigherToposTheory.Chapter6.NToposEssentialImage`
+  (`SiteSheaves.nonempty_iso_rightAdjoint_printedYonedaVertex`), which also assembles the
+  induction with `hrep` discharged.
 * `hGcoprod`: `G` carries coproducts of `X` to coproducts in `Shv≤n−1(C)`, in the weak sense that
   maps out of the summands extend (existence only, no uniqueness). Printed p. 647: "`X₀` is stable
   under small coproducts in `Shv≤n−1(C)`", proved from disjoint coproducts (Lemma 6.1.5.1),
