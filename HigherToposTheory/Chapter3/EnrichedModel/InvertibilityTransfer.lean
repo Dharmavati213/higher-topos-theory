@@ -4,6 +4,7 @@ public import HigherToposTheory.Chapter3.EnrichedModel.ChangeOfBaseQuillen
 public import HigherToposTheory.Chapter3.EnrichedModel.DerivedInversion
 public import HigherToposTheory.Chapter3.EnrichedModel.InvertibilityFibrantReduction
 public import HigherToposTheory.Chapter3.MarkedCartesianExcellentModel
+import HigherToposTheory.Chapter1.EnrichedQuillenEquivalence
 
 /-!
 # Transfer of invertibility for supplied enriched models
@@ -102,20 +103,6 @@ private theorem localizedRightToTarget_map (D : EnrichedCat.{w,u',w} W) (x y : D
   simp only [K.map_comp, QW.map_comp, Category.comp_id, Category.assoc, hnat]
   simp only [← Category.assoc, hu]
 
-include h in
-omit [MonoidalCategory V] [MonoidalCategory W] [F.Monoidal]
-    [(weakEquivalences V).IsMonoidal] [(weakEquivalences W).IsMonoidal] in
-private theorem right_isFibrant (Z : W) [IsFibrant Z] : IsFibrant (G.obj Z) := by
-  let : G.IsRightAdjoint := ⟨_, ⟨a⟩⟩
-  apply (isFibrant_iff_of_isTerminal (G.map (terminal.from Z))
-    (terminalIsTerminal.isTerminalObj G _)).2
-  rw [fibration_iff, ← trivialCofibrations_rlp]
-  intro X Y f hf
-  apply (a.hasLiftingProperty_iff f (terminal.from Z)).1
-  exact (show (trivialCofibrations W).rlp (terminal.from Z) by
-    rw [trivialCofibrations_rlp]
-    exact mem_fibrations _) _ (h.map_trivialCofibration f hf)
-
 private def localizedMate (X : V) (Z : W) [IsCofibrant X] [IsFibrant Z] :
     ((homotopyBase V).obj X ⟶ (homotopyBase V).obj (G.obj Z)) ≃
       ((homotopyBase W).obj (F.obj X) ⟶ (homotopyBase W).obj Z) :=
@@ -169,7 +156,7 @@ private theorem localizedRightToTarget_homTo (D : EnrichedCat.{w,u',w} W)
   let y : D := Y
   let Z := x ⟶[W] y
   let : IsFibrant Z := hFibrant x y
-  let : IsFibrant (G.obj Z) := right_isFibrant a h Z
+  let : IsFibrant (G.obj Z) := h.isFibrant_obj Z
   let : IsCofibrant (𝟙_ V) := hcof _
   obtain ⟨g, hg⟩ := map_surjective_of_isLocalization (weakEquivalences V).Q (𝟙_ V) (G.obj Z)
     (ForgetEnrichment.homTo (localizedBase V) f)
