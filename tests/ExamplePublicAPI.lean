@@ -1544,6 +1544,19 @@ example : List Lean.Name :=
     ``CartesianConeTransport.hasSimplicialHomotopyInverse_resF,
     ``CartesianConeTransport.isLeftFibration_fatFiberPost]
 
+-- CartesianSectionColimitComparison (HTT 6.3.3.6 for a quasicategory base)
+example : List Lean.Name :=
+  [``isPRelativeColimitDiagram_of_isCartesianSection,
+    ``cartesianSectionMappingComparisonAt,
+    ``CartesianSectionComparison.theta_of_theta0,
+    ``CartesianSectionComparison.rightCone_hom_ext,
+    ``CartesianSectionComparison.gammaIso,
+    ``CartesianSectionComparison.resΓ_gammaIso,
+    ``CartesianSectionComparison.fIso,
+    ``CartesianSectionComparison.resF_fIso,
+    ``CartesianSectionComparison.fatRestrict_comparison,
+    ``CartesianSectionComparison.fatRestrict_iff]
+
 -- CartesianSectionRelativeColimits (toward HTT 6.3.3.6)
 example : List Lean.Name :=
   [``isPRelativeColimitDiagram_coneSection_iff,
