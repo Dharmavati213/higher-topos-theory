@@ -2074,6 +2074,7 @@ public import HigherToposTheory.Chapter6.SaturatedClassCriterion
 public import HigherToposTheory.Chapter6.SaturatedPullbackStability
 public import HigherToposTheory.Chapter6.SmallLimitReduction
 public import HigherToposTheory.Chapter6.TopologicalCotopologicalFactorization
+public import HigherToposTheory.Chapter6.TruncatedMorphismDescent
 public import HigherToposTheory.Chapter6.ZeroToposDisjointCoproducts
 public import HigherToposTheory.Chapter7.BaseChangeRealization
 public import HigherToposTheory.Chapter7.CellLikeFiberVsToposComparison
