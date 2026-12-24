@@ -66,11 +66,15 @@ This module constructs an explicit hypercomplete sheaf `G ∈ Shv(Q × [0, 1])^`
 - `ψ'^* G ⟶ 1` is `∞`-connective in `Shv(Q)`, so the hypercomplete pullback `(ψ'^*)^∧ G` is
   terminal, and hence `π'_* ((ψ'^*)^∧ G)` is terminal (nonempty).
 
-The sheaf `G` is not the sheaf `F` which the source sketches. There `F` is built from the empty
-stack by adjoining sections, paths and higher homotopies. Here `G` is a countable product of direct
-images of hypercomplete sheaves on the finite-dimensional cubes `[0, 1]^{n + 1} × {1 / (n + 1)}`. It
-has the two properties for which the source uses `F` (`isEmpty_sheafSections_counterexampleSheaf`,
-`isNConnective_top_sheafInverseImage_counterexampleSheaf`), and it is hypercomplete itself.
+The failure of base change is the assertion for which the source gives the counterexample. The
+printed item itself is only partly formalized: `G` is not the sheaf `F` which the source sketches. There `F`
+is built from the empty stack by adjoining sections, paths and higher homotopies. Here `G` is a
+countable product of direct images of hypercomplete sheaves on the finite-dimensional cubes
+`[0, 1]^{n + 1} × {1 / (n + 1)}`. It is hypercomplete, it is `∞`-connective on `Q × {0}`
+(`isNConnective_top_sheafInverseImage_counterexampleSheaf`), and it has no sections over any
+neighborhood of `Q × {0}` (`isEmpty_sheafSections_counterexampleSheaf`). Not formalized are the
+sheaf `F`, its `∞`-connectivity on `Q × {0}`, and the assertion that its hypercompletion has no
+section over a neighborhood of `Q × {0}`.
 
 ## Main results
 
@@ -2356,24 +2360,51 @@ def hypercompleteProperBaseChangeFiberIncl :
       sheafDirectImage (uliftContinuousMap.{u, u + 1} properBaseChangeFiberIncl.{u}) spaces.{u})
     (range_hypercompletion_sheafDirectImage_le properBaseChangeFiberIncl)
 
+/-- The functor `π_*^∧` is the direct image functor of sheaves, restricted to hypercomplete
+sheaves. -/
+@[reassoc]
+theorem hypercompleteProperBaseChangeProj_ι :
+    hypercompleteProperBaseChangeProj.{u} ≫ hypercompletionInclusion _ =
+      hypercompletionInclusion _ ≫
+        sheafDirectImage (uliftContinuousMap.{u, u + 1} properBaseChangeProj.{u}) spaces.{u} :=
+  SSet.Subcomplex.lift_ι _ _
+
+/-- The functor `ψ_*^∧` is the direct image functor of sheaves, restricted to hypercomplete
+sheaves. -/
+@[reassoc]
+theorem hypercompleteProperBaseChangeZeroIncl_ι :
+    hypercompleteProperBaseChangeZeroIncl.{u} ≫ hypercompletionInclusion _ =
+      hypercompletionInclusion _ ≫
+        sheafDirectImage (uliftContinuousMap.{u, u + 1} properBaseChangeZeroIncl.{u}) spaces.{u} :=
+  SSet.Subcomplex.lift_ι _ _
+
+/-- The functor `π'_*^∧` is the direct image functor of sheaves, restricted to hypercomplete
+sheaves. -/
+@[reassoc]
+theorem hypercompleteProperBaseChangeFiberProj_ι :
+    hypercompleteProperBaseChangeFiberProj.{u} ≫ hypercompletionInclusion _ =
+      hypercompletionInclusion _ ≫
+        sheafDirectImage (uliftContinuousMap.{u, u + 1} properBaseChangeFiberProj.{u}) spaces.{u} :=
+  SSet.Subcomplex.lift_ι _ _
+
+/-- The functor `ψ'_*^∧` is the direct image functor of sheaves, restricted to hypercomplete
+sheaves. -/
+@[reassoc]
+theorem hypercompleteProperBaseChangeFiberIncl_ι :
+    hypercompleteProperBaseChangeFiberIncl.{u} ≫ hypercompletionInclusion _ =
+      hypercompletionInclusion _ ≫
+        sheafDirectImage (uliftContinuousMap.{u, u + 1} properBaseChangeFiberIncl.{u}) spaces.{u} :=
+  SSet.Subcomplex.lift_ι _ _
+
 /-- The direct-image square on hypercomplete sheaves commutes strictly. -/
 theorem hypercompleteProperBaseChange_square :
     hypercompleteProperBaseChangeFiberIncl.{u} ≫ hypercompleteProperBaseChangeProj.{u} =
       hypercompleteProperBaseChangeFiberProj.{u} ≫ hypercompleteProperBaseChangeZeroIncl.{u} := by
   apply (cancel_mono (hypercompletionInclusion
     (sheavesOfSpace (ULift.{u + 1} IntervalU.{u}) spaces.{u} : SSet.{u + 1}))).1
-  simp only [Category.assoc, hypercompleteProperBaseChangeProj,
-    hypercompleteProperBaseChangeZeroIncl, SSet.Subcomplex.lift_ι]
-  rw [← Category.assoc, ← Category.assoc,
-    show hypercompleteProperBaseChangeFiberIncl.{u} ≫ hypercompletionInclusion _ =
-      hypercompletionInclusion _ ≫
-        sheafDirectImage (uliftContinuousMap.{u, u + 1} properBaseChangeFiberIncl) spaces.{u} from
-        SSet.Subcomplex.lift_ι _ _,
-    show hypercompleteProperBaseChangeFiberProj.{u} ≫ hypercompletionInclusion _ =
-      hypercompletionInclusion _ ≫
-        sheafDirectImage (uliftContinuousMap.{u, u + 1} properBaseChangeFiberProj) spaces.{u} from
-        SSet.Subcomplex.lift_ι _ _,
-    Category.assoc, Category.assoc]
+  rw [Category.assoc, Category.assoc, hypercompleteProperBaseChangeProj_ι,
+    hypercompleteProperBaseChangeZeroIncl_ι, hypercompleteProperBaseChangeFiberIncl_ι_assoc,
+    hypercompleteProperBaseChangeFiberProj_ι_assoc]
   have hcomp : (uliftContinuousMap.{u, u + 1} properBaseChangeProj.{u}).comp
         (uliftContinuousMap.{u, u + 1} properBaseChangeFiberIncl.{u}) =
       (uliftContinuousMap.{u, u + 1} properBaseChangeZeroIncl.{u}).comp
@@ -2386,14 +2417,16 @@ along the point `0` of `[0, 1]`. -/
 theorem exists_inverseImage_hypercompleteProperBaseChangeZeroIncl :
     ∃ L, IsQuasicategoryLeftAdjoint L hypercompleteProperBaseChangeZeroIncl.{u} ∧ IsLeftExact L :=
   (geometricMorphismOfContinuousMap (uliftContinuousMap.{u, u + 1}
-    properBaseChangeZeroIncl.{u})).exists_inverseImage_hypercompletion (SSet.Subcomplex.lift_ι _ _)
+    properBaseChangeZeroIncl.{u})).exists_inverseImage_hypercompletion
+      hypercompleteProperBaseChangeZeroIncl_ι
 
 /-- The functor `ψ'_*^∧` has a left exact left adjoint, the inverse image of hypercomplete sheaves
 along the inclusion of `Q × {0}` into `Q × [0, 1]`. -/
 theorem exists_inverseImage_hypercompleteProperBaseChangeFiberIncl :
     ∃ L, IsQuasicategoryLeftAdjoint L hypercompleteProperBaseChangeFiberIncl.{u} ∧ IsLeftExact L :=
   (geometricMorphismOfContinuousMap (uliftContinuousMap.{u, u + 1}
-    properBaseChangeFiberIncl.{u})).exists_inverseImage_hypercompletion (SSet.Subcomplex.lift_ι _ _)
+    properBaseChangeFiberIncl.{u})).exists_inverseImage_hypercompletion
+      hypercompleteProperBaseChangeFiberIncl_ι
 
 end HypercompletionStability
 
@@ -3761,7 +3794,8 @@ private def equivalenceOfIsIso {X Y : SSet.{u}} (f : X ⟶ Y) [IsIso f] :
       functor_unitIso_comp := fun A ↦ by
         simp only [eqToIso.hom, eqToHom_app, eqToHom_map, eqToHom_trans, eqToHom_refl] }
 
-/-- **HTT Counterexample 6.5.4.2, at one object.** There is a hypercomplete sheaf `G` on
+/-- Failure of base change (HTT Counterexample 6.5.4.2) at one object.
+There is a hypercomplete sheaf `G` on
 `Q × [0, 1]` with a universal morphism `v : G ⟶ ψ'_* E`, so that `E` is the inverse image `ψ'^* G`
 of
 hypercomplete sheaves, such that the base change map `ψ^* π_* G ⟶ π'_* E` is not an equivalence. The
@@ -4066,8 +4100,9 @@ private theorem isIso_homEquiv_symm_of_isIso_pushPullTransform {C' D' C D : Type
   rw [key]
   infer_instance
 
-/-- **HTT Counterexample 6.5.4.2.** The base change map `ψ^* π_* ⟶ π'_* ψ'^*` of hypercomplete
-sheaves of spaces is not an equivalence, for all choices of left adjoints `ψ^*` of `ψ_*^∧` and
+/-- **Failure of proper base change for hypercomplete sheaves**, the assertion behind HTT
+Counterexample 6.5.4.2. The base change map `ψ^* π_* ⟶ π'_* ψ'^*` of hypercomplete sheaves of spaces
+is not an equivalence, for all choices of left adjoints `ψ^*` of `ψ_*^∧` and
 `ψ'^*` of `ψ'_*^∧`. Here `ψ` is the inclusion of the point `0` into `[0, 1]` and `π` is the
 projection `Q × [0, 1] ⟶ [0, 1]`. The left adjoints exist by
 `exists_inverseImage_hypercompleteProperBaseChangeZeroIncl` and

@@ -38,6 +38,23 @@ example : ∃ (qL : _ ⥤ _) (q'L : _ ⥤ _)
   obtain ⟨adj'⟩ := hL'.nonempty_adjunction
   exact ⟨_, _, adj, adj', not_isIso_pushPullTransform_hypercompleteProperBaseChange adj adj'⟩
 
+/-- The two composites of direct image functors of hypercomplete sheaves are the restrictions of the
+direct image functors of sheaves along `π ∘ ψ'` and `ψ ∘ π'`. -/
+example :
+    hypercompleteProperBaseChangeFiberIncl.{u} ≫ hypercompleteProperBaseChangeProj.{u} ≫
+        hypercompletionInclusion _ = hypercompletionInclusion _ ≫ sheafDirectImage
+          ((uliftContinuousMap.{u, u + 1} properBaseChangeProj.{u}).comp
+            (uliftContinuousMap.{u, u + 1} properBaseChangeFiberIncl.{u})) spaces.{u} ∧
+    hypercompleteProperBaseChangeFiberProj.{u} ≫ hypercompleteProperBaseChangeZeroIncl.{u} ≫
+        hypercompletionInclusion _ = hypercompletionInclusion _ ≫ sheafDirectImage
+          ((uliftContinuousMap.{u, u + 1} properBaseChangeZeroIncl.{u}).comp
+            (uliftContinuousMap.{u, u + 1} properBaseChangeFiberProj.{u})) spaces.{u} := by
+  constructor
+  · rw [hypercompleteProperBaseChangeProj_ι, hypercompleteProperBaseChangeFiberIncl_ι_assoc,
+      sheafDirectImage_comp]
+  · rw [hypercompleteProperBaseChangeZeroIncl_ι, hypercompleteProperBaseChangeFiberProj_ι_assoc,
+      sheafDirectImage_comp]
+
 /-- Proper base change holds for all sheaves of spaces and fails for hypercomplete sheaves. -/
 example :
     IsLeftAdjointableSquare (strictSquareIso (sheafDirectImage_square
