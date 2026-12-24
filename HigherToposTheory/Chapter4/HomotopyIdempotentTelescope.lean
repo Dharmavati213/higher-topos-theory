@@ -3,6 +3,7 @@ module
 public import HigherToposTheory.Chapter4.FiniteDominationCancellation
 public import HigherToposTheory.Chapter4.FiniteFreeDiskReplacement
 public import Mathlib.Algebra.Category.ModuleCat.Products
+public import Mathlib.Algebra.Homology.CochainComplexOpposite
 public import Mathlib.Algebra.Homology.HomologicalComplexLimits
 public import Mathlib.Algebra.Homology.HomotopyCategory.Pretriangulated
 public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Products
@@ -41,10 +42,14 @@ It is homotopy dominated by `D`, so the degree cancellation of
 `HigherToposTheory.FiniteDominationCancellation` replaces it by a bounded complex of finite
 projective modules.
 
-Following the sketch on
-[Hub #4096](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/4096)
-(the telescope receiver and its homotopy-category argument), with corrections made during
-elaboration. Chain complexes are converted to cochain complexes by negating degrees.
+The telescope and its homotopy-category splitting argument are adapted from
+[Yonoha's Part A draft](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/4096#issuecomment-8029620712),
+with corrections made during elaboration. Chain complexes are converted to cochain complexes
+by Mathlib's `ChainComplex.cochainComplexEquivalence`.
+
+This extends `HigherToposTheory.SplitHomotopyIdempotents` (Book #1632), which splits homotopy
+idempotents on complexes with split differentials (for example over a field), to arbitrary
+bounded finite projective complexes over an arbitrary ring.
 
 ## Scope
 
@@ -63,53 +68,52 @@ noncomputable section
 
 universe u v w
 
-/-! ### Negating degrees -/
+/- Names: `copies D` is the direct sum `B = ∐ₙ D` with inclusions `copyInj D n = jₙ`;
+`telescopeShift e = S`, `telescopeDiff e = F = 1 - S`, `telescopeFold e = β` and
+`telescopeLeftInverse e = L`. -/
+
+/-! ### Negating degrees
+
+On objects and maps this is Mathlib's `ChainComplex.cochainComplexEquivalence`, whose unit gives
+`negNegIso`; only the transport of chain homotopies is added here. The open Book PR #1899
+(`ChainComplexMappingGroups`) has the same negation as `negToCochain` with its homotopy transport
+`negToCochainHomotopy`. Consolidation plan: once #1899 lands, rebase both on Mathlib's
+equivalence and keep one homotopy transport, with `chainToCochainHomotopy` and
+`cochainToChainHomotopy` as thin wrappers. -/
 
 section Reindex
 
 variable {A : Type u} [Category.{v} A] [Preadditive A]
 
-/-- A chain complex as a cochain complex, `n ↦ X_{-n}`. -/
-@[simps]
-def chainToCochain (X : ChainComplex A ℤ) : CochainComplex A ℤ where
-  X n := X.X (-n)
-  d i j := X.d (-i) (-j)
-  shape i j h := X.shape _ _ (by simp at h ⊢; omega)
-  d_comp_d' _ _ _ _ _ := X.d_comp_d _ _ _
+/-- A chain complex as a cochain complex, `n ↦ X_{-n}` (Mathlib's equivalence). -/
+abbrev chainToCochain (X : ChainComplex A ℤ) : CochainComplex A ℤ :=
+  (ChainComplex.cochainComplexEquivalence A).functor.obj X
 
-/-- A cochain complex as a chain complex, `n ↦ Y^{-n}`. -/
-@[simps]
-def cochainToChain (Y : CochainComplex A ℤ) : ChainComplex A ℤ where
-  X n := Y.X (-n)
-  d i j := Y.d (-i) (-j)
-  shape i j h := Y.shape _ _ (by simp at h ⊢; omega)
-  d_comp_d' _ _ _ _ _ := Y.d_comp_d _ _ _
+/-- A cochain complex as a chain complex, `n ↦ Y^{-n}` (Mathlib's inverse equivalence). -/
+abbrev cochainToChain (Y : CochainComplex A ℤ) : ChainComplex A ℤ :=
+  (ChainComplex.cochainComplexEquivalence A).inverse.obj Y
 
 /-- Negating degrees of a chain map. -/
-@[simps]
-def chainToCochainMap {X Y : ChainComplex A ℤ} (f : X ⟶ Y) :
-    chainToCochain X ⟶ chainToCochain Y where
-  f n := f.f (-n)
-  comm' i j _ := f.comm (-i) (-j)
+abbrev chainToCochainMap {X Y : ChainComplex A ℤ} (f : X ⟶ Y) :
+    chainToCochain X ⟶ chainToCochain Y :=
+  (ChainComplex.cochainComplexEquivalence A).functor.map f
 
 /-- Negating degrees of a cochain map. -/
-@[simps]
-def cochainToChainMap {X Y : CochainComplex A ℤ} (f : X ⟶ Y) :
-    cochainToChain X ⟶ cochainToChain Y where
-  f n := f.f (-n)
-  comm' i j _ := f.comm (-i) (-j)
+abbrev cochainToChainMap {X Y : CochainComplex A ℤ} (f : X ⟶ Y) :
+    cochainToChain X ⟶ cochainToChain Y :=
+  (ChainComplex.cochainComplexEquivalence A).inverse.map f
 
 theorem chainToCochainMap_comp {X Y Z : ChainComplex A ℤ} (f : X ⟶ Y) (g : Y ⟶ Z) :
-    chainToCochainMap (f ≫ g) = chainToCochainMap f ≫ chainToCochainMap g := by
-  ext; rfl
+    chainToCochainMap (f ≫ g) = chainToCochainMap f ≫ chainToCochainMap g :=
+  CategoryTheory.Functor.map_comp _ _ _
 
 theorem cochainToChainMap_comp {X Y Z : CochainComplex A ℤ} (f : X ⟶ Y) (g : Y ⟶ Z) :
-    cochainToChainMap (f ≫ g) = cochainToChainMap f ≫ cochainToChainMap g := by
-  ext; rfl
+    cochainToChainMap (f ≫ g) = cochainToChainMap f ≫ cochainToChainMap g :=
+  CategoryTheory.Functor.map_comp _ _ _
 
 theorem cochainToChainMap_id (X : CochainComplex A ℤ) :
-    cochainToChainMap (𝟙 X) = 𝟙 (cochainToChain X) := by
-  ext; rfl
+    cochainToChainMap (𝟙 X) = 𝟙 (cochainToChain X) :=
+  CategoryTheory.Functor.map_id _ _
 
 /-- Negating degrees of a chain homotopy. -/
 def chainToCochainHomotopy {X Y : ChainComplex A ℤ} {f g : X ⟶ Y} (H : Homotopy f g) :
@@ -143,23 +147,18 @@ def cochainToChainHomotopy {X Y : CochainComplex A ℤ} {f g : X ⟶ Y} (H : Hom
       prevD_eq k (show (ComplexShape.down ℤ).Rel (i + 1) i by simp)]
     exact hc
 
-theorem XIsoOfEq_hom_naturality {X Y : ChainComplex A ℤ} (f : X ⟶ Y) {m n : ℤ} (h : m = n) :
-    (X.XIsoOfEq h).hom ≫ f.f n = f.f m ≫ (Y.XIsoOfEq h).hom := by
-  subst h; simp
-
-/-- Negating degrees twice is isomorphic to the identity. -/
+/-- Negating degrees twice is isomorphic to the identity: the inverse of the unit of Mathlib's
+equivalence. -/
 def negNegIso (X : ChainComplex A ℤ) : cochainToChain (chainToCochain X) ≅ X :=
-  HomologicalComplex.Hom.isoOfComponents
-    (fun n => (X.XIsoOfEq (neg_neg n) : (cochainToChain (chainToCochain X)).X n ≅ X.X n)) (by
-      intro i j _
-      exact (XIsoOfEq_hom_comp_d X (neg_neg i) j).trans
-        (d_comp_XIsoOfEq_hom X (neg_neg j) (-(-i))).symm)
+  ((ChainComplex.cochainComplexEquivalence A).unitIso.app X).symm
 
 theorem negNegIso_naturality {X Y : ChainComplex A ℤ} (f : X ⟶ Y) :
     (negNegIso X).inv ≫ cochainToChainMap (chainToCochainMap f) ≫ (negNegIso Y).hom = f := by
-  rw [Iso.inv_comp_eq]
-  ext n
-  exact (XIsoOfEq_hom_naturality f (neg_neg n)).symm
+  have := (ChainComplex.cochainComplexEquivalence A).unitIso.hom.naturality f
+  simp only [Functor.id_map, Functor.comp_map] at this
+  simp only [negNegIso, Iso.symm_inv, Iso.symm_hom, Iso.app_hom, Iso.app_inv,
+    cochainToChainMap, chainToCochainMap, ← Category.assoc, ← this]
+  simp
 
 end Reindex
 
@@ -170,30 +169,31 @@ section Telescope
 variable {A : Type u} [Category.{v} A] [Preadditive A] [HasCoproductsOfShape ℕ A]
 
 /-- The countable direct sum `B = ∐ₙ D`. -/
-abbrev B (D : CochainComplex A ℤ) : CochainComplex A ℤ := ∐ (fun _ : ℕ => D)
+abbrev copies (D : CochainComplex A ℤ) : CochainComplex A ℤ := ∐ (fun _ : ℕ => D)
 
 /-- The inclusion of the `n`-th summand. -/
-abbrev j (D : CochainComplex A ℤ) (n : ℕ) : D ⟶ B D := Sigma.ι (fun _ : ℕ => D) n
+abbrev copyInj (D : CochainComplex A ℤ) (n : ℕ) : D ⟶ copies D := Sigma.ι (fun _ : ℕ => D) n
 
 /-- In each degree, `B` is the coproduct of the terms of `D`. -/
 def evCofan (D : CochainComplex A ℤ) (p : ℤ) :
-    IsColimit (Cofan.mk ((B D).X p) (fun n => (j D n).f p)) :=
+    IsColimit (Cofan.mk ((copies D).X p) (fun n => (copyInj D n).f p)) :=
   isColimitOfHasCoproductOfPreservesColimit (HomologicalComplex.eval A (ComplexShape.up ℤ) p)
     (fun _ : ℕ => D)
 
-theorem j_desc (D : CochainComplex A ℤ) (p : ℤ) {Y : A} (k : ℕ → (D.X p ⟶ Y)) (n : ℕ) :
-    (j D n).f p ≫ Cofan.IsColimit.desc (evCofan D p) k = k n :=
+theorem copyInj_desc (D : CochainComplex A ℤ) (p : ℤ) {Y : A} (k : ℕ → (D.X p ⟶ Y)) (n : ℕ) :
+    (copyInj D n).f p ≫ Cofan.IsColimit.desc (evCofan D p) k = k n :=
   Cofan.IsColimit.fac (evCofan D p) k n
 
 /-- Homotopies on all summands of `B` assemble to a homotopy on `B`. -/
 def assembleHomotopy (D : CochainComplex A ℤ) {Y : CochainComplex A ℤ}
-    {a b : B D ⟶ Y} (k : ∀ n, Homotopy (j D n ≫ a) (j D n ≫ b)) : Homotopy a b where
+    {a b : copies D ⟶ Y} (k : ∀ n, Homotopy (copyInj D n ≫ a) (copyInj D n ≫ b)) :
+    Homotopy a b where
   hom p q := Cofan.IsColimit.desc (evCofan D p) (fun n => (k n).hom p q)
   zero p q hpq := by
     apply Cofan.IsColimit.hom_ext (evCofan D p)
     intro n
     simp only [cofan_mk_inj, comp_zero]
-    rw [j_desc]
+    rw [copyInj_desc]
     exact (k n).zero p q hpq
   comm p := by
     apply Cofan.IsColimit.hom_ext (evCofan D p)
@@ -204,130 +204,143 @@ def assembleHomotopy (D : CochainComplex A ℤ) {Y : CochainComplex A ℤ}
     rw [dNext_eq _ h₁, prevD_eq _ h₂] at hn
     rw [dNext_eq _ h₁, prevD_eq _ h₂]
     simp only [cofan_mk_inj, Preadditive.comp_add]
-    rw [Hom.comm_assoc, j_desc, ← Category.assoc ((j D n).f p), j_desc]
+    rw [Hom.comm_assoc, copyInj_desc, ← Category.assoc ((copyInj D n).f p), copyInj_desc]
     simpa only [comp_f] using hn
 
 /-- The quotient functor to the homotopy category. -/
-abbrev Q : CochainComplex A ℤ ⥤ HomotopyCategory A (ComplexShape.up ℤ) :=
+abbrev homotopyQuotient : CochainComplex A ℤ ⥤ HomotopyCategory A (ComplexShape.up ℤ) :=
   HomotopyCategory.quotient A (ComplexShape.up ℤ)
 
 /-- The inclusions of the summands of `B` are jointly epimorphic in the homotopy category. -/
-theorem jointly_epi (D : CochainComplex A ℤ) {Y : CochainComplex A ℤ} {a b : B D ⟶ Y}
-    (h : ∀ n, Q.map (j D n ≫ a) = Q.map (j D n ≫ b)) : Q.map a = Q.map b :=
+theorem jointly_epi (D : CochainComplex A ℤ) {Y : CochainComplex A ℤ} {a b : copies D ⟶ Y}
+    (h : ∀ n, homotopyQuotient.map (copyInj D n ≫ a) = homotopyQuotient.map (copyInj D n ≫ b)) :
+    homotopyQuotient.map a = homotopyQuotient.map b :=
   HomotopyCategory.eq_of_homotopy _ _
     (assembleHomotopy D (fun n => HomotopyCategory.homotopyOfEq _ _ (h n)))
 
 variable {D : CochainComplex A ℤ} (e : D ⟶ D)
 
 /-- The shift `S jₙ = e jₙ₊₁`. -/
-def shift : B D ⟶ B D := Sigma.desc (fun n => e ≫ j D (n + 1))
+def telescopeShift : copies D ⟶ copies D := Sigma.desc (fun n => e ≫ copyInj D (n + 1))
 
 /-- The telescope difference `F = 1 - S`. -/
-def F : B D ⟶ B D := 𝟙 _ - shift e
+def telescopeDiff : copies D ⟶ copies D := 𝟙 _ - telescopeShift e
 
 /-- The map `β jₙ = e`. -/
-def beta : B D ⟶ D := Sigma.desc (fun _ : ℕ => e)
+def telescopeFold : copies D ⟶ D := Sigma.desc (fun _ : ℕ => e)
 
 /-- `L jₙ = (1 - e) jₙ - ∑_{k < n} e jₖ`, a left inverse of `F` up to homotopy. -/
-def leftInverse : B D ⟶ B D :=
-  Sigma.desc (fun n => (𝟙 D - e) ≫ j D n - ∑ k ∈ Finset.range n, e ≫ j D k)
+def telescopeLeftInverse : copies D ⟶ copies D :=
+  Sigma.desc (fun n => (𝟙 D - e) ≫ copyInj D n - ∑ k ∈ Finset.range n, e ≫ copyInj D k)
 
-theorem j_F (n : ℕ) : j D n ≫ F e = j D n - e ≫ j D (n + 1) := by
-  simp [F, shift, Preadditive.comp_sub]
+theorem copyInj_telescopeDiff (n : ℕ) :
+    copyInj D n ≫ telescopeDiff e = copyInj D n - e ≫ copyInj D (n + 1) := by
+  simp [telescopeDiff, telescopeShift, Preadditive.comp_sub]
 
-theorem j_beta (n : ℕ) : j D n ≫ beta e = e := by
-  simp [beta]
+theorem copyInj_telescopeFold (n : ℕ) : copyInj D n ≫ telescopeFold e = e := by
+  simp [telescopeFold]
 
-theorem j_leftInverse (n : ℕ) :
-    j D n ≫ leftInverse e = (𝟙 D - e) ≫ j D n - ∑ k ∈ Finset.range n, e ≫ j D k := by
-  simp [leftInverse]
+theorem copyInj_telescopeLeftInverse (n : ℕ) :
+    copyInj D n ≫ telescopeLeftInverse e =
+      (𝟙 D - e) ≫ copyInj D n - ∑ k ∈ Finset.range n, e ≫ copyInj D k := by
+  simp [telescopeLeftInverse]
 
 variable [HasBinaryBiproducts A] {e}
 
 omit [HasBinaryBiproducts A] in
 /-- In the homotopy category, `L` is a left inverse of `F`. -/
-theorem F_leftInverse (h : Homotopy (e ≫ e) e) :
-    Q.map (F e) ≫ Q.map (leftInverse e) = 𝟙 _ := by
-  have he : Q.map e ≫ Q.map e = Q.map e := by
-    rw [← Q.map_comp]; exact HomotopyCategory.eq_of_homotopy _ _ h
-  rw [← Q.map_comp, ← Q.map_id]
+theorem telescopeDiff_leftInverse (h : Homotopy (e ≫ e) e) :
+    homotopyQuotient.map (telescopeDiff e) ≫ homotopyQuotient.map (telescopeLeftInverse e) =
+      𝟙 _ := by
+  have he : homotopyQuotient.map e ≫ homotopyQuotient.map e = homotopyQuotient.map e := by
+    rw [← homotopyQuotient.map_comp]; exact HomotopyCategory.eq_of_homotopy _ _ h
+  rw [← homotopyQuotient.map_comp, ← homotopyQuotient.map_id]
   apply jointly_epi
   intro n
-  rw [← Category.assoc, j_F, Preadditive.sub_comp, Category.assoc, j_leftInverse,
-    j_leftInverse, Category.comp_id]
+  rw [← Category.assoc, copyInj_telescopeDiff, Preadditive.sub_comp, Category.assoc,
+    copyInj_telescopeLeftInverse, copyInj_telescopeLeftInverse, Category.comp_id]
   simp only [Finset.sum_range_succ, Functor.map_sub, Functor.map_add, Functor.map_comp,
     Functor.map_sum, Preadditive.comp_sub, Preadditive.sub_comp,
     Preadditive.comp_add, Preadditive.comp_sum, Category.id_comp, ← Category.assoc, he]
   abel
 
 /-- The supplied homotopies `e - e² ≃ 0`, assembled into `F ≫ β ≃ 0`. -/
-def betaHomotopy (h : Homotopy (e ≫ e) e) : Homotopy (F e ≫ beta e) 0 :=
+def telescopeFoldHomotopy (h : Homotopy (e ≫ e) e) :
+    Homotopy (telescopeDiff e ≫ telescopeFold e) 0 :=
   assembleHomotopy D (fun n =>
-    (Homotopy.ofEq (by rw [← Category.assoc, j_F, Preadditive.sub_comp, Category.assoc,
-      j_beta, j_beta])).trans
+    (Homotopy.ofEq (by rw [← Category.assoc, copyInj_telescopeDiff, Preadditive.sub_comp,
+      Category.assoc, copyInj_telescopeFold, copyInj_telescopeFold])).trans
       ((Homotopy.equivSubZero h.symm).trans (Homotopy.ofEq (comp_zero).symm)))
 
 /-- The telescope: the mapping cone of `F`. -/
-abbrev telescope (_ : Homotopy (e ≫ e) e) : CochainComplex A ℤ := CochainComplex.mappingCone (F e)
+abbrev telescope (_ : Homotopy (e ≫ e) e) : CochainComplex A ℤ :=
+  CochainComplex.mappingCone (telescopeDiff e)
 
 /-- The map `i : T ⟶ D` with `inr ≫ i = β`. -/
 def telescopeInclusion (h : Homotopy (e ≫ e) e) : telescope h ⟶ D :=
-  CochainComplex.mappingCone.desc (F e) (CochainComplex.HomComplex.Cochain.ofHomotopy
-    (betaHomotopy h)) (beta e) (by simp)
+  CochainComplex.mappingCone.desc (telescopeDiff e) (CochainComplex.HomComplex.Cochain.ofHomotopy
+    (telescopeFoldHomotopy h)) (telescopeFold e) (by simp)
 
 /-- The map `r = j₀ ≫ inr : D ⟶ T`. -/
 def telescopeRetraction (h : Homotopy (e ≫ e) e) : D ⟶ telescope h :=
-  j D 0 ≫ CochainComplex.mappingCone.inr (F e)
+  copyInj D 0 ≫ CochainComplex.mappingCone.inr (telescopeDiff e)
 
 /-- The composite `D ⟶ T ⟶ D` is the original `e`, on the nose. -/
 theorem telescope_r_i (h : Homotopy (e ≫ e) e) :
     telescopeRetraction h ≫ telescopeInclusion h = e := by
-  simp [telescopeRetraction, telescopeInclusion, j_beta]
+  simp [telescopeRetraction, telescopeInclusion, copyInj_telescopeFold]
 
 variable [HasZeroObject A]
 
 /-- The composite `T ⟶ D ⟶ T` is the identity in the homotopy category. -/
 theorem telescope_i_r (h : Homotopy (e ≫ e) e) :
-    Q.map (telescopeInclusion h ≫ telescopeRetraction h) = 𝟙 _ := by
+    homotopyQuotient.map (telescopeInclusion h ≫ telescopeRetraction h) = 𝟙 _ := by
+  let Q : CochainComplex A ℤ ⥤ HomotopyCategory A (ComplexShape.up ℤ) := homotopyQuotient
+  change Q.map _ = _
   have he : Q.map e ≫ Q.map e = Q.map e := by
     rw [← Q.map_comp]; exact HomotopyCategory.eq_of_homotopy _ _ h
-  let p := CochainComplex.mappingCone.inr (F e)
-  have hT := HomotopyCategory.mappingCone_triangleh_distinguished (F e)
-  have : Mono (Q.map (F e)) := by
-    have : IsSplitMono (Q.map (F e)) := IsSplitMono.mk' ⟨_, F_leftInverse h⟩
+  let p := CochainComplex.mappingCone.inr (telescopeDiff e)
+  have hT := HomotopyCategory.mappingCone_triangleh_distinguished (telescopeDiff e)
+  have : Mono (Q.map (telescopeDiff e)) := by
+    have : IsSplitMono (Q.map (telescopeDiff e)) :=
+      IsSplitMono.mk' ⟨_, telescopeDiff_leftInverse h⟩
     infer_instance
   have : Epi (Q.map p) :=
     Pretriangulated.Triangle.epi₂ _ hT
       (Pretriangulated.Triangle.mor₃_eq_zero_of_mono₁ _ hT (by exact this))
-  have hFp : Q.map (F e) ≫ Q.map p = 0 :=
+  have hFp : Q.map (telescopeDiff e) ≫ Q.map p = 0 :=
     Pretriangulated.comp_distTriang_mor_zero₁₂ _ hT
   -- `aₙ = jₙ ≫ p` in the homotopy category.
-  have hstep (n : ℕ) : Q.map (j D n ≫ p) = Q.map e ≫ Q.map (j D (n + 1) ≫ p) := by
-    have hjF : Q.map (j D n) ≫ Q.map (F e) = Q.map (j D n) - Q.map e ≫ Q.map (j D (n + 1)) := by
-      rw [← Q.map_comp, j_F, Q.map_sub, Q.map_comp]
-    have h0 : (Q.map (j D n) - Q.map e ≫ Q.map (j D (n + 1))) ≫ Q.map p = 0 := by
+  have hstep (n : ℕ) :
+      Q.map (copyInj D n ≫ p) = Q.map e ≫ Q.map (copyInj D (n + 1) ≫ p) := by
+    have hjF : Q.map (copyInj D n) ≫ Q.map (telescopeDiff e) =
+        Q.map (copyInj D n) - Q.map e ≫ Q.map (copyInj D (n + 1)) := by
+      rw [← Q.map_comp, copyInj_telescopeDiff, Q.map_sub, Q.map_comp]
+    have h0 :
+        (Q.map (copyInj D n) - Q.map e ≫ Q.map (copyInj D (n + 1))) ≫ Q.map p = 0 := by
       rw [← hjF, Category.assoc, hFp, comp_zero]
     rw [Preadditive.sub_comp, sub_eq_zero, Category.assoc] at h0
     rw [Q.map_comp, Q.map_comp, h0]
-  have hfix (n : ℕ) : Q.map e ≫ Q.map (j D n ≫ p) = Q.map (j D n ≫ p) := by
+  have hfix (n : ℕ) : Q.map e ≫ Q.map (copyInj D n ≫ p) = Q.map (copyInj D n ≫ p) := by
     rw [hstep n, ← Category.assoc, he]
-  have hconst (n : ℕ) : Q.map (j D n ≫ p) = Q.map (j D 0 ≫ p) := by
+  have hconst (n : ℕ) : Q.map (copyInj D n ≫ p) = Q.map (copyInj D 0 ≫ p) := by
     induction n with
     | zero => rfl
     | succ n ih => rw [← ih, hstep n, hfix]
   rw [← cancel_epi (Q.map p), Category.comp_id, ← Q.map_comp]
   apply jointly_epi
   intro n
-  have hn : j D n ≫ p ≫ telescopeInclusion h ≫ telescopeRetraction h = e ≫ j D 0 ≫ p := by
+  have hn : copyInj D n ≫ p ≫ telescopeInclusion h ≫ telescopeRetraction h =
+      e ≫ copyInj D 0 ≫ p := by
     simp only [telescopeInclusion, telescopeRetraction, p,
       CochainComplex.mappingCone.inr_desc_assoc]
-    rw [← Category.assoc, j_beta]
+    rw [← Category.assoc, copyInj_telescopeFold]
   rw [hn, Q.map_comp, hfix, hconst n]
 
 /-- The actual homotopy `i ≫ r ≃ 𝟙`. -/
 def telescopeHomotopy (h : Homotopy (e ≫ e) e) :
     Homotopy (telescopeInclusion h ≫ telescopeRetraction h) (𝟙 _) :=
-  HomotopyCategory.homotopyOfEq _ _ (by rw [telescope_i_r, Q.map_id])
+  HomotopyCategory.homotopyOfEq _ _ (by rw [telescope_i_r, homotopyQuotient.map_id])
 
 end Telescope
 
@@ -352,32 +365,33 @@ theorem isZero_coproduct {ι : Type} (Z : ι → ModuleCat.{v} R) (h : ∀ i, Is
 variable {D : CochainComplex (ModuleCat.{v} R) ℤ}
 
 /-- The terms of `B` are coproducts of the terms of `D`. -/
-def bXIso (D : CochainComplex (ModuleCat.{v} R) ℤ) (p : ℤ) :
-    (B D).X p ≅ ∐ (fun _ : ℕ => D.X p) :=
+def copiesXIso (D : CochainComplex (ModuleCat.{v} R) ℤ) (p : ℤ) :
+    (copies D).X p ≅ ∐ (fun _ : ℕ => D.X p) :=
   PreservesCoproduct.iso (HomologicalComplex.eval _ (ComplexShape.up ℤ) p) (fun _ : ℕ => D)
 
-theorem projective_B (hD : ∀ p, Module.Projective R (D.X p)) (p : ℤ) :
-    Module.Projective R ((B D).X p) := by
+theorem projective_copies (hD : ∀ p, Module.Projective R (D.X p)) (p : ℤ) :
+    Module.Projective R ((copies D).X p) := by
   have := hD p
   have := projective_coproduct (fun _ : ℕ => D.X p)
-  exact FiniteDominationCancellation.projective_of_iso (bXIso D p).symm
+  exact FiniteDominationCancellation.projective_of_iso (copiesXIso D p).symm
 
-theorem isZero_B {p : ℤ} (hD : IsZero (D.X p)) : IsZero ((B D).X p) :=
-  (isZero_coproduct _ (fun _ => hD)).of_iso (bXIso D p)
+theorem isZero_copies {p : ℤ} (hD : IsZero (D.X p)) : IsZero ((copies D).X p) :=
+  (isZero_coproduct _ (fun _ => hD)).of_iso (copiesXIso D p)
 
 variable {e : D ⟶ D}
 
 theorem projective_telescope (h : Homotopy (e ≫ e) e) (hD : ∀ p, Module.Projective R (D.X p))
     (p : ℤ) : Module.Projective R ((telescope h).X p) := by
-  have := projective_B hD (p + 1)
-  have := projective_B hD p
-  have := FiniteDominationCancellation.projective_biprod ((B D).X (p + 1)) ((B D).X p)
+  have := projective_copies hD (p + 1)
+  have := projective_copies hD p
+  have := FiniteDominationCancellation.projective_biprod ((copies D).X (p + 1)) ((copies D).X p)
   exact FiniteDominationCancellation.projective_of_iso
-    (homotopyCofiber.XIsoBiprod (F e) p (p + 1) rfl).symm
+    (homotopyCofiber.XIsoBiprod (telescopeDiff e) p (p + 1) rfl).symm
 
 theorem isZero_telescope (h : Homotopy (e ≫ e) e) {p : ℤ} (h₁ : IsZero (D.X (p + 1)))
     (h₂ : IsZero (D.X p)) : IsZero ((telescope h).X p) :=
-  (CochainComplex.mappingCone.isZero_X_iff (F e) p).2 ⟨isZero_B h₁, isZero_B h₂⟩
+  (CochainComplex.mappingCone.isZero_X_iff (telescopeDiff e) p).2
+    ⟨isZero_copies h₁, isZero_copies h₂⟩
 
 end ModuleTerms
 
@@ -394,7 +408,7 @@ over an arbitrary ring, supported in `[l, M]`, and let `e : D ⟶ D` be a chain 
 homotopy `e ≫ e ≃ e`. Then `e` splits up to homotopy through a chain complex of finite
 projective modules supported in `[l, M + 1]`: `r ≫ i ≃ e` and `i ≫ r ≃ 𝟙`. -/
 def finiteSplitOfHomotopyIdempotent {D : ChainComplex (ModuleCat.{v} R) ℤ} {l M : ℤ}
-    (hlM : l ≤ M) (hSupport : Supported D l M)
+    (hSupport : Supported D l M)
     (hDFinite : ∀ j, Module.Finite R (D.X j))
     (hDProjective : ∀ j, Module.Projective R (D.X j))
     (e : D ⟶ D) (h : Homotopy (e ≫ e) e) : FiniteIdempotentSplit e l (M + 1) :=
@@ -413,8 +427,12 @@ def finiteSplitOfHomotopyIdempotent {D : ChainComplex (ModuleCat.{v} R) ℤ} {l 
       rw [← cochainToChainMap_comp])).trans
       ((cochainToChainHomotopy (telescopeHomotopy h')).trans
         (Homotopy.ofEq (cochainToChainMap_id _)))
-  finiteSplitOfSplitting (by omega) e r i (Homotopy.ofEq hri) hir
-    (fun n hn => isZero_telescope h' (hSupport _ (by omega)) (hSupport _ (by omega)))
+  finiteSplitOfSplitting e r i (Homotopy.ofEq hri) hir
+    (fun n hn => isZero_telescope h'
+      (hSupport _ (by simp only [ComplexShape.embeddingUpIntDownInt_f,
+        ComplexShape.embeddingDownIntUpInt_f]; omega))
+      (hSupport _ (by simp only [ComplexShape.embeddingUpIntDownInt_f,
+        ComplexShape.embeddingDownIntUpInt_f]; omega)))
     (fun n => projective_telescope h' (fun p => hDProjective (-p)) (-n))
     hDFinite hDProjective
 
@@ -428,7 +446,7 @@ theorem exists_finiteFreeSplit_of_homotopyIdempotent {R : Type u} [CommRing R]
     (hStablyFree : ∀ (N : ModuleCat.{u} R), Module.Finite R N → Module.Projective R N →
       Module.IsStablyFree R N)
     {D : ChainComplex (ModuleCat.{u} R) ℤ} {l M : ℤ}
-    (hlM : l ≤ M) (hSupport : Supported D l M)
+    (hSupport : Supported D l M)
     (hDFinite : ∀ j, Module.Finite R (D.X j))
     (hDProjective : ∀ j, Module.Projective R (D.X j))
     (e : D ⟶ D) (h : Homotopy (e ≫ e) e) :
@@ -436,22 +454,22 @@ theorem exists_finiteFreeSplit_of_homotopyIdempotent {R : Type u} [CommRing R]
       (∀ j, Module.Finite R (L.X j) ∧ Module.Free R (L.X j)) ∧
       (∀ j, j < l - 1 ∨ M + 1 < j → IsZero (L.X j)) ∧
       Nonempty (Homotopy (r ≫ i) e) ∧ Nonempty (Homotopy (i ≫ r) (𝟙 L)) := by
-  let S := finiteSplitOfHomotopyIdempotent hlM hSupport hDFinite hDProjective e h
+  let S := finiteSplitOfHomotopyIdempotent hSupport hDFinite hDProjective e h
   have := S.termFinite
   have : ∀ j, Module.IsStablyFree R (S.obj.X j) :=
     fun j => hStablyFree _ (S.termFinite j) (S.termProjective j)
-  obtain ⟨L, F, hL, hBdd, -⟩ := FreeDiskReplacement.exists_bounded_free_replacement S.obj l (M + 1)
+  obtain ⟨L, Φ, hL, hBdd, -⟩ := FreeDiskReplacement.exists_bounded_free_replacement S.obj l (M + 1)
     (fun j hj => ModuleCat.subsingleton_of_isZero (S.support j hj))
-  refine ⟨L, S.retractMap ≫ F.hom, F.inv ≫ S.includeMap, hL,
+  refine ⟨L, S.retractMap ≫ Φ.hom, Φ.inv ≫ S.includeMap, hL,
     fun j hj => @ModuleCat.isZero_of_subsingleton _ _ _ (hBdd j hj), ⟨?_⟩, ⟨?_⟩⟩
-  · have h' : Homotopy ((S.retractMap ≫ F.hom) ≫ (F.inv ≫ S.includeMap))
+  · have h' : Homotopy ((S.retractMap ≫ Φ.hom) ≫ (Φ.inv ≫ S.includeMap))
         (S.retractMap ≫ S.includeMap) := by
-      simpa [Category.assoc] using (F.homotopyHomInvId.compLeft S.retractMap).compRight
+      simpa [Category.assoc] using (Φ.homotopyHomInvId.compLeft S.retractMap).compRight
         S.includeMap
     exact h'.trans S.originalHomotopy
-  · have h' : Homotopy ((F.inv ≫ S.includeMap) ≫ (S.retractMap ≫ F.hom)) (F.inv ≫ F.hom) := by
-      simpa [Category.assoc] using (S.splitHomotopy.compLeft F.inv).compRight F.hom
-    exact h'.trans F.homotopyInvHomId
+  · have h' : Homotopy ((Φ.inv ≫ S.includeMap) ≫ (S.retractMap ≫ Φ.hom)) (Φ.inv ≫ Φ.hom) := by
+      simpa [Category.assoc] using (S.splitHomotopy.compLeft Φ.inv).compRight Φ.hom
+    exact h'.trans Φ.homotopyInvHomId
 
 end Main
 

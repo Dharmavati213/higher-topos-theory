@@ -5,7 +5,9 @@ import HigherToposTheory.Chapter4.HomotopyIdempotentTelescope
 /-!
 # A non-strict homotopy idempotent on a complex with nonsplit differential
 
-The acceptance control of Hub #4096. Over `ℤ`, take two copies of `ℤ —2→ ℤ` in degrees `1 → 0`,
+The acceptance control of Hub #4096, taken from Yonoha's acceptance criteria in the
+[issue body](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/4096).
+Over `ℤ`, take two copies of `ℤ —2→ ℤ` in degrees `1 → 0`,
 so every term is `ℤ²` and the differential is `2`, which has no inner inverse over `ℤ`. Let `e`
 act by `diag(3, 2)` in each degree. Then `e² - e = diag(6, 2) = dH + Hd` for the homotopy
 `H = diag(3, 1)` from degree `0` to degree `1`.
@@ -14,8 +16,12 @@ act by `diag(3, 2)` in each degree. Then `e² - e = diag(6, 2) = dH + Hd` for th
 * `e` is neither null-homotopic nor homotopic to the identity, because `3` and `1 - 2` are odd
   (`e_not_nullHomotopic`, `e_not_homotopic_id`); on `H₀ = (ℤ/2)²` it is the projection onto the
   first summand;
-* `finiteSplitOfHomotopyIdempotent` applies, and any splitting of `e` through a complex has a
-  nonzero term (`split_nontrivial`).
+* `finiteSplitOfHomotopyIdempotent` applies, and the complex of any splitting of `e` is not
+  contractible (`split_not_contractible`), in particular not zero (`split_nontrivial`);
+* one degree cancellation on the nonzero finite `V = D₀ ⊕ D₋₁ ≅ ℤ²`, for the identity domination
+  of `D` by itself: `cancelledDegreeZeroIso` identifies the cancelled degree-zero term with `ℤ²`,
+  and the element `(1, 0)` sits in `D₀ ⊕ V` with first coordinate `(-1, 0)`
+  (`cancelledDegreeZero_coord`, `cancelledDegreeZero_moving`).
 -/
 
 open CategoryTheory CategoryTheory.Limits HomologicalComplex
@@ -141,9 +147,19 @@ theorem supported_D : Supported D 0 1 := by
 
 /-- The splitting through a bounded complex of finite projective `ℤ`-modules exists. -/
 theorem nonempty_split : Nonempty (FiniteIdempotentSplit e 0 (1 + 1)) :=
-  ⟨finiteSplitOfHomotopyIdempotent (by norm_num) supported_D
+  ⟨finiteSplitOfHomotopyIdempotent supported_D
     (fun n => show Module.Finite ℤ (T n) from inferInstance)
     (fun n => show Module.Projective ℤ (T n) from inferInstance) e eHomotopy⟩
+
+/-- The complex of any splitting of `e` is not contractible: otherwise `e ≃ r ≫ i ≃ 0`. -/
+theorem split_not_contractible {l M : ℤ} (S : FiniteIdempotentSplit e l M) :
+    IsEmpty (Homotopy (𝟙 S.obj) 0) := by
+  refine ⟨fun K => e_not_nullHomotopic.false ?_⟩
+  have h1 : Homotopy (S.retractMap ≫ 𝟙 S.obj ≫ S.includeMap)
+      (S.retractMap ≫ 0 ≫ S.includeMap) :=
+    (K.compRight S.includeMap).compLeft S.retractMap
+  exact S.originalHomotopy.symm.trans
+    ((Homotopy.ofEq (by simp)).trans (h1.trans (Homotopy.ofEq (by simp))))
 
 /-- Every splitting of `e` has a nonzero term. -/
 theorem split_nontrivial {l M : ℤ} (S : FiniteIdempotentSplit e l M) :
@@ -153,5 +169,34 @@ theorem split_nontrivial {l M : ℤ} (S : FiniteIdempotentSplit e l M) :
     ext n : 1
     rw [comp_f, (hz n).eq_of_tgt (S.retractMap.f n) 0, zero_comp, zero_f]
   exact e_not_nullHomotopic.false (S.originalHomotopy.symm.trans (Homotopy.ofEq h0))
+
+/-! ### One cancellation step on a nonzero finite `V` -/
+
+/-- The identity domination of `D` by itself, with the zero homotopy. -/
+noncomputable def idDomination : Homotopy (𝟙 D) (𝟙 D ≫ 𝟙 D) := Homotopy.ofEq (by simp)
+
+/-- Cancelling degree `0` of the identity domination: the new term is `V = D₀ ⊕ D₋₁ ≅ D₀ = ℤ²`. -/
+noncomputable def cancelledDegreeZeroIso :
+    (cancelledDominationComplex (𝟙 D) (𝟙 D) idDomination 0).X 0 ≅ D.X 0 :=
+  cancelledDominationLower (𝟙 D) (𝟙 D) idDomination 0 ≪≫
+    biprodLeftIsoOfRightZero (supported_D (0 - 1) (by omega))
+
+/-- In `D₀ ⊕ V`, an element `x` of `ℤ²` sits with first coordinate `-x`. -/
+theorem cancelledDegreeZero_coord :
+    cancelledDegreeZeroIso.inv ≫
+        (kerIncl (spotProjection 0 (domr (𝟙 D) idDomination 0 ≫ doms (𝟙 D) idDomination 0))).f 0 ≫
+          biprod.fst = -𝟙 (D.X 0) := by
+  have h : cancelledDegreeZeroIso.inv =
+      biprod.inl ≫ (cancelledDominationLower (𝟙 D) (𝟙 D) idDomination 0).inv := rfl
+  rw [h, Category.assoc, cancelledDominationLower_inv_kerIncl_assoc]
+  simp [domR, idDomination]
+
+/-- The moving element `(1, 0)`. -/
+theorem cancelledDegreeZero_moving :
+    ((cancelledDegreeZeroIso.inv ≫
+        (kerIncl (spotProjection 0 (domr (𝟙 D) idDomination 0 ≫ doms (𝟙 D) idDomination 0))).f 0 ≫
+          biprod.fst).hom (fun _ => (1, 0)) ⟨Or.inl rfl⟩) = (-1, 0) := by
+  rw [cancelledDegreeZero_coord]
+  rfl
 
 end HigherToposTheory.Examples.HomotopyIdempotentTelescope

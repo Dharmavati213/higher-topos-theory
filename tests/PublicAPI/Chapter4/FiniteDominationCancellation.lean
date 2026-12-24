@@ -19,6 +19,7 @@ example : List Lean.Name := [
   ``FiniteDominationCancellation.cancelDominationDegree,
   ``FiniteDominationCancellation.cancelledDominationLower,
   ``FiniteDominationCancellation.cancelledDominationOff,
+  ``FiniteDominationCancellation.cancelledDominationLower_inv_kerIncl,
   ``FiniteDominationCancellation.transferDomination,
   ``FiniteDominationCancellation.finiteTop,
   ``FiniteDominationCancellation.Supported,

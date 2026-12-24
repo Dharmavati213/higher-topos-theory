@@ -28,10 +28,14 @@ by adding the contractible disk on `V = D_m ⊕ C_{m-1}` and dividing out a *str
 elsewhere. At the top degree no disk is added: the homotopy equation there makes `C_M` a retract
 of a finite module (`finiteTop`).
 
-Following the sketch on
-[Hub #4096](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/4096)
-(the kernel receiver, disk, domination assembly and bounded iteration), with corrections made
-during elaboration.
+The kernel receiver, disk and domination step are adapted from
+[Yonoha's uncompiled draft](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/4096#issuecomment-8028563409),
+and the bounded iteration from
+[Yonoha's iteration draft](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/4096#issuecomment-8030390156),
+with corrections made during elaboration.
+
+This extends `HigherToposTheory.SplitHomotopyIdempotents` (Book #1632), which treats complexes
+with split differentials, to arbitrary bounded finite projective complexes.
 
 ## Main results
 
@@ -231,7 +235,7 @@ def cancelSplitSpot (hs : s ≫ W.d (m + 1) m ≫ r = 𝟙 M) :
 
 /-- In degree `m` the cancelled complex is the kernel of `r`. -/
 def cancelledLowerIso (hs : s ≫ W.d (m + 1) m ≫ r = 𝟙 M) :
-    (kerComplex (spotProjection m (r ≫ s))).X m ≅ kernel r := by
+    kernel ((spotProjection m (r ≫ s)).f m) ≅ kernel r := by
   let t := s ≫ W.d (m + 1) m
   have ht : t ≫ r = 𝟙 M := by simpa [t] using hs
   haveI : Mono t := ⟨fun {Z} f g e => by
@@ -241,6 +245,12 @@ def cancelledLowerIso (hs : s ≫ W.d (m + 1) m ≫ r = 𝟙 M) :
     rw [spot_f_m]
     simp [t]
   exact kernelIsoOfEq hex ≪≫ kernelCompMono r t
+
+theorem cancelledLowerIso_inv_ι (hs : s ≫ W.d (m + 1) m ≫ r = 𝟙 M) :
+    (cancelledLowerIso m r s hs).inv ≫ kernel.ι ((spotProjection m (r ≫ s)).f m) =
+      kernel.ι r := by
+  rw [cancelledLowerIso, Iso.trans_inv, Category.assoc, kernelIsoOfEq_inv_comp_ι,
+    kernelCompMono_inv, kernel.lift_ι]
 
 /-- In degree `m + 1` the cancelled complex is the kernel of `d ≫ r`. -/
 def cancelledUpperIso (hs : s ≫ W.d (m + 1) m ≫ r = 𝟙 M) :
@@ -411,6 +421,11 @@ def kerDescIdIso {M V : A} (R : V ⟶ M) : kernel (biprod.desc (𝟙 M) R) ≅ V
     · simp [q]
   · simp [q]
 
+omit [HasZeroObject A] in
+theorem kerDescIdIso_inv_ι {M V : A} (R : V ⟶ M) :
+    (kerDescIdIso R).inv ≫ kernel.ι (biprod.desc (𝟙 M) R) = biprod.lift (-R) (𝟙 V) := by
+  simp [kerDescIdIso]
+
 /-! ### One cancellation step for a homotopy domination -/
 
 section Domination
@@ -465,7 +480,7 @@ theorem domSpotSplit : doms a H m ≫ (W C D m).d (m + 1) m ≫ domr b H m = �
   simpa using domEquation a b H m
 
 /-- The complex obtained from `C` by making degree `m` equal to `V`. -/
-def cancelledDominationComplex : ChainComplex A ℤ :=
+abbrev cancelledDominationComplex : ChainComplex A ℤ :=
   kerComplex (spotProjection m (domr b H m ≫ doms a H m))
 
 /-- The cancellation step is a homotopy equivalence. -/
@@ -478,6 +493,22 @@ def cancelledDominationLower : (cancelledDominationComplex a b H m).X m ≅ V C 
   cancelledLowerIso m (domr b H m) (doms a H m) (domSpotSplit a b H m) ≪≫
     kerDescIdIso ((diskAt (V C D m) m m (Or.inl rfl)).hom ≫ domR b H m) ≪≫
     diskAt (V C D m) m m (Or.inl rfl)
+
+/-- The cancelled degree-`m` term `V` sits in `C_m ⊕ V` as `v ↦ (-R v, v)`. -/
+@[reassoc]
+theorem cancelledDominationLower_inv_kerIncl :
+    (cancelledDominationLower a b H m).inv ≫
+        (kerIncl (spotProjection m (domr b H m ≫ doms a H m))).f m =
+      biprod.lift (-domR b H m) (diskAt (V C D m) m m (Or.inl rfl)).inv := by
+  have e1 : (cancelledDominationLower a b H m).inv =
+      ((diskAt (V C D m) m m (Or.inl rfl)).inv ≫
+        (kerDescIdIso ((diskAt (V C D m) m m (Or.inl rfl)).hom ≫ domR b H m)).inv) ≫
+          (cancelledLowerIso m (domr b H m) (doms a H m) (domSpotSplit a b H m)).inv := rfl
+  have e2 : (kerIncl (spotProjection m (domr b H m ≫ doms a H m))).f m =
+      kernel.ι ((spotProjection m (domr b H m ≫ doms a H m)).f m) := rfl
+  rw [e1, e2]
+  erw [Category.assoc, cancelledLowerIso_inv_ι, Category.assoc, kerDescIdIso_inv_ι]
+  apply biprod.hom_ext <;> simp
 
 /-- A biproduct with a zero object. -/
 def biprodLeftIsoOfRightZero {X Y : A} (hY : IsZero Y) : X ⊞ Y ≅ X where
@@ -657,12 +688,13 @@ structure FiniteReplacement (C : ChainComplex (ModuleCat.{v} R) ℤ) (l M : ℤ)
 /-- **Finite domination.** A complex of projective modules supported in `[l, M]` and homotopy
 dominated by a complex of finite projective modules is homotopy equivalent to a complex supported
 in `[l, M]` with finite projective terms. -/
-def finiteDominationReplacement {C D : ChainComplex (ModuleCat.{v} R) ℤ} {l M : ℤ} (hlM : l ≤ M)
+def finiteDominationReplacement {C D : ChainComplex (ModuleCat.{v} R) ℤ} {l M : ℤ}
     (a : C ⟶ D) (b : D ⟶ C) (H : Homotopy (𝟙 C) (a ≫ b))
     (hSupport : Supported C l M) (hCProjective : ∀ i, Module.Projective R (C.X i))
     (hDFinite : ∀ i, Module.Finite R (D.X i))
     (hDProjective : ∀ i, Module.Projective R (D.X i)) :
     FiniteReplacement C l M :=
+  if hlM : l ≤ M then
   let n : ℕ := (M - l).toNat
   have he : l + (n : ℤ) = M := by omega
   let S := runStages a b H hSupport hCProjective hDFinite hDProjective n he.le
@@ -680,6 +712,12 @@ def finiteDominationReplacement {C D : ChainComplex (ModuleCat.{v} R) ℤ} {l M 
         exact finiteTop (S.equiv.inv ≫ a) (b ≫ S.equiv.hom) (transferDomination a b H S.equiv)
           i (S.support (i + 1) (Or.inr (by omega)))
       · exact finite_of_isZero (S.support i (Or.inr hi)) }
+  else
+  { obj := C
+    equiv := HomotopyEquiv.refl C
+    support := hSupport
+    termProjective := hCProjective
+    termFinite := fun i => finite_of_isZero (hSupport i (by omega)) }
 
 /-- A splitting of a homotopy idempotent `e` through a complex supported in `[l, M]` with finite
 projective terms, with both chain homotopies as data. -/
@@ -701,14 +739,14 @@ structure FiniteIdempotentSplit {D : ChainComplex (ModuleCat.{v} R) ℤ} (e : D 
 /-- A homotopy splitting of `e` through a bounded complex `T` of projective modules gives a
 splitting through a bounded complex of finite projective modules, supported in the same
 degrees. -/
-def finiteSplitOfSplitting {D T : ChainComplex (ModuleCat.{v} R) ℤ} {l M : ℤ} (hlM : l ≤ M)
+def finiteSplitOfSplitting {D T : ChainComplex (ModuleCat.{v} R) ℤ} {l M : ℤ}
     (e : D ⟶ D) (r : D ⟶ T) (i : T ⟶ D)
     (h₁ : Homotopy (r ≫ i) e) (h₂ : Homotopy (i ≫ r) (𝟙 T))
     (hSupport : Supported T l M) (hTProjective : ∀ j, Module.Projective R (T.X j))
     (hDFinite : ∀ j, Module.Finite R (D.X j))
     (hDProjective : ∀ j, Module.Projective R (D.X j)) :
     FiniteIdempotentSplit e l M :=
-  let P := finiteDominationReplacement hlM i r h₂.symm hSupport hTProjective hDFinite
+  let P := finiteDominationReplacement i r h₂.symm hSupport hTProjective hDFinite
     hDProjective
   { obj := P.obj
     support := P.support
