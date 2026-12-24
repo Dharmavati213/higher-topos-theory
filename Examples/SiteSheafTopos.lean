@@ -1,6 +1,7 @@
 module
 
 import HigherToposTheory.Chapter6.TopologicalLocalizations.SiteSheafTopos
+import HigherToposTheory.Chapter6.TopologicalLocalizations.SiteSheafToposPlus
 import HigherToposTheory.Chapter6.TopologicalLocalizations.SiteSheavesComparison
 import HigherToposTheory.Chapter6.GrothendieckSiteSheaves
 import HigherToposTheory.Chapter7.ReflectiveTopos
@@ -18,6 +19,10 @@ cover, every presheaf is a sheaf, and the inclusion `Shv(C) ⊆ P(C)` is an isom
 sets. Its inverse is a left exact left adjoint, so the hypothesis of
 `isTopologicalReflectiveSubcategory_and_isInfinityTopos_siteSheaves_of_isLeftExact` holds, and
 `Shv(C)` is a topological localization of `P(C)` and an ∞-topos.
+
+The covering monomorphisms are equivalences for the trivial topology, so the plus construction
+inverts them, and the inputs `PlusInvertsCoveringMonos`, `PlusUnitFactors` and `PlusFiller` of
+`HigherToposTheory.Chapter6.TopologicalLocalizations.SiteSheafToposPlus` hold.
 -/
 
 open CategoryTheory SSet HigherToposTheory
@@ -55,5 +60,28 @@ theorem trivial_isTopologicalReflectiveSubcategory_and_isInfinityTopos :
         (siteSheaves (trivialInfinityGrothendieckTopology C) : SSet.{u + 1}) :=
   isTopologicalReflectiveSubcategory_and_isInfinityTopos_siteSheaves_of_isLeftExact
     isLeftExactSheafification_trivial
+
+private theorem isMonomorphism_of_edge_eq {X : SSet.{u + 1}} [X.Quasicategory]
+    {a b a' b' : X _⦋0⦌} {f : X.Edge a b} {f' : X.Edge a' b'} (h : f.edge = f'.edge)
+    (hf : IsMonomorphism f) : IsMonomorphism f' := by
+  obtain rfl : a = a' := f.src_eq.symm.trans ((congrArg _ h).trans f'.src_eq)
+  obtain rfl : b = b' := f.tgt_eq.symm.trans ((congrArg _ h).trans f'.tgt_eq)
+  exact Edge.ext h ▸ hf
+
+/-- For the trivial topology, the plus construction inverts the covering monomorphisms. -/
+theorem plusInvertsCoveringMonos_trivial :
+    PlusInvertsCoveringMonos (trivialInfinityGrothendieckTopology C) := by
+  refine plusInvertsCoveringMonos_of_isEquivalenceEdge fun i hi ↦ ?_
+  obtain ⟨c, R, hR, rfl⟩ := hi
+  refine GrothendieckSiteSheaves.isEquivalenceEdge_of_mem_coveringSubobjectMaps_trivial
+    ⟨?_, c, R, hR, correspondsToSieve_monoOfSieve R⟩
+  exact isMonomorphism_of_edge_eq (f := Edge.mk' (SSet.yonedaEquiv (monoOfSieve R)))
+    (f' := edgeOfMap (monoOfSieve R)) rfl (isMonomorphism_monoOfSieve R)
+
+/-- For the trivial topology, the plus unit at each representable factors through `i†`. -/
+theorem plusUnitFactors_trivial :
+    PlusUnitFactors (trivialInfinityGrothendieckTopology C) :=
+  plusFiller_iff_plusUnitFactors.1
+    (plusFiller_of_plusInvertsCoveringMonos plusInvertsCoveringMonos_trivial)
 
 end HigherToposTheory.Examples.SiteSheafTopos
