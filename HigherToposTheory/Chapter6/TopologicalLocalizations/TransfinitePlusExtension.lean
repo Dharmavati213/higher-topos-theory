@@ -45,6 +45,9 @@ Main results:
   step (b) from `PlusSplitSpheres J`.
 - `isTopologicalReflectiveSubcategory_and_isInfinityTopos_siteSheaves_of_plusSplitSpheres`:
   HTT Proposition 6.2.2.7 from `PlusSplitSpheres J`.
+- `plusSplit_of_isIso_plus_map`, `plusSplitSpheres_of_plusInvertsHigherSpheres`, and the
+  corresponding form of HTT Proposition 6.2.2.7: `PlusSplitSpheres J` follows if `†` inverts the
+  arrows `sphereLiftArrow i (n + 1)` (`PlusInvertsHigherSpheres J`, not proved here).
 - Helpers on diagrams `[0, α] ⟶ X`: `coneLeg_nerveIicRightConeIso`, `stageEdge`,
   `homMk_stageEdge_comp`, `homMk_comp_homMk_of_triangle`, `exists_edge_of_triangle`.
 -/
@@ -313,6 +316,38 @@ theorem plusSplit_sphereLiftArrow_zero {i : (Δ[1] : SSet.{u + 1}) ⟶ presheave
   unfold sphereLiftArrow
   exact plusSplit_of_mem_coveringMonos J hi
 
+/-- An arrow inverted by the plus construction is plus-split: if `f† : A† ⟶ B†` is an isomorphism
+in the homotopy category, then `x = (f†)⁻¹ ∘ u_B` satisfies `x ∘ f ≃ (f†)⁻¹ ∘ f† ∘ u_A = u_A`. -/
+theorem plusSplit_of_isIso_plus_map {f : (Δ[1] : SSet.{u + 1}) ⟶ presheaves C}
+    (hf : IsIso (ho ((coveringEdge f).map (CoveringSievePlus.plus J)))) : PlusSplit J f := by
+  let : (presheaves C).Quasicategory := functorSimplicialSet_quasicategory _ _
+  obtain ⟨x, hx⟩ : ∃ x : Edge (edgeTarget f)
+      ((CoveringSievePlus.plus J).app (op ⦋0⦌) (edgeSource f)),
+      ho x = ho (CoveringSievePlus.plusUnitAt J (edgeTarget f)) ≫
+        inv (ho ((coveringEdge f).map (CoveringSievePlus.plus J))) :=
+    exists_edge_of_homotopyCategory_hom (ho (CoveringSievePlus.plusUnitAt J (edgeTarget f)) ≫
+      inv (ho ((coveringEdge f).map (CoveringSievePlus.plus J))))
+  refine ⟨x, ?_⟩
+  rw [hx, ← Category.assoc, plusUnitAt_naturality, Category.assoc, IsIso.hom_inv_id,
+    Category.comp_id]
+
+variable (J) in
+/-- **The plus construction inverts the higher sphere arrows.** For every covering monomorphism
+`i` and every `n`, `(sphereLiftArrow i (n + 1))†` is an isomorphism in the homotopy category of
+`P(C)`. Not proved here. -/
+@[expose] def PlusInvertsHigherSpheres : Prop :=
+  ∀ i ∈ coveringMonos J, ∀ n : ℕ,
+    IsIso (ho ((coveringEdge (sphereLiftArrow i (n + 1))).map (CoveringSievePlus.plus J)))
+
+/-- `PlusSplitSpheres J` follows from `PlusInvertsHigherSpheres J`: the case `n = 0` is HTT
+Remark 6.2.2.15, and the higher cases are `plusSplit_of_isIso_plus_map`. -/
+theorem plusSplitSpheres_of_plusInvertsHigherSpheres (h : PlusInvertsHigherSpheres J) :
+    PlusSplitSpheres J := by
+  intro i hi n
+  cases n with
+  | zero => exact plusSplit_sphereLiftArrow_zero J hi
+  | succ n => exact plusSplit_of_isIso_plus_map (h i hi n)
+
 /-- **Step (b) of HTT Proposition 6.2.2.7 from plus-split sphere arrows.** Let `κ` be a regular
 cardinal such that the sources of all arrows `sphereLiftArrow i n` (`i` a covering monomorphism)
 are `κ`-compact. If these arrows are plus-split, then the `κ`-th stage of every transfinite plus
@@ -358,6 +393,16 @@ theorem isTopologicalReflectiveSubcategory_and_isInfinityTopos_siteSheaves_of_pl
   let ⟨_, hκ⟩ := exists_plusIterationIsSheaf_of_plusSplitSpheres hS
   isTopologicalReflectiveSubcategory_and_isInfinityTopos_siteSheaves_of_isLeftExact
     (isLeftExactSheafification_of_plusIterationIsSheaf hκ)
+
+/-- **HTT Proposition 6.2.2.7 from the plus construction inverting the higher sphere arrows.** -/
+theorem
+    isTopologicalReflectiveSubcategory_and_isInfinityTopos_siteSheaves_of_plusInvertsHigherSpheres
+    (h : PlusInvertsHigherSpheres J) :
+    IsTopologicalReflectiveSubcategory.{u + 1, u} (siteSheafProperty J) ∧
+      IsInfinityTopos.{u, u + 1} (siteSheaves J : SSet.{u + 1}) :=
+  isTopologicalReflectiveSubcategory_and_isInfinityTopos_siteSheaves_of_plusSplitSpheres
+    (plusSplitSpheres_of_plusInvertsHigherSpheres h)
+
 
 end
 

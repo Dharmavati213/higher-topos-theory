@@ -24,4 +24,8 @@ example : List Lean.Name := [
   ``plusIterationIsSheaf_of_plusSplitSpheres,
   ``exists_isKappaCompactObject_sphereLiftArrow,
   ``exists_plusIterationIsSheaf_of_plusSplitSpheres,
-  ``isTopologicalReflectiveSubcategory_and_isInfinityTopos_siteSheaves_of_plusSplitSpheres]
+  ``isTopologicalReflectiveSubcategory_and_isInfinityTopos_siteSheaves_of_plusSplitSpheres,
+  ``plusSplit_of_isIso_plus_map,
+  ``PlusInvertsHigherSpheres,
+  ``plusSplitSpheres_of_plusInvertsHigherSpheres,
+  ``isTopologicalReflectiveSubcategory_and_isInfinityTopos_siteSheaves_of_plusInvertsHigherSpheres]
