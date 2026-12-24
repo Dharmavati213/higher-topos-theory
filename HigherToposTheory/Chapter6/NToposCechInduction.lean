@@ -17,6 +17,7 @@ import LeanFormalizations.Quasicategories.EquivalenceCoreCategoricalEquivalence
 import LeanFormalizations.Quasicategories.CategoricalInverses
 import HigherToposTheory.Chapter5.PresheafRecognition
 import all HigherToposTheory.Chapter6.SubterminalPresheaves
+import all HigherToposTheory.Chapter6.EffectiveGroupoidEfficiency
 
 /-!
 # Čech induction toward HTT Proposition 6.4.3.6
@@ -485,6 +486,88 @@ theorem IsNEfficientGroupoid.exists_lift {X C : SSet.{u}} [X.Quasicategory]
   obtain ⟨Q, hQU, -⟩ := hU.isGroupoidObject.exists_lift hX hG hff h₀ h₁
   exact ⟨Q, hQU, IsNEfficientGroupoid.of_comp hX hG hff
     ((isNEfficientGroupoid_iff_of_areHomotopic n hQU).2 hU)⟩
+
+/-! ### Čech nerves of maps into truncated objects are efficient -/
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The corner of the degree-one augmentation cospan of `V` is the augmentation object `V₋₁`. -/
+private theorem cospanApex_effectiveGroupoidCospanCone {C : SSet.{u}}
+    (V : AugmentedSimplicialObjectIn C) :
+    SSet.yonedaEquiv (cospanApex ≫ simplicialLeftConeDiagram.app (Λ[2, 2] : SSet.{u}) ≫
+      effectiveGroupoidCospanCone V) = V.app (op ⦋0⦌) augmentedEmptyVertex := by
+  have hbase : simplicialJoinInr (Δ[0] : SSet.{u}) (Λ[2, 2] : SSet.{u}) ≫
+      effectiveGroupoidCospanCone V =
+        groupoidCospanIso.hom ≫ nerveMap augmentationCospanFunctor ≫ V := by
+    rw [effectiveGroupoidCospanCone, ← Category.assoc, simplicialJoinInr_naturality]
+    simp only [augmentationPullbackSquare, Category.assoc]
+    exact congrArg (groupoidCospanIso.hom ≫ ·) ((reassoc_of% augmentationPullbackSquareIndex_inr) V)
+  have h : cospanApex.{u} ≫ groupoidCospanIso.hom ≫ nerveMap augmentationCospanFunctor =
+      SSet.const augmentedEmptyVertex := by
+    apply SSet.yonedaEquiv.injective
+    rw [SSet.yonedaEquiv_const]
+    apply ComposableArrows.ext₀
+    with_unfolding_all rfl
+  change SSet.yonedaEquiv (cospanApex ≫ simplicialJoinInr (Δ[0] : SSet.{u}) (Λ[2, 2] : SSet.{u}) ≫
+    effectiveGroupoidCospanCone V) = _
+  rw [hbase, ← Category.assoc, ← Category.assoc, Category.assoc cospanApex, h, SSet.yonedaEquiv_comp,
+    SSet.yonedaEquiv_const]
+  rfl
+
+set_option backward.isDefEq.respectTransparency false in
+open LeanFormalizations.Quasicategories in
+/-- The matching map of a Čech nerve `V` at `x` is `(n - 2)`-truncated when the mapping space
+`Map(x, V₋₁)` is `(n - 1)`-truncated. -/
+private theorem isTruncatedKanMap_effectiveGroupoidMatchingMap_of_isHomotopyTruncated
+    {C : SSet.{u}} [C.Quasicategory] {n : ℕ} (V : AugmentedSimplicialObjectIn C)
+    (hCech : IsCechNerve V) (x : C _⦋0⦌)
+    (h : IsHomotopyTruncated ((n : ℤ) - 1) (HigherToposTheory.rightMappingSpace x
+      (V.app (op ⦋0⦌) augmentedEmptyVertex))) :
+    IsTruncatedKanMap ((n : ℤ) - 2) (effectiveGroupoidMatchingMap V x) := by
+  let c := effectiveGroupoidCospanCone V
+  let i := simplicialLeftConeDiagram.app cospan.{u}
+  let p := representableLeftFibration x
+  let g := i ≫ c
+  let X := pullback p (cospanVertex false ≫ g)
+  let Y := pullback p (cospanVertex true ≫ g)
+  let hp := representableLeftFibration_leftFibrations x
+  let : pt.{u}.KanComplex := kanComplex_standardPoint
+  let : (sectionSpace p c).KanComplex := kanComplex_sectionSpace_left hp _
+  let : (sectionSpace p g).KanComplex := kanComplex_sectionSpace_left hp _
+  let : X.KanComplex := kanComplex_pullback_of_leftFibrations p hp _
+  let : Y.KanComplex := kanComplex_pullback_of_leftFibrations p hp _
+  let : (X ⊗ Y).KanComplex := kanComplex_product X Y
+  let r := sectionSpaceRestriction i p c
+  have hr : HasSimplicialHomotopyInverse r :=
+    (isLimitDiagram_iff_representableSectionRestriction c).1
+      (isLimitDiagram_effectiveGroupoidCospanCone V hCech) x
+  let q := lift (pointSectionEvaluation p g (cospanVertex false))
+    (pointSectionEvaluation p g (cospanVertex true))
+  have hEq : r ≫ q = effectiveGroupoidMatchingMap V x := by
+    apply CartesianMonoidalCategory.hom_ext
+    · simp only [q, effectiveGroupoidMatchingMap, Category.assoc, CartesianMonoidalCategory.lift_fst]
+      exact pointSectionEvaluation_restrict p c i (cospanVertex false)
+    · simp only [q, effectiveGroupoidMatchingMap, Category.assoc, CartesianMonoidalCategory.lift_snd]
+      exact pointSectionEvaluation_restrict p c i (cospanVertex true)
+  rw [← hEq]
+  apply (isTruncatedKanMap_iff_precomp_equivalence _ r hr q).2
+  have hZ := (truncation_representableFiber_iff x (cospanApex ≫ g) _).2
+    ((cospanApex_effectiveGroupoidCospanCone V).symm ▸ h)
+  have hq := isTruncatedKanMap_cospanSections p hp g (by omega : -1 ≤ (n : ℤ) - 1) hZ
+  rwa [show (n : ℤ) - 1 - 1 = (n : ℤ) - 2 by omega] at hq
+
+/-- **The Čech nerve of a map into an `(n - 1)`-truncated object is `n`-efficient.** If `V` is a Čech
+nerve whose augmentation object `V₋₁` is `(n - 1)`-truncated, then the underlying groupoid object
+of `V` is `n`-efficient: its matching map `V₁ → V₀ × V₀` is a base change of the diagonal of
+`V₋₁`, which is `(n - 2)`-truncated. This is the step "`U•` is an `n`-efficient groupoid object" of
+the proof of HTT Proposition 6.4.3.6. -/
+theorem IsCechNerve.isNEfficientGroupoid_forget {C : SSet.{u}} [C.Quasicategory] {n : ℕ}
+    {V : AugmentedSimplicialObjectIn C} (hV : IsCechNerve V)
+    (hA : IsTruncatedObject ((n : ℤ) - 1) (V.app (op ⦋0⦌) augmentedEmptyVertex)) :
+    IsNEfficientGroupoid n V.forget := by
+  rw [isNEfficientGroupoid_iff_representable]
+  exact ⟨((isCechNerve_iff V).1 hV).1, fun x ↦
+    (isTruncatedKanMap_effectiveGroupoidMatchingMap_iff _ V x).1
+      (isTruncatedKanMap_effectiveGroupoidMatchingMap_of_isHomotopyTruncated V hV x (hA x))⟩
 
 end
 
