@@ -2362,6 +2362,7 @@ public import HigherToposTheory.Chapter6.OneToposClassifier
 public import HigherToposTheory.Chapter6.OrdinarySheafCardinalFilteredColimits
 public import HigherToposTheory.Chapter6.OrdinaryToposClassifier
 public import HigherToposTheory.Chapter6.OvercategoryAccessibility
+public import HigherToposTheory.Chapter6.PointedCotensorMaps
 public import HigherToposTheory.Chapter6.PresentableDescent
 public import HigherToposTheory.Chapter6.PresentableNCategories
 public import HigherToposTheory.Chapter6.PresentableOrdinaryCategories
@@ -2428,6 +2429,7 @@ public import HigherToposTheory.Chapter7.SpacesSphereHomotopyGroupIsomorphism
 public import HigherToposTheory.Chapter7.SpacesSphereHomotopyGroupNaturality
 public import HigherToposTheory.Chapter7.SpacesSphereHomotopyGroups
 public import HigherToposTheory.Chapter7.SpacesSphereHomotopyGroupsDetermined
+public import HigherToposTheory.Chapter7.SphereComultiplication
 public import HigherToposTheory.Chapter7.SphereHomotopyGroupObjects
 public import HigherToposTheory.Chapter7.ToposCohomologyGroups
 public import HigherToposTheory.Chapter7.ToposShape.TrivialShape
