@@ -2100,6 +2100,7 @@ public import HigherToposTheory.Chapter6.LocalClassesEffectiveEpimorphisms
 public import HigherToposTheory.Chapter6.MonomorphismClassLocalization
 public import HigherToposTheory.Chapter6.OrdinarySheafCardinalFilteredColimits
 public import HigherToposTheory.Chapter6.PresentableNCategories
+public import HigherToposTheory.Chapter6.PresentableOrdinaryCategories
 public import HigherToposTheory.Chapter6.PullbackStableSaturation
 public import HigherToposTheory.Chapter6.RepresentableToposSheaves
 public import HigherToposTheory.Chapter6.SaturatedClassCriterion
