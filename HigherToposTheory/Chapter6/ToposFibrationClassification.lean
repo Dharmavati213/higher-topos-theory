@@ -2915,12 +2915,6 @@ private theorem IsInfinityTopos.isPresentable {C : SSet.{max (u+1) w}} [C.Quasic
   exact (isPresentableQuasicategory_iff_isIndPresentableQuasicategory C).2
     (((simpsonPresentability_tfae.{u,w} C).out 5 1).1 hLoc)
 
-private theorem preservesSmallColimits_of_categoricalEquivalences {C D : SSet.{v}}
-    [C.Quasicategory] [D.Quasicategory] {f : C ⟶ D} (hf : categoricalEquivalences f) :
-    PresheafAmbient.PreservesSmallColimits.{u} f := fun q hq ↦
-  (isColimitDiagram_comp_iff_of_categoricalEquivalences hf q).2 hq
-
-
 private theorem geometricLeftPreservation_of_commuting_equivalences {C D C' D' : SSet.{v}}
     [C.Quasicategory] [D.Quasicategory] [C'.Quasicategory] [D'.Quasicategory]
     {f : C ⟶ D} {g : C' ⟶ D'} {a : C ⟶ C'} {b : D ⟶ D'}
