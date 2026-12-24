@@ -2014,3 +2014,5 @@ public import HigherToposTheory.Chapter6.UniversalToposSheafMorphisms
 public import HigherToposTheory.Chapter5.SimplicialProductPreservingModel
 public import HigherToposTheory.Chapter6.InfinityToposIsSemitopos
 public import HigherToposTheory.Chapter7.HomotopyVsCohomologicalDim
+public import HigherToposTheory.Chapter6.TopologicalLocalizations.SiteSheafTopos
+public import HigherToposTheory.Chapter6.TopologicalLocalizations.SiteSheafToposPlus
