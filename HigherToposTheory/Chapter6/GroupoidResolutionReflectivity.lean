@@ -27,8 +27,9 @@ simplicial object has a colimit (`HasSimplicialRealizations`):
   reflectivity replaced by the existence of HTT 5.2.7.6 localization morphisms.
 * `isReflectiveSubcategory_groupoidObjectProperty_of_effective`: whenever `C` has
   simplicial realizations, zero-truncation limits, and effective groupoid objects
-  (as in an ∞-topos), `Gpd(C) ⊆ C_Δ` is unconditionally reflective via
-  `GroupoidResolution.exists_exhibitsGroupoidResolution_of_effective`.
+  (as in an ∞-topos; HTT 6.1.3.20 gives this for spaces, while HTT 6.1.0.6 for
+  general ∞-topoi is not yet on `main`), `Gpd(C) ⊆ C_Δ` is unconditionally
+  reflective via `GroupoidResolution.exists_exhibitsGroupoidResolution_of_effective`.
 * `exists_iso_of_exhibitsGroupoidResolution` and
   `areHomotopic_target_of_exhibitsGroupoidResolution`: generated groupoid
   resolutions are unique up to equivalence under the source.
@@ -289,8 +290,9 @@ theorem exists_exhibitsGroupoidResolution_of_isReflectiveSubcategory {C : SSet.{
 
 /-- **Unconditional reflectivity under effectiveness.** Whenever `C` admits
 simplicial realizations, zero-truncation limits, and all groupoid objects in `C`
-are effective (as in every ∞-topos), `Gpd(C)` is a reflective subcategory of
-`C_Δ` without invoking HTT 6.1.2.9. -/
+are effective (as in every ∞-topos; HTT 6.1.3.20 gives this for spaces, while
+HTT 6.1.0.6 for general ∞-topoi is not yet on `main`), `Gpd(C)` is a reflective
+subcategory of `C_Δ` without invoking HTT 6.1.2.9. -/
 theorem isReflectiveSubcategory_groupoidObjectProperty_of_effective {C : SSet.{u}}
     [C.Quasicategory] (hC : HasSimplicialRealizations C) (hLimits : HasZeroTruncationLimits C)
     (hEffective : ∀ W : SimplicialObjectIn C, IsGroupoidObject W → IsEffectiveGroupoid W) :
