@@ -32,8 +32,11 @@ single map, and needs no coherence between different stages:
 Locality of `T_κ` with respect to `i` is detected by this extension property along the arrows
 `sphereLiftArrow i n`, `n ≥ 0` (`isEquivalenceEdge_representedEdge_of_sphereLiftArrow_extensions`).
 At `n = 0` this arrow is `i`. Hence step (b), and HTT Proposition 6.2.2.7, follow once every
-`sphereLiftArrow i n` is plus-split (`PlusSplitSpheres J`). The case `n = 0` is proved here; the
-cases `n ≥ 1` (codiagonal-type arrows built from `i`) are not.
+`sphereLiftArrow i n` is plus-split (`PlusSplitSpheres J`). The case `n = 0` is proved here. The
+cases `n ≥ 1` (codiagonal-type arrows built from `i`) are proved downstream, in
+`PlusInvertsHigherSpheres` and `SphereLiftCocone`, and HTT Proposition 6.2.2.7 is
+`isTopologicalReflectiveSubcategory_and_isInfinityTopos_siteSheaves` in
+`SiteSheavesTopologicalLocalization`.
 
 Main results:
 
@@ -47,7 +50,8 @@ Main results:
   HTT Proposition 6.2.2.7 from `PlusSplitSpheres J`.
 - `plusSplit_of_isIso_plus_map`, `plusSplitSpheres_of_plusInvertsHigherSpheres`, and the
   corresponding form of HTT Proposition 6.2.2.7: `PlusSplitSpheres J` follows if `†` inverts the
-  arrows `sphereLiftArrow i (n + 1)` (`PlusInvertsHigherSpheres J`, not proved here).
+  arrows `sphereLiftArrow i (n + 1)` (`PlusInvertsHigherSpheres J`, proved in
+  `PlusInvertsHigherSpheres` from the sphere base changes of `SphereLiftCocone`).
 - Helpers on diagrams `[0, α] ⟶ X`: `coneLeg_nerveIicRightConeIso`, `stageEdge`,
   `homMk_stageEdge_comp`, `homMk_comp_homMk_of_triangle`, `exists_edge_of_triangle`.
 -/
@@ -304,8 +308,8 @@ variable (J) in
 /-- **Plus-splitting of the sphere arrows.** For every covering monomorphism `i` and every `n`,
 the arrow `sphereLiftArrow i n` is plus-split. At `n = 0` this arrow is `i` itself, which is
 plus-split by HTT Remark 6.2.2.15 (`plusSplit_sphereLiftArrow_zero`); for `n ≥ 1` it is the
-canonical arrow out of the `∂Δ[n]`-fold codiagonal construction on `i`, and this is not proved
-here. -/
+canonical arrow out of the `∂Δ[n]`-fold codiagonal construction on `i`. The cases `n ≥ 1` are
+proved downstream, through `PlusInvertsHigherSpheres J`. -/
 @[expose] def PlusSplitSpheres : Prop :=
   ∀ i ∈ coveringMonos J, ∀ n : ℕ, PlusSplit J (sphereLiftArrow i n)
 
@@ -334,7 +338,8 @@ theorem plusSplit_of_isIso_plus_map {f : (Δ[1] : SSet.{u + 1}) ⟶ presheaves C
 variable (J) in
 /-- **The plus construction inverts the higher sphere arrows.** For every covering monomorphism
 `i` and every `n`, `(sphereLiftArrow i (n + 1))†` is an isomorphism in the homotopy category of
-`P(C)`. Not proved here. -/
+`P(C)`. This is proved downstream, by `plusInvertsHigherSpheres_of_sphereBaseChange` and
+`sphereBaseChange_of_mem_coveringMonos`. -/
 @[expose] def PlusInvertsHigherSpheres : Prop :=
   ∀ i ∈ coveringMonos J, ∀ n : ℕ,
     IsIso (ho ((coveringEdge (sphereLiftArrow i (n + 1))).map (CoveringSievePlus.plus J)))

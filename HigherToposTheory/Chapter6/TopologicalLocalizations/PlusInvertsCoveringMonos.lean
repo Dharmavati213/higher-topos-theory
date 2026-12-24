@@ -744,7 +744,8 @@ theorem isIso_plus_map_of_lift {U X : (presheaves C) _⦋0⦌} (e : Edge U X)
   exact (Category.assoc _ _ _).trans ((congrArg _ hsec').trans
     ((Category.comp_id _).trans (Category.id_comp _).symm))
 
-/-- **HTT Proposition 6.2.2.7, the plus construction inverts covering monomorphisms.** For every
+/-- **The plus construction inverts covering monomorphisms**, a step of the proof of HTT
+Proposition 6.2.2.7. For every
 Grothendieck topology `J` on `C` and every covering monomorphism `i : U ⟶ j(c)`, the map
 `i† : U† ⟶ j(c)†` is an equivalence. -/
 theorem plusInvertsCoveringMonos : PlusInvertsCoveringMonos J := by

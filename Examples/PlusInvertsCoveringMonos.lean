@@ -9,8 +9,10 @@ import HigherToposTheory.Chapter6.GrothendieckSiteSheaves
 `CoveringSievePlus.plusInvertsCoveringMonos` holds for every Grothendieck topology. For the trivial
 topology (HTT Example 6.2.2.2) it recovers `plusInvertsCoveringMonos_trivial`, which was proved
 from the special fact that the covering monomorphisms are equivalences. For an arbitrary topology it
-supplies the filler of HTT Remark 6.2.2.15 by a second route, and reduces HTT Proposition 6.2.2.7 to
-the stability of the transfinite plus construction.
+supplies the filler of HTT Remark 6.2.2.15 by a second route, and gives a second reduction of HTT
+Proposition 6.2.2.7, to the stability of the transfinite plus construction. The proposition itself is
+proved for every topology, without that hypothesis, by
+`isTopologicalReflectiveSubcategory_and_isInfinityTopos_siteSheaves`.
 -/
 
 open CategoryTheory SSet HigherToposTheory
