@@ -2376,6 +2376,7 @@ public import HigherToposTheory.Chapter7.CellLikeShapeEquivalence
 public import HigherToposTheory.Chapter7.CellLikeToposFibres
 public import HigherToposTheory.Chapter7.ClassicalProperBaseChangeBridge
 public import HigherToposTheory.Chapter7.ClosedSubtoposFiberProduct
+public import HigherToposTheory.Chapter7.CoefficientSheafIntersection
 public import HigherToposTheory.Chapter7.CoherentNerveMonomorphisms
 public import HigherToposTheory.Chapter7.CohomologyProductFunctoriality
 public import HigherToposTheory.Chapter7.ConnectiveMorphismsAccessible
