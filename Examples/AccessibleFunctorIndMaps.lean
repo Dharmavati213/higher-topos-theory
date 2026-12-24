@@ -1,6 +1,8 @@
 module
 
 import HigherToposTheory.Chapter5.AccessibleFunctorSmallSlices
+import HigherToposTheory.Chapter5.CompactYonedaInInd
+import HigherToposTheory.Chapter4.PointedSpacesSmallPullback
 
 open CategoryTheory Limits MonoidalClosed Opposite SSet
 open HigherToposTheory HigherToposTheory.FunctorAccessibility
@@ -32,7 +34,12 @@ theorem originalIndDiagram_smallComma_and_tip {κ : Cardinal.{v}} (hκ : κ.IsRe
   let F := printedIndYoneda I.{u} hκ
   let : FunctorToTypes.Small.{u} (Lift.obj I.{u}) := fun d ↦ small_of_injective
     (ULift.down_injective : Function.Injective (ULift.down : ULift.{u + 1} (I.{u}.obj d) → I.{u}.obj d))
-  refine ⟨exists_smallModel_joinDiagramComma_printedIndYoneda hκ F, fun e ↦ ?_⟩
+  let : FunctorToTypes.Small.{u} (joinComma ((ihom (Lift.obj I.{u})).map F)
+      (functionSpaceDiagramPoint F)) := by
+    let (B : SSet.{u}) : FunctorToTypes.Small.{u} (Lift.obj B) := fun d ↦ small_of_injective
+      (ULift.down_injective : Function.Injective (ULift.down : ULift.{u + 1} (B.obj d) → B.obj d))
+    exact degreewiseSmall_joinDiagramComma_of_monoToPresheaves (indObjects I.{u} κ).ι F F
+  refine ⟨⟨FunctorToTypes.shrink.{u} _, ⟨simplicialShrinkLiftIso _⟩⟩, fun e ↦ ?_⟩
   let i := (ihom (Lift.obj I.{u})).map F
   let p := functionSpaceDiagramPoint F
   let z : (Lift.obj I.{u}) _⦋0⦌ := ULift.up (stdSimplex.obj₀Equiv.symm e)
