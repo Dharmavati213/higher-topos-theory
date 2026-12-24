@@ -19,8 +19,8 @@ import all HigherToposTheory.Chapter6.PresheafLeftExactness
 /-!
 # Finite limit completions from HTT Lemma 6.3.4.2
 
-[HTT Lemma 6.3.4.2](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=627)
-(April 9, 2017, printed p. 609) produces, for a small ∞-category `C` with a
+[HTT Lemma 6.3.4.2](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=628)
+(April 9, 2017, printed p. 610) produces, for a small ∞-category `C` with a
 small family of `κ`-small cocones, a small `κ`-cocomplete ∞-category `D` under
 `C` whose `κ`-small-colimit-preserving functors are the functors on `C`
 sending the given cocones to colimit cocones. The proof of HTT Proposition

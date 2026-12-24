@@ -31,6 +31,8 @@ import all HigherToposTheory.Chapter5.PrintedOppositeYonedaRestriction
 import all HigherToposTheory.Chapter5.PrintedPresheafEvaluation
 import all HigherToposTheory.Chapter6.AlgebraicMorphismCategories
 import all HigherToposTheory.Chapter6.PresheafLeftExactness
+import all HigherToposTheory.Chapter4.FatOvercategory
+import all HigherToposTheory.Chapter5.SpacesDiagramClassification
 
 /-!
 # Right adjoints and algebraic universal property of presheaf ∞-categories

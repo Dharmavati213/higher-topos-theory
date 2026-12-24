@@ -2,8 +2,8 @@ module
 
 public import HigherToposTheory.Chapter6.FiniteLimitCompletion
 public import Mathlib.CategoryTheory.Monoidal.Closed.InternalCurrying
+import HigherToposTheory.Chapter4.GeneralLeftKanExtensionAdjunction
 import all HigherToposTheory.Chapter6.FiniteLimitCompletion
-import all HigherToposTheory.Chapter6.PresheafLeftExactness
 
 /-!
 # Ingredients toward cotensors of presheaf ∞-topoi

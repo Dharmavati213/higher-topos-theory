@@ -17,7 +17,9 @@ import HigherToposTheory.Chapter6.TopologicalLocalizations.PlusConstructionLeftE
 3. **A concrete instance.** For any small simplicial set `A`, the ∞-category `D = 𝒫(A)` of
    presheaves admits finite limits, so the Yoneda embedding `𝒫(A) ⟶ 𝒫(𝒫(A))` is left exact,
    and restriction along it is a categorical equivalence from `Fun^*(𝒫(𝒫(A)), 𝒫(𝒫(A)))` onto
-   the left exact functors `𝒫(A) ⟶ 𝒫(𝒫(A))`.
+   the left exact functors `𝒫(A) ⟶ 𝒫(𝒫(A))`. The outer `𝒫` is taken one universe up, since
+   `𝒫(A)` is not small. In particular the identity of `𝒫(𝒫(A))` is a concrete vertex of
+   `Fun^*(𝒫(𝒫(A)), 𝒫(𝒫(A)))`, obtained from Example 1.
 -/
 
 open CategoryTheory Opposite SSet HigherToposTheory
@@ -64,6 +66,18 @@ theorem categoricalEquivalences_algebraicYonedaRestriction_presheaves (A : SSet.
         (PresheafAmbient.presheaves.{u + 1, v} (presheaves A))) :=
   categoricalEquivalences_algebraicYonedaRestriction (admitsFiniteColimits_presheaves_op A)
     (PresheafToposCotensors.isInfinityTopos_presheaves.{u + 1, v} (presheaves A))
+
+/-- Example 3c: a concrete vertex. The identity of `𝒫(𝒫(A))` lies in
+`Fun^*(𝒫(𝒫(A)), 𝒫(𝒫(A)))`, by Example 1 applied with `D = 𝒫(A)`. -/
+theorem id_mem_funInverseImages_presheaves (A : SSet.{u}) :
+    (functorSimplicialSetVertexEquiv _ _).symm
+        (𝟙 (PresheafAmbient.presheaves.{u + 1, v} (presheaves A))) ∈
+      (funInverseImages.{u + 1, v} (PresheafAmbient.presheaves.{u + 1, v} (presheaves A))
+        (PresheafAmbient.presheaves.{u + 1, v} (presheaves A))).obj (op ⦋0⦌) :=
+  mem_funInverseImages_of_yoneda (admitsFiniteColimits_presheaves_op A)
+    (PresheafToposCotensors.isInfinityTopos_presheaves.{u + 1, v} (presheaves A))
+    (F := 𝟙 _) (fun q hq ↦ (Category.comp_id q).symm ▸ hq)
+    (by rw [Category.comp_id]; exact isLeftExact_yoneda_presheaves A)
 
 end
 
