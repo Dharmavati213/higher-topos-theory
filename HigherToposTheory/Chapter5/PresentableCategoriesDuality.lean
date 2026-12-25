@@ -597,6 +597,17 @@ def prLBijectionPresentableFibrations (S : SSet.{u + 1}) :
     rw [← areHomotopic_iff_functionSpaceIsoClass_eq]
     exact (P.isPresentable.exists_classifier_prL.choose_spec.2 χ).1 hχ
 
+/-- Evaluation of `prLBijectionPresentableFibrations` on a classifier of a presentable fibration. -/
+theorem prLBijectionPresentableFibrations_apply_eq {S : SSet.{u + 1}}
+    (p : PresentableFibrationOver.{u} S)
+    {χ : (SSet.uliftFunctor.{u + 2, u + 1}).obj S ⟶ (prL.{u} : SSet.{u + 2})}
+    (hχ : ClassifiesCocartesianFibration p.hom (χ ≫ prL.{u}.ι)) :
+    prLBijectionPresentableFibrations S (SSet.functionSpaceIsoClass χ) = Quotient.mk _ p := by
+  refine (Equiv.eq_symm_apply _).1 ?_
+  change SSet.functionSpaceIsoClass χ = SSet.functionSpaceIsoClass _
+  rw [← areHomotopic_iff_functionSpaceIsoClass_eq]
+  exact ((p.isPresentable.exists_classifier_prL.choose_spec.2 χ).1 hχ).symm
+
 /-- For every `S : SSet.{u + 1}`, `[(S↑)ᵒᵖ, Pr^R]` bijects canonically with equivalence classes of
 presentable fibrations over `S` (HTT Proposition 5.5.3.3 (1) / proof of Corollary 5.5.3.4). -/
 def prRBijectionPresentableFibrations (S : SSet.{u + 1}) :
@@ -634,6 +645,17 @@ def prRBijectionPresentableFibrations (S : SSet.{u + 1}) :
       SSet.functionSpaceIsoClass χ
     rw [← areHomotopic_iff_functionSpaceIsoClass_eq]
     exact (P.isPresentable.exists_classifier_prR.choose_spec.2 χ).1 hχ
+
+/-- Evaluation of `prRBijectionPresentableFibrations` on a classifier of a presentable fibration. -/
+theorem prRBijectionPresentableFibrations_apply_eq {S : SSet.{u + 1}}
+    (p : PresentableFibrationOver.{u} S)
+    {χ : ((SSet.uliftFunctor.{u + 2, u + 1}).obj S).op ⟶ (prR.{u} : SSet.{u + 2})}
+    (hχ : ClassifiesCartesianFibration p.hom (oppositeOfClassifier (χ ≫ prR.{u}.ι))) :
+    prRBijectionPresentableFibrations S (SSet.functionSpaceIsoClass χ) = Quotient.mk _ p := by
+  refine (Equiv.eq_symm_apply _).1 ?_
+  change SSet.functionSpaceIsoClass χ = SSet.functionSpaceIsoClass _
+  rw [← areHomotopic_iff_functionSpaceIsoClass_eq]
+  exact ((p.isPresentable.exists_classifier_prR.choose_spec.2 χ).1 hχ).symm
 
 /-! ### Section 4: HTT Corollary 5.5.3.4 — Canonical bijection `[S, Pr^L] ≃ [Sᵒᵖ, Pr^R]` -/
 
@@ -888,6 +910,14 @@ def prLToPrROpBijection (S : SSet.{u + 2}) :
       (hoFunctor ⋙ isomorphismClasses).obj
         (functorSimplicialSet S ((prR.{u} : SSet.{u + 2})).op) :=
   (prLToPrRBijection S).trans (opIsoClassesEquiv S (prR.{u} : SSet.{u + 2}))
+
+/-- Evaluation of `prLToPrROpBijection` as `opIsoClassesEquiv ∘ prLToPrRBijection`. -/
+theorem prLToPrROpBijection_apply {S : SSet.{u + 2}}
+    (x : (hoFunctor ⋙ isomorphismClasses).obj
+      (functorSimplicialSet S (prL.{u} : SSet.{u + 2}))) :
+    prLToPrROpBijection S x =
+      opIsoClassesEquiv S (prR.{u} : SSet.{u + 2}) (prLToPrRBijection S x) := by
+  rfl
 
 /-- Naturality of `prLToPrROpBijection` in `f : S' ⟶ S`. -/
 theorem prLToPrROpBijection_naturality {S' S : SSet.{u + 2}} (f : S' ⟶ S)
