@@ -1,6 +1,6 @@
 module
 
-import HigherToposTheory.Chapter6.RealizationConnectivityTopos
+import HigherToposTheory
 
 -- Moving degree-bounded witnesses in spaces and polymorphic presheaf ∞-topoi
 -- are in Examples/RealizationConnectivityTopos.lean.

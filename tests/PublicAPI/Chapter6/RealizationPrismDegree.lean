@@ -1,6 +1,6 @@
 module
 
-import HigherToposTheory.Chapter6.RealizationPrismDegree
+import HigherToposTheory
 
 -- Concrete moving and degree-bounded witnesses are in Examples/RealizationPrismDegree.lean.
 example : List Lean.Name :=
