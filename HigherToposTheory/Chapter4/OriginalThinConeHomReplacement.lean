@@ -1,13 +1,11 @@
 module
 
-public import HigherToposTheory.Chapter1.EnrichedNaturalTransformations
 import all HigherToposTheory.Chapter4.OriginalThinConeRecognition
 import all HigherToposTheory.Chapter4.OriginalConeReplay.NativeRepresentableYoneda
-import HigherToposTheory.Chapter1.EnrichedDiagramTensors
-import HigherToposTheory.Chapter2.CoherentStraighteningAdjunction
+import all HigherToposTheory.Chapter1.EnrichedDiagramTensors
+import all HigherToposTheory.Chapter2.CoherentStraighteningAdjunction
 import all HigherToposTheory.Chapter4.OriginalConeReplay.OriginalRepresentableDiagram
 import all HigherToposTheory.Chapter4.OriginalThinConeHomTest
-import HigherToposTheory.Chapter1.EnrichedNaturalTransformations
 
 /-!
 # Evaluate the fixed replacement in the original Hom test
@@ -15,24 +13,11 @@ import HigherToposTheory.Chapter1.EnrichedNaturalTransformations
 The source is the original Hom presheaf and the replacement is obtained by
 evaluation at the original test object. The strict limit uses its original
 index and all of its native projections.
-
-Ported from Book PR #1343 (box A), adapted to `main`.
 -/
 
 open CategoryTheory EnrichedCategory EnrichedOrdinaryCategory MonoidalCategory MonoidalClosed Opposite SSet
 open scoped Simplicial
 open HigherToposTheory.EnrichedFunctorCategory
-
-namespace HigherToposTheory.EnrichedFunctorCategory
-
-/-- Changing the unit half-braiding leaves the component of a transformation unchanged. -/
-public theorem homEquivBraidedUnit_app {V : Type*} [Category V] [MonoidalCategory V]
-    [BraidedCategory V] {C D : Type*} [EnrichedCategory V C] [EnrichedCategory V D]
-    {P Q : EnrichedFunctorCategory V C D} (a : P ⟶ Q) (X : C) :
-    (homEquivBraidedUnit P Q a).app X = ForgetEnrichment.homTo V (app a X) :=
-  (ForgetEnrichment.homTo_homOf V ((homEquiv P Q a).app X)).symm
-
-end HigherToposTheory.EnrichedFunctorCategory
 
 namespace HigherToposTheory.StrictEnrichedCocone
 
@@ -77,12 +62,14 @@ private theorem evaluatedRepresentableDiagram_eq (W : C) :
   let w : Opp := op W
   let Y := SimplicialPresheaf.nativeYoneda Opp
   change ((F.map j.unop i.unop ≫ Y.map a b) ≫
-    diagramEnrichedHomProjection (SimplicialPresheaf.rep a).toEnrichedFunctor (SimplicialPresheaf.rep b).toEnrichedFunctor (op w)) ≫ 𝟙 _ = _
+    diagramEnrichedHomProjection (SimplicialPresheaf.rep a).toEnrichedFunctor
+        (SimplicialPresheaf.rep b).toEnrichedFunctor (op w)) ≫ 𝟙 _ = _
   rw [Category.comp_id]
   apply uncurry_injective
   rw [Category.assoc, uncurry_natural_left]
-  have h : uncurry (Y.map a b ≫ diagramEnrichedHomProjection (SimplicialPresheaf.rep a).toEnrichedFunctor
-      (SimplicialPresheaf.rep b).toEnrichedFunctor (op w)) = eComp SSet.{u} w a b :=
+  have h : uncurry (Y.map a b ≫ diagramEnrichedHomProjection (SimplicialPresheaf.rep
+      a).toEnrichedFunctor (SimplicialPresheaf.rep b).toEnrichedFunctor (op w)) = eComp SSet.{u} w
+      a b :=
     (SimplicialPresheaf.nativeYonedaLift_component a (SimplicialPresheaf.rep b) w).trans
       (SimplicialPresheaf.representable_action b w a)
   rw [h]
@@ -102,13 +89,15 @@ private theorem evaluatedRepresentableDiagram_eq (W : C) :
 private def evaluateGraded (W : C) {X Y : OppositePresheafDiagrams I C} {K : Center SSet.{u}}
     (p : GradedNatTrans K X.toEnrichedFunctor Y.toEnrichedFunctor) :
     GradedNatTrans K (evaluatedReplacementDiagram X W) (evaluatedReplacementDiagram Y W) where
-  app i := p.app i ≫ diagramEnrichedHomProjection (X.toEnrichedFunctor.obj i).toEnrichedFunctor (Y.toEnrichedFunctor.obj i).toEnrichedFunctor (op (op W))
+  app i := p.app i ≫ diagramEnrichedHomProjection (X.toEnrichedFunctor.obj i).toEnrichedFunctor
+      (Y.toEnrichedFunctor.obj i).toEnrichedFunctor (op (op W))
   naturality i j := by
     change _ ≫
       ((X.toEnrichedFunctor.map i j ≫ diagramEnrichedHomProjection _ _ (op (op W))) ⊗ₘ
         (p.app j ≫ diagramEnrichedHomProjection _ _ (op (op W)))) ≫ eComp SSet.{u} _ _ _ =
       ((p.app i ≫ diagramEnrichedHomProjection _ _ (op (op W))) ⊗ₘ
-        (Y.toEnrichedFunctor.map i j ≫ diagramEnrichedHomProjection _ _ (op (op W)))) ≫ eComp SSet.{u} _ _ _
+        (Y.toEnrichedFunctor.map i j ≫ diagramEnrichedHomProjection _ _ (op (op W)))) ≫ eComp
+            SSet.{u} _ _ _
     simp only [← tensorHom_comp_tensorHom_assoc, ← diagram_eComp_π, ← Category.assoc]
     have hp := p.naturality i j
     simp only [← Category.assoc] at hp
@@ -150,9 +139,11 @@ private theorem evaluatedReplacementBeforeCast_value
     rw [homEquivBraidedUnit_app]
     exact (Equiv.apply_symm_apply _ _).symm
   change (eHomEquiv SSet.{u}).symm ((homEquivBraidedUnit G R r).app j ≫
-    diagramEnrichedHomProjection (G.toEnrichedFunctor.obj j).toEnrichedFunctor (R.toEnrichedFunctor.obj j).toEnrichedFunctor w) = component m w
+    diagramEnrichedHomProjection (G.toEnrichedFunctor.obj j).toEnrichedFunctor
+        (R.toEnrichedFunctor.obj j).toEnrichedFunctor w) = component m w
   exact (congrArg (eHomEquiv SSet.{u}).symm
-    ((congrArg (fun p ↦ p ≫ diagramEnrichedHomProjection (G.toEnrichedFunctor.obj j).toEnrichedFunctor (R.toEnrichedFunctor.obj j).toEnrichedFunctor w) hm).trans
+    ((congrArg (fun p ↦ p ≫ diagramEnrichedHomProjection (G.toEnrichedFunctor.obj
+        j).toEnrichedFunctor (R.toEnrichedFunctor.obj j).toEnrichedFunctor w) hm).trans
       (diagram_eHomEquiv_π m w))).trans (Equiv.symm_apply_apply _ _)
 
 

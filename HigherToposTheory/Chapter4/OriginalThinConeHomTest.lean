@@ -1,6 +1,6 @@
 module
 
-import HigherToposTheory.Chapter1.EnrichedDiagramTensors
+import all HigherToposTheory.Chapter1.EnrichedDiagramTensors
 import all HigherToposTheory.Chapter4.OriginalConeReplay.NativeRepresentableYoneda
 import all HigherToposTheory.Chapter4.OriginalConeReplay.OriginalConeLegData
 import all HigherToposTheory.Chapter4.OriginalThinConeRecognition
@@ -12,8 +12,6 @@ import HigherToposTheory.Chapter4.OriginalConeReplay.LiteralDiagramEvaluation
 A Hom out of a diagonal uses the same test presheaf at every original
 index. The Yoneda projection evaluates a Hom out of a representable at
 the identity of its original index object.
-
-Ported from Book PR #1343 (box A), adapted to `main`.
 -/
 
 open CategoryTheory EnrichedCategory EnrichedOrdinaryCategory MonoidalCategory MonoidalClosed Opposite SSet
@@ -33,7 +31,8 @@ variable (I : Type u) [EnrichedCategory SSet.{u} I]
   {A : Type a} [Category.{u} A] [EnrichedOrdinaryCategory SSet.{u} A]
 
 private def diagonalHom (X Y : A) :
-    (X ⟶[SSet.{u}] Y) ⟶ diagramEnrichedHom (of (constant SSet.{u} I X)).toEnrichedFunctor (of (constant SSet.{u} I Y)).toEnrichedFunctor :=
+    (X ⟶[SSet.{u}] Y) ⟶ diagramEnrichedHom (of (constant SSet.{u} I X)).toEnrichedFunctor (of
+        (constant SSet.{u} I Y)).toEnrichedFunctor :=
   (diagramEnrichedHomEquiv _ _ _).symm ⟨fun _ ↦ 𝟙 _, fun i j ↦ by
     change Commutes
       (CartesianMonoidalCategory.toUnit (i ⟶[SSet.{u}] j) ≫ eHomEquiv SSet.{u} (𝟙 X))
@@ -43,7 +42,8 @@ private def diagonalHom (X Y : A) :
     exact (Commutes.horizontal_id (𝟙 (X ⟶[SSet.{u}] Y))).pre_horizontal _⟩
 
 private theorem diagonalHom_π (X Y : A) (i : I) :
-    diagonalHom I X Y ≫ diagramEnrichedHomProjection (of (constant SSet.{u} I X)).toEnrichedFunctor (of (constant SSet.{u} I Y)).toEnrichedFunctor i =
+    diagonalHom I X Y ≫ diagramEnrichedHomProjection (of (constant SSet.{u} I X)).toEnrichedFunctor
+        (of (constant SSet.{u} I Y)).toEnrichedFunctor i =
       𝟙 (X ⟶[SSet.{u}] Y) :=
   diagramEnrichedHomEquiv_symm_projection _ i
 
@@ -53,7 +53,8 @@ index is postcomposition with the actual component at that index. -/
 theorem diagonalHom_postcompose_π (X Y : A) {G : EnrichedFunctorCategory SSet.{u} I A}
     (f : of (constant SSet.{u} I Y) ⟶ G) (i : I) :
     diagonalHom I X Y ≫ eHomWhiskerLeft SSet.{u} (of (constant SSet.{u} I X)) f ≫
-      diagramEnrichedHomProjection (of (constant SSet.{u} I X)).toEnrichedFunctor G.toEnrichedFunctor i =
+      diagramEnrichedHomProjection (of (constant SSet.{u} I X)).toEnrichedFunctor
+          G.toEnrichedFunctor i =
         eHomWhiskerLeft SSet.{u} X (component f i) := by
   rw [diagram_whiskerLeft_π, ← Category.assoc, diagonalHom_π, Category.id_comp]
   rfl
@@ -74,7 +75,8 @@ def nativeEnrichedDiagonal :
     apply diagramEnrichedHom_ext
     intro i
     change (eComp SSet.{u} X Y Z ≫ diagonalHom I X Z) ≫
-      diagramEnrichedHomProjection (of (constant SSet.{u} I X)).toEnrichedFunctor (of (constant SSet.{u} I Z)).toEnrichedFunctor i =
+      diagramEnrichedHomProjection (of (constant SSet.{u} I X)).toEnrichedFunctor (of (constant
+          SSet.{u} I Z)).toEnrichedFunctor i =
       ((diagonalHom I X Y ⊗ₘ diagonalHom I Y Z) ≫ eComp SSet.{u}
         (of (constant SSet.{u} I X)) (of (constant SSet.{u} I Y))
         (of (constant SSet.{u} I Z))) ≫ _
@@ -109,9 +111,11 @@ private theorem nativeYonedaEval_postcompose (f : P ⟶ Q) :
     eHomWhiskerLeft SSet.{u} (rep a) f ≫ nativeYonedaEval a Q =
       nativeYonedaEval a P ≫ component f (op a) := by
   let X := (rep a).toEnrichedFunctor.obj (op a)
-  let g : diagramEnrichedHom (rep a).toEnrichedFunctor P.toEnrichedFunctor ⟶ diagramEnrichedHom (rep a).toEnrichedFunctor Q.toEnrichedFunctor := eHomWhiskerLeft SSet.{u} (rep a) f
+  let g : diagramEnrichedHom (rep a).toEnrichedFunctor P.toEnrichedFunctor ⟶ diagramEnrichedHom
+      (rep a).toEnrichedFunctor Q.toEnrichedFunctor := eHomWhiskerLeft SSet.{u} (rep a) f
   have hp : g ≫ diagramEnrichedHomProjection (rep a).toEnrichedFunctor Q.toEnrichedFunctor (op a) =
-      diagramEnrichedHomProjection (rep a).toEnrichedFunctor P.toEnrichedFunctor (op a) ≫ eHomWhiskerLeft SSet.{u} X (component f (op a)) :=
+      diagramEnrichedHomProjection (rep a).toEnrichedFunctor P.toEnrichedFunctor (op a) ≫
+          eHomWhiskerLeft SSet.{u} X (component f (op a)) :=
     diagram_whiskerLeft_π (rep a) f (op a)
   have he := congrArg (fun k ↦ uncurry k) hp
   simp only [uncurry_natural_left] at he
@@ -123,10 +127,13 @@ private theorem nativeYonedaEval_postcompose (f : P ⟶ Q) :
   let v : X.obj d := (eId SSet.{u} a).app d PUnit.unit
   let pair : (X ⊗ diagramEnrichedHom (rep a).toEnrichedFunctor P.toEnrichedFunctor).obj d := (v, t)
   have ht := ConcreteCategory.congr_hom (congr_app he d) pair
-  change (uncurry (diagramEnrichedHomProjection (rep a).toEnrichedFunctor Q.toEnrichedFunctor (op a))).app d (v, g.app d t) = _
+  change (uncurry (diagramEnrichedHomProjection (rep a).toEnrichedFunctor Q.toEnrichedFunctor (op
+      a))).app d (v, g.app d t) = _
     at ht
-  change (uncurry (diagramEnrichedHomProjection (rep a).toEnrichedFunctor Q.toEnrichedFunctor (op a))).app d (v, g.app d t) =
-    (component f (op a)).app d ((uncurry (diagramEnrichedHomProjection (rep a).toEnrichedFunctor P.toEnrichedFunctor (op a))).app d (v, t))
+  change (uncurry (diagramEnrichedHomProjection (rep a).toEnrichedFunctor Q.toEnrichedFunctor (op
+      a))).app d (v, g.app d t) =
+    (component f (op a)).app d ((uncurry (diagramEnrichedHomProjection (rep a).toEnrichedFunctor
+        P.toEnrichedFunctor (op a))).app d (v, t))
   refine ht.trans ?_
   simp only [eHomWhiskerLeft, enrichedCategorySelf_comp, MonoidalClosed.comp_eq,
     uncurry_natural_left, uncurry_curry]
@@ -142,7 +149,8 @@ theorem nativeYoneda_diagonal_postcompose_π
     (nativeYonedaIso a P).inv ≫
         (diagonalHom I (rep a) P ≫
           eHomWhiskerLeft SSet.{u} (of (constant SSet.{u} I (rep a))) f ≫
-          diagramEnrichedHomProjection (of (constant SSet.{u} I (rep a))).toEnrichedFunctor G.toEnrichedFunctor i) ≫
+          diagramEnrichedHomProjection (of (constant SSet.{u} I (rep a))).toEnrichedFunctor
+              G.toEnrichedFunctor i) ≫
             nativeYonedaEval a (G.toEnrichedFunctor.obj i) =
       component (component f i) (op a) := by
   rw [diagonalHom_postcompose_π]
@@ -150,7 +158,8 @@ theorem nativeYoneda_diagonal_postcompose_π
   let m : P ⟶ G.toEnrichedFunctor.obj i := component f i
   have hm := nativeYonedaEval_postcompose a m
   let Z := (G.toEnrichedFunctor.obj i).toEnrichedFunctor.obj (op a)
-  exact (congrArg (fun k : diagramEnrichedHom (rep a).toEnrichedFunctor P.toEnrichedFunctor ⟶ Z ↦ e.inv ≫ k) hm).trans
+  exact (congrArg (fun k : diagramEnrichedHom (rep a).toEnrichedFunctor P.toEnrichedFunctor ⟶ Z ↦
+      e.inv ≫ k) hm).trans
     (Iso.inv_hom_id_assoc e (component m (op a)))
 
 
@@ -165,13 +174,16 @@ theorem nativeYoneda_component_of_point (b w : B)
   have he : eHomEquiv SSet.{u} f = p ≫ (nativeYoneda B).map a b :=
     Equiv.apply_symm_apply _ _
   have hπ := diagram_eHomEquiv_π f (op w)
-  have h : p ≫ ((nativeYoneda B).map a b ≫ diagramEnrichedHomProjection (rep a).toEnrichedFunctor (rep b).toEnrichedFunctor (op w)) =
+  have h : p ≫ ((nativeYoneda B).map a b ≫ diagramEnrichedHomProjection (rep a).toEnrichedFunctor
+      (rep b).toEnrichedFunctor (op w)) =
       eHomEquiv SSet.{u} (component f (op w)) :=
     (Category.assoc _ _ _).symm.trans
-      ((congrArg (fun k ↦ k ≫ diagramEnrichedHomProjection (rep a).toEnrichedFunctor (rep b).toEnrichedFunctor (op w)) he).symm.trans hπ)
+      ((congrArg (fun k ↦ k ≫ diagramEnrichedHomProjection (rep a).toEnrichedFunctor (rep
+          b).toEnrichedFunctor (op w)) he).symm.trans hπ)
   have hu := congrArg (fun k ↦ uncurry k) h
   rw [uncurry_natural_left] at hu
-  have hx : uncurry ((nativeYoneda B).map a b ≫ diagramEnrichedHomProjection (rep a).toEnrichedFunctor (rep b).toEnrichedFunctor (op w)) =
+  have hx : uncurry ((nativeYoneda B).map a b ≫ diagramEnrichedHomProjection (rep
+      a).toEnrichedFunctor (rep b).toEnrichedFunctor (op w)) =
       eComp SSet.{u} w a b :=
     (nativeYonedaLift_component a (rep b) w).trans (representable_action b w a)
   rw [hx] at hu
@@ -234,8 +246,8 @@ theorem evaluate_supportedEnrichedDiagonal
   let j := g.obj y
   let s := (g.map x y).app d t
   change compAt
-    (((diagonalHom I X Y ≫ diagramEnrichedHomProjection (of (constant SSet.{u} I X)).toEnrichedFunctor
-      (of (constant SSet.{u} I Y)).toEnrichedFunctor i).app d) p)
+    (((diagonalHom I X Y ≫ diagramEnrichedHomProjection (of (constant SSet.{u} I
+        X)).toEnrichedFunctor (of (constant SSet.{u} I Y)).toEnrichedFunctor i).app d) p)
     (((constant SSet.{u} I Y).map i j).app d s) = p
   have hi : ((constant SSet.{u} I Y).map i j).app d s = (eId SSet.{u} Y).app d PUnit.unit := by
     change ((CartesianMonoidalCategory.toUnit _ ≫ eHomEquiv SSet.{u} (𝟙 Y)).app d) s = _

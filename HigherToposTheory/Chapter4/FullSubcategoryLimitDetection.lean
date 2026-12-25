@@ -27,8 +27,6 @@ large type is tested on full subcategories with a small set of objects.
 
 * `isLimitDiagram_of_forall_finite_fullSubcategory`
 * `isColimitDiagram_of_forall_finite_fullSubcategory`
-
-Ported from Book PR #1343 (box A).
 -/
 
 public section

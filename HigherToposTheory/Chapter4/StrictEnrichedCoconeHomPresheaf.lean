@@ -14,8 +14,6 @@ original presheaf of Homs into the test object. The cone from the constant
 presheaf at the Hom out of the apex is a genuine enriched transformation.
 The proof checks the action of all simplices, including higher simplices of
 the original indexing homs.
-
-Ported from Book PR #1343 (box A).
 -/
 
 public section

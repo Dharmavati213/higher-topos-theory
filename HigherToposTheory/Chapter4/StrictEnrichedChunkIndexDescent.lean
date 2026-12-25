@@ -3,7 +3,6 @@ module
 public import HigherToposTheory.Chapter4.StrictEnrichedChunkEvaluationDescent
 import all HigherToposTheory.Chapter4.StrictEnrichedChunkEvaluationDescent
 import LeanFormalizations.Quasicategories.EnrichedOverNerve
-import HigherToposTheory.Chapter1.EnrichedDiagramModels
 
 /-!
 # Reducing product support to the original index
@@ -13,8 +12,6 @@ admits representatives with chunk support. The slices are assembled in a
 small enlargement of the diagram chunk preserving its essential image.
 For a cofibrant original index, a section of its actual Bergner resolution
 supplies the required representatives.
-
-Ported from Book PR #1343 (box A), adapted to `main`.
 -/
 
 public section
@@ -125,9 +122,9 @@ private theorem supported_slices_of_projectiveDescent
   let Qr := (weakEquivalences (EnrichedFunctorCategory SSet Cof A)).Q
   have hk : k.comp SSet.{s} p₁ = p₀.comp SSet.{s} s := sq.fac_right
   let i : ((EnrichedFunctorCategory.restriction A k).obj ((EnrichedFunctorCategory.restriction A p₁).obj F)) ≅ ((EnrichedFunctorCategory.restriction A p₀).obj ((EnrichedFunctorCategory.restriction A s).obj F)) :=
-    ((RestrictionEquivalence.restrictionCompIso A k p₁).app F).symm ≪≫
+    (restrictionCompIso (A := A) k p₁).app F ≪≫
       eqToIso (congrArg (fun g : Cof ⟶ Prod ↦ (EnrichedFunctorCategory.restriction A g).obj F) hk) ≪≫
-        (RestrictionEquivalence.restrictionCompIso A p₀ s).app F
+        ((restrictionCompIso (A := A) p₀ s).app F).symm
   let e' := (j.app ((EnrichedFunctorCategory.restriction A p₁).obj F)).symm ≪≫ φ.mapIso e ≪≫ j.app (underlyingDiagram G)
   exact ⟨eZ ≪≫ e'.symm ≪≫ Qr.mapIso i⟩
 

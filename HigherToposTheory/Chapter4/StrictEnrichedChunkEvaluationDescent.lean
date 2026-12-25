@@ -1,7 +1,6 @@
 module
 
 public import HigherToposTheory.Chapter4.StrictEnrichedChunkEvaluation
-import HigherToposTheory.Chapter1.EnrichedDiagramModels
 
 /-!
 # Descent of product representatives for localized evaluation
@@ -9,8 +8,6 @@ import HigherToposTheory.Chapter1.EnrichedDiagramModels
 Surjectivity reduces to descending projective weak-equivalence classes along
 the literal Bergner replacement of the product while retaining their values
 in the original chunk.
-
-Ported from Book PR #1343 (box A), adapted to `main`.
 -/
 
 public section

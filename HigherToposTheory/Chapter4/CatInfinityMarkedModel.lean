@@ -16,8 +16,6 @@ import all HigherToposTheory.Chapter3.MarkedPresentability
 The model lives on marked simplicial sets in universe `u`. Its bifibrant
 objects are exactly naturally marked small quasicategories. The hom comparison
 uses the same universe lift as the Book's `catInfinity.{u}`.
-
-Ported from Book PR #1343 (box A).
 -/
 
 public section

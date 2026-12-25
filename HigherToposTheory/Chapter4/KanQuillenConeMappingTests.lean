@@ -6,7 +6,6 @@ public import HigherToposTheory.Chapter1.EnrichedDiagramModelCompatibility
 import HigherToposTheory.Chapter1.DiagramModelStructures
 import all HigherToposTheory.Chapter1.EnrichedDiagramModelCompatibility
 import all HigherToposTheory.Chapter4.NativeKanEnrichedPresheafModels
-import all HigherToposTheory.Chapter1.EnrichedDiagramModels
 
 /-!
 # Kan–Quillen mapping tests for ordinary derived cones
@@ -19,8 +18,6 @@ For the ordinary-index step of HTT Corollary 4.2.4.8, apply the derived
 cone tests in the projective and injective models built from the given
 generators. The conclusions are homotopy limits of the actual Hom cones
 (Remark A.3.3.13), not yet claims about their coherent nerves.
-
-Ported from Book PR #1343 (box A), adapted to `main`.
 -/
 
 public section
@@ -45,21 +42,35 @@ section TensorCompatibility
 variable {A : Type v} [Category.{w} A] [EnrichedOrdinaryCategory SSet.{u} A]
   (T : EnrichedTensors SSet.{u} A) (S : EnrichedCotensors SSet.{u} A)
 
+private theorem tensorAdjunction_apply (X Y : A) (K : SSet.{u}) (f : T.tensor X K ⟶ Y) :
+    (T.tensorParameterAdjunction X).homEquiv K Y f = T.homEquiv X K Y f := by
+  unfold EnrichedTensors.tensorParameterAdjunction Adjunction.adjunctionOfEquivLeft
+  erw [Adjunction.mkOfHomEquiv_homEquiv]
+  rfl
+
+private def tensorHomAdjunction : T.tensorBifunctor ⊣₂ eHomFunctor SSet.{u} A :=
+  ParametrizedAdjunction.mk' T.tensorParameterAdjunction (by
+    intro X Y f K Z g
+    change (T.tensorParameterAdjunction X).homEquiv K Z (T.coefficientMap f K ≫ g) =
+      (T.tensorParameterAdjunction Y).homEquiv K Z g ≫ eHomWhiskerRight SSet.{u} f Z
+    rw [tensorAdjunction_apply, tensorAdjunction_apply, T.homEquiv_apply, T.homEquiv_apply,
+      eHomWhiskerLeft_comp, T.unit_coefficientMap_assoc, ← eHom_whisker_exchange, assoc])
+
 private theorem tensorHom_unit (X : A) (K : SSet.{u}) :
-    (T.tensorHomAdjunction.adj X).unit.app K = T.unit X K := by
+    ((tensorHomAdjunction T).adj X).unit.app K = T.unit X K := by
   change (T.tensorParameterAdjunction X).unit.app K = _
-  have h := DFunLike.congr_fun (T.tensorParameterAdjunction_homEquiv X K (T.tensor X K)) (𝟙 _)
+  have h := tensorAdjunction_apply T X (T.tensor X K) K (𝟙 _)
   erw [Adjunction.homEquiv_unit, CategoryTheory.Functor.map_id, comp_id, T.homEquiv_apply,
     eHomWhiskerLeft_id, comp_id] at h
   exact h
 
 private theorem cotensor_evaluation (Y : A) (K : SSet.{u}) :
-    T.tensorHomAdjunction.homEquiv
+    (tensorHomAdjunction T).homEquiv
       (((S.tensorCotensorBifunctorAdjunction T).adj K).counit.app Y) = S.counit Y K := by
   let X := S.cotensor Y K
   let f := (S.tensorCotensorAdjunction T K).counit.app Y
   change (T.tensorParameterAdjunction X).homEquiv K Y f = _
-  rw [T.tensorParameterAdjunction_homEquiv]
+  rw [tensorAdjunction_apply]
   have h : S.tensorCotensorHomEquiv T K X Y f = 𝟙 X := by
     rw [← S.tensorCotensorAdjunction_homEquiv]
     erw [← Equiv.eq_symm_apply, Adjunction.homEquiv_counit, CategoryTheory.Functor.map_id, id_comp]
@@ -71,7 +82,7 @@ private theorem cotensor_evaluation (Y : A) (K : SSet.{u}) :
 private def simplicialTensorData : SimplicialTensorCotensor (C := A) where
   tensor := T.tensorBifunctor
   cotensor := S.cotensorBifunctor T
-  tensorHom := T.tensorHomAdjunction
+  tensorHom := tensorHomAdjunction T
   tensorCotensor := S.tensorCotensorBifunctorAdjunction T
   isIso_tensor X Y K := by
     rw [tensorHom_unit]
@@ -162,15 +173,7 @@ end OrdinaryModels
 
 attribute [local instance] nativeKanOrdinaryEnrichment
 
-/-- SM7 for the actual Cartesian self-enrichment of the Kan–Quillen model.
-
-The enrichment here is `MonoidalClosed.enrichedOrdinaryCategorySelf`, installed as the
-local instance `nativeKanOrdinaryEnrichment`. It is not the instance that instance
-search finds for `EnrichedOrdinaryCategory SSet SSet` elsewhere, Mathlib's
-`SimplicialObject.instSimplicialCategorySSet`; the two are not definitionally equal at
-instance transparency, although their mapping complexes are naturally isomorphic. A caller
-applying a general result at `SSet` with this theorem must use the same enrichment, as
-`Examples/CombinatorialModelNerveLimits.lean` does. -/
+/-- SM7 for the actual Cartesian self-enrichment of the Kan–Quillen model. -/
 theorem isSimplicialModelCategory_kanQuillen : IsSimplicialModelCategory.{u} SSet.{u} :=
   isSimplicialModelCategory_of_enrichedTensors kanEnrichedTensors
     kanEnrichedTensors_isModelCompatible kanEnrichedCotensors

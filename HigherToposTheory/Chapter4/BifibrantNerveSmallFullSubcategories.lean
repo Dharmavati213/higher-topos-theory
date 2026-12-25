@@ -23,8 +23,6 @@ simplicial subcategory on a small set `T` of vertices.
 * `bifibrantSmallFullNerveIso T`: the lifted coherent nerve of
   `BifibrantSmallFull T` is the full simplicial subset of
   `modelBifibrantNerve A` on `T`, over the inclusion.
-
-Ported from Book PR #1343 (box A).
 -/
 
 public section

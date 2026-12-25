@@ -9,8 +9,6 @@ public import HigherToposTheory.Chapter1.CoherentRealizationOpposite
 In the proof of HTT Theorem 4.2.4.1 the strict cocone is sent to a cone on the
 covariant representables. Evaluation at a test object uses the original
 enriched Hom and precomposition with the original leg.
-
-Ported from Book PR #1343 (box A).
 -/
 
 public section

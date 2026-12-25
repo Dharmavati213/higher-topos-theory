@@ -3,7 +3,7 @@ module
 public import HigherToposTheory.Chapter4.SimplicialArrowFactorization
 public import HigherToposTheory.Chapter1.EnrichedTensorConicalLimits
 
-import HigherToposTheory.Chapter1.EnrichedDiagramLimits
+import all HigherToposTheory.Chapter1.EnrichedDiagramLimits
 
 /-!
 # HTT Definition A.3.4.1 and Example A.3.4.4
@@ -13,8 +13,6 @@ The finite product and coproduct clauses are expressed for enriched families
 with an arbitrary simplicial parameter category. The two legs are enriched
 natural transformations. Taking the indexing type to be `Fin 0` gives the
 terminal and initial constructions.
-
-Ported from Book PR #1343 (box A), adapted to `main`.
 -/
 
 public section

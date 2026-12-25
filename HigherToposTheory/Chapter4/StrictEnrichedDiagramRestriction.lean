@@ -4,7 +4,7 @@ public import HigherToposTheory.Chapter1.StrictSimplicialDiagrams
 public import HigherToposTheory.Chapter1.CoherentRealization
 public import Mathlib.AlgebraicTopology.SimplicialCategory.Basic
 public import HigherToposTheory.Chapter1.FunctorSimplicialSets
-import HigherToposTheory.Chapter1.EnrichedDiagramTensors
+import all HigherToposTheory.Chapter1.EnrichedDiagramTensors
 import HigherToposTheory.Chapter1.EnrichedPrecompositionEquivalence
 import LeanFormalizations.Quasicategories.EnrichedJoinExtension
 
@@ -16,8 +16,6 @@ This constructs the evaluation and restriction maps used in
 The diagram subcategory and the target subcategory are full. The only condition
 needed to construct the map is that evaluation lands in the given target
 subcategory.
-
-Ported from Book PR #1343 (box A), adapted to `main`.
 -/
 
 @[expose] public section
@@ -196,8 +194,8 @@ theorem evaluate_map_app {J : Type j} [EnrichedCategory SSet.{s} J]
     (β : EnrichedFunctor SSet.{s} J C) (x y : J) (n : SimplexCategoryᵒᵖ)
     (f : (x ⟶[SSet.{s}] y).obj n) :
     ((evaluate C P Q hPQ α β).map x y).app n f =
-      compAt ((diagramEnrichedHomProjection (α.obj x).obj.toEnrichedFunctor
-        (α.obj y).obj.toEnrichedFunctor (β.obj x)).app n ((α.map x y).app n f))
+      compAt ((diagramEnrichedHomProjection (α.obj x).obj.toEnrichedFunctor (α.obj
+          y).obj.toEnrichedFunctor (β.obj x)).app n ((α.map x y).app n f))
         (((α.obj y).obj.toEnrichedFunctor.map (β.obj x) (β.obj y)).app n ((β.map x y).app n f)) := by
   change compAt (((diagramHomIso (α.obj x).obj (α.obj y).obj).hom ≫
     homApp _ _ (β.obj x)).app n ((α.map x y).app n f))

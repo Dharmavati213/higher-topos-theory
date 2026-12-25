@@ -14,8 +14,6 @@ import Mathlib.CategoryTheory.Limits.Shapes.Pullback.Iso
 
 The absolute sharp tensor, cotensor, and mapping spaces are identified
 with the actual constructions over the terminal marked simplicial set.
-
-Ported from Book PR #1343 (box A).
 -/
 
 public section

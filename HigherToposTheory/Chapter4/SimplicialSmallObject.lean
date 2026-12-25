@@ -3,7 +3,7 @@ module
 public import HigherToposTheory.Chapter4.SimplicialCellAttachment
 
 import Mathlib.CategoryTheory.Limits.Over
-import Mathlib.CategoryTheory.Comma.Over.Basic
+import all Mathlib.CategoryTheory.Comma.Over.Basic
 import Mathlib.CategoryTheory.Presentable.LocallyPresentable
 
 /-!
@@ -14,8 +14,6 @@ Successors attach cells weighted by the simplicial hom of squares, and limit
 stages are colimits in the enriched functor category over that target. The
 ordinary generator domains only need to be presentable for one regular
 cardinal, as in the ordinary small object argument.
-
-Ported from Book PR #1343 (box A), adapted to `main`.
 -/
 
 @[expose] public section
@@ -52,9 +50,11 @@ def attachOverLeft (F : OverTarget (D := D)) : F.left ⟶ attachOverFamily T i F
       have h := congrArg (fun k ↦ H.map f g ≫ k)
         (component_naturality (attachLeft T i) (H.obj f) (H.obj g))
       simp only [← assoc] at h
-      have hp : H.map f g ≫ diagramEnrichedHomProjection (H.obj f).toEnrichedFunctor (H.obj g).toEnrichedFunctor .source =
+      have hp : H.map f g ≫ diagramEnrichedHomProjection (H.obj f).toEnrichedFunctor (H.obj
+          g).toEnrichedFunctor .source =
           F.left.toEnrichedFunctor.map f g := arrowFamily_map_source F.hom f g
-      change (H.map f g ≫ diagramEnrichedHomProjection (H.obj f).toEnrichedFunctor (H.obj g).toEnrichedFunctor .source) ≫ _ = _ at h
+      change (H.map f g ≫ diagramEnrichedHomProjection (H.obj f).toEnrichedFunctor (H.obj
+          g).toEnrichedFunctor .source) ≫ _ = _ at h
       rw [hp] at h
       exact h)
 
@@ -67,9 +67,11 @@ def attachOverRight (F : OverTarget (D := D)) : attachOverFamily T i F ⟶ targe
       have h := congrArg (fun k ↦ H.map f g ≫ k)
         (component_naturality (attachRight T i) (H.obj f) (H.obj g))
       simp only [← assoc] at h
-      have hp : H.map f g ≫ diagramEnrichedHomProjection (H.obj f).toEnrichedFunctor (H.obj g).toEnrichedFunctor .target =
+      have hp : H.map f g ≫ diagramEnrichedHomProjection (H.obj f).toEnrichedFunctor (H.obj
+          g).toEnrichedFunctor .target =
           (targetFamily (D := D)).toEnrichedFunctor.map f g := arrowFamily_map_target F.hom f g
-      change _ = (H.map f g ≫ diagramEnrichedHomProjection (H.obj f).toEnrichedFunctor (H.obj g).toEnrichedFunctor .target) ≫ _ at h
+      change _ = (H.map f g ≫ diagramEnrichedHomProjection (H.obj f).toEnrichedFunctor (H.obj
+          g).toEnrichedFunctor .target) ≫ _ at h
       rw [hp] at h
       exact h)
 

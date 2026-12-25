@@ -13,8 +13,6 @@ import all HigherToposTheory.Chapter1.OrdinalThickeningUniverseTransport
 The evaluation uses the original hom simplices. Shrinking the object types
 and lifting the resulting nerves gives the original restriction map on the
 actual large nerves.
-
-Ported from Book PR #1343 (box A).
 -/
 
 @[expose] public section

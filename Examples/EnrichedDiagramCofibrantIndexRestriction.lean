@@ -1,6 +1,7 @@
 module
 
 import HigherToposTheory.Chapter1.EnrichedDiagramQuillenEquivalence
+import HigherToposTheory.Chapter3.EnrichedModel.RestrictionQuillenEquivalence
 import Mathlib.AlgebraicTopology.ModelCategory.CofibrantObjectHomotopy
 import HigherToposTheory.Chapter1.EnrichedDiagramModels
 

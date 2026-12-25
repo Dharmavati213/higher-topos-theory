@@ -8,8 +8,6 @@ open HigherToposTheory
 example : List Lean.Name := [
   ``homotopyColimitRecognition,
   ``isColimitDiagram_bifibrantSmallFullCocone_iff,
-  ``OriginalModelSmallColimits.projectiveColimitNerveTest_of_simplicialModel,
-  ``OriginalModelSmallColimits.injectiveLimitNerveTest_of_simplicialModel,
   ``exists_small_limit_and_colimitDiagrams,
   ``exists_small_colimitDiagram_catInfinity,
   ``exists_small_limitDiagram_catInfinity,

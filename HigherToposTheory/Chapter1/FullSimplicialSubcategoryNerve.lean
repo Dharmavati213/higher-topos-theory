@@ -29,8 +29,6 @@ The general statements `IsFullOnVertices`, `IsFullOnVertices.comp_iso` and
 `fullOnVerticesIso` apply to any monomorphism of simplicial sets whose range is
 the full simplicial subset on its vertices, and are stable under
 postcomposition with isomorphisms.
-
-Ported from Book PR #1343 (box A).
 -/
 
 public section

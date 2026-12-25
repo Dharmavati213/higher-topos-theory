@@ -19,8 +19,6 @@ on any small set containing the vertices of its nerve. Its legs and diagram
 maps are lifted along the fully faithful inclusion. The coherent nerve of
 this strict enriched cocone, restricted along the ordinary index nerve,
 is exactly the corestriction of the original cocone nerve.
-
-Ported from Book PR #1343 (box A).
 -/
 
 public section
